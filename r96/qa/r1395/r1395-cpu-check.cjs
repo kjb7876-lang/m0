@@ -76,4 +76,8 @@ for(const left of [false,true]){// ①②
  ok(rd('../scripts/verify-r96-public.py').includes("'mob-2d-r1395-data.js'"),'public verify list');
  for(const f of ['mob-2d-r1395-data.js','mob-dir-art-r1377.js'])ok(rd('runtime-text/'+f)===rd('client-source/'+f),'runtime-text copy '+f);
  ok(rd('runtime-inputs.json').includes('mob-2d-r1395-data.js'),'runtime inputs');}
+// ⑨ 시트 경로에 R1369 '몸 겹침 이펙트' 낱말(guard·halo·aura 등)이 있으면 actor 폴더가 아닌 atk 시트가 몸 위 이펙트로 잡혀 알파 .3 → 공격 칸만 거의 투명(020 시체경호체 실측, R1394 ⑤와 같은 원인).
+{const m=/const BODY=(\/.+\/);/.exec(rd('client-source/fx-alpha-rules-r1369.js'));ok(m,'R1369 BODY pattern found');const BODY=vm.runInNewContext(m[1]);
+ const paths=[...new Set(rd('client-source/mob-2d-r1395-data.js').match(/assets\/r1395\/[^"]+/g)||[])];ok(paths.length>=18,'R1395 sheet paths listed');
+ for(const p of paths)ok(!BODY.test(p.toLowerCase()),'R1369 body-overlay word in sheet path '+p);}
 console.log('R1395 full-redesign fallback CPU check OK —',n,'checks');

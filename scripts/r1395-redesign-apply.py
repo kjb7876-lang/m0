@@ -4,7 +4,8 @@
 - MOBS: 번호 → (영문, 엔진 nativeId, 지역, 이름). 표 키는 '<nativeId>@<지역>' 이라 같은 id 를 쓰는 다른 지역·사몽 몹에는 번지지 않는다.
 - 7분야 심사(보스·중간보스 9.0) 통과분만 MOBS 에 넣는다. 002·003 은 Dots r2 대기라 아직 넣지 않음. 006 은 QA 8.95(아래 공격) 로 r2 까지 뺌.
 - 표 full=1(옛 엔진 원화 대신 새 시트 중립 칸으로 대기·피격), anyRef=1(지금 몸 그림 알파 키·발 줄 기준 — 화면 크기 그대로).
-- FIX: 006 atk_down 3·4칸이 다른 칸보다 약 20% 커 보여(카메라 쪽으로 들이밀며 축척이 커짐) 발 줄 기준으로 0.9배.
+- 영문 이름(폴더)에 R1369 몸 겹침 낱말(guard·halo·aura·shield·veil·cloak 등)을 쓰지 않는다 — atk 시트가 몸 위 이펙트로 잡혀 알파 .3(020 공격 칸 투명의 원인).
+- FIX: 022 walk_up 4칸 좌우 뒤집힘 바로잡기. 006 atk_down 3·4칸이 다른 칸보다 약 20% 커 보여(카메라 쪽으로 들이밀며 축척이 커짐) 발 줄 기준으로 0.9배.
 """
 import os, re, sys, json, hashlib
 from PIL import Image
@@ -19,7 +20,15 @@ MOBS = {
     '004': ('echo-of-pride-gate72', 'mb-ep1b01', 'ep1b01', '교만의 잔향 · 제72문'),
     '005': ('man-consumed-by-sloth', 'b02-boss', 'ep1b02', '나태에 잠식된 남자'),
     '010': ('waste-kitchen-overseer', 'mb-ep1b04', 'ep1b04', '폐기주방 감독'),
-    # '020': ('black-mage-corpse-guard', 'mb-ep1b08', 'ep1b08', '흑마법사의 시체경호체'),  # 헤드리스에서 공격 칸이 거의 투명하게 그려짐(옛 그림은 보임) → 원인 찾을 때까지 끔
+    '018': ('hotel-flame-knight', 'mb-ep1b07', 'ep1b07', '호텔 화염기사'),
+    '022': ('bio-bootloader-core', 'mb-ep1b09', 'ep1b09', '생체부트로더 연산핵'),
+    '023': ('stage4-war-manager', 'u201-mid', 'u201', '제4단계 전쟁관리자'),
+    '024': ('stage8-mercy-corrector', 'u202-mid', 'u202', '제8단계 자비 교정관'),
+    # '025': ('stage17-central-migration-core', 'u206-mid', 'u206', '제17단계 중앙이주 코어'),  # QA 8.85(위·아래 공격이 거의 안 읽힘) → Dots r2 까지 끔
+    '029': ('fallen-angel-knight', 'l301-boss', 'last301', '타락천사 기사'),  # 옛 R1377 시트(assets/r1377/l301-boss-last301, 9.00)보다 QA 9.10 → 교체. 옛 시트는 되돌리기용으로 그대로 둔다
+    '027': ('memory-gate-warden-frame', 'u203-mid', 'u203', '기억의 문 수호 프레임'),
+    '028': ('goblin-chieftain', 'l305-boss', 'last305', '고블린 추장'),  # QA 9.00(R1395f)
+    '020': ('black-mage-corpse-warden', 'mb-ep1b08', 'ep1b08', '흑마법사의 시체경호체'),
     # '006': ('sloth-shell-warden', 'mb-ep1b02', 'ep1b02', '나태의 껍데기 파수'),  # QA 8.95(아래 공격 약함) → Dots r2 까지 끔
 }
 
@@ -33,7 +42,16 @@ def shrink(cells, k=.9):
         return out
     return f
 
-FIX = {('006', 'atk_down'): shrink([3, 4])}
+def unmirror(cells):
+    def f(im):
+        out = im.copy()
+        for i in cells:
+            c = im.crop((i * CELL, 0, i * CELL + CELL, CELL)).transpose(Image.FLIP_LEFT_RIGHT); out.paste(c, (i * CELL, 0))
+        return out
+    return f
+
+FIX = {('006', 'atk_down'): shrink([3, 4]),
+       ('022', 'walk_up'): unmirror([3])}  # 022 walk_up 4칸만 좌우가 뒤집혀 그려져 초승달 날이 반대쪽으로 튐 → 앞 세 칸과 같은 쪽으로
 
 def rows_span(a):
     w, h = a.size; px = a.load(); rows = [sum(1 for x in range(0, w, 2) if px[x, y]) for y in range(h)]

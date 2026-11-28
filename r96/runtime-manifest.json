@@ -19958,6 +19958,246 @@
       "sha256": "5f6f7a8798cdf2802929092087609fcc903c3abd0f13170b991431422f523219"
     },
     {
+      "path": "assets/r1395/018-hotel-flame-knight/atk_down6.webp",
+      "bytes": 226888,
+      "sha256": "ab3a759f86810f9c853b92db4adf61fadf96c64de46c530c6f1da070da367f1e"
+    },
+    {
+      "path": "assets/r1395/018-hotel-flame-knight/atk_side6.webp",
+      "bytes": 198218,
+      "sha256": "29adc655403aca967c25ce5f6897bf4db4dd9bd42df99a9548021e477f8680c2"
+    },
+    {
+      "path": "assets/r1395/018-hotel-flame-knight/atk_up6.webp",
+      "bytes": 173776,
+      "sha256": "9902df53cd9567b80447d4eb7873ebc5cd9e2b862df0d4b8312ad304fe048b25"
+    },
+    {
+      "path": "assets/r1395/018-hotel-flame-knight/walk_down4.webp",
+      "bytes": 134808,
+      "sha256": "88e3272babb267c877f74fff8fea99440ed62c6848b66627b7187e52b97fab96"
+    },
+    {
+      "path": "assets/r1395/018-hotel-flame-knight/walk_side6.webp",
+      "bytes": 181940,
+      "sha256": "35cd2efbc5e1da10a29a2952ca0e9174924329b99d2458a3940176f02b06455d"
+    },
+    {
+      "path": "assets/r1395/018-hotel-flame-knight/walk_up4.webp",
+      "bytes": 109110,
+      "sha256": "a98120b19a70b74bed10f578ce0debb6429ec1b87dfb4466c34b1777dcaeca13"
+    },
+    {
+      "path": "assets/r1395/020-black-mage-corpse-warden/atk_down6.webp",
+      "bytes": 239514,
+      "sha256": "8a294b1a43bcb8d7656f7eb52e600103550356e57ab9ff5f4f5875f3134e45bd"
+    },
+    {
+      "path": "assets/r1395/020-black-mage-corpse-warden/atk_side6.webp",
+      "bytes": 203612,
+      "sha256": "a92a029585c27ebcd402f559a8d7214aba29ca10807a354eff93793efad5dd6a"
+    },
+    {
+      "path": "assets/r1395/020-black-mage-corpse-warden/atk_up6.webp",
+      "bytes": 208248,
+      "sha256": "a58c1ab67596e42cd6ca8583107e7847f412f25421cef07b3081b9869d23cd64"
+    },
+    {
+      "path": "assets/r1395/020-black-mage-corpse-warden/walk_down4.webp",
+      "bytes": 132550,
+      "sha256": "4761afc8763091f2c1ef349f6ef46ffdfbbad223a3ae0cfbd35888261b08906a"
+    },
+    {
+      "path": "assets/r1395/020-black-mage-corpse-warden/walk_side6.webp",
+      "bytes": 176294,
+      "sha256": "8b19a901e466068402361d704f53682797b4e32983470f310e7f78a66c8dd253"
+    },
+    {
+      "path": "assets/r1395/020-black-mage-corpse-warden/walk_up4.webp",
+      "bytes": 122880,
+      "sha256": "68f736fac992de8d7c36396571785723c39935482921acccaab0cb0159b7248d"
+    },
+    {
+      "path": "assets/r1395/022-bio-bootloader-core/atk_down6.webp",
+      "bytes": 217918,
+      "sha256": "b422e5e1dd1f56e8b883e8342f2c5b71f83de0ebb1aa94c57221a3d1a79a322f"
+    },
+    {
+      "path": "assets/r1395/022-bio-bootloader-core/atk_side6.webp",
+      "bytes": 215280,
+      "sha256": "68bd05ebde42751c1df9aa45b99446d3d623df12f6af523b1e12a9f4b4c2da25"
+    },
+    {
+      "path": "assets/r1395/022-bio-bootloader-core/atk_up6.webp",
+      "bytes": 206614,
+      "sha256": "2cea58f2289d565293b67eec30a0b7636431da6db0b33b2ee234d5c8cee6febe"
+    },
+    {
+      "path": "assets/r1395/022-bio-bootloader-core/walk_down4.webp",
+      "bytes": 125576,
+      "sha256": "813f3ffa1184e78958f6d2ed45aaccef2e556c6e18d8b49b57d798927ce2d23b"
+    },
+    {
+      "path": "assets/r1395/022-bio-bootloader-core/walk_side6.webp",
+      "bytes": 211478,
+      "sha256": "9cf4213d78c5c7708bf13e0946ed7a93e31780ea27647f9d36d48f760a3fbbc7"
+    },
+    {
+      "path": "assets/r1395/022-bio-bootloader-core/walk_up4.webp",
+      "bytes": 138324,
+      "sha256": "5560cd1170b3cc2ec2e2809aad1b38a8202474f6ac8ca6d94b71a36c2b89faf3"
+    },
+    {
+      "path": "assets/r1395/023-stage4-war-manager/atk_down6.webp",
+      "bytes": 170368,
+      "sha256": "7c30730a502e32a53132451a6ca72a9101e69dc6d76a56af946e297e26b0a5de"
+    },
+    {
+      "path": "assets/r1395/023-stage4-war-manager/atk_side6.webp",
+      "bytes": 189124,
+      "sha256": "a313a8d46a45f0dbe8b8c6c6674742758b46e1c6bbaeff9af59b749e0c10db3c"
+    },
+    {
+      "path": "assets/r1395/023-stage4-war-manager/atk_up6.webp",
+      "bytes": 168940,
+      "sha256": "8c5d070db50f67d9deb1d9d14f2e37fd3506d13f3e4af283041100a2bf4642de"
+    },
+    {
+      "path": "assets/r1395/023-stage4-war-manager/walk_down4.webp",
+      "bytes": 99314,
+      "sha256": "6f68e009140fe948e154f787c331519c5deb751335f8bf33c84e5b613888cdee"
+    },
+    {
+      "path": "assets/r1395/023-stage4-war-manager/walk_side6.webp",
+      "bytes": 155700,
+      "sha256": "b256ea83d365b1991a19596cd8c7c7b1a94c80cb2e7b27ec6cc562325c9a453e"
+    },
+    {
+      "path": "assets/r1395/023-stage4-war-manager/walk_up4.webp",
+      "bytes": 100882,
+      "sha256": "9ee0a4d31289c03fb544a789b5f9100632d9f7f8c20a8598f106d1a86ff4332e"
+    },
+    {
+      "path": "assets/r1395/024-stage8-mercy-corrector/atk_down6.webp",
+      "bytes": 187550,
+      "sha256": "9a2a677ae06f83d16d1159d58ccc7425956bb0276457b46d2548b171330bd2b2"
+    },
+    {
+      "path": "assets/r1395/024-stage8-mercy-corrector/atk_side6.webp",
+      "bytes": 180042,
+      "sha256": "75f08b19510c586032fe9501aa45731c2e218babe1bdf4270edc81e117f26091"
+    },
+    {
+      "path": "assets/r1395/024-stage8-mercy-corrector/atk_up6.webp",
+      "bytes": 179538,
+      "sha256": "8a4f931a41a772c819aff9e9aafa3c7c389e2eccb70b3bfc1aee2e0efd5f5c93"
+    },
+    {
+      "path": "assets/r1395/024-stage8-mercy-corrector/walk_down4.webp",
+      "bytes": 105754,
+      "sha256": "da58e2ce3e7ab73748d2ec79fe815f5587f5a4c10ffa27aeaf152ca4adbe8b1f"
+    },
+    {
+      "path": "assets/r1395/024-stage8-mercy-corrector/walk_side6.webp",
+      "bytes": 153300,
+      "sha256": "419ca1fa653186c460508066553d3e0e81351cafead8e22826b97c0a477946a2"
+    },
+    {
+      "path": "assets/r1395/024-stage8-mercy-corrector/walk_up4.webp",
+      "bytes": 101254,
+      "sha256": "5ede4f1e22e6fbf5cef07f9c3793de851b8d02c8846013c88531c45dbafca9dd"
+    },
+    {
+      "path": "assets/r1395/027-memory-gate-warden-frame/atk_down6.webp",
+      "bytes": 244084,
+      "sha256": "2409e9d45d97fbf980e6ea42bd641625c037add86893d24e9e6f7bf31897b5b8"
+    },
+    {
+      "path": "assets/r1395/027-memory-gate-warden-frame/atk_side6.webp",
+      "bytes": 184732,
+      "sha256": "80cbd37d38b705ba51d9fb149d6298a4a5b14fa9e8a2625c7e5eea301033d8e8"
+    },
+    {
+      "path": "assets/r1395/027-memory-gate-warden-frame/atk_up6.webp",
+      "bytes": 198426,
+      "sha256": "2bb139457be969022d736c08e196a8c92bb1526c210d873adebe32c5b947cf10"
+    },
+    {
+      "path": "assets/r1395/027-memory-gate-warden-frame/walk_down4.webp",
+      "bytes": 155740,
+      "sha256": "3eda3697ebae770608100d7c9bec6e9e47d3b2bdb7c497a12d221d161dc24633"
+    },
+    {
+      "path": "assets/r1395/027-memory-gate-warden-frame/walk_side6.webp",
+      "bytes": 186174,
+      "sha256": "241d1eca8c4e1d40b064bb6b698538b4e5eb4d64aae464c6c0376578cd3cbce7"
+    },
+    {
+      "path": "assets/r1395/027-memory-gate-warden-frame/walk_up4.webp",
+      "bytes": 129656,
+      "sha256": "7336cbaea4b6f0e5cf6a645ce27baec899a29da80f86062bb505642fa642ebf2"
+    },
+    {
+      "path": "assets/r1395/028-goblin-chieftain/atk_down6.webp",
+      "bytes": 211998,
+      "sha256": "2273b59f9350a009e4c7dabbef169e883c5b263fe742becedd929d79d1bbd8fb"
+    },
+    {
+      "path": "assets/r1395/028-goblin-chieftain/atk_side6.webp",
+      "bytes": 215892,
+      "sha256": "ab272fc4c12bf00cf247f4d32144c9586a8fd4b4387e0e30ac55442364ae2dec"
+    },
+    {
+      "path": "assets/r1395/028-goblin-chieftain/atk_up6.webp",
+      "bytes": 172158,
+      "sha256": "c5c6291018713cd22884d053f76e39b05953d4ae74a6aabb250629bb5b2e3bc3"
+    },
+    {
+      "path": "assets/r1395/028-goblin-chieftain/walk_down4.webp",
+      "bytes": 123706,
+      "sha256": "13c55e9b802fb6bd78e06cde2fc9ddb0ca4ce959ac6b4e8498bc490099a03b52"
+    },
+    {
+      "path": "assets/r1395/028-goblin-chieftain/walk_side6.webp",
+      "bytes": 192466,
+      "sha256": "39325840c2b67d5a519abcc5f25cfc7b3219b48f03d4b6fa33f01a6d5c8530c5"
+    },
+    {
+      "path": "assets/r1395/028-goblin-chieftain/walk_up4.webp",
+      "bytes": 113410,
+      "sha256": "c2f9e20405e67b9ccd9981315b2e1c90eba18fbd08988fd5acdfb364e19bee68"
+    },
+    {
+      "path": "assets/r1395/029-fallen-angel-knight/atk_down6.webp",
+      "bytes": 277436,
+      "sha256": "9563200aa3a973b53a394fe9bbd3cc4376003935191ecea9acbf1f3ed199610d"
+    },
+    {
+      "path": "assets/r1395/029-fallen-angel-knight/atk_side6.webp",
+      "bytes": 249324,
+      "sha256": "bb46bc08c63f83e13387e6bfa0af3db3df1e63e7a46687f80581aa824a233bcd"
+    },
+    {
+      "path": "assets/r1395/029-fallen-angel-knight/atk_up6.webp",
+      "bytes": 260050,
+      "sha256": "e357b5ea564d4131fd043311d4f2f0f6bc995dec36611310558231153ffa3ff1"
+    },
+    {
+      "path": "assets/r1395/029-fallen-angel-knight/walk_down4.webp",
+      "bytes": 169168,
+      "sha256": "6e3977b4c1ade7d103c6d05d8193b5a2222209e68586abb75125ddc84e4abc8d"
+    },
+    {
+      "path": "assets/r1395/029-fallen-angel-knight/walk_side6.webp",
+      "bytes": 228466,
+      "sha256": "75c05088ff2edabff7adc13a4f66ab563e7cfbdcec00a0d51972088ad9fa0689"
+    },
+    {
+      "path": "assets/r1395/029-fallen-angel-knight/walk_up4.webp",
+      "bytes": 165124,
+      "sha256": "086d7f7d6bdfb71f0d1f50447a4f187822d31781fc81e8d3c3b2e4db6329e12a"
+    },
+    {
       "path": "assets/r140/intro/index.json",
       "bytes": 702,
       "sha256": "31202db1dd80dd66a9bba8434e1ce946c670c50dd4c3da3f5448937749a1aa8e"
@@ -61954,8 +62194,8 @@
     },
     {
       "path": "mob-2d-r1395-data.js",
-      "bytes": 4094,
-      "sha256": "3655b1fab4c4532e09cd15643a053983e7af40f5bd0f96463f3741e6be4e020b"
+      "bytes": 10715,
+      "sha256": "c2680f091ed5669aa5262f023aceab11cc164703e82e3888f630f0f068fafcc5"
     },
     {
       "path": "mob-3d-death-r1336.js",
@@ -63588,8 +63828,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 12717,
-  "totalBytes": 1653814524,
+  "fileCount": 12765,
+  "totalBytes": 1662313949,
   "webHTMLSha256": "31729f21c0ee5ceaad478abc3175a78e7c16689355c4db1fa754d3c7e416ee32",
   "largest": [
     {
