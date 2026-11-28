@@ -19928,6 +19928,36 @@
       "sha256": "f8f799c058ef53b1fcf06c2256197c5b080774eae8976ac733d93fcb2f9b1140"
     },
     {
+      "path": "assets/r1395/010-waste-kitchen-overseer/atk_down6.webp",
+      "bytes": 228514,
+      "sha256": "e6d4b39fa4fff6308acc36d06f25479b4643167c0b3cafd00c9b10233514cb82"
+    },
+    {
+      "path": "assets/r1395/010-waste-kitchen-overseer/atk_side6.webp",
+      "bytes": 226448,
+      "sha256": "e8b31033a3d2315846f6e45c48fffb33bdda861da3f748613a93237c1e628f13"
+    },
+    {
+      "path": "assets/r1395/010-waste-kitchen-overseer/atk_up6.webp",
+      "bytes": 213758,
+      "sha256": "953a3b232d93af15d2081c74d51b93ac79242f265cbfd07529e1a89646ea99de"
+    },
+    {
+      "path": "assets/r1395/010-waste-kitchen-overseer/walk_down4.webp",
+      "bytes": 134212,
+      "sha256": "0adf47c7f681d03c5fb571df2d4287edda3476027330b082f67d6421b13ca472"
+    },
+    {
+      "path": "assets/r1395/010-waste-kitchen-overseer/walk_side6.webp",
+      "bytes": 198200,
+      "sha256": "315efcb72e3fc6cc98ad506c8384aaa99643f8d316a4d48269170b749a12aa35"
+    },
+    {
+      "path": "assets/r1395/010-waste-kitchen-overseer/walk_up4.webp",
+      "bytes": 134162,
+      "sha256": "5f6f7a8798cdf2802929092087609fcc903c3abd0f13170b991431422f523219"
+    },
+    {
       "path": "assets/r140/intro/index.json",
       "bytes": 702,
       "sha256": "31202db1dd80dd66a9bba8434e1ce946c670c50dd4c3da3f5448937749a1aa8e"
@@ -61924,8 +61954,8 @@
     },
     {
       "path": "mob-2d-r1395-data.js",
-      "bytes": 3259,
-      "sha256": "995e110650c1caf0f2cb9263cc075781d924599f042bcb1138ff639b07ac3222"
+      "bytes": 4094,
+      "sha256": "3655b1fab4c4532e09cd15643a053983e7af40f5bd0f96463f3741e6be4e020b"
     },
     {
       "path": "mob-3d-death-r1336.js",
@@ -63558,8 +63588,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 12711,
-  "totalBytes": 1652678395,
+  "fileCount": 12717,
+  "totalBytes": 1653814524,
   "webHTMLSha256": "31729f21c0ee5ceaad478abc3175a78e7c16689355c4db1fa754d3c7e416ee32",
   "largest": [
     {
