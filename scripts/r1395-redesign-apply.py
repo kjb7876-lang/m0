@@ -18,6 +18,8 @@ MOBS = {
     '001': ('violet-sword-pursuer-angel', 'mb-dist01', 'dist01', '보라검천사'),
     '004': ('echo-of-pride-gate72', 'mb-ep1b01', 'ep1b01', '교만의 잔향 · 제72문'),
     '005': ('man-consumed-by-sloth', 'b02-boss', 'ep1b02', '나태에 잠식된 남자'),
+    '010': ('waste-kitchen-overseer', 'mb-ep1b04', 'ep1b04', '폐기주방 감독'),
+    # '020': ('black-mage-corpse-guard', 'mb-ep1b08', 'ep1b08', '흑마법사의 시체경호체'),  # 헤드리스에서 공격 칸이 거의 투명하게 그려짐(옛 그림은 보임) → 원인 찾을 때까지 끔
     # '006': ('sloth-shell-warden', 'mb-ep1b02', 'ep1b02', '나태의 껍데기 파수'),  # QA 8.95(아래 공격 약함) → Dots r2 까지 끔
 }
 
@@ -33,10 +35,22 @@ def shrink(cells, k=.9):
 
 FIX = {('006', 'atk_down'): shrink([3, 4])}
 
-def rows_body(a):
+def rows_span(a):
     w, h = a.size; px = a.load(); rows = [sum(1 for x in range(0, w, 2) if px[x, y]) for y in range(h)]
     m = max(rows) or 1; ys = [y for y, n in enumerate(rows) if n >= m * .12]
-    return (ys[-1] - ys[0] + 1) if ys else 0
+    return (ys[0], ys[-1] + 1) if ys else None
+
+def rows_body(a):
+    r = rows_span(a); return (r[1] - r[0]) if r else 0
+
+# 알파가 발 줄(488) 아래로 내려간 칸만, 발 줄은 알파 상자 아래 끝이 아니라 폭 24px 이상인 마지막 줄 — 칼끝·꼬리 끝처럼 가는 것이 발 줄 아래로 내려가도
+#  그 칸 전체가 위로 들리지 않게(가는 것 = 폭 24px 미만 줄, 발 하나는 그보다 넓다)(Dots 001 발피벗 검수 2026-11-29: atk_down 3·4칸 feet 504 = 검끝, 실제 발 ~485)
+def foot_of(a, bb):
+    if bb[3] <= FOOT + 4: return min(CELL, bb[3])  # 발 줄 아래로 내려간 것이 없으면 지금처럼 알파 아래 끝
+    w, h = a.size; px = a.load()
+    for y in range(min(h, bb[3]) - 1, bb[1], -1):
+        if sum(1 for x in range(0, w, 2) if px[x, y]) >= 12: return min(CELL, y + 1)
+    return bb[3]
 
 def check(im, n):
     errs, feet, bodies = [], [], []
@@ -46,7 +60,7 @@ def check(im, n):
         if not bb: errs.append(f'칸 {i} 비었음'); feet.append(FOOT); bodies.append(0); continue
         if any(c.getpixel(p)[3] > 20 for p in ((0, 0), (CELL - 1, 0), (0, CELL - 1), (CELL - 1, CELL - 1))): errs.append(f'칸 {i} 귀퉁이 불투명')
         if abs(bb[3] - FOOT) > 18: errs.append(f'칸 {i} 발 y={bb[3]}')
-        feet.append(min(CELL, bb[3])); bodies.append(rows_body(a))
+        feet.append(foot_of(a, bb)); bodies.append(rows_body(a))
     return errs, feet, bodies
 
 def main():
