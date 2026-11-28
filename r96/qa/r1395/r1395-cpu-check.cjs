@@ -66,7 +66,8 @@ for(const left of [false,true]){// ①②
  const need={walk_side:6,atk_side:6,walk_up:4,atk_up:6,walk_down:4,atk_down:6};
  for(const k of A.keys){const D=t[k];ok(/^[\w-]+@[\w-]+$/.test(k),'zone key '+k);ok(D.full===1&&D.anyRef===1&&D.cell===512&&D.foot===488&&D.cx===256&&D.vis>250&&D.vis<470,'metrics '+k);
   for(const [s,n] of Object.entries(need)){const S=D.sheets[s];ok(S&&S.n===n&&S.path.startsWith('assets/r1395/'),'sheet '+k+' '+s);ok(fs.existsSync(path.join(R,'runtime-text',S.path)),'asset '+S.path);
-   ok(Array.isArray(S.feet)&&S.feet.length===n&&S.feet.every(v=>v>468&&v<=512),'feet '+k+' '+s);}}
+   ok(Array.isArray(S.feet)&&S.feet.length===n&&S.feet.every(v=>v>468&&v<=512),'feet '+k+' '+s);
+   /* Dots 001 발피벗 검수(11-29): 칼끝이 발 줄 아래로 내려간 칸을 발로 잡으면(504) 그 칸 몸이 16px 들린다 → 표 발은 발 줄 ±4 안 */ok(S.feet.every(v=>v<=492),'feet not sword tip '+k+' '+s+' '+S.feet);}}
  const W=c.__STORYWORLD_MOB_DIR_ART_R1377__.wants;const [k0]=A.keys,[nid,zone]=k0.split('@');
  run(c,`room.id=${JSON.stringify(zone)}`);ok(W({id:nid+'#1',nativeId:nid,x:3,y:3,hp:9}),'applies in its zone');
  run(c,"room.id='zz-other'");ok(!W({id:nid+'#1',nativeId:nid,x:3,y:3,hp:9}),'not in another zone');

@@ -11921,7 +11921,13 @@
     "assets/r1395/005-man-consumed-by-sloth/atk_up6.webp",
     "assets/r1395/005-man-consumed-by-sloth/walk_down4.webp",
     "assets/r1395/005-man-consumed-by-sloth/walk_side6.webp",
-    "assets/r1395/005-man-consumed-by-sloth/walk_up4.webp"
+    "assets/r1395/005-man-consumed-by-sloth/walk_up4.webp",
+    "assets/r1395/010-waste-kitchen-overseer/atk_down6.webp",
+    "assets/r1395/010-waste-kitchen-overseer/atk_side6.webp",
+    "assets/r1395/010-waste-kitchen-overseer/atk_up6.webp",
+    "assets/r1395/010-waste-kitchen-overseer/walk_down4.webp",
+    "assets/r1395/010-waste-kitchen-overseer/walk_side6.webp",
+    "assets/r1395/010-waste-kitchen-overseer/walk_up4.webp"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -12996,5 +13002,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "8c0a2753757d5f2d721c4069c96858c7115be929daa74ec09cdf4535f6beb3e2"
+  "runtimeManifestSHA256": "8163352ddfbbfae6b2ea903c0e3e96a2d9f964274adbf681c18b0c7c9da093a3"
 }
