@@ -20138,6 +20138,36 @@
       "sha256": "7336cbaea4b6f0e5cf6a645ce27baec899a29da80f86062bb505642fa642ebf2"
     },
     {
+      "path": "assets/r1395/028-goblin-chieftain/atk_down6.webp",
+      "bytes": 211998,
+      "sha256": "2273b59f9350a009e4c7dabbef169e883c5b263fe742becedd929d79d1bbd8fb"
+    },
+    {
+      "path": "assets/r1395/028-goblin-chieftain/atk_side6.webp",
+      "bytes": 215892,
+      "sha256": "ab272fc4c12bf00cf247f4d32144c9586a8fd4b4387e0e30ac55442364ae2dec"
+    },
+    {
+      "path": "assets/r1395/028-goblin-chieftain/atk_up6.webp",
+      "bytes": 172158,
+      "sha256": "c5c6291018713cd22884d053f76e39b05953d4ae74a6aabb250629bb5b2e3bc3"
+    },
+    {
+      "path": "assets/r1395/028-goblin-chieftain/walk_down4.webp",
+      "bytes": 123706,
+      "sha256": "13c55e9b802fb6bd78e06cde2fc9ddb0ca4ce959ac6b4e8498bc490099a03b52"
+    },
+    {
+      "path": "assets/r1395/028-goblin-chieftain/walk_side6.webp",
+      "bytes": 192466,
+      "sha256": "39325840c2b67d5a519abcc5f25cfc7b3219b48f03d4b6fa33f01a6d5c8530c5"
+    },
+    {
+      "path": "assets/r1395/028-goblin-chieftain/walk_up4.webp",
+      "bytes": 113410,
+      "sha256": "c2f9e20405e67b9ccd9981315b2e1c90eba18fbd08988fd5acdfb364e19bee68"
+    },
+    {
       "path": "assets/r1395/029-fallen-angel-knight/atk_down6.webp",
       "bytes": 277436,
       "sha256": "9563200aa3a973b53a394fe9bbd3cc4376003935191ecea9acbf1f3ed199610d"
@@ -62164,8 +62194,8 @@
     },
     {
       "path": "mob-2d-r1395-data.js",
-      "bytes": 9918,
-      "sha256": "b8b396fee1200dc5965dc0f26d2da30cb28f563a996009488deb7ec51e52308d"
+      "bytes": 10715,
+      "sha256": "c2680f091ed5669aa5262f023aceab11cc164703e82e3888f630f0f068fafcc5"
     },
     {
       "path": "mob-3d-death-r1336.js",
@@ -63798,8 +63828,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 12759,
-  "totalBytes": 1661283522,
+  "fileCount": 12765,
+  "totalBytes": 1662313949,
   "webHTMLSha256": "31729f21c0ee5ceaad478abc3175a78e7c16689355c4db1fa754d3c7e416ee32",
   "largest": [
     {

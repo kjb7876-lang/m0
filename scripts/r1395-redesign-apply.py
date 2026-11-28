@@ -27,7 +27,7 @@ MOBS = {
     # '025': ('stage17-central-migration-core', 'u206-mid', 'u206', '제17단계 중앙이주 코어'),  # QA 8.85(위·아래 공격이 거의 안 읽힘) → Dots r2 까지 끔
     '029': ('fallen-angel-knight', 'l301-boss', 'last301', '타락천사 기사'),  # 옛 R1377 시트(assets/r1377/l301-boss-last301, 9.00)보다 QA 9.10 → 교체. 옛 시트는 되돌리기용으로 그대로 둔다
     '027': ('memory-gate-warden-frame', 'u203-mid', 'u203', '기억의 문 수호 프레임'),
-    # '028': ('goblin-chieftain', 'l305-boss', 'last305', '고블린 추장'),  # QA 대기 → 통과하면 R1395f
+    '028': ('goblin-chieftain', 'l305-boss', 'last305', '고블린 추장'),  # QA 9.00(R1395f)
     '020': ('black-mage-corpse-warden', 'mb-ep1b08', 'ep1b08', '흑마법사의 시체경호체'),
     # '006': ('sloth-shell-warden', 'mb-ep1b02', 'ep1b02', '나태의 껍데기 파수'),  # QA 8.95(아래 공격 약함) → Dots r2 까지 끔
 }
