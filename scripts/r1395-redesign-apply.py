@@ -236,6 +236,8 @@ FIX = {('006', 'atk_down'): shrink([3, 4]),
        ('135', 'idle_side'): lift(36), ('137', 'idle_side'): lift(36), ('152', 'idle_side'): lift(36), ('168', 'idle_side'): lift(36), ('171', 'idle_side'): lift(36),
        ('095', 'idle_side'): lift(36), ('095', 'hit_side'): lift(36), ('059', 'idle_side'): (lambda im: shrink(list(range(4)), 1.25, 452)(lift(36)(im))),
        ('106', 'idle_side'): lift(36), ('129', 'idle_side'): lift(36), ('145', 'idle_side'): lift(36), ('143', 'idle_side'): lift(36), ('158', 'idle_side'): lift(36), ('167', 'idle_side'): lift(36), ('148', 'idle_side'): lift(36), ('120', 'idle_side'): lift(36), ('120', 'hit_side'): lift(36),
+       ('165', 'idle_side'): lift(36), ('048', 'idle_side'): (lambda im: shrink(list(range(4)), 1.15)(lift(36)(im))), ('175', 'idle_side'): lift(36), ('178', 'idle_side'): lift(36), ('147', 'idle_side'): lift(36), ('101', 'idle_side'): shrink(list(range(4)), 1.13),
+        # Dots R1377 B89·B90·B91·B93·B94·B97·B98·B100 옆 대기. 부유는 +36px 호환판 → lift, 다리형 101 은 걷기·공격과 같은 배율, 053 그대로, 088 은 옆모습 대기가 낮아 vis 262→212 로 떨어져 보류. B96(084) 새 그림 없음
         # Dots R1377 B69·B71·B73·B74·B75·B77·B79·B87 옆 대기(부유 +36px 호환판). B82(050)·B83(108)은 다리형이라 그대로, B70(107)·B88(150)은 QA 미달 몹이라 안 씀
         # Dots R1377 B51·B52·B55·B59·B60·B64·B66 옆 대기(+36px 호환판). B61(C172)은 r1 원판에서 그려 사용자 선호 r2 와 달라 넣지 않음
        **{('062', k): shrink(list(range(n)), 1.2) for k, n in NEED.items()},  # 오물 봉투 218 → 약 262

@@ -21288,6 +21288,11 @@
       "sha256": "45365524639105fb0a94a8acbd1348314a209dd5cbb666d8c6a76558ee53b102"
     },
     {
+      "path": "assets/r1395/048-dist01-ash-moth-1/idle_side4.webp",
+      "bytes": 55370,
+      "sha256": "1b5dd78dd853983b5377012a3b2bb5fbfcd260e1f011b96b11e37864bd0f7948"
+    },
+    {
       "path": "assets/r1395/048-dist01-ash-moth-1/walk_down4.webp",
       "bytes": 82772,
       "sha256": "009ead38e56250c479828752c1004caed75ebd5697bef4f20f323c42e85811e6"
@@ -21411,6 +21416,11 @@
       "path": "assets/r1395/053-dist04-stitched-herald/atk_up6.webp",
       "bytes": 105602,
       "sha256": "34f6fd2d3ca8ba7cd8551872d34520fe7049a242eed5cccb14c1b00c92ff5d80"
+    },
+    {
+      "path": "assets/r1395/053-dist04-stitched-herald/idle_side4.webp",
+      "bytes": 68192,
+      "sha256": "e78c92f229f8d581ac3ced9964aeff3824bf92f0dd032ae406dcabd0441b7dc4"
     },
     {
       "path": "assets/r1395/053-dist04-stitched-herald/walk_down4.webp",
@@ -22296,6 +22306,11 @@
       "path": "assets/r1395/101-last304-rose-dew-slime/atk_up6.webp",
       "bytes": 95796,
       "sha256": "aa0f8faaa89604201afa87397cd2543c8158cc2c1aeb02714948fda5d4ee02bf"
+    },
+    {
+      "path": "assets/r1395/101-last304-rose-dew-slime/idle_side4.webp",
+      "bytes": 62060,
+      "sha256": "bbbafb2f608d060bae8207654462c435da3966044cc2b9a345d82680b325d504"
     },
     {
       "path": "assets/r1395/101-last304-rose-dew-slime/walk_down4.webp",
@@ -23313,6 +23328,11 @@
       "sha256": "584ca7afaf502ba327a55188e0d0ac03bf5974a19e10d6aaad373c4f477e8424"
     },
     {
+      "path": "assets/r1395/147-kair07-time-gatekeeper-21/idle_side4.webp",
+      "bytes": 96156,
+      "sha256": "65688dc009b36663a6e2be6ee5e87072db21dba0575491f7b52595459fd7747e"
+    },
+    {
       "path": "assets/r1395/147-kair07-time-gatekeeper-21/walk_down4.webp",
       "bytes": 110010,
       "sha256": "62ce67f842ef6c00b8ff733b595313199c5bd57493573a01116bea18b9627f94"
@@ -23723,6 +23743,11 @@
       "sha256": "c85e54bd7c7c6b41d3182b53ce896348ce37c1697e4ce3f4bc6cd8f4159791ff"
     },
     {
+      "path": "assets/r1395/165-kair09-time-gatekeeper-36/idle_side4.webp",
+      "bytes": 113498,
+      "sha256": "bfd8721cdb7ffd9c1d498371b0c88c818fa5b47963676aaf97b987b0ccf23e92"
+    },
+    {
       "path": "assets/r1395/165-kair09-time-gatekeeper-36/walk_down4.webp",
       "bytes": 110676,
       "sha256": "e1eefaf819c180bfe1c8def3465ef2a4bd111ed4d2556b53588c47149f74aa9a"
@@ -23918,6 +23943,11 @@
       "sha256": "2a4b9202af79c89e1fe5efc11106fa2a67db743b8a7aa32eb140224f4e09d2a3"
     },
     {
+      "path": "assets/r1395/175-kair02-time-gatekeeper-43/idle_side4.webp",
+      "bytes": 90918,
+      "sha256": "a78c4cc045223c8ef54e1d1653f615431e90c1295fd25fd39f8d4ce170b44aa3"
+    },
+    {
       "path": "assets/r1395/175-kair02-time-gatekeeper-43/walk_down4.webp",
       "bytes": 101822,
       "sha256": "de6bc5e02e9f364f5a77d734cf56b09a74c14388e5cd27ce38e4a77e58b23d2b"
@@ -23976,6 +24006,11 @@
       "path": "assets/r1395/178-kair02-time-gatekeeper-46/atk_up6.webp",
       "bytes": 108438,
       "sha256": "54c03305919a10369c480725baf944845b00fcaae2a4b0bfe1c388c34e919686"
+    },
+    {
+      "path": "assets/r1395/178-kair02-time-gatekeeper-46/idle_side4.webp",
+      "bytes": 82082,
+      "sha256": "f4a21f872f4d7b354cc43ede08382dad38b5730507f25126407d6d23641c5f92"
     },
     {
       "path": "assets/r1395/178-kair02-time-gatekeeper-46/walk_down4.webp",
@@ -66104,8 +66139,8 @@
     },
     {
       "path": "mob-2d-r1395-data.js",
-      "bytes": 107011,
-      "sha256": "b7fe3bfa49d1cbd2f1bc0f93d039ceffc8460111d6f715176929038a9fc07c3f"
+      "bytes": 107788,
+      "sha256": "9a5977a775bfd87c338e07d961a4260e0ccde9e4ce38a79dbe62c673020bccd9"
     },
     {
       "path": "mob-3d-death-r1336.js",
@@ -67748,8 +67783,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 13549,
-  "totalBytes": 1775963415,
+  "fileCount": 13556,
+  "totalBytes": 1776532468,
   "webHTMLSha256": "988514612f824e6001157920be705f6b33ee91cfc528db8a9790c0c2068fc82a",
   "largest": [
     {
