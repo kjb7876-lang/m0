@@ -62119,8 +62119,8 @@
     },
     {
       "path": "hero-sword-combo-3d-r1347.js",
-      "bytes": 37145,
-      "sha256": "aaa30419e2b935535824dd5ec483484ead3cd47dae4c851a230c9b123e397fe1"
+      "bytes": 49440,
+      "sha256": "c84451a95a449a67c9c62fb9d22ebdd0aeb0389ea7e782cd244f2ceac672478f"
     },
     {
       "path": "hero-threads-r174.js",
@@ -62354,8 +62354,8 @@
     },
     {
       "path": "ink-wash-r1055.js",
-      "bytes": 19093,
-      "sha256": "9b056ff743c6723b0e78d2e728e5c06cc3b582a7c52fdb5875bc595454ad701a"
+      "bytes": 20168,
+      "sha256": "f57202ddf39ab0e618837a50f14c2d114378656a63c3acdc14030d43f4ed9f79"
     },
     {
       "path": "intro-r140.js",
@@ -62489,8 +62489,8 @@
     },
     {
       "path": "local-light-r451.js",
-      "bytes": 51044,
-      "sha256": "29a6221d4d5f0c4520a8e4ed4deeb104ff8ab34e290e4fc28dc0e45aef95ca42"
+      "bytes": 52037,
+      "sha256": "5737c645b060b01223c34db459ff6d03e835cd57fab31f854fe1f15d3b5a7150"
     },
     {
       "path": "low-step-r1261.js",
@@ -63154,8 +63154,8 @@
     },
     {
       "path": "perf-r97.js",
-      "bytes": 5359,
-      "sha256": "446e18d7e54633bcdc29fa73a32bd5a2a8c2f38c6e29a7036dd0daa026ada90c"
+      "bytes": 6457,
+      "sha256": "9e075f12a03b714ff7a994d1e8e6a92c659470750225f10847f320e78b997c8c"
     },
     {
       "path": "perf-r979.js",
@@ -64224,7 +64224,7 @@
     }
   ],
   "fileCount": 12844,
-  "totalBytes": 1684272661,
+  "totalBytes": 1684288122,
   "webHTMLSha256": "988514612f824e6001157920be705f6b33ee91cfc528db8a9790c0c2068fc82a",
   "largest": [
     {

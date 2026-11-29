@@ -269,9 +269,16 @@ function patchScene(r){const T=r.T,rows=new WeakSet();for(const row of r.command
 //  R204 대지 묶음(r.__r204.group) 자식도 본다 — main R481 숲 덩어리는 R204 가 다 지은 뒤(0.4초 타이머) 그 묶음 안에 붙어 윗단 지문이 그대로라,
 //  0.5초 타이머 훑기까지 빛 곱 없이(×1, 바깥 주변빛 .82 대비 약 1.2배) 밝았다가 어두워질 수 있었다. 둘째 단 전부는 보지 않는다(줄 메시가 자주 바뀌어 매 프레임 훑게 됨).
 //  타이머 훑기는 그대로 둔다(다른 묶음 안에 나중에 붙는 것·재질만 바꾸는 것).
-function sceneSig(r){let s=0;const a=r?.spatialRoot?.children,b=r?.scene?.children,c=r?.__r204?.group?.children;
- if(a)for(let i=0;i<a.length;i++)s=Math.imul(s,31)+a[i].id|0;if(b)for(let i=0;i<b.length;i++)s=Math.imul(s,31)+b[i].id|0;if(c)for(let i=0;i<c.length;i++)s=Math.imul(s,31)+c[i].id|0;
- return s^(a?.length||0)<<16^(b?.length||0)^(c?.length||0)<<8;}
+//  줄 메시(그리기 명령 한 줄 = 메시 하나)는 둘째 단이 아니라 r.scene 의 맨 윗단 자식이다(엔진: commands=new CommandScene({scene:this.scene}), 줄마다 scene.add·scene.remove).
+//  그래서 전투 중 줄이 생기고 없어질 때마다 지문이 바뀌어 매 프레임 장면 전체를 훑었다(QA perf-fable: 줄만 바뀐 600프레임에 600번). 줄 메시는 eligible() 이 늘 빼는 것이라 훑어도 붙일 게 없다.
+//  → 맨 윗단 자식은 차례 없는 지문(id 섞은 값의 XOR)으로 보고, 장면에 직접 붙은 줄 메시 몫은 같은 값으로 다시 XOR 해 지운다. 줄이 아닌 덩어리가 붙거나 빠지거나 바뀌면 예전처럼 그 프레임에 바뀐다.
+const sigMix=id=>{const h=Math.imul(id|0,-1640531535);return h^h>>>15;};
+function sceneSig(r){let s=0,x=0,n=0;const a=r?.spatialRoot?.children,b=r?.scene?.children,c=r?.__r204?.group?.children;
+ if(a)for(let i=0;i<a.length;i++)s=Math.imul(s,31)+a[i].id|0;
+ if(b){n=b.length;for(let i=0;i<b.length;i++)x^=sigMix(b[i].id);const rows=r.commands?.rows,sc=r.scene;
+  if(rows&&typeof rows.values==='function')for(const row of rows.values()){const m=row?.mesh;if(m&&m.parent===sc){x^=sigMix(m.id);n--;}}}
+ if(c)for(let i=0;i<c.length;i++)s=Math.imul(s,31)+c[i].id|0;
+ return s^x^(a?.length||0)<<16^n^(c?.length||0)<<8;}
 function patchIfChanged(r,timed){const t=performance.now(),ss=sceneSig(r);if(ss===o451.scanSig&&!(timed&&t>=o451.nextScan))return;
  if(ss!==o451.scanSig)stats.sigScans++;o451.scanSig=ss;o451.nextScan=t+500;stats.scans++;try{patchScene(r);}catch(e){fail(e);}}
 

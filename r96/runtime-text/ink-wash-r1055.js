@@ -111,7 +111,16 @@ function patch(m,T){if(patched.has(m))return;uniforms(T);const before=m.onBefore
  m.onBeforeCompile=w;m.customProgramCacheKey=function(){return(typeof key==='function'?key.call(this):'')+'|r1055';};m.needsUpdate=true;patched.set(m,true);stats.patched++;}
 function patchScene(r){const rows=new WeakSet();for(const row of r.commands?.rows?.values?.()||[])if(row?.mesh)rows.add(row.mesh);
  r.scene.traverse(o=>{if(!(o.layers?.mask&4))return;const ms=eligible(o,rows);if(ms)for(const m of ms)patch(m,r.T);});}
-function sceneSig(r){let s=0;for(const L of [r?.spatialRoot?.children,r?.scene?.children,r?.__r204?.group?.children]){if(!L)continue;for(let i=0;i<L.length;i++)s=Math.imul(s,31)+L[i].id|0;s^=L.length<<8;}return s;}
+// 줄 메시(그리기 명령 한 줄 = 메시 하나)는 r.scene 의 맨 윗단 자식이라(엔진: commands=new CommandScene({scene:this.scene})) 전투 중 줄이 생기고 없어질 때마다 지문이 바뀌어
+//  매 프레임 장면 전체를 훑었다(QA perf-fable: 줄만 바뀐 600프레임에 600번). 줄 메시는 eligible() 이 늘 빼므로 훑어도 붙일 게 없다 → 맨 윗단은 차례 없는 지문(XOR)으로 보고
+//  장면에 직접 붙은 줄 메시 몫은 다시 XOR 해 지운다(R451 sceneSig 와 같은 방식). 줄이 아닌 덩어리가 붙거나 빠지면 예전처럼 그 프레임에 훑는다. 0.5초 타이머 훑기는 그대로.
+const sigMix=id=>{const h=Math.imul(id|0,-1640531535);return h^h>>>15;};
+function sceneSig(r){let s=0,x=0,n=0;const a=r?.spatialRoot?.children,b=r?.scene?.children,c=r?.__r204?.group?.children;
+ if(a){for(let i=0;i<a.length;i++)s=Math.imul(s,31)+a[i].id|0;s^=a.length<<8;}
+ if(b){n=b.length;for(let i=0;i<b.length;i++)x^=sigMix(b[i].id);const rows=r.commands?.rows,sc=r.scene;
+  if(rows&&typeof rows.values==='function')for(const row of rows.values()){const m=row?.mesh;if(m&&m.parent===sc){x^=sigMix(m.id);n--;}}}
+ if(c){for(let i=0;i<c.length;i++)s=Math.imul(s,31)+c[i].id|0;s^=c.length<<8;}
+ return s^x^n<<20;}
 let scanSig=NaN,nextScan=0,K=0,lastT=0;
 function update(r,frame){const zone=typeof room!=='undefined'&&room?room.id:null,lv=level(stepNow()),want=lv!=='off'&&wants(zone,frame?.layer),u=uniforms(r.T),t=performance.now();
  const dt=clamp(num((t-lastT)/1000,0),0,.25);lastT=t;K=clamp(num(K+((want?1:0)-K)*clamp(dt*4,0,1)),0,1);if(!want&&K<.004)K=0;
