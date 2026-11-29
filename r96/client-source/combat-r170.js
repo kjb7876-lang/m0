@@ -673,7 +673,7 @@ try{
  if(typeof drawEnemy==='function'){const base=drawEnemy;drawEnemy=function(e,...a){
    // 탑은 본편 몹 그림 대신 조형물 그림만 그린다(전역 readyImage 를 가리면 영웅 그림 고르기까지 흔들려 직접 그린다).
    if(e?.r170Tower){try{const f=()=>drawTower(e);if(typeof ctx.scope==='function')ctx.scope({id:'r170:tower:'+e.id,kind:'enemy',x:e.x,y:e.y},f);else f();}catch(err){fail(err);}return;}
-   if(prefs.quietTells&&telling(e)&&typeof ctx!=='undefined'&&ctx)return muted(ctx,()=>base.apply(this,[e,...a]));
+   if((prefs.quietTells||window.__STORYWORLD_TELEGRAPH_PLUS_R1398__?.quietEnemy?.(e)===true/* R1398-7 보스 전용 예고 */)&&telling(e)&&typeof ctx!=='undefined'&&ctx)return muted(ctx,()=>base.apply(this,[e,...a]));
    return base.apply(this,[e,...a]);};}
  // 바닥 예고 칸(drawHazard)에 그린 선은 Three 렌더러에서 거의 보이지 않아(R167 육망성처럼) 이펙트 칸에서 그린다. 본편 금빛 예고는 끈다.
  if(typeof drawHazard==='function'){const base=drawHazard;drawHazard=function(h,...a){if(h?.samongPattern==='r170-hex'&&h.r170)return;return base.apply(this,[h,...a]);};}
