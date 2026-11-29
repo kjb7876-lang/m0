@@ -29,6 +29,16 @@ MOBS = {
     '027': ('memory-gate-warden-frame', 'u203-mid', 'u203', '기억의 문 수호 프레임'),
     '028': ('goblin-chieftain', 'l305-boss', 'last305', '고블린 추장'),  # QA 9.00(R1395f)
     '020': ('black-mage-corpse-warden', 'mb-ep1b08', 'ep1b08', '흑마법사의 시체경호체'),
+    '031': ('overwork-rest-harvester', 'mb-kair04-v31231', 'kair04', '휴식 수확관 · 과로의 수문장'),
+    '033': ('great-gatekeeper-02', 'kair-great-02', 'kair06', '대수문장 02'),
+    '034': ('great-gatekeeper-04', 'kair-great-04', 'kair07', '대수문장 04'),
+    '035': ('great-gatekeeper-05', 'kair-great-05', 'kair08', '대수문장 05'),
+    '036': ('oblivion-gravekeeper', 'mb-kair09-v31231', 'kair09', '망각 묘지기 · 삭제된 선택'),
+    '037': ('great-gatekeeper-06', 'kair-great-06', 'kair10', '대수문장 06'),
+    '041': ('blue-signal-wrong-way-witness', 'mb-murder01', 'murder01', '파란불 역주행 목격자'),
+    '042': ('vacancy-ledger-night-auditor', 'mb-murder02', 'murder02', '공실장부 당직감사'),
+    '043': ('sealing-testimony-causality-core', 'murder04-mid', 'murder04', '진술 봉쇄 인과핵'),
+    '045': ('rooftop-causality-custodian', 'mb-murder03', 'murder03', '옥상 인과보관인'),
     # '006': ('sloth-shell-warden', 'mb-ep1b02', 'ep1b02', '나태의 껍데기 파수'),  # QA 8.95(아래 공격 약함) → Dots r2 까지 끔
 }
 
