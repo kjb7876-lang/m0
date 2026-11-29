@@ -1067,7 +1067,7 @@
   "ep1a09": {
    "episode": "m2",
    "role": "main",
-   "track": "chopin-etude-lament"
+   "track": "schubert-moment-3"
   },
   "ep1a09b": {
    "episode": "m2",
@@ -1097,7 +1097,7 @@
   "ep1b02": {
    "episode": "m4",
    "role": "main",
-   "track": "danse-macabre"
+   "track": "schubert-moment-3"
   },
   "ep1b03": {
    "episode": "m4",
@@ -1112,7 +1112,7 @@
   "ep1b05": {
    "episode": "m4",
    "role": "main",
-   "track": "danse-macabre"
+   "track": "schubert-moment-3"
   },
   "ep1b06": {
    "episode": "m4",
@@ -1449,10 +1449,18 @@
   }
  },
  "r1399": {
-  "rule": "슈베르트 악흥의 순간 3번은 제6부 쉼터 「잘못 이어진 기록」(restHando)에만. 두 사람의 성 탐색 맵(hando01·hando02)은 월광 그대로(맵 이동 때 교차 페이드). 에피소드 m9 곡 수 3(월광·소나타 2번 피날레·악흥의 순간).",
+  "rule": "슈베르트 악흥의 순간 3번: 제6부 쉼터 「잘못 이어진 기록」(restHando)과 초반부 ep1a09·ep1b02·ep1b05(같은 곡이 줄지어 나오는 병원·일곱 대죄 구간 사이). 다른 맵·에피소드 대표 곡은 그대로.",
+  "early": {
+   "ep1a09": "주사실 — 병원 연습곡 Op.10-6 네 맵 연속 사이",
+   "ep1b02": "나태의 집 — 일곱 대죄 죽음의 무도 일곱 맵 연속의 첫머리, 늘어진 나른함에 가벼운 2/4박",
+   "ep1b05": "붉은 하이힐 — 색욕의 몽세, 하이힐 걸음 같은 춤곡 리듬으로 죽음의 무도 사이를 끊음"
+  },
   "was": {
    "maps": {
-    "restHando": "moonlight"
+    "restHando": "moonlight",
+    "ep1a09": "chopin-etude-lament",
+    "ep1b02": "danse-macabre",
+    "ep1b05": "danse-macabre"
    }
   }
  }

@@ -20499,8 +20499,8 @@
     },
     {
       "path": "assets/r1399/bgm/CREDITS.md",
-      "bytes": 2626,
-      "sha256": "43f10c14a330d8b5d8f7713c81f845941e2a23cf18043057217370c0dec4b3a1"
+      "bytes": 3021,
+      "sha256": "efee47fc33e225b7f0447e87630c559ed8c3b66f0fab70b63d99db60cad56bf0"
     },
     {
       "path": "assets/r1399/bgm/schubert-moment-3.ogg",
@@ -24194,8 +24194,8 @@
     },
     {
       "path": "assets/r308/bgm/index.json",
-      "bytes": 63246,
-      "sha256": "f1c5174db1b0337797869d48385fafd52a2aaad97faff8813dfcf2b492e8b4e6"
+      "bytes": 63684,
+      "sha256": "8aff0fbe8f489f2923187945d6ea6ea270c0db46e45d33d9de4f9f18237247d4"
     },
     {
       "path": "assets/r308/bgm/mozart-k421.ogg",
@@ -64144,7 +64144,7 @@
     }
   ],
   "fileCount": 12828,
-  "totalBytes": 1669219948,
+  "totalBytes": 1669220781,
   "webHTMLSha256": "54941963b7d46519903b0a6428a215b5e3289f5557d6b7ebedec28ab16c2ee06",
   "largest": [
     {
