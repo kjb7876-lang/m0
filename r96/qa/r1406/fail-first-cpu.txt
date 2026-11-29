@@ -1,0 +1,4 @@
+FAIL ① CI 줄
+FAIL ② R1347 pure.body·warp 내놓음
+FAIL ⑦ 끄기 키: 몸 값 0, HOLD .10 으로 돌아감
+R1406 CPU: 3 FAIL
