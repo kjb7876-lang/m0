@@ -778,6 +778,32 @@
    "origin": "R1056",
    "why": "사몽 S-05 경성의 밤 대면 구역(절정). 탐색은 녹턴 Op.48-1 그대로",
    "koTitle": "국악 메들리 · 경성의 밤 대면"
+  },
+  "schubert-moment-3": {
+   "title": "Moments musicaux, D. 780 - Moment musical No. 3 in F minor (Allegro moderato)",
+   "composer": "Franz Schubert",
+   "performer": "Harald Vetter (piano)",
+   "license": "CC BY 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "source": "https://imslp.org/wiki/Moments_musicaux,_D.780_(Schubert,_Franz)",
+   "sourceFile": "https://s9.imslp.org/files/imglnks/usimg/4/41/IMSLP456646-PMLP02066-Schubert_Moment_musical_Nr3_f-Moll_Op94_D780.mp3",
+   "licenseEvidence": "IMSLP 파일 #456646(올린 날 2017-01-22) 항목: Performer \"Harald Vetter (Piano)\", Publisher \"Harald Vetter\", Copyright \"Creative Commons Attribution 4.0\" — CC BY 4.0, 상업 사용·변경 허용, 출처(연주자) 표시 의무.",
+   "rightsReview": "현대 녹음(2017년 IMSLP 공개)이라 미국 MMA(Music Modernization Act) 1923~1946 녹음 100년 보호 대상 아님. 연주자가 직접 CC BY 4.0 으로 공개. 같은 곡의 \"퍼블릭 도메인\" 표시 옛 녹음(슈나벨 1937·스토코프스키 1927·제르킨 1956)은 미국에서 아직 보호 중이라 쓰지 않음.",
+   "file": "schubert-moment-3.ogg",
+   "bytes": 802191,
+   "sha256": "fd66b88a908877310fd4b48fbbc96d60a039f2bd656f45b04121c9edd1f3e2ea",
+   "durationSec": 97.89,
+   "lufs": -17.1,
+   "gain": 0.58,
+   "keyCheck": "원본 크로마 분석(Krumhansl) 1위 F min 0.82, 2위 C min 0.67",
+   "changes": "앞뒤 무음 자르기, 6kHz 위 -3dB 셸빙(어둡게), 음량 맞춤(-18 LUFS), 끝 2.5초 페이드, ogg vorbis 80kbps 변환",
+   "originalSha256": "e72ee680a1b845080b711a6b6aa7b8c7835b6dd2f8bfaa94e50b32b41d8e7ee5",
+   "originalBytes": 2425753,
+   "originalMd5": "5e0c65ed989fa95d7b38daa6686c19b0",
+   "path": "assets/r1399/bgm/schubert-moment-3.ogg",
+   "origin": "R1399",
+   "why": "제6부 쉼터 「잘못 이어진 기록」(restHando) — 두 사람의 성 절정(쇼팽 소나타 2번 피날레) 뒤 다음 이야기(파란불 아래의 사람들, 장송행진곡)로 가기 전 숨 돌리는 곳. 「악흥의 순간」이라는 제목처럼 짧게 끼어든 한순간이고, 가볍고 우아하지만 F단조로 조금 쓸쓸한 2/4박 옛 피아노 소품이라 오래된 기록을 다시 트는 듯한 쉼터에 맞는다.",
+   "koTitle": "악흥의 순간 3번 D.780"
   }
  },
  "episodes": [
@@ -1041,7 +1067,7 @@
   "ep1a09": {
    "episode": "m2",
    "role": "main",
-   "track": "chopin-etude-lament"
+   "track": "schubert-moment-3"
   },
   "ep1a09b": {
    "episode": "m2",
@@ -1071,7 +1097,7 @@
   "ep1b02": {
    "episode": "m4",
    "role": "main",
-   "track": "danse-macabre"
+   "track": "schubert-moment-3"
   },
   "ep1b03": {
    "episode": "m4",
@@ -1086,7 +1112,7 @@
   "ep1b05": {
    "episode": "m4",
    "role": "main",
-   "track": "danse-macabre"
+   "track": "schubert-moment-3"
   },
   "ep1b06": {
    "episode": "m4",
@@ -1256,7 +1282,7 @@
   "restHando": {
    "episode": "m9",
    "role": "main",
-   "track": "moonlight"
+   "track": "schubert-moment-3"
   },
   "murder01": {
    "episode": "m10",
@@ -1419,6 +1445,22 @@
    },
    "samong": {
     "S-05|climax": "mozart40"
+   }
+  }
+ },
+ "r1399": {
+  "rule": "슈베르트 악흥의 순간 3번: 제6부 쉼터 「잘못 이어진 기록」(restHando)과 초반부 ep1a09·ep1b02·ep1b05(같은 곡이 줄지어 나오는 병원·일곱 대죄 구간 사이). 다른 맵·에피소드 대표 곡은 그대로.",
+  "early": {
+   "ep1a09": "주사실 — 병원 연습곡 Op.10-6 네 맵 연속 사이",
+   "ep1b02": "나태의 집 — 일곱 대죄 죽음의 무도 일곱 맵 연속의 첫머리, 늘어진 나른함에 가벼운 2/4박",
+   "ep1b05": "붉은 하이힐 — 색욕의 몽세, 하이힐 걸음 같은 춤곡 리듬으로 죽음의 무도 사이를 끊음"
+  },
+  "was": {
+   "maps": {
+    "restHando": "moonlight",
+    "ep1a09": "chopin-etude-lament",
+    "ep1b02": "danse-macabre",
+    "ep1b05": "danse-macabre"
    }
   }
  }

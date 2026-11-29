@@ -187,6 +187,10 @@ jobs:
         run: node r96/qa/r103/samong-cpu-check.cjs
       - name: R104 boss key-pose frames, pivots and draw-only swap
         run: node r96/qa/r104/bosses-cpu-check.cjs
+      - name: R1398 boss-only telegraph and VFX CPU check
+        run: node r96/qa/r1398/r1398-cpu-check.cjs
+      - name: Fable perf (ink wash, local light, perf-r97 allocations) regression CPU check
+        run: node r96/qa/perf-fable/regression.cjs
       - name: R105 narrative blueprints, markers, 777 sections and static props
         run: node r96/qa/r105/samong-maps-cpu-check.cjs
       - name: R106 improved canon story text check
@@ -510,6 +514,8 @@ jobs:
         run: node r96/qa/r1049/r1049-cpu-check.cjs
       - name: R1056 east-region gugak BGM CPU check
         run: node r96/qa/r1056/r1056-cpu-check.cjs
+      - name: R1399 Schubert Moment musical No.3 BGM CPU check
+        run: node r96/qa/r1399/r1399-cpu-check.cjs
       - name: R1051 hero wings removed, halo only (R106 wing sprites skipped, R101 aura and R102 holy flash draw no wings) CPU check
         run: node r96/qa/r1051/r1051-cpu-check.cjs
       - name: R1027 hero dot (pixel atlas) skill FX and static buff sigils replaced by painted frame sheets CPU check
@@ -825,6 +831,8 @@ jobs:
         run: node r96/qa/r1371/r1371-cpu-check.cjs
       - name: R1360 Sword heroes snap cut (wind-up, fast cut, hold), slayer two-handed, EGO colour trail follows the 3D blade CPU check
         run: node r96/qa/r1360/r1360-cpu-check.cjs
+      - name: R1406 sword body CPU check
+        run: node r96/qa/r1406/r1406-cpu-check.cjs
       - name: R1327 3D heroes on by default (saved off stays off, never-set becomes on) CPU check
         run: node r96/qa/r1327/r1327-cpu-check.cjs
       - name: R1348 Hwando and EGO sword gripped in the fist with a bent wrist (blade never in line with the forearm) CPU check
@@ -857,6 +865,8 @@ jobs:
         run: node r96/qa/r1364/r1364-cpu-check.cjs
       - name: R1384 3D hunter hands (right hand reaches and pulls the real string, left fist grips the bow) CPU check
         run: node r96/qa/r1384/r1384-cpu-check.cjs
+      - name: R1384e 3D hunter arrow hit judged from the engine start (cosmetic 3D nock offset passes foes behind the hero, same arrival time) CPU check
+        run: node r96/qa/r1384/r1384e-fair-cpu-check.cjs
       - name: SW-0025 contact shadow and nine rig-preserving attack deltas CPU check
         run: |
           node r96/qa/sw0025/contact-shadow.cjs
@@ -981,6 +991,8 @@ jobs:
         run: node r96/qa/r1394/r1394-cpu-check.cjs
       - name: R1395 full-redesign 2D mobs (Dots SW-2D-R1395, missing idle/hit sheet shows the new sheet's neutral cell at the same size and foot, never the old engine art) CPU check
         run: node r96/qa/r1395/r1395-cpu-check.cjs
+      - name: R1392 cult 2D redesign (Dots SW-2D-R1392 sheets keyed nativeId@cult0N + game-name stem, full=1, only that mob in its cult zone) CPU check
+        run: node r96/qa/r1392/r1392-cpu-check.cjs
       - name: R1001 regular-mob up/down walk sheets (Dots CX-0082MV, joined to the R974 table; only mobs whose in-game art matches) CPU check
         run: node r96/qa/r1001/mob-move-cpu-check.cjs
       - name: R1018 regular-mob up/down walk sheets, batch 2 (Dots CX-0082MV add1, joined to the R974 table; own side walk kept) CPU check

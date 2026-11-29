@@ -20,9 +20,9 @@
 //  끄기: localStorage storyworld.r1364.hunterCycle = {"on":false} (R1336 은 예전처럼 다 당긴 자세 한 장, 화살은 바로 남).
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_HUNTER_CYCLE_R1364__)return;
-const REV='R1364-hunter-cycle-2-r1384b',KEY='storyworld.r1364.hunterCycle',HERO='hunter',DRAW_LIFT=18,HALF=.25;
+const REV='R1364-hunter-cycle-2-r1384e',KEY='storyworld.r1364.hunterCycle',HERO='hunter',DRAW_LIFT=18,HALF=.25;
 let prefs={on:true};try{prefs={...prefs,...JSON.parse(localStorage.getItem(KEY)||'{}')};}catch(_){}
-const stats={releases:0,skills:0,moved:0,kept:0,blocked:0,held:0,launched:0,dropped:0,lifted:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e&&e.message||e).slice(0,200);};
+const stats={releases:0,skills:0,moved:0,kept:0,blocked:0,held:0,launched:0,dropped:0,lifted:0,ghosted:0,hastened:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e&&e.message||e).slice(0,200);};
 const fin=(v,d=0)=>Number.isFinite(v)?v:d,clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),ease=u=>{u=clamp(u,0,1);return u*u*(3-2*u);};
 // 한 주기(놓은 뒤 경과 dt, 주기 P) 안의 손 자리 가중치. 합 = 1. str = 시위를 손에 쥔 정도(1 = 손을 따라 휨, 0 = 놓여서 곧음)
 //  [0,.10P) 놓기: 기준점 → 뒤로 빠짐(반동)   [.10P,.18P) 반동 유지   [.18P,.36P) 활 곁으로 손 되돌림
@@ -63,6 +63,20 @@ function launch3d(foot,off,geo,s,target){
  const old=Math.atan2(s.vy,s.vx),aimOld=Math.atan2(target.y-s.y,target.x-s.x),spread=Number.isFinite(geo&&geo.spread)?geo.spread:Math.atan2(Math.sin(old-aimOld),Math.cos(old-aimOld)),na=Math.atan2(target.y-g.y,target.x-g.x)+spread,
   dOld=Math.hypot(target.x-s.x,target.y-s.y),dNew=Math.hypot(target.x-g.x,target.y-g.y);if(![g.x,g.y,na].every(Number.isFinite))return null;
  return{x:g.x,y:g.y,vx:Math.cos(na)*sp,vy:Math.sin(na)*sp,spread,life:Number.isFinite(s.life)?Math.max(.001,s.life+(dNew-dOld)/sp):s.life};}
+// R1384e(SW-0027 배포 CI 흔들림, main 99cfb981): 3D 시위 기준점은 얼굴 높이라 땅 위 18px 로 그리는 화살의 땅 자리가 영웅 뒤 0.7~1.7칸으로 밀린다.
+//  그림 보정이 판정을 바꾸지 않게 판정은 엔진 출발점(n = 영웅 발, 엔진 makeShot 자리) 기준으로 맞춘다:
+//  ① 3D 길(출발점→표적)에만 걸리고 엔진 길(n→표적)에는 안 걸리는 다른 몹은 이 화살이 이미 지나간 것으로 친다(맞은 목록에 넣고 관통 수를 그만큼 늘림)
+//  ② 길이 늘어난 만큼만 빨라져 표적 몸에 닿는 시각 = 엔진 출발점에서 원래 속도(최대 1.5배, 7분야 심사 권고), 표적 뒤 사거리 그대로. 길이 줄면 launch3d 그대로.
+const segD=(px,py,ax,ay,bx,by)=>{const dx=bx-ax,dy=by-ay,t=clamp(((px-ax)*dx+(py-ay)*dy)/(dx*dx+dy*dy||1),0,1);return Math.hypot(px-ax-t*dx,py-ay-t*dy);};
+function fair(n,L,target,foes,r){
+ if(!n||!L||!target||![n.x,n.y,n.vx,n.vy,L.x,L.y,L.vx,L.vy,target.x,target.y].every(Number.isFinite))return null;
+ const sp=Math.hypot(n.vx,n.vy),sl=Math.hypot(L.vx,L.vy);if(!(sp>0)||!(sl>0))return null;
+ const rad=fin(r,.14),c=fin(target.radius)>0?target.radius+rad:0,dOld=Math.hypot(target.x-n.x,target.y-n.y),dNew=Math.hypot(target.x-L.x,target.y-L.y),ux=L.vx/sl,uy=L.vy/sl,ghost=[];
+ for(const f of foes||[]){if(!f||![f.x,f.y].every(Number.isFinite))continue;const rr=fin(f.radius,.4)+rad;
+  if(segD(f.x,f.y,L.x,L.y,target.x,target.y)<rr+.25&&segD(f.x,f.y,n.x,n.y,target.x,target.y)>=rr)ghost.push(f.id);}
+ if(!(dOld-c>.3&&dNew>dOld+1e-9))return{vx:L.vx,vy:L.vy,life:L.life,k:1,ghost};
+ const k=Math.min(1.5,(dNew-c)/(dOld-c)),v=sp*k,life=Number.isFinite(n.life)?dNew/v+Math.max(.001,n.life-dOld/sp)/k:L.life;
+ return{vx:ux*v,vy:uy*v,life,k,ghost};}
 const now=()=>typeof time==='number'?time:performance.now()/1000;
 const solo=()=>{let m=null;try{m=window.__STORYWORLD_COOP_SIM_R62__?.mode?.();}catch(_){}return !m||m==='off';};
 let mainBody=null;// 그릴 때의 player = 조종 영웅 몸(R952 사냥 분대 분신은 update 중에만 player 로 끼워짐)
@@ -96,7 +110,15 @@ function place(s,target){const api=window.__STORYWORLD_HUNTER_DRAW_R1336__,a=api
  const want=(typeof actorHeight==='function'?fin(actorHeight(),0):0)*fin(window.__STORYWORLD_VISUAL_R119__?.inspect?.()?.stats?.standRatio,.98);
  const L=launch3d(player,{dx:A[0]-O[0],dy:A[1]-O[1]},{zoom:typeof zoom==='number'?zoom:1,TILE:typeof TILE==='number'?TILE:64,half:want*HALF,spread:Number.isFinite(s.r1384Spread)?s.r1384Spread:undefined},s,target);if(!L)return false;if(!Number.isFinite(s.r1384Spread)&&Number.isFinite(L.spread))s.r1384Spread=L.spread;
  if(typeof blocked==='function'&&blocked(L.x,L.y,s.radius||.14)){stats.blocked++;return false;}
- s.x=s.px=L.x;s.y=s.py=L.y;s.vx=L.vx;s.vy=L.vy;if(Number.isFinite(L.life))s.life=L.life;s.r1364Nock=true;
+ // R1384e: 판정은 엔진 출발점 기준(fair). 영웅 뒤 구간이 벽에 막히면 엔진 출발점 그대로.
+ const tid=target.e&&target.e.id,n=s.r1384Native||{x:fin(player.x,s.x),y:fin(player.y,s.y),vx:s.vx,vy:s.vy,life:s.life};let foes=[];
+ try{foes=(typeof liveEnemies==='function'?liveEnemies():[]).filter(e=>e&&e.id!==tid&&Math.hypot(e.x-target.x,e.y-target.y)>.05).map(e=>{const hb=e.combatProfile&&e.combatProfile.hurtbox;return{id:e.id,x:e.x+fin(hb&&hb.x),y:e.y+fin(hb&&hb.y),radius:e.radius};});}catch(err){fail(err);}
+ const G=fair(n,L,{x:target.x,y:target.y,radius:target.e&&target.e.radius},foes,s.radius||.14);if(!G)return false;
+ if(typeof blocked==='function'){const m=Math.max(1,Math.ceil(Math.hypot(n.x-L.x,n.y-L.y)/.2));for(let i=1;i<m;i++)if(blocked(L.x+(n.x-L.x)*i/m,L.y+(n.y-L.y)*i/m,s.radius||.14)){stats.blocked++;return false;}}
+ s.r1384Native=n;if(s.hit instanceof Set){if(Array.isArray(s.r1384Ghost)){for(const id of s.r1384Ghost)s.hit.delete(id);s.pierce=fin(s.pierce)-s.r1384Ghost.length;}
+  const gh=G.ghost.filter(id=>!s.hit.has(id));for(const id of gh)s.hit.add(id);s.pierce=fin(s.pierce)+gh.length;s.r1384Ghost=gh;if(gh.length)stats.ghosted+=gh.length;}
+ if(G.k>1)stats.hastened++;
+ s.x=s.px=L.x;s.y=s.py=L.y;s.vx=G.vx;s.vy=G.vy;if(Number.isFinite(G.life))s.life=G.life;s.r1364Nock=true;
  s.r1384Fly={x0:L.x,y0:L.y,tx:target.x,ty:target.y,h:(O[1]-A[1])/Math.max(.05,typeof zoom==='number'?zoom:1)};stats.moved++;return true;}
 // R1384c 수평 비행(그리기만): 2D 탄은 늘 땅 위 18px 에 그려져 얼굴 높이 시위에서 나간 뒤 표적 발치로 내려가 '활 아래로 떨어지는' 듯 보였다.
 //  출발점(u=0)은 그대로 두고, 표적 쪽으로 간 비율 u 만큼 시위 높이(h)까지 들어 올려 표적 가슴 높이로 곧게 날아가 보이게 한다. 판정·속도·수명은 그대로.
@@ -127,7 +149,7 @@ function hold(s,t){const P=shots();if(!P)return false;const i=P.lastIndexOf(s);i
  P.splice(i,1);const tg=pending&&pending.target;lead.shots.push({s,target:tg?{x:tg.x,y:tg.y}:null,enemy:tg&&tg.e||null});stats.held++;return true;}
 function flush(force){if(!lead)return;const t=now(),live=prefs.on&&shown3d()&&me();if(!force&&live&&t<lead.rel&&curRoom()===lead.room)return;const L=lead;lead=null;
  const P=shots();if(!P||curRoom()!==L.room){stats.dropped+=L.shots.length;return;}
- for(const it of L.shots){try{const e=it.enemy,tg=e&&e.hp>0&&Number.isFinite(e.x)&&Number.isFinite(e.y)?{x:e.x,y:e.y}:it.target;if(live&&tg)place(it.s,tg);P.push(it.s);stats.launched++;emit(it.s);}catch(err){fail(err);}}
+ for(const it of L.shots){try{const e=it.enemy,tg=e&&e.hp>0&&Number.isFinite(e.x)&&Number.isFinite(e.y)?{x:e.x,y:e.y,e}:it.target;if(live&&tg)place(it.s,tg);P.push(it.s);stats.launched++;emit(it.s);}catch(err){fail(err);}}
  if(L.skill){release(t,.5,true);return;}release(t,Math.max(.15,fin(+player.attackCD,.4)+(t-L.req)),false);cyc.ps=L.ps;}
 // R1384c 놓기는 게임 틱 안에서: 그리기(draw) 전에 화살을 넣어야 놓는 그림에 화살이 시위에서 보인다(그리기 도중 넣으면 한 그림 늦게 활 아래에서 나타남)
 function wrapTick(){try{if(typeof tick!=='function'||tick.r1364)return;const base=tick;const w=function(...a){const r=base.apply(this,a);try{flush(false);}catch(e){fail(e);}return r;};try{for(const k of Object.keys(base))w[k]=base[k];}catch(_){}w.r1364=true;tick=w;}catch(e){fail(e);}}
@@ -135,6 +157,6 @@ function install(){try{wrapAttack();wrapShot();wrapTick();wrapDraw();}catch(e){f
 try{setInterval(()=>{try{flush(false);}catch(e){fail(e);}},8);}catch(_){}
 try{if(document.readyState==='complete')install();else window.addEventListener('load',install);}catch(e){fail(e);}
 function set(on){prefs.on=!!on;try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return prefs.on;}
-window.__STORYWORLD_HUNTER_CYCLE_R1364__=Object.freeze({revision:REV,CUT,LEAD,POST,leadFor,postFor,timeline,flush:()=>flush(true),flyLift,onLaunch:f=>{if(typeof f==='function')listeners.add(f);return()=>listeners.delete(f);},phase,launch3d,screenToGround,state,release,set,pin:u=>{pinned=Number.isFinite(u)?Math.max(0,u):null;return pinned;},on:()=>prefs.on,install,
+window.__STORYWORLD_HUNTER_CYCLE_R1364__=Object.freeze({revision:REV,CUT,LEAD,POST,leadFor,postFor,timeline,flush:()=>flush(true),flyLift,onLaunch:f=>{if(typeof f==='function')listeners.add(f);return()=>listeners.delete(f);},phase,launch3d,fair,screenToGround,state,release,set,pin:u=>{pinned=Number.isFinite(u)?Math.max(0,u):null;return pinned;},on:()=>prefs.on,install,
  inspect:()=>({revision:REV,prefs:{...prefs},cycle:{...cyc},lead:lead?{req:lead.req,rel:lead.rel,shots:lead.shots.length}:null,stats:{...stats},lastError,browser:false,GPU:false})});
 })();
