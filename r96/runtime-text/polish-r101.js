@@ -461,6 +461,9 @@ function wardStep(){if(time<wardPlan)return;wardPlan=time+.6;let g=POL()?.goal?.
  else if((g.kind==='exit'||g.kind==='objective')&&!(p?.length)&&guideDoorStep(g))stats.guideWardDoor=(stats.guideWardDoor||0)+1;}
 if(typeof guideStep==='function'){const gsBase=guideStep;guideStep=function(...a){
  try{if(enteringNow())return;}catch(_){}
+ /* R1400: 게임 시간이 되돌아가면(사망 뒤 '저장 지점 불러오기'·새 여정) 옛 예약 시각이 미래에 남아 문 길잡이가 그만큼 멈췄다 → 박자보다 먼 예약은 지금으로 */
+ /*  구역 길잡이(wardStep)의 0.6초 예약·정체 시계도 같은 이유로 지금으로 당긴다 */
+ try{if(doorPlanAt>time+.5)doorPlanAt=time;if(doorWalkUntil>time+6)doorWalkUntil=time;if(wardPlan>time+.6)wardPlan=time;if(wardStuckAt>time)wardStuckAt=time;}catch(_){}
  // 문까지 걷는 동안(최대 6초)은 원래 길잡이·구역 길잡이가 길을 지우거나 다시 짜지 않게 둔다(0.5초마다 덮어써 제자리걸음).
  try{if(time<doorWalkUntil&&route?.length&&guide&&!nearestEnemy?.(8))return;}catch(_){}
  try{if(prefs.guide&&typeof guide!=='undefined'&&guide&&live()&&!modal&&!loading&&player.hp>0&&!storyScene&&window.__STORYWORLD_COOP_CLIENT_R62__?.active?.()!==true&&window.__STORYWORLD_WORLD_COMBAT_R78__?.controlled?.(room)===true&&!r75Objective()&&!(nearestEnemy?.(8)?false:objectiveBlocked())){wardStep();return;}}catch(e){fail(e);}

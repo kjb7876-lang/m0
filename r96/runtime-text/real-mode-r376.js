@@ -72,8 +72,13 @@ try{if(typeof enterRegion==='function'){const base=enterRegion;enterRegion=async
 // ── 저장·불러오기·새 게임 ──
 try{if(typeof serializeSave==='function'){const base=serializeSave;serializeSave=function(...a){const d=base.apply(this,a);try{if(d&&typeof d==='object'&&solo())d.realModeR376={version:1,maps:[...maps]};}catch(e){fail(e);}return d;};}}catch(e){fail(e);}
 try{if(typeof restoreSave==='function'){const base=restoreSave;restoreSave=function(raw,...a){
+  /* R1405: 엔진 validateSave 는 다른 버전·잘못된 저장이면 throw 한다(게임 중 메뉴 '불러오기'로 고른 파일 → 오류 창만 띄우고 지금 판은 그대로 이어감).
+     그런데 실화 목록을 base 보다 먼저 비워서, 불러오기가 실패해도 지금 판의 실화 지역이 사라졌다 → 즉시 적 피해 0.6배→하드 1.2배, 다음 저장에서 실화 기록도 빠짐.
+     → 실패(throw·reject·false)면 비우기 전 목록으로 되돌린다. 성공 경로는 예전과 같다. */
+  /* R1405b: 엔진은 검사 통과 뒤 world 를 새 객체로 바꾼다 → 그 뒤(방 생성·enterRegion)에서 실패하면 새 세이브가 반쯤 들어간 상태이므로 옛 목록을 되돌리지 않는다(예전 동작 유지) */
+  const w0=G(()=>world,null),prev=solo()?[...maps]:null,undo=()=>{if(!prev||G(()=>world,null)!==w0)return;maps.clear();for(const k of prev)maps.add(k);stats.undone=(stats.undone||0)+1;};
   if(solo()){maps.clear();try{const m=raw?.realModeR376;if(m?.version===1&&Array.isArray(m.maps))for(const k of m.maps.slice(0,200))if(typeof k==='string'&&/^(STORY|DREAM):[A-Za-z0-9_]+$/.test(k))maps.add(k);stats.restored++;}catch(e){fail(e);}}
-  const out=base.call(this,raw,...a);const go=v=>{try{if(v!==false)afterRestore(raw);}catch(e){fail(e);}return v;};return out&&typeof out.then==='function'?out.then(go):go(out);};}}catch(e){fail(e);}
+  let out;try{out=base.call(this,raw,...a);}catch(e){undo();throw e;}const go=v=>{try{if(v!==false)afterRestore(raw);else undo();}catch(e){fail(e);}return v;};return out&&typeof out.then==='function'?out.then(go,e=>{undo();throw e;}):go(out);};}}catch(e){fail(e);}
 // 엔진 복원은 저장된 체력을 2배 전 최대 체력으로 자른다 → 실화 지역은 2배를 건 뒤 저장된 체력을 다시 넣는다(최대 체력 안에서).
 function afterRestore(raw){const W=G(()=>world,null)||{};for(const[k,r]of Object.entries(W)){if(!r||!realRoom(r))continue;ensure(r);
   const saved=new Map((raw?.rooms?.[k]?.enemies||[]).filter(x=>x&&typeof x.id==='string').map(x=>[x.id,Number(x.hp)]));

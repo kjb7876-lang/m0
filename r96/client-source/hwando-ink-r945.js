@@ -101,6 +101,8 @@ const M1207=h=>{try{const v=window.__STORYWORLD_PASSIVE_GROWTH_R971__?.damage?.(
 const U1025=(h,a,k)=>{try{const u=window.__STORYWORLD_PASSIVE_UNLOCK_R1025__,v=u&&u.mask(h,a,k);return Array.isArray(v)&&v.length===a.length&&v.every(x=>Number.isFinite(x)&&x>=0)?v:a;}catch(_){return a;}},S1025=h=>{try{const v=window.__STORYWORLD_PASSIVE_UNLOCK_R1025__?.share(h);return Number.isFinite(v)?Math.max(0,Math.min(1,v)):1;}catch(_){return 1;}},W1025=(h,w)=>{try{const v=window.__STORYWORLD_PASSIVE_UNLOCK_R1025__?.weights(h,w);return v||w;}catch(_){return w;}},A1025=(h,k)=>{try{const u=window.__STORYWORLD_PASSIVE_UNLOCK_R1025__;return u?u.unlocked(h,k)!==false:true;}catch(_){return true;}},O1025=id=>{try{const u=window.__STORYWORLD_PASSIVE_UNLOCK_R1025__;return u?u.summonOpen(id)!==false:true;}catch(_){return true;}};/* R1025 특수 패시브 레벨별 해금·소환 영웅 서사 확인(파일 없으면 원래 값) */
 function pick(s){const t=T();if(s.force){const k=s.force;s.force=null;return k;}
  const r=Math.random(),[m,c,q]=U1025('hwando',G971('hwando',[CFG.moon.chance,CFG.clones.chance,CFG.trio.chance]),['moon','clones','trio']),k=r<m?'moon':r<m+c?'clones':r<m+c+q?'trio':null;
+ /* R1401: 시간 되감기(사망 뒤 '저장 지점 불러오기'·슬롯 불러오기·새 여정) 뒤 main 의 옛 ready 가 미래에 남아 달·분신·삼연이 되돌아간 시간만큼 안 나왔다 → 남은 대기를 한 번의 최대치로 자른다 */
+ if(k){const cap=D971('hwando',CFG[k].icd,k);if(s.ready[k]>t+cap+.5)s.ready[k]=t+cap;}
  return k&&t>=s.ready[k]?k:null;}
 function onSwing(p,pre){const s=st(p);s.stats.swings++;mimic(s,p,'a');if(!solo()){s.stats.coopSkipped++;return;}
  const k=pick(s);if(!k)return;const t=T();
@@ -141,7 +143,7 @@ function castClones(s,p){const C=CFG.clones,near=foes().filter(e=>e.hp>0&&fin(e.
  for(let i=0;i<C.count;i++){const q=guardSpot(p,i,face);s.clones.push({i,foe:null,x:q.x,y:q.y,hx:q.x,hy:q.y,a:q.a,t0:t+i*.03,next:t+.35+i*.11});addVis({k:'puff',x:q.x,y:q.y,life:.8,size:1.2});}
  say('칠묵영',p.x,p.y-.4);sfx('blink');arm();}
 function stepClones(s,dt){if(!s.clones.length)return;const t=T(),C=CFG.clones,b=bodyOf(s);
- if(t>=s.cloneEnd||!isHw(b)){for(const c of s.clones)addVis({k:'puff',x:c.x,y:c.y,life:.8,size:1});s.clones.length=0;s.contacts.length=0;return;}
+ if(t>=s.cloneEnd||s.cloneEnd-t>CFG.clones.life+.5/* R1401 시간 되감기 */||!isHw(b)){for(const c of s.clones)addVis({k:'puff',x:c.x,y:c.y,life:.8,size:1});s.clones.length=0;s.contacts.length=0;return;}
  if(!fin(b.x)||!fin(b.y))return;const face=fin(s.guardFace)?s.guardFace:faceOf(b),k=Math.min(1,Math.max(0,fin(dt)?dt:0)*10);
  const sd=Math.max(0,fin(dt)?dt:0),list=solo()?foes().filter(e=>e.hp>0&&fin(e.x)&&fin(e.y)):[];
  const inZone=(c,e)=>Math.hypot(e.x-c.hx,e.y-c.hy)<=C.zone+(e.radius||0)&&line({x:c.hx,y:c.hy},e);

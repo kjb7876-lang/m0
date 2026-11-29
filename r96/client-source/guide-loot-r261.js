@@ -38,6 +38,7 @@ function step(){if(String(room.id)+':'+String(room.samongR103?.zone||'')!==badRo
  if(cur){const still=(room.props||[]).includes(cur.p)||cur.kind==='doc';if(!still||T()>until){if(T()>until)bad.add(String(cur.p.id||''));cur=null;return false;}
   const d=Math.hypot(cur.p.x-player.x,cur.p.y-player.y);if(d<reach(cur.kind)){act(cur);cur=null;return false;}
   if(!(typeof route!=='undefined'&&route?.length)){const r=pathTo({x:cur.p.x,y:cur.p.y});if(r&&len(r)<.5&&d<2.3){act(cur);cur=null;return false;}/* 길 끝(상자 옆 빈 칸)에 닿았으면 그 자리에서 */if(r&&r.length){route=r.slice(1).map(v=>({x:v.x,y:v.y}));command=null;}else{bad.add(String(cur.p.id||''));cur=null;return false;}}return true;}
+ if(nextPick>T()+.5)nextPick=T();/* R1400: 시간 되감기(불러오기·새 여정) 뒤 옛 예약이 미래에 남아 줍기가 멈추지 않게 */
  if(T()<nextPick)return false;nextPick=T()+.5;/* 고르기(길 찾기)는 0.5초에 한 번만 */
  const c=pick();if(!c)return false;if(c.d<reach(c.kind)){act(c);return true;}cur=c;until=T()+WALK;stats.walks++;if(c.path.length){route=c.path.slice(1).map(v=>({x:v.x,y:v.y}));command=null;}return true;}
 if(typeof guideStep==='function'){const base=guideStep;guideStep=function(...a){try{if(live()&&step())return;}catch(e){fail(e);}return base.apply(this,a);};}

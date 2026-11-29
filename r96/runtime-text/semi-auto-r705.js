@@ -29,7 +29,8 @@ function qBeat(){const p=g(()=>player);if(!p||!(p.hp>0)||!autoOn()||guideOn()||!
  if(!(p.specialCD<=0))return;const a=g(()=>window.__STORYWORLD_HANDO_FINAL_R49__);if(!a?.autoSpecial)return;
  const cd=p.specialCD;a.autoSpecial();if(p.specialCD>cd)stats.q++;}
 if(typeof tick==='function'){const base=tick;tick=function(dt,...a){const before=g(()=>time),r=base.call(this,dt,...a);
- try{const now=g(()=>time);if(now>before&&now>=next){next=now+BEAT;qBeat();}}catch(e){fail(e);}return r;};}
+ /* R1400: 시간 되감기(불러오기·새 여정) 뒤 옛 박자가 미래에 남지 않게 */
+ try{const now=g(()=>time);if(next-now>BEAT)next=-1;if(now>before&&now>=next){next=now+BEAT;qBeat();}}catch(e){fail(e);}return r;};}
 window.__STORYWORLD_SEMI_AUTO_R705__=Object.freeze({revision:REV,enabled:()=>on,set,holdStill,
  state:()=>({on,auto:autoOn(),guide:guideOn(),holdStill:holdStill()}),stats:()=>({...stats,lastError})});
 })();
