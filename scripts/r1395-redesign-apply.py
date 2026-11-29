@@ -39,6 +39,9 @@ MOBS = {
     '042': ('vacancy-ledger-night-auditor', 'mb-murder02', 'murder02', '공실장부 당직감사'),
     '043': ('sealing-testimony-causality-core', 'murder04-mid', 'murder04', '진술 봉쇄 인과핵'),
     '045': ('rooftop-causality-custodian', 'mb-murder03', 'murder03', '옥상 인과보관인'),
+    '040': ('ego-stealing-nightmare-king', 'h103-boss', 'hando03', 'EGO 강탈 악몽왕'),  # QA 새 9.10 > 옛 R1377 8.85 → 교체(옛 시트는 그대로 둠)
+    '044': ('blue-executor', 'blue-executor', 'murder03', '파란불'),  # QA 새 9.10 > 옛 R1377 8.60 → 교체(옛 시트는 그대로 둠)
+    # '181': ('balrog-gatekeeper-of-hell', 'dist06-boss', 'dist06', '발록'),  # QA 새 8.90 < 옛 R1377 9.00 → 옛 유지(칼 불빛 약함, Dots r2)
     # '006': ('sloth-shell-warden', 'mb-ep1b02', 'ep1b02', '나태의 껍데기 파수'),  # QA 8.95(아래 공격 약함) → Dots r2 까지 끔
 }
 
@@ -61,7 +64,8 @@ def unmirror(cells):
     return f
 
 FIX = {('006', 'atk_down'): shrink([3, 4]),
-       ('022', 'walk_up'): unmirror([3])}  # 022 walk_up 4칸만 좌우가 뒤집혀 그려져 초승달 날이 반대쪽으로 튐 → 앞 세 칸과 같은 쪽으로
+       ('022', 'walk_up'): unmirror([3]),  # 022 walk_up 4칸만 좌우가 뒤집혀 그려져 초승달 날이 반대쪽으로 튐 → 앞 세 칸과 같은 쪽으로
+       ('034', 'walk_up'): shrink([0, 1, 2, 3], 1.08)}  # 034 walk_up 키가 옆·아래보다 약 -9%(QA) → 발 기준 1.08배
 
 def rows_span(a):
     w, h = a.size; px = a.load(); rows = [sum(1 for x in range(0, w, 2) if px[x, y]) for y in range(h)]
