@@ -18,25 +18,34 @@
   if(hit&&hit.geometry===g&&hit.pv===p.version&&hit.iv===(idx?idx.version:-1)&&hit.count===p.count&&hit.ds===g.drawRange.start&&hit.dc===g.drawRange.count&&hit.cam===camKey){let same=true;for(let i=0;i<16;i++)if(hit.m[i]!==m[i]){same=false;break;}if(same)return hit.value;}
   stats.facingChecks++;
   const start=Math.max(0,g.drawRange.start),total=idx?idx.count:p.count,end=Math.min(total,start+(Number.isFinite(g.drawRange.count)?g.drawRange.count:total));
-  const vertex=(i,o)=>{const x=p.getX(i),y=p.getY(i),z=p.getZ(i);e[o]=m[0]*x+m[4]*y+m[8]*z;e[o+1]=m[1]*x+m[5]*y+m[9]*z;e[o+2]=m[2]*x+m[6]*y+m[10]*z;};
   let sign=0,value=true;
   for(let t=start;t+2<end;t+=3){
-   vertex(idx?idx.getX(t):t,0);vertex(idx?idx.getX(t+1):t+1,3);vertex(idx?idx.getX(t+2):t+2,6);
+   vertex(p,m,idx?idx.getX(t):t,0);vertex(p,m,idx?idx.getX(t+1):t+1,3);vertex(p,m,idx?idx.getX(t+2):t+2,6);
    const ax=e[3]-e[0],ay=e[4]-e[1],az=e[5]-e[2],bx=e[6]-e[0],by=e[7]-e[1],bz=e[8]-e[2];
    const d=(ay*bz-az*by)*dir[0]+(az*bx-ax*bz)*dir[1]+(ax*by-ay*bx)*dir[2];
    if(Math.abs(d)<1e-12)continue;const s=d>0?1:-1;if(!sign)sign=s;else if(s!==sign){value=false;break;}
   }
   if(m[0]*(m[5]*m[10]-m[6]*m[9])-m[4]*(m[1]*m[10]-m[2]*m[9])+m[8]*(m[1]*m[6]-m[2]*m[5])===0)value=false;
-  facingCache.set(mesh,{geometry:g,pv:p.version,iv:idx?idx.version:-1,count:p.count,ds:g.drawRange.start,dc:g.drawRange.count,cam:camKey,m:Float64Array.from(m),value});return value;
+  /* perf-fable: 움직이는 메시(영웅·몹·이펙트 줄)는 매 프레임 여기로 온다. 예전에는 올 때마다 기록 객체와 Float64Array(16)를 새로 만들었다
+     (QA perf-fable: 300프레임·움직이는 메시 120개에 36000개). 메시마다 한 번 만든 기록을 그 자리에서 고쳐 쓴다 — 비교하는 값과 판정은 그대로. */
+  if(hit){hit.geometry=g;hit.pv=p.version;hit.iv=idx?idx.version:-1;hit.count=p.count;hit.ds=g.drawRange.start;hit.dc=g.drawRange.count;hit.cam=camKey;for(let i=0;i<16;i++)hit.m[i]=m[i];hit.value=value;}
+  else{const rec={geometry:g,pv:p.version,iv:idx?idx.version:-1,count:p.count,ds:g.drawRange.start,dc:g.drawRange.count,cam:camKey,m:new Float64Array(16),value};for(let i=0;i<16;i++)rec.m[i]=m[i];facingCache.set(mesh,rec);}
+  return value;
  }
+ function vertex(p,m,i,o){const x=p.getX(i),y=p.getY(i),z=p.getZ(i);e[o]=m[0]*x+m[4]*y+m[8]*z;e[o+1]=m[1]*x+m[5]*y+m[9]*z;e[o+2]=m[2]*x+m[6]*y+m[10]*z;}
+ /* perf-fable: 판정 표(Map)와 훑기 함수는 프레임마다 새로 만들지 않고 하나를 비워 다시 쓴다. 재질이 배열이 아닌 메시마다 만들던 한 칸짜리 배열도 없앴다. 끝나면 비워 버린 재질을 붙들지 않는다. */
+ const verdict=new Map();let passDir=null,passKey='';
+ function judge(o,mat){if(!mat||mat.side!==2||mat.transparent!==true)return;
+  if(!mat.userData.r97Managed){if(mat.forceSinglePass)return;mat.userData.r97Managed=true;stats.managed++;}
+  if(verdict.get(mat)===false)return;verdict.set(mat,uniformFacing(o,passDir,passKey));}
+ function visit(o){if(!o.isMesh||!o.visible)return;const mm=o.material;if(Array.isArray(mm)){for(let i=0;i<mm.length;i++)judge(o,mm[i]);}else judge(o,mm);}
  function singlePass(scene,camera){
   if(!camera?.isOrthographicCamera)return;camera.updateMatrixWorld();const c=camera.matrixWorld.elements,dir=[-c[8],-c[9],-c[10]],camKey=dir.map(v=>v.toFixed(6)).join(',');
-  if(scene.matrixWorldAutoUpdate!==false)scene.updateMatrixWorld();const verdict=new Map();
-  scene.traverse(o=>{if(!o.isMesh||!o.visible)return;const list=Array.isArray(o.material)?o.material:[o.material];
-   for(const mat of list){if(!mat||mat.side!==2||mat.transparent!==true)continue;
-    if(!mat.userData.r97Managed){if(mat.forceSinglePass)continue;mat.userData.r97Managed=true;stats.managed++;}
-    if(verdict.get(mat)===false)continue;verdict.set(mat,uniformFacing(o,dir,camKey));}});
-  let one=0,two=0;for(const [mat,ok] of verdict){if(ok)one++;else two++;if(mat.forceSinglePass!==ok){mat.forceSinglePass=ok;if(ok)stats.singlePass++;else stats.twoPass++;}}
+  if(scene.matrixWorldAutoUpdate!==false)scene.updateMatrixWorld();verdict.clear();passDir=dir;passKey=camKey;
+  let one=0,two=0;
+  try{scene.traverse(visit);
+   for(const [mat,ok] of verdict){if(ok)one++;else two++;if(mat.forceSinglePass!==ok){mat.forceSinglePass=ok;if(ok)stats.singlePass++;else stats.twoPass++;}}
+  }finally{verdict.clear();passDir=null;}
   stats.frameSinglePass=one;stats.frameTwoPass=two;
  }
  const STEPS=[1,.85,.72],intervals=[];let last=0,stepAt=0,before=null,enabled=true;
