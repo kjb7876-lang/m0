@@ -50,6 +50,7 @@ function foe(){const list=room?.enemies||[];const t=typeof target!=='undefined'?
  if(liveFoe(t)&&Math.hypot(t.x-player.x,t.y-player.y)<7)return t;let best=null,bd=4.5;
  for(const e of list){if(!liveFoe(e))continue;const d=Math.hypot(e.x-player.x,e.y-player.y);if(d<bd&&(typeof clearLine!=='function'||clearLine(player,e))){bd=d;best=e;}}return best;}
 function faceTick(){faceFoe=null;if(!prefs.facing||!solo()||player.hp<=0||(typeof modal!=='undefined'&&modal)||(typeof loading!=='undefined'&&loading))return;
+ if(combatUntil>time+.55)combatUntil=time;/* R1400: 시간 되감기(불러오기·새 여정) 뒤 전투 자세가 남지 않게 */
  if(player.attackAnim>0||player.skillAnim>0)combatUntil=time+.55;if(time>=combatUntil||player.dashAnim>0)return;
  const e=foe();if(!e)return;const dx=e.x-player.x,dy=e.y-player.y;if(Math.hypot(dx,dy)<.05)return;
  if(typeof facing==='function')player.direction=facing(dx,dy);player.currentVisualSector=sectorOf(dx,dy);faceFoe=e;stats.faces++;if(player.moving)stats.kiteFaces++;}
