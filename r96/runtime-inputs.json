@@ -12036,7 +12036,9 @@
     "assets/r1392/19-superego-verdict-seal/atk_up6.webp",
     "assets/r1392/19-superego-verdict-seal/walk_down4.webp",
     "assets/r1392/19-superego-verdict-seal/walk_side6.webp",
-    "assets/r1392/19-superego-verdict-seal/walk_up4.webp"
+    "assets/r1392/19-superego-verdict-seal/walk_up4.webp",
+    "assets/r1399/bgm/schubert-moment-3.ogg",
+    "assets/r1399/bgm/CREDITS.md"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -13111,5 +13113,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "83af8e1d780e121c22834f25ce86427794ecb99ab6a892963232a269f5912a05"
+  "runtimeManifestSHA256": "a5ec2e532139ca74b6f1fd3e0d7dd0293c06b9497e529eb1f2dcc0aa3b066948"
 }

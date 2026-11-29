@@ -20498,6 +20498,16 @@
       "sha256": "086d7f7d6bdfb71f0d1f50447a4f187822d31781fc81e8d3c3b2e4db6329e12a"
     },
     {
+      "path": "assets/r1399/bgm/CREDITS.md",
+      "bytes": 2626,
+      "sha256": "43f10c14a330d8b5d8f7713c81f845941e2a23cf18043057217370c0dec4b3a1"
+    },
+    {
+      "path": "assets/r1399/bgm/schubert-moment-3.ogg",
+      "bytes": 802191,
+      "sha256": "fd66b88a908877310fd4b48fbbc96d60a039f2bd656f45b04121c9edd1f3e2ea"
+    },
+    {
       "path": "assets/r140/intro/index.json",
       "bytes": 702,
       "sha256": "31202db1dd80dd66a9bba8434e1ce946c670c50dd4c3da3f5448937749a1aa8e"
@@ -24184,8 +24194,8 @@
     },
     {
       "path": "assets/r308/bgm/index.json",
-      "bytes": 60549,
-      "sha256": "c2d782a70a5d409eccac604517ba79421ff2cf22587a483cba3f6f607ca40d79"
+      "bytes": 63246,
+      "sha256": "f1c5174db1b0337797869d48385fafd52a2aaad97faff8813dfcf2b492e8b4e6"
     },
     {
       "path": "assets/r308/bgm/mozart-k421.ogg",
@@ -60604,8 +60614,8 @@
     },
     {
       "path": "bgm-pick-r353.js",
-      "bytes": 14006,
-      "sha256": "bbed0e0c81a4c310efb2aad337b3d05455def8548c35f330d593c7d2f43fdd02"
+      "bytes": 14185,
+      "sha256": "5ad77edb8743a5ffa561f462f1145c613b4449cada2349e7b8520e467c5b854d"
     },
     {
       "path": "blink-camera-r1236.js",
@@ -62149,8 +62159,8 @@
     },
     {
       "path": "hud-bgm-hwando-w-r313.js",
-      "bytes": 16339,
-      "sha256": "12e55354282c392d1c02a8475b904050480e3b840af3b61ed1b358ec36fa9bdb"
+      "bytes": 16707,
+      "sha256": "c34e301350de8c88f191a2bf87449ca3420ea20f84d865e39264e10f1ca932bc"
     },
     {
       "path": "hud-bossbar-r334.js",
@@ -64133,8 +64143,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 12826,
-  "totalBytes": 1668411911,
+  "fileCount": 12828,
+  "totalBytes": 1669219972,
   "webHTMLSha256": "54941963b7d46519903b0a6428a215b5e3289f5557d6b7ebedec28ab16c2ee06",
   "largest": [
     {
