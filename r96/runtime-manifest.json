@@ -20498,6 +20498,76 @@
       "sha256": "086d7f7d6bdfb71f0d1f50447a4f187822d31781fc81e8d3c3b2e4db6329e12a"
     },
     {
+      "path": "assets/r1398/tele-arc-charge-half.webp",
+      "bytes": 480832,
+      "sha256": "1effe51b634beaac73db71a15b67c13be2f7830c7df2778cf367e9471b9d42f8"
+    },
+    {
+      "path": "assets/r1398/tele-arc-charge.webp",
+      "bytes": 1645930,
+      "sha256": "ad34184da81a0a4471bc8673ad7386545c65c4005d6a6f5a9883fe862d95bca5"
+    },
+    {
+      "path": "assets/r1398/tele-arc-release-half.webp",
+      "bytes": 579166,
+      "sha256": "6626bfc6923103e5e3dea8e5363213fb3fe1a1af80ac0459f52a38bec087c1dc"
+    },
+    {
+      "path": "assets/r1398/tele-arc-release.webp",
+      "bytes": 1885992,
+      "sha256": "dfd7bea4897ed3a2b8a28a7a8b6877742ae84b607d03091ac611821dd8529627"
+    },
+    {
+      "path": "assets/r1398/tele-circle-charge-half.webp",
+      "bytes": 606788,
+      "sha256": "da0de6298459b2b0f8aa6de67a2a467ab1d4dfc04b00c65eb5f991927467d70d"
+    },
+    {
+      "path": "assets/r1398/tele-circle-charge.webp",
+      "bytes": 2218652,
+      "sha256": "eee3af4e765f58998dd15f4ab7e5b893fa8bb2d30d15b08c9e1223f991f879a1"
+    },
+    {
+      "path": "assets/r1398/tele-circle-release-half.webp",
+      "bytes": 704542,
+      "sha256": "d5c5ecc0f89081cec5030316c049a2058ea51e56ef418b6324c87f5ba885e395"
+    },
+    {
+      "path": "assets/r1398/tele-circle-release.webp",
+      "bytes": 2398630,
+      "sha256": "a9712911e5527557c361350dd183b7bfbf78ed980bed06e59bd8468713c76af6"
+    },
+    {
+      "path": "assets/r1398/tele-donut-charge-half.webp",
+      "bytes": 385736,
+      "sha256": "f254dc29d0be0d50bb507e31144fa32fade2a2c4d882272f727ba75b4c063b45"
+    },
+    {
+      "path": "assets/r1398/tele-donut-charge.webp",
+      "bytes": 1308898,
+      "sha256": "80ff2418717a6c45d3e1191b7f17e9be6507c8c64e59b0c38710eeaa90635239"
+    },
+    {
+      "path": "assets/r1398/tele-line-charge-half.webp",
+      "bytes": 360644,
+      "sha256": "b3b1471c3e67fdc2ab1dfbb843e00e96332e8d3fe8f58402a8c4ca4bd9b76065"
+    },
+    {
+      "path": "assets/r1398/tele-line-charge.webp",
+      "bytes": 1182592,
+      "sha256": "b02845e9a436a608f29ef44a73937b8f8b014fa87cf4251a2ce8a7adf8d594f8"
+    },
+    {
+      "path": "assets/r1398/tele-line-release-half.webp",
+      "bytes": 288200,
+      "sha256": "1841440af7bf56f0ec8248967b73dcbbb8861d13abbe9ad7903ae991cfe0c50b"
+    },
+    {
+      "path": "assets/r1398/tele-line-release.webp",
+      "bytes": 961366,
+      "sha256": "77f57c91f979513e199aeb07d3fe39ea87d241cad6117dfc02ff0cd8852c7df8"
+    },
+    {
       "path": "assets/r1399/bgm/CREDITS.md",
       "bytes": 3021,
       "sha256": "efee47fc33e225b7f0447e87630c559ed8c3b66f0fab70b63d99db60cad56bf0"
@@ -61279,8 +61349,8 @@
     },
     {
       "path": "combat-flow-r425.js",
-      "bytes": 65964,
-      "sha256": "cbc69469a39efb04e81f1c8432e9054f539513c4b947bc3c78bb2dac8d7bf9bb"
+      "bytes": 66132,
+      "sha256": "4156a3e07e4135eaaff24bd7d0525777b2dcfdea1b778e4d99c85141ed01df8b"
     },
     {
       "path": "combat-guide-r1249.js",
@@ -61314,8 +61384,8 @@
     },
     {
       "path": "combat-r170.js",
-      "bytes": 57994,
-      "sha256": "5ad87db7771cbfef83efe3dc3d571aab0ad476dea32ffe6c342216b7b66ce95d"
+      "bytes": 58098,
+      "sha256": "4d88b01a0c47ddf75787c4b140fd80d12fb0c944287ca042dbbc77532eefd277"
     },
     {
       "path": "combat-r98.js",
@@ -62274,8 +62344,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6589244,
-      "sha256": "54941963b7d46519903b0a6428a215b5e3289f5557d6b7ebedec28ab16c2ee06"
+      "bytes": 6589346,
+      "sha256": "988514612f824e6001157920be705f6b33ee91cfc528db8a9790c0c2068fc82a"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -63833,6 +63903,16 @@
       "sha256": "cb90b97642db6cfd393c3776b4bc8db063ca1eb2b8ccefc12c74a2d1c69e974e"
     },
     {
+      "path": "telegraph-assets-r1398.js",
+      "bytes": 2945,
+      "sha256": "357235b4a39c2ae349c54c4a2e52da86a5f6a3d0f0878ac1dbcbe9d15da437f4"
+    },
+    {
+      "path": "telegraph-plus-r1398.js",
+      "bytes": 40593,
+      "sha256": "20932ce0a816bda03639dd167d022130f767c54e35d7b074d285738264700832"
+    },
+    {
       "path": "tentacle-strike-r1028.js",
       "bytes": 9104,
       "sha256": "55a062702f7dce1c7f81be421137bb16de84460bcca5890838e781cf1dd07668"
@@ -64143,9 +64223,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 12828,
-  "totalBytes": 1669220781,
-  "webHTMLSha256": "54941963b7d46519903b0a6428a215b5e3289f5557d6b7ebedec28ab16c2ee06",
+  "fileCount": 12844,
+  "totalBytes": 1684272661,
+  "webHTMLSha256": "988514612f824e6001157920be705f6b33ee91cfc528db8a9790c0c2068fc82a",
   "largest": [
     {
       "path": "index.html",
