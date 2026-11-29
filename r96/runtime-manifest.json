@@ -19463,6 +19463,11 @@
       "sha256": "7d33ab7c8cd85624e3b07d37f2d88fff74d0d5ce029d91ad902a85048d9cd8bb"
     },
     {
+      "path": "assets/r1392/05-nerve-cable-devourer/idle_side4.webp",
+      "bytes": 81226,
+      "sha256": "96c69e8bbf8ab2dcaaaff984472f4628823207628ac4d593ed925e1bb616c8f3"
+    },
+    {
       "path": "assets/r1392/05-nerve-cable-devourer/walk_down4.webp",
       "bytes": 73410,
       "sha256": "7d55a5c92d1451cbcdca0d01ab3594950c95f2c7bfb42e2685927be7485daa33"
@@ -19588,6 +19593,16 @@
       "sha256": "4c8844895d12489c0f039c8ca46187f478b45e0dd797f0fed6517379aa1c25a7"
     },
     {
+      "path": "assets/r1392/10-superego-incision-crystal/hit_side4.webp",
+      "bytes": 59862,
+      "sha256": "8e6fd2dd6d6211c5eaab91626406b44ab5757793569953a5c3357cc8863875e5"
+    },
+    {
+      "path": "assets/r1392/10-superego-incision-crystal/idle_side4.webp",
+      "bytes": 57942,
+      "sha256": "21a4cc36918bd9ccdedf51c4c9cd6f0e7c191ccc19915eaa4e78bd12bffbf8ea"
+    },
+    {
       "path": "assets/r1392/10-superego-incision-crystal/walk_down4.webp",
       "bytes": 62044,
       "sha256": "1ecdff3ce75464a83378c908ae30d8756d64cf94cd79b575c937bbfde4b08108"
@@ -19681,6 +19696,11 @@
       "path": "assets/r1392/13-armageddon-calc-crystal/atk_up6.webp",
       "bytes": 70862,
       "sha256": "3d7ab64bc83cde3308beac5cf334a738a18a6180c070e9bd86192f0f78d331d6"
+    },
+    {
+      "path": "assets/r1392/13-armageddon-calc-crystal/idle_side4.webp",
+      "bytes": 63546,
+      "sha256": "52424e70c2db33e8bec53e627d20eed20e82e9d7ceb00cc6c091f4c3cd3a1978"
     },
     {
       "path": "assets/r1392/13-armageddon-calc-crystal/walk_down4.webp",
@@ -65789,8 +65809,8 @@
     },
     {
       "path": "mob-2d-r1392-data.js",
-      "bytes": 16214,
-      "sha256": "035ea1489ff491b9367b3021b7b1d12cf2a138e2eba07f0d9b8906173d154117"
+      "bytes": 16653,
+      "sha256": "f27d3ece82b8e57d679032f6f4f48333a07eb0484a8e9172331e4afb069ee526"
     },
     {
       "path": "mob-2d-r1395-data.js",
@@ -67438,8 +67458,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 13487,
-  "totalBytes": 1769547956,
+  "fileCount": 13491,
+  "totalBytes": 1769810971,
   "webHTMLSha256": "988514612f824e6001157920be705f6b33ee91cfc528db8a9790c0c2068fc82a",
   "largest": [
     {
