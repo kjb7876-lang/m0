@@ -12755,7 +12755,14 @@
     "assets/r1395/145-kair07-time-gatekeeper-19/idle_side4.webp",
     "assets/r1395/148-kair07-time-gatekeeper-22/idle_side4.webp",
     "assets/r1395/158-kair09-upper-gatekeeper-56/idle_side4.webp",
-    "assets/r1395/167-kair10-time-gatekeeper-37/idle_side4.webp"
+    "assets/r1395/167-kair10-time-gatekeeper-37/idle_side4.webp",
+    "assets/r1395/048-dist01-ash-moth-1/idle_side4.webp",
+    "assets/r1395/053-dist04-stitched-herald/idle_side4.webp",
+    "assets/r1395/101-last304-rose-dew-slime/idle_side4.webp",
+    "assets/r1395/147-kair07-time-gatekeeper-21/idle_side4.webp",
+    "assets/r1395/165-kair09-time-gatekeeper-36/idle_side4.webp",
+    "assets/r1395/175-kair02-time-gatekeeper-43/idle_side4.webp",
+    "assets/r1395/178-kair02-time-gatekeeper-46/idle_side4.webp"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -13830,5 +13837,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "6fa9f7ec1dae83539ba86ad6ecb58ba9027f8d48d53e7250ae972a75fd05b41f"
+  "runtimeManifestSHA256": "0c1f93ad85654d814848f9142eec5f520bb45e27212fcd9da9c08b6467417514"
 }
