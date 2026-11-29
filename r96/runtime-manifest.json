@@ -21493,6 +21493,36 @@
       "sha256": "5cc9a1aa70268a96578dd559f49b0c98da7086a96031dfb337d67a61a052d95b"
     },
     {
+      "path": "assets/r1395/057-ep1a10-addiction-ruin-core/atk_down6.webp",
+      "bytes": 227330,
+      "sha256": "ac26fb789d9aabe030f6e0e5277214aa4a6203c59d0254196b9155c1d629ab5f"
+    },
+    {
+      "path": "assets/r1395/057-ep1a10-addiction-ruin-core/atk_side6.webp",
+      "bytes": 171532,
+      "sha256": "31993afc0c3ea121e4856edbfca0b4e2cb2465a215d5a3322a1893d3b4cb8692"
+    },
+    {
+      "path": "assets/r1395/057-ep1a10-addiction-ruin-core/atk_up6.webp",
+      "bytes": 162192,
+      "sha256": "763c3f72f237ec20c66102cbcc5044a238fffb6678f362fed199bd8ddfe11f14"
+    },
+    {
+      "path": "assets/r1395/057-ep1a10-addiction-ruin-core/walk_down4.webp",
+      "bytes": 136444,
+      "sha256": "8ed730d8a60984b2d3380828f4fbc39901895e272f59f04112326c22190fc094"
+    },
+    {
+      "path": "assets/r1395/057-ep1a10-addiction-ruin-core/walk_side6.webp",
+      "bytes": 164486,
+      "sha256": "fb80f89a9d2440210ee95916c61a9bf0813b27eb66ad65abce9ef3c93f47f695"
+    },
+    {
+      "path": "assets/r1395/057-ep1a10-addiction-ruin-core/walk_up4.webp",
+      "bytes": 110244,
+      "sha256": "c1cb97197e547d30172538b173f73ac6b19d6a41604554b6f06821ba50008459"
+    },
+    {
       "path": "assets/r1395/058-ep1b01-black-thread-signal/atk_down6.webp",
       "bytes": 245182,
       "sha256": "e7b54767873efa24d804193dc4d02b0559cd5ae9ee409df218c8066025a21ca3"
@@ -21536,6 +21566,11 @@
       "path": "assets/r1395/059-ep1b01-signet-remnant/atk_up6.webp",
       "bytes": 190550,
       "sha256": "2e2282020cbc5bbed065c0aa96e0709155af8a961fb5975b2aa61348fdf490c0"
+    },
+    {
+      "path": "assets/r1395/059-ep1b01-signet-remnant/idle_side4.webp",
+      "bytes": 124450,
+      "sha256": "4aebde80fc135d5c9962ac2f704600bb6ee8340c6a2316f871b48f981f067d44"
     },
     {
       "path": "assets/r1395/059-ep1b01-signet-remnant/walk_down4.webp",
@@ -22138,6 +22173,16 @@
       "sha256": "e0874c1135d0b4a5c27a47e20b3af9cab1b1269f261abddff87980c5066c8cea"
     },
     {
+      "path": "assets/r1395/095-u206-adopted-memory-blue-remnant/hit_side4.webp",
+      "bytes": 36152,
+      "sha256": "77e11e2a45e2e01bf46e4dae57775e2adaeef3ad198b3d9b92d51609ad8fad63"
+    },
+    {
+      "path": "assets/r1395/095-u206-adopted-memory-blue-remnant/idle_side4.webp",
+      "bytes": 36416,
+      "sha256": "386085883f238cad478ee300b36b731eff312fd6f3965ad4b0619a381b094df5"
+    },
+    {
       "path": "assets/r1395/095-u206-adopted-memory-blue-remnant/walk_down4.webp",
       "bytes": 41404,
       "sha256": "86ece1b51f0869ca00b35e6a8773d4285c61a72fbb3e89260459980c27339eb5"
@@ -22468,6 +22513,11 @@
       "sha256": "d0bde923b517327633f5128a92b5fca56e188915f3daeffce1e40ce02b607399"
     },
     {
+      "path": "assets/r1395/110-hando01-nightmare-scout/idle_side4.webp",
+      "bytes": 60606,
+      "sha256": "2c5aa42f08924962860607df49937bb015177198e6ce367419160d1b06bc8923"
+    },
+    {
       "path": "assets/r1395/110-hando01-nightmare-scout/walk_down4.webp",
       "bytes": 59772,
       "sha256": "c42d504db9969eba6884ecfc329590482e9275512a359f2cd009cb3319a4e36c"
@@ -22513,6 +22563,136 @@
       "sha256": "061ff9b307cd8f60d1ba8d2d96928346cb098109ed340eb1e595cda0af1b293d"
     },
     {
+      "path": "assets/r1395/115-murder01-rain-crosswalk-echo-1/atk_down6.webp",
+      "bytes": 137666,
+      "sha256": "d1cb2693f84b2e855c47c37ce038dbabf708f2450e25ff64619ca4621a0130dc"
+    },
+    {
+      "path": "assets/r1395/115-murder01-rain-crosswalk-echo-1/atk_side6.webp",
+      "bytes": 113848,
+      "sha256": "c60f59328a03fc0c944866b65216810b1014d74ebb342754fd0d18ffc1b0ba03"
+    },
+    {
+      "path": "assets/r1395/115-murder01-rain-crosswalk-echo-1/atk_up6.webp",
+      "bytes": 77430,
+      "sha256": "415a4a10f145d1bd253b89994248d4d404fc190eb60bf22cce1d422b43c0e1f6"
+    },
+    {
+      "path": "assets/r1395/115-murder01-rain-crosswalk-echo-1/walk_down4.webp",
+      "bytes": 71266,
+      "sha256": "f8613cabbd81a3e8f78dd189df3af80be8ff3939c1d66a0e6f8b1dd9aca81598"
+    },
+    {
+      "path": "assets/r1395/115-murder01-rain-crosswalk-echo-1/walk_side6.webp",
+      "bytes": 102636,
+      "sha256": "9ad785364717359325558117cbc587d46eca1372d25a6a3455d59bbcec336bcb"
+    },
+    {
+      "path": "assets/r1395/115-murder01-rain-crosswalk-echo-1/walk_up4.webp",
+      "bytes": 59820,
+      "sha256": "f5dc5233d3803e3076ae6e21332f8cdc6c5fbad06da9eace78445f8f04ffe12f"
+    },
+    {
+      "path": "assets/r1395/117-murder04-vacancy-mark-remnant/atk_down6.webp",
+      "bytes": 202092,
+      "sha256": "2228ebf542f809987c18c2c3d2fceb014c6ba0799869a7d379fc4f81b311d6d8"
+    },
+    {
+      "path": "assets/r1395/117-murder04-vacancy-mark-remnant/atk_side6.webp",
+      "bytes": 134658,
+      "sha256": "30600ce2e5dd1a0d6e9a6cc6d574841d8a3d23ffdab2fcd4c09bb3ab1534f7ac"
+    },
+    {
+      "path": "assets/r1395/117-murder04-vacancy-mark-remnant/atk_up6.webp",
+      "bytes": 209344,
+      "sha256": "6761bc2082e1b2b876b3ca0c0ba9a72de70e0dbc8dbb6386f35e535917e9b26b"
+    },
+    {
+      "path": "assets/r1395/117-murder04-vacancy-mark-remnant/hit_side4.webp",
+      "bytes": 71092,
+      "sha256": "4945354b2fa2b48aabd396752155b4d868d1a3c713acfcdf1a2d6814c181b486"
+    },
+    {
+      "path": "assets/r1395/117-murder04-vacancy-mark-remnant/idle_side4.webp",
+      "bytes": 79040,
+      "sha256": "ae8935c81ed83552a16485d6ba0db4931a48af8ba16c636df6a8f7bb5cc12f4b"
+    },
+    {
+      "path": "assets/r1395/117-murder04-vacancy-mark-remnant/walk_down4.webp",
+      "bytes": 125340,
+      "sha256": "a0898577fc1fa97ce4473684e1c51fd8642f7d581614fdcb03e5a10add9e3a21"
+    },
+    {
+      "path": "assets/r1395/117-murder04-vacancy-mark-remnant/walk_side6.webp",
+      "bytes": 141478,
+      "sha256": "790805404dc40153894f5c78ea21af62952afccf72e2dc1a32ee49998c2998e3"
+    },
+    {
+      "path": "assets/r1395/117-murder04-vacancy-mark-remnant/walk_up4.webp",
+      "bytes": 136634,
+      "sha256": "15d8c6eb1343aa25bb3277335bc2ec9a882a3c18145f6b4a640eac50ccfd6a96"
+    },
+    {
+      "path": "assets/r1395/118-murder04-unsubmitted-sentence/atk_down6.webp",
+      "bytes": 118656,
+      "sha256": "59a8681fcfa68dca5713e5dd3f1059d8be698b5b5664897ae57269dd9502e757"
+    },
+    {
+      "path": "assets/r1395/118-murder04-unsubmitted-sentence/atk_side6.webp",
+      "bytes": 116894,
+      "sha256": "0efbfc1e92d9458c524dc1517f760c492aa078eabd2ef6cadb54c4651d4f4214"
+    },
+    {
+      "path": "assets/r1395/118-murder04-unsubmitted-sentence/atk_up6.webp",
+      "bytes": 97490,
+      "sha256": "5ddebdc217da8422aaa095ba9808b59a0e774aca0520ad5b0202bed0f3903979"
+    },
+    {
+      "path": "assets/r1395/118-murder04-unsubmitted-sentence/walk_down4.webp",
+      "bytes": 73632,
+      "sha256": "7fadcdee1341d0833dabdba060c2bedb5da3ce1bf29b87225ad7196c6d34a2ce"
+    },
+    {
+      "path": "assets/r1395/118-murder04-unsubmitted-sentence/walk_side6.webp",
+      "bytes": 119296,
+      "sha256": "3b2e4c41a3fa6983fe9645ade941f11bcb173eb52fab5f9cfd5518670009f01a"
+    },
+    {
+      "path": "assets/r1395/118-murder04-unsubmitted-sentence/walk_up4.webp",
+      "bytes": 69102,
+      "sha256": "b5c5eae6adf475db3652ab9a8d25efff1a76ef5cfb26bb25364f638a1ff651de"
+    },
+    {
+      "path": "assets/r1395/120-murder03-rooftop-memory-echo-1/atk_down6.webp",
+      "bytes": 155820,
+      "sha256": "a388016fc508783c74b7e72b30ba1f8761476236cde9cfc9d8935ec201d29251"
+    },
+    {
+      "path": "assets/r1395/120-murder03-rooftop-memory-echo-1/atk_side6.webp",
+      "bytes": 107302,
+      "sha256": "bc5e96e1014a1dc7c0ab8c1ea3a393f528093ebf6f23c90262b8b13adf29b0cf"
+    },
+    {
+      "path": "assets/r1395/120-murder03-rooftop-memory-echo-1/atk_up6.webp",
+      "bytes": 117546,
+      "sha256": "70a3a83c6d939885a18f042e5103f1aed329b9d6b8a60043ccf4c87ee46ea9dc"
+    },
+    {
+      "path": "assets/r1395/120-murder03-rooftop-memory-echo-1/walk_down4.webp",
+      "bytes": 82966,
+      "sha256": "49e4b9cb8dbdf47a2da086fefa2c034b796e2f1be794964976b5fcb45a3ca8e7"
+    },
+    {
+      "path": "assets/r1395/120-murder03-rooftop-memory-echo-1/walk_side6.webp",
+      "bytes": 91914,
+      "sha256": "9b2117b35996166e2b122caa6afada72c4f315e45aadd939861ca9826d017020"
+    },
+    {
+      "path": "assets/r1395/120-murder03-rooftop-memory-echo-1/walk_up4.webp",
+      "bytes": 71322,
+      "sha256": "3e48ce69253a3169254f765459eb1e0638233abfcc0bc1a4b387dc0bfd43b4e1"
+    },
+    {
       "path": "assets/r1395/122-kair04-upper-gatekeeper-50/atk_down6.webp",
       "bytes": 124878,
       "sha256": "c3a297759cf450dc3c0cb52b3cf1e79287daedd3e12a32d56e2bbbc38d69e28b"
@@ -22556,6 +22736,11 @@
       "path": "assets/r1395/123-kair04-time-gatekeeper-01/atk_up6.webp",
       "bytes": 137214,
       "sha256": "a23f1bbfb50de1cb3a7df6f0d0ea5d1bd1bc942ec41eda893c8c13a49bf742f4"
+    },
+    {
+      "path": "assets/r1395/123-kair04-time-gatekeeper-01/idle_side4.webp",
+      "bytes": 78990,
+      "sha256": "e18779a115a029bd0e8cb756888c55472454312c52236a897bb06a1a370fcf5d"
     },
     {
       "path": "assets/r1395/123-kair04-time-gatekeeper-01/walk_down4.webp",
@@ -22618,6 +22803,11 @@
       "sha256": "2cd2b09ae8e832f5d37659fdbe4841631fa45e0d723131d0f45a21a9855ab321"
     },
     {
+      "path": "assets/r1395/126-kair04-time-gatekeeper-04/idle_side4.webp",
+      "bytes": 70040,
+      "sha256": "0583484589c77e4b19d88aa9496588973fa3906bdc020940b9542fdc838dcfb6"
+    },
+    {
       "path": "assets/r1395/126-kair04-time-gatekeeper-04/walk_down4.webp",
       "bytes": 86780,
       "sha256": "40eb53c2550216ee534a5da0013c94175a22c9459ea28401bbbf8c9ea469c621"
@@ -22678,6 +22868,11 @@
       "sha256": "30fd29702f582925a21b88941862a0d0f6e83462230f8b5f9d153742324a9524"
     },
     {
+      "path": "assets/r1395/128-kair04-time-gatekeeper-06/idle_side4.webp",
+      "bytes": 72976,
+      "sha256": "60736d0f5da917b8644263b5be3819efc532e315e219f6454224ebbbec3614c5"
+    },
+    {
       "path": "assets/r1395/128-kair04-time-gatekeeper-06/walk_down4.webp",
       "bytes": 94964,
       "sha256": "f45aa4f5c4d93420c77b2bd9aadf112a0637541053faf686f7b07953c6e518e2"
@@ -22736,6 +22931,11 @@
       "path": "assets/r1395/130-kair05-time-gatekeeper-07/atk_up6.webp",
       "bytes": 142076,
       "sha256": "3af8277f9926d6ef545e04e2c7be70f7f6c769a57c4726c5111d24d000f475a5"
+    },
+    {
+      "path": "assets/r1395/130-kair05-time-gatekeeper-07/idle_side4.webp",
+      "bytes": 96644,
+      "sha256": "4f0803affd3e914bd2da834e4f0a5f3f1d60fd6fc39d916ef2d9a0a6ac634454"
     },
     {
       "path": "assets/r1395/130-kair05-time-gatekeeper-07/walk_down4.webp",
@@ -22828,6 +23028,11 @@
       "sha256": "962bbf809cdcef481a6d807b3e2d1f44ba37cd3880ffaa68cfa220b64693b197"
     },
     {
+      "path": "assets/r1395/135-kair05-time-gatekeeper-12/idle_side4.webp",
+      "bytes": 87740,
+      "sha256": "9a8903d1c0a438bdbb797b7642f19d46172ece6c5d99a3e90ce8e4acfa7d89a7"
+    },
+    {
       "path": "assets/r1395/135-kair05-time-gatekeeper-12/walk_down4.webp",
       "bytes": 88232,
       "sha256": "6f48a1802fe135fea8d5948f91efcf9634b1df0c46d66db789660c6d7f0caa72"
@@ -22888,6 +23093,11 @@
       "sha256": "2cacfecbab1532c12c4f59c00b350a2d6d14e7288acd4c3859fa903d884eb192"
     },
     {
+      "path": "assets/r1395/137-kair06-time-gatekeeper-13/idle_side4.webp",
+      "bytes": 100932,
+      "sha256": "97d6ba7dcad210a624bf7362f8c029ffb2890a6a3441f2bb7f4d31cdc36bb9ab"
+    },
+    {
       "path": "assets/r1395/137-kair06-time-gatekeeper-13/walk_down4.webp",
       "bytes": 128324,
       "sha256": "7f068e827012761a2dfd40504d79fce5c695c001f4e566b6cf50010f56cd600e"
@@ -22916,6 +23126,11 @@
       "path": "assets/r1395/138-kair06-time-gatekeeper-14/atk_up6.webp",
       "bytes": 192588,
       "sha256": "488e73e6cd0f28c45916e6cd2de92284c46e953995a4091146cf9419de6c0166"
+    },
+    {
+      "path": "assets/r1395/138-kair06-time-gatekeeper-14/idle_side4.webp",
+      "bytes": 91120,
+      "sha256": "70c3e0967c61dfa846ddd3fb12d4cad861b51be123bf06ef6330501f59a51c6c"
     },
     {
       "path": "assets/r1395/138-kair06-time-gatekeeper-14/walk_down4.webp",
@@ -23158,6 +23373,11 @@
       "sha256": "2380f9fa5b32f05af5e926c0b4a1eb67ff86e721aeec88508955b9ebeb7e56f7"
     },
     {
+      "path": "assets/r1395/152-kair08-time-gatekeeper-25/idle_side4.webp",
+      "bytes": 93162,
+      "sha256": "7f990f61a1960200472359ffa3c140086e09e2f6133fc3f85b777f1cdab74f23"
+    },
+    {
       "path": "assets/r1395/152-kair08-time-gatekeeper-25/walk_down4.webp",
       "bytes": 124738,
       "sha256": "f9eca9a3f7fd74915ae7611babbe5004d2072b67fb74c927ed404479d1e5c6da"
@@ -23338,6 +23558,11 @@
       "sha256": "5db4427a0fb3b6c7eceaf52f4a5b35fedc2e790bcaf8b6425126413c824197f8"
     },
     {
+      "path": "assets/r1395/160-kair09-time-gatekeeper-31/idle_side4.webp",
+      "bytes": 80840,
+      "sha256": "221e6481398b3aea8ca02e95df4b6ea9a44e6fa095186aca0b4ed57e480c6281"
+    },
+    {
       "path": "assets/r1395/160-kair09-time-gatekeeper-31/walk_down4.webp",
       "bytes": 98872,
       "sha256": "90ff9d781ff0113920cf8415f1ff255ee0971a224b7655d6337fecee1687bddc"
@@ -23488,6 +23713,11 @@
       "sha256": "a3bbbcc428e902553e81c3c1fb873265688ef89f99e486b6335ed1fd3d395daa"
     },
     {
+      "path": "assets/r1395/168-kair10-time-gatekeeper-38/idle_side4.webp",
+      "bytes": 106354,
+      "sha256": "7593743de1ab5f9557445245a2153c617d101d4efc6b6863b3db43a8969a4315"
+    },
+    {
       "path": "assets/r1395/168-kair10-time-gatekeeper-38/walk_down4.webp",
       "bytes": 131148,
       "sha256": "690c633984531e81ea6459e57ec27f4e2bbcfb819b8d9cf107adbafc604e3645"
@@ -23546,6 +23776,11 @@
       "path": "assets/r1395/171-kair10-time-gatekeeper-41/atk_up6.webp",
       "bytes": 149698,
       "sha256": "4e47df6cbd349e548d173f778dc73928b97f62bddac8956a400f55503eb50363"
+    },
+    {
+      "path": "assets/r1395/171-kair10-time-gatekeeper-41/idle_side4.webp",
+      "bytes": 95334,
+      "sha256": "49d7756bec0a98013dbcc2a69dae879d0b8e2bb757232cf6d4ab865e374803d3"
     },
     {
       "path": "assets/r1395/171-kair10-time-gatekeeper-41/walk_down4.webp",
@@ -65794,8 +66029,8 @@
     },
     {
       "path": "mob-2d-r1395-data.js",
-      "bytes": 99107,
-      "sha256": "ab738aaf6e260773ffbc74235c49e0d1dd3ef31c09b1466140e3e2990b5e6626"
+      "bytes": 105749,
+      "sha256": "3d2926a2bf892425c09119e72478fce680ec4095a7a138b5122bdaf02859e51e"
     },
     {
       "path": "mob-3d-death-r1336.js",
@@ -67438,8 +67673,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 13487,
-  "totalBytes": 1769547956,
+  "fileCount": 13534,
+  "totalBytes": 1774642866,
   "webHTMLSha256": "988514612f824e6001157920be705f6b33ee91cfc528db8a9790c0c2068fc82a",
   "largest": [
     {
