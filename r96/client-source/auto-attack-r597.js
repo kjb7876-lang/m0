@@ -50,7 +50,8 @@ function beat(){const p=P();stats.beats++;
  if(tryThread(p)){stats.t++;lastCast='t';return;}
  stats.idle++;}
 if(typeof tick==='function'){const base=tick;tick=function(dt,...a){const before=T(),r=base.call(this,dt,...a);
- try{const now=T();if(now>before&&ready()&&now>=next){next=now+BEAT;beat();}}catch(e){fail(e);}return r;};}
+ /* R1400: 게임 시간이 되돌아가면(사망 뒤 '저장 지점 불러오기'·슬롯 불러오기·새 여정) 옛 박자(next)가 미래에 남아 오토 스킬이 그만큼 멈췄다 → 한 박자보다 먼 예약은 버린다 */
+ try{const now=T();if(next-now>BEAT)next=-1;if(now>before&&ready()&&now>=next){next=now+BEAT;beat();}}catch(e){fail(e);}return r;};}
 function set(v){on=v!==false;try{localStorage.setItem(KEY,on?'1':'0');}catch(_){}next=-1;sync();return on;}
 function sync(){try{const el=document.getElementById('autoAR597Toggle');if(el)el.checked=on;}catch(_){}}
 function settingsSection(){const panel=typeof document!=='undefined'&&document.getElementById('panel');if(!panel?.querySelector('#settingsClose')||document.getElementById('autoAR597'))return;

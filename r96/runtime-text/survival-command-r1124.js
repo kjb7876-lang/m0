@@ -36,6 +36,7 @@ function maintain(){
 function think(){
  if(!baseView||!live()||G(()=>modal||storyScene,false))return;
  // 조작 중 내려 둔 명령은 엔진이 완료할 때까지 우선한다.
+ if(nextThink>T()+.5)nextThink=T();/* R1400: 시간 되감기 뒤 옛 예약 버림 */
  if(G(()=>command!=null,false)||G(()=>route.length>0,false)||T()<nextThink)return;
  nextThink=T()+.5;
  const p=P(),enemies=G(()=>liveEnemies(),[]).filter(e=>e&&e.hp>0&&!e.deadRecorded&&e.visible!==false&&point(e)&&Math.hypot(e.x-p.x,e.y-p.y)<=14);
