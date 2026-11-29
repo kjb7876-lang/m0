@@ -508,7 +508,7 @@ try{
   assert.equal(createHash('sha256').update(await liveSource.body()).digest('hex'),expected,'served bytes do not match reviewed candidate');
  const stockAura=await p.request.get(new URL('polish-r101.js',url).href);
  assert(stockAura.ok());assert.equal(createHash('sha256').update(await stockAura.body()).digest('hex'),
-  '316994dd007ee2399b160b6ad9afc4ebd4b43c81d7b5f006e8672cfb5434b24c','served stock aura marker bytes');
+  '1308d97a3ab3926a1e5a562e35b79c65747dd4b2a7ad9579dc268c3c53eccf4e'/* R1400 polish-r101 길잡이 되감기 수정 반영(사용자 승인 11-29 22:13Z) */,'served stock aura marker bytes');
   const errors=[];p.on('pageerror',e=>errors.push(String(e)));
   try{
    await go(p,'dist00');await steadyFoes(p);await hero(p,'seoha',false);
