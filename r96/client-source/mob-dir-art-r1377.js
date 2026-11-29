@@ -29,7 +29,7 @@ function entry(e){if(!prefs.on||!e||!(e.hp>0)||e.persona||e.disabled)return null
 function img(p){try{const r=typeof readyImage==='function'?readyImage(p):null;if(r&&r.ready!==false&&r.image)return r.image;}catch(_){}
  try{if(typeof addImage==='function')addImage(p,'R1377 방향 그림');}catch(_){}return null;}
 function bodyCmd(cmds,st0){let best=null,bh=0;for(let i=st0;i<cmds.length;i++){const c=cmds[i];if(c?.kind!=='image'||c.owner?.kind!=='enemy'||c.r620Ghost||c.r760Ghost||!Array.isArray(c.points)||c.points.length<4)continue;
-  if(FX.test(srcOf(c))&&!/assets\/r974\/|assets\/r1377\/|\/mobs\/hexagram-experiment|assets\/r\d+\/move\//.test(srcOf(c)))continue;const h=Hq(c);if(h>bh){bh=h;best=c;}}return best;}
+  if(FX.test(srcOf(c))&&!/assets\/r974\/|assets\/r1377\/|\/mobs\/hexagram-experiment|assets\/r\d+\/move\/|\/r380\/mobs\/legacy-m\d+-/.test(srcOf(c)))continue;/* R1390: 백은 없는 그림자 몸 그림 이름에 'shadow' */const h=Hq(c);if(h>bh){bh=h;best=c;}}return best;}
 function idleOf(D,c){const p=srcOf(c).split('?')[0],r=c.sourceRect;for(const I of D.idle){if(!p.endsWith(I.path))continue;if(!Array.isArray(r)||r.length<4)return I;
   if(I.rect.every((v,i)=>Math.abs(v-r[i])<=1.5))return I;}return null;}
 const ST=new WeakMap();const stOf=e=>{let s=ST.get(e);if(!s)ST.set(e,s={wx:NaN,wy:NaN,lastT:-1,hx:0,hy:0,move:0,dir:'side',sideSg:1,stride:0,ref:null,akey:null,adir:null,asg:1,aT0:0,rwMax:0});return s;};
