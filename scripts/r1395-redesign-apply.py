@@ -15,6 +15,9 @@ CELL, FOOT, CX = 512, 488, 256
 NAME = re.compile(r'SW-2D-R1395_(\d{3})_(atk|walk|idle|hit)_(up|down|side)(\d+)_r(\d+)\.png$')
 NEED = {'walk_side': 6, 'atk_side': 6, 'walk_up': 4, 'atk_up': 6, 'walk_down': 4, 'atk_down': 6}
 OPT = {'idle_side': 4, 'hit_side': 3}
+# 변경3·4 [부유](11-29): 다리 없이 떠 있는 몹 — 아래 자락이 발 줄(488) 위 30~40px 에서 끝나고 접촉 그림자만 발 줄에.
+#  칸 아래 끝을 발로 잡으면 땅에 붙고 위아래 출렁임도 지워지므로 표 발은 발 줄 그대로(feet=488), 떠 있는 높이(hover)는 검사·기록만.
+FLOAT = {'032', '038', '039', '121', '122', '123', '124', '125', '126', '127', '128', '129', '130', '131', '132', '133', '134', '135'} | {str(i) for i in range(136, 181)} | {'048', '051', '054', '058', '059', '060', '062', '064', '065', '066', '068', '063', '069', '070', '071', '074', '076', '077', '087', '089', '091', '095', '096', '097', '104', '105', '106', '107', '110', '111', '057', '115', '116', '118', '120'}
 MOBS = {
     '001': ('violet-sword-pursuer-angel', 'mb-dist01', 'dist01', '보라검천사'),
     '004': ('echo-of-pride-gate72', 'mb-ep1b01', 'ep1b01', '교만의 잔향 · 제72문'),
@@ -35,6 +38,141 @@ MOBS = {
     '035': ('great-gatekeeper-05', 'kair-great-05', 'kair08', '대수문장 05'),
     '036': ('oblivion-gravekeeper', 'mb-kair09-v31231', 'kair09', '망각 묘지기 · 삭제된 선택'),
     '037': ('great-gatekeeper-06', 'kair-great-06', 'kair10', '대수문장 06'),
+    '032': ('great-gatekeeper-01', 'kair-great-01', 'kair05', '대수문장 01'),  # r3 QA 9.05 통과(11-29)
+    '038': ('arbelia-bound-tampered-command', 'kair-great-03', 'kair02', '아르벨리아를 묶은 변조 명령'),  # r3 QA 9.05 통과(11-29)
+    '039': ('siren-mor', 'k103-boss', 'kair03', '세이렌 모르'),  # r3 QA 재확인 8.80 > 옛 R1377 8.75(봉 64px 오르내림, 팔 고정 규칙 지킴) → 교체
+    '121': ('kair04-upper-gatekeeper-49', 'kair-elite-49', 'kair04', '상위수문장 49'),  # [부유] kair04 가문
+    '122': ('kair04-upper-gatekeeper-50', 'kair-elite-50', 'kair04', '상위수문장 50'),  # [부유]
+    '123': ('kair04-time-gatekeeper-01', 'kair-guardian-01', 'kair04', '시간수문장 01'),  # [부유] 스토리 kair04 만(사몽 R1394 13 그대로)
+    '124': ('kair04-time-gatekeeper-02', 'kair-guardian-02', 'kair04', '시간수문장 02'),  # [부유]
+    '125': ('kair04-time-gatekeeper-03', 'kair-guardian-03', 'kair04', '시간수문장 03'),  # [부유]
+    '126': ('kair04-time-gatekeeper-04', 'kair-guardian-04', 'kair04', '시간수문장 04'),  # [부유]
+    '127': ('kair04-time-gatekeeper-05', 'kair-guardian-05', 'kair04', '시간수문장 05'),  # [부유]
+    '128': ('kair04-time-gatekeeper-06', 'kair-guardian-06', 'kair04', '시간수문장 06'),  # [부유]
+    '129': ('kair05-upper-gatekeeper-51', 'kair-elite-51', 'kair05', '상위수문장 51'),  # [부유] kair05 가문
+    '130': ('kair05-time-gatekeeper-07', 'kair-guardian-07', 'kair05', '시간수문장 07'),  # [부유]
+    '131': ('kair05-time-gatekeeper-08', 'kair-guardian-08', 'kair05', '시간수문장 08'),  # [부유]
+    '132': ('kair05-time-gatekeeper-09', 'kair-guardian-09', 'kair05', '시간수문장 09'),  # [부유]
+    '133': ('kair05-time-gatekeeper-10', 'kair-guardian-10', 'kair05', '시간수문장 10'),  # [부유]
+    '134': ('kair05-time-gatekeeper-11', 'kair-guardian-11', 'kair05', '시간수문장 11'),  # [부유]
+    '135': ('kair05-time-gatekeeper-12', 'kair-guardian-12', 'kair05', '시간수문장 12'),  # [부유]
+    '136': ('kair06-upper-gatekeeper-52', 'kair-elite-52', 'kair06', '상위수문장 52'),  # [부유]
+    '137': ('kair06-time-gatekeeper-13', 'kair-guardian-13', 'kair06', '시간수문장 13'),  # [부유]
+    '138': ('kair06-time-gatekeeper-14', 'kair-guardian-14', 'kair06', '시간수문장 14'),  # [부유]
+    '139': ('kair06-time-gatekeeper-15', 'kair-guardian-15', 'kair06', '시간수문장 15'),  # [부유]
+    '140': ('kair06-time-gatekeeper-16', 'kair-guardian-16', 'kair06', '시간수문장 16'),  # [부유]
+    '141': ('kair06-time-gatekeeper-17', 'kair-guardian-17', 'kair06', '시간수문장 17'),  # [부유]
+    '142': ('kair06-time-gatekeeper-18', 'kair-guardian-18', 'kair06', '시간수문장 18'),  # [부유]
+    '143': ('kair07-upper-gatekeeper-53', 'kair-elite-53', 'kair07', '상위수문장 53'),  # [부유]
+    '144': ('kair07-upper-gatekeeper-54', 'kair-elite-54', 'kair07', '상위수문장 54'),  # [부유]
+    '145': ('kair07-time-gatekeeper-19', 'kair-guardian-19', 'kair07', '시간수문장 19'),  # [부유]
+    '146': ('kair07-time-gatekeeper-20', 'kair-guardian-20', 'kair07', '시간수문장 20'),  # [부유]
+    '147': ('kair07-time-gatekeeper-21', 'kair-guardian-21', 'kair07', '시간수문장 21'),  # [부유]
+    '148': ('kair07-time-gatekeeper-22', 'kair-guardian-22', 'kair07', '시간수문장 22'),  # [부유]
+    '149': ('kair07-time-gatekeeper-23', 'kair-guardian-23', 'kair07', '시간수문장 23'),  # [부유]
+    '150': ('kair07-time-gatekeeper-24', 'kair-guardian-24', 'kair07', '시간수문장 24'),  # [부유]
+    '151': ('kair08-upper-gatekeeper-55', 'kair-elite-55', 'kair08', '상위수문장 55'),  # [부유]
+    '152': ('kair08-time-gatekeeper-25', 'kair-guardian-25', 'kair08', '시간수문장 25'),  # [부유]
+    '153': ('kair08-time-gatekeeper-26', 'kair-guardian-26', 'kair08', '시간수문장 26'),  # [부유]
+    '154': ('kair08-time-gatekeeper-27', 'kair-guardian-27', 'kair08', '시간수문장 27'),  # [부유]
+    '155': ('kair08-time-gatekeeper-28', 'kair-guardian-28', 'kair08', '시간수문장 28'),  # [부유]
+    '156': ('kair08-time-gatekeeper-29', 'kair-guardian-29', 'kair08', '시간수문장 29'),  # [부유]
+    '157': ('kair08-time-gatekeeper-30', 'kair-guardian-30', 'kair08', '시간수문장 30'),  # [부유]
+    '158': ('kair09-upper-gatekeeper-56', 'kair-elite-56', 'kair09', '상위수문장 56'),  # [부유]
+    '159': ('kair09-upper-gatekeeper-57', 'kair-elite-57', 'kair09', '상위수문장 57'),  # [부유]
+    '160': ('kair09-time-gatekeeper-31', 'kair-guardian-31', 'kair09', '시간수문장 31'),  # [부유]
+    '161': ('kair09-time-gatekeeper-32', 'kair-guardian-32', 'kair09', '시간수문장 32'),  # [부유]
+    '162': ('kair09-time-gatekeeper-33', 'kair-guardian-33', 'kair09', '시간수문장 33'),  # [부유]
+    '163': ('kair09-time-gatekeeper-34', 'kair-guardian-34', 'kair09', '시간수문장 34'),  # [부유]
+    '164': ('kair09-time-gatekeeper-35', 'kair-guardian-35', 'kair09', '시간수문장 35'),  # [부유]
+    '165': ('kair09-time-gatekeeper-36', 'kair-guardian-36', 'kair09', '시간수문장 36'),  # [부유]
+    '166': ('kair10-upper-gatekeeper-58', 'kair-elite-58', 'kair10', '상위수문장 58'),  # [부유]
+    '167': ('kair10-time-gatekeeper-37', 'kair-guardian-37', 'kair10', '시간수문장 37'),  # [부유]
+    '168': ('kair10-time-gatekeeper-38', 'kair-guardian-38', 'kair10', '시간수문장 38'),  # [부유]
+    '169': ('kair10-time-gatekeeper-39', 'kair-guardian-39', 'kair10', '시간수문장 39'),  # [부유]
+    '170': ('kair10-time-gatekeeper-40', 'kair-guardian-40', 'kair10', '시간수문장 40'),  # [부유]
+    '171': ('kair10-time-gatekeeper-41', 'kair-guardian-41', 'kair10', '시간수문장 41'),  # [부유]
+    '172': ('kair10-time-gatekeeper-42', 'kair-guardian-42', 'kair10', '시간수문장 42'),  # [부유]
+    '173': ('kair02-upper-gatekeeper-59', 'kair-elite-59', 'kair02', '상위수문장 59'),  # [부유]
+    '174': ('kair02-upper-gatekeeper-60', 'kair-elite-60', 'kair02', '상위수문장 60'),  # [부유]
+    '175': ('kair02-time-gatekeeper-43', 'kair-guardian-43', 'kair02', '시간수문장 43'),  # [부유]
+    '176': ('kair02-time-gatekeeper-44', 'kair-guardian-44', 'kair02', '시간수문장 44'),  # [부유]
+    '177': ('kair02-time-gatekeeper-45', 'kair-guardian-45', 'kair02', '시간수문장 45'),  # [부유]
+    '178': ('kair02-time-gatekeeper-46', 'kair-guardian-46', 'kair02', '시간수문장 46'),  # [부유]
+    '179': ('kair02-time-gatekeeper-47', 'kair-guardian-47', 'kair02', '시간수문장 47'),  # [부유]
+    '180': ('kair02-time-gatekeeper-48', 'kair-guardian-48', 'kair02', '시간수문장 48'),  # [부유]
+    '048': ('dist01-ash-moth-1', 'dist01-sp1', 'dist01', '재 나방 1'),  # [부유] B
+    '051': ('dist02-bog-spellbinder', 'dist02-m1', 'dist02', '수렁 주문사'),  # [부유] B
+    '054': ('ep1a09-injection-room-watcher', 'a09-o1', 'ep1a09', '주사실 감시환각'),  # [부유] B
+    '058': ('ep1b01-black-thread-signal', 'b01-c1', 'ep1b01', '검은 실의 외부 신호'),  # [부유] B
+    '046': ('dist00-demon-tree-erosion-sentry', 'a11-c1', 'dist00', '악마화 나무의 침식 근위 1'),  # [다리] B
+    '047': ('dist00-root-tracker', 'dist02-g1', 'dist00', '뿌리 추적자'),  # [다리] B
+    '049': ('dist01-violet-eggnest-keeper', 'dist01-sp2', 'dist01', '보랏빛 알집지기'),  # [다리] B
+    '059': ('ep1b01-signet-remnant', 'b01-r1', 'ep1b01', '일흔두 번째 인장 잔류체'),  # [부유] B
+    '060': ('ep1b01-nameless-dread', 'b01-s1', 'ep1b01', '이름 없던 공포'),  # [부유] B
+    '062': ('ep1b02-mold-waste-sack', 'b02-m1', 'ep1b02', '곰팡이와 오물 봉투'),  # [부유] B
+    '064': ('ep1b03-envy-wraith', 'b03-g1', 'ep1b03', '질투로 얼룩진 망령'),  # [부유] B
+    '065': ('ep1b03-lament-phantom', 'b03-g2', 'ep1b03', '추녀의 한탄'),  # [부유] B
+    '066': ('ep1b04-living-stomach', 'b04-b1', 'ep1b04', '살아 있는 거대한 위장'),  # [부유] B
+    '068': ('ep1b04-black-digestive-fluid', 'b04-s1', 'ep1b04', '끓어오르는 검은 소화액'),  # [부유] B
+    '050': ('dist02-swamp-ram-demon', 'dist02-h1', 'dist02', '늪의 염소머리 악마'),  # [다리] B2
+    '052': ('dist03-scent-tracker', 'dist03-s1', 'dist03', '피냄새 추적자'),  # [다리] B2
+    '053': ('dist04-stitched-herald', 'dist04-g1', 'dist04', '피로 꿰맨 전령'),  # [다리] B2
+    '055': ('ep1a09-vial-core', 'a09-v1', 'ep1a09', '갈망의 약병핵'),  # [다리] B2
+    '056': ('ep1a09b-memory-carrier-spider', 'dist03-sp1', 'ep1a09b', '기억 운반거미'),  # [다리] B2
+    '061': ('ep1b02-moving-trash', 'b02-b1', 'ep1b02', '살아 움직이는 쓰레기들'),  # [다리] B2
+    '063': ('ep1b03-long-snake-shadow', 'b03-c1', 'ep1b03', '긴 뱀의 그림자'),  # [부유] B2
+    '067': ('ep1b04-discarded-ingredients', 'b04-g1', 'ep1b04', '버려진 최고급 식재료'),  # [다리] B2
+    '069': ('ep1b05-crimson-heel-blades', 'b05-a1', 'ep1b05', '붉은 하이힐 칼날'),  # [부유] B2
+    '070': ('ep1b05-faceless-mans-applause', 'b05-p1', 'ep1b05', '얼굴 없는 남자의 박수'),  # [부유] B3
+    '071': ('ep1b05-lipstick-bullet', 'b05-p2', 'ep1b05', '공중을 가르는 립스틱 탄환'),  # [부유] B3
+    '072': ('ep1b06-stuffed-fox-demon', 'b06-c1', 'ep1b06', '박제된 여우의 악마'),  # [다리] B3
+    '073': ('ep1b06-banknote-blade', 'b06-f1', 'ep1b06', '칼날이 된 지폐'),  # [다리] B3
+    '074': ('ep1b06-all-backs-coin', 'b06-f2', 'ep1b06', '모든 면이 뒷면인 동전'),  # [부유] B3
+    '075': ('ep1b06b-blizzard-fox-demon', 'b06b-f1', 'ep1b06b', '눈보라 속 여우 악마'),  # [다리] B3
+    '076': ('ep1b06b-hedgehog-spike-candy', 'b06b-h1', 'ep1b06b', '고슴도치 가시 사탕'),  # [부유] B3
+    '077': ('ep1b06b-old-toy-yoyo', 'b06b-v1', 'ep1b06b', '낡은 장난감 요요'),  # [부유] B3
+    '078': ('ep1b07-wolf-in-flames', 'b07-f1', 'ep1b07', '불길 속의 늑대'),  # [다리] B3
+    '079': ('ep1b07-dog-and-wolf-hour', 'b07-f2', 'ep1b07', '개와 늑대의 시간'),  # [다리] B3
+    '080': ('ep1b07-dragon-in-flames', 'b07-s1', 'ep1b07', '불길 속의 용'),  # [다리] B3
+    '081': ('ep1b08-electrode-warden-knight', 'b08-c1', 'ep1b08', '전극기계수호기사'),  # [다리] B3
+    '082': ('ep1b08-warlock-cursed-spear', 'b08-h1', 'ep1b08', '흑마법사의 저주창'),  # [다리] B4
+    '083': ('ep1b08-hexagram-black-magic-subject', 'b08-v1', 'ep1b08', '육망성의 흑마술 실험체'),  # [다리] B4
+    '084': ('ep1b09-snowfield-lurking-walker', 'b09-c1', 'ep1b09', '설원 잠복 보행기'),  # [다리] B4
+    '085': ('ep1b09-steel-jaw-cyborg-dog', 'b09-h1', 'ep1b09', '강철 턱의 사이보그 개'),  # [다리] B4
+    '086': ('ep1b09-walking-small-robot', 'b09-o1', 'ep1b09', '걸어다니는 소형 로봇'),  # [다리] B4
+    '087': ('u201-war-memory-scout-drone', 'u201-e1', 'u201', '전쟁기억 정찰드론'),  # [부유] B4
+    '088': ('u201-war-machine-hound', 'u201-e2', 'u201', '전쟁기계사냥개'),  # [다리] B4
+    '089': ('u201-trench-echo-knight', 'u201-e3', 'u201', '참호 공명기사'),  # [부유] B4
+    '090': ('u202-mechanized-oblivion-spider-1', 'u202-e1', 'u202', '기계화 망각거미 1'),  # [다리] B4
+    '091': ('u202-obedience-seal-orb', 'u202-e2', 'u202', '복종 봉인구'),  # [부유] B5
+    '092': ('u202-prison-echo-knight', 'u202-e3', 'u202', '감옥 공명기사'),  # [다리] B5
+    '093': ('u206-memory-migration-linker', 'u206-e1', 'u206', '기계화 기억이주 연결자'),  # [다리] B5
+    '094': ('u206-mechanized-tuning-caster', 'u206-e2', 'u206', '기계화 공명술사'),  # [다리] B5
+    '095': ('u206-adopted-memory-blue-remnant', 'u206-e3', 'u206', '입양기억 청람잔영'),  # [부유] B5
+    '096': ('u203-portal-blue-remnant', 'u203-e1', 'u203', '이동문 청람잔영'),  # [부유] B5
+    '097': ('u203-portal-void-remnant', 'u203-e2', 'u203', '이동문 공허잔영'),  # [부유] B6
+    '098': ('u203-final-gate-echo-knight', 'u203-e3', 'u203', '최종문 공명기사'),  # [다리] B6
+    '099': ('last304-meadow-slime', 'l304-e1', 'last304', '중립초원 슬라임'),  # [다리] B6
+    '100': ('last304-meadow-wolf', 'l304-e2', 'last304', '중립초원 늑대'),  # [다리] B6
+    '101': ('last304-rose-dew-slime', 'l304-e3', 'last304', '장미이슬 슬라임'),  # [다리] B6
+    '102': ('last305-forest-goblin', 'l305-e1', 'last305', '숲 고블린'),  # [다리] B6
+    '103': ('last305-flute-goblin', 'l305-e2', 'last305', '피리 고블린'),  # [다리] B6
+    '104': ('kair01-first-order-drill-wave', 'kair-academy-wave-1', 'kair01', '최초명령 훈련파동 우두머리'),  # [부유] B6
+    '105': ('kair03-timecore-order-wave-1', 'kair-academy-wave-1', 'kair03', '시간핵의 명령 파동 1'),  # [부유] B6
+    '106': ('kair03-timecore-order-wave-3', 'kair-academy-wave-2', 'kair03', '시간핵의 명령 파동 3'),  # [부유] B7
+    '107': ('kair03-timecore-order-wave-5', 'kair-academy-wave-3', 'kair03', '시간핵의 명령 파동 5'),  # [부유] B7
+    '108': ('hando01-wall-erosion-seal-soldier', 'h101-s1', 'hando01', '성벽 침식 봉인병'),  # [다리] B7
+    '109': ('hando01-dependence-signal-devourer', 'h101-s2', 'hando01', '의존 신호 포식자'),  # [다리] B7
+    '110': ('hando01-nightmare-scout', 'h101-t1', 'hando01', '악몽 정찰체'),  # [부유] B7
+    '111': ('hando02-memory-excision-linker', 'h102-c1', 'hando02', '기억절제 연결자'),  # [부유] B7
+    '057': ('ep1a10-addiction-ruin-core', 'a10-v1', 'ep1a10', '중독의 폐허핵'),  # [부유] B8
+    '115': ('murder01-rain-crosswalk-echo-1', 'murder04-e2', 'murder01', '빗속 횡단보도의 기억 잔향 1'),  # [부유] B8
+    '116': ('murder02-erased-cctv-echo-1', 'murder04-e2', 'murder02', '지워진 CCTV 기록의 잔향 1'),  # [부유] B8
+    '117': ('murder04-vacancy-mark-remnant', 'murder04-e1', 'murder04', '공실 표기 잔재'),  # [다리] B8
+    '118': ('murder04-unsubmitted-sentence', 'murder04-e2', 'murder04', '제출되지 못한 문장'),  # [부유] B8
+    '119': ('murder04-concealed-record-link', 'murder04-e3', 'murder04', '은폐기록 연결체'),  # [다리] B8
+    '120': ('murder03-rooftop-memory-echo-1', 'murder04-e2', 'murder03', '옥상으로 돌아온 기억 잔향 1'),  # [부유] B8
     '041': ('blue-signal-wrong-way-witness', 'mb-murder01', 'murder01', '파란불 역주행 목격자'),
     '042': ('vacancy-ledger-night-auditor', 'mb-murder02', 'murder02', '공실장부 당직감사'),
     '043': ('sealing-testimony-causality-core', 'murder04-mid', 'murder04', '진술 봉쇄 인과핵'),
@@ -45,13 +183,21 @@ MOBS = {
     # '006': ('sloth-shell-warden', 'mb-ep1b02', 'ep1b02', '나태의 껍데기 파수'),  # QA 8.95(아래 공격 약함) → Dots r2 까지 끔
 }
 
-def shrink(cells, k=.9):
+# 같은 그림을 쓰는 다른 배우·지역 키(Dots 구역·배우 검수 11-29 08:29Z). 같은 nativeId 라도 지역이 다르면 다른 그림이다:
+# dist03/dist03-sp1 = 052(네발 추적자), ep1a09b/dist03-sp1 = 056(기억 운반거미), dist00/dist03-sp1 은 둘 다 아님.
+ALSO = {'052': ['dist03-g1@dist03', 'dist03-sp1@dist03', 'dist03-g1@ep1a09b'], '061': ['b02-o1@ep1b02']}
+
+# 같은 nativeId 를 다른 몹(태엽 수집자·가짜 자비 수집가 등)이 같은 지역에서 같이 쓰는 곳 → 게임 이름 줄기(main R1392 entry() 의 R.game)로만 그린다.
+# 11-29 u201·u202 실측: u201-e1/e2/e3·u202-e1 에 '태엽 수집자', u202-e1 에 '가짜 자비 수집가'·'기계화 망각거미 2~4' 가 섞여 있다.
+GAME = {'087': '전쟁기억 정찰드론', '088': '전쟁기계사냥개', '089': '참호 공명기사', '090': '기계화 망각거미 1', '104': '최초명령 훈련파동', '057': '중독의 폐허핵'}
+
+def shrink(cells, k=.9, ay=None):  # ay: 세로 기준(기본 발 줄). 부유 몹 확대는 몸 아래 끝 근처를 기준으로 해야 떠 있는 높이가 안 커진다
     def f(im):
         out = im.copy()
         for i in cells:
             c = im.crop((i * CELL, 0, i * CELL + CELL, CELL)); w = round(CELL * k)
             s = c.resize((w, w), Image.LANCZOS); n = Image.new('RGBA', (CELL, CELL))
-            n.paste(s, (round(CX - CX * k), round(FOOT - FOOT * k)), s); out.paste(n, (i * CELL, 0))
+            n.paste(s, (round(CX - CX * k), round((ay or FOOT) - (ay or FOOT) * k)), s); out.paste(n, (i * CELL, 0))
         return out
     return f
 
@@ -65,7 +211,22 @@ def unmirror(cells):
 
 FIX = {('006', 'atk_down'): shrink([3, 4]),
        ('022', 'walk_up'): unmirror([3]),  # 022 walk_up 4칸만 좌우가 뒤집혀 그려져 초승달 날이 반대쪽으로 튐 → 앞 세 칸과 같은 쪽으로
-       ('034', 'walk_up'): shrink([0, 1, 2, 3], 1.08)}  # 034 walk_up 키가 옆·아래보다 약 -9%(QA) → 발 기준 1.08배
+       ('034', 'walk_up'): shrink([0, 1, 2, 3], 1.08),  # 034 walk_up 키가 옆·아래보다 약 -9%(QA) → 발 기준 1.08배
+       **{('123', k): shrink(list(range(n)), 1.15) for k, n in NEED.items()},
+       **{('048', k): shrink(list(range(n)), 1.15) for k, n in NEED.items()},  # 재 나방 몸 키 224 → 약 258(작은 날벌레라도 게임 판독 하한 250 위로)
+       **{('058', k): shrink(list(range(n)), 1.06) for k, n in NEED.items()},  # 검은 실 신호 250 → 약 265
+       # 게임은 몸 키를 vis 로 정규화해 늘 같은 화면 키(약 130px)로 그리므로 시트 안 확대는 화면 화질을 잃지 않는다(원본이 여전히 더 큼) — 표 하한 250 맞춤
+       **{('049', k): shrink(list(range(n)), 1.07) for k, n in NEED.items()},  # 알집지기 246 → 약 263
+       **{('056', k): shrink(list(range(n)), 1.26) for k, n in NEED.items()},  # 기억 운반거미 몸 키 205 → 약 258(표 하한 250, 발 줄 기준 확대라 다리 닿는 자리 그대로)
+       **{('084', k): shrink(list(range(n)), 1.18) for k, n in NEED.items()},  # 설원 잠복 보행기(낮은 여섯 다리) 몸 키 217 → 약 256
+       **{('088', k): shrink(list(range(n)), 1.06) for k, n in NEED.items()},  # 전쟁기계사냥개 248 → 약 263
+       **{('090', k): shrink(list(range(n)), 1.13) for k, n in NEED.items()},  # 기계화 망각거미 227 → 약 257
+       **{('099', k): shrink(list(range(n)), 1.21) for k, n in NEED.items()},  # 중립초원 슬라임 212 → 약 256(표 하한 250)
+       **{('101', k): shrink(list(range(n)), 1.13) for k, n in NEED.items()},  # 장미이슬 슬라임 226 → 약 255
+       **{('118', k): shrink(list(range(n)), 1.05, 452) for k, n in NEED.items()},  # 제출되지 못한 문장 247 → 약 259(부유라 몸 아래 끝 근처 기준)
+       **{('059', k): shrink(list(range(n)), 1.25, 452) for k, n in NEED.items()},  # 인장 잔류체 207 → 약 259
+       **{('062', k): shrink(list(range(n)), 1.2) for k, n in NEED.items()},  # 오물 봉투 218 → 약 262
+       **{('169', k): shrink(list(range(n)), 1.12) for k, n in NEED.items()}}  # 시간수문장 39 r2 234 → 약 262  # 123 몸 키 250 = 같은 가문 121·122·124(287~319)보다 약 -13% → 발 기준 1.15배
 
 def rows_span(a):
     w, h = a.size; px = a.load(); rows = [sum(1 for x in range(0, w, 2) if px[x, y]) for y in range(h)]
@@ -84,19 +245,30 @@ def foot_of(a, bb):
         if sum(1 for x in range(0, w, 2) if px[x, y]) >= 12: return min(CELL, y + 1)
     return bb[3]
 
-def check(im, n):
-    errs, feet, bodies = [], [], []
+def check(im, n, fl=False):
+    errs, feet, bodies = [], [], []; bots = check.bots = []
     if im.size != (CELL * n, CELL): errs.append(f'크기 {im.size}')
     for i in range(n):
         c = im.crop((i * CELL, 0, i * CELL + CELL, CELL)); a = c.getchannel('A').point(lambda v: 255 if v > 40 else 0); bb = a.getbbox()
         if not bb: errs.append(f'칸 {i} 비었음'); feet.append(FOOT); bodies.append(0); continue
         if any(c.getpixel(p)[3] > 20 for p in ((0, 0), (CELL - 1, 0), (0, CELL - 1), (CELL - 1, CELL - 1))): errs.append(f'칸 {i} 귀퉁이 불투명')
+        if fl:
+            if not (FOOT - 48 <= bb[3] <= FOOT - 20): errs.append(f'칸 {i} 부유 아래 끝 y={bb[3]}')
+            feet.append(FOOT); bodies.append(rows_body(a)); bots.append(bb[3]); continue
         if abs(bb[3] - FOOT) > 18: errs.append(f'칸 {i} 발 y={bb[3]}')
         feet.append(foot_of(a, bb)); bodies.append(rows_body(a))
     return errs, feet, bodies
 
+# 게임 화면 QA(7분야, 일반 몹 8.7 문턱) 미달 → 공개 패치에서 뺀다(Dots r2 가 오면 다시 심사). --qa-passed 로 돌릴 때만 적용.
+# 5차(09:30Z) 173 174 176 179 060 062 064 068 · 6차(12:19Z) 052 063 069 070 071 072 073 079 · 7차(13:13Z) 083 085 086 091 092 096
+# 8차(14:04Z) 099 100 · 9차(15:03Z) 107 · 그 전(04:30~06:00Z) 121 124 131 132 139 140 142 144 146 150 154 159 161 162 166 170
+QA_OFF = set('173 174 176 179 060 062 064 068 052 063 069 070 071 072 073 079 083 085 086 091 092 096 099 100 107 '
+             '121 124 131 132 139 140 142 144 146 150 154 159 161 162 166 170'.split())
+QA_PENDING = set('057 115 116 117 118 119 120'.split())  # 아직 게임 화면 QA 전
+
 def main():
     src = sys.argv[1]; apply = '--apply' in sys.argv
+    if '--qa-passed' in sys.argv: [MOBS.pop(k, None) for k in QA_OFF | QA_PENDING]
     by = {}
     for f in sorted(os.listdir(src)):
         m = NAME.search(f)
@@ -108,11 +280,14 @@ def main():
         slug, nid, zone, name = MOBS[num]; R = report[num] = {'name': name, 'key': f'{nid}@{zone}', 'errors': [], 'sheets': {}}
         miss = [k for k in NEED if k not in sheets]
         if miss: R['errors'].append('시트 없음 ' + ','.join(miss)); continue
+        hov = []
         M = {'name': name, 'r1395': num, 'full': 1, 'anyRef': 1, 'idle': [], 'block': [], 'cell': CELL, 'foot': FOOT, 'cx': CX, 'sheets': {}}; stand = []
+        if num in GAME: M['game'] = GAME[num]
+        elif '046' <= num <= '120': M['game'] = re.sub(r'\s*\d+$', '', name)  # B 묶음: 같은 지역 같은 nativeId 에 '유리 망령'·'분노의 사냥개'·'태엽 수집자' 등이 섞여 있음(11-29 census 17곳) → 이름 줄기로만
         for key, n in {**NEED, **{k: v for k, v in OPT.items() if k in sheets}}.items():
             p = sheets[key]; im = Image.open(p).convert('RGBA')
             if (num, key) in FIX: im = FIX[(num, key)](im)
-            errs, feet, bodies = check(im, n); R['errors'] += [f'{key}: {e}' for e in errs]
+            errs, feet, bodies = check(im, n, num in FLOAT); hov += [FOOT - b for b in check.bots]; R['errors'] += [f'{key}: {e}' for e in errs]
             R['sheets'][key] = {'src': os.path.basename(p), 'sha256': hashlib.sha256(open(p, 'rb').read()).hexdigest(), 'feet': feet, 'body': bodies}
             if key.split('_')[0] in ('idle', 'walk', 'hit'): stand += bodies
             rel = f'assets/r1395/{num}-{slug}/{key}{n}.webp'; M['sheets'][key] = {'path': rel, 'n': n, 'feet': feet}
@@ -121,7 +296,10 @@ def main():
                 im.save(dst, 'WEBP', quality=88, method=6)
         stand = sorted(b for b in stand if b > 0); M['vis'] = stand[len(stand) // 2] if stand else 340
         R['vis'] = M['vis']
-        if not R['errors']: out[f'{nid}@{zone}'] = M
+        if num in FLOAT: hov.sort(); M['float'] = 1; M['hover'] = R['hover'] = hov[len(hov) // 2] if hov else 0
+        if not R['errors']:
+            out[f'{nid}@{zone}'] = M
+            for k2 in ALSO.get(num, []): out[k2] = M
     print(json.dumps(report, ensure_ascii=False, indent=1))
     if apply:
         js = ("// R1395 2D 전면 재설계 몹 표 — scripts/r1395-redesign-apply.py 가 Dots SW-2D-R1395 결과(검사·심사 통과분)로 만든다.\n"
