@@ -32,7 +32,9 @@ const TRACKS=[
  // R1056: 동양 지역 국악(공유마당 '국악 BGM', 주식회사 아이티앤, CC BY 4.0) 메들리
  ['gugak-hwando','국악 메들리 · 환도의 의지','아이티앤'],['gugak-hwando-climax','국악 메들리 · 성벽의 결전','아이티앤'],
  ['gugak-village','국악 메들리 · 잠들지 못하는 마을','아이티앤'],['gugak-village-climax','국악 메들리 · 불면귀','아이티앤'],
- ['gugak-gyeongseong-climax','국악 메들리 · 경성의 밤 대면','아이티앤']];
+ ['gugak-gyeongseong-climax','국악 메들리 · 경성의 밤 대면','아이티앤'],
+ // R1399: 슈베르트 악흥의 순간 3번(하랄트 페터 연주, CC BY 4.0) — 마수궁 피난 거점
+ ['schubert-moment-3','악흥의 순간 3번 D.780','슈베르트']];
 const IDS=TRACKS.map(t=>t[0]),LABEL=Object.fromEntries(TRACKS.map(([id,t,c])=>[id,{title:t,composer:c}]));
 // 자동 배정 손질: 맵 id → 곡, 사몽 'samong:<장>' + 역할 → 곡.
 const AUTO_FIX=Object.freeze({
