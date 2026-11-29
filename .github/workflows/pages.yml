@@ -857,6 +857,8 @@ jobs:
         run: node r96/qa/r1364/r1364-cpu-check.cjs
       - name: R1384 3D hunter hands (right hand reaches and pulls the real string, left fist grips the bow) CPU check
         run: node r96/qa/r1384/r1384-cpu-check.cjs
+      - name: R1384e 3D hunter arrow hit judged from the engine start (cosmetic 3D nock offset passes foes behind the hero, same arrival time) CPU check
+        run: node r96/qa/r1384/r1384e-fair-cpu-check.cjs
       - name: SW-0025 contact shadow and nine rig-preserving attack deltas CPU check
         run: |
           node r96/qa/sw0025/contact-shadow.cjs
