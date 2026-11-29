@@ -64,10 +64,15 @@ for(const left of [false,true]){// ①②
  const t={};const c=world({table:t});vm.runInContext(rd('client-source/mob-2d-r1395-data.js'),c);
  const A=c.__STORYWORLD_MOB_2D_R1395__;ok(A&&A.keys.length>=3,'R1395 table installed '+(A&&A.keys));
  const need={walk_side:6,atk_side:6,walk_up:4,atk_up:6,walk_down:4,atk_down:6};
+ /* B 묶음(046~120, 11-29 census): 같은 지역 같은 엔진 id 를 유리 망령·분노의 사냥개·태엽 수집자 등이 같이 쓴다 → 표 game(게임 이름 줄기)이 있어야 main entry() 가 그 이름에만 그린다 */
+ for(const k of A.keys){const D=t[k],r=String(D.r1395||'');if(r>='046'&&r<='120')ok(typeof D.game==='string'&&D.game.length>=2&&!/\s\d+$/.test(D.game)||D.game==='기계화 망각거미 1','B mob has game name stem '+k+' '+D.game);}
  for(const k of A.keys){const D=t[k];ok(/^[\w-]+@[\w-]+$/.test(k),'zone key '+k);ok(D.full===1&&D.anyRef===1&&D.cell===512&&D.foot===488&&D.cx===256&&D.vis>250&&D.vis<470,'metrics '+k);
   for(const [s,n] of Object.entries(need)){const S=D.sheets[s];ok(S&&S.n===n&&S.path.startsWith('assets/r1395/'),'sheet '+k+' '+s);ok(fs.existsSync(path.join(R,'runtime-text',S.path)),'asset '+S.path);
    ok(Array.isArray(S.feet)&&S.feet.length===n&&S.feet.every(v=>v>468&&v<=512),'feet '+k+' '+s);
-   /* Dots 001 발피벗 검수(11-29): 칼끝이 발 줄 아래로 내려간 칸을 발로 잡으면(504) 그 칸 몸이 16px 들린다 → 표 발은 발 줄 ±4 안 */ok(S.feet.every(v=>v<=492),'feet not sword tip '+k+' '+s+' '+S.feet);}}
+   /* Dots 001 발피벗 검수(11-29): 칼끝이 발 줄 아래로 내려간 칸을 발로 잡으면(504) 그 칸 몸이 16px 들린다 → 표 발은 발 줄 ±4 안 */ok(S.feet.every(v=>v<=492),'feet not sword tip '+k+' '+s+' '+S.feet);
+   /* 변경3·4 [부유](11-29): 떠 있는 몹은 칸 아래 끝(발 줄 위 30~40px)을 발로 잡으면 땅에 붙고 출렁임도 지워진다 → 표 발 = 발 줄(488) 그대로, 떠 있는 높이 25~48px */
+   if(D.float===1)ok(S.feet.every(v=>v===488),'float mob keeps drawn hover (feet=488) '+k+' '+s+' '+S.feet);}
+  if(D.float===1)ok(D.hover>=25&&D.hover<=48,'float hover gap '+k+' '+D.hover);}
  const W=c.__STORYWORLD_MOB_DIR_ART_R1377__.wants;const [k0]=A.keys,[nid,zone]=k0.split('@');
  run(c,`room.id=${JSON.stringify(zone)}`);ok(W({id:nid+'#1',nativeId:nid,x:3,y:3,hp:9}),'applies in its zone');
  run(c,"room.id='zz-other'");ok(!W({id:nid+'#1',nativeId:nid,x:3,y:3,hp:9}),'not in another zone');
