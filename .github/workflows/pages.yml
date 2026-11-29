@@ -189,6 +189,8 @@ jobs:
         run: node r96/qa/r104/bosses-cpu-check.cjs
       - name: R1398 boss-only telegraph and VFX CPU check
         run: node r96/qa/r1398/r1398-cpu-check.cjs
+      - name: Fable perf (ink wash, local light, perf-r97 allocations) regression CPU check
+        run: node r96/qa/perf-fable/regression.cjs
       - name: R105 narrative blueprints, markers, 777 sections and static props
         run: node r96/qa/r105/samong-maps-cpu-check.cjs
       - name: R106 improved canon story text check
