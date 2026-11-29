@@ -12744,7 +12744,22 @@
     "assets/r1395/152-kair08-time-gatekeeper-25/idle_side4.webp",
     "assets/r1395/160-kair09-time-gatekeeper-31/idle_side4.webp",
     "assets/r1395/168-kair10-time-gatekeeper-38/idle_side4.webp",
-    "assets/r1395/171-kair10-time-gatekeeper-41/idle_side4.webp"
+    "assets/r1395/171-kair10-time-gatekeeper-41/idle_side4.webp",
+    "assets/r1395/050-dist02-swamp-ram-demon/idle_side4.webp",
+    "assets/r1395/106-kair03-timecore-order-wave-3/idle_side4.webp",
+    "assets/r1395/108-hando01-wall-erosion-seal-soldier/idle_side4.webp",
+    "assets/r1395/120-murder03-rooftop-memory-echo-1/hit_side4.webp",
+    "assets/r1395/120-murder03-rooftop-memory-echo-1/idle_side4.webp",
+    "assets/r1395/129-kair05-upper-gatekeeper-51/idle_side4.webp",
+    "assets/r1395/143-kair07-upper-gatekeeper-53/idle_side4.webp",
+    "assets/r1395/145-kair07-time-gatekeeper-19/idle_side4.webp",
+    "assets/r1395/148-kair07-time-gatekeeper-22/idle_side4.webp",
+    "assets/r1395/158-kair09-upper-gatekeeper-56/idle_side4.webp",
+    "assets/r1395/167-kair10-time-gatekeeper-37/idle_side4.webp",
+    "assets/r1392/05-nerve-cable-devourer/idle_side4.webp",
+    "assets/r1392/10-superego-incision-crystal/hit_side4.webp",
+    "assets/r1392/10-superego-incision-crystal/idle_side4.webp",
+    "assets/r1392/13-armageddon-calc-crystal/idle_side4.webp"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -13819,5 +13834,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "6e9cb1714f40118bda4d7f05806bdb529eb10d624783b5f648a985f73e14f92f"
+  "runtimeManifestSHA256": "ec0e47864d449e3a4b9df6af45f972ed5ff0eedca3649c7997819e4c0cd3c2e2"
 }
