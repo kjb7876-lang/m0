@@ -45,7 +45,12 @@ const life=TUNE.tele+TUNE.rise+TUNE.hold+TUNE.sink;
 function boss(){for(const e of G('room')?.enemies||[])if(isBoss(e)&&e.hp>0&&e.spawnState==='active'&&!e.disabled)return e;return null;}
 function clear(){cast=null;shadows=[];}
 function start(e,now){const p=P();stats.casts++;cast={t0:now,room:G('room'),boss:e,bx:e.x,by:e.y,seed:hash((e.id||e.name)+':'+stats.casts),wave:0,cx:e.x*.4+p.x*.6,cy:e.y*.4+p.y*.6,hitWave:new Set(),dealt:0,done:new Set()};}
-function step(){if(!prefs.on){if(cast)clear();return;}if(paused())return;const now=T();if(!(now>lastT)){lastT=now;return;}lastT=now;
+function step(){if(!prefs.on){if(cast)clear();return;}if(paused())return;const now=T();
+ /* R1400: 시간이 되돌아가면(사망 뒤 '저장 지점 불러오기'·새 여정) 옛 시전·첫 발견을 비우고 남은 대기만(최대 cd) 옮긴다 — R1263d 와 같은 방식.
+  *  전에는 next 가 옛 시각에 남아(seenAt 만 다시 잡고 next=max(next,…)) 재도전한 보스전에서 그림자 소환이 그만큼 안 나왔다. */
+ /*  .5초 안쪽의 작은 뒤흔들림(협동 손님 화면 스냅샷)은 예전처럼 아래 줄이 그냥 건너뛴다. */
+ if(now<lastT-.5){const left=cast?TUNE.cd:Math.max(0,Math.min(TUNE.cd,next-lastT));clear();seenAt=null;next=now+left;lastT=now;return;}
+ if(!(now>lastT)){lastT=now;return;}lastT=now;
  const room=G('room'),p=P();
  if(cast&&(cast.room!==room||!(cast.boss.hp>0))){clear();next=now+TUNE.cd;}
  const e=boss();if(!e){seenAt=null;return;}

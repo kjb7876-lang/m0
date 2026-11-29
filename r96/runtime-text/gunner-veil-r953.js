@@ -92,6 +92,8 @@ const U1025=(h,a,k)=>{try{const u=window.__STORYWORLD_PASSIVE_UNLOCK_R1025__,v=u
 const C1033=(h,k,o,x)=>{try{window.__STORYWORLD_PASSIVE_CUTIN_R1033__?.fire(h,k,o,x);}catch(_){}};/* R1033 세 번째 특수 패시브 컷인(1·2단·몸·끔은 그쪽에서 거름) */
 function pick(s){if(s.force){const k=s.force;s.force=null;return k;}
  const r=Math.random(),[a,b,c]=U1025(HERO,G971(HERO,[CFG.cloak.chance,CFG.barrage.chance,CFG.summon.chance]),['cloak','barrage','summon']),k=r<a?'cloak':r<a+b?'barrage':r<a+b+c?'summon':null;
+ /* R1401: 시간 되감기(사망 뒤 '저장 지점 불러오기'·슬롯 불러오기·새 여정) 뒤 main 의 옛 ready 가 미래에 남아 은신·탄막·소환이 되돌아간 시간만큼 안 나왔다 → 남은 대기를 한 번의 최대치로 자른다 */
+ if(k){const cap=D971(HERO,CFG[k].icd,k);if(s.ready[k]>T()+cap+.5)s.ready[k]=T()+cap;}
  return k&&T()>=s.ready[k]?k:null;}
 function onSwing(p){const s=st(p);s.stats.rolls++;if(!solo()){s.stats.coopSkipped++;s.force=null;return;}
  const k=pick(s);if(!k)return;s.ready[k]=T()+D971(HERO,CFG[k].icd,k);ownRoom=RM();

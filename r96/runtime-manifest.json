@@ -60634,8 +60634,8 @@
     },
     {
       "path": "auto-attack-r597.js",
-      "bytes": 6607,
-      "sha256": "910349d1d376c29dd54c36269fc990da465b70e41abd63cdaf8db4937de11b8d"
+      "bytes": 6872,
+      "sha256": "a2484de98b73543b8280f15618323d03a4995c973871e96caa17f989ed32fc9b"
     },
     {
       "path": "auto-levelup-r237.js",
@@ -60759,8 +60759,8 @@
     },
     {
       "path": "boss-unique-r1358.js",
-      "bytes": 22918,
-      "sha256": "ed0791f13fc62018263e44f10e0c4d7c4d7f1b12d86f99d4f2335bab557598af"
+      "bytes": 23590,
+      "sha256": "2fe142c05f9b641f7ce5de637a489339440be080d5b7e91396dd090fc44a1376"
     },
     {
       "path": "boss72-motion-r1342.js",
@@ -60769,8 +60769,8 @@
     },
     {
       "path": "boss72-shadows-r1241.js",
-      "bytes": 12112,
-      "sha256": "f1aac17f3fcb9401baa41b74a74eefa00fd214862a6190d4b1430d1d1a485082"
+      "bytes": 12738,
+      "sha256": "7dd4ea41ba08a9e8bda8750c04c50964baefb5c8b12cedbf6e73addb024ffa25"
     },
     {
       "path": "bosses-r104-data.js",
@@ -61939,8 +61939,8 @@
     },
     {
       "path": "growth-r103.js",
-      "bytes": 20253,
-      "sha256": "a01446a27d43060d61490a697c6befe018a56a996ba6a88dac05d2c49f238ea6"
+      "bytes": 20380,
+      "sha256": "4576fc81f9e0481b094aa0dd68d31a501e5c3a8d3954dcc10c6c04a31ce0a48b"
     },
     {
       "path": "guide-clear-r426.js",
@@ -61959,8 +61959,8 @@
     },
     {
       "path": "guide-loot-r261.js",
-      "bytes": 6220,
-      "sha256": "2cc9f2bcd89da90ea22b7e8d4be5401328e325a8927a9eb51933597ec67c77ca"
+      "bytes": 6371,
+      "sha256": "4789abfc0e7db4dea7437baac41729dfc39331373722135ba33555258de26629"
     },
     {
       "path": "guide-r272.js",
@@ -61984,8 +61984,8 @@
     },
     {
       "path": "gunner-veil-r953.js",
-      "bytes": 41343,
-      "sha256": "7463263ff20d2c889aa7c617c21d8455ec9abc3eeab542b50f5388e3d2c0a6aa"
+      "bytes": 41700,
+      "sha256": "23822ff47ce95a63cdb54eea2f1b04b7219056314b6a30962467d0e016a0abb4"
     },
     {
       "path": "gut-writhe-r1345.js",
@@ -62269,8 +62269,8 @@
     },
     {
       "path": "hunter-squad-r952.js",
-      "bytes": 39137,
-      "sha256": "6245fd3101dd4fd5872aadd46c02649c16c0c92f7e663dfa5e5dfba85eb71bb6"
+      "bytes": 39561,
+      "sha256": "016908972ed5d5615073546b29a91866746a39a54e846e5181e6764f4e937330"
     },
     {
       "path": "hwando-3d-r1302.js",
@@ -62304,8 +62304,8 @@
     },
     {
       "path": "hwando-ink-r945.js",
-      "bytes": 45777,
-      "sha256": "9e0437183fed98a05d9edb5128ff42f2b28ab0ef2c1e194bd7830e04536b5234"
+      "bytes": 46192,
+      "sha256": "c04ecc4c74027598dfba7f1c3decf896b93df6d7b5085330eee2550e523c3327"
     },
     {
       "path": "hwando-ink-trace-r1034.js",
@@ -62509,8 +62509,8 @@
     },
     {
       "path": "manual-bonus-r274.js",
-      "bytes": 7756,
-      "sha256": "fbe4105c117bd28647703c806141a2f15fad0742ada0b563264f8aac60885697"
+      "bytes": 8514,
+      "sha256": "ac41e13283b8b6137d5850becdf777f17f21d0f542655cb3fc80f167617af062"
     },
     {
       "path": "maps-palace-slum-r317.js",
@@ -62554,8 +62554,8 @@
     },
     {
       "path": "michaela-r247.js",
-      "bytes": 12747,
-      "sha256": "b56501f9b42eb76dbe6ae6d035caf6eb69a577cefb5e125ae1100b485d7a4a5b"
+      "bytes": 13501,
+      "sha256": "7fd563d79b70cb096e96a16a62c93d94755ab19fb674db31978097c7adc090f9"
     },
     {
       "path": "michaela-shot-r1232.js",
@@ -62594,58 +62594,58 @@
     },
     {
       "path": "mob-3d-r1312.js",
-      "bytes": 21662,
-      "sha256": "280d1326fffe99ba43ad763cd479052949423ac065c9c549cd3e06c2e78d2978"
+      "bytes": 22751,
+      "sha256": "b65bc5d8705b22e6db49b23c843ba7314b5f6ff529476aedc1a9611a357507b7"
     },
     {
       "path": "mob-3d-r1315.js",
-      "bytes": 22326,
-      "sha256": "97fb4e7066178f81d9c2f60195e690eaf9bee703a80d3f8fc96816182a28e60d"
+      "bytes": 23357,
+      "sha256": "60734404ced9b2d2d888bb281fdc3208922f9c06c45f736ef137dba501976c8d"
     },
     {
       "path": "mob-3d-r1316.js",
-      "bytes": 29341,
-      "sha256": "741d78e7bf048c7e49aa8ce1eaf0d274a6c06f30eb3a38e986414d0628427147"
+      "bytes": 30372,
+      "sha256": "c071526ec4369af9a70199e815ef44bad2a671164f045e12ba573a4c91ebe5fc"
     },
     {
       "path": "mob-3d-r1317.js",
-      "bytes": 30673,
-      "sha256": "3c72a193778e8bf0c31fddf46c744e63a1424dbf583ee5d89dfdaa99a11e9b24"
+      "bytes": 31704,
+      "sha256": "b42b87ed206a0e41454c07b2144767ca428dba693b398fa27e77a48d2c2c3f9e"
     },
     {
       "path": "mob-3d-r1322.js",
-      "bytes": 33000,
-      "sha256": "c721b7ef973d3fe59c33015596f2aa6e202f630168e0cab0bcc4e6697e85b26c"
+      "bytes": 34031,
+      "sha256": "2c55c255d8de9842590c7f9572cb8e6c0193cf579178a23299faa9a4990e6da1"
     },
     {
       "path": "mob-3d-r1322c.js",
-      "bytes": 33284,
-      "sha256": "b10bd71aabc13ecc99310b283aa2c299e2e4b836e7138e884ede193ea0bf1406"
+      "bytes": 34315,
+      "sha256": "b238e1b3fc37fdc35437b721a0323c2b132ce3ab292482808d9ab3ee6c04ebcb"
     },
     {
       "path": "mob-3d-r1329.js",
-      "bytes": 41267,
-      "sha256": "0a227cb182ec1a909759d07c69d8ce1ceed1b8a205c139ccc634f06cd0eee0e9"
+      "bytes": 42313,
+      "sha256": "71ea9652d7b10ffeb72613167429484941fff03a2fe14abe99d0be595a97dd6b"
     },
     {
       "path": "mob-3d-r1330.js",
-      "bytes": 36029,
-      "sha256": "7ab0889d648b2d238d9d0dd61978bce40d1231075ddc50ae2da15312dac32252"
+      "bytes": 37060,
+      "sha256": "b209fb837b283cea2f97ba563f27bb0b7fefecb8899b218cd7282b97dbc88f2e"
     },
     {
       "path": "mob-3d-r1338.js",
-      "bytes": 26262,
-      "sha256": "1ccf40b3a94c8e2492a558a533eb2e67faca7f68504ff922d92fb0632e70a5b8"
+      "bytes": 27293,
+      "sha256": "1c226868279b303f5f1d6fcdbfa0e9be2a468b7a36a2a11c8b79d7259d4d9179"
     },
     {
       "path": "mob-3d-r1343.js",
-      "bytes": 28470,
-      "sha256": "4fdd1e80546f45af339b72e75b227c37c01933f17efe8c08a9d23916285a46d7"
+      "bytes": 29501,
+      "sha256": "ae1d1e19b169cc788b5bb002720fa934db831c45cd2c8ce1685fbc7ed62eb704"
     },
     {
       "path": "mob-3d-r1382.js",
-      "bytes": 29807,
-      "sha256": "82817b3f9a53f7b1c696bc792c7491dbeb570562006fe57c013e468cf0632a1e"
+      "bytes": 30838,
+      "sha256": "0e0fab16a08186db1403c4c98e84c35adc74ddff54bff6e09fcc75253bcb50af"
     },
     {
       "path": "mob-3d-style-r1325.js",
@@ -63229,8 +63229,8 @@
     },
     {
       "path": "play-r111.js",
-      "bytes": 54694,
-      "sha256": "3a2441fbefb9074dc0feeb7df98d93e50226af7585022ff7915b0a5d6f5f8144"
+      "bytes": 54827,
+      "sha256": "dfe442f61e158969cfadbd801ed4539115213fb62fd380b950883b2568dd1da4"
     },
     {
       "path": "play-r113.js",
@@ -63264,8 +63264,8 @@
     },
     {
       "path": "polish-r101.js",
-      "bytes": 71744,
-      "sha256": "316994dd007ee2399b160b6ad9afc4ebd4b43c81d7b5f006e8672cfb5434b24c"
+      "bytes": 72242,
+      "sha256": "1308d97a3ab3926a1e5a562e35b79c65747dd4b2a7ad9579dc268c3c53eccf4e"
     },
     {
       "path": "portal-interaction-r83.js",
@@ -63349,8 +63349,8 @@
     },
     {
       "path": "quest-r840.js",
-      "bytes": 63912,
-      "sha256": "9675de27942a63b9ad0539412a29a019e9cec1392a74f3b8448bc228b40350b9"
+      "bytes": 64454,
+      "sha256": "c1863026338b40cf9afcfda1a1a5b55f96772ef7d556a9b0f106aab355f037a1"
     },
     {
       "path": "rain-hit-r1276.js",
@@ -63374,8 +63374,8 @@
     },
     {
       "path": "real-mode-r376.js",
-      "bytes": 10771,
-      "sha256": "37286f2d8acfc24391a453d647e3b0aa24427051d7c25da866c18fd01e514500"
+      "bytes": 11813,
+      "sha256": "8bd40ae45914c187d7675cbe1b187fe037e2812b205296aeab79994c8140e30e"
     },
     {
       "path": "refuge-walls-r713.js",
@@ -63574,8 +63574,8 @@
     },
     {
       "path": "semi-auto-r705.js",
-      "bytes": 4054,
-      "sha256": "414ffa814f3ecc336f69c0fbad372efb2adb220cd0f2635c1b2bbea212f5575c"
+      "bytes": 4178,
+      "sha256": "b4ab2614b3d3d77d1eeac440c8195ff63138560c35b0d0a1d017e4436a319074"
     },
     {
       "path": "seoha-chrono-r564.js",
@@ -63684,8 +63684,8 @@
     },
     {
       "path": "skill-growth-r663.js",
-      "bytes": 18186,
-      "sha256": "e4d7ff492f4d14f678c22970f5ce2f6ef5b5b17ac8f46147f84f380b70963d8a"
+      "bytes": 19863,
+      "sha256": "2480ae7955cb6d49783c0f1c1b5552b49c4235012f2a462985401699fb577dd8"
     },
     {
       "path": "skill-sheets-r411.js",
@@ -63724,8 +63724,8 @@
     },
     {
       "path": "slayer-blood-passive-r947.js",
-      "bytes": 30049,
-      "sha256": "88cf418109cb286b81ff7346290df0f77af339016fa8ac4275a509b644924e30"
+      "bytes": 30403,
+      "sha256": "973cfc5072dd376d54fbff04ef9dd07d89ad4c9e82c62083c31e90e31aba1a18"
     },
     {
       "path": "slayer-blood-r425.js",
@@ -63854,8 +63854,8 @@
     },
     {
       "path": "survival-command-r1124.js",
-      "bytes": 11026,
-      "sha256": "bca6b4206cf21a8f6a6620abb6594813f90a53aec2017d77129ae0934d88653b"
+      "bytes": 11113,
+      "sha256": "99635808224384a16ed204c907e24f8862dd099bf963eaa6e3c87c7f0ea5ac81"
     },
     {
       "path": "survival-coop-r1149.js",
@@ -64224,7 +64224,7 @@
     }
   ],
   "fileCount": 12844,
-  "totalBytes": 1684272661,
+  "totalBytes": 1684293081,
   "webHTMLSha256": "988514612f824e6001157920be705f6b33ee91cfc528db8a9790c0c2068fc82a",
   "largest": [
     {
