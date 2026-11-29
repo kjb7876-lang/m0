@@ -44,6 +44,9 @@ if(P&&typeof P.body==='function'){
   const cutSpd=(e-mv.windup)/(mv.strike-A),restSpd=(mv.windup+(1-e))/(1-(mv.strike-A)-P.HOLD);
   ok(Math.abs(w(0))<1e-6&&Math.abs(w(1)-1)<1e-6&&mono&&cutSpd>=3*restSpd,`⑥ ${tag}: R1360 warp 회귀(단조·속도비 ${(cutSpd/restSpd).toFixed(1)})`);
  });
+ // ③b R1406b(QA 11-29 제안·코디네이터: 이 카메라 거리에서 읽히게): 내려베기·찌르기·낮게 찌르기·정수리 내려치기 벤 순간 낮춤 1.4배, 환도·EGO 앞발 보폭 1.25배.
+ for(const [id,d] of [['down',.049],['thrust',.042],['lunge',.098],['chop',.063]])for(const hero of ['hwando','ego','slayer']){const i=P.MOVES.findIndex(m=>m.id===id),b=P.body(hero,i,P.MOVES[i].strike);ok(b.drop>=d-1e-6,`③b ${hero} ${id}: 벤 순간 낮춤 ${b.drop.toFixed(3)} ≥ ${d}`);}
+ for(const hero of ['hwando','ego'])for(const [id,f] of [['down',.175],['thrust',.225],['lunge',.275]]){const i=P.MOVES.findIndex(m=>m.id===id),b=P.body(hero,i,P.MOVES[i].strike);ok(b.footF>=f-1e-6,`③b ${hero} ${id}: 앞발 보폭 ${b.footF.toFixed(3)} ≥ ${f}`);}
  const heavy=P.MOVES.every(mv=>peak['slayer '+mv.id].fwd>=peak['hwando '+mv.id].fwd-1e-9&&peak['slayer '+mv.id].drop>=peak['hwando '+mv.id].drop-1e-9);ok(heavy,'③ 슬레이어 대검은 환도보다 깊게 실음(앞·낮춤)');
 }
 {const {P:Q,e}=load({'storyworld.r1406.body':'off'});const z=Q&&typeof Q.body==='function'&&Q.MOVES.every((mv,i)=>[0,.3,mv.strike,.8].every(t=>{const b=Q.body('hwando',i,t);return CH.every(k=>Math.abs(b[k])<1e-9);}));

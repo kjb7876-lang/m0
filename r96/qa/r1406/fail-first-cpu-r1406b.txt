@@ -1,0 +1,241 @@
+ok   ① 원본 = runtime-text 사본: hero-sword-combo-3d-r1347.js
+ok   ① CI 줄
+ok   ② R1347 pure.body·warp 내놓음
+ok   ⑤ 히트스톱 HOLD 0.1 ≥ .10(50ms, 사용자 결정)
+ok   ③ hwando down: t=0·1 몸 값 0
+ok   ② hwando down: 골반 틀기 폭 28.5° ≥ 12°
+ok   ② hwando down: 어깨 틀기 폭 70.5° ≥ 표 폭 47°×1.4
+ok   ② hwando down: 골반이 먼저(80% 도달 골반 0.460 < 어깨 0.476)
+ok   ③ hwando down: 벤 순간 골반 앞 0.070≥.05·낮춤 0.035≥.025·앞발 0.140≥.10
+ok   ④ hwando down: 움츠림 끝 앞 30ms 정지(warp=windup, 몸 그대로)
+ok   ⑤ hwando down: strike~+0.1 히트스톱(warp·몸 그대로)
+ok   ⑥ hwando down: 빠른 구간 밖 이어짐(골반 0.58°/.005, 이동 0.002)
+ok   ⑥ hwando down: R1360 warp 회귀(단조·속도비 5.0)
+ok   ③ hwando rise: t=0·1 몸 값 0
+ok   ② hwando rise: 골반 틀기 폭 27.1° ≥ 12°
+ok   ② hwando rise: 어깨 틀기 폭 67.6° ≥ 표 폭 45°×1.4
+ok   ② hwando rise: 골반이 먼저(80% 도달 골반 0.476 < 어깨 0.484)
+ok   ③ hwando rise: 벤 순간 골반 앞 0.050≥.05·낮춤 0.040≥.025·앞발 0.100≥.10
+ok   ④ hwando rise: 움츠림 끝 앞 30ms 정지(warp=windup, 몸 그대로)
+ok   ⑤ hwando rise: strike~+0.1 히트스톱(warp·몸 그대로)
+ok   ⑥ hwando rise: 빠른 구간 밖 이어짐(골반 0.46°/.005, 이동 0.002)
+ok   ⑥ hwando rise: R1360 warp 회귀(단조·속도비 3.6)
+ok   ③ hwando thrust: t=0·1 몸 값 0
+ok   ② hwando thrust: 골반 틀기 폭 26.2° ≥ 12°
+ok   ② hwando thrust: 찌르기 — 어깨 대신 깊이 내딛음 0.180 ≥ .15
+ok   ② hwando thrust: 골반이 먼저(80% 도달 골반 0.449 < 어깨 0.473)
+ok   ③ hwando thrust: 벤 순간 골반 앞 0.100≥.05·낮춤 0.030≥.025·앞발 0.180≥.10
+ok   ④ hwando thrust: 움츠림 끝 앞 30ms 정지(warp=windup, 몸 그대로)
+ok   ⑤ hwando thrust: strike~+0.1 히트스톱(warp·몸 그대로)
+ok   ⑥ hwando thrust: 빠른 구간 밖 이어짐(골반 0.62°/.005, 이동 0.003)
+ok   ⑥ hwando thrust: R1360 warp 회귀(단조·속도비 3.9)
+ok   ③ hwando sweep: t=0·1 몸 값 0
+ok   ② hwando sweep: 골반 틀기 폭 42.7° ≥ 12°
+ok   ② hwando sweep: 어깨 틀기 폭 106.4° ≥ 표 폭 70°×1.4
+ok   ② hwando sweep: 골반이 먼저(80% 도달 골반 0.494 < 어깨 0.507)
+ok   ③ hwando sweep: 벤 순간 골반 앞 0.050≥.05·낮춤 0.030≥.025·앞발 0.100≥.10
+ok   ④ hwando sweep: 움츠림 끝 앞 30ms 정지(warp=windup, 몸 그대로)
+ok   ⑤ hwando sweep: strike~+0.1 히트스톱(warp·몸 그대로)
+ok   ⑥ hwando sweep: 빠른 구간 밖 이어짐(골반 0.72°/.005, 이동 0.002)
+ok   ⑥ hwando sweep: R1360 warp 회귀(단조·속도비 3.9)
+ok   ③ hwando chop: t=0·1 몸 값 0
+ok   ② hwando chop: 틀지 않는 내려치기 — 벤 순간 낮춤 0.045 ≥ .04
+ok   ② hwando chop: 어깨 틀기 폭 8.0° ≥ 표 폭 5°×1.4
+ok   ② hwando chop: 골반이 먼저(80% 도달 골반 0.455 < 어깨 0.474)
+ok   ③ hwando chop: 벤 순간 골반 앞 0.080≥.05·낮춤 0.045≥.025·앞발 0.140≥.10
+ok   ④ hwando chop: 움츠림 끝 앞 30ms 정지(warp=windup, 몸 그대로)
+ok   ⑤ hwando chop: strike~+0.1 히트스톱(warp·몸 그대로)
+ok   ⑥ hwando chop: 빠른 구간 밖 이어짐(골반 0.10°/.005, 이동 0.002)
+ok   ⑥ hwando chop: R1360 warp 회귀(단조·속도비 4.3)
+ok   ③ hwando backsweep: t=0·1 몸 값 0
+ok   ② hwando backsweep: 골반 틀기 폭 42.4° ≥ 12°
+ok   ② hwando backsweep: 어깨 틀기 폭 105.8° ≥ 표 폭 70°×1.4
+ok   ② hwando backsweep: 골반이 먼저(80% 도달 골반 0.501 < 어깨 0.510)
+ok   ③ hwando backsweep: 벤 순간 골반 앞 0.050≥.05·낮춤 0.030≥.025·앞발 0.100≥.10
+ok   ④ hwando backsweep: 움츠림 끝 앞 30ms 정지(warp=windup, 몸 그대로)
+ok   ⑤ hwando backsweep: strike~+0.1 히트스톱(warp·몸 그대로)
+ok   ⑥ hwando backsweep: 빠른 구간 밖 이어짐(골반 0.73°/.005, 이동 0.002)
+ok   ⑥ hwando backsweep: R1360 warp 회귀(단조·속도비 3.9)
+ok   ③ hwando lunge: t=0·1 몸 값 0
+ok   ② hwando lunge: 골반 틀기 폭 32.7° ≥ 12°
+ok   ② hwando lunge: 찌르기 — 어깨 대신 깊이 내딛음 0.220 ≥ .15
+ok   ② hwando lunge: 골반이 먼저(80% 도달 골반 0.468 < 어깨 0.493)
+ok   ③ hwando lunge: 벤 순간 골반 앞 0.120≥.05·낮춤 0.070≥.025·앞발 0.220≥.10
+ok   ④ hwando lunge: 움츠림 끝 앞 30ms 정지(warp=windup, 몸 그대로)
+ok   ⑤ hwando lunge: strike~+0.1 히트스톱(warp·몸 그대로)
+ok   ⑥ hwando lunge: 빠른 구간 밖 이어짐(골반 0.70°/.005, 이동 0.004)
+ok   ⑥ hwando lunge: R1360 warp 회귀(단조·속도비 4.3)
+ok   ③ hwando wrap: t=0·1 몸 값 0
+ok   ② hwando wrap: 골반 틀기 폭 24.8° ≥ 12°
+ok   ② hwando wrap: 어깨 틀기 폭 61.9° ≥ 표 폭 40°×1.4
+ok   ② hwando wrap: 골반이 먼저(80% 도달 골반 0.498 < 어깨 0.513)
+ok   ③ hwando wrap: 벤 순간 골반 앞 0.070≥.05·낮춤 0.035≥.025·앞발 0.140≥.10
+ok   ④ hwando wrap: 움츠림 끝 앞 30ms 정지(warp=windup, 몸 그대로)
+ok   ⑤ hwando wrap: strike~+0.1 히트스톱(warp·몸 그대로)
+ok   ⑥ hwando wrap: 빠른 구간 밖 이어짐(골반 0.47°/.005, 이동 0.003)
+ok   ⑥ hwando wrap: R1360 warp 회귀(단조·속도비 3.6)
+ok   ③ ego down: t=0·1 몸 값 0
+ok   ② ego down: 골반 틀기 폭 28.5° ≥ 12°
+ok   ② ego down: 어깨 틀기 폭 70.5° ≥ 표 폭 47°×1.4
+ok   ② ego down: 골반이 먼저(80% 도달 골반 0.460 < 어깨 0.476)
+ok   ③ ego down: 벤 순간 골반 앞 0.070≥.05·낮춤 0.056≥.025·앞발 0.140≥.10
+ok   ④ ego down: 움츠림 끝 앞 30ms 정지(warp=windup, 몸 그대로)
+ok   ⑤ ego down: strike~+0.1 히트스톱(warp·몸 그대로)
+ok   ⑥ ego down: 빠른 구간 밖 이어짐(골반 0.58°/.005, 이동 0.002)
+ok   ⑥ ego down: R1360 warp 회귀(단조·속도비 5.0)
+ok   ③ ego rise: t=0·1 몸 값 0
+ok   ② ego rise: 골반 틀기 폭 27.1° ≥ 12°
+ok   ② ego rise: 어깨 틀기 폭 67.6° ≥ 표 폭 45°×1.4
+ok   ② ego rise: 골반이 먼저(80% 도달 골반 0.476 < 어깨 0.484)
+ok   ③ ego rise: 벤 순간 골반 앞 0.050≥.05·낮춤 0.064≥.025·앞발 0.100≥.10
+ok   ④ ego rise: 움츠림 끝 앞 30ms 정지(warp=windup, 몸 그대로)
+ok   ⑤ ego rise: strike~+0.1 히트스톱(warp·몸 그대로)
+ok   ⑥ ego rise: 빠른 구간 밖 이어짐(골반 0.46°/.005, 이동 0.002)
+ok   ⑥ ego rise: R1360 warp 회귀(단조·속도비 3.6)
+ok   ③ ego thrust: t=0·1 몸 값 0
+ok   ② ego thrust: 골반 틀기 폭 26.2° ≥ 12°
+ok   ② ego thrust: 찌르기 — 어깨 대신 깊이 내딛음 0.180 ≥ .15
+ok   ② ego thrust: 골반이 먼저(80% 도달 골반 0.449 < 어깨 0.473)
+ok   ③ ego thrust: 벤 순간 골반 앞 0.100≥.05·낮춤 0.048≥.025·앞발 0.180≥.10
+ok   ④ ego thrust: 움츠림 끝 앞 30ms 정지(warp=windup, 몸 그대로)
+ok   ⑤ ego thrust: strike~+0.1 히트스톱(warp·몸 그대로)
+ok   ⑥ ego thrust: 빠른 구간 밖 이어짐(골반 0.62°/.005, 이동 0.003)
+ok   ⑥ ego thrust: R1360 warp 회귀(단조·속도비 3.9)
+ok   ③ ego sweep: t=0·1 몸 값 0
+ok   ② ego sweep: 골반 틀기 폭 42.7° ≥ 12°
+ok   ② ego sweep: 어깨 틀기 폭 106.4° ≥ 표 폭 70°×1.4
+ok   ② ego sweep: 골반이 먼저(80% 도달 골반 0.494 < 어깨 0.507)
+ok   ③ ego sweep: 벤 순간 골반 앞 0.050≥.05·낮춤 0.048≥.025·앞발 0.100≥.10
+ok   ④ ego sweep: 움츠림 끝 앞 30ms 정지(warp=windup, 몸 그대로)
+ok   ⑤ ego sweep: strike~+0.1 히트스톱(warp·몸 그대로)
+ok   ⑥ ego sweep: 빠른 구간 밖 이어짐(골반 0.72°/.005, 이동 0.002)
+ok   ⑥ ego sweep: R1360 warp 회귀(단조·속도비 3.9)
+ok   ③ ego chop: t=0·1 몸 값 0
+ok   ② ego chop: 틀지 않는 내려치기 — 벤 순간 낮춤 0.072 ≥ .04
+ok   ② ego chop: 어깨 틀기 폭 8.0° ≥ 표 폭 5°×1.4
+ok   ② ego chop: 골반이 먼저(80% 도달 골반 0.455 < 어깨 0.474)
+ok   ③ ego chop: 벤 순간 골반 앞 0.080≥.05·낮춤 0.072≥.025·앞발 0.140≥.10
+ok   ④ ego chop: 움츠림 끝 앞 30ms 정지(warp=windup, 몸 그대로)
+ok   ⑤ ego chop: strike~+0.1 히트스톱(warp·몸 그대로)
+ok   ⑥ ego chop: 빠른 구간 밖 이어짐(골반 0.10°/.005, 이동 0.002)
+ok   ⑥ ego chop: R1360 warp 회귀(단조·속도비 4.3)
+ok   ③ ego backsweep: t=0·1 몸 값 0
+ok   ② ego backsweep: 골반 틀기 폭 42.4° ≥ 12°
+ok   ② ego backsweep: 어깨 틀기 폭 105.8° ≥ 표 폭 70°×1.4
+ok   ② ego backsweep: 골반이 먼저(80% 도달 골반 0.501 < 어깨 0.510)
+ok   ③ ego backsweep: 벤 순간 골반 앞 0.050≥.05·낮춤 0.048≥.025·앞발 0.100≥.10
+ok   ④ ego backsweep: 움츠림 끝 앞 30ms 정지(warp=windup, 몸 그대로)
+ok   ⑤ ego backsweep: strike~+0.1 히트스톱(warp·몸 그대로)
+ok   ⑥ ego backsweep: 빠른 구간 밖 이어짐(골반 0.73°/.005, 이동 0.002)
+ok   ⑥ ego backsweep: R1360 warp 회귀(단조·속도비 3.9)
+ok   ③ ego lunge: t=0·1 몸 값 0
+ok   ② ego lunge: 골반 틀기 폭 32.7° ≥ 12°
+ok   ② ego lunge: 찌르기 — 어깨 대신 깊이 내딛음 0.220 ≥ .15
+ok   ② ego lunge: 골반이 먼저(80% 도달 골반 0.468 < 어깨 0.493)
+ok   ③ ego lunge: 벤 순간 골반 앞 0.120≥.05·낮춤 0.112≥.025·앞발 0.220≥.10
+ok   ④ ego lunge: 움츠림 끝 앞 30ms 정지(warp=windup, 몸 그대로)
+ok   ⑤ ego lunge: strike~+0.1 히트스톱(warp·몸 그대로)
+ok   ⑥ ego lunge: 빠른 구간 밖 이어짐(골반 0.70°/.005, 이동 0.004)
+ok   ⑥ ego lunge: R1360 warp 회귀(단조·속도비 4.3)
+ok   ③ ego wrap: t=0·1 몸 값 0
+ok   ② ego wrap: 골반 틀기 폭 24.8° ≥ 12°
+ok   ② ego wrap: 어깨 틀기 폭 61.9° ≥ 표 폭 40°×1.4
+ok   ② ego wrap: 골반이 먼저(80% 도달 골반 0.498 < 어깨 0.513)
+ok   ③ ego wrap: 벤 순간 골반 앞 0.070≥.05·낮춤 0.056≥.025·앞발 0.140≥.10
+ok   ④ ego wrap: 움츠림 끝 앞 30ms 정지(warp=windup, 몸 그대로)
+ok   ⑤ ego wrap: strike~+0.1 히트스톱(warp·몸 그대로)
+ok   ⑥ ego wrap: 빠른 구간 밖 이어짐(골반 0.47°/.005, 이동 0.003)
+ok   ⑥ ego wrap: R1360 warp 회귀(단조·속도비 3.6)
+ok   ③ slayer down: t=0·1 몸 값 0
+ok   ② slayer down: 골반 틀기 폭 28.5° ≥ 12°
+ok   ② slayer down: 어깨 틀기 폭 70.5° ≥ 표 폭 47°×1.4
+ok   ② slayer down: 골반이 먼저(80% 도달 골반 0.460 < 어깨 0.476)
+ok   ③ slayer down: 벤 순간 골반 앞 0.081≥.05·낮춤 0.047≥.025·앞발 0.154≥.10
+ok   ④ slayer down: 움츠림 끝 앞 30ms 정지(warp=windup, 몸 그대로)
+ok   ⑤ slayer down: strike~+0.1 히트스톱(warp·몸 그대로)
+ok   ⑥ slayer down: 빠른 구간 밖 이어짐(골반 0.58°/.005, 이동 0.003)
+ok   ⑥ slayer down: R1360 warp 회귀(단조·속도비 5.0)
+ok   ③ slayer rise: t=0·1 몸 값 0
+ok   ② slayer rise: 골반 틀기 폭 27.1° ≥ 12°
+ok   ② slayer rise: 어깨 틀기 폭 67.6° ≥ 표 폭 45°×1.4
+ok   ② slayer rise: 골반이 먼저(80% 도달 골반 0.476 < 어깨 0.484)
+ok   ③ slayer rise: 벤 순간 골반 앞 0.057≥.05·낮춤 0.054≥.025·앞발 0.110≥.10
+ok   ④ slayer rise: 움츠림 끝 앞 30ms 정지(warp=windup, 몸 그대로)
+ok   ⑤ slayer rise: strike~+0.1 히트스톱(warp·몸 그대로)
+ok   ⑥ slayer rise: 빠른 구간 밖 이어짐(골반 0.46°/.005, 이동 0.002)
+ok   ⑥ slayer rise: R1360 warp 회귀(단조·속도비 3.6)
+ok   ③ slayer thrust: t=0·1 몸 값 0
+ok   ② slayer thrust: 골반 틀기 폭 26.2° ≥ 12°
+ok   ② slayer thrust: 찌르기 — 어깨 대신 깊이 내딛음 0.198 ≥ .15
+ok   ② slayer thrust: 골반이 먼저(80% 도달 골반 0.449 < 어깨 0.473)
+ok   ③ slayer thrust: 벤 순간 골반 앞 0.115≥.05·낮춤 0.041≥.025·앞발 0.198≥.10
+ok   ④ slayer thrust: 움츠림 끝 앞 30ms 정지(warp=windup, 몸 그대로)
+ok   ⑤ slayer thrust: strike~+0.1 히트스톱(warp·몸 그대로)
+ok   ⑥ slayer thrust: 빠른 구간 밖 이어짐(골반 0.62°/.005, 이동 0.003)
+ok   ⑥ slayer thrust: R1360 warp 회귀(단조·속도비 3.9)
+ok   ③ slayer sweep: t=0·1 몸 값 0
+ok   ② slayer sweep: 골반 틀기 폭 42.7° ≥ 12°
+ok   ② slayer sweep: 어깨 틀기 폭 106.4° ≥ 표 폭 70°×1.4
+ok   ② slayer sweep: 골반이 먼저(80% 도달 골반 0.494 < 어깨 0.507)
+ok   ③ slayer sweep: 벤 순간 골반 앞 0.057≥.05·낮춤 0.041≥.025·앞발 0.110≥.10
+ok   ④ slayer sweep: 움츠림 끝 앞 30ms 정지(warp=windup, 몸 그대로)
+ok   ⑤ slayer sweep: strike~+0.1 히트스톱(warp·몸 그대로)
+ok   ⑥ slayer sweep: 빠른 구간 밖 이어짐(골반 0.72°/.005, 이동 0.002)
+ok   ⑥ slayer sweep: R1360 warp 회귀(단조·속도비 3.9)
+ok   ③ slayer chop: t=0·1 몸 값 0
+ok   ② slayer chop: 틀지 않는 내려치기 — 벤 순간 낮춤 0.061 ≥ .04
+ok   ② slayer chop: 어깨 틀기 폭 8.0° ≥ 표 폭 5°×1.4
+ok   ② slayer chop: 골반이 먼저(80% 도달 골반 0.455 < 어깨 0.474)
+ok   ③ slayer chop: 벤 순간 골반 앞 0.092≥.05·낮춤 0.061≥.025·앞발 0.154≥.10
+ok   ④ slayer chop: 움츠림 끝 앞 30ms 정지(warp=windup, 몸 그대로)
+ok   ⑤ slayer chop: strike~+0.1 히트스톱(warp·몸 그대로)
+ok   ⑥ slayer chop: 빠른 구간 밖 이어짐(골반 0.10°/.005, 이동 0.003)
+ok   ⑥ slayer chop: R1360 warp 회귀(단조·속도비 4.3)
+ok   ③ slayer backsweep: t=0·1 몸 값 0
+ok   ② slayer backsweep: 골반 틀기 폭 42.4° ≥ 12°
+ok   ② slayer backsweep: 어깨 틀기 폭 105.8° ≥ 표 폭 70°×1.4
+ok   ② slayer backsweep: 골반이 먼저(80% 도달 골반 0.501 < 어깨 0.510)
+ok   ③ slayer backsweep: 벤 순간 골반 앞 0.057≥.05·낮춤 0.041≥.025·앞발 0.110≥.10
+ok   ④ slayer backsweep: 움츠림 끝 앞 30ms 정지(warp=windup, 몸 그대로)
+ok   ⑤ slayer backsweep: strike~+0.1 히트스톱(warp·몸 그대로)
+ok   ⑥ slayer backsweep: 빠른 구간 밖 이어짐(골반 0.73°/.005, 이동 0.002)
+ok   ⑥ slayer backsweep: R1360 warp 회귀(단조·속도비 3.9)
+ok   ③ slayer lunge: t=0·1 몸 값 0
+ok   ② slayer lunge: 골반 틀기 폭 32.7° ≥ 12°
+ok   ② slayer lunge: 찌르기 — 어깨 대신 깊이 내딛음 0.242 ≥ .15
+ok   ② slayer lunge: 골반이 먼저(80% 도달 골반 0.468 < 어깨 0.493)
+ok   ③ slayer lunge: 벤 순간 골반 앞 0.138≥.05·낮춤 0.095≥.025·앞발 0.242≥.10
+ok   ④ slayer lunge: 움츠림 끝 앞 30ms 정지(warp=windup, 몸 그대로)
+ok   ⑤ slayer lunge: strike~+0.1 히트스톱(warp·몸 그대로)
+ok   ⑥ slayer lunge: 빠른 구간 밖 이어짐(골반 0.70°/.005, 이동 0.004)
+ok   ⑥ slayer lunge: R1360 warp 회귀(단조·속도비 4.3)
+ok   ③ slayer wrap: t=0·1 몸 값 0
+ok   ② slayer wrap: 골반 틀기 폭 24.8° ≥ 12°
+ok   ② slayer wrap: 어깨 틀기 폭 61.9° ≥ 표 폭 40°×1.4
+ok   ② slayer wrap: 골반이 먼저(80% 도달 골반 0.498 < 어깨 0.513)
+ok   ③ slayer wrap: 벤 순간 골반 앞 0.081≥.05·낮춤 0.047≥.025·앞발 0.154≥.10
+ok   ④ slayer wrap: 움츠림 끝 앞 30ms 정지(warp=windup, 몸 그대로)
+ok   ⑤ slayer wrap: strike~+0.1 히트스톱(warp·몸 그대로)
+ok   ⑥ slayer wrap: 빠른 구간 밖 이어짐(골반 0.47°/.005, 이동 0.003)
+ok   ⑥ slayer wrap: R1360 warp 회귀(단조·속도비 3.6)
+FAIL ③b hwando down: 벤 순간 낮춤 0.035 ≥ 0.049
+ok   ③b ego down: 벤 순간 낮춤 0.056 ≥ 0.049
+FAIL ③b slayer down: 벤 순간 낮춤 0.047 ≥ 0.049
+FAIL ③b hwando thrust: 벤 순간 낮춤 0.030 ≥ 0.042
+ok   ③b ego thrust: 벤 순간 낮춤 0.048 ≥ 0.042
+FAIL ③b slayer thrust: 벤 순간 낮춤 0.041 ≥ 0.042
+FAIL ③b hwando lunge: 벤 순간 낮춤 0.070 ≥ 0.098
+ok   ③b ego lunge: 벤 순간 낮춤 0.112 ≥ 0.098
+FAIL ③b slayer lunge: 벤 순간 낮춤 0.095 ≥ 0.098
+FAIL ③b hwando chop: 벤 순간 낮춤 0.045 ≥ 0.063
+ok   ③b ego chop: 벤 순간 낮춤 0.072 ≥ 0.063
+FAIL ③b slayer chop: 벤 순간 낮춤 0.061 ≥ 0.063
+FAIL ③b hwando down: 앞발 보폭 0.140 ≥ 0.175
+FAIL ③b hwando thrust: 앞발 보폭 0.180 ≥ 0.225
+FAIL ③b hwando lunge: 앞발 보폭 0.220 ≥ 0.275
+FAIL ③b ego down: 앞발 보폭 0.140 ≥ 0.175
+FAIL ③b ego thrust: 앞발 보폭 0.180 ≥ 0.225
+FAIL ③b ego lunge: 앞발 보폭 0.220 ≥ 0.275
+ok   ③ 슬레이어 대검은 환도보다 깊게 실음(앞·낮춤)
+ok   ⑦ 끄기 키: 몸 값 0, HOLD .10, 예비 정지 없음(R1360 warp)
+R1406 CPU: 14 FAIL

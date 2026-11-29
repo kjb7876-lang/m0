@@ -137,8 +137,9 @@ function sample(hero,m,t){
 //  chestYaw: 골반 위 가슴 틀기 — 어깨 전체 = SHOULDER×twist(예전 가슴만 1×). fwd·drop: 골반 앞으로·낮춤(무게를 실음). footF·lift: 앞발(왼발) 내딛기·들기, 뒷발은 제자리.
 //  STEP 표(fwd,drop,footF)는 동작 결: 찌르기·낮게 찌르기는 깊게 내딛고, 횡베기류는 허리로 돌린다. 슬레이어 대검은 무겁게 더 깊이(HEAVY).
 const LEAD=.05,HIP=.6,SHOULDER=1.5;
-const STEP={down:[.07,.035,.14],rise:[.05,.04,.10],thrust:[.10,.03,.18],sweep:[.05,.03,.10],chop:[.08,.045,.14],backsweep:[.05,.03,.10],lunge:[.12,.07,.22],wrap:[.07,.035,.14]};
-const HEAVY={slayer:[1.15,1.35,1.1],ego:[1,1.6,1]};// EGO 각성 클립은 베는 순간 골반을 들어 올려(헤드리스 실측) 낮춤을 더 줌
+// R1406b(QA 11-29: 이 카메라 거리에서 무릎 굽힘이 몇 픽셀뿐) 낮춤 1.4배.
+const STEP={down:[.07,.049,.14],rise:[.05,.056,.10],thrust:[.10,.042,.18],sweep:[.05,.042,.10],chop:[.08,.063,.14],backsweep:[.05,.042,.10],lunge:[.12,.098,.22],wrap:[.07,.049,.14]};
+const HEAVY={slayer:[1.15,1.35,1.1],hwando:[1,1,1.25],ego:[1,1.6,1.25]};// R1406b: 환도·EGO 는 몸이 작아 앞발 보폭 1.25배// EGO 각성 클립은 베는 순간 골반을 들어 올려(헤드리스 실측) 낮춤을 더 줌
 function twistAt(mv,pt){const R=K(0,[0,0,0],[0,1,0],0,0),E=K(1,[0,0,0],[0,1,0],0,0),ks=[R,...mv.keys,E];let i=0;while(i<ks.length-2&&pt>ks[i+1].t)i++;
  const a=ks[Math.max(0,i-1)],b=ks[i],c=ks[i+1],d=ks[Math.min(ks.length-1,i+2)],u=clamp((pt-b.t)/Math.max(1e-6,c.t-b.t),0,1);return cr(a.twist,b.twist,c.twist,d.twist,u);}
 function body(hero,m,t){const z={hipYaw:0,chestYaw:0,fwd:0,drop:0,footF:0,lift:0};if(!on1406||!REST[hero])return z;
