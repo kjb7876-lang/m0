@@ -235,6 +235,8 @@ FIX = {('006', 'atk_down'): shrink([3, 4]),
        **{('059', k): shrink(list(range(n)), 1.25, 452) for k, n in NEED.items()},  # 인장 잔류체 207 → 약 259
        ('135', 'idle_side'): lift(36), ('137', 'idle_side'): lift(36), ('152', 'idle_side'): lift(36), ('168', 'idle_side'): lift(36), ('171', 'idle_side'): lift(36),
        ('095', 'idle_side'): lift(36), ('095', 'hit_side'): lift(36), ('059', 'idle_side'): (lambda im: shrink(list(range(4)), 1.25, 452)(lift(36)(im))),
+       ('106', 'idle_side'): lift(36), ('129', 'idle_side'): lift(36), ('145', 'idle_side'): lift(36), ('143', 'idle_side'): lift(36), ('158', 'idle_side'): lift(36), ('167', 'idle_side'): lift(36), ('148', 'idle_side'): lift(36), ('120', 'idle_side'): lift(36), ('120', 'hit_side'): lift(36),
+        # Dots R1377 B69·B71·B73·B74·B75·B77·B79·B87 옆 대기(부유 +36px 호환판). B82(050)·B83(108)은 다리형이라 그대로, B70(107)·B88(150)은 QA 미달 몹이라 안 씀
         # Dots R1377 B51·B52·B55·B59·B60·B64·B66 옆 대기(+36px 호환판). B61(C172)은 r1 원판에서 그려 사용자 선호 r2 와 달라 넣지 않음
        **{('062', k): shrink(list(range(n)), 1.2) for k, n in NEED.items()},  # 오물 봉투 218 → 약 262
        **{('169', k): shrink(list(range(n)), 1.12) for k, n in NEED.items()}}  # 시간수문장 39 r2 234 → 약 262  # 123 몸 키 250 = 같은 가문 121·122·124(287~319)보다 약 -13% → 발 기준 1.15배
