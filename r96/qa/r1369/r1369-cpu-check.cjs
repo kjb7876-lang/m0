@@ -159,6 +159,10 @@ const FAR=[2000,2000,2010,2010];
  // 몸 시트 이름(idleN·walk·guardian)은 라운드 폴더여도 몸 그림
  for(const sp of ['assets/r1349/dots/shieldmate-idle4-hit3.webp','assets/r1029/float/guardian-07.webp','assets/sw0014/ordinary-walk/guardian-03.webp','assets/r1065/mobs/md-46-guardian-2.webp'])
   ok(L.A.classify(img('enemy','enemy:1',sp,1,FAR))===null,'라운드 폴더 몸 시트는 이펙트 아님: '+sp,L.A.classify(img('enemy','enemy:1',sp,1,FAR)));
+ // R1395 회귀(11-29 kair04 시간수문장 격자): 방향 몸 시트(R1377·R1394·R1395 walk_/atk_/hit_/idle_ + side·up·down)는 주인 id 에 guard 가 있어도 몸 그림.
+ //  공격 칸에서 kair-guardian 몸이 body 로 잡혀 .15 까지 반투명해졌다.
+ for(const sp of ['assets/r1395/126-kair04-time-gatekeeper-04/atk_down6.webp:512,0,512,512:8:enemy:r1393b','assets/r1395/123-kair04-time-gatekeeper-01/atk_side6.webp','assets/r1377/m12-x/atk_up6.webp','assets/r1394/s03-y/hit_side3.webp','assets/r1395/130-k/idle_side4.webp'])
+  ok(L.A.classify(img('enemy','enemy:kair04:kair-guardian-04',sp,1,FAR))===null,'방향 몸 시트는 이펙트 아님: '+sp,L.A.classify(img('enemy','enemy:kair04:kair-guardian-04',sp,1,FAR)));
  // 몸 위 낱말 없는 영웅·몹 주인 이펙트 그림은 예전처럼 건드리지 않음(R1369c 가 범위를 넓히지 않음)
  for(const sp of ['assets/vfx/heroes/gunner-q.webp','assets/vfx/bosses/v312/b01-slam.webp','assets/final42-r88/effects/090/fx.png'])
   ok(L.A.classify(img('hero','hero:1',sp,1,FAR))===null,'낱말 없는 영웅 주인 그림은 그대로: '+sp,L.A.classify(img('hero','hero:1',sp,1,FAR)));}
