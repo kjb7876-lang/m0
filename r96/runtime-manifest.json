@@ -62119,8 +62119,8 @@
     },
     {
       "path": "hero-sword-combo-3d-r1347.js",
-      "bytes": 37145,
-      "sha256": "aaa30419e2b935535824dd5ec483484ead3cd47dae4c851a230c9b123e397fe1"
+      "bytes": 49440,
+      "sha256": "c84451a95a449a67c9c62fb9d22ebdd0aeb0389ea7e782cd244f2ceac672478f"
     },
     {
       "path": "hero-threads-r174.js",
@@ -64224,7 +64224,7 @@
     }
   ],
   "fileCount": 12844,
-  "totalBytes": 1684272661,
+  "totalBytes": 1684284956,
   "webHTMLSha256": "988514612f824e6001157920be705f6b33ee91cfc528db8a9790c0c2068fc82a",
   "largest": [
     {
