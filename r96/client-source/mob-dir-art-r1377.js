@@ -23,7 +23,9 @@ const Hq=c=>Math.abs(c.points[3][1]-c.points[0][1]);
    이름 앞 '보스 · '·'중간보스 · ' 같은 등급 말과 뒤 ' · 짙은 형상' 은 떼고 찾는다. 사몽이 아닌 같은 nativeId(교단 c105-mid 등)는 그대로 */
 const SM_PRE=/^(?:보스격|보스|중간보스|준보스)\s*·\s*/,SM_SUF=/\s*·\s*짙은 형상$/;
 function smName(e){if(!String(e?.id||'').startsWith('sm103:'))return '';return String(e.name||'').replace(SM_PRE,'').replace(SM_SUF,'').trim();}
-function entry(e){if(!prefs.on||!e||!(e.hp>0)||e.persona||e.disabled)return null;const D=DATA(),n=smName(e);if(n&&D['@samong:'+n])return D['@samong:'+n];const id=String(e.nativeId||''),z=typeof room!=='undefined'&&room?.id?String(room.id):'';return (z&&D[id+'@'+z])||D[id]||null;}
+function entry(e){if(!prefs.on||!e||!(e.hp>0)||e.persona||e.disabled)return null;const D=DATA(),n=smName(e);if(n&&D['@samong:'+n])return D['@samong:'+n];const id=String(e.nativeId||''),z=typeof room!=='undefined'&&room?.id?String(room.id):'';const R=(z&&D[id+'@'+z])||D[id]||null;
+ /* R1392 교단: 같은 엔진 id 를 다른 몹(기계화 복종 봉인구·자비 교정관·태엽 수집자·설원 아래의 기계 다리 등)이 같이 쓴다 → 표 game(게임 이름 줄기)이 이름에 있을 때만 */
+ return R&&R.game&&!String(e.name||'').includes(R.game)?null:R;}
 function img(p){try{const r=typeof readyImage==='function'?readyImage(p):null;if(r&&r.ready!==false&&r.image)return r.image;}catch(_){}
  try{if(typeof addImage==='function')addImage(p,'R1377 방향 그림');}catch(_){}return null;}
 function bodyCmd(cmds,st0){let best=null,bh=0;for(let i=st0;i<cmds.length;i++){const c=cmds[i];if(c?.kind!=='image'||c.owner?.kind!=='enemy'||c.r620Ghost||c.r760Ghost||!Array.isArray(c.points)||c.points.length<4)continue;
