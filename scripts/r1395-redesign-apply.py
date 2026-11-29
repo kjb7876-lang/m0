@@ -201,6 +201,11 @@ def shrink(cells, k=.9, ay=None):  # ay: 세로 기준(기본 발 줄). 부유 �
         return out
     return f
 
+def lift(dy):  # R1377 '+36px 호환' 대기 시트(부유 몸 아래 끝 488)를 R1395 부유 시트(아래 끝 ~452)에 맞춰 dy 만큼 올린다
+    def f(im):
+        out = Image.new('RGBA', im.size); out.paste(im.crop((0, dy, im.width, im.height)), (0, 0)); return out
+    return f
+
 def unmirror(cells):
     def f(im):
         out = im.copy()
@@ -224,7 +229,13 @@ FIX = {('006', 'atk_down'): shrink([3, 4]),
        **{('099', k): shrink(list(range(n)), 1.21) for k, n in NEED.items()},  # 중립초원 슬라임 212 → 약 256(표 하한 250)
        **{('101', k): shrink(list(range(n)), 1.13) for k, n in NEED.items()},  # 장미이슬 슬라임 226 → 약 255
        **{('118', k): shrink(list(range(n)), 1.05, 452) for k, n in NEED.items()},  # 제출되지 못한 문장 247 → 약 259(부유라 몸 아래 끝 근처 기준)
+       ('128', 'idle_side'): lift(36), ('138', 'idle_side'): lift(36), ('160', 'idle_side'): lift(36),
+       ('126', 'idle_side'): lift(36), ('130', 'idle_side'): lift(36), ('110', 'idle_side'): lift(36), ('123', 'idle_side'): (lambda im: shrink(list(range(4)), 1.15)(lift(36)(im))),  # 123 은 걷기·공격과 같게 1.15배도
+        # Dots R1377 B20·B13·B17·B30·B31·B44·B46 옆 대기(부유 +36px 호환판) → R1395 부유 높이
        **{('059', k): shrink(list(range(n)), 1.25, 452) for k, n in NEED.items()},  # 인장 잔류체 207 → 약 259
+       ('135', 'idle_side'): lift(36), ('137', 'idle_side'): lift(36), ('152', 'idle_side'): lift(36), ('168', 'idle_side'): lift(36), ('171', 'idle_side'): lift(36),
+       ('095', 'idle_side'): lift(36), ('095', 'hit_side'): lift(36), ('059', 'idle_side'): (lambda im: shrink(list(range(4)), 1.25, 452)(lift(36)(im))),
+        # Dots R1377 B51·B52·B55·B59·B60·B64·B66 옆 대기(+36px 호환판). B61(C172)은 r1 원판에서 그려 사용자 선호 r2 와 달라 넣지 않음
        **{('062', k): shrink(list(range(n)), 1.2) for k, n in NEED.items()},  # 오물 봉투 218 → 약 262
        **{('169', k): shrink(list(range(n)), 1.12) for k, n in NEED.items()}}  # 시간수문장 39 r2 234 → 약 262  # 123 몸 키 250 = 같은 가문 121·122·124(287~319)보다 약 -13% → 발 기준 1.15배
 
@@ -261,10 +272,10 @@ def check(im, n, fl=False):
 
 # 게임 화면 QA(7분야, 일반 몹 8.7 문턱) 미달 → 공개 패치에서 뺀다(Dots r2 가 오면 다시 심사). --qa-passed 로 돌릴 때만 적용.
 # 5차(09:30Z) 173 174 176 179 060 062 064 068 · 6차(12:19Z) 052 063 069 070 071 072 073 079 · 7차(13:13Z) 083 085 086 091 092 096
-# 8차(14:04Z) 099 100 · 9차(15:03Z) 107 · 그 전(04:30~06:00Z) 121 124 131 132 139 140 142 144 146 150 154 159 161 162 166 170
-QA_OFF = set('173 174 176 179 060 062 064 068 052 063 069 070 071 072 073 079 083 085 086 091 092 096 099 100 107 '
+# 8차(14:04Z) 099 100 · 9차(15:03Z) 107 · 10차(16:15Z) 116 119 · 그 전(04:30~06:00Z) 121 124 131 132 139 140 142 144 146 150 154 159 161 162 166 170
+QA_OFF = set('173 174 176 179 060 062 064 068 052 063 069 070 071 072 073 079 083 085 086 091 092 096 099 100 107 116 119 '
              '121 124 131 132 139 140 142 144 146 150 154 159 161 162 166 170'.split())
-QA_PENDING = set('057 115 116 117 118 119 120'.split())  # 아직 게임 화면 QA 전
+QA_PENDING = set()  # 아직 게임 화면 QA 전
 
 def main():
     src = sys.argv[1]; apply = '--apply' in sys.argv
@@ -284,7 +295,7 @@ def main():
         M = {'name': name, 'r1395': num, 'full': 1, 'anyRef': 1, 'idle': [], 'block': [], 'cell': CELL, 'foot': FOOT, 'cx': CX, 'sheets': {}}; stand = []
         if num in GAME: M['game'] = GAME[num]
         elif '046' <= num <= '120': M['game'] = re.sub(r'\s*\d+$', '', name)  # B 묶음: 같은 지역 같은 nativeId 에 '유리 망령'·'분노의 사냥개'·'태엽 수집자' 등이 섞여 있음(11-29 census 17곳) → 이름 줄기로만
-        for key, n in {**NEED, **{k: v for k, v in OPT.items() if k in sheets}}.items():
+        for key, n in {**NEED, **{k: int(NAME.search(os.path.basename(sheets[k])).group(4)) for k in OPT if k in sheets}}.items():  # 선택 시트는 파일 이름의 칸 수(R1377 B25 hit_side4)
             p = sheets[key]; im = Image.open(p).convert('RGBA')
             if (num, key) in FIX: im = FIX[(num, key)](im)
             errs, feet, bodies = check(im, n, num in FLOAT); hov += [FOOT - b for b in check.bots]; R['errors'] += [f'{key}: {e}' for e in errs]
