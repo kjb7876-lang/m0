@@ -165,13 +165,12 @@ function ownerId(src){const o=src?.source||src?.enemy||src?.enemySource;if(o&&ty
 function isUnique(src){if(!src||typeof src!=='object')return false;const k=String(src.kind||src.type||'');if(!(KINDS.test(k)||src.r1239===true))return false;return !MAMMON.has(ownerId(src));}
 function maxHp(){const f=G('maxHP');let m=typeof f==='function'?Number(f()):NaN;if(!(m>0)){const p=G('player');m=Number(p?.maxHp)||Number(p?.hpMax)||0;}return m>0&&Number.isFinite(m)?m:0;}
 function afflict(src){if(!prefs.mark)return false;const p=G('player');if(!p||!(p.hp>0))return false;const now=T();
- if(mark&&(now<mark.last-.5||mark.until-now>MARK.dur+.5))mark=null;/* R1405: 되감기 직후 step 보다 먼저 걸리면 옛 낙인(last 가 미래)을 갱신만 해서 다음 step 이 새 낙인을 버렸다(아이콘만 남음) → step 과 같은 기준으로 옛 낙인을 먼저 버리고 새로 건다 */
  if(mark&&now<mark.until){mark.until=now+MARK.dur;mark.src=ownerId(src);stats.refreshed++;}else{mark={until:now+MARK.dur,src:ownerId(src),t:now,last:now,acc:0,shown:now};stats.afflicted++;}
  iconOn(p);return true;}
 function cleanse(why){if(!mark)return false;mark=null;if(why==='guard'){stats.cleansed++;try{G('floatText')?.('낙인 해제 · 공명',G('player')?.x,G('player')?.y,'#c9b8ff');}catch(_){}}else stats.expired++;return true;}
 function iconOn(p){try{window.__STORYWORLD_DOTS_STATUS_R1153__?.mark?.(p,MARK.icon,MARK.iconRefresh);}catch(err){fail(err);}}
 let hinted=false;
-function step(){if(!mark)return;/* R1400: 시간이 되돌아가면(슬롯 불러오기·새 여정) 옛 낙인을 버린다 — 안 버리면 끝 시각이 미래에 남아 아이콘·낙인이 되돌아간 시간만큼 붙어 있었다 *//* 협동 손님 화면의 0.2초 안쪽 시간 흔들림은 무시(.5초 여유) */if(T()<mark.last-.5||mark.until-T()>MARK.dur+.5){mark=null;return;}const now=T(),dt=Math.max(0,Math.min(.25,Math.min(now,mark.until)-mark.last));mark.last=now;const p=G('player');
+function step(){if(!mark)return;const now=T(),dt=Math.max(0,Math.min(.25,Math.min(now,mark.until)-mark.last));mark.last=now;const p=G('player');
  if(!p||!(p.hp>0)){mark=null;return;}
  if(p.guard){cleanse('guard');return;}// 공명 방어(D)를 누르는 순간 풀림
  if(now>=mark.until){cleanse('expire');return;}

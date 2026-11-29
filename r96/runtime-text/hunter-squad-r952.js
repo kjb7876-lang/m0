@@ -123,9 +123,7 @@ function end(sq){const i=live.indexOf(sq);if(i>=0)live.splice(i,1);if(sq.state.s
 function endAll(){for(const sq of live.slice())end(sq);}
 function onSwing(p){const s=st(p),t=T();s.stats.swings++;warm();if(!solo()){s.stats.coopSkipped++;return;}if(s.squad)return;let tier=null;
  if(s.force){tier=s.force;s.force=null;}
- else{/* R1401: 시간 되감기(사망 뒤 '저장 지점 불러오기'·슬롯 불러오기·새 여정) 뒤 옛 굴림·대기 시각이 미래에 남아 분대 발동이 되돌아간 시간만큼 멈췄다 → 남은 대기를 한 번의 최대치로 자른다 */
-  if(s.rollAt>t+CFG.gap+.5)s.rollAt=t;{const cap=D971(HERO,CFG.icd);if(s.readyAt>t+cap+.5)s.readyAt=t+cap;}
-  if(t<s.rollAt||t<s.readyAt)return;s.rollAt=t+CFG.gap;s.stats.rolls++;if(!(Math.random()<G971(HERO,[CFG.chance])[0]*S1025(HERO)))return;tier=pickTier1025(Math.random());if(!tier)return;}
+ else{if(t<s.rollAt||t<s.readyAt)return;s.rollAt=t+CFG.gap;s.stats.rolls++;if(!(Math.random()<G971(HERO,[CFG.chance])[0]*S1025(HERO)))return;tier=pickTier1025(Math.random());if(!tier)return;}
  start(s,p,tier);}
 function valid(sq){const p=sq.owner;if(!on||!solo()||!p||!(p.hp>0)||p.hero!==HERO||sq.room!==G(()=>room,null))return false;
  if(p.r720Ally===true){if(B1157(p))return true;const bs=G(()=>window.__STORYWORLD_HERO_DEFENSE_R720__.bodies(),null);return !Array.isArray(bs)||bs.length===0||bs.includes(p);}
@@ -267,7 +265,7 @@ function install(){
  if(typeof delay==='function'){const base=delay;delay=function(sec,fn,...r){const u=top();if(u&&typeof fn==='function'){const b=u.body,f=fn;fn=function(...x){if(!alive(u)||u.body!==b)return;return as(u,()=>f.apply(this,x));};}return base.call(this,sec,fn,...r);};}
  if(typeof sound==='function'){const base=sound;sound=function(...a){const u=top();if(u&&u.kind===HERO&&u.i>0)return;return base.apply(this,a);};}
  if(typeof tick==='function'){const base=tick;tick=function(...a){const r=base.apply(this,a);
-   try{const t=T(),adv=lastT==null?0:clamp(t-lastT,0,.1);lastT=t;if(live.length){for(const sq of live.slice()){if(!valid(sq)||T()>=sq.end||sq.end-T()>CFG.life+.5/* R1401 시간 되감기 */){end(sq);continue;}syncProps(sq);if(adv>0&&!paused())step(sq,Math.min(adv,.1));}}}catch(e){fail(e);}return r;};}
+   try{const t=T(),adv=lastT==null?0:clamp(t-lastT,0,.1);lastT=t;if(live.length){for(const sq of live.slice()){if(!valid(sq)||T()>=sq.end){end(sq);continue;}syncProps(sq);if(adv>0&&!paused())step(sq,Math.min(adv,.1));}}}catch(e){fail(e);}return r;};}
  if(typeof drawProp==='function'){const base=drawProp;drawProp=function(p,...a){if(p&&p.r952Prop){try{drawUnit(p);}catch(e){fail(e);}return;}return base.apply(this,[p,...a]);};}
  // R720 has(id): "그 영웅이 지금 이 판에 있는가" — 영웅별 그리기 덧씌우기(슬레이어 시트·헌터 휘두르기)가 다른 몸을 그리는 차례를 가릴 때 묻는다. 소환된 영웅도 같게 답한다.
  try{const R7=window.__STORYWORLD_HERO_DEFENSE_R720__;if(R7&&typeof R7.has==='function'){const has0=R7.has;window.__STORYWORLD_HERO_DEFENSE_R720__=Object.freeze({...R7,has:id=>has0(id)===true||present(id)});}}catch(e){fail(e);}}

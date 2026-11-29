@@ -85,8 +85,6 @@ const U1025=(h,a,k)=>{try{const u=window.__STORYWORLD_PASSIVE_UNLOCK_R1025__,v=u
 const C1033=(h,k,o,x)=>{try{window.__STORYWORLD_PASSIVE_CUTIN_R1033__?.fire(h,k,o,x);}catch(_){}};/* R1033 세 번째 특수 패시브 컷인(1·2단·몸·끔은 그쪽에서 거름) */
 function pick(s){if(s.force){const k=s.force;s.force=null;return k;}
  const r=Math.random(),[a,b,c]=U1025(HERO,G971(HERO,[CFG.needle.chance,CFG.swords.chance,CFG.lattice.chance]),['needle','swords','lattice']),k=r<a?'needle':r<a+b?'swords':r<a+b+c?'lattice':null;
- /* R1401: 시간 되감기(사망 뒤 '저장 지점 불러오기'·슬롯 불러오기·새 여정) 뒤 main 의 옛 ready 가 미래에 남아 바늘·검·격자가 되돌아간 시간만큼 안 나왔다 → 남은 대기를 한 번의 최대치로 자른다 */
- if(k){const cap=D971(HERO,CFG[k].icd,k);if(s.ready[k]>T()+cap+.5)s.ready[k]=T()+cap;}
  return k&&T()>=s.ready[k]?k:null;}
 const nearOf=(p,r)=>{let b=null,bd=r;for(const e of foes()){if(!(e.hp>0)||!fin(e.x)||!fin(e.y))continue;const d=Math.hypot(e.x-p.x,e.y-p.y);if(d<=bd){bd=d;b=e;}}return b;};
 function onSwing(p,foe){const s=st(p);s.stats.swings++;if(!solo()){s.stats.coopSkipped++;return;}

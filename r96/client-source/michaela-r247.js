@@ -60,11 +60,8 @@ function draw(){const S0=SPR();if(!S0||typeof project!=='function')return;const 
 // 시전 입구: 미카엘라 Z(w)·X(e) 만 이 오버레이가 맡는다
 let wrapped=false;
 const readyAt={w:0,e:0};
-/* R1400: 게임 시간이 되돌아가면(사망 뒤 '저장 지점 불러오기'·슬롯 불러오기·새 여정) 옛 readyAt 이 미래에 남아 Z·X 가 몇 분씩 잠겼다
- *  → 남은 대기는 그 스킬 한 번의 최대 대기(CD×박자×성장, 상한 CD×3)를 넘지 않게 자른다(R561 기억사수 own() 과 같은 방식). 정상 진행에선 값이 그대로다. */
-function clampReady(){const t=T();for(const sl of ['w','e']){let cap=CD[sl]*3;try{const c=CD[sl]*rhythm()*GS(sl).cool;if(Number.isFinite(c)&&c>0)cap=Math.min(cap,c);}catch(_){}if(readyAt[sl]>t+cap)readyAt[sl]=t+cap;}if(nextAuto>t+.35)nextAuto=t+.35;}
-function remain(sl){try{clampReady();}catch(_){}return Math.max(0,readyAt[sl]-T());}
-function fire(sl,automatic){if(!mine()||(sl!=='w'&&sl!=='e'))return false;try{clampReady();}catch(_){}if(readyAt[sl]>T())return false;if(GS(sl).locked)return false;if(automatic&&!nearest(9))return false;
+function remain(sl){return Math.max(0,readyAt[sl]-T());}
+function fire(sl,automatic){if(!mine()||(sl!=='w'&&sl!=='e'))return false;if(readyAt[sl]>T())return false;if(GS(sl).locked)return false;if(automatic&&!nearest(9))return false;
  const ok=sl==='w'?castZ():castX();if(ok){readyAt[sl]=T()+CD[sl]*rhythm()*GS(sl).cool;player.skillAnim=.5;player.attackAngle=aimAngle();try{if(typeof sound==='function')sound('special');}catch(_){}try{if(typeof updateHUD==='function')updateHUD();}catch(_){}}return ok;}
 function install(){const W=window.__STORYWORLD_WER__;if(!W||wrapped||W.__r247)return !!W;wrapped=true;const base=W.cast;
  window.__STORYWORLD_WER__=Object.freeze({...W,__r247:true,cast(slot,automatic,...a){const sl=String(slot).toLowerCase();if(mine()&&(sl==='w'||sl==='e')){try{return fire(sl,!!automatic);}catch(e){fail(e);return false;}}
@@ -72,7 +69,7 @@ function install(){const W=window.__STORYWORLD_WER__;if(!W||wrapped||W.__r247)re
 // 자동 시전(반자동·길잡이): 엔진과 같은 조건 — 0.35초마다, 가까운 적이 있을 때
 let nextAuto=0;
 function autoOn(){try{const mob=window.__STORYWORLD_MOBILE_R63__?.isMobile?.();return (mob?settings.autoSkill===true:(typeof auto!=='undefined'&&auto))||(typeof guide!=='undefined'&&guide);}catch(_){return false;}}
-function tickAuto(){if(!mine()||busy()||!autoOn())return;const t=T();if(nextAuto>t+.35)nextAuto=t;/* R1400 시간 되감기 */if(t<nextAuto)return;nextAuto=t+.35;if(!fire('e',true))fire('w',true);}
+function tickAuto(){if(!mine()||busy()||!autoOn())return;const t=T();if(t<nextAuto)return;nextAuto=t+.35;if(!fire('e',true))fire('w',true);}
 if(typeof updateHUD==='function'){const b=updateHUD;updateHUD=function(...a){const r=b.apply(this,a);try{if(mine())for(const sl of ['w','e']){const el=document.getElementById('story-wer-'+sl);if(!el)continue;const cd=el.querySelector('.cd'),m=remain(sl);if(cd)cd.textContent=m>0?String(Math.ceil(m)):'';el.title=sl==='w'?'성흔 광시':'제네시스 성광주';el.setAttribute('aria-label',el.title+' · '+(typeof KR291!=='undefined'&&KR291?KR291[sl]:(sl==='w'?'W':'E')));const lb=el.querySelector('.label');if(lb&&lb.textContent!==(sl==='w'?'성흔 광시':'성광주'))lb.textContent=sl==='w'?'성흔 광시':'성광주';}}catch(e){fail(e);}return r;};}
 const asHeroR720=(id,fn)=>{const D=window.__STORYWORLD_HERO_DEFENSE_R720__;return D&&typeof D.asHero==='function'?D.asHero(id,fn):fn();};/* R720-4: 다음 틱에 이어지는 기술을 그 영웅 몸(생존 배치 영웅이면 그 몸)으로 돌린다 */
 if(typeof tick==='function'){const b=tick;tick=function(...a){const r=b.apply(this,a);try{if(fx.length)asHeroR720('michaela',tickX);tickAuto();}catch(e){fail(e);}return r;};}

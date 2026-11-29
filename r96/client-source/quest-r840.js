@@ -244,10 +244,7 @@ function finish(r){const d=defOf(r);if(stOf(r)!=='drop')return false;setState(r,
 function counted(r,e){const d=defOf(r);if(!d||d.quest.type!=='kill'||stOf(r)!=='on'||!e||e.r840Seen||e.hp>0)return;let m=false;try{m=!!d.quest.match(e);}catch(_){}if(!m)return;e.r840Seen=true;ledger[keyOf(r)].k=Math.min(99,killsOf(r)+1);stats.kills++;
  if(killsOf(r)>=need(r)){setState(r,'drop');dropAt(r,freeNear(r,e));try{toast('떨어진 단서를 주우세요.',3);}catch(_){}try{saveGame(false);}catch(er){fail(er);}}try{if(typeof updateHUD==='function')updateHUD();}catch(er){fail(er);}}
 let nextCheck=0;
-/* R1400: 게임 시간이 되돌아가면(사망 뒤 '저장 지점 불러오기'·슬롯 불러오기·새 여정) 미래에 남은 예약 시각(처치 확인·길 찾기·조사 박자)과
- *  걷기 기록(walk.bestAt)을 지금으로 당긴다 — 안 당기면 처치 곁일 완료 확인·길잡이 걸음·정체 판정이 옛 시각까지 멈췄다. */
-function rewound(){const t=T();if(nextCheck>t+.5)nextCheck=t;if(nextNav>t+.5)nextNav=t;if(nextHit>t+GUIDE_HIT)nextHit=t;if(walk&&walk.bestAt>t)walk.bestAt=t;}
-function upkeep(r){/* tick 뒤: 놓기 맞추기, 처치 수 줄이기, 단서 줍기 */if(!r||!defOf(r))return;rewound();ensure(r);if(!visible(r))return;const st=stOf(r);
+function upkeep(r){/* tick 뒤: 놓기 맞추기, 처치 수 줄이기, 단서 줍기 */if(!r||!defOf(r))return;ensure(r);if(!visible(r))return;const st=stOf(r);
  if(st==='on'&&defOf(r).quest.type==='kill'&&T()>=nextCheck){nextCheck=T()+.5;if(killsOf(r)>=need(r)){setState(r,'drop');dropAt(r,freeNear(r,player));try{saveGame(false);}catch(e){fail(e);}}}
  if(st==='drop'&&player?.hp>0&&!loading){const o=orbOf(r);if(o&&T()-o.r840Clue.at>=ORB_DELAY&&dist(player,o)<=PICKUP)finish(r);}}
 const ambOf=(r,p)=>(defOf(r)?.also||[]).find(a=>a.kind===p?.r840Amb)||null;
@@ -267,7 +264,7 @@ function enemyNear(reach){try{const r=here();if(dream(r)){/* 사몽 탐색 구�
    return (r.enemies||[]).some(e=>e&&e.hp>0&&!e.r170Tower&&!e.r170&&e.spawnState!=='hidden'&&(!e.boss||r.engaged)&&dist(player,e)<=(reach||5));}
   return typeof nearestEnemy==='function'&&!!nearestEnemy(9);}catch(_){return false;}}
 function pathTo(pt){try{const r=window.__STORYWORLD_POLISH_R100__?.navPath?.(player,pt);return Array.isArray(r)&&r.length>1?r:null;}catch(e){fail(e);return null;}}
-function guideStepR840(late){/* R1093: late 는 사몽 문이 열린 뒤·본편 맵(ep1a08) 안쪽에서도 곁일로 되돌아간다(퀘스트 관문). R1060: late = 단서를 모아야 보스 문이 열리는 지역(불면귀)에서 문 단계까지 곁일을 안 받았을 때 — 그때만 '들머리로 되돌아가지 않음'을 건너뛴다 */rewound();const r=here();if(!visible(r))return false;const st=stOf(r),d=defOf(r);if(st==='done')return false;if(st==='on'&&d.quest.type==='kill'&&!late)return false;
+function guideStepR840(late){/* R1093: late 는 사몽 문이 열린 뒤·본편 맵(ep1a08) 안쪽에서도 곁일로 되돌아간다(퀘스트 관문). R1060: late = 단서를 모아야 보스 문이 열리는 지역(불면귀)에서 문 단계까지 곁일을 안 받았을 때 — 그때만 '들머리로 되돌아가지 않음'을 건너뛴다 */const r=here();if(!visible(r))return false;const st=stOf(r),d=defOf(r);if(st==='done')return false;if(st==='on'&&d.quest.type==='kill'&&!late)return false;
  const ph=phaseOf(r);if(ph==='boss'||ph==='doorStory'||r.engaged)return false;if(dream(r)){if(r.samongR103?.bossUp&&!(late&&r.samongR103?.portal))return false;/* 대면이 시작된 뒤에는 곁일로 되돌리지 않는다 */if(r.samongR103?.portal&&st==='new'&&!late){const e=r.exploration?.entry;if(!e||dist(player,e)>16)return false;}/* 다음 문이 열린 뒤: 받은 곁일은 마저 하고, 아직 안 받은 것은 들머리 가까이일 때만(미로 구역은 문이 처음부터 열려 있다 — R842) */}else if(d.free){const e=r.exploration?.entry;if(st==='new'&&!late&&e&&dist(player,e)>16)return false;/* 이미 안쪽까지 간 뒤 켠 길잡이는 들머리로 되돌아가지 않는다 */}else if(st==='new'&&ph!=='route'&&!late)return false;/* 뒤늦게 켠 길잡이는 들머리로 되돌아가지 않는다 */
  /* R1093: 사몽 문이 열린 뒤(late)엔 문 길잡이(R103)가 CALM 밖 적을 두고 문으로 가 버려 곁일 걸음과 번갈아 멈췄다 → CALM 안 적만 전투에 넘기고, 정체 시계는 이어 잰다 */
  if(enemyNear(late&&dream(r)&&r.samongR103?.portal?(window.__STORYWORLD_GUIDE_CLEAR_R426__?.CALM??2.5):0)){if(!late)walk=null;return false;}ensure(r);

@@ -21,17 +21,13 @@ const G={player:()=>typeof player==='object'?player:null,auto:()=>typeof auto!==
 const g=n=>{try{return G[n]();}catch(_){return undefined;}};
 const st={ego:[],dodge:[],parryUntil:-1,lastDodge:-9,prevEgo:0,prevEgoStack:0};
 const now=()=>g('time')||0;
-/* R1400: 게임 시간이 되돌아가면(사망 뒤 '저장 지점 불러오기'·슬롯 불러오기·새 여정) 옛 끝 시각이 미래에 남아 겹(EGO +77%·회피 +7%)·공명 획득 +77% 가
- *  7초가 아니라 되돌아간 시간만큼 이어졌다 → 7초보다 먼 끝 시각은 버린다(겹 하나의 수명은 늘 7초라 정상 진행에선 그대로).
- *  협동 손님 화면은 방장 장면마다 시간이 0.2초 안쪽으로 뒤로 흔들리므로 .5초 여유를 둔다. */
-const REWIND_EPS=.5;
-function prune(){const t=now(),far=t+DUR+REWIND_EPS;st.ego=st.ego.filter(u=>u>t&&u<=far);st.dodge=st.dodge.filter(u=>u>t&&u<=far);if(st.parryUntil>far)st.parryUntil=-1;if(st.lastDodge>t+REWIND_EPS)st.lastDodge=-9;}
+function prune(){const t=now();st.ego=st.ego.filter(u=>u>t);st.dodge=st.dodge.filter(u=>u>t);}
 function inCombat(){const p=g('player'),r=g('room');if(!p||!r)return false;if(r.engaged)return true;
  for(const e of r.enemies||[])if(e&&e.hp>0&&(!e.boss||r.engaged)&&Math.hypot(e.x-p.x,e.y-p.y)<=RANGE)return true;return false;}
 const autoOff=()=>g('auto')===false,guideOff=()=>g('guide')===false,manual=()=>on&&autoOff()&&guideOff();
 function statMult(){if(!on)return 1;prune();return(1+EGO*st.ego.length)*(1+DODGE*st.dodge.length);}
 function damageMult(){if(!on)return 1;const c=inCombat();return(1+(c&&autoOff()?DMG:0)+(c&&guideOff()?DMG:0))*statMult();}
-const parryActive=()=>{if(!on)return false;const t=now();if(st.parryUntil>t+DUR+REWIND_EPS)st.parryUntil=-1;/* R1400 시간 되감기 */return st.parryUntil>t;};
+const parryActive=()=>on&&st.parryUntil>now();
 function push(list){list.push(now()+DUR);list.sort((a,b)=>b-a);if(list.length>MAXST)list.length=MAXST;}
 // 피해: 모든 영웅·스킬이 지나가는 hitEnemy 바깥에서 곱한다.
 if(typeof hitEnemy==='function'){const base=hitEnemy;hitEnemy=function(e,value,...a){try{if(on&&Number.isFinite(value)&&value>0&&e&&e.hp>0){const k=damageMult();if(k!==1){value*=k;stats.hits++;}}}catch(err){fail(err);}return base.call(this,e,value,...a);};}

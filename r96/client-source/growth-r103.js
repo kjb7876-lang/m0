@@ -66,7 +66,7 @@
  // R571: 사몽 발현 중에는 발동 확률 ×1.77(상한 100%) — samong-surge-r571.js 의 chance(). 사몽 밖에서는 원래 값.
  const procChance=level=>{const c=level>0?Math.min(.6,.03+.04*level+bonus('proc')/100):0,S=window.__STORYWORLD_SAMONG_SURGE_R571__;return S&&c>0?S.chance(c):c;};
  let procReadyAt=0;
- function rollProc(){if(procReadyAt>time+.8)procReadyAt=time;/* R1400: 시간 되감기(불러오기·새 여정) 뒤 옛 대기가 남지 않게 */if(!dreamOn()||!window.__STORYWORLD_WER__?.cast||time<procReadyAt)return false;
+ function rollProc(){if(!dreamOn()||!window.__STORYWORLD_WER__?.cast||time<procReadyAt)return false;
   const order=SLOTS.filter(s=>procLevel(s)>0).sort(()=>Math.random()-.5);
   for(const slot of order){if(Math.random()>=procChance(procLevel(slot)))continue;let ok=false;try{ok=window.__STORYWORLD_WER__.cast(slot,true)===true;}catch(e){fail(e);}
    if(ok){procReadyAt=time+.8;G.procs7++;echo();try{fx('sigil',player.x,player.y,{asset:VFX.cross,size:1.4,life:.45,procR103:slot});}catch(e){}return true;}}

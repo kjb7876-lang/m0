@@ -102,10 +102,7 @@ function create(eid,kindId){
   if(!LOOP.has(pose)){a.setLoop(T.LoopOnce,1);a.clampWhenFinished=true;}actions[pose]={a,clip};}
  const i={id:eid,kind:kindId,g,model,mixer,actions,pose:'idle',poseT:0,w:{idle:1},yaw:NaN,lastT:NaN,seen:-1,x:0,y:0,h:0,deadAt:null,flash:0,visible:false,phase:null,specialAt:NaN};
  stats.created++;return i;}
-function dispose(i){try{i.g.removeFromParent();i.mixer.stopAllAction();i.mixer.uncacheRoot(i.model);}catch(e){fail(e);}
- /* R1402: SU.clone 은 몹마다 새 Skeleton 을 만들고 렌더러가 그 뼈 텍스처(GPU)를 만든다 — 몹이 사라질 때 놓아 준다(공유 지오메트리·재질은 그대로). */
- try{const sk=new Set();i.model.traverse(o=>{if(o.isSkinnedMesh&&o.skeleton)sk.add(o.skeleton);});for(const s of sk)s.dispose();}catch(e){fail(e);}
- inst.delete(i.id);stats.disposed++;}
+function dispose(i){try{i.g.removeFromParent();i.mixer.stopAllAction();i.mixer.uncacheRoot(i.model);}catch(e){fail(e);}inst.delete(i.id);stats.disposed++;}
 // 그리기 순서: 2D 명령 그림(바닥 먼지·안개·장식 등)은 명령 order 를 renderOrder 로 써서 깊이 검사 없이 겹친다.
 // 3D 몸을 고정 renderOrder(12)로 두면 그 뒤에 오는 바닥·먼지 판이 몸 위에 덮여 몸이 비쳐 보였다(헤드리스 실측: renderOrder 5000 이면 또렷).
 // → 바꿔 낸 2D 몸 명령의 order 를 그대로 받아(테는 바로 앞) 2D 몸이 있던 자리 순서에 그린다.
@@ -119,13 +116,11 @@ function specialStart(i,e,t){if(!i.actions.special||!e)return false;let fire=fal
  const ph=e.phase;if(i.phase!==null&&ph!==undefined&&ph!==i.phase)fire=true;i.phase=ph===undefined?null:ph;
  const a=e.attack,ak=a&&String(a.kind||a.type||a.pattern||'');if(a&&Number.isFinite(a.elapsed)&&ak&&!/melee|claw|slash|bite/i.test(ak)&&a!==i.lastAtk){i.lastAtk=a;fire=true;}
  if(fire&&!(t-i.specialAt<i.actions.special.clip.duration)){i.specialAt=t;stats.specials++;return true;}return false;}
-// R1403: 공격 준비(예고)·타격 순간에는 피격 움찔이 공격 자세를 덮지 않는다(기본 공격 .23초마다 맞으면 .3초 넘는 Hit 클립이 끝나지 않아 휘두름 예고가 안 보였다). 판정·피해·flash 그대로, 회수부터 다시 움찔.
-const teleR1403=e=>{try{if(!e||e.state!=='attack')return false;if(e.rangedWindup>0)return true;const a=e.attack;if(!a||a.storyWorldPose5||!Number.isFinite(a.elapsed))return false;const s=a.shape154||e.combatProfile?.attackShape,W=Number.isFinite(a.castWindup150)?a.castWindup150:Number(s?.windup);return Number.isFinite(W)&&a.elapsed<W+(Number(s?.active)||0);}catch(_){return false;}};
 function choosePose(i,e,dead,t){
  if(dead)return 'death';
  const fl=Number(e?.flash)||0;if(fl>0&&fl>i.flash+1e-6)i.hitAt=t;i.flash=fl;
  specialStart(i,e,t);
- if(Number.isFinite(i.hitAt)&&t-i.hitAt<i.actions.hit.clip.duration&&!(t-i.specialAt<i.actions.special?.clip.duration)&&!teleR1403(e))return 'hit';
+ if(Number.isFinite(i.hitAt)&&t-i.hitAt<i.actions.hit.clip.duration&&!(t-i.specialAt<i.actions.special?.clip.duration))return 'hit';
  if(i.actions.special&&t-i.specialAt<i.actions.special.clip.duration)return 'special';
  if(e?.state==='attack'||(e?.attack&&Number.isFinite(e.attack.elapsed)))return 'attack';
  const mv=e&&(e.moving===true||Math.hypot(Number(e.moveDX)||0,Number(e.moveDY)||0)>1e-4)&&e.state!=='idle';

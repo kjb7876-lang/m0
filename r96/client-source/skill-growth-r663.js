@@ -69,12 +69,7 @@ const editing=t=>{try{return !!t&&(['INPUT','TEXTAREA','SELECT'].includes(t.tagN
 function onKey(ev){try{if(ev.ctrlKey||ev.metaKey||ev.altKey||editing(ev.target))return;const s=slotOf(ev);if(!s||!locked(s))return;
  ev.preventDefault();ev.stopImmediatePropagation();stats.blockedKeys++;if(!ev.repeat)hint(s);}catch(e){fail(e);}}
 const BTN={specialBtn:'q','story-wer-w':'w','story-wer-e':'e','story-wer-r':'r'};
-/* R1404: 폰 행동 패널(R63 '고유 기술'·W·E·R)·R100 동그라미는 이 단추 id 를 안 거치고 special()/cast() 를 바로 불러 잠긴 칸이 아무 안내 없이 막혔다.
- *  방금(0.6초 안) 사람이 직접 누른 입력에서 온 막힘에만 같은 안내를 띄운다(자동 시전·길잡이·확률 발동은 조용히 그대로). */
-let lastTap=-1e9,tapSlot=null;const tapHint=s=>{try{if(tapSlot===s&&Date.now()-lastTap<600){tapSlot=null;hint(s);}}catch(_){}};
-function slotOfTap(t){try{const b=t?.closest?.('#mobileActionsR63 button,#touchActionsR100 button');if(!b)return null;const n=String(b.getAttribute?.('aria-label')||b.textContent||'').trim();
- if(n==='기술'||n==='고유 기술')return 'q';const d=window.__STORYWORLD_WER__?.defs?.[G()?.hero];for(const s of ['w','e','r'])if(n===String(d?.[s]?.[0]||s.toUpperCase()))return s;return null;}catch(_){return null;}}
-function onBtn(ev){try{if(ev.isTrusted){const ts=slotOfTap(ev.target);if(ts){tapSlot=ts;lastTap=Date.now();}}const b=ev.target?.closest?.('#specialBtn,#story-wer-w,#story-wer-e,#story-wer-r');if(!b)return;const s=BTN[b.id];if(!s||!locked(s))return;
+function onBtn(ev){try{const b=ev.target?.closest?.('#specialBtn,#story-wer-w,#story-wer-e,#story-wer-r');if(!b)return;const s=BTN[b.id];if(!s||!locked(s))return;
  ev.preventDefault();ev.stopImmediatePropagation();stats.blockedKeys++;hint(s);}catch(e){fail(e);}}
 if(typeof window.addEventListener==='function'){window.addEventListener('keydown',onKey,true);for(const t of ['pointerdown','mousedown','touchstart','click'])window.addEventListener(t,onBtn,true);}
 
@@ -87,7 +82,7 @@ try{Object.defineProperty(Math,'hypot',{configurable:true,writable:true,enumerab
 const wrapG=(name,make)=>{try{const b=globalThis[name];if(typeof b!=='function'||b.__r663)return false;const f=make(b);f.__r663=true;globalThis[name]=f;return true;}catch(e){fail(e);return false;}};
 const casts=new Map();// 시전 번호 → 칸(W·E·R 지연 작업용)
 function install(){
- wrapG('special',b=>function(...a){if(locked('q')){stats.blockedCasts++;tapHint('q');return undefined;}const m=mult('q',rk('q'));return m===1?b.apply(this,a):scoped(m,b,this,a);});
+ wrapG('special',b=>function(...a){if(locked('q')){stats.blockedCasts++;return undefined;}const m=mult('q',rk('q'));return m===1?b.apply(this,a):scoped(m,b,this,a);});
  for(const name of ['moveActor','clearLine','blocked','findPath','killEnemy'])wrapG(name,b=>function(...a){susp++;try{return b.apply(this,a);}finally{susp--;}});
  // 피해: 본편 W·E·R 의 슬롯 배수(뒤 칸일수록 강함). 시전 신호는 source.storyWER·sourceSlot·sourceHero 로 안다
  wrapG('hitEnemy',b=>function(e,value,source,...r){susp++;try{try{if(source&&source.storyWER&&Number.isFinite(value)&&prefs.on&&solo()){const f=POWER[String(source.sourceSlot||'').toLowerCase()];if(f&&f!==1&&(!G()||source.sourceHero===G().hero)){value*=f;stats.powered++;}}}catch(x){fail(x);}return b.call(this,e,value,source,...r);}finally{susp--;}});
@@ -121,19 +116,14 @@ function nudge(p){try{if(!prefs.on||!solo()||!(Number(p.points)>0))return;if(win
  if(typeof toast==='function')toast('스킬 포인트 '+Math.floor(p.points)+'점 · P 키를 눌러 '+left.map(KR).join('·')+' 스킬을 배우세요 ('+left.map(x=>LEARN[x]).join('·')+'점)',3.4);}catch(e){fail(e);}}
 // __STORYWORLD_WER__.cast: 다른 겹이 위에 덮여도 늘 가장 바깥에서 거절(A키 오토·R103 확률 발동)
 function ensureCast(){const W=window.__STORYWORLD_WER__;if(!W||typeof W.cast!=='function'||W.__r663)return;const base=W.cast;
- window.__STORYWORLD_WER__=Object.freeze({...W,__r663:true,cast(slot,...a){try{const s=String(slot).toLowerCase();if(SLOTS.includes(s)&&locked(s)){stats.blockedCasts++;if(!a[0])tapHint(s);return false;}}catch(e){fail(e);}return base.call(this,slot,...a);}});}
+ window.__STORYWORLD_WER__=Object.freeze({...W,__r663:true,cast(slot,...a){try{const s=String(slot).toLowerCase();if(SLOTS.includes(s)&&locked(s)){stats.blockedCasts++;return false;}}catch(e){fail(e);}return base.call(this,slot,...a);}});}
 // HUD: 안 배운 칸의 단추(아이콘)는 숨기고, 배우는 순간 튀어나오는 연출 + 알림
-function css(){try{if(document.getElementById('r663Css'))return;const st=document.createElement('style');st.id='r663Css';st.textContent='.skill.r663hide,#touchActionsR100 button.r663hide{display:none!important}#touchActionsR100 button.r663pop{animation:r663pop .9s ease-out 1}@keyframes r663pop{0%{transform:scale(.15);opacity:0;box-shadow:0 0 0 rgba(255,214,130,0)}55%{transform:scale(1.32);opacity:1;box-shadow:0 0 24px 9px rgba(255,214,130,.85)}100%{transform:scale(1);opacity:1;box-shadow:0 0 0 rgba(255,214,130,0)}}.skill.r663pop{animation:r663pop .9s ease-out 1}';document.head.appendChild(st);}catch(_){}}
+function css(){try{if(document.getElementById('r663Css'))return;const st=document.createElement('style');st.id='r663Css';st.textContent='.skill.r663hide{display:none!important}@keyframes r663pop{0%{transform:scale(.15);opacity:0;box-shadow:0 0 0 rgba(255,214,130,0)}55%{transform:scale(1.32);opacity:1;box-shadow:0 0 24px 9px rgba(255,214,130,.85)}100%{transform:scale(1);opacity:1;box-shadow:0 0 0 rgba(255,214,130,0)}}.skill.r663pop{animation:r663pop .9s ease-out 1}';document.head.appendChild(st);}catch(_){}}
 const seen={};
-function touchQ(){try{return typeof document.querySelector==='function'?document.querySelector('#touchActionsR100 button[aria-label="기술"]'):null;}catch(_){return null;}}
-function pop(b){try{if(!b.classList)return;b.classList.remove('r663pop');void b.offsetWidth;b.classList.add('r663pop');if(typeof setTimeout==='function')setTimeout(()=>b.classList.remove('r663pop'),1200);}catch(_){}}
 function hud(){const ids={q:'specialBtn',w:'story-wer-w',e:'story-wer-e',r:'story-wer-r'};css();
- for(const s of SLOTS){const b=document.getElementById(ids[s]);const on=locked(s),was=seen[s];seen[s]=on;
-  /* R1404: 폰 오른쪽 아래 '기술'(Q) 동그라미(R100 #touchActionsR100)도 같은 규칙 — 전에는 안 배운 Q 도 보이고 눌러도 special() 이 조용히 막혀 아무 반응이 없었다 */
-  const tq=s==='q'?touchQ():null;if(tq&&tq.classList){tq.classList.toggle('r663hide',on);if(was===true&&!on)pop(tq);}
-  if(!b)continue;
+ for(const s of SLOTS){const b=document.getElementById(ids[s]);const on=locked(s),was=seen[s];seen[s]=on;if(!b)continue;
   if(b.classList)b.classList.toggle('r663hide',on);
-  if(was===true&&!on){stats.learned++;try{pop(b);}catch(_){}
+  if(was===true&&!on){stats.learned++;try{if(b.classList){b.classList.remove('r663pop');void b.offsetWidth;b.classList.add('r663pop');if(typeof setTimeout==='function')setTimeout(()=>b.classList.remove('r663pop'),1200);}}catch(_){}
    try{if(typeof toast==='function')toast(KR(s)+' 스킬 습득 · '+heroName(s,G()?.hero)+(s==='q'?'':' (피해 ×'+POWER[s]+' · 범위 ×'+RANGE[s]+' · 재사용 ×'+COOL[s]+')'),3);}catch(_){}}}}
 // ---- 시작 ------------------------------------------------------------------------------------------------
 function boot(){try{addDefs();install();}catch(e){fail(e);}}
