@@ -66,7 +66,7 @@ const DESC={
  "Symphony No. 6 in B minor 'Pathétique', Op. 74 - II. Allegro con grazia":'5/4박자로 절뚝이는 왈츠. 우아하지만 한 박이 모자란 듯 불안하다.',
  "Symphony No. 6 in B minor 'Pathétique', Op. 74 - III. Allegro molto vivace":'점점 격해지는 행진곡. 승리처럼 들리지만 끝은 비극으로 이어진다.',
  "Symphony No. 6 in B minor 'Pathétique', Op. 74 - IV. Finale: Adagio lamentoso":'느리게 끝나는 보기 드문 피날레. 탄식처럼 사그라들며 침묵으로 끝난다.',
- "Moments musicaux, D. 780 - Moment musical No. 3 in F minor (Allegro moderato)":'슈베르트가 세상을 떠난 해(1828)에 펴낸 짧은 피아노 소품. 가볍게 춤추듯 걷지만 F단조의 쓸쓸함이 묻어난다.'
+ "Moments musicaux, D. 780 - Moment musical No. 3 in F minor (Allegro moderato)":'슈베르트가 세상을 떠난 해에 펴낸 짧은 피아노 소품. 춤추듯 가볍지만 쓸쓸함이 묻어난다.'
 };
 let lastTitle='',lastKey='',pendingKey='',shownKey='',note=null,noteText='',noteAt=0;const NOTE_SEC=7;
 function showNote(text){try{if(!text)return;if(!note||!note.isConnected){note=document.createElement('div');note.id='r331BgmNote';

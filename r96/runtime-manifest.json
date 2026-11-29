@@ -62159,8 +62159,8 @@
     },
     {
       "path": "hud-bgm-hwando-w-r313.js",
-      "bytes": 16707,
-      "sha256": "c34e301350de8c88f191a2bf87449ca3420ea20f84d865e39264e10f1ca932bc"
+      "bytes": 16683,
+      "sha256": "4ce7205538a741ba8b4c186cc8d7d73c54d0c1f0940e60a957175acffdda4b09"
     },
     {
       "path": "hud-bossbar-r334.js",
@@ -64144,7 +64144,7 @@
     }
   ],
   "fileCount": 12828,
-  "totalBytes": 1669219972,
+  "totalBytes": 1669219948,
   "webHTMLSha256": "54941963b7d46519903b0a6428a215b5e3289f5557d6b7ebedec28ab16c2ee06",
   "largest": [
     {
