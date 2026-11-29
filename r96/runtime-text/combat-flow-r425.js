@@ -99,7 +99,7 @@ function wantHeadBar(e,ex){if(prefs.feetBars||ex||!(e?.hp>0))return false;if(e.b
 if(typeof drawEnemy==='function'){const base=drawEnemy;drawEnemy=function(e,...a){
  const rec=typeof ctx==='object'?ctx:null,cmds=Array.isArray(rec?.commands)?rec.commands:null;
  if(!e||!cmds||typeof project!=='function'){stats.skipped++;return base.apply(this,[e,...a]);}
- const ex=excluded(e),doSize=prefs.size&&!ex&&typeof rec.save==='function',teleOff=!prefs.tele,headBar=wantHeadBar(e,ex);
+ const ex=excluded(e),doSize=prefs.size&&!ex&&typeof rec.save==='function',teleOff=!prefs.tele||window.__STORYWORLD_TELEGRAPH_PLUS_R1398__?.quietEnemy?.(e)===true/* R1398-7: 일반·정예·소환 몹은 예고 표시 켬에서도 숨김(보스 전용 예고) */,headBar=wantHeadBar(e,ex);
  const t=T();if(t!==budgetT){budgetT=t;budget=4;}
  const s=stOf(e),q=project(e.x,e.y),fx=q.x,fy=q.y,st0=cmds.length;let r,sx=1,sy=1,k=1;
  if(doSize){const pk=punchK(s),kx=pk>0?s.kx*pk/.07:0;sx=sy=s.s;/* R532: 맞는 순간 가로로 늘고 세로로 눌리던 것(종이 느낌)을 빼고 밀림(kx)만 */rec.save();try{rec.translate(fx+kx,fy);rec.scale(sx,sy);rec.translate(-fx,-fy);r=base.apply(this,[e,...a]);}finally{rec.restore();}}

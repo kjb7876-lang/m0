@@ -15,6 +15,11 @@ OUT = RT / 'assets/r1399/bgm'
 INDEX = RT / 'assets/r308/bgm/index.json'
 ID = 'schubert-moment-3'
 MAP = 'restHando'
+# 초반부(사용자 2026-11-29 12:55Z "초반부에도 넣어 너무자주 반복되는곡사이"): 같은 곡이 줄지어 나오는 구간에 한 맵씩 섞는다.
+# dist00~dist06 은 R353 손질(죽음의 무도)과 그 검사가 정해 두어 건드리지 않고, 맘몬의 금고(ep1b06)는 Codex 작업이라 건드리지 않는다.
+EARLY = {'ep1a09': '주사실 — 병원 연습곡 Op.10-6 네 맵 연속 사이',
+         'ep1b02': '나태의 집 — 일곱 대죄 죽음의 무도 일곱 맵 연속의 첫머리, 늘어진 나른함에 가벼운 2/4박',
+         'ep1b05': '붉은 하이힐 — 색욕의 몽세, 하이힐 걸음 같은 춤곡 리듬으로 죽음의 무도 사이를 끊음'}
 SOURCE = 'https://imslp.org/wiki/Moments_musicaux,_D.780_(Schubert,_Franz)'
 SOURCE_FILE = 'https://s9.imslp.org/files/imglnks/usimg/4/41/IMSLP456646-PMLP02066-Schubert_Moment_musical_Nr3_f-Moll_Op94_D780.mp3'
 LIC = 'https://creativecommons.org/licenses/by/4.0/'
@@ -38,14 +43,17 @@ def main():
     src = pathlib.Path(sys.argv[1])
     raw = src.read_bytes()
     OUT.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory() as td:
-        w = pathlib.Path(td) / 'a.wav'
-        trim = 'silenceremove=start_periods=1:start_threshold=-50dB,areverse,silenceremove=start_periods=1:start_threshold=-50dB,areverse'
-        sh(['ffmpeg', '-y', '-loglevel', 'error', '-i', str(src), '-af', f'{trim},highshelf=f=6000:g=-3,aresample=44100', '-ac', '2', str(w)])
-        g = -18 - lufs(w); d = dur(w)
-        out = OUT / f'{ID}.ogg'
-        sh(['ffmpeg', '-y', '-loglevel', 'error', '-i', str(w), '-af', f'volume={g:.2f}dB,afade=t=in:d=0.15,afade=t=out:st={d - 2.5:.2f}:d=2.5,alimiter=limit=0.89',
-            '-c:a', 'libvorbis', '-b:a', '80k', '-ar', '44100', '-ac', '2', '-map_metadata', '-1', str(out)])
+    out = OUT / f'{ID}.ogg'
+    if out.exists() and '--reencode' not in sys.argv:
+        pass  # 이미 만든 ogg 는 그대로 둔다(vorbis 는 다시 만들 때마다 바이트가 달라진다)
+    else:
+      with tempfile.TemporaryDirectory() as td:
+          w = pathlib.Path(td) / 'a.wav'
+          trim = 'silenceremove=start_periods=1:start_threshold=-50dB,areverse,silenceremove=start_periods=1:start_threshold=-50dB,areverse'
+          sh(['ffmpeg', '-y', '-loglevel', 'error', '-i', str(src), '-af', f'{trim},highshelf=f=6000:g=-3,aresample=44100', '-ac', '2', str(w)])
+          g = -18 - lufs(w); d = dur(w)
+          sh(['ffmpeg', '-y', '-loglevel', 'error', '-i', str(w), '-af', f'volume={g:.2f}dB,afade=t=in:d=0.15,afade=t=out:st={d - 2.5:.2f}:d=2.5,alimiter=limit=0.89',
+              '-c:a', 'libvorbis', '-b:a', '80k', '-ar', '44100', '-ac', '2', '-map_metadata', '-1', str(out)])
     b = out.read_bytes()
     t = {
         'title': 'Moments musicaux, D. 780 - Moment musical No. 3 in F minor (Allegro moderato)', 'composer': 'Franz Schubert',
@@ -63,10 +71,12 @@ def main():
         'why': '제6부 쉼터 「잘못 이어진 기록」(restHando) — 두 사람의 성 절정(쇼팽 소나타 2번 피날레) 뒤 다음 이야기(파란불 아래의 사람들, 장송행진곡)로 가기 전 숨 돌리는 곳. 「악흥의 순간」이라는 제목처럼 짧게 끼어든 한순간이고, 가볍고 우아하지만 F단조로 조금 쓸쓸한 2/4박 옛 피아노 소품이라 오래된 기록을 다시 트는 듯한 쉼터에 맞는다.',
         'koTitle': '악흥의 순간 3번 D.780'}
     ix = json.loads(INDEX.read_text(encoding='utf-8'))
-    was = (ix.get('r1399') or {}).get('was') or {'maps': {MAP: ix['maps'][MAP]['track']}}
+    was = (ix.get('r1399') or {}).get('was') or {'maps': {}}
+    for z in [MAP, *EARLY]:
+        if z not in was['maps']: was['maps'][z] = ix['maps'][z]['track']
     ix['tracks'][ID] = t
-    ix['maps'][MAP]['track'] = ID
-    ix['r1399'] = {'rule': '슈베르트 악흥의 순간 3번은 제6부 쉼터 「잘못 이어진 기록」(restHando)에만. 두 사람의 성 탐색 맵(hando01·hando02)은 월광 그대로(맵 이동 때 교차 페이드). 에피소드 m9 곡 수 3(월광·소나타 2번 피날레·악흥의 순간).', 'was': was}
+    for z in [MAP, *EARLY]: ix['maps'][z]['track'] = ID
+    ix['r1399'] = {'rule': '슈베르트 악흥의 순간 3번: 제6부 쉼터 「잘못 이어진 기록」(restHando)과 초반부 ep1a09·ep1b02·ep1b05(같은 곡이 줄지어 나오는 병원·일곱 대죄 구간 사이). 다른 맵·에피소드 대표 곡은 그대로.', 'early': EARLY, 'was': was}
     INDEX.write_text(json.dumps(ix, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
     lines = ['# R1399 악흥의 순간 3번 BGM 크레딧', '',
              f"- 곡: Franz Schubert, Moments musicaux D. 780 — No. 3 in F minor (작곡 퍼블릭 도메인)",
@@ -75,7 +85,8 @@ def main():
              f"- 출처: {SOURCE} (IMSLP 파일 #456646, 원본 {SOURCE_FILE})",
              f"- 원본 sha256 {t['originalSha256']} · {t['originalBytes']} bytes · md5 {t['originalMd5']}",
              f"- 게임 파일: {t['path']} · sha256 {t['sha256']} · {t['bytes']} bytes · {t['durationSec']}초",
-             f"- 변경: {t['changes']}", f"- 쓰는 곳: {t['why']}", '',
+             f"- 변경: {t['changes']}", f"- 쓰는 곳: {t['why']}",
+             *[f"- 쓰는 곳(초반부): {z} {why}" for z, why in EARLY.items()], '',
              '## 쓰지 않은 후보 (2026-11-29 확인)', '',
              '| 후보 | 표시 라이선스 | 쓰지 않은 이유 |', '|---|---|---|',
              '| 아르투어 슈나벨 1937 (archive.org SchubertMomentsMusicaux1-6, parso-028ed93…) | "public domain" | 미국 MMA 상 1923~1946 녹음은 발행 뒤 100년 보호 → 2037년 말까지 보호 |',
