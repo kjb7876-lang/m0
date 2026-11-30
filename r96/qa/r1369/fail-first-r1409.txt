@@ -1,0 +1,2 @@
+# R1409 실패 먼저: main f4d7a321 코드로 새 단언 실행(첫 실패에서 멈춤)
+FAIL 그림자 손 시트는 이펙트: assets/r1214/shadow-rise12.webp null

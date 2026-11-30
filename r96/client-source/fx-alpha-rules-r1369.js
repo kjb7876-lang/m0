@@ -24,7 +24,8 @@ const fin=v=>typeof v==='number'&&Number.isFinite(v);const clamp=(v,a,b)=>Math.m
 const HIT_TYPES=new Set(['burst','slash','e568HeroImpact','r912hit','contactR61','regionalContactR58','hospitalBossContact14']);
 const BODY_TYPES=new Set(['playerHitR43','heroHit']);
 const SKIP_KINDS=new Set(['hero','enemy','prop','ground','exits','objective','projectile','contact']);
-const SHADOW=/(?:^|[^a-z])shadows?(?=[^a-z]|$)/;
+/* R1409: 발밑 그림자만. 'shadow-rise·hand·burst·seal' 같은 이펙트 시트 이름(R1214 그림자 손·R1241 그림자 폭발·봉인)은 빼지 않는다 */
+const SHADOW=/(?:^|[^a-z])shadows?(?=[^a-z]|$)(?!-(?:rise|hand|burst|seal))/;
 const EXCLUDE=/(?:^|[^a-z])(?:nav|portal|objective|label|weather|rain|snow|fog|mist|r113:layer)(?=[^a-z]|$)|(?:^|[^a-z0-9])r\d+:contact:/;
 const FXPATH=/(?:^|\/)(?:fx|vfx|pixelfx|effects?|skills?|auras?[-\w]*)\/|r100\/sig-|(?:slash|burst|impact|aura|ring|cut|hit|spark|flame|blast|crescent)[-_.\w]*\.(?:webp|png)/;
 const ACTOR_FX=/(?:^|\/)(?:fx|vfx|pixelfx|effects?|auras?[-\w]*)\/|r100\/sig-|(?:^|\/)r1357\/|status-overlay/;
