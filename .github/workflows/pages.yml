@@ -193,6 +193,8 @@ jobs:
         run: node r96/qa/r1400/rewind-cpu-check.cjs
       - name: R1403 3D mob attack tell pose beats hit flinch CPU check
         run: node r96/qa/r1403/tele-priority-check.cjs
+      - name: R1407 phone action panel hides unlearned Q W E R buttons CPU check
+        run: node r96/qa/r1407/r1407-cpu-check.cjs
       - name: Fable perf (ink wash, local light, perf-r97 allocations) regression CPU check
         run: node r96/qa/perf-fable/regression.cjs
       - name: R105 narrative blueprints, markers, 777 sections and static props
