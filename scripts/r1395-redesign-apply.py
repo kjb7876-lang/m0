@@ -305,7 +305,9 @@ def check(im, n, fl=False):
 # 8차(14:04Z) 099 100 · 9차(15:03Z) 107 · 10차(16:15Z) 116 119 · 그 전(04:30~06:00Z) 121 124 131 132 139 140 142 144 146 150 154 159 161 162 166 170
 # 옆 대기가 낮고 넓은 땅 몹(슬라임·늑대 r2): 대기를 몸 키 기준(vis)에 넣으면 중앙값이 옆모습 키로 떨어져 표가 무너짐(088 보류와 같은 까닭) → 걷기만으로 vis
 STAND_WALK_ONLY = {'099', '100', '085'}
-QA_OFF = {'176'}  # 176 r3 QA 8.65(몸 작고 공격 변화 안 보임) → Dots 재요청. 11-30 r3 161 062 064 068 070 071 063 072 는 게임 화면 QA 통과. 맘몬 지역(ep1b06·06b) 073·072 는 사용자 11-30 13:20Z 결정 카드 '맘몬 지역도 적용'
+QA_OFF = set()  # 176 r3 QA 8.65(몸 작고 공격 변화 안 보임) → r4(feedback-35) + VIS_SCALE. 11-30 r3 161 062 064 068 070 071 063 072 는 게임 화면 QA 통과. 맘몬 지역(ep1b06·06b) 073·072 는 사용자 11-30 13:20Z 결정 카드 '맘몬 지역도 적용'
+# 게임 화면에서 몸이 작게 읽히는 몹(QA): 표 vis 를 줄여 화면 크기를 키운다(176 시간수문장 44: QA 11-30 '다른 수문장의 약 2/3' → ×1.18)
+VIS_SCALE = {'176': 0.85}
 QA_PENDING = set()  # 아직 게임 화면 QA 전
 
 def main():
@@ -340,6 +342,7 @@ def main():
                 dst = os.path.join(ROOT, 'r96', 'runtime-text', rel); os.makedirs(os.path.dirname(dst), exist_ok=True)
                 im.save(dst, 'WEBP', quality=88, method=6)
         stand = sorted(b for b in stand if b > 0); M['vis'] = stand[len(stand) // 2] if stand else 340
+        if num in VIS_SCALE: M['vis'] = round(M['vis'] * VIS_SCALE[num])  # 화면 크기는 엔진 옛 그림 키 ÷ vis 로 정해짐 → vis 를 낮추면 화면에서 그만큼 커짐
         R['vis'] = M['vis']
         if num in FLOAT: hov.sort(); M['float'] = 1; M['hover'] = R['hover'] = hov[len(hov) // 2] if hov else 0
         if not R['errors']:
