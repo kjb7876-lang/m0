@@ -1,0 +1,35 @@
+// R1410 HF 보스·중간보스 3D 3종 CPU 검사(SW-R1354G 변경15 공격 v2, QA 3D 심사 9.0 통과 11-30).
+//  ① 새 오버레이 mob-3d-hf-r1410.js: runtime-text 사본 같음, index.html 태그 1개(R1382 바로 뒤), verify 목록, 표 3종·보스 표시, 따로 설정 줄 없음, 기본 꺼짐.
+//  ② R1396 키 하나: 끄면(기본) 3종 2D·오버레이 비활성, 켜면 3종 3D·오버레이 활성, 불면귀 마을 잠금 2D, webdriver(키 없음)는 예전 값(비활성).
+//  ③ 새 GLB 3종: SHA-256 고정, 스킨 1개 이상, 오버레이가 고르는 클립(idle·walk|float·attack·hit·death), 3MB 이하.
+//  ④ 동작 중 늘어남: R1339 stretch-check 통과.
+const fs=require('fs'),path=require('path'),assert=require('assert'),cp=require('child_process'),crypto=require('crypto'),vm=require('vm');
+const R=path.join(__dirname,'..','..'),ROOT=path.join(R,'..'),RT=path.join(R,'runtime-text'),CS=path.join(R,'client-source');let n=0;const ok=(c,m)=>{assert(c,m);n++;console.log('ok',m);};
+const F='mob-3d-hf-r1410.js',src=fs.readFileSync(path.join(CS,F),'utf8');
+ok(fs.existsSync(path.join(RT,F))&&fs.readFileSync(path.join(RT,F),'utf8')===src,'runtime-text 사본 같음');
+const html=fs.readFileSync(path.join(RT,'index.html'),'utf8');
+ok((html.match(/<script src="\.\/mob-3d-hf-r1410\.js"><\/script>/g)||[]).length===1&&/<script src="\.\/mob-3d-r1382\.js"><\/script>\n<script src="\.\/mob-3d-hf-r1410\.js"><\/script>/.test(html),'index.html 태그 1개, R1382 바로 뒤');
+ok(html.indexOf('"./mob-3d-hf-r1410.js"')<html.indexOf('"./mob3d-master-r1396.js"'),'R1396 앞');
+ok(fs.readFileSync(path.join(ROOT,'scripts','verify-r96-public.py'),'utf8').includes("'mob-3d-hf-r1410.js'"),'verify 목록');
+for(const [k,name] of [['gate72','교만의 잔향 · 제72문'],['computeCore','생체부트로더 연산핵'],['fallenKnight','타락천사 기사']])ok(src.includes(k+":['assets/r1410/")&&src.includes("'"+name+"',true]"),'표 '+k+' '+name+' 보스 표시');
+ok(/^let on=false;/m.test(src)&&/storyworld\.r1410\.boss3d/.test(src),'기본 꺼짐');
+ok(!/showSettings=function/.test(src),'따로 설정 줄 없음(R1396 키 하나)');
+ok(/__STORYWORLD_MOB_DIM_R1385__\?\.active\?\.\('r1410',false\)/.test(src)&&/__STORYWORLD_MOB_DIM_R1385__\?\.use\?\.\('r1410',kid,/.test(src),'R1385/R1396 판정에 r1410 태그로 물음');
+// ② R1396 판정
+function load({webdriver=false,zone='ep1b01',ls={}}={}){const win={};const store=Object.assign({},ls);const room={id:zone,layer:'STORY'};
+ const ctx={window:win,navigator:{webdriver},location:{search:''},localStorage:{getItem:k=>k in store?store[k]:null,setItem:(k,v)=>{store[k]=String(v);}},room,console};win.window=win;
+ for(const f of ['mob-3d-zone-r1326.js','mob-dim-rule-r1385.js','mob-scope-r1389.js','mob3d-master-r1396.js'])vm.runInNewContext(fs.readFileSync(path.join(CS,f),'utf8'),ctx);return win.__STORYWORLD_MOB_DIM_R1385__;}
+const K=['gate72','computeCore','fallenKnight'];
+{const D=load();ok(K.every(k=>D.use('r1410',k,true)===false)&&D.active('r1410',false)===false,'기본(끔) 3종 2D·비활성');}
+for(const z of ['ep1b01','ep1b09','last301']){const D=load({zone:z,ls:{'storyworld.r1396.mob3d':'on'}});ok(K.every(k=>D.use('r1410',k,false)===true)&&D.active('r1410',false)===true,'켬 '+z+' 3종 3D·활성');}
+{const D=load({zone:'last302',ls:{'storyworld.r1396.mob3d':'on'}});ok(D.use('r1410','fallenKnight',false)===false&&D.active('r1410',false)===false,'불면귀 마을 잠금 2D');}
+{const D=load({webdriver:true});ok(D.active('r1410',false)===false&&D.use('r1410','gate72',false)===false,'webdriver 예전 값(비활성)');}
+// ③ GLB
+const SHA={'assets/r1410/l301-boss-fallen-knight.glb':'f45afe44044524816211dde1ed1d714dd8c3bb8dac3ea9eb2c81c0525ca8ad57','assets/r1410/mb-ep1b01-gate72.glb':'87ede52735d6bb5f71781485ab4665f7dd19ca6875a92465e24c0986240cd9ce','assets/r1410/mb-ep1b09-compute-core.glb':'cb614c7e767ed891875661df1f5950fdda055c6ac9ee7f26133c30a88b007a5c'};
+function glb(f){const b=fs.readFileSync(f);assert.strictEqual(b.readUInt32LE(0),0x46546c67);const j=JSON.parse(b.slice(20,20+b.readUInt32LE(12)).toString('utf8'));return {b,anims:(j.animations||[]).map(a=>a.name),skins:(j.skins||[]).length};}
+for(const [p,h] of Object.entries(SHA)){ok(src.includes("'"+p+"'"),p+' 오버레이가 가리킴');const g=glb(path.join(RT,p));ok(crypto.createHash('sha256').update(g.b).digest('hex')===h,p+' SHA-256');ok(g.skins>=1&&g.b.length<=3e6,p+' 스킨·3MB 이하');
+ for(const re of [/^idle$/i,/^(walk|float)$/i,/^attack/i,/^hit$/i,/^death$/i])ok(g.anims.some(a=>re.test(a)),p+' 클립 '+re);}
+// ④ 늘어남
+const out=cp.execFileSync(process.execPath,[path.join(R,'qa','r1339','stretch-check.mjs'),...Object.keys(SHA).map(p=>path.join(RT,p))],{encoding:'utf8'});process.stdout.write(out);
+ok(!/FAIL/.test(out),'늘어남 검사 3종 통과');
+console.log('R1410 cpu-check PASS',n);

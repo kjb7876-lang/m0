@@ -16,7 +16,7 @@ const base=window.__STORYWORLD_MOB_DIM_R1385__,zoneApi=window.__STORYWORLD_MOB3D
 if(!base)return;
 const REV='R1396-mob3d-master-2',KEY='storyworld.r1396.mob3d';
 const LOCK2D=new Set(['u204','u205','last302','last303']);
-const EXTRA={'r1315:glutton':'3d','r1382:wrathEar':'3d','r1382:slothMan':'3d','r1338:balrog':'3d'};
+const EXTRA={'r1315:glutton':'3d','r1382:wrathEar':'3d','r1382:slothMan':'3d','r1338:balrog':'3d','r1410:gate72':'3d','r1410:computeCore':'3d','r1410:fallenKnight':'3d'};// R1410: QA 3D 9 넘은 HF 보스·중간보스 3종(11-30)
 let mode='off',explicit=false;
 try{if(navigator.webdriver)mode='legacy';}catch(_){}
 try{const v=localStorage.getItem(KEY);if(v==='on'||v==='off'){mode=v;explicit=true;}}catch(_){}
