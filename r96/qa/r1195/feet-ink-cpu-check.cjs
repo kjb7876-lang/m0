@@ -72,6 +72,10 @@ ok(API.classify(mk(),W,H)===null,'빈 칸 null');ok(API.classify(new Uint8Array(
  sb2.localStorage.setItem('storyworld.r1195.feetInk','0');vm.runInContext('drawEnemy({id:3,hp:5,x:3,y:4})',sb2);ok(draws.length===n1,'끄기 설정이면 안 그림');
  sb2.localStorage.setItem('storyworld.r1195.feetInk','1');
  ok(A2.inspect().stats.analysed===1,'같은 칸은 한 번만 읽음(캐시)');
+ // R1395p: 새 방향 2D 표(R1377 full: Dots 시트가 모든 동작을 그림)가 그릴 몹은 엔진 옛 그림의 잘림으로 덮지 않는다 — 옛 그림(r198 M045 잘린 바닥)을 보고 새 슬라임 시트 위에 몸보다 넓은 먹 연기를 깔던 것(099 QA)
+ sb2.__STORYWORLD_MOB_DIR_ART_R1377__={full:e=>e.nativeId==='newsheet'};
+ {const n2=draws.length;vm.runInContext('drawEnemy({id:4,hp:5,x:3,y:4,nativeId:"newsheet"})',sb2);ok(draws.length===n2,'R1377 full 표 몹은 옛 그림 잘림으로 덮지 않음');
+  vm.runInContext('drawEnemy({id:5,hp:5,x:3,y:4,nativeId:"oldart"})',sb2);ok(draws.length>n2,'표 없는 몹은 그대로 덮음');}
 }
 // ---- 먹빛 톤 ----
 {const d=new Uint8ClampedArray([255,255,255,255, 0,0,0,255, 120,200,90,0]);API.inkTone(d);ok(d[0]<=80&&d[0]>=50&&d[4]===12&&d[8]===120,'먹빛 톤: 흰색→옅은 먹, 검정→짙은 먹, 투명 픽셀은 그대로 '+[...d].join(','));}
