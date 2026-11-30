@@ -144,11 +144,13 @@ function bodyOf(C,n0){let best=null,bs=0;for(let i=n0;i<C.length;i++){const q=C[
  if(FX1234.test(srcOf(q))||(q.owner&&q.owner.kind&&q.owner.kind!=='enemy'))continue;
  const P=q.points,ar=Math.abs((P[1][0]-P[0][0])*(P[3][1]-P[0][1])-(P[1][1]-P[0][1])*(P[3][0]-P[0][0]));if(!(ar>0))continue;
  const s=ar*(q.spatialRole==='body'?100:1);if(s>bs){bs=s;best=q;}}return best;}
+// R1395p: R1377 방향 2D 표가 full(Dots 시트가 대기·걷기·공격을 모두 그림)인 몹은 엔진 옛 그림이 그 뒤에 새 시트로 바뀌므로 옛 그림의 잘림을 덮지 않는다(099 슬라임 위 먹 연기)
+const newSheet=e=>{try{const A=window.__STORYWORLD_MOB_DIR_ART_R1377__;return !!(A&&typeof A.full==='function'&&A.full(e));}catch(_){return false;}};
 let depth=0;
 function wrap(base){const w=function(e,...a){if(depth>0)return base.call(this,e,...a);depth++;try{return inner.call(this,e,a);}finally{depth--;}};
  const inner=function(e,a){const C=(typeof ctx!=='undefined'&&ctx&&Array.isArray(ctx.commands))?ctx.commands:null,n0=C?C.length:0;
   const r=base.call(this,e,...a);
-  try{if(C&&e&&e.hp>0&&!e.hidden&&on()&&C.length>n0){const c=bodyOf(C,n0);
+  try{if(C&&e&&e.hp>0&&!e.hidden&&on()&&C.length>n0&&!newSheet(e)){const c=bodyOf(C,n0);
     if(c){if(c.mutable){stats.skippedMutable++;}else{const v=verdict(c),kk=kindOf(e);
      // 잘린 칸을 한 번 본 몹 종류는 그 뒤 모든 모션에서 계속 덮는다(모션 사이 일관성).
      //  아래(발) 잘림이 있던 몹 → 발밑 안개를 모든 모션에서. 옆 잘림만 있던 몹 → 옆 안개만(그 칸에서 차오르고 옅어짐).
