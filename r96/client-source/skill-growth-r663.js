@@ -123,14 +123,18 @@ function nudge(p){try{if(!prefs.on||!solo()||!(Number(p.points)>0))return;if(win
 function ensureCast(){const W=window.__STORYWORLD_WER__;if(!W||typeof W.cast!=='function'||W.__r663)return;const base=W.cast;
  window.__STORYWORLD_WER__=Object.freeze({...W,__r663:true,cast(slot,...a){try{const s=String(slot).toLowerCase();if(SLOTS.includes(s)&&locked(s)){stats.blockedCasts++;if(!a[0])tapHint(s);return false;}}catch(e){fail(e);}return base.call(this,slot,...a);}});}
 // HUD: 안 배운 칸의 단추(아이콘)는 숨기고, 배우는 순간 튀어나오는 연출 + 알림
-function css(){try{if(document.getElementById('r663Css'))return;const st=document.createElement('style');st.id='r663Css';st.textContent='.skill.r663hide,#touchActionsR100 button.r663hide{display:none!important}#touchActionsR100 button.r663pop{animation:r663pop .9s ease-out 1}@keyframes r663pop{0%{transform:scale(.15);opacity:0;box-shadow:0 0 0 rgba(255,214,130,0)}55%{transform:scale(1.32);opacity:1;box-shadow:0 0 24px 9px rgba(255,214,130,.85)}100%{transform:scale(1);opacity:1;box-shadow:0 0 0 rgba(255,214,130,0)}}.skill.r663pop{animation:r663pop .9s ease-out 1}';document.head.appendChild(st);}catch(_){}}
+function css(){try{if(document.getElementById('r663Css'))return;const st=document.createElement('style');st.id='r663Css';st.textContent='.skill.r663hide,#touchActionsR100 button.r663hide,#mobileActionsR63 button.r663hide{display:none!important}#touchActionsR100 button.r663pop{animation:r663pop .9s ease-out 1}#mobileActionsR63 button.r663pop{animation:r663pop .9s ease-out 1}@keyframes r663pop{0%{transform:scale(.15);opacity:0;box-shadow:0 0 0 rgba(255,214,130,0)}55%{transform:scale(1.32);opacity:1;box-shadow:0 0 24px 9px rgba(255,214,130,.85)}100%{transform:scale(1);opacity:1;box-shadow:0 0 0 rgba(255,214,130,0)}}.skill.r663pop{animation:r663pop .9s ease-out 1}';document.head.appendChild(st);}catch(_){}}
 const seen={};
 function touchQ(){try{return typeof document.querySelector==='function'?document.querySelector('#touchActionsR100 button[aria-label="기술"]'):null;}catch(_){return null;}}
+/* R1407: 폰 행동 패널(R63 #mobileActionsR63)의 '고유 기술'(Q)·W·E·R 단추도 안 배우면 숨김(사용자 11-30 "숨겨"). 기본 공격·회피·공명·EGO·기본 실검무는 그대로. */
+function panelBtns(s){try{if(typeof document.querySelectorAll!=='function')return [];const want=s==='q'?'고유 기술':String(window.__STORYWORLD_WER__?.defs?.[G()?.hero]?.[s]?.[0]||s.toUpperCase());
+ return Array.from(document.querySelectorAll('#mobileActionsR63 button')||[]).filter(b=>String(b.getAttribute?.('aria-label')||b.textContent||'').trim()===want);}catch(_){return [];}}
 function pop(b){try{if(!b.classList)return;b.classList.remove('r663pop');void b.offsetWidth;b.classList.add('r663pop');if(typeof setTimeout==='function')setTimeout(()=>b.classList.remove('r663pop'),1200);}catch(_){}}
 function hud(){const ids={q:'specialBtn',w:'story-wer-w',e:'story-wer-e',r:'story-wer-r'};css();
  for(const s of SLOTS){const b=document.getElementById(ids[s]);const on=locked(s),was=seen[s];seen[s]=on;
   /* R1404: 폰 오른쪽 아래 '기술'(Q) 동그라미(R100 #touchActionsR100)도 같은 규칙 — 전에는 안 배운 Q 도 보이고 눌러도 special() 이 조용히 막혀 아무 반응이 없었다 */
   const tq=s==='q'?touchQ():null;if(tq&&tq.classList){tq.classList.toggle('r663hide',on);if(was===true&&!on)pop(tq);}
+  for(const pb of panelBtns(s))if(pb.classList){pb.classList.toggle('r663hide',on);if(was===true&&!on)pop(pb);}
   if(!b)continue;
   if(b.classList)b.classList.toggle('r663hide',on);
   if(was===true&&!on){stats.learned++;try{pop(b);}catch(_){}
