@@ -243,7 +243,7 @@ FIX = {('006', 'atk_down'): shrink([3, 4]),
        ('106', 'idle_side'): lift(36), ('129', 'idle_side'): lift(36), ('145', 'idle_side'): lift(36), ('143', 'idle_side'): lift(36), ('158', 'idle_side'): lift(36), ('167', 'idle_side'): lift(36), ('148', 'idle_side'): lift(36), ('120', 'idle_side'): lift(36), ('120', 'hit_side'): lift(36),
        ('165', 'idle_side'): lift(36), ('048', 'idle_side'): (lambda im: shrink(list(range(4)), 1.15)(lift(36)(im))), ('175', 'idle_side'): lift(36), ('178', 'idle_side'): lift(36), ('147', 'idle_side'): lift(36), ('101', 'idle_side'): shrink(list(range(4)), 1.13),
        **{('154', k): shrink(list(range(n)), 1.04, 452) for k, n in NEED.items()},
-       **{('063', k): shrink(list(range(n)), 1.10, 452) for k, n in NEED.items()},  # r2 234 → 약 257(부유)
+       **{('063', k): shrink(list(range(n)), 1.10, 452) for k, n in NEED.items()},  # r2 234 → 약 257(부유) — r2 는 QA 재심사 8.65(뱀 형상 안 읽힘)로 보류
        **{('069', k): shrink(list(range(n)), 1.10, 452) for k, n in NEED.items()},  # r2 236 → 약 260(부유)
        **{('052', k): shrink(list(range(n)), 1.06) for k, n in NEED.items()},  # r2 땅형 247 → 약 262  # 시간수문장 27 r2 246 → 약 256(부유라 몸 아래 끝 기준)
        ('172', 'idle_side'): lift(36),  # 시간수문장 42 r2 개성판(Y자 등불) 옆 대기 +36px 호환판(11-30)
@@ -289,7 +289,7 @@ def check(im, n, fl=False):
 # 8차(14:04Z) 099 100 · 9차(15:03Z) 107 · 10차(16:15Z) 116 119 · 그 전(04:30~06:00Z) 121 124 131 132 139 140 142 144 146 150 154 159 161 162 166 170
 # 옆 대기가 낮고 넓은 땅 몹(슬라임·늑대 r2): 대기를 몸 키 기준(vis)에 넣으면 중앙값이 옆모습 키로 떨어져 표가 무너짐(088 보류와 같은 까닭) → 걷기만으로 vis
 STAND_WALK_ONLY = {'099', '100', '085'}
-QA_OFF = set('176 062 064 068 070 071 072 161 073'.split())  # 073 맘몬 지역(ep1b06): QA 8.75 통과지만 사용자 승인 전 보류
+QA_OFF = set('176 062 064 068 070 071 072 161 073 063'.split())  # 073 맘몬 지역(ep1b06): QA 8.75 통과지만 사용자 승인 전 보류
 QA_PENDING = set()  # 아직 게임 화면 QA 전
 
 def main():

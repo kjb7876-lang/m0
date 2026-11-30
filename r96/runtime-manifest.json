@@ -21803,36 +21803,6 @@
       "sha256": "cf091861c68382727fc82b955b989cf49ed1eab4b90096e672aabd1eedaaf845"
     },
     {
-      "path": "assets/r1395/063-ep1b03-long-snake-shadow/atk_down6.webp",
-      "bytes": 142072,
-      "sha256": "1719e9e0e4f20a2ee0ff19dba71b1133bb49cf939feb1c80fdbd919a01373467"
-    },
-    {
-      "path": "assets/r1395/063-ep1b03-long-snake-shadow/atk_side6.webp",
-      "bytes": 154478,
-      "sha256": "ddd9f2fada088a50110cc00f4d28ce762c0aa64a1e9663f7b1f4c98b9f7de9e2"
-    },
-    {
-      "path": "assets/r1395/063-ep1b03-long-snake-shadow/atk_up6.webp",
-      "bytes": 147196,
-      "sha256": "1c956fdd6b3dc07227592da545b9bc56d74142f5838688ceadddaff4b8a7b303"
-    },
-    {
-      "path": "assets/r1395/063-ep1b03-long-snake-shadow/walk_down4.webp",
-      "bytes": 81308,
-      "sha256": "1c5cb18272c85fd35ad41f883c64b23177d3978ab54ad185c847126eb5e68a4c"
-    },
-    {
-      "path": "assets/r1395/063-ep1b03-long-snake-shadow/walk_side6.webp",
-      "bytes": 137932,
-      "sha256": "85f7a5b08626bd80b164dda91eaa8017bd4635db5f510a98e42f17e2e536c4c2"
-    },
-    {
-      "path": "assets/r1395/063-ep1b03-long-snake-shadow/walk_up4.webp",
-      "bytes": 82306,
-      "sha256": "1e5328256108db0e40ddf69cf41816c12f5c0352dacfe48d7cf75f0cfa474215"
-    },
-    {
       "path": "assets/r1395/065-ep1b03-lament-phantom/atk_down6.webp",
       "bytes": 120584,
       "sha256": "ecdf650ee13fbcb2ed9fa5bae201a30111f81f24c9f0893c35245f692976a131"
@@ -67359,8 +67329,8 @@
     },
     {
       "path": "mob-2d-r1395-data.js",
-      "bytes": 143790,
-      "sha256": "1c8c38c0f0736448a80050df898c0144a98e6bf72aff9150cc4cf4f08ce65116"
+      "bytes": 142894,
+      "sha256": "c1391331218d09d595df3fe6c1192409c597fbf15d8589808487167ca2ea4830"
     },
     {
       "path": "mob-3d-death-r1336.js",
@@ -69003,8 +68973,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 13800,
-  "totalBytes": 1805174998,
+  "fileCount": 13794,
+  "totalBytes": 1804428810,
   "webHTMLSha256": "988514612f824e6001157920be705f6b33ee91cfc528db8a9790c0c2068fc82a",
   "largest": [
     {
