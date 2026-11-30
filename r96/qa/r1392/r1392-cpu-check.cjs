@@ -17,7 +17,7 @@ for(const k of A.keys){const D=T.enemies[k],[nid,zone]=k.split('@');
  const is90=!!D.r1390,tag=is90?D.r1390:D.r1392,dir=is90?'assets/r1390/':'assets/r1392/';
  ok(is90?(/^h10[1-3]-[a-z0-9]+@hando0[1-3]$/.test(k)&&zone==='hando0'+nid[3]):(/^c10[1-6]-[a-z0-9]+@cult0[1-6]$/.test(k)&&zone==='cult0'+nid[3]),'① zone key '+k);
  ok(D.full===1&&D.anyRef===1&&D.cell===512&&D.foot===488&&D.cx===256&&D.vis>150&&D.vis<470&&/^\d{2}$/.test(tag)&&(!D.float||Object.values(D.sheets).every(S=>S.feet.every(v=>v===488))),'① metrics '+k);
- for(const [s,nn] of Object.entries(need)){const S=D.sheets[s];ok(S&&S.n===nn&&S.path.startsWith(dir),'① sheet '+k+' '+s);ok(fs.existsSync(path.join(R,'runtime-text',S.path)),'① asset '+S.path);
+ for(const [s,nn0] of Object.entries(need)){const S=D.sheets[s];/* R1392d: Dots 부유 r3(04·21) 위·아래 걷기는 6칸 — 런타임은 S.n 을 그대로 쓴다 */const nn=S&&/^walk_(up|down)$/.test(s)&&S.n===6?6:nn0;ok(S&&S.n===nn&&S.path.startsWith(dir),'① sheet '+k+' '+s);ok(fs.existsSync(path.join(R,'runtime-text',S.path)),'① asset '+S.path);
   ok(Array.isArray(S.feet)&&S.feet.length===nn&&S.feet.every(v=>v>=484&&v<=492),'① feet '+k+' '+s+' '+S.feet);}
  ok(!/guard|halo|aura|shield|veil|cloak|hurt|glow|flash|spark/.test(Object.values(D.sheets).map(S=>S.path).join(' ')),'① slug free of R1369 fx words '+k);
  ok(new RegExp('\\b'+nid.replace('-','\\-')+'\\b').test(gameData),'③ engine id exists '+nid);
