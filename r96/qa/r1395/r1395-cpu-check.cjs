@@ -76,6 +76,10 @@ for(const left of [false,true]){// ①②
  const W=c.__STORYWORLD_MOB_DIR_ART_R1377__.wants;const [k0]=A.keys,[nid,zone]=k0.split('@');
  run(c,`room.id=${JSON.stringify(zone)}`);ok(W({id:nid+'#1',nativeId:nid,x:3,y:3,hp:9}),'applies in its zone');
  run(c,"room.id='zz-other'");ok(!W({id:nid+'#1',nativeId:nid,x:3,y:3,hp:9}),'not in another zone');
+ /* R1395m 114 환수검 모조체(h103-s1@hando03)는 own: 같은 지역 이름 맞춤(R1408)으로 다른 id(교단·6부 h103-c1 등)에 번지지 않는다 — 6부 R1392 ③ 과 같은 뜻 */
+ {const D=t['h103-s1@hando03'];if(D){ok(D.own===1,'114 own flag');run(c,"room.id='hando03'");
+  ok(W({id:'h#1',nativeId:'h103-s1',name:'환수검 모조체 우두머리',x:3,y:3,hp:9}),'114 applies on its own id');
+  ok(!W({id:'h#2',nativeId:'h103-c1',name:'환수검 모조체',x:3,y:3,hp:9}),'114 not spread by name to other id h103-c1');}}
  const html=rd('runtime-text/index.html'),a=html.indexOf('<script src="./samong-art-r1394-data.js">'),b=html.indexOf('<script src="./mob-2d-r1395-data.js">'),m=html.indexOf('<script src="./murder-boss-walk-r1367.js">');
  ok(a>0&&b>a&&m>b,'tag: R1394 data → R1395 data → R1367');
  ok(rd('../scripts/verify-r96-public.py').includes("'mob-2d-r1395-data.js'"),'public verify list');

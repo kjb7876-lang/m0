@@ -22683,6 +22683,66 @@
       "sha256": "061ff9b307cd8f60d1ba8d2d96928346cb098109ed340eb1e595cda0af1b293d"
     },
     {
+      "path": "assets/r1395/113-hando02-nameless-sword-trace/atk_down6.webp",
+      "bytes": 127582,
+      "sha256": "e5f313575f0c3643ca1c3ac22764639f860978d4bd96164f477f1bcf53fa83ac"
+    },
+    {
+      "path": "assets/r1395/113-hando02-nameless-sword-trace/atk_side6.webp",
+      "bytes": 111238,
+      "sha256": "866f5c82f0f9464e4505400e28959e07e034be291eed48ec2e6c1329b9470dc0"
+    },
+    {
+      "path": "assets/r1395/113-hando02-nameless-sword-trace/atk_up6.webp",
+      "bytes": 122452,
+      "sha256": "91683887465ae7e7e9da0543a8a8ef2f6a3ac105bc8a16f1298fad5ebcd50444"
+    },
+    {
+      "path": "assets/r1395/113-hando02-nameless-sword-trace/walk_down4.webp",
+      "bytes": 64062,
+      "sha256": "5bf12996bcdc7f003f17dcf8ef736ac612a12fed93c3156462c9c2c19f4a9a2b"
+    },
+    {
+      "path": "assets/r1395/113-hando02-nameless-sword-trace/walk_side6.webp",
+      "bytes": 91412,
+      "sha256": "4f6f0c676c23a1090c9da021deba8bda85870f45659694973317e2d5ed8594be"
+    },
+    {
+      "path": "assets/r1395/113-hando02-nameless-sword-trace/walk_up4.webp",
+      "bytes": 65050,
+      "sha256": "413ec25ee7e6fe71b6fb833e84d91154d016bd0a08ab76c215ac88412e2fb7c2"
+    },
+    {
+      "path": "assets/r1395/114-hando03-spirit-sword-replica/atk_down6.webp",
+      "bytes": 244380,
+      "sha256": "6bd233bca5e3e0828a3ac9ef4d6775d95ce2ce7579241bd5db52f577df865c33"
+    },
+    {
+      "path": "assets/r1395/114-hando03-spirit-sword-replica/atk_side6.webp",
+      "bytes": 139132,
+      "sha256": "66c9ddee1a2a522fbe8245d0837e6f3dc7b42de7d9a1835293916384afd96668"
+    },
+    {
+      "path": "assets/r1395/114-hando03-spirit-sword-replica/atk_up6.webp",
+      "bytes": 184766,
+      "sha256": "75549dc8f48fb8a66002a54d3d879aa21eddc5e69f6a6377a49216ca629acc96"
+    },
+    {
+      "path": "assets/r1395/114-hando03-spirit-sword-replica/walk_down4.webp",
+      "bytes": 160800,
+      "sha256": "9e699436dd9429a2dd89372fd10300dd81802bcb0d3023b728f61fffde6e5404"
+    },
+    {
+      "path": "assets/r1395/114-hando03-spirit-sword-replica/walk_side6.webp",
+      "bytes": 131636,
+      "sha256": "78187de70eba9c750b4248557f3ae2e36405e9b1188a4ef7f5d3c3afa447f140"
+    },
+    {
+      "path": "assets/r1395/114-hando03-spirit-sword-replica/walk_up4.webp",
+      "bytes": 111022,
+      "sha256": "97b2fda14abe781edd76de77904ef61710d47bab915a5e1f895b5c82ed5d43ec"
+    },
+    {
       "path": "assets/r1395/115-murder01-rain-crosswalk-echo-1/atk_down6.webp",
       "bytes": 137666,
       "sha256": "d1cb2693f84b2e855c47c37ce038dbabf708f2450e25ff64619ca4621a0130dc"
@@ -22711,6 +22771,36 @@
       "path": "assets/r1395/115-murder01-rain-crosswalk-echo-1/walk_up4.webp",
       "bytes": 59820,
       "sha256": "f5dc5233d3803e3076ae6e21332f8cdc6c5fbad06da9eace78445f8f04ffe12f"
+    },
+    {
+      "path": "assets/r1395/116-murder02-erased-cctv-echo-1/atk_down6.webp",
+      "bytes": 108372,
+      "sha256": "05197ac25692f1516f24df4aa6e547a26586cc8fb3e69b593bde78184dfd59c7"
+    },
+    {
+      "path": "assets/r1395/116-murder02-erased-cctv-echo-1/atk_side6.webp",
+      "bytes": 130792,
+      "sha256": "889c6d4f241d2eea785f56836c3c174c60d9d8e1e15c3530f1f026cbc76abd3c"
+    },
+    {
+      "path": "assets/r1395/116-murder02-erased-cctv-echo-1/atk_up6.webp",
+      "bytes": 102462,
+      "sha256": "36aba35b94bc435a3290f93ea98feb01dcb74583ce5e7155b03e3a483f99c9c5"
+    },
+    {
+      "path": "assets/r1395/116-murder02-erased-cctv-echo-1/walk_down4.webp",
+      "bytes": 63892,
+      "sha256": "3433be09c006dccee5976302294cef3396040ee716238c5ae8726b2a7fc7a00d"
+    },
+    {
+      "path": "assets/r1395/116-murder02-erased-cctv-echo-1/walk_side6.webp",
+      "bytes": 120794,
+      "sha256": "fa239dc11115396581980d67ebbbd0e157d622aff248896eb516e2a6fcdcfe88"
+    },
+    {
+      "path": "assets/r1395/116-murder02-erased-cctv-echo-1/walk_up4.webp",
+      "bytes": 61910,
+      "sha256": "bcb67901c1c7ab862ed0f5415104c717d5885b770ba323773e403d908437f8f1"
     },
     {
       "path": "assets/r1395/117-murder04-vacancy-mark-remnant/atk_down6.webp",
@@ -22781,6 +22871,36 @@
       "path": "assets/r1395/118-murder04-unsubmitted-sentence/walk_up4.webp",
       "bytes": 69102,
       "sha256": "b5c5eae6adf475db3652ab9a8d25efff1a76ef5cfb26bb25364f638a1ff651de"
+    },
+    {
+      "path": "assets/r1395/119-murder04-concealed-record-link/atk_down6.webp",
+      "bytes": 218564,
+      "sha256": "aa15a6fd60fa7a3c93eb7d6641d93c78df8bc298f555f2b4835863a0128f42da"
+    },
+    {
+      "path": "assets/r1395/119-murder04-concealed-record-link/atk_side6.webp",
+      "bytes": 200712,
+      "sha256": "4f5f96da01e2b9487d407ef2c4e9bbbf4d77a8a2ddd016fd0752cd99a78ea6ea"
+    },
+    {
+      "path": "assets/r1395/119-murder04-concealed-record-link/atk_up6.webp",
+      "bytes": 130450,
+      "sha256": "19f4ec5851004aa0d77a817d619d926ab0ef192aa238aa77a907f3734ffc36d4"
+    },
+    {
+      "path": "assets/r1395/119-murder04-concealed-record-link/walk_down4.webp",
+      "bytes": 139996,
+      "sha256": "449dd2d519ed65140e15c03c70d66cf830df6e81f6e7837b8b3fc54af9599aab"
+    },
+    {
+      "path": "assets/r1395/119-murder04-concealed-record-link/walk_side6.webp",
+      "bytes": 179894,
+      "sha256": "272b20245236d24a4f1c318aab46662b2413a82bf53fac265e61a8fd722cf583"
+    },
+    {
+      "path": "assets/r1395/119-murder04-concealed-record-link/walk_up4.webp",
+      "bytes": 92180,
+      "sha256": "8bffe5d7793053257974b4c7cdc0ac6f5d43f197d93372d65f9ade9c80b85b9f"
     },
     {
       "path": "assets/r1395/120-murder03-rooftop-memory-echo-1/atk_down6.webp",
@@ -23981,6 +24101,11 @@
       "path": "assets/r1395/172-kair10-time-gatekeeper-42/atk_up6.webp",
       "bytes": 114070,
       "sha256": "d91fbbac28fb4e582f429086ebaa3d9c6a4a8a8ea1cd56a07304790392b52992"
+    },
+    {
+      "path": "assets/r1395/172-kair10-time-gatekeeper-42/idle_side4.webp",
+      "bytes": 92450,
+      "sha256": "c5e6183ca5efa76a97d5207dc5157470691cfde7b5f07b788bb12bc2492e9c7d"
     },
     {
       "path": "assets/r1395/172-kair10-time-gatekeeper-42/walk_down4.webp",
@@ -66209,8 +66334,8 @@
     },
     {
       "path": "mob-2d-r1395-data.js",
-      "bytes": 107788,
-      "sha256": "9a5977a775bfd87c338e07d961a4260e0ccde9e4ce38a79dbe62c673020bccd9"
+      "bytes": 111625,
+      "sha256": "2c063c795feed2646252afb7f7ed792da2dbac9f003e1af128034e17256d53e3"
     },
     {
       "path": "mob-3d-death-r1336.js",
@@ -66349,8 +66474,8 @@
     },
     {
       "path": "mob-dir-art-r1377.js",
-      "bytes": 22468,
-      "sha256": "4134a7102f123f364256ec4ca22d85fb5f94feaf5ef3a984b09ad1c3bcf60474"
+      "bytes": 22551,
+      "sha256": "f13867d8aa80f6766ba46600e2fd063faa376d9ffdc6552601e85447df066f0d"
     },
     {
       "path": "mob-dots-motion-r1349.js",
@@ -67853,8 +67978,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 13570,
-  "totalBytes": 1777669861,
+  "fileCount": 13595,
+  "totalBytes": 1780869781,
   "webHTMLSha256": "988514612f824e6001157920be705f6b33ee91cfc528db8a9790c0c2068fc82a",
   "largest": [
     {
