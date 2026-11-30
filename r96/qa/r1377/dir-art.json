@@ -855,6 +855,18 @@
     "walk_up": {
      "path": "assets/r1377/u204-mid-u204/walk_up4.webp",
      "n": 4
+    },
+    "walk_side": {
+     "path": "assets/r1377/u204-mid-u204/walk_side4.webp",
+     "n": 4
+    },
+    "atk_side": {
+     "path": "assets/r1377/u204-mid-u204/atk_side4.webp",
+     "n": 4
+    },
+    "idle_side": {
+     "path": "assets/r1377/u204-mid-u204/idle_side4.webp",
+     "n": 4
     }
    },
    "vis": 394
@@ -883,6 +895,11 @@
     "walk_up": {
      "path": "assets/r1377/mb-kair01-v31231-kair01/walk_up4.webp",
      "n": 4
+    },
+    "idle_side": {
+     "path": "assets/r1377/mb-kair01-v31231-kair01/idle_side4.webp",
+     "n": 4,
+     "vis": 408
     }
    },
    "vis": 375
