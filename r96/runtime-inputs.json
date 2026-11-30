@@ -12766,7 +12766,32 @@
     "assets/r1395/147-kair07-time-gatekeeper-21/idle_side4.webp",
     "assets/r1395/165-kair09-time-gatekeeper-36/idle_side4.webp",
     "assets/r1395/175-kair02-time-gatekeeper-43/idle_side4.webp",
-    "assets/r1395/178-kair02-time-gatekeeper-46/idle_side4.webp"
+    "assets/r1395/178-kair02-time-gatekeeper-46/idle_side4.webp",
+    "assets/r1395/113-hando02-nameless-sword-trace/atk_down6.webp",
+    "assets/r1395/113-hando02-nameless-sword-trace/atk_side6.webp",
+    "assets/r1395/113-hando02-nameless-sword-trace/atk_up6.webp",
+    "assets/r1395/113-hando02-nameless-sword-trace/walk_down4.webp",
+    "assets/r1395/113-hando02-nameless-sword-trace/walk_side6.webp",
+    "assets/r1395/113-hando02-nameless-sword-trace/walk_up4.webp",
+    "assets/r1395/114-hando03-spirit-sword-replica/atk_down6.webp",
+    "assets/r1395/114-hando03-spirit-sword-replica/atk_side6.webp",
+    "assets/r1395/114-hando03-spirit-sword-replica/atk_up6.webp",
+    "assets/r1395/114-hando03-spirit-sword-replica/walk_down4.webp",
+    "assets/r1395/114-hando03-spirit-sword-replica/walk_side6.webp",
+    "assets/r1395/114-hando03-spirit-sword-replica/walk_up4.webp",
+    "assets/r1395/116-murder02-erased-cctv-echo-1/atk_down6.webp",
+    "assets/r1395/116-murder02-erased-cctv-echo-1/atk_side6.webp",
+    "assets/r1395/116-murder02-erased-cctv-echo-1/atk_up6.webp",
+    "assets/r1395/116-murder02-erased-cctv-echo-1/walk_down4.webp",
+    "assets/r1395/116-murder02-erased-cctv-echo-1/walk_side6.webp",
+    "assets/r1395/116-murder02-erased-cctv-echo-1/walk_up4.webp",
+    "assets/r1395/119-murder04-concealed-record-link/atk_down6.webp",
+    "assets/r1395/119-murder04-concealed-record-link/atk_side6.webp",
+    "assets/r1395/119-murder04-concealed-record-link/atk_up6.webp",
+    "assets/r1395/119-murder04-concealed-record-link/walk_down4.webp",
+    "assets/r1395/119-murder04-concealed-record-link/walk_side6.webp",
+    "assets/r1395/119-murder04-concealed-record-link/walk_up4.webp",
+    "assets/r1395/172-kair10-time-gatekeeper-42/idle_side4.webp"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -13841,5 +13866,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "291714dd00d8034a32e4b40d3293185705fa4c6d1c951de4acdd4e215fd6d9f5"
+  "runtimeManifestSHA256": "d73a9652d5982daac6ada73a73af1fcc7897c49245b8acd4b5d1008589413afe"
 }
