@@ -1,0 +1,5 @@
+const fs=require('fs');global.window={};for(const f of ["mob-dir-art-r1377-data.js","mob-2d-r1392-data.js","mob-2d-r1395-data.js","samong-art-r1394-data.js"])require(require("path").join(__dirname,"../../client-source/")+f);
+const E=window.__STORYWORLD_MOB_DIR_ART_R1377_DATA__.enemies;const byN={},byG={};for(const [k,v] of Object.entries(E)){const nid=k.split('@')[0];(byN[nid]=byN[nid]||[]).push(k);if(v.game||v.name)(byG[v.game||v.name]=byG[v.game||v.name]||[]).push(k);}
+for(const L of fs.readFileSync(process.argv[2],'utf8').trim().split('\n')){const r=JSON.parse(L);for(const o of Object.values(r.seen)){const top=Object.entries(o.src).sort((a,b)=>b[1]-a[1])[0];const nf=o.newN/Math.max(1,Object.values(o.src).reduce((a,b)=>a+b,0));
+ const cand=(byN[o.nid]||[]).filter(k=>E[k].full);const gm=Object.keys(byG).filter(g=>o.name.includes(g)&&byG[g].some(k=>E[k].full));
+ let tag='';if(o.wants&&nf<.5)tag='WANTS-OLD';else if(!o.wants&&(cand.length||gm.length))tag='MISS?';if(tag)console.log(tag,r.room,o.name,o.nid,'new%',(nf*100|0),top?top[0].slice(-50):'-','cand',cand.join(' '),'g',gm.join('/'));}}
