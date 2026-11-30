@@ -17,7 +17,7 @@ NEED = {'walk_side': 6, 'atk_side': 6, 'walk_up': 4, 'atk_up': 6, 'walk_down': 4
 OPT = {'idle_side': 4, 'hit_side': 3}
 # 변경3·4 [부유](11-29): 다리 없이 떠 있는 몹 — 아래 자락이 발 줄(488) 위 30~40px 에서 끝나고 접촉 그림자만 발 줄에.
 #  칸 아래 끝을 발로 잡으면 땅에 붙고 위아래 출렁임도 지워지므로 표 발은 발 줄 그대로(feet=488), 떠 있는 높이(hover)는 검사·기록만.
-FLOAT = {'032', '038', '039', '121', '122', '123', '124', '125', '126', '127', '128', '129', '130', '131', '132', '133', '134', '135'} | {str(i) for i in range(136, 181)} | {'048', '051', '054', '058', '059', '060', '062', '064', '065', '066', '068', '063', '069', '070', '071', '074', '076', '077', '087', '089', '091', '095', '096', '097', '104', '105', '106', '107', '110', '111', '057', '115', '116', '118', '120'}
+FLOAT = {'032', '038', '039', '121', '122', '123', '124', '125', '126', '127', '128', '129', '130', '131', '132', '133', '134', '135'} | {str(i) for i in range(136, 181)} | {'048', '051', '054', '058', '059', '060', '062', '064', '065', '066', '068', '063', '069', '070', '071', '074', '076', '077', '087', '089', '091', '095', '096', '097', '104', '105', '106', '107', '110', '111', '112', '113', '114', '119', '057', '115', '116', '118', '120'}
 MOBS = {
     '001': ('violet-sword-pursuer-angel', 'mb-dist01', 'dist01', '보라검천사'),
     '004': ('echo-of-pride-gate72', 'mb-ep1b01', 'ep1b01', '교만의 잔향 · 제72문'),
@@ -171,12 +171,15 @@ MOBS = {
     '116': ('murder02-erased-cctv-echo-1', 'murder04-e2', 'murder02', '지워진 CCTV 기록의 잔향 1'),  # [부유] B8
     '117': ('murder04-vacancy-mark-remnant', 'murder04-e1', 'murder04', '공실 표기 잔재'),  # [다리] B8
     '118': ('murder04-unsubmitted-sentence', 'murder04-e2', 'murder04', '제출되지 못한 문장'),  # [부유] B8
-    '119': ('murder04-concealed-record-link', 'murder04-e3', 'murder04', '은폐기록 연결체'),  # [다리] B8
+    '119': ('murder04-concealed-record-link', 'murder04-e3', 'murder04', '은폐기록 연결체'),  # [부유] B8 r2 장부·서류철(11-30, r1 은 다리)
     '120': ('murder03-rooftop-memory-echo-1', 'murder04-e2', 'murder03', '옥상으로 돌아온 기억 잔향 1'),  # [부유] B8
     '041': ('blue-signal-wrong-way-witness', 'mb-murder01', 'murder01', '파란불 역주행 목격자'),
     '042': ('vacancy-ledger-night-auditor', 'mb-murder02', 'murder02', '공실장부 당직감사'),
     '043': ('sealing-testimony-causality-core', 'murder04-mid', 'murder04', '진술 봉쇄 인과핵'),
     '045': ('rooftop-causality-custodian', 'mb-murder03', 'murder03', '옥상 인과보관인'),
+    '112': ('hando02-collapse-line-sentry', 'h102-s1', 'hando02', '붕괴선 파수병'),  # [부유] B112 (G107 과 별개)
+    '113': ('hando02-nameless-sword-trace', 'h102-t1', 'hando02', '무명 검흔'),  # [부유] B113
+    '114': ('hando03-spirit-sword-replica', 'h103-s1', 'hando03', '환수검 모조체'),  # [부유] B114 배경 정리 r2, mb-hando03·G109 에는 안 붙임
     '040': ('ego-stealing-nightmare-king', 'h103-boss', 'hando03', 'EGO 강탈 악몽왕'),  # QA 새 9.10 > 옛 R1377 8.85 → 교체(옛 시트는 그대로 둠)
     '044': ('blue-executor', 'blue-executor', 'murder03', '파란불'),  # QA 새 9.10 > 옛 R1377 8.60 → 교체(옛 시트는 그대로 둠)
     # '181': ('balrog-gatekeeper-of-hell', 'dist06-boss', 'dist06', '발록'),  # QA 새 8.90 < 옛 R1377 9.00 → 옛 유지(칼 불빛 약함, Dots r2)
@@ -189,6 +192,8 @@ ALSO = {'052': ['dist03-g1@dist03', 'dist03-sp1@dist03', 'dist03-g1@ep1a09b'], '
 
 # 같은 nativeId 를 다른 몹(태엽 수집자·가짜 자비 수집가 등)이 같은 지역에서 같이 쓰는 곳 → 게임 이름 줄기(main R1392 entry() 의 R.game)로만 그린다.
 # 11-29 u201·u202 실측: u201-e1/e2/e3·u202-e1 에 '태엽 수집자', u202-e1 에 '가짜 자비 수집가'·'기계화 망각거미 2~4' 가 섞여 있다.
+# 이름 맞춤으로 번지지 않는 표(R1392 ③: 6부 h103-c1 '환수검 모조체' 는 그림 없음)
+OWN = {'114'}
 GAME = {'087': '전쟁기억 정찰드론', '088': '전쟁기계사냥개', '089': '참호 공명기사', '090': '기계화 망각거미 1', '104': '최초명령 훈련파동', '057': '중독의 폐허핵'}
 
 def shrink(cells, k=.9, ay=None):  # ay: 세로 기준(기본 발 줄). 부유 몹 확대는 몸 아래 끝 근처를 기준으로 해야 떠 있는 높이가 안 커진다
@@ -226,7 +231,7 @@ FIX = {('006', 'atk_down'): shrink([3, 4]),
        **{('084', k): shrink(list(range(n)), 1.18) for k, n in NEED.items()},  # 설원 잠복 보행기(낮은 여섯 다리) 몸 키 217 → 약 256
        **{('088', k): shrink(list(range(n)), 1.06) for k, n in NEED.items()},  # 전쟁기계사냥개 248 → 약 263
        **{('090', k): shrink(list(range(n)), 1.13) for k, n in NEED.items()},  # 기계화 망각거미 227 → 약 257
-       **{('099', k): shrink(list(range(n)), 1.21) for k, n in NEED.items()},  # 중립초원 슬라임 212 → 약 256(표 하한 250)
+       **{('099', k): shrink(list(range(n)), 1.36) for k, n in {**NEED, 'idle_side': 4}.items()},  # r2(11-30) 몸 키 걷기 중앙 ~170 → 약 252(아래 공격 물보라 끝 몇 px 잘림)
        **{('101', k): shrink(list(range(n)), 1.13) for k, n in NEED.items()},  # 장미이슬 슬라임 226 → 약 255
        **{('118', k): shrink(list(range(n)), 1.05, 452) for k, n in NEED.items()},  # 제출되지 못한 문장 247 → 약 259(부유라 몸 아래 끝 근처 기준)
        ('128', 'idle_side'): lift(36), ('138', 'idle_side'): lift(36), ('160', 'idle_side'): lift(36),
@@ -237,6 +242,7 @@ FIX = {('006', 'atk_down'): shrink([3, 4]),
        ('095', 'idle_side'): lift(36), ('095', 'hit_side'): lift(36), ('059', 'idle_side'): (lambda im: shrink(list(range(4)), 1.25, 452)(lift(36)(im))),
        ('106', 'idle_side'): lift(36), ('129', 'idle_side'): lift(36), ('145', 'idle_side'): lift(36), ('143', 'idle_side'): lift(36), ('158', 'idle_side'): lift(36), ('167', 'idle_side'): lift(36), ('148', 'idle_side'): lift(36), ('120', 'idle_side'): lift(36), ('120', 'hit_side'): lift(36),
        ('165', 'idle_side'): lift(36), ('048', 'idle_side'): (lambda im: shrink(list(range(4)), 1.15)(lift(36)(im))), ('175', 'idle_side'): lift(36), ('178', 'idle_side'): lift(36), ('147', 'idle_side'): lift(36), ('101', 'idle_side'): shrink(list(range(4)), 1.13),
+       ('172', 'idle_side'): lift(36),  # 시간수문장 42 r2 개성판(Y자 등불) 옆 대기 +36px 호환판(11-30)
         # Dots R1377 B89·B90·B91·B93·B94·B97·B98·B100 옆 대기. 부유는 +36px 호환판 → lift, 다리형 101 은 걷기·공격과 같은 배율, 053 그대로, 088 은 옆모습 대기가 낮아 vis 262→212 로 떨어져 보류. B96(084) 새 그림 없음
         # Dots R1377 B69·B71·B73·B74·B75·B77·B79·B87 옆 대기(부유 +36px 호환판). B82(050)·B83(108)은 다리형이라 그대로, B70(107)·B88(150)은 QA 미달 몹이라 안 씀
         # Dots R1377 B51·B52·B55·B59·B60·B64·B66 옆 대기(+36px 호환판). B61(C172)은 r1 원판에서 그려 사용자 선호 r2 와 달라 넣지 않음
@@ -277,7 +283,9 @@ def check(im, n, fl=False):
 # 게임 화면 QA(7분야, 일반 몹 8.7 문턱) 미달 → 공개 패치에서 뺀다(Dots r2 가 오면 다시 심사). --qa-passed 로 돌릴 때만 적용.
 # 5차(09:30Z) 173 174 176 179 060 062 064 068 · 6차(12:19Z) 052 063 069 070 071 072 073 079 · 7차(13:13Z) 083 085 086 091 092 096
 # 8차(14:04Z) 099 100 · 9차(15:03Z) 107 · 10차(16:15Z) 116 119 · 그 전(04:30~06:00Z) 121 124 131 132 139 140 142 144 146 150 154 159 161 162 166 170
-QA_OFF = set('173 174 176 179 060 062 064 068 052 063 069 070 071 072 073 079 083 085 086 091 092 096 099 100 107 116 119 '
+# 옆 대기가 낮고 넓은 땅 몹(슬라임·늑대 r2): 대기를 몸 키 기준(vis)에 넣으면 중앙값이 옆모습 키로 떨어져 표가 무너짐(088 보류와 같은 까닭) → 걷기만으로 vis
+STAND_WALK_ONLY = {'099', '100'}
+QA_OFF = set('173 174 176 179 060 062 064 068 052 063 069 070 071 072 073 079 083 085 099 107 '
              '121 124 131 132 139 140 142 144 146 150 154 159 161 162 166 170'.split())
 QA_PENDING = set()  # 아직 게임 화면 QA 전
 
@@ -298,13 +306,14 @@ def main():
         hov = []
         M = {'name': name, 'r1395': num, 'full': 1, 'anyRef': 1, 'idle': [], 'block': [], 'cell': CELL, 'foot': FOOT, 'cx': CX, 'sheets': {}}; stand = []
         if num in GAME: M['game'] = GAME[num]
+        if num in OWN: M['own'] = 1  # R1408 같은 지역 이름 맞춤으로 다른 엔진 id 에 번지지 않게(제 id 에만)
         elif '046' <= num <= '120': M['game'] = re.sub(r'\s*\d+$', '', name)  # B 묶음: 같은 지역 같은 nativeId 에 '유리 망령'·'분노의 사냥개'·'태엽 수집자' 등이 섞여 있음(11-29 census 17곳) → 이름 줄기로만
         for key, n in {**NEED, **{k: int(NAME.search(os.path.basename(sheets[k])).group(4)) for k in OPT if k in sheets}}.items():  # 선택 시트는 파일 이름의 칸 수(R1377 B25 hit_side4)
             p = sheets[key]; im = Image.open(p).convert('RGBA')
             if (num, key) in FIX: im = FIX[(num, key)](im)
             errs, feet, bodies = check(im, n, num in FLOAT); hov += [FOOT - b for b in check.bots]; R['errors'] += [f'{key}: {e}' for e in errs]
             R['sheets'][key] = {'src': os.path.basename(p), 'sha256': hashlib.sha256(open(p, 'rb').read()).hexdigest(), 'feet': feet, 'body': bodies}
-            if key.split('_')[0] in ('idle', 'walk', 'hit'): stand += bodies
+            if key.split('_')[0] in (('walk',) if num in STAND_WALK_ONLY else ('idle', 'walk', 'hit')): stand += bodies
             rel = f'assets/r1395/{num}-{slug}/{key}{n}.webp'; M['sheets'][key] = {'path': rel, 'n': n, 'feet': feet}
             if apply:
                 dst = os.path.join(ROOT, 'r96', 'runtime-text', rel); os.makedirs(os.path.dirname(dst), exist_ok=True)

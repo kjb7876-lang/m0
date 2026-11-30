@@ -166,6 +166,16 @@ const FAR=[2000,2000,2010,2010];
  // 몸 위 낱말 없는 영웅·몹 주인 이펙트 그림은 예전처럼 건드리지 않음(R1369c 가 범위를 넓히지 않음)
  for(const sp of ['assets/vfx/heroes/gunner-q.webp','assets/vfx/bosses/v312/b01-slam.webp','assets/final42-r88/effects/090/fx.png'])
   ok(L.A.classify(img('hero','hero:1',sp,1,FAR))===null,'낱말 없는 영웅 주인 그림은 그대로: '+sp,L.A.classify(img('hero','hero:1',sp,1,FAR)));}
+// R1409 회귀(11-30 QA g113: 6부 hando02 '무명 검흔' 그림자 손): R1210 'shadow' 공격의 땅에서 솟는 손(r1214/shadow-rise12)·손 예고(shadow-hand-warning8)가
+//  그림 이름의 shadow 때문에 '발밑 그림자'로 잘못 빠져 알파 1 로 몹 몸을 거의 다 가렸다. 이펙트 시트는 규칙을 받고, 진짜 발밑 그림자는 계속 뺀다.
+{const fx={type:'r1210-fx',age:0};
+ for(const sp of ['assets/r1214/shadow-rise12.webp','assets/r1214/shadow-hand-warning8.webp'])
+  {const L=load();const c=img('effect','r1210-enemy-ranged',sp,1,FAR,{r1369fx:fx});ok(L.A.classify(c)!==null,'그림자 손 시트는 이펙트: '+sp,L.A.classify(c));}
+ {const L=load({game:{room:{enemies:[{id:'m1',x:0,y:0,hp:10,radius:.4}]},player:{x:50,y:50,hp:100,visible:true}}});
+  const hand=img('effect','r1210-enemy-ranged','assets/r1214/shadow-rise12.webp',1,[440,220,520,320],{r1369fx:fx});// 몹 몸 전체 덮음
+  const {out}=run(L,[hand]);ok(al(out[0])<=.5*.8+1e-6,'몹 몸을 덮은 그림자 손은 옅게(기타 .5 × 가림 배율)',al(out[0]));}
+ for(const [id,sp] of [['r329:shadow:r523:hando02:12:25:0','assets/r1020/x1020-gbed-n.webp'],['enemy-shadow','assets/fx/shadow.png'],['r1:shadow-blob','assets/fx/shadow-blob.webp'],['prop:1','assets/props/shadow_ellipse.png']])
+  {const L=load();ok(L.A.classify(img('effect',id,sp,1,FAR))===null,'발밑 그림자는 계속 뺌: '+id+' '+sp,L.A.classify(img('effect',id,sp,1,FAR)));}}
 // 같은 명령 배열을 두 번 그려도 한 번만(엔진이 frame 재사용)
 {const L=load();const c=[img('effect','r101:aura-back:hero','assets/r100/fx-c1-ground-ring.webp',1,FAR),img('hazard','r1229:meteor:4','assets/r1229/meteor-impact.webp',1,FAR)];
  L.scene.render(c);const n1=c.length,a1=al(c[0]);L.scene.render(c);ok(c.length===n1&&near(al(c[0]),a1),'두 번 그려도 한 번만 처리',[n1,c.length]);}

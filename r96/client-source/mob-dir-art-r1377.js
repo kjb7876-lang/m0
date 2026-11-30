@@ -27,7 +27,7 @@ function smName(e){if(!String(e?.id||'').startsWith('sm103:'))return '';return S
    id 표의 game 이 이름과 안 맞으면 버리기만 하던 것 → 그 지역('<id>@<지역>') full 표 가운데 game 줄기가 이름에 든 것(긴 이름 먼저). 다른 지역·game 없는 표로는 번지지 않는다 */
 let NIDX=null,NN=-1;
 function nameIdx(D){const ks=Object.keys(D);if(NIDX&&NN===ks.length)return NIDX;NIDX=new Map();NN=ks.length;
- for(const k of ks){const v=D[k],at=k.indexOf('@');if(at<=0||!v||!v.full)continue;const g=String(v.game||'').trim();if(g.length<2)continue;const z=k.slice(at+1);let L=NIDX.get(z);if(!L)NIDX.set(z,L=[]);L.push([g,v]);}
+ for(const k of ks){const v=D[k],at=k.indexOf('@');if(at<=0||!v||!v.full||v.own)continue;/* R1395m own: 제 엔진 id 에만(이름 맞춤으로 번지지 않음) */const g=String(v.game||'').trim();if(g.length<2)continue;const z=k.slice(at+1);let L=NIDX.get(z);if(!L)NIDX.set(z,L=[]);L.push([g,v]);}
  for(const L of NIDX.values())L.sort((a,b)=>b[0].length-a[0].length);return NIDX;}
 function byName(D,z,nm){const L=z&&nm?nameIdx(D).get(z):null;if(!L)return null;for(const [g,v] of L)if(nm.includes(g))return v;return null;}
 function entry(e){if(!prefs.on||!e||!(e.hp>0)||e.persona||e.disabled)return null;const D=DATA(),n=smName(e);if(n&&D['@samong:'+n])return D['@samong:'+n];const id=String(e.nativeId||''),z=typeof room!=='undefined'&&room?.id?String(room.id):'',nm=String(e.name||'');
