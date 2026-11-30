@@ -231,7 +231,7 @@ FIX = {('006', 'atk_down'): shrink([3, 4]),
        **{('084', k): shrink(list(range(n)), 1.18) for k, n in NEED.items()},  # 설원 잠복 보행기(낮은 여섯 다리) 몸 키 217 → 약 256
        **{('088', k): shrink(list(range(n)), 1.06) for k, n in NEED.items()},  # 전쟁기계사냥개 248 → 약 263
        **{('090', k): shrink(list(range(n)), 1.13) for k, n in NEED.items()},  # 기계화 망각거미 227 → 약 257
-       **{('099', k): shrink(list(range(n)), 1.36) for k, n in {**NEED, 'idle_side': 4}.items()},  # r2(11-30) 몸 키 걷기 중앙 ~170 → 약 252(아래 공격 물보라 끝 몇 px 잘림)
+       **{('099', k): shrink(list(range(n)), 1.35) for k, n in {**NEED, 'idle_side': 4}.items()},  # r3(11-30) 걷기 몸 키 중앙 ~195 → 약 253(위·아래 공격 4·5칸 물보라 끝 좌우 ~25px 잘림)
        **{('101', k): shrink(list(range(n)), 1.13) for k, n in NEED.items()},  # 장미이슬 슬라임 226 → 약 255
        **{('118', k): shrink(list(range(n)), 1.05, 452) for k, n in NEED.items()},  # 제출되지 못한 문장 247 → 약 259(부유라 몸 아래 끝 근처 기준)
        ('128', 'idle_side'): lift(36), ('138', 'idle_side'): lift(36), ('160', 'idle_side'): lift(36),
@@ -242,6 +242,7 @@ FIX = {('006', 'atk_down'): shrink([3, 4]),
        ('095', 'idle_side'): lift(36), ('095', 'hit_side'): lift(36), ('059', 'idle_side'): (lambda im: shrink(list(range(4)), 1.25, 452)(lift(36)(im))),
        ('106', 'idle_side'): lift(36), ('129', 'idle_side'): lift(36), ('145', 'idle_side'): lift(36), ('143', 'idle_side'): lift(36), ('158', 'idle_side'): lift(36), ('167', 'idle_side'): lift(36), ('148', 'idle_side'): lift(36), ('120', 'idle_side'): lift(36), ('120', 'hit_side'): lift(36),
        ('165', 'idle_side'): lift(36), ('048', 'idle_side'): (lambda im: shrink(list(range(4)), 1.15)(lift(36)(im))), ('175', 'idle_side'): lift(36), ('178', 'idle_side'): lift(36), ('147', 'idle_side'): lift(36), ('101', 'idle_side'): shrink(list(range(4)), 1.13),
+       **{('154', k): shrink(list(range(n)), 1.04, 452) for k, n in NEED.items()},  # 시간수문장 27 r2 246 → 약 256(부유라 몸 아래 끝 기준)
        ('172', 'idle_side'): lift(36),  # 시간수문장 42 r2 개성판(Y자 등불) 옆 대기 +36px 호환판(11-30)
         # Dots R1377 B89·B90·B91·B93·B94·B97·B98·B100 옆 대기. 부유는 +36px 호환판 → lift, 다리형 101 은 걷기·공격과 같은 배율, 053 그대로, 088 은 옆모습 대기가 낮아 vis 262→212 로 떨어져 보류. B96(084) 새 그림 없음
         # Dots R1377 B69·B71·B73·B74·B75·B77·B79·B87 옆 대기(부유 +36px 호환판). B82(050)·B83(108)은 다리형이라 그대로, B70(107)·B88(150)은 QA 미달 몹이라 안 씀
@@ -284,9 +285,9 @@ def check(im, n, fl=False):
 # 5차(09:30Z) 173 174 176 179 060 062 064 068 · 6차(12:19Z) 052 063 069 070 071 072 073 079 · 7차(13:13Z) 083 085 086 091 092 096
 # 8차(14:04Z) 099 100 · 9차(15:03Z) 107 · 10차(16:15Z) 116 119 · 그 전(04:30~06:00Z) 121 124 131 132 139 140 142 144 146 150 154 159 161 162 166 170
 # 옆 대기가 낮고 넓은 땅 몹(슬라임·늑대 r2): 대기를 몸 키 기준(vis)에 넣으면 중앙값이 옆모습 키로 떨어져 표가 무너짐(088 보류와 같은 까닭) → 걷기만으로 vis
-STAND_WALK_ONLY = {'099', '100'}
-QA_OFF = set('173 174 176 179 060 062 064 068 052 063 069 070 071 072 073 079 083 085 099 107 '
-             '121 124 131 132 139 140 142 144 146 150 154 159 161 162 166 170'.split())
+STAND_WALK_ONLY = {'099', '100', '085'}
+QA_OFF = set('173 174 176 179 060 062 064 068 052 063 069 070 071 072 073 079 083 '
+             '124 131 144 146 150 159 161 162 166 170'.split())
 QA_PENDING = set()  # 아직 게임 화면 QA 전
 
 def main():
@@ -306,8 +307,8 @@ def main():
         hov = []
         M = {'name': name, 'r1395': num, 'full': 1, 'anyRef': 1, 'idle': [], 'block': [], 'cell': CELL, 'foot': FOOT, 'cx': CX, 'sheets': {}}; stand = []
         if num in GAME: M['game'] = GAME[num]
-        if num in OWN: M['own'] = 1  # R1408 같은 지역 이름 맞춤으로 다른 엔진 id 에 번지지 않게(제 id 에만)
         elif '046' <= num <= '120': M['game'] = re.sub(r'\s*\d+$', '', name)  # B 묶음: 같은 지역 같은 nativeId 에 '유리 망령'·'분노의 사냥개'·'태엽 수집자' 등이 섞여 있음(11-29 census 17곳) → 이름 줄기로만
+        if num in OWN: M['own'] = 1  # R1408 같은 지역 이름 맞춤으로 다른 엔진 id 에 번지지 않게(제 id 에만)
         for key, n in {**NEED, **{k: int(NAME.search(os.path.basename(sheets[k])).group(4)) for k in OPT if k in sheets}}.items():  # 선택 시트는 파일 이름의 칸 수(R1377 B25 hit_side4)
             p = sheets[key]; im = Image.open(p).convert('RGBA')
             if (num, key) in FIX: im = FIX[(num, key)](im)
