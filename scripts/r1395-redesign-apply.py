@@ -219,7 +219,24 @@ def unmirror(cells):
         return out
     return f
 
+def grow_fit(k, pad=3):  # 낮고 긴 네발 몹 확대: 칸마다 발 줄(CX, FOOT) 기준 k 배, 칸 밖으로 나가면 그 칸만 배율을 줄이고 좌우로 옮겨 칸 안에 맞춘다
+    def f(im):
+        out = Image.new('RGBA', im.size)
+        for i in range(im.width // CELL):
+            c = im.crop((i * CELL, 0, i * CELL + CELL, CELL)); bb = c.getchannel('A').getbbox()
+            if not bb: continue
+            kk = min(k, (CELL - 2 * pad) / max(1, bb[2] - bb[0]), (FOOT - pad) / max(1, FOOT - bb[1])); w = round(CELL * kk)
+            s2 = c.resize((w, w), Image.LANCZOS); x0 = round(CX - CX * kk); y0 = round(FOOT - FOOT * kk)
+            l, r = x0 + bb[0] * kk, x0 + bb[2] * kk; dx = round(max(0, pad - l) - max(0, r - (CELL - pad)))
+            n = Image.new('RGBA', (CELL, CELL)); n.paste(s2, (x0 + dx, y0), s2); out.paste(n.crop((0, 0, CELL, CELL)), (i * CELL, 0))
+        return out
+    return f
+
+# 일부러 땅에서 뜬 칸(도약 타격): 발 줄 검사를 빼고 발 기준을 FOOT 로 둔다(엔진이 그 칸을 땅에 끌어내리지 않게)
+AIR = {('072', 'atk_side'): {2}, ('072', 'atk_up'): {2, 3}, ('072', 'atk_down'): {2}}
+
 FIX = {('006', 'atk_down'): shrink([3, 4]),
+       **{('072', k): grow_fit(1.26) for k in NEED},  # r3 박제 여우(다리형·낮고 긺) 걷기 몸 키 209 → 약 262, 옆 도약 칸은 칸 폭에 맞춰 줄임
        ('022', 'walk_up'): unmirror([3]),  # 022 walk_up 4칸만 좌우가 뒤집혀 그려져 초승달 날이 반대쪽으로 튐 → 앞 세 칸과 같은 쪽으로
        ('034', 'walk_up'): shrink([0, 1, 2, 3], 1.08),  # 034 walk_up 키가 옆·아래보다 약 -9%(QA) → 발 기준 1.08배
        **{('123', k): shrink(list(range(n)), 1.15) for k, n in NEED.items()},
@@ -243,14 +260,13 @@ FIX = {('006', 'atk_down'): shrink([3, 4]),
        ('106', 'idle_side'): lift(36), ('129', 'idle_side'): lift(36), ('145', 'idle_side'): lift(36), ('143', 'idle_side'): lift(36), ('158', 'idle_side'): lift(36), ('167', 'idle_side'): lift(36), ('148', 'idle_side'): lift(36), ('120', 'idle_side'): lift(36), ('120', 'hit_side'): lift(36),
        ('165', 'idle_side'): lift(36), ('048', 'idle_side'): (lambda im: shrink(list(range(4)), 1.15)(lift(36)(im))), ('175', 'idle_side'): lift(36), ('178', 'idle_side'): lift(36), ('147', 'idle_side'): lift(36), ('101', 'idle_side'): shrink(list(range(4)), 1.13),
        **{('154', k): shrink(list(range(n)), 1.04, 452) for k, n in NEED.items()},
-       **{('063', k): shrink(list(range(n)), 1.10, 452) for k, n in NEED.items()},  # r2 234 → 약 257(부유) — r2 는 QA 재심사 8.65(뱀 형상 안 읽힘)로 보류
        **{('069', k): shrink(list(range(n)), 1.10, 452) for k, n in NEED.items()},  # r2 236 → 약 260(부유)
        **{('052', k): shrink(list(range(n)), 1.06) for k, n in NEED.items()},  # r2 땅형 247 → 약 262  # 시간수문장 27 r2 246 → 약 256(부유라 몸 아래 끝 기준)
        ('172', 'idle_side'): lift(36),  # 시간수문장 42 r2 개성판(Y자 등불) 옆 대기 +36px 호환판(11-30)
         # Dots R1377 B89·B90·B91·B93·B94·B97·B98·B100 옆 대기. 부유는 +36px 호환판 → lift, 다리형 101 은 걷기·공격과 같은 배율, 053 그대로, 088 은 옆모습 대기가 낮아 vis 262→212 로 떨어져 보류. B96(084) 새 그림 없음
         # Dots R1377 B69·B71·B73·B74·B75·B77·B79·B87 옆 대기(부유 +36px 호환판). B82(050)·B83(108)은 다리형이라 그대로, B70(107)·B88(150)은 QA 미달 몹이라 안 씀
         # Dots R1377 B51·B52·B55·B59·B60·B64·B66 옆 대기(+36px 호환판). B61(C172)은 r1 원판에서 그려 사용자 선호 r2 와 달라 넣지 않음
-       **{('062', k): shrink(list(range(n)), 1.2) for k, n in NEED.items()},  # 오물 봉투 218 → 약 262
+       **{('063', k): shrink(list(range(n)), 1.10, 452) for k, n in NEED.items()},  # r3 뱀 238 → 약 262(부유, 아래 끝 기준). 062 r3 자루는 272 라 확대 안 함
        **{('169', k): shrink(list(range(n)), 1.12) for k, n in NEED.items()}}  # 시간수문장 39 r2 234 → 약 262  # 123 몸 키 250 = 같은 가문 121·122·124(287~319)보다 약 -13% → 발 기준 1.15배
 
 def rows_span(a):
@@ -289,7 +305,7 @@ def check(im, n, fl=False):
 # 8차(14:04Z) 099 100 · 9차(15:03Z) 107 · 10차(16:15Z) 116 119 · 그 전(04:30~06:00Z) 121 124 131 132 139 140 142 144 146 150 154 159 161 162 166 170
 # 옆 대기가 낮고 넓은 땅 몹(슬라임·늑대 r2): 대기를 몸 키 기준(vis)에 넣으면 중앙값이 옆모습 키로 떨어져 표가 무너짐(088 보류와 같은 까닭) → 걷기만으로 vis
 STAND_WALK_ONLY = {'099', '100', '085'}
-QA_OFF = set('176 062 064 068 070 071 072 161 073 063'.split())  # 073 맘몬 지역(ep1b06): QA 8.75 통과지만 사용자 승인 전 보류
+QA_OFF = {'176'}  # 176 r3 QA 8.65(몸 작고 공격 변화 안 보임) → Dots 재요청. 11-30 r3 161 062 064 068 070 071 063 072 는 게임 화면 QA 통과. 맘몬 지역(ep1b06·06b) 073·072 는 사용자 11-30 13:20Z 결정 카드 '맘몬 지역도 적용'
 QA_PENDING = set()  # 아직 게임 화면 QA 전
 
 def main():
@@ -314,7 +330,9 @@ def main():
         for key, n in {**NEED, **{k: int(NAME.search(os.path.basename(sheets[k])).group(4)) for k in OPT if k in sheets}}.items():  # 선택 시트는 파일 이름의 칸 수(R1377 B25 hit_side4)
             p = sheets[key]; im = Image.open(p).convert('RGBA')
             if (num, key) in FIX: im = FIX[(num, key)](im)
-            errs, feet, bodies = check(im, n, num in FLOAT); hov += [FOOT - b for b in check.bots]; R['errors'] += [f'{key}: {e}' for e in errs]
+            errs, feet, bodies = check(im, n, num in FLOAT); hov += [FOOT - b for b in check.bots]
+            air = AIR.get((num, key), set()); errs = [e for e in errs if not any(e.startswith(f'칸 {j} 발 y=') for j in air)]
+            feet = [FOOT if j in air else v for j, v in enumerate(feet)]; R['errors'] += [f'{key}: {e}' for e in errs]
             R['sheets'][key] = {'src': os.path.basename(p), 'sha256': hashlib.sha256(open(p, 'rb').read()).hexdigest(), 'feet': feet, 'body': bodies}
             if key.split('_')[0] in (('walk',) if num in STAND_WALK_ONLY else ('idle', 'walk', 'hit')): stand += bodies
             rel = f'assets/r1395/{num}-{slug}/{key}{n}.webp'; M['sheets'][key] = {'path': rel, 'n': n, 'feet': feet}
