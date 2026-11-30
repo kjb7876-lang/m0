@@ -23,9 +23,17 @@ const Hq=c=>Math.abs(c.points[3][1]-c.points[0][1]);
    이름 앞 '보스 · '·'중간보스 · ' 같은 등급 말과 뒤 ' · 짙은 형상' 은 떼고 찾는다. 사몽이 아닌 같은 nativeId(교단 c105-mid 등)는 그대로 */
 const SM_PRE=/^(?:보스격|보스|중간보스|준보스)\s*·\s*/,SM_SUF=/\s*·\s*짙은 형상$/;
 function smName(e){if(!String(e?.id||'').startsWith('sm103:'))return '';return String(e.name||'').replace(SM_PRE,'').replace(SM_SUF,'').trim();}
-function entry(e){if(!prefs.on||!e||!(e.hp>0)||e.persona||e.disabled)return null;const D=DATA(),n=smName(e);if(n&&D['@samong:'+n])return D['@samong:'+n];const id=String(e.nativeId||''),z=typeof room!=='undefined'&&room?.id?String(room.id):'';const R=(z&&D[id+'@'+z])||D[id]||null;
+/* R1408 같은 지역 이름 맞춤: 같은 지역에서 엔진 id 와 몹 이름이 엇갈린다(보랏빛 알집지기 4 = dist01-sp1, 표는 dist01-sp2 / 재 나방 우두머리 = dist01-s1 / 뿌리 추적자 = a11-c1).
+   id 표의 game 이 이름과 안 맞으면 버리기만 하던 것 → 그 지역('<id>@<지역>') full 표 가운데 game 줄기가 이름에 든 것(긴 이름 먼저). 다른 지역·game 없는 표로는 번지지 않는다 */
+let NIDX=null,NN=-1;
+function nameIdx(D){const ks=Object.keys(D);if(NIDX&&NN===ks.length)return NIDX;NIDX=new Map();NN=ks.length;
+ for(const k of ks){const v=D[k],at=k.indexOf('@');if(at<=0||!v||!v.full||v.own)continue;/* R1395m own: 제 엔진 id 에만(이름 맞춤으로 번지지 않음) */const g=String(v.game||'').trim();if(g.length<2)continue;const z=k.slice(at+1);let L=NIDX.get(z);if(!L)NIDX.set(z,L=[]);L.push([g,v]);}
+ for(const L of NIDX.values())L.sort((a,b)=>b[0].length-a[0].length);return NIDX;}
+function byName(D,z,nm){const L=z&&nm?nameIdx(D).get(z):null;if(!L)return null;for(const [g,v] of L)if(nm.includes(g))return v;return null;}
+function entry(e){if(!prefs.on||!e||!(e.hp>0)||e.persona||e.disabled)return null;const D=DATA(),n=smName(e);if(n&&D['@samong:'+n])return D['@samong:'+n];const id=String(e.nativeId||''),z=typeof room!=='undefined'&&room?.id?String(room.id):'',nm=String(e.name||'');
  /* R1392 교단: 같은 엔진 id 를 다른 몹(기계화 복종 봉인구·자비 교정관·태엽 수집자·설원 아래의 기계 다리 등)이 같이 쓴다 → 표 game(게임 이름 줄기)이 이름에 있을 때만 */
- return R&&R.game&&!String(e.name||'').includes(R.game)?null:R;}
+ const fit=R=>R&&!(R.game&&!nm.includes(R.game))?R:null;
+ const Z=z?D[id+'@'+z]:null;if(Z)return fit(Z)||byName(D,z,nm);/* 지역 표가 다른 몹 것이면 지역 없는 옛 id 표로 내려가지 않는다(R1392 ③) */return byName(D,z,nm)||fit(D[id])||null;}
 function img(p){try{const r=typeof readyImage==='function'?readyImage(p):null;if(r&&r.ready!==false&&r.image)return r.image;}catch(_){}
  try{if(typeof addImage==='function')addImage(p,'R1377 방향 그림');}catch(_){}return null;}
 function bodyCmd(cmds,st0){let best=null,bh=0;for(let i=st0;i<cmds.length;i++){const c=cmds[i];if(c?.kind!=='image'||c.owner?.kind!=='enemy'||c.r620Ghost||c.r760Ghost||!Array.isArray(c.points)||c.points.length<4)continue;
@@ -60,18 +68,20 @@ function heroDir(e){try{const pl=typeof player==='object'&&player?player:null;if
   let sg=dx<0?-1:1;try{const F=window.__STORYWORLD_ENEMY_FACE_R444__;if(F&&typeof F.left==='function'){const l=F.left(e);if(typeof l==='boolean')sg=l?-1:1;}}catch(_){}
   return {dir:'side',sg};}catch(_){return null;}}
 /* R1394 anyRef(사몽 전용 그림): 엔진 대기 그림 표가 없으니 지금 몸으로 그려지는 그림의 실제 알파 몸통 키·발 줄을 기준으로(몹이 지금 보이는 크기 그대로) — 서 있을 때만 배움 */
-function anyRef(e,s,c){if(s.move>.2)return null;const v=abox(c);if(!v||!(v.h>0))return null;const r=Array.isArray(c.sourceRect)&&c.sourceRect.length>=4?c.sourceRect:[0,0,100,100];
- return {path:'',rect:[r[0],r[1],r[2],r[3]],body:v.h*r[3],bbox:[0,0,r[2],v.b*r[3]]};}
+/* R1408: 쫓고 때리기만 하는 몹(실제 플레이 대부분)은 서 있는 순간이 없어 기준이 끝내 없었다 → 옛 엔진 그림 그대로. 기준이 아직 없으면 걷기·공격 그림으로 임시 기준(prov)을 잡고,
+   처음 서 있을 때 그 대기 크기로 한 번에 바꾼다(그 뒤로는 서 있을 때만 천천히 따라감) */
+function anyRef(e,s,c,atk){const mv=s.move>.2||!!atk;if(mv&&s.ref)return null;const v=abox(c);if(!v||!(v.h>0))return null;const r=Array.isArray(c.sourceRect)&&c.sourceRect.length>=4?c.sourceRect:[0,0,100,100];
+ return {path:'',rect:[r[0],r[1],r[2],r[3]],body:v.h*r[3],bbox:[0,0,r[2],v.b*r[3]],prov:mv};}
 /* R1394 anyRef 몹은 엔진(빌린 원본 몹) 그림의 좌우 극성을 모르니, 서 있을 때·맞을 때 좌우도 R444 얼굴 방향을 바로 묻는다(Dots 시트는 오른쪽을 봄) */
 function faceSg(e,D,dflt){if(!D.anyRef&&!D.full)return dflt;try{const F=window.__STORYWORLD_ENEMY_FACE_R444__;if(F&&typeof F.left==='function'){const l=F.left(e);if(typeof l==='boolean')return l?-1:1;}}catch(_){}return dflt;}
-function remember(e,s,D,c){const I=D.anyRef?anyRef(e,s,c):idleOf(D,c);if(!I)return;const G=project(e.x,e.y),u=unitAt(e.x,e.y);if(!u||!G)return;
+function remember(e,s,D,c,atk){const I=D.anyRef?anyRef(e,s,c,atk):idleOf(D,c);if(!I)return;const G=project(e.x,e.y),u=unitAt(e.x,e.y);if(!u||!G)return;
  const P=c.points,px=I.pad?.[0]||0,py=I.pad?.[1]||0,W=(P[1][0]-P[0][0])/(1+2*px),H=Hq(c)/(1+2*py),top=Math.min(P[0][1],P[3][1])+py*H,[,,rw,rh]=I.rect,B=I.bbox;
  const vis=H*I.body/rh,foot=top+H*B[3]/rh,cx=P[0][0]+W*(px+(B[0]+B[2])/2/rw);if(![vis,foot,cx].every(Number.isFinite)||vis<=0)return;
  /* 엔진 대기 그림이 출렁이거나(대기 애니) 대기 변형 그림이 번갈아 나와도 기준 키·발 줄이 흔들리지 않게 천천히 따라간다(R1377b QA 발 줄 폭) */
- const n={visU:vis/u,footU:(foot-G.y)/u,cxU:(cx-G.x)/u*(W<0?-1:1)},o=s.ref,q=o?.08:1;
+ const n={visU:vis/u,footU:(foot-G.y)/u,cxU:(cx-G.x)/u*(W<0?-1:1)},o=s.ref&&!(s.ref.prov&&!I.prov)?s.ref:null,q=o?.08:1;
  /* 공중에 뜨는 대기 그림(I.noFoot, 예: h103 p4-float)은 발 줄을 가르치지 않는다 — 뜬 높이만큼 Dots 시트 발이 오르내리던 것(R1377c 격자 12~40px). 땅 대기 그림을 처음 보면 바로 그 발 줄로 맞춘다 */
  const fq=I.noFoot?0:(o&&o.footGround?q:1),fU=o?o.footU+(n.footU-o.footU)*fq:n.footU;
- s.ref={visU:o?o.visU+(n.visU-o.visU)*q:n.visU,footU:fU,footGround:!!(o&&o.footGround)||!I.noFoot,cxU:o?o.cxU+(n.cxU-o.cxU)*q:n.cxU,flip:W<0?-1:1};
+ s.ref={visU:o?o.visU+(n.visU-o.visU)*q:n.visU,footU:fU,footGround:!!(o&&o.footGround)||!I.noFoot,cxU:o?o.cxU+(n.cxU-o.cxU)*q:n.cxU,flip:W<0?-1:1,prov:!!I.prov&&(!o||!!o.prov)};
  s.art={image:c.image,path:c.sourcePath,rect:Array.isArray(c.sourceRect)?c.sourceRect.slice():null,size:Array.isArray(c.imageSize)?c.imageSize.slice():null,rel:P.map(([x,y])=>[(x-G.x)/u,(y-G.y)/u]),flip:W<0?-1:1,h:Hq(c)/u};}
 // 막은 그림(표 block: 다른 인물·다른 결로 그려진 걷기·공격·피격 그림) 대신 마지막 대기 그림을 같은 자리에 — 걸을 때 출렁임, 칠 때 영웅 쪽으로 살짝 숙임, 맞을 때 뒤로.
 //  Dots 가 같은 인물로 그린 시트가 표에 들어오면 그 시트가 먼저다(이건 그 전까지의 일관성 지킴이).
@@ -91,6 +101,7 @@ function holdIdle(e,s,c,cmds,st0,mode,a){const A=s.art;if(!A||!A.image)return fa
 const ABOX=new Map(),PATHB=new Map();
 function abox(c){const r=Array.isArray(c.sourceRect)&&c.sourceRect.length>=4?c.sourceRect:null,p=srcOf(c).split('?')[0],k=p+'|'+(r?r.join(','):'');
  if(ABOX.has(k))return ABOX.get(k);let v=null;
+ /* R1408: 그림이 아직 안 실린 순간의 '모름'을 캐시하지 않는다(그 칸은 영영 기준을 못 배웠다) */if(c.image&&c.image.complete===false)return null;
  try{const im=c.image;if(im&&im.complete!==false&&r&&r[2]>0&&r[3]>0&&typeof document!=='undefined'&&document.createElement){
   const Hh=64,Ww=Math.max(4,Math.min(128,Math.round(Hh*r[2]/r[3]))),cv=document.createElement('canvas');cv.width=Ww;cv.height=Hh;const g=cv.getContext('2d',{willReadFrequently:true});
   g.drawImage(im,r[0],r[1],r[2],r[3],0,0,Ww,Hh);const d=g.getImageData(0,0,Ww,Hh).data,rows=[];let m=0;
@@ -119,6 +130,7 @@ function post(e,cmds,st0){const D=entry(e);if(!D)return;stats.posts++;const s=st
  const src=srcOf(c),aa=Array.isArray(D.atkArt)&&D.atkArt.some(b=>src.includes(b));if(aa&&!s.artAtk)s.artT0=t;s.artAtk=aa;
  const a=attackOf(e,s,t),hurt=!a&&e.hitTimer>0;
  if(!a){s.akey=null;/* 손본(R974·R1029) 칸은 기준을 흔들어 평소엔 안 배우지만, 그런 칸만 오는 보스(악몽왕 떠 있는 p4)는 첫 기준만 거기서 잡는다 */if(!c.r974&&!c.r1029||!s.ref)remember(e,s,D,c);}
+ else if(!s.ref&&D.anyRef)remember(e,s,D,c,true);/* R1408 처음부터 때리는 몹도 임시 기준 */
  if(!s.ref){stats.noRef++;last={id:e.nativeId,why:'no-ref',src:srcOf(c).slice(-64),rect:Array.isArray(c.sourceRect)?c.sourceRect.map(Math.round):null,marks:[!!c.r974,!!c.r1029]};return;}
  let S=null,f=0,sg=1,k='';
  if(a){if(s.akey!==a.key){s.akey=a.key;const h=heroDir(e);s.adir=h?.dir||'side';s.asg=h?.sg||1;}

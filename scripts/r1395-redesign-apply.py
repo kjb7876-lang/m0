@@ -192,6 +192,8 @@ ALSO = {'052': ['dist03-g1@dist03', 'dist03-sp1@dist03', 'dist03-g1@ep1a09b'], '
 
 # 같은 nativeId 를 다른 몹(태엽 수집자·가짜 자비 수집가 등)이 같은 지역에서 같이 쓰는 곳 → 게임 이름 줄기(main R1392 entry() 의 R.game)로만 그린다.
 # 11-29 u201·u202 실측: u201-e1/e2/e3·u202-e1 에 '태엽 수집자', u202-e1 에 '가짜 자비 수집가'·'기계화 망각거미 2~4' 가 섞여 있다.
+# 이름 맞춤으로 번지지 않는 표(R1392 ③: 6부 h103-c1 '환수검 모조체' 는 그림 없음)
+OWN = {'114'}
 GAME = {'087': '전쟁기억 정찰드론', '088': '전쟁기계사냥개', '089': '참호 공명기사', '090': '기계화 망각거미 1', '104': '최초명령 훈련파동', '057': '중독의 폐허핵'}
 
 def shrink(cells, k=.9, ay=None):  # ay: 세로 기준(기본 발 줄). 부유 몹 확대는 몸 아래 끝 근처를 기준으로 해야 떠 있는 높이가 안 커진다
@@ -302,6 +304,7 @@ def main():
         hov = []
         M = {'name': name, 'r1395': num, 'full': 1, 'anyRef': 1, 'idle': [], 'block': [], 'cell': CELL, 'foot': FOOT, 'cx': CX, 'sheets': {}}; stand = []
         if num in GAME: M['game'] = GAME[num]
+        if num in OWN: M['own'] = 1  # R1408 같은 지역 이름 맞춤으로 다른 엔진 id 에 번지지 않게(제 id 에만)
         elif '046' <= num <= '120': M['game'] = re.sub(r'\s*\d+$', '', name)  # B 묶음: 같은 지역 같은 nativeId 에 '유리 망령'·'분노의 사냥개'·'태엽 수집자' 등이 섞여 있음(11-29 census 17곳) → 이름 줄기로만
         for key, n in {**NEED, **{k: int(NAME.search(os.path.basename(sheets[k])).group(4)) for k in OPT if k in sheets}}.items():  # 선택 시트는 파일 이름의 칸 수(R1377 B25 hit_side4)
             p = sheets[key]; im = Image.open(p).convert('RGBA')

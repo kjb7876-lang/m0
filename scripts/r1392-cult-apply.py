@@ -19,7 +19,7 @@ MOBS = {
     '01': ('blindfold-cultist', 'c101-e1', 'cult01', '눈가린 신도', '흑장미 눈가린 신도'),
     '02': ('earcovered-cultist', 'c101-e2', 'cult01', '귀막은 신도', '흑장미 귀막은 신도'),
     '03': ('brainwash-signal-slime', 'c101-e3', 'cult01', '세뇌 신호 점액체', '세뇌 신호 점액체'),
-    # QA 8.80<9.0 끔: '04': ('chip-altar-firewall', 'c101-mid', 'cult01', '칩 제단 방화벽', '칩 제단 방화벽'),
+    # QA r3 8.90<9.0 끔(11-30): '04': ('chip-altar-firewall', 'c101-mid', 'cult01', '칩 제단 방화벽', '칩 제단 방화벽'),
     '05': ('nerve-cable-devourer', 'c102-e1', 'cult02', '신경선 포식체', '신경 케이블 포식체'),
     '06': ('union-frequency-crystal', 'c102-e2', 'cult02', '합일 주파수 결정', '합일 주파수 결정'),
     '07': ('overheated-synapse-slime', 'c102-e3', 'cult02', '과열 시냅스 점액체', '과열 시냅스 점액체'),
@@ -36,7 +36,7 @@ MOBS = {
     # '18': ('id-bioculture-manager', 'c105-mid', 'cult05', 'ID 생체조 관리자', 'ID 생체조 관리자'),
     '19': ('superego-verdict-seal', 'c106-e1', 'cult06', 'SUPER EGO 판결인장', 'SUPER EGO 판결인장'),
     '20': ('machine-trial-connector', 'c106-e2', 'cult06', '기계재판 연결자', '기계재판 연결자'),
-    # QA 8.60 끔: '21': ('guilt-compression-crystal', 'c106-e3', 'cult06', '죄책감 압축결정', '죄책감 압축결정'),
+    '21': ('guilt-compression-crystal', 'c106-e3', 'cult06', '죄책감 압축결정', '죄책감 압축결정'),
 }
 
 def shrink(cells, k=.9):
@@ -110,7 +110,7 @@ NAME90 = re.compile(r'SW-2D-R1390_(\d{2})_(atk|walk|idle|hit)_(up|down|side)(\d+
 MOBS90 = {
     '01': ('core-carrier-executor', 'h102-s2', 'hando02', '코어 운반 집행자', '코어 운반 집행자'),
     '02': ('ego-seizing-connector', 'h103-c1', 'hando03', 'EGO 탈취 연결자', 'EGO 탈취 연결자'),
-    # QA 8.65 끔: '03': ('shadow-without-white', 'h103-t1', 'hando03', '백은 없는 그림자', '백은 없는 그림자'),
+    '03': ('shadow-without-white', 'h103-t1', 'hando03', '백은 없는 그림자', '백은 없는 그림자'),
 }
 FLOAT90 = set()
 

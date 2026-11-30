@@ -999,6 +999,8 @@ jobs:
         run: node r96/qa/r1395/r1395-cpu-check.cjs
       - name: R1392 cult 2D redesign (Dots SW-2D-R1392 sheets keyed nativeId@cult0N + game-name stem, full=1, only that mob in its cult zone) CPU check
         run: node r96/qa/r1392/r1392-cpu-check.cjs
+      - name: R1408 new 2D mob art in real play (chasing/attacking mobs learn a provisional size, same-zone game-name match across shared engine ids, unloaded art not cached) CPU check
+        run: node r96/qa/r1408/old-art-cpu-check.cjs
       - name: R1001 regular-mob up/down walk sheets (Dots CX-0082MV, joined to the R974 table; only mobs whose in-game art matches) CPU check
         run: node r96/qa/r1001/mob-move-cpu-check.cjs
       - name: R1018 regular-mob up/down walk sheets, batch 2 (Dots CX-0082MV add1, joined to the R974 table; own side walk kept) CPU check
