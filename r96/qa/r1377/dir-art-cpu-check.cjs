@@ -189,4 +189,8 @@ ok(typeof API(world())?.inspect==='function'&&API(world()).inspect().installed==
  ok(Math.abs(placed(b,{cell:512,foot:488,cx:256,vis:340}).foot-g.foot)<1,'sheet foot stays on the ground idle foot line after 3s of float idle ('+placed(b,{cell:512,foot:488,cx:256,vis:340}).foot.toFixed(1)+' vs '+g.foot.toFixed(1)+')');
  const c2=world({data:A}),e2=mk('fmob',{__art:{path:FL.path,rect:FL.rect}});idle(c2,e2,1);e2.__art={path:'assets/test/fmob-idle.webp',rect:I0.rect};idle(c2,e2,1/30);run(c2,'player.y=-20');const b2=draw(c2,e2,1/30,e=>atk(e,.45));
  ok(Math.abs(placed(b2,{cell:512,foot:488,cx:256,vis:340}).foot-eng(c2,e2).foot)<1,'float seen first → first ground idle snaps the foot line at once');}
+// R1395q(Dots feedback-32): 옛 엔진 그림이 남던 두 몹 — 기억 검열기 옆 4칸 3장, 코어 오염체 옆 대기(몸 키가 커서 시트 vis 로 맞춤)
+{const W={};vm.runInNewContext(dsrc,{window:W});const D=Object.values(W).find(v=>v&&v.enemies)?.enemies||{};
+ const A=D['u204-mid@u204'];ok(A&&['walk_side','atk_side','idle_side'].every(k=>A.sheets[k]&&A.sheets[k].n===4&&fs.existsSync(path.join(R,'runtime-text',A.sheets[k].path))),'기억 검열기 옆 4칸 시트 3장');
+ const C=D['mb-kair01-v31231@kair01'];ok(C&&C.sheets.idle_side&&C.sheets.idle_side.n===4&&C.sheets.idle_side.vis>0&&fs.existsSync(path.join(R,'runtime-text',C.sheets.idle_side.path)),'코어 오염체 옆 대기 + 시트 vis');}
 console.log('R1377 dir-art CPU check: '+n+' assertions passed');
