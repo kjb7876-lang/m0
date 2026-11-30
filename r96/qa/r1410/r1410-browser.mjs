@@ -1,11 +1,11 @@
-// R1410 HF 보스·중간보스 3D 3종 브라우저 검사(헤드리스 Chromium + SwiftShader, 그래픽 검증 아님, GPU·실기기 미검증).
-//  ① 기본(3D 설정 끔) = 3종 모두 2D 그대로(인스턴스 안 보임).
-//  ② ?mob3d96=1(R1396 키 하나 켬) = 3종 3D 로 보임, 오류 0. SHOT=폴더 를 주면 장면을 찍는다.
+// R1410 HF 보스·중간보스 3D 2종 브라우저 검사(헤드리스 Chromium + SwiftShader, 그래픽 검증 아님, GPU·실기기 미검증).
+//  ① 기본(3D 설정 끔) = 2종 모두 2D 그대로(인스턴스 안 보임).
+//  ② ?mob3d96=1(R1396 키 하나 켬) = 2종 3D 로 보임, 오류 0. SHOT=폴더 를 주면 장면을 찍는다.
 // 실행: 정적 서버 뒤 `SW_URL=http://127.0.0.1:4410/m0/ node r96/qa/r1410/r1410-browser.mjs`
 import {chromium,URL as BASE} from '../r444/lib.mjs';
 let fail=0;const ok=(c,m)=>{console.log((c?'ok  ':'FAIL')+' '+m);if(!c)fail++;};
 const API='__STORYWORLD_MOB3D_R1410__';
-const CASES=[['ep1b01','교만의 잔향 · 제72문','gate72'],['ep1b09','생체부트로더 연산핵','computeCore'],['last301','타락천사 기사','fallenKnight']];
+const CASES=[['ep1b09','생체부트로더 연산핵','computeCore'],['last301','타락천사 기사','fallenKnight']];
 const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 for(const mode of (process.env.MODES||'on,off').split(',')){
  const errs=[];const ctx=await b.newContext({viewport:{width:960,height:540},deviceScaleFactor:1});

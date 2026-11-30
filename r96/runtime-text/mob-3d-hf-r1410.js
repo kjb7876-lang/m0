@@ -1,9 +1,10 @@
-// R1410 HF 보스·중간보스 3D 3종(SW-R1354G 변경15 공격 v2, QA 3D 심사 2026-11-30 통과: 보스 문턱 9.0).
-//  · 대상: 교만의 잔향 · 제72문(ep1b01 중간보스, G011 9.05) · 생체부트로더 연산핵(ep1b09 중간보스, G017 9.05) · 타락천사 기사(last301 보스, G022 9.00).
+// R1410 HF 보스·중간보스 3D 2종(SW-R1354G 변경15 공격 v2, QA 3D 심사 2026-11-30 통과: 보스 문턱 9.0).
+//  · 대상: 생체부트로더 연산핵(ep1b09 중간보스, G017 9.05) · 타락천사 기사(last301 보스, G022 9.00).
+//    교만의 잔향 · 제72문(G011 9.05)은 7분야 심사 7.14 미달(비스듬한 카메라에서 인장 고리가 옆으로 서고 바위 모서리에 가림)이라 뺌 — 고리 평면 카메라 맞춤·밝기 손질 뒤 다시.
 //    자산: R1395 새 2D 원화 → TRELLIS.2(허깅페이스) 메시 → Dots 리깅·5동작(idle·walk·attack·hit·death) v2 → 텍스처 1024 webp·meshopt.
-//    늘어남 검사 drag ≤0.37%, Root 돌기 0°. 공격 실루엣 폭 대기 대비 1.58·1.40·1.29배.
+//    늘어남 검사 drag ≤0.37%, Root 돌기 0°. 공격 실루엣 폭 대기 대비 1.40·1.29배.
 //  · 구조는 R1410 그대로(2D 몸 그림 명령을 빼고 3D, 크기 = 2D 보이는 키, R1055 수묵·R451 국소광 제외, 공격 방향).
-//  · 켜고 끄기: R1396 설정 키 하나(storyworld.r1396.mob3d, 기본 꺼짐 = 2D). 켜면 R1396 EXTRA 의 r1410 세 종류만 3D. 따로 설정 줄은 없다.
+//  · 켜고 끄기: R1396 설정 키 하나(storyworld.r1396.mob3d, 기본 꺼짐 = 2D). 켜면 R1396 EXTRA 의 r1410 두 종류만 3D. 따로 설정 줄은 없다.
 //    자동 검사(navigator.webdriver)·키 미설정 legacy 에서는 꺼짐(기존 CI 장면 불변).
 //  · 미검증: GPU 실기기·모바일 프레임, 게임 카메라 거리 손맛, 보스 고유 스킬 연출과의 겹침(헤드리스 소프트웨어 렌더만).
 (()=>{'use strict';
@@ -11,13 +12,12 @@ if(typeof window==='undefined'||window.__STORYWORLD_MOB3D_R1410__)return;
 const REV='R1410-boss3d-1',KEY='storyworld.r1410.boss3d',HOST_LAYER=2,MAX_LIVE=16,FADE=.12,YAW_RATE=8,DEATH_HOLD=1.7;
 // id: [GLB, 2D 경로 줄기(정규식), 게임 이름(접두·접미 뗀 것)]
 const TABLE={
- gate72:['assets/r1410/mb-ep1b01-gate72.glb',/(?!)/,'교만의 잔향 · 제72문',true],
  computeCore:['assets/r1410/mb-ep1b09-compute-core.glb',/(?!)/,'생체부트로더 연산핵',true],
  fallenKnight:['assets/r1410/l301-boss-fallen-knight.glb',/(?!)/,'타락천사 기사',true]};
 const KINDS={};for(const [id,[glb,test,name,boss]] of Object.entries(TABLE))KINDS[id]={glb,test,name,boss:!!boss};
 // 맘몬은 인간형 0페이즈만 3D(Dots: 후속 형태 미제작) — 2D 몸 그림이 악마형·후속 형태 경로면 그 프레임은 2D 그대로.
 // 크기 재기용 2D 몸 그림 경로(종류 판정에는 쓰지 않음 — 같은 그림을 쓰는 다른 몹이 3D 로 바뀌지 않게). 헤드리스 실측 경로(R1330 _probe).
-const SIZE={gate72:/004-echo-of-pride-gate72|mb-ep1b01/,computeCore:/022-bio-bootloader-core|mb-ep1b09/,fallenKnight:/029-fallen-angel-knight|l301-boss/};
+const SIZE={computeCore:/022-bio-bootloader-core|mb-ep1b09/,fallenKnight:/029-fallen-angel-knight|l301-boss/};
 // 모습 맞추기: 그 프레임에 실제로 그려지는 2D 몸 그림이 3D 모델과 같은 모습일 때만 3D 로 바꾼다(e.phase 는 12초마다 도는 공격 패턴 단계라 모습과 다름 — R463).
 //  · 분노의 귀: HF 입력 = 검은 갑주·왕관 모습(wrath_human 그림). R463 이 7대죄 보스를 0단계 청소부 모습으로 묶어 두므로 지금은 2D 그대로(그 묶음을 끄면 갑주 모습 프레임만 3D).
 //  · 나태 남자: 인간형 0단계(등짐 남자, sloth_man_phase0 그림)만(Dots SW-R1354B 인계: 껍데기·악마에는 같은 파일 금지). 지금 게임은 R380 왕좌 덩어리 시트를 그려서 2D 그대로.
