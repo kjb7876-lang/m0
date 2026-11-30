@@ -231,7 +231,7 @@ FIX = {('006', 'atk_down'): shrink([3, 4]),
        **{('084', k): shrink(list(range(n)), 1.18) for k, n in NEED.items()},  # 설원 잠복 보행기(낮은 여섯 다리) 몸 키 217 → 약 256
        **{('088', k): shrink(list(range(n)), 1.06) for k, n in NEED.items()},  # 전쟁기계사냥개 248 → 약 263
        **{('090', k): shrink(list(range(n)), 1.13) for k, n in NEED.items()},  # 기계화 망각거미 227 → 약 257
-       **{('099', k): shrink(list(range(n)), 1.21) for k, n in NEED.items()},  # 중립초원 슬라임 212 → 약 256(표 하한 250)
+       **{('099', k): shrink(list(range(n)), 1.36) for k, n in {**NEED, 'idle_side': 4}.items()},  # r2(11-30) 몸 키 걷기 중앙 ~170 → 약 252(아래 공격 물보라 끝 몇 px 잘림)
        **{('101', k): shrink(list(range(n)), 1.13) for k, n in NEED.items()},  # 장미이슬 슬라임 226 → 약 255
        **{('118', k): shrink(list(range(n)), 1.05, 452) for k, n in NEED.items()},  # 제출되지 못한 문장 247 → 약 259(부유라 몸 아래 끝 근처 기준)
        ('128', 'idle_side'): lift(36), ('138', 'idle_side'): lift(36), ('160', 'idle_side'): lift(36),
@@ -283,7 +283,9 @@ def check(im, n, fl=False):
 # 게임 화면 QA(7분야, 일반 몹 8.7 문턱) 미달 → 공개 패치에서 뺀다(Dots r2 가 오면 다시 심사). --qa-passed 로 돌릴 때만 적용.
 # 5차(09:30Z) 173 174 176 179 060 062 064 068 · 6차(12:19Z) 052 063 069 070 071 072 073 079 · 7차(13:13Z) 083 085 086 091 092 096
 # 8차(14:04Z) 099 100 · 9차(15:03Z) 107 · 10차(16:15Z) 116 119 · 그 전(04:30~06:00Z) 121 124 131 132 139 140 142 144 146 150 154 159 161 162 166 170
-QA_OFF = set('173 174 176 179 060 062 064 068 052 063 069 070 071 072 073 079 083 085 086 091 092 096 099 100 107 112 '
+# 옆 대기가 낮고 넓은 땅 몹(슬라임·늑대 r2): 대기를 몸 키 기준(vis)에 넣으면 중앙값이 옆모습 키로 떨어져 표가 무너짐(088 보류와 같은 까닭) → 걷기만으로 vis
+STAND_WALK_ONLY = {'099', '100'}
+QA_OFF = set('173 174 176 179 060 062 064 068 052 063 069 070 071 072 073 079 083 085 099 107 '
              '121 124 131 132 139 140 142 144 146 150 154 159 161 162 166 170'.split())
 QA_PENDING = set()  # 아직 게임 화면 QA 전
 
@@ -311,7 +313,7 @@ def main():
             if (num, key) in FIX: im = FIX[(num, key)](im)
             errs, feet, bodies = check(im, n, num in FLOAT); hov += [FOOT - b for b in check.bots]; R['errors'] += [f'{key}: {e}' for e in errs]
             R['sheets'][key] = {'src': os.path.basename(p), 'sha256': hashlib.sha256(open(p, 'rb').read()).hexdigest(), 'feet': feet, 'body': bodies}
-            if key.split('_')[0] in ('idle', 'walk', 'hit'): stand += bodies
+            if key.split('_')[0] in (('walk',) if num in STAND_WALK_ONLY else ('idle', 'walk', 'hit')): stand += bodies
             rel = f'assets/r1395/{num}-{slug}/{key}{n}.webp'; M['sheets'][key] = {'path': rel, 'n': n, 'feet': feet}
             if apply:
                 dst = os.path.join(ROOT, 'r96', 'runtime-text', rel); os.makedirs(os.path.dirname(dst), exist_ok=True)
