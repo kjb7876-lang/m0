@@ -17538,6 +17538,11 @@
       "sha256": "653a396af0255269e2da2c421ece932d2189314e5d59f82db7363effdcbbb3e2"
     },
     {
+      "path": "assets/r1339/sw-sin7-15-fire-wolf-hq8.glb",
+      "bytes": 2055576,
+      "sha256": "e0fddc7f66789e5928cadb786a763eeb085ee4a4020fb900c758dbb475fb40d5"
+    },
+    {
       "path": "assets/r1342/boss72/atkA.webp",
       "bytes": 1638230,
       "sha256": "75d04c066b0f9f3680d3f34c902281b5a6e10ce82764de120298f03537d9ef49"
@@ -67659,8 +67664,8 @@
     },
     {
       "path": "mob-3d-hq-r1339.js",
-      "bytes": 6645,
-      "sha256": "bfc03f0248c70151cdac2712e5b6c7f0d5c3b1542c022a29a91e2a905e947a16"
+      "bytes": 6902,
+      "sha256": "b379d8751bdcf9c2d7508937e2bbb5a003d7d07d54015844643ec00c8b40c2d3"
     },
     {
       "path": "mob-3d-r1312.js",
@@ -69293,8 +69298,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 13858,
-  "totalBytes": 1817450476,
+  "fileCount": 13859,
+  "totalBytes": 1819506309,
   "webHTMLSha256": "ae7c9ab84b27d151b70f4e054c001796314abafabec1f8eaec2f7c125ed0ce94",
   "largest": [
     {
