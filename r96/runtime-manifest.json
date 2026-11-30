@@ -66659,8 +66659,8 @@
     },
     {
       "path": "mob-dir-art-r1377.js",
-      "bytes": 21985,
-      "sha256": "1571f06b5d75470f0900ed9cbcb0929a4881a7b53235801f87c3cee436484175"
+      "bytes": 22551,
+      "sha256": "f13867d8aa80f6766ba46600e2fd063faa376d9ffdc6552601e85447df066f0d"
     },
     {
       "path": "mob-dots-motion-r1349.js",
@@ -68164,7 +68164,7 @@
     }
   ],
   "fileCount": 13632,
-  "totalBytes": 1784856554,
+  "totalBytes": 1784857120,
   "webHTMLSha256": "988514612f824e6001157920be705f6b33ee91cfc528db8a9790c0c2068fc82a",
   "largest": [
     {

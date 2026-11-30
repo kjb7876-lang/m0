@@ -72,10 +72,20 @@ const VIS=75,visOf=(k,D)=>H(k)*D.vis/D.cell;
  const D=full('fd','시험 짐승'),c=world({table:{'fd@dist01':D},late:true}),e=mob('fd','시험 짐승');let k,first=-1;
  for(let i=0;i<20;i++){k=draw(c,e,1/30,walkStep);if(first<0&&isNew(k,'fd'))first=i;}
  ok(first>=3&&first<=6,'⑥ late-loading engine art: learns once loaded (first new frame '+first+')');}
-{// ⑦ full 아닌 R1377 몹: 대기 못 봤으면 걷기에도 엔진 그림
- const D={idle:[{path:'assets/test/idle-old.webp',rect:[0,0,200,400],body:300,bbox:[0,0,200,350]}],cell:512,foot:488,cx:256,vis:340,sheets:{walk_side:SH('old','walk_side',6)}};
- const c=world({table:{old:D}}),e=mob('old','옛 몹');let k;for(let i=0;i<20;i++)k=draw(c,e,1/30,walkStep);
- ok(k.sourcePath==='assets/test/walk-old.webp','⑦ non-full R1377 mob without idle ref keeps engine art ('+k.sourcePath+')');}
+{// ⑦ R1408b(사용자 2026-11-30 03:11Z "고쳐서 새그림으로 나오게"): full 아닌 R1377 몹(엔진 대기 표)도 대기를 못 봤으면 지금 몸 그림으로 임시 기준 → 시트가 있는 방향은 새 그림.
+ //   처음 엔진 대기 그림(표 idle)을 보면 그 표 몸통 키로 바로 바꾼다. 시트가 없는 몹(표 sheets 비어 있음·block 만)은 그대로 엔진 그림.
+ const D={idle:[{path:'assets/test/idle-old.webp',rect:[0,0,200,400],body:300,bbox:[0,0,200,350]}],cell:512,foot:488,cx:256,vis:340,sheets:{walk_side:SH('old','walk_side',6),atk_side:SH('old','atk_side',6)}};
+ const c=world({table:{old:D}}),e=mob('old','옛 몹');let k,first=-1;for(let i=0;i<20;i++){k=draw(c,e,1/30,walkStep);if(first<0&&isNew(k,'old'))first=i;}
+ ok(first>=0&&first<=3,'⑦ non-full R1377 mob walking before any idle → new walk sheet within 4 frames (first '+first+', '+k.sourcePath+')');
+ ok(Math.abs(visOf(k,D)/VIS-1)<.03,'⑦ provisional size = engine body ('+visOf(k,D).toFixed(1)+')');
+ const c2=world({table:{old2:{...D,sheets:{atk_side:SH('old2','atk_side',6)}}}}),e2=mob('old2','옛 몹');run(c2,'player.x=6;player.y=3');let k2,f2=-1;
+ for(let i=0;i<20;i++){k2=draw(c2,e2,1/30,atkStep);if(f2<0&&isNew(k2,'old2'))f2=i;}ok(f2>=0&&f2<=3,'⑦ non-full mob attacking before any idle → new atk sheet (first '+f2+')');
+ /* 엔진 대기(표 idle: 몸 300/400, 발 350/400)를 보면 그 표 크기로: 몸 키 100×300/400=75 */e2.attack=null;e2.__walk=0;e2.nativeId='old2';
+ const c3=world({table:{old3:{...D,idle:[{path:'assets/test/idle-old3.webp',rect:[0,0,200,400],body:200,bbox:[0,0,200,350]}]}}}),e3=mob('old3','옛 몹');
+ for(let i=0;i<10;i++)draw(c3,e3,1/30,walkStep);e3.__walk=0;for(let i=0;i<3;i++)draw(c3,e3);let k3;for(let i=0;i<20;i++)k3=draw(c3,e3,1/30,walkStep);
+ ok(Math.abs(visOf(k3,D)/50-1)<.03,'⑦ engine idle seen → table idle body (200/400 → 50) replaces provisional ('+visOf(k3,D).toFixed(1)+')');
+ const c4=world({table:{blk:{idle:D.idle,cell:512,foot:488,cx:256,vis:340,sheets:{},block:['assets/test/walk-blk']}}}),e4=mob('blk','블록 몹');let k4;for(let i=0;i<20;i++)k4=draw(c4,e4,1/30,walkStep);
+ ok(k4.sourcePath==='assets/test/walk-blk.webp','⑦ entry without sheets (block only) keeps engine art — no provisional hold ('+k4.sourcePath+')');}
 {// ⑧ 연결
  const html=rd('runtime-text/index.html');ok(rd('runtime-text/mob-dir-art-r1377.js')===src,'⑧ runtime-text copy of mob-dir-art-r1377.js');
  ok(/R1408/.test(src),'⑧ R1408 marker in module');}
