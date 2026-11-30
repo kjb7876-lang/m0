@@ -65814,8 +65814,8 @@
     },
     {
       "path": "fx-alpha-rules-r1369.js",
-      "bytes": 16711,
-      "sha256": "29ff2148a778d5e565360089152a639df2a777dc3d08becc787ed8119061f1f1"
+      "bytes": 16911,
+      "sha256": "9420ff1504fadca182fb985a6f2654ee7b12cce9eec178cc158540e5919f5d63"
     },
     {
       "path": "fx-blood-r190.js",
@@ -68164,7 +68164,7 @@
     }
   ],
   "fileCount": 13632,
-  "totalBytes": 1784857120,
+  "totalBytes": 1784857320,
   "webHTMLSha256": "988514612f824e6001157920be705f6b33ee91cfc528db8a9790c0c2068fc82a",
   "largest": [
     {

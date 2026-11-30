@@ -1,0 +1,55 @@
+# R1409 헤드리스(hando02, 800x450, 소프트웨어 렌더 — 그래픽 검증 아님): 무명 검흔(h102-t1)을 영웅 자리에 세우고 R1210 demo('shadow') 를 0.3초마다 띄워 손 명령의 최종 알파·몹 몸 상자 가림을 기록.
+## 수정 전(main f4d7a321)
+{'b': 0, 'h': 53, 'r12': 53} 10 2.85 401
+{
+"shadow-hand-warning8 null r1210-enemy-ranged": {
+"n": 185,
+"maxA": 1,
+"maxCovWithA": [
+0.51,
+1
+],
+"covered": 185
+},
+"shadow-rise12 null r1210-enemy-ranged": {
+"n": 216,
+"maxA": 1,
+"maxCovWithA": [
+1,
+1
+],
+"covered": 216
+}
+}
+## 수정 후
+{'b': 0, 'h': 41, 'r12': 41} 8 2.25 415
+{
+"shadow-hand-warning8 danger r1210-enemy-ranged": {
+"n": 137,
+"maxA": 0.7,
+"maxCovWithA": [
+0.51,
+0.7
+],
+"covered": 137
+},
+"shadow-hand-warning8 null r1210-enemy-ranged": {
+"n": 137,
+"maxA": 0.3,
+"maxCovWithA": [
+0.51,
+0.3
+],
+"covered": 137
+},
+"shadow-rise12 other r1210-enemy-ranged": {
+"n": 141,
+"maxA": 0.25,
+"maxCovWithA": [
+1,
+0.25
+],
+"covered": 141
+}
+}
+(shadow-hand-warning8 null 줄 = 위험 그림 안쪽 몸 자리 복사본 :r1369in, .3)
