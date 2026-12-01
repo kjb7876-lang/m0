@@ -19,7 +19,7 @@ MOBS = {
     '01': ('blindfold-cultist', 'c101-e1', 'cult01', '눈가린 신도', '흑장미 눈가린 신도'),
     '02': ('earcovered-cultist', 'c101-e2', 'cult01', '귀막은 신도', '흑장미 귀막은 신도'),
     '03': ('brainwash-signal-slime', 'c101-e3', 'cult01', '세뇌 신호 점액체', '세뇌 신호 점액체'),
-    # QA r3 8.90<9.0 끔(11-30): '04': ('chip-altar-firewall', 'c101-mid', 'cult01', '칩 제단 방화벽', '칩 제단 방화벽'),
+    '04': ('chip-altar-firewall', 'c101-mid', 'cult01', '칩 제단 방화벽', '칩 제단 방화벽'),
     '05': ('nerve-cable-devourer', 'c102-e1', 'cult02', '신경선 포식체', '신경 케이블 포식체'),
     '06': ('union-frequency-crystal', 'c102-e2', 'cult02', '합일 주파수 결정', '합일 주파수 결정'),
     '07': ('overheated-synapse-slime', 'c102-e3', 'cult02', '과열 시냅스 점액체', '과열 시냅스 점액체'),

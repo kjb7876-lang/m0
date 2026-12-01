@@ -180,7 +180,8 @@ function step(){const now=T(),r=G('room'),p=hero();if(!prefs.on||!r||!p){casts=[
  if(casts.length)arm();}
 function draw(){const c=G('ctx'),pr=G('project');if(!c||typeof pr!=='function')return;const now=T();
  for(const C of casts)for(const w of C.rows){const a=now-w.t0;if(a<0)continue;const f=Math.floor(a*C.sh.fps);if(f>=C.sh.n)continue;const q=pr(w.x,w.y),W=unit(w.x,w.y)*TUNE.size*(C.sh.scale>0?C.sh.scale:1);/* R1358: 칸 안 그림 크기가 다른 Dots 시트는 scale 로 맞춤 */
-  const fn=()=>cellDraw(C.sh,f,q.x,q.y,W,f<3?.55+.15*f:1);
+  let veil=1;if(C.sh.clear>0&&C.e&&Math.hypot(w.x-C.e.x,w.y-C.e.y)<C.sh.clear){const pe=pr(C.e.x,C.e.y),U=unit(C.e.x,C.e.y),hw=W*.3;if(q.x+hw>pe.x-U*.5&&q.x-hw<pe.x+U*.5&&q.y>pe.y-U*1.7&&q.y-W*.75<pe.y)veil=.3;}/* R1392e: 시전자 몸(화면 사각)과 겹치는 불길만 0.3 — 몸 위 겹침 ≤0.3(R1369, 효과는 배우 뒤 순서로 못 보냄), 판정·피해·자리는 그대로. QA 11-30 교단 04 방화벽 불길이 몸을 덮음 */
+  const fn=()=>cellDraw(C.sh,f,q.x,q.y,W,(f<3?.55+.15*f:1)*veil);
   if(typeof c.scope==='function')c.scope({id:'r1346:'+C.id+':'+C.t0+':'+w.x.toFixed(2),kind:'effect',x:w.x,y:w.y,groundAligned:false,enemy:true,ownerType:'enemy'},fn);else fn();}}
 const SENT={type:'r1346-fx',x:0,y:0,age:0,life:Infinity};
 function arm(){try{const fx=G('effects');if(Array.isArray(fx)&&!fx.includes(SENT)){SENT.age=0;fx.push(SENT);}}catch(_){}}
