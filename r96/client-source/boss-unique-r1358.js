@@ -127,7 +127,7 @@ const DOTS={
  // SW-R1358-43~48·50·51 Dots 정식 시트(49 는 D10-02 재사용)
  'mb-murder03':{path:'assets/r1358/mb-murder03-causal-umbrellas.webp',cell:256,n:24,fps:16,py:200,scale:1.3},// 43 인과 우산 줄기
  'murder04-mid':{path:'assets/r1358/murder04-mid-causal-chain-ring.webp',cell:256,n:24,fps:16,py:200,scale:1.3},// 44 인과 사슬 고리
- 'c101-mid':{path:'assets/r1358/c101-mid-firewall-flames.webp',cell:256,n:24,fps:16,py:200,scale:1.3},// 45 방화벽 불길
+ 'c101-mid':{path:'assets/r1358/c101-mid-firewall-flames.webp',cell:256,n:24,fps:16,py:200,scale:1.3,clear:3},// 45 방화벽 불길 — R1392e clear: 시전자 3칸 안 불길 중 몸 화면 사각과 겹치는 것만 0.3 으로 옅게(QA 11-30 불길이 몸을 덮음, 판정 그대로)
  'c103-mid':{path:'assets/r1358/c103-mid-golden-lattice.webp',cell:256,n:24,fps:16,py:200,scale:1.3},// 46 황금 격자
  'c104-mid':{path:'assets/r1358/c104-mid-debris-psychokinesis.webp',cell:256,n:24,fps:16,py:200,scale:1.3},// 47 염동 잔해
  'c105-mid':{path:'assets/r1358/c105-mid-bio-tendrils.webp',cell:256,n:24,fps:16,py:200,scale:1.3},// 48 생체 덩굴
