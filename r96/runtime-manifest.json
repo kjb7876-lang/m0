@@ -20618,6 +20618,36 @@
       "sha256": "f8f799c058ef53b1fcf06c2256197c5b080774eae8976ac733d93fcb2f9b1140"
     },
     {
+      "path": "assets/r1395/006-sloth-shell-warden/atk_down6.webp",
+      "bytes": 302018,
+      "sha256": "6207d7d1cf780eb463d1d9859f242e384356b069f847426d937936cfae727f04"
+    },
+    {
+      "path": "assets/r1395/006-sloth-shell-warden/atk_side6.webp",
+      "bytes": 230064,
+      "sha256": "4cca38e7967fb751c5832e54549bca5177f4615f425c5e9f3f9b9d8254e3ce70"
+    },
+    {
+      "path": "assets/r1395/006-sloth-shell-warden/atk_up6.webp",
+      "bytes": 240750,
+      "sha256": "d29f60bd4aca627a96bb4ee439dd0249449ddb72ef696011a34dbedd06005c5f"
+    },
+    {
+      "path": "assets/r1395/006-sloth-shell-warden/walk_down4.webp",
+      "bytes": 155416,
+      "sha256": "695b13fe5d25d16a24c6871d10bda60651dc923115be67baefc554ad83a062b3"
+    },
+    {
+      "path": "assets/r1395/006-sloth-shell-warden/walk_side6.webp",
+      "bytes": 211122,
+      "sha256": "7eaf834dc8d32ac68928afcba1fb8ab7e82676b457ddfb2d36f3c3aeacc92efc"
+    },
+    {
+      "path": "assets/r1395/006-sloth-shell-warden/walk_up4.webp",
+      "bytes": 149386,
+      "sha256": "fd01deb77d88f7954f6440ba6fde9f1c9de5d2687c6237ac89e86fb169e96c77"
+    },
+    {
       "path": "assets/r1395/010-waste-kitchen-overseer/atk_down6.webp",
       "bytes": 228514,
       "sha256": "e6d4b39fa4fff6308acc36d06f25479b4643167c0b3cafd00c9b10233514cb82"
@@ -67679,8 +67709,8 @@
     },
     {
       "path": "mob-2d-r1395-data.js",
-      "bytes": 151868,
-      "sha256": "f05331161f07f2f87db105cdd57a143e6d7a705bcc7c21db7822a33b45fbb30b"
+      "bytes": 152686,
+      "sha256": "ba129fb0703979c8d4225194277dadff1cd864f26e181a93ea9e94db39328446"
     },
     {
       "path": "mob-3d-death-r1336.js",
@@ -67824,8 +67854,8 @@
     },
     {
       "path": "mob-dir-art-r1377.js",
-      "bytes": 22628,
-      "sha256": "91166717aa2fbb352cc02072f3398d8a331a13a42ea0212aecd90c3f25eac4d5"
+      "bytes": 22768,
+      "sha256": "2e2b8e9bcc02a59248fda12d9beee51f29f5493bfdcebf6e17af0c3cbb2d27c2"
     },
     {
       "path": "mob-dots-motion-r1349.js",
@@ -69328,8 +69358,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 13865,
-  "totalBytes": 1820537112,
+  "fileCount": 13871,
+  "totalBytes": 1821826826,
   "webHTMLSha256": "ae7c9ab84b27d151b70f4e054c001796314abafabec1f8eaec2f7c125ed0ce94",
   "largest": [
     {

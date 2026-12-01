@@ -17,7 +17,7 @@ NEED = {'walk_side': 6, 'atk_side': 6, 'walk_up': 4, 'atk_up': 6, 'walk_down': 4
 OPT = {'idle_side': 4, 'hit_side': 3}
 # 변경3·4 [부유](11-29): 다리 없이 떠 있는 몹 — 아래 자락이 발 줄(488) 위 30~40px 에서 끝나고 접촉 그림자만 발 줄에.
 #  칸 아래 끝을 발로 잡으면 땅에 붙고 위아래 출렁임도 지워지므로 표 발은 발 줄 그대로(feet=488), 떠 있는 높이(hover)는 검사·기록만.
-FLOAT = {'032', '038', '039', '121', '122', '123', '124', '125', '126', '127', '128', '129', '130', '131', '132', '133', '134', '135'} | {str(i) for i in range(136, 181)} | {'048', '051', '054', '058', '059', '060', '062', '064', '065', '066', '068', '063', '069', '070', '071', '074', '076', '077', '087', '089', '091', '095', '096', '097', '104', '105', '106', '107', '110', '111', '112', '113', '114', '119', '057', '115', '116', '118', '120'}
+FLOAT = {'002', '008', '030', '032', '038', '039', '121', '122', '123', '124', '125', '126', '127', '128', '129', '130', '131', '132', '133', '134', '135'} | {str(i) for i in range(136, 181)} | {'048', '051', '054', '058', '059', '060', '062', '064', '065', '066', '068', '063', '069', '070', '071', '074', '076', '077', '087', '089', '091', '095', '096', '097', '104', '105', '106', '107', '110', '111', '112', '113', '114', '119', '057', '115', '116', '118', '120'}
 MOBS = {
     '001': ('violet-sword-pursuer-angel', 'mb-dist01', 'dist01', '보라검천사'),
     '004': ('echo-of-pride-gate72', 'mb-ep1b01', 'ep1b01', '교만의 잔향 · 제72문'),
@@ -27,7 +27,7 @@ MOBS = {
     '022': ('bio-bootloader-core', 'mb-ep1b09', 'ep1b09', '생체부트로더 연산핵'),
     '023': ('stage4-war-manager', 'u201-mid', 'u201', '제4단계 전쟁관리자'),
     '024': ('stage8-mercy-corrector', 'u202-mid', 'u202', '제8단계 자비 교정관'),
-    # '025': ('stage17-central-migration-core', 'u206-mid', 'u206', '제17단계 중앙이주 코어'),  # QA 8.85(위·아래 공격이 거의 안 읽힘) → Dots r2 까지 끔
+    '025': ('stage17-central-migration-core', 'u206-mid', 'u206', '제17단계 중앙이주 코어'),  # QA 8.85(위·아래 공격이 거의 안 읽힘) → Dots r2 까지 끔
     '029': ('fallen-angel-knight', 'l301-boss', 'last301', '타락천사 기사'),  # 옛 R1377 시트(assets/r1377/l301-boss-last301, 9.00)보다 QA 9.10 → 교체. 옛 시트는 되돌리기용으로 그대로 둔다
     '027': ('memory-gate-warden-frame', 'u203-mid', 'u203', '기억의 문 수호 프레임'),
     '028': ('goblin-chieftain', 'l305-boss', 'last305', '고블린 추장'),  # QA 9.00(R1395f)
@@ -183,7 +183,16 @@ MOBS = {
     '040': ('ego-stealing-nightmare-king', 'h103-boss', 'hando03', 'EGO 강탈 악몽왕'),  # QA 새 9.10 > 옛 R1377 8.85 → 교체(옛 시트는 그대로 둠)
     '044': ('blue-executor', 'blue-executor', 'murder03', '파란불'),  # QA 새 9.10 > 옛 R1377 8.60 → 교체(옛 시트는 그대로 둠)
     # '181': ('balrog-gatekeeper-of-hell', 'dist06-boss', 'dist06', '발록'),  # QA 새 8.90 < 옛 R1377 9.00 → 옛 유지(칼 불빛 약함, Dots r2)
-    # '006': ('sloth-shell-warden', 'mb-ep1b02', 'ep1b02', '나태의 껍데기 파수'),  # QA 8.95(아래 공격 약함) → Dots r2 까지 끔
+    '006': ('sloth-shell-warden', 'mb-ep1b02', 'ep1b02', '나태의 껍데기 파수'),  # QA 8.95(아래 공격 약함) → Dots r2 까지 끔
+    '002': ('syringe-apparition', 'mb-ep1a10', 'ep1a09', '중독을 부르는 주사기 환영체'),  # r2(12-01 SW-2D-ALL-REMAIN)
+    '007': ('leviathan-hotel-assistant-manager', 'b03-boss', 'ep1b03', '호텔 부매니저 · 레비아탄'),  # r3
+    '008': ('cracked-comparison-afterimage', 'mb-ep1b03', 'ep1b03', '금이 간 비교잔영'),  # r2
+    '009': ('beelzebub-head-chef', 'b04-boss', 'ep1b04', '최고급 호텔의 총주방장 · 탐식의 귀 베엘제붑'),  # r2
+    '011': ('seoyun-red-heels', 'b05-boss', 'ep1b05', '붉은 하이힐의 서윤'),  # r3
+    '013': ('mammon-adult-general-manager', 'b06-boss', 'ep1b06', '회장에게 고용된 총지배인 · 맘몬'),  # 맘몬 지역(사용자 11-30 13:20Z 허락)
+    '017': ('wrath-janitor', 'b07-boss', 'ep1b07', '불을 지른 청소부 · 분노의 귀'),  # r2 부분(아래 걷기·아래/옆 공격)
+    '026': ('memory-gate-controller', 'u203-boss', 'u203', '컨트롤러 · 기억의 문'),  # r2 부분(아래 걷기·아래 공격)
+    '030': ('first-command-core-corruption', 'mb-kair01-v31231', 'kair01', '최초명령 코어 오염체'),  # r2
 }
 
 # 같은 그림을 쓰는 다른 배우·지역 키(Dots 구역·배우 검수 11-29 08:29Z). 같은 nativeId 라도 지역이 다르면 다른 그림이다:
@@ -211,6 +220,21 @@ def lift(dy):  # R1377 '+36px 호환' 대기 시트(부유 몸 아래 끝 488)�
         out = Image.new('RGBA', im.size); out.paste(im.crop((0, dy, im.width, im.height)), (0, 0)); return out
     return f
 
+def drop(dy):  # 부분 수정 시트를 '부유 452' 로 그려 보냈는데 나머지 r1 칸이 발 줄 488 에 선 몹(025 받침 갈고리·026 하이힐) → dy 만큼 내려 같은 높이로
+    def f(im):
+        out = Image.new('RGBA', im.size); out.paste(im.crop((0, 0, im.width, im.height - dy)), (0, dy)); return out
+    return f
+
+def satboost(h0, h1, k, v=1.0, s0=30):  # 수묵 필터(saturate .5) 뒤에 회색으로 죽는 고유색(002 녹색 약물통·007 청록 뱀)만 채도를 미리 올린다(PIL HSV 색상 0~255)
+    def f(im):
+        a = im.getchannel('A'); H, S_, V = im.convert('RGB').convert('HSV').split()
+        hp, sp, vp = H.load(), S_.load(), V.load()
+        for y in range(im.height):
+            for x in range(im.width):
+                if h0 <= hp[x, y] <= h1 and sp[x, y] > s0: sp[x, y] = min(255, int(sp[x, y] * k)); vp[x, y] = min(255, int(vp[x, y] * v))
+        out = Image.merge('HSV', (H, S_, V)).convert('RGB').convert('RGBA'); out.putalpha(a); return out
+    return f
+
 def unmirror(cells):
     def f(im):
         out = im.copy()
@@ -236,6 +260,8 @@ def grow_fit(k, pad=3):  # 낮고 긴 네발 몹 확대: 칸마다 발 줄(CX, F
 AIR = {('072', 'atk_side'): {2}, ('072', 'atk_up'): {2, 3}, ('072', 'atk_down'): {2}}
 
 FIX = {('006', 'atk_down'): shrink([3, 4]),
+       **{('002', k): satboost(45, 110, 1.7, 1.08) for k in NEED}, **{('007', k): satboost(50, 100, 3.2, 1.05, 8) for k in NEED},  # 12-01 QA: 녹색 통·청록 뱀이 필터 뒤 회색
+       ('025', 'atk_up'): drop(36), ('025', 'atk_down'): drop(36), ('026', 'walk_down'): drop(36), ('026', 'atk_down'): drop(36),  # 12-01 r2 부분 수정만 452 로 옴
        **{('072', k): grow_fit(1.26) for k in NEED},  # r3 박제 여우(다리형·낮고 긺) 걷기 몸 키 209 → 약 262, 옆 도약 칸은 칸 폭에 맞춰 줄임
        ('022', 'walk_up'): unmirror([3]),  # 022 walk_up 4칸만 좌우가 뒤집혀 그려져 초승달 날이 반대쪽으로 튐 → 앞 세 칸과 같은 쪽으로
        ('034', 'walk_up'): shrink([0, 1, 2, 3], 1.08),  # 034 walk_up 키가 옆·아래보다 약 -9%(QA) → 발 기준 1.08배
@@ -305,7 +331,7 @@ def check(im, n, fl=False):
 # 8차(14:04Z) 099 100 · 9차(15:03Z) 107 · 10차(16:15Z) 116 119 · 그 전(04:30~06:00Z) 121 124 131 132 139 140 142 144 146 150 154 159 161 162 166 170
 # 옆 대기가 낮고 넓은 땅 몹(슬라임·늑대 r2): 대기를 몸 키 기준(vis)에 넣으면 중앙값이 옆모습 키로 떨어져 표가 무너짐(088 보류와 같은 까닭) → 걷기만으로 vis
 STAND_WALK_ONLY = {'099', '100', '085'}
-QA_OFF = set()  # 176 r3 QA 8.65(몸 작고 공격 변화 안 보임) → r4(feedback-35) + VIS_SCALE. 11-30 r3 161 062 064 068 070 071 063 072 는 게임 화면 QA 통과. 맘몬 지역(ep1b06·06b) 073·072 는 사용자 11-30 13:20Z 결정 카드 '맘몬 지역도 적용'
+QA_OFF = {'002', '007', '008', '009', '011', '013', '017', '025', '026', '030'}  # 12-01 SW-2D-ALL-REMAIN QA: 002 8.95·007 8.90(채도 보정 뒤)·011 8.85·008 8.75·009 8.70·013 8.60·030 8.60 미달, 017 8.70·026 8.65 < 옛 그림 → feedback-36. (11-30 r3·r4 는 통과해 비움)
 # 게임 화면에서 몸이 작게 읽히는 몹(QA): 표 vis 를 줄여 화면 크기를 키운다(176 시간수문장 44: QA 11-30 '다른 수문장의 약 2/3' → ×1.18)
 VIS_SCALE = {'176': 0.85}
 QA_PENDING = set()  # 아직 게임 화면 QA 전
