@@ -1,4 +1,5 @@
 // R1410 HF 보스·중간보스 3D 2종(SW-R1354G 변경15 공격 v2, QA 3D 심사 2026-11-30 통과: 보스 문턱 9.0).
+//  · R1412 추가: 이단의목사 한리안(cult03 중간보스, G122 v2 8.80 — 사용자 12-01 14:37Z '8.8이면 됐지' 승인, 책 소품 펼침).
 //  · R1411 추가: 대수문장 02(G020v4 9.05). 백이온은 새 2D 들어온 뒤. 이름 끝 번호(대수문장 02)는 EXACT 로 맞춰 01·05·06 은 그대로.
 //  · 대상: 생체부트로더 연산핵(ep1b09 중간보스, G017 9.05) · 타락천사 기사(last301 보스, G022 9.00).
 //    교만의 잔향 · 제72문(G011 9.05)은 7분야 심사 7.14 미달(비스듬한 카메라에서 인장 고리가 옆으로 서고 바위 모서리에 가림)이라 뺌 — 고리 평면 카메라 맞춤·밝기 손질 뒤 다시.
@@ -16,11 +17,13 @@ const TABLE={
  computeCore:['assets/r1410/mb-ep1b09-compute-core.glb',/(?!)/,'생체부트로더 연산핵',true],
  fallenKnight:['assets/r1410/l301-boss-fallen-knight.glb',/(?!)/,'타락천사 기사',true],
  // R1411(12-01): SW-R1354G v4·변경14 리깅, QA 3D 9 통과 — 대수문장 02(kair06 보스, G020v4 9.05, 7분야 8.15). 백이온(G123 9.00)은 게임 2D 가 아직 옛 흰 갑옷이라 R1392 새 2D 뒤로 보류.
- greatGatekeeper02:['assets/r1411/kair-great-02.glb',/(?!)/,'대수문장 02',true]};
+ greatGatekeeper02:['assets/r1411/kair-great-02.glb',/(?!)/,'대수문장 02',true],
+ // R1412(12-01): SW-R1354G 변경18 v2 — 이단의목사 한리안(cult03 중간보스). 게임 2D(갈색 코트·책)와 같은 모습. 공격 때 책 소품(뼈 자식 메시)이 펼쳐짐. 원본 텍스처가 거의 검정(평균 9/255)이라 R1410 대비 곡선에서 실루엣만 남아 텍스처를 1.35배+갈색 오프셋으로 올림(2D 갈색 코트에 맞춤).
+ hanLian:['assets/r1412/c103-mid-hanlian.glb',/(?!)/,'이단의목사 한리안',true]};
 const KINDS={};for(const [id,[glb,test,name,boss]] of Object.entries(TABLE))KINDS[id]={glb,test,name,boss:!!boss};
 // 맘몬은 인간형 0페이즈만 3D(Dots: 후속 형태 미제작) — 2D 몸 그림이 악마형·후속 형태 경로면 그 프레임은 2D 그대로.
 // 크기 재기용 2D 몸 그림 경로(종류 판정에는 쓰지 않음 — 같은 그림을 쓰는 다른 몹이 3D 로 바뀌지 않게). 헤드리스 실측 경로(R1330 _probe).
-const SIZE={computeCore:/022-bio-bootloader-core|mb-ep1b09/,fallenKnight:/029-fallen-angel-knight|l301-boss/,greatGatekeeper02:/033-great-gatekeeper-02|kair-great-02|great-02-/};
+const SIZE={computeCore:/022-bio-bootloader-core|mb-ep1b09/,fallenKnight:/029-fallen-angel-knight|l301-boss/,greatGatekeeper02:/033-great-gatekeeper-02|kair-great-02|great-02-/,hanLian:/c103-mid/};
 // 모습 맞추기: 그 프레임에 실제로 그려지는 2D 몸 그림이 3D 모델과 같은 모습일 때만 3D 로 바꾼다(e.phase 는 12초마다 도는 공격 패턴 단계라 모습과 다름 — R463).
 //  · 분노의 귀: HF 입력 = 검은 갑주·왕관 모습(wrath_human 그림). R463 이 7대죄 보스를 0단계 청소부 모습으로 묶어 두므로 지금은 2D 그대로(그 묶음을 끄면 갑주 모습 프레임만 3D).
 //  · 나태 남자: 인간형 0단계(등짐 남자, sloth_man_phase0 그림)만(Dots SW-R1354B 인계: 껍데기·악마에는 같은 파일 금지). 지금 게임은 R380 왕좌 덩어리 시트를 그려서 2D 그대로.
