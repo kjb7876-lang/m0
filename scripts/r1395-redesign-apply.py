@@ -235,6 +235,19 @@ def satboost(h0, h1, k, v=1.0, s0=30):  # 수묵 필터(saturate .5) 뒤에 회�
         out = Image.merge('HSV', (H, S_, V)).convert('RGB').convert('RGBA'); out.putalpha(a); return out
     return f
 
+def mammon_gold(im):  # 12-01 사용자 "013도 개선해서 8.7넘겨봐": 지폐·금화는 진한 금, 살은 금박이 번진 듯 옅은 금, 양복 줄무늬는 금실, 바탕은 더 검게(수묵 필터 뒤에도 탐욕의 금이 읽히게)
+    a = im.getchannel('A'); H, S_, V = im.convert('RGB').convert('HSV').split()
+    hp, sp, vp, ap = H.load(), S_.load(), V.load(), a.load()
+    for y in range(im.height):
+        for x in range(im.width):
+            if ap[x, y] < 20: continue
+            h, s, v = hp[x, y], sp[x, y], vp[x, y]
+            if v > 175 and 12 <= h <= 50 and s > 20: hp[x, y] = 32; sp[x, y] = min(255, int(s * 3.2) + 90); vp[x, y] = min(255, int(v * 1.08))
+            elif v > 140 and 12 <= h <= 50 and s > 20: hp[x, y] = 30; sp[x, y] = min(255, int(s * 2.4) + 30); vp[x, y] = int(v * .97)
+            elif 90 <= v <= 140 and 10 <= h <= 40 and s > 25: hp[x, y] = 30; sp[x, y] = min(255, int(s * 2.2) + 20); vp[x, y] = min(255, int(v * 1.15))
+            elif v < 90: vp[x, y] = int(v * .72)
+    out = Image.merge('HSV', (H, S_, V)).convert('RGB').convert('RGBA'); out.putalpha(a); return out
+
 def unmirror(cells):
     def f(im):
         out = im.copy()
@@ -260,7 +273,8 @@ def grow_fit(k, pad=3):  # 낮고 긴 네발 몹 확대: 칸마다 발 줄(CX, F
 AIR = {('072', 'atk_side'): {2}, ('072', 'atk_up'): {2, 3}, ('072', 'atk_down'): {2}}
 
 FIX = {('006', 'atk_down'): shrink([3, 4]),
-       **{('002', k): satboost(45, 110, 1.7, 1.08) for k in NEED}, **{('007', k): satboost(50, 100, 3.2, 1.05, 8) for k in NEED},  # 12-01 QA: 녹색 통·청록 뱀이 필터 뒤 회색
+       **{('002', k): satboost(45, 110, 1.7, 1.08) for k in NEED}, **{('013', k): mammon_gold for k in NEED},
+       **{('007', k): satboost(50, 100, 3.2, 1.05, 8) for k in NEED},  # 12-01 QA: 녹색 통·청록 뱀이 필터 뒤 회색
        ('025', 'atk_up'): drop(36), ('025', 'atk_down'): drop(36),  # 12-01 r2 부분 수정만 452 로 옴
        **{('072', k): grow_fit(1.26) for k in NEED},  # r3 박제 여우(다리형·낮고 긺) 걷기 몸 키 209 → 약 262, 옆 도약 칸은 칸 폭에 맞춰 줄임
        ('022', 'walk_up'): unmirror([3]),  # 022 walk_up 4칸만 좌우가 뒤집혀 그려져 초승달 날이 반대쪽으로 튐 → 앞 세 칸과 같은 쪽으로
@@ -331,7 +345,7 @@ def check(im, n, fl=False):
 # 8차(14:04Z) 099 100 · 9차(15:03Z) 107 · 10차(16:15Z) 116 119 · 그 전(04:30~06:00Z) 121 124 131 132 139 140 142 144 146 150 154 159 161 162 166 170
 # 옆 대기가 낮고 넓은 땅 몹(슬라임·늑대 r2): 대기를 몸 키 기준(vis)에 넣으면 중앙값이 옆모습 키로 떨어져 표가 무너짐(088 보류와 같은 까닭) → 걷기만으로 vis
 STAND_WALK_ONLY = {'099', '100', '085'}
-QA_OFF = {'013'}  # 12-01 13:05Z 사용자 '8.7이상이면 개선적용' → 002 8.95·007 8.90·026 8.90(옛 8.85)·009 8.85·017 8.80(옛과 동점)·008 8.80·030 8.75 적용. 013 8.65 는 이미지 처리 개선 뒤 재심사(011 9.05·025 9.00 은 R1395u)
+QA_OFF = set()  # 12-01 13:05Z 사용자 '8.7이상이면 개선적용' → 002 8.95·007 8.90·026 8.90(옛 8.85)·009 8.85·017 8.80(옛과 동점)·008 8.80·030 8.75 적용. 013 8.65 → mammon_gold 이미지 처리 개선 뒤 재심사(011 9.05·025 9.00 은 R1395u)
 # 게임 화면에서 몸이 작게 읽히는 몹(QA): 표 vis 를 줄여 화면 크기를 키운다(176 시간수문장 44: QA 11-30 '다른 수문장의 약 2/3' → ×1.18)
 VIS_SCALE = {'176': 0.85}
 QA_PENDING = set()  # 아직 게임 화면 QA 전
