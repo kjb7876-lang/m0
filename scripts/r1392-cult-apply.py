@@ -23,17 +23,17 @@ MOBS = {
     '05': ('nerve-cable-devourer', 'c102-e1', 'cult02', '신경선 포식체', '신경 케이블 포식체'),
     '06': ('union-frequency-crystal', 'c102-e2', 'cult02', '합일 주파수 결정', '합일 주파수 결정'),
     '07': ('overheated-synapse-slime', 'c102-e3', 'cult02', '과열 시냅스 점액체', '과열 시냅스 점액체'),
-    # '08': ('network-chorus', 'c102-boss', 'cult02', '네트워크 합창체', '네트워크 합창체'),
+    '08': ('network-chorus', 'c102-boss', 'cult02', '네트워크 합창체', '네트워크 합창체'),  # R1392g(12-01): Dots r3, QA 08 8.95(+이미지 손질 chorus08-atk.py)·14 8.90·18 8.85 — 사용자 12-01 13:04Z '8.8 이상이면 적용', r4 로 계속 개선
     '09': ('ego-binding-connector', 'c103-e1', 'cult03', 'EGO 구속 연결자', 'EGO 구속 연결자'),
     '10': ('superego-incision-crystal', 'c103-e2', 'cult03', 'SUPER EGO 절개결정', 'SUPER EGO 절개결정'),
     '11': ('id-residue-slime', 'c103-e3', 'cult03', 'ID 잔류 점액체', 'ID 잔류 점액체'),
     '12': ('summoning-seat-chip-keeper', 'c104-e1', 'cult04', '소환좌 칩 수호체', '소환좌 칩 수호체'),
     '13': ('armageddon-calc-crystal', 'c104-e2', 'cult04', '아마겟돈 계산결정', '아마겟돈 계산결정'),
-    # '14': ('antichrist-incubation-seat', 'c104-mid', 'cult04', '적그리스도 배양좌', '적그리스도 배양좌'),
+    '14': ('antichrist-incubation-seat', 'c104-mid', 'cult04', '적그리스도 배양좌', '적그리스도 배양좌'),  # R1392g(12-01): Dots r3, QA 08 8.95(+이미지 손질 chorus08-atk.py)·14 8.90·18 8.85 — 사용자 12-01 13:04Z '8.8 이상이면 적용', r4 로 계속 개선
     '15': ('id-culture-slime', 'c105-e1', 'cult05', 'ID 배양 점액체', 'ID 배양 점액체'),  # R1392g(12-01): Dots r3 + 보라·유리 광택 이미지 손질(scripts/r1392g-imgfix/slime15-gloss.py), QA 8.75 통과
     '16': ('biomech-nightmare', 'c105-e2', 'cult05', '생체기계 악몽', '생체기계 악몽'),
     '17': ('instinct-extraction-crystal', 'c105-e3', 'cult05', '본능 추출 결정', '본능 추출 결정'),
-    # '18': ('id-bioculture-manager', 'c105-mid', 'cult05', 'ID 생체조 관리자', 'ID 생체조 관리자'),
+    '18': ('id-bioculture-manager', 'c105-mid', 'cult05', 'ID 생체조 관리자', 'ID 생체조 관리자'),  # R1392g(12-01): Dots r3, QA 08 8.95(+이미지 손질 chorus08-atk.py)·14 8.90·18 8.85 — 사용자 12-01 13:04Z '8.8 이상이면 적용', r4 로 계속 개선
     '19': ('superego-verdict-seal', 'c106-e1', 'cult06', 'SUPER EGO 판결인장', 'SUPER EGO 판결인장'),
     '20': ('machine-trial-connector', 'c106-e2', 'cult06', '기계재판 연결자', '기계재판 연결자'),
     '21': ('guilt-compression-crystal', 'c106-e3', 'cult06', '죄책감 압축결정', '죄책감 압축결정'),
@@ -67,7 +67,7 @@ def norm_walk(im, tol=.05):
     med = sorted(bs)[n // 2]; ks = [1 if not b or abs(b / med - 1) <= tol else max(.85, min(1.15, med / b)) for b in bs]
     return rescale(range(n), ks)(im)
 
-FLOAT = {'04', '06', '10', '13', '17', '20', '21'}
+FLOAT = {'04', '06', '08', '10', '13', '17', '20', '21'}  # R1392g: 08 Dots r3 부유 하단 452
 FIX = {}
 for _n in ('01', '02', '12', '16'):
     for _k in ('walk_side', 'walk_up', 'walk_down'): FIX[(_n, _k)] = norm_walk
