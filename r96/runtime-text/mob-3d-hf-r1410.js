@@ -1,4 +1,6 @@
 // R1410 HF 보스·중간보스 3D 2종(SW-R1354G 변경15 공격 v2, QA 3D 심사 2026-11-30 통과: 보스 문턱 9.0).
+//  · R1414 추가: 네트워크 합창체(cult02 보스, G121 v5 9.00 — 교단 08 새 2D(묶음53)와 같은 오르간 파이프·얼굴·깃털 로브).
+//  · R1412 추가: 이단의목사 한리안(cult03 중간보스, G122 v2 8.80 — 사용자 12-01 14:37Z '8.8이면 됐지' 승인, 책 소품 펼침).
 //  · R1411 추가: 대수문장 02(G020v4 9.05). 백이온은 새 2D 들어온 뒤. 이름 끝 번호(대수문장 02)는 EXACT 로 맞춰 01·05·06 은 그대로.
 //  · 대상: 생체부트로더 연산핵(ep1b09 중간보스, G017 9.05) · 타락천사 기사(last301 보스, G022 9.00).
 //    교만의 잔향 · 제72문(G011 9.05)은 7분야 심사 7.14 미달(비스듬한 카메라에서 인장 고리가 옆으로 서고 바위 모서리에 가림)이라 뺌 — 고리 평면 카메라 맞춤·밝기 손질 뒤 다시.
@@ -16,15 +18,20 @@ const TABLE={
  computeCore:['assets/r1410/mb-ep1b09-compute-core.glb',/(?!)/,'생체부트로더 연산핵',true],
  fallenKnight:['assets/r1410/l301-boss-fallen-knight.glb',/(?!)/,'타락천사 기사',true],
  // R1411(12-01): SW-R1354G v4·변경14 리깅, QA 3D 9 통과 — 대수문장 02(kair06 보스, G020v4 9.05, 7분야 8.15). 백이온(G123 9.00)은 게임 2D 가 아직 옛 흰 갑옷이라 R1392 새 2D 뒤로 보류.
- greatGatekeeper02:['assets/r1411/kair-great-02.glb',/(?!)/,'대수문장 02',true]};
+ greatGatekeeper02:['assets/r1411/kair-great-02.glb',/(?!)/,'대수문장 02',true],
+ // R1412(12-01): SW-R1354G 변경18 v2 — 이단의목사 한리안(cult03 중간보스). 게임 2D(갈색 코트·책)와 같은 모습. 공격 때 책 소품(뼈 자식 메시)이 펼쳐짐. 원본 아틀라스는 작은 섬(덮임 23%, 섬 평균 38/255)이라 1024 로 줄일 때 검은 틈이 번져 어두운 점박이가 됨 → 틈을 이웃 섬 색으로 메운 뒤 감마 .78·1.12배, 밝은 섬(얼굴·손·셔츠) +30%, 갈색 쪽으로 데움(7분야 1차 7.40 지적 반영).
+ hanLian:['assets/r1412/c103-mid-hanlian.glb',/(?!)/,'이단의목사 한리안',true],
+ // R1414(12-01): SW-R1354G 변경18 G121 v5(drag .426%, QA 3D 9.00). 2D 짝 교단 08 r3 가 묶음53 으로 들어와 같은 모습이 됨.
+ networkChorus:['assets/r1414/c102-boss-network-chorus.glb',/(?!)/,'네트워크 합창체',true]};
 const KINDS={};for(const [id,[glb,test,name,boss]] of Object.entries(TABLE))KINDS[id]={glb,test,name,boss:!!boss};
 // 맘몬은 인간형 0페이즈만 3D(Dots: 후속 형태 미제작) — 2D 몸 그림이 악마형·후속 형태 경로면 그 프레임은 2D 그대로.
 // 크기 재기용 2D 몸 그림 경로(종류 판정에는 쓰지 않음 — 같은 그림을 쓰는 다른 몹이 3D 로 바뀌지 않게). 헤드리스 실측 경로(R1330 _probe).
-const SIZE={computeCore:/022-bio-bootloader-core|mb-ep1b09/,fallenKnight:/029-fallen-angel-knight|l301-boss/,greatGatekeeper02:/033-great-gatekeeper-02|kair-great-02|great-02-/};
+const SIZE={computeCore:/022-bio-bootloader-core|mb-ep1b09/,fallenKnight:/029-fallen-angel-knight|l301-boss/,greatGatekeeper02:/033-great-gatekeeper-02|kair-great-02|great-02-/,hanLian:/c103-mid/,networkChorus:/c102-boss|08-network-chorus/};
 // 모습 맞추기: 그 프레임에 실제로 그려지는 2D 몸 그림이 3D 모델과 같은 모습일 때만 3D 로 바꾼다(e.phase 는 12초마다 도는 공격 패턴 단계라 모습과 다름 — R463).
 //  · 분노의 귀: HF 입력 = 검은 갑주·왕관 모습(wrath_human 그림). R463 이 7대죄 보스를 0단계 청소부 모습으로 묶어 두므로 지금은 2D 그대로(그 묶음을 끄면 갑주 모습 프레임만 3D).
 //  · 나태 남자: 인간형 0단계(등짐 남자, sloth_man_phase0 그림)만(Dots SW-R1354B 인계: 껍데기·악마에는 같은 파일 금지). 지금 게임은 R380 왕좌 덩어리 시트를 그려서 2D 그대로.
 //  · 루시퍼: 가면 벗은 초천사 몸이 모든 단계(R1239: 2·3단계도 같은 몸) → 제한 없음.
+const FRONT={networkChorus:.7},CAM_YAW=Math.PI/4;// R1414: 정면 끌어당김 비율(옆모습이 얇은 보스만)
 const FORM={};
 for(const [id,re] of Object.entries(SIZE))if(KINDS[id])KINDS[id].size=re;
 for(const [id,re] of Object.entries(FORM))if(KINDS[id])KINDS[id].form=re;
@@ -178,6 +185,8 @@ function animate(i,e,dead,t,alpha){
  const pose=choosePose(i,e,dead,t);if(pose!==i.pose){i.pose=pose;i.poseT=0;if(!LOOP.has(pose))i.actions[pose].a.reset();}else i.poseT+=dt;
  let tx=NaN;if(e&&!dead){const dx=Number(e.moveDX)||0,dy=Number(e.moveDY)||0;if(pose==='walk'&&Math.hypot(dx,dy)>1e-5)tx=Math.atan2(dx,dy);
   else{tx=atkYaw(e);if(!Number.isFinite(tx)&&typeof player==='object'&&player)tx=Math.atan2(Number(player.x)-e.x,Number(player.y)-e.y);}}
+ // R1414: 앞면이 넓고 옆이 얇은 보스(오르간 합창체)는 2D 처럼 늘 정면에 가깝게 — 걷지 않을 때 화면 아래(카메라 쪽, yaw π/4)로 FRONT 비율만큼 끌어당긴다.
+ const fw=FRONT[i.kind]||0;if(fw>0&&pose!=='walk'&&Number.isFinite(tx)){let d=CAM_YAW-tx;while(d>Math.PI)d-=Math.PI*2;while(d<-Math.PI)d+=Math.PI*2;tx+=d*fw;}
  if(Number.isFinite(tx)){if(!Number.isFinite(i.yaw))i.yaw=tx;let df=tx-i.yaw;while(df>Math.PI)df-=Math.PI*2;while(df<-Math.PI)df+=Math.PI*2;i.yaw+=df*Math.min(1,dt*YAW_RATE);}
  i.g.rotation.y=Number.isFinite(i.yaw)?i.yaw:0;
  for(const k in i.actions){const target=k===pose?1:0,cur=i.w[k]||0;i.w[k]=dt>0?Math.max(0,Math.min(1,cur+(target?1:-1)*dt/FADE)):target;}

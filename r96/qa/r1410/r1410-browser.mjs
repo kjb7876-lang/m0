@@ -5,7 +5,7 @@
 import {chromium,URL as BASE} from '../r444/lib.mjs';
 let fail=0;const ok=(c,m)=>{console.log((c?'ok  ':'FAIL')+' '+m);if(!c)fail++;};
 const API='__STORYWORLD_MOB3D_R1410__';
-const CASES=[['kair06','대수문장 02','greatGatekeeper02'],['ep1b09','생체부트로더 연산핵','computeCore'],['last301','타락천사 기사','fallenKnight']];
+const CASES=[['kair06','대수문장 02','greatGatekeeper02'],['ep1b09','생체부트로더 연산핵','computeCore'],['last301','타락천사 기사','fallenKnight'],['cult03','이단의목사 한리안','hanLian'],['cult02','네트워크 합창체','networkChorus']];
 const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 for(const mode of (process.env.MODES||'on,off').split(',')){
  const errs=[];const ctx=await b.newContext({viewport:{width:960,height:540},deviceScaleFactor:1});
