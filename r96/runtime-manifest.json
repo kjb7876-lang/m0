@@ -67364,8 +67364,8 @@
     },
     {
       "path": "hero-weapons-3d-r1313.js",
-      "bytes": 8743,
-      "sha256": "bd42c54810dcf7caacc5198d3fed85277f520933e43919c73a1599190616cecb"
+      "bytes": 9133,
+      "sha256": "8dde32e8083289c9f035a5973c17b0a58c23673176cc630097012da48fd83689"
     },
     {
       "path": "hero2d-rules-r1374.js",
@@ -67564,8 +67564,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6589391,
-      "sha256": "ae7c9ab84b27d151b70f4e054c001796314abafabec1f8eaec2f7c125ed0ce94"
+      "bytes": 6589439,
+      "sha256": "fe61817d371e0d256c8b585e705c04d14a04986986903bdad2534d58e51823df"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -69168,6 +69168,11 @@
       "sha256": "06e6150de1e5a55d55fbd8a176b076c59bf912bdd577d595bdce5cc20efbe284"
     },
     {
+      "path": "three-restore-r1412.js",
+      "bytes": 4535,
+      "sha256": "3b9b9aff21d1629a8ae022bda35f3c23de545b2a182ce8bf1f807a053e70534b"
+    },
+    {
       "path": "title-bg-video-r667.js",
       "bytes": 8726,
       "sha256": "8eea5171d3cbb23e58b60d78b4ac03ba9eeff318fc547c840bf69075705fa018"
@@ -69448,9 +69453,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 13889,
-  "totalBytes": 1824264694,
-  "webHTMLSha256": "ae7c9ab84b27d151b70f4e054c001796314abafabec1f8eaec2f7c125ed0ce94",
+  "fileCount": 13890,
+  "totalBytes": 1824269667,
+  "webHTMLSha256": "fe61817d371e0d256c8b585e705c04d14a04986986903bdad2534d58e51823df",
   "largest": [
     {
       "path": "index.html",
