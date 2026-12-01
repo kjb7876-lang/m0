@@ -1,0 +1,24 @@
+PASS phase1 createController 원문을 찾음
+PASS three-restore-r1413.js 있음
+PASS runtime-text 사본 = client-source
+PASS index.html: R1228 뒤·컨트롤러 만들기 전에 1번 {"iR":4023098,"iN":4023146}
+PASS 공개 확인 목록에 있음
+PASS runtime-manifest 에 있음
+PASS pages.yml CPU 검사 줄
+PASS 정상 경로: 3D 그대로, 알림 없음
+PASS 문맥 잃음 직후: 실패 상태로 멈추지 않음 {"reason":"R1228 3D 다시 시작 중 · WebGL context lost; return to Legacy and restart safely"}
+PASS 첫 재시작이 WebGL2 null 이어도 실패로 굳지 않음(GPU 재시작 중) {"failed":false,"reason":"R1413 GPU 다시 연결 기다리는 중 · 1/6"}
+PASS GPU 가 돌아오면 3D 다시 시작 {"created":2,"reason":"Full compiled region path / eight heroes and preserved EGO; GPU unverified","noGl":0}
+PASS 게임에 "시작하지 못해" 알림이 가지 않음 []
+PASS 재시도·복구 횟수 기록 {"revision":"R1413-restore-1","wrapped":true,"seenThree":true,"noGlRetries":2,"restored":1,"gaveUp":0,"reorders":0,"last":"Three.js 시험 경로를 시작하지 못해 Legacy를 사용합니다. WebGL2 context unavailable","errors":0,"lastError":null}
+PASS 새 3D 캔버스가 옛 캔버스 자리에(HUD·분위기 캔버스 아래) {"before":"game,mini,marks,phase1-webgl,combat-hud,ambience,cone","after":"game,mini,marks,phase1-webgl,combat-hud,ambience,cone"}
+PASS 두 번째 복구도 같은 자리 ["game","mini","marks","phase1-webgl","combat-hud","ambience","cone"]
+PASS 처음부터 WebGL2 없음: 바로 안내 1번, 재시도 없음 {"n":1,"created":0}
+PASS 끝내 안 돌아오면 안내 1번으로 끝 {"n":1,"failed":true}
+PASS 재시도 횟수 한정(4~10번) {"tried":7}
+PASS R1228 일반 예외 복구 그대로
+PASS R1313 사본 = client-source
+PASS 처음 1번 받기 시도 {"f1":1}
+PASS 실패 직후 곧바로 되풀이하지 않음 {"f2":1}
+PASS 잠시 뒤 다시 받기(1분 안 2~6번) {"f3":4}
+23/23 passed
