@@ -1,4 +1,4 @@
-// R1412 CPU 검사: 플레이 중 GPU 연결(WebGL 문맥)을 잃은 뒤의 복구.
+// R1413 CPU 검사: 플레이 중 GPU 연결(WebGL 문맥)을 잃은 뒤의 복구.
 //  사용자 2026-12-01 14:40Z "영웅들 무기 없어지고 맵도 바뀐거같은데" → 15:02Z 스크린샷 "3D 화면을 시작하지 못했습니다 · WebGL2 context unavailable"
 //  (허리가 끊어진 고가도로 9/26, 환도 Lv.77, PC 크롬 — 같은 판에서 이미 3D 로 77레벨까지 놀았음).
 //  재현(헤드리스): WEBGL_lose_context 로 문맥을 끊으면 R1228 이 새 캔버스로 3D 를 다시 만드는데
@@ -6,19 +6,19 @@
 //   ② GPU 가 다시 뜨는 동안(크롬 GPU 프로세스 재시작 약 1초) getContext('webgl2') 가 null → 'WebGL2 context unavailable'
 //      → R1228 은 "WebGL2 자체가 없음"으로 보고 다시 시도하지 않음 → R221 안내로 영구 정지.
 //   ③ 3D 무기 GLB 를 한 번 못 받으면(Pages 일시 503) 그 판 내내 다시 받지 않음(R1313 failed 영구).
-//  R1412 three-restore-r1412.js 가 ①② 를, hero-weapons-3d-r1313.js 의 재시도가 ③ 을 고친다. 실제 phase1 createController 원문 + R221 + R1228 위에서 돈다.
+//  R1413 three-restore-r1413.js 가 ①② 를, hero-weapons-3d-r1313.js 의 재시도가 ③ 을 고친다. 실제 phase1 createController 원문 + R221 + R1228 위에서 돈다.
 'use strict';const fs=require('fs'),path=require('path'),vm=require('vm');
 const R=path.join(__dirname,'../..');let n=0,bad=0;const ok=(c,m,d)=>{n++;if(!c)bad++;console.log((c?'PASS ':'FAIL ')+m+(d!==undefined?' '+JSON.stringify(d).slice(0,300):''));};
 const P=fs.readFileSync(path.join(R,'runtime-text/dist/phase1.js'),'utf8');
 const a=P.indexOf('function createController('),b=P.indexOf('  return controller;\n}',a)+'  return controller;\n}'.length;ok(a>0&&b>a,'phase1 createController 원문을 찾음');
 const rd=f=>{try{return fs.readFileSync(path.join(R,f),'utf8');}catch(_){return null;}};
-const F='three-restore-r1412.js',SRC=rd('client-source/'+F);ok(!!SRC,F+' 있음');ok(!!SRC&&rd('runtime-text/'+F)===SRC,'runtime-text 사본 = client-source');
+const F='three-restore-r1413.js',SRC=rd('client-source/'+F);ok(!!SRC,F+' 있음');ok(!!SRC&&rd('runtime-text/'+F)===SRC,'runtime-text 사본 = client-source');
 const HTML=rd('runtime-text/index.html');const tag='<script src="./'+F+'"></script>';
 const iR=HTML.indexOf('<script src="./three-recover-r1228.js"></script>'),iN=HTML.indexOf(tag);
 ok(iN>iR&&iR>0&&HTML.split(tag).length===2&&iN<HTML.indexOf('const controller=api.createController('),'index.html: R1228 뒤·컨트롤러 만들기 전에 1번',{iR,iN});
 const ver=rd('../scripts/verify-r96-public.py')||'';ok(ver.includes("'"+F+"'"),'공개 확인 목록에 있음');
 const man=JSON.parse(rd('runtime-manifest.json')||'{"files":[]}');ok(man.files.some(v=>v.path===F),'runtime-manifest 에 있음');
-const yml=rd('../.github/workflows/pages.yml')||'';ok(yml.includes('node r96/qa/r1412/r1412-cpu-check.cjs'),'pages.yml CPU 검사 줄');
+const yml=rd('../.github/workflows/pages.yml')||'';ok(yml.includes('node r96/qa/r1413/r1413-cpu-check.cjs'),'pages.yml CPU 검사 줄');
 const R221=rd('client-source/webgl-fallback-r221.js'),R1228=rd('client-source/three-recover-r1228.js');
 
 function world({gl2=true,stageKids=['game','mini','marks']}={}){
@@ -65,7 +65,7 @@ const lose=async(w)=>{w.plan.throwNext=1;w.c.draw();};
   await w.advance(20000);w.c.draw();
   ok(!!w.c.state.three&&w.c.state.active==='three'&&!w.c.state.failed,'GPU 가 돌아오면 3D 다시 시작',{created:w.plan.created,reason:w.c.state.reason,noGl:w.plan.noGl});
   ok(shown(w)===0,'게임에 "시작하지 못해" 알림이 가지 않음',w.notices);
-  const I=w.ctx.window.__STORYWORLD_THREE_RESTORE_R1412__?.inspect?.();ok(!!I&&I.restored>=1&&I.noGlRetries===2,'재시도·복구 횟수 기록',I);}
+  const I=w.ctx.window.__STORYWORLD_THREE_RESTORE_R1413__?.inspect?.();ok(!!I&&I.restored>=1&&I.noGlRetries===2,'재시도·복구 횟수 기록',I);}
  // 3) 회귀 ①: 다시 만든 캔버스가 원래 자리(덧캔버스들 아래)에 들어감
  {const w=world();await w.c.initialize();w.c.draw();
   for(const id of ['combat-hud','ambience','cone'])w.stage.appendChild(w.mk(id));

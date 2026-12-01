@@ -14,7 +14,7 @@
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_HERO_WEAPONS_R1313__)return;
 const REV='R1313-hero-weapons',LAYER=2,DIR='assets/r1313/';
-// R1412(사용자 12-01 "영웅들 무기 없어지고"): 무기 GLB 를 한 번 못 받으면(Pages 일시 503 등) 그 판 내내 무기가 없었다 → 5·15·30·60초 뒤 다시 받는다(최대 5번).
+// R1413(사용자 12-01 "영웅들 무기 없어지고"): 무기 GLB 를 한 번 못 받으면(Pages 일시 503 등) 그 판 내내 무기가 없었다 → 5·15·30·60초 뒤 다시 받는다(최대 5번).
 const RETRY=[5000,15000,30000,60000];
 // socket: 쥐는 손 뼈, q: 손 뼈 좌표에서 무기 회전(x,y,z,w), scale: 무기 크기. size·roll·flip 은 검사·체험용 덧조정.
 const WEAPONS={
