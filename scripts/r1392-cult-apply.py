@@ -30,7 +30,7 @@ MOBS = {
     '12': ('summoning-seat-chip-keeper', 'c104-e1', 'cult04', '소환좌 칩 수호체', '소환좌 칩 수호체'),
     '13': ('armageddon-calc-crystal', 'c104-e2', 'cult04', '아마겟돈 계산결정', '아마겟돈 계산결정'),
     # '14': ('antichrist-incubation-seat', 'c104-mid', 'cult04', '적그리스도 배양좌', '적그리스도 배양좌'),
-    # '15': ('id-culture-slime', 'c105-e1', 'cult05', 'ID 배양 점액체', 'ID 배양 점액체'),
+    '15': ('id-culture-slime', 'c105-e1', 'cult05', 'ID 배양 점액체', 'ID 배양 점액체'),  # R1392g(12-01): Dots r3 + 보라·유리 광택 이미지 손질(scripts/r1392g-imgfix/slime15-gloss.py), QA 8.75 통과
     '16': ('biomech-nightmare', 'c105-e2', 'cult05', '생체기계 악몽', '생체기계 악몽'),
     '17': ('instinct-extraction-crystal', 'c105-e3', 'cult05', '본능 추출 결정', '본능 추출 결정'),
     # '18': ('id-bioculture-manager', 'c105-mid', 'cult05', 'ID 생체조 관리자', 'ID 생체조 관리자'),

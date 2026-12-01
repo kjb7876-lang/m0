@@ -19813,6 +19813,36 @@
       "sha256": "c79da58789b2c9ef2ca285f3ef900f51c0cdafb662e31f8e6ecb5c3445ecc90b"
     },
     {
+      "path": "assets/r1392/15-id-culture-slime/atk_down6.webp",
+      "bytes": 147640,
+      "sha256": "d3bc5a75fb6fea8542ce07915a9708ef7f6bd1d510563f8b80ac34080e766b11"
+    },
+    {
+      "path": "assets/r1392/15-id-culture-slime/atk_side6.webp",
+      "bytes": 110388,
+      "sha256": "d102298097fcb1662f8ac231847466e63c04c83644ee39a6579a67640933200d"
+    },
+    {
+      "path": "assets/r1392/15-id-culture-slime/atk_up6.webp",
+      "bytes": 114932,
+      "sha256": "5398a330c567cb6b5f4628bdfca06d77810b82b9e08273d72e56bf45c223c6ec"
+    },
+    {
+      "path": "assets/r1392/15-id-culture-slime/walk_down4.webp",
+      "bytes": 85662,
+      "sha256": "ba867a623919c4e68a9ab26095b3cb9c146814ec219d1814322ace419fcf2039"
+    },
+    {
+      "path": "assets/r1392/15-id-culture-slime/walk_side6.webp",
+      "bytes": 98788,
+      "sha256": "78127465f56ad4eea091b5eb67e9fe0617c5e98aef2902bb0acf48bcee04e672"
+    },
+    {
+      "path": "assets/r1392/15-id-culture-slime/walk_up4.webp",
+      "bytes": 68160,
+      "sha256": "82cd4b86baa09bef4981e35d71564c0cec8ee397732c6804c9d765159bfa1c69"
+    },
+    {
       "path": "assets/r1392/16-biomech-nightmare/atk_down6.webp",
       "bytes": 121040,
       "sha256": "c02743e7a5e8ddb7895dee1b82ce20f1eb24aa9031da6c53d1f5ff2c5815f692"
@@ -67764,8 +67794,8 @@
     },
     {
       "path": "mob-2d-r1392-data.js",
-      "bytes": 19488,
-      "sha256": "db3604e25162a31d4aff46a0c5a631eb90221b6fa0eaa89c1e3f84dd6738b77d"
+      "bytes": 20307,
+      "sha256": "775012870f45d982a6cc7fdc9da244e91319a6b8351f4b56f04f94bc2dce13ee"
     },
     {
       "path": "mob-2d-r1395-data.js",
@@ -69418,8 +69448,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 13883,
-  "totalBytes": 1823638305,
+  "fileCount": 13889,
+  "totalBytes": 1824264694,
   "webHTMLSha256": "ae7c9ab84b27d151b70f4e054c001796314abafabec1f8eaec2f7c125ed0ce94",
   "largest": [
     {
