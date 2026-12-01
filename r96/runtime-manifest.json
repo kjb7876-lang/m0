@@ -19643,6 +19643,36 @@
       "sha256": "1cd92164a93bea36b805de7e87000db2533f164ff66bc502d7bb55fefe4e4a93"
     },
     {
+      "path": "assets/r1392/08-network-chorus/atk_down6.webp",
+      "bytes": 169110,
+      "sha256": "43f57b50427548b542f98b80a2b8b6dc8db9e6c1d45074d3d839790acae8263e"
+    },
+    {
+      "path": "assets/r1392/08-network-chorus/atk_side6.webp",
+      "bytes": 146632,
+      "sha256": "177f8b7dfccaf2268d0b523142b1b70471d3768599ea8865048f184e10d01035"
+    },
+    {
+      "path": "assets/r1392/08-network-chorus/atk_up6.webp",
+      "bytes": 158218,
+      "sha256": "f5baa6da8bcdda9234c76be682804ad2e3c7e6a5309f2f28277aa9065a228ac3"
+    },
+    {
+      "path": "assets/r1392/08-network-chorus/walk_down4.webp",
+      "bytes": 76856,
+      "sha256": "2b76fff70dd3d68908ebef3be851c8f30d2ca3cc04c1e491dde5d25628876492"
+    },
+    {
+      "path": "assets/r1392/08-network-chorus/walk_side6.webp",
+      "bytes": 102170,
+      "sha256": "d9d75e5c523c8e69e5aa3c3346eafebbdbff19afdbad3660f28026d2a3a380ad"
+    },
+    {
+      "path": "assets/r1392/08-network-chorus/walk_up4.webp",
+      "bytes": 78396,
+      "sha256": "58dcf5dee050751a0081fb64420cb7716657e51b79c3093165bd7917d50927fc"
+    },
+    {
       "path": "assets/r1392/09-ego-binding-connector/atk_down6.webp",
       "bytes": 151472,
       "sha256": "7c4191f384ff9d204ecdc87eb0843e37f77b9367ef48a87b9e3b693387dd60e3"
@@ -19813,6 +19843,36 @@
       "sha256": "c79da58789b2c9ef2ca285f3ef900f51c0cdafb662e31f8e6ecb5c3445ecc90b"
     },
     {
+      "path": "assets/r1392/14-antichrist-incubation-seat/atk_down6.webp",
+      "bytes": 135252,
+      "sha256": "142dd0595c92e05511511e4ca79b4eb533b087b6e42ca12565d2baa5895ab95f"
+    },
+    {
+      "path": "assets/r1392/14-antichrist-incubation-seat/atk_side6.webp",
+      "bytes": 183666,
+      "sha256": "74a40013265c1d3a04ae38506f6056cb93bf26585a402d79b2b7c59fd1f512ce"
+    },
+    {
+      "path": "assets/r1392/14-antichrist-incubation-seat/atk_up6.webp",
+      "bytes": 124790,
+      "sha256": "8006c45e2dacaab595baf983de0686f06652a2be5827c69352b4ef79a4825600"
+    },
+    {
+      "path": "assets/r1392/14-antichrist-incubation-seat/walk_down4.webp",
+      "bytes": 90060,
+      "sha256": "4834bb79291a24db5d914b036f6211edcefa7203ae3e38bbeada99395046a486"
+    },
+    {
+      "path": "assets/r1392/14-antichrist-incubation-seat/walk_side6.webp",
+      "bytes": 154974,
+      "sha256": "510d257d7dd8f8a85da96733f99a00b9725cbb1065de52f96fce2dcd90adba7b"
+    },
+    {
+      "path": "assets/r1392/14-antichrist-incubation-seat/walk_up4.webp",
+      "bytes": 82864,
+      "sha256": "44f0ce7c97dbed3f82c0c24441337166836141c45d68afc19a1d92811c0fc229"
+    },
+    {
       "path": "assets/r1392/15-id-culture-slime/atk_down6.webp",
       "bytes": 147640,
       "sha256": "d3bc5a75fb6fea8542ce07915a9708ef7f6bd1d510563f8b80ac34080e766b11"
@@ -19901,6 +19961,36 @@
       "path": "assets/r1392/17-instinct-extraction-crystal/walk_up4.webp",
       "bytes": 62796,
       "sha256": "0e3895ccb51d80026f54fea2fc60d57e5bc3ff3343a991986119fb5b011c5c4e"
+    },
+    {
+      "path": "assets/r1392/18-id-bioculture-manager/atk_down6.webp",
+      "bytes": 157678,
+      "sha256": "5d493ed81e45593a6d0358ca9f9ef5110beb5e885b2c98a8ebfa48684ee65910"
+    },
+    {
+      "path": "assets/r1392/18-id-bioculture-manager/atk_side6.webp",
+      "bytes": 132546,
+      "sha256": "131d7c61b403f937c0242dc2c7c4ccbc3bf7e5a5210023e0672308bd81ee0f02"
+    },
+    {
+      "path": "assets/r1392/18-id-bioculture-manager/atk_up6.webp",
+      "bytes": 131100,
+      "sha256": "7154bad611bb613f78e8751c1d0521e65fb7f2ba70bfeffc4b84cb9f72a21e61"
+    },
+    {
+      "path": "assets/r1392/18-id-bioculture-manager/walk_down4.webp",
+      "bytes": 59462,
+      "sha256": "945b92e91e77cd923b032e7fd7a8624125d233535fbf21e552dbd43eaed54d68"
+    },
+    {
+      "path": "assets/r1392/18-id-bioculture-manager/walk_side6.webp",
+      "bytes": 108456,
+      "sha256": "d8ec2c1e32431d710c19d6121b7600e9fbfb5799ede3484859435f74f3cec8df"
+    },
+    {
+      "path": "assets/r1392/18-id-bioculture-manager/walk_up4.webp",
+      "bytes": 60288,
+      "sha256": "506db7a773d51e5c23fb77aac668e7615758896b191fd798251f1de49a03e061"
     },
     {
       "path": "assets/r1392/19-superego-verdict-seal/atk_down6.webp",
@@ -67794,8 +67884,8 @@
     },
     {
       "path": "mob-2d-r1392-data.js",
-      "bytes": 20307,
-      "sha256": "775012870f45d982a6cc7fdc9da244e91319a6b8351f4b56f04f94bc2dce13ee"
+      "bytes": 22880,
+      "sha256": "8ecc583b6f24b5718133cbe13d6c8b43a59b136bcf7d623209ccab1533fa5a88"
     },
     {
       "path": "mob-2d-r1395-data.js",
@@ -69448,8 +69538,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 13889,
-  "totalBytes": 1824264694,
+  "fileCount": 13907,
+  "totalBytes": 1826419785,
   "webHTMLSha256": "ae7c9ab84b27d151b70f4e054c001796314abafabec1f8eaec2f7c125ed0ce94",
   "largest": [
     {
