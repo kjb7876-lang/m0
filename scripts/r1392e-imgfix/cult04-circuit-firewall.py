@@ -11,17 +11,17 @@ def proc(cell, atk_open, seed=7):
     M0=Image.fromarray((m*255).astype(np.uint8))
     thick=M0.filter(ImageFilter.MinFilter(7)).filter(ImageFilter.MaxFilter(21))  # 굵은 덩어리(원판 눈) 제외
     m=m&(np.asarray(thick)==0)
-    M=Image.fromarray((m*255).astype(np.uint8)).filter(ImageFilter.MaxFilter(3))
+    M=Image.fromarray((m*255).astype(np.uint8))  # r4b: 덧굵게 빼서 약 75% 굵기(QA: 반점처럼 읽힘)
     mm=np.asarray(M).astype(np.float32)/255*body
-    glow=np.asarray(M.filter(ImageFilter.GaussianBlur(3.5))).astype(np.float32)/255*body
+    glow=np.asarray(M.filter(ImageFilter.GaussianBlur(2.5))).astype(np.float32)/255*body
     out=a.copy()
     # 바위는 살짝 어둡게(선이 떠오르게), 선은 밝은 구리, 둘레 은은한 빛
     dark=1-.10*(1-glow)
     for i in range(3): out[...,i]*=dark
-    cu=np.array([255,165,70],np.float32)
+    cu=np.array([255,118,34],np.float32)  # r4b: 붉은 구리(#c0642a 쪽)·채도 높여 수묵 필터(saturate .5) 뒤에도 구리로
     for i in range(3):
-        out[...,i]=out[...,i]*(1-mm*.8)+cu[i]*mm*.8
-        out[...,i]=np.minimum(255,out[...,i]+glow*np.array([110,50,8])[i]*.7)
+        out[...,i]=out[...,i]*(1-mm*.95)+cu[i]*mm*.95
+        out[...,i]=np.minimum(255,out[...,i]+glow*np.array([170,50,0])[i]*.85)
     res=Image.fromarray(out.clip(0,255).astype(np.uint8),'RGBA')
     if atk_open:
         A=Image.fromarray((body*255).astype(np.uint8))
