@@ -9,7 +9,7 @@
  const KEY=(window.__STORYWORLD_TEST_STORAGE_B1__?.prefix||'storyworld.hospital-three-pc.maze.v11:')+'r92.boss';
  const INDEX='./assets/r92/boss/index.json',STEP=.2,HOLD=.45,FADE=.35;
  let prefs={bossDeath:true,narrativeUnconfirmed:false},index=null,state='idle',lastError=null,preloadAt=0;
- const stats={started:0,frames:0,suppressedBodies:0,suppressedBurns:0,missingImage:0,preloads:0,errors:0},plays=new Map(),flips=new Map(),cache=new Map();
+ const stats={started:0,yieldedNew:0,frames:0,suppressedBodies:0,suppressedBurns:0,missingImage:0,preloads:0,errors:0},plays=new Map(),flips=new Map(),cache=new Map();
  try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');for(const k of Object.keys(prefs))if(typeof saved?.[k]==='boolean')prefs[k]=saved[k];}catch(_){}
  const fail=e=>{stats.errors++;lastError=String(e?.stack||e);};
  function set(patch={}){for(const k of Object.keys(prefs))if(typeof patch[k]==='boolean')prefs[k]=patch[k];try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return{...prefs};}
@@ -23,10 +23,12 @@
  function preload(){const now=performance.now();if(!index||now-preloadAt<2000||typeof addImage!=='function'||typeof readyImage!=='function')return;preloadAt=now;
   for(const e of room?.enemies||[]){const b=art(e);if(b&&!readyImage(b.path)){addImage(b.path,'R92 generated boss dissolution');stats.preloads++;}}}
  const unit=e=>(Number(e?.combatProfile?.spriteRect?.height)||1)*(Number(e?.defScale)||1);
+ // R1419: 새 2D 그림(R1377) 보스는 R462 가 새 그림 몸으로 소멸시킨다 — 여기서 옛 소멸 몸을 또 그리면 두 몸이 겹친다(묶음57 검수 ①).
+ const yieldsToNew=e=>{try{const L=window.__STORYWORLD_MOB_DIR_ART_R1377__?.lookOf?.(e.id),D=window.__STORYWORLD_MOB_DEATH_R462__;return !!(L&&L.path&&D&&D.inspect?.().prefs?.on!==false);}catch(_){return false;}};
  const kb=killEnemy;
  killEnemy=function(e,...args){const first=!!e&&!e.deadRecorded,result=kb.apply(this,[e,...args]);
   // Guards in the kill chain can refuse a kill (phases, scenes); only a recorded death plays.
-  try{const b=first&&e.deadRecorded===true&&e.hp<=0&&art(e);if(b&&typeof readyImage==='function'&&readyImage(b.path)){plays.set(e.id,{id:e.nativeId,actor:e,x:e.x,y:e.y,t0:time,unit:unit(e),flip:flips.get(e.id)??e.rc146BodyOptions?.flip??false,zone,room});stats.started++;}
+  try{const b=first&&e.deadRecorded===true&&e.hp<=0&&art(e);if(b&&yieldsToNew(e)){stats.yieldedNew++;}else if(b&&typeof readyImage==='function'&&readyImage(b.path)){plays.set(e.id,{id:e.nativeId,actor:e,x:e.x,y:e.y,t0:time,unit:unit(e),flip:flips.get(e.id)??e.rc146BodyOptions?.flip??false,zone,room});stats.started++;}
    else if(b)stats.missingImage++;}catch(err){fail(err);}return result;};
  // Remember the body's mirror state each frame so the strip falls the same way.
  const de=drawEnemy;
@@ -49,5 +51,5 @@
  if(typeof showSettings==='function'){const sb=showSettings;showSettings=function(...args){const result=sb.apply(this,args);try{settingsSection();}catch(e){fail(e);}return result;};}
  window.__STORYWORLD_VISUAL_R92_BOSS__=Object.freeze({prefs:()=>({...prefs}),set,storageKey:KEY,
   active:()=>[...plays.values()].map(p=>({id:p.id,age:+(time-p.t0).toFixed(2),flip:p.flip})),
-  inspect:()=>({revision:'R92-boss-death',prefs:{...prefs},index:state,bosses:index?Object.keys(index.bosses):[],stats:{...stats},lastError,presentationOnly:true,gameplayChanged:false,saveSlotsChanged:false})});
+  inspect:()=>({revision:'R92-boss-death-R1419',prefs:{...prefs},index:state,bosses:index?Object.keys(index.bosses):[],stats:{...stats},lastError,presentationOnly:true,gameplayChanged:false,saveSlotsChanged:false})});
 })();
