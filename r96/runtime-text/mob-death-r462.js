@@ -41,7 +41,7 @@
 //   매 프레임 서로 밀어내 다시 만들었다 → 그 죽음(fx.r462)이 직접 들고, 사체는 같은 것을 써서 구운 뒤 놓는다. 검사 qa/r691/r691-cpu-check.cjs.
 (()=>{'use strict';
 if(window.__STORYWORLD_MOB_DEATH_R462__)return;
-const REV='R690-R691-R777-R1054-mobdeath-8',KEY='storyworld.r462.mobDeath';
+const REV='R690-R691-R777-R1054-R1416-mobdeath-9',KEY='storyworld.r462.mobDeath';
 let prefs={on:true,corpses:true,style:'gore',flame:'auto'};try{prefs={...prefs,...JSON.parse(localStorage.getItem(KEY)||'{}')};}catch(_){}
 const stats={fireDeaths:0,fireHits:0,looks:0,fire:0,blood:0,noLook:0,corpses:0,corpseDraws:0,sheetDraws:0,cleared:0,errors:0};let lastError=null;
 const A15=()=>{try{return !!(typeof window!=='undefined'&&window.__STORYWORLD_AGE15_R1054__&&window.__STORYWORLD_AGE15_R1054__.on===true);}catch(_){return false;}},style=()=>A15()?'ash':prefs.style;
@@ -252,8 +252,12 @@ function fireDeath(id,name){if(prefs.flame===true)return true;if(prefs.flame===f
  if((fireHits.get(id)||-1)>=T())return true;if(FIRE_ZONES.includes(zoneId()))return true;return FIRE_SELF.test(String(name||''));}
 function wrapHit(){if(typeof hitEnemy!=='function'||hitEnemy.__r777)return typeof hitEnemy==='function';const base=hitEnemy;
  const w=function(e,value,source,...a){try{noteHit(e,source);}catch(err){fail(err);}return base.call(this,e,value,source,...a);};w.__r777=true;try{hitEnemy=w;}catch(_){}return true;}
-function adopt(fx){if(fx.r462!==undefined)return fx.r462;fx.r462=null;if(!prefs.on||fx.boss||fx.midboss)return null;
- const look=looks.get(fx.sourceId);if(!look){stats.noLook++;return null;}
+function newLook(id){try{const l=window.__STORYWORLD_MOB_DIR_ART_R1377__?.lookOf?.(id);return l&&l.path&&l.frame?.assetFrame?l:null;}catch(_){return null;}}
+function adopt(fx){if(fx.r462!==undefined)return fx.r462;fx.r462=null;if(!prefs.on)return null;
+ /* R1416(사용자 2026-12-02 "몹들죽을때예전몹그림안나오게"): 새 2D 그림(R1377 표)으로 그려지던 몹은 그 마지막 새 그림 칸으로 죽는다 —
+    여기 기억(drawEnemy 안 엔진 그림)은 R1377 이 바꿔 끼우기 전 옛 그림이다. 보스·중간보스도 새 그림이 있으면 같은 재 소멸(엔진 쓰러짐은 옛 그림) */
+ const nl=newLook(fx.sourceId);if((fx.boss||fx.midboss)&&!nl)return null;
+ const old=looks.get(fx.sourceId),look=nl?{...nl,name:nl.name||old?.name||'',asp:aspectOf(nl)}:old;if(!look){stats.noLook++;return null;}if(nl)stats.newLooks=(stats.newLooks||0)+1;
  const flame=fireDeath(fx.sourceId,look.name);if(flame)stats.fireDeaths++;
  const kind=flame?'fire':kindOf(look),h=hash(fx.sourceId),ash=A15();fx.r462={kind,look,flame,side:(look.flip?-1:1)*((h>>>3)&1?1:-1),seed:h,lay:!ash&&lay(),ash};
  const L0=fin(+fx.life)?+fx.life:0;fx.life=Math.max(L0,ash?ASH_LIFE:LIFE[kind]);stats[kind]++;if(ash)stats.ash=(stats.ash||0)+1;
@@ -267,7 +271,7 @@ function drawDyingAsh(fx,base){const R=fx.r462,look=R.look,age=+fx.age;if(!fin(a
  if(R.flame)embersOnly(base,fx);
  const dark=clamp01(fa/.45),fade=1-ease(clamp01((fa-.3)/.75)),rise=ease(clamp01((fa-.3)/.75));
  /* R1065c: Dots 죽음 시트(CX-0115MD)가 있는 몹은 검은 실루엣 대신 자기 그림 6칸으로 휘청 → 무너짐 → 재·빛 조각으로 흩어짐(피·시체 없음, 15세). 연기·재 조각은 그대로 위에. */
- let DF=null;try{DF=window.__STORYWORLD_MOB_ATTACK_DOTS_R1065__?.deathFrame?.(look,age)||null;}catch(_){DF=null;}
+ let DF=null;/* R1416: 새 그림 몹에는 옛 디자인 Dots 죽음 시트를 이름으로 고르지 않는다 */if(!look.r1416)try{DF=window.__STORYWORLD_MOB_ATTACK_DOTS_R1065__?.deathFrame?.(look,age)||null;}catch(_){DF=null;}
  if(DF){const b=(age<.06?1.45:1)*(1-.35*dark),fadeD=1-clamp01((age-.95)/.25);if(fadeD>.01){R.dots=DF.id;stats.dotsDeath=(stats.dotsDeath||0)+1;
    body({...look,path:DF.path,frame:DF.frame},q.x,q.y,dotsH(look,DF,hPx),{alpha:fadeD,filter:`brightness(${b.toFixed(3)}) saturate(${(1-.3*dark).toFixed(3)})`});}}
  else if(fade>.01){const b=(age<.06?1.5:1)*(1-dark)+.07*dark;
