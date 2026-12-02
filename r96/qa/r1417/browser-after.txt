@@ -1,0 +1,14 @@
+PASS A 두 손가락 회피가 실제로 블링크함 {"blinked":true,"len":3.8,"angleDeg":0,"joyAfter":{"x":0,"y":0},"dragBlinks":1}
+PASS A 블링크 방향이 끌던 방향(오차 20° 안) {"blinked":true,"len":3.8,"angleDeg":0,"joyAfter":{"x":0,"y":0},"dragBlinks":1}
+PASS A 블링크 뒤 끌기 값은 다시 0(끌기 원래대로 끝남) {"x":0,"y":0}
+PASS A 페이지 오류 없음 []
+PASS B 던진 물체가 옛 지역에서 아직 날고 있음(터지지 않음) {"before":{"pops":0,"room":"dist00","live":37,"owner":"dist00:story-patrol:0:0"},"mid":{"pops":0,"inFlight":true}}
+PASS B 새 지역에서 옛 투척물이 터지지 않음(thrownPops 그대로) {"before":{"pops":0,"room":"dist00","live":37,"owner":"dist00:story-patrol:0:0"},"after":{"pops":0,"room":"dist01","stillIn":false}}
+PASS B 새 지역에서 던진 물체는 그대로 한 번 터짐 {"after":0,"fresh":1}
+PASS B 페이지 오류 없음 []
+C setup {"zone":"u201","name":"두족류 생체기계 침공병","id":"sm103:sz115-S06-5:g:4","ai":"melee","pick":{"mx":35.346446609406726,"my":30.50355339059327,"px":31.36272975199831,"py":28.203553390593274},"sees":false,"role":"ranged"}
+PASS C 시야 막힌 원거리 몹이 멈추지 않음(15초 안에 시야 확보 또는 사격) {"gameSec":15,"maxMove":2.149,"path":3.625,"seenAt":4.5,"shots":3,"phase":"melee","dist":2.61,"holds":133,"errors":0}
+PASS C 오버레이 내부 오류 없음 0
+PASS C 페이지 오류 없음 []
+ALL PASS
+EXIT 0

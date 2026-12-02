@@ -1011,6 +1011,12 @@ jobs:
         run: node r96/qa/r1416/death-art-cpu-check.cjs
       - name: R1419 R92 boss dissolution yields to the R462 new 2D death body (no double death body) CPU check
         run: node r96/qa/r1419/r1419-cpu-check.cjs
+      - name: R1417 gameplay sweep - R1210 ranged mob with blocked line of sight keeps walking instead of freezing (regression)
+        run: node r96/qa/gameplay-sweep/combat/regression.cjs
+      - name: R1417 gameplay sweep - R137 mobile two-finger dodge blinks along the drag direction (regression)
+        run: node r96/qa/gameplay-sweep/controls-overlay/regression.cjs
+      - name: R1417 gameplay sweep - R113 thrown object from the old region does not pop in the new region (regression)
+        run: node r96/qa/gameplay-sweep/lifecycle/regression.cjs
       - name: R1001 regular-mob up/down walk sheets (Dots CX-0082MV, joined to the R974 table; only mobs whose in-game art matches) CPU check
         run: node r96/qa/r1001/mob-move-cpu-check.cjs
       - name: R1018 regular-mob up/down walk sheets, batch 2 (Dots CX-0082MV add1, joined to the R974 table; own side walk kept) CPU check

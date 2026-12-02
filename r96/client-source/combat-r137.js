@@ -9,14 +9,15 @@
  *    공명 방어로 차는 체력과 보호막을 왼쪽 아래 체력 구슬에 실시간으로 보여 준다.
  * ⑥ 길잡이·반자동(자동 기본 공격)에서는 전투 중 7초마다 공명 방어를 0.7초 쓴다(사람이 누르고 있으면 손대지 않는다).
  * ⑦ 블링크가 얇은 벽(두께 1.3칸 이하)에 막히면 벽 너머 빈 바닥으로 넘어간다(같은 길로 이어진 곳만, 허공·막힌 방 제외).
- * 협동 중에는 판정 부분(①④⑤⑥⑦)을 쓰지 않는다. 설정 키 r137.combat. Canonical source; copied to runtime-text by scripts/sync-r99.py. */
+ * ⑧ (2026-12-02 조작 점검) 모바일 두 손가락 회피(R63)는 끌던 방향으로 블링크한다 — 끌기를 지운 뒤 가까운 적 쪽으로 튀던 것.
+ * 협동 중에는 판정 부분(①④⑤⑥⑦⑧)을 쓰지 않는다. 설정 키 r137.combat. Canonical source; copied to runtime-text by scripts/sync-r99.py. */
 (()=>{'use strict';
  if(window.__STORYWORLD_COMBAT_R137__)return;
  const REV='R137-combat-1',KEY='storyworld.r137.combat';
  const DEFAULTS={echoMajorOnly:true,midbossScale:true,faceAlways:true,bindRootOnly:true,bindRoot:true,guardCleanse:true,guardOrb:true,autoGuard:true,blinkWalls:true};
  const prefs={...DEFAULTS};try{const s=JSON.parse(localStorage.getItem(KEY)||'null');for(const k of Object.keys(DEFAULTS))if(typeof s?.[k]==='boolean')prefs[k]=s[k];}catch(_){}
  function set(p={}){for(const k of Object.keys(DEFAULTS))if(typeof p[k]==='boolean')prefs[k]=p[k];try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return{...prefs};}
- const stats={echoStopped:0,echoCancelled:0,midbossDraws:0,faced:0,bindSwapped:0,bindHeld:0,cleanses:0,autoGuards:0,blinkWalls:0,errors:0};let lastError=null;
+ const stats={echoStopped:0,echoCancelled:0,midbossDraws:0,faced:0,bindSwapped:0,bindHeld:0,cleanses:0,autoGuards:0,blinkWalls:0,dragBlinks:0,errors:0};let lastError=null;
  const fail=e=>{stats.errors++;lastError=String(e?.message||e);};
  const solo=()=>{const c=window.__STORYWORLD_COOP_SIM_R62__;return !c?.mode||c.mode()==='off';};
  const live=()=>typeof started!=='undefined'&&started&&!loading&&!modal&&typeof player==='object'&&player&&player.hp>0&&room;
@@ -83,6 +84,15 @@
    if(!b&&wallAt!=null){if(s-wallAt>1.3)return null;const q={x:p0.x+d.x*(s+.35),y:p0.y+d.y*(s+.35)};if(blocked(q.x,q.y,.31,room))continue;
     if(typeof findPath==='function'&&!(findPath(q,p0,room,.31)||[]).length)return null;return q;}}return null;}
 
+ // ---- ⑧ R63 두 손가락 회피: 끌던 방향으로 ---------------------------------------------------------
+ // index 의 R63 canvas pointerdown 은 둘째 손가락에서 clearGesture()(joystickVector=0) → blink() 순서라, 끌던 방향이 지워져
+ // 블링크가 '입력 없음' 규칙(가까운 적 쪽)으로 갔다. 같은 pointerdown 을 window capture(가장 먼저)에서 보고 끌던 방향을 적어 둔다.
+ // 적어 둔 값은 그 이벤트 안에서 부른 blink 한 번에만 쓰이고(아래 설치), 안 쓰이면 이벤트가 끝난 뒤 버린다.
+ let heldDrag=null;
+ function holdDrag(e){heldDrag=null;try{if(!e||e.pointerType==='mouse'||typeof canvas==='undefined'||e.target!==canvas)return;
+   const x=+joystickVector?.x||0,y=+joystickVector?.y||0;if(!x&&!y)return;const h=heldDrag={x,y};
+   if(typeof setTimeout==='function')setTimeout(()=>{if(heldDrag===h)heldDrag=null;},0);else heldDrag=null;}catch(_){heldDrag=null;}}
+
  // ---- 설치 ----------------------------------------------------------------------------------
  function install(){
   if(typeof tick==='function'){const base=tick;tick=function(dt,...a){
@@ -107,6 +117,12 @@
   if(typeof guardEnd==='function'){const base=guardEnd;guardEnd=function(...a){if(auto7.ours&&T()<auto7.until)auto7.ours=false;return base.apply(this,a);};}
   if(typeof blink==='function'){const base=blink;blink=function(...a){const p0=player?{x:player.x,y:player.y}:null,cd=player?.blinkCD,d=p0&&prefs.blinkWalls&&solo()&&live()?blinkDir(p0):null;escaping=true;let r;try{r=base.apply(this,a);}finally{escaping=false;}
    try{if(d&&player&&player.blinkCD>cd){const moved=Math.hypot(player.x-p0.x,player.y-p0.y),miss=Math.hypot(p0.x+d.x*3.8-player.x,p0.y+d.y*3.8-player.y);/* 벽에 막혀 미끄러지면 끝점에 못 닿는다 */if(miss>.6){const q=overWall(p0,d,moved);if(q){player.x=q.x;player.y=q.y;if(typeof route!=='undefined')route=[];if(typeof cam!=='undefined'&&cam){cam.x=q.x;cam.y=q.y;}stats.blinkWalls++;}}}}catch(e){fail(e);}return r;};}
+  // ⑧ 끌던 방향이 그 사이 0 으로 지워진 경우에만(=R63 두 손가락 회피) 블링크 동안 잠깐 되돌린다. 끝나면 다시 0 — 끌기는 원래대로 끝난다.
+  //    ⑦ 의 blinkDir·R113 steering·엔진 blink 가 모두 이 안쪽에서 방향을 읽는다. 재사용 대기·거리·무적은 손대지 않는다. 협동 중에는 쓰지 않는다.
+  if(typeof blink==='function'){const base=blink;blink=function(...a){const h=heldDrag;heldDrag=null;let zero=null;
+   try{if(h&&solo()){const j=joystickVector;if(j&&!j.x&&!j.y){zero=j;joystickVector={x:h.x,y:h.y};stats.dragBlinks++;}}}catch(e){zero=null;fail(e);}
+   try{return base.apply(this,a);}finally{if(zero)try{joystickVector=zero;}catch(e){fail(e);}}};}
+  if(typeof window.addEventListener==='function')window.addEventListener('pointerdown',holdDrag,true);
  }
  try{install();}catch(e){fail(e);}
 
