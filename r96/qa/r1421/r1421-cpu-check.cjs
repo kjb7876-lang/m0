@@ -162,5 +162,9 @@ if(src){
    const st=JSON.parse(E.store.get('storyworld.r1421.feel')||'{}');ok('⑦ changing them saves to storyworld.r1421.feel',st.flash===30&&st.buffer===false&&st.shake===100,{st});}}
  {const E=engine();E.sb.openPanel('<h2>지도</h2>');E.flushTimers();ok('⑦ other windows untouched',!E.panel.inserted);}
 }
+// ⑧ QA 손질(12-02 묶음61 QA): 폰에서 막대 손잡이 터치 영역 28~44px, 선입력 줄을 막대 줄과 같은 간격·정렬로.
+{const sec=(src.match(/function sectionHTML\(\)\{return ([\s\S]*?);\}\n/)||[])[1]||'';
+ const hs=[...sec.matchAll(/type="range"[^>]*style="[^"]*height:(\d+)px/g)].map(m=>+m[1]);ok('⑧ both sliders have a 28~44 px touch height',hs.length===2&&hs.every(h=>h>=28&&h<=44),{hs});
+ const row=/<label class="r420-row" style="([^"]*)"><input type="checkbox" id="r1421Buffer"/.exec(sec);ok('⑧ buffer row uses the same gap (10px) and margin as the slider rows',!!row&&/gap:10px/.test(row[1])&&/margin:4px 0/.test(row[1]),{row:row&&row[1]});}
 const fail=checks.filter(x=>!x.pass);for(const x of checks)console.log((x.pass?'PASS ':'FAIL ')+x.name+(x.pass?'':' '+JSON.stringify(x.detail||'')));
 console.log(`R1421 ${checks.length-fail.length}/${checks.length}`);if(fail.length)process.exit(1);
