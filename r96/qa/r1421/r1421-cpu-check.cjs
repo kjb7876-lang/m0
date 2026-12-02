@@ -58,7 +58,7 @@ function engine(o={}){
  sb.document=doc;
  sb.openPanel=function(h){sb.modal=true;panel.inner=h;if(/설정/.test(h)&&!o.noAccess)panel.nodes['#accessR420']=access;};
  vm.createContext(sb);vm.runInContext(src,sb,{filename:FILE});
- const fire=(type,ev={})=>{const e={target:{tagName:'CANVAS'},repeat:false,...ev};for(const l of (listeners[type]||[]))if(l.capture)l.f(e);for(const l of (listeners[type]||[]))if(!l.capture)l.f(e);};
+ const fire=(type,ev={})=>{const e={type,target:{tagName:'CANVAS'},repeat:false,...ev};for(const l of (listeners[type]||[]))if(l.capture)l.f(e);for(const l of (listeners[type]||[]))if(!l.capture)l.f(e);};
  const flushTimers=()=>{while(timers.length)timers.shift()();};
  const press=(fn)=>{fire('pointerdown');fn();flushTimers();};// 터치 단추: capture 에서 사람 입력 표시 → 단추가 엔진 함수 부름 → 이벤트 끝
  const key=(k,ev={})=>{fire('keydown',{key:k,...ev});flushTimers();};
@@ -144,6 +144,11 @@ if(src){
   const keysSeen=[];E.sb.addEventListener('keydown',ev=>keysSeen.push(ev.key),true);// 나중 capture 처리기(R291 앞 포탈 등)가 받는 키
   E.sb.player.storyWER.ready['hwando:w']=E.sb.time+.1;E.fire('keydown',{key:'c',code:'KeyC'});E.fire('keydown',{key:'w',code:'KeyW'});for(let i=0;i<40;i++)E.frame();const seen=keysSeen[0];
   ok('⑥ physical C (portal) is not rewritten by this overlay; W still buffered via R291 logical',keysSeen.slice(0,2).join()==='c,w'&&api(E).inspect().stats.buffered===1,{keysSeen,st:api(E).inspect().stats});}
+ // 회귀 검수(12-02): R137 두 손가락 회피는 그 누름 동안만 드래그 방향을 줌 → 터치 회피는 기억하지 않음(방향 뒤집힘 방지). 마우스·키 회피는 그대로.
+ {const E=engine();E.sb.player.blinkCD=.1;E.fire('touchstart');E.sb.blink();E.flushTimers();for(let i=0;i<30;i++)E.frame();ok('⑤ touch blink (two-finger dodge) with .1 s left: not buffered (no later re-fire without the drag direction)',E.sb.calls.blink===0&&api(E).inspect().pending===null,{calls:E.sb.calls.blink});}
+ {const E=engine();E.sb.player.blinkCD=.1;E.fire('pointerdown',{pointerType:'touch'});E.sb.blink();E.flushTimers();for(let i=0;i<30;i++)E.frame();ok('⑤ touch pointer blink: not buffered',E.sb.calls.blink===0);}
+ {const E=engine();E.sb.player.specialCD=.1;E.fire('touchstart');E.sb.special();E.flushTimers();for(let i=0;i<30;i++)E.frame();ok('⑤ touch Q (no direction gesture) still buffered',E.sb.calls.special===1);}
+ {const E=engine();E.sb.player.blinkCD=.1;E.fire('pointerdown',{pointerType:'mouse'});E.sb.blink();E.flushTimers();for(let i=0;i<30;i++)E.frame();ok('⑤ mouse-button blink still buffered once',E.sb.calls.blink===1);}
  {const E=wer(.3);ok('⑥ W with 0.3s left → no cast',E.sb.calls.wer.length===0);}
  {const E=wer(.1,{target:{tagName:'INPUT'}});ok('⑥ typing in an input box → no cast',E.sb.calls.wer.length===0);}
  {const E=wer(.1,{repeat:true});ok('⑥ key auto-repeat → not buffered',E.sb.calls.wer.length===0);}

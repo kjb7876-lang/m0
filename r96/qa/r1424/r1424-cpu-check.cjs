@@ -48,6 +48,7 @@ if(src){
  {const sb=engine({noPath:true});const e=mob();sb.room.enemies.push(e);sb.tickEnemies(1/60);const p0=sb.paths;sb.time+=.3;sb.tickEnemies(1/60);const p1=sb.paths;sb.time+=.3;sb.tickEnemies(1/60);ok('④ no path: asks again after .5 s (not every frame)',p0===1&&p1===1&&sb.paths===2,{p0,p1,p2:sb.paths});}
  // 실제 엔진: perf-r272·r360·r979·r1301 이 실패한 길을 목적지 기준으로 잠깐 기억해 다른 몹 질의에도 빈 길을 줌 → 몹이 이미 가진 엔진 길(e.nav)을 먼저 쓴다.
  {const sb=engine({noPath:true});const e=mob({nav:[{x:10.5,y:12.5}]});sb.room.enemies.push(e);sb.tickEnemies(1/60);ok('② uses the mob\'s own engine path (e.nav) first: steps toward it without a new path query',Math.abs(e.y-11.1)<1e-9&&e.x===10.5&&sb.paths===0,{x:e.x,y:e.y,paths:sb.paths});}
+ {const sb=engine();const e=mob({midboss:true,combatProfile:{bodyBlock:{r:.56}}});sb.room.enemies.push(e);sb.tickEnemies(1/60);ok('② mid-boss (midboss flag, not boss) IS helped on purpose — census: mid-bosses stuck 2~9 s with a path',moved(e),{x:e.x,y:e.y});}
  {const sb=engine();sb.modal={};const e=mob();sb.room.enemies.push(e);sb.tickEnemies(1/60);ok('③ no hop while a window is open',!moved(e));}
  {const sb=engine();sb.loading=true;const e=mob();sb.room.enemies.push(e);sb.tickEnemies(1/60);ok('③ no hop while loading',!moved(e));}
  {const sb=engine();const e=mob();sb.room.enemies.push(e);sb.tickEnemies(1/60);const x1=e.x;e.stuck=2;sb.time+=1;sb.tickEnemies(1/60);ok('④ same mob not again within 2 s',e.x===x1,{x1,x:e.x});

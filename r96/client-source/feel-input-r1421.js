@@ -35,7 +35,9 @@ if(typeof draw==='function'){const base=draw;draw=function(...a){stats.draws++;c
  try{return base.apply(this,a);}finally{if(f!==null)try{if(flash===set)flash=f;}catch(e){fail(e);}}};}
 // ---------------------------------------------------------------- R1422 스킬 선입력
 let userUntil=0,userSeq=0,pend=null;// pend={kind,slot,cd,hero,until}
-const onUser=()=>{userSeq++;const s=userSeq;userUntil=s;setTimeout(()=>{if(userUntil===s)userUntil=0;},0);};
+let userEv=null;const onUser=ev=>{userSeq++;const s=userSeq;userUntil=s;userEv=ev||null;setTimeout(()=>{if(userUntil===s){userUntil=0;userEv=null;}},0);};
+/* 터치 회피(R137 두 손가락 등)는 그 누름 동안만 방향을 주므로 나중에 다시 부르면 방향이 바뀜(회귀 검수 12-02) → 터치로 누른 회피는 선입력하지 않음 */
+const touchNow=()=>{try{const ev=window.event||userEv;if(!ev)return false;const t=String(ev.type||'');return /^touch/.test(t)||(/^pointer/.test(t)&&ev.pointerType==='touch');}catch(_){return false;}};
 // 사람 입력 판정: 지금 처리 중인 이벤트(window.event — 처리기 순서와 무관, 앞선 capture 처리기가 전파를 멈춰도 보임) 또는 이 파일의 capture 표시.
 const USER_EV=/^(keydown|keyup|pointerdown|pointerup|touchstart|touchend|mousedown|mouseup|click)$/;
 const isUser=()=>{try{const ev=window.event;if(ev&&USER_EV.test(String(ev.type)))return true;}catch(_){}return userUntil!==0;};
@@ -49,7 +51,7 @@ function setAct(name,f){if(name==='special')special=f;else if(name==='blink')bli
 function wrap(name){const base=getAct(name);if(typeof base!=='function'||mine.has(base))return null;
  const fn=function(...a){const p=P(),cd=p?Number(p[ACT[name]]):NaN,user=isUser()&&!fn.firing;const r=base.apply(this,a);
   try{if(user){const after=p?Number(p[ACT[name]]):NaN;
-   if(prefs.buffer&&live()&&cd>0&&cd<=WIN+1e-6&&after>0&&Math.abs(after-cd)<1e-9)remember(name,cd);// 대기 중이라 엔진이 버린 경우만
+   if(prefs.buffer&&live()&&cd>0&&cd<=WIN+1e-6&&after>0&&Math.abs(after-cd)<1e-9&&!(name==='blink'&&touchNow()))remember(name,cd);// 대기 중이라 엔진이 버린 경우만
    else if(pend&&pend.kind===name&&!(after>0&&Math.abs(after-cd)<1e-9))pend=null;}// 이번 누름이 실제로 나갔으면 기억 지움
   }catch(e){fail(e);}return r;};
  fn.firing=false;mine.add(fn);wrapped[name]=fn;setAct(name,fn);stats.wraps=(stats.wraps||0)+1;return fn;}
