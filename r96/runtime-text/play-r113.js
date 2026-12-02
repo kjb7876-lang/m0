@@ -130,8 +130,10 @@ function wobbleNear(x,y,r,amp){for(const p of room?.props||[]){if(!p||!Number.is
 
 // ---- ④ 던진 물체 ---------------------------------------------------------------------------------
 const objectShot=b=>!!b&&!b.friendly&&!!(b.r61Shot||b.telekinetic||b.r61Tag&&b.r61Shot!==undefined);
-const lastShot=new Map();
+const lastShot=new Map();let shotRoom=null;
 function watchShots(){if(typeof projectiles==='undefined')return;const seen=new Set();
+ /* 방이 바뀌면 옛 방에서 날던 물체의 기억을 터뜨리지 않고 버린다(새 방에서 옛 좌표로 터지지 않게). 아직 날고 있는 것은 아래에서 다시 기억한다. */
+ if(shotRoom!==room){shotRoom=room;lastShot.clear();}
  for(const b of projectiles){if(!objectShot(b))continue;seen.add(b);
   if(!b.dead&&prefs.thrown&&b.age>.08&&blockedAt(b.x,b.y,.06)){b.dead=true;stats.wallStops++;}
   if(b.dead&&!b.r113Popped){b.r113Popped=true;const big=b.r61Shot?.kind==='prop';popAt(b.x,b.y,big,b.r114Col||undefined);onPop(b,b.x,b.y);stats.thrownPops++;}
