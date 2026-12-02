@@ -1015,6 +1015,8 @@ jobs:
         run: node r96/qa/gameplay-sweep/controls-overlay/regression.cjs
       - name: R1417 gameplay sweep - R113 thrown object from the old region does not pop in the new region (regression)
         run: node r96/qa/gameplay-sweep/lifecycle/regression.cjs
+      - name: R1418 death body keeps the final drawn new-art size (Balrog R1229), no R620 old-art cross-fade ghost on new 2D bosses, table name number stripped for survival ids CPU check
+        run: node r96/qa/r1418/r1418-cpu-check.cjs
       - name: R1001 regular-mob up/down walk sheets (Dots CX-0082MV, joined to the R974 table; only mobs whose in-game art matches) CPU check
         run: node r96/qa/r1001/mob-move-cpu-check.cjs
       - name: R1018 regular-mob up/down walk sheets, batch 2 (Dots CX-0082MV add1, joined to the R974 table; own side walk kept) CPU check
