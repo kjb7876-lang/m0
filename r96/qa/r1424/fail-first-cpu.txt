@@ -1,0 +1,31 @@
+FAIL ① overlay exists ""
+FAIL ① runtime copy matches ""
+FAIL ① tag right after feel-input-r1421 ""
+FAIL ① runtime-inputs lists it ""
+FAIL ① public verify expects it ""
+FAIL ① CI runs this check ""
+R1424 0/6
+exit 1
+
+--- R1424 v2 (small step / sidestep) fail-first, 2026-12-02
+FAIL ② stuck chaser steps toward the next path point (.6 tile) {"x":11.5,"y":10.5}
+FAIL ② far path point (6 tiles, real engine case): one .6 step toward it {"x":10.5,"y":10.5}
+FAIL ② corner: straight blocked → sidestep (moved, ≤.6, free spot) {"x":10.5,"y":10.5,"d":0}
+FAIL ③ never moves more than .6 tile (12 path×wall cases) {"maxD":0.7071067811865476}
+FAIL ④ no path: asks again after .5 s (not every frame) {"p0":1,"p1":1,"p2":1}
+R1424 27/32
+
+--- R1424 v3 (use e.nav first) fail-first
+FAIL ② uses the mob's own engine path (e.nav) first {"x":10.5,"y":10.5,"paths":1}
+R1424 32/33
+
+--- R1424 ⑤ R272 key fail-first
+FAIL ⑤ R272: one mob's failed path does not blank another mob's path to the same hero {"calls":1,"len":0}
+FAIL ⑤ R272: same start cell + same goal failure still remembered (no re-search) {"calls":1}
+R1424 34/36
+
+--- R1424 speed guard fail-first (CI SW-0027: speed 0 fixture enemy hopped)
+FAIL ③ no hop: speed 0 (held in place, CI SW-0027 fixture / rooted) {"x":11.1,"y":10.5}
+FAIL ③ no hop: heavily slowed (speed .2) {"x":11.1,"y":10.5}
+FAIL ③ no hop: speed missing {"x":11.1,"y":10.5}
+R1424 36/39

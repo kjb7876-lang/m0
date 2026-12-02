@@ -15,10 +15,11 @@ const prefs={paths:true,ground:true};try{Object.assign(prefs,JSON.parse(localSto
 const stats={pathCalls:0,pathMissCached:0,pathFailed:0,groundDropped:0,frames:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.message||e).slice(0,160);};
 const neg=new WeakMap();
 // 순수(QA): 열쇠 만들기
-function pathKey(to,radius,gen,phase){return [Math.round(to.x*2),Math.round(to.y*2),Number(radius??.29).toFixed(2),gen,phase].join(':');}
+/* R1424(12-02): 출발 칸도 키에 넣는다 — 목적지만 쓰면 한 몹(닫힌 문 너머 등)의 실패가 같은 영웅을 쫓는 모든 몹에 1.5초 빈 길을 줘 제자리 끼임(실제 엔진 전수 qa/r1424). */
+function pathKey(to,radius,gen,phase,from){const base=[Math.round(to.x*2),Math.round(to.y*2),Number(radius??.29).toFixed(2),gen,phase];if(from&&Number.isFinite(from.x+from.y))base.push(Math.floor(from.x)+','+Math.floor(from.y));return base.join(':');}
 function ctx(r){let gen=0,phase='';try{gen=window.__STORYWORLD_WORLD_R74__?.generation?.()||0;}catch(_){}try{if(r?.id==='ep1a08')phase=window.__STORYWORLD_HOSPITAL_MAZE_PROGRESSION__?.inspect?.()?.state?.phase||'';}catch(_){}return{gen,phase};}
 try{const base=findPath;findPath=function(from,to,r,radius){if(!prefs.paths)return base.apply(this,arguments);stats.pathCalls++;
- let m,k;try{const rr=r||room;if(rr&&to&&Number.isFinite(to.x+to.y)){const c=ctx(rr);k=pathKey(to,radius,c.gen,c.phase);m=neg.get(rr);const t=m&&m.get(k);if(t!==undefined&&performance.now()-t<TTL){stats.pathMissCached++;return[];}}}catch(e){fail(e);k=null;}
+ let m,k;try{const rr=r||room;if(rr&&to&&Number.isFinite(to.x+to.y)){const c=ctx(rr);k=pathKey(to,radius,c.gen,c.phase,from);m=neg.get(rr);const t=m&&m.get(k);if(t!==undefined&&performance.now()-t<TTL){stats.pathMissCached++;return[];}}}catch(e){fail(e);k=null;}
  const out=base.apply(this,arguments);
  try{if(k&&Array.isArray(out)&&!out.length){const rr=r||room;if(!m){m=new Map();neg.set(rr,m);}if(m.size>256)m.clear();m.set(k,performance.now());stats.pathFailed++;}}catch(e){fail(e);}
  return out;};}catch(e){fail(e);}
