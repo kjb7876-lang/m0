@@ -1,0 +1,3 @@
+{"i":0,"id":"dist00","ms":109761,"samples":97,"chasing":3880,"stuckMobs":0,"maxStuck":0,"stuck":{},"err":null,"unstick":{"checked":105,"hops":24,"sidesteps":0,"fromNav":7,"noPath":81,"blocked":0,"errors":0},"pageErrors":[]}
+{"i":1,"id":"dist04","ms":104265,"samples":93,"chasing":5072,"stuckMobs":0,"maxStuck":0,"stuck":{},"err":null,"unstick":{"checked":295,"hops":33,"sidesteps":1,"fromNav":7,"noPath":262,"blocked":0,"errors":0},"pageErrors":[]}
+{"i":2,"id":"ep1a10","ms":135816,"samples":91,"chasing":4823,"stuckMobs":0,"maxStuck":0,"stuck":{},"err":null,"unstick":{"checked":380,"hops":87,"sidesteps":3,"fromNav":12,"noPath":293,"blocked":0,"errors":0},"pageErrors":[]}

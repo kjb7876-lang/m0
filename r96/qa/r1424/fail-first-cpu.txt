@@ -18,3 +18,8 @@ R1424 27/32
 --- R1424 v3 (use e.nav first) fail-first
 FAIL ② uses the mob's own engine path (e.nav) first {"x":10.5,"y":10.5,"paths":1}
 R1424 32/33
+
+--- R1424 ⑤ R272 key fail-first
+FAIL ⑤ R272: one mob's failed path does not blank another mob's path to the same hero {"calls":1,"len":0}
+FAIL ⑤ R272: same start cell + same goal failure still remembered (no re-search) {"calls":1}
+R1424 34/36

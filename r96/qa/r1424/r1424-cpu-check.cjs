@@ -56,5 +56,13 @@ if(src){
  {const sb=engine({throws:true});let threw=false;try{sb.tickEnemies(1/60);}catch(_){threw=true;}ok('④ engine exception propagates',threw);}
  {const sb=engine();for(let i=0;i<40;i++)sb.room.enemies.push(mob({id:'c'+i,stuck:0}));sb.tickEnemies(1/60);ok('④ cheap: no path queries when nobody is stuck',sb.paths===0);}
 }
+// ⑤ 근본 원인(실제 엔진 전수): perf-r272 '길 실패 기억'이 목적지만 키로 써서, 한 몹(닫힌 문 너머 등)의 실패가 같은 영웅을 쫓는 다른 몹에도 1.5초 빈 길을 줌.
+//    → 출발 칸도 키에 넣는다. 같은 출발 칸·목적지 실패는 그대로 기억(값싼 그대로), 다른 출발 칸은 다시 찾음.
+{const ps=rd('client-source/perf-r272.js');let calls=0;const roomA={id:'x'};const sb={window:{},performance:{now:()=>0},localStorage:{getItem:()=>null,setItem(){}},setInterval(){},room:roomA,console,
+  findPath:(f,t)=>{calls++;return f.x>50?[]:[t];}};sb.window=sb;vm.createContext(sb);vm.runInContext(ps,sb,{filename:'perf-r272.js'});
+ const fp=sb.findPath,H={x:20.4,y:20.6};
+ fp({x:60.5,y:10.5},H,roomA,.28);const a=fp({x:12.5,y:10.5},H,roomA,.28);ok('⑤ R272: one mob\'s failed path does not blank another mob\'s path to the same hero',a.length===1&&calls===2,{calls,len:a.length});
+ fp({x:60.7,y:10.2},H,roomA,.28);ok('⑤ R272: same start cell + same goal failure still remembered (no re-search)',calls===2,{calls});
+ ok('⑤ R272 runtime copy matches',rd('runtime-text/perf-r272.js')===ps);}
 const fail=checks.filter(x=>!x.pass);for(const x of checks)console.log((x.pass?'PASS ':'FAIL ')+x.name+(x.pass?'':' '+JSON.stringify(x.detail||'')));
 console.log(`R1424 ${checks.length-fail.length}/${checks.length}`);if(fail.length)process.exit(1);
