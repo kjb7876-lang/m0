@@ -1,7 +1,7 @@
-// R1414 CPU 검사: R1413 배포 뒤에도 사용자 실기기(12-01 23:53Z, u201 꿈·환도·크롬 1601x906)에서 'WebGL context lost' 뒤 'WebGL2 context unavailable' 이 0.25·1·3·7초에 4번 남고
+// R1415 CPU 검사: R1413 배포 뒤에도 사용자 실기기(12-01 23:53Z, u201 꿈·환도·크롬 1601x906)에서 'WebGL context lost' 뒤 'WebGL2 context unavailable' 이 0.25·1·3·7초에 4번 남고
 //  그 뒤로는 기록이 없어 ① 실제로 몇 초 만에 돌아왔는지 알 수 없었고 ② 기다리는 동안 화면이 검게 비어 멈춘 것처럼 보였다
 //  ③ 크롬은 GPU 프로세스가 연달아 죽으면 다시 뜨기까지 수십 초 넘게 걸릴 수 있는데 R1413 재시도는 약 1분(1·2·4·8·15·30초)에서 끝났다.
-//  R1414(three-restore-r1413.js 손질): 복구되면 오류 기록에 '[3D restore] … 초 뒤 복구' 를 남기고, 기다리는 동안 #stage 에 '3D 화면 다시 연결 중' 표시,
+//  R1415(three-restore-r1413.js 손질): 복구되면 오류 기록에 '[3D restore] … 초 뒤 복구' 를 남기고, 기다리는 동안 #stage 에 '3D 화면 다시 연결 중' 표시,
 //  재시도를 1~4초 간격으로 촘촘히 시작해 약 2분까지 한다(사용자 12-02 00:22Z "5초정도 멈추자 내가 껏어" → 첫 10초 안에 5번 이상 시도). 처음부터 WebGL2 없는 브라우저는 그대로.
 'use strict';const fs=require('fs'),path=require('path'),vm=require('vm');
 const R=path.join(__dirname,'../..');let n=0,bad=0;const ok=(c,m,d)=>{n++;if(!c)bad++;console.log((c?'PASS ':'FAIL ')+m+(d!==undefined?' '+JSON.stringify(d).slice(0,300):''));};
@@ -9,7 +9,7 @@ const P=fs.readFileSync(path.join(R,'runtime-text/dist/phase1.js'),'utf8');
 const a=P.indexOf('function createController('),b=P.indexOf('  return controller;\n}',a)+'  return controller;\n}'.length;ok(a>0&&b>a,'phase1 createController 원문을 찾음');
 const rd=f=>{try{return fs.readFileSync(path.join(R,f),'utf8');}catch(_){return null;}};
 const F='three-restore-r1413.js',SRC=rd('client-source/'+F);ok(!!SRC&&rd('runtime-text/'+F)===SRC,'runtime-text 사본 = client-source');
-const yml=rd('../.github/workflows/pages.yml')||'';ok(yml.includes('node r96/qa/r1414/r1414-cpu-check.cjs'),'pages.yml CPU 검사 줄');
+const yml=rd('../.github/workflows/pages.yml')||'';ok(yml.includes('node r96/qa/r1415/r1415-cpu-check.cjs'),'pages.yml CPU 검사 줄');
 const R221=rd('client-source/webgl-fallback-r221.js'),R1228=rd('client-source/three-recover-r1228.js');
 function world({gl2=true,stageKids=['game','mini','marks']}={}){
  const timers=[];let clock=0;
@@ -42,7 +42,7 @@ function world({gl2=true,stageKids=['game','mini','marks']}={}){
  const advance=async ms=>{const end=clock+ms;while(true){let nx=null;for(const t of timers)if(t&&t.at<=end&&(!nx||t.at<nx.at))nx=t;if(!nx)break;clock=Math.max(clock,nx.at);timers[timers.indexOf(nx)]=null;nx.f();await flush();}clock=end;await flush();};
  const order=()=>stage.kids.map(k=>k.id);
  return {logs,clockNow:()=>clock,c,plan,notices,advance,flush,ctx,stage,mk,order,get canvases(){return canvases;}};}
-const wait=w=>w.stage.kids.find(k=>k.id==='webglWaitR1414');
+const wait=w=>w.stage.kids.find(k=>k.id==='webglWaitR1415');
 const lose=async(w)=>{w.plan.throwNext=1;w.c.draw();};
 (async()=>{
  // 1) 정상: 기다림 표시·복구 기록 없음

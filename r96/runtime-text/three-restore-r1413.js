@@ -8,22 +8,22 @@
 //      R1228 은 그 'WebGL2 context unavailable' 을 "WebGL2 자체가 없는 브라우저"로 보고 다시 시도하지 않아 R221 안내로 영구 정지했다.
 //      → 이 판에서 3D 가 한 번이라도 떴다면 1·2·4·8·15·30초 뒤(약 1분) 다시 시작해 본다. 그래도 안 되면 예전처럼 안내 1번.
 //  처음부터 WebGL2 가 없는 브라우저(3D 를 한 번도 못 띄움)는 손대지 않는다(R221·R1228 그대로).
-//  R1414(사용자 12-01 23:53Z 오류 기록: 문맥 잃음 뒤 unavailable 4번만 남고 끝 — 돌아왔는지 알 수 없었고 기다리는 동안 검은 화면):
+//  R1415(사용자 12-01 23:53Z 오류 기록: 문맥 잃음 뒤 unavailable 4번만 남고 끝 — 돌아왔는지 알 수 없었고 기다리는 동안 검은 화면):
 //   복구·포기를 오류 기록(R1288, 종류 three)에 '[3D restore] …' 로 남기고, 기다리는 동안 #stage 에 '3D 화면 다시 연결 중' 표시,
 //   크롬 GPU 프로세스가 늦게 뜨는 경우를 위해 재시도를 1~4초 간격으로 촘촘히 시작해 1·2.5·4.5·7.5·11.5·17.5·27.5·57.5·117.5초(약 2분)까지 한다(사용자 12-02 00:22Z "5초정도 멈추자 내가 껏어").
 //  webgl-fallback-r221.js → three-recover-r1228.js 다음에 읽혀 createController 를 한 겹 더 감싼다(엔진·R1228 원문 불변).
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_THREE_RESTORE_R1413__)return;
-const REV='R1414-restore-2',DELAYS=[1000,1500,2000,3000,4000,6000,10000,30000,60000];
+const REV='R1415-restore-2',DELAYS=[1000,1500,2000,3000,4000,6000,10000,30000,60000];
 const NO_GL=/WebGL2 context unavailable|WebGL2.*(unavailable|not supported)|Error creating WebGL/i;
 const stats={revision:REV,wrapped:false,seenThree:false,noGlRetries:0,restored:0,gaveUp:0,reorders:0,last:null,errors:0};let lastError=null;
 const fail=e=>{stats.errors++;lastError=String(e?.message||e).slice(0,200);};
 function cleanNotice(){try{const d=document.getElementById('webglNoticeR221');if(d)d.remove();}catch(e){fail(e);}}
 function log(msg){try{const E=window.__STORYWORLD_ERROR_LOG_R1288__;if(E&&typeof E.record==='function')E.record('three',{message:'[3D restore] '+msg,stack:''});}catch(e){fail(e);}}
 const now=()=>{try{return performance.now();}catch(_){return Date.now();}};
-function showWait(on){try{let d=document.getElementById('webglWaitR1414');
+function showWait(on){try{let d=document.getElementById('webglWaitR1415');
  if(!on){if(d)d.remove();return;}
- if(d)return;const stage=document.getElementById('stage');if(!stage)return;d=document.createElement('div');d.id='webglWaitR1414';d.setAttribute('role','status');
+ if(d)return;const stage=document.getElementById('stage');if(!stage)return;d=document.createElement('div');d.id='webglWaitR1415';d.setAttribute('role','status');
  Object.assign(d.style,{position:'absolute',left:'50%',top:'42%',transform:'translate(-50%,-50%)',zIndex:'5',padding:'12px 18px',background:'rgba(14,10,12,.85)',
   border:'1px solid rgba(190,150,110,.45)',borderRadius:'6px',color:'#eadfce',font:'14px/1.6 system-ui,sans-serif',pointerEvents:'none'});
  d.textContent='3D 화면 다시 연결 중… (그래픽 카드가 잠깐 끊겼어요. 보통 몇 초~1분 안에 돌아옵니다)';stage.appendChild(d);}catch(e){fail(e);}}
