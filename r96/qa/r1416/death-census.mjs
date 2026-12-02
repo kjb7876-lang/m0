@@ -31,7 +31,7 @@ for(let i=FROM;i<Math.min(TO,jobs.length);i++){const j=jobs[i];const t0=Date.now
  for(let k=0;k<10;k++){
   const left=await p.evaluate(()=>{player.invincible=1e9;const L=(room.enemies||[]).filter(e=>e.hp>0&&!e.__d1416);const B=L.slice(0,8);
    B.forEach((e,n)=>{e.__d1416=1;if(e.spawnState==='hidden')e.spawnState='active';const a=n/Math.max(1,B.length)*Math.PI*2;e.x=player.x+Math.cos(a)*1.6;e.y=player.y+Math.sin(a)*1.6;});return B.length;});
-  if(!left)break;await waitGame(1.6);await skip();
+  if(!left)break;await waitGame(+(process.env.WARM||1.6));await skip();
   await p.evaluate(()=>{for(const e of (room.enemies||[]))if(e.__d1416===1&&e.hp>0){e.__d1416=2;let w=false;try{w=!!window.__STORYWORLD_MOB_DIR_ART_R1377__.wants(e);}catch(_){}
     let lk=null;try{lk=window.__STORYWORLD_MOB_DEATH_R462__.lookOf(e.id);}catch(_){}let nl=null;try{nl=window.__STORYWORLD_MOB_DIR_ART_R1377__.lookOf?.(e.id)||null;}catch(_){}
     __D.dead[e.id]={name:e.name,nid:e.nativeId,boss:!!e.boss,mid:!!e.midboss,wants:w,dist:+Math.hypot(e.x-player.x,e.y-player.y).toFixed(1),alive:nl?nl.path:null,look:lk?String(lk.path||'').replace(/^https?:\/\/[^/]+\/(m0\/)?/,''):null,src:{}};
