@@ -1,0 +1,20 @@
+PASS runtime copy matches source
+FAIL CI runs this check 
+FAIL ① lauren r101:9: first frame energy ≤ slew limit (was full .3) {"first":0.3,"lim":0.025025000999999995}
+PASS ① lauren r101:9: reaches ≥90% within 0.5 s (still visible)
+FAIL ① lauren r102:4: first frame energy ≤ slew limit (was full .3) {"first":0.3,"lim":0.025025000999999995}
+PASS ① lauren r102:4: reaches ≥90% within 0.5 s (still visible)
+FAIL ① lauren r106d2s:5: first frame energy ≤ slew limit (was full .3) {"first":0.3,"lim":0.025025000999999995}
+PASS ① lauren r106d2s:5: reaches ≥90% within 0.5 s (still visible)
+FAIL ① lauren strobe 10 Hz: output rises ≥.1 view ≤ 3/s {"rises":19}
+PASS ② lauren small spark / aura / body / spear / R160 laser untouched
+PASS ③ hwando untouched
+PASS ③ neon untouched
+PASS ③ hunter untouched
+PASS ③ slayer untouched
+PASS ③ seoha untouched
+PASS ③ gunner untouched
+PASS ③ michaela still guarded
+PASS ④ genesis ring: none for lauren
+PASS ⑤ guard off → lauren untouched
+{"pass":14,"fail":5}

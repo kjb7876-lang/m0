@@ -36,6 +36,9 @@ let prefAt=-1e9,guardOn=true,genOn=true;
 const T=()=>{try{return typeof time==='number'&&fin(time)?time:0;}catch(_){return 0;}};
 function prefs(){const n=Date.now();if(n-prefAt>1000){prefAt=n;guardOn=flag(KEY);genOn=flag(GKEY);hitOn=flag(HKEY);}}
 function heroIs(){try{return typeof player==='object'&&!!player&&player.hero===HERO;}catch(_){return false;}}
+// R1423(사용자 2026-12-02 "안전하게 다 개선적용"): 전 영웅 번쩍임 측정(qa/r1423, 헤드리스)에서 기준(1초 3회)을 넘은 라우렌(4·4·5회)도 밝기 기울기 제한 대상. 제네시스 고리는 미카엘라만(heroIs).
+const GUARD_HEROES=new Set([HERO,'lauren']);
+function guardHero(){try{return typeof player==='object'&&!!player&&GUARD_HEROES.has(player.hero);}catch(_){return false;}}
 // ---- 프레임 밝기 기울기 제한 ----------------------------------------------------------------
 const own=new Map();let allPrev=0,lastT=null;const TNX=8,TNY=6,tileOut=new Float64Array(TNX*TNY);const done=new WeakSet();
 // ①c 칸별 섬광 횟수 예산(WCAG 2.3.1 '1초 3번'): 칸 밝기가 FL_D 넘게 올랐다가 FL_D 넘게 내리면 그 칸 섬광 1번.
@@ -108,7 +111,7 @@ function guardFrame(frame,VA,VW,VH){if(!(VW>0&&VH>0)){VW=Math.sqrt(VA*16/9);VH=V
 function viewDims(r,frame){try{const v=frame&&frame.viewport;if(v&&v.width>0&&v.height>0&&fin(v.width)&&fin(v.height))return [v.width,v.height];}catch(_){}
  let d=1;try{const v=frame&&frame.viewport;d=v&&v.dpr>0&&fin(v.dpr)?v.dpr:(fin(window.devicePixelRatio)&&window.devicePixelRatio>0?window.devicePixelRatio:1);}catch(_){}
  try{const el=r?.renderer?.domElement;if(el?.width>0&&el?.height>0)return [el.width/d,el.height/d];}catch(_){}try{if(typeof canvas!=='undefined'&&canvas?.width>0)return [canvas.width/d,canvas.height/d];}catch(_){}return [960,540];}
-function before(r,frame){try{prefs();if(!guardOn&&!genOn)return;if(!heroIs()){own.clear();allPrev=0;tileOut.fill(0);resetTiles();return;}
+function before(r,frame){try{prefs();if(!guardOn&&!genOn)return;if(!guardHero()){own.clear();allPrev=0;tileOut.fill(0);resetTiles();return;}
  /* 엔진은 frame 객체를 다시 쓰므로 명령 배열(프레임마다 새로 만듦)로 한 번만 처리 */const cm=frame&&frame.commands;if(!Array.isArray(cm)||done.has(cm))return;done.add(cm);
  if(guardOn){const d=viewDims(r,frame);guardFrame(frame,d[0]*d[1],d[0],d[1]);}else if(genOn&&Array.isArray(frame?.commands)){for(const c of frame.commands){const id=String(c?.r1267Id||c?.owner?.id||'');if(c?.style&&fin(c.style.globalAlpha)){const k=tune(id);if(k!==1){c.style.globalAlpha*=k;stats.tuned++;}reshapeBeam(c,id);}}}}catch(e){fail(e);}}
 // R1344: render 감싸개끼리 서로 표식을 가려 번갈아 끝없이 감싸 오래 플레이하면 'Maximum call stack size exceeded'(사용자 11-26 탐식의 주방) → 안쪽 감싸개의 표식(/^_*(r\d|sinRoom)/)을 새 감싸개에 옮겨 담는다(R1290 방식).

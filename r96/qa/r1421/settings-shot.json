@@ -1,0 +1,119 @@
+{
+ "pcVis": {
+  "feel": {
+   "w": 954,
+   "h": 102.46875,
+   "hiddenBy": []
+  },
+  "access": {
+   "w": 980,
+   "h": 208.984375,
+   "hiddenBy": []
+  }
+ },
+ "pcFold": {
+  "inDetails": true,
+  "wasOpen": false,
+  "text": "화면 반동 세기\n100%\n화면 번쩍임 세기\n100%\n\n타격 때 화면이 밀리거나 번쩍이는 것이 불편하면 줄이세요. 기본 100%.\n\n스킬 선입력("
+ },
+ "section": {
+  "afterBrightness": false,
+  "order": [
+   "",
+   "gfxDetailR1043",
+   "r114-row r1043Hidden",
+   "horrorR1280",
+   "r114-row r1280Hidden",
+   "r123DarkRow",
+   "r114-toggles",
+   "",
+   "",
+   "",
+   "",
+   "mobileTierRowR1023"
+  ],
+  "rows": 3,
+  "text": "화면 반동 세기\n100%\n화면 번쩍임 세기\n100%\n\n타격 때 화면이 밀리거나 번쩍이는 것이 불편하면 줄이세요. 기본 100%.\n\n스킬 선입력(대기 끝나기 0.15초 전에 누른 기술을 끝나는 순간 사용)"
+ },
+ "flash": {
+  "flash100": {
+   "fullScreenFillAlpha": [
+    0.096
+   ],
+   "flashAfterDraw": 0.12
+  },
+  "flash50": {
+   "fullScreenFillAlpha": [
+    0.048
+   ],
+   "flashAfterDraw": 0.12
+  },
+  "flash0": {
+   "fullScreenFillAlpha": [],
+   "flashAfterDraw": 0.12
+  }
+ },
+ "buffer": {
+  "enemiesNear": 0,
+  "qReadyBaseline": {
+   "cdAfter": 0
+  },
+  "wReadyBaseline": {
+   "castsDelta": 1
+  },
+  "apiCastReady": {
+   "ret": false,
+   "castsDelta": 0,
+   "readyAfter": -0.01,
+   "hero": "hwando",
+   "modal": false
+  },
+  "q": {
+   "pendingAfterPress": "special",
+   "firedDelta": 0,
+   "cdNow": 0
+  },
+  "s": {
+   "pendingAfterPress": "blink",
+   "firedDelta": 1,
+   "cdNow": 2
+  },
+  "w": {
+   "pendingAfterPress": "wer:w",
+   "castsDelta": 0
+  },
+  "qTooEarly": {
+   "bufferedDelta": 0,
+   "firedDelta": 0
+  },
+  "stats": {
+   "wraps": 6,
+   "draws": 124,
+   "flashScaled": 2,
+   "buffered": 4,
+   "fired": 1,
+   "dropped": 1,
+   "expired": 1,
+   "errors": 0
+  }
+ },
+ "pcErrors": [],
+ "phoneVis": {
+  "feel": {
+   "w": 736,
+   "h": 102.46875,
+   "hiddenBy": []
+  },
+  "access": {
+   "w": 762,
+   "h": 208.984375,
+   "hiddenBy": []
+  }
+ },
+ "phoneFold": {
+  "inDetails": true,
+  "wasOpen": false,
+  "text": "화면 반동 세기\n100%\n화면 번쩍임 세기\n100%\n\n타격 때 화면이 밀리거나 번쩍이는 것이 불편하면 줄이세요. 기본 100%.\n\n스킬 선입력("
+ },
+ "phoneErrors": []
+}
