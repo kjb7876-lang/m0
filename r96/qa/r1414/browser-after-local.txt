@@ -1,0 +1,6 @@
+PASS ① 1.5초 안에 "다시 연결 중" 표시 {"wait":"3D 화면 다시 연결 중… (그래픽 카드가 잠깐 끊겼어요. 보통 몇 초~1분 안에 돌아옵니다)","notice":false}
+PASS ② 10초 안 재시도 5번 이상(WebGL2 null 받은 횟수) {"nulls":5}
+PASS ③ 3D 복귀 {"wait":false,"notice":false,"sec":13.823600000000006,"log":["[3D restore] GPU 다시 연결됨 · 12.1초 뒤 복구 · 실패 5번"]}
+PASS ③ 표시·안내 사라짐 {"wait":false,"notice":false,"sec":13.823600000000006,"log":["[3D restore] GPU 다시 연결됨 · 12.1초 뒤 복구 · 실패 5번"]}
+PASS ③ 오류 기록에 "[3D restore] … 초 뒤 복구" ["[3D restore] GPU 다시 연결됨 · 12.1초 뒤 복구 · 실패 5번"]
+ALL PASS
