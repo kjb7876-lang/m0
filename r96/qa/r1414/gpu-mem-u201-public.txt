@@ -1,0 +1,12 @@
+{"t":4,"room":"u201","layer":"DREAM","tex":51,"geo":550,"prog":67,"calls":27,"heap":139,"enemies":42}
+{"t":7,"room":"u201","layer":"DREAM","tex":54,"geo":553,"prog":67,"calls":31,"heap":139,"enemies":42}
+{"t":10,"room":"u201","layer":"DREAM","tex":63,"geo":550,"prog":73,"calls":25,"heap":139,"enemies":42}
+{"t":14,"room":"u201","layer":"DREAM","tex":81,"geo":547,"prog":74,"calls":30,"heap":139,"enemies":42}
+{"t":17,"room":"u201","layer":"DREAM","tex":117,"geo":628,"prog":75,"calls":78,"heap":139,"enemies":42}
+{"t":21,"room":"u201","layer":"DREAM","tex":182,"geo":657,"prog":75,"calls":117,"heap":139,"enemies":30}
+{"t":24,"room":"u201","layer":"DREAM","tex":217,"geo":1019,"prog":75,"calls":451,"heap":139,"enemies":30}
+{"t":26,"room":"u201","layer":"DREAM","tex":226,"geo":960,"prog":77,"calls":392,"heap":139,"enemies":30}
+{"t":30,"room":"u201","layer":"DREAM","tex":210,"geo":723,"prog":77,"calls":183,"heap":139,"enemies":30}
+{"t":33,"room":"u201","layer":"DREAM","tex":221,"geo":638,"prog":77,"calls":95,"heap":139,"enemies":30}
+{"t":36,"room":"u201","layer":"DREAM","tex":236,"geo":692,"prog":77,"calls":151,"heap":139,"enemies":30}
+{"t":39,"room":"u201","layer":"DREAM","tex":249,"geo":981,"prog":77,"calls":412,"heap":139,"enemies":30}
