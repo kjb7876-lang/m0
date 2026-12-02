@@ -612,6 +612,14 @@ jobs:
         run: node r96/qa/r1228/r1228-cpu-check.cjs
       - name: R1413 3D restore after GPU context loss (new canvas keeps its stage slot under HUD/ambience canvases, transient WebGL2-unavailable retried 1-30s when 3D already ran, weapon GLB retry) CPU check
         run: node r96/qa/r1413/r1413-cpu-check.cjs
+      - name: R1420 overlapping hits (R750 kick back to rest after 2-3 hits 10-30ms apart, no stacking; R1406 hit-stop exactly 50ms) CPU check
+        run: node r96/qa/r1420/r1420-cpu-check.cjs
+      - name: R1421 hit-kick/screen-flash strength 0-100% setting + R1422 skill input buffer 0.15s (user presses only, fires once when cooldown ends, game-time based) CPU check
+        run: node r96/qa/r1421/r1421-cpu-check.cjs
+      - name: R1423 flash census follow-up (Lauren also gets the R1267 brightness slew guard; other heroes untouched; genesis ring Michaela only) CPU check
+        run: node r96/qa/r1423/r1423-cpu-check.cjs
+      - name: R1424 stuck chasing mob hops to the next path cell (stuck >=1.5s, path exists, <=1.5 tiles, not blocked, not boss, once per 2s) CPU check
+        run: node r96/qa/r1424/r1424-cpu-check.cjs
       - name: R1415 3D restore logs restore/give-up to the error log, shows a reconnecting notice while waiting, dense retries (5 in 10s, up to ~2m) CPU check
         run: node r96/qa/r1415/r1415-cpu-check.cjs
       - name: R1296 3D 그리기 실패(호출 스택 초과 등)를 오류 기록에 스택과 함께 남김 CPU check

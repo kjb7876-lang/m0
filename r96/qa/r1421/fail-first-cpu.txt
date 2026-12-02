@@ -1,0 +1,18 @@
+FAIL ① overlay file exists ""
+FAIL ① runtime-text copy matches ""
+FAIL ① script tag right after three-restore-r1413 (engine draw/special/blink/ego/openPanel already defined, before R750) ""
+FAIL ① runtime-inputs lists it ""
+FAIL ① public verify expects it ""
+FAIL ① CI runs this check ""
+FAIL ① R750 kick multiplies by __STORYWORLD_FEEL_R1421__.shake() ""
+R1421 0/7
+exit 1
+
+--- R1422 slow-frame fail-first (2026-12-02, old step order)
+FAIL ⑥ slow frame (one .4 s frame jumps past the window): W still cast once {"wer":[]}
+FAIL ⑤ slow frame: blink still fired once {"calls":0}
+R1421 84/86
+
+--- R1422 W re-send target fail-first (2026-12-02; window → R291 document capture skipped, real engine casts 0)
+FAIL ⑥ re-sent key goes through the page (document.body), not window {"got":[],"wer":["w"]}
+R1421 85/87

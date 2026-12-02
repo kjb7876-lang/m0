@@ -70,8 +70,10 @@ function addKick(e,killed){if(!prefs.on||!prefs.kick||reduced()||!solo())return;
  let amp=1.4+(killed?1:0)+(e.boss||e.midboss||e.miniBoss?.5:0)+(p.hero==='slayer'||p.skillAnim>0||p.ultimateAnim>0?.8:0);amp=Math.min(CAP,amp);
  const t=nowMs();if(current(t)>=amp)return;kick.t0=t;kick.amp=amp;kick.dx=dx;kick.dy=dy;stats.kicks++;}
 function layers(){const out=[];if(typeof document==='undefined'||!document.getElementById)return out;for(const id of LAYERS){const el=document.getElementById(id);if(el&&el.style)out.push(el);}return out;}
+// R1421: 설정 창 '화면 반동 세기'(0~100%, 기본 100%) — feel-input-r1421.js 가 없거나 값이 이상하면 1.
+function shakeScale(){try{const v=window.__STORYWORLD_FEEL_R1421__?.shake?.();return typeof v==='number'&&Number.isFinite(v)?Math.max(0,Math.min(1,v)):1;}catch(_){return 1;}}
 function applyKick(){let s='';try{const idle=!(typeof started==='undefined'||started)||(typeof modal!=='undefined'&&modal)||(typeof loading!=='undefined'&&loading);
-  const k=idle||!prefs.kick||reduced()?0:current(nowMs());if(k>.05)s=(kick.dx*k).toFixed(2)+'px '+(kick.dy*k).toFixed(2)+'px';else{if(idle)kick.amp=0;if(!kick.applied)return;}}catch(e){fail(e);}
+  const k=idle||!prefs.kick||reduced()?0:current(nowMs())*shakeScale();if(k>.05)s=(kick.dx*k).toFixed(2)+'px '+(kick.dy*k).toFixed(2)+'px';else{if(idle)kick.amp=0;if(!kick.applied)return;}}catch(e){fail(e);}
  for(const el of layers())el.style.translate=s;kick.applied=!!s;}
 if(typeof hitEnemy==='function'){const base=hitEnemy;hitEnemy=function(e,value,source,...rest){const before=e?.hp;const r=base.call(this,e,value,source,...rest);
  try{if(r&&e&&fin(before)&&fin(e.hp)&&e.hp<before&&!(source&&source.friendly===false))addKick(e,e.hp<=0);}catch(err){fail(err);}return r;};}
