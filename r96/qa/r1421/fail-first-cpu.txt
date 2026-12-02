@@ -21,3 +21,9 @@ R1421 85/87
 FAIL ① runtime-text copy matches ""
 FAIL ⑥ physical C (portal) is not rewritten by this overlay; W still buffered via R291 logical {"keysSeen":["e","z","w"],"st":{"wraps":3,"draws":0,"flashScaled":0,"buffered":1,"fired":1,"dropped":0,"expired":0,"errors":0}}
 R1421 86/88
+
+--- R1422 touch blink fail-first (회귀 검수: R137 두 손가락 회피 방향)
+FAIL ① runtime-text copy matches ""
+FAIL ⑤ touch blink (two-finger dodge) with .1 s left: not buffered (no later re-fire without the drag direction) {"calls":1}
+FAIL ⑤ touch pointer blink: not buffered ""
+R1421 89/92
