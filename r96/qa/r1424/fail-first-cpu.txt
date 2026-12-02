@@ -23,3 +23,9 @@ R1424 32/33
 FAIL ⑤ R272: one mob's failed path does not blank another mob's path to the same hero {"calls":1,"len":0}
 FAIL ⑤ R272: same start cell + same goal failure still remembered (no re-search) {"calls":1}
 R1424 34/36
+
+--- R1424 speed guard fail-first (CI SW-0027: speed 0 fixture enemy hopped)
+FAIL ③ no hop: speed 0 (held in place, CI SW-0027 fixture / rooted) {"x":11.1,"y":10.5}
+FAIL ③ no hop: heavily slowed (speed .2) {"x":11.1,"y":10.5}
+FAIL ③ no hop: speed missing {"x":11.1,"y":10.5}
+R1424 36/39
