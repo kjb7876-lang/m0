@@ -16,3 +16,8 @@ R1421 84/86
 --- R1422 W re-send target fail-first (2026-12-02; window → R291 document capture skipped, real engine casts 0)
 FAIL ⑥ re-sent key goes through the page (document.body), not window {"got":[],"wer":["w"]}
 R1421 85/87
+
+--- R1422 key rewrite fail-first (CI gameplay portal C)
+FAIL ① runtime-text copy matches ""
+FAIL ⑥ physical C (portal) is not rewritten by this overlay; W still buffered via R291 logical {"keysSeen":["e","z","w"],"st":{"wraps":3,"draws":0,"flashScaled":0,"buffered":1,"fired":1,"dropped":0,"expired":0,"errors":0}}
+R1421 86/88

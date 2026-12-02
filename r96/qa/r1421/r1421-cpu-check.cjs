@@ -139,6 +139,11 @@ if(src){
  {const E=engine();E.sb.player.storyWER.ready['hwando:w']=E.sb.time+.1;E.key('z');E.frame(.05);E.frame(1.2);for(let i=0;i<5;i++)E.frame();ok('⑥ very late (1.2 s frame) → not cast by the buffer',E.sb.calls.wer.length===0,{wer:E.sb.calls.wer});}
  {const E=engine();E.sb.player.blinkCD=.1;E.press(()=>E.sb.blink());E.frame(.05);E.frame(.4);for(let i=0;i<5;i++)E.frame();ok('⑤ slow frame: blink still fired once',E.sb.calls.blink===1,{calls:E.sb.calls.blink});}
  {const E=wer(.1);ok('⑥ re-sent key goes through the page (document.body), not window — real engine: R291 W→z runs in document capture',E.bodyGot.join()==='keydown,keyup'&&JSON.stringify(E.sb.calls.wer)==='["w"]',{got:E.bodyGot,wer:E.sb.calls.wer});}
+ {// R291(나중에 실림)보다 먼저 키를 바꾸면 그 사이 처리기가 깨짐(CI gameplay: 포탈 C) → 이벤트 키는 그대로 두고 logical 로만 계산
+  const E=engine();const MAP={w:'z',e:'x',r:'c',c:'e'};E.sb.__STORYWORLD_KEYS_R291__={translate:ev=>{const m=MAP[String(ev.key).toLowerCase()];if(m)ev.key=m;return ev;},logical:k=>MAP[String(k).toLowerCase()]||k};
+  const keysSeen=[];E.sb.addEventListener('keydown',ev=>keysSeen.push(ev.key),true);// 나중 capture 처리기(R291 앞 포탈 등)가 받는 키
+  E.sb.player.storyWER.ready['hwando:w']=E.sb.time+.1;E.fire('keydown',{key:'c',code:'KeyC'});E.fire('keydown',{key:'w',code:'KeyW'});for(let i=0;i<40;i++)E.frame();const seen=keysSeen[0];
+  ok('⑥ physical C (portal) is not rewritten by this overlay; W still buffered via R291 logical',keysSeen.slice(0,2).join()==='c,w'&&api(E).inspect().stats.buffered===1,{keysSeen,st:api(E).inspect().stats});}
  {const E=wer(.3);ok('⑥ W with 0.3s left → no cast',E.sb.calls.wer.length===0);}
  {const E=wer(.1,{target:{tagName:'INPUT'}});ok('⑥ typing in an input box → no cast',E.sb.calls.wer.length===0);}
  {const E=wer(.1,{repeat:true});ok('⑥ key auto-repeat → not buffered',E.sb.calls.wer.length===0);}
