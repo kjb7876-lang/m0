@@ -1017,6 +1017,8 @@ jobs:
         run: node r96/qa/r1408/old-art-cpu-check.cjs
       - name: R1416 mob death uses the new 2D art (R1377 lookOf last drawn new cell, R462 ash death skips old engine art and old Dots death sheet, bosses too) CPU check
         run: node r96/qa/r1416/death-art-cpu-check.cjs
+      - name: R1419 R92 boss dissolution yields to the R462 new 2D death body (no double death body) CPU check
+        run: node r96/qa/r1419/r1419-cpu-check.cjs
       - name: R1417 gameplay sweep - R1210 ranged mob with blocked line of sight keeps walking instead of freezing (regression)
         run: node r96/qa/gameplay-sweep/combat/regression.cjs
       - name: R1417 gameplay sweep - R137 mobile two-finger dodge blinks along the drag direction (regression)
