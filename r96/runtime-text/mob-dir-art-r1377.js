@@ -27,7 +27,7 @@ function smName(e){if(!String(e?.id||'').startsWith('sm103:'))return '';return S
    id 표의 game 이 이름과 안 맞으면 버리기만 하던 것 → 그 지역('<id>@<지역>') full 표 가운데 game 줄기가 이름에 든 것(긴 이름 먼저). 다른 지역·game 없는 표로는 번지지 않는다 */
 let NIDX=null,NN=-1;
 function nameIdx(D){const ks=Object.keys(D);if(NIDX&&NN===ks.length)return NIDX;NIDX=new Map();NN=ks.length;
- for(const k of ks){const v=D[k],at=k.indexOf('@');if(at<=0||!v||!v.full||v.own)continue;/* R1395m own: 제 엔진 id 에만(이름 맞춤으로 번지지 않음) */const g=String(v.game||'').trim();if(g.length<2)continue;const z=k.slice(at+1);let L=NIDX.get(z);if(!L)NIDX.set(z,L=[]);L.push([g,v]);}
+ for(const k of ks){const v=D[k],at=k.indexOf('@');if(at<=0||!v||!v.full||v.own)continue;/* R1395m own: 제 엔진 id 에만(이름 맞춤으로 번지지 않음) */const g=String(v.game||'').trim().replace(/\s+\d+$/,'')/* R1418: 표 이름 끝 번호('기계화 망각거미 1')는 떼고 맞춘다 — 무한생존은 같은 몹을 다른 엔진 id 로 낸다 */;if(g.length<2)continue;const z=k.slice(at+1);let L=NIDX.get(z);if(!L)NIDX.set(z,L=[]);L.push([g,v]);}
  for(const L of NIDX.values())L.sort((a,b)=>b[0].length-a[0].length);return NIDX;}
 function byName(D,z,nm){const L=z&&nm?nameIdx(D).get(z):null;if(!L)return null;for(const [g,v] of L)if(nm.includes(g))return v;return null;}
 function entry(e){if(!prefs.on||!e||!(e.hp>0)||e.persona||e.disabled)return null;const D=DATA(),n=smName(e);if(n&&D['@samong:'+n])return D['@samong:'+n];const id=String(e.nativeId||''),z=typeof room!=='undefined'&&room?.id?String(room.id):'',nm=String(e.name||'');
@@ -125,14 +125,17 @@ function place(e,s,D,c,S,f,sg,cmds,st0){const im=img(S.path);if(!im){stats.waiti
  for(let i=cmds.length-1;i>=st0;i--){const k=cmds[i];if(k!==c&&k?.kind==='image'&&k.r620Ghost&&k.owner?.kind==='enemy')cmds.splice(i,1);}
  c.points=[[x0,y0],[x0+sg*w,y0],[x0+sg*w,y0+w],[x0,y0+w]];c.image=im;c.sourcePath=S.path;c.imageSize=[cell*S.n,cell];c.sourceRect=[f*cell,0,cell,cell];c.r1377=true;
  /* 뒤 단계(R1229 발록 크기 고정)가 이 칸을 몸으로 알아보고 한 배율로 맞추게 몸 키·발 자리를 남긴다 */c.r1377Vis=vis;c.r1377Foot=[cx,foot];
- /* R1416: 죽음 연출(R462)이 이 칸을 그대로 쓰게 지금 그린 새 그림 칸을 남긴다(발 기준점·몸 키·좌우 포함) */try{keepLook(e,S.path,[f*cell,0,cell,cell],[D.cx,fr>0&&fr<=cell?fr:D.foot],S.vis||D.vis,vis,sg<0);}catch(_){}
+ /* R1416: 죽음 연출(R462)이 이 칸을 그대로 쓰게 지금 그린 새 그림 칸을 남긴다(발 기준점·몸 키·좌우 포함) */try{keepLook(e,S.path,[f*cell,0,cell,cell],[D.cx,fr>0&&fr<=cell?fr:D.foot],S.vis||D.vis,vis,sg<0,c,cell);}catch(_){}
  stats.swapped++;return true;}
 // R1416(사용자 2026-12-02 "몹들죽을때예전몹그림안나오게"): 몹마다 마지막으로 그린 새 그림 칸. R462 재 소멸이 이걸 먼저 쓴다(옛 엔진 그림·옛 Dots 죽음 시트 대신).
 const LOOKS=new Map();
-function keepLook(e,path,rect,pivot,vh,vis,flip){if(!e||e.id==null)return;const z=typeof zoom==='number'&&zoom>0?zoom:1;let L=LOOKS.get(e.id);
+function keepLook(e,path,rect,pivot,vh,vis,flip,cmd,cell){if(!e||e.id==null)return;const z=typeof zoom==='number'&&zoom>0?zoom:1;let L=LOOKS.get(e.id);
  if(!L){if(LOOKS.size>300){const it=LOOKS.keys();for(let i=0;i<60;i++)LOOKS.delete(it.next().value);}L={r1416:true,frame:{assetFrame:{}}};LOOKS.set(e.id,L);}
- const A=L.frame.assetFrame;A.sourceRect=rect;A.pivot=pivot;A.visibleHeight=vh;L.path=path;L.h=vis/z;L.flip=!!flip;L.name=e.name;L.nativeId=e.nativeId;L.id=e.id;L.t=T();}
-function lookOf(id){const L=LOOKS.get(id);/* 오래된 칸(3초 넘게 새 그림으로 안 그려짐 — 3D 로 바뀜 등)은 쓰지 않는다 */if(!L||!L.path||!(T()-L.t<=3))return null;return {...L,frame:{assetFrame:{...L.frame.assetFrame,sourceRect:L.frame.assetFrame.sourceRect.slice(),pivot:L.frame.assetFrame.pivot.slice()}}};}
+ const A=L.frame.assetFrame;A.sourceRect=rect;A.pivot=pivot;A.visibleHeight=vh;L.path=path;L.h=vis/z;L.flip=!!flip;L.name=e.name;L.nativeId=e.nativeId;L.id=e.id;L.t=T();L.cmd=cmd||null;L.cell=cell||0;L.z=z;}
+function lookOf(id){const L=LOOKS.get(id);/* 오래된 칸(3초 넘게 새 그림으로 안 그려짐 — 3D 로 바뀜 등)은 쓰지 않는다 */if(!L||!L.path||!(T()-L.t<=3))return null;
+ /* R1418(외부 검수 "발록은 죽는 순간 작아짐"): 몸 키는 놓을 때 값이 아니라 그 프레임 마지막 그리기 명령 크기 — R1229 발록 크기 고정 등 뒤 단계가 칸을 키운다(헤드리스 244px→죽음 126px) */
+ let h=L.h;try{const P=L.cmd&&L.cmd.points,vh=L.frame.assetFrame.visibleHeight;if(Array.isArray(P)&&P.length>=4&&L.cell>0&&vh>0&&String(L.cmd.sourcePath||'').includes(L.path)){const hc=Math.hypot(P[3][0]-P[0][0],P[3][1]-P[0][1]),v=hc*vh/L.cell/(L.z||1);if(Number.isFinite(v)&&v>0&&v/L.h>.25&&v/L.h<4)h=v;}}catch(_){}
+ const {cmd,cell,z,...R}=L;return {...R,h,frame:{assetFrame:{...L.frame.assetFrame,sourceRect:L.frame.assetFrame.sourceRect.slice(),pivot:L.frame.assetFrame.pivot.slice()}}};}
 function post(e,cmds,st0){const D=entry(e);if(!D)return;stats.posts++;const s=stOf(e),t=T();track(e,s);
  /* 처음 본 몹이면 시트를 모두 미리 불러 둔다(첫 위 공격이 엔진 그림으로 새지 않게) */if(!s.pre){s.pre=1;for(const S of Object.values(D.sheets||{}))img(S.path);}
  const c=bodyCmd(cmds,st0);if(!c)return;
