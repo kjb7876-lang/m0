@@ -6,7 +6,7 @@
 //  ② 쫓는(R390 engaged) 몹이 e.stuck ≥ 1.5초 + 공격·준비·쉼 아님 + 영웅까지 길 있음 → 길의 다음 지점 쪽으로 .6칸 이하 한 걸음(몸 반지름으로 막히지 않고 가는 선도 막히지 않은 곳).
 //     곧장 막혔으면(벽 모서리) 옆으로 .4칸 비켜섬 중 다음 지점에 가장 가까운 곳. 지점보다 더 가지 않음. e.stuck 0, e.nav 비움.
 //     (처음 판: '다음 칸 가운데 1.5칸 이내'로 옮겼으나 실제 엔진 findPath 는 지점이 성겨서 6~18칸 떨어져 거의 안 옮겼음 — qa/r1424/probe.mjs dist04.)
-//  ③ 하지 않음: stuck 1.4초(경계 아래), 쫓지 않는 몹, 공격 중·원거리 준비·쉼, 길 없음(닫힌 문 너머), 사방이 막힘, 보스(크기·연출), 죽은 몹, 숨은 몹, 창·로딩 중. 어떤 경우도 .6칸 넘게 옮기지 않음.
+//  ③ 하지 않음: 속도 .3 미만(묶임·크게 느려짐 — 엔진은 못 움직인 것을 stuck 으로 셈), stuck 1.4초(경계 아래), 쫓지 않는 몹, 공격 중·원거리 준비·쉼, 길 없음(닫힌 문 너머), 사방이 막힘, 보스(크기·연출), 죽은 몹, 숨은 몹, 창·로딩 중. 어떤 경우도 .6칸 넘게 옮기지 않음.
 //  ④ 같은 몹은 2초(게임)에 한 번만(길 없음이면 .5초 뒤 다시 봄 — 실제 엔진 findPath 가 가끔 빈 길을 냄). 끄기 storyworld.r1424.unstick=off. 엔진 tickEnemies 결과·예외는 그대로 전달.
 const fs=require('fs'),path=require('path'),vm=require('vm');const R=path.join(__dirname,'..','..'),ROOT=path.join(R,'..');
 const checks=[];const ok=(n,p,d)=>checks.push({name:n,pass:!!p,detail:d});
@@ -27,14 +27,14 @@ function engine(o={}){const store=new Map(Object.entries(o.store||{}));
  sb.tickEnemies=function(dt){sb.ticks++;if(o.throws)throw new Error('inner');for(const e of sb.room.enemies)if(e.stuckGrow)e.stuck+=dt;return 'r';};
  sb.__STORYWORLD_AGGRO_CHASE_R390__={engaged:e=>!e.calm};
  vm.createContext(sb);vm.runInContext(src,sb,{filename:FILE});return sb;}
-const mob=(o={})=>({id:'m',x:10.5,y:10.5,hp:50,ai:'melee',stuck:2,nav:[],spawnState:'active',combatProfile:{bodyBlock:{r:.28}},...o});
+const mob=(o={})=>({id:'m',x:10.5,y:10.5,hp:50,speed:1.5,ai:'melee',stuck:2,nav:[],spawnState:'active',combatProfile:{bodyBlock:{r:.28}},...o});
 const moved=e=>!(e.x===10.5&&e.y===10.5);
 if(src){
  {const sb=engine();const e=mob();sb.room.enemies.push(e);const r=sb.tickEnemies(1/60);
   ok('② stuck chaser steps toward the next path point (.6 tile)',Math.abs(e.x-11.1)<1e-9&&e.y===10.5,{x:e.x,y:e.y});ok('② stuck reset, nav cleared',e.stuck===0&&Array.isArray(e.nav)&&e.nav.length===0);
   ok('② engine result passed through',r==='r'&&sb.ticks===1);}
  for(const [label,eo,oo] of [['stuck 1.4 s (below 1.5)',{stuck:1.4},{}],['not chasing',{calm:true},{}],['attacking',{attack:{}},{}],['ranged windup',{rangedWindup:.3},{}],['resting',{rest:.2},{}],
-  ['no path (sealed door)',{},{noPath:true}],['walled in on every side',{},{wall:(x,y,r)=>Math.hypot(x-10.5,y-10.5)>.05}],['boss',{boss:true},{}],['dead',{hp:0},{}],['hidden',{spawnState:'hidden'},{}]]){
+  ['no path (sealed door)',{},{noPath:true}],['walled in on every side',{},{wall:(x,y,r)=>Math.hypot(x-10.5,y-10.5)>.05}],['boss',{boss:true},{}],['speed 0 (held in place, CI SW-0027 fixture / rooted)',{speed:0},{}],['heavily slowed (speed .2)',{speed:.2},{}],['speed missing',{speed:undefined},{}],['dead',{hp:0},{}],['hidden',{spawnState:'hidden'},{}]]){
   const sb=engine(oo);const e=mob(eo);sb.room.enemies.push(e);sb.tickEnemies(1/60);ok(`③ no hop: ${label}`,!moved(e),{x:e.x,y:e.y});}
  const far=[{x:16.5,y:10.5},{x:20,y:12}];
  {const sb=engine({path:far});const e=mob();sb.room.enemies.push(e);sb.tickEnemies(1/60);ok('② far path point (6 tiles, real engine case): one .6 step toward it',Math.abs(e.x-11.1)<1e-9&&e.y===10.5,{x:e.x,y:e.y});}

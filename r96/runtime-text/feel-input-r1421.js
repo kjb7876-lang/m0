@@ -59,8 +59,9 @@ try{const late=()=>setTimeout(()=>{for(const n of Object.keys(ACT))try{wrap(n);}
 const WER_KEYS={z:'w',x:'e',c:'r'};
 window.addEventListener('keydown',ev=>{try{// capture: R663(배우지 않은 칸 막기)·본편 W/E/R 처리기보다 먼저 '누르기 전' 남은 대기를 본다. 실제 키 → 논리 키(z·x·c)는 R291 translate(같은 이벤트는 한 번만 바뀜).
  if(resent.has(ev))return;const physKey=ev.key,physCode=ev.code;// 되풀어 보낸 키(아래)는 다시 기억하지 않음
- try{window.__STORYWORLD_KEYS_R291__?.translate?.(ev);}catch(_){}
- if(ev.repeat||ev.ctrlKey||ev.metaKey||ev.altKey||!prefs.buffer)return;const slot=WER_KEYS[String(ev.key||'').toLowerCase()];if(!slot)return;
+ /* 논리 키는 R291 logical 로 따로 계산한다 — 이 이벤트를 translate 로 바꾸면 R291 보다 앞(이 파일이 먼저 실림)에서 키가 바뀌어 그 사이 처리기(포탈 C 등)가 깨짐(CI gameplay 스모크) */
+ let lk=String(ev.key||'');try{const K=window.__STORYWORLD_KEYS_R291__;if(K?.logical)lk=String(K.logical(ev.key,{code:ev.code,shift:ev.shiftKey,target:ev.target}));}catch(_){}
+ if(ev.repeat||ev.ctrlKey||ev.metaKey||ev.altKey||!prefs.buffer)return;const slot=WER_KEYS[lk.toLowerCase()];if(!slot)return;
  const tg=ev.target;if(tg&&(['INPUT','TEXTAREA','SELECT'].includes(tg.tagName)||tg.isContentEditable))return;
  const p=P(),t=T();if(!p||t===null||!live())return;const ready=Number(p.storyWER?.ready?.[p.hero+':'+slot]);if(!Number.isFinite(ready))return;
  const rem=ready-t;if(rem>0&&rem<=WIN+1e-6)remember('wer',rem,slot,{key:physKey,code:physCode});}catch(e){fail(e);}},{capture:true});

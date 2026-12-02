@@ -10,14 +10,14 @@
  */
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_MOB_UNSTICK_R1424__)return;
-const REV='R1424-unstick-3',KEY='storyworld.r1424.unstick',STUCK=1.5,STEP=.6,SIDE=.4,EVERY=2,RETRY=.5;
+const REV='R1424-unstick-3',KEY='storyworld.r1424.unstick',STUCK=1.5,STEP=.6,SIDE=.4,EVERY=2,RETRY=.5,MINSPD=.3;/* 묶임(speed 0)·크게 느려진 몹은 엔진이 못 움직인 것을 stuck 으로 세므로 건드리지 않음 */
 const stats={checked:0,hops:0,sidesteps:0,fromNav:0,noPath:0,blocked:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.message||e).slice(0,200);};
 let on=true;try{on=localStorage.getItem(KEY)!=='off';}catch(_){}
 const G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}};
 const last=new WeakMap();
 function unstick(){if(!on)return;if(!G(()=>!!started&&!modal&&!loading,false))return;const rm=G(()=>room,null),pl=G(()=>player,null),t=G(()=>time,null);if(!rm||!pl||!Number.isFinite(t))return;
  const A=window.__STORYWORLD_AGGRO_CHASE_R390__;
- for(const e of rm.enemies||[]){if(!e||!(e.hp>0)||!(+e.stuck>=STUCK)||e.boss||e.attack||e.rangedWindup>0||e.rest>0)continue;
+ for(const e of rm.enemies||[]){if(!e||!(e.hp>0)||!(+e.stuck>=STUCK)||!(Number(e.speed)>=MINSPD)||e.boss||e.attack||e.rangedWindup>0||e.rest>0)continue;
   if(['hidden','inactive','disabled','despawned','dead','summoning'].includes(e.spawnState))continue;
   if(!G(()=>!!A?.engaged?.(e),false))continue;const lt=last.get(e);if(lt!==undefined&&t-lt<EVERY)continue;
   stats.checked++;const r=Number(e.combatProfile?.bodyBlock?.r)||.28;
