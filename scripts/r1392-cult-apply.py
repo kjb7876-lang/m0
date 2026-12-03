@@ -37,6 +37,7 @@ MOBS = {
     '19': ('superego-verdict-seal', 'c106-e1', 'cult06', 'SUPER EGO 판결인장', 'SUPER EGO 판결인장'),
     '20': ('machine-trial-connector', 'c106-e2', 'cult06', '기계재판 연결자', '기계재판 연결자'),
     '21': ('guilt-compression-crystal', 'c106-e3', 'cult06', '죄책감 압축결정', '죄책감 압축결정'),
+    '24': ('heretic-pastor-baekion', 'c103-boss', 'cult03', '이단의목사 백이온', '이단의목사 백이온'),  # R1392i(12-03): Dots r2(정면 12-03·옆뒤 12-01), QA 8.76 — 문턱 8.7(사용자 12-01)
 }
 
 def shrink(cells, k=.9):

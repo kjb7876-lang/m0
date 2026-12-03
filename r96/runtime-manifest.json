@@ -20088,6 +20088,46 @@
       "sha256": "bfce516051440dddf81a9cd96159136e20fffc3da882639bbc1ccd54f44cfaec"
     },
     {
+      "path": "assets/r1392/24-heretic-pastor-baekion/atk_down6.webp",
+      "bytes": 187174,
+      "sha256": "233f21261cecf04144183778182023adf080a2c45f1ea0f02f55fddcdb841ece"
+    },
+    {
+      "path": "assets/r1392/24-heretic-pastor-baekion/atk_side6.webp",
+      "bytes": 171604,
+      "sha256": "8504e6a220cf80e4763b2328781eb651f1d93377dfe5c0a86e68f4bcb02b6079"
+    },
+    {
+      "path": "assets/r1392/24-heretic-pastor-baekion/atk_up6.webp",
+      "bytes": 228128,
+      "sha256": "046f78554ba01b682f43e2cfd76b4148a5327d61d2decd1fc4ef18aa1aeaed84"
+    },
+    {
+      "path": "assets/r1392/24-heretic-pastor-baekion/hit_side3.webp",
+      "bytes": 63912,
+      "sha256": "b464c907c7924310bca55ab1e4035bf4a247d2e609caf6dfdef62ce5e7edc68c"
+    },
+    {
+      "path": "assets/r1392/24-heretic-pastor-baekion/idle_side4.webp",
+      "bytes": 81316,
+      "sha256": "44a6c90986b389229660288c7dc682f5d8f81b9da197cd005ec8aaa5871c2f74"
+    },
+    {
+      "path": "assets/r1392/24-heretic-pastor-baekion/walk_down4.webp",
+      "bytes": 108602,
+      "sha256": "f0f951a0f7b8cb27d19e4d78bedbeb81e29f4a364466682ad5b3cd378b7559b5"
+    },
+    {
+      "path": "assets/r1392/24-heretic-pastor-baekion/walk_side6.webp",
+      "bytes": 146652,
+      "sha256": "90cf0b19986e64b7ca57a68e1e5963304d132cacaa74d37f318b37473c7dac96"
+    },
+    {
+      "path": "assets/r1392/24-heretic-pastor-baekion/walk_up4.webp",
+      "bytes": 134180,
+      "sha256": "43334a4732d6f6c986704b1c8a672347ef0d6ac8195a735272489e5ef011d4e5"
+    },
+    {
       "path": "assets/r1394/01-faceless-applause/atk_down6.webp",
       "bytes": 81918,
       "sha256": "ef4919f3ebe44d09d54b9d588f9afb767106aa42ea3f3c3f464adb702cc76f7f"
@@ -68139,8 +68179,8 @@
     },
     {
       "path": "mob-2d-r1392-data.js",
-      "bytes": 22880,
-      "sha256": "8ecc583b6f24b5718133cbe13d6c8b43a59b136bcf7d623209ccab1533fa5a88"
+      "bytes": 23961,
+      "sha256": "9945863a1651dd20c9dadeebefa4b00249b9b17160e74c9224d2d994775eae64"
     },
     {
       "path": "mob-2d-r1395-data.js",
@@ -69803,8 +69843,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 13960,
-  "totalBytes": 1838538736,
+  "fileCount": 13968,
+  "totalBytes": 1839661385,
   "webHTMLSha256": "002748b15677bd8a84529e3df06efb5def0e7f1ce84a8b7b973429157f0b32d4",
   "largest": [
     {
