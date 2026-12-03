@@ -1,4 +1,5 @@
 // R1410 HF 보스·중간보스 3D 2종(SW-R1354G 변경15 공격 v2, QA 3D 심사 2026-11-30 통과: 보스 문턱 9.0).
+//  · R1425 추가: 이단의목사 백이온(cult03 보스, G123 9.00, 공격 판 펼침 1.5배·정점 0.2초 멈춤 — 교단24 새 2D(묶음63)의 긴 법의·등 금속판, 공격 때 판 펼침).
 //  · R1414 추가: 네트워크 합창체(cult02 보스, G121 v5 9.00 — 교단 08 새 2D(묶음53)와 같은 오르간 파이프·얼굴·깃털 로브).
 //  · R1412 추가: 이단의목사 한리안(cult03 중간보스, G122 v2 8.80 — 사용자 12-01 14:37Z '8.8이면 됐지' 승인, 책 소품 펼침).
 //  · R1411 추가: 대수문장 02(G020v4 9.05). 백이온은 새 2D 들어온 뒤. 이름 끝 번호(대수문장 02)는 EXACT 로 맞춰 01·05·06 은 그대로.
@@ -22,11 +23,13 @@ const TABLE={
  // R1412(12-01): SW-R1354G 변경18 v2 — 이단의목사 한리안(cult03 중간보스). 게임 2D(갈색 코트·책)와 같은 모습. 공격 때 책 소품(뼈 자식 메시)이 펼쳐짐. 원본 아틀라스는 작은 섬(덮임 23%, 섬 평균 38/255)이라 1024 로 줄일 때 검은 틈이 번져 어두운 점박이가 됨 → 틈을 이웃 섬 색으로 메운 뒤 감마 .78·1.12배, 밝은 섬(얼굴·손·셔츠) +30%, 갈색 쪽으로 데움(7분야 1차 7.40 지적 반영).
  hanLian:['assets/r1412/c103-mid-hanlian.glb',/(?!)/,'이단의목사 한리안',true],
  // R1414(12-01): SW-R1354G 변경18 G121 v5(drag .426%, QA 3D 9.00). 2D 짝 교단 08 r3 가 묶음53 으로 들어와 같은 모습이 됨.
- networkChorus:['assets/r1414/c102-boss-network-chorus.glb',/(?!)/,'네트워크 합창체',true]};
+ networkChorus:['assets/r1414/c102-boss-network-chorus.glb',/(?!)/,'네트워크 합창체',true],
+ // R1425(12-03): SW-R1354G 백이온 G123(QA 3D 9.00, drag .17%) — 교단24 새 2D(R1392i 긴 법의·등 금속판, 묶음63)와 같은 인물. 공격 때 등 판이 부채처럼 펼쳐짐.
+ baekion:['assets/r1425/c103-boss-baekion.glb',/(?!)/,'이단의목사 백이온',true]};
 const KINDS={};for(const [id,[glb,test,name,boss]] of Object.entries(TABLE))KINDS[id]={glb,test,name,boss:!!boss};
 // 맘몬은 인간형 0페이즈만 3D(Dots: 후속 형태 미제작) — 2D 몸 그림이 악마형·후속 형태 경로면 그 프레임은 2D 그대로.
 // 크기 재기용 2D 몸 그림 경로(종류 판정에는 쓰지 않음 — 같은 그림을 쓰는 다른 몹이 3D 로 바뀌지 않게). 헤드리스 실측 경로(R1330 _probe).
-const SIZE={computeCore:/022-bio-bootloader-core|mb-ep1b09/,fallenKnight:/029-fallen-angel-knight|l301-boss/,greatGatekeeper02:/033-great-gatekeeper-02|kair-great-02|great-02-/,hanLian:/c103-mid/,networkChorus:/c102-boss|08-network-chorus/};
+const SIZE={computeCore:/022-bio-bootloader-core|mb-ep1b09/,fallenKnight:/029-fallen-angel-knight|l301-boss/,greatGatekeeper02:/033-great-gatekeeper-02|kair-great-02|great-02-/,hanLian:/c103-mid/,baekion:/c103-boss|24-heretic-pastor-baekion/,networkChorus:/c102-boss|08-network-chorus/};
 // 모습 맞추기: 그 프레임에 실제로 그려지는 2D 몸 그림이 3D 모델과 같은 모습일 때만 3D 로 바꾼다(e.phase 는 12초마다 도는 공격 패턴 단계라 모습과 다름 — R463).
 //  · 분노의 귀: HF 입력 = 검은 갑주·왕관 모습(wrath_human 그림). R463 이 7대죄 보스를 0단계 청소부 모습으로 묶어 두므로 지금은 2D 그대로(그 묶음을 끄면 갑주 모습 프레임만 3D).
 //  · 나태 남자: 인간형 0단계(등짐 남자, sloth_man_phase0 그림)만(Dots SW-R1354B 인계: 껍데기·악마에는 같은 파일 금지). 지금 게임은 R380 왕좌 덩어리 시트를 그려서 2D 그대로.
