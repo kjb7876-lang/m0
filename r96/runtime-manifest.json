@@ -26193,6 +26193,11 @@
       "sha256": "5dceb07f932ef575b4d98d36114d73947f1c62a797a55694f0a15f32fdf5ff7b"
     },
     {
+      "path": "assets/r1425/c103-boss-baekion.glb",
+      "bytes": 1826704,
+      "sha256": "26fa4ef73c7b471d81b695050939421d0d897b688ecc35e3f5c6606f71f73dff"
+    },
+    {
       "path": "assets/r143/attack/gunner/attack-e.webp",
       "bytes": 40678,
       "sha256": "320dfbeb5d1b504968bed450cdb598eb07dfc1a8d6f2218181864718eb839f6d"
@@ -68194,8 +68199,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 32772,
-      "sha256": "eb7fc5b7cf56bc12471597f7e69d5d3c961bae6ece137499e3b837481096c95c"
+      "bytes": 33257,
+      "sha256": "6ff43303adaec1bb295b761986fa3526166fd98284ca5bf0c2440ffb84c3b2d9"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -68479,8 +68484,8 @@
     },
     {
       "path": "mob3d-master-r1396.js",
-      "bytes": 6079,
-      "sha256": "7030fbe44ecb10ae955967b8e6ed8732ada637ca2081c7608cc3efe8b8c9019b"
+      "bytes": 6100,
+      "sha256": "cb97a0b7341677ee05731eb108477bf9c6c5a4a8e0e17dd82249399437e8b1c3"
     },
     {
       "path": "mobile-bonus-r286.js",
@@ -69843,8 +69848,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 13968,
-  "totalBytes": 1839661385,
+  "fileCount": 13969,
+  "totalBytes": 1841488595,
   "webHTMLSha256": "002748b15677bd8a84529e3df06efb5def0e7f1ce84a8b7b973429157f0b32d4",
   "largest": [
     {
