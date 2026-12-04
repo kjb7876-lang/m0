@@ -18,11 +18,11 @@ function boot({mobile=true,stored=null,webdriver=false}={}){
  const listeners={};const calls={half:[],tierHalf:[],resize:0};
  const ctx={console,Math,JSON,Number,String,Object,Array,Date,Map,Set,WeakMap,Promise,Error,
   localStorage:{getItem:k=>store.has(k)?store.get(k):null,setItem:(k,v)=>store.set(k,String(v)),removeItem:k=>store.delete(k)},
-  navigator:{webdriver},performance:{now:()=>0},devicePixelRatio:3,requestAnimationFrame:()=>0,
+  navigator:{webdriver},performance:{now:()=>0},devicePixelRatio:3,requestAnimationFrame:fn=>{listeners.frame=fn;},
   matchMedia:()=>({matches:mobile}),
   document:{readyState:'complete',hidden:false,visibilityState:'visible',getElementById:()=>null,addEventListener:(k,f)=>{listeners[k]=f;},head:{appendChild(){}},createElement:()=>({})},
   settings:{lowFx:mobile},W:844,H:390,canvas:{width:844,height:390},dpr:1,
-  started:true,modal:false,loading:false,storyScene:null};
+  started:true,modal:false,loading:false,storyScene:null,player:{hp:100}};
  ctx.window=ctx;ctx.window.addEventListener=(k,f)=>{listeners['w:'+k]=f;};
  ctx.__STORYWORLD_MOBILE_MEMORY_R980__={setHalfMin:v=>{calls.half.push(v);return v;},setTierHalf:v=>{calls.tierHalf.push(v);return v;}};
  vm.createContext(ctx);
@@ -71,6 +71,40 @@ function boot({mobile=true,stored=null,webdriver=false}={}){
  feedSparse(8);
  ok('sustained ~2 fps drops quality with an alternating short and long frame',T.tier()===0);
 }
+{
+ const {T,ctx,listeners}=boot();
+ T.qa({deviceMemory:4});
+ T._feed(16,22);
+ let t=100;
+ const frame=dt=>listeners.frame(t+=dt);
+ frame(0);
+ frame(7000);
+ let state=T.inspect();
+ ok('one seven-second live stall is diagnosed but earns only one second of slow time',
+    state.tier===1&&state.stats.median===7000&&state.stats.p90===7000&&state.slowFor===1000);
+ frame(1200);frame(1200);
+ ctx.document.hidden=true;ctx.document.visibilityState='hidden';listeners.visibilitychange();
+ t+=60000;
+ ctx.document.hidden=false;ctx.document.visibilityState='visible';listeners.visibilitychange();
+ frame(0);frame(1200);
+ ok('background time and the earlier three slow seconds are excluded after return',T.tier()===1&&T.inspect().slowFor===1000);
+ listeners['w:pagehide']();
+ t+=60000;
+ listeners['w:pageshow']?.();
+ frame(0);frame(1200);
+ ok('page cache restore also starts a fresh foreground window',T.tier()===1&&T.inspect().slowFor===1000);
+ for(const [key,paused,playing] of [['modal',true,false],['loading',true,false],['storyScene',{},null],['started',false,true]]){
+  ctx[key]=paused;frame(3000);frame(1200);
+  ctx[key]=playing;frame(8000);
+  ok(key+' interrupts the streak and does not count a paused frame',T.inspect().slowFor===0&&T.tier()===1);
+ }
+ ctx.player.hp=0;frame(1200);ctx.player.hp=100;frame(1200);
+ ok('frames from the death screen do not count as active play',T.inspect().slowFor===0&&T.tier()===1);
+ frame(1200);frame(1200);frame(1200);
+ ok('three successive foreground 1.2s frames preserve the tier',T.tier()===1&&T.inspect().stats.p90===1200);
+ frame(1200);
+ ok('four successive foreground 1.2s frames lower the tier',T.tier()===0);
+}
 // PC: 기본은 아무것도 바꾸지 않는다. 고르면 휴대폰과 같은 값.
 {const b=boot({mobile:false});const i=b.T.inspect();vm.runInContext('resize()',b.ctx);
  ok('PC default: inactive auto, tier 3, dpr 1.5 as engine sets, R980 knobs untouched, lowFx untouched',i.active===false&&i.pcDefault===true&&i.tier===3&&b.read().dpr===1.5&&b.read().lowFx===false&&b.calls.half.length===0&&b.calls.tierHalf.length===0,{i,r:b.read(),calls:b.calls});
@@ -86,7 +120,7 @@ function boot({mobile=true,stored=null,webdriver=false}={}){
  ok('mobile: starts at tier 0 = current public (lowFx, dpr 1, half 500k)',i.tier===0&&b.read().lowFx===true&&b.read().dpr===1&&b.calls.half.at(-1)===5e5&&b.calls.tierHalf.at(-1)===true,{tier:i.tier,r:b.read(),calls:b.calls});
  ok('real frames are not sampled in an automated browser',boot({webdriver:true}).T.inspect().automated===true);
  b.T.qa({auto:true,deviceMemory:null,heapRatio:null});b.T._feed(16.7,300);ok('unknown memory: never upgrades',b.T.tier()===0&&b.T.maxAuto()===0);b.T.qa({deviceMemory:4});
- for(const v of [NaN,Infinity,-1,0,5000])b.T._feed(v,10);ok('invalid gaps ignored',b.T.tier()===0&&b.T.inspect().stats.errors===0);
+ for(const v of [NaN,Infinity,-1,0])b.T._feed(v,10);ok('invalid gaps ignored',b.T.tier()===0&&b.T.inspect().stats.errors===0);
  b.T._feed(16.7,19.5);ok('19.5 s good: no upgrade yet',b.T.tier()===0);
  b.T._feed(16.7,1.5);ok('just over 20 s good: tier 1',b.T.tier()===1);
  ok('tier 1 keeps lowFx & dpr 1, half threshold 2M',b.read().lowFx===true&&b.read().dpr===1&&b.calls.half.at(-1)===2e6);
