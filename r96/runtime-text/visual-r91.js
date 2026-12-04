@@ -127,32 +127,66 @@
  // data only (never in room, saves, collision or hazards) and expire.
  const FLOOR_INDEX='./assets/r91/floor/index.json',LIFE={remains:11,stain:15},FADE=2.4,MAX=18;
  let floor=null,floorState='idle',rules=[],marks=[],markZone=null;
+ const floorByFamily=new Map(),deathByFamily=new Map();
+ let preloadRoom=null,nextPreload=0;
  const fstats={spawned:0,skippedBoss:0,draws:0,dimmedFrames:0,expired:0,families:{}};
  function loadFloor(){if(floorState!=='idle')return;floorState='loading';
-  fetch(FLOOR_INDEX,{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('R91 floor index '+r.status);return r.json();}).then(j=>{floor=j;rules=j.familyRules.map(([f,re])=>[f,new RegExp(re)]);floorState='ready';}).catch(e=>{floorState='failed';fail(e);});}
+  fetch(FLOOR_INDEX,{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('R91 floor index '+r.status);return r.json();}).then(j=>{floor=j;rules=j.familyRules.map(([f,re])=>[f,new RegExp(re)]);for(const it of j.items){
+   let family=floorByFamily.get(it.family);if(!family)floorByFamily.set(it.family,family={stain:[],remains:[]});
+   family[it.kind][it.variant]=it;
+  }floorState='ready';nextPreload=0;}).catch(e=>{floorState='failed';fail(e);});}
  function familyOf(e){const s=((e.path||'')+' '+(e.name||'')).toLowerCase();for(const[f,re]of rules)if(re.test(s))return f;return'human-cultist';}
- function sprite(kind,family,variant){const it=floor.items.find(i=>i.kind===kind&&i.family===family&&i.variant===variant);if(!it)return null;
-  const img=typeof readyImage==='function'?readyImage(it.path)?.image:null;if(!img&&typeof addImage==='function')addImage(it.path,'R91 generated '+kind);return img?{img,it}:null;}
+ function requestImage(it){
+  if(!it||typeof addImage!=='function')return;
+  // The native cache also contains in-flight loads. An evicted path may be requested again.
+  if(typeof imageCache!=='undefined'?imageCache.has(it.path):typeof readyImage==='function'&&readyImage(it.path))return;
+  addImage(it.path,'R91 generated '+(it.kind||'death'));
+  if(it.kind)fstats.preloads=(fstats.preloads||0)+1;
+ }
+ function sprite(kind,family,variant){const it=floorByFamily.get(family)?.[kind]?.[variant];if(!it)return null;
+  const img=typeof readyImage==='function'?readyImage(it.path)?.image:null;if(!img)requestImage(it);return img?{img,it}:null;}
+ function majorEnemy(e){return e.boss||e.midboss||e.type==='boss'||e.persona;}
  function onDeath(e,x,y){if(!floor||!Number.isFinite(x+y)||!(prefs.remains||prefs.deathFx))return;
-  if(e.boss||e.midboss||e.type==='boss'||e.persona){fstats.skippedBoss++;return;}
+  if(majorEnemy(e)){fstats.skippedBoss++;return;}
   // R690: R462 가 그 몹 자기 그림으로 찢김·사체를 그리는 죽음이면 공용 잔해(다른 몹 시체 그림)·파편 시트를 겹쳐 그리지 않는다
   //  (사용자 2026-11-11 "몹들죽을때 이미지여러개 겹치고 … 혼란스럽게").
   try{if(window.__STORYWORLD_MOB_DEATH_R462__?.owns?.(e)){fstats.skippedR462=(fstats.skippedR462||0)+1;return;}}catch(_){}
   if(typeof layer!=='undefined'&&layer!=='STORY')return;if((window.__STORYWORLD_COOP_SIM_R62__?.mode?.()||'off')!=='off')return;
-  if(prefs.deathFx)startDeath(e,x,y,familyOf(e));if(!prefs.remains)return;
+  const family=familyOf(e);if(prefs.deathFx)startDeath(e,x,y,family);if(!prefs.remains)return;
   if(markZone!==zone){marks=[];markZone=zone;}
-  const family=familyOf(e),seed=hash(String(e.id)+':'+x.toFixed(2));marks.push({id:String(e.id),x,y,family,variant:seed%4,stainVariant:(seed>>>3)%4,born:typeof time==='number'?time:0});
+  const seed=hash(String(e.id)+':'+x.toFixed(2));
+  if(prefs.blood!=='off'){
+   const items=floorByFamily.get(family);requestImage(items?.remains[seed%4]);requestImage(items?.stain[(seed>>>3)%4]);
+  }
+  marks.push({id:String(e.id),x,y,family,variant:seed%4,stainVariant:(seed>>>3)%4,born:typeof time==='number'?time:0});
   while(marks.length>MAX)marks.shift();fstats.spawned++;fstats.families[family]=(fstats.families[family]||0)+1;}
  if(typeof killEnemy==='function'){const base=killEnemy;killEnemy=function(e,...args){const first=!!e&&!e.deadRecorded,x=e?.x,y=e?.y,result=base.apply(this,[e,...args]);
   try{if(first&&e.deadRecorded)onDeath(e,x,y);}catch(err){fail(err);}return result;};}
- // The native image cache is purged some time after region entry. Requesting
- // the 64 small sheets (2.7 MB) only at the first death let them queue behind
- // long-lived audio range requests and time out, so missing ones are re-requested
- // every 2 s while the option is on (registered rows are not requested again).
- let preloadAt=0;
- function preload(){const now=performance.now();if(!floor||now-preloadAt<2000||typeof addImage!=='function'||typeof readyImage!=='function')return;preloadAt=now;let n=0;
-  for(const it of floor.items)if(!readyImage(it.path)){addImage(it.path,'R91 generated '+it.kind);n++;}if(n)fstats.preloads=(fstats.preloads||0)+n;}
- function drawFloor(){loadFloor();if(prefs.remains&&floor&&typeof layer!=='undefined'&&layer==='STORY')preload();if(!prefs.remains||prefs.blood==='off'||!floor||!marks.length||typeof ctx==='undefined'||typeof project!=='function')return;
+ // Room entry and a bounded two-second check cover later spawns and cache eviction.
+ function preload(){
+  if(typeof layer==='undefined'||layer!=='STORY'||!floor)return;
+  const rm=typeof room==='undefined'?null:room,now=performance.now();
+  if(rm===preloadRoom&&now<nextPreload)return;
+  preloadRoom=rm;nextPreload=now+2000;
+  const wantFloor=prefs.remains&&prefs.blood!=='off';
+  if((!wantFloor&&!prefs.deathFx)||(window.__STORYWORLD_COOP_SIM_R62__?.mode?.()||'off')!=='off')return;
+  const mobile=window.__STORYWORLD_MOBILE_R63__?.isMobile?.()??window.matchMedia?.('(pointer:coarse)').matches;
+  let families=floorByFamily.keys();
+  if(mobile){
+   families=new Set();
+   for(const e of rm?.enemies||[]){
+    if(e&&e.hp>0&&!majorEnemy(e)&&!window.__STORYWORLD_MOB_DEATH_R462__?.owns?.(e))families.add(familyOf(e));
+   }
+   const t=typeof time==='number'?time:0;
+   if(wantFloor&&markZone===zone)for(const m of marks)if(t-m.born<=LIFE.stain)families.add(m.family);
+   if(prefs.deathFx)for(const d of deaths)if(d.zone===zone&&t-d.born<DEATH_DUR)families.add(d.family);
+  }
+  for(const family of families){
+   if(wantFloor){const items=floorByFamily.get(family);if(items){items.remains.forEach(requestImage);items.stain.forEach(requestImage);}}
+   if(prefs.deathFx)requestImage(deathByFamily.get(family));
+  }
+ }
+ function drawFloor(){loadFloor();preload();if(!prefs.remains||prefs.blood==='off'||!floor||!marks.length||typeof ctx==='undefined'||typeof project!=='function')return;
   if(markZone!==zone||(typeof layer!=='undefined'&&layer!=='STORY')){if(markZone!==zone)marks=[];return;}
   const now=typeof time==='number'?time:0,keep=[];for(const m of marks){const age=now-m.born;if(age<-.5||age>LIFE.stain){fstats.expired++;continue;}keep.push(m);}marks=keep;
   // Attack warnings keep priority: marks are dimmed (not hidden) while one is shown.
@@ -172,17 +206,16 @@
  // effect owned by the death position, so the 3D command scene orders it by
  // that position; the call is made once per frame from the native hero draw.
  const DEATH_INDEX='./assets/r91/death/index.json',DEATH_DUR=.62,DEATH_MAX=12;
- let deathIdx=null,deathState='idle',deaths=[],deathAt=0;const dstats={started:0,frames:0,lowFx:0};
+ let deathIdx=null,deathState='idle',deaths=[];const dstats={started:0,frames:0,lowFx:0};
  function loadDeath(){if(deathState!=='idle')return;deathState='loading';
-  fetch(DEATH_INDEX,{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('R91 death index '+r.status);return r.json();}).then(j=>{deathIdx=j;deathState='ready';}).catch(e=>{deathState='failed';fail(e);});}
- function startDeath(e,x,y,family){if(!deathIdx)return;const scale=Math.max(.6,Math.min(2.2,(e.combatProfile?.spriteRect?.height||1)*(e.defScale||1)));
+  fetch(DEATH_INDEX,{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('R91 death index '+r.status);return r.json();}).then(j=>{deathIdx=j;for(const it of j.items)deathByFamily.set(it.family,it);deathState='ready';nextPreload=0;}).catch(e=>{deathState='failed';fail(e);});}
+ function startDeath(e,x,y,family){if(!deathIdx)return;requestImage(deathByFamily.get(family));const scale=Math.max(.6,Math.min(2.2,(e.combatProfile?.spriteRect?.height||1)*(e.defScale||1)));
   deaths.push({id:String(e.id),x,y,family,scale,born:typeof time==='number'?time:0,zone});while(deaths.length>DEATH_MAX)deaths.shift();dstats.started++;}
- function drawDeaths(){loadDeath();if(!prefs.deathFx||!deathIdx)return;const now=performance.now();
-  if(now-deathAt>2000&&typeof addImage==='function'&&typeof readyImage==='function'){deathAt=now;for(const it of deathIdx.items)if(!readyImage(it.path))addImage(it.path,'R91 generated death');}
+ function drawDeaths(){loadDeath();if(!prefs.deathFx||!deathIdx)return;preload();
   if(!deaths.length||typeof ctx==='undefined'||typeof project!=='function')return;const t=typeof time==='number'?time:0;
   deaths=deaths.filter(d=>d.zone===zone&&t-d.born>=-.05&&t-d.born<DEATH_DUR);
   const low=typeof settings!=='undefined'&&(settings.lowFx||settings.reducedMotion),body=typeof actorHeight==='function'?actorHeight():66,I=deathIdx;if(low)dstats.lowFx++;
-  for(const d of deaths){const it=I.items.find(i=>i.family===d.family),img=it&&typeof readyImage==='function'?readyImage(it.path)?.image:null;if(!img)continue;
+  for(const d of deaths){const it=deathByFamily.get(d.family),img=it&&typeof readyImage==='function'?readyImage(it.path)?.image:null;if(!img){requestImage(it);continue;}
    const age=Math.max(0,t-d.born),frame=Math.min(I.frames-1,Math.floor(age/DEATH_DUR*I.frames)),sx=(frame%I.cols)*I.cellW,sy=Math.floor(frame/I.cols)*I.cellH;
    const k=body*d.scale/I.bodyHeightPx,w=I.cellW*k,h=I.cellH*k,q=project(d.x,d.y),dx=q.x-I.anchorX*k,dy=q.y-I.anchorY*k;
    const tone=prefs.blood==='off'?'saturate(0) brightness(.9)':prefs.blood==='low'?'saturate(.5)':null;

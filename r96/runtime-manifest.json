@@ -66414,8 +66414,8 @@
     },
     {
       "path": "cave-r204.js",
-      "bytes": 143444,
-      "sha256": "cb917f2ffe22e0b95bc02df89653b7aee7917997a7d3ffa22b45d0a23f9f8f76"
+      "bytes": 143754,
+      "sha256": "a6834c993d76988a069f09aacd1815ec4407e74b3abda1be23db444466e6f2b6"
     },
     {
       "path": "cemetery-r1298.js",
@@ -66999,8 +66999,8 @@
     },
     {
       "path": "combat-read-r409.js",
-      "bytes": 28985,
-      "sha256": "39013d62876dbb7e1144f0f73829a7f03a5c9e9efa6e5562d20294ec4d037b99"
+      "bytes": 31516,
+      "sha256": "32f4aa573e43ecc51f1a239a262ae4a521240b8fb1df8e24490e2593be23aeaf"
     },
     {
       "path": "combat-sfx-r785.js",
@@ -68509,8 +68509,8 @@
     },
     {
       "path": "mobile-tier-r1023.js",
-      "bytes": 14002,
-      "sha256": "553183cfb1328487b79d467e84027cb978038599d242ee5e251962a80f1ab73f"
+      "bytes": 14429,
+      "sha256": "c689e0070655bf7b4d23cef5312005c856298e69cfa1fa0810b4b3aae5717e61"
     },
     {
       "path": "mobs-r109.js",
@@ -68934,8 +68934,8 @@
     },
     {
       "path": "props-r272.js",
-      "bytes": 9137,
-      "sha256": "8f55a1f3630e5b81ee75bc940ea27cdd4dd1c3b77725ad9bf5230a9230a65139"
+      "bytes": 9462,
+      "sha256": "da471ddc1fc1e5d8c73a2d8c31ff8af8eed05af5ca8c814c5f75336a2c058f7f"
     },
     {
       "path": "props-space-r449.js",
@@ -69009,8 +69009,8 @@
     },
     {
       "path": "render-lod-r287.js",
-      "bytes": 21229,
-      "sha256": "98c44a22a9920aa09fee2306dff9409a018b85bfd5d7990013fd8c819460d4cc"
+      "bytes": 21602,
+      "sha256": "308ae56d7c31fcc7448ce1bc072484ad68634d0a88643875024ceb018e6e314c"
     },
     {
       "path": "reward-throw-r1262.js",
@@ -69709,8 +69709,8 @@
     },
     {
       "path": "visual-r91.js",
-      "bytes": 27438,
-      "sha256": "b8488f5469540a40cc321fc96ca3af48e18893bcc76799f5bfd7a29ad629939d"
+      "bytes": 28728,
+      "sha256": "2146fc91c9ca01621abb18f4302990fb8a31973578b0fc7f136337df3515401f"
     },
     {
       "path": "visual-r92-boss.js",
@@ -69849,7 +69849,7 @@
     }
   ],
   "fileCount": 13969,
-  "totalBytes": 1841523619,
+  "totalBytes": 1841528875,
   "webHTMLSha256": "002748b15677bd8a84529e3df06efb5def0e7f1ce84a8b7b973429157f0b32d4",
   "largest": [
     {

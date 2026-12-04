@@ -41,13 +41,13 @@ function scene(mobile, tier, resident = false) {
         {...grid, visibleBounds: this.visibleTerrainBounds});
       gl.render(this.scene, this.camera);
     }};
-  const game = {console, performance, setInterval() {}, matchMedia: () => ({matches: mobile}), innerWidth: 812,
+  const game = {console, performance, Map, setInterval() {}, matchMedia: () => ({matches: mobile}), innerWidth: 812,
     __STORYWORLD_PHASE1__: {controller: {state: {three: renderer}}},
     __STORYWORLD_MOBILE_TIER_R1023__: {active: () => mobile, tier: () => tier},
     localStorage: {getItem: () => JSON.stringify({resident})}};
   game.window = game;
   vm.runInNewContext(overlay, game);
-  return {chunks, masks, warmCounts, objects, activeAssets, stats: () => game.__STORYWORLD_RENDER_LOD_R287__.inspect().stats,
+  return {renderer, chunks, masks, warmCounts, objects, activeAssets, stats: () => game.__STORYWORLD_RENDER_LOD_R287__.inspect().stats,
     async frame(layer = 'STORY', zone = 'dist02', x = 5, bounds = [0, 0, 10, 10]) {
       renderer.x = x;
       renderer.visibleTerrainBounds = bounds;
@@ -72,6 +72,31 @@ function scene(mobile, tier, resident = false) {
   assert.ok(low.objects.every(o => o.layers.mask === 4), 'masks restored after the render');
   assert.equal(low.warmCounts.length, 0);
   assert.equal(low.stats().viewportStarts, 2);
+  const rotating = scene(true, 1);
+  const object = rotating.objects[2];
+  const transform = object.matrixWorld.elements;
+  // Reflect the Y rotation: the diagonal terms and translation stay unchanged.
+  transform[0] = transform[10] = 0;
+  transform[2] = 1;
+  transform[8] = -1;
+  transform[14] = 70;
+  await rotating.frame();
+  assert.equal(rotating.masks.at(-1)[2], 0);
+  transform[2] = -1;
+  transform[8] = 1;
+  await rotating.frame();
+  assert.equal(rotating.masks.at(-1)[2], 4, 'terrain rotated back into the camera is visible');
+  assert.equal(object.layers.mask, 4);
+
+  const rows = scene(true, 0);
+  const far = '7,0';
+  rows.renderer.floorRows = new Map([[far, rows.objects[0]]]);
+  rows.renderer.wallRows = new Map([['wall', {mesh: rows.objects[1], refs: new Set([far])}]]);
+  await rows.frame();
+  assert.deepEqual(rows.masks.at(-1).slice(0, 2), [0, 0]);
+  await rows.frame('STORY', 'dist02', 5, [68, 0, 78, 10]);
+  assert.deepEqual(rows.masks.at(-1).slice(0, 2), [4, 4], 'shared floor/wall visibility follows a moving camera');
+  assert.ok(rows.objects.every(o => o.layers.mask === 4));
   for (const [mobile, tier, resident] of [[false, 0, false], [true, 2, false], [true, 0, true]]) {
     const w = scene(mobile, tier, resident);
     await w.frame();
@@ -79,5 +104,5 @@ function scene(mobile, tier, resident = false) {
     assert.deepEqual(w.warmCounts, [110]);
     assert.equal(w.chunks.rows.size, resident ? 110 : 4);
   }
-  console.log('PASS tier 0 touch viewport, real chunk leases on travel/return and STORY→DREAM, mesh masks, desktop/high/resident warm');
+  console.log('PASS tier 0 touch viewport, real chunk leases on travel/return and STORY→DREAM, rotated/shared terrain masks, desktop/high/resident warm');
 })().catch(e => { console.error(e); process.exitCode = 1; });

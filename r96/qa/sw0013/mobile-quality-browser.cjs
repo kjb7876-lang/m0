@@ -94,6 +94,42 @@ function state() {
       __STORYWORLD_LOCAL_LIGHT_R451__,__STORYWORLD_ACTOR_TONE_R453__].map(module=>module.prefs().on), phaseSeconds:time};
 }
 
+// The controlled hero's GLTF body renders in the world pass, outside the 2D CommandScene.
+// Observe a real framebuffer draw after the timed samples, without changing render state.
+async function observeHeroBody() {
+  const gl=__STORYWORLD_PHASE1__.controller.state.three;
+  const hero=window.__STORYWORLD_HWANDO3D_R1302__?.inspect();
+  if (!gl || !hero?.shown || !hero.sharedScene) return null;
+  const model=gl.scene.getObjectByName('r1305-'+hero.hero+'-3d-model');
+  const bodies=new Set();
+  model?.traverseVisible(mesh=>{
+    if (mesh.isSkinnedMesh) bodies.add(mesh);
+  });
+  if (!bodies.size) return null;
+  const renderer=gl.renderer, original=renderer.renderBufferDirect;
+  const frustum=new gl.T.Frustum(), matrix=new gl.T.Matrix4();
+  let witness=null;
+  renderer.renderBufferDirect=function(camera,scene,geometry,material,mesh,group) {
+    const calls=this.info.render.calls;
+    const result=original.apply(this,arguments);
+    if (!witness && scene===gl.scene && camera===gl.camera && !this.getRenderTarget() &&
+        this.info.render.calls>calls && bodies.has(mesh) && material.opacity>0 &&
+        material.map?.image?.width>0 && material.map.image.height>0) {
+      matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
+      if (frustum.setFromProjectionMatrix(matrix).intersectsObject(mesh)) {
+        witness={hero:hero.hero,mesh:mesh.name,texture:[material.map.image.width,material.map.image.height]};
+      }
+    }
+    return result;
+  };
+  try {
+    for (let frame=0; frame<6 && !witness; frame++) await new Promise(requestAnimationFrame);
+    return witness;
+  } finally {
+    renderer.renderBufferDirect=original;
+  }
+}
+
 async function playSample(page, direction) {
   const point = await page.evaluate(direction => {
     const bounds = canvas.getBoundingClientRect();
@@ -195,12 +231,14 @@ async function run(mode, step, durationMs) {
     assert.ok(after.lod.chunksResident>0 && after.lod.chunksResident<after.lod.chunksAll,
       'the visible zone must retain only a subset of its terrain');
     assert.deepEqual([after.layer,after.samong], mode==='samong'?['DREAM','sz115-P-2']:['STORY',null]);
-    assert.ok(after.texturedRows>0 && (before.heroRows.length || after.heroRows.length), 'expected a visible textured hero');
     const wallMs=Date.now()-begin;
+    const hero3d=await page.evaluate(observeHeroBody);
+    assert.ok(after.texturedRows>0 && (before.heroRows.length || after.heroRows.length || hero3d),
+      'expected a visible textured 2D hero or an on-screen textured 3D body draw');
     const cue=mode==='samong'?await sampleSamongCue(page):null;
     if (cue) assert.ok(cue.opacity>0 && cue.texture.every(n=>n>0));
     assert.deepEqual(errors,[]);
-    const report={mode,step,wallMs,before,after,samples,cue};
+    const report={mode,step,wallMs,before,after,samples,cue,hero3d};
     if (process.env.SHOTS) {
       fs.mkdirSync(process.env.SHOTS,{recursive:true});
       const file=path.join(process.env.SHOTS,mode+'-'+step);
@@ -210,7 +248,7 @@ async function run(mode, step, durationMs) {
     console.log('PASS',mode,'step',step,JSON.stringify({samples:samples.length,wallMs:report.wallMs,
       seconds:samples.reduce((v,s)=>v+s.seconds,0),maxEnemies:Math.max(...samples.map(s=>s.peakEnemies)),
       minHp:Math.min(...samples.map(s=>s.minHp)),renderer:after.renderer,warmMeshes:after.lod.warmMeshes,
-      viewportStarts:after.lod.viewportStarts,texturedRows:after.texturedRows,heroTextures:after.heroRows.length,cue:cue?.texture}));
+      viewportStarts:after.lod.viewportStarts,texturedRows:after.texturedRows,heroTextures:after.heroRows.length,hero3d,cue:cue?.texture}));
     return report;
   } finally { await browser.close(); }
 }

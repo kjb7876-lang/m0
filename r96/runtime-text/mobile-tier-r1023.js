@@ -65,20 +65,33 @@ function wrapResize(){if(resizeWrapped||typeof resize!=='function')return;const 
  try{resize=w;resizeWrapped=resize===w;}catch(e){fail(e);}}
 // ---- 판정 ----
 let clock=0,goodFor=0,slowFor=0,cooldownUntil=0,sinceEval=0;const samples=[];const drops=[0,0,0,0];
-function q(a,p){const s=a.slice().sort((x,y)=>x-y);return s[Math.min(s.length-1,Math.floor((s.length-1)*p))];}
-function sample(ms){if(!(typeof ms==='number'&&Number.isFinite(ms)&&ms>0&&ms<1000))return;clock+=ms;samples.push([clock,ms]);while(samples.length&&samples[0][0]<clock-EVAL_MS)samples.shift();
- sinceEval+=ms;if(sinceEval>=EVAL_MS){const step=sinceEval;sinceEval=0;evaluate(step);}}
-function evaluate(step){stats.evals++;if(pref!=='auto'||!active())return;const g=samples.map(s=>s[1]);if(g.length<5)return;
- const med=q(g,.5),p90=q(g,.9),h=heapRatio();stats.median=Math.round(med*10)/10;stats.p90=Math.round(p90*10)/10;stats.heap=h==null?null:Math.round(h*100)/100;
+function sample(ms){
+ if(!Number.isFinite(ms)||ms<=0)return;
+ // A single long frame fills the entire observation window. Keep its real interval for
+ // diagnostics, but grant at most one window of credit toward a sustained downgrade.
+ const credit=Math.min(ms,EVAL_MS);
+ if(ms>=EVAL_MS){samples.length=0;sinceEval=0;}
+ clock+=credit;samples.push([clock,ms]);while(samples.length&&samples[0][0]<clock-EVAL_MS)samples.shift();
+ sinceEval+=credit;if(sinceEval>=EVAL_MS){const step=sinceEval;sinceEval=0;evaluate(step);}}
+function evaluate(step){stats.evals++;if(pref!=='auto'||!active())return;const g=samples.map(s=>s[1]);
+ const sparse=g.length<5;
+ g.sort((a,b)=>a-b);
+ const med=g[Math.ceil(g.length*.5)-1],p90=g[Math.ceil(g.length*.9)-1],h=heapRatio();stats.median=Math.round(med*10)/10;stats.p90=Math.round(p90*10)/10;stats.heap=h==null?null:Math.round(h*100)/100;
  if(h!=null&&h>=HEAP_DROP&&tier>0){stats.heapDrops++;cooldownUntil=clock+COOL_MS;goodFor=slowFor=0;setTier(0,'heap '+Math.round(h*100)+'%');return;}
- if(med>SLOW_MED){slowFor+=step;goodFor=0;}else slowFor=0;
- if(med<=GOOD_MED&&p90<=GOOD_P90)goodFor+=step;else if(med>GOOD_MED)goodFor=0;
- if(slowFor>=DOWN_MS&&tier>0){const from=tier;drops[from]++;if(drops[from]>=2)sessionCap=Math.min(sessionCap,from-1);cooldownUntil=clock+COOL_MS;slowFor=goodFor=0;setTier(from-1,'slow median '+stats.median+'ms');return;}
+ if(sparse||med>SLOW_MED){slowFor+=step;goodFor=0;}else slowFor=0;
+ if(!sparse&&med<=GOOD_MED&&p90<=GOOD_P90)goodFor+=step;else goodFor=0;
+ if(slowFor>=DOWN_MS&&tier>0){const from=tier;drops[from]++;if(drops[from]>=2)sessionCap=Math.min(sessionCap,from-1);cooldownUntil=clock+COOL_MS;slowFor=goodFor=0;setTier(from-1,sparse?'sparse '+g.length+' frames/s':'slow median '+stats.median+'ms');return;}
  if(tier>=maxAuto())goodFor=0;/* 최고 단계에서는 넉넉한 시간을 쌓아 두지 않는다(허용이 늘면 다시 20초) */
  if(goodFor>=UP_MS&&clock>=cooldownUntil&&tier<maxAuto()&&(h==null||h<HEAP_UP)){goodFor=0;setTier(tier+1,'good median '+stats.median+'ms');}}
-const playing=()=>{try{return typeof started!=='undefined'&&started&&!modal&&!loading&&!storyScene&&!document.hidden;}catch(_){return false;}};
-let last=0;
-function loop(t){try{const play=playing();if(play&&last&&t-last<1000&&(qaState.auto?false:!automated)&&pref==='auto'&&active())sample(t-last);last=play?t:0;}catch(e){fail(e);}requestAnimationFrame(loop);}
+const playing=()=>{try{return typeof started!=='undefined'&&started&&!modal&&!loading&&!storyScene&&player?.hp>0&&!document.hidden&&!hiddenNow;}catch(_){return false;}};
+let last=null;
+function resetWindow(){last=null;samples.length=0;sinceEval=goodFor=slowFor=0;}
+function loop(t){try{
+ if(playing()){
+  if(last!==null&&!qaState.auto&&!automated&&pref==='auto'&&active())sample(t-last);
+  last=t;
+ }else if(last!==null)resetWindow();
+ }catch(e){fail(e);}requestAnimationFrame(loop);}
 // ---- 설정 줄 ----
 function css(){if(document.getElementById('mobileTierR1023Css'))return;const s=document.createElement('style');s.id='mobileTierR1023Css';
  s.textContent='#mobileTierRowR1023 .r1023-now{opacity:.75;font-size:.9em;margin-left:4px}';document.head.appendChild(s);}
@@ -93,12 +106,12 @@ function settingsSection(){const host=document.getElementById('quickSettingsR114
 function setPref(p){if(!PREF_KEYS.includes(p))return pref;pref=p;goodFor=slowFor=0;if(!mobile()&&p!=='auto'&&p!=='pc')pcTouched=true;
  if(p==='auto')setTier(mobile()?0:TOP,'pref auto');else setTier(PREFS[p],'pref '+p);save();rowRefresh();return pref;}
 // ---- 시작 ----
-function onHide(){hiddenNow=true;save();}
-function onShow(){if(document.visibilityState==='visible'){hiddenNow=false;save();}}
+function onHide(){hiddenNow=true;resetWindow();save();}
+function onShow(){if(document.visibilityState==='visible'){hiddenNow=false;resetWindow();save();}}
 function start(){try{wrapResize();css();
  if(pref!=='auto')tier=PREFS[pref];if(!mobile()&&tier<TOP)pcTouched=true;setTier(tier,'init');
  if(typeof showSettings==='function'){const b=showSettings;showSettings=function(...a){const r=b.apply(this,a);try{settingsSection();}catch(e){fail(e);}return r;};}
- window.addEventListener('pagehide',onHide);document.addEventListener('visibilitychange',()=>document.visibilityState==='hidden'?onHide():onShow());
+ window.addEventListener('pagehide',onHide);window.addEventListener('pageshow',onShow);document.addEventListener('visibilitychange',()=>document.visibilityState==='hidden'?onHide():onShow());
  requestAnimationFrame(loop);}catch(e){fail(e);}}
 if(document.readyState==='complete')start();else window.addEventListener('load',start,{once:true});
 window.__STORYWORLD_MOBILE_TIER_R1023__=Object.freeze({revision:REV,storageKey:KEY,tier:()=>tier,pcGrade:()=>tier>=TOP,active,setPref,maxAuto,
