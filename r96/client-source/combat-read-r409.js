@@ -61,6 +61,7 @@ const capPx=()=>{const d=deskPx();try{const v=window.__STORYWORLD_MOBILE_MEMORY_
 // R441 렉: 예전 96장 상한은 영웅 동작 칸 + 몹 여러 종의 걷기·공격 칸을 다 못 담아, 꽉 찬 뒤엔 같은 그림을 버렸다 다시 구웠다
 //  (헤드리스 40초: ep1a10·dist02·ep1b06 에서 새로 굽기 80~88번 = 버리기 78~84번). 장수 상한을 288 로 올리고 대신 픽셀 합계 7M(약 28MB)로 묶는다.
 const BAKE_BUDGET_MS=6;const bakeFrame={n:0,ms:0,at:-1e9};
+let processingFrame=false;
 const cache=new Map();let cachePx=0;/* key → canvas (삽입 순서 = 오래된 순) */
 const ids=new WeakMap();let idSerial=0;
 // R441: 주소가 있는 그림(img)은 주소로 열쇠를 삼는다 — 지역을 옮기면 본편이 같은 그림을 새 Image 로 다시 받아(R154) 예전엔 열쇠가 바뀌어
@@ -76,10 +77,35 @@ function makeCanvas(w,h){const c=document.createElement('canvas');c.width=w;c.he
 // 환도만: 망토가 베이지라 '가는 무채색' = 칼날로 가를 수 있다. 슬레이어·라우렌처럼 검은 옷의 가는 몸은 무채색이라 몸 테까지 빠져(헤드리스 확인) 넣지 않는다.
 const BLADE_HEROES=new Set(['hwando']);
 function bladeCut(){if(prefs.bladeRim===true)return false;try{return typeof player!=='undefined'&&BLADE_HEROES.has(String(player?.hero||''));}catch(_){return false;}}
-function morph(A,W,H,R,grow){const T=new Uint8Array(A.length),O=new Uint8Array(A.length);
- for(let y=0;y<H;y++)for(let x=0;x<W;x++){let v=grow?0:1;for(let k=-R;k<=R&&(grow?!v:v);k++){const xx=x+k;const q=xx<0||xx>=W?0:A[y*W+xx];v=grow?(v|q):(v&q);}T[y*W+x]=v;}
- for(let y=0;y<H;y++)for(let x=0;x<W;x++){let v=grow?0:1;for(let k=-R;k<=R&&(grow?!v:v);k++){const yy=y+k;const q=yy<0||yy>=H?0:T[yy*W+x];v=grow?(v|q):(v&q);}O[y*W+x]=v;}
- return O;}
+// Binary square erosion/dilation. Each line keeps the count in its zero-padded window.
+function morph(mask, width, height, radius, grow) {
+ const horizontal = new Uint8Array(mask.length);
+ const result = new Uint8Array(mask.length);
+ const required = grow ? 1 : 2 * radius + 1;
+ for (let y = 0; y < height; y++) {
+  const row = y * width;
+  let count = 0;
+  for (let x = 0; x < Math.min(width, radius + 1); x++) count += mask[row + x];
+  for (let x = 0; x < width; x++) {
+   horizontal[row + x] = count >= required ? 1 : 0;
+   if (x >= radius) count -= mask[row + x - radius];
+   if (x + radius + 1 < width) count += mask[row + x + radius + 1];
+  }
+ }
+ const counts = new Uint32Array(width);
+ for (let y = 0; y < Math.min(height, radius + 1); y++) {
+  for (let x = 0; x < width; x++) counts[x] += horizontal[y * width + x];
+ }
+ for (let y = 0; y < height; y++) {
+  const row = y * width, leaving = (y - radius) * width, entering = (y + radius + 1) * width;
+  for (let x = 0; x < width; x++) {
+   result[row + x] = counts[x] >= required ? 1 : 0;
+   if (leaving >= 0) counts[x] -= horizontal[leaving + x];
+   if (entering < horizontal.length) counts[x] += horizontal[entering + x];
+  }
+ }
+ return result;
+}
 function mask(src,sx,sy,sw,sh,side){const m=makeCanvas(sw,sh),g=m.getContext('2d',{willReadFrequently:true});g.drawImage(src,sx,sy,sw,sh,0,0,sw,sh);
  const d=g.getImageData(0,0,sw,sh),a=d.data,N=sw*sh,S=new Uint8Array(N),B=new Uint8Array(N);for(let i=0,j=0;j<N;i+=4,j++)S[j]=a[i+3]>115?1:0;
  if(side==='hero'&&bladeCut()){try{const R=Math.max(2,Math.round(sh*.022)),thick=morph(morph(S,sw,sh,R,false),sw,sh,R,true),steel=new Uint8Array(N);let n=0;
@@ -99,7 +125,7 @@ function bake(src,sx,sy,sw,sh,r,side){
  const pad=r+1,W=sw+pad*2,H=sh+pad*2;if(W*H>MAX_PX){stats.bakeSkipped++;return null;}
  // R441 렉: 새 그림 굽기가 한 장면에 몰리면(지역 입장·무리 등장) 그 장면이 끊긴다 → 장면당 굽기 시간 BAKE_BUDGET_MS 를 넘으면
  //  나머지는 다음 장면으로 미룬다(그 장면만 테두리 없이 그리고, 다음 장면에 구워 붙인다). 장면마다 적어도 1장은 굽는다.
- {const t=performance.now();if(t-bakeFrame.at>40){bakeFrame.n=0;bakeFrame.ms=0;bakeFrame.at=t;}}/* 장면 밖(검사·다른 호출)에서 부르면 시간으로 새 장면을 친다 */
+ if(!processingFrame){const t=performance.now();if(t-bakeFrame.at>40){bakeFrame.n=0;bakeFrame.ms=0;bakeFrame.at=t;}}/* 장면 밖(검사·다른 호출)에서 부르면 시간으로 새 장면을 친다 */
  if(bakeFrame.n>0&&bakeFrame.ms>=BAKE_BUDGET_MS){stats.bakeDeferred=(stats.bakeDeferred||0)+1;return null;}
  const t0=performance.now();bakeFrame.n++;try{return bake0(src,sx,sy,sw,sh,r,side,key,pad,W,H);}finally{bakeFrame.ms+=performance.now()-t0;}}
 // R492 렉(사용자 2026-11-09 밤 "렉도 최대한 없도록"): 테두리 굽기가 길잡이 12초 프로파일에서 게임 JS 의 16%(세 지역 2.2초)로 가장 컸다.
@@ -125,6 +151,41 @@ function distanceField(A,sw,sh,W,H,pad){const D=new Float32Array(W*H);edtSize(Ma
   last=1e9;for(let y=H-1,i=y*W+x;y>=0;y--,i-=W){const ay=y-pad;if(ay>=0&&ay<sh&&A[ay*sw+ax])last=y;const g=Math.min(f[y],last-y);D[i]=g>=1e8?INF:g*g;}}
  for(let y=0;y<H;y++){const o=y*W;let any=false;for(let x=0;x<W;x++){const v=D[o+x];f[x]=v;if(v<INF)any=true;}if(!any)continue;edt1(W);const d=edtD;for(let x=0;x<W;x++)D[o+x]=Math.sqrt(d[x]);}
  return D;}
+// No output beyond the mask bounding box plus radius can affect the rim.
+function rimField(mask, sw, sh, width, height, pad, radius) {
+ const margin = radius + 1;
+ if (!Number.isInteger(radius) || radius < 1 || !Number.isInteger(pad) || pad < margin) {
+  return distanceField(mask, sw, sh, width, height, pad);
+ }
+ let x0 = sw, x1 = -1, y0 = sh, y1 = -1;
+ for (let y = 0; y < sh; y++) {
+  const row = y * sw;
+  let left = 0, right = sw - 1;
+  while (left < sw && !mask[row + left]) left++;
+  if (left === sw) continue;
+  while (right > left && !mask[row + right]) right--;
+  x0 = Math.min(x0, left);
+  x1 = Math.max(x1, right);
+  y0 = Math.min(y0, y);
+  y1 = y;
+ }
+ const cropWidth = x1 - x0 + 1, cropHeight = y1 - y0 + 1;
+ const w = cropWidth + margin * 2, h = cropHeight + margin * 2;
+ // A nearly full cell costs less to process directly than to allocate and copy a crop.
+ if (x1 >= 0 && w * h > width * height * .8) return distanceField(mask, sw, sh, width, height, pad);
+ const result = new Float32Array(width * height);
+ result.fill(margin);
+ if (x1 < 0) return result;
+ const crop = new Uint8Array(cropWidth * cropHeight);
+ for (let y = 0; y < cropHeight; y++) {
+  const start = (y0 + y) * sw + x0;
+  crop.set(mask.subarray(start, start + cropWidth), y * cropWidth);
+ }
+ const local = distanceField(crop, cropWidth, cropHeight, w, h, margin);
+ const start = (y0 + pad - margin) * width + x0 + pad - margin;
+ for (let y = 0; y < h; y++) result.set(local.subarray(y * w, (y + 1) * w), start + y * width);
+ return result;
+}
 const rgbaMemo=new Map();
 function rgbaOf(css){let v=rgbaMemo.get(css);if(v)return v;const m=/^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*(?:,\s*([\d.]+)\s*)?\)$/.exec(String(css));
  v=m?[+m[1],+m[2],+m[3],m[4]===undefined?1:+m[4]]:[0,0,0,1];if(rgbaMemo.size>64)rgbaMemo.clear();rgbaMemo.set(css,v);return v;}
@@ -138,7 +199,8 @@ function maskBits(src,sx,sy,sw,sh,side){const m=makeCanvas(sw,sh),g=m.getContext
 function bakeFast(src,sx,sy,sw,sh,r,side,key,pad,W,H){
  const M=maskBits(src,sx,sy,sw,sh,side);if(!M){stats.bakeSkipped++;return null;}
  const L=lookOf(side),O=rgbaOf(L.outer),I=rgbaOf(L.inner),ri=Math.max(1,Math.round(r*.45));
- const D=distanceField(M.S,sw,sh,W,H,pad),DB=M.B?distanceField(M.B,sw,sh,W,H,pad):null,rb=Math.max(1,Math.round(r*.3));
+ const rb=Math.max(1,Math.round(r*.3));
+ const D=rimField(M.S,sw,sh,W,H,pad,r),DB=M.B?rimField(M.B,sw,sh,W,H,pad,rb):null;
  const out=makeCanvas(W,H),g=out.getContext('2d'),img=g.createImageData(W,H),px=img.data;
  for(let j=0,i=0;j<D.length;j++,i+=4){const d=D[j];if(d>r+.5&&!(DB&&DB[j]<=rb+.5))continue;
   let a=clamp(r+.5-d)*O[3],cr=O[0],cg=O[1],cb=O[2];
@@ -192,7 +254,14 @@ function castBehind(commands,bodies){if(!bodies.length)return;for(const c of com
  for(const b of bodies){const d=Math.hypot((b.owner.x??1e9)-o.x,(b.owner.y??1e9)-o.y);if(d<bd){bd=d;best=b;}}
  if(best&&c.order>best.order){c.order=best.order-.5+Math.min(.4,(c.order-best.order)*1e-3);c.r409Behind=true;stats.castBehind++;}}}
 function process(commands){
- if(!Array.isArray(commands)||!commands.length)return;stats.frames++;bakeFrame.n=0;bakeFrame.ms=0;bakeFrame.at=performance.now();
+ if(!Array.isArray(commands)||!commands.length)return;
+ stats.frames++;
+ if(processingFrame)return processCommands(commands);
+ bakeFrame.n=0;bakeFrame.ms=0;bakeFrame.at=performance.now();
+ processingFrame=true;
+ try{return processCommands(commands);}finally{processingFrame=false;}
+}
+function processCommands(commands){
  const enemyBoxes=[],bodies=[];
  for(const c of commands){
   /* R953: 기억사수 '귀환 전우' 아군 보스(id 'r953:…')는 적 그리기 사슬로 그리지만 적이 아니다 → 핏빛 적 테 대신 영웅 테(차가운 빛), 적 가림 계산에서도 뺀다 */
