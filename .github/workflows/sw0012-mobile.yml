@@ -9,6 +9,11 @@ on:
       - 'r96/client-source/hero-palette-r302.js'
       - 'r96/client-source/mob-death-r462.js'
       - 'r96/client-source/mobile-memory-r980.js'
+      - 'r96/client-source/cave-r204.js'
+      - 'r96/client-source/mobile-tier-r1023.js'
+      - 'r96/client-source/visual-r91.js'
+      - 'r96/qa/sw0028/**'
+      - 'r96/qa/r1023/r1023-cpu-check.cjs'
       - 'r96/qa/sw0012/**'
       - '.github/workflows/sw0012-mobile.yml'
 permissions:
@@ -35,6 +40,9 @@ jobs:
           node r96/qa/sw0012/lod.cjs
           node r96/qa/sw0012/death-palette.cjs
           node r96/qa/sw0012/half-source.cjs
+          node r96/qa/r1023/r1023-cpu-check.cjs
+          node r96/qa/sw0028/family-preload.cjs
+          node r96/qa/sw0028/terrain-warm.cjs
       - name: Reconstruct the game and install Chromium
         run: |
           python3 scripts/build-r96.py

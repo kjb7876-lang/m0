@@ -126,10 +126,11 @@ function holdCommandTextures(r,frame){const S=r.commands;if(!S?.texture||!Array.
 // 지형 메시 세계 상자(바닥 평면 x,z) 캐시
 const boxCache=new WeakMap();
 function meshBox(o){const g=o.geometry;if(!g)return null;const m=o.matrixWorld.elements;const c=boxCache.get(o);
- if(c&&c.g===g&&c.m0===m[0]&&c.m12===m[12]&&c.m14===m[14]&&c.m10===m[10])return c.box;
+ if(c&&c.g===g&&c.m0===m[0]&&c.m4===m[4]&&c.m8===m[8]&&c.m12===m[12]&&
+    c.m2===m[2]&&c.m6===m[6]&&c.m10===m[10]&&c.m14===m[14])return c.box;
  if(!g.boundingBox)g.computeBoundingBox();const bb=g.boundingBox;if(!bb||!Number.isFinite(bb.min.x))return null;
  let x0=Infinity,z0=Infinity,x1=-Infinity,z1=-Infinity;for(const X of [bb.min.x,bb.max.x])for(const Y of [bb.min.y,bb.max.y])for(const Z of [bb.min.z,bb.max.z]){const wx=m[0]*X+m[4]*Y+m[8]*Z+m[12],wz=m[2]*X+m[6]*Y+m[10]*Z+m[14];if(wx<x0)x0=wx;if(wx>x1)x1=wx;if(wz<z0)z0=wz;if(wz>z1)z1=wz;}
- const box=[x0,z0,x1,z1];boxCache.set(o,{g,m0:m[0],m12:m[12],m14:m[14],m10:m[10],box});return box;}
+ const box=[x0,z0,x1,z1];boxCache.set(o,{g,m0:m[0],m4:m[4],m8:m[8],m12:m[12],m2:m[2],m6:m[6],m10:m[10],m14:m[14],box});return box;}
 /* 엔진이 원래 올려 두었을 덩어리인가(ChunkManager.update 규칙 그대로: 영웅 둘레 3×3 + 보이는 범위 덩어리 + 경계 유지 여유).
    대기 중인 나머지 덩어리 메시는 그리기에서 빼 → 화면에 그려지는 지형은 끄기 상태와 같다(겹치는 안개·배경 판이 더 쌓이지 않음). */
 function engineKeeps(key,x,y,size,view,grid){const k=String(key).split(',').map(Number);if(k.length!==2||!k.every(Number.isFinite))return true;const a=k[0],b=k[1];
@@ -140,11 +141,18 @@ function engineKeeps(key,x,y,size,view,grid){const k=String(key).split(',').map(
  return !!(v&&mx>=view[0]-size/2-1&&mx<=view[2]+size/2+1&&my>=view[1]-size/2-1&&my<=view[3]+size/2+1);}
 let parked=[];// [obj,mask] 이번 프레임 동안만 대기
 const rowMeshes=new Set();
+// Floor, fog, backdrop and walls can all refer to the same terrain chunk in a single render.
+const chunkVisibility=new Map();
 function park(r){parked.length=0;if(!on('hide3d'))return;const vb=r.visibleTerrainBounds,root=r.spatialRoot;if(!finite4(vb)||!root)return;const act=expand(vb,CFG.ring);
  const put=o=>{if(o&&o.layers&&o.layers.mask!==0){parked.push(o,o.layers.mask);o.layers.mask=0;}};
- rowMeshes.clear();const A=lastArgs,size=r.chunks?.size||10;
- if(A){for(const M of [r.floorRows,r.backdropRows,r.fogRows,r.bridgeRows])if(M instanceof Map)for(const [key,mesh] of M){rowMeshes.add(mesh);if(!engineKeeps(key,A.x,A.y,size,vb,A.grid))put(mesh);}
-  if(r.wallRows instanceof Map)for(const e of r.wallRows.values()){if(!e?.mesh)continue;rowMeshes.add(e.mesh);let keep=!(e.refs&&e.refs.size);if(!keep)for(const key of e.refs)if(engineKeeps(key,A.x,A.y,size,vb,A.grid)){keep=true;break;}if(!keep)put(e.mesh);}}
+ rowMeshes.clear();chunkVisibility.clear();const A=lastArgs,size=r.chunks?.size||10;
+ const keeps=key=>{
+  let visible=chunkVisibility.get(key);
+  if(visible===undefined){visible=engineKeeps(key,A.x,A.y,size,vb,A.grid);chunkVisibility.set(key,visible);}
+  return visible;
+ };
+ if(A){for(const M of [r.floorRows,r.backdropRows,r.fogRows,r.bridgeRows])if(M instanceof Map)for(const [key,mesh] of M){rowMeshes.add(mesh);if(!keeps(key))put(mesh);}
+  if(r.wallRows instanceof Map)for(const e of r.wallRows.values()){if(!e?.mesh)continue;rowMeshes.add(e.mesh);let keep=!(e.refs&&e.refs.size);if(!keep)for(const key of e.refs)if(keeps(key)){keep=true;break;}if(!keep)put(e.mesh);}}
  const kids=root.children;for(let i=0;i<kids.length;i++){const o=kids[i];if(!o||!o.isMesh||o.layers.mask===0||rowMeshes.has(o))continue;const b=meshBox(o);if(!b||!outside(b,act))continue;put(o);}
  stats.hidden=parked.length/2;stats.shown=kids.length-stats.hidden;}
 function unpark(){for(let i=0;i<parked.length;i+=2){const o=parked[i];if(o.layers.mask===0)o.layers.mask=parked[i+1];}parked.length=0;}

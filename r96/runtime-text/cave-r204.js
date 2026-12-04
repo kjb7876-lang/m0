@@ -418,7 +418,10 @@ function fieldFor(r,make=false){const ex=r?.exploration;if(!ex)return null;let F
 /* R208 전환 안정: 지역에 들어간 뒤 2.5초 동안은 화면 흔들림(shake)을 0 으로 둔다 — 로딩 직후 끊긴 프레임 위에 피격·연출 흔들림이 겹치면 크게 흔들려 보였다. */
 let calmUntil=0;const calm=()=>{try{if(typeof shake==='number'&&shake>0)shake=0;}catch(_){}if(performance.now()<calmUntil&&typeof requestAnimationFrame==='function')requestAnimationFrame(calm);};
 if(typeof enterRegion==='function'){const en=enterRegion;enterRegion=async function(...a){calmUntil=performance.now()+1e5;calm();let out;try{out=await en.apply(this,a);}finally{calmUntil=performance.now()+2500;}return out;};}/* 지형장은 첫 렌더에서 만든다(전환 직후 미리 만들면 렌더 전 판정까지 바뀜 — 전수 검사 projectile) */
-if(typeof setTimeout==='function')setTimeout(()=>{try{const paths=new Set();for(const z of Object.values(ZONES)){for(const [p] of Object.values({...TEX,...(z.tex||{})}))paths.add(p);for(const [n] of [...(z.patches||[]),...(z.uprights||[])])paths.add(orgPath(n));if(z.trees)for(let i=0;i<12;i++)paths.add('assets/r99/outdoor/tree-'+z.trees+'-'+String(i).padStart(2,'0')+'.webp');}
+if(typeof setTimeout==='function')setTimeout(()=>{try{
+ // On touch devices build() requests the active terrain set when the room is first rendered.
+ if(window.__STORYWORLD_MOBILE_R63__?.isMobile?.()||window.matchMedia?.('(pointer:coarse)')?.matches)return;
+ const paths=new Set();for(const z of Object.values(ZONES)){for(const [p] of Object.values({...TEX,...(z.tex||{})}))paths.add(p);for(const [n] of [...(z.patches||[]),...(z.uprights||[])])paths.add(orgPath(n));if(z.trees)for(let i=0;i<12;i++)paths.add('assets/r99/outdoor/tree-'+z.trees+'-'+String(i).padStart(2,'0')+'.webp');}
  let i=0;const list=[...paths];const next=()=>{if(i>=list.length)return;loadImg(list[i++]).catch(()=>{}).finally(()=>setTimeout(next,60));};next();}catch(e){fail(e);}},2500);
 if(typeof blocked==='function'){const base=blocked;
  blocked=function(x,y,rad=.27,where=(typeof room!=='undefined'?room:null)){if(base.call(this,x,y,rad,where))return true;
@@ -431,7 +434,14 @@ if(typeof blocked==='function'){const base=blocked;
 
 // ---- 텍스처 -------------------------------------------------------------------------------------
 const imgs=new Map();
-function loadImg(p){let r=imgs.get(p);if(!r){r=new Promise((res,rej)=>{const im=new Image();im.decoding='async';im.onload=()=>res(im);im.onerror=()=>rej(Error('image failed '+p));im.src=p;});imgs.set(p,r);}return r;}
+function loadImg(p){
+ if(imgs.has(p))return imgs.get(p);
+ const pending=new Promise((resolve,reject)=>{
+  const im=new Image();im.decoding='async';
+  im.onload=()=>resolve(im);im.onerror=()=>reject(Error('image failed '+p));im.src=p;
+ }).catch(error=>{imgs.delete(p);throw error;});
+ imgs.set(p,pending);return pending;
+}
 function tileTex(T,r,im,half,size=512){const c=document.createElement('canvas');c.width=c.height=size;const g=c.getContext('2d');g.imageSmoothingQuality='high';
  const w=im.naturalWidth,h=im.naturalHeight,sx=half===1?w/2:0,sw=half>=0&&w>h?w/2:w;g.drawImage(im,sx,0,sw,h,0,0,size,size);
  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.anisotropy=Math.min(4,r.renderer?.capabilities?.getMaxAnisotropy?.()||1);r.spatialResources.add(t);return t;}

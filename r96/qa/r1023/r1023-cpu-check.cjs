@@ -30,6 +30,47 @@ function boot({mobile=true,stored=null,webdriver=false}={}){
  vm.runInContext(src,ctx);
  return {ctx,T:ctx.__STORYWORLD_MOBILE_TIER_R1023__,store,calls,listeners,read:()=>vm.runInContext('({dpr,cw:canvas.width,lowFx:settings.lowFx})',ctx)};
 }
+// A few expensive frames can span the entire one-second evaluation window.
+{
+ const {T}=boot();
+ T.qa({auto:true,deviceMemory:4});
+ T._feed(16,22);
+ T._feed(333,.333);
+ T._feed(16,2);
+ ok('a single 333ms stall leaves the automatic tier in place',T.tier()===1);
+ T._feed(333,6);
+ ok('sustained 3 fps drops the automatic tier even with only 4 samples per window',T.tier()===0);
+}
+{
+ const {T}=boot();
+ T.qa({auto:true,deviceMemory:4});
+ T._feed(16,18.2);
+ for(let i=0;i<60;i++){
+  T._feed(16,.064);
+  T._feed(50,.05);
+ }
+ ok('an intermittent 50ms p90 resets the smooth-frame streak',T.inspect().stats.p90===50&&T.inspect().goodFor===0);
+ T._feed(16,5);
+ ok('five smooth seconds following stutter cannot trigger an upgrade',T.tier()===0);
+ T._feed(16,17);
+ ok('twenty fresh smooth seconds allow an upgrade again',T.tier()===1);
+}
+{
+ const {T}=boot();
+ T.qa({auto:true,deviceMemory:4});
+ function feedSparse(cycles){
+  for(let i=0;i<cycles;i++){
+   T._feed(16,.016);
+   T._feed(995,.995);
+  }
+ }
+ feedSparse(30);
+ ok('sparse mixed windows report the long p90 and never upgrade',T.inspect().stats.p90===995&&T.tier()===0);
+ T._feed(16,23);
+ ok('fresh smooth windows upgrade after sparse play',T.tier()===1);
+ feedSparse(8);
+ ok('sustained ~2 fps drops quality with an alternating short and long frame',T.tier()===0);
+}
 // PC: 기본은 아무것도 바꾸지 않는다. 고르면 휴대폰과 같은 값.
 {const b=boot({mobile:false});const i=b.T.inspect();vm.runInContext('resize()',b.ctx);
  ok('PC default: inactive auto, tier 3, dpr 1.5 as engine sets, R980 knobs untouched, lowFx untouched',i.active===false&&i.pcDefault===true&&i.tier===3&&b.read().dpr===1.5&&b.read().lowFx===false&&b.calls.half.length===0&&b.calls.tierHalf.length===0,{i,r:b.read(),calls:b.calls});
