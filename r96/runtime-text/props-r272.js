@@ -60,7 +60,19 @@ try{if(typeof drawProp==='function'){const base=drawProp;drawProp=function(p,...
    if(f!==true){const to='assets/props/v290/'+f+'.webp';try{if(typeof readyImage==='function'&&!readyImage(to)){if(typeof addImage==='function')addImage(to,'R830 canon');return;}}catch(e){fail(e);}
     const o=p.path;p.path=to;stats.detailSwapped++;try{return base.apply(this,[p,...a]);}finally{p.path=o;}}}
   return base.apply(this,[p,...a]);};}}catch(e){fail(e);}
-try{const base=getRoom;getRoom=function(...a){const r=base.apply(this,a);try{if(r&&r.id===zone)setTimeout(()=>apply(r),0);}catch(_){}return r;};}catch(e){fail(e);}
+// Audit a newly entered or restored room after its other hooks have finished dressing it.
+let entryRoom=null,entryPending=false;
+try{const base=getRoom;getRoom=function(...a){
+ const r=base.apply(this,a);
+ if(on&&r&&typeof zone!=='undefined'&&r.id===zone&&r!==entryRoom&&(typeof layer==='undefined'||!r.layer||r.layer===layer)){
+  entryRoom=r;
+  if(!entryPending){
+   entryPending=true;
+   setTimeout(()=>{entryPending=false;apply(entryRoom);},0);
+  }
+ }
+ return r;
+};}catch(e){fail(e);}
 setInterval(()=>{try{if(typeof room!=='undefined'&&room&&!loading)apply(room);}catch(e){fail(e);}},300);
 window.__STORYWORLD_PROPS_R272__=Object.freeze({revision:REV,keep,fit,fitPath,towerOk,artName,ctxOf,apply,PART1,TECH,BLOOD,MACHINE,inspect:()=>({revision:REV,on,canon,stats:{...stats},last,lastCanon,lastError,browserVerified:false,GPUVerified:false})});
 })();

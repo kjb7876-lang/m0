@@ -5,6 +5,7 @@ on:
     paths:
       - 'r96/client-source/edges-r188.js'
       - 'r96/client-source/reach-r225.js'
+      - 'r96/client-source/props-r272.js'
       - 'r96/client-source/render-lod-r287.js'
       - 'r96/client-source/hero-palette-r302.js'
       - 'r96/client-source/mob-death-r462.js'
@@ -41,6 +42,7 @@ jobs:
           node r96/qa/sw0012/death-palette.cjs
           node r96/qa/sw0012/half-source.cjs
           node r96/qa/r1023/r1023-cpu-check.cjs
+          node r96/qa/sw0028/room-props.cjs
           node r96/qa/sw0028/family-preload.cjs
           node r96/qa/sw0028/terrain-warm.cjs
       - name: Reconstruct the game and install Chromium
