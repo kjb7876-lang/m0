@@ -13220,7 +13220,39 @@
     "assets/r1392/23-heretic-pastor-rian/walk_down4.webp",
     "assets/r1392/23-heretic-pastor-rian/walk_side6.webp",
     "assets/r1392/23-heretic-pastor-rian/walk_up4.webp",
-    "assets/r1426/c104-boss-cult-leader.glb"
+    "assets/r1426/c104-boss-cult-leader.glb",
+    "assets/r1395/014-vault-ledger-watcher/atk_down6.webp",
+    "assets/r1395/014-vault-ledger-watcher/atk_side6.webp",
+    "assets/r1395/014-vault-ledger-watcher/atk_up6.webp",
+    "assets/r1395/014-vault-ledger-watcher/hit_side3.webp",
+    "assets/r1395/014-vault-ledger-watcher/idle_side4.webp",
+    "assets/r1395/014-vault-ledger-watcher/walk_down4.webp",
+    "assets/r1395/014-vault-ledger-watcher/walk_side6.webp",
+    "assets/r1395/014-vault-ledger-watcher/walk_up4.webp",
+    "assets/r1395/015-mammon-boy-general-manager/atk_down6.webp",
+    "assets/r1395/015-mammon-boy-general-manager/atk_side6.webp",
+    "assets/r1395/015-mammon-boy-general-manager/atk_up6.webp",
+    "assets/r1395/015-mammon-boy-general-manager/hit_side3.webp",
+    "assets/r1395/015-mammon-boy-general-manager/idle_side4.webp",
+    "assets/r1395/015-mammon-boy-general-manager/walk_down4.webp",
+    "assets/r1395/015-mammon-boy-general-manager/walk_side6.webp",
+    "assets/r1395/015-mammon-boy-general-manager/walk_up4.webp",
+    "assets/r1395/016-winter-forest-thorn-warden/atk_down6.webp",
+    "assets/r1395/016-winter-forest-thorn-warden/atk_side6.webp",
+    "assets/r1395/016-winter-forest-thorn-warden/atk_up6.webp",
+    "assets/r1395/016-winter-forest-thorn-warden/hit_side3.webp",
+    "assets/r1395/016-winter-forest-thorn-warden/idle_side4.webp",
+    "assets/r1395/016-winter-forest-thorn-warden/walk_down4.webp",
+    "assets/r1395/016-winter-forest-thorn-warden/walk_side6.webp",
+    "assets/r1395/016-winter-forest-thorn-warden/walk_up4.webp",
+    "assets/r1395/021-cyborg-chairman-bio-bootloader/atk_down6.webp",
+    "assets/r1395/021-cyborg-chairman-bio-bootloader/atk_side6.webp",
+    "assets/r1395/021-cyborg-chairman-bio-bootloader/atk_up6.webp",
+    "assets/r1395/021-cyborg-chairman-bio-bootloader/hit_side3.webp",
+    "assets/r1395/021-cyborg-chairman-bio-bootloader/idle_side4.webp",
+    "assets/r1395/021-cyborg-chairman-bio-bootloader/walk_down4.webp",
+    "assets/r1395/021-cyborg-chairman-bio-bootloader/walk_side6.webp",
+    "assets/r1395/021-cyborg-chairman-bio-bootloader/walk_up4.webp"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -14295,5 +14327,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "12538a67c81d3c83452b8d0e5bef504cdce0d0c081c659dd6a76d7b8f52d2f70"
+  "runtimeManifestSHA256": "b496415d7647ce715926758ea916103a0e6f3d08317f1582beb5f2fd4c6efb60"
 }

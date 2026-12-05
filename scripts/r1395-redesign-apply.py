@@ -187,6 +187,11 @@ MOBS = {
     '002': ('syringe-apparition', 'mb-ep1a10', 'ep1a09', '중독을 부르는 주사기 환영체'),  # r2(12-01 SW-2D-ALL-REMAIN)
     '003': ('lucifer-unmasked-first-angel', 'a11-boss', 'ep1a11', '루시퍼 · 가면 벗은 초천사'),  # R1392k(12-05): 사용자 GPT C1~C15(Claude 조립 r5), 부유
     '012': ('heartlight-stage-director', 'mb-ep1b05', 'ep1b05', '심장빛 무대감독'),  # R1392k(12-05): 사용자 GPT C1~C15(Claude 조립 r5)
+    # '019': ('white-suit-hotel-chairman', 'b08-boss', 'ep1b08', '백색 정장의 호텔 그룹 회장'),  # R1392o QA 8.31 미달(다크판타지 요소·대비·위협감 부족) → 옛 그림 유지, GPT 재주문
+    '021': ('cyborg-chairman-bio-bootloader', 'b09-boss', 'ep1b09', '사이보그 회장 · 생체 부트로더'),  # R1392o: 019 와 같은 인물, 등 거미 다리 4
+    '014': ('vault-ledger-watcher', 'mb-ep1b06', 'ep1b06', '금고 장부감시자'),  # R1392o: 맘몬 지역(사용자 12-05 GPT 파일 지시)
+    '015': ('mammon-boy-general-manager', 'b06b-boss', 'ep1b06b', '소년이 된 총지배인 · 맘몬'),  # R1392o: 맘몬 지역
+    '016': ('winter-forest-thorn-warden', 'mb-ep1b06b', 'ep1b06b', '겨울숲 가시파수'),  # R1392o: 맘몬 지역
     '007': ('leviathan-hotel-assistant-manager', 'b03-boss', 'ep1b03', '호텔 부매니저 · 레비아탄'),  # r3
     '008': ('cracked-comparison-afterimage', 'mb-ep1b03', 'ep1b03', '금이 간 비교잔영'),  # r2
     '009': ('beelzebub-head-chef', 'b04-boss', 'ep1b04', '최고급 호텔의 총주방장 · 탐식의 귀 베엘제붑'),  # r2
