@@ -10,6 +10,8 @@ const src=fs.readFileSync(CS+F,'utf8');
 ok(fs.existsSync(RT+F)&&fs.readFileSync(RT+F,'utf8')===src,'runtime-text 사본 같음');
 const dec=JSON.parse(fs.readFileSync(ROOT+'/r96/qa/r1389/scope-decision.json','utf8'));
 const want={};for(const m of dec.mobs)for(const k of m.kinds)want[k]=m.decision;
+// R1427: 같은 몹을 새 HF 3D 가 대신하면 켬에서 옛 3D 는 2D(그림 명령을 옛 모델이 먼저 가져가 새 모델이 안 나옴) — 대신하는 새 3D 가 켜지는지는 아래 ②에서 확인.
+const SUPERSEDED={'r1322c:judicialCore':'r1410:execCore'};for(const k in SUPERSEDED)if(want[k]==='3d')want[k]='2d';
 const TAGS=['r1312','r1315','r1316','r1317','r1322','r1322c','r1329','r1330','r1338','r1343','r1382'];
 
 function load({webdriver=false,search='',zone='ep1b03',layer='STORY',ls={},extra={}}={}){
@@ -31,6 +33,7 @@ function legacy(opt){const win={};const store=Object.assign({},opt.ls||{});const
 {const {D,M}=load({ls:{'storyworld.r1396.mob3d':'on'}});ok(M.on()===true,'키 on');
  let three=0;for(const [k,v] of Object.entries(want)){const [t,kid]=k.split(':');ok(D.use(t,kid,false)===(v==='3d'),'켬 '+k+'='+v);if(v==='3d')three++;}
  ok(three>=60,'3D 지정 종류 '+three);
+ for(const [o,n] of Object.entries(SUPERSEDED)){const [t,kid]=n.split(':');ok(D.use(t,kid,false)===true,'대신하는 새 3D 켬 '+n+' ← '+o);}
  ok(D.use('r1316','__none__',true)===false,'표 밖 종류는 원래 설정이 켜져 있어도 2D');
  ok(D.use('r1322c','sirenMor',true)===false&&D.use('r1322c','cyborgChairman',true)===false,'2D 보류(세이렌 모르·사이보그 회장) 2D');
  ok(D.use('r1315','glutton',false)===true,'탐식 보스 베엘제붑(7대죄) 3D');
