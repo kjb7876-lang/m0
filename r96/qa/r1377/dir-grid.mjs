@@ -8,12 +8,13 @@ const [out,z,id]=process.argv.slice(2);const b=await chromium.launch();
 {const nc=b.newContext.bind(b);b.newContext=async o=>{const c=await nc(o);c.setDefaultNavigationTimeout(240000);if(process.env.SPOOF)await c.addInitScript(()=>{Object.defineProperty(Navigator.prototype,'webdriver',{get:()=>false});});return c;};}
 const {p}=await boot(b,{vp:{width:1280,height:720},init:{'storyworld.r619.videopause':'{"on":false}','storyworld.r1036.entryvideo':'{"on":false}','storyworld.r309.opening':'{"on":false}','storyworld.r372.rootgate':'{"on":false}',...(process.env.NO3D?{'storyworld.r1330.sin7':'off','storyworld.r1322c.boss3d':'off'}:{})}});
 await go(p,z);await skip(p);
+if(process.env.HPR)await p.evaluate(v=>{window.__HPR=v;},+process.env.HPR);
 if(process.env.CENTER)await p.evaluate(()=>{window.__CENTER=1;});
 if(process.env.CLEAN)await p.evaluate(()=>{window.__CLEAN=1;});
 if(process.env.OFF1377)await p.evaluate(()=>{window.__STORYWORLD_MOB_DIR_ART_R1377__.set({on:false});});
 await p.addStyleTag({content:'body>*:not(canvas):not(#game):not(.game){visibility:hidden!important} canvas{visibility:visible!important}'}).catch(()=>{});
 const ok=await p.evaluate(id=>{const e=room.enemies.find(q=>q.nativeId===id);if(!e)return 'no enemy';for(const q of room.enemies)if(q!==e)q.hp=0;
- player.hp=player.maxHp=1e9;player.invincible=1e9;player.visible=false;e.hp=e.maxHp=1e8;e.engaged=true;e.spawnState='active';try{e.hideName=true;e.nameplate=false;}catch(_){}
+ player.hp=player.maxHp=1e9;player.invincible=1e9;player.visible=false;e.maxHp=1e8;e.hp=1e8*(window.__HPR||1);e.engaged=true;e.spawnState='active';try{e.hideName=true;e.nameplate=false;}catch(_){}
  const OFFOF=(hx,hy,d)=>{const P0=project(hx,hy),PX=project(hx+1,hy),PY=project(hx,hy+1),ax=PX.x-P0.x,ay=PX.y-P0.y,bx=PY.x-P0.x,by=PY.y-P0.y,det=ax*by-ay*bx;
   const [sx,sy]={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[d];const wx=(by*sx-bx*sy)/det,wy=(-ay*sx+ax*sy)/det,m=Math.hypot(wx,wy)||1;return [wx/m*2.6,wy/m*2.6];};
  // 영웅·보스 자리 모두 막힘 없는 바닥 고르기(벽에 밀려 옆으로 새지 않게)
