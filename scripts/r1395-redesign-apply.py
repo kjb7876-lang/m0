@@ -346,6 +346,8 @@ def check(im, n, fl=False):
 # 5차(09:30Z) 173 174 176 179 060 062 064 068 · 6차(12:19Z) 052 063 069 070 071 072 073 079 · 7차(13:13Z) 083 085 086 091 092 096
 # 8차(14:04Z) 099 100 · 9차(15:03Z) 107 · 10차(16:15Z) 116 119 · 그 전(04:30~06:00Z) 121 124 131 132 139 140 142 144 146 150 154 159 161 162 166 170
 # 옆 대기가 낮고 넓은 땅 몹(슬라임·늑대 r2): 대기를 몸 키 기준(vis)에 넣으면 중앙값이 옆모습 키로 떨어져 표가 무너짐(088 보류와 같은 까닭) → 걷기만으로 vis
+# R1392m: 보스 단계 1 이상에 쓰는 '흰 날개가 검게 물든' 시트 폴더(scripts/r1392m-lucifer-dark.py 가 R1239 칠하기로 만듦, mob-dir-art-r1377 phaseDark)
+PHASE_DARK = {'003': 'assets/r1392m/lucifer-dark/'}
 STAND_WALK_ONLY = {'099', '100', '085'}
 QA_OFF = set()  # 12-01 13:05Z 사용자 '8.7이상이면 개선적용' → 002 8.95·007 8.90·026 8.90(옛 8.85)·009 8.85·017 8.80(옛과 동점)·008 8.80·030 8.75 적용. 013 8.65 → mammon_gold 이미지 처리 개선 뒤 재심사(011 9.05·025 9.00 은 R1395u)
 # 게임 화면에서 몸이 작게 읽히는 몹(QA): 표 vis 를 줄여 화면 크기를 키운다(176 시간수문장 44: QA 11-30 '다른 수문장의 약 2/3' → ×1.18)
@@ -370,6 +372,7 @@ def main():
         M = {'name': name, 'r1395': num, 'full': 1, 'anyRef': 1, 'idle': [], 'block': [], 'cell': CELL, 'foot': FOOT, 'cx': CX, 'sheets': {}}; stand = []
         if num in GAME: M['game'] = GAME[num]
         elif '046' <= num <= '120': M['game'] = re.sub(r'\s*\d+$', '', name)  # B 묶음: 같은 지역 같은 nativeId 에 '유리 망령'·'분노의 사냥개'·'태엽 수집자' 등이 섞여 있음(11-29 census 17곳) → 이름 줄기로만
+        if num in PHASE_DARK: M['phaseDark'] = PHASE_DARK[num]
         if num in OWN: M['own'] = 1  # R1408 같은 지역 이름 맞춤으로 다른 엔진 id 에 번지지 않게(제 id 에만)
         for key, n in {**NEED, **{k: int(NAME.search(os.path.basename(sheets[k])).group(4)) for k in OPT if k in sheets}}.items():  # 선택 시트는 파일 이름의 칸 수(R1377 B25 hit_side4)
             p = sheets[key]; im = Image.open(p).convert('RGBA')

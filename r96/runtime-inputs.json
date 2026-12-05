@@ -13220,7 +13220,16 @@
     "assets/r1392/23-heretic-pastor-rian/walk_down4.webp",
     "assets/r1392/23-heretic-pastor-rian/walk_side6.webp",
     "assets/r1392/23-heretic-pastor-rian/walk_up4.webp",
-    "assets/r1426/c104-boss-cult-leader.glb"
+    "assets/r1426/c104-boss-cult-leader.glb",
+    "assets/r1392m/lucifer-dark/atk_down6.webp",
+    "assets/r1392m/lucifer-dark/atk_side6.webp",
+    "assets/r1392m/lucifer-dark/atk_up6.webp",
+    "assets/r1392m/lucifer-dark/hit_side3.webp",
+    "assets/r1392m/lucifer-dark/idle_side4.webp",
+    "assets/r1392m/lucifer-dark/walk_down4.webp",
+    "assets/r1392m/lucifer-dark/walk_side6.webp",
+    "assets/r1392m/lucifer-dark/walk_up4.webp",
+    "assets/r1427/c106-mid-exec-core.glb"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -14295,5 +14304,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "12538a67c81d3c83452b8d0e5bef504cdce0d0c081c659dd6a76d7b8f52d2f70"
+  "runtimeManifestSHA256": "b2dc89737a3900a980081326b253021e3dbdf0c3e11385f90c93d4b46d99cc3b"
 }
