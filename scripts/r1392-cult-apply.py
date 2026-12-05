@@ -69,6 +69,8 @@ def norm_walk(im, tol=.05):
     med = sorted(bs)[n // 2]; ks = [1 if not b or abs(b / med - 1) <= tol else max(.85, min(1.15, med / b)) for b in bs]
     return rescale(range(n), ks)(im)
 
+# R1392j: 교주 25 는 R1376(끝까지 한 인물·체력 따라 색만 짙어짐) — 형태 경계(bosses-r104 cultLeader 76/50/25%)마다 같은 시트를 한 단계씩 어둡게(mob-dir-art-r1377 darkBy)
+EXTRA = {'R139225': {'darkBy': [.76, .5, .25]}}
 FLOAT = {'04', '06', '08', '10', '13', '17', '20', '21'}  # R1392g: 08 Dots r3 부유 하단 452
 FIX = {}
 for _n in ('01', '02', '12', '16'):
@@ -130,7 +132,7 @@ def build(by, mobs, tag, adir, flt, fix, apply, out, report):
         slug, nid, zone, name, game = mobs[num]; R = report[tag + num] = {'name': name, 'key': f'{nid}@{zone}', 'errors': [], 'sheets': {}}
         miss = [k for k in NEED if k not in sheets]
         if miss: R['errors'].append('시트 없음 ' + ','.join(miss)); continue
-        M = {'name': name, 'game': game, tag.lower(): num, **({'float': 1} if num in flt else {}), 'full': 1, 'anyRef': 1, 'idle': [], 'block': [], 'cell': CELL, 'foot': FOOT, 'cx': CX, 'sheets': {}}; stand = []
+        M = {'name': name, 'game': game, tag.lower(): num, **({'float': 1} if num in flt else {}), **EXTRA.get(tag + num, {}), 'full': 1, 'anyRef': 1, 'idle': [], 'block': [], 'cell': CELL, 'foot': FOOT, 'cx': CX, 'sheets': {}}; stand = []
         for key in [*NEED, *[k for k in OPT if k in sheets]]:
             p, n = sheets[key]; im = Image.open(p).convert('RGBA')
             if (num, key) in fix: im = fix[(num, key)](im)
