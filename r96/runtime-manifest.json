@@ -20088,6 +20088,46 @@
       "sha256": "bfce516051440dddf81a9cd96159136e20fffc3da882639bbc1ccd54f44cfaec"
     },
     {
+      "path": "assets/r1392/22-machine-trial-executor-core/atk_down6.webp",
+      "bytes": 297694,
+      "sha256": "13d5a34e65a23b0e010ca7ceeccf29f16b2853b7f511e95b0b251d6bdd1a915a"
+    },
+    {
+      "path": "assets/r1392/22-machine-trial-executor-core/atk_side6.webp",
+      "bytes": 303540,
+      "sha256": "93b9e2df981c3f0cde4c12656565175746bf70c77ce9031318e640c68b33ca0a"
+    },
+    {
+      "path": "assets/r1392/22-machine-trial-executor-core/atk_up6.webp",
+      "bytes": 330860,
+      "sha256": "da5e81e77f9ac67122827fd3f358c9fd820c1013efed69c83f2b43e8cee9c68a"
+    },
+    {
+      "path": "assets/r1392/22-machine-trial-executor-core/hit_side3.webp",
+      "bytes": 105660,
+      "sha256": "8d4673da062a5e824b2d02b0ce086dc6afef6361e54a2a3c405c6e445e8ddadf"
+    },
+    {
+      "path": "assets/r1392/22-machine-trial-executor-core/idle_side4.webp",
+      "bytes": 185998,
+      "sha256": "d3006daaa5404c33e356cb5e3e181671acda7a515e8f6dd0305188682778b591"
+    },
+    {
+      "path": "assets/r1392/22-machine-trial-executor-core/walk_down4.webp",
+      "bytes": 244028,
+      "sha256": "f838e3843338d1a7203737ea480bc399c896092d872304f2325d3b8c1a14c1c4"
+    },
+    {
+      "path": "assets/r1392/22-machine-trial-executor-core/walk_side6.webp",
+      "bytes": 319006,
+      "sha256": "9598b001254199f339e7564bceefd496d4cfea670e30b872ca5a75a472ec8ed0"
+    },
+    {
+      "path": "assets/r1392/22-machine-trial-executor-core/walk_up4.webp",
+      "bytes": 235496,
+      "sha256": "7b353da608ec870a79d0f4873e00183333642c956aa12e81dab1164ff0504ebe"
+    },
+    {
       "path": "assets/r1392/24-heretic-pastor-baekion/atk_down6.webp",
       "bytes": 187174,
       "sha256": "233f21261cecf04144183778182023adf080a2c45f1ea0f02f55fddcdb841ece"
@@ -20788,6 +20828,46 @@
       "sha256": "b5d43a8954978b0a69376ea0ac5c650a32ce957a27265f278b474be76ee0271c"
     },
     {
+      "path": "assets/r1395/003-lucifer-unmasked-first-angel/atk_down6.webp",
+      "bytes": 424968,
+      "sha256": "af67f9368f6fd6011f2d71fd415710edf2e077b374dddc1403a42297b750130f"
+    },
+    {
+      "path": "assets/r1395/003-lucifer-unmasked-first-angel/atk_side6.webp",
+      "bytes": 334150,
+      "sha256": "fe4798003304bdd43b30099ca70a85ed005d4b2525cf6f0959e79c14c78c24c5"
+    },
+    {
+      "path": "assets/r1395/003-lucifer-unmasked-first-angel/atk_up6.webp",
+      "bytes": 375528,
+      "sha256": "909deb8865b592fac928eaa20fc0545e6eff8119034ab768e3c5f5ab629d1f1b"
+    },
+    {
+      "path": "assets/r1395/003-lucifer-unmasked-first-angel/hit_side3.webp",
+      "bytes": 142582,
+      "sha256": "bb9dde729b900d470ee612f74c266b1fc08aa59e1cf5e9da4ad3e290efc43ac1"
+    },
+    {
+      "path": "assets/r1395/003-lucifer-unmasked-first-angel/idle_side4.webp",
+      "bytes": 199380,
+      "sha256": "ba57648fc8b25770d77cf406d22048eee0d41ba181491a0eb2b0165ad459b3e1"
+    },
+    {
+      "path": "assets/r1395/003-lucifer-unmasked-first-angel/walk_down4.webp",
+      "bytes": 295802,
+      "sha256": "67078206c48207e53f6892c3c7c45d11f7017b00d81112cd36abef5db6166818"
+    },
+    {
+      "path": "assets/r1395/003-lucifer-unmasked-first-angel/walk_side6.webp",
+      "bytes": 331298,
+      "sha256": "ae1c117133529286f87ce5af96560f1c7eb5872a55535ecf5a846327d9dc3e50"
+    },
+    {
+      "path": "assets/r1395/003-lucifer-unmasked-first-angel/walk_up4.webp",
+      "bytes": 297882,
+      "sha256": "5c46bb94a3d3b4e98fb02e76489ca7f73a43aec46430da12f368a090b3ee913b"
+    },
+    {
       "path": "assets/r1395/004-echo-of-pride-gate72/atk_down6.webp",
       "bytes": 222224,
       "sha256": "a547bf0ed8e6ceb82111e56b8a6447ae598845480e25f0b396d41e866aebd728"
@@ -21026,6 +21106,46 @@
       "path": "assets/r1395/011-seoyun-red-heels/walk_up4.webp",
       "bytes": 84696,
       "sha256": "41532117dbe77baadbf2b43e06c57ab191e4bc5d3c62ef04e4d417c7f20c9a67"
+    },
+    {
+      "path": "assets/r1395/012-heartlight-stage-director/atk_down6.webp",
+      "bytes": 297914,
+      "sha256": "f3fae0a9ce1eab07c9bd9e20654d2cbf36f066405477e5901246860313b1a754"
+    },
+    {
+      "path": "assets/r1395/012-heartlight-stage-director/atk_side6.webp",
+      "bytes": 274760,
+      "sha256": "9ed47d3ecf5129f353df2fa3488c6748b96fe6f65ce3720c512597ce67b4b612"
+    },
+    {
+      "path": "assets/r1395/012-heartlight-stage-director/atk_up6.webp",
+      "bytes": 272206,
+      "sha256": "aec6e918ff2c81e711262bef9e25868b45462f644b4e5d62804ebf907b3e80f7"
+    },
+    {
+      "path": "assets/r1395/012-heartlight-stage-director/hit_side3.webp",
+      "bytes": 129300,
+      "sha256": "9ac419a65e8fe8b4f66fac2073ea9ca359b7f8d4b152bfb254aa5e8fa5b8e137"
+    },
+    {
+      "path": "assets/r1395/012-heartlight-stage-director/idle_side4.webp",
+      "bytes": 169406,
+      "sha256": "7e7d77d80e6bb2edbb069ef0cb78572dfc31353c4e87849aea35e19de632e097"
+    },
+    {
+      "path": "assets/r1395/012-heartlight-stage-director/walk_down4.webp",
+      "bytes": 209532,
+      "sha256": "adac955d6e2041a568672f1fb92686840d31ca833d5f693d056044a2ee65fd43"
+    },
+    {
+      "path": "assets/r1395/012-heartlight-stage-director/walk_side6.webp",
+      "bytes": 291900,
+      "sha256": "bef4792b10af2171bb43836db095c9a88a408c637011bb590c2f69c0c6555440"
+    },
+    {
+      "path": "assets/r1395/012-heartlight-stage-director/walk_up4.webp",
+      "bytes": 174428,
+      "sha256": "29ef60b02e422e4978357aa655ea7631fa20395670e8c1738cd6fdc9629b703d"
     },
     {
       "path": "assets/r1395/013-mammon-adult-general-manager/atk_down6.webp",
@@ -68224,13 +68344,13 @@
     },
     {
       "path": "mob-2d-r1392-data.js",
-      "bytes": 25067,
-      "sha256": "d0e2ab1c0184dd6fa7bbc0ebffb11da0b2762de5d7fdaa924c184a48a80fca7c"
+      "bytes": 26191,
+      "sha256": "518b233961813fc975c223dd16524181e4e9e013777090affcb071fe9d71b17d"
     },
     {
       "path": "mob-2d-r1395-data.js",
-      "bytes": 161388,
-      "sha256": "011a75a80d837a9492ad10e9f12f24ce24c1c5c91be10e3d94f0bb3a3f6cf2d4"
+      "bytes": 163598,
+      "sha256": "88480381cf440d7d172c6d832108b4981e6d19be50b571b455c2f14aa6d43059"
     },
     {
       "path": "mob-3d-death-r1336.js",
@@ -69888,8 +70008,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 13977,
-  "totalBytes": 1843060800,
+  "fileCount": 14001,
+  "totalBytes": 1849307452,
   "webHTMLSha256": "002748b15677bd8a84529e3df06efb5def0e7f1ce84a8b7b973429157f0b32d4",
   "largest": [
     {
