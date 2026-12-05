@@ -38,6 +38,7 @@ MOBS = {
     '20': ('machine-trial-connector', 'c106-e2', 'cult06', '기계재판 연결자', '기계재판 연결자'),
     '21': ('guilt-compression-crystal', 'c106-e3', 'cult06', '죄책감 압축결정', '죄책감 압축결정'),
     '24': ('heretic-pastor-baekion', 'c103-boss', 'cult03', '이단의목사 백이온', '이단의목사 백이온'),  # R1392i(12-03): Dots r2(정면 12-03·옆뒤 12-01), QA 8.76 — 문턱 8.7(사용자 12-01)
+    '22': ('machine-trial-executor-core', 'c106-mid', 'cult06', '기계재판 집행핵', '기계재판 집행핵'),  # R1392k(12-05): 사용자 GPT 4종 C1~C15(Claude 조립 r5), 부유 바닥 452
     '25': ('pride-cyborg-hierarch', 'c104-boss', 'cult04', '교만의 사이보그 교주', '교만의 사이보그 교주'),  # R1392j(12-05): Dots 대신 사용자 GPT 이미지 C1~C15(Claude 조립 r3), R1376 한 인물·색만 짙어짐
 }
 
@@ -71,7 +72,7 @@ def norm_walk(im, tol=.05):
 
 # R1392j: 교주 25 는 R1376(끝까지 한 인물·체력 따라 색만 짙어짐) — 형태 경계(bosses-r104 cultLeader 76/50/25%)마다 같은 시트를 한 단계씩 어둡게(mob-dir-art-r1377 darkBy)
 EXTRA = {'R139225': {'darkBy': [.76, .5, .25]}}
-FLOAT = {'04', '06', '08', '10', '13', '17', '20', '21'}  # R1392g: 08 Dots r3 부유 하단 452
+FLOAT = {'04', '06', '08', '10', '13', '17', '20', '21', '22'}  # R1392g: 08 Dots r3 부유 하단 452
 FIX = {}
 for _n in ('01', '02', '12', '16'):
     for _k in ('walk_side', 'walk_up', 'walk_down'): FIX[(_n, _k)] = norm_walk
