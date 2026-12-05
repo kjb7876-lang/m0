@@ -21438,6 +21438,46 @@
       "sha256": "a98120b19a70b74bed10f578ce0debb6429ec1b87dfb4466c34b1777dcaeca13"
     },
     {
+      "path": "assets/r1395/019-white-suit-hotel-chairman/atk_down6.webp",
+      "bytes": 169624,
+      "sha256": "b97a1b008e413dbfccac08ea82547ee5e4da0d292393c77aec6c70877afe6d7b"
+    },
+    {
+      "path": "assets/r1395/019-white-suit-hotel-chairman/atk_side6.webp",
+      "bytes": 228632,
+      "sha256": "048c0796180d2c5492380ec25448e135a52a9c7fc2a40ce218ebd62f3043a610"
+    },
+    {
+      "path": "assets/r1395/019-white-suit-hotel-chairman/atk_up6.webp",
+      "bytes": 158708,
+      "sha256": "c7b5f935d3255b775b53a404c3a2743c51202654f287ef7b37f3aff352ccbdc4"
+    },
+    {
+      "path": "assets/r1395/019-white-suit-hotel-chairman/hit_side3.webp",
+      "bytes": 98930,
+      "sha256": "c4d17d83cf81e778db0a7f8417d885db4c40b49c3dbad81ac89a905b8df2be7c"
+    },
+    {
+      "path": "assets/r1395/019-white-suit-hotel-chairman/idle_side4.webp",
+      "bytes": 86728,
+      "sha256": "e79c99d0e5aa9db698c5b26714401595f636b6de77280cd2ad868634c5ba460c"
+    },
+    {
+      "path": "assets/r1395/019-white-suit-hotel-chairman/walk_down4.webp",
+      "bytes": 99972,
+      "sha256": "fe74c66ea8d5b2f23ccacb420332c7ff88665f819bf7635c0796c380d8f1f8d8"
+    },
+    {
+      "path": "assets/r1395/019-white-suit-hotel-chairman/walk_side6.webp",
+      "bytes": 190964,
+      "sha256": "596da34a0992882abc37f49776e0eef88210eeff196157020b39c8d8815b9c56"
+    },
+    {
+      "path": "assets/r1395/019-white-suit-hotel-chairman/walk_up4.webp",
+      "bytes": 103660,
+      "sha256": "0fa16deec60f0637e55c04fd8775ba0e4143152ffa6bc25aea0a9ad1f6094e30"
+    },
+    {
       "path": "assets/r1395/020-black-mage-corpse-warden/atk_down6.webp",
       "bytes": 239514,
       "sha256": "8a294b1a43bcb8d7656f7eb52e600103550356e57ab9ff5f4f5875f3134e45bd"
@@ -68599,8 +68639,8 @@
     },
     {
       "path": "mob-2d-r1395-data.js",
-      "bytes": 167996,
-      "sha256": "cb228abc539a7b65e2ef07ebf028aedc05a12b897ad89e851426d86ff6458788"
+      "bytes": 169086,
+      "sha256": "abca37133bc351d127eb692f7ae9646329118ce0c732b59117fae198918b35b5"
     },
     {
       "path": "mob-3d-death-r1336.js",
@@ -70258,8 +70298,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 14051,
-  "totalBytes": 1864065004,
+  "fileCount": 14059,
+  "totalBytes": 1865203312,
   "webHTMLSha256": "002748b15677bd8a84529e3df06efb5def0e7f1ce84a8b7b973429157f0b32d4",
   "largest": [
     {
