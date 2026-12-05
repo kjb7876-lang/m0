@@ -126,15 +126,16 @@ function place(e,s,D,c,S,f,sg,cmds,st0){let im=img(S.path);if(!im){stats.waiting
  if(Array.isArray(D.darkBy)){const k=DARK_K[formOf(e,D.darkBy)];if(k<1)im=darkImg(im,S.path,k)||im;}
  /* R1392m: 표 phaseDark='<폴더>/' 면 보스 단계(e.phase) 1 이상(루시퍼 가면 공개·거짓 빛 붕괴)에 같은 이름의 '흰 날개가 검게 물든' 시트로 —
     옛 그림 R1239 darkFor(masks-r1239.js) 와 같은 규칙을 새 시트에. 칸·발 자리 같음, 아직 안 읽혔으면 1단계 시트 그대로 */
- if(D.phaseDark&&Number(e.phase)>=1){const di=img(D.phaseDark+String(S.path).slice(String(S.path).lastIndexOf('/')+1));if(di){im=di;stats.phaseDark=(stats.phaseDark||0)+1;}}
+ let ip=S.path;/* R1392n: 실제로 그린 시트 경로 — 그리기 명령·죽음 연출(keepLook→R462)이 같은 판을 쓰게(밝은 경로가 남아 죽을 때 흰 날개로 돌아가던 것) */
+ if(D.phaseDark&&Number(e.phase)>=1){const dp=D.phaseDark+String(S.path).slice(String(S.path).lastIndexOf('/')+1),di=img(dp);if(di){im=di;ip=dp;stats.phaseDark=(stats.phaseDark||0)+1;}}
  const G=project(e.x,e.y),u=unitAt(e.x,e.y),R=s.ref;if(!u||!G)return false;
  const vis=R.visU*u,kk=vis/(S.vis||D.vis),foot=G.y+R.footU*u,cx=G.x+R.cxU*u*sg,cell=D.cell,w=cell*kk,x0=cx-sg*D.cx*kk;
  /* 칸마다 실제 몸 아래 끝(표 feet)을 대기 발 줄에 — Dots 칸끼리 발이 12~15px 오르내리던 것(R1377b QA) */const fr=Array.isArray(S.feet)?Number(S.feet[f]):NaN,y0=foot-(fr>0&&fr<=cell?fr:D.foot)*kk;
  if(![kk,x0,y0,w].every(Number.isFinite)||kk<=0)return false;
  for(let i=cmds.length-1;i>=st0;i--){const k=cmds[i];if(k!==c&&k?.kind==='image'&&k.r620Ghost&&k.owner?.kind==='enemy')cmds.splice(i,1);}
- c.points=[[x0,y0],[x0+sg*w,y0],[x0+sg*w,y0+w],[x0,y0+w]];c.image=im;c.sourcePath=S.path;c.imageSize=[cell*S.n,cell];c.sourceRect=[f*cell,0,cell,cell];c.r1377=true;
+ c.points=[[x0,y0],[x0+sg*w,y0],[x0+sg*w,y0+w],[x0,y0+w]];c.image=im;c.sourcePath=ip;c.imageSize=[cell*S.n,cell];c.sourceRect=[f*cell,0,cell,cell];c.r1377=true;
  /* 뒤 단계(R1229 발록 크기 고정)가 이 칸을 몸으로 알아보고 한 배율로 맞추게 몸 키·발 자리를 남긴다 */c.r1377Vis=vis;c.r1377Foot=[cx,foot];
- /* R1416: 죽음 연출(R462)이 이 칸을 그대로 쓰게 지금 그린 새 그림 칸을 남긴다(발 기준점·몸 키·좌우 포함) */try{keepLook(e,S.path,[f*cell,0,cell,cell],[D.cx,fr>0&&fr<=cell?fr:D.foot],S.vis||D.vis,vis,sg<0,c,cell);}catch(_){}
+ /* R1416: 죽음 연출(R462)이 이 칸을 그대로 쓰게 지금 그린 새 그림 칸을 남긴다(발 기준점·몸 키·좌우 포함) */try{keepLook(e,ip,[f*cell,0,cell,cell],[D.cx,fr>0&&fr<=cell?fr:D.foot],S.vis||D.vis,vis,sg<0,c,cell);}catch(_){}
  stats.swapped++;return true;}
 // R1416(사용자 2026-12-02 "몹들죽을때예전몹그림안나오게"): 몹마다 마지막으로 그린 새 그림 칸. R462 재 소멸이 이걸 먼저 쓴다(옛 엔진 그림·옛 Dots 죽음 시트 대신).
 const LOOKS=new Map();
