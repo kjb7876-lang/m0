@@ -21258,6 +21258,126 @@
       "sha256": "ffeb272b185b01921fd949ea188c97976fca033eb2e6afd9c9712819b7ac237d"
     },
     {
+      "path": "assets/r1395/014-vault-ledger-watcher/atk_down6.webp",
+      "bytes": 275858,
+      "sha256": "e2a143c39aae50ee0c01ec4d15fbbfa7e3d2c13aeb2e54df8561d959c7658333"
+    },
+    {
+      "path": "assets/r1395/014-vault-ledger-watcher/atk_side6.webp",
+      "bytes": 304450,
+      "sha256": "bbdb4bdc4ee50bfa1433faffe6c720e573ae8f96106aeec9348ab8604c4c47e0"
+    },
+    {
+      "path": "assets/r1395/014-vault-ledger-watcher/atk_up6.webp",
+      "bytes": 225986,
+      "sha256": "79155590176712394336c4266e42e4ca1fa7bbc58a2de251ab23681b16a2781a"
+    },
+    {
+      "path": "assets/r1395/014-vault-ledger-watcher/hit_side3.webp",
+      "bytes": 165320,
+      "sha256": "3a83dc7b566b67f3b9027068148d7e9c7c52ba2cea7f74e14dad90ea8f6974d8"
+    },
+    {
+      "path": "assets/r1395/014-vault-ledger-watcher/idle_side4.webp",
+      "bytes": 190810,
+      "sha256": "76efa9c025d803be2b6da53474b2f7a273358a20b43ce0fe8e88054318d5c9b6"
+    },
+    {
+      "path": "assets/r1395/014-vault-ledger-watcher/walk_down4.webp",
+      "bytes": 160396,
+      "sha256": "9692b9ff5c7e139af8cdc5b57f79f38c3dfc3e13d2cae5d31279b671c21316d8"
+    },
+    {
+      "path": "assets/r1395/014-vault-ledger-watcher/walk_side6.webp",
+      "bytes": 294990,
+      "sha256": "187812359739fd3fba18da2ec20e6d91e69317b8f4e592ecb8b875b78e20446a"
+    },
+    {
+      "path": "assets/r1395/014-vault-ledger-watcher/walk_up4.webp",
+      "bytes": 158314,
+      "sha256": "9ada7f0f1dcf513d6df852f9da7b3a058fddfd54d76d0537ae708381b47e2d56"
+    },
+    {
+      "path": "assets/r1395/015-mammon-boy-general-manager/atk_down6.webp",
+      "bytes": 261050,
+      "sha256": "431b73be34d423ebc34dc6e8662a74309b1023fbbc383a0f4df46c59a5976ff6"
+    },
+    {
+      "path": "assets/r1395/015-mammon-boy-general-manager/atk_side6.webp",
+      "bytes": 296018,
+      "sha256": "c9a2aa1e72fb87039607593add1842cb5945d7192554a7bea52a002faadfcb03"
+    },
+    {
+      "path": "assets/r1395/015-mammon-boy-general-manager/atk_up6.webp",
+      "bytes": 264242,
+      "sha256": "889400648efbdfbcde4ffbaa89d424394d0ebc962f6d520789e6e5b49f157d8a"
+    },
+    {
+      "path": "assets/r1395/015-mammon-boy-general-manager/hit_side3.webp",
+      "bytes": 139994,
+      "sha256": "2e55f5a20bee74cda4544ebf9b883d25f4158630fdf27b593264e8480d677bab"
+    },
+    {
+      "path": "assets/r1395/015-mammon-boy-general-manager/idle_side4.webp",
+      "bytes": 160032,
+      "sha256": "871dc13a524642017fdd7daeaa5ce2ce3ef7ced0288da13e99759508de47ec09"
+    },
+    {
+      "path": "assets/r1395/015-mammon-boy-general-manager/walk_down4.webp",
+      "bytes": 157600,
+      "sha256": "4b560b746bb9c14ce292f3e6b4001977e4590100e9156e95227ac2c6df332e90"
+    },
+    {
+      "path": "assets/r1395/015-mammon-boy-general-manager/walk_side6.webp",
+      "bytes": 261532,
+      "sha256": "a6f849f0410eb79058731d00bbe39bba933d57d83eb058bba07ef1fe7fa9cf38"
+    },
+    {
+      "path": "assets/r1395/015-mammon-boy-general-manager/walk_up4.webp",
+      "bytes": 155756,
+      "sha256": "4535ed7801e118c2e788072f5695025fccef2c2b6e0e16af0e59e05d77292018"
+    },
+    {
+      "path": "assets/r1395/016-winter-forest-thorn-warden/atk_down6.webp",
+      "bytes": 393998,
+      "sha256": "eaf3c283791b3b98e3cc080be6d59e6a52f7a6727e0149a882d89467159708b5"
+    },
+    {
+      "path": "assets/r1395/016-winter-forest-thorn-warden/atk_side6.webp",
+      "bytes": 460508,
+      "sha256": "514e3d6eeef7f3c06fb764bff74f0b685450885bf9403c26df10ccd18cf1a8e2"
+    },
+    {
+      "path": "assets/r1395/016-winter-forest-thorn-warden/atk_up6.webp",
+      "bytes": 362094,
+      "sha256": "f9798a2777f216eca2aa072c439d7e1a4c91cca6109f066fc830da2ad7b4cbcd"
+    },
+    {
+      "path": "assets/r1395/016-winter-forest-thorn-warden/hit_side3.webp",
+      "bytes": 210000,
+      "sha256": "3b04eb29704e6ab98dbfd50bf35aa15968d8ff4db635c569bd5cf08bd8afc728"
+    },
+    {
+      "path": "assets/r1395/016-winter-forest-thorn-warden/idle_side4.webp",
+      "bytes": 290002,
+      "sha256": "8f664c95434cf9cca6b3364a07a5ffb64bfa2b7016ea47b9fe67fb7ffbbb753c"
+    },
+    {
+      "path": "assets/r1395/016-winter-forest-thorn-warden/walk_down4.webp",
+      "bytes": 257004,
+      "sha256": "63853d6bba2c27fef678f0e95417ff94b32217fbcc21b39fb12207c5a868f60c"
+    },
+    {
+      "path": "assets/r1395/016-winter-forest-thorn-warden/walk_side6.webp",
+      "bytes": 408964,
+      "sha256": "23be097e86e08c4a59171fff30727d9ff69b2c68658f6f2b44a19aae9f4a670a"
+    },
+    {
+      "path": "assets/r1395/016-winter-forest-thorn-warden/walk_up4.webp",
+      "bytes": 231338,
+      "sha256": "97c7b918141a00bd84767179022da01ff815a5e0d92330f75aa0abbfede69568"
+    },
+    {
       "path": "assets/r1395/017-wrath-janitor/atk_down6.webp",
       "bytes": 219152,
       "sha256": "85e70640ddd0922b89d1705f475b6cde455fc185de4555b85b2a47e9672bfd9f"
@@ -21346,6 +21466,46 @@
       "path": "assets/r1395/020-black-mage-corpse-warden/walk_up4.webp",
       "bytes": 122880,
       "sha256": "68f736fac992de8d7c36396571785723c39935482921acccaab0cb0159b7248d"
+    },
+    {
+      "path": "assets/r1395/021-cyborg-chairman-bio-bootloader/atk_down6.webp",
+      "bytes": 301342,
+      "sha256": "f035d92162c296fb347105d8cbaa2f2ffe6880f3c800359777eba107ecdc58f8"
+    },
+    {
+      "path": "assets/r1395/021-cyborg-chairman-bio-bootloader/atk_side6.webp",
+      "bytes": 338446,
+      "sha256": "b4f69116d49388e895625d7e01dfc7702cba2c8fb8c6376ef62538a89a61b1bc"
+    },
+    {
+      "path": "assets/r1395/021-cyborg-chairman-bio-bootloader/atk_up6.webp",
+      "bytes": 320286,
+      "sha256": "9185609ab9a09dc60b4957839e799b5138dc4a068378cb20d0a2cc33c74846d5"
+    },
+    {
+      "path": "assets/r1395/021-cyborg-chairman-bio-bootloader/hit_side3.webp",
+      "bytes": 160138,
+      "sha256": "e688f44979ba8d5857389e06c5dfb21b5bda07bfe3f3498cea4d89572c479fb5"
+    },
+    {
+      "path": "assets/r1395/021-cyborg-chairman-bio-bootloader/idle_side4.webp",
+      "bytes": 183508,
+      "sha256": "224ada5d2cf9f5a3d572d8bdfefa2097730e2ea71889c9935f0b843cc3db5088"
+    },
+    {
+      "path": "assets/r1395/021-cyborg-chairman-bio-bootloader/walk_down4.webp",
+      "bytes": 198282,
+      "sha256": "b2c09c6373085ba04e51689bc7decbd6cea7db2838e81915ed7fdb911480cded"
+    },
+    {
+      "path": "assets/r1395/021-cyborg-chairman-bio-bootloader/walk_side6.webp",
+      "bytes": 308744,
+      "sha256": "b3ed5da8c703b3200ffa393dd661e0b441cac5cd46ebbf606f9356d89ae1ee17"
+    },
+    {
+      "path": "assets/r1395/021-cyborg-chairman-bio-bootloader/walk_up4.webp",
+      "bytes": 202116,
+      "sha256": "b026743adc801a395faff8179556af953b3270a962b337f5a79c0e90cafee38c"
     },
     {
       "path": "assets/r1395/022-bio-bootloader-core/atk_down6.webp",
@@ -68439,8 +68599,8 @@
     },
     {
       "path": "mob-2d-r1395-data.js",
-      "bytes": 163640,
-      "sha256": "e3f306261a253498ffa13f87494d86c81ed42c4eed487e46f7693279755f4eb7"
+      "bytes": 167996,
+      "sha256": "cb228abc539a7b65e2ef07ebf028aedc05a12b897ad89e851426d86ff6458788"
     },
     {
       "path": "mob-3d-death-r1336.js",
@@ -70098,8 +70258,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 14019,
-  "totalBytes": 1855961530,
+  "fileCount": 14051,
+  "totalBytes": 1864065004,
   "webHTMLSha256": "002748b15677bd8a84529e3df06efb5def0e7f1ce84a8b7b973429157f0b32d4",
   "largest": [
     {
