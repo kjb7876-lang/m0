@@ -117,7 +117,13 @@ function fitEngine(e,s,c){if(c.r1377||c.r1377Fit||!s.ref)return false;const v=ab
  const g=s.ref.visU*u/(mh*h),P=c.points,top=Math.min(P[0][1],P[1][1]),fy=top+h*mb,cx=(P[0][0]+P[1][0])/2,dy=G.y+s.ref.footU*u-fy;
  if(!Number.isFinite(g)||g<.4||g>2.5||!Number.isFinite(dy))return false;
  c.points=P.map(([x,y,...r])=>[cx+(x-cx)*g,fy+(y-fy)*g+dy,...r]);c.r1377Fit=true;stats.fit=(stats.fit||0)+1;return true;}
-function place(e,s,D,c,S,f,sg,cmds,st0){const im=img(S.path);if(!im){stats.waiting++;return false;}
+/* R1392j(R1376 '최종보스 교주는 끝까지 한 인물, 체력 따라 색만 짙어짐'): 표 darkBy=[형태 경계…] 면 같은 새 시트를 체력 형태마다 한 단계씩 어둡게 —
+   오프스크린 캔버스에 brightness·contrast 로 한 번 구워 둔다(게임 ctx.filter 는 쓰지 않음, Three 기록기 Legacy 함정) */
+const DARK=new Map(),DARK_K=[1,.86,.74,.62];
+function darkImg(im,path,k){const key=path+'|'+k;let v=DARK.get(key);if(v!==undefined)return v;v=null;try{const w=im.naturalWidth||im.width,h=im.naturalHeight||im.height;if(w>0&&h>0&&typeof document!=='undefined'){const cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d');x.filter='brightness('+k+') contrast(1.1) saturate(1.15)';x.drawImage(im,0,0);v=cv;}}catch(_){v=null;}DARK.set(key,v);return v;}
+function formOf(e,t){const r=e&&e.maxHp>0&&Number.isFinite(e.hp)?e.hp/e.maxHp:1;return r>t[0]?0:r>t[1]?1:r>t[2]?2:3;}
+function place(e,s,D,c,S,f,sg,cmds,st0){let im=img(S.path);if(!im){stats.waiting++;return false;}
+ if(Array.isArray(D.darkBy)){const k=DARK_K[formOf(e,D.darkBy)];if(k<1)im=darkImg(im,S.path,k)||im;}
  const G=project(e.x,e.y),u=unitAt(e.x,e.y),R=s.ref;if(!u||!G)return false;
  const vis=R.visU*u,kk=vis/(S.vis||D.vis),foot=G.y+R.footU*u,cx=G.x+R.cxU*u*sg,cell=D.cell,w=cell*kk,x0=cx-sg*D.cx*kk;
  /* 칸마다 실제 몸 아래 끝(표 feet)을 대기 발 줄에 — Dots 칸끼리 발이 12~15px 오르내리던 것(R1377b QA) */const fr=Array.isArray(S.feet)?Number(S.feet[f]):NaN,y0=foot-(fr>0&&fr<=cell?fr:D.foot)*kk;
