@@ -18,10 +18,10 @@
 (()=>{'use strict';
 if(window.__STORYWORLD_RENDER_LOD_R287__)return;
 const REV='R287-lod-1',KEY='storyworld.r287.lod';
-const CFG=Object.freeze({ring:4,prefetch:0,cap:400,capLow:120,propEvery:20,warmFrames:3,warmTimeout:900,propMarginFrac:.3,propMarginPx:160,texCap:320,texMaxPx:4096*4096,cacheBytes:24*1024*1024,cacheBytesLow:6*1024*1024,cacheCount:1024});
+const CFG=Object.freeze({ring:4,prefetch:0,cap:400,capLow:120,propEvery:20,warmFrames:3,warmTimeout:900,propMarginFrac:.3,propMarginPx:160,texCap:320,texMaxPx:4096*4096,/* R1429: 잡아 두는 2D 그림 텍스처의 용량 예산(PC 384MB·작은 화면 96MB)과 안 보인 채 두는 시간(90초) */texHoldBytes:384*1024*1024,texHoldBytesLow:96*1024*1024,texHoldMs:90000,cacheBytes:24*1024*1024,cacheBytesLow:6*1024*1024,cacheCount:1024});
 const prefs={on:true,warm:true,resident:false,cache:true,hide3d:true,props:true};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s==='object')for(const k in prefs)if(typeof s[k]==='boolean')prefs[k]=s[k];}catch(_){}
-const stats={zones:0,warms:0,viewportStarts:0,warmMs:0,warmMeshes:0,chunksResident:0,chunksAll:0,overCap:0,leases:0,texHeld:0,hidden:0,shown:0,propsNear:0,propsFar:0,propsFarDrawn:0,frames:0,errors:0};
+const stats={zones:0,warms:0,viewportStarts:0,warmMs:0,warmMeshes:0,chunksResident:0,chunksAll:0,overCap:0,leases:0,texHeld:0,texHeldBytes:0,texExpired:0,texEvicted:0,hidden:0,shown:0,propsNear:0,propsFar:0,propsFarDrawn:0,frames:0,errors:0};
 let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.message||e).slice(0,200);};
 const on=k=>prefs.on&&prefs[k];
 
@@ -69,11 +69,11 @@ if(typeof draw==='function'){const base=draw;draw=function(...a){inDraw=true;fra
 if(typeof drawProp==='function'){const base=drawProp;drawProp=function(p,...a){try{if(farProp(p))return;}catch(e){fail(e);}return base.apply(this,[p,...a]);};}
 
 // ---- 3D: 덩어리 대기·미리 올리기·시야 밖 대기 ----
-let lastArgs=null,R=null,zoneKey=null,warmState='idle',warmPromise=null,leases=[],held=[],heldSet=new WeakSet(),heldOwner=null,warmRT=null;
+let lastArgs=null,R=null,zoneKey=null,warmState='idle',warmPromise=null,leases=[],held=new Map(),heldBytes=0,heldOwner=null,warmRT=null;
 let coarse=null;const capFor=r=>{if(coarse===null){try{coarse=!!matchMedia('(pointer:coarse)').matches;}catch(_){coarse=false;}}return((r?.lastViewportWidth||innerWidth)<960||coarse)?CFG.capLow:CFG.cap;};
 function releaseTerrainLeases(){for(const l of leases){try{l.release();}catch(e){fail(e);}}leases=[];stats.leases=0;}
 function releaseZone(){releaseTerrainLeases();
- if(heldOwner){for(const img of held){try{heldOwner.release(img);}catch(e){fail(e);}}}held=[];heldSet=new WeakSet();heldOwner=null;stats.leases=0;stats.texHeld=0;}
+ if(heldOwner){for(const img of held.keys()){try{heldOwner.release(img);}catch(e){fail(e);}}}held=new Map();heldBytes=0;heldOwner=null;stats.leases=0;stats.texHeld=0;stats.texHeldBytes=0;}
 let zoneAt=0,warmGen=0,mapWarm=false,mapResident=false;
 function prepareTerrain(r,zone){
  const newZone=zone!==zoneKey,tier=window.__STORYWORLD_MOBILE_TIER_R1023__,level=tier?.tier?.();
@@ -118,11 +118,23 @@ function warmRender(r){const gl=r.renderer,T=r.T;if(!gl||!T?.WebGLRenderTarget)r
  finally{gl.setRenderTarget(prevRT);r.camera.layers.mask=prevMask;gl.shadowMap.needsUpdate=prevShadow;for(const o of flips)o.frustumCulled=true;}
  stats.warms++;stats.warmMeshes=flips.length;stats.warmMs=+(performance.now()-t0).toFixed(1);}
 /* 2D 명령 그림 텍스처를 지역 동안 잡아 둔다(화면 밖으로 나가도 버리지 않음 → 돌아올 때 다시 올리지 않음) */
+/* R1429: 예전에는 지역이 바뀔 때까지 320장을 용량 제한 없이 잡아 두었다. 사몽은 한 지역(room) 안에서 구역만 바뀌고 그림 객체는 새로 만들어져,
+   옛 구역 그림이 쓰이지도 않은 채 계속 잡혀 GPU 텍스처가 한 에피소드에 1.7GB 넘게 쌓였다(실측). → 안 보인 지 texHoldMs 넘은 그림은 놓고,
+   잡아 둔 용량이 예산을 넘으면 이번 훑기에서 안 보인 것 중 가장 오래된 것부터 놓는다. 지금 보이는 그림끼리는 밀어내지 않는다(예산이 차면 새로 잡지만 않는다).
+   놓은 텍스처는 R89 대기 캐시(시간·용량 상한 있음)를 거쳐 버려지므로 곧바로 다시 올리는 일은 없다. */
+function dropHeld(img,why){const m=held.get(img);if(!m)return;held.delete(img);heldBytes-=m.bytes;try{heldOwner?.release(img);}catch(e){fail(e);}stats[why]++;}
 function holdCommandTextures(r,frame){const S=r.commands;if(!S?.texture||!Array.isArray(frame?.commands))return;if(heldOwner&&heldOwner!==S)releaseZone();
- for(const c of frame.commands){if(held.length>=CFG.texCap)break;const img=c?.kind==='image'&&!c.mutable?c.image:null;
-  if(!img||heldSet.has(img)||!(typeof HTMLImageElement!=='undefined'&&img instanceof HTMLImageElement)||!(img.naturalWidth>0)||img.naturalWidth*img.naturalHeight>CFG.texMaxPx)continue;
-  try{const tex=S.texture(img,false);heldOwner=S;held.push(img);heldSet.add(img);try{r.renderer?.initTexture?.(tex);}catch(_){}}catch(e){fail(e);}}
- stats.texHeld=held.length;}
+ const now=performance.now(),budget=capFor(r)===CFG.cap?CFG.texHoldBytes:CFG.texHoldBytesLow;let fresh=null;
+ for(const c of frame.commands){const img=c?.kind==='image'&&!c.mutable?c.image:null;if(!img)continue;const m=held.get(img);if(m){m.seen=now;continue;}
+  if(!(typeof HTMLImageElement!=='undefined'&&img instanceof HTMLImageElement)||!(img.naturalWidth>0)||img.naturalWidth*img.naturalHeight>CFG.texMaxPx)continue;(fresh||(fresh=new Set())).add(img);}
+ for(const [img,m] of [...held])if(now-m.seen>CFG.texHoldMs)dropHeld(img,'texExpired');
+ if(fresh){let old=null,oi=0;
+  for(const img of fresh){if(held.size>=CFG.texCap)break;const bytes=img.naturalWidth*img.naturalHeight*4*1.34;if(!(bytes>0))continue;
+   if(heldBytes+bytes>budget){if(!old)old=[...held].filter(e=>e[1].seen<now).sort((a,b)=>a[1].seen-b[1].seen);
+    while(heldBytes+bytes>budget&&oi<old.length)dropHeld(old[oi++][0],'texEvicted');
+    if(heldBytes+bytes>budget)continue;}
+   try{const tex=S.texture(img,false);heldOwner=S;held.set(img,{seen:now,bytes});heldBytes+=bytes;try{r.renderer?.initTexture?.(tex);}catch(_){}}catch(e){fail(e);}}}
+ stats.texHeld=held.size;stats.texHeldBytes=Math.max(0,Math.round(heldBytes));}
 // 지형 메시 세계 상자(바닥 평면 x,z) 캐시
 const boxCache=new WeakMap();
 function meshBox(o){const g=o.geometry;if(!g)return null;const m=o.matrixWorld.elements;const c=boxCache.get(o);
