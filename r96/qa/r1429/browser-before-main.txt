@@ -1,0 +1,18 @@
+PASS S-04 구역이 10개 이상 10
+{"z":"sz115-S04-1","room":"ep1b08","gl":{"n":61,"mb":57},"held":10,"heldMB":null,"orphanN":13,"orphanMB":26,"budgetMB":0,"errors":0}
+{"z":"sz115-S04-2","room":"ep1b08","gl":{"n":206,"mb":211},"held":53,"heldMB":null,"orphanN":33,"orphanMB":70,"budgetMB":0,"errors":0}
+{"z":"sz115-S04-3","room":"ep1b08","gl":{"n":236,"mb":280},"held":83,"heldMB":null,"orphanN":69,"orphanMB":153,"budgetMB":0,"errors":0}
+{"z":"sz115-S04-4","room":"ep1b08","gl":{"n":262,"mb":356},"held":118,"heldMB":null,"orphanN":103,"orphanMB":240,"budgetMB":0,"errors":0}
+{"z":"sz115-S04-5","room":"ep1b08","gl":{"n":237,"mb":390},"held":139,"heldMB":null,"orphanN":140,"orphanMB":322,"budgetMB":0,"errors":0}
+{"z":"sz115-S04-6","room":"ep1b08","gl":{"n":335,"mb":504},"held":174,"heldMB":null,"orphanN":165,"orphanMB":391,"budgetMB":0,"errors":0}
+{"z":"sz115-S04-7","room":"ep1b08","gl":{"n":373,"mb":592},"held":209,"heldMB":null,"orphanN":188,"orphanMB":455,"budgetMB":0,"errors":0}
+{"z":"sz115-S04-8","room":"ep1b08","gl":{"n":299,"mb":581},"held":227,"heldMB":null,"orphanN":228,"orphanMB":544,"budgetMB":0,"errors":0}
+{"z":"sz115-S04-9","room":"ep1b08","gl":{"n":387,"mb":691},"held":264,"heldMB":null,"orphanN":243,"orphanMB":581,"budgetMB":0,"errors":0}
+{"z":"sz115-S04-10","room":"ep1b08","gl":{"n":450,"mb":798},"held":296,"heldMB":null,"orphanN":281,"orphanMB":681,"budgetMB":0,"errors":0}
+PASS 같은 지역(ep1b08) 안에서 구역만 바뀜 
+FAIL ① R287 이 잡아 둔 용량이 예산 이하(모든 구역) [null,null,null,null,null,null,null,null,null,null]
+FAIL ② 쓰이지 않고 잡혀만 있는 텍스처 합 ≤ 예산(모든 구역) [26,70,153,240,322,391,455,544,581,681]
+FAIL ③ WebGL 텍스처 총량이 뒤 절반에서 앞 절반의 1.5배를 넘지 않음(계속 쌓이지 않음) {"early":342,"late":633,"all":[57,211,280,356,390,504,592,581,691,798]}
+PASS ④ 페이지 오류·R287 오류 0 []
+FAIL 3
+EXIT 1
