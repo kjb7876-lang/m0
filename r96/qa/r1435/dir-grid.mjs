@@ -7,7 +7,7 @@
 import {chromium,boot,go,skip} from '../r444/lib.mjs';import fs from 'node:fs';
 const [out,z,id]=process.argv.slice(2);const b=await chromium.launch();
 {const nc=b.newContext.bind(b);b.newContext=async o=>{const c=await nc(o);c.setDefaultNavigationTimeout(240000);if(process.env.SPOOF)await c.addInitScript(()=>{Object.defineProperty(Navigator.prototype,'webdriver',{get:()=>false});});return c;};}
-const {p}=await boot(b,{vp:{width:1280,height:720},init:{'storyworld.r619.videopause':'{"on":false}','storyworld.r1036.entryvideo':'{"on":false}','storyworld.r309.opening':'{"on":false}','storyworld.r372.rootgate':'{"on":false}',...(process.env.NO3D?{'storyworld.r1330.sin7':'off','storyworld.r1322c.boss3d':'off'}:{})}});
+const {p}=await boot(b,{vp:{width:1280,height:720},init:{'storyworld.r619.videopause':'{"on":false}','storyworld.r1036.entryvideo':'{"on":false}','storyworld.r309.opening':'{"on":false}','storyworld.r372.rootgate':'{"on":false}',...(process.env.NO3D?{'storyworld.r1330.sin7':'off','storyworld.r1322c.boss3d':'off'}:{}),.../* R1435: INIT='{"키":"값"}' 로 localStorage 를 미리 채운다(보스 혼자 세우는 격자에서 지역 일반 몹 키 storyworld.r1435.zoneN 등) */(process.env.INIT?JSON.parse(process.env.INIT):{})}});
 await go(p,z);await skip(p);if(process.env.NAME)await p.evaluate(v=>{window.__NAME=v;},process.env.NAME);
 if(process.env.HPR)await p.evaluate(v=>{window.__HPR=v;},+process.env.HPR);
 if(process.env.PHASE)await p.evaluate(v=>{window.__PHASE=v;},+process.env.PHASE);/* R1392m: 보스 단계 고정(루시퍼 phaseDark 확인용) */
