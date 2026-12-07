@@ -68149,8 +68149,8 @@
     },
     {
       "path": "hero-defense-r720.js",
-      "bytes": 73965,
-      "sha256": "f3a63bf40ac7e3dd12ec36ecf1c438629c2df109ab4ad0d66e2b474def816431"
+      "bytes": 81736,
+      "sha256": "23a1222a43cbda55e95d7ea052d6762c0ac02dc590b0f13d35e747844db1baf7"
     },
     {
       "path": "hero-dots-fx-r1041.js",
@@ -68169,8 +68169,8 @@
     },
     {
       "path": "hero-fx-3d-r1336.js",
-      "bytes": 6775,
-      "sha256": "adc338bb30eb5af01ee6ef60819ca68a86580a7303eb8b7b96fe2971745a7d18"
+      "bytes": 6989,
+      "sha256": "7e290c25e723ab103348a523080716590b93c3f89a24a804129fec72b7041fea"
     },
     {
       "path": "hero-fx-r102.js",
@@ -70004,8 +70004,8 @@
     },
     {
       "path": "survival-coop-r1149.js",
-      "bytes": 26684,
-      "sha256": "1e9a4bae491cb1008ed358c6002b0862087d8b42f538e3fc3894f27dcc1824d9"
+      "bytes": 28138,
+      "sha256": "7dfecb6cdfc6dbf9b0c470fa43a3871500650ce87a6992e30f54d1c838763f10"
     },
     {
       "path": "survival-michaela-ending-r1010.js",
@@ -70019,8 +70019,8 @@
     },
     {
       "path": "survival-r600.js",
-      "bytes": 103898,
-      "sha256": "6677657ed7ea9a7b49e13c77f6060b865e07a93b2d3b65a3893f59d289fc65c2"
+      "bytes": 108925,
+      "sha256": "2ce4e6d5fb96bbba5bc451af343ada4cf03bdfb374916e1e40f45a343fd11d12"
     },
     {
       "path": "survival-samong-r1006.js",
@@ -70029,8 +70029,8 @@
     },
     {
       "path": "survival-wings-r1430.js",
-      "bytes": 43843,
-      "sha256": "e7d35584bd147df421aee03a080bb4d2524a43fb0207cb1ec3185f6d466dc49b"
+      "bytes": 43961,
+      "sha256": "6aad57271bfce588507cc0cb6977a592fd8f11402d9e445b8c20834fa0f73dd7"
     },
     {
       "path": "swamp-hands-r474.js",
@@ -70384,7 +70384,7 @@
     }
   ],
   "fileCount": 14076,
-  "totalBytes": 1889898700,
+  "totalBytes": 1889913284,
   "webHTMLSha256": "a9305e1644abb8061640c08614f3f081a800e657cf9c1cc40ab19d788c107976",
   "largest": [
     {

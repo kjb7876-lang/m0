@@ -163,7 +163,7 @@ function step(dt){const x=ensureRun();if(!x)return false;const b=B(),S=x.S,t=now
  if(G(()=>room.survivalR600.duelR1430===true,false))return duelStep(dt,t);
  if(x.room!==room)entered('base',room);
  b.tokens();b.coreTick(dt);if(S.over)return true;
- if(Number.isFinite(x.regionAt)){b.gemTick(dt,true);if(t>=x.regionAt&&!b.gemCount()&&!b.busy()&&!G(()=>modal,false)){x.regionAt=NaN;x.busy=true;stats.regions++;Promise.resolve(b.next()).catch(fail).finally(()=>{x.busy=false;});}ui(t);return true;}
+ if(Number.isFinite(x.regionAt)){b.gemTick(dt,true);if(t>=x.regionAt&&!b.gemCount()&&!b.busy()&&!b.choosing()&&!b.choicePending()/* R1436: 이 장의 강화 창(장마다 한 번)을 고른 뒤에 넘어간다 */&&!G(()=>modal,false)){x.regionAt=NaN;x.busy=true;stats.regions++;Promise.resolve(b.next()).catch(fail).finally(()=>{x.busy=false;});}ui(t);return true;}
  b.gemTick(dt,false);
  for(const n of x.nests){const e=n.e;if(e&&(e.x!==e.homeX||e.y!==e.homeY)){e.x=e.homeX;e.y=e.homeY;}}/* 둥지는 밀려나지 않는다 */
  if(t>=x.upkeepAt||t<x.upkeepAt-1){x.upkeepAt=t+.5;upkeep(t);}

@@ -80,6 +80,10 @@ function doPlace(st,id,pos,env){if(!st||!st.owned[id])return {ok:false,why:'unow
 function doMove(st,i,pos,env){const s=st&&st.slots[i];if(!s)return {ok:false,why:'none'};const r=spot(st,pos,env,i);if(!r.ok)return r;s.ox=r.ox;s.oy=r.oy;return {ok:true,slot:i};}
 function doUpgrade(st,i,kind){const s=st&&st.slots[i];if(!s)return {ok:false,why:'none'};const f=kind==='range'?'rangeLv':kind==='radius'?'radiusLv':kind==='level'?'lv':null;if(!f)return {ok:false,why:'unknown'};
  const c=cost(kind,s[f]);if(!fin(c))return {ok:false,why:'max'};if(!(st.crystals>=c))return {ok:false,why:'poor',need:c};st.crystals-=c;s[f]++;return {ok:true,paid:c,level:s[f]};}
+// R1436(사용자 2026-12-07 "배치에서 정화 구슬업그레이드도 정화결정으로 가능하게 대신 비용이 비싸도록"): 값은 R600 coreCost(구슬 강화 이름, 지금 단계) — 여기서는 지갑만 본다.
+function doCore(w,c){if(!w)return {ok:false,why:'off'};if(!fin(c))return {ok:false,why:'max'};if(!(w.crystals>=c))return {ok:false,why:'poor',need:c};w.crystals-=c;return {ok:true,paid:c};}
+// R1436 배치 영웅 이름표 글(영웅 이름 6자까지 + 레벨)
+function allyTag(name,lv){const n=String(name||'').trim()||'배치 영웅',l=Math.max(1,Math.floor(+lv)||1);return (n.length>7?n.slice(0,6)+'…':n)+' Lv'+l;}
 // R1124: 강화는 자리의 것. 교체는 그대로 이어받고, 자리 자체를 해제하면 지출한 강화 결정만 돌려준다(영입 비용은 반환하지 않음).
 function upgradeRefund(s){if(!s)return 0;let sum=0;for(const [kind,key,start,max]of[['level','lv',1,MAX.level],['range','rangeLv',0,MAX.range],['radius','radiusLv',0,MAX.radius]]){
  const end=clamp(Math.floor(+s[key]||start),start,max);for(let lv=start;lv<end;lv++)sum+=cost(kind,lv);}return sum;}
@@ -98,14 +102,15 @@ function mpPlace(st,w,owner,id,pos,env,capN,mains){if(!st||!w||!owner)return {ok
 // 방에 없는 사람의 자리를 걷어낸다(뒤에서부터). 지운 자리 번호를 돌려준다. 주인 없는 자리(혼자 하는 판)는 건드리지 않는다.
 function mpPrune(st,ids){const out=[];if(!st||!Array.isArray(st.slots)||!Array.isArray(ids))return out;for(let i=st.slots.length-1;i>=0;i--){const s=st.slots[i];if(s&&s.owner&&!ids.includes(s.owner)){st.slots.splice(i,1);out.push(i);}}return out;}
 // 손님 명령 글: 서버 패시브 칸 규칙([A-Za-z0-9_-], 64자) 안. 자리는 코어 중심에서 잰 칸×100 정수(음수는 n 접두).
-const MP_OPS=Object.freeze({buy:'b',place:'p',move:'m',up:'g',remove:'x',replace:'r'}),MP_KINDS=Object.freeze(['level','range','radius']),MP_FAR=40,MP_ID=/^[A-Za-z0-9]{1,24}$/;
+const MP_OPS=Object.freeze({buy:'b',place:'p',move:'m',up:'g',remove:'x',replace:'r',core:'c'}),MP_KINDS=Object.freeze(['level','range','radius']),MP_CORE=/^core[A-Z][a-z]{2,8}$/,MP_FAR=40,MP_ID=/^[A-Za-z0-9]{1,24}$/;
+/* R1436 구슬 강화 이름: R600 이 있으면 그 표, 없으면(순수 검사) 글 모양만 */const CORE_IDS=Object.freeze(['coreMax','coreRegen','coreHeal','coreDmg','coreRate','coreRange','coreShots']),coreKnown=a=>typeof a==='string'&&MP_CORE.test(a)&&CORE_IDS.includes(a);
 const mpNum=v=>{const k=Math.round(v*100);return k<0?'n'+(-k):String(k);},mpVal=t=>{const m=/^(n?)(\d{1,4})$/.exec(t);return m?(m[1]?-1:1)*(+m[2])/100:NaN;};
 function mpEncode(op,arg,pos,c){const k=MP_OPS[op];if(!k)return null;const a=arg==null?'':String(arg);let t=k;
- if(op==='buy'||op==='place'||op==='replace'){if(!MP_ID.test(a))return null;t+='-'+a;}else if(op==='up'){if(!MP_KINDS.includes(a))return null;t+='-'+a;}
+ if(op==='buy'||op==='place'||op==='replace'){if(!MP_ID.test(a))return null;t+='-'+a;}else if(op==='up'){if(!MP_KINDS.includes(a))return null;t+='-'+a;}else if(op==='core'){if(!coreKnown(a))return null;t+='-'+a;}
  if(op==='place'||op==='move'||(op==='buy'&&pos)){if(!pos||!c||!fin(pos.x)||!fin(pos.y)||!fin(c.x)||!fin(c.y))return null;const ox=pos.x-c.x,oy=pos.y-c.y;if(Math.abs(ox)>MP_FAR||Math.abs(oy)>MP_FAR)return null;t+='-'+mpNum(ox)+'-'+mpNum(oy);}
  return t;}
 function mpDecode(t){if(typeof t!=='string'||t.length>50)return null;const p=t.split('-'),op=Object.keys(MP_OPS).find(k=>MP_OPS[k]===p[0]);if(!op)return null;let i=1;const out={op};
- if(op==='buy'||op==='place'||op==='replace'){if(!MP_ID.test(p[i]||''))return null;out.arg=p[i++];}else if(op==='up'){if(!MP_KINDS.includes(p[i]))return null;out.arg=p[i++];}
+ if(op==='buy'||op==='place'||op==='replace'){if(!MP_ID.test(p[i]||''))return null;out.arg=p[i++];}else if(op==='up'){if(!MP_KINDS.includes(p[i]))return null;out.arg=p[i++];}else if(op==='core'){if(!coreKnown(p[i]||''))return null;out.arg=p[i++];}
  if(op==='place'||op==='move'||(op==='buy'&&p.length>i)){const ox=mpVal(p[i]||''),oy=mpVal(p[i+1]||'');if(!fin(ox)||!fin(oy))return null;out.ox=ox;out.oy=oy;i+=2;}
  return p.length===i?out:null;}
 // 조종 영웅이 바뀌었다: 새 영웅이 자리에 있었으면 예전 조종 영웅이 그 자리에 들어간다(자리 강화·위치는 그대로).
@@ -256,11 +261,17 @@ function step(dt){const x=stage(),r=G(()=>room,null);if(!x||!r||!st.slots.length
 // ── 그리기(엔진 조형물 그리기 순서 안 — R600 코어와 같은 길) ──
 const RING_SECS=4;
 const X1153=()=>{try{return window.__STORYWORLD_DOTS_STATUS_R1153__||null;}catch(_){return null;}};
+/* R1436: 배치 영웅 몸 그림에 주인 표시(owner.r720Ally) — R1336 '3D 영웅 이펙트 정리'가 조종 영웅 이름표가 붙은 영웅 몫 그림을 지울 때 배치 영웅 2D 몸까지 지워 발밑 고리만 보이던 것. */
+function allyMark(rec,st0){if(st0<0||!rec||!Array.isArray(rec.commands))return null;let box=null,ba=0;for(let i=st0;i<rec.commands.length;i++){const c=rec.commands[i];if(c&&c.kind==='image'&&c.owner&&c.owner.kind==='hero'&&!c.owner.r720Ally){c.owner={...c.owner,r720Ally:true,r945Clone:true/* R1302(해시 고정)가 조종 영웅 몸을 못 잡은 프레임에 ':hero:<조종 영웅>' 표지가 붙은 배치 영웅 몸을 대신 '몸'으로 골라 지우고 3D 모델을 그 자리에 세우던 것 — R945 분신처럼 몸 고르기에서 뺀다 */};stats.marked=(stats.marked||0)+1;
+  /* 몸 그림은 조금 밝게(조종 영웅의 빛에서 먼 어두운 바닥에서도 읽히게) — 오라·고리·이펙트 그림은 그대로 */
+  const sp=String(c.sourcePath||c.image?.src||'');if(!ALLY_FX.test(sp)){const f0=String(c.style?.filter||'').replace(/^none$/,'');c.style={...(c.style||{}),filter:(f0?f0+' ':'')+ALLY_LIFT};
+   if(Array.isArray(c.points)&&c.points.length>=4){const xs=c.points.map(q=>q[0]),ys=c.points.map(q=>q[1]),x0=Math.min(...xs),y0=Math.min(...ys),w=Math.max(...xs)-x0,h=Math.max(...ys)-y0;if(w*h>ba){ba=w*h;box=[x0,y0,w,h];}}}}}return box;/* 가장 큰 몸 그림의 화면 상자(검사용) */}
+const ALLY_FX=/barrier|aura|glow|ring|halo|petal|fx[-\/]|vfx|cloud/i,ALLY_LIFT='brightness(1.3) contrast(1.06)';
 function drawAlly(p){const i=p.r720Slot,s=st.slots[i],a=allies[i];if(!s||!a||a.prop!==p)return;const ss=slotStats(s);if(!ss)return;
  const x=stage();if(!x)return;const t=now(),ui=G(()=>zoom,1),tile=G(()=>TILE,64),h=actorHeight(),q=project(a.x,a.y),an=anchorOf(s,x.centre,x.arena),qa=project(an.x,an.y),col=G(()=>info(s.hero).color,'#c9b88c');
  ctx.save();try{
   // 발밑 빛 웅덩이(영웅 색 — 조종 영웅에서 멀어 어두운 곳에서도 보이게)·자리 표식 테두리 + 놓거나 고친 직후 잠깐 보이는 이동 반경 고리 — 임시 코드 그림
-  ctx.globalAlpha=.2+.05*Math.sin(t*2.4+i);ctx.fillStyle=col;ctx.beginPath();ctx.ellipse?.(q.x,q.y,tile*ui*.95,tile*ui*.46,0,0,Math.PI*2);ctx.fill();
+  ctx.globalAlpha=.27+.05*Math.sin(t*2.4+i);ctx.fillStyle=col;ctx.beginPath();ctx.ellipse?.(q.x,q.y,tile*ui*.95,tile*ui*.46,0,0,Math.PI*2);ctx.fill();
   ctx.globalAlpha=.78;ctx.strokeStyle=col;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse?.(q.x,q.y,tile*ui*.56,tile*ui*.28,0,0,Math.PI*2);ctx.stroke();/* 발밑 고리: 배치 영웅 표시(적의 붉은 테두리·조종 영웅의 흰 테두리와 구분) */
   /* R1153: Dots CX-0150MX F 배치 발밑 고리 — 영웅색 고리 위에 흰 테두리 빛(밝은 점이 고리를 돈다) */X1153()?.deploy?.(q.x,q.y,tile*ui,col,t,i);
   if(Math.hypot(a.x-an.x,a.y-an.y)>.35){ctx.globalAlpha=.4;ctx.lineWidth=1.2;ctx.setLineDash?.([3,4]);ctx.beginPath();ctx.ellipse?.(qa.x,qa.y,tile*ui*.4,tile*ui*.2,0,0,Math.PI*2);ctx.stroke();ctx.setLineDash?.([]);}/* 자리를 비웠을 때만 자리 표식 */
@@ -270,13 +281,16 @@ function drawAlly(p){const i=p.r720Slot,s=st.slots[i],a=allies[i];if(!s||!a||a.p
  // 몸 그리기: 엔진 영웅 그리기(drawHero)를 그 몸으로 부른다 → 자세·시트 이펙트·색 덧씌우기가 조종 영웅과 같다
  try{const b=a.body;if(!b){return;}const pose=G(()=>heroArt[baseOf(s.hero)].idle.front,null);
   if(!pose||!readyImage(pose)){if(!(a.loadAt>t-3)){a.loadAt=t;load(s.hero);}return;}
-  b.x=a.x;b.y=a.y;let rec=null,st0=-1;as(a,()=>{rec=G(()=>ctx,null);st0=Array.isArray(rec&&rec.commands)?rec.commands.length:-1;drawHero();if(st0>=0&&!(Array.isArray(rec.commands)&&rec.commands.length>=st0))st0=-1;formFx(s.hero,rec,st0);sideFix();});stats.draws++;stats.heroDraws++;/* 기록 명령 목록은 drawHero 를 부르는 그 자리(몸 안)에서 읽는다 — 조형물 그리기 밖에서는 다른 목록이다 */
+  b.x=a.x;b.y=a.y;let rec=null,st0=-1;as(a,()=>{rec=G(()=>ctx,null);st0=Array.isArray(rec&&rec.commands)?rec.commands.length:-1;drawHero();if(st0>=0&&!(Array.isArray(rec.commands)&&rec.commands.length>=st0))st0=-1;formFx(s.hero,rec,st0);sideFix();a.box=allyMark(rec,st0);});stats.draws++;stats.heroDraws++;/* 기록 명령 목록은 drawHero 를 부르는 그 자리(몸 안)에서 읽는다 — 조형물 그리기 밖에서는 다른 목록이다 */
   function sideFix(){
   /* R1050 ①: 배치 영웅 좌우 잠금 — 상태마다 그림을 고르는 규칙(걷기=이동 방향·공격=가까운 적·서기=마지막 걸음)이 달라 0.6초 안에 좌우가 번갈아 뒤집히던 것.
      몸 그림 좌우가 바뀐 지 SIDE_HOLD 초 안이면 이번 그리기의 영웅 그림들을 발 기준으로 되뒤집는다(판정·방향 값은 그대로). */
   if(st0>=0)try{let best=null,bh=0;for(let i=st0;i<rec.commands.length;i++){const c=rec.commands[i];if(!c||c.kind!=='image'||c.owner?.kind!=='hero'||!Array.isArray(c.points)||c.points.length<4)continue;const sp=String(c.sourcePath||c.image?.src||'');if(/barrier|aura|glow|ring|fx\//i.test(sp))continue;const hh=Math.abs(c.points[3][1]-c.points[0][1]);if(hh>bh){bh=hh;best=c;}}
    if(best){const side=sideOf(best.sourcePath||best.image?.src,best.points[1][0]<best.points[0][0]);a.face??={side:null,at:-9};
     if(sideHold(a.face,side,t)&&fin(q.x)){for(let i=st0;i<rec.commands.length;i++){const c=rec.commands[i];if(c&&c.kind==='image'&&c.owner?.kind==='hero'&&Array.isArray(c.points))c.points=c.points.map(pt=>[2*q.x-pt[0],pt[1]]);}stats.sideHeld=(stats.sideHeld||0)+1;}}}catch(e){fail(e);}}
+  /* R1436(사용자 2026-12-07 "무한생존모드에서 배치한 영웅들이 잘보이게"): 이름표(영웅 색 글 + 어두운 바탕) — 레벨 눈금 위 */
+  if(typeof ctx.fillText==='function'){ctx.save();try{const tag=allyTag(G(()=>info(s.hero).name,''),ss.lv),ty=q.y-h*1.06-4*ui;ctx.font='bold '+Math.max(10,Math.round(11*Math.max(1,ui)))+'px "Malgun Gothic",sans-serif';ctx.textAlign='center';ctx.textBaseline='bottom';
+    ctx.globalAlpha=.9;ctx.fillStyle='rgba(0,0,0,.85)';ctx.fillText(tag,q.x+1,ty+1);ctx.fillStyle=col;ctx.fillText(tag,q.x,ty);stats.tags=(stats.tags||0)+1;}finally{ctx.restore();}}
   // 레벨 눈금(머리 위 작은 점, 영웅 색)
   ctx.save();try{const n=ss.lv,w=3*ui,g=1.5*ui,tw=n*w+(n-1)*g;ctx.globalAlpha=.9;for(let k=0;k<n;k++){ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(q.x-tw/2+k*(w+g)-.5,q.y-h*1.06-.5,w+1,w+1);ctx.fillStyle=col;ctx.fillRect(q.x-tw/2+k*(w+g),q.y-h*1.06,w,w);}}finally{ctx.restore();}
  }catch(e){fail(e);}}
@@ -296,6 +310,7 @@ function mpApply(owner,op,arg,pos){if(!here()||guest())return {ok:false,why:'off
  else if(op==='place'){r=mpPlace(st,w,owner,arg,pos,e,cap(),mains());if(r.ok){stats.places++;load(arg);syncProps();}}
  else if(op==='move'){r=i<0?none:doMove(st,i,pos,e);if(r.ok){stats.moves++;const a=allies[i],x=stage();if(a&&x){const an=anchorOf(st.slots[i],x.centre,x.arena);a.x=an.x;a.y=an.y;a.ringAt=now();if(a.body){a.body.x=a.x;a.body.y=a.y;}if(a.prop){a.prop.x=a.x;a.prop.y=a.y;}}}}
  else if(op==='up'){r=i<0?none:doUpgrade(tmp,i,arg);if(r.ok){w.crystals=tmp.crystals;stats.upgrades++;if(allies[i])allies[i].ringAt=now();}}
+ else if(op==='core'){r=coreBuy(w,arg);}
  else if(op==='remove'){r=i<0?none:doRemove(tmp,i);if(r.ok){w.crystals=tmp.crystals;retire(allies[i]);allies.splice(i,1);syncProps();stats.removes=(stats.removes||0)+1;}}
  else if(op==='replace'){r=i<0?none:(mains().includes(arg)&&w.main!==arg)?{ok:false,why:'ally'}:doReplace(tmp,i,arg);if(r.ok){retire(allies[i]);allies[i]=newAlly();load(arg);syncProps();stats.replaces=(stats.replaces||0)+1;}}
  else r={ok:false,why:'unknown'};
@@ -324,6 +339,10 @@ function placeHere(id,pos){if(!here())return {ok:false,why:'off'};ensure();if(mu
 function buy(id){if(!here())return {ok:false,why:'off'};ensure();if(multi()){const q=placementPoint();return mpDo('buy',id,q?{x:q.x,y:q.y}:null);}const r=doBuy(st,id);if(!r.ok)return r;stats.buys++;const pl=placeHere(id);if(!pl.ok)load(id);return {...r,placed:pl.ok,placeWhy:pl.ok?undefined:pl.why};}
 function moveHere(i,pos){if(!here())return {ok:false,why:'off'};ensure();if(multi()){const q=placementPoint(pos);return q?mpDo('move','',{x:q.x,y:q.y}):{ok:false,why:'off'};}const p=placementPoint(pos),e=env();if(!p||!e)return {ok:false,why:'off'};const r=doMove(st,i,{x:p.x,y:p.y},e);
  if(r.ok){stats.moves++;const a=allies[i],x=stage();if(a&&x){const an=anchorOf(st.slots[i],x.centre,x.arena);a.x=an.x;a.y=an.y;a.ringAt=now();if(a.body){a.body.x=a.x;a.body.y=a.y;}if(a.prop){a.prop.x=a.x;a.prop.y=a.y;}}}return r;}
+// R1436: 정화 구슬 강화를 정화 결정으로(값은 R600 coreShop). 혼자·방장은 바로, 손님은 방장에게.
+const shop=()=>G(()=>SV().coreShop,null);
+function coreBuy(w,id){const sh=shop(),row=sh&&G(()=>sh.list().find(u=>u.id===id),null);if(!row)return {ok:false,why:'unknown'};const r=doCore(w,row.cost);if(!r.ok)return r;if(G(()=>sh.buy(id)===true,false)){stats.coreBuys=(stats.coreBuys||0)+1;return {...r,level:row.level+1};}w.crystals+=r.paid;return {ok:false,why:'max'};}
+function coreUp(id){if(!here())return {ok:false,why:'off'};ensure();if(multi())return mpDo('core',id,null);return coreBuy(st,id);}
 function upgrade(i,kind){if(!here())return {ok:false,why:'off'};ensure();if(multi())return mpDo('up',kind,null);const r=doUpgrade(st,i,kind);if(r.ok){stats.upgrades++;if(allies[i])allies[i].ringAt=now();}return r;}
 function retire(a){if(a?.body){a.body.r720Retired=true;a.body.hp=0;a.body.disabled=true;}if(a)a.body=null;}
 function remove(i){if(!here())return {ok:false,why:'off'};ensure();if(multi())return mpDo('remove','',null);const r=doRemove(st,i);if(!r.ok)return r;
@@ -362,6 +381,8 @@ const CSS='#r720Panel .r720Top{display:flex;flex-wrap:wrap;gap:8px 14px;align-it
  '#r720Panel .r720Heroes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}@media (max-width:720px){#r720Panel .r720Heroes{grid-template-columns:repeat(2,minmax(0,1fr))}}'+
  '#r720Panel .r720Hero{--c:#c9b88c;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 6px 9px;border-radius:8px;border:1px solid rgba(201,184,140,.3);background:linear-gradient(180deg,rgba(32,26,30,.92),rgba(16,13,16,.95));text-align:center}'+
  '#r720Panel .r720Hero.main,#r720Panel .r720Hero.placed{border-color:color-mix(in srgb,var(--c) 60%,#3a3229)}#r720Panel .r720Hero b{font-size:13px;color:#f1e6d2}#r720Panel .r720Hero span{font-size:11px;color:#b9ad97;min-height:15px}#r720Panel .r720Hero .st{color:var(--c)}'+
+ '#r720Panel .r720Cores{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}@media (max-width:720px){#r720Panel .r720Cores{grid-template-columns:repeat(2,minmax(0,1fr))}}#r720Panel .r720Core{display:flex;flex-direction:column;gap:3px;padding:8px 9px;border-radius:8px;border:1px solid rgba(143,212,200,.34);background:linear-gradient(180deg,rgba(20,34,34,.92),rgba(12,18,20,.95));text-align:left}#r720Panel .r720Core b{display:flex;justify-content:space-between;gap:6px;font-size:12.5px;color:#dffaf4}#r720Panel .r720Core b em{font-style:normal;font-size:11.5px;color:#8fd4c8;white-space:nowrap}#r720Panel .r720Core span{flex:1;font-size:11px;line-height:1.4;color:#b9cbc6;min-height:31px}#r720Panel .r720Core button{min-height:30px;padding:4px 9px;font-size:12px;border-radius:6px;border:1px solid rgba(143,212,200,.55);background:#141a20;color:#bff3ea;cursor:pointer;white-space:nowrap}#r720Panel .r720Core.max{opacity:.7}@media (pointer:coarse){#r720Panel .r720Core button{min-height:44px}}'+
+ '#r720Panel .r720Btns button{white-space:nowrap}#r720Panel [data-r720up]{min-width:92px}#r720Panel [data-r720remove]{min-width:172px}#r720Panel #r720Msg{overflow:hidden;height:36px;min-height:36px;line-height:18px}'+
  '#r720Panel .r720Replace{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(201,184,140,.2)}#r720Panel .r720Replace select{flex:1;min-width:120px;max-width:100%;min-height:34px;border:1px solid rgba(201,184,140,.45);border-radius:6px;background:#141a20;color:#efe6d6;padding:4px 6px;font:12px \'Malgun Gothic\',sans-serif}#r720Panel .r720Replace select:focus-visible{outline:2px solid #c9b88c;outline-offset:1px}'+
  '@media (pointer:coarse){#r720Panel .r720Btns button,#r720Panel .r720Hero button,#r720Panel .r720Replace select{min-height:44px;padding:6px 12px}}body:has(#modal:not(.hidden) #r720Panel) #r600Hud{visibility:hidden}#r720Msg{min-height:18px;margin-top:8px;font-size:12px;color:#f0c48c}#r720NavBtn{border-color:#5fb8aa}';
 function css(){try{if(!document.getElementById('r720Style')){const s=document.createElement('style');s.id='r720Style';s.textContent=CSS;document.head.appendChild(s);}}catch(e){fail(e);}}
@@ -384,22 +405,33 @@ function render(msg){const p=placementPoint(),e=env(),ids=order();const sp=p&&e?
   return '<div class="r720Hero'+(isMain?' main':si>=0?' placed':'')+'" style="--c:'+esc(h.color||'#c9b88c')+'">'+pic(id,'h')+'<b>'+esc(h.name||id)+'</b>'+state+btn+'</div>';};
  const left=Math.max(0,Math.min(capN-own,MAX.slots-st.slots.length)),empties=left>0?['<div class="r720Slot empty">빈 자리 '+left+'개 — 영웅을 영입하면 '+pointName+'에 놓입니다</div>']:[];
  const soft=!free||sp.ok||sp.why==='crowded',spotText=!free?(MU?'함께 하기에서는 각자 영웅 1명만 배치합니다 · 변경·해제는 가능합니다':'자리가 가득 찼습니다 · 배치 변경·해제·교대는 가능합니다'):sp.ok?pointName+'에 배치할 수 있습니다':sp.why==='crowded'?pointName+'에는 이미 배치 영웅이 있습니다':(WHY[sp.why]||pointName+'에는 배치할 수 없습니다');
- css();mine=false;
+ const coreRows=G(()=>shop().list(),[]),coreCard=u=>{const mx=!fin(u.cost);return '<div class="r720Core'+(mx?' max':'')+'"><b>'+esc(u.name.replace(/^정화 코어 · /,''))+'<em>'+u.level+' / '+u.max+'</em></b><span>'+esc(u.text)+'</span><button type="button" data-r720core="'+esc(u.id)+'"'+(mx||st.crystals<u.cost?' disabled':'')+'>'+(mx?'최대':'강화 ◆'+u.cost)+'</button></div>';};
+ css();const keep=keepView();mine=false;
  openPanel('<div id="r720Panel"><div class="eyebrow">무한 생존 · 영웅 배치</div><h2>영웅 배치</h2><p class="small">정화 결정으로 영웅을 영입해 정화 코어 곁에 세웁니다. 배치 영웅은 자기 자리의 이동 반경 안에서 사거리에 든 적을 스스로 공격합니다. '+(MU?'함께 하기에서는 각자 영웅 1명만 배치하고, 정화 결정은 각자 따로 모입니다.':'창이 열린 동안 전투는 멈춥니다.')+'</p>'+
   '<div class="r720Top"><span class="r720Cry"><i></i>정화 결정 '+Math.floor(st.crystals)+'</span><span class="r720Spot'+(soft?'':' bad')+'">'+esc(spotText)+'</span></div>'+
   '<h3>'+(MU?'내 배치 자리 ':'배치 자리 ')+own+' / '+capN+'</h3><p class="small">배치 영웅 변경은 자리와 강화를 유지합니다. 배치 해제는 영웅 보유를 유지하고 강화 결정만 전액 돌려줍니다.</p><div class="r720Slots">'+st.slots.map((s,i)=>!MU||s.owner===my?slotCard(s,i):'').join('')+empties.join('')+'</div>'+
+  (coreRows.length?'<h3>정화 구슬 강화 — 정화 결정으로도 올릴 수 있지만 값이 비쌉니다</h3><div class="r720Cores">'+coreRows.map(coreCard).join('')+'</div>':'')+
   '<h3>영웅 — 뒤의 영웅일수록 값이 비싸고 기본 위력이 높습니다</h3><div class="r720Heroes">'+ids.map(heroCard).join('')+'</div>'+
   '<div id="r720Msg">'+esc(msg||'')+'</div><div class="actions"><button id="r720Close" class="primary">닫기 (I)</button></div></div>');
- mine=true;
+ mine=true;keepView(keep);
  try{const q=s=>document.querySelectorAll(s),say=r=>r.ok?(r.sent?'방장에게 요청했습니다. 곧 반영됩니다.':''):r.why==='full'&&MU?'함께 하기에서는 각자 영웅 1명만 배치할 수 있습니다.':(WHY[r.why]||'지금은 할 수 없습니다.');
   for(const b of q('[data-r720buy]'))b.onclick=()=>{const id=b.getAttribute('data-r720buy'),r=buy(id);render(r.sent?say(r):r.ok?(r.placed?hname(id)+' 영입 · 지금 자리에 배치했습니다.':hname(id)+' 영입 · '+(WHY[r.placeWhy]||'')+' 자리를 잡은 뒤 배치하세요.'):say(r));};
   for(const b of q('[data-r720place]'))b.onclick=()=>{const id=b.getAttribute('data-r720place'),r=placeHere(id);render(r.ok&&!r.sent?hname(id)+' 배치.':say(r));};
+  for(const b of q('[data-r720core]'))b.onclick=()=>{const id=b.getAttribute('data-r720core'),r=coreUp(id);render(r.ok&&!r.sent?'정화 구슬 강화 · 단계 '+r.level+'.':say(r));};
   for(const b of q('[data-r720up]'))b.onclick=()=>{const[i,k]=b.getAttribute('data-r720up').split(':'),r=upgrade(+i,k);render(say(r));};
   for(const b of q('[data-r720move]'))b.onclick=()=>{const r=moveHere(+b.getAttribute('data-r720move'));render(r.ok&&!r.sent?'자리를 옮겼습니다.':say(r));};
   for(const b of q('[data-r720replace]'))b.onclick=()=>{const i=+b.getAttribute('data-r720replace'),id=document.querySelector('[data-r720replacement="'+i+'"]')?.value,r=replace(i,id);render(r.ok&&!r.sent?hname(r.prev)+' → '+hname(r.hero)+' · 자리와 강화를 유지했습니다.':say(r));};
   for(const b of q('[data-r720remove]'))b.onclick=()=>{const r=remove(+b.getAttribute('data-r720remove'));render(r.ok&&!r.sent?hname(r.hero)+' 배치 해제 · 보유 유지'+(r.refund?' · 강화 결정 '+r.refund+' 반환':'')+'.':say(r));};
   for(const b of q('[data-r720swap]'))b.onclick=async()=>{for(const x of q('#r720Panel button'))x.disabled=true;const r=await swapTo(+b.getAttribute('data-r720swap'));if(mine&&G(()=>modal,false)){if(r.ok)close();else render('지금은 교대할 수 없습니다.');}};
   const c=document.getElementById('r720Close');if(c)c.onclick=()=>close();}catch(e){fail(e);}}
+// R1436(사용자 2026-12-07 "배치에서 포인트로 올리거나해도 배치창이 움직이는등의 버그없게"): 창을 다시 그릴 때 보던 자리(스크롤)와 누르던 단추(초점)를 그대로 둔다.
+//  배치 창이 열려 있을 때만 잡는다(다른 창에서 넘어온 값은 쓰지 않음). 초점은 data-r720* 이름으로 다시 찾는다.
+const KEEP_ATTRS=['data-r720up','data-r720core','data-r720buy','data-r720place','data-r720move','data-r720replace','data-r720remove','data-r720swap','data-r720replacement'];
+function keepView(k){try{const pn=document.getElementById('panel');if(!pn)return null;
+ if(k===undefined){if(!mine||!document.getElementById('r720Panel'))return null;const a=document.activeElement;let f=null;if(a&&pn.contains(a)){if(a.id)f='#'+a.id;else for(const n of KEEP_ATTRS){const v=a.getAttribute&&a.getAttribute(n);if(v!==null&&v!==undefined){f='['+n+'="'+String(v).replace(/["\\]/g,'')+'"]';break;}}}
+  const sel={};for(const e of pn.querySelectorAll('[data-r720replacement]'))sel[e.getAttribute('data-r720replacement')]=e.value;return {top:pn.scrollTop,left:pn.scrollLeft,f,sel};}
+ if(!k)return null;for(const e of pn.querySelectorAll('[data-r720replacement]')){const v=k.sel[e.getAttribute('data-r720replacement')];if(v!==undefined&&[...e.options].some(o=>o.value===v))e.value=v;}
+ pn.scrollTop=k.top;pn.scrollLeft=k.left;if(k.f){const e=pn.querySelector(k.f);if(e&&typeof e.focus==='function')e.focus({preventScroll:true});}stats.kept=(stats.kept||0)+1;return k;}catch(e){fail(e);return null;}}
 function canOpen(){const p=P();return here()&&!!p&&p.hp>0&&!G(()=>loading,false)&&!G(()=>storyScene,null)&&G(()=>started,true)&&!G(()=>sv().over,false);}
 function open(){if(!canOpen()||G(()=>modal,false))return false;ensure();stats.opens++;render('');return true;}
 function close(){if(!mine)return false;mine=false;try{closePanel(true);}catch(e){fail(e);}return true;}
@@ -447,7 +479,7 @@ try{window.addEventListener('keydown',ev=>{try{if(!on||!ev)return;const k=String
 try{window.addEventListener('click',ev=>{try{if(!on||!ev||!panelOn())return;if(!ev.target?.closest?.('#r720Panel h2')){S7.taps=0;return;}
   const t=ms();if(!within(S7.tapAt,t))S7.taps=0;S7.taps++;S7.tapAt=t;if(S7.taps>=7){S7.taps=0;S7.tapAt=NaN;secret();}}catch(e){fail(e);}},true);}catch(e){fail(e);}
 const copy=()=>({crystals:st.crystals,main:st.main||G(()=>player.hero,null),owned:{...(st.main?st.owned:{[G(()=>player.hero,'')]:true})},slots:st.slots.map(s=>({...s}))});
-window.__STORYWORLD_HERO_DEFENSE_R720__=Object.freeze({revision:REV,enabled:()=>on,open,close,toggle,buy,placeHere,moveHere,upgrade,remove,replace,swapTo,qaGive:give,give,/* R1430: 본진 간이 계산용 — 배치 영웅 화력 합(영웅 공격력 1 기준 초당 배수) */dpsMul:()=>{let v=0;for(const x of st.slots){const ss=slotStats(x);if(ss&&ss.interval>0)v+=ss.dmgMul/ss.interval;}return v;},/* 그 영웅이 지금 이 판에 있는가(조종 영웅이거나 배치된 영웅) — 영웅별 덧씌우기가 '다른 몸을 그리는 차례'를 가릴 때 쓴다 */has:id=>{if(!here())return false;const m=cur.length?realP:P();return !!id&&((m&&(m.hero===id||idOf(m)===id))||st.slots.some(s=>s.hero===id||baseOf(s.hero)===id));},/* R720-4: 영웅 전용 덧씌우기의 '다음 틱에 이어지는 기술'(회오리 날리기·폭발 예약 등)을 그 영웅의 몸으로 돌린다. 그 영웅이 배치 영웅이면 그 몸을 player 로 끼워 fn 을, 아니면(조종 영웅이거나 없음) 그대로 fn 을 부른다.
+window.__STORYWORLD_HERO_DEFENSE_R720__=Object.freeze({revision:REV,enabled:()=>on,open,close,toggle,buy,placeHere,moveHere,upgrade,coreUp,/* R1436 검사용: 배치 영웅 몸 그림의 화면 상자 */allyBoxes:()=>allies.map(a=>a&&Array.isArray(a.box)?a.box.map(v=>Math.round(v)):null),remove,replace,swapTo,qaGive:give,give,/* R1430: 본진 간이 계산용 — 배치 영웅 화력 합(영웅 공격력 1 기준 초당 배수) */dpsMul:()=>{let v=0;for(const x of st.slots){const ss=slotStats(x);if(ss&&ss.interval>0)v+=ss.dmgMul/ss.interval;}return v;},/* 그 영웅이 지금 이 판에 있는가(조종 영웅이거나 배치된 영웅) — 영웅별 덧씌우기가 '다른 몸을 그리는 차례'를 가릴 때 쓴다 */has:id=>{if(!here())return false;const m=cur.length?realP:P();return !!id&&((m&&(m.hero===id||idOf(m)===id))||st.slots.some(s=>s.hero===id||baseOf(s.hero)===id));},/* R720-4: 영웅 전용 덧씌우기의 '다음 틱에 이어지는 기술'(회오리 날리기·폭발 예약 등)을 그 영웅의 몸으로 돌린다. 그 영웅이 배치 영웅이면 그 몸을 player 로 끼워 fn 을, 아니면(조종 영웅이거나 없음) 그대로 fn 을 부른다.
    배치 영웅은 조종 영웅과 같은 영웅일 수 없으므로(교대 규칙) 영웅 전용 파일의 상태는 한 몸 것뿐이다. */asHero:(id,fn)=>{if(typeof fn!=='function')return undefined;if(!on||cur.length||!here())return fn();const m=P();if(!m||m.r720Ally||m.hero===id)return fn();const i=st.slots.findIndex(s=>s&&baseOf(s.hero)===id),a=i>=0?allies[i]:null;if(a&&a.body&&validAlly(a)&&a.body.hero===id)return as(a,fn);return fn();},/* R1148b: 이어지는 기술의 주인 몸 — 조종 영웅이거나 판에 있는 배치 몸이면 참 */alive:o=>!!o&&((!cur.length&&o===P()&&!o.r720Ally)||(o===realP&&cur.length>0)||allies.some(a=>a&&a.body===o&&validAlly(a))),
  /* R1148b: owner 몸으로 fn 을 돌린다. 조종 영웅이면 그대로, 배치 몸이면 그 몸을 player 로 끼워서, 둘 다 아니면 부르지 않고 undefined */
  asOwner:(o,fn)=>{if(typeof fn!=='function'||!o)return undefined;if(o===player)return fn();const m=cur.length?realP:P();
@@ -455,6 +487,6 @@ window.__STORYWORLD_HERO_DEFENSE_R720__=Object.freeze({revision:REV,enabled:()=>
   const a=allies.find(x=>x&&x.body===o);return a&&validAlly(a)?as(a,fn):undefined;},
  mpCommand,mpPublic,mpSync,mp:()=>({multi:multi(),guest:guest(),me:me(),cap:cap(),wallets:[...wal].map(([k,v])=>[k,Math.floor(v.crystals)]),res:{...mpRes}}),qaSkills,qaNudge,qaCast,qaFreeze:v=>{frozen=v===true;return frozen;},bodies:()=>allies.map(a=>a.body||null),
  state:()=>{if(here())ensure();return copy();},allies:()=>allies.map((a,i)=>({slot:i,x:a.x,y:a.y,cd:a.cd,dir:a.dir,anim:a.anim,moving:a.moving})),
- pure:Object.freeze({PRICES,MAX,FORMS,baseOf,idOf,info,order,price,tier,cost,slotStats,reward,clearBonus,fresh,doBuy,doPlace,doMove,doUpgrade,upgradeRefund,doRemove,doReplace,mpOwn,mpPlace,mpPrune,mpEncode,mpDecode,onHeroChange,anchorOf,think,planted,reachPoint,sideFace,TOWER_RANGE,faceToward,sideOf,sideHold}),
+ pure:Object.freeze({doCore,allyTag,CORE_IDS,PRICES,MAX,FORMS,baseOf,idOf,info,order,price,tier,cost,slotStats,reward,clearBonus,fresh,doBuy,doPlace,doMove,doUpgrade,upgradeRefund,doRemove,doReplace,mpOwn,mpPlace,mpPrune,mpEncode,mpDecode,onHeroChange,anchorOf,think,planted,reachPoint,sideFace,TOWER_RANGE,faceToward,sideOf,sideHold}),
  inspect:()=>({revision:REV,on,mine,stats:{...stats},lastError})});
 })();
