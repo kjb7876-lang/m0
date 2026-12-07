@@ -282,6 +282,9 @@
   }
   window.SpiritBeastPassive = Object.freeze({catalog, heroId, mode, unlockLevel, eligibleId, description,
     onHit, tick, visuals, inspect: () => ({...stats, active: live.length, readyAt})});
-  window.__STORYWORLD_POST_HOOKS__.register('spiritBeast', {tick, restoreSave(_raw, ok) { if (ok !== false) reset(); }},
-    error => console.error('Spirit beast passive', error));
+  // Guarded like R1153: legacy CPU harnesses load overlays without the post-hook registry.
+  const hooks = window.__STORYWORLD_POST_HOOKS__;
+  if (hooks && typeof hooks.register === 'function')
+    hooks.register('spiritBeast', {tick, restoreSave(_raw, ok) { if (ok !== false) reset(); }},
+      error => console.error('Spirit beast passive', error));
 })();
