@@ -647,7 +647,7 @@ function sfxLoad(r,ids){const T=r.T;for(const id of ids){if(SFX.tex.has(id)||!SF
 // 밝은 테두리 판(E05): 시트 알파를 넓히고 번지게 해 옅은 상아색으로 칠한 판을 가산으로 먹색 파열 밑에 깐다(화면 밖 캔버스, 한 번만 만듦)
 function sfxRimTex(T,img){const W=img.width,H=img.height,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');if(!g)return null;
  /* 칸 256 px 이 화면에서 약 140 px 로 줄어드니 테두리는 칸 기준 8 px 남짓(화면 4 px 안팎)으로 넓히고 흐리게 번지게 — 칸 가장자리는 비어 있어 옆 칸으로 넘지 않는다 */
- try{g.filter='blur(3px)';}catch(_){}for(let k=0;k<16;k++){const a=k/16*Math.PI*2;g.drawImage(img,Math.round(Math.cos(a)*8),Math.round(Math.sin(a)*8));}try{g.filter='none';}catch(_){}
+ /* blur 필터 없이 번지게(R181: 기록기가 못 받는 filter 금지) — 반경 5·8·11 px 고리를 겹쳐 가장자리를 옅게 */for(const [rr,al] of [[5,.4],[8,1],[11,.4]]){g.globalAlpha=al;for(let k=0;k<16;k++){const a=k/16*Math.PI*2;g.drawImage(img,Math.round(Math.cos(a)*rr),Math.round(Math.sin(a)*rr));}}g.globalAlpha=1;
  g.globalCompositeOperation='source-in';g.fillStyle='#f6ead2';g.fillRect(0,0,W,H);g.globalCompositeOperation='destination-out';g.globalAlpha=.6;g.drawImage(img,0,0);g.globalAlpha=1;
  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.needsUpdate=true;return t;}
 function sfxEnsure(r){if(SFX.r!==r){sfxClear(true);SFX.r=r;}const fam=famOf(R.theme||'R1'),shot=SFX_SHOT[fam];
