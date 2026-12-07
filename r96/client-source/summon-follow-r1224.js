@@ -26,6 +26,8 @@ function rosterOf(r){try{const d=regionById?.[r.id];return Array.isArray(d?.rost
 // 이 actor3 호출이 '방이 선 뒤 지역 명단 일반 몹 종류로 새 몹을 만드는' 호출인가
 const isLoading=()=>{try{return typeof loading!=='undefined'&&!!loading;}catch(_){return false;}};
 function applies(d,boss,def){if(!prefs.on||building>0||isLoading()||boss||!d||d.boss||d.midboss)return null;const r=curRoom();if(!r||!r.enemies.length)return null;
+ /* R1438: 무한생존 방(R600·R1430·R1006 사몽 단계)은 명단(roster)이 이미 덧씌운 방 몹이라 따를 필요가 없다 — 따르면 다른 종류 profile·nativeId 로 바뀌어 R109 등이 남의 그림(수호병→거미 걷기)을 골랐다 */
+ if(r.survivalR600)return null;
  if(def&&typeof def==='object'&&def.id&&def.id!==r.id)return null;
  const ros=rosterOf(r);if(!ros.length||!ros.some(x=>x===d||(x&&d.id&&x.id===d.id)))return null;return r;}
 // R1258: 방의 일반 몹이 모두 사라진 뒤(필드 정리 뒤 보스전)에도 따를 본보기 — 방마다 처음 세운·본 일반 몹(객체 그대로라 그림 그릴 때 붙은 표시도 따라옴).

@@ -23,6 +23,12 @@ try{const v=localStorage.getItem(KEY);if(v==='on'||v==='off'){mode=v;explicit=tr
 try{const m=/[?&]mob3d96=([01])\b/.exec(location.search);if(m){mode=m[1]==='1'?'on':'off';explicit=true;}}catch(_){}
 // R1427: 같은 몹을 새 HF 3D 가 대신하면 옛 Dots 3D 는 끈다(두 3D 가 같은 그림 명령을 먼저 가져가 새 모델이 안 나옴). 자동 검사 legacy 길은 그대로.
 const SUPERSEDE={'r1322c:judicialCore':'2d','r1329:violetAngel':'2d','r1322c:greatGatekeeper05':'2d','r1330:flameKnight':'2d'};// 기계재판 집행핵: r1410:execCore(G127 9.06). R1428: 보라검천사·대수문장 05 는 r1410 새 모델
+// R1431b(12-07): Dots 탑 보스 3D(SW-TOWER02) — 탑 보스방(room.towerR1431)에서만 3D. 기본 표(TABLE)에는 넣지 않아 원래 지역·설정 켬에서는 2D 그대로(게임 적용 심사 전).
+//  늘어남 검사(R1339 기준)를 통과하고 게임 보스 이름과 맞는 7종: 대수문장 01·06, EGO 강탈 악몽왕, 소환진 검은기둥, 초천사의 웃는 가면, 겨울숲 가시파수, 칩 제단 방화벽.
+//  7분야 심사(12-07, 3D 문턱 7.0): B09 소환진 검은기둥 6.5·B22 칩 제단 방화벽 6.3, 손질본 B10 오만의 폐허핵 6.9·B18 환수검 모조체 6.7 미달 → '2d'(탑 명단에서 빠짐, GLB 는 다음 판 손질용으로 남김).
+const TOWER3D={'r1410:twB02':'3d','r1410:twB03':'3d','r1410:twB05':'3d','r1410:twB09':'2d','r1410:twB11':'3d','r1410:twB12':'3d','r1410:twB22':'2d',
+ // R1431c: 가중치 손질 뒤 늘어남 검사를 통과하고 탑 결투 검사도 넘은 14종(고블린 추장 … 옥상 인과보관인) — 역시 탑 보스방에서만
+ 'r1410:twB01':'3d','r1410:twB04':'3d','r1410:twB06':'3d','r1410:twB07':'3d','r1410:twB08':'3d','r1410:twB10':'2d','r1410:twB13':'3d','r1410:twB14':'3d','r1410:twB15':'3d','r1410:twB17':'3d','r1410:twB18':'2d','r1410:twB19':'3d','r1410:twB20':'3d','r1410:twB21':'3d'};
 const TABLE=Object.assign({},EXTRA,typeof base.table89==='function'?base.table89():{},SUPERSEDE);
 const HAS3D=new Set(Object.keys(TABLE).filter(k=>TABLE[k]==='3d').map(k=>k.split(':')[0]));
 const zone=()=>{try{return typeof room==='object'&&room?String(room.id||''):'';}catch(_){return '';}};
@@ -32,7 +38,7 @@ const story=()=>{try{return typeof room==='object'&&!!room&&(room.layer==='STORY
 const tower=()=>{try{return typeof room==='object'&&!!room&&room.towerR1431===true&&story()&&!LOCK2D.has(zone());}catch(_){return false;}};
 const tower2d=()=>{try{return room.tower2dR1431===true;}catch(_){return false;}};
 const allowed=()=>tower()?!tower2d():mode==='on'&&story()&&!LOCK2D.has(zone());
-function decide(tag,kid){if(mode==='legacy'&&!tower())return base.decide(tag,kid);return allowed()&&TABLE[tag+':'+kid]==='3d'?'3d':'2d';}
+function decide(tag,kid){if(mode==='legacy'&&!tower())return base.decide(tag,kid);return allowed()&&(TABLE[tag+':'+kid]==='3d'||tower()&&TOWER3D[tag+':'+kid]==='3d')?'3d':'2d';}
 function use(tag,kid,b){if(mode==='legacy'&&!tower())return base.use(tag,kid,b);return decide(tag,kid)==='3d';}
 function active(tag,b){if(mode==='legacy'&&!tower())return base.active(tag,b);return allowed()&&HAS3D.has(tag);}
 window.__STORYWORLD_MOB_DIM_R1385__=Object.freeze(Object.assign({},base,{revision96:REV,use,active,decide,base96:base}));
@@ -47,6 +53,6 @@ function row(){const doc=document;if(doc.getElementById('mob3dMasterR1396Row'))r
  host.appendChild(d);const el=d.querySelector('#mob3dMasterR1396Toggle');if(el){el.checked=mode==='on';el.onchange=()=>set(!!el.checked);}}
 try{css();}catch(_){}
 try{if(typeof showSettings==='function'){const b=showSettings;showSettings=function(...a){const r=b.apply(this,a);try{css();row();}catch(_){}return r;};}}catch(_){}
-window.__STORYWORLD_MOB3D_MASTER_R1396__=Object.freeze({revision:REV,on:()=>mode==='on',mode:()=>mode,explicit:()=>explicit,set,decide,table:()=>({...TABLE}),
+window.__STORYWORLD_MOB3D_MASTER_R1396__=Object.freeze({revision:REV,on:()=>mode==='on',mode:()=>mode,explicit:()=>explicit,set,decide,table:()=>({...TABLE}),towerTable:()=>({...TOWER3D}),
  inspect:()=>({revision:REV,mode,zone:zone(),story:story(),tower:tower(),tower2d:tower()&&tower2d(),three:Object.values(TABLE).filter(v=>v==='3d').length})});
 })();
