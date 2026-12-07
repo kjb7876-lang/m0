@@ -1021,6 +1021,8 @@ jobs:
         run: node r96/qa/r1416/death-art-cpu-check.cjs
       - name: R1419 R92 boss dissolution yields to the R462 new 2D death body (no double death body) CPU check
         run: node r96/qa/r1419/r1419-cpu-check.cjs
+      - name: R1442 samong episode/reverse mobs keep their own 2D art (fill clones use the samong art, elites use the single-name approved sheet, no host-mob flash while a sheet loads, storyteller RG-3) CPU check
+        run: node r96/qa/r1442/r1442-cpu-check.cjs
       - name: R1429 held 2D command textures are bounded inside one region (byte budget + unseen lifetime; samong zone changes no longer pile up GPU textures) CPU check
         run: node r96/qa/r1429/r1429-cpu-check.cjs
       - name: R1432 3D mob models release their GPU textures and geometry after the mob is gone (left the region 20s / unseen 2min; visible ones, materials and non-mob objects untouched) CPU check
