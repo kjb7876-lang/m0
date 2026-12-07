@@ -4,7 +4,7 @@
   'use strict';
   if (window.SpiritBeastPassive) return;
 
-  const CHANCE = .111, COOLDOWN = 8, WINDUP = .16, AFTERGLOW = .46;
+  const CHANCE = .0777, COOLDOWN = 7, WINDUP = .16, AFTERGLOW = .46;
   const MAX_TARGETS = 8, MAX_KEYS = 192;
   function beast(id, name, effect, movement, radius, power, core, speed, height) {
     return Object.freeze({id, name, effect, movement, chance: CHANCE, cooldown: COOLDOWN,
@@ -59,7 +59,7 @@
     const hero = heroId(), spec = catalog[hero];
     if (!spec) return '';
     return spec.name + ' · ' + spec.effect + ' · Lv.' + unlockLevel(hero) +
-      ' 해금 · 직접 적중 시 ' + (spec.chance * 100).toFixed(1) + '% · 재사용 ' + spec.cooldown + '초';
+      ' 해금 · 직접 적중 시 ' + (spec.chance * 100).toFixed(2) + '% · 재사용 ' + spec.cooldown + '초';
   }
   function paused() {
     return (typeof started !== 'undefined' && !started) || (typeof modal !== 'undefined' && modal) ||

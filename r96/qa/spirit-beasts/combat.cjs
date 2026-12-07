@@ -64,14 +64,14 @@ for(const [id,asset] of Object.entries(names)){
   assert.equal(s.g.room.kills,1);assert.equal(front.deadRecorded,true);assert.equal(s.api.inspect().rolls,1);
   assert(s.damage.every(row=>row.src.spiritBeast&&row.src.r118Splash));
   s.hit(target,'k2');s.run(.65);assert.equal(s.api.visuals().length,0);
-  s.hit(target,'k3');assert.equal(s.api.inspect().spawns,1,'cooldown');s.run(8);s.hit(target,'k4');
+  s.hit(target,'k3');assert.equal(s.api.inspect().spawns,1,'cooldown');s.run(7);s.hit(target,'k4');
   assert.equal(s.api.inspect().spawns,2);s.g.room={enemies:[target]};s.tick();assert.equal(s.api.visuals().length,0);
 }
 {
-  const s=fixture(),e=s.foe(3,0);s.roll(.112);s.hit(e);s.hit(e);assert.equal(s.api.inspect().rolls,1);
+  const s=fixture(),e=s.foe(3,0);s.roll(.078);s.hit(e);s.hit(e);assert.equal(s.api.inspect().rolls,1);
   for(const bad of [{owner:'ally'},{friendly:false},{spiritBeast:true},{kind:'narrative-companion-r75'},{sourceHero:'neon'},{r118Splash:true}])
     s.hit(e,'bad',bad);
-  assert.equal(s.api.inspect().rolls,1);s.roll(.11);s.hit(e,'good');s.run(.15);
+  assert.equal(s.api.inspect().rolls,1);s.roll(.077);s.hit(e,'good');s.run(.15);
   s.g.modal=true;const old=s.api.visuals()[0].age;s.run(2);assert.equal(s.api.visuals()[0].age,old);
   s.g.modal=false;s.g.player.hero='neon';s.tick();assert.equal(s.api.visuals().length,0);
   s.hit(e,'after');s.hooks.get('spiritBeast').restoreSave(null,true);assert.equal(s.api.visuals().length,0);
