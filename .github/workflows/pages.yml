@@ -861,6 +861,8 @@ jobs:
         run: node r96/qa/r1351/r1351-cpu-check.cjs
       - name: R1366 map props declutter, contact shadows under props, Yoon Haram road marks CPU check
         run: node r96/qa/r1366/r1366-cpu-check.cjs
+      - name: R1441 odd-angle and floating props fixed on every map (wall art hugs the wall plane, mid-room wall art and buried props removed) CPU check
+        run: node r96/qa/r1441/r1441-cpu-check.cjs
       - name: R1374 2D heroes attack left/right only and move only by blink (summons, towers, co-op mates, 2D-mode hero) CPU check
         run: node r96/qa/r1374/r1374-cpu-check.cjs
       - name: R1374d Controlled hero is always 3D (saved off becomes on, settings toggle locked; placed/summoned heroes stay 2D) CPU check
