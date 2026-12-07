@@ -39,6 +39,12 @@ for(const [nm,patch] of [['공격',{attack:{elapsed:0}}],['시전',{state:'cast'
   const fy=(P[2][1]+P[3][1])/2;maxFoot=Math.max(maxFoot,Math.abs(fy-180));maxH=Math.max(maxH,Math.abs((P[3][1]-P[0][1])-80));}
  ok('⑥ 발 줄 들썩임 ≤ 키 4%, 키 변화 ≤ 4%, 모든 좌표 유한',maxFoot<=80*.04+1e-6&&maxH<=80*.04+1e-6&&finite,{maxFoot,maxH,finite});
  const E2=env(),e2={x:0,y:0,hp:10};let threw=false;try{for(let i=0;i<30;i++)frame(E2,e2,1/30,1.4,()=>[img('a/b.webp',NaN,100)]);}catch(_){threw=true;}ok('⑥ NaN 좌표에도 예외 없음',!threw);}
+// ⑥b 7분야 심사(12-07): 발이 땅에서 뜨지 않게 — 흔들림 중에도 발 줄(그림 아래 가장자리)은 .5px 안, 들썩임은 키 늘이기로만
+{const E=env(),e={x:0,y:0,hp:10};let maxLift=0,maxStretch=0,amp=0;
+ for(let i=0;i<120;i++){const cm=frame(E,e,1/30,1.0,()=>[img('a/one.webp',100,100,40,80)]);const P=cm[0].points,foot=Math.max(P[2][1],P[3][1]),top=Math.min(P[0][1],P[1][1]);amp=Math.max(amp,e.r1439Sway||0);
+  maxLift=Math.max(maxLift,Math.abs(180-foot));maxStretch=Math.max(maxStretch,Math.abs((foot-top)-80));}
+ ok('⑥b 흔들림이 켜진 채(amp>.9) 발 줄은 .5px 안에 고정',amp>.9&&maxLift<=.5,{amp,maxLift});
+ ok('⑥b 들썩임은 키 늘이기·줄이기로 보임(키 변화 .8px 이상)',maxStretch>=.8&&maxStretch<=80*.06,{maxStretch});}
 // ②c 느린 걷기 시트(칸이 .5초마다 바뀜)도 시트로 본다 — 흔들림 없음
 {const E=env(),e={x:0,y:0,hp:10};let amp=0;
  for(let i=0;i<90;i++){const c=Math.floor(i/15)%4;frame(E,e,1/30,1.4,()=>[img('a/slow.webp',100,100,40,80,[c*256,0,256,256])]);amp=Math.max(amp,e.r1439Sway||0);}

@@ -15,7 +15,7 @@
 //  끄기: localStorage storyworld.r1439.sway = {"on":false} · 주소 ?sway1439=0
 (()=>{'use strict';
 if(window.__STORYWORLD_MOVE_SWAY_R1439__)return;
-const REV='R1439-move-sway-2',KEY='storyworld.r1439.sway';
+const REV='R1439-move-sway-3',KEY='storyworld.r1439.sway';
 const FX=/r251\/atlas|pixelfx|\/fx[\/-]|effect|vfx|\bring\b|circle|sigil|shadow|aura|blood|flame|r572|r571|dissol|burn|smoke|ink-bleed|r106fx/i;
 const SKIP_ZONE=/^ep1b06/;
 const SPEED=.25,HOLD=.6,STRIDE=.95,BOB=.035,SQ=.035,SX=.025,TILT=.05;
@@ -50,7 +50,7 @@ function post(e,cm,st0){
  if(moving)s.ph+=moved*(Math.PI*2/STRIDE);
  const P0=body.points,h=Math.abs(P0[3][1]-P0[0][1]);if(!(h>2)||!Number.isFinite(h)){e.r1439Sway=0;return;}
  const fx=(P0[2][0]+P0[3][0])/2,fy=(P0[2][1]+P0[3][1])/2,a=s.amp,si=Math.sin(s.ph),c2=Math.cos(2*s.ph);
- const bob=a*h*BOB*Math.abs(si),sy=1+a*SQ*c2,sx=1-a*SX*c2,sk=a*TILT*si;
+ const bob=0,sy=1+a*SQ*c2+a*BOB*Math.abs(si),sx=1-a*SX*c2,sk=a*TILT*si;/* 7분야 심사: 발은 땅에 — 들썩임은 발 기준 키 늘이기로만 */
  if(![bob,sy,sx,sk,fx,fy].every(Number.isFinite))return;
  for(let i=st0;i<cm.length;i++){const k=cm[i];if(!k||k.kind!=='image'||!Array.isArray(k.points)||k.points.length<4||FX.test(srcOf(k)))continue;
   k.points=k.points.map(p=>{const dy=p[1]-fy;const q=[fx+(p[0]-fx)*sx-sk*dy,fy+dy*sy-bob];for(let j=2;j<p.length;j++)q.push(p[j]);return q;});k.r1439=1;}
