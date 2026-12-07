@@ -31,6 +31,10 @@ PASS total raw damage full→0 equals Σ band width/mult (1741.7)
 PASS forcedStory source unchanged
 PASS awakening-shock unchanged
 PASS 0/negative/NaN pass through unchanged
+PASS direct R53 admit API call outside hurt is unchanged
+PASS direct R53 admit outside hurt: hospital 20% split unchanged
+PASS later outer hurt wrapper still scaled
+PASS after a throwing hurt call, direct admit stays unchanged
 PASS setting off → unchanged
 PASS setting off → API reports off
 PASS inner R53 admit receives scaled amount
@@ -40,4 +44,4 @@ PASS coop: uses swapped victim player hp ratio
 PASS survival active: still applies
 PASS state reports band index/mult
 PASS state at 10% → last band
-R1440 CPU 42/42
+R1440 CPU 46/46

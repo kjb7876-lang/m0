@@ -3,7 +3,7 @@
  *  - 높은 체력 ×6.66(빨리 깎여 긴장) … 낮은 체력 ×0.23(77% 덜 받음, 생존). 사이는 같은 비율로 내려가는 단계.
  *  - 한 타가 구간 경계를 넘으면 넘은 뒤 몫은 다음 구간 배율로 계산(적분) → 경계에서 튀지 않음.
  *  - 한 타 손실 상한 = 최대 체력 HIT_CAP(30%) → 높은 체력에서 한 방에 빈사로 건너뛰지 않음(낮은 체력의 치명타는 그대로 치명).
- * 곱하는 자리: 엔진 hurt 가 방어·공명 방어·보호막·성흔·난이도·멀티 배수(광폭화 공격력 포함)를 모두 거친 뒤
+ * 곱하는 자리(엔진 hurt 호출 안에서만): 엔진 hurt 가 방어·공명 방어·보호막·성흔·난이도·멀티 배수(광폭화 공격력 포함)를 모두 거친 뒤
  * 실제 체력 손실을 정하는 R53 admit(actual) 의 맨 바깥. 그래서 다른 배율과는 곱이고, 병원 지연 상처(R53)는 바뀐 값을 나눠 받는다.
  * 그대로 두는 것: 보스 낙인(R1358, 초당 최대 체력 6%·체력 1 아래로 안 떨어짐 — hurt 를 거치지 않음), 각성 충격(7% 고정),
  * 강제 서사 피해(forcedStory). 배치 영웅·몹은 player 가 아니라 해당 없음.
@@ -38,7 +38,7 @@
  }
  function exempt(source){return !!(source&&(source.forcedStory||source.kind==='awakening-shock'||source.r1440Skip));}
  function scale(actual,source){
-  if(!enabled()||!Number.isFinite(actual)||actual<=0||exempt(source)){stats.skipped++;return actual;}
+  if(hurtDepth<=0||!enabled()||!Number.isFinite(actual)||actual<=0||exempt(source)){stats.skipped++;return actual;}
   const p=G('player'),max=maxHp(),hp=Number(p&&p.hp);
   if(!p||!Number.isFinite(max)||!Number.isFinite(hp)||hp<=0){stats.skipped++;return actual;}
   let loss=lossFor(hp,max,actual);const cap=HIT_CAP*max;
@@ -46,6 +46,14 @@
   stats.scaled++;stats.rawIn+=actual;stats.lossOut+=loss;
   return loss;
  }
+ // 엔진 hurt 사슬 안에서 부른 admit 만 바꾼다. R53 admit 을 hurt 밖에서 직접 부르는 단위 검사·도구(예산 나누기)는 그대로.
+ let hurtDepth=0;
+ function installHurt(){
+  const h=G('hurt');if(typeof h!=='function'||h.r1440)return false;
+  const wrapped=function(...a){hurtDepth++;try{return h.apply(this,a);}finally{hurtDepth--;}};wrapped.r1440=true;
+  try{Function('f','hurt=f')(wrapped);return true;}catch(_){return false;}
+ }
+ installHurt();
  function install(){
   const base=W.__STORYWORLD_HOSPITAL_WOUNDS_R53__;
   if(!base||typeof base.admit!=='function'||base.r1440)return false;
