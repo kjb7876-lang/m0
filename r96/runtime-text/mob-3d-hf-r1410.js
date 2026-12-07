@@ -43,7 +43,17 @@ const TABLE={
  // R1428(12-07): 교만의 잔향 · 제72문(G011, R1410 때 7분야 7.14 로 뺀 것) — 사용자 7점대 적용 규칙으로 다시 넣음.
  gate72:['assets/r1410/mb-ep1b01-gate72.glb',/(?!)/,'교만의 잔향 · 제72문',true],
  // R1428c(12-07): 호텔 화염기사(ep1b07 중간보스) — HF 머리·몸 따로 메시(QA 7.83) + Dots 변경21 리깅, 3D QA 7.07. 옛 Dots 3D r1330:flameKnight 는 SUPERSEDE.
- flameKnight:['assets/r1428/mb-ep1b07-flame-knight.glb',/(?!)/,'호텔 화염기사',true]};
+ flameKnight:['assets/r1428/mb-ep1b07-flame-knight.glb',/(?!)/,'호텔 화염기사',true],
+ // R1431b(12-07): Dots 탑 보스 3D(SW-TOWER02 B02·B03·B05·B09·B11·B12·B22, GLB 원본 그대로) — **무한의 탑 보스방에서만**(TOWER_ONLY). 원래 지역은 2D 그대로. 클립 idle·move·attack·skill·hit·death(걷기 = move).
+ //  Dots 기술 QA(삼각형·뼈·클립·Khronos)만 있고 미술 점수는 없음 — 늘어남 검사(R1339 slab ≤ .6%·p99.9 ≤ .05) 통과분만. 7분야 심사 전(후보).
+ twB02:['assets/r1431/bosses/SW-TOWER02-B02_GreatGatekeeper01.glb',/(?!)/,'대수문장 01',true],
+ twB03:['assets/r1431/bosses/SW-TOWER02-B03_GreatGatekeeper06.glb',/(?!)/,'대수문장 06',true],
+ twB05:['assets/r1431/bosses/SW-TOWER02-B05_NightmareKingEgo.glb',/(?!)/,'EGO 강탈 악몽왕',true],
+ twB09:['assets/r1431/bosses/SW-TOWER02-B09_SummoningMonolith.glb',/(?!)/,'소환진 검은기둥',true],
+ twB11:['assets/r1431/bosses/SW-TOWER02-B11_SmilingSeraphMask.glb',/(?!)/,'초천사의 웃는 가면',true],
+ twB12:['assets/r1431/bosses/SW-TOWER02-B12_WinterthornWarden.glb',/(?!)/,'겨울숲 가시파수',true],
+ twB22:['assets/r1431/bosses/SW-TOWER02-B22_ChipFirewall.glb',/(?!)/,'칩 제단 방화벽',true]};
+const TOWER_ONLY=new Set(['twB02','twB03','twB05','twB09','twB11','twB12','twB22']),inTower=()=>{try{return typeof room==='object'&&!!room&&room.towerR1431===true;}catch(_){return false;}};
 const KINDS={};for(const [id,[glb,test,name,boss]] of Object.entries(TABLE))KINDS[id]={glb,test,name,boss:!!boss};
 // 맘몬은 인간형 0페이즈만 3D(Dots: 후속 형태 미제작) — 2D 몸 그림이 악마형·후속 형태 경로면 그 프레임은 2D 그대로.
 // 크기 재기용 2D 몸 그림 경로(종류 판정에는 쓰지 않음 — 같은 그림을 쓰는 다른 몹이 3D 로 바뀌지 않게). 헤드리스 실측 경로(R1330 _probe).
@@ -97,6 +107,7 @@ function enemyKind(id,rows){if(memo.has(id))return memo.get(id);const e=enemyByI
   if(!k&&/\s우두머리$/.test(n)&&!HOLD_2D.has(n))k=BY_NAME.get(n.replace(/\s+우두머리$/,''))||null;}
  // 진짜 보스(e.boss)는 보스 표시한 항목만(다른 보스는 2D 그대로 — 뿌리의 문지기 R1312·탐식 R1315 는 각자 길).
  if(e.boss&&!BOSS_KINDS.has(k))k=null;
+ if(k&&TOWER_ONLY.has(k)&&!inTower())k=null;// 탑 전용 종류는 탑 방 밖에서 고르지 않는다
  memo.set(id,k||'');return k;}
 const isBody=c=>c?.kind==='image'&&!NOT_BODY.test(String(c.sourcePath||''));
 const now=()=>typeof time==='number'&&Number.isFinite(time)?time:performance.now()/1000;
@@ -129,7 +140,7 @@ function load(id){
  Promise.all([modules(),fetch(KINDS[id].glb,{credentials:'same-origin'}).then(r=>{if(!r.ok)throw Error('GLB HTTP '+r.status);return r.arrayBuffer();})])
  .then(async([M,data])=>{const base=new URL('.',new URL(KINDS[id].glb,document.baseURI)).href;const gltf=await new M.GLTFLoader().setMeshoptDecoder(M.MeshoptDecoder).parseAsync(data,base);
   const pick=re=>gltf.animations.find(a=>re.test(a.name));
-  const clips={idle:pick(/^idle$/i),walk:pick(/^walk$/i)||pick(/^float$/i),attack:pick(/^attack/i),hit:pick(/^hit$/i),death:pick(/^death$/i)};
+  const clips={idle:pick(/^idle$/i),walk:pick(/^walk$/i)||pick(/^float$/i)||pick(/^move$/i),attack:pick(/^attack/i),hit:pick(/^hit$/i),death:pick(/^death$/i)};
   const castClip=pick(/^cast$/i);
   for(const [p,c] of Object.entries(clips))if(!c)throw Error(id+' GLB 에 클립 없음: '+p);
   const cache=new Map();gltf.scene.traverse(o=>{if(!o.isMesh)return;const one=src=>{if(!cache.has(src))cache.set(src,tone(src));return cache.get(src);};o.material=Array.isArray(o.material)?o.material.map(one):one(o.material);});
@@ -273,7 +284,7 @@ try{const C=window.StoryPhase1?.ThreeRenderer?.prototype;if(C&&typeof C.render==
 function wrapInst(){try{const r=currentHost();if(!r)return;if(Object.prototype.hasOwnProperty.call(r,'render')&&!wrapped.has(r)){wrapped.add(r);r.render=wrapFn(r.render);}wrapCommands(r);if(!T)T=r.T;
  if(hostRenderer&&hostRenderer!==r){for(const i of [...inst.values()])dispose(i);}hostRenderer=r;}catch(e){fail(e);}}
 let lastRoom=null;
-(function tick(){wrapInst();try{const id=typeof room==='object'&&room?room.id:null;if(id!==lastRoom){lastRoom=id;memo.clear();}}catch(_){}if(!active())hideAll();requestAnimationFrame(tick);})();
+(function tick(){wrapInst();try{const id=typeof room==='object'&&room?room.id+(room.towerR1431===true?':tower':''):null;if(id!==lastRoom){lastRoom=id;memo.clear();}}catch(_){}if(!active())hideAll();requestAnimationFrame(tick);})();
 
 function row(){const doc=document;if(doc.getElementById('boss3dR1410Row'))return;const host=doc.getElementById('combatScreenR1021')||doc.getElementById('quickSettingsR114');if(!host)return;const d=doc.createElement('div');d.id='boss3dR1410Row';d.className='r1021-row';
  d.innerHTML='<label><input type="checkbox" id="boss3dR1410Toggle"> HF 보스 3D(분노의 귀·나태 남자·루시퍼, R1410)</label><p class="small muted">허깅페이스로 만들고 Dots 가 리깅한 보스 3D 입니다. 7대죄 지역(분노의 귀·나태 남자)에서는 늘 켜지고, 이 설정은 그 밖 지역(루시퍼)용입니다. 끄면 원래 2D 그림입니다.</p>';

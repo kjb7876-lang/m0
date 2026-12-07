@@ -41,7 +41,7 @@
 //  · 미검증: 실제 GPU·실기기 모바일·자연 플레이, R1430 포탈과의 실제 왕복(그 오버레이가 아직 없음), 1인칭(미구현). 헤드리스 소프트웨어 렌더 검사만(r96/qa/r1431).
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_TOWER_R1431__)return;
-const REV='R1431-tower-3d-5';
+const REV='R1431-tower-3d-6';
 const SPEC=Object.freeze({size:24,grid:4,wallT:.4,wallH:6,railH:1,daisR:6,daisH:.15,duel:16,pillarH:6,pillarR:.6,steleH:1.6,doorW:2,doorH:2.35});
 const NEAR=1.5,FADE_SPAN=2,HERO_FX_PUSH=1,TRAIL_N=3,TRAIL_ALPHA=Object.freeze([.28,.18,.09]),AIR_BIAS=.75,GROUND_Y=.055,HOST_LAYER=2,FLOOR_LAYER=1,FLOOR_ORDER=.5;
 const GLB_URL='assets/r1431/SW-TOWER01_room_assembled.glb',LAYOUT_URL='assets/r1431/SW-TOWER01_layout.json',ATLAS_URL=v=>'assets/r1431/SW-TOWER01_atlas_'+v+'.png';
@@ -257,7 +257,7 @@ const NAME_EXTRA=Object.freeze({'r1315:glutton':'최고급 호텔의 총주방�
 function names3d(){const out=Object.assign({},NAME_EXTRA);for(const tag of Object.keys(APIS)){const nm=G(()=>window[APIS[tag]].names,null);if(nm)for(const kid of Object.keys(nm))out[tag+':'+kid]=String(nm[kid]);}return out;}
 function regionRows(){const list=G(()=>regions,[])||[];const ids=list.filter(r=>r&&r.id&&!r.safe&&r.layer!=='DREAM').slice().sort((a,b)=>(+a.index||0)-(+b.index||0)).map(r=>r.id);const mk=makeNative||G(()=>makeRoom,null);
  return ids.map(id=>{const t=G(()=>mk(id,'STORY'),null);return {id,bosses:((t&&t.enemies)||[]).filter(e=>e&&e.profile&&(e.boss||e.midboss)).map(e=>({name:e.name,boss:!!e.boss,mid:!e.boss&&!!e.midboss,nativeId:e.nativeId||''}))};});}
-function roster(){if(rosterCache&&rosterCache.length)return rosterCache;try{const table=G(()=>window.__STORYWORLD_MOB3D_MASTER_R1396__.table(),null);if(!table)return [];rosterCache=rosterOf(regionRows(),names3d(),table,{hold:HOLD});}catch(e){fail(e);rosterCache=[];}return rosterCache;}
+function roster(){if(rosterCache&&rosterCache.length)return rosterCache;try{const base=G(()=>window.__STORYWORLD_MOB3D_MASTER_R1396__.table(),null);if(!base)return [];/* 탑 전용 3D 보스(Dots SW-TOWER02 — R1396 towerTable)도 명단에 */const table=Object.assign({},base,G(()=>window.__STORYWORLD_MOB3D_MASTER_R1396__.towerTable(),null)||{});rosterCache=rosterOf(regionRows(),names3d(),table,{hold:HOLD});}catch(e){fail(e);rosterCache=[];}return rosterCache;}
 
 // ───────── 방 그리기(같은 장면·같은 문맥) ─────────
 const R={r:null,group:null,source:'none',mats:null,leaves:[],stele:null,steleTex:null,steleCanvas:null,steleText:'',doorAngle:0,doorTarget:0,atlas:'A',theme:'R1',meshes:0,viewHidden:0,glbTried:false,glbBase:null,glbAtlas:null,glbRoot:null,swapped:0,structId:null,structMeshes:[],structHidden:[],phTex:null,featN:0,extra:null,extraKey:'',doorFx:null,doorMats:[],flick:[],decorN:0,decorKinds:[],glow:0};

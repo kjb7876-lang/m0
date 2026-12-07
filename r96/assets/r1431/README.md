@@ -99,3 +99,42 @@
 - 충돌: 기둥·구조물 자리는 막히고, 결투 공간(가운데 16×16 m) 289/289 칸과 문 길은 그대로 비어 있다(`r96/qa/r1431/r1431-cpu-check.cjs` ⑭).
 - glb 를 못 읽었을 때의 임시판(상자 방)도 같은 구조를 쓰고, 코드로 그린 돌결 그림(256×256, 임시판)을 입혔다. 난간 덮개·문틀은 흰 막대 대신 벽 밝기 1.3배 이하의 돌 띠다.
 - 큰 보스(발록 등): 머리 꼭대기가 보스 체력 막대 아래쪽보다 위에 오면 그 층만 확대를 1.0배로 풀고, 그래도 걸리면 보스 시작 자리를 화면 아래로 최대 4 m 옮긴다.
+
+## Dots 탑 보스 3D SW-TOWER02 (2026-12-07 받음 · **후보** — Dots 미술 점수 없음 · 7분야 심사 전 · 최종 판정 아님)
+
+- 받은 것: B01~B26 GLB 26개 + TURNAROUND 그림 26장 + QA 묶음 13개(B01~B13). 모두 Dots DONE 메모의 SHA-256 과 일치(65/65). B14~B26 의 QA 묶음 13개는 받지 않았다. B27·B28 은 Drive 에 없었다.
+- Dots QA 묶음에는 기술 값(삼각형·뼈·클립·Khronos 검사)만 있고 **미술 점수가 없다**(DONE 메모: 미술 점수·게임 적용 미검증). 그래서 사용자 기준(QA 7.0 이상 적용) 대신 저장소의 기존 3D 몹 늘어남 검사(`r96/qa/r1339/stretch-check.mjs`: slab ≤ 0.6 %, p99.9 ≤ 0.05)로 걸렀다. 이 검사를 넘은 것만 넣었다.
+- 적용 범위: **무한의 탑 보스방에서만 3D**(`mob3d-master-r1396.js` TOWER3D, `mob-3d-hf-r1410.js` TOWER_ONLY). 원래 지역에서는 2D 그대로다. GLB 는 원본 그대로(재압축·텍스처 축소 없음, 모두 4 MB 이하) `r96/runtime-text/assets/r1431/bosses/` 에 있다. 클립은 idle·move(걷기)·attack·hit·death 를 쓰고 skill 은 아직 쓰지 않는다.
+- B24~B26(병원 중간보스 1~3)은 게임 보스 이름과 짝이 확인되지 않아 넣지 않았다(이름을 지어내지 않음).
+
+| B | Dots 파일 | 게임 보스(지역) | 크기(바이트) | SHA-256 | slab % | p99.9 | Dots 미술 점수 | 적용 | 사유 |
+|---|---|---|---|---|---|---|---|---|---|
+| B01 | SW-TOWER02-B01_GoblinChieftain.glb | 고블린 추장 (last305) | 2043036 | `da14b0ea54a9428d06925e2bbb79333fe4d692da8789d86cdd6a5c533c085878` | 1.375 | 0.1565 | 없음 | 미적용 | 늘어남 검사 초과(slab p99.9) |
+| B02 | SW-TOWER02-B02_GreatGatekeeper01.glb | 대수문장 01 (kair05) | 2684732 | `44fe7ea31fbe7637c3293359d6665d269c24a3803393cd7166926f195476da6d` | 0.096 | 0.0142 | 없음 | 탑 3D 적용 | 늘어남 검사 통과 · 이름 일치 |
+| B03 | SW-TOWER02-B03_GreatGatekeeper06.glb | 대수문장 06 (kair10) | 2480656 | `a511afe574afa6b92e55401ab5c6c83be445764e76dba75b82d73099e34bbb11` | 0.015 | 0.0140 | 없음 | 탑 3D 적용 | 늘어남 검사 통과 · 이름 일치 |
+| B04 | SW-TOWER02-B04_Arbelia.glb | 아르벨리아를 묶은 변조 명령 (kair02) | 2175072 | `17963225a95b3caefd74721db567775ab4533551e7ee2784ffefc184acb90c37` | 0.781 | 0.0926 | 없음 | 미적용 | 늘어남 검사 초과(slab p99.9) |
+| B05 | SW-TOWER02-B05_NightmareKingEgo.glb | EGO 강탈 악몽왕 (hando03) | 2524544 | `7c704d4af6905b6428b52c02cbaea22e37f84970f3e1977d39ab647595e15e67` | 0.000 | 0.0000 | 없음 | 탑 3D 적용 | 늘어남 검사 통과 · 이름 일치 |
+| B06 | SW-TOWER02-B06_BoyMammon.glb | 소년이 된 총지배인 · 맘몬 (ep1b06b) | 2752028 | `a7387081a6e8f3a59fd98b9cab3eb7312c2446a5b5e02f2d76d701b7862ff91e` | 0.857 | 0.1795 | 없음 | 미적용 | 늘어남 검사 초과(slab p99.9) |
+| B07 | SW-TOWER02-B07_CompanionRevenant.glb | 첫 동료의 악마잔영 (dist04) | 2379876 | `8efe46feeaf72b136c98815aa47a429c3d784cf412fe945c2602b19074ca5cf9` | 1.127 | 0.1166 | 없음 | 미적용 | 늘어남 검사 초과(slab p99.9) |
+| B08 | SW-TOWER02-B08_ShadowCourier.glb | 숨이 끊긴 전령의 그림자 (dist05) | 2278832 | `0b2997893d512674b60c10c5e6cd12c2621a43b368112e364b1d74561e31e1a2` | 0.964 | 0.1117 | 없음 | 미적용 | 늘어남 검사 초과(slab p99.9) |
+| B09 | SW-TOWER02-B09_SummoningMonolith.glb | 소환진 검은기둥 (dist06) | 2623340 | `e930dc167c606e4fb5c03c30cbba8b03082ff448890c5b1a07387e802856954e` | 0.405 | 0.0291 | 없음 | 탑 3D 적용 | 늘어남 검사 통과 · 이름 일치 |
+| B10 | SW-TOWER02-B10_RuinHeart.glb | 오만의 폐허핵 (ep1a10) | 2449264 | `f74d8544cd8298cd6b8ed11b7da8a529909ccebdc4e1714e60bfdde3be9b8fb0` | 1.252 | 0.2668 | 없음 | 미적용 | 늘어남 검사 초과(slab p99.9) |
+| B11 | SW-TOWER02-B11_SmilingSeraphMask.glb | 초천사의 웃는 가면 (ep1a11) | 2834224 | `44dd37cd4ca6b5ce83ca89f3c43e2141535b73c5cad55b2bc6e4402614bfd5fb` | 0.240 | 0.0295 | 없음 | 탑 3D 적용 | 늘어남 검사 통과 · 이름 일치 |
+| B12 | SW-TOWER02-B12_WinterthornWarden.glb | 겨울숲 가시파수 (ep1b06b) | 2963044 | `bbc5f97e5f9b8e746e8d4908ab12fc79f855044d5a42af5e35bff88a03f2c3f1` | 0.000 | 0.0000 | 없음 | 탑 3D 적용 | 늘어남 검사 통과 · 이름 일치 |
+| B13 | SW-TOWER02-B13_WarRegistrar.glb | 제4단계 전쟁관리자 (u201) | 2278256 | `5deb5115e854f6fadc753245cc9765e72afbb8a5e711da788f886d984a2cb526` | 1.097 | 0.1397 | 없음 | 미적용 | 늘어남 검사 초과(slab p99.9) |
+| B14 | SW-TOWER02-B14_MercyProctor.glb | 제8단계 자비 교정관 (u202) | 2351200 | `157f60984d10ac7297b52ce9cece05eebd873c1e882a55338fd233a89be324b8` | 1.726 | 0.1046 | 없음 | 미적용 | 늘어남 검사 초과(slab p99.9) |
+| B15 | SW-TOWER02-B15_FirstCommandBlight.glb | 최초명령 코어 오염체 (kair01) | 2084120 | `1f2d4cf0b06b96d12ceccf51816c0e5489fa482b563bb9fbab4183749ad11886` | 0.243 | 0.0895 | 없음 | 미적용 | 늘어남 검사 초과(p99.9) |
+| B16 | SW-TOWER02-B16_SignalDevourer.glb | 의존 신호 포식자 (hando01) | 2748756 | `b8c05e01b5d96813800027ac0ca09b81676b0992a4cebae460a93adfd62c3418` | 0.948 | 0.1650 | 없음 | 미적용 | 늘어남 검사 초과(slab p99.9) |
+| B17 | SW-TOWER02-B17_CoreBearer.glb | 코어 운반 집행자 (hando02) | 2812532 | `5204658c8719597af139ec3404c09671ea7d19a60a9881a80355392b02a52e9c` | 0.820 | 0.1660 | 없음 | 미적용 | 늘어남 검사 초과(slab p99.9) |
+| B18 | SW-TOWER02-B18_BladeEffigy.glb | 환수검 모조체 (hando03) | 2344952 | `38bf08d5b07f31c348a8a71d988c64e0cca61c288d510da65ddb62fd0c8b293a` | 1.341 | 0.0644 | 없음 | 미적용 | 늘어남 검사 초과(slab p99.9) |
+| B19 | SW-TOWER02-B19_WrongwayWitness.glb | 파란불 역주행 목격자 (murder01) | 2080008 | `fdfef7ecfbe06ec9ea0d984b1788bacd552bdb9a70db3e2114d57c9e877e48b5` | 0.852 | 0.0918 | 없음 | 미적용 | 늘어남 검사 초과(slab p99.9) |
+| B20 | SW-TOWER02-B20_TestimonySeal.glb | 진술 봉쇄 인과핵 (murder04) | 2448404 | `1e673dcc22f427ad93e017bbf8352b9f477f4ba8eea7578d249731b368d8cf60` | 3.012 | 0.4082 | 없음 | 미적용 | 늘어남 검사 초과(slab p99.9) |
+| B21 | SW-TOWER02-B21_RooftopKeeper.glb | 옥상 인과보관인 (murder03) | 2252152 | `2c2eded709d9224bbfb33322e624e307112a3d75596af6a10d07b128125fe1b7` | 1.634 | 0.1731 | 없음 | 미적용 | 늘어남 검사 초과(slab p99.9) |
+| B22 | SW-TOWER02-B22_ChipFirewall.glb | 칩 제단 방화벽 (cult01) | 2775008 | `4c0470bbb66c18f841058065a3fcba3d93df82ae4451aaac7b636183216823ff` | 0.233 | 0.0438 | 없음 | 탑 3D 적용 | 늘어남 검사 통과 · 이름 일치 |
+| B23 | SW-TOWER02-B23_IncubatorThrone.glb | 적그리스도 배양좌 (cult04) | 2433868 | `8b5ffc38a11b2dd80fe13bdb6d6604a9e2fc33f61dee5dc25e0bc44ae0d8190c` | 0.973 | 0.2077 | 없음 | 미적용 | 늘어남 검사 초과(slab p99.9) |
+| B24 | SW-TOWER02-B24_QuarantineOrderly.glb | 미확인 | 2356136 | `c1c60debac2d5b2d332d5fb1babf2cb1e9f12603f939f2cd232e4fceb49898e5` | 0.753 | 0.0677 | 없음 | 미적용 | 게임 보스 이름과 짝 미확인 · 늘어남 검사 초과 |
+| B25 | SW-TOWER02-B25_TheatreLamp.glb | 미확인 | 2280092 | `740b97b6be1aa8ca1b3f36291e8121494bfd426a67e412f45e2f12822ffe87e0` | 0.961 | 0.1097 | 없음 | 미적용 | 게임 보스 이름과 짝 미확인 · 늘어남 검사 초과 |
+| B26 | SW-TOWER02-B26_SyringeSpine.glb | 미확인 | 2345544 | `ed6e17b45e7ca8e160a6fa34412975f3fd1ab336b5cd194528d23b906c160cfa` | 0.140 | 0.0238 | 없음 | 미적용 | 게임 보스 이름과 짝 미확인 |
+
+- 적용 7종 GLB 합계: 18885548 바이트(18.9 MB). 26종 전체는 63779676 바이트(63.8 MB).
+- 미적용 16종(이름은 맞지만 늘어남 초과)은 동작 중 삼각형이 끌려 늘어나는 정도가 기존 3D 몹 기준을 넘는다. Dots 가 가중치를 고친 판을 주면 다시 잰다.
