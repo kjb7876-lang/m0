@@ -13270,6 +13270,15 @@
     "assets/r1395/019-white-suit-hotel-chairman/walk_down4.webp",
     "assets/r1395/019-white-suit-hotel-chairman/walk_side6.webp",
     "assets/r1395/019-white-suit-hotel-chairman/walk_up4.webp",
+    "assets/r1428/mb-dist01-violet-angel.glb",
+    "assets/r1428/mb-kair04-rest-harvester.glb",
+    "assets/r1428/kair-great-04.glb",
+    "assets/r1428/kair-great-05.glb",
+    "assets/r1428/mb-kair09-oblivion-gravekeeper.glb",
+    "assets/r1428/mb-murder02-ledger-auditor.glb",
+    "assets/r1428/blue-executor.glb",
+    "assets/r1410/mb-ep1b01-gate72.glb",
+    "assets/r1428/mb-ep1b07-flame-knight.glb",
     "survival-wings-r1430.js",
     "assets/r1430/portal-gold.webp"
   ],
@@ -14346,5 +14355,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "ca31805c68f8c312bd45a1d039b74b13461bd8a7090398dc29f0e82ae3111449"
+  "runtimeManifestSHA256": "3014f5c087ecd7d19223ae5240669e64287cf38ab08f344d02c637dd4751c8a7"
 }
