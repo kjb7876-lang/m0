@@ -68484,8 +68484,8 @@
     },
     {
       "path": "hero-paint-r1027.js",
-      "bytes": 17550,
-      "sha256": "8d784933962d6f5ad9ffa91bcd82a494cbef0ef9a8bb6be0bda5097f36a2b653"
+      "bytes": 17921,
+      "sha256": "f3515d2753115fa3354c440d1fb43e8ecd3bee495cba4a84fce945e7c7afe3e8"
     },
     {
       "path": "hero-palette-r302.js",
@@ -69144,8 +69144,8 @@
     },
     {
       "path": "mob-dir-art-r1377.js",
-      "bytes": 26807,
-      "sha256": "19b9de9e962707eaeb8827e63fede60b1ff7d9a6758c3e4922a4440d0f7da680"
+      "bytes": 28313,
+      "sha256": "645e8c5ad8df47d13cd20ee762227fca7082a32fbbd09a767c1c82dfa80ca586"
     },
     {
       "path": "mob-dots-motion-r1349.js",
@@ -70289,8 +70289,8 @@
     },
     {
       "path": "summon-follow-r1224.js",
-      "bytes": 7676,
-      "sha256": "90fbb14f67b0d2bb31907c1d73ed7fcd9b5d785d416448ac160f158ecb32fbff"
+      "bytes": 7975,
+      "sha256": "113b7ba681c9264d0a58e929b9f9cb5fed4187736c841e6b289607bf1961d8e6"
     },
     {
       "path": "summon-size-r1299.js",
@@ -70694,7 +70694,7 @@
     }
   ],
   "fileCount": 14138,
-  "totalBytes": 1945119760,
+  "totalBytes": 1945121936,
   "webHTMLSha256": "23b70c7fdf99379aa3de6311e4ce912ed3373354fdceda8f12b1a4cb1bcefa90",
   "largest": [
     {
