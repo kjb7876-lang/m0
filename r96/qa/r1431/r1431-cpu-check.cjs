@@ -389,17 +389,41 @@ ok(near(P.camDistance({x:0,y:0,z:0},{x:3,y:4,z:0}),5),'카메라 거리');
   ['B09','SW-TOWER02-B09_SummoningMonolith.glb','e930dc167c606e4fb5c03c30cbba8b03082ff448890c5b1a07387e802856954e','소환진 검은기둥','dist06'],
   ['B11','SW-TOWER02-B11_SmilingSeraphMask.glb','44dd37cd4ca6b5ce83ca89f3c43e2141535b73c5cad55b2bc6e4402614bfd5fb','초천사의 웃는 가면','ep1a11'],
   ['B12','SW-TOWER02-B12_WinterthornWarden.glb','bbc5f97e5f9b8e746e8d4908ab12fc79f855044d5a42af5e35bff88a03f2c3f1','겨울숲 가시파수','ep1b06b'],
-  ['B22','SW-TOWER02-B22_ChipFirewall.glb','4c0470bbb66c18f841058065a3fcba3d93df82ae4451aaac7b636183216823ff','칩 제단 방화벽','cult01']];
- const s1410=fs.readFileSync(CS+'mob-3d-hf-r1410.js','utf8'),s1396=fs.readFileSync(CS+'mob3d-master-r1396.js','utf8'),readme=fs.readFileSync(ROOT+'/r96/assets/r1431/README.md','utf8');let total=0;const files=[];
- for(const [b,file,sha,name,zone] of TW){const rel='assets/r1431/bosses/'+file,kid='tw'+b;ok(fs.existsSync(RT+rel),b+' GLB 있음 '+rel);const buf=fs.readFileSync(RT+rel);files.push(RT+rel);total+=buf.length;
-  ok(crypto.createHash('sha256').update(buf).digest('hex')===sha,b+' SHA-256 = Dots DONE 메모(원본 그대로)');ok(buf.readUInt32LE(0)===0x46546c67&&buf.length<=4e6,b+' glb·4MB 이하');
+  ['B22','SW-TOWER02-B22_ChipFirewall.glb','4c0470bbb66c18f841058065a3fcba3d93df82ae4451aaac7b636183216823ff','칩 제단 방화벽','cult01'],
+  // ⑯ R1431c(12-07): 늘어남 기준에 걸렸던 16종 중 14종 — 가중치 손질본(B16·B23 은 탑 결투 발-바닥 검사 초과로 미적용)(*_wfix.glb, scripts/r1431/tower-boss-weight-fix.mjs). 여섯째 값 = Dots 원본 SHA-256(손질 전)
+  ['B01','SW-TOWER02-B01_GoblinChieftain_wfix.glb','00125fe2ba0b769ac609138a0a2b9af18800f6218d8006346b5bbabc9da6f943','고블린 추장','last305','da14b0ea54a9428d06925e2bbb79333fe4d692da8789d86cdd6a5c533c085878'],
+  ['B04','SW-TOWER02-B04_Arbelia_wfix.glb','7d36387cb04de06d21e4b152b4dc008cfbf4278518fd99dd68610ce12a76d982','아르벨리아를 묶은 변조 명령','kair02','17963225a95b3caefd74721db567775ab4533551e7ee2784ffefc184acb90c37'],
+  ['B06','SW-TOWER02-B06_BoyMammon_wfix.glb','3466d576f454ae25d9447440fe3bf1fb9e6f47e9435137e94c5fcc1602062b92','소년이 된 총지배인 · 맘몬','ep1b06b','a7387081a6e8f3a59fd98b9cab3eb7312c2446a5b5e02f2d76d701b7862ff91e'],
+  ['B07','SW-TOWER02-B07_CompanionRevenant_wfix.glb','e09f7b2672eed89f019114b8f2c1cc8ad3183ce1f24e208738c12efb42c426e2','첫 동료의 악마잔영','dist04','8efe46feeaf72b136c98815aa47a429c3d784cf412fe945c2602b19074ca5cf9'],
+  ['B08','SW-TOWER02-B08_ShadowCourier_wfix.glb','8bec0a93057ac9d7205e55650ac1d558d6c11003f2c47bb5bd9e153f11114146','숨이 끊긴 전령의 그림자','dist05','0b2997893d512674b60c10c5e6cd12c2621a43b368112e364b1d74561e31e1a2'],
+  ['B10','SW-TOWER02-B10_RuinHeart_wfix.glb','f6e6eace07e7fe6487044c236b28f2475295add1bc1fd7659f7feeea37e88181','오만의 폐허핵','ep1a10','f74d8544cd8298cd6b8ed11b7da8a529909ccebdc4e1714e60bfdde3be9b8fb0'],
+  ['B13','SW-TOWER02-B13_WarRegistrar_wfix.glb','ecd0e629728ec2c96c93b8743c1d5b091b024f83b8e4910ec1daa8c009b71186','제4단계 전쟁관리자','u201','5deb5115e854f6fadc753245cc9765e72afbb8a5e711da788f886d984a2cb526'],
+  ['B14','SW-TOWER02-B14_MercyProctor_wfix.glb','7c0d8f67cf2a9eafd7b05d4d1b45cf50546cb03dbf555c2444543973cfb6c39b','제8단계 자비 교정관','u202','157f60984d10ac7297b52ce9cece05eebd873c1e882a55338fd233a89be324b8'],
+  ['B15','SW-TOWER02-B15_FirstCommandBlight_wfix.glb','86762a1691519770080a94274828dd429a425fe625c30228d2a9bd0748f2bd08','최초명령 코어 오염체','kair01','1f2d4cf0b06b96d12ceccf51816c0e5489fa482b563bb9fbab4183749ad11886'],
+  ['B17','SW-TOWER02-B17_CoreBearer_wfix.glb','f08902a562bb7104110f034321555d7582a2954d5fc04e767e245ad56b45dc57','코어 운반 집행자','hando02','5204658c8719597af139ec3404c09671ea7d19a60a9881a80355392b02a52e9c'],
+  ['B18','SW-TOWER02-B18_BladeEffigy_wfix.glb','e7bba7b06e53afa86271fe4e2b4fd2e4fc12501c696dafe702446e7d3c319fac','환수검 모조체','hando03','38bf08d5b07f31c348a8a71d988c64e0cca61c288d510da65ddb62fd0c8b293a'],
+  ['B19','SW-TOWER02-B19_WrongwayWitness_wfix.glb','3d58b4e95fcb9986f530dd6a7f855c5388f3651e00b60482ab92b4d7185a8d62','파란불 역주행 목격자','murder01','fdfef7ecfbe06ec9ea0d984b1788bacd552bdb9a70db3e2114d57c9e877e48b5'],
+  ['B20','SW-TOWER02-B20_TestimonySeal_wfix.glb','d84051741d97a48266f6d3678c9f027b0289d1709e169e069d8c49e703abee21','진술 봉쇄 인과핵','murder04','1e673dcc22f427ad93e017bbf8352b9f477f4ba8eea7578d249731b368d8cf60'],
+  ['B21','SW-TOWER02-B21_RooftopKeeper_wfix.glb','1f025ae25215b5ec069c36ec750e8403e6ac265b4c8f9103a6c1aa5adc3c6e5f','옥상 인과보관인','murder03','2c2eded709d9224bbfb33322e624e307112a3d75596af6a10d07b128125fe1b7']];
+ const s1410=fs.readFileSync(CS+'mob-3d-hf-r1410.js','utf8'),s1396=fs.readFileSync(CS+'mob3d-master-r1396.js','utf8'),readme=fs.readFileSync(ROOT+'/r96/assets/r1431/README.md','utf8');const fixTool=fs.readFileSync(ROOT+'/scripts/r1431/tower-boss-weight-fix.mjs','utf8');let total=0;const files=[];
+ for(const [b,file,sha,name,zone,srcSha] of TW){const rel='assets/r1431/bosses/'+file,kid='tw'+b;ok(fs.existsSync(RT+rel),b+' GLB 있음 '+rel);const buf=fs.readFileSync(RT+rel);files.push(RT+rel);total+=buf.length;
+  ok(crypto.createHash('sha256').update(buf).digest('hex')===sha,b+(srcSha?' SHA-256 = 손질본 기록(scripts/r1431/tower-boss-weight-fix.mjs 결과)':' SHA-256 = Dots DONE 메모(원본 그대로)'));
+  if(srcSha){ok(/_wfix\.glb$/.test(file)&&srcSha!==sha&&readme.includes(srcSha),b+' 손질본 표시(_wfix)·자산표에 Dots 원본 SHA-256 도');ok(fixTool.includes("'"+b+"','"+file.replace('_wfix.glb','.glb')+"'"),b+' 손질 도구 표에 있음');}ok(buf.readUInt32LE(0)===0x46546c67&&buf.length<=4e6,b+' glb·4MB 이하');
   const j=JSON.parse(buf.slice(20,20+buf.readUInt32LE(12)).toString('utf8')),an=(j.animations||[]).map(a=>a.name);ok((j.skins||[]).length>=1,b+' 스킨');for(const re of [/^idle$/i,/^(walk|float|move)$/i,/^attack/i,/^hit$/i,/^death$/i])ok(an.some(a=>re.test(a)),b+' 클립 '+re);
   ok(s1410.includes(kid+":['"+rel+"',/(?!)/,'"+name+"',true]"),b+' R1410 표: '+kid+' → '+name);ok(s1396.includes("'r1410:"+kid+"':'3d'"),b+' R1396 탑 전용 표');ok(readme.includes(file)&&readme.includes(sha),b+' 자산표(README)에 파일·SHA-256');
   ok(fs.readFileSync(ROOT+'/r96/runtime-manifest.json','utf8').includes(rel),b+' manifest');}
- ok(total<=25e6,'탑 보스 GLB 합계 25MB 이하 '+total);
+ ok(total<=60e6,'탑 보스 GLB 합계 60MB 이하 '+total);ok(TW.length===21&&TW.filter(t=>t[5]).length===14,'탑 보스 3D 21종(원본 7 + 손질본 14)');
+ ok(!/ep1b06|mammon/i.test(fixTool.replace(/BoyMammon/g,''))&&!TW.some(t=>/^assets\/(?!r1431\/)/.test(t[1])),'손질 도구·새 자산은 맘몬 맵·기존 맘몬 자산을 건드리지 않음(assets/r1431/bosses 안에만)');
  ok(/pick\(\/\^move\$\/i\)/.test(s1410),'R1410: Dots 탑 보스의 걷기 클립 이름 move 도 받음');
  ok(/const TOWER_ONLY=new Set\(\[/.test(s1410)&&TW.every(t=>new RegExp("TOWER_ONLY=new Set\\(\\[[^\\]]*'tw"+t[0]+"'").test(s1410))&&/TOWER_ONLY\.has\(k\)&&!inTower\(\)\)k=null/.test(s1410),'R1410: 탑 전용 종류는 탑 방 밖에서 고르지 않음');
- const out=cp.execFileSync(process.execPath,[path.join(ROOT,'r96','qa','r1339','stretch-check.mjs'),...files],{encoding:'utf8'});{const got=[...out.matchAll(/slab%=\s*([\d.]+)\s+p99\.9=([\d.]+)\s+gap=([\d.]+)/g)].map(m=>[+m[1],+m[2],+m[3]]);ok(got.length===TW.length&&got.every(g=>g[0]<=.6&&g[1]<=.05&&g[2]<=.02),'늘어남 검사 '+TW.length+'종 모두 기준 안(slab ≤ .6%·p99.9 ≤ .05·gap ≤ .02 — stretch-check.mjs 의 SLAB_MAX·P999_MAX·GAP_MAX) '+JSON.stringify(got));}
+ // 늘어남 판정(실제 기준): stretch-check.mjs 는 파일 인자를 주면 수치만 찍고 판정하지 않는다 → 여기서 그 검사의 기준 상수(SLAB_MAX·P999_MAX·GAP_MAX)를 읽어 파일마다 판정한다.
+ {const sc=fs.readFileSync(path.join(ROOT,'r96','qa','r1339','stretch-check.mjs'),'utf8'),lim=/const SLAB_MAX = ([\d.]+), P999_MAX = ([\d.]+), GAP_MAX = ([\d.]+);/.exec(sc);ok(!!lim&&+lim[1]===.6&&+lim[2]===.05&&+lim[3]===.02,'늘어남 기준 상수 = slab .6%·p99.9 .05·gap .02(R1339)');
+  const out=cp.execFileSync(process.execPath,[path.join(ROOT,'r96','qa','r1339','stretch-check.mjs'),...files],{encoding:'utf8',maxBuffer:1<<24});
+  const got=out.split('\n').filter(Boolean).map(l=>{const m=/^(\S+)\s+drag%=\s*([\d.]+)\s+slab%=\s*([\d.]+)\s+p99\.9=([\d.]+)\s+gap=([\d.]+)/.exec(l);return m?{file:m[1].split('/').pop(),slab:+m[3],p999:+m[4],gap:+m[5]}:null;});
+  ok(got.length===TW.length&&got.every(Boolean),'늘어남 검사 출력 '+TW.length+'줄(파일마다 한 줄)');const table=[];
+  TW.forEach(([b,file],k)=>{const g=got[k]||{};ok(g.file===file&&Number.isFinite(g.slab)&&g.slab<=+lim[1]&&Number.isFinite(g.p999)&&g.p999<=+lim[2]&&Number.isFinite(g.gap)&&g.gap<=+lim[3],b+' 늘어남 판정 통과: slab '+g.slab+'% ≤ '+lim[1]+'·p99.9 '+g.p999+' ≤ '+lim[2]+'·gap '+g.gap+' ≤ '+lim[3]);table.push(b+' '+g.slab+'/'+g.p999);
+   const row=readme.split('\n').find(l=>l.includes('| '+file+' |'));if(TW[k][5])ok(!!row&&row.includes('| '+g.slab.toFixed(3)+' | '+g.p999.toFixed(4)+' |'),b+' 자산표의 손질 뒤 수치 = 지금 잰 값('+g.slab.toFixed(3)+' · '+g.p999.toFixed(4)+')');});
+  console.log('탑 보스 늘어남(slab%/p99.9):',table.join('  '));}
  // 판정: 탑 방에서만 3D(설정 꺼짐·legacy 포함), 탑 밖은 설정을 켜도 2D, GPU 대체면 2D, 기본 표는 그대로
  for(const [b] of TW){const kid='tw'+b;
   {const {D,M}=loadDim({extra:{towerR1431:true}});ok(D.use('r1410',kid,false)===true&&D.decide('r1410',kid)==='3d','탑 방: '+kid+' 3D');ok(M.table()['r1410:'+kid]===undefined&&M.towerTable()['r1410:'+kid]==='3d','기본 표에는 없고 탑 전용 표에만 '+kid);}

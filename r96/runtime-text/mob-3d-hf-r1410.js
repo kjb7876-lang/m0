@@ -52,8 +52,24 @@ const TABLE={
  twB09:['assets/r1431/bosses/SW-TOWER02-B09_SummoningMonolith.glb',/(?!)/,'소환진 검은기둥',true],
  twB11:['assets/r1431/bosses/SW-TOWER02-B11_SmilingSeraphMask.glb',/(?!)/,'초천사의 웃는 가면',true],
  twB12:['assets/r1431/bosses/SW-TOWER02-B12_WinterthornWarden.glb',/(?!)/,'겨울숲 가시파수',true],
- twB22:['assets/r1431/bosses/SW-TOWER02-B22_ChipFirewall.glb',/(?!)/,'칩 제단 방화벽',true]};
-const TOWER_ONLY=new Set(['twB02','twB03','twB05','twB09','twB11','twB12','twB22']),inTower=()=>{try{return typeof room==='object'&&!!room&&room.towerR1431===true;}catch(_){return false;}};
+ twB22:['assets/r1431/bosses/SW-TOWER02-B22_ChipFirewall.glb',/(?!)/,'칩 제단 방화벽',true],
+ // R1431c(12-07): 늘어남 기준에 걸렸던 16종 중 14종 — 스킨 가중치 손질본(*_wfix.glb, scripts/r1431/tower-boss-weight-fix.mjs: 늘어나는 변 둘레 가중치를 이웃 평균으로 폄, B20 은 팔 뼈 회전도 줄임). 정점·면·그림은 Dots 원본 그대로.
+ //  손질 뒤 늘어남 검사 통과분. B16·B23 은 늘어남은 통과했지만 탑 결투 발-바닥 검사(화면 아래 끝이 땅 기준점에서 키의 15%·14px 안)를 넘어 넣지 않음. 탑 보스방 전용(TOWER_ONLY) — 소년 맘몬(B06)·오만의 폐허핵(B10)도 탑 안에서만, 맘몬 맵(ep1b06·ep1b06b)과 기존 맘몬 3D(r1330:mammon)는 그대로. 7분야 심사 전(후보).
+ twB01:['assets/r1431/bosses/SW-TOWER02-B01_GoblinChieftain_wfix.glb',/(?!)/,'고블린 추장',true],
+ twB04:['assets/r1431/bosses/SW-TOWER02-B04_Arbelia_wfix.glb',/(?!)/,'아르벨리아를 묶은 변조 명령',true],
+ twB06:['assets/r1431/bosses/SW-TOWER02-B06_BoyMammon_wfix.glb',/(?!)/,'소년이 된 총지배인 · 맘몬',true],
+ twB07:['assets/r1431/bosses/SW-TOWER02-B07_CompanionRevenant_wfix.glb',/(?!)/,'첫 동료의 악마잔영',true],
+ twB08:['assets/r1431/bosses/SW-TOWER02-B08_ShadowCourier_wfix.glb',/(?!)/,'숨이 끊긴 전령의 그림자',true],
+ twB10:['assets/r1431/bosses/SW-TOWER02-B10_RuinHeart_wfix.glb',/(?!)/,'오만의 폐허핵',true],
+ twB13:['assets/r1431/bosses/SW-TOWER02-B13_WarRegistrar_wfix.glb',/(?!)/,'제4단계 전쟁관리자',true],
+ twB14:['assets/r1431/bosses/SW-TOWER02-B14_MercyProctor_wfix.glb',/(?!)/,'제8단계 자비 교정관',true],
+ twB15:['assets/r1431/bosses/SW-TOWER02-B15_FirstCommandBlight_wfix.glb',/(?!)/,'최초명령 코어 오염체',true],
+ twB17:['assets/r1431/bosses/SW-TOWER02-B17_CoreBearer_wfix.glb',/(?!)/,'코어 운반 집행자',true],
+ twB18:['assets/r1431/bosses/SW-TOWER02-B18_BladeEffigy_wfix.glb',/(?!)/,'환수검 모조체',true],
+ twB19:['assets/r1431/bosses/SW-TOWER02-B19_WrongwayWitness_wfix.glb',/(?!)/,'파란불 역주행 목격자',true],
+ twB20:['assets/r1431/bosses/SW-TOWER02-B20_TestimonySeal_wfix.glb',/(?!)/,'진술 봉쇄 인과핵',true],
+ twB21:['assets/r1431/bosses/SW-TOWER02-B21_RooftopKeeper_wfix.glb',/(?!)/,'옥상 인과보관인',true]};
+const TOWER_ONLY=new Set(['twB02','twB03','twB05','twB09','twB11','twB12','twB22','twB01','twB04','twB06','twB07','twB08','twB10','twB13','twB14','twB15','twB17','twB18','twB19','twB20','twB21']),inTower=()=>{try{return typeof room==='object'&&!!room&&room.towerR1431===true;}catch(_){return false;}};
 const KINDS={};for(const [id,[glb,test,name,boss]] of Object.entries(TABLE))KINDS[id]={glb,test,name,boss:!!boss};
 // 맘몬은 인간형 0페이즈만 3D(Dots: 후속 형태 미제작) — 2D 몸 그림이 악마형·후속 형태 경로면 그 프레임은 2D 그대로.
 // 크기 재기용 2D 몸 그림 경로(종류 판정에는 쓰지 않음 — 같은 그림을 쓰는 다른 몹이 3D 로 바뀌지 않게). 헤드리스 실측 경로(R1330 _probe).

@@ -6,6 +6,7 @@
 //  ⑬ 아스트라 방 그림(2026-12-07): R2~R6(11·21·31·41·51층)이 각자 바닥·벽·기둥·결투단·북벽 그림을 씀·방마다 바닥이 다름·밝기 55 이상/검은 화소 40% 이하·그림 실패 시 임시 색조판·R1 은 Dots 그림 그대로
 //  ⑭ 3차 손질(7분야 재심사 2026-12-07): 방마다 구조가 다름(기둥 수·자리·결투단 모양 = 구조 표, 충돌 같음)·빛 가장자리 구조물이 화면에서 실제로 보임(끄고 켠 밝기 차)·임시판이 흰 막대가 아님·큰 보스(발록) 머리가 보스 체력 막대 아래
 //  ⑮ Dots 탑 보스 3D(SW-TOWER02 7종): 탑 결투에서 3D 로 붙음(r1055Skip·r451·새 WebGL 문맥 없음)·크기 = 2D 보이는 키·발이 바닥·영웅 쪽을 봄·공격할 때 attack 자세, 탑 밖은 2D
+//  ⑯ R1431c 가중치 손질본 14종(B01·B04·B06~B08·B10·B13~B15·B17~B21): ⑮ 와 같은 검사(3D 붙음·크기·바닥·방향·공격 자세), 스크린샷 v5
 //  ⑨ 나가기: 원래 지역·엔진 지형 되살림·탑 메시 없음 ⑩ 저사양 대체: 2D + 알림 ⑪ 오류 0. 스크린샷은 OUT(기본 /mnt/project-files/r1431/).
 import {createRequire} from 'node:module';import fs from 'node:fs';
 let chromium;try{({chromium}=createRequire(import.meta.url)('playwright'));}catch(_){({chromium}=createRequire('/opt/node-tools/node_modules/')('playwright'));}
@@ -288,9 +289,11 @@ ok('⑭ 여섯 방의 구조가 모두 다름(기둥 배치 6종·기둥 수 4�
  ok('⑬ R2 → R1(3층): Dots glb 그림으로 돌아옴(아스트라 그림 0장)',s1b.room==='R1'&&s1b.skin===null&&PIECES.every(n=>m1[n]&&!/SW-TOWER-GPT/.test(m1[n].file)),{st:s1b,files:[...new Set(PIECES.map(n=>m1[n]&&m1[n].file))]});}
 // ── ⑮ Dots 탑 보스 3D(SW-TOWER02): 늘어남 검사를 통과하고 이름이 맞는 7종 — 탑 결투에서만 3D ──
 const OUT4b=process.env.OUT4||OUT+'v4/';try{fs.mkdirSync(OUT4b,{recursive:true});}catch(_){}
-const TWB=[['B02','대수문장 01'],['B03','대수문장 06'],['B05','EGO 강탈 악몽왕'],['B09','소환진 검은기둥'],['B11','초천사의 웃는 가면'],['B12','겨울숲 가시파수'],['B22','칩 제단 방화벽']],TWROWS=[];
-ok('⑮ 탑 명단에 Dots 탑 보스 7종(서사 순서 자리)',TWB.every(([,n])=>before.roster.includes(n)),TWB.map(([b,n])=>b+':'+(before.roster.indexOf(n)+1)));
-for(const [bn,name] of TWB){const f=before.roster.indexOf(name)+1,kid='tw'+bn;if(!f)continue;
+const TWB=[['B02','대수문장 01'],['B03','대수문장 06'],['B05','EGO 강탈 악몽왕'],['B09','소환진 검은기둥'],['B11','초천사의 웃는 가면'],['B12','겨울숲 가시파수'],['B22','칩 제단 방화벽'],
+ /* ⑯ R1431c 가중치 손질본 14종(*_wfix.glb) — 스크린샷은 OUT5(기본 OUT+'v5/') */ ['B01','고블린 추장',1],['B04','아르벨리아를 묶은 변조 명령',1],['B06','소년이 된 총지배인 · 맘몬',1],['B07','첫 동료의 악마잔영',1],['B08','숨이 끊긴 전령의 그림자',1],['B10','오만의 폐허핵',1],['B13','제4단계 전쟁관리자',1],['B14','제8단계 자비 교정관',1],['B15','최초명령 코어 오염체',1],['B17','코어 운반 집행자',1],['B18','환수검 모조체',1],['B19','파란불 역주행 목격자',1],['B20','진술 봉쇄 인과핵',1],['B21','옥상 인과보관인',1]],TWROWS=[];
+const OUT5=process.env.OUT5||OUT+'v5/';try{fs.mkdirSync(OUT5,{recursive:true});}catch(_){}
+ok('⑮⑯ 탑 명단에 Dots 탑 보스 '+TWB.length+'종(원본 7 + 손질본 14, 서사 순서 자리)',TWB.length===21&&TWB.every(([,n])=>before.roster.includes(n)),TWB.map(([b,n])=>b+':'+(before.roster.indexOf(n)+1)));
+for(const [bn,name,fixed] of TWB){const f=before.roster.indexOf(name)+1,kid='tw'+bn;if(!f)continue;
  const okE=await p.evaluate(async f=>await window.__STORYWORLD_TOWER_R1431__.enter({floor:f}),f);await p.waitForFunction(()=>!loading,null,{timeout:150000});await skip();
  await p.waitForFunction(()=>window.__STORYWORLD_TOWER_R1431__.inspect().room.source==='glb',null,{timeout:120000}).catch(()=>{});await skinWait();
  await p.waitForFunction(k=>window.__STORYWORLD_MOB3D_R1410__.inspect().instances.some(i=>i.kind===k&&i.visible),kid,{timeout:120000}).catch(()=>{});
@@ -307,7 +310,7 @@ for(const [bn,name] of TWB){const f=before.roster.indexOf(name)+1,kid='tw'+bn;if
  // 싸움: 영웅을 보스 옆(화면 왼쪽)에 세우고 공격 자세가 나올 때까지(게임 시간 최대 8초)
  await p.evaluate(()=>{const e=room.enemies.find(q=>q.hp>0);auto=false;if(e){player.x=e.x-1.5;player.y=e.y+1.5;}try{route=[];command=null;target=null;}catch(_){}});
  let got=false,shotOk=false;for(let k=0;k<16&&!got;k++){await play(.5,{auto:false});got=await p.evaluate(kid=>window.__STORYWORLD_MOB3D_R1410__.inspect().instances.some(i=>i.kind===kid&&i.pose==='attack'),kid);}
- try{await p.screenshot({path:OUT4b+'boss-'+bn+'-floor'+f+'.png'});shotOk=true;}catch(e){console.log('스크린샷 실패',bn,String(e).slice(0,120));}
+ try{await p.screenshot({path:(fixed?OUT5:OUT4b)+'boss-'+bn+'-floor'+f+'.png'});shotOk=true;}catch(e){console.log('스크린샷 실패',bn,String(e).slice(0,120));}
  const poses=await p.evaluate(()=>{clearInterval(window.__pi);return [...window.__poses];});
  ok('⑮ '+bn+': 공격할 때 attack 자세(대기·걷기 자세도 나옴)',poses.includes(kid+':attack')&&(poses.includes(kid+':idle')||poses.includes(kid+':walk')),poses);
  TWROWS.push({b:bn,name,floor:f,room:v.st.room,h:v.m&&v.m.h,target:v.m&&v.m.target,poses:poses.filter(s=>s.startsWith(kid)).map(s=>s.split(':')[1]).join('+'),shot:shotOk});}
@@ -346,6 +349,6 @@ ok('glb 읽기 실패 → 임시판(상자 방)·임시판 충돌·결투 공간
  try{await p.screenshot({path:OUT4+'placeholder-balrog-floor'+BAL+'.png'});}catch(e){console.log('스크린샷 실패 임시판',String(e).slice(0,120));}}
 await shot('08-fallback-placeholder.png');await p.unroute('**/SW-TOWER01_room_assembled.glb');
 await p.evaluate(async()=>await window.__STORYWORLD_TOWER_R1431__.exit());await p.waitForFunction(()=>!loading,null,{timeout:150000});await skip();
-ok('⑮ 탑을 나오면 Dots 탑 보스 3D 가 남지 않고, 기본 3D 표에는 없음(탑 전용 표에만)',await p.evaluate(()=>!room.towerR1431&&!window.__STORYWORLD_MOB3D_R1410__.inspect().instances.some(i=>/^tw/.test(i.kind)&&i.visible)&&['twB02','twB03','twB05','twB09','twB11','twB12','twB22'].every(k=>window.__STORYWORLD_MOB3D_MASTER_R1396__.table()['r1410:'+k]===undefined&&window.__STORYWORLD_MOB3D_MASTER_R1396__.towerTable()['r1410:'+k]==='3d')));
+ok('⑮ 탑을 나오면 Dots 탑 보스 3D 가 남지 않고, 기본 3D 표에는 없음(탑 전용 표에만)',await p.evaluate(ks=>!room.towerR1431&&!window.__STORYWORLD_MOB3D_R1410__.inspect().instances.some(i=>/^tw/.test(i.kind)&&i.visible)&&ks.every(k=>window.__STORYWORLD_MOB3D_MASTER_R1396__.table()['r1410:'+k]===undefined&&window.__STORYWORLD_MOB3D_MASTER_R1396__.towerTable()['r1410:'+k]==='3d')&&Object.keys(window.__STORYWORLD_MOB3D_MASTER_R1396__.towerTable()).length===ks.length,TWB.map(t=>'tw'+t[0])));
 ok('⑪ 끝까지 페이지 오류 0(읽기 실패 기록 '+e0+'→ 이후만 늘어남)',errs.length===0,errs);
 console.log(fail?`FAIL ${fail}`:'ALL PASS');await b.close();process.exit(fail?1:0);
