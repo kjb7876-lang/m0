@@ -405,12 +405,14 @@ ok(near(P.camDistance({x:0,y:0,z:0},{x:3,y:4,z:0}),5),'카메라 거리');
   ['B19','SW-TOWER02-B19_WrongwayWitness_wfix.glb','3d58b4e95fcb9986f530dd6a7f855c5388f3651e00b60482ab92b4d7185a8d62','파란불 역주행 목격자','murder01','fdfef7ecfbe06ec9ea0d984b1788bacd552bdb9a70db3e2114d57c9e877e48b5'],
   ['B20','SW-TOWER02-B20_TestimonySeal_wfix.glb','d84051741d97a48266f6d3678c9f027b0289d1709e169e069d8c49e703abee21','진술 봉쇄 인과핵','murder04','1e673dcc22f427ad93e017bbf8352b9f477f4ba8eea7578d249731b368d8cf60'],
   ['B21','SW-TOWER02-B21_RooftopKeeper_wfix.glb','1f025ae25215b5ec069c36ec750e8403e6ac265b4c8f9103a6c1aa5adc3c6e5f','옥상 인과보관인','murder03','2c2eded709d9224bbfb33322e624e307112a3d75596af6a10d07b128125fe1b7']];
+ // 7분야 심사(12-07, 사용자 3D 문턱 7.0): B09 6.5·B22 6.3 미달 → 탑 전용 표에서 '2d'(명단·3D 결투에서 빠짐). 나머지 5종 7.0~7.4 통과.
+ const OFF=new Set(['B09','B22']),TWON=TW.filter(t=>!OFF.has(t[0]));
  const s1410=fs.readFileSync(CS+'mob-3d-hf-r1410.js','utf8'),s1396=fs.readFileSync(CS+'mob3d-master-r1396.js','utf8'),readme=fs.readFileSync(ROOT+'/r96/assets/r1431/README.md','utf8');const fixTool=fs.readFileSync(ROOT+'/scripts/r1431/tower-boss-weight-fix.mjs','utf8');let total=0;const files=[];
  for(const [b,file,sha,name,zone,srcSha] of TW){const rel='assets/r1431/bosses/'+file,kid='tw'+b;ok(fs.existsSync(RT+rel),b+' GLB 있음 '+rel);const buf=fs.readFileSync(RT+rel);files.push(RT+rel);total+=buf.length;
   ok(crypto.createHash('sha256').update(buf).digest('hex')===sha,b+(srcSha?' SHA-256 = 손질본 기록(scripts/r1431/tower-boss-weight-fix.mjs 결과)':' SHA-256 = Dots DONE 메모(원본 그대로)'));
   if(srcSha){ok(/_wfix\.glb$/.test(file)&&srcSha!==sha&&readme.includes(srcSha),b+' 손질본 표시(_wfix)·자산표에 Dots 원본 SHA-256 도');ok(fixTool.includes("'"+b+"','"+file.replace('_wfix.glb','.glb')+"'"),b+' 손질 도구 표에 있음');}ok(buf.readUInt32LE(0)===0x46546c67&&buf.length<=4e6,b+' glb·4MB 이하');
   const j=JSON.parse(buf.slice(20,20+buf.readUInt32LE(12)).toString('utf8')),an=(j.animations||[]).map(a=>a.name);ok((j.skins||[]).length>=1,b+' 스킨');for(const re of [/^idle$/i,/^(walk|float|move)$/i,/^attack/i,/^hit$/i,/^death$/i])ok(an.some(a=>re.test(a)),b+' 클립 '+re);
-  ok(s1410.includes(kid+":['"+rel+"',/(?!)/,'"+name+"',true]"),b+' R1410 표: '+kid+' → '+name);ok(s1396.includes("'r1410:"+kid+"':'3d'"),b+' R1396 탑 전용 표');ok(readme.includes(file)&&readme.includes(sha),b+' 자산표(README)에 파일·SHA-256');
+  ok(s1410.includes(kid+":['"+rel+"',/(?!)/,'"+name+"',true]"),b+' R1410 표: '+kid+' → '+name);ok(s1396.includes("'r1410:"+kid+"':'"+(OFF.has(b)?'2d':'3d')+"'"),b+' R1396 탑 전용 표'+(OFF.has(b)?'(7분야 7.0 미달로 꺼둠 = 2d)':''));ok(readme.includes(file)&&readme.includes(sha),b+' 자산표(README)에 파일·SHA-256');
   ok(fs.readFileSync(ROOT+'/r96/runtime-manifest.json','utf8').includes(rel),b+' manifest');}
  ok(total<=60e6,'탑 보스 GLB 합계 60MB 이하 '+total);ok(TW.length===21&&TW.filter(t=>t[5]).length===14,'탑 보스 3D 21종(원본 7 + 손질본 14)');
  ok(!/ep1b06|mammon/i.test(fixTool.replace(/BoyMammon/g,''))&&!TW.some(t=>/^assets\/(?!r1431\/)/.test(t[1])),'손질 도구·새 자산은 맘몬 맵·기존 맘몬 자산을 건드리지 않음(assets/r1431/bosses 안에만)');
@@ -425,7 +427,8 @@ ok(near(P.camDistance({x:0,y:0,z:0},{x:3,y:4,z:0}),5),'카메라 거리');
    const row=readme.split('\n').find(l=>l.includes('| '+file+' |'));if(TW[k][5])ok(!!row&&row.includes('| '+g.slab.toFixed(3)+' | '+g.p999.toFixed(4)+' |'),b+' 자산표의 손질 뒤 수치 = 지금 잰 값('+g.slab.toFixed(3)+' · '+g.p999.toFixed(4)+')');});
   console.log('탑 보스 늘어남(slab%/p99.9):',table.join('  '));}
  // 판정: 탑 방에서만 3D(설정 꺼짐·legacy 포함), 탑 밖은 설정을 켜도 2D, GPU 대체면 2D, 기본 표는 그대로
- for(const [b] of TW){const kid='tw'+b;
+ for(const [b] of TW.filter(t=>OFF.has(t[0]))){const kid='tw'+b;const {D,M}=loadDim({extra:{towerR1431:true}});ok(D.decide('r1410',kid)==='2d'&&D.use('r1410',kid,true)===false&&M.towerTable()['r1410:'+kid]==='2d','심사 미달 꺼둠: 탑 방에서도 '+kid+' 2D');}
+ for(const [b] of TWON){const kid='tw'+b;
   {const {D,M}=loadDim({extra:{towerR1431:true}});ok(D.use('r1410',kid,false)===true&&D.decide('r1410',kid)==='3d','탑 방: '+kid+' 3D');ok(M.table()['r1410:'+kid]===undefined&&M.towerTable()['r1410:'+kid]==='3d','기본 표에는 없고 탑 전용 표에만 '+kid);}
   {const {D}=loadDim({webdriver:true,extra:{towerR1431:true}});ok(D.use('r1410',kid,false)===true,'탑 방 legacy: '+kid+' 3D');}
   {const {D}=loadDim({zone:'kair05',ls:{'storyworld.r1396.mob3d':'on'}});ok(D.use('r1410',kid,true)===false&&D.decide('r1410',kid)==='2d','탑 밖(설정 켬): '+kid+' 2D 그대로');}
