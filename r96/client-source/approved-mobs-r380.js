@@ -111,7 +111,13 @@ function installActor(){if(typeof actor3!=='function')return false;if(actor3.__r
    e.r380From=e.name;if(!e.r248Key)e.r248Key='망각의 거미';e.name='재 나방';e.r380Renamed=true;stats.summonRenamed++;}}catch(err){fail(err);}return e;};
  w.__r531=true;try{actor3=w;}catch(_){}try{window.actor3=w;}catch(_){}return true;}
 // ── 그림 ──
-function match(e){if(!idx||!e||e.hero||(e.boss&&!idx.mobs.some(m=>m.actor.boss&&new RegExp(m.actor.name).test(String(e.name||''))))||e.r170Tower||e.r251Circle)return null;try{if(typeof player!=='undefined'&&e===player)return null;}catch(_){}
+/* R1442(사용자 12-07 "사몽 2d몹 전수조사"): 정예(' · 짙은 형상')는 이름 끝 정규식('( \\d+)?$')에 안 걸려 옛 도트(R248 m065)·옛 후보(R1187·R290 m066)로 나왔다 →
+   이 이름 그대로 맞는 줄(정예 전용 줄 포함)이 없으면 꼬리를 뗀 이름으로 한 번 더 묻는다. */
+const ELITE=/\s*·\s*짙은 형상$/;
+function match(e){const m=match0(e);if(m||!e||!ELITE.test(String(e.name||'')))return m;const n0=e.name;let r=null;try{e.name=String(n0).replace(ELITE,'');r=match0(e);}finally{e.name=n0;}
+ /* 한 이름을 여러 얼굴로 나누는 줄(slot)·이름을 바꾸는 줄(rename)은 정예를 일부러 그대로 둔다(R396 '짙은 형상 그대로') — 그 이름 하나만의 채택 그림(m065·m066 등)만 */
+ return r&&!r.actor.slot&&!r.actor.rename?r:null;}
+function match0(e){if(!idx||!e||e.hero||(e.boss&&!idx.mobs.some(m=>m.actor.boss&&new RegExp(m.actor.name).test(String(e.name||''))))||e.r170Tower||e.r251Circle)return null;try{if(typeof player!=='undefined'&&e===player)return null;}catch(_){}
  const L=curLayer(),n=String(e.name||''),mode=artMode();
  const dreamOk=!!e.r1439Dream;/* R1439: 무한생존 사몽 장 보스는 STORY 층이어도 사몽 전용(DREAM·samong) 그림을 쓴다 */
   return idx.mobs.find(m=>{const a=m.actor;if(a.layer!==L&&!(dreamOk&&a.layer==='DREAM'&&a.samong))return false;if(a.zone&&zoneOf()!==a.zone)return false;if(a.artMode&&a.artMode!==mode)return false;if(a.hero&&a.hero!==heroOf())return false;if(a.shade&&e.r200Shade!==a.shade)return false;if(a.samong&&(!new RegExp(a.samong).test(String(e.samongR103||e.r1439Dream||''))||(e.r200Shade&&!a.shade)))return false;if(a.slot&&slotOf(e,a.slot[1])!==a.slot[0])return false;return new RegExp(a.name).test(n);})||null;}
@@ -178,10 +184,11 @@ function frameOf(e,m,id){
  const flip=(Math.abs(heading)>.05?heading<0:faceLeft(e))!==(m.facing==='left');
  return {path:attackPath||m.path,assetFrame:{sourceRect:[sx,sy,cw,ch],pivot:[px,py],visibleHeight:vh},sourceAlphaCore:[sx,sy,cw,ch],metricThreshold:16,sourcePixelsEdited:false,
   normalizedFullRectangleExtents:[-px/vh,-py/vh,(cw-px)/vh,(ch-py)/vh],r380Mob:id||m.id,r208Mob:id||m.id,flip,r380Sheet:m.id};}
+const WB=new WeakMap();
 const ready=p=>typeof readyImage==='function'&&readyImage(p)?.image?.naturalWidth>0;
 function install(){const S=window.__STORYWORLD_STORY_COMBAT_R54__;if(!S||typeof S.frameFor!=='function')return false;if(S.__r380)return true;
  window.__STORYWORLD_STORY_COMBAT_R54__=Object.freeze({...S,__r380:true,frameFor(e,f){try{const m=prefs.on?assign(e):null;if(m){
-   if(!ready(m.path)){if(typeof ensureImages==='function')Promise.resolve(ensureImages([m.path])).catch(()=>{});stats.waiting++;return S.frameFor(e,f);}
+   if(!ready(m.path)){if(typeof ensureImages==='function')Promise.resolve(ensureImages([m.path])).catch(()=>{});stats.waiting++;/* R1442: 사몽 몹은 엔진 원본 틀(이야기 몹)과 이름이 다르다 → 시트를 읽는 첫 순간 원본 그림(S-06 청록 뱀·드론 등)이 번쩍이지 않게, 정해진 시트 칸을 그대로 넘긴다(아직 안 읽힌 그림은 엔진 sprite 가 그리지 않음). 처음 2게임초만 — 시트가 끝내 안 오면 예전처럼 원본 */if(e.samongR103&&e.hp>0){const t=T(),w0=WB.has(e)?WB.get(e):(WB.set(e,t),t);if(t-w0<=2){stats.waitBlank=(stats.waitBlank||0)+1;return frameOf(e,m,m.id);}}return S.frameFor(e,f);}
    stats.frames++;let use=m;if(m.twin&&faceLeft(e)!==(m.facing==='left')){const t=idx.mobs.find(x=>x.id===m.twin);if(t){if(ready(t.path))use=t;else if(typeof ensureImages==='function')Promise.resolve(ensureImages([t.path])).catch(()=>{});}}return frameOf(e,use,m.id);}}catch(err){fail(err);}return S.frameFor(e,f);}});stats.reinstalls++;return true;}
 // 죽음 불꽃은 e.profile.frames.death 한 장을 찍는다 → 그 순간 새 그림 장을 넘긴다(R375 와 같은 방식).
 function installDeath(){if(typeof spawnBurnDeath3!=='function'||spawnBurnDeath3.__r380)return typeof spawnBurnDeath3==='function';const base=spawnBurnDeath3;
