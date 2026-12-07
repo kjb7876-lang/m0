@@ -406,7 +406,7 @@ ok(near(P.camDistance({x:0,y:0,z:0},{x:3,y:4,z:0}),5),'카메라 거리');
   ['B20','SW-TOWER02-B20_TestimonySeal_wfix.glb','d84051741d97a48266f6d3678c9f027b0289d1709e169e069d8c49e703abee21','진술 봉쇄 인과핵','murder04','1e673dcc22f427ad93e017bbf8352b9f477f4ba8eea7578d249731b368d8cf60'],
   ['B21','SW-TOWER02-B21_RooftopKeeper_wfix.glb','1f025ae25215b5ec069c36ec750e8403e6ac265b4c8f9103a6c1aa5adc3c6e5f','옥상 인과보관인','murder03','2c2eded709d9224bbfb33322e624e307112a3d75596af6a10d07b128125fe1b7']];
  // 7분야 심사(12-07, 사용자 3D 문턱 7.0): B09 6.5·B22 6.3 미달 → 탑 전용 표에서 '2d'(명단·3D 결투에서 빠짐). 나머지 5종 7.0~7.4 통과.
- const OFF=new Set(['B09','B22']),TWON=TW.filter(t=>!OFF.has(t[0]));
+ const OFF=new Set(['B09','B22','B10','B18'])/* B10 6.9·B18 6.7(#1277 심사) */,TWON=TW.filter(t=>!OFF.has(t[0]));
  const s1410=fs.readFileSync(CS+'mob-3d-hf-r1410.js','utf8'),s1396=fs.readFileSync(CS+'mob3d-master-r1396.js','utf8'),readme=fs.readFileSync(ROOT+'/r96/assets/r1431/README.md','utf8');const fixTool=fs.readFileSync(ROOT+'/scripts/r1431/tower-boss-weight-fix.mjs','utf8');let total=0;const files=[];
  for(const [b,file,sha,name,zone,srcSha] of TW){const rel='assets/r1431/bosses/'+file,kid='tw'+b;ok(fs.existsSync(RT+rel),b+' GLB 있음 '+rel);const buf=fs.readFileSync(RT+rel);files.push(RT+rel);total+=buf.length;
   ok(crypto.createHash('sha256').update(buf).digest('hex')===sha,b+(srcSha?' SHA-256 = 손질본 기록(scripts/r1431/tower-boss-weight-fix.mjs 결과)':' SHA-256 = Dots DONE 메모(원본 그대로)'));
