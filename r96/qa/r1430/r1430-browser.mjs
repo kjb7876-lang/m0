@@ -1,11 +1,11 @@
 // R1430 본진 방어전·동 포탈 일기토 — 헤드리스 브라우저 검사(소프트웨어 렌더링. 그래픽·GPU·실기기 손맛은 미검증).
 //  SW_URL(기본 http://127.0.0.1:4410/m0/) · SHOT(스크린샷 폴더) · ONLY=A,B,…(갈래 고르기)
 import {createRequire} from 'node:module';import fs from 'node:fs';const req=createRequire(import.meta.url);const {chromium}=req('playwright');
-const E=process.env,URL=E.SW_URL||'http://127.0.0.1:4410/m0/',SHOT=E.SHOT||'',ONLY=(E.ONLY||'A,B,C,D,E').split(',');
+const E=process.env,URL=E.SW_URL||'http://127.0.0.1:4410/m0/',SHOT=E.SHOT||'',ONLY=(E.ONLY||'A,B,C,D,E,F,G').split(',');
 let fails=0,n=0;const check=(c,m)=>{n++;console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++;};
 const b=await chromium.launch();
 async function open(on,vw=640,vh=360){const ctx=await b.newContext({viewport:{width:vw,height:vh}});
- await ctx.addInitScript(on=>{localStorage.setItem('storyworld.r183.scene3d',JSON.stringify({on:false}));if(on)localStorage.setItem('storyworld.r1430.wings',JSON.stringify({on:true}));},on);
+ await ctx.addInitScript(on=>{localStorage.setItem('storyworld.r183.scene3d',JSON.stringify({on:false}));if(!on)localStorage.setItem('storyworld.r1430.wings',JSON.stringify({on:false}));/* 사용자 12-07 07:57Z: 본진 방어전이 기본 → 켠 쪽은 아무 값도 넣지 않고(기본), 끈 쪽만 끄기 스위치를 넣는다 */},on);
  const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(String(e.stack||e).slice(0,300)));
  await p.goto(URL,{timeout:180000});await p.locator('#campaignNew54').waitFor({timeout:180000});return {ctx,p,errs,A:(f,a)=>p.evaluate(f,a)};}
 const ready=p=>p.waitForFunction(()=>{const Z=window.__STORYWORLD_SURVIVAL_R600__,W=window.__STORYWORLD_SURVIVAL_WINGS_R1430__;return Z.here()&&!loading&&Z.state().ready&&!(W.state().busy);},null,{timeout:240000,polling:200});
@@ -17,7 +17,7 @@ async function start(o,diff='easy'){await o.p.locator('#survivalStartR600').clic
 
 // ── A. 기본(끔): 예전 방식 그대로(회귀) ──
 if(ONLY.includes('A')){const o=await open(false);await start(o);
- const box=await o.p.locator('#r1430Wings').count();check(box===1,'A 난이도 창에 본진 방어전 켜기 칸');check(!(await o.p.locator('#r1430Wings').isChecked()),'A 기본은 꺼짐');
+ const box=await o.p.locator('#r1430Wings').count();check(box===0,'A 난이도 창에 따로 켜는 칸 없음(사용자 12-07: 본진 방어전은 기본 방식)');check(await o.A(()=>window.__STORYWORLD_SURVIVAL_WINGS_R1430__.enabled()===false),'A 끄기 스위치 {"on":false} 를 넣으면 꺼짐');
  await o.p.locator('[data-r600diff="easy"]').click();await o.p.locator('[data-r600hero="hwando"]').click();await o.p.locator('#r600Go').click();await ready(o.p);await o.A(HELP);
  const r=await o.A(async()=>{const q=window.__q1430;q.keepNarr=true;/* 예전 방식은 서사가 흐르는 동안 몹이 나온다 — 건너뛰지 않고 본다 */const ms=[];await q.run(6,()=>{});for(let i=0;i<200;i++){const t=performance.now();player.hp=maxHP();tick(1/30);ms.push(performance.now()-t);if(i%8===0)await new Promise(r=>setTimeout(r,0));}
   ms.sort((a,b)=>a-b);return {run:q.W().state().run,mobs:room.enemies.filter(q.live).length,wave:room.enemies.filter(e=>e.r1430Wave||e.r1430Nest||e.r1430Hunt).length,props:room.props.filter(p=>p.r1430).length,phase:q.Z().state().phase,hud:document.querySelector('#r600Hud .s')?.textContent||'',avg:ms.reduce((a,b)=>a+b,0)/ms.length,p95:ms[Math.floor(ms.length*.95)],errs:q.Z().inspect().stats.errors+q.W().inspect().stats.errors};});
@@ -25,7 +25,7 @@ if(ONLY.includes('A')){const o=await open(false);await start(o);
  check(r.errs===0&&o.errs.length===0,'A 오류 0 '+o.errs.join('|'));console.log('PERF A(끔) tick 평균 '+r.avg.toFixed(2)+'ms p95 '+r.p95.toFixed(2)+'ms 몹 '+r.mobs);await o.ctx.close();}
 
 // ── B. 본진: 둥지·행진·사냥터·물결 ──
-if(ONLY.includes('B')){const o=await open(true);await start(o);check(await o.p.locator('#r1430Wings').isChecked(),'B 켠 값이 저장돼 칸이 켜져 있음');
+if(ONLY.includes('B')){const o=await open(true);await start(o);check(await o.A(()=>localStorage.getItem('storyworld.r1430.wings')===null&&window.__STORYWORLD_SURVIVAL_WINGS_R1430__.enabled()===true)&&(await o.p.locator('#r1430Wings').count())===0,'B 아무 설정 없이 기본으로 본진 방어전(켜는 칸 없음)');
  await o.p.locator('[data-r600diff="easy"]').click();await o.p.locator('[data-r600hero="hwando"]').click();await o.p.locator('#r600Go').click();await ready(o.p);await o.A(HELP);
  let r=await o.A(async()=>{const q=window.__q1430,W=q.W(),c=room.survivalR600.centre,seen=new Map();let far=0;
   await q.run(5,()=>{for(const e of room.enemies)if(e.r1430Wave&&!seen.has(e.id)){const s=W.state();let d=1e9;for(const n of s.nests)d=Math.min(d,Math.hypot(e.x-n.x,e.y-n.y));seen.set(e.id,{d,e,d0:Math.hypot(e.x-c.x,e.y-c.y),t0:time});if(d>3.2)far++;}});
@@ -129,4 +129,51 @@ if(ONLY.includes('E')){const o=await open(true,844,390);await start(o);await o.p
  check(r.nests===4&&r.hunts.every(h=>h>=2),'E 건드리지 않은 둥지·사냥터는 그대로 '+r.nests+' '+JSON.stringify(r.hunts));check(r.kills>=30,'E 처치 '+r.kills+' · 생존 레벨 '+r.lv);
  check(r.maxMobs<=46,'E 휴대폰 크기(저사양 판정)에서 살아 있는 몹 상한 46 이하: '+r.maxMobs);check(r.errs===0&&o.errs.length===0,'E 오류 0 '+(r.last||'')+o.errs.join('|'));
  console.log('PERF E(켬, 844×390, 보통, '+r.secs.toFixed(0)+'초) tick 평균 '+r.avg.toFixed(2)+'ms p95 '+r.p95.toFixed(2)+'ms p99 '+r.p99.toFixed(2)+'ms 최대 '+r.max.toFixed(1)+'ms · 몹 최대 '+r.maxMobs+' · 캔버스 '+r.dom);await o.ctx.close();}
+// ── F. 안내 자리(7분야 심사 1차 지적): 화면 가운데를 가리지 않는다 · 큰 화면 사진 ──
+//  가운데 = 가로 30~70% · 세로 25~75%. 본진 상태 막대는 보스 체력 띠 아래 왼쪽, 방향 안내는 문 쪽 화면 가장자리.
+const GEO=()=>{const vw=innerWidth,vh=innerHeight,R=id=>{const el=document.getElementById(id);if(!el)return null;const cs=getComputedStyle(el);if(cs.display==='none'||cs.visibility==='hidden')return null;const r=el.getBoundingClientRect();return r.width>0&&r.height>0?{l:r.left,t:r.top,r:r.right,b:r.bottom,w:r.width,h:r.height}:null;};
+ const mid=r=>!!r&&r.l<vw*.7&&r.r>vw*.3&&r.t<vh*.75&&r.b>vh*.25,hit=(a,b)=>!!a&&!!b&&a.l<b.r-1&&a.r>b.l+1&&a.t<b.b-1&&a.b>b.t+1;
+ const base=R('r1430Base'),dir=R('r1430Dir'),hud=R('r600Hud'),boss=R('bossbar'),btn=R('r1430Return'),head=document.querySelector('header')?.getBoundingClientRect();
+ return {vw,vh,base,dir,hud,boss,btn,headB:head?head.bottom:0,baseMid:mid(base),dirMid:mid(dir),dirHud:hit(dir,hud),baseBoss:hit(base,boss),inView:!!base&&base.l>=0&&base.r<=vw&&base.t>=0&&base.b<=vh,dirIn:!!dir&&dir.l>=0&&dir.r<=vw&&dir.t>=0&&dir.b<=vh,dirText:document.getElementById('r1430Dir')?.textContent||''};};
+if(ONLY.includes('F'))for(const [vw,vh] of [[1280,720],[640,360],[844,390]]){const o=await open(true,vw,vh),T='F '+vw+'×'+vh+' ',big=vw===1280;await start(o);await o.p.locator('[data-r600diff="easy"]').click();await o.p.locator('[data-r600hero="hwando"]').click();await o.p.locator('#r600Go').click();await ready(o.p);await o.A(HELP);
+ const near=async(dx,dy)=>{await o.A(async([dx,dy])=>{const q=window.__q1430,s=q.W().state();await q.run(.6,()=>{player.x=s.portal.x+dx;player.y=s.portal.y+dy;});},[dx,dy]);};
+ const home=async()=>{await o.A(async()=>{const q=window.__q1430,c=room.survivalR600.centre;await q.run(.6,()=>{player.x=c.x;player.y=c.y+2;});});};
+ await o.A(async()=>{await window.__q1430.run(1);});let g=await o.A(GEO);check(!g.dir,T+'문이 닫혀 있으면 방향 안내 없음');
+ if(big&&SHOT){await near(-3,1.5);await o.p.waitForTimeout(600);await o.p.screenshot({path:SHOT+'/f-door-closed.png'});}
+ await o.A(async()=>{window.__q1430.W().qa.done(7);});await home();g=await o.A(GEO);
+ check(!!g.dir&&g.dirIn,T+'문이 열리고 화면 밖이면 방향 안내가 뜸 '+JSON.stringify(g.dir&&[Math.round(g.dir.l),Math.round(g.dir.t),Math.round(g.dir.w),Math.round(g.dir.h)]));
+ check(!!g.dir&&!g.dirMid,T+'방향 안내가 화면 가운데를 가리지 않음');check(!!g.dir&&!g.dirHud,T+'방향 안내가 생존 안내 줄과 안 겹침');
+ check(!!g.dir&&g.vw-g.dir.r<=28,T+'방향 안내가 문 쪽(동) 화면 가장자리에 붙음: 오른쪽 틈 '+(g.dir?Math.round(g.vw-g.dir.r):'-'));check(!!g.dir&&g.dir.w<=Math.max(150,g.vw*.2),T+'방향 안내는 작게: 너비 '+(g.dir?Math.round(g.dir.w):'-'));
+ check(/이야기의 문/.test(g.dirText)&&/\d+칸/.test(g.dirText),T+'방향 안내 글: '+g.dirText);
+ await near(-3,1.5);g=await o.A(GEO);check(!g.dir,T+'문이 화면에 보이면 방향 안내를 감춤(문 이름표가 대신함)');
+ {const d=await o.A(async()=>{const W=window.__q1430.W(),raf=()=>new Promise(r=>requestAnimationFrame(r));await raf();const d0=W.inspect().stats.draws,pr=room.props.filter(q=>q.r1430).length;let fr=0;const T0=performance.now();while(fr<6&&performance.now()-T0<20000){await raf();fr++;}return {per:(W.inspect().stats.draws-d0)/Math.max(1,fr),pr,fr};});
+  check(d.fr>=6&&d.per>=1&&d.per<=d.pr,T+'문·둥지 그림이 실제 화면 그리기에서 매 프레임 그려짐(한 프레임에 한 번씩): 프레임당 '+d.per.toFixed(2)+'번 / 소품 '+d.pr);}
+ if(big&&SHOT){await o.p.waitForTimeout(600);await o.p.screenshot({path:SHOT+'/f-door-open.png'});}
+ if(big&&SHOT){await o.A(async()=>{const q=window.__q1430,s=q.W().state();await q.run(.6,()=>{player.x=s.nests[0].x-2.5;player.y=s.nests[0].y+1.2;});});await o.p.waitForTimeout(600);await o.p.screenshot({path:SHOT+'/f-nest.png'});}
+ await o.A(async()=>{await window.__q1430.stand();});await o.p.waitForFunction(()=>room?.survivalR600?.duelR1430===true||false,null,{timeout:120000,polling:200}).catch(()=>{});await ready(o.p);await o.A(async()=>{await window.__q1430.run(2);});g=await o.A(GEO);
+ const duel=await o.A(()=>room.survivalR600.duelR1430===true);check(duel&&!!g.base&&g.inView,T+'일기토에서 본진 상태 막대가 보임 '+JSON.stringify(g.base&&[Math.round(g.base.l),Math.round(g.base.t),Math.round(g.base.w),Math.round(g.base.h)]));
+ check(!!g.base&&!g.baseMid,T+'상태 막대가 화면 가운데를 가리지 않음');check(!!g.base&&g.base.l<=16,T+'상태 막대 왼쪽 정렬: '+(g.base?Math.round(g.base.l):'-'));
+ check(!!g.base&&g.base.w<=(g.boss&&g.boss.w>g.vw*.6?g.boss.w*.4:Math.min(300,g.vw*.4)),T+'상태 막대 너비가 보스 체력 띠의 40% 이하: '+(g.base?Math.round(g.base.w):'-')+' / 보스 띠 '+(g.boss?Math.round(g.boss.w):'-'));
+ check(!!g.base&&!g.baseBoss&&g.base.t>=g.headB-1&&(!g.boss||g.boss.t<g.headB-1||g.base.t>=g.boss.b-1),T+'상태 막대가 맨 위 줄·보스 체력 띠 아래에 붙고 안 겹침');check(!!g.base&&g.base.b<=g.vh*.42,T+'상태 막대가 위쪽에 머묾: 아래 끝 '+(g.base?Math.round(g.base.b):'-'));
+ check(!g.hud,T+'일기토 중에는 가운데 생존 안내 줄을 숨김');check(!g.dir,T+'일기토 중에는 방향 안내 없음');check(!!g.btn&&g.btn.h>=26&&g.btn.w>=44,T+'돌아가기 단추 크기 '+(g.btn?Math.round(g.btn.w)+'×'+Math.round(g.btn.h):'-'));
+ if(big&&SHOT){await o.p.waitForTimeout(600);await o.p.screenshot({path:SHOT+'/f-duel.png'});}
+ await o.p.locator('#r1430Return').click({timeout:5000}).catch(()=>{});await o.A(async()=>{await window.__q1430.run(.5);});await o.p.waitForFunction(()=>room?.survivalR600?.duelR1430!==true,null,{timeout:120000,polling:200}).catch(()=>{});await ready(o.p);await o.A(async()=>{await window.__q1430.run(1);});g=await o.A(GEO);
+ const back=await o.A(()=>room.survivalR600.duelR1430!==true);check(back,T+'돌아가기 단추를 실제로 눌러 본진으로 돌아옴');check(!g.base&&!!g.hud,T+'돌아오면 상태 막대는 사라지고 생존 안내 줄이 다시 보임');
+ const er=await o.A(()=>{const q=window.__q1430;return {e:q.Z().inspect().stats.errors+q.W().inspect().stats.errors,last:q.W().inspect().lastError||q.Z().inspect().lastError};});check(er.e===0&&o.errs.length===0,T+'오류 0 '+(er.last||'')+o.errs.join('|'));await o.ctx.close();}
+// ── G. 기본 방식이 된 뒤에도 사몽 장 보스·미카엘라 결전이 이어지는지(사용자 12-07 07:57Z 기본 켜짐 → R1006·R1010 내용 보존) ──
+if(ONLY.includes('G')){const o=await open(true);await start(o);await o.p.locator('[data-r600diff="easy"]').click();await o.p.locator('[data-r600hero="hwando"]').click();await o.p.locator('#r600Go').click();await ready(o.p);await o.A(HELP);
+ const info=await o.A(()=>{const Z=window.__q1430.Z(),SM=window.__STORYWORLD_SURVIVAL_SAMONG_R1006__,ids=SM.ids(),n=Z.state().ids;const rows=ids.map((id,k)=>{const st=SM.stage(id);return {id,i:n-ids.length+k,finale:!!st.finale,title:st.title};});return {n,rows};});
+ const first=info.rows.find(r=>!r.finale),last=info.rows.find(r=>r.finale);check(info.n===72&&!!first&&!!last,'G 생존 단계 72개(스토리 56 + 사몽 16), 사몽 첫 장 '+(first&&first.title)+' · 결전 장 '+(last&&last.title));
+ // 사몽 장: 7번째 물결에 그 장의 보스가 본진으로 온다
+ await o.A(i=>{window.__q1430.Z().qaGo(i);},first.i);await ready(o.p);
+ let r=await o.A(async()=>{const q=window.__q1430,W=q.W(),Z=q.Z();await q.run(1);const R=room.survivalR600.roster;W.qa.done(6);W.qa.rest(0);const t0=time;while(time-t0<12&&!room.enemies.some(e=>e.boss&&q.live(e)))await q.run(.25);const B=room.enemies.filter(e=>e.boss&&q.live(e));
+  return {run:W.state().run,w:W.state().w,want:R.boss?R.boss.name:null,n:B.length,name:B[0]?.name,core:B[0]?.r600Core===true,wave:B[0]?.r1430Wave===true,nests:room.props.filter(p=>p.r1430==='nest').length,hud:document.querySelector('#r600Hud .s')?.textContent||'',errs:Z.inspect().stats.errors+W.inspect().stats.errors,last:W.inspect().lastError||Z.inspect().lastError};});
+ check(r.run&&r.nests===4&&/본진 방어/.test(r.hud),'G 사몽 장에서도 본진 방어전: '+r.hud);check(!!r.want&&r.n===1&&r.name===r.want&&r.core&&r.wave,'G 사몽 장 7번째 물결에 그 장의 보스 한 명이 본진으로 옴: '+r.name+' (명부 '+r.want+')');check(r.errs===0,'G 사몽 장 오류 0 '+(r.last||''));
+ // 미카엘라 장: 7물결 뒤 R1010 결전·엔딩이 이어 간다(본진 물결은 멈춤)
+ await o.A(i=>{window.__q1430.Z().qaGo(i);},last.i);await ready(o.p);
+ r=await o.A(async()=>{const q=window.__q1430,W=q.W(),Z=q.Z(),F=window.__STORYWORLD_SURVIVAL_FINALE_R1010__;await q.run(1);W.qa.done(6);W.qa.rest(0);const t0=time;let big=0;
+  while(time-t0<60&&Z.state().phase!=='handoff'&&!Z.state().over){await q.run(.25,()=>{for(const e of room.enemies)if(e.r1430Wave&&q.live(e))hitEnemy(e,1e9,{kind:'qa'});});big=Math.max(big,room.enemies.filter(e=>e.boss&&q.live(e)&&e.r1430Wave).length);}
+  const w1=W.state().w,steps0=W.inspect().stats.waves;await q.run(1.5);
+  return {phase:Z.state().phase,over:Z.state().over,finale:!!F&&F.active()===true,big,secs:time-t0,w1,frozen:JSON.stringify(W.state().w)===JSON.stringify(w1)&&W.inspect().stats.waves===steps0,hud:document.querySelector('#r600Hud .s')?.textContent||'',i:Z.state().i,errs:Z.inspect().stats.errors+W.inspect().stats.errors,last:W.inspect().lastError||Z.inspect().lastError};});
+ check(r.phase==='handoff'&&r.finale&&!r.over,'G 미카엘라 장: 7물결 뒤 R1010 결전으로 넘어감('+r.secs.toFixed(1)+'초, 단계 '+r.phase+')');check(r.big===0,'G 미카엘라는 본진 물결 보스로 나오지 않음');check(r.frozen,'G 결전 동안 본진 물결은 멈춤 '+JSON.stringify(r.w1));check(/마지막 대면/.test(r.hud)&&!/본진 방어/.test(r.hud),'G 결전 안내 줄: '+r.hud);check(r.i===last.i&&r.errs===0&&o.errs.length===0,'G 결전 넘김 오류 0 '+(r.last||'')+o.errs.join('|'));await o.ctx.close();}
 await b.close();console.log(fails?('R1430 browser: '+fails+' FAILED of '+n):('R1430 browser: all '+n+' passed'));process.exit(fails?1:0);

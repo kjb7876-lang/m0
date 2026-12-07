@@ -35,10 +35,13 @@ function scaleHp(hp,n){const v=Number(hp);if(!Number.isFinite(v))return 1;return
 function heroCards(pool,multi){const list=Array.isArray(pool)?pool.filter(Boolean):[];return multi?list.filter(o=>o.kind!=='core'):list;}
 // 정화 구슬 자동 강화: 최대 단계가 아닌 것 중 가장 덜 오른 것(같으면 목록 순서). 모두 최대면 null.
 function autoCore(lv,ups){let best=null,low=Infinity;for(const u of Array.isArray(ups)?ups:[]){if(!u||typeof u.id!=='string')continue;const k=Math.max(0,whole(lv&&lv[u.id]));if(k>=u.max)continue;if(k<low){low=k;best=u.id;}}return best;}
-const ID=/^[A-Za-z0-9_-]+$/;
+const ID=/^[A-Za-z0-9_-]+$/,DUEL='w1430duel--';
 function encodeRegion(id,info){if(typeof id!=='string'||!ID.test(id)||!info||!DIFFS.includes(info.diff))return null;const i=Number(info.i),loop=Number(info.loop);
- if(!Number.isInteger(i)||!Number.isInteger(loop)||i<0||loop<0||i>9999||loop>9999)return null;const s='sv1149-'+info.diff+'-'+loop+'-'+i+'--'+id;return s.length<=128?s:null;}
-function decodeRegion(s){if(typeof s!=='string')return null;const m=/^sv1149-(easy|normal|hard|nightmare)-(\d{1,4})-(\d{1,4})--([A-Za-z0-9_-]+)$/.exec(s);return m?{id:m[4],i:+m[3],loop:+m[2],diff:m[1]}:null;}
+ if(!Number.isInteger(i)||!Number.isInteger(loop)||i<0||loop<0||i>9999||loop>9999)return null;const s='sv1149-'+info.diff+'-'+loop+'-'+i+'--'+(info.duel===true?DUEL:'')+id;return s.length<=128?s:null;}/* R1430: 일기토 방은 지역 이름 앞에 표시를 붙인다(서버가 받는 글자만) */
+function decodeRegion(s){if(typeof s!=='string')return null;const m=/^sv1149-(easy|normal|hard|nightmare)-(\d{1,4})-(\d{1,4})--([A-Za-z0-9_-]+)$/.exec(s);if(!m)return null;const duel=m[4].startsWith(DUEL)&&m[4].length>DUEL.length;return duel?{id:m[4].slice(DUEL.length),i:+m[3],loop:+m[2],diff:m[1],duel:true}:{id:m[4],i:+m[3],loop:+m[2],diff:m[1]};}
+// R1430 본진 방어전 명령(손님 → 방장): 지금은 일기토 '돌아가기' 하나.
+function wingCommand(t){return typeof t==='string'&&/^[a-z]{1,12}$/.test(t)?'sv1149-w-'+t:null;}
+function parseWing(s){if(typeof s!=='string')return null;const m=/^sv1149-w-([a-z]{1,12})$/.exec(s);return m?m[1]:null;}
 function pickCommand(uid){return typeof uid==='string'&&/^[A-Za-z0-9]{1,40}$/.test(uid)?'sv1149-u-'+uid:null;}
 function parseCommand(s){if(typeof s!=='string')return null;const m=/^sv1149-u-([A-Za-z0-9]{1,40})$/.exec(s);return m?m[1]:null;}
 // R1149b 배치 명령: 배치 오버레이(R720)가 만든 글을 같은 패시브 칸에 'sv1149-d-' 접두로 싣는다(64자 안).
@@ -51,7 +54,7 @@ function rescale(hp,maxHp,applied,k){const a=Number(applied)>0?Number(applied):1
 // 스토리 협동: 인원수만큼 복제된 몹을 걷어내고, 그 이름을 방의 '처치한 복제' 목록에 적어 협동이 다시 만들지 않게 한다.
 function stripReplicas(r){if(!r||!Array.isArray(r.enemies))return 0;const gone=r.enemies.filter(e=>e&&e.coopReplicaR62);if(!gone.length)return 0;if(!Array.isArray(r.coopDefeatedR62))r.coopDefeatedR62=[];
  for(const e of gone)if(typeof e.id==='string'&&!r.coopDefeatedR62.includes(e.id))r.coopDefeatedR62.push(e.id);r.enemies=r.enemies.filter(e=>!(e&&e.coopReplicaR62));return gone.length;}
-const pure=Object.freeze({RULE_MAX,SEATS,DIFFS:Object.freeze([...DIFFS]),joinCap,deployLimit,hpScale,scaleHp,heroCards,autoCore,encodeRegion,decodeRegion,pickCommand,parseCommand,deployCommand,parseDeploy,multiAllowed,rescale,stripReplicas});
+const pure=Object.freeze({RULE_MAX,SEATS,DIFFS:Object.freeze([...DIFFS]),joinCap,deployLimit,hpScale,scaleHp,heroCards,autoCore,encodeRegion,decodeRegion,pickCommand,parseCommand,deployCommand,parseDeploy,wingCommand,parseWing,multiAllowed,rescale,stripReplicas});
 
 // ── 실행 상태 ──
 const M={on:false,role:null,diff:'normal',pend:{},pendSelf:0,cmdSeq:0,busy:false,pickHold:0,choiceOpen:false};
@@ -94,12 +97,14 @@ function outgoing(type,payload){
    return [type,{...payload,state:{...st,enemies:(Array.isArray(st.enemies)?st.enemies:[]).filter(e=>e&&!e.coopReplicaR62&&by.has(e.id)).map(e=>{const live=by.get(e.id);return {...e,hp:live.hp,maxHp:live.maxHp,r1149K:live.r1149K};}),room:{...(st.room||{}),coopDefeatedR62:[...(G(()=>room.coopDefeatedR62,[])||[])]}}}];}
   return [type,payload];}
  if(!M.on||M.role!=='host'||!payload||typeof payload!=='object')return [type,payload];
- if(type==='transition'){const s=G(()=>SV().state(),null),enc=s?encodeRegion(payload.regionId,{i:s.i,loop:s.loop,diff:s.diff}):null;if(!enc)return [type,payload];stats.transitions++;
+ if(type==='transition'){const s=G(()=>SV().state(),null),enc=s?encodeRegion(payload.regionId,{i:s.i,loop:s.loop,diff:s.diff,duel:G(()=>room.survivalR600.duelR1430===true,false)}):null;if(!enc)return [type,payload];stats.transitions++;
   if(cstate()?.phase==='lobby')return ['start',{regionId:enc,layer:payload.layer||'STORY'}];/* 대기실에서의 첫 진입은 서버의 '시작'으로 */
   return [type,{...payload,regionId:enc}];}
  if(type==='snapshot'&&payload.state&&typeof payload.state==='object'){const st=G(()=>SV().coop.publicState(),null);if(!st)return [type,payload];stats.snapshots++;
   const host=G(()=>rawSim.inspect().selfId,''),pend={...M.pend};if(host)pend[host]=st.hostPend|0;
-  return [type,{...payload,state:{...payload.state,room:{...(payload.state.room||{}),sv1149:{...st,pend,n:count(),def:G(()=>DEF().mpPublic(),null)}}}}];}
+  /* R1430: 협동이 지역 불러오기 직후 인원수만큼 복제한 몹(보스 포함)이 생존 단계가 걷어내기 전에 한 번 실려 나가 손님 화면에 남던 것 → 보내기 직전에 걷어낸다 */
+  const rows=Array.isArray(payload.state.enemies)?payload.state.enemies:null,clean=rows&&rows.some(e=>e&&e.coopReplicaR62)?rows.filter(e=>e&&!e.coopReplicaR62):rows;if(clean!==rows){stats.replicasHeld=(stats.replicasHeld||0)+(rows.length-clean.length);try{const r=G(()=>room,null);if(r&&r.survivalR600&&Array.isArray(r.enemies))r.enemies=r.enemies.filter(e=>!(e&&e.coopReplicaR62));}catch(e){fail(e);}}
+  return [type,{...payload,state:{...payload.state,...(clean!==rows?{enemies:clean}:{}),room:{...(payload.state.room||{}),sv1149:{...st,pend,n:count(),def:G(()=>DEF().mpPublic(),null)}}}}];}
  return [type,payload];}
 function wrapClient(){const C=window.__STORYWORLD_COOP_CLIENT_R62__;if(!C||C.r1149||typeof C.send!=='function')return false;rawClient=C;
  const send=(type,payload={})=>{let out=[type,payload];try{out=outgoing(type,payload);}catch(e){fail(e);}return C.send(out[0],out[1]);};
@@ -114,13 +119,15 @@ async function incoming(CO,message){
  if(message&&message.type==='transition'){const d=decodeRegion(message.regionId),mode=CO.mode();
   if(d){const plain={...message,regionId:d.id};
    if(mode==='guest'){M.on=true;M.role='guest';M.diff=d.diff;M.choiceOpen=false;let ready=false;try{ready=SV().coop.guestEnter(d)===true;}catch(e){fail(e);}
-    let r=false;try{r=await CO.receive(plain);}finally{try{SV().coop.guestReady(ready&&r===true);}catch(e){fail(e);}badge();}return r;}
+    let r=false;try{/* R1430: 같은 지역 이름으로 본진↔일기토 방을 오갈 때 협동은 '이미 그 지역'이라 다시 불러오지 않는다 → 이 한 번의 판정 동안만(같은 호출 안, 기다림 전) 지역 이름을 비워 다시 불러오게 한다 */
+     let pr;if(ready&&G(()=>SV().coop.guestForce(),false)===true){const z=zone;stats.forced=(stats.forced||0)+1;try{zone='';pr=CO.receive(plain);}finally{if(zone==='')zone=z;}}else pr=CO.receive(plain);r=await pr;}finally{try{SV().coop.guestReady(ready&&r===true);}catch(e){fail(e);}badge();}return r;}
    return CO.receive(plain);}
   if(M.on&&mode==='guest')endSession();/* 방장이 스토리 지역으로 넘어감 */}
  else if(message&&message.type==='command'&&CO.mode()==='host'){const uid=parseCommand(message.command?.passiveId);if(uid){hostPick(String(message.playerId||''),uid);return true;}
+  const wg=parseWing(message.command?.passiveId);if(wg){if(M.on){stats.wingCmds=(stats.wingCmds||0)+1;try{window.__STORYWORLD_SURVIVAL_WINGS_R1430__?.mpCommand?.(String(message.playerId||''),wg);}catch(e){fail(e);}}return true;}
   const dep=parseDeploy(message.command?.passiveId);if(dep){if(M.on){stats.deploys=(stats.deploys||0)+1;try{DEF().mpCommand(String(message.playerId||''),dep);rawSim.sendSnapshot();}catch(e){fail(e);}}return true;}}
  else if(message&&message.type==='snapshot'&&M.on&&M.role==='guest'&&!G(()=>loading,false)&&message.state&&message.state.zone===G(()=>zone,null)){
-  const rows=message.state.enemies;if(Array.isArray(rows)){const have=new Set(G(()=>room.enemies.map(e=>e.id),[]));for(const row of rows.slice(0,128))if(row&&!have.has(row.id))SV().coop.guestMob(row);}}
+  const rows=message.state.enemies;if(Array.isArray(rows)){const have=new Set(G(()=>room.enemies.map(e=>e.id),[]));for(const row of rows.slice(0,128))if(row&&!row.coopReplicaR62&&!have.has(row.id))SV().coop.guestMob(row);}}
  return CO.receive(message);}
 function wrapSim(){const CO=window.__STORYWORLD_COOP_SIM_R62__;if(!CO||CO.r1149||typeof CO.receive!=='function')return false;rawSim=CO;
  const receive=function(message){try{return incoming(CO,message);}catch(e){fail(e);return CO.receive(message);}};
@@ -164,13 +171,14 @@ function guardClicks(ev){try{const id=ev?.target?.id;if(!id)return;
   else if((id==='coopCreate62'||id==='coopJoin62')&&cinemaRun()&&G(()=>started,false)){stats.cinemaBlocked++;ev.preventDefault?.();ev.stopImmediatePropagation?.();say('영화 서사 모드 기록에서는 함께 하기를 열 수 없습니다. 스토리 기록을 이어하거나 새로 시작한 뒤 열어 주세요.',3.8);}}catch(e){fail(e);}}
 // 영웅 배치는 한도가 0(5명부터)일 때만 R720 이 스스로 닫는다(hero-defense-r720.js here()). 여기서는 그때 I 키를 눌렀을 때 까닭만 알려 준다.
 function sendDeploy(t){const cmd=deployCommand(t);if(!cmd||!M.on||M.role!=='guest')return false;return G(()=>window.__STORYWORLD_COOP_CLIENT_R62__.send('command',{seq:0,epoch:rawSim.inspect().epoch,command:{kind:'upgrade',passiveId:cmd}}),false)===true;}
+function sendWing(t){const cmd=wingCommand(t);if(!cmd||!M.on||M.role!=='guest')return false;return G(()=>window.__STORYWORLD_COOP_CLIENT_R62__.send('command',{seq:0,epoch:rawSim.inspect().epoch,command:{kind:'upgrade',passiveId:cmd}}),false)===true;}
 function deployNote(ev){try{if(!M.on||ev.repeat||!(ev.key==='i'||ev.key==='I'||ev.key==='ㅑ'))return;if(G(()=>modal,false)||G(()=>SV().here(),false)!==true||api.deployLimit()!==0)return;const t=ev.target;if(t&&(['INPUT','TEXTAREA','SELECT'].includes(t.tagName)||t.isContentEditable))return;
   stats.deployBlocked++;say('5명부터는 영웅 배치 없이 각자 조종하는 영웅으로만 싸웁니다.',3.2);}catch(e){fail(e);}}
 
 function inspect(){const me=G(()=>cstate().selfId,'');return{revision:REV,on:M.on,role:M.role,diff:M.diff,count:M.on?count():1,scale:api.hpScale(),deployLimit:api.deployLimit(),joinCap:joinCap(),pend:M.role==='host'?{...M.pend,[me]:G(()=>SV().coop.publicState().hostPend,0)|0}:{...M.pend},pendSelf:M.role==='host'?G(()=>SV().coop.publicState().hostPend,0)|0:M.pendSelf,
  cinemaBlocked:inRoom(),wrapped:{client:!!rawClient,sim:!!rawSim},stats:{...stats},errors:stats.errors,lastError};}
 const api={revision:REV,pure,active:()=>M.on,role:()=>M.role,count:()=>M.on?count():1,hpScale:()=>M.on&&M.role==='host'?hpScale(count()):1,deployLimit:()=>M.on?deployLimit(count()):null,
- selfId:()=>G(()=>cstate().selfId,'')||G(()=>rawSim.inspect().selfId,'')||'',roster:()=>actors().filter(p=>p.coopIdR62).map(p=>({id:p.coopIdR62,hero:p.hero,connected:p.connectedR62!==false})),sendDeploy,
+ selfId:()=>G(()=>cstate().selfId,'')||G(()=>rawSim.inspect().selfId,'')||'',roster:()=>actors().filter(p=>p.coopIdR62).map(p=>({id:p.coopIdR62,hero:p.hero,connected:p.connectedR62!==false})),sendDeploy,sendWing,
  alive,eachActor,onLevel,startHost,leave,openChoice,inspect};
 window.__STORYWORLD_SURVIVAL_COOP_R1149__=Object.freeze(api);
 try{wrapClient();wrapSim();}catch(e){fail(e);}

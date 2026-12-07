@@ -288,7 +288,7 @@ function formFx(id,rec,st0){if(!isForm(id)||!(st0>=0)||!rec||!Array.isArray(rec.
  for(const k of FORM_FX[id]){const f=G(()=>window[k].process,null);if(typeof f!=='function')continue;try{n+=+f(part)||0;}catch(e){fail(e);}}
  rec.commands.splice(st0,rec.commands.length-st0,...part);stats.formFx=(stats.formFx||0)+1;return n;}
 // ── 행동(창·검사 공용) ──
-function give(n,owner){if(!here()||guest())return false;ensure();const w=owner?walOf(owner):st;if(!w)return false;w.crystals=Math.max(0,w.crystals+(+n||0));return true;}
+function give(n,owner){if(!here()||guest())return false;ensure();const w=owner?walOf(owner):st;if(!w)return false;w.crystals=Math.max(0,w.crystals+(+n||0));if(!owner&&multi())for(const o of wal.values())o.crystals=Math.max(0,o.crystals+(+n||0));/* R1430: 주인을 안 정한 보상(둥지·사냥터·일기토)은 처치 보상처럼 방 사람 모두 같은 양 */return true;}
 // R1149b 방장: 한 사람(owner)의 배치 명령을 규칙대로 돌린다. 결과는 mpRes 에 적어 그 손님 화면에 알린다.
 function mpApply(owner,op,arg,pos){if(!here()||guest())return {ok:false,why:'off'};ensure();const w=walOf(owner),e=env();if(!w||!e)return {ok:false,why:'off'};
  const i=mpOwn(st,owner),tmp={crystals:w.crystals,owned:w.owned,main:w.main,slots:st.slots},none={ok:false,why:'none'};let r;
