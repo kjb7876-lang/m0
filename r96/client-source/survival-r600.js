@@ -64,6 +64,10 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const EXT=()=>G(()=>window.__STORYWORLD_SURVIVAL_SAMONG_R1006__,null);
 const extOf=id=>{const X=EXT();return X&&typeof X.stage==='function'?G(()=>X.stage(id),null):null;};
 const extIds=()=>{const X=EXT();const a=X&&typeof X.ids==='function'?G(()=>X.ids(),[]):[];return Array.isArray(a)?a.filter(x=>typeof x==='string'&&!!extOf(x)):[];};
+// R1430 본진 방어전(survival-wings-r1430.js): 켜고 시작한 혼자 판에서만. 물결·둥지·사냥터·동 포탈 일기토는 그 파일이 돌리고, 여기서는 고리만 연다. 없거나 꺼져 있으면 예전 그대로.
+const WG=()=>G(()=>window.__STORYWORLD_SURVIVAL_WINGS_R1430__,null);
+const wingsOn=()=>!!(S&&S.active&&S.wingsR1430===true&&!S.multi&&!S.guest&&WG());
+const wingsDuel=()=>wingsOn()&&G(()=>room.survivalR600.duelR1430===true,false);
 const extHandoff=()=>{const X=EXT();return !!(X&&typeof X.handoff==='function'&&G(()=>X.handoff(S.ids[S.i],{loop:S.loop,kills:S.kills,i:S.i}),false)===true);};
 
 // ── 순수 함수(QA 가 CPU 에서 부른다) ──
@@ -106,7 +110,7 @@ function mobHp(idx,loop,diff,atk,elite){return Math.max(1,Math.round(Math.max(8,
 // R960 보스 초당 피해 상한(사용자 11-12 '보스는 1초에 최대 체력의 6% 이상 데미지가 입지 않음'): 보스 몸의 hp 를 접근자로 잠가, hitEnemy 를 몇 겹 감싸든(패시브·연쇄 번개) 직접 hp 를 깎든
 //  모든 감소가 '최근 1초 슬라이딩 창'의 예산(최대 체력 6%)을 거친다. 치유(올리는 값)는 막지 않고, 마지막 체력이 예산보다 작으면 그대로 죽을 수 있다. 생존 보스(bossIn)에만 건다 — 스토리 모드는 그대로.
 const BOSS_DPS_CAP=.06,BOSS_DPS_WIN=1;
-function guardBossHp(e,nowFn){let v=+e.hp;const cap=BOSS_DPS_CAP*(e.maxHp>0?e.maxHp:v),hits=[];
+function guardBossHp(e,nowFn,frac){let v=+e.hp;const cap=(frac>0&&frac<=1?+frac:BOSS_DPS_CAP)*(e.maxHp>0?e.maxHp:v),hits=[];/* R1430: frac = 초당 상한 비율(안 주면 보스 6%) — 출현 둥지는 12% */
  Object.defineProperty(e,'hp',{configurable:true,enumerable:true,get(){return v;},set(n){n=+n;if(!Number.isFinite(n))return;if(n>=v){v=n;return;}
   const now=nowFn();while(hits.length&&hits[0].t<=now-BOSS_DPS_WIN)hits.shift();let used=0;for(const h of hits)used+=h.d;
   const want=v-n;/* R1014: 아주 작은 감소(<=1e-6)는 예산과 상관없이 그대로 — 엔진 중간보스 단계 문턱이 '문턱까지만' 깎으라고 넘긴 7e-12 같은 값을 버리면 체력이 문턱 위에 영영 걸렸다 */
@@ -243,7 +247,7 @@ const CSS='#r600Subs{position:fixed;left:50%;bottom:calc(136px + env(safe-area-i
 '.r600Diffs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}@media (max-width:640px){.r600Diffs{grid-template-columns:1fr}}.r600Diff{display:flex;flex-direction:column;gap:6px;text-align:left;padding:12px;border-radius:8px;border:1px solid rgba(201,184,140,.35);background:linear-gradient(180deg,rgba(32,26,30,.92),rgba(16,13,16,.95));color:#efe6d6;cursor:pointer}.r600Diff:hover,.r600Diff:focus-visible,.r600Diff.sel{border-color:#c9b88c;outline:none;box-shadow:0 0 0 2px rgba(201,184,140,.35)}.r600Diff b{font-size:15px}.r600Diff span{font-size:12px;opacity:.85;line-height:1.45}.r600Diff em{font-style:normal;font-size:11px;color:#c9b88c}';
 
 // ── 지형·방 ──
-function layoutFor(id){const EX=window.__STORYWORLD_EXPLORATION__,host=G(()=>EX.layout(id),null),A=arena(host?.bounds),cells=[];
+function layoutFor(id,box){const EX=window.__STORYWORLD_EXPLORATION__,host=G(()=>EX.layout(id),null),A=arena(box||host?.bounds),cells=[];/* R1430: box = 일기토 방(그 지역 테마의 작은 직사각형) */
  for(let y=A.y0;y<A.y1;y++)for(let x=A.x0;x<A.x1;x++)cells.push([x,y]);
  const wall=(x,y,width,depth,n)=>({id:'r600-wall:'+id+':'+n,x,y,width,depth,height:2.7,annex:true,survivalR600:true});
  const walls=[wall((A.x0+A.x1)/2,A.y0,A.w,.24,0),wall((A.x0+A.x1)/2,A.y1,A.w,.24,1),wall(A.x0,(A.y0+A.y1)/2,.24,A.h,2),wall(A.x1,(A.y0+A.y1)/2,.24,A.h,3)];
@@ -260,7 +264,7 @@ function roster(id){const t=G(()=>makeNative(id,'STORY'),null),out={normal:[],bo
   if(e.boss){if(!out.boss)out.boss=e;continue;}if(mid){if(!out.mid)out.mid=e;continue;}
   const k=String(e.nativeId||e.name);if(seen.has(k))continue;seen.add(k);out.normal.push(e);}
  return out;}
-function buildRoom(id,X){const R=X?X.roster(makeNative,roster):roster(id),t=R.template||{},L=layoutFor(id),c=L.survivalR600.centre;
+function buildRoom(id,X,duel){const R=X?X.roster(makeNative,roster):roster(id),t=R.template||{},L=layoutFor(id,duel&&duel.box),c=L.survivalR600.centre;
  const r={...t,id,layer:'STORY',props:[{id:'r600:core',r600CoreProp:true,x:c.x,y:c.y,solid:false,visible:true,autoTargetEligible6:false,label:'정화 코어',height:80}],enemies:[],kills:0,engaged:false,cleared:false,finalizing:false,encounterStage:'survivalR600',activeEncounter:null,fieldWaves6:[],fieldWaveIndex6:0,fieldWaveTotal6:0,fieldWaveCleared6:true,
   storyRosterIds6:[],defeatedActorIds:new Set(),exploration:L,explorationGroups:[],worldR74:1,r75Decorated:true,worldCombatR78:true,worldEnvironmentR81:true,r99Trees:true,r40RosterApplied:true,
   persona:{...(t.persona||{}),phase:'none'},objective:{x:-60,y:-60,path:t.objective?.path}/* 엔진 '기억의 표식'은 지도 밖으로(코어가 그 자리) */,survivalR600:{roster:R,centre:c,arena:L.survivalR600.arena}};
@@ -272,22 +276,26 @@ function guardTerrain(r,L){try{Object.defineProperty(r,'exploration',{configurab
 function rosterPaths(R){const out=new Set();for(const e of [...R.normal,R.boss,R.mid].filter(Boolean)){const d=e.profile;if(!d)continue;if(d.path)out.add(d.path);for(const f of Object.values(d.frames||{}))if(f?.path)out.add(f.path);for(const f of Object.values(d.actions||{}))if(f?.path)out.add(f.path);if(e.path)out.add(e.path);}return[...out];}
 
 // ── 무대 들어가기 ──
-async function go(i){if(!S||entering)return false;const sid=S.ids[i],X=extOf(sid),id=X?X.host:sid;const def=G(()=>regionById[id],null);if(!def)return false;
- narrStop();gems=[];beams=[];tails=[];S.ready=false;/* 들어가는 동안(엔진 tick 이 새 방으로 돌 수 있음) 단계 판정을 멈춘다 — 앞 지역 시각으로 '빈 방'을 보고 보스로 넘기던 문제 */S.i=i;S.phase='pre';S.narrating=false;S.narrEndAt=NaN;S.narrMinEnd=0;S.bossUp=false;S.clearAt=NaN;S.stageKills=0;S.core.hp=Math.max(S.core.hp,CS().max*.5);
+let goOpt=null;/* R1430: wings.go 가 이 한 번의 go 에 넘기는 선택값 */
+async function go(i){if(!S||entering)return false;const o=goOpt;goOpt=null;const duel=o&&o.duel?o.duel:null,quiet=!!(duel||o&&o.back);/* R1430: duel = 일기토 방으로(단계 번호는 그대로), back = 일기토에서 본진으로 돌아옴(서사·알림 다시 안 함) */if(duel)return goIn(i,duel.id,null,duel,quiet);const sid=S.ids[i],X=extOf(sid),id=X?X.host:sid;return goIn(i,id,X,null,quiet);}
+async function goIn(i,id,X,duel,quiet){const def=G(()=>regionById[id],null);if(!def)return false;
+ narrStop();gems=[];beams=[];tails=[];S.ready=false;/* 들어가는 동안(엔진 tick 이 새 방으로 돌 수 있음) 단계 판정을 멈춘다 — 앞 지역 시각으로 '빈 방'을 보고 보스로 넘기던 문제 */if(!duel)S.i=i;S.phase='pre';S.narrating=false;S.narrEndAt=NaN;S.narrMinEnd=0;S.bossUp=false;S.clearAt=NaN;S.stageKills=0;if(!quiet)S.core.hp=Math.max(S.core.hp,CS().max*.5);
  S.moving=String(def.title||'');hud(true);if(X){S.moving=String(X.title);hud(true);}/* R1006 사몽 장 제목 *//* R850: 불러오기 창이 뜨기 전 빈 시간(지역 스크립트들이 그림을 먼저 읽는 1~3초)에도 넘어가는 중임을 보여 준다 */
- const prev=stageRoom;stageRoom=buildRoom(id,X);
+ const prev=stageRoom;stageRoom=buildRoom(id,X,duel);if(duel){stageRoom.props=[];stageRoom.survivalR600.duelR1430=true;/* R1430 일기토 방: 정화 코어·배치 영웅 없음 */}
  if(id==='last301')Object.defineProperty(stageRoom,'r75Falling',{configurable:true,enumerable:false,get:()=>!inHitR600,set(){}});/* R75 마지막 결투의 '정해진 쓰러짐'(보스를 살려 두고 장면으로 넘김)은 스토리 전용 — fall() 은 이미 쓰러지는 중이면 그냥 돌아가므로 생존 방에서는 그렇게 답해 끈다.
   지역을 완료로 표시하면 R75 decorate 가 적을 모두 숨기므로 쓰지 않는다. 같은 값을 보는 R75 hitEnemy(쓰러지는 중 영웅 체력 20% 고정)는 생존 hitEnemy 안에서 false 를 보게 한다. 저장·복제 대상이 아니게 열거하지 않는다. */
  const textureLimit=window.__STORYWORLD_PHASE1__?.controller?.state?.three?.renderer?.capabilities?.maxTextureSize;
  const sheets=survivalSheets(textureLimit);
  stageRoom.survivalR600.pagedBeam=sheets.pagedBeam;
- const c=stageRoom.survivalR600.centre,extra=[...rosterPaths(stageRoom.survivalR600.roster),ORB,GEM,...sheets.paths],old=def.paths;def.paths=[...new Set([...(old||[]),...extra])];
+ const c=stageRoom.survivalR600.centre,extra=[...rosterPaths(stageRoom.survivalR600.roster),ORB,GEM,...sheets.paths,...(wingsOn()?G(()=>WG().paths(),[])||[]:[])],old=def.paths;def.paths=[...new Set([...(old||[]),...extra])];
  // 스토리에서 아직 열리지 않은 지역도 생존 모드에서는 들어간다: 잠긴 지역 되돌림(R63 isUnlocked4 → 최근 쉼터)을 이 진입 동안만 통과시킨다
  //  (엔진의 협동 '권한 있는 지역 불러오기' 질문에 이 지역만 예라고 답함 — QA 가 잠긴 지역에 들어갈 때 쓰는 것과 같은 길). 진행·해금 기록은 바꾸지 않는다.
  const CO=window.__STORYWORLD_COOP_SIM_R62__,lift=!!CO;if(lift){try{window.__STORYWORLD_COOP_SIM_R62__={...CO,authoritativeRegionLoad:(rid,l)=>(rid===id&&l==='STORY')||!!CO.authoritativeRegionLoad?.(rid,l)};}catch(e){fail(e);}}
- entering++;let ok=false;try{ok=await enterRegion(id,null,{layer:'STORY',restore:true,noStory:true,position:{x:c.x,y:c.y+1.8}});}catch(e){fail(e);}finally{entering--;def.paths=old;if(lift)try{window.__STORYWORLD_COOP_SIM_R62__=CO;}catch(e){fail(e);}}
+ entering++;let ok=false;try{ok=await enterRegion(id,null,{layer:'STORY',restore:true,noStory:true,position:{x:c.x,y:c.y+(duel?Math.min(4,stageRoom.survivalR600.arena.h/2-1.5):1.8)}});}catch(e){fail(e);}finally{entering--;def.paths=old;if(lift)try{window.__STORYWORLD_COOP_SIM_R62__=CO;}catch(e){fail(e);}}
  S.moving='';if(!ok||G(()=>room,null)!==stageRoom){stageRoom=prev&&G(()=>room,null)===prev?prev:null;hud(true);return false;}
  stats.stages++;S.stageAt=G(()=>time,0);S.startPos=G(()=>({x:player.x,y:player.y}),null);S.ready=true;try{auto=true;guide=false;}catch(_){}
+ if(wingsOn())try{WG().entered(duel?'duel':'base',stageRoom);}catch(e){fail(e);}
+ if(quiet){hud(true);return true;}
  const pre=X?X.pre:scenesOf(def,'pre');const n=narrPlay(pre.length||X?pre:scenesOf(def,'body'));if(!n){S.narrEndAt=G(()=>time,0)+(X&&Number.isFinite(X.idle)?X.idle:NO_TEXT_SECS)-TAIL;}
  try{toast('무한 생존 · '+(S.loop?(S.loop+1)+'회차 · ':'')+(i+1)+'/'+S.ids.length+' '+(X?X.title:def.title),3.2);}catch(_){}hud(true);return true;}
 function scenesOf(def,part){try{return (def.records||[]).map(r=>({text:part==='body'?(r.paragraphs||[]).join('\n\n'):String(r[part]||''),narrator:r.narrator})).filter(s=>s.text.trim());}catch(e){fail(e);return[];}}
@@ -323,6 +331,10 @@ function bossIn(){const x=room.survivalR600,R=x.roster,src=R.boss||R.mid;if(!src
   stats.bosses++;if(!first)first=e;}
  if(!first)return null;S.bossUp=true;stats.bossWaves=(stats.bossWaves||0)+1;stats.lastBossCount=plan.n;
  try{toast((R.boss?'보스 등장 · ':'중간보스 등장 · ')+first.name+(plan.n>1?' ×'+plan.n:''),3.4);sound?.('boss');}catch(_){}return first;}
+// R1430: 포탈 일기토 보스·본진 정예 물결의 중간보스 한 마리(난이도별 마릿수 없이 늘 1마리, 체력은 bossStats 그대로·66배 하한·초당 6% 잠금). keep = 물러났다 다시 들어올 때 남은 체력 비율.
+function wingBoss(src,q,major,keep){const e=spawnAt(src,q,{major:true,mid:!major});if(!e)return null;
+ const B=bossStats(S.i,S.loop,S.diff,S.atkAvg>0?S.atkAvg:baseAtk(),!!major,e.damage,baseAtk());e.damage=B.dmg;e.maxHp=e.hp=B.hp;if(keep>0&&keep<1)e.hp=Math.max(1,Math.round(B.hp*keep));e.r600Boss=true;e.r1135Of=1;e.r1135Heal=15;guardBossHp(e,()=>G(()=>time,0));
+ if(major){room.engaged=true;e.phaseStage='active';e.phaseAge=0;e.rest=1.2;e.cd=1.5;}else e.cd=Math.max(e.cd||0,.6);stats.bosses++;return e;}
 function attackTokens(){let busy=0;const ready=[];for(const e of room.enemies){if(!living(e)||!e.survivalR600||e.r600Boss)continue;if((e.attack&&!e.attack.committed)||e.rangedWindup>0)busy++;else if((e.cd||0)<=.2)ready.push(e);}
  ready.sort((a,b)=>Math.hypot(a.x-player.x,a.y-player.y)-Math.hypot(b.x-player.x,b.y-player.y));for(const e of ready.slice(Math.max(0,7-busy)))e.cd=Math.max(e.cd||0,.12+Math.random()*.2);}
 
@@ -391,7 +403,7 @@ function over(why){if(!S||S.over)return;snd('r546Fall',true);S.over=true;S.overW
 function resultPanel(){if(!S)return;const why=S.overWhy;
  const X=extOf(S.ids[S.i]),def=X?{title:X.title}:G(()=>regionById[S.ids[S.i]],null),secs=S.overSecs||0,hero=S.hero;
  openPanel('<div class="eyebrow">무한 생존 · 기록</div><h2>'+(why==='core'?'정화 코어가 부서졌습니다':'정화가 끊겼습니다')+'</h2>'+
-  '<p>'+(S.loop?(S.loop+1)+'회차 · ':'')+(S.i+1)+' / '+S.ids.length+' 지역 「'+(def?.title||'')+'」까지 · 처치 '+S.kills+' · 생존 레벨 '+S.lv+' · '+Math.floor(secs/60)+'분 '+(secs%60)+'초</p>'+
+  '<p>'+(S.loop?(S.loop+1)+'회차 · ':'')+(S.i+1)+' / '+S.ids.length+' 지역 「'+(def?.title||'')+'」까지 · 처치 '+S.kills+' · 생존 레벨 '+S.lv+' · '+Math.floor(secs/60)+'분 '+(secs%60)+'초</p>'+(wingsOn()?String(G(()=>WG().resultHtml(),'')||''):'')+
   (S.multi?(S.guest?'<p class="small">방장이 다시 도전을 누르면 함께 이어집니다.</p><div class="actions"><button id="r600Title">방 나가기</button></div>':'<div class="actions"><button id="r600Again" class="primary">함께 다시 도전</button><button id="r600Title">방 나가기</button></div>'):'<div class="actions"><button id="r600Again" class="primary">다시 도전</button><button id="r600Title">처음 화면</button></div>'));
  if(S.multi){const M=MP(),a=document.getElementById('r600Again'),l=document.getElementById('r600Title'),d=S.diff;if(a)a.onclick=()=>{S.leaving=true;try{closePanel(true);}catch(_){}try{M.startHost(d);}catch(e){fail(e);}};if(l)l.onclick=()=>{try{M.leave();}catch(e){fail(e);}};return;}
  const again=document.getElementById('r600Again'),ttl=document.getElementById('r600Title');
@@ -399,6 +411,8 @@ function resultPanel(){if(!S)return;const why=S.overWhy;
 
 // ── 한 프레임 ──
 function step(dt){const t=G(()=>time,0);healTrack();if(S.over||!S.ready)return;
+ if(wingsOn()){let took=false;try{took=WG().step(dt)===true;}catch(e){fail(e);}/* R1430: 본진 물결·일기토는 그 파일이 한 프레임을 돌린다(참을 돌려주면 예전 단계 진행은 건너뜀) */
+  if(took){if(S.over)return;S.atkAvg=smoothAtk(S.atkAvg,baseAtk(),dt);room.enemies=room.enemies.filter(e=>living(e)||t-(e.deadAt||t)<1.5);if(t-hudAt>.25)hud(true);return;}}
  if(mpHost()&&room.enemies.some(e=>e.coopReplicaR62))room.enemies=room.enemies.filter(e=>!e.coopReplicaR62);/* R1149: 멀티는 인원수만큼 몹을 복제하지 않고 체력에 인원수를 곱한다 */
  tickSpawn();attackTokens();coreTick(dt);gemTick(dt,S.phase==='clear');if(S.over)return;S.atkAvg=smoothAtk(S.atkAvg,baseAtk(),dt);
  const alive=room.enemies.some(living),sp=spawning(S,t);
@@ -467,7 +481,8 @@ function hud(on){try{if(!hudEl||!hudEl.isConnected){subs(null);hudEl=document.cr
  if(on&&S?.active&&S.moving&&!S.over){hudEl.querySelector('.s').textContent='무한 생존 · 다음 지역으로 이동 · '+S.moving;hudEl.classList.add('on');return;}
  if(!on||!here()){hudEl.classList.remove('on');return;}hudAt=G(()=>time,0);const X=extOf(S.ids[S.i]),def=X?{title:X.title}:G(()=>regionById[room.id],null),st=CS();
  const ph=S.phase==='pre'?(spawning(S,hudAt)?'몰려오는 적':'남은 적 정리'):S.phase==='boss'?(S.bossUp?'보스전':'보스 서사'):S.phase==='handoff'?'마지막 대면':'정화 완료';
- hudEl.querySelector('.s').textContent='무한 생존 '+(S.loop?(S.loop+1)+'회차 · ':'· ')+(S.i+1)+'/'+S.ids.length+' '+(def?.title||'')+' · '+ph+' · 처치 '+S.kills+(choiceQ?' · 강화 '+choiceQ+' 대기('+Math.max(0,Math.ceil(((S.choiceIdx||0)+1)*CHOICE_EVERY-(S.playT||0)))+'초)':'');
+ const wtx=wingsOn()?String(G(()=>WG().hudText(),'')||''):'';/* R1430 본진 방어전 안내 줄 */
+ hudEl.querySelector('.s').textContent=(wtx?'무한 생존 '+(S.loop?(S.loop+1)+'회차 · ':'· ')+wtx+' · 처치 '+S.kills:'무한 생존 '+(S.loop?(S.loop+1)+'회차 · ':'· ')+(S.i+1)+'/'+S.ids.length+' '+(def?.title||'')+' · '+ph+' · 처치 '+S.kills)+(choiceQ?' · 강화 '+choiceQ+' 대기('+Math.max(0,Math.ceil(((S.choiceIdx||0)+1)*CHOICE_EVERY-(S.playT||0)))+'초)':'');
  hudEl.querySelector('.c i').style.width=(100*clamp(S.core.hp/st.max,0,1)).toFixed(1)+'%';
  hudEl.querySelector('.x i').style.width=(100*clamp(S.xp/xpNeed(S.lv),0,1)).toFixed(1)+'%';hudEl.classList.add('on');}catch(e){fail(e);}}
 
@@ -475,7 +490,8 @@ function hud(on){try{if(!hudEl||!hudEl.isConnected){subs(null);hudEl=document.cr
 function difficultyPicker(){ensureCss();const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  const pct=v=>(v>=1?'+':'')+Math.round((v-1)*100)+'%';
  openPanel('<div class="eyebrow">무한 생존 · 난이도</div><h2>얼마나 깊이 버틸까요</h2><p class="small">정화 코어를 지키며 몰려오는 적을 버팁니다. 난이도는 몹 체력·동시 등장 수·몹이 주는 피해·경험치에 반영됩니다. 강화 창은 난이도와 관계없이 77초마다 한 번, 쌓인 강화를 한꺼번에 고릅니다.</p>'+
-  '<div class="r600Diffs">'+Object.keys(DIFFS).map(id=>{const d=DIFFS[id];return '<button type="button" class="r600Diff'+(id===pickedDiff?' sel':'')+'" data-r600diff="'+id+'"><b>'+esc(d.name)+'</b><span>'+esc(d.text)+'</span><em>몹 체력 '+pct(d.hp)+' · 몹 수 '+pct(d.cap)+' · 받는 피해 '+pct(d.dmg)+' · 경험치 '+pct(d.xp)+' · 보스 '+bossPlan(id).n+'마리</em></button>';}).join('')+'</div><div class="actions"><button id="r600Back">뒤로</button></div>');
+  '<div class="r600Diffs">'+Object.keys(DIFFS).map(id=>{const d=DIFFS[id];return '<button type="button" class="r600Diff'+(id===pickedDiff?' sel':'')+'" data-r600diff="'+id+'"><b>'+esc(d.name)+'</b><span>'+esc(d.text)+'</span><em>몹 체력 '+pct(d.hp)+' · 몹 수 '+pct(d.cap)+' · 받는 피해 '+pct(d.dmg)+' · 경험치 '+pct(d.xp)+' · 보스 '+bossPlan(id).n+'마리</em></button>';}).join('')+'</div>'+(WG()?String(G(()=>WG().optionHtml(),'')||''):'')+'<div class="actions"><button id="r600Back">뒤로</button></div>');
+ try{WG()?.optionBind?.();}catch(e){fail(e);}/* R1430 본진 방어전 켜기 칸 */
  for(const b of document.querySelectorAll('[data-r600diff]'))b.onclick=()=>{pickedDiff=b.getAttribute('data-r600diff');heroPicker();};
  const back=document.getElementById('r600Back');if(back)back.onclick=()=>{pending=false;try{showTitle();}catch(e){fail(e);}};}
 // R1171(사용자 2026-11-18 12:20Z "모바일에서 생존모드로 페르소나및 히든에고영웅 플래이가안됨"): 영웅 고르기 창이 HEROES 8명만 보여 줘
@@ -510,7 +526,7 @@ function heroPicker(keep){ensureCss();const H=G(()=>HEROES,{}),ids=pickIds(H,for
  for(const b of document.querySelectorAll('[data-r600hero]'))b.onclick=()=>{sel=b.getAttribute('data-r600hero');for(const x of document.querySelectorAll('[data-r600hero]'))x.classList.toggle('sel',x===b);const st=document.getElementById('r600Stage');if(st)st.innerHTML=detail(sel);};
  pickerOpen=()=>heroPicker(sel);const go=document.getElementById('r600Go');if(go)go.onclick=()=>{pickerOpen=null;start(sel,pickedDiff);};
  const back=document.getElementById('r600Back');if(back)back.onclick=()=>{pickerOpen=null;difficultyPicker();};}
-async function start(hero,diff){try{pending=false;stats.starts++;deactivate();if(diff)pickedDiff=diff;S=fresh(hero||'hwando',pickedDiff);choiceQ=0;spawnAt0=0;tainted=true;
+async function start(hero,diff){try{pending=false;stats.starts++;deactivate();if(diff)pickedDiff=diff;S=fresh(hero||'hwando',pickedDiff);S.wingsR1430=G(()=>WG().enabled()===true,false);/* R1430: 혼자 판에서만(멀티 startHost·손님은 켜지 않는다) */choiceQ=0;spawnAt0=0;tainted=true;
  /* 스토리 세이브가 있으면 엔진 newGame 이 '새 여정 확인'을 요구하며 막는다(덮어쓰기 보호). 생존은 저장을 아예 쓰지 않으므로 이 한 번만
     'R73 새 여정 확인됨'으로 답해 통과시킨다 — 덮어쓰기 대기(pendingOverwrite5)는 켜지 않으므로 기존 세이브를 지우는 길도 타지 않는다. */
  const SL=window.__STORYWORLD_SAVE_SLOTS_R73__,liftSlots=!!SL;if(liftSlots){try{window.__STORYWORLD_SAVE_SLOTS_R73__=Object.freeze({...SL,confirmedNew:()=>true});}catch(e){fail(e);}}
@@ -580,7 +596,7 @@ function install(){makeNative=makeRoom;
  if(typeof travel==='function'){const base=travel;travel=function(...a){if(here())return false;return base.apply(this,a);};}
  if(typeof interact==='function'){const base=interact;interact=function(...a){if(here())return false;return base.apply(this,a);};}
  if(typeof enterNarrative==='function'){const base=enterNarrative;enterNarrative=function(...a){if(S?.active)return;return base.apply(this,a);};}
- if(typeof showDeath==='function'){const base=showDeath;showDeath=function(...a){if(S?.guest)return base.apply(this,a);if(S?.active&&!S.over&&mpHost()&&mpAlive().length>0)return base.apply(this,a);/* R1149: 동료가 살아 있으면 협동 부활 규칙으로 */if(S?.active&&!S.over){stats.deaths++;over('hero');return;}if(S?.active&&S.over)return;return base.apply(this,a);};}
+ if(typeof showDeath==='function'){const base=showDeath;showDeath=function(...a){if(S?.guest)return base.apply(this,a);if(S?.active&&!S.over&&mpHost()&&mpAlive().length>0)return base.apply(this,a);/* R1149: 동료가 살아 있으면 협동 부활 규칙으로 */if(S?.active&&!S.over&&wingsDuel()&&G(()=>WG().duelLost()===true,false)){stats.duelLost=(stats.duelLost||0)+1;return;}/* R1430: 일기토에서 쓰러지면 판이 끝나지 않고 본진으로 돌아간다 */if(S?.active&&!S.over){stats.deaths++;over('hero');return;}if(S?.active&&S.over)return;return base.apply(this,a);};}
  if(typeof showTitle==='function'){const base=showTitle;showTitle=function(...a){if(S?.active&&!entering)deactivate();pending=false;const r=base.apply(this,a);try{titleButton();}catch(e){fail(e);}return r;};}
  if(typeof restoreSave==='function'){const base=restoreSave;restoreSave=async function(...a){if(S?.active)deactivate();const r=await base.apply(this,a);if(r!==false&&!entering)tainted=false;return r;};}
  if(typeof newGame==='function'){const base=newGame;newGame=async function(...a){if(!entering&&S?.active)deactivate();const r=await base.apply(this,a);if(r!==false&&!entering)tainted=false;return r;};}
@@ -590,6 +606,7 @@ try{install();}catch(e){fail(e);}
 try{const iv=setInterval(trackBtn,400);iv?.unref?.();}catch(_){}
 try{const iv=setInterval(()=>{try{document.body.classList.toggle('r600Modal',!!(S?.active&&G(()=>modal,false)));}catch(_){}},200);iv?.unref?.();}catch(_){}
 window.__STORYWORLD_SURVIVAL_R600__=Object.freeze({revision:REV,start,qaCredit:v=>{if(!S?.active)return false;credit(+v||0);return true;},qaGems:(n,x,y,r)=>{if(!S?.active)return false;n=Math.max(0,Math.min(GEM_CAP,Math.floor(+n)||0));r=Number.isFinite(+r)?+r:.2;for(let i=0;i<n;i++)gems.push({x:+x+(Math.random()-.5)*2*r,y:+y+(Math.random()-.5)*2*r,v:0});return gems.length;},qaPlayT:v=>{if(!S?.active)return false;S.playT=Math.max(0,+v||0);return true;},qaGo:i=>S?.active?go(i):false,qaCoreHp:v=>{if(!S?.active)return false;S.core.hp=Math.max(0,+v||0);S.core.hitAt=G(()=>time,0);if(S.core.hp<=0&&!S.over){stats.coreLost++;over('core');}return true;},/* 검사·스크린샷용: 코어 체력을 바로 정한다(0 이면 다음 단계에서 파괴) */stageIds:()=>S?[...S.ids]:[],active:()=>!!S?.active,here,
+ /* R1430 본진 방어전 연결(survival-wings-r1430.js 가 부른다) */wings:Object.freeze({S:()=>S,on:wingsOn,go:(i,o)=>{goOpt=o||null;try{return go(i);}finally{goOpt=null;}},next:()=>{const n=advance(S.i,S.loop,S.ids.length);if(n.loop>S.loop)stats.loops++;S.loop=n.loop;return go(n.i);},spawn:(src,at,o)=>spawnAt(src,at,o),swarm,boss:wingBoss,roster:id=>roster(id),guard:(e,frac)=>guardBossHp(e,()=>G(()=>time,0),frac),scenes:(id,part)=>scenesOf(G(()=>regionById[id],null)||{},part),coreTick,gemTick,tokens:attackTokens,baseAtk,coreStats:()=>CS(),living,cap:()=>cap(G(()=>time,0)-S.stageAt,S.i,low(),S.diff),low,over,gemCount:()=>gems.length,creditGems:()=>{let v=0;for(const g of gems)v+=+g.v||0;gems=[];if(v>0)credit(v);return v;},narrate:(sc,o)=>narrPlay(sc,o),prefetch:prefetchNext,busy:()=>entering>0||choosing,prePass}),
  /* R1149 멀티플레이 연결(survival-coop-r1149.js 가 부른다) */coop:Object.freeze({startHost,guestEnter,guestReady,guestSync,guestMob,publicState,pick:coopPick,guest:()=>!!S?.guest,multi:()=>!!S?.multi,forceChoice:()=>{if(!S?.active||S.guest||S.over||!(choiceQ>0))return false;S.forceChoice=true;showChoice();return choosing;},leave:()=>{if(S?.active&&S.multi)deactivate();}}),
  state:()=>S?{tainted,diff:S.diff,playT:S.playT,choiceIdx:S.choiceIdx,pickRem,narrMinEnd:S.narrMinEnd||0,ready:!!S.ready,startPos:S.startPos||null,i:S.i,loop:S.loop,id:S.ids[S.i],phase:S.phase,narrating:S.narrating,narrEndAt:S.narrEndAt,bossUp:S.bossUp,kills:S.kills,core:{...S.core,stats:CS()},choiceQ,gems:gems.length,over:S.over,ids:S.ids.length,lv:S.lv,hero:S.hero,secs:Math.round(((S.over&&S.overSecs)||(Date.now()-S.startWall)/1000))}:null,
   finaleWave:()=>{try{if(!here()||!S||S.over||!S.ready)return 0;return tickSpawn(true)||0;}catch(e){fail(e);return 0;}},/* R1010 결전 물결 */

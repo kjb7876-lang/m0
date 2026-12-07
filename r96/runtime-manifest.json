@@ -27213,6 +27213,11 @@
       "sha256": "70c5f0a8c1546a03d4814249eafb2335fa3a9c0fd70c9ee335a354662e3eb668"
     },
     {
+      "path": "assets/r1430/portal-gold.webp",
+      "bytes": 292172,
+      "sha256": "62452ed51527ffc69721e91639a906557e3e80df2b0ae4a941bdb542e185febb"
+    },
+    {
       "path": "assets/r144/walk/gunner/index.json",
       "bytes": 718,
       "sha256": "63dc4dc5f5ac5ab58b3e9ef8842d10c7960e75fa7f4de8f4bc8c7976d7e37499"
@@ -68079,8 +68084,8 @@
     },
     {
       "path": "hero-defense-r720.js",
-      "bytes": 73371,
-      "sha256": "2e9193c20a4d881864395e9dc32ff03d908cc4e8d4595f0692b7b76acc31b223"
+      "bytes": 73754,
+      "sha256": "310179deee2f43b500b6c2bf5c3824417223690fc887934ae45c439423cade86"
     },
     {
       "path": "hero-dots-fx-r1041.js",
@@ -68404,8 +68409,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6589530,
-      "sha256": "002748b15677bd8a84529e3df06efb5def0e7f1ce84a8b7b973429157f0b32d4"
+      "bytes": 6589580,
+      "sha256": "cc05f9c051f3a947ebe7a1cce4d2d7ea74665f03d53647c592aaed755f2c2357"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -69944,13 +69949,18 @@
     },
     {
       "path": "survival-r600.js",
-      "bytes": 97061,
-      "sha256": "e9fe763e833d859c410710444e76e2042b4e2b00522940c17fe693fe08087d3a"
+      "bytes": 101252,
+      "sha256": "e79920cee1f108d9cedd8282ce6dc3a00a65814adc76b40168a0d0afd286599d"
     },
     {
       "path": "survival-samong-r1006.js",
       "bytes": 6680,
       "sha256": "e17ae3f17d20a14de432debacbbdb867b43b2e2bbad9e9e021c9504064a47c23"
+    },
+    {
+      "path": "survival-wings-r1430.js",
+      "bytes": 34307,
+      "sha256": "4f3d90dfba244d79fe35172ec6ad8cbf987ae1b8972a48e0dc262c7c1c308d93"
     },
     {
       "path": "swamp-hands-r474.js",
@@ -70298,9 +70308,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 14059,
-  "totalBytes": 1865205197,
-  "webHTMLSha256": "002748b15677bd8a84529e3df06efb5def0e7f1ce84a8b7b973429157f0b32d4",
+  "fileCount": 14061,
+  "totalBytes": 1865536300,
+  "webHTMLSha256": "cc05f9c051f3a947ebe7a1cce4d2d7ea74665f03d53647c592aaed755f2c2357",
   "largest": [
     {
       "path": "index.html",
