@@ -1,0 +1,19 @@
+처음 쉼터 {"n":54,"texMB":67,"bufMB":5}
+PASS 3D 몹 설정 켜짐 
+PASS 3D 로 보임: 보라검천사 (dist01) {"n":112,"texMB":220,"bufMB":10}
+PASS 3D 로 보임: 대수문장 04 (kair07) {"n":104,"texMB":274,"bufMB":12}
+PASS 3D 로 보임: 대수문장 05 (kair08) {"n":96,"texMB":301,"bufMB":15}
+PASS 3D 로 보임: 파란불 (murder03) {"n":108,"texMB":353,"bufMB":18}
+보스 4종 뒤 쉼터(바로) {"n":85,"texMB":278,"bufMB":17}
+쉼터에서 135초 뒤 {"n":85,"texMB":278,"bufMB":17}
+R1432 null
+FAIL ① 쉼터로 돌아와 기다리면 텍스처가 처음 쉼터 + 60MB 안으로 내려옴(수정 전: 3D 모델이 남아 수백 MB) {"hub0":67,"peak":353,"hub1":278,"hub2":278}
+FAIL ① 버퍼(형상)도 처음 쉼터 + 6MB 안 {"hub0":5,"hub2":17}
+FAIL ① R1432 가 자원을 놓았고 오류 없음 
+PASS ② 놓은 뒤 다시 만나면 3D 로 다시 보임: 파란불 {"n":153,"texMB":441,"bufMB":18}
+PASS ② 자원이 다시 올라옴(쉼터 때보다 텍스처 늘어남) {"hub2":278,"again":441}
+PASS ③ 3D 몹 오버레이 오류 없음 null
+PASS ③ 게임 오류 기록 0 
+PASS ③ 페이지 오류 0 []
+R1432 browser FAIL 3
+EXIT 1
