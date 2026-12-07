@@ -3,6 +3,10 @@
 //  ① WebGL 문맥 수가 늘지 않음 ② 탑 방 표시·무한생존 표시 없음 ③ 방 메시가 같은 장면에 있고 모두 r1055Skip·r451 ④ 엔진 2D 바닥·벽 숨김
 //  ⑤ 충돌(결투 공간 비어 있음·벽 막힘) ⑥ 보스 3D(설정 꺼짐에서도) ⑦ 이펙트 판(공중·바닥·투사체)이 만들어짐 ⑧ 층 넘기기: 비석 숫자·이전 보스 GPU 자원 풀림
 //  ⑫ 7분야 심사 2차(2026-12-07): 화면 밝기 실측(A·B 밝게·C 낮게)·보스 시작 자리·봉인문 강조(열림/닫힘)·벽 꾸밈(결투 공간 밖)·확대 10~15%(나가면 되돌림)·층 넘김 전환
+//  ⑬ 아스트라 방 그림(2026-12-07): R2~R6(11·21·31·41·51층)이 각자 바닥·벽·기둥·결투단·북벽 그림을 씀·방마다 바닥이 다름·밝기 55 이상/검은 화소 40% 이하·그림 실패 시 임시 색조판·R1 은 Dots 그림 그대로
+//  ⑭ 3차 손질(7분야 재심사 2026-12-07): 방마다 구조가 다름(기둥 수·자리·결투단 모양 = 구조 표, 충돌 같음)·빛 가장자리 구조물이 화면에서 실제로 보임(끄고 켠 밝기 차)·임시판이 흰 막대가 아님·큰 보스(발록) 머리가 보스 체력 막대 아래
+//  ⑮ Dots 탑 보스 3D(SW-TOWER02 7종): 탑 결투에서 3D 로 붙음(r1055Skip·r451·새 WebGL 문맥 없음)·크기 = 2D 보이는 키·발이 바닥·영웅 쪽을 봄·공격할 때 attack 자세, 탑 밖은 2D
+//  ⑯ R1431c 가중치 손질본 14종(B01·B04·B06~B08·B10·B13~B15·B17~B21): ⑮ 와 같은 검사(3D 붙음·크기·바닥·방향·공격 자세), 스크린샷 v5
 //  ⑨ 나가기: 원래 지역·엔진 지형 되살림·탑 메시 없음 ⑩ 저사양 대체: 2D + 알림 ⑪ 오류 0. 스크린샷은 OUT(기본 /mnt/project-files/r1431/).
 import {createRequire} from 'node:module';import fs from 'node:fs';
 let chromium;try{({chromium}=createRequire(import.meta.url)('playwright'));}catch(_){({chromium}=createRequire('/opt/node-tools/node_modules/')('playwright'));}
@@ -26,10 +30,10 @@ const play=(gs,opt={})=>p.evaluate(async([gs,opt])=>{const t0=time,w0=Date.now()
 const shot=async name=>{try{await p.screenshot({path:OUT+name});return true;}catch(e){console.log('스크린샷 실패',name,String(e).slice(0,120));return false;}};
 // 화면 밝기 실측: 방이 보이는 구역(HUD·알림 밖, CSS 100,105 – 680,395)을 찍어 평균 밝기(0~255)·거의 검은 화소(밝기 40 미만) 비율·평균 채도를 잰다
 const lp=await ctx.newPage();const CLIP={x:100,y:105,width:580,height:290};
-const lumOf=async()=>{const buf=await p.screenshot({clip:CLIP});return lp.evaluate(async b64=>{const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const bm=await createImageBitmap(new Blob([u],{type:'image/png'}));
-  const c=document.createElement('canvas');c.width=290;c.height=145;const g=c.getContext('2d');g.drawImage(bm,0,0,290,145);const d=g.getImageData(0,0,290,145).data,n=d.length/4;let s=0,dark=0,sat=0;
-  for(let i=0;i<d.length;i+=4){const r=d[i],gg=d[i+1],b=d[i+2],L=.2126*r+.7152*gg+.0722*b,mx=Math.max(r,gg,b);s+=L;if(L<40)dark++;sat+=(mx-Math.min(r,gg,b))/Math.max(1,mx);}
-  return {mean:+(s/n).toFixed(1),dark:+(dark/n).toFixed(3),sat:+(sat/n).toFixed(3)};},buf.toString('base64'));};
+const lumOf=async(clip=CLIP)=>{const buf=await p.screenshot({clip});return lp.evaluate(async b64=>{const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const bm=await createImageBitmap(new Blob([u],{type:'image/png'}));
+  const c=document.createElement('canvas');c.width=290;c.height=145;const g=c.getContext('2d');g.drawImage(bm,0,0,290,145);const d=g.getImageData(0,0,290,145).data,n=d.length/4;let s=0,dark=0,sat=0,white=0;
+  for(let i=0;i<d.length;i+=4){const r=d[i],gg=d[i+1],b=d[i+2],L=.2126*r+.7152*gg+.0722*b,mx=Math.max(r,gg,b);s+=L;if(L<40)dark++;const sa=(mx-Math.min(r,gg,b))/Math.max(1,mx);sat+=sa;if(L>=185&&sa<.12)white++;}
+  return {mean:+(s/n).toFixed(1),dark:+(dark/n).toFixed(3),sat:+(sat/n).toFixed(3),white:+(white/n).toFixed(4)};},buf.toString('base64'));};
 // 탑이 더한 것(빛·바닥 겹무늬·벽 꾸밈·문 강조) 실측: 실제 장면의 메시를 방 기준 좌표 상자로
 const extras=()=>p.evaluate(()=>{const T=window.__STORYWORLD_TOWER_R1431__,r=window.__STORYWORLD_PHASE1__.controller.state.three,c=room.exploration.towerR1431.centre,B=new r.T.Box3(),out={decor:[],light:[],floor:[],door:[],flags:true,lights:0};
  const shown=o=>{for(let q=o;q;q=q.parent)if(q.visible===false)return false;return o.layers.mask!==0;};
@@ -37,7 +41,35 @@ const extras=()=>p.evaluate(()=>{const T=window.__STORYWORLD_TOWER_R1431__,r=win
   const role=o.userData.r1431;if(!['decor','light','floorlayer','doorfx'].includes(role))return;B.setFromObject(o);const q={kind:o.userData.decorKind||o.name,x0:B.min.x-c.x,x1:B.max.x-c.x,z0:B.min.z-c.y,z1:B.max.z-c.y,y0:B.min.y,y1:B.max.y,shown:shown(o),opacity:o.material.opacity,blend:o.material.blending,temp:o.userData.tempR1431===true,basic:!!o.material.isMeshBasicMaterial};
   (role==='decor'?out.decor:role==='light'?out.light:role==='floorlayer'?out.floor:out.door).push(q);});
  out.ins=T.inspect().room;return out;});
+// 방 그림(아스트라 R2~R6)이 붙을 때까지(또는 실패 기록까지) 기다린다. R1 은 바로 지나간다
+const skinWait=()=>p.waitForFunction(()=>{const T=window.__STORYWORLD_TOWER_R1431__,st=T.state(),k=T.inspect().room.skin;if(!T.rooms().find(r=>r.id===st.room).skin)return true;return k&&(k.id===st.room||k.failed===st.room);},null,{timeout:120000}).catch(()=>{});
+// 방 조각이 지금 쓰는 그림 파일 이름(조각 이름 → 파일)
+const mapsOf=names=>p.evaluate(names=>{const r=window.__STORYWORLD_PHASE1__.controller.state.three,out={};r.scene.traverse(o=>{if(o.isMesh&&o.userData&&o.userData.r1431==='room'&&names.includes(o.name)){const m=o.material.map;out[o.name]={file:String(m&&m.image&&(m.image.currentSrc||m.image.src)||'embedded').split('/').pop().split('?')[0],basic:!!o.material.isMeshBasicMaterial,skip:o.userData.r1055Skip===true&&o.userData.r451===true,col:o.material.color.toArray().map(v=>+v.toFixed(3)),wrap:m?m.wrapS:null};}});return out;},names);
+// 3D 보스 모델을 잠깐 가리고 방만 잰다(보스가 화면의 큰 부분을 덮는 층이 있다)
+const lumRoom=async()=>{const hid=await p.evaluate(async()=>{const r=window.__STORYWORLD_PHASE1__.controller.state.three;let n=0;for(const g of r.scene.children)if(/-mob3d:/.test(g.name||''))g.traverse(o=>{if(o.userData.qaMask==null){o.userData.qaMask=o.layers.mask;o.layers.mask=0;n++;}});await new Promise(q=>requestAnimationFrame(()=>requestAnimationFrame(q)));return n;});
+ const L=await lumOf();await p.evaluate(()=>{const r=window.__STORYWORLD_PHASE1__.controller.state.three;r.scene.traverse(o=>{if(o.userData&&o.userData.qaMask!=null){o.layers.mask=o.userData.qaMask;delete o.userData.qaMask;}});});return {...L,hid};};
 const inDuel=q=>q.x0<8&&q.x1>-8&&q.z0<8&&q.z1>-8;
+// ⑭ 방 구조 실측: 장면에 실제로 보이는 기둥·결투단·구조물과 구조 표·충돌을 견준다
+const structNow=()=>p.evaluate(()=>{const T=window.__STORYWORLD_TOWER_R1431__,r=window.__STORYWORLD_PHASE1__.controller.state.three,c=room.exploration.towerR1431.centre,st=T.state(),S=T.pure.structOf(st.room),ins=T.inspect(),v=new r.T.Vector3(),cr=r.renderer.domElement.getBoundingClientRect();
+ const shown=o=>{for(let q=o;q;q=q.parent)if(q.visible===false)return false;return o.layers.mask!==0;},pos=o=>{o.getWorldPosition(v);return [+(v.x-c.x).toFixed(2),+(v.z-c.y).toFixed(2)];};
+ const pillars=[],feats=[],dais={poly:0,rim:0,round:false};let flags=true,temp=true;
+ r.scene.traverse(o=>{if(!o.isMesh||!o.userData||!o.userData.r1431)return;const nm=String(o.name||'').replace(/^r1431:/,'');
+  if(o.userData.r1431==='room'&&shown(o)){if(/^P01s_\d+$/.test(nm)||/^P01_-?\d+_-?\d+$/.test(nm)||/^P01_\d+$/.test(nm))pillars.push(pos(o));else if(nm==='F02')dais.round=true;else if(nm==='F02_poly')dais.poly++;else if(/^F02_(rim|rim2|tooth|step)/.test(nm))dais.rim++;}
+  if(o.userData.r1431==='feature'||o.userData.r1431==='featurelight'){if(!(o.userData.r1055Skip===true&&o.userData.r451===true&&o.material.isMeshBasicMaterial))flags=false;if(o.userData.tempR1431!==true)temp=false;}});
+ r.scene.traverse(o=>{if(!/^r1431-feature:/.test(o.name||''))return;o.getWorldPosition(v);const x=v.x-c.x,z=v.z-c.y;v.y=2;v.project(r.camera);feats.push({kind:o.name.split(':')[1],x:+x.toFixed(2),z:+z.toFixed(2),sx:cr.left+(v.x+1)/2*cr.width,sy:cr.top+(1-v.y)/2*cr.height,blocked:blocked(c.x+x,c.y+z,.3,room)});});
+ return {room:st.room,src:ins.room.source,want:{pillars:S.pillars.map(q=>[q.x,q.z]),sides:S.dais.sides,rim:S.dais.rim,features:S.features.map(f=>[f.x,f.z])},pillars,feats,dais,flags,temp,blockedAll:S.pillars.every(q=>blocked(c.x+q.x,c.y+q.z,.3,room)),old:blocked(c.x+9.45,c.y+8.85,.3,room),ins:ins.room.struct};});
+const featShow=on=>p.evaluate(async on=>{const r=window.__STORYWORLD_PHASE1__.controller.state.three;r.scene.traverse(o=>{if(/^r1431-features$/.test(o.name||''))o.visible=on;});await new Promise(q=>requestAnimationFrame(()=>requestAnimationFrame(q)));},on);
+const STRUCTS={};
+async function structCheck(tag){const s=await structNow(),key=a=>a.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).sort().join(';');STRUCTS[s.room]={pillars:s.pillars.length,dais:s.want.sides+'/'+s.want.rim,features:s.feats.map(f=>f.kind).join('+'),key:key(s.pillars)};
+ ok('⑭ '+tag+' 방 '+s.room+'('+s.src+'): 보이는 기둥 수·자리 = 구조 표('+s.want.pillars.length+'개)·기둥 자리 모두 막힘',s.pillars.length===s.want.pillars.length&&key(s.pillars)===key(s.want.pillars)&&s.blockedAll,{got:s.pillars,want:s.want.pillars,blocked:s.blockedAll});
+ ok('⑭ '+tag+' 방 '+s.room+': 결투단 모양('+s.want.sides+'각·'+s.want.rim+') — 각형이면 둥근 단을 숨기고 각형 단, 테두리 조각',s.want.sides>=32?(s.dais.round&&s.dais.poly===0):(!s.dais.round&&s.dais.poly===1)&&(s.want.rim==='none'?s.dais.rim===0:s.dais.rim>=s.want.sides*.5),s.dais);
+ ok('⑭ '+tag+' 방 '+s.room+': 빛 가장자리 구조물 '+s.want.features.length+'점 — 자리 = 구조 표·충돌 있음·임시 표식·r1055Skip·r451·조명 없는 재질',s.feats.length===s.want.features.length&&s.feats.every((f,i)=>s.want.features.some(w=>Math.abs(w[0]-f.x)<.05&&Math.abs(w[1]-f.z)<.05)&&f.blocked)&&s.flags&&s.temp&&s.ins.features===s.feats.length,{feats:s.feats.map(f=>[f.kind,f.x,f.z,f.blocked]),ins:s.ins});
+ return s;}
+// 구조물이 화면에서 실제로 보이는가: 구조물 둘레(120×120 CSS px, HUD 밖)를 구조물을 켜고·끄고 찍어 밝기 차를 잰다
+async function featVisible(tag,s){await p.evaluate(()=>{auto=false;const c=room.exploration.towerR1431.centre;player.x=c.x-4;player.y=c.y-6;try{route=[];command=null;target=null;}catch(_){}});await play(.3,{auto:false});s=await structNow();const on=s.feats.filter(f=>f.sx>70&&f.sx<890&&f.sy>130&&f.sy<400),out=[];
+ for(const f of on){const clip={x:Math.round(f.sx-60),y:Math.round(Math.max(104,f.sy-60)),width:120,height:120};const a=await lumOf(clip);await featShow(false);const b=await lumOf(clip);await featShow(true);out.push({kind:f.kind,on:a.mean,off:b.mean,d:+(a.mean-b.mean).toFixed(1)});}
+ console.log('구조물 밝기 실측',tag,JSON.stringify(out));
+ ok('⑭ '+tag+': 구조물 1점 이상이 화면 안에 있고, 켰을 때 그 둘레가 평균 6 이상 밝아짐(가장자리 어둠에 묻히지 않음)·둘레 평균 밝기 45 이상',out.length>=1&&out.some(q=>q.d>=6&&q.on>=45),out);return out;}
 const A=()=>p.evaluate(()=>!!window.__STORYWORLD_TOWER_R1431__);
 ok('API 있음',await A());
 const before=await p.evaluate(()=>({gl:window.__r1431gl.n,zone,layer,zoom,quat:window.__STORYWORLD_PHASE1__.controller.state.three.camera.quaternion.toArray(),mode:window.__STORYWORLD_MOB3D_MASTER_R1396__.mode(),three:!!window.__STORYWORLD_PHASE1__?.controller?.state?.three,
@@ -62,7 +94,7 @@ const s1=await p.evaluate(()=>{const T=window.__STORYWORLD_TOWER_R1431__,r=windo
  const c=room.exploration.towerR1431.centre;let free=0,tot=0;for(let x=-8;x<=8;x+=1)for(let y=-8;y<=8;y+=1){tot++;if(!blocked(c.x+x,c.y+y,.3,room))free++;}
  return {st,gl:window.__r1431gl.n,tower:room.towerR1431,surv:room.survivalR600,layer:room.layer,id:room.id,meshes:roomMeshes.length,skip:roomMeshes.every(o=>o.userData.r1055Skip===true&&o.userData.r451===true),
   inScene:roomMeshes.every(o=>{let q=o;while(q.parent)q=q.parent;return q===r.scene;}),temp:ins.room.source,native,nativeShown,ground,free,tot,
-  wallN:blocked(c.x,c.y-11.9,.3,room),wallW:blocked(c.x-11.9,c.y,.3,room),wallE:blocked(c.x+11.9,c.y,.3,room),wallS:blocked(c.x,c.y+11.9,.3,room),out:blocked(c.x,c.y-14,.3,room),pillar:ins.assets&&ins.assets.layout?blocked(c.x+9.45,c.y+8.85,.3,room)&&blocked(c.x-9.3,c.y+6.38,.3,room):blocked(c.x+10,c.y+10,.3,room),
+  wallN:blocked(c.x,c.y-11.9,.3,room),wallW:blocked(c.x-11.9,c.y,.3,room),wallE:blocked(c.x+11.9,c.y,.3,room),wallS:blocked(c.x,c.y+11.9,.3,room),out:blocked(c.x,c.y-14,.3,room),pillar:T.pure.structOf(T.state().room).pillars.every(q=>blocked(c.x+q.x,c.y+q.z,.3,room))&&(!(ins.assets&&ins.assets.layout)||blocked(c.x-9.3,c.y+6.38,.3,room)),
   propRows:rows.filter(x=>x.mesh?.userData?.owner?.kind==='prop'&&x.mesh.parent).length,atmos:r.scene.children.filter(o=>/^(r450-|r300-|r98-sky|r89-retro)/.test(o.name||'')&&o.layers.mask!==0).length,hero:{x:player.x-c.x,y:player.y-c.y},boss:room.enemies.filter(e=>e.hp>0).map(e=>({name:e.name,boss:!!e.boss,x:e.x-c.x,y:e.y-c.y,hx:e.homeX-c.x,hy:e.homeY-c.y,hp:e.hp,maxHp:e.maxHp})),start:{x:room.exploration.towerR1431.boss.x-c.x,y:room.exploration.towerR1431.boss.y-c.y},cam:{zoom,pz:r.projection.zoom,quat:r.camera.quaternion.toArray(),r63:window.__STORYWORLD_CAMERA_R63__?.plan?.()?.targetZoom??null},props:room.props.length,stele:ins.room.steleText,canvases:document.querySelectorAll('canvas').length,ins};});
 ok('① WebGL 문맥 수 그대로(새 문맥 없음)',s1.gl===before.gl,{before:before.gl,after:s1.gl});
 ok('② 탑 방 표시 towerR1431===true·survivalR600 없음·이야기 층',s1.tower===true&&!s1.surv&&s1.layer==='STORY',{tower:s1.tower,surv:s1.surv,layer:s1.layer,id:s1.id});
@@ -97,7 +129,7 @@ ok('⑤ 네 벽·방 밖·기둥 막힘',s1.wallN&&s1.wallW&&s1.wallE&&s1.wallS&
 ok('⑤ 영웅은 남쪽·보스 1명은 결투단 위',s1.hero.y>3&&Math.abs(s1.hero.x)<2&&s1.boss.length===1&&Math.hypot(s1.boss[0].x,s1.boss[0].y)<6,{hero:s1.hero,boss:s1.boss});
 ok('⑫ 보스 시작 자리: 결투단 가운데에서 1 m 안(전에는 북쪽 3 m)',Math.hypot(s1.start.x,s1.start.y)<=1.0001&&s1.boss.length===1&&Math.hypot(s1.boss[0].hx,s1.boss[0].hy)<=1.0001,{start:s1.start,boss:s1.boss});
 {const z=s1.ins.cam.zoom,ratio=z&&z.raw>0?s1.cam.pz/z.raw:0,dot=Math.abs(s1.cam.quat.reduce((a,v,i)=>a+v*before.quat[i],0));
- ok('⑫ 탑 보스방 확대 10~15%(화면 투영 확대값 ÷ 엔진 카메라 값)',!!z&&z.applied===true&&ratio>=1.10&&ratio<=1.15&&Math.abs(s1.cam.pz-s1.cam.zoom)<1e-9&&(s1.cam.r63==null||Math.abs(z.raw-s1.cam.r63)<.02),{z,ratio,cam:{zoom:s1.cam.zoom,pz:s1.cam.pz,r63:s1.cam.r63},before:before.zoom});
+ ok('⑫ 탑 보스방 확대 10~15%(화면 투영 확대값 ÷ 엔진 카메라 값) — 큰 보스 층이면 1.0배',!!z&&z.applied===true&&(z.big?Math.abs(ratio-1)<1e-6:ratio>=1.10&&ratio<=1.15)&&Math.abs(s1.cam.pz-s1.cam.zoom)<1e-9&&(s1.cam.r63==null||Math.abs(z.raw-s1.cam.r63)<.02),{z,ratio,cam:{zoom:s1.cam.zoom,pz:s1.cam.pz,r63:s1.cam.r63},before:before.zoom});
  ok('⑫ 카메라를 기울이거나 돌리지 않음(쿼터뷰 그대로)',dot>0.999999,dot);}
 ok('② 주인 지역 꾸밈 소품·보물상자 없음',s1.props===0&&s1.propRows===0,{props:s1.props,rows:s1.propRows});
 ok('② 지역 분위기(비·안개·어둠) 메시 꺼짐',s1.atmos===0,s1.atmos);
@@ -182,17 +214,21 @@ ok('⑪ 페이지 오류 0·오버레이 오류 0',errs.length===0&&s6.ins.error
 
 // ── 층 구간·주기 변주 스크린샷: 1층(R1·아틀라스 A), 한 주기 뒤(B), 두 주기 뒤(C) ──
 const N=before.roster.length;
-const LUM={};
+const LUM={};let SK1=null;const OUT4=process.env.OUT4||OUT+'v4/';try{fs.mkdirSync(OUT4,{recursive:true});}catch(_){}
 // 층: 1·18·26·55(심사 때 본 층) + 한 주기 뒤(B)·두 주기 뒤(C). 아틀라스는 주기(명단 길이 N)로 정해진다
-for(const [f,tag] of [...new Set([1,18,26,55,N+1,2*N+5])].map(f=>[f,'ABC'[Math.floor((f-1)/N)%3]])){const okE=await p.evaluate(async f=>await window.__STORYWORLD_TOWER_R1431__.enter({floor:f}),f);await p.waitForFunction(()=>!loading,null,{timeout:150000});await skip();
- await p.waitForFunction(()=>window.__STORYWORLD_TOWER_R1431__.inspect().room.source==='glb',null,{timeout:120000}).catch(()=>{});await play(1.5,{auto:false});await new Promise(r=>setTimeout(r,1500));
+const R1C=[61,62,63,64,65,66,67,68,69,70].find(f=>'ABC'[Math.floor((f-1)/N)%3]==='C')||61,R1B=[121,122,123,124,125,126,127,128,129,130,181,182,183,184,185,186,187,188,189,190,241,242,243].find(f=>'ABC'[Math.floor((f-1)/N)%3]==='B')||121;
+for(const [f,tag] of [...new Set([1,18,26,55,N+1,2*N+5,R1C,R1B])].map(f=>[f,'ABC'[Math.floor((f-1)/N)%3]])){const okE=await p.evaluate(async f=>await window.__STORYWORLD_TOWER_R1431__.enter({floor:f}),f);await p.waitForFunction(()=>!loading,null,{timeout:150000});await skip();
+ await p.waitForFunction(()=>window.__STORYWORLD_TOWER_R1431__.inspect().room.source==='glb',null,{timeout:120000}).catch(()=>{});await skinWait();await play(1.5,{auto:false});await new Promise(r=>setTimeout(r,1500));
  const v=await p.evaluate(()=>{const T=window.__STORYWORLD_TOWER_R1431__,r=window.__STORYWORLD_PHASE1__.controller.state.three,ins=T.inspect();let map=null;r.scene.traverse(o=>{if(o.isMesh&&o.name==='F02'&&o.userData.r1431)map=o.material.map&&(o.material.map.image?.src||o.material.map.name||'embedded');});return {st:T.state(),room:ins.room,map:String(map||'').split('/').pop().slice(0,60)};});
- ok('층 '+f+': 방 '+v.st.room+'·아틀라스 '+v.st.atlas+' glb',okE===true&&v.room.source==='glb'&&v.st.atlas===tag.slice(-1)&&v.st.room==='R'+(((Math.ceil(f/10)-1)%6)+1)&&(v.st.atlas==='A'||new RegExp('atlas_'+v.st.atlas).test(v.map)),v);
+ ok('층 '+f+': 방 '+v.st.room+'·아틀라스 '+v.st.atlas+' glb',okE===true&&v.room.source==='glb'&&v.st.atlas===tag.slice(-1)&&v.st.room==='R'+(((Math.ceil(f/10)-1)%6)+1)&&(v.st.room==='R1'?(v.st.skin===null&&!/SW-TOWER-GPT/.test(v.map)&&(v.st.atlas==='A'||new RegExp('atlas_'+v.st.atlas).test(v.map))):(v.st.skin===v.st.room&&v.map==='SW-TOWER-GPT_'+v.st.room+'_dais.webp')),v);
  {const L=LUM[f]=await lumOf(),at=v.st.atlas;console.log('밝기 실측 층',f,'아틀라스',at,JSON.stringify(L));
   if(at==='C'){ok('⑫ 층 '+f+'(아틀라스 C): 뜬 흰빛을 낮춤 - 평균 밝기 45~75(전 95.9)·채도 .19 이상(전 .163)',L.mean>=45&&L.mean<=75&&L.sat>=.19,L);}
   else ok('⑫ 층 '+f+'(아틀라스 '+at+'): 방이 읽힘 - 평균 밝기 50 이상(전 '+(at==='A'?'35.7':'31.4')+')·거의 검은 화소 45% 이하(전 '+(at==='A'?'65':'78')+'%)',L.mean>=50&&L.dark<=.45,L);
   const xs=await extras();ok('⑫ 층 '+f+' 방 '+v.st.room+': 벽 꾸밈 3종 이상·결투 공간 밖',new Set(xs.decor.map(q=>q.kind)).size>=3&&xs.decor.every(q=>!inDuel(q))&&!!xs.ins.decor&&xs.ins.decor.theme===v.st.room,{theme:xs.ins.decor,n:xs.decor.length});LUM[f].kinds=[...new Set(xs.decor.map(q=>q.kind))].sort().join('+');}
  await shot('07-floor'+f+'-'+v.st.room+'-atlas'+v.st.atlas+'.png');
+ if(f===1){const s=await structCheck('1층');ok('⑭ R1 은 Dots 원래 기둥 4개·둥근 단 그대로(새로 세운 조각 0)',s.ins.meshes===0&&s.ins.hidden===0&&s.pillars.length===4,s.ins);
+  await p.evaluate(()=>{auto=false;const c=room.exploration.towerR1431.centre;player.x=c.x-4;player.y=c.y-6;try{route=[];command=null;target=null;}catch(_){}});await play(1,{auto:false});await featVisible('R1',await structNow());
+  const L=await lumOf(),Lr=await lumRoom();console.log('밝기 실측 3차 R1 1층 보스 포함',JSON.stringify(L),'방만',JSON.stringify(Lr));ok('⑭ R1: 평균 밝기 55 이상·거의 검은 화소 40% 이하(방만)',Lr.mean>=55&&Lr.dark<=.40,{withBoss:L,room:Lr});SK1=Lr;try{await p.screenshot({path:OUT4+'R1-floor1.png'});}catch(e){console.log('스크린샷 실패 R1',String(e).slice(0,120));}}
  if(f===1){// 포탈 대역으로 들어왔다 나가기: suspend → (탑) → resume
   await p.evaluate(async()=>await window.__STORYWORLD_TOWER_R1431__.exit());await p.waitForFunction(()=>!loading,null,{timeout:150000});await skip();
   const w=await p.evaluate(async()=>{const W=window.__r1431wing;const okW=await W.def.enter({suspend:async()=>{W.sus++;},resume:async()=>{W.res++;}});return {okW,sus:W.sus,res:W.res,st:window.__STORYWORLD_TOWER_R1431__.state(),wing:window.__STORYWORLD_TOWER_R1431__.wing()};});await p.waitForFunction(()=>!loading,null,{timeout:150000});await skip();
@@ -202,14 +238,94 @@ for(const [f,tag] of [...new Set([1,18,26,55,N+1,2*N+5])].map(f=>[f,'ABC'[Math.f
   ok('포탈 대역 exit(): resume 한 번, 대역이 방을 안 바꾸면 들어오기 전 자리로',w2.res===1&&w2.st.active===false&&w2.zone===before.zone&&!w2.tower,w2);}}
 {const rooms=new Set(Object.keys(LUM).map(f=>(Math.ceil(+f/10)-1)%6));ok('⑫ 방마다 꾸밈 구성이 다름(찍은 층의 방 '+rooms.size+'종 = 구성 '+rooms.size+'종, 4종 이상)',rooms.size>=4&&new Set(Object.values(LUM).map(v=>v.kinds)).size===rooms.size,Object.entries(LUM).map(([f,v])=>f+':'+v.kinds));}
 ok('⑫ C(두 주기 뒤)는 A·B 의 두 배를 넘지 않음(같은 탑으로 읽힘)',LUM[2*N+5].mean<=2*Math.max(LUM[1].mean,LUM[N+1].mean),LUM);
+// ── ⑬ 아스트라 방 그림: R2(11층)·R3(21층)·R4(31층)·R5(41층)·R6(51층) — 바닥·벽·기둥/문틀·결투단·북벽 부조가 각자 그림, 밝기 기준, 기존 동작 그대로 ──
+const OUT3=process.env.OUT3||OUT+'v3/';try{fs.mkdirSync(OUT3,{recursive:true});}catch(_){}
+/* 조각 이름은 three GLTFLoader 가 다듬은 이름(점이 빠짐: N_fill-2.5 → N_fill-25) */const PIECES=['F01a_11','F03_00','F02','N_-10','N_6','N_fill-25','NorthLintel','W_2','E_-2','S_-10','P01_-9_-8','D02','D02_leaf_L','P02'],SLOT={F01a_11:'floor',F03_00:'floor',F02:'dais','N_-10':'north',N_6:'north','N_fill-25':'wall',NorthLintel:'wall',W_2:'wall','E_-2':'wall','S_-10':'wall','P01_-9_-8':'pillar',D02:'pillar',D02_leaf_L:'pillar',P02:'pillar'};
+const SK={},floorFiles=[];
+for(const f of [11,21,31,41,51]){const id='R'+(Math.ceil(f/10));const okE=await p.evaluate(async f=>await window.__STORYWORLD_TOWER_R1431__.enter({floor:f}),f);await p.waitForFunction(()=>!loading,null,{timeout:150000});await skip();
+ await p.waitForFunction(()=>window.__STORYWORLD_TOWER_R1431__.inspect().room.source==='glb',null,{timeout:120000}).catch(()=>{});await skinWait();await play(1.5,{auto:false});await new Promise(r=>setTimeout(r,1500));
+ const st=await p.evaluate(()=>{const T=window.__STORYWORLD_TOWER_R1431__,c=room.exploration.towerR1431.centre,r=window.__STORYWORLD_PHASE1__.controller.state.three;let free=0;for(let x=-8;x<=8;x++)for(let y=-8;y<=8;y++)if(!blocked(c.x+x,c.y+y,.3,room))free++;
+  let lights=0,flags=true,n=0;r.scene.traverse(o=>{if(o.isLight&&o.userData&&o.userData.r1431)lights++;if(o.isMesh&&o.userData&&o.userData.r1431==='room'){n++;if(!(o.userData.r1055Skip===true&&o.userData.r451===true&&o.material.isMeshBasicMaterial))flags=false;}});
+  return {st:T.state(),ins:T.inspect(),free,lights,flags,n,gl:window.__r1431gl.n,wallN:blocked(c.x,c.y-11.9,.3,room),wallW:blocked(c.x-11.9,c.y,.3,room),pillar:T.pure.structOf(T.state().room).pillars.every(q=>blocked(c.x+q.x,c.y+q.z,.3,room)),zoom:r.projection.zoom,quat:r.camera.quaternion.toArray()};});
+ const maps=await mapsOf(PIECES);
+ ok('⑬ '+f+'층 = 방 '+id+': 아스트라 방 그림이 붙음(glb 모양 그대로)',okE===true&&st.st.room===id&&st.st.skin===id&&st.ins.room.source==='glb'&&st.ins.room.skin.id===id&&st.ins.room.skin.failed===null,{st:st.st,skin:st.ins.room.skin});
+ {const bad=PIECES.filter(n=>!maps[n]||maps[n].file!=='SW-TOWER-GPT_'+id+'_'+SLOT[n]+'.webp');ok('⑬ '+id+': 바닥·결투단·북벽 부조·벽·난간·기둥·문틀·문짝·비석이 각자 그 방 그림을 씀',bad.length===0,bad.map(n=>n+':'+(maps[n]&&maps[n].file)));}
+ ok('⑬ '+id+': 방 메시 모두 r1055Skip·r451·조명 없는 재질·장면 조명 0·WebGL 문맥 그대로',st.flags&&st.n>=75&&st.lights===0&&st.gl===before.gl&&PIECES.every(n=>maps[n]&&maps[n].basic&&maps[n].skip),{n:st.n,lights:st.lights,gl:st.gl});
+ ok('⑬ '+id+': 결투 공간 289/289·벽·기둥(구조 표) 막힘·확대 1.12(큰 보스 층이면 1.0)·쿼터뷰 그대로',st.free===289&&st.wallN&&st.wallW&&st.pillar&&st.ins.cam.zoom.applied===true&&Math.abs(st.zoom/st.ins.cam.zoom.raw-(st.ins.cam.zoom.big?1:1.12))<1e-6&&Math.abs(st.quat.reduce((a,v,i)=>a+v*before.quat[i],0))>0.999999,{free:st.free,zoom:st.zoom,raw:st.ins.cam.zoom.raw});
+ const L=await lumOf(),Lr=await lumRoom();SK[id]={withBoss:L,room:Lr,cycle:st.st.atlas};console.log('밝기 실측 방 그림',id,f+'층','보스 포함',JSON.stringify(L),'방만',JSON.stringify(Lr));
+ ok('⑬ '+id+': 방이 읽힘 - 평균 밝기 55 이상·거의 검은 화소 40% 이하(보스 포함 화면과 방만 둘 다)',L.mean>=55&&L.dark<=.40&&Lr.mean>=55&&Lr.dark<=.40,{withBoss:L,room:Lr});
+ ok('⑬ '+id+': 하얗게 날아가지 않음 - 평균 밝기 150 이하',L.mean<=150&&Lr.mean<=150,{withBoss:L,room:Lr});
+ {const xs=await extras();ok('⑬ '+id+': 벽 꾸밈·가운데 빛·바닥 겹무늬·문 강조(닫힘) 그대로',new Set(xs.decor.map(q=>q.kind)).size>=3&&xs.decor.every(q=>!inDuel(q)&&q.shown)&&xs.light.length===1&&xs.floor.length>=1&&xs.flags&&xs.door.every(q=>!q.shown)&&xs.ins.decor.theme===id,{decor:xs.decor.length,light:xs.light.length});}
+ floorFiles.push(maps.F01a_11&&maps.F01a_11.file);
+ await shot('10-'+id+'-floor'+f+'-entry.png');
+ // 방 그림이 한눈에 보이게 영웅을 결투단 북서쪽으로 옮겨 한 장(북벽 부조·서벽·기둥·바닥·결투단)
+ await p.evaluate(()=>{auto=false;const c=room.exploration.towerR1431.centre;player.x=c.x-4;player.y=c.y-6;try{route=[];command=null;target=null;}catch(_){}});await play(1,{auto:false});
+ try{await p.screenshot({path:OUT3+id+'-floor'+f+'.png'});}catch(e){console.log('스크린샷 실패',id,String(e).slice(0,120));}
+ {const s=await structCheck(f+'층');ok('⑭ '+id+': 새 기둥·결투단 조각도 그 방 그림(아스트라)을 씀',await p.evaluate(id=>{const r=window.__STORYWORLD_PHASE1__.controller.state.three;let n=0,bad=0;r.scene.traverse(o=>{if(o.isMesh&&o.userData&&o.userData.structR1431){n++;const src=String(o.material.map&&o.material.map.image&&(o.material.map.image.currentSrc||o.material.map.image.src)||'');if(!new RegExp('SW-TOWER-GPT_'+id+'_(pillar|dais)\\.webp').test(src))bad++;}});return n>0&&bad===0;},id));
+  await featVisible(id,s);try{await p.screenshot({path:OUT4+id+'-floor'+f+'.png'});}catch(e){console.log('스크린샷 실패',id,String(e).slice(0,120));}}
+ if(f===11){// 문 연출도 그대로: 보스를 잡으면 문짝이 열리고 강조가 켜진다
+  await p.evaluate(()=>window.__STORYWORLD_TOWER_R1431__.qaClear());await play(2.5,{auto:false});const d=await p.evaluate(()=>{const T=window.__STORYWORLD_TOWER_R1431__,c=room.exploration.towerR1431.centre,i=T.inspect();return {open:T.state().doorOpen,pass:!blocked(c.x,c.y-11.5,.3,room),leaf:i.room.doorAngle,fx:i.room.doorFx,skin:T.state().skin};});
+  ok('⑬ R2: 방 그림을 입혀도 봉인문이 열리고 문 강조가 켜짐',d.open===true&&d.pass===true&&d.leaf>0&&d.fx.visible===true&&d.skin==='R2',d);}}
+ok('⑬ 방마다 바닥 그림이 다름(R2~R6 다섯 장)',new Set(floorFiles).size===5&&floorFiles.every(x=>/^SW-TOWER-GPT_R[2-6]_floor\.webp$/.test(x||'')),floorFiles);
+console.log('방 그림 밝기 표',JSON.stringify(Object.assign({R1:{room:SK1}},SK)));
+ok('⑭ 여섯 방의 구조가 모두 다름(기둥 배치 6종·기둥 수 4종 이상·결투단 모양 5종 이상)',Object.keys(STRUCTS).length===6&&new Set(Object.values(STRUCTS).map(v=>v.key)).size===6&&new Set(Object.values(STRUCTS).map(v=>v.pillars)).size>=4&&new Set(Object.values(STRUCTS).map(v=>v.dais)).size>=5,STRUCTS);
+// 방 그림을 못 읽으면(한 장이라도) 지금 임시 색조판 그대로 — 오류 없이
+{await p.evaluate(async()=>await window.__STORYWORLD_TOWER_R1431__.exit());await p.waitForFunction(()=>!loading,null,{timeout:150000});await skip();
+ await p.route('**/SW-TOWER-GPT_R2_wall.webp*',r=>r.abort());
+ await p.evaluate(async()=>await window.__STORYWORLD_TOWER_R1431__.enter({floor:12}));await p.waitForFunction(()=>!loading,null,{timeout:150000});await skip();
+ await p.waitForFunction(()=>window.__STORYWORLD_TOWER_R1431__.inspect().room.source==='glb',null,{timeout:120000}).catch(()=>{});await skinWait();await play(1.2,{auto:false});
+ const q=await p.evaluate(()=>{const T=window.__STORYWORLD_TOWER_R1431__,i=T.inspect(),c=room.exploration.towerR1431.centre;let free=0;for(let x=-8;x<=8;x++)for(let y=-8;y<=8;y++)if(!blocked(c.x+x,c.y+y,.3,room))free++;return {st:T.state(),skin:i.room.skin,src:i.room.source,fail:i.stats.skinFail||0,free,temp:i.room.temp};});
+ const maps=await mapsOf(PIECES),L=await lumRoom();console.log('밝기 실측 방 그림 실패(12층 임시 색조판) 방만',JSON.stringify(L));
+ ok('⑬ 방 그림 읽기 실패 → 임시 색조판(R1 glb+색조) 그대로: 아스트라 그림 0장·glb 유지·결투 공간 그대로',q.st.skin===null&&q.skin.id===null&&q.skin.failed==='R2'&&q.fail>=1&&q.src==='glb'&&q.temp===true&&q.free===289&&q.st.active&&PIECES.every(n=>maps[n]&&!/SW-TOWER-GPT/.test(maps[n].file)),{q,files:[...new Set(PIECES.map(n=>maps[n]&&maps[n].file))]});
+ ok('⑬ 실패한 임시 색조판은 R2 색조(초록 기운)를 그대로 받음',maps.W_2&&maps.W_2.col[1]>maps.W_2.col[0],maps.W_2);
+ await shot('09-skin-fail-tint.png');await p.unroute('**/SW-TOWER-GPT_R2_wall.webp*');
+ await p.evaluate(async()=>await window.__STORYWORLD_TOWER_R1431__.exit());await p.waitForFunction(()=>!loading,null,{timeout:150000});await skip();
+ await p.evaluate(async()=>await window.__STORYWORLD_TOWER_R1431__.enter({floor:12}));await p.waitForFunction(()=>!loading,null,{timeout:150000});await skip();
+ await p.waitForFunction(()=>window.__STORYWORLD_TOWER_R1431__.inspect().room.source==='glb',null,{timeout:120000}).catch(()=>{});await skinWait();await play(.6,{auto:false});
+ ok('⑬ 다시 들어오면(그림이 읽히면) 방 그림이 붙음',await p.evaluate(()=>window.__STORYWORLD_TOWER_R1431__.state().skin)==='R2');
+ // 방 그림 방 → R1 로 가면 원래 Dots 그림으로 돌아온다(같은 방 뿌리에서)
+ await p.evaluate(async()=>await window.__STORYWORLD_TOWER_R1431__.enter({floor:3}));await p.waitForFunction(()=>!loading,null,{timeout:150000});await skip();await play(.8,{auto:false});
+ const m1=await mapsOf(PIECES),s1b=await p.evaluate(()=>window.__STORYWORLD_TOWER_R1431__.state());
+ ok('⑬ R2 → R1(3층): Dots glb 그림으로 돌아옴(아스트라 그림 0장)',s1b.room==='R1'&&s1b.skin===null&&PIECES.every(n=>m1[n]&&!/SW-TOWER-GPT/.test(m1[n].file)),{st:s1b,files:[...new Set(PIECES.map(n=>m1[n]&&m1[n].file))]});}
+// ── ⑮ Dots 탑 보스 3D(SW-TOWER02): 늘어남 검사를 통과하고 이름이 맞는 7종 — 탑 결투에서만 3D ──
+const OUT4b=process.env.OUT4||OUT+'v4/';try{fs.mkdirSync(OUT4b,{recursive:true});}catch(_){}
+// 7분야 심사(12-07, 문턱 7.0): B09 소환진 검은기둥 6.5·B22 칩 제단 방화벽 6.3 미달 → 탑 전용 표 '2d'(명단에서 빠짐)
+const TWB=[['B02','대수문장 01'],['B03','대수문장 06'],['B05','EGO 강탈 악몽왕'],['B11','초천사의 웃는 가면'],['B12','겨울숲 가시파수'],
+ /* ⑯ R1431c 가중치 손질본 14종(*_wfix.glb) — 스크린샷은 OUT5(기본 OUT+'v5/') */ ['B01','고블린 추장',1],['B04','아르벨리아를 묶은 변조 명령',1],['B06','소년이 된 총지배인 · 맘몬',1],['B07','첫 동료의 악마잔영',1],['B08','숨이 끊긴 전령의 그림자',1],['B13','제4단계 전쟁관리자',1],['B14','제8단계 자비 교정관',1],['B15','최초명령 코어 오염체',1],['B17','코어 운반 집행자',1],['B19','파란불 역주행 목격자',1],['B20','진술 봉쇄 인과핵',1],['B21','옥상 인과보관인',1]],TWROWS=[];
+const OUT5=process.env.OUT5||OUT+'v5/';try{fs.mkdirSync(OUT5,{recursive:true});}catch(_){}
+ok('⑮⑯ 탑 명단에 Dots 탑 보스 '+TWB.length+'종(원본 5 + 손질본 12, 서사 순서 자리)',TWB.length===17&&TWB.every(([,n])=>before.roster.includes(n)),TWB.map(([b,n])=>b+':'+(before.roster.indexOf(n)+1)));
+ok('⑮ 심사 미달 4종(B09·B22·B10·B18)은 탑 명단에 없음',['소환진 검은기둥','칩 제단 방화벽','오만의 폐허핵','환수검 모조체'].every(n=>!before.roster.includes(n)),before.roster.length);
+for(const [bn,name,fixed] of TWB){const f=before.roster.indexOf(name)+1,kid='tw'+bn;if(!f)continue;
+ const okE=await p.evaluate(async f=>await window.__STORYWORLD_TOWER_R1431__.enter({floor:f}),f);await p.waitForFunction(()=>!loading,null,{timeout:150000});await skip();
+ await p.waitForFunction(()=>window.__STORYWORLD_TOWER_R1431__.inspect().room.source==='glb',null,{timeout:120000}).catch(()=>{});await skinWait();
+ await p.waitForFunction(k=>window.__STORYWORLD_MOB3D_R1410__.inspect().instances.some(i=>i.kind===k&&i.visible),kid,{timeout:120000}).catch(()=>{});
+ await p.evaluate(()=>{window.__poses=new Set();clearInterval(window.__pi);window.__pi=setInterval(()=>{try{for(const i of window.__STORYWORLD_MOB3D_R1410__.inspect().instances)window.__poses.add(i.kind+':'+i.pose);}catch(_){}},60);});
+ await play(1.2,{auto:false});
+ const v=await p.evaluate(kid=>{const A=window.__STORYWORLD_MOB3D_R1410__,T=window.__STORYWORLD_TOWER_R1431__,r=window.__STORYWORLD_PHASE1__.controller.state.three,ins=A.inspect(),i=ins.instances.find(q=>q.kind===kid),e=room.enemies.find(q=>q.hp>0),m=i?A.measure(i.id):null;
+  let n=0,ink=0,flags=true,groups=0;for(const g of r.scene.children)if(/^r1410-mob3d:/.test(g.name||'')&&g.visible){groups++;g.traverse(o=>{if(!o.isMesh)return;if(o.userData.r1410Ink){ink++;return;}/* 먹선 껍데기는 기존 R1410 보스와 같은 방식(표식 없음) — 몸 메시만 본다 */n++;if(!(o.userData.r1055Skip===true&&o.userData.r451===true))flags=false;});}
+  const want=e?Math.atan2(player.x-e.x,player.y-e.y):null;let d=i&&want!=null&&i.yaw!=null?i.yaw-want:null;if(d!=null){while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;}
+  return {st:T.state(),inst:i||null,m:m&&{h:+m.h.toFixed(1),target:+m.target.toFixed(1),bottom:+m.bottom.toFixed(1),ay:+m.anchor.y.toFixed(1)},failed:ins.failed,n,ink,flags,groups,gl:window.__r1431gl.n,dyaw:d,lights:(()=>{let L=0;r.scene.traverse(o=>{if(o.isLight&&o.userData&&o.userData.r1431)L++;});return L;})(),err:T.inspect().errors};},kid);
+ ok('⑮ '+bn+' '+name+'('+f+'층): 탑 결투에서 Dots 3D 모델이 붙음(종류 '+kid+'·읽기 실패 아님)',okE===true&&v.st.boss===name&&v.st.bossKey==='r1410:'+kid&&!!v.inst&&v.inst.visible===true&&!v.failed.includes(kid)&&v.groups===1,{st:v.st,inst:v.inst,failed:v.failed});
+ ok('⑮ '+bn+': 모델 몸 메시 모두 r1055Skip·r451(먹선 껍데기는 기존 R1410 보스와 같음)·새 WebGL 문맥 없음',v.n>=1&&v.flags&&v.gl===before.gl,{n:v.n,ink:v.ink,gl:v.gl,before:before.gl});
+ ok('⑮ '+bn+': 크기 = 2D 보이는 키(±25%)·발이 바닥(땅 기준점에서 키의 15% 또는 14px 안)',!!v.m&&v.m.target>8&&Math.abs(v.m.h/v.m.target-1)<=.25&&Math.abs(v.m.bottom-v.m.ay)<=Math.max(14,.15*v.m.h),v.m);
+ ok('⑮ '+bn+': 앞(+Z)이 영웅 쪽(±0.6 rad)',v.dyaw!=null&&Math.abs(v.dyaw)<=.6,{dyaw:v.dyaw,pose:v.inst&&v.inst.pose});
+ // 싸움: 영웅을 보스 옆(화면 왼쪽)에 세우고 공격 자세가 나올 때까지(게임 시간 최대 8초)
+ await p.evaluate(()=>{const e=room.enemies.find(q=>q.hp>0);auto=false;if(e){player.x=e.x-1.5;player.y=e.y+1.5;}try{route=[];command=null;target=null;}catch(_){}});
+ let got=false,shotOk=false;for(let k=0;k<16&&!got;k++){await play(.5,{auto:false});got=await p.evaluate(kid=>window.__STORYWORLD_MOB3D_R1410__.inspect().instances.some(i=>i.kind===kid&&i.pose==='attack'),kid);}
+ try{await p.screenshot({path:(fixed?OUT5:OUT4b)+'boss-'+bn+'-floor'+f+'.png'});shotOk=true;}catch(e){console.log('스크린샷 실패',bn,String(e).slice(0,120));}
+ const poses=await p.evaluate(()=>{clearInterval(window.__pi);return [...window.__poses];});
+ ok('⑮ '+bn+': 공격할 때 attack 자세(대기·걷기 자세도 나옴)',poses.includes(kid+':attack')&&(poses.includes(kid+':idle')||poses.includes(kid+':walk')),poses);
+ TWROWS.push({b:bn,name,floor:f,room:v.st.room,h:v.m&&v.m.h,target:v.m&&v.m.target,poses:poses.filter(s=>s.startsWith(kid)).map(s=>s.split(':')[1]).join('+'),shot:shotOk});}
+console.log('Dots 탑 보스 표',JSON.stringify(TWROWS));
 // ── glb 를 못 읽을 때: 임시판 + 임시판 충돌로 되돌림 ──
 await p.evaluate(async()=>await window.__STORYWORLD_TOWER_R1431__.exit());await p.waitForFunction(()=>!loading,null,{timeout:150000});await skip();
 const e0=await p.evaluate(()=>window.__STORYWORLD_TOWER_R1431__.inspect().errors);
 await p.route('**/SW-TOWER01_room_assembled.glb',r=>r.request().method()==='HEAD'?r.continue():r.abort());
-await p.evaluate(async()=>await window.__STORYWORLD_TOWER_R1431__.enter({floor:2}));await p.waitForFunction(()=>!loading,null,{timeout:150000});await skip();
+const BAL=before.roster.indexOf('발록 · 지옥의 문지기')+1;ok('명단에 발록(임시판·큰 보스 확인용, R1 구간)',BAL>=1&&BAL<=10,BAL);
+await p.evaluate(async f=>await window.__STORYWORLD_TOWER_R1431__.enter({floor:f}),BAL);await p.waitForFunction(()=>!loading,null,{timeout:150000});await skip();
 await p.waitForFunction(()=>(window.__STORYWORLD_TOWER_R1431__.inspect().stats.glbFail||0)>=1,null,{timeout:120000}).catch(()=>{});await play(1,{auto:false});
 const fbk=await p.evaluate(()=>{const T=window.__STORYWORLD_TOWER_R1431__,ins=T.inspect(),c=room.exploration.towerR1431.centre;let free=0,tot=0;for(let x=-8;x<=8;x+=1)for(let y=-8;y<=8;y+=1){tot++;if(!blocked(c.x+x,c.y+y,.3,room))free++;}
- return {src:ins.room.source,temp:ins.room.temp,meshes:ins.room.meshes,glbFail:ins.stats.glbFail,pillar:blocked(c.x+10,c.y+10,.3,room),stele:blocked(c.x+3.2,c.y-10.4,.3,room),free,tot,st:T.state()};});
+ return {src:ins.room.source,temp:ins.room.temp,meshes:ins.room.meshes,glbFail:ins.stats.glbFail,pillar:T.pure.structOf(T.state().room).pillars.every(q=>blocked(c.x+q.x,c.y+q.z,.3,room)),stele:blocked(c.x+3.2,c.y-10.4,.3,room),free,tot,st:T.state()};});
 ok('glb 읽기 실패 → 임시판(상자 방)·임시판 충돌·결투 공간 그대로',fbk.src==='placeholder'&&fbk.temp===true&&fbk.meshes>=40&&fbk.glbFail>=1&&fbk.pillar&&fbk.stele&&fbk.free===fbk.tot&&fbk.st.active,fbk);
 {const Lb=await lumOf(),xs=await extras();
  // 2층 보스(발록)는 화면의 큰 부분을 덮는 검은 3D 모델이다 → 방 자체의 밝기는 보스 모델을 잠깐 가리고 잰다(보스를 넣은 값도 함께 남긴다)
@@ -218,7 +334,23 @@ ok('glb 읽기 실패 → 임시판(상자 방)·임시판 충돌·결투 공간
  console.log('밝기 실측 임시판(2층) 방만',JSON.stringify(L),'보스 포함',JSON.stringify(Lb),'가린 메시',hid);
  ok('⑫ 임시판(상자 방)도 읽힘 - 평균 밝기 48 이상(전 41.5)·거의 검은 화소 40% 이하(전 49%). 보스 포함 값도 평균 48 이상',L.mean>=48&&L.dark<=.40&&Lb.mean>=48&&hid>0,{room:L,withBoss:Lb});
  ok('⑫ 임시판에도 벽 꾸밈·가운데 빛·바닥 겹무늬',new Set(xs.decor.map(q=>q.kind)).size>=3&&xs.decor.every(q=>!inDuel(q))&&xs.light.length===1&&xs.floor.length>=1&&xs.flags,{n:xs.decor.length,light:xs.light.length,floor:xs.floor.length});}
+// ⑭ 임시판: 같은 구조·같은 돌 계열(흰 막대 난간·문틀 아님), 큰 보스(발록) 머리가 보스 체력 막대 아래
+{const s=await structCheck('임시판 '+BAL+'층');
+ const tr=await p.evaluate(()=>{const r=window.__STORYWORLD_PHASE1__.controller.state.three,lin=c=>.2126*c.r+.7152*c.g+.0722*c.b;let wall=0,wn=0,trim=0,tn=0,nomap=0,n=0,wmax=0;
+  r.scene.traverse(o=>{if(!o.isMesh||!o.userData||o.userData.r1431!=='room')return;const nm=String(o.name||'');n++;if(/_cap$|^r1431:D0\d_(L|R|top)$/.test(nm)){tn++;trim+=lin(o.material.color);if(!o.material.map)nomap++;}else if(/^r1431:(W0|N_|W_|E_|S_|N0|S0|E0)/.test(nm)&&!/_cap/.test(nm)){wn++;const w=lin(o.material.color);wall+=w;if(w>wmax)wmax=w;}});
+  return {n,tn,wn,nomap,trim:tn?trim/tn:0,wall:wn?wall/wn:0,wmax};});
+ const Lw=await lumRoom();console.log('임시판 흰 화소 실측',JSON.stringify(Lw),JSON.stringify(tr));
+ ok('⑭ 임시판 난간 덮개·문틀: 돌결 그림이 있고 밝기가 벽 재질(가장 밝은 벽 판)의 1.35배 이하·벽·난간 평균의 1.6배 이하(흰 막대 아님, 전 흰색 단색)',tr.tn>=20&&tr.nomap===0&&tr.wn>=10&&tr.trim<=1.35*tr.wmax&&tr.trim<=1.6*tr.wall&&tr.trim>0,tr);
+ ok('⑭ 임시판 화면: 흰 화소(밝기 185 이상·채도 .12 미만) 1% 이하',Lw.white<=.01,Lw);
+ ok('⑭ 임시판(방만): 평균 밝기 55 이상·거의 검은 화소 40% 이하',Lw.mean>=55&&Lw.dark<=.40,Lw);
+ // 큰 보스(발록): 재기가 끝날 때까지 기다린 뒤(1.0배 → 필요하면 시작 자리 이동) 실제 머리 꼭대기를 다시 잰다
+ await p.waitForFunction(()=>{const z=window.__STORYWORLD_TOWER_R1431__.inspect().cam.zoom;return z.big&&z.top1!=null;},null,{timeout:120000}).catch(()=>{});await play(.4,{auto:false});
+ const bg=await p.evaluate(()=>{const T=window.__STORYWORLD_TOWER_R1431__,r=window.__STORYWORLD_PHASE1__.controller.state.three,z=T.inspect().cam.zoom,c=room.exploration.towerR1431.centre,b=room.enemies.find(e=>e.hp>0);return {z,ratio:r.projection.zoom/z.raw,live:T.qaBossTop(),boss:b?{name:b.name,x:+(b.x-c.x).toFixed(2),y:+(b.y-c.y).toFixed(2)}:null};});
+ ok('⑭ 큰 보스(발록) 층: 처음 잰 머리 꼭대기가 막대 아래쪽보다 위 → 확대 1.0배로 풀림',bg.z.big===true&&bg.z.top<bg.z.bar&&Math.abs(bg.ratio-1)<1e-6,bg);
+ ok('⑭ 큰 보스(발록): 지금 머리 꼭대기가 보스 체력 막대 아래(잘리지 않음)·보스는 결투 공간 안',!!bg.live&&bg.live.top>=bg.live.bar&&!!bg.boss&&Math.abs(bg.boss.x)<=8&&Math.abs(bg.boss.y)<=8,bg);
+ try{await p.screenshot({path:OUT4+'placeholder-balrog-floor'+BAL+'.png'});}catch(e){console.log('스크린샷 실패 임시판',String(e).slice(0,120));}}
 await shot('08-fallback-placeholder.png');await p.unroute('**/SW-TOWER01_room_assembled.glb');
 await p.evaluate(async()=>await window.__STORYWORLD_TOWER_R1431__.exit());await p.waitForFunction(()=>!loading,null,{timeout:150000});await skip();
+ok('⑮ 탑을 나오면 Dots 탑 보스 3D 가 남지 않고, 기본 3D 표에는 없음(탑 전용 표에만)',await p.evaluate(ks=>!room.towerR1431&&!window.__STORYWORLD_MOB3D_R1410__.inspect().instances.some(i=>/^tw/.test(i.kind)&&i.visible)&&ks.every(k=>window.__STORYWORLD_MOB3D_MASTER_R1396__.table()['r1410:'+k]===undefined&&window.__STORYWORLD_MOB3D_MASTER_R1396__.towerTable()['r1410:'+k]==='3d')&&Object.values(window.__STORYWORLD_MOB3D_MASTER_R1396__.towerTable()).filter(v=>v==='3d').length===ks.length,TWB.map(t=>'tw'+t[0])));
 ok('⑪ 끝까지 페이지 오류 0(읽기 실패 기록 '+e0+'→ 이후만 늘어남)',errs.length===0,errs);
 console.log(fail?`FAIL ${fail}`:'ALL PASS');await b.close();process.exit(fail?1:0);

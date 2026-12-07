@@ -26,3 +26,148 @@
 자산을 읽지 못하면 코드로 지은 상자 방(임시판)으로 떨어진다.
 
 실행 파일 위치: `r96/runtime-text/assets/r1431/`(빌드 목록 `runtime-manifest.json` 에 등록).
+
+## 아스트라(GPT) 방 그림 SW-TOWER-GPT — R2~R6 (2026-12-07 적용, **후보** · 7분야 심사 전 · 최종 아트 아님)
+
+무한의 탑 방 R2~R6(11~60층, 10층마다, 61층부터 반복)의 바닥·벽·기둥/문틀·결투단·북벽 부조 그림. 모양·충돌은 R1(Dots SW-TOWER01 glb·layout.json)을 그대로 빌린다. R1 은 바꾸지 않았다.
+원천: 사용자 Google Drive(읽기 전용 — 원본은 그대로 두고 받아서 가공본만 저장소에 둔다. 파일 id 는 공개 저장소에 적지 않는다).
+
+### 원본(저장소에 넣지 않음)
+
+| 원본 이름(확장자) | 크기(화소) | 바이트 | SHA-256 | 내용 |
+|---|---|---|---|---|
+| SW-TOWER-GPT_R2_isolation-ward_ATLAS (PNG) | 2048×2048 | 2850212 | a7d72a3cf7f6929f31a62525ce9319ea70adea9e5280e07c42acfd32376171ba | R2 병원 격리병동 — 네 칸(윗줄 바닥·벽, 아랫줄 기둥/문틀·결투단) |
+| SW-TOWER-GPT_R2_isolation-ward_WALL (PNG) | 1024×1536 | 2249314 | 2eed2b15135ccfe2968f34b79808194e8a60f42725d5c83ab99471de6e2c3b18 | R2 병원 격리병동 — 북벽 4×6 m 한 칸 부조 |
+| SW-TOWER-GPT_R3_scorched_banquet_ATLAS (PNG) | 2048×2048 | 2798448 | a8c3d8c4f1c686756d189ef7ed94ce21affc1537441137cf93263572591983e2 | R3 7대죄 호텔 탐식 주방 — 네 칸(윗줄 바닥·벽, 아랫줄 기둥/문틀·결투단) |
+| SW-TOWER-GPT_R3_scorched_banquet_WALL (PNG) | 1024×1536 | 2459422 | 66d92c60dc10982db2525a32209aeb3371bbe2b94260ef6192e6e6602e05e39d | R3 7대죄 호텔 탐식 주방 — 북벽 4×6 m 한 칸 부조 |
+| SW-TOWER-GPT_R4_kairos_corridor_ATLAS (PNG) | 2048×2048 | 2751804 | 29fd287f7fb147e404e1cc0d1d3c308ec987c00be685faedd22029c21731f605 | R4 카이로스 기계 회랑 — 네 칸(윗줄 바닥·벽, 아랫줄 기둥/문틀·결투단) |
+| SW-TOWER-GPT_R4_kairos_corridor_WALL (PNG) | 1024×1536 | 2868873 | 2400e118321576d0a5cecf462bcc7bbae5ba4f1c242d746f6cd9d11494a5cfe1 | R4 카이로스 기계 회랑 — 북벽 4×6 m 한 칸 부조 |
+| SW-TOWER-GPT_R5_dream_glass_ATLAS (PNG) | 2048×2048 | 2960606 | fd1f3bec422273814aee535681d304f989b594959e38585da084679df4361772 | R5 사몽 원형 광장 — 네 칸(윗줄 바닥·벽, 아랫줄 기둥/문틀·결투단) |
+| SW-TOWER-GPT_R5_dream_glass_WALL (PNG) | 1024×1536 | 2139921 | 137ca275d0fc7050cda12089133bb948c18136999433ce3cb4f8dc05d10cca8b | R5 사몽 원형 광장 — 북벽 4×6 m 한 칸 부조 |
+| SW-TOWER-GPT_R6_cult_conclave_ATLAS (PNG) | 2048×2048 | 2681698 | 402f73910f5a977d2a734d7ece08da2d0aa0db05ad7d5bae9525896e699d1b9d | R6 교단 의식 홀 — 네 칸(윗줄 바닥·벽, 아랫줄 기둥/문틀·결투단) |
+| SW-TOWER-GPT_R6_cult_conclave_WALL (PNG) | 1024×1536 | 1203741 | 13fbfefa0c98dea43d169f7454133360be9a8a6c9056e49985bd62d9e959905b | R6 교단 의식 홀 — 북벽 4×6 m 한 칸 부조 |
+
+### 게임용 가공본(`r96/runtime-text/assets/r1431/`, 모두 적용됨)
+
+가공(PIL): 아틀라스는 1024 칸으로 자르고(기둥·결투단 칸은 512 로 줄임), 평균 밝기가 목표(바닥 92·벽 84·기둥 88·결투단 100·북벽 88, sRGB)보다 어두운 칸만 감마로 들어 올렸다(밝은 칸은 그대로 — 어두운 탑 그림이 화면에서 검게 뭉개진 앞선 심사 감점 때문). R5 북벽 그림은 둘레 회색 여백을 잘라 1024×1536 으로 맞췄다. WebP 품질 82.
+
+| 파일 | 원본 | 칸 | 크기(화소) | 바이트 | SHA-256 | 용도(조각) | 적용 |
+|---|---|---|---|---|---|---|---|
+| SW-TOWER-GPT_R2_floor.webp | SW-TOWER-GPT_R2_isolation-ward_ATLAS (PNG) | ATLAS 왼쪽 위 | 1024×1024 | 82146 | 900e36a76ea68a70d5b1a1843a52728ed90ce0411d23409b25908519d366a276 | R2 바닥판 36장(4 m 에 한 장) | 적용(tower-3d-r1431.js ROOMS.skin) |
+| SW-TOWER-GPT_R2_wall.webp | SW-TOWER-GPT_R2_isolation-ward_ATLAS (PNG) | ATLAS 오른쪽 위 | 1024×1024 | 62788 | e8fc8754d50f013c2c1e0b0aaffb4bdefa36ab60c481b9c84bc978d80e58b25f | R2 서벽·동/남 난간·모서리·문 옆 채움·상인방 | 적용(tower-3d-r1431.js ROOMS.skin) |
+| SW-TOWER-GPT_R2_pillar.webp | SW-TOWER-GPT_R2_isolation-ward_ATLAS (PNG) | ATLAS 왼쪽 아래 | 512×512 | 30564 | bd20f937f09dba26d6b84297f1b85d255b21ac0f3b3ee54817a9bcd947387bec | R2 기둥 4·문틀·문짝·비석·실 다발 | 적용(tower-3d-r1431.js ROOMS.skin) |
+| SW-TOWER-GPT_R2_dais.webp | SW-TOWER-GPT_R2_isolation-ward_ATLAS (PNG) | ATLAS 오른쪽 아래 | 512×512 | 57822 | 52ff2eb4e29edbab4c97a9291717a917d7380a9bce64fc68356a9fbb1c1d2a18 | R2 가운데 결투단 | 적용(tower-3d-r1431.js ROOMS.skin) |
+| SW-TOWER-GPT_R2_north.webp | SW-TOWER-GPT_R2_isolation-ward_WALL (PNG) | WALL 전체 | 1024×1536 | 115056 | a3a2747e8a882a65042e7bd0dde81d739022d07668a753a1dcb1cf8f4b332916 | R2 북벽 4 m 판 4장(한 칸씩) | 적용(tower-3d-r1431.js ROOMS.skin) |
+| SW-TOWER-GPT_R3_floor.webp | SW-TOWER-GPT_R3_scorched_banquet_ATLAS (PNG) | ATLAS 왼쪽 위 | 1024×1024 | 81064 | 81b8a14bdabc07d769d5dc5c7253d56709d25475af38cc850f832eab349332cd | R3 바닥판 36장(4 m 에 한 장) | 적용(tower-3d-r1431.js ROOMS.skin) |
+| SW-TOWER-GPT_R3_wall.webp | SW-TOWER-GPT_R3_scorched_banquet_ATLAS (PNG) | ATLAS 오른쪽 위 | 1024×1024 | 108248 | 507029fdfd59c1c0b89434b40b49b5a5b692a9f8e9789f7f4e893e1af2c3543b | R3 서벽·동/남 난간·모서리·문 옆 채움·상인방 | 적용(tower-3d-r1431.js ROOMS.skin) |
+| SW-TOWER-GPT_R3_pillar.webp | SW-TOWER-GPT_R3_scorched_banquet_ATLAS (PNG) | ATLAS 왼쪽 아래 | 512×512 | 33452 | d0e7ef06822822d52f6670f79543816999eb3f780176c771609d50f55c3ccb9f | R3 기둥 4·문틀·문짝·비석·실 다발 | 적용(tower-3d-r1431.js ROOMS.skin) |
+| SW-TOWER-GPT_R3_dais.webp | SW-TOWER-GPT_R3_scorched_banquet_ATLAS (PNG) | ATLAS 오른쪽 아래 | 512×512 | 40754 | 34d30c5bcb8286a02ef638bb8a88244d4bff636f5a8f4d6fd4e4b965d1d6296c | R3 가운데 결투단 | 적용(tower-3d-r1431.js ROOMS.skin) |
+| SW-TOWER-GPT_R3_north.webp | SW-TOWER-GPT_R3_scorched_banquet_WALL (PNG) | WALL 전체 | 1024×1536 | 221438 | c2c86b921e8299db9d6639030f32133fac51310abe3138ab37343f83917b7243 | R3 북벽 4 m 판 4장(한 칸씩) | 적용(tower-3d-r1431.js ROOMS.skin) |
+| SW-TOWER-GPT_R4_floor.webp | SW-TOWER-GPT_R4_kairos_corridor_ATLAS (PNG) | ATLAS 왼쪽 위 | 1024×1024 | 116968 | fe25b0d6b9823decc333ef78f37eaea9295934bad25d9b0d7e8be27fb6cfe5d2 | R4 바닥판 36장(4 m 에 한 장) | 적용(tower-3d-r1431.js ROOMS.skin) |
+| SW-TOWER-GPT_R4_wall.webp | SW-TOWER-GPT_R4_kairos_corridor_ATLAS (PNG) | ATLAS 오른쪽 위 | 1024×1024 | 91670 | a9bb4e56a0c5e5491d74c1a739e758ceb7dde9cc7cdacecc4570f90f54c436ef | R4 서벽·동/남 난간·모서리·문 옆 채움·상인방 | 적용(tower-3d-r1431.js ROOMS.skin) |
+| SW-TOWER-GPT_R4_pillar.webp | SW-TOWER-GPT_R4_kairos_corridor_ATLAS (PNG) | ATLAS 왼쪽 아래 | 512×512 | 32224 | 68d532b11a232d220c5c11fec4d33acc8cf46efc0c157846b9e742b6588c85a4 | R4 기둥 4·문틀·문짝·비석·실 다발 | 적용(tower-3d-r1431.js ROOMS.skin) |
+| SW-TOWER-GPT_R4_dais.webp | SW-TOWER-GPT_R4_kairos_corridor_ATLAS (PNG) | ATLAS 오른쪽 아래 | 512×512 | 22448 | 0ef553e79da6d316fd26a558818ebbbde5717b975ea9955ef849d65e9e27ae3d | R4 가운데 결투단 | 적용(tower-3d-r1431.js ROOMS.skin) |
+| SW-TOWER-GPT_R4_north.webp | SW-TOWER-GPT_R4_kairos_corridor_WALL (PNG) | WALL 전체 | 1024×1536 | 335690 | 08117c8d2c03a2490b1bb866d3d2f3644047cd0d46ee3d9ee105b294e79988fc | R4 북벽 4 m 판 4장(한 칸씩) | 적용(tower-3d-r1431.js ROOMS.skin) |
+| SW-TOWER-GPT_R5_floor.webp | SW-TOWER-GPT_R5_dream_glass_ATLAS (PNG) | ATLAS 왼쪽 위 | 1024×1024 | 90506 | a24bfd50e0d86fc87f6948dca35820ec391e8828534de382e3fa1d0b4be38c53 | R5 바닥판 36장(4 m 에 한 장) | 적용(tower-3d-r1431.js ROOMS.skin) |
+| SW-TOWER-GPT_R5_wall.webp | SW-TOWER-GPT_R5_dream_glass_ATLAS (PNG) | ATLAS 오른쪽 위 | 1024×1024 | 82112 | 9b01205112fb706b2197a59aa2b211e91a35d732d43710ab7b9895bdbf9c8fcf | R5 서벽·동/남 난간·모서리·문 옆 채움·상인방 | 적용(tower-3d-r1431.js ROOMS.skin) |
+| SW-TOWER-GPT_R5_pillar.webp | SW-TOWER-GPT_R5_dream_glass_ATLAS (PNG) | ATLAS 왼쪽 아래 | 512×512 | 33484 | 95f471ca8e900c677f45dbf9ec6aca518c32923616c9e1b93bdde1b936ea86f6 | R5 기둥 4·문틀·문짝·비석·실 다발 | 적용(tower-3d-r1431.js ROOMS.skin) |
+| SW-TOWER-GPT_R5_dais.webp | SW-TOWER-GPT_R5_dream_glass_ATLAS (PNG) | ATLAS 오른쪽 아래 | 512×512 | 22910 | 63e31e11376b39bf915b7bec2ec26e79dbb59761b3425a67e267ff08969de45f | R5 가운데 결투단 | 적용(tower-3d-r1431.js ROOMS.skin) |
+| SW-TOWER-GPT_R5_north.webp | SW-TOWER-GPT_R5_dream_glass_WALL (PNG) | WALL 전체 | 1024×1536 | 163480 | ce506615c2e2f11c478548c6667d641e6d34da87bdd8f578a58d41a7ff40c0d5 | R5 북벽 4 m 판 4장(한 칸씩) | 적용(tower-3d-r1431.js ROOMS.skin) |
+| SW-TOWER-GPT_R6_floor.webp | SW-TOWER-GPT_R6_cult_conclave_ATLAS (PNG) | ATLAS 왼쪽 위 | 1024×1024 | 111224 | 1960c5aa3d2b6a646ed63ee10e46d130cc86d271f88ea2164447ef08efca3f74 | R6 바닥판 36장(4 m 에 한 장) | 적용(tower-3d-r1431.js ROOMS.skin) |
+| SW-TOWER-GPT_R6_wall.webp | SW-TOWER-GPT_R6_cult_conclave_ATLAS (PNG) | ATLAS 오른쪽 위 | 1024×1024 | 86310 | f02b0e90e811d3d79ba04b1cfda9744946999aa2999389946e0e04246d4a3ed9 | R6 서벽·동/남 난간·모서리·문 옆 채움·상인방 | 적용(tower-3d-r1431.js ROOMS.skin) |
+| SW-TOWER-GPT_R6_pillar.webp | SW-TOWER-GPT_R6_cult_conclave_ATLAS (PNG) | ATLAS 왼쪽 아래 | 512×512 | 19666 | eec9a98be2a450e20d19a7e375448a162c7089eb09b3e8d84c1d7e4e27c3f3cd | R6 기둥 4·문틀·문짝·비석·실 다발 | 적용(tower-3d-r1431.js ROOMS.skin) |
+| SW-TOWER-GPT_R6_dais.webp | SW-TOWER-GPT_R6_cult_conclave_ATLAS (PNG) | ATLAS 오른쪽 아래 | 512×512 | 13552 | 5ca02f1b9176ec2b3383a1cb9a77556ab78e6facc3e2ee2e5971a1ff06360536 | R6 가운데 결투단 | 적용(tower-3d-r1431.js ROOMS.skin) |
+| SW-TOWER-GPT_R6_north.webp | SW-TOWER-GPT_R6_cult_conclave_WALL (PNG) | WALL 전체 | 1024×1536 | 334558 | bddbb348958b2d1c03c484b967cfec6d4512b2e09259f97517f57f8f1393a5db | R6 북벽 4 m 판 4장(한 칸씩) | 적용(tower-3d-r1431.js ROOMS.skin) |
+
+합계 25개 2390134 바이트. 한 장이라도 읽지 못하면 그 방은 그림을 전부 버리고 임시 색조판(R1 그림+색조)으로 남는다.
+벽 꾸밈·가운데 빛·바닥 겹무늬·아래층 윤곽은 여전히 코드로 만든 임시판이다. 실제 GPU·실기기 화면은 미검증(헤드리스 소프트웨어 렌더 검사만).
+
+## 3차 손질 — 방 구조·구조물 (2026-12-07, 코드 **임시판** · 새 그림 자산 없음)
+
+7분야 재심사 지적(모든 층이 같은 배치, 벽 꾸밈이 어둠에 묻힘, 임시판만 흰 막대 난간, 큰 보스 머리가 체력 막대에 잘림)에 대한 손질이다. 새로 받은 그림은 없고 기존 조각·그림 칸을 다시 배치했다.
+
+| 방 | 기둥(수·모양) | 결투단 | 빛 가장자리 구조물(임시판) |
+|---|---|---|---|
+| R1 | 4 (Dots 원래 배치, 남동은 낮은 밑동) | 둥근 단(Dots 그대로) | 화로 2 |
+| R2 | 6 (가는 기둥, 북·서벽 줄) | 8각·띠 테두리 | 등주 2 |
+| R3 | 2 (북쪽 모서리) | 4각·두 단 | 화로 3 |
+| R4 | 8 (아주 가는 기둥, 북·서벽 열주) | 6각·꼭짓점 이 | 등주 2 |
+| R5 | 8 (낮은 말뚝 1.3 m, 네 벽 가운데) | 둥근 단·겹고리 | 유리 파편 2 |
+| R6 | 4 (북·서벽 가운데 쌍) | 7각·띠 테두리 | 화로 2 |
+
+- 기둥·결투단 조각은 그 방의 기둥·결투단 그림 칸을 그대로 쓴다(R1 은 Dots 아틀라스, R2~R6 은 아스트라 pillar·dais). 구조물(화로·등주·유리 파편)과 그 불빛은 three.js 기본 도형으로 만든 **임시판**이며 최종 아트가 아니다.
+- 충돌: 기둥·구조물 자리는 막히고, 결투 공간(가운데 16×16 m) 289/289 칸과 문 길은 그대로 비어 있다(`r96/qa/r1431/r1431-cpu-check.cjs` ⑭).
+- glb 를 못 읽었을 때의 임시판(상자 방)도 같은 구조를 쓰고, 코드로 그린 돌결 그림(256×256, 임시판)을 입혔다. 난간 덮개·문틀은 흰 막대 대신 벽 밝기 1.3배 이하의 돌 띠다.
+- 큰 보스(발록 등): 머리 꼭대기가 보스 체력 막대 아래쪽보다 위에 오면 그 층만 확대를 1.0배로 풀고, 그래도 걸리면 보스 시작 자리를 화면 아래로 최대 4 m 옮긴다.
+
+## Dots 탑 보스 3D SW-TOWER02 (2026-12-07 받음 · **후보** — Dots 미술 점수 없음 · 7분야 심사 전 · 최종 판정 아님)
+
+- 받은 것: B01~B26 GLB 26개 + TURNAROUND 그림 26장 + QA 묶음 13개(B01~B13). 모두 Dots DONE 메모의 SHA-256 과 일치(65/65). B14~B26 의 QA 묶음 13개는 받지 않았다. B27·B28 은 Drive 에 없었다.
+- Dots QA 묶음에는 기술 값(삼각형·뼈·클립·Khronos 검사)만 있고 **미술 점수가 없다**(DONE 메모: 미술 점수·게임 적용 미검증). 그래서 사용자 기준(QA 7.0 이상 적용) 대신 저장소의 기존 3D 몹 늘어남 검사(`r96/qa/r1339/stretch-check.mjs`: slab ≤ 0.6 %, p99.9 ≤ 0.05)로 걸렀다. 이 검사를 넘은 것만 넣었다(원본 그대로 7종 + R1431c 가중치 손질본 14종).
+- 적용 범위: **무한의 탑 보스방에서만 3D**(`mob3d-master-r1396.js` TOWER3D, `mob-3d-hf-r1410.js` TOWER_ONLY). 원래 지역에서는 2D 그대로다. GLB 는 원본 그대로(재압축·텍스처 축소 없음, 모두 4 MB 이하) `r96/runtime-text/assets/r1431/bosses/` 에 있다. 클립은 idle·move(걷기)·attack·hit·death 를 쓰고 skill 은 아직 쓰지 않는다.
+- B24~B26(병원 중간보스 1~3)은 게임 보스 이름과 짝이 확인되지 않아 넣지 않았다(이름을 지어내지 않음).
+
+| B | Dots 파일 | 게임 보스(지역) | 크기(바이트) | SHA-256 | slab % | p99.9 | Dots 미술 점수 | 적용 | 사유 |
+|---|---|---|---|---|---|---|---|---|---|
+| B01 | SW-TOWER02-B01_GoblinChieftain.glb | 고블린 추장 (last305) | 2043036 | `da14b0ea54a9428d06925e2bbb79333fe4d692da8789d86cdd6a5c533c085878` | 1.375 | 0.1565 | 없음 | 탑 3D 적용(가중치 손질본 — 아래 R1431c 표) | 원본은 늘어남 검사 초과 → 손질 뒤 통과 · 이름 일치 |
+| B02 | SW-TOWER02-B02_GreatGatekeeper01.glb | 대수문장 01 (kair05) | 2684732 | `44fe7ea31fbe7637c3293359d6665d269c24a3803393cd7166926f195476da6d` | 0.096 | 0.0142 | 없음 | 탑 3D 적용 | 늘어남 검사 통과 · 이름 일치 |
+| B03 | SW-TOWER02-B03_GreatGatekeeper06.glb | 대수문장 06 (kair10) | 2480656 | `a511afe574afa6b92e55401ab5c6c83be445764e76dba75b82d73099e34bbb11` | 0.015 | 0.0140 | 없음 | 탑 3D 적용 | 늘어남 검사 통과 · 이름 일치 |
+| B04 | SW-TOWER02-B04_Arbelia.glb | 아르벨리아를 묶은 변조 명령 (kair02) | 2175072 | `17963225a95b3caefd74721db567775ab4533551e7ee2784ffefc184acb90c37` | 0.781 | 0.0926 | 없음 | 탑 3D 적용(가중치 손질본 — 아래 R1431c 표) | 원본은 늘어남 검사 초과 → 손질 뒤 통과 · 이름 일치 |
+| B05 | SW-TOWER02-B05_NightmareKingEgo.glb | EGO 강탈 악몽왕 (hando03) | 2524544 | `7c704d4af6905b6428b52c02cbaea22e37f84970f3e1977d39ab647595e15e67` | 0.000 | 0.0000 | 없음 | 탑 3D 적용 | 늘어남 검사 통과 · 이름 일치 |
+| B06 | SW-TOWER02-B06_BoyMammon.glb | 소년이 된 총지배인 · 맘몬 (ep1b06b) | 2752028 | `a7387081a6e8f3a59fd98b9cab3eb7312c2446a5b5e02f2d76d701b7862ff91e` | 0.857 | 0.1795 | 없음 | 탑 3D 적용(가중치 손질본 — 아래 R1431c 표) | 원본은 늘어남 검사 초과 → 손질 뒤 통과 · 이름 일치 |
+| B07 | SW-TOWER02-B07_CompanionRevenant.glb | 첫 동료의 악마잔영 (dist04) | 2379876 | `8efe46feeaf72b136c98815aa47a429c3d784cf412fe945c2602b19074ca5cf9` | 1.127 | 0.1166 | 없음 | 탑 3D 적용(가중치 손질본 — 아래 R1431c 표) | 원본은 늘어남 검사 초과 → 손질 뒤 통과 · 이름 일치 |
+| B08 | SW-TOWER02-B08_ShadowCourier.glb | 숨이 끊긴 전령의 그림자 (dist05) | 2278832 | `0b2997893d512674b60c10c5e6cd12c2621a43b368112e364b1d74561e31e1a2` | 0.964 | 0.1117 | 없음 | 탑 3D 적용(가중치 손질본 — 아래 R1431c 표) | 원본은 늘어남 검사 초과 → 손질 뒤 통과 · 이름 일치 |
+| B09 | SW-TOWER02-B09_SummoningMonolith.glb | 소환진 검은기둥 (dist06) | 2623340 | `e930dc167c606e4fb5c03c30cbba8b03082ff448890c5b1a07387e802856954e` | 0.405 | 0.0291 | 없음 | 탑 3D 적용 | 늘어남 검사 통과 · 이름 일치 |
+| B10 | SW-TOWER02-B10_RuinHeart.glb | 오만의 폐허핵 (ep1a10) | 2449264 | `f74d8544cd8298cd6b8ed11b7da8a529909ccebdc4e1714e60bfdde3be9b8fb0` | 1.252 | 0.2668 | 없음 | 탑 3D 적용(가중치 손질본 — 아래 R1431c 표) | 원본은 늘어남 검사 초과 → 손질 뒤 통과 · 이름 일치 |
+| B11 | SW-TOWER02-B11_SmilingSeraphMask.glb | 초천사의 웃는 가면 (ep1a11) | 2834224 | `44dd37cd4ca6b5ce83ca89f3c43e2141535b73c5cad55b2bc6e4402614bfd5fb` | 0.240 | 0.0295 | 없음 | 탑 3D 적용 | 늘어남 검사 통과 · 이름 일치 |
+| B12 | SW-TOWER02-B12_WinterthornWarden.glb | 겨울숲 가시파수 (ep1b06b) | 2963044 | `bbc5f97e5f9b8e746e8d4908ab12fc79f855044d5a42af5e35bff88a03f2c3f1` | 0.000 | 0.0000 | 없음 | 탑 3D 적용 | 늘어남 검사 통과 · 이름 일치 |
+| B13 | SW-TOWER02-B13_WarRegistrar.glb | 제4단계 전쟁관리자 (u201) | 2278256 | `5deb5115e854f6fadc753245cc9765e72afbb8a5e711da788f886d984a2cb526` | 1.097 | 0.1397 | 없음 | 탑 3D 적용(가중치 손질본 — 아래 R1431c 표) | 원본은 늘어남 검사 초과 → 손질 뒤 통과 · 이름 일치 |
+| B14 | SW-TOWER02-B14_MercyProctor.glb | 제8단계 자비 교정관 (u202) | 2351200 | `157f60984d10ac7297b52ce9cece05eebd873c1e882a55338fd233a89be324b8` | 1.726 | 0.1046 | 없음 | 탑 3D 적용(가중치 손질본 — 아래 R1431c 표) | 원본은 늘어남 검사 초과 → 손질 뒤 통과 · 이름 일치 |
+| B15 | SW-TOWER02-B15_FirstCommandBlight.glb | 최초명령 코어 오염체 (kair01) | 2084120 | `1f2d4cf0b06b96d12ceccf51816c0e5489fa482b563bb9fbab4183749ad11886` | 0.243 | 0.0895 | 없음 | 탑 3D 적용(가중치 손질본 — 아래 R1431c 표) | 원본은 늘어남 검사 초과 → 손질 뒤 통과 · 이름 일치 |
+| B16 | SW-TOWER02-B16_SignalDevourer.glb | 의존 신호 포식자 (hando01) | 2748756 | `b8c05e01b5d96813800027ac0ca09b81676b0992a4cebae460a93adfd62c3418` | 0.948 | 0.1650 | 없음 | 미적용 | 원본은 늘어남 검사 초과 → 손질 뒤 통과했지만 탑 결투 발-바닥 검사 초과(아래 R1431c 표) |
+| B17 | SW-TOWER02-B17_CoreBearer.glb | 코어 운반 집행자 (hando02) | 2812532 | `5204658c8719597af139ec3404c09671ea7d19a60a9881a80355392b02a52e9c` | 0.820 | 0.1660 | 없음 | 탑 3D 적용(가중치 손질본 — 아래 R1431c 표) | 원본은 늘어남 검사 초과 → 손질 뒤 통과 · 이름 일치 |
+| B18 | SW-TOWER02-B18_BladeEffigy.glb | 환수검 모조체 (hando03) | 2344952 | `38bf08d5b07f31c348a8a71d988c64e0cca61c288d510da65ddb62fd0c8b293a` | 1.341 | 0.0644 | 없음 | 탑 3D 적용(가중치 손질본 — 아래 R1431c 표) | 원본은 늘어남 검사 초과 → 손질 뒤 통과 · 이름 일치 |
+| B19 | SW-TOWER02-B19_WrongwayWitness.glb | 파란불 역주행 목격자 (murder01) | 2080008 | `fdfef7ecfbe06ec9ea0d984b1788bacd552bdb9a70db3e2114d57c9e877e48b5` | 0.852 | 0.0918 | 없음 | 탑 3D 적용(가중치 손질본 — 아래 R1431c 표) | 원본은 늘어남 검사 초과 → 손질 뒤 통과 · 이름 일치 |
+| B20 | SW-TOWER02-B20_TestimonySeal.glb | 진술 봉쇄 인과핵 (murder04) | 2448404 | `1e673dcc22f427ad93e017bbf8352b9f477f4ba8eea7578d249731b368d8cf60` | 3.012 | 0.4082 | 없음 | 탑 3D 적용(가중치 손질본 — 아래 R1431c 표) | 원본은 늘어남 검사 초과 → 손질 뒤 통과 · 이름 일치 |
+| B21 | SW-TOWER02-B21_RooftopKeeper.glb | 옥상 인과보관인 (murder03) | 2252152 | `2c2eded709d9224bbfb33322e624e307112a3d75596af6a10d07b128125fe1b7` | 1.634 | 0.1731 | 없음 | 탑 3D 적용(가중치 손질본 — 아래 R1431c 표) | 원본은 늘어남 검사 초과 → 손질 뒤 통과 · 이름 일치 |
+| B22 | SW-TOWER02-B22_ChipFirewall.glb | 칩 제단 방화벽 (cult01) | 2775008 | `4c0470bbb66c18f841058065a3fcba3d93df82ae4451aaac7b636183216823ff` | 0.233 | 0.0438 | 없음 | 탑 3D 적용 | 늘어남 검사 통과 · 이름 일치 |
+| B23 | SW-TOWER02-B23_IncubatorThrone.glb | 적그리스도 배양좌 (cult04) | 2433868 | `8b5ffc38a11b2dd80fe13bdb6d6604a9e2fc33f61dee5dc25e0bc44ae0d8190c` | 0.973 | 0.2077 | 없음 | 미적용 | 원본은 늘어남 검사 초과 → 손질 뒤 통과했지만 탑 결투 발-바닥 검사 초과(아래 R1431c 표) |
+| B24 | SW-TOWER02-B24_QuarantineOrderly.glb | 미확인 | 2356136 | `c1c60debac2d5b2d332d5fb1babf2cb1e9f12603f939f2cd232e4fceb49898e5` | 0.753 | 0.0677 | 없음 | 미적용 | 게임 보스 이름과 짝 미확인 · 늘어남 검사 초과 |
+| B25 | SW-TOWER02-B25_TheatreLamp.glb | 미확인 | 2280092 | `740b97b6be1aa8ca1b3f36291e8121494bfd426a67e412f45e2f12822ffe87e0` | 0.961 | 0.1097 | 없음 | 미적용 | 게임 보스 이름과 짝 미확인 · 늘어남 검사 초과 |
+| B26 | SW-TOWER02-B26_SyringeSpine.glb | 미확인 | 2345544 | `ed6e17b45e7ca8e160a6fa34412975f3fd1ab336b5cd194528d23b906c160cfa` | 0.140 | 0.0238 | 없음 | 미적용 | 게임 보스 이름과 짝 미확인 |
+
+- 원본 그대로 적용 7종 GLB 합계: 18885548 바이트(18.9 MB). 26종 전체 원본은 63779676 바이트(63.8 MB).
+- 표의 slab %·p99.9 는 Dots 원본을 잰 값이다. 늘어남 검사에 걸렸던 16종은 아래 R1431c 에서 손질했고 그중 14종을 넣었다(손질 뒤 수치는 아래 표).
+
+## R1431c — 늘어남 초과 16종 가중치 손질(14종 적용 · 2종 미적용) (2026-12-07 · **후보** — 7분야 심사 전 · 최종 판정 아님)
+
+- 원인(실측, `scripts/r1431/tower-boss-weight-fix.mjs` 머리말): 늘어나는 변은 16종 모두 **몸 메시 한 장**(허깅페이스 생성본)에만 있다. Dots 뼈대를 붙일 때 가중치가 뼈까지 거리로만 매겨져 표면에서 이웃인 정점끼리 가중치가 크게 뛴다(예: B01 골반 .91 ↔ 허벅지 .45/정강이 .45). 소품 메시(망치·지팡이 등)는 늘어나는 변 0.
+- 손질 (a) 가중치 다시 나눔: 늘어나는 변의 두 끝과 이웃 한 겹만 골라 가중치를 이웃 평균으로 폄(라플라스), 기준 안에 들 때까지 반복. **정점 자리·면·UV·그림·뼈대는 Dots 원본 그대로**이고 `JOINTS_0`/`WEIGHTS_0` 값만 바뀐다(파일 크기 같음, 쉬는 자세 모양 같음).
+- 손질 (b) 뼈 회전 줄임: B20(팔·집게가 몸통에 붙어 생성됨)·B23(앉은 몸의 팔이 의자에 붙어 생성됨)은 (a)만으로 기준을 못 넘어, 팔 뼈 회전 키를 쉬는 자세 쪽으로 줄였다(B20 팔·아래팔·집게 ×0.4, B23 어깨·손목 ×0.5 — 공격 때 팔 움직임이 그만큼 작다).
+- 조각을 지운 것(c)은 없다. 판정은 `r96/qa/r1339/stretch-check.mjs` 계산을 `r96/qa/r1431/r1431-cpu-check.cjs` ⑮⑯ 이 파일마다 기준(slab ≤ 0.6 %·p99.9 ≤ 0.05·gap ≤ 0.02)으로 한다.
+- 형태 확인: 원본·손질본을 같은 자세(늘어남이 가장 큰 순간 4방향 + 공격·피격·죽음·대기)로 헤드리스 렌더해 나란히 봤다 — 윤곽은 같고 끌려 늘어난 판이 줄었다. 쉬는 자세는 Dots TURNAROUND 와 같다(B01 대조). 헤드리스 소프트웨어 렌더만이며 GPU·실기기·실제 플레이는 미검증.
+- 남은 한계: 원본 메시가 한 덩어리라 팔·옷자락이 크게 움직이는 순간에는 여전히 면이 뭉개져 보인다(기준 안). 미술 점수 없음 — 7분야 심사 전 후보다.
+- 적용(14종) 범위는 앞의 7종과 같다: **무한의 탑 보스방에서만 3D**. 소년 맘몬(B06)·오만의 폐허핵(B10)도 탑 안에서만 쓰고, 맘몬 맵(ep1b06·ep1b06b)과 기존 맘몬 자산은 건드리지 않았다.
+- 다시 만들기: `node scripts/r1431/tower-boss-weight-fix.mjs <Dots 원본 폴더> r96/runtime-text/assets/r1431/bosses` (입력이 같으면 결과 SHA-256 도 같다).
+
+| B | 저장소 파일(`assets/r1431/bosses/`) | 게임 보스(지역) | 크기(바이트) | 손질본 SHA-256 | Dots 원본 SHA-256 | 늘어난 곳(뼈 짝) | 손질 | 바뀐 정점 % | 손질 전 slab % / p99.9 | 손질 뒤 slab % | 손질 뒤 p99.9 | 적용 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| B01 | SW-TOWER02-B01_GoblinChieftain_wfix.glb | 고블린 추장 (last305) | 2043036 | `00125fe2ba0b769ac609138a0a2b9af18800f6218d8006346b5bbabc9da6f943` | `da14b0ea54a9428d06925e2bbb79333fe4d692da8789d86cdd6a5c533c085878` | 골반↔정강이·허벅지, 손↔허벅지, 허벅지 좌↔우 | (a) 가중치 이웃 평균 | 30.7 | 1.375 / 0.1565 | 0.401 | 0.0356 | 탑 3D 적용 |
+| B04 | SW-TOWER02-B04_Arbelia_wfix.glb | 아르벨리아를 묶은 변조 명령 (kair02) | 2175072 | `7d36387cb04de06d21e4b152b4dc008cfbf4278518fd99dd68610ce12a76d982` | `17963225a95b3caefd74721db567775ab4533551e7ee2784ffefc184acb90c37` | 옷자락(TrainTail)↔리본 끝(RibbonTip), 아래팔↔망토(Mantle) | (a) 가중치 이웃 평균 | 25.5 | 0.781 / 0.0926 | 0.256 | 0.0157 | 탑 3D 적용 |
+| B06 | SW-TOWER02-B06_BoyMammon_wfix.glb | 소년이 된 총지배인 · 맘몬 (ep1b06b) | 2752028 | `3466d576f454ae25d9447440fe3bf1fb9e6f47e9435137e94c5fcc1602062b92` | `a7387081a6e8f3a59fd98b9cab3eb7312c2446a5b5e02f2d76d701b7862ff91e` | 코트(Coat)↔손·아래팔·허벅지, 팔↔가슴 | (a) 가중치 이웃 평균 | 17.4 | 0.857 / 0.1795 | 0.353 | 0.0205 | 탑 3D 적용 |
+| B07 | SW-TOWER02-B07_CompanionRevenant_wfix.glb | 첫 동료의 악마잔영 (dist04) | 2379876 | `e09f7b2672eed89f019114b8f2c1cc8ad3183ce1f24e208738c12efb42c426e2` | `8efe46feeaf72b136c98815aa47a429c3d784cf412fe945c2602b19074ca5cf9` | 코트(Coat)↔정강이, 코트 꼬리(CoatTail)↔정강이, 머리끝(HairTip) | (a) 가중치 이웃 평균 | 37.5 | 1.127 / 0.1166 | 0.323 | 0.0214 | 탑 3D 적용 |
+| B08 | SW-TOWER02-B08_ShadowCourier_wfix.glb | 숨이 끊긴 전령의 그림자 (dist05) | 2278832 | `8bec0a93057ac9d7205e55650ac1d558d6c11003f2c47bb5bd9e153f11114146` | `0b2997893d512674b60c10c5e6cd12c2621a43b368112e364b1d74561e31e1a2` | 끌리는 자락(TrailingRoot)↔꼬리(Tail), 술(Fringe), 아래팔 | (a) 가중치 이웃 평균 | 28.4 | 0.964 / 0.1117 | 0.327 | 0.0185 | 탑 3D 적용 |
+| B10 | SW-TOWER02-B10_RuinHeart_wfix.glb | 오만의 폐허핵 (ep1a10) | 2449264 | `f6e6eace07e7fe6487044c236b28f2475295add1bc1fd7659f7feeea37e88181` | `f74d8544cd8298cd6b8ed11b7da8a529909ccebdc4e1714e60bfdde3be9b8fb0` | 코트(Coat)↔정강이·아래팔·손, 코트 꼬리(CoatTail) | (a) 가중치 이웃 평균 | 41.8 | 1.252 / 0.2668 | 0.363 | 0.0249 | 탑 3D 적용 |
+| B13 | SW-TOWER02-B13_WarRegistrar_wfix.glb | 제4단계 전쟁관리자 (u201) | 2278256 | `ecd0e629728ec2c96c93b8743c1d5b091b024f83b8e4910ec1daa8c009b71186` | `5deb5115e854f6fadc753245cc9765e72afbb8a5e711da788f886d984a2cb526` | 머리끝(HairTip)↔골반, 코트(Coat)↔정강이·허벅지, 손↔허벅지 | (a) 가중치 이웃 평균 | 31.3 | 1.097 / 0.1397 | 0.443 | 0.0240 | 탑 3D 적용 |
+| B14 | SW-TOWER02-B14_MercyProctor_wfix.glb | 제8단계 자비 교정관 (u202) | 2351200 | `7c0d8f67cf2a9eafd7b05d4d1b45cf50546cb03dbf555c2444543973cfb6c39b` | `157f60984d10ac7297b52ce9cece05eebd873c1e882a55338fd233a89be324b8` | 꼬리(Tail)↔끌리는 자락(TrailingRoot), 부유(Float)↔꼬리 | (a) 가중치 이웃 평균 | 26.3 | 1.726 / 0.1046 | 0.265 | 0.0161 | 탑 3D 적용 |
+| B15 | SW-TOWER02-B15_FirstCommandBlight_wfix.glb | 최초명령 코어 오염체 (kair01) | 2084120 | `86762a1691519770080a94274828dd429a425fe625c30228d2a9bd0748f2bd08` | `1f2d4cf0b06b96d12ceccf51816c0e5489fa482b563bb9fbab4183749ad11886` | 허벅지·정강이 좌↔우, 아래팔↔허벅지(무릎 꿇은 자세) | (a) 가중치 이웃 평균 | 9.1 | 0.243 / 0.0895 | 0.192 | 0.0210 | 탑 3D 적용 |
+| B16 | (저장소에 넣지 않음 — 도구로 만든 `SW-TOWER02-B16_SignalDevourer_wfix.glb`) | 의존 신호 포식자 (hando01) | 2748756 | `5254da0609664847f6254b73b7706ee37cab86cf38d455de01ba5dcc86518c96` | `b8c05e01b5d96813800027ac0ca09b81676b0992a4cebae460a93adfd62c3418` | 골반↔허벅지·아래팔, 등지느러미(Dorsal)↔팔·골반 | (a) 가중치 이웃 평균 | 26.4 | 0.948 / 0.1650 | 0.482 | 0.0300 | 미적용 — 늘어남은 통과. 탑 결투 발-바닥 검사 초과: 화면 아래 끝이 땅 기준점보다 22.5px 아래(허용 14px, 키 92.8px). 몸 바닥이 넓고(가로 2.3·세로 2.2·키 2.3) Root 가 대기 5 %·걷기 10 %·공격 15 % 내려앉음 — Dots 원본도 같은 값 |
+| B17 | SW-TOWER02-B17_CoreBearer_wfix.glb | 코어 운반 집행자 (hando02) | 2812532 | `f08902a562bb7104110f034321555d7582a2954d5fc04e767e245ad56b45dc57` | `5204658c8719597af139ec3404c09671ea7d19a60a9881a80355392b02a52e9c` | 코트(Coat)↔정강이·허벅지, 정강이 좌↔우, 가슴↔어깨갑(Pauldron) | (a) 가중치 이웃 평균 | 26.4 | 0.820 / 0.1660 | 0.330 | 0.0254 | 탑 3D 적용 |
+| B18 | SW-TOWER02-B18_BladeEffigy_wfix.glb | 환수검 모조체 (hando03) | 2344952 | `e7bba7b06e53afa86271fe4e2b4fd2e4fc12501c696dafe702446e7d3c319fac` | `38bf08d5b07f31c348a8a71d988c64e0cca61c288d510da65ddb62fd0c8b293a` | 꼬리(Tail)↔끌리는 자락(TrailingRoot), 부유(Float)↔술(Fringe) | (a) 가중치 이웃 평균 | 19.6 | 1.341 / 0.0644 | 0.253 | 0.0137 | 탑 3D 적용 |
+| B19 | SW-TOWER02-B19_WrongwayWitness_wfix.glb | 파란불 역주행 목격자 (murder01) | 2080008 | `3d58b4e95fcb9986f530dd6a7f855c5388f3651e00b60482ab92b4d7185a8d62` | `fdfef7ecfbe06ec9ea0d984b1788bacd552bdb9a70db3e2114d57c9e877e48b5` | 코트(Coat)↔정강이, 팔↔가슴, 허벅지 좌↔우 | (a) 가중치 이웃 평균 | 27.5 | 0.852 / 0.0918 | 0.248 | 0.0169 | 탑 3D 적용 |
+| B20 | SW-TOWER02-B20_TestimonySeal_wfix.glb | 진술 봉쇄 인과핵 (murder04) | 2448404 | `d84051741d97a48266f6d3678c9f027b0289d1709e169e069d8c49e703abee21` | `1e673dcc22f427ad93e017bbf8352b9f477f4ba8eea7578d249731b368d8cf60` | 팔·집게(Arm·Forearm·Claw)↔골반·발(팔이 몸통에 붙어 생성됨) | (a) + (b) 팔·아래팔·집게 회전 ×0.4 | 49.8 | 3.012 / 0.4082 | 0.418 | 0.0251 | 탑 3D 적용 |
+| B21 | SW-TOWER02-B21_RooftopKeeper_wfix.glb | 옥상 인과보관인 (murder03) | 2252152 | `1f025ae25215b5ec069c36ec750e8403e6ac265b4c8f9103a6c1aa5adc3c6e5f` | `2c2eded709d9224bbfb33322e624e307112a3d75596af6a10d07b128125fe1b7` | 허벅지 좌↔우, 아래팔↔허벅지, 코트(Coat)↔허벅지 | (a) 가중치 이웃 평균 | 34.1 | 1.634 / 0.1731 | 0.365 | 0.0163 | 탑 3D 적용 |
+| B23 | (저장소에 넣지 않음 — 도구로 만든 `SW-TOWER02-B23_IncubatorThrone_wfix.glb`) | 적그리스도 배양좌 (cult04) | 2433868 | `10c27259c0a4e71a867b81a2b79f7a4f660bc28ee9ce24858c0a9bbbeb8e233a` | `8b5ffc38a11b2dd80fe13bdb6d6604a9e2fc33f61dee5dc25e0bc44ae0d8190c` | 의자(Seat)↔손목(Wrist), 등받이(Back)↔가슴·어깨(앉은 몸이 의자에 붙어 생성됨) | (a) + (b) 어깨·손목 회전 ×0.5 | 22.6 | 0.973 / 0.2077 | 0.316 | 0.0149 | 미적용 — 늘어남은 통과. 탑 결투 발-바닥 검사 초과: 14.3px 아래(허용 14px, 키 92.5px). 의자 바닥이 넓어 쿼터뷰에서 앞 모서리가 기준점 아래로 옴 — Dots 원본도 같은 모양 |
+
+- 저장소에 넣은 손질본 14종 GLB 합계: 32729732 바이트(32.7 MB). 탑 보스 GLB 21종(원본 7 + 손질본 14) 합계: 51615280 바이트(51.6 MB).
+- 아직 넣지 않은 것: B16·B23(위 표 — 발-바닥 검사 기준을 고치지 않고 뺐다. Dots 가 Root 내려앉음·기준점을 손보거나 검사에 바닥 넓이 항을 넣기로 정하면 다시 넣는다), B24~B26(게임 보스 이름과 짝 미확인 — 이름을 지어내지 않음).

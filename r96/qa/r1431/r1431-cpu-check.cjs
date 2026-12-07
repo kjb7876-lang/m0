@@ -207,7 +207,7 @@ ok(near(P.camDistance({x:0,y:0,z:0},{x:3,y:4,z:0}),5),'카메라 거리');
 {const AD=ROOT+'/r96/runtime-text/assets/r1431/';
  for(const f of ['SW-TOWER01_room_assembled.glb','SW-TOWER01_layout.json','SW-TOWER01_atlas_B.png','SW-TOWER01_atlas_C.png'])ok(fs.existsSync(AD+f),'자산 '+f);
  const DOC=ROOT+'/r96/assets/r1431/README.md';ok(fs.existsSync(DOC),'자산표 r96/assets/r1431/README.md');
- {const man=JSON.parse(fs.readFileSync(ROOT+'/r96/runtime-manifest.json','utf8')).files.map(f=>f.path);for(const f of fs.readdirSync(AD))ok(man.includes('assets/r1431/'+f),'manifest 에 '+f);}
+ {const man=JSON.parse(fs.readFileSync(ROOT+'/r96/runtime-manifest.json','utf8')).files.map(f=>f.path);const walk=d=>fs.readdirSync(AD+d).flatMap(f=>fs.statSync(AD+d+f).isDirectory()?walk(d+f+'/'):[d+f]);for(const f of walk(''))ok(man.includes('assets/r1431/'+f),'manifest 에 '+f);}
  const sha=f=>require('crypto').createHash('sha256').update(fs.readFileSync(AD+f)).digest('hex');
  ok(sha('SW-TOWER01_room_assembled.glb')==='670146e3d2fe18e728213267da7b725b602e31c1a5000bc51e1fec84c6d78f85','조립본 glb 해시 = Dots 납품 기록');
  ok(fs.statSync(AD+'SW-TOWER01_room_assembled.glb').size<=3.1e6,'조립본 3.1 MB 이하');
@@ -313,6 +313,133 @@ ok(near(P.camDistance({x:0,y:0,z:0},{x:3,y:4,z:0}),5),'카메라 거리');
  ok(P.TRANSITION&&P.TRANSITION.ms>=200&&P.TRANSITION.ms<=700,'층 넘김 전환은 0.2~0.7초');
 }
 
+// ⑬ 아스트라(GPT) 방 그림(2026-12-07): R2~R6 은 바닥·벽·기둥/문틀·결투단·북벽 부조를 각자 그림으로 — R1 은 Dots glb 그대로
+{const SLOTS=['floor','wall','pillar','dais','north'],crypto=require('crypto'),man=JSON.parse(fs.readFileSync(ROOT+'/r96/runtime-manifest.json','utf8')).files,readme=fs.readFileSync(ROOT+'/r96/assets/r1431/README.md','utf8');
+ ok(P.ROOMS[0].skin==null&&P.skinOf(P.ROOMS[0])===null&&P.ROOMS[0].temp===false,'R1 은 방 그림(skin) 없음 — Dots glb 그대로');
+ const all=[];let bytes=0;
+ for(const room of P.ROOMS.slice(1)){const sk=P.skinOf(room);ok(sk&&SLOTS.every(k=>typeof sk[k]==='string'),room.id+' 방 그림 5칸(바닥·벽·기둥·결투단·북벽)');
+  ok(room.temp===true,room.id+' 는 여전히 임시 표시(R1 모양을 빌림·아스트라 그림은 심사 전 후보)');
+  for(const k of SLOTS){const u=sk[k];all.push(u);ok(u==='assets/r1431/SW-TOWER-GPT_'+room.id+'_'+k+'.webp',room.id+' '+k+' 경로 '+u);ok(fs.existsSync(RT+u),u+' 파일 있음');
+   const buf=fs.readFileSync(RT+u);bytes+=buf.length;ok(buf.slice(0,4).toString()==='RIFF'&&buf.slice(8,12).toString()==='WEBP',u+' 는 WebP');
+   const sha=crypto.createHash('sha256').update(buf).digest('hex');ok(man.some(f=>f.path===u&&f.sha256===sha),u+' manifest 에 같은 해시');ok(readme.includes(u.split('/').pop())&&readme.includes(sha),u+' 자산표에 이름·SHA-256');}}
+ ok(new Set(all).size===25,'방 그림 25장 모두 다른 파일');
+ ok(new Set(P.ROOMS.slice(1).map(r=>P.skinOf(r).floor)).size===5,'방마다 바닥 그림이 다름');
+ ok(new Set(P.ROOMS.slice(1).map(r=>crypto.createHash('sha256').update(fs.readFileSync(RT+P.skinOf(r).floor)).digest('hex'))).size===5,'방마다 바닥 그림 내용이 다름');
+ ok(bytes<=6e6,'새 그림 합계 6 MB 이하('+bytes+')');
+ ok(!/(^|[^A-Za-z0-9_-])1[A-Za-z0-9_-]{24,}(?![A-Za-z0-9_-])/.test(readme.replace(/[0-9a-f]{64}/g,''))&&!/drive\.google|googledrive/i.test(readme+src),'자산표·코드에 Drive 파일 id·주소 없음');
+ // 조각 이름 → 그림 칸
+ const slot=(n,w)=>ok(P.skinSlot(n)===w,'칸 '+n+' → '+w+' (지금 '+P.skinSlot(n)+')');
+ for(const n of ['F03_00','F01a_11','F01c_43'])slot(n,'floor');slot('F02','dais');
+ for(const n of ['N_-10','N_-6','N_6','N_10'])slot(n,'north');
+ for(const n of ['N_fill-2.5','N_fill2.5','N_fill-25','N_fill25','corner_-1155_-1155','corner_1155_-1155','NorthLintel','W_-10','W_2','E_6','S_-10','S_fill2.5','corner_-11.55_-11.55'])slot(n,'wall');
+ for(const n of ['P01_-9_-8','P01_9_8','P02','P03_W','D01','D02','D02_leaf_L','D02_leaf_R'])slot(n,'pillar');
+ // 좌표 → 그림 좌표(방 기준 미터). 바닥 4 m 에 한 장, 북벽 부조는 4×6 m 한 칸에 한 장, 벽은 4 m, 기둥은 2 m
+ const uv=(s,p,nn,w)=>{const q=P.skinUV(s,p,nn);ok(near(q[0],w[0])&&near(q[1],w[1]),'그림 좌표 '+s+' '+p+' → '+w+' (지금 '+q+')');};
+ uv('floor',[4,0,-8],[0,1,0],[1,2]);uv('floor',[-12,0,12],[0,1,0],[-3,-3]);
+ uv('north',[-12,0,-11.6],[0,0,1],[0,0]);uv('north',[-8,6,-11.6],[0,0,1],[1,1]);uv('north',[8,3,-11.6],[0,0,1],[5,.5]);
+ uv('wall',[-11.6,2,4],[1,0,0],[-1,.5]);uv('wall',[3,1,11.6],[0,0,-1],[-.75,.25]);uv('pillar',[9,3,-8.2],[0,0,1],[4.5,1.5]);uv('dais',[3,.15,-3],[0,1,0],[.5,.5]);
+ // 밝기 배율: 방·칸마다 유한한 양수, 주기(A·B·C)마다 색
+ for(const room of P.ROOMS.slice(1))for(const k of SLOTS)for(const at of ['A','B','C']){const c=P.skinColor(room.id,k,at);ok(Array.isArray(c)&&c.length===3&&c.every(v=>Number.isFinite(v)&&v>0&&v<=4),room.id+' '+k+' '+at+' 색 배율');}
+ ok(P.skinColor('R1','floor','A')===null,'R1 은 방 그림 색 배율 없음');
+ // 그림을 못 읽으면 임시 색조판 그대로
+ ok(/skinFail/.test(src)&&/allSettled/.test(src),'방 그림 읽기 실패 길(skinFail·하나라도 실패하면 전부 버림)');
+ {const st=A.state(),ins=A.inspect();ok('skin'in st&&st.skin===null&&ins.room.skin&&ins.room.skin.id===null,'상태에 방 그림 표시(처음엔 없음)');}
+ ok(A.rooms().slice(1).every(r=>r.skin===true)&&A.rooms()[0].skin===false,'rooms(): R2~R6 방 그림 있음');
+}
+
+// ⑭ 3차 손질(7분야 재심사 남은 흠): 방마다 구조가 다름(기둥 수·자리·결투단 모양·벽 쪽 구조물), 빛 가장자리의 보이는 꾸밈, 큰 보스 층은 확대 1.0배
+{const AD=RT+'assets/r1431/',J=JSON.parse(fs.readFileSync(AD+'SW-TOWER01_layout.json','utf8')),C0=P.collisionFromLayout(J),host={bounds:[0,0,100,104]},IDS=['R1','R2','R3','R4','R5','R6'];
+ ok(typeof P.structOf==='function'&&typeof P.structBoxes==='function'&&typeof P.featuresOf==='function','구조 표·충돌·구조물 함수');
+ const inDuel=(x0,z0,x1,z1)=>x0<8&&x1>-8&&z0<8&&z1>-8,sig=[],shapes=new Set();
+ for(const id of IDS){const st=P.structOf(id);ok(st&&Array.isArray(st.pillars)&&st.pillars.length>=2&&st.dais&&st.dais.sides>=4,id+' 구조 자료');
+  sig.push(st.pillars.length+'|'+st.pillars.map(q=>q.x+','+q.z).sort().join(';'));shapes.add(st.dais.sides+'/'+st.dais.rim);
+  for(const q of st.pillars){const r=q.r;ok(r>=.3&&r<=.7&&q.h>=1&&q.h<=6,id+' 기둥 치수');ok(!inDuel(q.x-r,q.z-r,q.x+r,q.z+r),id+' 기둥은 결투 공간 밖 '+q.x+','+q.z);ok(Math.abs(q.x)+r<=11.3&&Math.abs(q.z)+r<=11.3,id+' 기둥은 벽 안');
+   ok(!(Math.abs(q.x)-r<1.7&&Math.abs(q.z)>8),id+' 기둥이 북문·남쪽 입구 길을 막지 않음');
+   if(q.x>4&&q.z>4)ok(q.h<=1.5,id+' 카메라 쪽(남동) 기둥은 낮음');}
+  const F=P.featuresOf(id);ok(F.length>=2,id+' 벽 쪽 구조물 2점 이상');
+  for(const f of F){ok(!inDuel(f.x-f.r,f.z-f.r,f.x+f.r,f.z+f.r),id+' 구조물은 결투 공간 밖');ok(f.x+f.z<0,id+' 구조물은 카메라 맞은편(북·서)');const d=Math.max(Math.abs(f.x),Math.abs(f.z));ok(d>=8.3&&d<=10.4,id+' 구조물은 빛 가장자리(벽에서 1.2 m 넘게 떨어짐) '+d);
+   ok(f.light>0&&f.pool>=2,id+' 구조물에 자기 빛(불빛·바닥 빛)');ok(!(Math.abs(f.x)<1.7&&f.z<-8),id+' 구조물이 문 길을 막지 않음');
+   for(const q of st.pillars)ok(Math.hypot(q.x-f.x,q.z-f.z)>q.r+f.r+.2,id+' 구조물이 기둥과 겹치지 않음');}
+  // 충돌: 기둥 상자는 방 구조대로, 결투 공간 289/289, 문
+  const B=P.structBoxes(id,C0);ok(B.filter(b=>/^P01/.test(b.name)).length===st.pillars.length,id+' 기둥 충돌 = 기둥 수');ok(B.filter(b=>/^FX_/.test(b.name)).length===F.length,id+' 구조물 충돌');
+  ok(B.every(b=>!inDuel(b.min[0],b.min[1],b.max[0],b.max[1])),id+' 결투 공간에 걸치는 충돌 없음');ok(B.filter(b=>b.seal).length===1&&B.some(b=>/P02/.test(b.name)),id+' 봉인문 막이·비석 그대로');
+  const L=P.buildLayout('last301',host,B),c=L.towerR1431.centre,blk=(x,z,r=.3)=>SP.explorationBlocked(L,c.x+x,c.y+z,r);let free=0,tot=0;for(let x=-8;x<=8;x++)for(let z=-8;z<=8;z++){tot++;if(!blk(x,z))free++;}
+  ok(free===289&&tot===289,id+' 결투 공간 289/289');for(const q of st.pillars)ok(blk(q.x,q.z),id+' 기둥 자리 막힘 '+q.x+','+q.z);for(const f of F)ok(blk(f.x,f.z),id+' 구조물 자리 막힘');
+  ok(blk(0,-11.8)&&blk(-11.8,0)&&blk(11.8,0)&&blk(0,11.8),id+' 네 벽 막힘');ok(!blk(0,-9.5)&&!blk(0,9.5),id+' 문 앞 길 열림');
+  const L2=P.buildLayout('last301',host,B,{doorOpen:true});ok(!SP.explorationBlocked(L2,c.x,c.y-11.3,.3)&&P.doorTrigger(L2,c.x,c.y-12),id+' 문 열리면 통과');
+  // 임시판(상자 방)도 같은 구조
+  const M=P.modules({room:id}),mp=M.filter(m=>m.type==='pillar'),md=M.find(m=>m.type==='dais');ok(mp.length===st.pillars.length&&md.sides===st.dais.sides&&md.rim===st.dais.rim,id+' 임시판 기둥 수·결투단 모양 같음');
+  ok(mp.every(m=>m.collide)&&M.filter(m=>m.type==='feature').length===F.length&&P.collisionOf(M).every(b=>!inDuel(b.min[0],b.min[1],b.max[0],b.max[1])),id+' 임시판 충돌도 결투 공간 밖');}
+ ok(new Set(sig).size===6,'여섯 방의 기둥 배치가 모두 다름 '+sig.map(s=>s.split('|')[0]).join(','));ok(new Set(sig.map(s=>s.split('|')[0])).size>=4,'기둥 수가 네 가지 이상');ok(shapes.size>=5,'결투단 모양·테두리가 다섯 가지 이상 '+[...shapes].join(' '));
+ ok(P.structOf('R1').pillars.length===4&&P.structOf('R1').dais.sides>=32,'R1 은 Dots 원래 배치(기둥 4·둥근 단)');ok(P.modules().filter(m=>m.type==='pillar').length===4,'modules() 기본 = R1');
+ // 큰 보스 층: 확대 1.0배(보스 머리가 보스 체력 막대 밑으로 잘리지 않게)
+ ok(near(P.zoomIn(.8,true,true),.8)&&near(P.zoomIn(.8,true,false),.8*P.TOWER_ZOOM)&&P.zoomIn(.8,false,true)===.8,'큰 보스 층은 확대 1.0배');
+ ok(typeof P.bigBoss==='function'&&P.bigBoss(60,96)===true&&P.bigBoss(140,96)===false&&P.bigBoss(NaN,96)===false,'큰 보스 판정: 머리 꼭대기가 보스 체력 막대 아래쪽보다 위면 큼');
+ ok(typeof P.bigShift==='function'&&P.bigShift(140,96)===0&&near(P.bigShift(80,96),24)&&P.bigShift(NaN,96)===0&&P.BIG_SHIFT_MAX<=4,'1.0배로도 걸리면 보스 시작 자리를 화면 아래로(막대 아래 + 8px 까지, 최대 4 m — 결투 공간 안)');
+ ok(/slot:'dais',rim:true/.test(src)&&!/F02_rim[^;]*slot:'pillar'/.test(src),'결투단 테두리는 결투단 칸 재질(배경 패스에서 검게 나오지 않게)');
+ // 임시판 테두리(난간 덮개·문틀)는 흰 막대가 아님
+ for(const at of ['A','B','C']){const c=P.phTone(at);ok(c&&c.trim<=1.35*c.wall&&c.trim>0,'임시판 테두리 밝기 ≤ 벽의 1.35배('+at+')');}
+}
+
+// ⑮ Dots 탑 보스 3D(SW-TOWER02, 2026-12-07): 늘어남 검사(R1339 기준 slab ≤ .6%·p99.9 ≤ .05)를 통과하고 게임 보스 이름과 맞는 7종만 탑 결투에서 3D. 탑 밖(원래 지역)은 2D 그대로.
+{const crypto=require('crypto'),cp=require('child_process');
+ const TW=[['B02','SW-TOWER02-B02_GreatGatekeeper01.glb','44fe7ea31fbe7637c3293359d6665d269c24a3803393cd7166926f195476da6d','대수문장 01','kair05'],
+  ['B03','SW-TOWER02-B03_GreatGatekeeper06.glb','a511afe574afa6b92e55401ab5c6c83be445764e76dba75b82d73099e34bbb11','대수문장 06','kair10'],
+  ['B05','SW-TOWER02-B05_NightmareKingEgo.glb','7c704d4af6905b6428b52c02cbaea22e37f84970f3e1977d39ab647595e15e67','EGO 강탈 악몽왕','hando03'],
+  ['B09','SW-TOWER02-B09_SummoningMonolith.glb','e930dc167c606e4fb5c03c30cbba8b03082ff448890c5b1a07387e802856954e','소환진 검은기둥','dist06'],
+  ['B11','SW-TOWER02-B11_SmilingSeraphMask.glb','44dd37cd4ca6b5ce83ca89f3c43e2141535b73c5cad55b2bc6e4402614bfd5fb','초천사의 웃는 가면','ep1a11'],
+  ['B12','SW-TOWER02-B12_WinterthornWarden.glb','bbc5f97e5f9b8e746e8d4908ab12fc79f855044d5a42af5e35bff88a03f2c3f1','겨울숲 가시파수','ep1b06b'],
+  ['B22','SW-TOWER02-B22_ChipFirewall.glb','4c0470bbb66c18f841058065a3fcba3d93df82ae4451aaac7b636183216823ff','칩 제단 방화벽','cult01'],
+  // ⑯ R1431c(12-07): 늘어남 기준에 걸렸던 16종 중 14종 — 가중치 손질본(B16·B23 은 탑 결투 발-바닥 검사 초과로 미적용)(*_wfix.glb, scripts/r1431/tower-boss-weight-fix.mjs). 여섯째 값 = Dots 원본 SHA-256(손질 전)
+  ['B01','SW-TOWER02-B01_GoblinChieftain_wfix.glb','00125fe2ba0b769ac609138a0a2b9af18800f6218d8006346b5bbabc9da6f943','고블린 추장','last305','da14b0ea54a9428d06925e2bbb79333fe4d692da8789d86cdd6a5c533c085878'],
+  ['B04','SW-TOWER02-B04_Arbelia_wfix.glb','7d36387cb04de06d21e4b152b4dc008cfbf4278518fd99dd68610ce12a76d982','아르벨리아를 묶은 변조 명령','kair02','17963225a95b3caefd74721db567775ab4533551e7ee2784ffefc184acb90c37'],
+  ['B06','SW-TOWER02-B06_BoyMammon_wfix.glb','3466d576f454ae25d9447440fe3bf1fb9e6f47e9435137e94c5fcc1602062b92','소년이 된 총지배인 · 맘몬','ep1b06b','a7387081a6e8f3a59fd98b9cab3eb7312c2446a5b5e02f2d76d701b7862ff91e'],
+  ['B07','SW-TOWER02-B07_CompanionRevenant_wfix.glb','e09f7b2672eed89f019114b8f2c1cc8ad3183ce1f24e208738c12efb42c426e2','첫 동료의 악마잔영','dist04','8efe46feeaf72b136c98815aa47a429c3d784cf412fe945c2602b19074ca5cf9'],
+  ['B08','SW-TOWER02-B08_ShadowCourier_wfix.glb','8bec0a93057ac9d7205e55650ac1d558d6c11003f2c47bb5bd9e153f11114146','숨이 끊긴 전령의 그림자','dist05','0b2997893d512674b60c10c5e6cd12c2621a43b368112e364b1d74561e31e1a2'],
+  ['B10','SW-TOWER02-B10_RuinHeart_wfix.glb','f6e6eace07e7fe6487044c236b28f2475295add1bc1fd7659f7feeea37e88181','오만의 폐허핵','ep1a10','f74d8544cd8298cd6b8ed11b7da8a529909ccebdc4e1714e60bfdde3be9b8fb0'],
+  ['B13','SW-TOWER02-B13_WarRegistrar_wfix.glb','ecd0e629728ec2c96c93b8743c1d5b091b024f83b8e4910ec1daa8c009b71186','제4단계 전쟁관리자','u201','5deb5115e854f6fadc753245cc9765e72afbb8a5e711da788f886d984a2cb526'],
+  ['B14','SW-TOWER02-B14_MercyProctor_wfix.glb','7c0d8f67cf2a9eafd7b05d4d1b45cf50546cb03dbf555c2444543973cfb6c39b','제8단계 자비 교정관','u202','157f60984d10ac7297b52ce9cece05eebd873c1e882a55338fd233a89be324b8'],
+  ['B15','SW-TOWER02-B15_FirstCommandBlight_wfix.glb','86762a1691519770080a94274828dd429a425fe625c30228d2a9bd0748f2bd08','최초명령 코어 오염체','kair01','1f2d4cf0b06b96d12ceccf51816c0e5489fa482b563bb9fbab4183749ad11886'],
+  ['B17','SW-TOWER02-B17_CoreBearer_wfix.glb','f08902a562bb7104110f034321555d7582a2954d5fc04e767e245ad56b45dc57','코어 운반 집행자','hando02','5204658c8719597af139ec3404c09671ea7d19a60a9881a80355392b02a52e9c'],
+  ['B18','SW-TOWER02-B18_BladeEffigy_wfix.glb','e7bba7b06e53afa86271fe4e2b4fd2e4fc12501c696dafe702446e7d3c319fac','환수검 모조체','hando03','38bf08d5b07f31c348a8a71d988c64e0cca61c288d510da65ddb62fd0c8b293a'],
+  ['B19','SW-TOWER02-B19_WrongwayWitness_wfix.glb','3d58b4e95fcb9986f530dd6a7f855c5388f3651e00b60482ab92b4d7185a8d62','파란불 역주행 목격자','murder01','fdfef7ecfbe06ec9ea0d984b1788bacd552bdb9a70db3e2114d57c9e877e48b5'],
+  ['B20','SW-TOWER02-B20_TestimonySeal_wfix.glb','d84051741d97a48266f6d3678c9f027b0289d1709e169e069d8c49e703abee21','진술 봉쇄 인과핵','murder04','1e673dcc22f427ad93e017bbf8352b9f477f4ba8eea7578d249731b368d8cf60'],
+  ['B21','SW-TOWER02-B21_RooftopKeeper_wfix.glb','1f025ae25215b5ec069c36ec750e8403e6ac265b4c8f9103a6c1aa5adc3c6e5f','옥상 인과보관인','murder03','2c2eded709d9224bbfb33322e624e307112a3d75596af6a10d07b128125fe1b7']];
+ // 7분야 심사(12-07, 사용자 3D 문턱 7.0): B09 6.5·B22 6.3 미달 → 탑 전용 표에서 '2d'(명단·3D 결투에서 빠짐). 나머지 5종 7.0~7.4 통과.
+ const OFF=new Set(['B09','B22','B10','B18'])/* B10 6.9·B18 6.7(#1277 심사) */,TWON=TW.filter(t=>!OFF.has(t[0]));
+ const s1410=fs.readFileSync(CS+'mob-3d-hf-r1410.js','utf8'),s1396=fs.readFileSync(CS+'mob3d-master-r1396.js','utf8'),readme=fs.readFileSync(ROOT+'/r96/assets/r1431/README.md','utf8');const fixTool=fs.readFileSync(ROOT+'/scripts/r1431/tower-boss-weight-fix.mjs','utf8');let total=0;const files=[];
+ for(const [b,file,sha,name,zone,srcSha] of TW){const rel='assets/r1431/bosses/'+file,kid='tw'+b;ok(fs.existsSync(RT+rel),b+' GLB 있음 '+rel);const buf=fs.readFileSync(RT+rel);files.push(RT+rel);total+=buf.length;
+  ok(crypto.createHash('sha256').update(buf).digest('hex')===sha,b+(srcSha?' SHA-256 = 손질본 기록(scripts/r1431/tower-boss-weight-fix.mjs 결과)':' SHA-256 = Dots DONE 메모(원본 그대로)'));
+  if(srcSha){ok(/_wfix\.glb$/.test(file)&&srcSha!==sha&&readme.includes(srcSha),b+' 손질본 표시(_wfix)·자산표에 Dots 원본 SHA-256 도');ok(fixTool.includes("'"+b+"','"+file.replace('_wfix.glb','.glb')+"'"),b+' 손질 도구 표에 있음');}ok(buf.readUInt32LE(0)===0x46546c67&&buf.length<=4e6,b+' glb·4MB 이하');
+  const j=JSON.parse(buf.slice(20,20+buf.readUInt32LE(12)).toString('utf8')),an=(j.animations||[]).map(a=>a.name);ok((j.skins||[]).length>=1,b+' 스킨');for(const re of [/^idle$/i,/^(walk|float|move)$/i,/^attack/i,/^hit$/i,/^death$/i])ok(an.some(a=>re.test(a)),b+' 클립 '+re);
+  ok(s1410.includes(kid+":['"+rel+"',/(?!)/,'"+name+"',true]"),b+' R1410 표: '+kid+' → '+name);ok(s1396.includes("'r1410:"+kid+"':'"+(OFF.has(b)?'2d':'3d')+"'"),b+' R1396 탑 전용 표'+(OFF.has(b)?'(7분야 7.0 미달로 꺼둠 = 2d)':''));ok(readme.includes(file)&&readme.includes(sha),b+' 자산표(README)에 파일·SHA-256');
+  ok(fs.readFileSync(ROOT+'/r96/runtime-manifest.json','utf8').includes(rel),b+' manifest');}
+ ok(total<=60e6,'탑 보스 GLB 합계 60MB 이하 '+total);ok(TW.length===21&&TW.filter(t=>t[5]).length===14,'탑 보스 3D 21종(원본 7 + 손질본 14)');
+ ok(!/ep1b06|mammon/i.test(fixTool.replace(/BoyMammon/g,''))&&!TW.some(t=>/^assets\/(?!r1431\/)/.test(t[1])),'손질 도구·새 자산은 맘몬 맵·기존 맘몬 자산을 건드리지 않음(assets/r1431/bosses 안에만)');
+ ok(/pick\(\/\^move\$\/i\)/.test(s1410),'R1410: Dots 탑 보스의 걷기 클립 이름 move 도 받음');
+ ok(/const TOWER_ONLY=new Set\(\[/.test(s1410)&&TW.every(t=>new RegExp("TOWER_ONLY=new Set\\(\\[[^\\]]*'tw"+t[0]+"'").test(s1410))&&/TOWER_ONLY\.has\(k\)&&!inTower\(\)\)k=null/.test(s1410),'R1410: 탑 전용 종류는 탑 방 밖에서 고르지 않음');
+ // 늘어남 판정(실제 기준): stretch-check.mjs 는 파일 인자를 주면 수치만 찍고 판정하지 않는다 → 여기서 그 검사의 기준 상수(SLAB_MAX·P999_MAX·GAP_MAX)를 읽어 파일마다 판정한다.
+ {const sc=fs.readFileSync(path.join(ROOT,'r96','qa','r1339','stretch-check.mjs'),'utf8'),lim=/const SLAB_MAX = ([\d.]+), P999_MAX = ([\d.]+), GAP_MAX = ([\d.]+);/.exec(sc);ok(!!lim&&+lim[1]===.6&&+lim[2]===.05&&+lim[3]===.02,'늘어남 기준 상수 = slab .6%·p99.9 .05·gap .02(R1339)');
+  const out=cp.execFileSync(process.execPath,[path.join(ROOT,'r96','qa','r1339','stretch-check.mjs'),...files],{encoding:'utf8',maxBuffer:1<<24});
+  const got=out.split('\n').filter(Boolean).map(l=>{const m=/^(\S+)\s+drag%=\s*([\d.]+)\s+slab%=\s*([\d.]+)\s+p99\.9=([\d.]+)\s+gap=([\d.]+)/.exec(l);return m?{file:m[1].split('/').pop(),slab:+m[3],p999:+m[4],gap:+m[5]}:null;});
+  ok(got.length===TW.length&&got.every(Boolean),'늘어남 검사 출력 '+TW.length+'줄(파일마다 한 줄)');const table=[];
+  TW.forEach(([b,file],k)=>{const g=got[k]||{};ok(g.file===file&&Number.isFinite(g.slab)&&g.slab<=+lim[1]&&Number.isFinite(g.p999)&&g.p999<=+lim[2]&&Number.isFinite(g.gap)&&g.gap<=+lim[3],b+' 늘어남 판정 통과: slab '+g.slab+'% ≤ '+lim[1]+'·p99.9 '+g.p999+' ≤ '+lim[2]+'·gap '+g.gap+' ≤ '+lim[3]);table.push(b+' '+g.slab+'/'+g.p999);
+   const row=readme.split('\n').find(l=>l.includes('| '+file+' |'));if(TW[k][5])ok(!!row&&row.includes('| '+g.slab.toFixed(3)+' | '+g.p999.toFixed(4)+' |'),b+' 자산표의 손질 뒤 수치 = 지금 잰 값('+g.slab.toFixed(3)+' · '+g.p999.toFixed(4)+')');});
+  console.log('탑 보스 늘어남(slab%/p99.9):',table.join('  '));}
+ // 판정: 탑 방에서만 3D(설정 꺼짐·legacy 포함), 탑 밖은 설정을 켜도 2D, GPU 대체면 2D, 기본 표는 그대로
+ for(const [b] of TW.filter(t=>OFF.has(t[0]))){const kid='tw'+b;const {D,M}=loadDim({extra:{towerR1431:true}});ok(D.decide('r1410',kid)==='2d'&&D.use('r1410',kid,true)===false&&M.towerTable()['r1410:'+kid]==='2d','심사 미달 꺼둠: 탑 방에서도 '+kid+' 2D');}
+ for(const [b] of TWON){const kid='tw'+b;
+  {const {D,M}=loadDim({extra:{towerR1431:true}});ok(D.use('r1410',kid,false)===true&&D.decide('r1410',kid)==='3d','탑 방: '+kid+' 3D');ok(M.table()['r1410:'+kid]===undefined&&M.towerTable()['r1410:'+kid]==='3d','기본 표에는 없고 탑 전용 표에만 '+kid);}
+  {const {D}=loadDim({webdriver:true,extra:{towerR1431:true}});ok(D.use('r1410',kid,false)===true,'탑 방 legacy: '+kid+' 3D');}
+  {const {D}=loadDim({zone:'kair05',ls:{'storyworld.r1396.mob3d':'on'}});ok(D.use('r1410',kid,true)===false&&D.decide('r1410',kid)==='2d','탑 밖(설정 켬): '+kid+' 2D 그대로');}
+  {const {D}=loadDim({extra:{towerR1431:true,tower2dR1431:true}});ok(D.use('r1410',kid,true)===false,'탑 GPU 대체: '+kid+' 2D');}
+  {const {D}=loadDim({extra:{survivalR600:true,towerR1431:true}});ok(D.use('r1410',kid,true)===false,'무한생존 방: '+kid+' 2D');}}
+ {const {M}=loadDim({ls:{'storyworld.r1396.mob3d':'on'}});ok(Object.keys(M.towerTable()).length===TW.length&&M.inspect().three===Object.values(M.table()).filter(v=>v==='3d').length,'탑 전용 표 '+TW.length+'종·기본 3D 수는 그대로');}
+ // 명단: 탑 전용 표를 합치면 서사 순서 자리에 들어간다
+ {const rows=[{id:'kair05',bosses:[{name:'대수문장 01',boss:true}]},{id:'z',bosses:[{name:'갑',boss:true}]}],names={'r1410:twB02':'대수문장 01','r1:x':'갑'};
+  ok(P.rosterOf(rows,names,{'r1:x':'3d'}).length===1,'탑 전용 표 없이는 명단에 없음');const R2=P.rosterOf(rows,names,Object.assign({'r1:x':'3d'},{'r1410:twB02':'3d'}));ok(R2.length===2&&R2[0].key==='r1410:twB02'&&R2[0].zone==='kair05','탑 전용 표를 합치면 명단에(서사 순서)');
+  ok(/towerTable/.test(src),'탑 오버레이가 탑 전용 표를 명단에 합침');}
+}
 // ⑨ 빌드 연결 5곳
 const html=fs.readFileSync(RT+'index.html','utf8');
 ok(html.split('<script src="./'+F+'"></script>').length===2,'스크립트 태그 1개');

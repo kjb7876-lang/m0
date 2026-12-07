@@ -27263,6 +27263,131 @@
       "sha256": "62452ed51527ffc69721e91639a906557e3e80df2b0ae4a941bdb542e185febb"
     },
     {
+      "path": "assets/r1431/SW-TOWER-GPT_R2_dais.webp",
+      "bytes": 57822,
+      "sha256": "52ff2eb4e29edbab4c97a9291717a917d7380a9bce64fc68356a9fbb1c1d2a18"
+    },
+    {
+      "path": "assets/r1431/SW-TOWER-GPT_R2_floor.webp",
+      "bytes": 82146,
+      "sha256": "900e36a76ea68a70d5b1a1843a52728ed90ce0411d23409b25908519d366a276"
+    },
+    {
+      "path": "assets/r1431/SW-TOWER-GPT_R2_north.webp",
+      "bytes": 115056,
+      "sha256": "a3a2747e8a882a65042e7bd0dde81d739022d07668a753a1dcb1cf8f4b332916"
+    },
+    {
+      "path": "assets/r1431/SW-TOWER-GPT_R2_pillar.webp",
+      "bytes": 30564,
+      "sha256": "bd20f937f09dba26d6b84297f1b85d255b21ac0f3b3ee54817a9bcd947387bec"
+    },
+    {
+      "path": "assets/r1431/SW-TOWER-GPT_R2_wall.webp",
+      "bytes": 62788,
+      "sha256": "e8fc8754d50f013c2c1e0b0aaffb4bdefa36ab60c481b9c84bc978d80e58b25f"
+    },
+    {
+      "path": "assets/r1431/SW-TOWER-GPT_R3_dais.webp",
+      "bytes": 40754,
+      "sha256": "34d30c5bcb8286a02ef638bb8a88244d4bff636f5a8f4d6fd4e4b965d1d6296c"
+    },
+    {
+      "path": "assets/r1431/SW-TOWER-GPT_R3_floor.webp",
+      "bytes": 81064,
+      "sha256": "81b8a14bdabc07d769d5dc5c7253d56709d25475af38cc850f832eab349332cd"
+    },
+    {
+      "path": "assets/r1431/SW-TOWER-GPT_R3_north.webp",
+      "bytes": 221438,
+      "sha256": "c2c86b921e8299db9d6639030f32133fac51310abe3138ab37343f83917b7243"
+    },
+    {
+      "path": "assets/r1431/SW-TOWER-GPT_R3_pillar.webp",
+      "bytes": 33452,
+      "sha256": "d0e7ef06822822d52f6670f79543816999eb3f780176c771609d50f55c3ccb9f"
+    },
+    {
+      "path": "assets/r1431/SW-TOWER-GPT_R3_wall.webp",
+      "bytes": 108248,
+      "sha256": "507029fdfd59c1c0b89434b40b49b5a5b692a9f8e9789f7f4e893e1af2c3543b"
+    },
+    {
+      "path": "assets/r1431/SW-TOWER-GPT_R4_dais.webp",
+      "bytes": 22448,
+      "sha256": "0ef553e79da6d316fd26a558818ebbbde5717b975ea9955ef849d65e9e27ae3d"
+    },
+    {
+      "path": "assets/r1431/SW-TOWER-GPT_R4_floor.webp",
+      "bytes": 116968,
+      "sha256": "fe25b0d6b9823decc333ef78f37eaea9295934bad25d9b0d7e8be27fb6cfe5d2"
+    },
+    {
+      "path": "assets/r1431/SW-TOWER-GPT_R4_north.webp",
+      "bytes": 335690,
+      "sha256": "08117c8d2c03a2490b1bb866d3d2f3644047cd0d46ee3d9ee105b294e79988fc"
+    },
+    {
+      "path": "assets/r1431/SW-TOWER-GPT_R4_pillar.webp",
+      "bytes": 32224,
+      "sha256": "68d532b11a232d220c5c11fec4d33acc8cf46efc0c157846b9e742b6588c85a4"
+    },
+    {
+      "path": "assets/r1431/SW-TOWER-GPT_R4_wall.webp",
+      "bytes": 91670,
+      "sha256": "a9bb4e56a0c5e5491d74c1a739e758ceb7dde9cc7cdacecc4570f90f54c436ef"
+    },
+    {
+      "path": "assets/r1431/SW-TOWER-GPT_R5_dais.webp",
+      "bytes": 22910,
+      "sha256": "63e31e11376b39bf915b7bec2ec26e79dbb59761b3425a67e267ff08969de45f"
+    },
+    {
+      "path": "assets/r1431/SW-TOWER-GPT_R5_floor.webp",
+      "bytes": 90506,
+      "sha256": "a24bfd50e0d86fc87f6948dca35820ec391e8828534de382e3fa1d0b4be38c53"
+    },
+    {
+      "path": "assets/r1431/SW-TOWER-GPT_R5_north.webp",
+      "bytes": 163480,
+      "sha256": "ce506615c2e2f11c478548c6667d641e6d34da87bdd8f578a58d41a7ff40c0d5"
+    },
+    {
+      "path": "assets/r1431/SW-TOWER-GPT_R5_pillar.webp",
+      "bytes": 33484,
+      "sha256": "95f471ca8e900c677f45dbf9ec6aca518c32923616c9e1b93bdde1b936ea86f6"
+    },
+    {
+      "path": "assets/r1431/SW-TOWER-GPT_R5_wall.webp",
+      "bytes": 82112,
+      "sha256": "9b01205112fb706b2197a59aa2b211e91a35d732d43710ab7b9895bdbf9c8fcf"
+    },
+    {
+      "path": "assets/r1431/SW-TOWER-GPT_R6_dais.webp",
+      "bytes": 13552,
+      "sha256": "5ca02f1b9176ec2b3383a1cb9a77556ab78e6facc3e2ee2e5971a1ff06360536"
+    },
+    {
+      "path": "assets/r1431/SW-TOWER-GPT_R6_floor.webp",
+      "bytes": 111224,
+      "sha256": "1960c5aa3d2b6a646ed63ee10e46d130cc86d271f88ea2164447ef08efca3f74"
+    },
+    {
+      "path": "assets/r1431/SW-TOWER-GPT_R6_north.webp",
+      "bytes": 334558,
+      "sha256": "bddbb348958b2d1c03c484b967cfec6d4512b2e09259f97517f57f8f1393a5db"
+    },
+    {
+      "path": "assets/r1431/SW-TOWER-GPT_R6_pillar.webp",
+      "bytes": 19666,
+      "sha256": "eec9a98be2a450e20d19a7e375448a162c7089eb09b3e8d84c1d7e4e27c3f3cd"
+    },
+    {
+      "path": "assets/r1431/SW-TOWER-GPT_R6_wall.webp",
+      "bytes": 86310,
+      "sha256": "f02b0e90e811d3d79ba04b1cfda9744946999aa2999389946e0e04246d4a3ed9"
+    },
+    {
       "path": "assets/r1431/SW-TOWER01_atlas_B.png",
       "bytes": 632354,
       "sha256": "15deda8ec6bcc411161c15cd52d403f5cafa2390738307aad63ec54ad4043736"
@@ -27281,6 +27406,111 @@
       "path": "assets/r1431/SW-TOWER01_room_assembled.glb",
       "bytes": 2702236,
       "sha256": "670146e3d2fe18e728213267da7b725b602e31c1a5000bc51e1fec84c6d78f85"
+    },
+    {
+      "path": "assets/r1431/bosses/SW-TOWER02-B01_GoblinChieftain_wfix.glb",
+      "bytes": 2043036,
+      "sha256": "00125fe2ba0b769ac609138a0a2b9af18800f6218d8006346b5bbabc9da6f943"
+    },
+    {
+      "path": "assets/r1431/bosses/SW-TOWER02-B02_GreatGatekeeper01.glb",
+      "bytes": 2684732,
+      "sha256": "44fe7ea31fbe7637c3293359d6665d269c24a3803393cd7166926f195476da6d"
+    },
+    {
+      "path": "assets/r1431/bosses/SW-TOWER02-B03_GreatGatekeeper06.glb",
+      "bytes": 2480656,
+      "sha256": "a511afe574afa6b92e55401ab5c6c83be445764e76dba75b82d73099e34bbb11"
+    },
+    {
+      "path": "assets/r1431/bosses/SW-TOWER02-B04_Arbelia_wfix.glb",
+      "bytes": 2175072,
+      "sha256": "7d36387cb04de06d21e4b152b4dc008cfbf4278518fd99dd68610ce12a76d982"
+    },
+    {
+      "path": "assets/r1431/bosses/SW-TOWER02-B05_NightmareKingEgo.glb",
+      "bytes": 2524544,
+      "sha256": "7c704d4af6905b6428b52c02cbaea22e37f84970f3e1977d39ab647595e15e67"
+    },
+    {
+      "path": "assets/r1431/bosses/SW-TOWER02-B06_BoyMammon_wfix.glb",
+      "bytes": 2752028,
+      "sha256": "3466d576f454ae25d9447440fe3bf1fb9e6f47e9435137e94c5fcc1602062b92"
+    },
+    {
+      "path": "assets/r1431/bosses/SW-TOWER02-B07_CompanionRevenant_wfix.glb",
+      "bytes": 2379876,
+      "sha256": "e09f7b2672eed89f019114b8f2c1cc8ad3183ce1f24e208738c12efb42c426e2"
+    },
+    {
+      "path": "assets/r1431/bosses/SW-TOWER02-B08_ShadowCourier_wfix.glb",
+      "bytes": 2278832,
+      "sha256": "8bec0a93057ac9d7205e55650ac1d558d6c11003f2c47bb5bd9e153f11114146"
+    },
+    {
+      "path": "assets/r1431/bosses/SW-TOWER02-B09_SummoningMonolith.glb",
+      "bytes": 2623340,
+      "sha256": "e930dc167c606e4fb5c03c30cbba8b03082ff448890c5b1a07387e802856954e"
+    },
+    {
+      "path": "assets/r1431/bosses/SW-TOWER02-B10_RuinHeart_wfix.glb",
+      "bytes": 2449264,
+      "sha256": "f6e6eace07e7fe6487044c236b28f2475295add1bc1fd7659f7feeea37e88181"
+    },
+    {
+      "path": "assets/r1431/bosses/SW-TOWER02-B11_SmilingSeraphMask.glb",
+      "bytes": 2834224,
+      "sha256": "44dd37cd4ca6b5ce83ca89f3c43e2141535b73c5cad55b2bc6e4402614bfd5fb"
+    },
+    {
+      "path": "assets/r1431/bosses/SW-TOWER02-B12_WinterthornWarden.glb",
+      "bytes": 2963044,
+      "sha256": "bbc5f97e5f9b8e746e8d4908ab12fc79f855044d5a42af5e35bff88a03f2c3f1"
+    },
+    {
+      "path": "assets/r1431/bosses/SW-TOWER02-B13_WarRegistrar_wfix.glb",
+      "bytes": 2278256,
+      "sha256": "ecd0e629728ec2c96c93b8743c1d5b091b024f83b8e4910ec1daa8c009b71186"
+    },
+    {
+      "path": "assets/r1431/bosses/SW-TOWER02-B14_MercyProctor_wfix.glb",
+      "bytes": 2351200,
+      "sha256": "7c0d8f67cf2a9eafd7b05d4d1b45cf50546cb03dbf555c2444543973cfb6c39b"
+    },
+    {
+      "path": "assets/r1431/bosses/SW-TOWER02-B15_FirstCommandBlight_wfix.glb",
+      "bytes": 2084120,
+      "sha256": "86762a1691519770080a94274828dd429a425fe625c30228d2a9bd0748f2bd08"
+    },
+    {
+      "path": "assets/r1431/bosses/SW-TOWER02-B17_CoreBearer_wfix.glb",
+      "bytes": 2812532,
+      "sha256": "f08902a562bb7104110f034321555d7582a2954d5fc04e767e245ad56b45dc57"
+    },
+    {
+      "path": "assets/r1431/bosses/SW-TOWER02-B18_BladeEffigy_wfix.glb",
+      "bytes": 2344952,
+      "sha256": "e7bba7b06e53afa86271fe4e2b4fd2e4fc12501c696dafe702446e7d3c319fac"
+    },
+    {
+      "path": "assets/r1431/bosses/SW-TOWER02-B19_WrongwayWitness_wfix.glb",
+      "bytes": 2080008,
+      "sha256": "3d58b4e95fcb9986f530dd6a7f855c5388f3651e00b60482ab92b4d7185a8d62"
+    },
+    {
+      "path": "assets/r1431/bosses/SW-TOWER02-B20_TestimonySeal_wfix.glb",
+      "bytes": 2448404,
+      "sha256": "d84051741d97a48266f6d3678c9f027b0289d1709e169e069d8c49e703abee21"
+    },
+    {
+      "path": "assets/r1431/bosses/SW-TOWER02-B21_RooftopKeeper_wfix.glb",
+      "bytes": 2252152,
+      "sha256": "1f025ae25215b5ec069c36ec750e8403e6ac265b4c8f9103a6c1aa5adc3c6e5f"
+    },
+    {
+      "path": "assets/r1431/bosses/SW-TOWER02-B22_ChipFirewall.glb",
+      "bytes": 2775008,
+      "sha256": "4c0470bbb66c18f841058065a3fcba3d93df82ae4451aaac7b636183216823ff"
     },
     {
       "path": "assets/r144/walk/gunner/index.json",
@@ -68779,8 +69009,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 36678,
-      "sha256": "bc4215b59fb4ee2aebd2c5de7cdc7153138968f5a4b0f352118a4a5cefef7b04"
+      "bytes": 40550,
+      "sha256": "d0548a5ba0975aef2c24a97c95b1c5c62610102f0f9cd48315f7637f61955c01"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -69069,8 +69299,8 @@
     },
     {
       "path": "mob3d-master-r1396.js",
-      "bytes": 7565,
-      "sha256": "361e79cc9c5bafb6a7fde533ab4635785e691e7872a28f7b996115f4208f1dad"
+      "bytes": 8927,
+      "sha256": "7863753a9992a85c2685ea67c440ba25fdc291619615eb0884675c1fb3befc4d"
     },
     {
       "path": "mobile-bonus-r286.js",
@@ -70189,8 +70419,8 @@
     },
     {
       "path": "tower-3d-r1431.js",
-      "bytes": 97911,
-      "sha256": "f56816969a8fa5f558f6d7da8152e76f841ac082cc16ca075f6bfcb1cb4eee8b"
+      "bytes": 124652,
+      "sha256": "f956371f8b6ab9d2527e9481bf4466e14180dea279985bde32925f852daee4b8"
     },
     {
       "path": "trail-r482.js",
@@ -70463,8 +70693,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 14092,
-  "totalBytes": 1891082371,
+  "fileCount": 14138,
+  "totalBytes": 1945119760,
   "webHTMLSha256": "23b70c7fdf99379aa3de6311e4ce912ed3373354fdceda8f12b1a4cb1bcefa90",
   "largest": [
     {
