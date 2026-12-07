@@ -146,7 +146,8 @@ async function verifyAnimal(page,shoot,shot) {
   await page.waitForFunction(()=>window.__spiritTest.seen.includes('impact'),null,{timeout:45000});
   await page.waitForFunction(()=>window.__spiritTest.frames.some(f=>f[2]===256));
   const impactOpacity=await opacityFor('impact');
-  if(impactOpacity!==null)assert(impactOpacity>=.36,'compiled Three frame dimmed the impact');
+  // R1369: held at impact progress .26 (age > 0.1s), so the body overlap cap of 0.3 applies.
+  if(impactOpacity!==null)assert(impactOpacity>=.27&&impactOpacity<=.3001,'impact frame must stay visible but within the R1369 0.3 cap');
   await shot('impact');
   const actual=await page.evaluate(()=>{const q=window.__spiritTest; window.SpiritBeastPassive=q.passive; return {frames:q.frames,beastHits:q.beastHits,stats:SpiritBeastPassive.inspect()};});
   assert(actual.stats.damagingHits>=2);
@@ -155,7 +156,7 @@ async function verifyAnimal(page,shoot,shot) {
   await page.keyboard.press('p');
   const info=page.locator('#spiritBeastPassiveInfo');
   await info.waitFor({state:'visible',timeout:10000});
-  assert.match(await info.innerText(),/불사조.*77.*11\.1%/);
+  assert.match(await info.innerText(),/불사조.*77.*7\.77%.*재사용 7초/);
   await shot('passive-panel');
 }
 run().catch(e=>{console.error(e);process.exitCode=1;});

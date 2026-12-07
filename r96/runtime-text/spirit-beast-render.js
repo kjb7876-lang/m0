@@ -154,7 +154,9 @@
       size = Math.min(cast.radius * 2 * unit / .85, Math.min(W, H) * .68);
       frame = Math.min(3, Math.floor(u * 4));
       const hitLevel = window.__STORYWORLD_HIT_TRANSLUCENT_R1271__?.level?.() ?? .4;
-      opacity = Math.min(1, (1 - u) / .24) * clamp(.28 + .8 * hitLevel, .35, .85) * (lite ? .93 : 1);
+      // R1369: first 0.1s of a hit <= 0.6, afterwards <= 0.3 over bodies.
+      const cap = (Number.isFinite(cast.age) ? cast.age : u * .46) < .1 ? .6 : .3;
+      opacity = Math.min(1, (1 - u) / .24) * Math.min(cap, clamp(.28 + .8 * hitLevel, .35, .85)) * (lite ? .93 : 1);
     } else {
       const toward = project(x + cast.dx, y + cast.dy);
       let vx = toward.x - ground.x;
