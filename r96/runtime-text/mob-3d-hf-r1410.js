@@ -31,11 +31,19 @@ const TABLE={
  // R1426(12-05): G124 교주 — TRELLIS.2 머리·몸 따로 → 블렌더 스크립트(신경선 튜브 다발·구리 고리·장화) → Dots G124v2 뼈대·5동작 옮김(날개 Cable 사슬 가중치), drag .055%. 체력 따라 색 짙어짐(R1376)은 2D 쪽 효과라 3D 는 같은 색.
  cultLeader:['assets/r1426/c104-boss-cult-leader.glb',/(?!)/,'교만의 사이보그 교주',true],
  // R1427(12-05): G127 집행핵 — Dots 변경19 v3(뼈 17·5동작) 에 블렌더 스크립트로 정강이·발 지우고 갈고리 촉수 22개(다리뼈 가중치, 대기 위상차 흔들림)·Root 상하 부유·삿갓 넓힘·볼록 단안 발광, 구리색은 새 2D 통계로. drag .63%·slab .27%.
- execCore:['assets/r1427/c106-mid-exec-core.glb',/(?!)/,'기계재판 집행핵',true]};
+ execCore:['assets/r1427/c106-mid-exec-core.glb',/(?!)/,'기계재판 집행핵',true],
+ // R1428(12-07): SW-R1354G 변경20 3차(Dots 리깅·5동작) 7종 — 사용자 12-07 "7점대 이상이면 적용"(QA 7분야 7.21~7.50). 보라검천사·대수문장 05 는 옛 3D(r1329·r1322c)를 R1396 SUPERSEDE 로 끔.
+ violetAngel:['assets/r1428/mb-dist01-violet-angel.glb',/(?!)/,'보라검천사',true],
+ restHarvester:['assets/r1428/mb-kair04-rest-harvester.glb',/(?!)/,'휴식 수확관 · 과로의 수문장',true],
+ greatGatekeeper04:['assets/r1428/kair-great-04.glb',/(?!)/,'대수문장 04',true],
+ greatGatekeeper05:['assets/r1428/kair-great-05.glb',/(?!)/,'대수문장 05',true],
+ oblivionGravekeeper:['assets/r1428/mb-kair09-oblivion-gravekeeper.glb',/(?!)/,'망각 묘지기 · 삭제된 선택',true],
+ ledgerAuditor:['assets/r1428/mb-murder02-ledger-auditor.glb',/(?!)/,'공실장부 당직감사',true],
+ blueExecutor:['assets/r1428/blue-executor.glb',/(?!)/,'파란불',true]};
 const KINDS={};for(const [id,[glb,test,name,boss]] of Object.entries(TABLE))KINDS[id]={glb,test,name,boss:!!boss};
 // 맘몬은 인간형 0페이즈만 3D(Dots: 후속 형태 미제작) — 2D 몸 그림이 악마형·후속 형태 경로면 그 프레임은 2D 그대로.
 // 크기 재기용 2D 몸 그림 경로(종류 판정에는 쓰지 않음 — 같은 그림을 쓰는 다른 몹이 3D 로 바뀌지 않게). 헤드리스 실측 경로(R1330 _probe).
-const SIZE={computeCore:/022-bio-bootloader-core|mb-ep1b09/,fallenKnight:/029-fallen-angel-knight|l301-boss/,greatGatekeeper02:/033-great-gatekeeper-02|kair-great-02|great-02-/,hanLian:/c103-mid/,baekion:/c103-boss|24-heretic-pastor-baekion/,cultLeader:/c104-boss|25-pride-cyborg-hierarch/,execCore:/c106-mid|22-machine-trial-executor-core/,networkChorus:/c102-boss|08-network-chorus/};
+const SIZE={computeCore:/022-bio-bootloader-core|mb-ep1b09/,fallenKnight:/029-fallen-angel-knight|l301-boss/,greatGatekeeper02:/033-great-gatekeeper-02|kair-great-02|great-02-/,hanLian:/c103-mid/,baekion:/c103-boss|24-heretic-pastor-baekion/,cultLeader:/c104-boss|25-pride-cyborg-hierarch/,execCore:/c106-mid|22-machine-trial-executor-core/,networkChorus:/c102-boss|08-network-chorus/,violetAngel:/001-violet-sword-pursuer-angel|mb-dist01/,restHarvester:/031-overwork-rest-harvester|mb-kair04/,greatGatekeeper04:/034-great-gatekeeper-04|kair-great-04/,greatGatekeeper05:/035-great-gatekeeper-05|kair-great-05/,oblivionGravekeeper:/036-oblivion-gravekeeper|mb-kair09/,ledgerAuditor:/042-vacancy-ledger-night-auditor|mb-murder02/,blueExecutor:/044-blue-executor|blue-executor/};
 // 모습 맞추기: 그 프레임에 실제로 그려지는 2D 몸 그림이 3D 모델과 같은 모습일 때만 3D 로 바꾼다(e.phase 는 12초마다 도는 공격 패턴 단계라 모습과 다름 — R463).
 //  · 분노의 귀: HF 입력 = 검은 갑주·왕관 모습(wrath_human 그림). R463 이 7대죄 보스를 0단계 청소부 모습으로 묶어 두므로 지금은 2D 그대로(그 묶음을 끄면 갑주 모습 프레임만 3D).
 //  · 나태 남자: 인간형 0단계(등짐 남자, sloth_man_phase0 그림)만(Dots SW-R1354B 인계: 껍데기·악마에는 같은 파일 금지). 지금 게임은 R380 왕좌 덩어리 시트를 그려서 2D 그대로.

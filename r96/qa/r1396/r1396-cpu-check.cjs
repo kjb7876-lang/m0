@@ -11,7 +11,7 @@ ok(fs.existsSync(RT+F)&&fs.readFileSync(RT+F,'utf8')===src,'runtime-text 사본 
 const dec=JSON.parse(fs.readFileSync(ROOT+'/r96/qa/r1389/scope-decision.json','utf8'));
 const want={};for(const m of dec.mobs)for(const k of m.kinds)want[k]=m.decision;
 // R1427: 같은 몹을 새 HF 3D 가 대신하면 켬에서 옛 3D 는 2D(그림 명령을 옛 모델이 먼저 가져가 새 모델이 안 나옴) — 대신하는 새 3D 가 켜지는지는 아래 ②에서 확인.
-const SUPERSEDED={'r1322c:judicialCore':'r1410:execCore'};for(const k in SUPERSEDED)if(want[k]==='3d')want[k]='2d';
+const SUPERSEDED={'r1322c:judicialCore':'r1410:execCore','r1329:violetAngel':'r1410:violetAngel','r1322c:greatGatekeeper05':'r1410:greatGatekeeper05'};/* R1428: 보라검천사·대수문장 05 새 3D(사용자 12-07 7점대 적용) */for(const k in SUPERSEDED)if(want[k]==='3d')want[k]='2d';
 const TAGS=['r1312','r1315','r1316','r1317','r1322','r1322c','r1329','r1330','r1338','r1343','r1382'];
 
 function load({webdriver=false,search='',zone='ep1b03',layer='STORY',ls={},extra={}}={}){
