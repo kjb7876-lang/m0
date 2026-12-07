@@ -43,11 +43,18 @@ const TABLE={
  // R1428(12-07): 교만의 잔향 · 제72문(G011, R1410 때 7분야 7.14 로 뺀 것) — 사용자 7점대 적용 규칙으로 다시 넣음.
  gate72:['assets/r1410/mb-ep1b01-gate72.glb',/(?!)/,'교만의 잔향 · 제72문',true],
  // R1428c(12-07): 호텔 화염기사(ep1b07 중간보스) — HF 머리·몸 따로 메시(QA 7.83) + Dots 변경21 리깅, 3D QA 7.07. 옛 Dots 3D r1330:flameKnight 는 SUPERSEDE.
- flameKnight:['assets/r1428/mb-ep1b07-flame-knight.glb',/(?!)/,'호텔 화염기사',true]};
+ flameKnight:['assets/r1428/mb-ep1b07-flame-knight.glb',/(?!)/,'호텔 화염기사',true],
+ // R1443(12-07): Dots SW-SAMONG-BOSS3D·SW-STORY-BOSS3D 2차(Dots 리깅·6동작, move→walk·skill→cast 이름만 바꿈) 중 QA 7분야 7.0 넘은 5종 — 사용자 12-07 "7점대 이상이면 적용".
+ //  첫 동료의 악마잔영(dist04 중간보스, 7.14) · 소환진 검은기둥(dist06 중간보스, 7.07) · 무의 기억포식자(ep1a07 중간보스, 7.21) · 사몽 적 지휘 개체(S06-3, 7.21) · 사몽 적 지휘 기체(S06-18 r2, 7.14).
+ firstComradeShade:['assets/r1443/mb-dist04-first-comrade-shade.glb',/(?!)/,'첫 동료의 악마잔영',true],
+ blackPillar:['assets/r1443/mb-dist06-black-pillar.glb',/(?!)/,'소환진 검은기둥',true],
+ voidDevourer:['assets/r1443/mb-ep1a07-void-devourer.glb',/(?!)/,'무의 기억포식자',true],
+ enemyCommandEntity:['assets/r1443/s06-03-enemy-command-entity.glb',/(?!)/,'적 지휘 개체',true],
+ enemyCommandCraft:['assets/r1443/s06-18-enemy-command-craft.glb',/(?!)/,'적 지휘 기체',true]};
 const KINDS={};for(const [id,[glb,test,name,boss]] of Object.entries(TABLE))KINDS[id]={glb,test,name,boss:!!boss};
 // 맘몬은 인간형 0페이즈만 3D(Dots: 후속 형태 미제작) — 2D 몸 그림이 악마형·후속 형태 경로면 그 프레임은 2D 그대로.
 // 크기 재기용 2D 몸 그림 경로(종류 판정에는 쓰지 않음 — 같은 그림을 쓰는 다른 몹이 3D 로 바뀌지 않게). 헤드리스 실측 경로(R1330 _probe).
-const SIZE={computeCore:/022-bio-bootloader-core|mb-ep1b09/,fallenKnight:/029-fallen-angel-knight|l301-boss/,greatGatekeeper02:/033-great-gatekeeper-02|kair-great-02|great-02-/,hanLian:/c103-mid/,baekion:/c103-boss|24-heretic-pastor-baekion/,cultLeader:/c104-boss|25-pride-cyborg-hierarch/,execCore:/c106-mid|22-machine-trial-executor-core/,networkChorus:/c102-boss|08-network-chorus/,violetAngel:/001-violet-sword-pursuer-angel|mb-dist01/,restHarvester:/031-overwork-rest-harvester|mb-kair04/,greatGatekeeper04:/034-great-gatekeeper-04|kair-great-04/,greatGatekeeper05:/035-great-gatekeeper-05|kair-great-05/,oblivionGravekeeper:/036-oblivion-gravekeeper|mb-kair09/,ledgerAuditor:/042-vacancy-ledger-night-auditor|mb-murder02/,blueExecutor:/044-blue-executor|blue-executor/,gate72:/004-echo-of-pride-gate72|mb-ep1b01/,flameKnight:/018-hotel-flame-knight|mb-ep1b07/};
+const SIZE={computeCore:/022-bio-bootloader-core|mb-ep1b09/,fallenKnight:/029-fallen-angel-knight|l301-boss/,greatGatekeeper02:/033-great-gatekeeper-02|kair-great-02|great-02-/,hanLian:/c103-mid/,baekion:/c103-boss|24-heretic-pastor-baekion/,cultLeader:/c104-boss|25-pride-cyborg-hierarch/,execCore:/c106-mid|22-machine-trial-executor-core/,networkChorus:/c102-boss|08-network-chorus/,violetAngel:/001-violet-sword-pursuer-angel|mb-dist01/,restHarvester:/031-overwork-rest-harvester|mb-kair04/,greatGatekeeper04:/034-great-gatekeeper-04|kair-great-04/,greatGatekeeper05:/035-great-gatekeeper-05|kair-great-05/,oblivionGravekeeper:/036-oblivion-gravekeeper|mb-kair09/,ledgerAuditor:/042-vacancy-ledger-night-auditor|mb-murder02/,blueExecutor:/044-blue-executor|blue-executor/,gate72:/004-echo-of-pride-gate72|mb-ep1b01/,flameKnight:/018-hotel-flame-knight|mb-ep1b07/,firstComradeShade:/mb-dist04/,blackPillar:/mb-dist06|pillar-idle6/,voidDevourer:/mb-ep1a07/,enemyCommandEntity:/c104-mid/,enemyCommandCraft:/u206-mid/};
 // 모습 맞추기: 그 프레임에 실제로 그려지는 2D 몸 그림이 3D 모델과 같은 모습일 때만 3D 로 바꾼다(e.phase 는 12초마다 도는 공격 패턴 단계라 모습과 다름 — R463).
 //  · 분노의 귀: HF 입력 = 검은 갑주·왕관 모습(wrath_human 그림). R463 이 7대죄 보스를 0단계 청소부 모습으로 묶어 두므로 지금은 2D 그대로(그 묶음을 끄면 갑주 모습 프레임만 3D).
 //  · 나태 남자: 인간형 0단계(등짐 남자, sloth_man_phase0 그림)만(Dots SW-R1354B 인계: 껍데기·악마에는 같은 파일 금지). 지금 게임은 R380 왕좌 덩어리 시트를 그려서 2D 그대로.
@@ -81,9 +88,13 @@ const inst=new Map();
 const currentHost=()=>{const r=window.__STORYWORLD_PHASE1__?.controller?.state?.three;return r?.scene&&r?.T&&r?.projection?r:null;};
 // 불면귀 마을(last302 잠들지 못하는 마을·last303 불면귀)은 새 3D 를 넣지 않는다(사용자 11-26: 2D 퀄이 좋음).
 const NO3D=new Set(['last302','last303']);
+// R1443: 사몽 전용 3D(Dots SW-SAMONG-BOSS3D)만 사몽 방(room.samongR103)에서도 켠다(R1396 은 사몽을 이야기 층으로 안 봐서 따로 판정) — 다른 종류는 사몽에서 2D 그대로(enemyKind 에서 거름).
+const SAMONG_KINDS=new Set(['enemyCommandEntity','enemyCommandCraft']);
+const inSamong=()=>{try{return typeof room==='object'&&!!room&&!!room.samongR103&&!room.survivalR600&&!NO3D.has(String(room.id));}catch(_){return false;}};
 const inStory=()=>{try{return typeof room==='object'&&!!room&&(room.layer==='STORY'||room.layer==null)&&!room.samongR103&&!room.survivalR600&&!NO3D.has(String(room.id));}catch(_){return false;}};
+const samongOn=()=>inSamong()&&window.__STORYWORLD_MOB3D_MASTER_R1396__?.mode?.()==='on';// R1443: R1396 키 하나를 켰을 때만(legacy·끔은 2D)
 // R1326: 7대죄 지역은 늘 3D, 불면귀 마을은 늘 2D(사용자 11-26).
-const active=()=>(window.__STORYWORLD_MOB3D_ZONE_R1326__?.pick?.(on)??on)&&inStory()||(window.__STORYWORLD_MOB_DIM_R1385__?.active?.('r1410',false)??false)&&inStory();
+const active=()=>(window.__STORYWORLD_MOB3D_ZONE_R1326__?.pick?.(on)??on)&&inStory()||(window.__STORYWORLD_MOB_DIM_R1385__?.active?.('r1410',false)??false)&&inStory()||samongOn();
 const enemyById=id=>{try{return (room?.enemies||[]).find(e=>String(e.id)===id)||null;}catch(_){return null;}};
 const baseName=n=>String(n||'').replace(/^중간보스\s*·\s*/,'').replace(/\s+(후속 증원|증원|추격대)$/,'').replace(/\s+\d+$/,'').trim();// murder02·03 은 '… 잔향 3' 처럼 번호가 붙는다
 const kindOfPath=p=>{const s=String(p||'');if(!s||/^r409/.test(s)&&!/:u:/.test(s))return null;for(const id in KINDS)if(KINDS[id].test.test(s))return id;return null;};
@@ -97,6 +108,7 @@ function enemyKind(id,rows){if(memo.has(id))return memo.get(id);const e=enemyByI
   if(!k&&/\s우두머리$/.test(n)&&!HOLD_2D.has(n))k=BY_NAME.get(n.replace(/\s+우두머리$/,''))||null;}
  // 진짜 보스(e.boss)는 보스 표시한 항목만(다른 보스는 2D 그대로 — 뿌리의 문지기 R1312·탐식 R1315 는 각자 길).
  if(e.boss&&!BOSS_KINDS.has(k))k=null;
+ if(k&&inSamong()!==SAMONG_KINDS.has(k))k=null;// R1443: 사몽 방은 사몽 전용 종류만, 사몽 전용 종류는 사몽 방에서만
  memo.set(id,k||'');return k;}
 const isBody=c=>c?.kind==='image'&&!NOT_BODY.test(String(c.sourcePath||''));
 const now=()=>typeof time==='number'&&Number.isFinite(time)?time:performance.now()/1000;
@@ -239,7 +251,7 @@ function consume(r,commands){
  for(const c of commands){if(c?.kind!=='image'||c.owner?.kind!=='enemy'||c.owner.r350)continue;let id=String(c.owner.id||'');if(id.startsWith('r248:mob:'))id='enemy:'+id.slice(9);else if(!id.startsWith('enemy:'))continue; // R248 고유 몹 그림은 'r248:mob:<몹 id>' 소유로 그린다(ep1a09b 기억 운반거미)
   let b=byEnemy.get(id);if(!b)byEnemy.set(id,b={rows:[],owner:c.owner,alpha:0,order:-Infinity});b.rows.push(c);}
  const bodies=new Map();
- for(const [oid,b] of byEnemy){const kid=enemyKind(oid.slice(6),b.rows);if(!kid||!(window.__STORYWORLD_MOB_DIM_R1385__?.use?.('r1410',kid,(window.__STORYWORLD_MOB3D_ZONE_R1326__?.pick?.(on)??on))??true))continue;b.kid=kid;b.rows=b.rows.filter(isBody);if(!b.rows.length)continue;
+ for(const [oid,b] of byEnemy){const kid=enemyKind(oid.slice(6),b.rows);if(!kid||!(SAMONG_KINDS.has(kid)&&samongOn()||(window.__STORYWORLD_MOB_DIM_R1385__?.use?.('r1410',kid,(window.__STORYWORLD_MOB3D_ZONE_R1326__?.pick?.(on)??on))??true)))continue;b.kid=kid;b.rows=b.rows.filter(isBody);if(!b.rows.length)continue;
   {const ps=b.rows.map(c=>String(c.sourcePath||''));const sp=seenPaths[kid]||(seenPaths[kid]=[]);for(const q of ps)if(q&&!sp.includes(q)){sp.push(q);if(sp.length>12)sp.shift();}
    if(KINDS[kid].form&&!ps.some(q=>KINDS[kid].form.test(q)))continue;}
   for(const c of b.rows){b.alpha=Math.max(b.alpha,Number(c.style?.globalAlpha??1));const o=Number(c.order);if(Number.isFinite(o))b.order=Math.max(b.order,o);}

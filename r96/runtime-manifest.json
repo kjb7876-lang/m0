@@ -27303,6 +27303,31 @@
       "sha256": "427566c66fd826cf4a23c4f803ef5c634b838806d29deb05364b98344ad5784a"
     },
     {
+      "path": "assets/r1443/mb-dist04-first-comrade-shade.glb",
+      "bytes": 2157060,
+      "sha256": "b58887f0ed54f36296fe09a6ca0b562c590cc25ca842ad98db01ac4986fc11d1"
+    },
+    {
+      "path": "assets/r1443/mb-dist06-black-pillar.glb",
+      "bytes": 2584028,
+      "sha256": "5a312bec72fdf74e8e7cbcba080eb9cc89af1d879201f28f46d4f6b203f61e7d"
+    },
+    {
+      "path": "assets/r1443/mb-ep1a07-void-devourer.glb",
+      "bytes": 1428700,
+      "sha256": "417f0fb4b7ade3ba9be0e0ee5674d3733fb46209163db50909feb5cc4c8291ca"
+    },
+    {
+      "path": "assets/r1443/s06-03-enemy-command-entity.glb",
+      "bytes": 1685284,
+      "sha256": "f18e60222eb94a8e30fce8ee10b4b5c5f037142b97a1e24b413fba3f3baf8430"
+    },
+    {
+      "path": "assets/r1443/s06-18-enemy-command-craft.glb",
+      "bytes": 1525608,
+      "sha256": "b4f24a261740079117536ee17b0b53bf15073977aba2e67bfdff1824a30bb40e"
+    },
+    {
       "path": "assets/r151/death/gunner/death-e.webp",
       "bytes": 28338,
       "sha256": "71ab8118c52c8d03893ec7cead5e64e922ad034062d81ba612e63c2c92c0b554"
@@ -68779,8 +68804,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 36678,
-      "sha256": "bc4215b59fb4ee2aebd2c5de7cdc7153138968f5a4b0f352118a4a5cefef7b04"
+      "bytes": 38602,
+      "sha256": "fc962f73e2fccb4a57a6a267cd4fa9884381bcef683ceebc83668f0b20eb212e"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -69069,8 +69094,8 @@
     },
     {
       "path": "mob3d-master-r1396.js",
-      "bytes": 7565,
-      "sha256": "361e79cc9c5bafb6a7fde533ab4635785e691e7872a28f7b996115f4208f1dad"
+      "bytes": 7710,
+      "sha256": "7b64f8cf1c77aa5f0156e2dc6a3e05ab738053996483f3885493834148653f2c"
     },
     {
       "path": "mobile-bonus-r286.js",
@@ -70463,8 +70488,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 14092,
-  "totalBytes": 1891082371,
+  "fileCount": 14097,
+  "totalBytes": 1900465120,
   "webHTMLSha256": "23b70c7fdf99379aa3de6311e4ce912ed3373354fdceda8f12b1a4cb1bcefa90",
   "largest": [
     {
