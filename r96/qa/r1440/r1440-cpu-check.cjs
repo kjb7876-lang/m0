@@ -28,13 +28,15 @@ function env(opt={}){
   function maxHP(){return ${MAX};}
   var baseCalls=[];
   window.__STORYWORLD_HOSPITAL_WOUNDS_R53__=Object.freeze({admit(actual,source){baseCalls.push(actual);return ${opt.hospital?'actual*.2':'actual'};},statusRows(){return [];},clear(){} });
-  function hurt(damage,source){if(!(damage>0)||!Number.isFinite(damage))return 'ignored';let actual=damage;actual=window.__STORYWORLD_HOSPITAL_WOUNDS_R53__?.admit(actual,source)??actual;player.hp-=actual;if(player.hp<=0){player.hp=0;return 'dead';}return 'hit';}
+  var lastAdmit;function hurt(damage,source){if(!(damage>0)||!Number.isFinite(damage))return 'ignored';let actual=damage;actual=window.__STORYWORLD_HOSPITAL_WOUNDS_R53__?.admit(actual,source)??actual;lastAdmit=actual;player.hp-=actual;if(player.hp<=0){player.hp=0;return 'dead';}return 'hit';}
   function updateHUD(){}`,sb);
  if(src)vm.runInContext(src,sb);
  if(opt.twice&&src)vm.runInContext(src,sb);
  sb.API=sb.window.__STORYWORLD_HP_BAND_R1440__||{missing:true,BANDS:[{at:NaN,mult:NaN},{at:NaN,mult:NaN}],HIT_CAP:NaN,multAt:()=>NaN,enabled:()=>null,state:()=>null};
- sb.admit=(a,s)=>sb.window.__STORYWORLD_HOSPITAL_WOUNDS_R53__.admit(a,s);
- const H=vm.runInContext('hurt',sb);sb.doHurt=(d,s)=>H(d,s);
+ sb.rawAdmit=(a,s)=>sb.window.__STORYWORLD_HOSPITAL_WOUNDS_R53__.admit(a,s);
+ sb.doHurt=(d,s)=>vm.runInContext('hurt',sb)(d,s);
+ // 엔진 hurt 사슬을 지나 R53 admit 이 돌려준 손실(= 체력에서 빠지는 값)
+ sb.admit=(a,s)=>{vm.runInContext('lastAdmit=undefined',sb);const p=vm.runInContext('player',sb),h=p.hp;sb.doHurt(a,s);const v=vm.runInContext('lastAdmit',sb);vm.runInContext('player',sb).hp=h;return v===undefined?a:v;};
  sb.P=()=>vm.runInContext('player',sb);
  sb.base=()=>vm.runInContext('baseCalls',sb);
  sb.run=c=>vm.runInContext(c,sb);
@@ -79,7 +81,14 @@ const mob={id:'m1',kind:'melee'};
 // 예외: 강제 서사·각성 충격, 0·음수·NaN, 끄기
 {const g=env();ok('forcedStory source unchanged',g.admit(10,{forcedStory:true})===10);}
 {const g=env();ok('awakening-shock unchanged',g.admit(10,{kind:'awakening-shock'})===10);}
-{const g=env();ok('0/negative/NaN pass through unchanged',g.admit(0,mob)===0&&g.admit(-3,mob)===-3&&Number.isNaN(g.admit(NaN,mob)));}
+{const g=env();ok('0/negative/NaN pass through unchanged',g.rawAdmit(0,mob)===0&&g.rawAdmit(-3,mob)===-3&&Number.isNaN(g.rawAdmit(NaN,mob)));}
+// 회귀(r86 enemy-check·cold-check): hurt 밖에서 R53 admit API 를 직접 부르면(예산 나누기 단위 검사) 배율 없음
+{const g=env({hp:1000});ok('direct R53 admit API call outside hurt is unchanged',g.rawAdmit(100,mob)===100,g.rawAdmit(100,mob));}
+{const g=env({hp:1000,hospital:true});ok('direct R53 admit outside hurt: hospital 20% split unchanged',g.rawAdmit(100,mob)===20);}
+// 다른 오버레이가 R1440 뒤에 hurt 를 다시 감싸도(바깥) 적용
+{const g=env({hp:1000});g.run('{const b=hurt;hurt=function(d,s){return b.call(this,d,s);};}');const r=g.admit(1,mob);ok('later outer hurt wrapper still scaled',near(r,6.66),r);}
+// hurt 안에서 예외가 나도 깊이 표시가 남지 않음
+{const g=env({hp:1000});g.run('{const b=hurt;hurt=function(d,s){if(s&&s.boom)throw Error("boom");return b.call(this,d,s);};}');try{g.doHurt(1,{boom:true});}catch(_){}ok('after a throwing hurt call, direct admit stays unchanged',g.rawAdmit(10,mob)===10,g.rawAdmit(10,mob));}
 {const g=env({pref:{on:false}});ok('setting off → unchanged',g.admit(10,mob)===10);}
 {const g=env({pref:{on:false}});ok('setting off → API reports off',g.API.enabled()===false);}
 // 순서: R53 병원 상처(지연 몫) 등 안쪽 admit 은 바뀐 값을 받는다
