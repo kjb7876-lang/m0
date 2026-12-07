@@ -18,8 +18,8 @@ async function boot(){const ctx=await b.newContext({viewport:{width:640,height:3
  await p.goto(URL);await p.locator('#campaignNew54').click({timeout:240000});await p.locator('#slotConfirmR73').click();
  await p.waitForFunction(()=>started&&!loading,null,{timeout:240000});await skip(p);
  await p.evaluate(async()=>{await window.__STORYWORLD_CHEAT777__.activate('777');});await p.waitForFunction(()=>!loading,null,{timeout:90000});await skip(p);
- await p.evaluate(()=>{window.tot0=o=>Object.values(o.src).reduce((a,c)=>a+c,0);window.__R={};const PEND=new WeakMap();const bd=drawEnemy;drawEnemy=function(e,...a){const C=ctx&&ctx.commands,n0=C?C.length:0;const prev=e&&PEND.get(e);const r=bd.call(this,e,...a);try{if(C&&e)PEND.set(e,C.slice(n0));if(prev&&e&&e.hp>0){let best=null,ba=0;
-  for(const q of prev)if(q&&q.kind==='image'&&q.points&&q.owner?.kind==='enemy'){const P=q.points;const ar=Math.abs((P[1][0]-P[0][0])*(P[3][1]-P[0][1])-(P[1][1]-P[0][1])*(P[3][0]-P[0][0]));if(ar>ba){ba=ar;best=q;}}
+ await p.evaluate(()=>{window.tot0=o=>Object.values(o.src).reduce((a,c)=>a+c,0);window.__R={};const PEND=new WeakMap();const bd=drawEnemy;drawEnemy=function(e,...a){const C=ctx&&ctx.commands,n0=C?C.length:0;const prev=e&&PEND.get(e);const r=bd.call(this,e,...a);try{if(C&&e)PEND.set(e,{a:C,l:C.slice(n0)});if(prev&&e&&e.hp>0){let best=null,ba=0;
+  /* 바깥 감싸기(R974→R1377 post)가 나중에 빼거나 바꾼 명령까지 보려고 한 프레임 뒤 그 프레임 명령 목록에 남은 것만 */for(const q of prev.l)if(q&&prev.a.includes(q)&&q.kind==='image'&&q.points&&q.owner?.kind==='enemy'){const P=q.points;const ar=Math.abs((P[1][0]-P[0][0])*(P[3][1]-P[0][1])-(P[1][1]-P[0][1])*(P[3][0]-P[0][0]));if(ar>ba){ba=ar;best=q;}}
   if(best){const s=String(best.sourcePath||best.image?.src||'?').replace(/^r409:outline:enemy:u:/,'').replace(/^https?:\/\/[^/]+\/(m0\/)?/,'').replace(/:\d+,\d+,\d+,\d+.*$/,'');
    const o=__R[e.id]||(__R[e.id]={id:e.id,name:e.name,r380:null,src:{},first:[]});o.name=e.name;o.r380=e.r380Mob||o.r380;o.src[s]=(o.src[s]||0)+1;if(o.first.length<6)o.first.push(s);}}}catch(_){}return r;};});
  return p;}
