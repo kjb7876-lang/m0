@@ -316,7 +316,7 @@ ok(near(P.camDistance({x:0,y:0,z:0},{x:3,y:4,z:0}),5),'카메라 거리');
 // ⑨ 빌드 연결 5곳
 const html=fs.readFileSync(RT+'index.html','utf8');
 ok(html.split('<script src="./'+F+'"></script>').length===2,'스크립트 태그 1개');
-ok(html.includes('<script src="./mob3d-master-r1396.js"></script>\n<script src="./'+F+'"></script>\n'),'3D 몹 지정(R1396) 바로 뒤에 읽음(3D 오버레이 옆 — 무한생존 R1430 줄·맨 끝 묶음과 겹치지 않음)');
+ok(html.includes('<script src="./mob3d-master-r1396.js"></script>\n<script src="./draw-cache-r1397.js"></script>\n<script src="./'+F+'"></script>\n'),'3D 몹 지정(R1396)·그림 캐시(R1397) 바로 뒤에 읽음(R1397 의 "R1396 바로 뒤" 단언을 깨지 않음 — 무한생존 R1430 줄·맨 끝 묶음과 겹치지 않음)');
 ok(html.indexOf('"./'+F+'"')>html.indexOf('"./mob-3d-hf-r1410.js"')&&html.indexOf('"./'+F+'"')>html.indexOf('"./survival-michaela-ending-r1010.js"')&&html.indexOf('"./'+F+'"')<html.indexOf('<script src="./combat-r118.js"></script>'),'3D 몹 뒤·combat-r118 앞');
 // 엔진 연결은 읽을 때가 아니라 첫 화면 갱신 때(뒤에 읽히는 오버레이까지 다 감싼 다음 맨 바깥)
 {const raf=[];const eng={makeRoom(){},enterRegion(){},getRoom(){},tick(){}};const t=loadTower({extra:{...eng,requestAnimationFrame:f=>{raf.push(f);return 1;}}});
