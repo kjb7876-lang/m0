@@ -128,7 +128,7 @@ function choosePose(i,e,dead,t){
  if(Number.isFinite(i.hitAt)&&t-i.hitAt<i.actions.hit.clip.duration&&!(t-i.specialAt<i.actions.special?.clip.duration)&&!teleR1403(e))return 'hit';
  if(i.actions.special&&t-i.specialAt<i.actions.special.clip.duration)return 'special';
  if(e?.state==='attack'||(e?.attack&&Number.isFinite(e.attack.elapsed)))return 'attack';
- const mv=e&&(e.moving===true||Math.hypot(Number(e.moveDX)||0,Number(e.moveDY)||0)>1e-4)&&e.state!=='idle';
+ const mv=e&&((e.moving===true||Math.hypot(Number(e.moveDX)||0,Number(e.moveDY)||0)>1e-4)&&e.state!=='idle'||e.r1439Moving===true);/* R1439: 실제로 걷는데 상태가 idle 로 남은 몹도 걷기 클립 */
  return mv?'walk':'idle';
 }
 function animate(i,e,dead,t,alpha){
