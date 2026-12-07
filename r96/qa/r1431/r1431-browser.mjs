@@ -288,8 +288,10 @@ ok('⑭ 여섯 방의 구조가 모두 다름(기둥 배치 6종·기둥 수 4�
  ok('⑬ R2 → R1(3층): Dots glb 그림으로 돌아옴(아스트라 그림 0장)',s1b.room==='R1'&&s1b.skin===null&&PIECES.every(n=>m1[n]&&!/SW-TOWER-GPT/.test(m1[n].file)),{st:s1b,files:[...new Set(PIECES.map(n=>m1[n]&&m1[n].file))]});}
 // ── ⑮ Dots 탑 보스 3D(SW-TOWER02): 늘어남 검사를 통과하고 이름이 맞는 7종 — 탑 결투에서만 3D ──
 const OUT4b=process.env.OUT4||OUT+'v4/';try{fs.mkdirSync(OUT4b,{recursive:true});}catch(_){}
-const TWB=[['B02','대수문장 01'],['B03','대수문장 06'],['B05','EGO 강탈 악몽왕'],['B09','소환진 검은기둥'],['B11','초천사의 웃는 가면'],['B12','겨울숲 가시파수'],['B22','칩 제단 방화벽']],TWROWS=[];
-ok('⑮ 탑 명단에 Dots 탑 보스 7종(서사 순서 자리)',TWB.every(([,n])=>before.roster.includes(n)),TWB.map(([b,n])=>b+':'+(before.roster.indexOf(n)+1)));
+// 7분야 심사(12-07, 문턱 7.0): B09 소환진 검은기둥 6.5·B22 칩 제단 방화벽 6.3 미달 → 탑 전용 표 '2d'(명단에서 빠짐)
+const TWB=[['B02','대수문장 01'],['B03','대수문장 06'],['B05','EGO 강탈 악몽왕'],['B11','초천사의 웃는 가면'],['B12','겨울숲 가시파수']],TWROWS=[];
+ok('⑮ 심사 미달 2종(B09·B22)은 탑 명단에 없음',!before.roster.includes('소환진 검은기둥')&&!before.roster.includes('칩 제단 방화벽'),before.roster.length);
+ok('⑮ 탑 명단에 Dots 탑 보스 5종(서사 순서 자리)',TWB.every(([,n])=>before.roster.includes(n)),TWB.map(([b,n])=>b+':'+(before.roster.indexOf(n)+1)));
 for(const [bn,name] of TWB){const f=before.roster.indexOf(name)+1,kid='tw'+bn;if(!f)continue;
  const okE=await p.evaluate(async f=>await window.__STORYWORLD_TOWER_R1431__.enter({floor:f}),f);await p.waitForFunction(()=>!loading,null,{timeout:150000});await skip();
  await p.waitForFunction(()=>window.__STORYWORLD_TOWER_R1431__.inspect().room.source==='glb',null,{timeout:120000}).catch(()=>{});await skinWait();

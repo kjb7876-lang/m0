@@ -390,18 +390,21 @@ ok(near(P.camDistance({x:0,y:0,z:0},{x:3,y:4,z:0}),5),'카메라 거리');
   ['B11','SW-TOWER02-B11_SmilingSeraphMask.glb','44dd37cd4ca6b5ce83ca89f3c43e2141535b73c5cad55b2bc6e4402614bfd5fb','초천사의 웃는 가면','ep1a11'],
   ['B12','SW-TOWER02-B12_WinterthornWarden.glb','bbc5f97e5f9b8e746e8d4908ab12fc79f855044d5a42af5e35bff88a03f2c3f1','겨울숲 가시파수','ep1b06b'],
   ['B22','SW-TOWER02-B22_ChipFirewall.glb','4c0470bbb66c18f841058065a3fcba3d93df82ae4451aaac7b636183216823ff','칩 제단 방화벽','cult01']];
+ // 7분야 심사(12-07, 사용자 3D 문턱 7.0): B09 6.5·B22 6.3 미달 → 탑 전용 표에서 '2d'(명단·3D 결투에서 빠짐). 나머지 5종 7.0~7.4 통과.
+ const OFF=new Set(['B09','B22']),TWON=TW.filter(t=>!OFF.has(t[0]));
  const s1410=fs.readFileSync(CS+'mob-3d-hf-r1410.js','utf8'),s1396=fs.readFileSync(CS+'mob3d-master-r1396.js','utf8'),readme=fs.readFileSync(ROOT+'/r96/assets/r1431/README.md','utf8');let total=0;const files=[];
  for(const [b,file,sha,name,zone] of TW){const rel='assets/r1431/bosses/'+file,kid='tw'+b;ok(fs.existsSync(RT+rel),b+' GLB 있음 '+rel);const buf=fs.readFileSync(RT+rel);files.push(RT+rel);total+=buf.length;
   ok(crypto.createHash('sha256').update(buf).digest('hex')===sha,b+' SHA-256 = Dots DONE 메모(원본 그대로)');ok(buf.readUInt32LE(0)===0x46546c67&&buf.length<=4e6,b+' glb·4MB 이하');
   const j=JSON.parse(buf.slice(20,20+buf.readUInt32LE(12)).toString('utf8')),an=(j.animations||[]).map(a=>a.name);ok((j.skins||[]).length>=1,b+' 스킨');for(const re of [/^idle$/i,/^(walk|float|move)$/i,/^attack/i,/^hit$/i,/^death$/i])ok(an.some(a=>re.test(a)),b+' 클립 '+re);
-  ok(s1410.includes(kid+":['"+rel+"',/(?!)/,'"+name+"',true]"),b+' R1410 표: '+kid+' → '+name);ok(s1396.includes("'r1410:"+kid+"':'3d'"),b+' R1396 탑 전용 표');ok(readme.includes(file)&&readme.includes(sha),b+' 자산표(README)에 파일·SHA-256');
+  ok(s1410.includes(kid+":['"+rel+"',/(?!)/,'"+name+"',true]"),b+' R1410 표: '+kid+' → '+name);ok(s1396.includes("'r1410:"+kid+"':'"+(OFF.has(b)?'2d':'3d')+"'"),b+' R1396 탑 전용 표'+(OFF.has(b)?'(7분야 7.0 미달로 꺼둠 = 2d)':''));ok(readme.includes(file)&&readme.includes(sha),b+' 자산표(README)에 파일·SHA-256');
   ok(fs.readFileSync(ROOT+'/r96/runtime-manifest.json','utf8').includes(rel),b+' manifest');}
  ok(total<=25e6,'탑 보스 GLB 합계 25MB 이하 '+total);
  ok(/pick\(\/\^move\$\/i\)/.test(s1410),'R1410: Dots 탑 보스의 걷기 클립 이름 move 도 받음');
  ok(/const TOWER_ONLY=new Set\(\[/.test(s1410)&&TW.every(t=>new RegExp("TOWER_ONLY=new Set\\(\\[[^\\]]*'tw"+t[0]+"'").test(s1410))&&/TOWER_ONLY\.has\(k\)&&!inTower\(\)\)k=null/.test(s1410),'R1410: 탑 전용 종류는 탑 방 밖에서 고르지 않음');
  const out=cp.execFileSync(process.execPath,[path.join(ROOT,'r96','qa','r1339','stretch-check.mjs'),...files],{encoding:'utf8'});{const got=[...out.matchAll(/slab%=\s*([\d.]+)\s+p99\.9=([\d.]+)\s+gap=([\d.]+)/g)].map(m=>[+m[1],+m[2],+m[3]]);ok(got.length===TW.length&&got.every(g=>g[0]<=.6&&g[1]<=.05&&g[2]<=.02),'늘어남 검사 '+TW.length+'종 모두 기준 안(slab ≤ .6%·p99.9 ≤ .05·gap ≤ .02 — stretch-check.mjs 의 SLAB_MAX·P999_MAX·GAP_MAX) '+JSON.stringify(got));}
  // 판정: 탑 방에서만 3D(설정 꺼짐·legacy 포함), 탑 밖은 설정을 켜도 2D, GPU 대체면 2D, 기본 표는 그대로
- for(const [b] of TW){const kid='tw'+b;
+ for(const [b] of TW.filter(t=>OFF.has(t[0]))){const kid='tw'+b;const {D,M}=loadDim({extra:{towerR1431:true}});ok(D.decide('r1410',kid)==='2d'&&D.use('r1410',kid,true)===false&&M.towerTable()['r1410:'+kid]==='2d','심사 미달 꺼둠: 탑 방에서도 '+kid+' 2D');}
+ for(const [b] of TWON){const kid='tw'+b;
   {const {D,M}=loadDim({extra:{towerR1431:true}});ok(D.use('r1410',kid,false)===true&&D.decide('r1410',kid)==='3d','탑 방: '+kid+' 3D');ok(M.table()['r1410:'+kid]===undefined&&M.towerTable()['r1410:'+kid]==='3d','기본 표에는 없고 탑 전용 표에만 '+kid);}
   {const {D}=loadDim({webdriver:true,extra:{towerR1431:true}});ok(D.use('r1410',kid,false)===true,'탑 방 legacy: '+kid+' 3D');}
   {const {D}=loadDim({zone:'kair05',ls:{'storyworld.r1396.mob3d':'on'}});ok(D.use('r1410',kid,true)===false&&D.decide('r1410',kid)==='2d','탑 밖(설정 켬): '+kid+' 2D 그대로');}

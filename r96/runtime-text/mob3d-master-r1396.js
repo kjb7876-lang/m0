@@ -25,7 +25,8 @@ try{const m=/[?&]mob3d96=([01])\b/.exec(location.search);if(m){mode=m[1]==='1'?'
 const SUPERSEDE={'r1322c:judicialCore':'2d','r1329:violetAngel':'2d','r1322c:greatGatekeeper05':'2d','r1330:flameKnight':'2d'};// 기계재판 집행핵: r1410:execCore(G127 9.06). R1428: 보라검천사·대수문장 05 는 r1410 새 모델
 // R1431b(12-07): Dots 탑 보스 3D(SW-TOWER02) — 탑 보스방(room.towerR1431)에서만 3D. 기본 표(TABLE)에는 넣지 않아 원래 지역·설정 켬에서는 2D 그대로(게임 적용 심사 전).
 //  늘어남 검사(R1339 기준)를 통과하고 게임 보스 이름과 맞는 7종: 대수문장 01·06, EGO 강탈 악몽왕, 소환진 검은기둥, 초천사의 웃는 가면, 겨울숲 가시파수, 칩 제단 방화벽.
-const TOWER3D={'r1410:twB02':'3d','r1410:twB03':'3d','r1410:twB05':'3d','r1410:twB09':'3d','r1410:twB11':'3d','r1410:twB12':'3d','r1410:twB22':'3d'};
+//  7분야 심사(12-07, 3D 문턱 7.0): B09 소환진 검은기둥 6.5·B22 칩 제단 방화벽 6.3 미달 → '2d'(탑 명단에서 빠짐, GLB 는 다음 판 손질용으로 남김).
+const TOWER3D={'r1410:twB02':'3d','r1410:twB03':'3d','r1410:twB05':'3d','r1410:twB09':'2d','r1410:twB11':'3d','r1410:twB12':'3d','r1410:twB22':'2d'};
 const TABLE=Object.assign({},EXTRA,typeof base.table89==='function'?base.table89():{},SUPERSEDE);
 const HAS3D=new Set(Object.keys(TABLE).filter(k=>TABLE[k]==='3d').map(k=>k.split(':')[0]));
 const zone=()=>{try{return typeof room==='object'&&room?String(room.id||''):'';}catch(_){return '';}};
