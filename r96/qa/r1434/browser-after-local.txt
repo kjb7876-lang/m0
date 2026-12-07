@@ -1,0 +1,19 @@
+PASS ① 게임 들어가기 전(첫 화면)에 측정이 끝나 3단계로 맞춰짐 {"status":"applied","rec":3,"step":3,"started":false}
+PASS ① 측정에 걸린 시간 ≤ 3초 {"tookMs":1253,"afterTitleMs":1163}
+PASS ① 첫 화면에 결과 한 줄이 보임 "사양 측정: 성능 3단계(보통)로 시작합니다. 설정에서 바꿀 수 있어요."
+PASS ① 3단계 내용이 실제로 걸림(R1023 보통 단계) {"dpr":1,"tier":1}
+PASS ② 설정 › 간이설정 성능 단계 줄 안에 켜고 끄는 칸이 하나, 접힌 곳에 숨지 않고 바로 보임 {"checked":true,"text":"사양 측정: 성능 3단계(보통)로 시작합니다. 설정에서 바꿀 수 있어요. (Intel(R) UHD Graphics 620 · 계산 30ms · 메모리 8GB · 코어 4)","shown":true,"folded":false,"inPerfRow":"perf7RowR1043","n":1}
+PASS ② 끄면 PC 기본(5단계)으로 되돌림 {"step":5,"st":"off"}
+PASS ② 다시 켜면 다시 재서 3단계 {"step":3,"st":"applied"}
+PASS ③ 설정에서 6단계를 누르면 사람 선택으로 기록 {"step":6,"user":true}
+PASS ③ 새로 열어도 사람이 고른 6단계 그대로(측정이 덮지 않음) {"step":6,"st":"user","line":null}
+PASS ③ '다시 측정'을 누르면 측정값(3단계)을 다시 적용 {"step":3,"st":"applied"}
+PASS 넉넉한 PC: 아무것도 안 바꿈(선택 없음·5단계) + 첫 화면 한 줄 {"st":"default","chosen":null,"step":5,"line":"사양 측정: 기본 화질(5단계 PC급) 그대로 시작합니다."}
+PASS ④ 주입 없이 실제 측정이 3초 안에 끝나고 신호를 읽음 {"st":"applied","tookMs":1163,"g":{"cpuMs":22.7,"rafMs":33.3,"webgl2":true,"renderer":"ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)","software":true,"maxTexture":8192,"deviceMemory":16,"cores":4,"pixels":921600,"mobile":false}}
+PASS ④ 헤드리스(소프트웨어 그리기)는 1단계로 판정 {"rec":1,"step":1,"why":["계산 22.7ms","소프트웨어 그리기"]}
+INFO 실측 {"cpuMs":22.7,"rafMs":33.3,"renderer":"ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)","tookMs":1163,"canvases":8}
+PASS ⑤ 자동 검사 기본(주소 표시 없음)은 아무것도 안 바꿈 {"st":"automated","chosen":null,"step":5}
+PASS ⑥ 휴대폰 보통 사양: 자동 그대로 {"rec":"auto","step":"auto","st":"default","line":"사양 측정: 기본 화질(자동) 그대로 시작합니다."}
+PASS ⑥ 휴대폰 첫 화면 한 줄이 창 안에 들어옴 {"in":true,"w":602,"h":18}
+PASS ⑦ 페이지 오류 0 []
+R1434 browser PASS
