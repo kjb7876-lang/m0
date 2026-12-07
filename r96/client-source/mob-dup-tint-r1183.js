@@ -47,11 +47,13 @@ const baseName=e=>String(e&&e.name||'').replace(/^중간보스 · /,'').trim();
 function ruleFor(e,zone){if(!on||!e||e.boss)return null;const n=baseName(e),p=String(e.path||'');
  for(const r of RULES){if(!n.startsWith(r[0]))continue;if(r[1]&&!r[1].test(zone))continue;return r;}return null;}
 function srcOf(img){try{return String(img&&(img.currentSrc||img.src)||'');}catch(_){return '';}}
-function tintCall(c,rule,base,args){const img=args[0],src=srcOf(img);
+const WAIT=new WeakMap(),T=()=>typeof time==='number'?time:0;function waitBlank(e){if(!e||!e.samongR103||!(e.hp>0)||e.spawnState==='dead')return false;const t=T(),w0=WAIT.has(e)?WAIT.get(e):(WAIT.set(e,t),t);if(t-w0>2)return false;stats.waitBlank=(stats.waitBlank||0)+1;return true;}
+function tintCall(c,rule,base,args,e){const img=args[0],src=srcOf(img);
  // 몸 그림만: 이펙트 폴더는 건너뜀, 경로 조건이 있으면 그 그림만. 경로를 모르는 그림(캔버스 등)은 경로 조건이 없을 때만.
  const isBody=src?(!SKIP.test(src)&&(!rule[2]||rule[2].test(src))):!rule[2];
  if(!isBody)return base.apply(c,args);
- const art=ART[duOf(rule)];if(art&&src&&art[0].test(src)){const im=artImg(art[1]);if(im){stats.swapped++;const a2=args.slice();a2[0]=im;return base.apply(c,a2);}}
+ const art=ART[duOf(rule)];if(art&&src&&art[0].test(src)){const im=artImg(art[1]);if(im){stats.swapped++;const a2=args.slice();a2[0]=im;return base.apply(c,a2);}
+  /* R1444: DU 그림이 아직 안 읽힌 첫 2게임초는 다른 몹 그림(짝 몹의 몸)을 칠하지 않는다(사몽 몹만, 2초 지나면 예전대로 색조) */if(waitBlank(e))return;}
  const prev=c.filter;stats.draws++;try{c.filter=(prev&&prev!=='none'?prev+' ':'')+rule[3];return base.apply(c,args);}finally{c.filter=prev;}}
 // R1196: 다시 감싸기는 최대 MAX_WRAPS 번. 맨 바깥을 고집하는 R613 걷기(1초마다)와 서로 번갈아 감싸 사슬이 1시간에 수천 겹이 되어 스택이 넘쳤다.
 //  색조는 사슬 어디에 있어도 ctx.drawImage 를 바꿔 끼우므로 맨 바깥일 필요가 없다.
@@ -61,7 +63,7 @@ function wrap(){if(typeof drawEnemy!=='function'||drawEnemy.__r1183)return typeo
  const w=function(e,...a){if(active)return base.apply(this,[e,...a]);let rule=null;try{rule=ruleFor(e,zoneId());}catch(err){fail(err);}
   const c=rule&&typeof ctx!=='undefined'?ctx:null;if(!c||typeof c.drawImage!=='function')return base.apply(this,[e,...a]);
   const own=Object.prototype.hasOwnProperty.call(c,'drawImage'),d=c.drawImage;stats.tinted++;
-  try{c.drawImage=function(...args){try{return tintCall(c,rule,d,args);}catch(err){fail(err);return d.apply(c,args);}};}catch(err){fail(err);return base.apply(this,[e,...a]);}
+  try{c.drawImage=function(...args){try{return tintCall(c,rule,d,args,e);}catch(err){fail(err);return d.apply(c,args);}};}catch(err){fail(err);return base.apply(this,[e,...a]);}
   active=true;try{return base.apply(this,[e,...a]);}finally{active=false;try{if(own)c.drawImage=d;else delete c.drawImage;}catch(err){fail(err);}}};
  w.__r1183=true;try{drawEnemy=w;stats.wraps++;}catch(err){fail(err);}return true;}
 wrap();setInterval(()=>{try{wrap();}catch(err){fail(err);}},1500);
