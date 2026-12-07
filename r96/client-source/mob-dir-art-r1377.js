@@ -21,8 +21,8 @@ const srcOf=c=>String(c?.sourcePath||c?.image?.currentSrc||c?.image?.src||'');
 const Hq=c=>Math.abs(c.points[3][1]-c.points[0][1]);
 /* R1394 사몽 전용 그림: 사몽 몹(id 'sm103:')은 이야기 몹 틀(nativeId)을 이름만 바꿔 쓰므로, 표의 '@samong:<이름>' 이 있으면 nativeId·호스트 표보다 먼저 쓴다.
    이름 앞 '보스 · '·'중간보스 · ' 같은 등급 말과 뒤 ' · 짙은 형상' 은 떼고 찾는다. 사몽이 아닌 같은 nativeId(교단 c105-mid 등)는 그대로 */
-const SM_PRE=/^(?:보스격|보스|중간보스|준보스)\s*·\s*/,SM_SUF=/\s*·\s*짙은 형상$/;
-function smName(e){if(!String(e?.id||'').startsWith('sm103:'))return '';return String(e.name||'').replace(SM_PRE,'').replace(SM_SUF,'').trim();}
+const SM_PRE=/^(?:(?:보스격|보스|중간보스|준보스|출현 둥지)\s*·\s*)+/,SM_SUF=/\s*·\s*짙은 형상$/;
+function smName(e){if(!String(e?.id||'').startsWith('sm103:')&&!(typeof room!=='undefined'&&room?.survivalR600?.roster?.samongKey))return '';/* R1438: 무한생존 사몽 16장(R1006, 명단 samongKey)도 같은 이름이라 같은 새 그림 */return String(e.name||'').replace(SM_PRE,'').replace(SM_SUF,'').trim();}
 /* R1408 같은 지역 이름 맞춤: 같은 지역에서 엔진 id 와 몹 이름이 엇갈린다(보랏빛 알집지기 4 = dist01-sp1, 표는 dist01-sp2 / 재 나방 우두머리 = dist01-s1 / 뿌리 추적자 = a11-c1).
    id 표의 game 이 이름과 안 맞으면 버리기만 하던 것 → 그 지역('<id>@<지역>') full 표 가운데 game 줄기가 이름에 든 것(긴 이름 먼저). 다른 지역·game 없는 표로는 번지지 않는다 */
 let NIDX=null,NN=-1;

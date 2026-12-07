@@ -59,6 +59,37 @@ ok(vm.runInContext(`actor3(regionById.dist01.roster[2],'dist01:r61-summon:2',1,1
  const c2=W({'storyworld.r1377.dirArt':'{"on":false}'});vm.runInContext(`room={id:'dist01',enemies:[],survivalR600:{roster:{normal:[${mob('dist01-sp1','재 나방 1')}]}}};`,c2);c2.__tick();
  ok(vm.runInContext('__added.length',c2)===0,'off switch: nothing preloaded');}
 
+// ④ 무한생존 사몽 16장(R1006, 단계 id 'sm1006:') 몹·보스는 스토리 사몽과 같은 이름(얼굴 없는 남자의 박수·관람석의 시선·교주의 인장…)인데
+//    R1377 smName 이 몹 id 'sm103:'(스토리 사몽)만 보아 R1394 '@samong:<이름>' 새 그림을 못 쓰고 기증 몹 옛 그림(r92 M018 등)으로 나왔다.
+//    정상: 명단에 samongKey 가 있는 무한생존 사몽 방이면 이름으로 '@samong:' 표를 쓴다(보스 '교주의 인장' 포함).
+//    경계: 같은 이름이 일반 지역 몹이기도 한 '거짓천국 근위천사' 는 일반 무한생존 방(samongKey 없음)에서 '@samong:' 표를 쓰지 않는다.
+//    회귀: 스토리 사몽(id 'sm103:')은 그대로, 'sm103:' 아닌 스토리 몹도 그대로.
+{const SRC=rd('client-source/mob-dir-art-r1377.js');
+ const SH=(id,k,nn)=>({path:'assets/r1394/'+id+'/'+k+nn+'.webp',n:nn,feet:Array(nn).fill(488)});
+ const full=(id,game)=>({name:game,game,full:1,anyRef:1,idle:[],block:[],cell:512,foot:488,cx:256,vis:340,sheets:{walk_side:SH(id,'walk_side',6),atk_side:SH(id,'atk_side',6)}});
+ const table={'@samong:관람석의 시선':full('sm-gaze','관람석의 시선'),'@samong:교주의 인장':full('sm-seal','교주의 인장'),'@samong:거짓천국 근위천사':full('sm-angel','거짓천국 근위천사'),
+  'b03-g1@ep1b03':full('old-g1','관람석의 시선')};
+ function W(){const ivs=[];const c={Math,String,Number,Array,Object,JSON,Map,WeakMap,WeakSet,Set,isFinite,RegExp,Uint8ClampedArray,performance:{now:()=>0},setTimeout:f=>{f();return 1;},setInterval:f=>{ivs.push(f);return 1;},localStorage:{getItem:()=>null,setItem(){}}};c.window=c;vm.createContext(c);
+  vm.runInContext(`var time=0,room=null,player={x:0,y:0},ctx={commands:[]},__added=[];function addImage(p){__added.push(p);}function readyImage(p){return null;}`,c);
+  c.__STORYWORLD_MOB_DIR_ART_R1377_DATA__={enemies:table};vm.runInContext(SRC,c);c.__tick=()=>ivs.forEach(f=>f());return c;}
+ const mob=(id,nid,name,o)=>JSON.stringify({id,nativeId:nid,name,hp:10,maxHp:10,...(o||{})});
+ const c=W(),X=s=>vm.runInContext(s,c);
+ X(`room={id:'r600:ep1b03',enemies:[${mob('r600:ep1b03:3','b03-g1','관람석의 시선')}],survivalR600:{roster:{samongKey:'S-09',normal:[${mob('r600:t','b03-g1','관람석의 시선')}],boss:${mob('r600:b','mb-ep1b01','교주의 인장',{boss:true})}}}};`);c.__tick();
+ ok(X(`__added.some(p=>p.includes('sm-gaze/'))`)===true,'survival samong stage mob uses @samong art (관람석의 시선)');
+ ok(X(`__added.some(p=>p.includes('old-g1/'))`)===false,'survival samong stage mob does not fall back to donor table');
+ ok(X(`__added.some(p=>p.includes('sm-seal/'))`)===true,'survival samong stage boss uses @samong art (교주의 인장)');
+ ok(X(`__STORYWORLD_MOB_DIR_ART_R1377__.full(${mob('r600:ep1b03:3','b03-g1','보스 · 관람석의 시선')})`)===true,'prefixed name still maps in survival samong stage');
+ ok(X(`__STORYWORLD_MOB_DIR_ART_R1377__.full(${mob('r600:ep1b03:4','b05-p1','출현 둥지 · 관람석의 시선')})`)===true,'R1430 nest guard name (출현 둥지 · …) maps in survival samong stage');
+ const c2=W(),Y=s=>vm.runInContext(s,c2);
+ Y(`room={id:'r600:ep1a11',enemies:[${mob('r600:ep1a11:1','a11-x','거짓천국 근위천사')}],survivalR600:{roster:{normal:[]}}};`);c2.__tick();
+ ok(Y(`__added.some(p=>p.includes('sm-angel/'))`)===false,'normal survival stage (no samongKey) keeps non-samong art for shared name');
+ const c3=W(),Z=s=>vm.runInContext(s,c3);
+ Z(`room={id:'sz115-S09',enemies:[${mob('sm103:S-09:1','b03-g1','관람석의 시선')}]};`);c3.__tick();
+ ok(Z(`__added.some(p=>p.includes('sm-gaze/'))`)===true,'story samong (sm103:) unchanged');
+ const c4=W(),V=s=>vm.runInContext(s,c4);
+ V(`room={id:'ep1b03',enemies:[${mob('ep1b03:1','b03-g1','관람석의 시선')}]};`);c4.__tick();
+ ok(V(`__added.some(p=>p.includes('sm-gaze/'))`)===false&&V(`__added.some(p=>p.includes('old-g1/'))`)===true,'story region mob unchanged (donor table)');}
+
 // ③ 적 쪽 PXF 휘두르기 도트(pxf-28·extra-03·pxf-31·extra-10 'attack-active' — 68px 칸을 보간 없이 키운 픽셀 그림)가 모든 근접 몹 공격마다 나왔다
 //    (무한생존 72단계 전수: 몹 공격 있는 단계 대부분, 182프레임). 영웅 쪽은 R1027 이 칠한 시트로 바꿨고 적 쪽은 그대로였다.
 //    적 근접 적중은 R1340 칠한 타격(돌·출혈·작은 타격)이 실제 적중 때 나오므로 휘두르기 도트 한 겹만 숨긴다.
