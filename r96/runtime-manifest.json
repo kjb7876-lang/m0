@@ -26654,8 +26654,8 @@
     },
     {
       "path": "assets/r1428/blue-executor.glb",
-      "bytes": 1449196,
-      "sha256": "f9d94cbac4393540107f5ee24da8c7d676cedd1862343d7df0410f0af14cbe0f"
+      "bytes": 2227396,
+      "sha256": "ff17121e0791b21f551b8b376f7e76a4ce9423f9df0b5c353aabc9e046cf2d22"
     },
     {
       "path": "assets/r1428/kair-great-04.glb",
@@ -26669,23 +26669,28 @@
     },
     {
       "path": "assets/r1428/mb-dist01-violet-angel.glb",
-      "bytes": 2762492,
-      "sha256": "c32e76ea9f7afdb0728822e55c9c6909251b559f254d3aa6aaf528dd6cc236b6"
+      "bytes": 2778080,
+      "sha256": "8d9d5c37fb1f0d94075007375931e2ea57a60b80f87dcf90fbd68a0112b125ff"
+    },
+    {
+      "path": "assets/r1428/mb-ep1b07-flame-knight.glb",
+      "bytes": 1976092,
+      "sha256": "40dd5c7fc4cc80f5985de424ae43c9f0a56ec5104b76092751a326bed45365cb"
     },
     {
       "path": "assets/r1428/mb-kair04-rest-harvester.glb",
-      "bytes": 2214940,
-      "sha256": "62469be4b0aad024a07af098a94c265035f36fb00c2669364c0c17bcc8ad381a"
+      "bytes": 2272120,
+      "sha256": "20e841368e6ce0ee1c6afa1c54a6a9b909d9159cefaa66455f1c3ddf416dcb91"
     },
     {
       "path": "assets/r1428/mb-kair09-oblivion-gravekeeper.glb",
-      "bytes": 2109920,
-      "sha256": "ee14918cec21516c3f23e7269250855b70d41b343d26fc8587cffddda80538c2"
+      "bytes": 2176012,
+      "sha256": "0aacf6119c939a340a54173529105c66a4ebe319d061f98ddbb0530c20eb5c22"
     },
     {
       "path": "assets/r1428/mb-murder02-ledger-auditor.glb",
-      "bytes": 1906556,
-      "sha256": "9125347efe539f04c667b38ff482e313f1ce209701f8725d2390ac95f05269cc"
+      "bytes": 2100028,
+      "sha256": "47b4ba10ce6ea7e617804c554c44be4c69d40039808963e394d59ef28f55e53a"
     },
     {
       "path": "assets/r143/attack/gunner/attack-e.webp",
@@ -68689,8 +68694,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 36264,
-      "sha256": "a15325be73741ad75c49dd3e413631a46d9a63d9a025c827079355246b567f65"
+      "bytes": 36678,
+      "sha256": "bc4215b59fb4ee2aebd2c5de7cdc7153138968f5a4b0f352118a4a5cefef7b04"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -68974,8 +68979,8 @@
     },
     {
       "path": "mob3d-master-r1396.js",
-      "bytes": 6785,
-      "sha256": "351ba2fa59574626b5142517f1141c3035716c35e88a9f9ad3d698cfe3f00972"
+      "bytes": 6835,
+      "sha256": "87c0abdc32d91091f5819a6b344bc63de9f4250f0cfc652134f93278a474ad7b"
     },
     {
       "path": "mobile-bonus-r286.js",
@@ -70338,8 +70343,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 14067,
-  "totalBytes": 1882503436,
+  "fileCount": 14068,
+  "totalBytes": 1885590524,
   "webHTMLSha256": "002748b15677bd8a84529e3df06efb5def0e7f1ce84a8b7b973429157f0b32d4",
   "largest": [
     {

@@ -5,7 +5,7 @@
 import {chromium,URL as BASE} from '../r444/lib.mjs';
 let fail=0;const ok=(c,m)=>{console.log((c?'ok  ':'FAIL')+' '+m);if(!c)fail++;};
 const API='__STORYWORLD_MOB3D_R1410__';
-const CASES=[['kair06','대수문장 02','greatGatekeeper02'],['ep1b09','생체부트로더 연산핵','computeCore'],['last301','타락천사 기사','fallenKnight'],['cult03','이단의목사 한리안','hanLian'],['cult02','네트워크 합창체','networkChorus'],['cult03','이단의목사 백이온','baekion'],['cult04','교만의 사이보그 교주','cultLeader'],['cult06','기계재판 집행핵','execCore'],['dist01','보라검천사','violetAngel'],['kair04','휴식 수확관 · 과로의 수문장','restHarvester'],['kair07','대수문장 04','greatGatekeeper04'],['kair08','대수문장 05','greatGatekeeper05'],['kair09','망각 묘지기 · 삭제된 선택','oblivionGravekeeper'],['murder02','공실장부 당직감사','ledgerAuditor'],['murder03','파란불','blueExecutor'],['ep1b01','교만의 잔향 · 제72문','gate72']];
+const CASES=[['kair06','대수문장 02','greatGatekeeper02'],['ep1b09','생체부트로더 연산핵','computeCore'],['last301','타락천사 기사','fallenKnight'],['cult03','이단의목사 한리안','hanLian'],['cult02','네트워크 합창체','networkChorus'],['cult03','이단의목사 백이온','baekion'],['cult04','교만의 사이보그 교주','cultLeader'],['cult06','기계재판 집행핵','execCore'],['dist01','보라검천사','violetAngel'],['kair04','휴식 수확관 · 과로의 수문장','restHarvester'],['kair07','대수문장 04','greatGatekeeper04'],['kair08','대수문장 05','greatGatekeeper05'],['kair09','망각 묘지기 · 삭제된 선택','oblivionGravekeeper'],['murder02','공실장부 당직감사','ledgerAuditor'],['murder03','파란불','blueExecutor'],['ep1b01','교만의 잔향 · 제72문','gate72'],['ep1b07','호텔 화염기사','flameKnight']];
 const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 for(const mode of (process.env.MODES||'on,off').split(',')){
  const errs=[];const ctx=await b.newContext({viewport:{width:960,height:540},deviceScaleFactor:1});

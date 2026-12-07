@@ -13277,7 +13277,8 @@
     "assets/r1428/mb-kair09-oblivion-gravekeeper.glb",
     "assets/r1428/mb-murder02-ledger-auditor.glb",
     "assets/r1428/blue-executor.glb",
-    "assets/r1410/mb-ep1b01-gate72.glb"
+    "assets/r1410/mb-ep1b01-gate72.glb",
+    "assets/r1428/mb-ep1b07-flame-knight.glb"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -14352,5 +14353,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "2c75ee3919fbb36a93acee9ac768025fe7e5a99a213dc5ad4d4722f0991e9afc"
+  "runtimeManifestSHA256": "a5c5b21146534da6cef02961b8d485790637a4e6159030421a41307a7f27bc83"
 }
