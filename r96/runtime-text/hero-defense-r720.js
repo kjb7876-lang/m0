@@ -160,7 +160,7 @@ const SV=()=>window.__STORYWORLD_SURVIVAL_R600__;
 const MPX=()=>window.__STORYWORLD_SURVIVAL_COOP_R1149__;
 const multi=()=>G(()=>MPX().active()===true,false),guest=()=>multi()&&G(()=>MPX().role(),null)==='guest',me=()=>G(()=>MPX().selfId(),'')||'';
 const cap=()=>{if(!multi())return MAX.slots;const l=G(()=>MPX().deployLimit(),0);return l==null?MAX.slots:Math.max(0,l|0);};
-const here=()=>on&&(!multi()||cap()>0)&&G(()=>SV().here()===true,false);
+const here=()=>on&&(!multi()||cap()>0)&&G(()=>SV().here()===true,false)&&!G(()=>room.survivalR600.duelR1430===true,false);/* R1430: 포탈 일기토 방에는 배치 영웅이 따라가지 않는다(본진에 남음) */
 const wal=new Map();let mpRes={},mode='',gpose=[],gkey='',gresN=null;/* 방장: 손님 지갑·명령 결과 / 손님: 받은 자세·바뀜 표식 */
 const mpRoster=()=>{const a=G(()=>MPX().roster(),[]);return Array.isArray(a)?a.filter(p=>p&&p.id):[];};
 const mains=()=>mpRoster().map(p=>p.hero).filter(Boolean);
@@ -288,7 +288,7 @@ function formFx(id,rec,st0){if(!isForm(id)||!(st0>=0)||!rec||!Array.isArray(rec.
  for(const k of FORM_FX[id]){const f=G(()=>window[k].process,null);if(typeof f!=='function')continue;try{n+=+f(part)||0;}catch(e){fail(e);}}
  rec.commands.splice(st0,rec.commands.length-st0,...part);stats.formFx=(stats.formFx||0)+1;return n;}
 // ── 행동(창·검사 공용) ──
-function give(n,owner){if(!here()||guest())return false;ensure();const w=owner?walOf(owner):st;if(!w)return false;w.crystals=Math.max(0,w.crystals+(+n||0));return true;}
+function give(n,owner){if(!here()||guest())return false;ensure();const w=owner?walOf(owner):st;if(!w)return false;w.crystals=Math.max(0,w.crystals+(+n||0));if(!owner&&multi())for(const o of wal.values())o.crystals=Math.max(0,o.crystals+(+n||0));/* R1430: 주인을 안 정한 보상(둥지·사냥터·일기토)은 처치 보상처럼 방 사람 모두 같은 양 */return true;}
 // R1149b 방장: 한 사람(owner)의 배치 명령을 규칙대로 돌린다. 결과는 mpRes 에 적어 그 손님 화면에 알린다.
 function mpApply(owner,op,arg,pos){if(!here()||guest())return {ok:false,why:'off'};ensure();const w=walOf(owner),e=env();if(!w||!e)return {ok:false,why:'off'};
  const i=mpOwn(st,owner),tmp={crystals:w.crystals,owned:w.owned,main:w.main,slots:st.slots},none={ok:false,why:'none'};let r;
@@ -447,7 +447,7 @@ try{window.addEventListener('keydown',ev=>{try{if(!on||!ev)return;const k=String
 try{window.addEventListener('click',ev=>{try{if(!on||!ev||!panelOn())return;if(!ev.target?.closest?.('#r720Panel h2')){S7.taps=0;return;}
   const t=ms();if(!within(S7.tapAt,t))S7.taps=0;S7.taps++;S7.tapAt=t;if(S7.taps>=7){S7.taps=0;S7.tapAt=NaN;secret();}}catch(e){fail(e);}},true);}catch(e){fail(e);}
 const copy=()=>({crystals:st.crystals,main:st.main||G(()=>player.hero,null),owned:{...(st.main?st.owned:{[G(()=>player.hero,'')]:true})},slots:st.slots.map(s=>({...s}))});
-window.__STORYWORLD_HERO_DEFENSE_R720__=Object.freeze({revision:REV,enabled:()=>on,open,close,toggle,buy,placeHere,moveHere,upgrade,remove,replace,swapTo,qaGive:give,/* 그 영웅이 지금 이 판에 있는가(조종 영웅이거나 배치된 영웅) — 영웅별 덧씌우기가 '다른 몸을 그리는 차례'를 가릴 때 쓴다 */has:id=>{if(!here())return false;const m=cur.length?realP:P();return !!id&&((m&&(m.hero===id||idOf(m)===id))||st.slots.some(s=>s.hero===id||baseOf(s.hero)===id));},/* R720-4: 영웅 전용 덧씌우기의 '다음 틱에 이어지는 기술'(회오리 날리기·폭발 예약 등)을 그 영웅의 몸으로 돌린다. 그 영웅이 배치 영웅이면 그 몸을 player 로 끼워 fn 을, 아니면(조종 영웅이거나 없음) 그대로 fn 을 부른다.
+window.__STORYWORLD_HERO_DEFENSE_R720__=Object.freeze({revision:REV,enabled:()=>on,open,close,toggle,buy,placeHere,moveHere,upgrade,remove,replace,swapTo,qaGive:give,give,/* R1430: 본진 간이 계산용 — 배치 영웅 화력 합(영웅 공격력 1 기준 초당 배수) */dpsMul:()=>{let v=0;for(const x of st.slots){const ss=slotStats(x);if(ss&&ss.interval>0)v+=ss.dmgMul/ss.interval;}return v;},/* 그 영웅이 지금 이 판에 있는가(조종 영웅이거나 배치된 영웅) — 영웅별 덧씌우기가 '다른 몸을 그리는 차례'를 가릴 때 쓴다 */has:id=>{if(!here())return false;const m=cur.length?realP:P();return !!id&&((m&&(m.hero===id||idOf(m)===id))||st.slots.some(s=>s.hero===id||baseOf(s.hero)===id));},/* R720-4: 영웅 전용 덧씌우기의 '다음 틱에 이어지는 기술'(회오리 날리기·폭발 예약 등)을 그 영웅의 몸으로 돌린다. 그 영웅이 배치 영웅이면 그 몸을 player 로 끼워 fn 을, 아니면(조종 영웅이거나 없음) 그대로 fn 을 부른다.
    배치 영웅은 조종 영웅과 같은 영웅일 수 없으므로(교대 규칙) 영웅 전용 파일의 상태는 한 몸 것뿐이다. */asHero:(id,fn)=>{if(typeof fn!=='function')return undefined;if(!on||cur.length||!here())return fn();const m=P();if(!m||m.r720Ally||m.hero===id)return fn();const i=st.slots.findIndex(s=>s&&baseOf(s.hero)===id),a=i>=0?allies[i]:null;if(a&&a.body&&validAlly(a)&&a.body.hero===id)return as(a,fn);return fn();},/* R1148b: 이어지는 기술의 주인 몸 — 조종 영웅이거나 판에 있는 배치 몸이면 참 */alive:o=>!!o&&((!cur.length&&o===P()&&!o.r720Ally)||(o===realP&&cur.length>0)||allies.some(a=>a&&a.body===o&&validAlly(a))),
  /* R1148b: owner 몸으로 fn 을 돌린다. 조종 영웅이면 그대로, 배치 몸이면 그 몸을 player 로 끼워서, 둘 다 아니면 부르지 않고 undefined */
  asOwner:(o,fn)=>{if(typeof fn!=='function'||!o)return undefined;if(o===player)return fn();const m=cur.length?realP:P();
