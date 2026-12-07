@@ -41,7 +41,7 @@
 //  · 미검증: 실제 GPU·실기기 모바일·자연 플레이, R1430 포탈과의 실제 왕복(그 오버레이가 아직 없음), 1인칭(미구현). 헤드리스 소프트웨어 렌더 검사만(r96/qa/r1431).
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_TOWER_R1431__)return;
-const REV='R1431-tower-3d-6';
+const REV='R1431-tower-3d-7';
 const SPEC=Object.freeze({size:24,grid:4,wallT:.4,wallH:6,railH:1,daisR:6,daisH:.15,duel:16,pillarH:6,pillarR:.6,steleH:1.6,doorW:2,doorH:2.35});
 const NEAR=1.5,FADE_SPAN=2,HERO_FX_PUSH=1,TRAIL_N=3,TRAIL_ALPHA=Object.freeze([.28,.18,.09]),AIR_BIAS=.75,GROUND_Y=.055,HOST_LAYER=2,FLOOR_LAYER=1,FLOOR_ORDER=.5;
 const GLB_URL='assets/r1431/SW-TOWER01_room_assembled.glb',LAYOUT_URL='assets/r1431/SW-TOWER01_layout.json',ATLAS_URL=v=>'assets/r1431/SW-TOWER01_atlas_'+v+'.png';
@@ -57,8 +57,22 @@ const ROOMS=Object.freeze([
  {id:'R4',floors:[31,40],name:'기계 회랑 · 카이로스 기계 회랑·중앙 제어',glb:null,layout:null,atlas:null,tint:[1.12,.82,.78],temp:true,skin:skinUrls('R4')},
  {id:'R5',floors:[41,50],name:'사몽 · 서막 원형 광장·꿈 유리',glb:null,layout:null,atlas:null,tint:[.94,.82,1.2],temp:true,skin:skinUrls('R5')},
  {id:'R6',floors:[51,60],name:'교단 · 교단 지역·마지막 결전',glb:null,layout:null,atlas:null,tint:[1.22,1.22,1.16],temp:true,skin:skinUrls('R6')}
-].map(r=>Object.freeze({...r,floors:Object.freeze(r.floors),tint:Object.freeze(r.tint)})));
-const roomOf=f=>{const n=Math.floor(+f);return ROOMS[Math.floor(((fin(n)&&n>=1?n:1)-1)/10)%ROOMS.length];};
+].map(r=>Object.freeze({...r,family:r.id,variant:1,floors:Object.freeze(r.floors),tint:Object.freeze(r.tint)})));
+// 방 변주(2026-12-07 아스트라 SW-ASTRA4 ③ 탑 방 변주 12종 — **후보**, 7분야 심사 전·최종 아트 아님. 적용 안내: "V2 는 61~120층, V3 는 121~180층 시안, T1~T6 순으로 10개 층씩").
+//  한 규칙: 60층 한 바퀴(LAP)마다 변주가 바뀐다 — 1~60층 = 기본(R1~R6), 61~120층 = V2, 121~180층 = V3, 181층부터 다시 기본(180층 주기).
+//  변주 방은 같은 계열(family)의 모양·충돌·꾸밈을 빌리고 그림(바닥·벽·기둥/문틀·결투단 4칸)과 구조 표(STRUCT — 기둥·결투단 모양)만 다르다. 북벽 4 m 판은 벽 칸을 그대로 반복한다(북벽 부조 그림은 납품에 없음).
+//  결투단 칸은 가운데 무늬 한 장(문자반·팔각 테·겹고리)이라 지름 12 m 단 전체에 한 번만 입힌다(daisOnce). 그림을 한 장이라도 못 읽으면 그 계열의 임시 색조판(R1 계열은 Dots 아틀라스 B·C)으로 떨어진다.
+//  예전의 '보스 명단 주기마다 아틀라스 A→B→C'는 이 규칙으로 합쳤다: 아틀라스 글자 = 변주 번호('ABC'[변주−1]) — 변주 그림을 못 읽었을 때의 대체판·임시판 색에만 쓰인다.
+const LAP=60,VARIANT_SLOTS=Object.freeze(['floor','wall','pillar','dais']);
+const variantOf=f=>{const n=Math.floor(+f);return Math.floor(((fin(n)&&n>=1?n:1)-1)/LAP)%3+1;};
+const varUrls=id=>Object.freeze(Object.fromEntries(VARIANT_SLOTS.map(k=>[k,'assets/r1431/SW-ASTRA4_'+id+'_'+k+'.webp'])));
+const VARIANT_NOTE=Object.freeze({R1V2:'재 덮인 뿌리 문',R1V3:'핏빛 뿌리 꽃',R2V2:'정전 병동',R2V3:'물 고인 병동',R3V2:'식은 연회',R3V3:'뒤집힌 무도회장',R4V2:'멈춘 시계 심장',R4V3:'냉각 회랑',R5V2:'거울 미로의 심장',R5V3:'물 위의 교실',R6V2:'신경 성가대',R6V3:'흰 수술 제단'});
+// 바닥 한 장의 크기(m). 기본 4 m. 무늬가 큰 판(흑백 대리석·먹색 실금)은 8 m 에 한 장 — 4 m 로 깔면 무늬가 너무 잘게 되풀이돼 전투가 묻힌다(콘셉트 그림의 무늬 크기에 맞춤)
+const VARIANT_FLOOR_M=Object.freeze({R3V3:8,R6V3:8});
+const VARIANTS=Object.freeze(ROOMS.flatMap(r=>[2,3].map(v=>{const id=r.id+'V'+v;return Object.freeze({...r,id,family:r.id,variant:v,floors:Object.freeze([r.floors[0]+LAP*(v-1),r.floors[1]+LAP*(v-1)]),note:VARIANT_NOTE[id],temp:true,skin:varUrls(id),daisOnce:true,floorM:VARIANT_FLOOR_M[id]||4});})));
+const ALL_ROOMS=Object.freeze([...ROOMS,...VARIANTS]);
+const famOf=id=>{const m=/^R[1-6]/.exec(String(id||''));return m?m[0]:'R1';};
+const roomOf=f=>{const n=Math.floor(+f),k=fin(n)&&n>=1?n:1,base=ROOMS[Math.floor((k-1)/10)%ROOMS.length],v=variantOf(k);return v===1?base:VARIANTS.find(q=>q.family===base.id&&q.variant===v)||base;};
 const skinOf=room=>(room&&room.skin)||null;
 const assetsOf=room=>{const own=!!(room&&room.glb&&room.layout),src=own?room:ROOMS[0];return {glb:src.glb,layout:src.layout,atlas:src.atlas,borrowed:!own};};
 // glb 조각의 게임 속 역할: 게임 카메라는 남동(+x+z)에서 본다 → 동쪽 6 m 벽은 남쪽 난간(W04) 모양으로 바꾸고 남동 기둥은 그루터기로 낮춘다(안 그러면 영웅을 가린다).
@@ -79,8 +93,12 @@ function skinUV(slot,p,n){const x=p[0],y=p[1],z=p[2],ax=Math.abs(n[0]),ay=Math.a
 const SKIN_GAIN=fz({R2:fz({floor:1,wall:1.8,pillar:1.2,dais:1,north:1.6}),R3:fz({floor:1.5,wall:2,pillar:1.6,dais:1.5,north:2}),R4:fz({floor:1.5,wall:2,pillar:1.6,dais:1.4,north:2.1}),
  R5:fz({floor:1.5,wall:1.7,pillar:1.6,dais:1.4,north:1.8}),R6:fz({floor:.6,wall:1.4,pillar:1.5,dais:.55,north:.9})});
 // 주기(A·B·C): 방 그림은 그대로 두고 색만 — B 는 살짝 붉게, C 는 노출을 낮추고 먹·종이빛
+// 변주 방 그림 밝기 배율(같은 기준: 헤드리스 방 구역 평균 55 이상·거의 검은 화소 40% 이하). 북벽은 벽 칸을 쓴다(north = 북벽 판에 곱하는 값).
+const VAR_GAIN=fz({R1V2:fz({floor:1.5,wall:2,pillar:1.6,dais:1.5,north:2}),R1V3:fz({floor:1.5,wall:2,pillar:1.6,dais:1.5,north:2}),R2V2:fz({floor:1,wall:1.6,pillar:1.2,dais:1,north:1.5}),R2V3:fz({floor:1.1,wall:1.6,pillar:1.2,dais:1,north:1.5}),
+ R3V2:fz({floor:1.5,wall:2,pillar:1.6,dais:1.5,north:2}),R3V3:fz({floor:.9,wall:1.9,pillar:1.6,dais:1.3,north:1.9}),R4V2:fz({floor:1.5,wall:2,pillar:1.6,dais:1.4,north:2}),R4V3:fz({floor:1.5,wall:2,pillar:1.6,dais:1.4,north:2}),
+ R5V2:fz({floor:1.5,wall:1.7,pillar:1.6,dais:1.4,north:1.8}),R5V3:fz({floor:1.5,wall:1.9,pillar:1.6,dais:1.4,north:1.9}),R6V2:fz({floor:.9,wall:1.3,pillar:1.3,dais:.7,north:1.1}),R6V3:fz({floor:.5,wall:.75,pillar:1.3,dais:.42,north:.7})});
 const SKIN_CYCLE=fz({A:fz({gain:1,tint:fz([1,1,1])}),B:fz({gain:1,tint:fz([1.06,.96,.96])}),C:fz({gain:.8,tint:fz([1,.84,.62])})});
-function skinColor(id,slot,atlas){const g=SKIN_GAIN[id],c=SKIN_CYCLE[atlas]||SKIN_CYCLE.A;if(!g||!fin(g[slot]))return null;return [g[slot]*c.gain*c.tint[0],g[slot]*c.gain*c.tint[1],g[slot]*c.gain*c.tint[2]];}
+function skinColor(id,slot,atlas){const g=SKIN_GAIN[id]||VAR_GAIN[id],c=VAR_GAIN[id]?SKIN_CYCLE.A:SKIN_CYCLE[atlas]||SKIN_CYCLE.A;/* 변주 방은 자기 그림이 곧 변주라 색 배율을 더 얹지 않는다 */if(!g||!fin(g[slot]))return null;return [g[slot]*c.gain*c.tint[0],g[slot]*c.gain*c.tint[1],g[slot]*c.gain*c.tint[2]];}
 // 임시판(상자 방) 색 배율
 /* 임시판 돌결 그림(밝은 회색 바탕 #e2e2e2 = 선형 .76 + 줄눈·얼룩)을 곱해도 단색일 때와 같은 밝기가 되게 하는 배율 */const PH_MAP_GAIN=2.15;
 const PH_GAIN=fz({A:fz({floor:1.6,wall:2.5}),B:fz({floor:1.7,wall:2.6}),C:fz({floor:.5,wall:.6})});
@@ -137,7 +155,22 @@ const STRUCT=fz({
  R4:fz({pillars:fz([PL(-9.6,-8.9,6,.38),PL(-9.6,-4.5,6,.38),PL(-9.6,0,6,.38),PL(-9.6,4.5,6,.38),PL(-9.6,8.9,6,.38),PL(-4.8,-9.6,6,.38),PL(4.8,-9.6,6,.38),PL(9.6,-9.6,6,.38)]),dais:fz({sides:6,rim:'teeth',rot:0}),features:fz([FT('lamp',-7.2,-9),FT('lamp',-9,-6.7)])}),
  R5:fz({pillars:fz([PL(-3.3,-9.2,1.3,.4),PL(3.3,-9.2,1.3,.4),PL(-3.3,9.2,1.3,.4),PL(3.3,9.2,1.3,.4),PL(-9.2,-3.3,1.3,.4),PL(-9.2,3.3,1.3,.4),PL(9.2,-3.3,1.3,.4),PL(9.2,3.3,1.3,.4)]),dais:fz({sides:48,rim:'double',rot:0}),features:fz([FT('shard',-6.6,-9),FT('shard',-9,-6.6)])}),
  R6:fz({pillars:fz([PL(-3.4,-9.5,6,.55),PL(3.4,-9.5,6,.55),PL(-9.5,-3.4,6,.55),PL(-9.5,3.4,6,.55)]),dais:fz({sides:7,rim:'band',rot:Math.PI/2}),features:fz([FT('brazier',-6.4,-9),FT('brazier',-9,-6.4)])})});
-const structOf=id=>STRUCT[id]||STRUCT.R1;
+// 변주 방 구조(SW-ASTRA4 제작 목록의 판 설명을 따름 — 기둥 수·결투단 모양). 적지 않은 것은 그 계열 그대로. 카메라 쪽(동·남)에 서는 기둥은 그루터기 높이로 낮춘다(영웅을 가리지 않게).
+const STRUCT_VAR=fz({
+ R1V2:fz({pillars:fz([PL(-9.45,-8.85),PL(9.45,-8.85),PL(-9.45,8.85,2.6),PL(9.45,8.85,1.2)]),dais:fz({sides:8,rim:'none',rot:Math.PI/8})}),/* 부러진 기둥 2 + 온전한 2, 팔각 단 */
+ R1V3:fz({pillars:fz([PL(-9.45,-8.85,6,.6),PL(-3.4,-9.4,6,.6),PL(3.4,-9.4,6,.6),PL(9.45,-8.85,6,.6),PL(-9.4,-2.2,6,.6),PL(-9.4,3.4,6,.6)]),dais:fz({sides:48,rim:'double',rot:0})}),/* 벽 따라 기둥 6, 뿌리 고리 2겹 */
+ R2V2:fz({pillars:fz([PL(-9.45,-8.85,6,.42),PL(9.45,-8.85,6,.42),PL(-9.4,-3,6,.42),PL(-9.4,3,6,.42)]),dais:fz({sides:4,rim:'band',rot:0})}),/* 굳은 링거대 기둥 4, 네모 단 */
+ R2V3:fz({pillars:fz([PL(-9.45,-8.85,6,.5),PL(9.45,-8.85,6,.5)]),dais:fz({sides:48,rim:'double',rot:0})}),/* 물 위 타일 섬(겹고리) */
+ R3V2:fz({dais:fz({sides:48,rim:'band',rot:0})}),/* 원형 식탁 자리 */
+ R3V3:fz({pillars:fz([PL(-9.45,-8.85,6,.7),PL(9.45,-8.85,6,.7),PL(-9.45,8.85,6,.7),PL(9.45,8.85,1.2,.7)]),dais:fz({sides:48,rim:'double',rot:0})}),/* 거꾸로 박힌 샹들리에 기둥 4, 겹고리 */
+ R4V2:fz({dais:fz({sides:48,rim:'band',rot:0})}),/* 멈춘 문자반 */
+ R4V3:fz({dais:fz({sides:8,rim:'band',rot:Math.PI/8})}),/* 팔각 격자 단 */
+ R5V2:fz({dais:fz({sides:48,rim:'double',rot:0})}),
+ R5V3:fz({dais:fz({sides:4,rim:'step',rot:0})}),/* 네모 단 */
+ R6V2:fz({dais:fz({sides:48,rim:'band',rot:0})}),/* 원형 단 */
+ R6V3:fz({pillars:fz([PL(-9.5,-3.4,6,.55),PL(-9.5,1.6,6,.55),PL(-9.5,6.6,6,.55),PL(9.5,-8.85,6,.55),PL(9.5,-3,1.3,.55),PL(9.5,3,1.3,.55)]),dais:fz({sides:4,rim:'band',rot:0})})});/* 서·동 벽에 기둥 3개씩(동쪽 가운데·남쪽은 낮게) */
+const structCache=new Map();
+const structOf=id=>{const key=String(id||'R1');let st=structCache.get(key);if(!st){const base=STRUCT[famOf(key)]||STRUCT.R1,v=STRUCT_VAR[key];st=STRUCT[key]||(v?fz({pillars:v.pillars||base.pillars,dais:v.dais||base.dais,features:v.features||base.features}):base);structCache.set(key,st);}return st;};
 const featuresOf=id=>structOf(id).features;
 // 납품 충돌 상자에서 기둥(P01_*)만 그 방 구조의 기둥으로 바꾸고 구조물 상자를 더한다(벽·문·비석은 그대로)
 function structBoxes(id,boxes){const st=structOf(id),out=(boxes||[]).filter(b=>!/^P01/.test(String(b.name)));
@@ -219,13 +252,14 @@ const DECOR_SETS=fz({
  R5:'N shard -8.6|N chain -6|N shard -3.6|N emblem 0|N shard 4|N chain 6.5|N shard 9|W shard -6|W chain -2|W shard 2.5|W chain 4.6|W shard 8.4|W shard 10.2',
  R6:'N statue -8|N banner -5.2|N brazier -2.7|N brazier 2.7|N banner 5.2|N statue 8|W banner -6.5|W sconce -2.5|W statue 1.5|W sconce 4.3|W banner 8.3|W brazier 10.3'});
 const WALL_FACE=11.57;
-function decorOf(id){const set=DECOR_SETS[id]||DECOR_SETS.R1;return set.split('|').map(row=>{const [side,kind,u]=row.split(' '),k=DECOR_KINDS[kind],v=+u,n=side==='N';
+function decorOf(id){const set=DECOR_SETS[famOf(id)]||DECOR_SETS.R1;return set.split('|').map(row=>{const [side,kind,u]=row.split(' '),k=DECOR_KINDS[kind],v=+u,n=side==='N';
   return {kind,side,u:v,y:k.y,h:k.h,x:n?v:-(WALL_FACE-k.d/2),z:n?-(WALL_FACE-k.d/2):v,w:n?k.w:k.d,d:n?k.d:k.w,collide:false,temp:true};});}
 const cycleOf=(f,N)=>{const n=Math.floor(+N)||0;if(n<=0)return 0;return Math.floor((Math.max(1,Math.floor(+f)||1)-1)/n);};
 const bossIndexOf=(f,N)=>{const n=Math.floor(+N)||0;if(n<=0)return 0;return (Math.max(1,Math.floor(+f)||1)-1)%n;};
 // 주기 k: 체력 ×1.35^k(주기 20 부터는 ×1.15 씩), 피해 ×1.18^k
 function scaleOf(k){k=Math.max(0,Math.floor(+k)||0);return {hp:Math.pow(1.35,Math.min(k,20))*Math.pow(1.15,Math.max(0,k-20)),dmg:Math.pow(1.18,k)};}
-const atlasOf=k=>'ABC'[(Math.max(0,Math.floor(+k)||0))%3];
+const atlasOf=k=>'ABC'[(Math.max(0,Math.floor(+k)||0))%3];/* k = 변주 번호−1(60층 한 바퀴마다 — 보스 명단 주기가 아님) */
+const atlasAt=f=>atlasOf(variantOf(f)-1);
 const exactName=n=>String(n||'').replace(/^중간보스\s*·\s*/,'').replace(/\s+(후속 증원|증원|추격대)$/,'').trim();
 const baseName=n=>exactName(n).replace(/\s+\d+$/,'').trim();
 // 탑 명단: 지역(서사 순서)마다 보스·중간보스 중 3D 표가 '3d' 인 것. names: 'tag:kid' → 게임 이름, table: 'tag:kid' → '3d'|'2d'
@@ -281,9 +315,9 @@ function stoneTex(T){if(R.phTex)return R.phTex;try{const t=canvasTex(T,256,256,(
    g.strokeStyle='rgba(0,0,0,.35)';g.lineWidth=1;for(let k=0;k<7;k++){let x=rnd()*w,y=rnd()*w;g.beginPath();g.moveTo(x,y);for(let i=0;i<5;i++){x+=(rnd()-.5)*26;y+=(rnd()-.2)*20;g.lineTo(x,y);}g.stroke();}});
   t.wrapS=t.wrapT=T.RepeatWrapping;t.needsUpdate=true;R.phTex=t;return t;}catch(e){fail(e);return null;}}
 // 조각 하나의 그림 칸·방 기준 그림 좌표(임시판 상자·방 구조 조각용 — glb 조각의 skinPrep 과 같은 좌표)
-function slotPrep(T,m,slot,floor,flatUV){try{m.updateMatrix();const geo=m.geometry,pos=geo.attributes.position,nor=geo.attributes.normal;if(!pos||!nor)return;const uv=new Float32Array(pos.count*2),v=new T.Vector3(),nm=new T.Matrix3().getNormalMatrix(m.matrix),p=[0,0,0],n=[0,1,0];
-  for(let i=0;i<pos.count;i++){v.fromBufferAttribute(pos,i).applyMatrix4(m.matrix);p[0]=v.x;p[1]=v.y;p[2]=v.z;v.fromBufferAttribute(nor,i).applyMatrix3(nm).normalize();n[0]=v.x;n[1]=v.y;n[2]=v.z;const q=skinUV(slot,p,n);uv[i*2]=q[0];uv[i*2+1]=q[1];}
-  const a=new T.BufferAttribute(uv,2);m.userData.r1431Slot=slot;m.userData.r1431Floor=!!floor;m.userData.uvSkin=a;
+function slotPrep(T,m,slot,floor,flatUV){try{m.updateMatrix();const geo=m.geometry,pos=geo.attributes.position,nor=geo.attributes.normal;if(!pos||!nor)return;const uv=new Float32Array(pos.count*2),alt=slot==='north'?new Float32Array(pos.count*2):null,v=new T.Vector3(),nm=new T.Matrix3().getNormalMatrix(m.matrix),p=[0,0,0],n=[0,1,0];
+  for(let i=0;i<pos.count;i++){v.fromBufferAttribute(pos,i).applyMatrix4(m.matrix);p[0]=v.x;p[1]=v.y;p[2]=v.z;v.fromBufferAttribute(nor,i).applyMatrix3(nm).normalize();n[0]=v.x;n[1]=v.y;n[2]=v.z;const q=skinUV(slot,p,n);uv[i*2]=q[0];uv[i*2+1]=q[1];if(alt){const w=skinUV('wall',p,n);alt[i*2]=w[0];alt[i*2+1]=w[1];}}
+  const a=new T.BufferAttribute(uv,2);m.userData.r1431Slot=slot;m.userData.r1431Floor=!!floor;m.userData.uvSkin=a;if(alt)m.userData.uvSkinWall=new T.BufferAttribute(alt,2);
   if(flatUV){const b=new Float32Array(pos.count*2);for(let i=0;i<pos.count;i++){b[i*2]=flatUV[0];b[i*2+1]=flatUV[1];}m.userData.uvBase=new T.BufferAttribute(b,2);}else m.userData.uvBase=a;
   geo.setAttribute('uv',m.userData.uvBase);m.userData.matBase=m.material;}catch(e){fail(e);}}
 // 결투단 모양·테두리 조각(방 기준 좌표). sides 각형 단(32 미만일 때만 새로), rim: band 띠 · step 두 단 · teeth 띠+꼭짓점 이 · double 겹고리
@@ -373,9 +407,9 @@ function applyStruct(r){if(R.source!=='glb'||!R.glbRoot||R.r!==r)return;const id
 function rebuildPlaceholder(r){if(R.source!=='placeholder'||!R.group||R.r!==r)return;try{disposeRoomMeshes();const g=buildPlaceholder(r);retint(R.atlas);for(const o of [...g.children])R.group.add(o);}catch(e){fail(e);}}
 // ───────── 아스트라 방 그림(R2~R6) ─────────
 // glb 조각마다 방 기준 좌표로 그림 좌표를 한 번 만들어 둔다(원래 아틀라스 좌표는 uvBase 로 남긴다 — R1·실패 때 되돌림)
-function skinPrep(T,o,nm,v){try{const geo=o.geometry,pos=geo.attributes.position,nor=geo.attributes.normal;if(!pos||!nor||!geo.attributes.uv)return;const slot=skinSlot(o.name),uv=new Float32Array(pos.count*2),p=[0,0,0],n=[0,1,0];
-  for(let i=0;i<pos.count;i++){v.fromBufferAttribute(pos,i).applyMatrix4(o.matrixWorld);p[0]=v.x;p[1]=v.y;p[2]=v.z;v.fromBufferAttribute(nor,i).applyMatrix3(nm).normalize();n[0]=v.x;n[1]=v.y;n[2]=v.z;const q=skinUV(slot,p,n);uv[i*2]=q[0];uv[i*2+1]=q[1];}
-  o.userData.r1431Slot=slot;o.userData.uvBase=geo.attributes.uv;o.userData.uvSkin=new T.BufferAttribute(uv,2);}catch(e){fail(e);}}
+function skinPrep(T,o,nm,v){try{const geo=o.geometry,pos=geo.attributes.position,nor=geo.attributes.normal;if(!pos||!nor||!geo.attributes.uv)return;const slot=skinSlot(o.name),uv=new Float32Array(pos.count*2),alt=slot==='north'?new Float32Array(pos.count*2):null,p=[0,0,0],n=[0,1,0];/* alt: 북벽 부조 그림이 없는 변주 방은 북벽 판에 벽 칸을 반복한다 */
+  for(let i=0;i<pos.count;i++){v.fromBufferAttribute(pos,i).applyMatrix4(o.matrixWorld);p[0]=v.x;p[1]=v.y;p[2]=v.z;v.fromBufferAttribute(nor,i).applyMatrix3(nm).normalize();n[0]=v.x;n[1]=v.y;n[2]=v.z;const q=skinUV(slot,p,n);uv[i*2]=q[0];uv[i*2+1]=q[1];if(alt){const w=skinUV('wall',p,n);alt[i*2]=w[0];alt[i*2+1]=w[1];}}
+  o.userData.r1431Slot=slot;o.userData.uvBase=geo.attributes.uv;o.userData.uvSkin=new T.BufferAttribute(uv,2);if(alt)o.userData.uvSkinWall=new T.BufferAttribute(alt,2);}catch(e){fail(e);}}
 const SK={id:null,pending:null,failed:null,token:0,mats:null,tex:null};
 function skinDispose(){if(SK.mats)for(const k of Object.keys(SK.mats))try{SK.mats[k].dispose();}catch(_){}if(SK.tex)for(const t of SK.tex)try{t.dispose();}catch(_){}SK.mats=null;SK.tex=null;SK.id=null;}
 // 방 그림을 걷고 원래 재질·그림 좌표로(R1 로 넘어갈 때·다른 방 그림으로 바꿀 때)
@@ -386,13 +420,15 @@ function applySkin(r){if(!skinRoot()||R.r!==r)return;const room=roomOf(S?S.floor
  if(SK.id===want&&!SK.pending){skinTint();return;}if(want&&(SK.pending===want||SK.failed===want))return;
  skinClear();if(!want)return;const T=r.T,token=SK.token,root=skinRoot();SK.pending=want;
  const one=u=>new Promise((res,rej)=>{try{new T.TextureLoader().load(u,res,undefined,()=>rej(Error('방 그림 읽기 실패 '+u)));}catch(e){rej(e);}});
- Promise.allSettled(SKIN_SLOTS.map(k=>one(urls[k]))).then(rs=>{const texs=rs.filter(q=>q.status==='fulfilled').map(q=>q.value),drop=()=>{for(const t of texs)try{t.dispose();}catch(_){}};
+ const slots=SKIN_SLOTS.filter(k=>typeof urls[k]==='string');
+ Promise.allSettled(slots.map(k=>one(urls[k]))).then(rs=>{const texs=rs.filter(q=>q.status==='fulfilled').map(q=>q.value),drop=()=>{for(const t of texs)try{t.dispose();}catch(_){}};
   if(token!==SK.token||R.r!==r||skinRoot()!==root||roomOf(S?S.floor:1).id!==want){drop();return;}
-  SK.pending=null;if(texs.length!==SKIN_SLOTS.length){/* 한 장이라도 못 읽음 → 전부 버리고 임시 색조판 그대로 */drop();SK.failed=want;stats.skinFail=(stats.skinFail||0)+1;return;}
+  SK.pending=null;if(texs.length!==slots.length){/* 한 장이라도 못 읽음 → 전부 버리고 임시 색조판 그대로 */drop();SK.failed=want;stats.skinFail=(stats.skinFail||0)+1;return;}
   let aniso=1;try{aniso=Math.min(4,r.renderer.capabilities.getMaxAnisotropy()||1);}catch(_){}
-  const M={};SKIN_SLOTS.forEach((k,i)=>{const t=texs[i];t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=aniso;t.needsUpdate=true;
+  const M={};slots.forEach((k,i)=>{const t=texs[i];if(k==='dais'&&room.daisOnce){t.repeat.set(.5,.5);t.offset.set(.5,.5);}else if(k==='floor'&&room.floorM>4)t.repeat.set(4/room.floorM,4/room.floorM);/* 가운데 무늬 한 장을 지름 12 m 단 전체에 한 번 */t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=aniso;t.needsUpdate=true;
    const m=new T.MeshBasicMaterial({map:t,vertexColors:true,side:T.DoubleSide});if(k==='floor'||k==='dais'){m.transparent=true;m.opacity=1;m.depthWrite=true;}m.userData.r1431=true;m.userData.r1431Skin=want;M[k]=m;});
-  root.traverse(o=>{if(!o.isMesh||!o.userData.r1431Slot||!o.userData.uvSkin)return;const k=o.userData.r1431Floor&&o.userData.r1431Slot!=='dais'?'floor':o.userData.r1431Slot;o.material=M[k];o.geometry.setAttribute('uv',o.userData.uvSkin);});
+  const northAlt=!M.north&&!!M.wall;if(northAlt){const m=new T.MeshBasicMaterial({map:M.wall.map,vertexColors:true,side:T.DoubleSide});m.userData.r1431=true;m.userData.r1431Skin=want;M.north=m;}/* 북벽 부조 그림이 없으면 벽 칸을 북벽 판에 반복(밝기 배율만 따로) */
+  root.traverse(o=>{if(!o.isMesh||!o.userData.r1431Slot||!o.userData.uvSkin)return;const k=o.userData.r1431Floor&&o.userData.r1431Slot!=='dais'?'floor':o.userData.r1431Slot;o.material=M[k];o.geometry.setAttribute('uv',northAlt&&k==='north'&&o.userData.uvSkinWall?o.userData.uvSkinWall:o.userData.uvSkin);});
   SK.mats=M;SK.tex=texs;SK.id=want;skinTint();}).catch(fail);}
 function applyAtlasGlb(r){if(R.source!=='glb'||!R.glbBase)return;const T=r.T,want=R.atlas,st=assetState;tintGlb();
  if(want==='A'||!st||typeof st.urls.atlas!=='function'){setGlbMap(R.glbBase);if(R.glbAtlas){R.glbAtlas.dispose();R.glbAtlas=null;}return;}
@@ -400,11 +436,11 @@ function applyAtlasGlb(r){if(R.source!=='glb'||!R.glbBase)return;const T=r.T,wan
   const old=R.glbAtlas;R.glbAtlas=tex;setGlbMap(tex);if(old)old.dispose();},undefined,()=>{setGlbMap(R.glbBase);/* 변주 그림을 못 읽으면 바탕(A) 그대로 */});}
 function disposeRoomMeshes(){SK.token++;SK.pending=null;SK.failed=null;skinDispose();if(!R.group)return;const kids=[...R.group.children];for(const o of kids){if(o===R.extra)continue;/* 빛·꾸밈은 방 그림이 바뀌어도 남는다(dropExtras 가 치움) */R.group.remove(o);releaseTree(o);}if(R.mats){for(const k of Object.keys(R.mats))try{R.mats[k].dispose();}catch(_){}}R.mats=null;R.leaves=[];R.stele=null;R.glbRoot=null;R.structMeshes=[];R.structHidden=[];R.structId=null;if(R.glbBase){try{R.glbBase.dispose();}catch(_){}R.glbBase=null;}if(R.glbAtlas){try{R.glbAtlas.dispose();}catch(_){}R.glbAtlas=null;}}
 function ensureRoom(r){if(R.r===r&&R.group&&R.group.parent===r.scene)return;if(R.group)dropRoom();
- R.r=r;R.glbTried=false;R.atlas=atlasOf(S?S.cycle:0);R.theme=roomOf(S?S.floor:1).id;const g=buildPlaceholder(r);retint(R.atlas);const c=stage.exploration.towerR1431.centre;g.position.set(c.x,0,c.y);R.group=g;r.scene.add(g);R.doorAngle=0;loadGlb(r);if(!assetState||!assetState.glb)applySkin(r);}
+ R.r=r;R.glbTried=false;R.atlas=atlasAt(S?S.floor:1);R.theme=roomOf(S?S.floor:1).id;const g=buildPlaceholder(r);retint(R.atlas);const c=stage.exploration.towerR1431.centre;g.position.set(c.x,0,c.y);R.group=g;r.scene.add(g);R.doorAngle=0;loadGlb(r);if(!assetState||!assetState.glb)applySkin(r);}
 function dropRoom(){try{dropExtras();if(R.group){R.group.removeFromParent();disposeRoomMeshes();}if(R.steleTex){R.steleTex.dispose();R.steleTex=null;}if(R.phTex){R.phTex.dispose();R.phTex=null;}}catch(e){fail(e);}R.group=null;R.r=null;R.source='none';R.meshes=0;R.swapped=0;}
 function placeRoom(){if(!R.group||!stage)return;const t=stage.exploration.towerR1431,c=t.centre;if(R.group.position.x!==c.x||R.group.position.z!==c.y)R.group.position.set(c.x,0,c.y);
  const text=String(S?S.floor:1);if(text!==R.steleText)steleDraw(text);
- const at=atlasOf(S?S.cycle:0),th=roomOf(S?S.floor:1).id;if(at!==R.atlas||th!==R.theme){const sw=at!==R.atlas;if(th!==R.theme)SK.failed=null;const thSw=th!==R.theme;R.theme=th;if(R.source==='glb'){R.atlas=at;if(sw)applyAtlasGlb(R.r);else tintGlb();applyStruct(R.r);applySkin(R.r);}else{R.atlas=at;if(thSw)rebuildPlaceholder(R.r);else retint(at);applySkin(R.r);}}
+ const at=atlasAt(S?S.floor:1),th=roomOf(S?S.floor:1).id;if(at!==R.atlas||th!==R.theme){const sw=at!==R.atlas;if(th!==R.theme)SK.failed=null;const thSw=th!==R.theme;R.theme=th;if(R.source==='glb'){R.atlas=at;if(sw)applyAtlasGlb(R.r);else tintGlb();applyStruct(R.r);applySkin(R.r);}else{R.atlas=at;if(thSw)rebuildPlaceholder(R.r);else retint(at);applySkin(R.r);}}
  if(R.extraKey!==extraKeyNow())buildExtras();
  // 봉인문: 열리면 문짝이 방 안쪽(남)으로 105° 돌아간다(문 뒤 계단과 겹치지 않고 카메라에서 열린 것이 보인다)
  R.doorTarget=t.doorOpen?1.83:0;if(R.doorAngle!==R.doorTarget){const d=R.doorTarget-R.doorAngle,stp=.07;R.doorAngle=Math.abs(d)<=stp?R.doorTarget:R.doorAngle+Math.sign(d)*stp;for(const q of R.leaves)q.rotation.y=(q.userData.hinge||1)*R.doorAngle;}
@@ -432,12 +468,14 @@ const floorTex=(T,seed)=>canvasTex(T,1024,1024,(g,w)=>{const rnd=rng(seed),m=w/2
 // 먹 번짐: 가운데는 맑고 벽 쪽으로 갈수록 짙어진다(+ 얼룩 몇 점) → 방 가운데는 밝게, 가장자리만 어둡게 남는다
 const inkTex=(T,seed)=>canvasTex(T,256,256,(g,w)=>{const rnd=rng(seed^0x9e37),c=w/2;g.clearRect(0,0,w,w);const q=g.createRadialGradient(c,c,c*.56,c,c,c*1.38);q.addColorStop(0,'rgba(255,255,255,0)');q.addColorStop(.5,'rgba(255,255,255,.5)');q.addColorStop(1,'rgba(255,255,255,1)');g.fillStyle=q;g.fillRect(0,0,w,w);
  for(let k=0;k<14;k++){const a=rnd()*Math.PI*2,r=(.76+rnd()*.2)*c,x=c+Math.cos(a)*r,y=c+Math.sin(a)*r,s=(.06+rnd()*.1)*w,b=g.createRadialGradient(x,y,0,x,y,s);b.addColorStop(0,'rgba(255,255,255,.55)');b.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=b;g.fillRect(x-s,y-s,2*s,2*s);}});
-const extraKeyNow=()=>R.theme+'|'+R.atlas+'|'+R.source;
+// 꾸밈·빛의 차림 글자: 방 그림(아스트라)이 붙은 방은 늘 A 차림 — B·C 차림(붉은 금·낮은 빛)은 Dots 아틀라스 B·C·임시판 색에 맞춘 것이라 그 대체판에서만 쓴다
+const styleNow=()=>SK.id&&SK.id===R.theme?'A':R.atlas;
+const extraKeyNow=()=>R.theme+'|'+styleNow()+'|'+R.source;
 function dropExtras(){try{if(R.extra){R.extra.removeFromParent();releaseTree(R.extra);}}catch(e){fail(e);}R.extra=null;R.extraKey='';R.doorFx=null;R.doorMats=[];R.flick=[];R.decorN=0;R.decorKinds=[];R.glow=0;R.featN=0;}
 // 문 자리(방 기준 z): Dots 방은 납품 배치도의 D02, 임시판은 북벽 가운데
 function doorZ(){const ps=R.source==='glb'&&assetState&&assetState.layout&&assetState.layout.assembled&&assetState.layout.assembled.portals;if(Array.isArray(ps))for(const q of ps)if(q&&/D02/.test(String(q.id))&&Array.isArray(q.translation)&&fin(+q.translation[2]))return +q.translation[2];return -(SPEC.size/2-SPEC.wallT/2);}
 const THEME_FX=fz({R1:fz({flame:[1,.66,.26],cloth:0x5a2026,metal:0x8a90a0}),R2:fz({flame:[.72,.95,1],cloth:0x2c4a4c,metal:0x9fb4b6}),R3:fz({flame:[1,.7,.3],cloth:0x7a2a22,metal:0xb08a48}),R4:fz({flame:[1,.5,.34],cloth:0x4a2c28,metal:0x8c6a5a}),R5:fz({flame:[.78,.66,1],cloth:0x3a2c5a,metal:0x9a8cc0}),R6:fz({flame:[1,.86,.6],cloth:0xd8d2c4,metal:0x2a2a30})});
-function buildExtras(){const r=R.r;if(!r||!R.group)return;dropExtras();try{const T=r.T,at=R.atlas,th=R.theme,fxc=THEME_FX[th]||THEME_FX.R1,seed=(+th.slice(1)||1)*7919,g=new T.Group();g.name='r1431-tower-extra';g.userData.r1431='room-extra';g.userData.r1055Skip=true;g.userData.tempR1431=true;
+function buildExtras(){const r=R.r;if(!r||!R.group)return;dropExtras();try{const T=r.T,at=styleNow(),th=R.theme,fam=famOf(th),fxc=THEME_FX[fam]||THEME_FX.R1,seed=(+fam.slice(1)||1)*7919+(roomOf(S?S.floor:1).variant-1)*104729,g=new T.Group();g.name='r1431-tower-extra';g.userData.r1431='room-extra';g.userData.r1055Skip=true;g.userData.tempR1431=true;
  const glow=glowTex(T),col=columnTex(T),lines=floorTex(T,seed),ink=inkTex(T,seed),C=h=>new T.Color(h),base=ATLAS_TINT[at]||ATLAS_TINT.A,trim=ATLAS_TRIM[at]||ATLAS_TRIM.A,ph=PH_GAIN[at]||PH_GAIN.A;
  const basic=o=>{const m=new T.MeshBasicMaterial(o);m.userData.r1431=true;return m;};
  const put=(parent,geo,mat,role,layer,order,name,kind)=>{const m=new T.Mesh(geo,mat);m.name='r1431:'+name;mark(m,role);m.userData.tempR1431=true;if(kind)m.userData.decorKind=kind;m.layers.set(layer);m.renderOrder=order;parent.add(m);return m;};
@@ -731,10 +769,10 @@ function qaProbe(){const r=host();if(!r||!here())return null;const P=r.projectio
 // 검사용: 지금 층 보스를 엔진 처치 길(killEnemy)로 바로 잡는다 — 초당 6% 체력 상한(무한생존 것)을 이 한 번만 푼다. 실제 플레이는 상한 그대로.
 function qaClear(){if(!here()||!S.boss)return false;const e=S.boss;try{const v=+e.hp;Object.defineProperty(e,'hp',{configurable:true,enumerable:true,writable:true,value:0});killEnemy(e);return e.deadRecorded===true;}catch(err){fail(err);return false;}}
 function state(){return {active:!!(S&&S.active),floor:S?S.floor:0,cycle:S?S.cycle:0,phase:S?S.phase:'idle',boss:stage&&stage.towerInfoR1431?stage.towerInfoR1431.entry.name:null,bossKey:stage&&stage.towerInfoR1431?stage.towerInfoR1431.entry.key:null,zone:stage?stage.id:null,
- room:roomOf(S?S.floor:1).id,skin:SK.id,roomTemp:roomOf(S?S.floor:1).temp||R.source!=='glb',wing:!!wingApi,doorOpen:!!(stage&&stage.exploration.towerR1431.doorOpen),mode:stage&&stage.tower2dR1431===true?'2d':'3d',atlas:atlasOf(S?S.cycle:0),n:rosterCache?rosterCache.length:0,best:S?S.best:0,here:here()};}
+ room:roomOf(S?S.floor:1).id,skin:SK.id,roomTemp:roomOf(S?S.floor:1).temp||R.source!=='glb',wing:!!wingApi,doorOpen:!!(stage&&stage.exploration.towerR1431.doorOpen),mode:stage&&stage.tower2dR1431===true?'2d':'3d',atlas:atlasAt(S?S.floor:1),family:roomOf(S?S.floor:1).family,variant:roomOf(S?S.floor:1).variant,n:rosterCache?rosterCache.length:0,best:S?S.best:0,here:here()};}
 function inspect(){return {revision:REV,stats:{...stats},errors:stats.errors,lastError,room:{source:R.source,meshes:R.meshes,struct:{id:R.source==='glb'?R.structId:R.theme,pillars:structOf(R.theme).pillars.length,dais:structOf(R.theme).dais.sides+'/'+structOf(R.theme).dais.rim,meshes:R.structMeshes.length,hidden:R.structHidden.length,features:R.featN},steleText:R.steleText,doorAngle:R.doorAngle,atlas:R.atlas,theme:R.theme,viewHidden:R.viewHidden,swapped:R.swapped,temp:R.source!=='glb'||roomOf(S?S.floor:1).temp,skin:{id:SK.id,pending:SK.pending,failed:SK.failed,want:skinOf(roomOf(S?S.floor:1))?roomOf(S?S.floor:1).id:null},decor:{count:R.decorN,kinds:[...R.decorKinds],theme:R.theme,temp:true},doorFx:{present:!!R.doorFx,visible:!!(R.doorFx&&R.doorFx.visible),glow:R.glow},light:{pool:!!R.extra,gain:R.source==='glb'?GLB_GAIN[R.atlas]:PH_GAIN[R.atlas]}},fx:{...FX.st,on:FX.on},
  released:{...released,pending:pending.length},boss3d:bossGroups().some(g=>g.visible),cam:{...CAM,zoom:{factor:S&&S.big?1:TOWER_ZOOM,big:!!(S&&S.big),top:BIG.top,bar:BIG.bar,top1:BIG.top1,shift:BIG.shift||0,measures:BIG.n,applied:Z.raw!==null,raw:Z.raw}},installed,assets:assetState?{glb:assetState.glb,layout:!!assetState.layout}:null};}
-window.__STORYWORLD_TOWER_R1431__=Object.freeze({revision:REV,enter,advance,exit,state,inspect,qaBossTop:()=>{try{return measureBig(true);}catch(e){return null;}},unlocked,wing:()=>({registered:wingReg,inside:!!wingApi}),rooms:()=>ROOMS.map(r=>({id:r.id,floors:[...r.floors],name:r.name,temp:r.temp,skin:!!r.skin})),roster:()=>roster().map(r=>({...r})),here,qaProbe,qaClear,
+window.__STORYWORLD_TOWER_R1431__=Object.freeze({revision:REV,enter,advance,exit,state,inspect,qaBossTop:()=>{try{return measureBig(true);}catch(e){return null;}},unlocked,wing:()=>({registered:wingReg,inside:!!wingApi}),rooms:()=>ALL_ROOMS.map(r=>({id:r.id,family:r.family,variant:r.variant,floors:[...r.floors],name:r.name,note:r.note||null,temp:r.temp,skin:!!r.skin})),roster:()=>roster().map(r=>({...r})),here,qaProbe,qaClear,
  qaForce2d:v=>{force2d=!!v;evalMode();return force2d;},setCamera:o=>{if(o&&typeof o==='object'){if('distance'in o)CAM.distance=o.distance==null?null:+o.distance;if(fin(+o.near))CAM.near=+o.near;if(fin(+o.span)&&+o.span>0)CAM.span=+o.span;}return {...CAM};},setFx:v=>{FX.on=!!v;if(!FX.on)clearFx();return FX.on;},
- pure:Object.freeze({bigShift,BIG_SHIFT_MAX,STRUCT,structOf,featuresOf,structBoxes,bigBoss,phTone,ROOMS,roomOf,assetsOf,skinOf,skinSlot,skinUV,skinColor,SKIN_GAIN,SKIN_CYCLE,SKIN_SLOTS,viewRole,GLB_GAIN,PH_GAIN,GRADE,LIGHT,TOWER_ZOOM,TRANSITION,zoomIn,poolAt,doorGlow,decorOf,DECOR_KINDS,SPEC,NEAR,FADE_SPAN,TRAIL_N,TRAIL_ALPHA,ATLAS_TINT,modules,collisionOf,collisionFromLayout,buildLayout,doorTrigger,nearFade,camDistance,heroFxOffset,classify,uvOf,planeOf,groundQuad,velAngle,projectileRoll,cycleOf,bossIndexOf,scaleOf,atlasOf,rosterOf,releaseTree,dropCommand,exactName,baseName})});
+ pure:Object.freeze({bigShift,BIG_SHIFT_MAX,STRUCT,structOf,featuresOf,structBoxes,bigBoss,phTone,ROOMS,VARIANTS,ALL_ROOMS,LAP,variantOf,famOf,atlasAt,VAR_GAIN,STRUCT_VAR,VARIANT_SLOTS,roomOf,assetsOf,skinOf,skinSlot,skinUV,skinColor,SKIN_GAIN,SKIN_CYCLE,SKIN_SLOTS,viewRole,GLB_GAIN,PH_GAIN,GRADE,LIGHT,TOWER_ZOOM,TRANSITION,zoomIn,poolAt,doorGlow,decorOf,DECOR_KINDS,SPEC,NEAR,FADE_SPAN,TRAIL_N,TRAIL_ALPHA,ATLAS_TINT,modules,collisionOf,collisionFromLayout,buildLayout,doorTrigger,nearFade,camDistance,heroFxOffset,classify,uvOf,planeOf,groundQuad,velAngle,projectileRoll,cycleOf,bossIndexOf,scaleOf,atlasOf,rosterOf,releaseTree,dropCommand,exactName,baseName})});
 })();

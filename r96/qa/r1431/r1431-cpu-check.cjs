@@ -165,7 +165,9 @@ ok(near(P.camDistance({x:0,y:0,z:0},{x:3,y:4,z:0}),5),'카메라 거리');
  ok(s0.hp===1&&s0.dmg===1,'k=0 은 원래 수치');ok(near(s1.hp,1.35)&&near(s1.dmg,1.18),'k=1 체력 ×1.35·피해 ×1.18');
  ok(near(s20.hp,Math.pow(1.35,20),1e-6)&&near(s20.dmg,Math.pow(1.18,20),1e-6),'k=20 체력 ×1.35^20·피해 ×1.18^20');
  ok(near(s21.hp/s20.hp,1.15,1e-9)&&near(s21.dmg/s20.dmg,1.18,1e-9),'k≥20 부터 체력 증가율 ×1.15(피해는 그대로 ×1.18)');
- ok(P.atlasOf(0)==='A'&&P.atlasOf(1)==='B'&&P.atlasOf(2)==='C'&&P.atlasOf(3)==='A','아틀라스 A→B→C 주기마다');
+ ok(P.atlasOf(0)==='A'&&P.atlasOf(1)==='B'&&P.atlasOf(2)==='C'&&P.atlasOf(3)==='A','아틀라스 A→B→C(변주 번호−1 마다)');
+ ok(P.atlasAt(1)==='A'&&P.atlasAt(60)==='A'&&P.atlasAt(61)==='B'&&P.atlasAt(120)==='B'&&P.atlasAt(121)==='C'&&P.atlasAt(180)==='C'&&P.atlasAt(181)==='A','아틀라스 글자 = 60층 한 바퀴마다의 변주 번호(보스 명단 주기와 무관 — 한 규칙)');
+ ok(!/atlasOf\(S\?S\.cycle/.test(src),'아틀라스를 보스 명단 주기로 고르는 옛 길 없음');
  ok(typeof P.ATLAS_TINT.A==='number'&&P.ATLAS_TINT.A!==P.ATLAS_TINT.B&&P.ATLAS_TINT.B!==P.ATLAS_TINT.C,'임시판은 색조로 구분');
  // 명단: 3D 모델이 있는(표 3d) 보스·중간보스만, 서사 순서
  const rows=[{id:'a',bosses:[{name:'갑',boss:true},{name:'중간보스 · 을 3',mid:true},{name:'잡몹',boss:false,mid:false}]},{id:'last302',bosses:[{name:'병',boss:true}]},{id:'b',bosses:[{name:'정',boss:true},{name:'무',boss:true}]}];
@@ -233,7 +235,7 @@ ok(near(P.camDistance({x:0,y:0,z:0},{x:3,y:4,z:0}),5),'카메라 거리');
 
 // ⑪ 층 구간별 방(10층마다, 60층 뒤 처음부터) — 자료 표
 {const RM=P.ROOMS;ok(Array.isArray(RM)&&RM.length===6&&RM.map(r=>r.id).join()==='R1,R2,R3,R4,R5,R6','방 6종 표');
- ok(P.roomOf(1).id==='R1'&&P.roomOf(10).id==='R1'&&P.roomOf(11).id==='R2'&&P.roomOf(20).id==='R2'&&P.roomOf(60).id==='R6'&&P.roomOf(61).id==='R1'&&P.roomOf(121).id==='R1','층 1·10→R1, 11→R2, 60→R6, 61→R1');
+ ok(P.roomOf(1).id==='R1'&&P.roomOf(10).id==='R1'&&P.roomOf(11).id==='R2'&&P.roomOf(20).id==='R2'&&P.roomOf(60).id==='R6'&&P.roomOf(61).family==='R1'&&P.roomOf(121).family==='R1'&&P.roomOf(181).id==='R1','층 1·10→R1, 11→R2, 60→R6, 61·121→R1 계열(변주), 181→R1');
  ok(P.roomOf(0).id==='R1'&&P.roomOf(-5).id==='R1'&&P.roomOf(10.9).id==='R1'&&P.roomOf(NaN).id==='R1','경계: 0·음수·소수·NaN');
  ok(RM[0].glb==='assets/r1431/SW-TOWER01_room_assembled.glb'&&RM[0].layout==='assets/r1431/SW-TOWER01_layout.json'&&RM[0].temp!==true,'R1 = Dots SW-TOWER01(후보) 자산');
  ok(RM.slice(1).every(r=>r.glb===null&&r.temp===true&&Array.isArray(r.tint)&&r.tint.length===3&&typeof r.name==='string'&&r.name.length>1),'R2~R6 은 그림이 아직 없어 임시(색조만)');
@@ -347,12 +349,43 @@ ok(near(P.camDistance({x:0,y:0,z:0},{x:3,y:4,z:0}),5),'카메라 거리');
  ok(A.rooms().slice(1).every(r=>r.skin===true)&&A.rooms()[0].skin===false,'rooms(): R2~R6 방 그림 있음');
 }
 
+// ⑰ 방 변주(2026-12-07 아스트라 SW-ASTRA4 ③ 12종 — 후보): 61~120층 = V2, 121~180층 = V3, 181층부터 다시 기본. 아틀라스 A·B·C 주기 변주와 한 규칙
+{const crypto=require('crypto'),man=JSON.parse(fs.readFileSync(ROOT+'/r96/runtime-manifest.json','utf8')).files,readme=fs.readFileSync(ROOT+'/r96/assets/r1431/README.md','utf8'),V=P.VARIANTS,VS=['floor','wall','pillar','dais'];
+ ok(Array.isArray(V)&&V.length===12&&P.ALL_ROOMS.length===18&&P.LAP===60,'변주 방 12종(계열 6 × V2·V3)·한 바퀴 60층');
+ ok(V.map(r=>r.id).join()==='R1V2,R1V3,R2V2,R2V3,R3V2,R3V3,R4V2,R4V3,R5V2,R5V3,R6V2,R6V3','변주 방 이름');
+ ok(P.variantOf(1)===1&&P.variantOf(60)===1&&P.variantOf(61)===2&&P.variantOf(120)===2&&P.variantOf(121)===3&&P.variantOf(180)===3&&P.variantOf(181)===1&&P.variantOf(241)===2&&P.variantOf(0)===1&&P.variantOf(NaN)===1&&P.variantOf(-4)===1&&P.variantOf(60.9)===1,'변주 번호: 60층마다 1→2→3→1, 경계(0·음수·소수·NaN)');
+ // 층대 → 방(안내문: V2 는 61~120층, V3 는 121~180층, T1~T6 순으로 10개 층씩)
+ for(let k=0;k<6;k++){const fam='R'+(k+1);for(const [v,base] of [[2,60],[3,120]]){const a=base+k*10+1,b=base+k*10+10,id=fam+'V'+v;
+   ok(P.roomOf(a).id===id&&P.roomOf(b).id===id&&P.roomOf(a+4).id===id,id+' = '+a+'~'+b+'층');const r=P.roomOf(a);ok(r.family===fam&&r.variant===v&&r.floors[0]===a&&r.floors[1]===b&&r.temp===true&&r.name===P.ROOMS[k].name,id+' 계열·변주·층 표기·이름은 그 계열 그대로(새 지역 이름을 짓지 않음)');}
+  ok(P.roomOf(k*10+1).id===fam&&P.roomOf(180+k*10+1).id===fam&&P.roomOf(360+k*10+5).id===fam&&P.roomOf(240+k*10+1).id===fam+'V2'&&P.roomOf(300+k*10+1).id===fam+'V3',fam+': 181층부터 다시 기본→V2→V3 (180층 주기)');}
+ ok(P.ROOMS.every(r=>r.family===r.id&&r.variant===1),'기본 방은 변주 1');ok(P.famOf('R3V2')==='R3'&&P.famOf('R6')==='R6'&&P.famOf('')==='R1'&&P.famOf(null)==='R1','계열 읽기');
+ // 그림 파일: 변주마다 4칸(바닥·벽·기둥/문틀·결투단), 북벽 부조는 없음(벽 칸을 씀)
+ const all=[];let bytes=0;
+ for(const r of V){const sk=P.skinOf(r);ok(sk&&VS.every(k=>typeof sk[k]==='string')&&sk.north===undefined,r.id+' 그림 4칸(북벽 부조 없음)');ok(r.daisOnce===true&&(r.floorM===4||r.floorM===8),r.id+' 결투단 한 장·바닥 4 m 또는 8 m');
+  for(const k of VS){const u=sk[k];all.push(u);ok(u==='assets/r1431/SW-ASTRA4_'+r.id+'_'+k+'.webp',r.id+' '+k+' 경로 '+u);ok(fs.existsSync(RT+u),u+' 파일 있음');const buf=fs.readFileSync(RT+u);bytes+=buf.length;ok(buf.slice(0,4).toString()==='RIFF'&&buf.slice(8,12).toString()==='WEBP',u+' 는 WebP');
+   const sha=crypto.createHash('sha256').update(buf).digest('hex');ok(man.some(f=>f.path===u&&f.sha256===sha&&f.bytes===buf.length),u+' manifest 에 같은 해시·크기');ok(readme.includes(u.split('/').pop())&&readme.includes(sha),u+' 자산표에 이름·SHA-256');}
+  for(const k of VS.concat('north'))for(const at of ['A','B','C']){const c=P.skinColor(r.id,k,at),a=P.skinColor(r.id,k,'A');ok(Array.isArray(c)&&c.length===3&&c.every(v=>Number.isFinite(v)&&v>0&&v<=4)&&c.join()===a.join(),r.id+' '+k+' 색 배율: 유한한 양수·아틀라스 글자와 무관(변주 그림에 색을 더 얹지 않음)');}}
+ ok(new Set(all).size===48,'변주 그림 48장 모두 다른 파일');ok(new Set(all.map(u=>crypto.createHash('sha256').update(fs.readFileSync(RT+u)).digest('hex'))).size===48,'변주 그림 48장 내용이 모두 다름');
+ ok(bytes<=5.5e6,'변주 그림 합계 5.5 MB 이하('+bytes+')');console.log('변주 그림 48장',bytes,'바이트');
+ ok(/SW-ASTRA4/.test(readme)&&/후보/.test(readme.split('SW-ASTRA4')[1]||''),'자산표에 SW-ASTRA4 절·후보 표기');
+ // 구조: 변주 표에 적은 것만 바뀌고 나머지는 계열 그대로, 구조물·꾸밈은 계열 것
+ for(const r of V){const st=P.structOf(r.id),base=P.structOf(r.family),sv=P.STRUCT_VAR[r.id];ok(!!sv,r.id+' 변주 구조 자료');ok(st.features===base.features&&(sv.pillars?st.pillars===sv.pillars:st.pillars===base.pillars)&&(sv.dais?st.dais===sv.dais:st.dais===base.dais),r.id+' 구조 = 변주 표 + 계열 기본');
+  ok(JSON.stringify(P.decorOf(r.id))===JSON.stringify(P.decorOf(r.family)),r.id+' 벽 꾸밈은 계열 구성');ok(P.structOf(r.id)===st,r.id+' 구조 표는 같은 객체를 돌려줌(프레임마다 새로 만들지 않음)');}
+ ok(V.filter(r=>{const a=P.structOf(r.id),b=P.structOf(r.family);return a.pillars!==b.pillars||a.dais.sides!==b.dais.sides||a.dais.rim!==b.dais.rim;}).length>=10,'변주 방 10종 이상이 계열 기본판과 기둥이나 결투단 모양이 다름(색만 바뀐 것이 아님)');
+ ok(P.structOf('R1')===P.STRUCT.R1&&P.structOf('zzz')===P.STRUCT.R1,'모르는 방은 R1 구조');
+ // 북벽 판에 벽 칸·결투단 한 장·바닥 크기 길이 코드에 있음
+ ok(/uvSkinWall/.test(src)&&/northAlt/.test(src)&&/daisOnce/.test(src)&&/floorM/.test(src),'북벽 판 = 벽 칸 반복·결투단 한 장·바닥 크기 길');
+ ok(A.rooms().length===18&&A.rooms().filter(r=>r.variant>1).every(r=>r.skin===true&&typeof r.note==='string'&&r.note.length>1),'rooms(): 18종(변주 12종에 그림·판 이름)');
+ {const st=A.state();ok(st.family==='R1'&&st.variant===1&&st.atlas==='A','상태에 계열·변주');}
+}
+
 // ⑭ 3차 손질(7분야 재심사 남은 흠): 방마다 구조가 다름(기둥 수·자리·결투단 모양·벽 쪽 구조물), 빛 가장자리의 보이는 꾸밈, 큰 보스 층은 확대 1.0배
-{const AD=RT+'assets/r1431/',J=JSON.parse(fs.readFileSync(AD+'SW-TOWER01_layout.json','utf8')),C0=P.collisionFromLayout(J),host={bounds:[0,0,100,104]},IDS=['R1','R2','R3','R4','R5','R6'];
+{const AD=RT+'assets/r1431/',J=JSON.parse(fs.readFileSync(AD+'SW-TOWER01_layout.json','utf8')),C0=P.collisionFromLayout(J),host={bounds:[0,0,100,104]},BASE=['R1','R2','R3','R4','R5','R6'],IDS=BASE.concat(P.VARIANTS.map(r=>r.id));/* 변주 방 12종도 같은 규칙(결투 공간 밖·문 길·카메라 쪽 낮게·충돌) */
+ ok(IDS.length===18,'구조 검사 대상 18종(기본 6 + 변주 12)');
  ok(typeof P.structOf==='function'&&typeof P.structBoxes==='function'&&typeof P.featuresOf==='function','구조 표·충돌·구조물 함수');
  const inDuel=(x0,z0,x1,z1)=>x0<8&&x1>-8&&z0<8&&z1>-8,sig=[],shapes=new Set();
  for(const id of IDS){const st=P.structOf(id);ok(st&&Array.isArray(st.pillars)&&st.pillars.length>=2&&st.dais&&st.dais.sides>=4,id+' 구조 자료');
-  sig.push(st.pillars.length+'|'+st.pillars.map(q=>q.x+','+q.z).sort().join(';'));shapes.add(st.dais.sides+'/'+st.dais.rim);
+  if(BASE.includes(id)){sig.push(st.pillars.length+'|'+st.pillars.map(q=>q.x+','+q.z).sort().join(';'));shapes.add(st.dais.sides+'/'+st.dais.rim);}
   for(const q of st.pillars){const r=q.r;ok(r>=.3&&r<=.7&&q.h>=1&&q.h<=6,id+' 기둥 치수');ok(!inDuel(q.x-r,q.z-r,q.x+r,q.z+r),id+' 기둥은 결투 공간 밖 '+q.x+','+q.z);ok(Math.abs(q.x)+r<=11.3&&Math.abs(q.z)+r<=11.3,id+' 기둥은 벽 안');
    ok(!(Math.abs(q.x)-r<1.7&&Math.abs(q.z)>8),id+' 기둥이 북문·남쪽 입구 길을 막지 않음');
    if(q.x>4&&q.z>4)ok(q.h<=1.5,id+' 카메라 쪽(남동) 기둥은 낮음');}

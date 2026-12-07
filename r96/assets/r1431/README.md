@@ -171,3 +171,95 @@
 
 - 저장소에 넣은 손질본 14종 GLB 합계: 32729732 바이트(32.7 MB). 탑 보스 GLB 21종(원본 7 + 손질본 14) 합계: 51615280 바이트(51.6 MB).
 - 아직 넣지 않은 것: B16·B23(위 표 — 발-바닥 검사 기준을 고치지 않고 뺐다. Dots 가 Root 내려앉음·기준점을 손보거나 검사에 바닥 넓이 항을 넣기로 정하면 다시 넣는다), B24~B26(게임 보스 이름과 짝 미확인 — 이름을 지어내지 않음).
+
+## 아스트라 탑 방 변주 SW-ASTRA4 ③ — 12종 (2026-12-07 적용, **후보** · 7분야 심사 전 · 최종 아트 아님)
+
+무한의 탑 61~180층의 방 변주. 적용 안내(납품 폴더의 안내문)대로 **V2 = 61~120층, V3 = 121~180층**, T1~T6 순으로 10개 층씩(T1 정원·지옥문 → R1 계열 … T6 교단 → R6 계열)이고 181층부터 다시 기본판(180층 주기)이다.
+모양·충돌·벽 꾸밈은 같은 계열(R1~R6)을 빌리고, 그림 4칸과 구조 표(`STRUCT_VAR` — 제작 목록의 판 설명에 적힌 기둥 수·결투단 모양)만 다르다. 예전의 '보스 명단 주기마다 아틀라스 A→B→C'는 이 규칙으로 합쳤다(아틀라스 글자 = 변주 번호, 변주 그림을 못 읽었을 때 R1 계열의 Dots 아틀라스 B·C 대체판·임시판 색에만 쓰임).
+원천: 사용자 Google Drive(읽기 전용 — 원본은 그대로 두고 받아서 가공본만 저장소에 둔다. 파일 id 는 공개 저장소에 적지 않는다). 받은 24장(ATLAS 12·KEY 12) 모두 제작 목록의 SHA-256·크기와 맞았고, 전부 이미지로 열어 칸 배치(윗줄 바닥·벽, 아랫줄 기둥/문틀·결투단 — SW-TOWER-GPT 와 같음)를 확인했다. 북벽 부조(WALL) 그림은 이번 납품에 없다.
+
+### 원본(저장소에 넣지 않음)
+
+| 원본 이름 | 크기(화소) | 바이트 | SHA-256 | 내용 |
+|---|---|---|---|---|
+| T1V2_ash-root-gate_ATLAS (PNG) | 2048×2048 | 2793293 | c7e8ef245e56e9630b78f843bb8e4c6014e5b5072157c350919952827c0d738d | 재 덮인 뿌리 문(61~70층) — 반복 재질 네 칸(윗줄 바닥·벽, 아랫줄 기둥/문틀·결투단) |
+| T1V2_ash-root-gate_KEY (PNG) | 1920×1080 | 1529539 | 4b719c047de3ea9ff612fca284afbe5a0a5ffac90d77f3641638147c5f20436a | 재 덮인 뿌리 문(61~70층) — 게임 시점 콘셉트(참고용, 게임에 넣지 않음) |
+| T1V3_bloodroot-bloom_ATLAS (PNG) | 2048×2048 | 2809774 | dfdda5e3e69ab1a9d73df89a4dfece89ee135349c6efeb932ac9facc08c9ba01 | 핏빛 뿌리 꽃(121~130층) — 반복 재질 네 칸(윗줄 바닥·벽, 아랫줄 기둥/문틀·결투단) |
+| T1V3_bloodroot-bloom_KEY (PNG) | 1920×1080 | 1519738 | c5a0f78cf33422d0f4f3e158c84cd0e4c43e0f8403244f77c045712ff7b210d7 | 핏빛 뿌리 꽃(121~130층) — 게임 시점 콘셉트(참고용, 게임에 넣지 않음) |
+| T2V2_blackout-ward_ATLAS (PNG) | 2048×2048 | 2943757 | e6fa67b4192f20a9bf8512d2f9afd266a092d62f20d7ea4479c723c644c540d1 | 정전 병동(71~80층) — 반복 재질 네 칸(윗줄 바닥·벽, 아랫줄 기둥/문틀·결투단) |
+| T2V2_blackout-ward_KEY (PNG) | 1920×1080 | 2924083 | 5ef07f0d276321aedaf2eafe7f7432c91ecd97999e3a4cecb52f693f404cc579 | 정전 병동(71~80층) — 게임 시점 콘셉트(참고용, 게임에 넣지 않음) |
+| T2V3_flooded-ward_ATLAS (PNG) | 2048×2048 | 2901934 | e5e3e0ed47bec8dbc42fd7e892dcd151f790cd08d9107711e69e0fe6899e8f98 | 물 고인 병동(131~140층) — 반복 재질 네 칸(윗줄 바닥·벽, 아랫줄 기둥/문틀·결투단) |
+| T2V3_flooded-ward_KEY (PNG) | 1920×1080 | 2850848 | d33e223ef38721dea9c9a43c837792bce67dfc2ecfa3c306a8d6d43081f3accb | 물 고인 병동(131~140층) — 게임 시점 콘셉트(참고용, 게임에 넣지 않음) |
+| T3V2_cold-banquet_ATLAS (PNG) | 2048×2048 | 2971540 | 6714dfd41c5a455ea0bb65170d1684c2d948c0e422c59f12765c206f3a47641d | 식은 연회(81~90층) — 반복 재질 네 칸(윗줄 바닥·벽, 아랫줄 기둥/문틀·결투단) |
+| T3V2_cold-banquet_KEY (PNG) | 1920×1080 | 2673544 | ba305c012f0f2dda155d4d06daf9104cc6943197d75ca75ff6c0db9d34d67bdd | 식은 연회(81~90층) — 게임 시점 콘셉트(참고용, 게임에 넣지 않음) |
+| T3V3_inverted-ballroom_ATLAS (PNG) | 2048×2048 | 2991756 | 05a7578586c9be8a5cb10197c23a61ac0b57f1bef899a3a6c4fc439250ef23cb | 뒤집힌 무도회장(141~150층) — 반복 재질 네 칸(윗줄 바닥·벽, 아랫줄 기둥/문틀·결투단) |
+| T3V3_inverted-ballroom_KEY (PNG) | 1920×1080 | 2911799 | acdbe8b4bbd69917772233744db44a10de514b973ef3d24c28e17de40e7699ac | 뒤집힌 무도회장(141~150층) — 게임 시점 콘셉트(참고용, 게임에 넣지 않음) |
+| T4V2_stopped-clockheart_ATLAS (PNG) | 2048×2048 | 2884826 | bfc0ee262efde10ed64e2527ecd5eb6dd0c0b5a487d491f340d2aae64d2a359b | 멈춘 시계 심장(91~100층) — 반복 재질 네 칸(윗줄 바닥·벽, 아랫줄 기둥/문틀·결투단) |
+| T4V2_stopped-clockheart_KEY (PNG) | 1920×1080 | 1510459 | 74b3ee302d45c12838dbbbc9e5618d8cf99590182d633833b7a9f5a86f8f996a | 멈춘 시계 심장(91~100층) — 게임 시점 콘셉트(참고용, 게임에 넣지 않음) |
+| T4V3_coolant-corridor_ATLAS (PNG) | 2048×2048 | 2805206 | 82a0210de3f04d6aff0118d5aac700143260d066ae8cd608eb84c1f31f00ced9 | 냉각 회랑(151~160층) — 반복 재질 네 칸(윗줄 바닥·벽, 아랫줄 기둥/문틀·결투단) |
+| T4V3_coolant-corridor_KEY (PNG) | 1920×1080 | 1731058 | 0ace917d052679195fde268f1f58f9be178d15b5e59201616045f38b57343bd9 | 냉각 회랑(151~160층) — 게임 시점 콘셉트(참고용, 게임에 넣지 않음) |
+| T5V2_mirror-maze-heart_ATLAS (PNG) | 2048×2048 | 2795354 | 399345c9a253edee7ad262a762a57807878c936fa9f722d60dbec7bd9e9f4580 | 거울 미로의 심장(101~110층) — 반복 재질 네 칸(윗줄 바닥·벽, 아랫줄 기둥/문틀·결투단) |
+| T5V2_mirror-maze-heart_KEY (PNG) | 1920×1080 | 2811537 | 9c4f33dc5a9e18187e4cc8db03a386b7ffea16d84da822bf0f67a02e7dc1b7c8 | 거울 미로의 심장(101~110층) — 게임 시점 콘셉트(참고용, 게임에 넣지 않음) |
+| T5V3_classroom-on-water_ATLAS (PNG) | 2048×2048 | 2891799 | b07caf5dd31b5f5beb6c8e9d0a1fa2ba96425da9df400725891999eadf7a045c | 물 위의 교실(161~170층) — 반복 재질 네 칸(윗줄 바닥·벽, 아랫줄 기둥/문틀·결투단) |
+| T5V3_classroom-on-water_KEY (PNG) | 1920×1080 | 2730445 | 9b656333c30a42e8a6ba60720e16389f88f5b75052beeba4f34214ae93976aca | 물 위의 교실(161~170층) — 게임 시점 콘셉트(참고용, 게임에 넣지 않음) |
+| T6V2_nerve-choir_ATLAS (PNG) | 2048×2048 | 2969600 | aa03d67861f768d23c4ee7ae7003fe7ff85acc663613a28eb87211bbed4b09f7 | 신경 성가대(111~120층) — 반복 재질 네 칸(윗줄 바닥·벽, 아랫줄 기둥/문틀·결투단) |
+| T6V2_nerve-choir_KEY (PNG) | 1920×1080 | 2711879 | 1f8c9c936dfd0432b516b86d7d441cd52f9dc31fa1618717f0a8f3b819b62004 | 신경 성가대(111~120층) — 게임 시점 콘셉트(참고용, 게임에 넣지 않음) |
+| T6V3_white-surgical-altar_ATLAS (PNG) | 2048×2048 | 2917289 | 1a096c44842e06df2b4c32c00ac4961c290e3a54228dcece77754ab07b8b6230 | 흰 수술 제단(171~180층) — 반복 재질 네 칸(윗줄 바닥·벽, 아랫줄 기둥/문틀·결투단) |
+| T6V3_white-surgical-altar_KEY (PNG) | 1920×1080 | 2484104 | 0825d702b41dd0298b8098eb92d52353da2dd47633fe7a54552375fbd036f358 | 흰 수술 제단(171~180층) — 게임 시점 콘셉트(참고용, 게임에 넣지 않음) |
+
+### 게임용 가공본(`r96/runtime-text/assets/r1431/`, 모두 적용됨)
+
+가공(`scripts/r1431/astra4-tower-assets.py`, PIL): 아틀라스를 1024 칸으로 자르고(기둥 칸만 512 로 줄임), 평균 밝기가 목표(바닥 92·벽 84·기둥 88·결투단 100, sRGB)보다 어두운 칸만 감마로 들어 올렸다(밝은 칸은 그대로). WebP 품질 82.
+
+| 파일 | 원본 | 칸 | 크기(화소) | 바이트 | SHA-256 | 감마(1 = 그대로) | 용도(조각) | 적용 |
+|---|---|---|---|---|---|---|---|---|
+| SW-ASTRA4_R1V2_floor.webp | T1V2_ash-root-gate_ATLAS (PNG) | ATLAS 왼쪽 위 | 1024×1024 | 111948 | d1f8324727745fb89357901d2ef0501484ce11cfb3393d8a36f4914bf2d7e344 | 0.602 | R1V2 바닥판 36장 | 적용(tower-3d-r1431.js VARIANTS.skin) |
+| SW-ASTRA4_R1V2_wall.webp | T1V2_ash-root-gate_ATLAS (PNG) | ATLAS 오른쪽 위 | 1024×1024 | 156934 | 095bb08899131cadf492d50e7d538275f3f97e9d6ee3cabf33dc218b20a32787 | 0.602 | R1V2 서벽·북벽 판·동/남 난간·모서리·문 옆 채움·상인방(북벽 부조 그림이 없어 북벽 4 m 판에도 반복) | 적용(tower-3d-r1431.js VARIANTS.skin) |
+| SW-ASTRA4_R1V2_pillar.webp | T1V2_ash-root-gate_ATLAS (PNG) | ATLAS 왼쪽 아래 | 512×512 | 63698 | 257b9e171da9b395f6c5940763fc0c640d80f13746b1413ae3976c2a06aeb8ff | 0.602 | R1V2 기둥·문틀·문짝·비석·실 다발 | 적용(tower-3d-r1431.js VARIANTS.skin) |
+| SW-ASTRA4_R1V2_dais.webp | T1V2_ash-root-gate_ATLAS (PNG) | ATLAS 오른쪽 아래 | 1024×1024 | 96964 | e1d8dc9d1dc89c92c032757f9591f1548b9110bc506c7b46861f6d1344383079 | 0.602 | R1V2 가운데 결투단(지름 12 m 에 한 번) | 적용(tower-3d-r1431.js VARIANTS.skin) |
+| SW-ASTRA4_R1V3_floor.webp | T1V3_bloodroot-bloom_ATLAS (PNG) | ATLAS 왼쪽 위 | 1024×1024 | 106786 | e9e9b22dcd3914b895bc70dd46867fcd95b9139c98d2f506ef5ab5fc38df56d2 | 0.602 | R1V3 바닥판 36장 | 적용(tower-3d-r1431.js VARIANTS.skin) |
+| SW-ASTRA4_R1V3_wall.webp | T1V3_bloodroot-bloom_ATLAS (PNG) | ATLAS 오른쪽 위 | 1024×1024 | 136422 | 3d82fc687f1e9baaab7c97b92ba43cecde06a56de004d93adf752ff0db70105d | 0.602 | R1V3 서벽·북벽 판·동/남 난간·모서리·문 옆 채움·상인방(북벽 부조 그림이 없어 북벽 4 m 판에도 반복) | 적용(tower-3d-r1431.js VARIANTS.skin) |
+| SW-ASTRA4_R1V3_pillar.webp | T1V3_bloodroot-bloom_ATLAS (PNG) | ATLAS 왼쪽 아래 | 512×512 | 47896 | 6824203b243fccde3096c2f7380e44d925a10af1775d1a563d75eef4de5490a7 | 0.602 | R1V3 기둥·문틀·문짝·비석·실 다발 | 적용(tower-3d-r1431.js VARIANTS.skin) |
+| SW-ASTRA4_R1V3_dais.webp | T1V3_bloodroot-bloom_ATLAS (PNG) | ATLAS 오른쪽 아래 | 1024×1024 | 102676 | 828a6687ce7b141e82c29a207f0d1fe0ac654273ecb7455172a321ed86173083 | 0.56 | R1V3 가운데 결투단(지름 12 m 에 한 번) | 적용(tower-3d-r1431.js VARIANTS.skin) |
+| SW-ASTRA4_R2V2_floor.webp | T2V2_blackout-ward_ATLAS (PNG) | ATLAS 왼쪽 위 | 1024×1024 | 88652 | 953da7b07e349ed1bbc89668c9622f20dbb668096f322a248cf5fd8abfcd68c6 | 0.865 | R2V2 바닥판 36장 | 적용(tower-3d-r1431.js VARIANTS.skin) |
+| SW-ASTRA4_R2V2_wall.webp | T2V2_blackout-ward_ATLAS (PNG) | ATLAS 오른쪽 위 | 1024×1024 | 91828 | a9604410bfc3af9fc7f3f5a1fdbc935098aa1cfc2a690b98e22fc03767e63fd4 | 1.0 | R2V2 서벽·북벽 판·동/남 난간·모서리·문 옆 채움·상인방(북벽 부조 그림이 없어 북벽 4 m 판에도 반복) | 적용(tower-3d-r1431.js VARIANTS.skin) |
+| SW-ASTRA4_R2V2_pillar.webp | T2V2_blackout-ward_ATLAS (PNG) | ATLAS 왼쪽 아래 | 512×512 | 32836 | 8de6b3ba742caef6ea2eeb0985a8f277d51ae6d7901ad52b118b3460174a27b5 | 0.93 | R2V2 기둥·문틀·문짝·비석·실 다발 | 적용(tower-3d-r1431.js VARIANTS.skin) |
+| SW-ASTRA4_R2V2_dais.webp | T2V2_blackout-ward_ATLAS (PNG) | ATLAS 오른쪽 아래 | 1024×1024 | 104412 | 1c07eb274aaf3d0993f34a945c9cef8d2932c81a2695f7f6ae5c5a110ab179bd | 1.0 | R2V2 가운데 결투단(지름 12 m 에 한 번) | 적용(tower-3d-r1431.js VARIANTS.skin) |
+| SW-ASTRA4_R2V3_floor.webp | T2V3_flooded-ward_ATLAS (PNG) | ATLAS 왼쪽 위 | 1024×1024 | 99852 | 32a9d8fd741a334a0a637709495cafdb04c62438f0bc80f911eea853c3de3d8a | 0.804 | R2V3 바닥판 36장 | 적용(tower-3d-r1431.js VARIANTS.skin) |
+| SW-ASTRA4_R2V3_wall.webp | T2V3_flooded-ward_ATLAS (PNG) | ATLAS 오른쪽 위 | 1024×1024 | 94888 | 9f96447941bddb139060cd459479ec9f26cb378f30d1d48c6e5b0765fb14cf66 | 1.0 | R2V3 서벽·북벽 판·동/남 난간·모서리·문 옆 채움·상인방(북벽 부조 그림이 없어 북벽 4 m 판에도 반복) | 적용(tower-3d-r1431.js VARIANTS.skin) |
+| SW-ASTRA4_R2V3_pillar.webp | T2V3_flooded-ward_ATLAS (PNG) | ATLAS 왼쪽 아래 | 512×512 | 41798 | 482800269005268652f034af8305e8b71c9ed6be6f46feb9e86ffd063d6590c3 | 1.0 | R2V3 기둥·문틀·문짝·비석·실 다발 | 적용(tower-3d-r1431.js VARIANTS.skin) |
+| SW-ASTRA4_R2V3_dais.webp | T2V3_flooded-ward_ATLAS (PNG) | ATLAS 오른쪽 아래 | 1024×1024 | 126160 | 4506204237ed4ce35a8269ccc2232fc9bf7b42daed329d4ccea206cdea8766fc | 1.0 | R2V3 가운데 결투단(지름 12 m 에 한 번) | 적용(tower-3d-r1431.js VARIANTS.skin) |
+| SW-ASTRA4_R3V2_floor.webp | T3V2_cold-banquet_ATLAS (PNG) | ATLAS 왼쪽 위 | 1024×1024 | 45124 | 51941c3b830938e21922ee2a59d549282c6223208126fc4b0779b9c39b993c68 | 0.647 | R3V2 바닥판 36장 | 적용(tower-3d-r1431.js VARIANTS.skin) |
+| SW-ASTRA4_R3V2_wall.webp | T3V2_cold-banquet_ATLAS (PNG) | ATLAS 오른쪽 위 | 1024×1024 | 94884 | 294a1773d3e29fcff368e45e1ad99fddd5afae82f4bf175a1b6f8afebb648894 | 0.647 | R3V2 서벽·북벽 판·동/남 난간·모서리·문 옆 채움·상인방(북벽 부조 그림이 없어 북벽 4 m 판에도 반복) | 적용(tower-3d-r1431.js VARIANTS.skin) |
+| SW-ASTRA4_R3V2_pillar.webp | T3V2_cold-banquet_ATLAS (PNG) | ATLAS 왼쪽 아래 | 512×512 | 35650 | c75a23ffd4b96765b303bdf5511cda911a4f0b608223778b1002791629b962f9 | 0.647 | R3V2 기둥·문틀·문짝·비석·실 다발 | 적용(tower-3d-r1431.js VARIANTS.skin) |
+| SW-ASTRA4_R3V2_dais.webp | T3V2_cold-banquet_ATLAS (PNG) | ATLAS 오른쪽 아래 | 1024×1024 | 79368 | ff59a25e38dc15ed57f71c3db2974efada096cdff46bda34d547af6784818b6b | 0.602 | R3V2 가운데 결투단(지름 12 m 에 한 번) | 적용(tower-3d-r1431.js VARIANTS.skin) |
+| SW-ASTRA4_R3V3_floor.webp | T3V3_inverted-ballroom_ATLAS (PNG) | ATLAS 왼쪽 위 | 1024×1024 | 108510 | ce37069fd2b28ffd0dc327535f1c6f0c4f7cfdbb9de52933e36fe58fd52e466e | 1.0 | R3V3 바닥판 36장 | 적용(tower-3d-r1431.js VARIANTS.skin) |
+| SW-ASTRA4_R3V3_wall.webp | T3V3_inverted-ballroom_ATLAS (PNG) | ATLAS 오른쪽 위 | 1024×1024 | 155100 | f7093e3b7473de54b27c69b7ec96325ce180f659456defbab357eac335d8d7f9 | 0.865 | R3V3 서벽·북벽 판·동/남 난간·모서리·문 옆 채움·상인방(북벽 부조 그림이 없어 북벽 4 m 판에도 반복) | 적용(tower-3d-r1431.js VARIANTS.skin) |
+| SW-ASTRA4_R3V3_pillar.webp | T3V3_inverted-ballroom_ATLAS (PNG) | ATLAS 왼쪽 아래 | 512×512 | 65318 | c26bc08efd96bc3e77e8470a56fabbbcab8d4fe756f9fd5c907c2b43059d1f76 | 0.865 | R3V3 기둥·문틀·문짝·비석·실 다발 | 적용(tower-3d-r1431.js VARIANTS.skin) |
+| SW-ASTRA4_R3V3_dais.webp | T3V3_inverted-ballroom_ATLAS (PNG) | ATLAS 오른쪽 아래 | 1024×1024 | 66180 | 057d9ec3b8b987e597d56971b2bc4bbc0f1088698be1c7188030528a23066187 | 0.45 | R3V3 가운데 결투단(지름 12 m 에 한 번) | 적용(tower-3d-r1431.js VARIANTS.skin) |
+| SW-ASTRA4_R4V2_floor.webp | T4V2_stopped-clockheart_ATLAS (PNG) | ATLAS 왼쪽 위 | 1024×1024 | 168554 | 0396479ea97f7c910c59c13c293c0d0440908f4e0f64f4da6904b1b045af835b | 0.56 | R4V2 바닥판 36장 | 적용(tower-3d-r1431.js VARIANTS.skin) |
+| SW-ASTRA4_R4V2_wall.webp | T4V2_stopped-clockheart_ATLAS (PNG) | ATLAS 오른쪽 위 | 1024×1024 | 129298 | efbecd566f27f9615b6a58fe8a4f44826166cbe2d50cf5c5f98a81e0ef696fe7 | 0.602 | R4V2 서벽·북벽 판·동/남 난간·모서리·문 옆 채움·상인방(북벽 부조 그림이 없어 북벽 4 m 판에도 반복) | 적용(tower-3d-r1431.js VARIANTS.skin) |
+| SW-ASTRA4_R4V2_pillar.webp | T4V2_stopped-clockheart_ATLAS (PNG) | ATLAS 왼쪽 아래 | 512×512 | 56928 | f5429af3938250adcde291e1f3e48b8a258849d704b93538fad7c368a3b5306b | 0.602 | R4V2 기둥·문틀·문짝·비석·실 다발 | 적용(tower-3d-r1431.js VARIANTS.skin) |
+| SW-ASTRA4_R4V2_dais.webp | T4V2_stopped-clockheart_ATLAS (PNG) | ATLAS 오른쪽 아래 | 1024×1024 | 169868 | cca164df411a7078f3eb13c4cc7cb59b02bc5bf2412deff275eed01b1c292574 | 0.602 | R4V2 가운데 결투단(지름 12 m 에 한 번) | 적용(tower-3d-r1431.js VARIANTS.skin) |
+| SW-ASTRA4_R4V3_floor.webp | T4V3_coolant-corridor_ATLAS (PNG) | ATLAS 왼쪽 위 | 1024×1024 | 190074 | 796dd6c163b544bd30dcf7306617c173ebfffe6b636d627130a9c7907398bcea | 0.602 | R4V3 바닥판 36장 | 적용(tower-3d-r1431.js VARIANTS.skin) |
+| SW-ASTRA4_R4V3_wall.webp | T4V3_coolant-corridor_ATLAS (PNG) | ATLAS 오른쪽 위 | 1024×1024 | 142384 | 9605a3e2a7c67ccbdd305e4154588e54546202a49b8b021359d1f42747eb42be | 0.696 | R4V3 서벽·북벽 판·동/남 난간·모서리·문 옆 채움·상인방(북벽 부조 그림이 없어 북벽 4 m 판에도 반복) | 적용(tower-3d-r1431.js VARIANTS.skin) |
+| SW-ASTRA4_R4V3_pillar.webp | T4V3_coolant-corridor_ATLAS (PNG) | ATLAS 왼쪽 아래 | 512×512 | 59500 | fde9e1aad972f8752aa873aa4ee889e12fb75073d6dc71bacf3c51f751f47079 | 0.748 | R4V3 기둥·문틀·문짝·비석·실 다발 | 적용(tower-3d-r1431.js VARIANTS.skin) |
+| SW-ASTRA4_R4V3_dais.webp | T4V3_coolant-corridor_ATLAS (PNG) | ATLAS 오른쪽 아래 | 1024×1024 | 131460 | e90d9b3c729fd347e04e9c933d121ef43f46b55d0f73f8931316907badc90eff | 0.602 | R4V3 가운데 결투단(지름 12 m 에 한 번) | 적용(tower-3d-r1431.js VARIANTS.skin) |
+| SW-ASTRA4_R5V2_floor.webp | T5V2_mirror-maze-heart_ATLAS (PNG) | ATLAS 왼쪽 위 | 1024×1024 | 58360 | 80c3de2105055809b439431f47d061fb391c8eb3a07daa1a3ef0fdbb4b42b86f | 0.647 | R5V2 바닥판 36장 | 적용(tower-3d-r1431.js VARIANTS.skin) |
+| SW-ASTRA4_R5V2_wall.webp | T5V2_mirror-maze-heart_ATLAS (PNG) | ATLAS 오른쪽 위 | 1024×1024 | 78196 | ba0db681e22d354a91b06d0a023674af490a86fab00dc12f752a4beaf483d9e2 | 0.865 | R5V2 서벽·북벽 판·동/남 난간·모서리·문 옆 채움·상인방(북벽 부조 그림이 없어 북벽 4 m 판에도 반복) | 적용(tower-3d-r1431.js VARIANTS.skin) |
+| SW-ASTRA4_R5V2_pillar.webp | T5V2_mirror-maze-heart_ATLAS (PNG) | ATLAS 왼쪽 아래 | 512×512 | 35260 | 9c9f30524a0fef9193aad663af99bd64571b09af0a0225bc4aa3bd7a4d61ac35 | 0.696 | R5V2 기둥·문틀·문짝·비석·실 다발 | 적용(tower-3d-r1431.js VARIANTS.skin) |
+| SW-ASTRA4_R5V2_dais.webp | T5V2_mirror-maze-heart_ATLAS (PNG) | ATLAS 오른쪽 아래 | 1024×1024 | 71976 | 9ce7da4c0557aa52cbffdd650406eb3a778c66f1d1db569ce747bfe4013fc89a | 0.696 | R5V2 가운데 결투단(지름 12 m 에 한 번) | 적용(tower-3d-r1431.js VARIANTS.skin) |
+| SW-ASTRA4_R5V3_floor.webp | T5V3_classroom-on-water_ATLAS (PNG) | ATLAS 왼쪽 위 | 1024×1024 | 115530 | 9515da603ed7452f97b5367a4dd0a74574409616ac6772a253efda7e96de3f61 | 0.52 | R5V3 바닥판 36장 | 적용(tower-3d-r1431.js VARIANTS.skin) |
+| SW-ASTRA4_R5V3_wall.webp | T5V3_classroom-on-water_ATLAS (PNG) | ATLAS 오른쪽 위 | 1024×1024 | 62882 | 0fe81dc37942ff95f96a246365ca5faf1ad232bd42a46e18127808984a8ba1c6 | 0.602 | R5V3 서벽·북벽 판·동/남 난간·모서리·문 옆 채움·상인방(북벽 부조 그림이 없어 북벽 4 m 판에도 반복) | 적용(tower-3d-r1431.js VARIANTS.skin) |
+| SW-ASTRA4_R5V3_pillar.webp | T5V3_classroom-on-water_ATLAS (PNG) | ATLAS 왼쪽 아래 | 512×512 | 40334 | 27d95235545874c4fee73d5aa57d7eeb3e76ce23b186b56fcdaf3938c5543a7e | 0.748 | R5V3 기둥·문틀·문짝·비석·실 다발 | 적용(tower-3d-r1431.js VARIANTS.skin) |
+| SW-ASTRA4_R5V3_dais.webp | T5V3_classroom-on-water_ATLAS (PNG) | ATLAS 오른쪽 아래 | 1024×1024 | 69560 | efbb9a4603811e1c625241a8c680267b115b8e3f7b0289b36c789bd51c797146 | 0.647 | R5V3 가운데 결투단(지름 12 m 에 한 번) | 적용(tower-3d-r1431.js VARIANTS.skin) |
+| SW-ASTRA4_R6V2_floor.webp | T6V2_nerve-choir_ATLAS (PNG) | ATLAS 왼쪽 위 | 1024×1024 | 102188 | ae3f4e269196068819698a4ddeeb8c2daa66cb5a64b34856e64b0efc2c983790 | 1.0 | R6V2 바닥판 36장 | 적용(tower-3d-r1431.js VARIANTS.skin) |
+| SW-ASTRA4_R6V2_wall.webp | T6V2_nerve-choir_ATLAS (PNG) | ATLAS 오른쪽 위 | 1024×1024 | 84336 | 96b427127f7f1d8bb6e653808e8a556e88ac9253797ae9b1fb7bd74498a7f350 | 1.0 | R6V2 서벽·북벽 판·동/남 난간·모서리·문 옆 채움·상인방(북벽 부조 그림이 없어 북벽 4 m 판에도 반복) | 적용(tower-3d-r1431.js VARIANTS.skin) |
+| SW-ASTRA4_R6V2_pillar.webp | T6V2_nerve-choir_ATLAS (PNG) | ATLAS 왼쪽 아래 | 512×512 | 28348 | f9a7760b7e2f8564ea99122a9227690cc2665051e2855ad5888252b0b390f170 | 1.0 | R6V2 기둥·문틀·문짝·비석·실 다발 | 적용(tower-3d-r1431.js VARIANTS.skin) |
+| SW-ASTRA4_R6V2_dais.webp | T6V2_nerve-choir_ATLAS (PNG) | ATLAS 오른쪽 아래 | 1024×1024 | 78270 | aaf736deb4b53a74432d925cd047195ac1d693d3c4aa2914bb389fa44922557b | 1.0 | R6V2 가운데 결투단(지름 12 m 에 한 번) | 적용(tower-3d-r1431.js VARIANTS.skin) |
+| SW-ASTRA4_R6V3_floor.webp | T6V3_white-surgical-altar_ATLAS (PNG) | ATLAS 왼쪽 위 | 1024×1024 | 120412 | b9f858a7e6adfd874d93cec40b0d90b2ba0c8f090c60bd5b3fa974c8284604b3 | 1.0 | R6V3 바닥판 36장 | 적용(tower-3d-r1431.js VARIANTS.skin) |
+| SW-ASTRA4_R6V3_wall.webp | T6V3_white-surgical-altar_ATLAS (PNG) | ATLAS 오른쪽 위 | 1024×1024 | 78816 | c59ab4f18e4a7117697d68af58456752d50d621c8546bac18dd05d2a25ba1b03 | 1.0 | R6V3 서벽·북벽 판·동/남 난간·모서리·문 옆 채움·상인방(북벽 부조 그림이 없어 북벽 4 m 판에도 반복) | 적용(tower-3d-r1431.js VARIANTS.skin) |
+| SW-ASTRA4_R6V3_pillar.webp | T6V3_white-surgical-altar_ATLAS (PNG) | ATLAS 왼쪽 아래 | 512×512 | 16110 | ee39d89fc7b213e64d4af455201ddd88a9f9bf1045f51513b7085821732c2c1e | 1.0 | R6V3 기둥·문틀·문짝·비석·실 다발 | 적용(tower-3d-r1431.js VARIANTS.skin) |
+| SW-ASTRA4_R6V3_dais.webp | T6V3_white-surgical-altar_ATLAS (PNG) | ATLAS 오른쪽 아래 | 1024×1024 | 62564 | 393b18a8e0bae61e4e7a6fdb9c8bb936a0965b9ba562148cfceff4b4865c7f1c | 1.0 | R6V3 가운데 결투단(지름 12 m 에 한 번) | 적용(tower-3d-r1431.js VARIANTS.skin) |
+
+합계 48장 4305092 바이트. 바닥은 4 m 에 한 장(R3V3 흑백 대리석·R6V3 먹색 실금은 무늬가 커서 8 m 에 한 장).

@@ -7,6 +7,7 @@
 //  ⑭ 3차 손질(7분야 재심사 2026-12-07): 방마다 구조가 다름(기둥 수·자리·결투단 모양 = 구조 표, 충돌 같음)·빛 가장자리 구조물이 화면에서 실제로 보임(끄고 켠 밝기 차)·임시판이 흰 막대가 아님·큰 보스(발록) 머리가 보스 체력 막대 아래
 //  ⑮ Dots 탑 보스 3D(SW-TOWER02 7종): 탑 결투에서 3D 로 붙음(r1055Skip·r451·새 WebGL 문맥 없음)·크기 = 2D 보이는 키·발이 바닥·영웅 쪽을 봄·공격할 때 attack 자세, 탑 밖은 2D
 //  ⑯ R1431c 가중치 손질본 14종(B01·B04·B06~B08·B10·B13~B15·B17~B21): ⑮ 와 같은 검사(3D 붙음·크기·바닥·방향·공격 자세), 스크린샷 v5
+//  ⑰ 방 변주(아스트라 SW-ASTRA4 ③): 61~120층 V2·121~180층 V3·181층부터 기본 — 12종이 각자 그림(바닥·벽·기둥·결투단, 북벽 판은 벽 칸)·구조 표·밝기 55 이상/검은 화소 40% 이하, 변주 그림 실패 시 R1 계열은 Dots 아틀라스 B·C. 스크린샷 v6
 //  ⑨ 나가기: 원래 지역·엔진 지형 되살림·탑 메시 없음 ⑩ 저사양 대체: 2D + 알림 ⑪ 오류 0. 스크린샷은 OUT(기본 /mnt/project-files/r1431/).
 import {createRequire} from 'node:module';import fs from 'node:fs';
 let chromium;try{({chromium}=createRequire(import.meta.url)('playwright'));}catch(_){({chromium}=createRequire('/opt/node-tools/node_modules/')('playwright'));}
@@ -60,7 +61,7 @@ const structNow=()=>p.evaluate(()=>{const T=window.__STORYWORLD_TOWER_R1431__,r=
  return {room:st.room,src:ins.room.source,want:{pillars:S.pillars.map(q=>[q.x,q.z]),sides:S.dais.sides,rim:S.dais.rim,features:S.features.map(f=>[f.x,f.z])},pillars,feats,dais,flags,temp,blockedAll:S.pillars.every(q=>blocked(c.x+q.x,c.y+q.z,.3,room)),old:blocked(c.x+9.45,c.y+8.85,.3,room),ins:ins.room.struct};});
 const featShow=on=>p.evaluate(async on=>{const r=window.__STORYWORLD_PHASE1__.controller.state.three;r.scene.traverse(o=>{if(/^r1431-features$/.test(o.name||''))o.visible=on;});await new Promise(q=>requestAnimationFrame(()=>requestAnimationFrame(q)));},on);
 const STRUCTS={};
-async function structCheck(tag){const s=await structNow(),key=a=>a.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).sort().join(';');STRUCTS[s.room]={pillars:s.pillars.length,dais:s.want.sides+'/'+s.want.rim,features:s.feats.map(f=>f.kind).join('+'),key:key(s.pillars)};
+async function structCheck(tag,store=STRUCTS){const s=await structNow(),key=a=>a.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).sort().join(';');store[s.room]={pillars:s.pillars.length,dais:s.want.sides+'/'+s.want.rim,features:s.feats.map(f=>f.kind).join('+'),key:key(s.pillars)};
  ok('⑭ '+tag+' 방 '+s.room+'('+s.src+'): 보이는 기둥 수·자리 = 구조 표('+s.want.pillars.length+'개)·기둥 자리 모두 막힘',s.pillars.length===s.want.pillars.length&&key(s.pillars)===key(s.want.pillars)&&s.blockedAll,{got:s.pillars,want:s.want.pillars,blocked:s.blockedAll});
  ok('⑭ '+tag+' 방 '+s.room+': 결투단 모양('+s.want.sides+'각·'+s.want.rim+') — 각형이면 둥근 단을 숨기고 각형 단, 테두리 조각',s.want.sides>=32?(s.dais.round&&s.dais.poly===0):(!s.dais.round&&s.dais.poly===1)&&(s.want.rim==='none'?s.dais.rim===0:s.dais.rim>=s.want.sides*.5),s.dais);
  ok('⑭ '+tag+' 방 '+s.room+': 빛 가장자리 구조물 '+s.want.features.length+'점 — 자리 = 구조 표·충돌 있음·임시 표식·r1055Skip·r451·조명 없는 재질',s.feats.length===s.want.features.length&&s.feats.every((f,i)=>s.want.features.some(w=>Math.abs(w[0]-f.x)<.05&&Math.abs(w[1]-f.z)<.05)&&f.blocked)&&s.flags&&s.temp&&s.ins.features===s.feats.length,{feats:s.feats.map(f=>[f.kind,f.x,f.z,f.blocked]),ins:s.ins});
@@ -79,7 +80,7 @@ ok('탑 명단(3D 보스) 20명 이상',before.roster.length>=20,before.roster.l
 const floor=before.roster.indexOf(BOSS)+1;ok('명단에 '+BOSS,floor>=1,before.roster);
 {const w=await p.evaluate(()=>({calls:window.__r1431wing.calls,reg:window.__STORYWORLD_TOWER_R1431__.wing(),ready:window.__r1431wing.def?window.__r1431wing.def.ready():null,rooms:window.__STORYWORLD_TOWER_R1431__.rooms()}));
  ok('북쪽 포탈 등록 훅(N·무한의 탑) 한 번, 해금 전 ready=false',w.calls.length===1&&w.calls[0].k==='N'&&w.calls[0].title==='무한의 탑'&&w.reg.registered===true&&w.ready===false,w);
- ok('방 표 6종(R1 만 그림, R2~R6 임시)',w.rooms.length===6&&w.rooms[0].temp===false&&w.rooms.slice(1).every(r=>r.temp===true),w.rooms.map(r=>r.id+':'+r.temp));}
+ ok('방 표 18종 = 기본 6(R1 만 그림, R2~R6 임시) + 변주 12(임시·family·variant 2·3)',w.rooms.length===18&&w.rooms[0].temp===false&&w.rooms.slice(1).every(r=>r.temp===true)&&w.rooms.slice(0,6).every(r=>r.variant===1&&r.family===r.id)&&w.rooms.slice(6).every(r=>(r.variant===2||r.variant===3)&&r.id===r.family+'V'+r.variant),w.rooms.map(r=>r.id+':'+r.temp));}
 await shot('00-before-'+before.zone+'.png');
 
 // ── 들어가기 ──
@@ -215,17 +216,18 @@ ok('⑪ 페이지 오류 0·오버레이 오류 0',errs.length===0&&s6.ins.error
 // ── 층 구간·주기 변주 스크린샷: 1층(R1·아틀라스 A), 한 주기 뒤(B), 두 주기 뒤(C) ──
 const N=before.roster.length;
 const LUM={};let SK1=null;const OUT4=process.env.OUT4||OUT+'v4/';try{fs.mkdirSync(OUT4,{recursive:true});}catch(_){}
-// 층: 1·18·26·55(심사 때 본 층) + 한 주기 뒤(B)·두 주기 뒤(C). 아틀라스는 주기(명단 길이 N)로 정해진다
-const R1C=[61,62,63,64,65,66,67,68,69,70].find(f=>'ABC'[Math.floor((f-1)/N)%3]==='C')||61,R1B=[121,122,123,124,125,126,127,128,129,130,181,182,183,184,185,186,187,188,189,190,241,242,243].find(f=>'ABC'[Math.floor((f-1)/N)%3]==='B')||121;
-for(const [f,tag] of [...new Set([1,18,26,55,N+1,2*N+5,R1C,R1B])].map(f=>[f,'ABC'[Math.floor((f-1)/N)%3]])){const okE=await p.evaluate(async f=>await window.__STORYWORLD_TOWER_R1431__.enter({floor:f}),f);await p.waitForFunction(()=>!loading,null,{timeout:150000});await skip();
+// 층: 1·18·26·55(심사 때 본 층, 기본판 = 아틀라스 A). 아틀라스 글자는 이제 변주 번호(60층 한 바퀴마다)다 — B·C 는 변주 그림을 못 읽은 R1 계열의 대체판(Dots 아틀라스)이라
+//  61층(R1V2 → B)·121층(R1V3 → C)에서 변주 그림 요청을 막고 본다
+const FB={61:'B',121:'C'};
+for(const [f,tag] of [[1,'A'],[18,'A'],[26,'A'],[55,'A'],[61,'B'],[121,'C']]){if(FB[f])await p.route('**/SW-ASTRA4_R1V*_wall.webp*',r=>r.abort());const want=f<=60?'R'+(((Math.ceil(f/10)-1)%6)+1):'R1V'+(f===61?2:3);const okE=await p.evaluate(async f=>await window.__STORYWORLD_TOWER_R1431__.enter({floor:f}),f);await p.waitForFunction(()=>!loading,null,{timeout:150000});await skip();
  await p.waitForFunction(()=>window.__STORYWORLD_TOWER_R1431__.inspect().room.source==='glb',null,{timeout:120000}).catch(()=>{});await skinWait();await play(1.5,{auto:false});await new Promise(r=>setTimeout(r,1500));
  const v=await p.evaluate(()=>{const T=window.__STORYWORLD_TOWER_R1431__,r=window.__STORYWORLD_PHASE1__.controller.state.three,ins=T.inspect();let map=null;r.scene.traverse(o=>{if(o.isMesh&&o.name==='F02'&&o.userData.r1431)map=o.material.map&&(o.material.map.image?.src||o.material.map.name||'embedded');});return {st:T.state(),room:ins.room,map:String(map||'').split('/').pop().slice(0,60)};});
- ok('층 '+f+': 방 '+v.st.room+'·아틀라스 '+v.st.atlas+' glb',okE===true&&v.room.source==='glb'&&v.st.atlas===tag.slice(-1)&&v.st.room==='R'+(((Math.ceil(f/10)-1)%6)+1)&&(v.st.room==='R1'?(v.st.skin===null&&!/SW-TOWER-GPT/.test(v.map)&&(v.st.atlas==='A'||new RegExp('atlas_'+v.st.atlas).test(v.map))):(v.st.skin===v.st.room&&v.map==='SW-TOWER-GPT_'+v.st.room+'_dais.webp')),v);
+ ok('층 '+f+': 방 '+v.st.room+'·아틀라스 '+v.st.atlas+' glb',okE===true&&v.room.source==='glb'&&v.st.atlas===tag&&v.st.room===want&&(!FB[f]||v.room.skin.failed===want)&&(v.st.family==='R1'?(v.st.skin===null&&!/SW-TOWER-GPT|SW-ASTRA4/.test(v.map)&&(v.st.atlas==='A'||new RegExp('atlas_'+v.st.atlas).test(v.map))):(v.st.skin===v.st.room&&v.map==='SW-TOWER-GPT_'+v.st.room+'_dais.webp')),v);
  {const L=LUM[f]=await lumOf(),at=v.st.atlas;console.log('밝기 실측 층',f,'아틀라스',at,JSON.stringify(L));
   if(at==='C'){ok('⑫ 층 '+f+'(아틀라스 C): 뜬 흰빛을 낮춤 - 평균 밝기 45~75(전 95.9)·채도 .19 이상(전 .163)',L.mean>=45&&L.mean<=75&&L.sat>=.19,L);}
   else ok('⑫ 층 '+f+'(아틀라스 '+at+'): 방이 읽힘 - 평균 밝기 50 이상(전 '+(at==='A'?'35.7':'31.4')+')·거의 검은 화소 45% 이하(전 '+(at==='A'?'65':'78')+'%)',L.mean>=50&&L.dark<=.45,L);
   const xs=await extras();ok('⑫ 층 '+f+' 방 '+v.st.room+': 벽 꾸밈 3종 이상·결투 공간 밖',new Set(xs.decor.map(q=>q.kind)).size>=3&&xs.decor.every(q=>!inDuel(q))&&!!xs.ins.decor&&xs.ins.decor.theme===v.st.room,{theme:xs.ins.decor,n:xs.decor.length});LUM[f].kinds=[...new Set(xs.decor.map(q=>q.kind))].sort().join('+');}
- await shot('07-floor'+f+'-'+v.st.room+'-atlas'+v.st.atlas+'.png');
+ await shot('07-floor'+f+'-'+v.st.room+'-atlas'+v.st.atlas+'.png');if(FB[f])await p.unroute('**/SW-ASTRA4_R1V*_wall.webp*');
  if(f===1){const s=await structCheck('1층');ok('⑭ R1 은 Dots 원래 기둥 4개·둥근 단 그대로(새로 세운 조각 0)',s.ins.meshes===0&&s.ins.hidden===0&&s.pillars.length===4,s.ins);
   await p.evaluate(()=>{auto=false;const c=room.exploration.towerR1431.centre;player.x=c.x-4;player.y=c.y-6;try{route=[];command=null;target=null;}catch(_){}});await play(1,{auto:false});await featVisible('R1',await structNow());
   const L=await lumOf(),Lr=await lumRoom();console.log('밝기 실측 3차 R1 1층 보스 포함',JSON.stringify(L),'방만',JSON.stringify(Lr));ok('⑭ R1: 평균 밝기 55 이상·거의 검은 화소 40% 이하(방만)',Lr.mean>=55&&Lr.dark<=.40,{withBoss:L,room:Lr});SK1=Lr;try{await p.screenshot({path:OUT4+'R1-floor1.png'});}catch(e){console.log('스크린샷 실패 R1',String(e).slice(0,120));}}
@@ -237,7 +239,7 @@ for(const [f,tag] of [...new Set([1,18,26,55,N+1,2*N+5,R1C,R1B])].map(f=>[f,'ABC
   const w2=await p.evaluate(()=>({res:window.__r1431wing.res,st:window.__STORYWORLD_TOWER_R1431__.state(),zone,tower:!!room.towerR1431}));
   ok('포탈 대역 exit(): resume 한 번, 대역이 방을 안 바꾸면 들어오기 전 자리로',w2.res===1&&w2.st.active===false&&w2.zone===before.zone&&!w2.tower,w2);}}
 {const rooms=new Set(Object.keys(LUM).map(f=>(Math.ceil(+f/10)-1)%6));ok('⑫ 방마다 꾸밈 구성이 다름(찍은 층의 방 '+rooms.size+'종 = 구성 '+rooms.size+'종, 4종 이상)',rooms.size>=4&&new Set(Object.values(LUM).map(v=>v.kinds)).size===rooms.size,Object.entries(LUM).map(([f,v])=>f+':'+v.kinds));}
-ok('⑫ C(두 주기 뒤)는 A·B 의 두 배를 넘지 않음(같은 탑으로 읽힘)',LUM[2*N+5].mean<=2*Math.max(LUM[1].mean,LUM[N+1].mean),LUM);
+ok('⑫ C(121층 대체판)는 A·B 의 두 배를 넘지 않음(같은 탑으로 읽힘)',LUM[121].mean<=2*Math.max(LUM[1].mean,LUM[61].mean),LUM);
 // ── ⑬ 아스트라 방 그림: R2(11층)·R3(21층)·R4(31층)·R5(41층)·R6(51층) — 바닥·벽·기둥/문틀·결투단·북벽 부조가 각자 그림, 밝기 기준, 기존 동작 그대로 ──
 const OUT3=process.env.OUT3||OUT+'v3/';try{fs.mkdirSync(OUT3,{recursive:true});}catch(_){}
 /* 조각 이름은 three GLTFLoader 가 다듬은 이름(점이 빠짐: N_fill-2.5 → N_fill-25) */const PIECES=['F01a_11','F03_00','F02','N_-10','N_6','N_fill-25','NorthLintel','W_2','E_-2','S_-10','P01_-9_-8','D02','D02_leaf_L','P02'],SLOT={F01a_11:'floor',F03_00:'floor',F02:'dais','N_-10':'north',N_6:'north','N_fill-25':'wall',NorthLintel:'wall',W_2:'wall','E_-2':'wall','S_-10':'wall','P01_-9_-8':'pillar',D02:'pillar',D02_leaf_L:'pillar',P02:'pillar'};
@@ -287,6 +289,34 @@ ok('⑭ 여섯 방의 구조가 모두 다름(기둥 배치 6종·기둥 수 4�
  await p.evaluate(async()=>await window.__STORYWORLD_TOWER_R1431__.enter({floor:3}));await p.waitForFunction(()=>!loading,null,{timeout:150000});await skip();await play(.8,{auto:false});
  const m1=await mapsOf(PIECES),s1b=await p.evaluate(()=>window.__STORYWORLD_TOWER_R1431__.state());
  ok('⑬ R2 → R1(3층): Dots glb 그림으로 돌아옴(아스트라 그림 0장)',s1b.room==='R1'&&s1b.skin===null&&PIECES.every(n=>m1[n]&&!/SW-TOWER-GPT/.test(m1[n].file)),{st:s1b,files:[...new Set(PIECES.map(n=>m1[n]&&m1[n].file))]});}
+// ── ⑰ 방 변주(아스트라 SW-ASTRA4 ③ — 후보): 61~120층 = V2, 121~180층 = V3, 181층부터 다시 기본. 12종이 각자 그림·구조, 밝기 기준 그대로 ──
+{const OUT6=process.env.OUT6||OUT+'v6/';try{fs.mkdirSync(OUT6,{recursive:true});}catch(_){}
+ const VSLOT={...SLOT,'N_-10':'wall',N_6:'wall'},VAR={},VST={},vFloors=[];/* 북벽 부조 그림은 납품에 없다 → 북벽 판도 벽 칸 */
+ for(const f of [61,71,81,91,101,111,121,131,141,151,161,171]){const fam='R'+(((Math.ceil(f/10)-1)%6)+1),vn=f>120?3:2,id=fam+'V'+vn;const okE=await p.evaluate(async f=>await window.__STORYWORLD_TOWER_R1431__.enter({floor:f}),f);await p.waitForFunction(()=>!loading,null,{timeout:150000});await skip();
+  await p.waitForFunction(()=>window.__STORYWORLD_TOWER_R1431__.inspect().room.source==='glb',null,{timeout:120000}).catch(()=>{});await skinWait();await play(1.5,{auto:false});await new Promise(r=>setTimeout(r,1500));
+  const st=await p.evaluate(()=>{const T=window.__STORYWORLD_TOWER_R1431__,c=room.exploration.towerR1431.centre,r=window.__STORYWORLD_PHASE1__.controller.state.three;let free=0;for(let x=-8;x<=8;x++)for(let y=-8;y<=8;y++)if(!blocked(c.x+x,c.y+y,.3,room))free++;
+   let lights=0,flags=true,n=0,dais=null,flo=null;r.scene.traverse(o=>{if(o.isLight&&o.userData&&o.userData.r1431)lights++;if(o.isMesh&&o.userData&&o.userData.r1431==='room'){n++;if(!(o.userData.r1055Skip===true&&o.userData.r451===true&&o.material.isMeshBasicMaterial))flags=false;const m=o.material.map;if(m&&o.name==='F02')dais=[m.repeat.x,m.repeat.y,m.offset.x,m.offset.y];if(m&&o.name==='F01a_11')flo=[m.repeat.x,m.repeat.y];}});
+   return {st:T.state(),ins:T.inspect(),free,lights,flags,n,dais,flo,gl:window.__r1431gl.n,wallN:blocked(c.x,c.y-11.9,.3,room),wallW:blocked(c.x-11.9,c.y,.3,room),pillar:T.pure.structOf(T.state().room).pillars.every(q=>blocked(c.x+q.x,c.y+q.z,.3,room)),floorM:T.pure.roomOf(T.state().floor).floorM};},);
+  const maps=await mapsOf(PIECES);
+  ok('⑰ '+f+'층 = 변주 방 '+id+'('+fam+' 계열 V'+vn+'): 변주 그림이 붙음(glb 모양 그대로)',okE===true&&st.st.room===id&&st.st.family===fam&&st.st.variant===vn&&st.st.skin===id&&st.ins.room.source==='glb'&&st.ins.room.skin.id===id&&st.ins.room.skin.failed===null,{st:st.st,skin:st.ins.room.skin});
+  {const bad=PIECES.filter(n=>!maps[n]||maps[n].file!=='SW-ASTRA4_'+id+'_'+VSLOT[n]+'.webp');ok('⑰ '+id+': 바닥·결투단·벽·북벽 판(벽 칸)·난간·기둥·문틀·문짝·비석이 각자 그 변주 그림을 씀',bad.length===0,bad.map(n=>n+':'+(maps[n]&&maps[n].file)));}
+  ok('⑰ '+id+': 결투단 그림은 단 전체에 한 번(반복 .5·옮김 .5), 바닥은 '+st.floorM+' m 에 한 장',!!st.dais&&st.dais.every(v=>Math.abs(v-.5)<1e-6)&&!!st.flo&&Math.abs(st.flo[0]-4/st.floorM)<1e-6&&Math.abs(st.flo[1]-4/st.floorM)<1e-6,{dais:st.dais,floor:st.flo});
+  ok('⑰ '+id+': 방 메시 모두 r1055Skip·r451·조명 없는 재질·장면 조명 0·WebGL 문맥 그대로',st.flags&&st.n>=75&&st.lights===0&&st.gl===before.gl&&PIECES.every(n=>maps[n]&&maps[n].basic&&maps[n].skip),{n:st.n,lights:st.lights,gl:st.gl});
+  ok('⑰ '+id+': 결투 공간 289/289·벽·기둥(구조 표) 막힘',st.free===289&&st.wallN&&st.wallW&&st.pillar,{free:st.free});
+  const L=await lumOf(),Lr=await lumRoom();VAR[id]={floor:f,withBoss:L,room:Lr};console.log('밝기 실측 변주 방',id,f+'층','보스 포함',JSON.stringify(L),'방만',JSON.stringify(Lr));
+  ok('⑰ '+id+': 방이 읽힘 - 평균 밝기 55 이상·거의 검은 화소 40% 이하(보스 포함 화면과 방만 둘 다)',L.mean>=55&&L.dark<=.40&&Lr.mean>=55&&Lr.dark<=.40,{withBoss:L,room:Lr});
+  ok('⑰ '+id+': 하얗게 날아가지 않음 - 평균 밝기 150 이하',L.mean<=150&&Lr.mean<=150,{withBoss:L,room:Lr});
+  {const xs=await extras();ok('⑰ '+id+': 벽 꾸밈·가운데 빛·바닥 겹무늬·문 강조(닫힘) 그대로(계열 구성)',new Set(xs.decor.map(q=>q.kind)).size>=3&&xs.decor.every(q=>!inDuel(q)&&q.shown)&&xs.light.length===1&&xs.floor.length>=1&&xs.flags&&xs.door.every(q=>!q.shown)&&xs.ins.decor.theme===id,{decor:xs.decor.length,light:xs.light.length});}
+  vFloors.push(maps.F01a_11&&maps.F01a_11.file);
+  {const s=await structCheck(f+'층 변주',VST);ok('⑰ '+id+': 새 기둥·결투단 조각도 그 변주 그림을 씀',await p.evaluate(id=>{const r=window.__STORYWORLD_PHASE1__.controller.state.three;let n=0,bad=0;r.scene.traverse(o=>{if(o.isMesh&&o.userData&&o.userData.structR1431){n++;const src=String(o.material.map&&o.material.map.image&&(o.material.map.image.currentSrc||o.material.map.image.src)||'');if(!new RegExp('SW-ASTRA4_'+id+'_(pillar|dais)\\.webp').test(src))bad++;}});return n>0&&bad===0;},id),s.ins);}
+  await p.evaluate(()=>{auto=false;const c=room.exploration.towerR1431.centre;player.x=c.x-4;player.y=c.y-6;try{route=[];command=null;target=null;}catch(_){}});await play(1,{auto:false});
+  try{await p.screenshot({path:OUT6+'room-'+id+'-floor'+f+'.png'});}catch(e){console.log('스크린샷 실패',id,String(e).slice(0,120));}}
+ console.log('변주 방 밝기 표',JSON.stringify(VAR));
+ ok('⑰ 12종 바닥 그림이 모두 다름',new Set(vFloors).size===12&&vFloors.every(x=>/^SW-ASTRA4_R[1-6]V[23]_floor\.webp$/.test(x||'')),vFloors);
+ ok('⑰ 변주 방 구조: 12종 모두 구조 표대로 섰고, 같은 계열의 기본판과 기둥 배치나 결투단 모양이 다른 방이 8종 이상',Object.keys(VST).length===12&&Object.entries(VST).filter(([id,v])=>{const b=STRUCTS[id.slice(0,2)];return b&&(b.key!==v.key||b.dais!==v.dais);}).length>=8,{VST,base:STRUCTS});
+ // 181층: 180층 주기 — 다시 기본 R1(Dots 그림·아틀라스 A)
+ await p.evaluate(async()=>await window.__STORYWORLD_TOWER_R1431__.enter({floor:181}));await p.waitForFunction(()=>!loading,null,{timeout:150000});await skip();await play(.8,{auto:false});
+ {const m1=await mapsOf(PIECES),q=await p.evaluate(()=>window.__STORYWORLD_TOWER_R1431__.state());ok('⑰ 181층: 다시 기본 R1(변주 1·아틀라스 A·Dots 그림, 아스트라 그림 0장)',q.room==='R1'&&q.variant===1&&q.atlas==='A'&&q.skin===null&&PIECES.every(n=>m1[n]&&!/SW-TOWER-GPT|SW-ASTRA4/.test(m1[n].file)),{st:q,files:[...new Set(PIECES.map(n=>m1[n]&&m1[n].file))]});}}
 // ── ⑮ Dots 탑 보스 3D(SW-TOWER02): 늘어남 검사를 통과하고 이름이 맞는 7종 — 탑 결투에서만 3D ──
 const OUT4b=process.env.OUT4||OUT+'v4/';try{fs.mkdirSync(OUT4b,{recursive:true});}catch(_){}
 // 7분야 심사(12-07, 문턱 7.0): B09 소환진 검은기둥 6.5·B22 칩 제단 방화벽 6.3 미달 → 탑 전용 표 '2d'(명단에서 빠짐)
