@@ -27258,6 +27258,26 @@
       "sha256": "70c5f0a8c1546a03d4814249eafb2335fa3a9c0fd70c9ee335a354662e3eb668"
     },
     {
+      "path": "assets/r1431/SW-TOWER01_atlas_B.png",
+      "bytes": 632354,
+      "sha256": "15deda8ec6bcc411161c15cd52d403f5cafa2390738307aad63ec54ad4043736"
+    },
+    {
+      "path": "assets/r1431/SW-TOWER01_atlas_C.png",
+      "bytes": 479595,
+      "sha256": "69170c047b1efd3de4efa0a243b9668dbeabd3e13a1f2b6c19c6a836f183eb77"
+    },
+    {
+      "path": "assets/r1431/SW-TOWER01_layout.json",
+      "bytes": 44755,
+      "sha256": "56ff01aa0b9cbe105e682bfd8091c713fc3d09f9eeee964de3da4261f2e5de7d"
+    },
+    {
+      "path": "assets/r1431/SW-TOWER01_room_assembled.glb",
+      "bytes": 2702236,
+      "sha256": "670146e3d2fe18e728213267da7b725b602e31c1a5000bc51e1fec84c6d78f85"
+    },
+    {
       "path": "assets/r144/walk/gunner/index.json",
       "bytes": 718,
       "sha256": "63dc4dc5f5ac5ab58b3e9ef8842d10c7960e75fa7f4de8f4bc8c7976d7e37499"
@@ -66909,8 +66929,8 @@
     },
     {
       "path": "cave-r204.js",
-      "bytes": 143754,
-      "sha256": "a6834c993d76988a069f09aacd1815ec4407e74b3abda1be23db444466e6f2b6"
+      "bytes": 143905,
+      "sha256": "be49e5084519cee1cd9e33ee6d471988acf8c3481540db61719b78e08e15b4bd"
     },
     {
       "path": "cemetery-r1298.js",
@@ -68449,8 +68469,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6589530,
-      "sha256": "002748b15677bd8a84529e3df06efb5def0e7f1ce84a8b7b973429157f0b32d4"
+      "bytes": 6589574,
+      "sha256": "2d42fc8a2a88c2d0ddaf818ce57ffe23e9219655de04b6a5061169f123acb82d"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -68979,8 +68999,8 @@
     },
     {
       "path": "mob3d-master-r1396.js",
-      "bytes": 6835,
-      "sha256": "87c0abdc32d91091f5819a6b344bc63de9f4250f0cfc652134f93278a474ad7b"
+      "bytes": 7565,
+      "sha256": "361e79cc9c5bafb6a7fde533ab4635785e691e7872a28f7b996115f4208f1dad"
     },
     {
       "path": "mobile-bonus-r286.js",
@@ -70073,6 +70093,11 @@
       "sha256": "79be33f12cd8d16fc76bb7ab4651282b74f17cf8be4e5b3ebd3286e7a4d47b21"
     },
     {
+      "path": "tower-3d-r1431.js",
+      "bytes": 97911,
+      "sha256": "f56816969a8fa5f558f6d7da8152e76f841ac082cc16ca075f6bfcb1cb4eee8b"
+    },
+    {
       "path": "trail-r482.js",
       "bytes": 10968,
       "sha256": "7b0ce5acc60119a10cbad07af7110a2d0036fe1f8deb521139fd12506d55f1cc"
@@ -70343,9 +70368,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 14068,
-  "totalBytes": 1885590524,
-  "webHTMLSha256": "002748b15677bd8a84529e3df06efb5def0e7f1ce84a8b7b973429157f0b32d4",
+  "fileCount": 14073,
+  "totalBytes": 1889548300,
+  "webHTMLSha256": "2d42fc8a2a88c2d0ddaf818ce57ffe23e9219655de04b6a5061169f123acb82d",
   "largest": [
     {
       "path": "index.html",

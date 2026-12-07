@@ -407,7 +407,7 @@ window.__STORYWORLD_LAYOUT_HOOK_R204__=(id,L)=>{try{if(!prefs.on||!solo()||!L?.f
 // ---- 게임 쪽 거리장: 이동 판정(blocked)과 렌더러가 같은 것을 쓴다 ------------------------------------
 // 첫 렌더 때(몹·조형물이 다 놓인 뒤) 만든다. 만들기 전에는 막는 것도 그리는 것도 없다(Legacy 렌더러도 그대로).
 const cache=new WeakMap();
-const roomOn=r=>!!(prefs.on&&solo()&&r&&r.layer==='STORY'&&ZONES[r.id]&&r.exploration?.floorCells?.length);
+const roomOn=r=>!!(prefs.on&&solo()&&r&&r.layer==='STORY'&&r.towerR1431!==true&&ZONES[r.id]&&r.exploration?.floorCells?.length);/* R1431: 무한의 탑 방(주인 지역 id 를 빌려 쓰는 3D 결투장)에는 바위 언덕·판정을 만들지 않는다 */
 // [x,y,반지름]: 입구·문·상자·영웅 2.4칸, 조형물 1.3칸(+자기 반지름), 몹 1.0칸
 function protectPoints(r){const out=[],ex=r.exploration,pt=(q,rad)=>{if(q&&Number.isFinite(q.x)&&Number.isFinite(q.y))out.push([q.x,q.y,rad]);};
  for(const q of [ex.entrance,ex.entry,ex.gate])pt(q,1.6);for(const q of r.props||[])pt(q,/door|chest|altar|gate|portal/i.test(String(q.kind||q.id||''))?2.2:.9+(Number(q.radius)||0));
