@@ -22,7 +22,8 @@ const Hq=c=>Math.abs(c.points[3][1]-c.points[0][1]);
 /* R1394 사몽 전용 그림: 사몽 몹(id 'sm103:')은 이야기 몹 틀(nativeId)을 이름만 바꿔 쓰므로, 표의 '@samong:<이름>' 이 있으면 nativeId·호스트 표보다 먼저 쓴다.
    이름 앞 '보스 · '·'중간보스 · ' 같은 등급 말과 뒤 ' · 짙은 형상' 은 떼고 찾는다. 사몽이 아닌 같은 nativeId(교단 c105-mid 등)는 그대로 */
 const SM_PRE=/^(?:보스격|보스|중간보스|준보스)\s*·\s*/,SM_SUF=/\s*·\s*짙은 형상$/;
-function smName(e){if(!String(e?.id||'').startsWith('sm103:'))return '';return String(e.name||'').replace(SM_PRE,'').replace(SM_SUF,'').trim();}
+/* R1442: 빈 조각 자리를 채우는 복제 몹(R1206 'r1206:fill:', 사몽 몹을 그대로 본뜸)도 사몽 몹 — 옛 R410·R1187 그림으로 떨어지던 것 */
+function smName(e){if(!String(e?.id||'').startsWith('sm103:')&&!(e?.r1206Fill&&e.samongR103))return '';return String(e.name||'').replace(SM_PRE,'').replace(SM_SUF,'').trim();}
 /* R1408 같은 지역 이름 맞춤: 같은 지역에서 엔진 id 와 몹 이름이 엇갈린다(보랏빛 알집지기 4 = dist01-sp1, 표는 dist01-sp2 / 재 나방 우두머리 = dist01-s1 / 뿌리 추적자 = a11-c1).
    id 표의 game 이 이름과 안 맞으면 버리기만 하던 것 → 그 지역('<id>@<지역>') full 표 가운데 game 줄기가 이름에 든 것(긴 이름 먼저). 다른 지역·game 없는 표로는 번지지 않는다 */
 let NIDX=null,NN=-1;
@@ -177,8 +178,13 @@ function juice(e,s,c,a,hurt,k,sg,t){const V=c.r1377Vis,F=c.r1377Foot;if(!(V>0)||
  else if(/^idle/.test(k)){const b=Math.sin(t*Math.PI*2/2.4);sy=1+.012*b;sx=1-.006*b;}
  if(!ang&&!dx&&!dy&&sy===1)return;const cs=Math.cos(ang),sn=Math.sin(ang);
  c.points=c.points.map(([x,y,...r])=>{const X=(x-fx)*sx,Y=(y-fy)*sy;return [fx+X*cs-Y*sn+dx,fy+X*sn+Y*cs+dy,...r];});c.r1395Juice=1;}
+/* R1442: 사몽 전용 그림(R1394 '@samong:<이름>') 몹은 엔진 원본 틀이 다른 이야기 몹이다 — 시트를 읽는 첫 순간·크기 기준을 배우기 전에
+   원본 그림(다른 몹)이 1~4칸 번쩍이던 것. 새 칸으로 못 바꾼 몸 그림은 처음 2게임초 동안만 빼고 그린다(시트가 끝내 안 오면 예전처럼 원본) */
+const BLANK=new WeakMap();
+function blankHost(e,cmds,st0){const n=smName(e);if(!n||!(e.hp>0))return;const D=DATA();if(!D['@samong:'+n]||entry(e)!==D['@samong:'+n])return;const c=bodyCmd(cmds,st0);if(!c||c.r1377)return;
+ const t=T(),w0=BLANK.has(e)?BLANK.get(e):(BLANK.set(e,t),t);if(t-w0>2)return;const i=cmds.indexOf(c);if(i>=st0){cmds.splice(i,1);stats.blankHost=(stats.blankHost||0)+1;}}
 function wants(e){return !!entry(e);}
-window.__STORYWORLD_MOB_DIR_ART_R1377__=Object.freeze({rev:REV,wants,full:e=>{try{const D=entry(e);return !!(D&&D.full);}catch(_){return false;}},lookOf:id=>{try{return lookOf(id);}catch(_){return null;}},post:(e,cm,st0)=>{try{post(e,cm,st0);}catch(err){stats.errors++;lastError=String(err?.message||err).slice(0,160);}},
+window.__STORYWORLD_MOB_DIR_ART_R1377__=Object.freeze({rev:REV,wants,full:e=>{try{const D=entry(e);return !!(D&&D.full);}catch(_){return false;}},lookOf:id=>{try{return lookOf(id);}catch(_){return null;}},post:(e,cm,st0)=>{try{post(e,cm,st0);blankHost(e,cm,st0);}catch(err){stats.errors++;lastError=String(err?.message||err).slice(0,160);}},
  inspect:()=>({rev:REV,installed:!!window.__STORYWORLD_MOVE_DIR_R974__,enemies:Object.keys(DATA()).length,prefs:{...prefs},stats:{...stats},last,lastError}),
  set(p={}){if(typeof p.on==='boolean')prefs.on=p.on;try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return {...prefs};}});
 })();

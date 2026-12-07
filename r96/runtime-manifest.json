@@ -44,8 +44,8 @@
     },
     {
       "path": "approved-mobs-r380.js",
-      "bytes": 27355,
-      "sha256": "d44f58817491c8be1dcd917e16493695794a24644fad0daf024c1352937edfd0"
+      "bytes": 28727,
+      "sha256": "680adad24c3ce404007f09e1b171fdf41b08301c8bb847dac493899080ed0b19"
     },
     {
       "path": "art-drive-r105.js",
@@ -31024,8 +31024,8 @@
     },
     {
       "path": "assets/r380/mobs/index.json",
-      "bytes": 201862,
-      "sha256": "33433bf73dd1098bf68173e4609aa2d8edabb3eb9a0ce8b07319e6d2b4df5ac6"
+      "bytes": 201882,
+      "sha256": "4db63625c9c2015a40b3a588fe09a878e04fb19478f79344b4869698dfd51e3b"
     },
     {
       "path": "assets/r380/mobs/jealousy-wraith-v1.webp",
@@ -68854,8 +68854,8 @@
     },
     {
       "path": "mob-dir-art-r1377.js",
-      "bytes": 26807,
-      "sha256": "19b9de9e962707eaeb8827e63fede60b1ff7d9a6758c3e4922a4440d0f7da680"
+      "bytes": 27793,
+      "sha256": "836d0450053302d746e945d3864d423ca577d7d2a45fba7fe90d5b71c7a9b0b1"
     },
     {
       "path": "mob-dots-motion-r1349.js",
@@ -70384,7 +70384,7 @@
     }
   ],
   "fileCount": 14076,
-  "totalBytes": 1889898700,
+  "totalBytes": 1889901078,
   "webHTMLSha256": "a9305e1644abb8061640c08614f3f081a800e657cf9c1cc40ab19d788c107976",
   "largest": [
     {
