@@ -1,0 +1,43 @@
+PASS overlay source exists
+PASS runtime copy matches
+PASS index.html loads overlay once
+PASS overlay tag after inline R62 coop admit wrapper (wraps R53 admit outermost)
+PASS public verify expects overlay
+PASS CI workflow runs this check
+PASS runtime manifest lists overlay
+PASS API exposed
+PASS top band ×6.66 (user 13:49Z "6.66배")
+PASS bottom band ×0.23 (77% less)
+PASS at least 5 bands (several smooth steps)
+PASS bands sorted high→low and multipliers strictly decreasing
+PASS per-hit cap is a table value in (0,0.5]
+PASS bands table frozen (one source of truth)
+PASS full HP: 1 actual → 6.66
+PASS 20% HP: 10 actual → 2.3 (×0.23)
+PASS 62% HP: middle band multiplier between top and bottom
+PASS exactly 85%: loss below 85% uses next band (×3.4)
+PASS 851/1000: first 1 HP at ×6.66 then rest at next band (integrated)
+PASS full HP 10 actual stays in top band → 66.6
+PASS full HP 30 actual crosses 85% boundary → 175.423
+PASS full HP big hit capped to HIT_CAP·maxHP (no skip to near-death)
+PASS from full HP no single hit ends below 70% (any size)
+PASS from 90% no single hit ends below 60%
+PASS HP above max clamps to top band
+PASS 10% HP, 500 actual (>100/0.23) still lethal
+PASS 10% HP, 400 actual survives at 8 (×0.23)
+PASS loss monotonic in actual damage
+PASS continuous across a boundary (550.001 vs 549.999)
+PASS total raw damage full→0 equals Σ band width/mult (1741.7)
+PASS forcedStory source unchanged
+PASS awakening-shock unchanged
+PASS 0/negative/NaN pass through unchanged
+PASS setting off → unchanged
+PASS setting off → API reports off
+PASS inner R53 admit receives scaled amount
+PASS returns inner R53 result
+PASS loaded twice → scaled once
+PASS coop: uses swapped victim player hp ratio
+PASS survival active: still applies
+PASS state reports band index/mult
+PASS state at 10% → last band
+R1440 CPU 42/42

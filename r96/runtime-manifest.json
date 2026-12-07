@@ -68358,6 +68358,11 @@
       "sha256": "46a442f34b92935463c26b50924074be6e9e3876686ddceddec22c35d1f02370"
     },
     {
+      "path": "hp-band-damage-r1440.js",
+      "bytes": 6293,
+      "sha256": "9a6da610f642fdcbb6de1fa27a5589bd7436541e85a5c2665b838a86312744fe"
+    },
+    {
       "path": "hud-bgm-hwando-w-r313.js",
       "bytes": 16683,
       "sha256": "4ce7205538a741ba8b4c186cc8d7d73c54d0c1f0940e60a957175acffdda4b09"
@@ -68474,8 +68479,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6589677,
-      "sha256": "a9305e1644abb8061640c08614f3f081a800e657cf9c1cc40ab19d788c107976"
+      "bytes": 6589727,
+      "sha256": "79af5e94e15254edc108d05efcf6c44cea0749a03b787e12daa6b613d0056ec4"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -70383,9 +70388,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 14076,
-  "totalBytes": 1889898700,
-  "webHTMLSha256": "a9305e1644abb8061640c08614f3f081a800e657cf9c1cc40ab19d788c107976",
+  "fileCount": 14077,
+  "totalBytes": 1889905043,
+  "webHTMLSha256": "79af5e94e15254edc108d05efcf6c44cea0749a03b787e12daa6b613d0056ec4",
   "largest": [
     {
       "path": "index.html",
