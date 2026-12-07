@@ -13287,7 +13287,8 @@
     "assets/r1431/SW-TOWER01_atlas_C.png",
     "mob-uniform-r1435-data.js",
     "survival-wings-r1430.js",
-    "assets/r1430/portal-gold.webp"
+    "assets/r1430/portal-gold.webp",
+    "spec-probe-r1434.js"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -14362,5 +14363,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "7d5f6bccb3eb5ff14fc0e4be0717e0073abcf8cf583f843da06fe742043f89b6"
+  "runtimeManifestSHA256": "cc1979178a2e05fbb10412702c4846fb1503c4e18b722c9694255e3b67b74fce"
 }
