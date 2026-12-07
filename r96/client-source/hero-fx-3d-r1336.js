@@ -32,7 +32,8 @@ function steady(commands,hero){
 // commands 를 제자리에서 고친다(R1302 와 같은 방식). 뺀 수를 돌려준다.
 function filter(commands,hero){
  if(!hero||!Array.isArray(commands))return 0;
- const heroImgs=[];for(const c of commands)if(c?.kind==='image'&&c.owner?.kind==='hero'&&!c.owner.r350&&!c.owner.r945Clone)heroImgs.push(c);
+ /* R1436: 무한생존 배치 영웅(owner.r720Ally)은 2D 로 남는 몸이다 — 조종 영웅의 이펙트 정리 대상이 아니다(몸 그림이 지워져 발밑 고리만 보였음). */
+ const heroImgs=[];for(const c of commands)if(c?.kind==='image'&&c.owner?.kind==='hero'&&!c.owner.r350&&!c.owner.r945Clone&&!c.owner.r720Ally)heroImgs.push(c);
  if(!heroImgs.length)return 0;
  // R1302 heroCommands 고르기 순서를 따른다: bodyPath 와 같은 행(exact)·몸 표지(marked)가 있으면 R1302 가 그것만 몸으로 골라
  //  알파가 맞고 이펙트도 2D 로 남는다 → 아무것도 안 뺀다. 이름(named) 고르기로 갈 때만 이펙트가 몸 후보로 섞인다.

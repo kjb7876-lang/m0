@@ -34,6 +34,8 @@ function scaleHp(hp,n){const v=Number(hp);if(!Number.isFinite(v))return 1;return
 // 멀티 선택지: 정화 구슬(코어) 강화는 빼고 영웅 것만.
 function heroCards(pool,multi){const list=Array.isArray(pool)?pool.filter(Boolean):[];return multi?list.filter(o=>o.kind!=='core'):list;}
 // 정화 구슬 자동 강화: 최대 단계가 아닌 것 중 가장 덜 오른 것(같으면 목록 순서). 모두 최대면 null.
+// R1436 장 끝: 쌓인 것(q) + 아직 안 고른 것(pend)을 방에 있는 손님(ids)마다 한 묶음으로. 0 은 열지 않고, 나간 사람 몫은 버린다. 상한 99.
+function pendRelease(q,pend,ids){const out={q:{},pend:{}};for(const id of Array.isArray(ids)?ids:[]){const n=Math.min(99,Math.max(0,whole(q&&q[id]))+Math.max(0,whole(pend&&pend[id])));out.q[id]=0;if(n>0)out.pend[id]=n;}return out;}
 function autoCore(lv,ups){let best=null,low=Infinity;for(const u of Array.isArray(ups)?ups:[]){if(!u||typeof u.id!=='string')continue;const k=Math.max(0,whole(lv&&lv[u.id]));if(k>=u.max)continue;if(k<low){low=k;best=u.id;}}return best;}
 const ID=/^[A-Za-z0-9_-]+$/,DUEL='w1430duel--';
 function encodeRegion(id,info){if(typeof id!=='string'||!ID.test(id)||!info||!DIFFS.includes(info.diff))return null;const i=Number(info.i),loop=Number(info.loop);
@@ -54,10 +56,10 @@ function rescale(hp,maxHp,applied,k){const a=Number(applied)>0?Number(applied):1
 // 스토리 협동: 인원수만큼 복제된 몹을 걷어내고, 그 이름을 방의 '처치한 복제' 목록에 적어 협동이 다시 만들지 않게 한다.
 function stripReplicas(r){if(!r||!Array.isArray(r.enemies))return 0;const gone=r.enemies.filter(e=>e&&e.coopReplicaR62);if(!gone.length)return 0;if(!Array.isArray(r.coopDefeatedR62))r.coopDefeatedR62=[];
  for(const e of gone)if(typeof e.id==='string'&&!r.coopDefeatedR62.includes(e.id))r.coopDefeatedR62.push(e.id);r.enemies=r.enemies.filter(e=>!(e&&e.coopReplicaR62));return gone.length;}
-const pure=Object.freeze({RULE_MAX,SEATS,DIFFS:Object.freeze([...DIFFS]),joinCap,deployLimit,hpScale,scaleHp,heroCards,autoCore,encodeRegion,decodeRegion,pickCommand,parseCommand,deployCommand,parseDeploy,wingCommand,parseWing,multiAllowed,rescale,stripReplicas});
+const pure=Object.freeze({RULE_MAX,SEATS,DIFFS:Object.freeze([...DIFFS]),joinCap,deployLimit,hpScale,scaleHp,heroCards,autoCore,pendRelease,encodeRegion,decodeRegion,pickCommand,parseCommand,deployCommand,parseDeploy,wingCommand,parseWing,multiAllowed,rescale,stripReplicas});
 
 // ── 실행 상태 ──
-const M={on:false,role:null,diff:'normal',pend:{},pendSelf:0,cmdSeq:0,busy:false,pickHold:0,choiceOpen:false};
+const M={on:false,role:null,diff:'normal',pend:{},q:{},pendSelf:0,cmdSeq:0,busy:false,pickHold:0,choiceOpen:false};
 let rawClient=null,rawSim=null;
 const SV=()=>window.__STORYWORLD_SURVIVAL_R600__,DEF=()=>window.__STORYWORLD_HERO_DEFENSE_R720__;
 const say=(t,s=2.6)=>{try{if(typeof toast==='function')toast(t,s);}catch(_){}};
@@ -67,17 +69,20 @@ const actors=()=>{const a=G(()=>rawSim.players(),[]);return Array.isArray(a)?a.f
 const count=()=>players(actors().filter(p=>p.connectedR62!==false).length);
 const alive=()=>{const a=G(()=>rawSim.livingPlayers(),[]);return Array.isArray(a)?a.filter(p=>p&&p.hp>0):[];};
 function eachActor(fn){let n=0;for(const p of alive()){try{rawSim.withPlayer(p,fn);n++;}catch(e){fail(e);}}return n;}
-function endSession(){if(!M.on)return;M.on=false;M.role=null;M.pend={};M.pendSelf=0;M.choiceOpen=false;try{SV()?.coop?.leave?.();}catch(e){fail(e);}badge();}
-// 방장: 레벨이 오르면 손님마다 강화 고르기 한 번씩(방장 몫은 생존 본체의 강화 창 대기열이 센다).
-function onLevel(ups){const k=Math.max(0,whole(ups));if(!k||!M.on||M.role!=='host')return;const host=G(()=>rawSim.inspect().selfId,'');
- for(const p of actors()){const id=p.coopIdR62;if(!id||id===host||p.connectedR62===false)continue;M.pend[id]=Math.min(99,(M.pend[id]||0)+k);}}
+function endSession(){if(!M.on)return;M.on=false;M.role=null;M.pend={};M.q={};M.pendSelf=0;M.choiceOpen=false;try{SV()?.coop?.leave?.();}catch(e){fail(e);}badge();}
+// 방장: 레벨이 오르면 손님마다 강화가 쌓인다(방장 몫은 생존 본체의 강화 창 대기열이 센다).
+// R1436(사용자 2026-12-07 12:51Z "한맵이 끝나면 딱한번만 고르는거 나오고 대신 기존의 10배효과"): 쌓인 강화(M.q)는 장 정화가 끝날 때 한 번 풀리고(M.pend = 그 장에서 쌓인 개수),
+//  손님은 창 하나에서 한 번 고른다 — 방장이 고른 갈래에 그 개수만큼 몰아 준다.
+function guestIds(){const host=G(()=>rawSim.inspect().selfId,''),out=[];for(const p of actors()){const id=p.coopIdR62;if(id&&id!==host&&p.connectedR62!==false)out.push(id);}return out;}
+function onLevel(ups){const k=Math.max(0,whole(ups));if(!k||!M.on||M.role!=='host')return;for(const id of guestIds())M.q[id]=Math.min(99,(M.q[id]||0)+k);}
+function onStageEnd(){if(!M.on||M.role!=='host')return false;const r=pendRelease(M.q,M.pend,guestIds());M.q=r.q;M.pend=r.pend;stats.releases=(stats.releases||0)+1;try{rawSim.sendSnapshot();}catch(_){}return true;}
 function hostPick(playerId,uid){const n=M.pend[playerId]|0,p=actors().find(a=>a.coopIdR62===playerId);if(!M.on||M.role!=='host'||n<=0||!p){stats.picksRefused++;return false;}
- let ok=false;try{rawSim.withPlayer(p,()=>{ok=SV().coop.pick(uid)===true;});}catch(e){fail(e);}if(!ok){stats.picksRefused++;return false;}M.pend[playerId]=n-1;stats.picks++;try{rawSim.sendSnapshot();}catch(_){}return true;}
+ let ok=false;try{rawSim.withPlayer(p,()=>{ok=SV().coop.pick(uid,n)===true;});}catch(e){fail(e);}if(!ok){stats.picksRefused++;return false;}M.pend[playerId]=0;stats.picks++;try{rawSim.sendSnapshot();}catch(_){}return true;}
 function resetActors(){for(const p of actors()){try{rawSim.withPlayer(p,()=>{p.upgrades={};p.level=1;p.xp=0;p.ego=0;p.samong=0;p.hp=maxHP();});}catch(e){fail(e);}}}
 async function startHost(diff){if(M.busy||!rawClient||!rawSim)return false;const st=cstate();if(!st||st.role!=='host'||!st.simReady||G(()=>loading,false))return false;
  if(!st.players.filter(p=>p.connected).every(p=>p.id===st.hostId||p.ready)){say('모든 동행자가 준비를 마쳐야 시작할 수 있습니다.');return false;}
  if(st.players.length>joinCap()){say('무한 생존 멀티는 지금 '+joinCap()+'명까지 됩니다.');return false;}
- M.busy=true;try{M.on=true;M.role='host';M.diff=DIFFS.includes(diff)?diff:'normal';M.pend={};M.pendSelf=0;stats.starts++;resetActors();
+ M.busy=true;try{M.on=true;M.role='host';M.diff=DIFFS.includes(diff)?diff:'normal';M.pend={};M.q={};M.pendSelf=0;stats.starts++;resetActors();
   const hero=G(()=>rawSim.localPlayer().hero,'hwando');let ok=false;try{ok=await SV().coop.startHost(hero,M.diff);}catch(e){fail(e);}
   if(!ok){endSession();say('무한 생존을 시작하지 못했습니다. 다시 눌러 주세요.');try{rawClient.showLobby();}catch(_){}return false;}badge();return true;}finally{M.busy=false;}}
 function leave(){try{endSession();}catch(e){fail(e);}try{rawClient.disconnect();}catch(e){fail(e);}}
@@ -140,11 +145,12 @@ function localPool(){const out=[];try{for(const u of UPGRADES){if(!u||u.dream)co
 function guestChoice(){if(!M.on||M.role!=='guest'||M.pendSelf<=0||G(()=>SV().state().over,false))return false;
  const opts=G(()=>SV().pure.pickThree(heroCards(localPool(),true)),[]).map(o=>o.kind==='mend'?{...o,uid:'mend',text:'영웅 체력을 40% 회복.'}:o);if(!opts.length)return false;
  try{closePanel(true);}catch(_){}M.choiceOpen=true;
- try{openPanel('<div class="eyebrow">무한 생존 함께 하기 · 남은 강화 '+M.pendSelf+'</div><h2>기억이 선명해집니다</h2><p class="small">내 영웅의 강화만 나옵니다. 정화 구슬은 알아서 강해집니다. 고르는 동안에도 전투는 이어집니다.</p><div class="r600Cards">'+
-  opts.map(o=>'<button type="button" class="r600Card r1149Card" data-pick="'+esc(o.uid)+'" data-kind="'+esc(o.kind)+'"><b>'+esc(o.name)+'</b><span>'+esc(o.text)+'</span><em>'+(o.kind==='mend'?'즉시':'영웅 · 단계 '+o.level+' → '+(o.level+1)+(Number.isFinite(o.max)?' / '+o.max:''))+'</em></button>').join('')+'</div>');}catch(e){fail(e);M.choiceOpen=false;return false;}
+ try{const total=M.pendSelf,gain=o=>o.kind==='mend'?0:Math.max(0,Math.min(total,(Number.isFinite(o.max)?o.max:total)-o.level));
+  openPanel('<div class="eyebrow">무한 생존 함께 하기 · 이 장에서 쌓인 강화 '+total+'</div><h2>기억이 선명해집니다</h2><p class="small">장 하나를 정화할 때마다 한 번만 고릅니다. 고른 갈래에 쌓인 강화 '+total+'개를 한꺼번에 몰아 줍니다. 내 영웅의 강화만 나오고, 정화 구슬은 알아서 강해집니다. 고르는 동안에도 전투는 이어집니다.</p><div class="r600Cards">'+
+  opts.map(o=>{const g=gain(o);return '<button type="button" class="r600Card r1149Card" data-pick="'+esc(o.uid)+'" data-kind="'+esc(o.kind)+'" data-r1436gain="'+g+'"><b>'+esc(o.name)+(g>1?' <i class="r1436x">×'+g+'</i>':'')+'</b><span>'+esc(o.text)+'</span><em>'+(o.kind==='mend'?'즉시':'영웅 · 단계 '+o.level+' → '+(o.level+g)+(Number.isFinite(o.max)?' / '+o.max:'')+(total>g?' · 남는 '+(total-g)+'개는 자동':''))+'</em></button>';}).join('')+'</div>');}catch(e){fail(e);M.choiceOpen=false;return false;}
  let used=false;for(const b of document.querySelectorAll('.r1149Card'))b.onclick=()=>{if(used)return;used=true;for(const x of document.querySelectorAll('.r1149Card'))x.disabled=true;
   const cmd=pickCommand(b.dataset.pick),sent=!!cmd&&G(()=>window.__STORYWORLD_COOP_CLIENT_R62__.send('command',{seq:0,epoch:rawSim.inspect().epoch,command:{kind:'upgrade',passiveId:cmd}}),false)===true;
-  if(sent){stats.picksSent++;M.pendSelf=Math.max(0,M.pendSelf-1);M.pickHold=performance.now()+1800;}else say('강화를 보내지 못했습니다. 잠시 뒤 다시 골라 주세요.');
+  if(sent){stats.picksSent++;M.pendSelf=0;M.pickHold=performance.now()+1800;}else say('강화를 보내지 못했습니다. 잠시 뒤 다시 골라 주세요.');
   M.choiceOpen=false;try{closePanel(true);}catch(_){}badge();if(sent&&M.pendSelf>0)setTimeout(()=>{try{if(!G(()=>modal,false))guestChoice();}catch(e){fail(e);}},350);};
  return true;}
 function openChoice(){if(!M.on)return false;if(M.role==='host')return G(()=>SV().coop.forceChoice(),false)===true;return guestChoice();}
@@ -153,7 +159,7 @@ let badgeEl=null;
 function badge(){try{const show=M.on&&M.role==='guest'&&M.pendSelf>0&&!M.choiceOpen;if(!badgeEl){if(!show||!document.body)return;badgeEl=document.createElement('button');badgeEl.id='r1149Pend';badgeEl.type='button';
    badgeEl.style.cssText='position:fixed;right:12px;bottom:96px;z-index:60;padding:8px 12px;border:1px solid #b3202a;border-radius:8px;background:rgba(14,10,12,.86);color:#f3e9e4;font:600 14px/1.2 system-ui,sans-serif;cursor:pointer';
    badgeEl.onclick=()=>{try{openChoice();}catch(e){fail(e);}};document.body.appendChild(badgeEl);}
-  badgeEl.style.display=show?'':'none';if(show)badgeEl.textContent='강화 고르기 '+M.pendSelf;}catch(e){fail(e);}}
+  badgeEl.style.display=show?'':'none';if(show)badgeEl.textContent='강화 고르기 ×'+M.pendSelf;}catch(e){fail(e);}}
 
 // ── 대기실: 방장의 '무한 생존 함께 시작' ──
 function lobbyButton(){try{const base=document.getElementById('coopStart62');if(!base){return;}let b=document.getElementById('svCoop1149Start');
@@ -179,7 +185,7 @@ function inspect(){const me=G(()=>cstate().selfId,'');return{revision:REV,on:M.o
  cinemaBlocked:inRoom(),wrapped:{client:!!rawClient,sim:!!rawSim},stats:{...stats},errors:stats.errors,lastError};}
 const api={revision:REV,pure,active:()=>M.on,role:()=>M.role,count:()=>M.on?count():1,hpScale:()=>M.on&&M.role==='host'?hpScale(count()):1,deployLimit:()=>M.on?deployLimit(count()):null,
  selfId:()=>G(()=>cstate().selfId,'')||G(()=>rawSim.inspect().selfId,'')||'',roster:()=>actors().filter(p=>p.coopIdR62).map(p=>({id:p.coopIdR62,hero:p.hero,connected:p.connectedR62!==false})),sendDeploy,sendWing,
- alive,eachActor,onLevel,startHost,leave,openChoice,inspect};
+ alive,eachActor,onLevel,onStageEnd,startHost,leave,openChoice,inspect};
 window.__STORYWORLD_SURVIVAL_COOP_R1149__=Object.freeze(api);
 try{wrapClient();wrapSim();}catch(e){fail(e);}
 try{if(typeof document!=='undefined'&&document.addEventListener){document.addEventListener('click',guardClicks,true);document.addEventListener('keydown',deployNote,true);if(!watchPanel())document.addEventListener('DOMContentLoaded',watchPanel,{once:true});}}catch(e){fail(e);}
