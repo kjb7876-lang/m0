@@ -1025,6 +1025,8 @@ jobs:
         run: node r96/qa/r1429/r1429-cpu-check.cjs
       - name: R1432 3D mob models release their GPU textures and geometry after the mob is gone (left the region 20s / unseen 2min; visible ones, materials and non-mob objects untouched) CPU check
         run: node r96/qa/r1432/r1432-cpu-check.cjs
+      - name: R1434 pre-game spec probe picks the R1043 performance step before play (never overrides a user-chosen step, can be turned off, finishes within 3s, idle under automation) CPU check
+        run: node r96/qa/r1434/r1434-cpu-check.cjs
       - name: R1431 infinite tower full-3D boss room (24x24 m layout + engine collision, tower rooms force 3D bosses while survival stays 2D, view-correct effect planes, near fade, cycle scaling, GPU release on floor advance) CPU check
         run: node r96/qa/r1431/r1431-cpu-check.cjs
       - name: R1433 R92 light props are drawn once per frame even when clone features re-run the hero draw chain (R945 ink clones re-drew every lamp 14 times) CPU check
