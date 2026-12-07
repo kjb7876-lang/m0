@@ -20,7 +20,7 @@ function checkFile(name) {
   assert.equal(digest(bytes), published.get(name)?.sha256, name);
   return bytes;
 }
-for (const name of ['spirit-beast-passive.js', 'spirit-beast-render.js', 'gunner-arms-r561.js']) {
+for (const name of ['spirit-beast-passive.js', 'spirit-beast-render.js', 'gunner-arms-r561.js', 'slayer-blood-r425.js']) {
   assert.equal(digest(checkFile(name)), digest(read('client-source/' + name)), name);
 }
 const folder = 'assets/spirit-beasts/';
@@ -40,4 +40,4 @@ for (const row of catalog.sheets) {
   assert.equal(bytes.length, row.bytes, row.file);
   assert(bytes.length < 3000000, row.file);
 }
-console.log('PASS 10 distinct published WebP sheets, 3 source mirrors and runtime manifest');
+console.log('PASS 10 distinct published WebP sheets, 4 source mirrors and runtime manifest');

@@ -92,22 +92,30 @@
   // E568 action id. R1124's synthetic per-source ids alone don't prove a player attack.
   function actionKey(s, p) {
     if (!s || typeof s !== 'object' || s.friendly === false || s.hostile || s.enemy || s.ally ||
-        s.r118Splash || s.r962Ally || s.r564Clone || body(s) || s.spiritBeast || s.forcedStory ||
+        s.r972 || s.r975Multi || s.r590 || s.r962Ally || s.r564Clone || body(s) || s.spiritBeast || s.forcedStory ||
         (s.owner != null && s.owner !== 'hero' && !(p.coopIdR62 && s.owner === 'hero:' + p.coopIdR62)) ||
         (s.coopOwnerR62 && s.coopOwnerR62 !== p.coopIdR62) || (s.coopIdR62 && s.coopIdR62 !== p.coopIdR62) ||
         s.sourceHero && s.sourceHero !== p.hero) return null;
     const ctx = s.e568HeroActionContext || (typeof e568HeroActionContext === 'object' ? e568HeroActionContext : null);
     if (ctx?.heroId && ctx.heroId !== p.hero) return null;
     const kind = s.kind || '';
+    if (kind === 'r425' && s.sourceHero === 'slayer' && s.r425CastId != null &&
+        (s.r425 === 'q-tornado' || s.r425 === 'r-burst')) return 'r425:' + s.r425 + ':' + s.r425CastId;
+    if (s.r118Splash) return null;
+    // Hunter's R replaces the original projectiles with one lance carrying the WER cast id.
+    // Its petals, shards, burn and blast are follow-ups.
+    if (s.r535 && s.r535 !== 'storm') return s.r535 === 'lance' && p.hero === 'hunter' &&
+      s.r535G != null ? String(s.r535G) : null;
+    if (kind === 'hero-thread-dance-r63') return s.hero === p.hero && !s.motif && Number.isFinite(s.castIdR63) &&
+      (!s.playerId || s.playerId === p.coopIdR62) ? 'thread:' + s.castIdR63 : null;
     if (kind === 'hero-skill-r561') return s.sourceHero === 'gunner' && typeof s.attackId9 === 'string' &&
       s.attackId9.startsWith('gunner:') ? s.attackId9 : null;
     // Explicit direct skill routes. Passives, status ticks, summons and story shock may
     // carry a hero id or run under a live action; those are not first-hand attacks.
-    if (kind && kind !== 'basic' && kind !== 'attack' && kind !== 'skill' && !s.storyWER &&
-        !s.r975Multi && !s.r590 && kind !== 'hero-thread-dance-r63') return null;
-    if (s.r975Multi && s.attackId9) return String(s.attackId9).replace(/:\d+$/, '');
+    if (kind && kind !== 'basic' && kind !== 'attack' && kind !== 'skill' &&
+        kind !== 'story-wer') return null;
     if (s.attackId9 != null && (s.friendly === true || s.storyWER || s.attackKind9)) {
-      return String(s.attackId9).replace(/^(ego-(?:basic|skill):\d+):(?:purify|field|memory|chain|heavy|burst|seal)$/, '$1');
+      return String(s.attackId9).replace(/^(ego-basic:\d+:\d+|ego-skill:\d+):(?:purify|field|memory|chain|heavy|burst|seal)$/, '$1');
     }
     if (ctx && (ctx.kind === 'attack' || ctx.kind === 'skill') && typeof ctx.id === 'string' && ctx.id.startsWith('e568:')) return ctx.id;
     if (s.attackId != null && (s.friendly === true || s.hero === p.hero)) return 'attack:' + s.attackId;

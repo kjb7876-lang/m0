@@ -104,4 +104,46 @@ for(const [id,asset] of Object.entries(names)){
   s.api.onHit(e,4,{kind:'hero-skill-r561',sourceHero:'gunner',attackId9:'gunner:Q:13',owner:'hero',friendly:true,r962Ally:true});
   assert.equal(s.api.inspect().rolls,3,'a summoned gunner cannot use the hero proc');
 }
+{
+  const s=fixture('hwando'),e=s.foe(3,0);s.form('ego');s.roll(.99);
+  const action='ego-basic:27:194';
+  for(const suffix of ['',':purify',':field',':memory',':chain',':heavy',':burst'])s.hit(e,action+suffix);
+  assert.equal(s.api.inspect().rolls,1,'EGO basic and its per-cast continuations roll once on failure');
+  s.hit(e,'ego-basic:27:195');assert.equal(s.api.inspect().rolls,2);
+  s.hit(e,'ego-skill:209');s.hit(e,'ego-skill:209:seal');assert.equal(s.api.inspect().rolls,3);
+}
+{
+  const s=fixture('hwando'),e=s.foe(3,0);s.roll(.99);
+  for(const marker of [
+    {kind:'r972-dot',attackKind9:'dot',r972:'poison'},
+    {kind:'r972-multi',attackKind9:'skill',r972:'extra'},
+    {kind:'story-wer',r590:'late-strike'},
+    {kind:'story-wer',r975Multi:true}
+  ]) s.hit(e,'wer5:r972',{storyWER:true,sourceSlot:'e',...marker});
+  assert.equal(s.api.inspect().rolls,0,'status damage and supplemental hits do not roll');
+  const dance={kind:'hero-thread-dance-r63',ability:'threadDanceR63',hero:'hwando',castIdR63:301};
+  for(let hit=0;hit<3;hit++)s.api.onHit(e,7,{...dance,eventId:'thread-301-'+hit});
+  assert.equal(s.api.inspect().rolls,1);
+  for(const change of [{motif:'fractal'},{hero:'gunner'},{playerId:'remote'},{castIdR63:undefined}]) {
+    s.api.onHit(e,7,{...dance,castIdR63:302,...change});
+  }
+  assert.equal(s.api.inspect().rolls,1,'thread echoes, remote actors and unattributed hits do not roll');
+}
+{
+  const s=fixture('slayer'),e=s.foe(3,0);s.roll(.99);
+  const src={kind:'r425',r118Splash:true,sourceHero:'slayer',owner:'hero',friendly:true,r425CastId:42};
+  for(const kind of ['q-tornado','q-tornado','r-burst','r-burst','q-bleed','r-chain'])
+    s.api.onHit(e,6,{...src,r425:kind});
+  s.api.onHit(e,6,{...src,r425:'q-tornado',r425CastId:43,r564Clone:true});
+  s.api.onHit(e,6,{...src,r425:'q-tornado',r425CastId:undefined});
+  assert.equal(s.api.inspect().rolls,2,'slayer Q and R originals roll once each');
+}
+{
+  const s=fixture('hunter'),e=s.foe(3,0);s.roll(.99);
+  const src={sourceHero:'hunter',owner:'hero',friendly:true,r535G:'wer42'};
+  for(const kind of ['lance','lance','shard','petal','burn','blast'])
+    s.api.onHit(e,6,{...src,r535:kind,attackId9:'child:'+kind});
+  assert.equal(s.api.inspect().rolls,1,'hunter lance uses the cast key; secondary effects are excluded');
+  s.hit(e,'hunter:q:43',{r535:'storm'});assert.equal(s.api.inspect().rolls,2);
+}
 console.log('PASS 10 canonical heroes/forms, 40 unlock boundaries, contact, area, native kill path, deduplication, cooldown, recursion and cleanup');

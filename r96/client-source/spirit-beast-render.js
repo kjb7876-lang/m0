@@ -72,7 +72,7 @@
     if (!host) return null;
     const style = document.createElement('style');
     style.textContent = `
-      #spirit-beast-cutin {position:absolute;z-index:3;top:32%;left:max(6px,env(safe-area-inset-left));width:clamp(134px,29%,232px);max-width:40%;height:clamp(43px,9vh,70px);display:flex;align-items:center;gap:4px;padding-right:10px;box-sizing:border-box;overflow:hidden;pointer-events:none;user-select:none;opacity:0;visibility:hidden;border-left:2px solid var(--beast-accent);background:linear-gradient(100deg,rgba(12,15,23,.92) 0%,rgba(17,18,27,.88) 60%,rgba(17,18,27,0) 100%);color:#fff6e9;}
+      #spirit-beast-cutin {position:absolute;z-index:3;top:44%;left:max(6px,env(safe-area-inset-left));width:clamp(134px,29%,232px);max-width:40%;height:clamp(43px,9vh,70px);display:flex;align-items:center;gap:4px;padding-right:10px;box-sizing:border-box;overflow:hidden;pointer-events:none;user-select:none;opacity:0;visibility:hidden;border-left:2px solid var(--beast-accent);background:linear-gradient(100deg,rgba(12,15,23,.92) 0%,rgba(17,18,27,.88) 60%,rgba(17,18,27,0) 100%);color:#fff6e9;}
       #spirit-beast-cutin[data-on] {visibility:visible;animation:spirit-beast-arrive .64s both;}
       #spirit-beast-cutin[data-lite][data-on] {animation:spirit-beast-fade .52s both;}
       #spirit-beast-cutin canvas {position:static;flex:none;display:block;width:37%;height:100%;pointer-events:none;}
@@ -153,7 +153,8 @@
       cy += state.contact.y * unit;
       size = Math.min(cast.radius * 2 * unit / .85, Math.min(W, H) * .68);
       frame = Math.min(3, Math.floor(u * 4));
-      opacity = Math.min(1, (1 - u) / .24) * (lite ? .80 : .95);
+      const hitLevel = window.__STORYWORLD_HIT_TRANSLUCENT_R1271__?.level?.() ?? .4;
+      opacity = Math.min(1, (1 - u) / .24) * clamp(.28 + .8 * hitLevel, .35, .85) * (lite ? .93 : 1);
     } else {
       const toward = project(x + cast.dx, y + cast.dy);
       let vx = toward.x - ground.x;
@@ -181,13 +182,18 @@
         ctx.translate(cx, cy);
         if (flip) ctx.scale(-1, 1);
         if (angle) ctx.rotate(angle);
-        ctx.globalAlpha *= opacity;
+        ctx.globalAlpha = opacity;
+        ctx.globalCompositeOperation = 'source-over';
         ctx.drawImage(sheet.image, frame * 256, impact ? 256 : 0, 256, 256, -size / 2, -size / 2, size, size);
       } finally { ctx.restore(); }
     };
     if (typeof ctx.scope === 'function') {
       // In a rotated tower view the body plane must be rooted at the struck actor, not its collision edge.
-      ctx.scope({ id: 'spirit-beast:' + cast.serial + ':' + cast.phase, kind: 'effect',
+      // Three's general effect passes each dim overlapping billboards. This actor has one
+      // authored opacity curve. The tower requires 'effect' to pick its air billboard,
+      // with the existing "already handled" markers for visibility and hit opacity.
+      ctx.scope({ id: 'spirit-beast:' + cast.serial + ':' + cast.phase, kind: tower ? 'effect' : 'spirit-beast',
+        r350: !!tower, r1369edge: !!tower,
         x: impact ? state.contact.worldX : x, y: impact ? state.contact.worldY : y,
         sourcePath: sheet.path, groundAligned: false }, drawSprite);
     } else drawSprite();

@@ -68529,8 +68529,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6590258,
-      "sha256": "0d8b170a430eb60b16e97889f8718db54f2a3e574ebe2148deafd0fd276cc06e"
+      "bytes": 6590315,
+      "sha256": "6e31653ce0835f525eac5cc43814549760b535d838af3ad21ac3e714425ec61f"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -69929,8 +69929,8 @@
     },
     {
       "path": "slayer-blood-r425.js",
-      "bytes": 27449,
-      "sha256": "2e71041172d25ac48fc3b4b7c7dce9fa417dcf7af1715aebfcb35dedf89eeaad"
+      "bytes": 27702,
+      "sha256": "135f86bca739e3bd95ea98bb0868e826571a720e5274b23a6cbda6448d4826eb"
     },
     {
       "path": "slayer-dots-r1379.js",
@@ -69959,13 +69959,13 @@
     },
     {
       "path": "spirit-beast-passive.js",
-      "bytes": 15002,
-      "sha256": "fb0efb9e821aa4334102589e0ab527fcd831799176b443f8cad207dfda058e80"
+      "bytes": 15596,
+      "sha256": "62720eba8ada9104a7889e5e7ab26c2672820767d62d773607dc0ea6a00dfbde"
     },
     {
       "path": "spirit-beast-render.js",
-      "bytes": 10581,
-      "sha256": "b21e509f67b4467f16458cfe56f7a51bdfff96289ec64a3e9e49e45c458bfb7a"
+      "bytes": 11088,
+      "sha256": "4cf757b2ff6e4c0baff1ee17e5accd18acc5ee0c5f561dc58a4f25dde2fcbeef"
     },
     {
       "path": "static-render-pause-r1249.js",
@@ -70449,8 +70449,8 @@
     }
   ],
   "fileCount": 14089,
-  "totalBytes": 1891041882,
-  "webHTMLSha256": "0d8b170a430eb60b16e97889f8718db54f2a3e574ebe2148deafd0fd276cc06e",
+  "totalBytes": 1891043293,
+  "webHTMLSha256": "6e31653ce0835f525eac5cc43814549760b535d838af3ad21ac3e714425ec61f",
   "largest": [
     {
       "path": "index.html",
