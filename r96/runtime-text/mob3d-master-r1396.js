@@ -14,7 +14,7 @@
 if(typeof window==='undefined'||window.__STORYWORLD_MOB3D_MASTER_R1396__)return;
 const base=window.__STORYWORLD_MOB_DIM_R1385__,zoneApi=window.__STORYWORLD_MOB3D_ZONE_R1326__;
 if(!base)return;
-const REV='R1396-mob3d-master-2',KEY='storyworld.r1396.mob3d';
+const REV='R1396-mob3d-master-3',KEY='storyworld.r1396.mob3d';
 const LOCK2D=new Set(['u204','u205','last302','last303']);
 const EXTRA={'r1315:glutton':'3d','r1382:wrathEar':'3d','r1382:slothMan':'3d','r1338:balrog':'3d','r1410:computeCore':'3d','r1410:fallenKnight':'3d','r1410:greatGatekeeper02':'3d','r1410:hanLian':'3d','r1410:networkChorus':'3d','r1410:baekion':'3d','r1410:cultLeader':'3d','r1410:execCore':'3d','r1410:violetAngel':'3d','r1410:restHarvester':'3d','r1410:greatGatekeeper04':'3d','r1410:greatGatekeeper05':'3d','r1410:oblivionGravekeeper':'3d','r1410:ledgerAuditor':'3d','r1410:blueExecutor':'3d','r1410:gate72':'3d','r1410:flameKnight':'3d'};// R1410·R1411: QA 3D 9·7분야 통과 HF 보스·중간보스 2종(11-30, 제72문은 7분야 미달로 뺌)
 let mode='off',explicit=false;
@@ -27,10 +27,14 @@ const TABLE=Object.assign({},EXTRA,typeof base.table89==='function'?base.table89
 const HAS3D=new Set(Object.keys(TABLE).filter(k=>TABLE[k]==='3d').map(k=>k.split(':')[0]));
 const zone=()=>{try{return typeof room==='object'&&room?String(room.id||''):'';}catch(_){return '';}};
 const story=()=>{try{return typeof room==='object'&&!!room&&(room.layer==='STORY'||room.layer==null)&&!room.samongR103&&!room.survivalR600;}catch(_){return false;}};
-const allowed=()=>mode==='on'&&story()&&!LOCK2D.has(zone());
-function decide(tag,kid){if(mode==='legacy')return base.decide(tag,kid);return allowed()&&TABLE[tag+':'+kid]==='3d'?'3d':'2d';}
-function use(tag,kid,b){if(mode==='legacy')return base.use(tag,kid,b);return decide(tag,kid)==='3d';}
-function active(tag,b){if(mode==='legacy')return base.active(tag,b);return allowed()&&HAS3D.has(tag);}
+// R1431 무한의 탑 보스방(room.towerR1431===true, 무한생존 표시 없음)은 설정 키·주소·자동 검사 legacy 와 상관없이 지정표의 3D 보스를 늘 3D 로 그린다(사용자 12-07 "탑 보스방은 모든 게 3D").
+//  탑 오버레이가 GPU 문맥을 잃었거나 저사양 단계(R1023)라고 알리면(room.tower2dR1431===true) 2D. 2D 지역 잠금·이야기 층 조건은 그대로.
+const tower=()=>{try{return typeof room==='object'&&!!room&&room.towerR1431===true&&story()&&!LOCK2D.has(zone());}catch(_){return false;}};
+const tower2d=()=>{try{return room.tower2dR1431===true;}catch(_){return false;}};
+const allowed=()=>tower()?!tower2d():mode==='on'&&story()&&!LOCK2D.has(zone());
+function decide(tag,kid){if(mode==='legacy'&&!tower())return base.decide(tag,kid);return allowed()&&TABLE[tag+':'+kid]==='3d'?'3d':'2d';}
+function use(tag,kid,b){if(mode==='legacy'&&!tower())return base.use(tag,kid,b);return decide(tag,kid)==='3d';}
+function active(tag,b){if(mode==='legacy'&&!tower())return base.active(tag,b);return allowed()&&HAS3D.has(tag);}
 window.__STORYWORLD_MOB_DIM_R1385__=Object.freeze(Object.assign({},base,{revision96:REV,use,active,decide,base96:base}));
 if(zoneApi){const pick0=zoneApi.pick;window.__STORYWORLD_MOB3D_ZONE_R1326__=Object.freeze(Object.assign({},zoneApi,{pick:on=>mode==='legacy'?pick0(on):false}));}
 function set(v){mode=v?'on':'off';explicit=true;try{localStorage.setItem(KEY,mode);}catch(_){}try{const el=document.getElementById('mob3dMasterR1396Toggle');if(el)el.checked=mode==='on';}catch(_){}return mode==='on';}
@@ -44,5 +48,5 @@ function row(){const doc=document;if(doc.getElementById('mob3dMasterR1396Row'))r
 try{css();}catch(_){}
 try{if(typeof showSettings==='function'){const b=showSettings;showSettings=function(...a){const r=b.apply(this,a);try{css();row();}catch(_){}return r;};}}catch(_){}
 window.__STORYWORLD_MOB3D_MASTER_R1396__=Object.freeze({revision:REV,on:()=>mode==='on',mode:()=>mode,explicit:()=>explicit,set,decide,table:()=>({...TABLE}),
- inspect:()=>({revision:REV,mode,zone:zone(),story:story(),three:Object.values(TABLE).filter(v=>v==='3d').length})});
+ inspect:()=>({revision:REV,mode,zone:zone(),story:story(),tower:tower(),tower2d:tower()&&tower2d(),three:Object.values(TABLE).filter(v=>v==='3d').length})});
 })();
