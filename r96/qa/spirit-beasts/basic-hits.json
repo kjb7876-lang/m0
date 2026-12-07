@@ -1,0 +1,77 @@
+{
+  "scene": "ep1b02",
+  "environment": "Chromium mobile viewport; original native basic attacks; one successful proc roll forced per hero",
+  "input": "A",
+  "results": [
+    {
+      "hero": "hunter",
+      "beast": "phoenix",
+      "nativeHitsIncludingSecondary": 3,
+      "rolls": 1,
+      "summons": 1
+    },
+    {
+      "hero": "hwando",
+      "beast": "goshawk",
+      "nativeHitsIncludingSecondary": 6,
+      "rolls": 1,
+      "summons": 1
+    },
+    {
+      "hero": "gunner",
+      "beast": "drone",
+      "nativeHitsIncludingSecondary": 5,
+      "rolls": 1,
+      "summons": 1
+    },
+    {
+      "hero": "neon",
+      "beast": "dart-frog",
+      "nativeHitsIncludingSecondary": 24,
+      "rolls": 1,
+      "summons": 1
+    },
+    {
+      "hero": "michaela",
+      "beast": "lamb",
+      "nativeHitsIncludingSecondary": 3,
+      "rolls": 1,
+      "summons": 1
+    },
+    {
+      "hero": "lauren",
+      "beast": "mammoth",
+      "nativeHitsIncludingSecondary": 6,
+      "rolls": 1,
+      "summons": 1
+    },
+    {
+      "hero": "seoha",
+      "beast": "clock-rabbit",
+      "nativeHitsIncludingSecondary": 3,
+      "rolls": 1,
+      "summons": 1
+    },
+    {
+      "hero": "slayer",
+      "beast": "tiger",
+      "nativeHitsIncludingSecondary": 6,
+      "rolls": 1,
+      "summons": 1
+    },
+    {
+      "hero": "persona",
+      "beast": "chameleon",
+      "nativeHitsIncludingSecondary": 9,
+      "rolls": 1,
+      "summons": 1
+    },
+    {
+      "hero": "ego",
+      "beast": "thunderbird",
+      "nativeHitsIncludingSecondary": 7,
+      "rolls": 1,
+      "summons": 1
+    }
+  ]
+}
