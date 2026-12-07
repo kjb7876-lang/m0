@@ -7,7 +7,7 @@
 //  ⑭ 3차 손질(7분야 재심사 2026-12-07): 방마다 구조가 다름(기둥 수·자리·결투단 모양 = 구조 표, 충돌 같음)·빛 가장자리 구조물이 화면에서 실제로 보임(끄고 켠 밝기 차)·임시판이 흰 막대가 아님·큰 보스(발록) 머리가 보스 체력 막대 아래
 //  ⑮ Dots 탑 보스 3D(SW-TOWER02 7종): 탑 결투에서 3D 로 붙음(r1055Skip·r451·새 WebGL 문맥 없음)·크기 = 2D 보이는 키·발이 바닥·영웅 쪽을 봄·공격할 때 attack 자세, 탑 밖은 2D
 //  ⑯ R1431c 가중치 손질본 14종(B01·B04·B06~B08·B10·B13~B15·B17~B21): ⑮ 와 같은 검사(3D 붙음·크기·바닥·방향·공격 자세), 스크린샷 v5
-//  ⑰ 방 변주(아스트라 SW-ASTRA4 ③): 61~120층 V2·121~180층 V3·181층부터 기본 — 12종이 각자 그림(바닥·벽·기둥·결투단, 북벽 판은 벽 칸)·구조 표·밝기 55 이상/검은 화소 40% 이하, 변주 그림 실패 시 R1 계열은 Dots 아틀라스 B·C. 스크린샷 v6
+//  ⑰ 방 변주(아스트라 SW-ASTRA4 ③): 61~120층 V2·121~180층 V3·181층부터 V2·V3 번갈아 — 12종이 각자 그림(바닥·벽·기둥·결투단, 북벽 판은 벽 칸)·구조 표·밝기 55 이상/검은 화소 40% 이하, 변주 그림 실패 시 R1 계열은 Dots 아틀라스 B·C. 스크린샷 v6
 //  ⑨ 나가기: 원래 지역·엔진 지형 되살림·탑 메시 없음 ⑩ 저사양 대체: 2D + 알림 ⑪ 오류 0. 스크린샷은 OUT(기본 /mnt/project-files/r1431/).
 import {createRequire} from 'node:module';import fs from 'node:fs';
 let chromium;try{({chromium}=createRequire(import.meta.url)('playwright'));}catch(_){({chromium}=createRequire('/opt/node-tools/node_modules/')('playwright'));}
@@ -289,7 +289,7 @@ ok('⑭ 여섯 방의 구조가 모두 다름(기둥 배치 6종·기둥 수 4�
  await p.evaluate(async()=>await window.__STORYWORLD_TOWER_R1431__.enter({floor:3}));await p.waitForFunction(()=>!loading,null,{timeout:150000});await skip();await play(.8,{auto:false});
  const m1=await mapsOf(PIECES),s1b=await p.evaluate(()=>window.__STORYWORLD_TOWER_R1431__.state());
  ok('⑬ R2 → R1(3층): Dots glb 그림으로 돌아옴(아스트라 그림 0장)',s1b.room==='R1'&&s1b.skin===null&&PIECES.every(n=>m1[n]&&!/SW-TOWER-GPT/.test(m1[n].file)),{st:s1b,files:[...new Set(PIECES.map(n=>m1[n]&&m1[n].file))]});}
-// ── ⑰ 방 변주(아스트라 SW-ASTRA4 ③ — 후보): 61~120층 = V2, 121~180층 = V3, 181층부터 다시 기본. 12종이 각자 그림·구조, 밝기 기준 그대로 ──
+// ── ⑰ 방 변주(아스트라 SW-ASTRA4 ③ — 후보): 61~120층 = V2, 121~180층 = V3, 181층부터 V2·V3 60층씩 번갈아. 12종이 각자 그림·구조, 밝기 기준 그대로 ──
 {const OUT6=process.env.OUT6||OUT+'v6/';try{fs.mkdirSync(OUT6,{recursive:true});}catch(_){}
  const VSLOT={...SLOT,'N_-10':'wall',N_6:'wall'},VAR={},VST={},vFloors=[];/* 북벽 부조 그림은 납품에 없다 → 북벽 판도 벽 칸 */
  for(const f of [61,71,81,91,101,111,121,131,141,151,161,171]){const fam='R'+(((Math.ceil(f/10)-1)%6)+1),vn=f>120?3:2,id=fam+'V'+vn;const okE=await p.evaluate(async f=>await window.__STORYWORLD_TOWER_R1431__.enter({floor:f}),f);await p.waitForFunction(()=>!loading,null,{timeout:150000});await skip();
@@ -314,9 +314,9 @@ ok('⑭ 여섯 방의 구조가 모두 다름(기둥 배치 6종·기둥 수 4�
  console.log('변주 방 밝기 표',JSON.stringify(VAR));
  ok('⑰ 12종 바닥 그림이 모두 다름',new Set(vFloors).size===12&&vFloors.every(x=>/^SW-ASTRA4_R[1-6]V[23]_floor\.webp$/.test(x||'')),vFloors);
  ok('⑰ 변주 방 구조: 12종 모두 구조 표대로 섰고, 같은 계열의 기본판과 기둥 배치나 결투단 모양이 다른 방이 8종 이상',Object.keys(VST).length===12&&Object.entries(VST).filter(([id,v])=>{const b=STRUCTS[id.slice(0,2)];return b&&(b.key!==v.key||b.dais!==v.dais);}).length>=8,{VST,base:STRUCTS});
- // 181층: 180층 주기 — 다시 기본 R1(Dots 그림·아틀라스 A)
+ // 181층: 안내문에 없는 층대 — V2·V3 60층씩 번갈아(181~240 = V2) → R1V2
  await p.evaluate(async()=>await window.__STORYWORLD_TOWER_R1431__.enter({floor:181}));await p.waitForFunction(()=>!loading,null,{timeout:150000});await skip();await play(.8,{auto:false});
- {const m1=await mapsOf(PIECES),q=await p.evaluate(()=>window.__STORYWORLD_TOWER_R1431__.state());ok('⑰ 181층: 다시 기본 R1(변주 1·아틀라스 A·Dots 그림, 아스트라 그림 0장)',q.room==='R1'&&q.variant===1&&q.atlas==='A'&&q.skin===null&&PIECES.every(n=>m1[n]&&!/SW-TOWER-GPT|SW-ASTRA4/.test(m1[n].file)),{st:q,files:[...new Set(PIECES.map(n=>m1[n]&&m1[n].file))]});}}
+ {const m1=await mapsOf(PIECES),q=await p.evaluate(()=>window.__STORYWORLD_TOWER_R1431__.state());ok('⑰ 181층: V2 로 다시(R1V2·변주 2·아틀라스 B·아스트라 R1V2 그림)',q.room==='R1V2'&&q.variant===2&&q.atlas==='B'&&q.skin==='R1V2'&&PIECES.some(n=>m1[n]&&/SW-ASTRA4_R1V2_/.test(m1[n].file)),{st:q,files:[...new Set(PIECES.map(n=>m1[n]&&m1[n].file))]});}}
 // ── ⑮ Dots 탑 보스 3D(SW-TOWER02): 늘어남 검사를 통과하고 이름이 맞는 7종 — 탑 결투에서만 3D ──
 const OUT4b=process.env.OUT4||OUT+'v4/';try{fs.mkdirSync(OUT4b,{recursive:true});}catch(_){}
 // 7분야 심사(12-07, 문턱 7.0): B09 소환진 검은기둥 6.5·B22 칩 제단 방화벽 6.3 미달 → 탑 전용 표 '2d'(명단에서 빠짐)

@@ -166,7 +166,7 @@ ok(near(P.camDistance({x:0,y:0,z:0},{x:3,y:4,z:0}),5),'카메라 거리');
  ok(near(s20.hp,Math.pow(1.35,20),1e-6)&&near(s20.dmg,Math.pow(1.18,20),1e-6),'k=20 체력 ×1.35^20·피해 ×1.18^20');
  ok(near(s21.hp/s20.hp,1.15,1e-9)&&near(s21.dmg/s20.dmg,1.18,1e-9),'k≥20 부터 체력 증가율 ×1.15(피해는 그대로 ×1.18)');
  ok(P.atlasOf(0)==='A'&&P.atlasOf(1)==='B'&&P.atlasOf(2)==='C'&&P.atlasOf(3)==='A','아틀라스 A→B→C(변주 번호−1 마다)');
- ok(P.atlasAt(1)==='A'&&P.atlasAt(60)==='A'&&P.atlasAt(61)==='B'&&P.atlasAt(120)==='B'&&P.atlasAt(121)==='C'&&P.atlasAt(180)==='C'&&P.atlasAt(181)==='A','아틀라스 글자 = 60층 한 바퀴마다의 변주 번호(보스 명단 주기와 무관 — 한 규칙)');
+ ok(P.atlasAt(1)==='A'&&P.atlasAt(60)==='A'&&P.atlasAt(61)==='B'&&P.atlasAt(120)==='B'&&P.atlasAt(121)==='C'&&P.atlasAt(180)==='C'&&P.atlasAt(181)==='B'&&P.atlasAt(241)==='C','아틀라스 글자 = 60층 한 바퀴마다의 변주 번호(보스 명단 주기와 무관 — 한 규칙)');
  ok(!/atlasOf\(S\?S\.cycle/.test(src),'아틀라스를 보스 명단 주기로 고르는 옛 길 없음');
  ok(typeof P.ATLAS_TINT.A==='number'&&P.ATLAS_TINT.A!==P.ATLAS_TINT.B&&P.ATLAS_TINT.B!==P.ATLAS_TINT.C,'임시판은 색조로 구분');
  // 명단: 3D 모델이 있는(표 3d) 보스·중간보스만, 서사 순서
@@ -235,7 +235,7 @@ ok(near(P.camDistance({x:0,y:0,z:0},{x:3,y:4,z:0}),5),'카메라 거리');
 
 // ⑪ 층 구간별 방(10층마다, 60층 뒤 처음부터) — 자료 표
 {const RM=P.ROOMS;ok(Array.isArray(RM)&&RM.length===6&&RM.map(r=>r.id).join()==='R1,R2,R3,R4,R5,R6','방 6종 표');
- ok(P.roomOf(1).id==='R1'&&P.roomOf(10).id==='R1'&&P.roomOf(11).id==='R2'&&P.roomOf(20).id==='R2'&&P.roomOf(60).id==='R6'&&P.roomOf(61).family==='R1'&&P.roomOf(121).family==='R1'&&P.roomOf(181).id==='R1','층 1·10→R1, 11→R2, 60→R6, 61·121→R1 계열(변주), 181→R1');
+ ok(P.roomOf(1).id==='R1'&&P.roomOf(10).id==='R1'&&P.roomOf(11).id==='R2'&&P.roomOf(20).id==='R2'&&P.roomOf(60).id==='R6'&&P.roomOf(61).family==='R1'&&P.roomOf(121).family==='R1'&&P.roomOf(181).id==='R1V2','층 1·10→R1, 11→R2, 60→R6, 61·121→R1 계열(변주), 181→R1V2');
  ok(P.roomOf(0).id==='R1'&&P.roomOf(-5).id==='R1'&&P.roomOf(10.9).id==='R1'&&P.roomOf(NaN).id==='R1','경계: 0·음수·소수·NaN');
  ok(RM[0].glb==='assets/r1431/SW-TOWER01_room_assembled.glb'&&RM[0].layout==='assets/r1431/SW-TOWER01_layout.json'&&RM[0].temp!==true,'R1 = Dots SW-TOWER01(후보) 자산');
  ok(RM.slice(1).every(r=>r.glb===null&&r.temp===true&&Array.isArray(r.tint)&&r.tint.length===3&&typeof r.name==='string'&&r.name.length>1),'R2~R6 은 그림이 아직 없어 임시(색조만)');
@@ -349,15 +349,15 @@ ok(near(P.camDistance({x:0,y:0,z:0},{x:3,y:4,z:0}),5),'카메라 거리');
  ok(A.rooms().slice(1).every(r=>r.skin===true)&&A.rooms()[0].skin===false,'rooms(): R2~R6 방 그림 있음');
 }
 
-// ⑰ 방 변주(2026-12-07 아스트라 SW-ASTRA4 ③ 12종 — 후보): 61~120층 = V2, 121~180층 = V3, 181층부터 다시 기본. 아틀라스 A·B·C 주기 변주와 한 규칙
+// ⑰ 방 변주(2026-12-07 아스트라 SW-ASTRA4 ③ 12종 — 후보): 61~120층 = V2, 121~180층 = V3, 181층부터 V2·V3 번갈아. 아틀라스 A·B·C 주기 변주와 한 규칙
 {const crypto=require('crypto'),man=JSON.parse(fs.readFileSync(ROOT+'/r96/runtime-manifest.json','utf8')).files,readme=fs.readFileSync(ROOT+'/r96/assets/r1431/README.md','utf8'),V=P.VARIANTS,VS=['floor','wall','pillar','dais'];
  ok(Array.isArray(V)&&V.length===12&&P.ALL_ROOMS.length===18&&P.LAP===60,'변주 방 12종(계열 6 × V2·V3)·한 바퀴 60층');
  ok(V.map(r=>r.id).join()==='R1V2,R1V3,R2V2,R2V3,R3V2,R3V3,R4V2,R4V3,R5V2,R5V3,R6V2,R6V3','변주 방 이름');
- ok(P.variantOf(1)===1&&P.variantOf(60)===1&&P.variantOf(61)===2&&P.variantOf(120)===2&&P.variantOf(121)===3&&P.variantOf(180)===3&&P.variantOf(181)===1&&P.variantOf(241)===2&&P.variantOf(0)===1&&P.variantOf(NaN)===1&&P.variantOf(-4)===1&&P.variantOf(60.9)===1,'변주 번호: 60층마다 1→2→3→1, 경계(0·음수·소수·NaN)');
+ ok(P.variantOf(1)===1&&P.variantOf(60)===1&&P.variantOf(61)===2&&P.variantOf(120)===2&&P.variantOf(121)===3&&P.variantOf(180)===3&&P.variantOf(181)===2&&P.variantOf(240)===2&&P.variantOf(241)===3&&P.variantOf(301)===2&&P.variantOf(361)===3&&P.variantOf(1e6)===(Math.floor((1e6-1)/60)%2===1?2:3)&&P.variantOf(0)===1&&P.variantOf(NaN)===1&&P.variantOf(-4)===1&&P.variantOf(60.9)===1,'변주 번호: 1~60 기본, 61~120 V2, 121~180 V3, 181층부터 V2·V3 60층씩 번갈아, 경계(0·음수·소수·NaN)');
  // 층대 → 방(안내문: V2 는 61~120층, V3 는 121~180층, T1~T6 순으로 10개 층씩)
  for(let k=0;k<6;k++){const fam='R'+(k+1);for(const [v,base] of [[2,60],[3,120]]){const a=base+k*10+1,b=base+k*10+10,id=fam+'V'+v;
    ok(P.roomOf(a).id===id&&P.roomOf(b).id===id&&P.roomOf(a+4).id===id,id+' = '+a+'~'+b+'층');const r=P.roomOf(a);ok(r.family===fam&&r.variant===v&&r.floors[0]===a&&r.floors[1]===b&&r.temp===true&&r.name===P.ROOMS[k].name,id+' 계열·변주·층 표기·이름은 그 계열 그대로(새 지역 이름을 짓지 않음)');}
-  ok(P.roomOf(k*10+1).id===fam&&P.roomOf(180+k*10+1).id===fam&&P.roomOf(360+k*10+5).id===fam&&P.roomOf(240+k*10+1).id===fam+'V2'&&P.roomOf(300+k*10+1).id===fam+'V3',fam+': 181층부터 다시 기본→V2→V3 (180층 주기)');}
+  ok(P.roomOf(k*10+1).id===fam&&P.roomOf(180+k*10+1).id===fam+'V2'&&P.roomOf(240+k*10+1).id===fam+'V3'&&P.roomOf(300+k*10+1).id===fam+'V2'&&P.roomOf(360+k*10+5).id===fam+'V3',fam+': 181층부터 V2→V3→V2→V3 (60층씩 번갈아, 기본판은 첫 바퀴만)');}
  ok(P.ROOMS.every(r=>r.family===r.id&&r.variant===1),'기본 방은 변주 1');ok(P.famOf('R3V2')==='R3'&&P.famOf('R6')==='R6'&&P.famOf('')==='R1'&&P.famOf(null)==='R1','계열 읽기');
  // 그림 파일: 변주마다 4칸(바닥·벽·기둥/문틀·결투단), 북벽 부조는 없음(벽 칸을 씀)
  const all=[];let bytes=0;

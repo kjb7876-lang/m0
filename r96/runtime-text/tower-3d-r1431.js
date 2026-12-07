@@ -59,12 +59,13 @@ const ROOMS=Object.freeze([
  {id:'R6',floors:[51,60],name:'교단 · 교단 지역·마지막 결전',glb:null,layout:null,atlas:null,tint:[1.22,1.22,1.16],temp:true,skin:skinUrls('R6')}
 ].map(r=>Object.freeze({...r,family:r.id,variant:1,floors:Object.freeze(r.floors),tint:Object.freeze(r.tint)})));
 // 방 변주(2026-12-07 아스트라 SW-ASTRA4 ③ 탑 방 변주 12종 — **후보**, 7분야 심사 전·최종 아트 아님. 적용 안내: "V2 는 61~120층, V3 는 121~180층 시안, T1~T6 순으로 10개 층씩").
-//  한 규칙: 60층 한 바퀴(LAP)마다 변주가 바뀐다 — 1~60층 = 기본(R1~R6), 61~120층 = V2, 121~180층 = V3, 181층부터 다시 기본(180층 주기).
+//  한 규칙: 60층 한 바퀴(LAP)마다 변주가 바뀐다 — 1~60층 = 기본(R1~R6), 61~120층 = V2, 121~180층 = V3, 181층부터는 V2·V3 를 60층씩 번갈아(181~240 V2, 241~300 V3 …).
+//   안내문은 180층 뒤를 정하지 않아 작업 지시("안내에 없으면 그 뒤는 V2·V3 를 번갈아")를 따랐다. 기본판(1~60층)은 첫 바퀴에만 나온다.
 //  변주 방은 같은 계열(family)의 모양·충돌·꾸밈을 빌리고 그림(바닥·벽·기둥/문틀·결투단 4칸)과 구조 표(STRUCT — 기둥·결투단 모양)만 다르다. 북벽 4 m 판은 벽 칸을 그대로 반복한다(북벽 부조 그림은 납품에 없음).
 //  결투단 칸은 가운데 무늬 한 장(문자반·팔각 테·겹고리)이라 지름 12 m 단 전체에 한 번만 입힌다(daisOnce). 그림을 한 장이라도 못 읽으면 그 계열의 임시 색조판(R1 계열은 Dots 아틀라스 B·C)으로 떨어진다.
 //  예전의 '보스 명단 주기마다 아틀라스 A→B→C'는 이 규칙으로 합쳤다: 아틀라스 글자 = 변주 번호('ABC'[변주−1]) — 변주 그림을 못 읽었을 때의 대체판·임시판 색에만 쓰인다.
 const LAP=60,VARIANT_SLOTS=Object.freeze(['floor','wall','pillar','dais']);
-const variantOf=f=>{const n=Math.floor(+f);return Math.floor(((fin(n)&&n>=1?n:1)-1)/LAP)%3+1;};
+const variantOf=f=>{const n=Math.floor(+f),k=Math.floor(((fin(n)&&n>=1?n:1)-1)/LAP);return k===0?1:(k%2===1?2:3);};
 const varUrls=id=>Object.freeze(Object.fromEntries(VARIANT_SLOTS.map(k=>[k,'assets/r1431/SW-ASTRA4_'+id+'_'+k+'.webp'])));
 const VARIANT_NOTE=Object.freeze({R1V2:'재 덮인 뿌리 문',R1V3:'핏빛 뿌리 꽃',R2V2:'정전 병동',R2V3:'물 고인 병동',R3V2:'식은 연회',R3V3:'뒤집힌 무도회장',R4V2:'멈춘 시계 심장',R4V3:'냉각 회랑',R5V2:'거울 미로의 심장',R5V3:'물 위의 교실',R6V2:'신경 성가대',R6V3:'흰 수술 제단'});
 // 바닥 한 장의 크기(m). 기본 4 m. 무늬가 큰 판(흑백 대리석·먹색 실금)은 8 m 에 한 장 — 4 m 로 깔면 무늬가 너무 잘게 되풀이돼 전투가 묻힌다(콘셉트 그림의 무늬 크기에 맞춤)
