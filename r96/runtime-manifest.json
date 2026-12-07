@@ -44,8 +44,8 @@
     },
     {
       "path": "approved-mobs-r380.js",
-      "bytes": 28727,
-      "sha256": "680adad24c3ce404007f09e1b171fdf41b08301c8bb847dac493899080ed0b19"
+      "bytes": 28925,
+      "sha256": "2a35fa803109c8fe98842aa36d8a98146d8813dae056bc20e78d5a4733d6606c"
     },
     {
       "path": "art-drive-r105.js",
@@ -69094,8 +69094,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6590458,
-      "sha256": "23b70c7fdf99379aa3de6311e4ce912ed3373354fdceda8f12b1a4cb1bcefa90"
+      "bytes": 6590502,
+      "sha256": "c2ee5c71118e4ba08c93b7efbd1d9f46b83a2db3a60623c990ca23c705cf4b8f"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -69339,8 +69339,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 40550,
-      "sha256": "d0548a5ba0975aef2c24a97c95b1c5c62610102f0f9cd48315f7637f61955c01"
+      "bytes": 40653,
+      "sha256": "51d862329f4ac4a32546c0899aa8d73496ab81ba7140360b0b5f4b8c9ac7ca96"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -69349,58 +69349,58 @@
     },
     {
       "path": "mob-3d-r1312.js",
-      "bytes": 22751,
-      "sha256": "b65bc5d8705b22e6db49b23c843ba7314b5f6ff529476aedc1a9611a357507b7"
+      "bytes": 22854,
+      "sha256": "72a0c6237348f4805b5e1ebe0cf7d9c88483a34d37d55aea6f1c909c9f20f81c"
     },
     {
       "path": "mob-3d-r1315.js",
-      "bytes": 23357,
-      "sha256": "60734404ced9b2d2d888bb281fdc3208922f9c06c45f736ef137dba501976c8d"
+      "bytes": 23460,
+      "sha256": "9f958f7fafd403039bd76c31c6d34522b1da706ccae156cd725734828dbd22c8"
     },
     {
       "path": "mob-3d-r1316.js",
-      "bytes": 30372,
-      "sha256": "c071526ec4369af9a70199e815ef44bad2a671164f045e12ba573a4c91ebe5fc"
+      "bytes": 30475,
+      "sha256": "1bd847ffb0b29285082ed314bf06d576966093e3c4b12e6ef81179feb2cb62b5"
     },
     {
       "path": "mob-3d-r1317.js",
-      "bytes": 31704,
-      "sha256": "b42b87ed206a0e41454c07b2144767ca428dba693b398fa27e77a48d2c2c3f9e"
+      "bytes": 31807,
+      "sha256": "7da39a6cf195aba086dabfe46e67c1b3b88f2f4052528b276f4bacea5dc7d8a0"
     },
     {
       "path": "mob-3d-r1322.js",
-      "bytes": 34031,
-      "sha256": "2c55c255d8de9842590c7f9572cb8e6c0193cf579178a23299faa9a4990e6da1"
+      "bytes": 34134,
+      "sha256": "691e14aa9984159770841d3cbf28f06504a356a47118b19cfd767c9fc9e5fad7"
     },
     {
       "path": "mob-3d-r1322c.js",
-      "bytes": 34315,
-      "sha256": "b238e1b3fc37fdc35437b721a0323c2b132ce3ab292482808d9ab3ee6c04ebcb"
+      "bytes": 34418,
+      "sha256": "03a4c3e61ee00e9c3964c1f11718a22b7e2b7b9e4413fc4ea8843675acb1c48f"
     },
     {
       "path": "mob-3d-r1329.js",
-      "bytes": 42313,
-      "sha256": "71ea9652d7b10ffeb72613167429484941fff03a2fe14abe99d0be595a97dd6b"
+      "bytes": 42451,
+      "sha256": "4941990424c2a68f4ba06d40d2857ad52d65e2cc3f119a4e594efea868508d01"
     },
     {
       "path": "mob-3d-r1330.js",
-      "bytes": 37060,
-      "sha256": "b209fb837b283cea2f97ba563f27bb0b7fefecb8899b218cd7282b97dbc88f2e"
+      "bytes": 37163,
+      "sha256": "ea39d68ebbe5d54d854f95e65b4c70a9e269d560a8fcdb0cd280fb9bc6d8f83d"
     },
     {
       "path": "mob-3d-r1338.js",
-      "bytes": 27293,
-      "sha256": "1c226868279b303f5f1d6fcdbfa0e9be2a468b7a36a2a11c8b79d7259d4d9179"
+      "bytes": 27396,
+      "sha256": "264bc32fc7998faa1da294fc4d5b9955d43a062d3f5b842a2a7f33152ee5f990"
     },
     {
       "path": "mob-3d-r1343.js",
-      "bytes": 29501,
-      "sha256": "ae1d1e19b169cc788b5bb002720fa934db831c45cd2c8ce1685fbc7ed62eb704"
+      "bytes": 29604,
+      "sha256": "669288acf34e90e2157411560d7fb845fde556fbdd1ff146a17fa4eece21dfe0"
     },
     {
       "path": "mob-3d-r1382.js",
-      "bytes": 30838,
-      "sha256": "0e0fab16a08186db1403c4c98e84c35adc74ddff54bff6e09fcc75253bcb50af"
+      "bytes": 30941,
+      "sha256": "ad047b1b5c88b0605a4744c60dd2247bd55a034be851912d001f2067464ae0e3"
     },
     {
       "path": "mob-3d-style-r1325.js",
@@ -69474,8 +69474,8 @@
     },
     {
       "path": "mob-dir-art-r1377.js",
-      "bytes": 29299,
-      "sha256": "9834ed64c8c5144737b9dcb2876a3648b67f31f883414e202ac20a1c1bfeebc5"
+      "bytes": 29500,
+      "sha256": "8560c72095cc8e29874cfd2c15d3fec599dd5a7a6f2454e2d692d8892db98c09"
     },
     {
       "path": "mob-dots-motion-r1349.js",
@@ -69608,6 +69608,11 @@
       "sha256": "961d451893df59efe24dbe7d0ad74bfbcfb78dbd091bcd9fd1b91b5d531f9663"
     },
     {
+      "path": "mob-sway-r1439.js",
+      "bytes": 7035,
+      "sha256": "9ae650b26af58ed6a84c800ca3d9dbb7304d78240fee5cb6ddd6861ad7493e30"
+    },
+    {
       "path": "mob-unique-r248-data.js",
       "bytes": 19830,
       "sha256": "4540583442b417f9176ae5a4008fd32e0f60735275f1b659c1ddcc5aee7c0719"
@@ -69729,8 +69734,8 @@
     },
     {
       "path": "move-dir-r974.js",
-      "bytes": 21003,
-      "sha256": "554e29f3f6569cb8c2764cc31a32d11e131121ec51aefce4bb689ec79cfcff28"
+      "bytes": 21277,
+      "sha256": "3507cc400558c3f52cf82b3d24d73aa6e7b0f1d3a55c901d1495e4bfe96a9526"
     },
     {
       "path": "move-float-r1029-data.js",
@@ -70659,13 +70664,13 @@
     },
     {
       "path": "survival-r600.js",
-      "bytes": 103898,
-      "sha256": "6677657ed7ea9a7b49e13c77f6060b865e07a93b2d3b65a3893f59d289fc65c2"
+      "bytes": 104145,
+      "sha256": "b06557879ebe68ca8015aa12c5e80697ba1f657353a8497260bd78aa1c276898"
     },
     {
       "path": "survival-samong-r1006.js",
-      "bytes": 6680,
-      "sha256": "e17ae3f17d20a14de432debacbbdb867b43b2e2bbad9e9e021c9504064a47c23"
+      "bytes": 6856,
+      "sha256": "7086bc5ad134d35418120f1e9be316437ac2a0a71d367dd2667320baf086b08a"
     },
     {
       "path": "survival-wings-r1430.js",
@@ -71023,9 +71028,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 14204,
-  "totalBytes": 1953980835,
-  "webHTMLSha256": "23b70c7fdf99379aa3de6311e4ce912ed3373354fdceda8f12b1a4cb1bcefa90",
+  "fileCount": 14205,
+  "totalBytes": 1953990281,
+  "webHTMLSha256": "c2ee5c71118e4ba08c93b7efbd1d9f46b83a2db3a60623c990ca23c705cf4b8f",
   "largest": [
     {
       "path": "index.html",

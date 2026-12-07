@@ -1217,6 +1217,8 @@ jobs:
         run: node r96/qa/r1149/r1149b-deploy-cpu-check.cjs
       - name: R1430 survival base defense as the default survival flow (spawn nests, march to core, hunting camps, wave numbers), east portal duel roster of 29 story bosses with Mammon order, abstract base simulation, multiplayer base state packet and duel region marker CPU check
         run: node r96/qa/r1430/r1430-cpu-check.cjs
+      - name: R1439 move motion (samong walk sheet for survival samong bosses like the patroller, walk sway for one-image mobs, 3D walk clip while moving) CPU check
+        run: node r96/qa/r1439/r1439-cpu-check.cjs
       - name: R1150 boss enrage (all modes) 1.06x body, all stats +66% (damage, move, attack speed, defense), 0.6% max HP regen per second CPU check
         run: node r96/qa/r1150/r1150-cpu-check.cjs
       - name: R1225 story mode enemies and bosses take half of all damage (fixed, proc, max-HP %), normal-mob instakills kept, samong episode/survival/cinema unchanged CPU check
