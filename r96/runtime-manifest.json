@@ -27258,6 +27258,11 @@
       "sha256": "70c5f0a8c1546a03d4814249eafb2335fa3a9c0fd70c9ee335a354662e3eb668"
     },
     {
+      "path": "assets/r1430/portal-gold.webp",
+      "bytes": 292172,
+      "sha256": "62452ed51527ffc69721e91639a906557e3e80df2b0ae4a941bdb542e185febb"
+    },
+    {
       "path": "assets/r1431/SW-TOWER01_atlas_B.png",
       "bytes": 632354,
       "sha256": "15deda8ec6bcc411161c15cd52d403f5cafa2390738307aad63ec54ad4043736"
@@ -68144,8 +68149,8 @@
     },
     {
       "path": "hero-defense-r720.js",
-      "bytes": 73371,
-      "sha256": "2e9193c20a4d881864395e9dc32ff03d908cc4e8d4595f0692b7b76acc31b223"
+      "bytes": 73965,
+      "sha256": "f3a63bf40ac7e3dd12ec36ecf1c438629c2df109ab4ad0d66e2b474def816431"
     },
     {
       "path": "hero-dots-fx-r1041.js",
@@ -68469,8 +68474,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6589627,
-      "sha256": "51b0011711f39a9cf815d12816887198b47925421b99edfad1953fc6019d3bb3"
+      "bytes": 6589677,
+      "sha256": "a9305e1644abb8061640c08614f3f081a800e657cf9c1cc40ab19d788c107976"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -69999,8 +70004,8 @@
     },
     {
       "path": "survival-coop-r1149.js",
-      "bytes": 24384,
-      "sha256": "dde07645974431d934b4fd66beedcd25fb85c22db51c758bb16c3076acad05bb"
+      "bytes": 26684,
+      "sha256": "1e9a4bae491cb1008ed358c6002b0862087d8b42f538e3fc3894f27dcc1824d9"
     },
     {
       "path": "survival-michaela-ending-r1010.js",
@@ -70014,13 +70019,18 @@
     },
     {
       "path": "survival-r600.js",
-      "bytes": 97061,
-      "sha256": "e9fe763e833d859c410710444e76e2042b4e2b00522940c17fe693fe08087d3a"
+      "bytes": 103898,
+      "sha256": "6677657ed7ea9a7b49e13c77f6060b865e07a93b2d3b65a3893f59d289fc65c2"
     },
     {
       "path": "survival-samong-r1006.js",
       "bytes": 6680,
       "sha256": "e17ae3f17d20a14de432debacbbdb867b43b2e2bbad9e9e021c9504064a47c23"
+    },
+    {
+      "path": "survival-wings-r1430.js",
+      "bytes": 43843,
+      "sha256": "e7d35584bd147df421aee03a080bb4d2524a43fb0207cb1ec3185f6d466dc49b"
     },
     {
       "path": "swamp-hands-r474.js",
@@ -70373,9 +70383,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 14074,
-  "totalBytes": 1889552904,
-  "webHTMLSha256": "51b0011711f39a9cf815d12816887198b47925421b99edfad1953fc6019d3bb3",
+  "fileCount": 14076,
+  "totalBytes": 1889898700,
+  "webHTMLSha256": "a9305e1644abb8061640c08614f3f081a800e657cf9c1cc40ab19d788c107976",
   "largest": [
     {
       "path": "index.html",
