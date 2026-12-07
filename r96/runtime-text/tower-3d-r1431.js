@@ -21,6 +21,11 @@
 //    영웅 자신의 이펙트는 카메라가 가까울 때 몸 앞 1 m 로 민다(쿼터뷰는 카메라가 멀어 0). 알파는 R1369 가 정한 값을 그대로 받는다(CommandScene 맨 안쪽에서 가로챔).
 //    3D 판으로 바꾸지 않는 것(엔진 2D 겹그림 그대로): 선·면으로 그린 것(보스 예고·범위·궤적 fill/stroke), 자르기(clip)가 있는 그림(R1369 위험 범위 안쪽),
 //      영웅·몹 몫으로 그린 이펙트(오라·보호막 등 owner 가 hero·enemy), 소품·접촉 그림자, 글자(피해 숫자).
+//  · 7분야 심사 2차(2026-12-07 평균 7.24 미달 → 손질): ① 조명·색 — 조명 없는 재질의 밝기 배율을 바닥·벽 따로(GLB_GAIN: A·B 올림, C 는 노출을 낮추고 먹색·종이빛 색조),
+//      결투단 가운데 따뜻한 머리 위 빛(바닥 위 '곱하기 밝힘' 판 — 장면 조명 아님), 벽 쪽 먹 번짐으로 가장자리만 어둡게. ② 연출 — 보스 시작 자리를 결투단 가운데로(북쪽 3 m → .5 m),
+//      봉인문이 열리면 문틀 금테+빛기둥(문 이펙트, 바닥 예고 아님). ③ 실내 — 북·서 벽에만 붙는 꾸밈(방마다 구성이 다름, 결투 공간 밖·충돌 없음·둥근 그림자 없음)과 바닥 겹무늬(금·옅은 진),
+//      동·남 난간 너머 아래층 윤곽. ④ 카메라 — 탑 보스방에서만 12% 확대(나가면 되돌림, 기울이기·돌리기 없음). 층 넘김에는 짧은 먹 번짐 전환.
+//      ※ 이 꾸밈·빛·겹무늬·아래층은 모두 코드로 만든 **임시판**(three.js 기본 도형·캔버스 그림)이다 — 최종 아트 아님. Dots 방 그림(R2~R6 포함)이 오면 바꾼다.
 //  · 시점: 지금은 엔진 쿼터뷰 고정(카메라를 기울이거나 돌리지 않음). 1인칭·가까운 3인칭은 사용자 결정 대기 — 카메라 거리는 CAM.distance 매개변수로만 열어 둔다.
 //  · 입구: window.__STORYWORLD_TOWER_R1431__ enter({floor})·advance()·exit()·state(). 주소 ?tower=N(게임이 시작되면 N층으로). 무한생존 허브(R1430)가 이 API 를 부른다.
 //    탑 안에서는 저장·처치 보상(경험치·포인트 떨굼)·지역 완료 처리를 하지 않는다(보상은 R1430 설계). 영웅이 쓰러지면 들어오기 전 자리로 돌아간다.
@@ -28,7 +33,7 @@
 //  · 미검증: 실제 GPU·실기기 모바일·자연 플레이, R1430 포탈과의 실제 왕복(그 오버레이가 아직 없음), 1인칭(미구현). 헤드리스 소프트웨어 렌더 검사만(r96/qa/r1431).
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_TOWER_R1431__)return;
-const REV='R1431-tower-3d-2';
+const REV='R1431-tower-3d-3';
 const SPEC=Object.freeze({size:24,grid:4,wallT:.4,wallH:6,railH:1,daisR:6,daisH:.15,duel:16,pillarH:6,pillarR:.6,steleH:1.6,doorW:2,doorH:2.35});
 const NEAR=1.5,FADE_SPAN=2,HERO_FX_PUSH=1,TRAIL_N=3,TRAIL_ALPHA=Object.freeze([.28,.18,.09]),AIR_BIAS=.75,GROUND_Y=.055,HOST_LAYER=2,FLOOR_LAYER=1,FLOOR_ORDER=.5;
 const GLB_URL='assets/r1431/SW-TOWER01_room_assembled.glb',LAYOUT_URL='assets/r1431/SW-TOWER01_layout.json',ATLAS_URL=v=>'assets/r1431/SW-TOWER01_atlas_'+v+'.png';
@@ -47,14 +52,25 @@ const roomOf=f=>{const n=Math.floor(+f);return ROOMS[Math.floor(((fin(n)&&n>=1?n
 const assetsOf=room=>{const own=!!(room&&room.glb&&room.layout),src=own?room:ROOMS[0];return {glb:src.glb,layout:src.layout,atlas:src.atlas,borrowed:!own};};
 // glb 조각의 게임 속 역할: 게임 카메라는 남동(+x+z)에서 본다 → 동쪽 6 m 벽은 남쪽 난간(W04) 모양으로 바꾸고 남동 기둥은 그루터기로 낮춘다(안 그러면 영웅을 가린다).
 function viewRole(name){const n=String(name||'');if(/^D02_leaf_[LR]$/.test(n))return 'leaf';if(/^P02$/.test(n))return 'stele';if(/^E_-?\d+$/.test(n))return 'rail';if(/^P01_9_8$/.test(n))return 'stump';return 'keep';}
-const GLB_GAIN=Object.freeze({A:2.3,B:2.3,C:1.05}),STUMP=.2,WING_KEY='storyworld.r1431.tower.unlock',FINALE_REC='storyworld.r950.finale.rec';
+// 조명 없는 재질의 밝기 배율(선형 색 공간 — 화면 밝기로는 약 ^(1/2.2)). 2차 심사 전: A·B 2.3, C 1.05 한 값. 바닥을 벽보다 밝게 해 방 가운데가 읽히게 한다.
+const fz=o=>Object.freeze(o);
+const GLB_GAIN=fz({A:fz({floor:7.4,wall:4.6}),B:fz({floor:8.2,wall:5}),C:fz({floor:.4,wall:.44})});
+// 임시판(상자 방) 색 배율
+const PH_GAIN=fz({A:fz({floor:1.6,wall:2.5}),B:fz({floor:1.7,wall:2.6}),C:fz({floor:.5,wall:.6})});
+// 아틀라스별 색조: C(잿빛 흰 돌)는 먹·종이빛으로 살짝 물들여 같은 탑의 다른 층으로 읽히게(채도 조금)
+const GRADE=fz({A:fz({tint:fz([1,1,1])}),B:fz({tint:fz([1.04,.98,.98])}),C:fz({tint:fz([1,.88,.72])})});
+// 빛·겹무늬·문 강조 자료. pool = 결투단 가운데 따뜻한 머리 위 빛(바닥 위 곱하기 밝힘 판: 화면색 ×(1+세기·그림)). strength 는 화면 밝기 기준 더하는 배율(가운데).
+const LIGHT=fz({pool:fz({x:0,z:0,r:11,y:.17,color:fz([1,.82,.56]),strength:fz({A:.95,B:.95,C:.3})}),
+ floorLayer:fz({opacity:fz({A:.3,B:.34,C:.4}),inkEdge:.42}),door:fz({y0:0,column:5.2,ground:false,color:0xf4c869})});
+const TOWER_ZOOM=1.12,TRANSITION=fz({ms:420});
+const STUMP=.2,WING_KEY='storyworld.r1431.tower.unlock',FINALE_REC='storyworld.r950.finale.rec';
 // 임시판 색(아틀라스 A·B·C 자리): A 흑요+은, B 실금이 먹붉은 색, C 잿빛 흰 돌+먹색 실금
 // 임시판 색조: 장면에 조명이 없어도 읽히도록 밝기를 올린 값(최종 색은 Dots 아틀라스)
 const ATLAS_TINT=Object.freeze({A:0x3a3b46,B:0x46303a,C:0x77746b});
 const ATLAS_TRIM=Object.freeze({A:0x8a90a0,B:0x8e3a40,C:0x2a2a30});
 const LOCK2D=new Set(['u204','u205','last302','last303']);
 const CAM={distance:null,near:NEAR,span:FADE_SPAN};// distance=null → 엔진 카메라 그대로(쿼터뷰). 숫자를 넣으면 그 거리의 카메라로 흐리기·밀기만 계산(시점 자체는 사용자 결정 뒤).
-const stats={enters:0,floors:0,clears:0,exits:0,hidden:0,dropped:0,saveBlocked:0,fallbacks:0,errors:0,frames:0};let lastError=null;
+const stats={transitions:0,enters:0,floors:0,clears:0,exits:0,hidden:0,dropped:0,saveBlocked:0,fallbacks:0,errors:0,frames:0};let lastError=null;
 const fail=e=>{stats.errors++;lastError=String(e?.stack||e?.message||e).slice(0,400);};
 const G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}};
 const fin=Number.isFinite;
@@ -110,7 +126,7 @@ function buildLayout(id,host,boxes,opt){const S=SPEC,H=S.size/2,b=host&&Array.is
   coreFloorRects:[],coreReshaped:true,connectorFloorRects:[],backdropRects:[],fogRects:[],chunkMinX:bx0,chunkMinY:by0,entry,entrance:{...entry},
   renderEnvelope:{u0:bx0-by1-4,u1:bx1-by0+4,v0:bx0+by0-4,v1:bx1+by1+4},regional55:null,regional59:null,scenery59:null,mazeR73:null,voidCover:{tint:'#050507',opacity:1},
   worldR74:{...((host&&host.worldR74)||{mode:'outdoor',style:'stone-garden'}),rooms:[],doors:[],nativeCorePreserved:true,wallCount:walls.length,floorCount:cells.length,towerR1431:true},
-  worldR75:null,worldR78:null,worldWardR81:null,refugeR82:null,towerR1431:{centre:{x:cx,y:cy},arena:A,doorOpen,boss:{x:cx,y:cy-3},door:{x:cx,y:A.y0}}};}
+  worldR75:null,worldR78:null,worldWardR81:null,refugeR82:null,towerR1431:{centre:{x:cx,y:cy},arena:A,doorOpen,boss:{x:cx,y:cy-.5},door:{x:cx,y:A.y0}}};}/* 보스 시작 자리: 결투단 가운데(2차 심사 — 전에는 북쪽 3 m 라 멀고 작게 보였다) */
 function doorTrigger(L,x,y){const t=L&&L.towerR1431;return !!(t&&t.doorOpen&&Math.abs(x-t.door.x)<SPEC.doorW/2&&y<=t.door.y+1);}
 // 가까운 거리 흐리기: near 안은 0, near+span 부터 1, 사이는 부드럽게(smoothstep)
 function nearFade(d,near,span){const n=fin(near)?near:NEAR,s=fin(span)&&span>0?span:FADE_SPAN;if(!fin(d))return 1;if(d<=n)return 0;if(d>=n+s)return 1;const t=(d-n)/s;return t*t*(3-2*t);}
@@ -133,6 +149,26 @@ function groundQuad(c,P){return c.points.map(q=>{const w=P.screenToWorld(q[0],q[
 function velAngle(vx,vy,project,x,y){const n=Math.hypot(vx,vy);if(!(n>1e-9))return null;const a=project(x,y),b=project(x+vx/n*.5,y+vy/n*.5);const dx=b.x-a.x,dy=b.y-a.y;if(!(Math.hypot(dx,dy)>1e-9))return null;return Math.atan2(dy,dx);}
 // 2D 그림은 엔진 투영(proj2d)의 진행 방향으로 이미 돌아가 있다 → 지금 카메라(projCam)에서의 방향과의 차이만큼만 더 돌린다(쿼터뷰는 0).
 function projectileRoll(vx,vy,proj2d,projCam,x,y){const a=velAngle(vx,vy,proj2d,x,y),b=velAngle(vx,vy,projCam,x,y);if(a===null||b===null)return 0;let d=b-a;while(d>Math.PI)d-=2*Math.PI;while(d<=-Math.PI)d+=2*Math.PI;return d;}
+// 확대: 탑 보스방 안에서만 엔진 카메라 값 × TOWER_ZOOM
+const zoomIn=(z,inside)=>inside&&fin(z)?z*TOWER_ZOOM:z;
+// 가운데 빛의 세기(가운데에서 가장 세고 반지름 끝에서 0, 부드럽게)
+function poolAt(d,atlas){const q=LIGHT.pool,s=q.strength[atlas]||0,t=Math.max(0,Math.min(1,Math.abs(d)/q.r));return s*(1-t*t*(3-2*t));}
+// 봉인문 강조 세기: 닫힘 0, 열리면 문짝이 열린 만큼(frac 0~1) 켜지고 천천히 숨쉰다
+function doorGlow(open,frac,t){if(!open)return 0;const f=Math.max(0,Math.min(1,+frac||0));return f*(.82+.18*(.5+.5*Math.sin((+t||0)*2.6)));}
+// 벽 꾸밈(**임시판** — 코드 도형, 최종 아트 아님). 북·서 벽(카메라 맞은편)에만 붙인다: 결투 공간(가운데 16×16 m)·동남 난간 쪽에는 두지 않고 충돌도 더하지 않는다.
+//  kind 별 크기(w=벽을 따라, d=벽에서 나온 길이, h=높이, y=바닥에서 높이). 방마다 구성이 다르다(R2~R6 은 그림이 올 때까지 임시판).
+const DECOR_KINDS=fz({sconce:fz({w:2.2,d:.42,h:.9,y:2.35}),chain:fz({w:.5,d:.2,h:4.6,y:1.2}),emblem:fz({w:1.6,d:.12,h:1.6,y:3.3}),statue:fz({w:.9,d:.6,h:2.1,y:0}),banner:fz({w:1.1,d:.08,h:3.4,y:1.9}),
+ pipe:fz({w:7,d:.3,h:.3,y:4.3}),bar:fz({w:2.4,d:.12,h:.5,y:2.6}),gear:fz({w:1.8,d:.16,h:1.8,y:2.4}),shard:fz({w:.9,d:.6,h:2.4,y:0}),brazier:fz({w:2,d:.62,h:1.3,y:0})});
+const DECOR_SETS=fz({
+ R1:'N sconce -8.6|N chain -6|N sconce -3.2|N emblem 0|N sconce 3.2|N statue 6|N sconce 8.6|W sconce -6.5|W chain -2.5|W sconce 1.2|W sconce 4.3|W chain 8|W sconce 9.6',
+ R2:'N bar -7.5|N bar -3.4|N emblem 0|N bar 3.4|N bar 7.5|N pipe -6.5|N pipe 6.5|W bar -6|W bar -1|W bar 4.3|W bar 9.4|W pipe -4|W pipe 4',
+ R3:'N banner -8|N sconce -5.4|N banner -2.9|N banner 2.9|N sconce 5.4|N banner 8|W brazier -7|W banner -3.5|W sconce 0|W banner 3.6|W banner 8.3|W brazier 10.3',
+ R4:'N gear -7.2|N bar -3.4|N bar 3.4|N gear 7.2|N pipe -6.5|N pipe 6.5|W gear -5.5|W bar -1|W bar 4.3|W gear 8.6|W pipe -4|W pipe 4',
+ R5:'N shard -8.6|N chain -6|N shard -3.6|N emblem 0|N shard 4|N chain 6.5|N shard 9|W shard -6|W chain -2|W shard 2.5|W chain 4.6|W shard 8.4|W shard 10.2',
+ R6:'N statue -8|N banner -5.2|N brazier -2.7|N brazier 2.7|N banner 5.2|N statue 8|W banner -6.5|W sconce -2.5|W statue 1.5|W sconce 4.3|W banner 8.3|W brazier 10.3'});
+const WALL_FACE=11.57;
+function decorOf(id){const set=DECOR_SETS[id]||DECOR_SETS.R1;return set.split('|').map(row=>{const [side,kind,u]=row.split(' '),k=DECOR_KINDS[kind],v=+u,n=side==='N';
+  return {kind,side,u:v,y:k.y,h:k.h,x:n?v:-(WALL_FACE-k.d/2),z:n?-(WALL_FACE-k.d/2):v,w:n?k.w:k.d,d:n?k.d:k.w,collide:false,temp:true};});}
 const cycleOf=(f,N)=>{const n=Math.floor(+N)||0;if(n<=0)return 0;return Math.floor((Math.max(1,Math.floor(+f)||1)-1)/n);};
 const bossIndexOf=(f,N)=>{const n=Math.floor(+N)||0;if(n<=0)return 0;return (Math.max(1,Math.floor(+f)||1)-1)%n;};
 // 주기 k: 체력 ×1.35^k(주기 20 부터는 ×1.15 씩), 피해 ×1.18^k
@@ -172,14 +208,15 @@ function regionRows(){const list=G(()=>regions,[])||[];const ids=list.filter(r=>
 function roster(){if(rosterCache&&rosterCache.length)return rosterCache;try{const table=G(()=>window.__STORYWORLD_MOB3D_MASTER_R1396__.table(),null);if(!table)return [];rosterCache=rosterOf(regionRows(),names3d(),table,{hold:HOLD});}catch(e){fail(e);rosterCache=[];}return rosterCache;}
 
 // ───────── 방 그리기(같은 장면·같은 문맥) ─────────
-const R={r:null,group:null,source:'none',mats:null,leaves:[],stele:null,steleTex:null,steleCanvas:null,steleText:'',doorAngle:0,doorTarget:0,atlas:'A',theme:'R1',meshes:0,viewHidden:0,glbTried:false,glbBase:null,glbAtlas:null,glbRoot:null,swapped:0};
+const R={r:null,group:null,source:'none',mats:null,leaves:[],stele:null,steleTex:null,steleCanvas:null,steleText:'',doorAngle:0,doorTarget:0,atlas:'A',theme:'R1',meshes:0,viewHidden:0,glbTried:false,glbBase:null,glbAtlas:null,glbRoot:null,swapped:0,extra:null,extraKey:'',doorFx:null,doorMats:[],flick:[],decorN:0,decorKinds:[],glow:0};
 function mark(o,role){o.userData.r1431=role;o.userData.r1055Skip=true;o.userData.r451=true;o.userData.presentationOnly=true;o.frustumCulled=false;o.castShadow=o.receiveShadow=false;}
 function materialsFor(T,atlas){const base=ATLAS_TINT[atlas]||ATLAS_TINT.A,trim=ATLAS_TRIM[atlas]||ATLAS_TRIM.A,C=h=>new T.Color(h);
- const mk=(hex,mul,floor)=>{const m=new T.MeshBasicMaterial({color:C(hex).multiplyScalar(mul),vertexColors:true});if(floor){m.transparent=true;m.opacity=1;m.depthWrite=true;}m.userData.r1431=true;return m;};
- return {floorA:mk(base,1,1),floorB:mk(base,.9,1),floorC:mk(base,1.1,1),edge:mk(base,.62,1),dais:mk(base,1.34,1),groove:mk(trim,1,1),wall:mk(base,1.18),wall2:mk(base,1.02),rail:mk(base,1.12),pillar:mk(base,1.26),trim:mk(trim,1),dark:mk(base,.5),door:mk(trim,.55)};}
+ const gain=PH_GAIN[atlas]||PH_GAIN.A,gr=(GRADE[atlas]||GRADE.A).tint;
+ const mk=(hex,mul,floor)=>{const col=C(hex).multiplyScalar(mul*(floor?gain.floor:gain.wall));col.r*=gr[0];col.g*=gr[1];col.b*=gr[2];const m=new T.MeshBasicMaterial({color:col,vertexColors:true});if(floor){m.transparent=true;m.opacity=1;m.depthWrite=true;}m.userData.r1431=true;return m;};
+ return {floorA:mk(base,1,1),floorB:mk(base,.9,1),floorC:mk(base,1.1,1),edge:mk(base,.78,1),dais:mk(base,1.22,1),groove:mk(trim,1,1),wall:mk(base,1.18),wall2:mk(base,1.02),rail:mk(base,1.12),pillar:mk(base,1.26),trim:mk(trim,1),dark:mk(base,.5),door:mk(trim,.55)};}
 function retint(atlas){if(!R.mats||!R.r)return;const T=R.r.T,next=materialsFor(T,atlas),t=roomOf(S?S.floor:1).tint;for(const k of Object.keys(next)){if(R.mats[k]){R.mats[k].color.copy(next[k].color);R.mats[k].color.r*=t[0];R.mats[k].color.g*=t[1];R.mats[k].color.b*=t[2];}next[k].dispose();}R.atlas=atlas;}
 // Dots glb 재질 색: 조명 없는 단색 재질이라 아틀라스별 밝기 배율(GLB_GAIN) × 방 색조
-function tintGlb(){if(R.source!=='glb'||!R.mats)return;const g=GLB_GAIN[R.atlas]||1,t=roomOf(S?S.floor:1).tint;for(const k of ['wall','floor'])if(R.mats[k])R.mats[k].color.setRGB(g*t[0],g*t[1],g*t[2]);}
+function tintGlb(){if(R.source!=='glb'||!R.mats)return;const g=GLB_GAIN[R.atlas]||GLB_GAIN.A,gr=(GRADE[R.atlas]||GRADE.A).tint,t=roomOf(S?S.floor:1).tint;for(const k of ['wall','floor'])if(R.mats[k]){const m=g[k];R.mats[k].color.setRGB(m*gr[0]*t[0],m*gr[1]*t[1],m*gr[2]*t[2]);}}
 function setGlbMap(tex){if(!R.mats)return;for(const k of ['wall','floor'])if(R.mats[k]&&R.mats[k].map!==tex){R.mats[k].map=tex;R.mats[k].needsUpdate=true;}}
 // 면 방향별 밝기를 세계 좌표 법선으로 굽는다(조각마다 돌려 놓은 각이 달라 지오메트리를 조각별로 복제)
 function bakeShade(T,geo,nm,v){const n=geo.attributes.normal;if(!n)return;const c=new Float32Array(n.count*3);for(let i=0;i<n.count;i++){v.fromBufferAttribute(n,i).applyMatrix3(nm).normalize();const k=Math.max(.45,Math.min(1,.45+.55*Math.max(0,v.y)+.33*Math.max(0,v.z)+.17*Math.max(0,v.x)));c[i*3]=c[i*3+1]=c[i*3+2]=k;}geo.setAttribute('color',new T.BufferAttribute(c,3));}
@@ -244,15 +281,105 @@ function applyAtlasGlb(r){if(R.source!=='glb'||!R.glbBase)return;const T=r.T,wan
  if(want==='A'||!st||typeof st.urls.atlas!=='function'){setGlbMap(R.glbBase);if(R.glbAtlas){R.glbAtlas.dispose();R.glbAtlas=null;}return;}
  new T.TextureLoader().load(st.urls.atlas(want),tex=>{const b=R.glbBase;if(R.source!=='glb'||R.atlas!==want||R.r!==r||!b){tex.dispose();return;}tex.flipY=false;tex.colorSpace=T.SRGBColorSpace;tex.wrapS=b.wrapS;tex.wrapT=b.wrapT;tex.minFilter=b.minFilter;tex.magFilter=b.magFilter;tex.anisotropy=b.anisotropy;tex.needsUpdate=true;
   const old=R.glbAtlas;R.glbAtlas=tex;setGlbMap(tex);if(old)old.dispose();},undefined,()=>{setGlbMap(R.glbBase);/* 변주 그림을 못 읽으면 바탕(A) 그대로 */});}
-function disposeRoomMeshes(){if(!R.group)return;const kids=[...R.group.children];for(const o of kids){R.group.remove(o);releaseTree(o);}if(R.mats){for(const k of Object.keys(R.mats))try{R.mats[k].dispose();}catch(_){}}R.mats=null;R.leaves=[];R.stele=null;R.glbRoot=null;if(R.glbBase){try{R.glbBase.dispose();}catch(_){}R.glbBase=null;}if(R.glbAtlas){try{R.glbAtlas.dispose();}catch(_){}R.glbAtlas=null;}}
+function disposeRoomMeshes(){if(!R.group)return;const kids=[...R.group.children];for(const o of kids){if(o===R.extra)continue;/* 빛·꾸밈은 방 그림이 바뀌어도 남는다(dropExtras 가 치움) */R.group.remove(o);releaseTree(o);}if(R.mats){for(const k of Object.keys(R.mats))try{R.mats[k].dispose();}catch(_){}}R.mats=null;R.leaves=[];R.stele=null;R.glbRoot=null;if(R.glbBase){try{R.glbBase.dispose();}catch(_){}R.glbBase=null;}if(R.glbAtlas){try{R.glbAtlas.dispose();}catch(_){}R.glbAtlas=null;}}
 function ensureRoom(r){if(R.r===r&&R.group&&R.group.parent===r.scene)return;if(R.group)dropRoom();
  R.r=r;R.glbTried=false;R.atlas=atlasOf(S?S.cycle:0);R.theme=roomOf(S?S.floor:1).id;const g=buildPlaceholder(r);retint(R.atlas);const c=stage.exploration.towerR1431.centre;g.position.set(c.x,0,c.y);R.group=g;r.scene.add(g);R.doorAngle=0;loadGlb(r);}
-function dropRoom(){try{if(R.group){R.group.removeFromParent();disposeRoomMeshes();}if(R.steleTex){R.steleTex.dispose();R.steleTex=null;}}catch(e){fail(e);}R.group=null;R.r=null;R.source='none';R.meshes=0;R.swapped=0;}
+function dropRoom(){try{dropExtras();if(R.group){R.group.removeFromParent();disposeRoomMeshes();}if(R.steleTex){R.steleTex.dispose();R.steleTex=null;}}catch(e){fail(e);}R.group=null;R.r=null;R.source='none';R.meshes=0;R.swapped=0;}
 function placeRoom(){if(!R.group||!stage)return;const t=stage.exploration.towerR1431,c=t.centre;if(R.group.position.x!==c.x||R.group.position.z!==c.y)R.group.position.set(c.x,0,c.y);
  const text=String(S?S.floor:1);if(text!==R.steleText)steleDraw(text);
  const at=atlasOf(S?S.cycle:0),th=roomOf(S?S.floor:1).id;if(at!==R.atlas||th!==R.theme){const sw=at!==R.atlas;R.theme=th;if(R.source==='glb'){R.atlas=at;if(sw)applyAtlasGlb(R.r);else tintGlb();}else retint(at);}
+ if(R.extraKey!==extraKeyNow())buildExtras();
  // 봉인문: 열리면 문짝이 방 안쪽(남)으로 105° 돌아간다(문 뒤 계단과 겹치지 않고 카메라에서 열린 것이 보인다)
- R.doorTarget=t.doorOpen?1.83:0;if(R.doorAngle!==R.doorTarget){const d=R.doorTarget-R.doorAngle,stp=.07;R.doorAngle=Math.abs(d)<=stp?R.doorTarget:R.doorAngle+Math.sign(d)*stp;for(const q of R.leaves)q.rotation.y=(q.userData.hinge||1)*R.doorAngle;}}
+ R.doorTarget=t.doorOpen?1.83:0;if(R.doorAngle!==R.doorTarget){const d=R.doorTarget-R.doorAngle,stp=.07;R.doorAngle=Math.abs(d)<=stp?R.doorTarget:R.doorAngle+Math.sign(d)*stp;for(const q of R.leaves)q.rotation.y=(q.userData.hinge||1)*R.doorAngle;}
+ animateExtras(t.doorOpen);}
+// ───────── 2차 심사 손질: 가운데 빛·바닥 겹무늬·벽 꾸밈·봉인문 강조·아래층(모두 **임시판** — 코드 도형·캔버스 그림, 최종 아트 아님) ─────────
+//  장면 조명은 더하지 않는다(3D 보스 조명에 섞임). 모두 조명 없는 재질이고 r1055Skip·r451 표시를 단다. 캔버스는 2D(새 WebGL 문맥 없음).
+function rng(seed){let a=(seed>>>0)||1;return ()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;};}
+function canvasTex(T,w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');if(g)draw(g,w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t;}
+// 둥근 빛 그림: 가운데 흰색 → 가장자리 검정(곱하기·더하기 섞기에서 검정 = 영향 없음)
+const glowTex=T=>canvasTex(T,128,128,(g,w)=>{const q=g.createRadialGradient(w/2,w/2,0,w/2,w/2,w/2);for(let i=0;i<=10;i++){const t=i/10,v=Math.round(255*(1-t*t*(3-2*t)));q.addColorStop(t,'rgb('+v+','+v+','+v+')');}g.fillStyle='#000';g.fillRect(0,0,w,w);g.fillStyle=q;g.fillRect(0,0,w,w);});
+// 빛기둥 그림: 아래가 밝고 위로 사라짐, 좌우 가장자리는 부드럽게
+const columnTex=T=>canvasTex(T,32,128,(g,w,h)=>{g.fillStyle='#000';g.fillRect(0,0,w,h);const q=g.createLinearGradient(0,h,0,0);q.addColorStop(0,'#fff');q.addColorStop(.35,'#aaa');q.addColorStop(1,'#000');g.fillStyle=q;g.fillRect(0,0,w,h);
+ const e=g.createLinearGradient(0,0,w,0);e.addColorStop(0,'rgba(0,0,0,1)');e.addColorStop(.3,'rgba(0,0,0,0)');e.addColorStop(.7,'rgba(0,0,0,0)');e.addColorStop(1,'rgba(0,0,0,1)');g.fillStyle=e;g.fillRect(0,0,w,h);});
+// 바닥 겹무늬: 결투단 둘레의 옅은 진(고리 둘·눈금·일곱 살)과 금. 흰 선+알파(색은 재질이 정한다). 방마다 금 자리가 다르다.
+const floorTex=(T,seed)=>canvasTex(T,1024,1024,(g,w)=>{const rnd=rng(seed),m=w/24,c=w/2;g.clearRect(0,0,w,w);g.strokeStyle='#fff';g.lineCap='round';
+ const ring=(r,lw,a)=>{g.globalAlpha=a;g.lineWidth=lw;g.beginPath();g.arc(c,c,r*m,0,Math.PI*2);g.stroke();};ring(7.1,3,.9);ring(7.55,1.2,.6);ring(9.4,2,.55);
+ for(let k=0;k<56;k++){const a=k/56*Math.PI*2,r0=7.1,r1=k%8===0?7.55:7.3;g.globalAlpha=.7;g.lineWidth=k%8===0?2.4:1.2;g.beginPath();g.moveTo(c+Math.cos(a)*r0*m,c+Math.sin(a)*r0*m);g.lineTo(c+Math.cos(a)*r1*m,c+Math.sin(a)*r1*m);g.stroke();}
+ for(let k=0;k<7;k++){const a=k/7*Math.PI*2+.3;g.globalAlpha=.5;g.lineWidth=1.6;g.beginPath();g.moveTo(c+Math.cos(a)*7.55*m,c+Math.sin(a)*7.55*m);g.lineTo(c+Math.cos(a)*9.4*m,c+Math.sin(a)*9.4*m);g.stroke();
+  g.globalAlpha=.6;g.beginPath();g.arc(c+Math.cos(a+.224)*8.47*m,c+Math.sin(a+.224)*8.47*m,.34*m,0,Math.PI*2);g.stroke();}
+ // 금: 벽 쪽에서 가운데로 뻗다 가지를 친다
+ for(let k=0;k<9;k++){let a=rnd()*Math.PI*2,r=10.6+rnd()*.8,x=c+Math.cos(a)*r*m,y=c+Math.sin(a)*r*m,dir=a+Math.PI+(rnd()-.5)*.9;g.globalAlpha=.75;g.lineWidth=1.8;g.beginPath();g.moveTo(x,y);
+  const steps=6+Math.floor(rnd()*7);for(let i=0;i<steps;i++){dir+=(rnd()-.5)*.9;const L=(.35+rnd()*.55)*m;x+=Math.cos(dir)*L;y+=Math.sin(dir)*L;g.lineTo(x,y);
+   if(rnd()<.3){g.stroke();const bd=dir+(rnd()<.5?1:-1)*(.6+rnd()*.5),bl=(.4+rnd()*.7)*m;g.lineWidth=1;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(bd)*bl,y+Math.sin(bd)*bl);g.stroke();g.lineWidth=1.8;g.beginPath();g.moveTo(x,y);}}g.stroke();}
+ g.globalAlpha=1;});
+// 먹 번짐: 가운데는 맑고 벽 쪽으로 갈수록 짙어진다(+ 얼룩 몇 점) → 방 가운데는 밝게, 가장자리만 어둡게 남는다
+const inkTex=(T,seed)=>canvasTex(T,256,256,(g,w)=>{const rnd=rng(seed^0x9e37),c=w/2;g.clearRect(0,0,w,w);const q=g.createRadialGradient(c,c,c*.56,c,c,c*1.38);q.addColorStop(0,'rgba(255,255,255,0)');q.addColorStop(.5,'rgba(255,255,255,.5)');q.addColorStop(1,'rgba(255,255,255,1)');g.fillStyle=q;g.fillRect(0,0,w,w);
+ for(let k=0;k<14;k++){const a=rnd()*Math.PI*2,r=(.76+rnd()*.2)*c,x=c+Math.cos(a)*r,y=c+Math.sin(a)*r,s=(.06+rnd()*.1)*w,b=g.createRadialGradient(x,y,0,x,y,s);b.addColorStop(0,'rgba(255,255,255,.55)');b.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=b;g.fillRect(x-s,y-s,2*s,2*s);}});
+const extraKeyNow=()=>R.theme+'|'+R.atlas+'|'+R.source;
+function dropExtras(){try{if(R.extra){R.extra.removeFromParent();releaseTree(R.extra);}}catch(e){fail(e);}R.extra=null;R.extraKey='';R.doorFx=null;R.doorMats=[];R.flick=[];R.decorN=0;R.decorKinds=[];R.glow=0;}
+// 문 자리(방 기준 z): Dots 방은 납품 배치도의 D02, 임시판은 북벽 가운데
+function doorZ(){const ps=R.source==='glb'&&assetState&&assetState.layout&&assetState.layout.assembled&&assetState.layout.assembled.portals;if(Array.isArray(ps))for(const q of ps)if(q&&/D02/.test(String(q.id))&&Array.isArray(q.translation)&&fin(+q.translation[2]))return +q.translation[2];return -(SPEC.size/2-SPEC.wallT/2);}
+const THEME_FX=fz({R1:fz({flame:[1,.66,.26],cloth:0x5a2026,metal:0x8a90a0}),R2:fz({flame:[.72,.95,1],cloth:0x2c4a4c,metal:0x9fb4b6}),R3:fz({flame:[1,.7,.3],cloth:0x7a2a22,metal:0xb08a48}),R4:fz({flame:[1,.5,.34],cloth:0x4a2c28,metal:0x8c6a5a}),R5:fz({flame:[.78,.66,1],cloth:0x3a2c5a,metal:0x9a8cc0}),R6:fz({flame:[1,.86,.6],cloth:0xd8d2c4,metal:0x2a2a30})});
+function buildExtras(){const r=R.r;if(!r||!R.group)return;dropExtras();try{const T=r.T,at=R.atlas,th=R.theme,fxc=THEME_FX[th]||THEME_FX.R1,seed=(+th.slice(1)||1)*7919,g=new T.Group();g.name='r1431-tower-extra';g.userData.r1431='room-extra';g.userData.r1055Skip=true;g.userData.tempR1431=true;
+ const glow=glowTex(T),col=columnTex(T),lines=floorTex(T,seed),ink=inkTex(T,seed),C=h=>new T.Color(h),base=ATLAS_TINT[at]||ATLAS_TINT.A,trim=ATLAS_TRIM[at]||ATLAS_TRIM.A,ph=PH_GAIN[at]||PH_GAIN.A;
+ const basic=o=>{const m=new T.MeshBasicMaterial(o);m.userData.r1431=true;return m;};
+ const put=(parent,geo,mat,role,layer,order,name,kind)=>{const m=new T.Mesh(geo,mat);m.name='r1431:'+name;mark(m,role);m.userData.tempR1431=true;if(kind)m.userData.decorKind=kind;m.layers.set(layer);m.renderOrder=order;parent.add(m);return m;};
+ const flat=(w,d)=>{const q=new T.PlaneGeometry(w,d);q.rotateX(-Math.PI/2);return q;};
+ // ① 가운데 따뜻한 머리 위 빛: 화면색 ×(1+세기·그림) — 바닥 그림의 결은 그대로 두고 밝기만 올린다
+ {const q=LIGHT.pool,s=q.strength[at]||0;put(g,flat(q.r*2,q.r*2),basic({map:glow,color:new T.Color().setRGB(q.color[0]*s,q.color[1]*s,q.color[2]*s,T.SRGBColorSpace),transparent:true,blending:T.CustomBlending,blendEquation:T.AddEquation,blendSrc:T.DstColorFactor,blendDst:T.OneFactor,depthTest:false,depthWrite:false,toneMapped:false}),'light',FLOOR_LAYER,FLOOR_ORDER+.3,'light_pool').position.set(q.x,q.y,q.z);}
+ // ② 바닥 겹무늬: 벽 쪽 먹 번짐 + 옅은 진·금(이펙트를 묻지 않게 옅게)
+ put(g,flat(23.1,23.1),basic({map:ink,color:C(at==='C'?0x15151b:0x030305),transparent:true,opacity:LIGHT.floorLayer.inkEdge,depthTest:false,depthWrite:false,toneMapped:false}),'floorlayer',FLOOR_LAYER,FLOOR_ORDER+.32,'floor_ink').position.y=.172;
+ put(g,flat(23.1,23.1),basic({map:lines,color:C(at==='C'?0x17171d:trim),transparent:true,opacity:LIGHT.floorLayer.opacity[at]||.3,depthTest:false,depthWrite:false,toneMapped:false}),'floorlayer',FLOOR_LAYER,FLOOR_ORDER+.34,'floor_lines').position.y=.174;
+ // ③ 난간 너머 아래층 윤곽(동·남쪽 허공에 탑의 아래층이 어렴풋이)
+ for(let k=1;k<=2;k++){const y=-8.5*k,f=k===1?.5:.26,slab=put(g,new T.BoxGeometry(24,.6,24),basic({color:C(base).multiplyScalar(ph.wall*f),transparent:true,opacity:1,vertexColors:true}),'void',FLOOR_LAYER,FLOOR_ORDER-.4+.05*k,'lower_floor_'+k);shadeGeo(T,slab.geometry);slab.position.y=y-.3;
+  put(g,flat(23.1,23.1),basic({map:lines,color:C(trim),transparent:true,opacity:k===1?.3:.16,depthWrite:false,toneMapped:false}),'void',FLOOR_LAYER,FLOOR_ORDER-.38+.05*k,'lower_lines_'+k).position.y=y+.02;
+  put(g,flat(13,13),basic({map:glow,color:new T.Color().setRGB(.5*f,.4*f,.27*f,T.SRGBColorSpace),transparent:true,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false}),'void',FLOOR_LAYER,FLOOR_ORDER-.36+.05*k,'lower_glow_'+k).position.y=y+.04;}
+ // ④ 벽 꾸밈(임시판): 북·서 벽에만. 벽 면이 원점, +z 가 방 안쪽
+ const M={stone:basic({color:C(base).multiplyScalar(ph.wall*1.5),vertexColors:true}),dark:basic({color:C(base).multiplyScalar(ph.wall*.7),vertexColors:true}),metal:basic({color:C(fxc.metal).multiplyScalar(at==='C'?.6:1.25),vertexColors:true}),cloth:basic({color:C(fxc.cloth).multiplyScalar(at==='C'?.8:1.6),vertexColors:true,side:T.DoubleSide}),
+  flame:basic({color:new T.Color().setRGB(fxc.flame[0],fxc.flame[1],fxc.flame[2],T.SRGBColorSpace),toneMapped:false}),glass:basic({color:new T.Color().setRGB(fxc.flame[0]*.8,fxc.flame[1]*.8,fxc.flame[2]*.9,T.SRGBColorSpace),transparent:true,opacity:.42,depthWrite:false,side:T.DoubleSide})};
+ const halo=(k)=>basic({map:glow,color:new T.Color().setRGB(fxc.flame[0]*k,fxc.flame[1]*k,fxc.flame[2]*k,T.SRGBColorSpace),transparent:true,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false,opacity:1});
+ const decor=new T.Group();decor.name='r1431-decor';g.add(decor);let count=0;const kinds=new Set();
+ for(const d of decorOf(th)){const G=new T.Group();G.name='r1431-decor:'+d.kind;G.position.set(d.side==='N'?d.u:-WALL_FACE,0,d.side==='N'?-WALL_FACE:d.u);G.rotation.y=d.side==='N'?0:Math.PI/2;decor.add(G);count++;kinds.add(d.kind);
+  const box=(w,h,dp,mat,x,y,z,rx,ry,rz)=>{const m=put(G,new T.BoxGeometry(w,h,dp),mat,'decor',HOST_LAYER,-10,d.kind,d.kind);m.position.set(x,y,z);if(rx||ry||rz)m.rotation.set(rx||0,ry||0,rz||0);return m;};
+  const cyl=(rt,rb,h,seg,mat,x,y,z,rx,ry,rz)=>{const m=put(G,new T.CylinderGeometry(rt,rb,h,seg),mat,'decor',HOST_LAYER,-10,d.kind,d.kind);m.position.set(x,y,z);if(rx||ry||rz)m.rotation.set(rx||0,ry||0,rz||0);return m;};
+  const light=(w,h,y,k,z)=>{const m=put(G,new T.PlaneGeometry(w,h),halo(k),'decor',HOST_LAYER,-9,d.kind+'_halo',d.kind);m.position.set(0,y,z||.03);R.flick.push({m,base:1,ph:count*1.7});return m;};
+  const fire=(x,y,z,s)=>{const m=put(G,new T.OctahedronGeometry(s,0),M.flame,'decor',HOST_LAYER,-10,d.kind+'_flame',d.kind);m.position.set(x,y,z);m.scale.set(1,1.7,1);R.flick.push({m,scale:true,ph:count*2.3});return m;};
+  const y=d.y;
+  if(d.kind==='sconce'){box(.12,.5,.1,M.metal,0,y+.1,.05);box(.1,.08,.34,M.metal,0,y,.2);cyl(.13,.09,.08,8,M.metal,0,y+.06,.34);cyl(.045,.045,.3,6,M.stone,0,y+.25,.34);fire(0,y+.5,.34,.075);light(2.2,2.2,y+.45,.5);}
+  else if(d.kind==='chain'){for(let k=0;k<3;k++){const L=d.h-k*.9-(count%2)*.5;box(.05,L,.05,M.dark,(k-1)*.17,SPEC.wallH-.2-L/2,.07+(k%2)*.07);box(.13,.13,.06,M.metal,(k-1)*.17,SPEC.wallH-.2-L-.05,.07+(k%2)*.07,0,0,Math.PI/4);}box(.6,.1,.16,M.metal,0,SPEC.wallH-.2,.08);}
+  else if(d.kind==='emblem'){const cy=y+d.h/2;cyl(.74,.74,.06,24,M.dark,0,cy,.03,Math.PI/2);const t=put(G,new T.TorusGeometry(.7,.05,6,28),M.metal,'decor',HOST_LAYER,-10,d.kind,d.kind);t.position.set(0,cy,.07);
+   for(let k=0;k<7;k++){const a=k/7*Math.PI*2+.3;box(.04,.58,.03,M.metal,Math.cos(a)*.34,cy+Math.sin(a)*.34,.075,0,0,a-Math.PI/2);}cyl(.14,.14,.05,10,M.flame,0,cy,.08,Math.PI/2);light(2.4,2.4,cy,.3);}
+  else if(d.kind==='statue'){box(.8,.5,.5,M.stone,0,.25,.3);cyl(.2,.3,.95,8,M.stone,0,.975,.3);box(.62,.28,.3,M.stone,0,1.5,.3,0,0,.12);cyl(.1,.13,.3,6,M.dark,-.2,1.72,.3,0,0,.5);
+   const hd=put(G,new T.IcosahedronGeometry(.17,0),M.stone,'decor',HOST_LAYER,-10,d.kind,d.kind);hd.position.set(.5,.17,.4);box(.3,.12,.2,M.dark,-.48,.06,.42,0,.5,0);}
+  else if(d.kind==='banner'){box(1.2,.08,.08,M.metal,0,y+d.h,.06);box(1,d.h-.5,.03,M.cloth,0,y+d.h/2+.25,.05);box(.7,.7,.03,M.cloth,0,y+.5,.05,0,0,Math.PI/4);box(.5,.06,.035,M.metal,0,y+d.h*.62,.055);box(.06,.5,.035,M.metal,0,y+d.h*.62,.055);}
+  else if(d.kind==='pipe'){const pw=DECOR_KINDS.pipe.w;cyl(.11,.11,pw,8,M.metal,0,y,.16,0,0,Math.PI/2);cyl(.07,.07,pw,6,M.dark,0,y-.3,.1,0,0,Math.PI/2);for(const x of [-pw/2+.4,0,pw/2-.4])box(.1,.5,.26,M.dark,x,y-.12,.13);}
+  else if(d.kind==='bar'){box(1.5,.1,.08,M.flame,0,y+.2,.08);box(1.7,.2,.06,M.dark,0,y+.2,.03);light(2.4,1.5,y+.2,.42);}
+  else if(d.kind==='gear'){const cy=y+d.h/2,t=put(G,new T.TorusGeometry(.72,.1,6,20),M.metal,'decor',HOST_LAYER,-10,d.kind,d.kind);t.position.set(0,cy,.08);for(let k=0;k<4;k++)box(1.4,.09,.06,M.dark,0,cy,.07,0,0,k*Math.PI/4+count*.3);
+   for(let k=0;k<10;k++){const a=k/10*Math.PI*2+count*.3;box(.18,.2,.1,M.metal,Math.cos(a)*.84,cy+Math.sin(a)*.84,.08,0,0,a);}cyl(.16,.16,.14,10,M.dark,0,cy,.08,Math.PI/2);}
+  else if(d.kind==='shard'){const lean=.16+(count%3)*.05;box(.62,d.h,.035,M.glass,0,d.h/2*Math.cos(lean),.07+d.h/2*Math.sin(lean),-lean,0,(count%2?1:-1)*.1);box(.3,d.h*.55,.03,M.glass,.36,d.h*.275,.3,-lean*1.4,.3,.24);box(.8,.07,.34,M.dark,0,.035,.3);}
+  else if(d.kind==='brazier'){cyl(.07,.16,.8,6,M.metal,0,.4,.32);cyl(.3,.14,.24,10,M.dark,0,.92,.32);fire(0,1.16,.32,.15);fire(.1,1.1,.3,.09);light(2,2.2,1.3,.5,.03);}}
+ // 꼭짓점 밝기(면 방향)를 세계 좌표로 굽는다 — 서쪽 벽 꾸밈은 90° 돌아가 있다
+ g.updateMatrixWorld(true);{const nm=new T.Matrix3(),v=new T.Vector3();decor.traverse(o=>{if(o.isMesh&&o.material.vertexColors)bakeShade(T,o.geometry,nm.getNormalMatrix(o.matrixWorld),v);});}
+ // ⑤ 봉인문 강조(문 이펙트): 문틀 금테 3 + 빛기둥 2(엇갈린 판) + 문 위 빛무리. 닫혀 있으면 숨긴다
+ {const D=new T.Group();D.name='r1431-door-fx';D.position.set(0,0,doorZ()+.14);D.visible=false;g.add(D);const gold=C(LIGHT.door.color),W=SPEC.doorW,Hh=SPEC.doorH,mats=[];
+  const dm=(o,k)=>{const m=basic(Object.assign({color:gold.clone(),transparent:true,opacity:0,depthWrite:false,toneMapped:false},o));mats.push({m,k});return m;};
+  const rim=dm({},.95);for(const sx of [-1,1])put(D,new T.BoxGeometry(.1,Hh+.1,.12),rim,'doorfx',HOST_LAYER,-8,'door_rim').position.set(sx*(W/2+.06),(Hh+.1)/2,0);put(D,new T.BoxGeometry(W+.24,.1,.12),rim,'doorfx',HOST_LAYER,-8,'door_rim_top').position.set(0,Hh+.08,0);
+  const beam=dm({map:col,blending:T.AdditiveBlending,side:T.DoubleSide},.7);const b1=put(D,new T.PlaneGeometry(W*.92,LIGHT.door.column),beam,'doorfx',HOST_LAYER,-7,'door_column');b1.position.set(0,LIGHT.door.y0+LIGHT.door.column/2,.12);
+  const b2=put(D,new T.PlaneGeometry(W*.92,LIGHT.door.column),beam,'doorfx',HOST_LAYER,-7,'door_column_x');b2.position.set(0,LIGHT.door.y0+LIGHT.door.column/2,.5);b2.rotation.y=Math.PI/2;
+  put(D,new T.PlaneGeometry(4.4,5),dm({map:glow,blending:T.AdditiveBlending},.5),'doorfx',HOST_LAYER,-8.5,'door_halo').position.set(0,2.3,.02);
+  R.doorFx=D;R.doorMats=mats;}
+ R.group.add(g);R.extra=g;R.extraKey=extraKeyNow();R.decorN=count;R.decorKinds=[...kinds];}catch(e){fail(e);}}
+// 불꽃 흔들림·문 강조 세기(매 장면)
+function animateExtras(open){const t=now();for(const f of R.flick){const k=.86+.14*Math.sin(t*7.3+f.ph)*Math.sin(t*3.1+f.ph*.7);if(f.scale)f.m.scale.set(k,1.7*(.9+.2*(k-.72)/.28),k);else f.m.material.opacity=.8+.2*(k-.72)/.28;}
+ const D=R.doorFx;if(!D)return;const g=doorGlow(!!open,R.doorAngle/1.83,t);R.glow=g;D.visible=g>.004;if(!D.visible)return;for(const q of R.doorMats)q.m.opacity=q.k*g;D.scale.y=.7+.3*Math.min(1,R.doorAngle/1.83);}
+// 층 넘김 전환: 먹이 걷히듯 짧게(움직임 줄이기 설정이면 건너뜀)
+let fadeTimer=0;
+function transition(){try{if(G(()=>settings.reducedMotion,false))return;const st=document.getElementById('stage')||document.body;if(!st)return;let d=document.getElementById('towerFadeR1431');if(d)d.remove();d=document.createElement('div');d.id='towerFadeR1431';d.setAttribute('aria-hidden','true');
+  Object.assign(d.style,{position:'absolute',left:'0',top:'0',right:'0',bottom:'0',zIndex:'4',pointerEvents:'none',opacity:'1',background:'radial-gradient(ellipse at 50% 52%,rgba(5,5,7,.55) 0%,rgba(5,5,7,.96) 70%)',transition:'opacity '+TRANSITION.ms+'ms ease-out'});st.appendChild(d);stats.transitions++;
+  const off=()=>{try{d.style.opacity='0';}catch(_){}};if(typeof requestAnimationFrame==='function')requestAnimationFrame(()=>requestAnimationFrame(off));else off();clearTimeout(fadeTimer);fadeTimer=setTimeout(()=>{try{d.remove();}catch(_){}},TRANSITION.ms+140);}catch(e){fail(e);}}
+// 확대(탑 보스방에서만): 엔진 카메라가 정한 값을 매 장면 되돌린 뒤 카메라를 돌리고, 끝나면 × TOWER_ZOOM (값이 쌓이지 않게 — R217 과 같은 방식). 기울이기·돌리기 없음.
+const Z={raw:null,set:0};
+function unzoom(){try{if(Z.raw!==null&&typeof zoom==='number'){zoom=Math.abs(zoom-Z.set)<1e-9?Z.raw:zoom/TOWER_ZOOM;}}catch(e){fail(e);}Z.raw=null;}
 // 엔진 지형 메시 숨기기: 엔진이 visible 을 매 프레임 되살리므로 layers.mask=0(원래 값 기억)
 function hideNative(r){let n=0;r.spatialRoot.traverse(o=>{if(!(o.isMesh||o.isSprite||o.isLine||o.isPoints)||o.userData.r1431)return;if(o.userData.r1431Mask==null)o.userData.r1431Mask=o.layers.mask;if(o.layers.mask!==0){o.layers.mask=0;n++;}});if(n)stats.hidden+=n;r.__r1431Hidden=true;}
 // 지역 분위기(비·눈 R450, 어둠·빛 웅덩이·안개 R300, 하늘 연무 R98, 옛 조명 R89)는 주인 지역 것이라 탑 방에서는 끈다(같은 방식, 나가면 되살림).
@@ -363,7 +490,7 @@ async function go(floor){const list=roster();if(!list.length||!S)return false;co
  finally{entering--;def.paths=old;if(lift)try{window.__STORYWORLD_COOP_SIM_R62__=CO;}catch(e){fail(e);}if(!hadVisit&&vis&&vkey!=null)try{vis.delete(vkey);}catch(_){}}
  if(!ok||G(()=>room,null)!==stage){stage=prev&&G(()=>room,null)===prev?prev:null;S.floor=prevFloor;S.cycle=prevCycle;S.phase=stage?'fight':'idle';return false;}
  try{guide=false;}catch(_){}
- const boss=spawnBoss();S.phase=boss?'fight':'cleared';S.floorAt=now();stats.floors++;evalMode();
+ const boss=spawnBoss();S.phase=boss?'fight':'cleared';S.floorAt=now();stats.floors++;evalMode();transition();
  if(!boss)openDoor();
  try{toast('무한의 탑 · '+floor+'층'+(S.cycle?' · '+(S.cycle+1)+'주기':'')+' · '+entry.name,3.2);}catch(_){}
  if(R.group&&assetState&&assetState.glb&&R.source==='placeholder'&&R.r)loadGlb(R.r);
@@ -383,7 +510,7 @@ function step(){if(!S||!S.active)return;evalMode();queueRelease();pumpRelease(fa
  const b=S.boss;if(S.phase==='fight'&&b&&(b.deadRecorded||!(b.hp>0))){S.phase='cleared';S.clearAt=now();stats.clears++;stage.cleared=false;openDoor();try{toast('봉인문이 열렸습니다 · 북쪽 문으로 들어가면 '+(S.floor+1)+'층',3.4);}catch(_){}}
  if(S.phase==='cleared'&&!busy&&now()-(S.clearAt||0)>.6&&doorTrigger(stage.exploration,G(()=>player.x,NaN),G(()=>player.y,NaN)))advance();}
 function cleanupVisual(){try{clearFx();const r=R.r||host();dropRoom();if(r)restoreNative(r);const h=host();if(h&&h!==r)restoreNative(h);}catch(e){fail(e);}}
-function deactivate(){wingApi=null;if(S)S.active=false;queueRelease();cleanupVisual();stage=null;const d=document.getElementById('towerNoticeR1431');if(d)try{d.remove();}catch(_){}}
+function deactivate(){wingApi=null;if(S)S.active=false;unzoom();queueRelease();cleanupVisual();stage=null;const d=document.getElementById('towerNoticeR1431');if(d)try{d.remove();}catch(_){}}
 async function enter(opt){if(busy||entering)return false;if(!install())return false;if(!G(()=>started,false)||G(()=>loading,false))return false;busy=true;
  try{const floor=Math.max(1,Math.floor(+(opt&&opt.floor))||1);if(!roster().length)return false;
   if(!S||!S.active){S={active:true,floor:0,cycle:0,phase:'idle',boss:null,doorOpen:false,lost:false,seenThree:!!host(),origin:{zone:G(()=>zone,null),layer:G(()=>layer,'STORY'),x:G(()=>player.x,15),y:G(()=>player.y,19),guide:G(()=>guide,false)},best:0};stats.enters++;}
@@ -400,6 +527,7 @@ function install(){if(installed)return true;if(typeof makeRoom!=='function'||typ
  const EX=window.__STORYWORLD_EXPLORATION__;if(EX&&typeof EX.layout==='function'){const own={};for(const k of Object.keys(EX))own[k]=EX[k];own.layout=function(id,...a){if(stage&&S&&S.active&&id===stage.id&&G(()=>layer,'')==='STORY'&&(entering||G(()=>room,null)===stage))return stage.exploration;return EX.layout.call(EX,id,...a);};own.towerR1431=true;try{window.__STORYWORLD_EXPLORATION__=Object.freeze(own);}catch(e){fail(e);}}
  const getBase=getRoom;getRoom=function(id=zone,l=layer){if(stage&&S&&S.active&&id===stage.id&&l==='STORY'&&(entering||G(()=>room,null)===stage))return stage;return getBase.apply(this,arguments);};
  const enterBase=enterRegion;enterRegion=async function(...a){if(!entering&&S&&S.active){/* 메뉴 등 다른 길로 탑을 떠남: 탑 그림을 치우고 그대로 보낸다 */deactivate();S=null;}return enterBase.apply(this,a);};
+ if(typeof cameraTick==='function'){const base=cameraTick;cameraTick=function(...a){unzoom();const r=base.apply(this,a);try{if(here()&&typeof zoom==='number'&&fin(zoom)&&zoom>0){Z.raw=zoom;zoom=Z.set=zoomIn(zoom,true);}}catch(e){fail(e);}return r;};}
  const tickBase=tick;tick=function(dt){const r=tickBase.apply(this,arguments);try{step();}catch(e){fail(e);}return r;};
  if(typeof gainXP==='function'){const base=gainXP;gainXP=function(...a){if(here()&&inKill)return;return base.apply(this,a);};}
  if(typeof hitEnemy==='function'){const base=hitEnemy;hitEnemy=function(...a){if(!here())return base.apply(this,a);inHit++;try{return base.apply(this,a);}finally{inHit--;}};}
@@ -462,9 +590,9 @@ function qaProbe(){const r=host();if(!r||!here())return null;const P=r.projectio
 function qaClear(){if(!here()||!S.boss)return false;const e=S.boss;try{const v=+e.hp;Object.defineProperty(e,'hp',{configurable:true,enumerable:true,writable:true,value:0});killEnemy(e);return e.deadRecorded===true;}catch(err){fail(err);return false;}}
 function state(){return {active:!!(S&&S.active),floor:S?S.floor:0,cycle:S?S.cycle:0,phase:S?S.phase:'idle',boss:stage&&stage.towerInfoR1431?stage.towerInfoR1431.entry.name:null,bossKey:stage&&stage.towerInfoR1431?stage.towerInfoR1431.entry.key:null,zone:stage?stage.id:null,
  room:roomOf(S?S.floor:1).id,roomTemp:roomOf(S?S.floor:1).temp||R.source!=='glb',wing:!!wingApi,doorOpen:!!(stage&&stage.exploration.towerR1431.doorOpen),mode:stage&&stage.tower2dR1431===true?'2d':'3d',atlas:atlasOf(S?S.cycle:0),n:rosterCache?rosterCache.length:0,best:S?S.best:0,here:here()};}
-function inspect(){return {revision:REV,stats:{...stats},errors:stats.errors,lastError,room:{source:R.source,meshes:R.meshes,steleText:R.steleText,doorAngle:R.doorAngle,atlas:R.atlas,theme:R.theme,viewHidden:R.viewHidden,swapped:R.swapped,temp:R.source!=='glb'||roomOf(S?S.floor:1).temp},fx:{...FX.st,on:FX.on},
- released:{...released,pending:pending.length},boss3d:bossGroups().some(g=>g.visible),cam:{...CAM},installed,assets:assetState?{glb:assetState.glb,layout:!!assetState.layout}:null};}
+function inspect(){return {revision:REV,stats:{...stats},errors:stats.errors,lastError,room:{source:R.source,meshes:R.meshes,steleText:R.steleText,doorAngle:R.doorAngle,atlas:R.atlas,theme:R.theme,viewHidden:R.viewHidden,swapped:R.swapped,temp:R.source!=='glb'||roomOf(S?S.floor:1).temp,decor:{count:R.decorN,kinds:[...R.decorKinds],theme:R.theme,temp:true},doorFx:{present:!!R.doorFx,visible:!!(R.doorFx&&R.doorFx.visible),glow:R.glow},light:{pool:!!R.extra,gain:R.source==='glb'?GLB_GAIN[R.atlas]:PH_GAIN[R.atlas]}},fx:{...FX.st,on:FX.on},
+ released:{...released,pending:pending.length},boss3d:bossGroups().some(g=>g.visible),cam:{...CAM,zoom:{factor:TOWER_ZOOM,applied:Z.raw!==null,raw:Z.raw}},installed,assets:assetState?{glb:assetState.glb,layout:!!assetState.layout}:null};}
 window.__STORYWORLD_TOWER_R1431__=Object.freeze({revision:REV,enter,advance,exit,state,inspect,unlocked,wing:()=>({registered:wingReg,inside:!!wingApi}),rooms:()=>ROOMS.map(r=>({id:r.id,floors:[...r.floors],name:r.name,temp:r.temp})),roster:()=>roster().map(r=>({...r})),here,qaProbe,qaClear,
  qaForce2d:v=>{force2d=!!v;evalMode();return force2d;},setCamera:o=>{if(o&&typeof o==='object'){if('distance'in o)CAM.distance=o.distance==null?null:+o.distance;if(fin(+o.near))CAM.near=+o.near;if(fin(+o.span)&&+o.span>0)CAM.span=+o.span;}return {...CAM};},setFx:v=>{FX.on=!!v;if(!FX.on)clearFx();return FX.on;},
- pure:Object.freeze({ROOMS,roomOf,assetsOf,viewRole,GLB_GAIN,SPEC,NEAR,FADE_SPAN,TRAIL_N,TRAIL_ALPHA,ATLAS_TINT,modules,collisionOf,collisionFromLayout,buildLayout,doorTrigger,nearFade,camDistance,heroFxOffset,classify,uvOf,planeOf,groundQuad,velAngle,projectileRoll,cycleOf,bossIndexOf,scaleOf,atlasOf,rosterOf,releaseTree,dropCommand,exactName,baseName})});
+ pure:Object.freeze({ROOMS,roomOf,assetsOf,viewRole,GLB_GAIN,PH_GAIN,GRADE,LIGHT,TOWER_ZOOM,TRANSITION,zoomIn,poolAt,doorGlow,decorOf,DECOR_KINDS,SPEC,NEAR,FADE_SPAN,TRAIL_N,TRAIL_ALPHA,ATLAS_TINT,modules,collisionOf,collisionFromLayout,buildLayout,doorTrigger,nearFade,camDistance,heroFxOffset,classify,uvOf,planeOf,groundQuad,velAngle,projectileRoll,cycleOf,bossIndexOf,scaleOf,atlasOf,rosterOf,releaseTree,dropCommand,exactName,baseName})});
 })();

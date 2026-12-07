@@ -24,7 +24,7 @@ function loadTower({marker=true,extra={},search='',pre=null}={}){const win={};wi
  const ctx=Object.assign({window:win,navigator:{webdriver:false},location:{search},localStorage:{getItem:()=>null,setItem(){}},console,performance:{now:()=>0},requestAnimationFrame:()=>0,setInterval:()=>0,setTimeout:()=>0,
   document:{getElementById:()=>null,createElement:()=>({style:{},getContext:()=>null,appendChild(){},setAttribute(){}}),baseURI:'http://x/',head:null,documentElement:null}},extra);
  vm.runInNewContext(src,ctx);return {A:win.__STORYWORLD_TOWER_R1431__,win,ThreeRenderer,calls,ctx};}
-const {A,ThreeRenderer,calls}=loadTower();
+const {A,ThreeRenderer,calls}=loadTower();const collisionOf0=35;/* 2차 손질 전 임시판 충돌 상자 수 */
 ok(A&&/R1431/.test(A.revision),'API 있음');
 for(const k of ['enter','advance','exit','state','inspect'])ok(typeof A[k]==='function','API '+k);
 const P=A.pure;ok(P&&typeof P==='object','순수 계산 묶음');
@@ -266,6 +266,52 @@ ok(near(P.camDistance({x:0,y:0,z:0},{x:3,y:4,z:0}),5),'카메라 거리');
 // ⑬ 회귀: 주인 지역의 바위 언덕(R204)은 탑 방에 판정·그림을 만들지 않는다(결투 공간에 보이지 않는 막힘이 생기던 것)
 {const c204=fs.readFileSync(CS+'cave-r204.js','utf8');ok(/const roomOn=r=>!!\(prefs\.on&&solo\(\)&&r&&r\.layer==='STORY'&&r\.towerR1431!==true&&ZONES\[r\.id\]/.test(c204),'R204 roomOn 이 탑 방을 뺀다');
  ok(fs.readFileSync(RT+'cave-r204.js','utf8')===c204,'R204 runtime-text 사본 같음');}
+
+// ⑭ 7분야 심사 2차(2026-12-07 평균 7.24 미달 → 조명·연출·실내·카메라 손질) — 순수 계산·자료
+{const P=A.pure,S=P.SPEC,H=S.size/2,D=S.duel/2;
+ // 카메라: 탑 보스방에서만 10~15% 확대(기울이기·돌리기 없음)
+ ok(P.TOWER_ZOOM>=1.10&&P.TOWER_ZOOM<=1.15,'탑 보스방 확대 10~15%');
+ ok(typeof P.zoomIn==='function'&&near(P.zoomIn(.8,true),.8*P.TOWER_ZOOM)&&P.zoomIn(.8,false)===.8,'확대는 탑 안에서만(밖은 그대로)');
+ ok(!/camera\.(rotation|quaternion|up)\s*\.(set|copy)|camera\.rotate[XYZ]|camera\.lookAt/.test(src),'카메라를 기울이거나 돌리지 않음');
+ // 연출: 보스 시작 자리 — 북쪽 3 m 에서 가운데 쪽으로 2~3칸
+ {const L=P.buildLayout('x',null,P.collisionOf(P.modules())),t=L.towerR1431,d=Math.hypot(t.boss.x-t.centre.x,t.boss.y-t.centre.y);
+  ok(d<=1+1e-9&&t.boss.y<=t.centre.y&&t.boss.y>=t.centre.y-1,'보스 시작 자리: 결투단 가운데에서 1 m 안(전에는 북쪽 3 m)');
+  ok(Math.hypot(L.entry.x-t.boss.x,L.entry.y-t.boss.y)>=6,'영웅 입구와 보스 사이 6 m 이상');}
+ // 조명·색: 조명 없는 재질의 밝기 배율(바닥·벽 따로). A·B 바닥 ×1.5 이상, C 노출 0.75 이하 + 먹색 색조(채도)
+ for(const k of ['A','B']){const g=P.GLB_GAIN[k];ok(g&&g.floor>=2.3*1.5&&g.wall>2.3&&g.floor>g.wall,'아틀라스 '+k+' 바닥 밝기 ×1.5 이상·벽도 올림(바닥이 더 밝게)');}
+ {const g=P.GLB_GAIN.C;ok(g&&g.floor<=1.05*.75&&g.floor>=1.05*.3&&g.wall<=1.05*.75,'아틀라스 C 노출 낮춤(0.75 이하)');
+  const t=P.GRADE.C.tint,sat=(Math.max(...t)-Math.min(...t))/Math.max(...t);ok(sat>=.08&&sat<=.35,'아틀라스 C 색조에 채도(먹색·종이빛)를 조금');
+  for(const k of ['A','B'])ok(P.GRADE[k].tint.every(v=>v>=.8&&v<=1.2),'아틀라스 '+k+' 색조는 거의 그대로');}
+ // 결투단 가운데 따뜻한 머리 위 빛(곱하기 밝힘 판): 가운데만, 가장자리는 어둡게 남김
+ {const q=P.LIGHT.pool;ok(q&&q.x===0&&q.z===0&&q.r>=S.daisR&&q.r<=H&&q.color[0]>q.color[2],'가운데 따뜻한 빛: 결투단 중심·반지름은 방 안·따뜻한 색');
+  ok(q.strength.A>=.6&&q.strength.B>=.6&&q.strength.C>0&&q.strength.C<q.strength.A,'빛 세기: A·B 는 넉넉히, C 는 약하게');
+  ok(P.poolAt(0,'A')===q.strength.A&&P.poolAt(q.r,'A')===0&&P.poolAt(q.r*2,'A')===0&&P.poolAt(q.r*.5,'A')>0&&P.poolAt(q.r*.5,'A')<q.strength.A,'빛은 가운데에서 가장 세고 반지름 끝에서 0');}
+ ok(!/new\s+T\.(PointLight|SpotLight|DirectionalLight|AmbientLight|HemisphereLight|RectAreaLight)\b/.test(src),'장면 조명을 더하지 않음(3D 보스 조명에 섞이지 않게)');
+ ok(!/WebGLRenderer\s*\(|getContext\(\s*['"](webgl2?|experimental-webgl)/.test(src),'새 WebGL 문맥·렌더러 없음');
+ // 바닥 겹무늬(금·먹 번짐·옅은 진): 이펙트를 묻지 않게 옅게
+ {const f=P.LIGHT.floorLayer;ok(f&&['A','B','C'].every(k=>f.opacity[k]>0&&f.opacity[k]<=.45)&&f.inkEdge>0&&f.inkEdge<=.5,'바닥 겹무늬는 옅게(불투명도 .45 이하)');}
+ // 실내: 벽 가장자리 꾸밈 — 방마다 3종 이상, 모두 벽에 붙어 있고(결투 공간 16×16 m 밖) 충돌을 더하지 않음
+ const sig=[];
+ for(const room of P.ROOMS){const list=P.decorOf(room.id),kinds=[...new Set(list.map(d=>d.kind))];sig.push(kinds.slice().sort().join('+'));
+  ok(list.length>=6&&kinds.length>=3,room.id+' 꾸밈 3종 이상('+kinds.join('·')+' '+list.length+'점)');
+  ok(list.every(d=>d.temp===true&&d.collide===false),room.id+' 꾸밈은 임시판·충돌 없음');
+  ok(list.every(d=>['N','W'].includes(d.side)),room.id+' 꾸밈은 카메라 맞은편 벽(북·서)에만 — 영웅을 가리지 않음');
+  for(const d of list){const x0=d.x-d.w/2,x1=d.x+d.w/2,z0=d.z-d.d/2,z1=d.z+d.d/2;
+   ok(!(x0<D&&x1>-D&&z0<D&&z1>-D),room.id+' '+d.kind+' 결투 공간 밖');
+   const inner=Math.max(Math.min(Math.abs(x0),Math.abs(x1)),Math.min(Math.abs(z0),Math.abs(z1)));ok(inner>=H-1.2&&Math.max(Math.abs(x0),Math.abs(x1),Math.abs(z0),Math.abs(z1))<=H,room.id+' '+d.kind+' 벽에서 1.2 m 안·방 안');
+   ok(!(d.side==='N'&&Math.abs(d.x)<S.doorW/2+.3+d.w/2&&d.y<S.doorH),room.id+' '+d.kind+' 봉인문을 막지 않음');}}
+ ok(new Set(sig).size>=5,'방 R1~R6 꾸밈 구성이 서로 다름(색조만 다른 것이 아님) '+sig.join(' | '));
+ ok(P.collisionOf(P.modules()).length===collisionOf0,'꾸밈이 충돌 상자를 늘리지 않음');
+ {const L=P.buildLayout('x',null,P.collisionOf(P.modules()));let free=0,tot=0;const c=L.towerR1431.centre
+  for(let x=-8;x<=8;x++)for(let y=-8;y<=8;y++){tot++;if(!SP.explorationBlocked(L,c.x+x,c.y+y,.3))free++;}ok(free===289&&tot===289,'결투 공간 289/289 그대로');}
+ ok(/임시판/.test(src.split('function decorOf')[1]||'')||/임시판[^\n]*\n[^\n]*function decorOf/.test(src),'꾸밈·R2~R6 은 코드에 임시판으로 적음');
+ // 봉인문 강조(문 이펙트 — 바닥 예고 아님): 닫힘 0, 열리면 켜짐
+ ok(P.doorGlow(false,0,0)===0&&P.doorGlow(false,1,5)===0,'문이 닫혀 있으면 강조 없음');
+ ok(P.doorGlow(true,1,0)>=.6&&P.doorGlow(true,1,3.7)>=.6&&P.doorGlow(true,1,3.7)<=1&&P.doorGlow(true,.3,0)>0&&P.doorGlow(true,.3,0)<P.doorGlow(true,1,0),'문이 열리면 강조가 문 열림을 따라 켜짐');
+ ok(P.LIGHT.door&&P.LIGHT.door.y0>=0&&P.LIGHT.door.column>=S.doorH&&P.LIGHT.door.ground===false,'문 강조는 문틀 금테+빛기둥(바닥 예고 아님)');
+ // 층 넘김 전환(짧게)
+ ok(P.TRANSITION&&P.TRANSITION.ms>=200&&P.TRANSITION.ms<=700,'층 넘김 전환은 0.2~0.7초');
+}
 
 // ⑨ 빌드 연결 5곳
 const html=fs.readFileSync(RT+'index.html','utf8');
