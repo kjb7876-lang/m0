@@ -861,6 +861,8 @@ jobs:
         run: node r96/qa/r1351/r1351-cpu-check.cjs
       - name: R1366 map props declutter, contact shadows under props, Yoon Haram road marks CPU check
         run: node r96/qa/r1366/r1366-cpu-check.cjs
+      - name: R1441 odd-angle and floating props fixed on every map (wall art hugs the wall plane, mid-room wall art and buried props removed) CPU check
+        run: node r96/qa/r1441/r1441-cpu-check.cjs
       - name: R1374 2D heroes attack left/right only and move only by blink (summons, towers, co-op mates, 2D-mode hero) CPU check
         run: node r96/qa/r1374/r1374-cpu-check.cjs
       - name: R1374d Controlled hero is always 3D (saved off becomes on, settings toggle locked; placed/summoned heroes stay 2D) CPU check
@@ -1027,6 +1029,8 @@ jobs:
         run: node r96/qa/r1434/r1434-cpu-check.cjs
       - name: R1431 infinite tower full-3D boss room (24x24 m layout + engine collision, tower rooms force 3D bosses while survival stays 2D, view-correct effect planes, near fade, cycle scaling, GPU release on floor advance) CPU check
         run: node r96/qa/r1431/r1431-cpu-check.cjs
+      - name: R1440 player damage taken scales by HP band (high HP x6.66 ... low HP x0.23, integrated across band edges, one hit loses at most 30% max HP; R1358 mark / awakening shock / forced story untouched) CPU check
+        run: node r96/qa/r1440/r1440-cpu-check.cjs
       - name: R1433 R92 light props are drawn once per frame even when clone features re-run the hero draw chain (R945 ink clones re-drew every lamp 14 times) CPU check
         run: node r96/qa/r1433/r1433-cpu-check.cjs
       - name: R1417 gameplay sweep - R1210 ranged mob with blocked line of sight keeps walking instead of freezing (regression)
