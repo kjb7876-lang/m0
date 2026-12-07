@@ -16,13 +16,13 @@ const base=window.__STORYWORLD_MOB_DIM_R1385__,zoneApi=window.__STORYWORLD_MOB3D
 if(!base)return;
 const REV='R1396-mob3d-master-2',KEY='storyworld.r1396.mob3d';
 const LOCK2D=new Set(['u204','u205','last302','last303']);
-const EXTRA={'r1315:glutton':'3d','r1382:wrathEar':'3d','r1382:slothMan':'3d','r1338:balrog':'3d','r1410:computeCore':'3d','r1410:fallenKnight':'3d','r1410:greatGatekeeper02':'3d','r1410:hanLian':'3d','r1410:networkChorus':'3d','r1410:baekion':'3d','r1410:cultLeader':'3d','r1410:execCore':'3d'};// R1410·R1411: QA 3D 9·7분야 통과 HF 보스·중간보스 2종(11-30, 제72문은 7분야 미달로 뺌)
+const EXTRA={'r1315:glutton':'3d','r1382:wrathEar':'3d','r1382:slothMan':'3d','r1338:balrog':'3d','r1410:computeCore':'3d','r1410:fallenKnight':'3d','r1410:greatGatekeeper02':'3d','r1410:hanLian':'3d','r1410:networkChorus':'3d','r1410:baekion':'3d','r1410:cultLeader':'3d','r1410:execCore':'3d','r1410:violetAngel':'3d','r1410:restHarvester':'3d','r1410:greatGatekeeper04':'3d','r1410:greatGatekeeper05':'3d','r1410:oblivionGravekeeper':'3d','r1410:ledgerAuditor':'3d','r1410:blueExecutor':'3d','r1410:gate72':'3d','r1410:flameKnight':'3d'};// R1410·R1411: QA 3D 9·7분야 통과 HF 보스·중간보스 2종(11-30, 제72문은 7분야 미달로 뺌)
 let mode='off',explicit=false;
 try{if(navigator.webdriver)mode='legacy';}catch(_){}
 try{const v=localStorage.getItem(KEY);if(v==='on'||v==='off'){mode=v;explicit=true;}}catch(_){}
 try{const m=/[?&]mob3d96=([01])\b/.exec(location.search);if(m){mode=m[1]==='1'?'on':'off';explicit=true;}}catch(_){}
 // R1427: 같은 몹을 새 HF 3D 가 대신하면 옛 Dots 3D 는 끈다(두 3D 가 같은 그림 명령을 먼저 가져가 새 모델이 안 나옴). 자동 검사 legacy 길은 그대로.
-const SUPERSEDE={'r1322c:judicialCore':'2d'};// 기계재판 집행핵: r1410:execCore(G127 9.06)
+const SUPERSEDE={'r1322c:judicialCore':'2d','r1329:violetAngel':'2d','r1322c:greatGatekeeper05':'2d','r1330:flameKnight':'2d'};// 기계재판 집행핵: r1410:execCore(G127 9.06). R1428: 보라검천사·대수문장 05 는 r1410 새 모델
 const TABLE=Object.assign({},EXTRA,typeof base.table89==='function'?base.table89():{},SUPERSEDE);
 const HAS3D=new Set(Object.keys(TABLE).filter(k=>TABLE[k]==='3d').map(k=>k.split(':')[0]));
 const zone=()=>{try{return typeof room==='object'&&room?String(room.id||''):'';}catch(_){return '';}};
