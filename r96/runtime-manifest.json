@@ -27258,6 +27258,131 @@
       "sha256": "70c5f0a8c1546a03d4814249eafb2335fa3a9c0fd70c9ee335a354662e3eb668"
     },
     {
+      "path": "assets/r1431/SW-TOWER-GPT_R2_dais.webp",
+      "bytes": 57822,
+      "sha256": "52ff2eb4e29edbab4c97a9291717a917d7380a9bce64fc68356a9fbb1c1d2a18"
+    },
+    {
+      "path": "assets/r1431/SW-TOWER-GPT_R2_floor.webp",
+      "bytes": 82146,
+      "sha256": "900e36a76ea68a70d5b1a1843a52728ed90ce0411d23409b25908519d366a276"
+    },
+    {
+      "path": "assets/r1431/SW-TOWER-GPT_R2_north.webp",
+      "bytes": 115056,
+      "sha256": "a3a2747e8a882a65042e7bd0dde81d739022d07668a753a1dcb1cf8f4b332916"
+    },
+    {
+      "path": "assets/r1431/SW-TOWER-GPT_R2_pillar.webp",
+      "bytes": 30564,
+      "sha256": "bd20f937f09dba26d6b84297f1b85d255b21ac0f3b3ee54817a9bcd947387bec"
+    },
+    {
+      "path": "assets/r1431/SW-TOWER-GPT_R2_wall.webp",
+      "bytes": 62788,
+      "sha256": "e8fc8754d50f013c2c1e0b0aaffb4bdefa36ab60c481b9c84bc978d80e58b25f"
+    },
+    {
+      "path": "assets/r1431/SW-TOWER-GPT_R3_dais.webp",
+      "bytes": 40754,
+      "sha256": "34d30c5bcb8286a02ef638bb8a88244d4bff636f5a8f4d6fd4e4b965d1d6296c"
+    },
+    {
+      "path": "assets/r1431/SW-TOWER-GPT_R3_floor.webp",
+      "bytes": 81064,
+      "sha256": "81b8a14bdabc07d769d5dc5c7253d56709d25475af38cc850f832eab349332cd"
+    },
+    {
+      "path": "assets/r1431/SW-TOWER-GPT_R3_north.webp",
+      "bytes": 221438,
+      "sha256": "c2c86b921e8299db9d6639030f32133fac51310abe3138ab37343f83917b7243"
+    },
+    {
+      "path": "assets/r1431/SW-TOWER-GPT_R3_pillar.webp",
+      "bytes": 33452,
+      "sha256": "d0e7ef06822822d52f6670f79543816999eb3f780176c771609d50f55c3ccb9f"
+    },
+    {
+      "path": "assets/r1431/SW-TOWER-GPT_R3_wall.webp",
+      "bytes": 108248,
+      "sha256": "507029fdfd59c1c0b89434b40b49b5a5b692a9f8e9789f7f4e893e1af2c3543b"
+    },
+    {
+      "path": "assets/r1431/SW-TOWER-GPT_R4_dais.webp",
+      "bytes": 22448,
+      "sha256": "0ef553e79da6d316fd26a558818ebbbde5717b975ea9955ef849d65e9e27ae3d"
+    },
+    {
+      "path": "assets/r1431/SW-TOWER-GPT_R4_floor.webp",
+      "bytes": 116968,
+      "sha256": "fe25b0d6b9823decc333ef78f37eaea9295934bad25d9b0d7e8be27fb6cfe5d2"
+    },
+    {
+      "path": "assets/r1431/SW-TOWER-GPT_R4_north.webp",
+      "bytes": 335690,
+      "sha256": "08117c8d2c03a2490b1bb866d3d2f3644047cd0d46ee3d9ee105b294e79988fc"
+    },
+    {
+      "path": "assets/r1431/SW-TOWER-GPT_R4_pillar.webp",
+      "bytes": 32224,
+      "sha256": "68d532b11a232d220c5c11fec4d33acc8cf46efc0c157846b9e742b6588c85a4"
+    },
+    {
+      "path": "assets/r1431/SW-TOWER-GPT_R4_wall.webp",
+      "bytes": 91670,
+      "sha256": "a9bb4e56a0c5e5491d74c1a739e758ceb7dde9cc7cdacecc4570f90f54c436ef"
+    },
+    {
+      "path": "assets/r1431/SW-TOWER-GPT_R5_dais.webp",
+      "bytes": 22910,
+      "sha256": "63e31e11376b39bf915b7bec2ec26e79dbb59761b3425a67e267ff08969de45f"
+    },
+    {
+      "path": "assets/r1431/SW-TOWER-GPT_R5_floor.webp",
+      "bytes": 90506,
+      "sha256": "a24bfd50e0d86fc87f6948dca35820ec391e8828534de382e3fa1d0b4be38c53"
+    },
+    {
+      "path": "assets/r1431/SW-TOWER-GPT_R5_north.webp",
+      "bytes": 163480,
+      "sha256": "ce506615c2e2f11c478548c6667d641e6d34da87bdd8f578a58d41a7ff40c0d5"
+    },
+    {
+      "path": "assets/r1431/SW-TOWER-GPT_R5_pillar.webp",
+      "bytes": 33484,
+      "sha256": "95f471ca8e900c677f45dbf9ec6aca518c32923616c9e1b93bdde1b936ea86f6"
+    },
+    {
+      "path": "assets/r1431/SW-TOWER-GPT_R5_wall.webp",
+      "bytes": 82112,
+      "sha256": "9b01205112fb706b2197a59aa2b211e91a35d732d43710ab7b9895bdbf9c8fcf"
+    },
+    {
+      "path": "assets/r1431/SW-TOWER-GPT_R6_dais.webp",
+      "bytes": 13552,
+      "sha256": "5ca02f1b9176ec2b3383a1cb9a77556ab78e6facc3e2ee2e5971a1ff06360536"
+    },
+    {
+      "path": "assets/r1431/SW-TOWER-GPT_R6_floor.webp",
+      "bytes": 111224,
+      "sha256": "1960c5aa3d2b6a646ed63ee10e46d130cc86d271f88ea2164447ef08efca3f74"
+    },
+    {
+      "path": "assets/r1431/SW-TOWER-GPT_R6_north.webp",
+      "bytes": 334558,
+      "sha256": "bddbb348958b2d1c03c484b967cfec6d4512b2e09259f97517f57f8f1393a5db"
+    },
+    {
+      "path": "assets/r1431/SW-TOWER-GPT_R6_pillar.webp",
+      "bytes": 19666,
+      "sha256": "eec9a98be2a450e20d19a7e375448a162c7089eb09b3e8d84c1d7e4e27c3f3cd"
+    },
+    {
+      "path": "assets/r1431/SW-TOWER-GPT_R6_wall.webp",
+      "bytes": 86310,
+      "sha256": "f02b0e90e811d3d79ba04b1cfda9744946999aa2999389946e0e04246d4a3ed9"
+    },
+    {
       "path": "assets/r1431/SW-TOWER01_atlas_B.png",
       "bytes": 632354,
       "sha256": "15deda8ec6bcc411161c15cd52d403f5cafa2390738307aad63ec54ad4043736"
@@ -70094,8 +70219,8 @@
     },
     {
       "path": "tower-3d-r1431.js",
-      "bytes": 97911,
-      "sha256": "f56816969a8fa5f558f6d7da8152e76f841ac082cc16ca075f6bfcb1cb4eee8b"
+      "bytes": 124472,
+      "sha256": "a24c5c5d8a724011faf73aef09aa869c28038a59601ff9372db171f62bd0cf48"
     },
     {
       "path": "trail-r482.js",
@@ -70368,8 +70493,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 14073,
-  "totalBytes": 1889548300,
+  "fileCount": 14098,
+  "totalBytes": 1891964995,
   "webHTMLSha256": "2d42fc8a2a88c2d0ddaf818ce57ffe23e9219655de04b6a5061169f123acb82d",
   "largest": [
     {

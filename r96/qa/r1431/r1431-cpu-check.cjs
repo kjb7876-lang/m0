@@ -313,6 +313,74 @@ ok(near(P.camDistance({x:0,y:0,z:0},{x:3,y:4,z:0}),5),'카메라 거리');
  ok(P.TRANSITION&&P.TRANSITION.ms>=200&&P.TRANSITION.ms<=700,'층 넘김 전환은 0.2~0.7초');
 }
 
+// ⑬ 아스트라(GPT) 방 그림(2026-12-07): R2~R6 은 바닥·벽·기둥/문틀·결투단·북벽 부조를 각자 그림으로 — R1 은 Dots glb 그대로
+{const SLOTS=['floor','wall','pillar','dais','north'],crypto=require('crypto'),man=JSON.parse(fs.readFileSync(ROOT+'/r96/runtime-manifest.json','utf8')).files,readme=fs.readFileSync(ROOT+'/r96/assets/r1431/README.md','utf8');
+ ok(P.ROOMS[0].skin==null&&P.skinOf(P.ROOMS[0])===null&&P.ROOMS[0].temp===false,'R1 은 방 그림(skin) 없음 — Dots glb 그대로');
+ const all=[];let bytes=0;
+ for(const room of P.ROOMS.slice(1)){const sk=P.skinOf(room);ok(sk&&SLOTS.every(k=>typeof sk[k]==='string'),room.id+' 방 그림 5칸(바닥·벽·기둥·결투단·북벽)');
+  ok(room.temp===true,room.id+' 는 여전히 임시 표시(R1 모양을 빌림·아스트라 그림은 심사 전 후보)');
+  for(const k of SLOTS){const u=sk[k];all.push(u);ok(u==='assets/r1431/SW-TOWER-GPT_'+room.id+'_'+k+'.webp',room.id+' '+k+' 경로 '+u);ok(fs.existsSync(RT+u),u+' 파일 있음');
+   const buf=fs.readFileSync(RT+u);bytes+=buf.length;ok(buf.slice(0,4).toString()==='RIFF'&&buf.slice(8,12).toString()==='WEBP',u+' 는 WebP');
+   const sha=crypto.createHash('sha256').update(buf).digest('hex');ok(man.some(f=>f.path===u&&f.sha256===sha),u+' manifest 에 같은 해시');ok(readme.includes(u.split('/').pop())&&readme.includes(sha),u+' 자산표에 이름·SHA-256');}}
+ ok(new Set(all).size===25,'방 그림 25장 모두 다른 파일');
+ ok(new Set(P.ROOMS.slice(1).map(r=>P.skinOf(r).floor)).size===5,'방마다 바닥 그림이 다름');
+ ok(new Set(P.ROOMS.slice(1).map(r=>crypto.createHash('sha256').update(fs.readFileSync(RT+P.skinOf(r).floor)).digest('hex'))).size===5,'방마다 바닥 그림 내용이 다름');
+ ok(bytes<=6e6,'새 그림 합계 6 MB 이하('+bytes+')');
+ ok(!/(^|[^A-Za-z0-9_-])1[A-Za-z0-9_-]{24,}(?![A-Za-z0-9_-])/.test(readme.replace(/[0-9a-f]{64}/g,''))&&!/drive\.google|googledrive/i.test(readme+src),'자산표·코드에 Drive 파일 id·주소 없음');
+ // 조각 이름 → 그림 칸
+ const slot=(n,w)=>ok(P.skinSlot(n)===w,'칸 '+n+' → '+w+' (지금 '+P.skinSlot(n)+')');
+ for(const n of ['F03_00','F01a_11','F01c_43'])slot(n,'floor');slot('F02','dais');
+ for(const n of ['N_-10','N_-6','N_6','N_10'])slot(n,'north');
+ for(const n of ['N_fill-2.5','N_fill2.5','N_fill-25','N_fill25','corner_-1155_-1155','corner_1155_-1155','NorthLintel','W_-10','W_2','E_6','S_-10','S_fill2.5','corner_-11.55_-11.55'])slot(n,'wall');
+ for(const n of ['P01_-9_-8','P01_9_8','P02','P03_W','D01','D02','D02_leaf_L','D02_leaf_R'])slot(n,'pillar');
+ // 좌표 → 그림 좌표(방 기준 미터). 바닥 4 m 에 한 장, 북벽 부조는 4×6 m 한 칸에 한 장, 벽은 4 m, 기둥은 2 m
+ const uv=(s,p,nn,w)=>{const q=P.skinUV(s,p,nn);ok(near(q[0],w[0])&&near(q[1],w[1]),'그림 좌표 '+s+' '+p+' → '+w+' (지금 '+q+')');};
+ uv('floor',[4,0,-8],[0,1,0],[1,2]);uv('floor',[-12,0,12],[0,1,0],[-3,-3]);
+ uv('north',[-12,0,-11.6],[0,0,1],[0,0]);uv('north',[-8,6,-11.6],[0,0,1],[1,1]);uv('north',[8,3,-11.6],[0,0,1],[5,.5]);
+ uv('wall',[-11.6,2,4],[1,0,0],[-1,.5]);uv('wall',[3,1,11.6],[0,0,-1],[-.75,.25]);uv('pillar',[9,3,-8.2],[0,0,1],[4.5,1.5]);uv('dais',[3,.15,-3],[0,1,0],[.5,.5]);
+ // 밝기 배율: 방·칸마다 유한한 양수, 주기(A·B·C)마다 색
+ for(const room of P.ROOMS.slice(1))for(const k of SLOTS)for(const at of ['A','B','C']){const c=P.skinColor(room.id,k,at);ok(Array.isArray(c)&&c.length===3&&c.every(v=>Number.isFinite(v)&&v>0&&v<=4),room.id+' '+k+' '+at+' 색 배율');}
+ ok(P.skinColor('R1','floor','A')===null,'R1 은 방 그림 색 배율 없음');
+ // 그림을 못 읽으면 임시 색조판 그대로
+ ok(/skinFail/.test(src)&&/allSettled/.test(src),'방 그림 읽기 실패 길(skinFail·하나라도 실패하면 전부 버림)');
+ {const st=A.state(),ins=A.inspect();ok('skin'in st&&st.skin===null&&ins.room.skin&&ins.room.skin.id===null,'상태에 방 그림 표시(처음엔 없음)');}
+ ok(A.rooms().slice(1).every(r=>r.skin===true)&&A.rooms()[0].skin===false,'rooms(): R2~R6 방 그림 있음');
+}
+
+// ⑭ 3차 손질(7분야 재심사 남은 흠): 방마다 구조가 다름(기둥 수·자리·결투단 모양·벽 쪽 구조물), 빛 가장자리의 보이는 꾸밈, 큰 보스 층은 확대 1.0배
+{const AD=RT+'assets/r1431/',J=JSON.parse(fs.readFileSync(AD+'SW-TOWER01_layout.json','utf8')),C0=P.collisionFromLayout(J),host={bounds:[0,0,100,104]},IDS=['R1','R2','R3','R4','R5','R6'];
+ ok(typeof P.structOf==='function'&&typeof P.structBoxes==='function'&&typeof P.featuresOf==='function','구조 표·충돌·구조물 함수');
+ const inDuel=(x0,z0,x1,z1)=>x0<8&&x1>-8&&z0<8&&z1>-8,sig=[],shapes=new Set();
+ for(const id of IDS){const st=P.structOf(id);ok(st&&Array.isArray(st.pillars)&&st.pillars.length>=2&&st.dais&&st.dais.sides>=4,id+' 구조 자료');
+  sig.push(st.pillars.length+'|'+st.pillars.map(q=>q.x+','+q.z).sort().join(';'));shapes.add(st.dais.sides+'/'+st.dais.rim);
+  for(const q of st.pillars){const r=q.r;ok(r>=.3&&r<=.7&&q.h>=1&&q.h<=6,id+' 기둥 치수');ok(!inDuel(q.x-r,q.z-r,q.x+r,q.z+r),id+' 기둥은 결투 공간 밖 '+q.x+','+q.z);ok(Math.abs(q.x)+r<=11.3&&Math.abs(q.z)+r<=11.3,id+' 기둥은 벽 안');
+   ok(!(Math.abs(q.x)-r<1.7&&Math.abs(q.z)>8),id+' 기둥이 북문·남쪽 입구 길을 막지 않음');
+   if(q.x>4&&q.z>4)ok(q.h<=1.5,id+' 카메라 쪽(남동) 기둥은 낮음');}
+  const F=P.featuresOf(id);ok(F.length>=2,id+' 벽 쪽 구조물 2점 이상');
+  for(const f of F){ok(!inDuel(f.x-f.r,f.z-f.r,f.x+f.r,f.z+f.r),id+' 구조물은 결투 공간 밖');ok(f.x+f.z<0,id+' 구조물은 카메라 맞은편(북·서)');const d=Math.max(Math.abs(f.x),Math.abs(f.z));ok(d>=8.3&&d<=10.4,id+' 구조물은 빛 가장자리(벽에서 1.2 m 넘게 떨어짐) '+d);
+   ok(f.light>0&&f.pool>=2,id+' 구조물에 자기 빛(불빛·바닥 빛)');ok(!(Math.abs(f.x)<1.7&&f.z<-8),id+' 구조물이 문 길을 막지 않음');
+   for(const q of st.pillars)ok(Math.hypot(q.x-f.x,q.z-f.z)>q.r+f.r+.2,id+' 구조물이 기둥과 겹치지 않음');}
+  // 충돌: 기둥 상자는 방 구조대로, 결투 공간 289/289, 문
+  const B=P.structBoxes(id,C0);ok(B.filter(b=>/^P01/.test(b.name)).length===st.pillars.length,id+' 기둥 충돌 = 기둥 수');ok(B.filter(b=>/^FX_/.test(b.name)).length===F.length,id+' 구조물 충돌');
+  ok(B.every(b=>!inDuel(b.min[0],b.min[1],b.max[0],b.max[1])),id+' 결투 공간에 걸치는 충돌 없음');ok(B.filter(b=>b.seal).length===1&&B.some(b=>/P02/.test(b.name)),id+' 봉인문 막이·비석 그대로');
+  const L=P.buildLayout('last301',host,B),c=L.towerR1431.centre,blk=(x,z,r=.3)=>SP.explorationBlocked(L,c.x+x,c.y+z,r);let free=0,tot=0;for(let x=-8;x<=8;x++)for(let z=-8;z<=8;z++){tot++;if(!blk(x,z))free++;}
+  ok(free===289&&tot===289,id+' 결투 공간 289/289');for(const q of st.pillars)ok(blk(q.x,q.z),id+' 기둥 자리 막힘 '+q.x+','+q.z);for(const f of F)ok(blk(f.x,f.z),id+' 구조물 자리 막힘');
+  ok(blk(0,-11.8)&&blk(-11.8,0)&&blk(11.8,0)&&blk(0,11.8),id+' 네 벽 막힘');ok(!blk(0,-9.5)&&!blk(0,9.5),id+' 문 앞 길 열림');
+  const L2=P.buildLayout('last301',host,B,{doorOpen:true});ok(!SP.explorationBlocked(L2,c.x,c.y-11.3,.3)&&P.doorTrigger(L2,c.x,c.y-12),id+' 문 열리면 통과');
+  // 임시판(상자 방)도 같은 구조
+  const M=P.modules({room:id}),mp=M.filter(m=>m.type==='pillar'),md=M.find(m=>m.type==='dais');ok(mp.length===st.pillars.length&&md.sides===st.dais.sides&&md.rim===st.dais.rim,id+' 임시판 기둥 수·결투단 모양 같음');
+  ok(mp.every(m=>m.collide)&&M.filter(m=>m.type==='feature').length===F.length&&P.collisionOf(M).every(b=>!inDuel(b.min[0],b.min[1],b.max[0],b.max[1])),id+' 임시판 충돌도 결투 공간 밖');}
+ ok(new Set(sig).size===6,'여섯 방의 기둥 배치가 모두 다름 '+sig.map(s=>s.split('|')[0]).join(','));ok(new Set(sig.map(s=>s.split('|')[0])).size>=4,'기둥 수가 네 가지 이상');ok(shapes.size>=5,'결투단 모양·테두리가 다섯 가지 이상 '+[...shapes].join(' '));
+ ok(P.structOf('R1').pillars.length===4&&P.structOf('R1').dais.sides>=32,'R1 은 Dots 원래 배치(기둥 4·둥근 단)');ok(P.modules().filter(m=>m.type==='pillar').length===4,'modules() 기본 = R1');
+ // 큰 보스 층: 확대 1.0배(보스 머리가 보스 체력 막대 밑으로 잘리지 않게)
+ ok(near(P.zoomIn(.8,true,true),.8)&&near(P.zoomIn(.8,true,false),.8*P.TOWER_ZOOM)&&P.zoomIn(.8,false,true)===.8,'큰 보스 층은 확대 1.0배');
+ ok(typeof P.bigBoss==='function'&&P.bigBoss(60,96)===true&&P.bigBoss(140,96)===false&&P.bigBoss(NaN,96)===false,'큰 보스 판정: 머리 꼭대기가 보스 체력 막대 아래쪽보다 위면 큼');
+ ok(typeof P.bigShift==='function'&&P.bigShift(140,96)===0&&near(P.bigShift(80,96),24)&&P.bigShift(NaN,96)===0&&P.BIG_SHIFT_MAX<=4,'1.0배로도 걸리면 보스 시작 자리를 화면 아래로(막대 아래 + 8px 까지, 최대 4 m — 결투 공간 안)');
+ ok(/slot:'dais',rim:true/.test(src)&&!/F02_rim[^;]*slot:'pillar'/.test(src),'결투단 테두리는 결투단 칸 재질(배경 패스에서 검게 나오지 않게)');
+ // 임시판 테두리(난간 덮개·문틀)는 흰 막대가 아님
+ for(const at of ['A','B','C']){const c=P.phTone(at);ok(c&&c.trim<=1.35*c.wall&&c.trim>0,'임시판 테두리 밝기 ≤ 벽의 1.35배('+at+')');}
+}
+
 // ⑨ 빌드 연결 5곳
 const html=fs.readFileSync(RT+'index.html','utf8');
 ok(html.split('<script src="./'+F+'"></script>').length===2,'스크립트 태그 1개');
