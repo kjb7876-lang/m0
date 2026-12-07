@@ -114,12 +114,16 @@
    const paint=()=>{ctx.save();try{ctx.globalAlpha*=.82*warn;ctx.filter='brightness(.86) saturate(.85)';if(d.flip){ctx.translate(q.x,q.y);ctx.scale(-1,1);ctx.translate(-q.x,-q.y);}
     ctx.drawImage(img,0,0,img.naturalWidth||img.width,img.naturalHeight||img.height,q.x-w/2,q.y-h/2,w,h);stats.decalDraws++;}finally{ctx.restore();}};
    if(typeof ctx.scope==='function')ctx.scope({id:'r92:floor:'+zone+':'+i,kind:'ground',x:d.x,y:d.y,groundAligned:true,r92Floor:true,presentationOnly:true,alive:false,sourcePath:it.path},paint);else paint();});}
- function drawLights(){if(!prefs.lightProps||!story()||typeof ctx==='undefined'||typeof project!=='function')return;const p=current();if(!p)return;preload(p);const body=typeof actorHeight==='function'?actorHeight():66;
+ let lightCm=null,lightAt=-1,lightMark=null;/* R1433: 등불은 프레임당 한 번만. 분신·소환 기능(R945 칠묵영 등)이 drawHero 사슬을 한 프레임에 여러 번 다시 불러도, 이번 프레임 명령 목록에 앞서 그린 등불 명령이 그대로 있으면 다시 그리지 않는다(시간이 아니라 명령 목록으로 판단 — 일시정지 프레임에도 그린다). 명령 기록기가 없으면 예전 그대로. */
+ function drawLights(){if(!prefs.lightProps||!story()||typeof ctx==='undefined'||typeof project!=='function')return;const p=current();if(!p)return;
+  const cm=Array.isArray(ctx.commands)?ctx.commands:null;if(cm&&cm===lightCm&&lightMark&&cm[lightAt]===lightMark)return;const n0=cm?cm.length:0;lightCm=null;lightMark=null;
+  preload(p);const body=typeof actorHeight==='function'?actorHeight():66;
   p.lights.forEach((l,i)=>{if(l.ceiling438||!sightOk(l))return;const q=project(l.x,l.y);if(!inView(q))return;const it=byId(l.item),img=it&&image(it);if(!img)return;
    const k=body*1.3/200,w=it.w*k,h=it.h*k;
    /* R831: 밑면이 마름모인 등불(제단형 화로 등)은 발밑 타원을 밑면 가운데로 올린다 — 맨 아래 꼭짓점에 두면 물체가 떠 보였다 */let up=0;try{up=(window.__STORYWORLD_PROP_SHADOW_R329__?.footOfImage?.(it.id,img)||0)*h;}catch(_){}
    const paint=()=>{if(typeof shadow==='function'){if(up>0)shadow(q.x,q.y-up,Math.max(10,w*.45),{scale:1.25});else shadow(q.x,q.y,Math.max(10,w*.45));}ctx.save();try{if(l.flip){ctx.translate(q.x,q.y);ctx.scale(-1,1);ctx.translate(-q.x,-q.y);}ctx.drawImage(img,0,0,img.naturalWidth||img.width,img.naturalHeight||img.height,q.x-w/2,q.y-h+2,w,h);stats.propDraws++;}finally{ctx.restore();}};
-   if(typeof ctx.scope==='function')ctx.scope({id:'r92:light:'+zone+':'+i,kind:'prop',x:l.x,y:l.y,alive:true,presentationOnly:true,r92Light:true,sourcePath:it.path},paint);else paint();});}
+   if(typeof ctx.scope==='function')ctx.scope({id:'r92:light:'+zone+':'+i,kind:'prop',x:l.x,y:l.y,alive:true,presentationOnly:true,r92Light:true,sourcePath:it.path},paint);else paint();});
+  if(cm&&cm.length>n0){lightCm=cm;lightAt=n0;lightMark=cm[n0];}}
  if(typeof groundImage==='function'){const base=groundImage;groundImage=function(...args){const result=base.apply(this,args);try{drawDecals();}catch(e){fail(e);}return result;};}
  // Props are drawn once per frame alongside the native hero pass; the command
  // scene orders them by their own world position, like native props.

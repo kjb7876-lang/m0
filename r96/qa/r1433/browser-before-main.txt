@@ -1,0 +1,13 @@
+PASS 영웅이 환도 "hwando"
+PASS ① 이 지역 화면에 등불이 있음(분신 없음) {"frames":32,"lights":2}
+PASS ① 분신이 없을 때 등불마다 그림 1장 {"max":1}
+PASS 분신 7체가 뜸 {"swings":2,"moons":1,"cloneCasts":1,"trios":0,"multi":0,"hits":8,"damage":752.141522491409,"cloneHits":7,"wallStops":0,"coopSkipped":0,"cloneDraws":134,"noTarget":0,"guardHits":1,"chases":10}
+분신 프레임 32 등불당 최대 17 영웅 그리기 한 번의 명령 수 평균 372 분신 명령 평균 70
+FAIL ② 분신 7체가 떠 있어도 등불마다 그림 1장(수정 전 15장) {"frames":32,"worst":17,"avgTotal":372}
+PASS ② 등불 수는 분신 없을 때와 같음(사라지지 않음) {"L":2,"withClones":[3]}
+PASS ③ 분신은 그대로 그려짐(먹빛 영웅 명령 프레임당 14개 이상) {"min":70}
+PASS ④ R92 오류 없음 null
+PASS ④ 게임 오류 기록 0 
+PASS ④ 페이지 오류 0 []
+R1433 browser FAIL 1
+EXIT 1

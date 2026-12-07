@@ -1025,6 +1025,8 @@ jobs:
         run: node r96/qa/r1432/r1432-cpu-check.cjs
       - name: R1431 infinite tower full-3D boss room (24x24 m layout + engine collision, tower rooms force 3D bosses while survival stays 2D, view-correct effect planes, near fade, cycle scaling, GPU release on floor advance) CPU check
         run: node r96/qa/r1431/r1431-cpu-check.cjs
+      - name: R1433 R92 light props are drawn once per frame even when clone features re-run the hero draw chain (R945 ink clones re-drew every lamp 14 times) CPU check
+        run: node r96/qa/r1433/r1433-cpu-check.cjs
       - name: R1417 gameplay sweep - R1210 ranged mob with blocked line of sight keeps walking instead of freezing (regression)
         run: node r96/qa/gameplay-sweep/combat/regression.cjs
       - name: R1417 gameplay sweep - R137 mobile two-finger dodge blinks along the drag direction (regression)
