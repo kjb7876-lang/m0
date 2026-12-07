@@ -10,8 +10,8 @@ async function boot(){if(ctx)await ctx.close().catch(()=>{});ctx=await b.newCont
  await p.waitForFunction(()=>started&&!loading,null,{timeout:240000});await skip();
  await p.evaluate(async()=>{await window.__STORYWORLD_CHEAT777__.activate('777');});await p.waitForFunction(()=>!loading,null,{timeout:90000});await skip();
  await p.evaluate(()=>{window.__C={seen:{}};
-  const PEND=new WeakMap();const bd=drawEnemy;drawEnemy=function(e,...a){const C=ctx&&ctx.commands,n0=C?C.length:0;const prev=e&&PEND.get(e);const r=bd.call(this,e,...a);try{if(C&&e)PEND.set(e,C.slice(n0));if(prev&&e&&e.hp>0){let best=null,ba=0;
-   for(const q of prev)if(q&&q.kind==='image'&&q.points&&q.owner?.kind==='enemy'){const P=q.points;const ar=Math.abs((P[1][0]-P[0][0])*(P[3][1]-P[0][1])-(P[1][1]-P[0][1])*(P[3][0]-P[0][0]));if(ar>ba){ba=ar;best=q;}}
+  const PEND=new WeakMap();const bd=drawEnemy;drawEnemy=function(e,...a){const C=ctx&&ctx.commands,n0=C?C.length:0;const prev=e&&PEND.get(e);const r=bd.call(this,e,...a);try{if(C&&e)PEND.set(e,{a:C,l:C.slice(n0)});if(prev&&e&&e.hp>0){let best=null,ba=0;
+   /* 바깥 post 가 나중에 뺀 명령은 빼고 */for(const q of prev.l)if(q&&prev.a.includes(q)&&q.kind==='image'&&q.points&&q.owner?.kind==='enemy'){const P=q.points;const ar=Math.abs((P[1][0]-P[0][0])*(P[3][1]-P[0][1])-(P[1][1]-P[0][1])*(P[3][0]-P[0][0]));if(ar>ba){ba=ar;best=q;}}
    const k=e.name+'|'+e.nativeId+'|'+String(e.id).split(':')[0];const o=__C.seen[k]||(__C.seen[k]={name:e.name,nid:e.nativeId,id:e.id,boss:!!e.boss,mid:!!e.midboss,wants:false,n:0,none:0,src:{},rect:{},alpha:{}});
    o.n++;try{o.wants=o.wants||!!window.__STORYWORLD_MOB_DIR_ART_R1377__.wants(e);}catch(_){}
    if(!__C.keys&&best)__C.keys=Object.keys(best).join(',')+' owner:'+Object.keys(best.owner||{}).join(',');

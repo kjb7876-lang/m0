@@ -41,14 +41,17 @@ const dmgOK=e=>{try{return typeof damageable3==='function'?damageable3(e):e.hp>0
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const blood=(name,x,y,o)=>{try{return window.__STORYWORLD_BLOOD_R190__?.play?.(name,x,y,o);}catch(_){return null;}};
 let fxSelf=false;
-function deal(e,amount,tag){if(!e||!dmgOK(e)||!(amount>0))return false;const src={kind:'r425',friendly:true,owner:'hero',r425:tag,sourceHero:HERO,r118Splash:true};try{return hitEnemy(e,amount,src);}catch(err){fail(err);return false;}}
+function deal(e,amount,tag,cast){if(!e||!dmgOK(e)||!(amount>0))return false;const src={kind:'r425',friendly:true,owner:'hero',r425:tag,sourceHero:HERO,r118Splash:true};
+ // Only the caster's own Q/R gets one shared cast id. Summons, bleed, and aura hits keep their native source.
+ if(cast&&cast.caster===player&&!cast.p&&!cast.caster.r720Ally)src.r425CastId=cast.castId;
+ try{return hitEnemy(e,amount,src);}catch(err){fail(err);return false;}}
 function shakeIt(v){try{if(typeof shake==='number'&&!(typeof settings==='object'&&settings?.reducedMotion))shake=Math.max(shake,v);}catch(_){}}
 // ---------------------------------------------------------------- R
 let R=null;// {t0,x,y,power,crosses:[{x,y,k}],burst:false,auraEnd}
 const chainSeen=new Map();
 /* R952: 소환된 슬레이어 몸(player.r952Summon)이 건 R·Q 는 그 몸을 기억해, 조종 영웅이 다른 영웅이어도 그 몸 기준으로 이어 간다(다른 경우는 예전과 같다) */
 const summonR952=()=>typeof player==='object'&&player&&player.r952Summon===true?player:null;
-function startR(x,y,castId){const p=player;R={t0:T(),x,y,castId,p:summonR952(),room:typeof room==='object'?room:null,power:typeof attackPower==='function'?attackPower():48,burst:false,auraStart:T()+.75,auraEnd:T()+.75+7,crosses:[]};
+function startR(x,y,castId){const p=player;R={t0:T(),x,y,castId,caster:p,p:summonR952(),room:typeof room==='object'?room:null,power:typeof attackPower==='function'?attackPower():48,burst:false,auraStart:T()+.75,auraEnd:T()+.75+7,crosses:[]};
  // 화면 좌상·좌하·우상·우하 ≈ 2.3칸: 화면 가로 +1 = 월드 (+.5,-.5) 방향, 화면 세로 +1 = (+1,+1)/√2
  const scr=(sx,sy)=>({x:x+sx*.5*2.3+sy*.5*1.1,y:y-sx*.5*2.3+sy*.5*1.1});
  R.crosses=[{...scr(0,0),k:2.6,r:3.2,m:2.6,big:true},{...scr(-2,-1),k:1.3,r:1.7,m:1.1},{...scr(-2,1),k:1.3,r:1.7,m:1.1},{...scr(2,-1),k:1.3,r:1.7,m:1.1},{...scr(2,1),k:1.3,r:1.7,m:1.1}];
@@ -56,7 +59,7 @@ function startR(x,y,castId){const p=player;R={t0:T(),x,y,castId,p:summonR952(),r
 function rTick(){if(!R)return;const t=T(),age=t-R.t0;let rm=null;try{rm=room;}catch(_){}
  if(rm!==R.room||!(R.p?R.p.hp>0:isHero())){R=null;return;}
  if(!R.burst&&age>=.55){R.burst=true;const hit=new Set();
-  for(const c of R.crosses){blood(c.big?'blood-death':'blood-burst',c.x,c.y,{k:c.k*1.15,z:0});for(const e of live())if(!hit.has(e)&&dist(e,c)<=c.r+(e.radius||.3)&&seeLine(c,e)){hit.add(e);deal(e,R.power*c.m,'r-burst');}stats.bursts++;}
+  for(const c of R.crosses){blood(c.big?'blood-death':'blood-burst',c.x,c.y,{k:c.k*1.15,z:0});for(const e of live())if(!hit.has(e)&&dist(e,c)<=c.r+(e.radius||.3)&&seeLine(c,e)){hit.add(e);deal(e,R.power*c.m,'r-burst',R);}stats.bursts++;}
   shakeIt(7);}
  if(t>=R.auraStart&&t<R.auraEnd&&solo()&&!R.p)chase();
  if(t>=R.auraEnd&&age>1)R=null;}
@@ -89,14 +92,14 @@ function qReady(){return on&&isHero()&&solo()&&typeof started!=='undefined'&&sta
 function castQ(){const p=player,rk=typeof rank==='function'?rank('special'):0;p.specialCD=10*(1-.05*rk)*(typeof COMBAT_RHYTHM_R26==='number'?COMBAT_RHYTHM_R26:1);p.specialCD=Math.max(.22,p.specialCD*coolK());p.skillAnim=.6;
  const power=(typeof attackPower==='function'?attackPower():48)*(2.4+.36*rk),e=typeof nearestEnemy==='function'?nearestEnemy(12):null,a=weaponAngle(e?Math.atan2(e.y-p.y,e.x-p.x):(typeof storyAim22==='function'?storyAim22():0));
  try{if(typeof facing==='function')p.direction=facing(Math.cos(a),Math.sin(a));}catch(_){}try{if(typeof sound==='function')sound('special');}catch(_){}
- Q={t0:T(),x:p.x,y:p.y,p:summonR952(),angle:a,power,launched:false,hit:new Set(),room:typeof room==='object'?room:null,fx:null};stats.qCasts++;if(!warmed)warm();return true;}
+ Q={t0:T(),castId:stats.qCasts+1,caster:p,x:p.x,y:p.y,p:summonR952(),angle:a,power,launched:false,hit:new Set(),room:typeof room==='object'?room:null,fx:null};stats.qCasts++;if(!warmed)warm();return true;}
 function qTick(dtGuess){if(!Q)return;const t=T(),age=t-Q.t0;let rm=null;try{rm=room;}catch(_){}const who=Q.p||player;if(rm!==Q.room||!(who?.hp>0)){Q=null;return;}
  if(!Q.launched&&age>=.32){Q.launched=true;Q.x=who.x;Q.y=who.y;Q.ft=t;shakeIt(3.5);
   const f={type:'r425-tornado',x:Q.x,y:Q.y,age:0,life:1.05,q:Q};try{if(Array.isArray(effects))effects.push(f);}catch(_){}Q.fx=f;}
  if(Q.launched){const u=Math.min(1,(t-Q.ft)/.95),nx=Q.x+Math.cos(Q.angle)*8.5*u,ny=Q.y+Math.sin(Q.angle)*8.5*u;
   if(typeof blocked==='function'&&blocked(nx,ny,.2)&&u>.05){Q.stopU??=u;}
   const uu=Q.stopU??u,cx=Q.x+Math.cos(Q.angle)*8.5*uu,cy=Q.y+Math.sin(Q.angle)*8.5*uu;if(Q.fx){Q.fx.x=cx;Q.fx.y=cy;}
-  for(const e of live())if(!Q.hit.has(e)&&dist(e,{x:cx,y:cy})<=1.0+(e.radius||.3)){Q.hit.add(e);if(deal(e,Q.power*.9,'q-tornado')){stats.qHits++;bleeds.set(e,{next:t+.8,left:5,amt:Q.power*.07,room:Q.room});blood('blood-splash',e.x,e.y,{k:.9,z:AH()*.5});}}
+  for(const e of live())if(!Q.hit.has(e)&&dist(e,{x:cx,y:cy})<=1.0+(e.radius||.3)){Q.hit.add(e);if(deal(e,Q.power*.9,'q-tornado',Q)){stats.qHits++;bleeds.set(e,{next:t+.8,left:5,amt:Q.power*.07,room:Q.room});blood('blood-splash',e.x,e.y,{k:.9,z:AH()*.5});}}
   if(u>=1||Q.stopU!=null&&t-Q.ft>.95)Q=null;}}
 function bleedTick(){if(!bleeds.size)return;const t=T();let rmB=null;try{rmB=room;}catch(_){}for(const [e,b] of bleeds){if(!(e.hp>0)||(b.room&&b.room!==rmB)){bleeds.delete(e);continue;}if(t>=b.next){b.next=t+.8;b.left--;deal(e,b.amt,'q-bleed');blood('blood-splash',e.x,e.y,{k:.55,z:AH()*.35});stats.bleedTicks++;if(b.left<=0)bleeds.delete(e);}}}
 // ---------------------------------------------------------------- 그림
