@@ -1021,6 +1021,8 @@ jobs:
         run: node r96/qa/r1419/r1419-cpu-check.cjs
       - name: R1429 held 2D command textures are bounded inside one region (byte budget + unseen lifetime; samong zone changes no longer pile up GPU textures) CPU check
         run: node r96/qa/r1429/r1429-cpu-check.cjs
+      - name: R1432 3D mob models release their GPU textures and geometry after the mob is gone (left the region 20s / unseen 2min; visible ones, materials and non-mob objects untouched) CPU check
+        run: node r96/qa/r1432/r1432-cpu-check.cjs
       - name: R1417 gameplay sweep - R1210 ranged mob with blocked line of sight keeps walking instead of freezing (regression)
         run: node r96/qa/gameplay-sweep/combat/regression.cjs
       - name: R1417 gameplay sweep - R137 mobile two-finger dodge blinks along the drag direction (regression)
