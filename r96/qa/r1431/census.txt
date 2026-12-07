@@ -1,0 +1,27 @@
+{"f":1,"ok":true,"boss":"보라검천사","key":"r1329:violetAngel","zone":"dist01","groups":["r1329-mob3d:r1431:dist01:1"],"vis":true,"body2d":0,"n":1,"name":"보라검천사"}
+{"f":2,"ok":true,"boss":"발록 · 지옥의 문지기","key":"r1338:balrog","zone":"dist06","groups":["r1338-mob3d:r1431:dist06:2"],"vis":true,"body2d":0,"n":1,"name":"발록 · 지옥의 문지기"}
+{"f":3,"ok":true,"boss":"루시퍼 · 가면 벗은 초천사","key":"r1382:lucifer","zone":"ep1a11","groups":["r1338-mob3d:r1431:dist06:2(숨김)","r1382-mob3d:r1431:ep1a11:3"],"vis":true,"body2d":0,"n":1,"name":"루시퍼 · 가면 벗은 초천사"}
+{"f":4,"ok":true,"boss":"나태의 껍데기 파수","key":"r1330:slothSentinel","zone":"ep1b02","groups":["r1338-mob3d:r1431:dist06:2(숨김)","r1330-mob3d:r1431:ep1b02:4"],"vis":true,"body2d":0,"n":1,"name":"나태의 껍데기 파수"}
+{"f":5,"ok":true,"boss":"금이 간 비교잔영","key":"r1330:crackedEcho","zone":"ep1b03","groups":["r1338-mob3d:r1431:dist06:2(숨김)","r1330-mob3d:r1431:ep1b03:5"],"vis":true,"body2d":0,"n":1,"name":"금이 간 비교잔영"}
+{"f":6,"ok":true,"boss":"호텔 부매니저 · 레비아탄","key":"r1343:leviathan","zone":"ep1b03","groups":["r1338-mob3d:r1431:dist06:2(숨김)","r1343-mob3d:r1431:ep1b03:6"],"vis":true,"body2d":0,"n":1,"name":"호텔 부매니저 · 레비아탄"}
+{"f":7,"ok":true,"boss":"폐기주방 감독","key":"r1330:kitchenOverseer","zone":"ep1b04","groups":["r1338-mob3d:r1431:dist06:2(숨김)","r1330-mob3d:r1431:ep1b04:7"],"vis":true,"body2d":0,"n":1,"name":"폐기주방 감독"}
+{"f":8,"ok":true,"boss":"최고급 호텔의 총주방장 · 탐식의 귀 베엘제붑","key":"r1315:glutton","zone":"ep1b04","groups":["r1338-mob3d:r1431:dist06:2(숨김)","r1315-mob3d:r1431:ep1b04:8"],"vis":true,"body2d":0,"n":1,"name":"최고급 호텔의 총주방장 · 탐식의 귀 베엘제붑"}
+{"f":9,"ok":true,"boss":"심장빛 무대감독","key":"r1330:stageDirector","zone":"ep1b05","groups":["r1338-mob3d:r1431:dist06:2(숨김)","r1315-mob3d:r1431:ep1b04:8(숨김)","r1330-mob3d:r1431:ep1b05:9"],"vis":true,"body2d":0,"n":1,"name":"심장빛 무대감독"}
+{"f":10,"ok":true,"boss":"붉은 하이힐의 서윤","key":"r1322c:seoyun","zone":"ep1b05","groups":["r1338-mob3d:r1431:dist06:2(숨김)","r1315-mob3d:r1431:ep1b04:8(숨김)","r1322c-mob3d:r1431:ep1b05:10"],"vis":true,"body2d":0,"n":1,"name":"붉은 하이힐의 서윤"}
+{"f":11,"ok":true,"boss":"금고 장부감시자","key":"r1330:ledgerWatcher","zone":"ep1b06","groups":["r1338-mob3d:r1431:dist06:2(숨김)","r1315-mob3d:r1431:ep1b04:8(숨김)","r1330-mob3d:r1431:ep1b06:11"],"vis":true,"body2d":0,"n":1,"name":"금고 장부감시자"}
+{"f":12,"ok":true,"boss":"회장에게 고용된 총지배인 · 맘몬","key":"r1330:mammon","zone":"ep1b06","groups":["r1338-mob3d:r1431:dist06:2(숨김)","r1315-mob3d:r1431:ep1b04:8(숨김)","r1330-mob3d:r1431:ep1b06:12"],"vis":true,"body2d":0,"n":1,"name":"회장에게 고용된 총지배인 · 맘몬"}
+{"f":13,"ok":true,"boss":"호텔 화염기사","key":"r1330:flameKnight","zone":"ep1b07","groups":["r1338-mob3d:r1431:dist06:2(숨김)","r1315-mob3d:r1431:ep1b04:8(숨김)","r1330-mob3d:r1431:ep1b07:13"],"vis":true,"body2d":0,"n":1,"name":"호텔 화염기사"}
+{"f":14,"ok":true,"boss":"흑마법사의 시체경호체","key":"r1330:corpseBodyguard","zone":"ep1b08","groups":["r1338-mob3d:r1431:dist06:2(숨김)","r1330-mob3d:r1431:ep1b08:14"],"vis":true,"body2d":0,"n":1,"name":"흑마법사의 시체경호체"}
+{"f":15,"ok":true,"boss":"백색 정장의 호텔 그룹 회장","key":"r1322c:hotelChairman","zone":"ep1b08","groups":["r1338-mob3d:r1431:dist06:2(숨김)","r1322c-mob3d:r1431:ep1b08:15"],"vis":true,"body2d":0,"n":1,"name":"백색 정장의 호텔 그룹 회장"}
+{"f":16,"ok":true,"boss":"생체부트로더 연산핵","key":"r1410:computeCore","zone":"ep1b09","groups":["r1338-mob3d:r1431:dist06:2(숨김)","r1410-mob3d:r1431:ep1b09:16"],"vis":true,"body2d":0,"n":1,"name":"생체부트로더 연산핵"}
+{"f":17,"ok":true,"boss":"제17단계 중앙이주 코어","key":"r1322:core","zone":"u206","groups":["r1338-mob3d:r1431:dist06:2(숨김)","r1322-mob3d:r1431:u206:17"],"vis":true,"body2d":0,"n":1,"name":"제17단계 중앙이주 코어"}
+{"f":18,"ok":true,"boss":"기억의 문 수호 프레임","key":"r1322:gateFrame","zone":"u203","groups":["r1338-mob3d:r1431:dist06:2(숨김)","r1322-mob3d:r1431:u203:18"],"vis":true,"body2d":0,"n":1,"name":"기억의 문 수호 프레임"}
+{"f":19,"ok":true,"boss":"타락천사 기사","key":"r1410:fallenKnight","zone":"last301","groups":["r1338-mob3d:r1431:dist06:2(숨김)","r1410-mob3d:r1431:last301:19"],"vis":true,"body2d":0,"n":1,"name":"타락천사 기사"}
+{"f":20,"ok":true,"boss":"대수문장 02","key":"r1410:greatGatekeeper02","zone":"kair06","groups":["r1338-mob3d:r1431:dist06:2(숨김)","r1410-mob3d:r1431:kair06:20"],"vis":true,"body2d":0,"n":1,"name":"대수문장 02"}
+{"f":21,"ok":true,"boss":"네트워크 합창체","key":"r1410:networkChorus","zone":"cult02","groups":["r1338-mob3d:r1431:dist06:2(숨김)","r1410-mob3d:r1431:cult02:21"],"vis":true,"body2d":0,"n":1,"name":"네트워크 합창체"}
+{"f":22,"ok":true,"boss":"ID 생체조 관리자","key":"r1322c:cultivationManager","zone":"cult05","groups":["r1338-mob3d:r1431:dist06:2(숨김)","r1322c-mob3d:r1431:cult05:22"],"vis":true,"body2d":0,"n":1,"name":"ID 생체조 관리자"}
+{"f":23,"ok":true,"boss":"기계재판 집행핵","key":"r1410:execCore","zone":"cult06","groups":["r1338-mob3d:r1431:dist06:2(숨김)","r1410-mob3d:r1431:cult06:23"],"vis":true,"body2d":0,"n":1,"name":"기계재판 집행핵"}
+{"f":24,"ok":true,"boss":"이단의목사 한리안","key":"r1410:hanLian","zone":"cult03","groups":["r1338-mob3d:r1431:dist06:2(숨김)","r1410-mob3d:r1431:cult03:24"],"vis":true,"body2d":0,"n":1,"name":"이단의목사 한리안"}
+{"f":25,"ok":true,"boss":"이단의목사 백이온","key":"r1410:baekion","zone":"cult03","groups":["r1338-mob3d:r1431:dist06:2(숨김)","r1410-mob3d:r1431:cult03:25"],"vis":true,"body2d":0,"n":1,"name":"이단의목사 백이온"}
+{"f":26,"ok":true,"boss":"교만의 사이보그 교주","key":"r1410:cultLeader","zone":"cult04","groups":["r1338-mob3d:r1431:dist06:2(숨김)","r1410-mob3d:r1431:cult04:26"],"vis":true,"body2d":0,"n":1,"name":"교만의 사이보그 교주"}
+errs ["C:Failed to load resource: the server responded with a status of 404 (File not found)"]
