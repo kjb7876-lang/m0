@@ -27263,6 +27263,336 @@
       "sha256": "62452ed51527ffc69721e91639a906557e3e80df2b0ae4a941bdb542e185febb"
     },
     {
+      "path": "assets/r1431/SW-ASTRA4_E01.webp",
+      "bytes": 210316,
+      "sha256": "9ac0cd0899f9aef69526e7b564c629ff2a9fb0209ba2b1a22b5abcbe5a41c766"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_E02.webp",
+      "bytes": 276710,
+      "sha256": "a7b354c4b911abeee4419b9092a819f069e453ea83a88f7cabe5da679a2d5967"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_E03.webp",
+      "bytes": 417042,
+      "sha256": "45a10e531cead88dec9354070e66b7bf38cdfaf1f82f6110c576afda7c557e58"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_E04.webp",
+      "bytes": 247348,
+      "sha256": "b53c8a50e5f7c311f92cc2f64229050215351da62f4b7884c0ce6b0a2da8b85b"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_E05.webp",
+      "bytes": 229130,
+      "sha256": "eacae117e5bdb4227087c56cf0651d2dbff9953edbe049bffe5f1507a2bd90a1"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_E06.webp",
+      "bytes": 325716,
+      "sha256": "c8289be47fb9ce47f340c5373da7a1689bd240fb42379f83a1a917c8864e3fb8"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_E07.webp",
+      "bytes": 438884,
+      "sha256": "64816cb768c9b865c32a7bf7441837ddf40df6357a2995f25aa0ae1ae731d9a3"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_E08.webp",
+      "bytes": 454372,
+      "sha256": "519d69fef96d504bfd7da504916d9504bd2c57df8a80084eda3a4d0040efeb66"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_E09.webp",
+      "bytes": 252940,
+      "sha256": "babb23f9b02b89a11db2d8203e03b6520495a4860335be233275b1335a7730b5"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_E10.webp",
+      "bytes": 114130,
+      "sha256": "e70b41d1402e4027d4d67fc2363c9bd7f804e4fb537667237c6a90030f857ee4"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_E11.webp",
+      "bytes": 308704,
+      "sha256": "6ab5bbb77c17fed5dba4fd1b1ac1300d47ff5b501477d218d07674e03f776ead"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_E12.webp",
+      "bytes": 302948,
+      "sha256": "27760579d9f31cbb95e064d1cd827414a8b85050797c3af84d01271160bf4a92"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_E13.webp",
+      "bytes": 169324,
+      "sha256": "01a5cc8f36f3868fe34d1d14b8845d3e47020a3352ae4047180b1c246c8487a7"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_E14.webp",
+      "bytes": 198502,
+      "sha256": "f059324b1e207d99982aa4d047cc28ac4ec9b2be88c21aa6b0b439f654ecfc4f"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_E15.webp",
+      "bytes": 122704,
+      "sha256": "66f34bbf1cc05e753e2a821d263df4d879157fcb14c9594e070d8558bbbc9afc"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_E16.webp",
+      "bytes": 246326,
+      "sha256": "ecf0c1eda889cc12063d29b40cebd7fba995e826498a212c816e0d86662aef82"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_E17.webp",
+      "bytes": 98020,
+      "sha256": "74da3183ccb7efaa3bab053fcbabbf67d899872d818adae78c8b88019b2307bd"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_E18.webp",
+      "bytes": 108488,
+      "sha256": "3bfdd36b773b763a9f018c8e0b286789bd1c7be687ccc232c346dd6a3f5e8bc2"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_R1V2_dais.webp",
+      "bytes": 96964,
+      "sha256": "e1d8dc9d1dc89c92c032757f9591f1548b9110bc506c7b46861f6d1344383079"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_R1V2_floor.webp",
+      "bytes": 111948,
+      "sha256": "d1f8324727745fb89357901d2ef0501484ce11cfb3393d8a36f4914bf2d7e344"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_R1V2_pillar.webp",
+      "bytes": 63698,
+      "sha256": "257b9e171da9b395f6c5940763fc0c640d80f13746b1413ae3976c2a06aeb8ff"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_R1V2_wall.webp",
+      "bytes": 156934,
+      "sha256": "095bb08899131cadf492d50e7d538275f3f97e9d6ee3cabf33dc218b20a32787"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_R1V3_dais.webp",
+      "bytes": 102676,
+      "sha256": "828a6687ce7b141e82c29a207f0d1fe0ac654273ecb7455172a321ed86173083"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_R1V3_floor.webp",
+      "bytes": 106786,
+      "sha256": "e9e9b22dcd3914b895bc70dd46867fcd95b9139c98d2f506ef5ab5fc38df56d2"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_R1V3_pillar.webp",
+      "bytes": 47896,
+      "sha256": "6824203b243fccde3096c2f7380e44d925a10af1775d1a563d75eef4de5490a7"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_R1V3_wall.webp",
+      "bytes": 136422,
+      "sha256": "3d82fc687f1e9baaab7c97b92ba43cecde06a56de004d93adf752ff0db70105d"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_R2V2_dais.webp",
+      "bytes": 104412,
+      "sha256": "1c07eb274aaf3d0993f34a945c9cef8d2932c81a2695f7f6ae5c5a110ab179bd"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_R2V2_floor.webp",
+      "bytes": 88652,
+      "sha256": "953da7b07e349ed1bbc89668c9622f20dbb668096f322a248cf5fd8abfcd68c6"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_R2V2_pillar.webp",
+      "bytes": 32836,
+      "sha256": "8de6b3ba742caef6ea2eeb0985a8f277d51ae6d7901ad52b118b3460174a27b5"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_R2V2_wall.webp",
+      "bytes": 91828,
+      "sha256": "a9604410bfc3af9fc7f3f5a1fdbc935098aa1cfc2a690b98e22fc03767e63fd4"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_R2V3_dais.webp",
+      "bytes": 126160,
+      "sha256": "4506204237ed4ce35a8269ccc2232fc9bf7b42daed329d4ccea206cdea8766fc"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_R2V3_floor.webp",
+      "bytes": 99852,
+      "sha256": "32a9d8fd741a334a0a637709495cafdb04c62438f0bc80f911eea853c3de3d8a"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_R2V3_pillar.webp",
+      "bytes": 41798,
+      "sha256": "482800269005268652f034af8305e8b71c9ed6be6f46feb9e86ffd063d6590c3"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_R2V3_wall.webp",
+      "bytes": 94888,
+      "sha256": "9f96447941bddb139060cd459479ec9f26cb378f30d1d48c6e5b0765fb14cf66"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_R3V2_dais.webp",
+      "bytes": 79368,
+      "sha256": "ff59a25e38dc15ed57f71c3db2974efada096cdff46bda34d547af6784818b6b"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_R3V2_floor.webp",
+      "bytes": 45124,
+      "sha256": "51941c3b830938e21922ee2a59d549282c6223208126fc4b0779b9c39b993c68"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_R3V2_pillar.webp",
+      "bytes": 35650,
+      "sha256": "c75a23ffd4b96765b303bdf5511cda911a4f0b608223778b1002791629b962f9"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_R3V2_wall.webp",
+      "bytes": 94884,
+      "sha256": "294a1773d3e29fcff368e45e1ad99fddd5afae82f4bf175a1b6f8afebb648894"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_R3V3_dais.webp",
+      "bytes": 66180,
+      "sha256": "057d9ec3b8b987e597d56971b2bc4bbc0f1088698be1c7188030528a23066187"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_R3V3_floor.webp",
+      "bytes": 108510,
+      "sha256": "ce37069fd2b28ffd0dc327535f1c6f0c4f7cfdbb9de52933e36fe58fd52e466e"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_R3V3_pillar.webp",
+      "bytes": 65318,
+      "sha256": "c26bc08efd96bc3e77e8470a56fabbbcab8d4fe756f9fd5c907c2b43059d1f76"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_R3V3_wall.webp",
+      "bytes": 155100,
+      "sha256": "f7093e3b7473de54b27c69b7ec96325ce180f659456defbab357eac335d8d7f9"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_R4V2_dais.webp",
+      "bytes": 169868,
+      "sha256": "cca164df411a7078f3eb13c4cc7cb59b02bc5bf2412deff275eed01b1c292574"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_R4V2_floor.webp",
+      "bytes": 168554,
+      "sha256": "0396479ea97f7c910c59c13c293c0d0440908f4e0f64f4da6904b1b045af835b"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_R4V2_pillar.webp",
+      "bytes": 56928,
+      "sha256": "f5429af3938250adcde291e1f3e48b8a258849d704b93538fad7c368a3b5306b"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_R4V2_wall.webp",
+      "bytes": 129298,
+      "sha256": "efbecd566f27f9615b6a58fe8a4f44826166cbe2d50cf5c5f98a81e0ef696fe7"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_R4V3_dais.webp",
+      "bytes": 131460,
+      "sha256": "e90d9b3c729fd347e04e9c933d121ef43f46b55d0f73f8931316907badc90eff"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_R4V3_floor.webp",
+      "bytes": 190074,
+      "sha256": "796dd6c163b544bd30dcf7306617c173ebfffe6b636d627130a9c7907398bcea"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_R4V3_pillar.webp",
+      "bytes": 59500,
+      "sha256": "fde9e1aad972f8752aa873aa4ee889e12fb75073d6dc71bacf3c51f751f47079"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_R4V3_wall.webp",
+      "bytes": 142384,
+      "sha256": "9605a3e2a7c67ccbdd305e4154588e54546202a49b8b021359d1f42747eb42be"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_R5V2_dais.webp",
+      "bytes": 71976,
+      "sha256": "9ce7da4c0557aa52cbffdd650406eb3a778c66f1d1db569ce747bfe4013fc89a"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_R5V2_floor.webp",
+      "bytes": 58360,
+      "sha256": "80c3de2105055809b439431f47d061fb391c8eb3a07daa1a3ef0fdbb4b42b86f"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_R5V2_pillar.webp",
+      "bytes": 35260,
+      "sha256": "9c9f30524a0fef9193aad663af99bd64571b09af0a0225bc4aa3bd7a4d61ac35"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_R5V2_wall.webp",
+      "bytes": 78196,
+      "sha256": "ba0db681e22d354a91b06d0a023674af490a86fab00dc12f752a4beaf483d9e2"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_R5V3_dais.webp",
+      "bytes": 69560,
+      "sha256": "efbb9a4603811e1c625241a8c680267b115b8e3f7b0289b36c789bd51c797146"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_R5V3_floor.webp",
+      "bytes": 115530,
+      "sha256": "9515da603ed7452f97b5367a4dd0a74574409616ac6772a253efda7e96de3f61"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_R5V3_pillar.webp",
+      "bytes": 40334,
+      "sha256": "27d95235545874c4fee73d5aa57d7eeb3e76ce23b186b56fcdaf3938c5543a7e"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_R5V3_wall.webp",
+      "bytes": 62882,
+      "sha256": "0fe81dc37942ff95f96a246365ca5faf1ad232bd42a46e18127808984a8ba1c6"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_R6V2_dais.webp",
+      "bytes": 78270,
+      "sha256": "aaf736deb4b53a74432d925cd047195ac1d693d3c4aa2914bb389fa44922557b"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_R6V2_floor.webp",
+      "bytes": 102188,
+      "sha256": "ae3f4e269196068819698a4ddeeb8c2daa66cb5a64b34856e64b0efc2c983790"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_R6V2_pillar.webp",
+      "bytes": 28348,
+      "sha256": "f9a7760b7e2f8564ea99122a9227690cc2665051e2855ad5888252b0b390f170"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_R6V2_wall.webp",
+      "bytes": 84336,
+      "sha256": "96b427127f7f1d8bb6e653808e8a556e88ac9253797ae9b1fb7bd74498a7f350"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_R6V3_dais.webp",
+      "bytes": 62564,
+      "sha256": "393b18a8e0bae61e4e7a6fdb9c8bb936a0965b9ba562148cfceff4b4865c7f1c"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_R6V3_floor.webp",
+      "bytes": 120412,
+      "sha256": "b9f858a7e6adfd874d93cec40b0d90b2ba0c8f090c60bd5b3fa974c8284604b3"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_R6V3_pillar.webp",
+      "bytes": 16110,
+      "sha256": "ee39d89fc7b213e64d4af455201ddd88a9f9bf1045f51513b7085821732c2c1e"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_R6V3_wall.webp",
+      "bytes": 78816,
+      "sha256": "c59ab4f18e4a7117697d68af58456752d50d621c8546bac18dd05d2a25ba1b03"
+    },
+    {
       "path": "assets/r1431/SW-TOWER-GPT_R2_dais.webp",
       "bytes": 57822,
       "sha256": "52ff2eb4e29edbab4c97a9291717a917d7380a9bce64fc68356a9fbb1c1d2a18"
@@ -70419,8 +70749,8 @@
     },
     {
       "path": "tower-3d-r1431.js",
-      "bytes": 124652,
-      "sha256": "f956371f8b6ab9d2527e9481bf4466e14180dea279985bde32925f852daee4b8"
+      "bytes": 154321,
+      "sha256": "53d61107411d86e2a1e1076b649c0dec74a932d13c660117e2475aa4f94b4c4a"
     },
     {
       "path": "trail-r482.js",
@@ -70693,8 +71023,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 14138,
-  "totalBytes": 1945121936,
+  "fileCount": 14204,
+  "totalBytes": 1953978301,
   "webHTMLSha256": "23b70c7fdf99379aa3de6311e4ce912ed3373354fdceda8f12b1a4cb1bcefa90",
   "largest": [
     {

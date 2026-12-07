@@ -18,6 +18,8 @@
 //      공중 이펙트(주인 effect·hazard 의 그림) → 카메라를 향하는 빌보드 판   바닥 이펙트(groundAligned 그림) → 바닥에 눕힌 판
 //      투사체(주인 projectile 의 그림) → 실제 3D 자리, 카메라를 향하되 그 카메라에 비친 진행 방향으로 돌림 + 지나온 자리 3칸 꼬리(같은 그림, 옅게)
 //    크기는 미터(화면 픽셀 ÷ pixelsPerUnit)라 쿼터뷰에서는 지금 2D 와 같은 크기·자리. 가까운 거리 흐리기: 카메라에서 near(1.5 m) 안은 안 보이고 다음 2 m 에서 서서히.
+//    R1431d: 아스트라 SW-ASTRA4 ④ 전투 이펙트 시트 18종(E01~E18)을 이 판들이 프레임 애니메이션으로 재생 — 보스 패턴 예고(보스 발밑 E03)·비행(방 계열 E13~E18, 줄 모양 E04)·착탄(E05 파열+E02)·근접(E01)·위상(E11·E07)·처치(E08)·클리어(E10·E12·E09)·저주 낙인(E06).
+//      시트를 못 읽으면 그 이펙트만 엔진 그림 그대로. 알파는 R1369 규칙(sfxAlpha). 탑 보스방 안에서만.
 //    영웅 자신의 이펙트는 카메라가 가까울 때 몸 앞 1 m 로 민다(쿼터뷰는 카메라가 멀어 0). 알파는 R1369 가 정한 값을 그대로 받는다(CommandScene 맨 안쪽에서 가로챔).
 //    3D 판으로 바꾸지 않는 것(엔진 2D 겹그림 그대로): 선·면으로 그린 것(보스 예고·범위·궤적 fill/stroke), 자르기(clip)가 있는 그림(R1369 위험 범위 안쪽),
 //      영웅·몹 몫으로 그린 이펙트(오라·보호막 등 owner 가 hero·enemy), 소품·접촉 그림자, 글자(피해 숫자).
@@ -41,7 +43,7 @@
 //  · 미검증: 실제 GPU·실기기 모바일·자연 플레이, R1430 포탈과의 실제 왕복(그 오버레이가 아직 없음), 1인칭(미구현). 헤드리스 소프트웨어 렌더 검사만(r96/qa/r1431).
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_TOWER_R1431__)return;
-const REV='R1431-tower-3d-6';
+const REV='R1431-tower-3d-8';
 const SPEC=Object.freeze({size:24,grid:4,wallT:.4,wallH:6,railH:1,daisR:6,daisH:.15,duel:16,pillarH:6,pillarR:.6,steleH:1.6,doorW:2,doorH:2.35});
 const NEAR=1.5,FADE_SPAN=2,HERO_FX_PUSH=1,TRAIL_N=3,TRAIL_ALPHA=Object.freeze([.28,.18,.09]),AIR_BIAS=.75,GROUND_Y=.055,HOST_LAYER=2,FLOOR_LAYER=1,FLOOR_ORDER=.5;
 const GLB_URL='assets/r1431/SW-TOWER01_room_assembled.glb',LAYOUT_URL='assets/r1431/SW-TOWER01_layout.json',ATLAS_URL=v=>'assets/r1431/SW-TOWER01_atlas_'+v+'.png';
@@ -57,8 +59,23 @@ const ROOMS=Object.freeze([
  {id:'R4',floors:[31,40],name:'기계 회랑 · 카이로스 기계 회랑·중앙 제어',glb:null,layout:null,atlas:null,tint:[1.12,.82,.78],temp:true,skin:skinUrls('R4')},
  {id:'R5',floors:[41,50],name:'사몽 · 서막 원형 광장·꿈 유리',glb:null,layout:null,atlas:null,tint:[.94,.82,1.2],temp:true,skin:skinUrls('R5')},
  {id:'R6',floors:[51,60],name:'교단 · 교단 지역·마지막 결전',glb:null,layout:null,atlas:null,tint:[1.22,1.22,1.16],temp:true,skin:skinUrls('R6')}
-].map(r=>Object.freeze({...r,floors:Object.freeze(r.floors),tint:Object.freeze(r.tint)})));
-const roomOf=f=>{const n=Math.floor(+f);return ROOMS[Math.floor(((fin(n)&&n>=1?n:1)-1)/10)%ROOMS.length];};
+].map(r=>Object.freeze({...r,family:r.id,variant:1,floors:Object.freeze(r.floors),tint:Object.freeze(r.tint)})));
+// 방 변주(2026-12-07 아스트라 SW-ASTRA4 ③ 탑 방 변주 12종 — **후보**, 7분야 심사 전·최종 아트 아님. 적용 안내: "V2 는 61~120층, V3 는 121~180층 시안, T1~T6 순으로 10개 층씩").
+//  한 규칙: 60층 한 바퀴(LAP)마다 변주가 바뀐다 — 1~60층 = 기본(R1~R6), 61~120층 = V2, 121~180층 = V3, 181층부터는 V2·V3 를 60층씩 번갈아(181~240 V2, 241~300 V3 …).
+//   안내문은 180층 뒤를 정하지 않아 작업 지시("안내에 없으면 그 뒤는 V2·V3 를 번갈아")를 따랐다. 기본판(1~60층)은 첫 바퀴에만 나온다.
+//  변주 방은 같은 계열(family)의 모양·충돌·꾸밈을 빌리고 그림(바닥·벽·기둥/문틀·결투단 4칸)과 구조 표(STRUCT — 기둥·결투단 모양)만 다르다. 북벽 4 m 판은 벽 칸을 그대로 반복한다(북벽 부조 그림은 납품에 없음).
+//  결투단 칸은 가운데 무늬 한 장(문자반·팔각 테·겹고리)이라 지름 12 m 단 전체에 한 번만 입힌다(daisOnce). 그림을 한 장이라도 못 읽으면 그 계열의 임시 색조판(R1 계열은 Dots 아틀라스 B·C)으로 떨어진다.
+//  예전의 '보스 명단 주기마다 아틀라스 A→B→C'는 이 규칙으로 합쳤다: 아틀라스 글자 = 변주 번호('ABC'[변주−1]) — 변주 그림을 못 읽었을 때의 대체판·임시판 색에만 쓰인다.
+const LAP=60,VARIANT_SLOTS=Object.freeze(['floor','wall','pillar','dais']);
+const variantOf=f=>{const n=Math.floor(+f),k=Math.floor(((fin(n)&&n>=1?n:1)-1)/LAP);return k===0?1:(k%2===1?2:3);};
+const varUrls=id=>Object.freeze(Object.fromEntries(VARIANT_SLOTS.map(k=>[k,'assets/r1431/SW-ASTRA4_'+id+'_'+k+'.webp'])));
+const VARIANT_NOTE=Object.freeze({R1V2:'재 덮인 뿌리 문',R1V3:'핏빛 뿌리 꽃',R2V2:'정전 병동',R2V3:'물 고인 병동',R3V2:'식은 연회',R3V3:'뒤집힌 무도회장',R4V2:'멈춘 시계 심장',R4V3:'냉각 회랑',R5V2:'거울 미로의 심장',R5V3:'물 위의 교실',R6V2:'신경 성가대',R6V3:'흰 수술 제단'});
+// 바닥 한 장의 크기(m). 기본 4 m. 무늬가 큰 판(흑백 대리석·먹색 실금)은 8 m 에 한 장 — 4 m 로 깔면 무늬가 너무 잘게 되풀이돼 전투가 묻힌다(콘셉트 그림의 무늬 크기에 맞춤)
+const VARIANT_FLOOR_M=Object.freeze({R3V3:8,R6V3:8});
+const VARIANTS=Object.freeze(ROOMS.flatMap(r=>[2,3].map(v=>{const id=r.id+'V'+v;return Object.freeze({...r,id,family:r.id,variant:v,floors:Object.freeze([r.floors[0]+LAP*(v-1),r.floors[1]+LAP*(v-1)]),note:VARIANT_NOTE[id],temp:true,skin:varUrls(id),daisOnce:true,floorM:VARIANT_FLOOR_M[id]||4});})));
+const ALL_ROOMS=Object.freeze([...ROOMS,...VARIANTS]);
+const famOf=id=>{const m=/^R[1-6]/.exec(String(id||''));return m?m[0]:'R1';};
+const roomOf=f=>{const n=Math.floor(+f),k=fin(n)&&n>=1?n:1,base=ROOMS[Math.floor((k-1)/10)%ROOMS.length],v=variantOf(k);return v===1?base:VARIANTS.find(q=>q.family===base.id&&q.variant===v)||base;};
 const skinOf=room=>(room&&room.skin)||null;
 const assetsOf=room=>{const own=!!(room&&room.glb&&room.layout),src=own?room:ROOMS[0];return {glb:src.glb,layout:src.layout,atlas:src.atlas,borrowed:!own};};
 // glb 조각의 게임 속 역할: 게임 카메라는 남동(+x+z)에서 본다 → 동쪽 6 m 벽은 남쪽 난간(W04) 모양으로 바꾸고 남동 기둥은 그루터기로 낮춘다(안 그러면 영웅을 가린다).
@@ -79,8 +96,12 @@ function skinUV(slot,p,n){const x=p[0],y=p[1],z=p[2],ax=Math.abs(n[0]),ay=Math.a
 const SKIN_GAIN=fz({R2:fz({floor:1,wall:1.8,pillar:1.2,dais:1,north:1.6}),R3:fz({floor:1.5,wall:2,pillar:1.6,dais:1.5,north:2}),R4:fz({floor:1.5,wall:2,pillar:1.6,dais:1.4,north:2.1}),
  R5:fz({floor:1.5,wall:1.7,pillar:1.6,dais:1.4,north:1.8}),R6:fz({floor:.6,wall:1.4,pillar:1.5,dais:.55,north:.9})});
 // 주기(A·B·C): 방 그림은 그대로 두고 색만 — B 는 살짝 붉게, C 는 노출을 낮추고 먹·종이빛
+// 변주 방 그림 밝기 배율(같은 기준: 헤드리스 방 구역 평균 55 이상·거의 검은 화소 40% 이하). 북벽은 벽 칸을 쓴다(north = 북벽 판에 곱하는 값).
+const VAR_GAIN=fz({R1V2:fz({floor:1.5,wall:2,pillar:1.6,dais:1.5,north:2}),R1V3:fz({floor:1.5,wall:2,pillar:1.6,dais:1.5,north:2}),R2V2:fz({floor:1,wall:1.6,pillar:1.2,dais:1,north:1.5}),R2V3:fz({floor:1.1,wall:1.6,pillar:1.2,dais:1,north:1.5}),
+ R3V2:fz({floor:1.5,wall:2,pillar:1.6,dais:1.5,north:2}),R3V3:fz({floor:.9,wall:1.9,pillar:1.6,dais:1.3,north:1.9}),R4V2:fz({floor:1.5,wall:2,pillar:1.6,dais:1.4,north:2}),R4V3:fz({floor:1.5,wall:2,pillar:1.6,dais:1.4,north:2}),
+ R5V2:fz({floor:1.5,wall:1.7,pillar:1.6,dais:1.4,north:1.8}),R5V3:fz({floor:1.5,wall:1.9,pillar:1.6,dais:1.4,north:1.9}),R6V2:fz({floor:.9,wall:1.3,pillar:1.3,dais:.7,north:1.1}),R6V3:fz({floor:.5,wall:.75,pillar:1.3,dais:.42,north:.7})});
 const SKIN_CYCLE=fz({A:fz({gain:1,tint:fz([1,1,1])}),B:fz({gain:1,tint:fz([1.06,.96,.96])}),C:fz({gain:.8,tint:fz([1,.84,.62])})});
-function skinColor(id,slot,atlas){const g=SKIN_GAIN[id],c=SKIN_CYCLE[atlas]||SKIN_CYCLE.A;if(!g||!fin(g[slot]))return null;return [g[slot]*c.gain*c.tint[0],g[slot]*c.gain*c.tint[1],g[slot]*c.gain*c.tint[2]];}
+function skinColor(id,slot,atlas){const g=SKIN_GAIN[id]||VAR_GAIN[id],c=VAR_GAIN[id]?SKIN_CYCLE.A:SKIN_CYCLE[atlas]||SKIN_CYCLE.A;/* 변주 방은 자기 그림이 곧 변주라 색 배율을 더 얹지 않는다 */if(!g||!fin(g[slot]))return null;return [g[slot]*c.gain*c.tint[0],g[slot]*c.gain*c.tint[1],g[slot]*c.gain*c.tint[2]];}
 // 임시판(상자 방) 색 배율
 /* 임시판 돌결 그림(밝은 회색 바탕 #e2e2e2 = 선형 .76 + 줄눈·얼룩)을 곱해도 단색일 때와 같은 밝기가 되게 하는 배율 */const PH_MAP_GAIN=2.15;
 const PH_GAIN=fz({A:fz({floor:1.6,wall:2.5}),B:fz({floor:1.7,wall:2.6}),C:fz({floor:.5,wall:.6})});
@@ -137,7 +158,22 @@ const STRUCT=fz({
  R4:fz({pillars:fz([PL(-9.6,-8.9,6,.38),PL(-9.6,-4.5,6,.38),PL(-9.6,0,6,.38),PL(-9.6,4.5,6,.38),PL(-9.6,8.9,6,.38),PL(-4.8,-9.6,6,.38),PL(4.8,-9.6,6,.38),PL(9.6,-9.6,6,.38)]),dais:fz({sides:6,rim:'teeth',rot:0}),features:fz([FT('lamp',-7.2,-9),FT('lamp',-9,-6.7)])}),
  R5:fz({pillars:fz([PL(-3.3,-9.2,1.3,.4),PL(3.3,-9.2,1.3,.4),PL(-3.3,9.2,1.3,.4),PL(3.3,9.2,1.3,.4),PL(-9.2,-3.3,1.3,.4),PL(-9.2,3.3,1.3,.4),PL(9.2,-3.3,1.3,.4),PL(9.2,3.3,1.3,.4)]),dais:fz({sides:48,rim:'double',rot:0}),features:fz([FT('shard',-6.6,-9),FT('shard',-9,-6.6)])}),
  R6:fz({pillars:fz([PL(-3.4,-9.5,6,.55),PL(3.4,-9.5,6,.55),PL(-9.5,-3.4,6,.55),PL(-9.5,3.4,6,.55)]),dais:fz({sides:7,rim:'band',rot:Math.PI/2}),features:fz([FT('brazier',-6.4,-9),FT('brazier',-9,-6.4)])})});
-const structOf=id=>STRUCT[id]||STRUCT.R1;
+// 변주 방 구조(SW-ASTRA4 제작 목록의 판 설명을 따름 — 기둥 수·결투단 모양). 적지 않은 것은 그 계열 그대로. 카메라 쪽(동·남)에 서는 기둥은 그루터기 높이로 낮춘다(영웅을 가리지 않게).
+const STRUCT_VAR=fz({
+ R1V2:fz({pillars:fz([PL(-9.45,-8.85),PL(9.45,-8.85),PL(-9.45,8.85,2.6),PL(9.45,8.85,1.2)]),dais:fz({sides:8,rim:'none',rot:Math.PI/8})}),/* 부러진 기둥 2 + 온전한 2, 팔각 단 */
+ R1V3:fz({pillars:fz([PL(-9.45,-8.85,6,.6),PL(-3.4,-9.4,6,.6),PL(3.4,-9.4,6,.6),PL(9.45,-8.85,6,.6),PL(-9.4,-2.2,6,.6),PL(-9.4,3.4,6,.6)]),dais:fz({sides:48,rim:'double',rot:0})}),/* 벽 따라 기둥 6, 뿌리 고리 2겹 */
+ R2V2:fz({pillars:fz([PL(-9.45,-8.85,6,.42),PL(9.45,-8.85,6,.42),PL(-9.4,-3,6,.42),PL(-9.4,3,6,.42)]),dais:fz({sides:4,rim:'band',rot:0})}),/* 굳은 링거대 기둥 4, 네모 단 */
+ R2V3:fz({pillars:fz([PL(-9.45,-8.85,6,.5),PL(9.45,-8.85,6,.5)]),dais:fz({sides:48,rim:'double',rot:0})}),/* 물 위 타일 섬(겹고리) */
+ R3V2:fz({dais:fz({sides:48,rim:'band',rot:0})}),/* 원형 식탁 자리 */
+ R3V3:fz({pillars:fz([PL(-9.45,-8.85,6,.7),PL(9.45,-8.85,6,.7),PL(-9.45,8.85,6,.7),PL(9.45,8.85,1.2,.7)]),dais:fz({sides:48,rim:'double',rot:0})}),/* 거꾸로 박힌 샹들리에 기둥 4, 겹고리 */
+ R4V2:fz({dais:fz({sides:48,rim:'band',rot:0})}),/* 멈춘 문자반 */
+ R4V3:fz({dais:fz({sides:8,rim:'band',rot:Math.PI/8})}),/* 팔각 격자 단 */
+ R5V2:fz({dais:fz({sides:48,rim:'double',rot:0})}),
+ R5V3:fz({dais:fz({sides:4,rim:'step',rot:0})}),/* 네모 단 */
+ R6V2:fz({dais:fz({sides:48,rim:'band',rot:0})}),/* 원형 단 */
+ R6V3:fz({pillars:fz([PL(-9.5,-3.4,6,.55),PL(-9.5,1.6,6,.55),PL(-9.5,6.6,6,.55),PL(9.5,-8.85,6,.55),PL(9.5,-3,1.3,.55),PL(9.5,3,1.3,.55)]),dais:fz({sides:4,rim:'band',rot:0})})});/* 서·동 벽에 기둥 3개씩(동쪽 가운데·남쪽은 낮게) */
+const structCache=new Map();
+const structOf=id=>{const key=String(id||'R1');let st=structCache.get(key);if(!st){const base=STRUCT[famOf(key)]||STRUCT.R1,v=STRUCT_VAR[key];st=STRUCT[key]||(v?fz({pillars:v.pillars||base.pillars,dais:v.dais||base.dais,features:v.features||base.features}):base);structCache.set(key,st);}return st;};
 const featuresOf=id=>structOf(id).features;
 // 납품 충돌 상자에서 기둥(P01_*)만 그 방 구조의 기둥으로 바꾸고 구조물 상자를 더한다(벽·문·비석은 그대로)
 function structBoxes(id,boxes){const st=structOf(id),out=(boxes||[]).filter(b=>!/^P01/.test(String(b.name)));
@@ -219,13 +255,14 @@ const DECOR_SETS=fz({
  R5:'N shard -8.6|N chain -6|N shard -3.6|N emblem 0|N shard 4|N chain 6.5|N shard 9|W shard -6|W chain -2|W shard 2.5|W chain 4.6|W shard 8.4|W shard 10.2',
  R6:'N statue -8|N banner -5.2|N brazier -2.7|N brazier 2.7|N banner 5.2|N statue 8|W banner -6.5|W sconce -2.5|W statue 1.5|W sconce 4.3|W banner 8.3|W brazier 10.3'});
 const WALL_FACE=11.57;
-function decorOf(id){const set=DECOR_SETS[id]||DECOR_SETS.R1;return set.split('|').map(row=>{const [side,kind,u]=row.split(' '),k=DECOR_KINDS[kind],v=+u,n=side==='N';
+function decorOf(id){const set=DECOR_SETS[famOf(id)]||DECOR_SETS.R1;return set.split('|').map(row=>{const [side,kind,u]=row.split(' '),k=DECOR_KINDS[kind],v=+u,n=side==='N';
   return {kind,side,u:v,y:k.y,h:k.h,x:n?v:-(WALL_FACE-k.d/2),z:n?-(WALL_FACE-k.d/2):v,w:n?k.w:k.d,d:n?k.d:k.w,collide:false,temp:true};});}
 const cycleOf=(f,N)=>{const n=Math.floor(+N)||0;if(n<=0)return 0;return Math.floor((Math.max(1,Math.floor(+f)||1)-1)/n);};
 const bossIndexOf=(f,N)=>{const n=Math.floor(+N)||0;if(n<=0)return 0;return (Math.max(1,Math.floor(+f)||1)-1)%n;};
 // 주기 k: 체력 ×1.35^k(주기 20 부터는 ×1.15 씩), 피해 ×1.18^k
 function scaleOf(k){k=Math.max(0,Math.floor(+k)||0);return {hp:Math.pow(1.35,Math.min(k,20))*Math.pow(1.15,Math.max(0,k-20)),dmg:Math.pow(1.18,k)};}
-const atlasOf=k=>'ABC'[(Math.max(0,Math.floor(+k)||0))%3];
+const atlasOf=k=>'ABC'[(Math.max(0,Math.floor(+k)||0))%3];/* k = 변주 번호−1(60층 한 바퀴마다 — 보스 명단 주기가 아님) */
+const atlasAt=f=>atlasOf(variantOf(f)-1);
 const exactName=n=>String(n||'').replace(/^중간보스\s*·\s*/,'').replace(/\s+(후속 증원|증원|추격대)$/,'').trim();
 const baseName=n=>exactName(n).replace(/\s+\d+$/,'').trim();
 // 탑 명단: 지역(서사 순서)마다 보스·중간보스 중 3D 표가 '3d' 인 것. names: 'tag:kid' → 게임 이름, table: 'tag:kid' → '3d'|'2d'
@@ -281,9 +318,9 @@ function stoneTex(T){if(R.phTex)return R.phTex;try{const t=canvasTex(T,256,256,(
    g.strokeStyle='rgba(0,0,0,.35)';g.lineWidth=1;for(let k=0;k<7;k++){let x=rnd()*w,y=rnd()*w;g.beginPath();g.moveTo(x,y);for(let i=0;i<5;i++){x+=(rnd()-.5)*26;y+=(rnd()-.2)*20;g.lineTo(x,y);}g.stroke();}});
   t.wrapS=t.wrapT=T.RepeatWrapping;t.needsUpdate=true;R.phTex=t;return t;}catch(e){fail(e);return null;}}
 // 조각 하나의 그림 칸·방 기준 그림 좌표(임시판 상자·방 구조 조각용 — glb 조각의 skinPrep 과 같은 좌표)
-function slotPrep(T,m,slot,floor,flatUV){try{m.updateMatrix();const geo=m.geometry,pos=geo.attributes.position,nor=geo.attributes.normal;if(!pos||!nor)return;const uv=new Float32Array(pos.count*2),v=new T.Vector3(),nm=new T.Matrix3().getNormalMatrix(m.matrix),p=[0,0,0],n=[0,1,0];
-  for(let i=0;i<pos.count;i++){v.fromBufferAttribute(pos,i).applyMatrix4(m.matrix);p[0]=v.x;p[1]=v.y;p[2]=v.z;v.fromBufferAttribute(nor,i).applyMatrix3(nm).normalize();n[0]=v.x;n[1]=v.y;n[2]=v.z;const q=skinUV(slot,p,n);uv[i*2]=q[0];uv[i*2+1]=q[1];}
-  const a=new T.BufferAttribute(uv,2);m.userData.r1431Slot=slot;m.userData.r1431Floor=!!floor;m.userData.uvSkin=a;
+function slotPrep(T,m,slot,floor,flatUV){try{m.updateMatrix();const geo=m.geometry,pos=geo.attributes.position,nor=geo.attributes.normal;if(!pos||!nor)return;const uv=new Float32Array(pos.count*2),alt=slot==='north'?new Float32Array(pos.count*2):null,v=new T.Vector3(),nm=new T.Matrix3().getNormalMatrix(m.matrix),p=[0,0,0],n=[0,1,0];
+  for(let i=0;i<pos.count;i++){v.fromBufferAttribute(pos,i).applyMatrix4(m.matrix);p[0]=v.x;p[1]=v.y;p[2]=v.z;v.fromBufferAttribute(nor,i).applyMatrix3(nm).normalize();n[0]=v.x;n[1]=v.y;n[2]=v.z;const q=skinUV(slot,p,n);uv[i*2]=q[0];uv[i*2+1]=q[1];if(alt){const w=skinUV('wall',p,n);alt[i*2]=w[0];alt[i*2+1]=w[1];}}
+  const a=new T.BufferAttribute(uv,2);m.userData.r1431Slot=slot;m.userData.r1431Floor=!!floor;m.userData.uvSkin=a;if(alt)m.userData.uvSkinWall=new T.BufferAttribute(alt,2);
   if(flatUV){const b=new Float32Array(pos.count*2);for(let i=0;i<pos.count;i++){b[i*2]=flatUV[0];b[i*2+1]=flatUV[1];}m.userData.uvBase=new T.BufferAttribute(b,2);}else m.userData.uvBase=a;
   geo.setAttribute('uv',m.userData.uvBase);m.userData.matBase=m.material;}catch(e){fail(e);}}
 // 결투단 모양·테두리 조각(방 기준 좌표). sides 각형 단(32 미만일 때만 새로), rim: band 띠 · step 두 단 · teeth 띠+꼭짓점 이 · double 겹고리
@@ -373,9 +410,9 @@ function applyStruct(r){if(R.source!=='glb'||!R.glbRoot||R.r!==r)return;const id
 function rebuildPlaceholder(r){if(R.source!=='placeholder'||!R.group||R.r!==r)return;try{disposeRoomMeshes();const g=buildPlaceholder(r);retint(R.atlas);for(const o of [...g.children])R.group.add(o);}catch(e){fail(e);}}
 // ───────── 아스트라 방 그림(R2~R6) ─────────
 // glb 조각마다 방 기준 좌표로 그림 좌표를 한 번 만들어 둔다(원래 아틀라스 좌표는 uvBase 로 남긴다 — R1·실패 때 되돌림)
-function skinPrep(T,o,nm,v){try{const geo=o.geometry,pos=geo.attributes.position,nor=geo.attributes.normal;if(!pos||!nor||!geo.attributes.uv)return;const slot=skinSlot(o.name),uv=new Float32Array(pos.count*2),p=[0,0,0],n=[0,1,0];
-  for(let i=0;i<pos.count;i++){v.fromBufferAttribute(pos,i).applyMatrix4(o.matrixWorld);p[0]=v.x;p[1]=v.y;p[2]=v.z;v.fromBufferAttribute(nor,i).applyMatrix3(nm).normalize();n[0]=v.x;n[1]=v.y;n[2]=v.z;const q=skinUV(slot,p,n);uv[i*2]=q[0];uv[i*2+1]=q[1];}
-  o.userData.r1431Slot=slot;o.userData.uvBase=geo.attributes.uv;o.userData.uvSkin=new T.BufferAttribute(uv,2);}catch(e){fail(e);}}
+function skinPrep(T,o,nm,v){try{const geo=o.geometry,pos=geo.attributes.position,nor=geo.attributes.normal;if(!pos||!nor||!geo.attributes.uv)return;const slot=skinSlot(o.name),uv=new Float32Array(pos.count*2),alt=slot==='north'?new Float32Array(pos.count*2):null,p=[0,0,0],n=[0,1,0];/* alt: 북벽 부조 그림이 없는 변주 방은 북벽 판에 벽 칸을 반복한다 */
+  for(let i=0;i<pos.count;i++){v.fromBufferAttribute(pos,i).applyMatrix4(o.matrixWorld);p[0]=v.x;p[1]=v.y;p[2]=v.z;v.fromBufferAttribute(nor,i).applyMatrix3(nm).normalize();n[0]=v.x;n[1]=v.y;n[2]=v.z;const q=skinUV(slot,p,n);uv[i*2]=q[0];uv[i*2+1]=q[1];if(alt){const w=skinUV('wall',p,n);alt[i*2]=w[0];alt[i*2+1]=w[1];}}
+  o.userData.r1431Slot=slot;o.userData.uvBase=geo.attributes.uv;o.userData.uvSkin=new T.BufferAttribute(uv,2);if(alt)o.userData.uvSkinWall=new T.BufferAttribute(alt,2);}catch(e){fail(e);}}
 const SK={id:null,pending:null,failed:null,token:0,mats:null,tex:null};
 function skinDispose(){if(SK.mats)for(const k of Object.keys(SK.mats))try{SK.mats[k].dispose();}catch(_){}if(SK.tex)for(const t of SK.tex)try{t.dispose();}catch(_){}SK.mats=null;SK.tex=null;SK.id=null;}
 // 방 그림을 걷고 원래 재질·그림 좌표로(R1 로 넘어갈 때·다른 방 그림으로 바꿀 때)
@@ -386,13 +423,15 @@ function applySkin(r){if(!skinRoot()||R.r!==r)return;const room=roomOf(S?S.floor
  if(SK.id===want&&!SK.pending){skinTint();return;}if(want&&(SK.pending===want||SK.failed===want))return;
  skinClear();if(!want)return;const T=r.T,token=SK.token,root=skinRoot();SK.pending=want;
  const one=u=>new Promise((res,rej)=>{try{new T.TextureLoader().load(u,res,undefined,()=>rej(Error('방 그림 읽기 실패 '+u)));}catch(e){rej(e);}});
- Promise.allSettled(SKIN_SLOTS.map(k=>one(urls[k]))).then(rs=>{const texs=rs.filter(q=>q.status==='fulfilled').map(q=>q.value),drop=()=>{for(const t of texs)try{t.dispose();}catch(_){}};
+ const slots=SKIN_SLOTS.filter(k=>typeof urls[k]==='string');
+ Promise.allSettled(slots.map(k=>one(urls[k]))).then(rs=>{const texs=rs.filter(q=>q.status==='fulfilled').map(q=>q.value),drop=()=>{for(const t of texs)try{t.dispose();}catch(_){}};
   if(token!==SK.token||R.r!==r||skinRoot()!==root||roomOf(S?S.floor:1).id!==want){drop();return;}
-  SK.pending=null;if(texs.length!==SKIN_SLOTS.length){/* 한 장이라도 못 읽음 → 전부 버리고 임시 색조판 그대로 */drop();SK.failed=want;stats.skinFail=(stats.skinFail||0)+1;return;}
+  SK.pending=null;if(texs.length!==slots.length){/* 한 장이라도 못 읽음 → 전부 버리고 임시 색조판 그대로 */drop();SK.failed=want;stats.skinFail=(stats.skinFail||0)+1;return;}
   let aniso=1;try{aniso=Math.min(4,r.renderer.capabilities.getMaxAnisotropy()||1);}catch(_){}
-  const M={};SKIN_SLOTS.forEach((k,i)=>{const t=texs[i];t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=aniso;t.needsUpdate=true;
+  const M={};slots.forEach((k,i)=>{const t=texs[i];if(k==='dais'&&room.daisOnce){t.repeat.set(.5,.5);t.offset.set(.5,.5);}else if(k==='floor'&&room.floorM>4)t.repeat.set(4/room.floorM,4/room.floorM);/* 가운데 무늬 한 장을 지름 12 m 단 전체에 한 번 */t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=aniso;t.needsUpdate=true;
    const m=new T.MeshBasicMaterial({map:t,vertexColors:true,side:T.DoubleSide});if(k==='floor'||k==='dais'){m.transparent=true;m.opacity=1;m.depthWrite=true;}m.userData.r1431=true;m.userData.r1431Skin=want;M[k]=m;});
-  root.traverse(o=>{if(!o.isMesh||!o.userData.r1431Slot||!o.userData.uvSkin)return;const k=o.userData.r1431Floor&&o.userData.r1431Slot!=='dais'?'floor':o.userData.r1431Slot;o.material=M[k];o.geometry.setAttribute('uv',o.userData.uvSkin);});
+  const northAlt=!M.north&&!!M.wall;if(northAlt){const m=new T.MeshBasicMaterial({map:M.wall.map,vertexColors:true,side:T.DoubleSide});m.userData.r1431=true;m.userData.r1431Skin=want;M.north=m;}/* 북벽 부조 그림이 없으면 벽 칸을 북벽 판에 반복(밝기 배율만 따로) */
+  root.traverse(o=>{if(!o.isMesh||!o.userData.r1431Slot||!o.userData.uvSkin)return;const k=o.userData.r1431Floor&&o.userData.r1431Slot!=='dais'?'floor':o.userData.r1431Slot;o.material=M[k];o.geometry.setAttribute('uv',northAlt&&k==='north'&&o.userData.uvSkinWall?o.userData.uvSkinWall:o.userData.uvSkin);});
   SK.mats=M;SK.tex=texs;SK.id=want;skinTint();}).catch(fail);}
 function applyAtlasGlb(r){if(R.source!=='glb'||!R.glbBase)return;const T=r.T,want=R.atlas,st=assetState;tintGlb();
  if(want==='A'||!st||typeof st.urls.atlas!=='function'){setGlbMap(R.glbBase);if(R.glbAtlas){R.glbAtlas.dispose();R.glbAtlas=null;}return;}
@@ -400,11 +439,11 @@ function applyAtlasGlb(r){if(R.source!=='glb'||!R.glbBase)return;const T=r.T,wan
   const old=R.glbAtlas;R.glbAtlas=tex;setGlbMap(tex);if(old)old.dispose();},undefined,()=>{setGlbMap(R.glbBase);/* 변주 그림을 못 읽으면 바탕(A) 그대로 */});}
 function disposeRoomMeshes(){SK.token++;SK.pending=null;SK.failed=null;skinDispose();if(!R.group)return;const kids=[...R.group.children];for(const o of kids){if(o===R.extra)continue;/* 빛·꾸밈은 방 그림이 바뀌어도 남는다(dropExtras 가 치움) */R.group.remove(o);releaseTree(o);}if(R.mats){for(const k of Object.keys(R.mats))try{R.mats[k].dispose();}catch(_){}}R.mats=null;R.leaves=[];R.stele=null;R.glbRoot=null;R.structMeshes=[];R.structHidden=[];R.structId=null;if(R.glbBase){try{R.glbBase.dispose();}catch(_){}R.glbBase=null;}if(R.glbAtlas){try{R.glbAtlas.dispose();}catch(_){}R.glbAtlas=null;}}
 function ensureRoom(r){if(R.r===r&&R.group&&R.group.parent===r.scene)return;if(R.group)dropRoom();
- R.r=r;R.glbTried=false;R.atlas=atlasOf(S?S.cycle:0);R.theme=roomOf(S?S.floor:1).id;const g=buildPlaceholder(r);retint(R.atlas);const c=stage.exploration.towerR1431.centre;g.position.set(c.x,0,c.y);R.group=g;r.scene.add(g);R.doorAngle=0;loadGlb(r);if(!assetState||!assetState.glb)applySkin(r);}
+ R.r=r;R.glbTried=false;R.atlas=atlasAt(S?S.floor:1);R.theme=roomOf(S?S.floor:1).id;const g=buildPlaceholder(r);retint(R.atlas);const c=stage.exploration.towerR1431.centre;g.position.set(c.x,0,c.y);R.group=g;r.scene.add(g);R.doorAngle=0;loadGlb(r);if(!assetState||!assetState.glb)applySkin(r);}
 function dropRoom(){try{dropExtras();if(R.group){R.group.removeFromParent();disposeRoomMeshes();}if(R.steleTex){R.steleTex.dispose();R.steleTex=null;}if(R.phTex){R.phTex.dispose();R.phTex=null;}}catch(e){fail(e);}R.group=null;R.r=null;R.source='none';R.meshes=0;R.swapped=0;}
 function placeRoom(){if(!R.group||!stage)return;const t=stage.exploration.towerR1431,c=t.centre;if(R.group.position.x!==c.x||R.group.position.z!==c.y)R.group.position.set(c.x,0,c.y);
  const text=String(S?S.floor:1);if(text!==R.steleText)steleDraw(text);
- const at=atlasOf(S?S.cycle:0),th=roomOf(S?S.floor:1).id;if(at!==R.atlas||th!==R.theme){const sw=at!==R.atlas;if(th!==R.theme)SK.failed=null;const thSw=th!==R.theme;R.theme=th;if(R.source==='glb'){R.atlas=at;if(sw)applyAtlasGlb(R.r);else tintGlb();applyStruct(R.r);applySkin(R.r);}else{R.atlas=at;if(thSw)rebuildPlaceholder(R.r);else retint(at);applySkin(R.r);}}
+ const at=atlasAt(S?S.floor:1),th=roomOf(S?S.floor:1).id;if(at!==R.atlas||th!==R.theme){const sw=at!==R.atlas;if(th!==R.theme)SK.failed=null;const thSw=th!==R.theme;R.theme=th;if(R.source==='glb'){R.atlas=at;if(sw)applyAtlasGlb(R.r);else tintGlb();applyStruct(R.r);applySkin(R.r);}else{R.atlas=at;if(thSw)rebuildPlaceholder(R.r);else retint(at);applySkin(R.r);}}
  if(R.extraKey!==extraKeyNow())buildExtras();
  // 봉인문: 열리면 문짝이 방 안쪽(남)으로 105° 돌아간다(문 뒤 계단과 겹치지 않고 카메라에서 열린 것이 보인다)
  R.doorTarget=t.doorOpen?1.83:0;if(R.doorAngle!==R.doorTarget){const d=R.doorTarget-R.doorAngle,stp=.07;R.doorAngle=Math.abs(d)<=stp?R.doorTarget:R.doorAngle+Math.sign(d)*stp;for(const q of R.leaves)q.rotation.y=(q.userData.hinge||1)*R.doorAngle;}
@@ -432,12 +471,14 @@ const floorTex=(T,seed)=>canvasTex(T,1024,1024,(g,w)=>{const rnd=rng(seed),m=w/2
 // 먹 번짐: 가운데는 맑고 벽 쪽으로 갈수록 짙어진다(+ 얼룩 몇 점) → 방 가운데는 밝게, 가장자리만 어둡게 남는다
 const inkTex=(T,seed)=>canvasTex(T,256,256,(g,w)=>{const rnd=rng(seed^0x9e37),c=w/2;g.clearRect(0,0,w,w);const q=g.createRadialGradient(c,c,c*.56,c,c,c*1.38);q.addColorStop(0,'rgba(255,255,255,0)');q.addColorStop(.5,'rgba(255,255,255,.5)');q.addColorStop(1,'rgba(255,255,255,1)');g.fillStyle=q;g.fillRect(0,0,w,w);
  for(let k=0;k<14;k++){const a=rnd()*Math.PI*2,r=(.76+rnd()*.2)*c,x=c+Math.cos(a)*r,y=c+Math.sin(a)*r,s=(.06+rnd()*.1)*w,b=g.createRadialGradient(x,y,0,x,y,s);b.addColorStop(0,'rgba(255,255,255,.55)');b.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=b;g.fillRect(x-s,y-s,2*s,2*s);}});
-const extraKeyNow=()=>R.theme+'|'+R.atlas+'|'+R.source;
+// 꾸밈·빛의 차림 글자: 방 그림(아스트라)이 붙은 방은 늘 A 차림 — B·C 차림(붉은 금·낮은 빛)은 Dots 아틀라스 B·C·임시판 색에 맞춘 것이라 그 대체판에서만 쓴다
+const styleNow=()=>SK.id&&SK.id===R.theme?'A':R.atlas;
+const extraKeyNow=()=>R.theme+'|'+styleNow()+'|'+R.source;
 function dropExtras(){try{if(R.extra){R.extra.removeFromParent();releaseTree(R.extra);}}catch(e){fail(e);}R.extra=null;R.extraKey='';R.doorFx=null;R.doorMats=[];R.flick=[];R.decorN=0;R.decorKinds=[];R.glow=0;R.featN=0;}
 // 문 자리(방 기준 z): Dots 방은 납품 배치도의 D02, 임시판은 북벽 가운데
 function doorZ(){const ps=R.source==='glb'&&assetState&&assetState.layout&&assetState.layout.assembled&&assetState.layout.assembled.portals;if(Array.isArray(ps))for(const q of ps)if(q&&/D02/.test(String(q.id))&&Array.isArray(q.translation)&&fin(+q.translation[2]))return +q.translation[2];return -(SPEC.size/2-SPEC.wallT/2);}
 const THEME_FX=fz({R1:fz({flame:[1,.66,.26],cloth:0x5a2026,metal:0x8a90a0}),R2:fz({flame:[.72,.95,1],cloth:0x2c4a4c,metal:0x9fb4b6}),R3:fz({flame:[1,.7,.3],cloth:0x7a2a22,metal:0xb08a48}),R4:fz({flame:[1,.5,.34],cloth:0x4a2c28,metal:0x8c6a5a}),R5:fz({flame:[.78,.66,1],cloth:0x3a2c5a,metal:0x9a8cc0}),R6:fz({flame:[1,.86,.6],cloth:0xd8d2c4,metal:0x2a2a30})});
-function buildExtras(){const r=R.r;if(!r||!R.group)return;dropExtras();try{const T=r.T,at=R.atlas,th=R.theme,fxc=THEME_FX[th]||THEME_FX.R1,seed=(+th.slice(1)||1)*7919,g=new T.Group();g.name='r1431-tower-extra';g.userData.r1431='room-extra';g.userData.r1055Skip=true;g.userData.tempR1431=true;
+function buildExtras(){const r=R.r;if(!r||!R.group)return;dropExtras();try{const T=r.T,at=styleNow(),th=R.theme,fam=famOf(th),fxc=THEME_FX[fam]||THEME_FX.R1,seed=(+fam.slice(1)||1)*7919+(roomOf(S?S.floor:1).variant-1)*104729,g=new T.Group();g.name='r1431-tower-extra';g.userData.r1431='room-extra';g.userData.r1055Skip=true;g.userData.tempR1431=true;
  const glow=glowTex(T),col=columnTex(T),lines=floorTex(T,seed),ink=inkTex(T,seed),C=h=>new T.Color(h),base=ATLAS_TINT[at]||ATLAS_TINT.A,trim=ATLAS_TRIM[at]||ATLAS_TRIM.A,ph=PH_GAIN[at]||PH_GAIN.A;
  const basic=o=>{const m=new T.MeshBasicMaterial(o);m.userData.r1431=true;return m;};
  const put=(parent,geo,mat,role,layer,order,name,kind)=>{const m=new T.Mesh(geo,mat);m.name='r1431:'+name;mark(m,role);m.userData.tempR1431=true;if(kind)m.userData.decorKind=kind;m.layers.set(layer);m.renderOrder=order;parent.add(m);return m;};
@@ -550,8 +591,8 @@ const heroFacing=()=>{const p=G(()=>player,null);if(!p)return NaN;if(fin(p.attac
 function track(o,t){if(!o||!fin(o.x)||!fin(o.y))return null;const id=String(o.id);let tr=FX.tracks.get(id);if(!tr){tr={x:o.x,y:o.y,vx:0,vy:0,hist:[],seen:FX.frame,at:t};FX.tracks.set(id,tr);return tr;}
  if(tr.seen!==FX.frame){const dx=o.x-tr.x,dy=o.y-tr.y;if(Math.hypot(dx,dy)>1e-5){tr.vx=dx;tr.vy=dy;if(!tr.hist.length||Math.hypot(tr.hist[0].x-tr.x,tr.hist[0].y-tr.y)>.18){tr.hist.unshift({x:tr.x,y:tr.y});if(tr.hist.length>TRAIL_N)tr.hist.length=TRAIL_N;}}tr.x=o.x;tr.y=o.y;tr.seen=FX.frame;tr.at=t;}return tr;}
 function frameBegin(r,commands){FX.list.length=0;FX.collecting=FX.on;FX.frame++;let fb=Infinity;for(const c of commands||[])if(c&&c.spatialRole==='body'&&fin(c.order)&&c.order<fb)fb=c.order;FX.firstBody=fb;}
-function take(c){const cls=classify(c);if(!cls)return null;FX.list.push(c);return cls;}
-function frameEnd(r){FX.collecting=false;const t=now(),low=!!G(()=>settings.lowFx,false);const mainOf=new Map();
+function take(c){if(sfxTake(c))return 'sheet';const cls=classify(c);if(!cls)return null;FX.list.push(c);return cls;}
+function frameEnd(r){FX.collecting=false;try{sfxTick(r);}catch(e){fail(e);}const t=now(),low=!!G(()=>settings.lowFx,false);const mainOf=new Map();
  for(const c of FX.list){try{const cls=classify(c),key=String(c.key);syncOne(r,c,cls,key,1,t);
    if(cls==='projectile'&&!low){const id=String(c.owner.id),a=Math.abs((c.points[1][0]-c.points[0][0])*(c.points[3][1]-c.points[0][1]));const cur=mainOf.get(id);if(!cur||a>cur.a)mainOf.set(id,{a,c});}}catch(e){fail(e);}}
  // 꼬리: 투사체마다 가장 큰 그림 한 장을 지나온 자리에 옅게(같은 시트, 최대 24발)
@@ -562,6 +603,140 @@ function frameEnd(r){FX.collecting=false;const t=now(),low=!!G(()=>settings.lowF
  let live=0,trail=0;for(const row of [...FX.rows.values()]){if(row.seen!==FX.frame&&!row.qa)dropRow(row);else{live++;if(row.trail)trail++;}}FX.st.live=live;FX.st.trail=trail;
  if(FX.tracks.size>64)for(const [id,tr] of FX.tracks)if(FX.frame-tr.seen>120)FX.tracks.delete(id);}
 function clearFx(){for(const row of [...FX.rows.values()])dropRow(row);FX.tracks.clear();FX.list.length=0;FX.collecting=false;FX.st.live=0;FX.st.trail=0;}
+// ───────── 전투 이펙트 시트(아스트라 SW-ASTRA4 ④ E01~E18, 탑 보스방 전용) ─────────
+//  칸 256×256, 위→아래·왼→오른 순. E08·E09 6열×4행 24프레임, 나머지 4열×4행 16프레임. 진행 판은 그림 오른쪽이 진행 방향.
+//  쓰임(적용 안내): 진행 판 E01·E04·E13~E18 / 바닥 판 E02·E03·E11·E12 / 빌보드 E05~E10. E04·E06 은 반복 재생.
+//  역할(role)이 알파 규칙(R1369)을 정한다: hazard 0.7(그 안에 선 캐릭터 자리만 0.3) · hit 첫 0.1초 0.6 → 0.25 · bg 0.35 이하·캐릭터 뒤 · air 기본값, 캐릭터를 40% 넘게 가리면 0.3.
+//  시트를 못 읽으면 그 이펙트만 건너뛰고(엔진 그림을 가리지 않음) 엔진·임시판 그대로. 2D 지역은 건드리지 않는다(here() 안에서만 돈다).
+const SFX_URL=id=>'assets/r1431/SW-ASTRA4_'+id+'.webp';
+const SFX_DEF=fz({
+ E01:fz({name:'boss-swing-arc',use:'shot',role:'air',n:16,cols:4,dur:.42,size:3.2,base:.85,why:'보스 근접 공격 시작(휘두름 호)'}),
+ E02:fz({name:'boss-slam-impact',use:'ground',role:'hazard',n:16,cols:4,dur:.6,size:3.4,why:'보스 패턴 착탄 자리(바닥)'}),
+ E03:fz({name:'boss-warning-ring',use:'ground',role:'hazard',n:16,cols:4,dur:0,size:3.4,why:'보스 패턴 예고 중 보스 발밑 고리(보스 예고 — 바닥 예고 예외)'}),
+ E04:fz({name:'black-thread-spike',use:'shot',role:'air',n:16,cols:4,loop:true,fps:20,size:1.9,base:.95,why:'줄(line) 모양 패턴의 비행체'}),
+ E05:fz({name:'projectile-burst',use:'air',role:'hit',n:16,cols:4,dur:.42,start:5,size:4,add:true,rim:true,why:'보스 비행체가 닿은 순간 파열(적중) — 먹색이라 어두운 바닥에서 흐림: 앞의 작은 점 5칸을 건너뛰어 첫 0.1초(알파 0.6)에 퍼지는 파열이 보이게, 4 m, 밝은 테두리 판 + 가산 판'}),
+ E06:fz({name:'brand-mark',use:'air',role:'air',n:16,cols:4,loop:true,fps:12,size:1.2,base:.9,why:'엔진 저주 낙인(enemy-curse-brand) 자리 — 맥동 반복'}),
+ E07:fz({name:'boss-split-clone',use:'air',role:'bg',n:16,cols:4,dur:1,size:3.4,base:.35,why:'보스 위상 전환(분신) — 보스 뒤'}),
+ E08:fz({name:'boss-fade-ash',use:'air',role:'air',n:24,cols:6,dur:1.5,size:3.4,base:.9,why:'보스 처치 — 재로 흩어짐'}),
+ E09:fz({name:'seal-door-mist',use:'air',role:'air',n:24,cols:6,dur:1.8,size:3.2,base:.85,why:'봉인문 열림 안개'}),
+ E10:fz({name:'floor-clear-pillar',use:'air',role:'air',n:16,cols:4,dur:1.3,size:4.2,base:.9,why:'층 클리어 빛기둥(결투단 가운데)'}),
+ E11:fz({name:'enrage-pulse',use:'ground',role:'bg',n:16,cols:4,dur:.9,size:5,base:.35,why:'보스 위상 전환·격노 맥동(바닥, 캐릭터 뒤)'}),
+ E12:fz({name:'resonance-purify',use:'ground',role:'bg',n:16,cols:4,dur:1.1,size:3,base:.35,why:'층 클리어 때 영웅 발밑 정화'}),
+ E13:fz({name:'root-ember-thorn',use:'shot',role:'air',n:16,cols:4,loop:true,fps:20,size:1.9,base:.95,why:'R1 정원·지옥문 보스 비행체'}),
+ E14:fz({name:'syringe-needle-volley',use:'shot',role:'air',n:16,cols:4,loop:true,fps:20,size:1.9,base:.95,why:'R2 격리병동 보스 비행체'}),
+ E15:fz({name:'chandelier-shard',use:'shot',role:'air',n:16,cols:4,loop:true,fps:20,size:1.9,base:.95,why:'R3 7대죄 호텔 보스 비행체'}),
+ E16:fz({name:'cog-disc',use:'shot',role:'air',n:16,cols:4,loop:true,fps:20,size:1.7,base:.95,why:'R4 기계 회랑 보스 비행체'}),
+ E17:fz({name:'mirror-glass-shard',use:'shot',role:'air',n:16,cols:4,loop:true,fps:20,size:1.9,base:.95,why:'R5 사몽 보스 비행체'}),
+ E18:fz({name:'nerve-whip-tip',use:'shot',role:'air',n:16,cols:4,loop:true,fps:20,size:1.9,base:.95,why:'R6 교단 보스 비행체'})});
+const SFX_SHOT=fz({R1:'E13',R2:'E14',R3:'E15',R4:'E16',R5:'E17',R6:'E18'});
+const SFX_TRAIL=fz([.28,.16]),SFX_HOLE=fz({k:.3/.7,hero:.55}),SFX_BODY=fz({cap:.3,over:.4});
+// 프레임 번호: 한 번 재생(dur)·반복(fps)·진행 비율(p, 0~1) 중 하나
+function sfxFrame(def,age,p){const n=def.n,s0=def.start|0;if(fin(p))return Math.max(0,Math.min(n-1,Math.floor(p*n)));if(def.loop)return ((Math.floor(Math.max(0,age)*def.fps)%n)+n)%n;if(!(def.dur>0))return s0;return Math.max(s0,Math.min(n-1,s0+Math.floor(age/def.dur*(n-s0))));}
+// 프레임 칸의 uv([좌상,우상,우하,좌하], 텍스처 flipY)
+function sfxUV(def,f){const cols=def.cols,rows=Math.ceil(def.n/cols),c=f%cols,r=Math.floor(f/cols),u0=c/cols,u1=(c+1)/cols,v0=1-r/rows,v1=1-(r+1)/rows;return [[u0,v0],[u1,v0],[u1,v1],[u0,v1]];}
+// 알파(R1369): overlap = 캐릭터 가림 비율(캐릭터 화면 상자 중 이 판이 덮는 몫)
+function sfxAlpha(role,age,overlap,base){let a;if(role==='hazard')a=.7;else if(role==='hit')a=age<.1?.6:.25;else if(role==='bg')a=Math.min(.35,fin(base)?base:.35);else a=Math.min(1,fin(base)?base:.9);
+ if((role==='air'||role==='hit'&&age>=.1)&&overlap>SFX_BODY.over)a=Math.min(a,SFX_BODY.cap);return a;}
+// 비행 패턴의 시트: 줄 모양은 E04(검은 실 가시), 나머지는 그 방 계열 그림
+const sfxShotOf=(fam,shape)=>shape==='line'?'E04':(SFX_SHOT[fam]||'E04');
+const SFX={hzSt:new Map(),tex:new Map(),r:null,sprites:new Map(),flight:new Map(),brand:new Map(),hz:new Map(),boss:null,phase:null,door:false,theme:null,frame:0,
+ st:{spawned:{},hidden:0,live:0,loaded:[],failed:[],shots:0,impacts:0,trail:0,capped:0}};
+function sfxTex(id){const e=SFX.tex.get(id);return e&&e.tex?e.tex:null;}
+function sfxLoad(r,ids){const T=r.T;for(const id of ids){if(SFX.tex.has(id)||!SFX_DEF[id])continue;const e={tex:null,failed:false};SFX.tex.set(id,e);
+  try{new T.TextureLoader().load(SFX_URL(id),t=>{if(SFX.r!==r||SFX.tex.get(id)!==e){t.dispose();return;}t.colorSpace=T.SRGBColorSpace;t.needsUpdate=true;e.tex=t;if(SFX_DEF[id].rim)try{e.rim=sfxRimTex(T,t.image);}catch(err){fail(err);}SFX.st.loaded.push(id);},undefined,()=>{e.failed=true;SFX.st.failed.push(id);});}catch(err){e.failed=true;fail(err);}}}
+// 밝은 테두리 판(E05): 시트 알파를 넓히고 번지게 해 옅은 상아색으로 칠한 판을 가산으로 먹색 파열 밑에 깐다(화면 밖 캔버스, 한 번만 만듦)
+function sfxRimTex(T,img){const W=img.width,H=img.height,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');if(!g)return null;
+ /* 칸 256 px 이 화면에서 약 140 px 로 줄어드니 테두리는 칸 기준 8 px 남짓(화면 4 px 안팎)으로 넓히고 흐리게 번지게 — 칸 가장자리는 비어 있어 옆 칸으로 넘지 않는다 */
+ try{g.filter='blur(3px)';}catch(_){}for(let k=0;k<16;k++){const a=k/16*Math.PI*2;g.drawImage(img,Math.round(Math.cos(a)*8),Math.round(Math.sin(a)*8));}try{g.filter='none';}catch(_){}
+ g.globalCompositeOperation='source-in';g.fillStyle='#f6ead2';g.fillRect(0,0,W,H);g.globalCompositeOperation='destination-out';g.globalAlpha=.6;g.drawImage(img,0,0);g.globalAlpha=1;
+ const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.needsUpdate=true;return t;}
+function sfxEnsure(r){if(SFX.r!==r){sfxClear(true);SFX.r=r;}const fam=famOf(R.theme||'R1'),shot=SFX_SHOT[fam];
+ if(SFX.theme!==shot){for(const id of Object.values(SFX_SHOT))if(id!==shot&&SFX.tex.has(id)){const e=SFX.tex.get(id);for(const sp of [...SFX.sprites.values()])if(sp.id===id)sfxDrop(sp);if(e.tex)e.tex.dispose();if(e.rim)e.rim.dispose();SFX.tex.delete(id);}SFX.theme=shot;}
+ sfxLoad(r,['E01','E02','E03','E04','E05','E06','E07','E08','E09','E10','E11','E12',shot]);}
+function sfxMat(T,def,tex,add){const m=new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,depthTest:true,side:T.DoubleSide,toneMapped:false,opacity:0});if(add)m.blending=T.AdditiveBlending;
+ if(def.role==='hazard'){const H=[new T.Vector4(),new T.Vector4(),new T.Vector4()];m.userData.holes=H;m.userData.holeK={value:SFX_HOLE.k};
+  m.onBeforeCompile=sh=>{sh.uniforms.uHoles={value:H};sh.uniforms.uHoleK=m.userData.holeK;
+   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vR1431W;').replace('#include <project_vertex>','#include <project_vertex>\nvR1431W=(modelMatrix*vec4(transformed,1.0)).xyz;');
+   sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vR1431W;uniform vec4 uHoles[3];uniform float uHoleK;').replace('#include <dithering_fragment>','#include <dithering_fragment>\nfor(int i=0;i<3;i++){vec4 Hh=uHoles[i];if(Hh.w>0.5&&distance(vR1431W.xz,Hh.xy)<Hh.z)gl_FragColor.a*=uHoleK;}');};
+  m.customProgramCacheKey=()=>'r1431-sfx-holes';}
+ m.userData.r1431=true;return m;}
+function sfxMesh(r,def,tex,add){const T=r.T,geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(new Float32Array(12),3));geo.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(8),2));geo.setIndex([0,1,2,0,2,3]);
+ const m=new T.Mesh(geo,sfxMat(T,def,tex,add));mark(m,'fx');m.layers.set(HOST_LAYER);m.name='r1431-sfx';r.scene.add(m);return m;}
+// 판 하나 만들기(시트가 아직 없으면 null — 부른 쪽은 엔진 그림을 그대로 둔다)
+function sfxSpawn(r,key,id,o){const def=SFX_DEF[id],tex=sfxTex(id);if(!def||!tex)return null;let sp=SFX.sprites.get(key);if(sp&&sp.id!==id){sfxDrop(sp);sp=null;}
+ if(!sp){sp={key,id,def,t0:now(),mesh:sfxMesh(r,def,tex,false),glow:def.add?sfxMesh(r,def,tex,true):null,rim:def.rim&&SFX.tex.get(id).rim?sfxMesh(r,def,SFX.tex.get(id).rim,true):null,persist:false,seen:SFX.frame};sp.mesh.name='r1431-sfx:'+id;if(sp.glow)sp.glow.name='r1431-sfx:'+id+':glow';SFX.sprites.set(key,sp);SFX.st.spawned[id]=(SFX.st.spawned[id]||0)+1;}
+ Object.assign(sp,o||{});sp.seen=SFX.frame;return sp;}
+function sfxDrop(sp){for(const m of [sp.mesh,sp.glow,sp.rim])if(m)try{m.removeFromParent();m.geometry.dispose();m.material.dispose();}catch(e){fail(e);}SFX.sprites.delete(sp.key);}
+function sfxClear(all){for(const sp of [...SFX.sprites.values()])sfxDrop(sp);SFX.flight.clear();SFX.brand.clear();SFX.hz.clear();SFX.hzSt.clear();SFX.boss=null;SFX.phase=null;SFX.door=false;
+ if(all){for(const e of SFX.tex.values()){if(e.tex)try{e.tex.dispose();}catch(_){}if(e.rim)try{e.rim.dispose();}catch(_){}}SFX.tex.clear();SFX.theme=null;SFX.r=null;}}
+// 엔진 그림 가로채기(CommandScene 의 '보이는가' 안): 시트가 준비된 것만 숨기고 기억한다
+function sfxTake(c){if(!c||c.kind!=='image'||!c.owner||!Array.isArray(c.points)||c.points.length!==4||!SFX.r)return false;const o=c.owner;
+ if(o.kind==='hazard'&&o.groundAligned!==true&&/^hazard:/.test(String(o.id))){const hid=String(o.id).slice(7),h=SFX.hz.get(hid);if(!h)return false;const st=h.row150&&h.row150.stage;
+  if(st==='flight'){const id=sfxShotOf(famOf(R.theme||'R1'),h.storyPattern5&&h.storyPattern5.shape);if(!sfxTex(id))return false;const a=Math.abs((c.points[1][0]-c.points[0][0])*(c.points[3][1]-c.points[0][1]))+Math.abs((c.points[1][1]-c.points[0][1])*(c.points[3][0]-c.points[0][0]));const cur=SFX.flight.get(hid);if(!cur||a>cur.a)SFX.flight.set(hid,{c,a,id,h});SFX.st.hidden++;return true;}
+  if(st==='impact'&&sfxTex('E05')){SFX.st.hidden++;return true;}return false;}
+ if(o.kind==='effect'&&/enemy-curse-brand\.webp/.test(String(c.sourcePath||''))&&sfxTex('E06')){SFX.brand.set(String(c.key),c);SFX.st.hidden++;return true;}
+ return false;}
+// 화면 상자(CSS px 아님, 엔진 투영 px)
+function sfxRect(r,pts){const P=r.projection,T=r.T,v=new T.Vector3();let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;for(const p of pts){v.set(p[0],p[1],p[2]).project(r.camera);const x=(v.x+1)*P.width/2,y=(1-v.y)*P.height/2;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}return {x0,y0,x1,y1};}
+function sfxChars(r){const out=[],cam=r.camera,T=r.T,right=new T.Vector3(1,0,0).applyQuaternion(cam.quaternion);
+ const box=(x,y,h,w)=>{const pts=[];for(const s of [-1,1])for(const yy of [0,h])pts.push([x+right.x*w/2*s,yy,y+right.z*w/2*s]);return sfxRect(r,pts);};
+ const px=G(()=>player.x,NaN),py=G(()=>player.y,NaN);if(fin(px)&&fin(py))out.push({who:'hero',x:px,y:py,r:SFX_HOLE.hero,rect:box(px,py,1.8,.8)});
+ const b=S&&S.boss;if(b&&b.hp>0&&fin(b.x)&&fin(b.y)){const h=S.big?3.4:2.4,rr=Math.max(.6,+b.radius||.8);out.push({who:'boss',x:b.x,y:b.y,r:rr,rect:box(b.x,b.y,h,Math.max(1,rr*1.6))});}return out;}
+function sfxOverlap(a,chars){let m=0;for(const c of chars){const b=c.rect,w=Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0),h=Math.min(a.y1,b.y1)-Math.max(a.y0,b.y0);if(w>0&&h>0){const ar=(b.x1-b.x0)*(b.y1-b.y0);if(ar>0)m=Math.max(m,w*h/ar);}}return m;}
+// 판 놓기: 빌보드(air·shot)는 카메라를 보고, shot 은 카메라에 비친 진행 방향으로 돌린다. 바닥(ground)은 눕힌다.
+function sfxPlace(r,sp,chars,t){const def=sp.def,T=r.T,cam=r.camera,age=t-sp.t0,f=sfxFrame(def,age,sp.p),uv=sfxUV(def,f),s=sp.size||def.size,hs=s/2;let world;
+ for(const m of [sp.mesh,sp.glow,sp.rim]){if(!m)continue;const g=m.geometry,pa=g.attributes.position,ua=g.attributes.uv;
+  if(def.use==='ground'){m.position.set(sp.x,GROUND_Y+.012+(def.role==='hazard'?.004:0),sp.y);m.quaternion.identity();const ca=Math.cos(sp.rot||0),sa=Math.sin(sp.rot||0),q=[[-hs,-hs],[hs,-hs],[hs,hs],[-hs,hs]];for(let i=0;i<4;i++){const a=q[i][0],b=q[i][1];pa.setXYZ(i,a*ca-b*sa,0,a*sa+b*ca);}}
+  else{m.position.set(sp.x,sp.h||1,sp.y);m.quaternion.copy(cam.quaternion);if(sp.roll){sp.q=sp.q||new T.Quaternion();sp.ax=sp.ax||new T.Vector3(0,0,1);m.quaternion.multiply(sp.q.setFromAxisAngle(sp.ax,-sp.roll));}
+   const d=new T.Vector3(0,0,1).applyQuaternion(cam.quaternion);m.position.addScaledVector(d,def.role==='bg'?-AIR_BIAS:AIR_BIAS*.8);const q=[[-hs,hs],[hs,hs],[hs,-hs],[-hs,-hs]];for(let i=0;i<4;i++)pa.setXYZ(i,q[i][0],q[i][1],0);}
+  for(let i=0;i<4;i++)ua.setXY(i,uv[i][0],uv[i][1]);pa.needsUpdate=ua.needsUpdate=true;m.updateMatrixWorld(true);}
+ const m=sp.mesh,pa=m.geometry.attributes.position,v=new T.Vector3(),pts=[];for(let i=0;i<4;i++){v.set(pa.getX(i),pa.getY(i),pa.getZ(i)).applyMatrix4(m.matrixWorld);pts.push([v.x,v.y,v.z]);}
+ const rect=sfxRect(r,pts),ov=def.use==='ground'?0:sfxOverlap(rect,chars),fade=fadeAt(r,sp.x,def.use==='ground'?GROUND_Y:(sp.h||1),sp.y),a=sfxAlpha(def.role,age,ov,def.base)*(fin(sp.mul)?sp.mul:1)*fade*(sp.fadeOut?Math.max(0,1-age/sp.fadeOut):1);
+ if(ov>SFX_BODY.over&&def.role!=='hazard')SFX.st.capped++;
+ m.material.opacity=a;m.visible=a>.004;m.renderOrder=def.role==='bg'?-2:def.use==='ground'?-1:950;if(sp.glow){sp.glow.material.opacity=a*.8;sp.glow.visible=m.visible;sp.glow.renderOrder=951;}if(sp.rim){sp.rim.material.opacity=a;sp.rim.visible=m.visible;sp.rim.renderOrder=949;}
+ if(m.material.userData.holes){const H=m.material.userData.holes;for(let i=0;i<3;i++){const c=chars[i];if(c)H[i].set(c.x,c.y,c.r,1);else H[i].set(0,0,0,0);}}
+ sp.last={frame:f,alpha:a,overlap:ov,rect,fade,age};world=pts;return world;}
+const sfxBoss=()=>S&&S.boss||null;
+function sfxEvents(r,t){const b=sfxBoss(),P=r.projection,fam=famOf(R.theme||'R1');
+ // ① 보스 패턴(story-pattern): 예고 = 보스 발밑 E03(예고 비율로 프레임), 비행 = 진행 판(E13~E18·E04)+꼬리, 착탄 = E05 파열 + E02 바닥
+ const live=new Set();for(const h of G(()=>hazards,[])||[]){if(!h||h.type!=='story-pattern'||!/^r1431:/.test(String(h.owner||'')))continue;const id=String(h.id);live.add(id);const st=h.row150&&h.row150.stage,prev=SFX.hz.get(id);
+  const was=prev?SFX.hzSt.get(id):null;SFX.hz.set(id,h);SFX.hzSt.set(id,st);
+  if(st==='warning'&&b&&b.hp>0){const p=fin(h.age)&&fin(h.warning)&&h.warning>0?Math.min(1,h.age/h.warning):0;sfxSpawn(r,'w:'+id,'E03',{x:b.x,y:b.y,p,persist:true,size:Math.max(SFX_DEF.E03.size,(+b.radius||.8)*3.2),rot:0});}
+  if(was!==st&&(st==='impact'||st==='active'||st==='recovery')&&was&&was!=='impact'){const sz=Math.max(2.4,Math.min(SFX_DEF.E02.size,(+h.radius||2)*.8));sfxSpawn(r,'i:'+id,'E02',{x:h.x,y:h.y,size:sz,rot:(+id%8)*Math.PI/4});SFX.st.impacts++;
+   const fl=SFX.sprites.get('f:'+id),at=fl?{x:fl.x,y:fl.y,h:Math.max(.7,fl.h||.9)}:{x:h.x,y:h.y,h:.9};sfxSpawn(r,'x:'+id,'E05',{x:at.x,y:at.y,h:at.h});}}
+ for(const id of [...SFX.hz.keys()])if(!live.has(id)){SFX.hz.delete(id);SFX.hzSt.delete(id);}
+ // 비행체: 엔진이 그린 자리(planeOf)에 진행 판. 방향 = 지난 자리에서 지금 자리(카메라에 비친 각)
+ let shots=0;const low=!!G(()=>settings.lowFx,false);
+ for(const [hid,{c,id}] of SFX.flight){const pl=planeOf(c,P),tk=track({id:'r1431sfx:'+hid,x:pl.x,y:pl.y},t);let roll=0;if(tk&&(tk.vx||tk.vy)){const a=velAngle(tk.vx,tk.vy,projCam(r),pl.x,pl.y);if(a!==null)roll=a;}
+  const size=Math.max(1.3,Math.min(2.6,Math.max(pl.w,pl.h)*1.25,SFX_DEF[id].size*1.2));sfxSpawn(r,'f:'+hid,id,{x:pl.x,y:pl.y,h:Math.max(.5,pl.height),roll,size,persist:true});shots++;
+  if(!low&&tk)for(let i=0;i<tk.hist.length&&i<SFX_TRAIL.length;i++){const q=tk.hist[i];const g=sfxSpawn(r,'f:'+hid+':t'+i,id,{x:q.x,y:q.y,h:Math.max(.5,pl.height),roll,size:size*.92,persist:true,mul:SFX_TRAIL[i]});if(g)SFX.st.trail++;}}
+ SFX.st.shots+=shots;
+ // 낙인: 엔진 저주 낙인 자리에 E06 반복
+ for(const [k,c] of SFX.brand){const pl=planeOf(c,P);sfxSpawn(r,'b:'+k,'E06',{x:pl.x,y:pl.y,h:Math.max(.4,pl.height),size:Math.max(.8,Math.min(1.8,Math.max(pl.w,pl.h))),persist:true});}
+ // ② 보스: 공격 시작 = E01(보스→영웅 쪽 휘두름) · 위상 바뀜 = E11 바닥 맥동 + E07 분신(보스 뒤) · 쓰러짐 = E08 재
+ if(b){const prev=SFX.boss&&SFX.boss.e===b?SFX.boss:null,px=G(()=>player.x,NaN),py=G(()=>player.y,NaN);
+  if(prev&&b.hp>0&&b.state==='attack'&&prev.state!=='attack'&&fin(px)){const dx=px-b.x,dy=py-b.y,dd=Math.hypot(dx,dy);if(dd<6&&dd>1e-3){const ux=dx/dd,uy=dy/dd,a=velAngle(ux,uy,projCam(r),b.x,b.y);sfxSpawn(r,'s:'+t.toFixed(3),'E01',{x:b.x+ux*Math.min(1.4,dd*.5),y:b.y+uy*Math.min(1.4,dd*.5),h:1.1,roll:a===null?0:a,size:SFX_DEF.E01.size*(S.big?1.25:1)});}}
+  if(prev&&fin(+b.phase)&&fin(+prev.phase)&&+b.phase>+prev.phase&&b.hp>0){sfxSpawn(r,'p:'+b.phase,'E11',{x:b.x,y:b.y,size:SFX_DEF.E11.size*(S.big?1.3:1)});sfxSpawn(r,'c:'+b.phase,'E07',{x:b.x,y:b.y,h:1.5,size:SFX_DEF.E07.size*(S.big?1.3:1)});}
+  if(prev&&prev.hp>0&&!(b.hp>0))sfxSpawn(r,'d:'+S.floor,'E08',{x:b.x,y:b.y,h:S.big?1.9:1.5,size:SFX_DEF.E08.size*(S.big?1.35:1)});
+  SFX.boss={e:b,state:b.state,phase:b.phase,hp:b.hp,x:b.x,y:b.y};}
+ // ③ 층 클리어(봉인문 열림): 결투단 가운데 E10 빛기둥 · 영웅 발밑 E12 · 봉인문 E09 안개
+ const open=!!(stage&&stage.exploration&&stage.exploration.towerR1431&&stage.exploration.towerR1431.doorOpen);
+ if(open&&!SFX.door&&S&&S.phase==='cleared'){const T4=stage.exploration.towerR1431,c0=T4.centre,d=T4.door,px=G(()=>player.x,c0.x),py=G(()=>player.y,c0.y);
+  sfxSpawn(r,'k:'+S.floor,'E10',{x:c0.x,y:c0.y,h:2,size:SFX_DEF.E10.size});sfxSpawn(r,'u:'+S.floor,'E12',{x:px,y:py,size:SFX_DEF.E12.size});sfxSpawn(r,'m:'+S.floor,'E09',{x:d.x,y:d.y+.7,h:1.5,size:SFX_DEF.E09.size});}
+ SFX.door=open;}
+function sfxTick(r){if(!here()||R.r!==r)return;if(!FX.on){if(SFX.sprites.size)sfxClear(false);return;}sfxEnsure(r);SFX.frame++;const t=now();try{sfxEvents(r,t);}catch(e){fail(e);}
+ const chars=sfxChars(r);let live=0;
+ for(const sp of [...SFX.sprites.values()]){const age=t-sp.t0,def=sp.def;
+  if(sp.qa){if(sp.freeze&&fin(sp.age))sp.t0=t-sp.age;else if(age>(sp.qaHold||30)){sfxDrop(sp);continue;}if(sp.qaHold<0){sfxDrop(sp);continue;}}
+  else if(sp.persist?sp.seen!==SFX.frame:(!def.loop&&def.dur>0&&age>def.dur)){sfxDrop(sp);continue;}
+  try{sfxPlace(r,sp,chars,t);live++;}catch(e){fail(e);sfxDrop(sp);}}
+ SFX.st.live=live;SFX.flight.clear();SFX.brand.clear();}
+// 검사용: 시트 판 하나를 정해진 자리에 놓는다(탑 방 안에서만). o = {x,y,h,size,roll,p,age,freeze} — age 를 주면 그만큼 지난 프레임, freeze 면 그 순간(프레임·알파)에 멈춤(헤드리스는 화면 찍는 동안에도 게임 시간이 흐른다). hold<0 이면 다음 갱신에 지움
+function qaSfx(id,o){const r=host();if(!r||!here()||!SFX_DEF[id])return null;sfxEnsure(r);const t=now(),sp=sfxSpawn(r,'qa:'+id+':'+(o&&o.tag||0),id,{...o,qa:true,qaHold:o&&o.hold||30});if(!sp)return {ready:false,failed:!!(SFX.tex.get(id)&&SFX.tex.get(id).failed)};
+ if(o&&fin(o.age))sp.t0=t-o.age;const chars=sfxChars(r);sfxPlace(r,sp,chars,t);return {ready:true,key:sp.key,...sp.last,rect:sp.last.rect,mesh:sp.mesh.visible,blend:sp.mesh.material.blending,glow:!!sp.glow,rim:!!sp.rim};}
+function sfxInspect(){const out={ready:[...SFX.tex.entries()].filter(([,e])=>e.tex).map(([k])=>k).sort(),failed:[...SFX.tex.entries()].filter(([,e])=>e.failed).map(([k])=>k).sort(),theme:SFX.theme,live:SFX.st.live,spawned:{...SFX.st.spawned},hidden:SFX.st.hidden,shots:SFX.st.shots,impacts:SFX.st.impacts,trail:SFX.st.trail,capped:SFX.st.capped,sprites:[]};
+ for(const sp of SFX.sprites.values())out.sprites.push({key:sp.key,id:sp.id,use:sp.def.use,role:sp.def.role,alpha:sp.last?+sp.last.alpha.toFixed(3):null,frame:sp.last?sp.last.frame:null,overlap:sp.last?+sp.last.overlap.toFixed(3):null,rect:sp.last?sp.last.rect:null,visible:sp.mesh.visible,layer:sp.mesh.layers.mask,skip:!!sp.mesh.userData.r1055Skip,r451:!!sp.mesh.userData.r451,blend:sp.mesh.material.blending,holes:!!sp.mesh.material.userData.holes,glow:!!sp.glow,rim:!!sp.rim});
+ return out;}
 
 // ───────── 렌더 감싸기(밑 함수의 표식을 물려받아 서로 다시 감싸지 않게, 인스턴스 render 도 같이) ─────────
 const wrappedScenes=new WeakSet(),wrappedInst=new WeakSet();let depth=0;
@@ -651,7 +826,7 @@ function bigTick(){if(!S||S.phase!=='fight'||S.big&&S.bigDone||!S.big&&BIG.n>=BI
 function step(){if(!S||!S.active)return;evalMode();queueRelease();pumpRelease(false);if(!here()||G(()=>loading,false))return;stripProps();bigTick();
  const b=S.boss;if(S.phase==='fight'&&b&&(b.deadRecorded||!(b.hp>0))){S.phase='cleared';S.clearAt=now();stats.clears++;stage.cleared=false;openDoor();try{toast('봉인문이 열렸습니다 · 북쪽 문으로 들어가면 '+(S.floor+1)+'층',3.4);}catch(_){}}
  if(S.phase==='cleared'&&!busy&&now()-(S.clearAt||0)>.6&&doorTrigger(stage.exploration,G(()=>player.x,NaN),G(()=>player.y,NaN)))advance();}
-function cleanupVisual(){try{clearFx();const r=R.r||host();dropRoom();if(r)restoreNative(r);const h=host();if(h&&h!==r)restoreNative(h);}catch(e){fail(e);}}
+function cleanupVisual(){try{clearFx();sfxClear(true);const r=R.r||host();dropRoom();if(r)restoreNative(r);const h=host();if(h&&h!==r)restoreNative(h);}catch(e){fail(e);}}
 function deactivate(){wingApi=null;if(S)S.active=false;unzoom();queueRelease();cleanupVisual();stage=null;const d=document.getElementById('towerNoticeR1431');if(d)try{d.remove();}catch(_){}}
 async function enter(opt){if(busy||entering)return false;if(!install())return false;if(!G(()=>started,false)||G(()=>loading,false))return false;busy=true;
  try{const floor=Math.max(1,Math.floor(+(opt&&opt.floor))||1);if(!roster().length)return false;
@@ -731,10 +906,10 @@ function qaProbe(){const r=host();if(!r||!here())return null;const P=r.projectio
 // 검사용: 지금 층 보스를 엔진 처치 길(killEnemy)로 바로 잡는다 — 초당 6% 체력 상한(무한생존 것)을 이 한 번만 푼다. 실제 플레이는 상한 그대로.
 function qaClear(){if(!here()||!S.boss)return false;const e=S.boss;try{const v=+e.hp;Object.defineProperty(e,'hp',{configurable:true,enumerable:true,writable:true,value:0});killEnemy(e);return e.deadRecorded===true;}catch(err){fail(err);return false;}}
 function state(){return {active:!!(S&&S.active),floor:S?S.floor:0,cycle:S?S.cycle:0,phase:S?S.phase:'idle',boss:stage&&stage.towerInfoR1431?stage.towerInfoR1431.entry.name:null,bossKey:stage&&stage.towerInfoR1431?stage.towerInfoR1431.entry.key:null,zone:stage?stage.id:null,
- room:roomOf(S?S.floor:1).id,skin:SK.id,roomTemp:roomOf(S?S.floor:1).temp||R.source!=='glb',wing:!!wingApi,doorOpen:!!(stage&&stage.exploration.towerR1431.doorOpen),mode:stage&&stage.tower2dR1431===true?'2d':'3d',atlas:atlasOf(S?S.cycle:0),n:rosterCache?rosterCache.length:0,best:S?S.best:0,here:here()};}
-function inspect(){return {revision:REV,stats:{...stats},errors:stats.errors,lastError,room:{source:R.source,meshes:R.meshes,struct:{id:R.source==='glb'?R.structId:R.theme,pillars:structOf(R.theme).pillars.length,dais:structOf(R.theme).dais.sides+'/'+structOf(R.theme).dais.rim,meshes:R.structMeshes.length,hidden:R.structHidden.length,features:R.featN},steleText:R.steleText,doorAngle:R.doorAngle,atlas:R.atlas,theme:R.theme,viewHidden:R.viewHidden,swapped:R.swapped,temp:R.source!=='glb'||roomOf(S?S.floor:1).temp,skin:{id:SK.id,pending:SK.pending,failed:SK.failed,want:skinOf(roomOf(S?S.floor:1))?roomOf(S?S.floor:1).id:null},decor:{count:R.decorN,kinds:[...R.decorKinds],theme:R.theme,temp:true},doorFx:{present:!!R.doorFx,visible:!!(R.doorFx&&R.doorFx.visible),glow:R.glow},light:{pool:!!R.extra,gain:R.source==='glb'?GLB_GAIN[R.atlas]:PH_GAIN[R.atlas]}},fx:{...FX.st,on:FX.on},
+ room:roomOf(S?S.floor:1).id,skin:SK.id,roomTemp:roomOf(S?S.floor:1).temp||R.source!=='glb',wing:!!wingApi,doorOpen:!!(stage&&stage.exploration.towerR1431.doorOpen),mode:stage&&stage.tower2dR1431===true?'2d':'3d',atlas:atlasAt(S?S.floor:1),family:roomOf(S?S.floor:1).family,variant:roomOf(S?S.floor:1).variant,n:rosterCache?rosterCache.length:0,best:S?S.best:0,here:here()};}
+function inspect(){return {revision:REV,stats:{...stats},errors:stats.errors,lastError,room:{source:R.source,meshes:R.meshes,struct:{id:R.source==='glb'?R.structId:R.theme,pillars:structOf(R.theme).pillars.length,dais:structOf(R.theme).dais.sides+'/'+structOf(R.theme).dais.rim,meshes:R.structMeshes.length,hidden:R.structHidden.length,features:R.featN},steleText:R.steleText,doorAngle:R.doorAngle,atlas:R.atlas,theme:R.theme,viewHidden:R.viewHidden,swapped:R.swapped,temp:R.source!=='glb'||roomOf(S?S.floor:1).temp,skin:{id:SK.id,pending:SK.pending,failed:SK.failed,want:skinOf(roomOf(S?S.floor:1))?roomOf(S?S.floor:1).id:null},decor:{count:R.decorN,kinds:[...R.decorKinds],theme:R.theme,temp:true},doorFx:{present:!!R.doorFx,visible:!!(R.doorFx&&R.doorFx.visible),glow:R.glow},light:{pool:!!R.extra,gain:R.source==='glb'?GLB_GAIN[R.atlas]:PH_GAIN[R.atlas]}},fx:{...FX.st,on:FX.on},sfx:sfxInspect(),
  released:{...released,pending:pending.length},boss3d:bossGroups().some(g=>g.visible),cam:{...CAM,zoom:{factor:S&&S.big?1:TOWER_ZOOM,big:!!(S&&S.big),top:BIG.top,bar:BIG.bar,top1:BIG.top1,shift:BIG.shift||0,measures:BIG.n,applied:Z.raw!==null,raw:Z.raw}},installed,assets:assetState?{glb:assetState.glb,layout:!!assetState.layout}:null};}
-window.__STORYWORLD_TOWER_R1431__=Object.freeze({revision:REV,enter,advance,exit,state,inspect,qaBossTop:()=>{try{return measureBig(true);}catch(e){return null;}},unlocked,wing:()=>({registered:wingReg,inside:!!wingApi}),rooms:()=>ROOMS.map(r=>({id:r.id,floors:[...r.floors],name:r.name,temp:r.temp,skin:!!r.skin})),roster:()=>roster().map(r=>({...r})),here,qaProbe,qaClear,
+window.__STORYWORLD_TOWER_R1431__=Object.freeze({revision:REV,enter,advance,exit,state,inspect,qaBossTop:()=>{try{return measureBig(true);}catch(e){return null;}},unlocked,wing:()=>({registered:wingReg,inside:!!wingApi}),rooms:()=>ALL_ROOMS.map(r=>({id:r.id,family:r.family,variant:r.variant,floors:[...r.floors],name:r.name,note:r.note||null,temp:r.temp,skin:!!r.skin})),roster:()=>roster().map(r=>({...r})),here,qaProbe,qaClear,qaSfx,
  qaForce2d:v=>{force2d=!!v;evalMode();return force2d;},setCamera:o=>{if(o&&typeof o==='object'){if('distance'in o)CAM.distance=o.distance==null?null:+o.distance;if(fin(+o.near))CAM.near=+o.near;if(fin(+o.span)&&+o.span>0)CAM.span=+o.span;}return {...CAM};},setFx:v=>{FX.on=!!v;if(!FX.on)clearFx();return FX.on;},
- pure:Object.freeze({bigShift,BIG_SHIFT_MAX,STRUCT,structOf,featuresOf,structBoxes,bigBoss,phTone,ROOMS,roomOf,assetsOf,skinOf,skinSlot,skinUV,skinColor,SKIN_GAIN,SKIN_CYCLE,SKIN_SLOTS,viewRole,GLB_GAIN,PH_GAIN,GRADE,LIGHT,TOWER_ZOOM,TRANSITION,zoomIn,poolAt,doorGlow,decorOf,DECOR_KINDS,SPEC,NEAR,FADE_SPAN,TRAIL_N,TRAIL_ALPHA,ATLAS_TINT,modules,collisionOf,collisionFromLayout,buildLayout,doorTrigger,nearFade,camDistance,heroFxOffset,classify,uvOf,planeOf,groundQuad,velAngle,projectileRoll,cycleOf,bossIndexOf,scaleOf,atlasOf,rosterOf,releaseTree,dropCommand,exactName,baseName})});
+ pure:Object.freeze({SFX_DEF,SFX_SHOT,SFX_TRAIL,SFX_BODY,SFX_HOLE,sfxFrame,sfxUV,sfxAlpha,sfxShotOf,SFX_URL,bigShift,BIG_SHIFT_MAX,STRUCT,structOf,featuresOf,structBoxes,bigBoss,phTone,ROOMS,VARIANTS,ALL_ROOMS,LAP,variantOf,famOf,atlasAt,VAR_GAIN,STRUCT_VAR,VARIANT_SLOTS,roomOf,assetsOf,skinOf,skinSlot,skinUV,skinColor,SKIN_GAIN,SKIN_CYCLE,SKIN_SLOTS,viewRole,GLB_GAIN,PH_GAIN,GRADE,LIGHT,TOWER_ZOOM,TRANSITION,zoomIn,poolAt,doorGlow,decorOf,DECOR_KINDS,SPEC,NEAR,FADE_SPAN,TRAIL_N,TRAIL_ALPHA,ATLAS_TINT,modules,collisionOf,collisionFromLayout,buildLayout,doorTrigger,nearFade,camDistance,heroFxOffset,classify,uvOf,planeOf,groundQuad,velAngle,projectileRoll,cycleOf,bossIndexOf,scaleOf,atlasOf,rosterOf,releaseTree,dropCommand,exactName,baseName})});
 })();
