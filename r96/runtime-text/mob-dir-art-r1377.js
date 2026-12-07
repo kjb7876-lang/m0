@@ -151,7 +151,7 @@ function post(e,cmds,st0){const D=entry(e);if(!D)return;stats.posts++;const s=st
  const c=bodyCmd(cmds,st0);if(!c)return;
  // 엔진이 e.attack 없이 공격 그림만 바꾸는 몹(표 atkArt) — 그 그림이 보이는 동안을 한 번의 공격으로 읽는다
  const src=srcOf(c),aa=Array.isArray(D.atkArt)&&D.atkArt.some(b=>src.includes(b));if(aa&&!s.artAtk)s.artT0=t;s.artAtk=aa;
- const a=attackOf(e,s,t),hurt=!a&&e.hitTimer>0;
+ const a=attackOf(e,s,t),hurt=!a&&e.hitTimer>0&&!(!D.sheets.hit_side&&s.move>.5&&!(e.stunned>0||e.frozen>0)&&D.sheets['walk_'+s.dir]);/* R1439 피격 시트 없는 몹이 걷는 중 맞으면 대기 시트로 미끄러지지 않고 걷기 유지 */
  if(!a){s.akey=null;/* 손본(R974·R1029) 칸은 기준을 흔들어 평소엔 안 배우지만, 그런 칸만 오는 보스(악몽왕 떠 있는 p4)는 첫 기준만 거기서 잡는다 */if(!c.r974&&!c.r1029||!s.ref)remember(e,s,D,c);}
  else if(!s.ref&&(D.anyRef||hasSheets(D)))remember(e,s,D,c,true);/* R1408 처음부터 때리는 몹도 임시 기준 */
  if(!s.ref){stats.noRef++;last={id:e.nativeId,why:'no-ref',src:srcOf(c).slice(-64),rect:Array.isArray(c.sourceRect)?c.sourceRect.map(Math.round):null,marks:[!!c.r974,!!c.r1029]};return;}

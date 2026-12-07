@@ -67,4 +67,20 @@ ok('⑧ R1006 보스 템플릿에 r1439Dream(장 키)',r1006.includes('boss:true
 ok('⑧ R600 spawnAt·멀티 동기화가 r1439Dream 을 옮긴다',(r600.match(/if\(src\.r1439Dream\)e\.r1439Dream=src\.r1439Dream;/g)||[]).length===2);
 ok('⑧ R380 match 는 r1439Dream 몹에만 사몽 전용(DREAM·samong) 항목 허용',r380.includes("if(a.layer!==L&&!(dreamOk&&a.layer==='DREAM'&&a.samong))return false;")&&r380.includes("String(e.samongR103||e.r1439Dream||'')"));
 ok('⑧ 일반 몹 템플릿엔 r1439Dream 없음(무한생존 일반 몹 그림 불변)',!/out\.normal\.push\(\{[^}]*r1439Dream/.test(r1006));
+// ⑩ R1377 시트 몹이 걷는 중 맞으면(피격 시트 없음) 대기 그림으로 미끄러지지 않고 걷기 시트 유지 — 전수 2차: 합일 주파수 결정 우두머리 걷는 중 idle_side 44%
+{const T=fs.readFileSync(path.join(R,'qa/r1377/dir-art-cpu-check.cjs'),'utf8');const seg=T.slice(T.indexOf('const TEST='),T.indexOf('const SH0='));
+ const src=rd('client-source/mob-dir-art-r1377.js'),dsrc=rd('client-source/mob-dir-art-r1377-data.js'),r974=rd('client-source/move-dir-r974.js'),r974d=rd('client-source/move-dir-r974-data.js');
+ const H=new Function('fs','path','vm','R','src','dsrc','r974','r974d','ok0',seg.replace(/\bok\(/g,'ok0(')+';return {TEST,world,mk,draw,idle,SH,I0};')(fs,path,vm,path.join(R),src,dsrc,r974,r974d,()=>{});
+ const A={enemies:{wmob:{...H.TEST.enemies.smob,idle:[{...H.I0,path:'assets/test/wmob-idle.webp'}],sheets:{walk_side:{path:'assets/r1377/wmob/walk_side6.webp',n:6},idle_side:{path:'assets/r1377/wmob/idle_side4.webp',n:4}}}}};
+ const c=H.world({data:A}),e=H.mk('wmob');H.idle(c,e);let L=[];for(let i=0;i<30;i++)L.push(H.draw(c,e,1/30,e=>{e.x+=.06;}));
+ ok('⑩ 전제: 걷는 중 walk_side',H.SH(L[L.length-1])==='walk_side',H.SH(L[L.length-1]));
+ const hit=[];for(let i=0;i<6;i++){hit.push(H.draw(c,e,1/30,e=>{e.x+=.06;e.hitTimer=.12;}));}
+ ok('⑩ 걷는 중 맞아도(피격 시트 없음) walk_side 유지 — 대기 그림으로 미끄러지지 않음',hit.every(k=>H.SH(k)==='walk_side'),hit.map(H.SH));
+ e.hitTimer=0;H.idle(c,e,.6);const st=H.draw(c,e,1/30,e=>{e.hitTimer=.12;});
+ ok('⑩ 회귀: 서서 맞으면 그대로 idle_side(R1377 ⑧b)',H.SH(st)==='idle_side',H.SH(st));
+ e.hitTimer=0;for(let i=0;i<30;i++)H.draw(c,e,1/30,e=>{e.x+=.06;});const sn=H.draw(c,e,1/30,e=>{e.x+=.06;e.hitTimer=.12;e.stunned=1;});
+ ok('⑩ 경계: 기절 중이면 걷기 아님(idle_side)',H.SH(sn)==='idle_side',H.SH(sn));e.stunned=0;
+ const B={enemies:{hmob:{...H.TEST.enemies.smob,idle:[{...H.I0,path:'assets/test/hmob-idle.webp'}],sheets:{walk_side:{path:'assets/r1377/hmob/walk_side6.webp',n:6},idle_side:{path:'assets/r1377/hmob/idle_side4.webp',n:4},hit_side:{path:'assets/r1377/hmob/hit_side4.webp',n:4}}}}};
+ const c2=H.world({data:B}),e2=H.mk('hmob');H.idle(c2,e2);for(let i=0;i<30;i++)H.draw(c2,e2,1/30,e=>{e.x+=.06;});const hh=H.draw(c2,e2,1/30,e=>{e.x+=.06;e.hitTimer=.12;});
+ ok('⑩ 회귀: 피격 시트가 있으면 걷는 중에도 hit_side',H.SH(hh)==='hit_side',H.SH(hh));}
 console.log(fail?`R1439 CPU: ${fail} FAIL`:'R1439 CPU: all PASS');process.exit(fail?1:0);
