@@ -43,6 +43,14 @@ for(const [nm,patch] of [['공격',{attack:{elapsed:0}}],['시전',{state:'cast'
 {const E=env(),e={x:0,y:0,hp:10};let amp=0;
  for(let i=0;i<90;i++){const c=Math.floor(i/15)%4;frame(E,e,1/30,1.4,()=>[img('a/slow.webp',100,100,40,80,[c*256,0,256,256])]);amp=Math.max(amp,e.r1439Sway||0);}
  ok('②c 칸이 .5초마다 바뀌는 느린 시트는 흔들림 없음',amp===0,{amp});}
+// ②d 아주 느리게 걷는 몹(칸이 .9초마다 바뀜 — 걸은 거리로 칸을 넘기는 R1377 시트, 느린 몹): 한 칸이 HOLD 보다 오래 머물러도 같은 시트의 다른 칸을 걸으며 봤으면 시트로 본다
+{const E=env(),e={x:0,y:0,hp:10};let amp=0;
+ for(let i=0;i<150;i++){const c=Math.floor(i/27)%6;frame(E,e,1/30,.5,()=>[img('a/slow6.webp',100,100,40,80,[c*256,0,256,256])]);if(i>=40)amp=Math.max(amp,e.r1439Sway||0);}
+ ok('②d 칸이 .9초마다 바뀌는 아주 느린 걷기 시트도 둘째 칸으로 넘어간 뒤(.4초 줄어듦 포함)부터 흔들림 없음',amp===0,{amp});
+ // 경계: 시트 안 다른 칸을 본 지 오래(4초 넘게) 지나 한 칸에 멈춰 미끄러지면 다시 흔들림
+ const E2=env(),e2={x:0,y:0,hp:10};for(let i=0;i<20;i++)frame(E2,e2,1/30,1.4,()=>[img('a/s2.webp',100,100,40,80,[(i%2)*256,0,256,256])]);
+ let a2=0;for(let i=0;i<180;i++){frame(E2,e2,1/30,1.4,()=>[img('a/s2.webp',100,100,40,80,[0,0,256,256])]);a2=e2.r1439Sway||0;}
+ ok('②d 경계: 다른 칸을 본 지 4초 넘게 지나 한 칸으로 미끄러지면 흔들림',a2>.5,{a2});}
 // ⑨ 3D 걷기 클립 표시: 실제로 움직이면(상태가 idle 이어도) r1439Moving, 멈추면 .15초 뒤 꺼짐, 공격 중·맘몬 지역은 false
 {const E=env(),e={x:0,y:0,hp:10,state:'idle'};let on=0;for(let i=0;i<10;i++){frame(E,e,1/30,1.4,()=>[img('a/b.webp')]);if(e.r1439Moving===true)on++;}
  ok('⑨ 상태 idle 로 움직여도 r1439Moving true',on>=9,{on});

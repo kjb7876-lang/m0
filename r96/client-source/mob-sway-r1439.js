@@ -15,7 +15,7 @@
 //  끄기: localStorage storyworld.r1439.sway = {"on":false} · 주소 ?sway1439=0
 (()=>{'use strict';
 if(window.__STORYWORLD_MOVE_SWAY_R1439__)return;
-const REV='R1439-move-sway-1',KEY='storyworld.r1439.sway';
+const REV='R1439-move-sway-2',KEY='storyworld.r1439.sway';
 const FX=/r251\/atlas|pixelfx|\/fx[\/-]|effect|vfx|\bring\b|circle|sigil|shadow|aura|blood|flame|r572|r571|dissol|burn|smoke|ink-bleed|r106fx/i;
 const SKIP_ZONE=/^ep1b06/;
 const SPEED=.25,HOLD=.6,STRIDE=.95,BOB=.035,SQ=.035,SX=.025,TILT=.05;
@@ -40,11 +40,13 @@ function post(e,cm,st0){
  const body=bodyOf(cm,st0);if(!body){s.amp=0;e.r1439Sway=0;return;}
  const key=srcOf(body).replace(/^.*\/m0\//,'')+'#'+(body.sourceRect||[]).map(Math.round).join(',');
  const B=body.points,bh=Math.abs(B[3][1]-B[0][1]),asp=bh>0?Math.abs(B[1][0]-B[0][0])/bh:0,skw=bh>0?(B[0][0]-B[3][0])/bh:0;
+ const path0=key.slice(0,key.lastIndexOf('#'));if(key!==s.key&&moving&&s.key&&s.key.slice(0,s.key.lastIndexOf('#'))===path0)s.sheetT=t;/* 걷는 중 같은 시트의 다른 칸으로 넘어감 = 칸 애니메이션(아주 느린 몹도) */
  if(key!==s.key){s.key=key;s.same=0;s.aMin=s.kMin=9;s.aMax=s.kMax=-9;}else if(moving)s.same+=dt;else if(dt>0)s.same=Math.max(0,s.same-dt*.5);
  if(moving&&Number.isFinite(asp)&&Number.isFinite(skw)){s.aMin=Math.min(s.aMin,asp);s.aMax=Math.max(s.aMax,asp);s.kMin=Math.min(s.kMin,skw);s.kMax=Math.max(s.kMax,skw);}
  const already=s.aMax>s.aMin&&((s.aMax-s.aMin)/Math.max(.05,(s.aMax+s.aMin)/2)>.03||s.kMax-s.kMin>.04);/* 다른 덧씌우기가 이미 몸을 움직임 */
  if(already)stats.already=(stats.already||0)+1;
- const want=moving&&s.same>=HOLD&&!already?1:0;s.amp+=(want-s.amp)*Math.min(1,dt*(want?6:12));if(s.amp<.01){s.amp=0;e.r1439Sway=0;return;}
+ const sheet=t-(s.sheetT??-99)<4;if(sheet)stats.sheet=(stats.sheet||0)+1;
+ const want=moving&&s.same>=HOLD&&!already&&!sheet?1:0;s.amp+=(want-s.amp)*Math.min(1,dt*(want?6:12));if(s.amp<.01){s.amp=0;e.r1439Sway=0;return;}
  if(moving)s.ph+=moved*(Math.PI*2/STRIDE);
  const P0=body.points,h=Math.abs(P0[3][1]-P0[0][1]);if(!(h>2)||!Number.isFinite(h)){e.r1439Sway=0;return;}
  const fx=(P0[2][0]+P0[3][0])/2,fy=(P0[2][1]+P0[3][1])/2,a=s.amp,si=Math.sin(s.ph),c2=Math.cos(2*s.ph);
