@@ -178,6 +178,14 @@ function juice(e,s,c,a,hurt,k,sg,t){const V=c.r1377Vis,F=c.r1377Foot;if(!(V>0)||
  if(!ang&&!dx&&!dy&&sy===1)return;const cs=Math.cos(ang),sn=Math.sin(ang);
  c.points=c.points.map(([x,y,...r])=>{const X=(x-fx)*sx,Y=(y-fy)*sy;return [fx+X*cs-Y*sn+dx,fy+X*sn+Y*cs+dy,...r];});c.r1395Juice=1;}
 function wants(e){return !!entry(e);}
+/* R1438: 방에 들어서면 방 몹 + 무한생존 명단(R600 normal·mid·boss·finaleBoss — 물결·둥지·보스 차례에 처음 나오는 몹)의 시트를 미리 받는다.
+   예전엔 처음 그려지는 순간(post 의 s.pre)에야 받기 시작해 받는 동안 엔진 옛 그림이 보였다(헤드리스 로컬도 보스 등장 첫 3프레임). 같은 방은 한 번, 새 방(일기토·다음 단계)은 다시 */
+let warmRoom=null,warmRoster=null;stats.warmed=0;
+function warm(){try{if(!prefs.on||typeof room!=='object'||!room)return;const ros=room.survivalR600?.roster||null;if(room===warmRoom&&ros===warmRoster)return;warmRoom=room;warmRoster=ros;
+ const L=[...(room.enemies||[])];if(ros)for(const k of ['normal','mid','boss','finaleBoss']){const v=ros[k];if(Array.isArray(v))L.push(...v);else if(v)L.push(v);}
+ const seen=new Set();for(const e of L){if(!e||typeof e!=='object')continue;const D=entry({...e,hp:Math.max(1,+e.hp||1)});if(!D)continue;
+  for(const S of Object.values(D.sheets||{})){const p=S&&S.path;if(!p||seen.has(p))continue;seen.add(p);img(p);if(D.phaseDark)img(D.phaseDark+String(p).slice(String(p).lastIndexOf('/')+1));stats.warmed++;}}}catch(err){stats.errors++;lastError=String(err?.message||err).slice(0,160);}}
+if(typeof setInterval==='function')setInterval(warm,400);
 window.__STORYWORLD_MOB_DIR_ART_R1377__=Object.freeze({rev:REV,wants,full:e=>{try{const D=entry(e);return !!(D&&D.full);}catch(_){return false;}},lookOf:id=>{try{return lookOf(id);}catch(_){return null;}},post:(e,cm,st0)=>{try{post(e,cm,st0);}catch(err){stats.errors++;lastError=String(err?.message||err).slice(0,160);}},
  inspect:()=>({rev:REV,installed:!!window.__STORYWORLD_MOVE_DIR_R974__,enemies:Object.keys(DATA()).length,prefs:{...prefs},stats:{...stats},last,lastError}),
  set(p={}){if(typeof p.on==='boolean')prefs.on=p.on;try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return {...prefs};}});
