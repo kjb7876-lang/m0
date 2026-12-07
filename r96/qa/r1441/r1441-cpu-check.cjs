@@ -46,6 +46,13 @@ const act=(r,id)=>{const p=r.props.find(q=>q.id===id);return p.r303Hide||p.r1441
 // ③ 벽 가구: 방 한가운데 사물함 숨김, 벽가 사물함은 띄움만 0
 {const r=roomOf('ep1a09',[mk('r123:z:locker:0',10.5,10.5,{path:'assets/r126/props/locker.webp'}),mk('r123:z:locker:1',10.5,5.5,{path:'assets/r126/props/locker.webp',visualLiftPx:12}),mk('wardrobe-x',-.5,9,{path:'assets/r523/wardrobe-n.webp'})]);M.plan(r);
  ok(act(r,'r123:z:locker:0')==='r1441-furn','방 한가운데 사물함 → 숨김');ok(r.props[1].visualLiftPx===0&&!r.props[1].r303Hide,'벽가 사물함: 띄움 0, 그대로 둠',r.props[1]);ok(act(r,'wardrobe-x')==='r1441-furn','벽 속 옷장 → 숨김');}
+// R123 은 벽가 장식을 벽에서 .12칸(막힌 칸 안)에 세운다 — 사물함은 벽 면에 등을 붙여 살리고, 'endless'(끝없는 문 그림) 는 벽 그림으로 편다
+{const r=roomOf('S-02',[mk('r123:z:locker:2',7.5,4.88,{path:'assets/r126/props/locker.webp',r123Deco:{kind:'locker',face:'x',x:7.5,y:4.88}}),mk('r123:z:locker:3',.12-.24,9.5,{path:'assets/r126/props/locker.webp',r123Deco:{kind:'locker',face:'y',x:-.12,y:9.5}}),mk('r123:z:endless:0',13.5,4.95,{r123Deco:{kind:'endless',face:'x',x:13.5,y:4.95}}),mk('r123:z:locker:4',9.5,10.5,{path:'assets/r126/props/locker.webp',r123Deco:{kind:'locker',x:9.5,y:10.5}})]);M.plan(r);
+ const a=r.props[0],b=r.props[1],e=r.props[2];
+ ok(!a.r303Hide&&a.y>5&&a.y<5.5&&a.r123Deco.face==='x'&&/r126\/props\/locker\.webp/.test(a.path),'R123 사물함(뒷벽 -y 안) → 벽 면 앞으로 세움',{y:a.y,h:a.r303Hide});
+ ok(!b.r303Hide&&b.x>0&&b.x<.5&&b.r123Deco.face==='y'&&/locker-left/.test(b.path),'R123 사물함(뒷벽 -x 안) → 벽 앞 + 왼쪽 그림',{x:b.x,p:b.path,h:b.r303Hide});
+ ok(!e.r303Hide&&e.r1441?.act==='wall:my'&&e.r123Deco.face==='x','R123 끝없는 문(endless) → 벽 그림으로 붙임(숨기지 않음)',e.r1441);
+ ok(act(r,'r123:z:locker:4')==='r1441-furn','R123 사물함이 방 한가운데면 여전히 숨김');}
 // ④ 그 밖 장식: 벽 속·벽 면에 묻힘 숨김, 자연물은 그대로, 떠 있는 탁자는 땅에, 원래 떠 있는 돌은 그대로, 문 1칸 안 장식 숨김
 {const r=roomOf('ep1a09',[mk('crate-in',10.5,4.6,{path:'assets/r299/crate.webp'}),mk('crate-edge',10.5,5.1,{path:'assets/r299/crate.webp'}),mk('tree-in',10.5,4.6,{path:'assets/outdoor/tree-dead-02.webp'}),
   mk('table-float',12,10,{path:'assets/r523/table-n.webp',visualLiftPx:30}),mk('stone-float',8,10,{path:'assets/r1206/props/stone.webp',visualLiftPx:46}),mk('vase-near',17.6,13.8,{path:'assets/r129/props/vase.webp'}),mk('vase-ok',6,10,{path:'assets/r129/props/vase.webp'})]);M.plan(r);

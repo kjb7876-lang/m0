@@ -29,7 +29,7 @@ const WALL_FLAT=/noticeboard|bulletin|(^|[-_/])board|notice|(^|[-_/])frame|portr
 const WALL_FURN=/locker|cabinet|shelf|shelves|bookcase|wardrobe|cupboard/i;
 const FLOAT_OK=/stone|fragment|shard|glow|flame|cloud|ghost|echo|r106fx|orb|clock|lift|lamp|light|halo|spirit|soul|wisp|eye/i;
 const NATURE=/tree|pine|stump|fern|moss|boulder|rock|bush|grass|weed|reed|root|vine|bramble|thorn|mushroom|coral|kelp|log|cliff/i;
-const R123_WALL=new Set(['noticeboard','locker','frame','window','sign','mask','banner','poster','clockface']);
+const R123_WALL=new Set(['noticeboard','locker','frame','window','sign','mask','banner','poster','clockface','endless']);
 const artOf=p=>String(p?.r303Skin?.path||p?.r81NativeSkin?.path||p?.path||'');
 const nameOf=p=>artOf(p).split('/').pop()+' '+String(p?.r123Deco?.kind||'');
 function locked(p){if(!p||typeof p!=='object'||!fin(p.x)||!fin(p.y))return true;for(const k of LOCK_KEYS)if(p[k])return true;if(/^(lift|stairs)$/.test(String(p.r123Deco?.kind||'')))return true;// R123 탑 승강기 문·계단 = 출구 표시
@@ -78,7 +78,12 @@ function decide(p,r=typeof room!=='undefined'?room:null){if(!on||!r||!p||p.r1441
   p.r1441Wall.up=Math.max(lift,46-(+p.height||60)/2,0);if(p.r1441Wall.shear&&lift>0){p.r1441.lift0=lift;p.visualLiftPx=0;}
   p.r1441.act='wall:'+s.side;return;}
  if(c==='furn'){if(lift>0){p.visualLiftPx=0;stats.grounded++;}const g=Math.min(wallGap(L,p.x,p.y,-1,0),wallGap(L,p.x,p.y,0,-1));
-  if(g>1.2||bl(L,p.x,p.y,.02)!==false)return hide(p,'furn');return;}
+  const buried=bl(L,p.x,p.y,.02)!==false;if(!buried&&g<=.75)return;
+  // R123 벽가 가구(벽에서 .12칸 = 막힌 칸 안에 세워짐): .75칸 안 뒷벽 면이 있으면 등을 붙여 세우고(R123 사물함은 벽 방향 그림으로), 없으면 숨김
+  const s=p.r123Deco&&wallSpot(r,L,p,.75,.3,taken,T);if(s){if(Math.hypot(s.x-p.x,s.y-p.y)>.01)move(p,s.x,s.y);
+   if(p.r123Deco){p.r123Deco.face=s.side==='my'?'x':'y';p.r123Deco.x=p.x;p.r123Deco.y=p.y;if(p.r123Deco.kind==='locker'&&p.path)p.path=s.side==='my'?'assets/r126/props/locker.webp':'assets/r279/props/locker-left.webp';}
+   p.r1441.act='furn:'+s.side;return;}
+  if(g>1.2||buried)return hide(p,'furn');return;}
  // 그 밖의 장식 — 실내만(바깥 지역의 집·나무·바위는 걸을 수 없는 가장자리에 일부러 세운 풍경이다: 불면귀 마을 집 34채 등). 큰 구조물(폭 2칸 이상)도 그대로.
  const wt=widthTiles(p);if(out||wt>=2||/(^|\/)(house|hut|building|tower|ruin|gate|arch)|house|hut/i.test(artOf(p)))return;
  if(lift>0&&!FLOAT_OK.test(nameOf(p))){p.visualLiftPx=0;stats.grounded++;p.r1441.act='ground';}
