@@ -1017,10 +1017,6 @@ jobs:
         run: node r96/qa/r1408/old-art-cpu-check.cjs
       - name: R1416 mob death uses the new 2D art (R1377 lookOf last drawn new cell, R462 ash death skips old engine art and old Dots death sheet, bosses too) CPU check
         run: node r96/qa/r1416/death-art-cpu-check.cjs
-      - name: R1435 2D mob size stays fixed across idle/walk/attack/hit and directions (locked reference, same-mob sharing, per-sheet scale) CPU check
-        run: node r96/qa/r1435/r1435-cpu-check.cjs
-      - name: R1435 2D mob sheet scale table leaves no mismatched sheet (PIL only)
-        run: python scripts/r1435-sheet-scale.py --check
       - name: R1419 R92 boss dissolution yields to the R462 new 2D death body (no double death body) CPU check
         run: node r96/qa/r1419/r1419-cpu-check.cjs
       - name: R1429 held 2D command textures are bounded inside one region (byte budget + unseen lifetime; samong zone changes no longer pile up GPU textures) CPU check
