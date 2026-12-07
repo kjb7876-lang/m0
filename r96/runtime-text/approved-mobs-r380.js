@@ -113,7 +113,8 @@ function installActor(){if(typeof actor3!=='function')return false;if(actor3.__r
 // ── 그림 ──
 function match(e){if(!idx||!e||e.hero||(e.boss&&!idx.mobs.some(m=>m.actor.boss&&new RegExp(m.actor.name).test(String(e.name||''))))||e.r170Tower||e.r251Circle)return null;try{if(typeof player!=='undefined'&&e===player)return null;}catch(_){}
  const L=curLayer(),n=String(e.name||''),mode=artMode();
- return idx.mobs.find(m=>{const a=m.actor;if(a.layer!==L)return false;if(a.zone&&zoneOf()!==a.zone)return false;if(a.artMode&&a.artMode!==mode)return false;if(a.hero&&a.hero!==heroOf())return false;if(a.shade&&e.r200Shade!==a.shade)return false;if(a.samong&&(!new RegExp(a.samong).test(String(e.samongR103||''))||(e.r200Shade&&!a.shade)))return false;if(a.slot&&slotOf(e,a.slot[1])!==a.slot[0])return false;return new RegExp(a.name).test(n);})||null;}
+ const dreamOk=!!e.r1439Dream;/* R1439: 무한생존 사몽 장 보스는 STORY 층이어도 사몽 전용(DREAM·samong) 그림을 쓴다 */
+  return idx.mobs.find(m=>{const a=m.actor;if(a.layer!==L&&!(dreamOk&&a.layer==='DREAM'&&a.samong))return false;if(a.zone&&zoneOf()!==a.zone)return false;if(a.artMode&&a.artMode!==mode)return false;if(a.hero&&a.hero!==heroOf())return false;if(a.shade&&e.r200Shade!==a.shade)return false;if(a.samong&&(!new RegExp(a.samong).test(String(e.samongR103||e.r1439Dream||''))||(e.r200Shade&&!a.shade)))return false;if(a.slot&&slotOf(e,a.slot[1])!==a.slot[0])return false;return new RegExp(a.name).test(n);})||null;}
 // R397: actor.shade = R200 그림자 id. 그 그림자로 배정된 몹만, R200 옛 시트 대신 복원 시트로 그린다(이름·배정은 R200 그대로).
 // R393: m.twin = 반대 방향을 따로 그린 시트(좌우 뒤집지 않음). 그 방향을 볼 때 쌍둥이 시트를 쓰고, 아직 안 읽혔으면 뒤집어 그린다.
 // R389: 같은 장의 일반몹을 여러 얼굴로 고르게 나눈다(id 끝 일련번호, 없으면 해시). 능력치·수는 그대로.
