@@ -70,6 +70,7 @@ const act=(r,id)=>{const p=r.props.find(q=>q.id===id);return p.r303Hide||p.r1441
  ok(o.props.every(p=>!p.r303Hide&&p.r1441?.act==='keep'),'바깥 지역(불면귀 마을): 걸을 수 없는 가장자리의 집·장식은 그대로',o.props.map(p=>p.r303Hide||p.r1441?.act));
  const sa=roomOf('ep1b03',[mk('sin-art:ep1b03:sofa',10.5,4.6,{path:'assets/sin/envy-home.png',sinArtZone:'ep1b03',sinArtKey:'sofa'})]);M.plan(sa);ok(!sa.props[0].r303Hide,'7대죄 방 그림 가구(자기 충돌 상자 위)는 그대로');
  const m=roomOf('ep1b06',[mk('mammon-window',10,10,{path:'assets/r138/props/hwindow.webp'}),mk('mammon-crate',10.5,4.6,{path:'assets/r299/crate.webp'})]);M.plan(m);ok(m.props.every(p=>!p.r303Hide&&!p.r1441Wall),'맘몬(ep1b06)은 바꾸지 않음(사용자 승인 범위)');}
+ {const m2=roomOf('ep1b06b',[mk('mammon-b-window',10,10,{path:'assets/r138/props/cwindow-obl.webp'})]);M.plan(m2);ok(!m2.props[0].r303Hide&&!m2.props[0].r1441Wall,'맘몬 눈보라 지역(ep1b06b)도 바꾸지 않음',m2.props[0].r303Hide);}
 // ⑦ 그리기: 펼친 벽 그림은 세로 벽 평면(r83DoorPlane)에 실어 펴서 그리고 바닥 그림자 없음, 숨긴 것은 안 그림
 {const r=roomOf('ep1a09',[mk('r123:sz:noticeboard:9',10.5,5.12,{path:'assets/r126/props/noticeboard.webp',height:80,visualLiftPx:56,r123Deco:{kind:'noticeboard',face:'x'}}),mk('r138:x:hwindow:9',10,10,{path:'assets/r138/props/hwindow.webp'}),mk('vase-9',6,10,{path:'assets/r129/props/vase.webp'})]);
  g.room=r;g.drawn.length=0;calls.length=0;g.shadowN=0;for(const p of r.props)g.drawProp(p);

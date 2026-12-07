@@ -16,7 +16,7 @@ for(const tag of want){const [mode,a,z]=tag.split(':');
  const r=await p.evaluate(()=>__R1441C.report());const M=await p.evaluate(()=>{const A=window.__STORYWORLD_PROPS_ALIGN_R1441__;return{has:!!A,solidTouched:(room.props||[]).filter(q=>q&&q.solid===true&&(String(q.r303Hide||'').startsWith('r1441')||q.r1441?.from)).length,
    touched:(room.props||[]).filter(q=>q&&(String(q.r303Hide||'').startsWith('r1441')||q.r1441?.from||q.r1441Wall)).length};});
  const v=judge(r);ok(r.props.some(q=>q.drew),tag+': 장식이 실제로 그려짐(측정 유효)',r.props.filter(q=>q.drew).length);
- if(r.room==='ep1b06')ok(M.touched===0,tag+': 맘몬 맵은 R1441 이 바꾸지 않음',M.touched);
+ if(/^ep1b06/.test(r.room))ok(M.touched===0,tag+': 맘몬 맵은 R1441 이 바꾸지 않음',M.touched);
  else ok(v.length===0,tag+': 각도·접지·벽 겹침·통로 위반 0',v.slice(0,6));
  ok(M.solidTouched===0,tag+': 판정 있는 소품은 숨기거나 옮기지 않음',M.solidTouched);}
 ok(!errs.length,'페이지 오류 0',errs.slice(0,3));console.log('\nR1441 browser: '+(n-bad)+'/'+n);await b.close();process.exit(bad?1:0);

@@ -9,7 +9,7 @@
 //   ③ 그 밖의 장식: 벽·바깥 속(바닥 아님)에 박혔거나 밑동이 벽 면에 .15칸 안으로 묻혔으면 그리지 않는다
 //      (나무·바위·풀 같은 자연물은 숲 가장자리 풍경이라 그대로). 떠 있게 그린 장식은 원래 떠 있는 것(돌·조각·불꽃·유령·시계)만 남기고 땅에 내린다.
 //   ④ 통로: 문·입구·출구·제단·목표 1칸 안, 한 칸 폭 복도 한가운데의 장식은 그리지 않는다.
-//  손대지 않는 것: 판정 있는(solid) 소품·문·벽·NPC·단서·진술·상자·목표·사몽 기능·상호작용 소품. 맘몬 맵(ep1b06)은 사용자 승인 범위라 측정만 하고 바꾸지 않는다.
+//  손대지 않는 것: 판정 있는(solid) 소품·문·벽·NPC·단서·진술·상자·목표·사몽 기능·상호작용 소품. 맘몬 맵(ep1b06·ep1b06b)은 사용자 승인 범위라 측정만 하고 바꾸지 않는다.
 //  숨김은 r303Hide='r1441-…'(R303·R412·R449·R1366 과 같은 길 — 그림자·빛·깊이도 따라 쉰다). 충돌·길찾기·저장·서사 불변, 시드 없는 결정적 규칙.
 //  끄기: localStorage['storyworld.r1441.props']='{"on":false}'
 (()=>{'use strict';
@@ -19,7 +19,7 @@ let on=true;try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.on
 const stats={rooms:0,seen:0,hidden:0,moved:0,walled:0,grounded:0,sheared:0,errors:0};let lastError=null;
 const fail=e=>{stats.errors++;lastError=String(e?.stack||e).slice(0,300);};
 const fin=v=>typeof v==='number'&&Number.isFinite(v);
-const SKIP_ROOM=/^ep1b06$/;// 맘몬(사용자 승인 전 손대지 않음)
+const SKIP_ROOM=/^ep1b06/;// 맘몬 금고(ep1b06)·눈보라 속의 소년(ep1b06b) — 사용자 승인 전 손대지 않음
 
 // ---- 분류 ------------------------------------------------------------------------------------
 const LOCK_KEYS=['sinArtZone','sinArtKey','sinFurniture','r730House','r414Building','solid','interactive','r74Door','r81WardDoor','terrainWall','r75NPC','r75NarrativeNPC','r75FortPerson','r840NPC','r840Amb','r115Clue','r105Record','samongR103','objective','hospitalDoorFrameB3','r406Boss','passivePointDropR64'];

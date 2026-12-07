@@ -18,5 +18,5 @@ export function violations(r,q){const v=[],c=cat(q),w=q.wall,back=Math.min(w.mx,
    const sl=q.art?q.slope:(q.deco?.face==='x'?.5:q.deco?.face==='y'?-.5:0);if(sl==null||Math.abs(sl-want)>.15)v.push('flatAngle');}}
  if(c==='furn'){if(back>1.2)v.push('furnNoWall');if(q.lift>0)v.push('furnFloat');if(q.inWall)v.push('inWall');}
  if(q.nearT<1.0&&c!=='flat')v.push('onTransit');if(c!=='flat'&&q.corr&&q.wt>=.6)v.push('corridor');return v;}
-export function judge(r,{skipRoom=/^ep1b06$/}={}){const bad=[];if(skipRoom.test(r.room))return bad;
+export function judge(r,{skipRoom=/^ep1b06/}={}){const bad=[];if(skipRoom.test(r.room))return bad;
  for(const q of r.props){if(!q.drew||locked(q))continue;const v=violations(r,q);if(v.length)bad.push({id:q.id,art:q.src||q.art,v,x:q.x,y:q.y,wall:q.wall,lift:q.lift,slope:q.slope});}return bad;}
