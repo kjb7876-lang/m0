@@ -63,9 +63,11 @@ function drawOwn(e,s,im){const dead=e.hp<=0||e.spawnState==='dead',age=T()-(Numb
  /* R1206: 죽음 연출(R462)이 이 몹 자기 그림(가려진 엔진 몸이 아니라)을 쓰게, 이번에 그린 이름 시트 칸을 남긴다 */if(!dead)try{e.r1206Look={path:s.path,frame:{assetFrame:{sourceRect:[sx0,sy0,CW,CH],pivot:[PX,PY],visibleHeight:Math.max(40,s.body||200)}},flip:m.face<0,h:size};}catch(_){}}
 // R1206: 이 몹을 이름 시트로 그릴지 한 곳에서 정한다(그리기와 covers() 가 같은 판단을 쓴다 — R161 꼭두각시가 같은 몹 위에 또 그려지던 것).
 function pick(e){let s=null;if(prefs.on&&solo()&&e&&!e.r170Tower&&!e.r251Circle&&e.visible!==false&&e.disabled!==true&&!['hidden','inactive','disabled','despawned'].includes(e.spawnState)){/* R346: 엔진 drawEnemy 처럼 아직 등장하지 않은 몹(2차 웨이브 등)은 그리지 않는다 — 깨어나기 전부터 서서 좌우만 뒤집히던 것 */s=sheetOf(e);if(s&&(window.__STORYWORLD_MOB_DOTS_R374__?.assign?.(e)||window.__STORYWORLD_MOB_DOTS_R375__?.assign?.(e)||window.__STORYWORLD_APPROVED_MOBS_R380__?.assign?.(e)))s=null;if(s&&window.__STORYWORLD_VILLAGERS_R763__?.kindFor?.(e))s=null;if(s&&window.__STORYWORLD_SAMONG_FACE_R1098__?.covers?.(e))s=null;/* R1098: 사몽 최종 보스 미카엘라는 본인 시트(frameFor 사슬)로 — 이름 시트 m100 은 두건 쓴 아이 그림 *//* R763: 불면귀에 잠식된 주민도 frameFor 사슬로(공격 효과는 그대로) *//* R374: Dots 승인 그림을 받은 액터는 엔진 frameFor 사슬로 그린다 */}return s;}
+const WAIT=new WeakMap();function waitBlank(e){if(!e||!e.samongR103||!(e.hp>0)||e.spawnState==='dead')return false;const t=T(),w0=WAIT.has(e)?WAIT.get(e):(WAIT.set(e,t),t);if(t-w0>2)return false;stats.waitBlank=(stats.waitBlank||0)+1;return true;}
 if(typeof drawEnemy==='function'){const base=drawEnemy;drawEnemy=function(e,...a){let s=null,im=null;
  try{s=pick(e);if(s){im=image(s.path);if(!im)stats.waits++;}}catch(err){fail(err);im=null;}
- if(!im)return base.apply(this,[e,...a]);
+ if(!im){/* R1444: 사몽 몹은 이 시트가 아직 안 읽힌 첫 2게임초 동안 원본 틀(다른 몹) 몸을 칠하지 않는다 — 마네킹이 여우 사냥개로, 붉은 교정 표시가 교주로 번쩍이던 것. 2초 지나도 안 읽히면 예전대로 */
+  if(s&&waitBlank(e))return withoutBody(e,()=>base.apply(this,[e,...a]));return base.apply(this,[e,...a]);}
  const r=withoutBody(e,()=>base.apply(this,[e,...a]));
  try{const f=()=>drawOwn(e,s,im);if(typeof ctx.scope==='function')ctx.scope({id:'r248:mob:'+e.id,kind:'enemy',x:e.x,y:e.y},f);else f();}catch(err){fail(err);}return r;};}
 // ---- 공격 이펙트·상태이상 ------------------------------------------------------------------------
