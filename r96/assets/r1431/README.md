@@ -263,3 +263,37 @@
 | SW-ASTRA4_R6V3_dais.webp | T6V3_white-surgical-altar_ATLAS (PNG) | ATLAS 오른쪽 아래 | 1024×1024 | 62564 | 393b18a8e0bae61e4e7a6fdb9c8bb936a0965b9ba562148cfceff4b4865c7f1c | 1.0 | R6V3 가운데 결투단(지름 12 m 에 한 번) | 적용(tower-3d-r1431.js VARIANTS.skin) |
 
 합계 48장 4305092 바이트. 바닥은 4 m 에 한 장(R3V3 흑백 대리석·R6V3 먹색 실금은 무늬가 커서 8 m 에 한 장).
+
+## 아스트라 탑 전투 이펙트 SW-ASTRA4 ④ — 18종 304프레임 (2026-12-07 적용, **후보** · 7분야 심사 전 · 최종 아트 아님)
+
+무한의 탑 보스방(완전 3D) 안에서만 시점 맞춤 판(빌보드·바닥 판·진행 판)이 이 시트를 프레임 애니메이션으로 재생한다(`tower-3d-r1431.js` SFX_DEF). 2D 지역 이펙트는 그대로다.
+칸 256×256, 위→아래·왼→오른. E08·E09 는 6열×4행 24프레임, 나머지 4열×4행 16프레임(합계 304). 진행 판은 그림 오른쪽이 진행 방향 — 카메라에 비친 진행 방향으로 돌린다.
+받은 18장 모두 제작 목록의 SHA-256 와 맞았고, 전부 이미지로 열어 칸 배치·내용을 확인했다. 칸 가장자리 1 px 띠의 알파 최대값은 모두 0(칸 경계 넘침 없음). 거의 빈 칸은 E01 15번·E05 14·15번·E10 15번뿐이고 모두 사라지는 끝 프레임이라 그대로 쓴다. 이상한 시트가 없어 18종 모두 적용했다.
+시트를 못 읽으면 그 이펙트만 빠지고 엔진 그림(임시판)이 그대로 나온다. 알파는 R1369 규칙(위험 0.7·그 안에 선 캐릭터 자리 0.3, 적중 첫 0.1초 0.6 → 0.25, 배경 0.35 이하·캐릭터 뒤, 캐릭터를 40% 넘게 가리면 0.3). 도형(코드 원·선) 투사체는 쓰지 않는다.
+
+### 원본(저장소에 넣지 않음)과 게임용 가공본(`r96/runtime-text/assets/r1431/`, 모두 적용됨)
+
+가공(`scripts/r1431/astra4-tower-assets.py fx`, PIL): 크기 그대로 알파 WebP(품질 84).
+
+| 파일 | 원본 이름(PNG) | 원본 바이트 | 원본 SHA-256 | 프레임(열×행) | 가공 바이트 | 가공 SHA-256 | 판 | 용도 | 적용 |
+|---|---|---|---|---|---|---|---|---|---|
+| SW-ASTRA4_E01.webp | E01_boss-swing-arc_16f | 772028 | 6b0b81ad12b29a45abf9b6f7741d8b5bf69427d750b6b3a1f781fbebe12d7e7e | 16(4×4) | 210316 | 9ac0cd0899f9aef69526e7b564c629ff2a9fb0209ba2b1a22b5abcbe5a41c766 | 진행 판 | 보스 근접 공격 시작 — 보스→영웅 쪽 휘두름 호(한 번 0.42초) | 적용 |
+| SW-ASTRA4_E02.webp | E02_boss-slam-impact_16f | 1150540 | c6779726b91cd3458728386eb6c54215d5f7690296d1ceed85c49070fce4727e | 16(4×4) | 276710 | a7b354c4b911abeee4419b9092a819f069e453ea83a88f7cabe5da679a2d5967 | 바닥 판 | 보스 패턴 착탄 자리(위험 0.7, 캐릭터 자리 0.3) | 적용 |
+| SW-ASTRA4_E03.webp | E03_boss-warning-ring_16f | 1624536 | ed62db90e9b97c2356a9cfb8942f33b6ae63f7d095d6ec6d353ffb11a7893d8e | 16(4×4) | 417042 | 45a10e531cead88dec9354070e66b7bf38cdfaf1f82f6110c576afda7c557e58 | 바닥 판 | 보스 패턴 예고 동안 보스 발밑 고리(예고 비율로 프레임, 보스 예고만 바닥 예고) | 적용 |
+| SW-ASTRA4_E04.webp | E04_black-thread-spike_16f | 846808 | cbb038110f47f690ff7661ccec618443745045e64e7c16a9c857949bc83522ea | 16(4×4) | 247348 | b53c8a50e5f7c311f92cc2f64229050215351da62f4b7884c0ce6b0a2da8b85b | 진행 판·반복 | 줄(line) 모양 보스 패턴 비행체·방 계열 시트를 못 읽었을 때 | 적용 |
+| SW-ASTRA4_E05.webp | E05_projectile-burst_16f | 793845 | 560fee822a2b62f9d64da98b96aad0b65250ca6a7e9fc5b85d149048b8f5af90 | 16(4×4) | 229130 | eacae117e5bdb4227087c56cf0651d2dbff9953edbe049bffe5f1507a2bd90a1 | 빌보드 | 보스 비행체 착탄 파열(적중: 첫 0.1초 0.6 → 0.25). 먹색이라 앞의 작은 점 5칸을 건너뛰고 4 m·밝은 테두리 가산 판·가산 판을 더함 | 적용 |
+| SW-ASTRA4_E06.webp | E06_brand-mark_16f | 1097586 | 521b667ea7043d4d13b76cdd0979ed1d32f757777db1870f011910c5a262f583 | 16(4×4) | 325716 | c8289be47fb9ce47f340c5373da7a1689bd240fb42379f83a1a917c8864e3fb8 | 빌보드·반복 | 엔진 저주 낙인(enemy-curse-brand) 자리에서 맥동 | 적용 |
+| SW-ASTRA4_E07.webp | E07_boss-split-clone_16f | 1662023 | adb371c3b37b194cdc414c962ef067417825ac3045f4d9aad5e7a7391a30eaf9 | 16(4×4) | 438884 | 64816cb768c9b865c32a7bf7441837ddf40df6357a2995f25aa0ae1ae731d9a3 | 빌보드 | 보스 위상 전환 분신(배경 0.35 이하, 보스 뒤) | 적용 |
+| SW-ASTRA4_E08.webp | E08_boss-fade-ash_24f | 1543698 | df7248a1408bf937cb438f4be8fa391524f9ff8d83500b5b8261e54a64e32ede | 24(6×4) | 454372 | 519d69fef96d504bfd7da504916d9504bd2c57df8a80084eda3a4d0040efeb66 | 빌보드 | 보스 처치 — 재로 흩어짐(24프레임) | 적용 |
+| SW-ASTRA4_E09.webp | E09_seal-door-mist_24f | 1003565 | a973b938c727eea983859beed81b7aab94e9100b3f10edc89d637bda66ba5295 | 24(6×4) | 252940 | babb23f9b02b89a11db2d8203e03b6520495a4860335be233275b1335a7730b5 | 빌보드 | 봉인문 열림 안개(24프레임) | 적용 |
+| SW-ASTRA4_E10.webp | E10_floor-clear-pillar_16f | 400874 | a259207ef29d03c845b3482dc66b8d90e834e7bca822da945bd937263ef3798c | 16(4×4) | 114130 | e70b41d1402e4027d4d67fc2363c9bd7f804e4fb537667237c6a90030f857ee4 | 빌보드 | 층 클리어 빛기둥(결투단 가운데) | 적용 |
+| SW-ASTRA4_E11.webp | E11_enrage-pulse_16f | 1116575 | 11f6777e5b96d7a2a9e12cd5797ac9ecec6aec9758ccc3ff55c81c6af5ad08a8 | 16(4×4) | 308704 | 6ab5bbb77c17fed5dba4fd1b1ac1300d47ff5b501477d218d07674e03f776ead | 바닥 판 | 보스 위상 전환·격노 맥동(배경 0.35 이하) | 적용 |
+| SW-ASTRA4_E12.webp | E12_resonance-purify_16f | 1087183 | 2c0279957ed1c8158bf281cff2e9f49431cc7ac7aa7c520b672acb669e1b6dc8 | 16(4×4) | 302948 | 27760579d9f31cbb95e064d1cd827414a8b85050797c3af84d01271160bf4a92 | 바닥 판 | 층 클리어 때 영웅 발밑 정화(배경 0.35 이하) | 적용 |
+| SW-ASTRA4_E13.webp | E13_root-ember-thorn_16f | 592779 | 36ebd7749cb210d6708753450971add0508696833bb0dbf955003e515386ab05 | 16(4×4) | 169324 | 01a5cc8f36f3868fe34d1d14b8845d3e47020a3352ae4047180b1c246c8487a7 | 진행 판·반복 | R1 계열(정원·지옥문) 보스 패턴 비행체 | 적용 |
+| SW-ASTRA4_E14.webp | E14_syringe-needle-volley_16f | 678925 | 2f09031316502dac8a1de1a4952b448901af3b87f2a66d4ca3bf170e6eb12689 | 16(4×4) | 198502 | f059324b1e207d99982aa4d047cc28ac4ec9b2be88c21aa6b0b439f654ecfc4f | 진행 판·반복 | R2 계열(격리병동) 보스 패턴 비행체 | 적용 |
+| SW-ASTRA4_E15.webp | E15_chandelier-shard_16f | 486746 | 381c220654942230ab67e3d16cec5fda4b1761e60b61ba96b14fbe44082cfb33 | 16(4×4) | 122704 | 66f34bbf1cc05e753e2a821d263df4d879157fcb14c9594e070d8558bbbc9afc | 진행 판·반복 | R3 계열(7대죄 호텔) 보스 패턴 비행체 | 적용 |
+| SW-ASTRA4_E16.webp | E16_cog-disc_16f | 908862 | 27fe093551692e039222db10a64e5ef6bf43bfefcc70e5c5ec7892d95d814337 | 16(4×4) | 246326 | ecf0c1eda889cc12063d29b40cebd7fba995e826498a212c816e0d86662aef82 | 진행 판·반복 | R4 계열(기계 회랑) 보스 패턴 비행체 | 적용 |
+| SW-ASTRA4_E17.webp | E17_mirror-glass-shard_16f | 324142 | d4f3e443af4b5541e5b85beb54334b8234fd1fb88024a483cb3c334db8cfe417 | 16(4×4) | 98020 | 74da3183ccb7efaa3bab053fcbabbf67d899872d818adae78c8b88019b2307bd | 진행 판·반복 | R5 계열(사몽) 보스 패턴 비행체 | 적용 |
+| SW-ASTRA4_E18.webp | E18_nerve-whip-tip_16f | 290312 | 71c45fb75d1f5840e95f68f9fbda31a577d0996af3ad27293da506937e6f53ab | 16(4×4) | 108488 | 3bfdd36b773b763a9f018c8e0b286789bd1c7be687ccc232c346dd6a3f5e8bc2 | 진행 판·반복 | R6 계열(교단) 보스 패턴 비행체 | 적용 |
+
+합계 18장 4521604 바이트(방 변주 48장 4,305,092 바이트와 합쳐 새 자산 8826696 바이트). 실제 GPU·실기기 화면은 미검증(헤드리스 소프트웨어 렌더 검사만).

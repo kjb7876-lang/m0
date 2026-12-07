@@ -2,7 +2,7 @@
 //  실제 오버레이(tower-3d-r1431.js·mob3d-master-r1396.js)와 실제 엔진 묶음(dist/phase1.js 의 explorationBlocked·Projection)을 vm 에서 돌린다.
 //  보는 것: ① 방 규격(24×24 m·4 m 격자·벽 6 m·카메라 쪽 난간 1 m·결투단 12 m·기둥 4·비석) ② 충돌(결투 공간 16×16 m 비어 있음·벽 막힘·문 열림)
 //   ③ 탑 방 = 3D 고정(설정 꺼짐·자동 검사 legacy 에서도), 무한생존·사몽은 그대로 2D, GPU 대체(tower2dR1431)면 2D ④ 가까운 거리 흐리기 0/1.5/2.5/3.5 m
-//   ⑤ 이펙트 3분류·판 크기(미터)·투사체 방향 = 속도 ⑥ 주기 수치 k=0·1·20 ⑦ 층 넘길 때 GPU 자원 풀기 ⑧ 렌더 감싸기 표식 물려받기 ⑨ 빌드 연결 5곳.
+//   ⑤ 이펙트 3분류·판 크기(미터)·투사체 방향 = 속도 ⑥ 주기 수치 k=0·1·20 ⑦ 층 넘길 때 GPU 자원 풀기 ⑧ 렌더 감싸기 표식 물려받기 ⑨ 빌드 연결 5곳 ⑮ 전투 이펙트 시트(R1431d).
 //  GPU·실기기·실제 플레이는 여기서 보지 않는다(미검증).
 const fs=require('fs'),vm=require('vm'),path=require('path'),assert=require('assert');
 const ROOT=path.resolve(__dirname,'../../..'),CS=ROOT+'/r96/client-source/',RT=ROOT+'/r96/runtime-text/';
@@ -473,6 +473,36 @@ ok(near(P.camDistance({x:0,y:0,z:0},{x:3,y:4,z:0}),5),'카메라 거리');
   ok(P.rosterOf(rows,names,{'r1:x':'3d'}).length===1,'탑 전용 표 없이는 명단에 없음');const R2=P.rosterOf(rows,names,Object.assign({'r1:x':'3d'},{'r1410:twB02':'3d'}));ok(R2.length===2&&R2[0].key==='r1410:twB02'&&R2[0].zone==='kair05','탑 전용 표를 합치면 명단에(서사 순서)');
   ok(/towerTable/.test(src),'탑 오버레이가 탑 전용 표를 명단에 합침');}
 }
+// ⑮ R1431d 전투 이펙트 시트(아스트라 SW-ASTRA4 ④ E01~E18): 표·프레임·알파 규칙(R1369)·쓰임·파일·탑 안에서만
+{const D=P.SFX_DEF;ok(D&&Object.keys(D).length===18&&Object.keys(D).join()===Array.from({length:18},(_,i)=>'E'+String(i+1).padStart(2,'0')).join(),'이펙트 시트 표 18종(E01~E18)');
+ ok(Object.values(D).reduce((a,d)=>a+d.n,0)===304,'모두 304프레임');ok(['E08','E09'].every(k=>D[k].n===24&&D[k].cols===6)&&Object.keys(D).filter(k=>!['E08','E09'].includes(k)).every(k=>D[k].n===16&&D[k].cols===4),'E08·E09 6×4 24프레임, 나머지 4×4 16프레임');
+ const use=u=>Object.keys(D).filter(k=>D[k].use===u).join();ok(use('shot')==='E01,E04,E13,E14,E15,E16,E17,E18'&&use('ground')==='E02,E03,E11,E12'&&use('air')==='E05,E06,E07,E08,E09,E10','쓰임 = 적용 안내(진행 판·바닥 판·빌보드)');
+ ok(Object.keys(D).filter(k=>D[k].loop).join()==='E04,E06,E13,E14,E15,E16,E17,E18','반복 재생 = E04·E06(+비행 루프 E13~E18)');
+ ok(P.sfxShotOf('R1')==='E13'&&P.sfxShotOf('R2')==='E14'&&P.sfxShotOf('R3')==='E15'&&P.sfxShotOf('R4')==='E16'&&P.sfxShotOf('R5')==='E17'&&P.sfxShotOf('R6')==='E18'&&P.sfxShotOf('R3','line')==='E04'&&P.sfxShotOf('R9')==='E04','방 계열별 비행체(R1~R6 → E13~E18), 줄 모양 = E04');
+ // 프레임
+ ok(D.E05.start===5&&P.sfxFrame(D.E05,0)===5&&P.sfxFrame(D.E05,.1)===7&&P.sfxFrame(D.E05,9)===15&&D.E05.rim&&D.E05.add&&D.E05.size>=4,'E05: 앞의 작은 점 5칸 건너뜀(첫 0.1초에 퍼지는 파열)·밝은 테두리·가산 판·4 m');
+ ok(P.sfxFrame(D.E02,0)===0&&P.sfxFrame(D.E02,D.E02.dur*.5)===8&&P.sfxFrame(D.E02,99)===15,'한 번 재생: 0 → 가운데 8 → 끝 15 에 멈춤');ok(P.sfxFrame(D.E04,0)===0&&P.sfxFrame(D.E04,1/20*17)===1,'반복: 17번째에 1로 돎');
+ ok(P.sfxFrame(D.E03,0,.5)===8&&P.sfxFrame(D.E03,0,1)===15&&P.sfxFrame(D.E08,D.E08.dur)===23,'진행 비율·24프레임 끝');
+ {const u=P.sfxUV(D.E01,5),w=P.sfxUV(D.E09,7);ok(near(u[0][0],.25)&&near(u[1][0],.5)&&near(u[0][1],.75)&&near(u[2][1],.5),'칸 uv(4열: 5번 = 2행 2열)');ok(near(w[0][0],1/6)&&near(w[1][0],2/6)&&near(w[0][1],.75),'칸 uv(6열: 7번 = 2행 2열)');}
+ // 알파 규칙(R1369)
+ ok(P.sfxAlpha('hazard',0,0)===.7&&P.sfxAlpha('hazard',1,.9)===.7&&near(P.SFX_HOLE.k*.7,.3),'위험 그림 0.7, 그 안에 선 캐릭터 자리 0.3');
+ ok(P.sfxAlpha('hit',.05,.9)===.6&&P.sfxAlpha('hit',.1,0)===.25&&P.sfxAlpha('hit',.3,.9)===.25,'적중 첫 0.1초 0.6 → 0.25');
+ ok(P.sfxAlpha('bg',0,0,.9)===.35&&P.sfxAlpha('bg',0,.9,.2)===.2&&D.E07.role==='bg'&&D.E11.role==='bg'&&D.E12.role==='bg','배경 0.35 이하(E07·E11·E12)');
+ ok(P.sfxAlpha('air',0,.41,.9)===.3&&P.sfxAlpha('air',0,.39,.9)===.9&&P.SFX_BODY.over===.4&&P.SFX_BODY.cap===.3,'캐릭터를 40% 넘게 가리면 0.3');
+ ok(Object.values(D).every(d=>d.role!=='air'||d.base<=1)&&D.E05.role==='hit'&&D.E02.role==='hazard'&&D.E03.role==='hazard','역할 배정(E05 적중·E02/E03 위험)');
+ // 파일: 가공본 WebP 크기 = 열×256, 행×256, 목록에 들어감
+ const man=JSON.parse(fs.readFileSync(ROOT+'/r96/runtime-manifest.json','utf8')).files.map(f=>f.path),inp=JSON.parse(fs.readFileSync(ROOT+'/r96/runtime-inputs.json','utf8'));const inAll=JSON.stringify(inp);
+ const webpSize=b=>{const t=b.toString('ascii',12,16);if(t==='VP8X')return [1+b.readUIntLE(24,3),1+b.readUIntLE(27,3)];if(t==='VP8L'){const v=b.readUInt32LE(21);return [1+(v&0x3fff),1+((v>>14)&0x3fff)];}return [b.readUInt16LE(26)&0x3fff,b.readUInt16LE(28)&0x3fff];};
+ for(const k of Object.keys(D)){const rel='assets/r1431/SW-ASTRA4_'+k+'.webp',f=RT+rel;ok(fs.existsSync(f),k+' 시트 파일');const b=fs.readFileSync(f),[w,h]=webpSize(b);ok(w===D[k].cols*256&&h===Math.ceil(D[k].n/D[k].cols)*256,k+' 크기 '+w+'×'+h);
+  ok(man.includes(rel)&&inAll.includes(rel),k+' manifest·runtime-inputs');ok(P.SFX_URL(k)===rel,k+' 경로');}
+ // 탑 보스방 안에서만·도형 투사체 없음·시트 없으면 엔진 그림 그대로
+ const blk=src.slice(src.indexOf('// ───────── 전투 이펙트 시트'),src.indexOf('function sfxInspect'));ok(blk.length>2000,'이펙트 시트 구역');
+ ok(/function sfxTick\(r\)\{if\(!here\(\)\|\|R\.r!==r\)return;/.test(blk)&&/function qaSfx\(id,o\)\{const r=host\(\);if\(!r\|\|!here\(\)/.test(blk),'탑 보스방 안에서만 돈다');
+ ok(!/(CircleGeometry|RingGeometry|SphereGeometry|lineTo|\.arc\(|LineBasicMaterial)/.test(blk),'도형(코드 원·선)으로 그리지 않음 — 시트 판만');
+ ok(/if\(st==='flight'\)\{const id=sfxShotOf\([^;]+;if\(!sfxTex\(id\)\)return false;/.test(blk)&&/sfxTex\('E06'\)/.test(blk)&&/function sfxSpawn\(r,key,id,o\)\{const def=SFX_DEF\[id\],tex=sfxTex\(id\);if\(!def\|\|!tex\)return null;/.test(blk),'시트를 못 읽으면 엔진 그림을 숨기지 않고 판도 안 만듦');
+ ok(/function take\(c\)\{if\(sfxTake\(c\)\)return 'sheet';/.test(src)&&/function frameEnd\(r\)\{FX\.collecting=false;try\{sfxTick\(r\);\}/.test(src)&&/function cleanupVisual\(\)\{try\{clearFx\(\);sfxClear\(true\);/.test(src),'렌더 감싸기에 연결·탑을 나가면 텍스처 풂');
+ ok(/mark\(m,'fx'\);m\.layers\.set\(HOST_LAYER\)/.test(blk)&&/depthWrite:false,depthTest:true/.test(blk),'판 = r1055Skip·r451 표식·깊이 쓰기 없음');
+ ok(/A\.inspect\(\)\.fx/.test('A.inspect().fx')&&typeof A.qaSfx==='function','검사 API qaSfx');}
 // ⑨ 빌드 연결 5곳
 const html=fs.readFileSync(RT+'index.html','utf8');
 ok(html.split('<script src="./'+F+'"></script>').length===2,'스크립트 태그 1개');

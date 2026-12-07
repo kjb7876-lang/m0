@@ -8,6 +8,7 @@
 //  ⑮ Dots 탑 보스 3D(SW-TOWER02 7종): 탑 결투에서 3D 로 붙음(r1055Skip·r451·새 WebGL 문맥 없음)·크기 = 2D 보이는 키·발이 바닥·영웅 쪽을 봄·공격할 때 attack 자세, 탑 밖은 2D
 //  ⑯ R1431c 가중치 손질본 14종(B01·B04·B06~B08·B10·B13~B15·B17~B21): ⑮ 와 같은 검사(3D 붙음·크기·바닥·방향·공격 자세), 스크린샷 v5
 //  ⑰ 방 변주(아스트라 SW-ASTRA4 ③): 61~120층 V2·121~180층 V3·181층부터 V2·V3 번갈아 — 12종이 각자 그림(바닥·벽·기둥·결투단, 북벽 판은 벽 칸)·구조 표·밝기 55 이상/검은 화소 40% 이하, 변주 그림 실패 시 R1 계열은 Dots 아틀라스 B·C. 스크린샷 v6
+//  ⑱ 전투 이펙트 시트(아스트라 SW-ASTRA4 ④ E01~E18): 시트 판 재생·엔진 비행 그림 숨김·알파 규칙(R1369)·표식·E05 어두운 바닥에서 읽힘·클리어 판·시트 실패 시 엔진 그림 그대로, 스크린샷 v6/fx-*
 //  ⑨ 나가기: 원래 지역·엔진 지형 되살림·탑 메시 없음 ⑩ 저사양 대체: 2D + 알림 ⑪ 오류 0. 스크린샷은 OUT(기본 /mnt/project-files/r1431/).
 import {createRequire} from 'node:module';import fs from 'node:fs';
 let chromium;try{({chromium}=createRequire(import.meta.url)('playwright'));}catch(_){({chromium}=createRequire('/opt/node-tools/node_modules/')('playwright'));}
@@ -317,6 +318,59 @@ ok('⑭ 여섯 방의 구조가 모두 다름(기둥 배치 6종·기둥 수 4�
  // 181층: 안내문에 없는 층대 — V2·V3 60층씩 번갈아(181~240 = V2) → R1V2
  await p.evaluate(async()=>await window.__STORYWORLD_TOWER_R1431__.enter({floor:181}));await p.waitForFunction(()=>!loading,null,{timeout:150000});await skip();await play(.8,{auto:false});
  {const m1=await mapsOf(PIECES),q=await p.evaluate(()=>window.__STORYWORLD_TOWER_R1431__.state());ok('⑰ 181층: V2 로 다시(R1V2·변주 2·아틀라스 B·아스트라 R1V2 그림)',q.room==='R1V2'&&q.variant===2&&q.atlas==='B'&&q.skin==='R1V2'&&PIECES.some(n=>m1[n]&&/SW-ASTRA4_R1V2_/.test(m1[n].file)),{st:q,files:[...new Set(PIECES.map(n=>m1[n]&&m1[n].file))]});}}
+// ── ⑱ 전투 이펙트 시트(아스트라 SW-ASTRA4 ④ E01~E18 — 후보): 탑 결투에서 시트 판이 실제로 재생되고(엔진 비행 그림은 숨김), 알파 규칙(R1369)·표식·새 WebGL 문맥 없음, E05 가 어두운 바닥에서 읽힘, 시트를 못 읽으면 엔진 그림 그대로 ──
+{const OUTF=process.env.OUT6||OUT+'v6/';try{fs.mkdirSync(OUTF,{recursive:true});}catch(_){}
+ const gl0=await p.evaluate(()=>window.__r1431gl.n);
+ await p.evaluate(async()=>await window.__STORYWORLD_TOWER_R1431__.enter({floor:16}));await p.waitForFunction(()=>!loading,null,{timeout:150000});await skip();
+ await p.waitForFunction(()=>{const s=window.__STORYWORLD_TOWER_R1431__.inspect().sfx;return s&&s.ready.length>=13;},null,{timeout:120000}).catch(()=>{});
+ const s0=await p.evaluate(()=>{const s=window.__STORYWORLD_TOWER_R1431__.inspect().sfx;return {ready:s.ready,failed:s.failed,theme:s.theme,hidden:s.hidden,sp:{...s.spawned}};});
+ ok('⑱ 16층(R2): 이펙트 시트 13장(E01~E12 + 방 계열 비행체 E14) 읽음·실패 0',s0.ready.join()==='E01,E02,E03,E04,E05,E06,E07,E08,E09,E10,E11,E12,E14'&&s0.failed.length===0&&s0.theme==='E14',s0);
+ // 자연 결투(무적·자동 끔): 보스 패턴 예고(E03)·비행(E14 또는 E04, 엔진 그림 숨김)·판 표식·알파 규칙을 매 순간 잰다
+ const nat=await p.evaluate(async()=>{const A=window.__STORYWORLD_TOWER_R1431__,t0=time,w0=Date.now(),seen={},bad=[];let samples=0,flight=0;
+  await new Promise(q=>{const g=()=>{try{player.hp=maxHP();player.invincible=99;auto=false;const s=A.inspect().sfx;for(const x of s.sprites){seen[x.id]=1;samples++;if(/^f:/.test(x.key))flight++;
+     const lim=x.role==='hazard'?.7:x.role==='hit'?.6:x.role==='bg'?.35:1;if(x.alpha>lim+1e-6||(x.role==='air'&&x.overlap>.4&&x.alpha>.3+1e-6)||!x.skip||!x.r451||x.layer!==4)bad.push(x);}}catch(e){bad.push(String(e));}
+   if(time-t0>9&&flight>0||time-t0>18||Date.now()-w0>300000)return q();setTimeout(g,80);};g();});
+  const s=A.inspect().sfx;return {gs:time-t0,seen:Object.keys(seen).sort(),samples,flight,bad:bad.slice(0,4),nbad:bad.length,hidden:s.hidden,impacts:s.impacts,errors:A.inspect().errors};});
+ ok('⑱ 자연 결투: 보스 패턴 비행체가 시트 판(진행 판)으로 나오고 엔진 비행 그림은 숨겨짐',nat.flight>0&&nat.hidden>s0.hidden&&(nat.seen.includes('E14')||nat.seen.includes('E04')),nat);
+ ok('⑱ 자연 결투: 보스 예고 = 보스 발밑 E03 (보스 예고만 바닥 예고)',nat.seen.includes('E03'),nat.seen);
+ ok('⑱ 모든 판: 알파 규칙(위험 0.7·적중 0.6·배경 0.35 이하·캐릭터 40% 넘게 가리면 0.3)·r1055Skip·r451·탑 판 층',nat.samples>0&&nat.nbad===0,nat);
+ // 18종 모두: 정해 놓은 자리에 놓아 재생되는지(방 계열 비행체는 그 방 것만 읽으므로 다른 계열은 층을 옮겨 본다 → 여기서는 13장)
+ const qa=await p.evaluate(()=>{const A=window.__STORYWORLD_TOWER_R1431__,c=room.exploration.towerR1431.centre,b=room.enemies.find(e=>e.towerR1431);if(b){b.x=c.x-1.2;b.y=c.y-1.8;b.speed=0;b.cd=99;}player.x=c.x+2.2;player.y=c.y+3.2;const out={};
+  for(const id of A.inspect().sfx.ready){const r=A.qaSfx(id,{x:c.x-3,y:c.y+2,h:1,age:.15,tag:'b18',hold:2});out[id]=r&&r.ready&&r.mesh&&r.alpha>0;}return out;});
+ ok('⑱ 읽은 시트 13장 모두 판으로 재생됨(qaSfx)',Object.keys(qa).length===13&&Object.values(qa).every(Boolean),qa);
+ // 결투 장면 스크린샷(보스와 영웅 사이 비행체·보스 발밑 예고·휘두름·파열)
+ await p.evaluate(()=>{const A=window.__STORYWORLD_TOWER_R1431__,b=room.enemies.find(e=>e.towerR1431),P=window.__STORYWORLD_PHASE1__.controller.state.three.projection,mx=(b.x+player.x)/2,my=(b.y+player.y)/2,s0=P.worldToScreen(b.x,b.y,0),s1=P.worldToScreen(player.x,player.y,0),roll=Math.atan2(s1.y-s0.y,s1.x-s0.x);
+  A.qaSfx('E14',{x:mx-(player.x-mx)*.1,y:my-(player.y-my)*.1,h:1,roll,tag:'d',hold:30});A.qaSfx('E03',{x:b.x,y:b.y,p:.55,size:3.6,tag:'d',hold:30});A.qaSfx('E01',{x:b.x+(player.x-b.x)*.3,y:b.y+(player.y-b.y)*.3,h:1.1,roll,age:.2,tag:'d',hold:30,freeze:true});A.qaSfx('E05',{x:mx+(player.x-mx)*.45,y:my+(player.y-my)*.45,h:1.2,age:.05,tag:'d',hold:30,freeze:true});});
+ await play(.05,{auto:false});await shot('v6/fx-duel-R2-floor16.png');
+ // 처치·클리어: E08 재·E10 빛기둥·E12 정화·E09 봉인문 안개
+ await p.evaluate(()=>{const c=room.exploration.towerR1431.centre,b=room.enemies.find(e=>e.towerR1431);b.x=c.x-1;b.y=c.y-2.5;player.x=c.x+2.6;player.y=c.y+3;});await play(.1,{auto:false});
+ await p.evaluate(()=>window.__STORYWORLD_TOWER_R1431__.qaClear());await play(.45,{auto:false});
+ const cl=await p.evaluate(()=>window.__STORYWORLD_TOWER_R1431__.inspect().sfx.sprites.filter(x=>/^[dkum]:/.test(x.key)).map(x=>x.id).sort());await shot('v6/fx-clear-R2-floor16.png');
+ ok('⑱ 보스 처치·봉인문 열림: E08·E09·E10·E12 판',['E08','E09','E10','E12'].every(k=>cl.includes(k)),cl);
+ ok('⑱ 이펙트 시트가 새 WebGL 문맥을 만들지 않음',await p.evaluate(()=>window.__r1431gl.n)===gl0);
+ // E05 먹색 파열: R1(8층) 결투단 밖 남쪽 어두운 바닥에서 놓기 전·뒤 화면 밝기(첫 0.1초 알파 0.6 판 / 0.2초 0.25 판 각각)
+ await p.evaluate(async()=>await window.__STORYWORLD_TOWER_R1431__.enter({floor:8}));await p.waitForFunction(()=>!loading,null,{timeout:150000});await skip();
+ await p.waitForFunction(()=>{const s=window.__STORYWORLD_TOWER_R1431__.inspect().sfx;return s&&s.ready.includes('E05');},null,{timeout:120000}).catch(()=>{});
+ await p.evaluate(()=>{const c=room.exploration.towerR1431.centre,b=room.enemies.find(e=>e.towerR1431);if(b){b.x=c.x+4;b.y=c.y-5;b.speed=0;b.cd=99;}player.x=c.x-2;player.y=c.y+9.2;});await play(1.2,{auto:false});
+ const E5AT=[[-3.4,-1.4,.05,'e1'],[2.6,-1.2,.2,'e2']],raf=()=>p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))),top=await p.evaluate(()=>window.__STORYWORLD_PHASE1__.controller.state.three.renderer.domElement.getBoundingClientRect().top);
+ const place=()=>p.evaluate(at=>{const A=window.__STORYWORLD_TOWER_R1431__,c=room.exploration.towerR1431.centre;return at.map(([dx,dy,age,tag])=>A.qaSfx('E05',{x:c.x-2+dx,y:c.y+9.2+dy,h:1.4,age,tag,hold:30,freeze:true}));},E5AT);
+ const rectsOf=()=>p.evaluate(()=>window.__STORYWORLD_TOWER_R1431__.inspect().sfx.sprites.filter(x=>/^qa:E05:e/.test(x.key)).sort((a,b)=>a.key<b.key?-1:1).map(x=>x.rect));
+ await place();await raf();const rects=await rectsOf();
+ await p.evaluate(()=>{for(const k of ['e1','e2'])window.__STORYWORLD_TOWER_R1431__.qaSfx('E05',{x:0,y:0,tag:k,hold:-1});});await play(.02,{auto:false});await raf();
+ const clipOf=r=>{const x0=Math.max(0,r.x0),y0=Math.max(0,r.y0+top),x1=Math.min(960,r.x1),y1=Math.min(540,r.y1+top);/* 판 상자는 캔버스 기준 → 화면(CSS) 기준으로 */return {x:x0,y:y0,width:Math.max(8,x1-x0),height:Math.max(8,y1-y0)};};
+ const L0=[];for(const r of rects)L0.push(await lumOf(clipOf(r)));
+ const e5=await place();await raf();const L1=[];for(const r of rects)L1.push(await lumOf(clipOf(r)));await shot('v6/fx-E05-dark-floor-R1-floor8.png');
+ ok('⑱ E05 먹색 파열(어두운 바닥): 밝은 테두리·가산 판이 붙고, 판 자리 평균 밝기가 놓기 전보다 오름(0.6 판 +4 이상·0.25 판 +0.5 이상)·0.6 판 자리는 어두운 바닥(놓기 전 평균 80 미만)',e5.every(x=>x&&x.ready&&x.rim&&x.glow)&&e5[0].alpha===.6&&e5[1].alpha===.25&&L0[0].mean<80&&L1[0].mean-L0[0].mean>=4&&L1[1].mean-L0[1].mean>=.5,{e5:e5.map(x=>x&&{a:x.alpha,f:x.frame}),rects,L0,L1});
+ // 시트를 못 읽을 때(R3 비행체 E15 막음): 그 이펙트만 빠지고 엔진 비행 그림은 숨기지 않음, 오류 없음
+ await p.route('**/SW-ASTRA4_E15.webp',r=>r.abort());
+ await p.evaluate(async()=>await window.__STORYWORLD_TOWER_R1431__.enter({floor:26}));await p.waitForFunction(()=>!loading,null,{timeout:150000});await skip();
+ await p.waitForFunction(()=>{const s=window.__STORYWORLD_TOWER_R1431__.inspect().sfx;return s&&s.failed.includes('E15');},null,{timeout:120000}).catch(()=>{});
+ const fb=await p.evaluate(async()=>{const A=window.__STORYWORLD_TOWER_R1431__,t0=time,w0=Date.now();let fl=0,eng=0;const sc=window.__STORYWORLD_PHASE1__.controller.state.three.commands,base=sc.render;
+  sc.render=function(cmds){try{for(const c of cmds||[])if(c&&c.kind==='image'&&c.owner&&c.owner.kind==='hazard'&&!c.owner.groundAligned)eng++;}catch(_){}return base.apply(this,arguments);};
+  await new Promise(q=>{const g=()=>{try{player.hp=maxHP();player.invincible=99;auto=false;fl+=A.inspect().sfx.sprites.filter(x=>/^f:/.test(x.key)&&x.id==='E15').length;}catch(_){}if(time-t0>8||Date.now()-w0>240000)return q();setTimeout(g,100);};g();});
+  sc.render=base;const s=A.inspect().sfx;return {failed:s.failed,ready:s.ready,flightSheets:fl,engineHazardImages:eng,errors:A.inspect().errors};});
+ await p.unroute('**/SW-ASTRA4_E15.webp');
+ ok('⑱ E15 를 못 읽으면: 실패로 적히고 E15 판이 없으며(그 비행 그림은 엔진 것 그대로) 다른 시트는 그대로',fb.failed.includes('E15')&&fb.flightSheets===0&&fb.ready.length===12&&!fb.ready.includes('E15'),fb);}
 // ── ⑮ Dots 탑 보스 3D(SW-TOWER02): 늘어남 검사를 통과하고 이름이 맞는 7종 — 탑 결투에서만 3D ──
 const OUT4b=process.env.OUT4||OUT+'v4/';try{fs.mkdirSync(OUT4b,{recursive:true});}catch(_){}
 // 7분야 심사(12-07, 문턱 7.0): B09 소환진 검은기둥 6.5·B22 칩 제단 방화벽 6.3 미달 → 탑 전용 표 '2d'(명단에서 빠짐)

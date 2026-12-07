@@ -27258,6 +27258,96 @@
       "sha256": "70c5f0a8c1546a03d4814249eafb2335fa3a9c0fd70c9ee335a354662e3eb668"
     },
     {
+      "path": "assets/r1431/SW-ASTRA4_E01.webp",
+      "bytes": 210316,
+      "sha256": "9ac0cd0899f9aef69526e7b564c629ff2a9fb0209ba2b1a22b5abcbe5a41c766"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_E02.webp",
+      "bytes": 276710,
+      "sha256": "a7b354c4b911abeee4419b9092a819f069e453ea83a88f7cabe5da679a2d5967"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_E03.webp",
+      "bytes": 417042,
+      "sha256": "45a10e531cead88dec9354070e66b7bf38cdfaf1f82f6110c576afda7c557e58"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_E04.webp",
+      "bytes": 247348,
+      "sha256": "b53c8a50e5f7c311f92cc2f64229050215351da62f4b7884c0ce6b0a2da8b85b"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_E05.webp",
+      "bytes": 229130,
+      "sha256": "eacae117e5bdb4227087c56cf0651d2dbff9953edbe049bffe5f1507a2bd90a1"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_E06.webp",
+      "bytes": 325716,
+      "sha256": "c8289be47fb9ce47f340c5373da7a1689bd240fb42379f83a1a917c8864e3fb8"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_E07.webp",
+      "bytes": 438884,
+      "sha256": "64816cb768c9b865c32a7bf7441837ddf40df6357a2995f25aa0ae1ae731d9a3"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_E08.webp",
+      "bytes": 454372,
+      "sha256": "519d69fef96d504bfd7da504916d9504bd2c57df8a80084eda3a4d0040efeb66"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_E09.webp",
+      "bytes": 252940,
+      "sha256": "babb23f9b02b89a11db2d8203e03b6520495a4860335be233275b1335a7730b5"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_E10.webp",
+      "bytes": 114130,
+      "sha256": "e70b41d1402e4027d4d67fc2363c9bd7f804e4fb537667237c6a90030f857ee4"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_E11.webp",
+      "bytes": 308704,
+      "sha256": "6ab5bbb77c17fed5dba4fd1b1ac1300d47ff5b501477d218d07674e03f776ead"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_E12.webp",
+      "bytes": 302948,
+      "sha256": "27760579d9f31cbb95e064d1cd827414a8b85050797c3af84d01271160bf4a92"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_E13.webp",
+      "bytes": 169324,
+      "sha256": "01a5cc8f36f3868fe34d1d14b8845d3e47020a3352ae4047180b1c246c8487a7"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_E14.webp",
+      "bytes": 198502,
+      "sha256": "f059324b1e207d99982aa4d047cc28ac4ec9b2be88c21aa6b0b439f654ecfc4f"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_E15.webp",
+      "bytes": 122704,
+      "sha256": "66f34bbf1cc05e753e2a821d263df4d879157fcb14c9594e070d8558bbbc9afc"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_E16.webp",
+      "bytes": 246326,
+      "sha256": "ecf0c1eda889cc12063d29b40cebd7fba995e826498a212c816e0d86662aef82"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_E17.webp",
+      "bytes": 98020,
+      "sha256": "74da3183ccb7efaa3bab053fcbabbf67d899872d818adae78c8b88019b2307bd"
+    },
+    {
+      "path": "assets/r1431/SW-ASTRA4_E18.webp",
+      "bytes": 108488,
+      "sha256": "3bfdd36b773b763a9f018c8e0b286789bd1c7be687ccc232c346dd6a3f5e8bc2"
+    },
+    {
       "path": "assets/r1431/SW-ASTRA4_R1V2_dais.webp",
       "bytes": 96964,
       "sha256": "e1d8dc9d1dc89c92c032757f9591f1548b9110bc506c7b46861f6d1344383079"
@@ -70564,8 +70654,8 @@
     },
     {
       "path": "tower-3d-r1431.js",
-      "bytes": 132498,
-      "sha256": "39a1eed6619d43970a059f0fb4254f2775033f3869177e5a2adb694bddc8ab30"
+      "bytes": 154321,
+      "sha256": "53d61107411d86e2a1e1076b649c0dec74a932d13c660117e2475aa4f94b4c4a"
     },
     {
       "path": "trail-r482.js",
@@ -70838,8 +70928,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 14167,
-  "totalBytes": 1947898627,
+  "fileCount": 14185,
+  "totalBytes": 1952442054,
   "webHTMLSha256": "2d42fc8a2a88c2d0ddaf818ce57ffe23e9219655de04b6a5061169f123acb82d",
   "largest": [
     {
