@@ -21,6 +21,13 @@ MOBS = {
     '09': ('paper-king', '종이 왕'), '10': ('city-eating-endings', '서로의 결말을 먹는 도시'),
     '11': ('ending-splice', '결말 접합체'), '12': ('sealed-names', '막힌 이름들'),
     '13': ('wall-clockhand-wreck', '성벽과 시곗바늘의 잔해'), '14': ('false-heaven-sentry-angel', '거짓천국 근위천사'),
+    # R1445 SW-2D-SAMONG9(12-07 사용자 '전용그림 닷츠로 생성'): Dots 번호 NN → 표 번호 NN+14. slug 에 R1369 낱말(shield 등)·R1377 FX 낱말(ring·shadow 등) 금지
+    '15': ('red-correction-mark', '붉은 교정 표시'), '16': ('next-seat-shot', '다음 자리를 노리는 사격'),
+    '17': ('patched-rag-golem', '기운 누더기 골렘'), '18': ('re-raised-challenger', '다시 일으켜 세워진 도전자'),
+    '19': ('black-loop-sparrer', '검은 고리'), '20': ('rule-keeping-mannequin', '규칙을 어기지 않는 마네킹'),
+    '21': ('bomb-memory-cyber-hound', '폭격기억 사이보그 사냥개'), '22': ('white-lost-silhouette', '백은 없는 그림자'),
+    '23': ('revived-buckler-comrade', '되살아난 방패동료'), '24': ('insomnia-faceless-patient', '불면병동 무안 환자'),
+    '25': ('applause-stand-afterimage', '박수치는 객석의 잔영'),
 }
 
 def lift_haze(im, lo=150, hi=225):
@@ -150,6 +157,53 @@ def lift_step(im, f, box, k):
 def wall_step(im):
     return lift_step(lift_step(im, 0, (140, 380, 266, 490), .7), 2, (254, 392, 388, 490), .7)
 
+def drop_strays(im, keep=.03):
+    """R1445 01 QA: 몸에서 떨어진 작은 붉은 획(칸마다 알파 덩어리 중 전체의 keep 미만이면서 가장 큰 덩어리와 안 닿는 것)을 지운다."""
+    im = im.copy()
+    for f in range(im.width // CELL):
+        c = im.crop((f * CELL, 0, f * CELL + CELL, CELL)); a = c.getchannel('A').point(lambda v: 255 if v > 20 else 0)
+        m = a.filter(ImageFilter.MaxFilter(9)); px = m.load(); seen = {}; comps = []
+        for y in range(0, CELL, 2):
+            for x in range(0, CELL, 2):
+                if px[x, y] != 255: continue
+                lab = len(comps) + 1; ImageDraw.floodfill(m, (x, y), 100 + lab % 150 if lab < 150 else 99); comps.append(((x, y), 100 + lab % 150))
+                px = m.load()
+        if len(comps) < 2: continue
+        hist = m.histogram(); sizes = [(hist[v], v) for _, v in comps]; tot = sum(n for n, _ in sizes); big = max(sizes)[1]
+        drop = {v for n, v in sizes if v != big and n < tot * keep}
+        if not drop: continue
+        mask = m.point(lambda v: 255 if v in drop else 0)
+        r, g, b, al = c.split(); al = ImageChops.subtract(al, mask); c.putalpha(al); im.paste(c, (f * CELL, 0))
+    return im
+
+def red_reach(im, up, frames=(2, 3), k=(.55, .9)):
+    """R1445 01 QA: 위·아래 공격 정점 칸의 붉은 획이 좌우로만 펼쳐져 방향이 안 읽힘 → 붉은 픽셀만 가운데로 모으고(가로 k[0]) 몸 가운데에서 먼 만큼 위(아래)로 휘어 올린다(세로 k[1]). 발 줄 아래로는 안 내림."""
+    import colorsys
+    im = im.copy()
+    for f in frames:
+        c = im.crop((f * CELL, 0, f * CELL + CELL, CELL)); W = CELL; src = c.load()
+        red = Image.new('RGBA', c.size, (0, 0, 0, 0)); rest = c.copy(); rp = red.load(); qp = rest.load()
+        for y in range(W):
+            for x in range(W):
+                R, G, B, A = src[x, y]
+                if A < 30: continue
+                h, sat, v = colorsys.rgb_to_hsv(R / 255, G / 255, B / 255)
+                if sat > .45 and v > .25 and (h < .04 or h > .93): rp[x, y] = (R, G, B, A); qp[x, y] = (0, 0, 0, 0)
+        bb = red.getchannel('A').getbbox()
+        if not bb: continue
+        cx = CX; cy = (bb[1] + bb[3]) / 2; out = Image.new('RGBA', c.size, (0, 0, 0, 0)); op = out.load()
+        for y in range(bb[1], bb[3]):
+            for x in range(bb[0], bb[2]):
+                P = rp[x, y]
+                if P[3] == 0: continue
+                d = x - cx; nx = int(cx + d * k[0]); ny = int(y + (-1 if up else 1) * abs(d) * k[1])
+                for dx in (0, 1):
+                    for dy in (0, 1):
+                        X, Y = nx + dx, ny + dy
+                        if 0 <= X < W and 0 <= Y < FOOT - 2 and op[X, Y][3] < P[3]: op[X, Y] = P
+        rest.alpha_composite(out); im.paste(rest, (f * CELL, 0))
+    return im
+
 # 06 발자국(QA 8.30 → R1377 8.7 손질): 모든 시트 밝은 테(작은 화면에서 구두 광택), 아래 공격 큰 구두 줄임, 위 공격 파편 벌림·기둥 늘림
 FIX = {('04', 'walk_down'): lift_haze, **{('06', k): rim_light for k in NEED},
        ('06', 'atk_down'): lambda im: rim_light(shrink_step_shoe(im)), ('06', 'atk_up'): lambda im: rim_light(up_attack_flare(im)),
@@ -157,21 +211,27 @@ FIX = {('04', 'walk_down'): lift_haze, **{('06', k): rim_light for k in NEED},
 FIX.update({('08', k): paper_ink for k in NEED})  # 08 QA 8.62: 어두운 테·사진 대비·얼굴 구멍 먹색
 FIX.update({('11', k): splice_split for k in NEED})  # 11 QA 8.55: 두 반쪽 명도 갈림·금실 밝게
 FIX[('11', 'walk_down')] = lambda im: splice_split(narrow_box(im, 2, (244, 430, 320, 492), .74))  # 아래 걷기 2칸 내딛는 구두 가로 0.74
-FIX[('13', 'walk_down')] = wall_step  # 13 QA 8.62: 아래 걷기 0·2칸 내딛는 돌발 0.7배(든 발)
+FIX[('13', 'walk_down')] = wall_step
+# R1445 01 붉은 교정 표시 QA 8.67: 위·아래 공격 정점(3·4칸) 붉은 획을 그 방향으로, 몸에서 떨어진 작은 획 지움
+FIX[('15', 'atk_up')] = lambda im: drop_strays(red_reach(im, True))
+FIX[('15', 'atk_down')] = lambda im: drop_strays(red_reach(im, False))
+FIX[('15', 'atk_side')] = drop_strays  # 13 QA 8.62: 아래 걷기 0·2칸 내딛는 돌발 0.7배(든 발)
 
 def rows_body(a):
     w, h = a.size; px = a.load(); rows = [sum(1 for x in range(0, w, 2) if px[x, y]) for y in range(h)]
     m = max(rows) or 1; ys = [y for y, n in enumerate(rows) if n >= m * .12]
     return (ys[-1] - ys[0] + 1) if ys else 0
 
-def check(im, n):
+FLOAT = {'15', '22'}  # R1445 SAMONG9 부유형(01 붉은 교정 표시·08 백은 없는 그림자)
+
+def check(im, n, fl=False):
     errs, feet, bodies = [], [], []
     if im.size != (CELL * n, CELL): errs.append(f'크기 {im.size}')
     for i in range(n):
         c = im.crop((i * CELL, 0, i * CELL + CELL, CELL)); a = c.getchannel('A').point(lambda v: 255 if v > 40 else 0); bb = a.getbbox()
         if not bb: errs.append(f'칸 {i} 비었음'); feet.append(FOOT); bodies.append(0); continue
         if any(c.getpixel(p)[3] > 20 for p in ((0, 0), (CELL - 1, 0), (0, CELL - 1), (CELL - 1, CELL - 1))): errs.append(f'칸 {i} 귀퉁이 불투명')
-        if abs(bb[3] - FOOT) > 8: errs.append(f'칸 {i} 발 y={bb[3]}')
+        if abs(bb[3] - FOOT) > (16 if fl else 8): errs.append(f'칸 {i} 발 y={bb[3]}')  # R1445 부유형: 1~3% 출렁임 허용
         feet.append(bb[3]); bodies.append(rows_body(a))
     return errs, feet, bodies
 
@@ -192,7 +252,7 @@ def main():
         for key, n in NEED.items():
             p = sheets[key]; im = Image.open(p).convert('RGBA')
             if (num, key) in FIX: im = FIX[(num, key)](im)
-            errs, feet, bodies = check(im, n); R['errors'] += [f'{key}: {e}' for e in errs]
+            errs, feet, bodies = check(im, n, num in FLOAT); R['errors'] += [f'{key}: {e}' for e in errs]
             R['sheets'][key] = {'src': os.path.basename(p), 'sha256': hashlib.sha256(open(p, 'rb').read()).hexdigest(), 'feet': feet, 'body': bodies}
             if key.split('_')[0] in ('idle', 'walk', 'hit'): stand += bodies
             rel = f'assets/r1394/{num}-{slug}/{key}{n}.webp'; M['sheets'][key] = {'path': rel, 'n': n, 'feet': feet}

@@ -20848,6 +20848,46 @@
       "sha256": "11821cf74f1642045093402d67ee06aa08649e58c8fd1f619c78cec5c9205518"
     },
     {
+      "path": "assets/r1394/15-red-correction-mark/atk_down6.webp",
+      "bytes": 182278,
+      "sha256": "ae31e20b475818c66ee6380eda0831d2191eeea702e6486a62bbfa4ad7559b9b"
+    },
+    {
+      "path": "assets/r1394/15-red-correction-mark/atk_side6.webp",
+      "bytes": 172272,
+      "sha256": "a640b0176d8482151db00bf4273e3506e40a83ffe640aa3d2e418549acce3873"
+    },
+    {
+      "path": "assets/r1394/15-red-correction-mark/atk_up6.webp",
+      "bytes": 172252,
+      "sha256": "a009bb2d90e9c91e880a415eec58bb771984b828ab4392184056f80608100a5b"
+    },
+    {
+      "path": "assets/r1394/15-red-correction-mark/hit_side3.webp",
+      "bytes": 83084,
+      "sha256": "6806b0a352446107f6464b45d4894d70e2caf8b72081ea460d5293b0124765bd"
+    },
+    {
+      "path": "assets/r1394/15-red-correction-mark/idle_side4.webp",
+      "bytes": 115870,
+      "sha256": "26b53be9b2767f230b32c2a275b4f8d39a2ff44aafbae8458c21db38dda33a89"
+    },
+    {
+      "path": "assets/r1394/15-red-correction-mark/walk_down4.webp",
+      "bytes": 108238,
+      "sha256": "db8c086c1ca05eb18c38247b9f949221fd31201b52ce7a4036543df0a7530f5c"
+    },
+    {
+      "path": "assets/r1394/15-red-correction-mark/walk_side6.webp",
+      "bytes": 164434,
+      "sha256": "358717cd1f1e9ce383625a1f15c438c472a787befda6c1d3b7f1d7be577dbcb5"
+    },
+    {
+      "path": "assets/r1394/15-red-correction-mark/walk_up4.webp",
+      "bytes": 106656,
+      "sha256": "665e0a46adf2bc99b36f77ebbc63af06c78f47fe9b0874bed7a6ee35b1874990"
+    },
+    {
       "path": "assets/r1395/001-violet-sword-pursuer-angel/atk_down6.webp",
       "bytes": 249982,
       "sha256": "8948c8d8cc9e7450e6d76fcdbfdcf2a8e94b184fe816f75e6fea232bdb128cb8"
@@ -70189,8 +70229,8 @@
     },
     {
       "path": "samong-art-r1394-data.js",
-      "bytes": 14694,
-      "sha256": "5e72b66cf3a8f501428437489832c86481456e942872705a9a9b3ee653a5bd2a"
+      "bytes": 15701,
+      "sha256": "512b73696ef0205a05ca6c0dbef3020cd9635ab59f8151430b0f5b6e251bc3d0"
     },
     {
       "path": "samong-doll-r193.js",
@@ -71028,8 +71068,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 14205,
-  "totalBytes": 1953991350,
+  "fileCount": 14213,
+  "totalBytes": 1955097441,
   "webHTMLSha256": "c2ee5c71118e4ba08c93b7efbd1d9f46b83a2db3a60623c990ca23c705cf4b8f",
   "largest": [
     {
