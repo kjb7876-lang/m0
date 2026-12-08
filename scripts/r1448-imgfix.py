@@ -239,6 +239,27 @@ def each(sheets, fn, peak=None):
         if peak and k.startswith('atk_') and len(cs) == 6: cs = [peak(c, k) if i in (2, 3) else c for i, c in enumerate(cs)]
         sheets[k] = join(cs)
     return sheets
+def coat_stain(c, coat=(206, 198, 180), stain=(168, 66, 38), y0=.2, y1=.86):
+    """208 2차 QA(8.55): 청록 띠가 청록 바닥과 같은 색 → 코트는 원화의 탁한 회백색(따뜻한 쪽)으로, 코트의 어두운 얼룩 줄기만 녹슨 주황으로."""
+    bb = amask(c).getbbox()
+    if not bb: return c
+    h = bb[3] - bb[1]; a = c.getchannel('A'); L = c.convert('L'); lim = Image.new('L', c.size, 0); lim.paste(255, (0, bb[1] + int(h * y0), C, bb[1] + int(h * y1))); lim = lim.filter(ImageFilter.GaussianBlur(6))
+    mid = ImageChops.multiply(L.point(lambda v: 255 if v > 70 else 0), lim)  # 장갑·장화·두건 그늘(어두운 것)은 그대로
+    L2 = L.point(lambda v: min(255, int(40 + v * 1.25))); t = Image.merge('RGB', tuple(L2.point(lambda v, cc=cc: min(255, int(v * cc / 190))) for cc in coat))
+    rgb = Image.composite(t, c.convert('RGB'), mid.filter(ImageFilter.GaussianBlur(1.2)).point(lambda v: int(v * .92)))
+    loc = L.filter(ImageFilter.GaussianBlur(9)); vein = ImageChops.subtract(loc, L).point(lambda v: 255 if v > 17 else 0); vein = ImageChops.multiply(vein, mid).filter(ImageFilter.GaussianBlur(.8))
+    rgb = Image.composite(Image.new('RGB', c.size, stain), rgb, vein.point(lambda v: int(v * .85))); rgb.putalpha(a); return rgb
+def torso_dark(c, w=.24, k=.46, glow=(150, 104, 236)):
+    """206 2차 QA(8.68): 회색 날개 덩어리(해파리) → 가운데 몸통 세로 띠를 한 단계 어둡게 해 날개와 떼고, 가슴에 차가운 보라 강조점(원화 보라 검 색)."""
+    bb = amask(c, 60).getbbox()
+    if not bb: return c
+    a = c.getchannel('A'); px = a.load(); cols = [sum(1 for y in range(bb[1], bb[3], 2) if px[x, y] > 60) for x in range(C)]
+    win = max(8, int((bb[2] - bb[0]) * w)); best = max(range(bb[0], bb[2] - win), key=lambda x: sum(cols[x:x + win])); cx = best + win // 2; hh = bb[3] - bb[1]
+    m = Image.new('L', c.size, 0); d = ImageDraw.Draw(m); d.rectangle((cx - win // 2, bb[1], cx + win // 2, bb[1] + int(hh * .72)), fill=255); m = m.filter(ImageFilter.GaussianBlur(win * .3))
+    dark = c.convert('RGB').point(lambda v: int(v * k)); rgb = Image.composite(dark, c.convert('RGB'), m)
+    g = Image.new('L', c.size, 0); d = ImageDraw.Draw(g); gy = bb[1] + int(hh * .27); d.ellipse((cx - 13, gy - 15, cx + 13, gy + 15), fill=170); g = g.filter(ImageFilter.GaussianBlur(5)); d = ImageDraw.Draw(g); d.ellipse((cx - 6, gy - 8, cx + 6, gy + 8), fill=255)
+    g = ImageChops.multiply(g.filter(ImageFilter.GaussianBlur(1)), a.point(lambda v: 255 if v > 60 else 0))
+    rgb = Image.composite(Image.new('RGB', c.size, glow), rgb, g); rgb.putalpha(a); return rgb
 RED = (176, 52, 44)
 def is_ochre(r, g, b, h, s, v): return .05 < h < .2 and s > .14 and v > .28
 S2 = {
@@ -249,11 +270,11 @@ S2 = {
  # 204 순례악마: 창백·가늚 → 가로 1.18, 낫날(주황) 강조색 진하게
  'dist05-h1': ('204', lambda S: each({k: (join([shrink_top(c) for c in cells(v)]) if k.endswith('_down') else join([seat(biggest(c, 1.0)) for c in cells(v)])) for k, v in S.items()}, lambda c: hue_tint(pop(widen(c, 1.18), gamma=.76, sharp=120, rim=.5, ink=3, sat=1.25), lambda r, g, b, h, s, v: h < .09 and s > .3 and v > .35, (224, 112, 48), .65), lambda c, k: lunge(c, 20, -5 if 'side' in k else 0, 1.06))),
  # 206 타락천사: 날개 번짐 → 선명·먹선, 몸통 밝게(가운데 세로 띠), 날개는 한 단계 어둡게
- 'dist06-c1': ('206', lambda S: each(S, lambda c: pop(c, gamma=.9, sharp=170, rim=.65, ink=3), lambda c, k: lunge(c, 18, -4 if 'side' in k else 0, 1.06))),
+ 'dist06-c1': ('206', lambda S: each(S, lambda c: torso_dark(pop(c, gamma=.9, sharp=170, rim=.65, ink=3)), lambda c, k: lunge(c, 18, -4 if 'side' in k else 0, 1.06))),
  # 207 주문사: 아주 작고 가늚 → 가로 1.3·굵게, 주문 빛(보라) 하나
  'dist06-m1': ('207', lambda S: each(S, lambda c: pop(thicken(widen(c, 1.38), 2), gamma=.7, sharp=130, rim=.7, ink=3), lambda c, k: lunge(c, 18, -5 if 'side' in k else 0, 1.08))),
  # 208 감염 의료인: 흐림 → 선명·윤곽선, 청록 강조
- 'a08-c1': ('208', lambda S: each(S, lambda c: band_tint(pop(c, gamma=.86, sharp=150, rim=.55, ink=3, sat=1.3), .17, .87, (52, 150, 132), .5, 45, 215))),
+ 'a08-c1': ('208', lambda S: each(S, lambda c: coat_stain(pop(c, gamma=.86, sharp=150, rim=.55, ink=3)))),
  # 211 쓰러진 수호병: 붉은 천(옛 그림 색), 가로 1.1
  'dist03-s1': ('211', lambda S: each(S, lambda c: band_tint(hue_tint(pop(widen(c, 1.1), gamma=.72, sharp=130, rim=.6, ink=3), is_ochre, RED, .8), .48, .7, (160, 46, 40), .62))),
  # 212 중간보스: 진하게·붉은 천·어깨 폭
@@ -263,6 +284,8 @@ S2 = {
 }
 S1 = {'02': ('16', fix02), '04': ('18', fix04), '07': ('21', fix07), '11': ('25', fix11)}
 
+# R1451 3부(S3) 가운데 손질이 필요한 것: 216 초자아 잠식체 — 검은 몸이 바닥에 묻힘 → 가로 1.1배·선명·밝은 테·먹선(검은 몸 대비는 유지)
+S3 = {'superego': ('216', lambda S: each(S, lambda c: pop(widen(c, 1.1), gamma=.86, sharp=190, rim=.7, ink=3)))}
 def load(d):
     S = {}
     for f in sorted(glob.glob(os.path.join(d, '*.png'))):
@@ -281,6 +304,11 @@ def main():
     for sid, (t, fn) in S2.items():
         if only and sid not in only and t not in only: continue
         d = os.path.join(src, 'src2', 'S2-' + ('fallen-guard-mid' if sid == 'fallen-guard-mid' else sid)); S = fn(load(d))
+        for k, im in S.items(): im.save(os.path.join(o95, f'SW-2D-R1395_{t}_{k}{im.width // C}_r2.png'))
+        print(sid, '→', t, len(S))
+    for sid, (t, fn) in S3.items():
+        if only and sid not in only and t not in only: continue
+        S = fn(load(os.path.join(src, 'src3', 'S3-' + sid)))
         for k, im in S.items(): im.save(os.path.join(o95, f'SW-2D-R1395_{t}_{k}{im.width // C}_r2.png'))
         print(sid, '→', t, len(S))
 if __name__ == '__main__': main()
