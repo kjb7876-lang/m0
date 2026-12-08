@@ -295,9 +295,27 @@ FIX[('15', 'atk_side')] = drop_strays
 for _n in ('16', '17', '18', '19', '20', '21'): FIX.update({(_n, k): tidy for k in NEED})  # R1445 02~07 조각·이웃 칸 조각·뜬 발
 # R1445 QA 2차(02 8.43·04 8.43·06 8.37·07 8.27): 밝은 손질이 바닥과 같은 명도 → 몸을 한 단계 어둡게 + 가는 선까지 밝은 테, 06 회청 음영 + 5px 먹선
 FIX.update({('16', k): (lambda im: brass_reach(rim2(tidy(im), w=3, amt=.7, gamma=1.18))) for k in NEED})  # 02 총신 어둡고 테 + 놋쇠(3차)
-FIX.update({('18', k): (lambda im: rim2(rust_rope(tidy(im)), w=3, amt=.65, gamma=1.3)) for k in NEED})  # 04 이끼 바닥보다 어둡게 + 녹슨 밧줄(3차)
+def helm_glint(im, col=(204, 226, 250)):
+    """R1448 04 QA: 투구가 몸과 구분 안 됨 → 투구 위쪽에 작은 차가운 금속 반사점(녹슨 밧줄 색·어둡게 한 뒤에 얹는다 — 먼저 얹으면 밝은 선으로 잡혀 붉게 물듦).
+    머리 = 칸에서 위부터 처음 만나는 굵은 덩어리(등 뒤 깃대는 가늘어 빠짐)."""
+    im = im.copy()
+    for f in range(im.width // CELL):
+        c = im.crop((f * CELL, 0, f * CELL + CELL, CELL)); a = c.getchannel('A')
+        thick = a.point(lambda v: 255 if v > 120 else 0).filter(ImageFilter.MinFilter(21)); tb = thick.getbbox()
+        if not tb: continue
+        row = thick.crop((0, tb[1], CELL, tb[1] + 8)).getbbox(); hx, hy = (row[0] + row[2]) / 2 + 5, tb[1] + 5
+        g = Image.new('L', (CELL, CELL), 0); ImageDraw.Draw(g).ellipse((hx - 4, hy - 5, hx + 3, hy + 3), fill=250); g = g.filter(ImageFilter.GaussianBlur(1.4))
+        g = ImageChops.multiply(g, a.point(lambda v: 255 if v > 160 else 0))
+        rgb = Image.composite(Image.new('RGB', (CELL, CELL), col), c.convert('RGB'), g); rgb.putalpha(a); im.paste(rgb, (f * CELL, 0))
+    return im
+FIX.update({('18', k): (lambda im: helm_glint(rim2(rust_rope(tidy(im)), w=3, amt=.65, gamma=1.3))) for k in NEED})  # 04 이끼 바닥보다 어둡게 + 녹슨 밧줄(3차)
 FIX.update({('20', k): (lambda im: ink_out(cool_shade(tidy(im), k=.5), w=5, amt=.9)) for k in NEED})  # 06
-FIX.update({('21', k): (lambda im: rim2(tidy(im), w=2, amt=.75, gamma=1.15, sharp=160)) for k in NEED})  # 07 금속 판 끝 테·선명
+def keep_amber(im, out):
+    """R1448 07: 선명·감마가 호박색 눈을 노랗게 밀지 않게, 손질본의 밝은 호박색 점은 그대로 되돌린다."""
+    r, g, b, a = im.split(); m = ImageChops.multiply(r.point(lambda v: 255 if v > 200 else 0), ImageChops.subtract(r, b).point(lambda v: 255 if v > 100 else 0)).filter(ImageFilter.GaussianBlur(1))
+    return Image.composite(im, out, m)
+def hound21(im): t = tidy(im); return keep_amber(t, rim2(t, w=1, amt=.3, gamma=1.45, sharp=220))
+FIX.update({('21', k): hound21 for k in NEED})  # 07 R1448 QA: 은백색으로 바램 → 테 옅게·몸 어둡게(강철색)·선명
 FIX.update({('22', k): (lambda im: tidy(im, lift=12)) for k in NEED})  # 08 부유형: 조각 지우고, 내지르기 칸이 12px 넘게 뜨면 12px 뜬 자리로  # 13 QA 8.62: 아래 걷기 0·2칸 내딛는 돌발 0.7배(든 발)
 
 FIX.update({('23', k): tidy for k in NEED})  # R1445c 09 방패동료(QA 8.81)
@@ -335,13 +353,15 @@ def needle_burst(im, cells=(3,), mode='side', k=2.4, alpha=.92):
 FIX.update({('24', k): tidy for k in NEED})  # R1445c 10
 FIX.update({('24', 'atk_' + d): (lambda im, d=d: needle_burst(tidy(im), mode=d)) for d in ('side', 'up', 'down')})
 
+FIX.update({('25', k): (lambda im: tidy(im, lift=12)) for k in NEED})  # R1448 11 객석의 잔영(부유형)
+
 def rows_body(a):
     w, h = a.size; px = a.load(); rows = [sum(1 for x in range(0, w, 2) if px[x, y]) for y in range(h)]
     m = max(rows) or 1; ys = [y for y, n in enumerate(rows) if n >= m * .12]
     return (ys[-1] - ys[0] + 1) if ys else 0
 
 VIS = {'21': 260}  # R1445 07 사냥개: 4족이라 몸통 줄 잣대(rows_body)가 다리를 빼 180 → 표 하한(250) 아래. 그림 키(260)를 vis 로
-FLOAT = {'15', '22'}  # R1445 SAMONG9 부유형(01 붉은 교정 표시·08 백은 없는 그림자)
+FLOAT = {'15', '22', '25'}  # R1445 SAMONG9 부유형(01 붉은 교정 표시·08 백은 없는 그림자)
 
 def check(im, n, fl=False):
     errs, feet, bodies = [], [], []
