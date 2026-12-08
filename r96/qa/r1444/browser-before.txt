@@ -1,0 +1,23 @@
+PASS A 대상 몹 만들기(4이름 × 2) 8
+PASS A '규칙을 어기지 않는 마네킹' 그려짐 2
+FAIL A '규칙을 어기지 않는 마네킹' 처음 순간에도 다른 그림(원본 틀·다른 몹) 0 — 제 시트·외곽선만 [["규칙을 어기지 않는 마네킹",{"m3/assets/r200/shades/applause-shade.webp":16,"m3/assets/r1233/mobs/m072.webp":115}],["규칙을 어기지 않는 마네킹",{"m3/assets/r200/shades/applause-shade.webp":16,"m3/assets/r1233/mobs/m072.webp":115}]]
+FAIL A '규칙을 어기지 않는 마네킹' 읽힌 뒤 제 시트(90% 이상) [{"m3/assets/r200/shades/applause-shade.webp":16,"m3/assets/r1233/mobs/m072.webp":115},{"m3/assets/r200/shades/applause-shade.webp":16,"m3/assets/r1233/mobs/m072.webp":115}]
+PASS A '붉은 교정 표시' 그려짐 2
+FAIL A '붉은 교정 표시' 처음 순간에도 다른 그림(원본 틀·다른 몹) 0 — 제 시트·외곽선만 [["붉은 교정 표시",{"m3/assets/r200/shades/applause-shade.webp":16,"m3/assets/r410/mobs/m084.webp":115}],["붉은 교정 표시",{"m3/assets/r200/shades/applause-shade.webp":16,"m3/assets/r410/mobs/m084.webp":115}]]
+FAIL A '붉은 교정 표시' 읽힌 뒤 제 시트(90% 이상) [{"m3/assets/r200/shades/applause-shade.webp":16,"m3/assets/r410/mobs/m084.webp":115},{"m3/assets/r200/shades/applause-shade.webp":16,"m3/assets/r410/mobs/m084.webp":115}]
+PASS A '다음 자리를 노리는 사격' 그려짐 2
+FAIL A '다음 자리를 노리는 사격' 처음 순간에도 다른 그림(원본 틀·다른 몹) 0 — 제 시트·외곽선만 [["다음 자리를 노리는 사격",{"m3/assets/r200/shades/applause-shade.webp":16,"m3/assets/r410/mobs/m092.webp":115}],["다음 자리를 노리는 사격",{"m3/assets/r200/shades/applause-shade.webp":16,"m3/assets/r410/mobs/m092.webp":115}]]
+FAIL A '다음 자리를 노리는 사격' 읽힌 뒤 제 시트(90% 이상) [{"m3/assets/r200/shades/applause-shade.webp":16,"m3/assets/r410/mobs/m092.webp":115},{"m3/assets/r200/shades/applause-shade.webp":16,"m3/assets/r410/mobs/m092.webp":115}]
+PASS A '다시 일으켜 세워진 도전자' 그려짐 2
+FAIL A '다시 일으켜 세워진 도전자' 처음 순간에도 다른 그림(원본 틀·다른 몹) 0 — 제 시트·외곽선만 [["다시 일으켜 세워진 도전자",{"m3/assets/r200/shades/applause-shade.webp":16,"m3/assets/r1233/mobs/m069.webp":115}],["다시 일으켜 세워진 도전자",{"m3/assets/r200/shades/applause-shade.webp":16,"m3/assets/r1233/mobs/m069.webp":115}]]
+FAIL A '다시 일으켜 세워진 도전자' 읽힌 뒤 제 시트(90% 이상) [{"m3/assets/r200/shades/applause-shade.webp":16,"m3/assets/r1233/mobs/m069.webp":115},{"m3/assets/r200/shades/applause-shade.webp":16,"m3/assets/r1233/mobs/m069.webp":115}]
+PASS A 페이지 오류 0 []
+R1444 browser: 6/14 PASS
+rc 1
+PASS B 누더기 골렘 그려짐 ["세뇌당한 기억의 조각","꿰맨 아기 인형","꿰맨 아기 인형","식탁의 마네킹 잔영","기운 누더기 골렘","식탁의 마네킹 잔영","뿌리에서 쏟아진 잔영"]
+FAIL B 누더기 골렘이 처음 순간 짝 몹(꿰맨 아기 인형 R380) 몸으로 안 그려짐 [{"m3/assets/r380/mobs/r200-stitched-golem-v2.webp":27,"m3/assets/r1187/mobs/du05-rag-golem.webp":5742}]
+PASS B 누더기 골렘 읽힌 뒤 DU-05(90% 이상) [{"m3/assets/r380/mobs/r200-stitched-golem-v2.webp":27,"m3/assets/r1187/mobs/du05-rag-golem.webp":5742}]
+PASS B 회귀: 꿰맨 아기 인형은 그대로 제 그림 [{"m3/assets/r380/mobs/r200-stitched-golem-v2.webp":5769},{"m3/assets/r380/mobs/r200-stitched-golem-v2.webp":5769}]
+PASS B 페이지 오류 0 []
+R1444 browser: 4/5 PASS
+rc 1
