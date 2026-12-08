@@ -2,7 +2,7 @@
 """R1448 미달 2D 몹 시트 직접 손질(사용자 12-08 "2,3,4 페이블로 적극개선") — Dots SW-2D-SAMONG9 1차 시트 가운데 7분야 8.7 미달분을
 Dots r2 를 기다리지 않고 이미지 처리로 고쳐 apply 스크립트가 읽는 이름(…_r2.png)으로 내놓는다(PIL 만).
 사용: python3 scripts/r1448-imgfix.py <SAMONG9 원본 폴더(src/NN, src2/S2-*)> <out 1394 폴더> <out 1395 폴더> [번호…]
- 1부(표 번호 = Dots 번호+14): 02→16 총 든 팔을 앞으로 겨눔, 04→18 덩치 넓힘·투구 반사점, 07→21 위·아래를 옆 그림 비스듬히, 11→25 가면 얼굴 1.3배.
+ 1부(표 번호 = Dots 번호+14): 02→16 총 든 팔을 앞으로 겨눔, 04→18 덩치 넓힘(투구 반사점은 r1394 apply 쪽), 07→21 위·아래를 옆 그림 비스듬히, 11→25 가면 얼굴 1.3배.
  2부(R1395 표 202~213 미달 9종): 어두운 바닥에서 읽히게 명암 폭·밝은 테·강조색 하나·덩치.
 그 뒤 r1394-samong-apply.py / r1395-redesign-apply.py 의 기존 FIX(tidy·rim2 등)가 이어서 탄다."""
 import os, sys, glob, math, colorsys
@@ -92,16 +92,8 @@ def fix02(sheets):
     return sheets
 
 # ───────── 04 다시 일으켜 세워진 도전자: 가로 1.2배(발·가운데 고정) + 투구 차가운 반사점
-def helm_glint(c, col=(200, 222, 246)):
-    """투구 꼭대기 왼쪽 위에 작은 차가운 반사점 — 머리 = 위에서부터 처음 만나는 굵은 덩어리(등 뒤 깃대는 가늘어 빠짐)."""
-    a = c.getchannel('A'); thick = a.point(lambda v: 255 if v > 120 else 0).filter(ImageFilter.MinFilter(21)); tb = thick.getbbox()
-    if not tb: return c
-    row = thick.crop((0, tb[1], C, tb[1] + 8)).getbbox(); hx, hy = (row[0] + row[2]) / 2 - 5, tb[1] - 1
-    g = Image.new('L', (C, C), 0); ImageDraw.Draw(g).ellipse((hx - 4, hy - 5, hx + 3, hy + 4), fill=245); g = g.filter(ImageFilter.GaussianBlur(1.5))
-    g = ImageChops.multiply(g, a.point(lambda v: 255 if v > 160 else 0))
-    rgb = Image.composite(Image.new('RGB', (C, C), col), c.convert('RGB'), g); rgb.putalpha(a); return rgb
 def fix04(sheets):
-    for k in sheets: sheets[k] = join([helm_glint(widen(c, 1.32 if k == 'walk_up' else 1.22)) for c in cells(sheets[k])])
+    for k in sheets: sheets[k] = join([widen(c, 1.32 if k == 'walk_up' else 1.22) for c in cells(sheets[k])])  # 투구 반사점은 apply 의 helm_glint(녹슨 밧줄 색 입힌 뒤)
     return sheets
 
 # ───────── 07 폭격기억 사이보그 사냥개: 위·아래 시트(정면 정투영 = 선 사람처럼 읽힘)를 옆 그림을 비스듬히 틀어 만든다
