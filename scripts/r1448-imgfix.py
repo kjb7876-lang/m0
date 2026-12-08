@@ -92,17 +92,14 @@ def fix02(sheets):
     return sheets
 
 # ───────── 04 다시 일으켜 세워진 도전자: 가로 1.2배(발·가운데 고정) + 투구 차가운 반사점
-def helm_glint(c, col=(196, 218, 240)):
-    bb = amask(c).getbbox()
-    if not bb: return c
-    h = bb[3] - bb[1]; top = c.crop((0, bb[1], C, bb[1] + int(h * .17))); a = top.getchannel('A'); px = a.load()
-    # 머리 = 맨 위 띠에서 가장 굵은 가로 덩어리의 가운데(등 뒤 깃대는 가늘어 빠짐)
-    thick = a.point(lambda v: 255 if v > 120 else 0).filter(ImageFilter.MinFilter(15)); tb = thick.getbbox()
+def helm_glint(c, col=(200, 222, 246)):
+    """투구 꼭대기 왼쪽 위에 작은 차가운 반사점 — 머리 = 위에서부터 처음 만나는 굵은 덩어리(등 뒤 깃대는 가늘어 빠짐)."""
+    a = c.getchannel('A'); thick = a.point(lambda v: 255 if v > 120 else 0).filter(ImageFilter.MinFilter(21)); tb = thick.getbbox()
     if not tb: return c
-    hx, hy = (tb[0] + tb[2]) / 2 - 5, bb[1] + (tb[1] + tb[3]) / 2 - 4
-    g = Image.new('L', (C, C), 0); ImageDraw.Draw(g).ellipse((hx - 8, hy - 10, hx + 3, hy + 2), fill=235); g = g.filter(ImageFilter.GaussianBlur(2.2))
-    g = ImageChops.multiply(g, c.getchannel('A').point(lambda v: 255 if v > 160 else 0))
-    rgb = Image.composite(Image.new('RGB', (C, C), col), c.convert('RGB'), g); rgb.putalpha(c.getchannel('A')); return rgb
+    row = thick.crop((0, tb[1], C, tb[1] + 8)).getbbox(); hx, hy = (row[0] + row[2]) / 2 - 5, tb[1] - 1
+    g = Image.new('L', (C, C), 0); ImageDraw.Draw(g).ellipse((hx - 4, hy - 5, hx + 3, hy + 4), fill=245); g = g.filter(ImageFilter.GaussianBlur(1.5))
+    g = ImageChops.multiply(g, a.point(lambda v: 255 if v > 160 else 0))
+    rgb = Image.composite(Image.new('RGB', (C, C), col), c.convert('RGB'), g); rgb.putalpha(a); return rgb
 def fix04(sheets):
     for k in sheets: sheets[k] = join([helm_glint(widen(c, 1.32 if k == 'walk_up' else 1.22)) for c in cells(sheets[k])])
     return sheets
@@ -241,17 +238,17 @@ S2 = {
  # 203 가고일 B(기둥형): 가늘고 옅음 → 가로 1.22·테·먹선, 공격 정점 내밀기
  'dist05-c1': ('203', lambda S: each(S, lambda c: pop(widen(c, 1.22), gamma=.74, sharp=130, rim=.7, ink=3), lambda c, k: lunge(c, 24, -7 if 'side' in k else 0, 1.1))),
  # 204 순례악마: 창백·가늚 → 가로 1.18, 낫날(주황) 강조색 진하게
- 'dist05-h1': ('204', lambda S: each({k: (join([shrink_top(c) for c in cells(v)]) if k.endswith('_down') else join([biggest(c) for c in cells(v)])) for k, v in S.items()}, lambda c: hue_tint(pop(widen(c, 1.18), gamma=.76, sharp=120, rim=.5, ink=3, sat=1.25), lambda r, g, b, h, s, v: h < .09 and s > .3 and v > .35, (224, 112, 48), .65), lambda c, k: lunge(c, 20, -5 if 'side' in k else 0, 1.06))),
+ 'dist05-h1': ('204', lambda S: each({k: (join([shrink_top(c) for c in cells(v)]) if k.endswith('_down') else join([seat(biggest(c, 1.0)) for c in cells(v)])) for k, v in S.items()}, lambda c: hue_tint(pop(widen(c, 1.18), gamma=.76, sharp=120, rim=.5, ink=3, sat=1.25), lambda r, g, b, h, s, v: h < .09 and s > .3 and v > .35, (224, 112, 48), .65), lambda c, k: lunge(c, 20, -5 if 'side' in k else 0, 1.06))),
  # 206 타락천사: 날개 번짐 → 선명·먹선, 몸통 밝게(가운데 세로 띠), 날개는 한 단계 어둡게
  'dist06-c1': ('206', lambda S: each(S, lambda c: pop(c, gamma=.9, sharp=170, rim=.65, ink=3), lambda c, k: lunge(c, 18, -4 if 'side' in k else 0, 1.06))),
  # 207 주문사: 아주 작고 가늚 → 가로 1.3·굵게, 주문 빛(보라) 하나
  'dist06-m1': ('207', lambda S: each(S, lambda c: pop(thicken(widen(c, 1.38), 2), gamma=.7, sharp=130, rim=.7, ink=3), lambda c, k: lunge(c, 18, -5 if 'side' in k else 0, 1.08))),
  # 208 감염 의료인: 흐림 → 선명·윤곽선, 청록 강조
- 'a08-c1': ('208', lambda S: each(S, lambda c: hue_tint(pop(c, gamma=.86, sharp=150, rim=.55, ink=3, sat=1.3), lambda r, g, b, h, s, v: .22 < h < .6 and s > .06 and v > .2, (40, 150, 130), .9))),
+ 'a08-c1': ('208', lambda S: each(S, lambda c: band_tint(pop(c, gamma=.86, sharp=150, rim=.55, ink=3, sat=1.3), .17, .87, (52, 150, 132), .5, 45, 215))),
  # 211 쓰러진 수호병: 붉은 천(옛 그림 색), 가로 1.1
- 'dist03-s1': ('211', lambda S: each(S, lambda c: band_tint(hue_tint(pop(widen(c, 1.1), gamma=.8, sharp=130, rim=.6, ink=3), is_ochre, RED, .8), .48, .7, (160, 46, 40), .62))),
+ 'dist03-s1': ('211', lambda S: each(S, lambda c: band_tint(hue_tint(pop(widen(c, 1.1), gamma=.72, sharp=130, rim=.6, ink=3), is_ochre, RED, .8), .48, .7, (160, 46, 40), .62))),
  # 212 중간보스: 진하게·붉은 천·어깨 폭
- 'fallen-guard-mid': ('212', lambda S: each(S, lambda c: hue_tint(pop(widen(c, 1.08), gamma=.76, sharp=150, rim=.7, ink=4), is_ochre, RED, .85))),
+ 'fallen-guard-mid': ('212', lambda S: each(S, lambda c: hue_tint(pop(widen(c, 1.08), gamma=.64, sharp=150, rim=.7, ink=4), is_ochre, RED, .85))),
  # 213 부정의 잔영: 몸·팔 굵게, 얼굴 가린 손 실루엣
  'a10-s1': ('213', lambda S: each(S, lambda c: pop(thicken(widen(c, 1.12), 3), gamma=.8, sharp=140, rim=.6, ink=3))),
 }
