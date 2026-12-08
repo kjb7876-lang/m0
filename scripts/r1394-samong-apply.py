@@ -335,13 +335,15 @@ def needle_burst(im, cells=(3,), mode='side', k=2.4, alpha=.92):
 FIX.update({('24', k): tidy for k in NEED})  # R1445c 10
 FIX.update({('24', 'atk_' + d): (lambda im, d=d: needle_burst(tidy(im), mode=d)) for d in ('side', 'up', 'down')})
 
+FIX.update({('25', k): (lambda im: tidy(im, lift=12)) for k in NEED})  # R1448 11 객석의 잔영(부유형)
+
 def rows_body(a):
     w, h = a.size; px = a.load(); rows = [sum(1 for x in range(0, w, 2) if px[x, y]) for y in range(h)]
     m = max(rows) or 1; ys = [y for y, n in enumerate(rows) if n >= m * .12]
     return (ys[-1] - ys[0] + 1) if ys else 0
 
 VIS = {'21': 260}  # R1445 07 사냥개: 4족이라 몸통 줄 잣대(rows_body)가 다리를 빼 180 → 표 하한(250) 아래. 그림 키(260)를 vis 로
-FLOAT = {'15', '22'}  # R1445 SAMONG9 부유형(01 붉은 교정 표시·08 백은 없는 그림자)
+FLOAT = {'15', '22', '25'}  # R1445 SAMONG9 부유형(01 붉은 교정 표시·08 백은 없는 그림자)
 
 def check(im, n, fl=False):
     errs, feet, bodies = [], [], []
