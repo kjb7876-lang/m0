@@ -106,9 +106,18 @@ def tilt(c, deg, kx=.9, k=.94):
     n.alpha_composite(s, (max(0, CX - s.width // 2), FOOT + 1 - s.height)); return n
 def amber_eye(c, col=(255, 172, 44)):
     """QA 1차(8.66): 원화의 호박색 눈이 게임 크기에서 안 읽힘 → 있던 눈 자리에 밝은 점 + 옅은 번짐."""
-    g = gold_center(c)
-    if not g: return c
-    x, y = g; glow = Image.new('L', (C, C), 0); d = ImageDraw.Draw(glow); d.ellipse((x - 9, y - 9, x + 9, y + 9), fill=150); glow = glow.filter(ImageFilter.GaussianBlur(4))
+    bb = amask(c, 60).getbbox()
+    if not bb: return c
+    bw = bb[2] - bb[0]; px = c.load(); x0 = bb[2] - int(bw * .25); pts = []
+    for yy in range(bb[1], bb[1] + int((bb[3] - bb[1]) * .6)):
+        for xx in range(x0, bb[2]):
+            r, g_, b, a = px[xx, yy]
+            if a > 150 and r - b > 34 and r > 96 and r >= g_ > b: pts.append((xx, yy))
+    if len(pts) > 3: x = sum(p[0] for p in pts) / len(pts); y = sum(p[1] for p in pts) / len(pts)
+    else:  # 눈이 안 잡히는 칸: 주둥이 끝(맨 오른쪽)에서 몸 폭의 11% 뒤·8.5% 위
+        col = [yy for yy in range(bb[1], bb[3]) if px[bb[2] - 2, yy][3] > 60]; ty = sum(col) / len(col) if col else bb[1]
+        x = bb[2] - bw * .115; y = ty - bw * .085
+    x, y = round(x), round(y); glow = Image.new('L', (C, C), 0); d = ImageDraw.Draw(glow); d.ellipse((x - 9, y - 9, x + 9, y + 9), fill=150); glow = glow.filter(ImageFilter.GaussianBlur(4))
     d = ImageDraw.Draw(glow); d.ellipse((x - 4, y - 4, x + 4, y + 4), fill=255); glow = ImageChops.multiply(glow, c.getchannel('A').point(lambda v: 255 if v > 60 else 0))
     rgb = Image.composite(Image.new('RGB', (C, C), col), c.convert('RGB'), glow); rgb.putalpha(c.getchannel('A')); return rgb
 def fix07(sheets):
