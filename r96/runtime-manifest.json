@@ -28323,6 +28323,31 @@
       "sha256": "b4f24a261740079117536ee17b0b53bf15073977aba2e67bfdff1824a30bb40e"
     },
     {
+      "path": "assets/r1450/ep1b09-steel-jaw-cyborg-dog.glb",
+      "bytes": 1572120,
+      "sha256": "7ecd84ff45897a2b3ead2037531a18106ac830375d1bb321eb84d48ec2fb5503"
+    },
+    {
+      "path": "assets/r1450/l305-flute-goblin.glb",
+      "bytes": 1573196,
+      "sha256": "36c3ceb575326369364ca1719beb3dc75bb4de921aa6b980d46dba0c1e742fc9"
+    },
+    {
+      "path": "assets/r1450/u202-mech-oblivion-spider.glb",
+      "bytes": 1601820,
+      "sha256": "5fd13a56fa63ec9b20f3b4a667c8ae3a92b22b04484353d12e8ccfe67787ad6f"
+    },
+    {
+      "path": "assets/r1450/u202-prison-resonance-knight.glb",
+      "bytes": 1478868,
+      "sha256": "3173dd7de1a7da9c10e8121930747c560fed23e975cae4270ae06f9062bb1abb"
+    },
+    {
+      "path": "assets/r1450/u206-mech-resonance-caster.glb",
+      "bytes": 1437856,
+      "sha256": "f959daa77abe9b44203b92c8b4c8c67dc38fb6cc03853ed9d0b9fbe0f2761485"
+    },
+    {
       "path": "assets/r151/death/gunner/death-e.webp",
       "bytes": 28338,
       "sha256": "71ab8118c52c8d03893ec7cead5e64e922ad034062d81ba612e63c2c92c0b554"
@@ -69799,8 +69824,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 42497,
-      "sha256": "f0391e46a503333680b7fe3869e3ad3437f977dbd42042d9acc16d0bcdb744a4"
+      "bytes": 43696,
+      "sha256": "42ac9d1e86817f2255b9ae8efef145b0e4d14ff5ef12af1631bd6807eca6404f"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -70099,8 +70124,8 @@
     },
     {
       "path": "mob3d-master-r1396.js",
-      "bytes": 9046,
-      "sha256": "2f2d364e3aa4b1e4e0cd79c6ffeff8242f35ccbb0fd97aeda98a8437bec6429a"
+      "bytes": 9171,
+      "sha256": "ba69655abbd2b079519f3256cf587dfa5c5d82538a8f528ba452ca290155f2ba"
     },
     {
       "path": "mobile-bonus-r286.js",
@@ -71493,8 +71518,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 14298,
-  "totalBytes": 1973493904,
+  "fileCount": 14303,
+  "totalBytes": 1981159088,
   "webHTMLSha256": "d54e3e5173e8ff3f99a132076803e62ebfc74800771a3d26b89c0546f06694e1",
   "largest": [
     {
