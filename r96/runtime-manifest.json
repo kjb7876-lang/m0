@@ -68639,8 +68639,8 @@
     },
     {
       "path": "combat-read-r409.js",
-      "bytes": 31516,
-      "sha256": "32f4aa573e43ecc51f1a239a262ae4a521240b8fb1df8e24490e2593be23aeaf"
+      "bytes": 32708,
+      "sha256": "c2c02afb01b9b3c0d0a5b572d5bb2f58b56f29a679c4d57af6dd98c23b977782"
     },
     {
       "path": "combat-sfx-r785.js",
@@ -71249,8 +71249,8 @@
     },
     {
       "path": "three-restore-r1413.js",
-      "bytes": 6475,
-      "sha256": "33a0694b27bbf9f5330b39f969e7f2dae976faa3e099038a8b5e6232b6ded70c"
+      "bytes": 10566,
+      "sha256": "4658e5da33f0a15a4d66e48e4e4e8676af3afb655d6b66e36fb806ddd9a45e71"
     },
     {
       "path": "title-bg-video-r667.js",
@@ -71519,8 +71519,8 @@
     },
     {
       "path": "world-retro-r89.js",
-      "bytes": 33687,
-      "sha256": "5f176d05b3c95f6501f59723259d03805e1ad2f2ef5a1f43a1c9911e9a9e2ee8"
+      "bytes": 33850,
+      "sha256": "463c5fef20a61257e98d50304e1c1d1395009512eef3df16bfc9e6e260ae9aa3"
     },
     {
       "path": "world-tiles-r118.js",
@@ -71539,7 +71539,7 @@
     }
   ],
   "fileCount": 14307,
-  "totalBytes": 1986788270,
+  "totalBytes": 1986793716,
   "webHTMLSha256": "d54e3e5173e8ff3f99a132076803e62ebfc74800771a3d26b89c0546f06694e1",
   "largest": [
     {

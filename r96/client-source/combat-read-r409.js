@@ -68,6 +68,14 @@ const ids=new WeakMap();let idSerial=0;
 //  같은 영웅 걷기 칸도 지역마다 다시 구웠다. 주소가 같으면 픽셀이 같다. 주소 없는 캔버스(물들인 사본 등)는 예전처럼 물체마다 번호.
 const imgId=im=>{if(im&&im.__r1199AlphaOf)return imgId(im.__r1199AlphaOf)+':g';/* R1199·R1211: R111 흑백 사본은 '원본 열쇠+:g' — 구운 칸에 몸 그림(RGB)이 들어가 컬러와 나눠야 하고(R1211), 사본을 다시 만들어도 열쇠는 같다 */let v=ids.get(im);if(!v){const u=typeof im?.currentSrc==='string'&&im.currentSrc||(typeof im?.src==='string'&&im.src)||'';v=u&&!/^blob:/.test(u)?'u:'+u:++idSerial;ids.set(im,v);}return v;};
 function makeCanvas(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c;}
+// R1449: 캐시에서 밀려난 테두리 그림은 다시 쓰이지 않는다(같은 그림이 또 필요하면 새로 굽는다). 그런데 렌더러 대기 캐시(R89, PC 60초)와 다른 참조가
+//  캔버스를 계속 쥐어 무한생존처럼 몹이 계속 바뀌는 곳에서 상한(PC 53MB)의 3배까지 GPU 에 남았다(실측 156MB).
+//  → 밀려난 캔버스에 __swDead 표시(R89 가 보고 GPU 사본을 곧바로 버린다), GRAVE_MS 뒤에는 캔버스 크기를 0 으로 줄여 화소 메모리도 놓는다
+//    (그 장면에서 아직 그리는 중일 수 있어 바로 줄이지 않는다. 크기 0 그림은 엔진 drawImage 가 그리지 않고 지나간다).
+const GRAVE_MS=1500,grave=[],tnow=()=>{try{return performance.now();}catch(_){return Date.now();}};
+function reap(){try{const t=tnow();while(grave.length&&t-grave[0].at>=GRAVE_MS){const c=grave.shift().c;c.width=c.height=0;stats.graveFreed=(stats.graveFreed||0)+1;}}catch(e){fail(e);}}
+function bury(c){try{if(!c||c.__swDead)return;c.__swDead=true;grave.push({c,at:tnow()});reap();}catch(e){fail(e);}}
+try{setInterval(reap,GRAVE_MS);}catch(_){}
 // 알파 0.45 넘는 곳만 실루엣으로(그림 안 반투명 그림자·연기 띠에 테가 붙지 않게).
 // R440(사용자 2026-11-09 "영웅 잘 보이게 하는 선이 좀 잘리는 느낌, 어색"): 영웅 테가 가는 칼날(무채색 금속)까지 굵은 관처럼 감싸고,
 //  칼끝 옅은 픽셀(알파≤115)에서 뚝 끊겨 '잘린 막대'처럼 보였다 → 영웅 테 실루엣에서 '몸(굵은 부분) 밖의 가는 무채색 금속'을 뺀다.
@@ -210,7 +218,7 @@ function bakeFast(src,sx,sy,sw,sh,r,side,key,pad,W,H){
  g.putImageData(img,0,0);if(bakeGray)g.filter=bakeGray;g.drawImage(src,sx,sy,sw,sh,pad,pad,sw,sh);g.filter='none';
  const row={canvas:out,pad,sw,sh};out.__storyworldStaticSource={path:'r409:outline:'+side+':'+key};
  cache.set(key,row);stats.baked++;stats.fastBaked=(stats.fastBaked||0)+1;cachePx+=out.width*out.height;
- while(cache.size>CACHE_MAX||cachePx>CACHE_PX*capScale()||cachePx>capPx()){const k=cache.keys().next().value,old=cache.get(k);cache.delete(k);cachePx-=old.canvas.width*old.canvas.height;stats.cacheEvicted++;}
+ while(cache.size>CACHE_MAX||cachePx>CACHE_PX*capScale()||cachePx>capPx()){const k=cache.keys().next().value,old=cache.get(k);cache.delete(k);cachePx-=old.canvas.width*old.canvas.height;bury(old.canvas);/* R1449 */stats.cacheEvicted++;}
  return row;}
 function bake0(src,sx,sy,sw,sh,r,side,key,pad,W,H){if(prefs.fastBake!==false)return bakeFast(src,sx,sy,sw,sh,r,side,key,pad,W,H);
  const m=mask(src,sx,sy,sw,sh,side);if(!m){stats.bakeSkipped++;return null;}
@@ -221,7 +229,7 @@ function bake0(src,sx,sy,sw,sh,r,side,key,pad,W,H){if(prefs.fastBake!==false)ret
  const row={canvas:out,pad,sw,sh};out.__storyworldStaticSource={path:'r409:outline:'+side+':'+key};
  cache.set(key,row);stats.baked++;
  cachePx+=out.width*out.height;
- while(cache.size>CACHE_MAX||cachePx>CACHE_PX*capScale()||cachePx>capPx()){const k=cache.keys().next().value,old=cache.get(k);cache.delete(k);cachePx-=old.canvas.width*old.canvas.height;stats.cacheEvicted++;}/* 쓰던 캔버스는 렌더러가 참조를 놓으면 GC */
+ while(cache.size>CACHE_MAX||cachePx>CACHE_PX*capScale()||cachePx>capPx()){const k=cache.keys().next().value,old=cache.get(k);cache.delete(k);cachePx-=old.canvas.width*old.canvas.height;bury(old.canvas);/* R1449 */stats.cacheEvicted++;}/* 쓰던 캔버스는 렌더러가 참조를 놓으면 GC */
  return row;}
 // 화면 네 귀퉁이를 원본 칸 바깥으로 pad 만큼 넓힌다(u·v 방향 각각 비율로).
 function grow(points,sw,sh,pad){const [a,b,,d]=points,u=[(b[0]-a[0])/sw,(b[1]-a[1])/sw],v=[(d[0]-a[0])/sh,(d[1]-a[1])/sh];

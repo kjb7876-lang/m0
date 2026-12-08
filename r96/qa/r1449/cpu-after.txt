@@ -1,0 +1,26 @@
+PASS runtime-text 사본 = client-source · three-restore-r1413.js
+PASS runtime-text 사본 = client-source · combat-read-r409.js
+PASS runtime-text 사본 = client-source · world-retro-r89.js
+PASS pages.yml CPU 검사 줄
+PASS r1415 검사 틀을 찾음
+PASS 정상 경로: 기다림 표시·단추 없음
+PASS 막힘 상태 글이면 1초 안에 새로고침 단추(누를 수 있음) {"box":true,"btn":true}
+PASS 단추를 누르면 새로고침 1번 {"reloaded":1}
+PASS 돌아오면 표시·단추 사라짐
+PASS 복구 기록에 상태 글 ["[3D restore] GPU 다시 연결됨 · 60.8초 뒤 복구 · 실패 5번 · 상태: Web page caused context loss and was blocked"]
+PASS 상태 글 없이 5초: 기다림 표시만, 단추 없음 {"box":true,"early":false}
+PASS 10초: 새로고침 단추
+PASS 끝내 안 되면 표시·단추 지우고 예전 안내
+PASS 짧은 끊김(실패 2번)에는 단추 없음 {"seen":false}
+PASS 오류 0·단추 횟수 0 {"errors":0,"lastError":null}
+PASS 처음부터 WebGL2 없음: 바로 안내, 표시·단추 없음
+PASS R409 밀려난 그림 놓기 코드가 있음
+PASS 캐시 밀어내기 두 곳 모두 bury()
+PASS 밀려나면 표시만(그 장면에서 아직 그릴 수 있어 크기는 그대로) {"grave":2}
+PASS 3초 전에는 크기 그대로
+PASS 3초 뒤 크기 0(먼저 밀려난 것부터)
+PASS 나머지도 차례로 0, 캐시에 남은 그림은 그대로, 오류 0 {"graveFreed":2}
+PASS R89 released() 를 찾음
+PASS 밀려난 캔버스는 놓은 그림으로 봄
+PASS 보통 캔버스·빈 값은 그대로(대기 캐시 유지)
+25/25 passed

@@ -1,0 +1,21 @@
+stage 0 {"stage":"dist00","liveMB":56.8,"n":72,"cached":67,"cachedMB":52.4,"capMB":53.4,"evicted":5,"idleR409":43,"idleDead":0,"glTexMB":492.7,"c2dMB":172.5,"ctx":1,"k":{"frames":143,"outline":0,"dead":0}}
+stage 18 {"stage":"ep1b06b","liveMB":107.2,"n":116,"cached":65,"cachedMB":53.1,"capMB":53.4,"evicted":119,"idleR409":84,"idleDead":0,"glTexMB":610.8,"c2dMB":239.1,"ctx":1,"k":{"frames":298,"outline":0,"dead":0}}
+stage 36 {"stage":"kair06","liveMB":156.2,"n":155,"cached":57,"cachedMB":53.1,"capMB":53.4,"evicted":265,"idleR409":110,"idleDead":0,"glTexMB":739.5,"c2dMB":313.1,"ctx":1,"k":{"frames":452,"outline":0,"dead":0}}
+PASS 캐시가 실제로 넘쳐 밀어내기가 일어남(검사 전제) {"evicted":265}
+FAIL ① ep1b06b: 살아 있는 R409 캔버스 ≤ 상한 ×1.25 {"liveMB":107.2,"capMB":53.4,"cachedMB":53.1}
+FAIL ① kair06: 살아 있는 R409 캔버스 ≤ 상한 ×1.25 {"liveMB":156.2,"capMB":53.4,"cachedMB":53.1}
+FAIL ② ep1b06b: 대기 캐시의 R409 그림 ≤ 캐시에 든 장수(밀려난 그림이 남지 않음) {"idleR409":84,"cached":65,"idleDead":0}
+FAIL ② kair06: 대기 캐시의 R409 그림 ≤ 캐시에 든 장수(밀려난 그림이 남지 않음) {"idleR409":110,"cached":57,"idleDead":0}
+FAIL ③ 테두리 그림이 계속 그려짐 {"frames":452,"outline":0,"dead":0}
+PASS ③ 밀려난 그림을 그리는 명령 0 {"frames":452,"outline":0,"dead":0}
+PASS ③ WebGL 문맥 1개 그대로 [1,1,1]
+PASS ③ 게임 오류 기록 0·페이지 오류 0 []
+R1449 browser FAIL 5
+PASS ⑦ 짧게(3초) 끊겼다 돌아옴 
+PASS ⑦ 그동안 새로고침 단추 없음 null
+FAIL ④ 오류 기록에 "[3D lost]" 한 줄(지역·텍스처·형상 수) []
+FAIL ⑥ 막힘 상태면 3.5초 안에 새로고침 단추(누를 수 있음) null
+PASS ⑥ 돌아오면 단추·기다림 표시 사라짐 
+FAIL ⑤ "[3D restore]" 기록에 브라우저 상태 글 ["[3D restore] GPU 다시 연결됨 · 3.0초 뒤 복구 · 실패 2번","[3D restore] GPU 다시 연결됨 · 18.1초 뒤 복구 · 실패 6번"]
+PASS 페이지 오류 0 []
+R1449 browser FAIL 3
