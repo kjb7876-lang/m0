@@ -188,9 +188,9 @@ MOBS = {
     '203': ('black-pillar-gargoyle-b', 'dist05-c1', 'dist05', '검은기둥 가고일 수호자'),  # 1차 QA 8.35 미달 → R1448 직접 손질(scripts/r1448-imgfix.py)
     '204': ('summoning-pilgrim-demon', 'dist05-h1', 'dist05', '소환진 순례악마'),  # 1차 QA 8.40 미달 → R1448 직접 손질(scripts/r1448-imgfix.py)
     '205': ('hellgate-sentry-demon', 'dist06-h1', 'dist06', '지옥문 파수악마'),
-    '206': ('summoning-fallen-angel', 'dist06-c1', 'dist06', '소환진 타락천사'),  # 1차 QA 8.40 미달 → R1448 직접 손질(scripts/r1448-imgfix.py)
-    '207': ('black-pillar-spellcaster', 'dist06-m1', 'dist06', '검은기둥 주문사'),  # 1차 QA 8.35 미달 → R1448 직접 손질(scripts/r1448-imgfix.py)
-    '208': ('quarantine-infected-medic', 'a08-c1', 'ep1a08', '격리실 감염 의료인'),  # 1차 QA 8.60 미달 → R1448 직접 손질(scripts/r1448-imgfix.py)
+    # '206': ('summoning-fallen-angel', 'dist06-c1', 'dist06', '소환진 타락천사'),  # R1448 직접 손질판도 2차 QA 미달 → 옛 그림 유지
+    # '207': ('black-pillar-spellcaster', 'dist06-m1', 'dist06', '검은기둥 주문사'),  # R1448 직접 손질판도 2차 QA 미달 → 옛 그림 유지
+    # '208': ('quarantine-infected-medic', 'a08-c1', 'ep1a08', '격리실 감염 의료인'),  # R1448 직접 손질판도 2차 QA 미달 → 옛 그림 유지
     '209': ('white-coat-restrainer', 'a08-o1', 'ep1a08', '백의 구속자'),
     '210': ('stabilization-enforcer', 'a08-o2', 'ep1a08', '안정화 집행체'),
     '211': ('fallen-sentinel', 'dist03-s1', 'ep1a09b', '쓰러진 수호병'),  # 1차 QA 8.50 미달 → R1448 직접 손질(scripts/r1448-imgfix.py)

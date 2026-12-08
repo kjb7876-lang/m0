@@ -21088,46 +21088,6 @@
       "sha256": "a12b8c608dbd47a2d81ab92428044a7d87cc3e8e414a2c23bad5ac0a5c3e253c"
     },
     {
-      "path": "assets/r1394/21-bomb-memory-cyber-hound/atk_down6.webp",
-      "bytes": 173214,
-      "sha256": "8d4b428a2cf1eaec25f5d33d1e9a0b4091f7a43c1c9cb6cd2b9587902f827f54"
-    },
-    {
-      "path": "assets/r1394/21-bomb-memory-cyber-hound/atk_side6.webp",
-      "bytes": 182598,
-      "sha256": "546997a97a3a0cc541cd63ad9f8c3056cac491468ab2bf95298c08e322c83a0f"
-    },
-    {
-      "path": "assets/r1394/21-bomb-memory-cyber-hound/atk_up6.webp",
-      "bytes": 172930,
-      "sha256": "9df6bf219c6dc4668dcc012c04c8e78eaa062ebfc9df626f7c0ae77cb2c21509"
-    },
-    {
-      "path": "assets/r1394/21-bomb-memory-cyber-hound/hit_side3.webp",
-      "bytes": 116120,
-      "sha256": "c77592ad7b4a4113857405b7e30ce032603639f3b419c9dd48462ba95a5fb518"
-    },
-    {
-      "path": "assets/r1394/21-bomb-memory-cyber-hound/idle_side4.webp",
-      "bytes": 123622,
-      "sha256": "4ed2835cebd78ac329f33f54d3b0f42099bdefa05044ddb5ba021e16defb6e35"
-    },
-    {
-      "path": "assets/r1394/21-bomb-memory-cyber-hound/walk_down4.webp",
-      "bytes": 113620,
-      "sha256": "e5cf2fdb9c36f41a1ca39122c7cc42964fc600f3c1d4860b8d2617567b93279a"
-    },
-    {
-      "path": "assets/r1394/21-bomb-memory-cyber-hound/walk_side6.webp",
-      "bytes": 182342,
-      "sha256": "dc7e2e9b27c1a9ca592088bf7a62b034ff214542d1cb0a9e47308b93b9514114"
-    },
-    {
-      "path": "assets/r1394/21-bomb-memory-cyber-hound/walk_up4.webp",
-      "bytes": 112504,
-      "sha256": "17b8e1e3c7e386c2a80c06fc275e0366433dadb035b9e7f8cdae0c4b4a18b237"
-    },
-    {
       "path": "assets/r1394/22-white-lost-silhouette/atk_down6.webp",
       "bytes": 113036,
       "sha256": "081e3c18132b06164f475a52a9c19ab0acfa21b39eaf275ae142273b168b0b85"
@@ -27151,126 +27111,6 @@
       "path": "assets/r1395/205-hellgate-sentry-demon/walk_up4.webp",
       "bytes": 123876,
       "sha256": "acf07e6322763c84e2999162dfd873c0323dfe4f457f9207bf67968e020d07ed"
-    },
-    {
-      "path": "assets/r1395/206-summoning-fallen-angel/atk_down6.webp",
-      "bytes": 256998,
-      "sha256": "165042c5dc88f666d235484c36cc3f0652f39760840c8dfa5a4ec81348c93408"
-    },
-    {
-      "path": "assets/r1395/206-summoning-fallen-angel/atk_side6.webp",
-      "bytes": 282372,
-      "sha256": "24a7220b829f7bfd02a72a4d0a4e124a1f1ea056eeb87e92fac855d733910bc5"
-    },
-    {
-      "path": "assets/r1395/206-summoning-fallen-angel/atk_up6.webp",
-      "bytes": 243598,
-      "sha256": "cd19508b1fefd04c759cf65c221d3bbfebd2748266dff4d604f97e2cb5e8aa67"
-    },
-    {
-      "path": "assets/r1395/206-summoning-fallen-angel/hit_side3.webp",
-      "bytes": 129892,
-      "sha256": "4098d610f33b8ce1ac50c17210f1a4d37c8ae50a068f9cf5c5b6a7bda0f9bae1"
-    },
-    {
-      "path": "assets/r1395/206-summoning-fallen-angel/idle_side4.webp",
-      "bytes": 169736,
-      "sha256": "bf6edfc96c3ab6638700487723a68863d099b2fbd866ff23db7e2fe8e09cfd94"
-    },
-    {
-      "path": "assets/r1395/206-summoning-fallen-angel/walk_down4.webp",
-      "bytes": 172934,
-      "sha256": "a2f9464065b1e40399121bf1570256eb3b2017faa2705056d160fe528380c11a"
-    },
-    {
-      "path": "assets/r1395/206-summoning-fallen-angel/walk_side6.webp",
-      "bytes": 255918,
-      "sha256": "150371f535b553c06e712c2ed271fad5ebae892a847c08cd55143240e64c8571"
-    },
-    {
-      "path": "assets/r1395/206-summoning-fallen-angel/walk_up4.webp",
-      "bytes": 170344,
-      "sha256": "901d9f78dc081ef47560383aa39bf6582a4af6150bb605dd944d180e554d37ae"
-    },
-    {
-      "path": "assets/r1395/207-black-pillar-spellcaster/atk_down6.webp",
-      "bytes": 154866,
-      "sha256": "14dd6316147a13f41d1df5a40d1609e53ca2bdef713070be2ea7b2bd7c2941d0"
-    },
-    {
-      "path": "assets/r1395/207-black-pillar-spellcaster/atk_side6.webp",
-      "bytes": 141294,
-      "sha256": "bc95d04bf15ceba174d257535e03298076904645a28c9c00b0f6d4715660993a"
-    },
-    {
-      "path": "assets/r1395/207-black-pillar-spellcaster/atk_up6.webp",
-      "bytes": 131010,
-      "sha256": "ca530a679749933bdc3655fa1bbc59c05266b53d4743151e71e81579f185f1c7"
-    },
-    {
-      "path": "assets/r1395/207-black-pillar-spellcaster/hit_side3.webp",
-      "bytes": 89524,
-      "sha256": "f0a2b307529b98556439dbc9ed9d39afccd561f2b5d5fc40741146dedee354e6"
-    },
-    {
-      "path": "assets/r1395/207-black-pillar-spellcaster/idle_side4.webp",
-      "bytes": 66670,
-      "sha256": "ad7e0ed253c5df6182a2f9dac521317905769e7ef4d79396f31d32bc1b2f7cd1"
-    },
-    {
-      "path": "assets/r1395/207-black-pillar-spellcaster/walk_down4.webp",
-      "bytes": 95826,
-      "sha256": "5987d648f980cd7856652832a93e6aaaef7601d84526ac5f21d10b2423e91cbb"
-    },
-    {
-      "path": "assets/r1395/207-black-pillar-spellcaster/walk_side6.webp",
-      "bytes": 115850,
-      "sha256": "bd57bbb460d22c5a20da9351aced5969b5185a6f812f59ee5d29427f58e91023"
-    },
-    {
-      "path": "assets/r1395/207-black-pillar-spellcaster/walk_up4.webp",
-      "bytes": 83782,
-      "sha256": "83e452da8d9cafa5221a33a656b82059eed5a195991c2b17e44ca8b7cf339712"
-    },
-    {
-      "path": "assets/r1395/208-quarantine-infected-medic/atk_down6.webp",
-      "bytes": 143902,
-      "sha256": "8683d919b866e808816d71a32441620603d3f307072404e0b145ed62033ed656"
-    },
-    {
-      "path": "assets/r1395/208-quarantine-infected-medic/atk_side6.webp",
-      "bytes": 157994,
-      "sha256": "fe329490f154dc995cde78f60a70eaaa63235ce6d131fd70daf25454f4b66297"
-    },
-    {
-      "path": "assets/r1395/208-quarantine-infected-medic/atk_up6.webp",
-      "bytes": 133434,
-      "sha256": "1e4659f4529005c3e4774805ba79cbdcddb611f2750eb9950b6eecfc8f7fb923"
-    },
-    {
-      "path": "assets/r1395/208-quarantine-infected-medic/hit_side3.webp",
-      "bytes": 83610,
-      "sha256": "df34decafec4b9f178fb37d72401efde64aa5e6661d464655859b73ae60551c6"
-    },
-    {
-      "path": "assets/r1395/208-quarantine-infected-medic/idle_side4.webp",
-      "bytes": 98002,
-      "sha256": "61359da8cc135d19312842f86f098ac061d9a3b576f5ce36d84e5c9cec10c638"
-    },
-    {
-      "path": "assets/r1395/208-quarantine-infected-medic/walk_down4.webp",
-      "bytes": 100758,
-      "sha256": "e5fbc605a6f3924ab3c6bca2520d5772b31b041f38c6ce0582bbaefda2cd577f"
-    },
-    {
-      "path": "assets/r1395/208-quarantine-infected-medic/walk_side6.webp",
-      "bytes": 158262,
-      "sha256": "6032d9560b4fbed66a1e5ac745993bb79cb2d4c6bb1714203b681341736c1208"
-    },
-    {
-      "path": "assets/r1395/208-quarantine-infected-medic/walk_up4.webp",
-      "bytes": 96868,
-      "sha256": "cc9f643ea4759ed65acc3f22426b6ace8b8df8971363437848474d7ad37de9a0"
     },
     {
       "path": "assets/r1395/209-white-coat-restrainer/atk_down6.webp",
@@ -70309,8 +70149,8 @@
     },
     {
       "path": "mob-2d-r1395-data.js",
-      "bytes": 182750,
-      "sha256": "079c79fea11821a8f4443783e4585b84cf7bb114b3e5041f1aa03a6f0dbcf809"
+      "bytes": 179553,
+      "sha256": "24fd891981b8118215dff8abc2b5f459c15155a65147ca7ff4971fa8e26341ed"
     },
     {
       "path": "mob-3d-death-r1336.js",
@@ -70594,8 +70434,8 @@
     },
     {
       "path": "mob-uniform-r1435-data.js",
-      "bytes": 1730,
-      "sha256": "f87efe71cbc553c323b22757fafb2c43b1b26c297cf2f254b9d6d30ad8a0b278"
+      "bytes": 1665,
+      "sha256": "1af49626f9f7e0feb76f07ed12d9b33f9d38419e843b708ca924cb76dbdca98c"
     },
     {
       "path": "mob-unique-r248-data.js",
@@ -71174,8 +71014,8 @@
     },
     {
       "path": "samong-art-r1394-data.js",
-      "bytes": 26073,
-      "sha256": "454a6a89d10d6fba95593f711bc57b762baa3209403837714db7320cc12650aa"
+      "bytes": 25004,
+      "sha256": "42e22738ed3300471b971ced0e23a5c29aa6b8601ca030c5028fc3b0dd9b675b"
     },
     {
       "path": "samong-doll-r193.js",
@@ -72013,8 +71853,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 14402,
-  "totalBytes": 1991275711,
+  "fileCount": 14370,
+  "totalBytes": 1986560986,
   "webHTMLSha256": "d54e3e5173e8ff3f99a132076803e62ebfc74800771a3d26b89c0546f06694e1",
   "largest": [
     {

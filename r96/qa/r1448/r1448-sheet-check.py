@@ -85,9 +85,12 @@ if common('04', D, N8):
         bb = mask(c).getbbox(); head = c.crop((0, bb[1], C, bb[1] + (bb[3] - bb[1]) // 5)); px = head.load()
         n = sum(1 for y in range(head.height) for x in range(C) if px[x, y][3] > 160 and px[x, y][2] - px[x, y][0] >= 14 and px[x, y][2] > 150)
         ok(n >= 12, f'04 idle_side 칸{i} 투구 차가운 반사점 {n}px < 12')
+# ── QA 미달(1차 07 8.66→8.68, 2차 206 8.68·207 8.55·208 8.55): 옛 그림 유지 — 표에 넣지 않는다(재손질·Dots 다음 판 뒤 다음 PR)
+HOLD = {'@samong:폭격기억 사이보그 사냥개', 'dist06-c1@dist06', 'dist06-m1@dist06', 'a08-c1@ep1a08'}
+for k in HOLD: ok(k not in SA and k not in RD, f'미달 몹 {k} 가 표에 있음(옛 그림 유지해야 함)')
 # ── 07 사냥개: 위·아래 모든 칸이 네발 긴 몸(가로/세로 0.7 이상; 1차 정면 0.40~0.62)
 D = SA.get('@samong:폭격기억 사이보그 사냥개')
-if common('07', D, N8):
+if D and common('07', D, N8):  # HOLD 인 동안은 안 탐
     for key in ('walk_up', 'atk_up', 'walk_down', 'atk_down'):
         for i, c in enumerate(cells(D, key)): a = aspect(c); ok(a >= .7, f'07 {key} 칸{i} 가로/세로 {a:.2f} < .7')
     ok(D.get('vis', 0) >= 250, f"07 vis {D.get('vis')} < 250")
@@ -110,6 +113,7 @@ S2 = {'dist05-s1@dist05': {'peak': 12}, 'dist05-c1@dist05': {'w': .40, 'peak': 1
       'a10-s1@ep1a10': {'fl': 1}}
 for k, R in S2.items():
     D = RD.get(k)
+    if k in HOLD: continue
     if not common('S2 ' + k, D, N6, fl=1 if k in ('dist06-c1@dist06', 'dist06-m1@dist06', 'a10-s1@ep1a10') else 0): continue
     ok(D.get('full') == 1, f'S2 {k}: full 아님')
     c0 = cells(D, 'walk_side')[0]; p50, p90 = lum(c0)
