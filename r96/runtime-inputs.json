@@ -13426,7 +13426,6 @@
     "assets/r1394/15-red-correction-mark/walk_up4.webp",
     "assets/r1443/mb-dist04-first-comrade-shade.glb",
     "assets/r1443/mb-dist06-black-pillar.glb",
-    "assets/r1443/mb-ep1a07-void-devourer.glb",
     "assets/r1443/s06-03-enemy-command-entity.glb",
     "assets/r1443/s06-18-enemy-command-craft.glb"
   ],
@@ -14503,5 +14502,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "e60a76455cd2588a2f23a70d16a0e4682ab575cbb505334a230784fe97363aaa"
+  "runtimeManifestSHA256": "0ec82e426beb512aa122873c097790257569f7a622e03155e6652706023db84f"
 }
