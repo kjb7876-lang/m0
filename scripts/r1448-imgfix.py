@@ -104,7 +104,15 @@ def tilt(c, deg, kx=.9, k=.94):
     big = big.rotate(deg, resample=Image.BICUBIC); big = big.resize((round(C * 2 * kx * k), round(C * 2 * k)), Image.LANCZOS)
     b2 = amask(big, 20).getbbox(); s = big.crop(b2); n = Image.new('RGBA', (C, C), (0, 0, 0, 0))
     n.alpha_composite(s, (max(0, CX - s.width // 2), FOOT + 1 - s.height)); return n
+def amber_eye(c, col=(255, 172, 44)):
+    """QA 1차(8.66): 원화의 호박색 눈이 게임 크기에서 안 읽힘 → 있던 눈 자리에 밝은 점 + 옅은 번짐."""
+    g = gold_center(c)
+    if not g: return c
+    x, y = g; glow = Image.new('L', (C, C), 0); d = ImageDraw.Draw(glow); d.ellipse((x - 9, y - 9, x + 9, y + 9), fill=150); glow = glow.filter(ImageFilter.GaussianBlur(4))
+    d = ImageDraw.Draw(glow); d.ellipse((x - 4, y - 4, x + 4, y + 4), fill=255); glow = ImageChops.multiply(glow, c.getchannel('A').point(lambda v: 255 if v > 60 else 0))
+    rgb = Image.composite(Image.new('RGB', (C, C), col), c.convert('RGB'), glow); rgb.putalpha(c.getchannel('A')); return rgb
 def fix07(sheets):
+    for k in ('idle_side', 'walk_side', 'atk_side', 'hit_side'): sheets[k] = join([amber_eye(c) for c in cells(sheets[k])])
     w = cells(sheets['walk_side']); a = cells(sheets['atk_side'])
     sheets['walk_up'] = join([tilt(w[i], 24) for i in (0, 2, 3, 5)]); sheets['atk_up'] = join([tilt(c, 24 + (8 if i in (2, 3) else 0)) for i, c in enumerate(a)])
     sheets['walk_down'] = join([tilt(w[i], -20) for i in (0, 2, 3, 5)]); sheets['atk_down'] = join([tilt(c, -20 - (8 if i in (2, 3) else 0)) for i, c in enumerate(a)])

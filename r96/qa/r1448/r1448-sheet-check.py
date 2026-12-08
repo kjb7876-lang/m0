@@ -91,6 +91,12 @@ if common('07', D, N8):
     for key in ('walk_up', 'atk_up', 'walk_down', 'atk_down'):
         for i, c in enumerate(cells(D, key)): a = aspect(c); ok(a >= .7, f'07 {key} 칸{i} 가로/세로 {a:.2f} < .7')
     ok(D.get('vis', 0) >= 250, f"07 vis {D.get('vis')} < 250")
+    # QA 1차(8.66): 은백색으로 바램 → 강철색(명도 중앙값 ≤ 86, 1차 적용본 100 안팎), 호박색 눈(옆 시트 모든 칸 20px 이상; 뒤통수 칸 없음)
+    for key in N8:
+        for i, c in enumerate(cells(D, key)): m = lum(c)[0]; ok(m <= 86, f'07 {key} 칸{i} 명도 중앙값 {m} > 86(바램)')
+    for key in ('idle_side', 'walk_side', 'atk_side', 'hit_side'):
+        for i, c in enumerate(cells(D, key)):
+            n = hue_count(c, lambda h, s, v: .06 < h < .13 and s > .6 and v > .8) * 4; ok(n >= 20, f'07 {key} 칸{i} 호박색 눈 {n}px < 20')
 # ── 11 박수치는 객석의 잔영: 밝은 가면 넓이 1차(옆 165·정면 500px)의 1.6배 이상
 D = SA.get('@samong:박수치는 객석의 잔영')
 if common('11', D, N8, fl=1):
