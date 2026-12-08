@@ -93,7 +93,10 @@ function aimAt(e){if(e)return weaponAngle(Math.atan2(e.y-player.y,e.x-player.x))
 function reach(o,a,max){const c=Math.cos(a),s=Math.sin(a);for(let d=.2;d<=max;d+=.2)if(wall(o.x+c*d,o.y+s*d))return Math.max(.3,d-.2);return max;}
 // 줄 위 적(가까운 순)
 function onLine(o,a,L,half){const c=Math.cos(a),s=Math.sin(a),out=[];for(const e of live()){const dx=e.x-o.x,dy=e.y-o.y,t=dx*c+dy*s;if(t<0||t>L+(e.radius||.3))continue;if(Math.abs(-dx*s+dy*c)>half+(e.radius||.3))continue;if(!los(o,e))continue;out.push([t,e]);}return out.sort((p,q)=>p[0]-q[0]).map(p=>p[1]);}
-function hit(e,amount,tag){try{if(typeof hitEnemy==='function'&&amount>0){const r=hitEnemy(e,amount,{kind:'hero-skill-r561',attackKind9:'skill',ability:tag,hero:HERO,sourceHero:HERO,friendly:true,owner:'hero'});if(r)stats.hits++;return r;}}catch(err){fail(err);}return false;}
+function hit(e,amount,tag,cast){try{if(typeof hitEnemy==='function'&&amount>0){
+ const source={kind:'hero-skill-r561',attackKind9:'skill',ability:tag,hero:HERO,sourceHero:HERO,friendly:true,owner:'hero'};
+ if(cast){source.attackId9='gunner:'+cast.k+':'+cast.t0;if(cast.owner?.r720Ally)source.r962Ally=true;}
+ const r=hitEnemy(e,amount,source);if(r)stats.hits++;return r;}}catch(err){fail(err);}return false;}
 function face(a){try{player.attackAngle=a;if(typeof facing==='function')player.direction=facing(Math.cos(a),Math.sin(a));}catch(_){}}
 function quake(v){try{if(typeof shake!=='undefined')shake=Math.max(shake,v);}catch(_){}}
 function snd(k){try{if(typeof sound==='function')sound(k);}catch(_){}}
@@ -246,19 +249,19 @@ function castQ(){own();
 function snipeTarget(){const rows=live().filter(e=>dist(e,player)<=rgs('w',RANGE.w)&&los(player,e));const big=rows.filter(e=>e.boss||e.elite).sort((a,b)=>dist(a,player)-dist(b,player))[0];return big||rows.sort((a,b)=>dist(a,player)-dist(b,player))[0]||null;}
 function castW(){const tg=snipeTarget(),a=aimAt(tg);face(a);const f={owner:player,room:typeof room!=='undefined'?room:null,k:'w',t0:T(),life:SNIPE.aim+1.3,tg,a,a2:a,aim3:raw3(tg,a),o:{x:player.x,y:player.y},fired:false,end:null,dmg:power()*SNIPE.dmg*grow('w')*GR663('w').power,seed:Math.random()*6,tl:T()};fx.push(f);start3(f,false);armSent();stats.w++;return true;}
 function fireW(f){f.fired=true;f.tf=f.tf??T();const o={x:player.x,y:player.y};f.o=o;f.mo=mzOff(f.a);if(f.m3){const m3=mo3();if(m3)f.mo=m3;}/* R1350b: 3D 면 3D 총구 *//* 총구 방향 고정 — 목표로 꺾지 않음 */const L=reach(o,f.a,rgs('w',RANGE.w)),rows=onLine(o,f.a,L,SNIPE.half);
- let endL=L;if(rows[0]){hit(rows[0],f.dmg,'gunnerSnipeR561');try{if(typeof moveActor==='function')moveActor(rows[0],Math.cos(f.a)*SNIPE.push,Math.sin(f.a)*SNIPE.push,rows[0].radius||.3);}catch(_){}endL=dist(rows[0],o);}
- if(rows[1]){hit(rows[1],f.dmg*SNIPE.pierce,'gunnerSnipeR561');endL=dist(rows[1],o);}
+ let endL=L;if(rows[0]){hit(rows[0],f.dmg,'gunnerSnipeR561',f);try{if(typeof moveActor==='function')moveActor(rows[0],Math.cos(f.a)*SNIPE.push,Math.sin(f.a)*SNIPE.push,rows[0].radius||.3);}catch(_){}endL=dist(rows[0],o);}
+ if(rows[1]){hit(rows[1],f.dmg*SNIPE.pierce,'gunnerSnipeR561',f);endL=dist(rows[1],o);}
  f.L=Math.max(L*.999,endL);f.hitL=endL;f.tf=T();quake(.45);snd('special');face(f.a);player.skillAnim=Math.max(player.skillAnim||0,.35);}
 // ---- E 잔향 연사 ----
 function castE(){const e=nearest(rgs('e',RANGE.e)),a=aimAt(e);face(a);const f={owner:player,room:typeof room!=='undefined'?room:null,k:'e',t0:T(),life:RIFLE.every*(RIFLE.n-1)+(gsOn('casing')?1.1:.5),a,a2:a,aim3:raw3(e,a),done:0,rounds:[],dmg:power()*RIFLE.dmg*grow('e')*GR663('e').power,tl:T()};fx.push(f);/* 첫 발이 시전 순간이라 몸을 바로 겨눔 쪽으로 */start3(f,true);armSent();stats.e++;return true;}
 function shotE(f,i){const o={x:player.x,y:player.y};if(f.a0==null||f.m3)f.a0=f.m3?f.g3a:f.a;/* R1350: 3D 면 매 발 지금 소총 방향 */const a=f.a0+(i%2?1:-1)*.035*((i%3)/2);f.a=a;const L=reach(o,a,rgs('e',RANGE.e)),first=onLine(o,a,L,RIFLE.half)[0];let endL=L;
- if(first){hit(first,f.dmg,'gunnerRifleR561');endL=dist(first,o);}f.rounds.push({t:T(),o,a,L:endL,hit:!!first,mo:mzOff(a)});if(f.m3){const rr=f.rounds[f.rounds.length-1],m3=mo3();rr.m3=true;if(m3)rr.mo=m3;}else face(a);player.skillAnim=Math.max(player.skillAnim||0,.2);if(i%3===0)snd('attack');}
+ if(first){hit(first,f.dmg,'gunnerRifleR561',f);endL=dist(first,o);}f.rounds.push({t:T(),o,a,L:endL,hit:!!first,mo:mzOff(a)});if(f.m3){const rr=f.rounds[f.rounds.length-1],m3=mo3();rr.m3=true;if(m3)rr.mo=m3;}else face(a);player.skillAnim=Math.max(player.skillAnim||0,.2);if(i%3===0)snd('attack');}
 // ---- R 기억 소거 폭격 ----
 function strikePoint(minCount=1){const rows=live().filter(e=>dist(e,player)<=rgs('r',RANGE.r));let best=null,bn=0;for(const e of rows){const n=rows.filter(v=>dist(v,e)<=rgs('r',STRIKE.R)*.75).length+(e.boss?2:0);if(n>bn||(n===bn&&best&&dist(e,player)<dist(best,player))){bn=n;best=e;}}
  if(!best||bn<minCount)return null;const grp=rows.filter(v=>dist(v,best)<=rgs('r',STRIKE.R)*.75);return {x:grp.reduce((s,v)=>s+v.x,0)/grp.length,y:grp.reduce((s,v)=>s+v.y,0)/grp.length,n:bn};}
 function castR(pt){const c=pt||strikePoint()||(()=>{const a=aimAt(null);return {x:player.x+Math.cos(a)*4,y:player.y+Math.sin(a)*4};})();const a=Math.atan2(c.y-player.y,c.x-player.x);face(a);snd('special');
  const dl=STRIKE.delay*ultR953().delay;fx.push({owner:player,room:typeof room!=='undefined'?room:null,k:'r',t0:T(),delay:dl,life:dl+2.3,a,c:{x:c.x,y:c.y},boom:false,dmg:power()*STRIKE.dmg*grow('r')*GR663('r').power,seed:Math.random()*6});armSent();stats.r++;return true;}
-function boomR(f){f.boom=true;for(const e of live()){const d=dist(e,f.c);if(d>rgs('r',STRIKE.R)+(e.radius||.3))continue;if(!los(f.c,e))continue;const k=d<=rgs('r',STRIKE.inner)?1:1-(1-STRIKE.edge)*Math.min(1,(d-rgs('r',STRIKE.inner))/(rgs('r',STRIKE.R)-rgs('r',STRIKE.inner)));hit(e,f.dmg*k,'gunnerStrikeR561');}quake(1.4);snd('special');}
+function boomR(f){f.boom=true;for(const e of live()){const d=dist(e,f.c);if(d>rgs('r',STRIKE.R)+(e.radius||.3))continue;if(!los(f.c,e))continue;const k=d<=rgs('r',STRIKE.inner)?1:1-(1-STRIKE.edge)*Math.min(1,(d-rgs('r',STRIKE.inner))/(rgs('r',STRIKE.R)-rgs('r',STRIKE.inner)));hit(e,f.dmg*k,'gunnerStrikeR561',f);}quake(1.4);snd('special');}
 // ---- 연계 ----
 const LINK=sl=>sl==='q'?BEAM.charge+BEAM.every*(BEAM.ticks-1)+.25:sl==='w'?SNIPE.aim+.25:sl==='e'?RIFLE.every*(RIFLE.n-1)+.3:.35;
 const chain={queue:[],at:0,lastAt:0,prev:null,links:0,minGap:Infinity,overlap:0,cancelled:0};
@@ -279,7 +282,7 @@ function step(){const t=T();for(const f of fx){if(!validCast(f))continue;const e
    if(ticks>f.done){
     f.done=ticks;
     // A late frame samples current contact once. It cannot charge old ticks to a newly arrived enemy.
-    for(const e of beamContacts(f.o,f.a,beamLength(f,el),f.half))hit(e,f.dmg,'gunnerBeamR561');
+    for(const e of beamContacts(f.o,f.a,beamLength(f,el),f.half))hit(e,f.dmg,'gunnerBeamR561',f);
    }
   }
   else if(f.k==='w'){if(!f.fired){tick3(f,t);if(el>=SNIPE.aim-1e-9)fireW(f);}}

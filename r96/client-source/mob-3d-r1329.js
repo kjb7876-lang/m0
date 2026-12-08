@@ -176,7 +176,7 @@ function choosePose(i,e,dead,t){
  const fl=Number(e?.flash)||0;if(fl>0&&fl>i.flash+1e-6)i.hitAt=t;i.flash=fl;
  if(Number.isFinite(i.hitAt)&&t-i.hitAt<i.actions.hit.clip.duration&&!teleR1403(e))return 'hit';
  if(e?.state==='attack')return 'attack';
- const mv=e&&(e.moving===true||Math.hypot(Number(e.moveDX)||0,Number(e.moveDY)||0)>1e-4)&&e.state!=='idle';
+ const mv=e&&((e.moving===true||Math.hypot(Number(e.moveDX)||0,Number(e.moveDY)||0)>1e-4)&&e.state!=='idle'||e.r1439Moving===true);/* R1439: 실제로 걷는데 상태가 idle 로 남은 몹도 걷기 클립 */
  return mv?'walk':'idle';
 }
 // 공격 중 몸 방향 = 판정 각(R444 atkAngle 과 같은 순서): 근접 e.attack.angle(R1028 가짜 공격 자세 storyWorldPose5 는 제외) > 원거리 rangedAim > 진행 중 R61 동작 각.
@@ -249,7 +249,7 @@ function swFaceLeft(e){try{const F=window.__STORYWORLD_ENEMY_FACE_R444__;const l
 function swPose(i,e,t){const fl=Number(e.flash)||0;if(fl>0&&fl>(i.flash||0)+1e-6){i.hitAt=t;swHits++;}i.flash=fl;
  if(Number.isFinite(i.hitAt)&&t-i.hitAt<.36&&!teleR1403(e))return 'hit';
  if(swAtk(e)!=null)return 'attack';
- const mv=(e.moving===true||Math.hypot(Number(e.moveDX)||0,Number(e.moveDY)||0)>1e-4)&&e.state!=='idle';return mv?'walk':'idle';}
+ const mv=((e.moving===true||Math.hypot(Number(e.moveDX)||0,Number(e.moveDY)||0)>1e-4)&&e.state!=='idle'||e.r1439Moving===true);/* R1439 */return mv?'walk':'idle';}
 // 공격 칸(0 들기·1 내려치기·2 따라가기·3 거두기) = R104 보스 자세 actionPose 와 같은 신호·같은 시간 나눔(e.attack·R61 시전·R5 이야기 공격·원거리 준비).
 function swAtk(e){try{const t=typeof time==='number'?time:0,a=e.attack;
  if(a&&!a.storyWorldPose5&&Number.isFinite(a.elapsed)){const sh=a.shape154||e.combatProfile?.attackShape,w=a.castWindup150??sh?.windup??.4,ac=sh?.active??.16;return a.elapsed<w?0:a.elapsed<w+ac?1:a.elapsed<w+ac+.12?2:a.elapsed<w+ac+.3?3:null;}

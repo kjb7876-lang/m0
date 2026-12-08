@@ -1,0 +1,15 @@
+PASS R1440 loaded and wrapped R53 admit true
+PASS HP 100%: on/off loss ratio ≈ ×6.66 (full chain) [10.595443950000003,1.5909074999999575]
+PASS HP 95%: on/off loss ratio ≈ ×6.66 (full chain) [10.595443950000003,1.5909074999999575]
+PASS HP 80%: on/off loss ratio ≈ ×3.4 (full chain) [5.4090854999999465,1.5909074999999575]
+PASS HP 62%: on/off loss ratio ≈ ×1.74 (full chain) [2.7681790500000147,1.5909075000000144]
+PASS HP 47%: on/off loss ratio ≈ ×0.89 (full chain) [1.4159076750000281,1.5909075000000144]
+PASS HP 30%: on/off loss ratio ≈ ×0.45 (full chain) [0.7159083749999979,1.590907499999986]
+PASS HP 20%: on/off loss ratio ≈ ×0.23 (full chain) [0.36590872499999705,1.590907499999986]
+PASS HP 10%: on/off loss ratio ≈ ×0.23 (full chain) [0.36590872499999705,1.5909075000000001]
+PASS big hit (2×max HP raw) at full HP: capped at 30% max HP, hero alive, no death panel [{"loss":46.620000000000005,"res":"hit"},730.38,777]
+PASS HUD shows band tag at full HP {"text":"받는 피해 ×6.66 · 긴장","display":"","ticks":5}
+PASS HUD has 5 faint band ticks 5
+PASS HUD switches to ×0.23 at 18% HP "받는 피해 ×0.23 · 생존"
+PASS no page errors []
+R1440 browser: all passed

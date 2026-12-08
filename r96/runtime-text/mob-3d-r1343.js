@@ -158,7 +158,7 @@ function choosePose(i,e,dead,t){
  // R1343: 유리 조각 폭풍 시전 중(envy-glass-r1343 가 e.r1343Cast 를 세움)이면 cast 클립.
  if(e?.r1343Cast&&i.actions.cast)return 'cast';
  if(e?.state==='attack')return 'attack';
- const mv=e&&(e.moving===true||Math.hypot(Number(e.moveDX)||0,Number(e.moveDY)||0)>1e-4)&&e.state!=='idle';
+ const mv=e&&((e.moving===true||Math.hypot(Number(e.moveDX)||0,Number(e.moveDY)||0)>1e-4)&&e.state!=='idle'||e.r1439Moving===true);/* R1439: 실제로 걷는데 상태가 idle 로 남은 몹도 걷기 클립 */
  return mv?'walk':'idle';
 }
 // 공격 중 몸 방향 = 판정 각(R444 atkAngle 과 같은 순서): 근접 e.attack.angle(R1028 가짜 공격 자세 storyWorldPose5 는 제외) > 원거리 rangedAim > 진행 중 R61 동작 각.

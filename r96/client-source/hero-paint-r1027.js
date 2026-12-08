@@ -46,7 +46,8 @@ const imgPath=im=>{try{return String(im?.__storyworldStaticTint?.path||im?.__sto
 function classify(e){
  if(!prefs.on||!e||typeof e!=='object'||!fin(e.x)||!fin(e.y))return null;const h=effectHero(e);
  if(e.type==='pxfSprite'){
-  if(e.pxfSide==='enemy')return null;const st=String(e.pxfStage||''),k=String(e.pxfKey||'');
+  /* R1438: 적 근접 휘두르기 도트(pxf-28·extra-03 등 attack 단계)는 한 겹만 숨긴다 — 실제 적중은 R1340 칠한 타격이 그린다. 탄 장식(flight)·피격·막기는 그대로 */
+  if(e.pxfSide==='enemy')return /^attack/.test(String(e.pxfStage||''))?HIDE:null;const st=String(e.pxfStage||''),k=String(e.pxfKey||'');
   if(st==='hit'||st==='cold-hit'){const own=OWN_HIT[h];return own?{sheet:own,kind:'hit'}:HIDE;}
   if(st==='attack'||st==='flight'){
    if(/^extra-/.test(k))return HIDE;
@@ -87,7 +88,7 @@ function wrapDraw(){if(typeof drawEffect!=='function'||drawEffect.__r1027)return
  const w=function(e,...a){let c=null;try{c=classify(e);}catch(err){fail(err);}
   if(!c)return base.call(this,e,...a);let target=null;try{target=ctx;}catch(_){}if(!target)return base.call(this,e,...a);
   const pxf=e.type==='pxfSprite',had=Object.prototype.hasOwnProperty.call(target,'drawImage'),prev=target.drawImage;
-  target.drawImage=function(im,...args){let mine=false;try{const p=imgPath(im);mine=pxf?/pxf-baked|pxf-[0-9]|extra-[0-9]|melee-spark|silver-slash|claw-magic|explosion-/.test(p):/barrier-sigil|healing-sigil/.test(p);}catch(_){}
+  target.drawImage=function(im,...args){let mine=false;try{const p=imgPath(im);mine=pxf?/pxf-baked|pxf-[0-9]|extra-[0-9]|melee-spark|silver-slash|claw-magic|explosion-/.test(p)||!p&&e.pxfSide==='enemy'/* R1438: 적 PXF 는 몹 색으로 다시 칠한 캔버스(경로 없음)로 그려진다 */:/barrier-sigil|healing-sigil/.test(p);}catch(_){}
    if(!mine)return prev.call(this,im,...args);
    if(c.act==='hide'){stats.hidden++;return;}
    try{if(paint(this,prev,c,e,args))return;}catch(err){fail(err);}return prev.call(this,im,...args);};

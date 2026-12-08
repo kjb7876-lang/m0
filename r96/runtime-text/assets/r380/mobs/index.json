@@ -7664,7 +7664,7 @@
     "layer": "DREAM",
     "name": "^스토리텔러$",
     "boss": true,
-    "samong": "(^|-)RF(-|$)"
+    "samong": "(^|-)RF(-|$)|(^|-)RG-3([^0-9]|$)"
    },
    "bytes": 326830,
    "sha256": "9eabf208f06f7edde88843cb91e1d4d4734dfbb329450fcf695d531a3baa9e62",

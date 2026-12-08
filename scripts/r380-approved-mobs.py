@@ -296,7 +296,7 @@ if len(sys.argv) > 24:
          {'layer': 'DREAM', 'name': '^얼굴 없는 학생( \\d+)?( · 짙은 형상)?$', 'samong': '(^|[^0-9])S-?02([^0-9]|$)'}, 1.0)
     mobs.insert(0, mobs.pop())
     add2('samong-rf-storyteller-v1', N2 / 'x45/storyteller-book/frames', MA4, 8, .5, [0, 1, 2, 3], [4, 5, 6, 7], [0],
-         {'layer': 'DREAM', 'name': '^스토리텔러$', 'boss': True, 'samong': '(^|-)RF(-|$)'}, 1.0)
+         {'layer': 'DREAM', 'name': '^스토리텔러$', 'boss': True, 'samong': '(^|-)RF(-|$)|(^|-)RG-3([^0-9]|$)'}, 1.0)  # R1442: RG-3 시련에도 같은 인물(RG-5 는 R402 대로 제외)
 # ── R403: 디스토피아(S-06) 특수병종 v2 3종(이동8·공격4)·레이저총 3종(사격4, 보행은 HOLD 라 조준 자세로 이동) — 외계 침공군 9칸 중 6칸 ──
 if len(sys.argv) > 25:
     R3a = pathlib.Path(sys.argv[25]); SPC = next(R3a.glob('x43/*/frames')); S06 = '(^|[^0-9])S-?06([^0-9]|$)'

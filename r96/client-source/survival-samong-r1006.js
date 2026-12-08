@@ -36,7 +36,7 @@ function rosterFor(ep,makeNative,baseRoster){let base=null;try{base=baseRoster(e
   if(!out.normal.length){out.fallback++;for(const row of ep.guard||[]){const e=findDonor(makeNative,row);if(e)add(e);}}
   if(!out.normal.length){out.fallback++;for(const e of base.normal||[])add(e);}}
  let bs=findDonor(makeNative,ep.boss&&ep.boss.donor);if(!bs){out.fallback++;bs=base.boss||base.mid||null;}
- const boss=bs?{...bs,name:(ep.boss&&ep.boss.name)||bs.name,boss:true,midboss:false}:null;
+ const boss=bs?{...bs,name:(ep.boss&&ep.boss.name)||bs.name,boss:true,midboss:false,r1439Dream:ep.key}:null;/* R1439: 사몽 장 보스는 사몽 모드와 같은 사몽 전용 그림(R380 DREAM 표)으로 — 기증 배우 정지 자세로 미끄러지지 않게 */
  if(ep.key==='M')out.finaleBoss=boss;else out.boss=boss;/* 미카엘라는 처치 보스로 내지 않는다 — R1010 이 쓸 템플릿만 둔다 */
  return out;}
 

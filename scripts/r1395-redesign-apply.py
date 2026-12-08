@@ -8,7 +8,7 @@
 - FIX: 022 walk_up 4칸 좌우 뒤집힘 바로잡기. 006 atk_down 3·4칸이 다른 칸보다 약 20% 커 보여(카메라 쪽으로 들이밀며 축척이 커짐) 발 줄 기준으로 0.9배.
 """
 import os, re, sys, json, hashlib
-from PIL import Image
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CELL, FOOT, CX = 512, 488, 256
@@ -182,6 +182,20 @@ MOBS = {
     '114': ('hando03-spirit-sword-replica', 'h103-s1', 'hando03', '환수검 모조체'),  # [부유] B114 배경 정리 r2, mb-hando03·G109 에는 안 붙임
     '040': ('ego-stealing-nightmare-king', 'h103-boss', 'hando03', 'EGO 강탈 악몽왕'),  # QA 새 9.10 > 옛 R1377 8.85 → 교체(옛 시트는 그대로 둠)
     '044': ('blue-executor', 'blue-executor', 'murder03', '파란불'),  # QA 새 9.10 > 옛 R1377 8.60 → 교체(옛 시트는 그대로 둠)
+    # R1445d(12-08) Dots SW-2D-SAMONG9 2부 S2-*: R1438 무한생존·스토리 공통 옛 그림 1순위 몹. QA 통과 201 8.71·205 8.82·209 8.78·210 8.80
+    '201': ('revived-warden-knight', 'dist04-c2', 'dist04', '되살아난 수호기사'),
+    # '202': ('black-pillar-gargoyle-a', 'dist05-s1', 'dist05', '검은기둥 가고일 수호자'),  # QA 8.50 미달 12-08 → 옛 그림 유지, Dots r2
+    # '203': ('black-pillar-gargoyle-b', 'dist05-c1', 'dist05', '검은기둥 가고일 수호자'),  # QA 8.35 미달 12-08 → 옛 그림 유지, Dots r2
+    # '204': ('summoning-pilgrim-demon', 'dist05-h1', 'dist05', '소환진 순례악마'),  # QA 8.40 미달 12-08 → 옛 그림 유지, Dots r2
+    '205': ('hellgate-sentry-demon', 'dist06-h1', 'dist06', '지옥문 파수악마'),
+    # '206': ('summoning-fallen-angel', 'dist06-c1', 'dist06', '소환진 타락천사'),  # QA 8.40 미달 12-08 → 옛 그림 유지, Dots r2
+    # '207': ('black-pillar-spellcaster', 'dist06-m1', 'dist06', '검은기둥 주문사'),  # QA 8.35 미달 12-08 → 옛 그림 유지, Dots r2
+    # '208': ('quarantine-infected-medic', 'a08-c1', 'ep1a08', '격리실 감염 의료인'),  # QA 8.60 미달 12-08 → 옛 그림 유지, Dots r2
+    '209': ('white-coat-restrainer', 'a08-o1', 'ep1a08', '백의 구속자'),
+    '210': ('stabilization-enforcer', 'a08-o2', 'ep1a08', '안정화 집행체'),
+    # '211': ('fallen-sentinel', 'dist03-s1', 'ep1a09b', '쓰러진 수호병'),  # QA 8.50 미달 12-08 → 옛 그림 유지, Dots r2
+    # '212': ('fallen-sentinel-mid', 'dist03-s1-w1-r1', 'ep1a09b', '중간보스 · 쓰러진 수호병'),  # QA 8.40 미달 12-08 → 옛 그림 유지, Dots r2
+    # '213': ('denial-remnant', 'a10-s1', 'ep1a10', '부정의 잔영'),  # QA 8.62 미달 12-08 → 옛 그림 유지, Dots r2
     # '181': ('balrog-gatekeeper-of-hell', 'dist06-boss', 'dist06', '발록'),  # QA 새 8.90 < 옛 R1377 9.00 → 옛 유지(칼 불빛 약함, Dots r2)
     '006': ('sloth-shell-warden', 'mb-ep1b02', 'ep1b02', '나태의 껍데기 파수'),  # QA 8.95(아래 공격 약함) → Dots r2 까지 끔
     '002': ('syringe-apparition', 'mb-ep1a10', 'ep1a09', '중독을 부르는 주사기 환영체'),  # r2(12-01 SW-2D-ALL-REMAIN)
@@ -210,7 +224,32 @@ ALSO = {'052': ['dist03-g1@dist03', 'dist03-sp1@dist03', 'dist03-g1@ep1a09b'], '
 # 11-29 u201·u202 실측: u201-e1/e2/e3·u202-e1 에 '태엽 수집자', u202-e1 에 '가짜 자비 수집가'·'기계화 망각거미 2~4' 가 섞여 있다.
 # 이름 맞춤으로 번지지 않는 표(R1392 ③: 6부 h103-c1 '환수검 모조체' 는 그림 없음)
 OWN = {'114'}
-GAME = {'087': '전쟁기억 정찰드론', '088': '전쟁기계사냥개', '089': '참호 공명기사', '090': '기계화 망각거미 1', '104': '최초명령 훈련파동', '057': '중독의 폐허핵'}
+GAME = {'211': '쓰러진 수호병', '212': '중간보스 · 쓰러진 수호병', '087': '전쟁기억 정찰드론', '088': '전쟁기계사냥개', '089': '참호 공명기사', '090': '기계화 망각거미 1', '104': '최초명령 훈련파동', '057': '중독의 폐허핵'}
+
+def tidy(im, keep=.1, seat=True, lift=0):
+    """R1445d SAMONG9 S2: 칸마다 가장 큰 몸 덩어리만 남긴다 — 작은 조각(keep 미만, 공격 칸 발밑 먼지)·칸 좌우 끝에 닿은 이웃 칸 조각을 지우고,
+    몸 아래 끝이 발 줄(488)에서 8px 넘게 뜬 칸(부유형 꼬리 끝 468~481)은 발 줄로 내린다(R1394 apply 의 tidy 와 같음)."""
+    im = im.copy()
+    for f in range(im.width // CELL):
+        c = im.crop((f * CELL, 0, f * CELL + CELL, CELL)); a = c.getchannel('A').point(lambda v: 255 if v > 20 else 0)
+        m = a.filter(ImageFilter.MaxFilter(9)); comps = []
+        for y in range(0, CELL, 2):
+            for x in range(0, CELL, 2):
+                if m.getpixel((x, y)) != 255: continue
+                v = 1 + len(comps) % 250; ImageDraw.floodfill(m, (x, y), v); comps.append(v)
+        if comps:
+            hist = m.histogram(); big = max(comps, key=lambda v: hist[v]); tot = sum(hist[v] for v in comps)
+            def edge(v):
+                bb = m.point(lambda q: 255 if q == v else 0).getbbox(); return bb[0] <= 4 or bb[2] >= CELL - 4
+            drop = {v for v in comps if v != big and (hist[v] < tot * keep or edge(v))}
+            if drop:
+                al = ImageChops.subtract(c.getchannel('A'), m.point(lambda q: 255 if q in drop else 0)); c.putalpha(al)
+        if seat:
+            bb = c.getchannel('A').point(lambda v: 255 if v > 40 else 0).getbbox()
+            if bb and FOOT - bb[3] > max(8, lift):
+                n = Image.new('RGBA', c.size, (0, 0, 0, 0)); n.alpha_composite(c, (0, FOOT + 1 - lift - bb[3])); c = n
+        im.paste(c, (f * CELL, 0))
+    return im
 
 def shrink(cells, k=.9, ay=None):  # ay: 세로 기준(기본 발 줄). 부유 몹 확대는 몸 아래 끝 근처를 기준으로 해야 떠 있는 높이가 안 커진다
     def f(im):
@@ -280,6 +319,7 @@ def grow_fit(k, pad=3):  # 낮고 긴 네발 몹 확대: 칸마다 발 줄(CX, F
 AIR = {('072', 'atk_side'): {2}, ('072', 'atk_up'): {2, 3}, ('072', 'atk_down'): {2}}
 
 FIX = {('006', 'atk_down'): shrink([3, 4]),
+       **{(str(n), k): tidy for n in range(201, 214) for k in {**NEED, **OPT}},  # R1445d S2 조각·뜬 칸
        **{('002', k): satboost(45, 110, 1.7, 1.08) for k in NEED}, **{('013', k): mammon_gold for k in NEED},
        **{('007', k): satboost(50, 100, 3.2, 1.05, 8) for k in NEED},  # 12-01 QA: 녹색 통·청록 뱀이 필터 뒤 회색
        ('025', 'atk_up'): drop(36), ('025', 'atk_down'): drop(36),  # 12-01 r2 부분 수정만 452 로 옴
