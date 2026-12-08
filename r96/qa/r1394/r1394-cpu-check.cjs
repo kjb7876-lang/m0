@@ -26,10 +26,10 @@ const H=k=>Math.abs(k.points[3][1]-k.points[0][1]),lr=k=>k.points[1][0]-k.points
 const DATA=c=>c.__STORYWORLD_MOB_DIR_ART_R1377_DATA__.enemies;
 {// ④ 표 규격
  const c=world(),A=c.__STORYWORLD_SAMONG_ART_R1394__;ok(A&&Array.isArray(A.names)&&A.names.length>=2,'samong table installed');
- const roster=rd('client-source/samong-r103.js')+rd('client-source/samong-zones-r115.js')+rd('client-source/samong-zones-r115-data.js')+rd('client-source/samong-maps-r105.js');
+ const roster=rd('client-source/samong-r103.js')+rd('client-source/samong-zones-r115.js')+rd('client-source/samong-zones-r115-data.js')+rd('client-source/samong-maps-r105.js')+rd('client-source/samong-shades-r200.js');  // R1445: R200 잔영 이름(기운 누더기 골렘)도 사몽 몹
  for(const nm of A.names){const D=DATA(c)['@samong:'+nm];ok(D&&D.anyRef===1&&D.cell===512&&D.foot===488&&D.cx===256&&D.vis>250&&D.vis<470,'metrics '+nm);
   // 착지 문지기(guard)는 빌린 몹 이름 그대로 사몽 몹(id sm103:)으로 나온다 — 그 이름은 samong-r103 의 guard 원본 id 로 확인
-  const GUARD={'얼굴 없는 남자의 박수':"['ep1b05','b05-p1']",'찢어진 사진의 망령':"['ep1b03','b03-g1']",'거짓천국 근위천사':"['dist00','a11-c1']"};
+  const GUARD={'얼굴 없는 남자의 박수':"['ep1b05','b05-p1']",'찢어진 사진의 망령':"['ep1b03','b03-g1']",'거짓천국 근위천사':"['dist00','a11-c1']",'폭격기억 사이보그 사냥개':"['u201','u201-e2']",'백은 없는 그림자':"['hando03','h103-t1']"};  // R1445 SAMONG9
   // R380 승인 몹이 사몽 구역 몇 자리를 다른 이름으로 바꿔 내보낸다(RD '결말 접합체' = R380 actor.rename) — 그 이름도 사몽 몹
   const R380=JSON.parse(rd('runtime-text/assets/r380/mobs/index.json')),renames=new Set((Array.isArray(R380)?R380:Object.values(R380.mobs||R380.items||R380)).map(m=>m&&m.actor).filter(a=>a&&a.samong&&a.rename).map(a=>a.rename));
   ok(roster.includes(nm)||(GUARD[nm]&&rd('client-source/samong-r103.js').includes('guard:[['+GUARD[nm].slice(1)))||renames.has(nm),'name is a samong mob: '+nm);
