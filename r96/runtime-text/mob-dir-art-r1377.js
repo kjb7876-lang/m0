@@ -21,8 +21,9 @@ const srcOf=c=>String(c?.sourcePath||c?.image?.currentSrc||c?.image?.src||'');
 const Hq=c=>Math.abs(c.points[3][1]-c.points[0][1]);
 /* R1394 사몽 전용 그림: 사몽 몹(id 'sm103:')은 이야기 몹 틀(nativeId)을 이름만 바꿔 쓰므로, 표의 '@samong:<이름>' 이 있으면 nativeId·호스트 표보다 먼저 쓴다.
    이름 앞 '보스 · '·'중간보스 · ' 같은 등급 말과 뒤 ' · 짙은 형상' 은 떼고 찾는다. 사몽이 아닌 같은 nativeId(교단 c105-mid 등)는 그대로 */
-const SM_PRE=/^(?:보스격|보스|중간보스|준보스)\s*·\s*/,SM_SUF=/\s*·\s*짙은 형상$/;
-function smName(e){if(!String(e?.id||'').startsWith('sm103:'))return '';return String(e.name||'').replace(SM_PRE,'').replace(SM_SUF,'').trim();}
+const SM_PRE=/^(?:(?:보스격|보스|중간보스|준보스|출현 둥지)\s*·\s*)+/,SM_SUF=/\s*·\s*짙은 형상$/;
+/* R1442: 빈 조각 자리를 채우는 복제 몹(R1206 'r1206:fill:', 사몽 몹을 그대로 본뜸)도 사몽 몹 — 옛 R410·R1187 그림으로 떨어지던 것 */
+function smName(e){if(!String(e?.id||'').startsWith('sm103:')&&!(e?.r1206Fill&&e.samongR103)&&!(typeof room!=='undefined'&&room?.survivalR600?.roster?.samongKey))return '';/* R1438: 무한생존 사몽 16장(R1006, 명단 samongKey)도 같은 이름이라 같은 새 그림 */return String(e.name||'').replace(SM_PRE,'').replace(SM_SUF,'').trim();}
 /* R1408 같은 지역 이름 맞춤: 같은 지역에서 엔진 id 와 몹 이름이 엇갈린다(보랏빛 알집지기 4 = dist01-sp1, 표는 dist01-sp2 / 재 나방 우두머리 = dist01-s1 / 뿌리 추적자 = a11-c1).
    id 표의 game 이 이름과 안 맞으면 버리기만 하던 것 → 그 지역('<id>@<지역>') full 표 가운데 game 줄기가 이름에 든 것(긴 이름 먼저). 다른 지역·game 없는 표로는 번지지 않는다 */
 let NIDX=null,NN=-1;
@@ -151,7 +152,7 @@ function post(e,cmds,st0){const D=entry(e);if(!D)return;stats.posts++;const s=st
  const c=bodyCmd(cmds,st0);if(!c)return;
  // 엔진이 e.attack 없이 공격 그림만 바꾸는 몹(표 atkArt) — 그 그림이 보이는 동안을 한 번의 공격으로 읽는다
  const src=srcOf(c),aa=Array.isArray(D.atkArt)&&D.atkArt.some(b=>src.includes(b));if(aa&&!s.artAtk)s.artT0=t;s.artAtk=aa;
- const a=attackOf(e,s,t),hurt=!a&&e.hitTimer>0;
+ const a=attackOf(e,s,t),hurt=!a&&e.hitTimer>0&&!(!D.sheets.hit_side&&s.move>.5&&!(e.stunned>0||e.frozen>0)&&D.sheets['walk_'+s.dir]);/* R1439 피격 시트 없는 몹이 걷는 중 맞으면 대기 시트로 미끄러지지 않고 걷기 유지 */
  if(!a){s.akey=null;/* 손본(R974·R1029) 칸은 기준을 흔들어 평소엔 안 배우지만, 그런 칸만 오는 보스(악몽왕 떠 있는 p4)는 첫 기준만 거기서 잡는다 */if(!c.r974&&!c.r1029||!s.ref)remember(e,s,D,c);}
  else if(!s.ref&&(D.anyRef||hasSheets(D)))remember(e,s,D,c,true);/* R1408 처음부터 때리는 몹도 임시 기준 */
  if(!s.ref){stats.noRef++;last={id:e.nativeId,why:'no-ref',src:srcOf(c).slice(-64),rect:Array.isArray(c.sourceRect)?c.sourceRect.map(Math.round):null,marks:[!!c.r974,!!c.r1029]};return;}
@@ -177,8 +178,21 @@ function juice(e,s,c,a,hurt,k,sg,t){const V=c.r1377Vis,F=c.r1377Foot;if(!(V>0)||
  else if(/^idle/.test(k)){const b=Math.sin(t*Math.PI*2/2.4);sy=1+.012*b;sx=1-.006*b;}
  if(!ang&&!dx&&!dy&&sy===1)return;const cs=Math.cos(ang),sn=Math.sin(ang);
  c.points=c.points.map(([x,y,...r])=>{const X=(x-fx)*sx,Y=(y-fy)*sy;return [fx+X*cs-Y*sn+dx,fy+X*sn+Y*cs+dy,...r];});c.r1395Juice=1;}
+/* R1442: 사몽 전용 그림(R1394 '@samong:<이름>') 몹은 엔진 원본 틀이 다른 이야기 몹이다 — 시트를 읽는 첫 순간·크기 기준을 배우기 전에
+   원본 그림(다른 몹)이 1~4칸 번쩍이던 것. 새 칸으로 못 바꾼 몸 그림은 처음 2게임초 동안만 빼고 그린다(시트가 끝내 안 오면 예전처럼 원본) */
+const BLANK=new WeakMap();
+function blankHost(e,cmds,st0){const n=smName(e);if(!n||!(e.hp>0))return;const D=DATA();if(!D['@samong:'+n]||entry(e)!==D['@samong:'+n])return;const c=bodyCmd(cmds,st0);if(!c||c.r1377)return;
+ const t=T(),w0=BLANK.has(e)?BLANK.get(e):(BLANK.set(e,t),t);if(t-w0>2)return;const i=cmds.indexOf(c);if(i>=st0){cmds.splice(i,1);stats.blankHost=(stats.blankHost||0)+1;}}
 function wants(e){return !!entry(e);}
-window.__STORYWORLD_MOB_DIR_ART_R1377__=Object.freeze({rev:REV,wants,full:e=>{try{const D=entry(e);return !!(D&&D.full);}catch(_){return false;}},lookOf:id=>{try{return lookOf(id);}catch(_){return null;}},post:(e,cm,st0)=>{try{post(e,cm,st0);}catch(err){stats.errors++;lastError=String(err?.message||err).slice(0,160);}},
+/* R1438: 방에 들어서면 방 몹 + 무한생존 명단(R600 normal·mid·boss·finaleBoss — 물결·둥지·보스 차례에 처음 나오는 몹)의 시트를 미리 받는다.
+   예전엔 처음 그려지는 순간(post 의 s.pre)에야 받기 시작해 받는 동안 엔진 옛 그림이 보였다(헤드리스 로컬도 보스 등장 첫 3프레임). 같은 방은 한 번, 새 방(일기토·다음 단계)은 다시 */
+let warmRoom=null,warmRoster=null;stats.warmed=0;
+function warm(){try{if(!prefs.on||typeof room!=='object'||!room)return;const ros=room.survivalR600?.roster||null;if(room===warmRoom&&ros===warmRoster)return;warmRoom=room;warmRoster=ros;
+ const L=[...(room.enemies||[])];if(ros)for(const k of ['normal','mid','boss','finaleBoss']){const v=ros[k];if(Array.isArray(v))L.push(...v);else if(v)L.push(v);}
+ const seen=new Set();for(const e of L){if(!e||typeof e!=='object')continue;const D=entry({...e,hp:Math.max(1,+e.hp||1)});if(!D)continue;
+  for(const S of Object.values(D.sheets||{})){const p=S&&S.path;if(!p||seen.has(p))continue;seen.add(p);img(p);if(D.phaseDark)img(D.phaseDark+String(p).slice(String(p).lastIndexOf('/')+1));stats.warmed++;}}}catch(err){stats.errors++;lastError=String(err?.message||err).slice(0,160);}}
+if(typeof setInterval==='function')setInterval(warm,400);
+window.__STORYWORLD_MOB_DIR_ART_R1377__=Object.freeze({rev:REV,wants,full:e=>{try{const D=entry(e);return !!(D&&D.full);}catch(_){return false;}},lookOf:id=>{try{return lookOf(id);}catch(_){return null;}},post:(e,cm,st0)=>{try{post(e,cm,st0);blankHost(e,cm,st0);}catch(err){stats.errors++;lastError=String(err?.message||err).slice(0,160);}},
  inspect:()=>({rev:REV,installed:!!window.__STORYWORLD_MOVE_DIR_R974__,enemies:Object.keys(DATA()).length,prefs:{...prefs},stats:{...stats},last,lastError}),
  set(p={}){if(typeof p.on==='boolean')prefs.on=p.on;try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return {...prefs};}});
 })();
