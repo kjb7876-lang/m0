@@ -1,0 +1,20 @@
+stage 0 {"stage":"dist00","liveMB":54.7,"n":67,"cached":64,"cachedMB":52.5,"capMB":53.4,"evicted":34,"idleR409":42,"idleDead":0,"deadLive":2,"deadMB":2.2,"deadTex":0,"glTexMB":525.4,"c2dMB":180.3,"ctx":1,"k":{"frames":94,"outline":907,"dead":0}}
+stage 18 {"stage":"ep1b06b","liveMB":56.3,"n":89,"cached":71,"cachedMB":53.1,"capMB":53.4,"evicted":135,"idleR409":53,"idleDead":0,"deadLive":3,"deadMB":3.3,"deadTex":0,"glTexMB":552.9,"c2dMB":198.9,"ctx":1,"k":{"frames":195,"outline":1742,"dead":0}}
+stage 36 {"stage":"kair06","liveMB":58,"n":98,"cached":64,"cachedMB":52.5,"capMB":53.4,"evicted":253,"idleR409":49,"idleDead":0,"deadLive":5,"deadMB":5.4,"deadTex":0,"glTexMB":574.8,"c2dMB":208.5,"ctx":1,"k":{"frames":298,"outline":2708,"dead":0}}
+PASS 캐시가 실제로 넘쳐 밀어내기가 일어남(검사 전제) {"evicted":253}
+PASS ① ep1b06b: 살아 있는 R409 캔버스 ≤ 상한 ×1.25 {"liveMB":56.3,"capMB":53.4,"cachedMB":53.1}
+PASS ① kair06: 살아 있는 R409 캔버스 ≤ 상한 ×1.25 {"liveMB":58,"capMB":53.4,"cachedMB":52.5}
+PASS ② ep1b06b: 대기 캐시의 R409 그림 ≤ 캐시에 든 장수(밀려난 그림이 남지 않음) {"idleR409":53,"cached":71,"idleDead":0}
+PASS ② kair06: 대기 캐시의 R409 그림 ≤ 캐시에 든 장수(밀려난 그림이 남지 않음) {"idleR409":49,"cached":64,"idleDead":0}
+PASS ③ 테두리 그림이 계속 그려짐 {"frames":298,"outline":2708,"dead":0}
+PASS ③ 밀려난 그림을 그리는 명령 0 {"frames":298,"outline":2708,"dead":0}
+PASS ③ WebGL 문맥 1개 그대로 [1,1,1]
+PASS ③ 게임 오류 기록 0·페이지 오류 0 []
+PASS ⑦ 짧게(3초) 끊겼다 돌아옴 
+PASS ⑦ 그동안 새로고침 단추 없음 null
+PASS ④ 오류 기록에 "[3D lost]" 한 줄(지역·텍스처·형상 수) ["[3D lost] 지역 dist00 · 텍스처 74 · 형상 74 · 셰이더 49 · 켠 지 0분 · 탭 보임 · 기기 메모리 16GB","[3D lost] 지역 dist00 · 텍스처 84 · 형상 75 · 셰이더 34 · 켠 지 2분 · 탭 보임 · 기기 메모리 16GB"]
+PASS ⑥ 막힘 상태면 3.5초 안에 새로고침 단추(누를 수 있음) {"text":"새로고침으로 바로 복구","w":182,"h":37,"pe":"auto"}
+PASS ⑥ 돌아오면 단추·기다림 표시 사라짐 
+PASS ⑤ "[3D restore]" 기록에 브라우저 상태 글 ["[3D restore] GPU 다시 연결됨 · 3.0초 뒤 복구 · 실패 2번","[3D restore] GPU 다시 연결됨 · 18.0초 뒤 복구 · 실패 6번 · 상태: Web page caused context loss and was blocked"]
+PASS 페이지 오류 0 []
+R1449 browser PASS
