@@ -157,6 +157,82 @@ def lift_step(im, f, box, k):
 def wall_step(im):
     return lift_step(lift_step(im, 0, (140, 380, 266, 490), .7), 2, (254, 392, 388, 490), .7)
 
+def tidy(im, keep=.1, seat=True, lift=0):
+    """R1445 SAMONG9 02~08: 칸마다 가장 큰 몸 덩어리만 남긴다 — 작은 조각(keep 미만)·칸 좌우 끝에 닿은 이웃 칸 조각을 지우고,
+    몸 발이 발 줄(488)에서 8px 넘게 뜬 칸은 발 줄로 내린다(07 사냥개 몸 아래 떨어진 귀 조각이 발 줄을 대신하던 것, 03 골렘 내지르기 칸)."""
+    im = im.copy()
+    for f in range(im.width // CELL):
+        c = im.crop((f * CELL, 0, f * CELL + CELL, CELL)); a = c.getchannel('A').point(lambda v: 255 if v > 20 else 0)
+        m = a.filter(ImageFilter.MaxFilter(9)); comps = []
+        for y in range(0, CELL, 2):
+            for x in range(0, CELL, 2):
+                if m.getpixel((x, y)) != 255: continue
+                v = 1 + len(comps) % 250; ImageDraw.floodfill(m, (x, y), v); comps.append(v)
+        if comps:
+            hist = m.histogram(); big = max(comps, key=lambda v: hist[v]); tot = sum(hist[v] for v in comps)
+            def edge(v):
+                bb = m.point(lambda q: 255 if q == v else 0).getbbox(); return bb[0] <= 4 or bb[2] >= CELL - 4
+            drop = {v for v in comps if v != big and (hist[v] < tot * keep or edge(v))}
+            if drop:
+                al = ImageChops.subtract(c.getchannel('A'), m.point(lambda q: 255 if q in drop else 0)); c.putalpha(al)
+        if seat:
+            bb = c.getchannel('A').point(lambda v: 255 if v > 40 else 0).getbbox()
+            if bb and FOOT - bb[3] > max(8, lift):
+                n = Image.new('RGBA', c.size, (0, 0, 0, 0)); n.alpha_composite(c, (0, FOOT + 1 - lift - bb[3])); c = n
+        im.paste(c, (f * CELL, 0))
+    return im
+
+def pop_dark(im):
+    """R1445 02·04: 잿빛 몸이 잿빛 바닥에 묻힘 → 국소 대비 + 명도 조금 올림 + 밝은 테."""
+    r, g, b, al = im.split(); rgb = Image.merge('RGB', (r, g, b)).filter(ImageFilter.UnsharpMask(radius=10, percent=80, threshold=2))
+    o = rgb.convert('RGBA'); o.putalpha(al); return rim_light(o, w=3, amt=.5, col=(226, 220, 204), lift=.8)
+
+def ink_out(im, w=3, ink=(22, 20, 26), amt=.7):
+    """R1445 06: 흰 마네킹이 밝은 바닥에 묻힘 → 몸 바깥 w px 먹선(알파만 넓힘, 몸 안 색은 그대로)."""
+    a = im.getchannel('A'); hard = a.point(lambda v: 255 if v > 90 else 0)
+    ring = ImageChops.subtract(hard.filter(ImageFilter.MaxFilter(2 * w + 1)), hard).filter(ImageFilter.GaussianBlur(.8)).point(lambda v: int(v * amt))
+    under = Image.new('RGBA', im.size, ink + (0,)); under.putalpha(ring); under.alpha_composite(im); return under
+
+def rim2(im, w=3, amt=.6, col=(232, 226, 210), gamma=1.0, sharp=90):
+    """R1445 QA 2차: 얇은 부분(총신·밧줄·금속 판 끝)까지 테 — rim_light 와 달리 가는 선을 빼지 않음. gamma>1 이면 몸을 한 단계 어둡게."""
+    r, g, b, al = im.split(); rgb = Image.merge('RGB', (r, g, b)).filter(ImageFilter.UnsharpMask(radius=6, percent=sharp, threshold=1))
+    rgb = rgb.point([int(255 * (v / 255) ** gamma) for v in range(256)] * 3)
+    hard = al.point(lambda v: 255 if v > 120 else 0)
+    edge = ImageChops.subtract(hard, hard.filter(ImageFilter.MinFilter(2 * w + 1))).filter(ImageFilter.GaussianBlur(.8))
+    edge = ImageChops.multiply(edge, hard).point(lambda v: int(v * amt))
+    out = Image.composite(Image.new('RGB', im.size, col), rgb, edge); out.putalpha(al); return out
+
+def cool_shade(im, k=.75, tint=(.6, .67, .84)):
+    """R1445 06 QA: 흰 몸 그늘 쪽(어두운 면)에 회청색 음영 — 밝은 바닥에서 입체로 읽히게."""
+    r, g, b, al = im.split(); L = Image.merge('RGB', (r, g, b)).convert('L')
+    t = L.point(lambda v: int(255 * min(1, max(0, (235 - v) / 90)) * k + 60))
+    dark = Image.merge('RGB', tuple(c.point(lambda v, m=m: int(v * m)) for c, m in zip((r, g, b), tint)))
+    out = Image.composite(dark, Image.merge('RGB', (r, g, b)), t); out.putalpha(al); return out
+
+def tint_mask(im, mask, col, k=.6):
+    r, g, b, al = im.split(); rgb = Image.merge('RGB', (r, g, b)); L = rgb.convert('L')
+    # 명도는 남기고 색만 col 쪽으로(곱하기 → 밝기 맞춤)
+    t = Image.merge('RGB', tuple(L.point(lambda v, c=c: min(255, int(v * c / 150))) for c in col))
+    out = Image.composite(t, rgb, mask.point(lambda v: int(v * k))); out.putalpha(al); return out
+
+def brass_reach(im, col=(168, 136, 90), k=.62):
+    """R1445 02 QA 3차: 회색 몸·회색 총·회색 바닥 → 몸통 덩어리 밖으로 뻗은 가는 부분(총신·망원경, 허리 위)만 낮은 채도 놋쇠색."""
+    al = im.getchannel('A'); hard = al.point(lambda v: 255 if v > 100 else 0); m = Image.new('L', im.size, 0)
+    for f in range(im.width // CELL):
+        c = hard.crop((f * CELL, 0, f * CELL + CELL, CELL)); bb = c.getbbox()
+        if not bb: continue
+        body = c.filter(ImageFilter.MinFilter(31)).filter(ImageFilter.MaxFilter(41))
+        reach = ImageChops.subtract(c, body); cut = bb[1] + int((bb[3] - bb[1]) * .62)
+        reach.paste(0, (0, cut, CELL, CELL)); m.paste(reach.filter(ImageFilter.GaussianBlur(1.5)), (f * CELL, 0))
+    return tint_mask(im, m, col, k)
+
+def rust_rope(im, col=(150, 74, 52), k=.6, th=48):
+    """R1445 04 QA 3차: 몸을 묶은 밧줄·투구 테(몸보다 밝은 가는 선)를 녹슨 붉은 갈색으로 — 잿빛 몸과 색으로 뗌."""
+    al = im.getchannel('A'); L = im.convert('RGB').convert('L')
+    top = ImageChops.subtract(L, L.filter(ImageFilter.MinFilter(7)).filter(ImageFilter.MaxFilter(7))).point(lambda v: 255 if v > th else 0)
+    top = ImageChops.multiply(top, al.point(lambda v: 255 if v > 160 else 0)).filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(1))
+    return tint_mask(im, top, col, k)
+
 def drop_strays(im, keep=.03):
     """R1445 01 QA: 몸에서 떨어진 작은 붉은 획(칸마다 알파 덩어리 중 전체의 keep 미만이면서 가장 큰 덩어리와 안 닿는 것)을 지운다."""
     im = im.copy()
@@ -215,13 +291,21 @@ FIX[('13', 'walk_down')] = wall_step
 # R1445 01 붉은 교정 표시 QA 8.67: 위·아래 공격 정점(3·4칸) 붉은 획을 그 방향으로, 몸에서 떨어진 작은 획 지움
 FIX[('15', 'atk_up')] = lambda im: drop_strays(red_reach(im, True))
 FIX[('15', 'atk_down')] = lambda im: drop_strays(red_reach(im, False))
-FIX[('15', 'atk_side')] = drop_strays  # 13 QA 8.62: 아래 걷기 0·2칸 내딛는 돌발 0.7배(든 발)
+FIX[('15', 'atk_side')] = drop_strays
+for _n in ('16', '17', '18', '19', '20', '21'): FIX.update({(_n, k): tidy for k in NEED})  # R1445 02~07 조각·이웃 칸 조각·뜬 발
+# R1445 QA 2차(02 8.43·04 8.43·06 8.37·07 8.27): 밝은 손질이 바닥과 같은 명도 → 몸을 한 단계 어둡게 + 가는 선까지 밝은 테, 06 회청 음영 + 5px 먹선
+FIX.update({('16', k): (lambda im: brass_reach(rim2(tidy(im), w=3, amt=.7, gamma=1.18))) for k in NEED})  # 02 총신 어둡고 테 + 놋쇠(3차)
+FIX.update({('18', k): (lambda im: rim2(rust_rope(tidy(im)), w=3, amt=.65, gamma=1.3)) for k in NEED})  # 04 이끼 바닥보다 어둡게 + 녹슨 밧줄(3차)
+FIX.update({('20', k): (lambda im: ink_out(cool_shade(tidy(im), k=.5), w=5, amt=.9)) for k in NEED})  # 06
+FIX.update({('21', k): (lambda im: rim2(tidy(im), w=2, amt=.75, gamma=1.15, sharp=160)) for k in NEED})  # 07 금속 판 끝 테·선명
+FIX.update({('22', k): (lambda im: tidy(im, lift=12)) for k in NEED})  # 08 부유형: 조각 지우고, 내지르기 칸이 12px 넘게 뜨면 12px 뜬 자리로  # 13 QA 8.62: 아래 걷기 0·2칸 내딛는 돌발 0.7배(든 발)
 
 def rows_body(a):
     w, h = a.size; px = a.load(); rows = [sum(1 for x in range(0, w, 2) if px[x, y]) for y in range(h)]
     m = max(rows) or 1; ys = [y for y, n in enumerate(rows) if n >= m * .12]
     return (ys[-1] - ys[0] + 1) if ys else 0
 
+VIS = {'21': 260}  # R1445 07 사냥개: 4족이라 몸통 줄 잣대(rows_body)가 다리를 빼 180 → 표 하한(250) 아래. 그림 키(260)를 vis 로
 FLOAT = {'15', '22'}  # R1445 SAMONG9 부유형(01 붉은 교정 표시·08 백은 없는 그림자)
 
 def check(im, n, fl=False):
@@ -260,6 +344,7 @@ def main():
                 dst = os.path.join(ROOT, 'r96', 'runtime-text', rel); os.makedirs(os.path.dirname(dst), exist_ok=True)
                 im.save(dst, 'WEBP', quality=90, method=6)
         stand = sorted(b for b in stand if b > 0); M['vis'] = stand[len(stand) // 2] if stand else 340
+        if num in VIS: M['vis'] = VIS[num]
         R['vis'] = M['vis']
         if not R['errors']: out['@samong:' + name] = M
     print(json.dumps(report, ensure_ascii=False, indent=1))
