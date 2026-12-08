@@ -62,6 +62,21 @@ const TABLE={
  trenchKnight:['assets/r1450/u201-trench-resonance-knight.glb',/(?!)/,'참호 공명기사',false],
  finalGateKnight:['assets/r1450/u203-final-gate-resonance-knight.glb',/(?!)/,'최종문 공명기사',false],
  drillWaveLeader:['assets/r1450/kair01-first-command-drill-wave-leader.glb',/(?!)/,'최초명령 훈련파동 우두머리',false],
+ // R1450d(12-08): ASTRA4 ① 카이로노미콘 수문장 v7(부유형), QA 7분야 7.00·7.00·7.07·7.00. 일반 몹.
+ orderWave5:['assets/r1450/kair03-timecore-order-wave-5.glb',/(?!)/,'시간핵의 명령 파동 5',false],
+ upperGate49:['assets/r1450/kair04-upper-gatekeeper-49.glb',/(?!)/,'상위수문장 49',false],
+ upperGate50:['assets/r1450/kair04-upper-gatekeeper-50.glb',/(?!)/,'상위수문장 50',false],
+ timeGate05:['assets/r1450/kair04-time-gatekeeper-05.glb',/(?!)/,'시간수문장 05',false],
+ // R1450d 이어서: 카이로노미콘 수문장 v8, QA 7.07·7.00·7.00.
+ orderWave1:['assets/r1450/kair03-timecore-order-wave-1.glb',/(?!)/,'시간핵의 명령 파동 1',false],
+ timeGate01:['assets/r1450/kair04-time-gatekeeper-01.glb',/(?!)/,'시간수문장 01',false],
+ timeGate06:['assets/r1450/kair04-time-gatekeeper-06.glb',/(?!)/,'시간수문장 06',false],
+ // R1450d 이어서: v9, QA 7.21·7.14·7.00.
+ timeGate02:['assets/r1450/kair04-time-gatekeeper-02.glb',/(?!)/,'시간수문장 02',false],
+ timeGate04:['assets/r1450/kair04-time-gatekeeper-04.glb',/(?!)/,'시간수문장 04',false],
+ upperGate51:['assets/r1450/kair05-upper-gatekeeper-51.glb',/(?!)/,'상위수문장 51',false],
+ // R1450d 이어서: v10, QA 7.00.
+ timeGate03:['assets/r1450/kair04-time-gatekeeper-03.glb',/(?!)/,'시간수문장 03',false],
  // R1431b(12-07): Dots 탑 보스 3D(SW-TOWER02 B02·B03·B05·B09·B11·B12·B22, GLB 원본 그대로) — **무한의 탑 보스방에서만**(TOWER_ONLY). 원래 지역은 2D 그대로. 클립 idle·move·attack·skill·hit·death(걷기 = move).
  //  Dots 기술 QA(삼각형·뼈·클립·Khronos)만 있고 미술 점수는 없음 — 늘어남 검사(R1339 slab ≤ .6%·p99.9 ≤ .05) 통과분만. 7분야 심사 전(후보).
  twB02:['assets/r1431/bosses/SW-TOWER02-B02_GreatGatekeeper01.glb',/(?!)/,'대수문장 01',true],
@@ -91,7 +106,7 @@ const TOWER_ONLY=new Set(['twB02','twB03','twB05','twB09','twB11','twB12','twB22
 const KINDS={};for(const [id,[glb,test,name,boss]] of Object.entries(TABLE))KINDS[id]={glb,test,name,boss:!!boss};
 // 맘몬은 인간형 0페이즈만 3D(Dots: 후속 형태 미제작) — 2D 몸 그림이 악마형·후속 형태 경로면 그 프레임은 2D 그대로.
 // 크기 재기용 2D 몸 그림 경로(종류 판정에는 쓰지 않음 — 같은 그림을 쓰는 다른 몹이 3D 로 바뀌지 않게). 헤드리스 실측 경로(R1330 _probe).
-const SIZE={warDrone:/087-u201-war-memory/,trenchKnight:/089-u201-trench-echo/,finalGateKnight:/098-u203-final-gate-echo/,drillWaveLeader:/104-kair01-first-order-drill/,computeCore:/022-bio-bootloader-core|mb-ep1b09/,fallenKnight:/029-fallen-angel-knight|l301-boss/,greatGatekeeper02:/033-great-gatekeeper-02|kair-great-02|great-02-/,hanLian:/c103-mid/,baekion:/c103-boss|24-heretic-pastor-baekion/,cultLeader:/c104-boss|25-pride-cyborg-hierarch/,execCore:/c106-mid|22-machine-trial-executor-core/,networkChorus:/c102-boss|08-network-chorus/,violetAngel:/001-violet-sword-pursuer-angel|mb-dist01/,restHarvester:/031-overwork-rest-harvester|mb-kair04/,greatGatekeeper04:/034-great-gatekeeper-04|kair-great-04/,greatGatekeeper05:/035-great-gatekeeper-05|kair-great-05/,oblivionGravekeeper:/036-oblivion-gravekeeper|mb-kair09/,ledgerAuditor:/042-vacancy-ledger-night-auditor|mb-murder02/,blueExecutor:/044-blue-executor|blue-executor/,gate72:/004-echo-of-pride-gate72|mb-ep1b01/,flameKnight:/018-hotel-flame-knight|mb-ep1b07/,firstComradeShade:/mb-dist04/,blackPillar:/mb-dist06|pillar-idle6/,enemyCommandEntity:/c104-mid/,enemyCommandCraft:/u206-mid/,mechCaster:/094-u206-mechanized-tuning-caster/,fluteGoblin:/103-last305-flute-goblin|m044/,steelJawDog:/085-ep1b09-steel-jaw/,mechSpider1:/090-u202-mechanized-obl/,prisonKnight:/092-u202-prison-echo-kn/};
+const SIZE={timeGate03:/125-kair04-time-gatekeeper-03/,timeGate02:/124-kair04-time-gatekeeper-02/,timeGate04:/126-kair04-time-gatekeeper-04/,upperGate51:/129-kair05-upper-gatekeeper-51/,orderWave1:/105-kair03-timecore-order-wave-1/,timeGate01:/123-kair04-time-gatekeeper-01/,timeGate06:/128-kair04-time-gatekeeper-06/,orderWave5:/107-kair03-timecore-order-wave-5/,upperGate49:/121-kair04-upper-gatekeeper-49/,upperGate50:/122-kair04-upper-gatekeeper-50/,timeGate05:/127-kair04-time-gatekeeper-05/,warDrone:/087-u201-war-memory/,trenchKnight:/089-u201-trench-echo/,finalGateKnight:/098-u203-final-gate-echo/,drillWaveLeader:/104-kair01-first-order-drill/,computeCore:/022-bio-bootloader-core|mb-ep1b09/,fallenKnight:/029-fallen-angel-knight|l301-boss/,greatGatekeeper02:/033-great-gatekeeper-02|kair-great-02|great-02-/,hanLian:/c103-mid/,baekion:/c103-boss|24-heretic-pastor-baekion/,cultLeader:/c104-boss|25-pride-cyborg-hierarch/,execCore:/c106-mid|22-machine-trial-executor-core/,networkChorus:/c102-boss|08-network-chorus/,violetAngel:/001-violet-sword-pursuer-angel|mb-dist01/,restHarvester:/031-overwork-rest-harvester|mb-kair04/,greatGatekeeper04:/034-great-gatekeeper-04|kair-great-04/,greatGatekeeper05:/035-great-gatekeeper-05|kair-great-05/,oblivionGravekeeper:/036-oblivion-gravekeeper|mb-kair09/,ledgerAuditor:/042-vacancy-ledger-night-auditor|mb-murder02/,blueExecutor:/044-blue-executor|blue-executor/,gate72:/004-echo-of-pride-gate72|mb-ep1b01/,flameKnight:/018-hotel-flame-knight|mb-ep1b07/,firstComradeShade:/mb-dist04/,blackPillar:/mb-dist06|pillar-idle6/,enemyCommandEntity:/c104-mid/,enemyCommandCraft:/u206-mid/,mechCaster:/094-u206-mechanized-tuning-caster/,fluteGoblin:/103-last305-flute-goblin|m044/,steelJawDog:/085-ep1b09-steel-jaw/,mechSpider1:/090-u202-mechanized-obl/,prisonKnight:/092-u202-prison-echo-kn/};
 // 모습 맞추기: 그 프레임에 실제로 그려지는 2D 몸 그림이 3D 모델과 같은 모습일 때만 3D 로 바꾼다(e.phase 는 12초마다 도는 공격 패턴 단계라 모습과 다름 — R463).
 //  · 분노의 귀: HF 입력 = 검은 갑주·왕관 모습(wrath_human 그림). R463 이 7대죄 보스를 0단계 청소부 모습으로 묶어 두므로 지금은 2D 그대로(그 묶음을 끄면 갑주 모습 프레임만 3D).
 //  · 나태 남자: 인간형 0단계(등짐 남자, sloth_man_phase0 그림)만(Dots SW-R1354B 인계: 껍데기·악마에는 같은 파일 금지). 지금 게임은 R380 왕좌 덩어리 시트를 그려서 2D 그대로.
