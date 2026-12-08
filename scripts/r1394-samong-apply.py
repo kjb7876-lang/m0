@@ -300,6 +300,41 @@ FIX.update({('20', k): (lambda im: ink_out(cool_shade(tidy(im), k=.5), w=5, amt=
 FIX.update({('21', k): (lambda im: rim2(tidy(im), w=2, amt=.75, gamma=1.15, sharp=160)) for k in NEED})  # 07 금속 판 끝 테·선명
 FIX.update({('22', k): (lambda im: tidy(im, lift=12)) for k in NEED})  # 08 부유형: 조각 지우고, 내지르기 칸이 12px 넘게 뜨면 12px 뜬 자리로  # 13 QA 8.62: 아래 걷기 0·2칸 내딛는 돌발 0.7배(든 발)
 
+FIX.update({('23', k): tidy for k in NEED})  # R1445c 09 방패동료(QA 8.81)
+
+def needle_burst(im, cells=(3,), mode='side', k=2.4, alpha=.92):
+    """R1445c 10 무안 환자(QA 조건부 8.72 → 8.74): 옛 r380 그림 공격 칸(7번째)에 그림째 들어 있던 바늘 다발을 떼어
+    새 시트 공격 정점 칸에 옮겨 붙인다(옆=손 앞, 위=들어 올린 손 위로, 아래=손 아래로). 옛 그림 손 자리 (111,66) 를 새 손 끝에 맞춤."""
+    src = Image.open(os.path.join(ROOT, 'r96', 'runtime-text', 'assets', 'r380', 'mobs', 'r200-insomnia-patient-v2.webp')).convert('RGBA').crop((1152, 0, 1344, 144))
+    px = src.load(); lay = Image.new('RGBA', src.size); lp = lay.load()
+    for y in range(src.height):
+        for x in range(120, src.width):
+            r, g, b, a = px[x, y]
+            if a >= 10 and not (x < 136 and (r * 3 + g * 6 + b) / 10 > 150): lp[x, y] = (r, g, b, a)
+    lay = lay.crop((82, 0, 192, 144)); hx, hy = 29 * k, 66 * k
+    lay = lay.resize((round(lay.width * k), round(lay.height * k)), Image.LANCZOS); lay.putalpha(lay.getchannel('A').point(lambda v: int(v * alpha)))
+    out = im.copy()
+    for i in cells:
+        c = out.crop((i * CELL, 0, i * CELL + CELL, CELL)); a = c.getchannel('A').point(lambda v: 255 if v > 60 else 0); W, H = a.size; ap = a.load(); best = None
+        if mode == 'up':
+            for y in range(H):
+                xs = [x for x in range(W) if ap[x, y]]
+                if xs: best = (max(xs), y); break
+            L = lay.rotate(90, expand=True); ax, ay = hy, lay.width - hx
+        else:
+            for y in range(60, 330):
+                for x in range(W - 1, 0, -1):
+                    if ap[x, y]:
+                        if best is None or x > best[0]: best = (x, y)
+                        break
+            L, ax, ay = (lay, hx, hy) if mode == 'side' else (lay.rotate(-90, expand=True), lay.height - hy, hx)
+        if not best: continue
+        big = Image.new('RGBA', (W * 3, H * 3)); big.alpha_composite(L, (int(W + best[0] - ax), int(H + best[1] - ay)))
+        c.alpha_composite(big.crop((W, H, 2 * W, 2 * H))); out.paste(c, (i * CELL, 0))
+    return out
+FIX.update({('24', k): tidy for k in NEED})  # R1445c 10
+FIX.update({('24', 'atk_' + d): (lambda im, d=d: needle_burst(tidy(im), mode=d)) for d in ('side', 'up', 'down')})
+
 def rows_body(a):
     w, h = a.size; px = a.load(); rows = [sum(1 for x in range(0, w, 2) if px[x, y]) for y in range(h)]
     m = max(rows) or 1; ys = [y for y, n in enumerate(rows) if n >= m * .12]
