@@ -1013,6 +1013,8 @@ jobs:
         run: node r96/qa/r1394/r1394-cpu-check.cjs
       - name: R1395 full-redesign 2D mobs (Dots SW-2D-R1395, missing idle/hit sheet shows the new sheet's neutral cell at the same size and foot, never the old engine art) CPU check
         run: node r96/qa/r1395/r1395-cpu-check.cjs
+      - name: R1448 hand-fixed 2D sheets for the 13 below-threshold mobs (SAMONG9 part 1 x4, part 2 x9 — gun reach, bulk, quadruped up/down, mask size, contrast/accent/peak; PIL only) sheet check
+        run: python3 r96/qa/r1448/r1448-sheet-check.py
       - name: R1392 cult 2D redesign (Dots SW-2D-R1392 sheets keyed nativeId@cult0N + game-name stem, full=1, only that mob in its cult zone) CPU check
         run: node r96/qa/r1392/r1392-cpu-check.cjs
       - name: R1408 new 2D mob art in real play (chasing/attacking mobs learn a provisional size, same-zone game-name match across shared engine ids, unloaded art not cached) CPU check
@@ -1033,6 +1035,8 @@ jobs:
         run: node r96/qa/r1429/r1429-cpu-check.cjs
       - name: R1432 3D mob models release their GPU textures and geometry after the mob is gone (left the region 20s / unseen 2min; visible ones, materials and non-mob objects untouched) CPU check
         run: node r96/qa/r1432/r1432-cpu-check.cjs
+      - name: R1449 GPU 끊김 블랙박스·새로고침 단추·밀려난 테두리 그림 놓기 CPU 검사
+        run: node r96/qa/r1449/r1449-cpu-check.cjs
       - name: R1434 pre-game spec probe picks the R1043 performance step before play (never overrides a user-chosen step, can be turned off, finishes within 3s, idle under automation) CPU check
         run: node r96/qa/r1434/r1434-cpu-check.cjs
       - name: R1431 infinite tower full-3D boss room (24x24 m layout + engine collision, tower rooms force 3D bosses while survival stays 2D, view-correct effect planes, near fade, cycle scaling, GPU release on floor advance) CPU check

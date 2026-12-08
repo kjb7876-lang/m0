@@ -184,18 +184,18 @@ MOBS = {
     '044': ('blue-executor', 'blue-executor', 'murder03', '파란불'),  # QA 새 9.10 > 옛 R1377 8.60 → 교체(옛 시트는 그대로 둠)
     # R1445d(12-08) Dots SW-2D-SAMONG9 2부 S2-*: R1438 무한생존·스토리 공통 옛 그림 1순위 몹. QA 통과 201 8.71·205 8.82·209 8.78·210 8.80
     '201': ('revived-warden-knight', 'dist04-c2', 'dist04', '되살아난 수호기사'),
-    # '202': ('black-pillar-gargoyle-a', 'dist05-s1', 'dist05', '검은기둥 가고일 수호자'),  # QA 8.50 미달 12-08 → 옛 그림 유지, Dots r2
-    # '203': ('black-pillar-gargoyle-b', 'dist05-c1', 'dist05', '검은기둥 가고일 수호자'),  # QA 8.35 미달 12-08 → 옛 그림 유지, Dots r2
-    # '204': ('summoning-pilgrim-demon', 'dist05-h1', 'dist05', '소환진 순례악마'),  # QA 8.40 미달 12-08 → 옛 그림 유지, Dots r2
+    '202': ('black-pillar-gargoyle-a', 'dist05-s1', 'dist05', '검은기둥 가고일 수호자'),  # 1차 QA 8.50 미달 → R1448 직접 손질(scripts/r1448-imgfix.py)
+    '203': ('black-pillar-gargoyle-b', 'dist05-c1', 'dist05', '검은기둥 가고일 수호자'),  # 1차 QA 8.35 미달 → R1448 직접 손질(scripts/r1448-imgfix.py)
+    '204': ('summoning-pilgrim-demon', 'dist05-h1', 'dist05', '소환진 순례악마'),  # 1차 QA 8.40 미달 → R1448 직접 손질(scripts/r1448-imgfix.py)
     '205': ('hellgate-sentry-demon', 'dist06-h1', 'dist06', '지옥문 파수악마'),
-    # '206': ('summoning-fallen-angel', 'dist06-c1', 'dist06', '소환진 타락천사'),  # QA 8.40 미달 12-08 → 옛 그림 유지, Dots r2
-    # '207': ('black-pillar-spellcaster', 'dist06-m1', 'dist06', '검은기둥 주문사'),  # QA 8.35 미달 12-08 → 옛 그림 유지, Dots r2
-    # '208': ('quarantine-infected-medic', 'a08-c1', 'ep1a08', '격리실 감염 의료인'),  # QA 8.60 미달 12-08 → 옛 그림 유지, Dots r2
+    # '206': ('summoning-fallen-angel', 'dist06-c1', 'dist06', '소환진 타락천사'),  # R1448 직접 손질판도 2차 QA 미달 → 옛 그림 유지
+    # '207': ('black-pillar-spellcaster', 'dist06-m1', 'dist06', '검은기둥 주문사'),  # R1448 직접 손질판도 2차 QA 미달 → 옛 그림 유지
+    # '208': ('quarantine-infected-medic', 'a08-c1', 'ep1a08', '격리실 감염 의료인'),  # R1448 직접 손질판도 2차 QA 미달 → 옛 그림 유지
     '209': ('white-coat-restrainer', 'a08-o1', 'ep1a08', '백의 구속자'),
     '210': ('stabilization-enforcer', 'a08-o2', 'ep1a08', '안정화 집행체'),
-    # '211': ('fallen-sentinel', 'dist03-s1', 'ep1a09b', '쓰러진 수호병'),  # QA 8.50 미달 12-08 → 옛 그림 유지, Dots r2
-    # '212': ('fallen-sentinel-mid', 'dist03-s1-w1-r1', 'ep1a09b', '중간보스 · 쓰러진 수호병'),  # QA 8.40 미달 12-08 → 옛 그림 유지, Dots r2
-    # '213': ('denial-remnant', 'a10-s1', 'ep1a10', '부정의 잔영'),  # QA 8.62 미달 12-08 → 옛 그림 유지, Dots r2
+    '211': ('fallen-sentinel', 'dist03-s1', 'ep1a09b', '쓰러진 수호병'),  # 1차 QA 8.50 미달 → R1448 직접 손질(scripts/r1448-imgfix.py)
+    '212': ('fallen-sentinel-mid', 'dist03-s1-w1-r1', 'ep1a09b', '중간보스 · 쓰러진 수호병'),  # 1차 QA 8.40 미달 → R1448 직접 손질(scripts/r1448-imgfix.py)
+    '213': ('denial-remnant', 'a10-s1', 'ep1a10', '부정의 잔영'),  # 1차 QA 8.62 미달 → R1448 직접 손질(scripts/r1448-imgfix.py)
     # '181': ('balrog-gatekeeper-of-hell', 'dist06-boss', 'dist06', '발록'),  # QA 새 8.90 < 옛 R1377 9.00 → 옛 유지(칼 불빛 약함, Dots r2)
     '006': ('sloth-shell-warden', 'mb-ep1b02', 'ep1b02', '나태의 껍데기 파수'),  # QA 8.95(아래 공격 약함) → Dots r2 까지 끔
     '002': ('syringe-apparition', 'mb-ep1a10', 'ep1a09', '중독을 부르는 주사기 환영체'),  # r2(12-01 SW-2D-ALL-REMAIN)
