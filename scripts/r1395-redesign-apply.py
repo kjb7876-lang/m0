@@ -188,14 +188,20 @@ MOBS = {
     '203': ('black-pillar-gargoyle-b', 'dist05-c1', 'dist05', '검은기둥 가고일 수호자'),  # 1차 QA 8.35 미달 → R1448 직접 손질(scripts/r1448-imgfix.py)
     '204': ('summoning-pilgrim-demon', 'dist05-h1', 'dist05', '소환진 순례악마'),  # 1차 QA 8.40 미달 → R1448 직접 손질(scripts/r1448-imgfix.py)
     '205': ('hellgate-sentry-demon', 'dist06-h1', 'dist06', '지옥문 파수악마'),
-    # '206': ('summoning-fallen-angel', 'dist06-c1', 'dist06', '소환진 타락천사'),  # R1448 직접 손질판도 2차 QA 미달 → 옛 그림 유지
+    '206': ('summoning-fallen-angel', 'dist06-c1', 'dist06', '소환진 타락천사'),  # R1448 2차 QA 미달 → R1451 재손질(몸통 어둡게·보라 강조 / 회백색 코트·녹슨 얼룩)
     # '207': ('black-pillar-spellcaster', 'dist06-m1', 'dist06', '검은기둥 주문사'),  # R1448 직접 손질판도 2차 QA 미달 → 옛 그림 유지
-    # '208': ('quarantine-infected-medic', 'a08-c1', 'ep1a08', '격리실 감염 의료인'),  # R1448 직접 손질판도 2차 QA 미달 → 옛 그림 유지
+    '208': ('quarantine-infected-medic', 'a08-c1', 'ep1a08', '격리실 감염 의료인'),  # R1448 2차 QA 미달 → R1451 재손질(몸통 어둡게·보라 강조 / 회백색 코트·녹슨 얼룩)
     '209': ('white-coat-restrainer', 'a08-o1', 'ep1a08', '백의 구속자'),
     '210': ('stabilization-enforcer', 'a08-o2', 'ep1a08', '안정화 집행체'),
     '211': ('fallen-sentinel', 'dist03-s1', 'ep1a09b', '쓰러진 수호병'),  # 1차 QA 8.50 미달 → R1448 직접 손질(scripts/r1448-imgfix.py)
     '212': ('fallen-sentinel-mid', 'dist03-s1-w1-r1', 'ep1a09b', '중간보스 · 쓰러진 수호병'),  # 1차 QA 8.40 미달 → R1448 직접 손질(scripts/r1448-imgfix.py)
     '213': ('denial-remnant', 'a10-s1', 'ep1a10', '부정의 잔영'),  # 1차 QA 8.62 미달 → R1448 직접 손질(scripts/r1448-imgfix.py)
+    # R1451 Dots SW-2D-SAMONG9 3부(S3) 전면 시트 5종 — 걷기 한 장 몹(R1439 목록). 같은 엔진 id 를 다른 인물도 써서 GAME 이름 맞춤
+    '214': ('corridor-scream', 'a08-s1', 'ep1a08', '복도 비명잔영'),
+    '215': ('stabilization-supervisor', 'mb-ep1a08', 'ep1a08', '백의 안정화 감독'),
+    '216': ('superego-eroded', 'a11-d1', 'ep1a11', '초자아 잠식체'),
+    '217': ('stage14-reversal-admin', 'u205-mid', 'u205', '제14단계 역전 관리자'),
+    '218': ('threshold-observer-spider', 'u204-e3', 'u204', '기계화 문턱 관측거미'),
     # '181': ('balrog-gatekeeper-of-hell', 'dist06-boss', 'dist06', '발록'),  # QA 새 8.90 < 옛 R1377 9.00 → 옛 유지(칼 불빛 약함, Dots r2)
     '006': ('sloth-shell-warden', 'mb-ep1b02', 'ep1b02', '나태의 껍데기 파수'),  # QA 8.95(아래 공격 약함) → Dots r2 까지 끔
     '002': ('syringe-apparition', 'mb-ep1a10', 'ep1a09', '중독을 부르는 주사기 환영체'),  # r2(12-01 SW-2D-ALL-REMAIN)
@@ -224,7 +230,7 @@ ALSO = {'052': ['dist03-g1@dist03', 'dist03-sp1@dist03', 'dist03-g1@ep1a09b'], '
 # 11-29 u201·u202 실측: u201-e1/e2/e3·u202-e1 에 '태엽 수집자', u202-e1 에 '가짜 자비 수집가'·'기계화 망각거미 2~4' 가 섞여 있다.
 # 이름 맞춤으로 번지지 않는 표(R1392 ③: 6부 h103-c1 '환수검 모조체' 는 그림 없음)
 OWN = {'114'}
-GAME = {'211': '쓰러진 수호병', '212': '중간보스 · 쓰러진 수호병', '087': '전쟁기억 정찰드론', '088': '전쟁기계사냥개', '089': '참호 공명기사', '090': '기계화 망각거미 1', '104': '최초명령 훈련파동', '057': '중독의 폐허핵'}
+GAME = {'214': '복도 비명잔영', '215': '백의 안정화 감독', '216': '초자아 잠식체', '217': '제14단계 역전 관리자', '218': '문턱 관측거미', '211': '쓰러진 수호병', '212': '중간보스 · 쓰러진 수호병', '087': '전쟁기억 정찰드론', '088': '전쟁기계사냥개', '089': '참호 공명기사', '090': '기계화 망각거미 1', '104': '최초명령 훈련파동', '057': '중독의 폐허핵'}
 
 def tidy(im, keep=.1, seat=True, lift=0):
     """R1445d SAMONG9 S2: 칸마다 가장 큰 몸 덩어리만 남긴다 — 작은 조각(keep 미만, 공격 칸 발밑 먼지)·칸 좌우 끝에 닿은 이웃 칸 조각을 지우고,
@@ -319,7 +325,7 @@ def grow_fit(k, pad=3):  # 낮고 긴 네발 몹 확대: 칸마다 발 줄(CX, F
 AIR = {('072', 'atk_side'): {2}, ('072', 'atk_up'): {2, 3}, ('072', 'atk_down'): {2}}
 
 FIX = {('006', 'atk_down'): shrink([3, 4]),
-       **{(str(n), k): tidy for n in range(201, 214) for k in {**NEED, **OPT}},  # R1445d S2 조각·뜬 칸
+       **{(str(n), k): tidy for n in range(201, 219) for k in {**NEED, **OPT}},  # R1445d S2 · R1451 S3(214~218) 조각·뜬 칸
        **{('002', k): satboost(45, 110, 1.7, 1.08) for k in NEED}, **{('013', k): mammon_gold for k in NEED},
        **{('007', k): satboost(50, 100, 3.2, 1.05, 8) for k in NEED},  # 12-01 QA: 녹색 통·청록 뱀이 필터 뒤 회색
        ('025', 'atk_up'): drop(36), ('025', 'atk_down'): drop(36),  # 12-01 r2 부분 수정만 452 로 옴
@@ -396,7 +402,8 @@ PHASE_DARK = {'003': 'assets/r1392m/lucifer-dark/'}
 STAND_WALK_ONLY = {'099', '100', '085'}
 QA_OFF = set()  # 12-01 13:05Z 사용자 '8.7이상이면 개선적용' → 002 8.95·007 8.90·026 8.90(옛 8.85)·009 8.85·017 8.80(옛과 동점)·008 8.80·030 8.75 적용. 013 8.65 → mammon_gold 이미지 처리 개선 뒤 재심사(011 9.05·025 9.00 은 R1395u)
 # 게임 화면에서 몸이 작게 읽히는 몹(QA): 표 vis 를 줄여 화면 크기를 키운다(176 시간수문장 44: QA 11-30 '다른 수문장의 약 2/3' → ×1.18)
-VIS_SCALE = {'176': 0.85}
+VIS_SCALE = {'218': 1.08,  # R1451 문턱 관측거미: 낮고 넓은 거미 몸(칸 키 235)이 표 하한 250 아래 → 254
+             '176': 0.85}
 QA_PENDING = set()  # 아직 게임 화면 QA 전
 
 def main():
