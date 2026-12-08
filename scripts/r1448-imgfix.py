@@ -180,7 +180,7 @@ def pop(c, gamma=.82, sharp=110, rim=.55, rimcol=(226, 220, 206), rw=3, ink=0, s
     out = Image.composite(Image.new('RGB', c.size, rimcol), rgb, edge); out.putalpha(a)
     if ink:
         ring = ImageChops.subtract(a.point(lambda v: 255 if v > 90 else 0).filter(ImageFilter.MaxFilter(2 * ink + 1)), a.point(lambda v: 255 if v > 90 else 0)).filter(ImageFilter.GaussianBlur(.8)).point(lambda v: int(v * .85))
-        under = Image.new('RGBA', c.size, (14, 13, 18, 0)); under.putalpha(ring); under.alpha_composite(out); out = under
+        under = Image.new('RGBA', c.size, (14, 13, 18, 0)); under.putalpha(ring); under.alpha_composite(out); out = ImageChops.offset(under, 0, -ink)  # 먹선만큼 발 줄이 내려가지 않게 위로
     return out
 def hue_tint(c, test, col, k=.7):
     """test(r,g,b,h,s,v)→bool 인 픽셀을 명도는 남기고 col 색으로."""
