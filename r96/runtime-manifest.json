@@ -21048,6 +21048,86 @@
       "sha256": "c52a31535f2ab3f5a2c6d96d65e5f3991001586a315e2027a17a88fa1242f8b8"
     },
     {
+      "path": "assets/r1394/23-revived-buckler-comrade/atk_down6.webp",
+      "bytes": 178676,
+      "sha256": "9b98bc6f6775fb822395f90a93e2b86265b68b3a46d2d466a91662d114a6dd07"
+    },
+    {
+      "path": "assets/r1394/23-revived-buckler-comrade/atk_side6.webp",
+      "bytes": 191246,
+      "sha256": "ec38a43247f1b8379aa27da5b31687e934fa4bf049de5f2d0087fb8b98ed40db"
+    },
+    {
+      "path": "assets/r1394/23-revived-buckler-comrade/atk_up6.webp",
+      "bytes": 170978,
+      "sha256": "25d44353d945a976868f00787f365cb5068a6125f0cd713943ff8499eb5847b6"
+    },
+    {
+      "path": "assets/r1394/23-revived-buckler-comrade/hit_side3.webp",
+      "bytes": 108948,
+      "sha256": "b75c2f6edb505aac783b182ba27ee8f92f8c251e7a8d5d33e08ab7b195e9ccf0"
+    },
+    {
+      "path": "assets/r1394/23-revived-buckler-comrade/idle_side4.webp",
+      "bytes": 109122,
+      "sha256": "58b703fd06757fed47398d5787509b96a7bbbecb203f23ea3e953788d0055fd0"
+    },
+    {
+      "path": "assets/r1394/23-revived-buckler-comrade/walk_down4.webp",
+      "bytes": 108694,
+      "sha256": "a67549938b87bbdeff8ec6ae8dda54e9addb7a4c141788e44ff0ee4994a5b71c"
+    },
+    {
+      "path": "assets/r1394/23-revived-buckler-comrade/walk_side6.webp",
+      "bytes": 172232,
+      "sha256": "970627cc2c22ba2eb867a438eacfd4e1738a1408115d6cded04e954e54a78ed8"
+    },
+    {
+      "path": "assets/r1394/23-revived-buckler-comrade/walk_up4.webp",
+      "bytes": 100118,
+      "sha256": "01b325100a02c88a6720c5fe6a1c1a80d32289755e37fb8fce89dd9219250989"
+    },
+    {
+      "path": "assets/r1394/24-insomnia-faceless-patient/atk_down6.webp",
+      "bytes": 156922,
+      "sha256": "136e105d5e80193b8a4cdb40ce279b31fc1872a06b77cb542b25ff298dfd38a9"
+    },
+    {
+      "path": "assets/r1394/24-insomnia-faceless-patient/atk_side6.webp",
+      "bytes": 166232,
+      "sha256": "feb5a86775a0cb7b063163b6ebe66d579b464a6fa10b2f2221aebbdfe72e20a8"
+    },
+    {
+      "path": "assets/r1394/24-insomnia-faceless-patient/atk_up6.webp",
+      "bytes": 138370,
+      "sha256": "70eb279786cf73c2fbe3c87f9d2bb8451d94c5c42bfb73f381ea28a54e5a63d7"
+    },
+    {
+      "path": "assets/r1394/24-insomnia-faceless-patient/hit_side3.webp",
+      "bytes": 73046,
+      "sha256": "cb5707087d244166076011765b2cd305b7de41b9838b2c863ea07d086bf2601c"
+    },
+    {
+      "path": "assets/r1394/24-insomnia-faceless-patient/idle_side4.webp",
+      "bytes": 101424,
+      "sha256": "8040148ae2e921297da6ebace36f635025ab6be114aa582787ccb57f037727f9"
+    },
+    {
+      "path": "assets/r1394/24-insomnia-faceless-patient/walk_down4.webp",
+      "bytes": 94360,
+      "sha256": "830b159d11934f17a72410d8a23303974828e23c54a6880fe827850b3f56b8fc"
+    },
+    {
+      "path": "assets/r1394/24-insomnia-faceless-patient/walk_side6.webp",
+      "bytes": 148534,
+      "sha256": "6c9be7c9b123b35b4e5d98887c3acc9013b541194f899450fb6fcce18a3a224a"
+    },
+    {
+      "path": "assets/r1394/24-insomnia-faceless-patient/walk_up4.webp",
+      "bytes": 96264,
+      "sha256": "b90c9f0c5d2a1e29407c5a353c04cd9fac7cc1e74d1a3f179ba881930d1876c0"
+    },
+    {
       "path": "assets/r1395/001-violet-sword-pursuer-angel/atk_down6.webp",
       "bytes": 249982,
       "sha256": "8948c8d8cc9e7450e6d76fcdbfdcf2a8e94b184fe816f75e6fea232bdb128cb8"
@@ -70569,8 +70649,8 @@
     },
     {
       "path": "samong-art-r1394-data.js",
-      "bytes": 19775,
-      "sha256": "832bc93151b0b3067827d49857776a2f3c5d26528a341656de9637599199ba45"
+      "bytes": 21891,
+      "sha256": "b420a9485b5c68e6a5ba78f60115f549d4a867bbdf21b168a6165312c643abbf"
     },
     {
       "path": "samong-doll-r193.js",
@@ -71408,8 +71488,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 14281,
-  "totalBytes": 1971361550,
+  "fileCount": 14297,
+  "totalBytes": 1973478832,
   "webHTMLSha256": "c2ee5c71118e4ba08c93b7efbd1d9f46b83a2db3a60623c990ca23c705cf4b8f",
   "largest": [
     {
