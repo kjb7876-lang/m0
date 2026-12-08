@@ -310,7 +310,12 @@ def helm_glint(im, col=(204, 226, 250)):
     return im
 FIX.update({('18', k): (lambda im: helm_glint(rim2(rust_rope(tidy(im)), w=3, amt=.65, gamma=1.3))) for k in NEED})  # 04 이끼 바닥보다 어둡게 + 녹슨 밧줄(3차)
 FIX.update({('20', k): (lambda im: ink_out(cool_shade(tidy(im), k=.5), w=5, amt=.9)) for k in NEED})  # 06
-FIX.update({('21', k): (lambda im: rim2(tidy(im), w=1, amt=.3, gamma=1.45, sharp=220)) for k in NEED})  # 07 R1448 QA: 은백색으로 바램 → 테 옅게·몸 어둡게(강철색)·선명
+def keep_amber(im, out):
+    """R1448 07: 선명·감마가 호박색 눈을 노랗게 밀지 않게, 손질본의 밝은 호박색 점은 그대로 되돌린다."""
+    r, g, b, a = im.split(); m = ImageChops.multiply(r.point(lambda v: 255 if v > 200 else 0), ImageChops.subtract(r, b).point(lambda v: 255 if v > 100 else 0)).filter(ImageFilter.GaussianBlur(1))
+    return Image.composite(im, out, m)
+def hound21(im): t = tidy(im); return keep_amber(t, rim2(t, w=1, amt=.3, gamma=1.45, sharp=220))
+FIX.update({('21', k): hound21 for k in NEED})  # 07 R1448 QA: 은백색으로 바램 → 테 옅게·몸 어둡게(강철색)·선명
 FIX.update({('22', k): (lambda im: tidy(im, lift=12)) for k in NEED})  # 08 부유형: 조각 지우고, 내지르기 칸이 12px 넘게 뜨면 12px 뜬 자리로  # 13 QA 8.62: 아래 걷기 0·2칸 내딛는 돌발 0.7배(든 발)
 
 FIX.update({('23', k): tidy for k in NEED})  # R1445c 09 방패동료(QA 8.81)
