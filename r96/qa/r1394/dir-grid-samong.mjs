@@ -11,6 +11,8 @@ const {p}=await boot(b,{vp:{width:1280,height:720},init:{'storyworld.r619.videop
 await p.evaluate(async z=>{await window.__STORYWORLD_SAMONG_R103__.goZone(z);},z);await p.waitForFunction(()=>!loading,null,{timeout:150000});await skip(p);
 if(process.env.CENTER)await p.evaluate(()=>{window.__CENTER=1;});
 await p.waitForFunction(id=>room.enemies.some(q=>String(q.id).startsWith("sm103:")&&String(q.name).includes(id)),id,{timeout:40000}).catch(()=>{});
+// R1445: 착지 문지기처럼 드물게 나오는 몹은 RENAME=1 이면 그 구역 사몽 몹 하나에 이름만 붙여 그림 고르기 길(이름 키)을 탄다
+if(process.env.RENAME)await p.evaluate(id=>{if(room.enemies.some(q=>String(q.id).startsWith('sm103:')&&String(q.name).includes(id)))return;const q=room.enemies.find(q=>String(q.id).startsWith('sm103:')&&q.hp>0);if(q)q.name=id;},id);
 await p.addStyleTag({content:'body>*:not(canvas):not(#game):not(.game){visibility:hidden!important} canvas{visibility:visible!important}'}).catch(()=>{});
 const ok=await p.evaluate(id=>{const e=room.enemies.find(q=>String(q.id).startsWith('sm103:')&&String(q.name).includes(id));if(!e)return 'no enemy';for(const q of room.enemies)if(q!==e)q.hp=0;room.enemies.splice(0,room.enemies.length,e);
  player.hp=player.maxHp=1e9;player.invincible=1e9;player.visible=false;e.hp=e.maxHp=1e8;e.engaged=true;e.spawnState='active';try{e.hideName=true;e.nameplate=false;}catch(_){}
