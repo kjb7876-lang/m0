@@ -45,10 +45,9 @@ const TABLE={
  // R1428c(12-07): 호텔 화염기사(ep1b07 중간보스) — HF 머리·몸 따로 메시(QA 7.83) + Dots 변경21 리깅, 3D QA 7.07. 옛 Dots 3D r1330:flameKnight 는 SUPERSEDE.
  flameKnight:['assets/r1428/mb-ep1b07-flame-knight.glb',/(?!)/,'호텔 화염기사',true],
  // R1443(12-07): Dots SW-SAMONG-BOSS3D·SW-STORY-BOSS3D 2차(Dots 리깅·6동작, move→walk·skill→cast 이름만 바꿈) 중 QA 7분야 7.0 넘은 5종 — 사용자 12-07 "7점대 이상이면 적용".
- //  첫 동료의 악마잔영(dist04 중간보스, 7.14) · 소환진 검은기둥(dist06 중간보스, 7.07) · 무의 기억포식자(ep1a07 중간보스, 7.21) · 사몽 적 지휘 개체(S06-3, 7.21) · 사몽 적 지휘 기체(S06-18 r2, 7.14).
+ //  첫 동료의 악마잔영(dist04 중간보스, 7.14) · 소환진 검은기둥(dist06 중간보스, 7.07) (무의 기억포식자 7.21 은 지금 스토리 지역이 없고 Pages 용량 때문에 뺌) · 사몽 적 지휘 개체(S06-3, 7.21) · 사몽 적 지휘 기체(S06-18 r2, 7.14).
  firstComradeShade:['assets/r1443/mb-dist04-first-comrade-shade.glb',/(?!)/,'첫 동료의 악마잔영',true],
  blackPillar:['assets/r1443/mb-dist06-black-pillar.glb',/(?!)/,'소환진 검은기둥',true],
- voidDevourer:['assets/r1443/mb-ep1a07-void-devourer.glb',/(?!)/,'무의 기억포식자',true],
  enemyCommandEntity:['assets/r1443/s06-03-enemy-command-entity.glb',/(?!)/,'적 지휘 개체',true],
  enemyCommandCraft:['assets/r1443/s06-18-enemy-command-craft.glb',/(?!)/,'적 지휘 기체',true],
  // R1431b(12-07): Dots 탑 보스 3D(SW-TOWER02 B02·B03·B05·B09·B11·B12·B22, GLB 원본 그대로) — **무한의 탑 보스방에서만**(TOWER_ONLY). 원래 지역은 2D 그대로. 클립 idle·move·attack·skill·hit·death(걷기 = move).
@@ -80,7 +79,7 @@ const TOWER_ONLY=new Set(['twB02','twB03','twB05','twB09','twB11','twB12','twB22
 const KINDS={};for(const [id,[glb,test,name,boss]] of Object.entries(TABLE))KINDS[id]={glb,test,name,boss:!!boss};
 // 맘몬은 인간형 0페이즈만 3D(Dots: 후속 형태 미제작) — 2D 몸 그림이 악마형·후속 형태 경로면 그 프레임은 2D 그대로.
 // 크기 재기용 2D 몸 그림 경로(종류 판정에는 쓰지 않음 — 같은 그림을 쓰는 다른 몹이 3D 로 바뀌지 않게). 헤드리스 실측 경로(R1330 _probe).
-const SIZE={computeCore:/022-bio-bootloader-core|mb-ep1b09/,fallenKnight:/029-fallen-angel-knight|l301-boss/,greatGatekeeper02:/033-great-gatekeeper-02|kair-great-02|great-02-/,hanLian:/c103-mid/,baekion:/c103-boss|24-heretic-pastor-baekion/,cultLeader:/c104-boss|25-pride-cyborg-hierarch/,execCore:/c106-mid|22-machine-trial-executor-core/,networkChorus:/c102-boss|08-network-chorus/,violetAngel:/001-violet-sword-pursuer-angel|mb-dist01/,restHarvester:/031-overwork-rest-harvester|mb-kair04/,greatGatekeeper04:/034-great-gatekeeper-04|kair-great-04/,greatGatekeeper05:/035-great-gatekeeper-05|kair-great-05/,oblivionGravekeeper:/036-oblivion-gravekeeper|mb-kair09/,ledgerAuditor:/042-vacancy-ledger-night-auditor|mb-murder02/,blueExecutor:/044-blue-executor|blue-executor/,gate72:/004-echo-of-pride-gate72|mb-ep1b01/,flameKnight:/018-hotel-flame-knight|mb-ep1b07/,firstComradeShade:/mb-dist04/,blackPillar:/mb-dist06|pillar-idle6/,voidDevourer:/mb-ep1a07/,enemyCommandEntity:/c104-mid/,enemyCommandCraft:/u206-mid/};
+const SIZE={computeCore:/022-bio-bootloader-core|mb-ep1b09/,fallenKnight:/029-fallen-angel-knight|l301-boss/,greatGatekeeper02:/033-great-gatekeeper-02|kair-great-02|great-02-/,hanLian:/c103-mid/,baekion:/c103-boss|24-heretic-pastor-baekion/,cultLeader:/c104-boss|25-pride-cyborg-hierarch/,execCore:/c106-mid|22-machine-trial-executor-core/,networkChorus:/c102-boss|08-network-chorus/,violetAngel:/001-violet-sword-pursuer-angel|mb-dist01/,restHarvester:/031-overwork-rest-harvester|mb-kair04/,greatGatekeeper04:/034-great-gatekeeper-04|kair-great-04/,greatGatekeeper05:/035-great-gatekeeper-05|kair-great-05/,oblivionGravekeeper:/036-oblivion-gravekeeper|mb-kair09/,ledgerAuditor:/042-vacancy-ledger-night-auditor|mb-murder02/,blueExecutor:/044-blue-executor|blue-executor/,gate72:/004-echo-of-pride-gate72|mb-ep1b01/,flameKnight:/018-hotel-flame-knight|mb-ep1b07/,firstComradeShade:/mb-dist04/,blackPillar:/mb-dist06|pillar-idle6/,enemyCommandEntity:/c104-mid/,enemyCommandCraft:/u206-mid/};
 // 모습 맞추기: 그 프레임에 실제로 그려지는 2D 몸 그림이 3D 모델과 같은 모습일 때만 3D 로 바꾼다(e.phase 는 12초마다 도는 공격 패턴 단계라 모습과 다름 — R463).
 //  · 분노의 귀: HF 입력 = 검은 갑주·왕관 모습(wrath_human 그림). R463 이 7대죄 보스를 0단계 청소부 모습으로 묶어 두므로 지금은 2D 그대로(그 묶음을 끄면 갑주 모습 프레임만 3D).
 //  · 나태 남자: 인간형 0단계(등짐 남자, sloth_man_phase0 그림)만(Dots SW-R1354B 인계: 껍데기·악마에는 같은 파일 금지). 지금 게임은 R380 왕좌 덩어리 시트를 그려서 2D 그대로.
