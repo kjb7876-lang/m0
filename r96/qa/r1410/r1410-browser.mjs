@@ -5,7 +5,7 @@
 import {chromium,URL as BASE} from '../r444/lib.mjs';
 let fail=0;const ok=(c,m)=>{console.log((c?'ok  ':'FAIL')+' '+m);if(!c)fail++;};
 const API='__STORYWORLD_MOB3D_R1410__';
-const CASES=[['kair06','대수문장 02','greatGatekeeper02'],['ep1b09','생체부트로더 연산핵','computeCore'],['last301','타락천사 기사','fallenKnight'],['cult03','이단의목사 한리안','hanLian'],['cult02','네트워크 합창체','networkChorus'],['cult03','이단의목사 백이온','baekion'],['cult04','교만의 사이보그 교주','cultLeader'],['cult06','기계재판 집행핵','execCore'],['dist01','보라검천사','violetAngel'],['kair04','휴식 수확관 · 과로의 수문장','restHarvester'],['kair07','대수문장 04','greatGatekeeper04'],['kair08','대수문장 05','greatGatekeeper05'],['kair09','망각 묘지기 · 삭제된 선택','oblivionGravekeeper'],['murder02','공실장부 당직감사','ledgerAuditor'],['murder03','파란불','blueExecutor'],['ep1b01','교만의 잔향 · 제72문','gate72'],['ep1b07','호텔 화염기사','flameKnight']];
+const CASES=[['dist04','첫 동료의 악마잔영','firstComradeShade'],['dist06','소환진 검은기둥','blackPillar'],['sz115-S06-3','적 지휘 개체','enemyCommandEntity'],['sz115-S06-18','적 지휘 기체','enemyCommandCraft'],['kair06','대수문장 02','greatGatekeeper02'],['ep1b09','생체부트로더 연산핵','computeCore'],['last301','타락천사 기사','fallenKnight'],['cult03','이단의목사 한리안','hanLian'],['cult02','네트워크 합창체','networkChorus'],['cult03','이단의목사 백이온','baekion'],['cult04','교만의 사이보그 교주','cultLeader'],['cult06','기계재판 집행핵','execCore'],['dist01','보라검천사','violetAngel'],['kair04','휴식 수확관 · 과로의 수문장','restHarvester'],['kair07','대수문장 04','greatGatekeeper04'],['kair08','대수문장 05','greatGatekeeper05'],['kair09','망각 묘지기 · 삭제된 선택','oblivionGravekeeper'],['murder02','공실장부 당직감사','ledgerAuditor'],['murder03','파란불','blueExecutor'],['ep1b01','교만의 잔향 · 제72문','gate72'],['ep1b07','호텔 화염기사','flameKnight']];
 const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 for(const mode of (process.env.MODES||'on,off').split(',')){
  const errs=[];const ctx=await b.newContext({viewport:{width:960,height:540},deviceScaleFactor:1});
@@ -17,7 +17,9 @@ for(const mode of (process.env.MODES||'on,off').split(',')){
  const skip=()=>p.evaluate(()=>{for(let i=0;i<160&&storyScene;i++)advanceScene();if(modal)closePanel(true);});await skip();
  await p.evaluate(async()=>{await window.__STORYWORLD_CHEAT777__.activate('777');});await p.waitForFunction(()=>!loading,null,{timeout:90000});await skip();
  for(const [zone,name,kind] of CASES){
-  await p.evaluate(z=>{if(room?.id!==z)enterRegion(z,null,{layer:'STORY',restore:true});},zone);await p.waitForFunction(z=>!loading&&room?.id===z,zone,{timeout:150000});await skip();
+  // R1443: 사몽 구역(sz115-*)은 사몽 장 이동으로 들어간다(room.id 는 바탕 지역 id 라 이름으로 찾음).
+  await p.evaluate(async z=>{if(room?.id===z)return;if(z.startsWith('sz115')){const SM=__STORYWORLD_SAMONG_R103__,i=SM.episodes.findIndex(e=>e.key==='S-06');await SM.go(i,null,{zone:z});}else enterRegion(z,null,{layer:'STORY',restore:true});},zone);
+  if(zone.startsWith('sz115'))await p.waitForFunction(()=>!loading&&!!room?.samongR103,null,{timeout:150000}).then(()=>p.waitForTimeout(4000));else await p.waitForFunction(z=>!loading&&room?.id===z,zone,{timeout:150000});await skip();
   const id=await p.evaluate(([name,dx,dy])=>{player.hp=player.maxHp=1e6;for(const e of room.enemies)e.damage=0;
    const s=room.enemies.find(e=>e.hp>0&&String(e.name).replace(/^중간보스 · /,'')===name);if(!s)return null;
    s.hp=s.maxHp=1e7;s.speed=0;if('spawnState'in s)s.spawnState='active';s.visible=true;s.x=player.x+dx;s.y=player.y+dy;s.homeX=s.x;s.homeY=s.y;s.nav=[];
