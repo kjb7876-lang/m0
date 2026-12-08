@@ -31,7 +31,7 @@ def measure(path,n,cell):
     if os.path.exists(p):
         a=Image.open(p).convert('RGBA').getchannel('A').point(lambda v:255 if v>24 else 0);out=[]
         for f in range(n):
-            c=a.crop((f*cell,0,(f+1)*cell,cell));rows=[v*cell/255 for v in c.resize((1,cell),Image.BOX).get_flattened_data()];m=max(rows)
+            c=a.crop((f*cell,0,(f+1)*cell,cell));rows=[v*cell/255 for v in col(c.resize((1,cell),Image.BOX))];m=max(rows)
             if m<2:out.append(None);continue
             ys=[y for y,v in enumerate(rows) if v>=m*.12];bb=c.getbbox();out.append({'h':ys[-1]-ys[0]+1,'a':sum(rows),'w':bb[2]-bb[0]})
     _C[key]=out;return out
@@ -87,6 +87,10 @@ def frames(T):
             if not S:continue
             out.setdefault(key,{})[k]=[m.get(i) for i in range(max(m)+1)]
     return out
+def col(im):
+    # Pillow 11(CI 고정 11.3)·12 모두: 한 줄 그림의 값 목록(12 는 getdata 대신 get_flattened_data 권장)
+    f=getattr(im,'get_flattened_data',None)
+    return list(f() if f else im.getdata())
 def build():
     T=table(False);OUTK={};rep=[]
     for key in sorted(T):
