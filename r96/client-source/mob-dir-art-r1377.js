@@ -67,9 +67,14 @@ function nameIdx(D){const ks=Object.keys(D);if(NIDX&&NN===ks.length)return NIDX;
  for(const k of ks){const v=D[k],at=k.indexOf('@');if(at<=0||!v||!v.full||v.own)continue;/* R1395m own: 제 엔진 id 에만(이름 맞춤으로 번지지 않음) */const g=String(v.game||'').trim().replace(/\s+\d+$/,'')/* R1418: 표 이름 끝 번호('기계화 망각거미 1')는 떼고 맞춘다 — 무한생존은 같은 몹을 다른 엔진 id 로 낸다 */;if(g.length<2)continue;const z=k.slice(at+1);let L=NIDX.get(z);if(!L)NIDX.set(z,L=[]);L.push([g,v]);}
  for(const L of NIDX.values())L.sort((a,b)=>b[0].length-a[0].length);return NIDX;}
 function byName(D,z,nm){const L=z&&nm?nameIdx(D).get(z):null;if(!L)return null;for(const [g,v] of L)if(nm.includes(g))return v;return null;}
+/* R1452 이름 다른 몹 막기: game 줄기 없는 지역 id 표('<id>@<지역>')가 같은 엔진 id 를 빌린 다른 이름 몹(R74 순찰 유리 망령·태엽 수집자, 소독등 타락천사,
+   기계화 감옥 공명기사, 검은 소환 기둥)에도 붙어 남의 그림이 나왔다(사용자 12-09) → 줄기(중간보스·/기계화/번호·증원·우두머리·추격대·짙은 형상 뗌)가 서로 안 겹치면 그 표를 쓰지 않는다.
+   R74 순찰 몹도 같은 규칙(재 나방·뿌리 추적자 순찰은 제 이름 새 그림 유지, 유리 망령·태엽 수집자는 제 이름 R248/R410 그림). */
+const core1452=s=>String(s||'').replace(/^(중간보스|출현 둥지|지역 수호자)\s*·\s*/,'').replace(/\s*·\s*짙은 형상$/,'').replace(/^기계화\s+/,'').replace(/(\s+(\d+|증원|후속 증원|우두머리|추격대))+$/,'').trim();
+function foreign1452(R,e,nm){if(R.game||!R.name)return false;const a=core1452(nm),b=core1452(R.name);return a.length>=2&&b.length>=2&&!a.includes(b)&&!b.includes(a);}
 function entry(e){if(!prefs.on||!e||!(e.hp>0)||e.persona||e.disabled)return null;const D=DATA(),n=smName(e);if(n&&D['@samong:'+n])return D['@samong:'+n];const id=String(e.nativeId||''),z=typeof room!=='undefined'&&room?.id?String(room.id):'',nm=String(e.name||'');
  /* R1392 교단: 같은 엔진 id 를 다른 몹(기계화 복종 봉인구·자비 교정관·태엽 수집자·설원 아래의 기계 다리 등)이 같이 쓴다 → 표 game(게임 이름 줄기)이 이름에 있을 때만 */
- const fit=R=>R&&!(R.game&&!nm.includes(R.game))?R:null;
+ const fit=R=>R&&!(R.game&&!nm.includes(R.game))&&!foreign1452(R,e,nm)?R:null;
  const Z=z?D[id+'@'+z]:null;if(Z)return fit(Z)||byName(D,z,nm);/* 지역 표가 다른 몹 것이면 지역 없는 옛 id 표로 내려가지 않는다(R1392 ③) */return byName(D,z,nm)||fit(D[id])||null;}
 function img(p){try{const r=typeof readyImage==='function'?readyImage(p):null;if(r&&r.ready!==false&&r.image)return r.image;}catch(_){}
  try{if(typeof addImage==='function')addImage(p,'R1377 방향 그림');}catch(_){}return null;}
