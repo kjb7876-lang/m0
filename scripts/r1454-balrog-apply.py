@@ -25,6 +25,7 @@ REL = 'assets/r1454/balrog'
 # 12-09 13:47Z 사용자가 약점 3장(옆 걷기·위 공격 전부 등·아래 공격 앞모습)을 다시 뽑아 올림 → r2 원본엔 ④⑤ 손질이 필요 없다(첫 판은 원본 폴더 r1/)
 GHOST = ()          # 첫 판 옆 걷기: (3, 4)
 REBUILD_UP = False  # 첫 판 위 공격: True
+GREY_LEG, LEG_DARK = 1500, .45  # R1454b 원본 칸 기준 회색 다리 덩어리 최소 크기(px)·어둡게 배율
 
 def key_green(im):
     a = np.asarray(im.convert('RGB')).astype(np.float32); r, g, b = a[..., 0], a[..., 1], a[..., 2]
@@ -114,6 +115,17 @@ def load(src, sk, n, log):
                 big = int(np.argmax(sizes)); g = lab == big
                 g = np.asarray(Image.fromarray((g * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(21))) > 0
                 c[..., 3][g] = 0; log[sk][f'ghost_px_{i}'] = int(g.sum())
+    if sk == 'walk_side':  # R1454b ⑧ 뒷다리 회색: 사용자 3판(12-09 14:22Z)도 지나가는 다리를 회색·반쯤 비친 색으로 그림 → 지우지 않고 몸 색(어둡게·불투명)으로 칠한다
+        for i, c in enumerate(cells):
+            f = c.astype(np.float32); L = lum(f); sat = f[..., :3].max(-1) - f[..., :3].min(-1); H = c.shape[0]
+            m = (L > 45) & (L < 150) & (sat < 48) & (c[..., 3] > 40); m[:int(H * .55)] = False
+            lab, sizes, boxes = comps(m)
+            for j, sz in enumerate(sizes):
+                if j == 0 or sz < GREY_LEG: continue
+                g = lab == j; v = f[g]
+                v[:, :3] = v[:, :3] * LEG_DARK + np.array([8, 2, 0], np.float32)  # 몸 바탕 검붉은 색
+                v[:, 3] = 255; c[g] = np.clip(v, 0, 255).astype(np.uint8)
+                log[sk][f'grey_leg_px_{i}'] = log[sk].get(f'grey_leg_px_{i}', 0) + int(sz)
     keep = .002 if sk == 'death_side' else .01
     return [clean_cell(c, keep) for c in cells]
 

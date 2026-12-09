@@ -29299,8 +29299,8 @@
     },
     {
       "path": "assets/r1454/balrog/walk_side6.webp",
-      "bytes": 418098,
-      "sha256": "eb7904bbd6caab3e93d0f73f63d44cf2dfa17fc7adb7eb93741ffb945f15610e"
+      "bytes": 435498,
+      "sha256": "05c8bf3192fdaecf124993129b3edafd3f5cfdca63c55995f5a21698db316a6f"
     },
     {
       "path": "assets/r1454/balrog/walk_up4.webp",
@@ -74314,7 +74314,7 @@
     }
   ],
   "fileCount": 14862,
-  "totalBytes": 2053288198,
+  "totalBytes": 2053305598,
   "webHTMLSha256": "b3e142fe4942bde986b07832c4f2bf966d3d056217d6982ea00fc87e3ff89331",
   "largest": [
     {

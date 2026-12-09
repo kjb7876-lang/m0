@@ -3,6 +3,7 @@
  ① 9장 크기 n×512, 귀퉁이 투명 ② 초록 번짐: 불투명 점 중 초록이 r·b 보다 30 넘게 큰 점 0.2% 미만(배경 #00FF00 빼기 확인)
  ③ 발 줄: 칸마다 넓은 줄 기준 몸 아래 끝 488±12(공격 ±20 — 땅 치는 불꽃, 죽음 4~5칸 재 더미 ±24) ④ 크기 일관: 시트 평소 자세 몸 키가 모든 시트 중앙값의 ±7%
  ⑤ 옆 걷기 3·4칸 세 번째 다리(옅은 회색 덩어리) 없음: 왼쪽 아래 옅은 회색 점이 0·1칸 평균의 2배 미만
+ ⑤b(R1454b) 옆 걷기 모든 칸: 아래 45% 의 회색 반투명 뒷다리 덩어리(가장 큰 연결 덩어리) 600px 미만 — 8.55 심사 '회색 잔상 다리'
  ⑥ Gemini 반짝이: 마지막 칸 오른쪽 아래에 반투명 흰 점(밝기 150+, 채도 60-, 알파 40~235) 25점 미만 ⑦ 칸 좌우 끝 2px 에 불투명 점 없음(이웃 칸 조각)
 """
 import os, sys, statistics
@@ -42,6 +43,20 @@ for sk, k in NEED.items():
             c = im.crop((i * C, int(C * .6), i * C + C // 2, C)); return sum(1 for (r, g, b, al) in c.getdata() if al > 100 and 45 < .3 * r + .59 * g + .11 * b < 150 and max(r, g, b) - min(r, g, b) < 48)
         base = (pale(0) + pale(1)) / 2
         for i in (3, 4): ok(pale(i) < base * 2 + 50, f'⑤ 옆 걷기 {i}칸 세 번째 다리 {pale(i)} (0·1칸 {base:.0f})')
+        def grey_leg(i):  # R1454b: 뒷다리가 초록에 섞여 회색 반투명으로 남은 덩어리(아래 45%) 중 가장 큰 것
+            y0 = int(C * .55); c = im.crop((i * C, y0, i * C + C, C)); W, Hh = c.size; px = list(c.getdata())
+            m = [al > 40 and 45 < .3 * r + .59 * g + .11 * b < 150 and max(r, g, b) - min(r, g, b) < 48 for (r, g, b, al) in px]
+            seen = bytearray(len(m)); best = 0
+            for s0 in range(len(m)):
+                if not m[s0] or seen[s0]: continue
+                st = [s0]; seen[s0] = 1; n = 0
+                while st:
+                    q = st.pop(); n += 1; y, x = divmod(q, W)
+                    for nq in ((q - 1) if x > 0 else -1, (q + 1) if x < W - 1 else -1, q - W, q + W):
+                        if 0 <= nq < len(m) and m[nq] and not seen[nq]: seen[nq] = 1; st.append(nq)
+                best = max(best, n)
+            return best
+        for i in range(k): g = grey_leg(i); ok(g < 600, f'⑤b 옆 걷기 {i}칸 회색 반투명 뒷다리 덩어리 {g}px')
 if H:
     med = statistics.median(H.values())
     for sk, h in H.items(): ok(abs(h / med - 1) <= .07, f'④ 몸 키 {sk} {h} (중앙값 {med})')
