@@ -14139,7 +14139,6 @@
     "assets/r1450/kair06-time-gatekeeper-17.glb",
     "assets/r1450/kair06-time-gatekeeper-18.glb",
     "assets/r1450/kair07-upper-gatekeeper-53.glb",
-    "assets/r1450/kair07-time-gatekeeper-20.glb",
     "assets/r1450/kair08-upper-gatekeeper-55.glb"
   ],
   "mediaPaths": [
@@ -15215,5 +15214,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "a0f02c37a2b8654bfe62d33589af76d6846fd4c0ca0a9260df7e161f01a6fb06"
+  "runtimeManifestSHA256": "74ddce47f1115bfc465aea1a3f0fa9ac108e5092ce89b8a5f3e3975b1690085d"
 }
