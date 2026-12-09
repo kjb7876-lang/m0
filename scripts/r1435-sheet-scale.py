@@ -17,7 +17,7 @@ import json,os,subprocess,sys,math,statistics
 from PIL import Image
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));CS=os.path.join(ROOT,'r96','client-source');RT=os.path.join(ROOT,'r96','runtime-text')
 OUT=os.path.join(CS,'mob-uniform-r1435-data.js')
-DATA=['mob-dir-art-r1377-data.js','samong-art-r1394-data.js','mob-2d-r1395-data.js','mob-2d-r1392-data.js']
+DATA=['mob-dir-art-r1377-data.js','samong-art-r1394-data.js','mob-2d-r1395-data.js','mob-2d-r1392-data.js','mob-2d-r1452-data.js']
 KMIN,KMAX,KEPS=.84,1.19,.03
 def table(with_k):
     js="const fs=require('fs'),vm=require('vm');const w={};const c={window:w};vm.createContext(c);for(const f of JSON.parse(process.argv[1]))vm.runInContext(fs.readFileSync(f,'utf8'),c);process.stdout.write(JSON.stringify(w.__STORYWORLD_MOB_DIR_ART_R1377_DATA__.enemies));"
