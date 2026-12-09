@@ -1,0 +1,41 @@
+// R1452 첫 묶음 CPU 검사: Dots SW-2D-R1452 전용 2D 그림(사용자 2026-12-09 "각 이름과 서사에 맞게 … 2d모든모션완성개선적용", "8.7미달로 미적용인부분도 같이").
+//  06 검은기둥 주문사(dist05·dist06, 207 미달 재설계) · 07 유리 망령(현대 지역 순찰 20여 곳) · 08 태엽 수집자(기계 지역 15여 곳) · 20 폭격기억 사이보그 사냥개(사몽, 07 미달 재설계).
+//  ① 실제 표(mob-dir-art-r1377-data·R1394·R1395·R1392·R1452)를 다 읽은 채, 그 이름 몹이 어느 지역·어느 엔진 id 로 나오든 R1452 새 그림을 받는다(줄기 변형·중간보스·R74 순찰 포함).
+//  ② 이름만 비슷한 다른 몹·같은 엔진 id 를 쓰는 다른 몹은 받지 않는다(제 그림 그대로). ③ 표 모양: 6방향 필수 시트(+대기·피격)·발 줄 488·full·자산 파일이 있음.
+'use strict';const fs=require('fs'),path=require('path'),vm=require('vm');
+const R=path.join(__dirname,'../..');let n=0,fail=0;const ok=(c,m)=>{if(!c){fail++;console.log('FAIL',m);}else{n++;}};const rd=p=>fs.readFileSync(path.join(R,p),'utf8');
+const DATA=['client-source/mob-dir-art-r1377-data.js','client-source/mob-dir-art-r1377.js','client-source/samong-art-r1394-data.js','client-source/mob-2d-r1395-data.js','client-source/mob-2d-r1392-data.js','client-source/mob-2d-r1452-data.js'];
+function world(zone,samong){const ctx={Math,String,Number,Array,Object,JSON,Map,WeakMap,WeakSet,Set,isFinite,RegExp,Uint8ClampedArray,performance:{now:()=>0},setTimeout:f=>{f();return 1;},localStorage:{getItem:()=>null,setItem:()=>{}}};
+ ctx.window=ctx;vm.createContext(ctx);vm.runInContext(`var time=0,room={id:${JSON.stringify(zone)},enemies:[]},player={x:3,y:3},ctx={commands:[]};function drawEnemy(e){}function project(x,y){return {x,y};}function readyImage(){return null;}function addImage(){}`,ctx);
+ for(const f of DATA){if(!fs.existsSync(path.join(R,f))){ok(false,'파일 없음 '+f);continue;}vm.runInContext(rd(f),ctx);}return ctx;}
+const W={};const w=z=>W[z]||(W[z]=world(z));
+const mob=(nid,name,o={})=>({id:'z:'+nid+'#'+name,nativeId:nid,name,x:3,y:3,hp:100,maxHp:100,hitTimer:0,...o});
+const ent=(z,e)=>{const A=w(z).__STORYWORLD_MOB_DIR_ART_R1377__;return A&&A.entryOf?A.entryOf(e):null;};
+const r1452=(z,e)=>{const E=ent(z,e);return E&&E.r1452?E.r1452:null;};
+// ① 이름 몹은 어디서든 R1452 새 그림
+const CASES=[
+ ['06','dist05','dist05-m1','검은기둥 주문사'],['06','dist06','dist06-m1','검은기둥 주문사'],['06','dist06','dist06-m1','검은기둥 주문사 우두머리'],['06','dist05','dist05-m1','검은기둥 주문사 후속 증원'],
+ ['06','dist06','dist06-m1','중간보스 · 검은기둥 주문사'],['06','dist05','dist05-m1','검은기둥 주문사 추격대'],
+ ['07','ep1a10','a10-s1','유리 망령'],['07','ep1a10','a10-s1','유리 망령',{r74Monster:'glass'}],['07','ep1a11','a11-c1','유리 망령 우두머리'],['07','ep1b08','b08-h1','유리 망령'],
+ ['07','murder04','murder04-e2','유리 망령 우두머리'],['07','ep1a09','a09-v1','유리 망령'],['07','ep1a08','a08-c1','유리 망령',{r74Monster:'glass'}],
+ ['08','kair08','kair-guardian-25','태엽 수집자'],['08','kair02','kair-guardian-43','태엽 수집자',{r74Monster:'clock'}],['08','u201','u201-e2','태엽 수집자'],['08','u201','u201-e1','태엽 수집자 우두머리'],
+ ['08','ep1b09','b09-c1','태엽 수집자'],['08','cult04','c104-e1','태엽 수집자'],['08','u202','u202-e1','태엽 수집자 증원'],
+];
+for(const [num,z,nid,nm,o] of CASES)ok(r1452(z,mob(nid,nm,o))===num,`① ${z} ${nid} '${nm}' → R1452 ${num} 아님(${JSON.stringify(ent(z,mob(nid,nm,o))?.name)})`);
+ok(r1452('samong',mob('x','폭격기억 사이보그 사냥개',{id:'sm103:폭격기억 사이보그 사냥개'}))==='20','① 사몽 폭격기억 사이보그 사냥개 → R1452 20 아님');
+ok(r1452('samong',mob('x','중간보스 · 폭격기억 사이보그 사냥개 · 짙은 형상',{id:'sm103:x'}))==='20','① 사몽 정예 폭격기억 사냥개 → R1452 20 아님');
+// ② 다른 몹은 받지 않는다(같은 엔진 id·비슷한 이름)
+for(const [z,nid,nm,want] of [['kair08','kair-guardian-25','시간수문장 25','시간수문장'],['u201','u201-e2','전쟁기계사냥개','전쟁기계사냥개'],['ep1a10','a10-s1','부정의 잔영','부정의 잔영'],
+ ['dist06','dist06-c1','소환진 타락천사','소환진 타락천사'],['dist05','dist05-h1','소환진 순례악마','소환진 순례악마'],['ep1a08','a08-c1','격리실 감염 의료인','격리실 감염 의료인'],
+ ['dist05','dist05-h1','검은 소환 기둥',null],['ep1b07','b07-f1','분노의 사냥개',null],['ep1a11','a11-c1','유리창',null],['u201','u201-e3','수집자의 태엽',null]]){
+ const e=mob(nid,nm),E=ent(z,e);ok(!(E&&E.r1452),`② ${z} '${nm}' 이 R1452 ${E&&E.r1452} 그림을 받음`);
+ if(want)ok(E&&String(E.name||'').includes(want),`② ${z} '${nm}' 제 그림(${want}) 회귀: ${E&&E.name}`);}
+ok(!r1452('samong',mob('x','사냥개',{id:'sm103:사냥개'})),'② 사몽 다른 사냥개가 R1452 그림을 받음');
+// ③ 표 모양·자산
+const T=w('dist06').__STORYWORLD_MOB_DIR_ART_R1377_DATA__.enemies;const NEED={walk_side:6,walk_up:4,walk_down:4,atk_side:6,atk_up:6,atk_down:6,idle_side:4,hit_side:3};
+const KEYS={'06':'@name:검은기둥 주문사','07':'@name:유리 망령','08':'@name:태엽 수집자','20':'@samong:폭격기억 사이보그 사냥개'};
+for(const [num,k] of Object.entries(KEYS)){const E=T[k];ok(E&&E.r1452===num,`③ 표 ${k} 없음`);if(!E)continue;ok(E.full===1&&E.anyRef===1&&E.cell===512&&E.foot===488,`③ ${num} full·anyRef·칸 규격`);
+ ok(E.vis>=250,`③ ${num} vis ${E.vis} < 250`);
+ for(const [s,c] of Object.entries(NEED)){const S=E.sheets[s];ok(S&&S.n===c&&S.feet.length===c&&S.feet.every(v=>Math.abs(v-488)<=18),`③ ${num} ${s} 시트 칸·발 줄`);
+  ok(S&&/^assets\/r1452\//.test(S.path)&&!/guard|halo|aura|shield|veil|cloak|ring|shadow/i.test(S.path)&&fs.existsSync(path.join(R,'runtime-text',S.path)),`③ ${num} ${s} 자산 ${S&&S.path}`);}}
+console.log(fail?'FAIL':'PASS','R1452 첫 묶음 전용 2D 그림 표',n,'ok',fail,'fail');process.exit(fail?1:0);
