@@ -1033,6 +1033,8 @@ jobs:
         run: node r96/qa/r1442/r1442-cpu-check.cjs
       - name: R1452 mob name-mismatched new 2D art CPU check
         run: node r96/qa/r1452/r1452-cpu-check.cjs
+      - name: R1452 batch-1 Dots dedicated 2D art by mob name (black pillar spellcaster, glass wraith, clockwork scavenger, samong bomb-memory hound) CPU check
+        run: node r96/qa/r1452/r1452-art-check.cjs
       - name: R1444 samong temp-art mobs (R248 sheets / R1183 DU art) do not flash another mob's body before their sheet loads CPU check
         run: node r96/qa/r1444/r1444-cpu-check.cjs
       - name: R1429 held 2D command textures are bounded inside one region (byte budget + unseen lifetime; samong zone changes no longer pile up GPU textures) CPU check
