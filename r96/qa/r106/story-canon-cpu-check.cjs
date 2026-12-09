@@ -55,8 +55,10 @@ const ST=sctx.window.__STORYWORLD_SAMONG_TEXT_R103__;
 const SAMONG_SHA='dc0100ea6da3c4f3b879fea721f91537e0b96d1d51ba907fe605e30796604c8c',samongCanon=fs.readFileSync(R('story-source/hapil-canon-r448-samong-aspect.txt'));
 check('사몽 canon file hash is the 총집본',sha(samongCanon)===SAMONG_SHA,sha(samongCanon));
 const samongNorm=norm(samongCanon.toString('utf8').replace(/\r\n/g,'\n'));
+// R1457(2026-12-09): 사몽 서문·문턱·S-01 은 사용자 편집본 2판이 기준 — 그 세 구역 문단은 편집본 파일에서 찾는다.
+const userEdit2Norm=norm(fs.readFileSync(R('story-source/hapil-user-edit-20261209b.txt'),'utf8').replace(/\r\n/g,'\n'));const R1457_SECTIONS=new Set(['prelude','threshold','S-01']);
 check('사몽 text module built from the 총집본',ST?.sha256===SAMONG_SHA&&Object.keys(ST.sections).length===45,ST?.sha256+' '+Object.keys(ST?.sections||{}).length);
-const sbad=[];let scount=0;for(const[k,s]of Object.entries(ST.sections))for(const b of s.blocks)for(const p of b.paras){scount++;if(!samongNorm.includes(norm(p)))sbad.push(k+':'+p.slice(0,24));}
+const sbad=[];let scount=0;for(const[k,s]of Object.entries(ST.sections))for(const b of s.blocks)for(const p of b.paras){scount++;if(!(R1457_SECTIONS.has(k)?userEdit2Norm:samongNorm).includes(norm(p)))sbad.push(k+':'+p.slice(0,24));}
 // R114 문체수정본은 문단을 합쳐 984→631문단이 되었다(42구간 모두 채워짐).
 check('every 사몽 paragraph ('+scount+') is verbatim canon text',!sbad.length&&scount>600,sbad.slice(0,3).join(' | '));
 // anchors used by 사몽 cues and map records exist in the new text

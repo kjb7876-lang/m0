@@ -1017,6 +1017,8 @@ jobs:
         run: python3 r96/qa/r1448/r1448-sheet-check.py
       - name: R1451 S3 full sheets (5 mobs) + reworked 206/208 sheet check (PIL only)
         run: python3 r96/qa/r1451/r1451-sheet-check.py
+      - name: R1458 crimson path pursuer midboss Gemini sheets (green key, 9th back-walk sheet, back attack sword tip not cut, same body height) sheet check
+        run: python3 r96/qa/r1458/r1458-sheet-check.py
       - name: R1392 cult 2D redesign (Dots SW-2D-R1392 sheets keyed nativeId@cult0N + game-name stem, full=1, only that mob in its cult zone) CPU check
         run: node r96/qa/r1392/r1392-cpu-check.cjs
       - name: R1408 new 2D mob art in real play (chasing/attacking mobs learn a provisional size, same-zone game-name match across shared engine ids, unloaded art not cached) CPU check
@@ -1035,8 +1037,14 @@ jobs:
         run: node r96/qa/r1452/r1452-cpu-check.cjs
       - name: R1452 batch-1 Dots dedicated 2D art by mob name (black pillar spellcaster, glass wraith, clockwork scavenger, samong bomb-memory hound) CPU check
         run: node r96/qa/r1452/r1452-art-check.cjs
+      - name: R1454 Balrog boss new 2D sheets (user Gemini, 9 sheets incl. death) table and death hook CPU check
+        run: node r96/qa/r1454/r1454-cpu-check.cjs
+      - name: R1454 Balrog boss new 2D sheet image check (green key, watermark, feet, size)
+        run: python3 r96/qa/r1454/r1454-sheet-check.py
       - name: R1453 user story edit applied to canon, voice, captions, beats (CPU)
         run: node r96/qa/r1453/r1453-cpu-check.cjs
+      - name: R1457 user story edit 2 (samong prelude, threshold, S-01) applied to samong text with voice ids (CPU)
+        run: node r96/qa/r1457/r1457-cpu-check.cjs
       - name: R1444 samong temp-art mobs (R248 sheets / R1183 DU art) do not flash another mob's body before their sheet loads CPU check
         run: node r96/qa/r1444/r1444-cpu-check.cjs
       - name: R1429 held 2D command textures are bounded inside one region (byte budget + unseen lifetime; samong zone changes no longer pile up GPU textures) CPU check

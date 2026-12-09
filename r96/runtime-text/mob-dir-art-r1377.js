@@ -182,13 +182,16 @@ function place(e,s,D,c,S,f,sg,cmds,st0){let im=img(S.path);if(!im){stats.waiting
  for(let i=cmds.length-1;i>=st0;i--){const k=cmds[i];if(k!==c&&k?.kind==='image'&&k.r620Ghost&&k.owner?.kind==='enemy')cmds.splice(i,1);}
  c.points=[[x0,y0],[x0+sg*w,y0],[x0+sg*w,y0+w],[x0,y0+w]];c.image=im;c.sourcePath=ip;c.imageSize=[cell*S.n,cell];c.sourceRect=[f*cell,0,cell,cell];c.r1377=true;
  /* 뒤 단계(R1229 발록 크기 고정)가 이 칸을 몸으로 알아보고 한 배율로 맞추게 몸 키·발 자리를 남긴다 */c.r1377Vis=vis;c.r1377Foot=[cx,foot];c.r1435B=bk;c.r1435H=w;
- /* R1416: 죽음 연출(R462)이 이 칸을 그대로 쓰게 지금 그린 새 그림 칸을 남긴다(발 기준점·몸 키·좌우 포함) */try{keepLook(e,ip,[f*cell,0,cell,cell],[D.cx,fr>0&&fr<=cell?fr:D.foot],(S.vis||D.vis)/sk,vis,sg<0,c,cell);}catch(_){}
+ /* R1416: 죽음 연출(R462)이 이 칸을 그대로 쓰게 지금 그린 새 그림 칸을 남긴다(발 기준점·몸 키·좌우 포함) */try{keepLook(e,ip,[f*cell,0,cell,cell],[D.cx,fr>0&&fr<=cell?fr:D.foot],(S.vis||D.vis)/sk,vis,sg<0,c,cell,deathOf(D));}catch(_){}
  stats.swapped++;return true;}
 // R1416(사용자 2026-12-02 "몹들죽을때예전몹그림안나오게"): 몹마다 마지막으로 그린 새 그림 칸. R462 재 소멸이 이걸 먼저 쓴다(옛 엔진 그림·옛 Dots 죽음 시트 대신).
 const LOOKS=new Map();
-function keepLook(e,path,rect,pivot,vh,vis,flip,cmd,cell){if(!e||e.id==null)return;const z=typeof zoom==='number'&&zoom>0?zoom:1;let L=LOOKS.get(e.id);
+/* R1454(사용자 2026-12-09 발록 Gemini 죽음 6칸): 표에 death_side 시트가 있는 몹은 R462 재 소멸이 마지막 칸 대신 그 6칸을 쓰게 시트 정보를 남긴다 */
+function deathOf(D){const S=D&&D.sheets&&D.sheets.death_side;if(!S||!S.path||!(S.n>0))return null;try{img(S.path);}catch(_){}/* 죽기 전에 미리 읽어 둔다 */
+ return {path:S.path,n:S.n,cell:D.cell||512,cx:D.cx||256,foot:D.foot||488,feet:Array.isArray(S.feet)?S.feet.slice():null,vis:S.vis||D.vis};}
+function keepLook(e,path,rect,pivot,vh,vis,flip,cmd,cell,death){if(!e||e.id==null)return;const z=typeof zoom==='number'&&zoom>0?zoom:1;let L=LOOKS.get(e.id);
  if(!L){if(LOOKS.size>300){const it=LOOKS.keys();for(let i=0;i<60;i++)LOOKS.delete(it.next().value);}L={r1416:true,frame:{assetFrame:{}}};LOOKS.set(e.id,L);}
- const A=L.frame.assetFrame;A.sourceRect=rect;A.pivot=pivot;A.visibleHeight=vh;L.path=path;L.h=vis/z;L.flip=!!flip;L.name=e.name;L.nativeId=e.nativeId;L.id=e.id;L.t=T();L.cmd=cmd||null;L.cell=cell||0;L.z=z;}
+ const A=L.frame.assetFrame;A.sourceRect=rect;A.pivot=pivot;A.visibleHeight=vh;L.path=path;L.h=vis/z;L.flip=!!flip;L.name=e.name;L.nativeId=e.nativeId;L.id=e.id;L.t=T();L.cmd=cmd||null;L.cell=cell||0;L.z=z;L.death=death||null;}
 function lookOf(id){const L=LOOKS.get(id);/* 오래된 칸(3초 넘게 새 그림으로 안 그려짐 — 3D 로 바뀜 등)은 쓰지 않는다 */if(!L||!L.path||!(T()-L.t<=3))return null;
  /* R1418(외부 검수 "발록은 죽는 순간 작아짐"): 몸 키는 놓을 때 값이 아니라 그 프레임 마지막 그리기 명령 크기 — R1229 발록 크기 고정 등 뒤 단계가 칸을 키운다(헤드리스 244px→죽음 126px) */
  let h=L.h;try{const P=L.cmd&&L.cmd.points,vh=L.frame.assetFrame.visibleHeight;if(Array.isArray(P)&&P.length>=4&&L.cell>0&&vh>0&&String(L.cmd.sourcePath||'').includes(L.path)){const hc=Math.hypot(P[3][0]-P[0][0],P[3][1]-P[0][1]),v=hc*vh/L.cell/(L.z||1);if(Number.isFinite(v)&&v>0&&v/L.h>.25&&v/L.h<4)h=v;}}catch(_){}
@@ -267,7 +270,7 @@ function warm(){try{if(!prefs.on||typeof room!=='object'||!room)return;const ros
  const seen=new Set();for(const e of L){if(!e||typeof e!=='object')continue;const D=entry({...e,hp:Math.max(1,+e.hp||1)});if(!D)continue;
   for(const S of Object.values(D.sheets||{})){const p=S&&S.path;if(!p||seen.has(p))continue;seen.add(p);img(p);if(D.phaseDark)img(D.phaseDark+String(p).slice(String(p).lastIndexOf('/')+1));stats.warmed++;}}}catch(err){stats.errors++;lastError=String(err?.message||err).slice(0,160);}}
 if(typeof setInterval==='function')setInterval(warm,400);
-window.__STORYWORLD_MOB_DIR_ART_R1377__=Object.freeze({rev:REV,wants,entryOf:e=>{try{return entry(e);}catch(_){return null;}},/* R1435b: 표 없는 보스·아직 키를 재는 일반 몹도 맨 바깥 감싸기(R974)가 post 를 부르게 */wants35:e=>{try{return want35(e);}catch(_){return false;}},full:e=>{try{const D=entry(e);return !!(D&&D.full);}catch(_){return false;}},lookOf:id=>{try{return lookOf(id);}catch(_){return null;}},post:(e,cm,st0)=>{try{post(e,cm,st0);blankHost(e,cm,st0);post35(e,cm,st0);}catch(err){stats.errors++;lastError=String(err?.message||err).slice(0,160);}},
+window.__STORYWORLD_MOB_DIR_ART_R1377__=Object.freeze({rev:REV,wants,entryOf:e=>{try{return entry(e);}catch(_){return null;}},deathSheet:e=>{try{return deathOf(entry(e));}catch(_){return null;}},/* R1435b: 표 없는 보스·아직 키를 재는 일반 몹도 맨 바깥 감싸기(R974)가 post 를 부르게 */wants35:e=>{try{return want35(e);}catch(_){return false;}},full:e=>{try{const D=entry(e);return !!(D&&D.full);}catch(_){return false;}},lookOf:id=>{try{return lookOf(id);}catch(_){return null;}},post:(e,cm,st0)=>{try{post(e,cm,st0);blankHost(e,cm,st0);post35(e,cm,st0);}catch(err){stats.errors++;lastError=String(err?.message||err).slice(0,160);}},
  inspect:()=>({rev:REV,r1435:{on:u35,types:TYPE.size,...s35},installed:!!window.__STORYWORLD_MOVE_DIR_R974__,enemies:Object.keys(DATA()).length,prefs:{...prefs},stats:{...stats},last,lastError}),
  set(p={}){if(typeof p.on==='boolean')prefs.on=p.on;if(typeof p.uniform==='boolean'){u35=p.uniform;try{localStorage.setItem(KEY35,JSON.stringify({on:u35}));}catch(_){}}try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return {...prefs};}});
 })();

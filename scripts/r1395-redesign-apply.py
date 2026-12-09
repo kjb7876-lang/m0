@@ -202,6 +202,8 @@ MOBS = {
     '216': ('superego-eroded', 'a11-d1', 'ep1a11', '초자아 잠식체'),
     '217': ('stage14-reversal-admin', 'u205-mid', 'u205', '제14단계 역전 관리자'),
     '218': ('threshold-observer-spider', 'u204-e3', 'u204', '기계화 문턱 관측거미'),
+    # R1458(12-09) 핏빛 수호로 추격자(중간보스): 사용자 Gemini 나노바나나 9장(초록 배경, 뒤 걷기는 따로 1장). 원본 /mnt/project-files/r1458/src
+    '458': ('crimson-path-pursuer', 'mb-dist03', 'dist03', '핏빛 수호로 추격자'),
     # '181': ('balrog-gatekeeper-of-hell', 'dist06-boss', 'dist06', '발록'),  # QA 새 8.90 < 옛 R1377 9.00 → 옛 유지(칼 불빛 약함, Dots r2)
     '006': ('sloth-shell-warden', 'mb-ep1b02', 'ep1b02', '나태의 껍데기 파수'),  # QA 8.95(아래 공격 약함) → Dots r2 까지 끔
     '002': ('syringe-apparition', 'mb-ep1a10', 'ep1a09', '중독을 부르는 주사기 환영체'),  # r2(12-01 SW-2D-ALL-REMAIN)
