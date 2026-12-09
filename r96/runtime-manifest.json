@@ -27593,86 +27593,6 @@
       "sha256": "e74af9fc5040107b7b5044148b99c9248f94a228a108b84a1c10e8b8fe8a257a"
     },
     {
-      "path": "assets/r1395/455-root-gatekeeper/atk_down6.webp",
-      "bytes": 285562,
-      "sha256": "3dbe91fe309cea445d49add109cfddda2752616f2b8be95f376ecb767914301e"
-    },
-    {
-      "path": "assets/r1395/455-root-gatekeeper/atk_side6.webp",
-      "bytes": 287330,
-      "sha256": "d9077f17520f239a553d5790dd5ca71ea6465962415a6bbdc86c4b288f7a2f4e"
-    },
-    {
-      "path": "assets/r1395/455-root-gatekeeper/atk_up6.webp",
-      "bytes": 276476,
-      "sha256": "1e60ab7a54bceaa01f6b836a89a5a5bcb22d9061ecf9474c8f92dab037c67502"
-    },
-    {
-      "path": "assets/r1395/455-root-gatekeeper/hit_side3.webp",
-      "bytes": 140664,
-      "sha256": "b794056cce868d25e29d67ae956efb771ae1b438e561c73ba17e029043b4ce20"
-    },
-    {
-      "path": "assets/r1395/455-root-gatekeeper/idle_side4.webp",
-      "bytes": 178930,
-      "sha256": "00246fc69773171b02de70fca0b41ee02738bf1fca860c056385ffd97461c23d"
-    },
-    {
-      "path": "assets/r1395/455-root-gatekeeper/walk_down4.webp",
-      "bytes": 148258,
-      "sha256": "60193eff6922e0f2d74505fceb2cdecdc5a94db014a3a24e74c63d5ba54ac0d6"
-    },
-    {
-      "path": "assets/r1395/455-root-gatekeeper/walk_side6.webp",
-      "bytes": 274518,
-      "sha256": "b7c744385d06da7e4f3d4cc3806b34e3de9a76c783e375082a1c8d076288f4cc"
-    },
-    {
-      "path": "assets/r1395/455-root-gatekeeper/walk_up4.webp",
-      "bytes": 166802,
-      "sha256": "f6c7368a4fa69a52c5dab7c3318989b5130b8cfb61ee3dc23bfdb714b6ae5cd9"
-    },
-    {
-      "path": "assets/r1395/456-horned-swamp-lord/atk_down6.webp",
-      "bytes": 310022,
-      "sha256": "e46f7eab5064f05a8940b9d431cf7d70d529b2b1ec1e8ae62df801c5d4946c6e"
-    },
-    {
-      "path": "assets/r1395/456-horned-swamp-lord/atk_side6.webp",
-      "bytes": 278486,
-      "sha256": "3872c13600ff49103757212f286e68f11a39d26a9b1cdf891d53876336b15f49"
-    },
-    {
-      "path": "assets/r1395/456-horned-swamp-lord/atk_up6.webp",
-      "bytes": 303252,
-      "sha256": "9467e475ad7a875b5895b65fa65a2a3bb37c87937b04858c59ca28f810394fbe"
-    },
-    {
-      "path": "assets/r1395/456-horned-swamp-lord/hit_side3.webp",
-      "bytes": 148172,
-      "sha256": "e668f4e929de489a0342a4522bd0323eab8217028668d2ce9cfd53d5b4ee63ff"
-    },
-    {
-      "path": "assets/r1395/456-horned-swamp-lord/idle_side4.webp",
-      "bytes": 207822,
-      "sha256": "3505bd9b110d3a77b44c7ff26b6f7afda1c069c0cbf1626bc1211188443c109c"
-    },
-    {
-      "path": "assets/r1395/456-horned-swamp-lord/walk_down4.webp",
-      "bytes": 185242,
-      "sha256": "43c137614100431c33343cf89b6534f419998adf32d3a0a0c1910c82a4def0ab"
-    },
-    {
-      "path": "assets/r1395/456-horned-swamp-lord/walk_side6.webp",
-      "bytes": 296584,
-      "sha256": "859a73128d1e34d67112f13d38d661c3b46a1fa150af45131aa66dcd2d12fac9"
-    },
-    {
-      "path": "assets/r1395/456-horned-swamp-lord/walk_up4.webp",
-      "bytes": 187464,
-      "sha256": "c1825aa46aa524d3e8746463ef63b9e087f98731da42bb14b7d90cb927e0ed95"
-    },
-    {
       "path": "assets/r1395/458-crimson-path-pursuer/atk_down6.webp",
       "bytes": 260116,
       "sha256": "b4cb78b726228618c0d6d221a3bcec50b9a7a823233336ed92115415189e1d69"
@@ -72534,8 +72454,8 @@
     },
     {
       "path": "mob-2d-r1395-data.js",
-      "bytes": 190071,
-      "sha256": "2ac8933dfab334f028ae8cb2209e9736056266ea696cdbf7083415e6dba71449"
+      "bytes": 188063,
+      "sha256": "b67cbc94a1074a078d2adb0ca99c5aaccd31d537ca99f27f5cec119fc0842ee3"
     },
     {
       "path": "mob-2d-r1452-data.js",
@@ -74243,8 +74163,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 14848,
-  "totalBytes": 2052032579,
+  "fileCount": 14832,
+  "totalBytes": 2048354987,
   "webHTMLSha256": "154ea5dbda75d4c3486fb8a0b35c2996f20b0198216908fd97e4016b4d96d4af",
   "largest": [
     {
