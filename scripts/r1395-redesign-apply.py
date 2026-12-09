@@ -202,6 +202,12 @@ MOBS = {
     '216': ('superego-eroded', 'a11-d1', 'ep1a11', '초자아 잠식체'),
     '217': ('stage14-reversal-admin', 'u205-mid', 'u205', '제14단계 역전 관리자'),
     '218': ('threshold-observer-spider', 'u204-e3', 'u204', '기계화 문턱 관측거미'),
+    # R1455(12-09) 첫 보스 뿌리의 문지기: 사용자 Gemini 나노바나나 9장(초록 배경·✦·칸 세로줄 지우고 512칸·발 488·몸 키 400 으로 맞춤, 원본 /mnt/project-files/r1455/src). 옛 R1377 시트는 되돌리기용으로 둔다
+    '455': ('root-gatekeeper', 'dist00-boss', 'dist00', '뿌리의 문지기'),
+    # R1456(12-09) 늪의 뿔악마 군주(중간보스): 사용자 Gemini 나노바나나 9장(마젠타 배경). 위 시트 2장은 식칼이 왼손으로 와서 좌우 뒤집어 오른손으로 맞춤. 원본 /mnt/project-files/r1456/src
+    '456': ('horned-swamp-lord', 'mb-dist02', 'dist02', '늪의 뿔악마 군주'),
+    # R1458(12-09) 핏빛 수호로 추격자(중간보스): 사용자 Gemini 나노바나나 9장(초록 배경, 뒤 걷기는 따로 1장). 원본 /mnt/project-files/r1458/src
+    '458': ('crimson-path-pursuer', 'mb-dist03', 'dist03', '핏빛 수호로 추격자'),
     # '181': ('balrog-gatekeeper-of-hell', 'dist06-boss', 'dist06', '발록'),  # QA 새 8.90 < 옛 R1377 9.00 → 옛 유지(칼 불빛 약함, Dots r2)
     '006': ('sloth-shell-warden', 'mb-ep1b02', 'ep1b02', '나태의 껍데기 파수'),  # QA 8.95(아래 공격 약함) → Dots r2 까지 끔
     '002': ('syringe-apparition', 'mb-ep1a10', 'ep1a09', '중독을 부르는 주사기 환영체'),  # r2(12-01 SW-2D-ALL-REMAIN)

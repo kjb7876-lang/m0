@@ -1017,6 +1017,12 @@ jobs:
         run: python3 r96/qa/r1448/r1448-sheet-check.py
       - name: R1451 S3 full sheets (5 mobs) + reworked 206/208 sheet check (PIL only)
         run: python3 r96/qa/r1451/r1451-sheet-check.py
+      - name: R1455 first boss root gatekeeper Gemini sheets (green key, watermark/divider removed, 512 cells foot 488, same body height across sheets, wing behind) sheet check
+        run: python3 r96/qa/r1455/r1455-sheet-check.py
+      - name: R1456 horned swamp lord midboss Gemini sheets (magenta key, cleaver in right hand on back/front views, same body height) sheet check
+        run: python3 r96/qa/r1456/r1456-sheet-check.py
+      - name: R1458 crimson path pursuer midboss Gemini sheets (green key, 9th back-walk sheet, back attack sword tip not cut, same body height) sheet check
+        run: python3 r96/qa/r1458/r1458-sheet-check.py
       - name: R1392 cult 2D redesign (Dots SW-2D-R1392 sheets keyed nativeId@cult0N + game-name stem, full=1, only that mob in its cult zone) CPU check
         run: node r96/qa/r1392/r1392-cpu-check.cjs
       - name: R1408 new 2D mob art in real play (chasing/attacking mobs learn a provisional size, same-zone game-name match across shared engine ids, unloaded art not cached) CPU check
