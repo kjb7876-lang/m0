@@ -24,7 +24,7 @@ const sentences=t=>{const out=[];String(t||'').split(/\n\s*\n/).forEach(pa=>{con
 const sid=t=>crypto.createHash('sha1').update(t).digest('hex').slice(0,16),ids=new Set(D.ids);
 const keys=Object.keys(C.zones);let tot=0,miss=[];const all=[C.prologue.pre,C.prologue.post];for(const k of keys)for(const b of C.zones[k].blocks)all.push(b.paras.join('\n\n'));all.push(C.finale.text);
 for(const t of all)for(const s of sentences(t)){if(!/[0-9A-Za-z가-힣]/.test(s))continue;tot++;if(!ids.has(sid(s)))miss.push(s.slice(0,30));}
-ok(tot>=1629&&miss.length===0,'프롤로그~최종장 문장 전부 녹음 있음',{tot,miss:miss.slice(0,3)});
+ok(tot>=1590/* R1453: 사용자 편집본이 문장을 합쳐 1,629→1,597 */&&miss.length===0,'프롤로그~최종장 문장 전부 녹음 있음',{tot,miss:miss.slice(0,3)});
 // ── 모듈 단독: 동기 SHA-1, has/play/stop ──
 let clock=0;const timers=[];const setT=(f,ms)=>{const t={at:clock+Math.max(0,ms||0)/1000,f,dead:false};timers.push(t);return t;};
 const run=s=>{const end=clock+s;for(;;){timers.sort((a,b)=>a.at-b.at);const t=timers.find(t=>!t.dead&&t.at<=end);if(!t)break;clock=Math.max(clock,t.at);t.dead=true;t.f();}clock=end;};
