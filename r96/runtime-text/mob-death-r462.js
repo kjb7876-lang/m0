@@ -266,12 +266,15 @@ function adopt(fx){if(fx.r462!==undefined)return fx.r462;fx.r462=null;if(!prefs.
 //  0~.06초 맞은 번쩍(통째) → .45초까지 검은 실루엣으로 어두워짐 → .3~1.05초 살짝 떠오르며 옅어져 사라짐.
 //  .12초부터 어두운 연기 시트(16칸)와 재 조각(회색 줄 8칸, 몸 위 5점에서 떠오름)이 피었다 흩어진다. 나이·좌표가 NaN 이면 그리지 않는다.
 const ASH_LIFE=1.25;
+// R1454: R1377 표 death_side 시트(look.death) → 나이 0~.96초에 0→끝 칸(.16초씩), 칸·발 기준점·몸 키(vis)는 표 그대로
+function deathOwn(look,age){const d=look&&look.death;if(!d||!d.path||!(d.n>0)||!Number.isFinite(+age)||age<0)return null;const c=d.cell||512,k=Math.max(0,Math.min(d.n-1,Math.floor(age/.16))),fy=Array.isArray(d.feet)&&d.feet[k]>0?d.feet[k]:d.foot||c*.95;return {id:'r1454',path:d.path,cell:k,frame:{assetFrame:{sourceRect:[k*c,0,c,c],pivot:[d.cx||c/2,fy],visibleHeight:d.vis},flip:!!look.flip}};}
 function drawDyingAsh(fx,base){const R=fx.r462,look=R.look,age=+fx.age;if(!fin(age)||age<0)return;const q=project(fx.x,fx.y);if(!q||!fin(q.x)||!fin(q.y))return;
  const z=typeof zoom==='number'&&zoom>0?zoom:1,hPx=Math.max(14,(fin(look.h)?look.h:60)*z),life=fin(+fx.life)&&fx.life>.2?+fx.life:ASH_LIFE,fa=qAge(age);
  if(R.flame)embersOnly(base,fx);
  const dark=clamp01(fa/.45),fade=1-ease(clamp01((fa-.3)/.75)),rise=ease(clamp01((fa-.3)/.75));
  /* R1065c: Dots 죽음 시트(CX-0115MD)가 있는 몹은 검은 실루엣 대신 자기 그림 6칸으로 휘청 → 무너짐 → 재·빛 조각으로 흩어짐(피·시체 없음, 15세). 연기·재 조각은 그대로 위에. */
  let DF=null;/* R1416: 새 그림 몹에는 옛 디자인 Dots 죽음 시트를 이름으로 고르지 않는다 */if(!look.r1416)try{DF=window.__STORYWORLD_MOB_ATTACK_DOTS_R1065__?.deathFrame?.(look,age)||null;}catch(_){DF=null;}
+ /* R1454: 새 그림 몹이라도 제 표에 죽음 시트(death_side)가 있으면(발록 Gemini 6칸) 그 칸으로 무너진다 */else if(look.death)try{DF=deathOwn(look,age);}catch(_){DF=null;}
  if(DF){const b=(age<.06?1.45:1)*(1-.35*dark),fadeD=1-clamp01((age-.95)/.25);if(fadeD>.01){R.dots=DF.id;stats.dotsDeath=(stats.dotsDeath||0)+1;
    body({...look,path:DF.path,frame:DF.frame},q.x,q.y,dotsH(look,DF,hPx),{alpha:fadeD,filter:`brightness(${b.toFixed(3)}) saturate(${(1-.3*dark).toFixed(3)})`});}}
  else if(fade>.01){const b=(age<.06?1.5:1)*(1-dark)+.07*dark;
