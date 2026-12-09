@@ -38,7 +38,8 @@
     "assets/r1431/",
     "assets/r1339/",
     "assets/r1330/",
-    "assets/r1428/"
+    "assets/r1428/",
+    "assets/r1450/"
   ],
   "routedNote": "R1308(사용자 2026-11-25): R615 두 폴더 밖의 prefixes 는 asset-route-r1308.js(index.html 첫 스크립트)가 공개 주소에서만 이 기준 주소로 바꾼다. main 배포 전 scripts/cdn-route-gate.py 가 CDN 사본을 확인한다(검사 r96/qa/r1308).",
   "limits": {

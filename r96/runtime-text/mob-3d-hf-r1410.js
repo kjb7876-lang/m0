@@ -77,6 +77,29 @@ const TABLE={
  upperGate51:['assets/r1450/kair05-upper-gatekeeper-51.glb',/(?!)/,'상위수문장 51',false],
  // R1450d 이어서: v10, QA 7.00.
  timeGate03:['assets/r1450/kair04-time-gatekeeper-03.glb',/(?!)/,'시간수문장 03',false],
+ // R1450e(12-09): 카이로노미콘 수문장 v11~v13(부유형), QA 7.00~7.14. 일반 몹.
+ timeGate08:['assets/r1450/kair05-time-gatekeeper-08.glb',/(?!)/,'시간수문장 08',false],
+ timeGate10:['assets/r1450/kair05-time-gatekeeper-10.glb',/(?!)/,'시간수문장 10',false],
+ timeGate11:['assets/r1450/kair05-time-gatekeeper-11.glb',/(?!)/,'시간수문장 11',false],
+ upperGate52:['assets/r1450/kair06-upper-gatekeeper-52.glb',/(?!)/,'상위수문장 52',false],
+ timeGate13:['assets/r1450/kair06-time-gatekeeper-13.glb',/(?!)/,'시간수문장 13',false],
+ timeGate14:['assets/r1450/kair06-time-gatekeeper-14.glb',/(?!)/,'시간수문장 14',false],
+ timeGate16:['assets/r1450/kair06-time-gatekeeper-16.glb',/(?!)/,'시간수문장 16',false],
+ timeGate21:['assets/r1450/kair07-time-gatekeeper-21.glb',/(?!)/,'시간수문장 21',false],
+ // R1450e 이어서: v14, QA 7.00·7.00.
+ upperGate54:['assets/r1450/kair07-upper-gatekeeper-54.glb',/(?!)/,'상위수문장 54',false],
+ timeGate23:['assets/r1450/kair07-time-gatekeeper-23.glb',/(?!)/,'시간수문장 23',false],
+ // R1450e 이어서: v15, QA 7.00.
+ timeGate09:['assets/r1450/kair05-time-gatekeeper-09.glb',/(?!)/,'시간수문장 09',false],
+ timeGate12:['assets/r1450/kair05-time-gatekeeper-12.glb',/(?!)/,'시간수문장 12',false],
+ timeGate19:['assets/r1450/kair07-time-gatekeeper-19.glb',/(?!)/,'시간수문장 19',false],
+ timeGate22:['assets/r1450/kair07-time-gatekeeper-22.glb',/(?!)/,'시간수문장 22',false],
+ // R1450f(12-09): 카이로노미콘 수문장 v16·v17, QA 7.00. 일반 몹.
+ timeGate15:['assets/r1450/kair06-time-gatekeeper-15.glb',/(?!)/,'시간수문장 15',false],
+ timeGate17:['assets/r1450/kair06-time-gatekeeper-17.glb',/(?!)/,'시간수문장 17',false],
+ timeGate18:['assets/r1450/kair06-time-gatekeeper-18.glb',/(?!)/,'시간수문장 18',false],
+ upperGate53:['assets/r1450/kair07-upper-gatekeeper-53.glb',/(?!)/,'상위수문장 53',false],
+ upperGate55:['assets/r1450/kair08-upper-gatekeeper-55.glb',/(?!)/,'상위수문장 55',false],
  // R1431b(12-07): Dots 탑 보스 3D(SW-TOWER02 B02·B03·B05·B09·B11·B12·B22, GLB 원본 그대로) — **무한의 탑 보스방에서만**(TOWER_ONLY). 원래 지역은 2D 그대로. 클립 idle·move·attack·skill·hit·death(걷기 = move).
  //  Dots 기술 QA(삼각형·뼈·클립·Khronos)만 있고 미술 점수는 없음 — 늘어남 검사(R1339 slab ≤ .6%·p99.9 ≤ .05) 통과분만. 7분야 심사 전(후보).
  twB02:['assets/r1431/bosses/SW-TOWER02-B02_GreatGatekeeper01.glb',/(?!)/,'대수문장 01',true],
@@ -106,7 +129,7 @@ const TOWER_ONLY=new Set(['twB02','twB03','twB05','twB09','twB11','twB12','twB22
 const KINDS={};for(const [id,[glb,test,name,boss]] of Object.entries(TABLE))KINDS[id]={glb,test,name,boss:!!boss};
 // 맘몬은 인간형 0페이즈만 3D(Dots: 후속 형태 미제작) — 2D 몸 그림이 악마형·후속 형태 경로면 그 프레임은 2D 그대로.
 // 크기 재기용 2D 몸 그림 경로(종류 판정에는 쓰지 않음 — 같은 그림을 쓰는 다른 몹이 3D 로 바뀌지 않게). 헤드리스 실측 경로(R1330 _probe).
-const SIZE={timeGate03:/125-kair04-time-gatekeeper-03/,timeGate02:/124-kair04-time-gatekeeper-02/,timeGate04:/126-kair04-time-gatekeeper-04/,upperGate51:/129-kair05-upper-gatekeeper-51/,orderWave1:/105-kair03-timecore-order-wave-1/,timeGate01:/123-kair04-time-gatekeeper-01/,timeGate06:/128-kair04-time-gatekeeper-06/,orderWave5:/107-kair03-timecore-order-wave-5/,upperGate49:/121-kair04-upper-gatekeeper-49/,upperGate50:/122-kair04-upper-gatekeeper-50/,timeGate05:/127-kair04-time-gatekeeper-05/,warDrone:/087-u201-war-memory/,trenchKnight:/089-u201-trench-echo/,finalGateKnight:/098-u203-final-gate-echo/,drillWaveLeader:/104-kair01-first-order-drill/,computeCore:/022-bio-bootloader-core|mb-ep1b09/,fallenKnight:/029-fallen-angel-knight|l301-boss/,greatGatekeeper02:/033-great-gatekeeper-02|kair-great-02|great-02-/,hanLian:/c103-mid/,baekion:/c103-boss|24-heretic-pastor-baekion/,cultLeader:/c104-boss|25-pride-cyborg-hierarch/,execCore:/c106-mid|22-machine-trial-executor-core/,networkChorus:/c102-boss|08-network-chorus/,violetAngel:/001-violet-sword-pursuer-angel|mb-dist01/,restHarvester:/031-overwork-rest-harvester|mb-kair04/,greatGatekeeper04:/034-great-gatekeeper-04|kair-great-04/,greatGatekeeper05:/035-great-gatekeeper-05|kair-great-05/,oblivionGravekeeper:/036-oblivion-gravekeeper|mb-kair09/,ledgerAuditor:/042-vacancy-ledger-night-auditor|mb-murder02/,blueExecutor:/044-blue-executor|blue-executor/,gate72:/004-echo-of-pride-gate72|mb-ep1b01/,flameKnight:/018-hotel-flame-knight|mb-ep1b07/,firstComradeShade:/mb-dist04/,blackPillar:/mb-dist06|pillar-idle6/,enemyCommandEntity:/c104-mid/,enemyCommandCraft:/u206-mid/,mechCaster:/094-u206-mechanized-tuning-caster/,fluteGoblin:/103-last305-flute-goblin|m044/,steelJawDog:/085-ep1b09-steel-jaw/,mechSpider1:/090-u202-mechanized-obl/,prisonKnight:/092-u202-prison-echo-kn/};
+const SIZE={timeGate15:/139-kair06-time-gatekeeper-15/,timeGate17:/141-kair06-time-gatekeeper-17/,timeGate18:/142-kair06-time-gatekeeper-18/,upperGate53:/143-kair07-upper-gatekeeper-53/,upperGate55:/151-kair08-upper-gatekeeper-55/,timeGate09:/132-kair05-time-gatekeeper-09/,timeGate12:/135-kair05-time-gatekeeper-12/,timeGate19:/145-kair07-time-gatekeeper-19/,timeGate22:/148-kair07-time-gatekeeper-22/,upperGate54:/144-kair07-upper-gatekeeper-54/,timeGate23:/149-kair07-time-gatekeeper-23/,timeGate08:/131-kair05-time-gatekeeper-08/,timeGate10:/133-kair05-time-gatekeeper-10/,timeGate11:/134-kair05-time-gatekeeper-11/,upperGate52:/136-kair06-upper-gatekeeper-52/,timeGate13:/137-kair06-time-gatekeeper-13/,timeGate14:/138-kair06-time-gatekeeper-14/,timeGate16:/140-kair06-time-gatekeeper-16/,timeGate21:/147-kair07-time-gatekeeper-21/,timeGate03:/125-kair04-time-gatekeeper-03/,timeGate02:/124-kair04-time-gatekeeper-02/,timeGate04:/126-kair04-time-gatekeeper-04/,upperGate51:/129-kair05-upper-gatekeeper-51/,orderWave1:/105-kair03-timecore-order-wave-1/,timeGate01:/123-kair04-time-gatekeeper-01/,timeGate06:/128-kair04-time-gatekeeper-06/,orderWave5:/107-kair03-timecore-order-wave-5/,upperGate49:/121-kair04-upper-gatekeeper-49/,upperGate50:/122-kair04-upper-gatekeeper-50/,timeGate05:/127-kair04-time-gatekeeper-05/,warDrone:/087-u201-war-memory/,trenchKnight:/089-u201-trench-echo/,finalGateKnight:/098-u203-final-gate-echo/,drillWaveLeader:/104-kair01-first-order-drill/,computeCore:/022-bio-bootloader-core|mb-ep1b09/,fallenKnight:/029-fallen-angel-knight|l301-boss/,greatGatekeeper02:/033-great-gatekeeper-02|kair-great-02|great-02-/,hanLian:/c103-mid/,baekion:/c103-boss|24-heretic-pastor-baekion/,cultLeader:/c104-boss|25-pride-cyborg-hierarch/,execCore:/c106-mid|22-machine-trial-executor-core/,networkChorus:/c102-boss|08-network-chorus/,violetAngel:/001-violet-sword-pursuer-angel|mb-dist01/,restHarvester:/031-overwork-rest-harvester|mb-kair04/,greatGatekeeper04:/034-great-gatekeeper-04|kair-great-04/,greatGatekeeper05:/035-great-gatekeeper-05|kair-great-05/,oblivionGravekeeper:/036-oblivion-gravekeeper|mb-kair09/,ledgerAuditor:/042-vacancy-ledger-night-auditor|mb-murder02/,blueExecutor:/044-blue-executor|blue-executor/,gate72:/004-echo-of-pride-gate72|mb-ep1b01/,flameKnight:/018-hotel-flame-knight|mb-ep1b07/,firstComradeShade:/mb-dist04/,blackPillar:/mb-dist06|pillar-idle6/,enemyCommandEntity:/c104-mid/,enemyCommandCraft:/u206-mid/,mechCaster:/094-u206-mechanized-tuning-caster/,fluteGoblin:/103-last305-flute-goblin|m044/,steelJawDog:/085-ep1b09-steel-jaw/,mechSpider1:/090-u202-mechanized-obl/,prisonKnight:/092-u202-prison-echo-kn/};
 // 모습 맞추기: 그 프레임에 실제로 그려지는 2D 몸 그림이 3D 모델과 같은 모습일 때만 3D 로 바꾼다(e.phase 는 12초마다 도는 공격 패턴 단계라 모습과 다름 — R463).
 //  · 분노의 귀: HF 입력 = 검은 갑주·왕관 모습(wrath_human 그림). R463 이 7대죄 보스를 0단계 청소부 모습으로 묶어 두므로 지금은 2D 그대로(그 묶음을 끄면 갑주 모습 프레임만 3D).
 //  · 나태 남자: 인간형 0단계(등짐 남자, sloth_man_phase0 그림)만(Dots SW-R1354B 인계: 껍데기·악마에는 같은 파일 금지). 지금 게임은 R380 왕좌 덩어리 시트를 그려서 2D 그대로.
@@ -172,6 +195,7 @@ function modules(){
  return mods;
 }
 const SELF_LIT=.62;
+const FX_ALPHA=.3;
 function tone(source){const m=source.clone();m.transparent=true;m.opacity=1;m.depthTest=true;m.depthWrite=true;m.side=T.DoubleSide;m.forceSinglePass=true;
  if('metalness'in m)m.metalness=0;if('roughness'in m)m.roughness=Math.max(.78,m.roughness||0);
  // 몹 고유 빛(emissiveMap 이 따로 있는 눈·균열·약병·등불)은 그대로, 나머지는 원화를 스스로 .5 비춰 어두운 바닥에서 결이 보이게(2D 몹 그림은 조명 없이 원화 밝기).
@@ -185,7 +209,7 @@ gl_FragColor.rgb=clamp((mix(vec3(r1410Luma),gl_FragColor.rgb,.9)*1.2-.5)*1.22+.5
 function inkMaterial(scaleX,ink){const w=(ink.width/Math.max(1e-9,Math.abs(scaleX)||1)).toFixed(6);const m=new T.MeshBasicMaterial({color:ink.color,side:T.BackSide,transparent:true,opacity:1,depthTest:true,depthWrite:true});
  m.onBeforeCompile=shader=>{shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n#if defined( USE_SKINNING )\ntransformed += normalize( objectNormal ) * '+w+';\n#endif');};
  m.customProgramCacheKey=()=>'r1410-ink-shell-v1|'+w+'|'+ink.color;return m;}
-function addInk(model,k){const skinned=[];model.traverse(o=>{if(o.isSkinnedMesh&&!o.userData.r1410Ink)skinned.push(o);});
+function addInk(model,k){const skinned=[];model.traverse(o=>{if(o.isSkinnedMesh&&!o.userData.r1410Ink&&!o.userData.r1450Fx)skinned.push(o);});
  for(const mesh of skinned)for(const ink of INK){const key=Math.abs(mesh.scale.x).toFixed(9)+'|'+ink.color;let m=k.ink.get(key);if(!m){m=inkMaterial(mesh.scale.x,ink);k.ink.set(key,m);}
   const shell=new T.SkinnedMesh(mesh.geometry,m);shell.name='r1410-ink-shell';shell.userData.r1410Ink=true;shell.userData.r1410Slot=ink.slot;shell.bind(mesh.skeleton,mesh.bindMatrix);shell.bindMode=mesh.bindMode;
   shell.frustumCulled=false;shell.position.copy(mesh.position);shell.quaternion.copy(mesh.quaternion);shell.scale.copy(mesh.scale);shell.layers.set(HOST_LAYER);mesh.parent.add(shell);}}
@@ -197,7 +221,9 @@ function load(id){
   const clips={idle:pick(/^idle$/i),walk:pick(/^walk$/i)||pick(/^float$/i)||pick(/^move$/i),attack:pick(/^attack/i),hit:pick(/^hit$/i),death:pick(/^death$/i)};
   const castClip=pick(/^cast$/i);
   for(const [p,c] of Object.entries(clips))if(!c)throw Error(id+' GLB 에 클립 없음: '+p);
-  const cache=new Map();gltf.scene.traverse(o=>{if(!o.isMesh)return;const one=src=>{if(!cache.has(src))cache.set(src,tone(src));return cache.get(src);};o.material=Array.isArray(o.material)?o.material.map(one):one(o.material);});
+  // R1450g(12-09, R1369 이펙트 투명도): assets/r1450/ ASTRA4 GLB 의 fx-* 재질(공격 이펙트 도형)은 불투명 단색이 아니라 가산·투명 .3, 먹선 없음.
+  const fxA=/^assets\/r1450\//.test(KINDS[id].glb),isFx=src=>fxA&&/^fx-/i.test(src?.name||'');
+  const cache=new Map();gltf.scene.traverse(o=>{if(!o.isMesh)return;const one=src=>{if(!cache.has(src)){const m=tone(src);if(isFx(src)){m.opacity=FX_ALPHA;m.blending=T.AdditiveBlending;m.depthWrite=false;m.alphaTest=0;m.userData.r1450Fx=true;}cache.set(src,m);}return cache.get(src);};o.material=Array.isArray(o.material)?o.material.map(one):one(o.material);if((Array.isArray(o.material)?o.material:[o.material]).some(m=>m.userData?.r1450Fx))o.userData.r1450Fx=true;});
   gltf.scene.updateMatrixWorld(true);const box=new T.Box3().setFromObject(gltf.scene,true);const minY=Number.isFinite(box.min.y)?Math.min(0,box.min.y):0;
   const fin=v=>Number.isFinite(v)?v:0;if(castClip)clips.cast=castClip;
   Object.assign(k,{state:'ready',scene:gltf.scene,clips,SU:M.SU,mats:[...cache.values()],ink:new Map(),minY,height:Math.max(.2,Number.isFinite(box.max.y)?box.max.y-minY:1.7),
