@@ -3,7 +3,7 @@
 //  다른 이름 몹에도 그대로 붙었다 — ep1a08 소독등 타락천사 ← 격리실 감염 의료인 그림, ep1a10 유리 망령(R74 순찰) ← 부정의 잔영,
 //  kair02·kair08 태엽 수집자 ← 시간수문장, kair07 기계화 감옥 공명기사 ← 시간수문장, dist05 검은 소환 기둥 ← 소환진 순례악마.
 //  ① 위 다섯 갈래는 새 표 그림을 받지 않는다(제 이름 그림·엔진 그림으로). ② 같은 몹의 줄기 변형(번호·증원·우두머리·추격대·중간보스·짙은 형상)은 그대로 받는다.
-//  ③ R74 순찰 몹(r74Monster)은 이름이 우연히 맞아도 지역 id 표를 받지 않는다. ④ game 줄기 표·R1408 같은 지역 이름 맞춤·사몽 이름 표는 회귀 없음.
+//  ③ R74 순찰 몹(r74Monster)도 같은 이름 줄기 규칙(재 나방·뿌리 추적자 순찰은 제 새 그림 유지). ④ game 줄기 표·R1408 같은 지역 이름 맞춤·사몽 이름 표는 회귀 없음.
 'use strict';const fs=require('fs'),path=require('path'),vm=require('vm');
 const R=path.join(__dirname,'../..');let n=0,fail=0;const ok=(c,m)=>{if(!c){fail++;console.log('FAIL',m);}else{n++;}};const rd=p=>fs.readFileSync(path.join(R,p),'utf8');
 const src=rd('client-source/mob-dir-art-r1377.js');
@@ -28,8 +28,9 @@ for(const [z,nid,nm] of [['ep1a08','a08-c1','격리실 감염 의료인'],['ep1a
  ['kair07','kair-guardian-19','시간수문장 19'],['kair07','kair-guardian-19','시간수문장 우두머리'],['kair07','kair-guardian-19','중간보스 · 시간수문장 19'],['kair02','kair-guardian-43','시간수문장 43'],
  ['dist05','dist05-h1','소환진 순례악마'],['dist05','dist05-h1','소환진 순례악마 후속 증원'],['dist05','dist05-h1','출현 둥지 · 소환진 순례악마'],['dist01','dist01-sp1','진흙등 거미 5']])
  ok(wants(z,mob(nid,nm)),'② '+z+' '+nm+' 이 제 새 그림을 못 받음');
-// ③ R74 순찰 몹은 이름이 표와 같아도 지역 id 표를 받지 않는다
-ok(!wants('ep1a10',mob('a10-s1','부정의 잔영',{r74Monster:'glass'})),'③ R74 순찰 몹이 donor id 표를 받음');
+// ③ R74 순찰 몹도 이름 줄기로만 가른다: 제 이름 표(재 나방·뿌리 추적자 순찰)는 받고, 남의 이름 표는 안 받는다
+ok(wants('dist01',mob('dist01-sp1','진흙등 거미',{r74Monster:'ash'}))&&wants('ep1a10',mob('a10-s1','부정의 잔영 2',{r74Monster:'glass'})),'③ R74 순찰 몹이 제 이름 새 그림을 못 받음');
+ok(!wants('ep1a10',mob('a10-s1','유리 망령 우두머리',{r74Monster:'glass'})),'③ R74 순찰 몹이 남의 이름 표를 받음');
 // ④ 회귀: R1408 같은 지역 이름 맞춤(보랏빛 알집지기 4 = dist01-sp1, 표는 sp2) · game 줄기 표 · 사몽 이름 표
 {const c=w('dist01');const e=mob('dist01-sp1','보랏빛 알집지기 4');ok(c.__STORYWORLD_MOB_DIR_ART_R1377__.wants(e)&&wants('dist01',e),'④ R1408 이름 맞춤 회귀');}
 ok(wants('cult02',mob('c102-e1','신경 케이블 포식체')),'④ game 줄기 표 회귀');ok(!wants('cult02',mob('c102-e1','기계화 제8단계 자비 교정관')),'④ game 줄기 안 맞는 몹(R1392 ③) 회귀');
