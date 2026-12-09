@@ -1,4 +1,5 @@
 // R887 — 선화 컷씬 장면 일곱째 묶음(쉼터 여섯 곳 dreamRest·restEp1b·restU2·restLast3·restKairo·restHando). 재생기 lineart-cine-r880.js, 도우미는 __STORYWORLD_LINEART_SK_R881__.
+// R1453(2026-12-09): 자막을 사용자 편집본 정본 문장으로 바꿨다(장면 그림·시간은 그대로, 녹음 길이에 맞춰 R880 음성 시계가 늦춘다).
 // 사용자 2026-11-12 "시네마틱 없는구간에 … 맵당하나씩" · "퀄리티업하고 몇초정도 더길게".
 //  · 자막은 정본 그 쉼터 글 문장 그대로(검사 r880 이 대조). 그림은 그 문장에 나온 것만 그린다. 시곗바늘은 한 줄, 십자로 읽히는 모양은 쓰지 않는다.
 (()=>{'use strict';
@@ -24,7 +25,7 @@ const wave=(x0,x1,y,amp,fq,ph,n=60)=>{let d='';for(let i=0;i<=n;i++){const u=i/n
 function clock(p,x,y,r){dark(p,ell(x,y,r,r),'#14110d',1.2);for(let i=0;i<12;i++){const a=i*.5236;ink(p,`M${f(x+Math.cos(a)*r*.82)} ${f(y+Math.sin(a)*r*.82)}L${f(x+Math.cos(a)*r*.92)} ${f(y+Math.sin(a)*r*.92)}`,.5);}const h=ink(p,'',1.1);el('circle',{cx:x,cy:y,r:1.4,fill:INK},p);return a=>h.setAttribute('d',`M${x} ${y}L${f(x+Math.sin(a)*r*.7)} ${f(y-Math.cos(a)*r*.7)}`);}
 // ───────── dreamRest 기억하지 못하는 사람 ─────────
 A.add(Object.assign({zone:'dreamRest',D:16.6,
- subs:[[0.8,4.4,'상담실처럼 꾸며진 쉼터에 닿아서야 지나온 길을 되짚을 수 있었다.'],[5.2,8.8,'그녀는 맥을 짚은 뒤 눈꺼풀을 들어 동공 반응을 살폈다.'],[9.6,12.6,'처치를 마치고는 문득 제 손을 내려다보았다.'],[13.4,16.2,'내 이름도 아직 돌아오지 않았다.']],
+ subs:[[0.8,4.4,'상담실처럼 꾸며진 쉼터에 닿아서야 지나온 길을 되짚을 수 있었다.'],[5.2,8.8,'그녀는 맥을 짚은 뒤 눈꺼풀을 들어 동공 반응을 살폈다.'],[9.6,12.6,'처치를 마치고는 문득 제 손을 내려다보았다.'],[13.4,16.2,'방금까지 막힘없이 움직이던 손이 낯설게 느껴진 모양이었다.']],
  build(k){const R=seeded(9101),GR=292,S=1.1,CX=300,SP=STAND.speed*S;
   const cam=k.track([[0,330,196,1.15],[4.8,330,200,1.4],[9.2,330,206,1.8],[12.8,356,206,2.1],[13.2,300,214,2.5,'cut'],[16.6,300,214,2.7]]),dip=dipper(k,[13.2]);
   floorL(k.root,GR,R,18);ink(k.back,'M-90 70L730 70',.6,{opacity:.5});
@@ -116,7 +117,7 @@ A.add(Object.assign({zone:'restKairo',D:17,
    if(b){const sp=es(t,14,15.6),xm=mx+mw*.45;w0.setAttribute('d',wave(mx+20,xm,my+mh/2,26,14,t*2.6));const tail=(dy,ph)=>{let d='';for(let i=0;i<=40;i++){const u=i/40,x=lerp(xm,mx+mw-20,u);d+=(i?'L':'M')+f(x)+' '+f(my+mh/2+dy*sp*u+Math.sin(14*.45+u*12+ph)*20*(1-u*.4));}return d;};w1.setAttribute('d',tail(-56,t*2.6+6.3));w2.setAttribute('d',tail(56,t*2.6+6.3));op(w2,sp);}}}},REST));
 // ───────── restHando 잘못 이어진 기록 ─────────
 A.add(Object.assign({zone:'restHando',D:17,
- subs:[[0.8,4.6,'교단의 입단 기록을 넘기던 나는 방금 스쳐 지나간 종이를 다시 펼쳐 들었다.'],[5.4,8.6,'나란히 적힌 두 이름 사이에 시꺼먼 줄이 그어져 있었다.'],[9.4,13.4,'누군가 먼저 적은 글자 위에 먹물로 덧그은 흔적이었던 듯하였다.'],[14.0,16.6,'나는 검은 줄을 긁어내려다가 종이를 그대로 내려놓았다.']],
+ subs:[[0.8,4.6,'교단의 입단 기록을 넘기던 나는 방금 스쳐 지나간 종이를 다시 펼쳐 들었다.'],[5.4,8.6,'나란히 적힌 두 이름 사이에 시꺼먼 줄이 그어져 있었다.'],[9.4,13.4,'누군가 먼저 적은 글자 위에 먹물로 덧그은 흔적이 있었다.'],[14.0,16.6,'나는 검은 줄을 긁어내려다가 종이를 그대로 내려놓았다.']],
  build(k){const R=seeded(9106),GR=292,S=1.1,DX=380,DY=GR-56;
   const PB=board(k,'#14110d'),dip=dipper(k,[5]);const cam=k.track([[0,340,206,1.5],[4.8,350,210,1.9],[17,350,210,1.9]]);
   floorL(k.root,GR,R,18);ink(k.back,'M-90 70L730 70',.6,{opacity:.5});const lg=k.glowAt(DX+40,DY-60,150,'#e8b860');

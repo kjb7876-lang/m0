@@ -21,7 +21,7 @@ const CLIPS=Object.freeze([
  Object.freeze({id:'knight',zone:'last301',when:'engaged',src:'assets/r617/knight.mp4',poster:'assets/r617/knight-poster.jpg',seconds:8,core:.3164,nameAt:5.4,label:'타락천사 기사 강림',
   cues:Object.freeze([[0.5,3.9,'거센 폭풍이 몸을 밀어내어 발 디딜 곳부터 찾아야 했다.'],[4.1,8.6,'성벽 위에서 내려온 기사가 다가오자…']])}),
  Object.freeze({id:'fall',zone:'last301',when:'down',src:'assets/r617/fall.mp4',poster:'assets/r617/fall-poster.jpg',seconds:5,core:.75,nameAt:null,label:'성벽에서 검은 바다로',
-  cues:Object.freeze([[0.3,2.5,'성벽이 머리 위로 멀어지고 아래의 검은 바다가 입을 벌린 채 가까워지고 있었다.'],[2.6,5.6,'차가운 바닷물이 내 몸을 덮친 뒤의 일은 기억나지 않는다.']])}),
+  cues:Object.freeze([[0.3,2.5,'성벽이 머리 위로 멀어지고 아래의 검은 바다가 입을 벌린 채 가까워지고 있었다.'],[2.6,5.6,'차가운 바닷물이 내 몸을 덮친 뒤의 일은 기억나지 않았다.']])}),
  Object.freeze({id:'beach',zone:'last302',when:'enter',src:'assets/r617/beach.mp4',poster:'assets/r617/beach-poster.jpg',seconds:8,core:.3164,nameAt:null,label:'낯선 해안',
   cues:Object.freeze([[0.5,3.8,'몸 위로 밀려왔던 파도가 스르르 빠져나갔다.'],[4.0,8.6,'눈을 뜨니 젖은 모래 해안에 누워 있었다.']])})]);
 const byId=Object.fromEntries(CLIPS.map(c=>[c.id,c]));
