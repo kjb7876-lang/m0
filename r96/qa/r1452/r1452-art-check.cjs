@@ -22,7 +22,7 @@ const CASES=[
  ['08','kair08','kair-guardian-25','태엽 수집자'],['08','kair02','kair-guardian-43','태엽 수집자',{r74Monster:'clock'}],['08','u201','u201-e2','태엽 수집자'],['08','u201','u201-e1','태엽 수집자 우두머리'],
  ['08','ep1b09','b09-c1','태엽 수집자'],['08','cult04','c104-e1','태엽 수집자'],['08','u202','u202-e1','태엽 수집자 증원'],
 ];
-const HOLD=new Set(['06','20','02','15']);  // 둘째 묶음 QA: 02 8.60·15 8.64 미달
+const HOLD=new Set(['06','20','02','15','11']);  // 둘째 묶음 QA: 02 8.60·15 8.64 미달, 셋째 묶음 QA: 11 8.62 미달
 for(const [num,z,nid,nm,o] of CASES)ok(HOLD.has(num)?!r1452(z,mob(nid,nm,o)):r1452(z,mob(nid,nm,o))===num,`① ${z} ${nid} '${nm}' → R1452 ${num} 아님(${JSON.stringify(ent(z,mob(nid,nm,o))?.name)})`);
 ok(!r1452('samong',mob('x','폭격기억 사이보그 사냥개',{id:'sm103:폭격기억 사이보그 사냥개'})),'HOLD 사몽 폭격기억 사냥개(20 미달)가 R1452 그림을 받음');
 // ② 다른 몹은 받지 않는다(같은 엔진 id·비슷한 이름)
@@ -43,6 +43,17 @@ ok(HOLD.has(num)?!r1452(z,mob(nid,nm)):r1452(z,mob(nid,nm))===num,`① ${z} ${ni
 for(const [z,nid,nm,want] of [['u202','u202-e3','감옥 공명기사','감옥 공명기사'],['u202','u202-e3','중간보스 · 감옥 공명기사','감옥 공명기사'],['u201','u201-e3','참호 공명기사',null],['u203','u203-e3','최종문 공명기사',null],
  ['dist01','dist01-sp1','보랏빛 알집지기 4','보랏빛 알집지기'],['ep1a11','a11-c1','뿌리 추적자',null],['cult02','c102-e9','감옥 공명기사',null]]){
  const E=ent(z,mob(nid,nm));ok(!(E&&E.r1452),`② ${z} '${nm}' 이 R1452 ${E&&E.r1452} 그림을 받음`);if(want)ok(E&&String(E.name||E.game||'').includes(want),`② ${z} '${nm}' 제 그림(${want}) 회귀: ${E&&E.name}`);}
+// 셋째 묶음(12-09 13:43Z 09 이동문 청람잔영·10 불면귀의 안개 잔영·11 새빛호텔 화재 기록의 잔향): ① 이름 몹은 새 그림
+//  ② u203 '이동문 청람잔영'(R1395 096 제 그림)·u206 입양기억·u204 기계화 첫 기억 청람잔영·murder03 '반복된 추락의 인과 잔향'(같은 엔진 id murder04-e2)은 그대로
+for(const [num,z,nid,nm] of [['09','hando01','h101-s1','이동문 청람잔영'],['09','hando01','h101-t1','이동문 청람잔영'],['09','hando01','h101-s2','이동문 청람잔영 우두머리'],['09','cult03','c103-e1','이동문 청람잔영'],['09','cult03','c103-e1','중간보스 · 이동문 청람잔영'],
+ ['10','last303','l302-e1','불면귀의 안개 잔영 1'],['10','last303','l302-e1','불면귀의 안개 잔영 4'],['10','last303','l302-e1','불면귀의 안개 잔영 우두머리'],
+ ['11','murder02','murder04-e2','새빛호텔 화재 기록의 잔향 1'],['11','murder02','murder04-e2','새빛호텔 화재 기록의 잔향 5'],['11','murder02','murder04-e2','새빛호텔 화재 기록의 잔향 추격대']])
+ok(HOLD.has(num)?!r1452(z,mob(nid,nm)):r1452(z,mob(nid,nm))===num,`① ${z} ${nid} '${nm}' → R1452 ${num} 아님(${JSON.stringify(ent(z,mob(nid,nm))?.name)})`);
+for(const [z,nid,nm,want] of [['u203','u203-e1','이동문 청람잔영','096-u203'],['u203','u203-e1','중간보스 · 이동문 청람잔영','096-u203'],['u206','u206-e3','입양기억 청람잔영',null],['u204','u204-e1','기계화 첫 기억 청람잔영',null],
+ ['murder03','murder04-e2','반복된 추락의 인과 잔향 1',null],['murder03','murder04-e2','반복된 추락의 인과 잔향 3',null],['last303','l302-boss','불면귀',null],['murder02','murder04-e1','새빛호텔 화재 기록',null]]){
+ const E=ent(z,mob(nid,nm));ok(!(E&&E.r1452),`② ${z} '${nm}' 이 R1452 ${E&&E.r1452} 그림을 받음`);
+ if(want)ok(E&&JSON.stringify(E.sheets||{}).includes(want),`② ${z} '${nm}' 제 그림(${want}) 회귀: ${E&&E.name}`);}
+Object.assign(KEYS,{'09':'@name:이동문 청람잔영','10':'@name:불면귀의 안개 잔영','11':'@name:새빛호텔 화재 기록의 잔향'});
 Object.assign(KEYS,{'01':'@name:뿌리에 묶인 근위의 기억','02':'@name:진흙등 거미','15':'@name:기계화 감옥 공명기사'});
 for(const [num,k] of Object.entries(KEYS)){const E=T[k];if(HOLD.has(num)){ok(!E,`HOLD ${num} 미달인데 표 ${k} 있음`);continue;}ok(E&&E.r1452===num,`③ 표 ${k} 없음`);if(!E)continue;ok(E.full===1&&E.anyRef===1&&E.cell===512&&E.foot===488,`③ ${num} full·anyRef·칸 규격`);
  ok(E.vis>=250,`③ ${num} vis ${E.vis} < 250`);
