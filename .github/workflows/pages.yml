@@ -1035,6 +1035,10 @@ jobs:
         run: node r96/qa/r1452/r1452-cpu-check.cjs
       - name: R1452 batch-1 Dots dedicated 2D art by mob name (black pillar spellcaster, glass wraith, clockwork scavenger, samong bomb-memory hound) CPU check
         run: node r96/qa/r1452/r1452-art-check.cjs
+      - name: R1454 Balrog boss new 2D sheets (user Gemini, 9 sheets incl. death) table and death hook CPU check
+        run: node r96/qa/r1454/r1454-cpu-check.cjs
+      - name: R1454 Balrog boss new 2D sheet image check (green key, watermark, feet, size)
+        run: python3 r96/qa/r1454/r1454-sheet-check.py
       - name: R1453 user story edit applied to canon, voice, captions, beats (CPU)
         run: node r96/qa/r1453/r1453-cpu-check.cjs
       - name: R1444 samong temp-art mobs (R248 sheets / R1183 DU art) do not flash another mob's body before their sheet loads CPU check
