@@ -29103,9 +29103,24 @@
       "sha256": "b596553dd055eb592b8ee0db0ff2834c15319edc137e4bba0cb6624e33b0c34b"
     },
     {
+      "path": "assets/r1450/kair06-time-gatekeeper-15.glb",
+      "bytes": 1628672,
+      "sha256": "cf855661bfd3354062cabcba94f3efe01d7ee6e25899e4b1b565b0c51999f8a7"
+    },
+    {
       "path": "assets/r1450/kair06-time-gatekeeper-16.glb",
       "bytes": 1636672,
       "sha256": "67283f44e219bea834aa4d1e645854ff1bcc63618d9b9e8a1c3e677088692293"
+    },
+    {
+      "path": "assets/r1450/kair06-time-gatekeeper-17.glb",
+      "bytes": 1695324,
+      "sha256": "a14ad1b87f91aab5f72999a99646f567fa97503b42c582c066e6cfd47e393c62"
+    },
+    {
+      "path": "assets/r1450/kair06-time-gatekeeper-18.glb",
+      "bytes": 1760308,
+      "sha256": "3a110a06f9bf19458129f2d6678a6626e39d7b151f4d2f336edcd9fe64c50e65"
     },
     {
       "path": "assets/r1450/kair06-upper-gatekeeper-52.glb",
@@ -29116,6 +29131,11 @@
       "path": "assets/r1450/kair07-time-gatekeeper-19.glb",
       "bytes": 1589584,
       "sha256": "03911a79a18650eb3062d2189d3ba4efe7212eb679de9f7600fc2e94dbfbed8a"
+    },
+    {
+      "path": "assets/r1450/kair07-time-gatekeeper-20.glb",
+      "bytes": 1529096,
+      "sha256": "d38b94aaabc176068ca3fda9541e470048679d786201e1752f4996d3d1c9f5cc"
     },
     {
       "path": "assets/r1450/kair07-time-gatekeeper-21.glb",
@@ -29133,9 +29153,19 @@
       "sha256": "43d96626ee40fd71a13888d4a1e91f1aade3d1aaa4c48c99fa7b694ae468880f"
     },
     {
+      "path": "assets/r1450/kair07-upper-gatekeeper-53.glb",
+      "bytes": 1576804,
+      "sha256": "983cbfb917114fc99238fc157ac6d720528904af4d7866f6e4cf662b3b4db4fe"
+    },
+    {
       "path": "assets/r1450/kair07-upper-gatekeeper-54.glb",
       "bytes": 1485116,
       "sha256": "6286b0ee559565e5c4df2c30f57c3363ebb15928ee64eb8d97bd3728b10c218d"
+    },
+    {
+      "path": "assets/r1450/kair08-upper-gatekeeper-55.glb",
+      "bytes": 1571800,
+      "sha256": "4100992e69a55e58863a93a922aa9c266a640e844b867999abf93ea6d72b0c0c"
     },
     {
       "path": "assets/r1450/l305-flute-goblin.glb",
@@ -72929,8 +72959,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 48325,
-      "sha256": "3d9b692d7d754b0e34f8efe44d0af23369d114ab684cf03bb0c9fef0b12a6f3f"
+      "bytes": 49234,
+      "sha256": "a7bf48121d2fd8108dd0a056a321b7868f4c744fd7a3c45f4f842c665cfd9904"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -73229,8 +73259,8 @@
     },
     {
       "path": "mob3d-master-r1396.js",
-      "bytes": 9882,
-      "sha256": "9f86943363257a19daa151445a825385f8d627a62792c9e0308212ae90f98fe8"
+      "bytes": 10028,
+      "sha256": "6fa6218c51d58352246869bb0a751105d4009c40b0dbff7df38c7f52a6d523e9"
     },
     {
       "path": "mobile-bonus-r286.js",
@@ -74623,8 +74653,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 14924,
-  "totalBytes": 2083472893,
+  "fileCount": 14930,
+  "totalBytes": 2093235952,
   "webHTMLSha256": "b3e142fe4942bde986b07832c4f2bf966d3d056217d6982ea00fc87e3ff89331",
   "largest": [
     {
