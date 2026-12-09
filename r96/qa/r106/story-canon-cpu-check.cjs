@@ -11,7 +11,8 @@ const canonPath=R('story-source/hapil-canon-20261101.txt'),canon=fs.readFileSync
 check('canon file hash is the improved canon',sha(canon)===SHA,sha(canon));
 const canonText=canon.toString('utf8').replace(/\r\n/g,'\n');
 const norm=s=>String(s).replace(/\s+/g,' ').trim();
-const canonNorm=norm(canonText);
+// R1453(2026-12-09): 스토리 모드(프롤로그~최종장) 문단은 사용자 편집본이 새 기준 — 문단 대조는 그 파일로 한다(옛 정본 파일·해시 확인은 그대로).
+const canonNorm=norm(fs.readFileSync(R('story-source/hapil-user-edit-20261209.txt'),'utf8').replace(/\r\n/g,'\n'));
 function embedded(html,name){const i=html.indexOf('window.'+name+'=');if(i<0)return null;let j=html.indexOf('{',i),d=0,str=false,esc=false;for(let k=j;k<html.length;k++){const c=html[k];if(str){if(esc)esc=false;else if(c==='\\')esc=true;else if(c==='"')str=false;continue;}if(c==='"')str=true;else if(c==='{')d++;else if(c==='}'){d--;if(!d)return JSON.parse(html.slice(j,k+1));}}return null;}
 const html=fs.readFileSync(R('r96/runtime-text/index.html'),'utf8');
 const R54=embedded(html,'__STORYWORLD_CAMPAIGN_DATA_R54__'),R75=embedded(html,'__STORYWORLD_STORY_DATA_R75__');

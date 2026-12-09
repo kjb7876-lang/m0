@@ -6,6 +6,7 @@
 //  · 영화 모드(R370, 음성으로 서사를 읽는 중)·협동·서사 장면·창이 열린 동안에는 띄우지 않는다.
 //  · 맘몬의 금고(ep1b06)·눈보라 속의 소년(ep1b06b)은 다른 작업 몫이라 넣지 않는다.
 //  · 끄기: localStorage['storyworld.r450.beats']='{"on":false}'
+//  R1453(2026-12-09): 사용자 편집본 정본에 맞춰 ep1b03·ep1b04·ep1b05 낱말 조각 5개를 새 문장으로 바꿨다.
 (()=>{'use strict';
 if(window.__STORYWORLD_BATTLE_BEATS_R450__)return;
 const REV='R450-beats-1',KEY='storyworld.r450.beats',HOLD=4.2,FADE=.45;
@@ -24,12 +25,12 @@ const BEATS=Object.freeze([
  ['ep1b02','b02-boss','engage','등줄기에 달라붙은 쓰레기 산이'],
  ['ep1b02','b02-boss','half','소파와 썩은 침대가 연달아'],
  ['ep1b03','b03-boss','engage','유리 조각과 서늘한 칼날이'],
- ['ep1b03','b03-boss','half','코앞까지 파고든 칼날에서'],
+ ['ep1b03','b03-boss','half','코앞까지 파고든 칼날을'],
  ['ep1b04','b04-boss','engage','식칼과 프라이팬을 마구 던졌다'],
- ['ep1b04','b04-boss','half','거대한 위장처럼 꿈틀거리는'],
- ['ep1b04','b04-boss','dead','베엘제붑이 무너져 내렸다'],
- ['ep1b05','b05-boss','engage','날카로운 칼날을 날렸다'],
- ['ep1b05','b05-boss','half','매혹의 빛이 내 손목에'],
+ ['ep1b04','b04-boss','half','거대한 위장처럼 꿈틀'],
+ ['ep1b04','b04-boss','dead','베엘제붑이 가루가 되며'],
+ ['ep1b05','b05-boss','engage','날카로운 칼날을 빠르게'],
+ ['ep1b05','b05-boss','half','매혹의 빛은 내 손목에'],
  ['ep1b05','b05-boss','enrage','칼끝이 오히려 내 목을'],
  ['ep1b05','b05-boss','dead','서윤의 등에서 이어진 실을'],
  ['ep1b07','b07-boss','engage','거대한 곰의 모습으로 달려들었다가'],

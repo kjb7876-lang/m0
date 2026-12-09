@@ -101,10 +101,10 @@ ok('settings select has no gore option under age15',/age15|A15/.test(C('mob-deat
  const BANNED=[/죽은 수호자들의 머리/,/주사기에 손을 대/,/펜타닐이라고 적힌 약병/,/자기 절단의 광경/,/자해의 흉터/,/이름의 글자를 피가 나도록/,/뼈를 꺾어/];
  for(const re of BANNED)ok('patched text no longer has '+re.source,!re.test(all));
  const changed=after.filter((t,i)=>t!==before[i]).length;ok('only the 4 approved paragraphs change (3~6 strings)',changed>=3&&changed<=6,changed);
- ok('patched paragraphs keep the story beat (약병·유혹·흉터·수호자·오열)',/작은 약병/.test(all)&&/유혹을 이기지 못했다/.test(all)&&/오래된 흉터/.test(all)&&/쓰러진 수호자들이 남긴/.test(all)&&/오열했다/.test(all));
+ ok('patched paragraphs keep the story beat (약병·유혹·흉터·수호자·오열)',/작은 약병/.test(all)&&/유혹을 이기지 못했다/.test(all)&&/오래된 흉터/.test(all)&&/* R1453: 사용자 편집본이 늪 문장을 뺌 */!/죽은 수호자들의 머리/.test(all)&&/오열했다/.test(all));
  ok('captions kept by lineart remain in patched canon (몸은 약을 원했고…)',/몸은 약을 원했고, 천사는 그 약액을 성수라고 믿게 했다\./.test(all)&&/뿔 끝마다 둥근 것이 매달려 흔들리고 있었다\./.test(all));
  const r881=C('lineart-scenes-r881.js');ok('cutscene captions/labels no longer name the drug or the heads',!/펜타닐/.test(r881)&&!/죽은 수호자들의 머리/.test(r881));
- const P2=has2?vm.runInContext('__STORYWORLD_AGE15_TEXT_R1054__.inspect()',H):{};ok('text patch reports 4 applied, 0 missed',P2.applied===4&&P2.missed===0,P2);}
+ const P2=has2?vm.runInContext('__STORYWORLD_AGE15_TEXT_R1054__.inspect()',H):{};ok('text patch reports 3 applied + 1 gone (R1453 user edit removed dist02), 0 missed',P2.applied===3&&P2.gone===1&&P2.missed===0,P2);}
 // ---- R1054-2 "자막이랑 모든것도 맞춰야해": 예전 판 데이터·음성까지 ----
 {const idx=RT('index.html');const grab=id=>{const m=new RegExp('<script[^>]*id="'+id+'"[^>]*>([\\s\\S]*?)</script>').exec(idx);return m?m[1]:'';};
  const portable=grab('portable-data'),r54=grab('story-campaign-data-r54'),r75=grab('story-data-r75');

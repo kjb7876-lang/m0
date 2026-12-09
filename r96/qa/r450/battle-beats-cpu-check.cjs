@@ -33,7 +33,7 @@ g.storyScene={};boss.hp=0;boss.deadRecorded=true;g.room.enemies.length=0;step(3)
 step(80);g.storyScene=null;step(3);ok('stale queued line dropped after story scene',B.inspect().stats.shown===2);
 // 쓰러짐 줄(서사 장면 없이)
 {const g4=env();vm.runInContext('var player={x:6,y:5,hp:10},room={id:"ep1b04",engaged:true,enemies:[{nativeId:"b04-boss",boss:true,hp:100,maxHp:100,x:5,y:5,spawnState:"active"}]};for(let i=0;i<3;i++){time+=.1;tick();}time+=20;tick();var e=room.enemies[0];e.hp=0;e.deadRecorded=true;room.enemies.length=0;for(let i=0;i<3;i++){time+=.1;tick();}',g4);
- ok('dead line after a real fight (Beelzebub collapses)',/베엘제붑이 무너져 내렸다/.test(g4.nodes[0].textContent));}
+ ok('dead line after a real fight (Beelzebub collapses)',/베엘제붑이 가루가 되며/.test(g4.nodes[0].textContent)/* R1453: 사용자 편집본 문장 */);}
 // 영화 모드
 const g2=env(),B2=g2.__STORYWORLD_BATTLE_BEATS_R450__;g2.__STORYWORLD_CINEMA_MODE_R370__={prefs:()=>({on:true})};
 vm.runInContext('var player={x:6,y:5,hp:10},room={id:"ep1b05",engaged:true,enemies:[{nativeId:"b05-boss",boss:true,hp:100,maxHp:100,x:5,y:5,spawnState:"active"}]};',g2);
