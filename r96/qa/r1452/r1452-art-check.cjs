@@ -22,7 +22,7 @@ const CASES=[
  ['08','kair08','kair-guardian-25','태엽 수집자'],['08','kair02','kair-guardian-43','태엽 수집자',{r74Monster:'clock'}],['08','u201','u201-e2','태엽 수집자'],['08','u201','u201-e1','태엽 수집자 우두머리'],
  ['08','ep1b09','b09-c1','태엽 수집자'],['08','cult04','c104-e1','태엽 수집자'],['08','u202','u202-e1','태엽 수집자 증원'],
 ];
-const HOLD=new Set(['06','20']);
+const HOLD=new Set(['06','20','02','15']);  // 둘째 묶음 QA: 02 8.60·15 8.64 미달
 for(const [num,z,nid,nm,o] of CASES)ok(HOLD.has(num)?!r1452(z,mob(nid,nm,o)):r1452(z,mob(nid,nm,o))===num,`① ${z} ${nid} '${nm}' → R1452 ${num} 아님(${JSON.stringify(ent(z,mob(nid,nm,o))?.name)})`);
 ok(!r1452('samong',mob('x','폭격기억 사이보그 사냥개',{id:'sm103:폭격기억 사이보그 사냥개'})),'HOLD 사몽 폭격기억 사냥개(20 미달)가 R1452 그림을 받음');
 // ② 다른 몹은 받지 않는다(같은 엔진 id·비슷한 이름)
@@ -35,6 +35,15 @@ ok(!r1452('samong',mob('x','사냥개',{id:'sm103:사냥개'})),'② 사몽 다�
 // ③ 표 모양·자산
 const T=w('dist06').__STORYWORLD_MOB_DIR_ART_R1377_DATA__.enemies;const NEED={walk_side:6,walk_up:4,walk_down:4,atk_side:6,atk_up:6,atk_down:6,idle_side:4,hit_side:3};
 const KEYS={'06':'@name:검은기둥 주문사','07':'@name:유리 망령','08':'@name:태엽 수집자','20':'@samong:폭격기억 사이보그 사냥개'};
+// 둘째 묶음(01 뿌리에 묶인 근위의 기억·02 진흙등 거미·15 기계화 감옥 공명기사): ① 어디서든 새 그림 ② u202 '감옥 공명기사'(기계화 아님, R1395 제 그림)·참호·최종문 공명기사는 그대로
+for(const [num,z,nid,nm] of [['01','dist00','a11-c1','뿌리에 묶인 근위의 기억 1'],['01','dist00','a11-c1','뿌리에 묶인 근위의 기억 3'],['01','dist00','a11-c1','중간보스 · 뿌리에 묶인 근위의 기억'],
+ ['02','dist01','dist01-sp1','진흙등 거미 2'],['02','dist01','dist01-sp1','진흙등 거미 5'],['02','dist01','dist01-sp1','진흙등 거미 우두머리'],
+ ['15','kair07','kair-guardian-19','기계화 감옥 공명기사'],['15','kair07','kair-guardian-21','기계화 감옥 공명기사 우두머리'],['15','kair07','kair-guardian-22','중간보스 · 기계화 감옥 공명기사']])
+ok(HOLD.has(num)?!r1452(z,mob(nid,nm)):r1452(z,mob(nid,nm))===num,`① ${z} ${nid} '${nm}' → R1452 ${num} 아님(HOLD 면 받으면 안 됨)(${JSON.stringify(ent(z,mob(nid,nm))?.name)})`);
+for(const [z,nid,nm,want] of [['u202','u202-e3','감옥 공명기사','감옥 공명기사'],['u202','u202-e3','중간보스 · 감옥 공명기사','감옥 공명기사'],['u201','u201-e3','참호 공명기사',null],['u203','u203-e3','최종문 공명기사',null],
+ ['dist01','dist01-sp1','보랏빛 알집지기 4','보랏빛 알집지기'],['ep1a11','a11-c1','뿌리 추적자',null],['cult02','c102-e9','감옥 공명기사',null]]){
+ const E=ent(z,mob(nid,nm));ok(!(E&&E.r1452),`② ${z} '${nm}' 이 R1452 ${E&&E.r1452} 그림을 받음`);if(want)ok(E&&String(E.name||E.game||'').includes(want),`② ${z} '${nm}' 제 그림(${want}) 회귀: ${E&&E.name}`);}
+Object.assign(KEYS,{'01':'@name:뿌리에 묶인 근위의 기억','02':'@name:진흙등 거미','15':'@name:기계화 감옥 공명기사'});
 for(const [num,k] of Object.entries(KEYS)){const E=T[k];if(HOLD.has(num)){ok(!E,`HOLD ${num} 미달인데 표 ${k} 있음`);continue;}ok(E&&E.r1452===num,`③ 표 ${k} 없음`);if(!E)continue;ok(E.full===1&&E.anyRef===1&&E.cell===512&&E.foot===488,`③ ${num} full·anyRef·칸 규격`);
  ok(E.vis>=250,`③ ${num} vis ${E.vis} < 250`);
  for(const [s,c] of Object.entries(NEED)){const S=E.sheets[s];ok(S&&S.n===c&&S.feet.length===c&&S.feet.every(v=>Math.abs(v-488)<=18),`③ ${num} ${s} 시트 칸·발 줄`);

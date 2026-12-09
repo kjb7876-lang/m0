@@ -26,6 +26,10 @@ MOBS = {
     '08': ('clockwork-scavenger', '@name:태엽 수집자', '태엽 수집자', {}),
     '20': ('bomb-memory-cyber-hound', '@samong:폭격기억 사이보그 사냥개', '폭격기억 사이보그 사냥개',
            {'walk_side': '20src', 'atk_side': '20src', 'idle_side': '20src', 'hit_side': '20src'}),
+    # 둘째 묶음(12-09 08:13Z)
+    '01': ('rootbound-retainer-memory', '@name:뿌리에 묶인 근위의 기억', '뿌리에 묶인 근위의 기억', {}),  # dist00 (엔진 a11-c1)
+    '02': ('mudback-spider', '@name:진흙등 거미', '진흙등 거미', {}),  # dist01 (엔진 dist01-sp1)
+    '15': ('mechanized-prison-knight', '@name:기계화 감옥 공명기사', '기계화 감옥 공명기사', {}),  # kair07 (엔진 kair-guardian-19~22); u202 '감옥 공명기사'는 R1395 제 그림
 }
 def biggest(cells):
     def f(im):
@@ -40,7 +44,8 @@ FIX[('20', 'hit_side')] = lambda im: A95.shrink([0, 1], .74)(A94.tidy(im))  # SA
 AIR = {('07', 'walk_up'): {3}}  # 유리 망령(떠 있는 망령) 위 걷기 4칸: 발 줄의 떨어진 유리 조각을 지우면 자락 끝이 436 — 그 칸만 떠오르는 출렁임으로 두고 발 줄은 488
 VIS = {'20': 260}
 # QA 7분야(12-09 08:12Z): 07 8.76·08 8.82 통과 / 06 8.60(갈색 몸이 바닥에 묻힘·주문 빛 없음)·20 8.66(옆 시트 은회색 그대로) 미달 → 옛 그림 유지, Dots r2
-QA_OFF = {'06', '20'}  # 네발 긴 몸 — 몸통 줄 잣대가 다리를 빼 표 하한 250 아래(R1394 21 과 같음)
+# 둘째 묶음 QA(08:31Z): 01 8.72 통과 / 02 8.60(등 등불 없음·바닥과 대비 약함)·15 8.64(무기·공명 표시 없음) 미달 → 옛 그림 유지, Dots r2
+QA_OFF = {'06', '20', '02', '15'}  # 네발 긴 몸 — 몸통 줄 잣대가 다리를 빼 표 하한 250 아래(R1394 21 과 같음)
 
 def main():
     src = sys.argv[1]; apply = '--apply' in sys.argv; out, report = {}, {}

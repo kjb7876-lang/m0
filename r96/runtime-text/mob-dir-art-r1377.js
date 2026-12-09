@@ -70,9 +70,10 @@ function byName(D,z,nm){const L=z&&nm?nameIdx(D).get(z):null;if(!L)return null;f
 /* R1452 이름 다른 몹 막기: game 줄기 없는 지역 id 표('<id>@<지역>')가 같은 엔진 id 를 빌린 다른 이름 몹(R74 순찰 유리 망령·태엽 수집자, 소독등 타락천사,
    기계화 감옥 공명기사, 검은 소환 기둥)에도 붙어 남의 그림이 나왔다(사용자 12-09) → 줄기(중간보스·/기계화/번호·증원·우두머리·추격대·짙은 형상 뗌)가 서로 안 겹치면 그 표를 쓰지 않는다.
    R74 순찰 몹도 같은 규칙(재 나방·뿌리 추적자 순찰은 제 이름 새 그림 유지, 유리 망령·태엽 수집자는 제 이름 R248/R410 그림). */
-const core1452=s=>String(s||'').replace(/^(중간보스|출현 둥지|지역 수호자)\s*·\s*/,'').replace(/\s*·\s*짙은 형상$/,'').replace(/^기계화\s+/,'').replace(/(\s+(\d+|증원|후속 증원|우두머리|추격대))+$/,'').trim();
+const core1452=(s,keep)=>{let t=String(s||'').replace(/^(중간보스|출현 둥지|지역 수호자)\s*·\s*/,'').replace(/\s*·\s*짙은 형상$/,'');if(!keep)t=t.replace(/^기계화\s+/,'');return t.replace(/(\s+(\d+|증원|후속 증원|우두머리|추격대))+$/,'').trim();};
 /* R1452 첫 묶음(Dots SW-2D-R1452): 여러 지역에 여러 엔진 id 로 나오는 이름 몹(유리 망령·태엽 수집자·검은기둥 주문사)은 '@name:<이름 줄기>' 표 하나로 — 제 지역 표가 맞으면 그쪽이 먼저 */
-const named1452=(D,nm)=>{const k=core1452(nm);return k.length>=2?D['@name:'+k]||null:null;};
+/* '기계화 감옥 공명기사'(kair07)처럼 '기계화' 가 붙은 이름은 그 이름 표를 먼저 — 기계화 아닌 '감옥 공명기사'(u202)는 제 그림 */
+const named1452=(D,nm)=>{const k1=core1452(nm,1),k=core1452(nm);return (k1.length>=2&&D['@name:'+k1])||(k.length>=2&&D['@name:'+k])||null;};
 function foreign1452(R,e,nm){if(R.game||!R.name)return false;const a=core1452(nm),b=core1452(R.name);return a.length>=2&&b.length>=2&&!a.includes(b)&&!b.includes(a);}
 function entry(e){if(!prefs.on||!e||!(e.hp>0)||e.persona||e.disabled)return null;const D=DATA(),n=smName(e);if(n&&D['@samong:'+n])return D['@samong:'+n];const id=String(e.nativeId||''),z=typeof room!=='undefined'&&room?.id?String(room.id):'',nm=String(e.name||'');
  /* R1392 교단: 같은 엔진 id 를 다른 몹(기계화 복종 봉인구·자비 교정관·태엽 수집자·설원 아래의 기계 다리 등)이 같이 쓴다 → 표 game(게임 이름 줄기)이 이름에 있을 때만 */
