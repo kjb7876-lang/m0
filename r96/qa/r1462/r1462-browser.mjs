@@ -48,7 +48,7 @@ try{
  ok(end.act==='boss'||end.fin||(end.done&&!a3.wasDone),'⑤ 사념체 뒤 다음 단계로: '+JSON.stringify({a3,end}));
 
  // ⑥ SN-02~07: 구역마다 원래 중간보스가 쓰러진 뒤 사념체가 나오고, 제 시전 시트·이펙트를 그리며, 자산이 다 읽힌다
- for(const [sn,z,mid,name] of [['02','u202','u202-mid','의목사 B'],['03','hando01','mb-hando01','라우렌 두 주인'],['04','murder01','mb-murder01','윤하람'],['05','murder02','mb-murder02','장민재'],['06','murder04','murder04-mid','고서진'],['07','murder03','mb-murder03','한이경']]){
+ for(const [sn,z,mid,name] of [['04','murder01','mb-murder01','윤하람'],['05','murder02','mb-murder02','장민재'],['06','murder04','murder04-mid','고서진'],['07','murder03','mb-murder03','한이경']]){
   await p.evaluate(async z=>{await enterRegion(z,null,{layer:'DREAM',restore:true});},z);await p.waitForFunction(()=>!loading,null,{timeout:150000});await skip(p);await p.evaluate(()=>{guide=false;player.hp=player.maxHp=1e9;});
   await kill({toString:()=>'e=>e.nativeId==='+JSON.stringify(mid)});await skip(p);await ticks(40);await skip(p);
   const g=await p.evaluate(sn=>{const e=room.enemies.find(e=>e.nativeId==='r1462-sn'+sn);return e?{name:e.name,st:e.spawnState}:null;},sn);
@@ -61,5 +61,11 @@ try{
   ok(new RegExp('r1462/sn'+sn+'/skill_cast_side8').test(look)&&I.fxDrawn>f0&&I.errors===0,'⑥ SN-'+sn+' 시전 시트·이펙트 '+JSON.stringify({look:look.slice(0,90),fx:I.fxDrawn-f0,err:I.lastError}));
   const bad=await p.evaluate(async sn=>{const out=[];for(const f of ['idle_side4','walk_side6','walk_up4','walk_down4','atk_side6','atk_up6','atk_down6','hit_side3','death_side6','skill_cast_side8','skill_fx8','body']){const r=await fetch('assets/r1462/sn'+sn+'/'+f+'.webp');if(!r.ok)out.push(f+':'+r.status);}return out;},sn);
   ok(bad.length===0,'⑥ SN-'+sn+' 자산 읽기 '+bad.join(','));}
+
+ // SN-02·03 은 QA 미달로 뺌: 원래 중간보스가 쓰러져도 안 나옴
+ for(const [sn,z,mid] of [['02','u202','u202-mid'],['03','hando01','mb-hando01']]){
+  await p.evaluate(async z=>{await enterRegion(z,null,{layer:'DREAM',restore:true});},z);await p.waitForFunction(()=>!loading,null,{timeout:150000});await skip(p);
+  await kill({toString:()=>'e=>e.nativeId==='+JSON.stringify(mid)});await skip(p);await ticks(40);
+  const g=await p.evaluate(()=>room.enemies.filter(e=>/악성 사념체/.test(e.name||'')).length);ok(g===0,'⑥ 뺀 SN-'+sn+' 안 나옴 '+g);}
 }catch(e){fail++;console.log('FAIL error',String(e).slice(0,300));try{await p.screenshot({path:out+'/r1462-error.png'});}catch(_){}}
 console.log(`R1462 browser ${pass}/${pass+fail}`);await b.close();process.exit(fail?1:0);

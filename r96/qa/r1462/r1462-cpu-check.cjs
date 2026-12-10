@@ -71,8 +71,9 @@ if(W){
 }
 
 // ⑥ SN-02~07(Dots 납품 12-10): 구역마다 원래 중간보스가 쓰러진 뒤 제 이름·제 시트·제 고유 스킬로 나온다
-const SN=[['SN-02','u202','u202-mid','의목사 B 악성 사념체','구원의 칼날'],['SN-03','hando01','mb-hando01','라우렌 두 주인 악성 사념체','기다리는 인형의 창'],
- ['SN-04','murder01','mb-murder01','윤하람 악성 사념체','받지 못한 전화'],['SN-05','murder02','mb-murder02','장민재 악성 사념체','지워진 출입 기록'],
+// SN-02·03 은 QA r2 미달(8.62·8.38, 12-10 11:42Z) — 새 그림 전까지 표에서 뺌(나오면 안 됨)
+const HELD=[['SN-02','u202','u202-mid'],['SN-03','hando01','mb-hando01']];
+const SN=[['SN-04','murder01','mb-murder01','윤하람 악성 사념체','받지 못한 전화'],['SN-05','murder02','mb-murder02','장민재 악성 사념체','지워진 출입 기록'],
  ['SN-06','murder04','murder04-mid','고서진 악성 사념체','끊긴 비상벨'],['SN-07','murder03','mb-murder03','한이경 악성 사념체','공실 도장']];
 {const W6=world();if(W6){const A6=W6.__STORYWORLD_THOUGHTFORM_R1462__;const tb=A6.table();
  for(const [sn,z,mid,name,skill] of SN){const d='sn'+sn.slice(3);const row=tb.find(t=>t.sn===sn);
@@ -90,18 +91,15 @@ const SN=[['SN-02','u202','u202-mid','의목사 B 악성 사념체','구원의 �
   for(let i=0;i<20*3;i++){const c=A6.inspect().spots||[];if(c.length){W6.player.x=c[0][0];W6.player.y=c[0][1];}vm.runInContext('tick(.05)',W6);}
   ok(W6.hurts.filter(h=>h[1]==='r1462-thoughtform').length===1,'⑥ '+sn+' 한 시전 한 번 맞음 '+JSON.stringify(W6.hurts));}
  // 방향 시트(SN-03·04·05)는 영웅이 왼쪽이면 좌우를 뒤집어 그린다(시트는 오른쪽으로 뻗음)
- for(const [sn,z,mid] of [['SN-04','murder01','mb-murder01'],['SN-02','u202','u202-mid']]){
+ for(const [sn,z,mid] of [['SN-04','murder01','mb-murder01'],['SN-07','murder03','mb-murder03']]){
   const out=vm.runInContext(`(()=>{room=makeRoom(${JSON.stringify(z)});room.enemies.find(e=>e.nativeId===${JSON.stringify(mid)}).hp=0;for(let i=0;i<3;i++)tick(.05);const e=room.enemies.find(e=>/악성 사념체/.test(e.name||''));e.spawnState='active';player.x=e.x+30;for(let i=0;i<60;i++)tick(.05);/* 앞 검사의 시전이 다 끝나게 */
    const ops=[];ctx={commands:[],globalAlpha:1,save(){ops.push('save')},restore(){ops.push('restore')},translate(){},scale(x,y){ops.push('scale'+x)},drawImage(){ops.push('img')}};
    readyImage=()=>({ready:true,image:{complete:true,naturalWidth:4096}});player.x=e.x-2.5;player.y=e.y;__STORYWORLD_THOUGHTFORM_R1462__.cast(e);for(let i=0;i<14;i++)tick(.05);drawEffect({type:'r1462-fx'});return ops;})()`,W6);
   const flipped=out.includes('scale-1');ok(out.includes('img')&&(sn==='SN-04'?flipped:!flipped),'⑥ '+sn+' 왼쪽 영웅 뒤집기 '+(sn==='SN-04')+' 실제 '+out.join(','));}
- // SN-03 실 창: 맞으면 사념체 쪽으로 조금 끌림(막힌 칸이면 안 끌림)
- {const res=vm.runInContext(`(()=>{room=makeRoom('hando01');room.enemies.find(e=>e.nativeId==='mb-hando01').hp=0;for(let i=0;i<3;i++)tick(.05);const e=room.enemies.find(e=>/악성 사념체/.test(e.name||''));e.spawnState='active';
-   hurts.length=0;player.x=e.x+30;for(let i=0;i<60;i++)tick(.05);blocked=()=>false;player.x=e.x+3;player.y=e.y;const API=__STORYWORLD_THOUGHTFORM_R1462__;API.cast(e);let x0=null;for(let i=0;i<60;i++){const c=API.inspect().spots;if(c.length){player.x=c[0][0];player.y=c[0][1];if(x0===null)x0=player.x;}tick(.05);if(x0!==null&&hurts.length)break;}
-   const moved=Math.abs(e.x-player.x)<Math.abs(e.x-x0)-.2;
-   hurts.length=0;blocked=()=>true;player.x=e.x+3;player.y=e.y;API.cast(e);let x1=null,px=null;for(let i=0;i<80;i++){const c=API.inspect().spots;if(c.length){if(x1===null){x1=c[0][0];}player.x=x1;player.y=c[0][1];}tick(.05);if(hurts.length&&px===null)px=player.x;}
-   return {moved,stuck:px===x1};})()`,W6);
-  ok(res.moved,'⑥ SN-03 맞으면 사념체 쪽으로 끌림');ok(res.stuck,'⑥ SN-03 막힌 칸으로는 안 끌림');}
+ // 뺀 SN-02·03: 표에 없고, 원래 중간보스가 쓰러져도 사념체가 안 나옴
+ for(const [sn,z,mid] of HELD){ok(!tb.some(t=>t.sn===sn),'⑥ 뺀 '+sn+' 가 표에 있음');
+  const r=vm.runInContext(`(()=>{room=makeRoom(${JSON.stringify(z)});layer='DREAM';room.enemies.find(e=>e.nativeId===${JSON.stringify(mid)}).hp=0;for(let i=0;i<3;i++)tick(.05);return room;})()`,W6);
+  ok(!r.enemies.some(e=>/악성 사념체/.test(e.name||'')),'⑥ 뺀 '+sn+' 사념체가 나옴');}
 }}
 // ④ 연결
 for(const f of ['idle_side4','walk_side6','walk_up4','walk_down4','atk_side6','atk_up6','atk_down6','hit_side3','death_side6','skill_cast_side8','skill_fx8','body'])

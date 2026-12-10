@@ -38,12 +38,6 @@ const TABLE=[
 // SN-02~07 Dots 납품(12-10). anchor = 시트 칸에서 땅에 닿는 줄(가로로 뻗는 시트는 가운데 아래), flip = 오른쪽으로 뻗는 시트라 영웅이 왼쪽이면 뒤집음,
 //  QA 12-10(6종 8.29~8.61 미달): 그림 크기 약 1.6배(size)·반지름 1.25배, 터지는 칸 진하게(r1462/fxpunch.py), 걷기 3방향 떠오름(walkbob.py, 발 줄은 떠오르기 전 값), 옅은 네모 안개 지움(clean8.py). 원본 src/SN-0x, 고친 판 SN-0x-r2.
 //  pull = 맞으면 사념체 쪽으로 끌리는 칸 수(라우렌 실 창, 막힌 칸 앞에서 멈춤). 수치는 SN-01 기준에 스킬 모양만 다르게.
- {sn:'SN-02',zone:'u202',base:'u202-mid',nid:'r1462-sn02',name:'의목사 B 악성 사념체',dir:'assets/r1462/sn02/',vis:397,
-  feet:{idle_side:[488,488,488,488],walk_side:[488,488,488,488,488,488],walk_up:[488,488,488,488],walk_down:[487,487,488,487],atk_side:[488,488,487,487,488,488],atk_up:[488,488,488,488,488,488],atk_down:[487,487,487,487,487,487],hit_side:[488,487,488],death_side:[488,487,484,483,477,488],skill_cast_side:[488,488,488,488,488,488,488,488]},
-  skill:{name:'구원의 칼날',layout:'blades6',fx:'skill_fx8',n:8,fps:12,impact:4,radius:1.05,size:5.8,anchor:486,dmgK:1.25,cast:1.0,release:.55,cd:9,first:4,range:8}},
- {sn:'SN-03',zone:'hando01',base:'mb-hando01',nid:'r1462-sn03',name:'라우렌 두 주인 악성 사념체',dir:'assets/r1462/sn03/',vis:403,
-  feet:{idle_side:[487,487,487,487],walk_side:[487,487,487,487,487,487],walk_up:[487,487,487,487],walk_down:[487,487,487,487],atk_side:[487,488,488,488,488,487],atk_up:[487,488,488,488,488,487],atk_down:[487,487,487,487,487,487],hit_side:[488,488,487],death_side:[488,488,488,488,488,487],skill_cast_side:[487,487,487,487,488,488,488,487]},
-  skill:{name:'기다리는 인형의 창',layout:'one',fx:'skill_fx8',n:8,fps:11,impact:2,radius:1.5,size:7.6,anchor:300,flip:1,pull:1.2,dmgK:1.2,cast:1.0,release:.5,cd:9.5,first:4,range:8}},
  {sn:'SN-04',zone:'murder01',base:'mb-murder01',nid:'r1462-sn04',name:'윤하람 악성 사념체',dir:'assets/r1462/sn04/',vis:398,
   feet:{idle_side:[486,486,486,486],walk_side:[486,486,486,486,486,486],walk_up:[488,488,488,488],walk_down:[486,486,486,486],atk_side:[486,488,488,487,487,486],atk_up:[488,488,488,488,488,488],atk_down:[486,488,488,487,487,486],hit_side:[484,484,486],death_side:[484,488,487,487,486,482],skill_cast_side:[486,488,488,488,488,488,488,486]},
   skill:{name:'받지 못한 전화',layout:'fan3',fx:'skill_fx8',n:8,fps:10,impact:3,radius:1.35,size:7.6,anchor:330,flip:1,dmgK:1.25,cast:1.0,release:.5,cd:9,first:4,range:8}},
@@ -56,6 +50,15 @@ const TABLE=[
  {sn:'SN-07',zone:'murder03',base:'mb-murder03',nid:'r1462-sn07',name:'한이경 악성 사념체',dir:'assets/r1462/sn07/',vis:403,
   feet:{idle_side:[487,487,486,487],walk_side:[487,487,487,487,487,487],walk_up:[488,488,488,488],walk_down:[487,487,487,487],atk_side:[487,488,488,488,488,487],atk_up:[488,488,488,488,488,488],atk_down:[487,487,487,487,487,487],hit_side:[488,488,487],death_side:[488,488,488,488,487,484],skill_cast_side:[487,488,488,488,487,488,488,487]},
   skill:{name:'공실 도장',layout:'stamp3',fx:'skill_fx8',n:8,fps:10,impact:2,radius:1.25,size:6.2,anchor:400,dmgK:1.3,cast:1.0,release:.5,cd:9,first:4,range:8}}
+];
+// QA r2 미달로 뺀 것(12-10 11:42Z, SN-02 8.62 칼날 이펙트 가늚·SN-03 8.38 위 공격·두 몸 엉킴) — 새 그림이 오면 TABLE 로 옮긴다. 자산은 /mnt/project-files/r1462/held-webp
+const HELD_R1462=[
+ {sn:'SN-02',zone:'u202',base:'u202-mid',nid:'r1462-sn02',name:'의목사 B 악성 사념체',dir:'assets/r1462/sn02/',vis:397,
+  feet:{idle_side:[488,488,488,488],walk_side:[488,488,488,488,488,488],walk_up:[488,488,488,488],walk_down:[487,487,488,487],atk_side:[488,488,487,487,488,488],atk_up:[488,488,488,488,488,488],atk_down:[487,487,487,487,487,487],hit_side:[488,487,488],death_side:[488,487,484,483,477,488],skill_cast_side:[488,488,488,488,488,488,488,488]},
+  skill:{name:'구원의 칼날',layout:'blades6',fx:'skill_fx8',n:8,fps:12,impact:4,radius:1.05,size:5.8,anchor:486,dmgK:1.25,cast:1.0,release:.55,cd:9,first:4,range:8}},
+ {sn:'SN-03',zone:'hando01',base:'mb-hando01',nid:'r1462-sn03',name:'라우렌 두 주인 악성 사념체',dir:'assets/r1462/sn03/',vis:403,
+  feet:{idle_side:[487,487,487,487],walk_side:[487,487,487,487,487,487],walk_up:[487,487,487,487],walk_down:[487,487,487,487],atk_side:[487,488,488,488,488,487],atk_up:[487,488,488,488,488,487],atk_down:[487,487,487,487,487,487],hit_side:[488,488,487],death_side:[488,488,488,488,488,487],skill_cast_side:[487,487,487,487,488,488,488,487]},
+  skill:{name:'기다리는 인형의 창',layout:'one',fx:'skill_fx8',n:8,fps:11,impact:2,radius:1.5,size:7.6,anchor:300,flip:1,pull:1.2,dmgK:1.2,cast:1.0,release:.5,cd:9.5,first:4,range:8}}
 ];
 const BY_ZONE=new Map(TABLE.map(s=>[s.zone,s])),BY_NID=new Map(TABLE.map(s=>[s.nid,s]));
 // ── 그림 표(R1377) ──
