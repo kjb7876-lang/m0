@@ -24,6 +24,67 @@ SKILL = {'S4': ('s4-black-loop', '검은 고리'), 'S7': ('s7-rival-vibro', '상
 ALPHA_K = 2.0
 FIX = {}  # (B번호, 시트) → 손질
 
+# ---- QA 3차(12-10) 검은 고리 보스 B4 손질: 8.48 미달 — 공격이 안 읽힘·검은 한 덩어리·쓰러짐 첫 칸 검은 원판 ----
+from PIL import ImageChops, ImageFilter, ImageEnhance, ImageDraw
+def _cells(im, n): return [im.crop((i * CELL, 0, i * CELL + CELL, CELL)) for i in range(n)]
+def _join(C):
+    out = Image.new('RGBA', (CELL * len(C), CELL), (0, 0, 0, 0))
+    for i, c in enumerate(C): out.paste(c, (i * CELL, 0))
+    return out
+def _mask(c): return c.split()[3].point(lambda v: 255 if v > 60 else 0)
+def _rim(c):
+    """금속 반사광: 몸 전체 밝기 ×1.3, 가장자리 띠(9px)에 위쪽일수록 센 은빛 스크린 덧칠"""
+    a = c.split()[3]; m = _mask(c); bb = m.getbbox()
+    if not bb: return c
+    rgb = ImageEnhance.Brightness(c.convert('RGB')).enhance(1.3)
+    edge = ImageChops.subtract(m, m.filter(ImageFilter.MinFilter(9))).filter(ImageFilter.GaussianBlur(1.5))
+    y0, y1 = bb[1], bb[3]; grad = Image.new('L', (CELL, CELL), 0); gd = ImageDraw.Draw(grad)
+    for y in range(CELL):
+        t = 0 if y < y0 else min(1, (y - y0) / max(1, y1 - y0)); gd.line([(0, y), (CELL, y)], fill=int(255 * (1 - .55 * t)))
+    w = ImageChops.multiply(edge, grad).point(lambda v: int(v * .75))
+    hi = ImageChops.screen(rgb, Image.new('RGB', (CELL, CELL), (205, 210, 222)))
+    rgb = Image.composite(hi, rgb, w); out = rgb.convert('RGBA'); out.putalpha(a); return out
+def _place(c, ang, sc, sy=1.0):
+    """칸을 몸 상자 가운데로 돌리고(ang°) 키우고(sc) 세로로 눌러(sy) 발 아래끝을 원래 줄에 맞춤"""
+    bb = _mask(c).getbbox()
+    if not bb: return c
+    cx, cy, bot = (bb[0] + bb[2]) / 2, (bb[1] + bb[3]) / 2, bb[3]
+    r = c.rotate(ang, resample=Image.BICUBIC, center=(cx, cy))
+    if sc != 1 or sy != 1:
+        W, H = int(CELL * sc), int(CELL * sc * sy); r = r.resize((W, H), Image.BICUBIC)
+        t = Image.new('RGBA', (CELL, CELL), (0, 0, 0, 0)); t.paste(r, (int(cx - cx * sc), int(cy - cy * sc * sy))); r = t
+    b2 = _mask(r).getbbox()
+    if b2:
+        t = Image.new('RGBA', (CELL, CELL), (0, 0, 0, 0)); t.paste(r, (0, bot - b2[3])); r = t
+    return r
+def _hole(c):
+    f = _mask(c).copy(); ImageDraw.floodfill(f, (0, 0), 128); return f.point(lambda v: 255 if v == 0 else 0)
+def _glow(c, k):
+    """정점: 고리 안쪽 빈 구멍에 창백한 빛(닫힌 고리가 시간을 삼키는 순간)"""
+    H = _hole(c); bb = H.getbbox()
+    if not bb: return c
+    cx, cy, rx, ry = (bb[0] + bb[2]) / 2, (bb[1] + bb[3]) / 2, max(1, (bb[2] - bb[0]) / 2), max(1, (bb[3] - bb[1]) / 2)
+    rad = Image.new('L', (CELL, CELL), 0); rd = ImageDraw.Draw(rad)
+    for i in range(24, 0, -1):  # 가운데가 가장 밝고 테두리 쪽으로 옅어지는 동심 타원
+        f = i / 24; rd.ellipse((cx - rx * f, cy - ry * f, cx + rx * f, cy + ry * f), fill=int(255 * (1 - .7 * f)))
+    h = ImageChops.multiply(H.filter(ImageFilter.GaussianBlur(8)), rad.filter(ImageFilter.GaussianBlur(4))).point(lambda v: min(255, int(v * k * 1.25)))
+    g = Image.new('RGBA', (CELL, CELL), (232, 226, 255, 0)); g.putalpha(h)
+    return Image.alpha_composite(g, c)
+B4_ANG, B4_SC, B4_GLOW = [0, 8, 22, 36, 22, 8], [1, 1.02, 1.06, 1.08, 1.04, 1.0], {2: .62, 3: .85, 4: .4}
+def b4_atk(im):
+    C = [_place(_rim(c), B4_ANG[i], B4_SC[i]) for i, c in enumerate(_cells(im, 6))]
+    return _join([_glow(c, B4_GLOW[i]) if i in B4_GLOW else c for i, c in enumerate(C)])
+def b4_plain(n): return lambda im: _join([_rim(c) for c in _cells(im, n)])
+def b4_death(idle_cell):
+    """쓰러짐 6칸(Dots 죽음 시트 없음): 고리가 돌며 바닥으로 눕고 어두워짐 — R462 가 .16초씩 넘김(구멍은 끝까지 남음)"""
+    SY, AN, BR, AL = [1, .85, .65, .45, .3, .2], [0, 10, 20, 30, 40, 50], [1, .85, .7, .56, .46, .38], [1, 1, 1, .9, .78, .62]
+    out = []
+    for i in range(6):
+        c = _place(idle_cell, AN[i], 1.0, SY[i]); a = c.split()[3].point(lambda v, k=AL[i]: int(v * k))
+        rgb = ImageEnhance.Brightness(c.convert('RGB')).enhance(BR[i]).convert('RGBA'); rgb.putalpha(a); out.append(rgb)
+    return _join(out)
+for _k, _n in NEED.items(): FIX[('B4', _k)] = b4_atk if _k.startswith('atk_') else b4_plain(_n)
+
 def sha(p): return hashlib.sha256(open(p, 'rb').read()).hexdigest()
 
 def main():
@@ -43,6 +104,12 @@ def main():
             rel = f'assets/r1464/{slug}/{key}{n}.webp'; M['sheets'][key] = {'path': rel, 'n': n, 'feet': feet}
             if apply:
                 dst = os.path.join(ROOT, 'r96', 'runtime-text', rel); os.makedirs(os.path.dirname(dst), exist_ok=True); im.save(dst, 'WEBP', quality=90, method=6)
+        if b == 'B4' and 'idle_side' in M['sheets']:
+            idle0 = _rim(Image.open(os.path.join(src, b, 'idle_side4.png')).convert('RGBA').crop((0, 0, CELL, CELL)))
+            dim = b4_death(idle0); errs, feet, _ = A94.check(dim, 6, fl); R['errors'] += [f'death_side: {e}' for e in errs if '몸' not in e]
+            rel = f'assets/r1464/{slug}/death_side6.webp'; M['sheets']['death_side'] = {'path': rel, 'n': 6, 'feet': feet}
+            if apply:
+                dst = os.path.join(ROOT, 'r96', 'runtime-text', rel); os.makedirs(os.path.dirname(dst), exist_ok=True); dim.save(dst, 'WEBP', quality=90, method=6)
         stand = sorted(x for x in stand if x > 0); M['vis'] = max(250, stand[len(stand) // 2]) if stand else 340; R['vis'] = M['vis']
         if not R['errors']: out['bodies']['@samongboss:' + name] = M
     for s, (slug, name) in SKILL.items():
