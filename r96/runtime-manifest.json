@@ -29678,6 +29678,126 @@
       "sha256": "91c714014c42580c7d2394f219f8b046e13465fa164b6e046319be7065fbd351"
     },
     {
+      "path": "assets/r1452/12-repeated-fall-causality-echo/atk_down6.webp",
+      "bytes": 138006,
+      "sha256": "4b6d6260f0b9d4d62c4ef440047fbe2de78c9e8b6929db5bff76489fb60cdad2"
+    },
+    {
+      "path": "assets/r1452/12-repeated-fall-causality-echo/atk_side6.webp",
+      "bytes": 139216,
+      "sha256": "b437f9e624d44cea6174f382920d030817b536daa07e142c4ce4f306d6222431"
+    },
+    {
+      "path": "assets/r1452/12-repeated-fall-causality-echo/atk_up6.webp",
+      "bytes": 134412,
+      "sha256": "73d2b436249b71cbc7604b1217724253051e31f3f10db0d2eb5af73c6963c36f"
+    },
+    {
+      "path": "assets/r1452/12-repeated-fall-causality-echo/hit_side3.webp",
+      "bytes": 80358,
+      "sha256": "907a8e37073ea5959fe1fc843889daae2338a211b0342c1a35933517dea870fd"
+    },
+    {
+      "path": "assets/r1452/12-repeated-fall-causality-echo/idle_side4.webp",
+      "bytes": 88462,
+      "sha256": "ea40bd5c3ecd49569b9b9ef81e5a30e7fe0e7c712a27b5c13b9444845ab6c9a4"
+    },
+    {
+      "path": "assets/r1452/12-repeated-fall-causality-echo/walk_down4.webp",
+      "bytes": 98430,
+      "sha256": "9bd4340e5c5a0c5707d17d6b0b638d4fb5f0dfa1e19bf58df1204da584a03705"
+    },
+    {
+      "path": "assets/r1452/12-repeated-fall-causality-echo/walk_side6.webp",
+      "bytes": 152954,
+      "sha256": "19688c3261d0130fd1a4ce024bc9e9b871f8ee493b85799c0963a0a3704941f7"
+    },
+    {
+      "path": "assets/r1452/12-repeated-fall-causality-echo/walk_up4.webp",
+      "bytes": 103470,
+      "sha256": "bae9540e5d46653512b186b3760d26bacafe3cd78e83e29faeee7977cd374215"
+    },
+    {
+      "path": "assets/r1452/13-disinfection-lamp-fallen-angel/atk_down6.webp",
+      "bytes": 228560,
+      "sha256": "35092d9aab059d4294ff0d3ec1e549ce741c7e557e8b21825d399e2e113f673a"
+    },
+    {
+      "path": "assets/r1452/13-disinfection-lamp-fallen-angel/atk_side6.webp",
+      "bytes": 180548,
+      "sha256": "14432b6d0aa49888b63036a59e57a68092e12c25d4a263f5fc85b265be3d897f"
+    },
+    {
+      "path": "assets/r1452/13-disinfection-lamp-fallen-angel/atk_up6.webp",
+      "bytes": 175872,
+      "sha256": "347646e33665a6e07e63ab4affec911e4bbb3c114db90f637320387ace2dbb59"
+    },
+    {
+      "path": "assets/r1452/13-disinfection-lamp-fallen-angel/hit_side3.webp",
+      "bytes": 110962,
+      "sha256": "55c06fbf0f3436c00d61281724ab6b18684f20c77a023dd97599a821177967e6"
+    },
+    {
+      "path": "assets/r1452/13-disinfection-lamp-fallen-angel/idle_side4.webp",
+      "bytes": 97910,
+      "sha256": "5056728445ea587a0c3ad981365c3d3f8e6ee219903c02d033d28d610e9d4660"
+    },
+    {
+      "path": "assets/r1452/13-disinfection-lamp-fallen-angel/walk_down4.webp",
+      "bytes": 139266,
+      "sha256": "6813fb40884559f56f89d1e29d3535afddc417f0e1853a23f39a3435110a0537"
+    },
+    {
+      "path": "assets/r1452/13-disinfection-lamp-fallen-angel/walk_side6.webp",
+      "bytes": 192722,
+      "sha256": "11aa259f32a318baae62213097a52a1fb4e4d6b5266150de2ccbe16abeda2b8d"
+    },
+    {
+      "path": "assets/r1452/13-disinfection-lamp-fallen-angel/walk_up4.webp",
+      "bytes": 117056,
+      "sha256": "017ac629bb989598c050ba0e2b9f31cc701a875eeaf03699acf36b0e9a482ea5"
+    },
+    {
+      "path": "assets/r1452/14-white-mask-of-pride/atk_down6.webp",
+      "bytes": 177454,
+      "sha256": "04818e333d21280a1c1156fd14b4b07ddc696a153d33968847885c199649914b"
+    },
+    {
+      "path": "assets/r1452/14-white-mask-of-pride/atk_side6.webp",
+      "bytes": 163256,
+      "sha256": "bfdd226988d4b4170d3e5eaafa4a1e9af2c9aaed1e7f8ac214f59e521f9bd6dd"
+    },
+    {
+      "path": "assets/r1452/14-white-mask-of-pride/atk_up6.webp",
+      "bytes": 143204,
+      "sha256": "ebdc26d3ee6420191f62952ef27cc74224a7d362abc3fbd6d5df354d1018c92f"
+    },
+    {
+      "path": "assets/r1452/14-white-mask-of-pride/hit_side3.webp",
+      "bytes": 88040,
+      "sha256": "baa7b7cb5a7eb8799e7552b2fc0d65d9c4e25f6e633b306f7c87562aff2d5328"
+    },
+    {
+      "path": "assets/r1452/14-white-mask-of-pride/idle_side4.webp",
+      "bytes": 99332,
+      "sha256": "ecfda7bd47159d8ec50651b46ee1253457246d2a970590e0826d1557a9b63eaf"
+    },
+    {
+      "path": "assets/r1452/14-white-mask-of-pride/walk_down4.webp",
+      "bytes": 130042,
+      "sha256": "0c590b8ea89de16992872c164150701bb8538160e2c0cb5d6ccadf3f98c83273"
+    },
+    {
+      "path": "assets/r1452/14-white-mask-of-pride/walk_side6.webp",
+      "bytes": 185948,
+      "sha256": "235065a5c3e99919511d7e178b043e0dfe1fd53e4968107711f55725c59e7cc5"
+    },
+    {
+      "path": "assets/r1452/14-white-mask-of-pride/walk_up4.webp",
+      "bytes": 113034,
+      "sha256": "05391f4cb8b2d2d6109c7146ae54e57eb0dae7f54dc30aa05a2c719c79692a35"
+    },
+    {
       "path": "assets/r1452/15-mechanized-prison-knight/atk_down6.webp",
       "bytes": 225020,
       "sha256": "50efbbeb1300054cf15de1d898f27e0e65638909439d771a6a72ce4461a06314"
@@ -29716,6 +29836,166 @@
       "path": "assets/r1452/15-mechanized-prison-knight/walk_up4.webp",
       "bytes": 103676,
       "sha256": "c98469315cedbedb2a22d9eb01cdf0eba0af9441b8da5f38839338fb3c4d971e"
+    },
+    {
+      "path": "assets/r1452/16-mechanized-obedience-seal-orb/atk_down6.webp",
+      "bytes": 186576,
+      "sha256": "cde300c073b34140b952c9f529df131e5cbd630645ef75d506592f88e74723f2"
+    },
+    {
+      "path": "assets/r1452/16-mechanized-obedience-seal-orb/atk_side6.webp",
+      "bytes": 210794,
+      "sha256": "8b4b027b41d3eefd63244dd43dc91c9e8ed4b39654fe19d3e32bc90ff46a22df"
+    },
+    {
+      "path": "assets/r1452/16-mechanized-obedience-seal-orb/atk_up6.webp",
+      "bytes": 173518,
+      "sha256": "3875f31eb5737971fbc5ab30bc5d2ee21a84b8b856daf5e7371c072cc4d7d4a8"
+    },
+    {
+      "path": "assets/r1452/16-mechanized-obedience-seal-orb/hit_side3.webp",
+      "bytes": 85124,
+      "sha256": "e2c2478362ab231b5cd1e4cc1568b6c4c3b8e0227e964153b4316bb701ac1eef"
+    },
+    {
+      "path": "assets/r1452/16-mechanized-obedience-seal-orb/idle_side4.webp",
+      "bytes": 120400,
+      "sha256": "95618427ab3b61a28c715ed6ec58394b8659aa8e59acd8280f25691a0550cb92"
+    },
+    {
+      "path": "assets/r1452/16-mechanized-obedience-seal-orb/walk_down4.webp",
+      "bytes": 116336,
+      "sha256": "aa458445fe309c3641c17167438178d88b419e1f3fe1d7e034caeb36f0660c15"
+    },
+    {
+      "path": "assets/r1452/16-mechanized-obedience-seal-orb/walk_side6.webp",
+      "bytes": 196324,
+      "sha256": "32acf29c7e2a9abd4c138e4631b2b870206653b98d0340ed07ae3192eb81ff62"
+    },
+    {
+      "path": "assets/r1452/16-mechanized-obedience-seal-orb/walk_up4.webp",
+      "bytes": 118086,
+      "sha256": "cbf6359e68de7ae62f54e1df45b01f0b30534158af17ff4fd3eca086bd14abe3"
+    },
+    {
+      "path": "assets/r1452/17-mechanized-stage8-mercy-corrector/atk_down6.webp",
+      "bytes": 175776,
+      "sha256": "05cf304bc058c01a2681c5726a6edf7959b6cce1fa233841532dabeb782fb56c"
+    },
+    {
+      "path": "assets/r1452/17-mechanized-stage8-mercy-corrector/atk_side6.webp",
+      "bytes": 185380,
+      "sha256": "61be14179fe668c9e48be8d61480a0aefb71cdfce8f7fa645402a285954e4d1c"
+    },
+    {
+      "path": "assets/r1452/17-mechanized-stage8-mercy-corrector/atk_up6.webp",
+      "bytes": 141642,
+      "sha256": "9d33b3a7198d6dc6fe938472f6b86a16e17ac0251f410c99c10160be71d87695"
+    },
+    {
+      "path": "assets/r1452/17-mechanized-stage8-mercy-corrector/hit_side3.webp",
+      "bytes": 98628,
+      "sha256": "f9a92d0b2fc0665a71b514ca4bf95f46fc069176cbaa049f196497413fee2e55"
+    },
+    {
+      "path": "assets/r1452/17-mechanized-stage8-mercy-corrector/idle_side4.webp",
+      "bytes": 121130,
+      "sha256": "7b7b41057cc6c33843117137c34ffe3aebc025a8e8e547fecea491e1cd1f4b68"
+    },
+    {
+      "path": "assets/r1452/17-mechanized-stage8-mercy-corrector/walk_down4.webp",
+      "bytes": 115328,
+      "sha256": "1023d717d9224947dd8e7f7bf78421d179a75283ac91d6634359ed3c0012ffa6"
+    },
+    {
+      "path": "assets/r1452/17-mechanized-stage8-mercy-corrector/walk_side6.webp",
+      "bytes": 172886,
+      "sha256": "708d6f8b542b6fde5f3f4c5f41c9324aa9393b0c0b592db70e31b84943ea7300"
+    },
+    {
+      "path": "assets/r1452/17-mechanized-stage8-mercy-corrector/walk_up4.webp",
+      "bytes": 112198,
+      "sha256": "d197945bbb54f6d6c1b44f7c2025add1d2760238586196b085d4319f33a326c0"
+    },
+    {
+      "path": "assets/r1452/18-portal-void-remnant/atk_down6.webp",
+      "bytes": 204336,
+      "sha256": "9d4a32b6ac4024f619d35e0512e471ab10980df63f193c2ef10dcd89a1dffee6"
+    },
+    {
+      "path": "assets/r1452/18-portal-void-remnant/atk_side6.webp",
+      "bytes": 229972,
+      "sha256": "949da104936dd459befa65635de337b0d983ddf36b3f63e84ff6e557e7823249"
+    },
+    {
+      "path": "assets/r1452/18-portal-void-remnant/atk_up6.webp",
+      "bytes": 172726,
+      "sha256": "571c05cd44e50dd8e3ada1a98ef58191681244013321d3e10b8b396b59a41a51"
+    },
+    {
+      "path": "assets/r1452/18-portal-void-remnant/hit_side3.webp",
+      "bytes": 106190,
+      "sha256": "603e9df3ce4e8cc649ccc597e64bf721618e57faeeb51cef1d389f07120faa77"
+    },
+    {
+      "path": "assets/r1452/18-portal-void-remnant/idle_side4.webp",
+      "bytes": 98066,
+      "sha256": "fb7fb2c4855baf05a95138febc7ddd11ad809f0c1fc3ea637ea26ae9b3b7a51a"
+    },
+    {
+      "path": "assets/r1452/18-portal-void-remnant/walk_down4.webp",
+      "bytes": 114204,
+      "sha256": "3a29321ac414de79db4c40709d764b62b08429f16f68f4cfdc3ee960108ce0e6"
+    },
+    {
+      "path": "assets/r1452/18-portal-void-remnant/walk_side6.webp",
+      "bytes": 165202,
+      "sha256": "497d2d10cbb6b18bb576ca0c6a2111bf8b4549eac7f99a51c2a5992218550aff"
+    },
+    {
+      "path": "assets/r1452/18-portal-void-remnant/walk_up4.webp",
+      "bytes": 103080,
+      "sha256": "b44622bb5354581445e55671eb1da0e1a51604c2d298546cc258c220143293d0"
+    },
+    {
+      "path": "assets/r1452/19-final-gate-resonance-knight/atk_down6.webp",
+      "bytes": 200848,
+      "sha256": "c98d31fd7da24c21a35be87d0a181b36801a03a9d7fa0a5038239e7d62af4f58"
+    },
+    {
+      "path": "assets/r1452/19-final-gate-resonance-knight/atk_side6.webp",
+      "bytes": 197704,
+      "sha256": "031c1fc9bea96edcb032a42d63ec02e3737d4c4f4355d2fd0c53013f4ab06705"
+    },
+    {
+      "path": "assets/r1452/19-final-gate-resonance-knight/atk_up6.webp",
+      "bytes": 187654,
+      "sha256": "1d39421c4d55be58ec8935e7977c40a5fe233f9dac07146a47d6276a305034c3"
+    },
+    {
+      "path": "assets/r1452/19-final-gate-resonance-knight/hit_side3.webp",
+      "bytes": 105246,
+      "sha256": "396079f5c7287122f8f5710c4d0181c858ff43dfeeed9d1b28f18dd0d83be36a"
+    },
+    {
+      "path": "assets/r1452/19-final-gate-resonance-knight/idle_side4.webp",
+      "bytes": 112680,
+      "sha256": "c8dff5925611d5775e72b12c234d3b0dd47362360097be888b2410c1f70d0e24"
+    },
+    {
+      "path": "assets/r1452/19-final-gate-resonance-knight/walk_down4.webp",
+      "bytes": 131642,
+      "sha256": "b5ab91632310d6cb1c8dd6fa24a0fa37106b484027ddc82f420265aaca5309f0"
+    },
+    {
+      "path": "assets/r1452/19-final-gate-resonance-knight/walk_side6.webp",
+      "bytes": 179754,
+      "sha256": "73189d14d6cc3d40345e20f267de2727a7c0c88395c064ab6f24e2c2612c0b3b"
+    },
+    {
+      "path": "assets/r1452/19-final-gate-resonance-knight/walk_up4.webp",
+      "bytes": 122638,
+      "sha256": "aba7344825283c7c37546758456c42a1e64f86e3e2952aa63e9ac5b13e52ac67"
     },
     {
       "path": "assets/r1452/20-bomb-memory-cyber-hound/atk_down6.webp",
@@ -73099,8 +73379,8 @@
     },
     {
       "path": "mob-2d-r1452-data.js",
-      "bytes": 11175,
-      "sha256": "d5ec74a6d30ba37410797e49465be830e3a45af069a7e60ef5668ed1047ecf5e"
+      "bytes": 18864,
+      "sha256": "b2f7dc13069dc4eda650ebf119cb43beea57eaee5ce795598fc036333e4bf513"
     },
     {
       "path": "mob-2d-r1454-data.js",
@@ -74808,8 +75088,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 14961,
-  "totalBytes": 2098608478,
+  "fileCount": 15017,
+  "totalBytes": 2106656749,
   "webHTMLSha256": "b3e142fe4942bde986b07832c4f2bf966d3d056217d6982ea00fc87e3ff89331",
   "largest": [
     {

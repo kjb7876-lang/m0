@@ -34,6 +34,14 @@ MOBS = {
     '09': ('portal-indigo-remnant', '@name:이동문 청람잔영', '이동문 청람잔영', {}),  # hando01 h101-s1·t1·s2, cult03 c103-e1 (R410 m040 임시); u203 은 R1395 096 제 그림이 먼저
     '10': ('insomnia-fog-remnant', '@name:불면귀의 안개 잔영', '불면귀의 안개 잔영', {}),  # last303 l302-e1 (R410 m047 임시)
     '11': ('saebit-hotel-fire-echo', '@name:새빛호텔 화재 기록의 잔향', '새빛호텔 화재 기록의 잔향', {}),  # murder02 murder04-e2 (R290 m051 임시; 같은 id 의 murder03 추락 잔향은 12)
+    # 넷째 묶음(Dots 5~7차, 12-09 14:25Z·16:02Z·18:09Z) — 문턱 7.77(사용자 12-10 04:54Z)
+    '12': ('repeated-fall-causality-echo', '@name:반복된 추락의 인과 잔향', '반복된 추락의 인과 잔향', {}),  # murder03 murder04-e2 (R290 m055 임시; 같은 id 의 murder02 화재 잔향은 11)
+    '13': ('disinfection-lamp-fallen-angel', '@name:소독등 타락천사', '소독등 타락천사', {}),  # ep1a08 a08-c1 (R410 m016 임시; 같은 id 격리실 감염 의료인은 R1395 208)
+    '14': ('white-mask-of-pride', '@name:오만의 흰 가면', '오만의 흰 가면', {}),  # ep1a09 a09-o1 (엔진 옛 M012)
+    '16': ('mechanized-obedience-seal-orb', '@name:기계화 복종 봉인구', '기계화 복종 봉인구', {}),  # cult01 c101-e1~e3 (R380 기억 구슬); u202 '복종 봉인구'는 R1395 091
+    '17': ('mechanized-stage8-mercy-corrector', '@name:기계화 제8단계 자비 교정관', '기계화 제8단계 자비 교정관', {}),  # cult02 c102-e1~e3 (R104 u202-mid 빌림); u202 은 R1395 024
+    '18': ('portal-void-remnant', '@name:이동문 공허잔영', '이동문 공허잔영', {}),  # hando02 h102-*·cult03 c103-e2 (R374 u203-e2-mech 빌림); u203 은 R1395 097 이 먼저
+    '19': ('final-gate-resonance-knight', '@name:최종문 공명기사', '최종문 공명기사', {}),  # hando03 h103-*·cult03 c103-e1·e3 (R374 u203-e3-mech 빌림); u203 은 R1395 098 이 먼저
 }
 def biggest(cells):
     def f(im):
