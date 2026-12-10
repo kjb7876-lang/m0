@@ -15,6 +15,6 @@ const confronts=zones.filter(z=>z.kind==='confront'&&z.solve);
 const dead=confronts.map(reshape).filter(z=>!(z.solve.statements||[]).length&&!z.solve.book&&!z.solve.hold).map(z=>z.id);
 ok('every confront keeps a way to finish after the reshape (statements, book or hold)',confronts.length>=10&&dead.length===0,{n:confronts.length,dead});
 const s0411=zones.find(z=>z.id==='sz115-S04-11');
-ok('S04-11 (13층 후원자) keeps its 25 s hold',s0411&&reshape(s0411).solve.hold===25,s0411?.solve);
+ok('S04-11 (13층 후원자) keeps its 66 s hold (R1463: 25 → 66, 사용자 12-10)',s0411&&reshape(s0411).solve.hold===66,s0411?.solve);
 const pass=checks.filter(c=>c.pass).length;for(const c of checks)console.log((c.pass?'PASS ':'FAIL ')+c.name+(c.pass?'':' '+JSON.stringify(c.detail)));
 console.log(`R238 ${pass}/${checks.length}`);if(pass!==checks.length)process.exit(1);
