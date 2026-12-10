@@ -83,6 +83,20 @@ def b4_death(idle_cell):
         c = _place(idle_cell, AN[i], 1.0, SY[i]); a = c.split()[3].point(lambda v, k=AL[i]: int(v * k))
         rgb = ImageEnhance.Brightness(c.convert('RGB')).enhance(BR[i]).convert('RGBA'); rgb.putalpha(a); out.append(rgb)
     return _join(out)
+# ---- QA 5차(12-10) 순찰자 S3 손질: 발자국 fx 가 옅은 흰 얼룩(VFX 7.48)·시전 6칸이 걷기와 구분 안 됨(8.52) ----
+def s3_fx(im):
+    """발자국을 젖은 먹·핏빛 자국으로(밝기 → 어두운 붉은 먹), 알파 ×1.6 후 .6(153) 상한 — 표 scale 1.5 로 크기"""
+    r, g, b, a = im.split(); L = im.convert('L')
+    R_ = L.point(lambda v: int(92 + v * .34)); G_ = L.point(lambda v: int(22 + v * .1)); B_ = L.point(lambda v: int(20 + v * .09))  # 녹슨 붉은 자국 — 어두운 나무 바닥(S-02)에서 먹색은 묻힘(헤드리스 12-10), 피 웅덩이·튐 없음(15세)
+    return Image.merge('RGBA', (R_, G_, B_, a.point(lambda v: min(153, int(v * 1.6)))))
+def s3_cast(im):
+    """열쇠 꾸러미를 들어 흔드는 칸(3)을 세 칸 머물게 하고 가운데 칸은 1.06배(발 기준) — 0,2,3,3*,3,5"""
+    C = _cells(im, 6); big = C[3]; bb = _mask(big).getbbox()
+    if bb:
+        W, H = int(CELL * 1.06), int(CELL * 1.06); r = big.resize((W, H), Image.BICUBIC); cx = (bb[0] + bb[2]) / 2
+        t = Image.new('RGBA', (CELL, CELL), (0, 0, 0, 0)); t.paste(r, (int(cx - cx * 1.06), int(bb[3] - bb[3] * 1.06))); big = t
+    return _join([C[0], C[2], C[3], big, C[3], C[5]])
+FX_FIX = {'S3': s3_fx}; CAST_FIX = {'S3': s3_cast}; FX_EXTRA = {'S3': {'scale': 1.5}}
 for _k, _n in NEED.items(): FIX[('B4', _k)] = b4_atk if _k.startswith('atk_') else b4_plain(_n)
 
 # 제 R380 그림 보스는 frameFor 칸으로 시전 자세를 그린다 → 엔진이 visibleHeight 를 보스 키로 맞추므로, R380 시트의 (visibleHeight ÷ 실제 몸 키) 비율을
@@ -131,10 +145,12 @@ def main():
             im = Image.open(p).convert('RGBA')
             if im.size != size: R['errors'].append(f'{os.path.basename(p)} 크기 {im.size}'); continue
             R[os.path.basename(p)] = sha(p)
+            if p == fx and s in FX_FIX: im = FX_FIX[s](im)
+            if p == cs and s in CAST_FIX: im = CAST_FIX[s](im)
             if p == fx:
                 r, g, bb, a = im.split(); R['alphaMax'] = a.getextrema()[1]; K = ALPHA_K if R['alphaMax'] <= 128 else 1.0; R['alphaK'] = K  # 최고 알파를 .4 로 구운 시트만 ×2 (S2·S3 는 255 로 옴)
                 im = Image.merge('RGBA', (r, g, bb, a.point(lambda v, K=K: min(255, int(v * K)))))
-                rel = f'assets/r1464/fx/{slug}-fx24.webp'; out['fx'][name] = {'path': rel, 'cell': 256, 'n': 24, 'cols': 6, 'fps': 16, 'py': 128}
+                rel = f'assets/r1464/fx/{slug}-fx24.webp'; out['fx'][name] = {'path': rel, 'cell': 256, 'n': 24, 'cols': 6, 'fps': 16, 'py': 128}; out['fx'][name].update(FX_EXTRA.get(s, {}))
             else:
                 errs, feet, cb = A94.check(im, 6, True); R['castFeet'] = feet; cb = sorted(x for x in cb if x > 0); R['castVis'] = cb[len(cb) // 2] if cb else 0; R['errors'] += ['cast: ' + e for e in errs if '발' not in e]
                 # R1369 이 몸 그림으로 알아보게 '/atk_side6' (cast_side6 이면 이펙트로 옅어짐)
