@@ -27753,6 +27753,131 @@
       "sha256": "b86e8959edc9b4ab45882439ec43256a27771a77b5fafd89275de00a960fcff5"
     },
     {
+      "path": "assets/r1395/460-pride-ruin-core/atk_down6.webp",
+      "bytes": 218182,
+      "sha256": "dc39338f8f5df7b92be303374d59e2d4c504bc860d9339e41e31773c4d3f7c89"
+    },
+    {
+      "path": "assets/r1395/460-pride-ruin-core/atk_side6.webp",
+      "bytes": 191922,
+      "sha256": "6674484e65a8885f5504e41f07182b9790f2d464bc904d7e512871217ae4dc6d"
+    },
+    {
+      "path": "assets/r1395/460-pride-ruin-core/atk_up6.webp",
+      "bytes": 228018,
+      "sha256": "babd3f69c1d625b4bfb0145d305b3b9bc459de1172a16572bb3b1d9e7afa91cd"
+    },
+    {
+      "path": "assets/r1395/460-pride-ruin-core/hit_side3.webp",
+      "bytes": 123990,
+      "sha256": "3af9ab1464194197ba875a1f456cc13627ae2bb77dcd6d9314bfc2e228f78148"
+    },
+    {
+      "path": "assets/r1395/460-pride-ruin-core/idle_side4.webp",
+      "bytes": 166614,
+      "sha256": "1c8c2fef9d4d608211329295f9ade3e363b1e2d46e501216cb5a8ab7563a8f5f"
+    },
+    {
+      "path": "assets/r1395/460-pride-ruin-core/walk_down4.webp",
+      "bytes": 156028,
+      "sha256": "ab3dd8bb513043baf0f6332f2acc7f9e590224067d43e7e980000e0025a545eb"
+    },
+    {
+      "path": "assets/r1395/460-pride-ruin-core/walk_side6.webp",
+      "bytes": 213778,
+      "sha256": "73cc63fce68a69c82bd6a4bd0de0b8c21add75c935d07ff74f5ebbec39767f8f"
+    },
+    {
+      "path": "assets/r1395/460-pride-ruin-core/walk_up4.webp",
+      "bytes": 138482,
+      "sha256": "f1a4de0f15efee33768b479bf05dc0fdaa8c910460f6952f5b84ba2f8a329f7f"
+    },
+    {
+      "path": "assets/r1395/461-archangel-smiling-mask/atk_down6.webp",
+      "bytes": 336856,
+      "sha256": "d78528808883755ff7cc14a343f61b9baf8c88167b95b27b39bdd8374c24ea3c"
+    },
+    {
+      "path": "assets/r1395/461-archangel-smiling-mask/atk_side6.webp",
+      "bytes": 314570,
+      "sha256": "911b063f6c3645118671b532699980f6d499dae84007ec40641ce46432b1a209"
+    },
+    {
+      "path": "assets/r1395/461-archangel-smiling-mask/atk_up6.webp",
+      "bytes": 315914,
+      "sha256": "48a8b4498edd62fbfbeb44b68bae61fd133dc0ad4ac4fce88a6ee6ca9f9012f7"
+    },
+    {
+      "path": "assets/r1395/461-archangel-smiling-mask/death_side6.webp",
+      "bytes": 237200,
+      "sha256": "eb308b4f57cb2a29e5c840d778054f492e79108f2e58cf9eacfb268218c2eb71"
+    },
+    {
+      "path": "assets/r1395/461-archangel-smiling-mask/hit_side3.webp",
+      "bytes": 163998,
+      "sha256": "64b18ca50e134a24c7e6ec74ca7471a1a2b997950441e19b5e3dba8e193cdb6f"
+    },
+    {
+      "path": "assets/r1395/461-archangel-smiling-mask/idle_side4.webp",
+      "bytes": 263104,
+      "sha256": "409143fbd69b585f9c05635c65987b52734cd17b79e8ef072c6263aea7603552"
+    },
+    {
+      "path": "assets/r1395/461-archangel-smiling-mask/walk_down4.webp",
+      "bytes": 238196,
+      "sha256": "a8255aa1d470b9396d1f144689d998f231f32b784d907f3890f32b91d29bfbca"
+    },
+    {
+      "path": "assets/r1395/461-archangel-smiling-mask/walk_side6.webp",
+      "bytes": 310068,
+      "sha256": "7be52e36da848e77477c25d588a272846917d58ccc5925c28223991542cd955a"
+    },
+    {
+      "path": "assets/r1395/461-archangel-smiling-mask/walk_up4.webp",
+      "bytes": 198504,
+      "sha256": "1216eedc24aca88467e7a8892b8fbf4974e7ab00f03b2b746f96d9c8b0bd5b42"
+    },
+    {
+      "path": "assets/r1395/462-hospital-deep-surgeon/atk_down6.webp",
+      "bytes": 197822,
+      "sha256": "757e9489f82f1d6cdaea03dc3a1fb9a94f94defd6ead4828c1c99cfce6ffa25c"
+    },
+    {
+      "path": "assets/r1395/462-hospital-deep-surgeon/atk_side6.webp",
+      "bytes": 210628,
+      "sha256": "e92730e66b9d654c86baee80ef5d648b07dc738925214bf6dda35fec6942853f"
+    },
+    {
+      "path": "assets/r1395/462-hospital-deep-surgeon/atk_up6.webp",
+      "bytes": 126134,
+      "sha256": "973fa7412ce6aeba8559afdefd52f73c7cecd1b23ca2bd370b126de72cc55202"
+    },
+    {
+      "path": "assets/r1395/462-hospital-deep-surgeon/hit_side3.webp",
+      "bytes": 103188,
+      "sha256": "4ce6bf25f5f17afb749d32e388facf6d213d15f8b312edc0e534870cfa4b0848"
+    },
+    {
+      "path": "assets/r1395/462-hospital-deep-surgeon/idle_side4.webp",
+      "bytes": 131436,
+      "sha256": "4b3d000c30b68f77c7644f0f0f9c2c4edfff612f8c448c6435091fb20c8ddd2e"
+    },
+    {
+      "path": "assets/r1395/462-hospital-deep-surgeon/walk_down4.webp",
+      "bytes": 138330,
+      "sha256": "d03df5a11ead333553fef8851a5309629d81bb8e38dadef9d42526641293221b"
+    },
+    {
+      "path": "assets/r1395/462-hospital-deep-surgeon/walk_side6.webp",
+      "bytes": 162664,
+      "sha256": "1ee66ce316c4e8cf9525e3b56a9b1df7928bdacbf36b1d6f4faf2013d72ecf98"
+    },
+    {
+      "path": "assets/r1395/462-hospital-deep-surgeon/walk_up4.webp",
+      "bytes": 111188,
+      "sha256": "bbb9f2140f61e11e35d7389123c45bde5775cac4d858136f9001e37a31085a5f"
+    },
+    {
       "path": "assets/r1398/tele-arc-charge-half.webp",
       "bytes": 480832,
       "sha256": "1effe51b634beaac73db71a15b67c13be2f7830c7df2778cf367e9471b9d42f8"
@@ -73054,8 +73179,8 @@
     },
     {
       "path": "mob-2d-r1395-data.js",
-      "bytes": 191123,
-      "sha256": "2051d7369ae5a0f9726153af78e48574600456cc103c80cde1c90ef6b0918419"
+      "bytes": 194377,
+      "sha256": "750e53ae55a03e115181c1b9152795a7a78b6a65469efe7e0f50d68ef87765c2"
     },
     {
       "path": "mob-2d-r1452-data.js",
@@ -74768,8 +74893,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 14953,
-  "totalBytes": 2097170471,
+  "fileCount": 14978,
+  "totalBytes": 2102170539,
   "webHTMLSha256": "b3e142fe4942bde986b07832c4f2bf966d3d056217d6982ea00fc87e3ff89331",
   "largest": [
     {
