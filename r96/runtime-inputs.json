@@ -14716,7 +14716,17 @@
     "assets/r1464/s3-patroller-steps/cast/atk_side6.webp",
     "assets/r1464/s4-black-loop/cast/atk_side6.webp",
     "assets/r1464/s7-rival-vibro/cast/atk_side6.webp",
-    "samong-boss-dots-r1464-data.js"
+    "samong-boss-dots-r1464-data.js",
+    "assets/r1450/kair08-time-gatekeeper-25.glb",
+    "assets/r1450/kair08-time-gatekeeper-26.glb",
+    "assets/r1450/kair08-time-gatekeeper-28.glb",
+    "assets/r1450/kair08-time-gatekeeper-30.glb",
+    "assets/r1450/kair09-upper-gatekeeper-56.glb",
+    "assets/r1450/kair09-time-gatekeeper-31.glb",
+    "assets/r1450/kair09-time-gatekeeper-32.glb",
+    "assets/r1450/kair09-time-gatekeeper-34.glb",
+    "assets/r1450/kair09-time-gatekeeper-36.glb",
+    "assets/r1450/kair10-time-gatekeeper-37.glb"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -15791,5 +15801,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "724ee76d288561b6cf4ec7a36650edb11a76d451f925f9133c4ddbbeaa4e0b75"
+  "runtimeManifestSHA256": "da84a6411d590ca3e2436adb07881b09059a77be60c416385368e6119d742e94"
 }
