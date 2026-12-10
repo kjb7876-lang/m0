@@ -17,7 +17,8 @@ const srcPath=path.join(R,'client-source','quest-r840.js');ok(fs.existsSync(srcP
  ok(fs.readFileSync(path.join(R,'..','scripts','verify-r96-public.py'),'utf8').includes("'quest-r840.js'"),'verify-r96-public 기대 목록');
  ok(fs.readFileSync(path.join(R,'runtime-manifest.json'),'utf8').includes('quest-r840.js'),'runtime-manifest 에 등록');}
 const CANON=fs.readFileSync(path.join(R,'..','story-source','hapil-canon-r106-improved.txt'),'utf8');
-const CANON448=fs.readFileSync(path.join(R,'..','story-source','hapil-canon-r448-samong-aspect.txt'),'utf8');
+// R1467(2026-12-10): 사몽 서문~S-07 은 사용자 편집본 v4(어미 손질)가 게임 정본 — 인용은 r448 또는 v4 문장이면 된다.
+const CANON448=fs.readFileSync(path.join(R,'..','story-source','hapil-canon-r448-samong-aspect.txt'),'utf8')+'\n'+fs.readFileSync(path.join(R,'..','story-source','hapil-user-edit-20261210-v4.txt'),'utf8');
 const ENTRY={x:88,y:60.5},GATHER={x:16,y:33};
 function world({store={},zoneId='last302',phase='route',controlled=true,survival=false,ego=false,coop='off',guideOn=false,done=false,ready=true,nav=true,enemyNear=false}={}){
  const c={Math,String,Number,Array,Object,JSON,Map,WeakMap,Set,Symbol,isFinite,RegExp,Promise,performance:{now:()=>0},setTimeout:f=>0,localStorage:{getItem:k=>store[k]??null,setItem:(k,v)=>{store[k]=String(v);}}};c.window=c;vm.createContext(c);
