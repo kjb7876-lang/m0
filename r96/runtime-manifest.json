@@ -30424,8 +30424,8 @@
     },
     {
       "path": "assets/r1452/23-first-trumpet/atk_side6.webp",
-      "bytes": 244254,
-      "sha256": "60f8338bf46fdfccbdb2380793a16beac7643abed728d135d6bf68c023f7b7b5"
+      "bytes": 239350,
+      "sha256": "5e4a5502568180ba107ca80f40e27f40d74c37ee934e328f896d06ef859ea5ae"
     },
     {
       "path": "assets/r1452/23-first-trumpet/atk_up6.webp",
@@ -30434,13 +30434,13 @@
     },
     {
       "path": "assets/r1452/23-first-trumpet/hit_side3.webp",
-      "bytes": 133104,
-      "sha256": "90202c98d2a9960b7a2304c7056e1c61528e8445ea02649c733866d5f5f0852d"
+      "bytes": 118398,
+      "sha256": "23f976373a38480f188e3915b8c61019d22aeee1e25f18850569cc9a91188d2a"
     },
     {
       "path": "assets/r1452/23-first-trumpet/idle_side4.webp",
-      "bytes": 163532,
-      "sha256": "7a4f26ec49c6b975d1bf006ab964b1c1d90a91c3ad7b8e8ac2df7474364ee793"
+      "bytes": 159880,
+      "sha256": "5e6a39d1cc04ff9bf06b314c58a0b4b6c35cfca11d66e4fd88101827d740158a"
     },
     {
       "path": "assets/r1452/23-first-trumpet/walk_down4.webp",
@@ -30449,8 +30449,8 @@
     },
     {
       "path": "assets/r1452/23-first-trumpet/walk_side6.webp",
-      "bytes": 247624,
-      "sha256": "c632921fe57088a86110e0334beafe038611c6e282179c0700a6083e4a9e396c"
+      "bytes": 241528,
+      "sha256": "ab4e4211cc2d24a8cdb2edc9a65a5af2f725ddf7587c6cc3f8ae416eeb7c710e"
     },
     {
       "path": "assets/r1452/23-first-trumpet/walk_up4.webp",
@@ -75514,7 +75514,7 @@
     }
   ],
   "fileCount": 15102,
-  "totalBytes": 2121287971,
+  "totalBytes": 2121258613,
   "webHTMLSha256": "4506031b5ea285f601fb4f78b39bde33880acfbb36588a30d2a60880e9b71464",
   "largest": [
     {

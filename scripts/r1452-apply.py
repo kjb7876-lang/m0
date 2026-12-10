@@ -76,6 +76,8 @@ for _n in R2:
 FIX[('20', 'hit_side')] = A95.shrink([0, 1], .79)  # 20 r2 옆 피격 1·2칸도 대기(몸 키 206)보다 크게(257·266) 그려짐 → 발 줄 기준으로 맞춤(R1435 sheet scale)
 FIX[('21', 'hit_side')] = A95.shrink([0, 1, 2], .94)  # 21 사몽 원본 옆 피격이 옆 걷기·대기보다 약 5% 크게(R1435 sheet scale)
 FIX[('22', 'hit_side')] = A95.shrink([0, 1, 2], 1.05)  # 22 사몽 원본 옆 피격이 약 5% 작게 → 발 줄 기준 확대
+FIX.update({('23', k): biggest(list(range(n))) for k, n in (('idle_side', 4), ('walk_side', 6), ('atk_side', 6), ('hit_side', 3))})  # R1464 23 옆 시트: 칸 아래 이웃 줄 두건 끝·떨어진 자락 조각(QA 8.36 지적) → 가장 큰 덩어리만
+FIX[('23', 'hit_side')] = lambda im: A95.shrink([0, 1, 2], .944)(biggest([0, 1, 2])(im))  # 조각 지운 뒤 옆 피격이 대기보다 약 6% 크게 그려짐(R1435 남은 어긋남 0.944) → 발 줄 기준 축소
 
 def main():
     src = sys.argv[1]; apply = '--apply' in sys.argv; out, report = {}, {}
