@@ -7,14 +7,15 @@
 //    쓰러뜨린 사념체는 '<층>:<구역>' 으로 기억해(저장 복원 뒤 다시 안 나옴), 원래 중간보스가 다시 살아 있는 새 도전이면 지운다.
 //    원래 중간보스·보스·일반 몹·서사 글은 그대로(서사 불변). 사념체가 살아 있으면 보스 단계로 안 넘어간다(엔진 그대로).
 //  · 그림: R1377 방향 그림 표에 '<id>@<구역>' 항목(대기·걷기 3방향·공격 3방향·피격·죽음 + skill_cast_side)을 넣는다. 엔진 기본 그림 경로는 대기 첫 칸(body.webp).
-//  · 이펙트 시트: Dots skill_fx8 의 이름표가 칸 안에서 8px 남짓이라 /mnt/project-files/r1462/fxboost.py 로 칸마다 2.2배·엷은 테(자산만, 원본은 r1462/src).
+//  · SN-01 r2(QA 12-10 8.31 미달 4가지): 외곽 흰 안개 테 빼기(r1462/dehalo.py), 시전 1·2칸 옆 조각 지움(despeck.py), skill_fx8 이름표 덩어리마다 4.4배+충돌 칸 금빛 섬광·먼지(fxtags.py),
+//    walk_side 떠오름·자락 흔들림(walkbob.py). 원본은 r1462/src/SN-01, 고친 판 r1462/src/SN-01-r2.
 //  · 고유 스킬: 깨어 있고(active) 영웅이 가까우면 쿨마다 시전 — 몸은 skill_cast_side 8칸(R1377 가 e.r1462Cast 를 보고 고름), 시전 중간에
 //    영웅 둘레 자리마다 skill_fx 8칸 시트를 한 번 재생, 시트 충돌 칸(impact)에 그 자리 반지름 안이면 한 시전에 한 번 hurt.
 //    바닥 예고 장판·도형 투사체 없음(시트 첫 칸들이 떨어지는 그림 = 신호). 시전자 몸과 겹치는 이펙트는 0.3(R1369).
 //  끄기: localStorage['storyworld.r1462.thoughtform']='{"on":false}'. 점검: window.__STORYWORLD_THOUGHTFORM_R1462__.inspect()
 (()=>{'use strict';
 if(window.__STORYWORLD_THOUGHTFORM_R1462__)return;
-const REV='R1462-thoughtform-2',KEY='storyworld.r1462.thoughtform';
+const REV='R1462-thoughtform-3',KEY='storyworld.r1462.thoughtform';
 let prefs={on:true};try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s.on==='boolean')prefs.on=s.on;}catch(_){}
 const stats={rooms:0,spawned:0,casts:0,hits:0,fxDrawn:0,errors:0};let lastError=null;
 const fail=e=>{stats.errors++;lastError=String(e?.message||e).slice(0,200);};
@@ -31,8 +32,8 @@ const LAYOUT={rain3:[[0,0,0],[1.45,-.85,.16],[-1.35,.95,.32]],blades6:[[0,0,0],[
  one:[[0,0,0]],fan3:[[0,0,0],[.55,.35,.3],[-.55,-.35,.6]],sweep2:[[0,0,0],[0,.9,.18]],stamp3:[[0,0,0],[1.35,.7,.22],[-1.35,-.7,.44]]};
 const TABLE=[
  {sn:'SN-01',zone:'ep1a10',base:'mb-ep1a10',nid:'r1462-sn01',name:'마지막 수호자 악성 사념체',dir:'assets/r1462/sn01/',vis:399,
-  feet:{idle_side:[487,487,486,486],walk_side:[487,487,486,486,486,487],walk_up:[486,486,486,486],walk_down:[487,487,487,487],atk_side:[486,487,486,487,486,486],
-   atk_up:[486,486,487,487,486,486],atk_down:[487,487,488,488,487,487],hit_side:[486,487,486],death_side:[487,487,487,487,487,488],skill_cast_side:[486,488,488,488,488,488,488,486]},
+  feet:{idle_side:[484,484,483,483],walk_side:[484,484,484,484,484,484]/* 떠오름 칸이라 발 줄은 떠오르기 전 값(QA 12-10 4번) */,walk_up:[482,482,482,482],walk_down:[486,486,486,486],atk_side:[483,484,481,482,483,483],
+   atk_up:[482,482,482,483,482,482],atk_down:[486,486,483,483,486,486],hit_side:[483,484,483],death_side:[484,487,487,487,487,488],skill_cast_side:[483,488,488,488,488,488,488,483]},
   skill:{name:'수호자의 이름표',layout:'rain3',fx:'skill_fx8',n:8,fps:10,impact:3,radius:1.05,size:4.6,anchor:488,dmgK:1.3,cast:1.0,release:.5,cd:9,first:4,range:8}},
 // SN-02~07 Dots 납품(12-10). anchor = 시트 칸에서 땅에 닿는 줄(가로로 뻗는 시트는 가운데 아래), flip = 오른쪽으로 뻗는 시트라 영웅이 왼쪽이면 뒤집음,
 //  pull = 맞으면 사념체 쪽으로 끌리는 칸 수(라우렌 실 창, 막힌 칸 앞에서 멈춤). 수치는 SN-01 기준에 스킬 모양만 다르게.
