@@ -1,0 +1,49 @@
+// R1462 헤드리스: 실제 게임(ep1a10)에서 마지막 수호자 악성 사념체가 제단 다음 단계 중간보스로 나오고, 고유 스킬 시트를 쓰는지.
+//  ① 방에 숨은 사념체 1명(원래 중간보스 오만의 폐허핵 그대로)  ② 제단 → 폐허핵 소환, 폐허핵 쓰러진 뒤 제단 → 사념체 소환(보스바 이름)
+//  ③ 사념체가 살아 있는 동안 지역 완료 안 됨  ④ 시전 중 몸 그림이 skill_cast_side8 시트, 이펙트 시트가 그려짐, 영웅이 자리 안이면 맞음
+//  ⑤ 사념체 쓰러지면 지역이 다음으로 진행(완료 또는 보스 단계)
+//  헤드리스 소프트웨어 렌더링 — 그래픽·실기기·자연 플레이 검증이 아니다. node r1462-browser.mjs <outDir>
+import {chromium,boot,skip,go} from '../r444/lib.mjs';import fs from 'node:fs';
+const out=process.argv[2]||'.';fs.mkdirSync(out,{recursive:true});const Z='ep1a10';
+let pass=0,fail=0;const ok=(c,m)=>{if(c){pass++;console.log('ok  ',m);}else{fail++;console.log('FAIL',m);}};
+const b=await chromium.launch();const {p}=await boot(b,{vp:{width:960,height:540}});
+const waitGame=s=>p.evaluate(()=>time).then(t0=>p.waitForFunction(([t0,s])=>{for(let i=0;i<40&&storyScene;i++)advanceScene();if(modal)closePanel(true);return time>=t0+s;},[t0,s],{timeout:240000,polling:150}));
+const SN=()=>p.evaluate(()=>{const e=room.enemies.find(e=>e.nativeId==='r1462-sn01');return e?{name:e.name,st:e.spawnState,hp:e.hp,mid:!!e.midboss}:null;});
+const ticks=n=>p.evaluate(n=>{for(let i=0;i<n;i++){tick(.05);for(let j=0;j<40&&storyScene;j++)advanceScene();if(modal)closePanel(true);}},n);
+const altar=async()=>{const r=await p.evaluate(()=>{for(let i=0;i<40&&storyScene;i++)advanceScene();if(modal)closePanel(true);player.invincible=99999;player.x=room.objective.x+.5;player.y=room.objective.y+.5;interact();return {stage:room.encounterStage,act:room.activeEncounter};});await skip(p);await ticks(4);return r;};
+const kill=f=>p.evaluate(src=>{const pick=new Function('e','return ('+src+')(e)');for(let k=0;k<20;k++){const rows=room.enemies.filter(e=>e.hp>0&&!e.deadRecorded&&pick(e));if(!rows.length)break;for(const e of rows){e.hp=0;e.spawnState='active';killEnemy(e);}for(let i=0;i<30;i++)tick(.05);}},String(f));
+try{
+ await p.evaluate(async z=>{await enterRegion(z,null,{layer:'DREAM',restore:true});},Z);await p.waitForFunction(()=>!loading,null,{timeout:150000});await skip(p);await p.evaluate(()=>{guide=false;player.hp=player.maxHp=1e9;});
+ const s0=await SN();const mid0=await p.evaluate(()=>{const e=room.enemies.find(e=>e.nativeId==='mb-ep1a10');return e?{name:e.name,st:e.spawnState}:null;});
+ ok(s0&&s0.name==='마지막 수호자 악성 사념체'&&s0.mid&&s0.st==='hidden','① 숨은 사념체 1명: '+JSON.stringify(s0));ok(mid0&&mid0.name==='오만의 폐허핵','① 원래 중간보스 그대로: '+JSON.stringify(mid0));
+ // 일반 몹 정리(방해 없이 제단 단계만 본다)
+ const a1=await altar();await kill(e=>!e.boss&&!e.midboss);await ticks(400);
+ const st1=await p.evaluate(()=>({mid:room.enemies.find(e=>e.nativeId==='mb-ep1a10')?.spawnState,sn:room.enemies.find(e=>e.nativeId==='r1462-sn01')?.spawnState,act:room.activeEncounter}));
+ ok(st1.mid==='active'&&st1.sn==='hidden'&&st1.act==='midboss','② 첫 제단: 폐허핵만 깨어남 '+JSON.stringify({a1,st1}));
+ await kill(e=>e.nativeId==='mb-ep1a10');await skip(p);await ticks(80);await skip(p);
+ const a2=await altar();await ticks(400);await skip(p);const s2=await SN();
+ ok(s2&&s2.st==='active','② 둘째 제단: 사념체 깨어남 '+JSON.stringify({a2,s2}));
+ const bar=await p.evaluate(()=>document.getElementById('bossTitle')?.textContent||'');ok(/악성 사념체/.test(bar),'② 보스바 이름: '+bar);
+ const done0=await p.evaluate(z=>!!completed(z,'DREAM'),Z);ok(!done0,'③ 사념체가 살아 있는데 지역 완료됨');
+ // ④ 시전
+ await p.evaluate(()=>{const e=room.enemies.find(e=>e.nativeId==='r1462-sn01');player.x=e.x+2.5;player.y=e.y+.3;window.__r1462hurt=0;const h=hurt;window.__r1462h0=h;});
+ await p.evaluate(()=>{const e=room.enemies.find(e=>e.nativeId==='r1462-sn01');window.__STORYWORLD_THOUGHTFORM_R1462__.cast(e);});
+ await waitGame(.35);
+ const mid=await p.evaluate(()=>{const e=room.enemies.find(e=>e.nativeId==='r1462-sn01');const A=window.__STORYWORLD_MOB_DIR_ART_R1377__;const srcs=[];try{for(const c of (ctx.commands||[]))if(c&&c.kind==='image'&&c.owner&&c.owner.kind==='enemy'){const s=String(c.image?.currentSrc||c.image?.src||c.image?.sourcePath||c.path||'');if(s)srcs.push(s.slice(-48));}}catch(_){}
+  return {cast:e.r1462Cast,srcs:srcs.filter(s=>/r1462/.test(s)),insp:A.lookOf?.(e.id)||null};});
+ await p.screenshot({path:out+'/r1462-cast.png'});
+ ok(mid.cast&&mid.cast.sheet==='skill_cast_side','④ 시전 중 '+JSON.stringify(mid.cast));
+ ok(/skill_cast_side8/.test(JSON.stringify(mid.insp||'')+mid.srcs.join(' ')),'④ 몸 그림이 시전 시트: '+JSON.stringify(mid).slice(0,400));
+ // 영웅을 이펙트 자리에 세워 둔다
+ const hp0=await p.evaluate(()=>{player.hp=player.maxHp=1e9;return player.hp;});
+ await p.waitForFunction(()=>{for(let i=0;i<40&&storyScene;i++)advanceScene();const sp=window.__STORYWORLD_THOUGHTFORM_R1462__.inspect().spots;if(sp.length){player.x=sp[0][0];player.y=sp[0][1];player.invincible=0;}return window.__STORYWORLD_THOUGHTFORM_R1462__.inspect().fxDrawn>0&&window.__STORYWORLD_THOUGHTFORM_R1462__.inspect().hits>0;},null,{timeout:120000,polling:100}).catch(()=>{});
+ await p.screenshot({path:out+'/r1462-fx.png'});
+ const I=await p.evaluate(()=>window.__STORYWORLD_THOUGHTFORM_R1462__.inspect());
+ ok(I.fxDrawn>0,'④ 이펙트 시트 그림 '+JSON.stringify(I));ok(I.hits>=1,'④ 자리 안 영웅이 맞음 '+JSON.stringify({hits:I.hits}));ok(I.errors===0,'④ 오류 없음 '+I.lastError);
+ // ⑤ 사념체 쓰러짐 → 진행
+ await kill(e=>e.nativeId==='r1462-sn01');await skip(p);await ticks(80);await skip(p);
+ const a3=await altar();await ticks(60);
+ const end=await p.evaluate(z=>({done:!!completed(z,'DREAM'),act:room.activeEncounter,stage:room.encounterStage,fin:!!room.finalizing,id:room.id}),Z);
+ ok(end.act==='boss'||end.fin||(end.done&&!a3.wasDone),'⑤ 사념체 뒤 다음 단계로: '+JSON.stringify({a3,end}));
+}catch(e){fail++;console.log('FAIL error',String(e).slice(0,300));try{await p.screenshot({path:out+'/r1462-error.png'});}catch(_){}}
+console.log(`R1462 browser ${pass}/${pass+fail}`);await b.close();process.exit(fail?1:0);
