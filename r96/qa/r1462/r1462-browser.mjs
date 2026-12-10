@@ -27,7 +27,7 @@ try{
  const bar=await p.evaluate(()=>document.getElementById('bossTitle')?.textContent||'');ok(/악성 사념체/.test(bar),'② 보스바 이름: '+bar);
  const done0=await p.evaluate(z=>!!completed(z,'DREAM'),Z);ok(!done0,'③ 사념체가 살아 있는데 지역 완료됨');
  // ④ 시전
- await p.evaluate(()=>{const e=room.enemies.find(e=>e.nativeId==='r1462-sn01');player.x=e.x+2.5;player.y=e.y+.3;window.__r1462hurt=0;const h=hurt;window.__r1462h0=h;});
+ await p.evaluate(()=>{const e=room.enemies.find(e=>e.nativeId==='r1462-sn01');for(const [dx,dy] of [[2.5,.3],[-2.5,.3],[0,2.5],[0,-2.5],[1.8,1.8],[-1.8,1.8],[1.8,-1.8],[-1.8,-1.8]]){if(!blocked(e.x+dx,e.y+dy,.4,room)){player.x=e.x+dx;player.y=e.y+dy;break;}}window.__r1462hurt=0;const h=hurt;window.__r1462h0=h;});
  await p.evaluate(()=>{const e=room.enemies.find(e=>e.nativeId==='r1462-sn01');window.__STORYWORLD_THOUGHTFORM_R1462__.cast(e);});
  await waitGame(.35);
  const mid=await p.evaluate(()=>{const e=room.enemies.find(e=>e.nativeId==='r1462-sn01');const A=window.__STORYWORLD_MOB_DIR_ART_R1377__;const srcs=[];try{for(const c of (ctx.commands||[]))if(c&&c.kind==='image'&&c.owner&&c.owner.kind==='enemy'){const s=String(c.image?.currentSrc||c.image?.src||c.image?.sourcePath||c.path||'');if(s)srcs.push(s.slice(-48));}}catch(_){}
@@ -54,7 +54,7 @@ try{
   const g=await p.evaluate(sn=>{const e=room.enemies.find(e=>e.nativeId==='r1462-sn'+sn);return e?{name:e.name,st:e.spawnState}:null;},sn);
   ok(g&&g.name===name+' 악성 사념체'&&g.st==='hidden','⑥ SN-'+sn+' '+z+' 등장 '+JSON.stringify(g));if(!g)continue;
   const f0=await p.evaluate(()=>window.__STORYWORLD_THOUGHTFORM_R1462__.inspect().fxDrawn);
-  await p.evaluate(sn=>{const e=room.enemies.find(e=>e.nativeId==='r1462-sn'+sn);e.spawnState='active';player.x=e.x+2.5;player.y=e.y+.3;window.__STORYWORLD_THOUGHTFORM_R1462__.cast(e);},sn);
+  await p.evaluate(sn=>{const e=room.enemies.find(e=>e.nativeId==='r1462-sn'+sn);e.spawnState='active';for(const [dx,dy] of [[2.5,.3],[-2.5,.3],[0,2.5],[0,-2.5],[1.8,1.8],[-1.8,1.8],[1.8,-1.8],[-1.8,-1.8]]){if(!blocked(e.x+dx,e.y+dy,.4,room)){player.x=e.x+dx;player.y=e.y+dy;break;}}window.__STORYWORLD_THOUGHTFORM_R1462__.cast(e);},sn);
   await waitGame(.35);const look=await p.evaluate(sn=>JSON.stringify(window.__STORYWORLD_MOB_DIR_ART_R1377__.lookOf?.(room.id+':r1462-sn'+sn)||null),sn);
   await waitGame(1.4);const I=await p.evaluate(()=>window.__STORYWORLD_THOUGHTFORM_R1462__.inspect());
   if(sn==='04'||sn==='14')await p.screenshot({path:out+'/r1462-sn'+sn+'.png'});
@@ -74,7 +74,7 @@ try{
  await p.evaluate(()=>{window.__STORYWORLD_SAMONG_R103__.test.setKills(999);});await ticks(10);
  const d8=await p.evaluate(()=>({done:window.__STORYWORLD_SAMONG_ZONES_R115__.done(room,window.__STORYWORLD_SAMONG_ZONES_R115__.zone('sz115-S03-2')),portal:!!room.samongR103.portal,unlock:document.getElementById('questUnlock')?.textContent||''}));
  ok(!d8.done&&!d8.portal,'⑦ SN-08 살아 있으면 처치 목표를 채워도 문 안 열림 '+JSON.stringify(d8));
- {const f0=await p.evaluate(()=>window.__STORYWORLD_THOUGHTFORM_R1462__.inspect().fxDrawn);await p.evaluate(()=>{const e=room.enemies.find(e=>e.nativeId==='r1462-sn08');player.x=e.x+2.5;player.y=e.y+.3;window.__STORYWORLD_THOUGHTFORM_R1462__.cast(e);});
+ {const f0=await p.evaluate(()=>window.__STORYWORLD_THOUGHTFORM_R1462__.inspect().fxDrawn);await p.evaluate(()=>{const e=room.enemies.find(e=>e.nativeId==='r1462-sn08');for(const [dx,dy] of [[2.5,.3],[-2.5,.3],[0,2.5],[0,-2.5],[1.8,1.8],[-1.8,1.8],[1.8,-1.8],[-1.8,-1.8]]){if(!blocked(e.x+dx,e.y+dy,.4,room)){player.x=e.x+dx;player.y=e.y+dy;break;}}window.__STORYWORLD_THOUGHTFORM_R1462__.cast(e);});
   await waitGame(.35);const look=await p.evaluate(()=>{const e=room.enemies.find(e=>e.nativeId==='r1462-sn08');return JSON.stringify(window.__STORYWORLD_MOB_DIR_ART_R1377__.lookOf?.(e.id)||null);});await waitGame(1.4);const I=await p.evaluate(()=>window.__STORYWORLD_THOUGHTFORM_R1462__.inspect());
   await p.screenshot({path:out+'/r1462-sn08.png'});ok(/r1462\/sn08\/skill_cast_side8/.test(look)&&I.fxDrawn>f0&&I.errors===0,'⑦ SN-08 시전 시트·이펙트 '+JSON.stringify({look:look.slice(0,90),fx:I.fxDrawn-f0,err:I.lastError}));}
  await kill(e=>e.nativeId==='r1462-sn08');await ticks(120);
@@ -88,7 +88,7 @@ try{
  const g9=await p.evaluate(()=>{const e=room.enemies.find(e=>e.nativeId==='r1462-sn09');return e?{name:e.name,st:e.spawnState,portal:room.props.filter(p=>p.samongR103==='portal').length,onFloor:!blocked(e.x,e.y,.45,room)}:null;});
  ok(g9&&g9.name==='한시우 악성 사념체'&&g9.st==='active'&&g9.portal===0&&g9.onFloor,'⑦ 끝의 문 가까이에 SN-09 등장·문 걷힘 '+JSON.stringify(g9));
  {await ticks(4);const h=await p.evaluate(()=>{updateHUD();return ['questText','questUnlock'].map(k=>document.getElementById(k)?.textContent||'');});ok(h.every(x=>/한시우 악성 사념체를 쓰러뜨리면/.test(x)),'⑦ SN-09 살아 있는 동안 HUD 문구 '+JSON.stringify(h));}
- {const f0=await p.evaluate(()=>window.__STORYWORLD_THOUGHTFORM_R1462__.inspect().fxDrawn);await p.evaluate(()=>{const e=room.enemies.find(e=>e.nativeId==='r1462-sn09');player.x=e.x+2.5;player.y=e.y+.3;window.__STORYWORLD_THOUGHTFORM_R1462__.cast(e);});
+ {const f0=await p.evaluate(()=>window.__STORYWORLD_THOUGHTFORM_R1462__.inspect().fxDrawn);await p.evaluate(()=>{const e=room.enemies.find(e=>e.nativeId==='r1462-sn09');for(const [dx,dy] of [[2.5,.3],[-2.5,.3],[0,2.5],[0,-2.5],[1.8,1.8],[-1.8,1.8],[1.8,-1.8],[-1.8,-1.8]]){if(!blocked(e.x+dx,e.y+dy,.4,room)){player.x=e.x+dx;player.y=e.y+dy;break;}}window.__STORYWORLD_THOUGHTFORM_R1462__.cast(e);});
   await waitGame(1.6);const I=await p.evaluate(()=>window.__STORYWORLD_THOUGHTFORM_R1462__.inspect());await p.screenshot({path:out+'/r1462-sn09.png'});ok(I.fxDrawn>f0&&I.errors===0,'⑦ SN-09 이펙트 '+JSON.stringify({fx:I.fxDrawn-f0,err:I.lastError}));}
  await kill(e=>e.nativeId==='r1462-sn09');await ticks(20);
  const e9=await p.evaluate(()=>room.props.filter(p=>p.samongR103==='portal').length);ok(e9===1,'⑦ SN-09 쓰러진 뒤 문 돌려놓음 '+e9);
@@ -100,20 +100,20 @@ try{
   const a=await p.evaluate(({z,sn})=>({zone:room.samongR103?.zone,sn:room.enemies.some(e=>e.nativeId==='r1462-sn'+sn),goal:window.__STORYWORLD_SAMONG_ZONES_R115__.zone(z)?.goal}),{z,sn});
   ok(a.zone===z&&!a.sn&&a.goal&&a.goal.kills>0,'⑩ '+z+' 들어선 뒤 SN-'+sn+' 없음·처치 목표 '+JSON.stringify(a));
   await p.evaluate(z=>{const g=window.__STORYWORLD_SAMONG_ZONES_R115__.zone(z).goal.kills||66;window.__STORYWORLD_SAMONG_R103__.test.setKills(Math.ceil(g/2));},z);await ticks(20);
-  const g=await p.evaluate(({z,sn})=>{const e=room.enemies.find(e=>e.nativeId==='r1462-sn'+sn);if(e)window.__STORYWORLD_SAMONG_R103__.test.setKills(999);const Z=window.__STORYWORLD_SAMONG_ZONES_R115__;return e?{name:e.name,st:e.spawnState,gate:!!e.samongBossR170,hp:e.maxHp,done:Z.done(room,Z.zone(z))}:null;},{z,sn});
+  const g=await p.evaluate(({z,sn})=>{const e=room.enemies.find(e=>e.nativeId==='r1462-sn'+sn);if(e)window.__STORYWORLD_SAMONG_R103__.test.setKills(999);const Z=window.__STORYWORLD_SAMONG_ZONES_R115__;const o=e?{name:e.name,st:e.spawnState,gate:!!e.samongBossR170,hp:e.maxHp,done:Z.done(room,Z.zone(z))}:null;if(e){e.maxHp=e.hp=1e9;}return o;},{z,sn});/* 검사 동안 영웅이 먼저 쓰러뜨리지 않게 */
   ok(g&&g.name===name+' 악성 사념체'&&g.st==='active'&&g.gate&&g.hp>0&&!g.done,'⑩ 처치 절반에 SN-'+sn+' 깨어 등장·살아 있으면 문 잠김 '+JSON.stringify(g));if(!g)continue;
   const f0=await p.evaluate(()=>window.__STORYWORLD_THOUGHTFORM_R1462__.inspect().fxDrawn);
-  await p.evaluate(sn=>{const e=room.enemies.find(e=>e.nativeId==='r1462-sn'+sn);player.x=e.x+2.5;player.y=e.y+.3;window.__STORYWORLD_THOUGHTFORM_R1462__.cast(e);},sn);
+  await p.evaluate(sn=>{const e=room.enemies.find(e=>e.nativeId==='r1462-sn'+sn);for(const [dx,dy] of [[2.5,.3],[-2.5,.3],[0,2.5],[0,-2.5],[1.8,1.8],[-1.8,1.8],[1.8,-1.8],[-1.8,-1.8]]){if(!blocked(e.x+dx,e.y+dy,.4,room)){player.x=e.x+dx;player.y=e.y+dy;break;}}window.__STORYWORLD_THOUGHTFORM_R1462__.cast(e);},sn);
   await waitGame(1.6);const I=await p.evaluate(()=>window.__STORYWORLD_THOUGHTFORM_R1462__.inspect());await p.screenshot({path:out+'/r1462-sn'+sn+'.png'});
   ok(I.fxDrawn>f0&&I.errors===0,'⑩ SN-'+sn+' 이펙트 '+JSON.stringify({fx:I.fxDrawn-f0,err:I.lastError}));
-  await p.evaluate(sn=>{const e=room.enemies.find(e=>e.nativeId==='r1462-sn'+sn);e.hp=0;},sn);await ticks(20);
+  await p.evaluate(sn=>{const e=room.enemies.find(e=>e.nativeId==='r1462-sn'+sn);if(e)e.hp=0;},sn);await ticks(20);
   const d=await p.evaluate(sn=>({def:window.__STORYWORLD_THOUGHTFORM_R1462__.defeated()}),sn);ok(d.def['SAMONG:'+z]===1,'⑩ SN-'+sn+' 쓰러짐 기억 '+JSON.stringify(d));}
  {await goZ('sz115-RE-3');await ticks(20);const L=await p.evaluate(()=>{const X=room.exploration?.samongR103?.dais;return {kind:window.__STORYWORLD_SAMONG_ZONES_R115__.zone('sz115-RE-3')?.kind,dais:X,d:X?Math.hypot(player.x-X.x,player.y-X.y):-1,sn:room.enemies.some(e=>e.nativeId==='r1462-sn12')};});
   ok(L.kind==='confront'&&!!L.dais&&(L.d>16?!L.sn:true),'⑩ 승전식 단상·입구 '+JSON.stringify(L));
   await p.evaluate(()=>{const X=room.exploration.samongR103.dais;for(const r of [14,13,12,15,11,10])for(let k=0;k<16;k++){const a=k*Math.PI/8,q={x:X.x+Math.cos(a)*r,y:X.y+Math.sin(a)*r};if(!blocked(q.x,q.y,.45,room)){player.x=q.x;player.y=q.y;return;}}});await ticks(20);
-  const g=await p.evaluate(()=>{const e=room.enemies.find(e=>e.nativeId==='r1462-sn12');return e?{name:e.name,st:e.spawnState,hp:e.maxHp,onFloor:!blocked(e.x,e.y,.3,room)}:null;});
+  const g=await p.evaluate(()=>{const e=room.enemies.find(e=>e.nativeId==='r1462-sn12');const o=e?{name:e.name,st:e.spawnState,hp:e.maxHp,onFloor:!blocked(e.x,e.y,.3,room)}:null;if(e){e.maxHp=e.hp=1e9;}return o;});
   ok(g&&g.name==='기억사수 악성 사념체'&&g.st==='active'&&g.hp>0&&g.onFloor,'⑩ 단상 16칸 안에서 SN-12 등장 '+JSON.stringify(g));
-  if(g){const f0=await p.evaluate(()=>window.__STORYWORLD_THOUGHTFORM_R1462__.inspect().fxDrawn);await p.evaluate(()=>{const e=room.enemies.find(e=>e.nativeId==='r1462-sn12');player.x=e.x+2.5;player.y=e.y+.3;window.__STORYWORLD_THOUGHTFORM_R1462__.cast(e);});
+  if(g){const f0=await p.evaluate(()=>window.__STORYWORLD_THOUGHTFORM_R1462__.inspect().fxDrawn);await p.evaluate(()=>{const e=room.enemies.find(e=>e.nativeId==='r1462-sn12');for(const [dx,dy] of [[2.5,.3],[-2.5,.3],[0,2.5],[0,-2.5],[1.8,1.8],[-1.8,1.8],[1.8,-1.8],[-1.8,-1.8]]){if(!blocked(e.x+dx,e.y+dy,.4,room)){player.x=e.x+dx;player.y=e.y+dy;break;}}window.__STORYWORLD_THOUGHTFORM_R1462__.cast(e);});
    await waitGame(1.6);const I=await p.evaluate(()=>window.__STORYWORLD_THOUGHTFORM_R1462__.inspect());await p.screenshot({path:out+'/r1462-sn12.png'});ok(I.fxDrawn>f0&&I.errors===0,'⑩ SN-12 이펙트 '+JSON.stringify({fx:I.fxDrawn-f0,err:I.lastError}));}}
  for(const sn of ['10','11','12','13','14']){const bad=await p.evaluate(async sn=>{const out=[];for(const f of ['idle_side4','walk_side6','walk_up4','walk_down4','atk_side6','atk_up6','atk_down6','hit_side3','death_side6','skill_cast_side8','skill_fx8','body']){const r=await fetch('assets/r1462/sn'+sn+'/'+f+'.webp');if(!r.ok)out.push(f+':'+r.status);}return out;},sn);ok(bad.length===0,'⑩ SN-'+sn+' 자산 읽기 '+bad.join(','));}
 
