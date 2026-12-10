@@ -44,7 +44,9 @@ function hasSamongArt(e){try{return !!window.__STORYWORLD_DRIVE_ART_R105__?.artF
 // R177: 사몽 그림이 없는 보스·대면 상대(예: 교주의 인장)도 스토리 모드 그림을 다시 쓰지 않고 꼭두각시 자아로(보스는 더 크고 짙게).
 // R389: R380 승인 시트가 정해진 몹(사몽 S-07 '페르소나' 보스 = 지금 영웅의 페르소나)은 꼭두각시로 덮지 않음.
 function hasApproved(e){try{return !!window.__STORYWORLD_APPROVED_MOBS_R380__?.assign?.(e);}catch(_){return false;}}
-const puppetOf=e=>prefs.puppet&&solo()&&samongRoom()&&!!e?.samongR103&&!e.r170Tower&&!hasSamongArt(e)&&!e.r200Shade&&!hasApproved(e)/* R200: 잔영 그림이 정해진 몹은 꼭두각시로 덮지 않음 */&&!faceR1098(e)&&!nameSheet(e)&&!dotsR1394(e);
+/* R1464: 사몽 보스 그림 규칙(samong-boss-own-r1464.js puppetRule) — true = 꼭두각시 길(S-06 상대 초인 Dots CX-0156SP 시트), false = 제 R380 시트(재판관·백색 사수 장 전체) */
+const rule1464=e=>{try{return window.__STORYWORLD_SAMONG_BOSS_OWN_R1464__?.puppetRule?.(e);}catch(_){return undefined;}};
+const puppetOf=e=>rule1464(e)===true?(prefs.puppet&&solo()&&samongRoom()&&!!e?.samongR103&&!e.r170Tower):rule1464(e)!==false&&prefs.puppet&&solo()&&samongRoom()&&!!e?.samongR103&&!e.r170Tower&&!hasSamongArt(e)&&!e.r200Shade&&!hasApproved(e)/* R200: 잔영 그림이 정해진 몹은 꼭두각시로 덮지 않음 */&&!faceR1098(e)&&!nameSheet(e)&&!dotsR1394(e);
 /* R1394: Dots 사몽 전용 그림이 온 몹(이름 표)은 꼭두각시로 덮지 않는다 — 엔진 몸 그림을 R1377 이 그 시트로 바꿔 그린다 */
 function dotsR1394(e){try{return !!window.__STORYWORLD_SAMONG_ART_R1394__?.covers?.(e);}catch(_){return false;}}
 // R1206(사용자 2026-11-19 "망토 셋 … 사몽 에피소드에 이런 몹 많던데 개선"): R248 이름 시트(R290·R410 손그림 포함)로 그리는 몹은 꼭두각시로 덮지 않는다.

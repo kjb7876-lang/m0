@@ -71559,8 +71559,8 @@
     },
     {
       "path": "boss-identity-r1346.js",
-      "bytes": 23561,
-      "sha256": "fca447470e80634b79768856300a2d1232731a6ee98d670367f2aed9cf54d96e"
+      "bytes": 23688,
+      "sha256": "6c9a91f12be1895e4e19576e223d34951e21e36da788013e31a06113284c99be"
     },
     {
       "path": "boss-meteor-r241.js",
@@ -73184,8 +73184,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6590648,
-      "sha256": "b3e142fe4942bde986b07832c4f2bf966d3d056217d6982ea00fc87e3ff89331"
+      "bytes": 6590699,
+      "sha256": "4506031b5ea285f601fb4f78b39bde33880acfbb36588a30d2a60880e9b71464"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -74298,6 +74298,11 @@
       "sha256": "42e22738ed3300471b971ced0e23a5c29aa6b8601ca030c5028fc3b0dd9b675b"
     },
     {
+      "path": "samong-boss-own-r1464.js",
+      "bytes": 14155,
+      "sha256": "98bb4ddab6ebfd8d91d1778fc6e5154a75faca58e56f97cacea1b6d124ee4476"
+    },
+    {
       "path": "samong-doll-r193.js",
       "bytes": 4756,
       "sha256": "f95159652479955e866e4181922ae204f13649277af41622ee5b0d00643da3ec"
@@ -74359,8 +74364,8 @@
     },
     {
       "path": "samong-r161.js",
-      "bytes": 23688,
-      "sha256": "4aa8af54b8673a3e753caa5ba394be5dcb08b08cf14db97e5d2485536c7c7dd6"
+      "bytes": 24128,
+      "sha256": "5c1f449039e87241d7e54abd40581f0a14b12df142e7dfb946dff75763e1afb8"
     },
     {
       "path": "samong-rooms-r511.js",
@@ -75133,9 +75138,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 15026,
-  "totalBytes": 2109097607,
-  "webHTMLSha256": "b3e142fe4942bde986b07832c4f2bf966d3d056217d6982ea00fc87e3ff89331",
+  "fileCount": 15027,
+  "totalBytes": 2109112380,
+  "webHTMLSha256": "4506031b5ea285f601fb4f78b39bde33880acfbb36588a30d2a60880e9b71464",
   "largest": [
     {
       "path": "index.html",

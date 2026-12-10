@@ -103,7 +103,7 @@ function mk(id,r){const [burst,r411,disaster,sig]=r;return Object.freeze({id,bur
 const TABLE=Object.fromEntries(Object.entries(ROWS).map(([id,r])=>[id,mk(id,r)]));
 // R1358: 게임 안 이름표(nativeId)가 겹치는 두 경우 — 주사실(ep1a09)의 주사기 환영체가 오만의 폐허핵 이름표(mb-ep1a10)를, 병원 집도의가 안정화 감독 이름표(mb-ep1a08)를 같이 쓴다.
 const ALIAS=Object.freeze({'mb-ep1a10|중독을 부르는 주사기 환영체':'mb-ep1a09','mb-ep1a08|병원 심부의 집도의':'mb-ep1a08s'});
-const idOf=e=>{if(!e)return '';const n=String(e.nativeId||e.id||'');return ALIAS[n+'|'+e.name]||n;};
+const idOf=e=>{if(!e)return '';if(e.r1346Id)return String(e.r1346Id);/* R1464: 사몽 보스는 빌린 원본 몹 id 대신 제 이름 표(sm1464:<이름>) */const n=String(e.nativeId||e.id||'');return ALIAS[n+'|'+e.name]||n;};
 function spec(e){if(!prefs.on||!e)return null;const id=idOf(e);return extra.get(id)||TABLE[id]||null;}
 function allow(kind,e){const s=spec(e);if(!s)return undefined;
  if(kind==='meteor')return true;/* 사용자 14:01Z: 공용 운석·바닥 고리 모든 보스 유지 */
