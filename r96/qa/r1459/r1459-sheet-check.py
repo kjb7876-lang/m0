@@ -39,25 +39,24 @@ if common('R1459 ' + K, D, N8):
                     r, g, b, a = px[x, y]
                     if a > 20: tot += 1; lime += (g > r and g > b + 20)
             ok(tot and lime / tot <= .005, f'{K} {key} 칸{i} 라임·올리브 번짐 {lime}/{tot}')
-    import numpy as np
-    def _a(c): return np.asarray(c.convert('RGBA')).astype(int)
-    def _orange(c):
-        a = _a(c); r, g, b, al = a[..., 0], a[..., 1], a[..., 2], a[..., 3]; return (al > 160) & (r > 200) & (g > r * .3) & (g < r * .62) & (b < r * .3)
+    def _px(c):  # PIL 만(CI 에 numpy 없음): 칸 화소 목록(RGBA), Pillow 11·12 겸용
+        c = c.convert('RGBA'); f = getattr(c, 'get_flattened_data', None); return list(f() if f else c.getdata())
+    def _is_orange(p): r, g, b, al = p; return al > 160 and r > 200 and r * .3 < g < r * .62 and b < r * .3
     for key in ('idle_side', 'walk_down', 'hit_side'):  # 뒷모습(walk_up)은 균열이 없음
         for i, c in enumerate(cells(D, key)):
-            n = int(_orange(c).sum()); ok(n >= 1400, f'{K} {key} 칸{i} 진한 주황 균열 {n} < 1400(수묵 뒤 분홍으로 바램)')
+            n = sum(1 for p in _px(c) if _is_orange(p)); ok(n >= 1400, f'{K} {key} 칸{i} 진한 주황 균열 {n} < 1400(수묵 뒤 분홍으로 바램)')
     for key in ('atk_side', 'atk_up', 'atk_down'):  # 공격은 준비 칸에서 균열이 일부러 어두워짐 → 양 대신 '분홍 아닌 주황' 비율
         for i, c in enumerate(cells(D, key)):
-            a = _a(c); r, g, b, al = a[..., 0], a[..., 1], a[..., 2], a[..., 3]
-            pink = int(((al > 160) & (r > 150) & (b > r * .45) & (g < r * .62)).sum()); n = int(_orange(c).sum())
+            P = _px(c); pink = sum(1 for r, g, b, al in P if al > 160 and r > 150 and b > r * .45 and g < r * .62); n = sum(1 for p in P if _is_orange(p))
             ok(n >= 500 and pink <= n * .15, f'{K} {key} 칸{i} 균열 주황 {n}·분홍 {pink}')
     for key in ('atk_side', 'atk_up', 'atk_down'):
-        al = _a(cells(D, key)[3])[..., 3] > 60; ys = np.where(al.any(1))[0]; t = ys[0]
-        w = lambda y: (lambda xs: xs[-1] - xs[0] if len(xs) else 0)(np.where(al[y])[0])
+        P = _px(cells(D, key)[3]); al = [P[y * C:(y + 1) * C] for y in range(C)]
+        rows = [[x for x, p in enumerate(row) if p[3] > 60] for row in al]; t = next(y for y, xs in enumerate(rows) if xs)
+        w = lambda y: rows[y][-1] - rows[y][0] if rows[y] else 0
         ok(w(t + 4) <= .6 * w(t + 60), f'{K} {key} 칸3 연기 꼭대기 수평 뚜껑(폭 {w(t + 4)} vs {w(t + 60)})')
     br = []
     for c in cells(D, 'idle_side'):
-        a = _a(c); m = (a[..., 3] > 160) & (a[..., 0] > 150) & (a[..., 0] > a[..., 1] + 50); br.append(a[..., 0][m].sum() + a[..., 1][m].sum())
+        br.append(sum(r + g for r, g, b, al in _px(c) if al > 160 and r > 150 and r > g + 50))
     ok((max(br) - min(br)) / (sum(br) / len(br)) >= .2, f'{K} 대기 균열 맥동 약함 {[int(v) for v in br]}')
 # ── 회귀
 ok(str(RD.get('mb-dist03@dist03', {}).get('r1395')) == '458', '회귀: R1458 핏빛 추격자 키 빠짐')

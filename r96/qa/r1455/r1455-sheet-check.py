@@ -36,24 +36,27 @@ if common('R1455 ' + K, D, N8):
             px = c.load(); xs = [x for y in range(0, C, 2) for x in range(0, C, 2) if px[x, y][3] > 160 and min(px[x, y][:3]) > 170]
             bb = mask(c).getbbox(); mid = (bb[0] + bb[2]) / 2
             ok(len(xs) > 200 and statistics.mean(xs) < mid, f'{K} {key} 칸{i} 날개가 몸 앞(오른쪽)에 있음 — 옆 그림 좌우 뒤집힘?')
-if D:
-    import numpy as np
-    def _al(c): return np.asarray(c.convert('RGBA'))[..., 3] > 60
+if D:  # PIL 만(CI 에 numpy 없음)
+    def _px(c):
+        c = c.convert('RGBA'); f = getattr(c, 'get_flattened_data', None); return list(f() if f else c.getdata())
+    def _al(c): return [p[3] > 60 for p in _px(c)]
+    def _diff(x, y):
+        xo = sum(1 for u, v in zip(x, y) if u != v); un = sum(1 for u, v in zip(x, y) if u or v); return xo / max(1, un)
+    def _cx(m): xs = [i % C for i, v in enumerate(m) if v]; return sum(xs) / len(xs) if xs else -1
     for key in ('walk_side', 'walk_up', 'walk_down', 'atk_side', 'atk_up', 'atk_down'):
         cs = [_al(c) for c in cells(D, key)]
         for i in range(len(cs) - 1):  # 고리 이음매(마지막→첫 칸)는 접지 자세 한 박자 멈춤을 허용(Gemini 가 6칸째를 1칸째와 같게 그림)
-            d = (cs[i] ^ cs[i + 1]).sum() / max(1, (cs[i] | cs[i + 1]).sum())
-            ok(d > .02, f'{K} {key} 칸{i}→{i + 1} 모양 차이 {d:.3f} ≤ .02(모션 멈춤)')
-        uniq = sum(1 for i in range(len(cs)) if all((cs[i] ^ cs[j]).sum() / max(1, (cs[i] | cs[j]).sum()) > .02 for j in range(i)))
+            d = _diff(cs[i], cs[i + 1]); ok(d > .02, f'{K} {key} 칸{i}→{i + 1} 모양 차이 {d:.3f} ≤ .02(모션 멈춤)')
+        uniq = sum(1 for i in range(len(cs)) if all(_diff(cs[i], cs[j]) > .02 for j in range(i)))
         ok(uniq >= len(cs) - 1, f'{K} {key} 서로 다른 자세 {uniq} < {len(cs) - 1}')
     for key in ('idle_side', 'walk_side', 'walk_up', 'walk_down'):
         for i, c in enumerate(cells(D, key)):
-            a = _al(c); xs = np.where(a)[1]; ok(abs(xs.mean() - 256) <= 20, f'{K} {key} 칸{i} 몸 중심 x {xs.mean():.0f}')
+            x = _cx(_al(c)); ok(abs(x - 256) <= 20, f'{K} {key} 칸{i} 몸 중심 x {x:.0f}')
     for key in ('idle_side', 'walk_side'):
         side = []
         for c in cells(D, key):
-            a = np.asarray(c.convert('RGBA')).astype(int); w = (a[..., 3] > 160) & (a[..., :3].min(2) > 170)
-            side.append(np.sign(np.where(w)[1].mean() - np.where(_al(c))[1].mean()) if w.sum() > 200 else 0)
+            P = _px(c); w = [p[3] > 160 and min(p[:3]) > 170 for p in P]
+            side.append((1 if _cx(w) > _cx([p[3] > 60 for p in P]) else -1) if sum(w) > 200 else 0)
         ok(len(set(v for v in side if v)) <= 1, f'{K} {key} 날개 쪽이 칸마다 바뀜 {side}')
 # ── 회귀
 ok(os.path.isdir(os.path.join(RT, 'assets', 'r1377', 'dist00-boss-dist00')), '회귀: 옛 R1377 문지기 시트 폴더가 없어짐(되돌리기용)')
