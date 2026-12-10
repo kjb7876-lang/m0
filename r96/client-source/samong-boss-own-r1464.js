@@ -43,26 +43,31 @@ const SKILL=Object.freeze({
  '일곱 번째 나팔':{shape:'spiral',sheet:B+'gravity-well',why:'RG 여백의 전쟁 — 나팔 주둥이가 본명을 빨아들임'},
  '미카엘라':{shape:'orbit',sheet:B+'tentacle-bind',why:'M 마지막에 남은 사람 — 상담실로 밀려온 성벽이 영웅 둘레를 돌며 조여 옴'}});
 // Dots 전용 스킬 시트(SW-FX-R1464)가 오면 이름 → {path,cell,n,fps,py,scale} 를 넣는다. 들어온 보스만 정식 시트로 바뀐다.
-const DOTS=Object.freeze({});
-const PENDING=Object.freeze(['검은 고리','일곱 번째 나팔']);// 전용 2D 몸 그림 Dots 대기(SW-2D-R1464)
+const DOTS=new Proxy({},{get:(_,n)=>{const X=window.__STORYWORLD_SAMONG_BOSS_DOTS_R1464__;return X&&X.fx?X.fx[n]:undefined;}});// Dots SW-R1464 전용 스킬 fx24(samong-boss-dots-r1464-data.js, 12-10 10:16Z 1차 4종)
+const PENDING=Object.freeze([]);// 전용 2D 몸 그림 Dots 대기(SW-2D-R1464) — 12-10 10:16Z 4종 모두 도착
 const OWN_R380=Object.freeze({'재판관':'reverse-m089-v4-right','백색 사수':'reverse-m093-v1-right'});
-const PUPPET_DOTS=new Set(['상대 초인']);// R161 S-06 Dots CX-0156SP 걷기·공격·피격·사망 시트
+const PUPPET_DOTS=new Set([]);// (12-10 10:16Z 전) 상대 초인 = R161 S-06 Dots CX-0156SP 시트 → 이제 Dots SW-R1464 B1 전용 몸(R1377 '@samongboss:')
 const PRE=/^(?:(?:보스격|보스|중간보스|준보스)\s*·\s*)+/;
 const nameOf=e=>String(e?.name||'').replace(PRE,'').replace(/\s*·\s*짙은 형상$/,'').trim();
 function bossName(e){if(!prefs.on||!e||!e.boss||!String(e.id||'').startsWith('sm103:')||!e.samongR103)return null;const n=nameOf(e);return SKILL[n]?n:null;}
 // ---- ① 그림 ----
 // R1377 전용 그림(총지배인 = 새빛호텔 총지배인 본인 R1395 시트)으로 그리는 보스는 꼭두각시로 덮지 않는다(시트 읽는 첫 순간 검은 꼭두각시가 번쩍이던 것)
-const OWN_R1377=new Set(['총지배인','첫 번째 나팔']);// R1377·R1452 표의 제 시트(첫 번째 나팔 = Dots SAMONG9 S2 원화 + R1452-23 r2, 12-10 사용자)
+const OWN_R1377=new Set(['총지배인','첫 번째 나팔','상대 초인','일곱 번째 나팔','검은 고리']);// R1377·R1452 표의 제 시트(첫 번째 나팔 = Dots SAMONG9 S2 원화 + R1452-23 r2, 12-10 사용자)
 // R161 이 Dots 칠한 시트로 그리는 보스의 필터(밝기·대비·채도만 — 기록기 안전). 큰 꼭두각시 기본(brightness .82)보다 밝고 또렷하게: 바닥과 실루엣 분리.
 const LIT='saturate(.95) contrast(1.16) brightness(1.04)';
 function filterFor(e){const n=bossName(e);return n&&PUPPET_DOTS.has(n)?LIT:null;}
+/* 원본 틀(c104-mid)이 몸 그림을 안 그려 R1377 이 바꿔 낄 몸 명령이 없음 → 엔진에 Dots 몸 시트 대기 칸을 자리 몸으로 넘기고 R1377 이 그 칸을 동작 칸으로 바꾼다.
+   (꼭두각시 길로 두면 R161 의 붉은 발밑 기운·어둡게·죽음 칸이 따라옴 — 헤드리스 12-10 RG-1 4/71 장면) */
+const HOST_SHEET={'일곱 번째 나팔':'@samongboss:일곱 번째 나팔'};
+function hostEntry(n){const k=HOST_SHEET[n];if(!k)return null;const D=window.__STORYWORLD_MOB_DIR_ART_R1377_DATA__?.enemies?.[k],S=D?.sheets?.idle_side;if(!S)return null;
+ const c=D.cell||512,fe=Math.max(...(S.feet||[D.foot||488]));return {id:'r1464-host:'+n,kind:'strip',path:S.path,cell:[c,c],cols:S.n,pivot:[D.cx||c/2,fe],visibleHeight:D.vis||300,move:[...Array(S.n).keys()],attack:[0],idle:[0],facing:'right'};}
 function puppetRule(e){const n=bossName(e);if(!n)return undefined;if(PUPPET_DOTS.has(n))return true;if(OWN_R380[n]||OWN_R1377.has(n))return false;return undefined;}
 let idx=null;
 try{if(typeof fetch==='function')fetch('assets/r380/mobs/index.json').then(r=>r.json()).then(j=>{idx=new Map((j.mobs||[]).map(m=>[m.id,m]));}).catch(fail);}catch(e){fail(e);}
 const asked=new Map();function want(p){const t=Date.now();if(t-(asked.get(p)||0)<1500)return;asked.set(p,t);try{const en=G('ensureImages');if(typeof en==='function')Promise.resolve(en([p])).catch(()=>{});}catch(_){}}
 const ready=p=>{try{const r=G('readyImage')?.(p);return !!(r&&r.image&&(r.image.naturalWidth||r.image.width)>0);}catch(_){return false;}};
 const WAIT=8;// 시트를 못 읽은 채 이만큼(게임초) 지나면 예전처럼 원본 틀
-function ownFrame(e,base){const n=bossName(e),id=n&&OWN_R380[n],A=window.__STORYWORLD_APPROVED_MOBS_R380__;if(!id||!idx||!A?.frameOf)return base;let m=idx.get(id);if(!m)return base;
+function ownFrame(e,base){const n=bossName(e),A=window.__STORYWORLD_APPROVED_MOBS_R380__;const H=n&&HOST_SHEET[n]?hostEntry(n):null;const id=H?H.id:n&&OWN_R380[n];if(!id||!A?.frameOf||!H&&!idx)return base;let m=H||idx.get(id);if(!m)return base;
  if(m.twin&&typeof A.faceLeft==='function'&&A.faceLeft(e)!==(m.facing==='left')){const t=idx.get(m.twin);if(t){if(ready(t.path))m=t;else want(t.path);}}
  if(!ready(m.path)){want(m.path);stats.waits++;const now=T();if(e.r1464Wait==null)e.r1464Wait=now;if(now-e.r1464Wait>WAIT)return base;}
  stats.ownFrames++;return A.frameOf(e,m,id);}
@@ -113,5 +118,5 @@ const TK=G('tick');if(typeof TK==='function'){const base=TK;try{Function('f','ti
 let tries=0;(function arm0(){try{registerAll();install();}catch(e){fail(e);}if(++tries<80&&typeof setTimeout==='function')setTimeout(arm0,250);})();
 function set(v){prefs={...prefs,...(v&&typeof v==='object'?v:{on:v!==false})};try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return {...prefs};}
 window.__STORYWORLD_SAMONG_BOSS_OWN_R1464__=Object.freeze({revision:REV,set,SKILL,DOTS,pending:PENDING,OWN_R380,bossName,puppetRule,filterFor,ownFrame,
- inspect:()=>({revision:REV,prefs:{...prefs},...stats,registered,idx:!!idx,lastFinisher,lastError})});
+ registerAll,inspect:()=>({revision:REV,prefs:{...prefs},...stats,registered,idx:!!idx,lastFinisher,lastError})});
 })();

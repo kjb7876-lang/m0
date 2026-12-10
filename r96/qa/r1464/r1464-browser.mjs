@@ -8,9 +8,9 @@
 import {createRequire} from 'node:module';const {chromium}=createRequire(import.meta.url)('playwright');
 const URL=process.env.SW_URL||'http://127.0.0.1:4410/m0/';let n=0,bad=0;const ok=(c,m,d)=>{n++;if(!c){bad++;console.log('FAIL',m,d===undefined?'':JSON.stringify(d).slice(0,400));}else console.log('ok',m);};
 const OWN={'코어 아래의 검은 뿌리':/samong-p2-core-root/,'봉합부인':/samong-hostess-boss/,'순찰자':/samong-patroller-boss/,'강재헌':/samong-s04-kang-jaeheon/,'교주의 인장':/r1394\/04-cult-seal\//,
- '상대 초인':/r1177\/s06-rival-dots-/,'검은 명령선':/samong-s06-command-wire/,'페르소나':/r380\/mobs\/persona-[a-z]+-w/,'총지배인':/r1395\/013-mammon-adult-general-manager\/|ep1b06_greed_general_manager/,'백색 손님':/reverse-m086-v4/,
- '재판관':/reverse-m089-v4/,'종이 왕':/r1394\/09-paper-king\//,'백색 사수':/reverse-m093-v1/,'스토리텔러':/samong-rf-storyteller/,'미카엘라':/persona-michaela-w|r1098/,'첫 번째 나팔':/r1452\/23-first-trumpet\//};
-const PENDING=['검은 고리','일곱 번째 나팔'];// 12-10 첫 번째 나팔 Dots 도착(SAMONG9 S2 원화 + R1452-23 r2) → 제 그림 필수
+ '상대 초인':/r1464\/(b1-rival-superhuman|s7-rival-vibro\/cast)\//,'일곱 번째 나팔':/r1464\/(b3-seventh-trumpet|s17-seventh-trumpet\/cast)\//,'검은 고리':/r1464\/(b4-black-loop-boss|s4-black-loop\/cast)\//,'검은 명령선':/samong-s06-command-wire/,'페르소나':/r380\/mobs\/persona-[a-z]+-w/,'총지배인':/r1395\/013-mammon-adult-general-manager\/|ep1b06_greed_general_manager/,'백색 손님':/reverse-m086-v4/,
+ '재판관':/reverse-m089-v4/,'종이 왕':/r1394\/09-paper-king\//,'백색 사수':/reverse-m093-v1/,'스토리텔러':/samong-rf-storyteller/,'미카엘라':/persona-michaela-w|r1098/,'첫 번째 나팔':/r1452\/23-first-trumpet\/|r1464\/s14-first-trumpet\/cast\//};
+const PENDING=[];// 12-10 10:16Z Dots SW-R1464 몸 4종 도착(상대 초인 B1·일곱 번째 나팔 B3·검은 고리 B4) → 모두 제 그림 필수// 12-10 첫 번째 나팔 Dots 도착(SAMONG9 S2 원화 + R1452-23 r2) → 제 그림 필수
 const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:640,height:360}});
 await ctx.addInitScript(()=>{localStorage.setItem('storyworld.r790.npc','{"on":false}');localStorage.setItem('storyworld.r183.scene3d','{"on":false}');});
 /* 미카엘라 시트를 늦게 받게 해 첫 순간(시트 못 읽음)을 반드시 만든다 */
@@ -54,7 +54,7 @@ if(!ONLY){const pairs=Object.entries(skills).map(([k,v])=>[k,[...v]]);ok(pairs.e
   const I=window.__STORYWORLD_BOSS_IDENTITY_R1346__,s=I.spec(e);const c0=I.inspect().casts;const did=I.cast(e);return {f0,did,c1:I.inspect().casts-c0,sheet:s?.sig?.sheet,hp0:player.hp};});
  await waitGame(1.6);
  const h=await p.evaluate(()=>({hp:player.hp,hits:window.__STORYWORLD_BOSS_IDENTITY_R1346__.inspect().hits}));
- ok(a.did&&a.c1===1&&/vibro-blade/.test(a.sheet||''),'③ 상대 초인 팔뚝 진동 블레이드 시전',a);
+ ok(a.did&&a.c1===1&&/^sm1464-(vibro-blade|dots-상대 초인)$/.test(a.sheet||''),'③ 상대 초인 팔뚝 진동 블레이드 시전(Dots S7 전용 시트가 오면 그 시트)',a);
  ok(h.hp<a.hp0,'③ 블레이드가 실제로 영웅을 벤다(체력 줄어듦)',[a.hp0,h.hp]);
  await p.evaluate(()=>{player.invincible=1e9;__TF.hp=0;});await waitGame(1.2);
  const f=await p.evaluate(()=>(window.__STORYWORLD_SAMONG_BOSS_OWN_R1464__?.inspect?.()||{finishers:-9}));ok(f.finishers===a.f0+1&&f.lastFinisher?.name==='상대 초인','③ 쓰러질 때 동력관 단검 마무리 한 번',f);

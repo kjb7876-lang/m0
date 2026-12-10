@@ -30,9 +30,9 @@ const idsrc=CS('boss-identity-r1346.js');ok(/const idOf=e=>\{if\(!e\)return '';i
 const p161=CS('samong-r161.js');ok(/const puppetOf=e=>rule1464\(e\)===true\?[^\n]*:rule1464\(e\)!==false&&prefs\.puppet[^\n]*&&!dotsR1394\(e\);/.test(p161),'③ R161 puppetOf 가 R1464 규칙 따르고 예전 조건은 그대로');
 // ④ 그림 규칙
 const sb=(name,o={})=>({id:'sm103:x:b:1',name,boss:true,samongR103:'sz115-RC-1',hp:5,...o});
-ok(O.puppetRule(sb('재판관'))===false&&O.puppetRule(sb('백색 사수'))===false&&O.puppetRule(sb('총지배인'))===false&&O.puppetRule(sb('상대 초인'))===true,'④ 재판관·백색 사수 = 제 시트, 상대 초인 = Dots 시트 길');
-ok(/brightness\(1\.0\d\)/.test(O.filterFor(sb('상대 초인'))||'')&&O.filterFor(sb('재판관'))===null&&/f1464\|\|\(big\?/.test(p161),'④ 상대 초인 Dots 시트는 어둡게(.82) 대신 밝고 또렷하게, 다른 보스는 예전 필터');
-ok(O.pending.every(x=>O.puppetRule(sb(x))===undefined)&&O.pending.length===2,'④ Dots 대기 2명(검은 고리·일곱 번째 나팔)은 예전 규칙 그대로',O.pending);
+ok(O.puppetRule(sb('재판관'))===false&&O.puppetRule(sb('백색 사수'))===false&&O.puppetRule(sb('총지배인'))===false&&O.puppetRule(sb('상대 초인'))===false,'④ 재판관·백색 사수 = 제 R380 시트, 상대 초인 = Dots SW-R1464 B1 전용 몸(12-10, 꼭두각시 길 아님)');
+ok(O.filterFor(sb('상대 초인'))===null&&O.filterFor(sb('재판관'))===null&&/f1464\|\|\(big\?/.test(p161),'④ 꼭두각시 길 보스가 없어(상대 초인도 제 몸) R161 밝기 손질은 걸리지 않음, R161 연결 고리는 남김');
+ok(O.pending.length===0&&['검은 고리','일곱 번째 나팔','첫 번째 나팔','상대 초인'].every(x=>O.puppetRule(sb(x))===false),'④ Dots 몸 4종 도착 → 대기 없음, 넷 다 제 시트',O.pending);
 ok(O.puppetRule(sb('첫 번째 나팔'))===false&&/"@samong:첫 번째 나팔":\{[^]*?r1452\/23-first-trumpet\//.test(CS('mob-2d-r1452-data.js')),'④ 첫 번째 나팔 = Dots 전용 시트(R1452-23), 꼭두각시 길 아님');
 ok(O.puppetRule(sb('보스 · 재판관'))===false&&O.bossName(sb('보스 · 재판관'))==='재판관','④ 등급 말 뗀 이름');
 ok(O.puppetRule({id:'mb-ep1b03#1',name:'재판관',boss:true,hp:5})===undefined&&O.puppetRule(sb('재판관',{boss:false}))===undefined&&O.puppetRule(sb('재판관',{samongR103:null}))===undefined,'④ 경계: 사몽 아닌·보스 아닌 같은 이름은 손대지 않음');
@@ -40,6 +40,27 @@ ok(O.puppetRule(sb('표에 없는 보스'))===undefined&&O.bossName(sb('표에 �
 const idx=JSON.parse(RT('assets/r380/mobs/index.json')),byId=new Map(idx.mobs.map(m=>[m.id,m]));
 ok(Object.values(O.OWN_R380).every(id=>byId.get(id)&&byId.get(byId.get(id).twin)),'④ 제 R380 시트와 좌우 짝이 색인에 있음');
 ok(fs.existsSync(path.join(R,'runtime-text/assets/r1177/s06-rival-dots-attack-8.webp'))&&fs.existsSync(path.join(R,'runtime-text/assets/r1352/SW-R1352-D05_melee_hit_slash_12f.png'))&&fs.existsSync(path.join(R,'runtime-text/assets/r1352/SW-R1352-D05_melee_hit_stone_12f.png')),'④ 쓰는 시트 파일 있음');
+// ⑥ Dots SW-R1464 1차(12-10 10:16Z): 보스 전용 몸 '@samongboss:<이름>'(같은 이름 일반 몹 '@samong:' 과 따로), 전용 스킬 fx24, 시전 자세 cast_side6
+{const T={enemies:{'@samong:검은 고리':{name:'검은 고리',mark:1}}};const W2={window:null,__STORYWORLD_MOB_DIR_ART_R1377_DATA__:T};W2.window=W2;vm.runInNewContext(CS('samong-boss-dots-r1464-data.js'),W2);const D=W2.__STORYWORLD_SAMONG_BOSS_DOTS_R1464__;
+ const ex=p=>fs.existsSync(path.join(R,'runtime-text',p));const NEED={idle_side:4,walk_side:6,atk_side:6,hit_side:3,walk_up:4,atk_up:6,walk_down:4,atk_down:6};
+ for(const nm of ['상대 초인','일곱 번째 나팔','검은 고리']){const E=T.enemies['@samongboss:'+nm];ok(E&&Object.entries(NEED).every(([k,c])=>E.sheets[k]&&E.sheets[k].n===c&&/^assets\/r1464\//.test(E.sheets[k].path)&&ex(E.sheets[k].path)&&E.sheets[k].feet.length===c),'⑥ '+nm+' 보스 전용 몸 8시트(assets/r1464, 파일 있음)',E&&Object.keys(E.sheets||{}));}
+ ok(T.enemies['@samong:검은 고리'].mark===1,'⑥ 회귀: 같은 이름 일반 몹 검은 고리(R1394) 표는 그대로');
+ for(const nm of ['검은 고리','상대 초인','첫 번째 나팔','일곱 번째 나팔']){const f=D&&D.fx[nm],c=D&&D.cast[nm];ok(f&&/^assets\/r1464\/fx\//.test(f.path)&&ex(f.path)&&f.cell===256&&f.n===24&&f.cols===6&&f.fps===16,'⑥ '+nm+' 전용 스킬 fx24',f);ok(c&&ex(c.path)&&c.n===6&&c.cell===512,'⑥ '+nm+' 시전 자세 6칸',c);}
+ const W3={localStorage:{getItem:()=>null,setItem(){}},setTimeout:()=>0,fetch:undefined,__STORYWORLD_SAMONG_BOSS_DOTS_R1464__:D};W3.window=W3;const reg3={},sh3={};W3.__STORYWORLD_BOSS_IDENTITY_R1346__={register:(id,v)=>{reg3[id]=v;return v;},addSheet:(k,v)=>{sh3[k]=v;return v;}};
+ vm.runInNewContext(CS('samong-boss-own-r1464.js'),W3);const O3=W3.__STORYWORLD_SAMONG_BOSS_OWN_R1464__;O3.registerAll&&O3.registerAll();
+ /* 일곱 번째 나팔: 원본 틀(c104-mid)은 몸을 안 그림 → 엔진에 Dots B3 대기 칸을 자리 몸으로(꼭두각시 길 아님, R161 붉은 기운·어둡게 없음) */
+ {W3.__STORYWORLD_MOB_DIR_ART_R1377_DATA__=T;let got=null;W3.__STORYWORLD_APPROVED_MOBS_R380__={frameOf:(e,m,id)=>(got={m,id},{path:m.path,assetFrame:{}})};
+  const base={path:'engine-base'},e7=sb('일곱 번째 나팔',{samongR103:'sz115-RG-1'});const f7=O3.ownFrame(e7,base);
+  ok(f7&&f7.path==='assets/r1464/b3-seventh-trumpet/idle_side4.webp'&&got&&got.m.cell[0]===512&&got.m.cols===4&&got.m.pivot[1]>=480&&got.m.move.length===4,'⑥ 일곱 번째 나팔 자리 몸 = Dots B3 대기 시트(512칸·4장·발 줄)',got&&got.m);
+  ok(O3.puppetRule(e7)===false&&O3.filterFor(e7)===null,'⑥ 일곱 번째 나팔 꼭두각시 길·어둡게 없음');
+  got=null;ok(O3.ownFrame(sb('일곱 번째 나팔',{hp:0}),base).path==='assets/r1464/b3-seventh-trumpet/idle_side4.webp','⑥ 경계: 쓰러지는 순간도 같은 자리 몸(R1377 죽음 칸이 바꿔 낌)');
+  got=null;ok(O3.ownFrame(sb('검은 고리'),base)===base&&!got,'⑥ 회귀: 몸을 그리는 원본 틀(검은 고리)은 엔진 틀 그대로 → R1377 이 바꿔 낌');
+  delete T.enemies['@samongboss:일곱 번째 나팔'];got=null;ok(O3.ownFrame(e7,base)===base,'⑥ 경계: Dots 표가 없으면 예전 그대로');}
+ ok(['검은 고리','상대 초인','첫 번째 나팔','일곱 번째 나팔'].every(nm=>{const r=reg3['sm1464:'+nm];return r&&sh3[r.sig.sheet]&&sh3[r.sig.sheet].path===D.fx[nm].path;}),'⑥ 네 보스 스킬 표가 Dots 전용 fx24 시트를 씀',Object.fromEntries(Object.entries(reg3).slice(0,4).map(([k,v])=>[k,v.sig.sheet])));
+ ok(reg3['sm1464:재판관']&&!/dots/.test(reg3['sm1464:재판관'].sig.sheet),'⑥ 회귀: Dots 시트 없는 보스는 임시 공용 시트 그대로');
+ const pairs3=Object.values(reg3).map(v=>v.sig.shape+'|'+v.sig.sheet);ok(new Set(pairs3).size===pairs3.length,'⑥ 바꾼 뒤에도 보스마다 (모양, 시트) 다름');}
+{const src=CS('mob-dir-art-r1377.js');ok(/if\(n&&e\.boss&&D\['@samongboss:'\+n\]\)return D\['@samongboss:'\+n\];/.test(src),'⑥ R1377 entry 가 사몽 보스는 @samongboss 를 먼저 봄');}
+{const html=RT('index.html'),a=html.indexOf('src="./mob-dir-art-r1377-data.js"'),b=html.indexOf('src="./samong-boss-dots-r1464-data.js"'),c=html.indexOf('src="./samong-boss-own-r1464.js"');ok(a>0&&b>a&&c>b,'⑥ 데이터 스크립트: R1377 표 뒤, R1464 오버레이 앞');ok(RT('samong-boss-dots-r1464-data.js')===CS('samong-boss-dots-r1464-data.js'),'⑥ 데이터 runtime-text 사본');}
 // ⑤ 순서
 const html=RT('index.html'),i1=html.indexOf('src="./boss-identity-r1346.js"'),i2=html.indexOf('src="./boss-unique-r1358.js"'),i3=html.indexOf('src="./samong-boss-own-r1464.js"');
 ok(i1>0&&i2>i1&&i3>i2&&html.split('samong-boss-own-r1464.js').length===2,'⑤ 스크립트 한 번, R1346·R1358 뒤');
