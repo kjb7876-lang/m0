@@ -403,6 +403,8 @@ jobs:
         run: node r96/qa/r237/r237-cpu-check.cjs
       - name: R238 hold-only samong confront (S04-11) keeps its hold CPU check
         run: node r96/qa/r238/r238-cpu-check.cjs
+      - name: R1463 samong S04-11 (13층 후원자) hold 66 s CPU check
+        run: node r96/qa/r1463/r1463-cpu-check.cjs
       - name: R243 gold/silver thread apply/save + default silver equip toggle CPU check
         run: node r96/qa/r243/r243-cpu-check.cjs
       - name: R250 tentacles at the hero CPU check
