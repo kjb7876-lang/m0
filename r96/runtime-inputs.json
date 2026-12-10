@@ -14204,14 +14204,6 @@
     "assets/r1452/16-mechanized-obedience-seal-orb/walk_down4.webp",
     "assets/r1452/16-mechanized-obedience-seal-orb/walk_side6.webp",
     "assets/r1452/16-mechanized-obedience-seal-orb/walk_up4.webp",
-    "assets/r1452/17-mechanized-stage8-mercy-corrector/atk_down6.webp",
-    "assets/r1452/17-mechanized-stage8-mercy-corrector/atk_side6.webp",
-    "assets/r1452/17-mechanized-stage8-mercy-corrector/atk_up6.webp",
-    "assets/r1452/17-mechanized-stage8-mercy-corrector/hit_side3.webp",
-    "assets/r1452/17-mechanized-stage8-mercy-corrector/idle_side4.webp",
-    "assets/r1452/17-mechanized-stage8-mercy-corrector/walk_down4.webp",
-    "assets/r1452/17-mechanized-stage8-mercy-corrector/walk_side6.webp",
-    "assets/r1452/17-mechanized-stage8-mercy-corrector/walk_up4.webp",
     "assets/r1452/18-portal-void-remnant/atk_down6.webp",
     "assets/r1452/18-portal-void-remnant/atk_side6.webp",
     "assets/r1452/18-portal-void-remnant/atk_up6.webp",
@@ -15302,5 +15294,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "01bfd55dc72a8ad49a590942ddab70d13ba429685f4ced203ce67ee48841f9be"
+  "runtimeManifestSHA256": "af1943ebaced5e91a0c525f061b8e06dba0149d4db377e251da407f611516868"
 }

@@ -29878,46 +29878,6 @@
       "sha256": "cbf6359e68de7ae62f54e1df45b01f0b30534158af17ff4fd3eca086bd14abe3"
     },
     {
-      "path": "assets/r1452/17-mechanized-stage8-mercy-corrector/atk_down6.webp",
-      "bytes": 175776,
-      "sha256": "05cf304bc058c01a2681c5726a6edf7959b6cce1fa233841532dabeb782fb56c"
-    },
-    {
-      "path": "assets/r1452/17-mechanized-stage8-mercy-corrector/atk_side6.webp",
-      "bytes": 185380,
-      "sha256": "61be14179fe668c9e48be8d61480a0aefb71cdfce8f7fa645402a285954e4d1c"
-    },
-    {
-      "path": "assets/r1452/17-mechanized-stage8-mercy-corrector/atk_up6.webp",
-      "bytes": 141642,
-      "sha256": "9d33b3a7198d6dc6fe938472f6b86a16e17ac0251f410c99c10160be71d87695"
-    },
-    {
-      "path": "assets/r1452/17-mechanized-stage8-mercy-corrector/hit_side3.webp",
-      "bytes": 98628,
-      "sha256": "f9a92d0b2fc0665a71b514ca4bf95f46fc069176cbaa049f196497413fee2e55"
-    },
-    {
-      "path": "assets/r1452/17-mechanized-stage8-mercy-corrector/idle_side4.webp",
-      "bytes": 121130,
-      "sha256": "7b7b41057cc6c33843117137c34ffe3aebc025a8e8e547fecea491e1cd1f4b68"
-    },
-    {
-      "path": "assets/r1452/17-mechanized-stage8-mercy-corrector/walk_down4.webp",
-      "bytes": 115328,
-      "sha256": "1023d717d9224947dd8e7f7bf78421d179a75283ac91d6634359ed3c0012ffa6"
-    },
-    {
-      "path": "assets/r1452/17-mechanized-stage8-mercy-corrector/walk_side6.webp",
-      "bytes": 172886,
-      "sha256": "708d6f8b542b6fde5f3f4c5f41c9324aa9393b0c0b592db70e31b84943ea7300"
-    },
-    {
-      "path": "assets/r1452/17-mechanized-stage8-mercy-corrector/walk_up4.webp",
-      "bytes": 112198,
-      "sha256": "d197945bbb54f6d6c1b44f7c2025add1d2760238586196b085d4319f33a326c0"
-    },
-    {
       "path": "assets/r1452/18-portal-void-remnant/atk_down6.webp",
       "bytes": 204336,
       "sha256": "9d4a32b6ac4024f619d35e0512e471ab10980df63f193c2ef10dcd89a1dffee6"
@@ -73379,8 +73339,8 @@
     },
     {
       "path": "mob-2d-r1452-data.js",
-      "bytes": 18864,
-      "sha256": "b2f7dc13069dc4eda650ebf119cb43beea57eaee5ce795598fc036333e4bf513"
+      "bytes": 17691,
+      "sha256": "f7d645375921bf051a3da498b16bae6dad89701475a59b2fd225a2d1ec3f6d28"
     },
     {
       "path": "mob-2d-r1454-data.js",
@@ -75088,8 +75048,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 15017,
-  "totalBytes": 2106656749,
+  "fileCount": 15009,
+  "totalBytes": 2105532608,
   "webHTMLSha256": "b3e142fe4942bde986b07832c4f2bf966d3d056217d6982ea00fc87e3ff89331",
   "largest": [
     {
