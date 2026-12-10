@@ -56,7 +56,9 @@ if(!ONLY){const pairs=Object.entries(skills).map(([k,v])=>[k,[...v]]);ok(pairs.e
  const h=await p.evaluate(()=>({hp:player.hp,hits:window.__STORYWORLD_BOSS_IDENTITY_R1346__.inspect().hits}));
  ok(a.did&&a.c1===1&&/^sm1464-(vibro-blade|dots-상대 초인)$/.test(a.sheet||''),'③ 상대 초인 팔뚝 진동 블레이드 시전(Dots S7 전용 시트가 오면 그 시트)',a);
  ok(h.hp<a.hp0,'③ 블레이드가 실제로 영웅을 벤다(체력 줄어듦)',[a.hp0,h.hp]);
- await p.evaluate(()=>{player.invincible=1e9;__TF.hp=0;});await waitGame(1.2);
+ const dd0=await p.evaluate(()=>window.__STORYWORLD_MOB_DEATH_R462__?.inspect?.().stats?.dotsDeath||0);
+ await p.evaluate(()=>{player.invincible=1e9;__TF.hp=0;killEnemy(__TF);});await waitGame(1.2);/* 실제 처치 길(killEnemy → 죽음 불꽃 → R462) */
+ const dd=await p.evaluate(()=>({n:window.__STORYWORLD_MOB_DEATH_R462__?.inspect?.().stats?.dotsDeath||0,inRoom:room.enemies.includes(__TF)}));ok(dd.n>dd0&&!dd.inRoom,'③ 쓰러짐 = Dots F1 12칸(R1377 death_side, 옛 네모머리 그림 아님)',[dd0,dd]);
  const f=await p.evaluate(()=>(window.__STORYWORLD_SAMONG_BOSS_OWN_R1464__?.inspect?.()||{finishers:-9}));ok(f.finishers===a.f0+1&&f.lastFinisher?.name==='상대 초인','③ 쓰러질 때 동력관 단검 마무리 한 번',f);
  await waitGame(1);const f2=await p.evaluate(()=>(window.__STORYWORLD_SAMONG_BOSS_OWN_R1464__?.inspect?.()||{finishers:-9}).finishers);ok(f2===a.f0+1,'③ 경계: 마무리는 한 번만',f2);
  const g=await p.evaluate(()=>{const A=window.__STORYWORLD_SAMONG_R103__;const e=A.spawnMob(['u201','u201-e2'],{x:player.x+2,y:player.y},{boss:true,name:'검은 명령선',tag:'t1464g'});e.spawnState='active';window.__TG=e;return (window.__STORYWORLD_SAMONG_BOSS_OWN_R1464__?.inspect?.()||{finishers:-9}).finishers;});
