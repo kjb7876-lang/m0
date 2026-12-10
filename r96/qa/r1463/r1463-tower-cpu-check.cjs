@@ -1,0 +1,54 @@
+// R1463 감정의 탑 악성 사념체 CPU 검사(사용자 2026-12-10 "모든 서사 등장인물마다 '이름' 악성 사념체 … 스토리에 맞게",
+//  "다리없고 유령망령느낌", "서사에맞는 프레임애니메이션 고유스킬공격1개씩"). Gemini 그림 TS-01 류찬(S04-2 로비)·TS-02 지연(S04-3 4층 식당).
+//  ① thoughtform-tower-r1463.js 가 R1462 add() 로 두 사념체를 사몽 경로(samong:'kills')에 넣음 — 표·이름·구역·고유 스킬.
+//  ② 그림 표: R1377 이 assets/r1463/tsNN/ 시트 10종을 줌(발 줄 배열 길이 = 칸 수).
+//  ③ 등장: 그 구역 처치 33(=66 절반)에 나오고 32 에는 안 나옴, 다른 탑 구역(S04-4)·이야기 방에는 안 나옴. 고유 스킬로 때림.
+//  ④ 서사: 강재헌 사념체 없음(13층·16층 구역에 안 붙음). R1462 가 없을 때 오류 없이 넘어감.
+//  ⑤ 연결: 자산(512칸 배수)·스크립트 태그 순서(R1462 뒤)·pages.yml·verify 목록·매니페스트.
+'use strict';const fs=require('fs'),path=require('path'),vm=require('vm');
+const R=path.join(__dirname,'../..');let n=0,fail=0;const ok=(c,m)=>{if(!c){fail++;console.log('FAIL',m);}else{n++;}};const rd=p=>fs.readFileSync(path.join(R,p),'utf8');
+const SRC='client-source/thoughtform-tower-r1463.js';
+const DATA=['client-source/mob-dir-art-r1377-data.js','client-source/mob-dir-art-r1377.js','client-source/samong-art-r1394-data.js','client-source/mob-2d-r1395-data.js','client-source/mob-2d-r1392-data.js','client-source/mob-2d-r1452-data.js','client-source/thoughtform-r1462.js',SRC];
+const SHEETS={idle_side:4,walk_side:6,walk_up:4,walk_down:4,atk_side:6,atk_up:6,atk_down:6,hit_side:3,death_side:6,skill_cast_side:8};
+const TS=[{sn:'TS-01',nid:'r1463-ts01',name:'류찬 악성 사념체',zone:'sz115-S04-2',dir:'assets/r1463/ts01/'},{sn:'TS-02',nid:'r1463-ts02',name:'지연 악성 사념체',zone:'sz115-S04-3',dir:'assets/r1463/ts02/'}];
+function world(files){const hurts=[];const ctx={Math,String,Number,Array,Object,JSON,Map,WeakMap,WeakSet,Set,isFinite,RegExp,Uint8ClampedArray,structuredClone,console,performance:{now:()=>0},setTimeout:f=>{f();return 1;},
+ localStorage:{getItem:()=>null,setItem:()=>{}},hurts};ctx.window=ctx;vm.createContext(ctx);
+ vm.runInContext(`var time=0,modal=false,loading=false,layer='STORY',projectiles=[],effects=[],room={id:'ep1a10',enemies:[]},player={x:3,y:3,hp:100,maxHp:100},ctx={commands:[]};
+  function makeRoom(id){return {id,enemies:[],engaged:false,encounterStage:'ready'};}function drawEnemy(e){}function project(x,y){return {x:x*32,y:y*16};}function readyImage(){return null;}function addImage(){}
+  function hurt(d,s){hurts.push([d,s&&s.kind]);return 'hit';}function updateHUD(){}var document={getElementById:id=>{const E=window.__els||(window.__els={});return E[id]||(E[id]={textContent:''});}};function drawEffect(fx){}function tick(dt){time+=dt;}
+  var SMS={kills:0,zoneDone:[],serial:0};window.__STORYWORLD_SAMONG_R103__={episodes:{'S-04':{mobs:[['ep1b08','m1']]}},state:()=>SMS,spawnMob:(row,at,o)=>{const e={id:'sm103:k:'+(++SMS.serial),nativeId:row[1],name:o.name,x:at.x,y:at.y,hp:100,maxHp:100,damage:10,speed:1.6,cd:1,spawnState:'active',state:'idle'};room.enemies.push(e);return e;}};
+  window.__STORYWORLD_SAMONG_ZONES_R115__={zone:id=>({id,kind:'combat',goal:{kills:66}})};`,ctx);
+ for(const f of files){if(!fs.existsSync(path.join(R,f))){ok(false,'파일 없음 '+f);return null;}vm.runInContext(rd(f),ctx);}return ctx;}
+const zoneRun=(W,zone,kills)=>vm.runInContext(`(()=>{SMS.kills=${kills};const r={id:'ep1b08',enemies:[],props:[],exploration:{samongR103:{exit:{x:30,y:8}}},samongR103:{ep:'S-04',stage:'survival',zone:'${zone}',key:'k'}};room=r;layer='DREAM';player.x=10;player.y=10;for(let i=0;i<5;i++)tick(.05);return r;})()`,W);
+ok(fs.existsSync(path.join(R,SRC))&&fs.existsSync(path.join(R,'runtime-text/thoughtform-tower-r1463.js'))&&rd(SRC)===rd('runtime-text/thoughtform-tower-r1463.js'),'① 오버레이 client-source·runtime-text 같은 파일');
+const W=world(DATA);
+if(W){const A=W.__STORYWORLD_THOUGHTFORM_R1462__,T=W.__STORYWORLD_THOUGHTFORM_TOWER_R1463__;
+ ok(!!T&&T.ready===true,'① 전역 __STORYWORLD_THOUGHTFORM_TOWER_R1463__.ready');
+ const tb=A?A.table():[];
+ for(const t of TS){const row=tb.find(r=>r.sn===t.sn);ok(!!row&&row.zone===t.zone&&row.name===t.name,'① R1462 표에 '+t.sn+' '+JSON.stringify(row));
+  const k=A.skill(t.sn);ok(!!k&&k.fx==='skill_fx8'&&k.n===8&&typeof k.name==='string'&&k.name.length>1&&k.impact>=1&&k.impact<8&&k.dmgK>0&&k.radius>0,'① '+t.sn+' 고유 스킬 '+JSON.stringify(k));
+  const D=W.__STORYWORLD_MOB_DIR_ART_R1377_DATA__.enemies[t.nid];
+  ok(!!D&&Object.keys(SHEETS).every(s=>D.sheets[s]&&D.sheets[s].path===t.dir+s+SHEETS[s]+'.webp'),'② '+t.sn+' R1377 시트 10종 경로');}
+ ok(A.skill('TS-01')&&A.skill('TS-01').name==='목숨 값 판돈'&&A.skill('TS-02')&&A.skill('TS-02').name==='식사 규칙','① 고유 스킬 이름(서사: 류찬 판돈·지연 식사 규칙)');
+ // ③ 등장 — 처치 절반 경계
+ for(const t of TS){const r32=zoneRun(W,t.zone,32);ok(!r32.enemies.some(e=>e.nativeId===t.nid),'③ '+t.sn+' 처치 32 에 나옴');
+  const r33=zoneRun(W,t.zone,33),e=r33.enemies.find(e=>e.nativeId===t.nid);
+  ok(!!e&&e.name===t.name&&e.samongBossR170===true&&e.midboss===true&&e.path===t.dir+'body.webp','③ '+t.sn+' 처치 33 에 등장 '+JSON.stringify(e&&{n:e.name,p:e.path}));
+  ok(r33.enemies.filter(e=>e.nativeId===t.nid).length===1,'③ '+t.sn+' 하나만');}
+ for(const z of ['sz115-S04-4','sz115-S04-11','sz115-S04-14']){const r=zoneRun(W,z,60);ok(!r.enemies.some(e=>/^r1463-/.test(e.nativeId||'')),'③④ '+z+' 에 탑 사념체가 붙음');}
+ ok(!tb.some(r=>/강재헌/.test(r.name||'')),'④ 강재헌 사념체 없음(서사)');
+ // 고유 스킬로 때림
+ const W2=world(DATA);if(W2){const r=zoneRun(W2,'sz115-S04-3',33);const e=r.enemies.find(e=>e.nativeId==='r1463-ts02');
+  vm.runInContext(`hurts.length=0;player.x=${e?e.x+2:12};player.y=${e?e.y:10};for(let i=0;i<200;i++)tick(.05);`,W2);ok(W2.hurts.some(h=>h[1]==='r1462-thoughtform'),'③ TS-02 고유 스킬로 때림');}}
+// ④ R1462 가 없을 때
+{let err=null;try{world(DATA.filter(f=>!/thoughtform-r1462/.test(f)));}catch(x){err=x;}ok(!err,'④ R1462 없을 때 오류 '+(err&&err.message));}
+// ⑤ 연결
+try{const {execFileSync}=require('child_process');
+ for(const t of TS)for(const [s,k] of Object.entries({...SHEETS,skill_fx:8,body:1})){const f=path.join(R,'runtime-text',t.dir+(s==='body'?'body':s+k)+'.webp');
+  if(!fs.existsSync(f)){ok(false,'⑤ 자산 없음 '+f);continue;}const b=fs.readFileSync(f);const w=b.readUInt32LE(0)===0x46464952?webpSize(b):null;ok(w&&w[0]===512*k&&w[1]===512,'⑤ 크기 '+t.dir+s+' '+JSON.stringify(w));}}catch(x){ok(false,'⑤ 자산 '+x.message);}
+function webpSize(b){const c=b.toString('ascii',12,16);if(c==='VP8X')return [1+b.readUIntLE(24,3),1+b.readUIntLE(27,3)];if(c==='VP8L'){const v=b.readUInt32LE(21);return [1+(v&0x3fff),1+((v>>14)&0x3fff)];}if(c==='VP8 ')return [b.readUInt16LE(26)&0x3fff,b.readUInt16LE(28)&0x3fff];return null;}
+const html=rd('runtime-text/index.html'),i62=html.indexOf('thoughtform-r1462.js'),i63=html.indexOf('thoughtform-tower-r1463.js');ok(i62>0&&i63>i62,'⑤ index.html 스크립트 태그(R1462 뒤)');
+ok(/r1463-tower-cpu-check\.cjs/.test(fs.readFileSync(path.join(R,'../.github/workflows/pages.yml'),'utf8')),'⑤ pages.yml 검사 줄');
+ok(/'thoughtform-tower-r1463\.js'/.test(fs.readFileSync(path.join(R,'../scripts/verify-r96-public.py'),'utf8')),'⑤ verify-r96-public 목록');
+const man=rd('runtime-manifest.json');ok(man.includes('thoughtform-tower-r1463.js')&&man.includes('assets/r1463/ts02/skill_fx8.webp'),'⑤ runtime-manifest');
+console.log(`R1463 tower cpu check: ${fail?'FAIL':'PASS'} ${fail?fail+' (통과 '+n+')':n}`);process.exit(fail?1:0);
