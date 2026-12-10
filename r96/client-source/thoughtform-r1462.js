@@ -14,7 +14,7 @@
 //  끄기: localStorage['storyworld.r1462.thoughtform']='{"on":false}'. 점검: window.__STORYWORLD_THOUGHTFORM_R1462__.inspect()
 (()=>{'use strict';
 if(window.__STORYWORLD_THOUGHTFORM_R1462__)return;
-const REV='R1462-thoughtform-1',KEY='storyworld.r1462.thoughtform';
+const REV='R1462-thoughtform-2',KEY='storyworld.r1462.thoughtform';
 let prefs={on:true};try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s.on==='boolean')prefs.on=s.on;}catch(_){}
 const stats={rooms:0,spawned:0,casts:0,hits:0,fxDrawn:0,errors:0};let lastError=null;
 const fail=e=>{stats.errors++;lastError=String(e?.message||e).slice(0,200);};
@@ -26,12 +26,34 @@ const SHEETS=(dir,ft)=>{const o={};for(const [k,f,n] of [['idle_side','idle_side
  ['atk_side','atk_side6',6],['atk_up','atk_up6',6],['atk_down','atk_down6',6],['hit_side','hit_side3',3],['death_side','death_side6',6],['skill_cast_side','skill_cast_side8',8]])
  o[k]={path:dir+f+'.webp',n,feet:(ft&&ft[k])||F6.concat(F6).slice(0,n)};return o;};
 // rain3: 영웅 자리와 둘레 두 자리(시간 차) — 위에서 떨어지는 시트(이름표·칼날 비)
-const LAYOUT={rain3:[[0,0,0],[1.45,-.85,.16],[-1.35,.95,.32]]};
+// blades6: 그림자 칼 여섯 자루가 영웅 둘레에 차례로 / one: 한 판(실 창·비상벨 파동) / fan3: 빗방울 부채 세 박자 / sweep2: 기록지가 두 줄 훑음 / stamp3: 도장 셋
+const LAYOUT={rain3:[[0,0,0],[1.45,-.85,.16],[-1.35,.95,.32]],blades6:[[0,0,0],[1.1,.35,.12],[-1.1,-.35,.24],[.45,1.05,.36],[-.45,-1.05,.48],[.9,-.8,.6]],
+ one:[[0,0,0]],fan3:[[0,0,0],[.55,.35,.3],[-.55,-.35,.6]],sweep2:[[0,0,0],[0,.9,.18]],stamp3:[[0,0,0],[1.35,.7,.22],[-1.35,-.7,.44]]};
 const TABLE=[
  {sn:'SN-01',zone:'ep1a10',base:'mb-ep1a10',nid:'r1462-sn01',name:'마지막 수호자 악성 사념체',dir:'assets/r1462/sn01/',vis:399,
   feet:{idle_side:[487,487,486,486],walk_side:[487,487,486,486,486,487],walk_up:[486,486,486,486],walk_down:[487,487,487,487],atk_side:[486,487,486,487,486,486],
    atk_up:[486,486,487,487,486,486],atk_down:[487,487,488,488,487,487],hit_side:[486,487,486],death_side:[487,487,487,487,487,488],skill_cast_side:[486,488,488,488,488,488,488,486]},
-  skill:{name:'수호자의 이름표',layout:'rain3',fx:'skill_fx8',n:8,fps:10,impact:3,radius:1.05,size:4.6,dmgK:1.3,cast:1.0,release:.5,cd:9,first:4,range:8}}
+  skill:{name:'수호자의 이름표',layout:'rain3',fx:'skill_fx8',n:8,fps:10,impact:3,radius:1.05,size:4.6,anchor:488,dmgK:1.3,cast:1.0,release:.5,cd:9,first:4,range:8}},
+// SN-02~07 Dots 납품(12-10). anchor = 시트 칸에서 땅에 닿는 줄(가로로 뻗는 시트는 가운데 아래), flip = 오른쪽으로 뻗는 시트라 영웅이 왼쪽이면 뒤집음,
+//  pull = 맞으면 사념체 쪽으로 끌리는 칸 수(라우렌 실 창, 막힌 칸 앞에서 멈춤). 수치는 SN-01 기준에 스킬 모양만 다르게.
+ {sn:'SN-02',zone:'u202',base:'u202-mid',nid:'r1462-sn02',name:'의목사 B 악성 사념체',dir:'assets/r1462/sn02/',vis:397,
+  feet:{idle_side:[488,488,488,488],walk_side:[488,488,488,488,488,488],walk_up:[488,488,488,488],walk_down:[487,487,488,487],atk_side:[488,488,487,487,488,488],atk_up:[488,488,488,488,488,488],atk_down:[487,487,487,487,487,487],hit_side:[488,487,488],death_side:[488,487,484,483,477,488],skill_cast_side:[488,488,488,488,488,488,488,488]},
+  skill:{name:'구원의 칼날',layout:'blades6',fx:'skill_fx8',n:8,fps:12,impact:4,radius:.85,size:3.4,anchor:486,dmgK:1.25,cast:1.0,release:.55,cd:9,first:4,range:8}},
+ {sn:'SN-03',zone:'hando01',base:'mb-hando01',nid:'r1462-sn03',name:'라우렌 두 주인 악성 사념체',dir:'assets/r1462/sn03/',vis:403,
+  feet:{idle_side:[487,487,487,487],walk_side:[487,487,487,487,487,487],walk_up:[487,487,487,487],walk_down:[487,487,487,487],atk_side:[487,488,488,488,488,487],atk_up:[487,488,488,488,488,487],atk_down:[487,487,487,487,487,487],hit_side:[488,488,487],death_side:[488,488,488,488,488,487],skill_cast_side:[487,487,487,487,488,488,488,487]},
+  skill:{name:'기다리는 인형의 창',layout:'one',fx:'skill_fx8',n:8,fps:11,impact:2,radius:1.25,size:5.6,anchor:300,flip:1,pull:1.2,dmgK:1.2,cast:1.0,release:.5,cd:9.5,first:4,range:8}},
+ {sn:'SN-04',zone:'murder01',base:'mb-murder01',nid:'r1462-sn04',name:'윤하람 악성 사념체',dir:'assets/r1462/sn04/',vis:398,
+  feet:{idle_side:[486,486,486,486],walk_side:[486,486,486,486,486,486],walk_up:[488,488,488,488],walk_down:[486,486,486,486],atk_side:[486,488,488,487,487,486],atk_up:[488,488,488,488,488,488],atk_down:[486,488,488,487,487,486],hit_side:[484,484,486],death_side:[484,488,487,487,486,482],skill_cast_side:[486,488,488,488,488,488,488,486]},
+  skill:{name:'받지 못한 전화',layout:'fan3',fx:'skill_fx8',n:8,fps:10,impact:3,radius:1.1,size:4.8,anchor:330,flip:1,dmgK:1.25,cast:1.0,release:.5,cd:9,first:4,range:8}},
+ {sn:'SN-05',zone:'murder02',base:'mb-murder02',nid:'r1462-sn05',name:'장민재 악성 사념체',dir:'assets/r1462/sn05/',vis:404,
+  feet:{idle_side:[488,488,488,488],walk_side:[488,488,488,488,488,488],walk_up:[488,488,488,488],walk_down:[487,487,487,487],atk_side:[488,487,487,488,488,488],atk_up:[488,488,488,488,488,488],atk_down:[487,488,488,488,488,487],hit_side:[488,488,488],death_side:[488,488,487,475,474,470],skill_cast_side:[488,488,488,488,487,488,488,488]},
+  skill:{name:'지워진 출입 기록',layout:'sweep2',fx:'skill_fx8',n:8,fps:10,impact:3,radius:1.2,size:5.4,anchor:370,flip:1,dmgK:1.3,cast:1.0,release:.5,cd:9.5,first:4,range:8}},
+ {sn:'SN-06',zone:'murder04',base:'murder04-mid',nid:'r1462-sn06',name:'고서진 악성 사념체',dir:'assets/r1462/sn06/',vis:404,
+  feet:{idle_side:[488,488,487,488],walk_side:[488,488,488,488,488,488],walk_up:[488,488,488,488],walk_down:[488,488,488,488],atk_side:[488,488,488,488,488,488],atk_up:[488,487,487,487,488,488],atk_down:[488,488,488,488,488,488],hit_side:[488,488,488],death_side:[488,488,486,488,488,487],skill_cast_side:[488,488,488,488,488,488,488,488]},
+  skill:{name:'끊긴 비상벨',layout:'one',fx:'skill_fx8',n:8,fps:10,impact:4,radius:1.6,size:5.2,anchor:380,dmgK:1.35,cast:1.0,release:.5,cd:10,first:4,range:7}},
+ {sn:'SN-07',zone:'murder03',base:'mb-murder03',nid:'r1462-sn07',name:'한이경 악성 사념체',dir:'assets/r1462/sn07/',vis:403,
+  feet:{idle_side:[487,487,486,487],walk_side:[487,487,487,487,487,487],walk_up:[488,488,488,488],walk_down:[487,487,487,487],atk_side:[487,488,488,488,488,487],atk_up:[488,488,488,488,488,488],atk_down:[487,487,487,487,487,487],hit_side:[488,488,487],death_side:[488,488,488,488,487,484],skill_cast_side:[487,488,488,488,487,488,488,487]},
+  skill:{name:'공실 도장',layout:'stamp3',fx:'skill_fx8',n:8,fps:10,impact:2,radius:1.0,size:3.8,anchor:400,dmgK:1.3,cast:1.0,release:.5,cd:9,first:4,range:8}}
 ];
 const BY_ZONE=new Map(TABLE.map(s=>[s.zone,s])),BY_NID=new Map(TABLE.map(s=>[s.nid,s]));
 // ── 그림 표(R1377) ──
@@ -69,9 +91,12 @@ function awake(e,r){return !!e&&e.hp>0&&e.spawnState==='active'&&!e.disabled&&!!
 function endCast(e){if(!e)return;const st=state.get(e);if(st&&st.speed!=null){e.speed=st.speed;st.speed=null;}e.r1462Cast=null;}
 function start(e,s,now,p){const k=s.skill;e.r1462Cast={t0:now,t1:now+k.cast,sheet:'skill_cast_side',skill:k.name};const st=state.get(e);st.speed=e.speed;e.speed=0;e.cd=Math.max(Number(e.cd)||0,k.cast+.2);
  const C={e,s,k,t0:now,fire:now+k.release,rows:[],hit:false,dmg:Math.max(1,(Number(e.damage)||12)*k.dmgK),fired:false};casts.push(C);if(casts.length>8)casts.shift();stats.casts++;}
-function fire(C,p){const L=LAYOUT[C.k.layout]||LAYOUT.rain3;for(const [dx,dy,d] of L)C.rows.push({x:p.x+dx,y:p.y+dy,t0:C.fire+d,hit:false});C.fired=true;}
+function fire(C,p){const L=LAYOUT[C.k.layout]||LAYOUT.rain3;C.left=p.x<C.e.x;for(const [dx,dy,d] of L)C.rows.push({x:p.x+dx,y:p.y+dy,t0:C.fire+d,hit:false});C.fired=true;}
 function hurtHero(C,w){if(C.hit)return;const hf=G('hurt');if(typeof hf!=='function')return;let r;try{r=hf(C.dmg,{kind:'r1462-thoughtform',name:C.k.name,owner:C.e.id,enemy:C.e,source:C.e,boss:true,r1462:C.s.sn,x:w.x,y:w.y});}catch(err){fail(err);return;}
- if(r==='ignored'||r==='invulnerable'||r==='parried'||r===false)return;C.hit=true;stats.hits++;}
+ if(r==='ignored'||r==='invulnerable'||r==='parried'||r===false)return;C.hit=true;stats.hits++;if(C.k.pull)pull(C);}
+// 실 창: 영웅을 사념체 쪽으로 조금 끈다 — 네 걸음으로 나눠 막힌 칸(blocked) 앞에서 멈춘다. 끄는 길이는 사념체까지 거리-1.2 를 넘지 않음
+function pull(C){const p=hero(),bl=G('blocked');if(!p||typeof bl!=='function')return;const dx=C.e.x-p.x,dy=C.e.y-p.y,d=Math.hypot(dx,dy);if(!(d>1.3))return;
+ const L=Math.min(C.k.pull,d-1.2),ux=dx/d,uy=dy/d;for(let i=0;i<4;i++){const nx=p.x+ux*L/4,ny=p.y+uy*L/4;let b=true;try{b=bl(nx,ny);}catch(_){}if(b)break;p.x=nx;p.y=ny;}stats.pulls=(stats.pulls||0)+1;}
 function step(){const now=T(),r=G('room'),p=hero();if(!prefs.on||!r||!p||G('loading')){return;}
  /* 쓰러짐 기억: 체력 0 이거나 엔진이 목록에서 뺐으면(쓰러진 적 정리) */if(r.r1462Spawned&&!r.r1462Down&&!(r.enemies||[]).some(e=>e&&e.nativeId===r.r1462Spawned&&e.hp>0)){r.r1462Down=1;defeated[layerNow()+':'+r.id]=1;saveDef();}
  try{ensureSpawn(r);}catch(err){fail(err);}
@@ -94,7 +119,9 @@ function draw(){const c=G('ctx'),pr=G('project');if(!c||typeof pr!=='function')r
  for(const C of casts){const im=image(C.s.dir+C.k.fx+'.webp');if(!im)continue;
   for(const w of C.rows){const a=now-w.t0;if(a<0)continue;const f=Math.floor(a*C.k.fps);if(f>=C.k.n)continue;const q=pr(w.x,w.y),W=unit(w.x,w.y)*C.k.size;
    let al=1;const pe=pr(C.e.x,C.e.y),U=unit(C.e.x,C.e.y);if(Math.abs(q.x-pe.x)<U*1.1&&q.y>pe.y-U*2.2&&q.y-W*.9<pe.y)al=.3;/* 시전자 몸과 겹치면 0.3(R1369) */
-   const fn=()=>{const ga=c.globalAlpha;try{c.globalAlpha=al;c.drawImage(im,f*512,0,512,512,q.x-W/2,q.y-W*488/512,W,W);stats.fxDrawn++;}finally{c.globalAlpha=ga;}};
+   const an=(C.k.anchor||488)/512,fl=!!(C.k.flip&&C.left);
+   const fn=()=>{const ga=c.globalAlpha;try{c.globalAlpha=al;if(fl&&typeof c.scale==='function'){c.save();try{c.translate(q.x,0);c.scale(-1,1);c.drawImage(im,f*512,0,512,512,-W/2,q.y-W*an,W,W);}finally{c.restore();}}
+    else c.drawImage(im,f*512,0,512,512,q.x-W/2,q.y-W*an,W,W);stats.fxDrawn++;}finally{c.globalAlpha=ga;}};
    if(typeof c.scope==='function')c.scope({id:'r1462:'+C.s.sn+':'+C.t0+':'+w.x.toFixed(2),kind:'effect',x:w.x,y:w.y,enemy:true},fn);else fn();}}}
 const SENT={type:'r1462-fx',x:0,y:0,age:0,life:Infinity};
 function arm(){try{const fx=G('effects');if(Array.isArray(fx)&&!fx.includes(SENT)){SENT.age=0;fx.push(SENT);}}catch(_){}}
@@ -103,7 +130,7 @@ function installLoop(){const DE=G('drawEffect');if(typeof DE==='function'&&!DE._
 registerArt();installLoop();
 if(typeof G('tick')!=='function'){let n=0;const again=()=>{registerArt();installLoop();if(typeof G('tick')!=='function'&&++n<40)setTimeout(again,250);};setTimeout(again,0);}
 function set(v){prefs={...prefs,...(v&&typeof v==='object'?v:{on:v!==false})};try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}if(!prefs.on){for(const C of casts)endCast(C.e);casts=[];}return {...prefs};}
-window.__STORYWORLD_THOUGHTFORM_R1462__=Object.freeze({revision:REV,set,table:()=>TABLE.map(s=>({sn:s.sn,zone:s.zone,name:s.name,skill:s.skill.name})),
+window.__STORYWORLD_THOUGHTFORM_R1462__=Object.freeze({revision:REV,set,table:()=>TABLE.map(s=>({sn:s.sn,zone:s.zone,name:s.name,skill:s.skill.name})),skill:sn=>{const s=TABLE.find(t=>t.sn===sn);return s?{...s.skill}:null;},
  cast:e=>{const s=e&&BY_NID.get(e.nativeId);if(!s)return false;if(!state.get(e))state.set(e,{next:0,speed:null});start(e,s,T(),hero());arm();return true;},
  defeated:()=>({...defeated}),
  inspect:()=>({revision:REV,prefs:{...prefs},...stats,casting:casts.length,spots:casts.flatMap(C=>C.rows.filter(w=>!w.hit).map(w=>[+w.x.toFixed(2),+w.y.toFixed(2)])),lastError})});
