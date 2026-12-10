@@ -122,7 +122,7 @@ function tickAll(dt){if(!live()){for(const a of heroes())statusOf.delete(a);retu
  if(on)for(const e of room.enemies){if(!major(e)||!(e.hp>0)||e.r251Circle||e.spawnState&&e.spawnState!=='active')continue;if(window.__STORYWORLD_BOSS_IDENTITY_R1346__?.allow?.('disaster',e)===false)continue;/* R1346: 고유 스킬 있는 본보스는 공용 재해를 쓰지 않음 */
   const tg=aimFor(e),d=Math.hypot(tg.x-e.x,tg.y-e.y);if(d>12){if(e.r330Next)e.r330Next=Math.max(e.r330Next,t+2);continue;}
   if(!e.r330Next){e.r330Next=t+5+rnd()*2;continue;}
-  if(t>=e.r330Next&&!(e.attack&&e.attack.committed)){e.r330Next=t+(isBoss(e)?13:18)+rnd()*2;cast(e);}}
+  if(t>=e.r330Next&&!(e.attack&&e.attack.committed)){if(window.__STORYWORLD_BOSS_SKILL_MIX_R1465__?.commonOk?.('disaster',e,t)===false){e.r330Next=t+3;continue;}/* R1465: 고유 스킬 위주 — 공용 재해는 비율·간격을 채운 뒤에만 */e.r330Next=t+(isBoss(e)?13:18)+rnd()*2;cast(e);try{window.__STORYWORLD_BOSS_SKILL_MIX_R1465__?.note?.('common',e,'disaster',t);}catch(_){}}}
  // 회오리: 영웅을 쫓아가며 빨아들인다 / 홍수: 밀어낸다
  for(const f of fx){if(f.k==='tornado'&&t>=f.t0&&t-f.t0<f.life){const e=f.owner,tg=aimFor(f),dx=tg.x-f.x,dy=tg.y-f.y,L=Math.hypot(dx,dy)||1,sp=1.9*dt;
    let nx=f.x+dx/L*Math.min(sp,L),ny=f.y+dy/L*Math.min(sp,L);try{if(typeof blocked==='function'&&blocked(nx,ny,.3,room)){nx=f.x;ny=f.y;}}catch(_){}f.x=nx;f.y=ny;if(f.h){f.h.x=nx;f.h.y=ny;/* R62 협동 판정이 캐시한 발자국(footprint154)도 새 자리로 — Codex 리뷰 */delete f.h.footprint154;}
