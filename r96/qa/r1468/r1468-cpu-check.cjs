@@ -49,7 +49,7 @@ for(const k of NEW){const r=castRun(k);const dmg=r.all.filter(h=>!h.r330Zone);
 // ③ 압도: 하늘 어둠(영웅 자리 가운데는 밝게, 가장자리 ≤0.35 배경 규칙 — 일식만 0.45), 흔들림, 큰 글자
 for(const k of['volcano','bomb','quake','rockfall','storm']){const r=castRun(k);ok(r.maxDim>=.2,k+': 시전 동안 하늘이 어두워짐(가장자리 0.2 이상)',r.maxDim);ok(r.maxShake>=1.5,k+': 터질 때 화면 흔들림',r.maxShake);}
 for(const k of[...OLD,...NEW]){const r=castRun(k);ok(r.maxDim<=(k==='eclipse'?.45:.35),k+': 어둠 가장자리 상한(배경 규칙)',r.maxDim);ok(r.banner>=1,k+': 큰 재해 글자 뜸',r.banner);}
-{const b=boot();const e=BOSS('bo','x');b.room.enemies.push(e);b.g.setT(10);b.g.tick();b.D.cast(e,'quake');let cen=0;for(let t=10;t<=13;t+=.05){b.g.setT(t);b.g.tick();const om=b.D.omen();if(om)cen=Math.max(cen,om.center);}ok(cen<=.12,'어둠 가운데(영웅 자리)는 0.12 이하 — 몸 위 겹침 0.3 규칙',cen);
+{const b=boot();const e=BOSS('bo','x',{r330Next:1e9});/* 저절로 다음 시전 막고 한 번 시전의 끝만 본다 */b.room.enemies.push(e);b.g.setT(10);b.g.tick();b.D.cast(e,'quake');let cen=0;for(let t=10;t<=13;t+=.05){b.g.setT(t);b.g.tick();const om=b.D.omen();if(om)cen=Math.max(cen,om.center);}ok(cen<=.12,'어둠 가운데(영웅 자리)는 0.12 이하 — 몸 위 겹침 0.3 규칙',cen);
  for(let t=13;t<=30;t+=.1){b.g.setT(t);b.g.tick();}const om=b.D.omen();ok(!om||om.edge===0,'재해 끝나면 어둠 걷힘',om);
  const vis=b.els.filter(x=>x.tag==='div'&&!x.removed&&x.parentNode);ok(vis.every(x=>String(x.style.opacity||'0')==='0'||x.style.display==='none'),'재해 끝나면 화면 덮개·글자 사라짐',vis.map(x=>[x.className,x.style.opacity,x.style.display]));}
 {const r=(()=>{const b=boot({reduce:true});const e=BOSS('rm','x');b.room.enemies.push(e);b.g.setT(10);b.g.tick();b.D.cast(e,'quake');let m=0;for(let t=10;t<=14;t+=.05){b.g.setT(t);b.g.tick();m=Math.max(m,b.g.shake());}return m;})();ok(r===0,'움직임 줄이기 설정이면 흔들림 없음',r);}
@@ -70,4 +70,19 @@ for(const k of[...OLD,...NEW]){const r=castRun(k);ok(r.maxDim<=(k==='eclipse'?.4
 // ⑦ 재해 그림은 R1369 '위험 그림'(가장자리 0.7·캐릭터 자리 0.3)으로 분류 — '기타'(0.5)로 떨어져 흐려지던 것(헤드리스 장면에서 확인)
 {const r69=fs.readFileSync(path.join(root,'client-source/fx-alpha-rules-r1369.js'),'utf8');const DANGER=new RegExp(r69.match(/DANGER=\/(.*?)\/(?=[;,])/)[1]);
  const m=src.match(/ctx\.scope\(\{id:'([^']*)'\+f\.k/);ok(m&&DANGER.test((m[1]+'fissure:1').toLowerCase())&&DANGER.test((m[1]+'sigil:1').toLowerCase()),'R330 그림 scope id 가 R1369 위험 그림으로 분류',m&&m[1]);}
+// ⑧ QA 7.56 손질(이름과 그림 맞추기·넓은 범위) — 12-10 09:21Z 심사
+{const r=castRun('bloodrain',8);const ds=r.b.draws.filter(d=>d.sc==='bloodcloud'&&d.nm==='line');const xs=ds.map(d=>d.x);const h=60;
+ ok(ds.length>=30&&ds.every(d=>d.w>=h*.35),'피의 비: 긴 빗줄기 30줄 이상(줄 길이 ≥ 영웅 키 0.35)',{n:ds.length,w:ds.slice(0,3).map(d=>d.w)});
+ ok(xs.length&&Math.max(...xs)-Math.min(...xs)>=3.5*2*32*.9,'피의 비: 빗줄기가 넓게(지름 3.5칸 이상) 퍼짐',xs.length&&Math.max(...xs)-Math.min(...xs));
+ const dr=r.all.filter(h=>h.type==='r330-bloodrain');ok(dr.length>=16,'피의 비: 핏방울 16개 이상',dr.length);}
+{const r=castRun('rockfall');const ds=r.b.draws.filter(d=>d.sc==='boulder'||d.sc==='rubble');ok(ds.length&&!ds.some(d=>d.nm==='flame'||d.nm==='shard'||d.nm==='flare'),'낙석: 불꽃·수정·별빛 그림 없음(돌로 읽히게)',[...new Set(ds.map(d=>d.nm))]);
+ ok(ds.some(d=>d.nm==='smoke')&&ds.some(d=>d.nm==='glow'),'낙석: 돌 덩이(먹 연기 덩이)+떨어질 자리 그림자',[...new Set(ds.map(d=>d.nm))]);
+ const rk=r.all.filter(h=>h.type==='r330-rockfall');ok(rk.length>=10&&Math.max(...rk.map(h=>Math.hypot(h.x-5,h.y-5)))>=2.5,'낙석: 바위 10개 이상, 넓게(2.5칸 넘게)',{n:rk.length});}
+{const r=castRun('volcano');const ds=r.b.draws.filter(d=>d.sc==='meteor');ok(ds.length&&!ds.some(d=>d.nm==='flare'),'화산: 흰 별빛(flare) 폭발 없음',[...new Set(ds.map(d=>d.nm))]);ok(ds.filter(d=>d.nm==='spark').length>=20,'화산: 불씨 입자',ds.filter(d=>d.nm==='spark').length);}
+{const r=castRun('storm');const st=r.all.filter(h=>h.type==='r330-storm');ok(st.length>=12&&Math.max(...st.map(h=>Math.hypot(h.x-5,h.y-5)))>=3.5,'번개 폭풍: 12줄기 이상, 넓게(3.5칸 넘게)',{n:st.length});}
+{const r=castRun('quake');const q=r.all.filter(h=>h.type==='r330-quake');const ang=new Set(q.map(h=>Math.round(Math.atan2(h.y-r.e.y,h.x-r.e.x)*10)));ok(ang.size>=5,'지진 균열: 5갈래 이상',ang.size);}
+{const r=castRun('eclipse');const ec=r.all.filter(h=>h.type==='r330-eclipse');ok(ec.length&&ec[0].radius>=2.8,'일식: 붕괴 반지름 2.8칸 이상',ec[0]&&ec[0].radius);
+ const hit=r.b.draws.filter(d=>d.sc==='eclipse'&&d.nm==='orb'&&d.t>=10+1+2.4&&d.w>=60*1.8);ok(hit.length>=1,'일식: 붕괴 뒤에도 하늘의 검은 해가 보임(영웅 키 1.8배 이상)',hit.length);}
+{const sky=k=>{const b=boot();const e=BOSS('sk','x');b.room.enemies.push(e);b.g.setT(10);b.g.tick();b.D.cast(e,k);b.g.setT(11);b.g.tick();const el=b.els.find(x=>x.className==='r1468-sky');return el?String(el.style.background||''):'';};
+ const br=sky('bloodrain'),ec=sky('eclipse'),qk=sky('quake');ok(/linear-gradient/.test(qk),'하늘 어둠은 위에서 내려오는 띠(맵 비네트와 구분)',qk.slice(0,80));ok(br!==qk&&/rgba\(\s*(\d+)/.test(br)&&+br.match(/rgba\(\s*(\d+)\s*,\s*(\d+)/)[1]>+br.match(/rgba\(\s*(\d+)\s*,\s*(\d+)/)[2]*2,'피의 비 하늘은 핏빛',br.slice(0,80));ok(ec!==qk,'일식 하늘은 다른 색',ec.slice(0,60));}
 console.log(bad?`FAIL ${bad} / PASS ${n}`:`ALL PASS ${n}`);process.exit(bad?1:0);
