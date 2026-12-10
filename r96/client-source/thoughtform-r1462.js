@@ -1,8 +1,10 @@
 // R1462 서사 인물 '악성 사념체' — 사용자 2026-12-10 "감정의탑뿐만아니라 게임 모든 서사스토리에"(인물마다 '<이름> 악성 사념체' 중간보스),
 //  "다리없고 유령망령느낌으로 모션 뽑기좋게", "피안도 이토준지 다크판타지초현실주의 인간망령형으로",
 //  "서사에맞는 프레임애니메이션 고유스킬공격1개씩은 보유하고 사용하도록". 기획 24명(1순위 13·2순위 11), 그림은 Dots(SW-2D-R1462/SN-xx).
-//  · 등장: 그림이 들어온 구역만. 그 구역의 원래 중간보스를 본떠(체력·피해·속도·AI 같음) '두 번째 중간보스'를 방 적 목록 맨 뒤에 붙인다.
-//    엔진 제단 흐름(summon3)이 살아 있는 중간보스를 하나씩 부르므로 제단 → 원래 중간보스 → 제단 → 사념체 → 제단 → 보스 순서가 된다.
+//  · 등장: 그림이 들어온 구역만. 그 구역의 원래 중간보스가 쓰러지는 순간(게임 중 tick) 그 중간보스를 본떠(체력·피해·속도·AI 같음)
+//    '두 번째 중간보스'를 숨김 상태로 방 적 목록 맨 뒤에 붙인다. 엔진 제단 흐름(summon3)이 살아 있는 중간보스를 먼저 부르므로
+//    제단 → 원래 중간보스 → 제단 → 사념체 → 제단 → 보스 순서가 된다. makeRoom 결과(원래 적 계약 R81·R86)는 건드리지 않는다.
+//    쓰러뜨린 사념체는 '<층>:<구역>' 으로 기억해(저장 복원 뒤 다시 안 나옴), 원래 중간보스가 다시 살아 있는 새 도전이면 지운다.
 //    원래 중간보스·보스·일반 몹·서사 글은 그대로(서사 불변). 사념체가 살아 있으면 보스 단계로 안 넘어간다(엔진 그대로).
 //  · 그림: R1377 방향 그림 표에 '<id>@<구역>' 항목(대기·걷기 3방향·공격 3방향·피격·죽음 + skill_cast_side)을 넣는다. 엔진 기본 그림 경로는 대기 첫 칸(body.webp).
 //  · 이펙트 시트: Dots skill_fx8 의 이름표가 칸 안에서 8px 남짓이라 /mnt/project-files/r1462/fxboost.py 로 칸마다 2.2배·엷은 테(자산만, 원본은 r1462/src).
@@ -41,16 +43,25 @@ function copyActor(b){const c={};for(const [k,v] of Object.entries(b)){if(v&&typ
   else{try{c[k]=structuredClone(v);}catch(_){c[k]=null;}}}else c[k]=v;}return c;}
 // R1346 보스 표: 사념체는 제 고유 스킬이 있으니(own) 공용 시그니처를 받지 않고, 이름 해시로 붙던 R330 재해(화산 등)도 끈다 — 고유 스킬이 묻히지 않게(사용자 12-10 '공용보다 고유 스킬 위주'). 공용 운석(R241)은 모든 보스 유지 규칙대로 둔다.
 function registerIdentity(){const I=window.__STORYWORLD_BOSS_IDENTITY_R1346__;if(!I||typeof I.register!=='function')return false;for(const s of TABLE){try{I.register(s.nid,{own:true,disaster:false});}catch(err){fail(err);}}return true;}
-function addTo(r,id){const s=BY_ZONE.get(String(id));if(!prefs.on||!s||!r||!Array.isArray(r.enemies))return r;
- if(r.enemies.some(e=>e&&e.nativeId===s.nid))return r;const b=r.enemies.find(e=>e&&e.midboss&&e.nativeId===s.base);if(!b)return r;registerArt();registerIdentity();
+function addTo(r,id,b){const s=BY_ZONE.get(String(id));if(!s||!b)return null;registerArt();registerIdentity();
  const c=copyActor(b);const zp=String(b.id||'').includes(':')?String(b.id).split(':')[0]:String(id);
- Object.assign(c,{id:zp+':'+s.nid,nativeId:s.nid,name:s.name,path:s.dir+'body.webp',midboss:true,boss:false,hp:b.maxHp,maxHp:b.maxHp,spawnState:'hidden',state:'idle',
+ Object.assign(c,{id:zp+':'+s.nid,nativeId:s.nid,name:s.name,path:s.dir+'body.webp',midboss:true,boss:false,hp:b.maxHp,maxHp:b.maxHp,spawnState:'hidden',state:'idle',x:Number(b.homeX??b.x),y:Number(b.homeY??b.y),
   deadRecorded:false,attack:null,aim:null,r1462:s.sn,r1462Cast:null,floatR1462:true});
- r.enemies.push(c);stats.spawned++;try{image(s.dir+s.skill.fx+'.webp');}catch(_){}stats.rooms++;return r;}
-let roomOn=false;
-function installRoom(){if(roomOn)return true;const mk=G('makeRoom');if(typeof mk!=='function')return false;if(mk.__r1462)return roomOn=true;const base=mk;
- const w=function(id,...a){const r=base.call(this,id,...a);try{return addTo(r,id);}catch(err){fail(err);return r;}};for(const k of Object.keys(base))try{w[k]=base[k];}catch(_){}w.__r1462=true;
- try{Function('f','makeRoom=f')(w);}catch(_){}try{window.makeRoom=w;}catch(_){}return roomOn=true;}
+ r.enemies.push(c);r.r1462Spawned=s.nid;r.r1462Down=0;stats.spawned++;try{image(s.dir+s.skill.fx+'.webp');}catch(_){}stats.rooms++;return c;}
+const DKEY='storyworld.r1462.defeated';let defeated={};try{const v=JSON.parse(localStorage.getItem(DKEY)||'{}');if(v&&typeof v==='object')defeated=v;}catch(_){}
+const saveDef=()=>{try{localStorage.setItem(DKEY,JSON.stringify(defeated));}catch(_){}};
+const layerNow=()=>String(G('layer')||'STORY');
+function doneZone(id){try{const f=G('completed');return typeof f==='function'?!!f(id):false;}catch(_){return false;}}
+// 방마다 한 번: 원래 중간보스가 쓰러졌고(체력 0) 사념체가 아직 없고 지역이 끝나지 않았으면 붙인다
+const TPL=new WeakMap();/* 방마다 원래 중간보스 본(엔진이 쓰러진 적을 목록에서 빼도 남게) */
+function template(r,s){const b=r.enemies.find(e=>e&&e.midboss&&e.nativeId===s.base);if(b){if(b.hp>0||!TPL.has(r))TPL.set(r,copyActor(b));return {b,t:TPL.get(r)};}
+ if(!TPL.has(r)){try{const mk=G('makeRoom');const f=typeof mk==='function'?mk(String(r.id)):null;const o=f&&f.enemies&&f.enemies.find(e=>e&&e.midboss&&e.nativeId===s.base);if(o)TPL.set(r,copyActor(o));}catch(err){fail(err);}}
+ return {b:null,t:TPL.get(r)||null};}
+// 원래 중간보스가 쓰러졌거나(체력 0) 목록에서 빠졌고, 사념체가 아직 없고, 쓰러뜨린 적 없고, 지역이 끝나지 않았으면 붙인다
+function ensureSpawn(r){const id=String(r&&r.id||''),s=BY_ZONE.get(id);if(!prefs.on||!s||!Array.isArray(r.enemies))return null;const dk=layerNow()+':'+id;
+ const {b,t}=template(r,s);
+ if(b&&b.hp>0){if(defeated[dk]){delete defeated[dk];saveDef();}return null;}/* 새 도전(원래 중간보스가 살아 있음) */
+ if(!t||r.enemies.some(e=>e&&e.nativeId===s.nid)||defeated[dk]||doneZone(id))return null;return addTo(r,id,t);}
 // ── 고유 스킬 ──
 let casts=[];const state=new WeakMap();
 const hero=()=>{const p=G('player');return p&&typeof p==='object'?p:null;};
@@ -61,7 +72,10 @@ function start(e,s,now,p){const k=s.skill;e.r1462Cast={t0:now,t1:now+k.cast,shee
 function fire(C,p){const L=LAYOUT[C.k.layout]||LAYOUT.rain3;for(const [dx,dy,d] of L)C.rows.push({x:p.x+dx,y:p.y+dy,t0:C.fire+d,hit:false});C.fired=true;}
 function hurtHero(C,w){if(C.hit)return;const hf=G('hurt');if(typeof hf!=='function')return;let r;try{r=hf(C.dmg,{kind:'r1462-thoughtform',name:C.k.name,owner:C.e.id,enemy:C.e,source:C.e,boss:true,r1462:C.s.sn,x:w.x,y:w.y});}catch(err){fail(err);return;}
  if(r==='ignored'||r==='invulnerable'||r==='parried'||r===false)return;C.hit=true;stats.hits++;}
-function step(){const now=T(),r=G('room'),p=hero();if(!prefs.on||!r||!p||G('modal')||G('loading')){return;}
+function step(){const now=T(),r=G('room'),p=hero();if(!prefs.on||!r||!p||G('loading')){return;}
+ /* 쓰러짐 기억: 체력 0 이거나 엔진이 목록에서 뺐으면(쓰러진 적 정리) */if(r.r1462Spawned&&!r.r1462Down&&!(r.enemies||[]).some(e=>e&&e.nativeId===r.r1462Spawned&&e.hp>0)){r.r1462Down=1;defeated[layerNow()+':'+r.id]=1;saveDef();}
+ try{ensureSpawn(r);}catch(err){fail(err);}
+ if(G('modal'))return;
  for(const C of casts){const live=awake(C.e,r);if(!C.fired&&now>=C.fire){if(live)fire(C,p);else C.fired=true;}
   for(const w of C.rows){if(w.hit||now<w.t0+C.k.impact/C.k.fps)continue;w.hit=true;if(!live)continue;if(Math.hypot(p.x-w.x,p.y-w.y)<=C.k.radius&&!(p.invincible>0))hurtHero(C,w);}}
  casts=casts.filter(C=>!C.fired||C.rows.some(w=>now-w.t0<C.k.n/C.k.fps+.05));
@@ -86,10 +100,11 @@ const SENT={type:'r1462-fx',x:0,y:0,age:0,life:Infinity};
 function arm(){try{const fx=G('effects');if(Array.isArray(fx)&&!fx.includes(SENT)){SENT.age=0;fx.push(SENT);}}catch(_){}}
 function installLoop(){const DE=G('drawEffect');if(typeof DE==='function'&&!DE.__r1462){const base=DE;const w=function(fx,...a){if(fx&&fx.type==='r1462-fx'){try{if(prefs.on)draw();}catch(err){fail(err);}return;}return base.apply(this,[fx,...a]);};w.__r1462=true;try{Function('f','drawEffect=f')(w);}catch(err){fail(err);}}
  const TK=G('tick');if(typeof TK==='function'&&!TK.__r1462){const base=TK;const w=function(...a){const r=base.apply(this,a);try{step();}catch(err){fail(err);}return r;};w.__r1462=true;try{Function('f','tick=f')(w);}catch(err){fail(err);}}}
-registerArt();installRoom();installLoop();
-if(!roomOn){let n=0;const again=()=>{registerArt();if(!installRoom()&&++n<40)setTimeout(again,250);};setTimeout(again,0);}
+registerArt();installLoop();
+if(typeof G('tick')!=='function'){let n=0;const again=()=>{registerArt();installLoop();if(typeof G('tick')!=='function'&&++n<40)setTimeout(again,250);};setTimeout(again,0);}
 function set(v){prefs={...prefs,...(v&&typeof v==='object'?v:{on:v!==false})};try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}if(!prefs.on){for(const C of casts)endCast(C.e);casts=[];}return {...prefs};}
 window.__STORYWORLD_THOUGHTFORM_R1462__=Object.freeze({revision:REV,set,table:()=>TABLE.map(s=>({sn:s.sn,zone:s.zone,name:s.name,skill:s.skill.name})),
  cast:e=>{const s=e&&BY_NID.get(e.nativeId);if(!s)return false;if(!state.get(e))state.set(e,{next:0,speed:null});start(e,s,T(),hero());arm();return true;},
+ defeated:()=>({...defeated}),
  inspect:()=>({revision:REV,prefs:{...prefs},...stats,casting:casts.length,spots:casts.flatMap(C=>C.rows.filter(w=>!w.hit).map(w=>[+w.x.toFixed(2),+w.y.toFixed(2)])),lastError})});
 })();

@@ -1,5 +1,5 @@
 // R1462 헤드리스: 실제 게임(ep1a10)에서 마지막 수호자 악성 사념체가 제단 다음 단계 중간보스로 나오고, 고유 스킬 시트를 쓰는지.
-//  ① 방에 숨은 사념체 1명(원래 중간보스 오만의 폐허핵 그대로)  ② 제단 → 폐허핵 소환, 폐허핵 쓰러진 뒤 제단 → 사념체 소환(보스바 이름)
+//  ① 처음엔 사념체 없음(원래 적 그대로), 폐허핵이 쓰러진 뒤 숨은 사념체 1명  ② 제단 → 폐허핵 소환, 폐허핵 쓰러진 뒤 제단 → 사념체 소환(보스바 이름)
 //  ③ 사념체가 살아 있는 동안 지역 완료 안 됨  ④ 시전 중 몸 그림이 skill_cast_side8 시트, 이펙트 시트가 그려짐, 영웅이 자리 안이면 맞음
 //  ⑤ 사념체 쓰러지면 지역이 다음으로 진행(완료 또는 보스 단계)
 //  헤드리스 소프트웨어 렌더링 — 그래픽·실기기·자연 플레이 검증이 아니다. node r1462-browser.mjs <outDir>
@@ -15,12 +15,13 @@ const kill=f=>p.evaluate(src=>{const pick=new Function('e','return ('+src+')(e)'
 try{
  await p.evaluate(async z=>{await enterRegion(z,null,{layer:'DREAM',restore:true});},Z);await p.waitForFunction(()=>!loading,null,{timeout:150000});await skip(p);await p.evaluate(()=>{guide=false;player.hp=player.maxHp=1e9;});
  const s0=await SN();const mid0=await p.evaluate(()=>{const e=room.enemies.find(e=>e.nativeId==='mb-ep1a10');return e?{name:e.name,st:e.spawnState}:null;});
- ok(s0&&s0.name==='마지막 수호자 악성 사념체'&&s0.mid&&s0.st==='hidden','① 숨은 사념체 1명: '+JSON.stringify(s0));ok(mid0&&mid0.name==='오만의 폐허핵','① 원래 중간보스 그대로: '+JSON.stringify(mid0));
+ ok(!s0,'① 처음엔 사념체 없음(makeRoom 원래 적 그대로): '+JSON.stringify(s0));ok(mid0&&mid0.name==='오만의 폐허핵','① 원래 중간보스 그대로: '+JSON.stringify(mid0));
  // 일반 몹 정리(방해 없이 제단 단계만 본다)
  const a1=await altar();await kill(e=>!e.boss&&!e.midboss);await ticks(400);
  const st1=await p.evaluate(()=>({mid:room.enemies.find(e=>e.nativeId==='mb-ep1a10')?.spawnState,sn:room.enemies.find(e=>e.nativeId==='r1462-sn01')?.spawnState,act:room.activeEncounter}));
- ok(st1.mid==='active'&&st1.sn==='hidden'&&st1.act==='midboss','② 첫 제단: 폐허핵만 깨어남 '+JSON.stringify({a1,st1}));
+ ok(st1.mid==='active'&&!st1.sn&&st1.act==='midboss','② 첫 제단: 폐허핵만 깨어남 '+JSON.stringify({a1,st1}));
  await kill(e=>e.nativeId==='mb-ep1a10');await skip(p);await ticks(80);await skip(p);
+ const s1=await SN();ok(s1&&s1.name==='마지막 수호자 악성 사념체'&&s1.mid&&s1.st==='hidden','① 폐허핵이 쓰러진 뒤 숨은 사념체 1명: '+JSON.stringify(s1));
  const a2=await altar();await ticks(400);await skip(p);const s2=await SN();
  ok(s2&&s2.st==='active','② 둘째 제단: 사념체 깨어남 '+JSON.stringify({a2,s2}));
  const bar=await p.evaluate(()=>document.getElementById('bossTitle')?.textContent||'');ok(/악성 사념체/.test(bar),'② 보스바 이름: '+bar);
@@ -43,7 +44,7 @@ try{
  // ⑤ 사념체 쓰러짐 → 진행
  await kill(e=>e.nativeId==='r1462-sn01');await skip(p);await ticks(80);await skip(p);
  const a3=await altar();await ticks(60);
- const end=await p.evaluate(z=>({done:!!completed(z,'DREAM'),act:room.activeEncounter,stage:room.encounterStage,fin:!!room.finalizing,id:room.id}),Z);
+ const end=await p.evaluate(z=>({mids:room.enemies.filter(e=>e.midboss||e.boss).map(e=>e.nativeId+':'+e.spawnState+':'+Math.round(e.hp)),def:window.__STORYWORLD_THOUGHTFORM_R1462__.defeated(),done:!!completed(z,'DREAM'),act:room.activeEncounter,stage:room.encounterStage,fin:!!room.finalizing,id:room.id}),Z);
  ok(end.act==='boss'||end.fin||(end.done&&!a3.wasDone),'⑤ 사념체 뒤 다음 단계로: '+JSON.stringify({a3,end}));
 }catch(e){fail++;console.log('FAIL error',String(e).slice(0,300));try{await p.screenshot({path:out+'/r1462-error.png'});}catch(_){}}
 console.log(`R1462 browser ${pass}/${pass+fail}`);await b.close();process.exit(fail?1:0);
