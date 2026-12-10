@@ -1,6 +1,6 @@
 // R1466 CPU 검사: 날개 달린 2D 몹·보스가 '재 나방'처럼 대기·이동 중 날개를 파닥이는지(시트·표·덧씌우기).
 //  사용자 2026-12-10 "날개있는애들은 재나방처럼 날개를 파닥여 좀더 역동성있게해". 헤드리스·그래픽 검증 아님(그림 픽셀·표만 본다).
-//  실행: node r96/qa/r1466/r1466-cpu-check.cjs  (PIL 이 있는 python3 필요)
+//  실행: node r96/qa/r1466/r1466-cpu-check.cjs  (PIL 만 쓰는 python3 — numpy 없이 돈다)
 'use strict';
 const fs=require('fs'),path=require('path'),vm=require('vm'),cp=require('child_process');
 const R=path.resolve(__dirname,'../..'),CS=path.join(R,'client-source'),AS=path.join(R,'runtime-text/assets');
@@ -19,32 +19,35 @@ ok('② 표가 12 폴더 모두를 담는다',!!TAB&&FOLDERS.every(f=>TAB.folder
 const py=(code,arg)=>{try{return JSON.parse(cp.execFileSync('python3',['-c',code,...arg],{encoding:'utf8',maxBuffer:1<<26}));}catch(e){return {err:String(e.message).slice(0,300)};}};
 // 시트 픽셀 검사(python): 원본과 같은 칸 크기·칸 수, 어깨 줄 아래(lo+fade 아래 = 몸·발)는 원본과 같음, 날개 쪽 칸 사이 변화가 충분함
 const PY=String.raw`
-import sys,json,math
-from PIL import Image
-import numpy as np
+import sys,json
+from PIL import Image,ImageChops
 A,new,orig,P=sys.argv[1],sys.argv[2],sys.argv[3],json.loads(sys.argv[4])
 def fr(p):
-  im=np.asarray(Image.open(p).convert('RGBA')).astype(np.int16);h=im.shape[0];return [im[:,i*h:(i+1)*h] for i in range(im.shape[1]//h)],h
+  im=Image.open(p).convert('RGBA');h=im.height;return [im.crop((i*h,0,i*h+h,h)).getchannel('A') for i in range(im.width//h)],h
 N,h=fr(A+'/'+new);O,ho=fr(A+'/'+orig)
 if orig.split('/')[-1].startswith('walk_side') and 'idle_side' in new: O=[O[0]]*len(N)
 cut=int(P['lo']+P.get('fade',90))+4
-body=max(int(np.abs(n[cut:]-o[cut:])[...,3].max()) for n,o in zip(N,O)) if cut<h else 0
-ys,xs=np.mgrid[0:h,0:h];cx,s=P['cx'],P['s'];side=P['side']
-mL=(xs<cx-s-P.get('ramp',80)) if side in('both','L') else np.zeros((h,h),bool);mR=(xs>cx+s+P.get('ramp',80)) if side in('both','R') else np.zeros((h,h),bool);m=(mL|mR)&(ys<P['lo'])
+body=max(ImageChops.difference(n.crop((0,cut,h,h)),o.crop((0,cut,h,h))).getextrema()[1] for n,o in zip(N,O)) if cut<h else 0
+def thr(a,t):return a.point(lambda v:255 if v>t else 0)
+def edge(F):
+  out=0
+  for f in F:
+    m=thr(f,24);w=m.width;hh=m.height
+    out=max(out,sum(m.crop(b).histogram()[255] for b in ((0,0,w,1),(0,hh-1,w,hh),(0,0,1,hh),(w-1,0,w,hh))))
+  return out
 def osc2(F):
   # 날개 끝 높이: 어깨 축 바깥 날개 쪽(lo 위)에서 모든 칸에 날개가 있는 열 가운데 축에서 먼 절반 열의 맨 위 알파 줄 평균. 칸 사이 폭(px)
-  h=F[0].shape[0];cx,s=P['cx'],P['s'];side=P['side'];v=[]
-  A=[(n[:P['lo'],:,3]>60) for n in F];cols=[]
+  cx,s,side,lo=P['cx'],P['s'],P['side'],int(P['lo']);M=[thr(f.crop((0,0,h,lo)),60) for f in F]
+  tops=[[ (lambda b:b[1] if b else None)(m.crop((x,0,x+1,lo)).getbbox()) for x in range(h)] for m in M]
+  cols=[]
   for sg,px in ((-1,cx-s),(1,cx+s)):
     if (sg<0 and side not in('both','L')) or (sg>0 and side not in('both','R')):continue
-    xs=[x for x in range(h) if (x-px)*sg>0 and all(a[:,x].any() for a in A)]
+    xs=[x for x in range(h) if (x-px)*sg>0 and all(t[x] is not None for t in tops)]
     xs=sorted(xs,key=lambda x:abs(x-px))[len(xs)//2:];cols+=xs
   if len(cols)<8:return 0.
-  for a in A:v.append(float(np.mean([np.argmax(a[:,x]) for x in cols])))
-  return float(max(v)-min(v))
-edge=lambda F:max(int((f[...,3]>24)[[0,-1],:].sum()+(f[...,3]>24)[:,[0,-1]].sum()) for f in F)
-swing=osc2(N);sw0=osc2(O);area=int((N[0][...,3]>60)[m].sum())
-print(json.dumps({'n':len(N),'no':len(O),'h':h,'ho':ho,'body':body,'swing':round(swing,2),'swing0':round(sw0,2),'area':area,'edge':edge(N),'edge0':edge(O)}))`;
+  v=[sum(t[x] for x in cols)/len(cols) for t in tops];return float(max(v)-min(v))
+swing=osc2(N);sw0=osc2(O)
+print(json.dumps({'n':len(N),'no':len(O),'h':h,'ho':ho,'body':body,'swing':round(swing,2),'swing0':round(sw0,2),'edge':edge(N),'edge0':edge(O)}))`;
 const rows=[];
 for(const f of FOLDERS){const T=TAB?.folders?.[f]||{};
  for(const v of ['walk_side','walk_up','walk_down','idle_side']){const t=T[v];const P=W[f][v]||W[f].walk_side;
