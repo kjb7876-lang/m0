@@ -1061,6 +1061,10 @@ jobs:
         run: node r96/qa/r1452/r1452-art-check.cjs
       - name: R1464 samong bosses use their own 2D art and own story skill (no borrowed donor art/skill; 상대 초인 vibro blade + power-conduit finisher) CPU check
         run: node r96/qa/r1464/r1464-cpu-check.cjs
+      - name: R1464 black-loop boss body fix check (attack spin/inner light, rim light, death 6 cells; PIL)
+        run: python3 r96/qa/r1464/r1464-b4-check.py
+      - name: R1464 patroller S3 skill fix check (rust footprints, alpha cap, key-shake hold; PIL)
+        run: python3 r96/qa/r1464/r1464-s3-check.py
       - name: R1454 Balrog boss new 2D sheets (user Gemini, 9 sheets incl. death) table and death hook CPU check
         run: node r96/qa/r1454/r1454-cpu-check.cjs
       - name: R1454 Balrog boss new 2D sheet image check (green key, watermark, feet, size)

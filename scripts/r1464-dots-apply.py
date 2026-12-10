@@ -1,0 +1,189 @@
+#!/usr/bin/env python3
+"""R1464 Dots SW-R1464 적용 — 사몽 보스 전용 몸(B)·전용 스킬 fx24(S)·시전 자세 cast_side6(S)을 검사해 webp 로 바꾸고
+r96/client-source/samong-boss-dots-r1464-data.js 를 만든다(PIL 만).
+사용: python3 scripts/r1464-dots-apply.py <원본 폴더(B1/ B3/ B4/ S4/ S7/ S14/ S17/ F1/)> [--apply]
+
+- 몸: R1377 규격(512칸, 발 줄 488) 8시트 → 표 키 '@samongboss:<이름>'. 같은 이름 일반 몹(검은 고리 = R1394 19)의 '@samong:' 표와 따로
+  (mob-dir-art-r1377.js entry 가 사몽 보스면 @samongboss 를 먼저 본다).
+- 스킬 fx24: 256칸 6×4, 16fps. Dots 는 최고 알파 102/255(.4)로 구웠는데, 게임은 R1369 규칙(보스 고유 스킬 범위 ≤.7, 몸 자리 ≤.3)이
+  그릴 때 다시 깎는다 → 두 번 깎이면 바닥에 묻혀 안 보임. 알파를 ×2(최대 204)로 펴서 R1369 이 최종 투명도를 정하게 한다.
+- 시전 자세 cast_side6: 512칸 6장, 보스가 고유 스킬을 쓰는 동안 몸 그림(samong-boss-own-r1464.js castFrame).
+- 영문 폴더에 R1369 몸 겹침 낱말(guard·halo·aura·shield·veil·cloak·hurt)·R1377 FX 낱말(ring·shadow) 금지.
+"""
+import os, sys, json, hashlib, importlib.util
+from PIL import Image
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+def _mod(name, file):
+    spec = importlib.util.spec_from_file_location(name, os.path.join(ROOT, 'scripts', file)); m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m); return m
+A94 = _mod('r1394apply', 'r1394-samong-apply.py')
+CELL, FOOT, CX = 512, 488, 256
+NEED = {'idle_side': 4, 'walk_side': 6, 'atk_side': 6, 'hit_side': 3, 'walk_up': 4, 'atk_up': 6, 'walk_down': 4, 'atk_down': 6}
+BODY = {'B1': ('b1-rival-superhuman', '상대 초인', False), 'B3': ('b3-seventh-trumpet', '일곱 번째 나팔', True), 'B4': ('b4-black-loop-boss', '검은 고리', True)}  # (폴더, 이름, 부유형)
+SKILL = {'S1': ('s1-black-root', '코어 아래의 검은 뿌리'), 'S2': ('s2-stitched-lady', '봉합부인'), 'S3': ('s3-patroller-steps', '순찰자'), 'S4': ('s4-black-loop', '검은 고리'), 'S7': ('s7-rival-vibro', '상대 초인'), 'S14': ('s14-first-trumpet', '첫 번째 나팔'), 'S17': ('s17-seventh-trumpet', '일곱 번째 나팔')}
+ALPHA_K = 2.0
+FIX = {}  # (B번호, 시트) → 손질
+
+# ---- QA 3차(12-10) 검은 고리 보스 B4 손질: 8.48 미달 — 공격이 안 읽힘·검은 한 덩어리·쓰러짐 첫 칸 검은 원판 ----
+from PIL import ImageChops, ImageFilter, ImageEnhance, ImageDraw
+def _cells(im, n): return [im.crop((i * CELL, 0, i * CELL + CELL, CELL)) for i in range(n)]
+def _join(C):
+    out = Image.new('RGBA', (CELL * len(C), CELL), (0, 0, 0, 0))
+    for i, c in enumerate(C): out.paste(c, (i * CELL, 0))
+    return out
+def _mask(c): return c.split()[3].point(lambda v: 255 if v > 60 else 0)
+def _rim(c):
+    """금속 반사광: 몸 전체 밝기 ×1.3, 가장자리 띠(9px)에 위쪽일수록 센 은빛 스크린 덧칠"""
+    a = c.split()[3]; m = _mask(c); bb = m.getbbox()
+    if not bb: return c
+    rgb = ImageEnhance.Brightness(c.convert('RGB')).enhance(1.3)
+    edge = ImageChops.subtract(m, m.filter(ImageFilter.MinFilter(9))).filter(ImageFilter.GaussianBlur(1.5))
+    y0, y1 = bb[1], bb[3]; grad = Image.new('L', (CELL, CELL), 0); gd = ImageDraw.Draw(grad)
+    for y in range(CELL):
+        t = 0 if y < y0 else min(1, (y - y0) / max(1, y1 - y0)); gd.line([(0, y), (CELL, y)], fill=int(255 * (1 - .55 * t)))
+    w = ImageChops.multiply(edge, grad).point(lambda v: int(v * .75))
+    hi = ImageChops.screen(rgb, Image.new('RGB', (CELL, CELL), (205, 210, 222)))
+    rgb = Image.composite(hi, rgb, w); out = rgb.convert('RGBA'); out.putalpha(a); return out
+def _place(c, ang, sc, sy=1.0):
+    """칸을 몸 상자 가운데로 돌리고(ang°) 키우고(sc) 세로로 눌러(sy) 발 아래끝을 원래 줄에 맞춤"""
+    bb = _mask(c).getbbox()
+    if not bb: return c
+    cx, cy, bot = (bb[0] + bb[2]) / 2, (bb[1] + bb[3]) / 2, bb[3]
+    r = c.rotate(ang, resample=Image.BICUBIC, center=(cx, cy))
+    if sc != 1 or sy != 1:
+        W, H = int(CELL * sc), int(CELL * sc * sy); r = r.resize((W, H), Image.BICUBIC)
+        t = Image.new('RGBA', (CELL, CELL), (0, 0, 0, 0)); t.paste(r, (int(cx - cx * sc), int(cy - cy * sc * sy))); r = t
+    b2 = _mask(r).getbbox()
+    if b2:
+        t = Image.new('RGBA', (CELL, CELL), (0, 0, 0, 0)); t.paste(r, (0, bot - b2[3])); r = t
+    return r
+def _hole(c):
+    f = _mask(c).copy(); ImageDraw.floodfill(f, (0, 0), 128); return f.point(lambda v: 255 if v == 0 else 0)
+def _glow(c, k):
+    """정점: 고리 안쪽 빈 구멍에 창백한 빛(닫힌 고리가 시간을 삼키는 순간)"""
+    H = _hole(c); bb = H.getbbox()
+    if not bb: return c
+    cx, cy, rx, ry = (bb[0] + bb[2]) / 2, (bb[1] + bb[3]) / 2, max(1, (bb[2] - bb[0]) / 2), max(1, (bb[3] - bb[1]) / 2)
+    rad = Image.new('L', (CELL, CELL), 0); rd = ImageDraw.Draw(rad)
+    for i in range(24, 0, -1):  # 가운데가 가장 밝고 테두리 쪽으로 옅어지는 동심 타원
+        f = i / 24; rd.ellipse((cx - rx * f, cy - ry * f, cx + rx * f, cy + ry * f), fill=int(255 * (1 - .7 * f)))
+    h = ImageChops.multiply(H.filter(ImageFilter.GaussianBlur(8)), rad.filter(ImageFilter.GaussianBlur(4))).point(lambda v: min(255, int(v * k * 1.25)))
+    g = Image.new('RGBA', (CELL, CELL), (232, 226, 255, 0)); g.putalpha(h)
+    return Image.alpha_composite(g, c)
+B4_ANG, B4_SC, B4_GLOW = [0, 8, 22, 36, 22, 8], [1, 1.02, 1.06, 1.08, 1.04, 1.0], {2: .62, 3: .85, 4: .4}
+def b4_atk(im):
+    C = [_place(_rim(c), B4_ANG[i], B4_SC[i]) for i, c in enumerate(_cells(im, 6))]
+    return _join([_glow(c, B4_GLOW[i]) if i in B4_GLOW else c for i, c in enumerate(C)])
+def b4_plain(n): return lambda im: _join([_rim(c) for c in _cells(im, n)])
+def b4_death(idle_cell):
+    """쓰러짐 6칸(Dots 죽음 시트 없음): 고리가 돌며 바닥으로 눕고 어두워짐 — R462 가 .16초씩 넘김(구멍은 끝까지 남음)"""
+    SY, AN, BR, AL = [1, .85, .65, .45, .3, .2], [0, 10, 20, 30, 40, 50], [1, .85, .7, .56, .46, .38], [1, 1, 1, .9, .78, .62]
+    out = []
+    for i in range(6):
+        c = _place(idle_cell, AN[i], 1.0, SY[i]); a = c.split()[3].point(lambda v, k=AL[i]: int(v * k))
+        rgb = ImageEnhance.Brightness(c.convert('RGB')).enhance(BR[i]).convert('RGBA'); rgb.putalpha(a); out.append(rgb)
+    return _join(out)
+# ---- QA 5차(12-10) 순찰자 S3 손질: 발자국 fx 가 옅은 흰 얼룩(VFX 7.48)·시전 6칸이 걷기와 구분 안 됨(8.52) ----
+def s3_fx(im):
+    """발자국을 젖은 먹·핏빛 자국으로(밝기 → 어두운 붉은 먹), 알파 ×1.6 후 .6(153) 상한 — 표 scale 1.5 로 크기"""
+    r, g, b, a = im.split(); L = im.convert('L')
+    R_ = L.point(lambda v: int(92 + v * .34)); G_ = L.point(lambda v: int(22 + v * .1)); B_ = L.point(lambda v: int(20 + v * .09))  # 녹슨 붉은 자국 — 어두운 나무 바닥(S-02)에서 먹색은 묻힘(헤드리스 12-10), 피 웅덩이·튐 없음(15세)
+    return Image.merge('RGBA', (R_, G_, B_, a.point(lambda v: min(153, int(v * 1.6)))))
+def s3_cast(im):
+    """열쇠 꾸러미를 들어 흔드는 칸(3)을 세 칸 머물게 하고 가운데 칸은 1.06배(발 기준) — 0,2,3,3*,3,5"""
+    C = _cells(im, 6); big = C[3]; bb = _mask(big).getbbox()
+    if bb:
+        W, H = int(CELL * 1.06), int(CELL * 1.06); r = big.resize((W, H), Image.BICUBIC); cx = (bb[0] + bb[2]) / 2
+        t = Image.new('RGBA', (CELL, CELL), (0, 0, 0, 0)); t.paste(r, (int(cx - cx * 1.06), int(bb[3] - bb[3] * 1.06))); big = t
+    return _join([C[0], C[2], C[3], big, C[3], C[5]])
+FX_FIX = {'S3': s3_fx}; CAST_FIX = {}; FX_EXTRA = {'S3': {'scale': 1.5}}
+# QA 재심사(12-10 13:0xZ): S3 시전 6칸은 열쇠를 드는 칸이 없어 걷기로 읽힘(8.60) → 시전 자세는 빼고 R380 기본 몸 유지, Dots 새 시전 칸 재요청
+CAST_FACING = {'S3': 'left'}  # S3 r2 는 왼쪽(오른손 열쇠를 앞으로) 보는 시트 — 나머지 시전 시트는 오른쪽
+CAST_OFF = set()  # S3 r2(12-10 14:16Z) 받음 — 예전 r1 은 열쇠 드는 칸이 없어 뺐었음
+for _k, _n in NEED.items(): FIX[('B4', _k)] = b4_atk if _k.startswith('atk_') else b4_plain(_n)
+
+# 제 R380 그림 보스는 frameFor 칸으로 시전 자세를 그린다 → 엔진이 visibleHeight 를 보스 키로 맞추므로, R380 시트의 (visibleHeight ÷ 실제 몸 키) 비율을
+#  시전 칸 몸 키에 곱해 같은 축척으로 그린다(검은 뿌리 R380 = vh 90 / 몸 약 50 — 비율 없이 두면 시전 자세가 두 배로 커짐, 헤드리스 12-10)
+R380_OF = {'코어 아래의 검은 뿌리': 'samong-p2-core-root-v1', '봉합부인': 'samong-hostess-boss-v1', '순찰자': 'samong-patroller-boss-v1'}
+def r380k(name):
+    mid = R380_OF.get(name)
+    if not mid: return 1.0
+    idx = json.load(open(os.path.join(ROOT, 'r96', 'runtime-text', 'assets', 'r380', 'mobs', 'index.json'), encoding='utf-8'))
+    m = next(x for x in idx['mobs'] if x['id'] == mid); cw, ch = m['cell']; im = Image.open(os.path.join(ROOT, 'r96', 'runtime-text', m['path'])).convert('RGBA'); a = im.split()[3].point(lambda v: 255 if v > 60 else 0)
+    hs = sorted(b[3] - b[1] for b in (a.crop((i * cw, 0, i * cw + cw, ch)).getbbox() for i in range(im.width // cw)) if b)
+    return m['visibleHeight'] / hs[len(hs) // 2]
+
+def sha(p): return hashlib.sha256(open(p, 'rb').read()).hexdigest()
+
+def main():
+    src = sys.argv[1]; apply = '--apply' in sys.argv
+    out = {'bodies': {}, 'fx': {}, 'cast': {}}; report = {}
+    for b, (slug, name, fl) in BODY.items():
+        R = report[b] = {'name': name, 'errors': [], 'sheets': {}}
+        M = {'name': name, 'r1464': b, 'full': 1, 'anyRef': 1, 'idle': [], 'block': [], 'cell': CELL, 'foot': FOOT, 'cx': CX, 'sheets': {}}; stand = []
+        for key, n in NEED.items():
+            p = os.path.join(src, b, f'{key}{n}.png')
+            if not os.path.exists(p): R['errors'].append('없음 ' + key); continue
+            im = Image.open(p).convert('RGBA')
+            if (b, key) in FIX: im = FIX[(b, key)](im)
+            errs, feet, bodies = A94.check(im, n, fl); R['errors'] += [f'{key}: {e}' for e in errs]
+            R['sheets'][key] = {'sha256': sha(p), 'feet': feet, 'body': bodies}
+            if key.split('_')[0] in ('idle', 'walk', 'hit'): stand += bodies
+            rel = f'assets/r1464/{slug}/{key}{n}.webp'; M['sheets'][key] = {'path': rel, 'n': n, 'feet': feet}
+            if apply:
+                dst = os.path.join(ROOT, 'r96', 'runtime-text', rel); os.makedirs(os.path.dirname(dst), exist_ok=True); im.save(dst, 'WEBP', quality=90, method=6)
+        if b == 'B4' and 'idle_side' in M['sheets']:
+            idle0 = _rim(Image.open(os.path.join(src, b, 'idle_side4.png')).convert('RGBA').crop((0, 0, CELL, CELL)))
+            dim = b4_death(idle0); errs, feet, _ = A94.check(dim, 6, fl); R['errors'] += [f'death_side: {e}' for e in errs if '몸' not in e]
+            rel = f'assets/r1464/{slug}/death_side6.webp'; M['sheets']['death_side'] = {'path': rel, 'n': 6, 'feet': feet}
+            if apply:
+                dst = os.path.join(ROOT, 'r96', 'runtime-text', rel); os.makedirs(os.path.dirname(dst), exist_ok=True); dim.save(dst, 'WEBP', quality=90, method=6)
+        stand = sorted(x for x in stand if x > 0); M['vis'] = max(250, stand[len(stand) // 2]) if stand else 340; R['vis'] = M['vis']
+        if not R['errors']: out['bodies']['@samongboss:' + name] = M
+    for s, (slug, name) in SKILL.items():
+        R = report[s] = {'name': name, 'errors': []}
+        fx = os.path.join(src, s, 'fx24.png'); cs = os.path.join(src, s, 'cast_side6.png')
+        for p, size in ((fx, (1536, 1024)),) + (() if s in CAST_OFF else ((cs, (3072, 512)),)):
+            if not os.path.exists(p): R['errors'].append('없음 ' + os.path.basename(p)); continue
+            im = Image.open(p).convert('RGBA')
+            if im.size != size: R['errors'].append(f'{os.path.basename(p)} 크기 {im.size}'); continue
+            R[os.path.basename(p)] = sha(p)
+            if p == fx and s in FX_FIX: im = FX_FIX[s](im)
+            if p == cs and s in CAST_FIX: im = CAST_FIX[s](im)
+            if p == fx:
+                r, g, bb, a = im.split(); R['alphaMax'] = a.getextrema()[1]; K = ALPHA_K if R['alphaMax'] <= 128 else 1.0; R['alphaK'] = K  # 최고 알파를 .4 로 구운 시트만 ×2 (S2·S3 는 255 로 옴)
+                im = Image.merge('RGBA', (r, g, bb, a.point(lambda v, K=K: min(255, int(v * K)))))
+                rel = f'assets/r1464/fx/{slug}-fx24.webp'; out['fx'][name] = {'path': rel, 'cell': 256, 'n': 24, 'cols': 6, 'fps': 16, 'py': 128}; out['fx'][name].update(FX_EXTRA.get(s, {}))
+            else:
+                errs, feet, cb = A94.check(im, 6, True); R['castFeet'] = feet; cb = sorted(x for x in cb if x > 0); R['castVis'] = cb[len(cb) // 2] if cb else 0; R['errors'] += ['cast: ' + e for e in errs if '발' not in e]
+                # R1369 이 몸 그림으로 알아보게 '/atk_side6' (cast_side6 이면 이펙트로 옅어짐)
+                rel = f'assets/r1464/{slug}/cast/atk_side6.webp'; out['cast'][name] = {'path': rel, 'cell': 512, 'n': 6, 'fps': 10, 'feet': feet, 'vis': round(R['castVis'] * r380k(name), 1), **({'facing': CAST_FACING[s]} if s in CAST_FACING else {})}  # vis: R380 제 그림 보스는 frameFor 칸으로 그림(몸 키 기준)
+            if apply:
+                dst = os.path.join(ROOT, 'r96', 'runtime-text', rel); os.makedirs(os.path.dirname(dst), exist_ok=True); im.save(dst, 'WEBP', quality=90, method=6)
+    fin = os.path.join(src, 'F1', 'finisher12.png')
+    if os.path.exists(fin):
+        im = Image.open(fin).convert('RGBA'); report['F1'] = {'size': im.size, 'sha256': sha(fin)}
+        if im.size == (6144, 512):
+            # F1 은 이펙트가 아니라 상대 초인 몸이 동력관에서 무너지는 12칸(영웅 없음) → 보스 전용 표의 죽음 시트(R1377 deathOf)로. '/death_side' 이름이라 R1369 이 몸 그림으로 봄
+            _, feet, _ = A94.check(im, 12, True); report['F1']['feet'] = feet
+            rel = 'assets/r1464/b1-rival-superhuman/death_side12.webp'; out['finisher'] = {'path': rel, 'cell': 512, 'n': 12, 'fps': 18}
+            if '@samongboss:상대 초인' in out['bodies']: out['bodies']['@samongboss:상대 초인']['sheets']['death_side'] = {'path': rel, 'n': 12, 'feet': feet}
+            if apply:
+                dst = os.path.join(ROOT, 'r96', 'runtime-text', rel); os.makedirs(os.path.dirname(dst), exist_ok=True); im.save(dst, 'WEBP', quality=90, method=6)
+        else: report['F1']['error'] = '크기'
+    print(json.dumps(report, ensure_ascii=False, indent=1))
+    if apply:
+        js = ("// R1464 Dots SW-R1464 사몽 보스 전용 그림 표 — scripts/r1464-dots-apply.py 가 만든다.\n"
+              "// 몸: R1377 방향 그림 표(enemies)에 '@samongboss:<이름>'(mob-dir-art-r1377.js entry 가 사몽 보스만 먼저 봄; 같은 이름 일반 몹 '@samong:' 과 따로).\n"
+              "// fx·cast·finisher: samong-boss-own-r1464.js 가 고유 스킬 시트·시전 자세·동력관 마무리로 쓴다.\n"
+              "(function(){'use strict';const D=" + json.dumps(out, ensure_ascii=False, separators=(',', ':')) +
+              ";const T=window.__STORYWORLD_MOB_DIR_ART_R1377_DATA__;if(T&&T.enemies){for(const k in D.bodies)T.enemies[k]=D.bodies[k];"
+              "/* 시전 자세: 보스 전용 표(없으면 같은 이름 사몽 표를 얕게 베낀 보스 표)에 cast_side — 같은 이름 일반 몹 표는 건드리지 않음 */"
+              "for(const n in D.cast){const kb='@samongboss:'+n,base=T.enemies[kb]||T.enemies['@samong:'+n];if(!base)continue;const E=T.enemies[kb]===base?base:{...base,sheets:{...base.sheets}};E.sheets.cast_side=D.cast[n];T.enemies[kb]=E;}}"
+              "window.__STORYWORLD_SAMONG_BOSS_DOTS_R1464__=Object.freeze({rev:'R1464-dots-1',fx:Object.freeze(D.fx),cast:Object.freeze(D.cast),finisher:D.finisher||null,names:Object.keys(D.bodies).map(k=>k.slice(13))});})();\n")
+        for d in ('client-source', 'runtime-text'):
+            open(os.path.join(ROOT, 'r96', d, 'samong-boss-dots-r1464-data.js'), 'w', encoding='utf-8').write(js)
+        print('적용', list(out['bodies']), list(out['fx']))
+
+if __name__ == '__main__':
+    main()

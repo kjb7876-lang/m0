@@ -7,10 +7,10 @@
 //  ③ 상대 초인: 팔뚝 진동 블레이드 시전이 실제로 시작되고, 쓰러질 때 왼쪽 흉부 동력관 단검 마무리가 한 번만 돈다. 회귀: 다른 보스는 마무리 없음.
 import {createRequire} from 'node:module';const {chromium}=createRequire(import.meta.url)('playwright');
 const URL=process.env.SW_URL||'http://127.0.0.1:4410/m0/';let n=0,bad=0;const ok=(c,m,d)=>{n++;if(!c){bad++;console.log('FAIL',m,d===undefined?'':JSON.stringify(d).slice(0,400));}else console.log('ok',m);};
-const OWN={'코어 아래의 검은 뿌리':/samong-p2-core-root/,'봉합부인':/samong-hostess-boss/,'순찰자':/samong-patroller-boss/,'강재헌':/samong-s04-kang-jaeheon/,'교주의 인장':/r1394\/04-cult-seal\//,
- '상대 초인':/r1177\/s06-rival-dots-/,'검은 명령선':/samong-s06-command-wire/,'페르소나':/r380\/mobs\/persona-[a-z]+-w/,'총지배인':/r1395\/013-mammon-adult-general-manager\/|ep1b06_greed_general_manager/,'백색 손님':/reverse-m086-v4/,
- '재판관':/reverse-m089-v4/,'종이 왕':/r1394\/09-paper-king\//,'백색 사수':/reverse-m093-v1/,'스토리텔러':/samong-rf-storyteller/,'미카엘라':/persona-michaela-w|r1098/,'첫 번째 나팔':/r1452\/23-first-trumpet\//};
-const PENDING=['검은 고리','일곱 번째 나팔'];// 12-10 첫 번째 나팔 Dots 도착(SAMONG9 S2 원화 + R1452-23 r2) → 제 그림 필수
+const OWN={'코어 아래의 검은 뿌리':/samong-p2-core-root|r1464\/s1-black-root\/cast\//,'봉합부인':/samong-hostess-boss|r1464\/s2-stitched-lady\/cast\//,'순찰자':/samong-patroller-boss|r1464\/s3-patroller-steps\/cast\//,'강재헌':/samong-s04-kang-jaeheon/,'교주의 인장':/r1394\/04-cult-seal\//,
+ '상대 초인':/r1464\/(b1-rival-superhuman|s7-rival-vibro\/cast)\//,'일곱 번째 나팔':/r1464\/(b3-seventh-trumpet|s17-seventh-trumpet\/cast)\//,'검은 고리':/r1464\/(b4-black-loop-boss|s4-black-loop\/cast)\//,'검은 명령선':/samong-s06-command-wire/,'페르소나':/r380\/mobs\/persona-[a-z]+-w/,'총지배인':/r1395\/013-mammon-adult-general-manager\/|ep1b06_greed_general_manager/,'백색 손님':/reverse-m086-v4/,
+ '재판관':/reverse-m089-v4/,'종이 왕':/r1394\/09-paper-king\//,'백색 사수':/reverse-m093-v1/,'스토리텔러':/samong-rf-storyteller/,'미카엘라':/persona-michaela-w|r1098/,'첫 번째 나팔':/r1452\/23-first-trumpet\/|r1464\/s14-first-trumpet\/cast\//};
+const PENDING=[];// 12-10 10:16Z Dots SW-R1464 몸 4종 도착(상대 초인 B1·일곱 번째 나팔 B3·검은 고리 B4) → 모두 제 그림 필수// 12-10 첫 번째 나팔 Dots 도착(SAMONG9 S2 원화 + R1452-23 r2) → 제 그림 필수
 const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:640,height:360}});
 await ctx.addInitScript(()=>{localStorage.setItem('storyworld.r790.npc','{"on":false}');localStorage.setItem('storyworld.r183.scene3d','{"on":false}');});
 /* 미카엘라 시트를 늦게 받게 해 첫 순간(시트 못 읽음)을 반드시 만든다 */
@@ -29,7 +29,7 @@ const has=await p.evaluate(()=>!!window.__STORYWORLD_SAMONG_BOSS_OWN_R1464__);ok
 const pend=await p.evaluate(()=>window.__STORYWORLD_SAMONG_BOSS_OWN_R1464__?.pending?.slice().sort()||null);ok(JSON.stringify(pend)===JSON.stringify(PENDING.slice().sort()),'① Dots 그림 대기 보스 목록 = '+PENDING.join('·'),pend);
 const jobs=await p.evaluate(()=>{const A=window.__STORYWORLD_SAMONG_R103__,CH=window.__STORYWORLD_SAMONG_ZONES_R115__.chapters,J=[];
  A.episodes.forEach(ep=>{const L=CH[ep.key]||[];if(L[0])J.push({ep:ep.key,zone:L[0].id,boss:ep.boss});for(const z of L)if(z.kind==='confront')J.push({ep:ep.key,zone:z.id,boss:z.boss||ep.boss});});return J;});
-const ONLY=process.env.ZONES?process.env.ZONES.split(','):null;const skills={};
+const ONLY=process.env.ZONES?process.env.ZONES.split(','):null;const skills={},castSeen=new Set();
 for(const j of jobs){if(ONLY&&!ONLY.includes(j.zone))continue;const nm=j.boss.name;try{
  await p.evaluate(async id=>{await window.__STORYWORLD_SAMONG_R103__.goZone(id);},j.zone);await p.waitForFunction(()=>!loading,null,{timeout:150000});await skip();await waitGame(.3);await skip();
  const sp=await p.evaluate(j=>{__B.seen={};player.invincible=1e9;(room.enemies||[]).forEach(e=>{e.hp=0;});const A=window.__STORYWORLD_SAMONG_R103__;
@@ -43,6 +43,10 @@ for(const j of jobs){if(ONLY&&!ONLY.includes(j.zone))continue;const nm=j.boss.na
  ok(!!r.spec&&/^sm1464:/.test(r.spec.id)&&!!r.spec.shape,`② ${j.zone} ${nm}: 고유 스킬 id sm1464(빌린 '${sp?.nid}' 아님)`,r.spec);
  ok(!!r.spec&&!/assets\/r1358\//.test(r.spec.path||''),`② ${j.zone} ${nm}: 스킬 시트가 다른 보스 전용 시트 아님`,r.spec);
  if(r.spec)(skills[nm]=skills[nm]||new Set()).add(r.spec.shape+'|'+r.spec.sheet);
+ /* ② 제 R380 그림 보스(검은 뿌리·봉합부인·순찰자): 고유 스킬 시전 동안 Dots SW-R1464 시전 자세 칸으로 그림(R1464 frameFor) — 장마다 처음 한 번 */
+ const CASTRE={'코어 아래의 검은 뿌리':/r1464\/s1-black-root\/cast\//,'봉합부인':/r1464\/s2-stitched-lady\/cast\//,'순찰자':/r1464\/s3-patroller-steps\/cast\//};
+ if(CASTRE[nm]&&!castSeen.has(nm)){castSeen.add(nm);await p.evaluate(()=>{__B.seen={};__TE.hitTimer=0;window.__STORYWORLD_BOSS_IDENTITY_R1346__.cast(__TE);});await waitGame(.45);
+  const c=await p.evaluate(()=>__B.seen[__TE.__b1464]?.src||{});const hit=Object.entries(c).filter(([k])=>CASTRE[nm].test(k)).reduce((a,[,v])=>a+v,0);ok(hit>=2,`② ${j.zone} ${nm}: 고유 스킬 시전 자세 = Dots 시전 칸(${hit}번)`,c);}
 }catch(e){ok(false,`${j.zone} ${nm} 실행`,String(e).slice(0,200));}}
 if(!ONLY){const pairs=Object.entries(skills).map(([k,v])=>[k,[...v]]);ok(pairs.every(([,v])=>v.length===1),'② 같은 보스는 어느 구역이든 같은 스킬',pairs);
  const flat=pairs.map(([,v])=>v[0]);ok(new Set(flat).size===flat.length&&flat.length===18,'② 보스 18명 (모양,시트) 모두 다름',pairs);}
@@ -54,9 +58,11 @@ if(!ONLY){const pairs=Object.entries(skills).map(([k,v])=>[k,[...v]]);ok(pairs.e
   const I=window.__STORYWORLD_BOSS_IDENTITY_R1346__,s=I.spec(e);const c0=I.inspect().casts;const did=I.cast(e);return {f0,did,c1:I.inspect().casts-c0,sheet:s?.sig?.sheet,hp0:player.hp};});
  await waitGame(1.6);
  const h=await p.evaluate(()=>({hp:player.hp,hits:window.__STORYWORLD_BOSS_IDENTITY_R1346__.inspect().hits}));
- ok(a.did&&a.c1===1&&/vibro-blade/.test(a.sheet||''),'③ 상대 초인 팔뚝 진동 블레이드 시전',a);
+ ok(a.did&&a.c1===1&&/^sm1464-(vibro-blade|dots-상대 초인)$/.test(a.sheet||''),'③ 상대 초인 팔뚝 진동 블레이드 시전(Dots S7 전용 시트가 오면 그 시트)',a);
  ok(h.hp<a.hp0,'③ 블레이드가 실제로 영웅을 벤다(체력 줄어듦)',[a.hp0,h.hp]);
- await p.evaluate(()=>{player.invincible=1e9;__TF.hp=0;});await waitGame(1.2);
+ const dd0=await p.evaluate(()=>window.__STORYWORLD_MOB_DEATH_R462__?.inspect?.().stats?.dotsDeath||0);
+ await p.evaluate(()=>{player.invincible=1e9;__TF.hp=0;killEnemy(__TF);});await waitGame(1.2);/* 실제 처치 길(killEnemy → 죽음 불꽃 → R462) */
+ const dd=await p.evaluate(()=>({n:window.__STORYWORLD_MOB_DEATH_R462__?.inspect?.().stats?.dotsDeath||0,inRoom:room.enemies.includes(__TF)}));ok(dd.n>dd0&&!dd.inRoom,'③ 쓰러짐 = Dots F1 12칸(R1377 death_side, 옛 네모머리 그림 아님)',[dd0,dd]);
  const f=await p.evaluate(()=>(window.__STORYWORLD_SAMONG_BOSS_OWN_R1464__?.inspect?.()||{finishers:-9}));ok(f.finishers===a.f0+1&&f.lastFinisher?.name==='상대 초인','③ 쓰러질 때 동력관 단검 마무리 한 번',f);
  await waitGame(1);const f2=await p.evaluate(()=>(window.__STORYWORLD_SAMONG_BOSS_OWN_R1464__?.inspect?.()||{finishers:-9}).finishers);ok(f2===a.f0+1,'③ 경계: 마무리는 한 번만',f2);
  const g=await p.evaluate(()=>{const A=window.__STORYWORLD_SAMONG_R103__;const e=A.spawnMob(['u201','u201-e2'],{x:player.x+2,y:player.y},{boss:true,name:'검은 명령선',tag:'t1464g'});e.spawnState='active';window.__TG=e;return (window.__STORYWORLD_SAMONG_BOSS_OWN_R1464__?.inspect?.()||{finishers:-9}).finishers;});
