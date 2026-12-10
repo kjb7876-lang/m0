@@ -11,12 +11,13 @@ function world(zone){const ctx={Math,String,Number,Array,Object,JSON,Map,WeakMap
 const W={};const w=z=>W[z]||(W[z]=world(z));
 const mob=(nid,name,o={})=>({id:'z:'+nid+'#'+name,nativeId:nid,name,x:3,y:3,hp:100,maxHp:100,hitTimer:0,...o});
 const A=z=>w(z).__STORYWORLD_MOB_DIR_ART_R1377__;const ent=(z,e)=>{const a=A(z);return a&&a.entryOf?a.entryOf(e):null;};
+const HOLD=new Set(['461','462']);// QA 7분야(12-10) 미달 → 옛 그림 유지
 const num=(z,e)=>{const E=ent(z,e);return E?String(E.r1395||''):null;};
 for(const [z,nid,nm,want] of [['ep1a10','mb-ep1a10','오만의 폐허핵','460'],['ep1a11','mb-ep1a11','초천사의 웃는 가면','461'],['ep1a08','mb-ep1a08','병원 심부의 집도의','462'],
  ['ep1a08','mb-ep1a08','중간보스 · 병원 심부의 집도의','462'],['ep1a08','mb-ep1a08s','병원 심부의 집도의','462']])
- ok(num(z,mob(nid,nm))===want,`① ${z} ${nid} '${nm}' → ${want} 아님(${num(z,mob(nid,nm))} ${ent(z,mob(nid,nm))?.name})`);
+ ok(HOLD.has(want)?num(z,mob(nid,nm))!==want:num(z,mob(nid,nm))===want,`① ${z} ${nid} '${nm}' → ${want} 아님(${num(z,mob(nid,nm))} ${ent(z,mob(nid,nm))?.name})`);
 for(const [z,nid,nm,want] of [['ep1a09','mb-ep1a10','중독을 부르는 주사기 환영체','002'],['ep1a08','mb-ep1a08','백의 안정화 감독','215']])
  ok(num(z,mob(nid,nm))===want,`② ${z} '${nm}' 제 그림 ${want} 아님(${num(z,mob(nid,nm))})`);
 for(const nm of ['중독의 폐허핵','중간보스 · 중독의 폐허핵','중독의 폐허핵 우두머리']){const v=num('ep1a10',mob('a10-v1',nm));ok(v!=='460',`② ep1a10 a10-v1 '${nm}' 가 폐허핵 460 그림을 받음`);}
-{const d=A('ep1a11').deathSheet(mob('mb-ep1a11','초천사의 웃는 가면'));ok(d&&/461-/.test(JSON.stringify(d)),`③ 웃는 가면 죽음 시트 없음(${JSON.stringify(d)})`);}
+{const d=A('ep1a11').deathSheet(mob('mb-ep1a11','초천사의 웃는 가면'));ok(HOLD.has('461')?!(d&&/461-/.test(JSON.stringify(d))):d&&/461-/.test(JSON.stringify(d)),`③ 웃는 가면 죽음 시트 없음(${JSON.stringify(d)})`);}
 console.log(`R1460 cpu check: ${fail?'FAIL':'PASS'} ${fail?fail+' (통과 '+n+')':n}`);process.exit(fail?1:0);

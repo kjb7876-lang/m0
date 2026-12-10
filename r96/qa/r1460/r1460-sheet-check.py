@@ -18,11 +18,13 @@ def _px(c, half=True):  # PIL 만(CI 에 numpy 없음), 2px 간격 표본(256×2
     c = c.convert('RGBA')
     if half: c = c.resize((C // 2, C // 2), Image.NEAREST)
     f = getattr(c, 'get_flattened_data', None); return list(f() if f else c.getdata())
+HOLD = {'461', '462'}  # QA 7분야(12-10) 미달 → 표에 없고 옛 그림 유지(재주문판이 오면 HOLD 에서 뺀다)
 def _al(c): return [p[3] > 60 for p in _px(c)]
 def _diff(x, y): return sum(1 for u, v in zip(x, y) if u != v) / max(1, sum(1 for u, v in zip(x, y) if u or v))
 def _cx(m): xs = [(i % (C // 2)) * 2 for i, v in enumerate(m) if v]; return sum(xs) / len(xs) if xs else -1
 for num, (K, name, key_bg, extra) in MOBS.items():
     D = RD.get(K); NN = {**N8, **extra}
+    if num in HOLD: ok(D is None, f'{K}: QA 미달(HOLD)인데 표에 있음'); continue
     if not common(f'R1460 {K}', D, NN): continue
     ok(str(D.get('r1395')) == num, f"{K}: r1395 {D.get('r1395')!r} ≠ {num!r}(나노바나나 시트 아님)")
     ok(D.get('full') == 1 and D.get('name') == name, f"{K}: full·이름 {D.get('full')} {D.get('name')}")
