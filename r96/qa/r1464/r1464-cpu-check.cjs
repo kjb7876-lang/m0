@@ -31,7 +31,9 @@ const p161=CS('samong-r161.js');ok(/const puppetOf=e=>rule1464\(e\)===true\?[^\n
 // ④ 그림 규칙
 const sb=(name,o={})=>({id:'sm103:x:b:1',name,boss:true,samongR103:'sz115-RC-1',hp:5,...o});
 ok(O.puppetRule(sb('재판관'))===false&&O.puppetRule(sb('백색 사수'))===false&&O.puppetRule(sb('총지배인'))===false&&O.puppetRule(sb('상대 초인'))===true,'④ 재판관·백색 사수 = 제 시트, 상대 초인 = Dots 시트 길');
-ok(O.pending.every(x=>O.puppetRule(sb(x))===undefined)&&O.pending.length===3,'④ Dots 대기 3명은 예전 규칙 그대로',O.pending);
+ok(/brightness\(1\.0\d\)/.test(O.filterFor(sb('상대 초인'))||'')&&O.filterFor(sb('재판관'))===null&&/f1464\|\|\(big\?/.test(p161),'④ 상대 초인 Dots 시트는 어둡게(.82) 대신 밝고 또렷하게, 다른 보스는 예전 필터');
+ok(O.pending.every(x=>O.puppetRule(sb(x))===undefined)&&O.pending.length===2,'④ Dots 대기 2명(검은 고리·일곱 번째 나팔)은 예전 규칙 그대로',O.pending);
+ok(O.puppetRule(sb('첫 번째 나팔'))===false&&/"@samong:첫 번째 나팔":\{[^]*?r1452\/23-first-trumpet\//.test(CS('mob-2d-r1452-data.js')),'④ 첫 번째 나팔 = Dots 전용 시트(R1452-23), 꼭두각시 길 아님');
 ok(O.puppetRule(sb('보스 · 재판관'))===false&&O.bossName(sb('보스 · 재판관'))==='재판관','④ 등급 말 뗀 이름');
 ok(O.puppetRule({id:'mb-ep1b03#1',name:'재판관',boss:true,hp:5})===undefined&&O.puppetRule(sb('재판관',{boss:false}))===undefined&&O.puppetRule(sb('재판관',{samongR103:null}))===undefined,'④ 경계: 사몽 아닌·보스 아닌 같은 이름은 손대지 않음');
 ok(O.puppetRule(sb('표에 없는 보스'))===undefined&&O.bossName(sb('표에 없는 보스'))===null,'④ 경계: 표에 없는 사몽 보스는 예전 그대로');

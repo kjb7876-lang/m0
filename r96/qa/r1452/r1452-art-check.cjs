@@ -22,7 +22,7 @@ const CASES=[
  ['08','kair08','kair-guardian-25','태엽 수집자'],['08','kair02','kair-guardian-43','태엽 수집자',{r74Monster:'clock'}],['08','u201','u201-e2','태엽 수집자'],['08','u201','u201-e1','태엽 수집자 우두머리'],
  ['08','ep1b09','b09-c1','태엽 수집자'],['08','cult04','c104-e1','태엽 수집자'],['08','u202','u202-e1','태엽 수집자 증원'],
 ];
-const HOLD=new Set(['23']);  // 다섯째 묶음 QA: 23 첫 번째 나팔 8.36 < 보스 8.7.  // 넷째 묶음 QA: 17 7.62 미달(걷기 몸 불일치) → 다섯째 묶음에서 Dots 걷기 r2 로 재심사.  // 12-09 14:22Z 사용자 '일반몹은 8.5이상이면 적용' → 8.5~8.7 미달분(06·20·02·15·11)도 적용
+const HOLD=new Set([]);  // R1464(12-10 08:57Z 사용자): 23 첫 번째 나팔 = SAMONG9 원화 + R1452-23 r2 로 적용(보스 8.7 재심사는 R1464). 이전: 다섯째 묶음 QA: 23 첫 번째 나팔 8.36 < 보스 8.7.  // 넷째 묶음 QA: 17 7.62 미달(걷기 몸 불일치) → 다섯째 묶음에서 Dots 걷기 r2 로 재심사.  // 12-09 14:22Z 사용자 '일반몹은 8.5이상이면 적용' → 8.5~8.7 미달분(06·20·02·15·11)도 적용
 for(const [num,z,nid,nm,o] of CASES)ok(HOLD.has(num)?!r1452(z,mob(nid,nm,o)):r1452(z,mob(nid,nm,o))===num,`① ${z} ${nid} '${nm}' → R1452 ${num} 아님(${JSON.stringify(ent(z,mob(nid,nm,o))?.name)})`);
 {const g=r1452('samong',mob('x','폭격기억 사이보그 사냥개',{id:'sm103:폭격기억 사이보그 사냥개'}));ok(HOLD.has('20')?!g:g==='20',`사몽 폭격기억 사냥개 → R1452 20 ${HOLD.has('20')?'HOLD 인데 받음':'아님'}(${g})`);}
 // ② 다른 몹은 받지 않는다(같은 엔진 id·비슷한 이름)
@@ -93,6 +93,6 @@ for(const [num,k] of Object.entries(KEYS)){const E=T[k];if(HOLD.has(num)){ok(!E,
  for(const [s,c] of Object.entries(NEED)){const S=E.sheets[s];ok(S&&S.n===c&&S.feet.length===c&&S.feet.every(v=>Math.abs(v-488)<=18),`③ ${num} ${s} 시트 칸·발 줄`);
   ok(S&&/^assets\/r1452\//.test(S.path)&&!/guard|halo|aura|shield|veil|cloak|ring|shadow/i.test(S.path)&&fs.existsSync(path.join(R,'runtime-text',S.path)),`③ ${num} ${s} 자산 ${S&&S.path}`);}}
 //  ④ r2 판: QA 가 r1(main)보다 낫다고 고른 번호는 표에 rev 'r2' 가 붙는다(R2 는 QA 결과에 따라 바뀐다)
-const R2=new Set(['02','06','15','17','20']);
+const R2=new Set(['02','06','15','17','20','23']);
 for(const num of R2){const k=KEYS[num];const E=T[k];ok(E&&E.rev==='r2',`④ ${num} ${k} 가 r2 판이 아님(${E&&E.rev})`);}
 console.log(fail?'FAIL':'PASS','R1452 첫 묶음 전용 2D 그림 표',n,'ok',fail,'fail');process.exit(fail?1:0);

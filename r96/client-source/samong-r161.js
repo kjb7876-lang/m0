@@ -113,7 +113,9 @@ function drawPuppet(e,im,key){const dead=e.hp<=0||e.spawnState==='dead',age=T()-
  ctx.save();try{ctx.globalAlpha*=dead?(ash?Math.max(0,Math.min(1,(.8-age)/.15)):Math.max(0,1-age/.8)):1;const big=major(e)&&!e.samongMidR162;/* R181: drop-shadow 필터는 3D 그리기(Three.js 기록기)가 받지 않아 큰 꼭두각시(앞장 보스·대면 보스)가 나오면 'Three.js 실행 실패'로 화면이 꺼졌다(불탄 거리·북부 방어선)
      → 지원되는 필터(밝기·대비·채도)만 쓰고, 붉은 기운은 발밑 R106 glow 조각으로 따로 그린다 */
   if(big&&!(e.flash>0)){const S=window.__STORYWORLD_FX_SPRITES_R106__;if(S?.on?.())S.draw('glow',{a:[120,0,18],b:[200,20,40]},q.x+ox,q.y-lift+oy-CH*k*.35,CW*k*1.15,CH*k*.9,{alpha:.55,blend:'source-over'});}
-  ctx.filter=e.flash>0?'brightness(1.8) saturate(.5)':big?'saturate(.75) contrast(1.18) brightness(.82)':'saturate(.92) contrast(1.05)';
+  /* R1464: Dots 칠한 시트로 그리는 사몽 보스(상대 초인)는 큰 꼭두각시용 어둡게(.82)를 받지 않는다 — 갈색 바닥에 실루엣이 묻힘(QA 12-10 8.64) */
+  let f1464=null;try{f1464=window.__STORYWORLD_SAMONG_BOSS_OWN_R1464__?.filterFor?.(e)||null;}catch(_){}
+  ctx.filter=e.flash>0?'brightness(1.8) saturate(.5)':f1464||(big?'saturate(.75) contrast(1.18) brightness(.82)':'saturate(.92) contrast(1.05)');
   ctx.translate(q.x+ox,q.y-lift+oy);if(lean)ctx.rotate(lean*m.face);const kb=(big&&!(e.defScale>1.2)?k*1.25:k)*g.s;ctx.scale(m.face*kb,kb);ctx.drawImage(sheet,sx0,sy0,g.cw,g.ch,-g.px,-g.py,g.cw,g.ch);}finally{ctx.restore();}
  /* R1206: 죽음 연출(R462)이 가려진 엔진 몸(다른 몹 그림) 대신 이 꼭두각시 칸을 쓰게 남긴다(걷기 시트 경로 — 구운 그림은 같은 경로로 나옴) */if(!dead)try{const kb=(big0(e)&&!(e.defScale>1.2)?k*1.25:k)*g.s;e.r1206Look={path:key,frame:{assetFrame:{sourceRect:[sx0,sy0,g.cw,g.ch],pivot:[g.px,g.py],visibleHeight:BODY}},flip:m.face<0,h:BODY*kb};}catch(_){}
  stats.puppetDraws++;}
