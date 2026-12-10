@@ -596,6 +596,8 @@ jobs:
         run: node r96/qa/r1358/r1358-cpu-check.cjs
       - name: R1465 모든 보스 고유 프레임 스킬 위주·다양한 패턴 CPU check
         run: node r96/qa/r1465/r1465-cpu-check.cjs
+      - name: R1468 재해 13종·압도 연출 CPU check
+        run: node r96/qa/r1468/r1468-cpu-check.cjs
       - name: R1383 뿌리의 문지기 촉수 → 갈색 뿌리 속박 시트 CPU check
         run: node r96/qa/r1383/r1383-cpu-check.cjs
       - name: R1361 탐식 프라이팬 착지 Dots 먹 튐 CPU check

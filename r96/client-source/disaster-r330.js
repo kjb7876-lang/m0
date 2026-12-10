@@ -14,7 +14,7 @@
 //  · 끄기: localStorage['storyworld.r330.disaster']='0'.
 (()=>{'use strict';
 if(window.__STORYWORLD_DISASTER_R330__)return;
-const REV='R330-disaster-4',KEY='storyworld.r330.disaster';
+const REV='R330-disaster-5',KEY='storyworld.r330.disaster';
 let on=true;try{on=localStorage.getItem(KEY)!=='0';}catch(_){}
 const stats={casts:0,byKind:{},hazards:0,draws:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.message||e).slice(0,200);};
 const T=()=>typeof time==='number'?time:0,TAU=Math.PI*2;
@@ -31,8 +31,11 @@ const C=(a,b)=>({a,b});
 const P={blood:C([100,27,37],[209,40,53]),ink:C([11,13,14],[100,27,37]),ember:C([100,27,37],[255,120,60]),ash:C([40,40,42],[104,108,108]),
  rot:C([82,64,45],[146,155,48]),mustard:C([82,64,45],[166,154,66]),frost:C([40,60,70],[188,200,205]),sick:C([30,60,58],[86,139,132]),
  rad:C([40,70,30],[160,210,70]),ashL:C([74,72,74],[176,172,170]),rotL:C([96,88,40],[206,198,92]),waterL:C([24,56,62],[150,206,196]),water:C([10,24,30],[86,139,132]),wisp:C([67,52,71],[188,169,159]),bruise:C([40,30,50],[84,64,94])};
-const KINDS=['volcano','tornado','blizzard','poison','bomb','flood','wisp','nuke'];
-const NAME={volcano:'화산',tornado:'회오리',blizzard:'눈보라',poison:'생화학 독안개',bomb:'폭탄 폭발',flood:'홍수',wisp:'도깨비불 행렬',nuke:'핵폭발 · 방사능 오염'};
+const KINDS=['volcano','tornado','blizzard','poison','bomb','flood','wisp','nuke','quake','storm','bloodrain','eclipse','rockfall'];/* R1468: 새 재해 5종 */
+const NAME={volcano:'화산',tornado:'회오리',blizzard:'눈보라',poison:'생화학 독안개',bomb:'폭탄 폭발',flood:'홍수',wisp:'도깨비불 행렬',nuke:'핵폭발 · 방사능 오염',quake:'지진 균열',storm:'번개 폭풍',bloodrain:'피의 비',eclipse:'일식',rockfall:'낙석'};
+/* R1468: 보스마다 자기 재해 ↔ 짝 재해를 번갈아(같은 재해 연달아 없음). 보스별 표(R1465 disasterKinds)가 짝을 정하면 그것이 먼저 */
+const SECOND={volcano:'quake',tornado:'storm',blizzard:'rockfall',poison:'bloodrain',bomb:'rockfall',flood:'storm',wisp:'eclipse',nuke:'eclipse',quake:'volcano',storm:'tornado',bloodrain:'poison',eclipse:'wisp',rockfall:'bomb'};
+let surge=true;try{surge=localStorage.getItem('storyworld.r1468.surge')!=='0';}catch(_){}
 const BYNAME=[[/화염|불꽃|불의|용암|지옥|발록|화로|재의|잿|태양/,'volcano'],[/바람|폭풍|하늘|천사|날개|깃털|까마귀/,'tornado'],[/얼음|눈의|서리|겨울|빙/,'blizzard'],
  [/독|역병|병동|약|부패|시체|환자|중독|수술|의사|간호/,'poison'],[/폭탄|화약|기계|군|무기|공장|전기|코어|관리자/,'bomb'],[/물|바다|익사|비의|홍수|늪|파도|해/,'flood'],
  [/기억|꿈|인형|귀신|유령|무당|그림자|거울|아이|어머니|사몽/,'wisp']];
@@ -49,7 +52,8 @@ function kindOf(e){if(e.r330Kind)return e.r330Kind;/* R1346: 보스별 표의 �
 function easy(){try{const d=String(room?.difficultyR63||'');return/easy|이지|쉬움/i.test(d);}catch(_){return false;}}
 function dmgBase(e){const d=Number(e.damage)||20;return Math.max(4,d)*(easy()?.6:1)*(isBoss(e)?1:.7);}
 let uidN=0;
-function hz(e,x,y,radius,warning,life,damage,extra){try{if(typeof hazards==='undefined'||!Array.isArray(hazards))return null;
+const BUMP={magma:2.2,bomb:2.6,nuke:3.6,quake:3,rockfall:2.4,storm:1.8,eclipse:3.4,flood:1.4,ice:1.2};
+function hz(e,x,y,radius,warning,life,damage,extra){if(surge&&damage>0&&BUMP[extra?.kind])later(T()+warning,()=>bump(BUMP[extra.kind]));try{if(typeof hazards==='undefined'||!Array.isArray(hazards))return null;
  const h={id:typeof uid!=='undefined'?++uid:'r330:'+(++uidN),type:'r330-'+(extra?.kind||'hit'),owner:e.id,x,y,radius,age:0,warning,life,asset:null,damage,lastHit:-99,r330:true,...(extra||{})};
  hazards.push(h);stats.hazards++;return h;}catch(err){fail(err);return null;}}
 const fx=[];const SENT={type:'r330-fx',x:0,y:0,age:0,life:Infinity};
@@ -64,7 +68,7 @@ const SIGIL=1.0;
 // ---- 지역에 남는 재해(불길·서리·독안개·물웅덩이·방사능)와 상태이상 ---------------------------------------------------
 //  사용자 2026-11-05 "불길 등 상호작용이 지역에 몇 초간 지속되도록, 거기 맞는 상태이상도". 영웅이 그 자리에 들어가면 상태이상이 붙고(나와도 남은 시간 동안 지속),
 //  화상·중독·피폭은 시간당 피해, 빙결·젖음은 이동 감속. 공명 방어(guard)·무적은 R51 규칙대로 피해를 막는다(hurt 를 거침).
-const ST={burn:{name:'화상',dur:3,tickEvery:.5,dmg:.06,pal:P.ember},poison:{name:'중독',dur:4,tickEvery:.6,dmg:.05,pal:P.rotL||P.rot},rad:{name:'방사능 피폭',dur:5,tickEvery:.7,dmg:.045,pal:P.rad},
+const ST={burn:{name:'화상',dur:3,tickEvery:.5,dmg:.06,pal:P.ember},poison:{name:'중독',dur:4,tickEvery:.6,dmg:.05,pal:P.rotL||P.rot},rad:{name:'방사능 피폭',dur:5,tickEvery:.7,dmg:.045,pal:P.rad},bleed:{name:'출혈',dur:4,tickEvery:.5,dmg:.04,pal:P.blood},
  chill:{name:'빙결',dur:2.5,slow:.62,pal:P.frost},wet:{name:'젖음',dur:3,slow:.8,pal:P.water}};
 const zones=[],statusOf=new WeakMap(),zoneFx=new WeakMap();let tickSerial=0;
 function stOf(a){let s=statusOf.get(a);if(!s){s={};statusOf.set(a,s);}return s;}
@@ -98,22 +102,54 @@ const GO={
    later(d,()=>{const x=tg.x,y=tg.y;const f=fx.includes(wf)?wf:null;if(f){f.tx=x;f.ty=y;}const h2=hz(e,x,y,.85,.7,1,D*.3,{kind:'wisp'});push({k:'mark',x,y,t0:T(),warn:.7,R:.85,pal:P.blood,h:h2});});}},
  nuke(e,t,D){const x=TGT.x,y=TGT.y,w=2.6;const f=push({k:'nuke',x,y,t0:t,warn:w,R:4,pal:P.blood,seed:rnd()*6});
    later(t,()=>{f.h=hz(e,x,y,4,w,w+.35,D*1.6,{kind:'nuke'});rf.h=hz(e,x,y,3.4,w+.4,w+7.4,D*.12,{kind:'radiation'});});
-   const rf=push({k:'rad',x,y,t0:t+w+.3,life:7,R:3.4,pal:P.rad,seed:rnd()*6});zone(null,x,y,3.4,t+w+.3,7,D,'rad');}
+   const rf=push({k:'rad',x,y,t0:t+w+.3,life:7,R:3.4,pal:P.rad,seed:rnd()*6});zone(null,x,y,3.4,t+w+.3,7,D,'rad');},
+ /* R1468 새 재해 — 그림은 R106 칠한 조각 합성(임시), 정식 프레임 시트는 Dots SW-R1468 요청 */
+ quake(e,t,D){const dx=TGT.x-e.x,dy=TGT.y-e.y,a0=Math.atan2(dy,dx);for(let l=0;l<3;l++){const a=a0+(l-1)*.45,ux=Math.cos(a),uy=Math.sin(a);
+   for(let i=0;i<6;i++){const s=1+i,x=e.x+ux*s,y=e.y+uy*s,d=t+i*.14+l*.05;try{if(typeof blocked==='function'&&blocked(x,y,.3,room))break;}catch(_){}
+    const f=push({k:'fissure',x,y,ang:a,t0:d,warn:.5,R:.75,pal:P.ember,seed:rnd()*6});later(d,()=>{f.h=hz(e,x,y,.75,.5,.85,D*.42,{kind:'quake'});});}}},
+ storm(e,t,D){const cx=TGT.x,cy=TGT.y;push({k:'stormcloud',x:cx,y:cy,t0:t,life:4.4,R:3.2,pal:P.bruise});
+   for(let i=0;i<9;i++){const p=i===0?{x:cx,y:cy}:near(cx,cy,3.2),d=t+.3+i*.32;const f=push({k:'bolt',x:p.x,y:p.y,t0:d,warn:.7,R:.75,pal:P.bruise,seed:rnd()*6});later(d,()=>{f.h=hz(e,p.x,p.y,.75,.7,.95,D*.38,{kind:'storm'});});}},
+ bloodrain(e,t,D){const x=TGT.x,y=TGT.y;push({k:'bloodcloud',x,y,t0:t,life:5.6,R:3.2,pal:P.blood,seed:rnd()*6});zone(null,x,y,3.2,t+.8,4.6,D,'bleed');
+   for(let i=0;i<12;i++){const p=near(x,y,3.2),d=t+.4+i*.35;const f=push({k:'drop',x:p.x,y:p.y,t0:d,warn:.55,R:.55,pal:P.blood,seed:rnd()*6});later(d,()=>{f.h=hz(e,p.x,p.y,.55,.55,.8,D*.22,{kind:'bloodrain'});});}},
+ eclipse(e,t,D){const x=TGT.x,y=TGT.y,w=2.4;const f=push({k:'eclipse',x,y,t0:t,warn:w,R:2.2,pal:P.bruise,seed:rnd()*6});later(t,()=>{f.h=hz(e,x,y,2.2,w,w+.4,D*1.1,{kind:'eclipse'});});},
+ rockfall(e,t,D){for(let i=0;i<8;i++){const p=i===0?{x:TGT.x,y:TGT.y}:near(TGT.x,TGT.y,2.8),d=t+i*.24;const f=push({k:'boulder',x:p.x,y:p.y,t0:d,warn:.9,R:.9,pal:P.ashL,seed:rnd()*6});
+   later(d,()=>{f.h=hz(e,p.x,p.y,.9,.9,1.2,D*.5,{kind:'rockfall'});});push({k:'rubble',x:p.x,y:p.y,t0:d+.9,life:2.4,R:.9,pal:P.ash,seed:rnd()*6});}}
 };
 const queue=[];function later(at,fn){queue.push({at,fn,src:CUR});}
-function cast(e){const k=kindOf(e),t=T(),D=dmgBase(e);stats.casts++;stats.byKind[k]=(stats.byKind[k]||0)+1;
+/* R1468: 짝 재해 — 보스별 표가 먼저, 없으면 자기 종류의 짝 */
+function secondOf(e){try{const l=window.__STORYWORLD_BOSS_SKILL_MIX_R1465__?.disasterKinds?.(e);if(Array.isArray(l)&&GO[l[1]]&&l[1]!==kindOf(e))return l[1];}catch(_){}return SECOND[kindOf(e)]||null;}
+function pick(e){const k=kindOf(e);if(!surge)return k;const n=e.r1468N=(e.r1468N||0)+1;const s2=secondOf(e);return n%2===0&&s2&&GO[s2]?s2:k;}
+const LONG={nuke:5.5,eclipse:4.6,storm:4.6,bloodrain:5,quake:3.4,rockfall:3.6};
+function cast(e,force){const k=force&&GO[force]?force:pick(e),t=T(),D=dmgBase(e);stats.casts++;stats.byKind[k]=(stats.byKind[k]||0)+1;
  CUR={e,room};TGT=aimFor(e);try{push({k:'sigil',e,t0:t,life:SIGIL+.35,kind:k,sc:isBoss(e)?1.3:1});
- try{GO[k](e,t+SIGIL,D);}catch(err){fail(err);}}finally{CUR=null;}
+ try{GO[k](e,t+SIGIL,D);}catch(err){fail(err);}
+ /* R1468 광폭: 체력 절반 아래 본보스는 1.8초 뒤 두 번째 파도(피해 절반) */
+ if(surge&&isBoss(e)&&Number(e.maxHp)>0&&e.hp/e.maxHp<.5){stats.surges=(stats.surges||0)+1;later(t+SIGIL+1.8,()=>{if(!(e.hp>0))return;const was=TGT;TGT=aimFor(e);try{GO[k](e,T(),D*.5);}catch(err){fail(err);}finally{TGT=was;}});}}finally{CUR=null;}
+ if(surge){omen(e,k,t,t+SIGIL+(LONG[k]||3)+(isBoss(e)&&e.hp/e.maxHp<.5?1.8:0));banner(k,e);}
  try{if(typeof toast==='function'&&(stats.byKind[k]<=2))toast('재해 · '+NAME[k]+' — '+(e.name||'보스'),2.2);}catch(_){}}
+/* ---- R1468 압도 연출: 하늘 어둠(가장자리 ≤0.35, 일식 0.42, 가운데=영웅 자리는 가장자리의 1/4), 화면 흔들림(움직임 줄이기면 없음), 큰 재해 글자 ---- */
+const omens=[];let dimEl=null,banEl=null,banUntil=0;
+const reduceMotion=()=>{try{return!!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;}catch(_){return false;}};
+function bump(v){if(!surge||reduceMotion())return;try{if(typeof shake==='number')shake=Math.max(shake,v);stats.bumps=(stats.bumps||0)+1;}catch(_){}}
+function omen(e,k,t0,t1){omens.push({e,k,t0,t1,peak:k==='eclipse'?.42:.3});if(omens.length>6)omens.shift();}
+function omenNow(){const t=T();let edge=0;for(let i=omens.length-1;i>=0;i--){const o=omens[i];if(t>o.t1+.8||o.e&&!(o.e.hp>0)&&t>o.t0+.3){omens.splice(i,1);continue;}if(t<o.t0)continue;const r=Math.max(0,Math.min(1,(t-o.t0)/.6,(o.t1+.8-t)/.8));edge=Math.max(edge,o.peak*r);}return{edge:+edge.toFixed(3),center:+(edge*.25).toFixed(3)};}
+function layer(){try{if(typeof document==='undefined'||!document?.createElement)return null;const host=document.getElementById?.('stage')||document.body;if(!host)return null;
+ if(!dimEl){dimEl=document.createElement('div');dimEl.className='r1468-sky';Object.assign(dimEl.style,{position:'absolute',left:'0',top:'0',right:'0',bottom:'0',pointerEvents:'none',zIndex:'4',opacity:'0',transition:'none',
+  background:'radial-gradient(ellipse at 50% 55%, rgba(14,4,8,.25) 0%, rgba(14,4,8,.25) 22%, rgba(14,4,8,1) 100%)'});host.appendChild(dimEl);}
+ if(!banEl){banEl=document.createElement('div');banEl.className='r1468-banner';Object.assign(banEl.style,{position:'absolute',left:'0',right:'0',top:'16%',textAlign:'center',pointerEvents:'none',zIndex:'6',opacity:'0',
+  font:'700 34px "Nanum Myeongjo","Noto Serif KR",serif',letterSpacing:'.32em',color:'rgb(214,198,172)',textShadow:'0 0 18px rgba(209,40,53,.85), 0 2px 0 rgba(11,13,14,.9)'});host.appendChild(banEl);}
+ return host;}catch(err){fail(err);return null;}}
+function banner(k,e){if(!layer()||!banEl)return;banEl.textContent='재해 · '+NAME[k];banEl.style.opacity='1';banUntil=T()+1.8;stats.banners=(stats.banners||0)+1;}
+function paintOmen(){const o=omenNow();if(dimEl)dimEl.style.opacity=String(o.edge);if(banEl&&banEl.style.opacity!=='0'){const left=banUntil-T();banEl.style.opacity=left<=0?'0':String(+Math.min(1,left/.5).toFixed(3));}return o;}
 const stale=src=>!!src&&(src.room!==room||!(src.e&&src.e.hp>0));
-function purge(all){const t=T();if(all){queue.length=0;fx.length=0;zones.length=0;disarm();return;}
+function purge(all){const t=T();if(all){queue.length=0;fx.length=0;zones.length=0;omens.length=0;try{paintOmen();}catch(_){}disarm();return;}
  for(let i=queue.length-1;i>=0;i--)if(stale(queue[i].src)){queue.splice(i,1);stats.cancelled=(stats.cancelled||0)+1;}
  for(let i=fx.length-1;i>=0;i--){const f=fx[i];if(f.src&&f.src.room!==room||stale(f.src)&&(f.launch??f.t0)>t)fx.splice(i,1);}
  for(let i=zones.length-1;i>=0;i--){const z=zones[i];if(z.src&&z.src.room!==room||stale(z.src)&&z.start>t){zones.splice(i,1);try{if(z.h&&typeof hazards!=='undefined'){const k=hazards.indexOf(z.h);if(k>=0)hazards.splice(k,1);}}catch(_){}}}}
 /* 협동: 호스트가 쓰러져도 살아 있는 동료가 있으면 계속 돈다(R62 는 살아남은 동료로 세계를 진행 — Codex 리뷰) */
 function live(){return typeof started!=='undefined'&&started&&typeof player==='object'&&player&&heroes().some(a=>a&&a.hp>0)&&typeof room==='object'&&room&&Array.isArray(room.enemies);}
 const guardWas=new WeakMap();
-function tickAll(dt){if(!live()){for(const a of heroes())statusOf.delete(a);return;}const t=T();purge(false);
+function tickAll(dt){try{paintOmen();}catch(err){fail(err);}if(!live()){for(const a of heroes())statusOf.delete(a);return;}const t=T();purge(false);
  /* 엔진 effects 개수 제한으로 그리기 표지(SENT)가 밀려나도, 재해 그림이 남아 있으면 매 틱 다시 건다 — Codex 리뷰 */if(fx.length)arm();
  /* 공명방어가 새로 켜진 영웅마다 재해 상태이상 정화(협동 원격 영웅은 R62 가 붙잡아 둔 guardStart 를 직접 불러 감싸기를 지나치므로 상태 변화로 본다 — Codex 리뷰) */try{const pr=window.__STORYWORLD_COMBAT_R137__?.prefs?.();if(!pr||pr.guardCleanse!==false)for(const a of heroes()){const g=!!a.guard;if(g&&!guardWas.get(a))clearStatus(a);guardWas.set(a,g);}}catch(err){fail(err);}
  if(guest()){for(let i=fx.length-1;i>=0;i--){const f=fx[i];if(t>(f.launch??f.t0)+(f.life??((f.warn||0)+1.2))+.2)fx.splice(i,1);}if(!fx.length)disarm();return;}/* 손님: 시전·판정 없음 */
@@ -136,7 +172,7 @@ function px(x,y){const a=project(x,y),b=project(x+1,y),c=project(x,y+1);return M
 function drawAll(){const S0=SPR();if(!S0||typeof project!=='function')return;/* 재해는 영웅 자리에 떨어지므로 R106 의 '영웅 근처 흐리게'를 끈다 */const S={draw:(n,F,x,y,w,hh,o={})=>S0.draw(n,F,x,y,w,hh,{overHero:true,...o})};const t=T(),h=H();stats.draws++;
  for(const f of fx){const el=t-f.t0;if(el<0)continue;const q=project(f.x??f.e?.x??0,f.y??f.e?.y??0);
   const Rv=f.h&&Number.isFinite(f.h.radius)&&f.h.radius>0?f.h.radius:f.R;/* R205 광폭화가 위험지대 반지름을 키우면 그림도 따라간다(Codex 리뷰) */
-  const sc=(fn)=>{if(typeof ctx.scope==='function')ctx.scope({id:'r330:'+f.k+':'+f.t0,kind:'effect',x:f.x??0,y:f.y??0},fn);else fn();};
+  const sc=(fn)=>{if(typeof ctx.scope==='function')ctx.scope({id:'r330:hazard:'+f.k+':'+f.t0,kind:'effect',x:f.x??0,y:f.y??0},fn);else fn();};
   sc(()=>{switch(f.k){
   case'sigil':{const e=f.e,g=project(e.x,e.y),v=Math.min(1,el/SIGIL),out=el>SIGIL?Math.max(0,1-(el-SIGIL)/.35):1,R=h*(.38+.26*(1-(1-v)**3))*f.sc,y=g.y-h*1.75*f.sc;
    S.draw('glow',P.blood,g.x,y,R*1.6,R*1.6,{alpha:.4*out,overHero:true});S.draw('rune',P.ink,g.x,y,R*2.12,R*2.12,{angle:t*1.3,alpha:out,blend:'source-over',overHero:true});
@@ -183,6 +219,26 @@ function drawAll(){const S0=SPR();if(!S0||typeof project!=='function')return;/* 
    else{const v=el-f.warn;if(v<3.2){const u=Math.min(1,v/.6),o=Math.max(0,1-v/3.2);S.draw('pillar',P.ember,q.x,q.y,w*.7*u,h*3.4*u,{alpha:.8*o,overHero:true});S.draw('glow',P.ember,q.x,q.y-h*3.4*u,w*1.8*u,w*1.1*u,{alpha:.85*o,overHero:true});S.draw('orb',P.ember,q.x,q.y-h*3.4*u,w*1.1*u,w*.6*u,{alpha:.7*o,overHero:true});S.draw('ring',P.ember,q.x,q.y,w*2*(.3+1.7*Math.min(1,v/1.2)),w*(.3+1.7*Math.min(1,v/1.2)),{alpha:.9*Math.max(0,1-v/1.2)});S.draw('flare',C([255,220,180],[255,255,240]),q.x,q.y-h*.5,w*3*u,w*3*u,{alpha:o*(v<.4?1:.6),overHero:true});
      S.draw('smoke',P.ember,q.x,q.y-h*(1+2.2*u),w*1.4*u,h*2.4*u,{alpha:.75*o,blend:'source-over',overHero:true});S.draw('smoke',P.ashL,q.x,q.y-h*(2.8+1.6*u),w*2.4*u,w*1.2*u,{alpha:.85*o,blend:'source-over',overHero:true});S.draw('glow',P.ember,q.x,q.y-h*(2.4+1.4*u),w*2*u,w*1.2*u,{alpha:.5*o,overHero:true});/* 버섯구름 */
      S.draw('ring',P.ember,q.x,q.y,w*2.6*u,w*1.3*u,{alpha:.8*o});S.draw('crack',P.ink,q.x,q.y,w*2,w,{squash:.5,alpha:.9*o,blend:'source-over'});}}break;}
+  /* ---- R1468 새 재해 그림(R106 칠한 조각 합성 임시본, Dots SW-R1468 시트 오면 교체) ---- */
+  case'fissure':{const w=Rv*px(f.x,f.y),ca=f.ang+Math.PI/2;if(el<f.warn){const u=el/f.warn;ground(S,P.blood,q,w*.8,.35+.65*u,f.seed);S.draw('crack',P.ink,q.x,q.y,w*1.4*u,w*.5,{angle:f.ang,alpha:.5+.4*u,blend:'source-over'});S.draw('spark',P.ashL,q.x,q.y-h*.1,w*.8,h*.05,{angle:ca,alpha:.6*u});}
+   else{const v=el-f.warn;if(v<1.4){const u=Math.min(1,v/.25),o=Math.max(0,1-v/1.4);S.draw('crack',P.ink,q.x,q.y,w*3,w*1.1,{angle:f.ang,alpha:.95*o,blend:'source-over'});S.draw('glow',P.ember,q.x,q.y,w*3,w*.9,{angle:f.ang,alpha:.9*o});S.draw('flame',P.ember,q.x,q.y-h*.2,w*.9,h*(.7+.4*u)*o,{alpha:.85*o});
+     for(let i=0;i<3;i++){const sx=q.x+Math.cos(f.ang)*w*(i-1)*.7,sy=q.y+Math.sin(f.ang)*w*(i-1)*.35;S.draw('spike',P.ashL,sx,sy-h*.5*u,w*.6,h*(.9+.4*((i*7)%3)/2)*u,{alpha:.9*o,blend:'source-over',overHero:true});}
+     S.draw('smoke',P.ash,q.x,q.y-h*(.3+.5*u),w*1.8,w*1.1,{alpha:.6*o,blend:'source-over'});if(v<.35)S.draw('flare',P.ember,q.x,q.y-h*.2,w*1.6,w*1.6,{alpha:1-v/.35});}}break;}
+  case'stormcloud':{if(el>f.life)break;const w=Rv*px(f.x,f.y),a=Math.min(1,el/.5,(f.life-el)/.7),fl=(Math.sin(el*23)>.86)?1:0;
+   S.draw('smoke',P.ink,q.x,q.y-h*3,w*2.8,w*1.1,{alpha:.75*a,blend:'source-over',overHero:true});S.draw('smoke',P.bruise,q.x+w*.5,q.y-h*3.15,w*2.2,w*.9,{alpha:.65*a,blend:'source-over',overHero:true});S.draw('smoke',P.ash,q.x-w*.6,q.y-h*2.85,w*1.9,w*.8,{alpha:.55*a,blend:'source-over',overHero:true});
+   S.draw('glow',P.bruise,q.x,q.y-h*3,w*3,w*1.2,{alpha:(.35+.45*fl)*a,overHero:true});S.draw('glow',P.bruise,q.x,q.y,w*2.4,w*1.2,{alpha:.22*a});for(let i=0;i<14;i++){const sx=q.x+(((i*53+Math.floor(el*11))%19)/19-.5)*w*2.6,sy=q.y-h*2.7+((el*h*5+i*h*.41)%(h*2.8));S.draw('line',P.ashL,sx,sy,h*.03,h*.3,{angle:.22,alpha:.55*a});}break;}
+  case'bolt':{const w=Rv*px(f.x,f.y),BL=C([120,110,160],[235,230,255]);if(el<f.warn){const u=el/f.warn;ground(S,P.blood,q,w,.4+.6*u,f.seed);S.draw('spark',BL,q.x,q.y-h*3,h*.5*u,h*.12,{angle:f.seed,alpha:.8*u,overHero:true});S.draw('glow',P.bruise,q.x,q.y-h*3,h*.8,h*.5,{alpha:.5*u,overHero:true});}
+   else{const v=el-f.warn;if(v<.9){const o=1-v/.9;S.draw('glow',BL,q.x,q.y-h*1.5,w*1.6,h*3.2,{alpha:.55*o,overHero:true});S.draw('bolt',BL,q.x,q.y-h*1.55,w*1.5,h*3.2,{alpha:o,overHero:true});S.draw('bolt',P.bruise,q.x+w*.15,q.y-h*1.5,w*.8,h*3,{alpha:.6*o,angle:.08,overHero:true});
+     S.draw('flare',BL,q.x,q.y-h*.2,w*2.4*(.5+v),w*2.4*(.5+v),{alpha:o,overHero:true});S.draw('crack',P.ink,q.x,q.y,w*1.8,w*.9,{squash:.5,alpha:.85*o,blend:'source-over',angle:f.seed});for(let i=0;i<4;i++){const a2=f.seed+i*1.6;S.draw('spark',BL,q.x+Math.cos(a2)*w*.8,q.y-h*.2+Math.sin(a2)*w*.4,h*.22,h*.05,{angle:a2,alpha:o});}}}break;}
+  case'bloodcloud':{if(el>f.life)break;const w=Rv*px(f.x,f.y),a=Math.min(1,el/.6,(f.life-el)/.8);S.draw('smoke',P.blood,q.x,q.y-h*3,w*2.6,w*1,{alpha:.7*a,blend:'source-over',overHero:true});S.draw('smoke',P.ink,q.x+w*.4,q.y-h*3.2,w*2,w*.8,{alpha:.6*a,blend:'source-over',overHero:true});
+   S.draw('glow',P.blood,q.x,q.y,w*2.3,w*1.15,{alpha:.3*a});for(let i=0;i<16;i++){const sx=q.x+(((i*61+Math.floor(el*9))%23)/23-.5)*w*2.3,sy=q.y-h*2.8+((el*h*4+i*h*.37)%(h*2.9));S.draw('line',P.blood,sx,sy,h*.04,h*.26,{angle:.12,alpha:.75*a});}break;}
+  case'drop':{const w=Rv*px(f.x,f.y);if(el<f.warn){ground(S,P.blood,q,w,.35+.65*el/f.warn,f.seed);}else{const v=el-f.warn;if(v<.6){const u=v/.6;S.draw('ring',P.blood,q.x,q.y,w*2*(.4+u),w*(.4+u),{alpha:.85*(1-u)});S.draw('spark',P.blood,q.x,q.y-h*.25*(1-u),w*1.2,h*.08,{alpha:1-u});S.draw('glow',P.blood,q.x,q.y,w*1.6,w*.8,{alpha:.5*(1-u)});}}break;}
+  case'eclipse':{const w=Rv*px(f.x,f.y);if(el<f.warn){const u=el/f.warn,sy=q.y-h*3.4;ground(S,P.blood,q,w,.4+.6*u,el*.4);S.draw('halo',P.blood,q.x,sy,h*(1.6+.6*u),h*(1.6+.6*u),{alpha:.55+.35*u,overHero:true});S.draw('orb',P.ink,q.x,sy,h*1.25,h*1.25,{alpha:1,blend:'source-over',overHero:true});
+    for(let i=0;i<8;i++){const a2=el*2.6+i*TAU/8,r=w*(1.5-1.35*u*u);S.draw('glow',P.blood,q.x+Math.cos(a2)*r,q.y+Math.sin(a2)*r*.5-h*.4,h*.55,h*.55,{alpha:.6,overHero:true});S.draw('orb',P.bruise,q.x+Math.cos(a2)*r,q.y+Math.sin(a2)*r*.5-h*.4,h*.26,h*.26,{alpha:.95,blend:'source-over',overHero:true});}}
+   else{const v=el-f.warn;if(v<1.4){const u=Math.min(1,v/.5),o=Math.max(0,1-v/1.4);S.draw('ring',P.blood,q.x,q.y,w*2.6*u,w*1.3*u,{alpha:.9*o});S.draw('flare',C([60,40,70],[200,170,210]),q.x,q.y-h*.4,w*2.6*u,w*2.6*u,{alpha:o,overHero:true});S.draw('smoke',P.ink,q.x,q.y-h*(.5+.8*u),w*2.2*u,w*1.4*u,{alpha:.8*o,blend:'source-over'});S.draw('crack',P.ink,q.x,q.y,w*2.2,w*1.1,{squash:.5,alpha:.9*o,blend:'source-over'});}}break;}
+  case'boulder':{const w=Rv*px(f.x,f.y);if(el<f.warn){const u=el/f.warn;ground(S,P.blood,q,w,.35+.65*u,f.seed);S.draw('glow',P.ink,q.x,q.y,w*1.6*u,w*.8*u,{alpha:.55*u,blend:'source-over'});const y=q.y-h*(5.5-5.5*u*u);S.draw('orb',P.ink,q.x,y-h*.2,h*.7,h*.62,{alpha:1,blend:'source-over',overHero:true});S.draw('shard',P.ashL,q.x+h*.1,y-h*.3,h*.42,h*.5,{angle:f.seed,alpha:.95,blend:'source-over',overHero:true});S.draw('smoke',P.ash,q.x,y-h*.9,h*.6,h*.9,{alpha:.45,blend:'source-over'});}
+   else{const v=el-f.warn;if(v<.9){const u=Math.min(1,v/.3),o=1-v/.9;S.draw('smoke',P.ashL,q.x,q.y-h*(.3+.5*u),w*2.4*u,w*1.4*u,{alpha:.75*o,blend:'source-over'});for(let i=0;i<5;i++){const a2=f.seed+i*1.25;S.draw('shard',P.ashL,q.x+Math.cos(a2)*w*u,q.y-h*.3+Math.sin(a2)*w*u*.5-h*.4*Math.sin(u*Math.PI),h*.18,h*.22,{angle:a2,alpha:o,blend:'source-over'});}}}break;}
+  case'rubble':{if(el>f.life)break;const w=Rv*px(f.x,f.y),a=Math.min(1,el/.2,(f.life-el)/.6);S.draw('crack',P.ink,q.x,q.y,w*2,w,{squash:.5,alpha:.8*a,blend:'source-over',angle:f.seed});S.draw('shard',P.ash,q.x-w*.3,q.y-h*.1,h*.3,h*.26,{angle:f.seed,alpha:.9*a,blend:'source-over'});S.draw('shard',P.ashL,q.x+w*.25,q.y-h*.08,h*.24,h*.2,{angle:-f.seed,alpha:.85*a,blend:'source-over'});S.draw('smoke',P.ash,q.x,q.y-h*.3,w*1.4,w*.7,{alpha:.3*a,blend:'source-over'});break;}
   case'rad':{if(el>f.life)break;const w=Rv*px(f.x,f.y),a=Math.min(1,el/.6,(f.life-el)/1);S.draw('glow',P.rad,q.x,q.y,w*2,w,{alpha:.5*a});S.draw('ring',P.sick,q.x,q.y,w*2,w,{angle:t*.4,alpha:.55*a});
    for(let i=0;i<8;i++){const a2=f.seed+i*.8,r=w*(.2+.7*((i*53)%8)/8),yy=q.y+Math.sin(a2)*r*.5-((el*h*.6+i*h*.2)%(h*1.2));S.draw('spark',P.rad,q.x+Math.cos(a2)*r,yy,h*.12,h*.05,{angle:-Math.PI/2,alpha:.75*a});}break;}
   }});}
@@ -192,9 +248,10 @@ function drawAll(){const S0=SPR();if(!S0||typeof project!=='function')return;/* 
   else if(k==='poison')for(let i=0;i<3;i++)S.draw('orb',P.mustard,q.x+(i-1)*h*.2,q.y-h*(.4+((t*.8+i*.33)%1)*.9),h*.08,h*.08,{alpha:.85*a});
   else if(k==='rad')for(let i=0;i<4;i++)S.draw('spark',P.rad,q.x+(i-1.5)*h*.16,q.y-h*(.3+((t*1.1+i*.25)%1)*1),h*.12,h*.04,{angle:-Math.PI/2,alpha:.85*a});
   else if(k==='chill'){S.draw('glow',P.frost,q.x,q.y-h*.5,h*.8,h*1.1,{alpha:.4*a});S.draw('shard',P.frost,q.x+h*.18,q.y-h*.35,h*.12,h*.3,{alpha:.8*a});}
+  else if(k==='bleed')for(let i=0;i<3;i++)S.draw('orb',P.blood,q.x+(i-1)*h*.16,q.y-h*(.9-((t*1.2+i*.33)%1)*.8),h*.06,h*.1,{alpha:.85*a});
   else if(k==='wet')S.draw('orb',P.waterL,q.x+Math.sin(t*3)*h*.15,q.y-h*(.9-((t*1.5)%1)*.8),h*.06,h*.09,{alpha:.8*a});}}}}
 // 이 재해 그림(fx)과 이어지지 않은 위험지대(협동 손님이 스냅숏으로 받은 것 등): 예고는 바닥 핏빛 육망성, 터지는 동안은 종류별 빛.
-const ZPAL={burn:P.ember,chill:P.frost,wet:P.waterL,poison:P.rot,rad:P.rad};const BARE={magma:P.ember,ice:P.frost,poison:P.rot,bomb:P.ember,flood:P.waterL,wisp:P.wisp,nuke:P.ember,radiation:P.rad,tornado:P.ashL};
+const ZPAL={burn:P.ember,chill:P.frost,wet:P.waterL,poison:P.rot,rad:P.rad,bleed:P.blood};const BARE={magma:P.ember,ice:P.frost,poison:P.rot,bomb:P.ember,flood:P.waterL,wisp:P.wisp,nuke:P.ember,radiation:P.rad,tornado:P.ashL,quake:P.ember,storm:P.bruise,rockfall:P.ashL,eclipse:P.bruise,bloodrain:P.blood};
 function drawBare(h){const S0=SPR();if(!S0||typeof project!=='function')return;const q=project(h.x,h.y),w=(h.radius||1)*px(h.x,h.y),kind=String(h.kind||h.type||'').replace(/^r330-/,''),pal=BARE[kind]||P.blood;stats.bare=(stats.bare||0)+1;
  if(h.r330Zone){if(h.age<h.warning)return;const zp=ZPAL[h.st]||P.blood,v=Math.max(0,Math.min(1,(h.age-h.warning)/Math.max(.2,h.life-h.warning))),fl=.85+.15*Math.sin((h.age||0)*7);S0.draw('glow',zp,q.x,q.y,w*2.3,w*1.15,{alpha:.5*(1-v*.7)*fl,overHero:false});S0.draw('smoke',zp,q.x,q.y-w*.2,w*1.6,w*1.1,{alpha:.35*(1-v),overHero:false});return;}
  if(h.age<h.warning){const u=Math.max(0,Math.min(1,h.age/Math.max(.01,h.warning)));ground({draw:(n,F,x,y,ww,hh,o={})=>S0.draw(n,F,x,y,ww,hh,{overHero:true,...o})},P.blood,q,w,.45+.55*u,(h.age||0)*.6);}
@@ -218,7 +275,7 @@ function set(v){on=v!==false;try{localStorage.setItem(KEY,on?'1':'0');}catch(_){
 function clearStatus(a){const st=a&&statusOf.get(a);if(!st)return 0;const n=Object.keys(st).length;statusOf.delete(a);stats.cleansed=(stats.cleansed||0)+n;return n;}
 if(typeof guardStart==='function'){const gBase=guardStart;guardStart=function(...a){const was=typeof player!=='undefined'&&!!player?.guard,r=gBase.apply(this,a);try{const pr=window.__STORYWORLD_COMBAT_R137__?.prefs?.();if((!pr||pr.guardCleanse!==false)&&typeof player!=='undefined'&&player&&player.guard&&!was)clearStatus(player);}catch(err){fail(err);}return r;};}
 window.__STORYWORLD_DISASTER_R330__=Object.freeze({clearStatus,clockHook,revision:REV,installed,KINDS:KINDS.slice(),NAME:{...NAME},set,kindOf:e=>kindOf(e),
- cast:(e,k)=>{if(k&&GO[k])e.r330Kind=k;cast(e);},
+ cast:(e,k)=>{if(k&&GO[k]){cast(e,k);return;}cast(e);},secondOf:e=>secondOf(e),omen:()=>omenNow(),surge:v=>{if(v!==undefined){surge=v!==false;try{localStorage.setItem('storyworld.r1468.surge',surge?'1':'0');}catch(_){}}return surge;},
  status:()=>Object.fromEntries(Object.entries(statusOf.get(player)||{}).map(([k,v])=>[k,{name:ST[k].name,left:+Math.max(0,v.until-T()).toFixed(2)}])),
  lights:()=>{const t=T();return fx.filter(f=>f.k==='blaze'&&t>=f.t0&&t-f.t0<f.life||f.k==='meteor'&&t-f.t0>f.warn&&t-f.t0<f.warn+1.5||f.k==='bomb'&&t-f.t0>f.warn&&t-f.t0<f.warn+.8).map(f=>({x:f.x,y:f.y,r:3,fire:true}));},
  inspect:()=>({revision:REV,on,installed,stats:{...stats,byKind:{...stats.byKind}},fx:fx.length,queued:queue.length,zones:zones.length,status:Object.keys(statusOf.get(player)||{}),guest:guest(),lastError})});
