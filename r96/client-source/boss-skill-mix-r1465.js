@@ -42,8 +42,24 @@ const FILL=Object.freeze({
  'mb-ep1b06':{burst:'curse',r411:[SB+'infection-mark',SB+'gravity-well'],disaster:'wisp',sig:{shape:'cross',sheet:'black-burst',why:'금고 장부 봉인',req:'SW-R1465-06',temp:true}},
  'mb-ep1b06b':{burst:'frost',r411:[SB+'ground-fissure',SB+'bone-spikes'],disaster:'tornado',sig:{shape:'line',sheet:'enemy-cold-wave',why:'겨울숲 가시 줄기',req:'SW-R1465-07',temp:true}},
  'mb-ep1b04':{burst:'poison',r411:[SB+'infection-mark',SB+'corpse-explosion'],disaster:'poison',sig:{shape:'rain',sheet:'r1465-gastric',why:'폐기주방 위액 물결',req:'SW-R1465-04',temp:true}}});
-const SHEETS=Object.freeze({'r1465-envy-strike':{path:'assets/r1343/dots-d04-strike12.webp',cell:256,n:12,cols:12,fps:12,py:200},
- 'r1465-gastric':{path:'assets/r1345/gastric-ripple24.webp',cell:256,n:24,cols:12,fps:16,py:200}});
+// QA 12-10 08:30Z: 임시 시트 색을 서사에 — 유리 파편은 크게·밝게(반사), 위액 물결은 누런 갈색 → 산성 초록(hue-rotate)
+const SHEETS=Object.freeze({'r1465-envy-strike':{path:'assets/r1343/dots-d04-strike12.webp',cell:256,n:12,cols:12,fps:12,py:200,scale:1.7,bright:1.3},
+ 'r1465-gastric':{path:'assets/r1345/gastric-ripple24.webp',cell:256,n:24,cols:12,fps:16,py:200,hue:55,sat:1.6}});
+// 재해(R330) — 사용자 12-10 08:55Z "보스들 운석비중 줄이고 재해비중늘려 공용스킬 재해는 모든 보스들 공용으로 다쓰게하고 각 보스에 맞는 재해스킬사용하도록".
+//  R1346 이 본보스 재해를 껐던 것을 되살리고 보스 서사에 맞춘 종류를 준다(중간보스는 R1346 표 종류 그대로, 표에 없는 보스는 R330 이름·지역 규칙).
+//  화산(= 또 하나의 운석 6발)은 불 계열만. 종류: volcano·tornado·blizzard·poison·bomb·flood·wisp·nuke
+const DISASTER=Object.freeze({
+ 'dist00-boss':'poison'/* 악마화 나무의 썩은 수액 */,'dist06-boss':'volcano'/* 발록·지옥 */,'a11-boss':'wisp'/* 가면 벗은 초천사의 혼불 */,
+ 'b02-boss':'wisp'/* 나태 — 무기력한 혼불 */,'b03-boss':'flood'/* 레비아탄 */,'b04-boss':'poison'/* 탐식 독가스 */,'b05-boss':'tornado'/* 붉은 꽃잎 회오리 */,
+ 'b06-boss':'bomb'/* 금고 폭발 */,'b06b-boss':'blizzard'/* 겨울숲 */,'b07-boss':'volcano'/* 분노·방화 */,'b08-boss':'bomb'/* 그룹 회장 */,'b09-boss':'blizzard'/* 설원 아래 전선 */,
+ 'u203-boss':'tornado'/* 도시 0번지 소거 */,'l301-boss':'wisp'/* 타락천사 기사 */,'l303-boss':'wisp'/* 불면귀 */,'l305-boss':'bomb'/* 고블린 추장 */,
+ 'kair-great-01':'tornado','kair-great-02':'bomb','kair-great-03':'flood','kair-great-04':'blizzard','kair-great-05':'poison','kair-great-06':'wisp'/* 대수문장 — 시간 수문 6갈래 */,
+ 'k103-boss':'flood'/* 세이렌 */,'h103-boss':'wisp'/* EGO 강탈 악몽왕 */,'c102-boss':'bomb'/* 네트워크 합창체 */,'c103-boss':'poison'/* 이단의 목사 */,'c104-boss':'nuke'/* 교만의 사이보그 교주(최종) */,
+ 'mb-ep1b03':'blizzard','mb-ep1b04':'poison','mb-ep1b06':'bomb','mb-ep1b06b':'blizzard','mb-ep1b01':'wisp','mb-ep1a08s':'poison'/* 병원 집도의 */,
+ /* 상위 수문장 49~60(시간 탑 — R1358 시그니처 이름 근거) */'kair-elite-49':'bomb','kair-elite-50':'tornado','kair-elite-51':'bomb','kair-elite-52':'blizzard','kair-elite-53':'wisp','kair-elite-54':'tornado',
+ 'kair-elite-55':'wisp','kair-elite-56':'flood','kair-elite-57':'flood','kair-elite-58':'bomb','kair-elite-59':'poison','kair-elite-60':'poison'});
+function disasterKind(e){if(!prefs.on||!e)return null;const id=idOf(e),r=regOf(e);if(r&&r.disaster)return String(r.disaster);if(DISASTER[id])return DISASTER[id];
+ try{const s=ID()?.spec?.(e);if(s&&typeof s.disaster==='string')return s.disaster;}catch(_){}return null;}
 const MAMMON=Object.freeze(['b06b-boss','mb-ep1b06','mb-ep1b06b']);// prefs.mammon=false 면 이 셋을 승인 대기로 되돌림
 let installed=false;
 function install(){const A=ID();if(installed||!A?.register||!A.addSheet)return false;installed=true;
@@ -62,14 +78,15 @@ function uniqueOf(e){if(!e)return [];install();const id=idOf(e),out=[],s=sigOf(e
 const pending=()=>prefs.mammon?[]:MAMMON.slice();
 // ---- 보스별 셈 ----
 const per=new WeakMap(),byId={};
-function stOf(e){let s=per.get(e);if(!s){s={u:0,c:0,lastC:null,first:null};per.set(e,s);}return s;}
+function stOf(e){let s=per.get(e);if(!s){s={u:0,c:0,m:0,d:0,lastC:null,first:null};per.set(e,s);}return s;}
 function note(kind,e,what,t){if(!e)return;const s=stOf(e),id=idOf(e),b=byId[id]||(byId[id]={unique:0,common:0,held:0,kinds:{}});const now=Number.isFinite(t)?t:T();
- if(kind==='unique'){s.u++;b.unique++;stats.uniqueCast++;}else{s.c++;s.lastC=now;b.common++;stats.commonCast++;}
+ if(kind==='unique'){s.u++;b.unique++;stats.uniqueCast++;}else{s.c++;s.lastC=now;b.common++;stats.commonCast++;if(what==='meteor')s.m++;else if(what==='disaster')s.d++;}
  if(what)b.kinds[what]=(b.kinds[what]||0)+1;}
 function commonOk(kind,e,t){if(!prefs.on||!e)return undefined;stats.commonAsked++;const u=uniqueOf(e);if(!u.length)return undefined;
  const now=Number.isFinite(t)?t:T(),s=stOf(e);let ok=true;
  if(sigOf(e)||regOf(e)?.counted){if(s.lastC!=null&&now-s.lastC<TUNE.gap)ok=false;else if((s.c+1)*TUNE.ratio>s.u)ok=false;}
  else{if(s.first==null)s.first=now;if(now-s.first<TUNE.ownFirst)ok=false;else if(s.lastC!=null&&now-s.lastC<TUNE.ownGap)ok=false;}
+ if(ok&&kind==='meteor'&&disasterKind(e)&&s.m*2>s.d)ok=false;/* 사용자 08:55Z: 공용 안에서 운석 비중 낮추고 재해 위주 — 운석은 재해 2번에 1번꼴 */
  if(!ok){stats.commonHeld++;const b=byId[idOf(e)]||(byId[idOf(e)]={unique:0,common:0,held:0,kinds:{}});b.held++;}
  return ok;}
 function cd(e,base){if(!prefs.on)return base;const r=regOf(e);return r&&r.cd>0?r.cd:(sigOf(e)?TUNE.cd:base);}
@@ -92,16 +109,18 @@ function shapeSpots(pts,v,e,p){if(!v||!Array.isArray(pts))return pts;let out=pts
 // ---- 전수표(분당 횟수 — 재사용 시간으로 계산, 전 = R1465 전, 후 = 지금 규칙) ----
 function census(list){install();return (list||[]).map(e=>{const id=idOf(e),u=uniqueOf(e),A=ID();
  const common=[{kind:'meteor',name:'R241 운석·바닥 고리',cd:TUNE.meteor}];
- let dis=true;try{dis=A?.allow?.('disaster',e)!==false;}catch(_){}if(dis)common.push({kind:'disaster',name:'R330 재해',cd:e&&e.boss?13:18});
+ let dis=true;try{dis=A?.allow?.('disaster',e)!==false;}catch(_){}if(dis)common.push({kind:'disaster',name:'R330 재해 · '+(A?.disasterKind?.(e)||'이름·지역 규칙'),cd:e&&e.boss?13:18});
+ let oldDis=true;try{const sp=A?.spec?.(e);oldDis=!sp||sp.disaster!==false;}catch(_){}/* 전 = R1346 표만(본보스 재해 끔) */
+ const cOld=60/TUNE.meteor+(oldDis?60/(e&&e.boss?13:18):0);
  const cRate=common.reduce((s,k)=>s+60/k.cd,0),uB=FILL[id]?0:u.reduce((s,k)=>s+60/k.before,0)/* 이번에 채운 보스는 전에는 프레임 고유 스킬 0 */,uA=u.reduce((s,k)=>s+60/k.cd,0);
  const sh=(a,b)=>a+b>0?+(a/(a+b)).toFixed(3):0;let cA=cRate;
  if(prefs.on&&u.length){cA=sigOf(e)?Math.min(cRate,uA/TUNE.ratio,60/TUNE.gap):Math.min(cRate,60/TUNE.ownGap);}
  return {id,name:e&&e.name||'',tier:e&&e.boss?'boss':'mid',unique:u,common,pending:pending().includes(id),
-  before:{unique:+uB.toFixed(2),common:+cRate.toFixed(2),share:sh(uB,cRate)},after:{unique:+uA.toFixed(2),common:+cA.toFixed(2),share:sh(uA,cA)}};});}
+  before:{unique:+uB.toFixed(2),common:+cOld.toFixed(2),share:sh(uB,cOld)},after:{unique:+uA.toFixed(2),common:+cA.toFixed(2),share:sh(uA,cA),meteor:+(dis&&prefs.on?cA/3:cA).toFixed(2),disaster:+(dis&&prefs.on?cA*2/3:0).toFixed(2)}};});}
 function register(key,v){if(!key||!v||typeof v!=='object')return null;const cur=reg.get(String(key))||{};const own=v.own?[...(cur.own||[]),{kind:String(v.own),name:v.name||String(v.own),cd:v.cd>0?v.cd:13,before:v.cd>0?v.cd:13}]:cur.own;
  const r={...cur,...v,own};if(v.own)delete r.cd;if(v.own&&v.counted===undefined)r.counted=!!cur.counted;reg.set(String(key),r);stats.registered++;return r;}
 function set(v){prefs={...prefs,...(v&&typeof v==='object'?v:{on:v!==false})};try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return {...prefs};}
 try{install();}catch(e){fail(e);}
-window.__STORYWORLD_BOSS_SKILL_MIX_R1465__=Object.freeze({revision:REV,tune:TUNE,uniqueOf,commonOk,note,cd,first,variant,shapeSpots,register,census,pending,set,own:OWN,fill:FILL,
+window.__STORYWORLD_BOSS_SKILL_MIX_R1465__=Object.freeze({revision:REV,tune:TUNE,uniqueOf,commonOk,note,cd,first,disasterKind,disasters:DISASTER,variant,shapeSpots,register,census,pending,set,own:OWN,fill:FILL,
  inspect:()=>({revision:REV,prefs:{...prefs},...stats,byId:JSON.parse(JSON.stringify(byId)),lastError})});
 })();

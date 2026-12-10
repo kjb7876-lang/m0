@@ -61,11 +61,22 @@ ok(missing.length===0,'고유 스킬 없는 보스 0',missing);
 // 새로 고유 스킬을 받은 두 중간보스(질투·탐식 지역)는 자기 시그니처 시트·서로 다른 모양
 for(const id of ['mb-ep1b03','mb-ep1b04']){const s=A.spec(E({id,name:id,boss:false}));ok(s&&s.sig&&A.archetypes.includes(s.sig.shape)&&A.sheetOf(s.sig.sheet),'새 고유 스킬: '+id,s&&s.sig);}
 ok(A.spec(E({id:'mb-ep1b03',boss:false})).sig.shape!==A.spec(E({id:'mb-ep1b04',boss:false})).sig.shape,'두 중간보스 모양 다름');
+// QA 12-10: 임시 시트 색을 서사에(위액 = 초록 쪽 hue-rotate, 유리 = 크게·밝게) — 그리기 필터는 기록기 안전 필터만
+{const g=A.sheetOf('r1465-gastric'),v=A.sheetOf('r1465-envy-strike');ok(g.hue>=30&&g.hue<=90&&v.scale>=1.5&&v.bright>1,'임시 시트 색·크기 서사 맞춤',{g,v});
+ const S=sandbox(),fl=[];const ctx=S.sb.ctx;const b=E({id:'mb-ep1b04',name:'폐기주방 감독',boss:false});S.sb.room.enemies.push(b);
+ const orig=ctx.drawImage;let cur='';Object.defineProperty(ctx,'filter',{get:()=>cur,set:v=>{cur=v;fl.push(v);},configurable:true});run(S,6);
+ ok(fl.some(f=>/hue-rotate\(55deg\)/.test(f))&&fl.every(f=>!f||f==='none'||/^((brightness|saturate|hue-rotate)\([\d.]+(deg)?\)\s?)+$/.test(f)),'위액 시트를 hue-rotate 로 그림, 다른 필터 없음',[...new Set(fl)]);}
 {const used=new Map();for(const s of A.table())if(s.sig){const k=s.sig.shape+':'+s.sig.sheet;ok(!used.has(k),'모양+시트 조합 겹침 없음: '+s.id,[k,used.get(k)]);used.set(k,s.id);}}
 // 전수표(census) 행: 보스마다 고유·공용 목록과 분당 횟수(전/후)
 {const c=M.census(roster.map(E));ok(Array.isArray(c)&&c.length===roster.length,'census 행 수 = 전수 대상',c&&c.length);
- const row=c.find(x=>x.id==='dist00-boss');ok(row&&row.unique.length>=1&&row.common.some(k=>k.kind==='meteor')&&row.before&&row.after&&row.after.share>row.before.share,'census 행: 고유·공용·전후 비율',row);
+ const row=c.find(x=>x.id==='dist00-boss');ok(row&&row.unique.length>=1&&row.common.some(k=>k.kind==='meteor')&&row.common.some(k=>k.kind==='disaster')&&row.before&&row.after&&row.after.share>row.before.share,'census 행: 고유·공용·전후 비율',row);
  for(const x of c)if(!MAMMON.has(x.id))ok(x.after.share>=2/3-1e-9,'바뀐 뒤 고유 비중 ≥ 2/3: '+x.id,x.after);}
+// ---- ②b 재해 = 모든 보스 공용(사용자 12-10 08:55Z "보스들 운석비중 줄이고 재해비중늘려 공용스킬 재해는 모든 보스들 공용으로 다쓰게하고 각 보스에 맞는 재해스킬사용하도록") ----
+const DK=['volcano','tornado','blizzard','poison','bomb','flood','wisp','nuke'];
+for(const r of roster){const e=E(r);ok(A.allow('disaster',e)!==false&&DK.includes(A.disasterKind(e)),'재해 씀(보스에 맞는 종류): '+r.id+' '+r.name,[A.allow('disaster',e),A.disasterKind(e)]);}
+{const fire=new Set(['dist06-boss','b07-boss','mb-dist03','mb-dist06','mb-ep1b07']);for(const r of roster)if(A.disasterKind(E(r))==='volcano')ok(fire.has(r.id),'화산(또 하나의 운석)은 불 계열만: '+r.id);}
+ok(A.disasterKind(E({id:'k103-boss',name:'세이렌 모르',boss:true}))==='flood'&&A.disasterKind(E({id:'b04-boss',name:'베엘제붑',boss:true}))==='poison'&&A.disasterKind(E({id:'dist06-boss',name:'발록',boss:true}))==='volcano'&&A.disasterKind(E({id:'b09-boss',name:'생체 부트로더',boss:true}))==='blizzard','서사 맞춤 예: 세이렌=홍수·탐식=독·발록=화산·설원 회장=눈보라');
+{const kinds=new Set(roster.filter(r=>r.boss).map(r=>A.disasterKind(E(r))));ok(kinds.size>=6,'본보스 재해 종류 6가지 이상(한 종류로 몰리지 않음)',[...kinds]);}
 // ---- ③ 다양한 패턴 ----
 const SIG=A.table().filter(s=>s.sig).map(s=>s.id);
 ok(SIG.length>=64,'시그니처 보스 수',SIG.length);
@@ -93,7 +104,8 @@ function mixRun(id,boss,secs,opt={}){const S=sandbox(opt.sb||{}),b=E({id,name:id
   if(opt.disaster&&S.A.allow('disaster',b)!==false){if(st.dn==null)st.dn=t+6;if(t>=st.dn){if(S.M.commonOk('disaster',b,t)===false){st.dn=t+3;st.blocked++;}else{st.dn=t+(boss?13:18);st.dis++;S.M.note('common',b,'disaster');}}}});
  return {S,uni:S.A.inspect().casts,com:st.met+st.dis,...st};}
 for(const id of SIG){const boss=!/^mb-|-mid$|elite/.test(id),r=mixRun(id,boss,180,{disaster:true});
- ok(r.uni>=2*r.com,id+': 3분 동안 고유 ≥ 공용×2',{uni:r.uni,com:r.com});ok(r.met>=1,id+': 공용 운석·바닥 고리는 지우지 않고 남음(사용자 결정 유지)',{met:r.met,dis:r.dis});}
+ ok(r.uni>=2*r.com,id+': 3분 동안 고유 ≥ 공용×2',{uni:r.uni,com:r.com});
+ ok(r.dis>=1&&r.dis>=2*r.met-1,id+': 공용 안에서 재해가 운석보다 많음(운석 ≤ 재해 절반+)',{met:r.met,dis:r.dis});ok(r.met>=1,id+': 공용 운석·바닥 고리는 지우지 않고 남음(사용자 결정 유지)',{met:r.met,dis:r.dis});}
 // 고유 스킬이 자기 파일에 있는 보스(R473·R1239·R1258·R1263·R1042·R1274·R472·R1343·R1345·R1241): 공용은 최소 간격으로만
 // (발록 R473·회장 R472 는 그림 스킬이 아니라 전수 뒤 시그니처를 받음 → 위 SIG 묶음에서 검사)
 for(const id of ['dist06-boss','b08-boss'])ok(!!A.spec(E({id,boss:true})).sig&&M.uniqueOf(E({id,boss:true})).some(k=>k.kind==='r1346-signature'),'전수로 채운 본보스 시그니처: '+id);
@@ -105,7 +117,8 @@ ok(M.commonOk('meteor',{nativeId:'samong-x',name:'x',boss:true,hp:1,maxHp:1},0)!
 // 경계: 공용 비율 문턱 정확히 — 고유 2·공용 1 이면 다음 공용 막힘, 고유 4·공용 1 이면 허락(최소 간격 지난 뒤)
 {const S=sandbox(),b=E({id:'dist00-boss',boss:true});const t0=100;S.M.note('unique',b,'x',t0);S.M.note('unique',b,'x',t0);S.M.note('common',b,'meteor',t0);
  ok(S.M.commonOk('meteor',b,t0+60)===false,'경계: 고유 2·공용 1 → 공용 미룸');S.M.note('unique',b,'x',t0+61);S.M.note('unique',b,'x',t0+62);
- ok(S.M.commonOk('meteor',b,t0+63)!==false,'경계: 고유 4·공용 1 → 공용 허락');ok(S.M.commonOk('meteor',b,t0+1)===false,'경계: 공용 최소 간격 안이면 미룸');}
+ ok(S.M.commonOk('disaster',b,t0+63)!==false,'경계: 고유 4·공용 1 → 공용(재해) 허락');ok(S.M.commonOk('meteor',b,t0+63)===false,'경계: 운석 1·재해 0 → 다음 운석은 재해 2번 뒤(사용자 08:55Z 운석 비중↓)');
+ S.M.note('common',b,'disaster',t0+63);S.M.note('common',b,'disaster',t0+90);for(let i=0;i<6;i++)S.M.note('unique',b,'x',t0+90);ok(S.M.commonOk('meteor',b,t0+120)!==false,'경계: 운석 1·재해 2 → 운석 허락');ok(S.M.commonOk('meteor',b,t0+1)===false,'경계: 공용 최소 간격 안이면 미룸');}
 // 보스가 바뀌면(죽고 새로 남) 셈을 따로 — 다른 보스 셈이 섞이지 않음
 {const S=sandbox(),a=E({id:'dist00-boss',boss:true}),c=E({id:'u203-boss',boss:true});for(let i=0;i<6;i++)S.M.note('unique',a,'x',i);ok(S.M.commonOk('meteor',c,30)===false&&S.M.commonOk('meteor',a,30)!==false&&S.M.inspect().byId['dist00-boss'].unique===6,'보스별 셈 분리(다른 보스의 고유 6번이 섞이지 않음)');}
 // ---- ⑥ register ----

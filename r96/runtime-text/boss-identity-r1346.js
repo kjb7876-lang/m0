@@ -105,12 +105,12 @@ const TABLE=Object.fromEntries(Object.entries(ROWS).map(([id,r])=>[id,mk(id,r)])
 const ALIAS=Object.freeze({'mb-ep1a10|중독을 부르는 주사기 환영체':'mb-ep1a09','mb-ep1a08|병원 심부의 집도의':'mb-ep1a08s'});
 const idOf=e=>{if(!e)return '';const n=String(e.nativeId||e.id||'');return ALIAS[n+'|'+e.name]||n;};
 function spec(e){if(!prefs.on||!e)return null;const id=idOf(e);return extra.get(id)||TABLE[id]||null;}
-function allow(kind,e){const s=spec(e);if(!s)return undefined;
+function allow(kind,e){if(kind==='disaster'&&prefs.on){try{if(window.__STORYWORLD_BOSS_SKILL_MIX_R1465__?.disasterKind?.(e))return true;}catch(_){}}/* R1465(사용자 12-10 08:55Z): 재해는 모든 보스 공용, 보스에 맞는 종류 */const s=spec(e);if(!s)return undefined;
  if(kind==='meteor')return true;/* 사용자 14:01Z: 공용 운석·바닥 고리 모든 보스 유지 */
  if(kind==='disaster')return s.disaster!==false;
  if(kind==='flyMeteor')return FIRE.has(s.id);
  return undefined;}
-const disasterKind=e=>{const s=spec(e);return s&&typeof s.disaster==='string'?s.disaster:null;};
+const disasterKind=e=>{if(prefs.on){try{const k=window.__STORYWORLD_BOSS_SKILL_MIX_R1465__?.disasterKind?.(e);if(k)return k;}catch(_){}}const s=spec(e);return s&&typeof s.disaster==='string'?s.disaster:null;};
 const sheetOf=name=>SHEETS[FAMILY[name]||name]||null;
 const sheetByPath=p=>Object.values(SHEETS).find(s=>s.path===p)||null;
 function ownerOf(h){try{const r=G('room');return (r?.enemies||[]).find(e=>e&&e.id===h.owner)||null;}catch(_){return null;}}
@@ -133,7 +133,8 @@ function inked(sh,im,col,row){if(!(sh.ink>0&&sh.ink<=1))return null;const k=sh.p
  INK.set(k,cv);return cv;}
 function cellDraw(sh,f,sx,sy,w,alpha){const c=G('ctx'),im=image(sh.path);if(!c||!im||!(f>=0&&f<sh.n))return false;const col=f%sh.cols,row=Math.floor(f/sh.cols);
  const br=sh.bright>0&&sh.bright!==1&&sh.bright<=2,sat=sh.sat>0&&sh.sat!==1&&sh.sat<=2;/* R1358: 시트별 밝기·채도(brightness·saturate 만 — 기록기 안전) */
- const fl=(br?'brightness('+sh.bright+')':'')+(br&&sat?' ':'')+(sat?'saturate('+sh.sat+')':'');
+ const hu=Number.isFinite(sh.hue)&&sh.hue!==0&&Math.abs(sh.hue)<=180;/* R1465: 임시 시트 색을 서사에 맞춤(hue-rotate — 기록기 안전 필터) */
+ const fl=[br?'brightness('+sh.bright+')':'',sat?'saturate('+sh.sat+')':'',hu?'hue-rotate('+sh.hue+'deg)':''].filter(Boolean).join(' ');
  const was=c.globalAlpha,wf=c.filter;c.globalAlpha=Math.max(0,Math.min(1,alpha==null?1:alpha));if(fl)c.filter=fl;
  try{const ik=inked(sh,im,col,row);if(ik)c.drawImage(ik,0,0,sh.cell,sh.cell,sx-w/2,sy-w*sh.py/sh.cell,w,w);else c.drawImage(im,col*sh.cell,row*sh.cell,sh.cell,sh.cell,sx-w/2,sy-w*sh.py/sh.cell,w,w);}finally{c.globalAlpha=was;if(fl)c.filter=wf;}stats.draws++;return true;}
 // R431 던지기 폭발 대신 그 보스의 터짐 시트(이미 R431 scope 안에서 불림). 그렸으면 true.
