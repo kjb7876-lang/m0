@@ -27593,6 +27593,46 @@
       "sha256": "e74af9fc5040107b7b5044148b99c9248f94a228a108b84a1c10e8b8fe8a257a"
     },
     {
+      "path": "assets/r1395/456-horned-swamp-lord/atk_down6.webp",
+      "bytes": 362412,
+      "sha256": "9c15d36238ba245a2ddc2c2627d5d867d7e492e04b7dbc302ef9ef6dfcafd67d"
+    },
+    {
+      "path": "assets/r1395/456-horned-swamp-lord/atk_side6.webp",
+      "bytes": 319118,
+      "sha256": "f4b42ca8bf912e314f5025b9ff7336b3ca90f232b89bd23678ac3384c5ac4c12"
+    },
+    {
+      "path": "assets/r1395/456-horned-swamp-lord/atk_up6.webp",
+      "bytes": 350232,
+      "sha256": "2f0ace41ab797fb9ac520a2fb85bb48893210a064af399bc2e0b7b257aebc753"
+    },
+    {
+      "path": "assets/r1395/456-horned-swamp-lord/hit_side3.webp",
+      "bytes": 170534,
+      "sha256": "70b9924733e1a84a2f763d24f996bd6c041f1a5d057af588232a93595be1eb6a"
+    },
+    {
+      "path": "assets/r1395/456-horned-swamp-lord/idle_side4.webp",
+      "bytes": 242462,
+      "sha256": "26669b0a20c4efdb2e602f36d1894090ca64bb3d47bd91ca62dd2d0a27b4bd3e"
+    },
+    {
+      "path": "assets/r1395/456-horned-swamp-lord/walk_down4.webp",
+      "bytes": 217698,
+      "sha256": "c1798591bef199152c63479401bb66a90c745816ef7097bb955fe414f295a6db"
+    },
+    {
+      "path": "assets/r1395/456-horned-swamp-lord/walk_side6.webp",
+      "bytes": 343388,
+      "sha256": "2186a85547af0228dba86c2267083278cee8b2458b03257ce97bdfca88107e98"
+    },
+    {
+      "path": "assets/r1395/456-horned-swamp-lord/walk_up4.webp",
+      "bytes": 217218,
+      "sha256": "6bee7a590a187b4a843ec0d07268985100be27c31362da426cc46879e07cb40c"
+    },
+    {
       "path": "assets/r1395/458-crimson-path-pursuer/atk_down6.webp",
       "bytes": 260116,
       "sha256": "b4cb78b726228618c0d6d221a3bcec50b9a7a823233336ed92115415189e1d69"
@@ -27631,6 +27671,46 @@
       "path": "assets/r1395/458-crimson-path-pursuer/walk_up4.webp",
       "bytes": 150016,
       "sha256": "18477bfe57c4160d4707aea7ec34918fed0733265d5aac03eeff6979dfd2d1b6"
+    },
+    {
+      "path": "assets/r1395/459-black-summoning-pillar/atk_down6.webp",
+      "bytes": 267610,
+      "sha256": "7938367e60d12f6fd989f62574cd010fee46d22697f4fff5b935215a6d803c2d"
+    },
+    {
+      "path": "assets/r1395/459-black-summoning-pillar/atk_side6.webp",
+      "bytes": 205580,
+      "sha256": "1118a4701bf7f8b950b9067181aed34946afd0f7859a55d39192ef8ea38e26df"
+    },
+    {
+      "path": "assets/r1395/459-black-summoning-pillar/atk_up6.webp",
+      "bytes": 255782,
+      "sha256": "b86c7a4a3c80d24abd1b2a07f23108520cf7a0e5bcfa6430daf9b9bb7fd11a8a"
+    },
+    {
+      "path": "assets/r1395/459-black-summoning-pillar/hit_side3.webp",
+      "bytes": 103298,
+      "sha256": "fb7c35685f5fbb3df3de4f58442115bad41b87d24d51d99095a687033a2ca9f8"
+    },
+    {
+      "path": "assets/r1395/459-black-summoning-pillar/idle_side4.webp",
+      "bytes": 132372,
+      "sha256": "7207eca457c9aa2d44d89e7677073dbd8e3b7b7d056e6a7f78fbdbbb56bac1e5"
+    },
+    {
+      "path": "assets/r1395/459-black-summoning-pillar/walk_down4.webp",
+      "bytes": 136608,
+      "sha256": "76dd72c8e4fcae6c6694e56995e25f1115c9fad6b0dddb8e5a39be11aee4b444"
+    },
+    {
+      "path": "assets/r1395/459-black-summoning-pillar/walk_side6.webp",
+      "bytes": 200496,
+      "sha256": "c825bb55d4c06f5d695b4f298acb1c6ad90bbad485491f5c835fd9b426be7871"
+    },
+    {
+      "path": "assets/r1395/459-black-summoning-pillar/walk_up4.webp",
+      "bytes": 133430,
+      "sha256": "fa8418b9772d90d90859938824dae49d8a4809f7693220fec2433f2e682e0fcb"
     },
     {
       "path": "assets/r1398/tele-arc-charge-half.webp",
@@ -72934,8 +73014,8 @@
     },
     {
       "path": "mob-2d-r1395-data.js",
-      "bytes": 188063,
-      "sha256": "b67cbc94a1074a078d2adb0ca99c5aaccd31d537ca99f27f5cec119fc0842ee3"
+      "bytes": 190128,
+      "sha256": "363da94d38b556536627d99368f1404c168313ab5a5015651e0143d493ae0c0a"
     },
     {
       "path": "mob-2d-r1452-data.js",
@@ -74648,8 +74728,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 14929,
-  "totalBytes": 2091707251,
+  "fileCount": 14945,
+  "totalBytes": 2095367554,
   "webHTMLSha256": "b3e142fe4942bde986b07832c4f2bf966d3d056217d6982ea00fc87e3ff89331",
   "largest": [
     {

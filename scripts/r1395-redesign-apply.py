@@ -202,6 +202,10 @@ MOBS = {
     '216': ('superego-eroded', 'a11-d1', 'ep1a11', '초자아 잠식체'),
     '217': ('stage14-reversal-admin', 'u205-mid', 'u205', '제14단계 역전 관리자'),
     '218': ('threshold-observer-spider', 'u204-e3', 'u204', '기계화 문턱 관측거미'),
+    # R1459(12-10) 소환진 검은기둥(dist06 중간보스): 사용자 Gemini 나노바나나 9장(초록 배경). 공격 정점 연기 기둥 위 끝 잘림은 옅게 페이드, 초록 밴 파편은 갈색 쪽으로. 원본 /mnt/project-files/r1459/src
+    '459': ('black-summoning-pillar', 'mb-dist06', 'dist06', '소환진 검은기둥'),
+    # R1456b(12-10) 늪의 뿔악마 군주(중간보스): 사용자 Gemini 나노바나나 9장(마젠타 배경, 원본 /mnt/project-files/r1456/src). 위 시트 2장 좌우 뒤집어 식칼 오른손. 7분야 8.52 지적(가늘어 위압감 약함·이끼 노란 녹색 사라짐) → 몸통 가운데 가로 1.25배·밝은 초록을 이끼 노란 녹색으로 손질(사용자 '개선해서 그냥 적용')
+    '456': ('horned-swamp-lord', 'mb-dist02', 'dist02', '늪의 뿔악마 군주'),
     # R1458(12-09) 핏빛 수호로 추격자(중간보스): 사용자 Gemini 나노바나나 9장(초록 배경, 뒤 걷기는 따로 1장). 원본 /mnt/project-files/r1458/src
     '458': ('crimson-path-pursuer', 'mb-dist03', 'dist03', '핏빛 수호로 추격자'),
     # '181': ('balrog-gatekeeper-of-hell', 'dist06-boss', 'dist06', '발록'),  # QA 새 8.90 < 옛 R1377 9.00 → 옛 유지(칼 불빛 약함, Dots r2)
