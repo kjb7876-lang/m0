@@ -30463,11 +30463,6 @@
       "sha256": "83bac7004684455ac894349d9d0e543082ff202d7c5a5b38d573287df6e548e0"
     },
     {
-      "path": "assets/r1462/sn01/_contact_dark.webp",
-      "bytes": 55776,
-      "sha256": "6b007feb898250722b629f75a391fce03fc60a9ade7b30c2c2642a6b87988ef4"
-    },
-    {
       "path": "assets/r1462/sn01/atk_down6.webp",
       "bytes": 239738,
       "sha256": "1f5655941b7ee9c8ac3fa2baf60f12ab3eb7b8100ab619b1a2153dd40a2a352a"
@@ -75783,8 +75778,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 15156,
-  "totalBytes": 2127971352,
+  "fileCount": 15155,
+  "totalBytes": 2127915576,
   "webHTMLSha256": "80611981663249c7b029ebaa2ec315dbf5215dabe050e208b13746c03361104e",
   "largest": [
     {
