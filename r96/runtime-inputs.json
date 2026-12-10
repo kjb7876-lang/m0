@@ -14237,7 +14237,25 @@
     "assets/r1452/19-final-gate-resonance-knight/walk_down4.webp",
     "assets/r1452/19-final-gate-resonance-knight/walk_side6.webp",
     "assets/r1452/19-final-gate-resonance-knight/walk_up4.webp",
-    "assets/r1450/hando02-collapse-line-sentry.glb"
+    "assets/r1450/hando02-collapse-line-sentry.glb",
+    "assets/r1395/463-phantom-blade-replica/atk_down6.webp",
+    "assets/r1395/463-phantom-blade-replica/atk_side6.webp",
+    "assets/r1395/463-phantom-blade-replica/atk_up6.webp",
+    "assets/r1395/463-phantom-blade-replica/death_side6.webp",
+    "assets/r1395/463-phantom-blade-replica/hit_side3.webp",
+    "assets/r1395/463-phantom-blade-replica/idle_side4.webp",
+    "assets/r1395/463-phantom-blade-replica/walk_down4.webp",
+    "assets/r1395/463-phantom-blade-replica/walk_side6.webp",
+    "assets/r1395/463-phantom-blade-replica/walk_up4.webp",
+    "assets/r1395/464-puppet-mist/atk_down6.webp",
+    "assets/r1395/464-puppet-mist/atk_side6.webp",
+    "assets/r1395/464-puppet-mist/atk_up6.webp",
+    "assets/r1395/464-puppet-mist/death_side6.webp",
+    "assets/r1395/464-puppet-mist/hit_side3.webp",
+    "assets/r1395/464-puppet-mist/idle_side4.webp",
+    "assets/r1395/464-puppet-mist/walk_down4.webp",
+    "assets/r1395/464-puppet-mist/walk_side6.webp",
+    "assets/r1395/464-puppet-mist/walk_up4.webp"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -15312,5 +15330,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "1b297075dc26888d19535c0b51c17018f1d0a14c24ec63726c22228f51e07504"
+  "runtimeManifestSHA256": "4ab8b7c1a8ac38ad6f0e1a1462011856eefd718ad81ff7737f05d0937d74b4c3"
 }
