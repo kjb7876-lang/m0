@@ -7,7 +7,7 @@
 경계: 귀퉁이 투명·위 끝 잘림 없음·칸마다 발 줄 ±8.
 R1456b(12-10 사용자 '늪의뿔악마군주는 개선해서그냥적용', 7분야 8.52 지적 '팔다리 가늘어 위압감 약함·이끼 노란 녹색 사라짐' 손질):
           대기·걷기 몸 폭/키 중앙값이 손질 전(대기 .663·걷기 옆 .670·위 .642·아래 .612)의 1.12배 이상, 대기·걷기 옆의 밝은 노란 녹색 이끼 화소가 13% 이상(손질 전 8.7%).
-회귀: R1458 추격자·R1459 검은기둥 키, 심사 미달 R1455 문지기 키 없음, 같은 표의 다른 몹(보라검천사·안정화 감독·같은 지역 일반 몹)은 그대로, 다른 지역 mb-dist02 에는 번지지 않음.
+회귀: R1458 추격자·R1459 검은기둥 키, R1455b 문지기 키 있음(12-10 사용자 지시), 같은 표의 다른 몹(보라검천사·안정화 감독·같은 지역 일반 몹)은 그대로, 다른 지역 mb-dist02 에는 번지지 않음.
 사용: python3 r96/qa/r1456/r1456-sheet-check.py  (끝줄 'R1456 sheet check: PASS n', 실패면 종료 코드 1)"""
 import os, sys, statistics
 HERE = os.path.dirname(os.path.abspath(__file__)); src = open(os.path.join(HERE, '..', 'r1448', 'r1448-sheet-check.py'), encoding='utf-8').read()
@@ -55,7 +55,7 @@ if D:
 # ── 회귀
 ok(str(RD.get('mb-dist03@dist03', {}).get('r1395')) == '458', '회귀: R1458 핏빛 추격자 키 빠짐')
 ok(str(RD.get('mb-dist06@dist06', {}).get('r1395')) == '459', '회귀: R1459 검은기둥 키 빠짐')
-ok('dist00-boss@dist00' not in RD, '회귀: 심사 미달 R1455 문지기 키가 표에 남음')
+ok(str(RD.get('dist00-boss@dist00', {}).get('r1395')) == '455', '회귀: R1455b 문지기(12-10 사용자 "일관성만 유지되면 됨") 키 빠짐')
 for k in ('mb-dist01@dist01', 'mb-ep1a08@ep1a08', 'dist02-h1@dist02', 'dist02-m1@dist02'): ok(k in RD, f'회귀: R1395 표에서 {k} 빠짐')
 ok(not any(k.startswith('mb-dist02@') and k != K for k in RD), '다른 지역 mb-dist02 에 번짐')
 if fails:

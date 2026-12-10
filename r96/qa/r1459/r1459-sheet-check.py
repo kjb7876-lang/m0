@@ -4,7 +4,11 @@
 완료 조건: 초록 배경이 남지 않음(번짐 화소 한 칸 0.3% 이하), ✦ 워터마크·죽음 시트 칸 세로줄이 떨어진 조각으로 남지 않음,
           서 있는 시트(대기·걷기 옆·위·아래·피격) 몸 키가 서로 ±6% 안(Gemini 시트마다 축척이 달랐음).
 경계: 귀퉁이 투명·위 끝 잘림 없음·칸마다 발 줄 ±8.
-회귀: R1458 핏빛 추격자 키 그대로, 심사 미달 R1455 문지기 키 없음, 같은 지역(발록 dist06) 몹 키 그대로, 다른 지역 mb-dist06 에는 번지지 않음.
+회귀: R1458 핏빛 추격자 키 그대로, R1455b 문지기 키 있음(12-10 사용자 지시), 같은 지역(발록 dist06) 몹 키 그대로, 다른 지역 mb-dist06 에는 번지지 않음.
+R1459b(QA 8.62 지적 반영): ① 균열 빛이 수묵 필터 뒤에도 주황으로 남게 진한 주황 화소(r>200, .3r<g<.62r, b<.3r)가 대기·아래 걷기·피격 칸마다 1,400 이상(손질 전 대기 약 760),
+          공격 칸은 준비 동작에서 균열이 일부러 어두워지므로 주황 500 이상·분홍(b>.45r) 15% 이하,
+          ② 공격 정점(4칸째) 연기 꼭대기가 수평 뚜껑이 아님 — 꼭대기 4px 아래 폭이 60px 아래 폭의 60% 이하(손질 전 113~142%),
+          ③ 대기 4칸 균열 밝기 맥동 (최대−최소)/평균 ≥ .2.
 추가: 공격 시트 연기·파편에 초록 배경이 밴 라임·올리브 색(g>r, g>b+20)이 칸마다 0.5% 이하.
 사용: python3 r96/qa/r1458/r1459-sheet-check.py  (끝줄 'R1459 sheet check: PASS n', 실패면 종료 코드 1)"""
 import os, sys, statistics
@@ -35,9 +39,29 @@ if common('R1459 ' + K, D, N8):
                     r, g, b, a = px[x, y]
                     if a > 20: tot += 1; lime += (g > r and g > b + 20)
             ok(tot and lime / tot <= .005, f'{K} {key} 칸{i} 라임·올리브 번짐 {lime}/{tot}')
+    import numpy as np
+    def _a(c): return np.asarray(c.convert('RGBA')).astype(int)
+    def _orange(c):
+        a = _a(c); r, g, b, al = a[..., 0], a[..., 1], a[..., 2], a[..., 3]; return (al > 160) & (r > 200) & (g > r * .3) & (g < r * .62) & (b < r * .3)
+    for key in ('idle_side', 'walk_down', 'hit_side'):  # 뒷모습(walk_up)은 균열이 없음
+        for i, c in enumerate(cells(D, key)):
+            n = int(_orange(c).sum()); ok(n >= 1400, f'{K} {key} 칸{i} 진한 주황 균열 {n} < 1400(수묵 뒤 분홍으로 바램)')
+    for key in ('atk_side', 'atk_up', 'atk_down'):  # 공격은 준비 칸에서 균열이 일부러 어두워짐 → 양 대신 '분홍 아닌 주황' 비율
+        for i, c in enumerate(cells(D, key)):
+            a = _a(c); r, g, b, al = a[..., 0], a[..., 1], a[..., 2], a[..., 3]
+            pink = int(((al > 160) & (r > 150) & (b > r * .45) & (g < r * .62)).sum()); n = int(_orange(c).sum())
+            ok(n >= 500 and pink <= n * .15, f'{K} {key} 칸{i} 균열 주황 {n}·분홍 {pink}')
+    for key in ('atk_side', 'atk_up', 'atk_down'):
+        al = _a(cells(D, key)[3])[..., 3] > 60; ys = np.where(al.any(1))[0]; t = ys[0]
+        w = lambda y: (lambda xs: xs[-1] - xs[0] if len(xs) else 0)(np.where(al[y])[0])
+        ok(w(t + 4) <= .6 * w(t + 60), f'{K} {key} 칸3 연기 꼭대기 수평 뚜껑(폭 {w(t + 4)} vs {w(t + 60)})')
+    br = []
+    for c in cells(D, 'idle_side'):
+        a = _a(c); m = (a[..., 3] > 160) & (a[..., 0] > 150) & (a[..., 0] > a[..., 1] + 50); br.append(a[..., 0][m].sum() + a[..., 1][m].sum())
+    ok((max(br) - min(br)) / (sum(br) / len(br)) >= .2, f'{K} 대기 균열 맥동 약함 {[int(v) for v in br]}')
 # ── 회귀
 ok(str(RD.get('mb-dist03@dist03', {}).get('r1395')) == '458', '회귀: R1458 핏빛 추격자 키 빠짐')
-ok('dist00-boss@dist00' not in RD, '회귀: 심사 미달 R1455 문지기 키가 표에 남음')
+ok(str(RD.get('dist00-boss@dist00', {}).get('r1395')) == '455', '회귀: R1455b 문지기(12-10 사용자 "일관성만 유지되면 됨") 키 빠짐')
 for k in ('dist06-h1@dist06', 'dist06-c1@dist06'): ok(k in RD, f'회귀: R1395 표에서 {k} 빠짐')
 ok(not any(k.startswith('mb-dist06@') and k != K for k in RD), '다른 지역 mb-dist06 에 번짐')
 if fails:

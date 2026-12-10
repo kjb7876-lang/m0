@@ -14155,7 +14155,15 @@
     "assets/r1395/459-black-summoning-pillar/idle_side4.webp",
     "assets/r1395/459-black-summoning-pillar/walk_down4.webp",
     "assets/r1395/459-black-summoning-pillar/walk_side6.webp",
-    "assets/r1395/459-black-summoning-pillar/walk_up4.webp"
+    "assets/r1395/459-black-summoning-pillar/walk_up4.webp",
+    "assets/r1395/455-root-gatekeeper/atk_down6.webp",
+    "assets/r1395/455-root-gatekeeper/atk_side6.webp",
+    "assets/r1395/455-root-gatekeeper/atk_up6.webp",
+    "assets/r1395/455-root-gatekeeper/hit_side3.webp",
+    "assets/r1395/455-root-gatekeeper/idle_side4.webp",
+    "assets/r1395/455-root-gatekeeper/walk_down4.webp",
+    "assets/r1395/455-root-gatekeeper/walk_side6.webp",
+    "assets/r1395/455-root-gatekeeper/walk_up4.webp"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -15230,5 +15238,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "e1ede45e1cc3f7ef1cbde8b500d9dff5a457a2ec9e153728d470a217e6f8879a"
+  "runtimeManifestSHA256": "1579ebe7d5e9d7130b5b89a44a9bc7b4a87281c3307202bc4adb7bba4e00468c"
 }
