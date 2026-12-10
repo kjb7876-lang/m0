@@ -27593,6 +27593,86 @@
       "sha256": "e74af9fc5040107b7b5044148b99c9248f94a228a108b84a1c10e8b8fe8a257a"
     },
     {
+      "path": "assets/r1395/455-root-gatekeeper/atk_down6.webp",
+      "bytes": 285562,
+      "sha256": "3dbe91fe309cea445d49add109cfddda2752616f2b8be95f376ecb767914301e"
+    },
+    {
+      "path": "assets/r1395/455-root-gatekeeper/atk_side6.webp",
+      "bytes": 287330,
+      "sha256": "d9077f17520f239a553d5790dd5ca71ea6465962415a6bbdc86c4b288f7a2f4e"
+    },
+    {
+      "path": "assets/r1395/455-root-gatekeeper/atk_up6.webp",
+      "bytes": 276476,
+      "sha256": "1e60ab7a54bceaa01f6b836a89a5a5bcb22d9061ecf9474c8f92dab037c67502"
+    },
+    {
+      "path": "assets/r1395/455-root-gatekeeper/hit_side3.webp",
+      "bytes": 140664,
+      "sha256": "b794056cce868d25e29d67ae956efb771ae1b438e561c73ba17e029043b4ce20"
+    },
+    {
+      "path": "assets/r1395/455-root-gatekeeper/idle_side4.webp",
+      "bytes": 178930,
+      "sha256": "00246fc69773171b02de70fca0b41ee02738bf1fca860c056385ffd97461c23d"
+    },
+    {
+      "path": "assets/r1395/455-root-gatekeeper/walk_down4.webp",
+      "bytes": 148258,
+      "sha256": "60193eff6922e0f2d74505fceb2cdecdc5a94db014a3a24e74c63d5ba54ac0d6"
+    },
+    {
+      "path": "assets/r1395/455-root-gatekeeper/walk_side6.webp",
+      "bytes": 274518,
+      "sha256": "b7c744385d06da7e4f3d4cc3806b34e3de9a76c783e375082a1c8d076288f4cc"
+    },
+    {
+      "path": "assets/r1395/455-root-gatekeeper/walk_up4.webp",
+      "bytes": 166802,
+      "sha256": "f6c7368a4fa69a52c5dab7c3318989b5130b8cfb61ee3dc23bfdb714b6ae5cd9"
+    },
+    {
+      "path": "assets/r1395/456-horned-swamp-lord/atk_down6.webp",
+      "bytes": 362412,
+      "sha256": "9c15d36238ba245a2ddc2c2627d5d867d7e492e04b7dbc302ef9ef6dfcafd67d"
+    },
+    {
+      "path": "assets/r1395/456-horned-swamp-lord/atk_side6.webp",
+      "bytes": 319118,
+      "sha256": "f4b42ca8bf912e314f5025b9ff7336b3ca90f232b89bd23678ac3384c5ac4c12"
+    },
+    {
+      "path": "assets/r1395/456-horned-swamp-lord/atk_up6.webp",
+      "bytes": 350232,
+      "sha256": "2f0ace41ab797fb9ac520a2fb85bb48893210a064af399bc2e0b7b257aebc753"
+    },
+    {
+      "path": "assets/r1395/456-horned-swamp-lord/hit_side3.webp",
+      "bytes": 170534,
+      "sha256": "70b9924733e1a84a2f763d24f996bd6c041f1a5d057af588232a93595be1eb6a"
+    },
+    {
+      "path": "assets/r1395/456-horned-swamp-lord/idle_side4.webp",
+      "bytes": 242462,
+      "sha256": "26669b0a20c4efdb2e602f36d1894090ca64bb3d47bd91ca62dd2d0a27b4bd3e"
+    },
+    {
+      "path": "assets/r1395/456-horned-swamp-lord/walk_down4.webp",
+      "bytes": 217698,
+      "sha256": "c1798591bef199152c63479401bb66a90c745816ef7097bb955fe414f295a6db"
+    },
+    {
+      "path": "assets/r1395/456-horned-swamp-lord/walk_side6.webp",
+      "bytes": 343388,
+      "sha256": "2186a85547af0228dba86c2267083278cee8b2458b03257ce97bdfca88107e98"
+    },
+    {
+      "path": "assets/r1395/456-horned-swamp-lord/walk_up4.webp",
+      "bytes": 217218,
+      "sha256": "6bee7a590a187b4a843ec0d07268985100be27c31362da426cc46879e07cb40c"
+    },
+    {
       "path": "assets/r1395/458-crimson-path-pursuer/atk_down6.webp",
       "bytes": 260116,
       "sha256": "b4cb78b726228618c0d6d221a3bcec50b9a7a823233336ed92115415189e1d69"
@@ -27631,6 +27711,171 @@
       "path": "assets/r1395/458-crimson-path-pursuer/walk_up4.webp",
       "bytes": 150016,
       "sha256": "18477bfe57c4160d4707aea7ec34918fed0733265d5aac03eeff6979dfd2d1b6"
+    },
+    {
+      "path": "assets/r1395/459-black-summoning-pillar/atk_down6.webp",
+      "bytes": 277418,
+      "sha256": "4092af891df6305ff942f458c63d2890bfb8bf9fb619c31309565e80f88d6d72"
+    },
+    {
+      "path": "assets/r1395/459-black-summoning-pillar/atk_side6.webp",
+      "bytes": 212174,
+      "sha256": "dbd7492f22ac6af6896a19291802d9bf07fc4bf3fec4df30cae7c591f9ecd7eb"
+    },
+    {
+      "path": "assets/r1395/459-black-summoning-pillar/atk_up6.webp",
+      "bytes": 263362,
+      "sha256": "e6f7bbea3a458f23033c5654dd3661aa3d9c95b1043c6f0226f07897be7f39c5"
+    },
+    {
+      "path": "assets/r1395/459-black-summoning-pillar/hit_side3.webp",
+      "bytes": 106652,
+      "sha256": "ef6d5cdea5eb616c94bee15f61c50099e0bbfc609c46fe7b66c2e3e02f7b49c1"
+    },
+    {
+      "path": "assets/r1395/459-black-summoning-pillar/idle_side4.webp",
+      "bytes": 136948,
+      "sha256": "13f7e0c84c941b70865eebd1c7b3d2acd8e046eea4e5fbc44c578c021f429f70"
+    },
+    {
+      "path": "assets/r1395/459-black-summoning-pillar/walk_down4.webp",
+      "bytes": 141598,
+      "sha256": "3bcbc22b0cfeb64e65aef9eabda91f515a520cf599d3d1b757966b0065e801bf"
+    },
+    {
+      "path": "assets/r1395/459-black-summoning-pillar/walk_side6.webp",
+      "bytes": 206652,
+      "sha256": "b6835f1fa997fe5ae93228c0a8c46f340ee54ae4b8db7ad3206e232945bd2412"
+    },
+    {
+      "path": "assets/r1395/459-black-summoning-pillar/walk_up4.webp",
+      "bytes": 133754,
+      "sha256": "b86e8959edc9b4ab45882439ec43256a27771a77b5fafd89275de00a960fcff5"
+    },
+    {
+      "path": "assets/r1395/460-pride-ruin-core/atk_down6.webp",
+      "bytes": 218182,
+      "sha256": "dc39338f8f5df7b92be303374d59e2d4c504bc860d9339e41e31773c4d3f7c89"
+    },
+    {
+      "path": "assets/r1395/460-pride-ruin-core/atk_side6.webp",
+      "bytes": 191922,
+      "sha256": "6674484e65a8885f5504e41f07182b9790f2d464bc904d7e512871217ae4dc6d"
+    },
+    {
+      "path": "assets/r1395/460-pride-ruin-core/atk_up6.webp",
+      "bytes": 228018,
+      "sha256": "babd3f69c1d625b4bfb0145d305b3b9bc459de1172a16572bb3b1d9e7afa91cd"
+    },
+    {
+      "path": "assets/r1395/460-pride-ruin-core/hit_side3.webp",
+      "bytes": 123990,
+      "sha256": "3af9ab1464194197ba875a1f456cc13627ae2bb77dcd6d9314bfc2e228f78148"
+    },
+    {
+      "path": "assets/r1395/460-pride-ruin-core/idle_side4.webp",
+      "bytes": 166614,
+      "sha256": "1c8c2fef9d4d608211329295f9ade3e363b1e2d46e501216cb5a8ab7563a8f5f"
+    },
+    {
+      "path": "assets/r1395/460-pride-ruin-core/walk_down4.webp",
+      "bytes": 156028,
+      "sha256": "ab3dd8bb513043baf0f6332f2acc7f9e590224067d43e7e980000e0025a545eb"
+    },
+    {
+      "path": "assets/r1395/460-pride-ruin-core/walk_side6.webp",
+      "bytes": 213778,
+      "sha256": "73cc63fce68a69c82bd6a4bd0de0b8c21add75c935d07ff74f5ebbec39767f8f"
+    },
+    {
+      "path": "assets/r1395/460-pride-ruin-core/walk_up4.webp",
+      "bytes": 138482,
+      "sha256": "f1a4de0f15efee33768b479bf05dc0fdaa8c910460f6952f5b84ba2f8a329f7f"
+    },
+    {
+      "path": "assets/r1395/461-archangel-smiling-mask/atk_down6.webp",
+      "bytes": 336856,
+      "sha256": "d78528808883755ff7cc14a343f61b9baf8c88167b95b27b39bdd8374c24ea3c"
+    },
+    {
+      "path": "assets/r1395/461-archangel-smiling-mask/atk_side6.webp",
+      "bytes": 314570,
+      "sha256": "911b063f6c3645118671b532699980f6d499dae84007ec40641ce46432b1a209"
+    },
+    {
+      "path": "assets/r1395/461-archangel-smiling-mask/atk_up6.webp",
+      "bytes": 315914,
+      "sha256": "48a8b4498edd62fbfbeb44b68bae61fd133dc0ad4ac4fce88a6ee6ca9f9012f7"
+    },
+    {
+      "path": "assets/r1395/461-archangel-smiling-mask/death_side6.webp",
+      "bytes": 237200,
+      "sha256": "eb308b4f57cb2a29e5c840d778054f492e79108f2e58cf9eacfb268218c2eb71"
+    },
+    {
+      "path": "assets/r1395/461-archangel-smiling-mask/hit_side3.webp",
+      "bytes": 163998,
+      "sha256": "64b18ca50e134a24c7e6ec74ca7471a1a2b997950441e19b5e3dba8e193cdb6f"
+    },
+    {
+      "path": "assets/r1395/461-archangel-smiling-mask/idle_side4.webp",
+      "bytes": 263104,
+      "sha256": "409143fbd69b585f9c05635c65987b52734cd17b79e8ef072c6263aea7603552"
+    },
+    {
+      "path": "assets/r1395/461-archangel-smiling-mask/walk_down4.webp",
+      "bytes": 238196,
+      "sha256": "a8255aa1d470b9396d1f144689d998f231f32b784d907f3890f32b91d29bfbca"
+    },
+    {
+      "path": "assets/r1395/461-archangel-smiling-mask/walk_side6.webp",
+      "bytes": 310068,
+      "sha256": "7be52e36da848e77477c25d588a272846917d58ccc5925c28223991542cd955a"
+    },
+    {
+      "path": "assets/r1395/461-archangel-smiling-mask/walk_up4.webp",
+      "bytes": 198504,
+      "sha256": "1216eedc24aca88467e7a8892b8fbf4974e7ab00f03b2b746f96d9c8b0bd5b42"
+    },
+    {
+      "path": "assets/r1395/462-hospital-deep-surgeon/atk_down6.webp",
+      "bytes": 196332,
+      "sha256": "eddaa4521899a23a11c92a6d4c6b9ee0c9c31d517324bc06f3b529641087497e"
+    },
+    {
+      "path": "assets/r1395/462-hospital-deep-surgeon/atk_side6.webp",
+      "bytes": 210628,
+      "sha256": "e92730e66b9d654c86baee80ef5d648b07dc738925214bf6dda35fec6942853f"
+    },
+    {
+      "path": "assets/r1395/462-hospital-deep-surgeon/atk_up6.webp",
+      "bytes": 130562,
+      "sha256": "813f3ce5de0d09d407cd76ec3bca952193396a7b2ffda3265f8cfe9e60a659a6"
+    },
+    {
+      "path": "assets/r1395/462-hospital-deep-surgeon/hit_side3.webp",
+      "bytes": 103188,
+      "sha256": "4ce6bf25f5f17afb749d32e388facf6d213d15f8b312edc0e534870cfa4b0848"
+    },
+    {
+      "path": "assets/r1395/462-hospital-deep-surgeon/idle_side4.webp",
+      "bytes": 131436,
+      "sha256": "4b3d000c30b68f77c7644f0f0f9c2c4edfff612f8c448c6435091fb20c8ddd2e"
+    },
+    {
+      "path": "assets/r1395/462-hospital-deep-surgeon/walk_down4.webp",
+      "bytes": 138330,
+      "sha256": "d03df5a11ead333553fef8851a5309629d81bb8e38dadef9d42526641293221b"
+    },
+    {
+      "path": "assets/r1395/462-hospital-deep-surgeon/walk_side6.webp",
+      "bytes": 162664,
+      "sha256": "1ee66ce316c4e8cf9525e3b56a9b1df7928bdacbf36b1d6f4faf2013d72ecf98"
+    },
+    {
+      "path": "assets/r1395/462-hospital-deep-surgeon/walk_up4.webp",
+      "bytes": 111188,
+      "sha256": "bbb9f2140f61e11e35d7389123c45bde5775cac4d858136f9001e37a31085a5f"
     },
     {
       "path": "assets/r1398/tele-arc-charge-half.webp",
@@ -72939,8 +73184,8 @@
     },
     {
       "path": "mob-2d-r1395-data.js",
-      "bytes": 188063,
-      "sha256": "b67cbc94a1074a078d2adb0ca99c5aaccd31d537ca99f27f5cec119fc0842ee3"
+      "bytes": 194377,
+      "sha256": "9183372f0308835a870af69b964ddfecd394ebdc0d9b1ef871156424ec84d382"
     },
     {
       "path": "mob-2d-r1452-data.js",
@@ -74653,8 +74898,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 14930,
-  "totalBytes": 2092263422,
+  "fileCount": 14979,
+  "totalBytes": 2102729648,
   "webHTMLSha256": "b3e142fe4942bde986b07832c4f2bf966d3d056217d6982ea00fc87e3ff89331",
   "largest": [
     {
