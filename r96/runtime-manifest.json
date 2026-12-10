@@ -27878,6 +27878,96 @@
       "sha256": "bbb9f2140f61e11e35d7389123c45bde5775cac4d858136f9001e37a31085a5f"
     },
     {
+      "path": "assets/r1395/463-phantom-blade-replica/atk_down6.webp",
+      "bytes": 267024,
+      "sha256": "bc014225286865c26f80189e2448664e72f9f815462fdde636acc2a9bd539527"
+    },
+    {
+      "path": "assets/r1395/463-phantom-blade-replica/atk_side6.webp",
+      "bytes": 246190,
+      "sha256": "3b92102fa9a73dc478e38ed79a50e0735770eaaacd2db699eac133864bd43882"
+    },
+    {
+      "path": "assets/r1395/463-phantom-blade-replica/atk_up6.webp",
+      "bytes": 314124,
+      "sha256": "a8351775369cef1ddbf1d95f1b09d607af5868aedcbe07e9b7a1b4dd40893718"
+    },
+    {
+      "path": "assets/r1395/463-phantom-blade-replica/death_side6.webp",
+      "bytes": 238180,
+      "sha256": "4d02039c4d217f44c946dd3cf5428c299d8371170f1e473f53f163efffb19c4b"
+    },
+    {
+      "path": "assets/r1395/463-phantom-blade-replica/hit_side3.webp",
+      "bytes": 142540,
+      "sha256": "342f5d03c25ded8c2a3c9a2503dc40ce331c214e2ca57d0b86f4c0ab91e79934"
+    },
+    {
+      "path": "assets/r1395/463-phantom-blade-replica/idle_side4.webp",
+      "bytes": 171300,
+      "sha256": "b223b61c4f70bae64029666c24abdd2dd710c83eb198b1fdfd613f21518d2895"
+    },
+    {
+      "path": "assets/r1395/463-phantom-blade-replica/walk_down4.webp",
+      "bytes": 220942,
+      "sha256": "cebe79b5d5926e0e1d46275267b6b2932faed8ba339ffddd17a1e71e7b8325ab"
+    },
+    {
+      "path": "assets/r1395/463-phantom-blade-replica/walk_side6.webp",
+      "bytes": 248280,
+      "sha256": "a4068d065380796b3e1f2cc8f782a649cd8145296fafb6b88da938184f3ef68a"
+    },
+    {
+      "path": "assets/r1395/463-phantom-blade-replica/walk_up4.webp",
+      "bytes": 171940,
+      "sha256": "c46e858126887882bcd6bc9c89f9d028b6aac8491ec851922019af0ee869ddbe"
+    },
+    {
+      "path": "assets/r1395/464-puppet-mist/atk_down6.webp",
+      "bytes": 251856,
+      "sha256": "41951f16d04152999f899c23ed6b714b146c4662e5a6d2b9d429db526bb5bc1f"
+    },
+    {
+      "path": "assets/r1395/464-puppet-mist/atk_side6.webp",
+      "bytes": 218654,
+      "sha256": "556226eb25f4dd36ea011453b54f2c8de191be4d25f414ee0e709051cb567a4f"
+    },
+    {
+      "path": "assets/r1395/464-puppet-mist/atk_up6.webp",
+      "bytes": 188752,
+      "sha256": "68736dba797bab893f5e1ac460471062e3901f01010a84e9b23cd3abf177a61e"
+    },
+    {
+      "path": "assets/r1395/464-puppet-mist/death_side6.webp",
+      "bytes": 212094,
+      "sha256": "0c7f0683120ca912aba390559e2bd496afb17e96c395673d3dc4a84efaa07b93"
+    },
+    {
+      "path": "assets/r1395/464-puppet-mist/hit_side3.webp",
+      "bytes": 136778,
+      "sha256": "89dab7be737915d848873a55c84ef9627651da9961e85c54a5481bc8963bd291"
+    },
+    {
+      "path": "assets/r1395/464-puppet-mist/idle_side4.webp",
+      "bytes": 150878,
+      "sha256": "cadda81ce239c66c2a894afd67b392b8612abef41abd1c22fbac0635200bf4cd"
+    },
+    {
+      "path": "assets/r1395/464-puppet-mist/walk_down4.webp",
+      "bytes": 135380,
+      "sha256": "919945a373434091776146042fef43914158b407d97a2108115c0dbf63164ff7"
+    },
+    {
+      "path": "assets/r1395/464-puppet-mist/walk_side6.webp",
+      "bytes": 215614,
+      "sha256": "53708ba993d3310c05eb8dfbb042a11eb85fce500b91cece144d58626c5f44bd"
+    },
+    {
+      "path": "assets/r1395/464-puppet-mist/walk_up4.webp",
+      "bytes": 119590,
+      "sha256": "997e51358703f9ad932508f13a029eca1ff4c7914c41058e0de9354b75f44b87"
+    },
+    {
       "path": "assets/r1398/tele-arc-charge-half.webp",
       "bytes": 480832,
       "sha256": "1effe51b634beaac73db71a15b67c13be2f7830c7df2778cf367e9471b9d42f8"
@@ -73179,8 +73269,8 @@
     },
     {
       "path": "mob-2d-r1395-data.js",
-      "bytes": 194377,
-      "sha256": "9183372f0308835a870af69b964ddfecd394ebdc0d9b1ef871156424ec84d382"
+      "bytes": 196637,
+      "sha256": "b236a34ec9be195f26b1d9ce4d644d8581fd296f3657d6e6da26deba16c6d353"
     },
     {
       "path": "mob-2d-r1452-data.js",
@@ -74893,8 +74983,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 14978,
-  "totalBytes": 2102173477,
+  "fileCount": 14996,
+  "totalBytes": 2105825853,
   "webHTMLSha256": "b3e142fe4942bde986b07832c4f2bf966d3d056217d6982ea00fc87e3ff89331",
   "largest": [
     {
