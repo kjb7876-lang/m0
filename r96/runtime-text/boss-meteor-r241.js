@@ -63,7 +63,7 @@ function drawMeteor0(h){const S0=SPR();if(!S0)return;/* overHero: 영웅 가림 
 // 설치: R62 공성 막기 + 같은 자리에서 운석
 function install(){
  const B=window.__STORYWORLD_BOSS_FIELDS_R62__;
- if(B&&!B.__r241){window.__STORYWORLD_BOSS_FIELDS_R62__=Object.freeze({...B,__r241:true,prepare(e,...a){if(!on||!solo())return B.prepare(e,...a);return cast(e);}});}
+ if(B&&!B.__r241){window.__STORYWORLD_BOSS_FIELDS_R62__=Object.freeze({...B,__r241:true,prepare(e,...a){if(!on||!solo())return B.prepare(e,...a);const MX=window.__STORYWORLD_BOSS_SKILL_MIX_R1465__;if(MX?.commonOk?.('meteor',e,T())===false)return null;/* R1465: R118 순환의 공성 자리로 오는 운석도 같은 고유 위주 규칙 */const r=cast(e);if(r)try{MX?.note?.('common',e,'meteor',T());}catch(_){}return r;}});}
  if(typeof tick==='function'&&!tickWrapped){tickWrapped=true;const base=tick;tick=function(dt,...a){const r=base.call(this,dt,...a);try{loop();/* Codex #154: 운석 하나는 한 번만 친다(엔진은 0.35초마다 다시 닿음을 본다 — 남은 불길은 그림만) */if(typeof hazards!=='undefined')for(const h of hazards)if(h&&h.r241Meteor&&h.damage>0&&Number(h.lastHit)>-99){h.damage=0;stats.singleHit=(stats.singleHit||0)+1;}}catch(err){fail(err);}return r;};}
  if(typeof drawHazard==='function'&&!drawWrapped){drawWrapped=true;const base=drawHazard;drawHazard=function(h,...a){if(h&&h.r241Meteor)return;/* 그림은 효과 단계에서(아래) */return base.apply(this,[h,...a]);};}
  if(typeof drawEffect==='function'&&!effWrapped){effWrapped=true;const base=drawEffect;drawEffect=function(e,...a){if(e&&e.type==='r241-fx'){try{for(const h of (typeof hazards!=='undefined'?hazards:[]))if(h&&h.r241Meteor)drawMeteor(h);}catch(err){fail(err);}return;}return base.apply(this,[e,...a]);};}}
@@ -73,7 +73,8 @@ function loop(){if(typeof hazards!=='undefined'&&hazards.some(h=>h&&h.r241Meteor
   let n=next.get(e);if(n==null){n=t+3+Math.random()*2;next.set(e,n);}if(t<n)continue;
   const d=Math.hypot(player.x-e.x,player.y-e.y);let see=d<14;try{if(see&&typeof clearLine==='function')see=clearLine(e,player);}catch(_){}
   if(!see){next.set(e,t+1);continue;}
-  const rage=1-Math.max(0,Math.min(1,e.hp/Math.max(1,e.maxHp)));next.set(e,t+(8-2*rage)*CD_K);cast(e);}}
+  if(window.__STORYWORLD_BOSS_SKILL_MIX_R1465__?.commonOk?.('meteor',e,t)===false){next.set(e,t+3);continue;}/* R1465: 고유 스킬 위주 — 공용 운석은 고유 시전 비율·간격을 채운 뒤에만(지우지 않음) */
+  const rage=1-Math.max(0,Math.min(1,e.hp/Math.max(1,e.maxHp)));next.set(e,t+(8-2*rage)*CD_K);if(cast(e))try{window.__STORYWORLD_BOSS_SKILL_MIX_R1465__?.note?.('common',e,'meteor',t);}catch(_){}}}
 let tries=0;(function arm(){try{install();}catch(e){fail(e);}if(++tries<60&&typeof setTimeout==='function')setTimeout(arm,250);})();
 window.__STORYWORLD_BOSS_METEOR_R241__=Object.freeze({revision:REV,cast,spots,inspect:()=>({revision:REV,on,stats:{...stats},lastError}),set:v=>{on=v!==false;try{localStorage.setItem(KEY,JSON.stringify({on}));}catch(_){}return on;}});
 })();
