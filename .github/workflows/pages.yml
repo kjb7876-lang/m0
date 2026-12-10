@@ -1051,6 +1051,8 @@ jobs:
         run: node r96/qa/r1454/r1454-cpu-check.cjs
       - name: R1454 Balrog boss new 2D sheet image check (green key, watermark, feet, size)
         run: python3 r96/qa/r1454/r1454-sheet-check.py
+      - name: R1466 winged 2D mobs and bosses flap wings in idle and walk sheets (like the ash moth) CPU check
+        run: node r96/qa/r1466/r1466-cpu-check.cjs
       - name: R1453 user story edit applied to canon, voice, captions, beats (CPU)
         run: node r96/qa/r1453/r1453-cpu-check.cjs
       - name: R1457 user story edit 2 (samong prelude, threshold, S-01) applied to samong text with voice ids (CPU)

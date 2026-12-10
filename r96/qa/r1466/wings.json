@@ -1,0 +1,325 @@
+{
+"revision": "R1466",
+"note": "좌표 512 칸 기준. scripts/r1466-wing-flap.py 참고. 맘몬 지역(ep1b06·ep1b06b) 몹은 사용자 승인 대상이라 뺌. 080 용·202/203 가고일은 그림에 날개가 없어 뺌.",
+"mobs": {
+"r1395/029-fallen-angel-knight": {
+"walk_side": {
+"cx": 230,
+"s": 40,
+"y": 150,
+"lo": 260,
+"side": "both",
+"amp": 18
+},
+"walk_up": {
+"cx": 250,
+"s": 45,
+"y": 140,
+"lo": 280,
+"side": "both",
+"amp": 18
+},
+"walk_down": {
+"cx": 250,
+"s": 45,
+"y": 140,
+"lo": 280,
+"side": "both",
+"amp": 18
+}
+},
+"r1395/455-root-gatekeeper": {
+"walk_side": {
+"cx": 240,
+"s": 40,
+"y": 170,
+"lo": 330,
+"side": "L",
+"amp": 18
+},
+"walk_up": {
+"cx": 270,
+"s": 40,
+"y": 170,
+"lo": 330,
+"side": "L",
+"amp": 18
+},
+"walk_down": {
+"cx": 230,
+"s": 40,
+"y": 160,
+"lo": 330,
+"side": "R",
+"amp": 18
+}
+},
+"r1454/balrog": {
+"walk_side": {
+"cx": 250,
+"s": 55,
+"y": 150,
+"lo": 250,
+"side": "both",
+"amp": 18
+},
+"walk_up": {
+"cx": 256,
+"s": 60,
+"y": 140,
+"lo": 240,
+"side": "both",
+"amp": 18
+},
+"walk_down": {
+"cx": 256,
+"s": 60,
+"y": 140,
+"lo": 240,
+"side": "both",
+"amp": 18
+}
+},
+"r1395/003-lucifer-unmasked-first-angel": {
+"walk_side": {
+"cx": 230,
+"s": 20,
+"y": 150,
+"lo": 300,
+"side": "both",
+"ramp": 80,
+"amp": 18
+},
+"walk_up": {
+"cx": 256,
+"s": 40,
+"y": 150,
+"lo": 330,
+"side": "both",
+"amp": 18
+},
+"walk_down": {
+"cx": 256,
+"s": 40,
+"y": 150,
+"lo": 330,
+"side": "both",
+"amp": 18
+}
+},
+"r1394/14-false-heaven-sentry-angel": {
+"walk_side": {
+"cx": 300,
+"s": 35,
+"y": 150,
+"lo": 330,
+"side": "L",
+"amp": 18
+},
+"walk_up": {
+"cx": 290,
+"s": 25,
+"y": 140,
+"lo": 320,
+"side": "L",
+"amp": 18
+},
+"walk_down": {
+"cx": 290,
+"s": 25,
+"y": 150,
+"lo": 330,
+"side": "R",
+"amp": 18
+}
+},
+"r1395/001-violet-sword-pursuer-angel": {
+"walk_side": {
+"cx": 240,
+"s": 30,
+"y": 160,
+"lo": 320,
+"side": "L",
+"amp": 18
+},
+"walk_up": {
+"cx": 240,
+"s": 35,
+"y": 150,
+"lo": 320,
+"side": "both",
+"amp": 18
+},
+"walk_down": {
+"cx": 240,
+"s": 35,
+"y": 150,
+"lo": 320,
+"side": "both",
+"amp": 18
+}
+},
+"r1395/136-kair06-upper-gatekeeper-52": {
+"walk_side": {
+"cx": 256,
+"s": 55,
+"y": 210,
+"lo": 280,
+"fade": 60,
+"side": "both",
+"amp": 18
+},
+"walk_up": {
+"cx": 256,
+"s": 55,
+"y": 210,
+"lo": 280,
+"fade": 60,
+"side": "both",
+"amp": 18
+},
+"walk_down": {
+"cx": 256,
+"s": 55,
+"y": 210,
+"lo": 280,
+"fade": 60,
+"side": "both",
+"amp": 18
+}
+},
+"r1395/147-kair07-time-gatekeeper-21": {
+"walk_side": {
+"cx": 265,
+"s": 25,
+"y": 170,
+"lo": 260,
+"side": "both",
+"amp": 18
+},
+"walk_up": {
+"cx": 256,
+"s": 25,
+"y": 170,
+"lo": 260,
+"side": "both",
+"amp": 18
+},
+"walk_down": {
+"cx": 256,
+"s": 25,
+"y": 170,
+"lo": 260,
+"side": "both",
+"amp": 18
+}
+},
+"r1395/206-summoning-fallen-angel": {
+"walk_side": {
+"cx": 220,
+"s": 35,
+"y": 170,
+"lo": 280,
+"side": "both",
+"amp": 18
+},
+"walk_up": {
+"cx": 256,
+"s": 50,
+"y": 160,
+"lo": 280,
+"side": "both",
+"amp": 18
+},
+"walk_down": {
+"cx": 256,
+"s": 50,
+"y": 160,
+"lo": 280,
+"side": "both",
+"amp": 18
+}
+},
+"r1395/216-superego-eroded": {
+"walk_side": {
+"cx": 260,
+"s": 35,
+"y": 150,
+"lo": 215,
+"fade": 50,
+"side": "both",
+"amp": 18
+},
+"walk_up": {
+"cx": 256,
+"s": 45,
+"y": 140,
+"lo": 215,
+"fade": 50,
+"side": "both",
+"amp": 18
+},
+"walk_down": {
+"cx": 256,
+"s": 45,
+"y": 140,
+"lo": 215,
+"fade": 50,
+"side": "both",
+"amp": 18
+}
+},
+"r1395/461-archangel-smiling-mask": {
+"walk_side": {
+"cx": 260,
+"s": 45,
+"y": 160,
+"lo": 330,
+"side": "both",
+"amp": 18
+},
+"walk_up": {
+"cx": 256,
+"s": 55,
+"y": 150,
+"lo": 330,
+"side": "both",
+"amp": 18
+},
+"walk_down": {
+"cx": 256,
+"s": 55,
+"y": 150,
+"lo": 330,
+"side": "both",
+"amp": 18
+}
+},
+"r1452/13-disinfection-lamp-fallen-angel": {
+"walk_side": {
+"cx": 300,
+"s": 35,
+"y": 140,
+"lo": 280,
+"side": "L",
+"amp": 18
+},
+"walk_up": {
+"cx": 256,
+"s": 40,
+"y": 140,
+"lo": 300,
+"side": "both",
+"amp": 18
+},
+"walk_down": {
+"cx": 256,
+"s": 40,
+"y": 140,
+"lo": 300,
+"side": "both",
+"amp": 18
+}
+}
+}
+}
