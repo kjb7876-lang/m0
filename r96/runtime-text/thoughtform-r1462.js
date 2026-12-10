@@ -15,7 +15,7 @@
 //  끄기: localStorage['storyworld.r1462.thoughtform']='{"on":false}'. 점검: window.__STORYWORLD_THOUGHTFORM_R1462__.inspect()
 (()=>{'use strict';
 if(window.__STORYWORLD_THOUGHTFORM_R1462__)return;
-const REV='R1462-thoughtform-3',KEY='storyworld.r1462.thoughtform';
+const REV='R1462-thoughtform-6',KEY='storyworld.r1462.thoughtform';
 let prefs={on:true};try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s.on==='boolean')prefs.on=s.on;}catch(_){}
 const stats={rooms:0,spawned:0,casts:0,hits:0,fxDrawn:0,errors:0};let lastError=null,lastDraw=null;
 const fail=e=>{stats.errors++;lastError=String(e?.message||e).slice(0,200);};
@@ -38,6 +38,12 @@ const TABLE=[
 // SN-02~07 Dots 납품(12-10). anchor = 시트 칸에서 땅에 닿는 줄(가로로 뻗는 시트는 가운데 아래), flip = 오른쪽으로 뻗는 시트라 영웅이 왼쪽이면 뒤집음,
 //  QA 12-10(6종 8.29~8.61 미달): 그림 크기 약 1.6배(size)·반지름 1.25배, 터지는 칸 진하게(r1462/fxpunch.py), 걷기 3방향 떠오름(walkbob.py, 발 줄은 떠오르기 전 값), 옅은 네모 안개 지움(clean8.py). 원본 src/SN-0x, 고친 판 SN-0x-r2.
 //  pull = 맞으면 사념체 쪽으로 끌리는 칸 수(라우렌 실 창, 막힌 칸 앞에서 멈춤). 수치는 SN-01 기준에 스킬 모양만 다르게.
+ {sn:'SN-02',zone:'u202',base:'u202-mid',nid:'r1462-sn02',name:'의목사 B 악성 사념체',dir:'assets/r1462/sn02/',vis:397,
+  feet:{idle_side:[488,488,488,488],walk_side:[488,488,488,488,488,488],walk_up:[488,488,488,488],walk_down:[487,487,488,487],atk_side:[488,488,487,487,488,488],atk_up:[488,488,488,488,488,488],atk_down:[487,487,487,487,487,487],hit_side:[488,487,488],death_side:[488,487,484,483,477,488],skill_cast_side:[488,488,488,488,488,488,488,488]},
+  skill:{name:'구원의 칼날',layout:'one',fx:'skill_fx8',n:8,fps:12,impact:4,radius:1.3,size:5.8,anchor:432,dmgK:1.25,cast:1.0,release:.55,cd:9,first:4,range:8}},
+ {sn:'SN-03',zone:'hando01',base:'mb-hando01',nid:'r1462-sn03',name:'라우렌 두 주인 악성 사념체',dir:'assets/r1462/sn03/',vis:403,
+  feet:{idle_side:[488,488,488,488],walk_side:[488,488,488,488,488,488],walk_up:[488,488,488,488],walk_down:[488,487,487,487],atk_side:[488,488,488,488,488,488],atk_up:[488,488,488,488,488,488],atk_down:[488,487,487,488,488,488],hit_side:[488,488,487],death_side:[488,488,488,488,488,487],skill_cast_side:[487,487,487,487,488,488,488,487]},
+  skill:{name:'기다리는 인형의 창',layout:'one',fx:'skill_fx8',n:8,fps:11,impact:2,radius:1.5,size:7.6,anchor:300,flip:1,pull:1.2,dmgK:1.2,cast:1.0,release:.5,cd:9.5,first:4,range:8}},
  {sn:'SN-04',zone:'murder01',base:'mb-murder01',nid:'r1462-sn04',name:'윤하람 악성 사념체',dir:'assets/r1462/sn04/',vis:398,
   feet:{idle_side:[486,486,486,486],walk_side:[486,486,486,486,486,486],walk_up:[488,488,488,488],walk_down:[486,486,486,486],atk_side:[486,488,488,487,487,486],atk_up:[488,488,488,488,488,488],atk_down:[486,488,488,487,487,486],hit_side:[484,484,486],death_side:[484,488,487,487,486,482],skill_cast_side:[486,488,488,488,488,488,488,486]},
   skill:{name:'받지 못한 전화',layout:'fan3',fx:'skill_fx8',n:8,fps:10,impact:3,radius:1.35,size:7.6,anchor:330,flip:1,dmgK:1.25,cast:1.0,release:.5,cd:9,first:4,range:8}},
@@ -49,22 +55,43 @@ const TABLE=[
   skill:{name:'끊긴 비상벨',layout:'one',fx:'skill_fx8',n:8,fps:10,impact:4,radius:1.95,size:7.8,anchor:380,dmgK:1.35,cast:1.0,release:.5,cd:10,first:4,range:7}},
  {sn:'SN-07',zone:'murder03',base:'mb-murder03',nid:'r1462-sn07',name:'한이경 악성 사념체',dir:'assets/r1462/sn07/',vis:403,
   feet:{idle_side:[487,487,486,487],walk_side:[487,487,487,487,487,487],walk_up:[488,488,488,488],walk_down:[487,487,487,487],atk_side:[487,488,488,488,488,487],atk_up:[488,488,488,488,488,488],atk_down:[487,487,487,487,487,487],hit_side:[488,488,487],death_side:[488,488,488,488,487,484],skill_cast_side:[487,488,488,488,487,488,488,487]},
-  skill:{name:'공실 도장',layout:'stamp3',fx:'skill_fx8',n:8,fps:10,impact:2,radius:1.25,size:6.2,anchor:400,dmgK:1.3,cast:1.0,release:.5,cd:9,first:4,range:8}}
+  skill:{name:'공실 도장',layout:'stamp3',fx:'skill_fx8',n:8,fps:10,impact:2,radius:1.25,size:6.2,anchor:400,dmgK:1.3,cast:1.0,release:.5,cd:9,first:4,range:8}},
+// SN-08·09 사몽 S-03(Dots 12-10 12:04Z·12:10Z). SN-08 은 QA 8.58 뒤 r3(r1462/sn08fix.py: 은회색 테두리 반사광·밝기×1.2, atk_up 3·4칸 밝기 0칸에 맞춤, 정지 칸 돌조각 밝힘). 사몽 구역은 원래 중간보스가 없어 samong 으로 등장 때를 정한다: kills = 그 구역 처치 목표 절반, exit = 끝의 문 10칸 안.
+//  room.id 는 사몽 에피소드 host(이야기 지역 id)라 zone 은 room.samongR103.zone 으로 맞춘다. 걷기 발 줄은 떠오르기 전 값(488). 원본 src/SN-0x, 고친 판 SN-0x-r2(clean8·walkbob·fxpunch).
+ {sn:'SN-08',zone:'sz115-S03-2',samong:'kills',nid:'r1462-sn08',name:'백태강 악성 사념체',dir:'assets/r1462/sn08/',vis:404,
+  feet:{idle_side:[488,488,488,488],walk_side:[488,488,488,488,488,488],walk_up:[487,487,487,487],walk_down:[488,488,488,488],atk_side:[488,488,488,488,488,488],atk_up:[487,488,488,487,487,487],atk_down:[488,487,487,488,488,488],hit_side:[488,488,488],death_side:[487,488,487,487,485,480],skill_cast_side:[488,488,488,488,487,487,488,488]},
+  skill:{name:'검은 사슬의 정지',layout:'one',fx:'skill_fx8',n:8,fps:10,impact:4,radius:1.6,size:9.5/* QA 12-10 8.58: 1.4배 */,anchor:400,flip:1,dmgK:1.3,cast:1.0,release:.5,cd:9.5,first:4,range:8}},
+ {sn:'SN-09',zone:'sz115-S03-6',samong:'exit',nid:'r1462-sn09',name:'한시우 악성 사념체',dir:'assets/r1462/sn09/',vis:402,
+  feet:{idle_side:[488,487,487,487],walk_side:[488,488,488,488,488,488],walk_up:[488,488,488,488],walk_down:[487,487,487,487],atk_side:[488,488,488,488,488,488],atk_up:[488,488,488,487,487,488],atk_down:[487,488,488,488,488,487],hit_side:[488,487,488],death_side:[487,487,486,485,483,488],skill_cast_side:[488,487,487,488,488,488,487,488]},
+  skill:{name:'바꿔 쓰는 얼굴',layout:'one',fx:'skill_fx8',n:8,fps:10,impact:3,radius:1.5,size:7.2,anchor:330,flip:1,dmgK:1.25,cast:1.0,release:.5,cd:9,first:4,range:8}},
+// SN-10~14(Dots 12-10 14:1xZ, R1462j). 사몽 S-05·RA·RE 는 samong 으로 등장 때를 정한다: kills = 처치 목표 절반(목표 없으면 들어선 지 10초), dais = 대면 구역 단상 16칸 안. SN-14 는 이야기 ep1b01(제72문 뒤). SN-10·11 은 QA 8.64·8.52 뒤 r2(r1462/sn1011fix.py: 밝기·은회색 테 반사광, 10 몸 알파·흰 종이 fx, 11 감마·붉은 깃털 채도·술 튐, 잔 fx 1.6배).
+ {sn:'SN-10',zone:'sz115-S05-2',samong:'kills',nid:'r1462-sn10',name:'경성 장교 악성 사념체',dir:'assets/r1462/sn10/',vis:403,
+  feet:{idle_side:[488,488,488,488],walk_side:[488,488,488,488,488,488],walk_up:[487,487,487,487],walk_down:[488,488,488,488],atk_side:[488,487,487,487,487,488],atk_up:[487,488,488,488,488,487],atk_down:[488,488,488,488,488,488],hit_side:[488,488,488],death_side:[488,488,488,488,488,485],skill_cast_side:[488,488,488,488,488,488,488,488]},
+  skill:{name:'밀고 보고서',layout:'one',fx:'skill_fx8',n:8,fps:10,impact:3,radius:1.7,size:8.6,anchor:380,flip:1,dmgK:1.3,cast:1.0,release:.5,cd:9,first:4,range:8}},
+ {sn:'SN-11',zone:'sz115-S05-5',samong:'kills',nid:'r1462-sn11',name:'지현 악성 사념체',dir:'assets/r1462/sn11/',vis:402,
+  feet:{idle_side:[487,487,486,487],walk_side:[487,487,487,487,487,487],walk_up:[487,487,487,487],walk_down:[488,488,488,488],atk_side:[487,487,487,487,487,487],atk_up:[487,487,487,487,487,487],atk_down:[488,488,488,488,488,488],hit_side:[488,486,487],death_side:[488,484,484,486,482,477],skill_cast_side:[487,488,487,487,487,486,487,487]},
+  skill:{name:'깨진 잭콕 잔',layout:'stamp3',fx:'skill_fx8',n:8,fps:10,impact:3,radius:1.55,size:11.8,anchor:380,flip:1,dmgK:1.3,cast:1.0,release:.5,cd:9,first:4,range:8}},
+ {sn:'SN-12',zone:'sz115-RE-3',samong:'dais',nid:'r1462-sn12',name:'기억사수 악성 사념체',dir:'assets/r1462/sn12/',vis:403,
+  feet:{idle_side:[488,488,487,488],walk_side:[488,488,488,488,488,488],walk_up:[487,487,487,487],walk_down:[487,487,487,487],atk_side:[488,488,488,488,488,488],atk_up:[487,488,488,488,488,487],atk_down:[487,488,488,488,488,487],hit_side:[488,488,488],death_side:[488,488,488,488,487,486],skill_cast_side:[488,488,488,488,488,488,488,488]},
+  skill:{name:'백색 조준경',layout:'one',fx:'skill_fx8',n:8,fps:10,impact:3,radius:1.5,size:8.4,anchor:330,dmgK:1.35,cast:1.0,release:.5,cd:9,first:4,range:8}},
+ {sn:'SN-13',zone:'sz115-RA-3',samong:'kills',nid:'r1462-sn13',name:'도겸 악성 사념체',dir:'assets/r1462/sn13/',vis:429,
+  feet:{idle_side:[488,488,488,488],walk_side:[488,488,488,488,488,488],walk_up:[488,488,488,488],walk_down:[488,488,488,488],atk_side:[488,488,488,488,488,488],atk_up:[488,488,488,488,488,488],atk_down:[488,488,488,488,488,488],hit_side:[488,488,488],death_side:[488,488,488,488,487,487],skill_cast_side:[488,488,488,488,488,488,488,488]},
+  skill:{name:'덧씌운 여섯 이름',layout:'blades6',fx:'skill_fx8',n:8,fps:10,impact:4,radius:1.0,size:5.6,anchor:380,dmgK:1.2,cast:1.0,release:.5,cd:9,first:4,range:8}},
+ {sn:'SN-14',zone:'ep1b01',base:'mb-ep1b01',nid:'r1462-sn14',name:'의목사 A 악성 사념체',dir:'assets/r1462/sn14/',vis:403,
+  feet:{idle_side:[488,488,488,488],walk_side:[488,488,488,488,488,488],walk_up:[488,488,488,488],walk_down:[488,488,488,488],atk_side:[488,487,487,488,488,488],atk_up:[488,487,487,488,488,488],atk_down:[488,488,488,488,488,488],hit_side:[488,488,488],death_side:[488,488,487,486,482,471],skill_cast_side:[488,487,488,488,488,488,488,488]},
+  skill:{name:'영웅의 명패',layout:'one',fx:'skill_fx8',n:8,fps:10,impact:3,radius:1.7,size:8.8,anchor:410,dmgK:1.35,cast:1.0,release:.5,cd:9,first:4,range:8}}
 ];
-// QA r2 미달로 뺀 것(12-10 11:42Z, SN-02 8.62 칼날 이펙트 가늚·SN-03 8.38 위 공격·두 몸 엉킴) — 새 그림이 오면 TABLE 로 옮긴다. 자산은 /mnt/project-files/r1462/held-webp
+// QA r2 미달로 뺐다가(12-10 11:42Z) Dots r2(feedback-1, 12:05Z) 로 되돌린 것: SN-02 skill_fx8 다시 그림(칼 여섯 자루가 한 칸 안에 차례로 → layout one), SN-03 idle·walk·atk 7시트 다시 그림. 원본 src/SN-0x-dots-r2, 합친 판 SN-0x-r3.
+// 비어 있으면 보류 없음
 const HELD_R1462=[
- {sn:'SN-02',zone:'u202',base:'u202-mid',nid:'r1462-sn02',name:'의목사 B 악성 사념체',dir:'assets/r1462/sn02/',vis:397,
-  feet:{idle_side:[488,488,488,488],walk_side:[488,488,488,488,488,488],walk_up:[488,488,488,488],walk_down:[487,487,488,487],atk_side:[488,488,487,487,488,488],atk_up:[488,488,488,488,488,488],atk_down:[487,487,487,487,487,487],hit_side:[488,487,488],death_side:[488,487,484,483,477,488],skill_cast_side:[488,488,488,488,488,488,488,488]},
-  skill:{name:'구원의 칼날',layout:'blades6',fx:'skill_fx8',n:8,fps:12,impact:4,radius:1.05,size:5.8,anchor:486,dmgK:1.25,cast:1.0,release:.55,cd:9,first:4,range:8}},
- {sn:'SN-03',zone:'hando01',base:'mb-hando01',nid:'r1462-sn03',name:'라우렌 두 주인 악성 사념체',dir:'assets/r1462/sn03/',vis:403,
-  feet:{idle_side:[487,487,487,487],walk_side:[487,487,487,487,487,487],walk_up:[487,487,487,487],walk_down:[487,487,487,487],atk_side:[487,488,488,488,488,487],atk_up:[487,488,488,488,488,487],atk_down:[487,487,487,487,487,487],hit_side:[488,488,487],death_side:[488,488,488,488,488,487],skill_cast_side:[487,487,487,487,488,488,488,487]},
-  skill:{name:'기다리는 인형의 창',layout:'one',fx:'skill_fx8',n:8,fps:11,impact:2,radius:1.5,size:7.6,anchor:300,flip:1,pull:1.2,dmgK:1.2,cast:1.0,release:.5,cd:9.5,first:4,range:8}}
+
 ];
-const BY_ZONE=new Map(TABLE.map(s=>[s.zone,s])),BY_NID=new Map(TABLE.map(s=>[s.nid,s]));
+const BY_ZONE=new Map(TABLE.filter(s=>!s.samong).map(s=>[s.zone,s])),BY_SZ=new Map(TABLE.filter(s=>s.samong).map(s=>[s.zone,s])),BY_NID=new Map(TABLE.map(s=>[s.nid,s]));
 // ── 그림 표(R1377) ──
 function registerArt(){const D=window.__STORYWORLD_MOB_DIR_ART_R1377_DATA__;if(!D||!D.enemies)return false;
  for(const s of TABLE){const k=s.nid+'@'+s.zone;if(D.enemies[k]&&D.enemies[k].r1462)continue;
-  D.enemies[k]={name:s.name,game:s.name,r1462:s.sn,full:1,anyRef:1,own:1,idle:[],block:[],cell:512,foot:488,cx:256,sheets:SHEETS(s.dir,s.feet),vis:s.vis};}return true;}
+  D.enemies[k]={name:s.name,game:s.name,r1462:s.sn,full:1,anyRef:1,own:1,idle:[],block:[],cell:512,foot:488,cx:256,sheets:SHEETS(s.dir,s.feet),vis:s.vis};
+  /* 사몽 방 id 는 host(이야기 지역)라 지역 키가 안 맞는다 → 제 id 키도(nid 는 사념체만 씀) */if((s.samong||s.ext)&&!D.enemies[s.nid])D.enemies[s.nid]=D.enemies[k];}return true;}
 // ── 방 만들기 ──
 function copyActor(b){const c={};for(const [k,v] of Object.entries(b)){if(v&&typeof v==='object'){if(Array.isArray(v))c[k]=v.slice();else if(v instanceof Set)c[k]=new Set();else if(v instanceof Map)c[k]=new Map();
   else{try{c[k]=structuredClone(v);}catch(_){c[k]=null;}}}else c[k]=v;}return c;}
@@ -85,10 +112,34 @@ function template(r,s){const b=r.enemies.find(e=>e&&e.midboss&&e.nativeId===s.ba
  if(!TPL.has(r)){try{const mk=G('makeRoom');const f=typeof mk==='function'?mk(String(r.id)):null;const o=f&&f.enemies&&f.enemies.find(e=>e&&e.midboss&&e.nativeId===s.base);if(o)TPL.set(r,copyActor(o));}catch(err){fail(err);}}
  return {b:null,t:TPL.get(r)||null};}
 // 원래 중간보스가 쓰러졌거나(체력 0) 목록에서 빠졌고, 사념체가 아직 없고, 쓰러뜨린 적 없고, 지역이 끝나지 않았으면 붙인다
-function ensureSpawn(r){const id=String(r&&r.id||''),s=BY_ZONE.get(id);if(!prefs.on||!s||!Array.isArray(r.enemies)||r.samongR103||r.survivalR600)return null;/* 사몽 방 id 는 에피소드 host(RA=ep1a10·RE=u202)·무한생존 방도 지역 id 를 빌림 → 이야기 사념체가 새지 않게(R1462c2) */const dk=layerNow()+':'+id;
+function ensureSpawn(r){const id=String(r&&r.id||''),s=BY_ZONE.get(id);if(!prefs.on||!s||!Array.isArray(r.enemies)||r.samongR103||r.survivalR600)return null;/* 사몽 방 id 는 에피소드 host(ep1a10·u202 등 이야기 지역)·무한생존 방도 지역 id 를 빌림 → 이야기 사념체가 새지 않게(R1462i) */const dk=layerNow()+':'+id;
  const {b,t}=template(r,s);
  if(b&&b.hp>0){if(defeated[dk]){delete defeated[dk];saveDef();}return null;}/* 새 도전(원래 중간보스가 살아 있음) */
  if(!t||r.enemies.some(e=>e&&e.nativeId===s.nid)||defeated[dk]||doneZone(id))return null;return addTo(r,id,t);}
+// ── 사몽 구역(R1462i) ── 원래 중간보스가 없어 정한 때에 사몽 생성 길(spawnMob)로 깨어 있는 중간보스를 낸다.
+//  전투 구역: samongBossR170 표지로 ZN.done() 이 막고 HUD 가 '…를 쓰러뜨려야 문'. 미로: 끝의 문이 처음부터 열려 있어 살아 있는 동안 문 그림을 걷어 둔다(쓰러뜨리면 하나 돌려놓음).
+function smAtk(){let v=40;try{const ap=G('attackPower');v=Number(typeof ap==='function'?ap():0)||40;const p=hero()||{};const rk=G('rank');if(p.samong>0)v/=7+.4*(typeof rk==='function'?Number(rk('samongPower'))||0:0);else if(p.ego>0){const n=Math.max(1,p.egoStackR169||1);v/=1.55*(1+.07*(n-1));}}catch(_){}return Math.max(1,v);}
+function smFloor(q){const bl=G('blocked');try{return typeof bl!=='function'||!bl(q.x,q.y,.45,G('room'));}catch(_){return true;}}
+function smSpawn(r,s,at){const SM=window.__STORYWORLD_SAMONG_R103__,x=r.samongR103;if(!SM||typeof SM.spawnMob!=='function')return null;const ep=SM.episodes?.[x.ep]||{},z=window.__STORYWORLD_SAMONG_ZONES_R115__?.zone?.(x.zone)||{};
+ const rows=z.mobs||ep.mobs||[];if(!rows.length)return null;registerArt();registerIdentity();let e=null;try{e=SM.spawnMob(rows[0],at,{name:s.name,tag:'r1462',aggro:60});}catch(err){fail(err);}if(!e)return null;
+ const hp=Math.round(smAtk()*60);Object.assign(e,{nativeId:s.nid,name:s.name,path:s.dir+'body.webp',midboss:true,boss:false,samongBossR170:true,r61PreserveHealth:true,spawnState:'active',maxHp:hp,hp,deadRecorded:false,attack:null,aim:null,r1462:s.sn,r1462Cast:null,floatR1462:true,cd:1.2});
+ r.r1462Sm={nid:s.nid,id:e.id,zone:s.zone,portals:[]};stats.spawned++;stats.rooms++;try{image(s.dir+s.skill.fx+'.webp');}catch(_){}try{const ts=G('toast');if(typeof ts==='function')ts(s.name,3);}catch(_){}return e;}
+function smStep(r){const x=r&&r.samongR103;if(!x||!x.zone)return;const s=BY_SZ.get(String(x.zone));if(!s)return;const dk='SAMONG:'+s.zone,M=r.r1462Sm;
+ if(M){const e=(r.enemies||[]).find(q=>q&&q.id===M.id),alive=!!e&&e.hp>0&&!e.deadRecorded&&e.spawnState!=='dead';
+  if(alive){if(Array.isArray(r.props))for(const p of r.props.filter(p=>p&&p.samongR103==='portal')){M.portals.push(p);r.props.splice(r.props.indexOf(p),1);if(!M.told){M.told=1;try{const ts=G('toast');if(typeof ts==='function')ts((BY_NID.get(M.nid)?.name||'악성 사념체')+'가 끝의 문을 막고 있습니다 · 쓰러뜨리면 문이 열립니다.',3.5);}catch(_){}}}}
+  else if(!M.down){M.down=1;defeated[dk]=1;saveDef();if(M.portals.length&&Array.isArray(r.props))r.props.push(M.portals[M.portals.length-1]);M.portals=[];}return;}
+ if(!prefs.on||defeated[dk]||!Array.isArray(r.enemies))return;const SM=window.__STORYWORLD_SAMONG_R103__,S=SM?.state?.()||{};if((S.zoneDone||[]).includes(s.zone))return;
+ const p=hero();if(!p)return;const z=window.__STORYWORLD_SAMONG_ZONES_R115__?.zone?.(s.zone)||{};let at=null;
+ if(s.samong==='kills'){const goal=Number(z.goal?.kills)||0;/* R1462j: 처치 목표가 없는 구역(R162 끈 저장의 탐색·버티기)은 들어선 지 10초 뒤 */
+  if(goal>0){if((Number(S.kills)||0)<Math.ceil(goal/2))return;}else{if(r.r1462T0==null)r.r1462T0=T();if(T()-r.r1462T0<10)return;}
+  for(let t=0;t<24&&!at;t++){const a=t*2.399,d=5+(t%4);const q={x:p.x+Math.cos(a)*d,y:p.y+Math.sin(a)*d};if(smFloor(q))at=q;}}
+ else if(s.samong==='dais'){/* R1462j 대면 구역(RE-3 승전식): 단상 16칸 안에 들어서면 영웅과 단상 사이 4~5칸 앞에 */const X=r.exploration?.samongR103?.dais;if(!X)return;const d=Math.hypot(p.x-X.x,p.y-X.y);if(d>16)return;
+  const k=Math.min(5,Math.max(3.2,d*.35));for(const off of [0,.5,-.5,1,-1]){const a=Math.atan2(X.y-p.y,X.x-p.x)+off,q={x:p.x+Math.cos(a)*k,y:p.y+Math.sin(a)*k};if(smFloor(q)){at=q;break;}}}
+ else{const X=r.exploration?.samongR103?.exit;if(!X)return;const d=Math.hypot(p.x-X.x,p.y-X.y);if(d>10)return;const k=Math.min(4.5,Math.max(3.6,d*.5));for(const off of [0,.6,-.6,1.2,-1.2]){const a=Math.atan2(p.y-X.y,p.x-X.x)+off,q={x:X.x+Math.cos(a)*k,y:X.y+Math.sin(a)*k};if(smFloor(q)){at=q;break;}}}
+ if(at)smSpawn(r,s,at);}
+// 미로에서 문을 걷어 둔 동안 사몽 HUD('문이 열렸습니다')를 상태에 맞게(QA 12-10: 길을 잘못 알 수 있음). 사몽 hud() 는 updateHUD 뒤에 돌므로 그 뒤에 덮는다.
+function smHud(){const r=G('room'),M=r&&r.r1462Sm;if(!M||M.down||!M.portals.length)return;const e=(r.enemies||[]).find(q=>q&&q.id===M.id);if(!e||!(e.hp>0)||e.deadRecorded)return;
+ const t=(BY_NID.get(M.nid)?.name||'악성 사념체')+'를 쓰러뜨리면 끝의 문이 열립니다';const d=G('document');if(!d||typeof d.getElementById!=='function')return;for(const k of ['questText','questUnlock','hint']){const el=d.getElementById(k);if(el&&el.textContent!==t)el.textContent=t;}}
 // ── 고유 스킬 ──
 let casts=[];const state=new WeakMap();
 const hero=()=>{const p=G('player');return p&&typeof p==='object'?p:null;};
@@ -104,7 +155,7 @@ function pull(C){const p=hero(),bl=G('blocked');if(!p||typeof bl!=='function')re
  const L=Math.min(C.k.pull,d-1.2),ux=dx/d,uy=dy/d;for(let i=0;i<4;i++){const nx=p.x+ux*L/4,ny=p.y+uy*L/4;let b=true;try{b=bl(nx,ny);}catch(_){}if(b)break;p.x=nx;p.y=ny;}stats.pulls=(stats.pulls||0)+1;}
 function step(){const now=T(),r=G('room'),p=hero();if(!prefs.on||!r||!p||G('loading')){return;}
  /* 쓰러짐 기억: 체력 0 이거나 엔진이 목록에서 뺐으면(쓰러진 적 정리) */if(r.r1462Spawned&&!r.r1462Down&&!(r.enemies||[]).some(e=>e&&e.nativeId===r.r1462Spawned&&e.hp>0)){r.r1462Down=1;defeated[layerNow()+':'+r.id]=1;saveDef();}
- try{ensureSpawn(r);}catch(err){fail(err);}
+ try{ensureSpawn(r);}catch(err){fail(err);}try{smStep(r);}catch(err){fail(err);}
  if(G('modal'))return;
  for(const C of casts){const live=awake(C.e,r);if(!C.fired&&now>=C.fire){if(live)fire(C,p);else C.fired=true;}
   for(const w of C.rows){if(w.hit||now<w.t0+C.k.impact/C.k.fps)continue;w.hit=true;if(!live)continue;if(Math.hypot(p.x-w.x,p.y-w.y)<=C.k.radius&&!(p.invincible>0))hurtHero(C,w);}}
@@ -131,11 +182,18 @@ function draw(){const c=G('ctx'),pr=G('project');if(!c||typeof pr!=='function')r
 const SENT={type:'r1462-fx',x:0,y:0,age:0,life:Infinity};
 function arm(){try{const fx=G('effects');if(Array.isArray(fx)&&!fx.includes(SENT)){SENT.age=0;fx.push(SENT);}}catch(_){}}
 function installLoop(){const DE=G('drawEffect');if(typeof DE==='function'&&!DE.__r1462){const base=DE;const w=function(fx,...a){if(fx&&fx.type==='r1462-fx'){try{if(prefs.on)draw();}catch(err){fail(err);}return;}return base.apply(this,[fx,...a]);};w.__r1462=true;try{Function('f','drawEffect=f')(w);}catch(err){fail(err);}}
+ const UH=G('updateHUD');if(typeof UH==='function'&&!UH.__r1462){const base=UH;const w=function(...a){const r=base.apply(this,a);try{smHud();}catch(err){fail(err);}return r;};w.__r1462=true;try{Function('f','updateHUD=f')(w);}catch(err){fail(err);}}
  const TK=G('tick');if(typeof TK==='function'&&!TK.__r1462){const base=TK;const w=function(...a){const r=base.apply(this,a);try{step();}catch(err){fail(err);}return r;};w.__r1462=true;try{Function('f','tick=f')(w);}catch(err){fail(err);}}}
 registerArt();installLoop();
 if(typeof G('tick')!=='function'){let n=0;const again=()=>{registerArt();installLoop();if(typeof G('tick')!=='function'&&++n<40)setTimeout(again,250);};setTimeout(again,0);}
 function set(v){prefs={...prefs,...(v&&typeof v==='object'?v:{on:v!==false})};try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}if(!prefs.on){for(const C of casts)endCast(C.e);casts=[];}return {...prefs};}
-window.__STORYWORLD_THOUGHTFORM_R1462__=Object.freeze({revision:REV,set,table:()=>TABLE.map(s=>({sn:s.sn,zone:s.zone,name:s.name,skill:s.skill.name})),skill:sn=>{const s=TABLE.find(t=>t.sn===sn);return s?{...s.skill}:null;},
+// R1463 감정의 탑 등 다른 오버레이가 같은 고유 스킬·그리기 틀을 쓰게: add(entry) — TABLE 항목 모양(sn·zone·nid·name·dir·skill, feet·vis 선택).
+//  BY_NID·R1377 그림 표·R1346 등록. BY_ZONE(이야기)에는 안 넣고, samong 이 있으면 BY_SZ(사몽 경로)에 넣어 등장까지 맡고, 없으면 소환은 부르는 쪽이 한다. 이미 있는 nid·모르는 layout·모자란 항목은 false.
+function add(x){try{const k=x&&x.skill;if(!x||typeof x.nid!=='string'||!x.nid||typeof x.name!=='string'||typeof x.dir!=='string'||!k||!LAYOUT[k.layout]||typeof k.fx!=='string')return false;
+ for(const f of ['n','fps','impact','radius','size','dmgK','cast','release','cd','first','range'])if(!Number.isFinite(k[f]))return false;if(BY_NID.has(x.nid))return false;
+ /* samong:'kills'|'exit'|'dais' + zone 이면 R1462 사몽 경로(등장·문 잠금·HUD·쓰러짐 기억)를 탄다 — R1463 탑 스레드 요청. 구역당 하나 */if(x.samong!=null&&(!['kills','exit','dais'].includes(x.samong)||!x.zone||BY_SZ.has(String(x.zone))))return false;
+ const s={vis:400,...x,zone:String(x.zone||''),ext:true,skill:{...k}};TABLE.push(s);BY_NID.set(s.nid,s);if(s.samong)BY_SZ.set(s.zone,s);registerArt();registerIdentity();return true;}catch(err){fail(err);return false;}}
+window.__STORYWORLD_THOUGHTFORM_R1462__=Object.freeze({revision:REV,set,add,table:()=>TABLE.map(s=>({sn:s.sn,zone:s.zone,nid:s.nid,samong:s.samong||null,name:s.name,skill:s.skill.name})),skill:sn=>{const s=TABLE.find(t=>t.sn===sn);return s?{...s.skill}:null;},
  cast:e=>{const s=e&&BY_NID.get(e.nativeId);if(!s)return false;if(!state.get(e))state.set(e,{next:0,speed:null});start(e,s,T(),hero());arm();return true;},
  defeated:()=>({...defeated}),
  inspect:()=>({revision:REV,prefs:{...prefs},...stats,casting:casts.length,spots:casts.flatMap(C=>C.rows.filter(w=>!w.hit).map(w=>[+w.x.toFixed(2),+w.y.toFixed(2)])),lastError,lastDraw})});
