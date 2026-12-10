@@ -13,18 +13,22 @@ const parse=(a,b)=>{const ed={};let cur=null;for(const l of L.slice(a,b)){const 
  if(!l.trim()||l.startsWith('── ')||l.startsWith('====')||/^  \S/.test(l)){if(cur.length)cur=null;continue;}cur.push(l.trim());}return ed;};
 const fin=L.findIndex(l=>l.trim()==='[finale.core-preserved.007]')+3,st=L.findIndex((l,i)=>i>fin&&l.startsWith('사몽 — 서문과 에피소드')),en=L.findIndex(l=>l.trim()==='[S-01.019]')+3;
 const story=parse(0,fin),sam=parse(st,en);
+// R1467(2026-12-10): 게임 대조는 사용자 최신 편집본 v4(어미 손질, 문단 ID·수 같음)로 한다. 범위(서문·문턱·S-01)는 2판 그대로.
+const L4=fs.readFileSync(R('story-source/hapil-user-edit-20261210-v4.txt'),'utf8').replace(/\r\n/g,'\n').split('\n');const f4=L4.findIndex(l=>l.trim()==='[finale.core-preserved.007]')+3,s4=L4.findIndex((l,i)=>i>f4&&l.startsWith('사몽 — 서문과 에피소드')),e4=L4.findIndex(l=>l.trim()==='[S-01.019]')+3;
+const parse4=(a,b)=>{const ed={};let cur=null;for(const l of L4.slice(a,b)){const m=l.trim().match(/^\[([A-Za-z0-9\-]+(?:\.[a-z\-]+)?)\.(\d{3})\]$/);if(m){cur=[];(ed[m[1]]=ed[m[1]]||[])[+m[2]-1]=cur;continue;}if(!cur)continue;if(!l.trim()||l.startsWith('── ')||l.startsWith('====')||/^  \S/.test(l)){if(cur.length)cur=null;continue;}cur.push(l.trim());}return ed;};
+const story4=parse4(0,f4),sam4=parse4(s4,e4);
 const first=fs.readFileSync(R('story-source/hapil-user-edit-20261209.txt'),'utf8').replace(/\r\n/g,'\n').split('\n');
 ok('story part (prologue~finale) is identical to the first edit (R1453)',L.slice(0,fin).join('\n')===first.slice(0,fin).join('\n'));
 ok('edited samong range = prelude 4 + threshold 10 + S-01 19',JSON.stringify(Object.keys(sam))==='["prelude","threshold","S-01"]'&&sam.prelude.length===4&&sam.threshold.length===10&&sam['S-01'].length===19,Object.keys(sam));
 const win={};const ctx=vm.createContext({window:win,console});for(const f of['samong-text-r103.js','voice-r381-data.js','story-canon-r106-data.js'])vm.runInContext(src(f),ctx,{filename:f});
 const S=win.__STORYWORLD_SAMONG_TEXT_R103__,C=win.__STORYWORLD_STORY_CANON_R106__;
-const miss=[];for(const[k,E]of Object.entries(sam)){const G=S.sections[k].blocks.flatMap(b=>b.paras);if(G.length!==E.length){miss.push(k+' count');continue;}E.forEach((x,i)=>{if(G[i]!==x.join('\n'))miss.push(k+'.'+(i+1));});}
+const miss=[];for(const[k,E]of Object.entries(sam4)){const G=S.sections[k].blocks.flatMap(b=>b.paras);if(G.length!==E.length){miss.push(k+' count');continue;}E.forEach((x,i)=>{if(G[i]!==x.join('\n'))miss.push(k+'.'+(i+1));});}
 ok('game samong paragraphs equal the edit (33)',!miss.length,miss);
-const sm=[];for(const[k,E]of Object.entries(story)){const G=k==='prologue.pre'?C.prologue.pre.split('\n\n'):k==='prologue.post'?C.prologue.post.split('\n\n'):k==='finale.core-preserved'?C.finale.text.split('\n\n'):C.zones[k].blocks.flatMap(b=>b.paras);E.forEach((x,i)=>{if(G[i]!==x.join('\n'))sm.push(k+'.'+(i+1));});}
+const sm=[];for(const[k,E]of Object.entries(story4)){const G=k==='prologue.pre'?C.prologue.pre.split('\n\n'):k==='prologue.post'?C.prologue.post.split('\n\n'):k==='finale.core-preserved'?C.finale.text.split('\n\n'):C.zones[k].blocks.flatMap(b=>b.paras);E.forEach((x,i)=>{if(G[i]!==x.join('\n'))sm.push(k+'.'+(i+1));});}
 ok('story canon still equals the edit',!sm.length,sm.slice(0,4));
 const sent=t=>{const out=[];String(t).split(/\n\s*\n/).forEach(p=>{p=p.replace(/\s+/g,' ').trim();if(!p)return;(p.match(/[^.?!…。]+(?:[.?!…。]+["”’」』)]*|$)/g)||[p]).forEach(r=>{r=r.trim();if(r)out.push(r);});});return out;};
 const idOf=s=>crypto.createHash('sha1').update(s.trim()).digest('hex').slice(0,16);const IDS=new Set(win.__STORYWORLD_VOICE_R381_DATA__.ids);
-const all=[];for(const E of Object.values(sam))for(const x of E)all.push(...sent(x.join('\n')));
+const all=[];for(const E of Object.values(sam4))for(const x of E)all.push(...sent(x.join('\n')));
 const noRec=all.filter(s=>!IDS.has(idOf(s))),noFile=all.filter(s=>!fs.existsSync(R('r96/runtime-text/assets/r381/voice/'+idOf(s)+'.mp3')));
 ok('every edited samong sentence keeps a recording ('+all.length+')',all.length>100&&!noRec.length,noRec.slice(0,3));
 ok('recording files exist',!noFile.length,noFile.slice(0,3));

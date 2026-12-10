@@ -12,7 +12,8 @@ check('canon file hash is the improved canon',sha(canon)===SHA,sha(canon));
 const canonText=canon.toString('utf8').replace(/\r\n/g,'\n');
 const norm=s=>String(s).replace(/\s+/g,' ').trim();
 // R1453(2026-12-09): 스토리 모드(프롤로그~최종장) 문단은 사용자 편집본이 새 기준 — 문단 대조는 그 파일로 한다(옛 정본 파일·해시 확인은 그대로).
-const canonNorm=norm(fs.readFileSync(R('story-source/hapil-user-edit-20261209.txt'),'utf8').replace(/\r\n/g,'\n'));
+// R1467(2026-12-10): 사용자 편집본 v4(사몽역행 전까지, 어미 손질)가 새 기준 — 문단 대조는 v4 파일로 한다.
+const canonNorm=norm(fs.readFileSync(R('story-source/hapil-user-edit-20261210-v4.txt'),'utf8').replace(/\r\n/g,'\n'));
 function embedded(html,name){const i=html.indexOf('window.'+name+'=');if(i<0)return null;let j=html.indexOf('{',i),d=0,str=false,esc=false;for(let k=j;k<html.length;k++){const c=html[k];if(str){if(esc)esc=false;else if(c==='\\')esc=true;else if(c==='"')str=false;continue;}if(c==='"')str=true;else if(c==='{')d++;else if(c==='}'){d--;if(!d)return JSON.parse(html.slice(j,k+1));}}return null;}
 const html=fs.readFileSync(R('r96/runtime-text/index.html'),'utf8');
 const R54=embedded(html,'__STORYWORLD_CAMPAIGN_DATA_R54__'),R75=embedded(html,'__STORYWORLD_STORY_DATA_R75__');
@@ -56,7 +57,8 @@ const SAMONG_SHA='dc0100ea6da3c4f3b879fea721f91537e0b96d1d51ba907fe605e30796604c
 check('사몽 canon file hash is the 총집본',sha(samongCanon)===SAMONG_SHA,sha(samongCanon));
 const samongNorm=norm(samongCanon.toString('utf8').replace(/\r\n/g,'\n'));
 // R1457(2026-12-09): 사몽 서문·문턱·S-01 은 사용자 편집본 2판이 기준 — 그 세 구역 문단은 편집본 파일에서 찾는다.
-const userEdit2Norm=norm(fs.readFileSync(R('story-source/hapil-user-edit-20261209b.txt'),'utf8').replace(/\r\n/g,'\n'));const R1457_SECTIONS=new Set(['prelude','threshold','S-01']);
+// R1467(2026-12-10): 사몽 서문~S-07(사몽역행 전까지)은 사용자 편집본 v4가 기준.
+const userEdit2Norm=norm(fs.readFileSync(R('story-source/hapil-user-edit-20261210-v4.txt'),'utf8').replace(/\r\n/g,'\n'));const R1457_SECTIONS=new Set(['prelude','threshold','S-01','S-02','S-03','S-04','S-05','DYS-01','DYS-02','DYS-03','DYS-04','DYS-05','DYS-06','DYS-07','DYS-08','DYS-09','DYS-10','DYS-11','DYS-12','DYS-13','S-07']);
 check('사몽 text module built from the 총집본',ST?.sha256===SAMONG_SHA&&Object.keys(ST.sections).length===45,ST?.sha256+' '+Object.keys(ST?.sections||{}).length);
 const sbad=[];let scount=0;for(const[k,s]of Object.entries(ST.sections))for(const b of s.blocks)for(const p of b.paras){scount++;if(!(R1457_SECTIONS.has(k)?userEdit2Norm:samongNorm).includes(norm(p)))sbad.push(k+':'+p.slice(0,24));}
 // R114 문체수정본은 문단을 합쳐 984→631문단이 되었다(42구간 모두 채워짐).

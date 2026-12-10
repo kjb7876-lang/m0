@@ -8,7 +8,8 @@ const EDIT_SHA='ddcdd199d32ae4463e07526179a3266bcd41a749a5c7cf948b275c8564e07a1c
 const raw=fs.readFileSync(R('story-source/hapil-user-edit-20261209.txt'));
 ok('user edit file kept byte-for-byte',crypto.createHash('sha256').update(raw).digest('hex')===EDIT_SHA);
 // 편집본 문단(ID → 줄들). 편집 범위는 [finale.core-preserved.007] 까지.
-const L=raw.toString('utf8').replace(/\r\n/g,'\n').split('\n');const end=L.findIndex(l=>l.trim()==='[finale.core-preserved.007]')+3;
+// R1467(2026-12-10): 게임 대조는 사용자 최신 편집본 v4(어미 손질, 문단 ID·수 같음)로 한다. 위 해시 확인은 1판 원본 보존.
+const L=fs.readFileSync(R('story-source/hapil-user-edit-20261210-v4.txt'),'utf8').replace(/\r\n/g,'\n').split('\n');const end=L.findIndex(l=>l.trim()==='[finale.core-preserved.007]')+3;
 const ed={};let cur=null;for(const l of L.slice(0,end)){const m=l.trim().match(/^\[([A-Za-z0-9\-]+(?:\.[a-z\-]+)?)\.(\d{3})\]$/);
  if(m){cur=[];(ed[m[1]]=ed[m[1]]||[])[+m[2]-1]=cur;continue;}if(!cur)continue;if(!l.trim()||l.startsWith('── ')||l.startsWith('====')){if(cur.length)cur=null;continue;}cur.push(l.trim());}
 const norm=s=>String(s).replace(/\s+/g,' ').trim();
