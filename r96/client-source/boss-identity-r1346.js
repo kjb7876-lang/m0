@@ -17,7 +17,7 @@
 if(window.__STORYWORLD_BOSS_IDENTITY_R1346__)return;
 const REV='R1346-identity-1',KEY='storyworld.r1346.identity',TAU=Math.PI*2;
 let prefs={on:true};try{prefs={...prefs,...JSON.parse(localStorage.getItem(KEY)||'{}')};}catch(_){}
-const stats={casts:0,bursts:0,hits:0,draws:0,errors:0,blasts:0};let lastError=null,lastSpots=null;
+const stats={casts:0,bursts:0,hits:0,draws:0,errors:0,blasts:0};let lastError=null,lastSpots=null,lastShape=null;
 const fail=e=>{stats.errors++;lastError=String(e?.message||e).slice(0,200);};
 const G=k=>{try{return Function('return typeof '+k+'!=="undefined"?'+k+':undefined')();}catch(_){return undefined;}};
 const T=()=>{const t=G('time');return typeof t==='number'?t:0;};
@@ -105,12 +105,12 @@ const TABLE=Object.fromEntries(Object.entries(ROWS).map(([id,r])=>[id,mk(id,r)])
 const ALIAS=Object.freeze({'mb-ep1a10|중독을 부르는 주사기 환영체':'mb-ep1a09','mb-ep1a08|병원 심부의 집도의':'mb-ep1a08s'});
 const idOf=e=>{if(!e)return '';const n=String(e.nativeId||e.id||'');return ALIAS[n+'|'+e.name]||n;};
 function spec(e){if(!prefs.on||!e)return null;const id=idOf(e);return extra.get(id)||TABLE[id]||null;}
-function allow(kind,e){const s=spec(e);if(!s)return undefined;
+function allow(kind,e){if(kind==='disaster'&&prefs.on){try{if(window.__STORYWORLD_BOSS_SKILL_MIX_R1465__?.disasterKind?.(e))return true;}catch(_){}}/* R1465(사용자 12-10 08:55Z): 재해는 모든 보스 공용, 보스에 맞는 종류 */const s=spec(e);if(!s)return undefined;
  if(kind==='meteor')return true;/* 사용자 14:01Z: 공용 운석·바닥 고리 모든 보스 유지 */
  if(kind==='disaster')return s.disaster!==false;
  if(kind==='flyMeteor')return FIRE.has(s.id);
  return undefined;}
-const disasterKind=e=>{const s=spec(e);return s&&typeof s.disaster==='string'?s.disaster:null;};
+const disasterKind=e=>{if(prefs.on){try{const k=window.__STORYWORLD_BOSS_SKILL_MIX_R1465__?.disasterKind?.(e);if(k)return k;}catch(_){}}const s=spec(e);return s&&typeof s.disaster==='string'?s.disaster:null;};
 const sheetOf=name=>SHEETS[FAMILY[name]||name]||null;
 const sheetByPath=p=>Object.values(SHEETS).find(s=>s.path===p)||null;
 function ownerOf(h){try{const r=G('room');return (r?.enemies||[]).find(e=>e&&e.id===h.owner)||null;}catch(_){return null;}}
@@ -133,7 +133,8 @@ function inked(sh,im,col,row){if(!(sh.ink>0&&sh.ink<=1))return null;const k=sh.p
  INK.set(k,cv);return cv;}
 function cellDraw(sh,f,sx,sy,w,alpha){const c=G('ctx'),im=image(sh.path);if(!c||!im||!(f>=0&&f<sh.n))return false;const col=f%sh.cols,row=Math.floor(f/sh.cols);
  const br=sh.bright>0&&sh.bright!==1&&sh.bright<=2,sat=sh.sat>0&&sh.sat!==1&&sh.sat<=2;/* R1358: 시트별 밝기·채도(brightness·saturate 만 — 기록기 안전) */
- const fl=(br?'brightness('+sh.bright+')':'')+(br&&sat?' ':'')+(sat?'saturate('+sh.sat+')':'');
+ const hu=Number.isFinite(sh.hue)&&sh.hue!==0&&Math.abs(sh.hue)<=180;/* R1465: 임시 시트 색을 서사에 맞춤(hue-rotate — 기록기 안전 필터) */
+ const fl=[br?'brightness('+sh.bright+')':'',sat?'saturate('+sh.sat+')':'',hu?'hue-rotate('+sh.hue+'deg)':''].filter(Boolean).join(' ');
  const was=c.globalAlpha,wf=c.filter;c.globalAlpha=Math.max(0,Math.min(1,alpha==null?1:alpha));if(fl)c.filter=fl;
  try{const ik=inked(sh,im,col,row);if(ik)c.drawImage(ik,0,0,sh.cell,sh.cell,sx-w/2,sy-w*sh.py/sh.cell,w,w);else c.drawImage(im,col*sh.cell,row*sh.cell,sh.cell,sh.cell,sx-w/2,sy-w*sh.py/sh.cell,w,w);}finally{c.globalAlpha=was;if(fl)c.filter=wf;}stats.draws++;return true;}
 // R431 던지기 폭발 대신 그 보스의 터짐 시트(이미 R431 scope 안에서 불림). 그렸으면 true.
@@ -159,14 +160,16 @@ let casts=[];const state=new WeakMap();
 function hero(){return G('player');}
 function liveBoss(e){return !!e&&e.hp>0&&!e.deadRecorded&&(!e.spawnState||e.spawnState==='active')&&e.visible!==false&&!e.disabled;}
 function blockedAt(x,y){try{const bl=G('blocked'),r=G('room');return typeof bl==='function'&&bl(x,y,.25,r);}catch(_){return false;}}
+const MIX=()=>window.__STORYWORLD_BOSS_SKILL_MIX_R1465__;/* R1465: 고유 스킬 위주 — 재사용 시간·시전마다 배치 변주·고유 시전 셈 */
 function start(e,s,now){const p=hero();if(!p)return;const id=idOf(e),st=state.get(e)||{n:0};st.n++;state.set(e,st);
- const shape=s.sig.shape,sh=sheetOf(s.sig.sheet),lead=Math.floor(sh.n*TUNE.impact)/sh.fps;
- let pts=shape==='chase'?[]:layout(shape,e,p,id,st.n).filter(q=>!blockedAt(q.x,q.y));
+ let v=null;try{v=MIX()?.variant?.(e,s.sig,st.n)||null;}catch(err){fail(err);}
+ const shape=v&&ARCH.includes(v.shape)?v.shape:s.sig.shape,sh=sheetOf(s.sig.sheet),lead=Math.floor(sh.n*TUNE.impact)/sh.fps;
+ let pts=shape==='chase'?[]:layout(shape,e,p,id+(v&&v.salt?':'+v.salt:''),st.n);if(v&&shape!=='chase'){try{pts=MIX().shapeSpots(pts,v,e,p)||pts;}catch(err){fail(err);}}pts=pts.filter(q=>!blockedAt(q.x,q.y));
  if(sh.keep>0&&sh.keep<1)pts=pts.filter((q,i)=>Math.floor((i+1)*sh.keep)>Math.floor(i*sh.keep));/* R1358b: 너무 많아 산만한 시트는 자리 수를 keep 비율로 솎음 */
- const C={e,id,shape,sh,t0:now,lead,dmg:Math.max(1,(Number(e.damage)||20)*TUNE.dmgK),cap:Math.max(1,(Number(e.damage)||20)*TUNE.cap),dealt:0,rows:[],chase:shape==='chase'?{left:4+(hash(id)%3),next:now,gap:.5+(hash(id)%3)*.08}:null};
+ const C={e,id,shape,sh,t0:now,lead,dmg:Math.max(1,(Number(e.damage)||20)*TUNE.dmgK),cap:Math.max(1,(Number(e.damage)||20)*TUNE.cap),dealt:0,rows:[],chase:shape==='chase'?{left:4+(hash(id)%3)+(v&&v.repeat>1?2:0),next:now,gap:.5+(hash(id)%3)*.08}:null};
  for(const q of pts)C.rows.push({x:q.x,y:q.y,t0:now+q.d,hit:false});
  lastSpots=pts.map(q=>[+(q.x-p.x).toFixed(1),+(q.y-p.y).toFixed(1),+q.d.toFixed(2)]);if(shape==='chase')lastSpots=[id,'chase',C.chase.left,C.chase.gap];
- casts.push(C);if(casts.length>6)casts.shift();stats.casts++;stats.bursts+=C.rows.length;}
+ lastShape=shape;casts.push(C);if(casts.length>6)casts.shift();stats.casts++;stats.bursts+=C.rows.length;try{MIX()?.note?.('unique',e,'r1346-signature',now);}catch(err){fail(err);}}
 function hurtHero(C){const hf=G('hurt'),p=hero();if(typeof hf!=='function'||!p)return;if(C.dealt+C.dmg>C.cap+1e-9)return;let r;try{r=hf(C.dmg,{r1346:C.id,source:C.e,enemy:C.e,kind:'r1346-signature'});}catch(err){fail(err);return;}
  if(r==='ignored'||r==='invulnerable'||r==='parried'||r===false)return;C.dealt+=C.dmg;stats.hits++;}
 function step(){const now=T(),r=G('room'),p=hero();if(!prefs.on||!r||!p){casts=[];return;}
@@ -175,8 +178,8 @@ function step(){const now=T(),r=G('room'),p=hero();if(!prefs.on||!r||!p){casts=[
   for(const w of C.rows){if(w.hit||now<w.t0+C.lead)continue;w.hit=true;if(!liveBoss(C.e))continue;if(Math.hypot(p.x-w.x,p.y-w.y)<=TUNE.radius&&!(p.invincible>0))hurtHero(C);}}
  for(const e of r.enemies||[]){const s=spec(e);if(!s||!s.sig||!liveBoss(e))continue;const st=state.get(e)||{n:0};state.set(e,st);
   const d=Math.hypot(p.x-e.x,p.y-e.y);if(d>TUNE.range){if(st.next)st.next=Math.max(st.next,now+2);continue;}
-  if(!st.next){st.next=now+TUNE.first;continue;}
-  if(now>=st.next&&!casts.some(C=>C.e===e&&(C.rows.some(w=>!w.hit)||C.chase&&C.chase.left>0))){st.next=now+TUNE.cd+(hash(idOf(e)+st.n)%100)/100*TUNE.jitter;start(e,s,now);}}
+  if(!st.next){st.next=now+(MIX()?.first?.(e)??TUNE.first);continue;}
+  if(now>=st.next&&!casts.some(C=>C.e===e&&(C.rows.some(w=>!w.hit)||C.chase&&C.chase.left>0))){st.next=now+(MIX()?.cd?.(e,TUNE.cd)??TUNE.cd)+(hash(idOf(e)+st.n)%100)/100*TUNE.jitter;start(e,s,now);}}
  if(casts.length)arm();}
 function draw(){const c=G('ctx'),pr=G('project');if(!c||typeof pr!=='function')return;const now=T();
  for(const C of casts)for(const w of C.rows){const a=now-w.t0;if(a<0)continue;const f=Math.floor(a*C.sh.fps);if(f>=C.sh.n)continue;const q=pr(w.x,w.y),W=unit(w.x,w.y)*TUNE.size*(C.sh.scale>0?C.sh.scale:1);/* R1358: 칸 안 그림 크기가 다른 Dots 시트는 scale 로 맞춤 */
@@ -191,5 +194,5 @@ function set(v){prefs={...prefs,...(v&&typeof v==='object'?v:{on:v!==false})};tr
 window.__STORYWORLD_BOSS_IDENTITY_R1346__=Object.freeze({revision:REV,set,spec,allow,disasterKind,groundSigil:()=>prefs.on?false:undefined,r411Pair,burstSheet,blastSheet,drawBlast,sheetOf,sheetByPath,register,
  table:()=>Object.values({...TABLE,...Object.fromEntries(extra)}),archetypes:ARCH,addSheet,tune:TUNE,families:FAMILY,
  cast:(e)=>{const s=spec(e);if(!s||!s.sig)return false;start(e,s,T());arm();return true;},
- inspect:()=>({revision:REV,prefs:{...prefs},...stats,casting:casts.length,lastSpots,lastError})});
+ inspect:()=>({revision:REV,prefs:{...prefs},...stats,casting:casts.length,lastSpots,lastShape,lastError})});
 })();
