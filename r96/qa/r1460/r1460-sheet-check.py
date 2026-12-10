@@ -18,7 +18,7 @@ def _px(c, half=True):  # PIL 만(CI 에 numpy 없음), 2px 간격 표본(256×2
     c = c.convert('RGBA')
     if half: c = c.resize((C // 2, C // 2), Image.NEAREST)
     f = getattr(c, 'get_flattened_data', None); return list(f() if f else c.getdata())
-HOLD = {'461', '462'}  # QA 7분야(12-10) 미달 → 표에 없고 옛 그림 유지(재주문판이 오면 HOLD 에서 뺀다)
+HOLD = set()  # 12-10 03:18Z 사용자 '웃는가면 집도의 둘다 좋던데 모션만 일관성 있다면' → QA 8.56·8.66 이어도 적용(이전 HOLD 461·462)
 def _al(c): return [p[3] > 60 for p in _px(c)]
 def _diff(x, y): return sum(1 for u, v in zip(x, y) if u != v) / max(1, sum(1 for u, v in zip(x, y) if u or v))
 def _cx(m): xs = [(i % (C // 2)) * 2 for i, v in enumerate(m) if v]; return sum(xs) / len(xs) if xs else -1
@@ -51,6 +51,13 @@ for num, (K, name, key_bg, extra) in MOBS.items():
         cs = [_al(c) for c in cells(D, 'death_side')]
         ok(sum(cs[-1]) < sum(cs[0]) * .35, f'{K} 죽음 마지막 칸 넓이 {sum(cs[-1])} ≥ 첫 칸 35%({sum(cs[0])})')
 D2 = RD.get('mb-ep1a08s@ep1a08')
+if D2:  # R1460c 사용자 '발은 너가 그려서': 위·아래 공격(원본이 허리 아래 잘림)에 다리가 있고, 공격 중 다리가 한 자세로 굳어 있지 않음(내딛기)
+    for key in ('atk_up', 'atk_down'):
+        legs = []
+        for i, c in enumerate(cells(D2, key)):
+            lc = c.crop((0, 400, C, C)); m = _al(lc.resize((C, C - 400)))  # 발 줄 위 88px
+            ok(sum(m) > 3000, f'집도의 {key} 칸{i} 다리 없음({sum(m)})'); legs.append(m)
+        ok(any(_diff(legs[0], x) > .08 for x in legs[1:]), f'집도의 {key} 다리가 6칸 내내 같은 자세(내딛기 없음)')
 if D2: ok(D2.get('game') == '병원 심부의 집도의', f"집도의 표 game {D2.get('game')!r}(같은 엔진 id 안정화 감독과 이름으로 나눔)")
 # ── 회귀
 for k in ('dist00-boss@dist00', 'mb-dist02@dist02', 'mb-dist03@dist03', 'mb-dist06@dist06', 'mb-dist01@dist01', 'a11-boss@ep1a11'): ok(k in RD, f'회귀: R1395 표에서 {k} 빠짐')
