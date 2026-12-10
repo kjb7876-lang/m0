@@ -1057,6 +1057,8 @@ jobs:
         run: node r96/qa/r1452/r1452-cpu-check.cjs
       - name: R1452 batch-1 Dots dedicated 2D art by mob name (black pillar spellcaster, glass wraith, clockwork scavenger, samong bomb-memory hound) CPU check
         run: node r96/qa/r1452/r1452-art-check.cjs
+      - name: R1464 samong bosses use their own 2D art and own story skill (no borrowed donor art/skill; 상대 초인 vibro blade + power-conduit finisher) CPU check
+        run: node r96/qa/r1464/r1464-cpu-check.cjs
       - name: R1454 Balrog boss new 2D sheets (user Gemini, 9 sheets incl. death) table and death hook CPU check
         run: node r96/qa/r1454/r1454-cpu-check.cjs
       - name: R1454 Balrog boss new 2D sheet image check (green key, watermark, feet, size)
