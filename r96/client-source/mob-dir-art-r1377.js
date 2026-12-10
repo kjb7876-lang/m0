@@ -235,7 +235,9 @@ function post(e,cmds,st0){const D=entry(e);if(!D)return;stats.posts++;const s=st
  else if(!s.ref&&(D.anyRef||hasSheets(D)))remember(e,s,D,c,true);/* R1408 처음부터 때리는 몹도 임시 기준 */
  if(!s.ref){stats.noRef++;last={id:e.nativeId,why:'no-ref',src:srcOf(c).slice(-64),rect:Array.isArray(c.sourceRect)?c.sourceRect.map(Math.round):null,marks:[!!c.r974,!!c.r1029]};return;}
  let S=null,f=0,sg=1,k='';
- if(a){if(s.akey!==a.key){s.akey=a.key;const h=heroDir(e);s.adir=h?.dir||'side';s.asg=h?.sg||1;}
+ /* R1462 악성 사념체 고유 스킬 시전(e.r1462Cast, thoughtform-r1462.js): 표에 skill_cast_side 가 있으면 시전 동안 그 시트를 진행도로(영웅 쪽을 봄) */
+ const cs=e.r1462Cast,CS=cs&&D.sheets.skill_cast_side;if(CS&&t>=cs.t0&&t<cs.t1){k='skill_cast_side';S=CS;f=Math.max(0,Math.min(S.n-1,Math.floor((t-cs.t0)/Math.max(.05,cs.t1-cs.t0)*S.n)));sg=faceSg(e,D,s.ref.flip);}
+ else if(a){if(s.akey!==a.key){s.akey=a.key;const h=heroDir(e);s.adir=h?.dir||'side';s.asg=h?.sg||1;}
   k='atk_'+s.adir;S=D.sheets[k];if(S){f=atkCell(S.n,a);sg=s.adir==='side'?s.asg:1;}}
  else if(hurt){k='hit_side';S=D.sheets[k];if(S){f=Math.max(0,Math.min(S.n-1,Math.floor((1-Math.min(1,e.hitTimer/.15))*S.n)));sg=faceSg(e,D,s.ref.flip);}
   /* 피격 시트가 없으면 엔진 피격 그림(크기·발 자리가 다른 그림) 대신 같은 대기 시트로 — 한 모습 유지 */else if(D.sheets.idle_side){k='idle_side';S=D.sheets[k];f=Math.floor(t*(S.fps||6))%S.n;sg=s.ref.flip;}}
