@@ -64,6 +64,11 @@ if D4:
     for key in ('walk_up', 'atk_up'):
         xs = [x for x in (_barx(c) for c in cells(D4, key)) if x is not None]
         ok(len(xs) >= 2 and statistics.median(xs) < 256, f'꼭두각시 {key} 조종대가 왼쪽이 아님({[round(x) for x in xs]})')
+if D4:  # QA 8.47 지적(12-10): 회백 한 톤이라 어두운 불면귀 마을에서 흰 덩어리 → 불투명 몸 명도 중앙값 .32 아래(옛 손질 .43~.45, 새 .21 안팎), 조종대 실이 대기·걷기 칸에 보임
+    for key in ('idle_side', 'walk_side', 'walk_down'):
+        for i, c in enumerate(cells(D4, key)):
+            L = sorted((r * 3 + g * 6 + b) / 2550 for r, g, b, a in _px(c) if a > 230)
+            ok(L and L[len(L) // 2] < .32, f'꼭두각시 {key} 칸{i} 몸 명도 중앙 {L[len(L) // 2] if L else None:.2f} ≥ .32(너무 밝음)')
 # ── 회귀
 ok(RD.get('h103-s1@hando03', {}).get('r1395') == '114', '회귀: 같은 이름 일반 몹 h103-s1 그림(114)이 바뀜')
 ok(RD.get('h103-boss@hando03', {}).get('r1395') == '040', '회귀: 악몽왕 그림(040)이 바뀜')

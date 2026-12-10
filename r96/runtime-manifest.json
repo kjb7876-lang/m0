@@ -27924,48 +27924,48 @@
     },
     {
       "path": "assets/r1395/464-puppet-mist/atk_down6.webp",
-      "bytes": 251856,
-      "sha256": "41951f16d04152999f899c23ed6b714b146c4662e5a6d2b9d429db526bb5bc1f"
+      "bytes": 227678,
+      "sha256": "bc8ea82bb0e96f05f5dca55ab9a4aec8408bb4cbc2f41a42e7dae8d759cfde19"
     },
     {
       "path": "assets/r1395/464-puppet-mist/atk_side6.webp",
-      "bytes": 218654,
-      "sha256": "556226eb25f4dd36ea011453b54f2c8de191be4d25f414ee0e709051cb567a4f"
+      "bytes": 202764,
+      "sha256": "a079b0c7ef71a56fa5a3daa9fa802363d0ce5cbf29e514128a94ec9a1ff8d262"
     },
     {
       "path": "assets/r1395/464-puppet-mist/atk_up6.webp",
-      "bytes": 188752,
-      "sha256": "68736dba797bab893f5e1ac460471062e3901f01010a84e9b23cd3abf177a61e"
+      "bytes": 174540,
+      "sha256": "cffdb0661569f49685e371212ffec27fdea7828c384c52050546a52995267e79"
     },
     {
       "path": "assets/r1395/464-puppet-mist/death_side6.webp",
-      "bytes": 212094,
-      "sha256": "0c7f0683120ca912aba390559e2bd496afb17e96c395673d3dc4a84efaa07b93"
+      "bytes": 192790,
+      "sha256": "8fdf8d659a24f06229d64dc8d1cbfc0324dd14b6050e90e0f1e85991b074b022"
     },
     {
       "path": "assets/r1395/464-puppet-mist/hit_side3.webp",
-      "bytes": 136778,
-      "sha256": "89dab7be737915d848873a55c84ef9627651da9961e85c54a5481bc8963bd291"
+      "bytes": 133554,
+      "sha256": "84d19a4cdbaf7efad0e2e0f7469405006035be2be776858625852e5fc97b8f2b"
     },
     {
       "path": "assets/r1395/464-puppet-mist/idle_side4.webp",
-      "bytes": 150878,
-      "sha256": "cadda81ce239c66c2a894afd67b392b8612abef41abd1c22fbac0635200bf4cd"
+      "bytes": 144164,
+      "sha256": "7bbf1727c6bb47ac42f491d86cf33f7ceb922025c4d5db39368c1b588bcae226"
     },
     {
       "path": "assets/r1395/464-puppet-mist/walk_down4.webp",
-      "bytes": 135380,
-      "sha256": "919945a373434091776146042fef43914158b407d97a2108115c0dbf63164ff7"
+      "bytes": 129480,
+      "sha256": "f26a06d21c16b2702cea9ab01c028db9cc2f887611235893f37c9bf8c291ad53"
     },
     {
       "path": "assets/r1395/464-puppet-mist/walk_side6.webp",
-      "bytes": 215614,
-      "sha256": "53708ba993d3310c05eb8dfbb042a11eb85fce500b91cece144d58626c5f44bd"
+      "bytes": 207602,
+      "sha256": "7ac1a7d6f35ad9249a5cc1c01c01eb2aea08dd6f4f487dafa6a4bc9e319938fe"
     },
     {
       "path": "assets/r1395/464-puppet-mist/walk_up4.webp",
-      "bytes": 119590,
-      "sha256": "997e51358703f9ad932508f13a029eca1ff4c7914c41058e0de9354b75f44b87"
+      "bytes": 113442,
+      "sha256": "114969c5eb47f6662e35d9a5d83d6f8303303706934348b5f14f7b17a694da2a"
     },
     {
       "path": "assets/r1398/tele-arc-charge-half.webp",
@@ -74984,7 +74984,7 @@
     }
   ],
   "fileCount": 14996,
-  "totalBytes": 2105825853,
+  "totalBytes": 2105722271,
   "webHTMLSha256": "b3e142fe4942bde986b07832c4f2bf966d3d056217d6982ea00fc87e3ff89331",
   "largest": [
     {
