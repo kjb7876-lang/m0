@@ -30654,8 +30654,8 @@
     },
     {
       "path": "assets/r1464/fx/s3-patroller-steps-fx24.webp",
-      "bytes": 114984,
-      "sha256": "e622bd05fc07e6a2f419a206cd4935908a7114c399318703b2dc06015c0e95a6"
+      "bytes": 138896,
+      "sha256": "c214361df81ca5a605d0cadc562fc9d9e636e466d84ede8a432721c1c7464690"
     },
     {
       "path": "assets/r1464/fx/s4-black-loop-fx24.webp",
@@ -30686,11 +30686,6 @@
       "path": "assets/r1464/s2-stitched-lady/cast/atk_side6.webp",
       "bytes": 227588,
       "sha256": "c3244d6251daa7efc522fd7327f770312b72b3c96de4294cd68f3ed6ac0e6ad6"
-    },
-    {
-      "path": "assets/r1464/s3-patroller-steps/cast/atk_side6.webp",
-      "bytes": 122270,
-      "sha256": "08602b47ea18127334e6c7678b26ae11dc7538a84f7352c711ababeeac3546e4"
     },
     {
       "path": "assets/r1464/s4-black-loop/cast/atk_side6.webp",
@@ -76134,8 +76129,8 @@
     },
     {
       "path": "samong-boss-dots-r1464-data.js",
-      "bytes": 6416,
-      "sha256": "55b61e6a5def54316a573f75dd38c697fbaed6995ca447abf7629a88478e4bff"
+      "bytes": 6270,
+      "sha256": "da14cc39e7c0a7cdc44509e56e5d8725f81e5f2d764f8e46cafabcba5251ff0c"
     },
     {
       "path": "samong-boss-own-r1464.js",
@@ -76978,8 +76973,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 15144,
-  "totalBytes": 2131823674,
+  "fileCount": 15143,
+  "totalBytes": 2131725170,
   "webHTMLSha256": "d32036f94c72ba22de901d3e705f0f93f41ea023c67e3c81fc60c9f53fc31095",
   "largest": [
     {

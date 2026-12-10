@@ -96,7 +96,9 @@ def s3_cast(im):
         W, H = int(CELL * 1.06), int(CELL * 1.06); r = big.resize((W, H), Image.BICUBIC); cx = (bb[0] + bb[2]) / 2
         t = Image.new('RGBA', (CELL, CELL), (0, 0, 0, 0)); t.paste(r, (int(cx - cx * 1.06), int(bb[3] - bb[3] * 1.06))); big = t
     return _join([C[0], C[2], C[3], big, C[3], C[5]])
-FX_FIX = {'S3': s3_fx}; CAST_FIX = {'S3': s3_cast}; FX_EXTRA = {'S3': {'scale': 1.5}}
+FX_FIX = {'S3': s3_fx}; CAST_FIX = {}; FX_EXTRA = {'S3': {'scale': 1.5}}
+# QA 재심사(12-10 13:0xZ): S3 시전 6칸은 열쇠를 드는 칸이 없어 걷기로 읽힘(8.60) → 시전 자세는 빼고 R380 기본 몸 유지, Dots 새 시전 칸 재요청
+CAST_OFF = {'S3'}
 for _k, _n in NEED.items(): FIX[('B4', _k)] = b4_atk if _k.startswith('atk_') else b4_plain(_n)
 
 # 제 R380 그림 보스는 frameFor 칸으로 시전 자세를 그린다 → 엔진이 visibleHeight 를 보스 키로 맞추므로, R380 시트의 (visibleHeight ÷ 실제 몸 키) 비율을
@@ -140,7 +142,7 @@ def main():
     for s, (slug, name) in SKILL.items():
         R = report[s] = {'name': name, 'errors': []}
         fx = os.path.join(src, s, 'fx24.png'); cs = os.path.join(src, s, 'cast_side6.png')
-        for p, size in ((fx, (1536, 1024)), (cs, (3072, 512))):
+        for p, size in ((fx, (1536, 1024)),) + (() if s in CAST_OFF else ((cs, (3072, 512)),)):
             if not os.path.exists(p): R['errors'].append('없음 ' + os.path.basename(p)); continue
             im = Image.open(p).convert('RGBA')
             if im.size != size: R['errors'].append(f'{os.path.basename(p)} 크기 {im.size}'); continue
