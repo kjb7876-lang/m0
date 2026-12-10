@@ -161,7 +161,7 @@ function hero(){return G('player');}
 function liveBoss(e){return !!e&&e.hp>0&&!e.deadRecorded&&(!e.spawnState||e.spawnState==='active')&&e.visible!==false&&!e.disabled;}
 function blockedAt(x,y){try{const bl=G('blocked'),r=G('room');return typeof bl==='function'&&bl(x,y,.25,r);}catch(_){return false;}}
 const MIX=()=>window.__STORYWORLD_BOSS_SKILL_MIX_R1465__;/* R1465: 고유 스킬 위주 — 재사용 시간·시전마다 배치 변주·고유 시전 셈 */
-function start(e,s,now){const p=hero();if(!p)return;const id=idOf(e),st=state.get(e)||{n:0};st.n++;state.set(e,st);
+function start(e,s,now){const p=hero();if(!p)return;e.r1346CastT=now;/* R1464: 시전 시각(R1377 이 사몽 보스 Dots 시전 자세 cast_side 를 이만큼 돌림) */const id=idOf(e),st=state.get(e)||{n:0};st.n++;state.set(e,st);
  let v=null;try{v=MIX()?.variant?.(e,s.sig,st.n)||null;}catch(err){fail(err);}
  const shape=v&&ARCH.includes(v.shape)?v.shape:s.sig.shape,sh=sheetOf(s.sig.sheet),lead=Math.floor(sh.n*TUNE.impact)/sh.fps;
  let pts=shape==='chase'?[]:layout(shape,e,p,id+(v&&v.salt?':'+v.salt:''),st.n);if(v&&shape!=='chase'){try{pts=MIX().shapeSpots(pts,v,e,p)||pts;}catch(err){fail(err);}}pts=pts.filter(q=>!blockedAt(q.x,q.y));

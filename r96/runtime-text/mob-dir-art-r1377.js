@@ -75,7 +75,7 @@ const core1452=(s,keep)=>{let t=String(s||'').replace(/^(중간보스|출현 둥
 /* '기계화 감옥 공명기사'(kair07)처럼 '기계화' 가 붙은 이름은 그 이름 표를 먼저 — 기계화 아닌 '감옥 공명기사'(u202)는 제 그림 */
 const named1452=(D,nm)=>{const k1=core1452(nm,1),k=core1452(nm);return (k1.length>=2&&D['@name:'+k1])||(k.length>=2&&D['@name:'+k])||null;};
 function foreign1452(R,e,nm){if(R.game||!R.name)return false;const a=core1452(nm),b=core1452(R.name);return a.length>=2&&b.length>=2&&!a.includes(b)&&!b.includes(a);}
-function entry(e){if(!prefs.on||!e||!(e.hp>0)||e.persona||e.disabled)return null;const D=DATA(),n=smName(e);if(n&&D['@samong:'+n])return D['@samong:'+n];const id=String(e.nativeId||''),z=typeof room!=='undefined'&&room?.id?String(room.id):'',nm=String(e.name||'');
+function entry(e){if(!prefs.on||!e||!(e.hp>0)||e.persona||e.disabled)return null;const D=DATA(),n=smName(e);if(n&&e.boss&&D['@samongboss:'+n])return D['@samongboss:'+n];/* R1464 사몽 보스 전용 몸(같은 이름 일반 몹과 따로) */if(n&&D['@samong:'+n])return D['@samong:'+n];const id=String(e.nativeId||''),z=typeof room!=='undefined'&&room?.id?String(room.id):'',nm=String(e.name||'');
  /* R1392 교단: 같은 엔진 id 를 다른 몹(기계화 복종 봉인구·자비 교정관·태엽 수집자·설원 아래의 기계 다리 등)이 같이 쓴다 → 표 game(게임 이름 줄기)이 이름에 있을 때만 */
  const fit=R=>R&&!(R.game&&!nm.includes(R.game))&&!foreign1452(R,e,nm)?R:null;
  const Z=z?D[id+'@'+z]:null;if(Z)return fit(Z)||byName(D,z,nm)||named1452(D,nm);/* 지역 표가 다른 몹 것이면 지역 없는 옛 id 표로 내려가지 않는다(R1392 ③) */return byName(D,z,nm)||named1452(D,nm)||fit(D[id])||null;}
@@ -236,7 +236,9 @@ function post(e,cmds,st0){const D=entry(e);if(!D)return;stats.posts++;const s=st
  if(!s.ref){stats.noRef++;last={id:e.nativeId,why:'no-ref',src:srcOf(c).slice(-64),rect:Array.isArray(c.sourceRect)?c.sourceRect.map(Math.round):null,marks:[!!c.r974,!!c.r1029]};return;}
  let S=null,f=0,sg=1,k='';
  /* R1462 악성 사념체 고유 스킬 시전(e.r1462Cast, thoughtform-r1462.js): 표에 skill_cast_side 가 있으면 시전 동안 그 시트를 진행도로(영웅 쪽을 봄) */
+ const CS2=D.sheets.cast_side,ct=CS2&&e.r1346CastT!=null?t-e.r1346CastT:-1;/* R1464 사몽 보스 고유 스킬 시전 자세(Dots cast_side6): 시전한 뒤 시트 한 번 도는 동안 몸 그림 */
  const cs=e.r1462Cast,CS=cs&&D.sheets.skill_cast_side;if(CS&&t>=cs.t0&&t<cs.t1){k='skill_cast_side';S=CS;f=Math.max(0,Math.min(S.n-1,Math.floor((t-cs.t0)/Math.max(.05,cs.t1-cs.t0)*S.n)));sg=faceSg(e,D,s.ref.flip);}
+ else if(CS2&&ct>=0&&ct<CS2.n/(CS2.fps||10)&&!(e.hitTimer>0&&!a)){k='cast_side';S=CS2;f=Math.max(0,Math.min(CS2.n-1,Math.floor(ct*(CS2.fps||10))));const h=heroDir(e);sg=h&&h.dir==='side'?h.sg:faceSg(e,D,s.ref.flip);}
  else if(a){if(s.akey!==a.key){s.akey=a.key;const h=heroDir(e);s.adir=h?.dir||'side';s.asg=h?.sg||1;}
   k='atk_'+s.adir;S=D.sheets[k];if(S){f=atkCell(S.n,a);sg=s.adir==='side'?s.asg:1;}}
  else if(hurt){k='hit_side';S=D.sheets[k];if(S){f=Math.max(0,Math.min(S.n-1,Math.floor((1-Math.min(1,e.hitTimer/.15))*S.n)));sg=faceSg(e,D,s.ref.flip);}
@@ -261,7 +263,7 @@ function juice(e,s,c,a,hurt,k,sg,t){const V=c.r1377Vis,F=c.r1377Foot;if(!(V>0)||
 /* R1442: 사몽 전용 그림(R1394 '@samong:<이름>') 몹은 엔진 원본 틀이 다른 이야기 몹이다 — 시트를 읽는 첫 순간·크기 기준을 배우기 전에
    원본 그림(다른 몹)이 1~4칸 번쩍이던 것. 새 칸으로 못 바꾼 몸 그림은 처음 2게임초 동안만 빼고 그린다(시트가 끝내 안 오면 예전처럼 원본) */
 const BLANK=new WeakMap();
-function blankHost(e,cmds,st0){const n=smName(e);if(!n||!(e.hp>0))return;const D=DATA();if(!D['@samong:'+n]||entry(e)!==D['@samong:'+n])return;const c=bodyCmd(cmds,st0);if(!c||c.r1377)return;
+function blankHost(e,cmds,st0){const n=smName(e);if(!n||!(e.hp>0))return;const D=DATA(),E0=entry(e);if(!E0||E0!==D['@samong:'+n]&&E0!==D['@samongboss:'+n])return;const c=bodyCmd(cmds,st0);if(!c||c.r1377)return;
  const t=T(),w0=BLANK.has(e)?BLANK.get(e):(BLANK.set(e,t),t);if(t-w0>2)return;const i=cmds.indexOf(c);if(i>=st0){cmds.splice(i,1);stats.blankHost=(stats.blankHost||0)+1;}}
 function wants(e){return !!entry(e);}
 /* R1438: 방에 들어서면 방 몹 + 무한생존 명단(R600 normal·mid·boss·finaleBoss — 물결·둥지·보스 차례에 처음 나오는 몹)의 시트를 미리 받는다.
