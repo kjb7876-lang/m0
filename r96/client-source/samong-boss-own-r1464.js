@@ -83,7 +83,7 @@ function registerAll(){const I=window.__STORYWORLD_BOSS_IDENTITY_R1346__;if(!I||
   I.register('sm1464:'+n,{own:false,sig:{shape:s.shape,sheet,why:s.why}});}
  registered=true;return true;}
 // ---- ③ 상대 초인 동력관 단검 마무리 ----
-const FIN={stab:{path:'assets/r100/sig-slash-pale.webp',cell:160,n:12,fps:18},spark:{path:'assets/r1352/SW-R1352-D05_melee_hit_small_8f.png',cell:256,n:8,fps:14,delay:.28}};
+const FIN={stab:{path:'assets/r100/sig-slash-pale.webp',cell:160,n:12,fps:18},spark:{path:'assets/r100/sig-hit-gold.webp',cell:160,n:12,fps:16,delay:.22}/* QA 12-10: D05 작은 불꽃은 화면에서 안 읽힘 → 금빛 방전 터짐(동력관 단락) */};
 const LIFE=.9;let fins=[];const watched=new Set();
 function img(p){try{const r=G('readyImage')?.(p);if(r?.image)return r.image;}catch(_){}want(p);return null;}
 function unit(x,y){const pr=G('project');if(typeof pr!=='function')return 34;const a=pr(x,y),b=pr(x+1,y),c=pr(x,y+1);return Math.max(Math.hypot(b.x-a.x,b.y-a.y),Math.hypot(c.x-a.x,c.y-a.y))*1.25;}
@@ -96,9 +96,9 @@ function drawFins(){const c=G('ctx'),pr=G('project');if(!c||typeof pr!=='functio
  for(const F of fins){const a=now-F.t0;if(a<0||a>LIFE)continue;const q=pr(F.x,F.y),U=unit(F.x,F.y),sd=F.left?-1:1,cx=q.x+sd*U*.16,cy=q.y-U*1.15,ox=cx+sd*U*.42;/* 가슴 왼쪽(영웅 쪽) 동력관. 불꽃은 몸 밖으로 뿜어(몸 위 겹침 0.3 규칙에 안 묻히게) — QA 12-10 마무리가 거의 안 읽힘 */
   /* R1369 규칙: 적중 그림은 주인 id 를 처음 본 때부터 .1초 ≤.6 → .25. 칼끝 찌름·불꽃 두 번을 각각 다른 적중(주인 id)으로 그려 저마다 첫 순간이 또렷하게 — 몸 상자 40% 가림 감쇠도 피하려 몸 옆(영웅 쪽)에 */
   const part=(k,fn)=>{if(typeof c.scope==='function')c.scope({id:'r1464:fin:'+k+':'+F.t0,kind:'effect',x:F.x,y:F.y,groundAligned:false,enemy:true,ownerType:'enemy'},fn);else fn();};
-  const f1=Math.floor(a*FIN.stab.fps);if(f1<FIN.stab.n)part('stab',()=>sheetCell(FIN.stab,f1,cx+sd*U*.3,cy,U*1.6,1,!F.left));
-  const a2=a-FIN.spark.delay,f2=Math.floor(a2*FIN.spark.fps);if(a2>=0&&f2<FIN.spark.n)part('spark1',()=>sheetCell(FIN.spark,f2,ox,cy,U*1.5,1,false));
-  const a3=a2-.16,f3=Math.floor(a3*FIN.spark.fps);if(a3>=0&&f3<FIN.spark.n)part('spark2',()=>sheetCell(FIN.spark,f3,ox+sd*U*.35,cy-U*.25,U*1.1,1,true));}}
+  const f1=2+Math.floor(a*FIN.stab.fps);if(f1<FIN.stab.n)part('stab',()=>sheetCell(FIN.stab,f1,cx+sd*U*.3,cy,U*2.6,1,!F.left));/* 첫 두 칸은 작은 획 → 2칸부터 */
+  const a2=a-FIN.spark.delay,f2=Math.floor(a2*FIN.spark.fps);if(a2>=0&&f2<FIN.spark.n)part('spark1',()=>sheetCell(FIN.spark,f2,ox,cy,U*2.2,1,false));
+  const a3=a2-.16,f3=Math.floor(a3*FIN.spark.fps);if(a3>=0&&f3<FIN.spark.n)part('spark2',()=>sheetCell(FIN.spark,f3,ox+sd*U*.5,cy-U*.35,U*1.4,1,true));}}
 const SENT={type:'r1464-fx',x:0,y:0,age:0,life:Infinity};
 function arm(){try{const fx=G('effects');if(Array.isArray(fx)&&!fx.includes(SENT)){SENT.age=0;fx.push(SENT);}}catch(_){}}
 // ---- 매 틱 ----
