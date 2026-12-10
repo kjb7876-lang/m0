@@ -598,6 +598,8 @@ jobs:
         run: node r96/qa/r1358/r1358-cpu-check.cjs
       - name: R1465 모든 보스 고유 프레임 스킬 위주·다양한 패턴 CPU check
         run: node r96/qa/r1465/r1465-cpu-check.cjs
+      - name: R1468 재해 13종·압도 연출 CPU check
+        run: node r96/qa/r1468/r1468-cpu-check.cjs
       - name: R1383 뿌리의 문지기 촉수 → 갈색 뿌리 속박 시트 CPU check
         run: node r96/qa/r1383/r1383-cpu-check.cjs
       - name: R1361 탐식 프라이팬 착지 Dots 먹 튐 CPU check
@@ -1055,6 +1057,8 @@ jobs:
         run: node r96/qa/r1452/r1452-cpu-check.cjs
       - name: R1452 batch-1 Dots dedicated 2D art by mob name (black pillar spellcaster, glass wraith, clockwork scavenger, samong bomb-memory hound) CPU check
         run: node r96/qa/r1452/r1452-art-check.cjs
+      - name: R1464 samong bosses use their own 2D art and own story skill (no borrowed donor art/skill; 상대 초인 vibro blade + power-conduit finisher) CPU check
+        run: node r96/qa/r1464/r1464-cpu-check.cjs
       - name: R1454 Balrog boss new 2D sheets (user Gemini, 9 sheets incl. death) table and death hook CPU check
         run: node r96/qa/r1454/r1454-cpu-check.cjs
       - name: R1454 Balrog boss new 2D sheet image check (green key, watermark, feet, size)
@@ -1063,6 +1067,8 @@ jobs:
         run: node r96/qa/r1453/r1453-cpu-check.cjs
       - name: R1457 user story edit 2 (samong prelude, threshold, S-01) applied to samong text with voice ids (CPU)
         run: node r96/qa/r1457/r1457-cpu-check.cjs
+      - name: R1467 user story edit v4 (story + samong prelude~S-07, before samong rewind) applied as text only, earlier takes reused (CPU)
+        run: node r96/qa/r1467/r1467-cpu-check.cjs
       - name: R1444 samong temp-art mobs (R248 sheets / R1183 DU art) do not flash another mob's body before their sheet loads CPU check
         run: node r96/qa/r1444/r1444-cpu-check.cjs
       - name: R1429 held 2D command textures are bounded inside one region (byte budget + unseen lifetime; samong zone changes no longer pile up GPU textures) CPU check
