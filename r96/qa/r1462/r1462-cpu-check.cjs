@@ -220,6 +220,17 @@ const SN=[['SN-02','u202','u202-mid','의목사 B 악성 사념체','구원의 �
   for(const n of ['10','11','12','13','14'])for(const f of ['idle_side4','walk_side6','walk_up4','walk_down4','atk_side6','atk_up6','atk_down6','hit_side3','death_side6','skill_cast_side8','skill_fx8','body'])
    ok(fs.existsSync(path.join(R,'runtime-text/assets/r1462/sn'+n+'/'+f+'.webp')),'⑩ 자산 없음 sn'+n+'/'+f);
  }}
+// ⑪ R1462k(QA UX 후속): 등장 자리를 몰려 있는 몹 무리에서 2.5칸 넘게 떨어진 빈 바닥으로(이야기·사몽 kills 둘 다)
+{const W11=world();
+ if(W11){const r=vm.runInContext(`(()=>{room=makeRoom('murder02');layer='DREAM';for(let i=0;i<3;i++)tick(.05);const b=room.enemies.find(e=>e.nativeId==='mb-murder02');
+   for(let k=0;k<4;k++)room.enemies.push({id:'crowd'+k,nativeId:'crowd',name:'우두머리',x:b.x+(k%2)*.6,y:b.y+(k>>1)*.6,hp:900,maxHp:900,spawnState:'active',tags:['a']});b.hp=0;for(let i=0;i<3;i++)tick(.05);
+   const e=room.enemies.find(e=>e.nativeId==='r1462-sn05');const cr=room.enemies.filter(o=>o.nativeId==='crowd');return e?{x:e.x,y:e.y,hx:e.homeX,hy:e.homeY,min:Math.min(...cr.map(o=>Math.hypot(o.x-e.x,o.y-e.y)))}:null;})()`,W11);
+  ok(r&&r.min>=2.5&&r.min<=5.5,'⑪ 이야기 사념체가 몹 무리와 2.5~5.5칸 '+JSON.stringify(r));ok(r&&r.hx===r.x&&r.hy===r.y,'⑪ 돌아갈 자리(home)도 같은 곳 '+JSON.stringify(r));
+  vm.runInContext(`var SMS={kills:40,zoneDone:[],serial:0};window.__STORYWORLD_SAMONG_R103__={episodes:{'S-03':{mobs:[['cult02','m1']]}},state:()=>SMS,spawnMob:(row,at,o)=>{const e={id:'sm103:k:'+(++SMS.serial),nativeId:row[1],name:o.name,x:at.x,y:at.y,hp:100,maxHp:100,spawnState:'active'};room.enemies.push(e);return e;}};
+   window.__STORYWORLD_SAMONG_ZONES_R115__={zone:id=>({id,kind:'combat',goal:{kills:66}})};var blocked=()=>false;
+   room={id:'cult02',enemies:[{id:'c1',name:'우두머리',x:15,y:10,hp:900,maxHp:900,spawnState:'active'},{id:'c2',name:'우두머리',x:15.5,y:10.4,hp:900,maxHp:900,spawnState:'active'}],props:[],exploration:{samongR103:{exit:{x:30,y:8}}},samongR103:{ep:'S-03',stage:'survival',zone:'sz115-S03-2',key:'k'}};player.x=10;player.y=10;for(let i=0;i<4;i++)tick(.05);`,W11);
+  const q=vm.runInContext(`(()=>{const e=room.enemies.find(e=>e.nativeId==='r1462-sn08');return e?{x:e.x,y:e.y,min:Math.min(Math.hypot(e.x-15,e.y-10),Math.hypot(e.x-15.5,e.y-10.4)),d:Math.hypot(e.x-10,e.y-10)}:null;})()`,W11);
+  ok(q&&q.min>=2.5&&q.d>=4&&q.d<=9,'⑪ 사몽 사념체가 몹 무리와 2.5칸 넘게·영웅에서 4~9칸 '+JSON.stringify(q));}}
 // ④ 연결
 for(const f of ['idle_side4','walk_side6','walk_up4','walk_down4','atk_side6','atk_up6','atk_down6','hit_side3','death_side6','skill_cast_side8','skill_fx8','body'])
  ok(fs.existsSync(path.join(R,'runtime-text/assets/r1462/sn01/'+f+'.webp')),'④ 자산 없음 sn01/'+f);

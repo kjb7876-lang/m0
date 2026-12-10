@@ -15,7 +15,7 @@
 //  끄기: localStorage['storyworld.r1462.thoughtform']='{"on":false}'. 점검: window.__STORYWORLD_THOUGHTFORM_R1462__.inspect()
 (()=>{'use strict';
 if(window.__STORYWORLD_THOUGHTFORM_R1462__)return;
-const REV='R1462-thoughtform-6',KEY='storyworld.r1462.thoughtform';
+const REV='R1462-thoughtform-7',KEY='storyworld.r1462.thoughtform';
 let prefs={on:true};try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s.on==='boolean')prefs.on=s.on;}catch(_){}
 const stats={rooms:0,spawned:0,casts:0,hits:0,fxDrawn:0,errors:0};let lastError=null,lastDraw=null;
 const fail=e=>{stats.errors++;lastError=String(e?.message||e).slice(0,200);};
@@ -101,6 +101,7 @@ function addTo(r,id,b){const s=BY_ZONE.get(String(id));if(!s||!b)return null;reg
  const c=copyActor(b);const zp=String(b.id||'').includes(':')?String(b.id).split(':')[0]:String(id);
  Object.assign(c,{id:zp+':'+s.nid,nativeId:s.nid,name:s.name,path:s.dir+'body.webp',midboss:true,boss:false,hp:b.maxHp,maxHp:b.maxHp,spawnState:'hidden',state:'idle',x:Number(b.homeX??b.x),y:Number(b.homeY??b.y),
   deadRecorded:false,attack:null,aim:null,r1462:s.sn,r1462Cast:null,floatR1462:true});
+ {const q=clearSpot(r,c.x,c.y,b);c.x=c.homeX=q.x;c.y=c.homeY=q.y;}
  r.enemies.push(c);r.r1462Spawned=s.nid;r.r1462Down=0;stats.spawned++;try{image(s.dir+s.skill.fx+'.webp');}catch(_){}stats.rooms++;return c;}
 const DKEY='storyworld.r1462.defeated';let defeated={};try{const v=JSON.parse(localStorage.getItem(DKEY)||'{}');if(v&&typeof v==='object')defeated=v;}catch(_){}
 const saveDef=()=>{try{localStorage.setItem(DKEY,JSON.stringify(defeated));}catch(_){}};
@@ -120,6 +121,9 @@ function ensureSpawn(r){const id=String(r&&r.id||''),s=BY_ZONE.get(id);if(!prefs
 //  전투 구역: samongBossR170 표지로 ZN.done() 이 막고 HUD 가 '…를 쓰러뜨려야 문'. 미로: 끝의 문이 처음부터 열려 있어 살아 있는 동안 문 그림을 걷어 둔다(쓰러뜨리면 하나 돌려놓음).
 function smAtk(){let v=40;try{const ap=G('attackPower');v=Number(typeof ap==='function'?ap():0)||40;const p=hero()||{};const rk=G('rank');if(p.samong>0)v/=7+.4*(typeof rk==='function'?Number(rk('samongPower'))||0:0);else if(p.ego>0){const n=Math.max(1,p.egoStackR169||1);v/=1.55*(1+.07*(n-1));}}catch(_){}return Math.max(1,v);}
 function smFloor(q){const bl=G('blocked');try{return typeof bl!=='function'||!bl(q.x,q.y,.45,G('room'));}catch(_){return true;}}
+// R1462k(QA UX): 몰려 있는 몹(우두머리 무리 등)에 가려지지 않게 산 몹에서 2.5칸 넘게 떨어진 빈 바닥을 고른다(없으면 원래 자리).
+function crowded(r,q,self){return (r.enemies||[]).some(o=>o&&o!==self&&o.hp>0&&!o.deadRecorded&&o.spawnState!=='dead'&&Math.hypot((Number(o.x)||0)-q.x,(Number(o.y)||0)-q.y)<2.5);}
+function clearSpot(r,x,y,self){const q0={x,y};if(!crowded(r,q0,self))return q0;for(const d of [2.6,3.4,4.2,5])for(let k=0;k<12;k++){const a=k*Math.PI/6,q={x:x+Math.cos(a)*d,y:y+Math.sin(a)*d};if(smFloor(q)&&!crowded(r,q,self))return q;}return q0;}
 function smSpawn(r,s,at){const SM=window.__STORYWORLD_SAMONG_R103__,x=r.samongR103;if(!SM||typeof SM.spawnMob!=='function')return null;const ep=SM.episodes?.[x.ep]||{},z=window.__STORYWORLD_SAMONG_ZONES_R115__?.zone?.(x.zone)||{};
  const rows=z.mobs||ep.mobs||[];if(!rows.length)return null;registerArt();registerIdentity();let e=null;try{e=SM.spawnMob(rows[0],at,{name:s.name,tag:'r1462',aggro:60});}catch(err){fail(err);}if(!e)return null;
  const hp=Math.round(smAtk()*60);Object.assign(e,{nativeId:s.nid,name:s.name,path:s.dir+'body.webp',midboss:true,boss:false,samongBossR170:true,r61PreserveHealth:true,spawnState:'active',maxHp:hp,hp,deadRecorded:false,attack:null,aim:null,r1462:s.sn,r1462Cast:null,floatR1462:true,cd:1.2});
@@ -132,7 +136,8 @@ function smStep(r){const x=r&&r.samongR103;if(!x||!x.zone)return;const s=BY_SZ.g
  const p=hero();if(!p)return;const z=window.__STORYWORLD_SAMONG_ZONES_R115__?.zone?.(s.zone)||{};let at=null;
  if(s.samong==='kills'){const goal=Number(z.goal?.kills)||0;/* R1462j: 처치 목표가 없는 구역(R162 끈 저장의 탐색·버티기)은 들어선 지 10초 뒤 */
   if(goal>0){if((Number(S.kills)||0)<Math.ceil(goal/2))return;}else{if(r.r1462T0==null)r.r1462T0=T();if(T()-r.r1462T0<10)return;}
-  for(let t=0;t<24&&!at;t++){const a=t*2.399,d=5+(t%4);const q={x:p.x+Math.cos(a)*d,y:p.y+Math.sin(a)*d};if(smFloor(q))at=q;}}
+  for(let t=0;t<24&&!at;t++){const a=t*2.399,d=5+(t%4);const q={x:p.x+Math.cos(a)*d,y:p.y+Math.sin(a)*d};if(smFloor(q)&&!crowded(r,q))at=q;}
+  if(!at)for(let t=0;t<24&&!at;t++){const a=t*2.399,d=5+(t%4);const q={x:p.x+Math.cos(a)*d,y:p.y+Math.sin(a)*d};if(smFloor(q))at=q;}}
  else if(s.samong==='dais'){/* R1462j 대면 구역(RE-3 승전식): 단상 16칸 안에 들어서면 영웅과 단상 사이 4~5칸 앞에 */const X=r.exploration?.samongR103?.dais;if(!X)return;const d=Math.hypot(p.x-X.x,p.y-X.y);if(d>16)return;
   const k=Math.min(5,Math.max(3.2,d*.35));for(const off of [0,.5,-.5,1,-1]){const a=Math.atan2(X.y-p.y,X.x-p.x)+off,q={x:p.x+Math.cos(a)*k,y:p.y+Math.sin(a)*k};if(smFloor(q)){at=q;break;}}}
  else{const X=r.exploration?.samongR103?.exit;if(!X)return;const d=Math.hypot(p.x-X.x,p.y-X.y);if(d>10)return;const k=Math.min(4.5,Math.max(3.6,d*.5));for(const off of [0,.6,-.6,1.2,-1.2]){const a=Math.atan2(p.y-X.y,p.x-X.x)+off,q={x:X.x+Math.cos(a)*k,y:X.y+Math.sin(a)*k};if(smFloor(q)){at=q;break;}}}
