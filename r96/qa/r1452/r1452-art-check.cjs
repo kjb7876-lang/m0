@@ -22,7 +22,7 @@ const CASES=[
  ['08','kair08','kair-guardian-25','태엽 수집자'],['08','kair02','kair-guardian-43','태엽 수집자',{r74Monster:'clock'}],['08','u201','u201-e2','태엽 수집자'],['08','u201','u201-e1','태엽 수집자 우두머리'],
  ['08','ep1b09','b09-c1','태엽 수집자'],['08','cult04','c104-e1','태엽 수집자'],['08','u202','u202-e1','태엽 수집자 증원'],
 ];
-const HOLD=new Set(['17']);  // 넷째 묶음 QA: 17 7.62 미달(걷기 몸 불일치).  // 12-09 14:22Z 사용자 '일반몹은 8.5이상이면 적용' → 8.5~8.7 미달분(06·20·02·15·11)도 적용
+const HOLD=new Set(['23']);  // 다섯째 묶음 QA: 23 첫 번째 나팔 8.36 < 보스 8.7.  // 넷째 묶음 QA: 17 7.62 미달(걷기 몸 불일치) → 다섯째 묶음에서 Dots 걷기 r2 로 재심사.  // 12-09 14:22Z 사용자 '일반몹은 8.5이상이면 적용' → 8.5~8.7 미달분(06·20·02·15·11)도 적용
 for(const [num,z,nid,nm,o] of CASES)ok(HOLD.has(num)?!r1452(z,mob(nid,nm,o)):r1452(z,mob(nid,nm,o))===num,`① ${z} ${nid} '${nm}' → R1452 ${num} 아님(${JSON.stringify(ent(z,mob(nid,nm,o))?.name)})`);
 {const g=r1452('samong',mob('x','폭격기억 사이보그 사냥개',{id:'sm103:폭격기억 사이보그 사냥개'}));ok(HOLD.has('20')?!g:g==='20',`사몽 폭격기억 사냥개 → R1452 20 ${HOLD.has('20')?'HOLD 인데 받음':'아님'}(${g})`);}
 // ② 다른 몹은 받지 않는다(같은 엔진 id·비슷한 이름)
@@ -68,10 +68,31 @@ for(const [z,nid,nm,want] of [['u202','u202-e2','복종 봉인구','091-u202'],[
  ['ep1a08','a08-c1','격리실 감염 의료인','208-quarantine']]){
  const E=ent(z,mob(nid,nm));ok(!(E&&E.r1452),`② ${z} '${nm}' 이 R1452 ${E&&E.r1452} 그림을 받음`);ok(E&&JSON.stringify(E.sheets||{}).includes(want),`② ${z} '${nm}' 제 그림(${want}) 회귀: ${E&&E.name}`);}
 ok(r1452('murder02',mob('murder04-e2','새빛호텔 화재 기록의 잔향 1'))==='11','② murder02 화재 잔향이 11 이 아님(12 와 섞임)');
+// 다섯째 묶음(Dots 03·04·05 새 그림 + 02·06·15·20 r2, 문턱 7.77): ① 이름 몹은 새 그림(dist01 기억 운반거미는 진흙등 거미와 같은 엔진 id dist01-sp1)
+for(const [num,z,nid,nm] of [['03','dist01','dist01-sp1','기억 운반거미 2'],['03','dist01','dist01-sp1','기억 운반거미 4'],
+ ['04','dist03','dist03-c1','보라검 추격천사'],['04','dist03','dist03-c1','중간보스 · 보라검 추격천사'],['04','dist03','dist03-c1','보라검 추격천사 후속 증원'],['04','ep1a09b','dist03-c1','보라검 추격천사 우두머리'],
+ ['05','dist04','dist04-s1','이름 잃은 전우'],['05','dist04','dist04-s1','중간보스 · 이름 잃은 전우'],['05','dist04','dist04-s1','이름 잃은 전우 추격대'],
+ ['02','dist01','dist01-sp1','진흙등 거미'],['02','dist01','dist01-sp1','진흙등 거미 우두머리']])
+ok(HOLD.has(num)?!r1452(z,mob(nid,nm)):r1452(z,mob(nid,nm))===num,`① ${z} ${nid} '${nm}' → R1452 ${num} 아님(${JSON.stringify(ent(z,mob(nid,nm))?.name)})`);
+//  ② ep1a09b 기억 운반거미(dist03-sp1)는 R1395 056 제 그림, dist01 중간보스 보라검천사(mb-dist01)는 R1395 001, dist04 중간보스 첫 동료의 악마잔영은 R1452 아님
+for(const [z,nid,nm,want] of [['ep1a09b','dist03-sp1','기억 운반거미','056-ep1a09b'],['ep1a09b','dist03-sp1','중간보스 · 기억 운반거미','056-ep1a09b'],['dist01','mb-dist01','보라검천사','001-violet-sword']]){
+ const E=ent(z,mob(nid,nm));ok(!(E&&E.r1452),`② ${z} '${nm}' 이 R1452 ${E&&E.r1452} 그림을 받음`);ok(E&&JSON.stringify(E.sheets||{}).includes(want),`② ${z} '${nm}' 제 그림(${want}) 회귀: ${E&&E.name}`);}
+{const E=ent('dist04',mob('mb-dist04','첫 동료의 악마잔영'));ok(!(E&&E.r1452),`② dist04 첫 동료의 악마잔영이 R1452 ${E&&E.r1452} 그림을 받음`);}
+// 다섯째 묶음 사몽 3종(Dots 21·22·23 = SAMONG9 2부 후보 연결, 사몽 2D 스레드 미적용 확인 12-10): 사몽·무한생존 사몽 이름은 '@samong:' 새 그림
+for(const [num,nm,o] of [['21','얼굴 없는 학생',{}],['21','얼굴 없는 학생 · 짙은 형상',{}],['22','종이 형상',{}],['22','준보스 · 종이 형상',{}],['22','중간보스 · 종이 형상',{}],['22','종이 형상 · 짙은 형상',{}],['23','첫 번째 나팔',{boss:true}]]){
+ const g=r1452('samong',mob('x',nm,{id:'sm103:S:'+num,...o}));ok(HOLD.has(num)?!g:g===num,`① 사몽 '${nm}' → R1452 ${num} 아님(${g})`);}
+//  ② 사몽 '종이 왕'·'칠판을 벗어난 글씨'는 R1394 제 그림, 이야기 지역 a08-s1(사몽 아님)은 R1452 21 안 받음
+for(const nm of ['종이 왕','칠판을 벗어난 글씨']){const E=ent('samong',mob('x',nm,{id:'sm103:S:k'}));ok(E&&!E.r1452,`② 사몽 '${nm}' 이 R1452 ${E&&E.r1452} 그림을 받거나 표 없음`);}
+{const g=r1452('ep1a08',mob('a08-s1','복도의 학생'));ok(g!=='21',`② ep1a08 a08-s1 이야기 몹이 21 그림을 받음`);}
+Object.assign(KEYS,{'21':'@samong:얼굴 없는 학생','22':'@samong:종이 형상','23':'@samong:첫 번째 나팔'});
+Object.assign(KEYS,{'03':'@name:기억 운반거미','04':'@name:보라검 추격천사','05':'@name:이름 잃은 전우'});
 Object.assign(KEYS,{'12':'@name:반복된 추락의 인과 잔향','13':'@name:소독등 타락천사','14':'@name:오만의 흰 가면','16':'@name:기계화 복종 봉인구','17':'@name:기계화 제8단계 자비 교정관','18':'@name:이동문 공허잔영','19':'@name:최종문 공명기사'});
 Object.assign(KEYS,{'01':'@name:뿌리에 묶인 근위의 기억','02':'@name:진흙등 거미','15':'@name:기계화 감옥 공명기사'});
 for(const [num,k] of Object.entries(KEYS)){const E=T[k];if(HOLD.has(num)){ok(!E,`HOLD ${num} 미달인데 표 ${k} 있음`);continue;}ok(E&&E.r1452===num,`③ 표 ${k} 없음`);if(!E)continue;ok(E.full===1&&E.anyRef===1&&E.cell===512&&E.foot===488,`③ ${num} full·anyRef·칸 규격`);
  ok(E.vis>=250,`③ ${num} vis ${E.vis} < 250`);
  for(const [s,c] of Object.entries(NEED)){const S=E.sheets[s];ok(S&&S.n===c&&S.feet.length===c&&S.feet.every(v=>Math.abs(v-488)<=18),`③ ${num} ${s} 시트 칸·발 줄`);
   ok(S&&/^assets\/r1452\//.test(S.path)&&!/guard|halo|aura|shield|veil|cloak|ring|shadow/i.test(S.path)&&fs.existsSync(path.join(R,'runtime-text',S.path)),`③ ${num} ${s} 자산 ${S&&S.path}`);}}
+//  ④ r2 판: QA 가 r1(main)보다 낫다고 고른 번호는 표에 rev 'r2' 가 붙는다(R2 는 QA 결과에 따라 바뀐다)
+const R2=new Set(['02','06','15','17','20']);
+for(const num of R2){const k=KEYS[num];const E=T[k];ok(E&&E.rev==='r2',`④ ${num} ${k} 가 r2 판이 아님(${E&&E.rev})`);}
 console.log(fail?'FAIL':'PASS','R1452 첫 묶음 전용 2D 그림 표',n,'ok',fail,'fail');process.exit(fail?1:0);
