@@ -14716,7 +14716,32 @@
     "assets/r1464/s3-patroller-steps/cast/atk_side6.webp",
     "assets/r1464/s4-black-loop/cast/atk_side6.webp",
     "assets/r1464/s7-rival-vibro/cast/atk_side6.webp",
-    "samong-boss-dots-r1464-data.js"
+    "samong-boss-dots-r1464-data.js",
+    "thoughtform-tower-r1463.js",
+    "assets/r1463/ts01/atk_down6.webp",
+    "assets/r1463/ts01/atk_side6.webp",
+    "assets/r1463/ts01/atk_up6.webp",
+    "assets/r1463/ts01/body.webp",
+    "assets/r1463/ts01/death_side6.webp",
+    "assets/r1463/ts01/hit_side3.webp",
+    "assets/r1463/ts01/idle_side4.webp",
+    "assets/r1463/ts01/skill_cast_side8.webp",
+    "assets/r1463/ts01/skill_fx8.webp",
+    "assets/r1463/ts01/walk_down4.webp",
+    "assets/r1463/ts01/walk_side6.webp",
+    "assets/r1463/ts01/walk_up4.webp",
+    "assets/r1463/ts02/atk_down6.webp",
+    "assets/r1463/ts02/atk_side6.webp",
+    "assets/r1463/ts02/atk_up6.webp",
+    "assets/r1463/ts02/body.webp",
+    "assets/r1463/ts02/death_side6.webp",
+    "assets/r1463/ts02/hit_side3.webp",
+    "assets/r1463/ts02/idle_side4.webp",
+    "assets/r1463/ts02/skill_cast_side8.webp",
+    "assets/r1463/ts02/skill_fx8.webp",
+    "assets/r1463/ts02/walk_down4.webp",
+    "assets/r1463/ts02/walk_side6.webp",
+    "assets/r1463/ts02/walk_up4.webp"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -15791,5 +15816,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "35ebe824145845faf9bb7680e8a6ee7bad3ff1d23d8b1654b7dbc1f488712b05"
+  "runtimeManifestSHA256": "88ccbadba7b837bea525ed77791371f34d73b11df393dafafed6020f040b956f"
 }
