@@ -11,7 +11,7 @@ function world(zone){const ctx={Math,String,Number,Array,Object,JSON,Map,WeakMap
 const W={};const w=z=>W[z]||(W[z]=world(z));
 const mob=(nid,name,o={})=>({id:'z:'+nid+'#'+name,nativeId:nid,name,x:3,y:3,hp:100,maxHp:100,hitTimer:0,...o});
 const A=z=>w(z).__STORYWORLD_MOB_DIR_ART_R1377__;const ent=(z,e)=>{const a=A(z);return a&&a.entryOf?a.entryOf(e):null;};
-const HOLD=new Set(['461','462']);// QA 7분야(12-10) 미달 → 옛 그림 유지
+const HOLD=new Set();// 12-10 03:18Z 사용자 '모션만 일관성 있다면' → 461·462 도 적용(이전 HOLD)
 const num=(z,e)=>{const E=ent(z,e);return E?String(E.r1395||''):null;};
 for(const [z,nid,nm,want] of [['ep1a10','mb-ep1a10','오만의 폐허핵','460'],['ep1a11','mb-ep1a11','초천사의 웃는 가면','461'],['ep1a08','mb-ep1a08','병원 심부의 집도의','462'],
  ['ep1a08','mb-ep1a08','중간보스 · 병원 심부의 집도의','462'],['ep1a08','mb-ep1a08s','병원 심부의 집도의','462']])
