@@ -98,7 +98,8 @@ def s3_cast(im):
     return _join([C[0], C[2], C[3], big, C[3], C[5]])
 FX_FIX = {'S3': s3_fx}; CAST_FIX = {}; FX_EXTRA = {'S3': {'scale': 1.5}}
 # QA 재심사(12-10 13:0xZ): S3 시전 6칸은 열쇠를 드는 칸이 없어 걷기로 읽힘(8.60) → 시전 자세는 빼고 R380 기본 몸 유지, Dots 새 시전 칸 재요청
-CAST_OFF = {'S3'}
+CAST_FACING = {'S3': 'left'}  # S3 r2 는 왼쪽(오른손 열쇠를 앞으로) 보는 시트 — 나머지 시전 시트는 오른쪽
+CAST_OFF = set()  # S3 r2(12-10 14:16Z) 받음 — 예전 r1 은 열쇠 드는 칸이 없어 뺐었음
 for _k, _n in NEED.items(): FIX[('B4', _k)] = b4_atk if _k.startswith('atk_') else b4_plain(_n)
 
 # 제 R380 그림 보스는 frameFor 칸으로 시전 자세를 그린다 → 엔진이 visibleHeight 를 보스 키로 맞추므로, R380 시트의 (visibleHeight ÷ 실제 몸 키) 비율을
@@ -156,7 +157,7 @@ def main():
             else:
                 errs, feet, cb = A94.check(im, 6, True); R['castFeet'] = feet; cb = sorted(x for x in cb if x > 0); R['castVis'] = cb[len(cb) // 2] if cb else 0; R['errors'] += ['cast: ' + e for e in errs if '발' not in e]
                 # R1369 이 몸 그림으로 알아보게 '/atk_side6' (cast_side6 이면 이펙트로 옅어짐)
-                rel = f'assets/r1464/{slug}/cast/atk_side6.webp'; out['cast'][name] = {'path': rel, 'cell': 512, 'n': 6, 'fps': 10, 'feet': feet, 'vis': round(R['castVis'] * r380k(name), 1)}  # vis: R380 제 그림 보스는 frameFor 칸으로 그림(몸 키 기준)
+                rel = f'assets/r1464/{slug}/cast/atk_side6.webp'; out['cast'][name] = {'path': rel, 'cell': 512, 'n': 6, 'fps': 10, 'feet': feet, 'vis': round(R['castVis'] * r380k(name), 1), **({'facing': CAST_FACING[s]} if s in CAST_FACING else {})}  # vis: R380 제 그림 보스는 frameFor 칸으로 그림(몸 키 기준)
             if apply:
                 dst = os.path.join(ROOT, 'r96', 'runtime-text', rel); os.makedirs(os.path.dirname(dst), exist_ok=True); im.save(dst, 'WEBP', quality=90, method=6)
     fin = os.path.join(src, 'F1', 'finisher12.png')

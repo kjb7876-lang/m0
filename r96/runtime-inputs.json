@@ -14604,7 +14604,8 @@
     "assets/r1464/s2-stitched-lady/cast/atk_side6.webp",
     "assets/r1464/s4-black-loop/cast/atk_side6.webp",
     "assets/r1464/s7-rival-vibro/cast/atk_side6.webp",
-    "samong-boss-dots-r1464-data.js"
+    "samong-boss-dots-r1464-data.js",
+    "assets/r1464/s3-patroller-steps/cast/atk_side6.webp"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -15679,5 +15680,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "1c5b2296ed512619aee2a531a8e43f4ddc3a3d7c2f39c8990a97f4d098c3c130"
+  "runtimeManifestSHA256": "c2d77d98db52f82e9d54b1ede9d8cbbcdb2353fbc08128cb7aba92194d42739b"
 }

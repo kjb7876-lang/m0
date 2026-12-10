@@ -58,11 +58,10 @@ ok(fs.existsSync(path.join(R,'runtime-text/assets/r1177/s06-rival-dots-attack-8.
   delete T.enemies['@samongboss:일곱 번째 나팔'];got=null;ok(O3.ownFrame(e7,base)===base,'⑥ 경계: Dots 표가 없으면 예전 그대로');}
  /* R380 제 그림 보스(검은 뿌리·봉합부인·순찰자)는 R1377 표가 없다 → 고유 스킬 시전 동안 R1464 frameFor 가 Dots 시전 자세 칸을 넘김(12-10 12:16Z S1~S3) */
  {let got=null;W3.__STORYWORLD_APPROVED_MOBS_R380__={frameOf:(e,m,id)=>(got={m,id},{path:m.path,assetFrame:{}})};W3.readyImage=()=>({image:{naturalWidth:3072}});const base={path:'own-r380'};
-  {const f=D&&D.fx['순찰자'];ok(f&&ex(f.path)&&f.n===24&&!(D.cast&&D.cast['순찰자']),'⑥ 순찰자 = 전용 스킬 fx24 만(시전 자세는 QA 재심사로 뺌)',[f,D&&D.cast&&D.cast['순찰자']]);
-   W3.time=10;got=null;const bp={path:'own-r380'};ok(O3.ownFrame(sb('순찰자',{samongR103:'sz115-S02-1',r1346CastT:9.75}),bp)===bp,'⑥ 순찰자 시전 중에도 R380 기본 몸');}
-  for(const nm of ['코어 아래의 검은 뿌리','봉합부인']){const C=D&&D.cast[nm];
+  {const f=D&&D.fx['순찰자'];ok(f&&ex(f.path)&&f.n===24&&f.scale===1.5,'⑥ 순찰자 = 전용 스킬 fx24(발자국 1.5배)',f);}
+  for(const nm of ['코어 아래의 검은 뿌리','봉합부인','순찰자']){const C=D&&D.cast[nm];
    W3.time=10;const e=sb(nm,{samongR103:'sz115-S02-1',r1346CastT:9.75});got=null;const f=O3.ownFrame(e,base);
-   ok(C&&f&&f.path===C.path&&got&&got.m.cell[0]===512&&got.m.attack[0]===2&&got.m.visibleHeight===C.vis&&C.vis>100,'⑥ '+nm+' 시전 .25초 = Dots 시전 자세 3번째 칸(512칸, 몸 키 표)',got&&got.m);
+   ok(C&&f&&f.path===C.path&&got&&got.m.cell[0]===512&&got.m.attack[0]===2&&got.m.visibleHeight===C.vis&&C.vis>100&&got.m.facing===(nm==='순찰자'?'left':'right'),'⑥ '+nm+' 시전 .25초 = Dots 시전 자세 3번째 칸(512칸, 몸 키 표, 시트 얼굴 방향 — 순찰자 r2 는 왼쪽을 봄)',got&&got.m);
    W3.time=10.7;got=null;ok(O3.ownFrame(e,base)===base,'⑥ 경계: '+nm+' 시전 끝(.6초 지남) → 제 그림');
    got=null;ok(O3.ownFrame(sb(nm,{samongR103:'sz115-S02-1'}),base)===base,'⑥ 경계: '+nm+' 시전 안 함 → 제 그림');}
   W3.time=10;got=null;ok(O3.ownFrame(sb('상대 초인',{r1346CastT:9.8}),base)===base&&!got,'⑥ 회귀: R1377 표 보스(상대 초인)는 R1377 cast_side 가 맡음 — frameFor 는 그대로');

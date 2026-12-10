@@ -73,7 +73,7 @@ const CAST=new Proxy({},{get:(_,n)=>{const X=window.__STORYWORLD_SAMONG_BOSS_DOT
 function hasR1377(n){const D=window.__STORYWORLD_MOB_DIR_ART_R1377_DATA__?.enemies;return !!(D&&(D['@samongboss:'+n]||D['@samong:'+n]));}
 function castFrame(e,n,A){const C=CAST[n];if(!C||!C.path||e.r1346CastT==null||e.hitTimer>0||!(e.hp>0)||hasR1377(n))return null;const fps=C.fps||10,t=T()-e.r1346CastT;if(!(t>=0)||t>=C.n/fps)return null;
  if(!ready(C.path)){want(C.path);return null;}const k=Math.min(C.n-1,Math.floor(t*fps)),c=C.cell||512,fy=C.feet&&C.feet[k]>0?C.feet[k]:488;
- return A.frameOf(e,{id:'r1464-cast:'+n,kind:'strip',path:C.path,cell:[c,c],cols:C.n,pivot:[c/2,fy],visibleHeight:C.vis||300,move:[k],attack:[k],idle:[k],facing:'right'},'r1464-cast:'+n);}
+ return A.frameOf(e,{id:'r1464-cast:'+n,kind:'strip',path:C.path,cell:[c,c],cols:C.n,pivot:[c/2,fy],visibleHeight:C.vis||300,move:[k],attack:[k],idle:[k],facing:C.facing==='left'?'left':'right'},'r1464-cast:'+n);}/* 시트 얼굴 방향(S3 r2 는 왼쪽) — 좌우는 R380 frameOf 가 R444 로 정함 */
 function ownFrame(e,base){const n=bossName(e),A=window.__STORYWORLD_APPROVED_MOBS_R380__;if(n&&A?.frameOf){const cf=castFrame(e,n,A);if(cf)return cf;}const H=n&&HOST_SHEET[n]?hostEntry(n):null;const id=H?H.id:n&&OWN_R380[n];if(!id||!A?.frameOf||!H&&!idx)return base;let m=H||idx.get(id);if(!m)return base;
  if(m.twin&&typeof A.faceLeft==='function'&&A.faceLeft(e)!==(m.facing==='left')){const t=idx.get(m.twin);if(t){if(ready(t.path))m=t;else want(t.path);}}
  if(!ready(m.path)){want(m.path);stats.waits++;const now=T();if(e.r1464Wait==null)e.r1464Wait=now;if(now-e.r1464Wait>WAIT)return base;}
