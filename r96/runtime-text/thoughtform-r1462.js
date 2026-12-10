@@ -85,7 +85,7 @@ function template(r,s){const b=r.enemies.find(e=>e&&e.midboss&&e.nativeId===s.ba
  if(!TPL.has(r)){try{const mk=G('makeRoom');const f=typeof mk==='function'?mk(String(r.id)):null;const o=f&&f.enemies&&f.enemies.find(e=>e&&e.midboss&&e.nativeId===s.base);if(o)TPL.set(r,copyActor(o));}catch(err){fail(err);}}
  return {b:null,t:TPL.get(r)||null};}
 // 원래 중간보스가 쓰러졌거나(체력 0) 목록에서 빠졌고, 사념체가 아직 없고, 쓰러뜨린 적 없고, 지역이 끝나지 않았으면 붙인다
-function ensureSpawn(r){const id=String(r&&r.id||''),s=BY_ZONE.get(id);if(!prefs.on||!s||!Array.isArray(r.enemies))return null;const dk=layerNow()+':'+id;
+function ensureSpawn(r){const id=String(r&&r.id||''),s=BY_ZONE.get(id);if(!prefs.on||!s||!Array.isArray(r.enemies)||r.samongR103||r.survivalR600)return null;/* 사몽 방 id 는 에피소드 host(RA=ep1a10·RE=u202)·무한생존 방도 지역 id 를 빌림 → 이야기 사념체가 새지 않게(R1462c2) */const dk=layerNow()+':'+id;
  const {b,t}=template(r,s);
  if(b&&b.hp>0){if(defeated[dk]){delete defeated[dk];saveDef();}return null;}/* 새 도전(원래 중간보스가 살아 있음) */
  if(!t||r.enemies.some(e=>e&&e.nativeId===s.nid)||defeated[dk]||doneZone(id))return null;return addTo(r,id,t);}

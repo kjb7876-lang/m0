@@ -101,6 +101,17 @@ const SN=[['SN-04','murder01','mb-murder01','윤하람 악성 사념체','받지
   const r=vm.runInContext(`(()=>{room=makeRoom(${JSON.stringify(z)});layer='DREAM';room.enemies.find(e=>e.nativeId===${JSON.stringify(mid)}).hp=0;for(let i=0;i<3;i++)tick(.05);return room;})()`,W6);
   ok(!r.enemies.some(e=>/악성 사념체/.test(e.name||'')),'⑥ 뺀 '+sn+' 사념체가 나옴');}
 }}
+// ⑦ R1462c2: 사몽 방(room.id = 에피소드 host, RA=ep1a10·RE=u202)·무한생존 방에 이야기 사념체가 새지 않음 /
+//  ⑧ Pages 여유(R1446 50MB) — r1462 그림 폴더는 Cloudflare 자산 프로젝트에서(R1308 세 곳: ROUTED·asset-cdn.json·pages-exclude.json)
+{const W7=world();
+ if(W7){for(const [host,kind] of [['ep1a10','samongR103'],['ep1a10','survivalR600']]){const r=vm.runInContext(`(()=>{const r={id:${JSON.stringify(host)},enemies:[],props:[]};r.${kind}={ep:'RA',stage:'survival',zone:'sz115-RA-1',key:'k'};room=r;layer='DREAM';for(let i=0;i<5;i++)tick(.05);return r;})()`,W7);
+  ok(!r.enemies.some(e=>/악성 사념체/.test(e.name||'')),'⑦ '+kind+' 방(id '+host+')에 이야기 사념체가 나옴');}
+  const r=vm.runInContext(`(()=>{const r=makeRoom('ep1a10');r.enemies.find(e=>e.nativeId==='mb-ep1a10').hp=0;room=r;for(let i=0;i<5;i++)tick(.05);return r;})()`,W7);ok(r.enemies.some(e=>/악성 사념체/.test(e.name||'')),'⑦ 회귀: 이야기 방에는 그대로 나옴');}}
+{const route=rd('client-source/asset-route-r1308.js'),m=route.match(/const ROUTED=(\[[^\]]*\])/),RT=m?JSON.parse(m[1].replace(/'/g,'"')):[];
+ const CDN=JSON.parse(rd('asset-cdn.json')),EX=JSON.parse(rd('pages-exclude.json'));
+ ok(RT.includes('assets/r1462/'),'⑧ ROUTED 에 assets/r1462/');ok(CDN.prefixes.includes('assets/r1462/'),'⑧ asset-cdn.json 에 assets/r1462/');
+ const e=EX.exclude.find(x=>x.prefix==='assets/r1462/');ok(!!e&&/R1308/.test(e.reason||'')&&/Cloudflare/.test(e.reason||''),'⑧ pages-exclude.json 에 R1308·Cloudflare 이유로 뺌');
+ ok(rd('runtime-text/asset-route-r1308.js')===route,'⑧ runtime-text 사본 = client-source');}
 // ④ 연결
 for(const f of ['idle_side4','walk_side6','walk_up4','walk_down4','atk_side6','atk_up6','atk_down6','hit_side3','death_side6','skill_cast_side8','skill_fx8','body'])
  ok(fs.existsSync(path.join(R,'runtime-text/assets/r1462/sn01/'+f+'.webp')),'④ 자산 없음 sn01/'+f);
