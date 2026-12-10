@@ -42,6 +42,14 @@ MOBS = {
     '17': ('mechanized-stage8-mercy-corrector', '@name:기계화 제8단계 자비 교정관', '기계화 제8단계 자비 교정관', {}),  # cult02 c102-e1~e3 (R104 u202-mid 빌림); u202 은 R1395 024
     '18': ('portal-void-remnant', '@name:이동문 공허잔영', '이동문 공허잔영', {}),  # hando02 h102-*·cult03 c103-e2 (R374 u203-e2-mech 빌림); u203 은 R1395 097 이 먼저
     '19': ('final-gate-resonance-knight', '@name:최종문 공명기사', '최종문 공명기사', {}),  # hando03 h103-*·cult03 c103-e1·e3 (R374 u203-e3-mech 빌림); u203 은 R1395 098 이 먼저
+    # 다섯째 묶음(Dots 결과 03·04·05 새 그림, 12-10 사용자 문턱 7.77)
+    '03': ('memory-carrier-spider', '@name:기억 운반거미', '기억 운반거미', {}),  # dist01 dist01-sp1 (R290 m005 임시; 같은 id 진흙등 거미는 02, ep1a09b dist03-sp1 은 R1395 056 제 그림)
+    '04': ('violet-blade-pursuer-angel', '@name:보라검 추격천사', '보라검 추격천사', {}),  # dist03·ep1a09b dist03-c1 (R290 m004 임시; 중간보스 보라검천사 mb-dist01 은 R1395 001)
+    '05': ('nameless-comrade', '@name:이름 잃은 전우', '이름 잃은 전우', {}),  # dist04 dist04-s1 (R410 m007 임시)
+    # 다섯째 묶음 사몽 3종(Dots 21·22·23 = SAMONG9 2부 후보 연결, 원본 폴더 S2-faceless-student·paper-figure·first-trumpet; 사몽 2D 스레드는 적용 안 함 12-10)
+    '21': ('faceless-student', '@samong:얼굴 없는 학생', '얼굴 없는 학생', {}),  # 사몽 S-02 (기증 a08-s1·u204-e2 옛 그림)
+    '22': ('paper-figure', '@samong:종이 형상', '종이 형상', {}),  # 사몽역행 RF (기증 b03-g2·murder04-e2, r1029 float 그림)
+    '23': ('first-trumpet', '@samong:첫 번째 나팔', '첫 번째 나팔', {}),  # 사몽역행 RD 보스(기증 c102-boss) — 보스 문턱 8.7
 }
 def biggest(cells):
     def f(im):
@@ -54,20 +62,35 @@ FIX = {('07', 'walk_up'): biggest([3]), ('20', 'atk_down'): biggest([4])}
 FIX.update({('20', k): A94.tidy for k in ('walk_side', 'atk_side', 'idle_side', 'hit_side')})  # SAMONG9 07 옆 시트: 몸 아래 귀 조각·뜬 발
 FIX[('20', 'hit_side')] = lambda im: A95.shrink([0, 1], .74)(A94.tidy(im))  # SAMONG9 07 옆 피격 1·2칸이 옆 걷기·대기보다 약 35% 크게 그려짐(몸 키 234·246 대 175, 3칸은 같음) → 그림 자체를 발 줄 기준으로 맞춤
 AIR = {('07', 'walk_up'): {3}}  # 유리 망령(떠 있는 망령) 위 걷기 4칸: 발 줄의 떨어진 유리 조각을 지우면 자락 끝이 436 — 그 칸만 떠오르는 출렁임으로 두고 발 줄은 488
-VIS = {'20': 260}
+VIS = {'20': 260, '21': 260}  # 21 얼굴 없는 학생 대기 몸 키 230 — R1395 vis 하한 250 위로
 # QA 7분야(12-09 08:12Z): 07 8.76·08 8.82 통과 / 06 8.60(갈색 몸이 바닥에 묻힘·주문 빛 없음)·20 8.66(옆 시트 은회색 그대로) 미달 → 옛 그림 유지, Dots r2
 # 둘째 묶음 QA(08:31Z): 01 8.72 통과 / 02 8.60(등 등불 없음·바닥과 대비 약함)·15 8.64(무기·공명 표시 없음) 미달 → 옛 그림 유지, Dots r2
 # 셋째 묶음 QA(14:06Z): 09 8.74·10 8.72 통과 / 11 8.62(화재 흔적 없음·바닥과 명도 비슷) 미달 → 옛 그림 유지, Dots r2
-QA_OFF = {'17'}  # 넷째 묶음 QA(12-10 05:25Z): 12 8.31·13 8.18·14 8.42·16 8.33·18 8.02·19 8.05 통과(문턱 7.77) / 17 7.62 미달(걷기 칸이 망치 팔 없는 다른 몸) → 옛 그림 유지, Dots r2. 이전: 12-09 14:22Z 사용자 "일반몹은 8.5이상이면 적용해" → 06 8.60·20 8.66·02 8.60·15 8.64·11 8.62 모두 적용(Dots r2 오면 더 나은 판으로 교체)
+QA_OFF = {'23'}  # 다섯째 묶음 QA(12-10 06:57Z): 23 첫 번째 나팔(보스 8.7) 8.36 미달(위·아래 시트 떨어진 조각, 위 공격에 나팔 안 보임, 갈색 몸이 사몽 바닥에 묻힘) → 옛 그림 유지, Dots 다음 판.  # 17 은 Dots 걷기 3방향 r2(12-10 06:00Z, 17r2 = r1 시트 + 걷기 r2)로 재심사. 넷째 묶음 QA(12-10 05:25Z): 12 8.31·13 8.18·14 8.42·16 8.33·18 8.02·19 8.05 통과(문턱 7.77) / 17 7.62 미달(걷기 칸이 망치 팔 없는 다른 몸) → 옛 그림 유지, Dots r2. 이전: 12-09 14:22Z 사용자 "일반몹은 8.5이상이면 적용해" → 06 8.60·20 8.66·02 8.60·15 8.64·11 8.62 모두 적용(Dots r2 오면 더 나은 판으로 교체)
+
+# 다섯째 묶음 r2(Dots 결과 폴더 02·06·15·20 r2, 12-09 10:0xZ 납품): QA 가 main 의 r1 보다 낫다고 고른 번호만 넣는다 → 모든 시트를 '<번호>r2' 폴더에서
+R2 = {'02', '06', '15', '17', '20'}
+for _n in R2:
+    MOBS[_n] = MOBS[_n][:3] + ({},)
+    for _k in [k for k in FIX if k[0] == _n and _n == '20' and k[1] != 'atk_down']: del FIX[_k]  # 20 옆 tidy·피격 축소는 SAMONG9 원본 옆 시트용
+FIX[('20', 'hit_side')] = A95.shrink([0, 1], .79)  # 20 r2 옆 피격 1·2칸도 대기(몸 키 206)보다 크게(257·266) 그려짐 → 발 줄 기준으로 맞춤(R1435 sheet scale)
+FIX[('21', 'hit_side')] = A95.shrink([0, 1, 2], .94)  # 21 사몽 원본 옆 피격이 옆 걷기·대기보다 약 5% 크게(R1435 sheet scale)
+FIX[('22', 'hit_side')] = A95.shrink([0, 1, 2], 1.05)  # 22 사몽 원본 옆 피격이 약 5% 작게 → 발 줄 기준 확대
 
 def main():
     src = sys.argv[1]; apply = '--apply' in sys.argv; out, report = {}, {}
+    only = set(filter(None, os.environ.get('R1452_ONLY', '').split(',')))  # 몇 번호만 다시 만들고 나머지 표는 지금 데이터 파일 그대로(시간 절약)
+    if only and apply:
+        _s = open(os.path.join(ROOT, 'r96', 'client-source', 'mob-2d-r1452-data.js'), encoding='utf-8').read()
+        out.update(json.loads(_s[_s.index('const A=') + 8:_s.index(';for(const k in A)')]))
     for num, (slug, key, name, sub) in MOBS.items():
-        if num in QA_OFF: continue
+        if num in QA_OFF: out.pop(key, None); continue
+        if only and num not in only: continue
         R = report[num] = {'name': name, 'key': key, 'errors': [], 'sheets': {}}
         M = {'name': name, 'r1452': num, 'full': 1, 'anyRef': 1, 'idle': [], 'block': [], 'cell': CELL, 'foot': FOOT, 'cx': CX, 'sheets': {}}; stand = []
+        if num in R2: M['rev'] = 'r2'
         for sk, n in NEED.items():
-            p = os.path.join(src, sub.get(sk, num), f'{sk}{n}.png')
+            p = os.path.join(src, sub.get(sk, num + ('r2' if num in R2 else '')), f'{sk}{n}.png')
             if not os.path.exists(p): R['errors'].append(f'시트 없음 {p}'); continue
             im = Image.open(p).convert('RGBA')
             if (num, sk) in FIX: im = FIX[(num, sk)](im)
