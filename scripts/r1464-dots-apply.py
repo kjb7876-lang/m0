@@ -20,7 +20,7 @@ A94 = _mod('r1394apply', 'r1394-samong-apply.py')
 CELL, FOOT, CX = 512, 488, 256
 NEED = {'idle_side': 4, 'walk_side': 6, 'atk_side': 6, 'hit_side': 3, 'walk_up': 4, 'atk_up': 6, 'walk_down': 4, 'atk_down': 6}
 BODY = {'B1': ('b1-rival-superhuman', '상대 초인', False), 'B3': ('b3-seventh-trumpet', '일곱 번째 나팔', True), 'B4': ('b4-black-loop-boss', '검은 고리', True)}  # (폴더, 이름, 부유형)
-SKILL = {'S4': ('s4-black-loop', '검은 고리'), 'S7': ('s7-rival-vibro', '상대 초인'), 'S14': ('s14-first-trumpet', '첫 번째 나팔'), 'S17': ('s17-seventh-trumpet', '일곱 번째 나팔')}
+SKILL = {'S1': ('s1-black-root', '코어 아래의 검은 뿌리'), 'S2': ('s2-stitched-lady', '봉합부인'), 'S3': ('s3-patroller-steps', '순찰자'), 'S4': ('s4-black-loop', '검은 고리'), 'S7': ('s7-rival-vibro', '상대 초인'), 'S14': ('s14-first-trumpet', '첫 번째 나팔'), 'S17': ('s17-seventh-trumpet', '일곱 번째 나팔')}
 ALPHA_K = 2.0
 FIX = {}  # (B번호, 시트) → 손질
 
@@ -85,6 +85,17 @@ def b4_death(idle_cell):
     return _join(out)
 for _k, _n in NEED.items(): FIX[('B4', _k)] = b4_atk if _k.startswith('atk_') else b4_plain(_n)
 
+# 제 R380 그림 보스는 frameFor 칸으로 시전 자세를 그린다 → 엔진이 visibleHeight 를 보스 키로 맞추므로, R380 시트의 (visibleHeight ÷ 실제 몸 키) 비율을
+#  시전 칸 몸 키에 곱해 같은 축척으로 그린다(검은 뿌리 R380 = vh 90 / 몸 약 50 — 비율 없이 두면 시전 자세가 두 배로 커짐, 헤드리스 12-10)
+R380_OF = {'코어 아래의 검은 뿌리': 'samong-p2-core-root-v1', '봉합부인': 'samong-hostess-boss-v1', '순찰자': 'samong-patroller-boss-v1'}
+def r380k(name):
+    mid = R380_OF.get(name)
+    if not mid: return 1.0
+    idx = json.load(open(os.path.join(ROOT, 'r96', 'runtime-text', 'assets', 'r380', 'mobs', 'index.json'), encoding='utf-8'))
+    m = next(x for x in idx['mobs'] if x['id'] == mid); cw, ch = m['cell']; im = Image.open(os.path.join(ROOT, 'r96', 'runtime-text', m['path'])).convert('RGBA'); a = im.split()[3].point(lambda v: 255 if v > 60 else 0)
+    hs = sorted(b[3] - b[1] for b in (a.crop((i * cw, 0, i * cw + cw, ch)).getbbox() for i in range(im.width // cw)) if b)
+    return m['visibleHeight'] / hs[len(hs) // 2]
+
 def sha(p): return hashlib.sha256(open(p, 'rb').read()).hexdigest()
 
 def main():
@@ -121,12 +132,13 @@ def main():
             if im.size != size: R['errors'].append(f'{os.path.basename(p)} 크기 {im.size}'); continue
             R[os.path.basename(p)] = sha(p)
             if p == fx:
-                r, g, bb, a = im.split(); R['alphaMax'] = a.getextrema()[1]; im = Image.merge('RGBA', (r, g, bb, a.point(lambda v: min(255, int(v * ALPHA_K)))))
+                r, g, bb, a = im.split(); R['alphaMax'] = a.getextrema()[1]; K = ALPHA_K if R['alphaMax'] <= 128 else 1.0; R['alphaK'] = K  # 최고 알파를 .4 로 구운 시트만 ×2 (S2·S3 는 255 로 옴)
+                im = Image.merge('RGBA', (r, g, bb, a.point(lambda v, K=K: min(255, int(v * K)))))
                 rel = f'assets/r1464/fx/{slug}-fx24.webp'; out['fx'][name] = {'path': rel, 'cell': 256, 'n': 24, 'cols': 6, 'fps': 16, 'py': 128}
             else:
-                errs, feet, _ = A94.check(im, 6, True); R['castFeet'] = feet; R['errors'] += ['cast: ' + e for e in errs if '발' not in e]
+                errs, feet, cb = A94.check(im, 6, True); R['castFeet'] = feet; cb = sorted(x for x in cb if x > 0); R['castVis'] = cb[len(cb) // 2] if cb else 0; R['errors'] += ['cast: ' + e for e in errs if '발' not in e]
                 # R1369 이 몸 그림으로 알아보게 '/atk_side6' (cast_side6 이면 이펙트로 옅어짐)
-                rel = f'assets/r1464/{slug}/cast/atk_side6.webp'; out['cast'][name] = {'path': rel, 'cell': 512, 'n': 6, 'fps': 10, 'feet': feet}
+                rel = f'assets/r1464/{slug}/cast/atk_side6.webp'; out['cast'][name] = {'path': rel, 'cell': 512, 'n': 6, 'fps': 10, 'feet': feet, 'vis': round(R['castVis'] * r380k(name), 1)}  # vis: R380 제 그림 보스는 frameFor 칸으로 그림(몸 키 기준)
             if apply:
                 dst = os.path.join(ROOT, 'r96', 'runtime-text', rel); os.makedirs(os.path.dirname(dst), exist_ok=True); im.save(dst, 'WEBP', quality=90, method=6)
     fin = os.path.join(src, 'F1', 'finisher12.png')

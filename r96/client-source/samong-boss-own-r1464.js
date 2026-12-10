@@ -67,7 +67,14 @@ try{if(typeof fetch==='function')fetch('assets/r380/mobs/index.json').then(r=>r.
 const asked=new Map();function want(p){const t=Date.now();if(t-(asked.get(p)||0)<1500)return;asked.set(p,t);try{const en=G('ensureImages');if(typeof en==='function')Promise.resolve(en([p])).catch(()=>{});}catch(_){}}
 const ready=p=>{try{const r=G('readyImage')?.(p);return !!(r&&r.image&&(r.image.naturalWidth||r.image.width)>0);}catch(_){return false;}};
 const WAIT=8;// 시트를 못 읽은 채 이만큼(게임초) 지나면 예전처럼 원본 틀
-function ownFrame(e,base){const n=bossName(e),A=window.__STORYWORLD_APPROVED_MOBS_R380__;const H=n&&HOST_SHEET[n]?hostEntry(n):null;const id=H?H.id:n&&OWN_R380[n];if(!id||!A?.frameOf||!H&&!idx)return base;let m=H||idx.get(id);if(!m)return base;
+/* 고유 스킬 시전 자세(Dots SW-R1464 cast_side6): R1377 표가 있는 보스는 R1377 이 cast_side 로 바꿔 낀다. 표 없이 제 R380 그림으로 그리는 보스(검은 뿌리·봉합부인·순찰자)는
+   R1346 시전 시각(e.r1346CastT)부터 n/fps 초 동안 여기서 그 칸을 넘긴다(몸 키 = 시전 시트의 몸 키, 발 = 칸마다 발 줄). 맞는 중엔 피격 그림 우선. */
+const CAST=new Proxy({},{get:(_,n)=>{const X=window.__STORYWORLD_SAMONG_BOSS_DOTS_R1464__;return X&&X.cast?X.cast[n]:undefined;}});
+function hasR1377(n){const D=window.__STORYWORLD_MOB_DIR_ART_R1377_DATA__?.enemies;return !!(D&&(D['@samongboss:'+n]||D['@samong:'+n]));}
+function castFrame(e,n,A){const C=CAST[n];if(!C||!C.path||e.r1346CastT==null||e.hitTimer>0||!(e.hp>0)||hasR1377(n))return null;const fps=C.fps||10,t=T()-e.r1346CastT;if(!(t>=0)||t>=C.n/fps)return null;
+ if(!ready(C.path)){want(C.path);return null;}const k=Math.min(C.n-1,Math.floor(t*fps)),c=C.cell||512,fy=C.feet&&C.feet[k]>0?C.feet[k]:488;
+ return A.frameOf(e,{id:'r1464-cast:'+n,kind:'strip',path:C.path,cell:[c,c],cols:C.n,pivot:[c/2,fy],visibleHeight:C.vis||300,move:[k],attack:[k],idle:[k],facing:'right'},'r1464-cast:'+n);}
+function ownFrame(e,base){const n=bossName(e),A=window.__STORYWORLD_APPROVED_MOBS_R380__;if(n&&A?.frameOf){const cf=castFrame(e,n,A);if(cf)return cf;}const H=n&&HOST_SHEET[n]?hostEntry(n):null;const id=H?H.id:n&&OWN_R380[n];if(!id||!A?.frameOf||!H&&!idx)return base;let m=H||idx.get(id);if(!m)return base;
  if(m.twin&&typeof A.faceLeft==='function'&&A.faceLeft(e)!==(m.facing==='left')){const t=idx.get(m.twin);if(t){if(ready(t.path))m=t;else want(t.path);}}
  if(!ready(m.path)){want(m.path);stats.waits++;const now=T();if(e.r1464Wait==null)e.r1464Wait=now;if(now-e.r1464Wait>WAIT)return base;}
  stats.ownFrames++;return A.frameOf(e,m,id);}

@@ -7,7 +7,7 @@
 //  ③ 상대 초인: 팔뚝 진동 블레이드 시전이 실제로 시작되고, 쓰러질 때 왼쪽 흉부 동력관 단검 마무리가 한 번만 돈다. 회귀: 다른 보스는 마무리 없음.
 import {createRequire} from 'node:module';const {chromium}=createRequire(import.meta.url)('playwright');
 const URL=process.env.SW_URL||'http://127.0.0.1:4410/m0/';let n=0,bad=0;const ok=(c,m,d)=>{n++;if(!c){bad++;console.log('FAIL',m,d===undefined?'':JSON.stringify(d).slice(0,400));}else console.log('ok',m);};
-const OWN={'코어 아래의 검은 뿌리':/samong-p2-core-root/,'봉합부인':/samong-hostess-boss/,'순찰자':/samong-patroller-boss/,'강재헌':/samong-s04-kang-jaeheon/,'교주의 인장':/r1394\/04-cult-seal\//,
+const OWN={'코어 아래의 검은 뿌리':/samong-p2-core-root|r1464\/s1-black-root\/cast\//,'봉합부인':/samong-hostess-boss|r1464\/s2-stitched-lady\/cast\//,'순찰자':/samong-patroller-boss|r1464\/s3-patroller-steps\/cast\//,'강재헌':/samong-s04-kang-jaeheon/,'교주의 인장':/r1394\/04-cult-seal\//,
  '상대 초인':/r1464\/(b1-rival-superhuman|s7-rival-vibro\/cast)\//,'일곱 번째 나팔':/r1464\/(b3-seventh-trumpet|s17-seventh-trumpet\/cast)\//,'검은 고리':/r1464\/(b4-black-loop-boss|s4-black-loop\/cast)\//,'검은 명령선':/samong-s06-command-wire/,'페르소나':/r380\/mobs\/persona-[a-z]+-w/,'총지배인':/r1395\/013-mammon-adult-general-manager\/|ep1b06_greed_general_manager/,'백색 손님':/reverse-m086-v4/,
  '재판관':/reverse-m089-v4/,'종이 왕':/r1394\/09-paper-king\//,'백색 사수':/reverse-m093-v1/,'스토리텔러':/samong-rf-storyteller/,'미카엘라':/persona-michaela-w|r1098/,'첫 번째 나팔':/r1452\/23-first-trumpet\/|r1464\/s14-first-trumpet\/cast\//};
 const PENDING=[];// 12-10 10:16Z Dots SW-R1464 몸 4종 도착(상대 초인 B1·일곱 번째 나팔 B3·검은 고리 B4) → 모두 제 그림 필수// 12-10 첫 번째 나팔 Dots 도착(SAMONG9 S2 원화 + R1452-23 r2) → 제 그림 필수
@@ -29,7 +29,7 @@ const has=await p.evaluate(()=>!!window.__STORYWORLD_SAMONG_BOSS_OWN_R1464__);ok
 const pend=await p.evaluate(()=>window.__STORYWORLD_SAMONG_BOSS_OWN_R1464__?.pending?.slice().sort()||null);ok(JSON.stringify(pend)===JSON.stringify(PENDING.slice().sort()),'① Dots 그림 대기 보스 목록 = '+PENDING.join('·'),pend);
 const jobs=await p.evaluate(()=>{const A=window.__STORYWORLD_SAMONG_R103__,CH=window.__STORYWORLD_SAMONG_ZONES_R115__.chapters,J=[];
  A.episodes.forEach(ep=>{const L=CH[ep.key]||[];if(L[0])J.push({ep:ep.key,zone:L[0].id,boss:ep.boss});for(const z of L)if(z.kind==='confront')J.push({ep:ep.key,zone:z.id,boss:z.boss||ep.boss});});return J;});
-const ONLY=process.env.ZONES?process.env.ZONES.split(','):null;const skills={};
+const ONLY=process.env.ZONES?process.env.ZONES.split(','):null;const skills={},castSeen=new Set();
 for(const j of jobs){if(ONLY&&!ONLY.includes(j.zone))continue;const nm=j.boss.name;try{
  await p.evaluate(async id=>{await window.__STORYWORLD_SAMONG_R103__.goZone(id);},j.zone);await p.waitForFunction(()=>!loading,null,{timeout:150000});await skip();await waitGame(.3);await skip();
  const sp=await p.evaluate(j=>{__B.seen={};player.invincible=1e9;(room.enemies||[]).forEach(e=>{e.hp=0;});const A=window.__STORYWORLD_SAMONG_R103__;
@@ -43,6 +43,10 @@ for(const j of jobs){if(ONLY&&!ONLY.includes(j.zone))continue;const nm=j.boss.na
  ok(!!r.spec&&/^sm1464:/.test(r.spec.id)&&!!r.spec.shape,`② ${j.zone} ${nm}: 고유 스킬 id sm1464(빌린 '${sp?.nid}' 아님)`,r.spec);
  ok(!!r.spec&&!/assets\/r1358\//.test(r.spec.path||''),`② ${j.zone} ${nm}: 스킬 시트가 다른 보스 전용 시트 아님`,r.spec);
  if(r.spec)(skills[nm]=skills[nm]||new Set()).add(r.spec.shape+'|'+r.spec.sheet);
+ /* ② 제 R380 그림 보스(검은 뿌리·봉합부인·순찰자): 고유 스킬 시전 동안 Dots SW-R1464 시전 자세 칸으로 그림(R1464 frameFor) — 장마다 처음 한 번 */
+ const CASTRE={'코어 아래의 검은 뿌리':/r1464\/s1-black-root\/cast\//,'봉합부인':/r1464\/s2-stitched-lady\/cast\//,'순찰자':/r1464\/s3-patroller-steps\/cast\//};
+ if(CASTRE[nm]&&!castSeen.has(nm)){castSeen.add(nm);await p.evaluate(()=>{__B.seen={};__TE.hitTimer=0;window.__STORYWORLD_BOSS_IDENTITY_R1346__.cast(__TE);});await waitGame(.45);
+  const c=await p.evaluate(()=>__B.seen[__TE.__b1464]?.src||{});const hit=Object.entries(c).filter(([k])=>CASTRE[nm].test(k)).reduce((a,[,v])=>a+v,0);ok(hit>=2,`② ${j.zone} ${nm}: 고유 스킬 시전 자세 = Dots 시전 칸(${hit}번)`,c);}
 }catch(e){ok(false,`${j.zone} ${nm} 실행`,String(e).slice(0,200));}}
 if(!ONLY){const pairs=Object.entries(skills).map(([k,v])=>[k,[...v]]);ok(pairs.every(([,v])=>v.length===1),'② 같은 보스는 어느 구역이든 같은 스킬',pairs);
  const flat=pairs.map(([,v])=>v[0]);ok(new Set(flat).size===flat.length&&flat.length===18,'② 보스 18명 (모양,시트) 모두 다름',pairs);}

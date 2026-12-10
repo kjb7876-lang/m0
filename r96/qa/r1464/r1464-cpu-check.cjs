@@ -45,7 +45,7 @@ ok(fs.existsSync(path.join(R,'runtime-text/assets/r1177/s06-rival-dots-attack-8.
  const ex=p=>fs.existsSync(path.join(R,'runtime-text',p));const NEED={idle_side:4,walk_side:6,atk_side:6,hit_side:3,walk_up:4,atk_up:6,walk_down:4,atk_down:6};
  for(const nm of ['상대 초인','일곱 번째 나팔','검은 고리']){const E=T.enemies['@samongboss:'+nm];ok(E&&Object.entries(NEED).every(([k,c])=>E.sheets[k]&&E.sheets[k].n===c&&/^assets\/r1464\//.test(E.sheets[k].path)&&ex(E.sheets[k].path)&&E.sheets[k].feet.length===c),'⑥ '+nm+' 보스 전용 몸 8시트(assets/r1464, 파일 있음)',E&&Object.keys(E.sheets||{}));}
  ok(T.enemies['@samong:검은 고리'].mark===1,'⑥ 회귀: 같은 이름 일반 몹 검은 고리(R1394) 표는 그대로');
- for(const nm of ['검은 고리','상대 초인','첫 번째 나팔','일곱 번째 나팔']){const f=D&&D.fx[nm],c=D&&D.cast[nm];ok(f&&/^assets\/r1464\/fx\//.test(f.path)&&ex(f.path)&&f.cell===256&&f.n===24&&f.cols===6&&f.fps===16,'⑥ '+nm+' 전용 스킬 fx24',f);ok(c&&ex(c.path)&&c.n===6&&c.cell===512,'⑥ '+nm+' 시전 자세 6칸',c);}
+ for(const nm of ['검은 고리','상대 초인','첫 번째 나팔','일곱 번째 나팔','코어 아래의 검은 뿌리','봉합부인','순찰자']){const f=D&&D.fx[nm],c=D&&D.cast[nm];ok(f&&/^assets\/r1464\/fx\//.test(f.path)&&ex(f.path)&&f.cell===256&&f.n===24&&f.cols===6&&f.fps===16,'⑥ '+nm+' 전용 스킬 fx24',f);ok(c&&ex(c.path)&&c.n===6&&c.cell===512,'⑥ '+nm+' 시전 자세 6칸',c);}
  const W3={localStorage:{getItem:()=>null,setItem(){}},setTimeout:()=>0,fetch:undefined,__STORYWORLD_SAMONG_BOSS_DOTS_R1464__:D};W3.window=W3;const reg3={},sh3={};W3.__STORYWORLD_BOSS_IDENTITY_R1346__={register:(id,v)=>{reg3[id]=v;return v;},addSheet:(k,v)=>{sh3[k]=v;return v;}};
  vm.runInNewContext(CS('samong-boss-own-r1464.js'),W3);const O3=W3.__STORYWORLD_SAMONG_BOSS_OWN_R1464__;O3.registerAll&&O3.registerAll();
  /* 일곱 번째 나팔: 원본 틀(c104-mid)은 몸을 안 그림 → 엔진에 Dots B3 대기 칸을 자리 몸으로(꼭두각시 길 아님, R161 붉은 기운·어둡게 없음) */
@@ -56,6 +56,15 @@ ok(fs.existsSync(path.join(R,'runtime-text/assets/r1177/s06-rival-dots-attack-8.
   got=null;ok(O3.ownFrame(sb('일곱 번째 나팔',{hp:0}),base).path==='assets/r1464/b3-seventh-trumpet/idle_side4.webp','⑥ 경계: 쓰러지는 순간도 같은 자리 몸(R1377 죽음 칸이 바꿔 낌)');
   got=null;ok(O3.ownFrame(sb('검은 고리'),base)===base&&!got,'⑥ 회귀: 몸을 그리는 원본 틀(검은 고리)은 엔진 틀 그대로 → R1377 이 바꿔 낌');
   delete T.enemies['@samongboss:일곱 번째 나팔'];got=null;ok(O3.ownFrame(e7,base)===base,'⑥ 경계: Dots 표가 없으면 예전 그대로');}
+ /* R380 제 그림 보스(검은 뿌리·봉합부인·순찰자)는 R1377 표가 없다 → 고유 스킬 시전 동안 R1464 frameFor 가 Dots 시전 자세 칸을 넘김(12-10 12:16Z S1~S3) */
+ {let got=null;W3.__STORYWORLD_APPROVED_MOBS_R380__={frameOf:(e,m,id)=>(got={m,id},{path:m.path,assetFrame:{}})};W3.readyImage=()=>({image:{naturalWidth:3072}});const base={path:'own-r380'};
+  for(const nm of ['코어 아래의 검은 뿌리','봉합부인','순찰자']){const C=D&&D.cast[nm];
+   W3.time=10;const e=sb(nm,{samongR103:'sz115-S02-1',r1346CastT:9.75});got=null;const f=O3.ownFrame(e,base);
+   ok(C&&f&&f.path===C.path&&got&&got.m.cell[0]===512&&got.m.attack[0]===2&&got.m.visibleHeight===C.vis&&C.vis>100,'⑥ '+nm+' 시전 .25초 = Dots 시전 자세 3번째 칸(512칸, 몸 키 표)',got&&got.m);
+   W3.time=10.7;got=null;ok(O3.ownFrame(e,base)===base,'⑥ 경계: '+nm+' 시전 끝(.6초 지남) → 제 그림');
+   got=null;ok(O3.ownFrame(sb(nm,{samongR103:'sz115-S02-1'}),base)===base,'⑥ 경계: '+nm+' 시전 안 함 → 제 그림');}
+  W3.time=10;got=null;ok(O3.ownFrame(sb('상대 초인',{r1346CastT:9.8}),base)===base&&!got,'⑥ 회귀: R1377 표 보스(상대 초인)는 R1377 cast_side 가 맡음 — frameFor 는 그대로');
+  delete W3.readyImage;}
  ok(['검은 고리','상대 초인','첫 번째 나팔','일곱 번째 나팔'].every(nm=>{const r=reg3['sm1464:'+nm];return r&&sh3[r.sig.sheet]&&sh3[r.sig.sheet].path===D.fx[nm].path;}),'⑥ 네 보스 스킬 표가 Dots 전용 fx24 시트를 씀',Object.fromEntries(Object.entries(reg3).slice(0,4).map(([k,v])=>[k,v.sig.sheet])));
  ok(reg3['sm1464:재판관']&&!/dots/.test(reg3['sm1464:재판관'].sig.sheet),'⑥ 회귀: Dots 시트 없는 보스는 임시 공용 시트 그대로');
  const pairs3=Object.values(reg3).map(v=>v.sig.shape+'|'+v.sig.sheet);ok(new Set(pairs3).size===pairs3.length,'⑥ 바꾼 뒤에도 보스마다 (모양, 시트) 다름');}

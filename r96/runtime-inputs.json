@@ -14348,7 +14348,13 @@
     "assets/r1464/s17-seventh-trumpet/cast/atk_side6.webp",
     "assets/r1464/s14-first-trumpet/cast/atk_side6.webp",
     "assets/r1464/s7-rival-vibro/cast/atk_side6.webp",
-    "assets/r1464/b4-black-loop-boss/death_side6.webp"
+    "assets/r1464/b4-black-loop-boss/death_side6.webp",
+    "assets/r1464/fx/s1-black-root-fx24.webp",
+    "assets/r1464/fx/s2-stitched-lady-fx24.webp",
+    "assets/r1464/fx/s3-patroller-steps-fx24.webp",
+    "assets/r1464/s1-black-root/cast/atk_side6.webp",
+    "assets/r1464/s2-stitched-lady/cast/atk_side6.webp",
+    "assets/r1464/s3-patroller-steps/cast/atk_side6.webp"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -15423,5 +15429,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "d72ea37ad98c70dbafd10ac226723ba0d059d7c08e23ee089fb020ac468095af"
+  "runtimeManifestSHA256": "df8d69c618569f2ba010f8ef70635d77ad67a1c4f6ec2801890ed47748c5e91f"
 }
