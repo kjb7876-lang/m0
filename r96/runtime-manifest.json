@@ -30503,246 +30503,6 @@
       "sha256": "83bac7004684455ac894349d9d0e543082ff202d7c5a5b38d573287df6e548e0"
     },
     {
-      "path": "assets/r1466/r1394/14-false-heaven-sentry-angel/idle_side4.webp",
-      "bytes": 64370,
-      "sha256": "ee506c4e21e37c70de8cc2f1f69ba407ceceed8e4ae73a6ec7a08f333250bf29"
-    },
-    {
-      "path": "assets/r1466/r1394/14-false-heaven-sentry-angel/walk_down4.webp",
-      "bytes": 71524,
-      "sha256": "1fe506b58ba4aa3211acde879e07576b7c557664458bbb21de76e6afa0fe46ae"
-    },
-    {
-      "path": "assets/r1466/r1394/14-false-heaven-sentry-angel/walk_side6.webp",
-      "bytes": 96762,
-      "sha256": "95e18a13c627f74dbcff2ac8ebbdaad471dd0fd16f37314b9bbfbe89ade8e752"
-    },
-    {
-      "path": "assets/r1466/r1394/14-false-heaven-sentry-angel/walk_up4.webp",
-      "bytes": 53528,
-      "sha256": "b13bfdf04e63268350ac508d6449209fdb3c183fb8f6294a1854c09989a1784d"
-    },
-    {
-      "path": "assets/r1466/r1395/001-violet-sword-pursuer-angel/idle_side4.webp",
-      "bytes": 105078,
-      "sha256": "c281dc68babf2ce8c9714ad5264de5c0b53c1495eb13d193f972a77957504e4b"
-    },
-    {
-      "path": "assets/r1466/r1395/001-violet-sword-pursuer-angel/walk_down4.webp",
-      "bytes": 129654,
-      "sha256": "5d01195ab7b7d955e2ae8e5819428afd73dccdb9736a2099aced33ef9e706547"
-    },
-    {
-      "path": "assets/r1466/r1395/001-violet-sword-pursuer-angel/walk_side6.webp",
-      "bytes": 190626,
-      "sha256": "e7078c5e531e0e94d3c1828b46f2eecfccde4918f494cbfe660eb41bc9281f74"
-    },
-    {
-      "path": "assets/r1466/r1395/001-violet-sword-pursuer-angel/walk_up4.webp",
-      "bytes": 130904,
-      "sha256": "a1184ff75833ee73c9a8a1f6f30e0d64a08339dbb439b974a7ad04c405c6805e"
-    },
-    {
-      "path": "assets/r1466/r1395/003-lucifer-unmasked-first-angel/idle_side4.webp",
-      "bytes": 170422,
-      "sha256": "f56c0a4a1648e867e6c14f4ce4952cafbcde0ec1cd48384e111f8e2be91cc781"
-    },
-    {
-      "path": "assets/r1466/r1395/003-lucifer-unmasked-first-angel/walk_down4.webp",
-      "bytes": 246538,
-      "sha256": "ef0d7d8fde4bfcfd46dcef47ce43dfca73f12ccf199a1d76f7bc02c6b73b414e"
-    },
-    {
-      "path": "assets/r1466/r1395/003-lucifer-unmasked-first-angel/walk_side6.webp",
-      "bytes": 281112,
-      "sha256": "764b8bd99f7073247035f0f422dc875461cc1dfd29c9b48f2c216538e7fd00ef"
-    },
-    {
-      "path": "assets/r1466/r1395/003-lucifer-unmasked-first-angel/walk_up4.webp",
-      "bytes": 250350,
-      "sha256": "44b80e241140064ef230719c307c35f969a6bc2d9765ee9062f4fffe1f628e2b"
-    },
-    {
-      "path": "assets/r1466/r1395/029-fallen-angel-knight/idle_side4.webp",
-      "bytes": 117554,
-      "sha256": "d7fd49a5478ca0a472d23fd56335c217756067d059931c3ec3e9e1691b656043"
-    },
-    {
-      "path": "assets/r1466/r1395/029-fallen-angel-knight/walk_down4.webp",
-      "bytes": 150644,
-      "sha256": "4713654b2ef5a46764969ae19b1c1e116ece38dcf7e2b6d2ca78218a20a25b31"
-    },
-    {
-      "path": "assets/r1466/r1395/029-fallen-angel-knight/walk_side6.webp",
-      "bytes": 212666,
-      "sha256": "7976c0befa1b2ea9a6e9b0651218d2e1427a9ce7b1b1109e4468e4f8731adcaa"
-    },
-    {
-      "path": "assets/r1466/r1395/029-fallen-angel-knight/walk_up4.webp",
-      "bytes": 150466,
-      "sha256": "3bab0f23080cee0156f8b33d6929c2ceb8e16106a5a3e21aa522c9d48bfffdf4"
-    },
-    {
-      "path": "assets/r1466/r1395/136-kair06-upper-gatekeeper-52/idle_side4.webp",
-      "bytes": 147980,
-      "sha256": "039628d145c2c50bb563cb8313f1f72f6c4d7d52cce528ba03ea42815ca32519"
-    },
-    {
-      "path": "assets/r1466/r1395/136-kair06-upper-gatekeeper-52/walk_down4.webp",
-      "bytes": 200314,
-      "sha256": "12a552ae3d6006638d24406d5b50f77e58d08d6f5696b83bd91a8ef31c93febe"
-    },
-    {
-      "path": "assets/r1466/r1395/136-kair06-upper-gatekeeper-52/walk_side6.webp",
-      "bytes": 252946,
-      "sha256": "d78d61f6eca4ddae9511e82a3e08b2a3cb76cb203b50bbe916425a69be9cfa16"
-    },
-    {
-      "path": "assets/r1466/r1395/136-kair06-upper-gatekeeper-52/walk_up4.webp",
-      "bytes": 158886,
-      "sha256": "2431cdf0012e1a2814a39c40ab852034041f744fc526a3a66eebd0786bff12df"
-    },
-    {
-      "path": "assets/r1466/r1395/147-kair07-time-gatekeeper-21/idle_side4.webp",
-      "bytes": 82262,
-      "sha256": "20204726d5a2b277abfaf36f49e2675b69eae6bba89a2078d93fd0ae32962d89"
-    },
-    {
-      "path": "assets/r1466/r1395/147-kair07-time-gatekeeper-21/walk_down4.webp",
-      "bytes": 98026,
-      "sha256": "686ec3dd418f2925db1c6b88491075f5e8a2189ba2cbbc9eefc09b6d1e5786a7"
-    },
-    {
-      "path": "assets/r1466/r1395/147-kair07-time-gatekeeper-21/walk_side6.webp",
-      "bytes": 140458,
-      "sha256": "6f17985f6b64446b298020b7b30e145065f99bfad43ea73208b36f707202654c"
-    },
-    {
-      "path": "assets/r1466/r1395/147-kair07-time-gatekeeper-21/walk_up4.webp",
-      "bytes": 83724,
-      "sha256": "3b2af6f14fcc8d39de29755459821666f201ac13cd6c3bb59aec53426a7ccd99"
-    },
-    {
-      "path": "assets/r1466/r1395/206-summoning-fallen-angel/idle_side4.webp",
-      "bytes": 152796,
-      "sha256": "47692aea316565fec24cd117235e3e9cc50880c34d0d0c1d4e95a9f515252b65"
-    },
-    {
-      "path": "assets/r1466/r1395/206-summoning-fallen-angel/walk_down4.webp",
-      "bytes": 157368,
-      "sha256": "af96896f87dc14d83cb7761045ac5cfece7df23d033028d8f0d02458833a9740"
-    },
-    {
-      "path": "assets/r1466/r1395/206-summoning-fallen-angel/walk_side6.webp",
-      "bytes": 226186,
-      "sha256": "0ae0c5b461b6bb096916c23ff542fedeb52dfd2969fd945a59a6aba63f4923e7"
-    },
-    {
-      "path": "assets/r1466/r1395/206-summoning-fallen-angel/walk_up4.webp",
-      "bytes": 150956,
-      "sha256": "0683d9468327e48a6e747bf1b5eb5d4b49bd7f74fe77ac8ec77ef8e2e1e98df3"
-    },
-    {
-      "path": "assets/r1466/r1395/216-superego-eroded/idle_side4.webp",
-      "bytes": 188804,
-      "sha256": "e41b7627b3370777355a22cdcfacede8c91ac9f1dfa38ccdb98b6145d13b5f36"
-    },
-    {
-      "path": "assets/r1466/r1395/216-superego-eroded/walk_down4.webp",
-      "bytes": 244364,
-      "sha256": "dad5e81d69be27975a44af616d98b297290172d90b9ddbd26610abb54e05a81e"
-    },
-    {
-      "path": "assets/r1466/r1395/216-superego-eroded/walk_side6.webp",
-      "bytes": 294776,
-      "sha256": "ec8b19582ccf70fb03333a46749c70f68616c4ec3da43e185f812ce2406c1258"
-    },
-    {
-      "path": "assets/r1466/r1395/216-superego-eroded/walk_up4.webp",
-      "bytes": 196128,
-      "sha256": "5a1c1084fc230fa19ed6440a307a7819bccc63abb196d62c0a424e6a2f46cb13"
-    },
-    {
-      "path": "assets/r1466/r1395/455-root-gatekeeper/idle_side4.webp",
-      "bytes": 156700,
-      "sha256": "c99e716861369b671427674dc804ef800b108ce8aa0d9326b9475d37674c5328"
-    },
-    {
-      "path": "assets/r1466/r1395/455-root-gatekeeper/walk_down4.webp",
-      "bytes": 131206,
-      "sha256": "f725d63f0c977cb5810a2ba2bcadb129bfc90833fea6611ee80d2ff6a6c2f826"
-    },
-    {
-      "path": "assets/r1466/r1395/455-root-gatekeeper/walk_side6.webp",
-      "bytes": 238146,
-      "sha256": "1bfdda50966f0840e567587adb4b04daa75c2283ef6771aa07b9f88c721dfd4e"
-    },
-    {
-      "path": "assets/r1466/r1395/455-root-gatekeeper/walk_up4.webp",
-      "bytes": 146408,
-      "sha256": "1fa999cf4c3b53d5e6a5581c0cc7d780b6a3b35a246b4f26b3266ef54d14fa60"
-    },
-    {
-      "path": "assets/r1466/r1395/461-archangel-smiling-mask/idle_side4.webp",
-      "bytes": 230416,
-      "sha256": "1ad40d3ab283570274f6a447a237be1cd21ac3e58f0a4c95f3cb5553f76babb6"
-    },
-    {
-      "path": "assets/r1466/r1395/461-archangel-smiling-mask/walk_down4.webp",
-      "bytes": 207002,
-      "sha256": "216ad20e338290f474ac58420c89f1efdeaeacdfbc731f340065da3192dc3b15"
-    },
-    {
-      "path": "assets/r1466/r1395/461-archangel-smiling-mask/walk_side6.webp",
-      "bytes": 274294,
-      "sha256": "0ad742647d74cc486c227c8000574f8b3ef463814e0766d701b0ad5ee7efe168"
-    },
-    {
-      "path": "assets/r1466/r1395/461-archangel-smiling-mask/walk_up4.webp",
-      "bytes": 180700,
-      "sha256": "c752661eaa05a707689451cd4ff1d81280da3ee51922e76a897abbb2b5e42594"
-    },
-    {
-      "path": "assets/r1466/r1452/13-disinfection-lamp-fallen-angel/idle_side4.webp",
-      "bytes": 82940,
-      "sha256": "e9a92a946d58f207c4d07edf819a8a6da0d0b009b9f3ad12af0dfe4aa3aa1a14"
-    },
-    {
-      "path": "assets/r1466/r1452/13-disinfection-lamp-fallen-angel/walk_down4.webp",
-      "bytes": 121510,
-      "sha256": "4efaabb12fd88fb6e6cd6cfe6d9ec452a691c2252a9eaece0e3270d0cde146ef"
-    },
-    {
-      "path": "assets/r1466/r1452/13-disinfection-lamp-fallen-angel/walk_side6.webp",
-      "bytes": 163278,
-      "sha256": "152e13d046e49a553c68734c97451e342c456d86b9290e239b2c7276af7b5243"
-    },
-    {
-      "path": "assets/r1466/r1452/13-disinfection-lamp-fallen-angel/walk_up4.webp",
-      "bytes": 100958,
-      "sha256": "fa494d6a242359eccccad16f22646d502a3993923c4e04a3861077e4d7f232a0"
-    },
-    {
-      "path": "assets/r1466/r1454/balrog/idle_side4.webp",
-      "bytes": 230524,
-      "sha256": "3ac27562273e866d7ddd341162c5719061fd0baaa68d85eb6e8ff5be7cbb17d9"
-    },
-    {
-      "path": "assets/r1466/r1454/balrog/walk_down4.webp",
-      "bytes": 234072,
-      "sha256": "e2a0e13afd779ca146bebee160a2bdbf364399060ff40f32e896171c9f7c638e"
-    },
-    {
-      "path": "assets/r1466/r1454/balrog/walk_side6.webp",
-      "bytes": 349984,
-      "sha256": "1e5ab2c9d45de09f106ad552d2a223976b953ff51285550b9f8ca7621d5cb20b"
-    },
-    {
-      "path": "assets/r1466/r1454/balrog/walk_up4.webp",
-      "bytes": 237874,
-      "sha256": "5f6b58c206e55e22b3b282c20f68d6cddce91bbfbbe4a1a87d27e0fd641cad44"
-    },
-    {
       "path": "assets/r151/death/gunner/death-e.webp",
       "bytes": 28338,
       "sha256": "71ab8118c52c8d03893ec7cead5e64e922ad034062d81ba612e63c2c92c0b554"
@@ -75059,8 +74819,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6590850,
-      "sha256": "0f69b527d3fcbcf1d66ab9450f0df2c2686f78e097c34ae79b80ea321e0c9eac"
+      "bytes": 6590749,
+      "sha256": "3066338a5fb8cda7572b33b9ae624730080c92ca711e105daae5376100360025"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -75606,16 +75366,6 @@
       "path": "mob-unstick-r1424.js",
       "bytes": 4816,
       "sha256": "10226a81d95fcd85702e457bbdfb130a04ea0c3050e09d65ccd251c60dea2aa2"
-    },
-    {
-      "path": "mob-wingflap-r1466-data.js",
-      "bytes": 5183,
-      "sha256": "8589a322de0a75e98593021fe50018a0af0aae13f544a91f82b09b6aebb5a8a2"
-    },
-    {
-      "path": "mob-wingflap-r1466.js",
-      "bytes": 2951,
-      "sha256": "a12a37871949f9b307fa806027d5037a42b7a7bada3881466291f0ba586229b1"
     },
     {
       "path": "mob3d-gpu-release-r1432.js",
@@ -77023,9 +76773,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 15404,
-  "totalBytes": 2148561449,
-  "webHTMLSha256": "0f69b527d3fcbcf1d66ab9450f0df2c2686f78e097c34ae79b80ea321e0c9eac",
+  "fileCount": 15354,
+  "totalBytes": 2140269030,
+  "webHTMLSha256": "3066338a5fb8cda7572b33b9ae624730080c92ca711e105daae5376100360025",
   "largest": [
     {
       "path": "index.html",
