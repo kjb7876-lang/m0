@@ -83,12 +83,13 @@
 "r1395/003-lucifer-unmasked-first-angel": {
 "walk_side": {
 "cx": 230,
-"s": 20,
+"s": 30,
 "y": 150,
-"lo": 300,
+"lo": 230,
 "side": "both",
 "ramp": 80,
-"amp": 18
+"amp": 12,
+"fade": 60
 },
 "walk_up": {
 "cx": 256,

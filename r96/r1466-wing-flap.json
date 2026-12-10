@@ -165,9 +165,9 @@
    "synthFrom": null,
    "path": "assets/r1466/r1395/003-lucifer-unmasked-first-angel/walk_side6.webp",
    "frames": 6,
-   "bytes": 271016,
-   "sha256": "8db0918debfdb66555f3142bcadefc5c4eef3f93cc17b990214c91d0b145277a",
-   "ampDeg": 18.0,
+   "bytes": 281112,
+   "sha256": "764b8bd99f7073247035f0f422dc875461cc1dfd29c9b48f2c216538e7fd00ef",
+   "ampDeg": 12.0,
    "applied": true
   },
   {
@@ -204,9 +204,9 @@
    "synthFrom": null,
    "path": "assets/r1466/r1395/003-lucifer-unmasked-first-angel/idle_side4.webp",
    "frames": 4,
-   "bytes": 167436,
-   "sha256": "e17e458d88b4f8c3eec0fb1ef5686400034e9a42053eed6645b07c1b12848cb1",
-   "ampDeg": 18.0,
+   "bytes": 170422,
+   "sha256": "f56c0a4a1648e867e6c14f4ce4952cafbcde0ec1cd48384e111f8e2be91cc781",
+   "ampDeg": 12.0,
    "applied": true
   },
   {
