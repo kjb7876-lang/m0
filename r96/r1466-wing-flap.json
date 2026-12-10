@@ -269,9 +269,9 @@
    "synthFrom": null,
    "path": "assets/r1466/r1395/001-violet-sword-pursuer-angel/walk_side6.webp",
    "frames": 6,
-   "bytes": 192604,
-   "sha256": "58bb44e9010f16ee45d4566b442ec9838b08772df67df2c9b41ed65eec5fd592",
-   "ampDeg": 18.0,
+   "bytes": 190626,
+   "sha256": "e7078c5e531e0e94d3c1828b46f2eecfccde4918f494cbfe660eb41bc9281f74",
+   "ampDeg": 10.0,
    "applied": true
   },
   {
@@ -308,9 +308,9 @@
    "synthFrom": "assets/r1395/001-violet-sword-pursuer-angel/walk_side6.webp",
    "path": "assets/r1466/r1395/001-violet-sword-pursuer-angel/idle_side4.webp",
    "frames": 4,
-   "bytes": 106118,
-   "sha256": "2cf22d27fa2bbd51c5366639a3e0ecb186ef9abf29a0bb1b2dd13f729f52cbc9",
-   "ampDeg": 18.0,
+   "bytes": 105078,
+   "sha256": "c281dc68babf2ce8c9714ad5264de5c0b53c1495eb13d193f972a77957504e4b",
+   "ampDeg": 10.0,
    "applied": true
   },
   {
@@ -529,9 +529,9 @@
    "synthFrom": null,
    "path": "assets/r1466/r1395/461-archangel-smiling-mask/walk_side6.webp",
    "frames": 6,
-   "bytes": 281936,
-   "sha256": "de5405db4496f9a4a7a040c29088eb7afbe6de1200f508b6ed10ce892dde608c",
-   "ampDeg": 18.0,
+   "bytes": 274294,
+   "sha256": "0ad742647d74cc486c227c8000574f8b3ef463814e0766d701b0ad5ee7efe168",
+   "ampDeg": 12.0,
    "applied": true
   },
   {
@@ -568,9 +568,9 @@
    "synthFrom": null,
    "path": "assets/r1466/r1395/461-archangel-smiling-mask/idle_side4.webp",
    "frames": 4,
-   "bytes": 229758,
-   "sha256": "25943db053e8f6502f5a3ba896812b337495c4657b223497fca3a57c1bebecc5",
-   "ampDeg": 18.0,
+   "bytes": 230416,
+   "sha256": "1ad40d3ab283570274f6a447a237be1cd21ac3e58f0a4c95f3cb5553f76babb6",
+   "ampDeg": 12.0,
    "applied": true
   },
   {

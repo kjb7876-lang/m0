@@ -42,8 +42,9 @@ def osc2(F):
   if len(cols)<8:return 0.
   for a in A:v.append(float(np.mean([np.argmax(a[:,x]) for x in cols])))
   return float(max(v)-min(v))
+edge=lambda F:max(int((f[...,3]>24)[[0,-1],:].sum()+(f[...,3]>24)[:,[0,-1]].sum()) for f in F)
 swing=osc2(N);sw0=osc2(O);area=int((N[0][...,3]>60)[m].sum())
-print(json.dumps({'n':len(N),'no':len(O),'h':h,'ho':ho,'body':body,'swing':round(swing,2),'swing0':round(sw0,2),'area':area}))`;
+print(json.dumps({'n':len(N),'no':len(O),'h':h,'ho':ho,'body':body,'swing':round(swing,2),'swing0':round(sw0,2),'area':area,'edge':edge(N),'edge0':edge(O)}))`;
 const rows=[];
 for(const f of FOLDERS){const T=TAB?.folders?.[f]||{};
  for(const v of ['walk_side','walk_up','walk_down','idle_side']){const t=T[v];const P=W[f][v]||W[f].walk_side;
@@ -54,6 +55,7 @@ for(const f of FOLDERS){const T=TAB?.folders?.[f]||{};
   if(r.err){ok(`② ${f} ${v} 픽셀 검사 실행`,false,r);continue;}
   ok(`② ${f} ${v} 칸 크기·칸 수가 원본과 같다(발 자리·크기 그대로)`,r.h===r.ho&&(t.synth?r.n===4:r.n===r.no),r);
   ok(`② ${f} ${v} 어깨 줄 아래(몸통·다리·발)는 원본과 같다(알파 차 ≤ 3)`,r.body<=3,r);
+  ok(`② ${f} ${v} 날개가 칸 밖으로 잘리지 않는다(칸 가장자리 알파 픽셀이 원본보다 늘지 않음 — QA 12-10 보라검천사 잘림)`,r.edge<=r.edge0+4,r);
   ok(`② ${f} ${v} 날개 쪽이 칸마다 몸에 대해 위아래로 파닥인다(날개 끝 윗선 오르내림 ≥ 6px, 원본보다 큼)`,r.swing>=6&&r.swing>r.swing0+1,r);}}
 // ③ 덧씌우기: R1377 표에서 이 폴더 시트를 쓰는 몹의 걷기·대기 경로를 바꾸고, 공격 시트·다른 몹은 그대로
 function load(off){const s={console,localStorage:{_:off?{'storyworld.r1466.wingflap':'off'}:{},getItem(k){return this._[k]??null;},setItem(k,v){this._[k]=String(v);}},location:{search:''}};s.window=s;vm.createContext(s);
