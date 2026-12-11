@@ -31679,8 +31679,8 @@
     },
     {
       "path": "assets/r1464/fx/s6-cult-seal-cross-fx24.webp",
-      "bytes": 228656,
-      "sha256": "79ad03a462edb2403926561c7e22e9e3a7c0d3bb49095848fe61a4f5b2de98a5"
+      "bytes": 237382,
+      "sha256": "69be2383f9278accf079d35500431f828e84f25f9c6012acd10556126f4bc24b"
     },
     {
       "path": "assets/r1464/fx/s7-rival-vibro-fx24.webp",
@@ -77414,8 +77414,8 @@
     },
     {
       "path": "samong-boss-dots-r1464-data.js",
-      "bytes": 6970,
-      "sha256": "7a8f4b70ea598786ed64f9c7794c2329214bf764b2ee903ebb11a7dd8d99addf"
+      "bytes": 6994,
+      "sha256": "c2d505d22d7971e190d04e2d382d3eedd93ad493f930e1b7abbab619baecaf15"
     },
     {
       "path": "samong-boss-own-r1464.js",
@@ -78269,7 +78269,7 @@
     }
   ],
   "fileCount": 15653,
-  "totalBytes": 2202957820,
+  "totalBytes": 2202966570,
   "webHTMLSha256": "726a00ac8d768842f0088d391281d05c24396f7c0b1f08b50f08bed66991f5c9",
   "largest": [
     {

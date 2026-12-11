@@ -101,7 +101,18 @@ def s5_fx(im):
     r, g, b, a = im.split(); L = im.convert('L')
     R_ = L.point(lambda v: min(255, int(40 + v * 1.45))); G_ = L.point(lambda v: min(255, int(30 + v * 1.4))); B_ = L.point(lambda v: min(255, int(62 + v * 1.5)))
     return Image.merge('RGBA', (R_, G_, B_, a))
-FX_FIX = {'S3': s3_fx, 'S5': s5_fx}; CAST_FIX = {}; FX_EXTRA = {'S3': {'scale': 1.5}}
+def s6_fx(im):
+    """QA 7차(12-11) S6 7.66 미달 손질: 붉은 밀랍 테두리를 진홍으로(R ×1.35+14, G ×.7, B ×.75 — 붉은 픽셀만), 찍히는 정점 칸(6~9) 알파 ×1.25.
+    원본은 화면에서 손톱만 한 분홍 꽃무늬로 바닥 갈색·글자 무늬에 섞임. 크기는 표 scale 1.6"""
+    im = im.copy(); px = im.load(); W, H = im.size
+    for y in range(H):
+        for x in range(W):
+            r, g, b, a = px[x, y]
+            if a and r > g + 30: r, g, b = min(255, int(r * 1.35 + 14)), int(g * .7), int(b * .75)
+            if a and 256 <= y < 512 and x < 1024: a = min(255, int(a * 1.25))  # 2행 0~3칸 = 6~9칸
+            px[x, y] = (r, g, b, a)
+    return im
+FX_FIX = {'S3': s3_fx, 'S5': s5_fx, 'S6': s6_fx}; CAST_FIX = {}; FX_EXTRA = {'S3': {'scale': 1.5}, 'S5': {'scale': 1.3}, 'S6': {'scale': 1.6}}
 # QA 재심사(12-10 13:0xZ): S3 시전 6칸은 열쇠를 드는 칸이 없어 걷기로 읽힘(8.60) → 시전 자세는 빼고 R380 기본 몸 유지, Dots 새 시전 칸 재요청
 CAST_FACING = {'S3': 'left'}  # S3 r2 는 왼쪽(오른손 열쇠를 앞으로) 보는 시트 — 나머지 시전 시트는 오른쪽
 CAST_OFF = set()  # S3 r2(12-10 14:16Z) 받음 — 예전 r1 은 열쇠 드는 칸이 없어 뺐었음
