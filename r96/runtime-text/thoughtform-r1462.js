@@ -15,7 +15,7 @@
 //  끄기: localStorage['storyworld.r1462.thoughtform']='{"on":false}'. 점검: window.__STORYWORLD_THOUGHTFORM_R1462__.inspect()
 (()=>{'use strict';
 if(window.__STORYWORLD_THOUGHTFORM_R1462__)return;
-const REV='R1462-thoughtform-9',KEY='storyworld.r1462.thoughtform';
+const REV='R1462-thoughtform-10',KEY='storyworld.r1462.thoughtform';
 let prefs={on:true};try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s.on==='boolean')prefs.on=s.on;}catch(_){}
 const stats={rooms:0,spawned:0,casts:0,hits:0,fxDrawn:0,errors:0};let lastError=null,lastDraw=null;
 const fail=e=>{stats.errors++;lastError=String(e?.message||e).slice(0,200);};
@@ -183,6 +183,10 @@ function smStep(r){const x=r&&r.samongR103;if(!x||!x.zone)return;const s=BY_SZ.g
 // 미로에서 문을 걷어 둔 동안 사몽 HUD('문이 열렸습니다')를 상태에 맞게(QA 12-10: 길을 잘못 알 수 있음). 사몽 hud() 는 updateHUD 뒤에 돌므로 그 뒤에 덮는다.
 function smHud(){const r=G('room'),M=r&&r.r1462Sm;if(!M||M.down||!M.portals.length)return;const e=(r.enemies||[]).find(q=>q&&q.id===M.id);if(!e||!(e.hp>0)||e.deadRecorded)return;
  const t=(BY_NID.get(M.nid)?.name||'악성 사념체')+'를 쓰러뜨리면 끝의 문이 열립니다';const d=G('document');if(!d||typeof d.getElementById!=='function')return;for(const k of ['questText','questUnlock','hint']){const el=d.getElementById(k);if(el&&el.textContent!==t)el.textContent=t;}}
+// 보스바(QA 12-11): 이름은 R62 가 '깨어 있는 보스·중간보스'(사념체)로 쓰는데, 숫자(R66)·막대는 엔진이 room.engaged 일 때만 고쳐서 전투 시작 전 사몽 방에선 앞 싸움 보스 값이 남는다 → 이름이 사념체면 그 사념체 값으로.
+function barHud(){const d=G('document'),r=G('room');if(!d||typeof d.getElementById!=='function'||!r||!Array.isArray(r.enemies))return;const tt=d.getElementById('bossTitle'),t=tt&&String(tt.textContent||'');if(!t||!/악성 사념체/.test(t))return;
+ const e=r.enemies.find(q=>q&&q.r1462&&q.hp>0&&!q.deadRecorded&&q.spawnState==='active'&&t.endsWith(q.name));if(!e)return;
+ const R=window.__STORYWORLD_R66__;if(R&&typeof R.updateBossHP==='function')R.updateBossHP(e);const f=d.getElementById('bossHP'),m=Number(e.maxHp)||0;if(f&&f.style&&m>0){const w=Math.max(0,Math.min(100,e.hp/m*100))+'%';if(f.style.width!==w)f.style.width=w;}}
 // ── 고유 스킬 ──
 let casts=[];const state=new WeakMap();
 const hero=()=>{const p=G('player');return p&&typeof p==='object'?p:null;};
@@ -227,7 +231,7 @@ function draw(){const c=G('ctx'),pr=G('project');if(!c||typeof pr!=='function')r
 const SENT={type:'r1462-fx',x:0,y:0,age:0,life:Infinity};
 function arm(){try{const fx=G('effects');if(Array.isArray(fx)&&!fx.includes(SENT)){SENT.age=0;fx.push(SENT);}}catch(_){}}
 function installLoop(){const DE=G('drawEffect');if(typeof DE==='function'&&!DE.__r1462){const base=DE;const w=function(fx,...a){if(fx&&fx.type==='r1462-fx'){try{if(prefs.on)draw();}catch(err){fail(err);}return;}return base.apply(this,[fx,...a]);};w.__r1462=true;try{Function('f','drawEffect=f')(w);}catch(err){fail(err);}}
- const UH=G('updateHUD');if(typeof UH==='function'&&!UH.__r1462){const base=UH;const w=function(...a){const r=base.apply(this,a);try{smHud();}catch(err){fail(err);}return r;};w.__r1462=true;try{Function('f','updateHUD=f')(w);}catch(err){fail(err);}}
+ const UH=G('updateHUD');if(typeof UH==='function'&&!UH.__r1462){const base=UH;const w=function(...a){const r=base.apply(this,a);try{smHud();}catch(err){fail(err);}try{barHud();}catch(err){fail(err);}return r;};w.__r1462=true;try{Function('f','updateHUD=f')(w);}catch(err){fail(err);}}
  const TK=G('tick');if(typeof TK==='function'&&!TK.__r1462){const base=TK;const w=function(...a){const r=base.apply(this,a);try{step();}catch(err){fail(err);}return r;};w.__r1462=true;try{Function('f','tick=f')(w);}catch(err){fail(err);}}}
 registerArt();installLoop();
 if(typeof G('tick')!=='function'){let n=0;const again=()=>{registerArt();installLoop();if(typeof G('tick')!=='function'&&++n<40)setTimeout(again,250);};setTimeout(again,0);}

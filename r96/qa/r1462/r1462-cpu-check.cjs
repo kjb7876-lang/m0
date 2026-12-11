@@ -298,6 +298,13 @@ const SN=[['SN-02','u202','u202-mid','의목사 B 악성 사념체','구원의 �
    ok(e.path==='assets/r1462/sn'+sn.slice(3)+'/body.webp'&&e.maxHp===70*60,'⑬ '+sn+' 그림·체력 '+e.path+' '+e.maxHp);
    const dd=Math.hypot(e.x-10,e.y-10);ok(dd>=4&&dd<=9,'⑬ '+sn+' 영웅에서 4~9칸 '+dd.toFixed(2));
    T(10);ok(SNS().length===1,'⑬ '+sn+' 여러 tick 에도 1명');
+   // 보스바: 이름(R62)은 사념체인데 숫자·막대(R66·엔진)가 앞 싸움 보스 값으로 남던 것(QA 12-11, 전투 시작 전 사몽 방) → 이름과 같은 사념체 값으로
+   {const r66=[];W13.__STORYWORLD_R66__={updateBossHP:b=>{r66.push(b);return true;}};const els=vm.runInContext('window.__els||(window.__els={})',W13);
+    els.bossTitle={textContent:'Lv.79 · '+name};els.bossHP={textContent:'',style:{width:'100%'}};els.bossbar={textContent:'',classList:{contains:()=>false}};
+    vm.runInContext(`{const t=room.enemies.find(e=>e.nativeId==='r1462-sn${sn.slice(3)}');t.hp=t.maxHp/4;}updateHUD();`,W13);
+    ok(r66.length>0&&r66[r66.length-1]&&r66[r66.length-1].nativeId==='r1462-sn'+sn.slice(3)&&els.bossHP.style.width==='25%','⑬ '+sn+' 보스바 숫자·막대가 이름과 같은 사념체 '+JSON.stringify({n:r66.length,w:els.bossHP.style.width}));
+    els.bossTitle.textContent='Lv.79 · 다른 보스';r66.length=0;vm.runInContext('updateHUD();',W13);ok(r66.length===0,'⑬ '+sn+' 다른 보스 이름이면 손대지 않음');
+    vm.runInContext(`{const t=room.enemies.find(e=>e.nativeId==='r1462-sn${sn.slice(3)}');t.hp=t.maxHp;}`,W13);delete els.bossTitle;delete els.bossHP;delete els.bossbar;delete W13.__STORYWORLD_R66__;}
    // 시전 → 이펙트 자리에 서 있으면 한 번만 맞음, SN-22 만 잠깐 느려짐
    if(e.id){vm.runInContext('player.heroSlowUntil150=0;player.storyStatus150=null;',W13);W13.hurts.length=0;W13.player.x=e.x+2.5;W13.player.y=e.y;A.cast(e);
     for(let i=0;i<60;i++){const c=A.inspect().spots||[];if(c.length){W13.player.x=c[0][0];W13.player.y=c[0][1];}vm.runInContext('tick(.05)',W13);}
