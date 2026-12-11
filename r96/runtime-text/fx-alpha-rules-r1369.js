@@ -9,7 +9,7 @@
  *   기타(분류 밖 시전·스킬 이펙트) ≤ .50.  그림자·영웅/몹 몸·조형물·바닥·투사체·글자·R448 실루엣·발 접촉은 건드리지 않는다.
  *  자리: Three 렌더러가 그리기 명령을 마지막으로 받는 CommandScene.render(인스턴스·프로토타입) — 다른 오버레이가 명령을 다 고친 뒤 한 번.
  *   엔진 drawEffect 로 그린 명령에는 효과 종류·나이(e.type·e.age)를 붙여 두고, 따로 그린 효과는 주인 id 를 처음 본 게임 시각으로 나이를 잰다.
- *  R1271 '적중·시전 이펙트 불투명도' 슬라이더는 배율로 이어 씀(기본 40% = ×1, 100% = 예전에 가깝게 ×2.5, 상한 .75). R1271 의 적중 .4 곱은 이 규칙으로 대체(겹쳐 곱하지 않음).
+ *  R1271 '적중·시전 이펙트 불투명도' 슬라이더 값은 R1475 부터 적중·시전 이펙트 최대 불투명도(기본 66.6%, 종류별 일관 비율 — userLevel·capsFor). R1271 의 적중 .4 곱은 이 규칙으로 대체(겹쳐 곱하지 않음).
  *  판정·피해·효과 목록·위치는 그대로(그림 알파·그리는 순서만). 끄기: localStorage storyworld.r1369.fxAlpha {"on":false}.
  * Canonical source; copied by scripts/sync-r99.py. */
 (()=>{'use strict';
@@ -17,7 +17,7 @@ if(window.__STORYWORLD_FX_ALPHA_R1369__)return;
 const REV='R1369-fx-alpha-rules-1',KEY='storyworld.r1369.fxAlpha';
 let prefs={on:true};try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');if(s&&typeof s==='object')prefs={...prefs,...s};}catch(_){}
 const CAP={body:.3,hitPeak:.6,hitTail:.25,hitUnknown:.4,dangerEdge:.7,dangerInner:.3,background:.35,other:.5};
-const PEAK=.1,FADE=.16,COVER=.4,SCALE_MAX=.75;
+const PEAK=.1,FADE=.16,COVER=.4;
 const stats={frames:0,body:0,hit:0,danger:0,edges:0,background:0,other:0,covered:0,tagged:0,ms:0,errors:0};const perfNow=()=>{try{return performance.now();}catch(_){return 0;}};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e&&e.message||e).slice(0,160);};
 const fin=v=>typeof v==='number'&&Number.isFinite(v);const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 // ---- 분류 ----
@@ -54,13 +54,17 @@ function classify(c){try{
  if(m&&HIT_TYPES.has(m.type))return 'hit';if(m&&BODY_TYPES.has(m.type))return 'body';
  if(ENRAGE.test(t))return 'background';if(BODY.test(t))return 'body';
  if(k==='hazard'||DANGER.test(t))return 'danger';if(BG.test(t))return 'background';if(HIT.test(t))return 'hit';return 'other';}catch(e){fail(e);return null;}}
-function hitCap(age){if(!fin(age))return CAP.hitUnknown;if(age<=PEAK)return CAP.hitPeak;if(age>=FADE)return CAP.hitTail;return CAP.hitPeak+(CAP.hitTail-CAP.hitPeak)*(age-PEAK)/(FADE-PEAK);}
+function hitCap(age,C=CAP){if(!fin(age))return C.hitUnknown;if(age<=PEAK)return C.hitPeak;if(age>=FADE)return C.hitTail;return C.hitPeak+(C.hitTail-C.hitPeak)*(age-PEAK)/(FADE-PEAK);}
 function coverFactor(f){if(!fin(f)||f<=COVER)return 1;return .8-(Math.min(1,f)-COVER)/(1-COVER)*.3;}
 // 몸 상자 하나를 이펙트 상자 목록이 덮는 넓이 비율(8×8 표본)
 function coverOf(b,boxes){if(!b||!boxes||!boxes.length)return 0;const w=b.x1-b.x0,h=b.y1-b.y0;if(!(w>0&&h>0))return 0;let hit=0;const N=8;
  for(let i=0;i<N;i++)for(let j=0;j<N;j++){const x=b.x0+(i+.5)*w/N,y=b.y0+(j+.5)*h/N;for(const q of boxes)if(x>=q.x0&&x<=q.x1&&y>=q.y0&&y<=q.y1){hit++;break;}}return hit/(N*N);}
 // ---- 슬라이더 배율(R1271) ----
-function userScale(){try{const A=window.__STORYWORLD_HIT_TRANSLUCENT_R1271__;const v=A&&typeof A.level==='function'?+A.level():NaN;return fin(v)?clamp(v/.4,.4,2.5):1;}catch(e){fail(e);return 1;}}
+// R1475(사용자 2026-12-11 "기본값 0.666 … 이펙트별로 불투명도 어느정도 일관성있게"): 슬라이더 값 X 를 배율이 아니라 적중·시전 이펙트의 '최대 불투명도'로 쓴다.
+//  적중 첫 .1초 = X → .16초 X×.25/.6(원래 비율), 기타 시전·스킬 = X, 몸 위 겹침 = X×.5(몸 윤곽 보이게), 모르는 적중 = X×.4/.6.
+//  위험 범위·배경은 적중·시전이 아니라 슬라이더와 무관(원래 .7·.3·.35). R1271 이 없으면 원래 CAP 그대로.
+function userLevel(){try{const A=window.__STORYWORLD_HIT_TRANSLUCENT_R1271__;const v=A&&typeof A.level==='function'?+A.level():NaN;return fin(v)?clamp(v,.05,1):null;}catch(e){fail(e);return null;}}
+function capsFor(x){if(x==null)return CAP;return {...CAP,body:x*.5,hitPeak:x,hitTail:x*CAP.hitTail/CAP.hitPeak,hitUnknown:x*CAP.hitUnknown/CAP.hitPeak,other:x};}
 // ---- 나이: 엔진 효과는 e.age, 따로 그린 효과는 주인 id 를 처음 본 게임 시각 ----
 const born=new Map();let lastPrune=-Infinity;
 function now(){try{if(typeof time==='number'&&Number.isFinite(time))return time;}catch(_){}try{return performance.now()/1000;}catch(_){return 0;}}
@@ -82,24 +86,24 @@ function actorBoxes(scale){const out=[];try{if(typeof project!=='function')retur
 // ---- 한 프레임 처리 ----
 const done=new WeakSet();
 function process(cmds,scene){if(prefs.on===false||!Array.isArray(cmds)||done.has(cmds))return;done.add(cmds);stats.frames++;
- const t=now();prune(t);const us=userScale(),cap=v=>us>=1?Math.min(v*us,Math.max(v,SCALE_MAX)):v*us;
+ const t=now();prune(t);const CP=capsFor(userLevel());
  let firstBody=Infinity;for(const c of cmds)if(c&&c.spatialRole==='body'){firstBody=fin(c.order)?c.order:firstBody;break;}
  const rows=[];let bgI=0;const extra=[],dangerRows=new Set();
  const W0=fin(typeof W==='number'?W:NaN)?W:NaN,pw=scene&&scene.projection&&scene.projection.width;const bodies=actorBoxes(fin(pw)&&fin(W0)&&W0>0?pw/W0:1);
  for(let i=0;i<cmds.length;i++){const c=cmds[i];const cat=classify(c);if(!cat)continue;
   const st=c.style&&typeof c.style==='object'?c.style:{};let a=fin(st.globalAlpha)?clamp(st.globalAlpha,0,1):1;
-  if(cat==='body'){a=Math.min(a,cap(CAP.body));stats.body++;}
-  else if(cat==='hit'){a=Math.min(a,cap(hitCap(ageOf(c,t))));stats.hit++;}
-  else if(cat==='background'){a=Math.min(a,cap(CAP.background));stats.background++;
+  if(cat==='body'){a=Math.min(a,CP.body);stats.body++;}
+  else if(cat==='hit'){a=Math.min(a,hitCap(ageOf(c,t),CP));stats.hit++;}
+  else if(cat==='background'){a=Math.min(a,CP.background);stats.background++;
    if(!(c.owner.groundAligned===true)){c.owner={...c.owner,kind:'scene',r1369bg:true};if(fin(firstBody))c.order=firstBody-1+(bgI++)*1e-4;}}
   else if(cat==='danger'){stats.danger++;dangerRows.add(c);
-   if(c.kind==='fill')a=Math.min(a,cap(CAP.dangerInner));
-   else{const a0=a;a=Math.min(a,cap(CAP.dangerEdge));
+   if(c.kind==='fill')a=Math.min(a,CP.dangerInner);
+   else{const a0=a;a=Math.min(a,CP.dangerEdge);
     const q=c.kind==='image'?boxOf(c):null;const holes=q?mergeBoxes(bodies.filter(b=>b.x0<q.x1&&b.x1>q.x0&&b.y0<q.y1&&b.y1>q.y0).map(b=>({x0:Math.max(b.x0,q.x0),y0:Math.max(b.y0,q.y0),x1:Math.min(b.x1,q.x1),y1:Math.min(b.y1,q.y1)}))).filter(h=>h.x1-h.x0>1&&h.y1-h.y0>1):[];
     if(holes.length){const clips=Array.isArray(c.clips)?c.clips:[],P=4,outer={x0:q.x0-P,y0:q.y0-P,x1:q.x1+P,y1:q.y1+P};
      c.clips=[...clips,{paths:[{points:rect(outer,false),closed:true},...holes.map(h=>({points:oval(h,true),closed:true}))],rule:'evenodd'}];
-     extra.push({at:i,c:{...c,key:c.key+':r1369in',owner:{...c.owner,r1369edge:true},clips:[...clips,{paths:holes.map(h=>({points:oval(h,false),closed:true})),rule:'nonzero'}],order:(fin(c.order)?c.order:0)+1e-4,style:{...st,globalAlpha:Math.min(a0,cap(CAP.dangerInner))}}});stats.edges++;}}}
-  else{a=Math.min(a,cap(CAP.other));stats.other++;}
+     extra.push({at:i,c:{...c,key:c.key+':r1369in',owner:{...c.owner,r1369edge:true},clips:[...clips,{paths:holes.map(h=>({points:oval(h,false),closed:true})),rule:'nonzero'}],order:(fin(c.order)?c.order:0)+1e-4,style:{...st,globalAlpha:Math.min(a0,CP.dangerInner)}}});stats.edges++;}}}
+  else{a=Math.min(a,CP.other);stats.other++;}
   c.style={...st,globalAlpha:a};rows.push(c);}
  // 5) 몸 가림
  // 위험 범위는 몸 자리를 이미 ≤.3 으로 나눠 그리므로(범위는 읽혀야 함) 가림 배율에서 뺀다
