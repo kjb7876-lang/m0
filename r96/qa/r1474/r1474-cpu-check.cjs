@@ -1,6 +1,7 @@
 // R1474 화면 크기에 맞춘 작은 텍스처 사본(사용자 2026-12-11 "둘다개선" — 렉 원인 재고 그림 최적화) CPU 검사.
 //  vm 에서 texture-density-r1474.js 를 돌려: 비율 2.6 이상 → 1/2, 5.2 이상 → 1/4, 그 아래는 원본,
-//  이미 GPU 에 올라간 텍스처·바뀌는 캔버스·캔버스 그림·작은 그림·나눠떨어지지 않는 크기는 그대로,
+//  이미 GPU 에 올라간 텍스처·바뀌는 캔버스·작은 그림은 그대로, 바뀌지 않는 캔버스는 사본(나중에 바뀌는 명령이 오면 원본으로),
+//  나눠떨어지지 않는 크기는 밉맵처럼 내림, 아주 가는 띠는 덜 줄임,
 //  나중에 더 크게 그려지면 원본으로 되돌림(올라간 텍스처는 놓고 새 Source), 화면 배율(DPR) 반영, 끄기 스위치,
 //  그리고 빌드 연결(runtime-text 사본·스크립트 태그·공개 확인 목록·pages.yml 줄)을 본다.
 const fs=require('fs'),vm=require('vm'),path=require('path'),assert=require('assert');
@@ -18,7 +19,7 @@ function load({ls={},scale=1}={}){
  const renderer={domElement:{width:1280*scale,clientWidth:1280},getPixelRatio:()=>scale,properties:{get:t=>uploadedSet.has(t)?{__webglTexture:{}}:{}}};
  const win={localStorage:{getItem:k=>k in store?store[k]:null,setItem:(k,v)=>{store[k]=String(v);}},
   StoryPhase1:{CommandScene:{prototype:proto}},__STORYWORLD_PHASE1__:{controller:{state:{three:{renderer}}}},performance:{now:()=>Date.now()}};
- const ctx={window:win,document:{createElement:()=>new Canvas()},HTMLImageElement:Img,ImageBitmap:undefined,performance:win.performance,localStorage:win.localStorage,setInterval,clearInterval,Date,Math,String,Number,WeakMap,Map,Object,console};
+ const ctx={window:win,document:{createElement:()=>new Canvas()},HTMLImageElement:Img,HTMLCanvasElement:Canvas,ImageBitmap:undefined,performance:win.performance,localStorage:win.localStorage,setInterval,clearInterval,Date,Math,String,Number,WeakMap,Map,Object,console};
  vm.createContext(ctx);vm.runInContext(src,ctx);
  const api=win.__STORYWORLD_TEXTURE_DENSITY_R1474__;
  const scene={T:{Source}};
@@ -37,10 +38,13 @@ function load({ls={},scale=1}={}){
 // ③ 이미 GPU 에 올라간 텍스처·바뀌는 캔버스·캔버스 그림·작은 그림·나눠떨어지지 않는 크기
 {const L=load();const im=new Img(2048,2048),t=new L.Tex(im);L.upload(t);L.draw(t,im,32,32);ok(t.image===im,'이미 올라간 텍스처는 다시 줄이지 않음');
  const im2=new Img(2048,2048),t2=new L.Tex(im2);L.draw(t2,im2,32,32,{mutable:true});ok(t2.image===im2,'바뀌는 캔버스는 그대로');
- const cv=new Canvas();cv.width=cv.height=2048;const t3=new L.Tex(cv);L.draw(t3,cv,32,32);ok(t3.image===cv,'캔버스 그림은 그대로');
+ const cv=new Canvas();cv.width=cv.height=2048;const t3=new L.Tex(cv);L.draw(t3,cv,32,32);ok(t3.image!==cv&&t3.image.width===512,'바뀌지 않는 캔버스도 1/4 사본');
+ L.draw(t3,cv,32,32,{mutable:true});ok(t3.image===cv&&t3.needsUpdate,'같은 캔버스가 바뀌는 명령으로 오면 원본으로');
+ L.draw(t3,cv,32,32);ok(t3.image===cv,'그 뒤엔 원본 고정');
+ const cv2=new Canvas();cv2.width=cv2.height=2048;const t7=new L.Tex(cv2);L.draw(t7,cv2,32,32,{mutable:true});L.draw(t7,cv2,32,32);ok(t7.image===cv2,'처음부터 바뀌는 캔버스는 이후 고정');
  const im4=new Img(400,400),t4=new L.Tex(im4);L.draw(t4,im4,10,10,{rect:[0,0,400,400]});ok(t4.image===im4,'25만 화소 미만은 그대로');
- const im5=new Img(1001,1001),t5=new L.Tex(im5);L.draw(t5,im5,30,30,{rect:[0,0,1001,1001]});ok(t5.image===im5,'배율로 나눠떨어지지 않으면 그대로(칸 경계 보존)');
- const im6=new Img(1002,1002),t6=new L.Tex(im6);L.draw(t6,im6,30,30,{rect:[0,0,1002,1002]});ok(t6.image.width===501,'1/4 가 안 나눠떨어지면 1/2 로');
+ const im5=new Img(1001,887),t5=new L.Tex(im5);L.draw(t5,im5,30,30,{rect:[0,0,1001,887]});ok(t5.image.width===250&&t5.image.height===221,'나눠떨어지지 않으면 밉맵처럼 내림');
+ const im6=new Img(8192,32),t6=new L.Tex(im6);L.draw(t6,im6,512,2,{rect:[0,0,8192,32]});ok(t6.image.width===4096&&t6.image.height===16,'아주 가는 띠는 1/4 대신 1/2');
  const s=L.api.inspect().stats;ok(s.keptUploaded===1&&s.keptSmall===1,'건너뛴 이유 기록');}
 // ④ 나중에 더 크게 그려지면 원본으로(올라간 텍스처는 놓고 새 Source), 그 뒤 고정
 {const L=load();const im=new Img(2048,2048,'assets/up.webp'),t=new L.Tex(im);L.draw(t,im,64,64);ok(t.image.width===512,'처음엔 1/4');L.upload(t);

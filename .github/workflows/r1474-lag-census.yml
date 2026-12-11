@@ -38,7 +38,7 @@ jobs:
           npm install --no-save --ignore-scripts playwright@1.56.0
           ok=0; if timeout 240 npx playwright install --with-deps chromium; then ok=1; fi
           if [ "$ok" != 1 ]; then npx playwright install chromium; fi
-      - name: Measure (overlay off, then on)
+      - name: Measure at 480x270 (overlay off, then on)
         env:
           SW_URL: http://127.0.0.1:4396/site/
           ZONES: ep1a08,ep1b03,dist00
@@ -47,8 +47,7 @@ jobs:
           mkdir -p r96/qa/r1474/evidence
           python -m http.server 4396 --bind 127.0.0.1 --directory r96/hospital-three-pc > /tmp/r1474-http.log 2>&1 &
           sleep 2
-          TAG=off INIT='{"storyworld.r1474.tex":"0"}' OUT=r96/qa/r1474/evidence/census-off.json node r96/qa/r1474/lag-census.mjs 2>&1 | tee r96/qa/r1474/evidence/census-off.txt
-          TAG=on OUT=r96/qa/r1474/evidence/census-on.json node r96/qa/r1474/lag-census.mjs 2>&1 | tee r96/qa/r1474/evidence/census-on.txt
+          # 1280×720 은 소프트웨어 GPU 에서 초당 1장이라 뺐다(480×270 은 초당 6~15장으로 실제로 움직인다).
           TAG=small-off VW=480 VH=270 INIT='{"storyworld.r1474.tex":"0"}' OUT=r96/qa/r1474/evidence/census-small-off.json node r96/qa/r1474/lag-census.mjs 2>&1 | tee r96/qa/r1474/evidence/census-small-off.txt || true
           TAG=small-on VW=480 VH=270 OUT=r96/qa/r1474/evidence/census-small-on.json node r96/qa/r1474/lag-census.mjs 2>&1 | tee r96/qa/r1474/evidence/census-small-on.txt || true
       - name: Keep evidence
