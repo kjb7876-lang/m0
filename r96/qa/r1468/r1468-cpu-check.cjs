@@ -79,7 +79,9 @@ for(const k of[...OLD,...NEW]){const r=castRun(k);ok(r.maxDim<=(k==='eclipse'?.4
 {const r=castRun('rockfall');const ds=r.b.draws.filter(d=>d.sc==='boulder'||d.sc==='rubble');ok(ds.length&&!ds.some(d=>d.nm==='flame'||d.nm==='shard'||d.nm==='flare'),'낙석: 불꽃·수정·별빛 그림 없음(돌로 읽히게)',[...new Set(ds.map(d=>d.nm))]);
  ok(ds.some(d=>d.nm==='smoke')&&ds.some(d=>d.nm==='glow'),'낙석: 돌 덩이(먹 연기 덩이)+떨어질 자리 그림자',[...new Set(ds.map(d=>d.nm))]);
  const rk=r.all.filter(h=>h.type==='r330-rockfall');ok(rk.length>=10&&Math.max(...rk.map(h=>Math.hypot(h.x-5,h.y-5)))>=2.5,'낙석: 바위 10개 이상, 넓게(2.5칸 넘게)',{n:rk.length});}
-{const r=castRun('volcano');const ds=r.b.draws.filter(d=>d.sc==='meteor');ok(ds.length&&!ds.some(d=>d.nm==='flare'),'화산: 흰 별빛(flare) 폭발 없음',[...new Set(ds.map(d=>d.nm))]);ok(ds.filter(d=>d.nm==='spark').length>=20,'화산: 불씨 입자',ds.filter(d=>d.nm==='spark').length);}
+/* R1476b: 떨어지는 불덩이 재해는 이름이 '유성우'(meteor)로 바뀌었다 — 같은 검사를 유성우에, 그리고 새 화산 폭발(솟는 산·용암 덩이)에도 */
+{const r=castRun('meteor');const ds=r.b.draws.filter(d=>d.sc==='meteor');ok(ds.length&&!ds.some(d=>d.nm==='flare'),'유성우(예전 화산): 흰 별빛(flare) 폭발 없음',[...new Set(ds.map(d=>d.nm))]);ok(ds.filter(d=>d.nm==='spark').length>=20,'유성우(예전 화산): 불씨 입자',ds.filter(d=>d.nm==='spark').length);}
+{const r=castRun('volcano');const ds=r.b.draws.filter(d=>d.sc==='volcano'||d.sc==='lavabomb');ok(ds.length&&!ds.some(d=>d.nm==='flare'),'화산: 흰 별빛(flare) 폭발 없음',[...new Set(ds.map(d=>d.nm))]);ok(ds.filter(d=>d.nm==='spark').length>=20,'화산: 불씨 입자',ds.filter(d=>d.nm==='spark').length);}
 {const r=castRun('storm');const st=r.all.filter(h=>h.type==='r330-storm');ok(st.length>=12&&Math.max(...st.map(h=>Math.hypot(h.x-5,h.y-5)))>=3.5,'번개 폭풍: 12줄기 이상, 넓게(3.5칸 넘게)',{n:st.length});}
 {const r=castRun('quake');const q=r.all.filter(h=>h.type==='r330-quake');const ang=new Set(q.map(h=>Math.round(Math.atan2(h.y-r.e.y,h.x-r.e.x)*10)));ok(ang.size>=5,'지진 균열: 5갈래 이상',ang.size);}
 {const r=castRun('eclipse');const ec=r.all.filter(h=>h.type==='r330-eclipse');ok(ec.length&&ec[0].radius>=2.8,'일식: 붕괴 반지름 2.8칸 이상',ec[0]&&ec[0].radius);
