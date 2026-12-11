@@ -180,8 +180,29 @@ def s15_fx(im):
     r, g, b, a = im.split()
     lit = Image.merge('RGBA', (r.point(lambda v: min(255, int(28 + v * 1.55))), g.point(lambda v: min(255, int(30 + v * 1.58))), b.point(lambda v: min(255, int(36 + v * 1.62))), a))
     return ink_rim(lit, cells=range(2, 20), mul=1.4, grow=7)
+def s15_cast(im):
+    """S15 백색 사수 시전(QA 13차 8.64: 총이 늘어진 손짓·가리키기뿐이라 '사수'로 안 읽힘, QA 권고 ②) → 손짓이 곧 발사 명령으로 읽히게
+    3번째 칸 손 내밂(손끝 ≈ 390,160)에 은빛 모임 섬광, 4번째 칸 가리킴(손끝 ≈ 405,159)에서 칸 끝까지 은빛 조준선+손끝 섬광, 5번째 칸 조준선 잔상(알파 .45). 원본 몸 픽셀은 그대로(위에만 얹음)"""
+    from PIL import ImageDraw, ImageFilter
+    out = im.copy()
+    def put(i, draw_fn, fade=1.0):
+        lay = Image.new('RGBA', (512, 512)); draw_fn(ImageDraw.Draw(lay))
+        glow = lay.filter(ImageFilter.GaussianBlur(5)); ga = glow.split()[3].point(lambda v: int(min(255, v * 1.6) * fade * .8))
+        g = Image.merge('RGBA', (*Image.new('RGB', (512, 512), (176, 206, 236)).split(), ga))
+        core = lay.split()[3].point(lambda v: int(v * fade)); c = Image.merge('RGBA', (*lay.convert('RGB').split(), core))
+        box = (i * 512, 0, i * 512 + 512, 512); cell = out.crop(box); cell.alpha_composite(g); cell.alpha_composite(c); out.paste(cell, box)
+    def star(d, x, y, r, w):
+        d.ellipse((x - w, y - w, x + w, y + w), fill=(248, 252, 255, 255))
+        d.polygon([(x - r, y), (x, y - w * .7), (x + r, y), (x, y + w * .7)], fill=(236, 244, 255, 255))
+        d.polygon([(x, y - r * .6), (x + w * .7, y), (x, y + r * .6), (x - w * .7, y)], fill=(236, 244, 255, 255))
+    def line(d, x0, y0, x1, y1):
+        d.line((x0, y0, x1, y1), fill=(232, 242, 255, 255), width=4); d.line((x0, y0, x1, y1), fill=(255, 255, 255, 255), width=2)
+    put(2, lambda d: star(d, 392, 160, 16, 5))
+    put(3, lambda d: (line(d, 410, 159, 508, 157), star(d, 409, 159, 24, 7)))
+    put(4, lambda d: line(d, 420, 159, 508, 157), fade=.45)
+    return out
 FX_LOSSLESS = {'S8'}
-FX_FIX = {'S3': s3_fx, 'S5': s5_fx, 'S6': s6_fx, 'S8': s8_fx, 'S9': s9_fx, 'S18': s18_fx, 'S11': s11_fx, 'S12': s12_fx, 'S13': s13_fx, 'S15': s15_fx}; CAST_FIX = {}; FX_EXTRA = {'S3': {'scale': 1.5}, 'S5': {'scale': 1.3}, 'S6': {'scale': 1.6}, 'S8': {'scale': 1.4}, 'S9': {'scale': 1.5}, 'S10': {'py': 190, 'scale': 1.5, 'bright': 1.2}, 'S18': {'py': 134, 'scale': 1.7}, 'S12': {'py': 122, 'scale': 1.6}, 'S11': {'scale': 1.6}, 'S13': {'py': 179, 'scale': 1.5}, 'S15': {'py': 180, 'scale': 1.6}}  # S10 선택지 벽은 문 밑동(y≈193)을 자리 점에 세움(RB 세피아 바닥에서 작고 옅어 1.5배·밝기 1.2), S18 은 Dots 타깃 중심 (128,134)
+FX_FIX = {'S3': s3_fx, 'S5': s5_fx, 'S6': s6_fx, 'S8': s8_fx, 'S9': s9_fx, 'S18': s18_fx, 'S11': s11_fx, 'S12': s12_fx, 'S13': s13_fx, 'S15': s15_fx}; CAST_FIX = {'S15': s15_cast}; FX_EXTRA = {'S3': {'scale': 1.5}, 'S5': {'scale': 1.3}, 'S6': {'scale': 1.6}, 'S8': {'scale': 1.4}, 'S9': {'scale': 1.5}, 'S10': {'py': 190, 'scale': 1.5, 'bright': 1.2}, 'S18': {'py': 134, 'scale': 1.7}, 'S12': {'py': 122, 'scale': 1.6}, 'S11': {'scale': 1.6}, 'S13': {'py': 179, 'scale': 1.5}, 'S15': {'py': 180, 'scale': 1.6}}  # S10 선택지 벽은 문 밑동(y≈193)을 자리 점에 세움(RB 세피아 바닥에서 작고 옅어 1.5배·밝기 1.2), S18 은 Dots 타깃 중심 (128,134)
 # QA 재심사(12-10 13:0xZ): S3 시전 6칸은 열쇠를 드는 칸이 없어 걷기로 읽힘(8.60) → 시전 자세는 빼고 R380 기본 몸 유지, Dots 새 시전 칸 재요청
 CAST_FACING = {'S3': 'left'}  # S3 r2 는 왼쪽(오른손 열쇠를 앞으로) 보는 시트 — 나머지 시전 시트는 오른쪽
 CAST_WHEN = {'S9': 'persona-hwando-w', 'S18': 'persona-michaela-w'}  # S9 페르소나 시전 자세는 환도 얼굴 한 가지(Dots 12-11) — 그 얼굴 그림일 때만

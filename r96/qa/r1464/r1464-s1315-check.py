@@ -5,6 +5,7 @@
  ① S13 표 scale 1.5·py 179(성벽 밑동)   ② S13 정점 칸(8·10·12) 먹 테 ≥ 150·성벽(밝기 ≥ 100) 알파 평균 ≥ 235·밝기 ≥ 150
  ③ S15 표 scale 1.6·py 180(탄착 밑동)   ④ S15 정점 칸(9·10·12) 탄흔 밝기 ≥ 150(밝기 ≥ 60 픽셀)·먹 테 ≥ 100
  ⑤ 두 시트 24번째 칸 완전 투명   ⑥ 두 보스 시전 6칸·파일
+ ⑦ QA 13차(S15 시전 8.64: 총이 늘어진 손짓만이라 사수로 안 읽힘) → 가리키는 손끝(3번째 칸 x≈405,y≈159)에 은빛 섬광·조준선: 4번째 칸 손끝 오른쪽(x 415~505, y 150~170) 밝은 픽셀 ≥ 60, 3번째 칸 손끝 섬광 ≥ 20, 1번째 칸은 그대로(x>380 없음)
 """
 import os, sys, json
 from PIL import Image
@@ -35,4 +36,14 @@ chk(bool(f13 and f15) and all(cell(f['path'], 23).split()[3].getextrema()[1] == 
 for nm in ('종이 왕', '백색 사수'):
     C = D['cast'].get(nm) or {}
     chk(C.get('n') == 6 and C.get('cell') == 512 and os.path.exists(os.path.join(R, C.get('path', 'x'))), f'⑥ {nm} 시전 6칸', C)
+C15 = D['cast'].get('백색 사수') or {}
+if C15:
+    cim = Image.open(os.path.join(R, C15['path'])).convert('RGBA')
+    def bright(i, x0, x1, y0, y1):
+        c = cim.crop((i * 512, 0, i * 512 + 512, 512)); return sum(1 for x in range(x0, x1) for y in range(y0, y1) if (lambda q: q[3] > 120 and sum(q[:3]) / 3 >= 200)(c.getpixel((x, y))))
+    a0 = cim.crop((0, 0, 512, 512)).split()[3].point(lambda v: 255 if v > 40 else 0).getbbox()
+    b3, b2 = bright(3, 415, 505, 150, 170), bright(2, 380, 410, 145, 175)
+    chk(b3 >= 60 and b2 >= 20 and a0 and a0[2] <= 380, f'⑦ S15 손끝 조준선 {b3}·섬광 {b2}·1칸 오른끝 {a0 and a0[2]}')
+else:
+    chk(False, '⑦ S15 시전 없음')
 print(json.dumps({'total': n, 'failed': n - ok})); sys.exit(0 if ok == n else 1)
