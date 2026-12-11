@@ -1993,6 +1993,9 @@ jobs:
       - uses: actions/configure-pages@v5
       - uses: actions/deploy-pages@v4
         id: deployment
+        with:
+          # 아티팩트 ~780MB 에서 syncing_files 가 기본 10분을 넘겨 'Timeout reached' 반복(12-11) → 30분
+          timeout: 1800000
       - name: Verify public manifest and changed runtime/assets
         env:
           STORYWORLD_URL: ${{ steps.deployment.outputs.page_url }}
