@@ -15,7 +15,7 @@
 //  끄기: localStorage['storyworld.r1462.thoughtform']='{"on":false}'. 점검: window.__STORYWORLD_THOUGHTFORM_R1462__.inspect()
 (()=>{'use strict';
 if(window.__STORYWORLD_THOUGHTFORM_R1462__)return;
-const REV='R1462-thoughtform-10',KEY='storyworld.r1462.thoughtform';
+const REV='R1462-thoughtform-11',KEY='storyworld.r1462.thoughtform';
 let prefs={on:true};try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s.on==='boolean')prefs.on=s.on;}catch(_){}
 const stats={rooms:0,spawned:0,casts:0,hits:0,fxDrawn:0,errors:0};let lastError=null,lastDraw=null;
 const fail=e=>{stats.errors++;lastError=String(e?.message||e).slice(0,200);};
@@ -110,7 +110,15 @@ const TABLE=[
   skill:{name:'칠흑의 눈물',layout:'stamp3',fx:'skill_fx8',n:8,fps:10,impact:3,radius:1.15,size:5.4,anchor:469,dmgK:1.25,cast:1.0,release:.5,cd:9,first:4,range:8}},
  {sn:'SN-22',zone:'sz115-S06-16',samong:'kills',nid:'r1462-sn22',name:'나루 악성 사념체',dir:'assets/r1462/sn22/',vis:401,
   feet:{idle_side:[488,488,488,488],walk_side:[488,488,488,488,487,487],walk_up:[488,488,488,488],walk_down:[488,488,488,488],atk_side:[488,487,488,488,488,488],atk_up:[488,488,488,487,488,488],atk_down:[488,488,488,487,487,488],hit_side:[488,488,488],death_side:[488,488,487,488,487,486],skill_cast_side:[488,488,488,488,488,488,487,488]},
-  skill:{name:'시간 유예 장막',layout:'one',fx:'skill_fx8',n:8,fps:10,impact:4,radius:1.7,size:8.0,anchor:420,slow:1.6,dmgK:1.2,cast:1.0,release:.5,cd:9.5,first:4,range:8}}
+  skill:{name:'시간 유예 장막',layout:'one',fx:'skill_fx8',n:8,fps:10,impact:4,radius:1.7,size:8.0,anchor:420,slow:1.6,dmgK:1.2,cast:1.0,release:.5,cd:9.5,first:4,range:8}},
+// SN-23·24(Dots 12-11 03:1xZ, 마지막 2종). SN-23 해온(S06-9 허리가 끊어진 고가도로, 처치 66 → kills): 귀환로 신호 = 관제 화면 조각이 쏟아져 세 자리에 꽂힘(rain3).
+//  SN-24 미카엘라 '남의 밤의 성녀'(M-2 남의 밤의 방들 = 미로 → exit, M-1 결전·R1464-S18 과 별개): 끝나지 않는 돌봄 기록 = 기록철 종이가 감싸 묶었다 하트로 찢어짐, 맞으면 잠깐 느려짐.
+ {sn:'SN-23',zone:'sz115-S06-9',samong:'kills',nid:'r1462-sn23',name:'해온 악성 사념체',dir:'assets/r1462/sn23/',vis:401,
+  feet:{idle_side:[488,488,488,488],walk_side:[488,488,488,488,488,488],walk_up:[488,488,488,488],walk_down:[487,487,487,487],atk_side:[488,488,488,488,488,488],atk_up:[488,487,488,487,488,488],atk_down:[487,487,487,487,487,487],hit_side:[488,488,488],death_side:[488,487,487,478,478,477],skill_cast_side:[488,488,488,488,487,487,488,488]},
+  skill:{name:'귀환로 신호',layout:'rain3',fx:'skill_fx8',n:8,fps:10,impact:4,radius:1.1,size:6.2,anchor:472,dmgK:1.2,cast:1.0,release:.5,cd:9.5,first:4,range:8}},
+ {sn:'SN-24',zone:'sz115-M-2',samong:'exit',nid:'r1462-sn24',name:'미카엘라 악성 사념체',dir:'assets/r1462/sn24/',vis:401,
+  feet:{idle_side:[488,488,488,488],walk_side:[488,488,488,488,488,488],walk_up:[488,488,488,488],walk_down:[488,488,488,488],atk_side:[488,488,488,488,488,488],atk_up:[488,488,488,488,488,488],atk_down:[488,487,487,488,488,488],hit_side:[488,487,488],death_side:[488,480,480,488,487,481],skill_cast_side:[488,487,487,487,487,487,487,488]},
+  skill:{name:'끝나지 않는 돌봄 기록',layout:'one',fx:'skill_fx8',n:8,fps:10,impact:4,radius:1.6,size:7.6,anchor:470,slow:1.2,dmgK:1.25,cast:1.0,release:.5,cd:9.5,first:4,range:8}}
 ];
 // QA r2 미달로 뺐다가(12-10 11:42Z) Dots r2(feedback-1, 12:05Z) 로 되돌린 것: SN-02 skill_fx8 다시 그림(칼 여섯 자루가 한 칸 안에 차례로 → layout one), SN-03 idle·walk·atk 7시트 다시 그림. 원본 src/SN-0x-dots-r2, 합친 판 SN-0x-r3.
 // 비어 있으면 보류 없음
