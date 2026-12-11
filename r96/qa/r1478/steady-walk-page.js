@@ -32,7 +32,7 @@ const lab=e=>{const a=e.attack;return '+'+(time-Q.bs.t0).toFixed(2)+'s'+(e.range
 function holdNow(reason,label){Q.hold=true;Q.reason=reason;Q.label=label||'';}
 const tk=tick;tick=function(dt){if(Q.done)return tk.apply(this,arguments);if((Q.calls++%30)===0)keep();if(Q.hold)return;const t0=time;const r=tk.apply(this,arguments);
  try{if(time>t0){sample();Q.n++;if(Q.kind==='boss')bossWatch();if(!Q.hold&&Q.n>=Q.limit){Q.clip=null;holdNow('end','');}}
-  if(Date.now()-Q.startedAt>Q.maxMs){Q.err='too slow: '+Q.n+' of '+Q.limit+' ticks';Q.done=true;Q.hold=false;}}catch(err){Q.err=String(err&&err.stack||err).slice(0,400);Q.done=true;Q.hold=false;}
+  if(!Q.hold&&!Q.done&&Date.now()-Q.startedAt>Q.maxMs){if(Q.n>=Q.minTicks){Q.short=true;Q.clip=null;holdNow('end','');}else{Q.err='too slow: '+Q.n+' of '+Q.limit+' ticks';Q.done=true;Q.hold=false;}}}catch(err){Q.err=String(err&&err.stack||err).slice(0,400);Q.done=true;Q.hold=false;}
  return r;};
 Q.release=()=>{if(Q.reason==='end'){Q.done=true;auto=false;}Q.hold=false;return Q.done;};
 Q.rng=seed=>{let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};};
@@ -52,10 +52,10 @@ Q.setup=(tg,seed)=>{const R=Q.rng(seed);const T=room.enemies.filter(e=>tg.ids.in
  for(const e of T){try{hitEnemy(e,1);}catch(_){}}
  Q.rows=[];Q.hero=[];Q.keys=[];Q.keyIdx=new Map();Q.own=[];Q.tracked=all;Q.strips={};
  return {hero:best,enemies:all.map(e=>({k:e.__trk,id:e.id,name:e.name,ai:e.ai,boss:!!e.boss,mid:!!e.midboss,speed:e.speed,range:e.combatProfile?.attackShape?.range,target:T.includes(e)}))};};
-Q.start=(kind,ticks,maxMs)=>{Q.kind=kind;Q.limit=ticks;Q.n=0;Q.calls=0;Q.err=null;Q.reason='';Q.label='';Q.clip=null;Q.bs={cur:null,idx:0,left:0,rw:false,at:false,ca:false,mv:0,t0:time};auto=kind==='bossAuto';Q.startedAt=Date.now();Q.maxMs=maxMs||600000;Q.hold=false;Q.done=false;};
-Q.state=()=>({hold:Q.hold,done:Q.done,err:Q.err,reason:Q.reason,label:Q.label,clip:Q.clip,n:Q.n,t:+time.toFixed(3)});
+Q.start=(kind,ticks,maxMs,minTicks)=>{Q.kind=kind;Q.limit=ticks;Q.minTicks=minTicks>0?minTicks:ticks;Q.short=false;Q.n=0;Q.calls=0;Q.err=null;Q.reason='';Q.label='';Q.clip=null;Q.bs={cur:null,idx:0,left:0,rw:false,at:false,ca:false,mv:0,t0:time};auto=kind==='bossAuto';Q.startedAt=Date.now();Q.maxMs=maxMs||600000;Q.hold=false;Q.done=false;};
+Q.state=()=>({hold:Q.hold,done:Q.done,err:Q.err,reason:Q.reason,label:Q.label,clip:Q.clip,n:Q.n,short:Q.short,t:+time.toFixed(3)});
 Q.collect=()=>{const g=n=>{try{const i=window[n]?.inspect?.();return i?{rev:i.revision,stats:i.stats,err:i.lastError||null}:null;}catch(e){return {err:String(e)};}};
- return {keys:Q.keys,own:Q.own,rows:Q.rows,hero:Q.hero,strips:Object.keys(Q.strips),booted,fps:typeof fps==='number'?fps:null,cmd:Q.keys.length>0,errors:(typeof errors!=='undefined'&&Array.isArray(errors)?errors.slice(-2).map(x=>String(x&&x.message||x).slice(0,160)):[]),
+ return {keys:Q.keys,own:Q.own,rows:Q.rows,hero:Q.hero,strips:Object.keys(Q.strips),ticks:Q.n,short:Q.short,booted,fps:typeof fps==='number'?fps:null,cmd:Q.keys.length>0,errors:(typeof errors!=='undefined'&&Array.isArray(errors)?errors.slice(-2).map(x=>String(x&&x.message||x).slice(0,160)):[]),
   insp:{r425:g('__STORYWORLD_COMBAT_FLOW_R425__'),r620:g('__STORYWORLD_BOSS_MOTION_R620__')}};};
 // 그림 합치기(증거용): 찍은 화면 위에 적이 걸은 길을 덧그리거나, 연속 장면을 한 줄로 붙인다.
 const load=b64=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>no(Error('image'));im.src='data:image/png;base64,'+b64;});

@@ -3,10 +3,10 @@
 'use strict';const fs=require('fs'),path=require('path'),vm=require('vm');
 const R=path.join(__dirname,'..','..'),C=f=>fs.readFileSync(path.join(R,'client-source',f),'utf8'),RT=path.join(R,'runtime-text');
 const checks=[];const ok=(n,p,d)=>checks.push({name:n,pass:!!p,detail:d});
-const FILES=['combat-flow-r425.js','boss-motion-r620.js'];
+const FILES=['combat-flow-r425.js','boss-motion-r620.js','bulmyeongwi-r760.js'];
 ok('runtime copies match client-source',FILES.every(f=>fs.readFileSync(path.join(RT,f),'utf8')===C(f)));
 ok('pages.yml runs this check',fs.readFileSync(path.join(R,'..','.github','workflows','pages.yml'),'utf8').includes('r96/qa/r1478/r1478-cpu-check.cjs'));
-ok('doc exists and names the off switches',(()=>{try{const d=fs.readFileSync(path.join(R,'..','docs','enemy-steady-walk-r1478.md'),'utf8');return d.includes('twoLeg')&&d.includes('"nat":false')&&d.includes('"queue":false')&&d.includes('"calm":false');}catch(_){return false;}})());
+ok('doc exists and names the off switches',(()=>{try{const d=fs.readFileSync(path.join(R,'..','docs','enemy-steady-walk-r1478.md'),'utf8');return d.includes('twoLeg')&&d.includes('"nat":false')&&d.includes('"queue":false')&&d.includes('"calm":false')&&d.includes('"steady":false')&&!d.includes('(측정 중)');}catch(_){return false;}})());
 const flow=C('combat-flow-r425.js'),bm=C('boss-motion-r620.js');
 ok('no gameplay writes added: combat-flow has no damage/cooldown/save writes, boss-motion writes no enemy state',!/attackCD\s*=|\.damage\s*=|saveGame|localStorage\.setItem\((?!KEY)/.test(flow)&&!/\be\.(x|y|hp|cd|attack|rangedWindup|hitTimer|direction|rest)\s*[-+*]?=(?!=)/.test(bm));
 
@@ -187,6 +187,23 @@ function follow(env,e,secs,stop){const dirs=[];let turns=0,last=null,frames=0,le
   const m=boss({midboss:false,__pose:()=>1});const Lm=frames(world(),m,.5,pushedCast);ok('normal mob untouched by boss motion',Lm.every(f=>H(f)===100&&pose(f)===1));
   ok('revision R620-boss-motion-2',API(c).rev==='R620-boss-motion-2');}
 
+
+ /* 불면귀(R760): 걷는 그림↔서 있는 그림 0.12초 버팀 — 원본에서 walking() 만 떼어 가짜 시계로 돌린다 */
+ {const src=C('bulmyeongwi-r760.js'),m=src.match(/const WALK_HOLD=[\s\S]*?else stats\.walkHeld\+\+;return s\.wk;\}/);ok('R760 walking() present, used by both sheet pickers, rev bumped',!!m&&src.includes("if(!prefs.dirMove||!walking(s))return null;")&&src.includes(" if(walking(s)){const dk=dirKey(s,SHEET,SPATH);")&&!/s\.move>\.5\)\{const dk/.test(src)&&src.includes("R760-R973-R1036-R1478-bulmyeongwi-7")&&src.includes("steady:true")&&src.includes("s.lastT=t;s.dn=(s.dn||0)+1;"));
+  if(m){const mk=steady=>{const g={prefs:{steady},stats:{walkFlips:0,walkHeld:0,walkGaps:0},now:0,T(){return g.now;}};vm.createContext(g);vm.runInContext(m[0]+';this.walking=walking;',g);return g;};
+   const play=(g,seq,hz=60)=>{const s={move:0,dn:0},out=[];for(const [dur,mv,other] of seq){for(let i=0;i<Math.round(dur*hz);i++){s.move=mv;s.dn++;out.push(other?null:g.walking(s));g.now+=1/hz;}}return out;};
+   const after=(a,n)=>a.slice(n).filter(v=>v!==null);
+   const flips=a0=>{const a=a0.filter(v=>v!==null);return a.reduce((n,v,i)=>n+(i&&v!==a[i-1]?1:0),0);};
+   const g=mk(true),blip=play(g,[[.5,0],[.10,1],[.5,0],[.02,1],[.5,0]]);ok('R760 idle→move blips of 0.10s and 0.02s never show',blip.every(v=>v===false)&&g.stats.walkFlips===0&&g.stats.walkHeld>0,{flips:flips(blip)});
+   const g2=mk(true),dip=play(g2,[[.02,1],[.5,1],[.07,0],[.5,1]]);ok('R760 move→idle dip of 0.07s never shows',dip.every(v=>v===true),{flips:flips(dip)});
+   const g3=mk(true),real=play(g3,[[.3,0],[1,1],[1,0]]);const on=real.indexOf(true),off=real.lastIndexOf(true);ok('R760 real walk still shows: starts within 0.14s, ends within 0.14s, exactly two flips',flips(real)===2&&on>=18&&on<=18+9&&off>=78&&off<=78+9,{on,off,flips:flips(real)});
+   const g4=mk(true),gap=(()=>{const s={move:0},o=[];o.push(g4.walking(s));g4.now+=2;s.move=1;o.push(g4.walking(s));g4.now-=5;s.move=0;o.push(g4.walking(s));return o;})();ok('R760 after a long gap the picture follows at once; clock going back resets',gap[0]===false&&gap[1]===true&&gap[2]===false);
+   const g6=mk(true),atkBlip=play(g6,[[.5,1],[.7,1,true],[.03,1],[.5,0]]);ok('R760 walk → attack picture 0.7s → pushed 0.03s: no walk picture after the attack',after(atkBlip,72).every(v=>v===false)&&g6.stats.walkGaps===1,{tail:after(atkBlip,72).filter(Boolean).length});
+   const g7=mk(true),hitGo=play(g7,[[.5,1],[.25,1,true],[.3,1]]);ok('R760 walk → hit picture 0.25s → still moving: walking resumes at once',after(hitGo,45).every(v=>v===true));
+   const g8=mk(true),hitStop=play(g8,[[.5,1],[.25,0,true],[.3,0]]),atkStop=play(mk(true),[[.5,1],[.7,0,true],[.3,0]]);ok('R760 other picture → standing: standing picture at once (no walking in place)',after(hitStop,45).every(v=>v===false)&&after(atkStop,72).every(v=>v===false));
+   const g9=mk(true),atkWalk=play(g9,[[.5,0],[.7,0,true],[1,1]]),w9=after(atkWalk,72).indexOf(true);ok('R760 attack picture → real walk: walk picture within 0.14s and stays',w9>=6&&w9<=9&&after(atkWalk,72).slice(w9).every(v=>v===true),{w9});
+   const g10=mk(true),slow=play(g10,[[2,0],[2,1],[2,0]],5),on5=slow.indexOf(true),off5=slow.lastIndexOf(true);ok('R760 at 5 draws a second a real walk still shows and ends (one draw late at most)',flips(slow)===2&&on5>=10&&on5<=11&&off5>=19&&off5<=20,{on5,off5,flips:flips(slow)});
+   const g5=mk(false),raw=play(g5,[[.2,0],[.05,1],[.2,0]]);ok('R760 {"steady":false} restores the old instant switch',flips(raw)===2&&g5.stats.walkHeld===0);}}
  const pass=checks.filter(c=>c.pass).length;for(const c of checks)console.log((c.pass?'PASS ':'FAIL ')+c.name+(c.pass?'':' '+JSON.stringify(c.detail)));
  console.log(JSON.stringify({ok:pass===checks.length,checks:checks.length,pass,method:'CPU fake globals; real-engine census and browser screenshots are separate; no GPU or device'}));
  if(pass!==checks.length)process.exit(1);
