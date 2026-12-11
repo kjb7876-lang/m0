@@ -1,0 +1,60 @@
+/* ---- R1476c·d: 게임에 이미 있는 '칠한' 시트(R108 EDEN·R1300 모래 기둥)를 재해 색으로 물들여 쓴다(임시 — Dots SW-R1476 시트가 오면 교체).
+   반 해상도로 한 번만 굽고(틱마다 조금씩, 재해 문양이 뜨는 1초 동안 미리), 굽기 전이거나 그림이 없으면 R106 조각 합성으로 그린다. ctx.filter 안 씀(Three 기록기 규칙).
+   R1476d(12-11 독립 심사 반영): 색을 호러 팔레트의 어둡고 탁한 쪽으로 낮추고(선혈 적색은 터지는 순간에만), 번개·갈라진 용암 땅·불덩이 시트를 더 쓴다 ---- */
+const PAINT={gush:{path:'assets/r1300/sand-geyser.webp',n:12,cols:6,cw:192,ch:384,px:96,py:372,lum:96},
+ swirl:{path:'assets/r108/eden/smoke.webp',n:15,cols:4,cw:256,ch:256,px:128,py:228},cloud:{path:'assets/r108/eden/poison.webp',n:16,cols:4,cw:256,ch:256,px:128,py:128},
+ nova:{path:'assets/r108/eden/nova.webp',n:16,cols:4,cw:256,ch:256,px:128,py:130},hit:{path:'assets/r108/eden/hit.webp',n:15,cols:4,cw:256,ch:256,px:128,py:128},
+ dome:{path:'assets/r108/eden/dome.webp',n:16,cols:4,cw:256,ch:256,px:128,py:205},zap:{path:'assets/r108/eden/lightning.webp',n:16,cols:4,cw:256,ch:256,px:128,py:224},
+ rift:{path:'assets/r108/eden/earth.webp',n:16,cols:4,cw:256,ch:256,px:128,py:142,lum:215,ab:1.35},blast:{path:'assets/r108/eden/fire.webp',n:16,cols:4,cw:256,ch:256,px:128,py:128,lum:215,ab:1.35}};
+/* 색 사다리(어두운 곳 → 밝은 곳, 고른 간격). top = 칸의 위쪽으로 갈수록 섞는 둘째 사다리(오물 기둥 꼭대기의 부패 황록), hot = 붉은기가 센 화소에만 쓰는 둘째 사다리(용암) */
+const TONE={sludge:{st:[[10,8,5],[38,30,20],[82,64,45],[112,92,56]],top:[[14,16,6],[52,58,22],[104,112,36],[146,155,48]]},
+ stench:[[22,26,10],[58,66,26],[104,112,40],[136,146,58]],pus:[[26,30,10],[74,80,26],[128,134,44],[166,158,70]],
+ daze:[[18,14,24],[44,34,50],[67,52,71],[96,76,108],[150,128,166]],clotred:[[30,6,10],[64,14,22],[100,27,37],[168,32,44],[209,40,53]],
+ brassy:[[22,36,36],[40,62,60],[86,74,48],[107,90,58],[166,154,66]],arcred:[[36,8,14],[100,27,37],[160,30,44],[209,40,53],[209,40,53],[214,58,60],[232,217,207]],
+ magma:{st:[[9,8,8],[30,16,16],[56,36,34],[92,74,70]],hot:[[48,10,14],[100,27,37],[170,32,44],[209,40,53],[232,69,42]]}};
+const BK=.5,baked=new Map(),bakeQ=[];let bakeSweep=0;
+const lutOf=st=>{const n=st.length-1,L=new Uint8ClampedArray(768);for(let i=0;i<256;i++){const x=Math.min(n-1e-6,i/255*n),j=Math.floor(x),k=x-j,a=st[j],b=st[j+1];for(let c=0;c<3;c++)L[i*3+c]=a[c]+(b[c]-a[c])*k;}return L;};
+function blank(w,hh){if(typeof document==='undefined'||typeof document.createElement!=='function')return null;const cv=document.createElement('canvas');if(!cv||typeof cv.getContext!=='function')return null;cv.width=w;cv.height=hh;const g=cv.getContext('2d',{willReadFrequently:true});return g&&typeof g.getImageData==='function'?{cv,g}:null;}
+function bakeOne(key,tone){const sh=PAINT[key],tn=TONE[tone];if(!sh||!tn)return null;const src=sheetImg(sh.path);if(!src)return undefined;/* 그림이 아직 안 옴 — 다음 틱에 다시 */
+ try{const w=Math.max(1,Math.round((src.naturalWidth||src.width)*BK)),hh=Math.max(1,Math.round((src.naturalHeight||src.height)*BK)),B=blank(w,hh);if(!B)return null;const{cv,g}=B;
+  g.drawImage(src,0,0,w,hh);const id=g.getImageData(0,0,w,hh),d=id.data,L=sh.lum||0,st=tn.st||tn,L1=lutOf(st),L2=tn.top?lutOf(tn.top):tn.hot?lutOf(tn.hot):null,chS=Math.max(1,sh.ch*BK),ab=sh.ab||(L?1:1.3);
+  for(let i=0;i<d.length;i+=4){const a=d[i+3];if(!a)continue;/* 모래 기둥·용암 그림은 밝기로, 나머지 EDEN(밝기가 알파에 든 그림)은 알파로 색을 고른다 */const r=d[i],gg=d[i+1],b=d[i+2],j=Math.floor(Math.min(255,L?(r*.3+gg*.59+b*.11)/L*255:a))*3;let c0=L1[j],c1=L1[j+1],c2=L1[j+2];
+   if(L2){const m=tn.top?Math.max(0,Math.min(1,(.5-(Math.floor(i/4/w)%chS)/chS)/.3)):Math.max(0,Math.min(1,((r-b)/Math.max(r,gg,b,1)-.45)/.35));if(m>0){c0+=(L2[j]-c0)*m;c1+=(L2[j+1]-c1)*m;c2+=(L2[j+2]-c2)*m;}}
+   d[i]=c0;d[i+1]=c1;d[i+2]=c2;if(ab!==1)d[i+3]=Math.min(255,a*ab);}
+  g.putImageData(id,0,0);cv.__storyworldStaticSource={path:'r1476:hazard:'+tone+':'+sh.path,round:'R1476'};cv.r1476={key,tone,k:BK,lum:L,stops:st,top:tn.top||null,hot:tn.hot||null,ab};stats.baked=(stats.baked||0)+1;return cv;}catch(err){fail(err);return null;}}
+/* R1476d: R106 조각(회색 밝기 그림)을 '흰 끝 없이' 물들인다 — R106 의 색 사다리는 가장 밝은 곳을 늘 흰색으로 만들어, 핏빛이어야 할 문양·균열·번개가 창백하게 보였다(12-11 독립 심사).
+   같은 사다리에서 맨 끝만 팔레트 색(c, 없으면 b)으로 바꾼 판을 직접 굽는다. 준비 전·실패 시에는 R106 그림 그대로(tDraw 의 물러남) */
+function tintLut(F){const a=F.a,b=F.b,c=F.c||F.b,st=[[0,a.map(v=>v*.1)],[.3,a.map(v=>v*.5)],[.55,a],[.76,a.map((v,i)=>v+(b[i]-v)*.6)],[.9,b],[1,c]],L=new Uint8ClampedArray(768);
+ for(let i=0;i<256;i++){const l=i/255;let j=1;while(j<5&&l>st[j][0])j++;const p=st[j-1],q=st[j],k=Math.max(0,Math.min(1,(l-p[0])/(q[0]-p[0])));for(let n=0;n<3;n++)L[i*3+n]=p[1][n]+(q[1][n]-p[1][n])*k;}return L;}
+function bakeTint(name,pn){const S0=SPR(),m=S0&&S0.meta&&S0.meta[name],F=P[pn];if(!m||!F)return null;const src=sheetImg((S0.base||'assets/r106/fx/')+name+'.webp');if(!src)return undefined;
+ try{const W0=src.naturalWidth||src.width,H0=src.naturalHeight||src.height;if(!(W0>0&&H0>0))return null;const k=W0*H0>70000?.5:1,w=Math.max(1,Math.round(W0*k)),hh=Math.max(1,Math.round(H0*k)),B=blank(w,hh);if(!B)return null;const{cv,g}=B;
+  g.drawImage(src,0,0,w,hh);const id=g.getImageData(0,0,w,hh),d=id.data,L=tintLut(F);for(let i=0;i<d.length;i+=4){if(!d[i+3])continue;const j=d[i]*3;d[i]=L[j];d[i+1]=L[j+1];d[i+2]=L[j+2];}
+  g.putImageData(id,0,0);cv.__storyworldStaticSource={path:'r1476:hazard:tint:'+pn+':'+name,round:'R1476'};cv.r1476={tint:name,pal:pn,k,a:F.a,b:F.b,c:F.c||F.b};stats.baked=(stats.baked||0)+1;return cv;}catch(err){fail(err);return null;}}
+function wantPaint(key,tone){const k=key+'|'+tone;if(!baked.has(k)&&!bakeQ.includes(k))bakeQ.push(k);}
+function wantTint(name,pn){const k='~'+name+'|'+pn;if(!baked.has(k)&&!bakeQ.includes(k))bakeQ.push(k);}
+/* 틱마다: 큰 판은 한 장, 작은 조각은 몇 장(합쳐서 화소 12만 개까지) */
+function pumpBake(t){if(bakeQ.length){let n=Math.min(bakeQ.length,4),sum=0;while(n-->0&&sum<120000){const k=bakeQ.shift(),i=k.indexOf('|'),r=k[0]==='~'?bakeTint(k.slice(1,i),k.slice(i+1)):bakeOne(k.slice(0,i),k.slice(i+1));if(r===undefined)bakeQ.push(k);else{baked.set(k,r);if(r){r.r1476.used=t;sum+=r.width*r.height;}}}return;}
+ /* 한동안 안 쓴 구운 그림은 놓아 준다(다시 쓰면 다시 굽는다) */if(t<bakeSweep||t-bakeSweep>12){bakeSweep=t;for(const[k,cv]of baked)if(cv&&!fx.length&&(t<(cv.r1476.used||0)||t-(cv.r1476.used||0)>45))baked.delete(k);}}
+function canPaint(key,tone){const cv=baked.get(key+'|'+tone);if(cv===undefined)wantPaint(key,tone);return !!cv&&typeof ctx!=='undefined'&&!!ctx&&typeof ctx.drawImage==='function';}
+/* 칠한 시트 한 칸을 (x,y)=피벗 자리에 w×hh 로 그린다. o: alpha·blend·angle(피벗을 축으로 돌림)·px·py(피벗 바꿈) */
+function paint(key,tone,fr,x,y,w,hh,o){const sh=PAINT[key],cv=baked.get(key+'|'+tone);if(!cv||!sh)return false;const a=Math.max(0,Math.min(1,o&&o.alpha!=null?o.alpha:1));if(!(a>.004)||!(w>.5&&hh>.5))return true;
+ const f=Math.max(0,Math.min(sh.n-1,Math.floor(fr))),s=cv.r1476.k,pvx=o&&o.px!=null?o.px:sh.px,pvy=o&&o.py!=null?o.py:sh.py,ang=o&&o.angle||0;cv.r1476.used=T();
+ ctx.save();try{ctx.globalAlpha*=a;if(o&&o.blend)ctx.globalCompositeOperation=o.blend;if(ang){ctx.translate(x,y);ctx.rotate(ang);ctx.drawImage(cv,(f%sh.cols)*sh.cw*s,Math.floor(f/sh.cols)*sh.ch*s,sh.cw*s,sh.ch*s,-w*pvx/sh.cw,-hh*pvy/sh.ch,w,hh);}
+  else ctx.drawImage(cv,(f%sh.cols)*sh.cw*s,Math.floor(f/sh.cols)*sh.ch*s,sh.cw*s,sh.ch*s,x-w*pvx/sh.cw,y-hh*pvy/sh.ch,w,hh);}catch(err){fail(err);return false;}finally{ctx.restore();}
+ stats.paints=(stats.paints||0)+1;return true;}
+/* 흰 끝 없이 물들인 조각 한 장을 R106 과 같은 자리·크기·회전으로 그린다(판이 아직 없으면 굽기를 걸고 R106 그림으로) */
+function tDraw(S0,name,F,x,y,w,hh,o){const k=F&&F.n?'~'+name+'|'+F.n:null,cv=k?baked.get(k):null;
+ if(!cv||typeof ctx==='undefined'||!ctx||typeof ctx.save!=='function'){if(k&&cv===undefined&&!bakeQ.includes(k))bakeQ.push(k);return S0.draw(name,F,x,y,w,hh,o);}
+ const al=o.alpha==null?1:o.alpha;if(!(al>.004)||!(Number.isFinite(x)&&Number.isFinite(y)&&Math.abs(w)>=.5&&Math.abs(hh)>=.5))return true;
+ const m=S0.meta[name],n=m[3],fr=n>1?((Math.floor(o.frame||0)%n)+n)%n:0,rows=name==='bolt',fw=rows?cv.width:cv.width/n,fh=rows?cv.height/n:cv.height,piv=o.pivot||m[2];cv.r1476.used=T();
+ ctx.save();try{ctx.translate(x,y);if(o.squash&&o.squash!==1)ctx.scale(1,o.squash);if(o.angle){if(name==='cross'||name==='runecross'){const c=Math.cos(o.angle);ctx.scale((c<0?-1:1)*Math.max(.18,Math.abs(c)),1);}else ctx.rotate(o.angle);}if(o.flip)ctx.scale(-1,1);
+  ctx.globalAlpha*=Math.max(0,Math.min(1,al));ctx.globalCompositeOperation=o.blend||'lighter';ctx.drawImage(cv,rows?0:fr*fw,rows?fr*fh:0,fw,fh,-piv[0]*w,-piv[1]*hh,w,hh);}catch(err){fail(err);}finally{ctx.restore();}
+ stats.tints=(stats.tints||0)+1;return true;}
+/* 재해가 시작될 때(문양이 뜨는 1초 동안) 그 재해가 쓸 그림을 미리 준비한다: 칠한 시트 굽기 + 조각 물들이기(+ 물러남용 R106 색 조각). 느린 휴대폰에서 첫 장면에 그림이 빠지는 것을 막는다 */
+const PREP={filth:[['gush','sludge'],['swirl','stench']],plague:[['cloud','pus']],confuse:[['swirl','daze'],['nova','daze']],mirage:[['hit','clotred']],dread:[['hit','clotred']],
+ timeslip:[['dome','brassy'],['nova','brassy']],overload:[['zap','arcred']],brand:[['hit','clotred']],volcano:[['rift','magma'],['blast','magma']]};
+const SIGW={blood:['glow','rune'],ink:['rune','glow']};
+function prep(k){try{for(const p of PREP[k]||[])wantPaint(p[0],p[1]);const W=WARM[k],S0=SPR(),tint=!!PREP[k];for(const pn in SIGW)for(const nm of SIGW[pn])wantTint(nm,pn);
+  if(W)for(const pn in W)if(P[pn]){if(tint)for(const nm of W[pn])wantTint(nm,pn);if(S0&&typeof S0.warm==='function')S0.warm(P[pn],W[pn]);}stats.preps=(stats.preps||0)+1;}catch(err){fail(err);}}
+/* 보스가 재해를 쓸 수 있게 된 순간(첫 재해 5초 전): 첫 재해의 그림을 굽고, 나머지 재해의 시트 파일은 불러만 둔다 */
+function preload(e){try{prep(kindOf(e));const ks=[...themedOf(e),secondOf(e),SECOND_ALT[kindOf(e)]];for(const k of ks)for(const p of PREP[k]||[])sheetImg(PAINT[p[0]].path);}catch(err){fail(err);}}
