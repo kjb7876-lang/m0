@@ -9,19 +9,21 @@ const waitGame=s=>p.evaluate(()=>time).then(t0=>p.waitForFunction(([t0,s])=>{for
 const ticks=n=>p.evaluate(n=>{for(let i=0;i<n;i++){tick(.05);for(let j=0;j<40&&storyScene;j++)advanceScene();if(modal)closePanel(true);}},n);
 const kill=f=>p.evaluate(src=>{const pick=new Function('e','return ('+src+')(e)');for(let k=0;k<20;k++){const rows=room.enemies.filter(e=>e.hp>0&&!e.deadRecorded&&pick(e));if(!rows.length)break;for(const e of rows){e.hp=0;e.spawnState='active';killEnemy(e);}for(let i=0;i<30;i++)tick(.05);}},String(f));
 const goZ=async id=>{await p.evaluate(async id=>{await window.__STORYWORLD_SAMONG_R103__.goZone(id);},id);await p.waitForFunction(id=>!loading&&room.samongR103?.zone===id,id,{timeout:150000});await skip(p);await p.evaluate(()=>{guide=false;player.hp=player.maxHp=1e9;player.invincible=99999;});};
-const TS=[['TS-01','r1463-ts01','류찬 악성 사념체','sz115-S04-2','ts01'],['TS-02','r1463-ts02','지연 악성 사념체','sz115-S04-3','ts02'],['TS-03','r1463-ts03','경비원 악성 사념체','sz115-S04-4','ts03'],['TS-04','r1463-ts04','수아 악성 사념체','sz115-S04-5','ts04','exit'],['TS-05','r1463-ts05','아린 악성 사념체','sz115-S04-6','ts05'],['TS-06','r1463-ts06','성호 악성 사념체','sz115-S04-7','ts06']];
+const TS=[['TS-01','r1463-ts01','류찬 악성 사념체','sz115-S04-2','ts01'],['TS-02','r1463-ts02','지연 악성 사념체','sz115-S04-3','ts02'],['TS-03','r1463-ts03','경비원 악성 사념체','sz115-S04-4','ts03'],['TS-04','r1463-ts04','수아 악성 사념체','sz115-S04-5','ts04','exit'],['TS-05','r1463-ts05','아린 악성 사념체','sz115-S04-6','ts05'],['TS-06','r1463-ts06','성호 악성 사념체','sz115-S04-7','ts06'],['TS-07','r1463-ts07','지수 악성 사념체','sz115-S04-8','ts07','exit']];
+const ONLY=(process.env.ONLY||'').split(',').filter(Boolean);const TSN=TS.length;if(ONLY.length)TS.splice(0,TS.length,...TS.filter(t=>ONLY.includes(t[0])));/* 부분 실행: ONLY=TS-04,TS-07 */
 try{
  await p.evaluate(()=>{guide=false;});
  await p.evaluate(()=>window.__STORYWORLD_CHEAT777__.goSamong(4,'survival',{force:true}));await p.waitForFunction(()=>!loading&&layer==='DREAM',null,{timeout:150000});await skip(p);
  const T=await p.evaluate(()=>window.__STORYWORLD_THOUGHTFORM_TOWER_R1463__&&{ready:window.__STORYWORLD_THOUGHTFORM_TOWER_R1463__.ready,added:window.__STORYWORLD_THOUGHTFORM_TOWER_R1463__.added});
- ok(T&&T.ready&&T.added.length===TS.length,'① 오버레이 준비 '+JSON.stringify(T));
+ ok(T&&T.ready&&T.added.length===TSN,'① 오버레이 준비 '+JSON.stringify(T));
  for(const [sn,nid,name,Z,dir,sm] of TS){
   await goZ(Z);await ticks(20);
   const a=await p.evaluate(([nid,Z])=>({zone:room.samongR103?.zone,kind:window.__STORYWORLD_SAMONG_ZONES_R115__.zone(Z)?.kind,goal:window.__STORYWORLD_SAMONG_ZONES_R115__.zone(Z)?.goal,sn:room.enemies.some(e=>e.nativeId===nid)}),[nid,Z]);
   ok(a.zone===Z&&(a.kind==='combat'||sm==='exit'&&a.kind==='maze')&&!a.sn,'① '+sn+' 처음엔 없음 '+JSON.stringify(a));
   if(sm==='exit'){
-   const L=await p.evaluate(()=>{const X=room.exploration.samongR103.exit;return {kind:window.__STORYWORLD_SAMONG_ZONES_R115__.zone(room.samongR103.zone)?.kind,d:Math.hypot(player.x-X.x,player.y-X.y)};});
-   ok(L.kind==='maze'&&L.d>10,'② '+sn+' 미로 입구는 끝의 문에서 멂 '+JSON.stringify(L));
+   const L=await p.evaluate(()=>{const X=room.exploration.samongR103.exit;return {kind:window.__STORYWORLD_SAMONG_ZONES_R115__.zone(room.samongR103.zone)?.kind,d:Math.hypot(player.x-X.x,player.y-X.y),walk:(()=>{const P=findPath({x:player.x,y:player.y},{x:X.x,y:X.y},room)||[];let w=0,q={x:player.x,y:player.y};for(const c of P){w+=Math.hypot(c.x-q.x,c.y-q.y);q=c;}return Math.round(w*10)/10;})()};});
+   /* 미로는 직선 거리가 짧아도(S04-8 입구 직선 9칸) 벽 때문에 걸어 갈 길이 길다 — 입구에서 바로 나오지 않는지는 '처음엔 없음'이 보고, 여기선 걷는 길 길이를 본다 */
+   ok(L.kind==='maze'&&L.walk>20,'② '+sn+' 미로 입구는 끝의 문까지 걷는 길이 멂 '+JSON.stringify(L));
    // 실제 길(findPath 를 반 칸씩)로 끝의 문까지 걸어가며 등장 — 미로 벽 때문에 순간이동한 칸에서는 자리 찾기가 실패할 수 있음(R1462 exit 자리 찾기는 문→영웅 직선 위)
    const w=await p.evaluate(nid=>{const X=room.exploration.samongR103.exit;const P=findPath({x:player.x,y:player.y},{x:X.x,y:X.y},room)||[];const Q=[];let a={x:player.x,y:player.y};
     for(const b of P){const L=Math.hypot(b.x-a.x,b.y-a.y),n=Math.max(1,Math.ceil(L/.5));for(let k=1;k<=n;k++)Q.push({x:a.x+(b.x-a.x)*k/n,y:a.y+(b.y-a.y)*k/n});a=b;}
