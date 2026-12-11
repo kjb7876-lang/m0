@@ -60,6 +60,15 @@ jobs:
           sw27=$?
           echo "Browser exit codes: SW-0025=$sw25 R1305=$r1305 gameplay=$smoke SW-0027=$sw27"
           test "$sw25" -eq 0 && test "$r1305" -eq 0 && test "$smoke" -eq 0 && test "$sw27" -eq 0
+      - name: R1472 thought-form death cells with the motion fix on/off (headless shots for the evidence artifact, not a gate)
+        continue-on-error: true
+        run: |
+          mkdir -p out r96/r1472-shots
+          [ -e out/m0 ] || ln -s "$PWD/r96/hospital-three-pc/site" out/m0
+          python -m http.server 4397 --bind 127.0.0.1 --directory out > r96/http-r1472.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+          SW_URL=http://127.0.0.1:4397/m0/ OUT="$PWD/r96/r1472-shots" timeout 420 node r96/qa/r1472/r1472-death-shots.mjs
       - name: SW-0027 fixed summon, walkable recall, and native projectile receipt regressions
         run: |
           node r96/qa/guest-split/basic-echo-off-cpu.cjs "$PWD"
@@ -1053,6 +1062,10 @@ jobs:
         run: node r96/qa/r1435/r1435-cpu-check.cjs
       - name: R1435 2D mob sheet scale table leaves no mismatched sheet (PIL only)
         run: python scripts/r1435-sheet-scale.py --check
+      - name: R1472 2D mob motion cell scale table (re-drawn smaller death cells), hold timing and hit-stop jitter CPU check
+        run: node r96/qa/r1472/r1472-cpu-check.cjs
+      - name: R1472 motion cell scale table matches a fresh measurement (PIL only)
+        run: python scripts/r1472-motion-normalize.py --check
       - name: R1419 R92 boss dissolution yields to the R462 new 2D death body (no double death body) CPU check
         run: node r96/qa/r1419/r1419-cpu-check.cjs
       - name: R1442 samong episode/reverse mobs keep their own 2D art (fill clones use the samong art, elites use the single-name approved sheet, no host-mob flash while a sheet loads, storyteller RG-3) CPU check
@@ -1930,6 +1943,7 @@ jobs:
             r96/http.log
             r96/qa/r95/ci-current/
             r96/qa/r96/status-native-results.json
+            r96/r1472-shots/
           retention-days: 14
       - uses: actions/upload-pages-artifact@v4
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
