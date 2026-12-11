@@ -7,6 +7,8 @@ const read=p=>fs.readFileSync(path.join(root,p),'utf8');
 const src=read('client-source/disaster-r330.js');
 ok(src===read('runtime-text/disaster-r330.js'),'client-source 와 runtime-text 사본 같음');
 ok(!/ctx\.filter\s*=\s*['"][^'"]*(blur|drop-shadow)/.test(src),'게임 ctx 에 blur/drop-shadow 없음');
+ok(!/runecross/.test(src.slice(src.indexOf('function brandMark'),src.indexOf('function draw2'))),'R1476e: 낙인 문양은 육망성(작은 화면에서 십자가로 읽히던 십자 마법진 뺌)');
+ok(/default:VB=HB;try\{draw2\(/.test(src)&&/function veilBox\(/.test(src),'R1476e: 테마 재해 그림은 내 영웅 몸통을 덮는 만큼 옅게(머리 위 표식은 그대로)');
 const NEW=['filth','plague','confuse','mirage','dread','timeslip','overload','brand'],ASKED=['filth','plague','confuse','mirage','dread'];
 for(const k of NEW)ok(new RegExp('\\b'+k+'\\(e,t,D\\)').test(src),'새 재해 구현: '+k);
 const META106=JSON.parse(read('client-source/fx-sprites-r106.js').match(/const META=Object\.freeze\((\{.*?\})\);/)[1]),SPRN=new Set(Object.keys(META106));
@@ -60,7 +62,7 @@ function castRun(kind,secs=9,opt={}){const b=boot(opt.boot||{noGround:true});con
  return {b,e,all,dmg:all.filter(h=>!h.zone),zones:all.filter(h=>h.zone),maxDim,maxShake,maxFrame,banner:b.els.filter(x=>/재해/.test(x.textContent||'')).map(x=>x.textContent),ins:b.D.inspect()};}
 // ① 종류 22가지(R1476b: 유성우 추가) + 한국어 이름 + 테마 표
 {const {D}=boot();ok(D.KINDS.length===22&&NEW.every(k=>D.KINDS.includes(k))&&D.KINDS.includes('meteor'),'재해 종류 13→22(테마 8종 + 유성우)',D.KINDS);ok(NEW.every(k=>/[가-힣]/.test(D.NAME[k]||'')),'새 재해 한국어 이름',NEW.map(k=>D.NAME[k]));
- ok(D.revision==='R330-disaster-9','개정 번호 올림',D.revision);
+ ok(D.revision==='R330-disaster-10','개정 번호 올림',D.revision);
  const T=D.THEMES;ok(T&&['ward','mind','time','machine','cult'].every(k=>T[k]&&T[k].kinds.length>=1&&/[가-힣]/.test(T[k].name))&&T.nature.kinds.length===14,'테마 6개(천재지변 14종 + 병동·정신·시간·기계·저주)',T&&Object.fromEntries(Object.entries(T).map(([k,v])=>[k,v.kinds.length])));
  ok(ASKED.every(k=>['ward','mind'].some(th=>T[th].kinds.includes(k))),'사용자가 말한 다섯(오물·전염병·혼란·환각·심신불안)이 모두 재해로 들어감');
  ok(new Set(Object.values(T).flatMap(v=>v.kinds)).size===22&&Object.values(T).flatMap(v=>v.kinds).length===22,'모든 재해가 테마 하나에만 속함');
@@ -74,7 +76,7 @@ for(const k of NEW){const r=castRun(k);const dmg=r.dmg;
  ok(r.ins.stats.errors===0,k+': 시전·그리기 오류 0',r.ins.lastError);
  for(const fk of FXK[k]){const ds=r.b.draws.filter(d=>d.sc===fk);ok(ds.length>=20&&new Set(ds.map(d=>d.nm)).size>=3,k+': 그림 '+fk+' 이 실제로 그려짐(조각 3종 이상)',{n:ds.length,kinds:[...new Set(ds.map(d=>d.nm))]});
   if(MINWARN[fk]){const wd=ds.filter(d=>d.t-d.t0<MINWARN[fk]-.02);ok(wd.length>=10&&new Set(wd.map(d=>d.nm)).size>=2,k+': '+fk+' 예고 동안 그림이 보임(바닥 육망성에 기대지 않음)',{n:wd.length,kinds:[...new Set(wd.map(d=>d.nm))]});
-   ok(wd.every(d=>d.nm!=='rune'&&d.nm!=='circuit'&&!((d.nm==='ring'||d.nm==='clock')&&d.squash)),k+': '+fk+' 예고에 바닥 장판(육망성·눕힌 고리·판) 없음(머리 위에 선 눈금판 고리는 바닥이 아님)',[...new Set(wd.filter(d=>d.squash).map(d=>d.nm))]);}}
+   ok(wd.every(d=>!(d.nm==='rune'&&d.squash)&&d.nm!=='circuit'&&!((d.nm==='ring'||d.nm==='clock')&&d.squash)),k+': '+fk+' 예고에 바닥 장판(눕힌 육망성·눕힌 고리·판) 없음(머리 위에 선 낙인·눈금판은 바닥이 아님)',[...new Set(wd.filter(d=>d.squash).map(d=>d.nm))]);}}
  const nm=r.b.draws.map(d=>d.nm);ok(nm.length>20&&nm.every(x=>SPRN.has(x)),k+': R106 칠한 그림만 씀(코드 도형 아님)',[...new Set(nm)].filter(x=>!SPRN.has(x)));
  ok(r.b.draws.every(d=>[d.x,d.y,d.w,d.h].every(Number.isFinite)&&(d.alpha===undefined||Number.isFinite(d.alpha))),k+': 그리기 좌표·크기·투명도에 NaN 없음');
  ok(r.maxDim>=.2&&r.maxDim<=.35,k+': 하늘 어둠 0.2~0.35(배경 규칙)',r.maxDim);ok(r.banner.length>=1&&r.banner.every(x=>/재해/.test(x)),k+': 큰 재해 글자 뜸',r.banner);frameMax[k]=r.maxFrame;}
@@ -320,7 +322,7 @@ const BYT=(arr,t)=>arr.filter(h=>h.type===t);let magmaDmg=0;
   ok(pd.every(d=>{const c=d.sx/d.sw,rw=d.sy/d.sh,L=LIM[d.paint.key];return Number.isInteger(c)&&Number.isInteger(rw)&&c>=0&&c<L[0]&&rw*L[0]+c<L[1]&&d.w>1&&d.h>1&&d.alpha>0&&d.alpha<=1;}),k+': 칸 번호가 시트 안, 크기·불투명도 정상');
   for(const fk of FXK[k])if(MINWARN[fk]){const wd=pd.filter(d=>d.sc===fk&&d.t-d.t0<MINWARN[fk]-.02);ok(wd.every(d=>d.paint.key!=='nova'),k+': '+fk+' 예고 동안 칠한 바닥 고리 없음',[...new Set(wd.map(d=>d.paint.key))]);}
   if(k==='timeslip'){const dm=pd.filter(d=>d.paint.key==='dome'),dw=dm.filter(d=>d.t-d.t0<(MINWARN[d.sc]||1)-.02);ok(dm.length>=20&&dw.length>=10&&dw.every(d=>cellOf(d)>=4),'timeslip: 예고 동안 지붕 그림의 앞 4칸(바닥 고리)은 쓰지 않음(터진 뒤 무너지는 칸은 됨)',[...new Set(dw.map(cellOf))]);}
-  if(k==='filth'){const col=pd.filter(d=>d.paint.key==='gush');ok(Math.max(...col.map(d=>d.h))>=60*2.8&&col.every(d=>d.h<=60*3.7),'filth: 오물 기둥이 영웅 키의 2.8~3.7배까지 솟음',Math.max(...col.map(d=>d.h)));}
+  if(k==='filth'){const col=pd.filter(d=>d.paint.key==='gush');ok(Math.max(...col.map(d=>d.h))>=60*1.5&&col.every(d=>d.h<=60*2.2),'filth: 오물 기둥이 영웅 키의 1.5~2.2배까지 솟음(R1476e: 영웅을 덮지 않게 낮춤)',Math.max(...col.map(d=>d.h)));}
   {const b=boot({noGround:true,images:true});const e=BOSS('b-prep-'+k,'시험 보스');b.room.enemies.push(e);b.g.setT(10);b.g.tick();b.D.cast(e,k);let maxPer=0;for(let t=10+DT;t<10.95;t+=DT){const n0=b.bakes.length;b.g.setT(t);b.g.tick();maxPer=Math.max(maxPer,b.bakes.length-n0);}
    const pi=b.D.inspect().paint;ok(WANT[k].every(x=>pi.baked.includes(x))&&pi.tinted.length>=8&&maxPer<=4&&pi.queue===0&&pi.failed.length===0,k+': 문양이 뜨는 1초 안에 굽기 끝(칠한 판 + 물들인 조각, 틱마다 4장 이하)',{...pi,maxPer});
    ok(b.bakes.length===WANT[k].length+pi.tinted.length&&b.bakes.every(c=>c.__storyworldStaticSource&&/^r1476:hazard:/.test(c.__storyworldStaticSource.path)&&c.px&&c.px[0]!==120)&&new Set(b.bakes.map(c=>c.__storyworldStaticSource.path)).size===b.bakes.length,k+': 구운 캔버스마다 고정 그림 표시(경로 겹침 없음)·색 물들임 적용',b.bakes.map(c=>c.__storyworldStaticSource&&c.__storyworldStaticSource.path));}
