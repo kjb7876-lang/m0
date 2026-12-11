@@ -75444,8 +75444,8 @@
     },
     {
       "path": "boss-motion-r620.js",
-      "bytes": 21857,
-      "sha256": "6f5d0d32c4fc00a21f136cc2298abc5d7a2d0c1a029dc24d3422780d7e2969dd"
+      "bytes": 22672,
+      "sha256": "50d125b930595767a41bd156cf10e61a23f4f29e88139bdaa602333c6f7042f1"
     },
     {
       "path": "boss-pattern-fx-r1040.js",
@@ -79059,7 +79059,7 @@
     }
   ],
   "fileCount": 15811,
-  "totalBytes": 2225887707,
+  "totalBytes": 2225888522,
   "webHTMLSha256": "08b8b24f10c780996814cb0b17b8116ffa2c5a4c1d04b59062a2264f3b18749a",
   "largest": [
     {

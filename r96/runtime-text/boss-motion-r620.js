@@ -17,7 +17,7 @@
 //  끄기: localStorage['storyworld.r620.bossmotion']='{"on":false}'. 점검: window.__STORYWORLD_BOSS_MOTION_R620__.inspect()
 (()=>{'use strict';
 if(window.__STORYWORLD_BOSS_MOTION_R620__)return;
-const REV='R620-boss-motion-3',KEY='storyworld.r620.bossmotion';
+const REV='R620-boss-motion-4',KEY='storyworld.r620.bossmotion';
 let prefs={on:true,xfade:true,walkHold:true,nat:true};try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s==='object')for(const k of Object.keys(prefs))if(typeof s[k]==='boolean')prefs[k]=s[k];}catch(_){}
 const stats={draws:0,shaped:0,xfades:0,walkHeld:0,hits:0,errors:0,casts:0,releases:0,strikeHeld:0,pushed:0};let lastError=null;
 const fail=e=>{stats.errors++;lastError=String(e?.message||e).slice(0,160);};
@@ -79,8 +79,11 @@ function target(e,s,c,t,dt){
  s.move+=((walk?1:0)-s.move)*Math.min(1,dt*10);
  const H=Math.abs(P[3][1]-P[0][1])||100;
  // R1478: 원거리 준비 길이·쏜 순간을 적어 둔다(남은 시간만 있어 처음 본 값을 전체로 본다)
- if(N){const rw=+e.rangedWindup||0;if(rw>0){if(!(s.rwLast>0)||rw>s.rwLast+.02){s.rwT=rw;stats.casts++;}s.rwLast=rw;const d=aimDir(e.rangedAim);s.rwDir=d||dirToHero(e);}
-  else{if(s.rwLast>0&&s.rwLast<=.08){s.relAt=t;s.relDir=s.rwDir||dirToHero(e);stats.releases++;}s.rwLast=0;}}
+ /* R620-boss-motion-4(재심사: "마지막으로 그린 프레임에 준비가 0.08초 이하로 남아 있어야만 쏜 것으로 봐서, 초당 그리기가 적으면 내밀기를 건너뛴다"):
+    엔진은 준비 시간이 0이 될 때 쏘고(남은 시간이 줄어든다), 끊기면 바로 0으로 만든다 → 볼 때마다 '끝날 시각'(지금+남은 시간)을 적어 두고,
+    준비가 사라진 때가 끝날 시각 0.1초 전 이후(0.35초 안)면 쏜 것, 그보다 이르면 끊긴 것으로 본다. 그리기 빈도와 상관없다. */
+ if(N){const rw=+e.rangedWindup||0;if(rw>0){if(!(s.rwLast>0)||rw>s.rwLast+.02){s.rwT=rw;stats.casts++;}s.rwLast=rw;s.rwEnd=t+rw;const d=aimDir(e.rangedAim);s.rwDir=d||dirToHero(e);}
+  else{if(s.rwLast>0&&Number.isFinite(s.rwEnd)&&t>=s.rwEnd-.1&&t-s.rwEnd<.35){s.relAt=t;s.relDir=s.rwDir||dirToHero(e);stats.releases++;}s.rwLast=0;s.rwEnd=NaN;}}
  if(e.hitTimer>0&&t-s.hitAt>.25){s.hitAt=t;s.hitDir=dirToHero(e);stats.hits++;}
  let sx=1,sy=1,sh=0,ox=0,oy=0,gest=false;const hitAge=t-s.hitAt;
  if(hitAge>=0&&hitAge<.24){const k=Math.pow(1-hitAge/.24,2),d=s.hitDir||1;ox=-d*H*.05*k;sh=-d*.07*k;sy=1-.035*k;sx=1+.02*k;}
@@ -89,13 +92,14 @@ function target(e,s,c,t,dt){
   else{const a=el-w,k=a<.1?a/.1:Math.max(0,1-(a-.1)/.35);sy=1+.025*k;sx=1-.012*k;sh=d*.05*k;ox=d*H*.06*k;}}
  else if(N&&(e.rangedWindup>0||r61Of(e,t)||(t-(s.relAt??-9)>=0&&t-(s.relAt??-9)<.55))){/* R1478 원거리 준비·R61 동작: 모으기 → 내밀기 → 되돌아 가라앉기 */
   /* R620-boss-motion-3(화면 심사: "개선이 숫자로만 보인다"): 원거리 준비는 그림이 한 장이라 몸짓이 동작을 다 실어야 한다 → 근접(모으기 4.5%·내밀기 6%)보다 조금 크게.
+     R620-boss-motion-4(재심사: "시전 그림 줄에서 켬·끔이 거의 같아 보인다"): 모으기 7%·젖힘 0.075, 내밀기 젖힘 0.1·키의 7%, R61 동작 0.55배 → 0.8배.
      모으기는 천천히 시작해 끝에서 멎고(들숨·영웅 반대쪽으로 젖힘), 쏘는 순간 0.05초에 영웅 쪽으로 내밀었다가 한 번 되돌아(약 20%) 0.45초에 가라앉는다. R61 동작은 제 그림이 있어 예전 크기(0.55배)로 둔다. */
   const A=r61Of(e,t);let u=-1,a=-1,d=1,m=1;
   if(e.rangedWindup>0){u=1-Math.min(1,e.rangedWindup/Math.max(.05,s.rwT||e.rangedWindup));d=s.rwDir||dirToHero(e);}
-  else if(A){m=.55;d=aimDir(A.angle)||dirToHero(e);if(t<A.releaseAt)u=Math.min(1,Math.max(0,(t-A.start)/(A.releaseAt-A.start)));else a=t-A.releaseAt;}
+  else if(A){m=.8;d=aimDir(A.angle)||dirToHero(e);if(t<A.releaseAt)u=Math.min(1,Math.max(0,(t-A.start)/(A.releaseAt-A.start)));else a=t-A.releaseAt;}
   else{a=t-s.relAt;d=s.relDir||dirToHero(e);}
-  if(u>=0){const k=u*u*(3-2*u)*m;sy=1+.055*k;sx=1-.025*k;sh=-d*.06*k;ox=-d*H*.008*k;}/* 발은 제자리(0.8% 이하), 몸만 젖힌다 */
-  else{const k=(a<.05?a/.05:Math.exp(-(a-.05)/.13)*Math.cos((a-.05)*2*Math.PI/.44))*m;sy=1-.05*k;sx=1+.03*k;sh=d*.085*k;ox=d*H*.06*k;}
+  if(u>=0){const k=u*u*(3-2*u)*m;sy=1+.07*k;sx=1-.03*k;sh=-d*.075*k;ox=-d*H*.008*k;}/* 발은 제자리(0.8% 이하), 몸만 젖힌다 */
+  else{const k=(a<.05?a/.05:Math.exp(-(a-.05)/.13)*Math.cos((a-.05)*2*Math.PI/.44))*m;sy=1-.05*k;sx=1+.03*k;sh=d*.1*k;ox=d*H*.07*k;}
   gest=true;}
  else if(s.move>.5){const v=N?Math.max(.45,Math.min(1.6,s.spd||1)):1,f=N?1.15+.62*v:1.9,am=N?Math.min(1,.55+.4*v):1;
   s.stepPh+=dt*2*Math.PI*f;const b=Math.abs(Math.sin(s.stepPh));oy=-H*.028*b*am;sy=1+(-.022*(1-b)+.01*b)*am;sx=1+.012*(1-b)*am;sh=((s.vx||1)*.045+.014*Math.sin(s.stepPh))*am;}

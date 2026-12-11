@@ -189,7 +189,13 @@ function follow(env,e,secs,stop){const dirs=[];let turns=0,last=null,frames=0,le
   ok('release toward a hero on the left: thrusts -x',Math.min(...R2.slice(0,12).map(f=>FOOTX(f)))<100-1.5);
   // 준비가 끊기면(큰 값에서 0) 쏜 것이 아니다
   const c3=world(),e3=boss({__pose:()=>1});frames(c3,e3,.3);frames(c3,e3,.2,(e,t)=>{e.rangedWindup=.55-t;e.rangedAim=0;});e3.rangedWindup=0;frames(c3,e3,.3,null);
-  ok('interrupted windup: no release thrust counted',API(c3).inspect().stats.releases===0,API(c3).inspect().stats);}
+  ok('interrupted windup: no release thrust counted',API(c3).inspect().stats.releases===0,API(c3).inspect().stats);
+  // R620-boss-motion-4: 초당 5번만 그려도(마지막으로 본 준비가 0.15초 남음) 쏜 것을 놓치지 않는다 — 예전 규칙(0.08초 이하)은 내밀기를 건너뛰었다
+  const lowFps=store=>{const c=world({store}),e=boss({__pose:()=>1});frames(c,e,.3);let rw=.55;const F=[];for(let i=0;i<8;i++){run(c,'time+=0.2');rw=Math.max(0,rw-.2);e.rangedWindup=rw;e.rangedAim=0;run(c,'ctx.commands.length=0');c.drawEnemy(e);F.push(FOOTX({body:run(c,'ctx.commands').find(k=>k.kind==='image'&&!k.r620Ghost).points}));}return {rel:API(c).inspect().stats.releases,F};};
+  const lf=lowFps({});ok('release at 5 draws a second (last seen windup 0.15 s): still counted once and the release gesture plays (body moves off the rest spot)',lf.rel===1&&Math.max(...lf.F.slice(2,6).map(x=>Math.abs(x-100)))>.4,lf);/* 초당 5번이면 0.05초의 내밀기 꼭짓점은 그려지지 않을 수 있다 — 되돌아 가라앉는 몸짓만 보인다 */
+  // 끝나기 0.25초 전에 끊기면(초당 5번 그림) 쏜 것이 아니다
+  {const c=world(),e=boss({__pose:()=>1});frames(c,e,.3);e.rangedWindup=.55;e.rangedAim=0;run(c,'ctx.commands.length=0');c.drawEnemy(e);run(c,'time+=0.2');e.rangedWindup=.35;run(c,'ctx.commands.length=0');c.drawEnemy(e);run(c,'time+=0.1');e.rangedWindup=0;run(c,'ctx.commands.length=0');c.drawEnemy(e);
+   ok('windup cancelled 0.25 s before its end at a low draw rate: no release',API(c).inspect().stats.releases===0,API(c).inspect().stats);}}
  {// 쏜 뒤 타격 자세(p2): 엔진은 5프레임만 그리고 걷기(p4)로 넘어간다 → 0.2초까지 잡아 준다. 그 뒤에는 엔진 그림 그대로.
   const mkRun=store=>{const c=world({store}),e=boss();let rel=-1;e.__pose=()=>e.rangedWindup>0?1:(rel>=0&&run(c,'time')-rel<5/60+1e-6?2:4);frames(c,e,.3);frames(c,e,.3,(e,t)=>{e.rangedWindup=Math.max(.001,.3-t);e.rangedAim=0;});e.rangedWindup=0;rel=run(c,'time');return {c,L:frames(c,e,.5,null)};};
   const n=mkRun({}),o=mkRun({'storyworld.r620.bossmotion':'{"nat":false}'});const held=n.L.filter(f=>pose(f)===2).length,old=o.L.filter(f=>pose(f)===2).length;
@@ -208,7 +214,7 @@ function follow(env,e,secs,stop){const dirs=[];let turns=0,last=null,frames=0,le
   const c=world(),e=boss({__pose:()=>1});frames(c,e,.2,(e,t)=>{e.rangedWindup=.5-t;});run(c,'ctx.commands.length=0');c.drawEnemy(e);c.drawEnemy(e);run(c,'time+=5');run(c,'ctx.commands.length=0');e.rangedWindup=0;c.drawEnemy(e);
   const b=run(c,'ctx.commands').find(k=>k.kind==='image'&&!k.r620Ghost);ok('finite points after dt=0 and dt=5; no errors',b.points.flat().every(Number.isFinite)&&b.points[3][1]-b.points[0][1]>80&&API(c).inspect().stats.errors===0,API(c).inspect().lastError);
   const m=boss({midboss:false,__pose:()=>1});const Lm=frames(world(),m,.5,pushedCast);ok('normal mob untouched by boss motion',Lm.every(f=>H(f)===100&&pose(f)===1));
-  ok('revision R620-boss-motion-3',API(c).rev==='R620-boss-motion-3');}
+  ok('revision R620-boss-motion-4',API(c).rev==='R620-boss-motion-4');}
 
 
  /* 불면귀(R760): 걷는 그림↔서 있는 그림 0.12초 버팀 — 원본에서 walking() 만 떼어 가짜 시계로 돌린다 */

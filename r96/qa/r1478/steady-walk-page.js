@@ -7,10 +7,10 @@ const Q=window.__R1478QA={hold:false,done:true,err:null,reason:'',label:'',clip:
 const FX=/r251\/atlas|pixelfx|\/fx[\/-]|effect|vfx|\bring\b|circle|sigil|shadow|aura|blood|flame|r572|r571|dissol|burn|smoke|ink-bleed|r106fx/i;
 const de=drawEnemy;drawEnemy=function(e,...a){const c=ctx,st0=Array.isArray(c?.commands)?c.commands.length:-1;const r=de.call(this,e,...a);
  try{if(st0>=0&&e.__trk){let best=null,ba=0,n=0;for(let i=st0;i<c.commands.length;i++){const k=c.commands[i];if(!k||k.kind!=='image'||!Array.isArray(k.points)||k.points.length<4)continue;const s=String(k.sourcePath||k.image?.src||'');if(FX.test(s))continue;n++;const P=k.points,ar=Math.abs((P[1][0]-P[0][0])*(P[3][1]-P[0][1]));if(ar>ba){ba=ar;best=k;}}
-  if(best){const P=best.points;e.__b={f:P[1][0]<P[0][0]?1:0,src:String(best.sourcePath||best.image?.src||'').replace(/^.*\/site\//,'').replace(/^https?:\/\/[^/]+\//,''),sr:(best.sourceRect||[]).map(Math.round).join(','),t:time,cx:(P[0][0]+P[1][0])/2,fy:Math.max(P[2][1],P[3][1]),h:Math.abs(P[3][1]-P[0][1]),w:Math.abs(P[1][0]-P[0][0]),n};}}}catch(_){}
+  if(best){const P=best.points;e.__b={k:best,f:P[1][0]<P[0][0]?1:0,src:String(best.sourcePath||best.image?.src||'').replace(/^.*\/site\//,'').replace(/^https?:\/\/[^/]+\//,''),sr:(best.sourceRect||[]).map(Math.round).join(','),t:time,cx:(P[0][0]+P[1][0])/2,fy:Math.max(P[2][1],P[3][1]),h:Math.abs(P[3][1]-P[0][1]),w:Math.abs(P[1][0]-P[0][0]),n};}}}catch(_){}
  return r;};
 function sample(){const F=window.__STORYWORLD_ENEMY_FACE_R444__,A=window.__STORYWORLD_AGGRO_CHASE_R390__;Q.hero.push(+time.toFixed(4),+player.x.toFixed(3),+player.y.toFixed(3));
- for(const e of Q.tracked){const b=e.__b&&time-e.__b.t<.2?e.__b:null;let ki=-1,oi=-1,ox=0,oy=0;if(b){const k=b.src+'#'+b.sr;ki=Q.keyIdx.get(k);if(ki===undefined){ki=Q.keys.length;Q.keys.push(k);Q.keyIdx.set(k,ki);}
+ for(const e of Q.tracked){const b=e.__b&&time-e.__b.t<.2?e.__b:null;if(b&&b.k&&Array.isArray(b.k.points)){const P2=b.k.points;b.f=P2[1][0]<P2[0][0]?1:0;}/* R1226 처럼 바깥에서 그린 뒤 고친 좌우까지 읽는다(local-census 와 같게) */let ki=-1,oi=-1,ox=0,oy=0;if(b){const k=b.src+'#'+b.sr;ki=Q.keyIdx.get(k);if(ki===undefined){ki=Q.keys.length;Q.keys.push(k);Q.keyIdx.set(k,ki);}
    let ow='';try{ow=F?.state?.(e)?.owner||'';}catch(_){}oi=Q.own.indexOf(ow);if(oi<0){oi=Q.own.length;Q.own.push(ow);}
    try{const q=project(e.x,e.y);ox=b.cx-q.x;oy=b.fy-q.y;}catch(_){}}
   const a=e.attack,fake=!!(a&&a.storyWorldPose5);let eng=false;try{eng=!!A?.engaged?.(e);}catch(_){}
