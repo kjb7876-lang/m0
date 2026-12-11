@@ -32428,6 +32428,11 @@
       "sha256": "527810b74413aa26262d250b13caa9ad356f22db4a201e2497407f0563cfb5be"
     },
     {
+      "path": "assets/r1464/s16-manuscript-ink-squall/cast/atk_side6.webp",
+      "bytes": 208920,
+      "sha256": "4108af93e75f52e8d8223b8c86b773e5e35440405135c9b0cb5661dd1e0e8a62"
+    },
+    {
       "path": "assets/r1464/s17-seventh-trumpet/cast/atk_side6.webp",
       "bytes": 449512,
       "sha256": "c5804572a396efebe42846e5f577cf45ed7e9ef7d410b6c1e739e458bb90b630"
@@ -78199,8 +78204,8 @@
     },
     {
       "path": "samong-boss-dots-r1464-data.js",
-      "bytes": 9495,
-      "sha256": "8464f9db444d0ebc8596a005930993e41cd1c3e0fc0818e06b43dd858a9a7ce4"
+      "bytes": 9665,
+      "sha256": "8f28515c56de15f443ecf26c25c6b40e33305d03d19064dc7809125ce0b13931"
     },
     {
       "path": "samong-boss-own-r1464.js",
@@ -79058,8 +79063,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 15811,
-  "totalBytes": 2225862503,
+  "fileCount": 15812,
+  "totalBytes": 2226071593,
   "webHTMLSha256": "08b8b24f10c780996814cb0b17b8116ffa2c5a4c1d04b59062a2264f3b18749a",
   "largest": [
     {
