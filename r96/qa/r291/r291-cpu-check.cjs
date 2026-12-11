@@ -120,7 +120,7 @@ for(const opt of [{dedupe:true,michaela:false},{dedupe:false,michaela:false},{de
  ok('story W/E/R buttons show KR291 letters (kbd + aria-label)',/<kbd>'\+KR291\[slot\]\+'<\/kbd>/.test(idx)&&/aria-label',d\[0\]\+' · '\+KR291\[slot\]\)/.test(idx));
  ok('help panel lists the new keys from KR291',/<b>'\+\(window\.__STORYWORLD_KEYS_R291__\?\.werLabel\?\.\(\)\|\|KR291\.wer\)\+'<\/b><span>본편 W \/ E \/ R 전용 기술/.test(idx)&&/<b>'\+KR291\.i\+'<\/b><span>기억 표식/.test(idx));
  ok('static HTML: minimap portal label and title help line use C (legacy restores via keys-r291)',/<div id="miniLabel">포탈 앞에서 C · 이동<\/div>/.test(idx)&&/<span class="r291-i">C<\/span> 상호작용/.test(idx)&&/r291-i/.test(KEYS_SRC));
- ok('samong R115 data hints (E) converted when shown',/say\(z\.solve\.hint\?keyText\(z\.solve\.hint\)/.test(C('samong-zones-r115.js')));
+ ok('samong R115 data hints (E) converted when shown',/say\(z\.solve\.hint\?keyText\(z\.solve\.hint\)/.test(C('samong-zones-r115.js'))||/say\(z\.solve\.hint\?floorHint\(z,b\)/.test(C('samong-zones-r115.js'))&&/function floorHint\(z,b\)\{[^}]*let t=keyText\(h\)/.test(C('samong-zones-r115.js')));// R1479: 안내는 floorHint 안에서 keyText 를 거친다
  const ctx={KR291:{i:'C'}};vm.createContext(ctx);const kt=vm.runInContext("(t=>String(t).replace(/(^|[^A-Za-z0-9])E(?![A-Za-z0-9])/g,'$1'+(typeof KR291!=='undefined'&&KR291?KR291.i:'C')))",ctx);
  ok('keyText: (E)/표식에서 E/E로 → C, EGO untouched',kt('매듭을 끊으세요(E).')==='매듭을 끊으세요(C).'&&kt('둘레의 표식에서 E')==='둘레의 표식에서 C'&&kt('포탑 표식에서 E로 장악')==='포탑 표식에서 C로 장악'&&kt('EGO 각성')==='EGO 각성');
  ok('touch button (#touchUse 상호작용) unchanged — no letter, still calls interact',/<button id="touchUse">상호작용<\/button>/.test(idx));
