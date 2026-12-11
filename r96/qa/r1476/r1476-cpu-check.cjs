@@ -17,15 +17,19 @@ function boot(o={}){
  const hazards=[],effects=[],toasts=[],draws=[],els=[],texts=[];
  const player={x:5,y:5,hp:1e6,invincible:0,name:'p1'},p2={x:5.8,y:5,hp:1e6,invincible:0,name:'p2'};
  const store=Object.assign({},o.store||{});
- const mk=tag=>{const el={tag,style:{},children:[],textContent:'',className:'',appendChild(c){this.children.push(c);c.parentNode=this;return c;},remove(){},setAttribute(k,v){this[k]=v;}};els.push(el);return el;};
+ const warmed=new Map(),bakes=[];
+ const mk=tag=>{const el={tag,style:{},children:[],textContent:'',className:'',appendChild(c){this.children.push(c);c.parentNode=this;return c;},remove(){},setAttribute(k,v){this[k]=v;}};
+  /* R1476c: 칠한 시트 굽기 흉내(o.images 이고 o.noBake 가 아닐 때만 캔버스가 2D 문맥을 준다). 가짜 픽셀 16개로 색 사다리 계산만 지나가게 한다 */
+  if(tag==='canvas'&&o.images&&!o.noBake)el.getContext=()=>({drawImage(src){el.from=src&&src.path;},getImageData:()=>({data:new Uint8ClampedArray(64).fill(120)}),putImageData(id){el.px=Array.from(id.data.slice(0,8));bakes.push(el);}});
+  els.push(el);return el;};
  const document={body:mk('body'),createElement:mk,getElementById:()=>null,querySelector:()=>null};
  const env={};
  const coop=o.coop?{mode:()=>o.coop,livingPlayers:()=>[player,p2].filter(a=>a.hp>0),currentPlayer:()=>env.cur||player,localPlayer:()=>o.coop==='guest'?p2:player,hostPlayer:()=>player,withPlayer:(p,fn)=>{const was=env.cur;env.cur=p;try{return fn();}finally{env.cur=was;}}}:undefined;
  const window={matchMedia:q=>({matches:!!(o.reduce&&/reduce/.test(q))}),__STORYWORLD_COOP_SIM_R62__:coop,fx:(type,x,y,op)=>{if(type==='text')texts.push(op&&op.text);},
-  __STORYWORLD_FX_SPRITES_R106__:{on:()=>true,draw:(nm,F,x,y,w,h,op={})=>{const m=String(env.__sc||'').match(/^r330:hazard:([^:]+):(.*)$/);draws.push({nm,x,y,w,h,alpha:op.alpha,blend:op.blend,squash:op.squash,sc:m?m[1]:String(env.__sc||''),t0:m?+m[2]:null,t:env.__t?.(),frame:env.__frame});}}};
+  __STORYWORLD_FX_SPRITES_R106__:{on:()=>true,warm:(F,names)=>{let st=warmed.get(F);if(!st)warmed.set(F,st=new Set());for(const n of names)st.add(n);},draw:(nm,F,x,y,w,h,op={})=>{const m=String(env.__sc||'').match(/^r330:hazard:([^:]+):(.*)$/);draws.push({nm,x,y,w,h,alpha:op.alpha,blend:op.blend,squash:op.squash,pw:!!(warmed.get(F)&&warmed.get(F).has(nm)),sc:m?m[1]:String(env.__sc||''),t0:m?+m[2]:null,t:env.__t?.(),frame:env.__frame});}}};
  if(o.noGround)window.__STORYWORLD_BOSS_IDENTITY_R1346__={groundSigil:()=>false};
  const room={id:o.zone||'z',enemies:[],difficultyR63:'normal'};
- const ctxObj={scope:(a,f)=>{const was=env.__sc;env.__sc=a.id;try{f();}finally{env.__sc=was;}},globalAlpha:1,filter:'none',drawImage(im,...r){/* o.images: 정식 시트 그리기도 순서대로 적는다(nm '@sheet', 칸 = r[0]/256) */if(o.images){const m=String(env.__sc||'').match(/^r330:hazard:([^:]+):(.*)$/);draws.push({nm:'@sheet',path:im&&im.path,cell:Math.round(r[0]/256),sx:r[0],x:r[4],y:r[5],w:r[6],h:r[7],alpha:this.globalAlpha,sc:m?m[1]:String(env.__sc||''),t0:m?+m[2]:null,t:env.__t?.(),frame:env.__frame});}}};
+ const ctxObj={scope:(a,f)=>{const was=env.__sc;env.__sc=a.id;try{f();}finally{env.__sc=was;}},globalAlpha:1,filter:'none',drawImage(im,...r){/* o.images: 정식 시트 그리기도 순서대로 적는다(nm '@sheet', 칸 = r[0]/256) */if(o.images){const m=String(env.__sc||'').match(/^r330:hazard:([^:]+):(.*)$/);draws.push({nm:'@sheet',path:im&&(im.path||im.__storyworldStaticSource&&im.__storyworldStaticSource.path),paint:im&&im.r1476?{key:im.r1476.key,tone:im.r1476.tone,k:im.r1476.k,lum:im.r1476.lum,stops:im.r1476.stops}:undefined,cell:Math.round(r[0]/256),sx:r[0],sy:r[1],sw:r[2],sh:r[3],blend:this.globalCompositeOperation,x:r[4],y:r[5],w:r[6],h:r[7],alpha:this.globalAlpha,sc:m?m[1]:String(env.__sc||''),t0:m?+m[2]:null,t:env.__t?.(),frame:env.__frame});}}};
  Object.assign(env,{readyImage:o.images?(p=>({image:{path:p,width:6144,height:256}})):undefined,window,document,localStorage:{getItem:k=>k in store?store[k]:null,setItem:(k,v)=>{store[k]=String(v);}},hazards,effects,player,room,started:true,ctx:ctxObj,
   project:(x,y)=>({x:x*32,y:y*16}),actorHeight:()=>60,toast:t=>toasts.push(t),blocked:(x,y)=>!!(o.wall&&o.wall(x,y)),uid:0,
   moveActor:(a,dx,dy)=>{const who=a===player&&env.cur?env.cur:a;who.x+=dx;who.y+=dy;(env.__moves=env.__moves||[]).push({who,dx,dy});},
@@ -40,7 +44,7 @@ function boot(o={}){
   'for(let i=hazards.length-1;i>=0;i--)if(hazards[i].age>=hazards[i].life)hazards.splice(i,1);};Math.random=arguments[arguments.length-1];';
  env.__actors=()=>o.coop?[player,p2]:[player];
  const g=new Function(...Object.keys(env),prelude+src+';return {setT:v=>{time=v;},T:()=>time,tick:()=>tick(),drawFx:()=>drawEffect({type:"r330-fx"}),drawHaz:h=>drawHazard(h),shake:()=>shake,keys:()=>keys,setKeys:v=>{keys=v;},joy:()=>joystickVector,setJoy:v=>{joystickVector=v;},route:()=>route,setRoute:v=>{route=v;},walk:v=>{__walk=v;},reset:()=>{__reset=true;},move:(a,dx,dy)=>moveActor(a,dx,dy),hurt:(d,s)=>hurt(d,s)};')(...Object.values(env),rnd);
- env.__t=()=>g.T();return {g,D:window.__STORYWORLD_DISASTER_R330__,W:window,hazards,effects,toasts,draws,els,texts,player,p2,room,env,store};
+ env.__t=()=>g.T();return {g,D:window.__STORYWORLD_DISASTER_R330__,W:window,hazards,effects,toasts,draws,els,texts,player,p2,room,env,store,warmed,bakes};
 }
 const BOSS=(id,name,extra)=>({id,name,boss:true,hp:100,maxHp:100,x:9,y:5,damage:20,spawnState:'active',r330Next:1e9,...(extra||{})});
 // 한 번 시전하고 secs 초 돌린다. hold=true 면 영웅을 (5,5)에 세워 둔다(맞는 쪽), step(b,t) 로 영웅을 움직일 수 있다.
@@ -50,7 +54,7 @@ function castRun(kind,secs=9,opt={}){const b=boot(opt.boot||{noGround:true});con
  return {b,e,all,dmg:all.filter(h=>!h.zone),zones:all.filter(h=>h.zone),maxDim,maxShake,maxFrame,banner:b.els.filter(x=>/재해/.test(x.textContent||'')).map(x=>x.textContent),ins:b.D.inspect()};}
 // ① 종류 22가지(R1476b: 유성우 추가) + 한국어 이름 + 테마 표
 {const {D}=boot();ok(D.KINDS.length===22&&NEW.every(k=>D.KINDS.includes(k))&&D.KINDS.includes('meteor'),'재해 종류 13→22(테마 8종 + 유성우)',D.KINDS);ok(NEW.every(k=>/[가-힣]/.test(D.NAME[k]||'')),'새 재해 한국어 이름',NEW.map(k=>D.NAME[k]));
- ok(D.revision==='R330-disaster-7','개정 번호 올림',D.revision);
+ ok(D.revision==='R330-disaster-8','개정 번호 올림',D.revision);
  const T=D.THEMES;ok(T&&['ward','mind','time','machine','cult'].every(k=>T[k]&&T[k].kinds.length>=1&&/[가-힣]/.test(T[k].name))&&T.nature.kinds.length===14,'테마 6개(천재지변 14종 + 병동·정신·시간·기계·저주)',T&&Object.fromEntries(Object.entries(T).map(([k,v])=>[k,v.kinds.length])));
  ok(ASKED.every(k=>['ward','mind'].some(th=>T[th].kinds.includes(k))),'사용자가 말한 다섯(오물·전염병·혼란·환각·심신불안)이 모두 재해로 들어감');
  ok(new Set(Object.values(T).flatMap(v=>v.kinds)).size===22&&Object.values(T).flatMap(v=>v.kinds).length===22,'모든 재해가 테마 하나에만 속함');
@@ -296,4 +300,26 @@ const BYT=(arr,t)=>arr.filter(h=>h.type===t);let magmaDmg=0;
  for(const f of['boss-identity-r1346.js','boss-unique-r1358.js','boss-skill-mix-r1465.js','disaster-r330.js'])vm.runInContext(read('client-source/'+f),sb);const D=sb.window.__STORYWORLD_DISASTER_R330__;const rows=[];for(const z of pd.assetMap.zones||[])for(const a of z.actors||[])if(a.boss||a.midboss){sb.room={id:z.id,enemies:[]};const e={id:a.id,nativeId:a.id,name:a.name,boss:!!a.boss,midboss:!a.boss,hp:1,maxHp:1,x:0,y:0};rows.push({zone:z.id,name:a.name,own:D.kindOf(e),sec:D.secondOf(e)});}
  const vol=rows.filter(r=>r.own==='volcano');console.log('화산 폭발을 쓰는 보스: '+vol.map(r=>r.zone+' '+r.name).join(' · '));ok(vol.length>=5&&vol.every(r=>r.sec==='quake'),'실제 명단: 화산 폭발 보스 '+vol.length+'명 모두 짝이 지진 균열(→ 유성우와 번갈아 씀)',vol);
  ok(!rows.some(r=>r.own==='meteor'),'실제 명단: 유성우를 "자기 재해"로 가진 보스는 없음(화산 보스의 번갈이로만 나옴)');ok(!rows.some(r=>/^ep1b06b?$/.test(r.zone)&&(r.own==='volcano'||r.sec==='volcano'||r.own==='meteor')),'맘몬 지역 보스는 화산 폭발·유성우와 무관(예전 그대로)');}
+// ⑮ R1476c 칠한 시트 판(12-11 두 번째 심사에서 기준 미달인 다섯 재해): 게임에 있는 칠한 그림(R108 EDEN·R1300 모래 기둥)을 재해 색으로 물들여 쓴다.
+//    재해 문양이 뜨는 1초 동안 미리 굽고(틱마다 1장 이하) R106 색 조각도 미리 만든다. 굽지 못하면 예전 R106 합성으로 그린다. 판정·시간은 그대로.
+{const WANT={filth:['gush|sludge','swirl|stench'],plague:['cloud|pus'],confuse:['swirl|daze','nova|daze'],timeslip:['dome|brassy','nova|brassy'],brand:['beam|hexred','hit|hexred']};
+ const LIM={gush:[6,12],swirl:[4,15],cloud:[4,16],beam:[4,16],nova:[4,16],hit:[4,15],dome:[4,16]};const cellOf=d=>d.sy/d.sh*LIM[d.paint.key][0]+d.sx/d.sw;
+ const r106=r=>r.b.draws.filter(d=>d.nm!=='@sheet'&&d.sc!=='sigil');
+ for(const k of Object.keys(WANT)){const r=castRun(k,9,{boot:{noGround:true,images:true}});const pd=r.b.draws.filter(d=>d.nm==='@sheet'&&d.paint),keys=new Set(pd.map(d=>d.paint.key+'|'+d.paint.tone));
+  ok(pd.length>=20&&WANT[k].every(x=>keys.has(x))&&[...keys].every(x=>WANT[k].includes(x)),k+': 칠한 시트로 그림('+WANT[k].join(', ')+')',{n:pd.length,keys:[...keys]});
+  ok(r.ins.stats.errors===0,k+': 칠한 판 시전·그리기 오류 0',r.ins.lastError);
+  ok(pd.every(d=>String(d.path).startsWith('r1476:hazard:'+d.paint.tone+':assets/')),k+': 구운 그림 경로에 재해 표시(hazard) — 투명도 규칙 R1369 가 위험 범위로 본다',pd[0]&&pd[0].path);
+  ok(pd.every(d=>{const c=d.sx/d.sw,rw=d.sy/d.sh,L=LIM[d.paint.key];return Number.isInteger(c)&&Number.isInteger(rw)&&c>=0&&c<L[0]&&rw*L[0]+c<L[1]&&d.w>1&&d.h>1&&d.alpha>0&&d.alpha<=1;}),k+': 칸 번호가 시트 안, 크기·불투명도 정상');
+  for(const fk of FXK[k])if(MINWARN[fk]){const wd=pd.filter(d=>d.sc===fk&&d.t-d.t0<MINWARN[fk]-.02);ok(wd.every(d=>d.paint.key!=='nova'),k+': '+fk+' 예고 동안 칠한 바닥 고리 없음',[...new Set(wd.map(d=>d.paint.key))]);}
+  if(k==='timeslip')ok(pd.filter(d=>d.paint.key==='dome').length>=20&&pd.filter(d=>d.paint.key==='dome').every(d=>cellOf(d)>=4),'timeslip: 지붕 그림의 앞 4칸(바닥 고리)은 쓰지 않음');
+  if(k==='filth'){const col=pd.filter(d=>d.paint.key==='gush');ok(Math.max(...col.map(d=>d.h))>=60*2.8&&col.every(d=>d.h<=60*3.7),'filth: 오물 기둥이 영웅 키의 2.8~3.7배까지 솟음',Math.max(...col.map(d=>d.h)));}
+  {const b=boot({noGround:true,images:true});const e=BOSS('b-prep-'+k,'시험 보스');b.room.enemies.push(e);b.g.setT(10);b.g.tick();b.D.cast(e,k);let maxPer=0;for(let t=10+DT;t<10.95;t+=DT){const n0=b.bakes.length;b.g.setT(t);b.g.tick();maxPer=Math.max(maxPer,b.bakes.length-n0);}
+   const pi=b.D.inspect().paint;ok(WANT[k].every(x=>pi.baked.includes(x))&&maxPer===1&&pi.queue===0&&pi.failed.length===0,k+': 문양이 뜨는 1초 안에 굽기 끝(틱마다 1장)',{...pi,maxPer});
+   ok(b.bakes.length===WANT[k].length&&b.bakes.every(c=>c.__storyworldStaticSource&&/^r1476:hazard:/.test(c.__storyworldStaticSource.path)&&c.px&&c.px[0]!==120)&&new Set(b.bakes.map(c=>c.__storyworldStaticSource.path)).size===b.bakes.length,k+': 구운 캔버스마다 고정 그림 표시(경로 겹침 없음)·색 물들임 적용',b.bakes.map(c=>c.__storyworldStaticSource&&c.__storyworldStaticSource.path));}
+  {const sd=r106(r);ok(sd.length>20&&sd.every(d=>d.pw),k+': 칠한 판이 쓰는 색 조각을 시작 때 미리 준비',[...new Set(sd.filter(d=>!d.pw).map(d=>d.sc+':'+d.nm))]);}
+  for(const[nm,bo]of[['굽기 불가',{noGround:true,images:true,noBake:true}],['그림 없음',{noGround:true}]]){const r2=castRun(k,9,{boot:bo}),sd=r106(r2);
+   ok(r2.b.draws.every(d=>!d.paint)&&r2.ins.stats.errors===0&&FXK[k].every(fk=>r2.b.draws.filter(d=>d.sc===fk).length>=20)&&sd.every(d=>d.pw),k+': '+nm+'이면 예전 R106 합성으로 그림(오류 0, 색 조각 미리 준비)',{err:r2.ins.lastError,miss:[...new Set(sd.filter(d=>!d.pw).map(d=>d.sc+':'+d.nm))]});}}
+ for(const k of['mirage','dread','overload']){const r=castRun(k,9,{boot:{noGround:true,images:true}}),sd=r106(r);ok(r.b.draws.every(d=>!d.paint)&&r.b.bakes.length===0,k+': 심사를 통과한 재해는 그림 그대로(칠한 판 안 씀)');ok(sd.length>20&&sd.every(d=>d.pw),k+': 색 조각을 시작 때 미리 준비',[...new Set(sd.filter(d=>!d.pw).map(d=>d.sc+':'+d.nm))]);}
+ {/* 한동안 안 쓰면 구운 그림을 놓아 준다(다시 쓰면 다시 굽는다) */const b=boot({noGround:true,images:true});const e=BOSS('b-sweep','시험 보스');b.room.enemies.push(e);b.g.setT(10);b.g.tick();b.D.cast(e,'confuse');for(let t=10;t<=20;t+=DT){b.g.setT(t);b.g.tick();b.g.drawFx();}const had=b.D.inspect().paint.baked.length;for(let t=20;t<=90;t+=.5){b.g.setT(t);b.g.tick();}
+  ok(had===2&&b.D.inspect().paint.baked.length===0&&b.D.inspect().fx===0,'한동안(45초) 안 쓴 구운 그림은 놓아 줌',{had,now:b.D.inspect().paint});}}
 console.log(bad?('FAIL '+bad+' / PASS '+n):('ALL PASS '+n));process.exit(bad?1:0);
