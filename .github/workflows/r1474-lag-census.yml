@@ -86,4 +86,4 @@ jobs:
           python -m http.server 4396 --bind 127.0.0.1 --directory r96/hospital-three-pc > /tmp/r1474-http.log 2>&1 &
           sleep 2
           set -o pipefail
-          for f in r96/qa/r1474/*-browser.mjs; do node "$f" 2>&1 | tee -a /tmp/r1474-browser.txt; done
+          for f in r96/qa/r1474/*-browser.mjs; do node "$f" 2>&1 | tee -a /tmp/r1474-browser.txt; MOBILE=1 node "$f" 2>&1 | tee -a /tmp/r1474-browser.txt; done
