@@ -62,7 +62,8 @@ function castRun(kind,secs=9,opt={}){const b=boot(opt.boot||{noGround:true});con
  return {b,e,all,dmg:all.filter(h=>!h.zone),zones:all.filter(h=>h.zone),maxDim,maxShake,maxFrame,banner:b.els.filter(x=>/재해/.test(x.textContent||'')).map(x=>x.textContent),ins:b.D.inspect()};}
 // ① 종류 22가지(R1476b: 유성우 추가) + 한국어 이름 + 테마 표
 {const {D}=boot();ok(D.KINDS.length===22&&NEW.every(k=>D.KINDS.includes(k))&&D.KINDS.includes('meteor'),'재해 종류 13→22(테마 8종 + 유성우)',D.KINDS);ok(NEW.every(k=>/[가-힣]/.test(D.NAME[k]||'')),'새 재해 한국어 이름',NEW.map(k=>D.NAME[k]));
- ok(D.revision==='R330-disaster-10','개정 번호 올림',D.revision);
+ ok(D.revision==='R330-disaster-11','개정 번호 올림',D.revision);
+/* R1476g 3차 재심사 반영(정적) */ok(/t0:t2\+dl/.test(src)&&/dl=w\+i\*\.15/.test(src),'낙인: 사슬 낙인 네 개는 0.15초씩 차례로');ok(/stFx\(SX,k,q,h\*1\.4,t,a\)/.test(src),'상태 표식 1.4배');ok(/case'meteor':\{VB=HB;/.test(src)&&/VB=null;break;\}/.test(src),'유성우: 칠한 불덩이는 영웅 몸 가리개 적용');ok(!/hot\?P\.gore/.test(src.slice(src.indexOf('function brandMark('),src.indexOf('function draw2('))),'낙인: 달군 낙인에 주황(gore) 없음');
  const T=D.THEMES;ok(T&&['ward','mind','time','machine','cult'].every(k=>T[k]&&T[k].kinds.length>=1&&/[가-힣]/.test(T[k].name))&&T.nature.kinds.length===14,'테마 6개(천재지변 14종 + 병동·정신·시간·기계·저주)',T&&Object.fromEntries(Object.entries(T).map(([k,v])=>[k,v.kinds.length])));
  ok(ASKED.every(k=>['ward','mind'].some(th=>T[th].kinds.includes(k))),'사용자가 말한 다섯(오물·전염병·혼란·환각·심신불안)이 모두 재해로 들어감');
  ok(new Set(Object.values(T).flatMap(v=>v.kinds)).size===22&&Object.values(T).flatMap(v=>v.kinds).length===22,'모든 재해가 테마 하나에만 속함');
@@ -223,11 +224,11 @@ function rotate(o,boss,secs=150){const b=boot(o);const e=BOSS(boss.id,boss.name,
 //   유성우(meteor) = 예전 화산 폭발 그대로(불덩이 6개가 하늘에서 떨어짐). 화산 폭발(volcano) = 새로: 영웅 자리 땅에서 마그마 산이 1.5초 솟고 → 분화구가 용암 덩이를 세 번(4+3+3) 내뿜고 → 둘레에 용암이 고인다.
 {const b=boot();ok(b.D.NAME.volcano==='화산 폭발'&&b.D.NAME.meteor==='유성우','이름: volcano=화산 폭발, meteor=유성우',[b.D.NAME.volcano,b.D.NAME.meteor]);
  ok(b.D.THEMES.nature.kinds.includes('meteor')&&b.D.THEMES.nature.kinds.includes('volcano'),'유성우·화산 폭발 둘 다 천재지변 테마');
- ok(/\bmeteor\(e,t,D\)\{for\(let i=0;i<6;i\+\+\)/.test(src)&&/\bvolcano\(e,t,D\)\{const tg=TGT/.test(src),'코드: 예전 화산 몸통은 meteor 로, volcano 는 새 몸통');}
+ ok(/\bmeteor\(e,t,D\)\{for\(let i=0;i<8;i\+\+\)/.test(src)&&/\bvolcano\(e,t,D\)\{const tg=TGT/.test(src),'코드: 예전 화산 몸통은 meteor 로, volcano 는 새 몸통');}
 const BYT=(arr,t)=>arr.filter(h=>h.type===t);let magmaDmg=0;
-{const r=castRun('meteor',9);const m=BYT(r.dmg,'r330-magma');ok(m.length===6&&m.every(h=>Math.abs(h.warning-.95)<1e-9&&Math.abs(h.radius-.95)<1e-9),'유성우: 예전 화산 그대로 — 불덩이 6개, 예고 0.95초, 반경 0.95',m.map(h=>[h.warning,h.radius]));magmaDmg=m[0]?m[0].damage:0;
+{const r=castRun('meteor',9);const m=BYT(r.dmg,'r330-magma');ok(m.length===8&&m.every(h=>Math.abs(h.warning-.95)<1e-9&&Math.abs(h.radius-.95)<1e-9),'유성우: 불덩이 8개(R1476g 심사: 6개는 유성우로 안 읽힘), 예고 0.95초, 반경 0.95',m.map(h=>[h.warning,h.radius]));magmaDmg=m[0]?m[0].damage:0;
  ok(Math.hypot(m[0].x-5,m[0].y-5)<.01&&m.slice(1).every(h=>Math.hypot(h.x-5,h.y-5)<=3.2001),'유성우: 첫 불덩이는 영웅 자리, 나머지는 3.2칸 안',m.map(h=>[+h.x.toFixed(2),+h.y.toFixed(2)]));
- ok(BYT(r.zones,'r330-zone-burn').length===6,'유성우: 떨어진 자리 6곳에 불길(화상)이 남음',r.zones.length);ok(r.dmg.every(h=>h.type==='r330-magma'),'유성우: 새 화산의 위험지대(분화·용암 덩이)는 섞이지 않음',[...new Set(r.dmg.map(h=>h.type))]);
+ ok(BYT(r.zones,'r330-zone-burn').length===8,'유성우: 떨어진 자리 8곳에 불길(화상)이 남음',r.zones.length);ok(r.dmg.every(h=>h.type==='r330-magma'),'유성우: 새 화산의 위험지대(분화·용암 덩이)는 섞이지 않음',[...new Set(r.dmg.map(h=>h.type))]);
  const ds=r.b.draws.filter(d=>d.sc==='meteor');ok(ds.length>=100&&!r.b.draws.some(d=>d.sc==='volcano'||d.sc==='lavabomb'),'유성우: 예전 그림(떨어지는 불덩이) 그대로, 산 그림 없음',ds.length);
  ok(r.banner.some(x=>/유성우/.test(x))&&!r.banner.some(x=>/화산/.test(x)),'유성우: 큰 글자·알림에 "유성우"',r.banner);ok(r.b.toasts.some(x=>/유성우/.test(x)),'유성우: 알림 글자',r.b.toasts);ok(r.ins.stats.errors===0,'유성우: 오류 0',r.ins.lastError);}
 {const r=castRun('volcano',10);const er=BYT(r.dmg,'r330-erupt'),lv=BYT(r.dmg,'r330-lava');
