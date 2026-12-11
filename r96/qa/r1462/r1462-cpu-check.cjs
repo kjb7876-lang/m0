@@ -315,6 +315,42 @@ const SN=[['SN-02','u202','u202-mid','의목사 B 악성 사념체','구원의 �
   // 구역마다 제 사념체만(다른 사몽 구역엔 안 섞임)
   vm.runInContext(`SMS.kills=40;room=sroom('sz115-S03-1','survival');`,W13);T(4);ok(SNS().length===0,'⑬ 사념체 없는 구역(S03-1)에 나옴');
  }}
+// ⑭ SN-23·24(Dots 12-11 03:1xZ, 마지막 2종): SN-23 해온(S06-9 고가도로, 처치 66 전투 → 처치 33에 등장, 귀환로 신호 = 관제 화면 조각 세 자리 rain3),
+//  SN-24 미카엘라 '남의 밤의 성녀'(M-2 남의 밤의 방들 = 미로 → 끝의 문 10칸 안에 등장·문 걷음, 끝나지 않는 돌봄 기록 = 기록철 종이가 감싸 묶음 → 맞으면 잠깐 느려짐).
+{const W14=world();
+ if(W14){vm.runInContext(`var SMS={kills:0,zoneDone:[],serial:0},ZONES={'sz115-S06-9':{id:'sz115-S06-9',kind:'combat',goal:{kills:66,clues:true}},'sz115-M-2':{id:'sz115-M-2',kind:'maze',goal:{reach:true}}};
+  function attackPower(){return 70;}
+  window.__STORYWORLD_SAMONG_R103__={episodes:{'S-06':{mobs:[['cult02','m1']]},'M':{mobs:[['cult02','m1']]}},state:()=>SMS,spawnMob:(row,at,o)=>{const e={id:'sm103:'+room.samongR103.key+':'+(o&&o.tag||'m')+':'+(++SMS.serial),nativeId:row[1],name:o&&o.name||row[1],x:at.x,y:at.y,hp:100,maxHp:100,damage:10,speed:1.6,cd:1,spawnState:'active',state:'idle',boss:!!(o&&o.boss),midboss:false,path:'assets/x/'+row[1]+'.webp',tags:['a']};room.enemies.push(e);return e;}};
+  window.__STORYWORLD_SAMONG_ZONES_R115__={zone:id=>ZONES[id]||null};
+  function sroom(zone,kind,ep){return {id:'ep1b08',enemies:[],props:[{samongR103:'save',x:1,y:1}],exploration:{samongR103:{exit:{x:30,y:8},entry:{x:2,y:8}}},samongR103:{ep,stage:kind,zone,key:zone}};}
+  var blocked=()=>false;`,W14);
+  const T=(n)=>vm.runInContext(`for(let i=0;i<${n};i++)tick(.05)`,W14);const SNS=()=>vm.runInContext(`room.enemies.filter(e=>/악성 사념체/.test(e.name||''))`,W14);
+  const A=W14.__STORYWORLD_THOUGHTFORM_R1462__,tb=A.table();
+  const ROWS=[['SN-23','sz115-S06-9','kills','해온 악성 사념체','귀환로 신호','rain3',0],['SN-24','sz115-M-2','exit','미카엘라 악성 사념체','끝나지 않는 돌봄 기록','one',1]];
+  for(const [sn,z,kind,name,skill,lay,slow] of ROWS){const row=tb.find(t=>t.sn===sn);ok(row&&row.zone===z&&row.samong===kind&&row.name===name&&row.skill===skill,'⑭ 표 '+sn+' '+JSON.stringify(row));
+   const k=A.skill(sn)||{};ok(k.name===skill&&k.layout===lay&&k.n===8&&k.anchor>300&&k.anchor<=512&&k.radius>=1&&k.size>=5&&k.cd>=6&&k.impact>=2&&k.impact<=6&&(!!k.slow)===!!slow,'⑭ '+sn+' 스킬 값 '+JSON.stringify(k));
+   const d='sn'+sn.slice(3),D=(W14.__STORYWORLD_MOB_DIR_ART_R1377_DATA__.enemies[row?row.nid:'?'])||{sheets:{}};
+   for(const s of ['idle_side','walk_side','walk_up','walk_down','atk_side','atk_up','atk_down','hit_side','death_side','skill_cast_side'])ok(D.sheets[s]&&D.sheets[s].path.startsWith('assets/r1462/'+d+'/')&&D.sheets[s].feet.length===D.sheets[s].n&&D.sheets[s].feet.every(v=>v>300&&v<512),'⑭ '+sn+' 시트 '+s);
+   for(const f of ['idle_side4','walk_side6','walk_up4','walk_down4','atk_side6','atk_up6','atk_down6','hit_side3','death_side6','skill_cast_side8','skill_fx8','body'])ok(fs.existsSync(path.join(R,'runtime-text/assets/r1462/'+d+'/'+f+'.webp')),'⑭ 자산 없음 '+d+'/'+f);}
+  const castOnce=(e,sn,slow)=>{vm.runInContext('player.heroSlowUntil150=0;player.storyStatus150=null;',W14);W14.hurts.length=0;W14.player.x=e.x+2.5;W14.player.y=e.y;A.cast(e);
+   for(let i=0;i<60;i++){const c=A.inspect().spots||[];if(c.length){W14.player.x=c[0][0];W14.player.y=c[0][1];}vm.runInContext('tick(.05)',W14);}
+   ok(W14.hurts.filter(h=>h[1]==='r1462-thoughtform').length===1,'⑭ '+sn+' 한 시전 한 번 맞음 '+JSON.stringify(W14.hurts));
+   const sl=vm.runInContext('({u:player.heroSlowUntil150||0,st:player.storyStatus150})',W14);ok(slow?(sl.u>0&&sl.st&&sl.st.key==='slow'&&sl.st.label==='끝나지 않는 돌봄 기록'):!(sl.u>0),'⑭ '+sn+' 느려짐 '+(slow?'있어야':'없어야')+' '+JSON.stringify(sl));};
+  // SN-23: 처치 절반
+  vm.runInContext(`SMS.kills=32;room=sroom('sz115-S06-9','survival','S-06');player.x=10;player.y=10;`,W14);T(4);ok(SNS().length===0,'⑭ SN-23 처치 절반 전에 나옴');
+  vm.runInContext(`SMS.kills=33;`,W14);T(4);{const a=SNS();ok(a.length===1,'⑭ SN-23 처치 절반에 1명 아님: '+a.length);const e=a[0]||{};
+   ok(e.name==='해온 악성 사념체'&&e.nativeId==='r1462-sn23'&&e.midboss===true&&!e.boss&&e.samongBossR170===true&&e.spawnState==='active'&&e.maxHp===70*60&&e.path==='assets/r1462/sn23/body.webp','⑭ SN-23 필드 '+JSON.stringify({n:e.name,id:e.nativeId,g:e.samongBossR170,hp:e.maxHp,p:e.path}));
+   if(e.id)castOnce(e,'SN-23',0);vm.runInContext(`{const t=room.enemies.find(e=>e.nativeId==='r1462-sn23');if(t)t.hp=0;}`,W14);T(3);}
+  vm.runInContext(`room=sroom('sz115-S06-9','survival','S-06');SMS.kills=50;`,W14);T(4);ok(SNS().length===0,'⑭ 쓰러뜨린 SN-23 다시 나옴');
+  // SN-24: 미로 끝의 문
+  vm.runInContext(`room=sroom('sz115-M-2','maze','M');player.x=5;player.y=8;`,W14);T(4);ok(SNS().length===0,'⑭ SN-24 문에서 먼데 나옴');
+  vm.runInContext(`room.props.push({samongR103:'portal',x:30,y:8});player.x=22;`,W14);T(4);{const b=SNS();ok(b.length===1,'⑭ SN-24 문 10칸 안에서 1명 아님: '+b.length);const e=b[0]||{};
+   ok(e.name==='미카엘라 악성 사념체'&&e.x>22&&e.x<30&&e.samongBossR170===true&&e.spawnState==='active','⑭ SN-24 이름·자리 '+JSON.stringify({n:e.name,x:e.x}));
+   ok(!vm.runInContext(`room.props.some(p=>p.samongR103==='portal')`,W14),'⑭ SN-24 살아 있는데 문이 열려 있음');
+   if(e.id)castOnce(e,'SN-24',1);vm.runInContext(`{const t=room.enemies.find(e=>e.nativeId==='r1462-sn24');if(t)t.hp=0;}`,W14);T(3);
+   ok(vm.runInContext(`room.props.filter(p=>p.samongR103==='portal').length`,W14)===1,'⑭ SN-24 쓰러뜨린 뒤 문 돌려놓음');}
+  ok(A.table().length===24,'⑭ 사념체 표 24명 '+A.table().length);
+ }}
 // ④ 연결
 for(const f of ['idle_side4','walk_side6','walk_up4','walk_down4','atk_side6','atk_up6','atk_down6','hit_side3','death_side6','skill_cast_side8','skill_fx8','body'])
  ok(fs.existsSync(path.join(R,'runtime-text/assets/r1462/sn01/'+f+'.webp')),'④ 자산 없음 sn01/'+f);

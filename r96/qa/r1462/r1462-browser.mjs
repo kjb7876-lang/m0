@@ -158,5 +158,25 @@ try{
   await p.evaluate(sn=>{const e=room.enemies.find(e=>e.nativeId==='r1462-sn'+sn);if(e)e.hp=0;},sn);await ticks(20);
   const d=await p.evaluate(()=>window.__STORYWORLD_THOUGHTFORM_R1462__.defeated());ok(d['SAMONG:'+z]===1,'⑬ SN-'+sn+' 쓰러짐 기억 '+JSON.stringify(d).slice(0,200));}
  for(const sn of ['18','19','20','21','22']){const bad=await p.evaluate(async sn=>{const out=[];for(const f of ['idle_side4','walk_side6','walk_up4','walk_down4','atk_side6','atk_up6','atk_down6','hit_side3','death_side6','skill_cast_side8','skill_fx8','body']){const r=await fetch('assets/r1462/sn'+sn+'/'+f+'.webp');if(!r.ok)out.push(f+':'+r.status);}return out;},sn);ok(bad.length===0,'⑬ SN-'+sn+' 자산 읽기 '+bad.join(','));}
+ // ⑭ SN-23 해온(S06-9 처치 66 → 처치 절반) · SN-24 미카엘라(M-2 미로 → 끝의 문 가까이, 문 걷음, 맞으면 느려짐)
+ {const sn='23',z='sz115-S06-9';await goZ(z);await ticks(20);
+  const a=await p.evaluate(z=>({zone:room.samongR103?.zone,sn:room.enemies.some(e=>e.nativeId==='r1462-sn23'),goal:window.__STORYWORLD_SAMONG_ZONES_R115__.zone(z)?.goal}),z);
+  ok(a.zone===z&&!a.sn&&a.goal&&a.goal.kills>0,'⑭ '+z+' 들어선 뒤 SN-23 없음·처치 목표 '+JSON.stringify(a));
+  await p.evaluate(z=>{const g=window.__STORYWORLD_SAMONG_ZONES_R115__.zone(z).goal.kills||66;window.__STORYWORLD_SAMONG_R103__.test.setKills(Math.ceil(g/2));},z);await ticks(20);
+  const g=await p.evaluate(z=>{const e=room.enemies.find(e=>e.nativeId==='r1462-sn23');if(e)window.__STORYWORLD_SAMONG_R103__.test.setKills(999);const Z=window.__STORYWORLD_SAMONG_ZONES_R115__;return e?{name:e.name,st:e.spawnState,gate:!!e.samongBossR170,hp:e.maxHp,done:Z.done(room,Z.zone(z))}:null;},z);
+  ok(g&&g.name==='해온 악성 사념체'&&g.st==='active'&&g.gate&&g.hp>0&&g.hp<1e8&&!g.done,'⑭ 처치 절반에 SN-23 깨어 등장·문 잠김 '+JSON.stringify(g));
+  if(g){const I=await castCheck(sn,'⑭');ok(I.hits>I.h0&&I.hpShown===g.hp,'⑭ SN-23 맞음·찍을 때 실제 체력 '+JSON.stringify({hits:I.hits,hp:I.hpShown}));
+   await p.evaluate(()=>{const e=room.enemies.find(e=>e.nativeId==='r1462-sn23');if(e)e.hp=0;});await ticks(20);
+   const d=await p.evaluate(()=>window.__STORYWORLD_THOUGHTFORM_R1462__.defeated());ok(d['SAMONG:'+z]===1,'⑭ SN-23 쓰러짐 기억');}}
+ {const z='sz115-M-2';await goZ(z);await ticks(20);
+  const L=await p.evaluate(z=>{const X=room.exploration.samongR103?.exit;return {kind:window.__STORYWORLD_SAMONG_ZONES_R115__.zone(z)?.kind,X:!!X,sn:room.enemies.some(e=>e.nativeId==='r1462-sn24'),d:X?Math.hypot(player.x-X.x,player.y-X.y):null};},z);
+  ok(L.kind==='maze'&&L.X&&!L.sn,'⑭ M-2 미로 입구에선 SN-24 없음 '+JSON.stringify(L));
+  await p.evaluate(()=>{const X=room.exploration.samongR103.exit;const n=room.exploration.floorCells.map(([x,y])=>({x:x+.5,y:y+.5})).filter(q=>{const d=Math.hypot(q.x-X.x,q.y-X.y);return d>6&&d<9;}).sort((a,b)=>Math.hypot(a.x-X.x,a.y-X.y)-Math.hypot(b.x-X.x,b.y-X.y))[0];player.x=n.x;player.y=n.y;});await ticks(20);
+  const g=await p.evaluate(()=>{const e=room.enemies.find(e=>e.nativeId==='r1462-sn24');return e?{name:e.name,st:e.spawnState,hp:e.maxHp,portal:room.props.filter(p=>p.samongR103==='portal').length,onFloor:!blocked(e.x,e.y,.45,room)}:null;});
+  ok(g&&g.name==='미카엘라 악성 사념체'&&g.st==='active'&&g.portal===0&&g.onFloor,'⑭ 끝의 문 가까이에 SN-24 등장·문 걷힘 '+JSON.stringify(g));
+  if(g){const I=await castCheck('24','⑭');ok(I.hits>I.h0&&I.slow&&I.hpShown===g.hp,'⑭ SN-24 맞음·느려짐·실제 체력 '+JSON.stringify({hits:I.hits,slow:I.slow,hp:I.hpShown}));
+   await p.evaluate(()=>{const e=room.enemies.find(e=>e.nativeId==='r1462-sn24');if(e)e.hp=0;});await ticks(20);
+   const e=await p.evaluate(()=>room.props.filter(p=>p.samongR103==='portal').length);ok(e===1,'⑭ SN-24 쓰러진 뒤 문 돌려놓음 '+e);}}
+ for(const sn of ['23','24']){const bad=await p.evaluate(async sn=>{const out=[];for(const f of ['idle_side4','walk_side6','walk_up4','walk_down4','atk_side6','atk_up6','atk_down6','hit_side3','death_side6','skill_cast_side8','skill_fx8','body']){const r=await fetch('assets/r1462/sn'+sn+'/'+f+'.webp');if(!r.ok)out.push(f+':'+r.status);}return out;},sn);ok(bad.length===0,'⑭ SN-'+sn+' 자산 읽기 '+bad.join(','));}
 }catch(e){fail++;console.log('FAIL error',String(e).slice(0,300));try{await p.screenshot({path:out+'/r1462-error.png'});}catch(_){}}
 console.log(`R1462 browser ${pass}/${pass+fail}`);await b.close();process.exit(fail?1:0);

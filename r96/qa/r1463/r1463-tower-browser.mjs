@@ -9,12 +9,12 @@ const waitGame=s=>p.evaluate(()=>time).then(t0=>p.waitForFunction(([t0,s])=>{for
 const ticks=n=>p.evaluate(n=>{for(let i=0;i<n;i++){tick(.05);for(let j=0;j<40&&storyScene;j++)advanceScene();if(modal)closePanel(true);}},n);
 const kill=f=>p.evaluate(src=>{const pick=new Function('e','return ('+src+')(e)');for(let k=0;k<20;k++){const rows=room.enemies.filter(e=>e.hp>0&&!e.deadRecorded&&pick(e));if(!rows.length)break;for(const e of rows){e.hp=0;e.spawnState='active';killEnemy(e);}for(let i=0;i<30;i++)tick(.05);}},String(f));
 const goZ=async id=>{await p.evaluate(async id=>{await window.__STORYWORLD_SAMONG_R103__.goZone(id);},id);await p.waitForFunction(id=>!loading&&room.samongR103?.zone===id,id,{timeout:150000});await skip(p);await p.evaluate(()=>{guide=false;player.hp=player.maxHp=1e9;player.invincible=99999;});};
-const TS=[['TS-01','r1463-ts01','류찬 악성 사념체','sz115-S04-2','ts01'],['TS-02','r1463-ts02','지연 악성 사념체','sz115-S04-3','ts02']];
+const TS=[['TS-01','r1463-ts01','류찬 악성 사념체','sz115-S04-2','ts01'],['TS-02','r1463-ts02','지연 악성 사념체','sz115-S04-3','ts02'],['TS-03','r1463-ts03','경비원 악성 사념체','sz115-S04-4','ts03']];
 try{
  await p.evaluate(()=>{guide=false;});
  await p.evaluate(()=>window.__STORYWORLD_CHEAT777__.goSamong(4,'survival',{force:true}));await p.waitForFunction(()=>!loading&&layer==='DREAM',null,{timeout:150000});await skip(p);
  const T=await p.evaluate(()=>window.__STORYWORLD_THOUGHTFORM_TOWER_R1463__&&{ready:window.__STORYWORLD_THOUGHTFORM_TOWER_R1463__.ready,added:window.__STORYWORLD_THOUGHTFORM_TOWER_R1463__.added});
- ok(T&&T.ready&&T.added.length===2,'① 오버레이 준비 '+JSON.stringify(T));
+ ok(T&&T.ready&&T.added.length===TS.length,'① 오버레이 준비 '+JSON.stringify(T));
  for(const [sn,nid,name,Z,dir] of TS){
   await goZ(Z);await ticks(20);
   const a=await p.evaluate(([nid,Z])=>({zone:room.samongR103?.zone,kind:window.__STORYWORLD_SAMONG_ZONES_R115__.zone(Z)?.kind,goal:window.__STORYWORLD_SAMONG_ZONES_R115__.zone(Z)?.goal,sn:room.enemies.some(e=>e.nativeId===nid)}),[nid,Z]);
