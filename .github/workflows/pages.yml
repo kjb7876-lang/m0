@@ -609,6 +609,8 @@ jobs:
         run: node r96/qa/r1465/r1465-cpu-check.cjs
       - name: R1468 재해 13종·압도 연출 CPU check
         run: node r96/qa/r1468/r1468-cpu-check.cjs
+      - name: R1476 테마 재해 8종(오물·전염병·혼란·환각·심신불안·시간 역류·과전류 격자·추적 낙인) CPU check
+        run: node r96/qa/r1476/r1476-cpu-check.cjs
       - name: R1383 뿌리의 문지기 촉수 → 갈색 뿌리 속박 시트 CPU check
         run: node r96/qa/r1383/r1383-cpu-check.cjs
       - name: R1361 탐식 프라이팬 착지 Dots 먹 튐 CPU check
