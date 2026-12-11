@@ -41,7 +41,7 @@ const SKILL=Object.freeze({
  '백색 사수':{shape:'chase',sheet:B+'meteor',why:'RE 승전식 — 대구경 철갑 저격탄이 발 디딘 자리를 따라 박힘'},
  '스토리텔러':{shape:'rain',sheet:'enemy-poison-mist',why:'RF·RG-3 빈 얼굴의 선생님 — 원고 잉크 안개가 흩뿌려짐'},
  '일곱 번째 나팔':{shape:'spiral',sheet:B+'gravity-well',why:'RG 여백의 전쟁 — 나팔 주둥이가 본명을 빨아들임'},
- '미카엘라':{shape:'orbit',sheet:B+'tentacle-bind',why:'M 마지막에 남은 사람 — 상담실로 밀려온 성벽이 영웅 둘레를 돌며 조여 옴'}});
+ '미카엘라':{shape:'spiral'/* QA 10차(12-11): 보스 둘레 orbit 은 판석이 벽 위에 겹쳐 영웅을 노리는 게 안 읽힘 → 영웅 둘레를 조여 오는 나선 */,sheet:B+'tentacle-bind',why:'M 마지막에 남은 사람 — 상담실로 밀려온 성벽이 영웅 둘레를 돌며 조여 옴'}});
 // Dots 전용 스킬 시트(SW-FX-R1464)가 오면 이름 → {path,cell,n,fps,py,scale} 를 넣는다. 들어온 보스만 정식 시트로 바뀐다.
 const DOTS=new Proxy({},{get:(_,n)=>{const X=window.__STORYWORLD_SAMONG_BOSS_DOTS_R1464__;return X&&X.fx?X.fx[n]:undefined;}});// Dots SW-R1464 전용 스킬 fx24(samong-boss-dots-r1464-data.js, 12-10 10:16Z 1차 4종)
 const PENDING=Object.freeze([]);// 전용 2D 몸 그림 Dots 대기(SW-2D-R1464) — 12-10 10:16Z 4종 모두 도착
