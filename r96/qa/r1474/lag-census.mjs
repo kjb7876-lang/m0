@@ -31,7 +31,8 @@ await ctx.addInitScript(([init])=>{localStorage.setItem('storyworld.r183.scene3d
    return v;};}
   {const o=P.linkProgram;P.linkProgram=function(p){S.links++;return o.call(this,p);};}
  }
- const raf=window.requestAnimationFrame.bind(window);window.requestAnimationFrame=f=>raf(t=>{S.frames.push(performance.now());if(S.frames.length>20000)S.frames.splice(0,10000);f(t);});
+ const raf=window.requestAnimationFrame.bind(window);S.lastT=-1;window.requestAnimationFrame=f=>raf(t=>{if(t!==S.lastT){S.lastT=t;S.frames.push(performance.now());if(S.frames.length>20000)S.frames.splice(0,10000);}f(t);});
+ S.used=new Set();{const C2=window.CanvasRenderingContext2D?.prototype;const o=C2?.drawImage;if(o)C2.drawImage=function(im){if(S.track&&im)S.used.add(im);return o.apply(this,arguments);};}
 },[INIT]);
 const p=await ctx.newPage();p.on('pageerror',e=>console.error('PAGEERR',String(e).slice(0,200)));
 const cdp=await ctx.newCDPSession(p);await cdp.send('Performance.enable');
@@ -49,17 +50,22 @@ async function density(){return p.evaluate(()=>{const S=window.__STORYWORLD_PHAS
    const src=c.sourceRect[2]*c.sourceRect[3],r=Math.sqrt(src/A),key=c.mutable?'(canvas)':String(c.sourcePath||'').replace(/^.*?\/(assets\/|chunks\/)/,'$1').slice(0,110);
    const row=per.get(key)||{key,minRatio:1e9,img:c.imageSize,n:0};row.minRatio=Math.min(row.minRatio,r);row.n++;per.set(key,row);}
    res([...per.values()]);}catch(e){res({error:String(e)});}}return base.apply(this,arguments);};setTimeout(()=>{if(!done){S.render=base;res(null);}},20000);});});}
+async function trackOn(){await p.evaluate(()=>{const S=window.__R1474P;S.used.clear();S.track=true;const CS=window.__STORYWORLD_PHASE1__?.controller?.state?.three?.commands;if(CS&&!CS.__r1474t){CS.__r1474t=true;const base=CS.render;CS.render=function(cmds){if(S.track)for(const c of cmds)if(c.kind==='image'&&c.image){S.used.add(c.image);if(c.image.r1000Full||c.image.__storyworldStaticSource)S.usedSrc=(S.usedSrc||new Set()).add(String(c.sourcePath||''));}return base.apply(this,arguments);};}});}
 async function snap(){await cdp.send('HeapProfiler.collectGarbage').catch(()=>{});const m=await met();
  const s=await p.evaluate(()=>{const S=window.__R1474P;let gpu=0,n=0;const by=[];for(const r of S.live.values()){const b=r.bytes*(r.mip?4/3:1);gpu+=b;n++;by.push([r.src,b,r.w+'x'+r.h]);}by.sort((a,b)=>b[1]-a[1]);
-  let dec=0,decN=0;try{for(const r of imageCache.values())if(r.ready&&r.image){dec+=(r.image.naturalWidth||0)*(r.image.naturalHeight||0)*4;decN++;}}catch(_){}
+  let dec=0,decN=0,idle=0,idleN=0;const idleTop=[];const us=S.usedSrc||new Set();try{for(const r of imageCache.values())if(r.ready&&r.image){const b=(r.image.naturalWidth||0)*(r.image.naturalHeight||0)*4;dec+=b;decN++;const src=String(r.image.currentSrc||r.image.src||'');if(!S.used.has(r.image)&&![...us].some(u=>u&&src.endsWith(u.replace(/^.*?(assets\/)/,'$1').split(':')[0]))){idle+=b;idleN++;idleTop.push([r.path,b]);}}}catch(_){}idleTop.sort((a,b)=>b[1]-a[1]);
   const T=window.__STORYWORLD_PHASE1__?.controller?.state?.three;const info=T?.renderer?.info;const cs=T?.commands;
   return {gpuMB:+(gpu/1048576).toFixed(1),liveTex:n,top:by.slice(0,14).map(([s,b,d])=>s+' '+d+' '+(b/1048576).toFixed(1)+'MB'),
    canvasMB:+(by.filter(x=>String(x[0]).startsWith('canvas')).reduce((q,x)=>q+x[1],0)/1048576).toFixed(1),
-   imageCacheN:decN,imageCacheDecodedMB:+(dec/1048576).toFixed(1),three:{calls:info?.render?.calls,textures:info?.memory?.textures,geometries:info?.memory?.geometries,programs:info?.programs?.length},
+   imageCacheN:decN,imageCacheDecodedMB:+(dec/1048576).toFixed(1),notDrawnN:idleN,notDrawnDecodedMB:+(idle/1048576).toFixed(1),notDrawnTop:idleTop.slice(0,12).map(([k,b])=>String(k).slice(0,100)+' '+(b/1048576).toFixed(1)+'MB'),three:{calls:info?.render?.calls,textures:info?.memory?.textures,geometries:info?.memory?.geometries,programs:info?.programs?.length},
    commandRows:cs?.rows?.size,commandTextures:cs?.textures?.size,r89Idle:cs?.r89Idle?.size??null,enemies:(room?.enemies||[]).filter(e=>e.hp>0).length,zone:room?.id};});
  return {...s,heapMB:+(m.JSHeapUsedSize/1048576).toFixed(1)};}
 function texSum(a){const t=a;return {n:t.length,mpx:+(t.reduce((q,x)=>q+x.px,0)/1e6).toFixed(2),ms:+t.reduce((q,x)=>q+x.d,0).toFixed(1),
  canvasN:t.filter(x=>x.src.startsWith('canvas')).length,top:Object.entries(t.reduce((m,x)=>{const k=x.src;m[k]=(m[k]||0)+x.d;return m;},{})).sort((x,y)=>y[1]-x[1]).slice(0,6).map(([k,v])=>k+' '+v.toFixed(1)+'ms')};}
+function profTop(P){try{const byId=new Map(P.nodes.map(n=>[n.id,n]));const cnt=new Map();for(const id of P.samples)cnt.set(id,(cnt.get(id)||0)+1);const dt=(P.endTime-P.startTime)/1000/Math.max(1,P.samples.length);const agg=new Map();let total=0;
+ for(const [id,c] of cnt){const n=byId.get(id);const f=n.callFrame;const k=(f.functionName||'(anon)')+' '+String(f.url||'').replace(/^.*\//,'')+':'+f.lineNumber;if(/^\((idle|program|garbage collector)\)/.test(f.functionName)){agg.set(f.functionName,(agg.get(f.functionName)||0)+c*dt);continue;}total+=c*dt;agg.set(k,(agg.get(k)||0)+c*dt);}
+ const byFile=new Map();for(const [id,c] of cnt){const f=byId.get(id).callFrame;if(/^\(/.test(f.functionName))continue;const u=String(f.url||'').replace(/^.*\//,'')||'(native)';byFile.set(u,(byFile.get(u)||0)+c*dt);}
+ return {jsMs:Math.round(total),idleMs:Math.round(agg.get('(idle)')||0),programMs:Math.round(agg.get('(program)')||0),gcMs:Math.round(agg.get('(garbage collector)')||0),topSelf:[...agg].filter(([k])=>!/^\(/.test(k)).sort((a,b)=>b[1]-a[1]).slice(0,14).map(([k,v])=>k+' '+Math.round(v)+'ms'),topFiles:[...byFile].sort((a,b)=>b[1]-a[1]).slice(0,10).map(([k,v])=>k+' '+Math.round(v)+'ms')};}catch(e){return {error:String(e)};}}
 const out={tag:TAG,url:URL,viewport:VP,init:INIT,bootMs,zones:[]};
 for(const z of ZONES){
  const t0=Date.now();const mark=await p.evaluate(()=>({tex:__R1474P.tex.length,links:__R1474P.links}));
@@ -68,14 +74,18 @@ for(const z of ZONES){
  await p.waitForFunction(()=>!loading,null,{timeout:240000});await skip();const loadMs=Date.now()-t0;
  const live=()=>p.evaluate(()=>{try{player.invincible=1e9;auto=true;guide=true;}catch(_){}}).catch(()=>{});await live();
  // ① 들어온 직후
+ await trackOn();
  const e0=await p.evaluate(()=>({f:__R1474P.frames.length,tex:__R1474P.tex.length,links:__R1474P.links,draws:__R1474P.draws,now:performance.now(),t:time}));
  await p.waitForTimeout(ENTRY*1000);await skip();
  const entry=await p.evaluate(e0=>{const S=__R1474P;const fr=S.frames.filter(t=>t>=e0.now);const iv=fr.slice(1).map((t,i)=>t-fr[i]);return {iv,tex:S.tex.slice(e0.tex),links:S.links-e0.links,gameSec:time-e0.t};},e0);
  // ② 머무는 동안
  await live();const a=await met();const s0=await p.evaluate(()=>({tex:__R1474P.tex.length,draws:__R1474P.draws,now:performance.now(),t:time,links:__R1474P.links}));
+ await cdp.send('Profiler.enable');await cdp.send('Profiler.setSamplingInterval',{interval:1000});await cdp.send('Profiler.start');
  await p.waitForTimeout(W*1000);
+ const prof=(await cdp.send('Profiler.stop')).profile;
  const c=await met();
- const st=await p.evaluate(s0=>{const S=__R1474P;const fr=S.frames.filter(t=>t>=s0.now);const iv=fr.slice(1).map((t,i)=>t-fr[i]);return {iv,frames:fr.length,draws:S.draws-s0.draws,tex:S.tex.slice(s0.tex),links:S.links-s0.links,gameSec:time-s0.t};},s0);
+ const st=await p.evaluate(s0=>{__R1474P.track=false;const S=__R1474P;const fr=S.frames.filter(t=>t>=s0.now);const iv=fr.slice(1).map((t,i)=>t-fr[i]);return {iv,frames:fr.length,draws:S.draws-s0.draws,tex:S.tex.slice(s0.tex),links:S.links-s0.links,gameSec:time-s0.t};},s0);
+ const prof2=profTop(prof);
  const dens=await density();const mem=await snap();
  let densOut=null;if(Array.isArray(dens)){const rows=dens.filter(r=>r.key!=='(canvas)');const big=rows.filter(r=>r.minRatio>=2);
   densOut={images:rows.length,over2x:big.length,over2xMB:+(big.reduce((q,r)=>q+(r.img?.[0]||0)*(r.img?.[1]||0)*4*4/3,0)/1048576).toFixed(1),
@@ -87,7 +97,7 @@ for(const z of ZONES){
   steady:{fps:+(fr/secs).toFixed(1),p50:+q(st.iv,.5).toFixed(1),p95:+q(st.iv,.95).toFixed(1),max:+Math.max(0,...st.iv).toFixed(0),over50:st.iv.filter(x=>x>50).length,drawsPerFrame:Math.round(st.draws/Math.max(1,fr)),
    scriptMsPerFrame:+((c.ScriptDuration-a.ScriptDuration)*1000/Math.max(1,fr)).toFixed(1),taskMsPerFrame:+((c.TaskDuration-a.TaskDuration)*1000/Math.max(1,fr)).toFixed(1),
    texPerSec:+(st.tex.length/secs).toFixed(1),texMpxPerSec:+(st.tex.reduce((q2,x)=>q2+x.px,0)/1e6/secs).toFixed(2),texMsPerSec:+(st.tex.reduce((q2,x)=>q2+x.d,0)/secs).toFixed(1),tex:texSum(st.tex),links:st.links,gameSec:+st.gameSec.toFixed(2)},
-  memory:mem,density:densOut};
+  memory:mem,density:densOut,profile:prof2};
  out.zones.push(row);console.log(JSON.stringify(row));
 }
 const ex=await p.evaluate(()=>{const o={};for(const k of Object.keys(window).filter(k=>/^__STORYWORLD_.*R1474/.test(k)))try{o[k]=window[k].inspect?.();}catch(_){}return o;}).catch(()=>({}));out.overlay=ex;
