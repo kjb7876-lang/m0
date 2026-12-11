@@ -17,6 +17,8 @@ const save=()=>fs.writeFileSync(`${OUT}/r1476-shots.json`,JSON.stringify({res,er
 const gate=closed=>p.evaluate(closed=>{if(!window.__rt){window.__rt=tick;tick=function(...a){if(window.__closed&&!window.__manual)return;return window.__rt.apply(this,a);};}window.__closed=closed;},closed);
 const until=async t=>{for(let g=0;g<400;g++){const done=await p.evaluate(t=>{window.__manual=true;try{for(let i=0;i<160&&storyScene;i++)advanceScene();if(modal)closePanel(true);for(let i=0;i<90&&time<t-1e-6;i++)tick(1/60);}finally{window.__manual=false;}return time>=t-1e-6;},t);if(done)break;}};
 const settle=()=>p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(time)))));
+/* R1476d: 재해를 걸기 전에 그 재해 그림(칠한 판·물들인 조각)을 다 굽는다 — 느린 휴대폰 장면에서 굽기 전 그림이 찍히던 것을 막는다(시간 제한 있음, 못 끝내도 그대로 진행하고 기록) */
+const warm=async k=>{let q=-1;try{await p.evaluate(k=>window.__STORYWORLD_DISASTER_R330__.prep(k),k);for(let i=0;i<160;i++){q=await p.evaluate(()=>{window.__manual=true;try{tick(1/60);}finally{window.__manual=false;}return window.__STORYWORLD_DISASTER_R330__.inspect().paint.queue;});if(q===0)break;await p.waitForTimeout(50);}}catch(e){res.push({warmFail:k+':'+String(e).slice(0,120)});}return q;};
 const prep=(stub=true,free=false)=>p.evaluate(([stub,free])=>{const e=room.enemies.find(x=>x.boss&&x.hp>0)||room.enemies.find(x=>x.midboss&&x.hp>0)||room.enemies.find(x=>x.hp>0);if(!e)return null;window.__e=e;
  room.engaged=true;e.spawnState='active';e.hp=e.maxHp=1e7;if(stub)hurt=()=>'hit';else{player.maxHp=Math.max(player.maxHp||0,1e7);player.hp=player.maxHp;}e.x=player.x+3.4;e.y=player.y-1.4;e.speed=0;e.r330Next=1e9;if(!free)for(const m of room.enemies)if(m!==e)m.hp=0;
  try{window.__STORYWORLD_BOSS_SKILL_MIX_R1465__?.register?.(e.nativeId||e.id,{cd:999,counted:true});}catch(_){}try{window.__STORYWORLD_BOSS_ARENA_R431__.set({black:false});}catch(_){}try{window.__STORYWORLD_THEME_FX_R430__.set({skill:false});}catch(_){}try{window.__STORYWORLD_BOSS_METEOR_R241__.set(false);}catch(_){}
@@ -44,7 +46,7 @@ for(const [zone,kinds,opt] of PLAN){if(ONLY.length&&!ONLY.includes(zone))continu
   who=await prep(true,free);}catch(e){res.push({zone,fail:String(e).slice(0,200)});save();try{await gate(true);who=await prep(true,free);}catch(_){}}
  if(!who){res.push({zone,fail:'no enemy'});save();continue;}res.push({zone,who});save();
  try{await settle();await emit(`${zone}-before`,await p.screenshot({path:`${OUT}/${zone}-before.png`}),HALF);}catch(e){res.push({zone,beforeFail:String(e).slice(0,160)});}
- for(const [k,times,ko] of kinds){const tag=ko&&ko.tag?'-'+ko.tag:'',long=k==='volcano';try{const t0=await p.evaluate(k=>{const e=window.__e;e.hp=e.maxHp;e.r330Next=1e9;e.x=player.x+3.4;e.y=player.y-1.4;window.__STORYWORLD_DISASTER_R330__.cast(e,k);return time;},k);
+ for(const [k,times,ko] of kinds){const tag=ko&&ko.tag?'-'+ko.tag:'',long=k==='volcano';try{const wq=await warm(k);if(wq)res.push({warmQueue:{k,left:wq}});const t0=await p.evaluate(k=>{const e=window.__e;e.hp=e.maxHp;e.r330Next=1e9;e.x=player.x+3.4;e.y=player.y-1.4;window.__STORYWORLD_DISASTER_R330__.cast(e,k);return time;},k);
    const ev=[];for(let q=2;q<=(long?38:28);q++)ev.push([q*.25,0]);for(const dt of times)ev.push([dt,1]);if(ko&&ko.side)ev.push([ko.side,2]);ev.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const tl=[];
    for(const [dt,shot] of ev){await until(t0+dt);if(shot===2){res.push({zone,k,side:await sidestep()});continue;}if(!shot){tl.push(await cell(dt));continue;}await settle();const name=`${zone}-${k}${tag}-${String(dt).replace('.','_')}`;const buf=await p.screenshot({path:`${OUT}/${name}.png`});
     await emit(name,buf,HALF);if(CROP.has(k+tag+'@'+dt)&&zone!=='cult01')await emit(name+'-near',buf,NEAR);res.push({zone,k:k+tag,dt,...await info()});save();}
@@ -70,6 +72,7 @@ if(process.env.MOBILE!=='0'){try{await ctx.close();ctx=await b.newContext({viewp
   for(const [zone,kinds,opt] of PLAN){if(ONLY.length&&!ONLY.includes(zone))continue;if(opt&&opt.free)continue;
    try{await gate(false);await go(p,zone);await gate(true);const who=await prep(true,false);if(!who){res.push({mobile:zone,fail:'no enemy'});save();continue;}
     for(const [k,times,ko] of kinds){if(ko&&ko.tag)continue;const mts=(MOBT[k]||[times.find(t=>CROP.has(k+'@'+t))]).filter(t=>t!=null&&times.includes(t));if(!mts.length)continue;
+     {const wq=await warm(k);if(wq)res.push({warmQueue:{k,left:wq,mobile:true}});}
      const t0=await p.evaluate(k=>{const e=window.__e;e.hp=e.maxHp;e.r330Next=1e9;e.x=player.x+3.4;e.y=player.y-1.4;window.__STORYWORLD_DISASTER_R330__.cast(e,k);return time;},k);
      if(ko&&ko.side){await until(t0+ko.side);await sidestep();}
      for(const dt of mts){await until(t0+dt);await settle();const name=`m-${zone}-${k}-${String(dt).replace('.','_')}`;await emit(name,await p.screenshot({path:`${OUT}/${name}.png`}),MOB);res.push({mobile:zone,k,dt,...await info()});save();}
