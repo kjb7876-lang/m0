@@ -40,7 +40,7 @@ for(const [zone,kinds,opt] of PLAN){if(ONLY.length&&!ONLY.includes(zone))continu
   if(first){/* 실엔진 피격 → 상태이상: 엔진의 진짜 hurt 로 혼란 소용돌이를 맞아 본다(치트·자동 방어로 무적이면 안 붙는다 — 기록만) */
    try{await prep(false);const r0=await p.evaluate(()=>{const D=window.__STORYWORLD_DISASTER_R330__;D.clearStatus(player);D.cast(window.__e,'confuse');return {t0:time,hp:player.hp,afflicted:D.inspect().stats.afflicted||0};});await until(r0.t0+2.45);
     const r1=await p.evaluate(()=>{const D=window.__STORYWORLD_DISASTER_R330__;return {hp:player.hp,status:D.statusOf(player),afflicted:D.inspect().stats.afflicted||0,inv:player.invincible,errors:D.inspect().stats.errors};});
-    res.push({realHit:{hpLost:+(r0.hp-r1.hp).toFixed(1),status:r1.status,afflicted:r1.afflicted-r0.afflicted,errors:r1.errors}});save();await p.evaluate(()=>window.__STORYWORLD_DISASTER_R330__.clearStatus(player));await until(r0.t0+8.5);}catch(e){res.push({realHitFail:String(e).slice(0,200)});save();}}
+    res.push({realHit:{hpLost:+(r0.hp-r1.hp).toFixed(1),status:r1.status,afflicted:r1.afflicted-r0.afflicted,errors:r1.errors,inv:r1.inv??null/* 무적이었으면(자동 방어·회피) 안 맞은 까닭이 기록에 남는다 */}});save();await p.evaluate(()=>window.__STORYWORLD_DISASTER_R330__.clearStatus(player));await until(r0.t0+8.5);}catch(e){res.push({realHitFail:String(e).slice(0,200)});save();}}
   who=await prep(true,free);}catch(e){res.push({zone,fail:String(e).slice(0,200)});save();try{await gate(true);who=await prep(true,free);}catch(_){}}
  if(!who){res.push({zone,fail:'no enemy'});save();continue;}res.push({zone,who});save();
  try{await settle();await emit(`${zone}-before`,await p.screenshot({path:`${OUT}/${zone}-before.png`}),HALF);}catch(e){res.push({zone,beforeFail:String(e).slice(0,160)});}
