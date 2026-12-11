@@ -43,7 +43,7 @@ function follow(env,e,secs,stop){const dirs=[];let turns=0,last=null,frames=0,le
 (async()=>{
  {// A1 목적지를 아는 걸음: 허용 방향 둘 사이로 갈 때 한 번만 꺾는다(예전: 0.35~0.7초마다 번갈아). 도착 시간은 곧게 갈 때와 같게 맞춘다.
   const env=flowEnv(),F=env.__STORYWORLD_COMBAT_FLOW_R425__,e=mk('a1','assets/mobs/x-mob.webp');await prime(env,[e]);e.x=0;e.y=0;e.goal={x:6,y:2.5};
-  ok('revision R425-flow-11, twoLeg on by default, ownStep API',F.revision==='R425-flow-11'&&F.inspect().prefs.twoLeg===true&&typeof F.ownStep==='function',F.inspect().prefs);
+  ok('revision R425-flow-12, twoLeg on by default, ownStep API',F.revision==='R425-flow-12'&&F.inspect().prefs.twoLeg===true&&typeof F.ownStep==='function',F.inspect().prefs);
   ok('art class read (x)',F.gazeOf(e)==='x',F.gazeOf(e));
   const w=follow(env,e,8,()=>Math.hypot(e.goal.x-e.x,e.goal.y-e.y)<.1),straight=6.5/2;
   ok('two-leg route (x class): walks tile-edge direction 0° then 90°, exactly one turn, arrives (last ≤0.12-cell step is the engine\'s own)',w.dirs.slice(0,2).join()==='0,90'&&w.dirs.length<=3&&w.turns===1&&Math.hypot(e.goal.x-e.x,e.goal.y-e.y)<.12,w);
@@ -119,13 +119,24 @@ function follow(env,e,secs,stop){const dirs=[];let turns=0,last=null,frames=0,le
   const l=await setup({});step(l.env,60*11);
   ok('queue: after 6 s blocked it pushes in the old way (never stuck for good)',Math.hypot(l.env.player.x-l.back.x,l.env.player.y-l.back.y)<.12&&(l.F.inspect().stats.queuePush||0)>=1,{x:l.back.x,push:l.F.inspect().stats.queuePush});
   // R425-flow-10: 앞 몹이 싸우는 중(쿨다운)이면 6초가 지나도 밀고 들어가지 않는다 → 밀고 들어갔다 되밀려 나오며 그리던 작은 고리가 없다
-  const lv=await setup({});lv.front.cd=9;step(lv.env,60*5);const lhx=lv.back.x,lhy=lv.back.y;let lvGap=9,lvMove=0;for(let i=0;i<60*8;i++){step(lv.env,1);lvGap=Math.min(lvGap,Math.hypot(lv.front.x-lv.back.x,lv.front.y-lv.back.y));lvMove=Math.max(lvMove,Math.hypot(lv.back.x-lhx,lv.back.y-lhy));}
+  const lv=await setup({'storyworld.r425.flow':'{"fan":false}'});lv.front.cd=9;step(lv.env,60*5);const lhx=lv.back.x,lhy=lv.back.y;let lvGap=9,lvMove=0;for(let i=0;i<60*8;i++){step(lv.env,1);lvGap=Math.min(lvGap,Math.hypot(lv.front.x-lv.back.x,lv.front.y-lv.back.y));lvMove=Math.max(lvMove,Math.hypot(lv.back.x-lhx,lv.back.y-lhy));}
   ok('queue: behind a mob that is fighting (cooldown) it keeps waiting past 6 s — no push-in, no drift',lvGap>=1.0&&lvMove<1e-9&&!(lv.F.inspect().stats.queuePush>0)&&(lv.F.inspect().stats.queueWait||0)>=1,{lvGap,lvMove,push:lv.F.inspect().stats.queuePush,wait:lv.F.inspect().stats.queueWait});
   lv.front.cd=0;step(lv.env,60*4);
   ok('queue: once the front mob stops fighting the 6 s push applies again (never stuck for good)',Math.hypot(lv.env.player.x-lv.back.x,lv.env.player.y-lv.back.y)<.12&&(lv.F.inspect().stats.queuePush||0)>=1,{x:lv.back.x,push:lv.F.inspect().stats.queuePush});
   {const env3=flowEnv(),F3=env3.__STORYWORLD_COMBAT_FLOW_R425__,a=mk('q3-a','assets/mobs/x-mob.webp'),b3=mk('q3-b','assets/mobs/x-mob.webp'),c3=mk('q3-c','assets/mobs/x-mob.webp');await prime(env3,[a,b3,c3]);
    env3.player.x=5;env3.player.y=0;a.x=4;a.y=0;a.goal=null;a.cd=9;b3.x=1;b3.y=0;b3.goal=env3.player;c3.x=-2;c3.y=0;c3.goal=env3.player;env3.room.enemies=[a,b3,c3];let g1=9,g2=9;for(let i=0;i<60*13;i++){step(env3,1);g1=Math.min(g1,Math.hypot(a.x-b3.x,a.y-b3.y));g2=Math.min(g2,Math.hypot(b3.x-c3.x,b3.y-c3.y));}
    ok('queue: the third mob in a fighting line waits too (13 s, no push from the back)',g1>=1.0&&g2>=1.0&&!(F3.inspect().stats.queuePush>0)&&b3.moving===false&&c3.moving===false,{g1,g2,push:F3.inspect().stats.queuePush});}
+  // R425-flow-12: 싸우는 앞 몹 바로 뒤에 0.45초 넘게 막히면 영웅 둘레 빈 자리로 반 빠르기 옆걸음해 서서 기다린다(한 줄 서기 대신). 끄기 {"fan":false}
+  {const fa=await setup({});fa.front.cd=9;const P=fa.env.player;step(fa.env,60*2);const d0=Math.hypot(fa.back.x-P.x,fa.back.y-P.y);let maxSp=0,minG=9,px=fa.back.x,py=fa.back.y,walked=0;
+   for(let i=0;i<60*6;i++){step(fa.env,1);const sp=Math.hypot(fa.back.x-px,fa.back.y-py)*60;px=fa.back.x;py=fa.back.y;if(sp>.01)walked++;maxSp=Math.max(maxSp,sp);minG=Math.min(minG,Math.hypot(fa.front.x-fa.back.x,fa.front.y-fa.back.y));}
+   const ang=q=>Math.atan2(q.y-P.y,q.x-P.x),da=Math.abs(ang(fa.back)-ang(fa.front))*180/Math.PI,d1=Math.hypot(fa.back.x-P.x,fa.back.y-P.y),S=fa.F.inspect().stats;
+   const hx=fa.back.x,hy=fa.back.y;let still=0;for(let i=0;i<60*2;i++){step(fa.env,1);still=Math.max(still,Math.hypot(fa.back.x-hx,fa.back.y-hy));}
+   ok('fan: a mob stuck behind a fighting front mob steps aside to a free spot off the line (about 20° apart seen from the hero, ≥18°) and stands there',da>=18&&still<1e-9&&fa.back.moving===false&&(S.fanPick||0)>=1&&(S.fanStands||0)>=1,{da,still,S:{pick:S.fanPick,stands:S.fanStands,none:S.fanNone}});
+   ok('fan: the side step never moves it away from the hero by more than .35 cell, keeps the spacing, and is at most half pace',d1<=d0+.35+1e-6&&minG>=1.0&&maxSp<=fa.back.speed*.55+1e-6&&walked>0,{d0,d1,minG,maxSp,speed:fa.back.speed});
+   fa.front.cd=0;fa.front.hp=0;step(fa.env,60*3);
+   ok('fan: once the way to the hero is clear it walks in from its spot',Math.hypot(P.x-fa.back.x,P.y-fa.back.y)<.12,[fa.back.x,fa.back.y]);
+   const nf=await setup({'storyworld.r425.flow':'{"fan":false}'});nf.front.cd=9;step(nf.env,60*4);
+   ok('off switch {"fan":false}: waits straight behind as before',Math.abs(nf.back.y-nf.front.y)<1e-6&&nf.F.inspect().prefs.fan===false,[nf.back.x,nf.back.y]);}
   // 앞 몹이 걸으면 서지 않고 그 빠르기로 따라간다
   const f=await setup({});f.front.speed=1;f.front.x=2.2;f.env.player.x=5;f.front.goal={x:4.6,y:0};f.back.x=0;let fGap=9,stood=0;for(let i=0;i<110;i++){step(f.env,1);const g=Math.hypot(f.front.x-f.back.x,f.front.y-f.back.y);if(i>50){fGap=Math.min(fGap,g);if(f.back.moving===false)stood++;}}
   ok('queue: follows a walking front mob at its pace without closing in or stopping',fGap>=.99&&fGap<=1.12&&stood<=2,{fGap,stood});
@@ -135,7 +146,7 @@ function follow(env,e,secs,stop){const dirs=[];let turns=0,last=null,frames=0,le
   const far=await setup({});far.env.player.x=9;far.front.x=4;let farGap=9;for(let i=0;i<150;i++){step(far.env,1);farGap=Math.min(farGap,Math.hypot(far.front.x-far.back.x,far.front.y-far.back.y));}
   ok('queue: a mob standing far from the hero (over 2.6 cells) does not block',farGap<.5,farGap);
   // 영웅에서 2.6칸 밖이어도 방금까지 영웅 쪽으로 걷던 몹(지금은 쿨다운)은 앞 몹이다 — 한 줄로 늘어섰을 때 뒤에서 밀지 않는다(한도 지역 자동 전투에서 둘 다 떨던 것)
-  const ch=await setup({});ch.env.player.x=6;ch.front.x=2.6;ch.front.goal=ch.env.player;ch.back.x=-2;step(ch.env,6);ch.front.goal=null;ch.front.cd=9;let chGap=9;for(let i=0;i<200;i++){step(ch.env,1);chGap=Math.min(chGap,Math.hypot(ch.front.x-ch.back.x,ch.front.y-ch.back.y));}
+  const ch=await setup({'storyworld.r425.flow':'{"fan":false}'});ch.env.player.x=6;ch.front.x=2.6;ch.front.goal=ch.env.player;ch.back.x=-2;step(ch.env,6);ch.front.goal=null;ch.front.cd=9;let chGap=9;for(let i=0;i<200;i++){step(ch.env,1);chGap=Math.min(chGap,Math.hypot(ch.front.x-ch.back.x,ch.front.y-ch.back.y));}
   ok('queue: a chaser that stopped outside 2.6 cells (cooldown) still blocks: no pushing from behind in single file',chGap>=1.0&&chGap<=1.1&&ch.env.player.x-ch.front.x>2.6&&ch.back.moving===false,{chGap,front:ch.front.x,back:ch.back.x});
   const lost=await setup({});lost.env.player.x=6;lost.front.x=2.6;lost.front.goal=lost.env.player;lost.back.x=-4;step(lost.env,6);lost.front.goal=null;let lostGap=9;for(let i=0;i<260;i++){step(lost.env,1);lostGap=Math.min(lostGap,Math.hypot(lost.front.x-lost.back.x,lost.front.y-lost.back.y));}
   ok('queue: a mob that gave up the chase over 1.5 s ago (no attack, no cooldown) does not block',lostGap<.5,lostGap);

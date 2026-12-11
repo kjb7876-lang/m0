@@ -21,9 +21,9 @@
 //  끄기: localStorage['storyworld.r425.flow']='{"size":false}' / '{"punch":false}' / '{"laurenTip":false}' / '{"spiderX":false}' / '{"gaze":false}' / '{"gazeSlot":false}' / '{"anchor":false}' / '{"plant":false}' / '{"hunter":false}' / '{"bossBar":false}' / '{"mobBar":false}' / '{"feetBars":false}' / '{"samongCross":false}' / '{"atkFace":false}', 예고 표시 켜기 '{"tele":true}'
 (()=>{'use strict';
 if(window.__STORYWORLD_COMBAT_FLOW_R425__)return;
-const REV='R425-flow-11',KEY='storyworld.r425.flow';
+const REV='R425-flow-12',KEY='storyworld.r425.flow';
 const BANDS={normal:[1.22,1.55],leader:[1.45,1.75],mid:[1.60,1.80],boss:[1.90,2.30]},SMIN=.55,SMAX=2.2;
-let prefs={face:true,size:true,punch:true,laurenTip:true,spiderX:true,gaze:true,gazeSlot:true,twoLeg:true,queue:true,calm:true,anchor:true,plant:true,hunter:true,bossBar:true,mobBar:true,feetBars:true,tele:false,samongCross:true,atkFace:true,clean:true};
+let prefs={face:true,size:true,punch:true,laurenTip:true,spiderX:true,gaze:true,gazeSlot:true,twoLeg:true,queue:true,fan:true,calm:true,anchor:true,plant:true,hunter:true,bossBar:true,mobBar:true,feetBars:true,tele:false,samongCross:true,atkFace:true,clean:true};
 const solo=()=>{let m=null;try{m=window.__STORYWORLD_COOP_SIM_R62__?.mode?.();}catch(_){}return !m||m==='off';};try{prefs={...prefs,...JSON.parse(localStorage.getItem(KEY)||'{}')};}catch(_){}
 const stats={scaled:0,kept:0,refixed:0,sheets:0,punches:0,tips:0,skipped:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.message||e).slice(0,200);};
 const T=()=>typeof time==='number'?time:0;
@@ -277,12 +277,47 @@ function calmStep(e,x0,y0,dt,t){/* ② 공격 사이: 맴돌기 걸음을 거둔
  const p=typeof player==='object'?player:null;if(!p||Math.hypot(p.x-x0,p.y-y0)>reachOf(e)+1.6||!walkSize(Math.hypot(e.x-x0,e.y-y0),dt))return false;
  const w=WALK.get(e);if(w&&w.t===t&&Number.isFinite(w.ax)){if(Math.hypot(e.x-w.ax,e.y-w.ay)<=1e-4)return false;e.x=w.ax;e.y=w.ay;stats.calmTrims=(stats.calmTrims||0)+1;return false;}
  const q=qOf(e);if(t-q.last>.25)q.held=false;q.last=t;return standStill(e,x0,y0,q,t,'calmHolds');}
+/* R425-flow-12(재심사 "뒷줄 몹이 한 줄로 서서 기다린다 — 콩가 줄"): 0.45초 넘게 앞 몹 뒤에 막혀 선 몹은 영웅 둘레의 빈 자리(영웅에서 1.2칸 밖, 다른 몹·다른 몹이 맡은 자리와
+   몸 간격 이상 떨어지고 벽 없이 보이는 곳)를 하나 맡아 두 다리 걸음으로 걸어가 거기서 영웅을 보고 기다린다. 자리는 영웅이 1.1칸 넘게 옮기기 전까지 그대로(바꿀 때도 같은 쪽 먼저).
+   자리는 몹이 선 곳에서 허락된 걷는 방향 하나로 곧장 가는 곳(영웅에서 멀어지지 않는 옆걸음, 모퉁이 없음)이고, 영웅에서 본 각도가 더 가까운 몹과 20° 넘게 벌어져야 한다(한 줄 뒤가 아님).
+   영웅이 움직이는 동안은 새 자리를 맡지 않는다. 맡은 자리에서는 영웅 곁까지 가는 길 전체가 비어야 들어간다(한 걸음 앞만 보면 들어갔다 다시 막혀 되돌아 나왔다 — 1차 시험이 실패한 까닭).
+   앞 몹이 싸우지 않고 굳어 있으면 6초 뒤 예전처럼 밀고 들어간다. 빈 자리가 없으면 예전처럼 그 자리에 선다. 끄기 '{"fan":false}'. */
+const FAN_AFTER=.45,FAN_RETRY=.6,FAN_MIN=1.2,FAN_HERO=1.1,FAN_AT=.07,FAN_LINE=20*Math.PI/180,FAN_S=[.5,.75,1,1.3,1.6,2,2.4],FAN_OUT=.35,FAN_PACE=.55;
+let HZ=null,HZ0=null;/* 영웅이 0.3초 전·0.6초 전에 있던 곳: 영웅이 움직이는 동안은 자리를 새로 맡지 않는다 */
+function heroStill(p,t){if(!HZ||t-HZ.t>=.3||t<HZ.t){HZ0=HZ;HZ={x:p.x,y:p.y,t};}return !!(HZ0&&t-HZ0.t<.8&&Math.hypot(p.x-HZ0.x,p.y-HZ0.y)<.3&&Math.hypot(p.x-HZ.x,p.y-HZ.y)<.3);}
+function pickPark(e,x0,y0,p,t,q,rb,blk){const dx=x0-p.x,dy=y0-p.y,d=Math.hypot(dx,dy);if(d<FAN_MIN)return null;
+ const re=hurtR(e),sep=2*re+GAP+.12,cls=gazeOf(e),others=[];
+ for(const o of room.enemies){if(o===e||!(o.hp>0)||o.visible===false||OFFSTATE.includes(o.spawnState))continue;const k=Q.get(o)?.park;others.push([o,k&&q!==Q.get(o)?k:null]);}
+ const ok=(x,y,dP)=>{try{if(typeof blocked==='function'&&blocked(x,y,rb,room))return false;if(typeof clearLine==='function'&&(!clearLine({x:x0,y:y0},{x,y},room)||!clearLine({x,y},p,room)))return false;}catch(_){return false;}
+  const aP=Math.atan2(y-p.y,x-p.x);
+  for(const [o,k] of others){const lim=big(o)?rb+radius(o)+.3:re+hurtR(o)+GAP;if(Math.hypot(o.x-x,o.y-y)<lim)return false;if(k&&Math.hypot(k.x-x,k.y-y)<sep)return false;
+   for(const [qx,qy] of k?[[o.x,o.y],[k.x,k.y]]:[[o.x,o.y]]){const od=Math.hypot(qx-p.x,qy-p.y);if(od>=dP-.2||od>Q_ZONE+1.5)continue;let da=Math.abs(Math.atan2(qy-p.y,qx-p.x)-aP);if(da>Math.PI)da=2*Math.PI-da;if(da<FAN_LINE)return false;}}/* 앞 몹 바로 뒤(한 줄)는 자리가 아님 */
+  return true;};
+ let best=null;
+ for(const a of ALLOW[cls]){const [wx,wy]=wDir(a),rad=(wx*dx+wy*dy)/d;if(rad>.05||rad<-.87)continue;/* 영웅에서 멀어지지 않고 거의 옆으로 */
+  const sg=Math.sign(dx*wy-dy*wx)||1;
+  for(const st of FAN_S){const x=x0+wx*st,y=y0+wy*st,dP=Math.hypot(x-p.x,y-p.y);if(dP<FAN_MIN)break;if(dP>d+FAN_OUT)continue;/* 곧은 옆걸음이 바깥으로 많이 벌어지면(다가왔다 물러남) 자리가 아님 */const cost=st+2*Math.abs(dP-d)+(q.parkSide&&sg!==q.parkSide?.6:0);if(best&&cost>=best.cost)continue;if(!ok(x,y,dP))continue;best={x,y,a,hx:p.x,hy:p.y,t,side:sg,cost};break;}}
+ if(!best)stats.fanNone=(stats.fanNone||0)+1;return best;}
+function parkStep(e,x0,y0,L,dt,p,t,q,rb){const k=q.park;
+ if(Math.hypot(p.x-k.hx,p.y-k.hy)>FAN_HERO){q.park=null;q.parkSide=k.side;stats.fanDrop=(stats.fanDrop||0)+1;return false;}
+ const ux=p.x-x0,uy=p.y-y0,de=Math.hypot(ux,uy),D=de-reachOf(e)*.85;
+ if(D>.05){const ff=ahead(e,x0,y0,ux/de*D,uy/de*D,D,Q_OUT,p,t),blk=Q_BLK;/* 영웅 곁까지 길 전체 */
+  if(ff>=.98){q.park=null;q.parkSide=k.side;q.held=false;stats.fanFree=(stats.fanFree||0)+1;return false;}
+  if(blk&&!frontLive(blk,p,t)&&t-k.t>=Q_PUSH){q.park=null;q.held=false;q.pushUntil=t+Q_PUSH_FOR;stats.queuePush=(stats.queuePush||0)+1;return false;}}
+ else{q.park=null;return false;}
+ const [wx,wy]=wDir(k.a),rem=(k.x-x0)*wx+(k.y-y0)*wy;/* 한 방향으로 곧장(모퉁이 없음) */
+ if(rem<=FAN_AT||k.at){if(!k.at){k.at=true;stats.fanStands=(stats.fanStands||0)+1;}standStill(e,x0,y0,q,t,'fanStands');return true;}
+ const st=Math.min(L*FAN_PACE,rem);e.x=x0;e.y=y0;moveActor(e,wx*st,wy*st,rb);/* 기다리며 비켜서는 걸음은 반쯤 빠르기(쫓는 걸음과 구별) */const mv=Math.hypot(e.x-x0,e.y-y0);
+ if(mv<st*.3){e.x=x0;e.y=y0;q.park=null;q.parkTry=t;stats.fanBlocked=(stats.fanBlocked||0)+1;standStill(e,x0,y0,q,t,'queueHolds');return true;}
+ faceStep(e,e.x-x0,e.y-y0);e.moving=true;e.moveDX=e.x-x0;e.moveDY=e.y-y0;if(e.state==='idle')e.state='move';
+ if(!q.held){q.held=true;q.since=t;}q.heldAt=t;const o=OWN.get(e);if(o)o.sp=mv/Math.max(.004,+dt||1/60);stats.fanWalk=(stats.fanWalk||0)+1;return true;}
 function queueStep(e,x0,y0,dt,t){/* ① 줄 서기 */
  if(!prefs.queue||big(e)||e.attack||e.rangedWindup>0||e.rest>0||e.r61Action)return false;
  const w=WALK.get(e),p=typeof player==='object'?player:null;if(!p||!w||w.t!==t||!w.hero)return false;
  const sx=e.x-x0,sy=e.y-y0,L=Math.hypot(sx,sy);if(!walkSize(L,dt))return false;
- const q=qOf(e),rb=radius(e);if(t-q.last>.25)q.held=false;q.last=t;
+ const q=qOf(e),rb=radius(e);if(t-q.last>.25){q.held=false;q.park=null;}q.last=t;
  if(t<q.pushUntil)return false;/* 오래 막혔던 몹: 잠깐 예전처럼 밀고 들어감 */
+ if(q.park&&prefs.fan&&parkStep(e,x0,y0,L,dt,p,t,q,rb))return true;
  const f=ahead(e,x0,y0,sx,sy,L,q.held?Q_OUT:-Q_IN,p,t);
  const blk=Q_BLK,live=!!blk&&frontLive(blk,p,t);if(live&&f<.98)q.live=t;/* 앞 몹이 영웅과 싸우는 중이거나 그런 몹 뒤에 줄 서 있음 → 이 줄은 정상 */
  if(f>=.98){if(!(q.held&&t-q.since<Q_HOLD)){q.held=false;return false;}return standStill(e,x0,y0,q,t,'queueHolds');}
@@ -292,6 +327,7 @@ function queueStep(e,x0,y0,dt,t){/* ① 줄 서기 */
   if(tl>al[2]*.6&&ahead(e,x0,y0,tx,ty,tl,Q_OUT,p,t)>=.98){g.cur=al[0];g.since=t;faceStep(e,tx,ty);q.held=false;stats.queueTurns=(stats.queueTurns||0)+1;return true;}e.x=bx;e.y=by;}
  if(q.held&&t-q.first>=Q_PUSH&&t-q.since>=Q_HOLD){if(live){q.first=t-Q_PUSH+1;stats.queueWait=(stats.queueWait||0)+1;}/* 정상인 줄: 밀고 들어가지 않고 계속 기다린다(1초 뒤 다시 봄) */
   else{q.held=false;q.first=t+Q_PUSH_FOR;q.pushUntil=t+Q_PUSH_FOR;stats.queuePush=(stats.queuePush||0)+1;return false;}}
+ if(prefs.fan&&!q.park&&q.held&&t-q.since>=FAN_AFTER&&t-(q.parkTry??-9)>=FAN_RETRY&&heroStill(p,t)){q.parkTry=t;const k=pickPark(e,x0,y0,p,t,q,rb,blk);if(k){q.park=k;stats.fanPick=(stats.fanPick||0)+1;if(parkStep(e,x0,y0,L,dt,p,t,q,rb))return true;}}
  return standStill(e,x0,y0,q,t,'queueHolds');}
 const OWN=new WeakMap();/* 적 AI 가 스스로 걸은 걸음(밀어내기·밀려남 제외) — 보스 몸짓 R620 이 '걷는 중'을 가릴 때 쓴다 */
 const eligible=e=>!!e&&e.hp>0&&e.visible!==false&&!['hidden','inactive','disabled','despawned'].includes(e.spawnState)&&!e.frozenR380&&!excluded(e);
