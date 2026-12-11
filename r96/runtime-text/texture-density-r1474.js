@@ -1,0 +1,69 @@
+// R1474 — 화면에 작게 그려지는 큰 그림은 작은 사본으로 GPU 에 올린다(사용자 2026-12-11 "둘다개선" — 렉 원인 재고 그림 최적화).
+//  헤드리스 실측(r96/qa/r1474/lag-census.mjs, 1280×720 DPR1, 병원 ep1a08·질투 ep1b03·dist00 각 15초 자동 전투):
+//   · 그려진 그림 15~34장 중 14~31장이 원본의 절반 이하 크기로 그려졌다(가로·세로 비율 중간값 4.0).
+//     예: r1395 몹 걷기 시트 3072×512(8MB)가 4배 작게, 병원 소품 아틀라스 2048²(8MB)가 6배 작게, 소품 512²가 7배 작게.
+//   · 이런 그림이 싸움 도중 처음 보일 때 원본 그대로 GPU 에 올라가 한 장에 20~44ms(소프트웨어 GPU 기준) 걸렸다(15초에 35~176번).
+//  고침: 이미지 명령이 처음 그려질 때 '원본 화소 ÷ 화면 화소' 비율을 재서 2.6배 이상 작게 그려지면 가로·세로 1/2,
+//   5.2배 이상이면 1/4 사본(고품질 축소)을 텍스처 원본으로 쓴다. GPU 는 원래도 밉맵으로 그만큼 줄인 단계를 읽으므로
+//   화면 그림은 거의 같고, 올리는 화소·GPU 메모리는 1/4~1/16 로 준다.
+//   같은 그림이 나중에 더 크게 그려지면(비율이 사본 배율보다 작아지면) 원본으로 되돌리고 그 그림은 이후 원본으로 고정한다.
+//   UV 는 0~1 비율이라 잘라 쓰는 칸 자리는 그대로이고, 배율로 나눠떨어지지 않는 크기는 줄이지 않는다(아틀라스 칸 경계 보존).
+//  하지 않는 것: 이미 GPU 에 올라간 텍스처를 다시 줄이기(다시 올리기 낭비), 바뀌는 캔버스(mutable)·캔버스 그림·작은 그림(25만 화소 미만),
+//   R980 이 절반 사본으로 바꾼 텍스처. 그림 원본 파일·명령·판정·저장은 바꾸지 않는다.
+//  끄기: localStorage 'storyworld.r1474.tex' = '0'
+(()=>{'use strict';
+if(typeof window==='undefined'||window.__STORYWORLD_TEXTURE_DENSITY_R1474__)return;
+const REV='R1474-texture-density-1',KEY='storyworld.r1474.tex';
+const MIN_PX=250000,MARGIN=1.3,MAX_F=4;
+let on=true;try{on=localStorage.getItem(KEY)!=='0';}catch(_){}
+const stats={copies:0,copyMs:0,savedPx:0,upgrades:0,keptUploaded:0,keptOdd:0,keptSmall:0,decided:0,errors:0};
+let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.stack||e).slice(0,300);};
+const now=()=>{try{return performance.now();}catch(_){return Date.now();}};
+// 텍스처 → {orig, f, pinned}. 경로 → 이번 실행에서 본 가장 작은 비율(다시 만들어진 텍스처도 같은 배율로).
+const info=new WeakMap(),minRatioBySrc=new Map(),recent=[];
+const three=()=>{try{return window.__STORYWORLD_PHASE1__?.controller?.state?.three||null;}catch(_){return null;}};
+let pxScale=1,pxScaleAt=-1;
+function bufferScale(){const t=now();if(t-pxScaleAt<500)return pxScale;pxScaleAt=t;
+ try{const r=three()?.renderer,cv=r?.domElement;const s=cv&&cv.clientWidth>0?cv.width/cv.clientWidth:(r?.getPixelRatio?.()||window.devicePixelRatio||1);pxScale=Number.isFinite(s)&&s>0?s:1;}catch(_){pxScale=1;}return pxScale;}
+function uploaded(tex){try{const p=three()?.renderer?.properties?.get?.(tex);return !!p?.__webglTexture;}catch(_){return true;}}
+function ratioOf(c){const rect=c.sourceRect,pts=c.points;if(!Array.isArray(rect)||rect.length<4||!Array.isArray(pts)||pts.length<3)return 0;
+ const P=i=>Array.isArray(pts[i])?pts[i]:[pts[i]?.x,pts[i]?.y];const a=P(0),b=P(1),d=P(pts.length>=4?3:2);
+ const w=Math.hypot(b[0]-a[0],b[1]-a[1]),h=Math.hypot(d[0]-a[0],d[1]-a[1]),s=bufferScale();
+ if(!(w>0&&h>0))return 0;return Math.min(Math.abs(rect[2])/(w*s),Math.abs(rect[3])/(h*s));}
+function factorFor(r){let f=1;while(f<MAX_F&&r>=f*2*MARGIN)f*=2;return f;}
+function copyOf(im,f){const t0=now();const w=im.naturalWidth||im.width,h=im.naturalHeight||im.height;
+ const c=document.createElement('canvas');c.width=w/f;c.height=h/f;const g=c.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+ g.drawImage(im,0,0,c.width,c.height);stats.copies++;stats.copyMs+=now()-t0;stats.savedPx+=w*h-c.width*c.height;c.__r1474Of=im;c.__r1474F=f;return c;}
+function decide(tex,c){
+ const im=c.image;if(info.has(tex))return;
+ if(!(im instanceof HTMLImageElement||(typeof ImageBitmap==='function'&&im instanceof ImageBitmap))||tex.image!==im){info.set(tex,{orig:tex.image,f:1,pinned:true});return;}
+ const w=im.naturalWidth||im.width,h=im.naturalHeight||im.height;
+ if(w*h<MIN_PX){stats.keptSmall++;info.set(tex,{orig:im,f:1,pinned:true});return;}
+ const r=ratioOf(c);if(!(r>0))return;/* 비율을 못 재면 다음 장면에 다시 본다 */
+ const src=String(im.src||'');const seen=minRatioBySrc.get(src);const use=seen?Math.min(seen,r):r;if(src)minRatioBySrc.set(src,use);
+ let f=factorFor(use);while(f>1&&(w%f||h%f))f/=2;
+ if(f>1&&uploaded(tex)){stats.keptUploaded++;info.set(tex,{orig:im,f:1,pinned:true});return;}
+ stats.decided++;if(f===1){if(factorFor(use)>1)stats.keptOdd++;info.set(tex,{orig:im,f:1,pinned:false});return;}
+ tex.image=copyOf(im,f);tex.needsUpdate=true;info.set(tex,{orig:im,f,pinned:false});
+ recent.push({src:src.slice(-90),w,h,f,ratio:Math.round(use*100)/100});if(recent.length>40)recent.shift();}
+// 되돌리기: 이미 작은 크기로 자리 잡은 GPU 텍스처에는 큰 그림을 덮어쓸 수 없다(Three 는 저장 공간을 한 번만 잡는다).
+//  그래서 지금 텍스처를 놓고(dispose — 같은 Texture 객체는 다음 그리기에 새로 만들어진다) 새 Source 로 원본을 단다.
+function check(tex,c,T){const rec=info.get(tex);if(!rec){decide(tex,c);return;}if(rec.f===1)return;
+ const r=ratioOf(c);if(!(r>0))return;
+ if(r<rec.f*1.05){/* 더 크게 그려진다 → 원본으로 되돌리고 고정 */
+  if(uploaded(tex)){tex.dispose();if(typeof T?.Source==='function')tex.source=new T.Source(rec.orig);else tex.image=rec.orig;}else tex.image=rec.orig;
+  tex.needsUpdate=true;rec.f=1;rec.pinned=true;stats.upgrades++;
+  const src=String(rec.orig?.src||'');if(src)minRatioBySrc.set(src,Math.min(minRatioBySrc.get(src)||Infinity,r));}}
+let wrapped=false;
+function install(){try{if(wrapped)return true;const CS=window.StoryPhase1?.CommandScene?.prototype;if(!CS||typeof CS.applySpatialPolicy!=='function')return false;
+ const base=CS.applySpatialPolicy;
+ CS.applySpatialPolicy=function(row,c){const v=base.apply(this,arguments);
+  if(on)try{if(c&&c.kind==='image'&&!c.mutable){const tex=row?.mesh?.material?.map;if(tex&&tex.isTexture)check(tex,c,this.T);}}catch(e){fail(e);}
+  return v;};
+ wrapped=true;return true;}catch(e){fail(e);return false;}}
+if(!install()){let n=0;const timer=setInterval(()=>{if(install()||++n>600)clearInterval(timer);},100);}
+function set(v){on=!!v;try{localStorage.setItem(KEY,on?'1':'0');}catch(_){}return on;}
+function inspect(){return {revision:REV,on,wrapped,minPx:MIN_PX,margin:MARGIN,maxFactor:MAX_F,bufferScale:pxScale,learnedSources:minRatioBySrc.size,
+ recent:recent.map(r=>({...r})),stats:{...stats,copyMs:Math.round(stats.copyMs*10)/10,savedMpx:Math.round(stats.savedPx/1e5)/10},lastError};}
+window.__STORYWORLD_TEXTURE_DENSITY_R1474__=Object.freeze({revision:REV,inspect,set,factorFor,ratioOf,active:()=>on&&wrapped});
+})();
