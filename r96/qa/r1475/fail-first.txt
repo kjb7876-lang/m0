@@ -24,3 +24,6 @@ AssertionError [ERR_ASSERTION]: A 기본 불투명도 .666
 }
 
 Node.js v22.23.5
+
+--- R1475b 분류 고침 전(먼저 실패 확인) ---
+FAIL F 보스 위험 스킬은 danger: r1346:mb-dist02:1:0.00 assets/r1358/mb-dist02-poison-leaf-ring.webp "body"
