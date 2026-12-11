@@ -225,7 +225,8 @@ FX_FIX = {'S3': s3_fx, 'S5': s5_fx, 'S6': s6_fx, 'S8': s8_fx, 'S9': s9_fx, 'S18'
 # QA 재심사(12-10 13:0xZ): S3 시전 6칸은 열쇠를 드는 칸이 없어 걷기로 읽힘(8.60) → 시전 자세는 빼고 R380 기본 몸 유지, Dots 새 시전 칸 재요청
 CAST_FACING = {'S3': 'left'}  # S3 r2 는 왼쪽(오른손 열쇠를 앞으로) 보는 시트 — 나머지 시전 시트는 오른쪽
 CAST_WHEN = {'S9': 'persona-hwando-w', 'S18': 'persona-michaela-w'}  # S9 페르소나 시전 자세는 환도 얼굴 한 가지(Dots 12-11) — 그 얼굴 그림일 때만
-CAST_OFF = {'S16'}  # QA 15차(12-11): S16 Dots 시전 몸(둥근 겹갑·두루마리 얼굴)이 게임 R380 스토리텔러(마디 갑주·종이 얼굴)와 다른 인물로 읽힘(8.52) → 시전 중에도 제 그림, fx 만. 같은 외형 r2 오면 다시 켬
+CAST_OFF = set()  # S16 r1 시전 몸은 QA 15차(8.52, 다른 인물)로 껐다가 Dots r2(12-11 14:08Z, R380 마디 갑주·종이 얼굴 그대로, sha f0d559a8)로 다시 켬
+CAST_REV = {'S16': 'r2'}
 # R1377 표 몸인데 '@samong:' 표가 없는 보스: 시전 자세 사본을 만들 원본 표 키(총지배인 = 새빛호텔 총지배인 본인 R1395/013; 본편 b06-boss 표 자체는 안 건드림)
 CAST_HOST = {'S10': 'b06-boss@ep1b06'}  # S3 r2(12-10 14:16Z) 받음 — 예전 r1 은 열쇠 드는 칸이 없어 뺐었음
 for _k, _n in NEED.items(): FIX[('B4', _k)] = b4_atk if _k.startswith('atk_') else b4_plain(_n)
@@ -285,7 +286,7 @@ def main():
             else:
                 errs, feet, cb = A94.check(im, 6, True); R['castFeet'] = feet; cb = sorted(x for x in cb if x > 0); R['castVis'] = cb[len(cb) // 2] if cb else 0; R['errors'] += ['cast: ' + e for e in errs if '발' not in e]
                 # R1369 이 몸 그림으로 알아보게 '/atk_side6' (cast_side6 이면 이펙트로 옅어짐)
-                rel = f'assets/r1464/{slug}/cast/atk_side6.webp'; out['cast'][name] = {'path': rel, 'cell': 512, 'n': 6, 'fps': 10, 'feet': feet, 'vis': round(R['castVis'] * r380k(name), 1), **({'facing': CAST_FACING[s]} if s in CAST_FACING else {}), **({'host': CAST_HOST[s]} if s in CAST_HOST else {}), **({'when': CAST_WHEN[s]} if s in CAST_WHEN else {})}  # vis: R380 제 그림 보스는 frameFor 칸으로 그림(몸 키 기준)
+                rel = f'assets/r1464/{slug}/cast/atk_side6.webp'; out['cast'][name] = {'path': rel, 'cell': 512, 'n': 6, 'fps': 10, 'feet': feet, 'vis': round(R['castVis'] * r380k(name), 1), **({'facing': CAST_FACING[s]} if s in CAST_FACING else {}), **({'host': CAST_HOST[s]} if s in CAST_HOST else {}), **({'when': CAST_WHEN[s]} if s in CAST_WHEN else {}), **({'rev': CAST_REV[s]} if s in CAST_REV else {})}  # vis: R380 제 그림 보스는 frameFor 칸으로 그림(몸 키 기준)
             if apply:
                 dst = os.path.join(ROOT, 'r96', 'runtime-text', rel); os.makedirs(os.path.dirname(dst), exist_ok=True)
                 if p == fx and s in FX_LOSSLESS: im.save(dst, 'WEBP', lossless=True, quality=100, method=6)  # 가는 붉은 선은 손실 webp 색 줄임(4:2:0)에 빛이 뭉개짐(S8 R 243→151)
