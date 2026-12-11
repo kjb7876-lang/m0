@@ -20,7 +20,7 @@ A94 = _mod('r1394apply', 'r1394-samong-apply.py')
 CELL, FOOT, CX = 512, 488, 256
 NEED = {'idle_side': 4, 'walk_side': 6, 'atk_side': 6, 'hit_side': 3, 'walk_up': 4, 'atk_up': 6, 'walk_down': 4, 'atk_down': 6}
 BODY = {'B1': ('b1-rival-superhuman', '상대 초인', False), 'B3': ('b3-seventh-trumpet', '일곱 번째 나팔', True), 'B4': ('b4-black-loop-boss', '검은 고리', True)}  # (폴더, 이름, 부유형)
-SKILL = {'S1': ('s1-black-root', '코어 아래의 검은 뿌리'), 'S2': ('s2-stitched-lady', '봉합부인'), 'S3': ('s3-patroller-steps', '순찰자'), 'S4': ('s4-black-loop', '검은 고리'), 'S7': ('s7-rival-vibro', '상대 초인'), 'S14': ('s14-first-trumpet', '첫 번째 나팔'), 'S17': ('s17-seventh-trumpet', '일곱 번째 나팔'), 'S5': ('s5-kang-emotion-surge', '강재헌'), 'S6': ('s6-cult-seal-cross', '교주의 인장'), 'S8': ('s8-command-wire', '검은 명령선'), 'S9': ('s9-persona-mirror', '페르소나')}
+SKILL = {'S1': ('s1-black-root', '코어 아래의 검은 뿌리'), 'S2': ('s2-stitched-lady', '봉합부인'), 'S3': ('s3-patroller-steps', '순찰자'), 'S4': ('s4-black-loop', '검은 고리'), 'S7': ('s7-rival-vibro', '상대 초인'), 'S14': ('s14-first-trumpet', '첫 번째 나팔'), 'S17': ('s17-seventh-trumpet', '일곱 번째 나팔'), 'S5': ('s5-kang-emotion-surge', '강재헌'), 'S6': ('s6-cult-seal-cross', '교주의 인장'), 'S8': ('s8-command-wire', '검은 명령선'), 'S9': ('s9-persona-mirror', '페르소나'), 'S10': ('s10-choice-wall', '총지배인'), 'S18': ('s18-last-one-orbit', '미카엘라')}
 ALPHA_K = 2.0
 FIX = {}  # (B번호, 시트) → 손질
 
@@ -126,17 +126,24 @@ def s9_fx(im):
     r, g, b, a = im.split(); L = im.convert('L')
     R_ = L.point(lambda v: min(255, int(18 + v * 1.42))); G_ = L.point(lambda v: min(255, int(34 + v * 1.5))); B_ = L.point(lambda v: min(255, int(70 + v * 1.6)))
     return Image.merge('RGBA', (R_, G_, B_, a))
+def s18_fx(im):
+    """S18 미카엘라(마지막에 남은 사람): 상담실 판석·빈 액자 파편(정점 밝기 약 66, 무채색)이 M-1 어두운 상담실 바닥에 검은 얼룩으로만 보임(헤드리스 12-11)
+    → 채널마다 밝기 ×1.6~1.9 + 회청 기운(Dots 지시 '회청색 판석'), 갈색 액자는 따뜻한 쪽 유지. 알파·모양 그대로(타깃 중심 27px 알파 ≤96 규격 유지), 크기는 표 scale 1.5"""
+    r, g, b, a = im.split()
+    return Image.merge('RGBA', (r.point(lambda v: min(255, int(20 + v * 1.6))), g.point(lambda v: min(255, int(26 + v * 1.7))), b.point(lambda v: min(255, int(44 + v * 1.9))), a))
 FX_LOSSLESS = {'S8'}
-FX_FIX = {'S3': s3_fx, 'S5': s5_fx, 'S6': s6_fx, 'S8': s8_fx, 'S9': s9_fx}; CAST_FIX = {}; FX_EXTRA = {'S3': {'scale': 1.5}, 'S5': {'scale': 1.3}, 'S6': {'scale': 1.6}, 'S8': {'scale': 1.4}, 'S9': {'scale': 1.5}}
+FX_FIX = {'S3': s3_fx, 'S5': s5_fx, 'S6': s6_fx, 'S8': s8_fx, 'S9': s9_fx, 'S18': s18_fx}; CAST_FIX = {}; FX_EXTRA = {'S3': {'scale': 1.5}, 'S5': {'scale': 1.3}, 'S6': {'scale': 1.6}, 'S8': {'scale': 1.4}, 'S9': {'scale': 1.5}, 'S10': {'py': 190, 'scale': 1.5, 'bright': 1.2}, 'S18': {'py': 134, 'scale': 1.5}}  # S10 선택지 벽은 문 밑동(y≈193)을 자리 점에 세움(RB 세피아 바닥에서 작고 옅어 1.5배·밝기 1.2), S18 은 Dots 타깃 중심 (128,134)
 # QA 재심사(12-10 13:0xZ): S3 시전 6칸은 열쇠를 드는 칸이 없어 걷기로 읽힘(8.60) → 시전 자세는 빼고 R380 기본 몸 유지, Dots 새 시전 칸 재요청
 CAST_FACING = {'S3': 'left'}  # S3 r2 는 왼쪽(오른손 열쇠를 앞으로) 보는 시트 — 나머지 시전 시트는 오른쪽
-CAST_WHEN = {'S9': 'persona-hwando-w'}  # S9 페르소나 시전 자세는 환도 얼굴 한 가지(Dots 12-11) — 그 얼굴 그림일 때만
-CAST_OFF = set()  # S3 r2(12-10 14:16Z) 받음 — 예전 r1 은 열쇠 드는 칸이 없어 뺐었음
+CAST_WHEN = {'S9': 'persona-hwando-w', 'S18': 'persona-michaela-w'}  # S9 페르소나 시전 자세는 환도 얼굴 한 가지(Dots 12-11) — 그 얼굴 그림일 때만
+CAST_OFF = set()
+# R1377 표 몸인데 '@samong:' 표가 없는 보스: 시전 자세 사본을 만들 원본 표 키(총지배인 = 새빛호텔 총지배인 본인 R1395/013; 본편 b06-boss 표 자체는 안 건드림)
+CAST_HOST = {'S10': 'b06-boss@ep1b06'}  # S3 r2(12-10 14:16Z) 받음 — 예전 r1 은 열쇠 드는 칸이 없어 뺐었음
 for _k, _n in NEED.items(): FIX[('B4', _k)] = b4_atk if _k.startswith('atk_') else b4_plain(_n)
 
 # 제 R380 그림 보스는 frameFor 칸으로 시전 자세를 그린다 → 엔진이 visibleHeight 를 보스 키로 맞추므로, R380 시트의 (visibleHeight ÷ 실제 몸 키) 비율을
 #  시전 칸 몸 키에 곱해 같은 축척으로 그린다(검은 뿌리 R380 = vh 90 / 몸 약 50 — 비율 없이 두면 시전 자세가 두 배로 커짐, 헤드리스 12-10)
-R380_OF = {'코어 아래의 검은 뿌리': 'samong-p2-core-root-v1', '봉합부인': 'samong-hostess-boss-v1', '순찰자': 'samong-patroller-boss-v1', '강재헌': 'samong-s04-kang-jaeheon-v1', '검은 명령선': 'samong-s06-command-wire-v1', '페르소나': 'persona-hwando-w'}
+R380_OF = {'코어 아래의 검은 뿌리': 'samong-p2-core-root-v1', '봉합부인': 'samong-hostess-boss-v1', '순찰자': 'samong-patroller-boss-v1', '강재헌': 'samong-s04-kang-jaeheon-v1', '검은 명령선': 'samong-s06-command-wire-v1', '페르소나': 'persona-hwando-w', '미카엘라': 'persona-michaela-w'}
 def r380k(name):
     mid = R380_OF.get(name)
     if not mid: return 1.0
@@ -189,7 +196,7 @@ def main():
             else:
                 errs, feet, cb = A94.check(im, 6, True); R['castFeet'] = feet; cb = sorted(x for x in cb if x > 0); R['castVis'] = cb[len(cb) // 2] if cb else 0; R['errors'] += ['cast: ' + e for e in errs if '발' not in e]
                 # R1369 이 몸 그림으로 알아보게 '/atk_side6' (cast_side6 이면 이펙트로 옅어짐)
-                rel = f'assets/r1464/{slug}/cast/atk_side6.webp'; out['cast'][name] = {'path': rel, 'cell': 512, 'n': 6, 'fps': 10, 'feet': feet, 'vis': round(R['castVis'] * r380k(name), 1), **({'facing': CAST_FACING[s]} if s in CAST_FACING else {}), **({'when': CAST_WHEN[s]} if s in CAST_WHEN else {})}  # vis: R380 제 그림 보스는 frameFor 칸으로 그림(몸 키 기준)
+                rel = f'assets/r1464/{slug}/cast/atk_side6.webp'; out['cast'][name] = {'path': rel, 'cell': 512, 'n': 6, 'fps': 10, 'feet': feet, 'vis': round(R['castVis'] * r380k(name), 1), **({'facing': CAST_FACING[s]} if s in CAST_FACING else {}), **({'host': CAST_HOST[s]} if s in CAST_HOST else {}), **({'when': CAST_WHEN[s]} if s in CAST_WHEN else {})}  # vis: R380 제 그림 보스는 frameFor 칸으로 그림(몸 키 기준)
             if apply:
                 dst = os.path.join(ROOT, 'r96', 'runtime-text', rel); os.makedirs(os.path.dirname(dst), exist_ok=True)
                 if p == fx and s in FX_LOSSLESS: im.save(dst, 'WEBP', lossless=True, quality=100, method=6)  # 가는 붉은 선은 손실 webp 색 줄임(4:2:0)에 빛이 뭉개짐(S8 R 243→151)
@@ -213,7 +220,7 @@ def main():
               "(function(){'use strict';const D=" + json.dumps(out, ensure_ascii=False, separators=(',', ':')) +
               ";const T=window.__STORYWORLD_MOB_DIR_ART_R1377_DATA__;if(T&&T.enemies){for(const k in D.bodies)T.enemies[k]=D.bodies[k];"
               "/* 시전 자세: 보스 전용 표(없으면 같은 이름 사몽 표를 얕게 베낀 보스 표)에 cast_side — 같은 이름 일반 몹 표는 건드리지 않음 */"
-              "for(const n in D.cast){const kb='@samongboss:'+n,base=T.enemies[kb]||T.enemies['@samong:'+n];if(!base)continue;const E=T.enemies[kb]===base?base:{...base,sheets:{...base.sheets}};E.sheets.cast_side=D.cast[n];T.enemies[kb]=E;}}"
+              "for(const n in D.cast){const kb='@samongboss:'+n,base=T.enemies[kb]||T.enemies['@samong:'+n]||(D.cast[n].host&&T.enemies[D.cast[n].host]);if(!base)continue;const E=T.enemies[kb]===base?base:{...base,sheets:{...base.sheets}};E.sheets.cast_side=D.cast[n];T.enemies[kb]=E;}}"
               "window.__STORYWORLD_SAMONG_BOSS_DOTS_R1464__=Object.freeze({rev:'R1464-dots-1',fx:Object.freeze(D.fx),cast:Object.freeze(D.cast),finisher:D.finisher||null,names:Object.keys(D.bodies).map(k=>k.slice(13))});})();\n")
         for d in ('client-source', 'runtime-text'):
             open(os.path.join(ROOT, 'r96', d, 'samong-boss-dots-r1464-data.js'), 'w', encoding='utf-8').write(js)
