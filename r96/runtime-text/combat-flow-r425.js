@@ -18,12 +18,12 @@
 //  ⑨ 이름(사용자 11:50 "실검무 츠바메가에시 네이밍을 바람베기로 수정"): 패시브 threadTsubameR64 '실검무 · 츠바메가에시' → '실검무 · 바람베기',
 //     패시브 창 안내 문장의 '츠바메가에시'도 '바람베기'로(엔진 원문은 그대로 두고 덧씌움). 저장·효과는 id 로 묶여 있어 그대로.
 //  ⑩ 적 공격 그림 방향(사용자 13:12·13:20): 전수조사로 영웅 반대쪽을 보고 그려진 공격 그림만 골라, 공격 중일 때 대상 쪽을 보게 좌우만 바로잡는다. 아래 설명.
-//  끄기: localStorage['storyworld.r425.flow']='{"size":false}' / '{"punch":false}' / '{"laurenTip":false}' / '{"spiderX":false}' / '{"gaze":false}' / '{"gazeSlot":false}' / '{"plant":false}' / '{"hunter":false}' / '{"bossBar":false}' / '{"mobBar":false}' / '{"feetBars":false}' / '{"samongCross":false}' / '{"atkFace":false}', 예고 표시 켜기 '{"tele":true}'
+//  끄기: localStorage['storyworld.r425.flow']='{"size":false}' / '{"punch":false}' / '{"laurenTip":false}' / '{"spiderX":false}' / '{"gaze":false}' / '{"gazeSlot":false}' / '{"anchor":false}' / '{"plant":false}' / '{"hunter":false}' / '{"bossBar":false}' / '{"mobBar":false}' / '{"feetBars":false}' / '{"samongCross":false}' / '{"atkFace":false}', 예고 표시 켜기 '{"tele":true}'
 (()=>{'use strict';
 if(window.__STORYWORLD_COMBAT_FLOW_R425__)return;
-const REV='R425-flow-10',KEY='storyworld.r425.flow';
+const REV='R425-flow-11',KEY='storyworld.r425.flow';
 const BANDS={normal:[1.22,1.55],leader:[1.45,1.75],mid:[1.60,1.80],boss:[1.90,2.30]},SMIN=.55,SMAX=2.2;
-let prefs={face:true,size:true,punch:true,laurenTip:true,spiderX:true,gaze:true,gazeSlot:true,twoLeg:true,queue:true,calm:true,plant:true,hunter:true,bossBar:true,mobBar:true,feetBars:true,tele:false,samongCross:true,atkFace:true,clean:true};
+let prefs={face:true,size:true,punch:true,laurenTip:true,spiderX:true,gaze:true,gazeSlot:true,twoLeg:true,queue:true,calm:true,anchor:true,plant:true,hunter:true,bossBar:true,mobBar:true,feetBars:true,tele:false,samongCross:true,atkFace:true,clean:true};
 const solo=()=>{let m=null;try{m=window.__STORYWORLD_COOP_SIM_R62__?.mode?.();}catch(_){}return !m||m==='off';};try{prefs={...prefs,...JSON.parse(localStorage.getItem(KEY)||'{}')};}catch(_){}
 const stats={scaled:0,kept:0,refixed:0,sheets:0,punches:0,tips:0,skipped:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.message||e).slice(0,200);};
 const T=()=>typeof time==='number'?time:0;
@@ -304,8 +304,23 @@ function armTE(){if(teOn||typeof tickEnemies!=='function'||typeof moveActor!=='f
    for(const [e,x0,y0] of pre){if(!(e.hp>0))continue;let stood=false;try{stood=calmStep(e,x0,y0,dt,t);}catch(err){fail(err);}
     const d=Math.hypot(e.x-x0,e.y-y0);let o=OWN.get(e);if(!o)OWN.set(e,o={t:-9,sp:0});o.t=t;o.sp=d>.25?0:d/h;/* 순간 이동은 걸음이 아님 */
     if(stood||d<=1e-4)continue;if(prefs.gaze||(prefs.spiderX&&isSpider(e)))steer2(e,x0,y0,dt,t);
-    try{queueStep(e,x0,y0,dt,t);}catch(err){fail(err);}}}}catch(err){fail(err);}
+    try{queueStep(e,x0,y0,dt,t);}catch(err){fail(err);}}
+   if(prefs.anchor)for(const [e] of pre)if(queued(e,t))ANC.set(e,[e.x,e.y,t]);}}catch(err){fail(err);}
   return r;};}
+/* R1478(2차): 줄·공격 사이에 서서 기다리는 몹은 그 틱의 다른 밀어내기(엔진 몸 겹침 풀기·몹 간격)에 밀리지 않고 선 자리에 남는다.
+   밀리면 뒤로 0.2~0.4칸 미끄러졌다 앞이 비었다고 다시 걸어 들어와 앞뒤로 흔들렸다(dist01 자동 전투, 기다리던 몹이 옆 몹에 밀림).
+   맞은 몹(피격 0.5초)은 넉백으로 선 자리에서 0.18칸까지 밀려나 그 자리에 다시 선다(더 밀리면 다시 걸어 들어와 흔들렸다).
+   영웅이나 보스와 몸이 겹친 몹·한 틱에 0.2칸 넘게 옮겨진 몹(순간 이동·밀쳐내기 기술)은 그대로 둔다. 끄기 '{"anchor":false}'. */
+const ANC=new Map(),HIT=new WeakMap(),HOME=new WeakMap(),KNOCK_KEEP=.18;
+function plantTick(){const t=T(),p=typeof player==='object'?player:null;
+ for(const [e,a] of ANC){if(a[2]!==t||!(e.hp>0)||!queued(e,t))continue;if(e.hitTimer>0)HIT.set(e,t);const hit=t-(HIT.get(e)??-9)<.5;
+  const d=Math.hypot(e.x-a[0],e.y-a[1]);if(d>.2){HOME.delete(e);continue;}const re=radius(e);
+  if(p&&Math.hypot(p.x-a[0],p.y-a[1])<re+.23+.05){HOME.delete(e);continue;}let skip=false;for(const o of room.enemies){if(o!==e&&o.hp>0&&big(o)&&Math.hypot(o.x-a[0],o.y-a[1])<re+radius(o)+.05){skip=true;break;}}if(skip){HOME.delete(e);continue;}
+  let h=HOME.get(e);if(!h||h[2]<t-.1)HOME.set(e,h=[a[0],a[1],t]);h[2]=t;
+  if(hit){/* 맞아 밀려남(넉백)은 보이게 두되 선 자리에서 0.18칸까지만 — 그보다 멀리 밀리면 앞이 비었다고 다시 걸어 들어와 흔들렸다 */
+   const hx=e.x-h[0],hy=e.y-h[1],hd=Math.hypot(hx,hy);if(hd>KNOCK_KEEP){e.x=h[0]+hx/hd*KNOCK_KEEP;e.y=h[1]+hy/hd*KNOCK_KEEP;stats.anchorKnock=(stats.anchorKnock||0)+1;}continue;}
+  h[0]=a[0];h[1]=a[1];if(d<=1e-6)continue;e.x=a[0];e.y=a[1];stats.anchorHolds=(stats.anchorHolds||0)+1;}
+ ANC.clear();}
 // R441(사용자 2026-11-09 거미가 왼쪽 아래를 보고 오른쪽 아래로 감): 지그재그 다리는 엔진이 정한 평균 방향과 좌우가 다를 수 있다 →
 //  실제 걸음이 화면 좌·우로 뚜렷하면(엔진 facing 이 left/right) 그 쪽을 보게 한다. 위·아래(front/back)는 엔진 그대로. 끄기 '{"face":false}'.
 function faceStep(e,dx,dy){if(!prefs.face||typeof facing!=='function')return;const f=facing(dx,dy);if(f==='left'||f==='right'){if(e.direction!==f)stats.faceFixed=(stats.faceFixed||0)+1;e.direction=f;}}
@@ -436,7 +451,7 @@ function drawCrosses(){const S=FXS();if(!S||typeof ctx==='undefined'||!ctx)retur
 if(typeof hitEnemy==='function'){const base=hitEnemy;hitEnemy=function(e,amount,source,...a){
  try{const k=source?.kind;if(prefs.samongCross&&solo()&&e){if(LASER.has(k))return markCross(e,source);if(k==='hero-samong-ultimate-r139'&&XL.has(e)&&!bigFoe(e)){stats.xPulseYield=(stats.xPulseYield||0)+1;return false;}}}catch(err){fail(err);}
  return base.apply(this,[e,amount,source,...a]);};}
-if(typeof tick==='function'){const base=tick;tick=function(...a){const r=base.apply(this,a);try{crossTick();}catch(err){fail(err);}return r;};}
+if(typeof tick==='function'){const base=tick;tick=function(...a){const r=base.apply(this,a);try{crossTick();}catch(err){fail(err);}try{plantTick();}catch(err){fail(err);}return r;};}
 if(typeof drawEffect==='function'){const base=drawEffect;drawEffect=function(fe,...a){if(fe===SENTX){try{if(prefs.samongCross)drawCrosses();}catch(err){fail(err);}return;}return base.apply(this,[fe,...a]);};}
 try{FXS()?.warm?.(heroPal(player?.hero),['cross','glow']);}catch(_){}
 // ---- ⑨ 이름: 실검무 · 츠바메가에시 → 실검무 · 바람베기 ----
@@ -499,6 +514,7 @@ function injectTele(n){try{const panel=document.getElementById('panel');if(!pane
  host.appendChild(lab);lab.querySelector('input').onchange=ev=>teleSet(!!ev.target.checked);stats.teleUi=(stats.teleUi||0)+1;return true;}catch(e){fail(e);return true;}}
 if(typeof openPanel==='function'){const opBase=openPanel;openPanel=function(html,...a){try{if(typeof html==='string'&&html.indexOf('츠바메가에시')>=0){renameDefs();html=html.replace(/츠바메가에시/g,'바람베기');stats.renamedHtml=(stats.renamedHtml||0)+1;}}catch(e){fail(e);}const res=opBase.call(this,html,...a);try{if(typeof html==='string'&&/설정/.test(html)){let n=0;const go=()=>{if(!injectTele(n)&&++n<24)requestAnimationFrame(go);};requestAnimationFrame(go);}}catch(e){fail(e);}return res;};}
 function set(k,v){prefs[k]=v!==false;try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return prefs[k];}
-window.__STORYWORLD_COMBAT_FLOW_R425__=Object.freeze({revision:REV,BANDS,set,teleSet,gazeOf,samongCross:Object.freeze({config:SC,live:()=>crosses.map(c=>({id:c.id,enemy:c.e?.id,big:c.big,age:+(T()-c.t0).toFixed(3),done:c.done,dealt:c.dealt||0,box:c.box?{cx:Math.round(c.box.cx),cy:Math.round(c.box.cy),h:Math.round(c.box.h)}:null}))}),artOf:e=>ST.get(e)?.art??null,ownStep:e=>{const o=teOn&&prefs.twoLeg?OWN.get(e):null;return o?{t:o.t,sp:o.sp}:null;},gazeTable:()=>GZ,ALLOW,screenAngle:scrAng,scaleOf:e=>ST.get(e)?.s??1,naturalOf:e=>ST.get(e)?.nat??null,
+window.__STORYWORLD_COMBAT_FLOW_R425__=Object.freeze({revision:REV,BANDS,set,teleSet,gazeOf,samongCross:Object.freeze({config:SC,live:()=>crosses.map(c=>({id:c.id,enemy:c.e?.id,big:c.big,age:+(T()-c.t0).toFixed(3),done:c.done,dealt:c.dealt||0,box:c.box?{cx:Math.round(c.box.cx),cy:Math.round(c.box.cy),h:Math.round(c.box.h)}:null}))}),artOf:e=>ST.get(e)?.art??null,anchored:e=>{if(!teOn||!prefs.queue||!prefs.anchor)return false;const q=Q.get(e);return !!(q&&q.held&&T()-q.last<.1);},/* R1478: 줄·공격 사이에 서서 기다리는 몹 — 몹 간격(R115)이 밀지 않는다(밀리면 뒤로 미끄러졌다 다시 다가오며 앞뒤로 흔들렸다) */
+ ownStep:e=>{const o=teOn&&prefs.twoLeg?OWN.get(e):null;return o?{t:o.t,sp:o.sp}:null;},gazeTable:()=>GZ,ALLOW,screenAngle:scrAng,scaleOf:e=>ST.get(e)?.s??1,naturalOf:e=>ST.get(e)?.nat??null,
  inspect:()=>({revision:REV,prefs:{...prefs},stats:{...stats},lastError,browser:false,GPU:false})});
 })();

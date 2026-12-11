@@ -6,8 +6,10 @@ const checks=[];const ok=(n,p,d)=>checks.push({name:n,pass:!!p,detail:d});
 const FILES=['combat-flow-r425.js','boss-motion-r620.js','bulmyeongwi-r760.js'];
 ok('runtime copies match client-source',FILES.every(f=>fs.readFileSync(path.join(RT,f),'utf8')===C(f)));
 ok('pages.yml runs this check',fs.readFileSync(path.join(R,'..','.github','workflows','pages.yml'),'utf8').includes('r96/qa/r1478/r1478-cpu-check.cjs'));
-ok('doc exists and names the off switches',(()=>{try{const d=fs.readFileSync(path.join(R,'..','docs','enemy-steady-walk-r1478.md'),'utf8');return d.includes('twoLeg')&&d.includes('"nat":false')&&d.includes('"queue":false')&&d.includes('"calm":false')&&d.includes('"steady":false')&&!d.includes('(측정 중)');}catch(_){return false;}})());
+ok('doc exists and names the off switches',(()=>{try{const d=fs.readFileSync(path.join(R,'..','docs','enemy-steady-walk-r1478.md'),'utf8');return d.includes('twoLeg')&&d.includes('"nat":false')&&d.includes('"queue":false')&&d.includes('"calm":false')&&d.includes('"anchor":false')&&d.includes('"steady":false')&&!d.includes('(측정 중)');}catch(_){return false;}})());
 const flow=C('combat-flow-r425.js'),bm=C('boss-motion-r620.js');
+{const pl=C('play-r115.js');ok('R115 spacing leaves anchored (waiting) mobs in place: play-r115 R115-play-3 asks combat-flow anchored() and moves only the other mob',/const REV='R115-play-3'/.test(pl)&&/F\.anchored\(e\)/.test(pl)&&/if\(fa&&fb\)continue/.test(pl)&&/if\(!fa&&!blockedAt\(a\.x/.test(pl)&&/if\(!fb&&!blockedAt\(b\.x/.test(pl));
+ ok('play-r115 runtime copy matches client-source',fs.readFileSync(path.join(RT,'play-r115.js'),'utf8')===pl);}
 ok('no gameplay writes added: combat-flow has no damage/cooldown/save writes, boss-motion writes no enemy state',!/attackCD\s*=|\.damage\s*=|saveGame|localStorage\.setItem\((?!KEY)/.test(flow)&&!/\be\.(x|y|hp|cd|attack|rangedWindup|hitTimer|direction|rest)\s*[-+*]?=(?!=)/.test(bm));
 
 // ───────── A. 걷기 규칙(combat-flow-r425) ─────────
@@ -41,7 +43,7 @@ function follow(env,e,secs,stop){const dirs=[];let turns=0,last=null,frames=0,le
 (async()=>{
  {// A1 목적지를 아는 걸음: 허용 방향 둘 사이로 갈 때 한 번만 꺾는다(예전: 0.35~0.7초마다 번갈아). 도착 시간은 곧게 갈 때와 같게 맞춘다.
   const env=flowEnv(),F=env.__STORYWORLD_COMBAT_FLOW_R425__,e=mk('a1','assets/mobs/x-mob.webp');await prime(env,[e]);e.x=0;e.y=0;e.goal={x:6,y:2.5};
-  ok('revision R425-flow-10, twoLeg on by default, ownStep API',F.revision==='R425-flow-10'&&F.inspect().prefs.twoLeg===true&&typeof F.ownStep==='function',F.inspect().prefs);
+  ok('revision R425-flow-11, twoLeg on by default, ownStep API',F.revision==='R425-flow-11'&&F.inspect().prefs.twoLeg===true&&typeof F.ownStep==='function',F.inspect().prefs);
   ok('art class read (x)',F.gazeOf(e)==='x',F.gazeOf(e));
   const w=follow(env,e,8,()=>Math.hypot(e.goal.x-e.x,e.goal.y-e.y)<.1),straight=6.5/2;
   ok('two-leg route (x class): walks tile-edge direction 0° then 90°, exactly one turn, arrives (last ≤0.12-cell step is the engine\'s own)',w.dirs.slice(0,2).join()==='0,90'&&w.dirs.length<=3&&w.turns===1&&Math.hypot(e.goal.x-e.x,e.goal.y-e.y)<.12,w);
@@ -98,11 +100,21 @@ function follow(env,e,secs,stop){const dirs=[];let turns=0,last=null,frames=0,le
   ok('queue: stops short of the front mob (gap never under 1.0 cell = radii .32+.32 + spacing .42 − .06)',minGap>=1.0&&minGap<=1.1&&back.moving===false&&back.state!=='move',{minGap,x:back.x,moving:back.moving,state:back.state});
   const hx=back.x,hy=back.y;let drift=0;for(let i=0;i<120;i++){step(env,1);drift=Math.max(drift,Math.hypot(back.x-hx,back.y-hy));}
   ok('queue: while waiting it stands exactly still (no creeping, no shaking) and faces the hero',drift<1e-9&&back.direction==='right'&&F.ownStep(back).sp===0&&(F.inspect().stats.queueHolds||0)>=1,{drift,dir:back.direction,stats:F.inspect().stats.queueHolds});
+  ok('anchored API: the waiting mob is anchored (R115 spacing will not slide it back), the standing front mob is not',F.anchored(back)===true&&F.anchored(front)===false,{back:F.anchored(back),front:F.anchored(front)});
+  {front.cd=9;/* 앞 몹이 싸우는 중 → 6초 밀고 들어가기 없이 계속 기다리는 줄 */const sx=back.x,sy=back.y;back.push=[-.012,.004];let pd=0;for(let i=0;i<60;i++){step(env,1);pd=Math.max(pd,Math.hypot(back.x-sx,back.y-sy));}back.push=null;
+   ok('anchor: a waiting mob nudged backwards by another push every tick stays where it stood (no slide back, no walk back in)',pd<1e-9&&(F.inspect().stats.anchorHolds||0)>=60&&F.inspect().prefs.anchor===true,{pd,holds:F.inspect().stats.anchorHolds});
+   back.hitTimer=.14;back.push=[-.04,0];let hd=0;for(let i=0;i<12;i++){step(env,1);hd=Math.max(hd,Math.hypot(back.x-sx,back.y-sy));if(i===8)back.hitTimer=0;}back.push=null;
+   const kx=back.x,ky=back.y;let kd=0;for(let i=0;i<90;i++){step(env,1);kd=Math.max(kd,Math.hypot(back.x-kx,back.y-ky));}
+   ok('anchor: a hit mob still recoils (knock-back shows) but at most 0.18 cell from where it stood, then stands there (no walking back in)',hd>=.15&&hd<=.181&&kd<1e-9&&(F.inspect().stats.anchorKnock||0)>=1,{hd,kd,knock:F.inspect().stats.anchorKnock});front.cd=0;step(env,40);}
+  {const a0=await setup({'storyworld.r425.flow':'{"anchor":false}'});step(a0.env,240);const sx=a0.back.x;a0.back.push=[-.012,0];let pd=0;for(let i=0;i<30;i++){step(a0.env,1);pd=Math.max(pd,Math.abs(a0.back.x-sx));}
+   ok('off switch {"anchor":false}: the waiting mob is pushed back as before and nothing is anchored',pd>.05&&a0.F.anchored(a0.back)===false&&!(a0.F.inspect().stats.anchorHolds>0),pd);}
   front.hp=0;step(env,150);
   ok('queue: walks on once the way is clear and reaches the hero',Math.hypot(env.player.x-back.x,env.player.y-back.y)<.12,[back.x,back.y]);
+  ok('anchored API: a mob that walks on is no longer anchored',F.anchored(back)===false);
   // 끄기: 예전처럼 그대로 걸어 들어간다
   const o=await setup({'storyworld.r425.flow':'{"queue":false}'});let oGap=9;for(let i=0;i<240;i++){step(o.env,1);oGap=Math.min(oGap,Math.hypot(o.front.x-o.back.x,o.front.y-o.back.y));}
   ok('off switch {"queue":false}: walks into the front mob as before',oGap<.5&&o.F.inspect().prefs.queue===false,oGap);
+  ok('off switch {"queue":false}: nothing is anchored (R115 spacing as before)',o.F.anchored(o.back)===false&&o.F.anchored(o.front)===false);
   // 오래 막히면(6초) 잠깐 예전처럼 밀고 들어간다 → 쫓다가 굳지 않는다
   const l=await setup({});step(l.env,60*11);
   ok('queue: after 6 s blocked it pushes in the old way (never stuck for good)',Math.hypot(l.env.player.x-l.back.x,l.env.player.y-l.back.y)<.12&&(l.F.inspect().stats.queuePush||0)>=1,{x:l.back.x,push:l.F.inspect().stats.queuePush});

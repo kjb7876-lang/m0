@@ -48,7 +48,7 @@ check('non-samong walls: R452 one wall top (old varied/door-spike rule only when
  check('R413: a cached wall shape built at the old height is dropped so the engine rebuilds it (no floating wall); fitting shapes are kept',
   !t.idleGeometry.has('wall:w1')&&old.disposed&&t.idleGeometry.get('wall:w2')===ok&&!ok.disposed&&t.activated===1&&t.idleGeometryBytes===10&&A.inspect().stats.staleWallShapes===1,JSON.stringify(A.inspect().stats));
  sb.draw();check('R413: the activateTerrain guard is installed once per renderer',t.activated===1&&typeof A.wallFit==='function');}
-check('R115 revision bumped for the R413 wall-timing fix',/R115-play-2/.test(P));
+check('R115 revision bumped for the R413 wall-timing fix',/R115-play-[2-9]/.test(P));
 // R102 바닥 연출 병용
 check('first ground-changing skill FX kept alongside D2S (mixed by situation)',/r115Mix/.test(read('hero-fx-r102.js'))&&/n>=3\|\|t>=5/.test(read('hero-fx-r102.js')));
 // 방향
