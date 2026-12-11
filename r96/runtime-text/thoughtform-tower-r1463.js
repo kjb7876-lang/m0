@@ -29,7 +29,11 @@ const TOWER=[
  // TS-06 성호(S04-7 6층 무너지는 복도): 찢어진 운동복·짧은 어깨 돌진. '멈추지 못하는 복도' — 판석 연쇄 붕괴.
  {sn:'TS-06',zone:'sz115-S04-7',samong:'kills',nid:'r1463-ts06',name:'성호 악성 사념체',dir:'assets/r1463/ts06/',vis:400,
   feet:{idle_side:[488,488,489,489],walk_side:[488,488,488,488,488,488],walk_up:[489,489,488,489],walk_down:[488,489,489,488],atk_side:[489,488,488,489,489,488],atk_up:[489,488,488,489,489,489],atk_down:[489,489,489,488,488,489],hit_side:[487,489,488],death_side:[488,488,488,488,489,489],skill_cast_side:[488,489,489,489,487,488,487,488]},
-  skill:{name:'멈추지 못하는 복도',layout:'one',fx:'skill_fx8',n:8,fps:10,impact:4,radius:1.9,size:5.6,anchor:350,dmgK:1.3,cast:1.0,release:.5,cd:9.5,first:4,range:8}}
+  skill:{name:'멈추지 못하는 복도',layout:'one',fx:'skill_fx8',n:8,fps:10,impact:4,radius:1.9,size:5.6,anchor:350,dmgK:1.3,cast:1.0,release:.5,cd:9.5,first:4,range:8}},
+ // TS-07 지수(S04-8 7층 지수의 집들, 미로): 판잣집 껍데기 몸·목공 망치. '허물고 또 짓는 집' — 영웅 자리에 판자 집이 지어졌다 무너짐.
+ {sn:'TS-07',zone:'sz115-S04-8',samong:'exit',nid:'r1463-ts07',name:'지수 악성 사념체',dir:'assets/r1463/ts07/',vis:400,
+  feet:{idle_side:[489,485,488,488],walk_side:[489,487,489,489,488,489],walk_up:[489,489,488,489],walk_down:[489,488,489,488],atk_side:[488,488,488,489,489,488],atk_up:[489,489,488,488,489,489],atk_down:[488,489,489,489,489,488],hit_side:[488,488,489],death_side:[489,489,484,489,487,484],skill_cast_side:[488,488,488,489,489,488,488,488]},
+  skill:{name:'허물고 또 짓는 집',layout:'one',fx:'skill_fx8',n:8,fps:10,impact:4,radius:1.5,size:5.6,anchor:488,dmgK:1.3,cast:1.0,release:.5,cd:9,first:4,range:8}}
 ];
 const A=window.__STORYWORLD_THOUGHTFORM_R1462__,added=[],failed=[];
 if(A&&typeof A.add==='function')for(const t of TOWER){let r=false;try{r=A.add(t)===true;}catch(_){}(r?added:failed).push(t.sn);}
