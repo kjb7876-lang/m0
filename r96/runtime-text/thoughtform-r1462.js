@@ -15,7 +15,7 @@
 //  끄기: localStorage['storyworld.r1462.thoughtform']='{"on":false}'. 점검: window.__STORYWORLD_THOUGHTFORM_R1462__.inspect()
 (()=>{'use strict';
 if(window.__STORYWORLD_THOUGHTFORM_R1462__)return;
-const REV='R1462-thoughtform-7',KEY='storyworld.r1462.thoughtform';
+const REV='R1462-thoughtform-8',KEY='storyworld.r1462.thoughtform';
 let prefs={on:true};try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s.on==='boolean')prefs.on=s.on;}catch(_){}
 const stats={rooms:0,spawned:0,casts:0,hits:0,fxDrawn:0,errors:0};let lastError=null,lastDraw=null;
 const fail=e=>{stats.errors++;lastError=String(e?.message||e).slice(0,200);};
@@ -79,14 +79,28 @@ const TABLE=[
   skill:{name:'덧씌운 여섯 이름',layout:'blades6',fx:'skill_fx8',n:8,fps:10,impact:4,radius:1.0,size:5.6,anchor:380,dmgK:1.2,cast:1.0,release:.5,cd:9,first:4,range:8}},
  {sn:'SN-14',zone:'ep1b01',base:'mb-ep1b01',nid:'r1462-sn14',name:'의목사 A 악성 사념체',dir:'assets/r1462/sn14/',vis:403,
   feet:{idle_side:[488,488,488,488],walk_side:[488,488,488,488,488,488],walk_up:[488,488,488,488],walk_down:[488,488,488,488],atk_side:[488,487,487,488,488,488],atk_up:[488,487,487,488,488,488],atk_down:[488,488,488,488,488,488],hit_side:[488,488,488],death_side:[488,488,487,486,482,471],skill_cast_side:[488,487,488,488,488,488,488,488]},
-  skill:{name:'영웅의 명패',layout:'one',fx:'skill_fx8',n:8,fps:10,impact:3,radius:1.7,size:8.8,anchor:410,dmgK:1.35,cast:1.0,release:.5,cd:9,first:4,range:8}}
+  skill:{name:'영웅의 명패',layout:'one',fx:'skill_fx8',n:8,fps:10,impact:3,radius:1.7,size:8.8,anchor:410,dmgK:1.35,cast:1.0,release:.5,cd:9,first:4,range:8}},
+// SN-15~17(Dots 12-11 00:1xZ, R1462l). 걷기 떠오름은 Dots 가 넣어 옴(walkbob 안 함, 발 줄은 그대로 잰 값). skill_fx8 은 칸 오른쪽에 치우쳐 r1462/fxshift.py 로 가운데로(15 -56·16 -112·17 -64px) + fxpunch.
+//  SN-15 서윤(ep1b05 '심장빛 무대감독' 뒤, 구역 보스는 붉은 하이힐의 서윤): 등 뒤의 실 = 붉은 실이 감아 끌어당긴 뒤 하이힐 충격(pull).
+//  SN-16 아르벨리아(kair02): 원래 중간보스가 없는 구역 → pre = 보스 앞 중간보스(들어선 방에서 보스가 숨은 채일 때 한 번, 체력 = 보스). 삭제 모래시계 = 모래 폭포 세 자리, 맞으면 잠깐 느려짐(slow 초, 엔진 heroSlowUntil150).
+//  SN-17 이우솔(murder02): base = 장민재 사념체(SN-05) → 사념체 다음 두 번째 사념체. 기록 없는 7층 = 방화문 틈 연기 손이 붙잡음(slow).
+ {sn:'SN-15',zone:'ep1b05',base:'mb-ep1b05',nid:'r1462-sn15',name:'서윤 악성 사념체',dir:'assets/r1462/sn15/',vis:402,
+  feet:{idle_side:[487,487,487,487],walk_side:[487,487,487,487,487,487],walk_up:[487,486,486,486],walk_down:[487,487,487,487],atk_side:[487,486,486,488,488,487],atk_up:[487,487,487,487,487,487],atk_down:[487,488,488,487,487,487],hit_side:[487,487,487],death_side:[487,487,484,487,481,451],skill_cast_side:[487,487,487,487,487,486,486,487]},
+  skill:{name:'등 뒤의 실',layout:'one',fx:'skill_fx8',n:8,fps:10,impact:5,radius:1.5,size:8.6/* QA 8.71: 실·하이힐 약함 → 3~5칸 진하게·1.3배 */,anchor:440,flip:1,pull:1.2,dmgK:1.3,cast:1.0,release:.5,cd:9,first:4,range:8}},
+ {sn:'SN-16',zone:'kair02',pre:'kair-great-03',nid:'r1462-sn16',name:'아르벨리아 악성 사념체',dir:'assets/r1462/sn16/',vis:401,
+  feet:{idle_side:[488,488,488,488],walk_side:[488,488,488,488,488,488],walk_up:[487,487,487,487],walk_down:[488,488,488,488],atk_side:[488,487,487,488,488,488],atk_up:[487,488,488,488,488,487],atk_down:[488,488,488,488,488,488],hit_side:[488,488,488],death_side:[488,488,488,488,488,487],skill_cast_side:[488,488,488,488,488,488,488,488]},
+  skill:{name:'삭제 모래시계',layout:'rain3',fx:'skill_fx8',n:8,fps:10,impact:3,radius:1.05,size:6.0,anchor:486,slow:1.6,dmgK:1.2,cast:1.0,release:.5,cd:9.5,first:4,range:8}},
+ {sn:'SN-17',zone:'murder02',base:'r1462-sn05',nid:'r1462-sn17',name:'이우솔 악성 사념체',dir:'assets/r1462/sn17/',vis:401,
+  feet:{idle_side:[488,488,488,488],walk_side:[488,488,488,488,488,488],walk_up:[488,488,488,488],walk_down:[487,487,487,487],atk_side:[488,487,487,487,488,488],atk_up:[488,487,488,488,488,488],atk_down:[487,487,487,488,488,487],hit_side:[483,482,488],death_side:[486,487,482,484,475,459],skill_cast_side:[488,486,487,487,487,486,487,488]},
+  skill:{name:'기록 없는 7층',layout:'one',fx:'skill_fx8',n:8,fps:10,impact:4,radius:1.6,size:7.4,anchor:460,slow:1.2,dmgK:1.3,cast:1.0,release:.5,cd:9.5,first:4,range:8}}
 ];
 // QA r2 미달로 뺐다가(12-10 11:42Z) Dots r2(feedback-1, 12:05Z) 로 되돌린 것: SN-02 skill_fx8 다시 그림(칼 여섯 자루가 한 칸 안에 차례로 → layout one), SN-03 idle·walk·atk 7시트 다시 그림. 원본 src/SN-0x-dots-r2, 합친 판 SN-0x-r3.
 // 비어 있으면 보류 없음
 const HELD_R1462=[
 
 ];
-const BY_ZONE=new Map(TABLE.filter(s=>!s.samong).map(s=>[s.zone,s])),BY_SZ=new Map(TABLE.filter(s=>s.samong).map(s=>[s.zone,s])),BY_NID=new Map(TABLE.map(s=>[s.nid,s]));
+/* 이야기 구역마다 차례 목록(SN-05 → SN-17 처럼 한 구역 두 사념체) */const BY_ZONE=new Map();for(const s of TABLE)if(!s.samong){if(!BY_ZONE.has(s.zone))BY_ZONE.set(s.zone,[]);BY_ZONE.get(s.zone).push(s);}
+const BY_SZ=new Map(TABLE.filter(s=>s.samong).map(s=>[s.zone,s])),BY_NID=new Map(TABLE.map(s=>[s.nid,s]));
 // ── 그림 표(R1377) ──
 function registerArt(){const D=window.__STORYWORLD_MOB_DIR_ART_R1377_DATA__;if(!D||!D.enemies)return false;
  for(const s of TABLE){const k=s.nid+'@'+s.zone;if(D.enemies[k]&&D.enemies[k].r1462)continue;
@@ -97,26 +111,32 @@ function copyActor(b){const c={};for(const [k,v] of Object.entries(b)){if(v&&typ
   else{try{c[k]=structuredClone(v);}catch(_){c[k]=null;}}}else c[k]=v;}return c;}
 // R1346 보스 표: 사념체는 제 고유 스킬이 있으니(own) 공용 시그니처를 받지 않고, 이름 해시로 붙던 R330 재해(화산 등)도 끈다 — 고유 스킬이 묻히지 않게(사용자 12-10 '공용보다 고유 스킬 위주'). 공용 운석(R241)은 모든 보스 유지 규칙대로 둔다.
 function registerIdentity(){const I=window.__STORYWORLD_BOSS_IDENTITY_R1346__;if(!I||typeof I.register!=='function')return false;for(const s of TABLE){try{I.register(s.nid,{own:true,disaster:false});}catch(err){fail(err);}}return true;}
-function addTo(r,id,b){const s=BY_ZONE.get(String(id));if(!s||!b)return null;registerArt();registerIdentity();
+function addTo(r,id,b,s,dk){if(!s||!b)return null;registerArt();registerIdentity();
  const c=copyActor(b);const zp=String(b.id||'').includes(':')?String(b.id).split(':')[0]:String(id);
  Object.assign(c,{id:zp+':'+s.nid,nativeId:s.nid,name:s.name,path:s.dir+'body.webp',midboss:true,boss:false,hp:b.maxHp,maxHp:b.maxHp,spawnState:'hidden',state:'idle',x:Number(b.homeX??b.x),y:Number(b.homeY??b.y),
   deadRecorded:false,attack:null,aim:null,r1462:s.sn,r1462Cast:null,floatR1462:true});
  {const q=clearSpot(r,c.x,c.y,b);c.x=c.homeX=q.x;c.y=c.homeY=q.y;}
- r.enemies.push(c);r.r1462Spawned=s.nid;r.r1462Down=0;stats.spawned++;try{image(s.dir+s.skill.fx+'.webp');}catch(_){}stats.rooms++;return c;}
+ r.enemies.push(c);r.r1462Spawned=s.nid;r.r1462DK=dk||null;r.r1462Down=0;stats.spawned++;try{image(s.dir+s.skill.fx+'.webp');}catch(_){}stats.rooms++;return c;}
 const DKEY='storyworld.r1462.defeated';let defeated={};try{const v=JSON.parse(localStorage.getItem(DKEY)||'{}');if(v&&typeof v==='object')defeated=v;}catch(_){}
 const saveDef=()=>{try{localStorage.setItem(DKEY,JSON.stringify(defeated));}catch(_){}};
 const layerNow=()=>String(G('layer')||'STORY');
 function doneZone(id){try{const f=G('completed');return typeof f==='function'?!!f(id):false;}catch(_){return false;}}
 // 방마다 한 번: 원래 중간보스가 쓰러졌고(체력 0) 사념체가 아직 없고 지역이 끝나지 않았으면 붙인다
-const TPL=new WeakMap();/* 방마다 원래 중간보스 본(엔진이 쓰러진 적을 목록에서 빼도 남게) */
-function template(r,s){const b=r.enemies.find(e=>e&&e.midboss&&e.nativeId===s.base);if(b){if(b.hp>0||!TPL.has(r))TPL.set(r,copyActor(b));return {b,t:TPL.get(r)};}
- if(!TPL.has(r)){try{const mk=G('makeRoom');const f=typeof mk==='function'?mk(String(r.id)):null;const o=f&&f.enemies&&f.enemies.find(e=>e&&e.midboss&&e.nativeId===s.base);if(o)TPL.set(r,copyActor(o));}catch(err){fail(err);}}
- return {b:null,t:TPL.get(r)||null};}
+const TPL=new WeakMap();/* 방마다 원래 중간보스 본(엔진이 쓰러진 적을 목록에서 빼도 남게) — 한 방 여러 사념체라 base 마다 */
+function template(r,s){let M=TPL.get(r);if(!M){M=new Map();TPL.set(r,M);}const b=r.enemies.find(e=>e&&e.midboss&&e.nativeId===s.base);if(b){if(b.hp>0||!M.has(s.base))M.set(s.base,copyActor(b));return {b,t:M.get(s.base)};}
+ if(!M.has(s.base)&&!String(s.base).startsWith('r1462-')){try{const mk=G('makeRoom');const f=typeof mk==='function'?mk(String(r.id)):null;const o=f&&f.enemies&&f.enemies.find(e=>e&&e.midboss&&e.nativeId===s.base);if(o)M.set(s.base,copyActor(o));}catch(err){fail(err);}}
+ return {b:null,t:M.get(s.base)||null};}
 // 원래 중간보스가 쓰러졌거나(체력 0) 목록에서 빠졌고, 사념체가 아직 없고, 쓰러뜨린 적 없고, 지역이 끝나지 않았으면 붙인다
-function ensureSpawn(r){const id=String(r&&r.id||''),s=BY_ZONE.get(id);if(!prefs.on||!s||!Array.isArray(r.enemies)||r.samongR103||r.survivalR600)return null;/* 사몽 방 id 는 에피소드 host(ep1a10·u202 등 이야기 지역)·무한생존 방도 지역 id 를 빌림 → 이야기 사념체가 새지 않게(R1462i) */const dk=layerNow()+':'+id;
- const {b,t}=template(r,s);
+// 구역의 첫 사념체는 예전 쓰러짐 키(층:구역) 그대로, 뒤 사념체는 층:구역:SN
+const dkey=(s,id)=>layerNow()+':'+id+((BY_ZONE.get(id)||[])[0]===s?'':':'+s.sn);
+function ensureSpawn(r){const id=String(r&&r.id||''),L=BY_ZONE.get(id);if(!prefs.on||!L||!Array.isArray(r.enemies)||r.samongR103||r.survivalR600)return null;/* 사몽 방 id 는 에피소드 host(ep1a10·u202 등 이야기 지역)·무한생존 방도 지역 id 를 빌림 → 이야기 사념체가 새지 않게(R1462i) */
+ for(const s of L){const c=s.pre?spawnPre(r,id,s):spawnAfter(r,id,s);if(c)return c;}return null;}
+function spawnAfter(r,id,s){const dk=dkey(s,id);const {b,t}=template(r,s);
  if(b&&b.hp>0){if(defeated[dk]){delete defeated[dk];saveDef();}return null;}/* 새 도전(원래 중간보스가 살아 있음) */
- if(!t||r.enemies.some(e=>e&&e.nativeId===s.nid)||defeated[dk]||doneZone(id))return null;return addTo(r,id,t);}
+ if(!t||r.enemies.some(e=>e&&e.nativeId===s.nid)||defeated[dk]||doneZone(id))return null;return addTo(r,id,t,s,dk);}
+// pre(R1462l): 원래 중간보스가 없는 구역 — 들어선 방에서 보스가 숨은 채(보스전 전)일 때 방마다 한 번 보스 앞 중간보스로. 새 방 = 새 도전이라 쓰러짐 기억은 안 본다.
+function spawnPre(r,id,s){const P=r.r1462Pre||(r.r1462Pre={});if(P[s.nid])return null;const B=r.enemies.find(e=>e&&e.boss&&e.nativeId===s.pre);
+ if(!B||!(B.hp>0)||B.spawnState!=='hidden'||r.engaged||r.enemies.some(e=>e&&e.nativeId===s.nid)||doneZone(id))return null;P[s.nid]=1;return addTo(r,id,copyActor(B),s,dkey(s,id));}
 // ── 사몽 구역(R1462i) ── 원래 중간보스가 없어 정한 때에 사몽 생성 길(spawnMob)로 깨어 있는 중간보스를 낸다.
 //  전투 구역: samongBossR170 표지로 ZN.done() 이 막고 HUD 가 '…를 쓰러뜨려야 문'. 미로: 끝의 문이 처음부터 열려 있어 살아 있는 동안 문 그림을 걷어 둔다(쓰러뜨리면 하나 돌려놓음).
 function smAtk(){let v=40;try{const ap=G('attackPower');v=Number(typeof ap==='function'?ap():0)||40;const p=hero()||{};const rk=G('rank');if(p.samong>0)v/=7+.4*(typeof rk==='function'?Number(rk('samongPower'))||0:0);else if(p.ego>0){const n=Math.max(1,p.egoStackR169||1);v/=1.55*(1+.07*(n-1));}}catch(_){}return Math.max(1,v);}
@@ -154,12 +174,14 @@ function start(e,s,now,p){const k=s.skill;e.r1462Cast={t0:now,t1:now+k.cast,shee
  const C={e,s,k,t0:now,fire:now+k.release,rows:[],hit:false,dmg:Math.max(1,(Number(e.damage)||12)*k.dmgK),fired:false};casts.push(C);if(casts.length>8)casts.shift();stats.casts++;}
 function fire(C,p){const L=LAYOUT[C.k.layout]||LAYOUT.rain3;C.left=p.x<C.e.x;for(const [dx,dy,d] of L)C.rows.push({x:p.x+dx,y:p.y+dy,t0:C.fire+d,hit:false});C.fired=true;}
 function hurtHero(C,w){if(C.hit)return;const hf=G('hurt');if(typeof hf!=='function')return;let r;try{r=hf(C.dmg,{kind:'r1462-thoughtform',name:C.k.name,owner:C.e.id,enemy:C.e,source:C.e,boss:true,r1462:C.s.sn,x:w.x,y:w.y});}catch(err){fail(err);return;}
- if(r==='ignored'||r==='invulnerable'||r==='parried'||r===false)return;C.hit=true;stats.hits++;if(C.k.pull)pull(C);}
+ if(r==='ignored'||r==='invulnerable'||r==='parried'||r===false)return;C.hit=true;stats.hits++;if(C.k.pull)pull(C);if(C.k.slow)slowHero(C);}
+// 모래·연기 손(R1462l): 엔진 느려짐(heroSlowUntil150 = 걸음 0.62배)·상태 표시(storyStatus150)를 그대로 쓴다
+function slowHero(C){const p=hero();if(!p)return;const t=T(),u=t+C.k.slow;p.heroSlowUntil150=Math.max(Number(p.heroSlowUntil150)||0,u);p.storyStatus150={key:'slow',label:C.k.name,until:p.heroSlowUntil150};stats.slows=(stats.slows||0)+1;}
 // 실 창: 영웅을 사념체 쪽으로 조금 끈다 — 네 걸음으로 나눠 막힌 칸(blocked) 앞에서 멈춘다. 끄는 길이는 사념체까지 거리-1.2 를 넘지 않음
 function pull(C){const p=hero(),bl=G('blocked');if(!p||typeof bl!=='function')return;const dx=C.e.x-p.x,dy=C.e.y-p.y,d=Math.hypot(dx,dy);if(!(d>1.3))return;
  const L=Math.min(C.k.pull,d-1.2),ux=dx/d,uy=dy/d;for(let i=0;i<4;i++){const nx=p.x+ux*L/4,ny=p.y+uy*L/4;let b=true;try{b=bl(nx,ny);}catch(_){}if(b)break;p.x=nx;p.y=ny;}stats.pulls=(stats.pulls||0)+1;}
 function step(){const now=T(),r=G('room'),p=hero();if(!prefs.on||!r||!p||G('loading')){return;}
- /* 쓰러짐 기억: 체력 0 이거나 엔진이 목록에서 뺐으면(쓰러진 적 정리) */if(r.r1462Spawned&&!r.r1462Down&&!(r.enemies||[]).some(e=>e&&e.nativeId===r.r1462Spawned&&e.hp>0)){r.r1462Down=1;defeated[layerNow()+':'+r.id]=1;saveDef();}
+ /* 쓰러짐 기억: 체력 0 이거나 엔진이 목록에서 뺐으면(쓰러진 적 정리) */if(r.r1462Spawned&&!r.r1462Down&&!(r.enemies||[]).some(e=>e&&e.nativeId===r.r1462Spawned&&e.hp>0)){r.r1462Down=1;defeated[r.r1462DK||(layerNow()+':'+r.id)]=1;saveDef();}
  try{ensureSpawn(r);}catch(err){fail(err);}try{smStep(r);}catch(err){fail(err);}
  if(G('modal'))return;
  for(const C of casts){const live=awake(C.e,r);if(!C.fired&&now>=C.fire){if(live)fire(C,p);else C.fired=true;}

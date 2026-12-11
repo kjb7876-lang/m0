@@ -48,7 +48,7 @@ try{
  ok(end.act==='boss'||end.fin||(end.done&&!a3.wasDone),'⑤ 사념체 뒤 다음 단계로: '+JSON.stringify({a3,end}));
 
  // ⑥ SN-02~07: 구역마다 원래 중간보스가 쓰러진 뒤 사념체가 나오고, 제 시전 시트·이펙트를 그리며, 자산이 다 읽힌다
- for(const [sn,z,mid,name] of [['02','u202','u202-mid','의목사 B'],['03','hando01','mb-hando01','라우렌 두 주인'],['04','murder01','mb-murder01','윤하람'],['05','murder02','mb-murder02','장민재'],['06','murder04','murder04-mid','고서진'],['07','murder03','mb-murder03','한이경'],['14','ep1b01','mb-ep1b01','의목사 A']]){
+ for(const [sn,z,mid,name] of [['02','u202','u202-mid','의목사 B'],['03','hando01','mb-hando01','라우렌 두 주인'],['04','murder01','mb-murder01','윤하람'],['05','murder02','mb-murder02','장민재'],['06','murder04','murder04-mid','고서진'],['07','murder03','mb-murder03','한이경'],['14','ep1b01','mb-ep1b01','의목사 A'],['15','ep1b05','mb-ep1b05','서윤']]){
   await p.evaluate(async z=>{await enterRegion(z,null,{layer:'DREAM',restore:true});},z);await p.waitForFunction(()=>!loading,null,{timeout:150000});await skip(p);await p.evaluate(()=>{guide=false;player.hp=player.maxHp=1e9;});
   await kill({toString:()=>'e=>e.nativeId==='+JSON.stringify(mid)});await skip(p);await ticks(40);await skip(p);
   const g=await p.evaluate(sn=>{const e=room.enemies.find(e=>e.nativeId==='r1462-sn'+sn);return e?{name:e.name,st:e.spawnState}:null;},sn);
@@ -57,7 +57,7 @@ try{
   await p.evaluate(sn=>{const e=room.enemies.find(e=>e.nativeId==='r1462-sn'+sn);e.spawnState='active';for(const [dx,dy] of [[2.5,.3],[-2.5,.3],[0,2.5],[0,-2.5],[1.8,1.8],[-1.8,1.8],[1.8,-1.8],[-1.8,-1.8]]){if(!blocked(e.x+dx,e.y+dy,.4,room)){player.x=e.x+dx;player.y=e.y+dy;break;}}window.__STORYWORLD_THOUGHTFORM_R1462__.cast(e);},sn);
   await waitGame(.35);const look=await p.evaluate(sn=>JSON.stringify(window.__STORYWORLD_MOB_DIR_ART_R1377__.lookOf?.(room.id+':r1462-sn'+sn)||null),sn);
   await waitGame(1.4);const I=await p.evaluate(()=>window.__STORYWORLD_THOUGHTFORM_R1462__.inspect());
-  if(sn==='04'||sn==='14')await p.screenshot({path:out+'/r1462-sn'+sn+'.png'});
+  if(sn==='04'||sn==='14'||sn==='15')await p.screenshot({path:out+'/r1462-sn'+sn+'.png'});
   ok(new RegExp('r1462/sn'+sn+'/skill_cast_side8').test(look)&&I.fxDrawn>f0&&I.errors===0,'⑥ SN-'+sn+' 시전 시트·이펙트 '+JSON.stringify({look:look.slice(0,90),fx:I.fxDrawn-f0,err:I.lastError}));
   const bad=await p.evaluate(async sn=>{const out=[];for(const f of ['idle_side4','walk_side6','walk_up4','walk_down4','atk_side6','atk_up6','atk_down6','hit_side3','death_side6','skill_cast_side8','skill_fx8','body']){const r=await fetch('assets/r1462/sn'+sn+'/'+f+'.webp');if(!r.ok)out.push(f+':'+r.status);}return out;},sn);
   ok(bad.length===0,'⑥ SN-'+sn+' 자산 읽기 '+bad.join(','));}
@@ -117,5 +117,35 @@ try{
    await waitGame(1.6);const I=await p.evaluate(()=>window.__STORYWORLD_THOUGHTFORM_R1462__.inspect());await p.screenshot({path:out+'/r1462-sn12.png'});ok(I.fxDrawn>f0&&I.errors===0,'⑩ SN-12 이펙트 '+JSON.stringify({fx:I.fxDrawn-f0,err:I.lastError}));}}
  for(const sn of ['10','11','12','13','14']){const bad=await p.evaluate(async sn=>{const out=[];for(const f of ['idle_side4','walk_side6','walk_up4','walk_down4','atk_side6','atk_up6','atk_down6','hit_side3','death_side6','skill_cast_side8','skill_fx8','body']){const r=await fetch('assets/r1462/sn'+sn+'/'+f+'.webp');if(!r.ok)out.push(f+':'+r.status);}return out;},sn);ok(bad.length===0,'⑩ SN-'+sn+' 자산 읽기 '+bad.join(','));}
 
+ // ⑫ R1462l: SN-16 아르벨리아(kair02, 원래 중간보스 없음) = 보스 앞 중간보스 — 들어서면 숨은 채, 첫 제단에 사념체가 먼저 깨고 보스는 숨은 채, 쓰러진 뒤 제단에 보스.
+ //  SN-17 이우솔(murder02) = 장민재 사념체(SN-05)가 쓰러진 뒤 두 번째 사념체. 둘 다 시전 시트·이펙트, 맞으면 느려짐.
+ const castCheck=async(sn,tag)=>{const f0=await p.evaluate(()=>window.__STORYWORLD_THOUGHTFORM_R1462__.inspect().fxDrawn),h0=await p.evaluate(()=>window.__STORYWORLD_THOUGHTFORM_R1462__.inspect().hits);
+  await p.evaluate(sn=>{const e=room.enemies.find(e=>e.nativeId==='r1462-sn'+sn);e.spawnState='active';e.hp=e.maxHp=1e9;player.heroSlowUntil150=0;for(const [dx,dy] of [[2.5,.3],[-2.5,.3],[0,2.5],[0,-2.5],[1.8,1.8],[-1.8,1.8],[1.8,-1.8],[-1.8,-1.8]]){if(!blocked(e.x+dx,e.y+dy,.4,room)){player.x=e.x+dx;player.y=e.y+dy;break;}}window.__STORYWORLD_THOUGHTFORM_R1462__.cast(e);},sn);
+  await waitGame(.35);const look=await p.evaluate(sn=>JSON.stringify(window.__STORYWORLD_MOB_DIR_ART_R1377__.lookOf?.(room.id+':r1462-sn'+sn)||null),sn);
+  await p.waitForFunction(h0=>{for(let i=0;i<40&&storyScene;i++)advanceScene();if(modal)closePanel(true);const sp=window.__STORYWORLD_THOUGHTFORM_R1462__.inspect().spots;if(sp.length){player.x=sp[0][0];player.y=sp[0][1];player.invincible=0;}return window.__STORYWORLD_THOUGHTFORM_R1462__.inspect().hits>h0;},h0,{timeout:240000,polling:150}).catch(()=>{});
+  await waitGame(.25);const I=await p.evaluate(()=>({...window.__STORYWORLD_THOUGHTFORM_R1462__.inspect(),slow:player.heroSlowUntil150>time}));await p.screenshot({path:out+'/r1462-sn'+sn+'.png'});
+  ok(new RegExp('r1462/sn'+sn+'/skill_cast_side8').test(look)&&I.fxDrawn>f0&&I.errors===0,tag+' SN-'+sn+' 시전 시트·이펙트 '+JSON.stringify({look:look.slice(0,90),fx:I.fxDrawn-f0,err:I.lastError}));return I;};
+ {await p.evaluate(async z=>{await enterRegion(z,null,{layer:'DREAM',restore:true});},'kair02');await p.waitForFunction(()=>!loading,null,{timeout:150000});await skip(p);await p.evaluate(()=>{guide=false;player.hp=player.maxHp=1e9;});await ticks(5);
+  const st=()=>p.evaluate(()=>({sn:room.enemies.find(e=>e.nativeId==='r1462-sn16')?.spawnState||null,snHp:room.enemies.find(e=>e.nativeId==='r1462-sn16')?.hp??null,boss:room.enemies.find(e=>e.boss)?.spawnState,act:room.activeEncounter,stage:room.encounterStage}));
+  const s0=await st();ok(s0.sn==='hidden'&&s0.boss==='hidden','⑫ kair02 들어서면 보스 앞 숨은 SN-16 '+JSON.stringify(s0));
+  await kill(e=>!e.boss&&!e.midboss);const a1=await altar();await ticks(200);const s1=await st();
+  ok(s1.sn==='active'&&s1.boss==='hidden'&&s1.act==='midboss','⑫ 첫 제단: SN-16 먼저 깨어남(보스는 숨은 채) '+JSON.stringify({a1,s1}));
+  const bar=await p.evaluate(()=>document.getElementById('bossTitle')?.textContent||'');ok(/아르벨리아 악성 사념체/.test(bar),'⑫ 보스바 이름 '+bar);
+  const I=await castCheck('16','⑫');ok(I.slow,'⑫ SN-16 모래 맞으면 느려짐 '+JSON.stringify({hits:I.hits,slows:I.slows}));
+  await kill(e=>e.nativeId==='r1462-sn16');await skip(p);await ticks(60);await skip(p);const a2=await altar();await ticks(200);const s2=await st();
+  ok(s2.boss==='active'&&s2.act==='boss'&&!(s2.snHp>0),'⑫ SN-16 쓰러진 뒤 제단: 보스 '+JSON.stringify({a2,s2}));}
+ // murder02 는 ⑥ 에서 DREAM 층을 끝냈으니(원래 중간보스를 제단 없이 바로 쓰러뜨리면 구역이 끝남) STORY 층에서 제단 차례대로 본다
+ {await p.evaluate(async z=>{localStorage.removeItem('storyworld.r1462.defeated');await enterRegion(z,null,{layer:'STORY',restore:true});},'murder02');await p.waitForFunction(()=>!loading,null,{timeout:150000});await skip(p);await p.evaluate(()=>{guide=false;player.hp=player.maxHp=1e9;});
+  const live=()=>p.evaluate(()=>({sn:room.enemies.filter(e=>/r1462-sn/.test(e.nativeId||'')&&e.hp>0).map(e=>e.nativeId+':'+e.spawnState),done:!!completed('murder02','STORY'),act:room.activeEncounter}));
+  const d0=await live();ok(!d0.done&&!d0.sn.length,'⑫ murder02(STORY) 끝나지 않은 새 방 '+JSON.stringify(d0));
+  /* murder02 는 헤드리스에서 제단으로 원래 중간보스가 안 깨어남(stage bossReady, 12-11 관찰 — SN-05 이전부터의 흐름, 별도 확인) → ⑥ 처럼 바로 쓰러뜨려 차례만 본다 */
+  await kill(e=>!e.boss&&!e.midboss);const a1=null;await kill(e=>e.nativeId==='mb-murder02');await skip(p);await ticks(80);await skip(p);
+  const g5=await live();ok(g5.sn.join()==='r1462-sn05:hidden'&&!g5.done,'⑫ 원래 중간보스 뒤엔 SN-05 만(숨은 채) '+JSON.stringify({a1,g5}));
+  await kill(e=>e.nativeId==='r1462-sn05');await skip(p);await ticks(80);await skip(p);
+  const g17=await live();ok(g17.sn.join()==='r1462-sn17:hidden'&&!g17.done,'⑫ SN-05 쓰러진 뒤 SN-17(숨은 채)·지역 안 끝남 '+JSON.stringify(g17));
+  if(g17.sn.length){const I=await castCheck('17','⑫');ok(I.slow,'⑫ SN-17 연기 손 맞으면 느려짐 '+JSON.stringify({hits:I.hits,slows:I.slows}));}
+  await kill(e=>e.nativeId==='r1462-sn17');await skip(p);await ticks(80);await skip(p);const de=await p.evaluate(()=>JSON.parse(localStorage.getItem('storyworld.r1462.defeated')||'{}'));
+  ok(de['STORY:murder02']===1&&de['STORY:murder02:SN-17']===1,'⑫ 쓰러짐 기억 키(SN-05 예전 키·SN-17 제 키) '+JSON.stringify(de));}
+ for(const sn of ['15','16','17']){const bad=await p.evaluate(async sn=>{const out=[];for(const f of ['idle_side4','walk_side6','walk_up4','walk_down4','atk_side6','atk_up6','atk_down6','hit_side3','death_side6','skill_cast_side8','skill_fx8','body']){const r=await fetch('assets/r1462/sn'+sn+'/'+f+'.webp');if(!r.ok)out.push(f+':'+r.status);}return out;},sn);ok(bad.length===0,'⑫ SN-'+sn+' 자산 읽기 '+bad.join(','));}
 }catch(e){fail++;console.log('FAIL error',String(e).slice(0,300));try{await p.screenshot({path:out+'/r1462-error.png'});}catch(_){}}
 console.log(`R1462 browser ${pass}/${pass+fail}`);await b.close();process.exit(fail?1:0);
