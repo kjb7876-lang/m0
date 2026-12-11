@@ -32453,6 +32453,36 @@
       "sha256": "5f6b58c206e55e22b3b282c20f68d6cddce91bbfbbe4a1a87d27e0fd641cad44"
     },
     {
+      "path": "assets/r1468/SW-R1468-01_quake24.webp",
+      "bytes": 285350,
+      "sha256": "dff5e6e33865f18ca29d1cecd5f814365229cbfc39f128ea2089df98cc6c1af5"
+    },
+    {
+      "path": "assets/r1468/SW-R1468-02_storm24.webp",
+      "bytes": 224950,
+      "sha256": "d39e7892d3ffe191886199f499dd00850f661b07efd7b9be719a25de78e3a23d"
+    },
+    {
+      "path": "assets/r1468/SW-R1468-03_bloodcloud12.webp",
+      "bytes": 178174,
+      "sha256": "9ca4cc52abe7bafbd062aecb60cf995a3698c4a1768023889659352c5b36b897"
+    },
+    {
+      "path": "assets/r1468/SW-R1468-03_bloodrain24.webp",
+      "bytes": 129966,
+      "sha256": "3b37ba25df280202b18be56831b2ad9ef6948a7daa9f876e593bd501ab7f50fc"
+    },
+    {
+      "path": "assets/r1468/SW-R1468-04_eclipse24.webp",
+      "bytes": 372686,
+      "sha256": "7cf98ad1e678ace0903fb0769531d32546bd5e7df7d0215188d9d3cda0ee4644"
+    },
+    {
+      "path": "assets/r1468/SW-R1468-05_rockfall24.webp",
+      "bytes": 371354,
+      "sha256": "12096e06907487f78805f5d3fb4aad53ac07ccf2b4b604c25a24845bfa7f1d24"
+    },
+    {
       "path": "assets/r151/death/gunner/death-e.webp",
       "bytes": 28338,
       "sha256": "71ab8118c52c8d03893ec7cead5e64e922ad034062d81ba612e63c2c92c0b554"
@@ -75954,8 +75984,8 @@
     },
     {
       "path": "disaster-r330.js",
-      "bytes": 51521,
-      "sha256": "df04305f4f6a7abe5cca5da45e16d3fe5946153ab4cdc176d0cdaabbf094b046"
+      "bytes": 54519,
+      "sha256": "5cdfa71bde780c91f1f228780b948b15e22d297ba72cebb46be9bf0ef964c836"
     },
     {
       "path": "dist/phase1.js",
@@ -78758,8 +78788,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 15751,
-  "totalBytes": 2215519606,
+  "fileCount": 15757,
+  "totalBytes": 2217085084,
   "webHTMLSha256": "0c15bd738bbc3528d6fca49ca6491906d44766bf2966fdc48a46ad7509577a76",
   "largest": [
     {
