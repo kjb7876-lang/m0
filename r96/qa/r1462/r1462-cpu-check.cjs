@@ -12,8 +12,9 @@ const SRC='client-source/thoughtform-r1462.js';
 const DATA=['client-source/mob-dir-art-r1377-data.js','client-source/mob-dir-art-r1377.js','client-source/samong-art-r1394-data.js','client-source/mob-2d-r1395-data.js','client-source/mob-2d-r1392-data.js','client-source/mob-2d-r1452-data.js',SRC];
 function base(z){const mk=(id,o)=>({id:z+':'+id,nativeId:id,name:id,x:10,y:10,hp:1000,maxHp:1000,damage:12,speed:1.7,cd:1,spawnState:'hidden',state:'idle',boss:false,midboss:false,path:'assets/x/'+id+'.webp',aim:null,attack:null,tags:['a'],...o});
  const E=[mk('m1',{}),mk('m2',{})];if(z==='ep1a10')E.push(mk('mb-ep1a10',{name:'오만의 폐허핵',midboss:true,hp:36355,maxHp:36355,x:17.6,y:16}));
- const MID={u202:'u202-mid',hando01:'mb-hando01',murder01:'mb-murder01',murder02:'mb-murder02',murder03:'mb-murder03',murder04:'murder04-mid',ep1b01:'mb-ep1b01'};
+ const MID={u202:'u202-mid',hando01:'mb-hando01',murder01:'mb-murder01',murder02:'mb-murder02',murder03:'mb-murder03',murder04:'murder04-mid',ep1b01:'mb-ep1b01',ep1b05:'mb-ep1b05'};
  if(MID[z])E.push(mk(MID[z],{name:'원래 중간보스 '+z,midboss:true,hp:50000,maxHp:50000,x:14,y:12}));if(z==='murder03')E.push(mk('blue-executor',{name:'파란불',boss:true}));
+ if(z==='kair02')E.push(mk('kair-great-03',{name:'아르벨리아를 묶은 변조 명령',boss:true,hp:77847,maxHp:77847,x:19,y:18}));if(z==='ep1b05')E.push(mk('b05-boss',{name:'붉은 하이힐의 서윤',boss:true,hp:44654,maxHp:44654,x:19,y:18}));
  return {id:z,enemies:E,engaged:false,encounterStage:'ready'};}
 function world(opt={}){const hurts=[];const ctx={Math,String,Number,Array,Object,JSON,Map,WeakMap,WeakSet,Set,isFinite,RegExp,Uint8ClampedArray,structuredClone,console,performance:{now:()=>0},setTimeout:f=>{f();return 1;},
  localStorage:{getItem:k=>opt.ls&&k in opt.ls?opt.ls[k]:null,setItem:()=>{}},hurts};
@@ -76,7 +77,7 @@ const HELD=[];
 const SN=[['SN-02','u202','u202-mid','의목사 B 악성 사념체','구원의 칼날'],['SN-03','hando01','mb-hando01','라우렌 두 주인 악성 사념체','기다리는 인형의 창'],
  ['SN-04','murder01','mb-murder01','윤하람 악성 사념체','받지 못한 전화'],['SN-05','murder02','mb-murder02','장민재 악성 사념체','지워진 출입 기록'],
  ['SN-06','murder04','murder04-mid','고서진 악성 사념체','끊긴 비상벨'],['SN-07','murder03','mb-murder03','한이경 악성 사념체','공실 도장'],
- ['SN-14','ep1b01','mb-ep1b01','의목사 A 악성 사념체','영웅의 명패']];
+ ['SN-14','ep1b01','mb-ep1b01','의목사 A 악성 사념체','영웅의 명패'],['SN-15','ep1b05','mb-ep1b05','서윤 악성 사념체','등 뒤의 실']];
 {const W6=world();if(W6){const A6=W6.__STORYWORLD_THOUGHTFORM_R1462__;const tb=A6.table();
  for(const [sn,z,mid,name,skill] of SN){const d='sn'+sn.slice(3);const row=tb.find(t=>t.sn===sn);
   ok(row&&row.zone===z&&row.name===name&&row.skill===skill,'⑥ 표 '+sn+' '+JSON.stringify(row));
@@ -231,6 +232,46 @@ const SN=[['SN-02','u202','u202-mid','의목사 B 악성 사념체','구원의 �
    room={id:'cult02',enemies:[{id:'c1',name:'우두머리',x:15,y:10,hp:900,maxHp:900,spawnState:'active'},{id:'c2',name:'우두머리',x:15.5,y:10.4,hp:900,maxHp:900,spawnState:'active'}],props:[],exploration:{samongR103:{exit:{x:30,y:8}}},samongR103:{ep:'S-03',stage:'survival',zone:'sz115-S03-2',key:'k'}};player.x=10;player.y=10;for(let i=0;i<4;i++)tick(.05);`,W11);
   const q=vm.runInContext(`(()=>{const e=room.enemies.find(e=>e.nativeId==='r1462-sn08');return e?{x:e.x,y:e.y,min:Math.min(Math.hypot(e.x-15,e.y-10),Math.hypot(e.x-15.5,e.y-10.4)),d:Math.hypot(e.x-10,e.y-10)}:null;})()`,W11);
   ok(q&&q.min>=2.5&&q.d>=4&&q.d<=9,'⑪ 사몽 사념체가 몹 무리와 2.5칸 넘게·영웅에서 4~9칸 '+JSON.stringify(q));}}
+// ⑫ SN-15~17(Dots 12-11 00:1xZ, R1462l): SN-15 ep1b05 원래 중간보스 뒤(⑥ 목록), SN-16 kair02 = 원래 중간보스가 없는 구역 → 보스 앞 중간보스(pre),
+//  SN-17 murder02 = 장민재(SN-05) 사념체가 쓰러진 뒤 두 번째 사념체(base = SN-05). 쓰러짐 기억은 구역 첫 사념체는 예전 키 그대로, 뒤 사념체는 제 키.
+{const W12=world();
+ if(W12){const A=W12.__STORYWORLD_THOUGHTFORM_R1462__,tb=A.table();
+  for(const [sn,z,name,skill] of [['SN-15','ep1b05','서윤 악성 사념체','등 뒤의 실'],['SN-16','kair02','아르벨리아 악성 사념체','삭제 모래시계'],['SN-17','murder02','이우솔 악성 사념체','기록 없는 7층']]){const row=tb.find(t=>t.sn===sn);
+   ok(row&&row.zone===z&&row.name===name&&row.skill===skill&&!row.samong,'⑫ 표 '+sn+' '+JSON.stringify(row));const d='sn'+sn.slice(3);
+   for(const f of ['idle_side4','walk_side6','walk_up4','walk_down4','atk_side6','atk_up6','atk_down6','hit_side3','death_side6','skill_cast_side8','skill_fx8','body'])ok(fs.existsSync(path.join(R,'runtime-text/assets/r1462/'+d+'/'+f+'.webp')),'⑫ 자산 없음 '+d+'/'+f);
+   const k=A.skill(sn)||{};ok(k.name===skill&&k.anchor>0&&k.anchor<=512&&k.n===8&&k.radius>0&&k.cd>=6,'⑫ '+sn+' 스킬 값 '+JSON.stringify(k));}
+  // SN-16: makeRoom 그대로, 들어선 뒤 tick 에서 보스 앞 숨은 중간보스 1명(체력 = 보스), 보스는 숨은 채
+  const m0=vm.runInContext('makeRoom("kair02")',W12);ok(!m0.enemies.some(e=>/악성 사념체/.test(e.name||'')),'⑫ makeRoom(kair02) 이 적 목록을 바꿈');
+  const r16=vm.runInContext(`(()=>{room=makeRoom('kair02');layer='DREAM';for(let i=0;i<3;i++)tick(.05);const s=room.enemies.filter(e=>/악성 사념체/.test(e.name||''));const B=room.enemies.find(e=>e.boss);return {n:s.length,e:s[0],B:{st:B.spawnState,hp:B.hp}};})()`,W12);
+  const e16=r16.e||{};ok(r16.n===1&&e16.name==='아르벨리아 악성 사념체'&&e16.midboss===true&&!e16.boss&&e16.spawnState==='hidden'&&e16.maxHp===77847&&e16.nativeId==='r1462-sn16'&&e16.path==='assets/r1462/sn16/body.webp','⑫ SN-16 보스 앞 중간보스 '+JSON.stringify({n:r16.n,name:e16.name,mid:e16.midboss,st:e16.spawnState,hp:e16.maxHp,id:e16.nativeId}));
+  ok(r16.B.st==='hidden'&&r16.B.hp===77847,'⑫ SN-16 보스는 그대로 숨김 '+JSON.stringify(r16.B));
+  const E16=W12.__STORYWORLD_MOB_DIR_ART_R1377__.entryOf(e16)||{};const sh=E16.sheets||{};
+  for(const k of ['idle_side','walk_side','walk_up','walk_down','atk_side','atk_up','atk_down','hit_side','death_side','skill_cast_side'])ok(sh[k]&&sh[k].path.startsWith('assets/r1462/sn16/')&&sh[k].feet.length===sh[k].n,'⑫ SN-16 시트 '+k);
+  const again=vm.runInContext(`(()=>{const e=room.enemies.find(e=>e.nativeId==='r1462-sn16');if(!e)return -1;e.hp=0;for(let i=0;i<3;i++)tick(.05);room.enemies=room.enemies.filter(o=>o!==e);for(let i=0;i<5;i++)tick(.05);return room.enemies.filter(e=>/악성 사념체/.test(e.name||'')).length;})()`,W12);
+  ok(again===0&&r16.n===1,'⑫ SN-16 쓰러진 뒤(목록에서 빠져도) 다시 안 나옴 '+again);
+  const eng=vm.runInContext(`(()=>{room=makeRoom('kair02');room.engaged=true;for(const e of room.enemies)if(e.boss)e.spawnState='active';for(let i=0;i<3;i++)tick(.05);return room.enemies.filter(e=>/악성 사념체/.test(e.name||'')).length;})()`,W12);
+  ok(eng===0,'⑫ SN-16 보스전이 이미 시작된 방엔 안 붙음 '+eng);
+  {const W=world();const n=vm.runInContext(`function completed(){return true;}room=makeRoom('kair02');for(let i=0;i<3;i++)tick(.05);room.enemies.filter(e=>/악성 사념체/.test(e.name||'')).length`,W);ok(n===0,'⑫ SN-16 끝난 지역에 나옴');}
+  {const W=world();const n=vm.runInContext(`room=makeRoom('kair02');room.samongR103={zone:'x'};for(let i=0;i<3;i++)tick(.05);room.enemies.filter(e=>/악성 사념체/.test(e.name||'')).length`,W);ok(n===0,'⑫ SN-16 사몽 방(host kair02)에 샘');}
+  // SN-17: murder02 원래 중간보스 → SN-05 → SN-17 차례
+  const r17=vm.runInContext(`(()=>{room=makeRoom('murder02');layer='DREAM';const sns=()=>room.enemies.filter(e=>/악성 사념체/.test(e.name||'')&&e.hp>0).map(e=>e.nativeId);for(let i=0;i<3;i++)tick(.05);const a=sns();
+    room.enemies.find(e=>e.nativeId==='mb-murder02').hp=0;for(let i=0;i<3;i++)tick(.05);const b=sns();const s5=room.enemies.find(e=>e.nativeId==='r1462-sn05');if(s5)s5.hp=0;for(let i=0;i<3;i++)tick(.05);const c=sns();
+    const s17=room.enemies.find(e=>e.nativeId==='r1462-sn17')||{};s17.hp=0;for(let i=0;i<3;i++)tick(.05);room.enemies=room.enemies.filter(e=>!/악성 사념체/.test(e.name||''));for(let i=0;i<5;i++)tick(.05);
+    return {a,b,c,d:sns(),s17:{name:s17.name,st:s17.spawnState,mid:s17.midboss,hp:s17.maxHp,p:s17.path,id:s17.id}};})()`,W12);
+  ok(r17.a.length===0&&r17.b.join()==='r1462-sn05'&&r17.c.join()==='r1462-sn17','⑫ SN-17 차례(원래 중보 → SN-05 → SN-17) '+JSON.stringify(r17));
+  ok(r17.s17.name==='이우솔 악성 사념체'&&r17.s17.st==='hidden'&&r17.s17.mid&&r17.s17.hp===50000&&r17.s17.p==='assets/r1462/sn17/body.webp'&&r17.s17.id==='murder02:r1462-sn17','⑫ SN-17 필드 '+JSON.stringify(r17.s17));
+  ok(r17.d.length===0,'⑫ 둘 다 쓰러진 뒤 다시 안 나옴 '+JSON.stringify(r17.d));
+  // 쓰러짐 기억 키: SN-05 는 예전 키(DREAM:murder02), SN-17 은 제 키 — SN-17 기억이 SN-05 를 막지 않음
+  {const W=world({ls:{'storyworld.r1462.defeated':'{"DREAM:murder02:SN-17":1}'}});const q=vm.runInContext(`room=makeRoom('murder02');layer='DREAM';room.enemies.find(e=>e.nativeId==='mb-murder02').hp=0;for(let i=0;i<3;i++)tick(.05);room.enemies.filter(e=>/악성 사념체/.test(e.name||'')).map(e=>e.nativeId).join()`,W);ok(q==='r1462-sn05','⑫ SN-17 기억이 SN-05 를 막음 '+q);}
+  {const W=world({ls:{'storyworld.r1462.defeated':'{"DREAM:murder02":1}'}});const q=vm.runInContext(`room=makeRoom('murder02');layer='DREAM';room.enemies.find(e=>e.nativeId==='mb-murder02').hp=0;for(let i=0;i<3;i++)tick(.05);room.enemies.filter(e=>/악성 사념체/.test(e.name||'')).map(e=>e.nativeId).join()`,W);ok(q==='','⑫ 예전 SN-05 기억 키가 안 먹음 '+q);}
+  // 시전 → 자리에 서 있으면 한 번 맞음(SN-16·17)
+  for(const nid of ['r1462-sn16','r1462-sn17']){const zz=nid==='r1462-sn16'?'kair02':'murder02';
+   const e=vm.runInContext(`(()=>{room=makeRoom('${zz}');layer='STORY';for(let i=0;i<3;i++)tick(.05);if('${zz}'==='murder02'){room.enemies.find(e=>e.nativeId==='mb-murder02').hp=0;for(let i=0;i<3;i++)tick(.05);{const q=room.enemies.find(e=>e.nativeId==='r1462-sn05');if(q)q.hp=0;}for(let i=0;i<3;i++)tick(.05);}for(let i=0;i<80;i++)tick(.05);return room.enemies.find(e=>e.nativeId==='${nid}');})()`,W12);
+   if(!e){ok(false,'⑫ 시전 대상 없음 '+nid);continue;}e.spawnState='active';W12.hurts.length=0;W12.player.x=e.x+2.5;W12.player.y=e.y;A.cast(e);
+   for(let i=0;i<60;i++){const c=A.inspect().spots||[];if(c.length){W12.player.x=c[0][0];W12.player.y=c[0][1];}vm.runInContext('tick(.05)',W12);}
+   ok(W12.hurts.filter(h=>h[1]==='r1462-thoughtform').length===1,'⑫ '+nid+' 한 시전 한 번 맞음 '+JSON.stringify(W12.hurts));
+   const sl=vm.runInContext('({u:player.heroSlowUntil150,t:time,st:player.storyStatus150})',W12);ok(sl.u>0&&sl.st&&sl.st.key==='slow'&&Math.abs(sl.st.until-sl.u)<1e-9&&sl.u<=sl.t+2,'⑫ '+nid+' 맞으면 잠깐 느려짐(엔진 heroSlowUntil150) '+JSON.stringify(sl));
+   vm.runInContext('player.heroSlowUntil150=0;player.storyStatus150=null;',W12);}}}
 // ④ 연결
 for(const f of ['idle_side4','walk_side6','walk_up4','walk_down4','atk_side6','atk_up6','atk_down6','hit_side3','death_side6','skill_cast_side8','skill_fx8','body'])
  ok(fs.existsSync(path.join(R,'runtime-text/assets/r1462/sn01/'+f+'.webp')),'④ 자산 없음 sn01/'+f);
