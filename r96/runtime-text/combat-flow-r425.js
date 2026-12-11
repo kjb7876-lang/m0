@@ -21,9 +21,9 @@
 //  끄기: localStorage['storyworld.r425.flow']='{"size":false}' / '{"punch":false}' / '{"laurenTip":false}' / '{"spiderX":false}' / '{"gaze":false}' / '{"gazeSlot":false}' / '{"plant":false}' / '{"hunter":false}' / '{"bossBar":false}' / '{"mobBar":false}' / '{"feetBars":false}' / '{"samongCross":false}' / '{"atkFace":false}', 예고 표시 켜기 '{"tele":true}'
 (()=>{'use strict';
 if(window.__STORYWORLD_COMBAT_FLOW_R425__)return;
-const REV='R425-flow-8',KEY='storyworld.r425.flow';
+const REV='R425-flow-9',KEY='storyworld.r425.flow';
 const BANDS={normal:[1.22,1.55],leader:[1.45,1.75],mid:[1.60,1.80],boss:[1.90,2.30]},SMIN=.55,SMAX=2.2;
-let prefs={face:true,size:true,punch:true,laurenTip:true,spiderX:true,gaze:true,gazeSlot:true,plant:true,hunter:true,bossBar:true,mobBar:true,feetBars:true,tele:false,samongCross:true,atkFace:true,clean:true};
+let prefs={face:true,size:true,punch:true,laurenTip:true,spiderX:true,gaze:true,gazeSlot:true,twoLeg:true,queue:true,calm:true,plant:true,hunter:true,bossBar:true,mobBar:true,feetBars:true,tele:false,samongCross:true,atkFace:true,clean:true};
 const solo=()=>{let m=null;try{m=window.__STORYWORLD_COOP_SIM_R62__?.mode?.();}catch(_){}return !m||m==='off';};try{prefs={...prefs,...JSON.parse(localStorage.getItem(KEY)||'{}')};}catch(_){}
 const stats={scaled:0,kept:0,refixed:0,sheets:0,punches:0,tips:0,skipped:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.message||e).slice(0,200);};
 const T=()=>typeof time==='number'?time:0;
@@ -175,10 +175,10 @@ const scrAng=(dx,dy)=>{const sx=dx-dy,sy=(dx+dy)*.5;return (((Math.atan2(sy,sx)/
 const latOf=(a,dx,dy)=>Math.cos(a*DEG)*dy-Math.sin(a*DEG)*dx;/* 목표 선 옆 거리(+면 반시계 쪽) */
 const GS=new WeakMap();
 function bracket(cls,ang){const A=ALLOW[cls];let a1=A[0],d1=999,a2=A[1],d2=999;for(const a of A){const d=angD(ang,a);if(d<d1){a2=a1;d2=d1;a1=a;d1=d;}else if(d<d2){a2=a;d2=d;}}return [a1,d1,a2];}
-function pick(g,cls,ang,t){const [a1,d1,a2]=bracket(cls,ang),step=360/ALLOW[cls].length;
+function pick(g,cls,ang,t,band=0){const [a1,d1,a2]=bracket(cls,ang),step=360/ALLOW[cls].length;
  if(g.want==null||angD(ang,g.want)>50)g.lat=0;g.want=ang;
  if(d1<=step*.18){if(g.cur!==a1){g.cur=a1;g.since=t;}g.lat=0;return a1;}
- if(g.cur===a1||g.cur===a2){const sc=Math.sin((g.cur-ang)*DEG);if(t-g.since<DWELL||!((g.lat||0)*sc>0))return g.cur;}
+ if(g.cur===a1||g.cur===a2){const sc=Math.sin((g.cur-ang)*DEG);if(t-g.since<DWELL||!((g.lat||0)*sc>0&&Math.abs(g.lat||0)>=band))return g.cur;}
  const s1=Math.sin((a1-ang)*DEG);const c=Math.abs(g.lat||0)<1e-6?a1:((g.lat>0)===(s1<0)?a1:a2);if(c!==g.cur){g.cur=c;g.since=t;}return c;}
 function radius(e){return e.combatProfile?.bodyBlock?.r||(Number.isFinite(e.radius)?e.radius:.27);}
 function steer(e,x0,y0,dt,t){const dx=e.x-x0,dy=e.y-y0,d=Math.hypot(dx,dy);if(!(d>1e-4)||d>.25||d/Math.max(.004,+dt||1/60)>6)return false;
@@ -194,6 +194,109 @@ function steer(e,x0,y0,dt,t){const dx=e.x-x0,dy=e.y-y0,d=Math.hypot(dx,dy);if(!(
  const r=radius(e),ex=e.x,ey=e.y,go=a=>{const [wx,wy]=wDir(a);e.x=x0;e.y=y0;moveActor(e,wx*L,wy*L,r);return Math.hypot(e.x-x0,e.y-y0);};
  let moved=go(c);if(moved<L*.3){const alt=c===a1?a2:a1;moved=go(alt);if(moved<L*.3){e.x=ex;e.y=ey;g.cur=null;stats.gazeBlocked=(stats.gazeBlocked||0)+1;return false;}g.cur=alt;g.since=t;}
  g.lat+=latOf(ang,e.x-x0,e.y-y0);faceStep(e,e.x-x0,e.y-y0);stats.gazeSteps=(stats.gazeSteps||0)+1;stats['gaze_'+cls]=(stats['gaze_'+cls]||0)+1;return true;}
+// ---- R1478(사용자 2026-12-11 "몹과 보스들 갈팡질팡안하게"): 적이 스스로 걸은 걸음만 맞추고, 목적지를 아는 걸음은 한 번만 꺾는다 ----
+//  실제 엔진 측정(9지역·영웅 서 있기/돌아다니기/자동 전투, docs/enemy-steady-walk-r1478.md):
+//   ① 위 steer 는 한 틱의 '전체 이동'을 걸음으로 보았다 → 몹끼리 밀어내기(separate3)·자리 벌리기(R115)·맞아서 밀려남까지 허용 방향 걸음으로 바꿔,
+//      밀어내기와 서로 되돌리며 제자리에서 떨었다(재 나방 우두머리: 3프레임마다 0.15칸 톱니, 8초에 멈춤·걸음 뒤바뀜 58번).
+//   ② 두 허용 방향 사이로 갈 때 0.35~0.7초마다 번갈아 꺾었다(지그재그) — 다가오는 내내 좌우로 갈팡질팡.
+//  → 적 AI 가 옮긴 걸음(tickEnemies 동안의 이동)만 맞춘다. 밀어내기·자리 벌리기·밀려남은 엔진 그대로 둔다.
+//  → 엔진이 향한 곳(moveAI3 목표·길 지점)을 알면 '두 다리 길': 한 허용 방향으로 끝까지 걷고 한 번 꺾어 다른 허용 방향으로 닿는다(X·+ 부류 방향 규칙은 그대로).
+//     영웅이 목표이고 3.2칸 안이며 옆 다리가 공격 거리 이하이면 먼저 옆으로 서서 줄에 올라선 뒤 줄 따라 다가온다(④ 공격 자리 규칙과 같은 뜻, 0.15칸 미만은 그냥 감).
+//     두 다리 길이 합 ÷ 직선 거리(최대 ×1.35)만큼 걸음을 늘려 도착 시간을 엔진과 맞춘다(예전 지그재그 보정과 같은 값).
+//  → 목적지를 모르는 걸음(근접 몹 맴돌기 R98 등)은 예전 지그재그 그대로 쓰되 길에서 0.45칸 벗어나야 꺾는다(예전: 길을 넘자마자).
+//  끄기 '{"twoLeg":false}' → 위 예전 방식 그대로(전후 비교용). 판정·체력·피해·쿨다운·엔진 목표는 그대로.
+const WALK=new WeakMap(),EPS=.04,BAND=.45,SIDE_MIN=.15,SIDE_AGAIN=.4;
+if(typeof moveAI3==='function'){const base=moveAI3;moveAI3=function(e,goal,...a){let x0=0,y0=0,on=false;try{on=!!(prefs.twoLeg&&prefs.gaze&&e&&goal&&Number.isFinite(goal.x)&&Number.isFinite(goal.y));if(on){x0=e.x;y0=e.y;}}catch(_){on=false;}
+ const r=base.apply(this,[e,goal,...a]);
+ try{if(on){const dx=e.x-x0,dy=e.y-y0,d=Math.hypot(dx,dy);if(d>1e-5){const dot=q=>{const px=q.x-x0,py=q.y-y0,pl=Math.hypot(px,py);return pl>1e-4?(dx*px+dy*py)/(d*pl):-2;};
+   let tg=goal,c=dot(goal);const n=Array.isArray(e.nav)?e.nav[0]:null;if(n&&Number.isFinite(n.x)&&Number.isFinite(n.y)){const cn=dot(n);if(cn>c+1e-4){tg=n;c=cn;}}/* 엔진이 길 지점으로 바꿔 걸었으면 그 지점 */
+   if(c>.985){let w=WALK.get(e);if(!w)WALK.set(e,w={});const p=typeof player==='object'?player:null;w.gx=tg.x;w.gy=tg.y;w.t=T();w.ax=e.x;w.ay=e.y;w.hero=!!(p&&tg===goal&&Math.hypot(goal.x-p.x,goal.y-p.y)<.3);}}}}catch(err){fail(err);}
+ return r;};}
+function leg(g,cls,vx,vy,dist,t,hero,e){const ang=wAng(vx,vy),[a1,d1,a2]=bracket(cls,ang),step=360/ALLOW[cls].length,sn=Math.sin(step*DEG),al=dist*Math.sin(Math.max(0,step-d1)*DEG)/sn,be=dist*Math.sin(d1*DEG)/sn;/* 목적지 = al·(a1 방향) + be·(a2 방향) */
+ const rem=g.cur===a1?al:g.cur===a2?be:-1,rng=(+e.combatProfile?.attackShape?.range||+e.combatProfile?.range||+e.attackRange||1)+.2;
+ const side=hero&&prefs.gazeSlot&&dist<=3.2&&be<=rng&&d1>step*.18&&be>(t-(g.sideAt??-9)<1.5?SIDE_AGAIN:SIDE_MIN);/* 줄에 먼저 올라설 때 */
+ let c=g.cur,fresh=false;
+ if(rem<0){c=side?a2:a1;fresh=true;}/* 새 길: 긴 다리부터 */
+ else if(rem<=EPS){const o=g.cur===a1?a2:a1;if((o===a1?al:be)>EPS)c=o;}/* 모퉁이: 남은 다리로 한 번 꺾음 */
+ else if(g.cur===a1&&side&&t-g.since>=DWELL)c=a2;
+ if(fresh||!(g.k>=1))g.k=Math.min(COMP,Math.max(1,(al+be)/Math.max(1e-6,dist)));
+ if(c!==g.cur){if(c===a2&&side)g.sideAt=t;if(!fresh)stats.legTurns=(stats.legTurns||0)+1;g.cur=c;g.since=t;}
+ return [c,a1,a2,al,be];}
+function steer2(e,x0,y0,dt,t){const dx=e.x-x0,dy=e.y-y0,d=Math.hypot(dx,dy);if(!(d>1e-4)||d>.25||d/Math.max(.004,+dt||1/60)>6)return false;
+ let g=GS.get(e);if(!g)GS.set(e,g={cur:null,since:-9,lat:0,want:null,slotB:null,slotC:null});if(t-(g.last??-9)>.5){g.cur=null;g.k=null;g.lat=0;g.want=null;}g.last=t;
+ const cls=gazeOf(e),eng=wAng(dx,dy),step=360/ALLOW[cls].length,w=WALK.get(e),known=!!(w&&w.t===t);
+ const r=radius(e),ex=e.x,ey=e.y,go=(a,L)=>{const [wx,wy]=wDir(a);e.x=x0;e.y=y0;moveActor(e,wx*L,wy*L,r);return Math.hypot(e.x-x0,e.y-y0);};
+ if(known){const vx=w.gx-x0,vy=w.gy-y0,dist=Math.hypot(vx,vy);if(dist<=Math.max(.12,d*2.5)){stats.legNear=(stats.legNear||0)+1;return false;}/* 다 왔으면 엔진 걸음 그대로 */
+  const [c,a1,a2,al,be]=leg(g,cls,vx,vy,dist,t,w.hero,e),L=d*(g.k||1);g.lat=0;g.want=null;g.alt=[g.cur===a1?a2:a1,g.cur===a1?be:al,L,t];
+  if(angD(c,eng)<2&&L<=d*1.02){stats.gazeKept=(stats.gazeKept||0)+1;return true;}
+  let moved=go(c,L);if(moved<L*.3){const alt=c===a1?a2:a1;moved=(alt===a1?al:be)>EPS?go(alt,L):0;if(moved<L*.3){e.x=ex;e.y=ey;g.cur=null;stats.gazeBlocked=(stats.gazeBlocked||0)+1;return false;}g.cur=alt;g.since=t;}
+  faceStep(e,e.x-x0,e.y-y0);stats.legSteps=(stats.legSteps||0)+1;stats['gaze_'+cls]=(stats['gaze_'+cls]||0)+1;return true;}
+ const c=pick(g,cls,eng,t,BAND);if(angD(c,eng)<2){g.lat+=latOf(eng,dx,dy);stats.gazeKept=(stats.gazeKept||0)+1;return true;}
+ const [a1,d1,a2]=bracket(cls,eng),d2=angD(eng,a2),L=d*(d1<=step*.18?1:Math.min(COMP,(Math.sin(d1*DEG)+Math.sin(d2*DEG))/Math.max(.2,Math.sin((d1+d2)*DEG))));
+ let moved=go(c,L);if(moved<L*.3){const alt=c===a1?a2:a1;moved=go(alt,L);if(moved<L*.3){e.x=ex;e.y=ey;g.cur=null;stats.gazeBlocked=(stats.gazeBlocked||0)+1;return false;}g.cur=alt;g.since=t;}
+ g.lat+=latOf(eng,e.x-x0,e.y-y0);faceStep(e,e.x-x0,e.y-y0);stats.gazeSteps=(stats.gazeSteps||0)+1;stats['gaze_'+cls]=(stats['gaze_'+cls]||0)+1;return true;}
+// ---- R1478 줄 서기·공격 사이 대기 ----
+//  남은 갈팡질팡 둘(실제 엔진 추적, docs/enemy-steady-walk-r1478.md):
+//   ① 앞줄이 찼는데 뒷줄 몹이 계속 걸어 들어감 → 간격 규칙(R115: 두 몹 몸 반지름 합 + 0.42칸)이 되밀어 다가갔다 물러났다를 되풀이.
+//     → 영웅에게 곧장 걷는 일반 몹은 영웅 곁(2.6칸 안)에서 자기보다 영웅에 가까운 앞 몹과 그 간격 안으로 파고들지 않는다:
+//        닿기 전까지만 걷고(앞 몹이 걸으면 같은 빠르기로 따라감), 못 걷게 되면 남은 다른 다리가 비었는지 보고, 그것도 막혔으면 서서 기다린다(적어도 0.35초, 간격이 0.3칸 벌어지면 다시 걷는다).
+//        (빈 옆쪽으로 돌아 들어가는 걸음도 재 봤으나, 나갔다가 같은 자리로 되돌아와 오히려 갈팡질팡이 늘어 넣지 않았다.)
+//        영웅에서 2.6~4.6칸 사이의 앞 몹은 줄 서 있거나 방금(1.5초 안)까지 영웅 쪽으로 걷던 몹일 때만 앞 몹으로 친다(한 줄로 늘어서면 뒤에서 밀어 둘 다 떨던 것, 한도 지역 자동 전투에서 재현).
+//        6초 넘게 막혀 있으면 1.2초 동안은 예전처럼 밀고 들어간다(쫓다 굳는 일 없게). 마주 오는 몹·멀리 있는 몹·길 지점으로 돌아가는 걸음은 예전 그대로. 보스·중간보스·챔피언은 서지 않는다.
+//   ② 근접 몹이 공격 사이 쿨다운(보통 0.55초)마다 맴돌기(R98) 걸음을 떼었다가 다시 다가옴 → 쿨다운이 0.9초 이하로 남은 동안은 맴돌기 걸음을 거두고 제자리에서 기다린다.
+//  끄기 '{"queue":false}' / '{"calm":false}'. 판정·체력·피해·쿨다운·공격 거리는 그대로(이 틱에 몹이 스스로 뗀 걸음만 줄이거나 거둔다).
+const Q=new WeakMap(),RAW=new WeakMap(),GAP=.42,Q_IN=.04,Q_OUT=.26,Q_FOLLOW=.4,Q_HOLD=.35,Q_ZONE=2.6,Q_CHASE=1.5,Q_PUSH=6,Q_PUSH_FOR=1.2,CALM_CD=.9,OFFSTATE=['hidden','inactive','disabled','despawned','dead','summoning'];
+const big=e=>major(e)||!!e.midboss||!!e.combatProfile?.major||!!e.wardChampionR81;
+const hurtR=e=>{const v=e.combatProfile?.hurtbox?.r;return Math.max(.2,Math.min(.9,Number.isFinite(v)?v:(Number.isFinite(e.radius)?e.radius:.32)));};
+const reachOf=e=>+e.combatProfile?.attackShape?.range||+e.combatProfile?.range||+e.attackRange||1;
+const qOf=e=>{let q=Q.get(e);if(!q)Q.set(e,q={held:false,since:-9,last:-9,first:-9,heldAt:-9,pushUntil:-9,chase:-9});return q;};
+function ahead(e,x0,y0,sx,sy,L,extra,p,t){let f=1;const re=hurtR(e),rb=radius(e),de=Math.hypot(p.x-x0,p.y-y0);
+ for(const o of room.enemies){if(o===e||!(o.hp>0)||o.visible===false||OFFSTATE.includes(o.spawnState))continue;
+  const qx=o.x-x0,qy=o.y-y0,lim=(big(o)?rb+radius(o)+.04:re+hurtR(o)+GAP)+extra;if(Math.abs(qx)>lim+L||Math.abs(qy)>lim+L)continue;
+  const dq=Math.hypot(qx,qy);if(dq<1e-4)continue;const qs=qx*sx+qy*sy;if(qs<dq*L*.5)continue;/* 걸음 앞 60° 안 */
+  if(excluded(o))continue;const od=Math.hypot(p.x-o.x,p.y-o.y);if(!(od<de-.03))continue;/* 영웅에 더 가까운 몹만(서로 막아 굳는 일 없음) */
+  const qo=Q.get(o);if(!(od<=Q_ZONE||(qo&&od<=Q_ZONE+2&&((qo.held&&t-qo.last<.1)||(t-qo.chase<Q_CHASE&&!big(o))))))continue;/* 영웅 곁의 몹, 그 뒤에 줄 선 몹, 방금까지 영웅 쪽으로 걷던 몹(한 줄로 늘어섰을 때 뒤에서 미는 일 없게) */
+  const rs=RAW.get(o),raw=rs&&rs[2]===t?rs:null;if(raw&&(raw[0]*-qx+raw[1]*-qy)>.5*dq*Math.hypot(raw[0],raw[1]))continue;/* 마주 오는 몹 */
+  let fo;if(dq<=lim)fo=0;else{const disc=qs*qs-L*L*(dq*dq-lim*lim);if(disc<0)continue;fo=(qs-Math.sqrt(disc))/(L*L);if(fo>=1)continue;if(fo<0)fo=0;}
+  if(fo<f){f=fo;if(f<=0)break;}}
+ return f;}
+function standStill(e,x0,y0,q,t,key){e.x=x0;e.y=y0;e.moving=false;e.moveDX=0;e.moveDY=0;if(e.state==='move')e.state='idle';
+ const p=typeof player==='object'?player:null;if(p&&typeof facing==='function'&&Math.hypot(p.x-x0,p.y-y0)<4.5){const f=facing(p.x-x0,p.y-y0);if(f==='left'||f==='right')e.direction=f;}
+ if(!q.held){q.held=true;q.since=t;if(t-q.heldAt>1.5)q.first=t;stats[key]=(stats[key]||0)+1;}q.heldAt=t;const o=OWN.get(e);if(o)o.sp=0;return true;}
+const queued=(e,t)=>{const q=Q.get(e);return !!(q&&q.held&&t-q.last<.1);};/* 줄 서 있는 동안은 거미 X자 자리 기어가기(R441)도 쉰다: 밀릴 때마다 끊겨 떨려 보였다 */
+const walkSize=(d,dt)=>d>1e-4&&d<=.25&&d/Math.max(.004,+dt||1/60)<=6;
+function calmStep(e,x0,y0,dt,t){/* ② 공격 사이: 맴돌기 걸음을 거둔다. 엔진이 영웅 쪽으로 뗀 걸음(moveAI3)은 둔다 */
+ if(!prefs.calm||big(e)||!(e.cd>0)||e.cd>CALM_CD||!(e.ai==='melee'||!e.ai)||e.attack||e.rangedWindup>0||e.rest>0||e.r61Action)return false;
+ const p=typeof player==='object'?player:null;if(!p||Math.hypot(p.x-x0,p.y-y0)>reachOf(e)+1.6||!walkSize(Math.hypot(e.x-x0,e.y-y0),dt))return false;
+ const w=WALK.get(e);if(w&&w.t===t&&Number.isFinite(w.ax)){if(Math.hypot(e.x-w.ax,e.y-w.ay)<=1e-4)return false;e.x=w.ax;e.y=w.ay;stats.calmTrims=(stats.calmTrims||0)+1;return false;}
+ const q=qOf(e);if(t-q.last>.25)q.held=false;q.last=t;return standStill(e,x0,y0,q,t,'calmHolds');}
+function queueStep(e,x0,y0,dt,t){/* ① 줄 서기 */
+ if(!prefs.queue||big(e)||e.attack||e.rangedWindup>0||e.rest>0||e.r61Action)return false;
+ const w=WALK.get(e),p=typeof player==='object'?player:null;if(!p||!w||w.t!==t||!w.hero)return false;
+ const sx=e.x-x0,sy=e.y-y0,L=Math.hypot(sx,sy);if(!walkSize(L,dt))return false;
+ const q=qOf(e),rb=radius(e);if(t-q.last>.25)q.held=false;q.last=t;
+ if(t<q.pushUntil)return false;/* 오래 막혔던 몹: 잠깐 예전처럼 밀고 들어감 */
+ const f=ahead(e,x0,y0,sx,sy,L,q.held?Q_OUT:-Q_IN,p,t);
+ if(f>=.98){if(!(q.held&&t-q.since<Q_HOLD)){q.held=false;return false;}return standStill(e,x0,y0,q,t,'queueHolds');}
+ if(!q.held&&f>=Q_FOLLOW){e.x=x0;e.y=y0;moveActor(e,sx*f,sy*f,rb);const o=OWN.get(e);if(o)o.sp*=f;stats.queueFollow=(stats.queueFollow||0)+1;return true;}
+ const g=GS.get(e),al=g&&g.alt&&g.alt[3]===t?g.alt:null;
+ if(al&&al[1]>.3&&t-(g.since??-9)>=DWELL&&!(q.held&&t-q.since<Q_HOLD)){const [wx,wy]=wDir(al[0]),bx=e.x,by=e.y;e.x=x0;e.y=y0;moveActor(e,wx*al[2],wy*al[2],rb);const tx=e.x-x0,ty=e.y-y0,tl=Math.hypot(tx,ty);
+  if(tl>al[2]*.6&&ahead(e,x0,y0,tx,ty,tl,Q_OUT,p,t)>=.98){g.cur=al[0];g.since=t;faceStep(e,tx,ty);q.held=false;stats.queueTurns=(stats.queueTurns||0)+1;return true;}e.x=bx;e.y=by;}
+ if(q.held&&t-q.first>=Q_PUSH&&t-q.since>=Q_HOLD){q.held=false;q.first=t+Q_PUSH_FOR;q.pushUntil=t+Q_PUSH_FOR;stats.queuePush=(stats.queuePush||0)+1;return false;}
+ return standStill(e,x0,y0,q,t,'queueHolds');}
+const OWN=new WeakMap();/* 적 AI 가 스스로 걸은 걸음(밀어내기·밀려남 제외) — 보스 몸짓 R620 이 '걷는 중'을 가릴 때 쓴다 */
+const eligible=e=>!!e&&e.hp>0&&e.visible!==false&&!['hidden','inactive','disabled','despawned'].includes(e.spawnState)&&!e.frozenR380&&!excluded(e);
+let teOn=false;/* tickEnemies 를 첫 틱에 감싼다(모든 오버레이가 감싼 뒤 가장 바깥 — 적 AI·맴돌기·접근이 옮긴 걸음을 한 번에 본다) */
+function armTE(){if(teOn||typeof tickEnemies!=='function'||typeof moveActor!=='function')return;const base=tickEnemies;teOn=true;
+ tickEnemies=function(dt,...a){let pre=null;
+  try{if(prefs.twoLeg&&(prefs.gaze||prefs.spiderX)&&typeof room==='object'&&Array.isArray(room?.enemies)&&solo()){pre=[];for(const e of room.enemies)if(eligible(e))pre.push([e,e.x,e.y]);}}catch(err){fail(err);}
+  const r=base.apply(this,[dt,...a]);
+  try{if(pre){const t=T(),h=Math.max(.004,+dt||1/60);for(const [e,x0,y0] of pre){let r=RAW.get(e);if(!r)RAW.set(e,r=[0,0,-9]);r[0]=e.x-x0;r[1]=e.y-y0;r[2]=t;const w=WALK.get(e),q=qOf(e);if((w&&w.t===t&&w.hero)||(t-q.chase<Q_CHASE&&(e.attack||e.cd>0||e.rangedWindup>0||e.hitTimer>0)))q.chase=t;}/* 영웅 쪽으로 걷던 몹: 공격·쿨다운·피격 중에도 줄의 앞 몹으로 남는다 */
+   for(const [e,x0,y0] of pre){if(!(e.hp>0))continue;let stood=false;try{stood=calmStep(e,x0,y0,dt,t);}catch(err){fail(err);}
+    const d=Math.hypot(e.x-x0,e.y-y0);let o=OWN.get(e);if(!o)OWN.set(e,o={t:-9,sp:0});o.t=t;o.sp=d>.25?0:d/h;/* 순간 이동은 걸음이 아님 */
+    if(stood||d<=1e-4)continue;if(prefs.gaze||(prefs.spiderX&&isSpider(e)))steer2(e,x0,y0,dt,t);
+    try{queueStep(e,x0,y0,dt,t);}catch(err){fail(err);}}}}catch(err){fail(err);}
+  return r;};}
 // R441(사용자 2026-11-09 거미가 왼쪽 아래를 보고 오른쪽 아래로 감): 지그재그 다리는 엔진이 정한 평균 방향과 좌우가 다를 수 있다 →
 //  실제 걸음이 화면 좌·우로 뚜렷하면(엔진 facing 이 left/right) 그 쪽을 보게 한다. 위·아래(front/back)는 엔진 그대로. 끄기 '{"face":false}'.
 function faceStep(e,dx,dy){if(!prefs.face||typeof facing!=='function')return;const f=facing(dx,dy);if(f==='left'||f==='right'){if(e.direction!==f)stats.faceFixed=(stats.faceFixed||0)+1;e.direction=f;}}
@@ -223,11 +326,11 @@ function wrapR53(){const M=window.__STORYWORLD_HOSPITAL_MOTION_R53__;if(!M||type
   return ok;}});return true;}
 (function arm(){try{if(wrapR53())return;}catch(err){fail(err);}if(++r53Tries<80&&typeof setTimeout==='function')setTimeout(arm,250);})();
 if(typeof tick==='function'&&typeof moveActor==='function'){const base=tick;tick=function(dt,...a){let pre=null;
- try{if((prefs.gaze||prefs.spiderX)&&typeof room==='object'&&Array.isArray(room?.enemies)&&solo()){gzLoad();pre=[];for(const e of room.enemies)if(e&&e.hp>0&&e.visible!==false&&!['hidden','inactive','disabled','despawned'].includes(e.spawnState)&&!e.frozenR380&&!excluded(e))pre.push([e,e.x,e.y]);}}catch(err){fail(err);}
+ try{armTE();if((prefs.gaze||prefs.spiderX)&&typeof room==='object'&&Array.isArray(room?.enemies)&&solo()){gzLoad();pre=[];for(const e of room.enemies)if(eligible(e))pre.push([e,e.x,e.y]);}}catch(err){fail(err);}
  const r=base.apply(this,[dt,...a]);
  try{if(pre){const t=T();for(const [e,x0,y0] of pre){if(!(e.hp>0))continue;const spider=isSpider(e);
-   if(Math.hypot(e.x-x0,e.y-y0)<=1e-4){if(spider&&prefs.spiderX)spiderSlot(e,dt);continue;}
-   if(prefs.gaze||(spider&&prefs.spiderX))steer(e,x0,y0,dt,t);}}}catch(err){fail(err);}
+   if(Math.hypot(e.x-x0,e.y-y0)<=1e-4){if(spider&&prefs.spiderX&&!queued(e,t))spiderSlot(e,dt);continue;}
+   if(!(prefs.twoLeg&&teOn)&&(prefs.gaze||(spider&&prefs.spiderX)))steer(e,x0,y0,dt,t);}}}catch(err){fail(err);}
  return r;};}
 // ---- ⑤ 이동 중 공격: 미끄러짐 대신 발을 딛고 친다(사용자 09:57 "이동 중에 공격한다면 이동 모션 나가고 방향 맞게 공격 모션으로 전환했을 때 공격이 그 방향으로
 //  나가도록 — 지금은 공격 모션으로 이동하는 게 있어서 그냥 미끄러져서 이동하는 느낌, 특히 영웅들"). 실측: 환도(R271)·슬레이어(R351)는 이동 중에도
@@ -387,6 +490,6 @@ function injectTele(n){try{const panel=document.getElementById('panel');if(!pane
  host.appendChild(lab);lab.querySelector('input').onchange=ev=>teleSet(!!ev.target.checked);stats.teleUi=(stats.teleUi||0)+1;return true;}catch(e){fail(e);return true;}}
 if(typeof openPanel==='function'){const opBase=openPanel;openPanel=function(html,...a){try{if(typeof html==='string'&&html.indexOf('츠바메가에시')>=0){renameDefs();html=html.replace(/츠바메가에시/g,'바람베기');stats.renamedHtml=(stats.renamedHtml||0)+1;}}catch(e){fail(e);}const res=opBase.call(this,html,...a);try{if(typeof html==='string'&&/설정/.test(html)){let n=0;const go=()=>{if(!injectTele(n)&&++n<24)requestAnimationFrame(go);};requestAnimationFrame(go);}}catch(e){fail(e);}return res;};}
 function set(k,v){prefs[k]=v!==false;try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return prefs[k];}
-window.__STORYWORLD_COMBAT_FLOW_R425__=Object.freeze({revision:REV,BANDS,set,teleSet,gazeOf,samongCross:Object.freeze({config:SC,live:()=>crosses.map(c=>({id:c.id,enemy:c.e?.id,big:c.big,age:+(T()-c.t0).toFixed(3),done:c.done,dealt:c.dealt||0,box:c.box?{cx:Math.round(c.box.cx),cy:Math.round(c.box.cy),h:Math.round(c.box.h)}:null}))}),artOf:e=>ST.get(e)?.art??null,gazeTable:()=>GZ,ALLOW,screenAngle:scrAng,scaleOf:e=>ST.get(e)?.s??1,naturalOf:e=>ST.get(e)?.nat??null,
+window.__STORYWORLD_COMBAT_FLOW_R425__=Object.freeze({revision:REV,BANDS,set,teleSet,gazeOf,samongCross:Object.freeze({config:SC,live:()=>crosses.map(c=>({id:c.id,enemy:c.e?.id,big:c.big,age:+(T()-c.t0).toFixed(3),done:c.done,dealt:c.dealt||0,box:c.box?{cx:Math.round(c.box.cx),cy:Math.round(c.box.cy),h:Math.round(c.box.h)}:null}))}),artOf:e=>ST.get(e)?.art??null,ownStep:e=>{const o=teOn&&prefs.twoLeg?OWN.get(e):null;return o?{t:o.t,sp:o.sp}:null;},gazeTable:()=>GZ,ALLOW,screenAngle:scrAng,scaleOf:e=>ST.get(e)?.s??1,naturalOf:e=>ST.get(e)?.nat??null,
  inspect:()=>({revision:REV,prefs:{...prefs},stats:{...stats},lastError,browser:false,GPU:false})});
 })();

@@ -1,0 +1,54 @@
+name: R1478 steady walk (headless before/after)
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'r96/qa/r1478/**'
+      - '.github/workflows/r1478-steady-walk.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: r1478-steady-walk-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  browser:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          show-progress: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Build site
+        run: python scripts/build-r96.py
+      - name: CPU check
+        run: node r96/qa/r1478/r1478-cpu-check.cjs
+      - name: Install pinned test browser
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.56.0
+          ok=0; if timeout 240 npx playwright install --with-deps chromium; then ok=1; fi
+          if [ "$ok" != 1 ]; then npx playwright install chromium; fi
+      - name: R1478 before/after in a headless browser (800x450)
+        env:
+          SW_URL: http://127.0.0.1:4396/site/
+        run: |
+          python -m http.server 4396 --bind 127.0.0.1 --directory r96/hospital-three-pc > /tmp/r1478-http.log 2>&1 &
+          sleep 2
+          set -o pipefail
+          # 소프트웨어 GPU 헤드리스 — 그래픽 품질·실기기 검증이 아니다. 숫자와 그림(로그의 'R1478 IMG' 줄)은 사람이 보고 판단할 자료다.
+          node r96/qa/r1478/r1478-browser.mjs 2>&1 | tee /tmp/r1478-browser.txt
+      - name: Keep evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: r1478-steady-walk
+          path: r96/qa/r1478/evidence
+          if-no-files-found: warn
