@@ -11,7 +11,7 @@ r96/client-source/samong-boss-dots-r1464-data.js 를 만든다(PIL 만).
 - 영문 폴더에 R1369 몸 겹침 낱말(guard·halo·aura·shield·veil·cloak·hurt)·R1377 FX 낱말(ring·shadow) 금지.
 """
 import os, sys, json, hashlib, importlib.util
-from PIL import Image
+from PIL import Image, ImageFilter
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 def _mod(name, file):
@@ -20,7 +20,7 @@ A94 = _mod('r1394apply', 'r1394-samong-apply.py')
 CELL, FOOT, CX = 512, 488, 256
 NEED = {'idle_side': 4, 'walk_side': 6, 'atk_side': 6, 'hit_side': 3, 'walk_up': 4, 'atk_up': 6, 'walk_down': 4, 'atk_down': 6}
 BODY = {'B1': ('b1-rival-superhuman', '상대 초인', False), 'B3': ('b3-seventh-trumpet', '일곱 번째 나팔', True), 'B4': ('b4-black-loop-boss', '검은 고리', True)}  # (폴더, 이름, 부유형)
-SKILL = {'S1': ('s1-black-root', '코어 아래의 검은 뿌리'), 'S2': ('s2-stitched-lady', '봉합부인'), 'S3': ('s3-patroller-steps', '순찰자'), 'S4': ('s4-black-loop', '검은 고리'), 'S7': ('s7-rival-vibro', '상대 초인'), 'S14': ('s14-first-trumpet', '첫 번째 나팔'), 'S17': ('s17-seventh-trumpet', '일곱 번째 나팔'), 'S5': ('s5-kang-emotion-surge', '강재헌'), 'S6': ('s6-cult-seal-cross', '교주의 인장'), 'S8': ('s8-command-wire', '검은 명령선'), 'S9': ('s9-persona-mirror', '페르소나'), 'S10': ('s10-choice-wall', '총지배인'), 'S18': ('s18-last-one-orbit', '미카엘라')}
+SKILL = {'S1': ('s1-black-root', '코어 아래의 검은 뿌리'), 'S2': ('s2-stitched-lady', '봉합부인'), 'S3': ('s3-patroller-steps', '순찰자'), 'S4': ('s4-black-loop', '검은 고리'), 'S7': ('s7-rival-vibro', '상대 초인'), 'S14': ('s14-first-trumpet', '첫 번째 나팔'), 'S17': ('s17-seventh-trumpet', '일곱 번째 나팔'), 'S5': ('s5-kang-emotion-surge', '강재헌'), 'S6': ('s6-cult-seal-cross', '교주의 인장'), 'S8': ('s8-command-wire', '검은 명령선'), 'S9': ('s9-persona-mirror', '페르소나'), 'S10': ('s10-choice-wall', '총지배인'), 'S18': ('s18-counsel-slab', '미카엘라')}
 ALPHA_K = 2.0
 FIX = {}  # (B번호, 시트) → 손질
 
@@ -130,9 +130,24 @@ def s18_fx(im):
     """S18 미카엘라(마지막에 남은 사람): 상담실 판석·빈 액자 파편(정점 밝기 약 66, 무채색)이 M-1 어두운 상담실 바닥에 검은 얼룩으로만 보임(헤드리스 12-11)
     → 채널마다 밝기 ×1.6~1.9 + 회청 기운(Dots 지시 '회청색 판석'), 갈색 액자는 따뜻한 쪽 유지. 알파·모양 그대로(타깃 중심 27px 알파 ≤96 규격 유지), 크기는 표 scale 1.5"""
     r, g, b, a = im.split()
-    return Image.merge('RGBA', (r.point(lambda v: min(255, int(20 + v * 1.6))), g.point(lambda v: min(255, int(26 + v * 1.7))), b.point(lambda v: min(255, int(44 + v * 1.9))), a))
+    lit = Image.merge('RGBA', (r.point(lambda v: min(255, int(24 + v * 1.75))), g.point(lambda v: min(255, int(30 + v * 1.85))), b.point(lambda v: min(255, int(50 + v * 2.05))), a))  # 먹 테 가장자리 섞임만큼 한 단 더 밝게
+    # QA 10차(7.62): 게임에서 회색 바닥·벽 위 반투명 회청 얼룩 → 정점 칸(7~18) 판석 알파 ×1.4 + 모든 칸 먹 그림자 테(알파 4px 넓혀 짙은 남먹, 판석 아래)로 바닥·벽과 떼어 냄.
+    #  Dots 규격: 타깃 중심 (128,134) 27px 안 알파 ≤ 96 은 손질 뒤에도 원래 값 이하로 유지
+    out = Image.new('RGBA', lit.size)
+    for i in range(24):
+        box = ((i % 6) * 256, (i // 6) * 256, (i % 6) * 256 + 256, (i // 6) * 256 + 256); c = lit.crop(box); ca = c.split()[3]
+        if 7 <= i <= 18: ca = ca.point(lambda v: min(255, int(v * 1.4)))
+        body = Image.merge('RGBA', c.split()[:3] + (ca,))
+        sh = Image.new('RGBA', (256, 256), (14, 18, 28, 0)); sh.putalpha(ca.filter(ImageFilter.MaxFilter(9)).point(lambda v: int(v * .8)))
+        sh.alpha_composite(body)
+        a0 = c.split()[3]; A = sh.split()[3]
+        for y in range(134 - 27, 134 + 28):
+            for x in range(128 - 27, 128 + 28):
+                if (x - 128) ** 2 + (y - 134) ** 2 <= 27 * 27: A.putpixel((x, y), min(A.getpixel((x, y)), a0.getpixel((x, y)), 96))
+        sh.putalpha(A); out.paste(sh, box)
+    return out
 FX_LOSSLESS = {'S8'}
-FX_FIX = {'S3': s3_fx, 'S5': s5_fx, 'S6': s6_fx, 'S8': s8_fx, 'S9': s9_fx, 'S18': s18_fx}; CAST_FIX = {}; FX_EXTRA = {'S3': {'scale': 1.5}, 'S5': {'scale': 1.3}, 'S6': {'scale': 1.6}, 'S8': {'scale': 1.4}, 'S9': {'scale': 1.5}, 'S10': {'py': 190, 'scale': 1.5, 'bright': 1.2}, 'S18': {'py': 134, 'scale': 1.5}}  # S10 선택지 벽은 문 밑동(y≈193)을 자리 점에 세움(RB 세피아 바닥에서 작고 옅어 1.5배·밝기 1.2), S18 은 Dots 타깃 중심 (128,134)
+FX_FIX = {'S3': s3_fx, 'S5': s5_fx, 'S6': s6_fx, 'S8': s8_fx, 'S9': s9_fx, 'S18': s18_fx}; CAST_FIX = {}; FX_EXTRA = {'S3': {'scale': 1.5}, 'S5': {'scale': 1.3}, 'S6': {'scale': 1.6}, 'S8': {'scale': 1.4}, 'S9': {'scale': 1.5}, 'S10': {'py': 190, 'scale': 1.5, 'bright': 1.2}, 'S18': {'py': 134, 'scale': 1.7}}  # S10 선택지 벽은 문 밑동(y≈193)을 자리 점에 세움(RB 세피아 바닥에서 작고 옅어 1.5배·밝기 1.2), S18 은 Dots 타깃 중심 (128,134)
 # QA 재심사(12-10 13:0xZ): S3 시전 6칸은 열쇠를 드는 칸이 없어 걷기로 읽힘(8.60) → 시전 자세는 빼고 R380 기본 몸 유지, Dots 새 시전 칸 재요청
 CAST_FACING = {'S3': 'left'}  # S3 r2 는 왼쪽(오른손 열쇠를 앞으로) 보는 시트 — 나머지 시전 시트는 오른쪽
 CAST_WHEN = {'S9': 'persona-hwando-w', 'S18': 'persona-michaela-w'}  # S9 페르소나 시전 자세는 환도 얼굴 한 가지(Dots 12-11) — 그 얼굴 그림일 때만

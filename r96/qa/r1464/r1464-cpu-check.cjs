@@ -84,6 +84,9 @@ ok(fs.existsSync(path.join(R,'runtime-text/assets/r1177/s06-rival-dots-attack-8.
   W3.time=10;got=null;ok(O3.ownFrame(sb('상대 초인',{r1346CastT:9.8}),base)===base&&!got,'⑥ 회귀: R1377 표 보스(상대 초인)는 R1377 cast_side 가 맡음 — frameFor 는 그대로');
   delete W3.readyImage;}
  ok(['검은 고리','상대 초인','첫 번째 나팔','일곱 번째 나팔','강재헌','교주의 인장','검은 명령선','페르소나','총지배인','미카엘라'].every(nm=>{const r=reg3['sm1464:'+nm];return r&&sh3[r.sig.sheet]&&sh3[r.sig.sheet].path===D.fx[nm].path;}),'⑥ 네 보스 스킬 표가 Dots 전용 fx24 시트를 씀',Object.fromEntries(Object.entries(reg3).slice(0,4).map(([k,v])=>[k,v.sig.sheet])));
+ {const src=RT('fx-alpha-rules-r1369.js'),m=src.match(/const BODY=(\/.*?\/)\n?const DANGER/s)||src.match(/const BODY=(\/[^\n]*?\/);/);const BODY=m?eval(m[1]):null;const paths=[...Object.values(D.fx),...Object.values(D.cast)].map(v=>v.path);
+  const bad=BODY?paths.filter(q=>BODY.test(q)):['BODY 정규식 못 찾음'];ok(BODY&&paths.length>20&&!bad.length,'⑥ R1464 fx·시전 그림 경로에 R1369 몸 겹침 낱말(orbit·guard·aura 등) 없음 — 있으면 알파 .3/.15 로 옅어짐(QA 10차 S18)',bad);}
+ ok(reg3['sm1464:미카엘라']&&reg3['sm1464:미카엘라'].sig.shape==='spiral','⑥ 미카엘라 판석은 영웅 둘레를 조여 오는 나선(QA 10차: 보스 둘레 orbit 은 벽 위에 겹쳐 영웅을 노리는 게 안 읽힘)',reg3['sm1464:미카엘라']);
  ok(reg3['sm1464:재판관']&&!/dots/.test(reg3['sm1464:재판관'].sig.sheet),'⑥ 회귀: Dots 시트 없는 보스는 임시 공용 시트 그대로');
  const pairs3=Object.values(reg3).map(v=>v.sig.shape+'|'+v.sig.sheet);ok(new Set(pairs3).size===pairs3.length,'⑥ 바꾼 뒤에도 보스마다 (모양, 시트) 다름');}
 {const src=CS('mob-dir-art-r1377.js');ok(/if\(n&&e\.boss&&D\['@samongboss:'\+n\]\)return D\['@samongboss:'\+n\];/.test(src),'⑥ R1377 entry 가 사몽 보스는 @samongboss 를 먼저 봄');}
