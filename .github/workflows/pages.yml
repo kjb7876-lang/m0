@@ -809,7 +809,7 @@ jobs:
         run: node r96/qa/r1396/r1396-cpu-check.cjs
       - name: R1397 draw cache budgets for big sheets (PC outline 14M, idle textures 60s) + hero sheet pre-upload CPU check
         run: node r96/qa/r1397/r1397-cpu-check.cjs
-      - name: R1474 screen-size texture copies (1/2 at x2.6, 1/4 at x5.2, restore when drawn bigger) CPU check
+      - name: R1474 screen-size texture copies (1/2 at x2, 1/4 at x4, mipmapped only, restore when drawn bigger) CPU check
         run: node r96/qa/r1474/r1474-cpu-check.cjs
       - name: R1330 Dots seven-sins 3D x20 (zone rule, 2D-height sizing) CPU check
         run: node r96/qa/r1330/r1330-cpu-check.cjs
