@@ -106,6 +106,11 @@ for(const x of [.333,.666,.777]){const a=caps(x),h=hits(x);
  ok(cl('r101:aura-back:hero','assets/r100/fx-c1-ground-ring.webp')==='body','F 회귀: 영웅 오라 body');
  ok(cl('r1338:enrage:boss','assets/r1338/enrage-flame.webp')==='background','F 회귀: 보스 광폭화 불길 배경');
  ok(cl('r77:weather','assets/r77/fog.webp')===null,'F 회귀: 날씨 안개 제외');
+ // QA 권고(12-11 07:49Z): 보스 주인이라도 비·눈·날씨 그림은 예전처럼 제외(독 안개 mist·fog 만 위험 범위로)
+ ok(cl('r330:hazard:drop:3','assets/r1468/blood-rain-drop.webp','hazard')===null,'F 회귀: 재해 피의 비(hazard·rain)는 예전처럼 제외',cl('r330:hazard:drop:3','assets/r1468/blood-rain-drop.webp','hazard'));
+ ok(cl('r1346:x:1:0','assets/r438/fx/boss-snow-weather.webp')===null,'F 회귀: 보스 주인 눈·날씨 그림 제외');
+ ok(cl('r1346:x:1:0','assets/r438/fx/boss-portal.webp')===null,'F 회귀: 보스 주인 포탈 그림 제외');
+ ok(cl('r1040:boss:field:2','assets/r438/fx/enemy-poison-fog.webp')==='danger','F 보스 독 fog 도 위험 범위');
  ok(cl('r1346:x:1:0','assets/mobs/kair-guardian/idle_side4.webp')===null,'F 회귀: 보스 주인이라도 몸 그림 폴더는 제외');
  ok(cl('r1153:st:p:poison','assets/r1153/status-poison.webp')==='body','F 회귀: 상태이상 독 표식은 몸 위');
  // 그리기 값: 위험 범위 상한 .7(슬라이더 무관)

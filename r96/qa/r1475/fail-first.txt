@@ -27,3 +27,6 @@ Node.js v22.23.5
 
 --- R1475b 분류 고침 전(먼저 실패 확인) ---
 FAIL F 보스 위험 스킬은 danger: r1346:mb-dist02:1:0.00 assets/r1358/mb-dist02-poison-leaf-ring.webp "body"
+
+--- R1475c 날씨 제외 되살리기 전(먼저 실패 확인) ---
+FAIL F 회귀: 재해 피의 비(hazard·rain)는 예전처럼 제외 "danger"

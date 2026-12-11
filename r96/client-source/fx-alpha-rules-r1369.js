@@ -40,12 +40,13 @@ const BG=/ripple|puddle|floor-?(?:wave|fire|flame|ripple)|ground-?(?:fire|flame|
 const HIT=/burst|slash|impact|(?:^|[^a-z])hit|strike|spark|crescent|half-?moon|반월|(?:^|[^a-z])cut|blood|explo|blast|smash|r912|r1340|pxfsprite|bleed/;
 /* R1475b(12-11): 보스 위험 스킬 주인(hazard, 또는 effect·scene 주인 id 가 보스 스킬 모듈 — DANGER 낱말·r1462 사념체·r1464 사몽 보스)은 그림 이름 낱말(brand·poison·halo·orbit·mist 등)보다 먼저 '위험 범위'로 본다.
    예전엔 BODY 낱말이 먼저라 독수렁 잎 포위·웃는 광륜·저주 낙인 같은 보스 장판이 몸 위 겹침(≤.3)으로 옅어지고, 독 안개는 날씨(mist)로 빠져 규칙 밖이었다. 영웅·플레이어 주인 id 는 그대로(낙인 표식 등 몸 위). */
-const BOSS_ID=/^r146[24][:]/,HERO_ID=/(?:^|[:_-])(?:hero|player)(?:[:_-]|$)/;
+/* 보스 주인이라도 비·눈·날씨·포탈 등은 예전처럼 제외하고, 독 안개(mist·fog)만 위험 범위로 넣는다(QA 12-11 권고: 재해 피의 비가 구멍 뚫린 위험 범위가 되지 않게) */
+const MIST=/(?:^|[^a-z])(?:mist|fog)(?=[^a-z]|$)/g,BOSS_ID=/^r146[24][:]/,HERO_ID=/(?:^|[:_-])(?:hero|player)(?:[:_-]|$)/;
 function bossSkill(k,id){if(k==='hazard')return true;if(k!=='effect'&&k!=='scene')return false;if(HERO_ID.test(id))return false;return DANGER.test(id)||BOSS_ID.test(id);}
 function textOf(c){const m=c.r1369fx;return ((m&&m.type)||'')+' '+String(c.owner&&c.owner.id||'')+' '+String(c.sourcePath||'');}
 function classify(c){try{
  if(!c||c.kind==='text'||!c.owner)return null;const o=c.owner,k=o.kind;if(o.r1369edge||/^r448:(?:over|ghost):|^r350:ghost:/.test(String(o.id||'')))return null;/* R448 조형물 덮개·영웅 실루엣, R350 영웅 실루엣만 뺀다(r350·r448 표시는 여러 영웅 이펙트에도 붙으므로 표시로 거르지 않음 — 헤드리스 실측) */if(o.r1369bg)return 'background';
- const t=textOf(c).toLowerCase(),boss=bossSkill(k,String(o.id||'').toLowerCase());if(SHADOW.test(t)||(EXCLUDE.test(t)&&!boss))return null;
+ const t=textOf(c).toLowerCase(),boss=bossSkill(k,String(o.id||'').toLowerCase());if(SHADOW.test(t)||EXCLUDE.test(boss?t.replace(MIST,' '):t))return null;
  const m=c.r1369fx;
  const sp=String(c.sourcePath||'').toLowerCase();
  /* R1369c: 영웅·몹 주인 명령은 몸 위 낱말(BODY)이 있어도 그림이 몸 그림(몹·영웅 폴더, guardian·guard·knight·walk·idleN 같은 몸 시트 이름)이면 이펙트로 보지 않는다. 이펙트 폴더(fx·vfx·auras·r100/sig-·r1357)는 늘 이펙트 쪽. 낱말 없는 영웅·몹 이펙트 그림은 예전처럼 건드리지 않는다(넓히지 않음) */
