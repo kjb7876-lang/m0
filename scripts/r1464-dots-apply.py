@@ -20,7 +20,7 @@ A94 = _mod('r1394apply', 'r1394-samong-apply.py')
 CELL, FOOT, CX = 512, 488, 256
 NEED = {'idle_side': 4, 'walk_side': 6, 'atk_side': 6, 'hit_side': 3, 'walk_up': 4, 'atk_up': 6, 'walk_down': 4, 'atk_down': 6}
 BODY = {'B1': ('b1-rival-superhuman', '상대 초인', False), 'B3': ('b3-seventh-trumpet', '일곱 번째 나팔', True), 'B4': ('b4-black-loop-boss', '검은 고리', True)}  # (폴더, 이름, 부유형)
-SKILL = {'S1': ('s1-black-root', '코어 아래의 검은 뿌리'), 'S2': ('s2-stitched-lady', '봉합부인'), 'S3': ('s3-patroller-steps', '순찰자'), 'S4': ('s4-black-loop', '검은 고리'), 'S7': ('s7-rival-vibro', '상대 초인'), 'S14': ('s14-first-trumpet', '첫 번째 나팔'), 'S17': ('s17-seventh-trumpet', '일곱 번째 나팔'), 'S5': ('s5-kang-emotion-surge', '강재헌'), 'S6': ('s6-cult-seal-cross', '교주의 인장')}
+SKILL = {'S1': ('s1-black-root', '코어 아래의 검은 뿌리'), 'S2': ('s2-stitched-lady', '봉합부인'), 'S3': ('s3-patroller-steps', '순찰자'), 'S4': ('s4-black-loop', '검은 고리'), 'S7': ('s7-rival-vibro', '상대 초인'), 'S14': ('s14-first-trumpet', '첫 번째 나팔'), 'S17': ('s17-seventh-trumpet', '일곱 번째 나팔'), 'S5': ('s5-kang-emotion-surge', '강재헌'), 'S6': ('s6-cult-seal-cross', '교주의 인장'), 'S8': ('s8-command-wire', '검은 명령선'), 'S9': ('s9-persona-mirror', '페르소나')}
 ALPHA_K = 2.0
 FIX = {}  # (B번호, 시트) → 손질
 
@@ -112,15 +112,31 @@ def s6_fx(im):
             if a and 256 <= y < 512 and x < 1024: a = min(255, int(a * 1.25))  # 2행 0~3칸 = 6~9칸
             px[x, y] = (r, g, b, a)
     return im
-FX_FIX = {'S3': s3_fx, 'S5': s5_fx, 'S6': s6_fx}; CAST_FIX = {}; FX_EXTRA = {'S3': {'scale': 1.5}, 'S5': {'scale': 1.3}, 'S6': {'scale': 1.6}}
+def s8_fx(im):
+    """S8 검은 명령선: 검은 선 몸은 그대로, 붉은 신호선만 달군 빛(R → 150+R×.8, G ×.85) — 원본(정점 R 약 126)은 S-06 어두운 초록 바닥에서 안 읽힘(헤드리스 12-11). 크기는 표 scale 1.4"""
+    r, g, b, a = im.split(); px = im.copy().load(); W, H = im.size; out = im.copy(); o = out.load()
+    for y in range(H):
+        for x in range(W):
+            R_, G_, B_, A_ = px[x, y]
+            if A_ and R_ > G_ + 40: o[x, y] = (min(255, int(150 + R_ * .8)), int(G_ * .85), B_, A_)
+    return out
+def s9_fx(im):
+    """S9 페르소나 거울 분신: 회청 유리 조각을 밝은 얼음빛으로(밝기 ×1.5+푸른 기운) — 원본(정점 밝기 약 98)은 S-07 회색 돌바닥에서 묻힘. 알파·모양 그대로, 크기는 표 scale 1.5.
+    게임에서는 R1095 가 페르소나 소유 이펙트를 연지·주홍 한 빛으로 물들임(사용자 11-16 페르소나 고유색) — 밝기를 올려야 그 붉은 유리 조각이 바닥에서 읽힘"""
+    r, g, b, a = im.split(); L = im.convert('L')
+    R_ = L.point(lambda v: min(255, int(18 + v * 1.42))); G_ = L.point(lambda v: min(255, int(34 + v * 1.5))); B_ = L.point(lambda v: min(255, int(70 + v * 1.6)))
+    return Image.merge('RGBA', (R_, G_, B_, a))
+FX_LOSSLESS = {'S8'}
+FX_FIX = {'S3': s3_fx, 'S5': s5_fx, 'S6': s6_fx, 'S8': s8_fx, 'S9': s9_fx}; CAST_FIX = {}; FX_EXTRA = {'S3': {'scale': 1.5}, 'S5': {'scale': 1.3}, 'S6': {'scale': 1.6}, 'S8': {'scale': 1.4}, 'S9': {'scale': 1.5}}
 # QA 재심사(12-10 13:0xZ): S3 시전 6칸은 열쇠를 드는 칸이 없어 걷기로 읽힘(8.60) → 시전 자세는 빼고 R380 기본 몸 유지, Dots 새 시전 칸 재요청
 CAST_FACING = {'S3': 'left'}  # S3 r2 는 왼쪽(오른손 열쇠를 앞으로) 보는 시트 — 나머지 시전 시트는 오른쪽
+CAST_WHEN = {'S9': 'persona-hwando-w'}  # S9 페르소나 시전 자세는 환도 얼굴 한 가지(Dots 12-11) — 그 얼굴 그림일 때만
 CAST_OFF = set()  # S3 r2(12-10 14:16Z) 받음 — 예전 r1 은 열쇠 드는 칸이 없어 뺐었음
 for _k, _n in NEED.items(): FIX[('B4', _k)] = b4_atk if _k.startswith('atk_') else b4_plain(_n)
 
 # 제 R380 그림 보스는 frameFor 칸으로 시전 자세를 그린다 → 엔진이 visibleHeight 를 보스 키로 맞추므로, R380 시트의 (visibleHeight ÷ 실제 몸 키) 비율을
 #  시전 칸 몸 키에 곱해 같은 축척으로 그린다(검은 뿌리 R380 = vh 90 / 몸 약 50 — 비율 없이 두면 시전 자세가 두 배로 커짐, 헤드리스 12-10)
-R380_OF = {'코어 아래의 검은 뿌리': 'samong-p2-core-root-v1', '봉합부인': 'samong-hostess-boss-v1', '순찰자': 'samong-patroller-boss-v1', '강재헌': 'samong-s04-kang-jaeheon-v1'}
+R380_OF = {'코어 아래의 검은 뿌리': 'samong-p2-core-root-v1', '봉합부인': 'samong-hostess-boss-v1', '순찰자': 'samong-patroller-boss-v1', '강재헌': 'samong-s04-kang-jaeheon-v1', '검은 명령선': 'samong-s06-command-wire-v1', '페르소나': 'persona-hwando-w'}
 def r380k(name):
     mid = R380_OF.get(name)
     if not mid: return 1.0
@@ -173,9 +189,11 @@ def main():
             else:
                 errs, feet, cb = A94.check(im, 6, True); R['castFeet'] = feet; cb = sorted(x for x in cb if x > 0); R['castVis'] = cb[len(cb) // 2] if cb else 0; R['errors'] += ['cast: ' + e for e in errs if '발' not in e]
                 # R1369 이 몸 그림으로 알아보게 '/atk_side6' (cast_side6 이면 이펙트로 옅어짐)
-                rel = f'assets/r1464/{slug}/cast/atk_side6.webp'; out['cast'][name] = {'path': rel, 'cell': 512, 'n': 6, 'fps': 10, 'feet': feet, 'vis': round(R['castVis'] * r380k(name), 1), **({'facing': CAST_FACING[s]} if s in CAST_FACING else {})}  # vis: R380 제 그림 보스는 frameFor 칸으로 그림(몸 키 기준)
+                rel = f'assets/r1464/{slug}/cast/atk_side6.webp'; out['cast'][name] = {'path': rel, 'cell': 512, 'n': 6, 'fps': 10, 'feet': feet, 'vis': round(R['castVis'] * r380k(name), 1), **({'facing': CAST_FACING[s]} if s in CAST_FACING else {}), **({'when': CAST_WHEN[s]} if s in CAST_WHEN else {})}  # vis: R380 제 그림 보스는 frameFor 칸으로 그림(몸 키 기준)
             if apply:
-                dst = os.path.join(ROOT, 'r96', 'runtime-text', rel); os.makedirs(os.path.dirname(dst), exist_ok=True); im.save(dst, 'WEBP', quality=90, method=6)
+                dst = os.path.join(ROOT, 'r96', 'runtime-text', rel); os.makedirs(os.path.dirname(dst), exist_ok=True)
+                if p == fx and s in FX_LOSSLESS: im.save(dst, 'WEBP', lossless=True, quality=100, method=6)  # 가는 붉은 선은 손실 webp 색 줄임(4:2:0)에 빛이 뭉개짐(S8 R 243→151)
+                else: im.save(dst, 'WEBP', quality=90, method=6)
     fin = os.path.join(src, 'F1', 'finisher12.png')
     if os.path.exists(fin):
         im = Image.open(fin).convert('RGBA'); report['F1'] = {'size': im.size, 'sha256': sha(fin)}
