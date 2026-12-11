@@ -32133,6 +32133,16 @@
       "sha256": "0c8b703214d2b60aeef2cc99d00340cabd1349d2ecbced71d705d6176a1250b5"
     },
     {
+      "path": "assets/r1464/fx/s11-guest-clap-frost-fx24.webp",
+      "bytes": 206216,
+      "sha256": "7b32463328dc4e05a76db21072f8e6d0e8d34d1ae5553f788a154088acc112b5"
+    },
+    {
+      "path": "assets/r1464/fx/s12-judge-gavel-fold-fx24.webp",
+      "bytes": 166218,
+      "sha256": "d7064f3d6c36fbeb96dc4f6bc0cb5132a9a93c63409101a714bbb1e44ba2f1c1"
+    },
+    {
       "path": "assets/r1464/fx/s14-first-trumpet-fx24.webp",
       "bytes": 296932,
       "sha256": "52c2b03cc7f5523350ba3f8b4cdcea1b4c193ca1f5bd90411740b21e80e0c1e5"
@@ -32196,6 +32206,16 @@
       "path": "assets/r1464/s10-choice-wall/cast/atk_side6.webp",
       "bytes": 114206,
       "sha256": "772b627f90e91f52d9e8f94f375176ea15d3464b8325afa97f68b9dbc8611ee8"
+    },
+    {
+      "path": "assets/r1464/s11-guest-clap-frost/cast/atk_side6.webp",
+      "bytes": 89802,
+      "sha256": "6da2cf0bd07772f18bfc1012d47deb2fcb3bc74d1c1510350daabc2c0a543c5a"
+    },
+    {
+      "path": "assets/r1464/s12-judge-gavel-fold/cast/atk_side6.webp",
+      "bytes": 164186,
+      "sha256": "7f75a4e0130ebcd94d93014501f60b8a7c37435da4aff758b6751f1718ff2969"
     },
     {
       "path": "assets/r1464/s14-first-trumpet/cast/atk_side6.webp",
@@ -77974,8 +77994,8 @@
     },
     {
       "path": "samong-boss-dots-r1464-data.js",
-      "bytes": 8229,
-      "sha256": "5f0f911860f56bd1ce32759b706e6978d5c5a8a3bb32a615d6ac92aa1c5afb5c"
+      "bytes": 8787,
+      "sha256": "68351c0be24973eb8cdc1aca86f926f714fa0bd8c8b3d3d46ba645ccfaeeeb1c"
     },
     {
       "path": "samong-boss-own-r1464.js",
@@ -78833,8 +78853,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 15766,
-  "totalBytes": 2218517875,
+  "fileCount": 15770,
+  "totalBytes": 2219144855,
   "webHTMLSha256": "08b8b24f10c780996814cb0b17b8116ffa2c5a4c1d04b59062a2264f3b18749a",
   "largest": [
     {
