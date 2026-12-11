@@ -15,7 +15,7 @@
 //  끄기: localStorage['storyworld.r1462.thoughtform']='{"on":false}'. 점검: window.__STORYWORLD_THOUGHTFORM_R1462__.inspect()
 (()=>{'use strict';
 if(window.__STORYWORLD_THOUGHTFORM_R1462__)return;
-const REV='R1462-thoughtform-8',KEY='storyworld.r1462.thoughtform';
+const REV='R1462-thoughtform-9',KEY='storyworld.r1462.thoughtform';
 let prefs={on:true};try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s.on==='boolean')prefs.on=s.on;}catch(_){}
 const stats={rooms:0,spawned:0,casts:0,hits:0,fxDrawn:0,errors:0};let lastError=null,lastDraw=null;
 const fail=e=>{stats.errors++;lastError=String(e?.message||e).slice(0,200);};
@@ -92,7 +92,25 @@ const TABLE=[
   skill:{name:'삭제 모래시계',layout:'rain3',fx:'skill_fx8',n:8,fps:10,impact:3,radius:1.05,size:6.0,anchor:486,slow:1.6,dmgK:1.2,cast:1.0,release:.5,cd:9.5,first:4,range:8}},
  {sn:'SN-17',zone:'murder02',base:'r1462-sn05',nid:'r1462-sn17',name:'이우솔 악성 사념체',dir:'assets/r1462/sn17/',vis:401,
   feet:{idle_side:[488,488,488,488],walk_side:[488,488,488,488,488,488],walk_up:[488,488,488,488],walk_down:[487,487,487,487],atk_side:[488,487,487,487,488,488],atk_up:[488,487,488,488,488,488],atk_down:[487,487,487,488,488,487],hit_side:[483,482,488],death_side:[486,487,482,484,475,459],skill_cast_side:[488,486,487,487,487,486,487,488]},
-  skill:{name:'기록 없는 7층',layout:'one',fx:'skill_fx8',n:8,fps:10,impact:4,radius:1.6,size:7.4,anchor:460,slow:1.2,dmgK:1.3,cast:1.0,release:.5,cd:9.5,first:4,range:8}}
+  skill:{name:'기록 없는 7층',layout:'one',fx:'skill_fx8',n:8,fps:10,impact:4,radius:1.6,size:7.4,anchor:460,slow:1.2,dmgK:1.3,cast:1.0,release:.5,cd:9.5,first:4,range:8}},
+// SN-18~22(Dots 12-11 02:1xZ, 2순위 사몽 5종): 다섯 구역 모두 R162 처치 66 전투 → kills(처치 33). 원본 r1462/src/SN-xx, 정리본 SN-xx-r2(clean8·fxpunch).
+//  SN-18 정원사(S01-2 봉합 정원): 꿰맨 장미 넝쿨이 바닥을 꿰매며 뻗음(오른쪽으로 자라는 시트 → flip, fxshift +40). SN-19 백재인(S03-3 대련): 찢긴 검은 도복 띠 채찍(fxshift -40·fxrim 회벽빛 테).
+//  SN-20 서문철(S03-5 빗속): 붉은 신호탄 뒤 빗줄기. SN-21 서연화(S03-4): 검은 눈물 웅덩이 세 곳에서 손(fxrim 옅은 테). SN-22 나루(S06-16): 시계 톱니 장막, 맞으면 잠깐 느려짐(서사 '시간 유예').
+ {sn:'SN-18',zone:'sz115-S01-2',samong:'kills',nid:'r1462-sn18',name:'얼굴 없는 정원사 악성 사념체',dir:'assets/r1462/sn18/',vis:401,
+  feet:{idle_side:[487,487,487,487],walk_side:[487,487,487,487,487,487],walk_up:[487,487,487,487],walk_down:[488,488,488,488],atk_side:[487,488,488,488,488,487],atk_up:[487,487,488,488,488,487],atk_down:[488,488,488,488,488,488],hit_side:[488,487,487],death_side:[488,488,488,488,487,487],skill_cast_side:[487,488,488,488,488,488,488,487]},
+  skill:{name:'꿰맨 장미 넝쿨',layout:'one',fx:'skill_fx8',n:8,fps:10,impact:4,radius:1.6,size:7.6,anchor:463,flip:1,dmgK:1.3,cast:1.0,release:.5,cd:9,first:4,range:8}},
+ {sn:'SN-19',zone:'sz115-S03-3',samong:'kills',nid:'r1462-sn19',name:'백재인 악성 사념체',dir:'assets/r1462/sn19/',vis:401,
+  feet:{idle_side:[487,487,487,487],walk_side:[487,487,487,487,487,487],walk_up:[487,487,487,487],walk_down:[487,486,486,486],atk_side:[487,488,488,487,487,487],atk_up:[487,486,487,488,488,487],atk_down:[487,486,486,488,488,487],hit_side:[488,487,487],death_side:[488,487,486,434,433,416],skill_cast_side:[487,487,488,488,488,488,488,487]},
+  skill:{name:'찢긴 도복 띠',layout:'one',fx:'skill_fx8',n:8,fps:10,impact:5,radius:1.4,size:7.2,anchor:472,flip:1,dmgK:1.3,cast:1.0,release:.5,cd:9,first:4,range:8}},
+ {sn:'SN-20',zone:'sz115-S03-5',samong:'kills',nid:'r1462-sn20',name:'서문철 악성 사념체',dir:'assets/r1462/sn20/',vis:400,
+  feet:{idle_side:[488,488,488,488],walk_side:[488,488,488,488,488,488],walk_up:[488,488,487,488],walk_down:[488,488,488,488],atk_side:[488,488,488,488,488,488],atk_up:[488,488,488,488,488,488],atk_down:[488,488,488,488,488,488],hit_side:[488,488,488],death_side:[488,488,488,488,488,485],skill_cast_side:[488,488,488,488,488,488,488,488]},
+  skill:{name:'빗속 특임대 신호탄',layout:'one',fx:'skill_fx8',n:8,fps:10,impact:4,radius:1.9,size:8.4,anchor:425,dmgK:1.3,cast:1.0,release:.5,cd:10,first:4,range:7}},
+ {sn:'SN-21',zone:'sz115-S03-4',samong:'kills',nid:'r1462-sn21',name:'서연화 악성 사념체',dir:'assets/r1462/sn21/',vis:401,
+  feet:{idle_side:[488,488,488,488],walk_side:[488,488,488,488,488,488],walk_up:[488,488,488,488],walk_down:[488,488,488,488],atk_side:[488,488,488,487,487,488],atk_up:[488,487,488,487,488,488],atk_down:[488,487,487,488,488,488],hit_side:[487,487,488],death_side:[488,488,488,488,488,487],skill_cast_side:[488,487,488,488,488,488,487,488]},
+  skill:{name:'칠흑의 눈물',layout:'stamp3',fx:'skill_fx8',n:8,fps:10,impact:3,radius:1.15,size:5.4,anchor:469,dmgK:1.25,cast:1.0,release:.5,cd:9,first:4,range:8}},
+ {sn:'SN-22',zone:'sz115-S06-16',samong:'kills',nid:'r1462-sn22',name:'나루 악성 사념체',dir:'assets/r1462/sn22/',vis:401,
+  feet:{idle_side:[488,488,488,488],walk_side:[488,488,488,488,487,487],walk_up:[488,488,488,488],walk_down:[488,488,488,488],atk_side:[488,487,488,488,488,488],atk_up:[488,488,488,487,488,488],atk_down:[488,488,488,487,487,488],hit_side:[488,488,488],death_side:[488,488,487,488,487,486],skill_cast_side:[488,488,488,488,488,488,487,488]},
+  skill:{name:'시간 유예 장막',layout:'one',fx:'skill_fx8',n:8,fps:10,impact:4,radius:1.7,size:8.0,anchor:420,slow:1.6,dmgK:1.2,cast:1.0,release:.5,cd:9.5,first:4,range:8}}
 ];
 // QA r2 미달로 뺐다가(12-10 11:42Z) Dots r2(feedback-1, 12:05Z) 로 되돌린 것: SN-02 skill_fx8 다시 그림(칼 여섯 자루가 한 칸 안에 차례로 → layout one), SN-03 idle·walk·atk 7시트 다시 그림. 원본 src/SN-0x-dots-r2, 합친 판 SN-0x-r3.
 // 비어 있으면 보류 없음

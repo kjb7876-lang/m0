@@ -272,6 +272,42 @@ const SN=[['SN-02','u202','u202-mid','의목사 B 악성 사념체','구원의 �
    ok(W12.hurts.filter(h=>h[1]==='r1462-thoughtform').length===1,'⑫ '+nid+' 한 시전 한 번 맞음 '+JSON.stringify(W12.hurts));
    const sl=vm.runInContext('({u:player.heroSlowUntil150,t:time,st:player.storyStatus150})',W12);ok(sl.u>0&&sl.st&&sl.st.key==='slow'&&Math.abs(sl.st.until-sl.u)<1e-9&&sl.u<=sl.t+2,'⑫ '+nid+' 맞으면 잠깐 느려짐(엔진 heroSlowUntil150) '+JSON.stringify(sl));
    vm.runInContext('player.heroSlowUntil150=0;player.storyStatus150=null;',W12);}}}
+// ⑬ SN-18~22(Dots 12-11 02:1xZ, 2순위 사몽 5종): 모두 R162 처치 66 전투 구역 → 처치 목표 절반(33)에 깨어 있는 중간보스로 등장(SN-08·10 과 같은 kills 길).
+//  SN-18 얼굴 없는 정원사(S01-2 봉합 정원)·SN-19 백재인(S03-3 대련)·SN-20 서문철(S03-5 빗속)·SN-21 서연화(S03-4 죽음의 시간)·SN-22 나루(S06-16 되풀이되는 사흘, 맞으면 느려짐).
+{const W13=world();
+ if(W13){const ZS=['sz115-S01-2','sz115-S03-3','sz115-S03-5','sz115-S03-4','sz115-S06-16'];
+  vm.runInContext(`var SMS={kills:0,zoneDone:[],serial:0},ZONES={};for(const z of ${JSON.stringify(ZS)})ZONES[z]={id:z,kind:'combat',goal:{kills:66,clues:true}};
+  function attackPower(){return 70;}
+  window.__STORYWORLD_SAMONG_R103__={episodes:{'S-03':{mobs:[['cult02','m1']]}},state:()=>SMS,spawnMob:(row,at,o)=>{const e={id:'sm103:'+room.samongR103.key+':'+(o&&o.tag||'m')+':'+(++SMS.serial),nativeId:row[1],name:o&&o.name||row[1],x:at.x,y:at.y,hp:100,maxHp:100,damage:10,speed:1.6,cd:1,spawnState:'active',state:'idle',boss:!!(o&&o.boss),midboss:false,path:'assets/x/'+row[1]+'.webp',tags:['a']};room.enemies.push(e);return e;}};
+  window.__STORYWORLD_SAMONG_ZONES_R115__={zone:id=>ZONES[id]||null};
+  function sroom(zone,kind){return {id:'ep1b08',enemies:[],props:[],exploration:{samongR103:{exit:{x:30,y:8},entry:{x:2,y:8},dais:{x:40,y:8}}},samongR103:{ep:'S-03',stage:kind,zone,key:zone}};}
+  var blocked=()=>false;`,W13);
+  const T=(n)=>vm.runInContext(`for(let i=0;i<${n};i++)tick(.05)`,W13);const SNS=()=>vm.runInContext(`room.enemies.filter(e=>/악성 사념체/.test(e.name||''))`,W13);
+  const A=W13.__STORYWORLD_THOUGHTFORM_R1462__,tb=A.table();
+  const ROWS=[['SN-18','sz115-S01-2','얼굴 없는 정원사 악성 사념체','꿰맨 장미 넝쿨','one',0],['SN-19','sz115-S03-3','백재인 악성 사념체','찢긴 도복 띠','one',0],
+   ['SN-20','sz115-S03-5','서문철 악성 사념체','빗속 특임대 신호탄','one',0],['SN-21','sz115-S03-4','서연화 악성 사념체','칠흑의 눈물','stamp3',0],['SN-22','sz115-S06-16','나루 악성 사념체','시간 유예 장막','one',1]];
+  for(const [sn,z,name,skill,lay,slow] of ROWS){const row=tb.find(t=>t.sn===sn);ok(row&&row.zone===z&&row.samong==='kills'&&row.name===name&&row.skill===skill,'⑬ 표 '+sn+' '+JSON.stringify(row));
+   const k=A.skill(sn)||{};ok(k.name===skill&&k.layout===lay&&k.n===8&&k.anchor>300&&k.anchor<=512&&k.radius>=1&&k.size>=5&&k.cd>=6&&k.impact>=2&&k.impact<=6&&(!!k.slow)===!!slow,'⑬ '+sn+' 스킬 값 '+JSON.stringify(k));
+   const d='sn'+sn.slice(3),D=(W13.__STORYWORLD_MOB_DIR_ART_R1377_DATA__.enemies[row?row.nid:'?'])||{sheets:{}};
+   for(const s of ['idle_side','walk_side','walk_up','walk_down','atk_side','atk_up','atk_down','hit_side','death_side','skill_cast_side'])ok(D.sheets[s]&&D.sheets[s].path.startsWith('assets/r1462/'+d+'/')&&D.sheets[s].feet.length===D.sheets[s].n&&D.sheets[s].feet.every(v=>v>300&&v<512),'⑬ '+sn+' 시트 '+s);
+   for(const f of ['idle_side4','walk_side6','walk_up4','walk_down4','atk_side6','atk_up6','atk_down6','hit_side3','death_side6','skill_cast_side8','skill_fx8','body'])ok(fs.existsSync(path.join(R,'runtime-text/assets/r1462/'+d+'/'+f+'.webp')),'⑬ 자산 없음 '+d+'/'+f);}
+  for(const [sn,z,name,,,slow] of ROWS){
+   vm.runInContext(`SMS.kills=32;room=sroom(${JSON.stringify(z)},'survival');player.x=10;player.y=10;`,W13);T(4);ok(SNS().length===0,'⑬ '+sn+' 처치 절반 전에 나옴');
+   vm.runInContext(`SMS.kills=33;`,W13);T(4);const a=SNS();ok(a.length===1,'⑬ '+sn+' 처치 절반에 1명 아님: '+a.length);const e=a[0]||{};
+   ok(e.name===name&&e.nativeId==='r1462-sn'+sn.slice(3)&&e.midboss===true&&!e.boss&&e.samongBossR170===true&&e.spawnState==='active','⑬ '+sn+' 필드 '+JSON.stringify({n:e.name,id:e.nativeId,g:e.samongBossR170,s:e.spawnState}));
+   ok(e.path==='assets/r1462/sn'+sn.slice(3)+'/body.webp'&&e.maxHp===70*60,'⑬ '+sn+' 그림·체력 '+e.path+' '+e.maxHp);
+   const dd=Math.hypot(e.x-10,e.y-10);ok(dd>=4&&dd<=9,'⑬ '+sn+' 영웅에서 4~9칸 '+dd.toFixed(2));
+   T(10);ok(SNS().length===1,'⑬ '+sn+' 여러 tick 에도 1명');
+   // 시전 → 이펙트 자리에 서 있으면 한 번만 맞음, SN-22 만 잠깐 느려짐
+   if(e.id){vm.runInContext('player.heroSlowUntil150=0;player.storyStatus150=null;',W13);W13.hurts.length=0;W13.player.x=e.x+2.5;W13.player.y=e.y;A.cast(e);
+    for(let i=0;i<60;i++){const c=A.inspect().spots||[];if(c.length){W13.player.x=c[0][0];W13.player.y=c[0][1];}vm.runInContext('tick(.05)',W13);}
+    ok(W13.hurts.filter(h=>h[1]==='r1462-thoughtform').length===1,'⑬ '+sn+' 한 시전 한 번 맞음 '+JSON.stringify(W13.hurts));
+    const sl=vm.runInContext('({u:player.heroSlowUntil150||0,t:time,st:player.storyStatus150})',W13);
+    ok(slow?(sl.u>0&&sl.st&&Math.abs(sl.st.until-sl.u)<1e-9&&sl.st&&sl.st.key==='slow'&&sl.st.label==='시간 유예 장막'&&sl.u<=sl.t+2):!(sl.u>0),'⑬ '+sn+' 느려짐 '+(slow?'있어야':'없어야')+' '+JSON.stringify(sl));}
+   vm.runInContext(`{const t=room.enemies.find(e=>e.nativeId==='r1462-sn${sn.slice(3)}');if(t)t.hp=0;}`,W13);T(3);vm.runInContext(`room=sroom(${JSON.stringify(z)},'survival');SMS.kills=50;`,W13);T(4);ok(SNS().length===0,'⑬ 쓰러뜨린 '+sn+' 다시 나옴');}
+  // 구역마다 제 사념체만(다른 사몽 구역엔 안 섞임)
+  vm.runInContext(`SMS.kills=40;room=sroom('sz115-S03-1','survival');`,W13);T(4);ok(SNS().length===0,'⑬ 사념체 없는 구역(S03-1)에 나옴');
+ }}
 // ④ 연결
 for(const f of ['idle_side4','walk_side6','walk_up4','walk_down4','atk_side6','atk_up6','atk_down6','hit_side3','death_side6','skill_cast_side8','skill_fx8','body'])
  ok(fs.existsSync(path.join(R,'runtime-text/assets/r1462/sn01/'+f+'.webp')),'④ 자산 없음 sn01/'+f);
