@@ -14,7 +14,7 @@ const VP={width:+(process.env.VW||1280),height:+(process.env.VH||720)};
 const b=await chromium.launch({headless:true,args:['--enable-precise-memory-info','--js-flags=--expose-gc']});
 const ctx=await b.newContext({viewport:VP,deviceScaleFactor:1});
 await ctx.addInitScript(([init])=>{localStorage.setItem('storyworld.r183.scene3d',JSON.stringify({on:false}));for(const [k,v] of Object.entries(init))localStorage.setItem(k,v);
- const S=window.__R1474P={draws:0,frames:[],tex:[],links:0,live:new Map(),bound:new Map(),unit:0};
+ const S=window.__R1474P={draws:0,frames:[],tex:[],links:0,linkLog:[],live:new Map(),bound:new Map(),unit:0};
  const nameOf=x=>{try{if(!x||typeof x!=='object')return 'raw';if(x.tagName==='IMG'||x.constructor?.name==='HTMLImageElement')return 'img:'+String(x.currentSrc||x.src||'').replace(/^.*?\/(assets\/|chunks\/)/,'$1').slice(0,110);if(typeof x.getContext==='function')return 'canvas:'+(x.width+'x'+x.height);return (x.constructor?.name||'?').slice(0,12);}catch(_){return '?';}};
  for(const C of [window.WebGL2RenderingContext,window.WebGLRenderingContext])if(C){const P=C.prototype;
   for(const k of ['drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced']){const o=P[k];if(o)P[k]=function(...a){S.draws++;return o.apply(this,a);};}
@@ -29,9 +29,9 @@ await ctx.addInitScript(([init])=>{localStorage.setItem('storyworld.r183.scene3d
    S.tex.push({k,t:t0,d,px:w*h,src});
    if(a[0]===this.TEXTURE_2D&&a[1]===0){const x=S.bound.get(S.unit);if(x){const r=S.live.get(x);if(k==='texImage2D')S.live.set(x,{bytes:w*h*4,mip:r?.mip||false,src,w,h});else if(r&&src!=='raw')r.src=src;}}
    return v;};}
-  {const o=P.linkProgram;P.linkProgram=function(p){S.links++;return o.call(this,p);};}
+  {const o=P.linkProgram;P.linkProgram=function(p){S.links++;let nm='?';try{for(const sh of this.getAttachedShaders(p)||[]){const src=this.getShaderSource(sh)||'';const m=src.match(/#define SHADER_(?:NAME|TYPE) (\S+)/);if(m){nm=m[1];break;}}}catch(_){}const t0=performance.now();const v=o.call(this,p);S.linkLog.push({t:t0,name:nm,p});return v;};const g=P.getProgramParameter;P.getProgramParameter=function(p,k){const t0=performance.now();const v=g.call(this,p,k);const d=performance.now()-t0;const r=S.linkLog.find(x=>x.p===p&&!x.done);if(r){r.done=1;r.ms=d;}return v;};}
  }
- const raf=window.requestAnimationFrame.bind(window);S.lastT=-1;window.requestAnimationFrame=f=>raf(t=>{if(t!==S.lastT){S.lastT=t;S.frames.push(performance.now());if(S.frames.length>20000)S.frames.splice(0,10000);}f(t);});
+ const raf=window.requestAnimationFrame.bind(window);S.lastT=-1;S.fjs=[];S.cb=new Map();const key=f=>{let k=S.keyOf.get(f);if(!k){k=(f.name||'')+'|'+String(f).slice(0,70).replace(/\s+/g,' ');S.keyOf.set(f,k);}return k;};S.keyOf=new WeakMap();window.requestAnimationFrame=f=>raf(t=>{if(t!==S.lastT){S.lastT=t;S.frames.push(performance.now());S.fjs.push(0);if(S.frames.length>20000){S.frames.splice(0,10000);S.fjs.splice(0,10000);}}const t0=performance.now();try{return f(t);}finally{const d=performance.now()-t0;S.fjs[S.fjs.length-1]+=d;if(S.track){const k=key(f);const r=S.cb.get(k)||{n:0,ms:0,max:0};r.n++;r.ms+=d;if(d>r.max)r.max=d;S.cb.set(k,r);}}});
  S.used=new Set();{const C2=window.CanvasRenderingContext2D?.prototype;const o=C2?.drawImage;if(o)C2.drawImage=function(im){if(S.track&&im)S.used.add(im);return o.apply(this,arguments);};}
 },[INIT]);
 const p=await ctx.newPage();p.on('pageerror',e=>console.error('PAGEERR',String(e).slice(0,200)));
@@ -77,14 +77,14 @@ for(const z of ZONES){
  await trackOn();
  const e0=await p.evaluate(()=>({f:__R1474P.frames.length,tex:__R1474P.tex.length,links:__R1474P.links,draws:__R1474P.draws,now:performance.now(),t:time}));
  await p.waitForTimeout(ENTRY*1000);await skip();
- const entry=await p.evaluate(e0=>{const S=__R1474P;const fr=S.frames.filter(t=>t>=e0.now);const iv=fr.slice(1).map((t,i)=>t-fr[i]);return {iv,tex:S.tex.slice(e0.tex),links:S.links-e0.links,gameSec:time-e0.t};},e0);
+ const entry=await p.evaluate(e0=>{const S=__R1474P;const fr=S.frames.filter(t=>t>=e0.now);const iv=fr.slice(1).map((t,i)=>t-fr[i]);return {iv,tex:S.tex.slice(e0.tex),links:S.links-e0.links,gameSec:time-e0.t,linkNames:S.linkLog.filter(x=>x.t>=e0.now).map(x=>x.name+' '+(x.ms||0).toFixed(0)+'ms')};},e0);
  // ② 머무는 동안
- await live();const a=await met();const s0=await p.evaluate(()=>({tex:__R1474P.tex.length,draws:__R1474P.draws,now:performance.now(),t:time,links:__R1474P.links}));
+ await live();const a=await met();const s0=await p.evaluate(()=>{__R1474P.cb.clear();return 0;}).then(()=>p.evaluate(()=>({tex:__R1474P.tex.length,draws:__R1474P.draws,now:performance.now(),t:time,links:__R1474P.links})));
  await cdp.send('Profiler.enable');await cdp.send('Profiler.setSamplingInterval',{interval:1000});await cdp.send('Profiler.start');
  await p.waitForTimeout(W*1000);
  const prof=(await cdp.send('Profiler.stop')).profile;
  const c=await met();
- const st=await p.evaluate(s0=>{__R1474P.track=false;const S=__R1474P;const fr=S.frames.filter(t=>t>=s0.now);const iv=fr.slice(1).map((t,i)=>t-fr[i]);return {iv,frames:fr.length,draws:S.draws-s0.draws,tex:S.tex.slice(s0.tex),links:S.links-s0.links,gameSec:time-s0.t};},s0);
+ const st=await p.evaluate(s0=>{__R1474P.track=false;const S=__R1474P;const fr=S.frames.filter(t=>t>=s0.now);const iv=fr.slice(1).map((t,i)=>t-fr[i]);return {iv,frames:fr.length,draws:S.draws-s0.draws,tex:S.tex.slice(s0.tex),links:S.links-s0.links,gameSec:time-s0.t,fjs:S.fjs.slice(S.frames.length-fr.length),cb:[...S.cb].sort((x,y)=>y[1].ms-x[1].ms).slice(0,8).map(([k,r])=>k.slice(0,90)+' n'+r.n+' '+Math.round(r.ms)+'ms max'+Math.round(r.max)),linkNames:S.linkLog.filter(x=>x.t>=s0.now).map(x=>x.name+' '+(x.ms||0).toFixed(0)+'ms')};},s0);
  const prof2=profTop(prof);
  const dens=await density();const mem=await snap();
  let densOut=null;if(Array.isArray(dens)){const rows=dens.filter(r=>r.key!=='(canvas)');const big=rows.filter(r=>r.minRatio>=2);
@@ -93,10 +93,10 @@ for(const z of ZONES){
    ratioP50:+q(rows.map(r=>r.minRatio),.5).toFixed(2),
    top:rows.sort((x,y)=>(y.img?.[0]*y.img?.[1]||0)-(x.img?.[0]*x.img?.[1]||0)).slice(0,10).map(r=>r.key+' '+(r.img||[]).join('x')+' x'+r.minRatio.toFixed(2))};}
  const fr=st.frames,secs=W;
- const row={zone:z,loadMs,entry:{frames:entry.iv.length+1,maxMs:+Math.max(0,...entry.iv).toFixed(0),over50:entry.iv.filter(x=>x>50).length,over100:entry.iv.filter(x=>x>100).length,tex:texSum(entry.tex),links:entry.links,gameSec:+entry.gameSec.toFixed(2)},
+ const row={zone:z,loadMs,entry:{frames:entry.iv.length+1,maxMs:+Math.max(0,...entry.iv).toFixed(0),over50:entry.iv.filter(x=>x>50).length,over100:entry.iv.filter(x=>x>100).length,tex:texSum(entry.tex),links:entry.links,linkNames:entry.linkNames,gameSec:+entry.gameSec.toFixed(2)},
   steady:{fps:+(fr/secs).toFixed(1),p50:+q(st.iv,.5).toFixed(1),p95:+q(st.iv,.95).toFixed(1),max:+Math.max(0,...st.iv).toFixed(0),over50:st.iv.filter(x=>x>50).length,drawsPerFrame:Math.round(st.draws/Math.max(1,fr)),
    scriptMsPerFrame:+((c.ScriptDuration-a.ScriptDuration)*1000/Math.max(1,fr)).toFixed(1),taskMsPerFrame:+((c.TaskDuration-a.TaskDuration)*1000/Math.max(1,fr)).toFixed(1),
-   texPerSec:+(st.tex.length/secs).toFixed(1),texMpxPerSec:+(st.tex.reduce((q2,x)=>q2+x.px,0)/1e6/secs).toFixed(2),texMsPerSec:+(st.tex.reduce((q2,x)=>q2+x.d,0)/secs).toFixed(1),tex:texSum(st.tex),links:st.links,gameSec:+st.gameSec.toFixed(2)},
+   texPerSec:+(st.tex.length/secs).toFixed(1),texMpxPerSec:+(st.tex.reduce((q2,x)=>q2+x.px,0)/1e6/secs).toFixed(2),texMsPerSec:+(st.tex.reduce((q2,x)=>q2+x.d,0)/secs).toFixed(1),tex:texSum(st.tex),links:st.links,linkNames:st.linkNames,jsFrameP50:+q(st.fjs,.5).toFixed(1),jsFrameP95:+q(st.fjs,.95).toFixed(1),jsFrameMax:+Math.max(0,...st.fjs).toFixed(0),jsFrameOver16:st.fjs.filter(x=>x>16.7).length,rafTop:st.cb,gameSec:+st.gameSec.toFixed(2)},
   memory:mem,density:densOut,profile:prof2};
  out.zones.push(row);console.log(JSON.stringify(row));
 }

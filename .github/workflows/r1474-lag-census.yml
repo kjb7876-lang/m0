@@ -49,6 +49,7 @@ jobs:
           sleep 2
           TAG=off INIT='{"storyworld.r1474.tex":"0"}' OUT=r96/qa/r1474/evidence/census-off.json node r96/qa/r1474/lag-census.mjs 2>&1 | tee r96/qa/r1474/evidence/census-off.txt
           TAG=on OUT=r96/qa/r1474/evidence/census-on.json node r96/qa/r1474/lag-census.mjs 2>&1 | tee r96/qa/r1474/evidence/census-on.txt
+          TAG=small VW=480 VH=270 OUT=r96/qa/r1474/evidence/census-small.json node r96/qa/r1474/lag-census.mjs 2>&1 | tee r96/qa/r1474/evidence/census-small.txt || true
           if ls r96/qa/r1474/*-browser.mjs >/dev/null 2>&1; then for f in r96/qa/r1474/*-browser.mjs; do node "$f" 2>&1 | tee -a r96/qa/r1474/evidence/browser.txt; done; fi
       - name: Keep evidence
         if: always()
