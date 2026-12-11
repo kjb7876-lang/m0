@@ -29353,6 +29353,36 @@
       "sha256": "7784c09a7b10ffddafa9e4d392fa9ac38e82a8edd261eddafec47818d101be66"
     },
     {
+      "path": "assets/r1450/kair02-time-gatekeeper-43.glb",
+      "bytes": 1541548,
+      "sha256": "c147118464f27a59430d6df629527f4ea7e87db713fdf4b8b00217b43e5da946"
+    },
+    {
+      "path": "assets/r1450/kair02-time-gatekeeper-44.glb",
+      "bytes": 1386264,
+      "sha256": "0d1adc1298f3864eb8ac6242d7625b228126a4b9316200ea6e7cfc9922843b07"
+    },
+    {
+      "path": "assets/r1450/kair02-time-gatekeeper-45.glb",
+      "bytes": 1432184,
+      "sha256": "6d04ae436f1326e811a47a7315a0dacd72e9d7be779e15d2b824fe36ee3fc19e"
+    },
+    {
+      "path": "assets/r1450/kair02-time-gatekeeper-46.glb",
+      "bytes": 1548468,
+      "sha256": "2590f8de56476837edc1e78a825546186dd6c4063c81e3b6ac164d24ff044a6e"
+    },
+    {
+      "path": "assets/r1450/kair02-time-gatekeeper-48.glb",
+      "bytes": 1606500,
+      "sha256": "00a667e2aaff9b069b8c7d9ae31d96c02509125505961f9251267f3115dbfd84"
+    },
+    {
+      "path": "assets/r1450/kair02-upper-gatekeeper-60.glb",
+      "bytes": 1768728,
+      "sha256": "c03b11e09e0974adae0f2925614587ba694972b48cb379c7355bdf5b18021421"
+    },
+    {
       "path": "assets/r1450/kair03-timecore-order-wave-1.glb",
       "bytes": 1405956,
       "sha256": "95f44260be191b49c26432d7da1f1c0157f6955bb0b1305a19566b578619a77b"
@@ -29551,6 +29581,26 @@
       "path": "assets/r1450/kair10-time-gatekeeper-37.glb",
       "bytes": 1462512,
       "sha256": "1b2d7af7abeb7313d05ded1f69281b6a481ee434f31ba23db7c6536291786f2d"
+    },
+    {
+      "path": "assets/r1450/kair10-time-gatekeeper-38.glb",
+      "bytes": 1561056,
+      "sha256": "a07b9b73d0dbcca7afc1b53aebbc81b8e885333d14e0dd1189800ccbd4bdff69"
+    },
+    {
+      "path": "assets/r1450/kair10-time-gatekeeper-39.glb",
+      "bytes": 1417324,
+      "sha256": "1a3ca0c6fe1d13f851edbbd262b59d9a507c728b9179e110e5be8e14b03f81b3"
+    },
+    {
+      "path": "assets/r1450/kair10-time-gatekeeper-40.glb",
+      "bytes": 1706492,
+      "sha256": "76ae0c1ff0fde3cf147baf3eecdc367011eecd79324101cd4c5e3fd12876cd38"
+    },
+    {
+      "path": "assets/r1450/kair10-time-gatekeeper-41.glb",
+      "bytes": 1563512,
+      "sha256": "9e161618af0347beee2aedc720790c8f9a7cd49ff9e4473229dfed897fd2ad16"
     },
     {
       "path": "assets/r1450/l305-flute-goblin.glb",
@@ -77654,8 +77704,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 51398,
-      "sha256": "24d435d3a157e5d3c79287b7d9e5a736f7f835eb41174b0fabd4c626054e0802"
+      "bytes": 52933,
+      "sha256": "7831b155a5d765afa54fac23570e510b7becc8e9df83a169f98dcc57978a3e04"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -77964,8 +78014,8 @@
     },
     {
       "path": "mob3d-master-r1396.js",
-      "bytes": 10273,
-      "sha256": "7e89b074d54bfee5ae05cdad64a4af3cf592add8744b9fb6a637ea169f3299dd"
+      "bytes": 10514,
+      "sha256": "2f1547dc61d055db7cf4206d2377de80af12d6ec127dc9435ef41983bafd1ccc"
     },
     {
       "path": "mobile-bonus-r286.js",
@@ -79393,8 +79443,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 15878,
-  "totalBytes": 2236877017,
+  "fileCount": 15888,
+  "totalBytes": 2252410869,
   "webHTMLSha256": "b7e9d939f451ecbe12f51092d1dc3a1361a63c67a126cf775589ba8eac699ac2",
   "largest": [
     {

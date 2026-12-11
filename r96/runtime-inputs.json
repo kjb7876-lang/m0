@@ -15088,7 +15088,17 @@
     "assets/r1463/ts07/skill_fx8.webp",
     "assets/r1463/ts07/walk_down4.webp",
     "assets/r1463/ts07/walk_side6.webp",
-    "assets/r1463/ts07/walk_up4.webp"
+    "assets/r1463/ts07/walk_up4.webp",
+    "assets/r1450/kair02-time-gatekeeper-43.glb",
+    "assets/r1450/kair02-time-gatekeeper-44.glb",
+    "assets/r1450/kair02-time-gatekeeper-45.glb",
+    "assets/r1450/kair02-time-gatekeeper-46.glb",
+    "assets/r1450/kair02-time-gatekeeper-48.glb",
+    "assets/r1450/kair02-upper-gatekeeper-60.glb",
+    "assets/r1450/kair10-time-gatekeeper-38.glb",
+    "assets/r1450/kair10-time-gatekeeper-39.glb",
+    "assets/r1450/kair10-time-gatekeeper-40.glb",
+    "assets/r1450/kair10-time-gatekeeper-41.glb"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -16163,5 +16173,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "627104f732ad719bec1cd55741a68db9bc7118d1331983de6dd49a51d7e4e464"
+  "runtimeManifestSHA256": "54f8ae55437bfa447af760502f09f3506d76a753ab0caabbc3c79c399d765fc6"
 }
