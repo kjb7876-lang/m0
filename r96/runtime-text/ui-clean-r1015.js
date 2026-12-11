@@ -23,7 +23,7 @@ const TITLE_MAIN=['campaignNew54','campaignContinue54'];
 const TITLE_MODE={survivalStartR600:'정화 코어를 지키며 버티기',cinemaStartR461:'자동 플레이 · 서사 자막과 음성'};
 const TITLE_LINK=['campaignImport54','slotsOpenTitleR73','titleSettingsR84','campaignHelp54'];
 // 설정(PC) 간이설정에서 바로 보일 것
-const SETTINGS_KEEP=['perfRowR150','accessR420','moreSettingsR142'];
+const SETTINGS_KEEP=['perfRowR150','accessR420','moreSettingsR142','hitAlphaQuickR1475'];// R1475 적중·시전 이펙트 불투명도 단추 셋
 const GOLD='#d9b46a';
 const CSS=`
 body.r1015On{--r1015-bg:rgba(17,15,19,.94);--r1015-line:rgba(217,180,106,.22);--r1015-line2:rgba(217,180,106,.5);--r1015-ink:#ece2cc;--r1015-mute:rgba(236,226,204,.58);--r1015-gold:${GOLD}}
