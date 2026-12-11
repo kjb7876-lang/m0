@@ -22,7 +22,7 @@
 //  · 그림은 R106 칠한 조각 합성 = 임시. 정식 프레임 시트는 Dots SW-R1476 요청. 끄기: localStorage['storyworld.r1476.themes']='0'.
 (()=>{'use strict';
 if(window.__STORYWORLD_DISASTER_R330__)return;
-const REV='R330-disaster-12',KEY='storyworld.r330.disaster';
+const REV='R330-disaster-13',KEY='storyworld.r330.disaster';
 let on=true;try{on=localStorage.getItem(KEY)!=='0';}catch(_){}
 const stats={casts:0,byKind:{},hazards:0,draws:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.message||e).slice(0,200);};
 const T=()=>typeof time==='number'?time:0,TAU=Math.PI*2;
@@ -366,13 +366,13 @@ const WARM={volcano:{ashL:'smoke',blood:'flare glow rune',crust:'crack glow',emb
  rockfall:{blood:'flare glow rune',ink:'crack glow rune smoke'},
  meteor:{ash:'smoke',blood:'flare glow rune',ember:'flame glow orb spark',ink:'crack glow rune',rockd:'orb',vein:'orb'},
  filth:{blood:'flare glow rune',ink:'glow rune',miasma:'smoke',mire:'crack orb petal smoke',muck:'petal',ooze:'flame orb petal smoke',pit:'pixel',slime:'glow petal smoke'},
- plague:{blood:'flare glow rune',boil:'line orb petal pixel',clot:'crack line orb',ink:'glow rune',miasma:'smoke',pus:'orb petal',vein:'glow orb pixel'},
- confuse:{blood:'flare glow rune',dzy:'halo orb',dzyB:'spark',dzyL:'glow halo orb ring spark',ink:'glow rune',pit:'glow'},
- mirage:{blood:'flare glow rune',clot:'line orb pillar',dzy:'orb',dzyL:'spark',gore:'glow orb',ink:'glow rune',lid:'line petal smoke',pit:'glow line orb shard',sclera:'petal',vein:'crack flare glow pillar pixel spark'},
- dread:{blood:'flare glow rune',clot:'crack line orb smoke',gore:'glow',heart:'flame orb petal',ink:'glow rune',pit:'glow',vein:'crack line petal ring'},
- timeslip:{blood:'flare glow rune',brs:'clock halo line pixel ring shard',ghost:'ring smoke',ink:'glow rune',pit:'glow',sick:'halo pixel ring shard',vein:'glow pillar ring'},
- overload:{arc:'bolt flare line spark',blood:'flare glow line rune',clot:'bolt',ink:'glow rune',pit:'line spike',rust:'smoke spike',vein:'glow orb',wire:'line orb'},
- brand:{blood:'flare glow rune',clot:'crack line rune',ink:'glow rune',pit:'glow',rust:'line',vein:'flame flare glow ring rune spark'}};
+ plague:{blood:'flare glow rune',boil:'line orb petal pixel',clot:'crack line orb',ink:'glow rune',miasma:'smoke',pus:'orb petal',vein:'glow orb petal pixel'},
+ confuse:{blood:'flare glow rune',dzy:'halo orb',dzyB:'line petal',dzyL:'glow halo orb ring spark',ink:'glow ring rune',pit:'orb'},
+ mirage:{blood:'flare glow rune',clot:'line orb pillar',dzy:'orb',dzyL:'spark',gore:'glow orb',ink:'glow ring rune',lid:'line petal smoke',pit:'line orb shard',sclera:'petal',vein:'crack flare glow pillar pixel spark'},
+ dread:{blood:'flare glow rune',clot:'crack line orb smoke',gore:'glow',heart:'flame orb petal',ink:'glow ring rune',pit:'orb',vein:'crack line petal ring'},
+ timeslip:{blood:'flare glow rune',brs:'clock halo line pixel ring shard',ghost:'ring smoke',ink:'glow ring rune',pit:'glow orb',sick:'halo pixel ring shard',vein:'glow pillar ring'},
+ overload:{arc:'bolt flare spark',blood:'flare glow line rune',clot:'bolt',ink:'glow ring rune',pit:'line orb spike',rust:'smoke spike',vein:'glow orb',wire:'line orb'},
+ brand:{blood:'flare glow rune',clot:'crack line rune',ink:'glow ring rune',pit:'glow orb',rust:'line',vein:'flame flare glow ring rune spark'}};
 for(const k in WARM)for(const p in WARM[k])WARM[k][p]=WARM[k][p].split(' ');
 /* ---- R1476 테마 재해 그림(임시 — Dots SW-R1476 시트가 오면 교체). 예고는 바닥 장판 없이 '작게 피어오르는 것'으로.
    R1476d(12-11 독립 심사 반영): 적 이펙트답게 어둡고 탁하게(호러 팔레트의 흑·암적·회보라·황록·오물 갈색), 선혈 적색은 터지는 순간에만 짧게. 몸통은 덧칠(source-over)로 그려 밝은 바닥에서도 색이 뜨지 않게 하고,
@@ -434,8 +434,8 @@ function draw2(S,f,el,q,Rv,t,h){const w=(Rv||1)*px(f.x??0,f.y??0);switch(f.k){
  case'pustule':{if(el>f.life)break;const from=f.fx0!=null?project(f.fx0,f.fy0):null;
    if(el<f.warn){const u=el/f.warn,thr=1+.08*Math.sin(el*17),s2=w*(.4+.6*u)*thr,py=q.y-s2*.55;
     /* 예고: 옆 칸에서 검붉은 핏줄이 바닥을 타고 기어 오고(첫 칸은 위에서 고름이 떨어진다), 탁한 황록 고름집이 부풀어 오른다. 터지기 직전에 붉은 포자가 샌다(바닥 장판 없음) */
-    if(from){const n=4,kk=Math.min(1,u*1.5);for(let i=0;i<n;i++){const k0=i/n*kk,k1=(i+1)/n*kk,wob=Math.sin(i*2.3+f.seed)*h*.07;wire(S,P.clot,{x:from.x+(q.x-from.x)*k0,y:from.y+(q.y-from.y)*k0+(i?wob:0)},{x:from.x+(q.x-from.x)*k1,y:from.y+(q.y-from.y)*k1-(i<n-1?wob:0)},h*.16,so(.95));wire(S,P.boil,{x:from.x+(q.x-from.x)*k0,y:from.y+(q.y-from.y)*k0+(i?wob:0)},{x:from.x+(q.x-from.x)*k1,y:from.y+(q.y-from.y)*k1-(i<n-1?wob:0)},h*.06,so(.7));}
-     /* R1476g: 옆 칸에서 번져 오는 고름 덩이가 핏줄을 타고 기어 온다(옆으로 번짐이 한눈에 보이게) */{const bk=kk*(.85+.15*Math.sin(el*8));S.draw('orb',P.boil,from.x+(q.x-from.x)*bk,from.y+(q.y-from.y)*bk-h*.06,h*.3,h*.24,so(.95));S.draw('orb',P.pus,from.x+(q.x-from.x)*bk,from.y+(q.y-from.y)*bk-h*.08,h*.16,h*.13,so(.9));}}
+    if(from){const n=4,kk=Math.min(1,u*1.5);for(let i=0;i<n;i++){const k0=i/n*kk,k1=(i+1)/n*kk,wob=Math.sin(i*2.3+f.seed)*h*.07;wire(S,P.clot,{x:from.x+(q.x-from.x)*k0,y:from.y+(q.y-from.y)*k0+(i?wob:0)},{x:from.x+(q.x-from.x)*k1,y:from.y+(q.y-from.y)*k1-(i<n-1?wob:0)},h*.22,so(.95));wire(S,P.boil,{x:from.x+(q.x-from.x)*k0,y:from.y+(q.y-from.y)*k0+(i?wob:0)},{x:from.x+(q.x-from.x)*k1,y:from.y+(q.y-from.y)*k1-(i<n-1?wob:0)},h*.06,so(.7));}
+     /* R1476g: 옆 칸에서 번져 오는 고름 덩이가 핏줄을 타고 기어 온다(옆으로 번짐이 한눈에 보이게) */{const bk=kk*(.85+.15*Math.sin(el*8));S.draw('orb',P.boil,from.x+(q.x-from.x)*bk,from.y+(q.y-from.y)*bk-h*.06,h*.3,h*.24,so(.95));S.draw('orb',P.pus,from.x+(q.x-from.x)*bk,from.y+(q.y-from.y)*bk-h*.08,h*.16,h*.13,so(.9));/* R1476i: 번지는 끝에 진행 방향을 가리키는 핏빛 화살촉 */const ang=Math.atan2(q.y-from.y,q.x-from.x),fx1=from.x+(q.x-from.x)*Math.min(1,bk+.12),fy1=from.y+(q.y-from.y)*Math.min(1,bk+.12);S.draw('petal',P.vein,fx1,fy1-h*.04,h*.26,h*.2,so(.9,{angle:ang}));}}
     else for(let i=0;i<4;i++){const k2=(el*1.6+i*.25)%1;S.draw('petal',P.boil,q.x+Math.sin(f.seed+i*2)*w*.5,q.y-h*2.2*(1-k2),h*.2,h*.12,so(.9*k2,{angle:-Math.PI/2}));}
     S.draw('orb',P.clot,q.x,py+s2*.14,s2*2.3,s2*2,so(.9));S.draw('orb',P.boil,q.x,py,s2*2.1,s2*1.9,so(.95));
     for(let i=0;i<3;i++){const a2=f.seed+i*2.2,s3=s2*(.36+.08*i)*Math.min(1,u*1.6);S.draw('orb',P.boil,q.x+Math.cos(a2)*s2*.8,q.y+Math.sin(a2)*s2*.3-s3*.4,s3*2,s3*1.8,so(.9));}
@@ -463,8 +463,8 @@ function draw2(S,f,el,q,Rv,t,h){const w=(Rv||1)*px(f.x??0,f.y??0);switch(f.k){
      S.draw('spark',P.dzyL,ox,oy,h*.55,h*.1,so(.7*u,{angle:a2-d*Math.PI/2}));S.draw('orb',P.dzy,ox,oy,s2,s2,so(.95*u));S.draw('orb',P.dzyL,ox,oy,s2*.5,s2*.5,so(.9*u));}break;}
    const v=el-f.warn;if(v<.7){const u=Math.min(1,v/.3),o=1-v/.7;/* 터짐: 바닥에 어지럼 고리가 퍼지고 기둥이 꺼지며 구슬이 흩어진다 */
     if(v<.15)S.draw('glow',P.dzyL,q.x,q.y-h*.5,w*1.8,w*1.3,{alpha:.55*(1-v/.15)});
-    if(!pt('nova','daze',v/.7*11,q.x,q.y,w*2.2,w*2.2,{alpha:.6*o,angle:f.seed}))S.draw('ring',P.dzyL,q.x,q.y,w*2.2*(.5+.6*u),w*2.2*(.5+.6*u),so(.85*o,{squash:.5,angle:d*t*6}));
-    if(!pt('swirl','daze',4+v/.7*6,q.x,q.y+h*.08,w*1.7*(1-.35*u),h*1.5*(.6+.4*u),{alpha:.45*o}))for(let i=0;i<4;i++){const ww=w*(1.1+.5*i)*(.6+.6*u);S.draw('halo',i%2?P.dzy:P.dzyL,q.x,q.y-h*(.2+.55*i),ww,ww*.38,so(.85*o,{angle:d*(v*5+i)}));}
+    if(!pt('nova','daze',v/.7*11,q.x,q.y,w*2.2,w*2.2,{alpha:.42*o,angle:f.seed}))S.draw('ring',P.dzyL,q.x,q.y,w*2.2*(.5+.6*u),w*2.2*(.5+.6*u),so(.85*o,{squash:.5,angle:d*t*6}));
+    if(!pt('swirl','daze',4+v/.7*6,q.x,q.y+h*.08,w*1.7*(1-.35*u),h*1.5*(.6+.4*u),{alpha:.34*o}))for(let i=0;i<4;i++){const ww=w*(1.1+.5*i)*(.6+.6*u);S.draw('halo',i%2?P.dzy:P.dzyL,q.x,q.y-h*(.2+.55*i),ww,ww*.38,so(.85*o,{angle:d*(v*5+i)}));}
     for(let i=0;i<6;i++){const a2=d*(v*7)+i*TAU/6,r2=w*(.5+1.3*u),ox=q.x+Math.cos(a2)*r2,oy=q.y-h*(.9-.5*u)+Math.sin(a2)*r2*.45;S.draw('spark',P.dzyL,ox,oy,h*.4,h*.09,so(.7*o,{angle:a2}));S.draw('orb',P.dzy,ox,oy,h*.2,h*.2,so(o));}}
    break;}
  case'phantom':{const real=!f.fake||mirSee||f.ghost,sd=(f.seed*7.31)%1,ew=w*(real?2.5:1.9)*(.85+.3*sd),ey=Math.max(TOPY()+ew*.32,q.y-h*(1.45+.3*sd));
@@ -491,7 +491,7 @@ function draw2(S,f,el,q,Rv,t,h){const w=(Rv||1)*px(f.x??0,f.y??0);switch(f.k){
     heartShape(S,q.x,hy,s,.98,bt);break;}
    const v=el-f.warn;if(v<1.2){const u=Math.min(1,v/.3),o=Math.max(0,1-v/.8),res=Math.max(0,1-v/1.2);/* 터짐: 심장이 터지며 핏빛 충격이 맞는 범위만큼 퍼진다 — 바닥 균열, 검은 김, 튀는 핏방울. 균열은 잠깐 남는다 */
     S.draw('crack',P.clot,q.x,q.y,w*2.5,w*2.5,so(.95*res,{squash:.5,angle:f.seed}));
-    if(v<.8){if(v<.13)S.draw('glow',P.gore,q.x,q.y-h*.3,w*2.6,w*1.8,{alpha:.85*(1-v/.13)});
+    if(v<.8){if(v<.13)S.draw('glow',P.gore,q.x,q.y,w*2.6,w*1.2,{alpha:.45*(1-v/.13)});/* R1476i: 영웅 몸통을 붉게 덮지 않게 바닥 쪽으로, 옅게 */
      S.draw('crack',P.vein,q.x,q.y,w*2.6,w*2.6,{squash:.5,angle:f.seed,alpha:.9*o*o});S.draw('ring',P.vein,q.x,q.y,w*2*(.35+.65*u),w*2*(.35+.65*u),so(.9*o,{squash:.5}));
      if(!pt('hit','clotred',8+v/.8*6.9,q.x,q.y-h*.3,w*2.4,w*2.4,{alpha:.95*o}))S.draw('flame',P.heart,q.x,q.y,w*2.2,h*1.8*u*Math.sqrt(B),so(.9*o,{frame:Math.floor(t*12)}));
      S.draw('smoke',P.clot,q.x,q.y-h*(.4+.8*u),w*1.9*u,w*1.4*u,so(.6*o));
@@ -522,7 +522,7 @@ function draw2(S,f,el,q,Rv,t,h){const w=(Rv||1)*px(f.x??0,f.y??0);switch(f.k){
    if(el<f.warn){const u=el/f.warn,sweep=Math.min(1,u/.55);/* 예고: 녹슨 말뚝이 차례로 박히고, 말뚝 사이로 검은 전선이 쓸듯이 깔린다. 붉은 구슬이 전선을 타고 기어가고, 끝 무렵에 전선이 붉게 깜빡인다(바닥 장판 없음) */
     for(let i=0;i<n;i++){const p=PP[i],k=Math.max(0,Math.min(1,(sweep*n-i)*1.5));if(k<=0)continue;const ph=SH0*k;S.draw('spike',P.rust,p.x,p.y,h*.26,ph*1.05,so(.95));S.draw('spike',P.pit,p.x+h*.02,p.y,h*.13,ph,so(.9));S.draw('orb',P.wire,p.x,p.y-ph,h*.16,h*.16,so(.95));
      if(i){const p0=PP[i-1],k2=Math.max(0,Math.min(1,sweep*n-i));if(k2>0){const a0={x:p0.x,y:p0.y-wy},b0={x:p0.x+(p.x-p0.x)*k2,y:p0.y+(p.y-p0.y)*k2-wy};wire(S,P.wire,a0,b0,h*.11,so(.95));wire(S,P.pit,{x:a0.x,y:a0.y+h*.03},{x:b0.x,y:b0.y+h*.03},h*.07,so(.8));
-       if(u>.68&&Math.sin(el*38+i*2)>0)wire(S,P.arc,a0,b0,h*.08,{alpha:.85*(u-.68)/.32});
+       if(u>.6&&Math.sin(el*38+i*2)>0)seg(S,'bolt',P.arc,a0,b0,h*.55,{alpha:.85*(u-.6)/.4,frame:Math.floor(el*20)+i});/* R1476i: 곧게 깜빡이던 붉은 줄 대신 지그재그 방전 */
        const kb=(el*1.3+i*.37)%1;if(kb<k2){S.draw('orb',P.vein,p0.x+(p.x-p0.x)*kb,p0.y+(p.y-p0.y)*kb-wy,h*.13,h*.13,so(.95));S.draw('glow',P.vein,p0.x+(p.x-p0.x)*kb,p0.y+(p.y-p0.y)*kb-wy,h*.3,h*.3,{alpha:.5});}}}}break;}
    const v=el-f.warn;if(v<.5){const o=1-v/.5,fr=Math.floor(v*24);/* 방전: 굵은 검붉은 번개가 전선을 따라 한꺼번에 흐른다(가운데만 가늘게 밝다). 말뚝마다 붉은 불꽃, 끝에서 끝까지 큰 줄기 하나 */
     stakes(1);for(let i=1;i<n;i++){const a0={x:PP[i-1].x,y:PP[i-1].y-wy},b0={x:PP[i].x,y:PP[i].y-wy};seg(S,'bolt',P.clot,a0,b0,h*1.05,so(.9*o,{frame:fr+i}));seg(S,'bolt',P.arc,a0,b0,h*.8,{alpha:o,frame:fr+i});}
@@ -614,18 +614,18 @@ function draw2(S,f,el,q,Rv,t,h){const w=(Rv||1)*px(f.x??0,f.y??0);switch(f.k){
    break;}
  }}
 /* 영웅에게 붙은 새 상태이상 모습(작게, 어둡게 — 영웅 몸을 가리지 않는다) */
-function stFx(S,k,q,h,t,a){switch(k){
+function stFx(S0x,k,q,h,t,a){/* R1476i: 상태 표식은 덧칠(source-over) — 빛 더하기로는 어두운 받침이 사라지고 색보정 뒤 회색이 돼 안 읽혔다(5차 심사) */const S={draw:(n,F,x,y,w,hh,o={})=>S0x.draw(n,F,x,y,w,hh,{...o,blend:'source-over'})},HY=q.y-h*1.02,disc=(r)=>{S.draw('orb',P.pit,q.x,HY,r*1.12,r*1.12,so(.92*a));S.draw('ring',P.ink,q.x,HY,r*1.2,r*1.2,so(.9*a));};switch(k){
  case'filth':for(let i=0;i<3;i++){const k2=(t*1.1+i*.33)%1;S.draw('petal',i%2?P.muck:P.mire,q.x+(i-1)*h*.17,q.y-h*(.95-.8*k2),h*.13,h*.08,so(.95*a,{angle:-Math.PI/2}));}
   for(let i=0;i<2;i++){const a2=t*(4+i)+i*3;S.draw('pixel',P.pit,q.x+Math.cos(a2)*h*.32,q.y-h*(1.05+.08*Math.sin(a2*1.6)),h*.05,h*.05,so(.9*a));}break;
  case'plague':for(let i=0;i<4;i++){const k2=(t*.7+i*.25)%1;S.draw('orb',i%2?P.boil:P.vein,q.x+Math.sin(i*2.2+t)*h*.26,q.y-h*(.2+.95*k2),h*(i%2?.09:.06),h*(i%2?.09:.06),so(.9*a*(1-k2*.5)));}
   S.draw('crack',P.clot,q.x,q.y-h*.55,h*.5,h*.5,so(.6*a*(.7+.3*Math.sin(t*5)),{angle:1.2}));break;
- case'confuse':{const hy=q.y-h*1.22;S.draw('glow',P.pit,q.x,hy,h*.9,h*.5,so(.7*a));/* R1476h: 머리 위에 엇갈린 두 화살(밝은 보라, 어두운 받침) — 조작이 뒤집힌 것이 한눈에 */{const ay=hy-h*.42,sw=.5+.5*Math.sin(t*6);S.draw('glow',P.pit,q.x,ay,h*.75,h*.42,so(.8*a));S.draw('spark',P.dzyB,q.x-h*.08*sw,ay-h*.06,h*.42,h*.1,so(.95*a,{angle:0}));S.draw('spark',P.dzyB,q.x+h*.08*sw,ay+h*.06,h*.42,h*.1,so(.95*a,{angle:Math.PI}));}for(let i=0;i<3;i++){const a2=t*5+i*TAU/3,ox=q.x+Math.cos(a2)*h*.34,oy=hy+Math.sin(a2)*h*.1;S.draw('spark',P.dzyL,ox,oy,h*.24,h*.05,so(.7*a,{angle:a2+Math.PI/2}));S.draw('orb',P.dzy,ox,oy,h*.15,h*.15,so(.95*a));S.draw('orb',P.dzyL,ox,oy,h*.07,h*.07,so(.9*a));}
+ case'confuse':{const hy=q.y-h*1.22;/* R1476i: 머리 위 둥근 받침 안에 서로 반대를 가리키는 두 화살(밝은 보라) — 조작이 뒤집힌 것이 한눈에 */{disc(h*.46);const sw=.5+.5*Math.sin(t*6),ar=(dir,yy)=>{const x0=q.x-dir*h*(.14+.03*sw),x1=q.x+dir*h*(.16+.03*sw);S.draw('line',P.dzyB,(x0+x1)/2,yy,Math.abs(x1-x0),h*.06,so(.98*a));S.draw('petal',P.dzyB,x1,yy,h*.16,h*.14,so(.98*a,{angle:dir>0?0:Math.PI}));};ar(1,HY-h*.09);ar(-1,HY+h*.09);}for(let i=0;i<3;i++){const a2=t*5+i*TAU/3,ox=q.x+Math.cos(a2)*h*.34,oy=hy+Math.sin(a2)*h*.1;S.draw('spark',P.dzyL,ox,oy,h*.24,h*.05,so(.7*a,{angle:a2+Math.PI/2}));S.draw('orb',P.dzy,ox,oy,h*.15,h*.15,so(.95*a));S.draw('orb',P.dzyL,ox,oy,h*.07,h*.07,so(.9*a));}
   S.draw('spark',P.dzyL,q.x-h*.42,q.y-h*.55,h*.26,h*.07,so(.8*a*(.5+.5*Math.sin(t*9)),{angle:Math.PI}));S.draw('spark',P.dzyL,q.x+h*.42,q.y-h*.55,h*.26,h*.07,so(.8*a*(.5-.5*Math.sin(t*9)),{angle:0}));break;}
- case'mirage':{const bl=(t*.7)%1;S.draw('glow',P.pit,q.x,q.y-h*1.32,h*.95,h*.6,so(.75*a));eyeShape(S,q.x,q.y-h*1.32,h*.68,bl>.9?.2:1,false,false,.98*a);break;}
- case'dread':{const p=(t*1.6)%1,bt=p<.2?Math.sin(p/.2*Math.PI):p>.3&&p<.48?.6*Math.sin((p-.3)/.18*Math.PI):0;/* R1476h: 눈처럼 읽히던 균열+구슬 대신 뛰는 심장(어두운 받침) */S.draw('glow',P.pit,q.x,q.y-h*1.3,h*.8,h*.7,so(.75*a));heartShape(S,q.x,q.y-h*1.3,h*(.16+.03*bt),.95*a,bt);break;}
- case'slip':{const dy=q.y-h*1.3;S.draw('glow',P.pit,q.x,dy,h*.5,h*.5,so(.75*a));S.draw('clock',P.brs,q.x,dy,h*.4,h*.4,so(.95*a,{angle:-Math.floor(t*4)*Math.PI/6}));S.draw('halo',P.sick,q.x,q.y-h*.05,h*.8,h*.3,so(.6*a));break;}
- case'jolt':{const fr=Math.floor(t*14);S.draw('bolt',P.arc,q.x-h*.22,q.y-h*1.15,h*.44,h*.3,{alpha:.95*a,frame:fr});for(let i=0;i<3;i++){const a2=fr*2.4+i*2.1;S.draw('spark',P.arc,q.x+Math.cos(a2)*h*.25,q.y-h*.55+Math.sin(a2)*h*.35,h*.26,h*.06,so(.9*a,{angle:a2}));}break;}
- case'hex':brandMark(S,q.x,q.y-h*1.32,h*.34,.95*a,false,0);break;
+ case'mirage':{const bl=(t*.7)%1;disc(h*.46);eyeShape(S,q.x,HY,h*.62,bl>.9?.2:1,false,false,.98*a);break;}
+ case'dread':{const p=(t*1.6)%1,bt=p<.2?Math.sin(p/.2*Math.PI):p>.3&&p<.48?.6*Math.sin((p-.3)/.18*Math.PI):0;/* R1476h: 눈처럼 읽히던 균열+구슬 대신 뛰는 심장(어두운 받침) */disc(h*.46);heartShape(S,q.x,HY+h*.02,h*(.15+.025*bt),.98*a,bt);break;}
+ case'slip':{const dy=HY;disc(h*.46);S.draw('clock',P.brs,q.x,dy,h*.62,h*.62,so(.95*a,{angle:-Math.floor(t*4)*Math.PI/6}));S.draw('halo',P.sick,q.x,q.y-h*.05,h*.8,h*.3,so(.6*a));break;}
+ case'jolt':{const fr=Math.floor(t*14);disc(h*.46);S.draw('bolt',P.arc,q.x,HY+h*.2,h*.3,h*.5,{alpha:.98*a,frame:fr});for(let i=0;i<3;i++){const a2=fr*2.4+i*2.1;S.draw('spark',P.arc,q.x+Math.cos(a2)*h*.25,q.y-h*.55+Math.sin(a2)*h*.35,h*.26,h*.06,so(.9*a,{angle:a2}));}break;}
+ case'hex':disc(h*.46);brandMark(S,q.x,HY,h*.42,.98*a,false,0);break;
  }}
 function drawAll(){const S0=SPR();if(!S0||typeof project!=='function')return;try{mirSee=has(localHero(),'mirage');}catch(_){mirSee=false;}/* 재해는 영웅 자리에 떨어지므로 R106 의 '영웅 근처 흐리게'를 끈다 */const S={draw:(n,F,x,y,w,hh,o={})=>S0.draw(n,F,x,y,w,hh,{overHero:true,...o})};/* R1476d: 테마 재해·상태 표식·문양은 흰 끝 없이 물들인 조각으로(준비 전에는 R106 그대로) */const SX={draw:(n,F,x,y,w,hh,o={})=>tDraw(S0,n,F,x,y,w,hh,{overHero:true,...o})};const t=T(),h=H(),HB=heroBoxV(h);VB=null;stats.draws++;
  for(const f of fx){const el=t-f.t0;if(el<0)continue;const q=project(f.x??f.e?.x??0,f.y??f.e?.y??0);
@@ -641,9 +641,9 @@ function drawAll(){const S0=SPR();if(!S0||typeof project!=='function')return;try
    if(v>.75)S.draw('flare',P.blood,g.x,y,R*1.2,R*1.2,{alpha:.7*out*(v-.75)*4,overHero:true});break;}
   case'meteor':{VB=HB;/* R1476g: 칠한 불덩이가 내 영웅 몸을 덮지 않게 */const w=Rv*px(f.x,f.y),warn=el<f.warn;if(warn){const u=el/f.warn;ground(S,P.blood,q,w,.5+.5*u,f.seed+el);
     /* R1476g: 떨어질 자리에 그림자가 짙어지며 커지고(바닥 장판 없음), 달군 바위가 불꼬리를 끌고 비스듬히 떨어진다 */S.draw('glow',P.ink,q.x,q.y,w*(.7+1.6*u),w*(.35+.8*u),so(.4+.5*u));S.draw('glow',P.ink,q.x,q.y,w*(.4+.9*u),w*(.2+.45*u),so(.3+.4*u));/* R1476h: 그림자 한가운데 작은 선혈 점 */S.draw('orb',P.vein,q.x,q.y,h*(.08+.08*u),h*(.05+.05*u),{alpha:.45+.45*u});
-    const sy=q.y-h*5.2,sx=q.x-h*1.9,mx=sx+(q.x-sx)*u*u,my=sy+(q.y-sy)*u*u,ang=Math.atan2(q.y-sy,q.x-sx);S.draw('smoke',P.ash,mx-(q.x-sx)*.1,my-(q.y-sy)*.1,h*1.1,h*1.1,{alpha:.55,overHero:true,blend:'source-over'});
+    const sy=q.y-h*3.9,sx=q.x-h*1.9,mx=sx+(q.x-sx)*u*u,my=sy+(q.y-sy)*u*u,ang=Math.atan2(q.y-sy,q.x-sx);S.draw('smoke',P.ash,mx-(q.x-sx)*.1,my-(q.y-sy)*.1,h*1.1,h*1.1,{alpha:.55,overHero:true,blend:'source-over'});
     if(!(canPaint('blast','magma')&&paint('blast','magma',(t*12+f.seed*3)%8,mx,my,h*2.6,h*2.6,{px:208,py:122,angle:ang})))S.draw('flame',P.ember,mx,my,h*1.3,h*1.9,{alpha:.95,angle:ang-Math.PI/2,overHero:true});
-    S.draw('glow',P.ember,mx,my,h*1.2,h*1.2,{alpha:.55,overHero:true});if(hasSheet('rock')){const sz=h*(2.1+.6*((f.seed*3.3)%1));sheet('rock',3,mx,my+sz*117/256,sz,1);S.draw('orb',P.ember,mx-h*.03,my+h*.04,h*.22,h*.22,{alpha:.9,overHero:true});}
+    S.draw('glow',P.ember,mx,my,h*1.2,h*1.2,{alpha:.55,overHero:true});if(hasSheet('rock')){const sz=h*(1.6+1.3*((f.seed*3.3)%1));sheet('rock',3,mx,my+sz*117/256,sz,1);S.draw('orb',P.ember,mx-h*.03,my+h*.04,h*.22,h*.22,{alpha:.9,overHero:true});}
     else{S.draw('orb',P.rockd,mx,my,h*.6,h*.56,{alpha:.95,blend:'source-over',overHero:true});S.draw('orb',P.ember,mx,my,h*.32,h*.32,{alpha:.9,overHero:true});}}
    else{const v=el-f.warn,u=Math.min(1,v/.5);if(v<.6){/* R1476g: 부딪는 순간 불덩이가 터지고 땅이 갈라진다(칠한 시트) */if(canPaint('blast','magma'))paint('blast','magma',8+v/.6*7.9,q.x,q.y-h*.3,w*3.2,w*3.2,{alpha:.95});if(v<.45&&canPaint('rift','magma'))paint('rift','magma',4+v/.45*11,q.x,q.y,w*2.8,w*2.8,{alpha:.9});}if(v<1.9){S.draw('crack',P.ink,q.x,q.y,w*2.3,w*1.15,{squash:.5,alpha:.9*(1-v/1.9),blend:'source-over',angle:f.seed});
      S.draw('flame',P.ember,q.x,q.y-h*.1,w*1.1,h*(.9-.4*u),{alpha:.85*(1-v/1.9),overHero:true});if(v<.5)S.draw('glow',C([100,27,37],[235,96,40]),q.x,q.y-h*.3,w*2.4*u,w*1.8*u,{alpha:1-u,overHero:true});/* R1468: 흰 별빛 대신 검붉은 용암빛 + 불씨 */for(let i=0;i<6;i++){const a2=f.seed+i*1.05,r2=w*(.3+.9*u),k2=(v*1.6+i*.17)%1;S.draw('spark',C([100,27,37],[255,120,60]),q.x+Math.cos(a2)*r2,q.y-h*(.2+1.1*k2)+Math.sin(a2)*r2*.4,h*.16,h*.05,{angle:-Math.PI/2+Math.cos(a2)*.4,alpha:.95*(1-v/1.9)});}
@@ -716,7 +716,7 @@ function drawAll(){const S0=SPR();if(!S0||typeof project!=='function')return;try
   else if(k==='chill'){S.draw('glow',P.frost,q.x,q.y-h*.5,h*.8,h*1.1,{alpha:.4*a});S.draw('shard',P.frost,q.x+h*.18,q.y-h*.35,h*.12,h*.3,{alpha:.8*a});}
   else if(k==='bleed')for(let i=0;i<3;i++)S.draw('orb',P.blood,q.x+(i-1)*h*.16,q.y-h*(.9-((t*1.2+i*.33)%1)*.8),h*.06,h*.1,{alpha:.85*a});
   else if(k==='wet')S.draw('orb',P.waterL,q.x+Math.sin(t*3)*h*.15,q.y-h*(.9-((t*1.5)%1)*.8),h*.06,h*.09,{alpha:.8*a});
-  else stFx(SX,k,q,h*1.4,t,a);/* R1476 (R1476g: 1.4배 — 심사에서 상태 표식이 작아 안 읽혔다) */}}}}
+  else stFx(SX,k,q,h*1.4,t,a);/* R1476i: 받침 원 안의 아이콘 *//* R1476 (R1476g: 1.4배 — 심사에서 상태 표식이 작아 안 읽혔다) */}}}}
 // 이 재해 그림(fx)과 이어지지 않은 위험지대(협동 손님이 스냅숏으로 받은 것 등): 예고는 바닥 핏빛 육망성, 터지는 동안은 종류별 빛.
 const ZPAL={burn:P.ember,chill:P.frost,wet:P.waterL,poison:P.rot,rad:P.rad,bleed:P.blood,filth:P.muck,plague:P.pus,slip:P.brass};const BARE={magma:P.ember,erupt:P.ember,lava:P.ember,ice:P.frost,poison:P.rot,bomb:P.ember,flood:P.waterL,wisp:P.wisp,nuke:P.ember,radiation:P.rad,tornado:P.ashL,quake:P.ember,storm:P.bruise,rockfall:P.ashL,eclipse:P.bruise,bloodrain:P.blood,filth:P.rot,plague:P.pus,confuse:P.daze,mirage:P.daze,dread:P.blood,timeslip:P.brass,overload:P.volt,brand:P.blood};
 function drawBare(h){const S0=SPR();if(!S0||typeof project!=='function')return;const q=project(h.x,h.y),w=(h.radius||1)*px(h.x,h.y),kind=String(h.kind||h.type||'').replace(/^r330-/,''),pal=BARE[kind]||P.blood;stats.bare=(stats.bare||0)+1;

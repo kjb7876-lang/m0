@@ -7,7 +7,7 @@ const OUT=process.env.OUT||'/tmp/r1476-shots';fs.mkdirSync(OUT,{recursive:true})
 // 종류 셋째 칸: side = 그 시각에 영웅이 옆으로 비켜 선다(산이 솟는 걸 보고 나오는 모습), tag = 영웅이 그대로 서 있는 장면(산에 가려도 영웅이 비쳐 보이는지). 구역 셋째 칸 rot = 보스 스스로 고르는 순서 기록 횟수
 const PLAN=[['ep1a08',[['filth',[1.6,2.3,3.4,5]],['plague',[1.6,2.7,3.6,4.6]]]],
  ['dist06',[['volcano',[1.5,2.2,2.7,3.3,3.7,4.7,6.5,7.9],{side:1.35}],['volcano',[2.3,3.3],{tag:'stay'}],['meteor',[1.7,2.4,3.3]]],{rot:5}],['ep1b07',[['volcano',[2.2,3.3,4.7],{side:1.35}]]],['last303',[['confuse',[1.7,2.3,3]],['mirage',[1.6,2.1,2.35]],['dread',[1.5,3.3,4.9,5.05]]]],
- ['kair05',[['timeslip',[2.3,3.2,4.2]]]],['u201',[['overload',[1.75,2,3,3.25]]]],['cult04',[['brand',[2.4,3.5,3.75,4.3,5.45]]]],['cult01',[['brand',[2.4,3.75,4.5]]],{free:true}]];
+ ['kair05',[['timeslip',[2.3,3.2,4.2],{side:2.0}]]],['u201',[['overload',[1.75,2,3,3.25]]]],['cult04',[['brand',[2.4,3.5,3.75,4.3,5.45]]]],['cult01',[['brand',[2.4,3.75,4.5]]],{free:true}]];
 const MOBT={volcano:[2.2,3.3,6.5]};/* 휴대폰 장면을 여러 순간 찍는 종류 */
 const CROP=new Set(['volcano@2.2','volcano@3.3','volcano@6.5','volcano-stay@3.3','meteor@2.4','filth@2.3','plague@2.7','confuse@2.3','mirage@2.1','dread@4.9','timeslip@3.2','overload@2','brand@3.75']);
 const ONLY=(process.env.ZONES||'').split(',').filter(Boolean);
