@@ -50,6 +50,8 @@ async function density(){return p.evaluate(()=>{const S=window.__STORYWORLD_PHAS
    const src=c.sourceRect[2]*c.sourceRect[3],r=Math.sqrt(src/A),key=c.mutable?'(canvas)':String(c.sourcePath||'').replace(/^.*?\/(assets\/|chunks\/)/,'$1').slice(0,110);
    const row=per.get(key)||{key,minRatio:1e9,img:c.imageSize,n:0};row.minRatio=Math.min(row.minRatio,r);row.n++;per.set(key,row);}
    res([...per.values()]);}catch(e){res({error:String(e)});}}return base.apply(this,arguments);};setTimeout(()=>{if(!done){S.render=base;res(null);}},20000);});});}
+const ovStats=()=>p.evaluate(()=>{const o={};for(const k of Object.getOwnPropertyNames(window)){if(!/^__STORYWORLD_.*__$/.test(k))continue;let v;try{const x=window[k];v=typeof x?.inspect==='function'?x.inspect():null;}catch(_){continue;}
+ const walk=(obj,pre,d)=>{if(!obj||typeof obj!=='object'||d>2)return;for(const [a,b] of Object.entries(obj)){if(typeof b==='number'&&isFinite(b))o[pre+a]=b;else if(b&&typeof b==='object'&&!Array.isArray(b))walk(b,pre+a+'.',d+1);}};walk(v,k.replace(/^__STORYWORLD_|__$/g,'')+':',0);}return o;}).catch(()=>({}));
 async function trackOn(){await p.evaluate(()=>{const S=window.__R1474P;S.used.clear();S.track=true;const CS=window.__STORYWORLD_PHASE1__?.controller?.state?.three?.commands;if(CS&&!CS.__r1474t){CS.__r1474t=true;const base=CS.render;CS.render=function(cmds){if(S.track)for(const c of cmds)if(c.kind==='image'&&c.image){S.used.add(c.image);if(c.image.r1000Full||c.image.__storyworldStaticSource)S.usedSrc=(S.usedSrc||new Set()).add(String(c.sourcePath||''));}return base.apply(this,arguments);};}});}
 async function snap(){await cdp.send('HeapProfiler.collectGarbage').catch(()=>{});const m=await met();
  const s=await p.evaluate(()=>{const S=window.__R1474P;let gpu=0,n=0;const by=[];for(const r of S.live.values()){const b=r.bytes*(r.mip?4/3:1);gpu+=b;n++;by.push([r.src,b,r.w+'x'+r.h]);}by.sort((a,b)=>b[1]-a[1]);
@@ -79,13 +81,15 @@ for(const z of ZONES){
  await p.waitForTimeout(ENTRY*1000);await skip();
  const entry=await p.evaluate(e0=>{const S=__R1474P;const fr=S.frames.filter(t=>t>=e0.now);const iv=fr.slice(1).map((t,i)=>t-fr[i]);return {iv,tex:S.tex.slice(e0.tex),links:S.links-e0.links,gameSec:time-e0.t,linkNames:S.linkLog.filter(x=>x.t>=e0.now).map(x=>x.name+' '+(x.ms||0).toFixed(0)+'ms')};},e0);
  // ② 머무는 동안
- await live();const a=await met();const s0=await p.evaluate(()=>{__R1474P.cb.clear();return 0;}).then(()=>p.evaluate(()=>({tex:__R1474P.tex.length,draws:__R1474P.draws,now:performance.now(),t:time,links:__R1474P.links})));
+ await live();const ov0=await ovStats();const a=await met();const s0=await p.evaluate(()=>{__R1474P.cb.clear();return 0;}).then(()=>p.evaluate(()=>({tex:__R1474P.tex.length,draws:__R1474P.draws,now:performance.now(),t:time,links:__R1474P.links})));
  await cdp.send('Profiler.enable');await cdp.send('Profiler.setSamplingInterval',{interval:1000});await cdp.send('Profiler.start');
  await p.waitForTimeout(W*1000);
  const prof=(await cdp.send('Profiler.stop')).profile;
  const c=await met();
  const st=await p.evaluate(s0=>{__R1474P.track=false;const S=__R1474P;const fr=S.frames.filter(t=>t>=s0.now);const iv=fr.slice(1).map((t,i)=>t-fr[i]);return {iv,frames:fr.length,draws:S.draws-s0.draws,tex:S.tex.slice(s0.tex),links:S.links-s0.links,gameSec:time-s0.t,fjs:S.fjs.slice(S.frames.length-fr.length),cb:[...S.cb].sort((x,y)=>y[1].ms-x[1].ms).slice(0,8).map(([k,r])=>k.slice(0,90)+' n'+r.n+' '+Math.round(r.ms)+'ms max'+Math.round(r.max)),linkNames:S.linkLog.filter(x=>x.t>=s0.now).map(x=>x.name+' '+(x.ms||0).toFixed(0)+'ms')};},s0);
  const prof2=profTop(prof);
+ const ov1=await ovStats();const ovDelta=Object.keys(ov1).filter(k=>typeof ov0[k]==='number'&&ov1[k]!==ov0[k]&&/bake|miss|made|remap|evict|built|build|create|drop|trim|decode|new|tint|outline|copy|render|ms$/i.test(k)).map(k=>[k,+(ov1[k]-ov0[k]).toFixed(1)]).sort((x,y)=>Math.abs(y[1])-Math.abs(x[1])).slice(0,40).map(([k,v])=>k+' '+v);
+ const texRepeat=(()=>{const m=new Map();for(const x of st.tex){const r=m.get(x.src)||{n:0,ms:0};r.n++;r.ms+=x.d;m.set(x.src,r);}return {distinct:m.size,repeated:[...m].filter(([,r])=>r.n>1).length,top:[...m].sort((x,y)=>y[1].ms-x[1].ms).slice(0,8).map(([k,r])=>String(k).slice(0,80)+' n'+r.n+' '+r.ms.toFixed(0)+'ms')};})();
  const dens=await density();const mem=await snap();
  let densOut=null;if(Array.isArray(dens)){const rows=dens.filter(r=>r.key!=='(canvas)');const big=rows.filter(r=>r.minRatio>=2);
   densOut={images:rows.length,over2x:big.length,over2xMB:+(big.reduce((q,r)=>q+(r.img?.[0]||0)*(r.img?.[1]||0)*4*4/3,0)/1048576).toFixed(1),
@@ -97,7 +101,7 @@ for(const z of ZONES){
   steady:{fps:+(fr/secs).toFixed(1),p50:+q(st.iv,.5).toFixed(1),p95:+q(st.iv,.95).toFixed(1),max:+Math.max(0,...st.iv).toFixed(0),over50:st.iv.filter(x=>x>50).length,drawsPerFrame:Math.round(st.draws/Math.max(1,fr)),
    scriptMsPerFrame:+((c.ScriptDuration-a.ScriptDuration)*1000/Math.max(1,fr)).toFixed(1),taskMsPerFrame:+((c.TaskDuration-a.TaskDuration)*1000/Math.max(1,fr)).toFixed(1),
    texPerSec:+(st.tex.length/secs).toFixed(1),texMpxPerSec:+(st.tex.reduce((q2,x)=>q2+x.px,0)/1e6/secs).toFixed(2),texMsPerSec:+(st.tex.reduce((q2,x)=>q2+x.d,0)/secs).toFixed(1),tex:texSum(st.tex),links:st.links,linkNames:st.linkNames,jsFrameP50:+q(st.fjs,.5).toFixed(1),jsFrameP95:+q(st.fjs,.95).toFixed(1),jsFrameMax:+Math.max(0,...st.fjs).toFixed(0),jsFrameOver16:st.fjs.filter(x=>x>16.7).length,rafTop:st.cb,gameSec:+st.gameSec.toFixed(2)},
-  memory:mem,density:densOut,profile:prof2};
+  memory:mem,density:densOut,profile:prof2,ovDelta,texRepeat};
  out.zones.push(row);console.log(JSON.stringify(row));
 }
 const ex=await p.evaluate(()=>{const o={};for(const k of Object.keys(window).filter(k=>/^__STORYWORLD_.*R1474/.test(k)))try{o[k]=window[k].inspect?.();}catch(_){}return o;}).catch(()=>({}));out.overlay=ex;
