@@ -330,7 +330,7 @@ function canPaint(key,tone){const cv=baked.get(key+'|'+tone);if(cv===undefined)w
 /* 칠한 시트 한 칸을 (x,y)=피벗 자리에 w×hh 로 그린다. o: alpha·blend·angle(피벗을 축으로 돌림)·px·py(피벗 바꿈) */
 function paint(key,tone,fr,x,y,w,hh,o){const sh=PAINT[key],cv=baked.get(key+'|'+tone);if(!cv||!sh)return false;let a=Math.max(0,Math.min(1,o&&o.alpha!=null?o.alpha:1));if(!(a>.004)||!(w>.5&&hh>.5))return true;
  const f=Math.max(0,Math.min(sh.n-1,Math.floor(fr))),s=cv.r1476.k,pvx=o&&o.px!=null?o.px:sh.px,pvy=o&&o.py!=null?o.py:sh.py,ang=o&&o.angle||0;if(VB){const e2=ang?Math.max(w,hh):0;a*=veilBox(ang?x:x-w*pvx/sh.cw+w/2,ang?y:y-hh*pvy/sh.ch+hh/2,e2||w,e2||hh);}cv.r1476.used=T();
- ctx.save();try{ctx.globalAlpha*=a;if(o&&o.blend)ctx.globalCompositeOperation=o.blend;if(ang){ctx.translate(x,y);ctx.rotate(ang);ctx.drawImage(cv,(f%sh.cols)*sh.cw*s,Math.floor(f/sh.cols)*sh.ch*s,sh.cw*s,sh.ch*s,-w*pvx/sh.cw,-hh*pvy/sh.ch,w,hh);}
+ ctx.save();try{ctx.globalAlpha*=a;/* R1476e: 칠한 시트는 늘 덮어 칠한다(바깥 그리기 층이 빛 더하기로 남아 있으면 회보라 혼란 터짐이 흰빛으로 탔다 — 12-11 재심사) */ctx.globalCompositeOperation=o&&o.blend||'source-over';if(ang){ctx.translate(x,y);ctx.rotate(ang);ctx.drawImage(cv,(f%sh.cols)*sh.cw*s,Math.floor(f/sh.cols)*sh.ch*s,sh.cw*s,sh.ch*s,-w*pvx/sh.cw,-hh*pvy/sh.ch,w,hh);}
   else ctx.drawImage(cv,(f%sh.cols)*sh.cw*s,Math.floor(f/sh.cols)*sh.ch*s,sh.cw*s,sh.ch*s,x-w*pvx/sh.cw,y-hh*pvy/sh.ch,w,hh);}catch(err){fail(err);return false;}finally{ctx.restore();}
  stats.paints=(stats.paints||0)+1;return true;}
 /* 흰 끝 없이 물들인 조각 한 장을 R106 과 같은 자리·크기·회전으로 그린다(판이 아직 없으면 굽기를 걸고 R106 그림으로) */
