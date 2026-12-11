@@ -1,14 +1,14 @@
-// R1476 테마 재해 8종 실엔진 헤드리스 장면(1280×720) — GPU·실기기 미검증, 통과 조건 아님(증거 묶음용).
+// R1476 테마 재해 8종 실엔진 헤드리스 장면(PC 1280×720 기본 카메라 + 휴대폰 844×390) — GPU·실기기 미검증, 통과 조건 아님(증거 묶음용).
 // 테마에 맞는 구역마다 그 구역 보스가 새 재해를 쓰는 장면(예고·터짐·남는 것) + 영웅 상태이상 모습 + 실엔진 혼란(조작 뒤집힘)·자연 돌림 기록.
 // 장면마다 0.25초 간격 시간표(그림 종류별 개수/판정 수/상태이상)도 적는다. LOGIMG≠0 이면 줄인 그림(JPEG)을 기록에도 싣는다(@@IMG 이름 … @@END).
-import {chromium,boot,go,skip} from '../r444/lib.mjs';import fs from 'node:fs';
+import {chromium,boot,go,skip,URL} from '../r444/lib.mjs';import fs from 'node:fs';
 const OUT=process.env.OUT||'/tmp/r1476-shots';fs.mkdirSync(OUT,{recursive:true});const LOGIMG=process.env.LOGIMG!=='0';
 // 재해가 '도는 함수' 시작 = 시전 + 1초. 장면 시각은 시전 뒤 초. free: 다른 적을 건드리지 않는다(구역 대본이 시전자를 함께 지우는지 가리기)
 const PLAN=[['ep1a08',[['filth',[1.6,2.3,3.4,5]],['plague',[1.6,2.7,3.6,4.6]]]],['last303',[['confuse',[1.7,2.3,3]],['mirage',[1.6,2.1,2.35]],['dread',[1.5,3.3,4.9,5.05]]]],
  ['kair05',[['timeslip',[2.3,3.2,4.2]]]],['u201',[['overload',[1.75,2,3,3.25]]]],['cult04',[['brand',[2.4,3.5,3.75,4.3,5.45]]]],['cult01',[['brand',[2.4,3.75,4.5]]],{free:true}]];
 const CROP=new Set(['filth@2.3','plague@2.7','confuse@2.3','mirage@2.1','dread@4.9','timeslip@3.2','overload@2','brand@3.75']);
 const ONLY=(process.env.ZONES||'').split(',').filter(Boolean);
-const res=[],errs=[];const b=await chromium.launch();const {p,ctx}=await boot(b,{vp:{width:1280,height:720}});p.on('pageerror',e=>errs.push(String(e).slice(0,300)));
+const res=[],errs=[];const b=await chromium.launch();let {p,ctx}=await boot(b,{vp:{width:1280,height:720}});p.on('pageerror',e=>errs.push(String(e).slice(0,300)));
 const save=()=>fs.writeFileSync(`${OUT}/r1476-shots.json`,JSON.stringify({res,errs},null,1));
 // 실시간 프레임이 게임 시간을 넘기지 못하게 막는다(닫힘) — 장면 시각이 정확히 맞도록. 구역 이동 때만 연다.
 const gate=closed=>p.evaluate(closed=>{if(!window.__rt){window.__rt=tick;tick=function(...a){if(window.__closed&&!window.__manual)return;return window.__rt.apply(this,a);};}window.__closed=closed;},closed);
@@ -24,8 +24,9 @@ const cell=dt=>p.evaluate(dt=>{const D=window.__STORYWORLD_DISASTER_R330__,i=D.i
 // 줄인 그림을 기록에 싣는다(증거 묶음 내려받기가 막힌 곳에서도 볼 수 있게). 게임 쪽은 건드리지 않고 그림만 줄인다.
 const emit=async(name,buf,o)=>{if(!LOGIMG)return;try{const b64=await p.evaluate(async({b,o})=>{const img=new Image();img.src='data:image/png;base64,'+b;await img.decode();const c=document.createElement('canvas');const sx=o.x||0,sy=o.y||0,sw=o.sw||img.width,sh=o.sh||img.height;c.width=o.w||sw;c.height=o.h||sh;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(img,sx,sy,sw,sh,0,0,c.width,c.height);return c.toDataURL('image/jpeg',o.q||.6).split(',')[1];},{b:buf.toString('base64'),o});
   console.log(`@@IMG ${name} ${b64.length}`);for(let i=0;i<b64.length;i+=2000)console.log('@@'+b64.slice(i,i+2000));console.log(`@@END ${name}`);}catch(e){console.log('@@IMGFAIL '+name+' '+String(e).slice(0,160));}};
-const HALF={w:640,h:360,q:.6},NEAR={x:320,y:150,sw:640,sh:420,q:.72};
-await p.mouse.move(640,360);for(let i=0;i<5;i++){await p.mouse.wheel(0,400);await p.waitForTimeout(60);}
+// 심사는 실제 게임 카메라(기본 줌)에서: 전체 화면 줄인 그림 + 영웅 둘레 1:1 조각. WHEEL=n 이면 n 번 멀리(전체 모양 보기용)
+const HALF={w:640,h:360,q:.6},NEAR={x:240,y:100,sw:800,sh:520,q:.74};const WHEEL=+(process.env.WHEEL||0);
+await p.mouse.move(640,360);for(let i=0;i<WHEEL;i++){await p.mouse.wheel(0,400);await p.waitForTimeout(60);}
 let first=true;
 for(const [zone,kinds,opt] of PLAN){if(ONLY.length&&!ONLY.includes(zone))continue;let who=null;const free=!!(opt&&opt.free);
  try{await gate(false);await go(p,zone);await gate(true);
@@ -35,6 +36,7 @@ for(const [zone,kinds,opt] of PLAN){if(ONLY.length&&!ONLY.includes(zone))continu
     res.push({realHit:{hpLost:+(r0.hp-r1.hp).toFixed(1),status:r1.status,afflicted:r1.afflicted-r0.afflicted,errors:r1.errors}});save();await p.evaluate(()=>window.__STORYWORLD_DISASTER_R330__.clearStatus(player));await until(r0.t0+8.5);}catch(e){res.push({realHitFail:String(e).slice(0,200)});save();}}
   who=await prep(true,free);}catch(e){res.push({zone,fail:String(e).slice(0,200)});save();try{await gate(true);who=await prep(true,free);}catch(_){}}
  if(!who){res.push({zone,fail:'no enemy'});save();continue;}res.push({zone,who});save();
+ try{await settle();await emit(`${zone}-before`,await p.screenshot({path:`${OUT}/${zone}-before.png`}),HALF);}catch(e){res.push({zone,beforeFail:String(e).slice(0,160)});}
  for(const [k,times] of kinds){try{const t0=await p.evaluate(k=>{const e=window.__e;e.hp=e.maxHp;e.r330Next=1e9;e.x=player.x+3.4;e.y=player.y-1.4;window.__STORYWORLD_DISASTER_R330__.cast(e,k);return time;},k);
    const ev=[];for(let q=2;q<=28;q++)ev.push([q*.25,0]);for(const dt of times)ev.push([dt,1]);ev.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const tl=[];
    for(const [dt,shot] of ev){await until(t0+dt);if(!shot){tl.push(await cell(dt));continue;}await settle();const name=`${zone}-${k}-${String(dt).replace('.','_')}`;const buf=await p.screenshot({path:`${OUT}/${name}.png`});
@@ -53,4 +55,19 @@ for(const [zone,kinds,opt] of PLAN){if(ONLY.length&&!ONLY.includes(zone))continu
   // 실엔진 돌림: 보스가 스스로 고르는 재해(종류 지정 없이)를 14초 간격으로 여섯 번 쓰게 하고 순서와 오류 수를 적는다(자기 → 테마 → 짝 → 다음 테마 …)
   try{await p.evaluate(()=>{window.__e.r1468N=0;});const order=[];for(let i=0;i<6;i++){const r=await p.evaluate(()=>{const D=window.__STORYWORLD_DISASTER_R330__,e=window.__e;e.hp=e.maxHp;e.r330Next=1e9;e.x=player.x+3.4;e.y=player.y-1.4;const b={...D.inspect().stats.byKind};D.cast(e);const a=D.inspect().stats.byKind;return {t:time,k:Object.keys(a).find(k=>a[k]>(b[k]||0))};});order.push(r.k);await until(r.t+14);}
    const after=await p.evaluate(()=>{const i=window.__STORYWORLD_DISASTER_R330__.inspect();return {errors:i.stats.errors,lastError:i.lastError,hp:player.hp>0,fx:i.fx,queued:i.queued};});res.push({rotation:{zone,order,after}});save();}catch(e){res.push({rotationFail:String(e).slice(0,200)});save();}}}
+// ---- 휴대폰 화면(844×390 가로, 터치) — 종류마다 대표 순간 한 장 + 혼란 상태 한 장. 실패해도 PC 기록은 남는다 ----
+if(process.env.MOBILE!=='0'){try{await ctx.close();ctx=await b.newContext({viewport:{width:844,height:390},deviceScaleFactor:2,isMobile:true,hasTouch:true});
+  await ctx.addInitScript(()=>{localStorage.setItem('storyworld.r183.scene3d',JSON.stringify({on:false}));});p=await ctx.newPage();p.on('pageerror',e=>errs.push('m:'+String(e).slice(0,300)));
+  await p.goto(URL);await p.locator('#campaignNew54').click({timeout:180000});await p.locator('#slotConfirmR73').click();await p.waitForFunction(()=>started&&!loading,null,{timeout:240000});await skip(p);
+  await p.evaluate(async()=>{await window.__STORYWORLD_CHEAT777__.activate('777');});await p.waitForFunction(()=>!loading,null,{timeout:90000});await skip(p);
+  const MOB={w:844,h:390,q:.72};let mfirst=true;
+  for(const [zone,kinds,opt] of PLAN){if(ONLY.length&&!ONLY.includes(zone))continue;if(opt&&opt.free)continue;
+   try{await gate(false);await go(p,zone);await gate(true);const who=await prep(true,false);if(!who){res.push({mobile:zone,fail:'no enemy'});save();continue;}
+    for(const [k,times] of kinds){const dt=times.find(t=>CROP.has(k+'@'+t));if(dt==null)continue;
+     const t0=await p.evaluate(k=>{const e=window.__e;e.hp=e.maxHp;e.r330Next=1e9;e.x=player.x+3.4;e.y=player.y-1.4;window.__STORYWORLD_DISASTER_R330__.cast(e,k);return time;},k);
+     await until(t0+dt);await settle();const name=`m-${zone}-${k}-${String(dt).replace('.','_')}`;await emit(name,await p.screenshot({path:`${OUT}/${name}.png`}),MOB);res.push({mobile:zone,k,dt,...await info()});save();await until(t0+8.5);await settle();}
+    if(mfirst){mfirst=false;await p.evaluate(()=>{const D=window.__STORYWORLD_DISASTER_R330__;D.clearStatus(player);D.give('confuse',10);});const t=await p.evaluate(()=>time);await until(t+.5);await settle();
+     await emit('m-status-confuse',await p.screenshot({path:`${OUT}/m-status-confuse.png`}),MOB);res.push({mobile:'status-confuse',...await info()});save();await p.evaluate(()=>window.__STORYWORLD_DISASTER_R330__.clearStatus(player));}
+   }catch(e){res.push({mobile:zone,fail:String(e).slice(0,200)});save();}}
+ }catch(e){res.push({mobileFail:String(e).slice(0,240)});save();}}
 await ctx.close();await b.close();save();{const j=Buffer.from(JSON.stringify({res,errs}),'utf8').toString('base64');console.log(`@@IMG r1476-shots.json ${j.length}`);for(let i=0;i<j.length;i+=2000)console.log('@@'+j.slice(i,i+2000));console.log('@@END r1476-shots.json');}
