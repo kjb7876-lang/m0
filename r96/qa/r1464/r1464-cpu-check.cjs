@@ -47,7 +47,7 @@ ok(fs.existsSync(path.join(R,'runtime-text/assets/r1177/s06-rival-dots-attack-8.
  ok(T.enemies['@samong:검은 고리'].mark===1,'⑥ 회귀: 같은 이름 일반 몹 검은 고리(R1394) 표는 그대로');
  {const B=T.enemies['@samongboss:교주의 인장'],M=T.enemies['@samong:교주의 인장'];ok(B&&B.sheets.cast_side===(D&&D.cast['교주의 인장'])&&B.sheets.idle_side===M.sheets.idle_side,'⑥ 교주의 인장(R1394 몸) 보스 사본에 S6 시전 자세 cast_side, 몸 시트는 R1394 그대로',B&&Object.keys(B.sheets));
   ok(M&&M.mark===2&&!M.sheets.cast_side,'⑥ 회귀: 같은 이름 일반 몹 교주의 인장 표에는 시전 자세 안 붙음',M&&Object.keys(M.sheets));}
- for(const nm of ['검은 고리','상대 초인','첫 번째 나팔','일곱 번째 나팔','코어 아래의 검은 뿌리','봉합부인','강재헌','교주의 인장']){const f=D&&D.fx[nm],c=D&&D.cast[nm];ok(f&&/^assets\/r1464\/fx\//.test(f.path)&&ex(f.path)&&f.cell===256&&f.n===24&&f.cols===6&&f.fps===16,'⑥ '+nm+' 전용 스킬 fx24',f);ok(c&&ex(c.path)&&c.n===6&&c.cell===512,'⑥ '+nm+' 시전 자세 6칸',c);}
+ for(const nm of ['검은 고리','상대 초인','첫 번째 나팔','일곱 번째 나팔','코어 아래의 검은 뿌리','봉합부인','강재헌','교주의 인장','검은 명령선','페르소나']){const f=D&&D.fx[nm],c=D&&D.cast[nm];ok(f&&/^assets\/r1464\/fx\//.test(f.path)&&ex(f.path)&&f.cell===256&&f.n===24&&f.cols===6&&f.fps===16,'⑥ '+nm+' 전용 스킬 fx24',f);ok(c&&ex(c.path)&&c.n===6&&c.cell===512,'⑥ '+nm+' 시전 자세 6칸',c);}
  const W3={localStorage:{getItem:()=>null,setItem(){}},setTimeout:()=>0,fetch:undefined,__STORYWORLD_SAMONG_BOSS_DOTS_R1464__:D};W3.window=W3;const reg3={},sh3={};W3.__STORYWORLD_BOSS_IDENTITY_R1346__={register:(id,v)=>{reg3[id]=v;return v;},addSheet:(k,v)=>{sh3[k]=v;return v;}};
  vm.runInNewContext(CS('samong-boss-own-r1464.js'),W3);const O3=W3.__STORYWORLD_SAMONG_BOSS_OWN_R1464__;O3.registerAll&&O3.registerAll();
  /* 일곱 번째 나팔: 원본 틀(c104-mid)은 몸을 안 그림 → 엔진에 Dots B3 대기 칸을 자리 몸으로(꼭두각시 길 아님, R161 붉은 기운·어둡게 없음) */
@@ -61,14 +61,19 @@ ok(fs.existsSync(path.join(R,'runtime-text/assets/r1177/s06-rival-dots-attack-8.
  /* R380 제 그림 보스(검은 뿌리·봉합부인·순찰자)는 R1377 표가 없다 → 고유 스킬 시전 동안 R1464 frameFor 가 Dots 시전 자세 칸을 넘김(12-10 12:16Z S1~S3) */
  {let got=null;W3.__STORYWORLD_APPROVED_MOBS_R380__={frameOf:(e,m,id)=>(got={m,id},{path:m.path,assetFrame:{}})};W3.readyImage=()=>({image:{naturalWidth:3072}});const base={path:'own-r380'};
   {const f=D&&D.fx['순찰자'];ok(f&&ex(f.path)&&f.n===24&&f.scale===1.5,'⑥ 순찰자 = 전용 스킬 fx24(발자국 1.5배)',f);}
-  for(const nm of ['코어 아래의 검은 뿌리','봉합부인','순찰자','강재헌']){const C=D&&D.cast[nm];
+  for(const nm of ['코어 아래의 검은 뿌리','봉합부인','순찰자','강재헌','검은 명령선']){const C=D&&D.cast[nm];
    W3.time=10;const e=sb(nm,{samongR103:'sz115-S02-1',r1346CastT:9.75});got=null;const f=O3.ownFrame(e,base);
    ok(C&&f&&f.path===C.path&&got&&got.m.cell[0]===512&&got.m.attack[0]===2&&got.m.visibleHeight===C.vis&&C.vis>100&&got.m.facing===(nm==='순찰자'?'left':'right'),'⑥ '+nm+' 시전 .25초 = Dots 시전 자세 3번째 칸(512칸, 몸 키 표, 시트 얼굴 방향 — 순찰자 r2 는 왼쪽을 봄)',got&&got.m);
    W3.time=10.7;got=null;ok(O3.ownFrame(e,base)===base,'⑥ 경계: '+nm+' 시전 끝(.6초 지남) → 제 그림');
    got=null;ok(O3.ownFrame(sb(nm,{samongR103:'sz115-S02-1'}),base)===base,'⑥ 경계: '+nm+' 시전 안 함 → 제 그림');}
+  /* S9 페르소나(내 얼굴을 쓴 자): Dots 시전 자세는 환도형 한 가지 — 그 판에 환도 얼굴(persona-hwando-w)을 쓸 때만, 나머지 일곱 영웅 얼굴은 예전 그대로 */
+  {const C=D&&D.cast['페르소나'];W3.time=10;const e=sb('페르소나',{samongR103:'sz115-S07-3',r1346CastT:9.75});
+   const bh={path:'assets/r380/mobs/persona-hwando-w.webp'};got=null;const f=O3.ownFrame(e,bh);ok(C&&f&&f.path===C.path&&got&&got.m.attack[0]===2&&got.m.visibleHeight===C.vis,'⑥ 페르소나 환도 얼굴 시전 .25초 = Dots S9 시전 칸',got&&got.m);
+   for(const h of ['seoha','michaela','lauren','neon','hunter','gunner','slayer']){const bo={path:'assets/r380/mobs/persona-'+h+'-w.webp'};got=null;ok(O3.ownFrame(e,bo)===bo,'⑥ 경계: 페르소나 '+h+' 얼굴은 시전 중에도 제 그림');}
+   W3.time=10.7;got=null;ok(O3.ownFrame(e,bh)===bh,'⑥ 경계: 페르소나 시전 끝 → 환도 얼굴 제 그림');}
   W3.time=10;got=null;ok(O3.ownFrame(sb('상대 초인',{r1346CastT:9.8}),base)===base&&!got,'⑥ 회귀: R1377 표 보스(상대 초인)는 R1377 cast_side 가 맡음 — frameFor 는 그대로');
   delete W3.readyImage;}
- ok(['검은 고리','상대 초인','첫 번째 나팔','일곱 번째 나팔','강재헌','교주의 인장'].every(nm=>{const r=reg3['sm1464:'+nm];return r&&sh3[r.sig.sheet]&&sh3[r.sig.sheet].path===D.fx[nm].path;}),'⑥ 네 보스 스킬 표가 Dots 전용 fx24 시트를 씀',Object.fromEntries(Object.entries(reg3).slice(0,4).map(([k,v])=>[k,v.sig.sheet])));
+ ok(['검은 고리','상대 초인','첫 번째 나팔','일곱 번째 나팔','강재헌','교주의 인장','검은 명령선','페르소나'].every(nm=>{const r=reg3['sm1464:'+nm];return r&&sh3[r.sig.sheet]&&sh3[r.sig.sheet].path===D.fx[nm].path;}),'⑥ 네 보스 스킬 표가 Dots 전용 fx24 시트를 씀',Object.fromEntries(Object.entries(reg3).slice(0,4).map(([k,v])=>[k,v.sig.sheet])));
  ok(reg3['sm1464:재판관']&&!/dots/.test(reg3['sm1464:재판관'].sig.sheet),'⑥ 회귀: Dots 시트 없는 보스는 임시 공용 시트 그대로');
  const pairs3=Object.values(reg3).map(v=>v.sig.shape+'|'+v.sig.sheet);ok(new Set(pairs3).size===pairs3.length,'⑥ 바꾼 뒤에도 보스마다 (모양, 시트) 다름');}
 {const src=CS('mob-dir-art-r1377.js');ok(/if\(n&&e\.boss&&D\['@samongboss:'\+n\]\)return D\['@samongboss:'\+n\];/.test(src),'⑥ R1377 entry 가 사몽 보스는 @samongboss 를 먼저 봄');}
