@@ -41,7 +41,7 @@ function follow(env,e,secs,stop){const dirs=[];let turns=0,last=null,frames=0,le
 (async()=>{
  {// A1 목적지를 아는 걸음: 허용 방향 둘 사이로 갈 때 한 번만 꺾는다(예전: 0.35~0.7초마다 번갈아). 도착 시간은 곧게 갈 때와 같게 맞춘다.
   const env=flowEnv(),F=env.__STORYWORLD_COMBAT_FLOW_R425__,e=mk('a1','assets/mobs/x-mob.webp');await prime(env,[e]);e.x=0;e.y=0;e.goal={x:6,y:2.5};
-  ok('revision R425-flow-9, twoLeg on by default, ownStep API',F.revision==='R425-flow-9'&&F.inspect().prefs.twoLeg===true&&typeof F.ownStep==='function',F.inspect().prefs);
+  ok('revision R425-flow-10, twoLeg on by default, ownStep API',F.revision==='R425-flow-10'&&F.inspect().prefs.twoLeg===true&&typeof F.ownStep==='function',F.inspect().prefs);
   ok('art class read (x)',F.gazeOf(e)==='x',F.gazeOf(e));
   const w=follow(env,e,8,()=>Math.hypot(e.goal.x-e.x,e.goal.y-e.y)<.1),straight=6.5/2;
   ok('two-leg route (x class): walks tile-edge direction 0° then 90°, exactly one turn, arrives (last ≤0.12-cell step is the engine\'s own)',w.dirs.slice(0,2).join()==='0,90'&&w.dirs.length<=3&&w.turns===1&&Math.hypot(e.goal.x-e.x,e.goal.y-e.y)<.12,w);
@@ -106,6 +106,14 @@ function follow(env,e,secs,stop){const dirs=[];let turns=0,last=null,frames=0,le
   // 오래 막히면(6초) 잠깐 예전처럼 밀고 들어간다 → 쫓다가 굳지 않는다
   const l=await setup({});step(l.env,60*11);
   ok('queue: after 6 s blocked it pushes in the old way (never stuck for good)',Math.hypot(l.env.player.x-l.back.x,l.env.player.y-l.back.y)<.12&&(l.F.inspect().stats.queuePush||0)>=1,{x:l.back.x,push:l.F.inspect().stats.queuePush});
+  // R425-flow-10: 앞 몹이 싸우는 중(쿨다운)이면 6초가 지나도 밀고 들어가지 않는다 → 밀고 들어갔다 되밀려 나오며 그리던 작은 고리가 없다
+  const lv=await setup({});lv.front.cd=9;step(lv.env,60*5);const lhx=lv.back.x,lhy=lv.back.y;let lvGap=9,lvMove=0;for(let i=0;i<60*8;i++){step(lv.env,1);lvGap=Math.min(lvGap,Math.hypot(lv.front.x-lv.back.x,lv.front.y-lv.back.y));lvMove=Math.max(lvMove,Math.hypot(lv.back.x-lhx,lv.back.y-lhy));}
+  ok('queue: behind a mob that is fighting (cooldown) it keeps waiting past 6 s — no push-in, no drift',lvGap>=1.0&&lvMove<1e-9&&!(lv.F.inspect().stats.queuePush>0)&&(lv.F.inspect().stats.queueWait||0)>=1,{lvGap,lvMove,push:lv.F.inspect().stats.queuePush,wait:lv.F.inspect().stats.queueWait});
+  lv.front.cd=0;step(lv.env,60*4);
+  ok('queue: once the front mob stops fighting the 6 s push applies again (never stuck for good)',Math.hypot(lv.env.player.x-lv.back.x,lv.env.player.y-lv.back.y)<.12&&(lv.F.inspect().stats.queuePush||0)>=1,{x:lv.back.x,push:lv.F.inspect().stats.queuePush});
+  {const env3=flowEnv(),F3=env3.__STORYWORLD_COMBAT_FLOW_R425__,a=mk('q3-a','assets/mobs/x-mob.webp'),b3=mk('q3-b','assets/mobs/x-mob.webp'),c3=mk('q3-c','assets/mobs/x-mob.webp');await prime(env3,[a,b3,c3]);
+   env3.player.x=5;env3.player.y=0;a.x=4;a.y=0;a.goal=null;a.cd=9;b3.x=1;b3.y=0;b3.goal=env3.player;c3.x=-2;c3.y=0;c3.goal=env3.player;env3.room.enemies=[a,b3,c3];let g1=9,g2=9;for(let i=0;i<60*13;i++){step(env3,1);g1=Math.min(g1,Math.hypot(a.x-b3.x,a.y-b3.y));g2=Math.min(g2,Math.hypot(b3.x-c3.x,b3.y-c3.y));}
+   ok('queue: the third mob in a fighting line waits too (13 s, no push from the back)',g1>=1.0&&g2>=1.0&&!(F3.inspect().stats.queuePush>0)&&b3.moving===false&&c3.moving===false,{g1,g2,push:F3.inspect().stats.queuePush});}
   // 앞 몹이 걸으면 서지 않고 그 빠르기로 따라간다
   const f=await setup({});f.front.speed=1;f.front.x=2.2;f.env.player.x=5;f.front.goal={x:4.6,y:0};f.back.x=0;let fGap=9,stood=0;for(let i=0;i<110;i++){step(f.env,1);const g=Math.hypot(f.front.x-f.back.x,f.front.y-f.back.y);if(i>50){fGap=Math.min(fGap,g);if(f.back.moving===false)stood++;}}
   ok('queue: follows a walking front mob at its pace without closing in or stopping',fGap>=.99&&fGap<=1.12&&stood<=2,{fGap,stood});
@@ -161,6 +169,9 @@ function follow(env,e,secs,stop){const dirs=[];let turns=0,last=null,frames=0,le
   let jump=0;for(let i=1;i<W.length;i++)jump=Math.max(jump,Math.abs(H(W[i])-H(W[i-1])));ok('ranged windup: eases in, no frame-to-frame pop',jump<.8,jump);
   e.rangedWindup=0;const Rl=frames(c,e,.7,null);const peak=Math.max(...Rl.slice(0,12).map(f=>FOOTX(f)));
   ok('release: thrusts toward the hero (+x) within 0.2 s, then settles back',peak>100+1.5&&Math.abs(FOOTX(Rl[Rl.length-1])-100)<.8&&API(c).inspect().stats.releases===1,{peak,end:FOOTX(Rl[Rl.length-1])});
+  // R620-boss-motion-3: 화면에서 읽히는 크기 — 준비 끝에 키가 쉬는 키보다 3.5% 넘게 크고 머리가 키의 4% 넘게 젖혀진다. 쏜 뒤에는 한 번 되돌아(제자리보다 뒤로) 가라앉는다.
+  {const hb=H(late[late.length-1]),ln=TOPX(late[late.length-1])-FOOTX(late[late.length-1]);ok('ranged windup: readable size (over 3.5% taller, head back over 4% of height)',hb>h0*1.035&&ln<-.04*h0,{h0,hb,ln});
+   const back=Math.min(...Rl.slice(8,30).map(f=>FOOTX(f))),pk=Math.max(...Rl.slice(0,12).map(f=>FOOTX(f)))-100;ok('release: thrust over 3% of height, one rebound behind the rest spot, then still',pk>.03*h0&&back<100-.1*pk&&back>100-.5*pk,{pk,back,h0});}
   // 왼쪽 영웅이면 반대
   const c2=world(),e2=boss({__pose:()=>1});run(c2,'player.x=0;player.y=3');frames(c2,e2,.5);frames(c2,e2,.55,(e,t)=>{e.rangedWindup=Math.max(.001,.55-t);e.rangedAim=Math.PI;});e2.rangedWindup=0;const R2=frames(c2,e2,.3,null);
   ok('release toward a hero on the left: thrusts -x',Math.min(...R2.slice(0,12).map(f=>FOOTX(f)))<100-1.5);
@@ -185,7 +196,7 @@ function follow(env,e,secs,stop){const dirs=[];let turns=0,last=null,frames=0,le
   const c=world(),e=boss({__pose:()=>1});frames(c,e,.2,(e,t)=>{e.rangedWindup=.5-t;});run(c,'ctx.commands.length=0');c.drawEnemy(e);c.drawEnemy(e);run(c,'time+=5');run(c,'ctx.commands.length=0');e.rangedWindup=0;c.drawEnemy(e);
   const b=run(c,'ctx.commands').find(k=>k.kind==='image'&&!k.r620Ghost);ok('finite points after dt=0 and dt=5; no errors',b.points.flat().every(Number.isFinite)&&b.points[3][1]-b.points[0][1]>80&&API(c).inspect().stats.errors===0,API(c).inspect().lastError);
   const m=boss({midboss:false,__pose:()=>1});const Lm=frames(world(),m,.5,pushedCast);ok('normal mob untouched by boss motion',Lm.every(f=>H(f)===100&&pose(f)===1));
-  ok('revision R620-boss-motion-2',API(c).rev==='R620-boss-motion-2');}
+  ok('revision R620-boss-motion-3',API(c).rev==='R620-boss-motion-3');}
 
 
  /* 불면귀(R760): 걷는 그림↔서 있는 그림 0.12초 버팀 — 원본에서 walking() 만 떼어 가짜 시계로 돌린다 */

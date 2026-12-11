@@ -4,6 +4,9 @@
 //     마지막 화면 위에 적이 걸은 길을 덧그린 그림을 남긴다.
 //  ② 보스·중간보스(첫 지역만, 지역마다 하나): 같은 식으로 10초, 원거리 준비·시전 동작·근접 공격·걷기 시작 순간부터 연속 장면(게임 시간을 붙잡고 찍은 화면)을 남긴다.
 //  ③ 보스·중간보스를 주인공이 자동으로 때리는 8초: 준비·시전 중 자세 깜빡임(poseFlick)을 센다.
+//  ④ 몹 무리 장면에서 영웅이 맞은 횟수(heroHits)도 적는다 — 줄 서기가 공격 압박을 얼마나 바꾸는지 보는 참고 숫자.
+//  ⑤ 'phone': 켬 그대로 휴대폰 가로 크기(844x390, 터치)에서 첫 지역 몹 무리 한 장면 — 참고 그림(통과 기준에 넣지 않음).
+//  길 그림의 흰 점선은 한 틱에 0.2칸 넘게 뛴 순간 이동(공격 직전 X자 자리 잡기 등 예전부터 있던 연출)이다.
 //  속도: CI 의 소프트웨어 GPU 에서는 화면 한 장에 1.5초쯤 걸려 게임이 실제의 1/15 속도로 흐른다(첫 실행 실측: 초당 약 4틱, 10초 장면에 150초 안팎).
 //   그래서 장면마다 벽시계 한도를 두고, 한도에 닿으면 표본이 40% 이상일 때 거기서 끝낸다(short). 전체 한도(DEADLINE_MIN)를 넘기면 남은 장면은 건너뛴다.
 //   그림 키는 화면을 그릴 때만 적히므로(6틱에 한 번) 이 환경의 자세 깜빡임 수치는 거칠다 — 60틱/초로 돌린 로컬 실엔진 측정이 기준이다.
@@ -13,12 +16,15 @@ import {createRequire} from 'node:module';import fs from 'node:fs';import path f
 const req=createRequire(import.meta.url);let chromium;for(const p of ['playwright','/opt/node22/lib/node_modules/playwright']){try{({chromium}=req(p));break;}catch(_){}}
 const HERE=path.dirname(fileURLToPath(import.meta.url));const M=req('./steady-walk-metrics.cjs');const PAGE=fs.readFileSync(path.join(HERE,'steady-walk-page.js'),'utf8');
 const E=process.env,URL=E.SW_URL||'http://127.0.0.1:4396/site/',ZONES=(E.ZONES||'dist01,ep1b03').split(','),SEED=+E.SEED||7,VW=+E.VW||800,VH=+E.VH||450,MOB_S=+E.MOB_S||8,BOSS_S=+E.BOSS_S||10,AUTO_S=+E.AUTO_S||8,BOSSES=+E.BOSSES||1,STRIP_ZONES=(E.STRIP_ZONES||(E.ZONES||'dist01,ep1b03').split(',')[0]).split(','),CAP={mobs:(+E.CAP_MOB||210)*1000,boss:(+E.CAP_BOSS||430)*1000,bossAuto:(+E.CAP_AUTO||240)*1000},DEADLINE=(+E.DEADLINE_MIN||52)*60000,T0=Date.now(),OUT=E.OUT||path.join(HERE,'evidence');
-const MODES=(E.MODES||'off,on').split(',');const OFF={'storyworld.r425.flow':'{"twoLeg":false}','storyworld.r620.bossmotion':'{"nat":false}'};
+const MODES=(E.MODES||'off,on,phone').split(',');const OFF={'storyworld.r425.flow':'{"twoLeg":false}','storyworld.r620.bossmotion':'{"nat":false}','storyworld.r760.bulmyeongwi':'{"steady":false}'};
+// 'phone' = 켬 그대로, 휴대폰 가로 화면 크기(844x390, 터치)로 첫 지역 몹 무리 한 장면만 — 그 화면에서도 같은 길이 나오는지 보는 참고 자료(실패해도 통과 기준에는 넣지 않는다)
+const PHONE={viewport:{width:+E.PW||844,height:+E.PH||390},deviceScaleFactor:1,hasTouch:true,isMobile:true},hitsBy={};
 const BASE={'storyworld.r183.scene3d':'{"on":false}','storyworld.r790.npc':'{"on":false}','storyworld.r309.opening':'{"on":false}','storyworld.r1036.entryvideo':'{"on":false}'};
 fs.mkdirSync(OUT,{recursive:true});const fails=[],table={},skipped=[];
 const emit=(name,b64,ext='jpg')=>{try{fs.writeFileSync(path.join(OUT,name+'.'+ext),Buffer.from(b64,'base64'));}catch(_){}console.log('R1478 IMG '+name+'.'+ext+' '+b64);};
 const b=await chromium.launch({headless:true});
-for(const mode of MODES){const ctx=await b.newContext({viewport:{width:VW,height:VH},deviceScaleFactor:1});const store={...BASE,...(mode==='off'?OFF:{})};
+const runMode=async mode=>{const phone=mode==='phone';if(phone&&Date.now()-T0>DEADLINE-6*60000){skipped.push('phone');console.log('R1478 SKIP phone 전체 시간 한도');return;}
+ const ctx=await b.newContext(phone?PHONE:{viewport:{width:VW,height:VH},deviceScaleFactor:1});const store={...BASE,...(mode==='off'?OFF:{})};const nofail=phone?{push(x){console.log('R1478 PHONE note',x);}}:fails;
  await ctx.addInitScript(([store,seed])=>{for(const k in store)localStorage.setItem(k,store[k]);let a=seed>>>0;Math.random=()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};},[store,SEED*7919+1]);
  const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(String(e).slice(0,200)));
  const skip=()=>p.evaluate(()=>{for(let i=0;i<200&&storyScene;i++)advanceScene();if(modal&&!storyScene)closePanel(true);}).catch(()=>{});
@@ -38,28 +44,29 @@ for(const mode of MODES){const ctx=await b.newContext({viewport:{width:VW,height
    if(png)shots.push({reason:st.reason,label:st.label,b64:png});const done=await p.evaluate(()=>window.__R1478QA.release());if(done)break;}
   return shots;};
  let sm=null,sb=null,sa=null;
- for(const zone of ZONES){try{await enter(zone);const plan=await p.evaluate(()=>window.__R1478QA.plan());
-   const targets=[];if(plan.clusters[0])targets.push({kind:'mobs',ids:plan.clusters[0].ids,name:'무리'});for(const bo of plan.bosses.slice(0,BOSSES)){if(STRIP_ZONES.includes(zone))targets.push({kind:'boss',ids:[bo.id],name:bo.name});targets.push({kind:'bossAuto',ids:[bo.id],name:bo.name});}
+ for(const zone of (phone?ZONES.slice(0,1):ZONES)){try{await enter(zone);const plan=await p.evaluate(()=>window.__R1478QA.plan());
+   const targets=[];if(plan.clusters[0])targets.push({kind:'mobs',ids:plan.clusters[0].ids,name:'무리'});for(const bo of (phone?[]:plan.bosses.slice(0,BOSSES))){if(STRIP_ZONES.includes(zone))targets.push({kind:'boss',ids:[bo.id],name:bo.name});targets.push({kind:'bossAuto',ids:[bo.id],name:bo.name});}
    for(let ti=0;ti<targets.length;ti++){const tg=targets[ti];if(Date.now()-T0>DEADLINE){skipped.push(`${mode} ${zone} ${tg.kind} ${tg.name}`);console.log('R1478 SKIP',mode,zone,tg.kind,tg.name,'전체 시간 한도');continue;}try{await enter(zone);
      const info=await p.evaluate(([tg,seed])=>window.__R1478QA.setup(tg,seed),[tg,SEED*1000+ti*17]);if(info.err){console.log('R1478',mode,zone,tg.kind,tg.name,'건너뜀:',info.err);continue;}
      const t1=Date.now(),shots=await run(tg.kind,tg.kind==='boss'?BOSS_S:tg.kind==='bossAuto'?AUTO_S:MOB_S),data=await p.evaluate(()=>window.__R1478QA.collect());const R={zone,tg:tg.kind,name:tg.name,info,...data};
      const tag=`${zone}-${tg.kind}${tg.kind==='mobs'?'':ti}-${mode}`;
-     if(tg.kind==='mobs'){const s=M.summarize(R,en=>!en.boss&&!en.mid);sm=sm?M.add(sm,s):s;const end=shots.find(s=>s.reason==='end');
-      if(end){const jpg=await p.evaluate(([b,t])=>window.__R1478QA.trails(b,t),[end.b64,`${mode==='off'?'끔(고치기 전 동작)':'켬(R1478)'} · ${zone} 몹 무리 · ${(data.ticks/60).toFixed(1)}초 동안 걸은 길`]).catch(e=>{console.log('trails err',String(e).slice(0,160));return null;});if(jpg)emit('trails-'+tag,jpg);}
-      console.log('R1478 ROW',JSON.stringify({mode,zone,kind:'mobs',...M.per10(s)}));}
+     if(tg.kind==='mobs'){const s=M.summarize(R,en=>!en.boss&&!en.mid);sm=sm?M.add(sm,s):s;hitsBy[mode]=(hitsBy[mode]||0)+(data.hits||0);const end=shots.find(s=>s.reason==='end');
+      if(end){const jpg=await p.evaluate(([b,t])=>window.__R1478QA.trails(b,t),[end.b64,`${mode==='off'?'끔(고치기 전 동작)':phone?'켬(R1478) 휴대폰 가로':'켬(R1478)'} · ${zone} 몹 무리 · ${(data.ticks/60).toFixed(1)}초 동안 걸은 길 · 흰 점선=순간 이동`]).catch(e=>{console.log('trails err',String(e).slice(0,160));return null;});if(jpg)emit('trails-'+tag,jpg);}
+      console.log('R1478 ROW',JSON.stringify({mode,zone,kind:'mobs',heroHits:data.hits,...M.per10(s)}));}
      else if(tg.kind==='bossAuto'){const s=M.summarize(R,en=>en.target);sa=sa?M.add(sa,s):s;console.log('R1478 ROW',JSON.stringify({mode,zone,kind:'bossAuto',name:tg.name,...M.per10(s)}));}
      else{const s=M.summarize(R,en=>en.target);sb=sb?M.add(sb,s):s;
       for(const kind of ['ranged','cast','melee','walk']){const fr=shots.filter(s=>s.reason==='strip:'+kind);if(!fr.length)continue;const jpg=await p.evaluate(([f,t])=>window.__R1478QA.strip(f,t),[fr,`${mode==='off'?'끔':'켬'} · ${zone} ${tg.name} · ${kind==='ranged'?'원거리 준비→발사':kind==='cast'?'시전 동작':kind==='melee'?'근접 공격':'걷기'}`]).catch(e=>{console.log('strip err',String(e).slice(0,160));return null;});if(jpg)emit('strip-'+kind+'-'+tag,jpg);}
       console.log('R1478 ROW',JSON.stringify({mode,zone,kind:'boss',name:tg.name,strips:data.strips,...M.per10(s)}));}
      const i5=data.insp?.r425,i6=data.insp?.r620;console.log('R1478 RUN',JSON.stringify({mode,zone,tg:tg.kind,name:tg.name,secs:((Date.now()-t1)/1000).toFixed(0),ticks:data.ticks,short:data.short||undefined,elapsedMin:+((Date.now()-T0)/60000).toFixed(1),rows:data.rows.length/12,fps:data.fps,drawList:data.cmd,booted:data.booted,r425:i5&&{rev:i5.rev,errors:i5.stats?.errors,err:i5.err},r620:i6&&{rev:i6.rev,errors:i6.stats?.errors,err:i6.err},errors:data.errors}));
-     if(!data.booted)fails.push(`${tag}: engine stopped ${JSON.stringify(data.errors)}`);if(!(data.rows.length>0))fails.push(`${tag}: no samples`);
-     if(i5?.stats?.errors)fails.push(`${tag}: R425 errors ${i5.stats.errors} ${i5.err}`);if(i6?.stats?.errors)fails.push(`${tag}: R620 errors ${i6.stats.errors} ${i6.err}`);if(!i5||!i6)fails.push(`${tag}: overlay missing`);
-    }catch(e){fails.push(`${mode} ${zone} ${tg.kind}: ${String(e).slice(0,240)}`);console.log('R1478 ERR',mode,zone,tg.kind,String(e&&e.stack||e).slice(0,400));}}
-  }catch(e){fails.push(`${mode} ${zone}: ${String(e).slice(0,240)}`);console.log('R1478 ERR',mode,zone,String(e&&e.stack||e).slice(0,400));}}
- table[mode]={mobs:sm?M.per10(sm):null,boss:sb?M.per10(sb):null,bossAuto:sa?M.per10(sa):null};if(errs.length)fails.push(`${mode}: page errors ${errs.length} ${errs[0]}`);
- console.log('R1478 SUM',JSON.stringify({mode,...table[mode],pageErrors:errs.slice(0,3)}));await ctx.close();}
+     if(!data.booted)nofail.push(`${tag}: engine stopped ${JSON.stringify(data.errors)}`);if(!(data.rows.length>0))nofail.push(`${tag}: no samples`);
+     if(i5?.stats?.errors)nofail.push(`${tag}: R425 errors ${i5.stats.errors} ${i5.err}`);if(i6?.stats?.errors)nofail.push(`${tag}: R620 errors ${i6.stats.errors} ${i6.err}`);if(!i5||!i6)nofail.push(`${tag}: overlay missing`);
+    }catch(e){nofail.push(`${mode} ${zone} ${tg.kind}: ${String(e).slice(0,240)}`);console.log('R1478 ERR',mode,zone,tg.kind,String(e&&e.stack||e).slice(0,400));}}
+  }catch(e){nofail.push(`${mode} ${zone}: ${String(e).slice(0,240)}`);console.log('R1478 ERR',mode,zone,String(e&&e.stack||e).slice(0,400));}}
+ table[mode]={mobs:sm?M.per10(sm):null,boss:sb?M.per10(sb):null,bossAuto:sa?M.per10(sa):null,heroHits:hitsBy[mode]??null};if(errs.length)nofail.push(`${mode}: page errors ${errs.length} ${errs[0]}`);
+ console.log('R1478 SUM',JSON.stringify({mode,...table[mode],pageErrors:errs.slice(0,3)}));await ctx.close();};
+for(const mode of MODES){if(mode==='phone'){try{await runMode(mode);}catch(e){console.log('R1478 PHONE note',String(e&&e.stack||e).slice(0,400));}}else await runMode(mode);}
 await b.close();
-if(table.off?.mobs&&table.on?.mobs){const a=table.off.mobs,c=table.on.mobs,x=a.zig+a.stutter,y=c.zig+c.stutter;console.log('R1478 COMPARE mobs zig+stutter per 10s: off',x.toFixed(2),'on',y.toFixed(2),'| score off',a.score,'on',c.score,'| atk off',a.atk,'on',c.atk);
+if(table.off?.mobs&&table.on?.mobs){const a=table.off.mobs,c=table.on.mobs,x=a.zig+a.stutter,y=c.zig+c.stutter;console.log('R1478 COMPARE mobs zig+stutter per 10s: off',x.toFixed(2),'on',y.toFixed(2),'| score off',a.score,'on',c.score,'| atk off',a.atk,'on',c.atk,'| hero hits off',table.off.heroHits,'on',table.on.heroHits);
  if(!(y<x*.7))fails.push(`mobs zig+stutter on ${y.toFixed(2)} is not below 70% of off ${x.toFixed(2)}`);}
 else if(MODES.length>1)fails.push('no mob comparison');
 if(skipped.length)console.log('R1478 SKIPPED',JSON.stringify(skipped));

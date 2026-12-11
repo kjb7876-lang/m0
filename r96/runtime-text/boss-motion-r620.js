@@ -17,7 +17,7 @@
 //  끄기: localStorage['storyworld.r620.bossmotion']='{"on":false}'. 점검: window.__STORYWORLD_BOSS_MOTION_R620__.inspect()
 (()=>{'use strict';
 if(window.__STORYWORLD_BOSS_MOTION_R620__)return;
-const REV='R620-boss-motion-2',KEY='storyworld.r620.bossmotion';
+const REV='R620-boss-motion-3',KEY='storyworld.r620.bossmotion';
 let prefs={on:true,xfade:true,walkHold:true,nat:true};try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s==='object')for(const k of Object.keys(prefs))if(typeof s[k]==='boolean')prefs[k]=s[k];}catch(_){}
 const stats={draws:0,shaped:0,xfades:0,walkHeld:0,hits:0,errors:0,casts:0,releases:0,strikeHeld:0,pushed:0};let lastError=null;
 const fail=e=>{stats.errors++;lastError=String(e?.message||e).slice(0,160);};
@@ -82,22 +82,25 @@ function target(e,s,c,t,dt){
  if(N){const rw=+e.rangedWindup||0;if(rw>0){if(!(s.rwLast>0)||rw>s.rwLast+.02){s.rwT=rw;stats.casts++;}s.rwLast=rw;const d=aimDir(e.rangedAim);s.rwDir=d||dirToHero(e);}
   else{if(s.rwLast>0&&s.rwLast<=.08){s.relAt=t;s.relDir=s.rwDir||dirToHero(e);stats.releases++;}s.rwLast=0;}}
  if(e.hitTimer>0&&t-s.hitAt>.25){s.hitAt=t;s.hitDir=dirToHero(e);stats.hits++;}
- let sx=1,sy=1,sh=0,ox=0,oy=0;const hitAge=t-s.hitAt;
+ let sx=1,sy=1,sh=0,ox=0,oy=0,gest=false;const hitAge=t-s.hitAt;
  if(hitAge>=0&&hitAge<.24){const k=Math.pow(1-hitAge/.24,2),d=s.hitDir||1;ox=-d*H*.05*k;sh=-d*.07*k;sy=1-.035*k;sx=1+.02*k;}
  else if(e.attack){const A=e.attack,w=windupOf(A,e),el=Number(A.elapsed)||0,d=Number.isFinite(A.angle)?(Math.cos(A.angle)-Math.sin(A.angle)>=0?1:-1):dirToHero(e);
   if(el<w){const u=Math.min(1,el/w),k=Math.sin(u*Math.PI/2);sy=1-.045*k;sx=1+.025*k;sh=-d*.035*k;ox=-d*H*.012*k;}
   else{const a=el-w,k=a<.1?a/.1:Math.max(0,1-(a-.1)/.35);sy=1+.025*k;sx=1-.012*k;sh=d*.05*k;ox=d*H*.06*k;}}
- else if(N&&(e.rangedWindup>0||r61Of(e,t)||(t-(s.relAt??-9)>=0&&t-(s.relAt??-9)<.47))){/* R1478 원거리 준비·R61 동작: 모으기 → 내밀기 → 가라앉기 */
-  const A=r61Of(e,t);let u=-1,a=-1,d=1;
+ else if(N&&(e.rangedWindup>0||r61Of(e,t)||(t-(s.relAt??-9)>=0&&t-(s.relAt??-9)<.55))){/* R1478 원거리 준비·R61 동작: 모으기 → 내밀기 → 되돌아 가라앉기 */
+  /* R620-boss-motion-3(화면 심사: "개선이 숫자로만 보인다"): 원거리 준비는 그림이 한 장이라 몸짓이 동작을 다 실어야 한다 → 근접(모으기 4.5%·내밀기 6%)보다 조금 크게.
+     모으기는 천천히 시작해 끝에서 멎고(들숨·영웅 반대쪽으로 젖힘), 쏘는 순간 0.05초에 영웅 쪽으로 내밀었다가 한 번 되돌아(약 20%) 0.45초에 가라앉는다. R61 동작은 제 그림이 있어 예전 크기(0.55배)로 둔다. */
+  const A=r61Of(e,t);let u=-1,a=-1,d=1,m=1;
   if(e.rangedWindup>0){u=1-Math.min(1,e.rangedWindup/Math.max(.05,s.rwT||e.rangedWindup));d=s.rwDir||dirToHero(e);}
-  else if(A){d=aimDir(A.angle)||dirToHero(e);if(t<A.releaseAt)u=Math.min(1,Math.max(0,(t-A.start)/(A.releaseAt-A.start)));else a=t-A.releaseAt;}
+  else if(A){m=.55;d=aimDir(A.angle)||dirToHero(e);if(t<A.releaseAt)u=Math.min(1,Math.max(0,(t-A.start)/(A.releaseAt-A.start)));else a=t-A.releaseAt;}
   else{a=t-s.relAt;d=s.relDir||dirToHero(e);}
-  if(u>=0){const k=Math.sin(u*Math.PI/2);sy=1+.03*k;sx=1-.014*k;sh=-d*.028*k;ox=-d*H*.008*k;}
-  else{const k=a<.07?a/.07:Math.pow(Math.max(0,1-(a-.07)/.4),2);sy=1-.03*k;sx=1+.018*k;sh=d*.045*k;ox=d*H*.035*k;}}
+  if(u>=0){const k=u*u*(3-2*u)*m;sy=1+.055*k;sx=1-.025*k;sh=-d*.06*k;ox=-d*H*.008*k;}/* 발은 제자리(0.8% 이하), 몸만 젖힌다 */
+  else{const k=(a<.05?a/.05:Math.exp(-(a-.05)/.13)*Math.cos((a-.05)*2*Math.PI/.44))*m;sy=1-.05*k;sx=1+.03*k;sh=d*.085*k;ox=d*H*.06*k;}
+  gest=true;}
  else if(s.move>.5){const v=N?Math.max(.45,Math.min(1.6,s.spd||1)):1,f=N?1.15+.62*v:1.9,am=N?Math.min(1,.55+.4*v):1;
   s.stepPh+=dt*2*Math.PI*f;const b=Math.abs(Math.sin(s.stepPh));oy=-H*.028*b*am;sy=1+(-.022*(1-b)+.01*b)*am;sx=1+.012*(1-b)*am;sh=((s.vx||1)*.045+.014*Math.sin(s.stepPh))*am;}
  else{const ph=t*2*Math.PI/1.9+s.seed,b=Math.sin(ph);sy=1+.016*b;sx=1-.008*b;sh=.011*Math.sin(ph*.5);}
- return {fx,fy,sx,sy,sh,ox,oy};}
+ return {fx,fy,sx,sy,sh,ox,oy,gest};}
 function apply(c,G,s){c.points=c.points.map(p=>{if(!Array.isArray(p))return p;const dx=p[0]-G.fx,dy=p[1]-G.fy;return [G.fx+dx*s.sx+s.sh*(-dy)+s.ox,G.fy+dy*s.sy+s.oy,...p.slice(2)];});}
 function process(e,cmds,st0,still){
  const c=bodyCmd(cmds,st0);if(!c)return;const s=stOf(e),t=T();const dt=s.lastT<0?0:Math.max(0,Math.min(.1,t-s.lastT));s.lastT=t;
@@ -118,7 +121,7 @@ function process(e,cmds,st0,still){
  // R1349: 제자리 중간보스(검은기둥 stationary·코어 오염체 r75Tower)는 시트 칸만 바꾸고 몸 흔들기·교차 보간은 하지 않는다(예전처럼 그대로 서 있게).
  if(still){if(sheet)stats.stillSheet=(stats.stillSheet||0)+1;return;}
  const G=target(e,s,c,t,dt),k=dt>0?Math.min(1,dt*16):1;
- if(sheet==='idle'||sheet==='walk'){G.sy=1+(G.sy-1)*.3;G.sx=1+(G.sx-1)*.3;G.sh*=.3;}else if(sheet==='hit'){G.ox*=.5;G.sh*=.4;G.sy=1+(G.sy-1)*.4;}
+ if(sheet==='idle'||sheet==='walk'){const q=G.gest?.8:.3;/* 시트는 제 움직임이 있어 숨·걸음 출렁임은 0.3배만. 원거리 몸짓(모으기·내밀기)은 시트에 없는 동작이라 0.8배 */G.sy=1+(G.sy-1)*q;G.sx=1+(G.sx-1)*q;G.sh*=q;}else if(sheet==='hit'){G.ox*=.5;G.sh*=.4;G.sy=1+(G.sy-1)*.4;}
  for(const n of ['sx','sy','sh','ox','oy'])s[n]+=(G[n]-s[n])*k;
  const curPath=srcOf(c),rect=String(c.sourceRect||'');
  let ghost=null;

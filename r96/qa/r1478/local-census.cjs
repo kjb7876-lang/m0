@@ -5,6 +5,7 @@ const E=process.env,ZONES=(E.ZONES||'dist01').split(','),SECS=+E.SECS||12,OUT=E.
 const STORAGE={'storyworld.r183.scene3d':'{"on":false}','storyworld.r790.npc':'{"on":false}','storyworld.r309.opening':'{"on":false}','storyworld.r1036.entryvideo':'{"on":false}',...(E.INIT?JSON.parse(E.INIT):{})},WHO=(E.WHO||'mobs,boss').split(','),NCL=+E.NCL||1;
 const skip='for(let i=0;i<200&&storyScene;i++)advanceScene();if(modal&&!storyScene)closePanel(true);';
 const HOOK=`(()=>{if(window.__hooked)return;window.__hooked=1;
+ try{if(typeof hurt==='function'){const h0=hurt;hurt=function(d,src){try{(window.__hits=window.__hits||[]).push(+time.toFixed(3),+d||0);}catch(_){}return h0.apply(this,arguments);};}}catch(_){}/* 영웅이 맞은 횟수(무적이어도 판정은 들어온다) */
  const FX=/r251\\/atlas|pixelfx|\\/fx[\\/-]|effect|vfx|\\bring\\b|circle|sigil|shadow|aura|blood|flame|r572|r571|dissol|burn|smoke|ink-bleed|r106fx/i;
  const de=drawEnemy;drawEnemy=function(e,...a){const c=ctx,st0=Array.isArray(c?.commands)?c.commands.length:-1;const r=de.call(this,e,...a);
   if(st0>=0&&e.__trk){let best=null,ba=0,n=0;for(let i=st0;i<c.commands.length;i++){const k=c.commands[i];if(!k||k.kind!=='image'||!Array.isArray(k.points)||k.points.length<4)continue;const s=String(k.sourcePath||k.image?.src||'');if(FX.test(s))continue;n++;const P=k.points,ar=Math.abs((P[1][0]-P[0][0])*(P[3][1]-P[0][1]));if(ar>ba){ba=ar;best=k;}}
@@ -47,7 +48,7 @@ for(const zone of ZONES){
    const near=room.enemies.filter(e=>e.hp>0&&e.spawnState==='active'&&!T.includes(e)&&Math.hypot(e.x-player.x,e.y-player.y)<13);
    const all=[...T,...near];let k=1;for(const e of room.enemies){delete e.__trk;if(e.hp>0){e.hp=1e7;e.maxHp=1e7;}}for(const e of all){e.__trk=k++;}
    for(const e of T){try{hitEnemy(e,1);}catch(_){}}
-   window.__C={keys:[],keyIdx:new Map(),own:[],rows:[],hero:[],tracked:all};
+   window.__C={keys:[],keyIdx:new Map(),own:[],rows:[],hero:[],tracked:all};window.__hits=[];
    return JSON.stringify({hero:best,enemies:all.map(e=>({k:e.__trk,id:e.id,name:e.name,ai:e.ai,boss:!!e.boss,mid:!!e.midboss,speed:e.speed,range:e.combatProfile?.attackShape?.range,aggro:e.combatProfile?.aggro,target:T.includes(e),nativeId:e.nativeId,weapon:e.weapon}))});})()`));
   if(E.DUMP&&!info.err){h.run('window.__dumpCfg='+JSON.stringify(E.DUMP.split(':').map(Number))+';window.__dump=[];');}
   if(E.DIAG&&!info.err){h.context.__dk=+E.DIAG;h.run(`(()=>{const e=__C.tracked.find(q=>q.__trk===__dk);if(!e)return;const log=window.__mv=[];window.__mvE=e;window.__mvS=[];Error.stackTraceLimit=60;
@@ -68,7 +69,7 @@ for(const zone of ZONES){
    h.run('__sample()');
    if(E.DIAG)h.run(`(()=>{const e=window.__mvE;if(!e)return;(window.__mvS=window.__mvS||[]).push([+time.toFixed(4),+distance(e,player).toFixed(3),+(+e.cd).toFixed(3),clearLine(e,player)?1:0,1,visible3(e)?1:0,time<e.graceUntil?1:0,+(+e.rest||0).toFixed(2),(window.__STORYWORLD_WORLD_R74__?.pursuing?.(e)??false)?1:0,e.explorationGroup?1:0,+distance(player,{x:e.homeX,y:e.homeY}).toFixed(2),e.explorationLeash,e.combatProfile.aggro,e.combatProfile.attackShape.range,String(e.state),e.ai,e.spawnState,+(e.stuck||0).toFixed(2),e.r373Slot??null,e.roleSix??null,String(e.direction)]);})()`);}
   h.run('joystickVector.x=0;joystickVector.y=0;auto=false;');
-  const data=JSON.parse(h.run(`JSON.stringify({keys:__C.keys,own:__C.own,rows:__C.rows,hero:__C.hero,dbg:window.__dbg||null,errors:errors.slice(-2),booted,insp:(()=>{const g=n=>{try{const i=window[n]?.inspect?.();return i?{rev:i.revision,stats:i.stats,err:i.lastError||null}:null;}catch(e){return {err:String(e)};}};return {r425:g('__STORYWORLD_COMBAT_FLOW_R425__'),r620:g('__STORYWORLD_BOSS_MOTION_R620__'),r98:g('__STORYWORLD_COMBAT_R98__'),r1424:g('__STORYWORLD_MOB_UNSTICK_R1424__')};})()})`));
+  const data=JSON.parse(h.run(`JSON.stringify({keys:__C.keys,own:__C.own,rows:__C.rows,hero:__C.hero,hits:window.__hits||[],dbg:window.__dbg||null,errors:errors.slice(-2),booted,insp:(()=>{const g=n=>{try{const i=window[n]?.inspect?.();return i?{rev:i.revision,stats:i.stats,err:i.lastError||null}:null;}catch(e){return {err:String(e)};}};return {r425:g('__STORYWORLD_COMBAT_FLOW_R425__'),r620:g('__STORYWORLD_BOSS_MOTION_R620__'),r98:g('__STORYWORLD_COMBAT_R98__'),r1424:g('__STORYWORLD_MOB_UNSTICK_R1424__')};})()})`));
   if(E.DUMP){try{fs.writeFileSync(OUT+'.dump.json',h.run('JSON.stringify(window.__dump||[])'));}catch(err){console.error('dump',err);}}
   if(E.DIAG){try{fs.writeFileSync((E.DIAGOUT||OUT+'.diag.json'),h.run('JSON.stringify(window.__mv||[])'));fs.writeFileSync(OUT+'.state.json',h.run('JSON.stringify(window.__mvS||[])'));}catch(err){console.error('diag',err);}}
   results.push({zone,scen,tg:tg.kind,name:tg.name||null,info,modalFrames,...data});if(modalFrames)console.error('  MODAL seen',modalFrames);{const fbn=h.run('(globalThis.__fb||[]).length');if(fbn>1){console.error('  RENDER-FALLBACK',h.run('JSON.stringify((globalThis.__fb||[]).slice(1))').slice(0,700));h.run('globalThis.__fb.length=1');}}

@@ -21,7 +21,7 @@
 //  끄기: localStorage['storyworld.r425.flow']='{"size":false}' / '{"punch":false}' / '{"laurenTip":false}' / '{"spiderX":false}' / '{"gaze":false}' / '{"gazeSlot":false}' / '{"plant":false}' / '{"hunter":false}' / '{"bossBar":false}' / '{"mobBar":false}' / '{"feetBars":false}' / '{"samongCross":false}' / '{"atkFace":false}', 예고 표시 켜기 '{"tele":true}'
 (()=>{'use strict';
 if(window.__STORYWORLD_COMBAT_FLOW_R425__)return;
-const REV='R425-flow-9',KEY='storyworld.r425.flow';
+const REV='R425-flow-10',KEY='storyworld.r425.flow';
 const BANDS={normal:[1.22,1.55],leader:[1.45,1.75],mid:[1.60,1.80],boss:[1.90,2.30]},SMIN=.55,SMAX=2.2;
 let prefs={face:true,size:true,punch:true,laurenTip:true,spiderX:true,gaze:true,gazeSlot:true,twoLeg:true,queue:true,calm:true,plant:true,hunter:true,bossBar:true,mobBar:true,feetBars:true,tele:false,samongCross:true,atkFace:true,clean:true};
 const solo=()=>{let m=null;try{m=window.__STORYWORLD_COOP_SIM_R62__?.mode?.();}catch(_){}return !m||m==='off';};try{prefs={...prefs,...JSON.parse(localStorage.getItem(KEY)||'{}')};}catch(_){}
@@ -242,15 +242,16 @@ function steer2(e,x0,y0,dt,t){const dx=e.x-x0,dy=e.y-y0,d=Math.hypot(dx,dy);if(!
 //        닿기 전까지만 걷고(앞 몹이 걸으면 같은 빠르기로 따라감), 못 걷게 되면 남은 다른 다리가 비었는지 보고, 그것도 막혔으면 서서 기다린다(적어도 0.35초, 간격이 0.3칸 벌어지면 다시 걷는다).
 //        (빈 옆쪽으로 돌아 들어가는 걸음도 재 봤으나, 나갔다가 같은 자리로 되돌아와 오히려 갈팡질팡이 늘어 넣지 않았다.)
 //        영웅에서 2.6~4.6칸 사이의 앞 몹은 줄 서 있거나 방금(1.5초 안)까지 영웅 쪽으로 걷던 몹일 때만 앞 몹으로 친다(한 줄로 늘어서면 뒤에서 밀어 둘 다 떨던 것, 한도 지역 자동 전투에서 재현).
-//        6초 넘게 막혀 있으면 1.2초 동안은 예전처럼 밀고 들어간다(쫓다 굳는 일 없게). 마주 오는 몹·멀리 있는 몹·길 지점으로 돌아가는 걸음은 예전 그대로. 보스·중간보스·챔피언은 서지 않는다.
+//        6초 넘게 막혀 있으면 1.2초 동안은 예전처럼 밀고 들어간다(쫓다 굳는 일 없게). 단, 앞 몹이 영웅 곁에서 싸우는 중(공격·쿨다운)이거나 그런 몹 뒤에 줄 선 몹이면 계속 기다린다(R425-flow-10: 밀고 들어갔다 되밀려 나와 작은 고리를 그리던 것). 마주 오는 몹·멀리 있는 몹·길 지점으로 돌아가는 걸음은 예전 그대로. 보스·중간보스·챔피언은 서지 않는다.
 //   ② 근접 몹이 공격 사이 쿨다운(보통 0.55초)마다 맴돌기(R98) 걸음을 떼었다가 다시 다가옴 → 쿨다운이 0.9초 이하로 남은 동안은 맴돌기 걸음을 거두고 제자리에서 기다린다.
 //  끄기 '{"queue":false}' / '{"calm":false}'. 판정·체력·피해·쿨다운·공격 거리는 그대로(이 틱에 몹이 스스로 뗀 걸음만 줄이거나 거둔다).
 const Q=new WeakMap(),RAW=new WeakMap(),GAP=.42,Q_IN=.04,Q_OUT=.26,Q_FOLLOW=.4,Q_HOLD=.35,Q_ZONE=2.6,Q_CHASE=1.5,Q_PUSH=6,Q_PUSH_FOR=1.2,CALM_CD=.9,OFFSTATE=['hidden','inactive','disabled','despawned','dead','summoning'];
 const big=e=>major(e)||!!e.midboss||!!e.combatProfile?.major||!!e.wardChampionR81;
 const hurtR=e=>{const v=e.combatProfile?.hurtbox?.r;return Math.max(.2,Math.min(.9,Number.isFinite(v)?v:(Number.isFinite(e.radius)?e.radius:.32)));};
 const reachOf=e=>+e.combatProfile?.attackShape?.range||+e.combatProfile?.range||+e.attackRange||1;
-const qOf=e=>{let q=Q.get(e);if(!q)Q.set(e,q={held:false,since:-9,last:-9,first:-9,heldAt:-9,pushUntil:-9,chase:-9});return q;};
-function ahead(e,x0,y0,sx,sy,L,extra,p,t){let f=1;const re=hurtR(e),rb=radius(e),de=Math.hypot(p.x-x0,p.y-y0);
+const qOf=e=>{let q=Q.get(e);if(!q)Q.set(e,q={held:false,since:-9,last:-9,first:-9,heldAt:-9,pushUntil:-9,chase:-9,live:-9});return q;};
+let Q_BLK=null;/* ahead() 가 마지막으로 고른 앞 몹 */
+function ahead(e,x0,y0,sx,sy,L,extra,p,t){let f=1;Q_BLK=null;const re=hurtR(e),rb=radius(e),de=Math.hypot(p.x-x0,p.y-y0);
  for(const o of room.enemies){if(o===e||!(o.hp>0)||o.visible===false||OFFSTATE.includes(o.spawnState))continue;
   const qx=o.x-x0,qy=o.y-y0,lim=(big(o)?rb+radius(o)+.04:re+hurtR(o)+GAP)+extra;if(Math.abs(qx)>lim+L||Math.abs(qy)>lim+L)continue;
   const dq=Math.hypot(qx,qy);if(dq<1e-4)continue;const qs=qx*sx+qy*sy;if(qs<dq*L*.5)continue;/* 걸음 앞 60° 안 */
@@ -258,12 +259,18 @@ function ahead(e,x0,y0,sx,sy,L,extra,p,t){let f=1;const re=hurtR(e),rb=radius(e)
   const qo=Q.get(o);if(!(od<=Q_ZONE||(qo&&od<=Q_ZONE+2&&((qo.held&&t-qo.last<.1)||(t-qo.chase<Q_CHASE&&!big(o))))))continue;/* 영웅 곁의 몹, 그 뒤에 줄 선 몹, 방금까지 영웅 쪽으로 걷던 몹(한 줄로 늘어섰을 때 뒤에서 미는 일 없게) */
   const rs=RAW.get(o),raw=rs&&rs[2]===t?rs:null;if(raw&&(raw[0]*-qx+raw[1]*-qy)>.5*dq*Math.hypot(raw[0],raw[1]))continue;/* 마주 오는 몹 */
   let fo;if(dq<=lim)fo=0;else{const disc=qs*qs-L*L*(dq*dq-lim*lim);if(disc<0)continue;fo=(qs-Math.sqrt(disc))/(L*L);if(fo>=1)continue;if(fo<0)fo=0;}
-  if(fo<f){f=fo;if(f<=0)break;}}
+  if(fo<f){f=fo;Q_BLK=o;if(f<=0)break;}}
  return f;}
 function standStill(e,x0,y0,q,t,key){e.x=x0;e.y=y0;e.moving=false;e.moveDX=0;e.moveDY=0;if(e.state==='move')e.state='idle';
  const p=typeof player==='object'?player:null;if(p&&typeof facing==='function'&&Math.hypot(p.x-x0,p.y-y0)<4.5){const f=facing(p.x-x0,p.y-y0);if(f==='left'||f==='right')e.direction=f;}
  if(!q.held){q.held=true;q.since=t;if(t-q.heldAt>1.5)q.first=t;stats[key]=(stats[key]||0)+1;}q.heldAt=t;const o=OWN.get(e);if(o)o.sp=0;return true;}
 const queued=(e,t)=>{const q=Q.get(e);return !!(q&&q.held&&t-q.last<.1);};/* 줄 서 있는 동안은 거미 X자 자리 기어가기(R441)도 쉰다: 밀릴 때마다 끊겨 떨려 보였다 */
+/* R425-flow-10: 앞 몹이 '싸우는 줄'에 있는가 — 영웅 곁(2.6칸 안)에서 치는 중이거나 다음 공격을 기다리는(쿨다운·쉼) 근접 몹, 또는 그런 몹 뒤에 줄 선 몹(0.5초 안에 확인된 것).
+   이런 줄에서는 6초가 지나도 밀고 들어가지 않는다: 밀고 들어가면 앞 몹 간격 안에 걸렸다가 되밀려 나와 작은 고리를 그렸다(dist01 서 있는 싸움, 난수 7, 6.5~8초).
+   공격도 쿨다운도 없이 서 있기만 하는 앞 몹(굳은 몹)은 싸우는 줄이 아니다 → 예전처럼 6초 뒤 밀고 들어간다(쫓다 굳는 일 없게). */
+const LIVE_FOR=.5;
+function frontLive(o,p,t){const qo=Q.get(o);if(qo&&t-qo.live<LIVE_FOR)return true;if(big(o)||!(o.ai==='melee'||!o.ai))return false;
+ if(Math.hypot(p.x-o.x,p.y-o.y)>Q_ZONE)return false;const on=!!o.attack||o.cd>0||o.rest>0;if(on)qOf(o).live=t;return on;}
 const walkSize=(d,dt)=>d>1e-4&&d<=.25&&d/Math.max(.004,+dt||1/60)<=6;
 function calmStep(e,x0,y0,dt,t){/* ② 공격 사이: 맴돌기 걸음을 거둔다. 엔진이 영웅 쪽으로 뗀 걸음(moveAI3)은 둔다 */
  if(!prefs.calm||big(e)||!(e.cd>0)||e.cd>CALM_CD||!(e.ai==='melee'||!e.ai)||e.attack||e.rangedWindup>0||e.rest>0||e.r61Action)return false;
@@ -277,12 +284,14 @@ function queueStep(e,x0,y0,dt,t){/* ① 줄 서기 */
  const q=qOf(e),rb=radius(e);if(t-q.last>.25)q.held=false;q.last=t;
  if(t<q.pushUntil)return false;/* 오래 막혔던 몹: 잠깐 예전처럼 밀고 들어감 */
  const f=ahead(e,x0,y0,sx,sy,L,q.held?Q_OUT:-Q_IN,p,t);
+ const blk=Q_BLK,live=!!blk&&frontLive(blk,p,t);if(live&&f<.98)q.live=t;/* 앞 몹이 영웅과 싸우는 중이거나 그런 몹 뒤에 줄 서 있음 → 이 줄은 정상 */
  if(f>=.98){if(!(q.held&&t-q.since<Q_HOLD)){q.held=false;return false;}return standStill(e,x0,y0,q,t,'queueHolds');}
  if(!q.held&&f>=Q_FOLLOW){e.x=x0;e.y=y0;moveActor(e,sx*f,sy*f,rb);const o=OWN.get(e);if(o)o.sp*=f;stats.queueFollow=(stats.queueFollow||0)+1;return true;}
  const g=GS.get(e),al=g&&g.alt&&g.alt[3]===t?g.alt:null;
  if(al&&al[1]>.3&&t-(g.since??-9)>=DWELL&&!(q.held&&t-q.since<Q_HOLD)){const [wx,wy]=wDir(al[0]),bx=e.x,by=e.y;e.x=x0;e.y=y0;moveActor(e,wx*al[2],wy*al[2],rb);const tx=e.x-x0,ty=e.y-y0,tl=Math.hypot(tx,ty);
   if(tl>al[2]*.6&&ahead(e,x0,y0,tx,ty,tl,Q_OUT,p,t)>=.98){g.cur=al[0];g.since=t;faceStep(e,tx,ty);q.held=false;stats.queueTurns=(stats.queueTurns||0)+1;return true;}e.x=bx;e.y=by;}
- if(q.held&&t-q.first>=Q_PUSH&&t-q.since>=Q_HOLD){q.held=false;q.first=t+Q_PUSH_FOR;q.pushUntil=t+Q_PUSH_FOR;stats.queuePush=(stats.queuePush||0)+1;return false;}
+ if(q.held&&t-q.first>=Q_PUSH&&t-q.since>=Q_HOLD){if(live){q.first=t-Q_PUSH+1;stats.queueWait=(stats.queueWait||0)+1;}/* 정상인 줄: 밀고 들어가지 않고 계속 기다린다(1초 뒤 다시 봄) */
+  else{q.held=false;q.first=t+Q_PUSH_FOR;q.pushUntil=t+Q_PUSH_FOR;stats.queuePush=(stats.queuePush||0)+1;return false;}}
  return standStill(e,x0,y0,q,t,'queueHolds');}
 const OWN=new WeakMap();/* 적 AI 가 스스로 걸은 걸음(밀어내기·밀려남 제외) — 보스 몸짓 R620 이 '걷는 중'을 가릴 때 쓴다 */
 const eligible=e=>!!e&&e.hp>0&&e.visible!==false&&!['hidden','inactive','disabled','despawned'].includes(e.spawnState)&&!e.frozenR380&&!excluded(e);

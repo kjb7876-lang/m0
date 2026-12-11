@@ -50,19 +50,23 @@ Q.setup=(tg,seed)=>{const R=Q.rng(seed);const T=room.enemies.filter(e=>tg.ids.in
  const near=room.enemies.filter(e=>e.hp>0&&e.spawnState==='active'&&!T.includes(e)&&Math.hypot(e.x-player.x,e.y-player.y)<13);
  const all=[...T,...near];let k=1;for(const e of room.enemies){delete e.__trk;delete e.__b;if(e.hp>0){e.hp=1e7;e.maxHp=1e7;}}for(const e of all)e.__trk=k++;
  for(const e of T){try{hitEnemy(e,1);}catch(_){}}
- Q.rows=[];Q.hero=[];Q.keys=[];Q.keyIdx=new Map();Q.own=[];Q.tracked=all;Q.strips={};
+ Q.rows=[];Q.hero=[];Q.keys=[];Q.keyIdx=new Map();Q.own=[];Q.tracked=all;Q.strips={};Q.hits=0;
+ try{if(!window.__r1478Hurt&&typeof hurt==='function'){window.__r1478Hurt=1;const h0=hurt;hurt=function(){try{const q=window.__R1478QA;if(q&&!q.done)q.hits=(q.hits||0)+1;}catch(_){}return h0.apply(this,arguments);};}}catch(_){}/* 영웅이 맞은 횟수(무적이어도 판정은 들어온다) */
  return {hero:best,enemies:all.map(e=>({k:e.__trk,id:e.id,name:e.name,ai:e.ai,boss:!!e.boss,mid:!!e.midboss,speed:e.speed,range:e.combatProfile?.attackShape?.range,target:T.includes(e)}))};};
 Q.start=(kind,ticks,maxMs,minTicks)=>{Q.kind=kind;Q.limit=ticks;Q.minTicks=minTicks>0?minTicks:ticks;Q.short=false;Q.n=0;Q.calls=0;Q.err=null;Q.reason='';Q.label='';Q.clip=null;Q.bs={cur:null,idx:0,left:0,rw:false,at:false,ca:false,mv:0,t0:time};auto=kind==='bossAuto';Q.startedAt=Date.now();Q.maxMs=maxMs||600000;Q.hold=false;Q.done=false;};
 Q.state=()=>({hold:Q.hold,done:Q.done,err:Q.err,reason:Q.reason,label:Q.label,clip:Q.clip,n:Q.n,short:Q.short,t:+time.toFixed(3)});
 Q.collect=()=>{const g=n=>{try{const i=window[n]?.inspect?.();return i?{rev:i.revision,stats:i.stats,err:i.lastError||null}:null;}catch(e){return {err:String(e)};}};
- return {keys:Q.keys,own:Q.own,rows:Q.rows,hero:Q.hero,strips:Object.keys(Q.strips),ticks:Q.n,short:Q.short,booted,fps:typeof fps==='number'?fps:null,cmd:Q.keys.length>0,errors:(typeof errors!=='undefined'&&Array.isArray(errors)?errors.slice(-2).map(x=>String(x&&x.message||x).slice(0,160)):[]),
+ return {keys:Q.keys,own:Q.own,rows:Q.rows,hero:Q.hero,hits:Q.hits||0,strips:Object.keys(Q.strips),ticks:Q.n,short:Q.short,booted,fps:typeof fps==='number'?fps:null,cmd:Q.keys.length>0,errors:(typeof errors!=='undefined'&&Array.isArray(errors)?errors.slice(-2).map(x=>String(x&&x.message||x).slice(0,160)):[]),
   insp:{r425:g('__STORYWORLD_COMBAT_FLOW_R425__'),r620:g('__STORYWORLD_BOSS_MOTION_R620__')}};};
 // 그림 합치기(증거용): 찍은 화면 위에 적이 걸은 길을 덧그리거나, 연속 장면을 한 줄로 붙인다.
 const load=b64=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>no(Error('image'));im.src='data:image/png;base64,'+b64;});
 const COL=['#ff5e5e','#ffd24a','#5ee0ff','#8dff6a','#ff8ae8','#ffa64a','#b79bff','#ffffff','#4affc3','#ff4ab0','#c8ff4a','#4a9bff'];
 Q.trails=async(b64,title)=>{const im=await load(b64),S=2,c=document.createElement('canvas');c.width=im.width*S;c.height=im.height*S;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(im,0,0,c.width,c.height);g.fillStyle='rgba(0,0,0,.35)';g.fillRect(0,0,c.width,c.height);
  const cv=document.getElementById('game'),r=cv.getBoundingClientRect(),sx=r.width/W*S,sy=r.height/H*S,ox=r.left*S,oy=r.top*S;const by=new Map();for(let i=0;i<Q.rows.length;i+=12){let a=by.get(Q.rows[i]);if(!a)by.set(Q.rows[i],a=[]);a.push(Q.rows[i+2],Q.rows[i+3]);}
- g.lineJoin='round';g.lineCap='round';let n=0;for(const [k,a] of by){const col=COL[n++%COL.length];g.strokeStyle=col;g.lineWidth=2;g.beginPath();for(let i=0;i<a.length;i+=2){const q=project(a[i],a[i+1]),x=q.x*sx+ox,y=q.y*sy+oy;if(i)g.lineTo(x,y);else g.moveTo(x,y);}g.stroke();
+ /* 한 틱에 0.2칸 넘게 뛴 곳은 걸음이 아니라 순간 이동(공격 직전 X자 자리 잡기 등, 예전부터 있던 연출) → 흰 점선으로 따로 그린다 */
+ g.lineJoin='round';g.lineCap='round';let n=0;for(const [k,a] of by){const col=COL[n++%COL.length],P=[];for(let i=0;i<a.length;i+=2){const q=project(a[i],a[i+1]);P.push([q.x*sx+ox,q.y*sy+oy,i>0&&Math.hypot(a[i]-a[i-2],a[i+1]-a[i-1])>.2]);}
+  g.strokeStyle=col;g.lineWidth=2;g.setLineDash([]);g.beginPath();for(let i=0;i<P.length;i++){if(!i||P[i][2])g.moveTo(P[i][0],P[i][1]);else g.lineTo(P[i][0],P[i][1]);}g.stroke();
+  g.strokeStyle='rgba(255,255,255,.8)';g.lineWidth=1.5;g.setLineDash([3,5]);for(let i=1;i<P.length;i++){if(!P[i][2])continue;g.beginPath();g.moveTo(P[i-1][0],P[i-1][1]);g.lineTo(P[i][0],P[i][1]);g.stroke();}g.setLineDash([]);
   const q0=project(a[0],a[1]),q1=project(a[a.length-2],a[a.length-1]);g.fillStyle=col;g.beginPath();g.arc(q1.x*sx+ox,q1.y*sy+oy,5,0,7);g.fill();g.strokeStyle='#000';g.lineWidth=1;g.beginPath();g.arc(q0.x*sx+ox,q0.y*sy+oy,4,0,7);g.stroke();}
  const qh=project(player.x,player.y);g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.arc(qh.x*sx+ox,qh.y*sy+oy,9,0,7);g.stroke();
  g.font='bold 22px sans-serif';g.fillStyle='#000';g.fillRect(0,0,c.width,32);g.fillStyle='#fff';g.fillText(title,8,24);return c.toDataURL('image/jpeg',.82).split(',')[1];};
