@@ -31673,6 +31673,16 @@
       "sha256": "3f52b1b4a2f3b5208629079b52569a122f8d1265f78042783c683dd26f9f89f6"
     },
     {
+      "path": "assets/r1464/fx/s5-kang-emotion-surge-fx24.webp",
+      "bytes": 184048,
+      "sha256": "a4b67549a5579ce0179a6ed59f18c07d7df5c0b848d358580bf0f22a6ef0f387"
+    },
+    {
+      "path": "assets/r1464/fx/s6-cult-seal-cross-fx24.webp",
+      "bytes": 228656,
+      "sha256": "79ad03a462edb2403926561c7e22e9e3a7c0d3bb49095848fe61a4f5b2de98a5"
+    },
+    {
       "path": "assets/r1464/fx/s7-rival-vibro-fx24.webp",
       "bytes": 165998,
       "sha256": "fb2cac9dfabbb66038e6c09c6dd7bf62c2e20e4ca20b3b4629262145cc5effe1"
@@ -31706,6 +31716,16 @@
       "path": "assets/r1464/s4-black-loop/cast/atk_side6.webp",
       "bytes": 306052,
       "sha256": "371eb5aab214ba36b6f290c0987b4685111deb4f2a54dde8045dd089d1979c37"
+    },
+    {
+      "path": "assets/r1464/s5-kang-emotion-surge/cast/atk_side6.webp",
+      "bytes": 108004,
+      "sha256": "05b32f82db3046258dfca9ca73f6d624c6f2b23f8869b9e2ba803f8c245f478f"
+    },
+    {
+      "path": "assets/r1464/s6-cult-seal-cross/cast/atk_side6.webp",
+      "bytes": 389626,
+      "sha256": "99c29b0c2d888eba2823cc8203302c768bd9d6a57a765c16645d7746d7c8fd50"
     },
     {
       "path": "assets/r1464/s7-rival-vibro/cast/atk_side6.webp",
@@ -77394,8 +77414,8 @@
     },
     {
       "path": "samong-boss-dots-r1464-data.js",
-      "bytes": 6432,
-      "sha256": "793c29aac498bc3086336af4fd1b14987c1a4a5962129a3dd7a8ecc49b718b7f"
+      "bytes": 6970,
+      "sha256": "7a8f4b70ea598786ed64f9c7794c2329214bf764b2ee903ebb11a7dd8d99addf"
     },
     {
       "path": "samong-boss-own-r1464.js",
@@ -78248,8 +78268,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 15649,
-  "totalBytes": 2202046948,
+  "fileCount": 15653,
+  "totalBytes": 2202957820,
   "webHTMLSha256": "726a00ac8d768842f0088d391281d05c24396f7c0b1f08b50f08bed66991f5c9",
   "largest": [
     {

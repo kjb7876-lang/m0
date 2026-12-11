@@ -20,7 +20,7 @@ A94 = _mod('r1394apply', 'r1394-samong-apply.py')
 CELL, FOOT, CX = 512, 488, 256
 NEED = {'idle_side': 4, 'walk_side': 6, 'atk_side': 6, 'hit_side': 3, 'walk_up': 4, 'atk_up': 6, 'walk_down': 4, 'atk_down': 6}
 BODY = {'B1': ('b1-rival-superhuman', '상대 초인', False), 'B3': ('b3-seventh-trumpet', '일곱 번째 나팔', True), 'B4': ('b4-black-loop-boss', '검은 고리', True)}  # (폴더, 이름, 부유형)
-SKILL = {'S1': ('s1-black-root', '코어 아래의 검은 뿌리'), 'S2': ('s2-stitched-lady', '봉합부인'), 'S3': ('s3-patroller-steps', '순찰자'), 'S4': ('s4-black-loop', '검은 고리'), 'S7': ('s7-rival-vibro', '상대 초인'), 'S14': ('s14-first-trumpet', '첫 번째 나팔'), 'S17': ('s17-seventh-trumpet', '일곱 번째 나팔')}
+SKILL = {'S1': ('s1-black-root', '코어 아래의 검은 뿌리'), 'S2': ('s2-stitched-lady', '봉합부인'), 'S3': ('s3-patroller-steps', '순찰자'), 'S4': ('s4-black-loop', '검은 고리'), 'S7': ('s7-rival-vibro', '상대 초인'), 'S14': ('s14-first-trumpet', '첫 번째 나팔'), 'S17': ('s17-seventh-trumpet', '일곱 번째 나팔'), 'S5': ('s5-kang-emotion-surge', '강재헌'), 'S6': ('s6-cult-seal-cross', '교주의 인장')}
 ALPHA_K = 2.0
 FIX = {}  # (B번호, 시트) → 손질
 
@@ -96,7 +96,12 @@ def s3_cast(im):
         W, H = int(CELL * 1.06), int(CELL * 1.06); r = big.resize((W, H), Image.BICUBIC); cx = (bb[0] + bb[2]) / 2
         t = Image.new('RGBA', (CELL, CELL), (0, 0, 0, 0)); t.paste(r, (int(cx - cx * 1.06), int(bb[3] - bb[3] * 1.06))); big = t
     return _join([C[0], C[2], C[3], big, C[3], C[5]])
-FX_FIX = {'S3': s3_fx}; CAST_FIX = {}; FX_EXTRA = {'S3': {'scale': 1.5}}
+def s5_fx(im):
+    """감정 해일을 밝은 은보랏빛으로(밝기 ×1.5+보랏빛) — Dots 원본 회백색(정점 밝기 약 98)은 S-04 탑 회색 돌바닥에서 묻힘(헤드리스 12-11). 알파·모양은 그대로"""
+    r, g, b, a = im.split(); L = im.convert('L')
+    R_ = L.point(lambda v: min(255, int(40 + v * 1.45))); G_ = L.point(lambda v: min(255, int(30 + v * 1.4))); B_ = L.point(lambda v: min(255, int(62 + v * 1.5)))
+    return Image.merge('RGBA', (R_, G_, B_, a))
+FX_FIX = {'S3': s3_fx, 'S5': s5_fx}; CAST_FIX = {}; FX_EXTRA = {'S3': {'scale': 1.5}}
 # QA 재심사(12-10 13:0xZ): S3 시전 6칸은 열쇠를 드는 칸이 없어 걷기로 읽힘(8.60) → 시전 자세는 빼고 R380 기본 몸 유지, Dots 새 시전 칸 재요청
 CAST_FACING = {'S3': 'left'}  # S3 r2 는 왼쪽(오른손 열쇠를 앞으로) 보는 시트 — 나머지 시전 시트는 오른쪽
 CAST_OFF = set()  # S3 r2(12-10 14:16Z) 받음 — 예전 r1 은 열쇠 드는 칸이 없어 뺐었음
@@ -104,7 +109,7 @@ for _k, _n in NEED.items(): FIX[('B4', _k)] = b4_atk if _k.startswith('atk_') el
 
 # 제 R380 그림 보스는 frameFor 칸으로 시전 자세를 그린다 → 엔진이 visibleHeight 를 보스 키로 맞추므로, R380 시트의 (visibleHeight ÷ 실제 몸 키) 비율을
 #  시전 칸 몸 키에 곱해 같은 축척으로 그린다(검은 뿌리 R380 = vh 90 / 몸 약 50 — 비율 없이 두면 시전 자세가 두 배로 커짐, 헤드리스 12-10)
-R380_OF = {'코어 아래의 검은 뿌리': 'samong-p2-core-root-v1', '봉합부인': 'samong-hostess-boss-v1', '순찰자': 'samong-patroller-boss-v1'}
+R380_OF = {'코어 아래의 검은 뿌리': 'samong-p2-core-root-v1', '봉합부인': 'samong-hostess-boss-v1', '순찰자': 'samong-patroller-boss-v1', '강재헌': 'samong-s04-kang-jaeheon-v1'}
 def r380k(name):
     mid = R380_OF.get(name)
     if not mid: return 1.0
