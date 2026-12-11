@@ -1246,6 +1246,8 @@ jobs:
         run: node r96/qa/r1022/r1022-cpu-check.cjs
       - name: R1007 samong confront statement markers never overlap (4-marker zones M-1 Michaela, S-04 16th floor were unpassable) CPU check
         run: node r96/qa/r1007/stmt-spread-cpu-check.cjs
+      - name: R1479 samong Storyteller confront (RF-1, RG-3) floor hint says why HP stops at half, statements in order release the boss CPU check
+        run: node r96/qa/r1479/storyteller-confront-cpu-check.cjs
       - name: R1010 survival Michaela finale (4 knots in order, not killed) and shared story ending CPU check
         run: node r96/qa/r1010/r1010-cpu-check.cjs
       - name: R1015 clean UI (title = 2 main buttons + 2 mode cards + small links, co-op/notes folded; menu quick row + folded groups; PC settings folded; quiet header track/footer details) CPU check
