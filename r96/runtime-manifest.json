@@ -32158,6 +32158,11 @@
       "sha256": "a147f8236f8d4cbe13403ffb2d61eb90182835fafdfa94f0824005704977ad34"
     },
     {
+      "path": "assets/r1464/fx/s16-manuscript-ink-squall-fx24.webp",
+      "bytes": 313816,
+      "sha256": "e4939c8f6b063363977379c1ba64fdbd8b3fd41910081cb2d8c553b673e728f6"
+    },
+    {
       "path": "assets/r1464/fx/s17-seventh-trumpet-fx24.webp",
       "bytes": 157430,
       "sha256": "a0564f45bca72e393587869e050f133583e3af53275555fbf193d47b8d80619f"
@@ -32241,6 +32246,11 @@
       "path": "assets/r1464/s15-white-sniper-tracks/cast/atk_side6.webp",
       "bytes": 110996,
       "sha256": "527810b74413aa26262d250b13caa9ad356f22db4a201e2497407f0563cfb5be"
+    },
+    {
+      "path": "assets/r1464/s16-manuscript-ink-squall/cast/atk_side6.webp",
+      "bytes": 184448,
+      "sha256": "d03518746d72445b9c3d1cedcc0fec86acd54871375629ceb0084a74328735b0"
     },
     {
       "path": "assets/r1464/s17-seventh-trumpet/cast/atk_side6.webp",
@@ -78014,8 +78024,8 @@
     },
     {
       "path": "samong-boss-dots-r1464-data.js",
-      "bytes": 9357,
-      "sha256": "b662e1c60e36aaefdd1ee503f47f2b063eac1834a702718da8d88d7b7da3a61a"
+      "bytes": 9654,
+      "sha256": "f1d79e897a88385a555b0d4ac99d553d0b257c24f9a3b054f1368da8af63f4e5"
     },
     {
       "path": "samong-boss-own-r1464.js",
@@ -78873,8 +78883,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 15774,
-  "totalBytes": 2219760699,
+  "fileCount": 15776,
+  "totalBytes": 2220259260,
   "webHTMLSha256": "08b8b24f10c780996814cb0b17b8116ffa2c5a4c1d04b59062a2264f3b18749a",
   "largest": [
     {
