@@ -15057,7 +15057,25 @@
     "assets/r1463/ts06/skill_fx8.webp",
     "assets/r1463/ts06/walk_down4.webp",
     "assets/r1463/ts06/walk_side6.webp",
-    "assets/r1463/ts06/walk_up4.webp"
+    "assets/r1463/ts06/walk_up4.webp",
+    "assets/r1476/sfx/bowhit-1.ogg",
+    "assets/r1476/sfx/bowhit-2.ogg",
+    "assets/r1476/sfx/bowshoot-1.ogg",
+    "assets/r1476/sfx/bowshoot-2.ogg",
+    "assets/r1476/sfx/heavy-1.ogg",
+    "assets/r1476/sfx/heavy-2.ogg",
+    "assets/r1476/sfx/hit-1.ogg",
+    "assets/r1476/sfx/hit-2.ogg",
+    "assets/r1476/sfx/hit-3.ogg",
+    "assets/r1476/sfx/hitbig-1.ogg",
+    "assets/r1476/sfx/hitbig-2.ogg",
+    "assets/r1476/sfx/light-1.ogg",
+    "assets/r1476/sfx/light-2.ogg",
+    "assets/r1476/sfx/parry-1.ogg",
+    "assets/r1476/sfx/parry-2.ogg",
+    "assets/r1476/sfx/soul-1.ogg",
+    "assets/r1476/sfx/soul-2.ogg",
+    "hero-sfx-r1476.js"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -16132,5 +16150,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "3d4c5ca01dae23520254dcbcb142ce95676d2bd7011ff64cf837d175ac92a84b"
+  "runtimeManifestSHA256": "7777ab8c18e4d2f1cc496af52800757b60066748d97dc242d9a0a117a2934a5f"
 }
