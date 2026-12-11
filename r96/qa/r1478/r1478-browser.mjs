@@ -53,7 +53,11 @@ const runMode=async mode=>{const phone=mode==='phone';if(phone&&Date.now()-T0>DE
      if(tg.kind==='mobs'){const s=M.summarize(R,en=>!en.boss&&!en.mid);sm=sm?M.add(sm,s):s;hitsBy[mode]=(hitsBy[mode]||0)+(data.hits||0);const end=shots.find(s=>s.reason==='end');
       if(end){const jpg=await p.evaluate(([b,t])=>window.__R1478QA.trails(b,t),[end.b64,`${mode==='off'?'끔(고치기 전 동작)':phone?'켬(R1478) 휴대폰 가로':'켬(R1478)'} · ${zone} 몹 무리 · ${(data.ticks/60).toFixed(1)}초 동안 걸은 길 · 흰 점선=순간 이동`]).catch(e=>{console.log('trails err',String(e).slice(0,160));return null;});if(jpg)emit('trails-'+tag,jpg);}
       console.log('R1478 ROW',JSON.stringify({mode,zone,kind:'mobs',heroHits:data.hits,...M.per10(s)}));}
-     else if(tg.kind==='bossAuto'){const s=M.summarize(R,en=>en.target);sa=sa?M.add(sa,s):s;console.log('R1478 ROW',JSON.stringify({mode,zone,kind:'bossAuto',name:tg.name,...M.per10(s)}));}
+     else if(tg.kind==='bossAuto'){const s=M.summarize(R,en=>en.target);sa=sa?M.add(sa,s):s;console.log('R1478 ROW',JSON.stringify({mode,zone,kind:'bossAuto',name:tg.name,...M.per10(s)}));
+      /* 진단(브라우저에서만 보스 자동전투 칸이 켬에서 나빠 보이는 까닭): 표적 보스의 좌우·몸 그림이 바뀐 순간만 줄여 적는다. 게임 동작과 무관한 기록. */
+      try{const tk=(info.enemies||[]).find(q=>q.target)?.k,H=new Map();for(let i=0;i+2<data.hero.length;i+=3)H.set(data.hero[i],data.hero[i+1]);const ev=[];let pf=null,pk=null;
+       for(let i=0;i+11<data.rows.length;i+=12){const r=data.rows.slice(i,i+12);if(r[0]!==tk)continue;if(r[4]!==pf||r[5]!==pk){const key=r[5]>=0?String(data.keys[r[5]]).split('/').pop().slice(-34):'-';ev.push([r[1],r[4],key,r[6],data.own[r[7]]||'',H.has(r[1])?+(H.get(r[1])-r[2]).toFixed(2):null]);pf=r[4];pk=r[5];}}
+       console.log('R1478 DIAG',JSON.stringify({mode,zone,name:tg.name,changes:ev.length,r620:data.insp?.r620?.stats||null,ev:ev.slice(0,70)}));}catch(err){console.log('R1478 DIAG err',String(err).slice(0,160));}}
      else{const s=M.summarize(R,en=>en.target);sb=sb?M.add(sb,s):s;
       for(const kind of ['ranged','cast','melee','walk']){const fr=shots.filter(s=>s.reason==='strip:'+kind);if(!fr.length)continue;const jpg=await p.evaluate(([f,t])=>window.__R1478QA.strip(f,t),[fr,`${mode==='off'?'끔':'켬'} · ${zone} ${tg.name} · ${kind==='ranged'?'원거리 준비→발사':kind==='cast'?'시전 동작':kind==='melee'?'근접 공격':'걷기'}`]).catch(e=>{console.log('strip err',String(e).slice(0,160));return null;});if(jpg)emit('strip-'+kind+'-'+tag,jpg);}
       console.log('R1478 ROW',JSON.stringify({mode,zone,kind:'boss',name:tg.name,strips:data.strips,...M.per10(s)}));}
