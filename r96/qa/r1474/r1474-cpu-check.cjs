@@ -62,7 +62,7 @@ function load({ls={},scale=1}={}){
 {const L=load({ls:{'storyworld.r1474.tex':'0'}});const im=new Img(2048,2048),t=new L.Tex(im);L.draw(t,im,32,32);ok(t.image===im,'끄기 스위치면 그대로');ok(L.api.inspect().on===false,'inspect 에 꺼짐');}
 // ⑦ 빌드 연결
 const html=fs.readFileSync(RT+'index.html','utf8');
-ok(/<script src="\.\/draw-cache-r1397\.js"><\/script>\s*<script src="\.\/texture-density-r1474\.js"><\/script>/.test(html),'스크립트 태그(draw-cache-r1397 다음)');
+ok(/<script src="\.\/tower-3d-r1431\.js"><\/script>\s*<script src="\.\/texture-density-r1474\.js"><\/script>/.test(html),'스크립트 태그(tower-3d-r1431 다음 — R1431 의 "R1397 바로 뒤" 단언을 깨지 않음)');
 ok(/texture-density-r1474\.js/.test(fs.readFileSync(ROOT+'/scripts/verify-r96-public.py','utf8')),'공개 확인 목록');
 ok(fs.readFileSync(ROOT+'/.github/workflows/pages.yml','utf8').includes('node r96/qa/r1474/r1474-cpu-check.cjs'),'pages.yml CPU 검사 줄');
 const inputs=JSON.parse(fs.readFileSync(ROOT+'/r96/runtime-inputs.json','utf8'));ok(inputs.textPaths.includes(F),'sync-r99 목록');
