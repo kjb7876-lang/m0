@@ -87,12 +87,12 @@ function hload(saved){const win={},ctx={globalAlpha:1},seen=[],store={};if(saved
   document:{readyState:'complete',querySelector:()=>null,getElementById:()=>null},showSettings:undefined,addEventListener(){},setInterval(){},ctx};
  sb.StoryPhase1={ThreeRenderer:function(){}};sb.StoryPhase1.ThreeRenderer.prototype.render=function(){};
  sb.drawEffect=function(e){seen.push({type:e.type,a:ctx.globalAlpha});};vm.createContext(sb);vm.runInContext(HSRC,sb);return {A:win.__STORYWORLD_HIT_TRANSLUCENT_R1271__,sb,ctx,seen,store};}
-{const {A,sb,ctx,seen}=hload();ok('B default hit opacity .4 (was .6)',Math.abs(A.level()-.4)<1e-9,A.level());
- for(const t of ['burst','slash','e568HeroImpact','r912hit','heroHit','playerHitR43']){ctx.globalAlpha=1;sb.drawEffect({type:t,size:1});ok('B '+t+' drawn at ≤ .4',seen.at(-1).a<=.4+1e-9&&seen.at(-1).a>=.2,seen.at(-1).a);}
- ctx.globalAlpha=1;sb.drawEffect({type:'burst',size:2.4});ok('B big covering hit fx ≤ .3 but visible (≥ .2)',seen.at(-1).a<=.3+1e-9&&seen.at(-1).a>=.2,seen.at(-1).a);
+{const {A,sb,ctx,seen}=hload();ok('B default hit opacity .666 (R1475 user 12-11; was .4, .6)',Math.abs(A.level()-.666)<1e-9,A.level());
+ for(const t of ['burst','slash','e568HeroImpact','r912hit','heroHit','playerHitR43']){ctx.globalAlpha=1;sb.drawEffect({type:t,size:1});ok('B '+t+' drawn at ≤ .666 (R1475)',seen.at(-1).a<=.666+1e-9&&seen.at(-1).a>=.2,seen.at(-1).a);}
+ ctx.globalAlpha=1;sb.drawEffect({type:'burst',size:2.4});ok('B big covering hit fx ≤ .5 (R1475 .666×.75) but visible (≥ .2)',seen.at(-1).a<=.5+1e-9&&seen.at(-1).a>=.2,seen.at(-1).a);
  ctx.globalAlpha=1;sb.drawEffect({type:'damageText',size:1});ok('B regression: damage text untouched',seen.at(-1).a===1);}
-{const {A,store}=hload({level:.6});ok('B saved slider .6 (old default) → .4 once',Math.abs(A.level()-.4)<1e-9,A.level());ok('B migration remembered in storage',/1297/.test(store['storyworld.r1271.hitAlpha']||''),store);}
-{const s=JSON.stringify({level:.4,cut1297:true});const {A}=hload(JSON.parse(s));ok('B boundary: already-migrated value not cut again',Math.abs(A.level()-.4)<1e-9,A.level());}
+{const {A,store}=hload({level:.6});ok('B saved slider .6 (old default) → .4 once → .666 (R1475 old default .4 moves once)',Math.abs(A.level()-.666)<1e-9,A.level());ok('B migration remembered in storage',/1297/.test(store['storyworld.r1271.hitAlpha']||''),store);}
+{const s=JSON.stringify({level:.4,cut1297:true});const {A}=hload(JSON.parse(s));ok('B boundary: already-migrated value not cut again (R1475 then moves old default .4 → .666 once)',Math.abs(A.level()-.666)<1e-9,A.level());}
 {const {A}=hload({level:.25});ok('B boundary: low saved value floors at .2 (never vanishes)',A.level()>=.2-1e-9&&A.level()<=.25,A.level());}
 {const {A}=hload({on:false});const {sb,ctx,seen}=hload({on:false});ctx.globalAlpha=1;sb.drawEffect({type:'burst',size:1});ok('B off switch still restores old look',seen[0].a===1);}
 {const {A}=hload();A.set({level:.9});ok('B user can still raise it with the slider (.9 kept)',Math.abs(A.level()-.9)<1e-9,A.level());}

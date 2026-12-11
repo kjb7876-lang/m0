@@ -25,7 +25,7 @@ function load(pref,{boom=false}={}){const win={};const ctx={globalAlpha:1};const
  vm.createContext(sb);vm.runInContext(src,sb);return{A:win.__STORYWORLD_HIT_TRANSLUCENT_R1271__,sb,ctx,seen};}
 {const {sb,ctx,seen}=load(null);
  for(const t of HIT){ctx.globalAlpha=1;const r=sb.drawEffect({type:t,size:1});
-  const a=seen[seen.length-1].a;ok(r==='drawn','반환값 그대로 '+t);ok(a<=.65&&a>=.3,t+' 그릴 때 반투명(.3~.65)',a);ok(ctx.globalAlpha===1,t+' 그린 뒤 알파 복원');}
+  const a=seen[seen.length-1].a;ok(r==='drawn','반환값 그대로 '+t);ok(a<=.7&&a>=.3,t+' 그릴 때 반투명(.3~.7, R1475 기본 .666)',a);ok(ctx.globalAlpha===1,t+' 그린 뒤 알파 복원');}
  for(const t of KEEP){ctx.globalAlpha=1;sb.drawEffect({type:t,size:1});ok(seen[seen.length-1].a===1,t+' 는 그대로(스킬·텍스트·비적중)');}
  ctx.globalAlpha=.5;sb.drawEffect({type:'burst',size:1});ok(Math.abs(seen[seen.length-1].a-.5*seen[0].a)<1e-9||seen[seen.length-1].a<.5,'이미 낮은 알파에는 곱해서 더 낮춤(올리지 않음)',seen[seen.length-1].a);
  ctx.globalAlpha=1;sb.drawEffect({type:'burst',size:2.4});const big=seen[seen.length-1].a;ctx.globalAlpha=1;sb.drawEffect({type:'burst',size:.5});const small=seen[seen.length-1].a;
@@ -38,7 +38,7 @@ function load(pref,{boom=false}={}){const win={};const ctx={globalAlpha:1};const
  ctx.globalAlpha=1;sb.drawEffect({type:'burst'});ok(Number.isFinite(seen[1].a),'size 없는 효과도 안전');}
 {const {A}=load(null);ok(A&&typeof A.inspect==='function'&&A.inspect().stats,'inspect 노출');}
 {const {A,sb,ctx,seen}=load(null);
- ok(A.level()===.4,'기본 투명도(불투명도) .4(R1297 사용자 지시로 .6→.4)');
+ ok(A.level()===.666,'기본 불투명도 .666(R1475 사용자 지시 12-11, 예전 R1297 .4·.6)');
  A.set({level:.4});ctx.globalAlpha=1;sb.drawEffect({type:'burst',size:1});ok(Math.abs(seen[0].a-.4)<1e-9,'사용자 값 .4 가 그리기에 반영',seen[0].a);
  ctx.globalAlpha=1;sb.drawEffect({type:'burst',size:2.4});ok(Math.abs(seen[1].a-.3)<1e-9,'큰 이펙트는 값의 .75배(.3)',seen[1].a);
  A.set({level:5});ok(A.level()===1,'상한 1(예전 그대로 불투명)');A.set({level:-3});ok(A.level()>=.2,'하한 .2(이펙트가 사라지지 않음)',A.level());A.set({level:'abc'});ok(A.level()>=.2&&A.level()<=1,'잘못된 값 무시');
@@ -51,7 +51,7 @@ function load(pref,{boom=false}={}){const win={};const ctx={globalAlpha:1};const
  inp.value='45';inp.oninput();ok(A.level()===.45,'슬라이더가 값을 바꿈');}
 {const {A,sb,ctx,seen}=load(null);const first=sb.drawEffect;A.install();A.install();ok(sb.drawEffect===first,'install 을 다시 불러도 두 번 감싸지 않음');
  /* 뒤에 다른 모듈이 감싼 뒤 load 때 다시 install 해도 중복 안 됨 */
- const outer=sb.drawEffect;sb.drawEffect=function(e){return outer.call(this,e);};A.install();ctx.globalAlpha=1;sb.drawEffect({type:'burst',size:1});ok(Math.abs(seen[seen.length-1].a-.4)<1e-9,'다른 모듈이 감싼 뒤 install 해도 .4 한 번만',seen[seen.length-1].a);}
+ const outer=sb.drawEffect;sb.drawEffect=function(e){return outer.call(this,e);};A.install();ctx.globalAlpha=1;sb.drawEffect({type:'burst',size:1});ok(Math.abs(seen[seen.length-1].a-.666)<1e-9,'다른 모듈이 감싼 뒤 install 해도 .666 한 번만(R1475)',seen[seen.length-1].a);}
 /* 시전 소용돌이(R100 sig-aura·sig-gather, 모든 색) — Three 기록기 명령의 알파를 낮춤 */
 {const {A,sb}=load(null);sb.window.StoryPhase1=sb.StoryPhase1;A.install();
  const cmd=(p,a)=>({kind:'image',sourcePath:p,style:{globalAlpha:a}});
@@ -59,10 +59,10 @@ function load(pref,{boom=false}={}){const win={};const ctx={globalAlpha:1};const
  const r=new sb.StoryPhase1.ThreeRenderer().render(frame);
  ok(r==='rendered','render 반환값 그대로');
  const a=frame.commands.map(c=>c.style&&c.style.globalAlpha);
- ok(Math.abs(a[0]-.4)<1e-9&&Math.abs(a[1]-.32)<1e-9&&Math.abs(a[2]-.4)<1e-9,'sig-aura·sig-gather 모든 색 반투명(.4배)',a);
+ ok(Math.abs(a[0]-.666)<1e-9&&Math.abs(a[1]-.5328)<1e-9&&Math.abs(a[2]-.666)<1e-9,'sig-aura·sig-gather 모든 색 반투명(.666배, R1475)',a);
  ok(a[3]===1&&a[4]===1,'sig-hit·몹 그림은 그대로',a);
- ok(Math.abs(frame.commands[5].style.globalAlpha-.4)<1e-9,'style 없는 명령도 처리');
- new sb.StoryPhase1.ThreeRenderer().render(frame);ok(Math.abs(frame.commands[0].style.globalAlpha-.4)<1e-9,'같은 명령 배열을 다시 그려도 한 번만 곱함(엔진은 frame 재사용)',frame.commands[0].style.globalAlpha);
+ ok(Math.abs(frame.commands[5].style.globalAlpha-.666)<1e-9,'style 없는 명령도 처리');
+ new sb.StoryPhase1.ThreeRenderer().render(frame);ok(Math.abs(frame.commands[0].style.globalAlpha-.666)<1e-9,'같은 명령 배열을 다시 그려도 한 번만 곱함(엔진은 frame 재사용)',frame.commands[0].style.globalAlpha);
  A.set({level:.3});const f2={commands:[cmd('assets/r100/sig-aura-teal.webp',1)]};new sb.StoryPhase1.ThreeRenderer().render(f2);ok(Math.abs(f2.commands[0].style.globalAlpha-.3)<1e-9,'슬라이더 값 반영');
  A.set({on:false});const f3={commands:[cmd('assets/r100/sig-aura-teal.webp',1)]};new sb.StoryPhase1.ThreeRenderer().render(f3);ok(f3.commands[0].style.globalAlpha===1,'끄면 그대로');
  const f4={commands:null};ok(new sb.StoryPhase1.ThreeRenderer().render(f4)==='rendered','commands 없어도 안전');}
