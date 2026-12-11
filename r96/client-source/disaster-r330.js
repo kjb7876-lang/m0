@@ -22,7 +22,7 @@
 //  · 그림은 R106 칠한 조각 합성 = 임시. 정식 프레임 시트는 Dots SW-R1476 요청. 끄기: localStorage['storyworld.r1476.themes']='0'.
 (()=>{'use strict';
 if(window.__STORYWORLD_DISASTER_R330__)return;
-const REV='R330-disaster-6',KEY='storyworld.r330.disaster';
+const REV='R330-disaster-7',KEY='storyworld.r330.disaster';
 let on=true;try{on=localStorage.getItem(KEY)!=='0';}catch(_){}
 const stats={casts:0,byKind:{},hazards:0,draws:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.message||e).slice(0,200);};
 const T=()=>typeof time==='number'?time:0,TAU=Math.PI*2;
@@ -40,10 +40,10 @@ const P={blood:C([100,27,37],[209,40,53]),ink:C([11,13,14],[100,27,37]),ember:C(
  rot:C([82,64,45],[146,155,48]),mustard:C([82,64,45],[166,154,66]),frost:C([40,60,70],[188,200,205]),sick:C([30,60,58],[86,139,132]),
  rad:C([40,70,30],[160,210,70]),ashL:C([74,72,74],[176,172,170]),rotL:C([96,88,40],[206,198,92]),waterL:C([24,56,62],[150,206,196]),water:C([10,24,30],[86,139,132]),wisp:C([67,52,71],[188,169,159]),bruise:C([40,30,50],[84,64,94])};
 Object.assign(P,{muck:C([30,24,16],[112,96,50]),pus:C([60,66,30],[176,190,84]),daze:C([58,40,78],[176,146,198]),brass:C([82,64,45],[214,198,172]),volt:C([70,76,120],[214,222,255])});/* R1476 */
-const KINDS=['volcano','tornado','blizzard','poison','bomb','flood','wisp','nuke','quake','storm','bloodrain','eclipse','rockfall','filth','plague','confuse','mirage','dread','timeslip','overload','brand'];/* R1468: 새 재해 5종 · R1476: 테마 재해 8종 */
-const NAME={volcano:'화산',tornado:'회오리',blizzard:'눈보라',poison:'생화학 독안개',bomb:'폭탄 폭발',flood:'홍수',wisp:'도깨비불 행렬',nuke:'핵폭발 · 방사능 오염',quake:'지진 균열',storm:'번개 폭풍',bloodrain:'피의 비',eclipse:'일식',rockfall:'낙석',filth:'오물 역류',plague:'전염병',confuse:'혼란',mirage:'환각',dread:'심신불안',timeslip:'시간 역류',overload:'과전류 격자',brand:'추적 낙인'};
+const KINDS=['volcano','tornado','blizzard','poison','bomb','flood','wisp','nuke','quake','storm','bloodrain','eclipse','rockfall','meteor','filth','plague','confuse','mirage','dread','timeslip','overload','brand'];/* R1468: 새 재해 5종 · R1476: 테마 재해 8종 · R1476b: 유성우(예전 화산) + 새 화산 폭발 */
+const NAME={volcano:'화산 폭발',meteor:'유성우',tornado:'회오리',blizzard:'눈보라',poison:'생화학 독안개',bomb:'폭탄 폭발',flood:'홍수',wisp:'도깨비불 행렬',nuke:'핵폭발 · 방사능 오염',quake:'지진 균열',storm:'번개 폭풍',bloodrain:'피의 비',eclipse:'일식',rockfall:'낙석',filth:'오물 역류',plague:'전염병',confuse:'혼란',mirage:'환각',dread:'심신불안',timeslip:'시간 역류',overload:'과전류 격자',brand:'추적 낙인'};
 /* R1468: 보스마다 자기 재해 ↔ 짝 재해를 번갈아(같은 재해 연달아 없음). 보스별 표(R1465 disasterKinds)가 짝을 정하면 그것이 먼저 */
-const SECOND={volcano:'quake',tornado:'storm',blizzard:'rockfall',poison:'bloodrain',bomb:'rockfall',flood:'storm',wisp:'eclipse',nuke:'eclipse',quake:'volcano',storm:'tornado',bloodrain:'poison',eclipse:'wisp',rockfall:'bomb',filth:'plague',plague:'filth',confuse:'mirage',mirage:'dread',dread:'confuse',timeslip:'eclipse',overload:'storm',brand:'bloodrain'};
+const SECOND={volcano:'quake',tornado:'storm',blizzard:'rockfall',poison:'bloodrain',bomb:'rockfall',flood:'storm',wisp:'eclipse',nuke:'eclipse',quake:'volcano',storm:'tornado',bloodrain:'poison',eclipse:'wisp',rockfall:'bomb',meteor:'eclipse',filth:'plague',plague:'filth',confuse:'mirage',mirage:'dread',dread:'confuse',timeslip:'eclipse',overload:'storm',brand:'bloodrain'};
 let surge=true;try{surge=localStorage.getItem('storyworld.r1468.surge')!=='0';}catch(_){}
 const BYNAME=[[/화염|불꽃|불의|용암|지옥|발록|화로|재의|잿|태양/,'volcano'],[/바람|폭풍|하늘|천사|날개|깃털|까마귀/,'tornado'],[/얼음|눈의|서리|겨울|빙/,'blizzard'],
  [/독|역병|병동|약|부패|시체|환자|중독|수술|의사|간호/,'poison'],[/폭탄|화약|기계|군|무기|공장|전기|코어|관리자/,'bomb'],[/물|바다|익사|비의|홍수|늪|파도|해/,'flood'],
@@ -61,7 +61,7 @@ function kindOf(e){if(e.r330Kind)return e.r330Kind;/* R1346: 보스별 표의 �
 function easy(){try{const d=String(room?.difficultyR63||'');return/easy|이지|쉬움/i.test(d);}catch(_){return false;}}
 function dmgBase(e){const d=Number(e.damage)||20;return Math.max(4,d)*(easy()?.6:1)*(isBoss(e)?1:.7);}
 /* ---- R1476 재해 테마: 보스가 선 지역(R431 구역 테마와 같은 구역) → 보스 이름 → 자기 재해 종류 순으로 최대 2개. 테마 없는 보스·맘몬 지역(ep1b06·ep1b06b)은 예전 그대로 ---- */
-const THEMES={nature:{name:'천재지변',kinds:KINDS.slice(0,13)},ward:{name:'병동',kinds:['filth','plague']},mind:{name:'정신',kinds:['confuse','mirage','dread']},time:{name:'시간',kinds:['timeslip']},machine:{name:'기계',kinds:['overload']},cult:{name:'저주',kinds:['brand']}};
+const THEMES={nature:{name:'천재지변',kinds:KINDS.slice(0,14)},ward:{name:'병동',kinds:['filth','plague']},mind:{name:'정신',kinds:['confuse','mirage','dread']},time:{name:'시간',kinds:['timeslip']},machine:{name:'기계',kinds:['overload']},cult:{name:'저주',kinds:['brand']}};
 const THEME_OF={};for(const[th,v]of Object.entries(THEMES))for(const k of v.kinds)THEME_OF[k]=th;
 let themesOn=true;try{themesOn=localStorage.getItem('storyworld.r1476.themes')!=='0';}catch(_){}
 const TZONE={ep1a08:'ward',ep1a09:'ward',ep1b09:'machine',cult01:'cult',cult03:'cult',cult04:'cult'};for(let i=1;i<=6;i++)TZONE['u20'+i]='machine';for(let i=1;i<=10;i++)TZONE['kair'+(i<10?'0':'')+i]='time';
@@ -76,7 +76,7 @@ function themedOf(e){const own=kindOf(e),s2=secondOf(e),out=[];for(const th of t
 function hashOf(e){const s=String(e&&e.id||'');let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h;}
 const label=k=>{const th=THEME_OF[k];return(th&&th!=='nature'?THEMES[th].name+' 재해 · ':'재해 · ')+NAME[k];};
 let uidN=0;
-const BUMP={magma:2.2,bomb:2.6,nuke:3.6,quake:3,rockfall:2.4,storm:1.8,eclipse:3.4,flood:1.4,ice:1.2,filth:1.3,plague:1.2,confuse:1.6,mirage:1.4,dread:1.8,timeslip:1.5,overload:1.7,brand:2.4};
+const BUMP={magma:2.2,erupt:3.2,lava:1.4,bomb:2.6,nuke:3.6,quake:3,rockfall:2.4,storm:1.8,eclipse:3.4,flood:1.4,ice:1.2,filth:1.3,plague:1.2,confuse:1.6,mirage:1.4,dread:1.8,timeslip:1.5,overload:1.7,brand:2.4};
 function hz(e,x,y,radius,warning,life,damage,extra){if(surge&&damage>0&&BUMP[extra?.kind])later(T()+warning,()=>bump(BUMP[extra.kind]));try{if(typeof hazards==='undefined'||!Array.isArray(hazards))return null;
  const h={id:typeof uid!=='undefined'?++uid:'r330:'+(++uidN),type:'r330-'+(extra?.kind||'hit'),owner:e.id,x,y,radius,age:0,warning,life,asset:null,damage,lastHit:-99,r330:true,...(extra||{})};
  hazards.push(h);stats.hazards++;return h;}catch(err){fail(err);return null;}}
@@ -138,9 +138,22 @@ function tickStatus(){const t=T(),hs=heroes();for(const z of zones){if(t<z.start
   if(d.dmg&&t>=s.next){s.next=t+d.tickEvery;try{if(typeof hurt==='function')hurtAs(a,s.D*d.dmg,{type:'r330-status',status:k,r330:true,owner:s.owner||undefined,coopEventR62:'r330:'+k+':'+(++tickSerial)});/* 협동 R62 중복 방지 토큰을 틱마다 따로 — 같은 프레임 화상·중독·방사능이 하나로 묶이지 않게(Codex 리뷰) *//* 시전한 적을 붙여 난이도 배율(enemySource)이 적용되게 — Codex 리뷰 */}catch(err){fail(err);}}}}}
 function slowMul(a){const status=statusOf.get(a);if(!status)return 1;let m=1;for(const k of Object.keys(status))if(ST[k].slow)m=Math.min(m,ST[k].slow);return m;}
 const GO={
- volcano(e,t,D){for(let i=0;i<6;i++){const p=i===0?{x:TGT.x,y:TGT.y}:near(TGT.x,TGT.y,3.2),d=t+i*.38,w=.95;
+ /* R1476b(사용자 12-11 08:10Z "지금 화산폭발재해는 유성우재해로 명칭바꾸고 화산폭발재해를 새로 … 땅에서 마그마가 산처럼 솟아오르며 마그마를 내뿜는 방식"): 예전 화산(불덩이 6발)은 이름만 '유성우'로 바꿔 그대로 둔다 */
+ meteor(e,t,D){for(let i=0;i<6;i++){const p=i===0?{x:TGT.x,y:TGT.y}:near(TGT.x,TGT.y,3.2),d=t+i*.38,w=.95;
    const f=push({k:'meteor',x:p.x,y:p.y,t0:d,warn:w,R:.95,pal:P.ember,seed:rnd()*6});
    later(d,()=>{f.h=hz(e,p.x,p.y,.95,w,w+.3,D*.55,{kind:'magma'});});zone('blaze',p.x,p.y,.9,d+w,4.2,D,'burn');}},
+ /* 화산 폭발(새로): 영웅이 선 땅이 갈라지며 마그마 산이 1.5초 동안 솟는다(솟는 모습 자체가 예고 — 바닥 장판 없음) → 다 솟는 순간 밑동이 터지고,
+    분화구가 4.6초 동안 세 번 용암 덩이를 내뿜는다(덩이는 포물선으로 날아가 .95초 뒤 떨어지고, 떨어진 자리에 용암이 남아 탄다. 한 발은 그 순간 영웅 자리로) → 산 둘레에 용암이 흘러 고인다(화상) → 식으며 가라앉는다.
+    그림은 R106 칠한 조각 합성(임시) — 정식 프레임 시트는 Dots SW-R1476 요청에 함께 */
+ volcano(e,t,D){const tg=TGT,x=tg.x,y=tg.y,rise=1.5,act=4.6,R=1.3,RP=1.9;sheetImg(SHEETS.quake.path);sheetImg(SHEETS.rock.path);/* 산·덩이 그림 미리 부르기 */
+   const f=push({k:'volcano',x,y,t0:t,warn:rise,act,life:rise+act+1.3,R,RP,vol:[],pal:P.ember,seed:rnd()*6});
+   later(t,()=>{f.h=hz(e,x,y,R,rise,rise+.4,D*.7,{kind:'erupt'});});later(t+.2,()=>bump(1));later(t+.85,()=>bump(1.4));/* 솟는 동안 땅울림 */
+   zone(null,x,y,RP,t+rise,act+.6,D,'burn');
+   for(let v=0;v<3;v++)later(t+rise+.05+v*1.3,()=>{if(!fx.includes(f)||f.cut!=null)return;const now=f.t0+rise+.05+v*1.3/* 산 그림의 시계 기준(사몽 감속으로 밀리면 같이 밀린다) */,n=v?3:4,a0=rnd()*TAU;f.vol.push(now);if(v)bump(1.6);
+     for(let i=0;i<n;i++){let p=null;if(i===0&&tg&&tg.hp>0){const dx=tg.x-x,dy=tg.y-y,L=Math.hypot(dx,dy);if(L>R+.5){const m=Math.min(L,5.5)/L;p={x:x+dx*m,y:y+dy*m};}}
+      if(!p||!free(p.x,p.y)){const a=a0+i*TAU/n+(rnd()-.5)*.6,r=2.3+rnd()*2;p={x:x+Math.cos(a)*r,y:y+Math.sin(a)*r};if(!free(p.x,p.y))p=near(x,y,2.6);}
+      const lag=i*.14,d=now+lag,fl=.95,bx=p.x,by=p.y,g=push({k:'lavabomb',x:bx,y:by,sx:x,sy:y,t0:d,warn:fl,life:fl+2.8,R:.85,pal:P.ember,seed:rnd()*6});
+      g.h=hz(e,bx,by,.85,fl+lag,fl+lag+.3,D*.42,{kind:'lava'});zone(null,bx,by,.85,d+fl,2.6,D,'burn');}});},
  tornado(e,t,D){const f=push({k:'tornado',x:e.x,y:e.y,t0:t,warn:.6,life:5,R:1.15,pal:P.ash,seed:rnd()*6,owner:e});
    later(t,()=>{f.h=hz(e,f.x,f.y,1.15,.6,5,D*.22,{kind:'tornado'});});},
  blizzard(e,t,D){const cx=TGT.x,cy=TGT.y;push({k:'snowcloud',x:cx,y:cy,t0:t,life:3.6,R:3,pal:P.frost});
@@ -201,11 +214,14 @@ const GO={
 const queue=[];function later(at,fn){queue.push({at,fn,src:CUR});}
 /* R1468: 짝 재해 — 보스별 표가 먼저, 없으면 자기 종류의 짝 */
 function secondOf(e){try{const l=window.__STORYWORLD_BOSS_SKILL_MIX_R1465__?.disasterKinds?.(e);if(Array.isArray(l)&&GO[l[1]]&&l[1]!==kindOf(e))return l[1];}catch(_){}return SECOND[kindOf(e)]||null;}
-function pick(e){const k=kindOf(e);if(!surge)return k;const n=e.r1468N=(e.r1468N||0)+1;const s2=secondOf(e),sec=s2&&GO[s2]?s2:null,th=themedOf(e);
- if(!th.length)return n%2===0&&sec?sec:k;/* 테마 없는 보스: 예전 그대로 자기↔짝 */
+/* R1476b: 화산 폭발이 자기 재해인 보스(불 계열)는 짝이 둘 — 유성우(예전 화산)와 지진 균열을 번갈아. 보스별 표(R1465)가 짝을 따로 정했으면 그것만 */
+const SECOND_ALT={volcano:'meteor'};
+function secAt(e,i){const k=kindOf(e),s2=secondOf(e),alt=SECOND_ALT[k];if(alt&&GO[alt]&&s2===SECOND[k]&&i%2===0)return alt;return s2&&GO[s2]?s2:null;}
+function pick(e){const k=kindOf(e);if(!surge)return k;const n=e.r1468N=(e.r1468N||0)+1;const th=themedOf(e);
+ if(!th.length){const sec=n%2===0?secAt(e,n/2-1):null;return sec||k;}/* 테마 없는 보스: 예전 그대로 자기↔짝(화산 폭발 보스는 자기 → 유성우 → 자기 → 지진 균열) */
  if(n%2===0)return th[(n/2-1+hashOf(e))%th.length];/* R1476 테마 있는 보스: 자기 → 테마 → 짝 → 다음 테마 → 자기 … (같은 재해 연달아 없음) */
- return(n-1)/2%2===1&&sec?sec:k;}
-const LONG={nuke:5.5,eclipse:4.6,storm:4.6,bloodrain:5,quake:3.4,rockfall:3.6,filth:6,plague:5.5,confuse:3.6,mirage:3.4,dread:4.6,timeslip:4.4,overload:3.6,brand:5};
+ if((n-1)/2%2===1){const sec=secAt(e,(n-3)/4);if(sec)return sec;}return k;}
+const LONG={volcano:6.4,nuke:5.5,eclipse:4.6,storm:4.6,bloodrain:5,quake:3.4,rockfall:3.6,filth:6,plague:5.5,confuse:3.6,mirage:3.4,dread:4.6,timeslip:4.4,overload:3.6,brand:5};
 function cast(e,force){const k=force&&GO[force]?force:pick(e),t=T(),D=dmgBase(e);stats.casts++;stats.byKind[k]=(stats.byKind[k]||0)+1;
  CUR={e,room};TGT=aimFor(e);try{push({k:'sigil',e,t0:t,life:SIGIL+.35,kind:k,sc:isBoss(e)?1.3:1});
  try{GO[k](e,t+SIGIL,D);}catch(err){fail(err);}
@@ -219,7 +235,7 @@ const reduceMotion=()=>{try{return!!window.matchMedia?.('(prefers-reduced-motion
 function bump(v){if(!surge||reduceMotion())return;try{if(typeof shake==='number')shake=Math.max(shake,v);stats.bumps=(stats.bumps||0)+1;}catch(_){}}
 function omen(e,k,t0,t1){omens.push({e,k,t0,t1,peak:k==='eclipse'?.42:.3});if(omens.length>6)omens.shift();}
 function omenNow(){const t=T();let edge=0;for(let i=omens.length-1;i>=0;i--){const o=omens[i];if(t>o.t1+.8||o.e&&!(o.e.hp>0)&&t>o.t0+.3){omens.splice(i,1);continue;}if(t<o.t0)continue;const r=Math.max(0,Math.min(1,(t-o.t0)/.6,(o.t1+.8-t)/.8));edge=Math.max(edge,o.peak*r);}return{edge:+edge.toFixed(3),center:+(edge*.25).toFixed(3)};}
-const SKY={bloodrain:[70,6,12],eclipse:[6,4,14],storm:[18,14,30],volcano:[40,10,6],nuke:[40,10,6],filth:[26,22,8],plague:[10,24,18],confuse:[22,12,30],mirage:[26,14,28],dread:[50,6,10],timeslip:[20,18,12],overload:[8,14,24],brand:[36,6,10]};
+const SKY={bloodrain:[70,6,12],eclipse:[6,4,14],storm:[18,14,30],volcano:[52,14,4],meteor:[40,10,6],nuke:[40,10,6],filth:[26,22,8],plague:[10,24,18],confuse:[22,12,30],mirage:[26,14,28],dread:[50,6,10],timeslip:[20,18,12],overload:[8,14,24],brand:[36,6,10]};
 function skyBg(k){const c=(SKY[k]||[14,4,8]).join(','),s=a=>'rgba('+c+','+a+')';return'linear-gradient(180deg, '+s(1)+' 0%, '+s(.55)+' 30%, '+s(0)+' 62%), radial-gradient(ellipse at 50% 55%, '+s(.25)+' 0%, '+s(.25)+' 22%, '+s(1)+' 100%)';}
 let skyKind=null;
 function layer(){try{if(typeof document==='undefined'||!document?.createElement)return null;const host=document.getElementById?.('stage')||document.body;if(!host)return null;
@@ -249,8 +265,9 @@ function tickAll(dt){try{paintOmen();}catch(err){fail(err);}if(!live()){for(cons
   const tg=aimFor(e),d=Math.hypot(tg.x-e.x,tg.y-e.y);if(d>12){if(e.r330Next)e.r330Next=Math.max(e.r330Next,t+2);continue;}
   if(!e.r330Next){e.r330Next=t+5+rnd()*2;continue;}
   if(t>=e.r330Next&&!(e.attack&&e.attack.committed)){if(window.__STORYWORLD_BOSS_SKILL_MIX_R1465__?.commonOk?.('disaster',e,t)===false){e.r330Next=t+3;continue;}/* R1465: 고유 스킬 위주 — 공용 재해는 비율·간격을 채운 뒤에만 */e.r330Next=t+(isBoss(e)?13:18)+rnd()*2;cast(e);try{window.__STORYWORLD_BOSS_SKILL_MIX_R1465__?.note?.('common',e,'disaster',t);}catch(_){}}}
- // 회오리: 영웅을 쫓아가며 빨아들인다 / 홍수: 밀어낸다
- for(const f of fx){if(f.k==='tornado'&&t>=f.t0&&t-f.t0<f.life){const e=f.owner,tg=aimFor(f),dx=tg.x-f.x,dy=tg.y-f.y,L=Math.hypot(dx,dy)||1,sp=1.9*dt;
+ // 회오리: 영웅을 쫓아가며 빨아들인다 / 홍수: 밀어낸다 / 화산: 시전한 보스가 쓰러지면 그 자리에서 식어 가라앉는다
+ for(const f of fx){if(f.k==='volcano'&&f.cut==null&&f.src&&!(f.src.e&&f.src.e.hp>0)&&t>=f.t0&&t-f.t0<f.warn+f.act){f.cut=t-f.t0;f.life=Math.min(f.life,f.cut+1.3);}
+  if(f.k==='tornado'&&t>=f.t0&&t-f.t0<f.life){const e=f.owner,tg=aimFor(f),dx=tg.x-f.x,dy=tg.y-f.y,L=Math.hypot(dx,dy)||1,sp=1.9*dt;
    let nx=f.x+dx/L*Math.min(sp,L),ny=f.y+dy/L*Math.min(sp,L);try{if(typeof blocked==='function'&&blocked(nx,ny,.3,room)){nx=f.x;ny=f.y;}}catch(_){}f.x=nx;f.y=ny;if(f.h){f.h.x=nx;f.h.y=ny;/* R62 협동 판정이 캐시한 발자국(footprint154)도 새 자리로 — Codex 리뷰 */delete f.h.footprint154;}
    if(typeof moveActor==='function')for(const a of heroes()){if(!(a&&a.hp>0)||a.invincible>0)continue;const ax=a.x-f.x,ay=a.y-f.y,la=Math.hypot(ax,ay);if(la<2.4&&la>.25)try{moveActor(a,-ax/la*dt*1.1,-ay/la*dt*1.1);}catch(_){}}}}
  if(typeof hazards!=='undefined'&&Array.isArray(hazards)&&typeof moveActor==='function')for(const h of hazards){if(!(h.r330&&h.push&&h.age>=h.warning&&h.age<h.life))continue;for(const a of heroes())if(a&&a.hp>0&&Math.hypot(a.x-h.x,a.y-h.y)<h.radius&&!(a.invincible>0))try{moveActor(a,h.push.x*dt*2.2,h.push.y*dt*2.2);}catch(_){}}
@@ -260,12 +277,13 @@ function tickAll(dt){try{paintOmen();}catch(err){fail(err);}if(!live()){for(cons
 function ground(S,pal,q,w,a,ang){if(window.__STORYWORLD_BOSS_IDENTITY_R1346__?.groundSigil?.()===false)return;/* R1346: 바닥 육망성 예고 끔(바닥 예고 금지) */S.draw('rune',P.ink,q.x,q.y,w*2.05,w*2.05,{squash:.5,angle:ang,alpha:.55*a,blend:'source-over'});S.draw('rune',pal,q.x,q.y,w*2,w*2,{squash:.5,angle:ang,alpha:a});}
 function px(x,y){const a=project(x,y),b=project(x+1,y),c=project(x,y+1);return Math.max(Math.hypot(b.x-a.x,b.y-a.y),Math.hypot(c.x-a.x,c.y-a.y))*1.25;}/* 바닥 1칸의 화면 길이 */
 /* R1468c: Dots 정식 시트(SW-R1468-01~05, 12-11, 24칸 256², 피벗 128,200). 그림이 준비되면 시트 프레임, 아니면 위 임시 합성 */
+/* 화산이 빌려 쓰는 quake 시트의 칸별 바위 높이(12칸 = 1) — 불씨·연기·분화구 위치를 그림에 맞춘다 */const VOLH=[0,0,.01,.02,.11,.12,.19,.42,.47,.73,.76,.97,1,.62,.58,.53,.51,.35,.33,.28,.26,.22,0,0];
 const SHEETS={quake:{path:'assets/r1468/SW-R1468-01_quake24.webp',n:24},storm:{path:'assets/r1468/SW-R1468-02_storm24.webp',n:24},drop:{path:'assets/r1468/SW-R1468-03_bloodrain24.webp',n:24},
  cloud:{path:'assets/r1468/SW-R1468-03_bloodcloud12.webp',n:12},eclipse:{path:'assets/r1468/SW-R1468-04_eclipse24.webp',n:24},rock:{path:'assets/r1468/SW-R1468-05_rockfall24.webp',n:24}};
 const asked=new Map();
 function sheetImg(p){try{if(typeof readyImage!=='function')return null;const got=readyImage(p);if(got?.image)return got.image;const t=Date.now();if(t-(asked.get(p)||0)>1500){asked.set(p,t);if(typeof ensureImages==='function')Promise.resolve(ensureImages([p])).catch(()=>{});}}catch(err){fail(err);}return null;}
-function sheet(key,fr,x,y,size,alpha){const sh=SHEETS[key],im=sh&&sheetImg(sh.path);if(!im||typeof ctx==='undefined'||!ctx||typeof ctx.drawImage!=='function')return false;const f=Math.max(0,Math.min(sh.n-1,Math.floor(fr)));
- const was=ctx.globalAlpha;ctx.globalAlpha=Math.max(0,Math.min(1,alpha==null?1:alpha));try{ctx.drawImage(im,f*256,0,256,256,x-size/2,y-size*200/256,size,size);}catch(err){fail(err);return false;}finally{ctx.globalAlpha=was;}stats.sheets=(stats.sheets||0)+1;return true;}
+function sheet(key,fr,x,y,size,alpha,sizeY){const sh=SHEETS[key],im=sh&&sheetImg(sh.path);if(!im||typeof ctx==='undefined'||!ctx||typeof ctx.drawImage!=='function')return false;const f=Math.max(0,Math.min(sh.n-1,Math.floor(fr)));
+ const was=ctx.globalAlpha;ctx.globalAlpha=Math.max(0,Math.min(1,alpha==null?1:alpha));try{{const sy=sizeY||size;ctx.drawImage(im,f*256,0,256,256,x-size/2,y-sy*200/256,size,sy);}}catch(err){fail(err);return false;}finally{ctx.globalAlpha=was;}stats.sheets=(stats.sheets||0)+1;return true;}
 const hasSheet=k=>!!(SHEETS[k]&&sheetImg(SHEETS[k].path)&&typeof ctx!=='undefined'&&ctx&&typeof ctx.drawImage==='function');
 /* ---- R1476 테마 재해 그림(R106 칠한 조각 합성 임시본, Dots SW-R1476 시트 오면 교체). 예고는 바닥 장판 없이 '작게 피어오르는 것'으로 ---- */
 let mirSee=false;
@@ -345,6 +363,52 @@ function draw2(S,f,el,q,Rv,t,h){const w=(Rv||1)*px(f.x??0,f.y??0);switch(f.k){
    const z=v-wn;if(z<1){const u=Math.min(1,z/.3),o=1-z;S.draw('cross',P.ink,q.x,q.y-h*1.1,w*1.9,w*2.85,{alpha:.9*o,blend:'source-over'});S.draw('cross',P.blood,q.x,q.y-h*1.1,w*1.7,w*2.55,{alpha:.95*o});S.draw('flare',P.blood,q.x,q.y-h*.4,w*2.8*u,w*2.8*u,{alpha:.9*o});
     S.draw('ring',P.blood,q.x,q.y,w*2.4*(.4+.7*u),w*2.4*(.4+.7*u),{squash:.5,alpha:.8*o});S.draw('crack',P.ink,q.x,q.y,w*2.3,w*2.3,{squash:.5,angle:f.seed,alpha:.9*o,blend:'source-over'});S.draw('smoke',P.ink,q.x,q.y-h*(.4+.7*u),w*1.9*u,w*1.4*u,{alpha:.7*o,blend:'source-over'});
     for(let i=0;i<4;i++){const a2=f.seed+i*TAU/4;S.draw('spark',P.blood,q.x+Math.cos(a2)*w*1.3*u,q.y-h*.3+Math.sin(a2)*w*.65*u,h*.35,h*.08,{angle:a2,alpha:o});}}
+   break;}
+ case'volcano':{if(el>f.life)break;const rise=f.warn,end0=rise+f.act,end=f.cut!=null?Math.min(end0,f.cut):end0,early=f.cut!=null&&f.cut<rise,u0=Math.min(1,Math.min(el,end)/rise),u=1-(1-u0)*(1-u0),
+    sink=el>end?Math.max(0,1-(el-end)/Math.max(.2,f.life-end)):1,hot=el>end?sink*sink:1,g=u*(.25+.75*sink),bw=w*(.55+.45*u),fade=Math.min(1,(f.life-el)/.35),
+    /* R1476b: 산 몸통은 Dots 정식 시트(SW-R1468-01, 용암 갈라진 바위가 솟는 24칸)를 크게 세워 쓴다 — 0~12칸 솟음, 12칸 유지, 13칸~ 무너짐. 그림이 아직 없으면 아래 임시 합성 */
+    SH=hasSheet('quake'),sw=w*3.3,sh=Math.min(sw*1.5,Math.max(sw*1.15,h*3.5)),fe=Math.min(12,12.4*Math.pow(u0,.6)),fq=el<=end?fe:fe>=9?13+(1-sink)*10.9:fe*sink,Hc=SH?sh*.672*VOLH[Math.max(0,Math.min(23,Math.floor(fq)))]:h*2.2*g,
+    mx=q.x+(el<rise&&!early?Math.sin(el*47)*h*.03*(1.2-u0):0),by=q.y+bw*.16,cy=SH?by-sh*.56:by-Hc*.84,erupting=el>=rise&&el<end,fr=Math.floor(t*10),
+    ROCK=C([20,13,13],[72,44,38]),ROCKD=C([8,6,7],[40,25,24]),LAVA=C([120,24,20],[255,150,60]),CRUST=C([40,8,8],[150,34,24]),POOL=C([255,116,38],[255,190,110]);
+   /* 갈라진 땅: 그을린 자리 + 검은 균열 + 균열 속 용암빛(시트에는 땅 균열이 이미 그려져 있다) */S.draw('glow',P.ink,q.x,q.y,bw*3.4,bw*1.7,{alpha:(.35+.45*u)*fade,blend:'source-over'});if(!SH){S.draw('crack',P.ink,q.x,q.y,bw*3.6,bw*3.6,{squash:.5,angle:f.seed,alpha:(.4+.5*u)*fade,blend:'source-over'});S.draw('crack',LAVA,q.x,q.y,bw*3.1,bw*3.1,{squash:.5,angle:f.seed+.5,alpha:(.35+.4*u0)*hot});}else S.draw('glow',LAVA,q.x,q.y,bw*2.4,bw*1.2,{alpha:(.2+.3*u0)*hot});
+   if(el>=rise&&!early){/* 산 둘레에 흘러 고인 용암(화상 영역) — 검붉은 껍질 위로 밝은 용암이 비친다 */const pg=Math.min(1,(el-rise)/.9),pa=Math.max(0,Math.min(1,(Math.min(end0+.6,f.life)-el)/.8)),pw=f.RP*px(f.x,f.y)*(.5+.5*pg),fl=.85+.15*Math.sin(t*5+f.seed);
+    S.draw('glow',CRUST,q.x,q.y,pw*2.5,pw*1.25,{alpha:.9*pa,blend:'source-over'});S.draw('glow',LAVA,q.x,q.y,pw*2.1,pw*1.05,{alpha:.55*pa*fl});if(!SH)S.draw('crack',CRUST,q.x,q.y,pw*2.1,pw*2.1,{squash:.5,angle:f.seed*2,alpha:.6*pa});else S.draw('glow',LAVA,q.x,q.y+pw*.12,pw*1.5,pw*.6,{alpha:.6*pa*fl});
+    for(let i=0;i<7;i++){/* 산 둘레를 두르는 용암 띠 — 산에 가려도 둘레가 보인다 */const a2=f.seed*1.7+i*TAU/7,wob=.9+.1*Math.sin(t*3+i*1.9);S.draw('glow',CRUST,q.x+Math.cos(a2)*pw*.72,q.y+Math.sin(a2)*pw*.36,pw*1.3*wob,pw*.65*wob,{alpha:.8*pa,blend:'source-over'});/* 울퉁불퉁 끓는 용암 겉(연기 조각을 주황으로 물들여 눕힘) + 가운데 밝은 점 */S.draw('smoke',POOL,q.x+Math.cos(a2)*pw*.72,q.y+Math.sin(a2)*pw*.36,pw*1.25*wob,pw*1.25*wob,{squash:.5,angle:a2+t*.15,alpha:.85*pa});S.draw('glow',LAVA,q.x+Math.cos(a2)*pw*.72,q.y+Math.sin(a2)*pw*.36,pw*.6*wob,pw*.3*wob,{alpha:.45*pa*fl});}
+    for(let i=0;i<5;i++){const a2=f.seed+i*1.26,k2=(t*.8+i*.23)%1,r=pw*(.62+.3*((i*37)%5)/5),sz=h*.12*(1-k2*.5);S.draw('orb',LAVA,q.x+Math.cos(a2)*r,q.y+Math.sin(a2)*r*.5-h*.1*k2,sz,sz,{alpha:.9*pa*(1-k2)});}
+    for(let i=0;i<4;i++){const a2=f.seed*3+i*TAU/4+.5;S.draw('flame',P.ember,q.x+Math.cos(a2)*pw*.88,q.y+Math.sin(a2)*pw*.44,h*.34,h*.5*(.8+.3*Math.sin(t*9+i*2)),{alpha:.8*pa,frame:fr+i});}}
+   if(SH)sheet('quake',fq,mx,by,sw,fade,sh);else{/* 임시 합성 마그마 산: 넓은 밑동에서 두 봉우리로 — 뒤 어깨 둘 + 봉우리 둘(사이 골이 분화구) + 앞자락. 밑동 반지름 = 분화 판정 반지름 */S.draw('spike',ROCKD,mx-bw*.64,by-bw*.05,bw*1.5,Hc*.6,{alpha:fade,blend:'source-over'});S.draw('spike',ROCKD,mx+bw*.68,by-bw*.03,bw*1.4,Hc*.52,{alpha:fade,blend:'source-over'});
+   S.draw('spike',ROCKD,mx+bw*.2,by,bw*2.2,Hc*.95,{alpha:fade,blend:'source-over'});S.draw('spike',ROCK,mx-bw*.18,by,bw*2.3,Hc,{alpha:fade,blend:'source-over'});S.draw('spike',ROCK,mx+bw*.03,by+bw*.05,bw*2.6,Hc*.6,{alpha:fade,blend:'source-over'});}
+   {/* 분화구 불빛 + 산을 타고 흐르는 용암 줄기 넷(줄기를 따라 용암 방울이 흘러내린다) */const cx=SH?mx+sw*.047:mx+bw*.01,la=hot*(.55+.45*u0)*(.85+.15*Math.sin(t*6+f.seed)),flow=Math.min(1,.5+.5*Math.min(1,el/(rise+.8)));
+    S.draw('glow',P.ember,mx,by-Hc*.45,bw*2,Hc*1.05,{alpha:.3*la});if(!SH||fq>=9)S.draw('glow',LAVA,cx,SH?by-Hc*.9:cy,bw*.9,bw*.55,{alpha:(SH?.7:.95)*la});
+    if(SH){/* 시트 산: 봉우리에서 밑동으로 흘러내리는 용암 방울(줄기는 그림에 있다) */if(fq>=11&&el<=end+.3)for(let i=0;i<4;i++){const s2=i<2?-1:1,k=i%2,kk=(t*.45+i*.27+f.seed)%1,th=h*(.1-.02*k);S.draw('orb',LAVA,cx+s2*sw*(.02+(.13+.1*k)*kk),cy+sh*(.06+.5*kk)*(.9+.1*k),th,th*1.3,{alpha:.9*la*(1-kk*.4)});}}
+    else for(let i=0;i<4;i++){/* 꺾이며 흘러내리는 줄기(세 마디): 검붉은 가장자리 + 밝은 속 */const s=i<2?-1:1,k=i%2,th=h*(.12-.025*k)*(.9+.2*Math.sin(t*5+i*1.7)),
+      V=[{x:cx+s*bw*(.06+.05*k),y:cy+Hc*.03},{x:mx+s*bw*(.26+.14*k),y:by-Hc*(.6-.06*k)},{x:mx+s*bw*(.32+.26*k),y:by-Hc*(.36-.08*k)},{x:mx+s*bw*(.62+.4*k),y:by-bw*(.02-.08*k)}];
+     for(let n=0;n<3;n++){const kq=Math.min(1,flow*3-n);if(kq<=0)break;const a=V[n],b=V[n+1],e2={x:a.x+(b.x-a.x)*kq,y:a.y+(b.y-a.y)*kq};seg(S,'line',CRUST,a,e2,th*1.9,{alpha:.75*la,blend:'source-over'});seg(S,'line',LAVA,a,e2,th*(1-.12*n),{alpha:.95*la});}
+     if(el>=rise*.6){const kk=(t*.5+i*.27+f.seed)%1;if(kk<=flow){const n=Math.min(2,Math.floor(kk*3)),r=kk*3-n,a=V[n],b=V[n+1];S.draw('orb',LAVA,a.x+(b.x-a.x)*r,a.y+(b.y-a.y)*r,th*1.5,th*1.5,{alpha:.95*la});}}}
+    if(el<rise&&!early){/* 솟는 동안(예고): 튀어 오르는 돌덩이·치솟는 불씨·밑동 흙먼지 */for(let i=0;i<5;i++){const a2=f.seed+i*1.26,k2=(el*1.7+i*.21)%1,r=bw*(.95+.55*k2),sz=h*(.1+.05*((i*37)%5)/5);S.draw('orb',i%2?ROCK:ROCKD,q.x+Math.cos(a2)*r,q.y+Math.sin(a2)*r*.5-h*.85*Math.sin(k2*Math.PI)*(.5+.5*u0),sz,sz*.85,{angle:a2+el*5,alpha:.95*(1-k2*.4),blend:'source-over'});}
+     for(let i=0;i<4;i++){const k2=(el*2.1+i*.25)%1;S.draw('spark',LAVA,mx+Math.sin(f.seed+i*2.2)*bw*.7,by-Hc*(.3+.7*k2)-h*.3*k2,h*.22,h*.06,{angle:-Math.PI/2,alpha:.9*(1-k2)});}
+     S.draw('smoke',P.ashL,q.x-bw*1.05,q.y-h*.12,bw*1.1,bw*.6,{alpha:.5*u0,blend:'source-over'});S.draw('smoke',P.ashL,q.x+bw*1.1,q.y-h*.08,bw,bw*.55,{alpha:.45*u0,blend:'source-over'});}
+    else if(erupting){/* 분화: 용암 분수 + 불길 + 포물선으로 튀는 불씨·용암 방울 + 화산재 기둥. 덩이를 내뿜는 순간(f.vol)마다 크게 */const pulse=.8+.2*Math.sin(t*15+f.seed);let burst=0;for(const tv of f.vol){const dv=t-tv;if(dv>=0&&dv<.6)burst=Math.max(burst,1-dv/.6);}
+     for(let i=0;i<3;i++){const k2=(el*.32+i/3)%1;S.draw('smoke',P.ashL,cx+Math.sin(f.seed+i*2+k2*3)*bw*.3+bw*.45*k2,cy-h*(.9+1.6*k2),bw*(.8+1.1*k2),bw*(.7+.9*k2),{angle:f.seed+i+k2,alpha:.6*(1-k2),blend:'source-over'});}
+     /* 용암 분수: 봉우리를 감싸며 부채꼴로 솟는다 — 가운데 큰 불길 + 양옆으로 기운 불길 + 굵은 용암 줄기(조각의 불길은 폭의 절반만 차서 넉넉히 잡는다) */{const fy=cy+h*.3;S.draw('flame',P.ember,cx,fy,bw*2.6,h*(1.55+.6*burst)*pulse,{alpha:.95,frame:fr});
+      S.draw('flame',LAVA,cx-bw*.1,fy,bw*1.7,h*(1.05+.45*burst)*pulse,{angle:-.5,alpha:.9,frame:fr+1});S.draw('flame',LAVA,cx+bw*.1,fy,bw*1.7,h*(1.05+.45*burst)*pulse,{angle:.5,alpha:.9,frame:fr+3});
+      S.draw('pillar',LAVA,cx,fy,bw*1.1*(1+.35*burst),h*(1+.15*Math.sin(t*11)+.9*burst),{alpha:.85});S.draw('flame',LAVA,cx,fy,bw*1.6,h*(1.15+.55*burst)*pulse,{alpha:.95,frame:fr+2});S.draw('glow',LAVA,cx,cy-h*.25,bw*(1.6+.9*burst),bw*(1.25+.8*burst),{alpha:.5+.4*burst});}
+     for(let i=0;i<8;i++){const k2=(el*.95+i*.125)%1,vx=Math.cos(f.seed+i*2.4)*bw*1.5;S.draw('spark',LAVA,cx+vx*k2,cy-h*(2.3*k2-2.9*k2*k2),h*.3,h*.075,{angle:Math.atan2(-h*(2.3-5.8*k2),vx),alpha:.95*(1-k2*.7)});}
+     for(let i=0;i<4;i++){const k2=(el*.8+i*.25+.1)%1,vx=Math.cos(f.seed*2+i*1.9)*bw*1.2;S.draw('orb',LAVA,cx+vx*k2,cy-h*(1.9*k2-2.5*k2*k2),h*.14,h*.14,{alpha:.95*(1-k2*.5)});}}
+    else if(el>end){/* 식는다: 김·재만 오른다 */for(let i=0;i<3;i++){const k2=((el-end)*.7+i/3)%1;S.draw('smoke',P.ashL,mx+Math.sin(f.seed+i*2.1)*bw*.5,by-Hc*.6-h*.8*k2,bw*(.7+.6*k2),bw*(.6+.5*k2),{alpha:.5*(1-k2)*fade,blend:'source-over'});}}}
+   break;}
+ case'lavabomb':{if(el>f.life)break;const LAVA=C([120,24,20],[255,150,60]),ROCKD=C([7,6,7],[46,30,30]),CRUST=C([40,8,8],[150,34,24]),fr=Math.floor(t*10+f.seed);
+   if(el<f.warn){const u=el/f.warn,a=project(f.sx,f.sy),y0=a.y-h*2.3,arc=h*2.1,pos=k=>({x:a.x+(q.x-a.x)*k,y:y0+(q.y-y0)*k-arc*4*k*(1-k)}),p=pos(u),p0=pos(Math.max(0,u-.05)),ang=Math.atan2(p.y-p0.y,p.x-p0.x)-Math.PI/2;
+    /* 떨어질 자리(예고): 그림자가 짙어지고 열기가 작게 피어오른다 — 바닥 장판 없음 */S.draw('glow',P.ink,q.x,q.y,w*(.5+1.6*u),w*(.25+.8*u),{alpha:.3+.5*u,blend:'source-over'});S.draw('glow',P.ember,q.x,q.y,w*(.4+1.2*u),w*(.2+.6*u),{alpha:.25+.45*u});S.draw('flame',P.ember,q.x,q.y,w*(.25+.35*u),h*(.2+.45*u),{alpha:.5+.4*u,frame:fr});
+    /* 분화구에서 포물선으로 날아오는 용암 덩이: 연기 꼬리 + 불꼬리 + 식은 겉껍질 속 붉은 속 */S.draw('smoke',ROCKD,p0.x,p0.y,h*.5,h*.5,{angle:f.seed+el*3,alpha:.5,blend:'source-over'});S.draw('flame',P.ember,p.x,p.y,h*.46,h*.85,{angle:ang,alpha:.95,frame:fr});
+    S.draw('glow',P.ember,p.x,p.y,h*.95,h*.95,{alpha:.55});if(hasSheet('rock')){/* 정식 낙석 시트의 바위를 달군다(바위 중심 = 칸의 128,83) */const sz=h*1.45;sheet('rock',3,p.x,p.y+sz*117/256,sz,1);S.draw('glow',LAVA,p.x,p.y,h*.6,h*.6,{alpha:.75});S.draw('orb',LAVA,p.x-h*.03,p.y+h*.04,h*.2,h*.2,{alpha:.9});break;}
+    /* 어두운 겉껍질 위에 붉은 속 */S.draw('orb',ROCKD,p.x,p.y,h*.46,h*.44,{angle:f.seed+el*6,alpha:.95,blend:'source-over'});S.draw('orb',LAVA,p.x,p.y,h*.32,h*.32,{alpha:1});break;}
+   const v=el-f.warn,aa=Math.min(1,(f.life-el)/.6);/* 떨어진 자리에 남아 타는 용암 */
+   S.draw('glow',CRUST,q.x,q.y,w*2.3,w*1.15,{alpha:.85*aa,blend:'source-over'});S.draw('glow',LAVA,q.x,q.y,w*1.9,w*.95,{alpha:.62*aa*(.85+.15*Math.sin(t*6+f.seed))});S.draw('crack',CRUST,q.x,q.y,w*1.9,w*1.9,{squash:.5,angle:f.seed,alpha:.6*aa});S.draw('orb',LAVA,q.x+Math.cos(f.seed)*w*.3,q.y+Math.sin(f.seed)*w*.15-h*.08*((t*.9+f.seed)%1),h*.11,h*.11,{alpha:.9*aa*(1-(t*.9+f.seed)%1)});
+   for(let i=0;i<3;i++){const a2=f.seed+i*2.1;S.draw('flame',P.ember,q.x+Math.cos(a2)*w*.45,q.y+Math.sin(a2)*w*.22,w*.62,h*(.55+.25*((i*13)%3)/3)*(.8+.3*Math.sin(t*9+i*2.1)),{alpha:.88*aa,frame:fr+i});}
+   if(v<.6){const u2=Math.min(1,v/.22),o=1-v/.6,k2=v/.6;/* 떨어져 터짐: 용암이 튄다(흰 별빛 없음) */S.draw('glow',LAVA,q.x,q.y-h*.25,w*2.7*u2,w*2*u2,{alpha:.95*o});S.draw('smoke',ROCKD,q.x,q.y-h*(.35+.7*u2),w*1.7*u2,w*1.3*u2,{alpha:.6*o,blend:'source-over'});
+    for(let i=0;i<6;i++){const a2=f.seed+i*1.05,r2=w*1.5*k2;S.draw('orb',LAVA,q.x+Math.cos(a2)*r2,q.y+Math.sin(a2)*r2*.45-h*1.1*Math.sin(k2*Math.PI)*(.5+.5*((i*37)%5)/5),h*.12,h*.12,{alpha:.95*o});}}
+   else S.draw('spark',LAVA,q.x+Math.sin(f.seed+t)*w*.3,q.y-h*(.3+((el*1.3)%1)*.7),h*.18,h*.05,{angle:-Math.PI/2,alpha:.75*aa});
    break;}
  case'brandlet':{const from=project(f.fx0,f.fy0);if(el<f.warn){const u=el/f.warn,by=q.y-h*1.5+(h*1.2)*u*u;/* 굳은 낙인에서 사슬이 뻗어 와 작은 낙인이 떨어진다 */for(let i=0;i<5;i++){const k0=i/5*Math.min(1,u*2),k1=(i+.7)/5*Math.min(1,u*2);seg(S,'line',i%2?P.ink:P.blood,{x:from.x+(q.x-from.x)*k0,y:from.y+(q.y-from.y)*k0},{x:from.x+(q.x-from.x)*k1,y:from.y+(q.y-from.y)*k1},h*.08,{alpha:.9,blend:i%2?'source-over':'lighter'});}
     S.draw('glow',P.ink,q.x,q.y,w*(.7+.8*u),w*(.35+.4*u),{alpha:.45+.3*u,blend:'source-over'});S.draw('glow',P.blood,q.x,by,h*.9,h*.9,{alpha:.4+.4*u});S.draw('runecross',P.ink,q.x,by,h*.62,h*.62,{alpha:.95,blend:'source-over'});S.draw('runecross',P.blood,q.x,by,h*.56,h*.56,{alpha:.95});break;}
@@ -452,10 +516,10 @@ function drawAll(){const S0=SPR();if(!S0||typeof project!=='function')return;try
   else if(k==='wet')S.draw('orb',P.waterL,q.x+Math.sin(t*3)*h*.15,q.y-h*(.9-((t*1.5)%1)*.8),h*.06,h*.09,{alpha:.8*a});
   else stFx(S,k,q,h,t,a);/* R1476 */}}}}
 // 이 재해 그림(fx)과 이어지지 않은 위험지대(협동 손님이 스냅숏으로 받은 것 등): 예고는 바닥 핏빛 육망성, 터지는 동안은 종류별 빛.
-const ZPAL={burn:P.ember,chill:P.frost,wet:P.waterL,poison:P.rot,rad:P.rad,bleed:P.blood,filth:P.muck,plague:P.pus,slip:P.brass};const BARE={magma:P.ember,ice:P.frost,poison:P.rot,bomb:P.ember,flood:P.waterL,wisp:P.wisp,nuke:P.ember,radiation:P.rad,tornado:P.ashL,quake:P.ember,storm:P.bruise,rockfall:P.ashL,eclipse:P.bruise,bloodrain:P.blood,filth:P.rot,plague:P.pus,confuse:P.daze,mirage:P.daze,dread:P.blood,timeslip:P.brass,overload:P.volt,brand:P.blood};
+const ZPAL={burn:P.ember,chill:P.frost,wet:P.waterL,poison:P.rot,rad:P.rad,bleed:P.blood,filth:P.muck,plague:P.pus,slip:P.brass};const BARE={magma:P.ember,erupt:P.ember,lava:P.ember,ice:P.frost,poison:P.rot,bomb:P.ember,flood:P.waterL,wisp:P.wisp,nuke:P.ember,radiation:P.rad,tornado:P.ashL,quake:P.ember,storm:P.bruise,rockfall:P.ashL,eclipse:P.bruise,bloodrain:P.blood,filth:P.rot,plague:P.pus,confuse:P.daze,mirage:P.daze,dread:P.blood,timeslip:P.brass,overload:P.volt,brand:P.blood};
 function drawBare(h){const S0=SPR();if(!S0||typeof project!=='function')return;const q=project(h.x,h.y),w=(h.radius||1)*px(h.x,h.y),kind=String(h.kind||h.type||'').replace(/^r330-/,''),pal=BARE[kind]||P.blood;stats.bare=(stats.bare||0)+1;
  if(h.r330Zone){if(h.age<h.warning)return;const zp=ZPAL[h.st]||P.blood,v=Math.max(0,Math.min(1,(h.age-h.warning)/Math.max(.2,h.life-h.warning))),fl=.85+.15*Math.sin((h.age||0)*7);S0.draw('glow',zp,q.x,q.y,w*2.3,w*1.15,{alpha:.5*(1-v*.7)*fl,overHero:false});S0.draw('smoke',zp,q.x,q.y-w*.2,w*1.6,w*1.1,{alpha:.35*(1-v),overHero:false});return;}
- if(h.age<h.warning){const u=Math.max(0,Math.min(1,h.age/Math.max(.01,h.warning)));if(THEME_OF[kind]&&THEME_OF[kind]!=='nature'){/* R1476: 테마 재해는 바닥 장판 대신 피어오르는 기운으로 예고(협동 손님 화면) */S0.draw('glow',P.ink,q.x,q.y,w*(.6+1.2*u),w*(.3+.6*u),{alpha:.35+.4*u,blend:'source-over',overHero:true});S0.draw('smoke',pal,q.x,q.y-w*.5*u,w*(.5+.6*u),w*(.5+.6*u),{alpha:.35+.45*u,overHero:true});S0.draw('orb',pal,q.x,q.y-w*(.3+.9*((h.age*1.4)%1)),w*.16,w*.16,{alpha:.8,overHero:true});}ground({draw:(n,F,x,y,ww,hh,o={})=>S0.draw(n,F,x,y,ww,hh,{overHero:true,...o})},P.blood,q,w,.45+.55*u,(h.age||0)*.6);}
+ if(h.age<h.warning){const u=Math.max(0,Math.min(1,h.age/Math.max(.01,h.warning)));if(THEME_OF[kind]&&THEME_OF[kind]!=='nature'||kind==='erupt'||kind==='lava'){/* R1476: 테마 재해(와 R1476b 화산 폭발)는 바닥 장판 대신 피어오르는 기운으로 예고(협동 손님 화면) */S0.draw('glow',P.ink,q.x,q.y,w*(.6+1.2*u),w*(.3+.6*u),{alpha:.35+.4*u,blend:'source-over',overHero:true});S0.draw('smoke',pal,q.x,q.y-w*.5*u,w*(.5+.6*u),w*(.5+.6*u),{alpha:.35+.45*u,overHero:true});S0.draw('orb',pal,q.x,q.y-w*(.3+.9*((h.age*1.4)%1)),w*.16,w*.16,{alpha:.8,overHero:true});}ground({draw:(n,F,x,y,ww,hh,o={})=>S0.draw(n,F,x,y,ww,hh,{overHero:true,...o})},P.blood,q,w,.45+.55*u,(h.age||0)*.6);}
  else{const v=Math.max(0,Math.min(1,(h.age-h.warning)/Math.max(.2,h.life-h.warning)));S0.draw('glow',pal,q.x,q.y,w*2.2,w*1.1,{alpha:.55*(1-v),overHero:true});S0.draw('ring',pal,q.x,q.y,w*2,w,{alpha:.6*(1-v),overHero:true});}}
 function install(){
  if(typeof moveActor==='function'){const base=moveActor;moveActor=function(a,dx,dy,...r){if(on&&a){const who=a===player?actorNow():a,m=slowMul(who);if(m<1){dx*=m;dy*=m;}if(a===player){const b=bend(who,dx,dy);dx=b[0];dy=b[1];}/* R1476: 혼란(호스트가 굴리는 동료)·심신불안 */}return base.apply(this,[a,dx,dy,...r]);};}
@@ -484,6 +548,6 @@ window.__STORYWORLD_DISASTER_R330__=Object.freeze({clearStatus,clockHook,revisio
 
  cast:(e,k)=>{if(k&&GO[k]){cast(e,k);return;}cast(e);},secondOf:e=>secondOf(e),omen:()=>omenNow(),surge:v=>{if(v!==undefined){surge=v!==false;try{localStorage.setItem('storyworld.r1468.surge',surge?'1':'0');}catch(_){}}return surge;},
  status:()=>Object.fromEntries(Object.entries(statusOf.get(player)||{}).map(([k,v])=>[k,{name:ST[k].name,left:+Math.max(0,v.until-T()).toFixed(2)}])),
- lights:()=>{const t=T();return fx.filter(f=>f.k==='blaze'&&t>=f.t0&&t-f.t0<f.life||f.k==='meteor'&&t-f.t0>f.warn&&t-f.t0<f.warn+1.5||f.k==='bomb'&&t-f.t0>f.warn&&t-f.t0<f.warn+.8).map(f=>({x:f.x,y:f.y,r:3,fire:true}));},
+ lights:()=>{const t=T();return fx.filter(f=>f.k==='blaze'&&t>=f.t0&&t-f.t0<f.life||f.k==='meteor'&&t-f.t0>f.warn&&t-f.t0<f.warn+1.5||f.k==='bomb'&&t-f.t0>f.warn&&t-f.t0<f.warn+.8||f.k==='volcano'&&t-f.t0>f.warn*.4&&t-f.t0<f.life-.6||f.k==='lavabomb'&&t-f.t0>f.warn&&t-f.t0<f.life).map(f=>({x:f.x,y:f.y,r:3,fire:true}));},
  inspect:()=>({revision:REV,on,installed,stats:{...stats,byKind:{...stats.byKind}},fx:fx.length,fxBy:fx.reduce((m,f)=>(m[f.k]=(m[f.k]||0)+1,m),{}),queued:queue.length,zones:zones.length,status:Object.keys(statusOf.get(player)||{}),themes:themesOn,guest:guest(),lastError})});
 })();

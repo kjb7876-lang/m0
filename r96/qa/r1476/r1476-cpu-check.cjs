@@ -25,8 +25,8 @@ function boot(o={}){
   __STORYWORLD_FX_SPRITES_R106__:{on:()=>true,draw:(nm,F,x,y,w,h,op={})=>{const m=String(env.__sc||'').match(/^r330:hazard:([^:]+):(.*)$/);draws.push({nm,x,y,w,h,alpha:op.alpha,blend:op.blend,squash:op.squash,sc:m?m[1]:String(env.__sc||''),t0:m?+m[2]:null,t:env.__t?.(),frame:env.__frame});}}};
  if(o.noGround)window.__STORYWORLD_BOSS_IDENTITY_R1346__={groundSigil:()=>false};
  const room={id:o.zone||'z',enemies:[],difficultyR63:'normal'};
- const ctxObj={scope:(a,f)=>{const was=env.__sc;env.__sc=a.id;try{f();}finally{env.__sc=was;}},globalAlpha:1,filter:'none',drawImage(){}};
- Object.assign(env,{window,document,localStorage:{getItem:k=>k in store?store[k]:null,setItem:(k,v)=>{store[k]=String(v);}},hazards,effects,player,room,started:true,ctx:ctxObj,
+ const ctxObj={scope:(a,f)=>{const was=env.__sc;env.__sc=a.id;try{f();}finally{env.__sc=was;}},globalAlpha:1,filter:'none',drawImage(im,...r){/* o.images: 정식 시트 그리기도 순서대로 적는다(nm '@sheet', 칸 = r[0]/256) */if(o.images){const m=String(env.__sc||'').match(/^r330:hazard:([^:]+):(.*)$/);draws.push({nm:'@sheet',path:im&&im.path,cell:Math.round(r[0]/256),sx:r[0],x:r[4],y:r[5],w:r[6],h:r[7],alpha:this.globalAlpha,sc:m?m[1]:String(env.__sc||''),t0:m?+m[2]:null,t:env.__t?.(),frame:env.__frame});}}};
+ Object.assign(env,{readyImage:o.images?(p=>({image:{path:p,width:6144,height:256}})):undefined,window,document,localStorage:{getItem:k=>k in store?store[k]:null,setItem:(k,v)=>{store[k]=String(v);}},hazards,effects,player,room,started:true,ctx:ctxObj,
   project:(x,y)=>({x:x*32,y:y*16}),actorHeight:()=>60,toast:t=>toasts.push(t),blocked:(x,y)=>!!(o.wall&&o.wall(x,y)),uid:0,
   moveActor:(a,dx,dy)=>{const who=a===player&&env.cur?env.cur:a;who.x+=dx;who.y+=dy;(env.__moves=env.__moves||[]).push({who,dx,dy});},
   hurt:(d,s)=>{const p=env.cur||player;if(p.invincible>0)return'invulnerable';const dmg=p.guard?d*.4:d;p.hp-=dmg;(env.__hurts=env.__hurts||[]).push({s,dmg,who:p});p.invincible=.3;return'hit';}});
@@ -48,12 +48,12 @@ function castRun(kind,secs=9,opt={}){const b=boot(opt.boot||{noGround:true});con
  for(let t=10;t<=10+secs+1e-9;t+=DT){if(opt.hold!==false){b.player.x=5;b.player.y=5;}if(opt.step)opt.step(b,t,e);b.g.setT(t);b.g.tick();for(const h of b.hazards)if(!seen.has(h)){seen.add(h);all.push({h,type:h.type,x:h.x,y:h.y,radius:h.radius,warning:h.warning,life:h.life,damage:h.damage,zone:!!h.r330Zone,afflict:h.afflict,born:+t.toFixed(2),px:b.player.x,py:b.player.y});}
   b.env.__frame=++frame;const d0=b.draws.length;b.g.drawFx();maxFrame=Math.max(maxFrame,b.draws.length-d0);const om=b.D.omen?.();if(om)maxDim=Math.max(maxDim,om.edge||0);maxShake=Math.max(maxShake,b.g.shake());}
  return {b,e,all,dmg:all.filter(h=>!h.zone),zones:all.filter(h=>h.zone),maxDim,maxShake,maxFrame,banner:b.els.filter(x=>/재해/.test(x.textContent||'')).map(x=>x.textContent),ins:b.D.inspect()};}
-// ① 종류 21가지 + 한국어 이름 + 테마 표
-{const {D}=boot();ok(D.KINDS.length===21&&NEW.every(k=>D.KINDS.includes(k)),'재해 종류 13→21',D.KINDS);ok(NEW.every(k=>/[가-힣]/.test(D.NAME[k]||'')),'새 재해 한국어 이름',NEW.map(k=>D.NAME[k]));
- ok(D.revision==='R330-disaster-6','개정 번호 올림',D.revision);
- const T=D.THEMES;ok(T&&['ward','mind','time','machine','cult'].every(k=>T[k]&&T[k].kinds.length>=1&&/[가-힣]/.test(T[k].name))&&T.nature.kinds.length===13,'테마 6개(천재지변 13종 + 병동·정신·시간·기계·저주)',T&&Object.fromEntries(Object.entries(T).map(([k,v])=>[k,v.kinds.length])));
+// ① 종류 22가지(R1476b: 유성우 추가) + 한국어 이름 + 테마 표
+{const {D}=boot();ok(D.KINDS.length===22&&NEW.every(k=>D.KINDS.includes(k))&&D.KINDS.includes('meteor'),'재해 종류 13→22(테마 8종 + 유성우)',D.KINDS);ok(NEW.every(k=>/[가-힣]/.test(D.NAME[k]||'')),'새 재해 한국어 이름',NEW.map(k=>D.NAME[k]));
+ ok(D.revision==='R330-disaster-7','개정 번호 올림',D.revision);
+ const T=D.THEMES;ok(T&&['ward','mind','time','machine','cult'].every(k=>T[k]&&T[k].kinds.length>=1&&/[가-힣]/.test(T[k].name))&&T.nature.kinds.length===14,'테마 6개(천재지변 14종 + 병동·정신·시간·기계·저주)',T&&Object.fromEntries(Object.entries(T).map(([k,v])=>[k,v.kinds.length])));
  ok(ASKED.every(k=>['ward','mind'].some(th=>T[th].kinds.includes(k))),'사용자가 말한 다섯(오물·전염병·혼란·환각·심신불안)이 모두 재해로 들어감');
- ok(new Set(Object.values(T).flatMap(v=>v.kinds)).size===21,'모든 재해가 테마 하나에만 속함');
+ ok(new Set(Object.values(T).flatMap(v=>v.kinds)).size===22&&Object.values(T).flatMap(v=>v.kinds).length===22,'모든 재해가 테마 하나에만 속함');
  const r431=['감염 번짐','전기 방전','저주 낙인','시간 균열'];ok(NEW.every(k=>!r431.includes(D.NAME[k])),'R431 구역 테마 스킬과 이름이 겹치지 않음');}
 // ② 새 종류마다: 시전 → 예고 있는 피해 위험지대, 오류 0, R106 칠한 그림만, 예고 동안 바닥 장판(육망성·고리) 없이 피어오르는 그림
 const FXK={filth:['geyser'],plague:['pustule'],confuse:['vertigo'],mirage:['phantom'],dread:['pulse'],timeslip:['stasis','echo'],overload:['arcline'],brand:['brand','brandlet']};
@@ -68,7 +68,7 @@ for(const k of NEW){const r=castRun(k);const dmg=r.dmg;
  const nm=r.b.draws.map(d=>d.nm);ok(nm.length>20&&nm.every(x=>SPRN.has(x)),k+': R106 칠한 그림만 씀(코드 도형 아님)',[...new Set(nm)].filter(x=>!SPRN.has(x)));
  ok(r.b.draws.every(d=>[d.x,d.y,d.w,d.h].every(Number.isFinite)&&(d.alpha===undefined||Number.isFinite(d.alpha))),k+': 그리기 좌표·크기·투명도에 NaN 없음');
  ok(r.maxDim>=.2&&r.maxDim<=.35,k+': 하늘 어둠 0.2~0.35(배경 규칙)',r.maxDim);ok(r.banner.length>=1&&r.banner.every(x=>/재해/.test(x)),k+': 큰 재해 글자 뜸',r.banner);frameMax[k]=r.maxFrame;}
-{const base={};for(const k of['bloodrain','storm','rockfall','quake','volcano'])base[k]=castRun(k).maxFrame;const cap=Math.max(...Object.values(base));console.log('한 화면 최대 조각 수 — 기존:',JSON.stringify(base),'새:',JSON.stringify(frameMax));
+{const base={};for(const k of['bloodrain','storm','rockfall','quake','meteor'])base[k]=castRun(k).maxFrame;/* meteor = 예전 '화산 폭발' 그대로(R1476b 에서 이름만 유성우로) */const cap=Math.max(...Object.values(base));globalThis.__cap=cap;console.log('한 화면 최대 조각 수 — 기존:',JSON.stringify(base),'새:',JSON.stringify(frameMax));
  ok(Object.values(frameMax).every(v=>v<=Math.max(cap*1.25,200)),'새 재해의 한 화면 조각 수가 기존 가장 무거운 재해의 1.25배 이내',{cap,frameMax});}
 {const r=castRun('confuse',5,{boot:{noGround:true,reduce:true}});ok(r.maxShake===0,'움직임 줄이기 설정이면 흔들림 없음',r.maxShake);}
 // ③ 상태이상은 실제로 맞았을 때만 — 피하거나, 공명 방어·무적이면 안 붙는다
@@ -207,4 +207,93 @@ function rotate(o,boss,secs=150){const b=boot(o);const e=BOSS(boss.id,boss.name,
 {const b=boot({zone:'last303',noGround:true});const e=BOSS('l303-boss','불면귀',{r330Next:0,r330Kind:'wisp'});b.room.enemies.push(e);let mfx=0,mq=0,mh=0;for(let t=0;t<=300;t+=DT){b.player.x=5+Math.sin(t*.7)*2;b.player.y=5+Math.cos(t*.5)*2;b.player.hp=1e6;b.g.setT(t);b.g.tick();if((t*20|0)%3===0)b.g.drawFx();const i=b.D.inspect();mfx=Math.max(mfx,i.fx);mq=Math.max(mq,i.queued);mh=Math.max(mh,b.hazards.length);}
  const i=b.D.inspect();ok(i.stats.errors===0,'5분 모의: 오류 0',i.lastError);ok(mfx<=41&&mq<=80&&mh<=80,'5분 모의: 그림 ≤41 · 대기 ≤80 · 위험지대 ≤80',{mfx,mq,mh});ok(b.draws.every(d=>SPRN.has(d.nm)&&[d.x,d.y,d.w,d.h].every(Number.isFinite)),'5분 모의: 그림 모두 R106 조각·NaN 없음');
  e.hp=0;for(let t=300;t<=312;t+=DT){b.g.setT(t);b.g.tick();}const j=b.D.inspect();ok(j.queued===0&&b.hazards.filter(h=>h.damage>0).length===0,'보스가 쓰러지면 남은 대기·피해 위험지대가 정리됨',j);}
+// ⑲ R1476b — 사용자 12-11 08:10Z "지금 화산폭발재해는 유성우재해로 명칭바꾸고 화산폭발재해를 새로 생성하는데 땅에서 마그마가 산처럼솟아오르며 마그마를 내뿜는 방식으로"
+//   유성우(meteor) = 예전 화산 폭발 그대로(불덩이 6개가 하늘에서 떨어짐). 화산 폭발(volcano) = 새로: 영웅 자리 땅에서 마그마 산이 1.5초 솟고 → 분화구가 용암 덩이를 세 번(4+3+3) 내뿜고 → 둘레에 용암이 고인다.
+{const b=boot();ok(b.D.NAME.volcano==='화산 폭발'&&b.D.NAME.meteor==='유성우','이름: volcano=화산 폭발, meteor=유성우',[b.D.NAME.volcano,b.D.NAME.meteor]);
+ ok(b.D.THEMES.nature.kinds.includes('meteor')&&b.D.THEMES.nature.kinds.includes('volcano'),'유성우·화산 폭발 둘 다 천재지변 테마');
+ ok(/\bmeteor\(e,t,D\)\{for\(let i=0;i<6;i\+\+\)/.test(src)&&/\bvolcano\(e,t,D\)\{const tg=TGT/.test(src),'코드: 예전 화산 몸통은 meteor 로, volcano 는 새 몸통');}
+const BYT=(arr,t)=>arr.filter(h=>h.type===t);let magmaDmg=0;
+{const r=castRun('meteor',9);const m=BYT(r.dmg,'r330-magma');ok(m.length===6&&m.every(h=>Math.abs(h.warning-.95)<1e-9&&Math.abs(h.radius-.95)<1e-9),'유성우: 예전 화산 그대로 — 불덩이 6개, 예고 0.95초, 반경 0.95',m.map(h=>[h.warning,h.radius]));magmaDmg=m[0]?m[0].damage:0;
+ ok(Math.hypot(m[0].x-5,m[0].y-5)<.01&&m.slice(1).every(h=>Math.hypot(h.x-5,h.y-5)<=3.2001),'유성우: 첫 불덩이는 영웅 자리, 나머지는 3.2칸 안',m.map(h=>[+h.x.toFixed(2),+h.y.toFixed(2)]));
+ ok(BYT(r.zones,'r330-zone-burn').length===6,'유성우: 떨어진 자리 6곳에 불길(화상)이 남음',r.zones.length);ok(r.dmg.every(h=>h.type==='r330-magma'),'유성우: 새 화산의 위험지대(분화·용암 덩이)는 섞이지 않음',[...new Set(r.dmg.map(h=>h.type))]);
+ const ds=r.b.draws.filter(d=>d.sc==='meteor');ok(ds.length>=100&&!r.b.draws.some(d=>d.sc==='volcano'||d.sc==='lavabomb'),'유성우: 예전 그림(떨어지는 불덩이) 그대로, 산 그림 없음',ds.length);
+ ok(r.banner.some(x=>/유성우/.test(x))&&!r.banner.some(x=>/화산/.test(x)),'유성우: 큰 글자·알림에 "유성우"',r.banner);ok(r.b.toasts.some(x=>/유성우/.test(x)),'유성우: 알림 글자',r.b.toasts);ok(r.ins.stats.errors===0,'유성우: 오류 0',r.ins.lastError);}
+{const r=castRun('volcano',10);const er=BYT(r.dmg,'r330-erupt'),lv=BYT(r.dmg,'r330-lava');
+ ok(er.length===1&&Math.hypot(er[0].x-5,er[0].y-5)<.01&&Math.abs(er[0].radius-1.3)<1e-9,'화산 폭발: 영웅이 선 자리 땅에서 솟는다(분화 1곳, 반경 1.3)',er.map(h=>[h.x,h.y,h.radius]));
+ ok(er[0].warning>=1.5-1e-9&&er[0].born>=10.95&&er[0].born<=11.1,'화산 폭발: 산이 솟는 1.5초가 그대로 예고(시전 1초 뒤 솟기 시작)',er.map(h=>[h.born,h.warning]));
+ ok(Math.abs(er[0].damage/magmaDmg-.7/.55)<1e-6,'화산 폭발: 분화 피해 = 기준 ×0.7(유성우 한 발은 ×0.55)',[er[0].damage,magmaDmg]);
+ ok(lv.length===10&&lv.every(h=>Math.abs(h.radius-.85)<1e-9&&h.warning>=.95-1e-9&&Math.abs(h.damage/magmaDmg-.42/.55)<1e-6),'화산 폭발: 용암 덩이 10개(반경 0.85, 예고 0.95초 이상, 피해 ×0.42)',lv.map(h=>[h.radius,+h.warning.toFixed(2)]));
+ const vt=[...new Set(lv.map(h=>h.born))].sort((a,c)=>a-c);ok(vt.length===3&&vt.map(t=>lv.filter(h=>h.born===t).length).join()==='4,3,3','화산 폭발: 세 번에 나눠 내뿜음(4+3+3)',vt.map(t=>[t,lv.filter(h=>h.born===t).length]));
+ ok(vt[0]>=er[0].born+1.5&&Math.abs(vt[1]-vt[0]-1.3)<.11&&Math.abs(vt[2]-vt[1]-1.3)<.11,'화산 폭발: 산이 다 솟은 뒤부터 1.3초 간격으로 내뿜음',vt);
+ ok(lv.every(h=>{const d=Math.hypot(h.x-5,h.y-5);return d>=2.29&&d<=4.31;}),'화산 폭발: 용암 덩이는 산 둘레 2.3~4.3칸에 떨어짐(산 위에 겹쳐 떨어지지 않음)',lv.map(h=>+Math.hypot(h.x-5,h.y-5).toFixed(2)));
+ const zb=BYT(r.zones,'r330-zone-burn');ok(zb.length===11&&zb.filter(h=>Math.abs(h.radius-1.9)<1e-9&&Math.hypot(h.x-5,h.y-5)<.01).length===1&&zb.filter(h=>Math.abs(h.radius-.85)<1e-9).length===10,'화산 폭발: 산 둘레 용암 웅덩이(반경 1.9) 1 + 덩이 자리 10곳에 화상 영역',zb.map(h=>h.radius));
+ const hu=r.b.env.__hurts||[];ok(hu.some(x=>x.s.type==='r330-erupt')&&hu.some(x=>x.s.status==='burn'),'화산 폭발: 산이 솟는 자리에 그대로 서 있으면 분화 피해 + 화상',[...new Set(hu.map(x=>x.s.type+':'+(x.s.status||'')))]);
+ ok(r.ins.stats.errors===0,'화산 폭발: 시전·그리기 오류 0',r.ins.lastError);ok(r.banner.some(x=>/화산 폭발/.test(x)),'화산 폭발: 큰 재해 글자',r.banner);ok(r.maxDim>=.2&&r.maxDim<=.35,'화산 폭발: 하늘 어둠 0.2~0.35',r.maxDim);ok(r.maxShake>0,'화산 폭발: 솟을 때·내뿜을 때 땅울림',r.maxShake);
+ const dv=r.b.draws.filter(d=>d.sc==='volcano'),dl=r.b.draws.filter(d=>d.sc==='lavabomb'),all=dv.concat(dl),kinds=new Set(dv.map(d=>d.nm));
+ ok(['spike','line','pillar','flame','crack','smoke','spark','orb','glow'].every(k=>kinds.has(k)),'화산 폭발: 산(바위 뿔)·용암 줄기·용암 분수·불길·균열·재·불씨·용암 방울을 모두 그림',[...kinds]);
+ ok(all.length>200&&all.every(d=>SPRN.has(d.nm)&&d.nm!=='flare'&&d.nm!=='rune'&&d.nm!=='ring'),'화산 폭발: R106 칠한 그림만, 흰 별빛(flare)·바닥 장판(육망성·고리) 없음',[...new Set(all.map(d=>d.nm))]);
+ ok(r.b.draws.every(d=>[d.x,d.y,d.w,d.h].every(Number.isFinite)&&(d.alpha===undefined||Number.isFinite(d.alpha))),'화산 폭발: 그리기 좌표·크기·투명도에 NaN 없음');
+ const el=d=>d.t-d.t0,sp=dv.filter(d=>d.nm==='spike'),mh=(a,c)=>Math.max(0,...sp.filter(d=>el(d)>=a&&el(d)<c).map(d=>d.h));
+ ok(mh(0,.2)>0&&mh(0,.2)<mh(.4,.6)&&mh(.4,.6)<mh(.9,1.1)&&mh(.9,1.1)<mh(1.35,1.5),'화산 폭발: 산이 작게 시작해 점점 솟는다(예고가 곧 그 그림)',[mh(0,.2),mh(.4,.6),mh(.9,1.1),mh(1.35,1.5)].map(v=>+v.toFixed(1)));
+ ok(mh(0,.2)<=60*.9&&mh(2,5)>=60*2.1,'화산 폭발: 다 솟으면 영웅 키의 2배 이상(처음엔 영웅보다 낮다)',[mh(0,.2),mh(2,5)]);
+ const wd=dv.filter(d=>el(d)<1.48);ok(wd.length>=100&&new Set(wd.map(d=>d.nm)).size>=5&&!wd.some(d=>d.nm==='pillar'),'화산 폭발: 솟는 동안은 산·균열·돌·불씨·먼지만, 용암 분수는 다 솟은 뒤에',[...new Set(wd.map(d=>d.nm))]);
+ ok(dv.some(d=>d.nm==='pillar'&&el(d)>=1.5&&el(d)<6.1)&&!dv.some(d=>d.nm==='pillar'&&el(d)>=6.15),'화산 폭발: 분화 4.6초 동안 용암 분수, 끝나면 멈춤');
+ ok(Math.max(...dv.map(el))>=7.2&&Math.max(...dv.map(el))<=7.45&&mh(7,7.4)<mh(2,5)*.6,'화산 폭발: 분화가 끝나면 식으면서 가라앉아 7.4초에 사라짐',[Math.max(...dv.map(el)),mh(7,7.4)]);
+ const bw=dl.filter(d=>el(d)<.93);ok(bw.length>=100&&new Set(bw.map(d=>d.nm)).size>=3&&bw.some(d=>d.nm==='orb')&&bw.some(d=>d.nm==='flame'),'화산 폭발: 용암 덩이가 날아오는 동안 덩이·불꼬리·떨어질 자리 열기가 보임',[...new Set(bw.map(d=>d.nm))]);
+ ok(dl.some(d=>el(d)>1.2&&d.nm==='flame')&&dl.some(d=>el(d)>1.2&&d.nm==='crack'),'화산 폭발: 덩이가 떨어진 자리에 용암·불길이 남음');
+ const cap=globalThis.__cap||0;console.log('한 화면 최대 조각 수 — 화산 폭발:',r.maxFrame,'(기존 가장 무거운 재해',cap+')');ok(r.maxFrame<=Math.max(cap*1.25,200),'화산 폭발: 한 화면 조각 수가 기존 가장 무거운 재해의 1.25배(또는 200) 이내',{cap,frame:r.maxFrame});
+ const L=r.b.D.lights?.()||[];ok(true,'(lights 호출 가능)');}
+{/* lights(): 솟는 산·날아가는 덩이가 그림자 조명원으로 잡힌다 */const b=boot({noGround:true});const e=BOSS('b-l','시험 보스');b.room.enemies.push(e);b.g.setT(10);b.g.tick();b.D.cast(e,'volcano');let seenCone=false,seenBomb=false;for(let t=10;t<=17;t+=DT){b.player.x=5;b.player.y=5;b.g.setT(t);b.g.tick();const L=b.D.lights();if(L.some(l=>Math.hypot(l.x-5,l.y-5)<.01))seenCone=true;if(L.some(l=>Math.hypot(l.x-5,l.y-5)>2))seenBomb=true;}ok(seenCone&&seenBomb,'화산 폭발: 산과 용암 덩이가 조명원(lights)에 잡힘',{seenCone,seenBomb});}
+{/* 피하기: 산이 솟기 시작한 걸 보고 걸어 나가면(엔진 걸음) 분화·용암 덩이·화상 모두 안 맞는다 */
+ const away=castRun('volcano',10,{hold:false,step:(b,t)=>{if(t>=11.25)b.g.keys().add('ArrowRight');}});ok((away.b.env.__hurts||[]).length===0&&away.b.D.statusOf(away.b.player).length===0,'화산 폭발: 솟는 걸 보고(0.25초 뒤) 계속 걸어 나가면 피해도 화상도 없음',{hurts:(away.b.env.__hurts||[]).map(x=>x.s.type),x:away.b.player.x});
+ const lv=BYT(away.dmg,'r330-lava'),vt=[...new Set(lv.map(h=>h.born))].sort((a,c)=>a-c),aim=vt.map(t=>lv.filter(h=>h.born===t)[0]);
+ ok(aim.length===3&&aim.every(h=>Math.abs(h.y-5)<.01&&Math.abs(h.x-10.5)<.01),'화산 폭발: 멀리(5.5칸 넘게) 달아나면 겨냥 덩이는 5.5칸까지만 따라옴',aim.map(h=>[h.x,h.y]));}
+{/* 겨냥: 산 옆 4칸에 가만히 서 있으면 내뿜을 때마다 한 덩이가 그 자리로 날아온다(0.95초 예고) — 보고 비키면 안 맞는다 */
+ const st=castRun('volcano',10,{hold:false,step:(b,t)=>{if(t>=11.2){b.player.x=5;b.player.y=9;}}});const lv=BYT(st.dmg,'r330-lava'),on=lv.filter(h=>Math.hypot(h.x-5,h.y-9)<.01);
+ ok(lv.length===10&&on.length===3&&new Set(on.map(h=>h.born)).size===3,'화산 폭발: 산 옆에 서 있는 영웅에게 내뿜을 때마다 한 덩이씩 겨냥',on.map(h=>h.born));ok((st.b.env.__hurts||[]).filter(x=>x.s.type==='r330-lava').length>=1&&(st.b.env.__hurts||[]).some(x=>x.s.status==='burn'),'화산 폭발: 겨냥 덩이를 안 피하면 맞고, 떨어진 자리 용암에 화상까지(화상 직후 무적 0.3초 동안의 덩이는 엔진 규칙대로 빗나감)',[...new Set((st.b.env.__hurts||[]).map(x=>x.s.type))]);
+ const SPOT=[[5,10.3],[8.75,8.75],[10.3,5],[8.75,1.25]];/* 모두 산에서 5.3칸(겨냥은 닿고, 둘레에 흩어지는 덩이·용암은 닿지 않는 바깥). 덩이가 뜨고 0.3초 뒤 다음 자리로 비킨다 */
+ const dg=castRun('volcano',10,{hold:false,step:(b,t)=>{if(t<11.2)return;let k=0;for(let v=0;v<3;v++)if(t>=12.55+1.3*v+.3)k++;b.player.x=SPOT[k][0];b.player.y=SPOT[k][1];}});const lg=BYT(dg.dmg,'r330-lava');
+ ok(SPOT.slice(0,3).every(p=>lg.some(h=>Math.hypot(h.x-p[0],h.y-p[1])<.01))&&(dg.b.env.__hurts||[]).length===0,'화산 폭발: 겨냥 덩이가 뜨는 걸 보고 비키면 안 맞는다(세 번 모두)',{aimed:SPOT.slice(0,3).map(p=>lg.filter(h=>Math.hypot(h.x-p[0],h.y-p[1])<.01).length),hurts:(dg.b.env.__hurts||[]).map(x=>x.s.type)});}
+{/* 벽: 산 둘레가 막혀 있으면 덩이는 벽 속이 아니라 빈 자리에 떨어진다 */const w=castRun('volcano',10,{boot:{noGround:true,wall:(x,y)=>Math.hypot(x-5,y-5)>2.7}});const lv=BYT(w.dmg,'r330-lava');ok(lv.length===10&&lv.every(h=>Math.hypot(h.x-5,h.y-5)<=2.7),'화산 폭발: 벽으로 막힌 방에서는 용암 덩이가 벽 안쪽 빈 자리에만 떨어짐',lv.map(h=>+Math.hypot(h.x-5,h.y-5).toFixed(2)));ok(w.ins.stats.errors===0,'화산 폭발(좁은 방): 오류 0',w.ins.lastError);}
+{/* R1476b: 정식 바위 시트(SW-R1468-01)가 준비돼 있으면 산 몸통은 그 그림 — 0~12칸 솟음 → 12칸 유지 → 13칸~ 무너짐. 날아오는 덩이는 낙석 시트(SW-R1468-05)의 바위. 위 점검들은 그림이 아직 없을 때의 임시 합성 쪽 */
+ const r=castRun('volcano',9,{boot:{noGround:true,images:true}});const el=d=>d.t-d.t0,dv=r.b.draws.filter(d=>d.sc==='volcano'),dl=r.b.draws.filter(d=>d.sc==='lavabomb'),sh=dv.filter(d=>d.nm==='@sheet'),cellAt=(a,c)=>sh.filter(d=>el(d)>=a&&el(d)<c).map(d=>d.cell);
+ ok(sh.length>100&&sh.every(d=>/SW-R1468-01_quake24/.test(d.path)),'화산 폭발(정식 그림): 산 몸통을 용암 갈라진 바위 시트로 그림',sh.length);
+ ok(!dv.some(d=>d.nm==='spike'||d.nm==='line'),'화산 폭발(정식 그림): 임시 바위 뿔·줄기 조각은 안 씀');
+ const c0=cellAt(0,.1),c1=cellAt(.7,.8),c2=cellAt(1.4,1.5);ok(c0.length>0&&Math.max(...c0)<=3&&Math.min(...c1)>=7&&Math.max(...c1)<=10&&Math.min(...c2)>=11,'화산 폭발(정식 그림): 땅이 갈라지며 바위가 솟는 칸 순서(0→12)',[c0[0],c1[0],c2[0]]);
+ ok(cellAt(1.6,6).length>50&&cellAt(1.6,6).every(c=>c===12),'화산 폭발(정식 그림): 분화 동안 가장 높은 칸을 유지');
+ const c3=cellAt(6.2,7.4);ok(c3.length>0&&c3.every(c=>c>=13)&&c3[c3.length-1]>c3[0],'화산 폭발(정식 그림): 끝나면 무너지는 칸(13~)으로',[c3[0],c3[c3.length-1]]);
+ const big=sh.find(d=>el(d)>2);ok(big&&big.h*.672>=60*2.1&&big.h>=big.w&&big.h<=big.w*1.5+1e-6,'화산 폭발(정식 그림): 다 솟은 봉우리가 영웅 키의 2배 이상, 그림을 세로로 1.5배 넘게 늘이지 않음',big&&[+big.w.toFixed(1),+big.h.toFixed(1)]);
+ ok(dv.some(d=>d.nm==='pillar'&&el(d)>=1.5&&el(d)<6.1)&&!dv.some(d=>d.nm==='pillar'&&(el(d)<1.48||el(d)>=6.15)),'화산 폭발(정식 그림): 용암 분수는 다 솟은 뒤 분화 동안만');
+ const rk=dl.filter(d=>d.nm==='@sheet');ok(rk.length>50&&rk.every(d=>/SW-R1468-05_rockfall24/.test(d.path)&&d.cell===3&&el(d)<.96),'화산 폭발(정식 그림): 날아오는 용암 덩이는 낙석 시트의 바위(떨어진 뒤에는 용암)',rk.length);
+ ok(r.b.draws.every(d=>[d.x,d.y,d.w,d.h].every(Number.isFinite)&&(d.alpha===undefined||Number.isFinite(d.alpha)))&&r.ins.stats.errors===0,'화산 폭발(정식 그림): NaN 없음, 오류 0',r.ins.stats);
+ ok(dv.concat(dl).every(d=>d.nm!=='flare'&&d.nm!=='rune'&&d.nm!=='ring'),'화산 폭발(정식 그림): 흰 별빛·바닥 장판 없음');
+ ok(BYT(r.dmg,'r330-erupt').length===1&&BYT(r.dmg,'r330-lava').length===10&&BYT(r.zones,'r330-zone-burn').length===11,'화산 폭발(정식 그림): 판정은 그림과 무관하게 같음(분화 1 + 덩이 10 + 화상 11)');
+ console.log('한 화면 최대 조각 수 — 화산 폭발(정식 그림):',r.maxFrame);ok(r.maxFrame<=Math.max((globalThis.__cap||0)*1.25,200),'화산 폭발(정식 그림): 한 화면 조각 수 상한 안',r.maxFrame);
+ /* 솟는 도중·분화 도중 시전자가 쓰러지면 그림도 바로 가라앉는다 */const kill=at=>castRun('volcano',10,{boot:{noGround:true,images:true},step:(b,t,e)=>{if(t>=at&&e.hp>0){e.hp=0;for(let i=b.hazards.length-1;i>=0;i--)if(b.hazards[i].owner===e.id)b.hazards.splice(i,1);}}});
+ const a=kill(11.6),sa=a.b.draws.filter(d=>d.sc==='volcano'&&d.nm==='@sheet'),la=sa.filter(d=>d.t>11.75);ok(sa.length>0&&Math.max(...sa.map(d=>d.t))<=11.6+1.3+.11&&la.length>0&&(la.every(d=>d.cell>=13)||la[la.length-1].cell<=la[0].cell),'화산 폭발(정식 그림): 솟다 만 산은 1.3초 안에 무너지거나 다시 닫힘',[la[0]&&la[0].cell,la.length&&la[la.length-1].cell]);
+ const c=kill(13.2),sc=c.b.draws.filter(d=>d.sc==='volcano'&&d.nm==='@sheet'),lc=sc.filter(d=>d.t>13.3);ok(lc.length>0&&lc.every(d=>d.cell>=13)&&Math.max(...sc.map(d=>d.t))<=13.2+1.3+.11&&a.ins.stats.errors===0&&c.ins.stats.errors===0,'화산 폭발(정식 그림): 분화 도중 쓰러지면 바로 무너지는 칸으로, 오류 0',[lc[0]&&lc[0].cell]);}
+{/* 시전자가 쓰러지면: 엔진이 그 보스의 위험지대를 치우고(cleanupOwner3), 산은 더 내뿜지 않고 1.3초 안에 식어 가라앉는다 */
+ const kill=at=>castRun('volcano',10,{step:(b,t,e)=>{if(t>=at&&e.hp>0){e.hp=0;for(let i=b.hazards.length-1;i>=0;i--)if(b.hazards[i].owner===e.id)b.hazards.splice(i,1);}}});
+ const a=kill(11.6);ok(BYT(a.dmg,'r330-lava').length===0&&(a.b.env.__hurts||[]).length===0,'화산 폭발: 솟는 도중 보스가 쓰러지면 분화도 용암 덩이도 없음',{lava:BYT(a.dmg,'r330-lava').length,hurts:(a.b.env.__hurts||[]).length});
+ const da=a.b.draws.filter(d=>d.sc==='volcano');ok(!da.some(d=>d.nm==='pillar')&&Math.max(...da.map(d=>d.t))<=11.6+1.3+.11&&a.ins.fxBy.volcano===undefined,'화산 폭발: 솟다 만 산은 분수 없이 1.3초 안에 가라앉아 사라짐',Math.max(...da.map(d=>d.t)));
+ ok(BYT(a.zones,'r330-zone-burn').length===0,'화산 폭발: 솟다 만 산은 용암 웅덩이도 남기지 않음',a.zones.length);
+ const c=kill(13.2);const lv=BYT(c.dmg,'r330-lava');ok(lv.length===4&&new Set(lv.map(h=>h.born)).size===1,'화산 폭발: 분화 도중 보스가 쓰러지면 다음 내뿜기는 없음(첫 4덩이까지만)',lv.map(h=>h.born));
+ const dc=c.b.draws.filter(d=>d.sc==='volcano');ok(!dc.some(d=>d.nm==='pillar'&&d.t>13.3)&&Math.max(...dc.map(d=>d.t))<=13.2+1.3+.11,'화산 폭발: 분화 도중 쓰러지면 분수가 멎고 1.3초 안에 식음',Math.max(...dc.map(d=>d.t)));ok(a.ins.stats.errors===0&&c.ins.stats.errors===0,'화산 폭발(시전자 쓰러짐): 오류 0');}
+{/* 광폭(체력 절반 아래 본보스): 1.8초 뒤 두 번째 산이 그때 영웅이 선 자리에 절반 피해로 솟는다 */
+ const r=castRun('volcano',12,{boss:{hp:40},hold:false,step:(b,t)=>{if(t>=11.3){b.player.x=11;b.player.y=8;}}});const er=BYT(r.dmg,'r330-erupt');
+ ok(er.length===2&&Math.hypot(er[0].x-5,er[0].y-5)<.01&&Math.hypot(er[1].x-11,er[1].y-8)<.01&&Math.abs(er[1].damage/er[0].damage-.5)<1e-6&&Math.abs(er[1].born-er[0].born-1.8)<.11,'화산 폭발 광폭: 1.8초 뒤 영웅의 새 자리에 두 번째 산(피해 절반)',er.map(h=>[h.x,h.y,h.born,h.damage]));
+ ok(BYT(r.dmg,'r330-lava').length===20&&r.ins.stats.errors===0,'화산 폭발 광폭: 산 둘이 각각 10덩이, 오류 0',BYT(r.dmg,'r330-lava').length);ok(r.maxFrame<=Math.max((globalThis.__cap||0)*2,400),'화산 폭발 광폭: 산 둘이 겹쳐도 한 화면 조각 수 상한 안',r.maxFrame);}
+{/* 움직임 줄이기 · 협동 손님 쪽 */const rd=castRun('volcano',6,{boot:{noGround:true,reduce:true}});ok(rd.maxShake===0,'화산 폭발: 움직임 줄이기 설정이면 흔들림 없음',rd.maxShake);
+ const b=boot({coop:'guest',noGround:true});const d0=b.draws.length;for(const kind of['erupt','lava']){b.env.__sc='';b.g.drawHaz({r330:true,type:'r330-'+kind,kind,x:5,y:5,radius:kind==='erupt'?1.3:.85,age:.4,warning:1.2,life:1.6,damage:5});}const gd=b.draws.slice(d0);
+ ok(gd.length>=4&&gd.every(d=>SPRN.has(d.nm)&&d.nm!=='rune'&&d.nm!=='ring'),'화산 폭발: 협동 손님 화면의 예고도 바닥 장판 없이 피어오르는 그림',[...new Set(gd.map(d=>d.nm))]);}
+// ⑳ R1476b 돌림: 화산 폭발을 쓰는 보스는 화산 폭발 → 유성우 → 화산 폭발 → 지진 균열 (유성우가 게임에 그대로 남는다)
+{const r=rotate({zone:'dist06'},{id:'dist06-boss',name:'발록 · 지옥의 문지기',r330Kind:'volcano'});const k=r.kinds;ok(k.length>=8&&k.every((x,i)=>x===['volcano','meteor','volcano','quake'][i%4]),'화산 보스(발록): 화산 폭발 → 유성우 → 화산 폭발 → 지진 균열',k);ok(r.b.toasts.some(t=>/화산 폭발/.test(t))&&r.b.toasts.some(t=>/유성우/.test(t)),'화산 보스: 알림에 화산 폭발·유성우 둘 다',r.b.toasts);
+ const e=BOSS('dist06-boss','발록 · 지옥의 문지기',{r330Kind:'volcano'});ok(r.b.D.secondOf(e)==='quake'&&r.b.D.secondOf(BOSS('x','x',{r330Kind:'meteor'}))==='eclipse'&&r.b.D.secondOf(BOSS('y','y',{r330Kind:'quake'}))==='volcano','짝 재해 표: 화산 폭발↔지진 균열 그대로, 유성우의 짝은 일식',[r.b.D.secondOf(e)]);}
+{const r=rotate({zone:'last305'},{id:'l305-q',name:'고블린 지진술사',r330Kind:'quake'});const k=r.kinds;ok(k.length>=8&&k.every((x,i)=>x===(i%2?'volcano':'quake')),'지진 보스: 지진 균열 ↔ (새) 화산 폭발',k);}
+{const r=rotate({zone:'ep1a08'},{id:'mb-ep1a08v',name:'백의 소각로 감독',r330Kind:'volcano'},230);const k=r.kinds;ok(k.length>=9&&k[0]==='volcano'&&k[2]==='meteor'&&k[4]==='volcano'&&k[6]==='quake'&&k[8]==='volcano'&&[1,3,5,7].every(i=>['filth','plague'].includes(k[i])),'테마 있는 화산 보스: 화산 폭발 → 테마 → 유성우 → 테마 → 화산 폭발 → 테마 → 지진 균열 → 테마',k);ok(k.every((x,i)=>i===0||x!==k[i-1]),'테마 있는 화산 보스: 같은 재해 연달아 없음',k);}
+{const r=rotate({zone:'dist06',store:{'storyworld.r1468.surge':'0'}},{id:'dist06-boss',name:'발록 · 지옥의 문지기',r330Kind:'volcano'});ok(r.kinds.length>=8&&r.kinds.every(x=>x==='volcano'),'R1468 끄기(surge=0): 화산 보스는 (새) 화산 폭발만',r.kinds);}
+{/* 실제 명단: 화산 폭발을 쓰는 보스가 그대로 5명, 맘몬 지역에는 없음 */const html=read('runtime-text/index.html'),pd=JSON.parse(html.match(/<script type="application\/json" id="portable-data">([\s\S]*?)<\/script>/)[1]);const sb={window:{},localStorage:{getItem:()=>null,setItem(){}},time:0,player:{x:10,y:10,hp:1},room:{id:'z',enemies:[]},effects:[],hazards:[],Math,JSON,String,Object,Number,Array,Set,Map,WeakMap,WeakSet,Promise,RegExp,console};sb.window.window=sb.window;vm.createContext(sb);
+ for(const f of['boss-identity-r1346.js','boss-unique-r1358.js','boss-skill-mix-r1465.js','disaster-r330.js'])vm.runInContext(read('client-source/'+f),sb);const D=sb.window.__STORYWORLD_DISASTER_R330__;const rows=[];for(const z of pd.assetMap.zones||[])for(const a of z.actors||[])if(a.boss||a.midboss){sb.room={id:z.id,enemies:[]};const e={id:a.id,nativeId:a.id,name:a.name,boss:!!a.boss,midboss:!a.boss,hp:1,maxHp:1,x:0,y:0};rows.push({zone:z.id,name:a.name,own:D.kindOf(e),sec:D.secondOf(e)});}
+ const vol=rows.filter(r=>r.own==='volcano');console.log('화산 폭발을 쓰는 보스: '+vol.map(r=>r.zone+' '+r.name).join(' · '));ok(vol.length>=5&&vol.every(r=>r.sec==='quake'),'실제 명단: 화산 폭발 보스 '+vol.length+'명 모두 짝이 지진 균열(→ 유성우와 번갈아 씀)',vol);
+ ok(!rows.some(r=>r.own==='meteor'),'실제 명단: 유성우를 "자기 재해"로 가진 보스는 없음(화산 보스의 번갈이로만 나옴)');ok(!rows.some(r=>/^ep1b06b?$/.test(r.zone)&&(r.own==='volcano'||r.sec==='volcano'||r.own==='meteor')),'맘몬 지역 보스는 화산 폭발·유성우와 무관(예전 그대로)');}
 console.log(bad?('FAIL '+bad+' / PASS '+n):('ALL PASS '+n));process.exit(bad?1:0);
