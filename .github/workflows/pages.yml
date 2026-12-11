@@ -1090,6 +1090,8 @@ jobs:
         run: python3 r96/qa/r1464/r1464-s56-check.py
       - name: R1464 command wire S8 / persona S9 skill check (signal line glow, ice shards, hwando-only cast; PIL)
         run: python3 r96/qa/r1464/r1464-s89-check.py
+      - name: R1464 general manager S10 / Michaela S18 skill check (choice wall size, slab shards brightened, target centre clear; PIL)
+        run: python3 r96/qa/r1464/r1464-s1018-check.py
       - name: R1454 Balrog boss new 2D sheets (user Gemini, 9 sheets incl. death) table and death hook CPU check
         run: node r96/qa/r1454/r1454-cpu-check.cjs
       - name: R1454 Balrog boss new 2D sheet image check (green key, watermark, feet, size)

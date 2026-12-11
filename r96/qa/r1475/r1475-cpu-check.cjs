@@ -94,4 +94,26 @@ for(const x of [.333,.666,.777]){const a=caps(x),h=hits(x);
 {const a=caps(.666,.2);ok(near(a.other,.2)&&near(a.body,.2),'E 이미 더 옅은 이펙트는 올리지 않음',a);}
 {const u=caps(undefined),h=hits(undefined);ok(near(u.danger,.7)&&near(u.body,.3)&&near(u.other,.5)&&near(h[0],.6)&&near(h[1],.25),'E 회귀: R1271 없으면 R1369 원래 상한',[u,h]);}
 {const a=caps(1),h=hits(1);ok(a.other<=1&&h[0]<=1&&near(a.danger,.7),'E 100% 도 위험·배경 그대로',[a,h]);}
+// F. R1475b(코디네이터 12-11 07:39Z, 사몽 보스 스레드 발견): 보스 위험 스킬이 그림 이름 낱말(brand·poison·halo·orbit·mist)로 '몸 위 겹침'·제외에 잘못 잡히지 않게
+{const L=xload(.666);const cl=(id,p,kind='effect')=>L.A.classify({kind:'image',owner:{kind,id},sourcePath:p});
+ const BAD=[['r1346:mb-dist02:1:0.00','assets/r1358/mb-dist02-poison-leaf-ring.webp'],['r1346:mb-ep1a11:1:0.00','assets/r1358/mb-ep1a11-smiling-halo.webp'],['r1346:dist01:1:0.00','assets/r438/fx/enemy-curse-brand.webp'],
+  ['r1346:x:1:0.00','assets/r438/fx/enemy-poison-mist.webp'],['r1040:boss:field:7','assets/r438/fx/enemy-poison-mist.webp'],['r1040:boss:pattern:3','assets/r438/fx/enemy-curse-brand.webp'],
+  ['r1464:fin:s4:12','assets/r1464/fx/s4-black-loop-fx24.webp'],['r1464:fin:s9:12','assets/r1464/fx/s9-orbit-fx24.webp'],['r1462:sn01:3:1.00','assets/r1462/sn01/skill_fx8.webp'],['r330:hazard:poison:2','assets/r330/poison-aura.webp']];
+ for(const [id,p] of BAD)ok(cl(id,p)==='danger','F 보스 위험 스킬은 danger: '+id+' '+p,cl(id,p));
+ ok(cl('r9:any','assets/x/halo.webp','hazard')==='danger','F hazard 주인은 낱말과 무관하게 danger',cl('r9:any','assets/x/halo.webp','hazard'));
+ // 회귀: 영웅 몸 위 낙인·오라, 광폭화 배경, 날씨 안개, 몹·영웅 몸 그림은 그대로
+ ok(cl('r1358:brand:hero','assets/r1358/brand-sheet.webp')==='body','F 회귀: 영웅 낙인은 몸 위 겹침');
+ ok(cl('r101:aura-back:hero','assets/r100/fx-c1-ground-ring.webp')==='body','F 회귀: 영웅 오라 body');
+ ok(cl('r1338:enrage:boss','assets/r1338/enrage-flame.webp')==='background','F 회귀: 보스 광폭화 불길 배경');
+ ok(cl('r77:weather','assets/r77/fog.webp')===null,'F 회귀: 날씨 안개 제외');
+ // QA 권고(12-11 07:49Z): 보스 주인이라도 비·눈·날씨 그림은 예전처럼 제외(독 안개 mist·fog 만 위험 범위로)
+ ok(cl('r330:hazard:drop:3','assets/r1468/blood-rain-drop.webp','hazard')===null,'F 회귀: 재해 피의 비(hazard·rain)는 예전처럼 제외',cl('r330:hazard:drop:3','assets/r1468/blood-rain-drop.webp','hazard'));
+ ok(cl('r1346:x:1:0','assets/r438/fx/boss-snow-weather.webp')===null,'F 회귀: 보스 주인 눈·날씨 그림 제외');
+ ok(cl('r1346:x:1:0','assets/r438/fx/boss-portal.webp')===null,'F 회귀: 보스 주인 포탈 그림 제외');
+ ok(cl('r1040:boss:field:2','assets/r438/fx/enemy-poison-fog.webp')==='danger','F 보스 독 fog 도 위험 범위');
+ ok(cl('r1346:x:1:0','assets/mobs/kair-guardian/idle_side4.webp')===null,'F 회귀: 보스 주인이라도 몸 그림 폴더는 제외');
+ ok(cl('r1153:st:p:poison','assets/r1153/status-poison.webp')==='body','F 회귀: 상태이상 독 표식은 몸 위');
+ // 그리기 값: 위험 범위 상한 .7(슬라이더 무관)
+ const c={kind:'image',key:'k1',owner:{kind:'effect',id:'r1346:mb-dist02:1:0.00'},sourcePath:'assets/r1358/mb-dist02-poison-leaf-ring.webp',points:q(...FAR),clips:[],order:1,style:{globalAlpha:1}};
+ L.scene.render([c]);ok(near(L.scene.got[0].style.globalAlpha,.7),'F 독수렁 잎 포위 그림 .7(예전 .3/.333)',L.scene.got[0].style.globalAlpha);}
 console.log('R1475 CPU 검사 통과',n);
