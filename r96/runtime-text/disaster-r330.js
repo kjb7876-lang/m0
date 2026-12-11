@@ -485,5 +485,5 @@ window.__STORYWORLD_DISASTER_R330__=Object.freeze({clearStatus,clockHook,revisio
  cast:(e,k)=>{if(k&&GO[k]){cast(e,k);return;}cast(e);},secondOf:e=>secondOf(e),omen:()=>omenNow(),surge:v=>{if(v!==undefined){surge=v!==false;try{localStorage.setItem('storyworld.r1468.surge',surge?'1':'0');}catch(_){}}return surge;},
  status:()=>Object.fromEntries(Object.entries(statusOf.get(player)||{}).map(([k,v])=>[k,{name:ST[k].name,left:+Math.max(0,v.until-T()).toFixed(2)}])),
  lights:()=>{const t=T();return fx.filter(f=>f.k==='blaze'&&t>=f.t0&&t-f.t0<f.life||f.k==='meteor'&&t-f.t0>f.warn&&t-f.t0<f.warn+1.5||f.k==='bomb'&&t-f.t0>f.warn&&t-f.t0<f.warn+.8).map(f=>({x:f.x,y:f.y,r:3,fire:true}));},
- inspect:()=>({revision:REV,on,installed,stats:{...stats,byKind:{...stats.byKind}},fx:fx.length,queued:queue.length,zones:zones.length,status:Object.keys(statusOf.get(player)||{}),themes:themesOn,guest:guest(),lastError})});
+ inspect:()=>({revision:REV,on,installed,stats:{...stats,byKind:{...stats.byKind}},fx:fx.length,fxBy:fx.reduce((m,f)=>(m[f.k]=(m[f.k]||0)+1,m),{}),queued:queue.length,zones:zones.length,status:Object.keys(statusOf.get(player)||{}),themes:themesOn,guest:guest(),lastError})});
 })();

@@ -105,6 +105,7 @@ for(const k of['confuse','mirage','dread','overload','brand']){const st=AFF[k];
  ok(magOk,'심신불안: 걸음 크기는 ×.9(감속)만');ok(Math.min(...angs)<-.4&&Math.max(...angs)>.4&&angs.every(a=>Math.abs(a)<=.5501),'심신불안: 방향이 좌우 ±0.55rad 안에서 출렁임',[Math.min(...angs),Math.max(...angs)]);
  b.D.clearStatus(b.player);b.g.setT(3);const x0=b.player.x,y0=b.player.y;b.g.move(b.player,1,0);ok(Math.abs(b.player.x-x0-1)<1e-9&&b.player.y===y0,'심신불안이 없으면 걸음 그대로');}
 // ⑥ 오물 역류: 5군데서 솟고, 웅덩이가 5초 남아 감속(×.72)+지속 피해
+{const r=castRun('filth',2.2);ok(r.ins.fxBy&&r.ins.fxBy.geyser>=1&&Object.values(r.ins.fxBy).reduce((a,b)=>a+b,0)===r.ins.fx,'점검용 inspect().fxBy 가 그림 종류별 개수를 준다',r.ins.fxBy);}
 {const r=castRun('filth',9);const g=r.dmg.filter(h=>h.type==='r330-filth');ok(g.length===5&&g.some(h=>Math.hypot(h.x-5,h.y-5)<.01),'오물 역류: 다섯 군데, 첫째는 영웅 자리',g.map(h=>[h.x,h.y]));
  const z=r.zones.filter(h=>h.type==='r330-zone-filth');ok(z.length===5&&z.every(h=>h.life>=4.5&&h.damage===0),'오물 역류: 웅덩이 5개가 4.5초 넘게 남음',z.map(h=>h.life));
  ok((r.b.env.__hurts||[]).some(x=>x.s.status==='filth'),'오물 상태: 지속 피해',r.ins.stats);const b=boot();b.D.give('filth');const x0=b.player.x;b.g.move(b.player,1,0);ok(Math.abs(b.player.x-x0-.72)<1e-9,'오물 상태: 이동 ×.72',b.player.x-x0);}
