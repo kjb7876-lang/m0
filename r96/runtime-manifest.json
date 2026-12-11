@@ -32143,9 +32143,19 @@
       "sha256": "d7064f3d6c36fbeb96dc4f6bc0cb5132a9a93c63409101a714bbb1e44ba2f1c1"
     },
     {
+      "path": "assets/r1464/fx/s13-paper-king-rampart-fx24.webp",
+      "bytes": 197488,
+      "sha256": "08c33ba700a3b494cc2596a0b3529488d3d7b2df5712cd408aaffd5f2163a82c"
+    },
+    {
       "path": "assets/r1464/fx/s14-first-trumpet-fx24.webp",
       "bytes": 296932,
       "sha256": "52c2b03cc7f5523350ba3f8b4cdcea1b4c193ca1f5bd90411740b21e80e0c1e5"
+    },
+    {
+      "path": "assets/r1464/fx/s15-white-sniper-tracks-fx24.webp",
+      "bytes": 111860,
+      "sha256": "a147f8236f8d4cbe13403ffb2d61eb90182835fafdfa94f0824005704977ad34"
     },
     {
       "path": "assets/r1464/fx/s17-seventh-trumpet-fx24.webp",
@@ -32218,9 +32228,19 @@
       "sha256": "7f75a4e0130ebcd94d93014501f60b8a7c37435da4aff758b6751f1718ff2969"
     },
     {
+      "path": "assets/r1464/s13-paper-king-rampart/cast/atk_side6.webp",
+      "bytes": 194930,
+      "sha256": "eb506b588ee9ac0b9753aec1fb66790eb73be6bed9f84e9d61683535f9fb6546"
+    },
+    {
       "path": "assets/r1464/s14-first-trumpet/cast/atk_side6.webp",
       "bytes": 343022,
       "sha256": "46f8df9460ad70902774012c13dcca7230430136247c497e294c21a1f6e4113a"
+    },
+    {
+      "path": "assets/r1464/s15-white-sniper-tracks/cast/atk_side6.webp",
+      "bytes": 108656,
+      "sha256": "8362a33ffa63f577fa75e3be68b3deae756c1ba488da545b8d7321a6283f6c41"
     },
     {
       "path": "assets/r1464/s17-seventh-trumpet/cast/atk_side6.webp",
@@ -77994,8 +78014,8 @@
     },
     {
       "path": "samong-boss-dots-r1464-data.js",
-      "bytes": 8787,
-      "sha256": "68351c0be24973eb8cdc1aca86f926f714fa0bd8c8b3d3d46ba645ccfaeeeb1c"
+      "bytes": 9357,
+      "sha256": "b662e1c60e36aaefdd1ee503f47f2b063eac1834a702718da8d88d7b7da3a61a"
     },
     {
       "path": "samong-boss-own-r1464.js",
@@ -78853,8 +78873,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 15770,
-  "totalBytes": 2219144855,
+  "fileCount": 15774,
+  "totalBytes": 2219758359,
   "webHTMLSha256": "08b8b24f10c780996814cb0b17b8116ffa2c5a4c1d04b59062a2264f3b18749a",
   "largest": [
     {

@@ -20,7 +20,7 @@ A94 = _mod('r1394apply', 'r1394-samong-apply.py')
 CELL, FOOT, CX = 512, 488, 256
 NEED = {'idle_side': 4, 'walk_side': 6, 'atk_side': 6, 'hit_side': 3, 'walk_up': 4, 'atk_up': 6, 'walk_down': 4, 'atk_down': 6}
 BODY = {'B1': ('b1-rival-superhuman', '상대 초인', False), 'B3': ('b3-seventh-trumpet', '일곱 번째 나팔', True), 'B4': ('b4-black-loop-boss', '검은 고리', True)}  # (폴더, 이름, 부유형)
-SKILL = {'S1': ('s1-black-root', '코어 아래의 검은 뿌리'), 'S2': ('s2-stitched-lady', '봉합부인'), 'S3': ('s3-patroller-steps', '순찰자'), 'S4': ('s4-black-loop', '검은 고리'), 'S7': ('s7-rival-vibro', '상대 초인'), 'S14': ('s14-first-trumpet', '첫 번째 나팔'), 'S17': ('s17-seventh-trumpet', '일곱 번째 나팔'), 'S5': ('s5-kang-emotion-surge', '강재헌'), 'S6': ('s6-cult-seal-cross', '교주의 인장'), 'S8': ('s8-command-wire', '검은 명령선'), 'S9': ('s9-persona-mirror', '페르소나'), 'S10': ('s10-choice-wall', '총지배인'), 'S18': ('s18-counsel-slab', '미카엘라'), 'S11': ('s11-guest-clap-frost', '백색 손님'), 'S12': ('s12-judge-gavel-fold', '재판관')}  # 경로 낱말: R1369 BODY(orbit·guard·aura…)·EXCLUDE(rain·fog·mist…) 피함
+SKILL = {'S1': ('s1-black-root', '코어 아래의 검은 뿌리'), 'S2': ('s2-stitched-lady', '봉합부인'), 'S3': ('s3-patroller-steps', '순찰자'), 'S4': ('s4-black-loop', '검은 고리'), 'S7': ('s7-rival-vibro', '상대 초인'), 'S14': ('s14-first-trumpet', '첫 번째 나팔'), 'S17': ('s17-seventh-trumpet', '일곱 번째 나팔'), 'S5': ('s5-kang-emotion-surge', '강재헌'), 'S6': ('s6-cult-seal-cross', '교주의 인장'), 'S8': ('s8-command-wire', '검은 명령선'), 'S9': ('s9-persona-mirror', '페르소나'), 'S10': ('s10-choice-wall', '총지배인'), 'S18': ('s18-counsel-slab', '미카엘라'), 'S11': ('s11-guest-clap-frost', '백색 손님'), 'S12': ('s12-judge-gavel-fold', '재판관'), 'S13': ('s13-paper-king-rampart', '종이 왕'), 'S15': ('s15-white-sniper-tracks', '백색 사수')}  # 경로 낱말: R1369 BODY(orbit·guard·aura…)·EXCLUDE(rain·fog·mist…) 피함
 ALPHA_K = 2.0
 FIX = {}  # (B번호, 시트) → 손질
 
@@ -172,8 +172,16 @@ def s12_fx(im):
     r, g, b, a = im.split()
     lit = Image.merge('RGBA', (r.point(lambda v: min(255, int(30 + v * 1.5))), g.point(lambda v: min(255, int(26 + v * 1.45))), b.point(lambda v: min(255, int(18 + v * 1.3))), a))
     return ink_rim(lit, cells=range(6, 19), mul=1.3, grow=7)
+def s13_fx(im):
+    """S13 종이 왕 종이 성벽: 베이지 종이 성벽(밝기 약 154)은 읽히지만 RC-6 종이 바닥과 비슷한 색 → 먹 그림자 테로 성벽 윤곽만 세움(정점 칸 알파 ×1.15), 표 scale 1.5·py 179(성벽 밑동)"""
+    return ink_rim(im, cells=range(5, 19), mul=1.15, grow=7)
+def s15_fx(im):
+    """S15 백색 사수 승전식 저격: 회색 발자국 탄흔(밝기 약 105, 칸당 2천 픽셀)이 작고 어두움 → 은빛으로 밝게(+28, ×1.55)·정점 칸 알파 ×1.4·먹 그림자 테, 표 scale 1.6·py 180(탄착 밑동)"""
+    r, g, b, a = im.split()
+    lit = Image.merge('RGBA', (r.point(lambda v: min(255, int(28 + v * 1.55))), g.point(lambda v: min(255, int(30 + v * 1.58))), b.point(lambda v: min(255, int(36 + v * 1.62))), a))
+    return ink_rim(lit, cells=range(2, 20), mul=1.4, grow=7)
 FX_LOSSLESS = {'S8'}
-FX_FIX = {'S3': s3_fx, 'S5': s5_fx, 'S6': s6_fx, 'S8': s8_fx, 'S9': s9_fx, 'S18': s18_fx, 'S11': s11_fx, 'S12': s12_fx}; CAST_FIX = {}; FX_EXTRA = {'S3': {'scale': 1.5}, 'S5': {'scale': 1.3}, 'S6': {'scale': 1.6}, 'S8': {'scale': 1.4}, 'S9': {'scale': 1.5}, 'S10': {'py': 190, 'scale': 1.5, 'bright': 1.2}, 'S18': {'py': 134, 'scale': 1.7}, 'S12': {'py': 122, 'scale': 1.6}, 'S11': {'scale': 1.6}}  # S10 선택지 벽은 문 밑동(y≈193)을 자리 점에 세움(RB 세피아 바닥에서 작고 옅어 1.5배·밝기 1.2), S18 은 Dots 타깃 중심 (128,134)
+FX_FIX = {'S3': s3_fx, 'S5': s5_fx, 'S6': s6_fx, 'S8': s8_fx, 'S9': s9_fx, 'S18': s18_fx, 'S11': s11_fx, 'S12': s12_fx, 'S13': s13_fx, 'S15': s15_fx}; CAST_FIX = {}; FX_EXTRA = {'S3': {'scale': 1.5}, 'S5': {'scale': 1.3}, 'S6': {'scale': 1.6}, 'S8': {'scale': 1.4}, 'S9': {'scale': 1.5}, 'S10': {'py': 190, 'scale': 1.5, 'bright': 1.2}, 'S18': {'py': 134, 'scale': 1.7}, 'S12': {'py': 122, 'scale': 1.6}, 'S11': {'scale': 1.6}, 'S13': {'py': 179, 'scale': 1.5}, 'S15': {'py': 180, 'scale': 1.6}}  # S10 선택지 벽은 문 밑동(y≈193)을 자리 점에 세움(RB 세피아 바닥에서 작고 옅어 1.5배·밝기 1.2), S18 은 Dots 타깃 중심 (128,134)
 # QA 재심사(12-10 13:0xZ): S3 시전 6칸은 열쇠를 드는 칸이 없어 걷기로 읽힘(8.60) → 시전 자세는 빼고 R380 기본 몸 유지, Dots 새 시전 칸 재요청
 CAST_FACING = {'S3': 'left'}  # S3 r2 는 왼쪽(오른손 열쇠를 앞으로) 보는 시트 — 나머지 시전 시트는 오른쪽
 CAST_WHEN = {'S9': 'persona-hwando-w', 'S18': 'persona-michaela-w'}  # S9 페르소나 시전 자세는 환도 얼굴 한 가지(Dots 12-11) — 그 얼굴 그림일 때만
@@ -184,7 +192,7 @@ for _k, _n in NEED.items(): FIX[('B4', _k)] = b4_atk if _k.startswith('atk_') el
 
 # 제 R380 그림 보스는 frameFor 칸으로 시전 자세를 그린다 → 엔진이 visibleHeight 를 보스 키로 맞추므로, R380 시트의 (visibleHeight ÷ 실제 몸 키) 비율을
 #  시전 칸 몸 키에 곱해 같은 축척으로 그린다(검은 뿌리 R380 = vh 90 / 몸 약 50 — 비율 없이 두면 시전 자세가 두 배로 커짐, 헤드리스 12-10)
-R380_OF = {'코어 아래의 검은 뿌리': 'samong-p2-core-root-v1', '봉합부인': 'samong-hostess-boss-v1', '순찰자': 'samong-patroller-boss-v1', '강재헌': 'samong-s04-kang-jaeheon-v1', '검은 명령선': 'samong-s06-command-wire-v1', '페르소나': 'persona-hwando-w', '미카엘라': 'persona-michaela-w', '백색 손님': 'reverse-m086-v4-right', '재판관': 'reverse-m089-v4-right'}
+R380_OF = {'코어 아래의 검은 뿌리': 'samong-p2-core-root-v1', '봉합부인': 'samong-hostess-boss-v1', '순찰자': 'samong-patroller-boss-v1', '강재헌': 'samong-s04-kang-jaeheon-v1', '검은 명령선': 'samong-s06-command-wire-v1', '페르소나': 'persona-hwando-w', '미카엘라': 'persona-michaela-w', '백색 손님': 'reverse-m086-v4-right', '재판관': 'reverse-m089-v4-right', '백색 사수': 'reverse-m093-v1-right'}
 def r380k(name):
     mid = R380_OF.get(name)
     if not mid: return 1.0
