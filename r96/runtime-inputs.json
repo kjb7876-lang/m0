@@ -14967,7 +14967,8 @@
     "assets/r1468/SW-R1468-03_bloodcloud12.webp",
     "assets/r1468/SW-R1468-03_bloodrain24.webp",
     "assets/r1468/SW-R1468-04_eclipse24.webp",
-    "assets/r1468/SW-R1468-05_rockfall24.webp"
+    "assets/r1468/SW-R1468-05_rockfall24.webp",
+    "texture-density-r1474.js"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -16042,5 +16043,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "8a4fb4a4b64367f841292ff7c48fcffe0b76e26970b26e13dd19457370867e4a"
+  "runtimeManifestSHA256": "4e8dce154c49101d54185e199293ee935dcab482d74b8712c990518348b03d3c"
 }
