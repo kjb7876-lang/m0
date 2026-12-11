@@ -22,7 +22,7 @@
 //  · 그림은 R106 칠한 조각 합성 = 임시. 정식 프레임 시트는 Dots SW-R1476 요청. 끄기: localStorage['storyworld.r1476.themes']='0'.
 (()=>{'use strict';
 if(window.__STORYWORLD_DISASTER_R330__)return;
-const REV='R330-disaster-13',KEY='storyworld.r330.disaster';
+const REV='R330-disaster-14',KEY='storyworld.r330.disaster';
 let on=true;try{on=localStorage.getItem(KEY)!=='0';}catch(_){}
 const stats={casts:0,byKind:{},hazards:0,draws:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.message||e).slice(0,200);};
 const T=()=>typeof time==='number'?time:0,TAU=Math.PI*2;
@@ -83,6 +83,8 @@ function hz(e,x,y,radius,warning,life,damage,extra){if(surge&&damage>0&&BUMP[ext
  hazards.push(h);stats.hazards++;return h;}catch(err){fail(err);return null;}}
 const fx=[];const SENT={type:'r330-fx',x:0,y:0,age:0,life:Infinity};
 function arm(){try{if(typeof effects!=='undefined'&&Array.isArray(effects)&&!effects.includes(SENT)){SENT.age=0;effects.push(SENT);}}catch(_){}}
+/* R1476j: 재해 그림이 다 끝나도 영웅에게 상태이상이 남아 있으면 그리기 표지를 유지한다 — 그동안은 머리 위 상태 표식이 아예 안 그려졌다(6차 촬영에서 혼란·오물·전염병 표식이 비어 있던 원인) */
+function stLeft(){try{for(const a of heroes()){const s=statusOf.get(a);if(s&&Object.keys(s).length)return true;}}catch(_){}return false;}
 function disarm(){try{if(typeof effects!=='undefined'){const i=effects.indexOf(SENT);if(i>=0)effects.splice(i,1);}}catch(_){}}
 let CUR=null,TGT=null;/* TGT: 이 시전이 노리는 영웅(보스와 가장 가까운 살아 있는 영웅) */
 const aimFor=e=>{let best=null,bd=1e9;for(const a of heroes()){if(!(a&&a.hp>0))continue;const d=Math.hypot(a.x-e.x,a.y-e.y);if(d<bd){bd=d;best=a;}}return best||player;};/* 시전 중인 보스·방: 이 시전이 만든 예고·대기열·남는 재해에 붙여, 보스가 죽거나 방을 옮기면 아직 안 온 것을 버린다(Codex 리뷰) */
@@ -259,9 +261,9 @@ function purge(all){const t=T();if(all){queue.length=0;fx.length=0;zones.length=
 function live(){return typeof started!=='undefined'&&started&&typeof player==='object'&&player&&heroes().some(a=>a&&a.hp>0)&&typeof room==='object'&&room&&Array.isArray(room.enemies);}
 const guardWas=new WeakMap();
 function tickAll(dt){try{paintOmen();}catch(err){fail(err);}try{pumpBake(T());}catch(err){fail(err);}if(!live()){for(const a of heroes())statusOf.delete(a);return;}const t=T();purge(false);
- /* 엔진 effects 개수 제한으로 그리기 표지(SENT)가 밀려나도, 재해 그림이 남아 있으면 매 틱 다시 건다 — Codex 리뷰 */if(fx.length)arm();
+ /* 엔진 effects 개수 제한으로 그리기 표지(SENT)가 밀려나도, 재해 그림이 남아 있으면 매 틱 다시 건다 — Codex 리뷰 */if(fx.length||stLeft())arm();
  /* 공명방어가 새로 켜진 영웅마다 재해 상태이상 정화(협동 원격 영웅은 R62 가 붙잡아 둔 guardStart 를 직접 불러 감싸기를 지나치므로 상태 변화로 본다 — Codex 리뷰) */try{const pr=window.__STORYWORLD_COMBAT_R137__?.prefs?.();if(!pr||pr.guardCleanse!==false)for(const a of heroes()){const g=!!a.guard;if(g&&!guardWas.get(a))clearStatus(a);guardWas.set(a,g);}}catch(err){fail(err);}
- if(guest()){for(let i=fx.length-1;i>=0;i--){const f=fx[i];if(t>(f.launch??f.t0)+(f.life??((f.warn||0)+1.2))+.2)fx.splice(i,1);}if(!fx.length)disarm();return;}/* 손님: 시전·판정 없음 */
+ if(guest()){for(let i=fx.length-1;i>=0;i--){const f=fx[i];if(t>(f.launch??f.t0)+(f.life??((f.warn||0)+1.2))+.2)fx.splice(i,1);}if(!fx.length&&!stLeft())disarm();return;}/* 손님: 시전·판정 없음 */
  tickStatus();
  try{tickTheme(dt);}catch(err){fail(err);}/* R1476 */
  for(let i=queue.length-1;i>=0;i--)if(t>=queue[i].at){const q=queue.splice(i,1)[0];/* 대기 콜백이 만드는 그림(예고 표식 등)도 시전자 출처를 물려받아 사몽 감속을 같이 받게(Codex 리뷰) */const was=CUR;CUR=q.src||null;try{q.fn();}catch(err){fail(err);}finally{CUR=was;}}
@@ -276,7 +278,7 @@ function tickAll(dt){try{paintOmen();}catch(err){fail(err);}try{pumpBake(T());}c
    if(typeof moveActor==='function')for(const a of heroes()){if(!(a&&a.hp>0)||a.invincible>0)continue;const ax=a.x-f.x,ay=a.y-f.y,la=Math.hypot(ax,ay);if(la<2.4&&la>.25)try{moveActor(a,-ax/la*dt*1.1,-ay/la*dt*1.1);}catch(_){}}}}
  if(typeof hazards!=='undefined'&&Array.isArray(hazards)&&typeof moveActor==='function')for(const h of hazards){if(!(h.r330&&h.push&&h.age>=h.warning&&h.age<h.life))continue;for(const a of heroes())if(a&&a.hp>0&&Math.hypot(a.x-h.x,a.y-h.y)<h.radius&&!(a.invincible>0))try{moveActor(a,h.push.x*dt*2.2,h.push.y*dt*2.2);}catch(_){}}
  for(let i=fx.length-1;i>=0;i--){const f=fx[i],end=(f.launch??f.t0)+(f.life??((f.warn||0)+1.2));if(t>end+.2||f.k==='sigil'&&!(f.e.hp>0))fx.splice(i,1);}
- if(!fx.length)disarm();}
+ if(!fx.length&&!stLeft())disarm();}
 // ---- 그림 ------------------------------------------------------------------------------------------------
 function ground(S,pal,q,w,a,ang){if(window.__STORYWORLD_BOSS_IDENTITY_R1346__?.groundSigil?.()===false)return;/* R1346: 바닥 육망성 예고 끔(바닥 예고 금지) */S.draw('rune',P.ink,q.x,q.y,w*2.05,w*2.05,{squash:.5,angle:ang,alpha:.55*a,blend:'source-over'});S.draw('rune',pal,q.x,q.y,w*2,w*2,{squash:.5,angle:ang,alpha:a});}
 function px(x,y){const a=project(x,y),b=project(x+1,y),c=project(x,y+1);return Math.max(Math.hypot(b.x-a.x,b.y-a.y),Math.hypot(c.x-a.x,c.y-a.y))*1.25;}/* 바닥 1칸의 화면 길이 */
