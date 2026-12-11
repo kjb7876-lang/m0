@@ -106,6 +106,9 @@ function attackOf(e,s,t){const A=e.attack;
  if(s.artAtk){const el=T()-s.artT0;return {key:'art'+s.artT0,ph:el<.32?'windup':el<.46?'active':'recovery',p:el<.32?el/.32:el<.46?0:Math.min(1,(el-.46)/.3)};}
  if(e.rangedWindup>0){const key='rw';if(s.akey!==key||e.rangedWindup>s.rwMax)s.rwMax=e.rangedWindup;return {key,ph:'windup',p:s.rwMax>0?1-e.rangedWindup/s.rwMax:0};}
  return null;}
+/* R1472(사용자 2026-12-11 "둘다개선"): motion-r1472.js 가 있으면 칸 머무는 시간(준비 끝 칸·치는 칸 이어 보기·피격 첫 칸)과 칸 배율(fk)을 거기서 — 없거나 끄면 옛 규칙 */
+const M72=()=>{const M=window.__STORYWORLD_MOTION_R1472__;return M&&M.on?M:null;};
+function cell72(fn,n,x,dflt){try{const M=M72(),v=M&&M[fn](n,x);if(Number.isInteger(v)&&v>=0&&v<n)return v;}catch(_){}return dflt;}
 function atkCell(n,a){const k=Math.floor(n/2);if(a.ph==='active')return k;if(a.ph==='windup')return Math.max(0,Math.min(k-1,Math.floor(a.p*k)));
  return Math.max(k+1,Math.min(n-1,k+1+Math.floor(a.p*(n-k-1))));}
 function heroDir(e){try{const pl=typeof player==='object'&&player?player:null;if(!pl)return null;const a=project(e.x,e.y),b=project(pl.x,pl.y),dx=b.x-a.x,dy=b.y-a.y;
@@ -176,7 +179,7 @@ function place(e,s,D,c,S,f,sg,cmds,st0){let im=img(S.path);if(!im){stats.waiting
  let ip=S.path;/* R1392n: 실제로 그린 시트 경로 — 그리기 명령·죽음 연출(keepLook→R462)이 같은 판을 쓰게(밝은 경로가 남아 죽을 때 흰 날개로 돌아가던 것) */
  if(D.phaseDark&&Number(e.phase)>=1){const dp=D.phaseDark+String(S.path).slice(String(S.path).lastIndexOf('/')+1),di=img(dp);if(di){im=di;ip=dp;stats.phaseDark=(stats.phaseDark||0)+1;}}
  const G=project(e.x,e.y),u=unitAt(e.x,e.y),R=s.ref;if(!u||!G)return false;
- /* R1435 시트 배율표(mob-uniform-r1435-data.js 가 붙이는 S.k): 같은 몹의 다른 시트보다 크게·작게 그려진 시트만 발 줄·가운데 기준으로 맞춘다 */const sk=u35?(S.k>0?S.k:1)*/* R1435c 칸 배율(발록 공격 준비 칸처럼 그 칸만 크게 그려진 그림) */(Array.isArray(S.fk)&&S.fk[f]>0?S.fk[f]:1):1,/* R1435b 보스 배율 */bk=u35&&(e.boss||e.midboss)?bossK(e,BK.get(e)?.h>0?BK.get(e).h:/* 아직 못 쟀으면 지금 그릴 칸의 알파 키로 어림 */(()=>{const v=abox({image:im,sourcePath:ip,sourceRect:[f*D.cell,0,D.cell,D.cell]});return v&&v.h>0?v.h*D.cell/(S.vis||D.vis)*R.visU*sk:R.visU;})()):1,vis=R.visU*u*bk,kk=vis/(S.vis||D.vis)*sk,/* R1435(사용자 "거미가 하늘에 떠다니는거 같은거 땅에서 기어다니게"): 새 그림 다리형 몹(표 full, float 아님)인데 배운 발 줄이 몸 키의 4% 넘게 떠 있으면(엔진 옛 그림이 날던 몹·뜬 그림 — 보랏빛 알집지기 12%, 뿌리 추적자 9%) 몹의 땅 자리에 세운다 */gnd=u35&&D.full&&(D.r1395||D.r1392)/* 부유형 표시(float)를 가진 표만 — 표시가 없으면 다리형 */&&!D.float&&!D.hover&&R.footU<-.04*R.visU,foot=G.y+(gnd?0:R.footU)*u*bk,cx=G.x+R.cxU*u*sg*bk,cell=D.cell,w=cell*kk,x0=cx-sg*D.cx*kk;
+ /* R1435 시트 배율표(mob-uniform-r1435-data.js 가 붙이는 S.k): 같은 몹의 다른 시트보다 크게·작게 그려진 시트만 발 줄·가운데 기준으로 맞춘다 */const sk=(u35?(S.k>0?S.k:1)*/* R1435c 칸 배율(발록 공격 준비 칸처럼 그 칸만 크게 그려진 그림) */(Array.isArray(S.fk)&&S.fk[f]>0?S.fk[f]:1):1)*(/* R1472 칸 배율(한 단계 작게 다시 그려진 칸, 시트 경로로) — R1435 칸 배율을 이미 가진 시트는 그대로 */Array.isArray(S.fk)?1:(()=>{try{const M=M72();return M?M.fk(S.path,f):1;}catch(_){return 1;}})()),/* R1435b 보스 배율 */bk=u35&&(e.boss||e.midboss)?bossK(e,BK.get(e)?.h>0?BK.get(e).h:/* 아직 못 쟀으면 지금 그릴 칸의 알파 키로 어림 */(()=>{const v=abox({image:im,sourcePath:ip,sourceRect:[f*D.cell,0,D.cell,D.cell]});return v&&v.h>0?v.h*D.cell/(S.vis||D.vis)*R.visU*sk:R.visU;})()):1,vis=R.visU*u*bk,kk=vis/(S.vis||D.vis)*sk,/* R1435(사용자 "거미가 하늘에 떠다니는거 같은거 땅에서 기어다니게"): 새 그림 다리형 몹(표 full, float 아님)인데 배운 발 줄이 몸 키의 4% 넘게 떠 있으면(엔진 옛 그림이 날던 몹·뜬 그림 — 보랏빛 알집지기 12%, 뿌리 추적자 9%) 몹의 땅 자리에 세운다 */gnd=u35&&D.full&&(D.r1395||D.r1392)/* 부유형 표시(float)를 가진 표만 — 표시가 없으면 다리형 */&&!D.float&&!D.hover&&R.footU<-.04*R.visU,foot=G.y+(gnd?0:R.footU)*u*bk,cx=G.x+R.cxU*u*sg*bk,cell=D.cell,w=cell*kk,x0=cx-sg*D.cx*kk;
  /* 칸마다 실제 몸 아래 끝(표 feet)을 대기 발 줄에 — Dots 칸끼리 발이 12~15px 오르내리던 것(R1377b QA) */const fr=Array.isArray(S.feet)?Number(S.feet[f]):NaN,y0=foot-(fr>0&&fr<=cell?fr:D.foot)*kk;
  if(![kk,x0,y0,w].every(Number.isFinite)||kk<=0)return false;
  for(let i=cmds.length-1;i>=st0;i--){const k=cmds[i];if(k!==c&&k?.kind==='image'&&k.r620Ghost&&k.owner?.kind==='enemy')cmds.splice(i,1);}
@@ -240,8 +243,8 @@ function post(e,cmds,st0){const D=entry(e);if(!D)return;stats.posts++;const s=st
  const cs=e.r1462Cast,CS=cs&&D.sheets.skill_cast_side;if(CS&&t>=cs.t0&&t<cs.t1){k='skill_cast_side';S=CS;f=Math.max(0,Math.min(S.n-1,Math.floor((t-cs.t0)/Math.max(.05,cs.t1-cs.t0)*S.n)));sg=faceSg(e,D,s.ref.flip);}
  else if(CS2&&ct>=0&&ct<CS2.n/(CS2.fps||10)&&!(e.hitTimer>0&&!a)){k='cast_side';S=CS2;f=Math.max(0,Math.min(CS2.n-1,Math.floor(ct*(CS2.fps||10))));const h=heroDir(e);sg=h&&h.dir==='side'?h.sg:faceSg(e,D,s.ref.flip);}
  else if(a){if(s.akey!==a.key){s.akey=a.key;const h=heroDir(e);s.adir=h?.dir||'side';s.asg=h?.sg||1;}
-  k='atk_'+s.adir;S=D.sheets[k];if(S){f=atkCell(S.n,a);sg=s.adir==='side'?s.asg:1;}}
- else if(hurt){k='hit_side';S=D.sheets[k];if(S){f=Math.max(0,Math.min(S.n-1,Math.floor((1-Math.min(1,e.hitTimer/.15))*S.n)));sg=faceSg(e,D,s.ref.flip);}
+  k='atk_'+s.adir;S=D.sheets[k];if(S){f=cell72('atkCell',S.n,a,atkCell(S.n,a));sg=s.adir==='side'?s.asg:1;}}
+ else if(hurt){k='hit_side';S=D.sheets[k];if(S){f=cell72('hitCell',S.n,1-Math.min(1,e.hitTimer/.15),Math.max(0,Math.min(S.n-1,Math.floor((1-Math.min(1,e.hitTimer/.15))*S.n))));sg=faceSg(e,D,s.ref.flip);}
   /* 피격 시트가 없으면 엔진 피격 그림(크기·발 자리가 다른 그림) 대신 같은 대기 시트로 — 한 모습 유지 */else if(D.sheets.idle_side){k='idle_side';S=D.sheets[k];f=Math.floor(t*(S.fps||6))%S.n;sg=s.ref.flip;}}
  else if(s.move>.5&&!(e.stunned>0||e.frozen>0)){k='walk_'+s.dir;S=D.sheets[k];if(S){const per=(S.stride||.18*S.n);f=Math.floor(((s.stride/per)%1)*S.n)%S.n;sg=s.dir==='side'?s.sideSg:1;}}
  else{k='idle_side';S=D.sheets[k];if(S){f=Math.floor(t*(S.fps||6))%S.n;sg=faceSg(e,D,s.ref.flip);}}
@@ -251,7 +254,7 @@ function post(e,cmds,st0){const D=entry(e);if(!D)return;stats.posts++;const s=st
  /* 대기 시트가 없는 보스가 서 있는데 엔진이 대기 그림이 아닌 그림(패턴 연출 그림 — 분노의 귀 p2 연기 손 같은 다른 형체)을 몸으로 그리면 마지막 대기 그림 유지(R1377b QA) */
  const odd=!D.anyRef&&!a&&!hurt&&k==='idle_side'&&!idleOf(D,c);
  if(!S){if((odd||blocked(D,c))&&holdIdle(e,s,c,cmds,st0,k.split('_')[0],a)){last={id:e.nativeId,k,hold:true};return;}const fit=!idleOf(D,c)&&fitEngine(e,s,c);last={id:e.nativeId,why:'no-sheet',k,fit};return;}
- if(place(e,s,D,c,S,f,sg,cmds,st0)){if(D.full)juice(e,s,c,a,hurt,k,sg,t);stats[k.split('_')[0]]++;last={id:e.nativeId,k,f,flip:sg<0};}}
+ if(place(e,s,D,c,S,f,sg,cmds,st0)){if(D.full)juice(e,s,c,a,hurt,k,sg,t);/* R1472 맞는 순간 멈칫(몸만 90ms 떪) */try{const M=M72();if(M)M.after(e,c,k.startsWith('atk')?a:null,k.startsWith('hit')&&hurt,t);}catch(_){}stats[k.split('_')[0]]++;last={id:e.nativeId,k,f,flip:sg<0};}}
 /* R1395 7분야 QA(#1145): full 몹은 칸 위에 몸짓을 더한다(발 줄 고정) — 대기 숨쉬기(키 ±1.2%), 피격 뒤로 젖힘(7°·키 4% 밀림, 0.15초에 걸쳐 풀림),
    공격 앞으로 들이밂(준비 때 살짝 물러났다가 때리는 순간 키 6% 영웅 쪽, 위·아래는 4%). 시트 칸만으로는 0.3·0.7 이 비슷해 보이던 것 */
 function juice(e,s,c,a,hurt,k,sg,t){const V=c.r1377Vis,F=c.r1377Foot;if(!(V>0)||!F)return;const fx=F[0],fy=F[1];let ang=0,dx=0,dy=0,sy=1,sx=1;

@@ -76469,8 +76469,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6591058,
-      "sha256": "e68abdf8f805b04387bb812178935e1e57144a0533d89afa9f426790c1260c2e"
+      "bytes": 6591147,
+      "sha256": "08b8b24f10c780996814cb0b17b8116ffa2c5a4c1d04b59062a2264f3b18749a"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -76844,8 +76844,8 @@
     },
     {
       "path": "mob-death-r462.js",
-      "bytes": 53026,
-      "sha256": "134d68f0be3ca332e44822404369b775efd5287c65af2ab3670201cf6be9f3fa"
+      "bytes": 53535,
+      "sha256": "666e390451c1f42cc693ebafc0378df9c4dfa8288f7e4f011989be0c7b370e91"
     },
     {
       "path": "mob-dim-rule-r1385.js",
@@ -76859,8 +76859,8 @@
     },
     {
       "path": "mob-dir-art-r1377.js",
-      "bytes": 46247,
-      "sha256": "81eb71fa549e48ffa77eb166ca28b9f6b8f14f9d9e74d4c1d31f919ec8c4f509"
+      "bytes": 47148,
+      "sha256": "8138685d8ea040790b557d954e0dc6e1d7a108cb8fa132547468562588ff1500"
     },
     {
       "path": "mob-dots-motion-r1349.js",
@@ -77081,6 +77081,16 @@
       "path": "motion-fx-r1229.js",
       "bytes": 32339,
       "sha256": "a466d6562c478f4be5786bbca7a899c68c592851424c67380fd69d9688cc8fea"
+    },
+    {
+      "path": "motion-r1472-data.js",
+      "bytes": 2679,
+      "sha256": "43cfd6ce7eef9834cef513e6667aae981e86f3442dc111ec89e7051e0b3701b9"
+    },
+    {
+      "path": "motion-r1472.js",
+      "bytes": 4930,
+      "sha256": "fbdb2fe197635f3ad841013090d076aadb351e06dd67d6e66a5a3485bd25990d"
     },
     {
       "path": "move-dir-r1001-data.js",
@@ -78453,9 +78463,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 15690,
-  "totalBytes": 2208591939,
-  "webHTMLSha256": "e68abdf8f805b04387bb812178935e1e57144a0533d89afa9f426790c1260c2e",
+  "fileCount": 15692,
+  "totalBytes": 2208601047,
+  "webHTMLSha256": "08b8b24f10c780996814cb0b17b8116ffa2c5a4c1d04b59062a2264f3b18749a",
   "largest": [
     {
       "path": "index.html",
