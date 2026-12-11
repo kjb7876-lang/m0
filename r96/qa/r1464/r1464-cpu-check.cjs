@@ -55,7 +55,9 @@ ok(fs.existsSync(path.join(R,'runtime-text/assets/r1177/s06-rival-dots-attack-8.
  {const B=T.enemies['@samongboss:총지배인'],H=T.enemies['b06-boss@ep1b06'];ok(B&&B.sheets.cast_side===(D&&D.cast['총지배인'])&&B.sheets.walk_side===H.sheets.walk_side,'⑥ 총지배인(R1395/013 몸) 보스 사본에 S10 시전 자세 cast_side, 몸 시트는 R1395 그대로',B&&Object.keys(B.sheets));
   ok(H&&H.mark===3&&!H.sheets.cast_side,'⑥ 회귀: 본편 b06-boss 총지배인 표에는 시전 자세 안 붙음',H&&Object.keys(H.sheets));
   const f10=D&&D.fx['총지배인'],f18=D&&D.fx['미카엘라'];ok(f10&&f10.py>=185&&f10.py<=196,'⑥ 총지배인 선택지 벽 fx 는 문 밑동(y≈193)을 자리 점에 세움',f10);ok(f18&&f18.py===134,'⑥ 미카엘라 fx 는 Dots 타깃 중심(128,134)을 자리 점에',f18);}
- for(const nm of ['검은 고리','상대 초인','첫 번째 나팔','일곱 번째 나팔','코어 아래의 검은 뿌리','봉합부인','강재헌','교주의 인장','검은 명령선','페르소나','총지배인','미카엘라','백색 손님','재판관','종이 왕','백색 사수','스토리텔러']){const f=D&&D.fx[nm],c=D&&D.cast[nm];ok(f&&/^assets\/r1464\/fx\//.test(f.path)&&ex(f.path)&&f.cell===256&&f.n===24&&f.cols===6&&f.fps===16,'⑥ '+nm+' 전용 스킬 fx24',f);ok(c&&ex(c.path)&&c.n===6&&c.cell===512,'⑥ '+nm+' 시전 자세 6칸',c);}
+ for(const nm of ['검은 고리','상대 초인','첫 번째 나팔','일곱 번째 나팔','코어 아래의 검은 뿌리','봉합부인','강재헌','교주의 인장','검은 명령선','페르소나','총지배인','미카엘라','백색 손님','재판관','종이 왕','백색 사수','스토리텔러']){const f=D&&D.fx[nm],c=D&&D.cast[nm];if(nm==='스토리텔러'){ok(f&&ex(f.path)&&f.n===24,'⑥ '+nm+' 전용 스킬 fx24',f);continue;}ok(f&&/^assets\/r1464\/fx\//.test(f.path)&&ex(f.path)&&f.cell===256&&f.n===24&&f.cols===6&&f.fps===16,'⑥ '+nm+' 전용 스킬 fx24',f);ok(c&&ex(c.path)&&c.n===6&&c.cell===512,'⑥ '+nm+' 시전 자세 6칸',c);}
+ /* S16 스토리텔러: QA 15차 — Dots 시전 몸(둥근 겹갑·두루마리 얼굴)이 게임 R380 제 그림(마디 갑주·종이 얼굴)과 다른 인물로 읽혀(8.52) 시전 동안에도 제 그림 유지, fx 만 Dots */
+ {const f=D&&D.fx['스토리텔러'];ok(f&&ex(f.path)&&f.n===24&&!D.cast['스토리텔러'],'⑥ 스토리텔러 = Dots S16 fx 만, 시전 자세는 제 그림(cast 표 없음)',D&&D.cast['스토리텔러']);}
  const W3={localStorage:{getItem:()=>null,setItem(){}},setTimeout:()=>0,fetch:undefined,__STORYWORLD_SAMONG_BOSS_DOTS_R1464__:D};W3.window=W3;const reg3={},sh3={};W3.__STORYWORLD_BOSS_IDENTITY_R1346__={register:(id,v)=>{reg3[id]=v;return v;},addSheet:(k,v)=>{sh3[k]=v;return v;}};
  vm.runInNewContext(CS('samong-boss-own-r1464.js'),W3);const O3=W3.__STORYWORLD_SAMONG_BOSS_OWN_R1464__;O3.registerAll&&O3.registerAll();
  /* 일곱 번째 나팔: 원본 틀(c104-mid)은 몸을 안 그림 → 엔진에 Dots B3 대기 칸을 자리 몸으로(꼭두각시 길 아님, R161 붉은 기운·어둡게 없음) */
@@ -69,7 +71,7 @@ ok(fs.existsSync(path.join(R,'runtime-text/assets/r1177/s06-rival-dots-attack-8.
  /* R380 제 그림 보스(검은 뿌리·봉합부인·순찰자)는 R1377 표가 없다 → 고유 스킬 시전 동안 R1464 frameFor 가 Dots 시전 자세 칸을 넘김(12-10 12:16Z S1~S3) */
  {let got=null;W3.__STORYWORLD_APPROVED_MOBS_R380__={frameOf:(e,m,id)=>(got={m,id},{path:m.path,assetFrame:{}})};W3.readyImage=()=>({image:{naturalWidth:3072}});const base={path:'own-r380'};
   {const f=D&&D.fx['순찰자'];ok(f&&ex(f.path)&&f.n===24&&f.scale===1.5,'⑥ 순찰자 = 전용 스킬 fx24(발자국 1.5배)',f);}
-  for(const nm of ['코어 아래의 검은 뿌리','봉합부인','순찰자','강재헌','검은 명령선','백색 손님','재판관','백색 사수','스토리텔러']){const C=D&&D.cast[nm];
+  for(const nm of ['코어 아래의 검은 뿌리','봉합부인','순찰자','강재헌','검은 명령선','백색 손님','재판관','백색 사수']){const C=D&&D.cast[nm];
    W3.time=10;const e=sb(nm,{samongR103:'sz115-S02-1',r1346CastT:9.75});got=null;const f=O3.ownFrame(e,base);
    ok(C&&f&&f.path===C.path&&got&&got.m.cell[0]===512&&got.m.attack[0]===2&&got.m.visibleHeight===C.vis&&C.vis>100&&got.m.facing===(nm==='순찰자'?'left':'right'),'⑥ '+nm+' 시전 .25초 = Dots 시전 자세 3번째 칸(512칸, 몸 키 표, 시트 얼굴 방향 — 순찰자 r2 는 왼쪽을 봄)',got&&got.m);
    W3.time=10.7;got=null;ok(O3.ownFrame(e,base)===base,'⑥ 경계: '+nm+' 시전 끝(.6초 지남) → 제 그림');
@@ -85,6 +87,7 @@ ok(fs.existsSync(path.join(R,'runtime-text/assets/r1177/s06-rival-dots-attack-8.
    const bk={path:'assets/r1395/038-arbelia-bound-tampered-command/walk_side6.webp'};got=null;ok(O3.ownFrame(e,bk)===bk,'⑥ 경계: 미카엘라 첫 순간 다른 그림(kair-great-03)일 땐 시전 칸 안 끼움');
    W3.time=10.7;got=null;ok(O3.ownFrame(e,bm)===bm,'⑥ 경계: 미카엘라 시전 끝 → 제 그림');
    W3.time=10;got=null;const ep=sb('페르소나',{samongR103:'sz115-S07-3',r1346CastT:9.75});ok(O3.ownFrame(ep,bm)===bm,'⑥ 회귀: 페르소나 미카엘라 얼굴은 S18 시전 칸 안 씀');}
+  W3.time=10;got=null;ok(O3.ownFrame(sb('스토리텔러',{samongR103:'sz115-RF-1',r1346CastT:9.75}),base)===base&&!got,'⑥ 스토리텔러 시전 .25초에도 제 R380 그림(QA 15차 연속성)');
   W3.time=10;got=null;ok(O3.ownFrame(sb('상대 초인',{r1346CastT:9.8}),base)===base&&!got,'⑥ 회귀: R1377 표 보스(상대 초인)는 R1377 cast_side 가 맡음 — frameFor 는 그대로');
   delete W3.readyImage;}
  ok(['검은 고리','상대 초인','첫 번째 나팔','일곱 번째 나팔','강재헌','교주의 인장','검은 명령선','페르소나','총지배인','미카엘라','백색 손님','재판관','종이 왕','백색 사수','스토리텔러'].every(nm=>{const r=reg3['sm1464:'+nm];return r&&sh3[r.sig.sheet]&&sh3[r.sig.sheet].path===D.fx[nm].path;}),'⑥ 네 보스 스킬 표가 Dots 전용 fx24 시트를 씀',Object.fromEntries(Object.entries(reg3).slice(0,4).map(([k,v])=>[k,v.sig.sheet])));

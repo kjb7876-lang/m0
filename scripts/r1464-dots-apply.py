@@ -225,7 +225,7 @@ FX_FIX = {'S3': s3_fx, 'S5': s5_fx, 'S6': s6_fx, 'S8': s8_fx, 'S9': s9_fx, 'S18'
 # QA 재심사(12-10 13:0xZ): S3 시전 6칸은 열쇠를 드는 칸이 없어 걷기로 읽힘(8.60) → 시전 자세는 빼고 R380 기본 몸 유지, Dots 새 시전 칸 재요청
 CAST_FACING = {'S3': 'left'}  # S3 r2 는 왼쪽(오른손 열쇠를 앞으로) 보는 시트 — 나머지 시전 시트는 오른쪽
 CAST_WHEN = {'S9': 'persona-hwando-w', 'S18': 'persona-michaela-w'}  # S9 페르소나 시전 자세는 환도 얼굴 한 가지(Dots 12-11) — 그 얼굴 그림일 때만
-CAST_OFF = set()
+CAST_OFF = {'S16'}  # QA 15차(12-11): S16 Dots 시전 몸(둥근 겹갑·두루마리 얼굴)이 게임 R380 스토리텔러(마디 갑주·종이 얼굴)와 다른 인물로 읽힘(8.52) → 시전 중에도 제 그림, fx 만. 같은 외형 r2 오면 다시 켬
 # R1377 표 몸인데 '@samong:' 표가 없는 보스: 시전 자세 사본을 만들 원본 표 키(총지배인 = 새빛호텔 총지배인 본인 R1395/013; 본편 b06-boss 표 자체는 안 건드림)
 CAST_HOST = {'S10': 'b06-boss@ep1b06'}  # S3 r2(12-10 14:16Z) 받음 — 예전 r1 은 열쇠 드는 칸이 없어 뺐었음
 for _k, _n in NEED.items(): FIX[('B4', _k)] = b4_atk if _k.startswith('atk_') else b4_plain(_n)

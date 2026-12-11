@@ -4,7 +4,7 @@
  → 정점 칸 알파 ×1.4, 낱장(밝기 ≥ 110)은 양피지빛으로 밝게, 먹 덩어리 아래에 옅은 종이빛 테(바닥과 떼기), 1.5배.
  ① 표 scale 1.5·py 128   ② 정점 칸(7·8·10, Dots 지시 정점 7~10) 먹·낱장 몸(⑤ 테 제외) 알파 평균 ≥ 215   ③ 낱장 밝기 ≥ 175(밝기 ≥ 110 픽셀)
  ④ 먹(밝기 < 80·알파 > 150) 칸마다 ≥ 300(2px 표본) — 먹이 살아 있음   ⑤ 종이빛 테(밝기 ≥ 150·알파 40~200) ≥ 150
- ⑥ 24번째 칸 완전 투명   ⑦ 시전 6칸·파일
+ ⑥ 24번째 칸 완전 투명   ⑦ 시전 자세 표 없음(QA 15차 연속성 — 시전 중에도 R380 제 그림)
 """
 import os, sys, json
 from PIL import Image
@@ -34,5 +34,5 @@ chk(im and all(k >= 300 for *_, k, _ in st), f'④ 먹 {[s[2] for s in st]}')
 chk(im and all(r >= 150 for *_, r in st), f'⑤ 종이빛 테 {[s[3] for s in st]}')
 chk(im and im.crop((5 * 256, 3 * 256, 6 * 256, 4 * 256)).split()[3].getextrema()[1] == 0, '⑥ 마지막 칸 투명')
 C = D['cast'].get('스토리텔러') or {}
-chk(C.get('n') == 6 and C.get('cell') == 512 and os.path.exists(os.path.join(R, C.get('path', 'x'))), '⑦ 시전 6칸', C)
+chk(not C, '⑦ 시전 자세 표 없음(QA 15차: Dots 시전 몸이 제 R380 그림과 다른 인물로 읽혀 시전 중에도 제 그림)', C)
 print(json.dumps({'total': n, 'failed': n - ok})); sys.exit(0 if ok == n else 1)
