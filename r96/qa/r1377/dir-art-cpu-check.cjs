@@ -195,13 +195,17 @@ ok(typeof API(world())?.inspect==='function'&&API(world()).inspect().installed==
  const C=D['mb-kair01-v31231@kair01'];ok(C&&C.sheets.idle_side&&C.sheets.idle_side.n===4&&C.sheets.idle_side.vis>0&&fs.existsSync(path.join(R,'runtime-text',C.sheets.idle_side.path)),'코어 오염체 옆 대기 + 시트 vis');}
 // R1478: 보스는 R425 '제 걸음' 기록으로 걷기를 읽는다 — 시전 중·맞아 밀리는 동안은 걷기 그림(방향·좌우)으로 바뀌지 않는다
 {const own=(c,sp)=>run(c,'window.__STORYWORLD_COMBAT_FLOW_R425__={ownStep:e=>('+sp+'===null?null:{t:time,sp:'+sp+'})};');
- ok(/R1377-dir-art-3/.test(src),'revision R1377-dir-art-3');
+ ok(/R1377-dir-art-4/.test(src),'revision R1377-dir-art-4');
  {const c=world(),e=mk('smob',{boss:true});own(c,0);idle(c,e);let L=[];for(let i=0;i<30;i++)L.push(draw(c,e,1/30,e=>{e.x+=.06;}));
   ok(L.every(k=>SH(k)!=='walk_side'),'boss knocked back (own step 0) → no walk sheet while sliding');ok(API(c).inspect().stats.slideHold>0,'slide counted');}
  {const c=world(),e=mk('smob',{boss:true});own(c,1.8);idle(c,e);let L=[];for(let i=0;i<30;i++)L.push(draw(c,e,1/30,e=>{e.x-=.06;}));
   ok(SH(L[L.length-1])==='walk_side'&&lr(L[L.length-1])<0,'boss walking on its own → walk_side, mirrored to the left');
   const t=run(c,'time');e.r61Action={start:t,releaseAt:t+.5,endAt:t+1};L=[];for(let i=0;i<20;i++)L.push(draw(c,e,1/30,e=>{e.x+=.06;}));
   ok(L.slice(4).every(k=>SH(k)!=='walk_side'),'boss casting (R61) while pushed the other way → walk sheet stops, no flip to the right');ok(API(c).inspect().stats.castHold>0,'cast hold counted');e.r61Action=null;}
+ {const c=world(),e=mk('smob',{boss:true});own(c,1.8);idle(c,e);let L=[];for(let i=0;i<30;i++)L.push(draw(c,e,1/30,e=>{e.x-=.06;}));
+  run(c,'window.__STORYWORLD_COMBAT_FLOW_R425__={ownOn:()=>true,ownStep:e=>null};');const t=run(c,'time');e.r61Action={start:t,releaseAt:t+.5,endAt:t+1};const h0=API(c).inspect().stats.castHold||0;L=[];
+  for(let i=0;i<20;i++)L.push(draw(c,e,1/30,e=>{e.x+=(i%2?-.08:.1);e.y+=(i%3?.05:-.07);}));
+  ok(L.every(k=>!/walk_(up|down)/.test(SH(k)))&&L.every(k=>SH(k)!=='walk_side'||lr(k)<0),'R425 on, no own-step record during an R61 dash → no up/down sheet and no flip to the right');ok((API(c).inspect().stats.castHold||0)>h0,'cast hold counted without a step record');e.r61Action=null;}
  {const c=world(),e=mk('smob',{boss:true});own(c,null);idle(c,e);let L=[];for(let i=0;i<30;i++)L.push(draw(c,e,1/30,e=>{e.x+=.06;}));
   ok(SH(L[L.length-1])==='walk_side','no R425 step record (off) → old rule: movement reads as walking');}
  {const c=world(),e=mk('smob');own(c,0);idle(c,e);let L=[];for(let i=0;i<30;i++)L.push(draw(c,e,1/30,e=>{e.x+=.06;}));
