@@ -3,6 +3,8 @@ import hashlib,http.client,json,os,time,urllib.request,urllib.error
 root=Path(__file__).resolve().parents[1];r=root/'r96';manifest=(r/'runtime-manifest.json').read_bytes();sha=lambda b:hashlib.sha256(b).hexdigest();rows=json.loads(manifest)['files'];base=os.environ['STORYWORLD_URL'].rstrip('/')+'/'
 expected={'web-manifest-r62.json':sha(manifest)}
 for v in rows:
+ if v['path']=='hero-sfx-r1476.js' or v['path'].startswith('assets/r1476/'):
+  expected[v['path']]=v['sha256']
  if v['path'] in ('spirit-beast-passive.js','spirit-beast-render.js') or v['path'].startswith('assets/spirit-beasts/'):
   expected[v['path']]=v['sha256']
  if v['path'] in ['mammon-miniature-pilot.js','mammon-bossroom.js','seven-sins-bossrooms.js','sin-room-art.js'] or v['path'].startswith(('assets/mammon-v3/','assets/sin-rooms/')):
