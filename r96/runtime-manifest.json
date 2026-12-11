@@ -32159,8 +32159,8 @@
     },
     {
       "path": "assets/r1464/fx/s16-manuscript-ink-squall-fx24.webp",
-      "bytes": 313816,
-      "sha256": "e4939c8f6b063363977379c1ba64fdbd8b3fd41910081cb2d8c553b673e728f6"
+      "bytes": 311876,
+      "sha256": "04b206ca98c919b7296bfc6550e612eed26fb765ceb4de8c7dfc41fa0281339e"
     },
     {
       "path": "assets/r1464/fx/s17-seventh-trumpet-fx24.webp",
@@ -78884,7 +78884,7 @@
     }
   ],
   "fileCount": 15776,
-  "totalBytes": 2220259260,
+  "totalBytes": 2220257320,
   "webHTMLSha256": "08b8b24f10c780996814cb0b17b8116ffa2c5a4c1d04b59062a2264f3b18749a",
   "largest": [
     {

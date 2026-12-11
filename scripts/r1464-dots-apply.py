@@ -182,7 +182,7 @@ def s15_fx(im):
     return ink_rim(lit, cells=range(2, 20), mul=1.4, grow=7)
 def s16_fx(im):
     """S16 스토리텔러 원고 잉크 소나기: 먹 안개(밝기 약 87)·회색 낱장이 정점에서도 알파 약 .7 → RF 어두운 바닥에 먹이 묻힘
-    → 낱장(밝기 ≥ 110)은 양피지빛으로 밝게, 정점 칸(3~16) 알파 ×1.3, 먹 덩어리 아래 옅은 종이빛 테(알파 넓힘 5px, .45)로 바닥과 뗌. 표 scale 1.5"""
+    → 낱장(밝기 ≥ 110)은 양피지빛으로 밝게, 정점 칸(3~16) 알파 ×1.4, 먹 덩어리 아래 옅은 종이빛 테(알파 넓힘 3px, .3 — .45·5px 는 헤드리스 RF 에서 먹이 종이 덩어리로 묻힘)로 바닥과 뗌. 표 scale 1.5"""
     from PIL import ImageFilter
     out = Image.new('RGBA', im.size)
     for i in range(24):
@@ -191,11 +191,11 @@ def s16_fx(im):
         m = lum.point(lambda v: 255 if v >= 110 else 0)
         lit = Image.merge('RGB', (r.point(lambda v: min(255, int(22 + v * 1.25))), g.point(lambda v: min(255, int(18 + v * 1.22))), b.point(lambda v: min(255, int(10 + v * 1.12)))))
         rgb = Image.composite(lit, Image.merge('RGB', (r, g, b)), m)
-        if 3 <= i <= 16: a = a.point(lambda v: min(255, int(v * 1.3)))
+        if 3 <= i <= 16: a = a.point(lambda v: min(255, int(v * 1.4)))
         c = Image.merge('RGBA', (*rgb.split(), a))
         if 3 <= i <= 16:
             ink = Image.composite(a, Image.new('L', a.size, 0), lum.point(lambda v: 255 if v < 90 else 0))
-            rim = ink.filter(ImageFilter.MaxFilter(11)).filter(ImageFilter.GaussianBlur(2)).point(lambda v: int(v * .45))
+            rim = ink.filter(ImageFilter.MaxFilter(7)).filter(ImageFilter.GaussianBlur(2)).point(lambda v: int(v * .3))
             sh = Image.merge('RGBA', (*Image.new('RGB', a.size, (214, 202, 178)).split(), rim)); sh.alpha_composite(c); c = sh
         out.paste(c, box[:2])
     return out
