@@ -19,17 +19,18 @@ function boot(o={}){
  const document={body,createElement:mk,getElementById:()=>null,querySelector:()=>null};
  const window={matchMedia:q=>({matches:!!(o.reduce&&/reduce/.test(q))}),__STORYWORLD_FX_SPRITES_R106__:{on:()=>true,draw:(nm,F,x,y,w,h,op={})=>{draws.push({nm,x,y,w,h,alpha:op.alpha,sc:String(env.__sc||'').replace(/^r330:(?:hazard:)?/,'').split(':')[0],t:env.__t?.()});}}};
  const room={id:'z',enemies:[],difficultyR63:'normal'};
- const env={window,document,localStorage:{getItem:k=>k in store?store[k]:null,setItem:(k,v)=>{store[k]=String(v);}},hazards,effects,player,room,started:true,ctx:{scope:(a,f)=>{const was=env.__sc;env.__sc=a.id;try{f();}finally{env.__sc=was;}}},
+ const imgs=[];const ctxObj={scope:(a,f)=>{const was=env.__sc;env.__sc=a.id;try{f();}finally{env.__sc=was;}},globalAlpha:1,filter:'none',drawImage(im,...r){imgs.push({path:im&&im.path,r,alpha:this.globalAlpha,filter:this.filter,sc:String(env.__sc||'').replace(/^r330:(?:hazard:)?/,'').split(':')[0],t:env.__t?.()});}};
+ const env={window,document,readyImage:o.images?(p=>({image:{path:p,width:p.includes('cloud12')?3072:6144,height:256,naturalWidth:p.includes('cloud12')?3072:6144,naturalHeight:256}})):undefined,localStorage:{getItem:k=>k in store?store[k]:null,setItem:(k,v)=>{store[k]=String(v);}},hazards,effects,player,room,started:true,ctx:ctxObj,
   project:(x,y)=>({x:x*32,y:y*16}),actorHeight:()=>60,toast:t=>toasts.push(t),moveActor:(a,dx,dy)=>{a.x+=dx;a.y+=dy;},hurt:(d,s)=>{player.hp-=d;(env.__hurts=env.__hurts||[]).push(s);},blocked:()=>false,uid:0};
  const g=new Function(...Object.keys(env),'let time=0,shake=0,tick=function(){},drawEffect=function(){},drawHazard=function(){};Math.random=arguments[arguments.length-1];'+src+';return {W:window,setT:v=>{time=v;},T:()=>time,tick:()=>tick(),drawFx:()=>drawEffect({type:"r330-fx"}),shake:()=>shake,setShake:v=>{shake=v;}};')(...Object.values(env),rnd);
- env.__t=()=>g.T();return {g,D:window.__STORYWORLD_DISASTER_R330__,hazards,effects,toasts,draws,els,body,player,room,env,store};
+ env.__t=()=>g.T();return {g,imgs,D:window.__STORYWORLD_DISASTER_R330__,hazards,effects,toasts,draws,els,body,player,room,env,store};
 }
 const BOSS=(id,name,extra)=>({id,name,boss:true,hp:100,maxHp:100,x:9,y:5,damage:20,spawnState:'active',...(extra||{})});
 // ① 종류 13가지 + 한국어 이름
 {const {D}=boot();ok(D.KINDS.length>=13&&NEW.every(k=>D.KINDS.includes(k))&&OLD.every(k=>D.KINDS.includes(k)),'재해 종류 8→13 이상',D.KINDS);
  ok(NEW.every(k=>/[가-힣]/.test(D.NAME[k]||'')),'새 재해 한국어 이름',D.NAME);}
 // ② 새 종류마다 시전 → 예고 있는 피해 위험지대, 종류별 특징
-function castRun(kind,secs=8,bossExtra){const b=boot();const e=BOSS('b-'+kind,'시험 보스',bossExtra);b.room.enemies.push(e);b.g.setT(10);b.g.tick();b.D.cast(e,kind);const seen=new Set();const all=[];let maxDim=0,maxShake=0,banner=0;
+function castRun(kind,secs=8,bossExtra,bo){const b=boot(bo);const e=BOSS('b-'+kind,'시험 보스',bossExtra);b.room.enemies.push(e);b.g.setT(10);b.g.tick();b.D.cast(e,kind);const seen=new Set();const all=[];let maxDim=0,maxShake=0,banner=0;
  for(let t=10;t<=10+secs;t+=.05){b.player.x=5;b.player.y=5;b.g.setT(t);b.g.tick();for(const h of b.hazards)if(!seen.has(h)){seen.add(h);all.push({...h,born:t});}b.g.drawFx();const om=b.D.omen?.();if(om)maxDim=Math.max(maxDim,om.edge||0);maxShake=Math.max(maxShake,b.g.shake());}
  banner=b.els.filter(x=>/재해/.test(x.textContent||'')).length;return {b,e,all,maxDim,maxShake,banner,ins:b.D.inspect()};}
 for(const k of NEW){const r=castRun(k);const dmg=r.all.filter(h=>!h.r330Zone);
@@ -85,4 +86,14 @@ for(const k of[...OLD,...NEW]){const r=castRun(k);ok(r.maxDim<=(k==='eclipse'?.4
  const hit=r.b.draws.filter(d=>d.sc==='eclipse'&&d.nm==='orb'&&d.t>=10+1+2.4&&d.w>=60*1.8);ok(hit.length>=1,'일식: 붕괴 뒤에도 하늘의 검은 해가 보임(영웅 키 1.8배 이상)',hit.length);}
 {const sky=k=>{const b=boot();const e=BOSS('sk','x');b.room.enemies.push(e);b.g.setT(10);b.g.tick();b.D.cast(e,k);b.g.setT(11);b.g.tick();const el=b.els.find(x=>x.className==='r1468-sky');return el?String(el.style.background||''):'';};
  const br=sky('bloodrain'),ec=sky('eclipse'),qk=sky('quake');ok(/linear-gradient/.test(qk),'하늘 어둠은 위에서 내려오는 띠(맵 비네트와 구분)',qk.slice(0,80));ok(br!==qk&&/rgba\(\s*(\d+)/.test(br)&&+br.match(/rgba\(\s*(\d+)\s*,\s*(\d+)/)[1]>+br.match(/rgba\(\s*(\d+)\s*,\s*(\d+)/)[2]*2,'피의 비 하늘은 핏빛',br.slice(0,80));ok(ec!==qk,'일식 하늘은 다른 색',ec.slice(0,60));}
+// ⑨ R1468c Dots 정식 시트(SW-R1468-01~05, 12-11) — 그림 준비되면 시트 프레임으로, 안 되면 임시 합성
+{const SH={quake:['SW-R1468-01_quake24.webp',['fissure']],storm:['SW-R1468-02_storm24.webp',['bolt']],bloodrain:['SW-R1468-03_bloodrain24.webp',['drop']],eclipse:['SW-R1468-04_eclipse24.webp',['eclipse']],rockfall:['SW-R1468-05_rockfall24.webp',['boulder']]};
+ for(const f of [...Object.values(SH).map(v=>v[0]),'SW-R1468-03_bloodcloud12.webp']){const fp=path.join(root,'runtime-text/assets/r1468/',f);ok(fs.existsSync(fp)&&fs.statSync(fp).size>50000,'시트 파일 있음: '+f);ok(src.includes("'assets/r1468/"+f+"'"),'R330 이 시트를 씀: '+f);}
+ for(const [k,[file,fks]] of Object.entries(SH)){const r=castRun(k,8,undefined,{images:true});const im=r.b.imgs.filter(d=>d.path==='assets/r1468/'+file);
+  ok(im.length>=10,k+': 시트 '+file+' 로 그림',im.length);const fr=new Set(im.map(d=>d.r[0]));ok(fr.size>=12&&[...fr].every(x=>x%256===0&&x>=0&&x<6144),k+': 시트 프레임 12칸 이상 차례로(칸 경계 256)',[...fr].length);
+  ok(im.every(d=>d.alpha>0&&d.alpha<=1&&!/blur|drop-shadow/.test(d.filter||'')),k+': 투명도·필터 안전');
+  for(const fk of fks){const temp=r.b.draws.filter(d=>d.sc===fk&&['spike','bolt','shard','flare','line','orb'].includes(d.nm));ok(temp.length===0,k+': 시트가 있으면 '+fk+' 임시 조각(spike·bolt·shard·flare·line·orb) 안 그림',[...new Set(temp.map(d=>d.nm))]);}
+  const r0=castRun(k,8);ok(r0.b.imgs.length===0&&r0.b.draws.some(d=>fks.includes(d.sc)),k+': 그림 준비 전엔 임시 합성 그대로(빈 화면 없음)');}
+ {const r=castRun('bloodrain',8,undefined,{images:true});ok(r.b.imgs.some(d=>d.path==='assets/r1468/SW-R1468-03_bloodcloud12.webp'&&d.r[0]<3072),'피의 비: 하늘 핏빛 구름 시트 12칸',r.b.imgs.filter(d=>/cloud/.test(d.path)).length);}
+ {const r=castRun('rockfall',3,undefined,{images:true});const all=r.b.imgs.filter(d=>/rockfall24/.test(d.path)&&d.t<10+1+.85);const im=all.filter(d=>Math.abs(d.r[4]-all[0].r[4])<.5);/* 첫 바위 하나만 */const ys=im.map(d=>d.r[5]);ok(ys.length>=3&&ys[ys.length-1]>ys[0]+20,'낙석: 예고 동안 돌이 하늘에서 떨어짐(그리는 y 가 내려옴)',{first:ys[0],last:ys[ys.length-1]});}}
 console.log(bad?`FAIL ${bad} / PASS ${n}`:`ALL PASS ${n}`);process.exit(bad?1:0);
