@@ -31993,6 +31993,66 @@
       "sha256": "861fca34d339c6b4a74c720aaf057367bcbe8e8db241ae0063994207d289ed02"
     },
     {
+      "path": "assets/r1463/ts03/atk_down6.webp",
+      "bytes": 255924,
+      "sha256": "5f87fc7163885a229907494aa5095e10ebb6beffe869fa292f66476fea24c78e"
+    },
+    {
+      "path": "assets/r1463/ts03/atk_side6.webp",
+      "bytes": 281714,
+      "sha256": "f8c0ed18a5b45f48adadcfd44adbb10453694ccd8c5e2b5d13d1f57b0e49549c"
+    },
+    {
+      "path": "assets/r1463/ts03/atk_up6.webp",
+      "bytes": 227548,
+      "sha256": "920c116a647bdf5c1f29d0b16f3e2696b0c87a9e64fd49cd12d5f723fd931140"
+    },
+    {
+      "path": "assets/r1463/ts03/body.webp",
+      "bytes": 47216,
+      "sha256": "9293ead701b375491284120000a91be2e1254472ff5ab17ba2a6a27deba3b7f0"
+    },
+    {
+      "path": "assets/r1463/ts03/death_side6.webp",
+      "bytes": 210214,
+      "sha256": "a42065217307e319a55135c32e1aca18e6523d412621e442ef16e5df3608c7d5"
+    },
+    {
+      "path": "assets/r1463/ts03/hit_side3.webp",
+      "bytes": 156816,
+      "sha256": "c04e1d173f057a121554c2f4e17737941c6db817a717387dcf488e845e8a11fe"
+    },
+    {
+      "path": "assets/r1463/ts03/idle_side4.webp",
+      "bytes": 193340,
+      "sha256": "f8149fe5585fe207382b47a5fd724cd739ab636144d75427ed68a9917e67f3be"
+    },
+    {
+      "path": "assets/r1463/ts03/skill_cast_side8.webp",
+      "bytes": 368480,
+      "sha256": "cce006a8de9808731bbab0e52f42d69c4b37fc95ee8829a4014784cba5402e0f"
+    },
+    {
+      "path": "assets/r1463/ts03/skill_fx8.webp",
+      "bytes": 210888,
+      "sha256": "c1ce21c835ac188269ec2832e12799cb2165026f9cfdbbd879555a18a3176d5b"
+    },
+    {
+      "path": "assets/r1463/ts03/walk_down4.webp",
+      "bytes": 173876,
+      "sha256": "07edff77b42c28b8cff0f4fb306bc0dfdb11c4eacb8b1efce3221da27b314a3e"
+    },
+    {
+      "path": "assets/r1463/ts03/walk_side6.webp",
+      "bytes": 308244,
+      "sha256": "a1589beb8df470b583e204c0fb896c2cd3d08adbc7d02cc8248197a7ec745fb9"
+    },
+    {
+      "path": "assets/r1463/ts03/walk_up4.webp",
+      "bytes": 163466,
+      "sha256": "61c3c9c2f269a30c6fdea825fd14f74bb9afff42e736e69fe7d90ce2677a2d07"
+    },
+    {
       "path": "assets/r1464/b1-rival-superhuman/atk_down6.webp",
       "bytes": 239540,
       "sha256": "f015ccab55d6cfe7b6876933b0f72dca25d613ced05b2622d8b25e5f80db900d"
@@ -78564,8 +78624,8 @@
     },
     {
       "path": "thoughtform-tower-r1463.js",
-      "bytes": 2663,
-      "sha256": "bff3c7eea5981eca942d206bf84c938b86c399a50d2ba08073b05ac224ecbc9d"
+      "bytes": 3678,
+      "sha256": "c9101e3e61ec12c01ce8a42f3cfdced87ff3c0a46314ac44b1dde624614129f6"
     },
     {
       "path": "thread-custom-r1016.js",
@@ -78873,8 +78933,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 15774,
-  "totalBytes": 2219760699,
+  "fileCount": 15786,
+  "totalBytes": 2222359440,
   "webHTMLSha256": "08b8b24f10c780996814cb0b17b8116ffa2c5a4c1d04b59062a2264f3b18749a",
   "largest": [
     {
