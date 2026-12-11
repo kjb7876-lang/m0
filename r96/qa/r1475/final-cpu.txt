@@ -1,0 +1,65 @@
+PASS runtime-text 사본과 같음
+PASS pages.yml 검사 단계
+PASS R1015·R142 사본 같음
+PASS B PC 간이설정에서 바로 보임(R1015 SETTINGS_KEEP)
+PASS A 기본 불투명도 .666
+PASS A 설정창 원래 반환값
+PASS A 세부 슬라이더 20~100 그대로
+PASS A 0.1% 단위
+PASS A 처음 값 66.6
+PASS A 표시 66.6%
+PASS A 슬라이더가 값을 바꿈
+PASS B 간이설정 구역에 줄 있음
+PASS B 음량 줄 바로 앞
+PASS B 전투 화면 구역엔 없음
+PASS B 단추 셋
+PASS B 단추 글자
+PASS B 기본 66.6 눌림
+PASS B 33.3% 누름 → .333
+PASS B 저장
+PASS B 눌림 표시 바뀜
+PASS B 77.7% → .777
+PASS B 세부 슬라이더도 같이 바뀜
+PASS B 다시 열어도 한 줄
+PASS B 프리셋 노출
+PASS B 휴대폰 더 보기로 접혀도 다시 음량 줄 앞으로
+PASS B 간이설정 구역 없으면 전투 화면 구역 끝
+PASS B 설정 구역 없어도 오류 없음
+PASS C 예전 기본값 .4 저장 → .666 한 번
+PASS C 표식 저장
+PASS C 표식 뒤 사용자가 고른 .4 는 그대로
+PASS C R1297 전 기본 .6 → .4 → .666
+PASS C 사용자가 고른 .8 그대로
+PASS C 사용자가 고른 .25 그대로
+PASS C 저장할 때 표식 함께
+PASS C 끄기 설정 유지
+PASS D 적중 .666
+PASS D 큰 적중 ×.75
+PASS D 적중 아닌 효과 그대로
+PASS D 시전 소용돌이 .666
+PASS D sig-hit 명령은 이 길에서 그대로
+PASS E 분류 넷 0.333
+PASS E 0.333 적중 첫 .1초 = 값
+PASS E 0.333 적중 꼬리 = 값×.25/.6
+PASS E 0.333 기타 시전·스킬 = 값
+PASS E 0.333 몸 위 겹침 = 값×.5
+PASS E 0.333 위험 범위 .7·배경 .35 그대로
+PASS E 0.333 일관: 적중 첫 순간 = 시전 ≥ 몸 위
+PASS E 분류 넷 0.666
+PASS E 0.666 적중 첫 .1초 = 값
+PASS E 0.666 적중 꼬리 = 값×.25/.6
+PASS E 0.666 기타 시전·스킬 = 값
+PASS E 0.666 몸 위 겹침 = 값×.5
+PASS E 0.666 위험 범위 .7·배경 .35 그대로
+PASS E 0.666 일관: 적중 첫 순간 = 시전 ≥ 몸 위
+PASS E 분류 넷 0.777
+PASS E 0.777 적중 첫 .1초 = 값
+PASS E 0.777 적중 꼬리 = 값×.25/.6
+PASS E 0.777 기타 시전·스킬 = 값
+PASS E 0.777 몸 위 겹침 = 값×.5
+PASS E 0.777 위험 범위 .7·배경 .35 그대로
+PASS E 0.777 일관: 적중 첫 순간 = 시전 ≥ 몸 위
+PASS E 이미 더 옅은 이펙트는 올리지 않음
+PASS E 회귀: R1271 없으면 R1369 원래 상한
+PASS E 100% 도 위험·배경 그대로
+R1475 CPU 검사 통과 64
