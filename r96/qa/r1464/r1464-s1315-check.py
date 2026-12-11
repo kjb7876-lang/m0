@@ -44,6 +44,8 @@ if C15:
     a0 = cim.crop((0, 0, 512, 512)).split()[3].point(lambda v: 255 if v > 40 else 0).getbbox()
     b3, b2 = bright(3, 415, 505, 150, 170), bright(2, 380, 410, 145, 175)
     chk(b3 >= 60 and b2 >= 20 and a0 and a0[2] <= 380, f'⑦ S15 손끝 조준선 {b3}·섬광 {b2}·1칸 오른끝 {a0 and a0[2]}')
+    b4 = bright(4, 400, 512, 140, 180)
+    chk(b4 == 0, f'⑧ QA 14차: 5번째 칸(손 내림)엔 손끝에서 떨어져 허공에 뜬 조준선 잔상 없음 {b4}')
 else:
     chk(False, '⑦ S15 시전 없음')
 print(json.dumps({'total': n, 'failed': n - ok})); sys.exit(0 if ok == n else 1)

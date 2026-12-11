@@ -182,7 +182,7 @@ def s15_fx(im):
     return ink_rim(lit, cells=range(2, 20), mul=1.4, grow=7)
 def s15_cast(im):
     """S15 백색 사수 시전(QA 13차 8.64: 총이 늘어진 손짓·가리키기뿐이라 '사수'로 안 읽힘, QA 권고 ②) → 손짓이 곧 발사 명령으로 읽히게
-    3번째 칸 손 내밂(손끝 ≈ 390,160)에 은빛 모임 섬광, 4번째 칸 가리킴(손끝 ≈ 405,159)에서 칸 끝까지 은빛 조준선+손끝 섬광, 5번째 칸 조준선 잔상(알파 .45). 원본 몸 픽셀은 그대로(위에만 얹음)"""
+    3번째 칸 손 내밂(손끝 ≈ 390,160)에 은빛 모임 섬광, 4번째 칸 가리킴(손끝 ≈ 405,159)에서 칸 끝까지 은빛 조준선+손끝 섬광. 원본 몸 픽셀은 그대로(위에만 얹음)"""
     from PIL import ImageDraw, ImageFilter
     out = im.copy()
     def put(i, draw_fn, fade=1.0):
@@ -199,7 +199,7 @@ def s15_cast(im):
         d.line((x0, y0, x1, y1), fill=(232, 242, 255, 255), width=4); d.line((x0, y0, x1, y1), fill=(255, 255, 255, 255), width=2)
     put(2, lambda d: star(d, 392, 160, 16, 5))
     put(3, lambda d: (line(d, 410, 159, 508, 157), star(d, 409, 159, 24, 7)))
-    put(4, lambda d: line(d, 420, 159, 508, 157), fade=.45)
+    # 5번째 칸 잔상선은 뺌(QA 14차: 손을 내린 칸에서 손끝과 떨어져 허공에 뜬 선 조각으로 보임)
     return out
 FX_LOSSLESS = {'S8'}
 FX_FIX = {'S3': s3_fx, 'S5': s5_fx, 'S6': s6_fx, 'S8': s8_fx, 'S9': s9_fx, 'S18': s18_fx, 'S11': s11_fx, 'S12': s12_fx, 'S13': s13_fx, 'S15': s15_fx}; CAST_FIX = {'S15': s15_cast}; FX_EXTRA = {'S3': {'scale': 1.5}, 'S5': {'scale': 1.3}, 'S6': {'scale': 1.6}, 'S8': {'scale': 1.4}, 'S9': {'scale': 1.5}, 'S10': {'py': 190, 'scale': 1.5, 'bright': 1.2}, 'S18': {'py': 134, 'scale': 1.7}, 'S12': {'py': 122, 'scale': 1.6}, 'S11': {'scale': 1.6}, 'S13': {'py': 179, 'scale': 1.5}, 'S15': {'py': 180, 'scale': 1.6}}  # S10 선택지 벽은 문 밑동(y≈193)을 자리 점에 세움(RB 세피아 바닥에서 작고 옅어 1.5배·밝기 1.2), S18 은 Dots 타깃 중심 (128,134)
