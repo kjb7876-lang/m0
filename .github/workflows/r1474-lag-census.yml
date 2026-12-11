@@ -51,8 +51,6 @@ jobs:
           TAG=on OUT=r96/qa/r1474/evidence/census-on.json node r96/qa/r1474/lag-census.mjs 2>&1 | tee r96/qa/r1474/evidence/census-on.txt
           TAG=small-off VW=480 VH=270 INIT='{"storyworld.r1474.tex":"0"}' OUT=r96/qa/r1474/evidence/census-small-off.json node r96/qa/r1474/lag-census.mjs 2>&1 | tee r96/qa/r1474/evidence/census-small-off.txt || true
           TAG=small-on VW=480 VH=270 OUT=r96/qa/r1474/evidence/census-small-on.json node r96/qa/r1474/lag-census.mjs 2>&1 | tee r96/qa/r1474/evidence/census-small-on.txt || true
-          set -o pipefail
-          if ls r96/qa/r1474/*-browser.mjs >/dev/null 2>&1; then for f in r96/qa/r1474/*-browser.mjs; do node "$f" 2>&1 | tee -a r96/qa/r1474/evidence/browser.txt; done; fi
       - name: Keep evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -60,3 +58,33 @@ jobs:
           name: r1474-lag-census
           path: r96/qa/r1474/evidence
           if-no-files-found: warn
+  browser:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          show-progress: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Build site
+        run: python scripts/build-r96.py
+      - name: Install pinned test browser
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.56.0
+          ok=0; if timeout 240 npx playwright install --with-deps chromium; then ok=1; fi
+          if [ "$ok" != 1 ]; then npx playwright install chromium; fi
+      - name: R1474 browser check
+        env:
+          SW_URL: http://127.0.0.1:4396/site/
+        run: |
+          python -m http.server 4396 --bind 127.0.0.1 --directory r96/hospital-three-pc > /tmp/r1474-http.log 2>&1 &
+          sleep 2
+          set -o pipefail
+          for f in r96/qa/r1474/*-browser.mjs; do node "$f" 2>&1 | tee -a /tmp/r1474-browser.txt; done

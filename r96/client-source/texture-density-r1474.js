@@ -16,11 +16,13 @@ if(typeof window==='undefined'||window.__STORYWORLD_TEXTURE_DENSITY_R1474__)retu
 const REV='R1474-texture-density-1',KEY='storyworld.r1474.tex';
 const MIN_PX=250000,MARGIN=1.3,MAX_F=4;
 let on=true;try{on=localStorage.getItem(KEY)!=='0';}catch(_){}
-const stats={copies:0,copyMs:0,savedPx:0,upgrades:0,keptUploaded:0,keptOdd:0,keptSmall:0,decided:0,errors:0};
+const stats={copies:0,copyMs:0,savedPx:0,upgrades:0,keptUploaded:0,keptOdd:0,keptSmall:0,keptOther:0,decided:0,errors:0};
 let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.stack||e).slice(0,300);};
 const now=()=>{try{return performance.now();}catch(_){return Date.now();}};
 // 텍스처 → {orig, f, pinned}. 경로 → 이번 실행에서 본 가장 작은 비율(다시 만들어진 텍스처도 같은 배율로).
-const info=new WeakMap(),minRatioBySrc=new Map(),recent=[];
+const info=new WeakMap(),minRatioBySrc=new Map(),recent=[],seen=[];
+// 진단: 처음 본 텍스처마다 왜 그렇게 정했는지(최근 80건).
+const note=(why,im,w,h,r,f)=>{seen.push({why,cls:im?.constructor?.name||typeof im,src:String(im?.src||'').slice(-70),w,h,ratio:r>0?Math.round(r*100)/100:0,f});if(seen.length>80)seen.shift();};
 const three=()=>{try{return window.__STORYWORLD_PHASE1__?.controller?.state?.three||null;}catch(_){return null;}};
 let pxScale=1,pxScaleAt=-1;
 function bufferScale(){const t=now();if(t-pxScaleAt<500)return pxScale;pxScaleAt=t;
@@ -36,14 +38,14 @@ function copyOf(im,f){const t0=now();const w=im.naturalWidth||im.width,h=im.natu
  g.drawImage(im,0,0,c.width,c.height);stats.copies++;stats.copyMs+=now()-t0;stats.savedPx+=w*h-c.width*c.height;c.__r1474Of=im;c.__r1474F=f;return c;}
 function decide(tex,c){
  const im=c.image;if(info.has(tex))return;
- if(!(im instanceof HTMLImageElement||(typeof ImageBitmap==='function'&&im instanceof ImageBitmap))||tex.image!==im){info.set(tex,{orig:tex.image,f:1,pinned:true});return;}
+ if(!(im instanceof HTMLImageElement||(typeof ImageBitmap==='function'&&im instanceof ImageBitmap))||tex.image!==im){stats.keptOther++;note(tex.image!==im?'texImageDiffers':'notImage',im,im?.width,im?.height,0,1);info.set(tex,{orig:tex.image,f:1,pinned:true});return;}
  const w=im.naturalWidth||im.width,h=im.naturalHeight||im.height;
- if(w*h<MIN_PX){stats.keptSmall++;info.set(tex,{orig:im,f:1,pinned:true});return;}
+ if(w*h<MIN_PX){stats.keptSmall++;note('small',im,w,h,0,1);info.set(tex,{orig:im,f:1,pinned:true});return;}
  const r=ratioOf(c);if(!(r>0))return;/* 비율을 못 재면 다음 장면에 다시 본다 */
  const src=String(im.src||'');const seen=minRatioBySrc.get(src);const use=seen?Math.min(seen,r):r;if(src)minRatioBySrc.set(src,use);
  let f=factorFor(use);while(f>1&&(w%f||h%f))f/=2;
- if(f>1&&uploaded(tex)){stats.keptUploaded++;info.set(tex,{orig:im,f:1,pinned:true});return;}
- stats.decided++;if(f===1){if(factorFor(use)>1)stats.keptOdd++;info.set(tex,{orig:im,f:1,pinned:false});return;}
+ if(f>1&&uploaded(tex)){stats.keptUploaded++;note('uploaded',im,w,h,use,f);info.set(tex,{orig:im,f:1,pinned:true});return;}
+ stats.decided++;note(f===1?(factorFor(use)>1?'odd':'near'):'copy',im,w,h,use,f);if(f===1){if(factorFor(use)>1)stats.keptOdd++;info.set(tex,{orig:im,f:1,pinned:false});return;}
  tex.image=copyOf(im,f);tex.needsUpdate=true;info.set(tex,{orig:im,f,pinned:false});
  recent.push({src:src.slice(-90),w,h,f,ratio:Math.round(use*100)/100});if(recent.length>40)recent.shift();}
 // 되돌리기: 이미 작은 크기로 자리 잡은 GPU 텍스처에는 큰 그림을 덮어쓸 수 없다(Three 는 저장 공간을 한 번만 잡는다).
@@ -64,6 +66,6 @@ function install(){try{if(wrapped)return true;const CS=window.StoryPhase1?.Comma
 if(!install()){let n=0;const timer=setInterval(()=>{if(install()||++n>600)clearInterval(timer);},100);}
 function set(v){on=!!v;try{localStorage.setItem(KEY,on?'1':'0');}catch(_){}return on;}
 function inspect(){return {revision:REV,on,wrapped,minPx:MIN_PX,margin:MARGIN,maxFactor:MAX_F,bufferScale:pxScale,learnedSources:minRatioBySrc.size,
- recent:recent.map(r=>({...r})),stats:{...stats,copyMs:Math.round(stats.copyMs*10)/10,savedMpx:Math.round(stats.savedPx/1e5)/10},lastError};}
+ recent:recent.map(r=>({...r})),seen:seen.map(r=>({...r})),stats:{...stats,copyMs:Math.round(stats.copyMs*10)/10,savedMpx:Math.round(stats.savedPx/1e5)/10},lastError};}
 window.__STORYWORLD_TEXTURE_DENSITY_R1474__=Object.freeze({revision:REV,inspect,set,factorFor,ratioOf,active:()=>on&&wrapped});
 })();

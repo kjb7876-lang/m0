@@ -29,6 +29,7 @@ const res=await p.evaluate(async()=>{const api=window.__STORYWORLD_TEXTURE_DENSI
   const shot=src=>{const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';g.drawImage(src,0,0,W,H);return g.getImageData(0,0,W,H).data;};
   const a=shot(im),c=shot(small);let s=0;for(let i=0;i<a.length;i++)s+=Math.abs(a[i]-c[i]);diffs.push({src:d.src,f:d.f,ratio:d.ratio,screen:W+'x'+H,meanAbs:+(s/a.length).toFixed(2)});}
  return {ins,diffs};});
+{const g={};for(const x of res.ins?.seen||[])g[x.why]=(g[x.why]||0)+1;console.log('R1474 seen',JSON.stringify(g));for(const x of (res.ins?.seen||[]).filter(x=>x.why!=='small'))console.log('  seen',x.why,x.cls,x.w+'x'+x.h,'ratio',x.ratio,'f',x.f,x.src);}
 console.log(JSON.stringify({r1474:res,glWarn:glWarn.slice(0,10),pageErrors:errs.slice(0,5)}));
 const s=res.ins?.stats||{};const worst=Math.max(0,...(res.diffs||[]).map(d=>d.meanAbs));
 const fails=[];if(res.missing)fails.push('overlay missing');if(!res.ins?.wrapped)fails.push('not wrapped');if(s.errors)fails.push('overlay errors '+s.errors+' '+res.ins.lastError);
