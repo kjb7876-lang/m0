@@ -180,9 +180,12 @@ function fist(body,fore){
 }
 function sole(body,shin){const sk=body.skeleton,fb=sk.bones.indexOf(shin);if(fb<0)return null;const G=body.geometry,P=G.attributes.position,SI=G.attributes.skinIndex,SW=G.attributes.skinWeight;if(!P||!SI||!SW)return null;
  const M=new T.Matrix4().multiplyMatrices(sk.boneInverses[fb],body.bindMatrix),v=new T.Vector3(),pts=[];
+ // SW-0030 발목 보조 관절도 정강이에 속한다. 양자화 전 모델 미터로 바닥 3cm를 고른다.
+ const ankle=sk.bones.findIndex(b=>b.parent===shin&&b.name.startsWith('Sole_'));
+ const unit=Math.abs(body.scale.y)||1;
  // 환도처럼 긴 도포는 정강이 무게가 .5 를 못 넘는다(헤드리스 실측 최대 <.5) → 문턱을 낮춰 가며 찾는다.
- for(const th of [.5,.2,.05]){pts.length=0;for(let i=0;i<P.count;i++){let w=0;for(let k=0;k<4;k++)if(SI.getComponent(i,k)===fb)w+=SW.getComponent(i,k);if(w<th)continue;v.fromBufferAttribute(P,i);const y=v.clone().applyMatrix4(body.bindMatrix).y;pts.push([y,v.applyMatrix4(M).clone()]);}if(pts.length>=30)break;}
- if(pts.length<6)return null;const lo=Math.min(...pts.map(q=>q[0])),c=new T.Vector3();let n=0;for(const [y,q] of pts)if(y<=lo+.03){c.add(q);n++;}return c.multiplyScalar(1/n);}
+ for(const th of [.5,.2,.05]){pts.length=0;for(let i=0;i<P.count;i++){let w=0;for(let k=0;k<4;k++)if(SI.getComponent(i,k)===fb||SI.getComponent(i,k)===ankle)w+=SW.getComponent(i,k);if(w<th)continue;v.fromBufferAttribute(P,i);const y=v.clone().applyMatrix4(body.bindMatrix).y;pts.push([y,v.applyMatrix4(M).clone()]);}if(pts.length>=30)break;}
+ if(pts.length<6)return null;const lo=Math.min(...pts.map(q=>q[0])),c=new T.Vector3();let n=0;for(const [y,q] of pts)if((y-lo)*unit<=.03){c.add(q);n++;}return c.multiplyScalar(1/n);}
 function bindQuat(body,bone){const sk=body.skeleton,i=sk.bones.indexOf(bone),pi=sk.bones.indexOf(bone.parent);if(i<0||pi<0)return bone.quaternion.clone();
  return new T.Quaternion().setFromRotationMatrix(new T.Matrix4().multiplyMatrices(sk.boneInverses[pi],new T.Matrix4().copy(sk.boneInverses[i]).invert()));}
 function build(id,group){
@@ -370,8 +373,20 @@ function after(){for(const id in cur)try{restore(cur[id]);}catch(e){fail(e);}}
 function ready(){for(const k of ['__STORYWORLD_SLAYER_BLADE_R1309__','__STORYWORLD_HERO_STANCE_R1320__']){const g=window[k];if(g?.inspect&&!(num(g.inspect().hooks,0)>stats.hooks))return false;}return true;}
 function hook(){
  const r=host();if(!r||r.scene===hookedScene||!ready())return;T=r.T;const scene=r.scene,pb=scene.onBeforeRender,pa=scene.onAfterRender;
- scene.onBeforeRender=function(...a){try{run(scene,'pre');}catch(e){fail(e);}try{pb?.apply(this,a);}finally{try{run(scene,'post');}catch(e){fail(e);}try{if(on1406)finalize();}catch(e){fail(e);}}};
- scene.onAfterRender=function(...a){try{pa?.apply(this,a);}finally{after();}};
+ // SW-0030. 공용 렌더 경계에서만 최종 접지. 검술 중이 아닌 영웅도 혼합 포즈가 완성된 뒤에 처리한다.
+ const feet=window.__STORYWORLD_HERO_WALK3D_R1310__;
+ let applied=null;
+ scene.onBeforeRender=function(...a){
+  try{run(scene,'pre');}catch(e){fail(e);}
+  try{pb?.apply(this,a);}finally{
+   try{run(scene,'post');}catch(e){fail(e);}
+   try{if(on1406)finalize();}catch(e){fail(e);}
+   try{applied=feet?.ground?.(scene);}catch(e){fail(e);}
+  }
+ };
+ scene.onAfterRender=function(...a){try{pa?.apply(this,a);}finally{
+  try{feet?.restoreGround?.(applied);}finally{applied=null;after();}
+ }};
  hookedScene=scene;stats.hooks++;
 }
 setInterval(()=>{try{hook();}catch(e){fail(e);}},400);

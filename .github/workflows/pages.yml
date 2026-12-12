@@ -569,6 +569,8 @@ jobs:
         run: node r96/qa/r412/r412-cpu-check.cjs
       - name: R425 combat flow (mob size bands, hit punch, spear tips, spider X moves, upright crosses, gunner 120deg, slayer poses + blood cross R / tornado Q) CPU check
         run: node r96/qa/r425/r425-cpu-check.cjs
+      - name: R1478 steady walk (one-turn two-leg route, pushes not re-aimed) + boss cast/release body motion CPU check
+        run: node r96/qa/r1478/r1478-cpu-check.cjs
       - name: R585 slayer skill FX frame sheets (CX-0055 SL01-SL10, upright crosses, lag cap) CPU check
         run: node r96/qa/r585/r585-cpu-check.cjs
       - name: R586 slayer berserk chains (blood marks, W execution, E chain pull, no new keys) CPU check

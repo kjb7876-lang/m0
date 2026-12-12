@@ -33,7 +33,9 @@ function post(e,cm,st0){
  if(!prefs.on||!e||!Array.isArray(cm)||!(st0>=0))return;stats.posts++;
  const t=T();let s=S.get(e);if(!s){s={key:null,same:0,t,x:e.x,y:e.y,amp:0,ph:Math.random()*Math.PI,aMin:9,aMax:-9,kMin:9,kMax:-9};S.set(e,s);stats.enemies++;}
  const dt=Math.max(0,Math.min(.1,t-s.t)),moved=Math.hypot((+e.x||0)-s.x,(+e.y||0)-s.y);s.t=t;s.x=+e.x||0;s.y=+e.y||0;
- const moving=dt>0&&moved<2&&moved/dt>SPEED&&!busy(e)&&!SKIP_ZONE.test(zone());
+ const step=window.__STORYWORLD_COMBAT_FLOW_R425__?.ownStep?.(e);
+ const speed=step&&t>=step.t&&t-step.t<.12?step.sp:moved/dt;
+ const moving=dt>0&&moved<2&&speed>SPEED&&!busy(e)&&!SKIP_ZONE.test(zone());
  // 3D 몹 오버레이(R1312~R1410)는 e.moving·moveDX 와 state!=='idle' 로 걷기 클립을 고른다 — 실제로 움직이는데 상태가 idle 로 남는 몹(쫓기 AI 덧씌우기)이
  // 3D 대기 클립으로 미끄러지지 않게 표시를 남긴다(멈춘 뒤 .15초까지 유지해 한 프레임 끊김에 클립이 튀지 않게).
  if(moving)s.mvT=t;e.r1439Moving=moving||(t-(s.mvT??-9)<.15&&!busy(e)&&!SKIP_ZONE.test(zone()));
@@ -47,7 +49,7 @@ function post(e,cm,st0){
  if(already)stats.already=(stats.already||0)+1;
  const sheet=t-(s.sheetT??-99)<4;if(sheet)stats.sheet=(stats.sheet||0)+1;
  const want=moving&&s.same>=HOLD&&!already&&!sheet?1:0;s.amp+=(want-s.amp)*Math.min(1,dt*(want?6:12));if(s.amp<.01){s.amp=0;e.r1439Sway=0;return;}
- if(moving)s.ph+=moved*(Math.PI*2/STRIDE);
+ if(moving)s.ph+=speed*dt*(Math.PI*2/STRIDE);
  const P0=body.points,h=Math.abs(P0[3][1]-P0[0][1]);if(!(h>2)||!Number.isFinite(h)){e.r1439Sway=0;return;}
  const fx=(P0[2][0]+P0[3][0])/2,fy=(P0[2][1]+P0[3][1])/2,a=s.amp,si=Math.sin(s.ph),c2=Math.cos(2*s.ph);
  const bob=0,sy=1+a*SQ*c2+a*BOB*Math.abs(si),sx=1-a*SX*c2,sk=a*TILT*si;/* 7분야 심사: 발은 땅에 — 들썩임은 발 기준 키 늘이기로만 */
