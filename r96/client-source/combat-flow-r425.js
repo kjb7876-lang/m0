@@ -272,7 +272,30 @@ const LIVE_FOR=.5;
 function frontLive(o,p,t){const qo=Q.get(o);if(qo&&t-qo.live<LIVE_FOR)return true;if(big(o)||!(o.ai==='melee'||!o.ai))return false;
  if(Math.hypot(p.x-o.x,p.y-o.y)>Q_ZONE)return false;const on=!!o.attack||o.cd>0||o.rest>0;if(on)qOf(o).live=t;return on;}
 const walkSize=(d,dt)=>d>1e-4&&d<=.25&&d/Math.max(.004,+dt||1/60)<=6;
-function calmStep(e,x0,y0,dt,t){/* ② 공격 사이: 맴돌기 걸음을 거둔다. 엔진이 영웅 쪽으로 뗀 걸음(moveAI3)은 둔다 */
+// 재사용 대기 중에만 근접 정지 거리와 추격 재개 거리를 나눈다.
+// 영웅이 겹쳐 오는 상황의 후퇴, 밀림, 돌진, 시전, 우회 및 공격 시작에는 개입하지 않는다.
+const braced=new WeakMap();
+function holdBoss(e,x,y,dt,t){
+ const last=braced.get(e);
+ if(last!==undefined)braced.delete(e);
+ const p=typeof player==='object'?player:null,r=e.combatProfile?.attackShape?.range;
+ if(!p||!(r>0)||!(e.cd>0)||e.attack||e.rangedWindup>0||e.rest>0||e.r61Action||e.hitTimer>0||e.r1462Cast)return false;
+ const d=Math.hypot(p.x-x,p.y-y);
+ const held=t>=last&&t-last<.12;
+ if(d>r*(held ? .94 : .80)||d<radius(e)+.23)return false;
+ const step=Math.hypot(e.x-x,e.y-y);
+ if(step>0&&(!walkSize(step,dt)||Math.hypot(p.x-e.x,p.y-e.y)>=d))return false;
+ if(typeof clearLine==='function'&&!clearLine({x,y},p))return false;
+ braced.set(e,t);
+ if(!step)return false;
+ e.x=x;e.y=y;e.moving=false;e.moveDX=e.moveDY=0;
+ if(e.state==='move')e.state='idle';
+ stats.bossHolds=(stats.bossHolds||0)+1;
+ return true;
+}
+function calmStep(e,x0,y0,dt,t){
+ if(prefs.calm&&(e.boss||e.midboss))return holdBoss(e,x0,y0,dt,t);
+/* ② 공격 사이: 맴돌기 걸음을 거둔다. 엔진이 영웅 쪽으로 뗀 걸음(moveAI3)은 둔다 */
  if(!prefs.calm||big(e)||!(e.cd>0)||e.cd>CALM_CD||!(e.ai==='melee'||!e.ai)||e.attack||e.rangedWindup>0||e.rest>0||e.r61Action)return false;
  const p=typeof player==='object'?player:null;if(!p||Math.hypot(p.x-x0,p.y-y0)>reachOf(e)+1.6||!walkSize(Math.hypot(e.x-x0,e.y-y0),dt))return false;
  const w=WALK.get(e);if(w&&w.t===t&&Number.isFinite(w.ax)){if(Math.hypot(e.x-w.ax,e.y-w.ay)<=1e-4)return false;e.x=w.ax;e.y=w.ay;stats.calmTrims=(stats.calmTrims||0)+1;return false;}

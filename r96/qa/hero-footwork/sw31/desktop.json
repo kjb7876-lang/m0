@@ -1,0 +1,487 @@
+{
+  "home": {
+    "x": 15,
+    "y": 19,
+    "zone": "hub",
+    "dpr": 1,
+    "width": 1280,
+    "height": 720
+  },
+  "rows": [
+    {
+      "id": "hwando",
+      "phase": "walk",
+      "points": 93192,
+      "ankles": 2,
+      "probes": 38,
+      "offsetMm": 6.2,
+      "lowMm": 0,
+      "weights": {
+        "idle": 0,
+        "walk": 1,
+        "attack": 0
+      },
+      "action": "walk",
+      "visible": true,
+      "hero": "hwando",
+      "anchor": {
+        "x": 640.8675380169205,
+        "y": 351.52000000000004
+      },
+      "yaw": 2.2931475496975793
+    },
+    {
+      "id": "hwando",
+      "phase": "attack",
+      "points": 93192,
+      "ankles": 2,
+      "probes": 38,
+      "offsetMm": 54,
+      "lowMm": 0,
+      "weights": {
+        "idle": 0,
+        "walk": 0,
+        "attack": 1
+      },
+      "action": "attack",
+      "visible": true,
+      "hero": "hwando",
+      "anchor": {
+        "x": 640.0000176973447,
+        "y": 351.52000000000004
+      },
+      "yaw": 2.3544493104900037
+    },
+    {
+      "id": "slayer",
+      "phase": "walk",
+      "points": 108340,
+      "ankles": 2,
+      "probes": 33,
+      "offsetMm": 5.8,
+      "lowMm": -0.1,
+      "weights": {
+        "idle": 0,
+        "walk": 1,
+        "attack": 0
+      },
+      "action": "walk",
+      "visible": true,
+      "hero": "slayer",
+      "anchor": {
+        "x": 640.8675380169205,
+        "y": 351.52000000000004
+      },
+      "yaw": 2.2931475496975793
+    },
+    {
+      "id": "slayer",
+      "phase": "attack",
+      "points": 108340,
+      "ankles": 2,
+      "probes": 33,
+      "offsetMm": 68.9,
+      "lowMm": 0,
+      "weights": {
+        "idle": 0,
+        "walk": 0,
+        "attack": 1
+      },
+      "action": "attack",
+      "visible": true,
+      "hero": "slayer",
+      "anchor": {
+        "x": 640.0000176973447,
+        "y": 351.52000000000004
+      },
+      "yaw": 2.3544493104900037
+    },
+    {
+      "id": "michaela",
+      "phase": "walk",
+      "points": 102101,
+      "ankles": 2,
+      "probes": 30,
+      "offsetMm": 6.9,
+      "lowMm": -0.1,
+      "weights": {
+        "idle": 0,
+        "walk": 1,
+        "attack": 0
+      },
+      "action": "walk",
+      "visible": true,
+      "hero": "michaela",
+      "anchor": {
+        "x": 640.8675380169205,
+        "y": 351.52000000000004
+      },
+      "yaw": 2.2931475496975784
+    },
+    {
+      "id": "michaela",
+      "phase": "attack",
+      "points": 102101,
+      "ankles": 2,
+      "probes": 30,
+      "offsetMm": 78.5,
+      "lowMm": 0,
+      "weights": {
+        "idle": 0,
+        "walk": 0,
+        "attack": 1
+      },
+      "action": "attack",
+      "visible": true,
+      "hero": "michaela",
+      "anchor": {
+        "x": 640.0000176973447,
+        "y": 351.52000000000004
+      },
+      "yaw": 2.3544493104900037
+    },
+    {
+      "id": "lauren",
+      "phase": "walk",
+      "points": 103097,
+      "ankles": 2,
+      "probes": 34,
+      "offsetMm": 6.3,
+      "lowMm": 0,
+      "weights": {
+        "idle": 0,
+        "walk": 1,
+        "attack": 0
+      },
+      "action": "walk",
+      "visible": true,
+      "hero": "lauren",
+      "anchor": {
+        "x": 640.8675380169211,
+        "y": 351.52000000000004
+      },
+      "yaw": 2.293147549697578
+    },
+    {
+      "id": "lauren",
+      "phase": "attack",
+      "points": 103097,
+      "ankles": 2,
+      "probes": 34,
+      "offsetMm": 53,
+      "lowMm": 0,
+      "weights": {
+        "idle": 0,
+        "walk": 0,
+        "attack": 1
+      },
+      "action": "attack",
+      "visible": true,
+      "hero": "lauren",
+      "anchor": {
+        "x": 640.0000176973447,
+        "y": 351.52000000000004
+      },
+      "yaw": 2.3544493104900033
+    },
+    {
+      "id": "gunner",
+      "phase": "walk",
+      "points": 88324,
+      "ankles": 2,
+      "probes": 37,
+      "offsetMm": 6.5,
+      "lowMm": 0,
+      "weights": {
+        "idle": 0,
+        "walk": 1,
+        "attack": 0
+      },
+      "action": "walk",
+      "visible": true,
+      "hero": "gunner",
+      "anchor": {
+        "x": 640.8675380169244,
+        "y": 351.52000000000004
+      },
+      "yaw": 2.293147549697578
+    },
+    {
+      "id": "gunner",
+      "phase": "attack",
+      "points": 88324,
+      "ankles": 2,
+      "probes": 37,
+      "offsetMm": 0,
+      "lowMm": 0,
+      "weights": {
+        "idle": 0,
+        "walk": 0,
+        "attack": 1
+      },
+      "action": "attack",
+      "visible": true,
+      "hero": "gunner",
+      "anchor": {
+        "x": 640.0000176973447,
+        "y": 351.52000000000004
+      },
+      "yaw": 2.3544493104900033
+    },
+    {
+      "id": "neon",
+      "phase": "walk",
+      "points": 90930,
+      "ankles": 2,
+      "probes": 34,
+      "offsetMm": 6.7,
+      "lowMm": 0,
+      "weights": {
+        "idle": 0,
+        "walk": 1,
+        "attack": 0
+      },
+      "action": "walk",
+      "visible": true,
+      "hero": "neon",
+      "anchor": {
+        "x": 640.8675380169205,
+        "y": 351.52000000000004
+      },
+      "yaw": 2.293147549697578
+    },
+    {
+      "id": "neon",
+      "phase": "attack",
+      "points": 90930,
+      "ankles": 2,
+      "probes": 34,
+      "offsetMm": 0,
+      "lowMm": 0,
+      "weights": {
+        "idle": 0,
+        "walk": 0,
+        "attack": 1
+      },
+      "action": "attack",
+      "visible": true,
+      "hero": "neon",
+      "anchor": {
+        "x": 640.0000176973447,
+        "y": 351.52000000000004
+      },
+      "yaw": 2.3544493104900033
+    },
+    {
+      "id": "seoha",
+      "phase": "walk",
+      "points": 91776,
+      "ankles": 2,
+      "probes": 39,
+      "offsetMm": 6.4,
+      "lowMm": -0.1,
+      "weights": {
+        "idle": 0,
+        "walk": 1,
+        "attack": 0
+      },
+      "action": "walk",
+      "visible": true,
+      "hero": "seoha",
+      "anchor": {
+        "x": 640.8675380169244,
+        "y": 351.52000000000004
+      },
+      "yaw": 2.293147549697578
+    },
+    {
+      "id": "seoha",
+      "phase": "attack",
+      "points": 91776,
+      "ankles": 2,
+      "probes": 39,
+      "offsetMm": 0,
+      "lowMm": 0,
+      "weights": {
+        "idle": 0,
+        "walk": 0,
+        "attack": 1
+      },
+      "action": "attack",
+      "visible": true,
+      "hero": "seoha",
+      "anchor": {
+        "x": 640.0000176973447,
+        "y": 351.52000000000004
+      },
+      "yaw": 2.3544493104900033
+    },
+    {
+      "id": "hunter",
+      "phase": "walk",
+      "points": 111085,
+      "ankles": 2,
+      "probes": 37,
+      "offsetMm": 5.9,
+      "lowMm": 0,
+      "weights": {
+        "idle": 0,
+        "walk": 1,
+        "attack": 0
+      },
+      "action": "walk",
+      "visible": true,
+      "hero": "hunter",
+      "anchor": {
+        "x": 640.8675380169205,
+        "y": 351.52000000000004
+      },
+      "yaw": 2.293147549697578
+    },
+    {
+      "id": "hunter",
+      "phase": "attack",
+      "points": 111085,
+      "ankles": 2,
+      "probes": 37,
+      "offsetMm": 0,
+      "lowMm": 0,
+      "weights": {
+        "idle": 0,
+        "walk": 0,
+        "attack": 1
+      },
+      "action": "attack",
+      "visible": true,
+      "hero": "hunter",
+      "anchor": {
+        "x": 640.0000176973447,
+        "y": 351.52000000000004
+      },
+      "yaw": 2.3544493104900033
+    },
+    {
+      "id": "persona",
+      "phase": "walk",
+      "points": 119570,
+      "ankles": 2,
+      "probes": 17,
+      "offsetMm": 5,
+      "lowMm": 0,
+      "weights": {
+        "idle": 0,
+        "walk": 1,
+        "attack": 0
+      },
+      "action": "walk",
+      "visible": true,
+      "hero": "persona",
+      "anchor": {
+        "x": 640.8675380169205,
+        "y": 351.52000000000004
+      },
+      "yaw": 2.293147549697578
+    },
+    {
+      "id": "persona",
+      "phase": "attack",
+      "points": 119570,
+      "ankles": 2,
+      "probes": 17,
+      "offsetMm": 0,
+      "lowMm": 0,
+      "weights": {
+        "idle": 0,
+        "walk": 0,
+        "attack": 1
+      },
+      "action": "attack",
+      "visible": true,
+      "hero": "persona",
+      "anchor": {
+        "x": 640.0000176973447,
+        "y": 351.52000000000004
+      },
+      "yaw": 2.3544493104900033
+    },
+    {
+      "id": "ego",
+      "phase": "walk",
+      "points": 104882,
+      "ankles": 2,
+      "probes": 32,
+      "offsetMm": 5.9,
+      "lowMm": 0,
+      "weights": {
+        "idle": 0,
+        "walk": 1,
+        "attack": 0
+      },
+      "action": "walk",
+      "visible": true,
+      "hero": "ego",
+      "anchor": {
+        "x": 640.8675380169244,
+        "y": 351.52000000000004
+      },
+      "yaw": 2.293147549697578
+    },
+    {
+      "id": "ego",
+      "phase": "attack",
+      "points": 104882,
+      "ankles": 2,
+      "probes": 32,
+      "offsetMm": 89.7,
+      "lowMm": 0,
+      "weights": {
+        "idle": 0,
+        "walk": 0,
+        "attack": 1
+      },
+      "action": "attack",
+      "visible": true,
+      "hero": "ego",
+      "anchor": {
+        "x": 640.0000176973447,
+        "y": 351.52000000000004
+      },
+      "yaw": 2.3544493104900033
+    }
+  ],
+  "errors": [],
+  "debug": {
+    "renderer": "three",
+    "HWANDO3D_R1302": {
+      "errors": 0,
+      "lastError": null,
+      "revision": "R1305-heroes3d"
+    },
+    "HERO_WALK3D_R1310": {
+      "errors": 0,
+      "lastError": null,
+      "revision": "R1310-walk3d-sw0031"
+    },
+    "HERO_POLISH_R1320": {
+      "errors": 0,
+      "lastError": null,
+      "revision": "R1362-hero-polish-3-sw0030"
+    },
+    "HERO_STANCE_R1320": {
+      "errors": 0,
+      "lastError": null,
+      "revision": "R1351-hero-stance-5+R1360"
+    },
+    "SWORD_COMBO_R1347": {
+      "errors": 0,
+      "lastError": null,
+      "revision": "R1406-sword-combo-4"
+    },
+    "HERO_WEAPONS_R1313": {
+      "errors": 0,
+      "lastError": null,
+      "revision": "R1313-hero-weapons"
+    }
+  },
+  "complete": true
+}

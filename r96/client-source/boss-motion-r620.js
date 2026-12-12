@@ -76,6 +76,12 @@ function target(e,s,c,t,dt){
  const N=prefs.nat;s.wx=e.x;s.wy=e.y;
  // R1478: 걷기 = 적이 스스로 걸은 걸음이 있을 때만(밀려남·준비·시전 중 제외). 걷는 빠르기를 기억해 출렁임 빠르기에 쓴다.
  let walk=sp>.18;if(N){const own=ownSpeed(e,t),cast=casting(e,t);if(walk&&(cast||(own!==null&&!(own>.18)))){walk=false;stats.pushed++;}s.spd=(s.spd||0)+((walk?(own!==null?own:sp):0)-(s.spd||0))*Math.min(1,dt*6);}
+ // 짧은 경로 갱신 공백만 이어 준다. 피격·시전·공격은 지체하지 않는다.
+ if(N){
+  if(casting(e,t)||e.attack||e.rest>0||e.hitTimer>0||e.frozen>0||e.stunned>0)s.lastWalk=-Infinity;
+  else if(walk)s.lastWalk=t;
+  else if(s.move>.5&&t>=s.lastWalk&&t-s.lastWalk<.095)walk=true;
+ }
  s.move+=((walk?1:0)-s.move)*Math.min(1,dt*10);
  const H=Math.abs(P[3][1]-P[0][1])||100;
  // R1478: 원거리 준비 길이·쏜 순간을 적어 둔다(남은 시간만 있어 처음 본 값을 전체로 본다)
