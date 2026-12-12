@@ -10,7 +10,7 @@
 const host=typeof window==='undefined'?globalThis:window;
 const API='__STORYWORLD_HERO_WALK3D_R1310__';
 if(host[API])return;
-const REV='R1310-walk3d-sw0030';
+const REV='R1310-walk3d-sw0031';
 const HEROES=['seoha','neon','lauren','michaela','slayer','hunter','gunner','persona','ego'];
 const SKIP=new Set(['slayer']);
 const KEYS=33;
@@ -177,6 +177,69 @@ function support(rows){
  }
  return [...keep];
 }
+// SW-0031. UV 이음선에서 정점 번호는 달라도 같은 위치의 옷감은 같이 움직인다.
+// 연결된 삼각형을 따라 무게가 급변하는 곳만 완화한다. 발바닥, 머리, 손 끝은 고정.
+function softenSkin(body,basis){
+ const g=body.geometry,index=g.index,{position:P,skinWeight:W,skinIndex:I}=g.attributes;
+ const B=body.skeleton.bones.length;
+ if(!index||B>20||!W.normalized||W.array.BYTES_PER_ELEMENT!==1)return;
+ const map=new Map(),ids=new Int32Array(P.count),first=[];
+ ids.fill(-1);
+ for(let i=0;i<P.count;i++){
+  const x=P.getX(i),y=P.getY(i),z=P.getZ(i),h=y*basis.elements[5]+basis.elements[13];
+  if(h<.125||h>1.31)continue;
+  const key=(x*65536+y)*65536+z;
+  let j=map.get(key);
+  if(j===undefined){j=first.length;map.set(key,j);first.push(i);}
+  ids[i]=j;
+ }
+ const count=first.length,weights=new Float32Array(count*B),degree=new Uint16Array(count);
+ for(let j=0;j<count;j++){
+  const i=first[j];
+  for(let k=0;k<4;k++)weights[j*B+I.getComponent(i,k)]+=W.getComponent(i,k);
+ }
+ const edges=new Int32Array(index.count*2);let end=0;
+ for(let i=0;i<index.count;i++){
+  const a=ids[index.getX(i)],b=ids[index.getX(i%3===2?i-2:i+1)];
+  if(a<0||b<0||a===b)continue;
+
+  edges[end++]=a;edges[end++]=b;degree[a]++;degree[b]++;
+ }
+ const diff=new Float32Array(weights.length);
+ for(let pass=0;pass<8;pass++){
+  diff.fill(0);
+  for(let j=0;j<end;j+=2){
+   const a=edges[j]*B,b=edges[j+1]*B;
+   for(let k=0;k<B;k++){
+    const d=weights[b+k]-weights[a+k];
+    diff[a+k]+=d;diff[b+k]-=d;
+   }
+  }
+  for(let j=0;j<count;j++)if(degree[j]){
+   const h=P.getY(first[j])*basis.elements[5]+basis.elements[13];
+   const rate=.68*smooth((h-.125)/.055)*smooth((1.31-h)/.09)/degree[j];
+   for(let k=j*B;k<(j+1)*B;k++)weights[k]+=diff[k]*rate;
+  }
+ }
+ const top=new Int32Array(4);
+ for(let i=0;i<P.count;i++){
+  const j=ids[i];if(j<0||!degree[j])continue;
+  const offset=j*B;top.fill(-1);
+  for(let b=offset;b<offset+B;b++)if(weights[b]>0){
+   for(let k=0;k<4;k++)if(top[k]<0||weights[b]>weights[top[k]]){
+    for(let q=3;q>k;q--)top[q]=top[q-1];
+    top[k]=b;break;
+   }
+  }
+  let sum=0,rest=255;
+  for(const b of top)if(b>=0)sum+=weights[b];
+  if(!sum)continue;
+  for(let k=3;k>=0;k--){
+   const b=top[k],w=k===0?rest:b<0?0:Math.round(255*weights[b]/sum);
+   I.setComponent(i,k,b<0?0:b-offset);W.setComponent(i,k,w/255);rest-=w;
+  }
+ }
+}
 function fitFeet(T,root,id,rest,M){
  let body=null;
  root.traverse(o=>{if(!body&&o.isSkinnedMesh&&!o.material?.userData?.r1305Ink)body=o;});
@@ -237,6 +300,7 @@ function fitFeet(T,root,id,rest,M){
   }
   delete l.rows;
  }
+ softenSkin(body,basis);
  sk.init();I.needsUpdate=W.needsUpdate=true;
  const state={body,legs,probes,root,v,id,baseY:root.position.y,step:STRIDE[id]};
  rigs.set(root,state);stats.fitted[id]=probes.length;
@@ -244,26 +308,43 @@ function fitFeet(T,root,id,rest,M){
 }
 // 뒤꿈치가 닿아 발바닥이 펴지고, 뒤꿈치를 들어 발끝으로 밀고 나간다.
 // 발을 딛는 동안 몸 기준 앞뒤 위치는 등속, 공중에서는 접선이 이어지는 곡선.
-function anklePath(p,step,l,sign){
+const RUN_LENGTH=3.05;
+function anklePath(p,step,l,sign,run){
  const u=wrap(p),swing=Math.max(0,2*u-1);
- const pitch=-7*(1-smooth(u/.085))+20*smooth((u-.385)/.20)-27*smooth((u-.59)/.34);
+ const q=wrap(p-.22+.5)-.5,a=Math.abs(q);
+ const pitch=run ? 24*bump(q,.245,.078)-7*bump(q,-.17,.055) : -7*(1-smooth(u/.085))+20*smooth((u-.385)/.20)-27*smooth((u-.59)/.34);
  const angle=pitch*D2R,si=Math.sin(angle)*sign,co=Math.cos(angle);
  let floor=Infinity;
  for(const v of l.contact)floor=Math.min(floor,(v.y-.09)*co-v.z*si);
+ if(run){
+  // 디딤 구간은 지면과 같은 속도로 뒤로 보낸다. 양 끝에서 감속 후 무릎을 접어 회수한다.
+  const t=Math.max(0,a-.085),brake=Math.min(.075,t);
+  const reach=RUN_LENGTH*(.085+brake-brake*brake/.15);
+  const z=a<=.085 ? -q*RUN_LENGTH : -Math.sign(q)*reach*Math.cos(Math.max(0,t-.075)*Math.PI/.68);
+  const lift=.18*smooth(t/.31);
+  return {z,height:lift-floor,pitch};
+ }
  const up=.095*Math.sin(Math.PI*swing)**2;
  return {z:step*(.5-2*u+2*smooth(swing)),height:up-floor,pitch};
 }
-function strideTracks(T,M,rest,state,dur,special,mirror){
- const N=49,ts=new Float32Array(N),loc=new Float32Array(N*3),rot={},sign=mirror?-1:1;
+function strideTracks(T,M,rest,state,dur,special,mirror,run=false){
+ const N=run?97:49,ts=new Float32Array(N),loc=new Float32Array(N*3),rot={},sign=mirror?-1:1;
  const step=state.step;
  for(let i=0;i<N;i++){
-  const p=i/(N-1),c=Math.cos(TAU*p),yaw=5*c,drop=.014+.044*c*c;
+  const p=i/(N-1),c=Math.cos(TAU*p),yaw=5*c,drop=run ? .075+.016*Math.cos(2*TAU*(p-.22)):.014+.044*c*c;
   const P=pose(p),keys=special?{}:P.rot;
+  if(run&&!special){
+   keys.Spine_Chest[0]+=5;keys.Head[0]-=4;
+   for(const side of ['L','R']){
+    keys['Arm_'+side][0]*=1.45;
+    keys['Forearm_'+side][0]-=20;
+   }
+  }
   keys.Pelvis=[0,0,yaw];
   ts[i]=p*dur;
   M.worldLoc(rest,'Pelvis',[P.sway,0,-drop]).toArray(loc,i*3);
   for(const l of state.legs){
-   const goal=anklePath(p+(l.side==='L'?.5:0),step,l,sign);
+   const goal=anklePath(p+(l.side==='L'?.5:0),step,l,sign,run);
    const a=l.hip-l.knee.y,b=l.knee.y-.09,h=l.hip-drop-goal.height;
    const z=goal.z+l.knee.x*Math.sin(yaw*D2R);
    const knee=Math.acos(Math.max(-1,Math.min(1,(h*h+z*z-a*a-b*b)/(2*a*b))));
@@ -290,7 +371,7 @@ function ground(scene){
    const m=s.body,v=s.v;
    let low=Infinity;
    for(const i of s.probes)low=Math.min(low,m.getVertexPosition(i,v).applyMatrix4(m.matrixWorld).y);
-   const delta=(g.matrixWorld.elements[13]-low)/g.scale.y;
+   const delta=(g.matrixWorld.elements[13]-low)/g.scale.y+(s.flight||0);
    if(!Number.isFinite(delta)||Math.abs(delta)>.22)return null;
    s.baseY=model.position.y;
    if(Math.abs(delta)>1e-5){model.position.y+=delta;model.updateMatrixWorld(true);}
@@ -327,32 +408,49 @@ function patchClip(T,root,clip){
  const sole=rig?rig.probes:soleOf(T,root,rest);stats.sole[id]=sole?sole.length:0;
  const tracks=rig?strideTracks(T,M,rest,rig,clip.duration,special,rev):M.build(rest,clip.duration,sole,rev);
  const keep=clip.tracks.filter(t=>!tracks.some(n=>n.name===t.name));
+ if(rig)rig.run=new T.AnimationClip('SW31_Run',clip.duration,keep.concat(strideTracks(T,M,rest,rig,clip.duration,special,rev,true)));
  clip.tracks=keep.concat(tracks);clip.userData={...(clip.userData||{}),r1310:REV};
  stats.patched[id]=(stats.patched[id]||0)+1;return true;
 }
 // 원래 속도 입력은 벽에 막혀도 남는다. 실제 이동 거리로 한 주기(두 걸음)를 잰다.
-// 빠른 이동은 초당 2.15주기까지만 허용한다. 순간이동·교체·시간 역행은 이어 걷지 않는다.
+// 빠른 이동은 초당 2.3주기까지만 허용한다. 순간이동·교체·시간 역행은 이어 걷지 않는다.
 function advance(s,walk,now){
  const g=s.root.parent;
  if(!Number.isFinite(now)||!g?.visible||!(g.scale.x>0))return;
  const x=g.position.x,z=g.position.z,dt=now-s.when;
  const d=Math.hypot(x-s.x,z-s.z)/g.scale.x;
  s.when=now;s.x=x;s.z=z;
- if(!walk.enabled){s.phase=null;return;}
- if(s.phase==null||!(dt>=0&&dt<=.16)||!(d<=1.8)){s.phase=walk.time;return;}
+ if(!walk.enabled){s.phase=null;s.mix=0;return;}
+ if(s.phase==null||!(dt>=0&&dt<=.16)||!(d<=1.8)){s.phase=walk.time;s.mix=0;return;}
  const seconds=walk.getClip().duration;
- s.phase=(s.phase+seconds*Math.min(d/(2*s.step),2.15*dt))%seconds;
+ if(dt>0&&s.run){
+  const target=Math.max(0,Math.min(1,(d/dt-1.8)/4.7));
+  s.mix+=(target-s.mix)*(1-Math.exp(-dt*18));
+ }
+ const length=2*s.step+(RUN_LENGTH-2*s.step)*(s.mix||0);
+ s.phase=(s.phase+seconds*Math.min(d/length,2.3*dt))%seconds;
  walk.time=s.phase;
 }
 // 기존 clipAction 연결점에서 실제 조작 영웅의 mixer 하나만 동기화한다.
 // 몹·타인·소환수의 update 나 다른 영웅의 클립 시각에는 관여하지 않는다.
-function syncStride(mixer,walk,root){
+function syncStride(mixer,walk,root,base){
  const s=rigs.get(root);
  if(!s||s.linked||mixer.getRoot()!==root)return;
- const update=mixer.update;
+ const update=mixer.update,run=base.call(mixer,s.run).play();
+ run.enabled=false;
  mixer.update=function(dt){
-  if(dt===0&&typeof time==='number')advance(s,walk,time);
-  return update.call(this,dt);
+  run.enabled=false;s.flight=0;
+  if(dt!==0||typeof time!=='number')return update.call(this,dt);
+  advance(s,walk,time);
+  if(!walk.enabled||!(s.mix>.001))return update.call(this,dt);
+  // 질주 중 양발이 교차하는 짧은 체공 구간에는 발을 바닥으로 끌어내리지 않는다.
+  const weight=walk.weight,phase=walk.time/walk.getClip().duration;
+  const support=Math.abs(wrap(2*(phase-.22)+.5)-.5)*.5;
+  s.flight=.042*weight*smooth((s.mix-.35)/.65)*smooth((support-.085)/.15);
+  run.enabled=true;run.time=walk.time;run.weight=weight*s.mix;
+  walk.weight=weight*(1-s.mix);
+  try{return update.call(this,dt);}
+  finally{walk.weight=weight;run.enabled=false;}
  };
  s.linked=true;
 }
@@ -362,7 +460,7 @@ function install(T){
  P.clipAction=function(clip,root,blend){
   try{const r=root||this.getRoot?.();if(clip?.isAnimationClip||clip?.tracks)patchClip(T,r,clip);}catch(e){stats.errors++;stats.lastError=String(e?.message||e);}
   const act=base.call(this,clip,root,blend);
-  if(clip?.name==='Walk'&&act)syncStride(this,act,root||this.getRoot?.());
+  if(clip?.name==='Walk'&&act)syncStride(this,act,root||this.getRoot?.(),base);
   return act;
  };
  Object.defineProperty(P,'__r1310',{value:true});stats.installs++;return true;

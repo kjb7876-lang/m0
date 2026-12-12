@@ -75824,8 +75824,8 @@
     },
     {
       "path": "boss-motion-r620.js",
-      "bytes": 22672,
-      "sha256": "50d125b930595767a41bd156cf10e61a23f4f29e88139bdaa602333c6f7042f1"
+      "bytes": 23250,
+      "sha256": "31ac28c4bd17e7a089411e21cd3f90d27280192c1344005c4d2e57597eb052e4"
     },
     {
       "path": "boss-pattern-fx-r1040.js",
@@ -77234,8 +77234,8 @@
     },
     {
       "path": "hero-walk-3d-r1310.js",
-      "bytes": 22572,
-      "sha256": "10915c258a22a789f29bd4432c23fd02899a91908eb3f50109186582fbce8156"
+      "bytes": 26711,
+      "sha256": "82a7919f861679e2346a214c6c4e77f2ea2539a340f2fc526f5f23d124b2b814"
     },
     {
       "path": "hero-walk-r1108c.js",
@@ -79444,7 +79444,7 @@
     }
   ],
   "fileCount": 15888,
-  "totalBytes": 2252454838,
+  "totalBytes": 2252459555,
   "webHTMLSha256": "b7e9d939f451ecbe12f51092d1dc3a1361a63c67a126cf775589ba8eac699ac2",
   "largest": [
     {
