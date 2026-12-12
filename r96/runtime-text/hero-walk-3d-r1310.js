@@ -5,12 +5,12 @@
 //  · 고침: GLB 파일·Idle·공격 클립은 그대로 두고, 3D 로더가 Walk 클립으로 동작을 만들 때(AnimationMixer.clipAction)
 //    그 클립의 트랙만 새로 계산한 25키 보행으로 바꾼다. 원본 공용 스크립트와 같은 '월드 오일러 → 뼈 로컬' 변환을 쓰고,
 //    골반 높이는 다리 각도로 계산해 디딤발이 늘 바닥에 닿게 한다. 페르소나는 왼쪽 정강이 무게를 Shin_L 로 옮긴다.
-//  · 손대지 않음: 환도(R1303 별도 리그·#1004 작업 중), 슬레이어(R1309 대검 왼손 IK 병합 뒤 맞춤 — SKIP 에서 빼면 됨).
+// SW-0030: 실물 스킨은 10인 모두 발목·디딤 적용. 환도·슬레이어는 공용 상체 교체만 건너뛴다.
 (()=>{'use strict';
 const host=typeof window==='undefined'?globalThis:window;
 const API='__STORYWORLD_HERO_WALK3D_R1310__';
 if(host[API])return;
-const REV='R1310-walk3d';
+const REV='R1310-walk3d-sw0030';
 const HEROES=['seoha','neon','lauren','michaela','slayer','hunter','gunner','persona','ego'];
 const SKIP=new Set(['slayer']);
 const KEYS=33;
@@ -122,7 +122,7 @@ function restOf(root){
 function soleOf(T,root,rest){
  const out=[],W=maker(T).fk(rest,{}),v=new T.Vector3(),t=new T.Vector3();
  root.traverse(m=>{
-  if(!m.isSkinnedMesh)return;const bones=m.skeleton.bones,g=m.geometry,P=g.attributes.position,SI=g.attributes.skinIndex,SW=g.attributes.skinWeight;
+  if(!m.isSkinnedMesh||m.material?.userData?.r1305Ink)return;const bones=m.skeleton.bones,g=m.geometry,P=g.attributes.position,SI=g.attributes.skinIndex,SW=g.attributes.skinWeight;
   const rows=[],minY={};
   for(let i=0;i<P.count;i++){const row={n:[],w:[],l:[]};const y=new T.Vector3();
    for(let c=0;c<4;c++){const w=SW.getComponent(i,c);if(w<=0)continue;const bi=SI.getComponent(i,c),bn=bones[bi]?.name;if(!bn||!W[bn])continue;
@@ -143,7 +143,7 @@ function soleOf(T,root,rest){
 function fixPersonaSkin(T,root){
  let moved=0;
  root.traverse(m=>{
-  if(!m.isSkinnedMesh)return;const bones=m.skeleton.bones,iL=bones.findIndex(b=>b.name==='Shin_L'),iR=bones.findIndex(b=>b.name==='Shin_R');
+  if(!m.isSkinnedMesh||m.material?.userData?.r1305Ink)return;const bones=m.skeleton.bones,iL=bones.findIndex(b=>b.name==='Shin_L'),iR=bones.findIndex(b=>b.name==='Shin_R');
   if(iL<0||iR<0)return;
   const g=m.geometry,P=g.attributes.position,SI=g.attributes.skinIndex,SW=g.attributes.skinWeight;
   const bL=new T.Vector3().setFromMatrixPosition(m.skeleton.boneInverses[iL].clone().invert()),bR=new T.Vector3().setFromMatrixPosition(m.skeleton.boneInverses[iR].clone().invert());
@@ -161,15 +161,158 @@ function fixPersonaSkin(T,root){
  });
  return moved;
 }
-const stats={sole:{},turned:{},mirrored:{},patched:{},skipped:{},personaSkinMoved:0,installs:0,errors:0,lastError:null};
+// SW-0030. 원본에는 발목이 없다. 로드 시 한 번만, 몸과 두 윤곽선이 공유하는 스킨에
+// 보조 관절을 단다. 애니메이션의 원래 뼈 번호와 GLB, 공격 클립은 그대로 둔다.
+const rigs=new WeakMap();
+const smooth=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x);};
+const STRIDE={hwando:.555,slayer:.57,ego:.57,lauren:.54,gunner:.53,hunter:.56,
+ seoha:.54,neon:.52,michaela:.51,persona:.53};
+// 기울어졌을 때 최저점이 될 수 있는 발바닥·발끝·뒤꿈치만 남긴다.
+function support(rows){
+ const keep=new Set();
+ for(const sx of [-.35,0,.35])for(let a=-60;a<=60;a+=10){
+  const sz=Math.tan(a*D2R);let low=Infinity,point=null;
+  for(const r of rows){const h=r.y+sx*r.x+sz*r.z;if(h<low){low=h;point=r;}}
+  if(point)keep.add(point);
+ }
+ return [...keep];
+}
+function fitFeet(T,root,id,rest,M){
+ let body=null;
+ root.traverse(o=>{if(!body&&o.isSkinnedMesh&&!o.material?.userData?.r1305Ink)body=o;});
+ const sk=body?.skeleton;
+ if(!sk||sk.boneTexture||sk.bones.length>253||rigs.has(root))return null;
+ const {position:P,skinIndex:I,skinWeight:W}=body.geometry.attributes;
+ if(!P||!I||!W||I.itemSize!==4||W.itemSize!==4)return null;
+ root.updateWorldMatrix(true,true);
+ const basis=new T.Matrix4().copy(root.matrixWorld).invert().multiply(body.matrixWorld);
+ const v=new T.Vector3(),bind=M.fk(rest,{}),legs=[];
+ for(const side of ['R','L']){
+  const shin='Shin_'+side,thigh='Thigh_'+side,idx=sk.bones.findIndex(b=>b.name===shin);
+  if(idx<0||!bind[shin]||!bind[thigh])return null;
+  const knee=new T.Vector3().setFromMatrixPosition(bind[shin]);
+  legs.push({side,shin,thigh,idx,knee,ankle:'Sole_'+side,rows:[],hip:bind[thigh].elements[13]});
+ }
+ const [R,L]=legs,mid=(R.knee.x+L.knee.x)/2;
+ // gltfpack 의 bindMatrix 단위는 양자화 정수. mesh → 모델 좌표에서만 m 로 비교한다.
+ for(let i=0;i<P.count;i++){
+  v.fromBufferAttribute(P,i).applyMatrix4(basis);
+  if(v.y>(id==='hwando'?.39:.185))continue;
+  const leg=(v.x-mid)*(R.knee.x-L.knee.x)>0?R:L;
+  leg.rows.push({i,x:v.x,y:v.y,z:v.z});
+ }
+ if(legs.some(l=>l.rows.length<30||!l.rows.some(r=>r.y<.025)))return null;
+ const probes=[];
+ for(const l of legs){
+  const samples=support(l.rows.filter(r=>r.y<.185));
+  for(const r of samples)probes.push(r.i);
+  l.contact=samples.filter(r=>r.y<.073);
+  const bone=new T.Bone();bone.name=l.ankle;
+  const local=l.knee.clone();local.y=.09;
+  local.applyMatrix4(bind[l.shin].clone().invert());
+  bone.position.copy(local);sk.bones[l.idx].add(bone);
+  const bi=sk.bones.length;sk.bones.push(bone);
+  sk.boneInverses.push(new T.Matrix4().makeTranslation(-local.x,-local.y,-local.z).multiply(sk.boneInverses[l.idx]));
+  rest[l.ankle]={q:[0,0,0,1],t:local.toArray(),parent:l.shin};
+  // 환도 장화에 팔·허벅지 무게가 섞여 있었다. 장화 위에서 원래 도포 무게로 서서히 잇는다.
+  // 다른 아홉 명은 발목 위에서 원래 정강이로, 그 위 옷자락은 원래 스킨으로 돌아간다.
+  for(const {i,y} of l.rows){
+   const boot=1-smooth((y-.075)/.09);
+   const blend=id==='hwando'?smooth((y-.205)/.185):smooth((y-.12)/.065);
+   if(blend>=1)continue;
+   const share=(1-blend)*boot,shin=(1-blend)-share;
+   // 발목 띠는 양자화 오차까지 포함해 무게 합을 1로 유지한다.
+   let remaining=1,slot=0;
+   function put(index,w){
+    if(w<=0||slot>=4)return;
+    I.setComponent(i,slot,index);W.setComponent(i,slot,Math.min(w,remaining));
+    remaining=Math.max(0,remaining-W.getComponent(i,slot++));
+   }
+   const old=[];
+   if(blend>0)for(let c=0;c<4;c++)if(W.getComponent(i,c)>0)old.push([I.getComponent(i,c),W.getComponent(i,c)]);
+   put(bi,share);put(l.idx,shin);
+   for(const [index,w] of old)put(index,w*blend);
+   if(remaining>1e-6)W.setComponent(i,0,W.getComponent(i,0)+remaining);
+   for(;slot<4;slot++){I.setComponent(i,slot,0);W.setComponent(i,slot,0);}
+  }
+  delete l.rows;
+ }
+ sk.init();I.needsUpdate=W.needsUpdate=true;
+ const state={body,legs,probes,root,v,id,baseY:root.position.y,step:STRIDE[id]};
+ rigs.set(root,state);stats.fitted[id]=probes.length;
+ return state;
+}
+// 뒤꿈치가 닿아 발바닥이 펴지고, 뒤꿈치를 들어 발끝으로 밀고 나간다.
+// 발을 딛는 동안 몸 기준 앞뒤 위치는 등속, 공중에서는 접선이 이어지는 곡선.
+function anklePath(p,step,l,sign){
+ const u=wrap(p),swing=Math.max(0,2*u-1);
+ const pitch=-7*(1-smooth(u/.085))+20*smooth((u-.385)/.20)-27*smooth((u-.59)/.34);
+ const angle=pitch*D2R,si=Math.sin(angle)*sign,co=Math.cos(angle);
+ let floor=Infinity;
+ for(const v of l.contact)floor=Math.min(floor,(v.y-.09)*co-v.z*si);
+ const up=.095*Math.sin(Math.PI*swing)**2;
+ return {z:step*(.5-2*u+2*smooth(swing)),height:up-floor,pitch};
+}
+function strideTracks(T,M,rest,state,dur,special,mirror){
+ const N=49,ts=new Float32Array(N),loc=new Float32Array(N*3),rot={},sign=mirror?-1:1;
+ const step=state.step;
+ for(let i=0;i<N;i++){
+  const p=i/(N-1),c=Math.cos(TAU*p),yaw=5*c,drop=.014+.044*c*c;
+  const P=pose(p),keys=special?{}:P.rot;
+  keys.Pelvis=[0,0,yaw];
+  ts[i]=p*dur;
+  M.worldLoc(rest,'Pelvis',[P.sway,0,-drop]).toArray(loc,i*3);
+  for(const l of state.legs){
+   const goal=anklePath(p+(l.side==='L'?.5:0),step,l,sign);
+   const a=l.hip-l.knee.y,b=l.knee.y-.09,h=l.hip-drop-goal.height;
+   const z=goal.z+l.knee.x*Math.sin(yaw*D2R);
+   const knee=Math.acos(Math.max(-1,Math.min(1,(h*h+z*z-a*a-b*b)/(2*a*b))));
+   const hip=-Math.atan2(z,h)-Math.atan2(b*Math.sin(knee),a+b*Math.cos(knee));
+   keys[l.thigh]=[hip/D2R,0,0];keys[l.shin]=[knee/D2R,0,0];
+   keys[l.ankle]=[goal.pitch-(hip+knee)/D2R,0,0];
+  }
+  for(const n in keys)if(rest[n]){
+   const [x,y,z]=keys[n],out=rot[n]||(rot[n]=new Float32Array(N*4));
+   M.world(rest,n,[sign*x,y,sign*z]).toArray(out,i*4);
+  }
+ }
+ const tracks=[new T.VectorKeyframeTrack('Pelvis.position',ts,loc)];
+ for(const n in rot)tracks.push(new T.QuaternionKeyframeTrack(n+'.quaternion',ts,rot[n]));
+ return tracks;
+}
+// 실제 그려지는 자세 기준. 검술 IK·피격 멈춤까지 끝난 뒤 호출하고 그리기가 끝나면 복원.
+// 이동·맵 높이·공중 연출은 상위 group 에 남겨 둔다. 매 프레임 전체 메시를 훑지 않는다.
+function ground(scene){
+ for(const g of scene.children){
+  if(!g.visible||!(g.scale.y>0)||!/^r1305-[a-z]+-3d-shared$/.test(g.name))continue;
+  for(const model of g.children){
+   const s=rigs.get(model);if(!s)continue;
+   const m=s.body,v=s.v;
+   let low=Infinity;
+   for(const i of s.probes)low=Math.min(low,m.getVertexPosition(i,v).applyMatrix4(m.matrixWorld).y);
+   const delta=(g.matrixWorld.elements[13]-low)/g.scale.y;
+   if(!Number.isFinite(delta)||Math.abs(delta)>.22)return null;
+   s.baseY=model.position.y;
+   if(Math.abs(delta)>1e-5){model.position.y+=delta;model.updateMatrixWorld(true);}
+   stats.frames++;stats.offsetMm=Math.round(delta*10000)/10;
+   return s;
+  }
+ }
+ return null;
+}
+function restoreGround(s){
+ if(s&&s.root.position.y!==s.baseY){s.root.position.y=s.baseY;s.root.updateMatrixWorld(true);}
+}
+const stats={frames:0,offsetMm:0,fitted:{},sole:{},turned:{},mirrored:{},patched:{},skipped:{},personaSkinMoved:0,installs:0,errors:0,lastError:null};
 const heroOf=root=>{const m=/^r1305-([a-z]+)-3d-model$/.exec(root?.name||'');return m?m[1]:null;};
 // 페르소나 메시는 뼈대와 앞뒤가 반대(얼굴·발끝이 뼈대 -Z, 다른 8명은 +Z)라 게임에서 뒤로 걷고 공격도 등 뒤로 나갔다.
 // → 모델을 Y 축으로 180° 돌려 얼굴을 이동 방향에 맞추고, 그 모델의 모든 클립(대기·걷기·공격)을 앞뒤 거울로 바꾼다.
 const REVERSED=new Set(['persona']);
 function patchClip(T,root,clip){
  const id=heroOf(root);
- if(!id||!HEROES.includes(id)||!clip?.name||clip.userData?.r1310)return false;
- if(SKIP.has(id)){if(clip.name==='Walk')stats.skipped[id]=(stats.skipped[id]||0)+1;return false;}
+ if(!id||!(HEROES.includes(id)||id==='hwando')||!clip?.name||clip.userData?.r1310)return false;
+ const special=SKIP.has(id)||id==='hwando';
+ if(special&&clip.name!=='Walk')return false;
  const rest=restOf(root),M=maker(T),rev=REVERSED.has(id);
  if(!['Pelvis','Thigh_L','Thigh_R','Shin_L','Shin_R','Arm_L','Arm_R'].every(n=>rest[n]))return false;
  if(rev&&!root.userData.r1310Turned){root.rotation.y+=Math.PI;root.userData.r1310Turned=true;stats.turned[id]=true;}
@@ -179,18 +322,48 @@ function patchClip(T,root,clip){
   clip.userData={...(clip.userData||{}),r1310:REV+'-mirror'};stats.mirrored[id]=(stats.mirrored[id]||[]).concat(clip.name+':'+n);return n>0;
  }
  if(id==='persona'&&!root.userData.r1310Skin){stats.personaSkinMoved+=fixPersonaSkin(T,root);root.userData.r1310Skin=true;}
- const sole=soleOf(T,root,rest);stats.sole[id]=sole?sole.length:0;
- const tracks=M.build(rest,clip.duration,sole,rev);
+ const rig=fitFeet(T,root,id,rest,M);
+ if(special&&!rig){stats.skipped[id]=(stats.skipped[id]||0)+1;return false;}
+ const sole=rig?rig.probes:soleOf(T,root,rest);stats.sole[id]=sole?sole.length:0;
+ const tracks=rig?strideTracks(T,M,rest,rig,clip.duration,special,rev):M.build(rest,clip.duration,sole,rev);
  const keep=clip.tracks.filter(t=>!tracks.some(n=>n.name===t.name));
  clip.tracks=keep.concat(tracks);clip.userData={...(clip.userData||{}),r1310:REV};
  stats.patched[id]=(stats.patched[id]||0)+1;return true;
+}
+// 원래 속도 입력은 벽에 막혀도 남는다. 실제 이동 거리로 한 주기(두 걸음)를 잰다.
+// 빠른 이동은 초당 2.15주기까지만 허용한다. 순간이동·교체·시간 역행은 이어 걷지 않는다.
+function advance(s,walk,now){
+ const g=s.root.parent;
+ if(!Number.isFinite(now)||!g?.visible||!(g.scale.x>0))return;
+ const x=g.position.x,z=g.position.z,dt=now-s.when;
+ const d=Math.hypot(x-s.x,z-s.z)/g.scale.x;
+ s.when=now;s.x=x;s.z=z;
+ if(!walk.enabled){s.phase=null;return;}
+ if(s.phase==null||!(dt>=0&&dt<=.16)||!(d<=1.8)){s.phase=walk.time;return;}
+ const seconds=walk.getClip().duration;
+ s.phase=(s.phase+seconds*Math.min(d/(2*s.step),2.15*dt))%seconds;
+ walk.time=s.phase;
+}
+// 기존 clipAction 연결점에서 실제 조작 영웅의 mixer 하나만 동기화한다.
+// 몹·타인·소환수의 update 나 다른 영웅의 클립 시각에는 관여하지 않는다.
+function syncStride(mixer,walk,root){
+ const s=rigs.get(root);
+ if(!s||s.linked||mixer.getRoot()!==root)return;
+ const update=mixer.update;
+ mixer.update=function(dt){
+  if(dt===0&&typeof time==='number')advance(s,walk,time);
+  return update.call(this,dt);
+ };
+ s.linked=true;
 }
 function install(T){
  const P=T?.AnimationMixer?.prototype;if(!P||P.__r1310)return false;
  const base=P.clipAction;
  P.clipAction=function(clip,root,blend){
   try{const r=root||this.getRoot?.();if(clip?.isAnimationClip||clip?.tracks)patchClip(T,r,clip);}catch(e){stats.errors++;stats.lastError=String(e?.message||e);}
-  return base.call(this,clip,root,blend);
+  const act=base.call(this,clip,root,blend);
+  if(clip?.name==='Walk'&&act)syncStride(this,act,root||this.getRoot?.());
+  return act;
  };
  Object.defineProperty(P,'__r1310',{value:true});stats.installs++;return true;
 }
@@ -201,5 +374,5 @@ function poll(){
  if(typeof host.requestAnimationFrame==='function')host.requestAnimationFrame(poll);
 }
 if(typeof host.requestAnimationFrame==='function')poll();
-host[API]=Object.freeze({revision:REV,heroes:HEROES.slice(),skip:()=>[...SKIP],pose,maker,restOf,fixPersonaSkin,soleOf,patchClip,install,inspect:()=>({revision:REV,installed:done,...JSON.parse(JSON.stringify(stats))})});
+host[API]=Object.freeze({revision:REV,heroes:HEROES.slice(),skip:()=>[...SKIP],pose,maker,restOf,fixPersonaSkin,soleOf,patchClip,install,ground,restoreGround,advance,inspect:()=>({revision:REV,installed:done,...JSON.parse(JSON.stringify(stats))})});
 })();

@@ -11,7 +11,7 @@
 //  끄기: localStorage['storyworld.r1377.dirArt']='{"on":false}'. 점검: window.__STORYWORLD_MOB_DIR_ART_R1377__.inspect()
 (()=>{'use strict';
 if(window.__STORYWORLD_MOB_DIR_ART_R1377__)return;
-const REV='R1377-dir-art-1',KEY='storyworld.r1377.dirArt';
+const REV='R1377-dir-art-4',KEY='storyworld.r1377.dirArt';
 let prefs={on:true};try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s.on==='boolean')prefs.on=s.on;}catch(_){}
 const stats={posts:0,swapped:0,atk:0,walk:0,idle:0,hit:0,noRef:0,waiting:0,errors:0};let last=null,lastError=null;
 const DATA=()=>window.__STORYWORLD_MOB_DIR_ART_R1377_DATA__?.enemies||{};
@@ -88,11 +88,24 @@ function idleOf(D,c){const p=srcOf(c).split('?')[0],r=c.sourceRect;for(const I o
 const ST=new WeakMap();const stOf=e=>{let s=ST.get(e);if(!s)ST.set(e,s={wx:NaN,wy:NaN,lastT:-1,hx:0,hy:0,move:0,dir:'side',sideSg:1,stride:0,ref:null,akey:null,adir:null,asg:1,aT0:0,rwMax:0});return s;};
 // 화면 한 칸 길이(배율이 바뀌어도 기억한 크기가 따라가게)
 function unitAt(x,y){try{const a=project(x,y),b=project(x+1,y);const u=Math.hypot(b.x-a.x,b.y-a.y);return u>1e-6&&Number.isFinite(u)?u:null;}catch(_){return null;}}
-function track(e,s){const t=T(),dt=s.lastT<0?0:Math.max(0,Math.min(.1,t-s.lastT));if(s.lastT>=0&&dt<=0)return;if(s.lastT<0||t<s.seenT)s.seenT=t;s.lastT=t;
- if(Number.isFinite(s.wx)&&dt>0){const d=Math.hypot(e.x-s.wx,e.y-s.wy),sp=d/dt,jump=d>.9;
-  if(!jump){if(sp>.18){s.stride+=d;s.mvT=t;}let sx,sy;try{const a=project(s.wx,s.wy),b=project(e.x,e.y);sx=(b.x-a.x)/dt;sy=(b.y-a.y)/dt;}catch(_){sx=sy=NaN;}
+/* R1478(사용자 "몹과 보스들 갈팡질팡안하게"): 보스·중간보스는 '스스로 걸었나'를 R425 기록(tickEnemies 동안 제 걸음, 밀려남·넉백 제외)으로 본다.
+   브라우저 실측(dist01 보라검천사 자동전투): R61 시전 중 맞아서 밀리는 0.5~1.5초 동안 이동량만 보고 걷기로 읽어 옆·위·아래 걷기 그림과 좌우가 0.05초마다 바뀌었다.
+   시전(원거리 준비·R61 동작·R1462 시전) 중에도 걷지 않는다(R620 과 같은 규칙). R425 걷기 기록이 없으면(끔·협동·제외 적) 예전처럼 이동량으로 본다. 일반 몹은 그대로. */
+const DIR_HOLD=.3;
+function selfWalk(e,t){let own=null,on=false;try{const F=window.__STORYWORLD_COMBAT_FLOW_R425__;on=!!F?.ownOn?.();const o=F?.ownStep?.(e);if(o&&Number.isFinite(o.t)&&t-o.t>=0&&t-o.t<.12)own=o;}catch(_){}if(own===null&&!on)return null;
+ /* R1478 3차: R425 가 켜져 있으면 제 걸음 기록이 없는 틱(R61 돌진처럼 행동이 옮기는 틱)에도 시전 중이면 걷기·방향·좌우를 바꾸지 않는다(브라우저 진단: dist01 보라검천사가 R61 중 0.05초마다 좌우·위아래 그림이 바뀜) */
+ const a=e.r61Action,r61=a&&!a.cancelled&&Number.isFinite(a.endAt)&&t<a.endAt+.02,c=e.r1462Cast,cast=e.rangedWindup>0||r61||(c&&t>=c.t0&&t<c.t1);if(cast){stats.castHold=(stats.castHold||0)+1;return false;}if(own===null)return null;if(!(own.sp>.18)){stats.slideHold=(stats.slideHold||0)+1;return false;}return own;}
+function track(e,s){const t=T(),dt=s.lastT<0?0:Math.max(0,Math.min(.1,t-s.lastT));if(t<s.lastT){s.lastT=-1;s.wx=NaN;s.dirT=-9;s.hx=s.hy=s.move=0;}if(s.lastT>=0&&dt<=0)return;if(s.lastT<0||t<s.seenT)s.seenT=t;s.lastT=t;
+ if(Number.isFinite(s.wx)&&dt>0){const sw=selfWalk(e,t),raw=Math.hypot(e.x-s.wx,e.y-s.wy);
+  const guided=Number.isFinite(sw?.dx)&&Number.isFinite(sw?.dy);
+  const sp=sw===false?0:guided?sw.sp:raw/dt,d=guided?sp*dt:raw,jump=raw>.9;
+  if(!jump){if(sp>.18){s.stride+=d;s.mvT=t;}let sx,sy;try{const a=guided?project(e.x-sw.dx,e.y-sw.dy):project(s.wx,s.wy),b=project(e.x,e.y);
+   const rate=guided?sp/(Math.hypot(sw.dx,sw.dy)||1):1/dt;sx=(b.x-a.x)*rate;sy=(b.y-a.y)*rate;}catch(_){sx=sy=NaN;}
    if(Number.isFinite(sx)&&Number.isFinite(sy)&&sp>.18){const k=Math.min(1,dt*6);s.hx+=(sx-s.hx)*k;s.hy+=(sy-s.hy)*k;const ax=Math.abs(s.hx),ay=Math.abs(s.hy),v=s.dir==='up'||s.dir==='down';
-    if(v?ay<ax*.8:!(ay>ax*1.25)){s.dir='side';if(ax>1e-6)s.sideSg=s.hx>0?1:-1;}else s.dir=s.hy<0?'up':'down';}}
+    const nd=(v?ay<ax*.8:!(ay>ax*1.25))?'side':(s.hy<0?'up':'down'),next=nd==='side'&&ax>1e-6?(s.hx>0?1:-1):s.sideSg;
+    const change=nd!==s.dir||next!==s.sideSg;
+    const hold=change&&t-(s.dirT??-9)<((e.boss||e.midboss)?DIR_HOLD:.14);/* 방향·좌우 모두 보스 0.30초, 일반 0.14초 유지 */
+    if(hold)stats.dirHold=(stats.dirHold||0)+1;else{if(change)s.dirT=t;s.dir=nd;s.sideSg=next;}}}
   s.move+=(((!jump&&sp>.18)?1:0)-s.move)*Math.min(1,dt*8);}
  s.wx=e.x;s.wy=e.y;}
 // 지금 공격 중인가 + 진행 단계. 반환 {key, ph:'windup'|'active'|'recovery', p:0..1}

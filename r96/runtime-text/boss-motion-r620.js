@@ -7,12 +7,19 @@
 //   · 피격: 맞은 반대쪽으로 밀렸다가(키의 5%) 돌아오기, 살짝 젖힘.
 //   · 상태가 바뀔 때 값이 튀지 않게 모두 부드럽게 따라간다(초당 16).
 //  몸 그림 명령(드로우 기록 ctx.commands 의 가장 큰 적 몸 이미지)의 네 점만 발밑을 기준으로 옮긴다. 체력바·이름표·이펙트는 건드리지 않는다.
+//  R1478(사용자 2026-12-11 "보스들 모션도 코드등으로 개선해서 더 자연스럽게"): 실제 엔진 프레임 기록(docs/enemy-steady-walk-r1478.md)에서 찾은 것을 고친다. 그리기만.
+//   · 원거리 준비(rangedWindup)·R61 동작 중 영웅에게 맞아 밀리면 '걷는 중'으로 잘못 보고 준비 자세(p1)를 대기 자세(p4)로 바꿨다가 되돌려 7~19프레임마다 깜빡였다
+//     → 준비·시전 중에는 걷기 자세 고정을 하지 않는다. 걷기는 '적이 스스로 걸은 걸음'(R425 ownStep)이 있을 때만(밀려난 것은 걷기가 아님 → 출렁임·기울기도 없음).
+//   · 원거리 준비·R61 동작에는 몸짓이 없었다(근접만 있었음) → 준비 동안 몸을 모으고(들숨·살짝 젖힘), 쏘는 순간 영웅 쪽으로 내밀었다가 0.4초에 가라앉는다.
+//   · 원거리를 쏜 뒤 타격 자세(p2)가 5프레임(0.08초)만 보이고 걷기 그림으로 툭 바뀌었다 → 쏜 뒤 0.2초까지 타격 자세를 잡아 준다(그 뒤 0.09초 겹쳐 사라짐).
+//   · 걷기 출렁임 빠르기·크기를 실제 걷는 빠르기에 맞춘다(느린 보스가 제자리에서 종종거리던 것).
+//   R1478 부분만 끄기 '{"nat":false}'.
 //  끄기: localStorage['storyworld.r620.bossmotion']='{"on":false}'. 점검: window.__STORYWORLD_BOSS_MOTION_R620__.inspect()
 (()=>{'use strict';
 if(window.__STORYWORLD_BOSS_MOTION_R620__)return;
-const REV='R620-boss-motion-1',KEY='storyworld.r620.bossmotion';
-let prefs={on:true,xfade:true,walkHold:true};try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s==='object')for(const k of Object.keys(prefs))if(typeof s[k]==='boolean')prefs[k]=s[k];}catch(_){}
-const stats={draws:0,shaped:0,xfades:0,walkHeld:0,hits:0,errors:0};let lastError=null;
+const REV='R620-boss-motion-4',KEY='storyworld.r620.bossmotion';
+let prefs={on:true,xfade:true,walkHold:true,nat:true};try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s==='object')for(const k of Object.keys(prefs))if(typeof s[k]==='boolean')prefs[k]=s[k];}catch(_){}
+const stats={draws:0,shaped:0,xfades:0,walkHeld:0,hits:0,errors:0,casts:0,releases:0,strikeHeld:0,pushed:0};let lastError=null;
 const fail=e=>{stats.errors++;lastError=String(e?.message||e).slice(0,160);};
 const T=()=>typeof time==='number'&&Number.isFinite(time)?time:performance.now()/1000;
 const FX=/r251\/atlas|pixelfx|\/fx|effect|vfx|ring|circle|sigil|shadow|aura|hexagram|blood|flame|r572|r571|r92\/boss|death|dissol|burn/i;
@@ -57,28 +64,58 @@ function fitCrop(c,SR,SD){if(!Array.isArray(SR)||SR.length<4)return true;const [
  const P=c.points,ux=(P[1][0]-P[0][0])/w,uy=(P[1][1]-P[0][1])/w,vx=(P[3][0]-P[0][0])/h,vy=(P[3][1]-P[0][1])/h;if(![ux,uy,vx,vy].every(Number.isFinite))return false;
  const ox=P[0][0]-ux*x-vx*y,oy=P[0][1]-uy*x-vy*y,q=(a,b)=>[ox+ux*a+vx*b,oy+uy*a+vy*b];
  c.points=[q(0,0),q(SD.w,0),q(SD.w,SD.h),q(0,SD.h)].map((pt,i)=>Array.isArray(P[i])&&P[i].length>2?[...pt,...P[i].slice(2)]:pt);stats.cropFit=(stats.cropFit||0)+1;return true;}
+// R1478: 근접(e.attack) 말고도 원거리 준비·R61 동작 중인가 / 적이 스스로 걸었나(R425 가 tickEnemies 동안의 이동만 따로 적어 둔다 — 밀어내기·밀려남 제외)
+const r61Of=(e,t)=>{const a=e?.r61Action;return a&&!a.cancelled&&Number.isFinite(a.start)&&Number.isFinite(a.releaseAt)&&Number.isFinite(a.endAt)&&t<a.endAt+.02&&a.releaseAt>a.start?a:null;};
+const casting=(e,t)=>e.rangedWindup>0||!!r61Of(e,t);
+function ownSpeed(e,t){try{const o=window.__STORYWORLD_COMBAT_FLOW_R425__?.ownStep?.(e);if(o&&Number.isFinite(o.t)&&t-o.t>=0&&t-o.t<.12)return +o.sp||0;}catch(_){}return null;}/* null = 기록 없음(협동·제외 적) → 예전처럼 이동량으로 본다 */
+const aimDir=a=>Number.isFinite(a)?(Math.cos(a)-Math.sin(a)>=0?1:-1):0;
 function target(e,s,c,t,dt){
  const P=c.points,fx=(P[2][0]+P[3][0])/2,fy=(P[2][1]+P[3][1])/2;
  // 화면 속 발 움직임으로 걷는지 본다(카메라가 영웅을 따라가도 보스 쪽 상대 움직임으로 충분하다).
  let sp=0;try{if(Number.isFinite(s.wx)&&dt>0){sp=Math.hypot(e.x-s.wx,e.y-s.wy)/dt;const sdx=(e.x-s.wx)-(e.y-s.wy);if(Math.abs(sdx)>1e-4)s.vx=sdx>0?1:-1;}}catch(_){}
- s.wx=e.x;s.wy=e.y;s.move+=((sp>.18?1:0)-s.move)*Math.min(1,dt*10);
+ const N=prefs.nat;s.wx=e.x;s.wy=e.y;
+ // R1478: 걷기 = 적이 스스로 걸은 걸음이 있을 때만(밀려남·준비·시전 중 제외). 걷는 빠르기를 기억해 출렁임 빠르기에 쓴다.
+ let walk=sp>.18;if(N){const own=ownSpeed(e,t),cast=casting(e,t);if(walk&&(cast||(own!==null&&!(own>.18)))){walk=false;stats.pushed++;}s.spd=(s.spd||0)+((walk?(own!==null?own:sp):0)-(s.spd||0))*Math.min(1,dt*6);}
+ s.move+=((walk?1:0)-s.move)*Math.min(1,dt*10);
  const H=Math.abs(P[3][1]-P[0][1])||100;
+ // R1478: 원거리 준비 길이·쏜 순간을 적어 둔다(남은 시간만 있어 처음 본 값을 전체로 본다)
+ /* R620-boss-motion-4(재심사: "마지막으로 그린 프레임에 준비가 0.08초 이하로 남아 있어야만 쏜 것으로 봐서, 초당 그리기가 적으면 내밀기를 건너뛴다"):
+    엔진은 준비 시간이 0이 될 때 쏘고(남은 시간이 줄어든다), 끊기면 바로 0으로 만든다 → 볼 때마다 '끝날 시각'(지금+남은 시간)을 적어 두고,
+    준비가 사라진 때가 끝날 시각 0.1초 전 이후(0.35초 안)면 쏜 것, 그보다 이르면 끊긴 것으로 본다. 그리기 빈도와 상관없다. */
+ if(N){const rw=+e.rangedWindup||0;if(rw>0){if(!(s.rwLast>0)||rw>s.rwLast+.02){s.rwT=rw;stats.casts++;}s.rwLast=rw;s.rwEnd=t+rw;const d=aimDir(e.rangedAim);s.rwDir=d||dirToHero(e);}
+  else{if(s.rwLast>0&&Number.isFinite(s.rwEnd)&&t>=s.rwEnd-.1&&t-s.rwEnd<.35){s.relAt=t;s.relDir=s.rwDir||dirToHero(e);stats.releases++;}s.rwLast=0;s.rwEnd=NaN;}}
  if(e.hitTimer>0&&t-s.hitAt>.25){s.hitAt=t;s.hitDir=dirToHero(e);stats.hits++;}
- let sx=1,sy=1,sh=0,ox=0,oy=0;const hitAge=t-s.hitAt;
+ let sx=1,sy=1,sh=0,ox=0,oy=0,gest=false;const hitAge=t-s.hitAt;
  if(hitAge>=0&&hitAge<.24){const k=Math.pow(1-hitAge/.24,2),d=s.hitDir||1;ox=-d*H*.05*k;sh=-d*.07*k;sy=1-.035*k;sx=1+.02*k;}
  else if(e.attack){const A=e.attack,w=windupOf(A,e),el=Number(A.elapsed)||0,d=Number.isFinite(A.angle)?(Math.cos(A.angle)-Math.sin(A.angle)>=0?1:-1):dirToHero(e);
   if(el<w){const u=Math.min(1,el/w),k=Math.sin(u*Math.PI/2);sy=1-.045*k;sx=1+.025*k;sh=-d*.035*k;ox=-d*H*.012*k;}
   else{const a=el-w,k=a<.1?a/.1:Math.max(0,1-(a-.1)/.35);sy=1+.025*k;sx=1-.012*k;sh=d*.05*k;ox=d*H*.06*k;}}
- else if(s.move>.5){s.stepPh+=dt*2*Math.PI*1.9;const b=Math.abs(Math.sin(s.stepPh));oy=-H*.028*b;sy=1-.022*(1-b)+.01*b;sx=1+.012*(1-b);sh=(s.vx||1)*.045+.014*Math.sin(s.stepPh);}
+ else if(N&&(e.rangedWindup>0||r61Of(e,t)||(t-(s.relAt??-9)>=0&&t-(s.relAt??-9)<.55))){/* R1478 원거리 준비·R61 동작: 모으기 → 내밀기 → 되돌아 가라앉기 */
+  /* R620-boss-motion-3(화면 심사: "개선이 숫자로만 보인다"): 원거리 준비는 그림이 한 장이라 몸짓이 동작을 다 실어야 한다 → 근접(모으기 4.5%·내밀기 6%)보다 조금 크게.
+     R620-boss-motion-4(재심사: "시전 그림 줄에서 켬·끔이 거의 같아 보인다"): 모으기 7%·젖힘 0.075, 내밀기 젖힘 0.1·키의 7%, R61 동작 0.55배 → 0.8배.
+     모으기는 천천히 시작해 끝에서 멎고(들숨·영웅 반대쪽으로 젖힘), 쏘는 순간 0.05초에 영웅 쪽으로 내밀었다가 한 번 되돌아(약 20%) 0.45초에 가라앉는다. R61 동작은 제 그림이 있어 예전 크기(0.55배)로 둔다. */
+  const A=r61Of(e,t);let u=-1,a=-1,d=1,m=1;
+  if(e.rangedWindup>0){u=1-Math.min(1,e.rangedWindup/Math.max(.05,s.rwT||e.rangedWindup));d=s.rwDir||dirToHero(e);}
+  else if(A){m=.8;d=aimDir(A.angle)||dirToHero(e);if(t<A.releaseAt)u=Math.min(1,Math.max(0,(t-A.start)/(A.releaseAt-A.start)));else a=t-A.releaseAt;}
+  else{a=t-s.relAt;d=s.relDir||dirToHero(e);}
+  if(u>=0){const k=u*u*(3-2*u)*m;sy=1+.07*k;sx=1-.03*k;sh=-d*.075*k;ox=-d*H*.008*k;}/* 발은 제자리(0.8% 이하), 몸만 젖힌다 */
+  else{const k=(a<.05?a/.05:Math.exp(-(a-.05)/.13)*Math.cos((a-.05)*2*Math.PI/.44))*m;sy=1-.05*k;sx=1+.03*k;sh=d*.1*k;ox=d*H*.07*k;}
+  gest=true;}
+ else if(s.move>.5){const v=N?Math.max(.45,Math.min(1.6,s.spd||1)):1,f=N?1.15+.62*v:1.9,am=N?Math.min(1,.55+.4*v):1;
+  s.stepPh+=dt*2*Math.PI*f;const b=Math.abs(Math.sin(s.stepPh));oy=-H*.028*b*am;sy=1+(-.022*(1-b)+.01*b)*am;sx=1+.012*(1-b)*am;sh=((s.vx||1)*.045+.014*Math.sin(s.stepPh))*am;}
  else{const ph=t*2*Math.PI/1.9+s.seed,b=Math.sin(ph);sy=1+.016*b;sx=1-.008*b;sh=.011*Math.sin(ph*.5);}
- return {fx,fy,sx,sy,sh,ox,oy};}
+ return {fx,fy,sx,sy,sh,ox,oy,gest};}
 function apply(c,G,s){c.points=c.points.map(p=>{if(!Array.isArray(p))return p;const dx=p[0]-G.fx,dy=p[1]-G.fy;return [G.fx+dx*s.sx+s.sh*(-dy)+s.ox,G.fy+dy*s.sy+s.oy,...p.slice(2)];});}
 function process(e,cmds,st0,still){
  const c=bodyCmd(cmds,st0);if(!c)return;const s=stOf(e),t=T();const dt=s.lastT<0?0:Math.max(0,Math.min(.1,t-s.lastT));s.lastT=t;
  const path=srcOf(c),pn=poseNo(path);
  // 걷는 중(공격 아님)에 R104 공격 자세(p1~p3)가 끼어들면 회수 자세(p4)로 둔다 — 걸으며 칼을 휘두르는 것처럼 보이던 깜빡임.
  if(still){s.move=0;if(e.hitTimer>0&&t-s.hitAt>.25)s.hitAt=t;}
- if(prefs.walkHold&&pn&&pn!==4&&!e.attack&&!(e.hitTimer>0)&&s.move>.5){const p4=path.replace(/-p[1-3]\./i,'-p4.');try{if(typeof readyImage==='function'){const im=readyImage(p4)?.image;if(im){c.image=im;c.sourcePath=p4;stats.walkHeld++;}}}catch(_){}}
+ const cast=prefs.nat&&casting(e,t),rel=prefs.nat?t-(s.relAt??-9):-1,relHold=rel>=0&&rel<.2;
+ // R1478: 원거리를 쏜 뒤 0.2초까지 타격 자세(p2)를 잡아 준다 — 엔진은 5프레임만 그리고 걷기(p4)로 바꿨다. 네 자세는 한 캔버스 크기라 그림만 바꾼다.
+ if(prefs.nat&&pn===2&&!e.attack)s.p2=path;
+ if(relHold&&pn===4&&s.p2&&!e.attack&&!cast&&!(e.hitTimer>0)&&s.p2.replace(/-p2\./i,'-p4.')===path){try{if(typeof readyImage==='function'){const im=readyImage(s.p2)?.image;if(im){c.image=im;c.sourcePath=s.p2;stats.strikeHeld++;}}}catch(_){}}
+ else if(prefs.walkHold&&pn&&pn!==4&&!e.attack&&!(e.hitTimer>0)&&s.move>.5&&!cast&&!relHold){const p4=path.replace(/-p[1-3]\./i,'-p4.');try{if(typeof readyImage==='function'){const im=readyImage(p4)?.image;if(im){c.image=im;c.sourcePath=p4;stats.walkHeld++;}}}catch(_){}}
  // R1147: 드로우 기록의 sourcePath 는 절대 주소(http://…/m0/assets/…)라 'assets/' 앞을 떼고 찾는다(전엔 b03 시트도 게임에서 안 걸렸다).
  let sheet=null;const path2=srcOf(c)/* R1349: 걷기 자세 고정(p1~p3→p4) 뒤 경로로 찾는다 */,ai=path2.indexOf('assets/'),SD0=SHEETS[ai>0?path2.slice(ai):path2],SR=c.sourceRect;
  // R1163: 칸 시트 열쇠(cells)는 엔진이 그 칸(대기 칸)을 그릴 때만
@@ -88,7 +125,7 @@ function process(e,cmds,st0,still){
  // R1349: 제자리 중간보스(검은기둥 stationary·코어 오염체 r75Tower)는 시트 칸만 바꾸고 몸 흔들기·교차 보간은 하지 않는다(예전처럼 그대로 서 있게).
  if(still){if(sheet)stats.stillSheet=(stats.stillSheet||0)+1;return;}
  const G=target(e,s,c,t,dt),k=dt>0?Math.min(1,dt*16):1;
- if(sheet==='idle'||sheet==='walk'){G.sy=1+(G.sy-1)*.3;G.sx=1+(G.sx-1)*.3;G.sh*=.3;}else if(sheet==='hit'){G.ox*=.5;G.sh*=.4;G.sy=1+(G.sy-1)*.4;}
+ if(sheet==='idle'||sheet==='walk'){const q=G.gest?.8:.3;/* 시트는 제 움직임이 있어 숨·걸음 출렁임은 0.3배만. 원거리 몸짓(모으기·내밀기)은 시트에 없는 동작이라 0.8배 */G.sy=1+(G.sy-1)*q;G.sx=1+(G.sx-1)*q;G.sh*=q;}else if(sheet==='hit'){G.ox*=.5;G.sh*=.4;G.sy=1+(G.sy-1)*.4;}
  for(const n of ['sx','sy','sh','ox','oy'])s[n]+=(G[n]-s[n])*k;
  const curPath=srcOf(c),rect=String(c.sourceRect||'');
  let ghost=null;
