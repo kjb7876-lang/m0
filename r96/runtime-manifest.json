@@ -60184,8 +60184,8 @@
     },
     {
       "path": "assets/r769/herbwife-proj6.webp",
-      "bytes": 30104,
-      "sha256": "f54fc90509491040bb314c058fe25166dbfaa6bb3d14f175f420d838c7ff82a7"
+      "bytes": 33096,
+      "sha256": "eda58b1dc60a409712584861abb283e2438fcf7df76956a3cb31daace4970674"
     },
     {
       "path": "assets/r770/villagers/herbwife-death.webp",
@@ -76519,8 +76519,8 @@
     },
     {
       "path": "bulmyeongwi-r760.js",
-      "bytes": 54123,
-      "sha256": "ce8f1a319771ff9d27a462ee4e97e6cf9247962f60294e16f71ab886f6945506"
+      "bytes": 54088,
+      "sha256": "db722066043cd8fe084778f94ac84958c6c306a8265881c2ac85fad8c61041df"
     },
     {
       "path": "canon-throw-r471.js",
@@ -77104,8 +77104,8 @@
     },
     {
       "path": "combat-r170.js",
-      "bytes": 58098,
-      "sha256": "4d88b01a0c47ddf75787c4b140fd80d12fb0c944287ca042dbbc77532eefd277"
+      "bytes": 58228,
+      "sha256": "32bb40688da367869a6b03a3d05a48e2bed13b98a0c415ce6389d50143732dea"
     },
     {
       "path": "combat-r98.js",
@@ -77339,8 +77339,8 @@
     },
     {
       "path": "dys-ranged-r1210.js",
-      "bytes": 52359,
-      "sha256": "286f1707118261651fcb5f87a9f250ac43941a9f34b8f34b4d0e1ef4a4beab33"
+      "bytes": 57633,
+      "sha256": "ab795258dd5e764748d6e9b1a9563d83ba9c3ac4f1dde46e295309f7e6ecead6"
     },
     {
       "path": "edges-r188.js",
@@ -78079,8 +78079,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6591191,
-      "sha256": "b7e9d939f451ecbe12f51092d1dc3a1361a63c67a126cf775589ba8eac699ac2"
+      "bytes": 6591307,
+      "sha256": "4feae067622750972c12666eddaccd0ed9be54996bae2fc0f0195b20d21b6249"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -79119,8 +79119,8 @@
     },
     {
       "path": "props-static-r105.js",
-      "bytes": 13416,
-      "sha256": "f7ef0795a3fd7836bd39301c67d0adf2652659a0fe5a9ecebe7fb54c41437817"
+      "bytes": 13546,
+      "sha256": "4afd8cc24dae65757cdef42025a41dd7eacc58c1084568d7a816b009eac1c222"
     },
     {
       "path": "props-tidy-r412.js",
@@ -79224,8 +79224,8 @@
     },
     {
       "path": "samong-doll-r193.js",
-      "bytes": 4756,
-      "sha256": "f95159652479955e866e4181922ae204f13649277af41622ee5b0d00643da3ec"
+      "bytes": 4886,
+      "sha256": "4ae63976ada4e84e6957df852a2201c03331e7109d16b5d1c31581a68981b8d3"
     },
     {
       "path": "samong-face-r1098.js",
@@ -80014,8 +80014,8 @@
     },
     {
       "path": "world-combat-r78.js",
-      "bytes": 24149,
-      "sha256": "af3d06f7bfdc709a7518ff7fe502589a4886b1aa113f876d5f513108a9c4a511"
+      "bytes": 24384,
+      "sha256": "2ebf169f1d44c49aa87a4de211ef8de3c2d41c72d80151a414978166e8700b85"
     },
     {
       "path": "world-combat-v4-compat.js",
@@ -80074,8 +80074,8 @@
     }
   ],
   "fileCount": 16014,
-  "totalBytes": 2263788541,
-  "webHTMLSha256": "b7e9d939f451ecbe12f51092d1dc3a1361a63c67a126cf775589ba8eac699ac2",
+  "totalBytes": 2263797513,
+  "webHTMLSha256": "4feae067622750972c12666eddaccd0ed9be54996bae2fc0f0195b20d21b6249",
   "largest": [
     {
       "path": "index.html",

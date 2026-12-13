@@ -15,7 +15,8 @@ function make(r){if(!prefs.on||!r||done.has(r)||!isS01(r)||!Array.isArray(r.prop
  /* R197: 몹이 아직 안 나왔으면(소개 창이 열린 동안 등) 다음 폴링 때 다시 본다 — 성공했거나 인형 장식이 아예 없는 방만 끝냄 */
  const donor=dolls.length&&r.enemies.find(e=>e&&e.hp>0&&!e.boss&&!e.miniBoss&&e.spawnState!=='dead'&&!e.r193Doll&&e.combatProfile);if(dolls.length&&!donor)return;done.add(r);if(!dolls.length)return;stats.rooms++;
  for(const [i,d] of dolls.entries()){let e;try{e=JSON.parse(JSON.stringify(donor));}catch(err){fail(err);continue;}
-  const hp=Math.max(1,Math.round((donor.maxHp||donor.hp)*.8));
+  if(e.meleeHpSW35){if(e.difficultyBaseHpR63>0)e.difficultyBaseHpR63/=e.meleeHpSW35;delete e.meleeHpSW35;}
+  const hp=Math.max(1,Math.round((donor.maxHp||donor.hp)/(donor.meleeHpSW35||1)*.8));
   Object.assign(e,{id:String(donor.id).split(':').slice(0,2).join(':')+':r193-doll:'+i,name:NAME,x:d.x,y:d.y,homeX:d.x,homeY:d.y,hp,maxHp:hp,type:'ranged',ai:'ranged',weapon:'ranged',roleSix:'ranged',
    r193Doll:true,deadRecorded:false,deadAt:undefined,spawnState:'active',attack:null,nav:[],flash:0});
   if(e.combatProfile)e.combatProfile.preferredRange=5.2;if(e.profile){e.profile.ai='ranged';e.profile.weapon='ranged';e.profile.name=NAME;if(e.profile.combatProfile)e.profile.combatProfile.preferredRange=5.2;}

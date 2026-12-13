@@ -341,7 +341,7 @@ function wrapHits(){let ok=true;const vil=e=>{try{return !!(e&&prefs.on&&(e.r763
  if(typeof killEnemy==='function'&&!killEnemy.__r763){const base=killEnemy;const w=function(e){const prev=dyingNow;dyingNow=vil(e)?e:null;try{return base.apply(this,arguments);}finally{dyingNow=prev;}};w.__r763=true;try{killEnemy=w;}catch(_){ok=false;}}
  return ok&&typeof hitEnemy==='function'&&typeof killEnemy==='function';}
 sfxProfiles();if(typeof setupAudio==='function'){const base=setupAudio;setupAudio=function(){const r=base.apply(this,arguments);sfxProfiles();return r;};}
-// ── R769 약방 아낙 투사체: 엔진 적 투사체(enemyShot → drawProjectile)를 proj6 r4 시트(실타래 공, 오른쪽으로 날아가는 그림)로. 크기는 엔진 투사체 크기의 1.7배(칸의 공은 반쯤). ──
+// ── R769 약방 아낙 투사체: 엔진 적 투사체(enemyShot → drawProjectile)를 독초 6칸 시트(기본 탄을 쓰는 협동 포함)로. 크기는 엔진 투사체 크기의 1.7배. ──
 function shooter(b){try{if(!b||b.friendly||!b.owner||!Array.isArray(room?.enemies))return null;for(const e of room.enemies)if(e&&e.id===b.owner)return e;}catch(_){}return null;}
 function drawShot(b){const e=shooter(b);if(!e)return false;const z=zoneOf();if(!ZONES.has(z)||(e.r763Zone===z?e.r763:kindFor(e,z))!=='herbwife')return false;
  const im=(typeof readyImage==='function'&&readyImage(PROJ)?.image)||null;if(!im){if(typeof ensureImages==='function')try{Promise.resolve(ensureImages([PROJ])).catch(()=>{});}catch(_){}return false;}

@@ -80,7 +80,8 @@ function place(){const want=prefs.towers?wanted():0,key=String(room.id)+':'+Stri
   Object.assign(e,{id:'r170:tower:'+room.id+':'+n,x:at.x,y:at.y,homeX:at.x,homeY:at.y,nav:[],navAt:0,attack:null,rangedWindup:0,deadRecorded:false,spawnState:'active',
    r170Tower:{art:art.path,h:art.h,next:T()+3,casts:0,summoned:0,snap},r75Tower:true,r61PreserveHealth:true,speed:0,ai:'melee',samongElite:false,samongSurvival:false,r162Lane:false,samongSubR170:false,
    name:art.name||'피의 육망성 조형물'});
-  e.maxHp=e.hp=Math.round(samongRoom()?atk*25:Math.max(60,(Number(donor.maxHp)||60)*6));e.damage=(Number(donor.damage)||10)*1.3;e.defScale=1;e.cd=99;
+  if(e.meleeHpSW35){if(e.difficultyBaseHpR63>0)e.difficultyBaseHpR63/=e.meleeHpSW35;delete e.meleeHpSW35;}
+  e.maxHp=e.hp=Math.round(samongRoom()?atk*25:Math.max(60,(Number(donor.maxHp)||60)/(donor.meleeHpSW35||1)*6));e.damage=(Number(donor.damage)||10)*1.3;e.defScale=1;e.cd=99;
   room.enemies.push(e);stats.towers++;if(x)x.r173Towers=(x.r173Towers||0)+1;try{if(typeof ensureImages==='function')ensureImages([art.path]);}catch(_){}}
  // R1206: 빠진 조각 자리는 그 맵 잡몹으로(조각 자리 후보에, 없으면 본뜬 몹 곁에). 한 구역에 한 번만(placedKey).
  if(samongRoom()){const fill=samongPlan(zoneMode()).fill;for(let n=0;n<fill;n++){const at=spotFor(want+n,taken)||{x:donor.x+Math.cos(n*2.4)*1.2,y:donor.y+Math.sin(n*2.4)*1.2};taken.push(at);let m;try{m=JSON.parse(snap);}catch(_){break;}
