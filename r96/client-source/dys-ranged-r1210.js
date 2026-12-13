@@ -136,7 +136,7 @@ const fixedFoe=e=>!!(e&&(e.r75Tower||e.r251Circle||e.r170Tower||e.prop||e.object
 // R1231 temporarily assigns melee AI even to shooters. Use the original role,
 // then scale the final health once, after R61 and mode-specific spawn budgets.
 function meleeHealth(e){
- if(!e||e.meleeHpSW35||!(e.hp>0)||!Number.isFinite(e.maxHp)||e.maxHp<=0||
+ if(!e||e.meleeHpSW35||e.legacyHealthSW35||!(e.hp>0)||!Number.isFinite(e.maxHp)||e.maxHp<=0||
     major(e)||fixedFoe(e)||e.type==='boss'||e.miniBoss||e.wardChampionR81||e.mazeEliteR2||
     /^중간보스/.test(e.name)||e.cosmicGuardianR63||e.r600Boss||e.r1430Nest||
     e.r61Clone||e.hero||e.friendly||e.ally||e.coopReplicaR62||e.deadRecorded)return;

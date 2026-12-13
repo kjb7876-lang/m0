@@ -40,3 +40,11 @@ node r96/qa/sw35/scene.cjs /tmp/after.jpg
 | UX·레벨 | 8.2 | 예고를 보고 회피할 수 있고 잔상에 중복 피격되지 않는다. |
 
 구현자 자체 평가 평균 8.10/10. 실기기와 실제 다인 세션은 미검증이다.
+
+병원 미로의 필드 정예는 해당 일반 몹 체력의 6배라는 기존 규칙을 따른다. 보스방의 보스와 중간보스는 제외한다. V4에서 가져온 기존 월드 전투의 몹은 저장된 수치가 유지되고 새 근접 몹에 새 배율을 적용한다. EGO 방문은 전용 스냅샷에도 배율을 기록해 첫 프레임에 체력이 변하지 않게 했다.
+
+로컬에서 병원 진입·정예, EGO, 월드 집결, V4 늪지·성 저장을 아래 명령으로 재검사해 73/73을 확인했다.
+
+```sh
+STORYWORLD_QA_LABEL=sw35-verify node r96/qa/r95/run-full-suite.cjs hospital-maze hospital-champions legacy-save legacy-castle-save ego-health world-combat
+```

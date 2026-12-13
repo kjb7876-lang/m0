@@ -77339,8 +77339,8 @@
     },
     {
       "path": "dys-ranged-r1210.js",
-      "bytes": 57765,
-      "sha256": "4fd491a757b39e82a48da4629b22c10a2313b4f65b3dcefd69b3792e44c5e169"
+      "bytes": 57785,
+      "sha256": "29b458e6ef495167b0963c15e3980ee2e54d1f22482fc8509ecd5a5d60c8e7d4"
     },
     {
       "path": "edges-r188.js",
@@ -77929,8 +77929,8 @@
     },
     {
       "path": "hospital-maze-progression.js",
-      "bytes": 25042,
-      "sha256": "d9805ecd38a539e40cd2d7cb730b37103cf2140b6cf3865ff305c19777964463"
+      "bytes": 25356,
+      "sha256": "bde6700026e927ca950af7cb92deadcf74d5d350cccfd0e1f57d09f5eeeeae74"
     },
     {
       "path": "hospital-maze-visuals.js",
@@ -78079,8 +78079,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6591541,
-      "sha256": "01627b32fb516b209487df42b2754cd4667107c12df8d7b033d318da3fc6d6ac"
+      "bytes": 6591820,
+      "sha256": "592c8f250fd086466ece05670bcb73d6a63bb6057ff2066325429b9d45a667a4"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -80074,8 +80074,8 @@
     }
   ],
   "fileCount": 16014,
-  "totalBytes": 2263797879,
-  "webHTMLSha256": "01627b32fb516b209487df42b2754cd4667107c12df8d7b033d318da3fc6d6ac",
+  "totalBytes": 2263798492,
+  "webHTMLSha256": "592c8f250fd086466ece05670bcb73d6a63bb6057ff2066325429b9d45a667a4",
   "largest": [
     {
       "path": "index.html",
