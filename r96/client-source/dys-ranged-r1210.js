@@ -145,6 +145,7 @@ function meleeHealth(e){
  const k=1.66;
  e.maxHp*=k;e.hp*=k;
  if(Number.isFinite(e.difficultyBaseHpR63))e.difficultyBaseHpR63*=k;
+ if(Number.isFinite(e.egoBaseHp151))e.egoBaseHp151*=k;
  if(Number.isFinite(e.r1149BaseHp))e.r1149BaseHp*=k;
  e.meleeHpSW35=k;
 }
@@ -251,12 +252,14 @@ function syncRoom(){
  }
  return current;
 }
+function prepareHealth(current){
+ if(window.__STORYWORLD_COOP_SIM_R62__?.mode?.()==='guest'||!Array.isArray(current?.enemies))return;
+ for(const e of current.enemies)meleeHealth(e);
+}
 function step(){
  const current=syncRoom();
  if(paused())return;
- if(window.__STORYWORLD_COOP_SIM_R62__?.mode?.()!=='guest'&&Array.isArray(current?.enemies)){
-  for(const e of current.enemies)meleeHealth(e);
- }
+ prepareHealth(current);
  if(!prefs.on)return;const now=T();if(!(now>lastT)){lastT=now;return;}lastT=now;
  /* Dots 협동 검수(11-19 11:10Z): 협동으로 바뀌면 남은 겨누기·날아가는 공격을 지우고 원래 ai 로 돌린다(협동은 엔진 기본 탄만) */
  if(!solo()){if(live.length)live=[];for(const e of G('room')?.enemies||[]){if(e?.r1210?.mode)e.r1210.mode=null;if(e&&e.r1214Ai!==undefined&&e.ai!==e.r1214Ai){e.ai=e.r1214Ai;}}return;}
@@ -476,7 +479,7 @@ const DEN=G('drawEnemy');if(typeof DEN==='function'){const base=DEN;try{Function
 /* 사몽 각성 감속(R75): 느려진 몹은 겨누기·쿨다운·날아가는 공격도 같이 늦춘다(Codex 리뷰 PR 841) */
 try{(window.__STORYWORLD_ENEMY_CLOCKS_R75__??=[]).push((e,shift)=>{const s=e?.r1210;if(s)shift(s,['t0','next']);for(const x of live)if(x.owner===e.id)shift(x,['t0']);});}catch(err){fail(err);}
 function set(v){prefs={...prefs,...(v&&typeof v==='object'?v:{on:v!==false})};try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}if(!prefs.on){live=[];for(const e of G('room')?.enemies||[])if(e?.r1210)e.r1210.mode=null;}return {...prefs};}
-window.__STORYWORLD_DYS_RANGED_R1210__=Object.freeze({revision:REV,set,kindFor,eligible,bossEligible,mapKinds,scaled,bossScale:BOSS.scale,boss:BOSS,laserHits,waveHits,poolHits,bossK,hueOf,unit,tune:TUNE,names:NAMES,maxLive:MAXLIVE,firstDelay:FIRST,
+window.__STORYWORLD_DYS_RANGED_R1210__=Object.freeze({revision:REV,set,prepareHealth,kindFor,eligible,bossEligible,mapKinds,scaled,bossScale:BOSS.scale,boss:BOSS,laserHits,waveHits,poolHits,bossK,hueOf,unit,tune:TUNE,names:NAMES,maxLive:MAXLIVE,firstDelay:FIRST,
  /* 장면 확인용: 영웅 앞에 그 종류 공격을 하나 띄운다(피해 없음) */demo:(kind,dx=3,dy=-1)=>{try{syncRoom();const p=P();if(!TUNE[kind]||!p)return false;const u=TUNE[kind],ox=p.x+dx,oy=p.y+dy,a=Math.atan2(p.y-oy,p.x-ox),now=T();live.push({kind,owner:'demo',scale:1,u,ox,oy,a,t0:now,dmg:0,src:{r1210:kind},hue:0,tx:p.x,ty:p.y,life:(u.flight||u.delay||.3)+(u.pool||u.blast||u.rise||u.impact||u.life||.5)+1,hit:false,ticks:0,lastTick:-9,end:null,px:p.x,py:p.y});arm();return true;}catch(err){fail(err);return false;}},
  roleFor,effRole,lean:LEAN,melee:MELEE,keep:KEEP,rangedCd:RANGED_CD,
  /* R1227: R248 근접 타격 도형(선·불꽃) 대신 Dots 불 시트 타격 자국 — 불 계열 근접 몹만. 처리했으면 true(R248 은 자기 도형을 안 그림) */
