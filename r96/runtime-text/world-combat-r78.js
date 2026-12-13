@@ -26,7 +26,9 @@
  function setPosition(e,p){e.x=e.homeX=p.x;e.y=e.homeY=p.y;e.nav=[];e.navAt=typeof time==='number'?time-.6:0;e.stuck=0;e.attack=null;e.rangedWindup=0;e.storyPreparedCast150=null;e.aim=null;e.state='idle';e.cd=Math.max(.8,Number(e.cd)||0);}
  // R171: 지역별 서사 지도(story-maps-r171.js)는 자기 길·집결·보스 자리를 worldWardR81 에 싣는다. 없으면 예전 병동 좌표.
  function routeSpots(r){return r?.exploration?.worldWardR81?.routeSpawns||window.__STORYWORLD_HOSPITAL_MAZE_LAYOUT__?.routeSpawns||{'1':[{x:17,y:94},{x:21,y:63.5},{x:20,y:36}],'2':[{x:70,y:94},{x:59,y:63.5},{x:51,y:36}]};}
- function championHealth(r){if(!controlled(r))return;for(const e of r.enemies||[])if(e.wardChampionR81){const donor=r.enemies.find(a=>!a.wardChampionR81&&!major(a)&&a.nativeId===e.nativeId);if(!donor||!(donor.maxHp>0))continue;const target=donor.maxHp*6,fraction=Math.max(0,Math.min(1,e.hp/Math.max(1,e.maxHp)));e.difficultyBaseHpR63=(donor.difficultyBaseHpR63||donor.maxHp)*6;e.difficultyFactorR63=donor.difficultyFactorR63||1;if(e.maxHp!==target){e.maxHp=target;e.hp=target*fraction;}}}
+ // SW35: champions use the pre-buff ordinary health, including on save and re-entry.
+ const championScale=donor=>6/(donor.meleeHpSW35||1);
+ function championHealth(r){if(!controlled(r))return;for(const e of r.enemies||[])if(e.wardChampionR81){const donor=r.enemies.find(a=>!a.wardChampionR81&&!major(a)&&a.nativeId===e.nativeId);if(!donor||!(donor.maxHp>0))continue;const target=donor.maxHp*championScale(donor),fraction=Math.max(0,Math.min(1,e.hp/Math.max(1,e.maxHp)));e.difficultyBaseHpR63=(donor.difficultyBaseHpR63||donor.maxHp)*championScale(donor);e.difficultyFactorR63=donor.difficultyFactorR63||1;if(e.maxHp!==target){e.maxHp=target;e.hp=target*fraction;}}}
  function addChampions(r,ordinary,used){
   // Imported V4 rooms keep their existing encounter population; newly visited
   // maps gain champions. A V5 save always recreates their deterministic IDs.
@@ -39,8 +41,8 @@
    const e=actor3(donor.profile,id,donor.x,donor.y,false,r.layer,regionById[r.id]);
    Object.assign(e,{nativeId:donor.nativeId,name:'중간보스 · '+donor.name.replace(/ 증원| 추격대| 후속 증원/g,''),profile:donor.profile,path:donor.path,weapon:donor.weapon,ai:donor.ai,
     sourcePlan6:donor.sourcePlan6,sourcePlanId6:donor.sourcePlanId6,sourceKind6:donor.sourceKind6,wardChampionR81:true,r61PreserveHealth:true,
-    damage:donor.damage,difficultyBaseHpR63:(donor.difficultyBaseHpR63||donor.maxHp)*6,difficultyFactorR63:donor.difficultyFactorR63||1,
-    maxHp:donor.maxHp*6,hp:donor.maxHp*6,defScale:donor.defScale*2,combatProfile:copy(donor.combatProfile)});
+    damage:donor.damage,difficultyBaseHpR63:(donor.difficultyBaseHpR63||donor.maxHp)*championScale(donor),difficultyFactorR63:donor.difficultyFactorR63||1,
+    maxHp:donor.maxHp*championScale(donor),hp:donor.maxHp*championScale(donor),defScale:donor.defScale*2,combatProfile:copy(donor.combatProfile)});
    window.__STORYWORLD_SCALE_MELEE_R61__?.normalize(e,r,{preserveHealth:true,preserveDamage:true});
    e.defScale=donor.defScale*2;e.wardChampionScaleR81=e.defScale;
    e.combatProfile.bodyBlock.r=donor.combatProfile.bodyBlock.r*2;e.combatProfile.hurtbox.r=donor.combatProfile.hurtbox.r*2;e.radius=e.combatProfile.hurtbox.r;

@@ -84,8 +84,16 @@
  }
  function normalizeChampionHealth(r){
   if(!hospital(r))return;
-  const campaign=window.__STORYWORLD_CAMPAIGN_R63R1__,tier=campaign.mode(r.id,r.layer),factor=campaign.tiers[tier].hp*1.66,base=window.__STORYWORLD_SCALE_MELEE_R61__.pressure(r).ordinaryHp*6,target=base*factor;
-  for(const e of r.enemies)if(e.mazeEliteR2){const fraction=Math.max(0,Math.min(1,e.hp/Math.max(1,e.maxHp)));e.difficultyBaseHpR63=base;e.difficultyFactorR63=factor;e.maxHp=target;e.hp=target*fraction;}
+  const campaign=window.__STORYWORLD_CAMPAIGN_R63R1__,tier=campaign.mode(r.id,r.layer),factor=campaign.tiers[tier].hp*1.66;
+  const canonical=window.__STORYWORLD_SCALE_MELEE_R61__.pressure(r).ordinaryHp;
+  window.__STORYWORLD_DYS_RANGED_R1210__?.prepareHealth?.(r);
+  for(const e of r.enemies)if(e.mazeEliteR2){
+   // Field elites have six times their own kind's HP, including its melee bonus.
+   const donor=r.enemies.find(a=>!a.mazeEliteR2&&!a.boss&&!a.midboss&&a.nativeId===e.nativeId);
+   const base=canonical*6*(donor?.meleeHpSW35||1),target=base*factor;
+   const fraction=Math.max(0,Math.min(1,e.hp/Math.max(1,e.maxHp)));
+   e.difficultyBaseHpR63=base;e.difficultyFactorR63=factor;e.maxHp=target;e.hp=target*fraction;
+  }
  }
  const enterMazeBase=enterRegion;enterRegion=async function(...a){const result=await enterMazeBase.apply(this,a);if(result!==false)normalizeChampionHealth(room);return result;};
  function nativeOpen(id){

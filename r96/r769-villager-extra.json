@@ -26,9 +26,9 @@
    "villager": "herbwife",
    "anim": "proj6",
    "frames": 6,
-   "temporary": "불씨 꼬리는 코드 입자",
-   "source": "Dots CX-0070BM vil2_proj6_r3 → Claude 보정 CX-0070BM_vil2_proj6_r4cl_c1.png",
-   "sourceSha256": "231c8478d2e687a40c4effd87655079789bbc4c284d620e49cdf0282d546c8a7",
+   "temporary": false,
+   "source": "SW-0035 qa/sw35/leaves.svg",
+   "sourceSha256": "ee6edddc98f69a3d419652f061acb92d61486d43af307262714f2ca20fc1c4f1",
    "path": "assets/r769/herbwife-proj6.webp",
    "cell": 128,
    "facing": "right",
@@ -36,8 +36,8 @@
     768,
     128
    ],
-   "bytes": 30104,
-   "sha256": "f54fc90509491040bb314c058fe25166dbfaa6bb3d14f175f420d838c7ff82a7"
+   "bytes": 33096,
+   "sha256": "eda58b1dc60a409712584861abb283e2438fcf7df76956a3cb31daace4970674"
   }
  ]
 }
