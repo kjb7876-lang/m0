@@ -47,10 +47,23 @@ function fix(cmds){if(!prefs.on||!Array.isArray(cmds)||!cmds.length)return;if(ty
  for(const c of cmds){if(c?.kind!=='image'||c.owner?.kind!=='enemy'||!okPts(c))continue;const k=c.owner.id;let g=groups.get(k);if(!g)groups.set(k,g=[]);g.push(c);}
  for(const [id,list] of groups){try{const e=enemyFor(id,ids);if(!e||excluded(e)){stats.skipped++;continue;}
   let b=null,ba=0;for(const c of list){const src=String(c.sourcePath||c.image?.src||'').replace(OUT,'');if(FX.test(src))continue;const s=area(c);if(s>ba){ba=s;b=c;}}
-  if(!b)continue;stats.bodies++;const f=faceOf(artOf(b));if(f!=='L'&&f!=='R'){if(f)stats.front++;else stats.unknown++;continue;}
+  if(!b)continue;stats.bodies++;
+  // 카메라 이동·확대는 그대로 투영한다. 같은 몸의 그림만 옮기고 피격 이펙트는 둔다.
+  const held=window.__STORYWORLD_ENEMY_FACE_R444__?.settled?.(e);
+  let anchor=null;
+  if(held){
+   const raw=project(e.x,e.y),stable=project(held.x,held.y);
+   const dx=stable.x-raw.x,dy=stable.y-raw.y;
+   if(fin(dx)&&fin(dy)&&(dx||dy)){
+    anchor=stable;
+    const body=artKey(b);
+    for(const c of list)if(c===b||artKey(c)===body)c.points=c.points.map(p=>[p[0]+dx,p[1]+dy,...p.slice(2)]);
+   }
+  }
+  const f=faceOf(artOf(b));if(f!=='L'&&f!=='R'){if(f)stats.front++;else stats.unknown++;continue;}
   const want=wantLeft(e);if(want==null){stats.skipped++;continue;}
   const mir=b.points[1][0]<b.points[0][0],left=(f==='L')!==mir;if(left===want){stats.kept++;continue;}
-  const q=project(e.x,e.y);if(!q||!fin(q.x))continue;const fx=q.x;
+  const q=anchor||project(e.x,e.y);if(!q||!fin(q.x))continue;const fx=q.x;
   const key=artKey(b);for(const c of list)if(c===b||artKey(c)===key)c.points=c.points.map(p=>[2*fx-p[0],p[1]]);stats.flipped++;
  }catch(err){fail(err);}}}
 // 기록기 finish 를 프로토타입에서 한 번 감싼다(인스턴스가 바뀌어도 같은 클래스).

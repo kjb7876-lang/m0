@@ -92,7 +92,9 @@ function unitAt(x,y){try{const a=project(x,y),b=project(x+1,y);const u=Math.hypo
    브라우저 실측(dist01 보라검천사 자동전투): R61 시전 중 맞아서 밀리는 0.5~1.5초 동안 이동량만 보고 걷기로 읽어 옆·위·아래 걷기 그림과 좌우가 0.05초마다 바뀌었다.
    시전(원거리 준비·R61 동작·R1462 시전) 중에도 걷지 않는다(R620 과 같은 규칙). R425 걷기 기록이 없으면(끔·협동·제외 적) 예전처럼 이동량으로 본다. 일반 몹은 그대로. */
 const DIR_HOLD=.3;
-function selfWalk(e,t){let own=null,on=false;try{const F=window.__STORYWORLD_COMBAT_FLOW_R425__;on=!!F?.ownOn?.();const o=F?.ownStep?.(e);if(o&&Number.isFinite(o.t)&&t-o.t>=0&&t-o.t<.12)own=o;}catch(_){}if(own===null&&!on)return null;
+function selfWalk(e,t){
+ if(window.__STORYWORLD_ENEMY_FACE_R444__?.settled?.(e))return false;
+ let own=null,on=false;try{const F=window.__STORYWORLD_COMBAT_FLOW_R425__;on=!!F?.ownOn?.();const o=F?.ownStep?.(e);if(o&&Number.isFinite(o.t)&&t-o.t>=0&&t-o.t<.12)own=o;}catch(_){}if(own===null&&!on)return null;
  /* R1478 3차: R425 가 켜져 있으면 제 걸음 기록이 없는 틱(R61 돌진처럼 행동이 옮기는 틱)에도 시전 중이면 걷기·방향·좌우를 바꾸지 않는다(브라우저 진단: dist01 보라검천사가 R61 중 0.05초마다 좌우·위아래 그림이 바뀜) */
  const a=e.r61Action,r61=a&&!a.cancelled&&Number.isFinite(a.endAt)&&t<a.endAt+.02,c=e.r1462Cast,cast=e.rangedWindup>0||r61||(c&&t>=c.t0&&t<c.t1);if(cast){stats.castHold=(stats.castHold||0)+1;return false;}if(own===null)return null;if(!(own.sp>.18)){stats.slideHold=(stats.slideHold||0)+1;return false;}return own;}
 function track(e,s){const t=T(),dt=s.lastT<0?0:Math.max(0,Math.min(.1,t-s.lastT));if(t<s.lastT){s.lastT=-1;s.wx=NaN;s.dirT=-9;s.hx=s.hy=s.move=0;}if(s.lastT>=0&&dt<=0)return;if(s.lastT<0||t<s.seenT)s.seenT=t;s.lastT=t;

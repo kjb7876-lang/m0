@@ -135,7 +135,9 @@ async function verifyAnimal(page,shoot,shot) {
     return Math.max(0,...rows.map(([,row])=>row.mesh.material.opacity));
   },phase);
   const travelOpacity=await opacityFor('travel');
-  if(travelOpacity!==null)assert(travelOpacity>=.85,'compiled Three frame dimmed the travelling animal');
+  if(travelOpacity!==null)assert(travelOpacity>=.45&&travelOpacity<=.6,'echo should be translucent');
+  const companionOpacity=await opacityFor('companion');
+  if(companionOpacity!==null)assert(companionOpacity>.8,'companion should remain visible');
   const cutin=page.locator('#spirit-beast-cutin[data-on][data-beast="phoenix"]');
   assert(await cutin.count(),'native cut-in associated with this summon');
   const cutinInfo=await cutin.evaluate(el=>({text:el.textContent,opacity:Number(getComputedStyle(el).opacity),events:getComputedStyle(el).pointerEvents}));
