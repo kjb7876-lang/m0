@@ -51,6 +51,14 @@ for(const [id,asset] of Object.entries(names)){
   s.run(1.5);assert.equal(s.api.inspect().impacts,1);assert.equal(s.damage[0].e,target);
   if(id==='michaela')assert(s.p.hp>60 && s.p.hp<=100);
   if(id==='seoha')assert(target.r75ArveliaSlowUntil>10);
+  s.p.y=.5;s.run(5.45);
+  const spec=s.api.catalog[id], total=10*spec.power*spec.core;
+  assert.equal(s.api.inspect().launches,3);assert.equal(s.api.inspect().impacts,3);
+  assert.equal(s.damage.length,3);assert.equal(new Set(s.damage.map(r=>r.src.attackId)).size,3);
+  for(const row of s.damage)assert(Math.abs(row.applied-total/3)<1e-8);
+  const guide=s.api.visuals().find(v=>v.phase==='companion');
+  assert(guide&&Math.hypot(guide.x-s.p.x,guide.y-s.p.y)<1.1);
+  s.tick();assert.equal(s.api.visuals().length,0);assert.equal(s.api.inspect().rolls,1);
 }
 {
   const s=fixture('hwando'),target=s.foe(5,0),front=s.foe(2,0,{hp:1}),near=s.foe(2,.6),far=s.foe(0,5);
@@ -59,11 +67,11 @@ for(const [id,asset] of Object.entries(names)){
   assert.equal(s.api.inspect().impacts,0);assert.equal(near.hp,100);
   s.tick(.1);s.tick(.1);s.tick(.1);
   const cast=s.api.visuals()[0];assert.equal(cast.phase,'impact');assert.equal(cast.target,front);
-  assert(Math.abs(cast.x-(front.x-.2-.22))<1e-6,'swept first contact must be on the near body edge');
+  assert(Math.abs(Math.hypot(cast.x-front.x,cast.y-front.y)-.2-.22)<1e-6,'swept first contact must be on the near body edge');
   assert(near.hp<100);assert.equal(far.hp,100);assert.equal(guard.hp,100);assert.equal(ally.hp,100);
   assert.equal(s.g.room.kills,1);assert.equal(front.deadRecorded,true);assert.equal(s.api.inspect().rolls,1);
   assert(s.damage.every(row=>row.src.spiritBeast&&row.src.r118Splash));
-  s.hit(target,'k2');s.run(.65);assert.equal(s.api.visuals().length,0);
+  s.hit(target,'k2');s.run(.65);assert.deepEqual([...s.api.visuals()].map(v=>v.phase),['companion']);
   s.hit(target,'k3');assert.equal(s.api.inspect().spawns,1,'cooldown');s.run(7);s.hit(target,'k4');
   assert.equal(s.api.inspect().spawns,2);s.g.room={enemies:[target]};s.tick();assert.equal(s.api.visuals().length,0);
 }
@@ -145,5 +153,28 @@ for(const [id,asset] of Object.entries(names)){
     s.api.onHit(e,6,{...src,r535:kind,attackId9:'child:'+kind});
   assert.equal(s.api.inspect().rolls,1,'hunter lance uses the cast key; secondary effects are excluded');
   s.hit(e,'hunter:q:43',{r535:'storm'});assert.equal(s.api.inspect().rolls,2);
+}
+
+
+{
+ const s=fixture('gunner'),a=s.foe(2,0,{hp:1});s.hit(a);s.run(1);
+ const b=s.foe(2,2);s.run(3);assert.equal(s.damage[1].e,b);
+ b.hp=0;s.run(4);assert.equal(s.api.inspect().launches,3);
+ assert.equal(s.api.inspect().misses,1);assert.equal(s.damage.length,2);
+}
+{
+ const s=fixture(),a=s.foe(2,0);s.hit(a);s.run(1);
+ s.g.room={enemies:[a]};s.run(7);assert.equal(s.api.inspect().launches,1);
+}
+{
+ const s=fixture('michaela'),foe=s.foe(3,0);
+ s.g.attackPower=()=>100;foe.hp=1e4;s.hit(foe);
+ s.g.attackPower=()=>500;
+ s.run(2.2);assert.equal(s.api.inspect().launches,1);
+ s.tick();assert.equal(s.api.inspect().launches,2);
+ s.run(2.2);assert.equal(s.api.inspect().launches,2);
+ s.tick();assert.equal(s.api.inspect().launches,3);
+ s.run(3);assert(Math.abs(s.p.hp-62.5)<1e-8);
+ assert(Math.abs(s.damage.reduce((a,r)=>a+r.applied,0)-121)<1e-8);
 }
 console.log('PASS 10 canonical heroes/forms, 40 unlock boundaries, contact, area, native kill path, deduplication, cooldown, recursion and cleanup');

@@ -75,10 +75,11 @@ function target(e,s,c,t,dt){
  let sp=0;try{if(Number.isFinite(s.wx)&&dt>0){sp=Math.hypot(e.x-s.wx,e.y-s.wy)/dt;const sdx=(e.x-s.wx)-(e.y-s.wy);if(Math.abs(sdx)>1e-4)s.vx=sdx>0?1:-1;}}catch(_){}
  const N=prefs.nat;s.wx=e.x;s.wy=e.y;
  // R1478: 걷기 = 적이 스스로 걸은 걸음이 있을 때만(밀려남·준비·시전 중 제외). 걷는 빠르기를 기억해 출렁임 빠르기에 쓴다.
- let walk=sp>.18;if(N){const own=ownSpeed(e,t),cast=casting(e,t);if(walk&&(cast||(own!==null&&!(own>.18)))){walk=false;stats.pushed++;}s.spd=(s.spd||0)+((walk?(own!==null?own:sp):0)-(s.spd||0))*Math.min(1,dt*6);}
+ const braced=N&&window.__STORYWORLD_ENEMY_FACE_R444__?.settled?.(e);
+ let walk=!braced&&sp>.18;if(N){const own=ownSpeed(e,t),cast=casting(e,t);if(walk&&(cast||(own!==null&&!(own>.18)))){walk=false;stats.pushed++;}s.spd=(s.spd||0)+((walk?(own!==null?own:sp):0)-(s.spd||0))*Math.min(1,dt*6);}
  // SW-0031. 실제 좌표는 그대로 둔다. 근접 대기에서 잠깐 뗀 발과 추격 중 경로 갱신 공백을 구별한다.
  if(N){
-  if(casting(e,t)||e.attack||e.r1462Cast||e.rest>0||e.hitTimer>0||e.frozen>0||e.stunned>0||sp>9){
+  if(braced||casting(e,t)||e.attack||e.r1462Cast||e.rest>0||e.hitTimer>0||e.frozen>0||e.stunned>0||sp>9){
    s.lastWalk=s.startWalk=undefined;
    walk=false;
   }else if(walk){

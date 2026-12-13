@@ -174,7 +174,16 @@
       size = Math.min(actorHeight() * look.size, Math.min(W, H) * .53);
       // The orthographic engine maps vertical world distance with cos(30°).
       cy -= (cast.lift || 0) * unit * Math.sqrt(3) / 2 + size * .32;
-      frame = Math.min(3, Math.floor(u * 4));
+      if (cast.phase === 'companion') {
+        size *= .56;
+        cy += size * .22;
+        angle = 0;
+        frame = reduced ? 0 : [0,1,2,3,2,1][Math.floor(cast.age * (look.flying ? 8 : 4)) % 6];
+        opacity = .94 * Math.min(1, (1-u) * 18);
+      } else {
+        frame = Math.min(3, Math.floor(u * 4));
+        opacity = .53;
+      }
     }
     if (state.readyAt !== null) opacity *= clamp((time - state.readyAt) / .09, 0, 1);
     if (size <= 0 || (!tower && (cx < -size || cx > W + size || cy < -size || cy > H + size))) return;
@@ -209,8 +218,8 @@
     }
     const reduced = !!(settings.reducedMotion || motionQuery?.matches);
     const lite = reduced || settings.lowFx || window.__STORYWORLD_PERF7_R1043__?.step?.() <= 2;
-    const start = Math.max(0, list.length - (lite ? 2 : 4));
-    for (let i = start; i < list.length; i++) {
+
+    for (let i = 0; i < list.length; i++) {
       const cast = list[i];
       const sheet = sheets.get(cast.id);
       let state = casts.get(cast);
@@ -226,9 +235,9 @@
         state.readyAt = time;
         state.waiting = false;
       }
-      if (i === list.length - 1 && !state.presented) {
+      if (cast.phase === 'companion' && !state.presented) {
         state.presented = true;
-        if (cast.phase === 'travel' && cast.progress < .5) showCutin(cast, sheet, lite);
+        if (cast.age < .5) showCutin(cast, sheet, lite);
       }
       paint(cast, state, sheet, reduced, lite);
     }
