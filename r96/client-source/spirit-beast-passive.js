@@ -145,8 +145,16 @@
 
   // The companion is visual only. Keep one flank for this summon and pull in
   // against a wall, so its projectiles cannot begin across the wall.
-  function follow(c, p) {
-    const x = p.x - .98 * c.side, y = p.y + .10 * c.side;
+  function follow(c, p, dt) {
+    let x = p.x - .98 * c.side, y = p.y + .10 * c.side;
+    // Follow with a short, bounded lag. Never trail across a warp or through a wall.
+    if (dt > 0) {
+      const dx = c.x - x, dy = c.y - y, d = Math.hypot(dx, dy);
+      if (d > .001 && d < 1.6) {
+        const lag = Math.min(.31 / d, Math.exp(-dt * (c.lift ? 10 : 15)));
+        x += dx * lag; y += dy * lag;
+      }
+    }
     const k = terrainContact153(p.x, p.y, x, y, .22, c.scene);
     const fraction = k == null ? 1 : cap(k - .08, 0, 1);
     c.x = p.x + (x - p.x) * fraction;
@@ -175,6 +183,7 @@
     const distance = Math.hypot(tx - x, ty - y);
     const dx = distance > .001 ? (tx - x) / distance : ux, dy = distance > .001 ? (ty - y) / distance : uy;
     const range = cap(distance + .9, 1.25, 18);
+    c.lastShot = c.age;
     c.dx = dx; c.dy = dy; c.target = target;
     live.unshift({serial: ++serial, hero: c.hero, id: spec.id, name: spec.name, phase: 'travel',
       shot: ++c.sent, progress: 0, x, y, sx: x, sy: y, dx, dy, lift: c.lift, startLift: c.lift, radius: spec.radius,
@@ -314,7 +323,7 @@
     const c = companion;
     if (!c) return;
     c.age += step;
-    follow(c, p);
+    follow(c, p, step);
     while (c.sent < VOLLEY.length && c.age + 1e-8 >= VOLLEY[c.sent]) launch(c);
     if (c.age + 1e-8 >= LIFETIME) {
       live.splice(live.indexOf(c), 1);

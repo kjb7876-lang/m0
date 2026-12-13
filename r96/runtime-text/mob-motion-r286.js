@@ -32,7 +32,8 @@ const hospital=()=>{try{return G('zone')==='ep1a08';}catch(_){return false;}};
 // ---- 분류(순수: QA 가 같은 함수를 쓴다) ----
 function classifyTrack(t){if(!t)return 'static';const m=!!t.move,a=!!t.attack;return m&&a?'full':a?'attack-only':m?'move-only':t.idle?'idle-only':'static';}
 function r248Sheet(e){try{const U=window.__STORYWORLD_MOB_UNIQUE_R248__;if(!U?.sheetFor||U.inspect?.().prefs?.on===false||!solo())return null;return U.sheetFor(e)||null;}catch(_){return null;}}
-function kindNow(e){if(!e)return null;if(major(e))return 'major';
+// R763 주민에게는 전용 걷기·공격 시트가 있어 그림 방향을 맞추려고 순간이동시키지 않는다.
+function kindNow(e){if(!e)return null;if(major(e))return 'major';if(e.r763)return 'full';
  // R1065: Dots 공격 시트(CX-0112MA)가 맡는 몹은 진짜 공격 그림이 있다 → 내딛기·걷기 칸 대체를 하지 않는다.
  try{if(window.__STORYWORLD_MOB_ATTACK_DOTS_R1065__?.covers?.(e))return 'full';}catch(_){}
 if(e.r193Doll||fixed(e))return 'static';if(e.r200Shade||e.r208Mob)return 'full';
