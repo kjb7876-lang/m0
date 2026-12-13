@@ -17,6 +17,8 @@
     thunderbird:   { accent: '#ff695d', size: 2.32, flying: true }
   };
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  // The third frame is the downstroke, the fourth folds the wing for recovery.
+  const wing = [0, 1, 2, 2, 3, 1], stride = [0, 1, 2, 3, 2, 1];
   const sheets = new Map();
   const casts = new WeakMap();
   const motionQuery = window.matchMedia?.('(prefers-reduced-motion: reduce)');
@@ -177,8 +179,26 @@
       if (cast.phase === 'companion') {
         size *= .56;
         cy += size * .22;
+        // Keep a readable silhouette in reduced motion, without banking or looping in space.
+        const drone = id === 'drone', airborne = look.flying || drone;
+        const cycle = look.flying ? wing : stride;
+        const rate = reduced ? 4 : drone ? 9 : look.flying ? 12 : 7;
+        const phase = cast.age * rate;
+        frame = cycle[Math.floor(phase) % cycle.length];
         angle = 0;
-        frame = reduced ? 0 : [0,1,2,3,2,1][Math.floor(cast.age * (look.flying ? 8 : 4)) % 6];
+        if (!reduced) {
+          const beat = phase * Math.PI / 3;
+          const push = clamp(1 - (cast.age - (cast.lastShot ?? 0)) / .32, 0, 1);
+          if (airborne) {
+            const glide = cast.age * (drone ? 3.4 : 2.8);
+            cy -= size * (.074 * Math.sin(glide) - (drone ? 0 : .035 * Math.cos(beat)));
+            cx += size * .07 * Math.sin(glide * .8);
+            angle = .065 * Math.sin(glide) - .10 * push;
+          } else {
+            cy -= size * .027 * Math.abs(Math.sin(beat));
+          }
+          cx += (flip ? -1 : 1) * size * .085 * Math.sin(Math.PI * push);
+        }
         opacity = .94 * Math.min(1, (1-u) * 18);
       } else {
         frame = Math.min(3, Math.floor(u * 4));

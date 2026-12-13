@@ -10,7 +10,7 @@
 const host=typeof window==='undefined'?globalThis:window;
 const API='__STORYWORLD_HERO_WALK3D_R1310__';
 if(host[API])return;
-const REV='R1310-walk3d-sw0031';
+const REV='R1310-walk3d-sw0034';
 const HEROES=['seoha','neon','lauren','michaela','slayer','hunter','gunner','persona','ego'];
 const SKIP=new Set(['slayer']);
 const KEYS=33;
@@ -260,7 +260,7 @@ function fitFeet(T,root,id,rest,M){
  // gltfpack 의 bindMatrix 단위는 양자화 정수. mesh → 모델 좌표에서만 m 로 비교한다.
  for(let i=0;i<P.count;i++){
   v.fromBufferAttribute(P,i).applyMatrix4(basis);
-  if(v.y>(id==='hwando'?.39:.185))continue;
+  if(v.y>(id==='hwando'?.43:.185))continue;
   const leg=(v.x-mid)*(R.knee.x-L.knee.x)>0?R:L;
   leg.rows.push({i,x:v.x,y:v.y,z:v.z});
  }
@@ -268,7 +268,9 @@ function fitFeet(T,root,id,rest,M){
  const probes=[];
  for(const l of legs){
   const samples=support(l.rows.filter(r=>r.y<.185));
-  for(const r of samples)probes.push(r.i);
+  // 발목 위쪽은 정강이를 따라 회전한다. 발끝만 재면 질주 중 돌출된 장화가 땅을 뚫는다.
+  const cuff=support(l.rows.filter(r=>r.y>=.125&&r.y<.185));
+  for(const i of new Set([...samples,...cuff].map(r=>r.i)))probes.push(i);
   l.contact=samples.filter(r=>r.y<.073);
   const bone=new T.Bone();bone.name=l.ankle;
   const local=l.knee.clone();local.y=.09;
@@ -281,7 +283,7 @@ function fitFeet(T,root,id,rest,M){
   // 다른 아홉 명은 발목 위에서 원래 정강이로, 그 위 옷자락은 원래 스킨으로 돌아간다.
   for(const {i,y} of l.rows){
    const boot=1-smooth((y-.075)/.09);
-   const blend=id==='hwando'?smooth((y-.205)/.185):smooth((y-.12)/.065);
+   const blend=id==='hwando'?smooth((y-.30)/.13):smooth((y-.12)/.065);
    if(blend>=1)continue;
    const share=(1-blend)*boot,shin=(1-blend)-share;
    // 발목 띠는 양자화 오차까지 포함해 무게 합을 1로 유지한다.
@@ -312,17 +314,20 @@ const RUN_LENGTH=3.05;
 function anklePath(p,step,l,sign,run){
  const u=wrap(p),swing=Math.max(0,2*u-1);
  const q=wrap(p-.22+.5)-.5,a=Math.abs(q);
- const pitch=run ? 24*bump(q,.245,.078)-7*bump(q,-.17,.055) : -7*(1-smooth(u/.085))+20*smooth((u-.385)/.20)-27*smooth((u-.59)/.34);
+ const pitch=run ? 24*bump(q,.245,.078)+12*bump(q,.317,.060)-7*bump(q,-.17,.055) : -7*(1-smooth(u/.085))+20*smooth((u-.385)/.20)-27*smooth((u-.59)/.34);
  const angle=pitch*D2R,si=Math.sin(angle)*sign,co=Math.cos(angle);
  let floor=Infinity;
  for(const v of l.contact)floor=Math.min(floor,(v.y-.09)*co-v.z*si);
  if(run){
   // 디딤 구간은 지면과 같은 속도로 뒤로 보낸다. 양 끝에서 감속 후 무릎을 접어 회수한다.
+  // Keep the original contact stride. Fold the trailing leg at toe-off,
+  // then carry the foot under the hip before extending for the next landing.
   const t=Math.max(0,a-.085),brake=Math.min(.075,t);
   const reach=RUN_LENGTH*(.085+brake-brake*brake/.15);
   const z=a<=.085 ? -q*RUN_LENGTH : -Math.sign(q)*reach*Math.cos(Math.max(0,t-.075)*Math.PI/.68);
-  const lift=.18*smooth(t/.31);
-  return {z,height:lift-floor,pitch};
+  const lift=.18*smooth(t/.31)+.052*bump(q,.317,.077)*smooth(t/.16);
+  const tuck=1-.17*smooth((t-.12)/.16);
+  return {z:z*tuck,height:lift-floor,pitch};
  }
  const up=.095*Math.sin(Math.PI*swing)**2;
  return {z:step*(.5-2*u+2*smooth(swing)),height:up-floor,pitch};
@@ -347,7 +352,11 @@ function strideTracks(T,M,rest,state,dur,special,mirror,run=false){
    const goal=anklePath(p+(l.side==='L'?.5:0),step,l,sign,run);
    const a=l.hip-l.knee.y,b=l.knee.y-.09,h=l.hip-drop-goal.height;
    const z=goal.z+l.knee.x*Math.sin(yaw*D2R);
-   const knee=Math.acos(Math.max(-1,Math.min(1,(h*h+z*z-a*a-b*b)/(2*a*b))));
+   // 질주 중 다리를 끝까지 뻗으면 acos의 기울기가 급증해 무릎이 한 프레임에 꺾인다.
+   // 관절을 완전히 잠그기 전에 도달 한계에 부드럽게 접근한다.
+   const cosine=(h*h+z*z-a*a-b*b)/(2*a*b);
+   const flex=run&&cosine>.91 ? .91+.08*(1-Math.exp(-12.5*(cosine-.91))) : cosine;
+   const knee=Math.acos(Math.max(-1,Math.min(1,flex)));
    const hip=-Math.atan2(z,h)-Math.atan2(b*Math.sin(knee),a+b*Math.cos(knee));
    keys[l.thigh]=[hip/D2R,0,0];keys[l.shin]=[knee/D2R,0,0];
    keys[l.ankle]=[goal.pitch-(hip+knee)/D2R,0,0];

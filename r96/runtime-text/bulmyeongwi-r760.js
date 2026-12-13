@@ -243,7 +243,8 @@ const V={fisher:{name:'잠식된 어부',vis:208,n:{idle:6,walk:8,atk:8,hit:4,de
  sobok:{name:'잠식된 소복 처녀',vis:193,n:{idle:6,walk:8,atk:8,hit:4},hitStep:1/16,walkFps:1/.12,hover:[17,4,.96],hoverOn:['idle','atk'],p:{walk:'assets/r770/villagers/sobok-float.webp',idle:'assets/r770/villagers/sobok-idle.webp',atk:'assets/r770/villagers/sobok-atk.webp',hit:'assets/r770/villagers/sobok-hit.webp'}}};
 const pathOf=(k,a)=>V[k].p?.[a]||D+k+'-'+a+'.webp';
 const PROJ='assets/r769/herbwife-proj6.webp',PCELL=128,PN=6;
-const PATHS=[...Object.entries(V).flatMap(([k,v])=>Object.keys(v.n).map(a=>pathOf(k,a))),PROJ];
+// 첫 묶음에 세 주민을 모두 올려서 한 종류의 모든 동작을 기다리지 않는다.
+const PATHS=['idle','walk','atk','hit','death'].flatMap(a=>Object.keys(V).filter(k=>V[k].n[a]).map(k=>pathOf(k,a))).concat(PROJ);
 const ZONES=new Set(['last302','last303']),OLD=/포구 검은 안개|귀비탕 공명 안개핵|유리 망령|주민에게서 떨어진 검은 안개/;
 const zoneOf=()=>{try{return String(typeof room==='object'&&room?room.id||'':'');}catch(_){return '';}};
 const hash=s=>{let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619);return (h>>>0)/4294967296;};
@@ -257,11 +258,14 @@ function melee(e,k){if(!prefs.melee||(k!=='fisher'&&k!=='sobok')||e.ai==='melee'
  if(P&&typeof P==='object'){const r=Number(P.attackShape?.range);if(Number.isFinite(r)&&r>0){if(e.r774Pref===undefined)e.r774Pref=P.preferredRange;e.combatProfile={...P,preferredRange:r*.86};}}stats.melee=(stats.melee||0)+1;}
 function kindFor(e,zone,atMake){if(!prefs.on||!e||typeof e!=='object'||e.boss||e.hero||e.r170Tower||e.r251Circle)return null;const z=typeof zone==='string'?zone:zoneOf();if(!ZONES.has(z))return null;
  // 아니라고 정한 것은 이름이 그대로일 때만 기억한다(R74 순찰처럼 지역을 만든 뒤 이름이 바뀌는 몹이 있음).
- if(e.r763Zone===z&&(e.r763||e.r763N===e.name)){if(e.r763){if(e.r74Monster){e.r763Atlas=e.r74Monster;delete e.r74Monster;}if(OLD.test(String(e.name||'')))rename(e,e.r763);if(!atMake)melee(e,e.r763);}return e.r763||null;}const id=String(e.nativeId||'');let k=null;
+ // 그리기 전용으로 동결된 사본은 분류만 한다. AI·이름·캐시는 실제 개체에서만 갱신한다.
+ const writable=Object.isExtensible(e);
+ if(e.r763Zone===z&&(e.r763||e.r763N===e.name)){if(writable&&e.r763){if(e.r74Monster){e.r763Atlas=e.r74Monster;delete e.r74Monster;}if(OLD.test(String(e.name||'')))rename(e,e.r763);if(!atMake)melee(e,e.r763);}return e.r763||null;}const id=String(e.nativeId||'');let k=null;
  // R769: l302-e3(근거리) 셋에 하나는 소복 처녀, last303 은 번호로 아낙·어부·소복을 차례로(소복을 끄면 그 자리는 어부).
  if((id==='l302-e1'||id==='l302-e3')&&(e.r763From||OLD.test(String(e.name||'')))){const n=slot(e);k=id==='l302-e3'?(n%2===0?'sobok':'fisher'):z==='last303'?['herbwife','fisher','sobok'][n%3]:'herbwife';if(k==='sobok'&&!prefs.sobok)k='fisher';}
  // R773: 순찰·증원이 이미 바뀐 이름(잠식된 …)을 물려받고 옛 이름 흔적이 없으면 위에서 못 잡는다(last303 순찰 6명이 옛 그림) → 이름으로 고름.
  else if(id==='l302-e1'||id==='l302-e3'){const nm=String(e.name||'');k=Object.keys(V).find(q=>nm.includes(V[q].name))||null;if(k==='sobok'&&!prefs.sobok)k='fisher';}
+ if(!writable)return k;
  e.r763=k;e.r763Zone=z;e.r763N=k?undefined:e.name;if(k){
   // R74 순찰(유리 망령)은 지도 괴물 그림 표시(r74Monster)가 있으면 frameFor 사슬을 타지 않고 이름도 그 표로 되돌아간다 → R386 처럼 표시를 떼어 둔다(원래 값은 r763Atlas).
   if(e.r74Monster){e.r763Atlas=e.r74Monster;delete e.r74Monster;}rename(e,k);if(!atMake)melee(e,k);stats.assigned++;}return k;}
@@ -271,11 +275,16 @@ function faceLeft(e){try{const r=window.__STORYWORLD_ENEMY_FACE_R444__?.left?.(e
 // 칸 고르기. 공격: 준비 동안 0→2(치켜듦), 맞히는 동안 3(내리찍기·던짐), 거둠 4→7.
 function cell(e,k){const v=V[k],t=T(),s=stOf(e);
  if(!(e.hp>0))return v.n.death?['death',v.n.death-1]:['idle',0];
- const A=e.attack;if(A&&Number.isFinite(A.elapsed)){const sh=A.shape154||e.combatProfile?.attackShape||{},w=Math.max(.05,A.castWindup150??sh.windup??.45),act=sh.active??.15,rec=Math.max(.05,sh.recovery??.35),el=A.elapsed;
+ const A=e.attack;if(A&&!A.storyWorldPose5&&!A.r286Fake&&Number.isFinite(A.elapsed)){const sh=A.shape154||e.combatProfile?.attackShape||{},w=Math.max(.05,A.castWindup150??sh.windup??.45),act=sh.active??.15,rec=Math.max(.05,sh.recovery??.35),el=A.elapsed;
   const f=el<w?Math.floor(el/w*3):el<w+act?3:4+Math.floor((el-w-act)/rec*4);return ['atk',clamp(f,0,7)];}
  if(e.rangedWindup>0)return ['atk',2];
  if(e.hitTimer>0){if(!s.hitAt||t-s.hitAt>.4)s.hitAt=t;return v.n.hit?['hit',Math.min(v.n.hit-1,Math.floor((t-s.hitAt)/(v.hitStep||.035)+1e-9))]:['idle',0];}s.hitAt=0;
- if(e.moving){const i=Math.floor(t*(v.walkFps||10)+s.seed*8)%v.n.walk;return ['walk',v.walkOrder?v.walkOrder[i]:i];}
+ // 충돌 보정 도중 moving 이 한 프레임만 꺼져도 걷던 주민의 그림을 유지한다.
+ // 정체·시각 역행은 바로 풀고 공격·피격은 위의 판정이 우선이다.
+ const stopped=window.__STORYWORLD_ENEMY_FACE_R444__?.settled?.(e);
+ if(stopped||t<s.walkAt)s.walkAt=undefined;
+ else if(e.moving)s.walkAt=t;
+ if(t-s.walkAt<.11){const i=Math.floor(t*(v.walkFps||10)+s.seed*8)%v.n.walk;return ['walk',v.walkOrder?v.walkOrder[i]:i];}
  return ['idle',Math.floor(t*7+s.seed*6)%v.n.idle];}
 // hover(R770 소복): 바닥에 선 그림(부유 시트가 아닌 것)은 발 기준점을 칸 아래로 내려 그만큼 떠 보이게.
 function frameOf(k,a,f,flip,seed){const v=V[k],vh=v.vis,sx=f*CELL,hv=v.hover&&(v.hoverOn||[]).includes(a)?v.hover:null;
@@ -287,7 +296,18 @@ const ready=p=>{try{return typeof readyImage==='function'&&readyImage(p)?.image?
 let visit='';function preload(){const z=zoneOf();if(z===visit)return;visit=z;if(ZONES.has(z)&&typeof ensureImages==='function')try{Promise.resolve(ensureImages(PATHS)).catch(()=>{});}catch(_){}}
 function install(){const S=window.__STORYWORLD_STORY_COMBAT_R54__;if(!S||typeof S.frameFor!=='function')return false;if(S.__r763)return true;
  window.__STORYWORLD_STORY_COMBAT_R54__=Object.freeze({...S,__r763:true,frameFor(e,f){try{if(prefs.on){preload();const k=kindFor(e);if(k){const[a,i]=cell(e,k),fr=frameOf(k,a,i,faceLeft(e),stOf(e).seed);
-   if(ready(fr.path)){stats.frames++;return fr;}stats.waiting++;if(typeof ensureImages==='function')Promise.resolve(ensureImages([fr.path])).catch(()=>{});}}}catch(err){fail(err);}return S.frameFor(e,f);}});
+   const s=stOf(e);
+   if(ready(fr.path)){s.lastK=k;s.lastPose=a;s.lastCell=i;s.request=null;stats.frames++;return fr;}
+   stats.waiting++;
+   const t=T();
+   if(typeof ensureImages==='function'&&(s.request!==fr.path||t<s.requestAt||t-s.requestAt>.5)){
+    s.request=fr.path;s.requestAt=t;
+    Promise.resolve(ensureImages([fr.path])).catch(()=>{});
+   }
+   // 시트 교체·메모리 회수 중에도 주민이 한 프레임씩 옛 몹으로 바뀌지 않게 한다.
+   const prev=s.lastPose;
+   if(s.lastK===k&&ready(pathOf(k,prev)))return frameOf(k,prev,s.lastCell,fr.flip,s.seed);
+   for(const pose of ['idle','walk'])if(ready(pathOf(k,pose)))return frameOf(k,pose,0,fr.flip,s.seed);}}}catch(err){fail(err);}return S.frameFor(e,f);}});
  stats.reinstalls++;return true;}
 // 지역을 만들 때 한 번 모두(아직 안 그려진 몹·숨은 증원까지 이름이 한꺼번에 바뀌게). 꿈 층(DREAM)은 사몽 쪽이라 그대로.
 function installRoom(){if(typeof makeRoom!=='function')return false;if(makeRoom.__r763)return true;const base=makeRoom;

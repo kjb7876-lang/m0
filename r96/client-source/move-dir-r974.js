@@ -45,14 +45,27 @@ function idleOf(D,c){const p=srcOf(c),r=c.sourceRect;for(const I of D.idle){if(!
 const ST=new WeakMap();const stOf=e=>{let s=ST.get(e);if(!s)ST.set(e,s={wx:NaN,wy:NaN,move:0,lastT:-1,hx:0,hy:0,dir:'side',sideSg:1,seed:seedOf(e),stride:0,stableAt:0,bodyKey:null,warmed:null});return s;};
 const seedOf=e=>{const t=String(e?.id??e?.nativeId??'');let h=7;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))%9973;return h%4;};
 // 그리기 한 번에 한 번, 게임 시간으로: 걷는지 + 화면에서 어느 쪽으로 가는지. 위치가 한 번에 크게 튀면(순간이동·밀려남) 걸음으로 보지 않는다.
-function track(e,s){const t=T(),dt=s.lastT<0?0:Math.max(0,Math.min(.1,t-s.lastT));if(s.lastT>=0&&dt<=0)return;s.lastT=t;
+// R763 주민의 옆/앞/뒤 시트 교체. 한두 프레임의 밀림은 방향 전환으로 보지 않는다.
+function villagerDirection(s,next,t){
+ if(next===s.dir){s.pending=null;return;}
+ if(next!==s.pending){s.pending=next;s.since=t;return;}
+ if(t-s.since>=.1){s.dir=next;s.pending=null;}
+}
+function track(e,s){const t=T();
+ const village=!!e.r763;
+ if(village&&(t<s.lastT||t-s.lastT>.25||window.__STORYWORLD_ENEMY_FACE_R444__?.settled?.(e))){
+  s.wx=e.x;s.wy=e.y;s.lastT=t;s.hx=s.hy=s.move=0;s.pending=null;s.dir='side';return;
+ }
+ const dt=s.lastT<0?0:Math.max(0,Math.min(.1,t-s.lastT));if(s.lastT>=0&&dt<=0)return;s.lastT=t;
  if(Number.isFinite(s.wx)&&dt>0){const d=Math.hypot(e.x-s.wx,e.y-s.wy),sp=d/dt,jump=d>.9;
   if(!jump){if(sp>.18)s.stride=(s.stride+d/1.6)%1;let sx,sy;try{const a=project(s.wx,s.wy),b=project(e.x,e.y);sx=(b.x-a.x)/dt;sy=(b.y-a.y)/dt;}catch(_){sx=((e.x-s.wx)-(e.y-s.wy))/dt;sy=((e.x-s.wx)+(e.y-s.wy))/dt;}
    if(Number.isFinite(sx)&&Number.isFinite(sy)){const k=Math.min(1,dt*6);s.hx+=(sx-s.hx)*k;s.hy+=(sy-s.hy)*k;const ax=Math.abs(s.hx),ay=Math.abs(s.hy),v=s.dir==='up'||s.dir==='down';
-    if(v?ay<ax*.8:!(ay>ax*1.25)){s.dir='side';if(ax>1e-6)s.sideSg=s.hx>0?1:-1;}else s.dir=s.hy<0?'up':'down';}}
+    const next=(v?ay<ax*.8:!(ay>ax*1.25))?'side':s.hy<0?'up':'down';
+    if(village)villagerDirection(s,next,t);else s.dir=next;
+    if(s.dir==='side'&&ax>1e-6)s.sideSg=s.hx>0?1:-1;}}
   s.move+=(((!jump&&sp>.18)?1:0)-s.move)*Math.min(1,dt*8);}
  s.wx=e.x;s.wy=e.y;}
-const busy=e=>!!e.attack||e.state==='attack'||e.state==='cast'||e.state==='windup'||e.hitTimer>0||e.stunned>0||e.frozen>0;
+const busy=e=>(!!e.attack&&!(e.r763&&(e.attack.storyWorldPose5||e.attack.r286Fake)))||e.state==='attack'||e.state==='cast'||e.state==='windup'||e.hitTimer>0||e.stunned>0||e.frozen>0;
 function setImg(c,im,path,w,h){c.image=im;c.sourcePath=path;const iw=im.naturalWidth||im.width||w,ih=im.naturalHeight||im.height||h;c.imageSize=[iw,ih];}
 // R1125: 같은 번호가 지역·이름에 따라 다른 그림으로 나오면 표 항목에 alt(다른 그림의 항목)가 붙는다 → 지금 그린 대기 그림에 맞는 항목을 고른다(본 항목 먼저).
 function pick(D,c){const I=idleOf(D,c);if(I)return [D,I];if(Array.isArray(D.alt))for(const A of D.alt){const J=A&&A.idle?idleOf(A,c):null;if(J)return [A,J];}return null;}
