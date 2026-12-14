@@ -18,7 +18,7 @@ def runs(indices):
 before, after = map(Path, sys.argv[1:3])
 w = csv.writer(sys.stdout, lineterminator='\n')
 w.writerow('fps speed offset version event travel_mm pairs mean_mm peak_mm pelvis_y_mm y_frame pelvis_rot_deg rot_frame pelvis_xz_mm airborne_frames high_count buried_count'.split())
-assert len(list(before.glob('*.json'))) == 12
+assert len(list(before.glob('*.json'))) == 14
 for file in sorted(before.glob('*.json')):
     rate, speed, offset = file.stem.split('-')
     old, new = measures(file), measures(after / file.name)

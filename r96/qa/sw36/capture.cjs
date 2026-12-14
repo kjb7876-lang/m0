@@ -5,7 +5,7 @@ const url=process.env.SW_URL||'http://127.0.0.1:4474/m0/';
 const driver=fs.readFileSync('r96/client-source/hwando-3d-r1302.js','utf8');
 const main=driver.slice(driver.indexOf('function updateModel('),driver.indexOf('const opacity=',driver.indexOf('function updateModel(')))+'}';
 const out=process.argv[2];fs.mkdirSync(out,{recursive:true});
-async function simulate({url,main,fps,speed,offset,draw}){
+async function simulate({url,main,fps,speed,offset,draw,close,rotation=0}){
  const T=await import(url+'vendor/three/build/three.module.js');
  const {GLTFLoader}=await import(url+'vendor/three/examples/jsm/loaders/GLTFLoader.js');
  const {MeshoptDecoder}=await import(url+'vendor/three/examples/jsm/libs/meshopt_decoder.module.js');
@@ -19,19 +19,49 @@ async function simulate({url,main,fps,speed,offset,draw}){
   const clip=animations.find(a=>a.name.startsWith(key));actions[key.toLowerCase()]={clip,act:mixer.clipAction(clip).play()};
  }
  const player={direction:'front',moving:false},owner={x:0,y:0},scale=1;
- const drive=Function('player','group','mixer','actions',`
- const attach=()=>true,action=()=>player.moving?'walk':'idle',MODEL_H=1.75,SCALE=1.06,YAW_CAMERA=Math.PI/4,
+ const drive=Function('player','group','mixer','actions','YAW_CAMERA',`
+ const attach=()=>true,action=()=>player.moving?'walk':'idle',MODEL_H=1.75,SCALE=1.06,
  ATK_SEC=.5,FADE_SEC=.12,ATK_FADE_IN=.05,WALK_REF=4,YAW_RATE=9,DIR={front:0,right:Math.PI/2,left:-Math.PI/2};
  let yaw=0,yawTarget=0,lastAction='idle',lastT=NaN,lastDir=null,curAct=null,wts={idle:1,walk:0,attack:0},atkT=-1;
- return `+main)(player,group,mixer,actions);
+ return `+main)(player,group,mixer,actions,Math.PI/4+rotation);
  const r={projection:{tile:60*1.06/(1.75*Math.sqrt(1.5)*scale),zoom:1}};
  const mesh=model.getObjectByProperty('isSkinnedMesh',true),sk=mesh.skeleton,bone=name=>sk.bones.find(b=>b.name===name);
  const sole=[],v=new T.Vector3(),pelvis=bone('Pelvis'),ankles=['Sole_L','Sole_R'].map(bone);
  scene.updateMatrixWorld(true);
  for(let i=0;i<mesh.geometry.attributes.position.count;i++){
   mesh.getVertexPosition(i,v).applyMatrix4(mesh.matrixWorld);
-  if(v.y<.20)sole.push({i,side:v.x>0?0:1,last:null});
+  if(v.y<.20)sole.push({i,side:v.x>0?0:1,last:null,bind:v.clone()});
  }
+ // Track joint rotations relative to the GLB bind pose, not the authored bone axes.
+ const orientation=b=>b.getWorldQuaternion(new T.Quaternion());
+ const legs=['L','R'].map((side,index)=>{
+  // Compare the same inner/outer boot vertices in all frames. Pairs span
+  // the mixed shin/sole band and are nearly horizontal in the bind pose.
+  const ring=sole.filter(s=>s.side===index&&s.bind.y>.106&&s.bind.y<.134);
+  const pairs=[];
+  for(const a of ring)for(const b of ring){
+   const d=a.bind.clone().sub(b.bind);
+   if(d.x>.066&&Math.hypot(d.y,d.z)<.004)pairs.push([a,b,d.length()]);
+  }
+  if(pairs.length<10)throw Error('Insufficient ankle landmarks');
+  const bones=['Thigh','Shin','Sole'].map(name=>bone(name+'_'+side));
+  const inverses=bones.map(b=>orientation(b).invert());
+  const lengths=bones.slice(1).map(b=>b.position.length());
+  const xAxis=new T.Vector3(1,0,0);
+  return ()=>{
+   const [thigh,shin,sole]=bones.map((b,i)=>orientation(b).multiply(inverses[i]).normalize());
+   const [hip,knee,ankle]=bones.map(b=>b.getWorldPosition(new T.Vector3()));
+   const error=Math.max(Math.abs(hip.distanceTo(knee)-lengths[0]),Math.abs(knee.distanceTo(ankle)-lengths[1]));
+   const relative=(a,b)=>a.clone().invert().multiply(b);
+   const bend=relative(thigh,shin),boot=relative(shin,sole);
+   const deviation=q=>xAxis.angleTo(xAxis.clone().applyQuaternion(q))*180/Math.PI;
+   const pitch=q=>new T.Euler().setFromQuaternion(q,'YXZ').x*180/Math.PI;
+   const width=pairs.reduce((sum,[a,b,rest])=>sum+a.last.distanceTo(b.last)/rest,0)/pairs.length;
+   return {width,pairs:pairs.length,knee:Math.atan2(2*(bend.w*bend.x+bend.y*bend.z),1-2*(bend.x**2+bend.y**2))*180/Math.PI,
+    kneeOff:deviation(bend),ankle:pitch(boot),ankleOff:deviation(boot),lengthError:error,
+    thigh:thigh.toArray(),shin:shin.toArray(),sole:sole.toArray()};
+  };
+ });
  let renderer,camera;
  if(draw){
   const key=new T.DirectionalLight(0xffeddd,2.35);key.position.set(-2,4,3);
@@ -40,7 +70,7 @@ async function simulate({url,main,fps,speed,offset,draw}){
   floor.rotation.x=-Math.PI/2;floor.position.y=-.003;scene.add(floor);
   const grid=new T.GridHelper(60,120,0x8996a8,0x536172);scene.add(grid);
   renderer=new T.WebGLRenderer({antialias:true});renderer.setSize(960,456);renderer.setClearColor(0x19212f);
-  renderer.autoClear=false;camera=new T.OrthographicCamera(-1.12,1.12,1.064,-1.064,.01,45);
+  renderer.autoClear=false;camera=close?new T.OrthographicCamera(-.69,.69,.6555,-.6555,.01,45):new T.OrthographicCamera(-1.12,1.12,1.064,-1.064,.01,45);
  }
  const rows=[],orig=new T.Vector3(),Y=new T.Vector3(0,1,0),F=new T.Vector3(0,0,1);
  const checkBones=[model,pelvis,...ankles,...['Thigh_L','Thigh_R','Shin_L','Shin_R'].map(bone)];
@@ -52,7 +82,10 @@ async function simulate({url,main,fps,speed,offset,draw}){
   const active=seg>=1&&seg<=3,dx=active?Math.sin(ang)*speed:0,dz=active?Math.cos(ang)*speed:0;
   player.moving=active;player.moveVX150=dx;player.moveVY150=dz;
   if(active)player.direction=a===90?'right':a===-90?'left':'front';
-  owner.x+=dx/fps;owner.y+=dz/fps;window.time=i/fps;
+  // Rotate both the ground track and the scene basis for the axis regression.
+  owner.x+=(dx*Math.cos(rotation)+dz*Math.sin(rotation))/fps;
+  owner.y+=(dz*Math.cos(rotation)-dx*Math.sin(rotation))/fps;
+  window.time=i/fps;
   drive(r,owner,1,{time:window.time});scene.updateMatrixWorld(true);
   const clean=snapshot();
   const state=W.ground(scene);if(!state)throw Error('ground skipped at '+i);
@@ -65,13 +98,13 @@ async function simulate({url,main,fps,speed,offset,draw}){
   }
   const rot=pelvis.getWorldQuaternion(new T.Quaternion()),pos=pelvis.getWorldPosition(v).sub(group.position).toArray();
   const w=actions.walk.act;
-  rows.push({i,seg,lo,n,slip:n.map((k,j)=>k?dist[j]/k:null),pos,rot:rot.toArray(),yaw:group.rotation.y,flight:state.flight||0,
+  rows.push({i,seg,joints:legs.map(read=>read()),lo,n,slip:n.map((k,j)=>k?dist[j]/k:null),pos,rot:rot.toArray(),yaw:group.rotation.y,flight:state.flight||0,
    phase:w.time/w.getClip().duration,weight:w.weight,mix:state.mix,feet:ankles.map(b=>b.getWorldPosition(v).sub(group.position).toArray()),root:[owner.x,owner.y]});
   if(draw){
-   renderer.clear();orig.copy(group.position);orig.y+=.88;
+   renderer.clear();orig.copy(group.position);orig.y+=close ? .53 : .88;
    for(let j=0;j<2;j++){
     camera.position.copy(F).applyAxisAngle(Y,Math.PI/4+j*Math.PI/2).multiplyScalar(6).add(orig);
-    camera.position.y+=1.3;camera.lookAt(orig);
+    camera.position.y+=close ? .74 : 1.3;camera.lookAt(orig);
     renderer.setViewport(j*480,0,480,456);renderer.render(scene,camera);
    }
    await window.write(i,renderer.domElement.toDataURL('image/jpeg',.94).split(',')[1]);
@@ -101,10 +134,27 @@ async function simulate({url,main,fps,speed,offset,draw}){
  await p.goto(url+'assets/spirit-beasts/index.json');
  await p.addScriptTag({path:process.argv[3]||'r96/client-source/hero-walk-3d-r1310.js'});
  await p.exposeFunction('write',(i,b64)=>fs.writeFileSync(out+'/'+('000'+i).slice(-3)+'.jpg',Buffer.from(b64,'base64')));
- for(const fps of [30,60])for(const [speed,offset] of [[6.5,0],[4,.1],[6.5,.1],[6.5,.2],[6.5,.3],[6.5,.4]]){
+ for(const fps of [30,60])for(const [speed,offset] of [[1.5,.1],[6.5,0],[4,.1],[6.5,.1],[6.5,.2],[6.5,.3],[6.5,.4]]){
+  if((process.env.QUICK||process.env.AXES) && (offset||fps===30))continue;
   const draw=fps===60&&!offset&&process.env.VIDEO==='1';
-  const frames=await p.evaluate(simulate,{url,main,fps,speed,offset,draw});
+  const close=process.env.CLOSE==='1';
+  const frames=await p.evaluate(simulate,{url,main,fps,speed,offset,draw,close});
   assert.equal(frames.length,Math.round(fps*(5.3+offset)));
+  if(process.env.AXES){
+   for(let step=1;step<8;step++){
+    const rotation=step*Math.PI/4;
+    const rotated=await p.evaluate(simulate,{url,main,fps,speed,offset,rotation});
+    let error=0;
+    for(const [i,row] of rotated.entries())for(const [side,[x,y,z]] of frames[i].feet.entries()){
+     const actual=row.feet[side];
+     const expected=[x*Math.cos(rotation)+z*Math.sin(rotation),y,z*Math.cos(rotation)-x*Math.sin(rotation)];
+     error=Math.max(error,Math.hypot(...actual.map((x,j)=>x-expected[j])));
+     assert.ok(row.joints[side].ankleOff<9 && row.joints[side].kneeOff<.01);
+    }
+    console.log('rotated',step*45,'max deviation (mm)',error*1000);
+    assert.ok(error<.001);
+   }
+  }
   fs.writeFileSync(out+'/'+fps+'-'+speed+'-'+offset+'.json',JSON.stringify(frames));console.log(out,fps,speed,offset);
  }
  }finally{await b.close();}
