@@ -77864,8 +77864,8 @@
     },
     {
       "path": "hero-walk-3d-r1310.js",
-      "bytes": 39580,
-      "sha256": "9daa7d3c6d645e2d8dbce8c32b44043d1a87e34444872a93f05657f267a5a057"
+      "bytes": 43334,
+      "sha256": "e0b75fde8d65265f69849da3154bb82cee208ddcda7f9de8ca49563b5f1ed6dc"
     },
     {
       "path": "hero-walk-r1108c.js",
@@ -80074,7 +80074,7 @@
     }
   ],
   "fileCount": 16014,
-  "totalBytes": 2263810584,
+  "totalBytes": 2263814338,
   "webHTMLSha256": "592c8f250fd086466ece05670bcb73d6a63bb6057ff2066325429b9d45a667a4",
   "largest": [
     {

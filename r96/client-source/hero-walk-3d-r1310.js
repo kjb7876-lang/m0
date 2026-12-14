@@ -10,7 +10,7 @@
 const host=typeof window==='undefined'?globalThis:window;
 const API='__STORYWORLD_HERO_WALK3D_R1310__';
 if(host[API])return;
-const REV='R1310-walk3d-sw0036c';
+const REV='R1310-walk3d-sw0036d';
 const HEROES=['seoha','neon','lauren','michaela','slayer','hunter','gunner','persona','ego'];
 const SKIP=new Set(['slayer']);
 const KEYS=33;
@@ -271,6 +271,7 @@ function fitFeet(T,root,id,rest,M){
   // 발목 위쪽은 정강이를 따라 회전한다. 발끝만 재면 질주 중 돌출된 장화가 땅을 뚫는다.
   const cuff=support(l.rows.filter(r=>r.y>=.125&&r.y<.185));
   for(const i of new Set([...samples,...cuff].map(r=>r.i)))probes.push(i);
+  l.probeEnd=probes.length;
   l.contact=samples.filter(r=>r.y<.073);
   const bone=new T.Bone();bone.name=l.ankle;
   const local=l.knee.clone();local.y=.09;
@@ -312,7 +313,7 @@ function fitFeet(T,root,id,rest,M){
  softenSkin(body,basis);
  sk.init();I.needsUpdate=W.needsUpdate=true;
  const state={body,legs,probes,root,v,id,baseY:root.position.y,step:STRIDE[id]};
- if(id==='hwando')state.footwork=footwork(T,state,bind);
+ state.footwork=footwork(T,state,bind);
  rigs.set(root,state);stats.fitted[id]=probes.length;
  return state;
 }
@@ -378,16 +379,38 @@ function strideTracks(T,M,rest,state,dur,special,mirror,run=false){
  for(const n in rot)tracks.push(new T.QuaternionKeyframeTrack(n+'.quaternion',ts,rot[n]));
  return tracks;
 }
-// SW36. Hwan-do only. The group remains the gameplay anchor. The renderer
+// SW36. The group remains the gameplay anchor. The renderer
 // temporarily solves six leg joints, then restores the sampled animation.
 function footwork(T,s,bind){
  const V=()=>new T.Vector3(),Q=()=>new T.Quaternion();
+ // Persona's skeleton faces -Z. Keep its original bind rotation while
+ // solving joint angles in the same forward frame as the other heroes.
+ const sign=REVERSED.has(s.id)?-1:1;
+ const facing=Q().setFromAxisAngle(V().set(0,1,0),sign<0?Math.PI:0);
  const feet=s.legs.map(l=>{
   const thigh=s.root.getObjectByName(l.thigh),shin=s.root.getObjectByName(l.shin),shoe=s.root.getObjectByName(l.ankle);
-  return {l,thigh,shin,shoe,a:shin.position.length(),b:shoe.position.length(),
-   restA:Q().setFromRotationMatrix(bind[l.thigh]),restB:Q().setFromRotationMatrix(bind[l.shin]),
+  // Sample the heel rise against the actual sole once per rig.
+  const roll=new Float32Array(79);
+  let pitch=0;
+  for(let mm=0;mm<roll.length;mm++){
+   while(pitch<.96){
+    const c=Math.cos(pitch),t=sign*Math.sin(pitch);
+    if(l.contact.some(v=>(.09-v.y)*c+v.z*t>=.090+mm*.001))break;
+    pitch+=.005;
+   }
+   roll[mm]=pitch;
+  }
+  // A longer toe needs extra clearance during recovery.
+  const recovery=66+6*smooth((.39-roll[45])/.18);
+  // At a 45 mm heel rise, a shallow pitch indicates a long forefoot.
+  const longToe=1-smooth((roll[45]-.26)/.025);
+  return {roll,recovery,longToe,l,thigh,shin,shoe,a:shin.position.length(),b:shoe.position.length(),
+   side:sign*l.knee.x,restA:Q().setFromRotationMatrix(bind[l.thigh]).premultiply(facing),
+   restB:Q().setFromRotationMatrix(bind[l.shin]).premultiply(facing),
    hip:V(),target:V(),prev:V(),start:V(),flex:.06,hipFlex:0,heel:0,lift:0,pitch:0,bank:0};
  });
+ // Pelvis is 2 cm above the hip centres in the shared rest pose.
+ const standing=s.legs[0].hip+.02;
  const bones=feet.flatMap(f=>[f.thigh,f.shin,f.shoe]),saved=bones.map(Q);
  const pelvis=bones[0].parent,up=V().set(0,1,0);
  const dir=V(),q=Q(),qa=Q(),qb=Q(),inv=Q(),rootQ=Q();
@@ -452,7 +475,9 @@ function footwork(T,s,bind){
   const sn=Math.sin(f.bank),cs=Math.cos(f.bank);
   const x=target.x-hip.x,z=target.z-hip.z;
   const lateral=x*cs-z*sn,travel=x*sn+z*cs;
-  const drop=hip.y-target.y,tilt=clamp(Math.atan2(lateral,drop),.15);
+  // Keep a long toe loaded until the trailing leg is ready to swing.
+  const push=f.clearance*smooth((-travel-.08)/.15)*(1-smooth(f.lift/.016));
+  const drop=hip.y-target.y+push*.017,tilt=clamp(Math.atan2(lateral,drop),.15);
   const len=Math.hypot(lateral,drop,travel),r=a+b-(mode==='stop' ? .003 : .022);
   const span=len<=r?len:r+Math.min(a+b-r-.0003,.019)*(1-Math.exp((r-len)/.019));
   const fitted=Math.acos(clamp((span*span-a*a-b*b)/(2*a*b),1));
@@ -460,35 +485,38 @@ function footwork(T,s,bind){
   // under the hip instead of snapping from a straight leg to a high tuck.
   const u=f.cycle;
   // At push-off release dorsiflexion and point the free toe down.
-  const dorsiflex=(20-16*f.drive*bump(u,.31,.117))*D2R;
-  const arc=(14+34*bump(u,-.01,.084)+8*bump(u,.22,.08)+77*bump(u,.443,.147))*D2R;
-  let goal=mix(fitted,arc,f.drive);
+  const dorsiflex=(20-12*f.drive*bump(u,.31,.082))*D2R;
+  const arc=(9+12*bump(u,.03,.064)+15*bump(u,.22,.08)+(f.recovery-20*(1-f.drive))*bump(u,.46,.142))*D2R;
+  let goal=mix(fitted,arc,f.drive)+f.clearance*.19*bump(u,.22,.06)*smooth(f.lift/.014);
   // Limit the vertical impulse at touchdown. Estimate the height from
   // the two rigid links and a rolling heel, then bend the loaded knee.
   if(f.drive>0&&f.lift<.045){
    const support=1-smooth((f.lift-.007)/.038);
    const leg=a*a+b*b+2*a*b*Math.cos(goal);
    const h=Math.sqrt(Math.max(.04,leg-travel*travel-lateral*lateral));
-   const shank=goal-Math.atan2(travel,h)-Math.atan2(b*Math.sin(goal),a+b*Math.cos(goal));
-   const roll=Math.max(shank-dorsiflex,f.pitch);
-   const sole=.09*Math.cos(roll)+Math.max(.124*Math.sin(roll),-.070*Math.sin(roll));
+   const sole=target.y-f.lift;
    goal+=support*f.drive*clamp((h+sole-hip.y)*5.6,.18);
   }
   // Short, bent-knee step while the torso is still reversing.
   if(mode==='turn')goal=Math.max(goal,f.turnKnee);
   const dt=fresh?elapsed:0;
   // Avoid snapping into lockout or folding the free leg in a single frame.
-  const flex=f.flex+clamp(Math.max(.045,Math.min(2.18,goal))-f.flex,dt*13);
+  // Front projection = thigh length * sin(hip angle). Allow a small
+  // easing back before landing. Limit both joint angles, never bone lengths.
+  const forwardLimit=Math.min(a*.8,.129-.014*(1-f.clearance)*bump(u,.735,.086));
+  const maxHip=Math.asin(forwardLimit/a);
+  const limit=maxHip+Math.asin(clamp((forwardLimit-travel)/b,.985));
+  const flex=f.flex+clamp(Math.max(.045,Math.min(2.18,goal,limit))-f.flex,dt*13);
   const projected=Math.sqrt(a*a+b*b+2*a*b*Math.cos(flex));
   let desired=-Math.asin(clamp(travel/projected,.82))-Math.atan2(b*Math.sin(flex),a+b*Math.cos(flex));
   if(fresh&&f.plant){
    // As the heel rises, pivot around the loaded sole instead of the ankle.
    const prediction=Math.max(f.pitch,desired+flex-dorsiflex);
-   const shift=clamp((prediction-f.heel)*.094,.045);
+   const shift=clamp((prediction-f.heel)*(.5*(target.y+.09)),.095);
    target.x+=sn*shift;target.z+=cs*shift;
    desired-=shift/Math.max(.4,Math.sqrt(Math.max(0,projected**2-travel**2)));
   }
-  const hipFlex=f.hipFlex+clamp(desired-f.hipFlex,dt*13);
+  const hipFlex=f.hipFlex+clamp(Math.max(-maxHip,desired)-f.hipFlex,dt*13);
   f.flex=flex;f.hipFlex=hipFlex;
   const shank=hipFlex+flex;
   // The ankle follows the tibia on the recovery stroke. Never keep a
@@ -523,7 +551,7 @@ function footwork(T,s,bind){
   const phase=s.phase==null?0:s.phase/s.run.duration,run=s.mix||0;
   const raw=read(pelvis,dir).y;
   if(fresh){
-   const goal=mode==='stop'?mix(.81,.86,smooth((age-.118)/.175)):mix(.819,.811,run)-.003*Math.cos(2*TAU*(phase-.22));
+   const goal=standing-(mode==='stop' ? .026*(1-smooth((age-.118)/.175)):mix(.011,.014,run)+.003*Math.cos(2*TAU*(phase-.22)));
    level=level==null?raw:level+clamp(goal-level,.78*Math.min(.04,elapsed));
   }
   for(const [i,f] of feet.entries()){
@@ -531,15 +559,22 @@ function footwork(T,s,bind){
    read(f.thigh,f.hip);f.hip.y+=level-raw;
    if(!fresh){target.copy(prev);solve(f);continue;}
    const idle=mode==='stop',p=phase+i*.5;
-   f.cycle=p-.22;
-   f.turnKnee=51*D2R*smooth(age/.054)*(1-smooth((age-.068)/.054));
+   f.previousCycle=f.cycle;
+   f.cycle=wrap(p+.03)-.25;
+   f.turnKnee=28*D2R*smooth(age/.054)*(1-smooth((age-.068)/.054));
    f.drive=idle?0:run*smooth(age/.11);
-   const walk=anklePath(p,s.step,l,1,false),sprint=anklePath(p,s.step,l,1,true);
+   f.clearance=mode==='stride'?f.longToe*(1-smooth(f.drive/.43)):0;
+   const walk=anklePath(p,s.step,l,sign,false),sprint=anklePath(p,s.step,l,sign,true);
    let pitch=mix(walk.pitch,sprint.pitch,run)*D2R;
-   let lift=.8*mix(walk.lift,sprint.lift,run);
-   const travel=mix(walk.z,sprint.z*(1-.09*smooth(sprint.z/.29)),run);
+   // Lift only the free leg, then bring it through below the knee.
+   const cycle=wrap(p);
+   const swing=smooth((cycle-.365)/.078)*smooth((.865-cycle)/.047);
+   let lift=(.8-.35*run*(1-run))*mix((.024+.65*walk.lift)*swing,sprint.lift,run);
+   const recovery=walk.z-.005-.143*bump(f.cycle,.536,.093)-.075*bump(f.cycle,.183,.08);
+   const travel=mix(recovery,sprint.z-.023-.180*bump(f.cycle,.578,.10),run);
+   const step=travel>.135 ? .135+.065*(1-Math.exp((.135-travel)/.065)):travel;
    const face=mode==='turn'&&i===lead?Math.atan2(vx,vz):heading;
-   target.set(l.knee.x,0,travel).applyAxisAngle(up,face);
+   target.set(f.side,0,step).applyAxisAngle(up,face);
    if(idle){
     const t=smooth((age-(i===lead?0:.14))/.16);
     read(f.shoe,target);
@@ -562,35 +597,60 @@ function footwork(T,s,bind){
   const low=Math.min(feet[0].nextLift,feet[1].nextLift);
   if(fresh)for(const f of feet){
    const {l,target,prev}=f;
-   let pitch=f.pitch+clamp(f.nextPitch-f.pitch,elapsed*9);
+   let pitch=f.pitch+clamp(f.nextPitch-f.pitch,elapsed*15);
+   // At walking speed, a boot can land before the ankle curve finishes.
+   // Once the sole has contacted the floor late in swing, keep that
+   // foothold through the handoff to support. Ignore the rising toe.
    const lift=Math.max(0,f.nextLift-low)+(s.flight||0);
-   const plant=f.lift<=.010&&lift<=.010;
+   // The walk curve finishes lowering the foot at phase .865.
+   // f.cycle is relative to mid-stance (.22).
+   const landed=mode==='stride'&&run<.3&&f.cycle>.65&&f.cycle<.73&&
+    f.previousCycle>=.615&&l.gap<=.010;
+   const plant=lift<=.010&&(f.lift<=.010||landed);
    f.plant=plant;
    if(plant){
     target.x=prev.x-f.dx;target.z=prev.z-f.dz;
-    if(mode!=='start'||age>.06)pitch=f.pitch;
+    if(mode!=='start'||age>.06)pitch=mix(f.pitch,pitch,smooth((f.cycle+.018)/.053));
    }else{
     // Turn the free boot towards its new foothold before loading it.
     const toe=mode==='turn'?heading+clamp(angle(Math.atan2(vx,vz)-heading),.26):heading;
     f.bank+=clamp(angle(toe-f.bank),elapsed*18);
    }
    f.bank=heading+clamp(angle(f.bank-heading),.27);
+   const back=-((target.x-f.hip.x)*Math.sin(f.bank)+(target.z-f.hip.z)*Math.cos(f.bank));
+   // Roll on the toe as the heel leaves the ground. Use a continuous
+   // lookup on this boot rather than assuming a common sole length.
+   if(back>0&&mode!=='stop'){
+    // A long frame can carry the foot past toe-off. Sample the roll
+    // nearer the middle of that travel so the pelvis doesn't pop up.
+    const overshoot=f.plant?Math.max(0,Math.hypot(f.dx,f.dz)-.11):0;
+    const x=Math.max(0,back-(f.plant ? .039 : .022)-Math.min(.060,overshoot*.49)*f.drive);
+    const clearance=f.clearance;
+    const heel=.007+(.009+.009*clearance)*(1-f.drive)*smooth((back-.085)/.155);
+    const h=f.hip.y+heel-Math.sqrt(Math.max(.04,(f.a+f.b-.009)**2-x*x));
+    const mm=Math.max(0,Math.min(64+14*clearance,1000*(h-.09)));
+    const lo=Math.min(77,Math.floor(mm));
+    const toe=mix(f.roll[lo],f.roll[lo+1],mm-lo);
+    pitch=Math.max(pitch,Math.min(f.heel+elapsed*17,toe-.17*clearance*smooth((back-.34)/.035)));
+   }
    f.lift=lift;f.pitch=pitch;
    let bottom=Infinity;
    const sn=Math.sin(pitch),cs=Math.cos(pitch);
-   for(const v of l.contact)bottom=Math.min(bottom,(v.y-.09)*cs-v.z*sn);
+   for(const v of l.contact)bottom=Math.min(bottom,(v.y-.09)*cs-sign*v.z*sn);
    target.y=lift-bottom;
    // Slide the target inward only when an instantaneous velocity change would
    // put it beyond the boot's reach. Never move the player to fix the leg.
    // Do not let the turning support leg cross the other knee. In a hard
    // reversal the new travel vector can be behind the rotating pelvis.
    if(mode==='turn'||mode==='start'){
-    const side=Math.sign(l.knee.x),ux=side*Math.cos(heading),uz=-side*Math.sin(heading);
+    const side=Math.sign(f.side),ux=side*Math.cos(heading),uz=-side*Math.sin(heading);
     const width=ux*target.x+uz*target.z;
     const move=Math.max(.082,Math.min(.192,width))-width;
     target.x+=ux*move;target.z+=uz*move;
    }
-   const reach=Math.max(.368*f.drive,Math.sqrt(Math.max(.002,(f.a+f.b-.004)**2-(target.y-f.hip.y)**2)));
+   // The toe can pivot farther back in support than in recovery.
+   // This bounds the target only. The two-bone solve preserves both lengths.
+   const reach=plant ? .43 : .334;
    const x=target.x-f.hip.x,z=target.z-f.hip.z,ratio=Math.min(1,reach/(Math.hypot(x,z)||1));
    target.x=f.hip.x+x*ratio;target.z=f.hip.z+z*ratio;
    solve(f,true);prev.copy(target);
@@ -614,10 +674,20 @@ function ground(scene){
    const s=rigs.get(model);if(!s)continue;
    s.footwork?.apply(g);
    const m=s.body,v=s.v;
-   let low=Infinity;
-   for(const i of s.probes)low=Math.min(low,m.getVertexPosition(i,v).applyMatrix4(m.matrixWorld).y);
+   // Reuse the ground probes for the next step. Each vertex is read once.
+   let low=Infinity,index=0;
+   for(const l of s.legs){
+    let height=Infinity;
+    while(index<l.probeEnd){
+     const i=s.probes[index++];
+     height=Math.min(height,m.getVertexPosition(i,v).applyMatrix4(m.matrixWorld).y);
+    }
+    l.height=height;
+    low=Math.min(low,height);
+   }
    const delta=(g.matrixWorld.elements[13]-low)/g.scale.y+(s.flight||0);
    if(!Number.isFinite(delta)||Math.abs(delta)>.22){s.footwork?.restore();model.updateMatrixWorld(true);return null;}
+   for(const l of s.legs)l.gap=(l.height-low)/g.scale.y+(s.flight||0);
    s.baseY=model.position.y;
    if(Math.abs(delta)>1e-5){model.position.y+=delta;model.updateMatrixWorld(true);}
    stats.frames++;stats.offsetMm=Math.round(delta*10000)/10;
@@ -693,10 +763,10 @@ function syncStride(mixer,walk,root,base){
   const weight=walk.weight,phase=(s.footwork&&s.phase!=null?s.phase:walk.time)/walk.getClip().duration;
   const support=Math.abs(wrap(2*(phase-.22)+.5)-.5)*.5;
   const takeoff=s.footwork?smooth((s.mix-.10)/.65):smooth((s.mix-.35)/.65);
-  s.flight=.042*weight*takeoff*smooth((support-.085)/.15)*(s.footwork?.braking()??1);
-  // 환도만 이륙·착지의 처음 12mm는 유지하고 체공 정점을 20mm 이내로 낮춘다.
+  s.flight=.037*weight*takeoff*smooth((support-.056)/.14)*(s.footwork?.braking()??1);
+  // 이륙·착지의 처음 12mm는 유지하고 체공 정점을 16mm 이내로 낮춘다.
   // 디딤 판정(10mm)을 지날 때 속도가 이어져 양발이 바닥에 붙지 않는다.
-  if(s.footwork&&s.flight>.012)s.flight=.012+.008*(1-Math.exp((.012-s.flight)/.008));
+  if(s.footwork&&s.flight>.012)s.flight=.012+.004*(1-Math.exp((.012-s.flight)/.004));
   run.enabled=true;run.time=walk.time;run.weight=weight*s.mix;
   walk.weight=weight*(1-s.mix);
   try{return update.call(this,dt);}

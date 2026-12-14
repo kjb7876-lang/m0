@@ -14,7 +14,7 @@ filters.append('[col0][col1]hstack,pad=960:1040:0:64:0x101622')
 def label(s,x,y,size=23,c='white',enable='1'):
     return f"drawtext=fontfile={font}:text='{s}':fontsize={size}:fontcolor={c}:x={x}:y={y}:enable='{enable}'"
 close = '--close' in sys.argv[4:]
-top = [label('직전 수정본', '240-tw/2', '31-th/2',28),label('보행 조정 후', '720-tw/2', '31-th/2',28,'0x7af1d8'),
+top = [label('직전 수정본', '240-tw/2', '31-th/2',28),label('관절 보정 후', '720-tw/2', '31-th/2',28,'0x7af1d8'),
        'drawbox=x=479:y=0:w=2:h=976:color=0x101622:t=fill',
        'drawbox=x=0:y=519:w=960:h=2:color=0x101622:t=fill']
 for y,s in [(76,'출발 정면'),(532,'출발 측면')]:

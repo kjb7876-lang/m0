@@ -5,14 +5,17 @@ const url=process.env.SW_URL||'http://127.0.0.1:4474/m0/';
 const driver=fs.readFileSync('r96/client-source/hwando-3d-r1302.js','utf8');
 const main=driver.slice(driver.indexOf('function updateModel('),driver.indexOf('const opacity=',driver.indexOf('function updateModel(')))+'}';
 const out=process.argv[2];fs.mkdirSync(out,{recursive:true});
-async function simulate({url,main,fps,speed,offset,draw,close,rapid,rotation=0}){
+const heroes=['hwando','seoha','neon','lauren','michaela','slayer','hunter','gunner','persona','ego'];
+async function simulate({url,main,id='hwando',bytes,fps,speed,offset,draw,close,rapid,strip=false,rotation=0}){
  const T=await import(url+'vendor/three/build/three.module.js');
  const {GLTFLoader}=await import(url+'vendor/three/examples/jsm/loaders/GLTFLoader.js');
  const {MeshoptDecoder}=await import(url+'vendor/three/examples/jsm/libs/meshopt_decoder.module.js');
  const W=window.__STORYWORLD_HERO_WALK3D_R1310__;W.install(T);
- const {scene:model,animations}=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(url+'assets/r1302/hwando-3d.glb');
+ const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+ const path='assets/'+(id==='hwando'?'r1302':'r1305')+'/'+id+'-3d.glb';
+ const {scene:model,animations}=bytes?await loader.parseAsync(bytes,''):await loader.loadAsync(url+path);
  const scene=new T.Scene(),group=new T.Group();scene.add(group);group.add(model);
- group.name='r1305-hwando-3d-shared';model.name='r1305-hwando-3d-model';
+ group.name='r1305-'+id+'-3d-shared';model.name='r1305-'+id+'-3d-model';
  model.position.y-=new T.Box3().setFromObject(model,true).min.y;
  const mixer=new T.AnimationMixer(model),actions={};
  for(const key of ['Idle','Walk','Attack']){
@@ -34,16 +37,22 @@ async function simulate({url,main,fps,speed,offset,draw,close,rapid,rotation=0})
  }
  // Track joint rotations relative to the GLB bind pose, not the authored bone axes.
  const orientation=b=>b.getWorldQuaternion(new T.Quaternion());
- const legs=['L','R'].map((side,index)=>{
+ const reverse=id==='persona';
+ const legs=(reverse?['R','L']:['L','R']).map((side,index)=>{
   // Compare the same inner/outer boot vertices in all frames. Pairs span
   // the mixed shin/sole band and are nearly horizontal in the bind pose.
-  const ring=sole.filter(s=>s.side===index&&s.bind.y>.106&&s.bind.y<.134);
+  const ring=sole.filter(s=>s.side===index&&(id==='persona'?s.bind.y>.065&&s.bind.y<.16:s.bind.y>.106&&s.bind.y<.134));
   const pairs=[];
-  for(const a of ring)for(const b of ring){
-   const d=a.bind.clone().sub(b.bind);
-   if(d.x>.066&&Math.hypot(d.y,d.z)<.004)pairs.push([a,b,d.length()]);
+  // Boots differ in width and vertex density. Pick one fixed band per foot.
+  for(const [width,eps] of [[.066,.004],[.05,.006],[.035,.009],[.02,.012]]){
+   pairs.length=0;
+   for(const a of ring)for(const b of ring){
+    const d=a.bind.clone().sub(b.bind);
+    if(d.x>width&&Math.hypot(d.y,d.z)<eps)pairs.push([a,b,d.length()]);
+   }
+   if(pairs.length>=10)break;
   }
-  if(pairs.length<10)throw Error('Insufficient ankle landmarks');
+  if(!pairs.length)throw Error('No landmarks '+id+' '+side+' ring '+ring.length+' y '+Math.min(...sole.filter(s=>s.side===index).map(s=>s.bind.y)));
   const bones=['Thigh','Shin','Sole'].map(name=>bone(name+'_'+side));
   const inverses=bones.map(b=>orientation(b).invert());
   const lengths=bones.slice(1).map(b=>b.position.length());
@@ -59,7 +68,7 @@ async function simulate({url,main,fps,speed,offset,draw,close,rapid,rotation=0})
    // Project the hip-to-knee vector on the avatar's forward axis.
    // Use the actual skinned joint centres after the render correction.
    const axis=new T.Vector3(0,0,1).applyQuaternion(orientation(model));
-   const kneeForward=knee.clone().sub(hip).dot(axis);
+   const kneeForward=(reverse?-1:1)*knee.clone().sub(hip).dot(axis);
    const width=pairs.reduce((sum,[a,b,rest])=>sum+a.last.distanceTo(b.last)/rest,0)/pairs.length;
    return {kneeForward,width,pairs:pairs.length,knee:Math.atan2(2*(bend.w*bend.x+bend.y*bend.z),1-2*(bend.x**2+bend.y**2))*180/Math.PI,
     kneeOff:deviation(bend),ankle:pitch(boot),ankleOff:deviation(boot),lengthError:error,
@@ -73,7 +82,7 @@ async function simulate({url,main,fps,speed,offset,draw,close,rapid,rotation=0})
   const floor=new T.Mesh(new T.PlaneGeometry(80,80),new T.MeshStandardMaterial({color:0x242a37}));
   floor.rotation.x=-Math.PI/2;floor.position.y=-.003;scene.add(floor);
   const grid=new T.GridHelper(60,120,0x8996a8,0x536172);scene.add(grid);
-  renderer=new T.WebGLRenderer({antialias:true});renderer.setSize(960,456);renderer.setClearColor(0x19212f);
+  renderer=new T.WebGLRenderer({antialias:true});renderer.setSize(strip?320:960,strip?304:456);renderer.setClearColor(0x19212f);
   renderer.autoClear=false;camera=close?new T.OrthographicCamera(-.69,.69,.6555,-.6555,.01,45):new T.OrthographicCamera(-1.12,1.12,1.064,-1.064,.01,45);
  }
  const rows=[],orig=new T.Vector3(),Y=new T.Vector3(0,1,0),F=new T.Vector3(0,0,1);
@@ -105,14 +114,14 @@ async function simulate({url,main,fps,speed,offset,draw,close,rapid,rotation=0})
   const w=actions.walk.act;
   rows.push({i,seg,joints:legs.map(read=>read()),lo,n,slip:n.map((k,j)=>k?dist[j]/k:null),pos,rot:rot.toArray(),yaw:group.rotation.y,flight:state.flight||0,
    phase:w.time/w.getClip().duration,weight:w.weight,mix:state.mix,feet:ankles.map(b=>b.getWorldPosition(v).sub(group.position).toArray()),root:[owner.x,owner.y]});
-  if(draw){
+  if(draw&&(!strip||i>=126&&i<174)){
    renderer.clear();orig.copy(group.position);orig.y+=close ? .53 : .88;
-   for(let j=0;j<2;j++){
+   for(let j=0;j<(strip?1:2);j++){
     camera.position.copy(F).applyAxisAngle(Y,Math.PI/4+j*Math.PI/2).multiplyScalar(6).add(orig);
     camera.position.y+=close ? .74 : 1.3;camera.lookAt(orig);
-    renderer.setViewport(j*480,0,480,456);renderer.render(scene,camera);
+    renderer.setViewport(j*480,0,strip?320:480,strip?304:456);renderer.render(scene,camera);
    }
-   await window.write(i,renderer.domElement.toDataURL('image/jpeg',.94).split(',')[1]);
+   await window.write(i,strip?id:'',renderer.domElement.toDataURL('image/jpeg',.94).split(',')[1]);
   }
   W.restoreGround(state);verify(clean,snapshot());
  }
@@ -132,13 +141,51 @@ async function simulate({url,main,fps,speed,offset,draw,close,rapid,rotation=0})
  renderer?.dispose();
  return rows;
 }
-(async()=>{
+// CPU replay uses the same game driver and actual mesh with the shipped attack graft.
+async function roster(page){
+ const {pathToFileURL}=require('node:url'),path=require('node:path');
+ const base=path.resolve('r96/hospital-three-pc/site');
+ const url=pathToFileURL(base).href+'/';
+ globalThis.self=globalThis;
+ globalThis.createImageBitmap=async()=>({width:1,height:1});
+ require(path.join(base,'hwando-3d-r1302.js'));
+ require(path.resolve(process.argv[3]||'r96/client-source/hero-walk-3d-r1310.js'));
+ globalThis.window=globalThis;
+ const graft=globalThis.__STORYWORLD_HERO_ATTACK_R1306__;
+ for(const id of process.env.ROSTER==='1'?heroes:process.env.ROSTER.split(',')){
+  const data=p=>fs.readFileSync(path.join(base,p));
+  const buf=data('assets/'+(id==='hwando'?'r1302':'r1305')+'/'+id+'-3d.glb');
+  let bytes=buf.buffer.slice(buf.byteOffset,buf.byteOffset+buf.length);
+  if(graft.path(id)){
+   const extra=JSON.parse(data(graft.path(id)));
+   bytes=await graft.graft(bytes,extra,id,extra.animation.name);
+  }
+  if(page){
+   // Route only the test model request to an in-memory copy with the game's attack tracks.
+   const path=urlForModel(id);
+   await page.route(path,r=>r.fulfill({body:Buffer.from(bytes),contentType:'model/gltf-binary'}));
+   const frames=await page.evaluate(simulate,{url:browserUrl,main,id,fps:60,speed:6.5,offset:0,draw:true,strip:true});
+   await page.unroute(path);
+   fs.writeFileSync(out+'/'+id+'-60-6.5.json',JSON.stringify(frames));
+  }else for(const fps of [60,30])for(const speed of [6.5,4,1.5]){
+   if(process.env.QUICK&&(fps!==60||speed!==6.5))continue;
+   const rapid=!!process.env.RAPID;
+   const frames=await simulate({url,main,id,bytes,fps,speed,rapid,offset:0});
+   fs.writeFileSync(out+'/'+id+'-'+fps+'-'+speed+'.json',JSON.stringify(frames));
+  }
+  console.log(id);
+ }
+}
+const browserUrl=url;
+const urlForModel=id=>url+'assets/'+(id==='hwando'?'r1302':'r1305')+'/'+id+'-3d.glb';
+if(process.env.ROSTER&&!process.env.STRIP)roster();else (async()=>{
  const b=await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/bin/chromium',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  try{
  const p=await b.newPage();
  await p.goto(url+'assets/spirit-beasts/index.json');
  await p.addScriptTag({path:process.argv[3]||'r96/client-source/hero-walk-3d-r1310.js'});
- await p.exposeFunction('write',(i,b64)=>fs.writeFileSync(out+'/'+('000'+i).slice(-3)+'.jpg',Buffer.from(b64,'base64')));
+ await p.exposeFunction('write',(i,id,b64)=>fs.writeFileSync(out+'/'+id+('000'+i).slice(-3)+'.jpg',Buffer.from(b64,'base64')));
+ if(process.env.STRIP)return await roster(p);
  for(const fps of [30,60])for(const [speed,offset] of [[1.5,.1],[6.5,0],[4,.1],[6.5,.1],[6.5,.2],[6.5,.3],[6.5,.4]]){
   if((process.env.QUICK||process.env.AXES) && (offset||fps===30))continue;
   const rapid=process.env.RAPID==='1';
