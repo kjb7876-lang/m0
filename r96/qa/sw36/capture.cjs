@@ -5,7 +5,7 @@ const url=process.env.SW_URL||'http://127.0.0.1:4474/m0/';
 const driver=fs.readFileSync('r96/client-source/hwando-3d-r1302.js','utf8');
 const main=driver.slice(driver.indexOf('function updateModel('),driver.indexOf('const opacity=',driver.indexOf('function updateModel(')))+'}';
 const out=process.argv[2];fs.mkdirSync(out,{recursive:true});
-async function simulate({url,main,fps,speed,offset,draw,close,rotation=0}){
+async function simulate({url,main,fps,speed,offset,draw,close,rapid,rotation=0}){
  const T=await import(url+'vendor/three/build/three.module.js');
  const {GLTFLoader}=await import(url+'vendor/three/examples/jsm/loaders/GLTFLoader.js');
  const {MeshoptDecoder}=await import(url+'vendor/three/examples/jsm/libs/meshopt_decoder.module.js');
@@ -56,8 +56,12 @@ async function simulate({url,main,fps,speed,offset,draw,close,rotation=0}){
    const bend=relative(thigh,shin),boot=relative(shin,sole);
    const deviation=q=>xAxis.angleTo(xAxis.clone().applyQuaternion(q))*180/Math.PI;
    const pitch=q=>new T.Euler().setFromQuaternion(q,'YXZ').x*180/Math.PI;
+   // Project the hip-to-knee vector on the avatar's forward axis.
+   // Use the actual skinned joint centres after the render correction.
+   const axis=new T.Vector3(0,0,1).applyQuaternion(orientation(model));
+   const kneeForward=knee.clone().sub(hip).dot(axis);
    const width=pairs.reduce((sum,[a,b,rest])=>sum+a.last.distanceTo(b.last)/rest,0)/pairs.length;
-   return {width,pairs:pairs.length,knee:Math.atan2(2*(bend.w*bend.x+bend.y*bend.z),1-2*(bend.x**2+bend.y**2))*180/Math.PI,
+   return {kneeForward,width,pairs:pairs.length,knee:Math.atan2(2*(bend.w*bend.x+bend.y*bend.z),1-2*(bend.x**2+bend.y**2))*180/Math.PI,
     kneeOff:deviation(bend),ankle:pitch(boot),ankleOff:deviation(boot),lengthError:error,
     thigh:thigh.toArray(),shin:shin.toArray(),sole:sole.toArray()};
   };
@@ -76,8 +80,9 @@ async function simulate({url,main,fps,speed,offset,draw,close,rotation=0}){
  const checkBones=[model,pelvis,...ankles,...['Thigh_L','Thigh_R','Shin_L','Shin_R'].map(bone)];
  const snapshot=()=>checkBones.flatMap(b=>b.matrixWorld.toArray()).concat(group.matrixWorld.toArray());
  const verify=(a,b)=>{if(a.some((x,j)=>!(Math.abs(x-b[j])<1e-7)))throw Error('Pose leaked after restore');};
- const times=[.5,1.7+offset,2.9+offset,4.1+offset].map(t=>Math.round(t*fps));
- for(let i=0;i<Math.round((5.3+offset)*fps);i++){
+ // Turn again before the first step finishes, then stop mid-recovery.
+ const times=(rapid?[.5,.7+offset,.8+offset,.95+offset]:[.5,1.7+offset,2.9+offset,4.1+offset]).map(t=>Math.round(t*fps));
+ for(let i=0;i<Math.round(((rapid?1.5:5.3)+offset)*fps);i++){
   const seg=times.filter(t=>i>=t).length,a=[0,0,90,-90,0][seg],ang=Math.PI/4+a*Math.PI/180;
   const active=seg>=1&&seg<=3,dx=active?Math.sin(ang)*speed:0,dz=active?Math.cos(ang)*speed:0;
   player.moving=active;player.moveVX150=dx;player.moveVY150=dz;
@@ -136,14 +141,22 @@ async function simulate({url,main,fps,speed,offset,draw,close,rotation=0}){
  await p.exposeFunction('write',(i,b64)=>fs.writeFileSync(out+'/'+('000'+i).slice(-3)+'.jpg',Buffer.from(b64,'base64')));
  for(const fps of [30,60])for(const [speed,offset] of [[1.5,.1],[6.5,0],[4,.1],[6.5,.1],[6.5,.2],[6.5,.3],[6.5,.4]]){
   if((process.env.QUICK||process.env.AXES) && (offset||fps===30))continue;
-  const draw=fps===60&&!offset&&process.env.VIDEO==='1';
+  const rapid=process.env.RAPID==='1';
+  const draw=!rapid&&fps===60&&!offset&&process.env.VIDEO==='1';
   const close=process.env.CLOSE==='1';
-  const frames=await p.evaluate(simulate,{url,main,fps,speed,offset,draw,close});
-  assert.equal(frames.length,Math.round(fps*(5.3+offset)));
+  const frames=await p.evaluate(simulate,{url,main,fps,speed,offset,draw,close,rapid});
+  assert.equal(frames.length,Math.round(fps*((rapid?1.5:5.3)+offset)));
+  if(rapid)for(const frame of frames){
+   assert.ok(Math.min(...frame.lo)>=-.002);
+   for(const j of frame.joints){
+    assert.ok(j.knee>=0 && j.knee<=125 && j.kneeOff<.01 && j.lengthError<1e-5);
+    assert.ok(j.ankle>=-21 && j.ankle<=37 && j.ankleOff<9 && Math.abs(j.width-1)<.03);
+   }
+  }
   if(process.env.AXES){
    for(let step=1;step<8;step++){
     const rotation=step*Math.PI/4;
-    const rotated=await p.evaluate(simulate,{url,main,fps,speed,offset,rotation});
+    const rotated=await p.evaluate(simulate,{url,main,fps,speed,offset,rapid,rotation});
     let error=0;
     for(const [i,row] of rotated.entries())for(const [side,[x,y,z]] of frames[i].feet.entries()){
      const actual=row.feet[side];

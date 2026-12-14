@@ -10,7 +10,7 @@
 const host=typeof window==='undefined'?globalThis:window;
 const API='__STORYWORLD_HERO_WALK3D_R1310__';
 if(host[API])return;
-const REV='R1310-walk3d-sw0036b';
+const REV='R1310-walk3d-sw0036c';
 const HEROES=['seoha','neon','lauren','michaela','slayer','hunter','gunner','persona','ego'];
 const SKIP=new Set(['slayer']);
 const KEYS=33;
@@ -461,7 +461,7 @@ function footwork(T,s,bind){
   const u=f.cycle;
   // At push-off release dorsiflexion and point the free toe down.
   const dorsiflex=(20-16*f.drive*bump(u,.31,.117))*D2R;
-  const arc=(14+34*bump(u,-.01,.084)+8*bump(u,.22,.08)+88*bump(u,.443,.147))*D2R;
+  const arc=(14+34*bump(u,-.01,.084)+8*bump(u,.22,.08)+77*bump(u,.443,.147))*D2R;
   let goal=mix(fitted,arc,f.drive);
   // Limit the vertical impulse at touchdown. Estimate the height from
   // the two rigid links and a rolling heel, then bend the loaded knee.
@@ -472,7 +472,7 @@ function footwork(T,s,bind){
    const shank=goal-Math.atan2(travel,h)-Math.atan2(b*Math.sin(goal),a+b*Math.cos(goal));
    const roll=Math.max(shank-dorsiflex,f.pitch);
    const sole=.09*Math.cos(roll)+Math.max(.124*Math.sin(roll),-.070*Math.sin(roll));
-   goal+=support*f.drive*clamp((h+sole-hip.y)*5,.18);
+   goal+=support*f.drive*clamp((h+sole-hip.y)*5.6,.18);
   }
   // Short, bent-knee step while the torso is still reversing.
   if(mode==='turn')goal=Math.max(goal,f.turnKnee);
@@ -523,7 +523,7 @@ function footwork(T,s,bind){
   const phase=s.phase==null?0:s.phase/s.run.duration,run=s.mix||0;
   const raw=read(pelvis,dir).y;
   if(fresh){
-   const goal=mode==='stop'?mix(.81,.86,smooth((age-.118)/.175)):mix(.819,.81,run)-.012*Math.cos(2*TAU*(phase-.22));
+   const goal=mode==='stop'?mix(.81,.86,smooth((age-.118)/.175)):mix(.819,.811,run)-.003*Math.cos(2*TAU*(phase-.22));
    level=level==null?raw:level+clamp(goal-level,.78*Math.min(.04,elapsed));
   }
   for(const [i,f] of feet.entries()){
@@ -536,7 +536,7 @@ function footwork(T,s,bind){
    f.drive=idle?0:run*smooth(age/.11);
    const walk=anklePath(p,s.step,l,1,false),sprint=anklePath(p,s.step,l,1,true);
    let pitch=mix(walk.pitch,sprint.pitch,run)*D2R;
-   let lift=mix(walk.lift,sprint.lift,run);
+   let lift=.8*mix(walk.lift,sprint.lift,run);
    const travel=mix(walk.z,sprint.z*(1-.09*smooth(sprint.z/.29)),run);
    const face=mode==='turn'&&i===lead?Math.atan2(vx,vz):heading;
    target.set(l.knee.x,0,travel).applyAxisAngle(up,face);
@@ -694,6 +694,9 @@ function syncStride(mixer,walk,root,base){
   const support=Math.abs(wrap(2*(phase-.22)+.5)-.5)*.5;
   const takeoff=s.footwork?smooth((s.mix-.10)/.65):smooth((s.mix-.35)/.65);
   s.flight=.042*weight*takeoff*smooth((support-.085)/.15)*(s.footwork?.braking()??1);
+  // 환도만 이륙·착지의 처음 12mm는 유지하고 체공 정점을 20mm 이내로 낮춘다.
+  // 디딤 판정(10mm)을 지날 때 속도가 이어져 양발이 바닥에 붙지 않는다.
+  if(s.footwork&&s.flight>.012)s.flight=.012+.008*(1-Math.exp((.012-s.flight)/.008));
   run.enabled=true;run.time=walk.time;run.weight=weight*s.mix;
   walk.weight=weight*(1-s.mix);
   try{return update.call(this,dt);}

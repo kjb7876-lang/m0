@@ -1,4 +1,4 @@
-"""Compare the rejected draft with the correction, across both legs and all frames."""
+"""Compare the previous draft with the correction, across both legs and all frames."""
 import csv
 import json
 import sys
