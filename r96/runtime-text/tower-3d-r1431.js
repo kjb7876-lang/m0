@@ -873,9 +873,18 @@ try{const m=/[?&]tower=(\d+)\b/.exec(location.search||'');if(m){const f=Math.max
 function unlocked(){try{if(/[?&]tower=\d+/.test(location.search||''))return true;}catch(_){}
  try{if(localStorage.getItem(WING_KEY)==='1')return true;const o=JSON.parse(localStorage.getItem(FINALE_REC)||'null');return !!(o&&typeof o==='object'&&Object.keys(o).length);}catch(_){return false;}}
 let wingReg=false,wingApi=null;
+// Only the exact staged floor being entered may ride through R600's save-protective exit gate.
+function ownsWingTransition(id,options){
+ const x=options||{};
+ return !!(S?.active&&entering>0&&stage?.towerR1431===true&&stage.id===id&&
+  x.layer==='STORY'&&x.restore===true&&x.noStory===true);
+}
 async function wingEnter(api){let sus=false;try{if(api&&typeof api.suspend==='function'){await api.suspend();sus=true;}}catch(e){fail(e);}
  let ok=false;try{ok=await enter({floor:1});}catch(e){fail(e);}
- if(ok)wingApi=api||null;else if(sus&&typeof api.resume==='function'){try{await api.resume();}catch(e){fail(e);}}return ok;}
+ if(ok)wingApi=api||null;else{
+  if(sus&&typeof api.resume==='function'){try{await api.resume();}catch(e){fail(e);}}
+  try{toast('무한의 탑 1층으로 넘어가지 못했습니다. 잠시 뒤 북쪽 포탈에 다시 들어가세요.',3.4);}catch(e){fail(e);}
+ }return ok;}
 function tryWing(){if(wingReg)return true;const W=window.__STORYWORLD_SURVIVAL_WINGS_R1430__;if(!W||typeof W.registerWing!=='function')return false;
  try{wingReg=W.registerWing('N',{title:'무한의 탑',ready:unlocked,enter:wingEnter})!==false;}catch(e){fail(e);wingReg=false;}return wingReg;}
 try{if(!tryWing()){let tries=0;const iv=setInterval(()=>{try{if(tryWing()||++tries>900){if(typeof clearInterval==='function')clearInterval(iv);}}catch(e){fail(e);}},1000);}}catch(e){fail(e);}
@@ -909,7 +918,7 @@ function state(){return {active:!!(S&&S.active),floor:S?S.floor:0,cycle:S?S.cycl
  room:roomOf(S?S.floor:1).id,skin:SK.id,roomTemp:roomOf(S?S.floor:1).temp||R.source!=='glb',wing:!!wingApi,doorOpen:!!(stage&&stage.exploration.towerR1431.doorOpen),mode:stage&&stage.tower2dR1431===true?'2d':'3d',atlas:atlasAt(S?S.floor:1),family:roomOf(S?S.floor:1).family,variant:roomOf(S?S.floor:1).variant,n:rosterCache?rosterCache.length:0,best:S?S.best:0,here:here()};}
 function inspect(){return {revision:REV,stats:{...stats},errors:stats.errors,lastError,room:{source:R.source,meshes:R.meshes,struct:{id:R.source==='glb'?R.structId:R.theme,pillars:structOf(R.theme).pillars.length,dais:structOf(R.theme).dais.sides+'/'+structOf(R.theme).dais.rim,meshes:R.structMeshes.length,hidden:R.structHidden.length,features:R.featN},steleText:R.steleText,doorAngle:R.doorAngle,atlas:R.atlas,theme:R.theme,viewHidden:R.viewHidden,swapped:R.swapped,temp:R.source!=='glb'||roomOf(S?S.floor:1).temp,skin:{id:SK.id,pending:SK.pending,failed:SK.failed,want:skinOf(roomOf(S?S.floor:1))?roomOf(S?S.floor:1).id:null},decor:{count:R.decorN,kinds:[...R.decorKinds],theme:R.theme,temp:true},doorFx:{present:!!R.doorFx,visible:!!(R.doorFx&&R.doorFx.visible),glow:R.glow},light:{pool:!!R.extra,gain:R.source==='glb'?GLB_GAIN[R.atlas]:PH_GAIN[R.atlas]}},fx:{...FX.st,on:FX.on},sfx:sfxInspect(),
  released:{...released,pending:pending.length},boss3d:bossGroups().some(g=>g.visible),cam:{...CAM,zoom:{factor:S&&S.big?1:TOWER_ZOOM,big:!!(S&&S.big),top:BIG.top,bar:BIG.bar,top1:BIG.top1,shift:BIG.shift||0,measures:BIG.n,applied:Z.raw!==null,raw:Z.raw}},installed,assets:assetState?{glb:assetState.glb,layout:!!assetState.layout}:null};}
-window.__STORYWORLD_TOWER_R1431__=Object.freeze({revision:REV,enter,advance,exit,state,inspect,qaBossTop:()=>{try{return measureBig(true);}catch(e){return null;}},unlocked,wing:()=>({registered:wingReg,inside:!!wingApi}),rooms:()=>ALL_ROOMS.map(r=>({id:r.id,family:r.family,variant:r.variant,floors:[...r.floors],name:r.name,note:r.note||null,temp:r.temp,skin:!!r.skin})),roster:()=>roster().map(r=>({...r})),here,qaProbe,qaClear,qaSfx,
+window.__STORYWORLD_TOWER_R1431__=Object.freeze({revision:REV,enter,advance,exit,state,inspect,ownsWingTransition,qaBossTop:()=>{try{return measureBig(true);}catch(e){return null;}},unlocked,wing:()=>({registered:wingReg,inside:!!wingApi}),rooms:()=>ALL_ROOMS.map(r=>({id:r.id,family:r.family,variant:r.variant,floors:[...r.floors],name:r.name,note:r.note||null,temp:r.temp,skin:!!r.skin})),roster:()=>roster().map(r=>({...r})),here,qaProbe,qaClear,qaSfx,
  qaForce2d:v=>{force2d=!!v;evalMode();return force2d;},setCamera:o=>{if(o&&typeof o==='object'){if('distance'in o)CAM.distance=o.distance==null?null:+o.distance;if(fin(+o.near))CAM.near=+o.near;if(fin(+o.span)&&+o.span>0)CAM.span=+o.span;}return {...CAM};},setFx:v=>{FX.on=!!v;if(!FX.on)clearFx();return FX.on;},
  pure:Object.freeze({SFX_DEF,SFX_SHOT,SFX_TRAIL,SFX_BODY,SFX_HOLE,sfxFrame,sfxUV,sfxAlpha,sfxShotOf,SFX_URL,bigShift,BIG_SHIFT_MAX,STRUCT,structOf,featuresOf,structBoxes,bigBoss,phTone,ROOMS,VARIANTS,ALL_ROOMS,LAP,variantOf,famOf,atlasAt,VAR_GAIN,STRUCT_VAR,VARIANT_SLOTS,roomOf,assetsOf,skinOf,skinSlot,skinUV,skinColor,SKIN_GAIN,SKIN_CYCLE,SKIN_SLOTS,viewRole,GLB_GAIN,PH_GAIN,GRADE,LIGHT,TOWER_ZOOM,TRANSITION,zoomIn,poolAt,doorGlow,decorOf,DECOR_KINDS,SPEC,NEAR,FADE_SPAN,TRAIL_N,TRAIL_ALPHA,ATLAS_TINT,modules,collisionOf,collisionFromLayout,buildLayout,doorTrigger,nearFade,camDistance,heroFxOffset,classify,uvOf,planeOf,groundQuad,velAngle,projectileRoll,cycleOf,bossIndexOf,scaleOf,atlasOf,rosterOf,releaseTree,dropCommand,exactName,baseName})});
 })();
