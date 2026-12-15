@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""R1480 검사(PIL 만) — 새 표 항목 2개(mob-2d-r1480-data.js, R1395 표와 분리): B40 되살아난 방패동료(dist04-c1@dist04), B92 기계화 기억 공백 망령(u204-e2@u204).
+"""R1480 검사(PIL 만) — 새 표 항목(mob-2d-r1480-data.js, R1395 표와 분리): B40 되살아난 방패동료(dist04-c1@dist04). B92(u204-e2)는 QA 7.52 보류라 표에 없어야 한다.
 정상: full=1·anyRef=1·game 이름 맞춤, 시트 키·칸 수·webp 규격(칸 512, 발 줄 487±3), 표 발 488±3, vis = 서 있는 시트 몸 키 중앙값.
 경계: 칸 가장자리 3px 투명, 연속 칸이 같은 그림 아님, 공격 칸이 걷기 칸과 다름, 키가 vis 의 ±12% 안.
-회귀: R1395 표는 210 그대로(새 항목이 섞이지 않음), 새 파일 키는 정확히 2개, 같은 지역 다른 몹 dist04-c2·dist04-g1 그대로, B92 는 옆 시트·hit_side 없음(옛 옆 그림 유지), B40 은 hit_side·idle_side 없음.
+회귀: R1395 표는 210 그대로(새 항목이 섞이지 않음), 새 파일 키는 B40 하나, B92 키 없음, 같은 지역 다른 몹 dist04-c2·dist04-g1 그대로, B40 은 hit_side·idle_side 없음.
 사용: python3 r96/qa/r1480/r1480-new-entries-check.py"""
 import os, sys, json
 from PIL import Image, ImageChops
@@ -21,15 +21,14 @@ def table(f):
             d -= 1
             if d == 0: return json.loads(s[i:j + 1])
 R5 = table('mob-2d-r1395-data.js'); A = table('mob-2d-r1480-data.js')
-ok(len(R5) == 210, f'R1395 표 항목 {len(R5)} ≠ 210'); ok(sorted(A) == ['dist04-c1@dist04', 'u204-e2@u204'], f'새 파일 키 {sorted(A)}')
+ok(len(R5) == 210, f'R1395 표 항목 {len(R5)} ≠ 210'); ok(sorted(A) == ['dist04-c1@dist04'], f'새 파일 키 {sorted(A)}')
 ok(not (set(A) & set(R5)), '새 키가 R1395 표와 겹침')
 for k in ('dist04-c2@dist04', 'dist04-g1@dist04', 'u204-e3@u204'): ok(k in R5, f'{k} 사라짐')
 def cells(p, n):
     im = Image.open(os.path.join(RT, p)).convert('RGBA'); ok(im.size == (512 * n, 512), f'{p} 크기 {im.size}')
     return [im.crop((x * 512, 0, x * 512 + 512, 512)) for x in range(n)]
 def bb(c): return c.getchannel('A').point(lambda v: 255 if v > 64 else 0).getbbox()
-SPEC = {'dist04-c1@dist04': ('되살아난 방패동료', {'walk_side': 6, 'atk_side': 4, 'walk_up': 4, 'atk_up': 4, 'walk_down': 4, 'atk_down': 4}),
-        'u204-e2@u204': ('기억 공백 망령', {'idle_side': 4, 'walk_up': 4, 'atk_up': 4, 'walk_down': 4, 'atk_down': 4})}
+SPEC = {'dist04-c1@dist04': ('되살아난 방패동료', {'walk_side': 6, 'atk_side': 4, 'walk_up': 4, 'atk_up': 4, 'walk_down': 4, 'atk_down': 4})}
 for k, (game, want) in SPEC.items():
     D = A.get(k)
     if not ok(D is not None, f'{k}: 표 항목 없음'): continue

@@ -33808,31 +33808,6 @@
       "sha256": "9bb7e614482adf16b4f487f35805a5eb98ed7024ad10307089765f67ed0b280e"
     },
     {
-      "path": "assets/r1480/b92-mech-void-wraith/atk_down4.webp",
-      "bytes": 117798,
-      "sha256": "133ea8ab6862bb5d201da18c4584251401e66c86bf7ea09162d960848a374e50"
-    },
-    {
-      "path": "assets/r1480/b92-mech-void-wraith/atk_up4.webp",
-      "bytes": 110868,
-      "sha256": "8e58918a7c510bb4ba0c6bfe4e761e66da0c9ea4a1818f1e88906831691ef1ab"
-    },
-    {
-      "path": "assets/r1480/b92-mech-void-wraith/idle_side4.webp",
-      "bytes": 84596,
-      "sha256": "63fd6c66224ac68e43062ca0158f2ef3ff65629c2abd4127c0f779031307c436"
-    },
-    {
-      "path": "assets/r1480/b92-mech-void-wraith/walk_down4.webp",
-      "bytes": 105536,
-      "sha256": "18c3acc9cc5546408874a6179cf3aeafb8ed0b2a259d9cf5a4cdb53752bb9570"
-    },
-    {
-      "path": "assets/r1480/b92-mech-void-wraith/walk_up4.webp",
-      "bytes": 94500,
-      "sha256": "c55d2c988a89d851779be28282280119f1c2106ea0e78914c50f4cdc72fe0b3c"
-    },
-    {
       "path": "assets/r151/death/gunner/death-e.webp",
       "bytes": 28338,
       "sha256": "71ab8118c52c8d03893ec7cead5e64e922ad034062d81ba612e63c2c92c0b554"
@@ -78404,8 +78379,8 @@
     },
     {
       "path": "mob-2d-r1480-data.js",
-      "bytes": 2196,
-      "sha256": "4d2c5e6872f51b80b6074c1106e4b780ed59a0a4b8389210bae3a0ff1ba66de2"
+      "bytes": 1483,
+      "sha256": "3ed2d33f0dfb989ec6731b43ffbe80fc07f5d632c5efaa8f18c1d70f37a938bb"
     },
     {
       "path": "mob-3d-death-r1336.js",
@@ -80158,8 +80133,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 16031,
-  "totalBytes": 2265250211,
+  "fileCount": 16026,
+  "totalBytes": 2264736200,
   "webHTMLSha256": "c7dfd619c666fc2ca930dadda82ecfe046a119f1f369cc7fd138154c23f185cf",
   "largest": [
     {
