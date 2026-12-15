@@ -432,13 +432,13 @@ function footwork(T,s,bind){
   prevTime=now;px=x;pz=z;
   const attack=s.attack?.enabled&&s.attack.weight>.001;
   if(!(dt>0&&dt<=.12&&d<1.3&&k>0)||attack||!g.visible){
-   mode=null;prevSpeed=0;heading=g.rotation.y;level=null;return;
+   mode=null;prevSpeed=0;heading=null;level=null;return;
   }
   const moving=walk.enabled&&speed>.15,turn=moving&&prevSpeed>0&&(vx*dx+vz*dz)<d*.5;
   if((moving&&(!prevSpeed||turn))||(!moving&&prevSpeed)){
    mode=moving?(turn?'turn':'start'):'stop';stepAt=now-dt;
    lead=feet[0].lift<=feet[1].lift?1:0;
-   if(turn&&vx*dx+vz*dz<-.5*d)lead=angle(g.rotation.y-heading)<0?0:1;
+   if(turn&&vx*dx+vz*dz<-.5*d)lead=angle(Math.atan2(dx,dz)-(heading??g.rotation.y))<0?0:1;
    for(const f of feet){
     f.start.copy(f.prev);f.startLift=f.lift;f.startPitch=f.pitch;
    }
@@ -461,8 +461,7 @@ function footwork(T,s,bind){
   }
   prevSpeed=moving?speed:0;
   if(mode==='stop'&&now-stepAt>.32)mode=null;
-  if(!mode){heading=g.rotation.y;level=null;return;}
-  heading+=clamp(angle(g.rotation.y-heading),dt*13.5);
+  if(!mode){heading=null;level=null;return;}
   if(moving&&now-stepAt>.28)mode='stride';
   for(const f of feet){f.dx=dx;f.dz=dz;}
  }
@@ -536,6 +535,7 @@ function footwork(T,s,bind){
   const k=g.scale.y,now=s.when,age=now-stepAt;
   const read=(bone,v)=>v.setFromMatrixPosition(bone.matrixWorld).sub(g.position).divideScalar(k);
   if(!mode){
+   heading=g.rotation.y;
    for(const f of feet){
     read(f.shoe,f.prev);f.lift=Math.max(0,f.prev.y-.09);
     f.bank=g.rotation.y;f.pitch=0;f.heel=0;f.flex=.06;f.hipFlex=0;
@@ -544,6 +544,12 @@ function footwork(T,s,bind){
    return;
   }
   const fresh=lastDraw!==now;
+  if(fresh){
+   const goal=g.rotation.y;
+   heading=heading==null?goal:heading+clamp(angle(goal-heading),Math.min(.12,Math.max(0,elapsed||0))*13.5);
+  }else if(heading==null){
+   heading=g.rotation.y;
+  }
   rootQ.copy(s.root.quaternion);
   bones.forEach((b,i)=>saved[i].copy(b.quaternion));active=true;
   s.root.rotateY(angle(heading-g.rotation.y));s.root.updateMatrixWorld(true);

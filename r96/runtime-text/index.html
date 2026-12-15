@@ -6458,7 +6458,19 @@ const STORY_OWNER_PALETTES={"schema":"pxf-owner-source-pixel-palettes/20261010",
  // R1011: 레벨 칸(R970)으로 레벨을 골랐으면 만렙·상한으로 덮지 않는다(감싸기를 거치지 않는 길에서도).
  function applyCaps(){if(!enabled||!player)return;try{if(window.__STORYWORLD_CHEAT_LEVEL_R970__?.inspect?.().chosen!=null)return;}catch(_){}player.level=LEVEL_CAP;player.xp=0;for(const u of UPGRADES){if(!Number.isSafeInteger(u.max)||u.max<0)throw Error('정의되지 않은 기술 상한');for(const hero of u.hero?Object.keys(HEROES):[player.hero])player.upgrades[u.hero?hero+':'+u.id:u.id]=u.max;}}
  const serializeBase=serializeSave;serializeSave=function(){const raw=serializeBase();if(enabled)raw.cheat777={active:true,version:1,levelCap:LEVEL_CAP,normalReturn:normalReturn?copy(normalReturn):null};return raw;};
- const saveBase=saveGame;saveGame=function(notice=true){if(switching)return false;if(!enabled)return saveBase.apply(this,arguments);if(!started||!player||player.hp<=0||loading||storyScene||room?.finalizing)return false;try{applyCaps();window.__STORYWORLD_TEST_STORAGE_B1__.store.setItem(SLOT,JSON.stringify(serializeSave()));if(notice)toast('777 시험 진행을 별도 슬롯에 저장했습니다.',2);return true;}catch(error){warn('777 저장 실패: '+error.message);return false;}};
+ const saveBase=saveGame;saveGame=function(notice=true){
+  if(switching)return false;if(!enabled)return saveBase.apply(this,arguments);
+  if(!started||!player||player.hp<=0||loading||storyScene||room?.finalizing)return false;
+  const id=zone,l=layer,p=player,r=room;
+  const checkpoint=()=>{
+   if(!enabled||switching||!started||player!==p||player.hp<=0||loading||zone!==id||layer!==l||room!==r||room?.finalizing)return false;
+   try{applyCaps();window.__STORYWORLD_TEST_STORAGE_B1__.store.setItem(SLOT,JSON.stringify(serializeSave()));if(notice)toast('777 시험 진행을 별도 슬롯에 저장했습니다.',2);return true;}catch(error){warn('777 저장 실패: '+error.message);return false;}
+  };
+  // Retain the native pre-scene checkpoint, but write only after the automatic
+  // tier and the verified destination have committed. Manual saves are unchanged.
+  if(window.__STORYWORLD_REAL_MODE_R376__?.defer777Save?.(id,l,checkpoint))return false;
+  return checkpoint();
+ };
  const restoreBase=restoreSave;restoreSave=async function(raw){const cheat=raw?.cheat777?.active===true,previous={enabled,normalReturn,switching};
   if(cheat&&raw.cheat777.version!==1)throw Error('지원하지 않는 777 저장 버전');
   if(cheat&&!enabled)normalReturn=window.__STORYWORLD_CHEAT_CHECKPOINT_R75__?.normalReturn()||(started&&player?serializeSave():raw.cheat777.normalReturn||null);
@@ -11758,6 +11770,17 @@ window.__STORYWORLD_GENERATED_ASSETS_R62__={"assets/auras-r62/ego-halo.webp":"1f
  enterRegion=async function(id,from=null,options={}){
   const r=regionById[id],l=options.layer||layer;if(!r)return false;
   const cheatTravelR72=(options.travel777R72===true||options.r72Portal==='next'&&window.__STORYWORLD_ROUTES_R72__?.permit(id,'next',l)===true)&&window.__STORYWORLD_CHEAT777__?.active()===true&&coopMode()!=='guest'&&canTravel()&&!storyScene;const previousR72=options.r72Portal==='previous'&&window.__STORYWORLD_ROUTES_R72__?.permit(id,'previous',l)===true;
+  const pending=options.r376Auto777&&window.__STORYWORLD_REAL_MODE_R376__?.pending777?.(id,l,options.r376Auto777);
+  if(pending){
+   if(!cheatTravelR72||coopMode()!=='off'||options.restore||options.fastTravelR63&&!pending.manual)return false;
+   const tier=validTier(pending.tier);
+   const result=await enterBase.call(this,id,from,{...options,layer:l,difficultyR63:tier});
+   if(result===true&&id===zone&&room?.id===id&&room.layer===l&&!loading)pending.prepare(room,()=>{
+    applyRoom(room,tier);
+    setMapMode(id,l,tier);
+   });
+   return result;
+  }
   if(cheatTravelR72&&id!==zone&&r.records?.length&&!r.safe&&!options.difficultyR63&&!options.fastTravelR63)return picker.call(this,id,from,options);
   if(!cheatTravelR72&&!previousR72&&!options.restore&&!options.fastTravelR63&&id!==zone&&r.records?.length&&!r.safe){
    if(nextStory(id,l)){if(coopMode()==='guest'){toast('다음 지역과 난이도는 방장만 정할 수 있습니다.',2);return false;}const guidedNormal=window.__STORYWORLD_GUIDE_R77__?.takeNextNormal(id,l,zone);if(!guidedNormal)return picker.call(this,id,from,options);setMapMode(id,l,guidedNormal);return enterBase.call(this,id,from,{...options,layer:l,difficultyR63:guidedNormal});}
@@ -12349,10 +12372,12 @@ function r71ConfirmDifficulty(){
  if(!r71Difficulty.open||r71Difficulty.confirmed||coopMode()==='guest')return false;
  const id=r71Difficulty.mapId,l=r71Difficulty.layer,tier=validTier(r71Difficulty.selected),from=r71Difficulty.from,options=r71Difficulty.options||{},context=r71Difficulty.context;
  r71Difficulty.open=false;r71Difficulty.confirmed=tier;r71Difficulty.cancelled=false;r71Difficulty.transitions++;
- setMapMode(id,l,tier);if(world?.[roomKey(id,l)])world[roomKey(id,l)][COOP_KEY]=tier;
+ // Only a 777 route with an existing cinematic overlay needs deferred re-selection.
+ const manual777=window.__STORYWORLD_REAL_MODE_R376__?.manual777?.(id,l,options)===true;
+ if(!manual777){setMapMode(id,l,tier);if(world?.[roomKey(id,l)])world[roomKey(id,l)][COOP_KEY]=tier;}
  closePanel(true);r71Note('difficulty-confirm',{mapId:id,layer:l,tier,reward:TIERS[tier].reward,transition:r71Difficulty.transitions});
  if(id===zone&&l===layer){if(room)applyRoom(room,tier);saveGame(false);updateHUD();toast(r71DifficultyName(tier)+' 난이도를 적용했습니다. 첫 클리어 보상 +'+TIERS[tier].reward+'점',2.5);return true;}
- const entered=enterRegion.call(context,id,from,{...options,layer:l,difficultyR63:tier,fastTravelR63:true});
+ const entered=enterRegion.call(context,id,from,{...options,layer:l,difficultyR63:tier,fastTravelR63:true,...(manual777?{r376Manual777:true}:{})});
  if(entered?.catch)entered.catch(error=>{r71Note('difficulty-transition-error',{mapId:id,error:String(error?.message||error)});toast(error?.message||String(error),4);});
  return entered;
 }
