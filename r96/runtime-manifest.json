@@ -77744,8 +77744,8 @@
     },
     {
       "path": "hero-defense-r720.js",
-      "bytes": 73965,
-      "sha256": "f3a63bf40ac7e3dd12ec36ecf1c438629c2df109ab4ad0d66e2b474def816431"
+      "bytes": 77192,
+      "sha256": "033b20a3a606aae4fa15e6f1099bdbd1b296922015f82ba16b8f93ff79a3262c"
     },
     {
       "path": "hero-dots-fx-r1041.js",
@@ -78079,8 +78079,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6593097,
-      "sha256": "ce45c71d248fb6fde39b6d1535e17a18db93b20102f1934d8ddf4e35f1dcad2a"
+      "bytes": 6593159,
+      "sha256": "38e4ba25a9191a9d719ceca23f6230ac8f80b85aa7e0d0a9a88e5a17300de5df"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -79694,8 +79694,8 @@
     },
     {
       "path": "survival-r600.js",
-      "bytes": 104268,
-      "sha256": "a92c78afc008e353b9b8d9a36a60dcb44d764df376bd3840c7a1a32328187020"
+      "bytes": 104349,
+      "sha256": "c8fd813edb568dc8545da4002511e31e77d5f5c5432fb426568d72cee7223163"
     },
     {
       "path": "survival-samong-r1006.js",
@@ -79703,9 +79703,14 @@
       "sha256": "7086bc5ad134d35418120f1e9be316437ac2a0a71d367dd2667320baf086b08a"
     },
     {
+      "path": "survival-tower-progression-r1477.js",
+      "bytes": 5594,
+      "sha256": "82bab83439dfe91e348fd5b78d3103d1bd0bea1577d4b5bfa8d6ffae3bf3bff2"
+    },
+    {
       "path": "survival-wings-r1430.js",
-      "bytes": 43843,
-      "sha256": "e7d35584bd147df421aee03a080bb4d2524a43fb0207cb1ec3185f6d466dc49b"
+      "bytes": 43920,
+      "sha256": "aa7ce2eca60b922fd22c61d74319d1254a4832ecb871cef7daed18dd6fdeddf3"
     },
     {
       "path": "swamp-hands-r474.js",
@@ -79799,8 +79804,8 @@
     },
     {
       "path": "tower-3d-r1431.js",
-      "bytes": 154943,
-      "sha256": "faf06256b4ab8dbaa79dd67c81c45f59260a404f227f9f05377f0a971a919a5c"
+      "bytes": 159004,
+      "sha256": "da8efac30749f485f85541ddc0d6164a29d485ee1e4627e2fff7fb190950dc74"
     },
     {
       "path": "trail-r482.js",
@@ -80073,14 +80078,14 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 16014,
-  "totalBytes": 2263819229,
-  "webHTMLSha256": "592c8f250fd086466ece05670bcb73d6a63bb6057ff2066325429b9d45a667a4",
+  "fileCount": 16015,
+  "totalBytes": 2263832331,
+  "webHTMLSha256": "38e4ba25a9191a9d719ceca23f6230ac8f80b85aa7e0d0a9a88e5a17300de5df",
   "largest": [
     {
       "path": "index.html",
-      "bytes": 6586029,
-      "sha256": "4716310f014818eab25f22e41e1848af0d9e739bf184bd91213819c3cceff2a2"
+      "bytes": 6593159,
+      "sha256": "38e4ba25a9191a9d719ceca23f6230ac8f80b85aa7e0d0a9a88e5a17300de5df"
     },
     {
       "path": "assets/r308/bgm/pathetique-1.ogg",
