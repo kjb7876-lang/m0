@@ -1082,6 +1082,10 @@ jobs:
         run: node r96/qa/r1452/r1452-cpu-check.cjs
       - name: R1452 batch-1 Dots dedicated 2D art by mob name (black pillar spellcaster, glass wraith, clockwork scavenger, samong bomb-memory hound) CPU check
         run: node r96/qa/r1452/r1452-art-check.cjs
+      - name: R1480 Dots side-idle sheets for time gatekeepers 18/20, signal devourer, signal slime (PIL)
+        run: python3 r96/qa/r1480/r1480-idle-check.py
+      - name: R1480 new 2D table entries (reborn shield-mate B40, mech void wraith B92) in own data file (PIL)
+        run: python3 r96/qa/r1480/r1480-new-entries-check.py
       - name: R1464 samong bosses use their own 2D art and own story skill (no borrowed donor art/skill; 상대 초인 vibro blade + power-conduit finisher) CPU check
         run: node r96/qa/r1464/r1464-cpu-check.cjs
       - name: R1464 black-loop boss body fix check (attack spin/inner light, rim light, death 6 cells; PIL)
