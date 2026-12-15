@@ -1,0 +1,5 @@
+R1480 idle check: FAIL 14
+  ✗ kair-guardian-20@kair07: idle_side 없음
+  ✗ kair-guardian-18@kair06: idle_side 없음
+  ✗ h101-s2@hando01: idle_side 없음
+  ✗ c101-e3@cult01: idle_side 없음
