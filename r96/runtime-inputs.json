@@ -13286,6 +13286,7 @@
     "assets/r1431/SW-TOWER01_atlas_B.png",
     "assets/r1431/SW-TOWER01_atlas_C.png",
     "survival-wings-r1430.js",
+    "survival-tower-progression-r1477.js",
     "assets/r1430/portal-gold.webp",
     "mob-sway-r1439.js",
     "hp-band-damage-r1440.js",
@@ -16299,5 +16300,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "7e1946023f479afd0c1bbfb0ad0696539ad779a521f2846dd1a9c1903e2cf9a2"
+  "runtimeManifestSHA256": "084990bdd8e1412550ca5511d55e513a81027454532af500d1193c1f6a033144"
 }

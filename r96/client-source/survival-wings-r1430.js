@@ -133,7 +133,7 @@ function entered(kind,r){const x=ensureRun();if(!x||!r)return;const b=B(),S=x.S,
  if(x.back){const bk=x.back;x.back=null;stats.returns++;
   if(bk.sim){S.core.hp=clamp(fin(bk.sim.core,S.core.hp),1,b.coreStats().max);x.w=waveClean(bk.sim.w);const n=returnMobs(bk.sim.mobs,b.cap()),c=r.survivalR600.centre;
    for(let k=0;k<n;k++){const a=Math.random()*Math.PI*2,d=7+Math.random()*4;waveMob({x:clamp(c.x+Math.cos(a)*d,A.x0+.8,A.x1-.8),y:clamp(c.y+Math.sin(a)*d,A.y0+.8,A.y1-.8)},false);}}
-  if(bk.won){give(C.BOSS_REWARD);say('보스 처치 · 정화 결정 +'+C.BOSS_REWARD+' · 동 구역 '+x.idx+' / '+EAST.length,3.4);}
+  if(bk.won){give(C.BOSS_REWARD);window.__STORYWORLD_SURVIVAL_TOWER_PROGRESSION_R1477__?.eastClear(S,x.idx-1);say('보스 처치 · 정화 결정 +'+C.BOSS_REWARD+' · 동 구역 '+x.idx+' / '+EAST.length,3.4);}
   else if(bk.lost)say('일기토에서 쓰러져 본진으로 돌아왔습니다 · 문이 열려 있는 동안 다시 도전할 수 있습니다',3.6);
   else if(bk.left)say('본진으로 돌아왔습니다 · 보스는 남은 체력 그대로 기다립니다',3.2);}
  x.wasOpen=portalNow().open;}

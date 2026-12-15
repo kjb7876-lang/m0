@@ -784,7 +784,7 @@ function spawnBoss(){const info=stage.towerInfoR1431,src=info.src,def=G(()=>regi
  if(!info.entry.mid){stage.engaged=true;e.phaseStage='active';e.phaseAge=0;e.rest=1.2;e.cd=1.5;}
  stage.enemies.push(e);S.boss=e;return e;}
 async function go(floor){const list=roster();if(!list.length||!S)return false;const N=list.length;floor=Math.max(1,Math.floor(+floor)||1);const entry=list[bossIndexOf(floor,N)],id=entry.zone,def=G(()=>regionById[id],null);if(!def)return false;
- await probeAssets(assetsOf(roomOf(floor)));const prev=stage,prevFloor=S.floor,prevCycle=S.cycle;S.floor=floor;S.cycle=cycleOf(floor,N);S.phase='loading';S.boss=null;S.big=false;S.bigDone=false;BIG.top=BIG.bar=BIG.top1=null;BIG.shift=0;BIG.n=0;BIG.next=0;
+ await probeAssets(assetsOf(roomOf(floor)));const prev=stage,prevFloor=S.floor,prevCycle=S.cycle,prevPhase=S.phase,prevBoss=S.boss;S.floor=floor;S.cycle=cycleOf(floor,N);S.phase='loading';S.boss=null;S.big=false;S.bigDone=false;BIG.top=BIG.bar=BIG.top1=null;BIG.shift=0;BIG.n=0;BIG.next=0;
  queueRelease();stage=buildStage(entry,floor);if(S.lost||force2d||lowTier())stage.tower2dR1431=true;
  const old=def.paths;def.paths=[...new Set([...(old||[]),...srcPaths(stage.towerInfoR1431.src)])];
  const vis=G(()=>visited,null),vkey=G(()=>layerKey(id,'STORY'),null),hadVisit=!!(vis&&vkey!=null&&vis.has(vkey));
@@ -792,10 +792,10 @@ async function go(floor){const list=roster();if(!list.length||!S)return false;co
  const t=stage.exploration.towerR1431;entering++;let ok=false;
  try{ok=await enterRegion(id,null,{layer:'STORY',restore:true,noStory:true,position:{x:stage.exploration.entry.x,y:stage.exploration.entry.y}});}catch(e){fail(e);}
  finally{entering--;def.paths=old;if(lift)try{window.__STORYWORLD_COOP_SIM_R62__=CO;}catch(e){fail(e);}if(!hadVisit&&vis&&vkey!=null)try{vis.delete(vkey);}catch(_){}}
- if(!ok||G(()=>room,null)!==stage){stage=prev&&G(()=>room,null)===prev?prev:null;S.floor=prevFloor;S.cycle=prevCycle;S.phase=stage?'fight':'idle';return false;}
+ if(!ok||G(()=>room,null)!==stage){stage=prev&&G(()=>room,null)===prev?prev:null;S.floor=prevFloor;S.cycle=prevCycle;S.phase=stage?(wingProgress?prevPhase:'fight'):'idle';if(wingProgress&&stage)S.boss=prevBoss;return false;}
  try{guide=false;}catch(_){}
  const boss=spawnBoss();S.phase=boss?'fight':'cleared';S.floorAt=now();stats.floors++;evalMode();transition();
- if(!boss)openDoor();
+ if(!boss){if(wingProgress)notice('보스를 준비하지 못했습니다. 본진으로 돌아가 다시 시도하세요.');else openDoor();}
  try{toast('무한의 탑 · '+floor+'층'+(S.cycle?' · '+(S.cycle+1)+'주기':'')+' · '+entry.name,3.2);}catch(_){}
  if(R.group&&assetState&&assetState.glb&&R.source==='placeholder'&&R.r)loadGlb(R.r);
  return true;}
@@ -824,16 +824,45 @@ function bigTick(){if(!S||S.phase!=='fight'||S.big&&S.bigDone||!S.big&&BIG.n>=BI
   const T=r.T,cr=r.renderer.domElement.getBoundingClientRect(),v=new T.Vector3(),sy=(x,z)=>{v.set(x,0,z).project(r.camera);return cr.top+(1-v.y)/2*cr.height;},ppm=sy(b.x+Math.SQRT1_2,b.y+Math.SQRT1_2)-sy(b.x,b.y);if(!(ppm>1))return;
   const d=Math.min(BIG_SHIFT_MAX,need/ppm)*Math.SQRT1_2;b.x+=d;b.y+=d;b.homeX=b.x;b.homeY=b.y;BIG.shift=+(d*Math.SQRT2).toFixed(2);stats.bigShift=(stats.bigShift||0)+1;}catch(e){fail(e);}}
 function step(){if(!S||!S.active)return;evalMode();queueRelease();pumpRelease(false);if(!here()||G(()=>loading,false))return;stripProps();bigTick();
- const b=S.boss;if(S.phase==='fight'&&b&&(b.deadRecorded||!(b.hp>0))){S.phase='cleared';S.clearAt=now();stats.clears++;stage.cleared=false;openDoor();try{toast('봉인문이 열렸습니다 · 북쪽 문으로 들어가면 '+(S.floor+1)+'층',3.4);}catch(_){}}
- if(S.phase==='cleared'&&!busy&&now()-(S.clearAt||0)>.6&&doorTrigger(stage.exploration,G(()=>player.x,NaN),G(()=>player.y,NaN)))advance();}
+ const b=S.boss;if(S.phase==='fight'&&b&&(b.deadRecorded||!(b.hp>0))){S.phase='cleared';S.clearAt=now();stats.clears++;stage.cleared=false;
+  if(wingProgress)course()?.clear(wingProgress,stage,b);
+  const access=wingProgress?course()?.check(wingProgress,S.floor+1):null;
+  if(!access||access.ok)openDoor();
+  try{toast(access&&!access.ok?(S.floor+1)+'층: 생존 Lv.'+access.level+' 필요 · 본진에서 레벨을 올리세요.':'봉인문이 열렸습니다 · 북쪽 문으로 들어가면 '+(S.floor+1)+'층',3.4);}catch(_){}}
+ if(S.phase==='cleared'&&(!wingProgress||S.doorOpen)&&!busy&&now()-(S.clearAt||0)>.6&&doorTrigger(stage.exploration,G(()=>player.x,NaN),G(()=>player.y,NaN)))advance();}
 function cleanupVisual(){try{clearFx();sfxClear(true);const r=R.r||host();dropRoom();if(r)restoreNative(r);const h=host();if(h&&h!==r)restoreNative(h);}catch(e){fail(e);}}
-function deactivate(){wingApi=null;if(S)S.active=false;unzoom();queueRelease();cleanupVisual();stage=null;const d=document.getElementById('towerNoticeR1431');if(d)try{d.remove();}catch(_){}}
-async function enter(opt){if(busy||entering)return false;if(!install())return false;if(!G(()=>started,false)||G(()=>loading,false))return false;busy=true;
+function deactivate(){if(wingProgress)course()?.abandon(wingProgress);courseControls(false);wingProgress=null;wingApi=null;if(S)S.active=false;unzoom();queueRelease();cleanupVisual();stage=null;const d=document.getElementById('towerNoticeR1431');if(d)try{d.remove();}catch(_){}}
+async function enter(opt){if(busy||entering||(wingProgress&&(opt?.r1477Route!==wingProgress||S?.active)))return false;if(!install())return false;if(!G(()=>started,false)||G(()=>loading,false))return false;busy=true;
  try{const floor=Math.max(1,Math.floor(+(opt&&opt.floor))||1);if(!roster().length)return false;
   if(!S||!S.active){S={active:true,floor:0,cycle:0,phase:'idle',boss:null,doorOpen:false,lost:false,seenThree:!!host(),origin:{zone:G(()=>zone,null),layer:G(()=>layer,'STORY'),x:G(()=>player.x,15),y:G(()=>player.y,19),guide:G(()=>guide,false)},best:0};stats.enters++;}
   S.doorOpen=false;const ok=await go(floor);if(!ok&&!stage){S.active=false;S=null;}return ok;}catch(e){fail(e);return false;}finally{busy=false;}}
-async function advance(){if(busy||entering||!S||!S.active)return false;busy=true;try{S.best=Math.max(S.best,S.phase==='cleared'?S.floor:S.floor-1);S.doorOpen=false;return await go(S.floor+1);}catch(e){fail(e);return false;}finally{busy=false;}}
-async function exit(){if(busy||entering||!S)return false;busy=true;const o=S.origin,api=wingApi;try{deactivate();stats.exits++;const def=o&&G(()=>regionById[o.zone],null);S=null;
+async function advance(){if(busy||entering||!S||!S.active)return false;
+ if(wingProgress&&(S.phase!=='cleared'||!S.doorOpen||!course()?.check(wingProgress,S.floor+1)?.ok))return false;
+ const door=S.doorOpen;busy=true;try{S.best=Math.max(S.best,S.phase==='cleared'?S.floor:S.floor-1);S.doorOpen=false;const ok=await go(S.floor+1);if(!ok&&wingProgress&&here())S.doorOpen=door;return ok;}catch(e){fail(e);return false;}finally{busy=false;}}
+async function exit(){if(busy||entering||!S)return false;busy=true;const o=S.origin,api=wingApi;try{
+  if(wingProgress){
+   const old=stage,token=wingProgress,policy=course();
+   if(!policy?.active(token)){deactivate();S=null;return false;}
+   const owner=G(()=>player,null),oldCam=G(()=>cam,null);
+   const fields=['x','y','hp','direction','guard','parry','ego','samong','invincible','invReason','finalAwakening'];
+   const pose=owner&&fields.map(k=>[k,Object.prototype.hasOwnProperty.call(owner,k),owner[k]]);
+   let ok=false;wingReturn={token,id:token.origin};
+   try{ok=(await api?.resume?.())===true;}catch(e){fail(e);}finally{wingReturn=null;}
+   if(ok&&policy?.returned(token,old)){deactivate();S=null;stats.exits++;pumpRelease(true);return true;}
+   // A later wrapper may fail after swapping to the native return room. Roll
+   // back only that unconfirmed room and the same actor, not an unrelated move.
+   const cur=G(()=>room,null);
+   if(policy?.active(token)&&cur!==old&&cur?.id===token.origin&&cur.survivalR600&&owner&&G(()=>player,null)===owner){
+    try{room=old;zone=old.id;layer=old.layer;if(oldCam)cam=oldCam;
+     for(const [k,had,value] of pose){if(had)owner[k]=value;else delete owner[k];}
+    }catch(e){fail(e);}
+   }
+   // While a Survival attempt is owned, do not fall through to a Story map.
+   if(!policy?.active(token)){deactivate();S=null;}
+   else try{toast('본진으로 돌아가지 못했습니다. 잠시 뒤 귀환을 다시 시도하세요.',3.4);}catch(_){}
+   return false;
+  }
+  deactivate();stats.exits++;const def=o&&G(()=>regionById[o.zone],null);S=null;
   /* 무한생존 북쪽 포탈(R1430)로 들어왔으면 그쪽이 되돌린다. 되돌리지 못하면(방이 그대로) 들어오기 전 자리로 */
   if(api&&typeof api.resume==='function'){const old=G(()=>room,null);let moved=false;try{await api.resume();moved=G(()=>room,null)!==old;}catch(e){fail(e);}if(moved){pumpRelease(true);return true;}}
   if(!def)return true;
@@ -841,9 +870,9 @@ async function exit(){if(busy||entering||!S)return false;busy=true;const o=S.ori
 
 // ───────── 엔진 연결(무한생존 R600 과 같은 자리들 — 그 파일은 건드리지 않는다) ─────────
 function install(){if(installed)return true;if(typeof makeRoom!=='function'||typeof enterRegion!=='function'||typeof getRoom!=='function'||typeof tick!=='function')return false;installed=true;makeNative=makeRoom;
- const EX=window.__STORYWORLD_EXPLORATION__;if(EX&&typeof EX.layout==='function'){const own={};for(const k of Object.keys(EX))own[k]=EX[k];own.layout=function(id,...a){if(stage&&S&&S.active&&id===stage.id&&G(()=>layer,'')==='STORY'&&(entering||G(()=>room,null)===stage))return stage.exploration;return EX.layout.call(EX,id,...a);};own.towerR1431=true;try{window.__STORYWORLD_EXPLORATION__=Object.freeze(own);}catch(e){fail(e);}}
- const getBase=getRoom;getRoom=function(id=zone,l=layer){if(stage&&S&&S.active&&id===stage.id&&l==='STORY'&&(entering||G(()=>room,null)===stage))return stage;return getBase.apply(this,arguments);};
- const enterBase=enterRegion;enterRegion=async function(...a){if(!entering&&S&&S.active){/* 메뉴 등 다른 길로 탑을 떠남: 탑 그림을 치우고 그대로 보낸다 */deactivate();S=null;}return enterBase.apply(this,a);};
+ const EX=window.__STORYWORLD_EXPLORATION__;if(EX&&typeof EX.layout==='function'){const own={};for(const k of Object.keys(EX))own[k]=EX[k];own.layout=function(id,...a){if(stage&&S&&S.active&&id===stage.id&&!returningWing(id,G(()=>layer,''))&&G(()=>layer,'')==='STORY'&&(entering||G(()=>room,null)===stage))return stage.exploration;return EX.layout.call(EX,id,...a);};own.towerR1431=true;try{window.__STORYWORLD_EXPLORATION__=Object.freeze(own);}catch(e){fail(e);}}
+ const getBase=getRoom;getRoom=function(id=zone,l=layer){if(stage&&S&&S.active&&id===stage.id&&!returningWing(id,l)&&l==='STORY'&&(entering||G(()=>room,null)===stage))return stage;return getBase.apply(this,arguments);};
+ const enterBase=enterRegion;enterRegion=async function(...a){if(!entering&&S&&S.active&&!(returningWing(a[0],a[2]?.layer)&&a[2]?.restore===true&&a[2]?.noStory===true)){/* 메뉴 등 다른 길로 탑을 떠남: 탑 그림을 치우고 그대로 보낸다 */deactivate();S=null;}return enterBase.apply(this,a);};
  if(typeof cameraTick==='function'){const base=cameraTick;cameraTick=function(...a){unzoom();const r=base.apply(this,a);try{if(here()&&typeof zoom==='number'&&fin(zoom)&&zoom>0){Z.raw=zoom;const big=!!(S&&S.big);Z.f=big?1:TOWER_ZOOM;zoom=Z.set=zoomIn(zoom,true,big);}}catch(e){fail(e);}return r;};}
  const tickBase=tick;tick=function(dt){const r=tickBase.apply(this,arguments);try{step();}catch(e){fail(e);}return r;};
  if(typeof gainXP==='function'){const base=gainXP;gainXP=function(...a){if(here()&&inKill)return;return base.apply(this,a);};}
@@ -872,7 +901,35 @@ try{const m=/[?&]tower=(\d+)\b/.exec(location.search||'');if(m){const f=Math.max
 // 해금: 결말을 본 기록(R950 결전 기록이 하나라도 있음) 또는 시험용 표시(localStorage storyworld.r1431.tower.unlock='1'·주소 ?tower=N).
 function unlocked(){try{if(/[?&]tower=\d+/.test(location.search||''))return true;}catch(_){}
  try{if(localStorage.getItem(WING_KEY)==='1')return true;const o=JSON.parse(localStorage.getItem(FINALE_REC)||'null');return !!(o&&typeof o==='object'&&Object.keys(o).length);}catch(_){return false;}}
-let wingReg=false,wingApi=null;
+let wingReg=false,wingApi=null,wingProgress=null,wingReturn=null;
+const course=()=>window.__STORYWORLD_SURVIVAL_TOWER_PROGRESSION_R1477__;
+const returningWing=(id,l)=>!!(wingReturn&&wingReturn.token===wingProgress&&wingReturn.id===id&&l==='STORY');
+function courseControls(on){
+ try{
+  let el=document.getElementById('r1477Return');if(!on){el?.remove();return;}
+  if(el)return;el=document.createElement('button');el.type='button';el.id='r1477Return';el.textContent='무한생존 본진으로 귀환';
+  Object.assign(el.style,{position:'fixed',left:'max(12px, env(safe-area-inset-left))',bottom:'max(72px, env(safe-area-inset-bottom))',zIndex:'8800',minHeight:'44px'});
+  el.onclick=async()=>{if(el.disabled)return;el.disabled=true;try{await exit();}finally{el.disabled=false;}};
+  document.body.appendChild(el);
+ }catch(e){fail(e);}
+}
+function northReady(){const r=course();return r?.enabled()?r.northReady():unlocked();}
+async function courseWingEnter(api){
+ const r=course();if(!r?.enabled())return wingEnter(api);
+ if(S?.active||wingProgress)return false;
+ const token=r.begin();if(!token)return false;
+ wingProgress=token;
+ let sus=false,ok=false;
+ try{if(typeof api?.suspend==='function'){await api.suspend();sus=true;}
+  ok=await enter({floor:token.floor,r1477Route:token});
+ }catch(e){fail(e);}
+ if(ok&&r.active(token)){wingApi=api||null;courseControls(true);return true;}
+ if(S?.active&&here()){wingApi=api||null;return exit();}
+ if(sus&&r.active(token))try{await api?.resume?.();}catch(e){fail(e);}
+ r.abandon(token);if(wingProgress===token)wingProgress=null;
+ try{toast('무한의 탑으로 들어가지 못했습니다.',3.4);}catch(_){}
+ return false;
+}
 // Only the exact staged floor being entered may ride through R600's save-protective exit gate.
 function ownsWingTransition(id,options){
  const x=options||{};
@@ -886,7 +943,7 @@ async function wingEnter(api){let sus=false;try{if(api&&typeof api.suspend==='fu
   try{toast('무한의 탑 1층으로 넘어가지 못했습니다. 잠시 뒤 북쪽 포탈에 다시 들어가세요.',3.4);}catch(e){fail(e);}
  }return ok;}
 function tryWing(){if(wingReg)return true;const W=window.__STORYWORLD_SURVIVAL_WINGS_R1430__;if(!W||typeof W.registerWing!=='function')return false;
- try{wingReg=W.registerWing('N',{title:'무한의 탑',ready:unlocked,enter:wingEnter})!==false;}catch(e){fail(e);wingReg=false;}return wingReg;}
+ try{wingReg=W.registerWing('N',{title:'무한의 탑',ready:northReady,enter:courseWingEnter})!==false;}catch(e){fail(e);wingReg=false;}return wingReg;}
 try{if(!tryWing()){let tries=0;const iv=setInterval(()=>{try{if(tryWing()||++tries>900){if(typeof clearInterval==='function')clearInterval(iv);}}catch(e){fail(e);}},1000);}}catch(e){fail(e);}
 
 // ───────── 검사용 ─────────

@@ -382,7 +382,7 @@ function credit(v){stats.gems++;const r=levelUps(S.xp,S.lv,v*diffOf(S.diff).xp);
 
 // ── 3택 강화 ──
 function pool(){const out=[];try{for(const u of UPGRADES){if(u.dream)continue;const k=typeof upgradeKey==='function'?upgradeKey(u):u.id;out.push({id:'u:'+u.id,key:k,name:u.name,text:u.text,max:u.max,level:+(player.upgrades?.[k]||0),kind:'hero'});}}catch(e){fail(e);}
- for(const u of CORE_UPS)out.push({id:'c:'+u.id,key:u.id,name:u.name,text:u.text,max:u.max,level:+(S.core.lv[u.id]||0),kind:'core'});return mpHost()?G(()=>MP().pure.heroCards(out,true),out):out;}
+ for(const u of CORE_UPS)out.push({id:'c:'+u.id,key:u.id,name:u.name,text:u.text,max:u.max,level:+(S.core.lv[u.id]||0),kind:'core'});return mpHost()?G(()=>MP().pure.heroCards(out,true),out):G(()=>window.__STORYWORLD_SURVIVAL_TOWER_PROGRESSION_R1477__?.filterOffers(out),out);}
 function apply(o){try{if(o.kind==='mend'){player.hp=Math.min(maxHP(),player.hp+maxHP()*.4);S.core.hp=Math.min(CS().max,S.core.hp+CS().max*.4);return;}
  if(o.kind==='core'){const before=CS().max;S.core.lv[o.key]=(S.core.lv[o.key]||0)+1;const after=CS().max;if(after>before)S.core.hp+=after-before;return;}
  player.upgrades=player.upgrades||{};player.upgrades[o.key]=(+player.upgrades[o.key]||0)+1;if(/vital$/.test(o.key))player.hp=Math.min(maxHP(),player.hp+(window.__STORYWORLD_HEALTH_R71__?.scaleLegacyHeal?.(35,player)??35));
