@@ -1,0 +1,4 @@
+R1480 new-entries check: FAIL 3
+  ✗ R1395 표 항목 210 ≠ 212
+  ✗ dist04-c1@dist04: 표 항목 없음
+  ✗ u204-e2@u204: 표 항목 없음

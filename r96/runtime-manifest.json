@@ -34213,6 +34213,36 @@
       "sha256": "7165b538905010d0cc3642ee377b42a46dadbb036447afe9656c4eb8a52265ed"
     },
     {
+      "path": "assets/r1480/b40-reborn-shieldmate/atk_down4.webp",
+      "bytes": 82112,
+      "sha256": "0a139b494f954b3fcba11faafc82a6ffdc42be40a9c0c115572bbd979beb66a1"
+    },
+    {
+      "path": "assets/r1480/b40-reborn-shieldmate/atk_side4.webp",
+      "bytes": 124218,
+      "sha256": "cad62a40b7d4fda2fe0b5e9452bee2e2a16c0ccb37fdf7c1e4d3d4e004d692ce"
+    },
+    {
+      "path": "assets/r1480/b40-reborn-shieldmate/atk_up4.webp",
+      "bytes": 68486,
+      "sha256": "2079b3a69e94973580c1d6a04fb31b17ecb595d486985b5f751e113190505775"
+    },
+    {
+      "path": "assets/r1480/b40-reborn-shieldmate/walk_down4.webp",
+      "bytes": 83096,
+      "sha256": "3ceb4a56b0fe317148fb48dad15332dfad9e52f6b76fea1e6320498c14a70cbc"
+    },
+    {
+      "path": "assets/r1480/b40-reborn-shieldmate/walk_side6.webp",
+      "bytes": 124844,
+      "sha256": "cc9191c57b7d798e9b9dadf24db176620307b62a813d189069686fd5476b8ce8"
+    },
+    {
+      "path": "assets/r1480/b40-reborn-shieldmate/walk_up4.webp",
+      "bytes": 80500,
+      "sha256": "9bb7e614482adf16b4f487f35805a5eb98ed7024ad10307089765f67ed0b280e"
+    },
+    {
       "path": "assets/r151/death/gunner/death-e.webp",
       "bytes": 28338,
       "sha256": "71ab8118c52c8d03893ec7cead5e64e922ad034062d81ba612e63c2c92c0b554"
@@ -78534,8 +78564,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6593159,
-      "sha256": "38e4ba25a9191a9d719ceca23f6230ac8f80b85aa7e0d0a9a88e5a17300de5df"
+      "bytes": 6593206,
+      "sha256": "c7dfd619c666fc2ca930dadda82ecfe046a119f1f369cc7fd138154c23f185cf"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -78781,6 +78811,11 @@
       "path": "mob-2d-r1454-data.js",
       "bytes": 1849,
       "sha256": "30649d609f6be5c7d8d071113969968d4660890182ee8e42d1a3edf12df851f6"
+    },
+    {
+      "path": "mob-2d-r1480-data.js",
+      "bytes": 1483,
+      "sha256": "3ed2d33f0dfb989ec6731b43ffbe80fc07f5d632c5efaa8f18c1d70f37a938bb"
     },
     {
       "path": "mob-3d-death-r1336.js",
@@ -80533,9 +80568,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 16106,
-  "totalBytes": 2284661614,
-  "webHTMLSha256": "38e4ba25a9191a9d719ceca23f6230ac8f80b85aa7e0d0a9a88e5a17300de5df",
+  "fileCount": 16113,
+  "totalBytes": 2285226400,
+  "webHTMLSha256": "c7dfd619c666fc2ca930dadda82ecfe046a119f1f369cc7fd138154c23f185cf",
   "largest": [
     {
       "path": "index.html",
