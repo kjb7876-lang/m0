@@ -29388,6 +29388,11 @@
       "sha256": "95f44260be191b49c26432d7da1f1c0157f6955bb0b1305a19566b578619a77b"
     },
     {
+      "path": "assets/r1450/kair03-timecore-order-wave-3.glb",
+      "bytes": 1613628,
+      "sha256": "4199948cb281c113d2f558b97c48ff6ca510b5b0e16f1cddb6edd90a3920abb1"
+    },
+    {
       "path": "assets/r1450/kair03-timecore-order-wave-5.glb",
       "bytes": 1370360,
       "sha256": "51ae6dbd7b4083d591d66b07cb7da281eae0f64e3919181dd7be50cddd255b2b"
@@ -29603,9 +29608,19 @@
       "sha256": "9e161618af0347beee2aedc720790c8f9a7cd49ff9e4473229dfed897fd2ad16"
     },
     {
+      "path": "assets/r1450/l304-rose-dew-slime.glb",
+      "bytes": 1850444,
+      "sha256": "20b5437e399209d8355edb4f6829920c23b92190f390214676080cf9f8ab7138"
+    },
+    {
       "path": "assets/r1450/l305-flute-goblin.glb",
       "bytes": 1573196,
       "sha256": "36c3ceb575326369364ca1719beb3dc75bb4de921aa6b980d46dba0c1e742fc9"
+    },
+    {
+      "path": "assets/r1450/l305-forest-goblin.glb",
+      "bytes": 1695876,
+      "sha256": "fe398d0234ad4bfabfb37ccdc3111b6473732d943bee784c7108e1bac5629e8c"
     },
     {
       "path": "assets/r1450/u201-trench-resonance-knight.glb",
@@ -78334,8 +78349,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 52933,
-      "sha256": "7831b155a5d765afa54fac23570e510b7becc8e9df83a169f98dcc57978a3e04"
+      "bytes": 53475,
+      "sha256": "d1be5a5a4640c7dc0eed42e086ecc498964902d37c453823de5ec46454b4cc12"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -78644,8 +78659,8 @@
     },
     {
       "path": "mob3d-master-r1396.js",
-      "bytes": 10514,
-      "sha256": "2f1547dc61d055db7cf4206d2377de80af12d6ec127dc9435ef41983bafd1ccc"
+      "bytes": 10590,
+      "sha256": "173dc0800654e26cdd9e8fda0b1e8e4fc6b4b3b3e20f2371dcc1a27dbe93a648"
     },
     {
       "path": "mobile-bonus-r286.js",
@@ -80078,8 +80093,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 16015,
-  "totalBytes": 2263832331,
+  "fileCount": 16018,
+  "totalBytes": 2268992897,
   "webHTMLSha256": "38e4ba25a9191a9d719ceca23f6230ac8f80b85aa7e0d0a9a88e5a17300de5df",
   "largest": [
     {
