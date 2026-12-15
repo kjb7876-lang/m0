@@ -17,7 +17,7 @@
 //  끄기: localStorage['storyworld.r1320.polish3d']='off' — 덧빛 0·밝은 껍질 숨김(①의 버그 고침은 남는다). 점검: window.__STORYWORLD_HERO_POLISH_R1320__.inspect()
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_HERO_POLISH_R1320__)return;
-const REV='R1362-hero-polish-2',KEY='storyworld.r1320.polish3d',NAME=/^r1305-([a-z]+)-3d-shared$/,LAYER=2;
+const REV='R1362-hero-polish-3-sw0030',KEY='storyworld.r1320.polish3d',NAME=/^r1305-([a-z]+)-3d-shared$/,LAYER=2;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,Number.isFinite(v)?v:a));
 // 테두리빛 색(sRGB 0~1): R302 영웅 주색을 흰빛에 섞는다. 환도 = 먹+흰, 페르소나·EGO = 언주.
 const WHITE=[.97,.96,.93],mixW=(c,k)=>c.map((v,i)=>+clamp(WHITE[i]+(v/255-WHITE[i])*k,0,1).toFixed(3));
@@ -31,7 +31,7 @@ const RIM=Object.freeze({
 const TUNE=Object.freeze({lift:.35,sat:.95,flatBody:.75,flatWeapon:.45,shade:[.66,.63,.70],lit:[1.10,1.07,1.0],rimBody:.5,rimWeapon:.8,contrast:1.08});
 const EXPOSE=Object.freeze({target:225,max:1.6});
 const gainFor=p90=>clamp(EXPOSE.target/Math.max(1,Number.isFinite(p90)?p90:255),1,EXPOSE.max);
-const SHELL=Object.freeze({pale:0xeadfc8,ink:0x2a1410,bodyPale:.06,weaponInk:.02,weaponPale:.05,push:.35,pushInk:.12});
+const SHELL=Object.freeze({pale:0xeadfc8,ink:0x2a1410,bodyPale:.048,weaponInk:.02,weaponPale:.05,push:.35,pushInk:.12});
 let on=true;try{on=localStorage.getItem(KEY)!=='off';}catch(_){}
 const stats={materials:0,shells:0,tapered:0,baked:0,stripped:0,frames:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e&&e.stack||e).slice(0,240);};
 const U={r1320K:{value:on?1:0},r1320Push:{value:0},r1320PushInk:{value:0}};
@@ -46,7 +46,9 @@ vec3 r1320Polish(vec3 lit,vec3 albedo,vec3 n){
  vec3 c=mix(lit,own,${(weapon?TUNE.flatWeapon:TUNE.flatBody).toFixed(3)});
  float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,${TUNE.sat.toFixed(3)});
  float key=dot(n,normalize(vec3(-.48,.66,.58)));
- float band=.5*smoothstep(-.18,.02,key)+.5*smoothstep(.34,.56,key);
+ // 작은 화면에서 한 픽셀을 가로지르는 주름은 명암 경계를 부드럽게 잇는다.
+ float aa=min(.21,.28*fwidth(key));
+ float band=.5*smoothstep(-.18-aa,.02+aa,key)+.5*smoothstep(.34-aa,.56+aa,key);
  c*=mix(${f3(TUNE.shade)},${f3(TUNE.lit)},band);
  float edge=1.-clamp(abs(n.z),0.,1.);
  float side=smoothstep(-.35,.55,dot(normalize(n.xy+vec2(1e-5)),normalize(vec2(-.6,.8))));
@@ -54,10 +56,20 @@ vec3 r1320Polish(vec3 lit,vec3 albedo,vec3 n){
  return clamp((c-.5)*${TUNE.contrast.toFixed(3)}+.5,0.,1.);}
 `;}
 // 셰이더 글에서 맵 수묵·국지 조명 호출을 지우고(①), 표준 재질이면 덧빛을 끼운다(②). 자리가 없으면 그대로 둔다.
+// SW-0030. objectNormal 은 이미 뼈를 따라 회전했다. 위치까지 스키닝한 뒤
+// 윤곽을 넣어 장화·소매에서 같은 회전이 두 번 걸리지 않게 한다. R1305의 먹선도 동일.
+function alignShell(src){
+ const skin='#include <skinning_vertex>';
+ if(!src.includes(skin))return src;
+ const old=/(#include <begin_vertex>)(\n#if defined\( USE_SKINNING \)\ntransformed \+= normalize\( objectNormal \) \* [0-9.]+;\n#endif)/;
+ const match=src.match(old);
+ return match?src.replace(old,'$1').replace(skin,skin+match[2]):src;
+}
 function rewrite(shader,hero,weapon,lit,baked,ink){
  let f=shader.fragmentShader;if(typeof f!=='string')return;
  // R1305 먹 테두리 껍질: 주름 많은 몸 위로 튀어나와 60px 키에서 몸 전체를 갈색으로 덮었다 → 화면 깊이로 조금 밀어 실루엣·겹친 팔다리 가장자리에만 남긴다.
  if(ink&&typeof shader.vertexShader==='string'&&!shader.vertexShader.includes('r1320PushInk')&&shader.vertexShader.includes('#include <project_vertex>')){
+  shader.vertexShader=alignShell(shader.vertexShader);
   shader.vertexShader='uniform float r1320PushInk;\n'+shader.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\ngl_Position.z+=r1320PushInk*gl_Position.w;');
   if(!shader.uniforms||typeof shader.uniforms!=='object')shader.uniforms={};shader.uniforms.r1320PushInk=U.r1320PushInk;}
  if(baked)f=f.replace('#include <map_fragment>','');
@@ -90,7 +102,7 @@ function polish(m,hero,weapon){
  if(!m||done.has(m))return;done.add(m);const before=m.onBeforeCompile,key=m.customProgramCacheKey,lit=m.isMeshStandardMaterial===true;
  const w=function(shader,...a){if(typeof before==='function')before.call(this,shader,...a);try{rewrite(shader,hero,weapon,lit,m.userData?.r1320Baked===true,m.userData?.r1305Ink===true);}catch(e){fail(e);}};
  if(typeof before==='function')for(const k of Object.keys(before))w[k]=before[k];
- m.onBeforeCompile=w;m.customProgramCacheKey=function(){return String(typeof key==='function'?key.call(this):'').replace(/\|r1055|\|r451[bgs]?/g,'')+'|r1320-'+hero+(weapon?'-w':'-b')+(lit?'-l':'')+(m.userData?.r1320Baked===true?'-vc':'')+(m.userData?.r1305Ink===true?'-ink':'');};
+ m.onBeforeCompile=w;m.customProgramCacheKey=function(){return String(typeof key==='function'?key.call(this):'').replace(/\|r1055|\|r451[bgs]?/g,'')+'|r1320-v3-'+hero+(weapon?'-w':'-b')+(lit?'-l':'')+(m.userData?.r1320Baked===true?'-vc':'')+(m.userData?.r1305Ink===true?'-ink':'');};
  m.needsUpdate=true;stats.materials++;}
 const mark=o=>{const u=o.userData||(o.userData={});u.r1055Skip=true;u.r451=true;};
 // 밝은 껍질은 화면 깊이로 PUSH(m)만큼 뒤로 민다 — 몸 앞면·주름 사이로 비치지 않고 실루엣 바깥에만 남는다(TRELLIS 메시는 주름이 잦아 두꺼운 껍질이 몸 위로 튀어나온다).
@@ -98,9 +110,10 @@ function shellMaterial(T,color,width,skinned,push=false,taper=false){
  const m=new T.MeshBasicMaterial({color,side:T.BackSide,transparent:false,depthTest:true,depthWrite:true});m.userData.r1305Ink=true;m.userData.r1320Shell=true;
  const w=clamp(width,0,1e6).toFixed(6);
  m.onBeforeCompile=shader=>{shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+(skinned?'#if defined( USE_SKINNING )\ntransformed += normalize( objectNormal ) * '+w+';\n#endif\n':'transformed += normalize( normal ) * '+w+(taper?' * r1362Taper':'')+';\n'));
+  if(skinned)shader.vertexShader=alignShell(shader.vertexShader);
   if(taper)shader.vertexShader='attribute float r1362Taper;\n'+shader.vertexShader;
   if(push){shader.uniforms.r1320Push=U.r1320Push;shader.vertexShader='uniform float r1320Push;\n'+shader.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\ngl_Position.z+=r1320Push*gl_Position.w;');}};
- m.customProgramCacheKey=()=>'r1320-shell|'+(skinned?'s':'r')+(push?'p':'')+(taper?'t':'')+'|'+w;return m;}
+ m.customProgramCacheKey=()=>'r1320-shell-v3|'+(skinned?'s':'r')+(push?'p':'')+(taper?'t':'')+'|'+w;return m;}
 const states=new WeakMap();
 function bodyShell(T,s,mesh){
  const w=SHELL.bodyPale/Math.max(1e-9,Math.abs(mesh.scale.x)||1),m=shellMaterial(T,SHELL.pale,w,true,true),sh=new T.SkinnedMesh(mesh.geometry,m);

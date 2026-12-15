@@ -298,11 +298,17 @@ const keyText=t=>String(t).replace(/(^|[^A-Za-z0-9])E(?![A-Za-z0-9])/g,'$1'+(typ
   for(let n=0;n<(z.hazards.n||3);n++){const a=Math.random()*Math.PI*2,d=.6+Math.random()*2.6,px=player.x+Math.cos(a)*d,py=player.y+Math.sin(a)*d;if(blocked(px,py,.1,r))continue;hazards.push({id:++uid,type:'field',owner:null,x:px,y:py,radius:1.05,age:0,warning:.95,life:1.4,asset:VFX.burst,damage:dmg,lastHit:-99,samongPattern:'r115-hold'});}}
  function leadTick(r,z,api){const x=r.samongR103;if(!x||x.portal)return;if(!x.leadId){if(st()?.zoneDone?.includes(z.id))return;const R=z.rooms[0],e=api.spawn(z.lead.donor,{x:R.x+R.w/2+.5,y:R.y+R.h/2},{boss:true,name:z.lead.name,tag:'b'});if(e){e.samongBoss=true;e.patternsR103=z.lead.patterns;x.leadId=e.id;x.leadAlive=1;}return;}
   const e=r.enemies.find(q=>q.id===x.leadId);x.leadAlive=e&&e.hp>0&&e.spawnState!=='dead'?1:0;}
+ // R1479: 대면 보스가 체력 절반에서 멈추는 까닭을 분명히 알린다(사용자 "스토리텔러 보스 안 죽는 이유").
+ //  풀이 안내(hint)가 '쓰러지지 않는다'를 말하지 않는 구역(RF-1·RG-3 스토리텔러 등)은 앞에 그 말을 붙이고, 표식 진행(k/N)을 뒤에 붙인다.
+ const josa=n=>{const c=String(n||'').trim().slice(-1).charCodeAt(0);return c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28?'은':'는';};
+ function floorHint(z,b){const N=(z.solve.statements||[]).length,s=solveOf(z),h=String(z.solve.hint||'');let t=keyText(h);
+  if(N&&!/쓰러|처치|끝나지|끝내지|HP/.test(h)){const nm=b?.name||'상대';t=nm+josa(nm)+' 체력으로 쓰러지지 않습니다 · '+t;}
+  if(N)t+=' ('+Math.min(s.stmt||0,N)+'/'+N+')';return t;}
  function tick(r,z,dt,api){try{if(z.stealth)patrolTick(r,z,dt,api);if(z.lead)leadTick(r,z,api);
    if(z.wander&&(z.wander.afterClue==null||read(clueId(z,z.wander.afterClue))))api.wander(z.wander);
    if(z.hazards&&r.samongR103&&!r.samongR103.portal)hazardTick(r,z,dt);
    if(z.solve?.hold&&r.samongR103?.bossUp){const s=solveOf(z);if(!s.held){s.holdT=(s.holdT||0)+dt;if(s.holdT>=z.solve.hold){s.held=1;if(!(z.solve.statements||[]).length)crack(z,api);else say('이제 둘레의 표식에서 '+(typeof KR291!=='undefined'&&KR291?KR291.i:'C'),3);}}}
-   if(z.solve&&!solveOf(z).cut){const b=api.boss();if(b&&b.hp>0&&!b.r115Released&&(solveOf(z).stmt<(z.solve.statements||[]).length||z.solve.hold&&!solveOf(z).held)){const f=b.maxHp*z.solve.floor;if(b.hp<f){b.hp=f;if(time-(r.r115FloorAt||-9)>6){r.r115FloorAt=time;say(z.solve.hint?keyText(z.solve.hint):(z.solve.book?'순찰자는 쓰러지지 않습니다 · 둘레의 책상에서 확인서 대신 사실을 적으세요('+(typeof KR291!=='undefined'&&KR291?KR291.i:'C')+').':(b.name||'상대')+'는 쓰러뜨려 끝나지 않습니다 · 둘레의 표식에서 '+(typeof KR291!=='undefined'&&KR291?KR291.i:'C')),4);}}}}
+   if(z.solve&&!solveOf(z).cut){const b=api.boss();if(b&&b.hp>0&&!b.r115Released&&(solveOf(z).stmt<(z.solve.statements||[]).length||z.solve.hold&&!solveOf(z).held)){const f=b.maxHp*z.solve.floor;if(b.hp<f){b.hp=f;if(time-(r.r115FloorAt||-9)>6){r.r115FloorAt=time;say(z.solve.hint?floorHint(z,b):(z.solve.book?'순찰자는 쓰러지지 않습니다 · 둘레의 책상에서 확인서 대신 사실을 적으세요('+(typeof KR291!=='undefined'&&KR291?KR291.i:'C')+').':(b.name||'상대')+'는 쓰러뜨려 끝나지 않습니다 · 둘레의 표식에서 '+(typeof KR291!=='undefined'&&KR291?KR291.i:'C')),4);}}}}
   }catch(e){fail(e);}}
  function navGoal(r,z){const x=r.samongR103,pt=(p,label,kind)=>p?{x:p.x,y:p.y,label,kind}:null;if(x.portal)return null;
   if(z.solve&&x.bossUp){const s=solveOf(z),i=s.stmt;if(i<(z.solve.statements||[]).length){const p=r.props.find(q=>q.r115Stmt===i);return pt(p,z.solve.statements[i].label,'objective');}const b=r.props.find(q=>q.r115Book);if(b)return pt(b,b.label,'objective');}

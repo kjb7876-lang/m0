@@ -10,7 +10,7 @@
 //  · 협동 모드에서는 쓰지 않는다. 끄기: 설정 줄 또는 localStorage storyworld.r376.real {"on":false}.
 (()=>{'use strict';
 if(window.__STORYWORLD_REAL_MODE_R376__)return;
-const REV='R376-real-1',KEY='storyworld.r376.real',HP_MUL=2,DMG_MUL=.5,TIME_MUL=1.8,NAME='실화';
+const REV='R376-real-2',KEY='storyworld.r376.real',HP_MUL=2,DMG_MUL=.5,TIME_MUL=1.8,NAME='실화';
 let prefs={on:true};try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');if(s&&typeof s.on==='boolean')prefs.on=s.on;}catch(_){}
 const stats={picked:0,boosted:0,softened:0,cleared:0,restored:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.message||e).slice(0,200);};
 const maps=new Set();// 'STORY:dist00' 꼴(R63 roomKey 와 같은 모양)
@@ -64,8 +64,57 @@ function wrapGuide(){const R=window.__STORYWORLD_GUIDE_R77__;if(!R||typeof R.tak
 let tries=0;(function arm(){if(wrapGuide()||++tries>80)return;setTimeout(arm,250);})();
 // 난이도 창(R63 picker)에서 직접 고르면 그 지역은 실화가 아니다.
 let explicit=false;try{addEventListener('click',e=>{const id=e.target?.closest?.('button')?.id||'';if(/^campaign(Easy|Normal|Hard)R63$/.test(id))explicit=true;},true);}catch(_){}
+// 777's own jump and a currently permitted next portal may opt in. Keep the
+// ordinary R77 token/picker behavior, even with the test code enabled.
+const solo777=()=>solo()&&window.__STORYWORLD_CHEAT777__?.active?.()===true;
+const automatic777=()=>cinemaOn()&&solo777();
+const travel777=(id,l,opt)=>opt?.travel777R72===true||(opt?.r72Portal==='next'&&window.__STORYWORLD_ROUTES_R72__?.permit?.(id,'next',l)===true);
+const mayEnter777=(id,l)=>{
+ const def=G(()=>regionById?.[id],null);
+ return id!==G(()=>zone,null)&&def?.records?.length&&!def.safe&&!G(()=>loading,false)&&G(()=>canTravel(),false)&&!G(()=>storyScene,null);
+};
+function manual777(id,l,opt){
+ return !!(!opt?.restore&&solo777()&&mayEnter777(id,l)&&maps.has(keyOf(id,l))&&travel777(id,l,opt));
+}
+const autoTokens=new WeakSet();let autoEntry=null;
+function pending777(id,l,token){
+ const a=autoEntry;if(!a||a.token!==token||a.key!==keyOf(id,l))return null;
+ return {tier:a.tier,manual:a.manual,prepare:(target,commit)=>{a.target=target;a.commit=commit;}};
+}
+function defer777Save(id,l,checkpoint){
+ const a=autoEntry;if(!a||a.key!==keyOf(id,l))return false;
+ a.checkpoint=checkpoint;return true;
+}
 try{if(typeof enterRegion==='function'){const base=enterRegion;enterRegion=async function(id,from,opt,...a){const pick=explicit;explicit=false;const l=opt?.layer||G(()=>layer,'STORY');
-  const r=await base.call(this,id,from,opt,...a);
+  let nextOpt=opt,entry=null,r;
+  try{
+   const k=keyOf(id,l),token=opt?.r376Auto777;
+   const retry=!pick&&!opt?.fastTravelR63&&token?.key===k&&autoTokens.has(token);
+   if(retry)nextOpt={...opt,difficultyR63:undefined,r376Auto777:undefined};
+   const confirmed=opt?.r376Manual777===true;
+   const manual=confirmed&&opt?.fastTravelR63===true&&['easy','normal','hard'].includes(opt?.difficultyR63)&&manual777(id,l,opt);
+   if(confirmed&&!manual)return false;
+   const eligible=automatic777()&&!pick&&!opt?.restore&&!opt?.fastTravelR63&&!nextOpt?.difficultyR63&&travel777(id,l,opt);
+   if((manual||eligible)&&autoEntry)return false;
+   if(manual||eligible&&mayEnter777(id,l)){
+    const token=Object.freeze({key:k}),real=!manual&&prefs.on;
+    autoTokens.add(token);
+    entry={key:k,token,real,manual,tier:manual?opt.difficultyR63:real?'hard':window.__STORYWORLD_GUIDE_TIER_R189__?.pick?.()||'normal'};
+    nextOpt={...(nextOpt||{}),layer:l,r376Auto777:token};autoEntry=entry;
+   }
+  }catch(e){fail(e);}
+  try{
+   r=await base.call(this,id,from,nextOpt,...a);
+   const cur=G(()=>room,null);
+   if(entry?.commit&&r===true&&cur===entry.target&&keyOf(G(()=>zone,null),G(()=>layer,'STORY'))===entry.key
+      &&roomKeyOf(cur)===entry.key&&!G(()=>loading,false)&&(entry.manual?solo777():automatic777())){
+    entry.commit();
+    if(entry.real){if(!maps.has(entry.key)){maps.add(entry.key);stats.picked++;}}
+    else maps.delete(entry.key);
+    ensure(cur);
+    entry.checkpoint?.();
+   }else if(entry&&r===true)return false;
+  }finally{if(entry&&autoEntry===entry)autoEntry=null;}
   try{if(r!==false){const cur=G(()=>room,null);if(pick&&cur&&cur.id===id)maps.delete(roomKeyOf(cur));
     if(realRoom(cur)){ensure(cur);if(!opt?.restore&&typeof toast==='function')toast('난이도 '+NAME+' · 하드 기준 적 체력 2배 · 적 공격력 절반',2.6);}}}catch(e){fail(e);}
   return r;};}}catch(e){fail(e);}
@@ -97,7 +146,14 @@ try{if(typeof showSettings==='function'){const base=showSettings;showSettings=fu
   const after=document.getElementById('r370VoiceRow');if(after&&after.parentNode){after.parentNode.insertBefore(l,after.nextSibling);}
   else{const grid=document.querySelector('#panel .settings');if(grid)grid.appendChild(l);}}}catch(e){fail(e);}return r;};}}catch(e){fail(e);}
 window.__STORYWORLD_REAL_MODE_R376__=Object.freeze({revision:REV,NAME,HP_MUL,DMG_MUL,TIME_MUL,set,prefs:()=>({...prefs}),
- active:()=>realRoom(),timeMul:()=>realRoom()?TIME_MUL:1,maps:()=>[...maps],ensure:()=>ensure(),boost,
+ active:()=>realRoom(),timeMul:()=>{
+  const r=G(()=>room,null),a=autoEntry;
+  // Narration queues synchronously after the native room finishes loading.
+  // Use the provisional budget without marking the room real in saves yet.
+  return (a&&a.key===roomKeyOf(r)&&!G(()=>loading,false)&&(a.manual?solo777():automatic777())?a.real:realRoom(r))?TIME_MUL:1;
+ },
+maps:()=>[...maps],ensure:()=>ensure(),boost,
+ pending777,defer777Save,manual777,
  inspect:()=>{const r=G(()=>room,null);return{revision:REV,prefs:{...prefs},cinema:cinemaOn(),active:realRoom(r),room:roomKeyOf(r),tier:tierOf(r),maps:[...maps],
   wrapped:!!window.__STORYWORLD_GUIDE_R77__?.__r376,stats:{...stats},lastError};}});
 })();

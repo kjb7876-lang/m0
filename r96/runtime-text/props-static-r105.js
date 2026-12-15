@@ -81,7 +81,8 @@
    Object.assign(e,{id:'r446:pillar:'+r.id+':'+i,x:p.x,y:p.y,homeX:p.x,homeY:p.y,nav:[],navAt:0,attack:null,rangedWindup:0,deadRecorded:false,spawnState:'active',
     r170Tower:{art:ART.pillar.path,h:P446.h,next:T446()+4+i*P446.gap,casts:0,summoned:12,snap:'{}',pal:P446.pal},r75Tower:true,r61PreserveHealth:true,r446Pillar:i,
     speed:0,ai:'melee',samongElite:false,samongSurvival:false,r162Lane:false,samongSubR170:false,name:P446.name,nameR446:P446.name});
-   e.maxHp=e.hp=Math.round(Math.max(60,(Number(donor.maxHp)||60)*4));e.damage=(Number(donor.damage)||10);e.defScale=1;e.cd=99;
+   if(e.meleeHpSW35){if(e.difficultyBaseHpR63>0)e.difficultyBaseHpR63/=e.meleeHpSW35;delete e.meleeHpSW35;}
+  e.maxHp=e.hp=Math.round(Math.max(60,(Number(donor.maxHp)||60)/(donor.meleeHpSW35||1)*4));e.damage=(Number(donor.damage)||10);e.defScale=1;e.cd=99;
    r.enemies.push(e);s446.placed++;});
   s446.rooms++;if(typeof addImage==='function')try{addImage(ART.pillar.path);}catch(e){fail(e);}}
  function tick446(){const r=typeof room!=='undefined'?room:null;if(!r||r.id!==P446.region||typeof player!=='object'||!player)return;const now=T446();

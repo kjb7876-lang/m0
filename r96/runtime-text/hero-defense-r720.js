@@ -321,7 +321,44 @@ function mpSync(def){if(!multi()||!guest()||!def||typeof def!=='object')return f
  if((key!==gkey||msg!==null)&&mine&&G(()=>modal,false)){gkey=key;try{render(msg||'');}catch(e){fail(e);}}gkey=key;return true;}
 const placementPoint=pos=>pos||G(()=>window.__STORYWORLD_SURVIVAL_COMMAND_R1124__?.placementPoint?.(),null)||P();
 function placeHere(id,pos){if(!here())return {ok:false,why:'off'};ensure();if(multi()){const q=placementPoint(pos);return q?mpDo('place',id,{x:q.x,y:q.y}):{ok:false,why:'off'};}const p=placementPoint(pos),e=env();if(!p||!e)return {ok:false,why:'off'};const r=doPlace(st,id,{x:p.x,y:p.y},e);if(r.ok){stats.places++;load(id);syncProps();}return r;}
-function buy(id){if(!here())return {ok:false,why:'off'};ensure();if(multi()){const q=placementPoint();return mpDo('buy',id,q?{x:q.x,y:q.y}:null);}const r=doBuy(st,id);if(!r.ok)return r;stats.buys++;const pl=placeHere(id);if(!pl.ok)load(id);return {...r,placed:pl.ok,placeWhy:pl.ok?undefined:pl.why};}
+function buy(id){if(!here())return {ok:false,why:'off'};ensure();if(multi()){const q=placementPoint();return mpDo('buy',id,q?{x:q.x,y:q.y}:null);}const lock=towerLock(id);if(lock)return {ok:false,why:'locked',need:lock.need};const r=doBuy(st,id);if(!r.ok)return r;stats.buys++;const pl=placeHere(id);if(!pl.ok)load(id);return {...r,placed:pl.ok,placeWhy:pl.ok?undefined:pl.why};}
+const T1477=()=>window.__STORYWORLD_SURVIVAL_TOWER_PROGRESSION_R1477__;
+function towerLock(id){return multi()?null:G(()=>T1477()?.heroLock(id,st.main),null);}
+function stageRandom1477(st,ids,p,e,policy,rng=Math.random){
+ const pool=policy.randomPool(ids,st.main);
+ if(!pool.length)return {ok:false,why:'empty'};
+ const {COST,REFUND}=policy.pure;
+ if(!(st.crystals>=COST))return {ok:false,why:'poor',need:COST};
+ const id=pool[Math.floor(rng()*pool.length)],slot=st.slots.findIndex(s=>s.hero===id);
+ if(!id||id===st.main)return {ok:false,why:'empty'};
+ const out={...st,owned:{...st.owned},slots:st.slots.map(s=>({...s})),crystals:st.crystals-COST};
+ if(slot>=0){const a=out.slots[slot];if(a.lv>=MAX.level){out.crystals+=REFUND;return {ok:true,id,slot,out,kind:'refund',paid:COST,refund:REFUND};}
+  a.lv++;return {ok:true,id,slot,out,kind:'upgrade',paid:COST,level:a.lv};}
+ out.owned[id]=true;
+ const trial=doPlace(out,id,p,e);
+ return trial.ok?{ok:true,id,slot:trial.slot,out,kind:'place',paid:COST}:trial;
+}
+let summonBusy1477=false;
+async function towerRandomSummon(){
+ const policy=T1477();if(summonBusy1477||!policy||multi()||!canOpen())return {ok:false,why:'off'};
+ summonBusy1477=true;
+ try{
+  ensure();const p=placementPoint(),at=p&&{x:p.x,y:p.y},ctx=G(()=>room,null);
+  const r=stageRandom1477(st,order(),at,env(),policy);if(!r.ok)return r;
+  const old=st,raw=JSON.stringify(old),mounted=mine,requestHero=idOf(P());
+  if(r.kind==='place'){
+   await ensureImages(heroPaths(baseOf(r.id)));
+   if(st!==old||raw!==JSON.stringify(st)||G(()=>room,null)!==ctx||!canOpen()||multi()||idOf(P())!==requestHero||
+      mounted&&(!mine||!G(()=>modal,false))||!policy.randomPool(order(),st.main).includes(r.id)||!spot(st,at,env(),-1).ok)return {ok:false,why:'off'};
+  }
+  const props=ctx?.props,oldAllies=allies.slice(),oldRoom=lastRoom;
+  st=r.out;
+  try{if(r.kind==='place'){syncProps();stats.places++;}
+   else if(r.kind==='upgrade'&&allies[r.slot])allies[r.slot].ringAt=now();
+  }catch(e){st=old;allies=oldAllies;lastRoom=oldRoom;if(ctx&&props)ctx.props=props;throw e;}
+  const {out,...result}=r;return result;
+ }catch(e){fail(e);return {ok:false,why:'off'};}finally{summonBusy1477=false;}
+}
 function moveHere(i,pos){if(!here())return {ok:false,why:'off'};ensure();if(multi()){const q=placementPoint(pos);return q?mpDo('move','',{x:q.x,y:q.y}):{ok:false,why:'off'};}const p=placementPoint(pos),e=env();if(!p||!e)return {ok:false,why:'off'};const r=doMove(st,i,{x:p.x,y:p.y},e);
  if(r.ok){stats.moves++;const a=allies[i],x=stage();if(a&&x){const an=anchorOf(st.slots[i],x.centre,x.arena);a.x=an.x;a.y=an.y;a.ringAt=now();if(a.body){a.body.x=a.x;a.body.y=a.y;}if(a.prop){a.prop.x=a.x;a.prop.y=a.y;}}}return r;}
 function upgrade(i,kind){if(!here())return {ok:false,why:'off'};ensure();if(multi())return mpDo('up',kind,null);const r=doUpgrade(st,i,kind);if(r.ok){stats.upgrades++;if(allies[i])allies[i].ringAt=now();}return r;}
@@ -377,21 +414,27 @@ function render(msg){const p=placementPoint(),e=env(),ids=order();const sp=p&&e?
   return '<div class="r720Slot" style="--c:'+esc(h.color||'#c9b88c')+'">'+pic(s.hero,'s')+'<div><b>'+esc(h.name||s.hero)+'<em>자리 '+(i+1)+' · 레벨 '+ss.lv+'</em></b><p>사거리 '+f1(ss.range)+'칸 · 자리 고정 · 원거리 판정 · 스킬·이펙트는 원래 영웅 그대로</p><div class="r720Btns">'+
    up('level',s.lv,'레벨')+up('range',s.rangeLv,'사거리')+'<button type="button" data-r720move="'+i+'"'+(mv.ok?'':' disabled')+'>'+pointName+'으로 옮기기</button>'+(MU?'':'<button type="button" class="sw" data-r720swap="'+i+'">직접 조종 영웅으로 교대</button>')+'</div>'+
    '<div class="r720Btns r720Replace"><select data-r720replacement="'+i+'" aria-label="자리 '+(i+1)+'의 새 배치 영웅"'+(available.length?'':' disabled')+'>'+(available.length?available.map(id=>'<option value="'+esc(id)+'">'+esc(hname(id))+'</option>').join(''):'<option value="">대기 중인 보유 영웅 없음</option>')+'</select><button type="button" data-r720replace="'+i+'"'+(available.length?'':' disabled')+'>배치 영웅 변경</button><button type="button" data-r720remove="'+i+'">배치 해제'+(upgradeRefund(s)?' · 강화 '+upgradeRefund(s)+' 반환':'')+'</button></div></div></div>';};
- const heroCard=id=>{const h=info(id)||{},pr=price(id),si=slotOf(id),isMain=st.main===id,own=!!st.owned[id];let state,btn='';
+ const heroCard=id=>{const h=info(id)||{},pr=price(id),si=slotOf(id),isMain=st.main===id,own=!!st.owned[id],lock=towerLock(id);let state,btn='';
   if(isMain)state='<span class="st">조종 중</span>';else if(MU&&others.includes(id))state='<span class="st">동료가 조종 중</span>';else if(MU&&si>=0)state='<span class="st">'+(st.slots[si].owner===my?'내가 배치함':'동료가 배치함')+'</span>';else if(si>=0)state='<span class="st">자리 '+(si+1)+' 배치됨</span>';
   else if(own){state='<span>보유 · 대기 중</span>';btn='<button type="button" data-r720place="'+esc(id)+'"'+(free&&sp.ok?'':' disabled')+'>'+pointName+'에 배치</button>';}
+  else if(lock){state='<span>보스 '+lock.need+'회 처치 필요</span>';btn='<button type="button" disabled>잠김</button>';}
   else{state='<span>자리 고정 · 사거리 '+f1(slotStats({hero:id,lv:1,rangeLv:0,radiusLv:0}).range)+'칸</span>';btn='<button type="button" data-r720buy="'+esc(id)+'"'+(st.crystals>=pr?'':' disabled')+'>영입 '+pr+'</button>';}
   return '<div class="r720Hero'+(isMain?' main':si>=0?' placed':'')+'" style="--c:'+esc(h.color||'#c9b88c')+'">'+pic(id,'h')+'<b>'+esc(h.name||id)+'</b>'+state+btn+'</div>';};
  const left=Math.max(0,Math.min(capN-own,MAX.slots-st.slots.length)),empties=left>0?['<div class="r720Slot empty">빈 자리 '+left+'개 — 영웅을 영입하면 '+pointName+'에 놓입니다</div>']:[];
  const soft=!free||sp.ok||sp.why==='crowded',spotText=!free?(MU?'함께 하기에서는 각자 영웅 1명만 배치합니다 · 변경·해제는 가능합니다':'자리가 가득 찼습니다 · 배치 변경·해제·교대는 가능합니다'):sp.ok?pointName+'에 배치할 수 있습니다':sp.why==='crowded'?pointName+'에는 이미 배치 영웅이 있습니다':(WHY[sp.why]||pointName+'에는 배치할 수 없습니다');
+ const tower=MU?null:G(()=>T1477()?.summary(),null);
+ const towerHtml=tower?'<p class="small">3D 무한의 탑 · 보스 '+tower.kills+'회 · 다음 '+tower.next+'층: 생존 Lv.'+tower.level+' <button type="button" id="r1477Random"'+(st.crystals<tower.cost?' disabled':'')+'>랜덤 소환 '+tower.cost+'</button></p>':'';
  css();mine=false;
  openPanel('<div id="r720Panel"><div class="eyebrow">무한 생존 · 영웅 배치</div><h2>영웅 배치</h2><p class="small">정화 결정으로 영웅을 영입해 정화 코어 곁에 세웁니다. 배치 영웅은 자기 자리의 이동 반경 안에서 사거리에 든 적을 스스로 공격합니다. '+(MU?'함께 하기에서는 각자 영웅 1명만 배치하고, 정화 결정은 각자 따로 모입니다.':'창이 열린 동안 전투는 멈춥니다.')+'</p>'+
-  '<div class="r720Top"><span class="r720Cry"><i></i>정화 결정 '+Math.floor(st.crystals)+'</span><span class="r720Spot'+(soft?'':' bad')+'">'+esc(spotText)+'</span></div>'+
+  '<div class="r720Top"><span class="r720Cry"><i></i>정화 결정 '+Math.floor(st.crystals)+'</span><span class="r720Spot'+(soft?'':' bad')+'">' +esc(spotText)+'</span></div>'+towerHtml+
   '<h3>'+(MU?'내 배치 자리 ':'배치 자리 ')+own+' / '+capN+'</h3><p class="small">배치 영웅 변경은 자리와 강화를 유지합니다. 배치 해제는 영웅 보유를 유지하고 강화 결정만 전액 돌려줍니다.</p><div class="r720Slots">'+st.slots.map((s,i)=>!MU||s.owner===my?slotCard(s,i):'').join('')+empties.join('')+'</div>'+
   '<h3>영웅 — 뒤의 영웅일수록 값이 비싸고 기본 위력이 높습니다</h3><div class="r720Heroes">'+ids.map(heroCard).join('')+'</div>'+
   '<div id="r720Msg">'+esc(msg||'')+'</div><div class="actions"><button id="r720Close" class="primary">닫기 (I)</button></div></div>');
  mine=true;
- try{const q=s=>document.querySelectorAll(s),say=r=>r.ok?(r.sent?'방장에게 요청했습니다. 곧 반영됩니다.':''):r.why==='full'&&MU?'함께 하기에서는 각자 영웅 1명만 배치할 수 있습니다.':(WHY[r.why]||'지금은 할 수 없습니다.');
+ try{const q=s=>document.querySelectorAll(s),say=r=>r.ok?(r.sent?'방장에게 요청했습니다. 곧 반영됩니다.':''):r.why==='full'&&MU?'함께 하기에서는 각자 영웅 1명만 배치할 수 있습니다.':(r.why==='locked'?'보스 '+r.need+'회 처치 후 영입할 수 있습니다.':WHY[r.why]||'지금은 할 수 없습니다.');
+  const random=document.getElementById('r1477Random');if(random)random.onclick=async()=>{
+   if(random.disabled)return;random.disabled=true;const r=await towerRandomSummon();if(!mine||!G(()=>modal,false))return;render(r.ok?hname(r.id)+(r.kind==='place'?' 배치 완료':r.kind==='upgrade'?' 레벨 '+r.level:' 최대 레벨 · 정화 결정 '+r.refund+' 반환'):say(r));
+  };
   for(const b of q('[data-r720buy]'))b.onclick=()=>{const id=b.getAttribute('data-r720buy'),r=buy(id);render(r.sent?say(r):r.ok?(r.placed?hname(id)+' 영입 · 지금 자리에 배치했습니다.':hname(id)+' 영입 · '+(WHY[r.placeWhy]||'')+' 자리를 잡은 뒤 배치하세요.'):say(r));};
   for(const b of q('[data-r720place]'))b.onclick=()=>{const id=b.getAttribute('data-r720place'),r=placeHere(id);render(r.ok&&!r.sent?hname(id)+' 배치.':say(r));};
   for(const b of q('[data-r720up]'))b.onclick=()=>{const[i,k]=b.getAttribute('data-r720up').split(':'),r=upgrade(+i,k);render(say(r));};
@@ -447,7 +490,7 @@ try{window.addEventListener('keydown',ev=>{try{if(!on||!ev)return;const k=String
 try{window.addEventListener('click',ev=>{try{if(!on||!ev||!panelOn())return;if(!ev.target?.closest?.('#r720Panel h2')){S7.taps=0;return;}
   const t=ms();if(!within(S7.tapAt,t))S7.taps=0;S7.taps++;S7.tapAt=t;if(S7.taps>=7){S7.taps=0;S7.tapAt=NaN;secret();}}catch(e){fail(e);}},true);}catch(e){fail(e);}
 const copy=()=>({crystals:st.crystals,main:st.main||G(()=>player.hero,null),owned:{...(st.main?st.owned:{[G(()=>player.hero,'')]:true})},slots:st.slots.map(s=>({...s}))});
-window.__STORYWORLD_HERO_DEFENSE_R720__=Object.freeze({revision:REV,enabled:()=>on,open,close,toggle,buy,placeHere,moveHere,upgrade,remove,replace,swapTo,qaGive:give,give,/* R1430: 본진 간이 계산용 — 배치 영웅 화력 합(영웅 공격력 1 기준 초당 배수) */dpsMul:()=>{let v=0;for(const x of st.slots){const ss=slotStats(x);if(ss&&ss.interval>0)v+=ss.dmgMul/ss.interval;}return v;},/* 그 영웅이 지금 이 판에 있는가(조종 영웅이거나 배치된 영웅) — 영웅별 덧씌우기가 '다른 몸을 그리는 차례'를 가릴 때 쓴다 */has:id=>{if(!here())return false;const m=cur.length?realP:P();return !!id&&((m&&(m.hero===id||idOf(m)===id))||st.slots.some(s=>s.hero===id||baseOf(s.hero)===id));},/* R720-4: 영웅 전용 덧씌우기의 '다음 틱에 이어지는 기술'(회오리 날리기·폭발 예약 등)을 그 영웅의 몸으로 돌린다. 그 영웅이 배치 영웅이면 그 몸을 player 로 끼워 fn 을, 아니면(조종 영웅이거나 없음) 그대로 fn 을 부른다.
+window.__STORYWORLD_HERO_DEFENSE_R720__=Object.freeze({revision:REV,enabled:()=>on,open,close,toggle,buy,towerRandomSummon,placeHere,moveHere,upgrade,remove,replace,swapTo,qaGive:give,give,/* R1430: 본진 간이 계산용 — 배치 영웅 화력 합(영웅 공격력 1 기준 초당 배수) */dpsMul:()=>{let v=0;for(const x of st.slots){const ss=slotStats(x);if(ss&&ss.interval>0)v+=ss.dmgMul/ss.interval;}return v;},/* 그 영웅이 지금 이 판에 있는가(조종 영웅이거나 배치된 영웅) — 영웅별 덧씌우기가 '다른 몸을 그리는 차례'를 가릴 때 쓴다 */has:id=>{if(!here())return false;const m=cur.length?realP:P();return !!id&&((m&&(m.hero===id||idOf(m)===id))||st.slots.some(s=>s.hero===id||baseOf(s.hero)===id));},/* R720-4: 영웅 전용 덧씌우기의 '다음 틱에 이어지는 기술'(회오리 날리기·폭발 예약 등)을 그 영웅의 몸으로 돌린다. 그 영웅이 배치 영웅이면 그 몸을 player 로 끼워 fn 을, 아니면(조종 영웅이거나 없음) 그대로 fn 을 부른다.
    배치 영웅은 조종 영웅과 같은 영웅일 수 없으므로(교대 규칙) 영웅 전용 파일의 상태는 한 몸 것뿐이다. */asHero:(id,fn)=>{if(typeof fn!=='function')return undefined;if(!on||cur.length||!here())return fn();const m=P();if(!m||m.r720Ally||m.hero===id)return fn();const i=st.slots.findIndex(s=>s&&baseOf(s.hero)===id),a=i>=0?allies[i]:null;if(a&&a.body&&validAlly(a)&&a.body.hero===id)return as(a,fn);return fn();},/* R1148b: 이어지는 기술의 주인 몸 — 조종 영웅이거나 판에 있는 배치 몸이면 참 */alive:o=>!!o&&((!cur.length&&o===P()&&!o.r720Ally)||(o===realP&&cur.length>0)||allies.some(a=>a&&a.body===o&&validAlly(a))),
  /* R1148b: owner 몸으로 fn 을 돌린다. 조종 영웅이면 그대로, 배치 몸이면 그 몸을 player 로 끼워서, 둘 다 아니면 부르지 않고 undefined */
  asOwner:(o,fn)=>{if(typeof fn!=='function'||!o)return undefined;if(o===player)return fn();const m=cur.length?realP:P();

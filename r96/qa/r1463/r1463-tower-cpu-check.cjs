@@ -10,7 +10,7 @@ const R=path.join(__dirname,'../..');let n=0,fail=0;const ok=(c,m)=>{if(!c){fail
 const SRC='client-source/thoughtform-tower-r1463.js';
 const DATA=['client-source/mob-dir-art-r1377-data.js','client-source/mob-dir-art-r1377.js','client-source/samong-art-r1394-data.js','client-source/mob-2d-r1395-data.js','client-source/mob-2d-r1392-data.js','client-source/mob-2d-r1452-data.js','client-source/thoughtform-r1462.js',SRC];
 const SHEETS={idle_side:4,walk_side:6,walk_up:4,walk_down:4,atk_side:6,atk_up:6,atk_down:6,hit_side:3,death_side:6,skill_cast_side:8};
-const TS=[{sn:'TS-01',nid:'r1463-ts01',name:'류찬 악성 사념체',zone:'sz115-S04-2',dir:'assets/r1463/ts01/'},{sn:'TS-02',nid:'r1463-ts02',name:'지연 악성 사념체',zone:'sz115-S04-3',dir:'assets/r1463/ts02/'},{sn:'TS-03',nid:'r1463-ts03',name:'경비원 악성 사념체',zone:'sz115-S04-4',dir:'assets/r1463/ts03/'}];
+const TS=[{sn:'TS-01',nid:'r1463-ts01',name:'류찬 악성 사념체',zone:'sz115-S04-2',dir:'assets/r1463/ts01/'},{sn:'TS-02',nid:'r1463-ts02',name:'지연 악성 사념체',zone:'sz115-S04-3',dir:'assets/r1463/ts02/'},{sn:'TS-03',nid:'r1463-ts03',name:'경비원 악성 사념체',zone:'sz115-S04-4',dir:'assets/r1463/ts03/'},{sn:'TS-04',nid:'r1463-ts04',name:'수아 악성 사념체',zone:'sz115-S04-5',dir:'assets/r1463/ts04/',sm:'exit'},{sn:'TS-05',nid:'r1463-ts05',name:'아린 악성 사념체',zone:'sz115-S04-6',dir:'assets/r1463/ts05/'},{sn:'TS-06',nid:'r1463-ts06',name:'성호 악성 사념체',zone:'sz115-S04-7',dir:'assets/r1463/ts06/'},{sn:'TS-07',nid:'r1463-ts07',name:'지수 악성 사념체',zone:'sz115-S04-8',dir:'assets/r1463/ts07/',sm:'exit'}];
 function world(files){const hurts=[];const ctx={Math,String,Number,Array,Object,JSON,Map,WeakMap,WeakSet,Set,isFinite,RegExp,Uint8ClampedArray,structuredClone,console,performance:{now:()=>0},setTimeout:f=>{f();return 1;},
  localStorage:{getItem:()=>null,setItem:()=>{}},hurts};ctx.window=ctx;vm.createContext(ctx);
  vm.runInContext(`var time=0,modal=false,loading=false,layer='STORY',projectiles=[],effects=[],room={id:'ep1a10',enemies:[]},player={x:3,y:3,hp:100,maxHp:100},ctx={commands:[]};
@@ -29,13 +29,18 @@ if(W){const A=W.__STORYWORLD_THOUGHTFORM_R1462__,T=W.__STORYWORLD_THOUGHTFORM_TO
   const k=A.skill(t.sn);ok(!!k&&k.fx==='skill_fx8'&&k.n===8&&typeof k.name==='string'&&k.name.length>1&&k.impact>=1&&k.impact<8&&k.dmgK>0&&k.radius>0,'① '+t.sn+' 고유 스킬 '+JSON.stringify(k));
   const D=W.__STORYWORLD_MOB_DIR_ART_R1377_DATA__.enemies[t.nid];
   ok(!!D&&Object.keys(SHEETS).every(s=>D.sheets[s]&&D.sheets[s].path===t.dir+s+SHEETS[s]+'.webp'),'② '+t.sn+' R1377 시트 10종 경로');}
- ok(A.skill('TS-01')&&A.skill('TS-01').name==='목숨 값 판돈'&&A.skill('TS-02')&&A.skill('TS-02').name==='식사 규칙'&&A.skill('TS-03')&&A.skill('TS-03').name==='부서지는 구조','① 고유 스킬 이름(서사: 류찬 판돈·지연 식사 규칙·경비원 부서지는 구조)');
+ ok(A.skill('TS-01')&&A.skill('TS-01').name==='목숨 값 판돈'&&A.skill('TS-02')&&A.skill('TS-02').name==='식사 규칙'&&A.skill('TS-03')&&A.skill('TS-03').name==='부서지는 구조',[['TS-04','기억을 병에 담다'],['TS-05','박제된 자화상'],['TS-06','멈추지 못하는 복도'],['TS-07','허물고 또 짓는 집']].every(([q,nm])=>A.skill(q)&&A.skill(q).name===nm)&&true,'① 고유 스킬 이름(서사: 류찬 판돈·지연 식사 규칙·경비원 부서지는 구조)');
  // ③ 등장 — 처치 절반 경계
- for(const t of TS){const r32=zoneRun(W,t.zone,32);ok(!r32.enemies.some(e=>e.nativeId===t.nid),'③ '+t.sn+' 처치 32 에 나옴');
+ for(const t of TS.filter(t=>t.sm!=='exit')){const r32=zoneRun(W,t.zone,32);ok(!r32.enemies.some(e=>e.nativeId===t.nid),'③ '+t.sn+' 처치 32 에 나옴');
   const r33=zoneRun(W,t.zone,33),e=r33.enemies.find(e=>e.nativeId===t.nid);
   ok(!!e&&e.name===t.name&&e.samongBossR170===true&&e.midboss===true&&e.path===t.dir+'body.webp','③ '+t.sn+' 처치 33 에 등장 '+JSON.stringify(e&&{n:e.name,p:e.path}));
+  ok(!!e&&Number.isFinite(e.maxHp)&&e.maxHp>0&&e.maxHp<1e8&&e.hp===e.maxHp,'③ '+t.sn+' 등장 체력은 사념체 자체 maxHp(유한·가득): '+(e&&e.hp+'/'+e.maxHp));
   ok(r33.enemies.filter(e=>e.nativeId===t.nid).length===1,'③ '+t.sn+' 하나만');}
- for(const z of ['sz115-S04-6','sz115-S04-11','sz115-S04-14']){const r=zoneRun(W,z,60);ok(!r.enemies.some(e=>/^r1463-/.test(e.nativeId||'')),'③④ '+z+' 에 탑 사념체가 붙음');}
+ for(const t of TS.filter(t=>t.sm==='exit')){const far=vm.runInContext(`(()=>{SMS.kills=60;const r={id:'ep1b08',enemies:[],props:[],exploration:{samongR103:{exit:{x:30,y:8}}},samongR103:{ep:'S-04',stage:'survival',zone:'${t.zone}',key:'k'}};room=r;layer='DREAM';player.x=10;player.y=10;for(let i=0;i<5;i++)tick(.05);return r;})()`,W);
+  ok(!far.enemies.some(e=>e.nativeId===t.nid),'③ '+t.sn+' 끝의 문에서 멀면 안 나옴(처치 60이어도)');
+  const near=vm.runInContext(`(()=>{player.x=24;player.y=8;for(let i=0;i<5;i++)tick(.05);return room;})()`,W),e=near.enemies.find(e=>e.nativeId===t.nid);
+  ok(!!e&&e.name===t.name&&e.samongBossR170===true&&e.path===t.dir+'body.webp','③ '+t.sn+' 끝의 문 10칸 안에서 등장 '+JSON.stringify(e&&{n:e.name,p:e.path}));ok(!!e&&Number.isFinite(e.maxHp)&&e.maxHp>0&&e.maxHp<1e8&&e.hp===e.maxHp,'③ '+t.sn+' 등장 체력은 사념체 자체 maxHp(유한·가득): '+(e&&e.hp+'/'+e.maxHp));}
+ for(const z of ['sz115-S04-1','sz115-S04-11','sz115-S04-14']){const r=zoneRun(W,z,60);ok(!r.enemies.some(e=>/^r1463-/.test(e.nativeId||'')),'③④ '+z+' 에 탑 사념체가 붙음');}
  ok(!tb.some(r=>/강재헌/.test(r.name||'')),'④ 강재헌 사념체 없음(서사)');
  // 고유 스킬로 때림
  const W2=world(DATA);if(W2){const r=zoneRun(W2,'sz115-S04-3',33);const e=r.enemies.find(e=>e.nativeId==='r1463-ts02');

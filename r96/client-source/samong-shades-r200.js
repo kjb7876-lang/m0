@@ -37,12 +37,46 @@ const hash=s=>{let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCod
 const objective=e=>/기억의 조각|단서|코어/.test(String(e?.name||''))||!!(e?.objective||e?.r162Shard||e?.r162Fragment);/* 깨는 목표물(세뇌당한 기억의 조각 등)은 몹이 아님 */
 const major=e=>!!(e&&(e.boss||e.midboss||e.miniBoss||e.persona||e.cosmic||e.trial||e.r170Tower||e.r193Doll||e.samongMidR162||e.combatProfile?.major||/중간보스/.test(String(e.name||''))));
 function zoneKey(){try{const x=typeof room==='object'?room?.samongR103:null;if(!x)return null;const m=/^sz115-(S0\d|R[A-G]|M|P)-/.exec(String(x.zone||''));return m?m[1].replace(/^S0/,'S-0'):(x.key||null);}catch(_){return null;}}
+// SW-0032. 구역 번호와 실제 층수가 다르다. 추가 광장과 사념체는 기존 배치를 유지한다.
+// 식당 마네킹은 다른 사몽과 무한생존에도 같은 이름이 있어 별도 이름으로 등록한다.
+const towerNames=["젖은 배달 영수증의 잔영", "번호 없는 우편함 인식기", "4층 식당 · 규칙을 어기지 않는 마네킹", "구하지 못한 목소리", "기억을 담은 유리병", "박제된 비겁한 초상", "무너지는 복도의 질주자", "판자로 지은 빈집", "검은 빗물의 기록지", "같은 미소의 관객", "빼앗긴 이능의 껍데기", "눈먼 벽의 두드림", "기억을 태우는 땔감", "빈 의자의 제물"];
+const towerRows=new Map();
+function towerRow(e){
+ const zone=typeof room==='object'&&room?.samongR103?.zone;
+ const match=/^sz115-S04-(1[0-4]|[1-9])$/.exec(zone);
+ if(!match||!String(e.id||'').startsWith('sm103:'+zone+':')&& !e.r1206Fill||
+    e.samongPatrolR115||e.samongBoss||e.r1462||e.r193Tower||e.r75Tower||e.prop||e.object)return null;
+ const number=+match[1],id='tm'+match[1].padStart(2,'0');
+ if(towerRows.has(id))return towerRows.get(id);
+ const table=window.__STORYWORLD_MOB_DIR_ART_R1377_DATA__?.enemies;
+ if(!table)return null;
+ const name=towerNames[number-1],dir='assets/r1463/tm/'+id.slice(2)+'/',sheets={};
+ // 512칸 원본을 320칸으로 패킹. 소멸 중 떠오르는 의자를 바닥으로 끌어내리지 않는다.
+ const chair=number===14?{idle_side:[478,480,482,481],walk_down:[479,474,481,477],
+  atk_side:[482,478,476,484,481,478],atk_down:[486,485,489,485,482,483],
+  atk_up:[480,481,486,487,480,482],hit_side:[484,484,480]}:null;
+ for(const [k,n] of Object.entries({idle_side:4,walk_side:6,walk_down:4,walk_up:4,atk_side:6,atk_down:6,atk_up:6,hit_side:3,death_side:6})){
+  const S=sheets[k]={path:dir+k+n+'.webp',n};
+  if(chair?.[k])S.feet=chair[k].map(y=>Math.round(y*320/512));
+ }
+ const vis=chair?250:255;
+ table['@samong:'+name]={name,game:name,own:1,anyRef:1,full:1,idle:[],block:[],cell:320,foot:305,cx:160,vis,sheets};
+ // 방향 시트가 준비되는 동안에도 같은 인물의 대기 칸을 쓴다.
+ const m={id,name,path:sheets.idle_side.path,cell:[320,320],pivot:[160,chair?300:305],visibleHeight:vis,move:[0,1,2,3],attack:[0,1,2,3]};
+ towerRows.set(id,m);return m;
+}
 function assign(e){if(!prefs.on||!idx||!e||e.r200Checked||!e.samongR103||major(e)||objective(e))return e?.r200Shade?byId(e.r200Shade):null;
+ const tm=towerRow(e);
+ if(tm){
+  e.r200Checked=true;e.r200Shade=tm.id;e.r200OrigName=e.name;e.name=tm.name;
+  if(e.profile)e.profile={...e.profile,name:tm.name};
+  stats.assigned++;return tm;
+ }
  const z=zoneKey(),list=byZone[z];e.r200Checked=true;if(!list)return null;
  if(z==='S-06'&&/상대 초인|지휘 (개체|기체)/.test(String(e.name||'')))return null;
  const u=hash(e.id);if(u<prefs.puppetShare){stats.puppetKept++;return null;}
  const m=list[Math.floor(hash(e.id+':shade')*list.length)%list.length];e.r200Shade=m.id;e.r200OrigName=e.name;e.name=m.name;if(e.profile)e.profile.name=m.name;stats.assigned++;return m;}
-const byId=id=>idx?.mobs?.find(m=>m.id===id)||null;
+const byId=id=>towerRows.get(id)||idx?.mobs?.find(m=>m.id===id)||null;
 const T=()=>typeof time==='number'?time:performance.now()/1000;
 function cellFor(e,m){const n=m.move.length;
  if(e.attack&&Number.isFinite(e.attack.elapsed)){const sh=e.attack.shape154||e.combatProfile?.attackShape||{},tot=Math.max(.2,(e.attack.castWindup150??sh.windup??.45)+(sh.active??.15)+(sh.recovery??.35));const u=Math.min(.999,Math.max(0,e.attack.elapsed/tot));return m.attack[Math.floor(u*m.attack.length)];}

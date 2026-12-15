@@ -50,6 +50,43 @@ function lockAttack(s,A){const X=sideX(Math.cos(A.g),Math.sin(A.g));if(s.aim===n
 const live=e=>e.hp>0&&e.spawnState!=='dead';
 // R1053(사용자 2026-11-15 "보스들이 좌우를 번갈아서 보는 이유 … 전투중이니까 공격적으로 달려들어야지"): 보스·중간보스는 전투 중(6칸 안) 걸을 때도 영웅 쪽 — 규칙은 enemy-rules-r1053.js(docs/enemy-combat-rules.md ①)
 const majorFace=(e,td)=>{try{return !!window.__STORYWORLD_ENEMY_RULES_R1053__?.faceHero?.(e,td);}catch(_){return false;}};
+// SW-0033. 충돌 처리 뒤 실제 이동을 짧게 모은다. 제자리 왕복이나 벽을 향한
+// 걸음이 상쇄될 때만 그림 기준점을 잡는다. 물리 좌표와 공격 판정에는 쓰지 않는다.
+const samples=new WeakMap();
+function settled(e){
+ if(!managed(e)||e.r953Ally)return null;
+ const t=T(),x=e.x,y=e.y;
+ let a=samples.get(e);
+ if(!(e.hp>0)||e.hitTimer>0||e.attack&&!fakeAtk(e.attack)||e.rangedWindup>0||
+    e.r1462Cast||atkAngle(e)||e.spawnState==='dead'||!Number.isFinite(x+y)){
+  if(a)samples.delete(e);
+  return null;
+ }
+ if(!a||t<a.t||t-a.t>.2||Math.hypot(x-a.px,y-a.py)>.3){
+  samples.set(e,{x,y,px:x,py:y,t,start:t,path:0,steps:0,held:false});
+  return null;
+ }
+ if(t===a.t)return a.held?a:null;
+ const dt=t-a.t,step=Math.hypot(x-a.px,y-a.py);
+ a.px=x;a.py=y;a.t=t;
+ const net=Math.hypot(x-a.x,y-a.y);
+ if(a.held){
+  if(net<=.078)return a;
+  a.held=false;
+ }else{
+  a.path+=step;
+  const own=window.__STORYWORLD_COMBAT_FLOW_R425__?.ownStep?.(e);
+  if(own&&t>=own.t&&t-own.t<.12)a.steps+=own.sp*dt;
+  if(t-a.start<.115)return null;
+  if(net<.055&&((a.path>.035&&net<a.path*.42)||(a.steps>.035&&net<a.steps*.34))){
+   a.held=true;
+   stats.settled=(stats.settled||0)+1;
+   return a;
+  }
+ }
+ a.x=x;a.y=y;a.start=t;a.path=a.steps=0;
+ return null;
+}
 function update(e){let s=S.get(e);const t=T();
  // R953 allies aim at enemies. Keep their source heading so other renderers
  // still recognize R444 ownership and do not turn them back toward player.
@@ -68,11 +105,16 @@ function update(e){let s=S.get(e);const t=T();
  const sp=Math.max(.8,num(e.speed,2));
  if(dist>Math.max(.6,sp*dt*3+.15)){// 순간이동·넉백·스폰 자리 잡기: 걸음으로 보지 않는다. 블링크한 쪽(R230·R268·R286)이 정한 좌우는 받아들인다.
   s.vx=s.vy=0;s.tele=t;s.pend=null;s.owner='warp';s.trail=null;stats.jumps++;const A0=atkAngle(e);if(A0)return lockAttack(s,A0);const d=e.direction;if(d==='left'||d==='right')s.side=d;return s;}
+ const anchor=settled(e);
+ if(anchor){
+  s.vx=s.vy=s.mvx=s.mvy=0;s.trail=null;
+ }else{
  const k=1-Math.exp(-dt/.07);s.vx+=(dx/dt-s.vx)*k;s.vy+=(dy/dt-s.vy)*k;s.mvx=dx/dt;s.mvy=dy/dt;trailAdd(s,e.x,e.y,dist);
+ }
  const A=atkAngle(e);
  if(A)return lockAttack(s,A);
  s.aim=null;
- const p=P(),tx=p?p.x-e.x:0,ty=p?p.y-.15-e.y:0,td=Math.hypot(tx,ty);
+ const p=P(),body=anchor||e,tx=p?p.x-body.x:0,ty=p?p.y-.15-body.y:0,td=Math.hypot(tx,ty);
  // R1053: 전투 중 영웅을 보는 적(enemy-rules ①)은 맞는 동안에도 영웅 쪽을 따른다(움찔마다 좌우가 굳어 영웅이 돌면 등을 보였음). 순간이동 직후 0.15초는 그대로 둔다.
  if((e.hitTimer>0&&!(p&&p.hp>0&&majorFace(e,td)))||t-num(s.tele,-9)<.15){s.owner='hold';s.pend=null;return s;}
  const engaged=!!(p&&p.hp>0&&td<Math.max(6,num(e.combatProfile?.aggro,7)));
@@ -83,7 +125,7 @@ function update(e){let s=S.get(e);const t=T();
  else if(engaged&&td<6){vec=[tx,ty];owner='face';hold=.22;}
  s.owner=owner;
  if(vec){const X=sideX(vec[0],vec[1]),Y=(vec[0]+vec[1])/2,m=Math.hypot(X,Y)||1;
-  const ok=owner==='face'?Math.abs((p.x-p.y)-(e.x-e.y))>.4:Math.abs(X)/m>.3;// 세로가 뚜렷하면 마지막 좌우 유지(옆모습 한 장 그림)
+  const ok=owner==='face'?Math.abs((p.x-p.y)-(body.x-body.y))>.4:Math.abs(X)/m>.3;// 세로가 뚜렷하면 마지막 좌우 유지(옆모습 한 장 그림)
   if(ok){const want=X>0?'right':'left';if(want!==s.side){if(s.pend!==want){s.pend=want;s.since=t;}if(t-s.since>=hold&&(owner!=='move'||t-s.since>=STAIR_MAX||trailAgrees(s,want))){s.side=want;s.pend=null;stats.turns++;}else if(owner==='move'&&t-s.since>=hold)stats.stairHolds=(stats.stairHolds||0)+1;}else s.pend=null;}
   dir4(s,vec[0],vec[1],false);}
  return s;}
@@ -137,5 +179,5 @@ function debugDraw(e,s){if(!(e.hp>0)||typeof project!=='function'||typeof ctx!==
   ctx.fillText(st+' · '+s.owner+' · '+(s.side==='left'?'◀':'▶')+(s.d4?' '+s.d4[0]:''),q.x,q.y+14);}finally{ctx.restore();}}
 function set(p={}){for(const k of['on','debug','shadows'])if(typeof p[k]==='boolean')prefs[k]=p[k];try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return{...prefs};}
 window.__STORYWORLD_ENEMY_FACE_R444__=Object.freeze({revision:REV,left,side,d4,state:e=>{const s=state(e);return s?{side:s.side,d4:s.d4,owner:s.owner,aim:s.aim,vx:s.vx,vy:s.vy}:null;},
- owns:managed,noShadows,set,poseFlip,inspect:()=>({revision:REV,prefs:{...prefs},stats:{...stats,owner:{...stats.owner}},lastError})});
+ settled,owns:managed,noShadows,set,poseFlip,inspect:()=>({revision:REV,prefs:{...prefs},stats:{...stats,owner:{...stats.owner}},lastError})});
 })();

@@ -1,0 +1,11 @@
+hwando { probes: 38, maxMm: 0.5, liftMm: [ 95, 95 ], maxAngleDeg: 6.82 }
+seoha { probes: 39, maxMm: 0, liftMm: [ 95, 95 ], maxAngleDeg: 6.94 }
+neon { probes: 34, maxMm: 0.5, liftMm: [ 94.9, 95 ], maxAngleDeg: 6.61 }
+lauren { probes: 34, maxMm: 0.7, liftMm: [ 95, 95 ], maxAngleDeg: 6.03 }
+michaela { probes: 30, maxMm: 0, liftMm: [ 95, 95 ], maxAngleDeg: 6.01 }
+slayer { probes: 33, maxMm: 1, liftMm: [ 95, 95 ], maxAngleDeg: 6.38 }
+hunter { probes: 37, maxMm: 0, liftMm: [ 95, 95 ], maxAngleDeg: 7.06 }
+gunner { probes: 37, maxMm: 0.5, liftMm: [ 94.7, 95 ], maxAngleDeg: 5.47 }
+persona { probes: 17, maxMm: 0, liftMm: [ 95, 95 ], maxAngleDeg: 6.94 }
+ego { probes: 32, maxMm: 0.6, liftMm: [ 95, 95 ], maxAngleDeg: 6.95 }
+{ frames: 1920, combos: 792, peakMm: 1, errors: 0 }

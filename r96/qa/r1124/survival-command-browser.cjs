@@ -12,6 +12,85 @@ function check(name,pass,detail){checks.push({name,pass:!!pass,detail});console.
 const state=p=>p.evaluate(()=>({view:window.__STORYWORLD_SURVIVAL_COMMAND_R1124__?.state(),defense:window.__STORYWORLD_HERO_DEFENSE_R720__.state(),hero:{x:player.x,y:player.y,hero:player.hero},cam:{...cam},auto,command,route:route.map(q=>({...q})),modal,time}));
 async function waitGame(p,seconds){const t=await p.evaluate(()=>time);await p.waitForFunction(t=>time>=t,t+seconds,{timeout:90000});}
 async function shot(p,name){await p.screenshot({path:path.join(SHOTS,name+'.png')});screens.push(name+'.png');}
+// R1477: the placement fixture must earn its hero roster, not disable the new gate.
+// Use the native north/forward triggers and return control; only set the QA avatar
+// position, grant ordinary XP through R600's existing helper and shorten boss HP
+// through R1431's existing QA helper. Never edit progression, rewards or saves.
+async function r1477Gate(p,wins,locked){
+ await p.keyboard.press('b');await p.locator('#r720Panel').waitFor();
+ const r=await p.evaluate(locked=>{
+  const d=window.__STORYWORLD_HERO_DEFENSE_R720__,a=window.__STORYWORLD_SURVIVAL_TOWER_PROGRESSION_R1477__;
+  const before=d.state(),card=[...document.querySelectorAll('#r720Panel .r720Hero')].find(el=>el.querySelector('b')?.textContent===HEROES.gunner.name);
+  const button=card?.querySelector('button'),summary=a.summary(),lock=a.heroLock('gunner',before.main);
+  const refusal=locked?d.buy('gunner'):null,after=d.state();
+  return {summary,lock,refusal,priceUnchanged:before.crystals===after.crystals,unowned:!after.owned.gunner,noSlots:after.slots.length===0,buy:button?.dataset.r720buy,disabled:button?.disabled,copy:card?.innerText};
+ },locked);
+ check('R1477 본진 복귀 '+wins+'처치: 기억사수 '+(locked?'잠김 · 무차감':'영입 가능'),
+  r.summary?.tower===wins&&r.summary?.kills===wins&&r.unowned&&r.noSlots&&r.priceUnchanged&&
+  (locked?r.lock?.need===2&&r.lock?.have===wins&&r.refusal?.ok===false&&r.refusal?.why==='locked'&&r.buy===undefined&&r.disabled===true&&r.copy?.includes('보스 2회 처치 필요'):r.lock===null&&r.buy==='gunner'&&r.disabled===false),r);
+ await p.locator('#r720Close').click();
+}
+async function r1477Visit(p,from,to,{fresh=false}={}){
+ if(!fresh)await p.evaluate(()=>{
+  const s=window.__STORYWORLD_SURVIVAL_R600__,a=window.__STORYWORLD_SURVIVAL_TOWER_PROGRESSION_R1477__,now=s.state(),need=a.pure.reqLevel(5,now.diff);
+  let xp=0;for(let lv=now.lv;lv<need;lv++)xp+=s.pure.xpNeed(lv);
+  if(xp>0)s.qaCredit(xp/s.pure.diffOf(now.diff).xp);
+ });
+ await p.waitForFunction(()=>!modal&&!loading&&window.__STORYWORLD_SURVIVAL_TOWER_PROGRESSION_R1477__?.northReady()&&room.props?.some(q=>q.id==='r1430:wing:N'),null,{timeout:60000});
+ const base=await p.evaluate(()=>{
+  const q=room.props.find(q=>q.id==='r1430:wing:N'),id=room.id,lv=window.__STORYWORLD_SURVIVAL_R600__.state().lv;
+  auto=false;guide=false;player.x=q.x;player.y=q.y;route=[];command=null;target=null;
+  return {id,lv};
+ });
+ if(fresh)check('R1477 기존 북쪽 문은 새 솔로 판의 생존 Lv1에서 시작',base.lv===1,base);
+ for(let floor=from;floor<=to;floor++){
+  await p.waitForFunction(expected=>{
+   const t=window.__STORYWORLD_TOWER_R1431__?.state();
+   return !loading&&room?.towerR1431&&t?.here&&t.wing&&t.floor===expected&&t.phase==='fight'&&!!document.getElementById('r1477Return');
+  },floor,{timeout:120000});
+  const cleared=await p.evaluate(()=>{
+   player.invincible=99999;player.attackCD=999;player.specialCD=999;player.egoCD=999;
+   return window.__STORYWORLD_TOWER_R1431__.qaClear();
+  });
+  if(!cleared)throw new Error('R1477 QA boss clear did not enter native kill path, floor '+floor);
+  await p.waitForFunction(()=>!loading&&window.__STORYWORLD_TOWER_R1431__?.state().phase==='cleared',null,{timeout:30000});
+  if(fresh)check('R1477 Lv1 첫 처치 후 2층 봉인 유지',await p.evaluate(()=>!window.__STORYWORLD_TOWER_R1431__.state().doorOpen));
+  if(floor<to)await p.evaluate(()=>{
+   const t=window.__STORYWORLD_TOWER_R1431__,L=room.exploration,q=L.towerR1431.door,at={x:q.x,y:q.y+.6};
+   if(!t.pure.doorTrigger(L,at.x,at.y))throw new Error('R1477 progression did not open forward door');
+   player.x=at.x;player.y=at.y;route=[];command=null;target=null;
+  });
+ }
+ await p.locator('#r1477Return').click();
+ await p.waitForFunction(id=>!loading&&room?.id===id&&room.survivalR600&&!room.towerR1431&&!window.__STORYWORLD_TOWER_R1431__.state().active,
+  base.id,{timeout:120000});
+ const count=await p.evaluate(()=>window.__STORYWORLD_SURVIVAL_TOWER_PROGRESSION_R1477__.summary());
+ check('R1477 실제 북쪽 탑 '+from+'~'+to+'층 처치, 같은 생존 본진 복귀',count?.tower===to&&count?.kills===to&&count?.east===0,count);
+}
+async function prepareR1477(p,label){
+ if(label==='after'){
+  await r1477Gate(p,0,true);
+  await r1477Visit(p,1,1,{fresh:true});
+  await r1477Gate(p,1,true);
+  await r1477Visit(p,2,2);
+  await r1477Gate(p,2,false);
+  await r1477Visit(p,3,5);
+ }else await r1477Visit(p,1,5);
+ // Keep the original command/placement checks and their hero IDs (including
+ // Lauren in the fifth-purchase/replacement step, which now takes 5 wins).
+ const roster=await p.evaluate(()=>{
+  const a=window.__STORYWORLD_SURVIVAL_TOWER_PROGRESSION_R1477__,d=window.__STORYWORLD_HERO_DEFENSE_R720__.state();
+  return {locks:['gunner','neon','lauren'].map(id=>a.heroLock(id,d.main)),crystals:d.crystals};
+ });
+ check(label+' 기존 배치 회귀에 필요한 세 영웅의 정식 해금',roster.locks.every(v=>v===null)&&roster.crystals>=5000,roster);
+ // Room entry resets transient combat fields. Restore only the same QA controls
+ // the preexisting regression installs before placing its fixtures.
+ await p.evaluate(()=>{
+  auto=false;guide=false;player.invincible=99999;player.attackCD=999;player.specialCD=999;player.egoCD=999;
+  player.storyWER??={ready:{},buffs:{}};for(const k of ['w','e','r'])player.storyWER.ready[player.hero+':'+k]=time+999;
+ });
+ await p.waitForFunction(()=>{const s=window.__STORYWORLD_DANCE_FREE_R706__?.state?.();return !s||(!s.body&&!s.dancing);},null,{timeout:120000});
+}
 async function boot(browser,url,label,options={}){
  const context=await browser.newContext({viewport:PC,...options});
  await context.addInitScript(()=>localStorage.setItem('storyworld.r183.scene3d',JSON.stringify({on:false})));
@@ -26,6 +105,18 @@ async function boot(browser,url,label,options={}){
  // 게임 시작 직후 이미 발동한 실검무가 끝나야 직접 좌표 fixture와 R706 본체 기억이 어긋나지 않는다.
  // modal은 엔진 시간을 멈추지만 R706의 마지막 본체 복원까지 멈추지는 않는다.
  await p.waitForFunction(()=>{const s=window.__STORYWORLD_DANCE_FREE_R706__?.state?.();return !s||(!s.body&&!s.dancing);},null,{timeout:120000});
+ const progression=await p.evaluate(()=>{
+  const wired=[...document.scripts].some(s=>s.getAttribute('src')?.split('?')[0].endsWith('/survival-tower-progression-r1477.js'));
+  const ready=typeof window.__STORYWORLD_SURVIVAL_TOWER_PROGRESSION_R1477__?.northReady==='function';
+  return {wired,ready};
+ });
+ if(progression.wired!==progression.ready)throw new Error('R1477 progression script wiring mismatch');
+ if(progression.ready)await prepareR1477(p,label);
+ else if(label==='before'){
+  await p.keyboard.press('b');await p.locator('#r720Panel').waitFor();
+  check('before: 탑 진행 모듈 없는 기존 빌드는 첫 판부터 기억사수 영입 가능',await p.locator('[data-r720buy="gunner"]').isEnabled());
+  await p.locator('#r720Close').click();
+ }
  for(const [hero,dx,dy] of [['gunner',3,0],['neon',-3,0]]){
   // UI 영입/배치는 그대로 실행하고 준비 위치만 전투 정지 뒤 설정한다.
   await p.keyboard.press('b');await p.locator('#r720Panel').waitFor();
@@ -113,6 +204,8 @@ async function comparison(p,prefix){
   await p.locator('#survivalStartR600').click();await p.locator('[data-r600diff="normal"]').click();await p.locator('[data-r600hero="hwando"]').click();await p.locator('#r600Go').click();
   await p.waitForFunction(()=>window.__STORYWORLD_SURVIVAL_R600__.here()&&!loading&&window.__STORYWORLD_SURVIVAL_R600__.state().ready,null,{timeout:180000});
   s=await state(p);check('새 판은 본영웅 시점/빈 배치/선택위치 없음',!s.view.baseView&&s.view.selected===null&&s.defense.slots.length===0,s);
+ const resetProgress=await p.evaluate(()=>window.__STORYWORLD_SURVIVAL_TOWER_PROGRESSION_R1477__?.summary());
+ if(resetProgress)check('R1477 새 판은 직전 판의 탑 처치 수를 상속하지 않는다',resetProgress.kills===0&&resetProgress.tower===0&&resetProgress.next===1,resetProgress);
   const health=await p.evaluate(()=>({command:window.__STORYWORLD_SURVIVAL_COMMAND_R1124__.state(),defense:window.__STORYWORLD_HERO_DEFENSE_R720__.inspect(),gunner:window.__STORYWORLD_GUNNER_ARMS_R561__.inspect()}));
   check('신규/배치/기억사수 모듈 오류 없음',health.command.stats.errors===0&&health.defense.stats.errors===0&&!health.gunner.lastError,health);
   await b.context.close();

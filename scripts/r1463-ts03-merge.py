@@ -1,4 +1,4 @@
-# R1463 TS-03 경비원: Dots 8시트(이미 512칸·발 줄 488) + 사용자 Gemini 걷기 3장(초록 배경)을 한 몸 키로 합친다.
+# R1463 TS-03 경비원(TS-04~ 는 Dots 11시트 전부 — 걷기 Gemini 부분 건너뜀, --imp 로 fx 터지는 칸): Dots 8시트(이미 512칸·발 줄 488) + 사용자 Gemini 걷기 3장(초록 배경)을 한 몸 키로 합친다.
 #  걷기는 r1463-ts-apply.py 의 키 빼기·칸 나누기·몸 맞춤을 그대로 쓰고, 몸 키는 Dots 대기 시트의 키(꼭대기~발 줄)에 맞춘다.
 #  Dots skill_fx8 은 알파 최대 76 이라 게임에서 안 보임 → ≤8 지우고 ×K(터지는 칸 ×KI, 255 상한). 걷기에는 walkbob(QA 12-10)·clean8.
 #  python3 scripts/r1463-ts03-merge.py <src(TS-03, dots/ 하위 폴더 포함)> <out png 폴더> [--apply <webp 폴더>]
@@ -7,7 +7,8 @@ import numpy as np
 from PIL import Image
 here = os.path.dirname(os.path.abspath(__file__)); sp = importlib.util.spec_from_file_location('ta', os.path.join(here, 'r1463-ts-apply.py')); ta = importlib.util.module_from_spec(sp); sp.loader.exec_module(ta)
 src, out = sys.argv[1], sys.argv[2]; ap = sys.argv[sys.argv.index('--apply') + 1] if '--apply' in sys.argv else None
-K, KI, IMP = 2.4, 3.2, (3, 4)
+K, KI = 2.4, 3.2; IMP = tuple(int(x) for x in sys.argv[sys.argv.index('--imp') + 1].split(',')) if '--imp' in sys.argv else (3, 4)
+DOTSWALK = os.path.exists(os.path.join(src, 'dots', 'walk_side6.png'))  # TS-04~ 는 Dots 가 걷기까지 다 그림 → Gemini 걷기·색 맞춤·walkbob 건너뜀
 os.makedirs(out, exist_ok=True); rep = {}
 def height(path):
     a = np.array(Image.open(path).convert('RGBA'))[..., 3]; hs = []
@@ -16,7 +17,7 @@ def height(path):
     return statistics.median(hs)
 T = height(os.path.join(src, 'dots', 'idle_side4.png')); rep['T'] = T
 sheets = {}
-for sk, n in (('walk_side', 6), ('walk_up', 4), ('walk_down', 4)):
+for sk, n in (() if DOTSWALK else (('walk_side', 6), ('walk_up', 4), ('walk_down', 4))):
     cells, wm = ta.load(os.path.join(src, f'{sk}{n}.png'), n, 'green'); cells = [ta.clean(c, .006) for c in cells]
     M = [ta.measure(c) for c in cells]; mf = statistics.median([m['foot'] for m in M])
     for m in M:
@@ -32,7 +33,7 @@ for sk, n in (('walk_side', 6), ('walk_up', 4), ('walk_down', 4)):
             if 0 <= yy < 512: cell.paste(c.crop((0, y, 512, y + 1)), (int(round(7 * ph * t * t)), yy))
         bob.append(cell)
     sheets[sk] = bob; rep[sk] = {'scale': round(s, 4), 'watermark_px': wm}
-for f in sorted(os.listdir(os.path.join(src, 'dots'))):
+for f in sorted(x for x in os.listdir(os.path.join(src, 'dots')) if x.endswith('.png')):
     im = Image.open(os.path.join(src, 'dots', f)).convert('RGBA'); n = im.width // 512; sk = f[:-4].rstrip('0123456789')
     cs = [im.crop((i * 512, 0, i * 512 + 512, 512)) for i in range(n)]
     if sk == 'skill_fx':
@@ -44,7 +45,7 @@ ref = np.array(sheets['idle_side'][0]).astype(float); rm = ref[..., 3] > 200; RM
 def bodyh(c):
     a = np.array(c)[..., 3]; ys = np.nonzero((a > 40).sum(1) >= 3)[0]; return int(ys[-1]) + 1 - int(ys[0])
 H0 = statistics.median([bodyh(c) for c in sheets['idle_side']])
-for sk in ('walk_side', 'walk_up', 'walk_down'):
+for sk in (() if DOTSWALK else ('walk_side', 'walk_up', 'walk_down')):
     arr = [np.array(c).astype(float) for c in sheets[sk]]; m = np.concatenate([a[..., 3].ravel() > 200 for a in arr])
     for k in range(3):
         v = np.concatenate([a[..., k].ravel() for a in arr])[m]; mu, sd = v.mean(), max(1, v.std())

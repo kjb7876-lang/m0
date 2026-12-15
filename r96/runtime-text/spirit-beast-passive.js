@@ -5,6 +5,7 @@
   if (window.SpiritBeastPassive) return;
 
   const CHANCE = .0777, COOLDOWN = 7, WINDUP = .16, AFTERGLOW = .46;
+  const LIFETIME = 7, VOLLEY = [0, 2.25, 4.5];
   const MAX_TARGETS = 8, MAX_KEYS = 192;
   function beast(id, name, effect, movement, radius, power, core, speed, height) {
     return Object.freeze({id, name, effect, movement, chance: CHANCE, cooldown: COOLDOWN,
@@ -24,8 +25,8 @@
   });
 
   const live = [], seen = new Set();
-  const stats = {rolls: 0, spawns: 0, impacts: 0, damagingHits: 0, misses: 0};
-  let owner, arena, region, plane, identity, readyAt = -Infinity, lastTime, warmed;
+  const stats = {rolls: 0, spawns: 0, launches: 0, impacts: 0, damagingHits: 0, misses: 0};
+  let companion, owner, arena, region, plane, identity, readyAt = -Infinity, lastTime, warmed;
   let serial = 0, dealing = false;
   const cap = (value, lo, hi) => Math.max(lo, Math.min(hi, value));
   const positioned = e => e && Number.isFinite(e.x) && Number.isFinite(e.y);
@@ -58,7 +59,7 @@
   function description() {
     const hero = heroId(), spec = catalog[hero];
     if (!spec) return '';
-    return spec.name + ' · ' + spec.effect + ' · Lv.' + unlockLevel(hero) +
+    return spec.name + ' · ' + spec.effect + ' · 7초 동행, 잔상 3회(각 피해 ⅓) · Lv.' + unlockLevel(hero) +
       ' 해금 · 직접 적중 시 ' + (spec.chance * 100).toFixed(2) + '% · 재사용 ' + spec.cooldown + '초';
   }
   function paused() {
@@ -74,6 +75,7 @@
     return m === 'host' && c.localPlayer?.() === (p.__coopFacadeR62 ? c.currentPlayer?.() : p);
   }
   function reset() {
+    companion = null;
     live.length = 0;
     seen.clear();
     readyAt = -Infinity;
@@ -141,25 +143,64 @@
     return next;
   }
 
-  function launch(p, target, h) {
-    const spec = catalog[h];
-    const tx = hitX(target), ty = hitY(target);
-    const vx = tx - p.x, vy = ty - p.y, len = Math.hypot(vx, vy);
-    const ux = len > .001 ? vx / len : 1, uy = len > .001 ? vy / len : 0;
-    let x = p.x, y = p.y;
-    if (spec.movement === 'flank' || spec.movement === 'bless') {
-      const side = spec.movement === 'flank' ? 2.1 : .95;
-      const a = {x: tx - ux * 1.9 - uy * side, y: ty - uy * 1.9 + ux * side};
-      if ((typeof blocked !== 'function' || !blocked(a.x, a.y, .2, arena)) && clear(a, target)) { x = a.x; y = a.y; }
+  // The companion is visual only. Keep one flank for this summon and pull in
+  // against a wall, so its projectiles cannot begin across the wall.
+  function follow(c, p, dt) {
+    let x = p.x - .98 * c.side, y = p.y + .10 * c.side;
+    // Follow with a short, bounded lag. Never trail across a warp or through a wall.
+    if (dt > 0) {
+      const dx = c.x - x, dy = c.y - y, d = Math.hypot(dx, dy);
+      if (d > .001 && d < 1.6) {
+        const lag = Math.min(.31 / d, Math.exp(-dt * (c.lift ? 10 : 15)));
+        x += dx * lag; y += dy * lag;
+      }
     }
+    const k = terrainContact153(p.x, p.y, x, y, .22, c.scene);
+    const fraction = k == null ? 1 : cap(k - .08, 0, 1);
+    c.x = p.x + (x - p.x) * fraction;
+    c.y = p.y + (y - p.y) * fraction;
+    c.progress = c.age / LIFETIME;
+  }
+  function aim(c) {
+    const r = c.scene;
+    if (enemy(c.target) && r.enemies.includes(c.target) &&
+        Math.hypot(c.target.x - c.x, c.target.y - c.y) <= 18 && clear(c, c.target)) return c.target;
+    let best = 18 * 18, next = null;
+    for (const e of r.enemies) {
+      if (!enemy(e)) continue;
+      const d = (e.x - c.x) ** 2 + (e.y - c.y) ** 2;
+      if (d <= best && clear(c, e)) { best = d; next = e; }
+    }
+    return next;
+  }
+  function launch(c) {
+    // No enemy left: spend the shot along the last bearing. No automatic damage.
+    const {spec, x, y} = c;
+    const target = c.sent ? aim(c) : c.target;
+    const tx = target ? hitX(target) : x + c.dx * 6;
+    const ty = target ? hitY(target) : y + c.dy * 6;
+    const ux = c.dx, uy = c.dy;
     const distance = Math.hypot(tx - x, ty - y);
     const dx = distance > .001 ? (tx - x) / distance : ux, dy = distance > .001 ? (ty - y) / distance : uy;
     const range = cap(distance + .9, 1.25, 18);
+    c.lastShot = c.age;
+    c.dx = dx; c.dy = dy; c.target = target;
+    live.unshift({serial: ++serial, hero: c.hero, id: spec.id, name: spec.name, phase: 'travel',
+      shot: ++c.sent, progress: 0, x, y, sx: x, sy: y, dx, dy, lift: c.lift, startLift: c.lift, radius: spec.radius,
+      target, range, age: 0, distance: 0, damage: c.damage / VOLLEY.length, owner: c.owner, scene: c.scene, spec});
+    stats.launches++;
+  }
+  function summon(p, target, h) {
     const attack = typeof attackPower === 'function' ? attackPower() : 0;
     if (!(Number.isFinite(attack) && attack > 0)) return false;
-    live.push({serial: ++serial, hero: h, id: spec.id, name: spec.name, phase: 'travel', progress: 0,
-      x, y, sx: x, sy: y, dx, dy, lift: 0, radius: spec.radius, target, range, age: 0, distance: 0,
-      damage: attack * spec.power, owner: p, scene: arena, spec});
+    const spec = catalog[h], side = hitX(target) - hitY(target) >= p.x - p.y ? 1 : -1;
+    companion = {serial: ++serial, hero: h, id: spec.id, name: spec.name, spec, target,
+      phase: 'companion', owner: p, scene: arena, age: 0, sent: 0, dx: side, dy: 0,
+      lift: ['dive','dash','track','swoop'].includes(spec.movement) ? .9 : 0, side, damage: attack * spec.power};
+    follow(companion, p);
+    live.push(companion);
+    launch(companion);
+    lastTime = now();
     stats.spawns++;
     return true;
   }
@@ -175,7 +216,7 @@
     if (!h || !eligibleId() || seen.has(key) || !r.enemies.includes(e)) return;
     if (seen.size >= MAX_KEYS) seen.delete(seen.values().next().value);
     seen.add(key);
-    if (live.length || t < readyAt) return;
+    if (companion || t < readyAt) return;
     const spec = catalog[h], renderer = window.SpiritBeastRender;
     if (typeof renderer?.ready === 'function' && !renderer.ready(spec.id)) {
       renderer.preload?.(spec.id);
@@ -185,7 +226,7 @@
     if (!target) return;
     stats.rolls++;
     if (Math.random() >= spec.chance) return;
-    if (launch(p, target, h)) {
+    if (summon(p, target, h)) {
       readyAt = t + spec.cooldown;
       window.SpiritBeastRender?.preload?.(spec.id);
     }
@@ -218,7 +259,7 @@
       }
       if (hits && v.hero === 'michaela' && scene() === v.scene && current() === v.owner && v.owner.hp > 0 && typeof maxHP === 'function') {
         const max = maxHP();
-        if (Number.isFinite(max) && max > v.owner.hp) v.owner.hp = Math.min(max, v.owner.hp + Math.min(max * .025, v.damage * .16));
+        if (Number.isFinite(max) && max > v.owner.hp) v.owner.hp = Math.min(max, v.owner.hp + Math.min(max * .025 / VOLLEY.length, v.damage * .16));
       }
     } finally { dealing = false; }
   }
@@ -250,6 +291,7 @@
     v.progress = Math.min(1, v.distance / v.range);
     const wave = Math.sin(Math.PI * v.progress * (v.spec.movement === 'hop' ? 2 : 1));
     v.lift = v.spec.height * (v.spec.movement === 'track' ? .8 + .2 * wave : Math.abs(wave));
+    v.lift += v.startLift * (1 - v.progress) ** 3;
     if (foe) { impact(v, foe); return true; }
     if (v.progress >= 1) { stats.misses++; return false; }
     return true;
@@ -271,7 +313,22 @@
       warmed = renderer ? id : null; warmAt = t + .5;
     }
     if (!live.length || !(elapsed > 0 && Number.isFinite(dt) && dt > 0)) return;
-    if (!advance(live[0], Math.min(dt, elapsed, .1))) live.length = 0;
+    const step = Math.min(dt, elapsed);
+    for (let i = live.length - 1; i >= 0; i--) {
+      const v = live[i];
+      if (v === companion) continue;
+      if (!advance(v, step)) live.splice(i, 1);
+      if (scene() !== r || current() !== p || !(p.hp > 0)) { reset(); return; }
+    }
+    const c = companion;
+    if (!c) return;
+    c.age += step;
+    follow(c, p, step);
+    while (c.sent < VOLLEY.length && c.age + 1e-8 >= VOLLEY[c.sent]) launch(c);
+    if (c.age + 1e-8 >= LIFETIME) {
+      live.splice(live.indexOf(c), 1);
+      companion = null;
+    }
   }
 
   const EMPTY = Object.freeze([]);

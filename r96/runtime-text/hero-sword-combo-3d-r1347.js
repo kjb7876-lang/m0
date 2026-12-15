@@ -36,7 +36,7 @@ const REST={
 const K=(t,at,dir,twist=0,lean=0,pole=POLE)=>({t,at,dir,twist,lean,pole});
 const MOVES=[
  {id:'down',name:'내려베기',video:'3.0~4.2초',windup:.20,strike:.50,keys:[
-  K(.20,[-.02,.30,-.02],[-.35,.55,-.76],-25,-8,[-.8,.1,-.3]),
+  K(.20,[-.02,.30,-.02],[-.30,.83,-.42],-25,-8,[-.8,.1,-.3]),
   K(.34,[.08,.25,.25],[.05,.90,.43],-5,2,[-.8,-.1,-.2]),
   K(.42,[.16,.08,.40],[.25,.35,.90],5,7),
   K(.50,[.22,-.10,.45],[.40,-.45,.80],15,12),
@@ -51,27 +51,27 @@ const MOVES=[
   K(.50,[.08,-.06,.58],[.02,.04,1],15,15,[-.5,-.8,0]),// 한 번에 가슴 높이로 곧게 찔러(낮게 찌르기와 높이로 구분, 두 손 대검이 닿는 깊이)
   K(.70,[.08,-.07,.57],[.02,.04,1],15,15,[-.5,-.8,0])]},
  {id:'sweep',name:'횡베기',video:'2.4~3.0초',windup:.26,strike:.52,keys:[
-  K(.26,[-.32,-.10,.10],[-.85,.10,-.35],-35,5),
+  K(.26,[-.32,-.10,.10],[-.94,.10,-.12],-35,5),
   K(.36,[-.26,-.10,.28],[-.70,.08,.70],-25,6),
   K(.44,[-.15,-.10,.40],[-.25,.05,.97],-15,8),
   K(.52,[.18,-.10,.45],[.70,.05,.71],15,8),
   K(.68,[.35,-.12,.30],[.90,.05,.25],35,6)]},
  {id:'wrap',name:'감아베기',video:'7.0~8.2초',windup:.32,strike:.54,keys:[
-  K(.18,[.05,.32,.05],[.70,.35,-.62],15,-5,[-.8,.2,-.1]),
-  K(.32,[-.02,.38,-.02],[-.55,.35,-.76],10,-8,[-.8,.2,-.2]),
+  K(.18,[.05,.32,.05],[.16,.91,-.32],15,-5,[-.8,.2,-.1]),
+  K(.32,[-.02,.38,-.02],[-.50,.68,-.54],10,-8,[-.8,.2,-.2]),
   K(.40,[-.15,.30,.25],[-.45,.85,.15],-5,0,[-.8,0,-.2]),
   K(.47,[-.08,.12,.42],[-.35,.30,.89],-12,6),// R1360: 감아 돈 칼이 몸 정면(±30°)을 지나며 벤다
   K(.54,[-.14,-.10,.47],[-.40,-.35,.85],-20,12),
   K(.72,[-.30,-.38,.25],[-.60,-.72,.35],-25,15)]},
  // 영상2(무예도보통지 예도 총도 시연 58초) — 첫 영상에 없는 결: 머리 위로 곧게 세웠다 정수리로 내려치기, 손등 쪽 역횡베기, 몸을 낮춰 길게 찌르기.
  {id:'chop',name:'정수리 내려치기',video:'영상2 2.0·17.1·32.1초',windup:.26,strike:.52,keys:[
-  K(.26,[-.05,.40,.02],[-.05,.55,-.83],-5,-10,[-.8,.2,-.2]),
+  K(.26,[-.05,.40,.02],[-.05,.84,-.54],-5,-10,[-.8,.2,-.2]),
   K(.36,[-.03,.30,.25],[0,.95,.30],-3,-2,[-.8,0,-.2]),
   K(.44,[0,.08,.45],[0,.20,.98],0,10),
   K(.52,[0,-.20,.48],[0,-.50,.87],0,18,[-.6,-.6,0]),
   K(.70,[0,-.35,.38],[0,-.75,.66],0,20,[-.6,-.6,0])]},
  {id:'backsweep',name:'역횡베기',video:'영상2 36.2·52.9초',windup:.26,strike:.52,keys:[
-  K(.26,[.30,-.15,.20],[.85,.05,-.40],35,5,[-.4,-.8,.3]),
+  K(.26,[.30,-.15,.20],[.94,.05,-.13],35,5,[-.4,-.8,.3]),
   K(.36,[.20,-.15,.38],[.65,0,.75],20,6,[-.5,-.8,.2]),
   K(.44,[0,-.15,.48],[-.15,0,.99],0,8),
   K(.52,[-.22,-.15,.42],[-.70,0,.71],-15,8),
@@ -103,9 +103,10 @@ const crv=(a,b,c,d,u)=>a.map((_,i)=>cr(a[i],b[i],c[i],d[i],u));
 //     ② 베기: 타격 .14(70ms) 앞부터 타격 순간까지 준비 자세 → 베기 끝(표의 마지막 키, 칼이 다 지나간 자리)을 가속하며 한 번에.
 //     ③ 멈춤: 타격 뒤 .08(40ms) 베기 끝 자리에서 정지(손맛·여운). ④ 거두기: 남은 시간에 대기 자세로.
 // R1406(사용자 11-29 "검만 휘젓는 거 같아서 맥아리가 없어 확실히 한동작씩 절도 있고 강렬하게"): 칼만 돌던 것을 온몸 베기로.
-//  예비동작 정지(CHAMBER, 움츠림 끝 30ms 겨눔) → 순간 가속 베기 → 히트스톱(HOLD .10, 50ms — 이제 칼만이 아니라 온몸·최종 자세가 멈춤) → 회수. 몸 값은 body() 참고. 끄기 storyworld.r1406.body=off.
+//  예비동작 정지(CHAMBER, 움츠림 끝 52.5ms 겨눔) → 순간 가속 베기 → 히트스톱(HOLD .10, 50ms — 이제 칼만이 아니라 온몸·최종 자세가 멈춤) → 회수. 몸 값은 body() 참고. 끄기 storyworld.r1406.body=off.
 let on1406=true;try{on1406=localStorage.getItem('storyworld.r1406.body')!=='off';}catch(_){}
-const CUT=.14,HOLD=.10,CHAMBER=.06;// R1406 히트스톱: 처음 70ms(.14)로 늘렸으나 내려베기 거두기 칼 보정(R1347 검사 ③)이 깨져 사용자 결정(11-29 14:00Z)으로 50ms 유지
+// SW-0033: 준비와 타격은 서로 다른 정지 자세. 기존 타격 시각과 70ms 베기 구간을 유지한다.
+const CUT=.14,HOLD=.10,CHAMBER=.105;
 function cutEnd(mv){return mv.keys[mv.keys.length-1].t;}
 function warp(mv,t){if(!on360)return t;const w=mv.windup,s=mv.strike,e=cutEnd(mv),A=Math.max(.05,s-CUT);
  if(t<=A){const x=clamp(on1406?t/Math.max(.01,A-CHAMBER):t/(A*.95),0,1);return w*x*x*(3-2*x);}// 움츠림은 움츠림 구간 거의 전체에 걸쳐 부드럽게 모았다가 아주 잠깐 겨눔(R1356 프레임 사이 변화 한도 안)
@@ -128,7 +129,15 @@ function sample(hero,m,t){
  const R=K(0,rest.at,rest.dir,0,0),E=K(1,rest.at,rest.dir,0,0),ks=[R,...mv.keys,E];
  let i=0;while(i<ks.length-2&&t>ks[i+1].t)i++;const a=ks[Math.max(0,i-1)],b=ks[i],c=ks[i+1],d=ks[Math.min(ks.length-1,i+2)],u=clamp((t-b.t)/Math.max(1e-6,c.t-b.t),0,1);
  let at=crv(a.at,b.at,c.at,d.at,u);const l=len(at);if(l>REACH)at=at.map(x=>x*REACH/l);
- const dir=unit(crv(unit(a.dir),unit(b.dir),unit(c.dir),unit(d.dir),u),unit(b.dir));
+ // 회수 시 다음 키의 접선으로 재차 휘두르지 않고 최단 호로 복귀한다.
+ const returning=on1406&&on360&&c===E;
+ let dir;
+ if(returning){
+  const from=unit(b.dir),to=unit(c.dir);
+  const angle=Math.acos(clamp(from.reduce((sum,v,j)=>sum+v*to[j],0),-1,1));
+  dir=angle<1e-5?to:unit(from.map((v,j)=>v*Math.sin((1-u)*angle)+to[j]*Math.sin(u*angle)));
+  at=b.at.map((v,j)=>v+(c.at[j]-v)*u);
+ }else dir=unit(crv(unit(a.dir),unit(b.dir),unit(c.dir),unit(d.dir),u),unit(b.dir));
  const lin=(x,y)=>x+(y-x)*u,pole=unit(b.pole.map((x,j)=>lin(x,c.pole[j])),POLE);
  return {move:mv.id,one:!!mv.one,at,dir,twist:cr(a.twist,b.twist,c.twist,d.twist,u),lean:cr(a.lean,b.lean,c.lean,d.lean,u),pole,env:smooth(0,on360?.16:.1,t0)*(1-smooth(.9,1,t0))};
 }
@@ -180,9 +189,12 @@ function fist(body,fore){
 }
 function sole(body,shin){const sk=body.skeleton,fb=sk.bones.indexOf(shin);if(fb<0)return null;const G=body.geometry,P=G.attributes.position,SI=G.attributes.skinIndex,SW=G.attributes.skinWeight;if(!P||!SI||!SW)return null;
  const M=new T.Matrix4().multiplyMatrices(sk.boneInverses[fb],body.bindMatrix),v=new T.Vector3(),pts=[];
+ // SW-0030 발목 보조 관절도 정강이에 속한다. 양자화 전 모델 미터로 바닥 3cm를 고른다.
+ const ankle=sk.bones.findIndex(b=>b.parent===shin&&b.name.startsWith('Sole_'));
+ const unit=Math.abs(body.scale.y)||1;
  // 환도처럼 긴 도포는 정강이 무게가 .5 를 못 넘는다(헤드리스 실측 최대 <.5) → 문턱을 낮춰 가며 찾는다.
- for(const th of [.5,.2,.05]){pts.length=0;for(let i=0;i<P.count;i++){let w=0;for(let k=0;k<4;k++)if(SI.getComponent(i,k)===fb)w+=SW.getComponent(i,k);if(w<th)continue;v.fromBufferAttribute(P,i);const y=v.clone().applyMatrix4(body.bindMatrix).y;pts.push([y,v.applyMatrix4(M).clone()]);}if(pts.length>=30)break;}
- if(pts.length<6)return null;const lo=Math.min(...pts.map(q=>q[0])),c=new T.Vector3();let n=0;for(const [y,q] of pts)if(y<=lo+.03){c.add(q);n++;}return c.multiplyScalar(1/n);}
+ for(const th of [.5,.2,.05]){pts.length=0;for(let i=0;i<P.count;i++){let w=0;for(let k=0;k<4;k++)if(SI.getComponent(i,k)===fb||SI.getComponent(i,k)===ankle)w+=SW.getComponent(i,k);if(w<th)continue;v.fromBufferAttribute(P,i);const y=v.clone().applyMatrix4(body.bindMatrix).y;pts.push([y,v.applyMatrix4(M).clone()]);}if(pts.length>=30)break;}
+ if(pts.length<6)return null;const lo=Math.min(...pts.map(q=>q[0])),c=new T.Vector3();let n=0;for(const [y,q] of pts)if((y-lo)*unit<=.03){c.add(q);n++;}return c.multiplyScalar(1/n);}
 function bindQuat(body,bone){const sk=body.skeleton,i=sk.bones.indexOf(bone),pi=sk.bones.indexOf(bone.parent);if(i<0||pi<0)return bone.quaternion.clone();
  return new T.Quaternion().setFromRotationMatrix(new T.Matrix4().multiplyMatrices(sk.boneInverses[pi],new T.Matrix4().copy(sk.boneInverses[i]).invert()));}
 function build(id,group){
@@ -284,12 +296,14 @@ function pose(s,api,info,now){
  if(r.start){combo[s.id]=nextMove(combo[s.id],now,s.id);stats.starts++;}
  const w8=info.weights||{},tot=num(w8.idle,0)+num(w8.walk,0)+num(w8.attack,0),wa=tot>1e-6?num(w8.attack,0)/tot:0;
  if(forced){r.active=true;r.t=forced.t;}
- if(!r.active||!(wa>1e-3)){curT[s.id]=null;stats.last[s.id]={w:0,move:null};return;}
+ if(!r.active||!(wa>1e-3)){s.frz=null;curT[s.id]=null;stats.last[s.id]={w:0,move:null};return;}
  const idx=forced?forced.idx:combo[s.id]?.idx??0,sp=sample(s.id,idx,r.t);const w=clamp(wa*sp.env,0,1);curT[s.id]={idx,t:r.t};if(!(w>1e-3)){stats.last[s.id]={w:0,move:sp.move,t:+r.t.toFixed(3)};return;}
  s.bones.forEach((b,i)=>s.saved[i].copy(b.quaternion));if(s.pelvis)s.pp.copy(s.pelvis.position);s.mq.copy(s.mount.quaternion);s.mp.copy(s.mount.position);s.applied=true;
  // R1406 히트스톱: 벤 순간(strike)부터 HOLD 동안 밑에 깔린 원래 공격 클립 값(골반·가슴·팔·다리·무기 묶음)도 벤 순간 값에 묶는다 — 칼·몸 전체가 한 번에 딱 멈춤.
- {const mv=MOVES[idx],hold=on1406&&r.t>=mv.strike&&r.t<=mv.strike+HOLD;
-  s.holdK=hold?idx+':'+(combo[s.id]?.at??0):null;
+ {const mv=MOVES[idx],start=mv.strike-CUT;
+  const ready=on360&&r.t>=start-CHAMBER&&r.t<=start;
+  const hold=on1406&&(ready||r.t>=mv.strike&&r.t<=mv.strike+HOLD);
+  s.holdK=hold?(ready?'ready:':'strike:')+idx+':'+(forced?'preview':combo[s.id]?.at??0):null;
   if(hold){const k=s.holdK;if(!s.frz||s.frz.k!==k)s.frz={k,q:s.bones.map(b=>b.quaternion.clone()),pp:s.pelvis?.position.clone(),mq:s.mount.quaternion.clone(),mp:s.mount.position.clone()};
    s.bones.forEach((b,i)=>b.quaternion.copy(s.frz.q[i]));if(s.pelvis)s.pelvis.position.copy(s.frz.pp);s.mount.quaternion.copy(s.frz.mq);s.mount.position.copy(s.frz.mp);s.model.updateMatrixWorld(true);}
   else if(s.frz&&on1406&&r.t>mv.strike+HOLD&&r.t<mv.strike+HOLD+.06){const k=smooth(mv.strike+HOLD,mv.strike+HOLD+.06,r.t);// 풀 때 클립이 그 사이 간 만큼 한 번에 튀지 않게 30ms 동안 이어 줌
@@ -304,7 +318,7 @@ function pose(s,api,info,now){
  const bd=body(s.id,idx,r.t),upW=dirW([0,1,0]).normalize();let chestYaw=sp.twist;
  if(on1406&&s.pelvis&&s.legs){chestYaw=bd.chestYaw;
   // 발 닻: 이번 공격이 섞여 들기 시작한 순간의 두 발바닥 자리(모델 좌표)에 뒷발을 박고 앞발은 거기서 내딛는다 — 원래 클립이 발을 .15 미끄러뜨리던 것(헤드리스 실측)을 없앤다.
-  const ak=idx+':'+(combo[s.id]?.at??0);if(!s.anc||s.anc.k!==ak)s.anc={k:ak,p:s.legs.map(g=>model.worldToLocal(g.B.localToWorld(g.sole.clone())))};
+  const ak=idx+':'+(forced?'preview':combo[s.id]?.at??0);if(!s.anc||s.anc.k!==ak)s.anc={k:ak,p:s.legs.map(g=>model.worldToLocal(g.B.localToWorld(g.sole.clone())))};
   const soles=s.anc.p.map(v=>model.localToWorld(v.clone()));
   // 원래 클립의 골반 회전은 동작과 상관없이 늘 같은 쪽으로 11~27° 돈다(헤드리스 실측) → 공격 동안 그 회전을 빼고(바인드 자세로) 동작 표 쪽으로만 튼다.
   //  가슴 위(어깨·팔)는 원래 클립 자리 그대로 두고(R1347 칼날 보정 기준이 그 자리에서 맞춰졌다 — 지우면 down@.7 칼날~아래팔 21°·슬레이어 찌르기 두 주먹 .26, 헤드리스 실측) 골반·다리만 바꾼다.
@@ -370,8 +384,20 @@ function after(){for(const id in cur)try{restore(cur[id]);}catch(e){fail(e);}}
 function ready(){for(const k of ['__STORYWORLD_SLAYER_BLADE_R1309__','__STORYWORLD_HERO_STANCE_R1320__']){const g=window[k];if(g?.inspect&&!(num(g.inspect().hooks,0)>stats.hooks))return false;}return true;}
 function hook(){
  const r=host();if(!r||r.scene===hookedScene||!ready())return;T=r.T;const scene=r.scene,pb=scene.onBeforeRender,pa=scene.onAfterRender;
- scene.onBeforeRender=function(...a){try{run(scene,'pre');}catch(e){fail(e);}try{pb?.apply(this,a);}finally{try{run(scene,'post');}catch(e){fail(e);}try{if(on1406)finalize();}catch(e){fail(e);}}};
- scene.onAfterRender=function(...a){try{pa?.apply(this,a);}finally{after();}};
+ // SW-0030. 공용 렌더 경계에서만 최종 접지. 검술 중이 아닌 영웅도 혼합 포즈가 완성된 뒤에 처리한다.
+ const feet=window.__STORYWORLD_HERO_WALK3D_R1310__;
+ let applied=null;
+ scene.onBeforeRender=function(...a){
+  try{run(scene,'pre');}catch(e){fail(e);}
+  try{pb?.apply(this,a);}finally{
+   try{run(scene,'post');}catch(e){fail(e);}
+   try{if(on1406)finalize();}catch(e){fail(e);}
+   try{applied=feet?.ground?.(scene);}catch(e){fail(e);}
+  }
+ };
+ scene.onAfterRender=function(...a){try{pa?.apply(this,a);}finally{
+  try{feet?.restoreGround?.(applied);}finally{applied=null;after();}
+ }};
  hookedScene=scene;stats.hooks++;
 }
 setInterval(()=>{try{hook();}catch(e){fail(e);}},400);

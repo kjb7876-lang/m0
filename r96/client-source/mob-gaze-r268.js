@@ -28,7 +28,8 @@ const face=e=>{try{if(typeof facing==='function'){const d=facing(player.x-e.x,pl
 // 영웅과 같은 화면 높이(화면 가로축 = 월드 (1,-1)/√2) 의 좌우 자리
 const nodashR1333=e=>{try{return window.__STORYWORLD_MOB_NODASH_R1333__?.blocks?.(e)===true;}catch(_){return false;}};// R1333 몹 돌진 없애기(사용자 2026-11-26 "모든몹돌진없애줘")
 function spots(cx,cy,d,first){const k=d/Math.SQRT2;return [first,-first].map(s=>({x:cx+s*k,y:cy-s*k,side:s}));}
-function relocate(e){const dist=Math.hypot(e.x-player.x,e.y-player.y),B=big(e);
+// R763 주민에게는 전용 걷기·공격 시트가 있어 그림 방향을 맞추려고 순간이동시키지 않는다.
+function relocate(e){if(e.r763)return false;const dist=Math.hypot(e.x-player.x,e.y-player.y),B=big(e);
  const range=Number(e.combatProfile?.attackShape?.range)||Number(e.range)||1.4,ranged=range>2.6||/ranged|caster|archer|shoot/i.test(String(e.combatProfile?.kind||e.kind||''));
  const d=Math.max(B?2:.9,Math.min(ranged?5:Math.max(1,range*.85),dist)),{sx}=scr(e.x,e.y,player.x,player.y),first=sx>0?-1:1,maxMove=B?6:3.6;
  if(!fixed(e))for(const s of spots(player.x,player.y,d,first)){if(Math.hypot(s.x-e.x,s.y-e.y)>maxMove||!free(s.x,s.y,player))continue;
@@ -52,7 +53,7 @@ function tick(){if(!pref.on||paused())return;const now=T();const enemies=room.en
  if(now-lastT<.1&&now>=lastT)return;const dt=Math.min(.3,Math.max(0,now-lastT));lastT=now;budget=budget.filter(t=>now-t<.5&&t<=now);
  for(const e of enemies){if(!e||!(e.hp>0)||e.visible===false||e.disabled||['hidden','inactive','disabled','despawned'].includes(e.spawnState))continue;
   if(Math.hypot(e.x-player.x,e.y-player.y)>NEAR){e.r268Bad=0;continue;}stats.checks++;
-  if(!bad(e)){e.r268Bad=0;continue;}e.r268Bad=(e.r268Bad||0)+dt;if(e.r268Bad<HOLD||busy(e))continue;
+  if(e.r763||!bad(e)){e.r268Bad=0;continue;}e.r268Bad=(e.r268Bad||0)+dt;if(e.r268Bad<HOLD||busy(e))continue;
   const gap=big(e)?GAP_BOSS:GAP;if(e.r268At!=null&&now-e.r268At<gap&&now>=e.r268At)continue;if(e.r230At!=null&&now-e.r230At<2.4&&now>=e.r230At)continue;
   if(budget.length>=2)break;e.r268At=now;e.r268Bad=0;try{if(relocate(e))budget.push(now);}catch(err){fail(err);}}}
 let tid=0;function loop(){try{tick();}catch(err){fail(err);}tid=typeof requestAnimationFrame==='function'?requestAnimationFrame(loop):setTimeout(loop,33);}loop();

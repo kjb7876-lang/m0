@@ -17,6 +17,8 @@
     thunderbird:   { accent: '#ff695d', size: 2.32, flying: true }
   };
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  // The third frame is the downstroke, the fourth folds the wing for recovery.
+  const wing = [0, 1, 2, 2, 3, 1], stride = [0, 1, 2, 3, 2, 1];
   const sheets = new Map();
   const casts = new WeakMap();
   const motionQuery = window.matchMedia?.('(prefers-reduced-motion: reduce)');
@@ -174,7 +176,34 @@
       size = Math.min(actorHeight() * look.size, Math.min(W, H) * .53);
       // The orthographic engine maps vertical world distance with cos(30°).
       cy -= (cast.lift || 0) * unit * Math.sqrt(3) / 2 + size * .32;
-      frame = Math.min(3, Math.floor(u * 4));
+      if (cast.phase === 'companion') {
+        size *= .56;
+        cy += size * .22;
+        // Keep a readable silhouette in reduced motion, without banking or looping in space.
+        const drone = id === 'drone', airborne = look.flying || drone;
+        const cycle = look.flying ? wing : stride;
+        const rate = reduced ? 4 : drone ? 9 : look.flying ? 12 : 7;
+        const phase = cast.age * rate;
+        frame = cycle[Math.floor(phase) % cycle.length];
+        angle = 0;
+        if (!reduced) {
+          const beat = phase * Math.PI / 3;
+          const push = clamp(1 - (cast.age - (cast.lastShot ?? 0)) / .32, 0, 1);
+          if (airborne) {
+            const glide = cast.age * (drone ? 3.4 : 2.8);
+            cy -= size * (.074 * Math.sin(glide) - (drone ? 0 : .035 * Math.cos(beat)));
+            cx += size * .07 * Math.sin(glide * .8);
+            angle = .065 * Math.sin(glide) - .10 * push;
+          } else {
+            cy -= size * .027 * Math.abs(Math.sin(beat));
+          }
+          cx += (flip ? -1 : 1) * size * .085 * Math.sin(Math.PI * push);
+        }
+        opacity = .94 * Math.min(1, (1-u) * 18);
+      } else {
+        frame = Math.min(3, Math.floor(u * 4));
+        opacity = .53;
+      }
     }
     if (state.readyAt !== null) opacity *= clamp((time - state.readyAt) / .09, 0, 1);
     if (size <= 0 || (!tower && (cx < -size || cx > W + size || cy < -size || cy > H + size))) return;
@@ -209,8 +238,8 @@
     }
     const reduced = !!(settings.reducedMotion || motionQuery?.matches);
     const lite = reduced || settings.lowFx || window.__STORYWORLD_PERF7_R1043__?.step?.() <= 2;
-    const start = Math.max(0, list.length - (lite ? 2 : 4));
-    for (let i = start; i < list.length; i++) {
+
+    for (let i = 0; i < list.length; i++) {
       const cast = list[i];
       const sheet = sheets.get(cast.id);
       let state = casts.get(cast);
@@ -226,9 +255,9 @@
         state.readyAt = time;
         state.waiting = false;
       }
-      if (i === list.length - 1 && !state.presented) {
+      if (cast.phase === 'companion' && !state.presented) {
         state.presented = true;
-        if (cast.phase === 'travel' && cast.progress < .5) showCutin(cast, sheet, lite);
+        if (cast.age < .5) showCutin(cast, sheet, lite);
       }
       paint(cast, state, sheet, reduced, lite);
     }

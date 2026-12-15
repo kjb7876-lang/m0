@@ -21,7 +21,7 @@
 if(window.__STORYWORLD_DYS_RANGED_R1210__)return;
 const REV='R1231-lean',KEY='storyworld.r1210.dys';
 let prefs={on:true};try{prefs={...prefs,...JSON.parse(localStorage.getItem(KEY)||'{}')};}catch(_){}
-const stats={aims:0,fires:{laser:0,radiation:0,sonic:0,bomb:0,fear:0,dark:0,shadow:0,tentacle:0,fire:0},engine:0,hits:{laser:0,radiation:0,sonic:0,bomb:0,fear:0,dark:0,shadow:0,tentacle:0,fire:0},contact:0,cancels:0,drawn:{},tele:0,errors:0};let lastError=null;
+const stats={aims:0,fires:{herb:0,echo:0,laser:0,radiation:0,sonic:0,bomb:0,fear:0,dark:0,shadow:0,tentacle:0,fire:0},engine:0,hits:{herb:0,echo:0,laser:0,radiation:0,sonic:0,bomb:0,fear:0,dark:0,shadow:0,tentacle:0,fire:0},contact:0,cancels:0,drawn:{},tele:0,errors:0};let lastError=null;
 const fail=e=>{stats.errors++;lastError=String(e?.stack||e).slice(0,300);};
 const G=n=>{try{return Function('return typeof '+n+"!=='undefined'?"+n+':undefined')();}catch(_){return undefined;}};
 const T=()=>{const t=G('time');return typeof t==='number'?t:0;};
@@ -133,6 +133,22 @@ const major=e=>!!(e&&(e.boss||e.midboss||e.persona||e.cosmic||e.trial||e.samongB
 const banned=()=>{try{return /^ep1b06$|mammon/i.test(String(G('room')?.id||''));}catch(_){return false;}};
 /* R1230 연동: 제자리 고정 적(탑·소환진·조형물)은 이 오버레이가 쏘거나 움직이지 않는다 */
 const fixedFoe=e=>!!(e&&(e.r75Tower||e.r251Circle||e.r170Tower||e.prop||e.object||e.stationary));
+// R1231 temporarily assigns melee AI even to shooters. Use the original role,
+// then scale the final health once, after R61 and mode-specific spawn budgets.
+function meleeHealth(e){
+ if(!e||e.meleeHpSW35||e.legacyHealthSW35||!(e.hp>0)||!Number.isFinite(e.maxHp)||e.maxHp<=0||
+    major(e)||fixedFoe(e)||e.type==='boss'||e.miniBoss||e.wardChampionR81||e.mazeEliteR2||
+    /^중간보스/.test(e.name)||e.cosmicGuardianR63||e.r600Boss||e.r1430Nest||
+    e.r61Clone||e.hero||e.friendly||e.ally||e.coopReplicaR62||e.deadRecorded)return;
+ const role=e.samongSurvival?'melee':roleFor(e.name)??e.r1214Ai??e.ai??e.type;
+ if(role!=='melee')return;
+ const k=1.66;
+ e.maxHp*=k;e.hp*=k;
+ if(Number.isFinite(e.difficultyBaseHpR63))e.difficultyBaseHpR63*=k;
+ if(Number.isFinite(e.egoBaseHp151))e.egoBaseHp151*=k;
+ if(Number.isFinite(e.r1149BaseHp))e.r1149BaseHp*=k;
+ e.meleeHpSW35=k;
+}
 function eligible(e){return !!(e&&!fixedFoe(e)&&effRole(e)==='ranged'&&!banned()&&e.hp>0&&e.spawnState==='active'&&!e.disabled&&!major(e)&&kindFor(e.name));}
 const bossLike=e=>!!(e&&(e.boss||e.midboss));
 // 그 맵(방)의 일반 몹 종류 — 죽은 몹도 센다(보스전 땐 몹이 다 죽어 있을 수 있음). 방마다 캐시.
@@ -156,13 +172,59 @@ function hurtP(d,src){try{const h=G('hurt');if(typeof h==='function'&&d>0)h(d,sr
 function face(e){try{const f=G('facing'),p=P();if(typeof f==='function'){const d=f(p.x-e.x,p.y-e.y);e.direction=d==='front'||d==='back'?((p.x-p.y)<(e.x-e.y)?'left':'right'):d;}}catch(_){}}
 function busy(){let n=0;for(const e of G('room')?.enemies||[]){if(e?.r1210?.boss)continue;const m=e?.r1210?.mode;if(m==='windup'||m==='fire')n++;}return n;}
 function startWindup(e,s,now){const p=P();s.mode='windup';s.t0=now;s.windup=s.boss?BOSS.windup:TUNE[s.kind].windup;s.hx=e.x;s.hy=e.y;
- const a=Math.atan2(p.y-e.y,p.x-e.x);s.aim={x:p.x,y:p.y,a};face(e);e.r230At=now;e.nav=[];stats.aims++;}
+ const a=Math.atan2(p.y-e.y,p.x-e.x);s.aim={x:p.x,y:p.y,a};const variant=!s.boss&&villageCast(e,s.kind);if(variant)want(variant==='herb'?HERB:SPIRIT);face(e);e.r230At=now;e.nav=[];stats.aims++;}
 // 발사: aim 은 겨누기 시작 때(근접형) 또는 엔진 겨눔 각(원거리형)으로 고정 — 예고를 보고 옆으로 비키면 피한다.
-function fire(e,s,now){const kinds=s.boss?s.kinds:[s.kind];s.mode='fire';s.t0=now;s.count++;
+function fire(e,s,now){syncRoom();const kinds=s.boss?s.kinds:[s.kind];s.mode='fire';s.t0=now;s.count++;
  log.push([String(e.name||''),kinds.join('+'),+now.toFixed(2),s.count]);if(log.length>60)log.shift();
  s.next=now+(s.boss?BOSS.cd:TUNE[s.kind].cd*RANGED_CD)+hash((e.id||'')+':'+s.count)*.8;for(const k of kinds)launch(e,s,k,now);}
+// SW-0035. Preserve the chapter boss's shared dark/fear repertoire. Only the two
+// residents replace those casts, including reinforcements and numbered leaders.
+const HERB='assets/r769/herbwife-proj6.webp',SPIRIT='assets/r770/villagers/sobok-atk.webp';
+const herb={flight:.65,radius:1.35,pool:2.6,gap:.8,ticks:3};
+const echo={flight:.52,fade:.25,radius:.57};
+function villageCast(e,kind){
+ if(major(e))return null;
+ if(kind==='dark'&&(e.r763==='herbwife'||norm(e.name)==='잠식된 약방 아낙'))return 'herb';
+ if(kind==='fear'&&(e.r763==='sobok'||norm(e.name)==='잠식된 소복 처녀'))return 'echo';
+ return null;
+}
+function clearCast(from,to){
+ const clear=G('clearLine');
+ return !clear||clear(from,to);
+}
+function launchResident(base,variant,aim){
+ const from={x:base.ox,y:base.oy},d=Math.min(base.u.max,Math.hypot(aim.x-from.x,aim.y-from.y));
+ const target={x:from.x+Math.cos(base.a)*d,y:from.y+Math.sin(base.a)*d};
+ if(!clearCast(from,target))return;
+ const mist=variant==='herb',u=mist?herb:echo;
+ const src={...base.src,r1210:variant};
+ if(mist)Object.assign(src,{...target,dot:true,periodic:true});
+ live.push({...base,kind:variant,hue:0,u,from,target,src,room:G('room'),ticks:0,lastTick:-Infinity,
+  dmg:mist?base.dmg/u.ticks:base.dmg,life:u.flight+(mist?u.pool:u.fade),progress:0});
+}
+const along=(x,t)=>({x:x.ox+(x.target.x-x.ox)*t,y:x.oy+(x.target.y-x.oy)*t});
+function advanceResident(x,age,now,p){
+ if(x.room!==G('room')||age<0)return false;
+ const {u,target}=x;
+ if(x.kind==='herb'){
+  if(age<u.flight||x.ticks>=u.ticks||now-x.lastTick<u.gap-1e-6)return true;
+  if(poolHits(target.x,target.y,u.radius,p.x,p.y)&&clearCast(target,p)){
+   x.ticks++;x.lastTick=now;hurtP(x.dmg,x.src);stats.hits.herb++;
+  }
+ }else if(!x.hit&&x.progress<1){
+  // Sweep from the last rendered position. The two fading copies never hit.
+  const end=Math.min(1,age/u.flight),dx=target.x-x.ox,dy=target.y-x.oy;
+  const t=Math.max(x.progress,Math.min(end,((p.x-x.ox)*dx+(p.y-x.oy)*dy)/(dx*dx+dy*dy||1)));
+  const q=along(x,t);x.progress=end;
+  if(poolHits(q.x,q.y,u.radius,p.x,p.y)&&clearCast(x.from,p)){
+   x.hit=true;hurtP(x.dmg,x.src);stats.hits.echo++;
+  }
+ }
+ return true;
+}
 function launch(e,s,kind,now){const k=s.boss?BOSS.scale:1,u=s.boss?scaled(kind):TUNE[kind],p=P(),dmg=(Number(e.damage)||0)*u.dmg*(s.boss?bossK(s.kinds):1),a=s.aim.a,src={x:e.x,y:e.y,owner:e.id,r1210:kind};
- stats.fires[kind]++;const base={kind,owner:e.id,scale:k,u,ox:e.x,oy:e.y,a,t0:now,dmg,src,hue:s.boss?0:hueOf(e.name)};
+ const variant=!s.boss&&villageCast(e,kind);stats.fires[variant||kind]++;const base={kind,owner:e.id,scale:k,u,ox:e.x,oy:e.y,a,t0:now,dmg,src,hue:s.boss?0:hueOf(e.name)};
+ if(variant)return launchResident(base,variant,s.aim);
  if(kind==='laser'){live.push({...base,len:u.len,life:u.life});if(laserHits(e.x,e.y,a,u.len,p.x,p.y,u.width)){hurtP(dmg,src);stats.hits.laser++;}}
  else if(kind==='sonic')live.push({...base,life:u.reach/u.speed,hit:false});
  else if(kind==='fear'){/* 시선: 쏘는 순간 부채꼴(겨눈 쪽 ±half, reach 안)에 있으면 맞음 */const d=Math.hypot(p.x-e.x,p.y-e.y),hit=d<=u.reach&&angDiff(Math.atan2(p.y-e.y,p.x-e.x),a)<=u.half&&sees(e);
@@ -173,6 +235,7 @@ function launch(e,s,kind,now){const k=s.boss?BOSS.scale:1,u=s.boss?scaled(kind):
   if(kind==='bomb')live.push({...base,tx,ty,life:u.flight+u.blast,hit:false});else live.push({...base,tx,ty,life:u.flight+u.pool,ticks:0,lastTick:-9});}}
 function advanceLive(now){const p=P(),alive=new Set();for(const e of G('room')?.enemies||[])if(e&&e.hp>0)alive.add(e.id);
  /* 쏜 몹이 죽으면 남은 공격도 사라짐(엔진 cleanupOwner3 와 같게) */live=live.filter(x=>{const age=now-x.t0;if(age>x.life)return false;if(x.owner!=null&&x.owner!=='demo'&&!alive.has(x.owner))return false;
+ if(x.kind==='herb'||x.kind==='echo')return advanceResident(x,age,now,p);
  if(x.kind==='sonic'&&!x.hit){const u=x.u,r=age*u.speed;if(waveHits(x.ox,x.oy,x.a,r,p.x,p.y,u.band,u.half)){x.hit=true;hurtP(x.dmg,x.src);stats.hits.sonic++;}}
  else if((x.kind==='dark'||x.kind==='fire')&&!x.end){const u=x.u,fl=Math.min(age,u.reach/u.speed)*u.speed,qx=x.ox+Math.cos(x.a)*fl,qy=x.oy+Math.sin(x.a)*fl;
   if(Math.hypot(p.x-qx,p.y-qy)<=u.hitR){x.hit=true;x.end={x:qx,y:qy,t:now};hurtP(x.dmg,x.src);stats.hits[x.kind]++;}else if(age>=u.reach/u.speed)x.end={x:qx,y:qy,t:now};}
@@ -180,8 +243,24 @@ function advanceLive(now){const p=P(),alive=new Set();for(const e of G('room')?.
  else if(x.kind==='bomb'&&!x.hit){if(age>=x.u.flight){x.hit=true;if(poolHits(x.tx,x.ty,x.u.radius,p.x,p.y)){hurtP(x.dmg,x.src);stats.hits.bomb++;}}}
  else if(x.kind==='radiation'){const u=x.u;if(age>=u.flight&&x.ticks<u.ticks&&now-x.lastTick>=u.gap-1e-6&&poolHits(x.tx,x.ty,u.radius,p.x,p.y)){x.ticks++;x.lastTick=now;hurtP(x.dmg,x.src);stats.hits.radiation++;}}
  return true;});}
-let lastT=-1;
-function step(){if(!prefs.on||paused())return;const now=T();if(!(now>lastT)){lastT=now;return;}lastT=now;
+let lastT=-1,lastRoom=null;
+function syncRoom(){
+ const current=G('room');
+ if(current!==lastRoom){
+  for(const e of lastRoom?.enemies||[])if(e?.r1210)e.r1210.mode=null;
+  lastRoom=current;live=[];lastT=-1;
+ }
+ return current;
+}
+function prepareHealth(current){
+ if(window.__STORYWORLD_COOP_SIM_R62__?.mode?.()==='guest'||!Array.isArray(current?.enemies))return;
+ for(const e of current.enemies)meleeHealth(e);
+}
+function step(){
+ const current=syncRoom();
+ if(paused())return;
+ prepareHealth(current);
+ if(!prefs.on)return;const now=T();if(!(now>lastT)){lastT=now;return;}lastT=now;
  /* Dots 협동 검수(11-19 11:10Z): 협동으로 바뀌면 남은 겨누기·날아가는 공격을 지우고 원래 ai 로 돌린다(협동은 엔진 기본 탄만) */
  if(!solo()){if(live.length)live=[];for(const e of G('room')?.enemies||[]){if(e?.r1210?.mode)e.r1210.mode=null;if(e&&e.r1214Ai!==undefined&&e.ai!==e.r1214Ai){e.ai=e.r1214Ai;}}return;}
  advanceLive(now);const p=P(),room=G('room');let n=busy();
@@ -270,7 +349,51 @@ function arcs(c,o,a,r,half,col,alpha,w){/* 아이소 화면에서 부채꼴 고�
 /* 가로 스트립 시트 칸 하나를 두 점 사이에 늘여 그린다(레이저 조준선·몸통) */
 function band(path,n,f,from,to,h,alpha){const im=img(path);if(!im)return false;const c=G('ctx'),cw=(im.naturalWidth||im.width)/n,ch=im.naturalHeight||im.height,len=Math.hypot(to.x-from.x,to.y-from.y),an=Math.atan2(to.y-from.y,to.x-from.x),i=((f%n)+n)%n;
  if(!(len>1))return false;c.save();c.globalAlpha=alpha;c.translate(from.x,from.y);c.rotate(an);c.drawImage(im,i*cw,0,cw,ch,0,-h/2,len,h);c.restore();return true;}
+function spirit(c,q,left,frame,ah,opacity){
+ c.save();
+ try{
+  c.translate(q.x,q.y);if(left)c.scale(-1,1);
+  cell(SPIRIT,8,frame,0,-ah*.58,ah*1.34,ah*1.34,opacity);
+ }finally{c.restore();}
+}
+function residentTell(c,variant,e,aim,g,ah){
+ const pr=G('project'),o=pr(e.x,e.y),to=pr(aim.x,aim.y);
+ if(variant==='herb'){
+  const r=herb.radius*unit()*ISO;
+  strip(SH.greenWarn,8,256,Math.floor(g*7),to.x,to.y,2.45*r,.5+.45*g,1.225*r);
+  cell(HERB,6,0,o.x+Math.sign(to.x-o.x)*ah*.23,o.y-ah*(.46+.27*g),ah*.48,ah*.48,.5+.5*g);
+ }else{
+  for(let i=1;i<=3;i++){
+   const t=i/3;
+   spirit(c,{x:o.x+(to.x-o.x)*t,y:o.y+(to.y-o.y)*t},to.x<o.x,Math.floor(g*3),ah,.13+g*.23);
+  }
+ }
+}
+function drawResident(c,x,age,ah,pr,U){
+ const {target,u}=x,v=Math.max(0,Math.min(1,age/u.flight)),to=pr(target.x,target.y);
+ if(x.kind==='echo'){
+  const left=to.x<pr(x.ox,x.oy).x,fade=Math.min(1,(x.life-age)/u.fade);
+  for(let i=2;i>=0;i--){
+   const t=(age-i*.085)/u.flight;if(t<0)continue;
+   const pos=along(x,Math.min(1,t));
+   spirit(c,pr(pos.x,pos.y),left,Math.min(7,3+Math.floor(t*2)+Math.floor(Math.max(0,t-1)*5)),ah,fade*[.94,.5,.25][i]);
+  }
+  return;
+ }
+ const R=u.radius*U*ISO;
+ if(v<1){
+  const q=along(x,v),at=pr(q.x,q.y),y=at.y-ah*(1-v)*(.55+3.3*v);
+  strip(SH.greenWarn,8,256,7,to.x,to.y,R*2.45,.86,R*1.225);
+  grid(SH.mist,Math.floor(age*18),at.x, y,ah*.8,ah*.65,.42);
+  cell(HERB,6,Math.floor(age*12)%6,at.x,y,ah*.67,ah*.67,1);
+ }else{
+  const dt=age-u.flight,a=Math.min(1,(x.life-age)/.36),f=Math.floor(dt*12);
+  grid(SH.pool,f,to.x,to.y,R*2.35,R*1.28,.84*a);
+  for(let i=-1;i<=1;i++)grid(SH.mist,f+7*i,to.x+R*.53*i,to.y-R*(i ? .18 : .31),R*1.45,R*1.27,.78*a);
+ }
+}
 function drawTele(c,e,kind,u01,aim,k=1){stats.tele++;const pr=G('project'),ah=AH(),q=pr(e.x,e.y),chest={x:q.x,y:q.y-ah*.45},g=Math.max(0,Math.min(1,u01)),now=T();
+ const variant=villageCast(e,kind);if(variant)return residentTell(c,variant,e,aim,g,ah);
  if(kind==='laser'){const L=TUNE.laser.len*k,end=pr(e.x+Math.cos(aim.a)*L,e.y+Math.sin(aim.a)*L),to={x:end.x,y:end.y-ah*.35};
   /* Dots MR-04 조준선(6칸 반복) + MR-01 총구 충전(8칸, 겨누기 진행에 맞춰) */
   /* 조준선 시트는 칸(32px) 안 선이 가늘어 수묵 필터 아래 묻힌다 → 먹 밑선 + 시트 두 겹 */
@@ -291,6 +414,10 @@ function drawTele(c,e,kind,u01,aim,k=1){stats.tele++;const pr=G('project'),ah=AH
  else{const t=pr(aim.x,aim.y),R=TUNE.radiation.radius*k*unit()*ISO;/* Dots 녹색으로 차오르는 원 8칸 */ell(c,t,R,R*.5,COL.ink,.6,false,4);ell(c,t,R,R*.5,COL.rad,.35+.4*g,false,1.5);strip(SH.greenWarn,8,256,Math.floor(g*7.99),t.x,t.y,R*2/.68,.7+.3*g,R/.68);grid(SH.mist,Math.floor(g*23.99),chest.x,chest.y,ah*(.4+.3*g)*k,ah*(.4+.3*g)*k,.5+.5*g);}}
 function drawLive(c,now){const pr=G('project'),ah=AH(),U=unit();
  for(const x of live){const age=now-x.t0,K=x.scale||1;stats.drawn[x.kind]=(stats.drawn[x.kind]||0)+1;
+  if(x.kind==='herb'||x.kind==='echo'){
+   if(x.room===G('room')&&age>=0&&age<=x.life)drawResident(c,x,age,ah,pr,U);
+   continue;
+  }
   /* R1370b: 암흑 구체는 보라가 정체성 → 몹 색조 돌리기를 ±12° 로 줄임(±35° 면 파랗게 보임) */const hv=x.kind==='dark'&&x.hue?Math.max(-12,Math.min(12,x.hue)):x.hue,tint=hv?'hue-rotate('+hv+'deg)':'';if(tint){c.save();try{c.filter=tint;}catch(_){}}try{
   if(x.kind==='laser'){const k=Math.max(0,1-age/x.life),o=pr(x.ox,x.oy),e=pr(x.ox+Math.cos(x.a)*x.len,x.oy+Math.sin(x.a)*x.len),from={x:o.x,y:o.y-ah*.45},to={x:e.x,y:e.y-ah*.35},bh=Math.max(16,ah*.5)*K;
    /* Dots MR-02 몸통(8칸 반복, 먹 번짐 테두리 포함) */
@@ -351,10 +478,9 @@ const DEN=G('drawEnemy');if(typeof DEN==='function'){const base=DEN;try{Function
 // 방을 옮기면 남은 공격을 지운다
 /* 사몽 각성 감속(R75): 느려진 몹은 겨누기·쿨다운·날아가는 공격도 같이 늦춘다(Codex 리뷰 PR 841) */
 try{(window.__STORYWORLD_ENEMY_CLOCKS_R75__??=[]).push((e,shift)=>{const s=e?.r1210;if(s)shift(s,['t0','next']);for(const x of live)if(x.owner===e.id)shift(x,['t0']);});}catch(err){fail(err);}
-let lastRoom=null;if(typeof setInterval==="function")setInterval(()=>{try{const r=G('room');if(r!==lastRoom){/* 떠난 방의 겨누기도 취소 — 돌아왔을 때 예고 없이 쏘지 않게 */for(const e of lastRoom?.enemies||[])if(e?.r1210){e.r1210.mode=null;}lastRoom=r;live=[];}}catch(_){}},500);
 function set(v){prefs={...prefs,...(v&&typeof v==='object'?v:{on:v!==false})};try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}if(!prefs.on){live=[];for(const e of G('room')?.enemies||[])if(e?.r1210)e.r1210.mode=null;}return {...prefs};}
-window.__STORYWORLD_DYS_RANGED_R1210__=Object.freeze({revision:REV,set,kindFor,eligible,bossEligible,mapKinds,scaled,bossScale:BOSS.scale,boss:BOSS,laserHits,waveHits,poolHits,bossK,hueOf,unit,tune:TUNE,names:NAMES,maxLive:MAXLIVE,firstDelay:FIRST,
- /* 장면 확인용: 영웅 앞에 그 종류 공격을 하나 띄운다(피해 없음) */demo:(kind,dx=3,dy=-1)=>{try{const p=P();if(!TUNE[kind]||!p)return false;const u=TUNE[kind],ox=p.x+dx,oy=p.y+dy,a=Math.atan2(p.y-oy,p.x-ox),now=T();live.push({kind,owner:'demo',scale:1,u,ox,oy,a,t0:now,dmg:0,src:{r1210:kind},hue:0,tx:p.x,ty:p.y,life:(u.flight||u.delay||.3)+(u.pool||u.blast||u.rise||u.impact||u.life||.5)+1,hit:false,ticks:0,lastTick:-9,end:null,px:p.x,py:p.y});arm();return true;}catch(err){fail(err);return false;}},
+window.__STORYWORLD_DYS_RANGED_R1210__=Object.freeze({revision:REV,set,prepareHealth,kindFor,eligible,bossEligible,mapKinds,scaled,bossScale:BOSS.scale,boss:BOSS,laserHits,waveHits,poolHits,bossK,hueOf,unit,tune:TUNE,names:NAMES,maxLive:MAXLIVE,firstDelay:FIRST,
+ /* 장면 확인용: 영웅 앞에 그 종류 공격을 하나 띄운다(피해 없음) */demo:(kind,dx=3,dy=-1)=>{try{syncRoom();const p=P();if(!TUNE[kind]||!p)return false;const u=TUNE[kind],ox=p.x+dx,oy=p.y+dy,a=Math.atan2(p.y-oy,p.x-ox),now=T();live.push({kind,owner:'demo',scale:1,u,ox,oy,a,t0:now,dmg:0,src:{r1210:kind},hue:0,tx:p.x,ty:p.y,life:(u.flight||u.delay||.3)+(u.pool||u.blast||u.rise||u.impact||u.life||.5)+1,hit:false,ticks:0,lastTick:-9,end:null,px:p.x,py:p.y});arm();return true;}catch(err){fail(err);return false;}},
  roleFor,effRole,lean:LEAN,melee:MELEE,keep:KEEP,rangedCd:RANGED_CD,
  /* R1227: R248 근접 타격 도형(선·불꽃) 대신 Dots 불 시트 타격 자국 — 불 계열 근접 몹만. 처리했으면 true(R248 은 자기 도형을 안 그림) */
  contactFx:(e,tx,ty)=>{try{if(!prefs.on||!e||fixedFoe(e)||kindFor(e.name)!=='fire'||effRole(e)!=='melee'||banned())return false;if(live.filter(x=>x.kind==='mhit').length>=6)return false;

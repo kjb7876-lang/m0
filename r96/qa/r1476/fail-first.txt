@@ -1,0 +1,57 @@
+FAIL hero-sfx-r1476.js 있음 
+FAIL hero-sfx-r1476.js runtime-text 사본 = client-source 
+FAIL 태그: R541·R785·R1155·R1049·R993 뒤, combat-r118 앞 {"n":-1}
+FAIL pages.yml CPU 검사 줄 
+FAIL 공개 확인 목록 
+FAIL runtime-inputs 에 새 파일 
+ok   tick 직접 감싸지 않음
+ok   새 키 없음
+ok   소리 파일 모두 있음(assets/r1476/sfx)
+ok   파일마다 60KB 이하
+ok   피크 -4dB 이하(깨짐 방지)
+ok   평균 -28~-20dB(기존 영웅 소리 -22~-26 과 비슷)
+ok   길이 0.2~1.1초
+ok   원본 wav 7개 보존
+FAIL API __STORYWORLD_HERO_SFX_R1476__ 
+FAIL hwando 기본 공격 프로필 = light 
+FAIL hwando 적중 프로필 = hit 
+FAIL hwando 스킬 적중 프로필 = hitbig 
+ok   다른 영웅(서하) 소리는 그대로
+FAIL hwando Q(쿨다운이 막 걸림) → heavy [{"kind":"special","paths":["s"]}]
+ok   Q 가 끝나면 프로필을 되돌림
+FAIL hwando W → soul 
+FAIL hwando E → soul 
+FAIL hwando R → soul 
+ok   변화 없는 special(적 탄 등)은 그대로
+FAIL 패링 → parry, 끝나면 되돌림 
+ok   다른 종류(구르기)는 그대로
+FAIL API __STORYWORLD_HERO_SFX_R1476__ 
+FAIL slayer 기본 공격 프로필 = light 
+FAIL slayer 적중 프로필 = hit 
+FAIL slayer 스킬 적중 프로필 = hitbig 
+ok   다른 영웅(서하) 소리는 그대로
+FAIL slayer Q(쿨다운이 막 걸림) → heavy [{"kind":"special","paths":["s"]}]
+ok   Q 가 끝나면 프로필을 되돌림
+FAIL slayer W → soul 
+FAIL slayer E → soul 
+FAIL slayer R → soul 
+ok   변화 없는 special(적 탄 등)은 그대로
+FAIL 패링 → parry, 끝나면 되돌림 
+ok   다른 종류(구르기)는 그대로
+FAIL 헌터 기본 공격(r542Bow) = bowshoot 
+FAIL 헌터 스킬 = bowshoot 
+FAIL 헌터 적중 = bowhit 
+ok   헌터 패링은 예전 그대로(검 패링 아님)
+FAIL 환도 프로필도 같이 바뀜(영웅 무관 등록) 
+ok   ego 형상 Q 는 이 오버레이가 건드리지 않음(R1155 몫)
+ok   ego 형상 패링 그대로
+ok   persona 형상 Q 는 이 오버레이가 건드리지 않음(R1155 몫)
+ok   persona 형상 패링 그대로
+ok   서하 스킬·패링 그대로
+ok   storyworld.r1476.sfx=0 → 그대로
+FAIL 덮어씀 복구 실행 오류 "TypeError: Cannot read properties of undefined (reading 'apply')"
+FAIL soundProfiles 없어도 오류 없음 
+FAIL POST_HOOKS 없어도 호출마다 기준값을 잡아 Q 판별 
+FAIL 안전 실행 오류 "TypeError: Cannot read properties of undefined (reading 'inspect')"
+
+23/55 — 실패 32

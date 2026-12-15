@@ -569,6 +569,8 @@ jobs:
         run: node r96/qa/r412/r412-cpu-check.cjs
       - name: R425 combat flow (mob size bands, hit punch, spear tips, spider X moves, upright crosses, gunner 120deg, slayer poses + blood cross R / tornado Q) CPU check
         run: node r96/qa/r425/r425-cpu-check.cjs
+      - name: R1478 steady walk (one-turn two-leg route, pushes not re-aimed) + boss cast/release body motion CPU check
+        run: node r96/qa/r1478/r1478-cpu-check.cjs
       - name: R585 slayer skill FX frame sheets (CX-0055 SL01-SL10, upright crosses, lag cap) CPU check
         run: node r96/qa/r585/r585-cpu-check.cjs
       - name: R586 slayer berserk chains (blood marks, W execution, E chain pull, no new keys) CPU check
@@ -610,7 +612,7 @@ jobs:
       - name: R1468 재해 13종·압도 연출 CPU check
         run: node r96/qa/r1468/r1468-cpu-check.cjs
       - name: R1476 테마 재해 8종(오물·전염병·혼란·환각·심신불안·시간 역류·과전류 격자·추적 낙인) CPU check
-        run: node r96/qa/r1476/r1476-cpu-check.cjs
+        run: node r96/qa/r1476/r1476-themed-disaster-cpu-check.cjs
       - name: R1383 뿌리의 문지기 촉수 → 갈색 뿌리 속박 시트 CPU check
         run: node r96/qa/r1383/r1383-cpu-check.cjs
       - name: R1361 탐식 프라이팬 착지 Dots 먹 튐 CPU check
@@ -1058,6 +1060,8 @@ jobs:
         run: node r96/qa/r1462/r1462-cpu-check.cjs
       - name: R1463 감정의 탑 악성 사념체(류찬·지연) CPU check
         run: node r96/qa/r1463/r1463-tower-cpu-check.cjs
+      - name: R1463d 아린 사념체 시전 시트 허공 사각 선 없음 CPU check
+        run: python3 r96/qa/r1463/r1463-ts05-cast-check.py
       - name: R1392 cult 2D redesign (Dots SW-2D-R1392 sheets keyed nativeId@cult0N + game-name stem, full=1, only that mob in its cult zone) CPU check
         run: node r96/qa/r1392/r1392-cpu-check.cjs
       - name: R1408 new 2D mob art in real play (chasing/attacking mobs learn a provisional size, same-zone game-name match across shared engine ids, unloaded art not cached) CPU check
@@ -1122,6 +1126,10 @@ jobs:
         run: node r96/qa/r1434/r1434-cpu-check.cjs
       - name: R1431 infinite tower full-3D boss room (24x24 m layout + engine collision, tower rooms force 3D bosses while survival stays 2D, view-correct effect planes, near fade, cycle scaling, GPU release on floor advance) CPU check
         run: node r96/qa/r1431/r1431-cpu-check.cjs
+      - name: R1431 north portal from Survival preserves scoped room transition
+        run: node r96/qa/r1431/r1431-survival-portal-check.cjs
+      - name: R1477 Survival progression through existing 3D north portal
+        run: node r96/qa/r1477/r1477-integration-check.cjs
       - name: R1440 player damage taken scales by HP band (high HP x6.66 ... low HP x0.23, integrated across band edges, one hit loses at most 30% max HP; R1358 mark / awakening shock / forced story untouched) CPU check
         run: node r96/qa/r1440/r1440-cpu-check.cjs
       - name: R1433 R92 light props are drawn once per frame even when clone features re-run the hero draw chain (R945 ink clones re-drew every lamp 14 times) CPU check
@@ -1246,6 +1254,8 @@ jobs:
         run: node r96/qa/r1022/r1022-cpu-check.cjs
       - name: R1007 samong confront statement markers never overlap (4-marker zones M-1 Michaela, S-04 16th floor were unpassable) CPU check
         run: node r96/qa/r1007/stmt-spread-cpu-check.cjs
+      - name: R1479 samong Storyteller confront (RF-1, RG-3) floor hint says why HP stops at half, statements in order release the boss CPU check
+        run: node r96/qa/r1479/storyteller-confront-cpu-check.cjs
       - name: R1010 survival Michaela finale (4 knots in order, not killed) and shared story ending CPU check
         run: node r96/qa/r1010/r1010-cpu-check.cjs
       - name: R1015 clean UI (title = 2 main buttons + 2 mode cards + small links, co-op/notes folded; menu quick row + folded groups; PC settings folded; quiet header track/footer details) CPU check
@@ -1474,6 +1484,14 @@ jobs:
         run: node r96/qa/r1276/r1276-cpu-check.cjs
       - name: R1212 code-synthesised sounds (R125 samong ambience beds and events, R356 kairo clock, R568 boss reveal boom, R123 banner tick) replaced by ElevenLabs files with synth fallback CPU check
         run: node r96/qa/r1212/r1212-cpu-check.cjs
+      - name: R1476 hero sound effects (sword light/heavy/soul slash, hit, parry; bow shoot/hit) CPU check
+        run: |
+          # 소리 크기·길이를 ffprobe·ffmpeg 로 재므로 러너에 없으면 설치한다(12-11 CI: 없어서 17개 모두 null → 실패).
+          if ! command -v ffprobe >/dev/null || ! command -v ffmpeg >/dev/null; then
+            timeout 300 sudo apt-get update -qq || true
+            timeout 300 sudo apt-get install -y -qq --no-install-recommends ffmpeg
+          fi
+          node r96/qa/r1476/r1476-cpu-check.cjs
       - name: R1229 video motion and effect bugs (enemy story-vfx shape layer removed, R241 meteors as frame sheet, projectile sheets kept across regions, Balrog one size x1.66, summoning pillar fixed, hunter walk stride) CPU check
         run: node r96/qa/r1229/r1229-cpu-check.cjs
       - name: R1287 boss meteor v2 sheet (24 frames, boss signature colour, 2x size, ground warning ring kept, cooldown x2, damage x3) CPU check
@@ -1559,7 +1577,7 @@ jobs:
       - name: R1284 narration voice turns back on now (current scene) and CDN re-probe after down CPU check
         run: node r96/qa/r1284/r1284-cpu-check.cjs
       - name: R376 real difficulty + cinema HUD CPU check
-        run: node r96/qa/r376/r376-cpu-check.cjs
+        run: node r96/qa/r376/r376-cpu-check.cjs && node r96/qa/r376/r376-777-save-check.cjs
       - name: R384 cinema narration timing + combat pacing CPU check
         run: node r96/qa/r384/r384-cpu-check.cjs
 
@@ -1991,6 +2009,9 @@ jobs:
       - uses: actions/configure-pages@v5
       - uses: actions/deploy-pages@v4
         id: deployment
+        with:
+          # 아티팩트 ~780MB 에서 syncing_files 가 기본 10분을 넘겨 'Timeout reached' 반복(12-11) → 30분
+          timeout: 1800000
       - name: Verify public manifest and changed runtime/assets
         env:
           STORYWORLD_URL: ${{ steps.deployment.outputs.page_url }}

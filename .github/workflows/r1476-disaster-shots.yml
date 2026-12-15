@@ -31,7 +31,7 @@ jobs:
       - name: Build site
         run: python scripts/build-r96.py
       - name: R1476 CPU check
-        run: node r96/qa/r1476/r1476-cpu-check.cjs
+        run: node r96/qa/r1476/r1476-themed-disaster-cpu-check.cjs
       - name: Install pinned test browser
         run: |
           npm install --no-save --ignore-scripts playwright@1.56.0
