@@ -66,7 +66,7 @@ assert(/for\(const a of heroes\(\)\)if\(a&&a\.hp>0&&Math\.hypot\(a\.x-h\.x,a\.y-
 assert(/drawHazard=function\(h,\.\.\.a\)\{if\(h&&h\.r330&&SPR\(\)\)\{/.test(src));ok('sprites disabled -> R330 hazards fall back to the original hazard renderer (never invisible)');
 assert(/const g=!!a\.guard;if\(g&&!guardWas\.get\(a\)\)clearStatus\(a\);guardWas\.set\(a,g\);/.test(src));ok('guard cleanse runs per hero on the guard edge (covers co-op remote guards that bypass the guardStart wrapper)');
 assert(/f\.h\.x=nx;f\.h\.y=ny;[^\n]*delete f\.h\.footprint154;/.test(src));ok('moving tornado drops its cached R62 collision footprint');
-assert(/purge\(false\);\n[^\n]*if\(fx\.length\)arm\(\);/.test(src));ok('render sentinel is re-armed every tick while disaster visuals remain (engine effect cap cannot hide them)');
+assert(/purge\(false\);\n[^\n]*if\(fx\.length(\|\|stLeft\(\))?\)arm\(\);/.test(src));ok('render sentinel is re-armed every tick while disaster visuals remain (engine effect cap cannot hide them)');
 // 사몽 감속(R75 shiftFrame): 등록된 적 시계 훅이 재해 대기열·그림·영역 시계를 같은 감속분만큼 민다
 {const run=(slow)=>{const hz4=[];const p4={x:5,y:5,hp:1000};const b={id:'s',name:'화산',boss:true,hp:100,x:8,y:5,damage:20,spawnState:'active',r330Next:1e9};const room4={id:'r',enemies:[b]};const W={};
  const env4={window:W,localStorage:{getItem:()=>null,setItem(){}},hazards:hz4,effects:[],player:p4,started:true,ctx:{scope:(o,f)=>f()},project:(x,y)=>({x,y}),actorHeight:()=>60,toast(){},hurt(){},blocked:()=>false,uid:0};
