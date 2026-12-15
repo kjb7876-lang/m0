@@ -10,7 +10,7 @@
 const host=typeof window==='undefined'?globalThis:window;
 const API='__STORYWORLD_HERO_WALK3D_R1310__';
 if(host[API])return;
-const REV='R1310-walk3d-sw0034';
+const REV='R1310-walk3d-sw0036d';
 const HEROES=['seoha','neon','lauren','michaela','slayer','hunter','gunner','persona','ego'];
 const SKIP=new Set(['slayer']);
 const KEYS=33;
@@ -260,7 +260,7 @@ function fitFeet(T,root,id,rest,M){
  // gltfpack 의 bindMatrix 단위는 양자화 정수. mesh → 모델 좌표에서만 m 로 비교한다.
  for(let i=0;i<P.count;i++){
   v.fromBufferAttribute(P,i).applyMatrix4(basis);
-  if(v.y>(id==='hwando'?.43:.185))continue;
+  if(v.y>(id==='hwando'?.76:.185))continue;
   const leg=(v.x-mid)*(R.knee.x-L.knee.x)>0?R:L;
   leg.rows.push({i,x:v.x,y:v.y,z:v.z});
  }
@@ -271,6 +271,7 @@ function fitFeet(T,root,id,rest,M){
   // 발목 위쪽은 정강이를 따라 회전한다. 발끝만 재면 질주 중 돌출된 장화가 땅을 뚫는다.
   const cuff=support(l.rows.filter(r=>r.y>=.125&&r.y<.185));
   for(const i of new Set([...samples,...cuff].map(r=>r.i)))probes.push(i);
+  l.probeEnd=probes.length;
   l.contact=samples.filter(r=>r.y<.073);
   const bone=new T.Bone();bone.name=l.ankle;
   const local=l.knee.clone();local.y=.09;
@@ -279,13 +280,20 @@ function fitFeet(T,root,id,rest,M){
   const bi=sk.bones.length;sk.bones.push(bone);
   sk.boneInverses.push(new T.Matrix4().makeTranslation(-local.x,-local.y,-local.z).multiply(sk.boneInverses[l.idx]));
   rest[l.ankle]={q:[0,0,0,1],t:local.toArray(),parent:l.shin};
-  // 환도 장화에 팔·허벅지 무게가 섞여 있었다. 장화 위에서 원래 도포 무게로 서서히 잇는다.
-  // 다른 아홉 명은 발목 위에서 원래 정강이로, 그 위 옷자락은 원래 스킨으로 돌아간다.
-  for(const {i,y} of l.rows){
+  // Hwan-do's trousers were weighted mostly to the pelvis at knee height.
+  // Follow the same-side femur above the cuff, keeping the hanging coat,
+  // waist and equipment on their authored weights.
+  const thighIndex=id==='hwando'?sk.bones.findIndex(b=>b.name===l.thigh):-1;
+  for(const {i,x,y,z} of l.rows){
    const boot=1-smooth((y-.075)/.09);
-   const blend=id==='hwando'?smooth((y-.30)/.13):smooth((y-.12)/.065);
+   let blend=smooth((y-.12)/.065),thigh=0;
+   if(thighIndex>=0){
+    const leg=smooth((z+.16)/.035)*smooth((.29-Math.abs(x))/.05);
+    blend=(1-leg)*smooth((y-.31)/.07)+leg*smooth((y-.54)/.22);
+    thigh=(1-blend)*smooth((y-l.knee.y+.075)/.15);
+   }
    if(blend>=1)continue;
-   const share=(1-blend)*boot,shin=(1-blend)-share;
+   const share=(1-blend)*boot,shin=(1-blend)-share-thigh;
    // 발목 띠는 양자화 오차까지 포함해 무게 합을 1로 유지한다.
    let remaining=1,slot=0;
    function put(index,w){
@@ -295,7 +303,7 @@ function fitFeet(T,root,id,rest,M){
    }
    const old=[];
    if(blend>0)for(let c=0;c<4;c++)if(W.getComponent(i,c)>0)old.push([I.getComponent(i,c),W.getComponent(i,c)]);
-   put(bi,share);put(l.idx,shin);
+   put(bi,share);put(l.idx,shin);put(thighIndex,thigh);
    for(const [index,w] of old)put(index,w*blend);
    if(remaining>1e-6)W.setComponent(i,0,W.getComponent(i,0)+remaining);
    for(;slot<4;slot++){I.setComponent(i,slot,0);W.setComponent(i,slot,0);}
@@ -305,6 +313,7 @@ function fitFeet(T,root,id,rest,M){
  softenSkin(body,basis);
  sk.init();I.needsUpdate=W.needsUpdate=true;
  const state={body,legs,probes,root,v,id,baseY:root.position.y,step:STRIDE[id]};
+ state.footwork=footwork(T,state,bind);
  rigs.set(root,state);stats.fitted[id]=probes.length;
  return state;
 }
@@ -327,10 +336,10 @@ function anklePath(p,step,l,sign,run){
   const z=a<=.085 ? -q*RUN_LENGTH : -Math.sign(q)*reach*Math.cos(Math.max(0,t-.075)*Math.PI/.68);
   const lift=.18*smooth(t/.31)+.052*bump(q,.317,.077)*smooth(t/.16);
   const tuck=1-.17*smooth((t-.12)/.16);
-  return {z:z*tuck,height:lift-floor,pitch};
+  return {z:z*tuck,height:lift-floor,pitch,lift};
  }
  const up=.095*Math.sin(Math.PI*swing)**2;
- return {z:step*(.5-2*u+2*smooth(swing)),height:up-floor,pitch};
+ return {z:step*(.5-2*u+2*smooth(swing)),height:up-floor,pitch,lift:up};
 }
 function strideTracks(T,M,rest,state,dur,special,mirror,run=false){
  const N=run?97:49,ts=new Float32Array(N),loc=new Float32Array(N*3),rot={},sign=mirror?-1:1;
@@ -370,6 +379,292 @@ function strideTracks(T,M,rest,state,dur,special,mirror,run=false){
  for(const n in rot)tracks.push(new T.QuaternionKeyframeTrack(n+'.quaternion',ts,rot[n]));
  return tracks;
 }
+// SW36. The group remains the gameplay anchor. The renderer
+// temporarily solves six leg joints, then restores the sampled animation.
+function footwork(T,s,bind){
+ const V=()=>new T.Vector3(),Q=()=>new T.Quaternion();
+ // Persona's skeleton faces -Z. Keep its original bind rotation while
+ // solving joint angles in the same forward frame as the other heroes.
+ const sign=REVERSED.has(s.id)?-1:1;
+ const facing=Q().setFromAxisAngle(V().set(0,1,0),sign<0?Math.PI:0);
+ const feet=s.legs.map(l=>{
+  const thigh=s.root.getObjectByName(l.thigh),shin=s.root.getObjectByName(l.shin),shoe=s.root.getObjectByName(l.ankle);
+  // Sample the heel rise against the actual sole once per rig.
+  const roll=new Float32Array(79);
+  let pitch=0;
+  for(let mm=0;mm<roll.length;mm++){
+   while(pitch<.96){
+    const c=Math.cos(pitch),t=sign*Math.sin(pitch);
+    if(l.contact.some(v=>(.09-v.y)*c+v.z*t>=.090+mm*.001))break;
+    pitch+=.005;
+   }
+   roll[mm]=pitch;
+  }
+  // A longer toe needs extra clearance during recovery.
+  const recovery=66+6*smooth((.39-roll[45])/.18);
+  // At a 45 mm heel rise, a shallow pitch indicates a long forefoot.
+  const longToe=1-smooth((roll[45]-.26)/.025);
+  return {roll,recovery,longToe,l,thigh,shin,shoe,a:shin.position.length(),b:shoe.position.length(),
+   side:sign*l.knee.x,restA:Q().setFromRotationMatrix(bind[l.thigh]).premultiply(facing),
+   restB:Q().setFromRotationMatrix(bind[l.shin]).premultiply(facing),
+   hip:V(),target:V(),prev:V(),start:V(),flex:.06,hipFlex:0,heel:0,lift:0,pitch:0,bank:0};
+ });
+ // Pelvis is 2 cm above the hip centres in the shared rest pose.
+ const standing=s.legs[0].hip+.02;
+ const bones=feet.flatMap(f=>[f.thigh,f.shin,f.shoe]),saved=bones.map(Q);
+ const pelvis=bones[0].parent,up=V().set(0,1,0);
+ const dir=V(),q=Q(),qa=Q(),qb=Q(),inv=Q(),rootQ=Q();
+ const angle=a=>Math.atan2(Math.sin(a),Math.cos(a));
+ const clamp=(a,r)=>Math.max(-r,Math.min(r,a));
+ const mix=(a,b,t)=>a+(b-a)*t;
+ let upper,prevTime,px,pz,elapsed,prevSpeed=0,vx=0,vz=0,heading,level,stepAt,mode,lead,active=false,shift=0;
+ // All distances below are model metres, in world orientation relative to the group.
+ function plan(walk,now){
+  const g=s.root.parent;
+  if(!g||!Number.isFinite(now)){prevTime=undefined;mode=null;return;}
+  const k=g.scale.y,dt=now-prevTime,x=g.position.x,z=g.position.z;
+  if(dt===0&&!(s.attack?.enabled&&s.attack.weight>.001)){
+   if(mode&&prevSpeed)walk.time=upper;
+   return;
+  }
+  elapsed=dt;
+  const dx=(x-px)/k,dz=(z-pz)/k,d=Math.hypot(dx,dz),speed=d/dt;
+  prevTime=now;px=x;pz=z;
+  const attack=s.attack?.enabled&&s.attack.weight>.001;
+  if(!(dt>0&&dt<=.12&&d<1.3&&k>0)||attack||!g.visible){
+   mode=null;prevSpeed=0;heading=g.rotation.y;level=null;return;
+  }
+  const moving=walk.enabled&&speed>.15,turn=moving&&prevSpeed>0&&(vx*dx+vz*dz)<d*.5;
+  if((moving&&(!prevSpeed||turn))||(!moving&&prevSpeed)){
+   mode=moving?(turn?'turn':'start'):'stop';stepAt=now-dt;
+   lead=feet[0].lift<=feet[1].lift?1:0;
+   if(turn&&vx*dx+vz*dz<-.5*d)lead=angle(g.rotation.y-heading)<0?0:1;
+   for(const f of feet){
+    f.start.copy(f.prev);f.startLift=f.lift;f.startPitch=f.pitch;
+   }
+   if(moving){
+    // Bring the free leg through first. Align the next contact to the old
+    // walk/run curves instead of beginning a new cycle on the loaded leg.
+    s.mix=Math.max(0,Math.min(1,(speed-1.8)/4.7));
+    const rate=Math.min(2.3,speed/mix(2*s.step,RUN_LENGTH,s.mix));
+    const phase=.22+.5*lead-rate*((turn ? .15 : .14)-dt);
+    const duration=walk.getClip().duration;
+    shift=turn?wrap(walk.time/duration-phase+.5)-.5:0;
+    s.phase=wrap(phase)*duration;
+   }
+  }
+  if(moving){
+   vx=dx/d;vz=dz/d;
+   const dur=walk.getClip().duration;
+   // Keep the original chest and pelvis phase continuous through hard turns.
+   upper=walk.time=dur*wrap(s.phase/dur+shift*(1-smooth((now-stepAt)/.48)));
+  }
+  prevSpeed=moving?speed:0;
+  if(mode==='stop'&&now-stepAt>.32)mode=null;
+  if(!mode){heading=g.rotation.y;level=null;return;}
+  heading+=clamp(angle(g.rotation.y-heading),dt*13.5);
+  if(moving&&now-stepAt>.28)mode='stride';
+  for(const f of feet){f.dx=dx;f.dz=dz;}
+ }
+ // Work in a single sagittal plane per leg. The old shortest-arc rotations
+ // aligned each segment with a point but lost the body's rotation about Y.
+ // Keep the same mediolateral axis from hip through knee to ankle.
+ const right=V().set(1,0,0),forward=V().set(0,0,1),plane=Q(),yaw=Q();
+ function solve(f,fresh=false){
+  const {thigh,shin,shoe,hip,target,a,b}=f;
+  const sn=Math.sin(f.bank),cs=Math.cos(f.bank);
+  const x=target.x-hip.x,z=target.z-hip.z;
+  const lateral=x*cs-z*sn,travel=x*sn+z*cs;
+  // Keep a long toe loaded until the trailing leg is ready to swing.
+  const push=f.clearance*smooth((-travel-.08)/.15)*(1-smooth(f.lift/.016));
+  const drop=hip.y-target.y+push*.017,tilt=clamp(Math.atan2(lateral,drop),.15);
+  const len=Math.hypot(lateral,drop,travel),r=a+b-(mode==='stop' ? .003 : .022);
+  const span=len<=r?len:r+Math.min(a+b-r-.0003,.019)*(1-Math.exp((r-len)/.019));
+  const fitted=Math.acos(clamp((span*span-a*a-b*b)/(2*a*b),1));
+  // Bias the knee into flexion before toe-off, so the heel can recover
+  // under the hip instead of snapping from a straight leg to a high tuck.
+  const u=f.cycle;
+  // At push-off release dorsiflexion and point the free toe down.
+  const dorsiflex=(20-12*f.drive*bump(u,.31,.082))*D2R;
+  const arc=(9+12*bump(u,.03,.064)+15*bump(u,.22,.08)+(f.recovery-20*(1-f.drive))*bump(u,.46,.142))*D2R;
+  let goal=mix(fitted,arc,f.drive)+f.clearance*.19*bump(u,.22,.06)*smooth(f.lift/.014);
+  // Limit the vertical impulse at touchdown. Estimate the height from
+  // the two rigid links and a rolling heel, then bend the loaded knee.
+  if(f.drive>0&&f.lift<.045){
+   const support=1-smooth((f.lift-.007)/.038);
+   const leg=a*a+b*b+2*a*b*Math.cos(goal);
+   const h=Math.sqrt(Math.max(.04,leg-travel*travel-lateral*lateral));
+   const sole=target.y-f.lift;
+   goal+=support*f.drive*clamp((h+sole-hip.y)*5.6,.18);
+  }
+  // Short, bent-knee step while the torso is still reversing.
+  if(mode==='turn')goal=Math.max(goal,f.turnKnee);
+  const dt=fresh?elapsed:0;
+  // Avoid snapping into lockout or folding the free leg in a single frame.
+  // Front projection = thigh length * sin(hip angle). Allow a small
+  // easing back before landing. Limit both joint angles, never bone lengths.
+  const forwardLimit=Math.min(a*.8,.129-.014*(1-f.clearance)*bump(u,.735,.086));
+  const maxHip=Math.asin(forwardLimit/a);
+  const limit=maxHip+Math.asin(clamp((forwardLimit-travel)/b,.985));
+  const flex=f.flex+clamp(Math.max(.045,Math.min(2.18,goal,limit))-f.flex,dt*13);
+  const projected=Math.sqrt(a*a+b*b+2*a*b*Math.cos(flex));
+  let desired=-Math.asin(clamp(travel/projected,.82))-Math.atan2(b*Math.sin(flex),a+b*Math.cos(flex));
+  if(fresh&&f.plant){
+   // As the heel rises, pivot around the loaded sole instead of the ankle.
+   const prediction=Math.max(f.pitch,desired+flex-dorsiflex);
+   const shift=clamp((prediction-f.heel)*(.5*(target.y+.09)),.095);
+   target.x+=sn*shift;target.z+=cs*shift;
+   desired-=shift/Math.max(.4,Math.sqrt(Math.max(0,projected**2-travel**2)));
+  }
+  const hipFlex=f.hipFlex+clamp(Math.max(-maxHip,desired)-f.hipFlex,dt*13);
+  f.flex=flex;f.hipFlex=hipFlex;
+  const shank=hipFlex+flex;
+  // The ankle follows the tibia on the recovery stroke. Never keep a
+  // horizontal foot glued to a raised, nearly horizontal shin.
+  const pitch=Math.min(shank+36*D2R,Math.max(shank-dorsiflex,f.pitch));
+  f.heel=pitch;
+  yaw.setFromAxisAngle(up,f.bank);
+  plane.copy(yaw).multiply(q.setFromAxisAngle(forward,tilt));
+  qa.copy(plane).multiply(q.setFromAxisAngle(right,hipFlex)).multiply(f.restA);
+  qb.copy(plane).multiply(q.setFromAxisAngle(right,shank)).multiply(f.restB);
+  thigh.quaternion.copy(inv).multiply(qa);
+  shin.quaternion.copy(qa).invert().multiply(qb);
+  shoe.quaternion.copy(qb).invert().multiply(yaw)
+   .multiply(q.setFromAxisAngle(right,pitch)).multiply(f.restB);
+ }
+ function apply(g){
+  const k=g.scale.y,now=s.when,age=now-stepAt;
+  const read=(bone,v)=>v.setFromMatrixPosition(bone.matrixWorld).sub(g.position).divideScalar(k);
+  if(!mode){
+   for(const f of feet){
+    read(f.shoe,f.prev);f.lift=Math.max(0,f.prev.y-.09);
+    f.bank=g.rotation.y;f.pitch=0;f.heel=0;f.flex=.06;f.hipFlex=0;
+   }
+   level=Math.max(.76,read(pelvis,dir).y);
+   return;
+  }
+  const fresh=lastDraw!==now;
+  rootQ.copy(s.root.quaternion);
+  bones.forEach((b,i)=>saved[i].copy(b.quaternion));active=true;
+  s.root.rotateY(angle(heading-g.rotation.y));s.root.updateMatrixWorld(true);
+  inv.setFromRotationMatrix(rotation.extractRotation(pelvis.matrixWorld)).invert();
+  const phase=s.phase==null?0:s.phase/s.run.duration,run=s.mix||0;
+  const raw=read(pelvis,dir).y;
+  if(fresh){
+   const goal=standing-(mode==='stop' ? .026*(1-smooth((age-.118)/.175)):mix(.011,.014,run)+.003*Math.cos(2*TAU*(phase-.22)));
+   level=level==null?raw:level+clamp(goal-level,.78*Math.min(.04,elapsed));
+  }
+  for(const [i,f] of feet.entries()){
+   const {l,target,prev,start}=f;
+   read(f.thigh,f.hip);f.hip.y+=level-raw;
+   if(!fresh){target.copy(prev);solve(f);continue;}
+   const idle=mode==='stop',p=phase+i*.5;
+   f.previousCycle=f.cycle;
+   f.cycle=wrap(p+.03)-.25;
+   f.turnKnee=28*D2R*smooth(age/.054)*(1-smooth((age-.068)/.054));
+   f.drive=idle?0:run*smooth(age/.11);
+   f.clearance=mode==='stride'?f.longToe*(1-smooth(f.drive/.43)):0;
+   const walk=anklePath(p,s.step,l,sign,false),sprint=anklePath(p,s.step,l,sign,true);
+   let pitch=mix(walk.pitch,sprint.pitch,run)*D2R;
+   // Lift only the free leg, then bring it through below the knee.
+   const cycle=wrap(p);
+   const swing=smooth((cycle-.365)/.078)*smooth((.865-cycle)/.047);
+   let lift=(.8-.35*run*(1-run))*mix((.024+.65*walk.lift)*swing,sprint.lift,run);
+   const recovery=walk.z-.005-.143*bump(f.cycle,.536,.093)-.075*bump(f.cycle,.183,.08);
+   const travel=mix(recovery,sprint.z-.023-.180*bump(f.cycle,.578,.10),run);
+   const step=travel>.135 ? .135+.065*(1-Math.exp((.135-travel)/.065)):travel;
+   const face=mode==='turn'&&i===lead?Math.atan2(vx,vz):heading;
+   target.set(f.side,0,step).applyAxisAngle(up,face);
+   if(idle){
+    const t=smooth((age-(i===lead?0:.14))/.16);
+    read(f.shoe,target);
+    target.lerp(start,1-t);
+    pitch=f.startPitch*(1-t);lift=(i===lead?f.startLift:0)*(1-t)+.07*Math.sin(Math.PI*t);
+   }else if(age<.15){
+    const t=smooth(age/(i===lead ? (mode==='turn' ? .092 : .084) : .15));
+    target.lerp(start,1-t);pitch=mix(f.startPitch,pitch,t);
+    lift=mix(f.startLift,lift,t)+Math.sin(Math.PI*t)*(i===lead ? .115:.035);
+   }
+   // Push off with the trailing heel, keeping the other ankle clear.
+   if(mode==='start'&&i!==lead&&age<.12){
+    const push=run*(1-smooth((age-.026)/.094));
+    const trail=Math.min(.24,prevSpeed*age);
+    target.x-=vx*trail*push;target.z-=vz*trail*push;
+    pitch+=.24*push;
+   }
+   f.nextLift=lift;f.nextPitch=pitch;
+  }
+  const low=Math.min(feet[0].nextLift,feet[1].nextLift);
+  if(fresh)for(const f of feet){
+   const {l,target,prev}=f;
+   let pitch=f.pitch+clamp(f.nextPitch-f.pitch,elapsed*15);
+   // At walking speed, a boot can land before the ankle curve finishes.
+   // Once the sole has contacted the floor late in swing, keep that
+   // foothold through the handoff to support. Ignore the rising toe.
+   const lift=Math.max(0,f.nextLift-low)+(s.flight||0);
+   // The walk curve finishes lowering the foot at phase .865.
+   // f.cycle is relative to mid-stance (.22).
+   const landed=mode==='stride'&&run<.3&&f.cycle>.65&&f.cycle<.73&&
+    f.previousCycle>=.615&&l.gap<=.010;
+   const plant=lift<=.010&&(f.lift<=.010||landed);
+   f.plant=plant;
+   if(plant){
+    target.x=prev.x-f.dx;target.z=prev.z-f.dz;
+    if(mode!=='start'||age>.06)pitch=mix(f.pitch,pitch,smooth((f.cycle+.018)/.053));
+   }else{
+    // Turn the free boot towards its new foothold before loading it.
+    const toe=mode==='turn'?heading+clamp(angle(Math.atan2(vx,vz)-heading),.26):heading;
+    f.bank+=clamp(angle(toe-f.bank),elapsed*18);
+   }
+   f.bank=heading+clamp(angle(f.bank-heading),.27);
+   const back=-((target.x-f.hip.x)*Math.sin(f.bank)+(target.z-f.hip.z)*Math.cos(f.bank));
+   // Roll on the toe as the heel leaves the ground. Use a continuous
+   // lookup on this boot rather than assuming a common sole length.
+   if(back>0&&mode!=='stop'){
+    // A long frame can carry the foot past toe-off. Sample the roll
+    // nearer the middle of that travel so the pelvis doesn't pop up.
+    const overshoot=f.plant?Math.max(0,Math.hypot(f.dx,f.dz)-.11):0;
+    const x=Math.max(0,back-(f.plant ? .039 : .022)-Math.min(.060,overshoot*.49)*f.drive);
+    const clearance=f.clearance;
+    const heel=.007+(.009+.009*clearance)*(1-f.drive)*smooth((back-.085)/.155);
+    const h=f.hip.y+heel-Math.sqrt(Math.max(.04,(f.a+f.b-.009)**2-x*x));
+    const mm=Math.max(0,Math.min(64+14*clearance,1000*(h-.09)));
+    const lo=Math.min(77,Math.floor(mm));
+    const toe=mix(f.roll[lo],f.roll[lo+1],mm-lo);
+    pitch=Math.max(pitch,Math.min(f.heel+elapsed*17,toe-.17*clearance*smooth((back-.34)/.035)));
+   }
+   f.lift=lift;f.pitch=pitch;
+   let bottom=Infinity;
+   const sn=Math.sin(pitch),cs=Math.cos(pitch);
+   for(const v of l.contact)bottom=Math.min(bottom,(v.y-.09)*cs-sign*v.z*sn);
+   target.y=lift-bottom;
+   // Slide the target inward only when an instantaneous velocity change would
+   // put it beyond the boot's reach. Never move the player to fix the leg.
+   // Do not let the turning support leg cross the other knee. In a hard
+   // reversal the new travel vector can be behind the rotating pelvis.
+   if(mode==='turn'||mode==='start'){
+    const side=Math.sign(f.side),ux=side*Math.cos(heading),uz=-side*Math.sin(heading);
+    const width=ux*target.x+uz*target.z;
+    const move=Math.max(.082,Math.min(.192,width))-width;
+    target.x+=ux*move;target.z+=uz*move;
+   }
+   // The toe can pivot farther back in support than in recovery.
+   // This bounds the target only. The two-bone solve preserves both lengths.
+   const reach=plant ? .43 : .334;
+   const x=target.x-f.hip.x,z=target.z-f.hip.z,ratio=Math.min(1,reach/(Math.hypot(x,z)||1));
+   target.x=f.hip.x+x*ratio;target.z=f.hip.z+z*ratio;
+   solve(f,true);prev.copy(target);
+  }
+  lastDraw=now;s.root.updateMatrixWorld(true);
+ }
+ const rotation=new T.Matrix4();let lastDraw=null;
+ function restore(){
+  if(!active)return;
+  active=false;s.root.quaternion.copy(rootQ);
+  bones.forEach((b,i)=>b.quaternion.copy(saved[i]));
+ }
+ return {plan,apply,restore,braking:()=>mode==='stop'?1-smooth((s.when-stepAt)/.055):1};
+}
 // 실제 그려지는 자세 기준. 검술 IK·피격 멈춤까지 끝난 뒤 호출하고 그리기가 끝나면 복원.
 // 이동·맵 높이·공중 연출은 상위 group 에 남겨 둔다. 매 프레임 전체 메시를 훑지 않는다.
 function ground(scene){
@@ -377,11 +672,22 @@ function ground(scene){
   if(!g.visible||!(g.scale.y>0)||!/^r1305-[a-z]+-3d-shared$/.test(g.name))continue;
   for(const model of g.children){
    const s=rigs.get(model);if(!s)continue;
+   s.footwork?.apply(g);
    const m=s.body,v=s.v;
-   let low=Infinity;
-   for(const i of s.probes)low=Math.min(low,m.getVertexPosition(i,v).applyMatrix4(m.matrixWorld).y);
+   // Reuse the ground probes for the next step. Each vertex is read once.
+   let low=Infinity,index=0;
+   for(const l of s.legs){
+    let height=Infinity;
+    while(index<l.probeEnd){
+     const i=s.probes[index++];
+     height=Math.min(height,m.getVertexPosition(i,v).applyMatrix4(m.matrixWorld).y);
+    }
+    l.height=height;
+    low=Math.min(low,height);
+   }
    const delta=(g.matrixWorld.elements[13]-low)/g.scale.y+(s.flight||0);
-   if(!Number.isFinite(delta)||Math.abs(delta)>.22)return null;
+   if(!Number.isFinite(delta)||Math.abs(delta)>.22){s.footwork?.restore();model.updateMatrixWorld(true);return null;}
+   for(const l of s.legs)l.gap=(l.height-low)/g.scale.y+(s.flight||0);
    s.baseY=model.position.y;
    if(Math.abs(delta)>1e-5){model.position.y+=delta;model.updateMatrixWorld(true);}
    stats.frames++;stats.offsetMm=Math.round(delta*10000)/10;
@@ -391,7 +697,8 @@ function ground(scene){
  return null;
 }
 function restoreGround(s){
- if(s&&s.root.position.y!==s.baseY){s.root.position.y=s.baseY;s.root.updateMatrixWorld(true);}
+ s?.footwork?.restore();
+ if(s&&(s.footwork||s.root.position.y!==s.baseY)){s.root.position.y=s.baseY;s.root.updateMatrixWorld(true);}
 }
 const stats={frames:0,offsetMm:0,fitted:{},sole:{},turned:{},mirrored:{},patched:{},skipped:{},personaSkinMoved:0,installs:0,errors:0,lastError:null};
 const heroOf=root=>{const m=/^r1305-([a-z]+)-3d-model$/.exec(root?.name||'');return m?m[1]:null;};
@@ -450,12 +757,16 @@ function syncStride(mixer,walk,root,base){
  mixer.update=function(dt){
   run.enabled=false;s.flight=0;
   if(dt!==0||typeof time!=='number')return update.call(this,dt);
-  advance(s,walk,time);
+  advance(s,walk,time);s.footwork?.plan(walk,time);
   if(!walk.enabled||!(s.mix>.001))return update.call(this,dt);
   // 질주 중 양발이 교차하는 짧은 체공 구간에는 발을 바닥으로 끌어내리지 않는다.
-  const weight=walk.weight,phase=walk.time/walk.getClip().duration;
+  const weight=walk.weight,phase=(s.footwork&&s.phase!=null?s.phase:walk.time)/walk.getClip().duration;
   const support=Math.abs(wrap(2*(phase-.22)+.5)-.5)*.5;
-  s.flight=.042*weight*smooth((s.mix-.35)/.65)*smooth((support-.085)/.15);
+  const takeoff=s.footwork?smooth((s.mix-.10)/.65):smooth((s.mix-.35)/.65);
+  s.flight=.037*weight*takeoff*smooth((support-.056)/.14)*(s.footwork?.braking()??1);
+  // 이륙·착지의 처음 12mm는 유지하고 체공 정점을 16mm 이내로 낮춘다.
+  // 디딤 판정(10mm)을 지날 때 속도가 이어져 양발이 바닥에 붙지 않는다.
+  if(s.footwork&&s.flight>.012)s.flight=.012+.004*(1-Math.exp((.012-s.flight)/.004));
   run.enabled=true;run.time=walk.time;run.weight=weight*s.mix;
   walk.weight=weight*(1-s.mix);
   try{return update.call(this,dt);}
@@ -469,6 +780,10 @@ function install(T){
  P.clipAction=function(clip,root,blend){
   try{const r=root||this.getRoot?.();if(clip?.isAnimationClip||clip?.tracks)patchClip(T,r,clip);}catch(e){stats.errors++;stats.lastError=String(e?.message||e);}
   const act=base.call(this,clip,root,blend);
+  if(clip?.name?.startsWith('Attack')){
+   const rig=rigs.get(root||this.getRoot?.());
+   if(rig?.footwork)rig.attack=act;
+  }
   if(clip?.name==='Walk'&&act)syncStride(this,act,root||this.getRoot?.(),base);
   return act;
  };
