@@ -9,14 +9,18 @@ const waitGame=s=>p.evaluate(()=>time).then(t0=>p.waitForFunction(([t0,s])=>{for
 const ticks=n=>p.evaluate(n=>{for(let i=0;i<n;i++){tick(.05);for(let j=0;j<40&&storyScene;j++)advanceScene();if(modal)closePanel(true);}},n);
 const kill=f=>p.evaluate(src=>{const pick=new Function('e','return ('+src+')(e)');for(let k=0;k<20;k++){const rows=room.enemies.filter(e=>e.hp>0&&!e.deadRecorded&&pick(e));if(!rows.length)break;for(const e of rows){e.hp=0;e.spawnState='active';killEnemy(e);}for(let i=0;i<30;i++)tick(.05);}},String(f));
 const goZ=async id=>{await p.evaluate(async id=>{await window.__STORYWORLD_SAMONG_R103__.goZone(id);},id);await p.waitForFunction(id=>!loading&&room.samongR103?.zone===id,id,{timeout:150000});await skip(p);await p.evaluate(()=>{guide=false;player.hp=player.maxHp=1e9;player.invincible=99999;});};
-const TS=[['TS-01','r1463-ts01','류찬 악성 사념체','sz115-S04-2','ts01'],['TS-02','r1463-ts02','지연 악성 사념체','sz115-S04-3','ts02'],['TS-03','r1463-ts03','경비원 악성 사념체','sz115-S04-4','ts03'],['TS-04','r1463-ts04','수아 악성 사념체','sz115-S04-5','ts04','exit'],['TS-05','r1463-ts05','아린 악성 사념체','sz115-S04-6','ts05'],['TS-06','r1463-ts06','성호 악성 사념체','sz115-S04-7','ts06'],['TS-07','r1463-ts07','지수 악성 사념체','sz115-S04-8','ts07','exit']];
-const ONLY=(process.env.ONLY||'').split(',').filter(Boolean);const TSN=TS.length;if(ONLY.length)TS.splice(0,TS.length,...TS.filter(t=>ONLY.includes(t[0])));/* 부분 실행: ONLY=TS-04,TS-07 */
+const TS=[['TS-01','r1463-ts01','류찬 악성 사념체','sz115-S04-2','ts01'],['TS-02','r1463-ts02','지연 악성 사념체','sz115-S04-3','ts02'],['TS-03','r1463-ts03','경비원 악성 사념체','sz115-S04-4','ts03'],['TS-04','r1463-ts04','수아 악성 사념체','sz115-S04-5','ts04','exit'],['TS-05','r1463-ts05','아린 악성 사념체','sz115-S04-6','ts05'],['TS-06','r1463-ts06','성호 악성 사념체','sz115-S04-7','ts06'],['TS-07','r1463-ts07','지수 악성 사념체','sz115-S04-8','ts07','exit'],
+ ['TS-08','r1463-ts08','지수의 어머니 악성 사념체','sz115-S04-8','ts08','exit',1],['TS-09','r1463-ts09','태경 악성 사념체','sz115-S04-9','ts09'],['TS-10','r1463-ts10','민재 악성 사념체','sz115-S04-9','ts10',undefined,1],
+ ['TS-11','r1463-ts11','세라 악성 사념체','sz115-S04-10','ts11'],['TS-12','r1463-ts12','은서 악성 사념체','sz115-S04-10','ts12',undefined,1],['TS-13','r1463-ts13','도윤 악성 사념체','sz115-S04-10','ts13',undefined,1],['TS-14','r1463-ts14','하늘 악성 사념체','sz115-S04-13','ts14']];
+const ONLY=(process.env.ONLY||'').split(',').filter(Boolean);const TSN=TS.length,ALL=TS.slice();if(ONLY.length)TS.splice(0,TS.length,...TS.filter(t=>ONLY.includes(t[0])));/* 부분 실행: ONLY=TS-04,TS-07 */
 try{
  await p.evaluate(()=>{guide=false;});
  await p.evaluate(()=>window.__STORYWORLD_CHEAT777__.goSamong(4,'survival',{force:true}));await p.waitForFunction(()=>!loading&&layer==='DREAM',null,{timeout:150000});await skip(p);
  const T=await p.evaluate(()=>window.__STORYWORLD_THOUGHTFORM_TOWER_R1463__&&{ready:window.__STORYWORLD_THOUGHTFORM_TOWER_R1463__.ready,added:window.__STORYWORLD_THOUGHTFORM_TOWER_R1463__.added});
  ok(T&&T.ready&&T.added.length===TSN,'① 오버레이 준비 '+JSON.stringify(T));
- for(const [sn,nid,name,Z,dir,sm] of TS){
+ for(const [sn,nid,name,Z,dir,sm,ch] of TS){
+  /* R1463f 한 구역 차례: 같은 구역 다음 차례(chain) — 이 사념체를 쓰러뜨리면 곧바로 나와야 함. 다시 들어오면 앞 차례 기억 때문에 이 차례부터 */const NX=ALL[ALL.findIndex(t=>t[0]===sn)+1],nextNid=NX&&NX[3]===Z&&NX[6]?NX[1]:null,dkey='SAMONG:'+Z+(ch?':'+sn:'');
+  /* 같은 구역에 다시 들어올 때 cheat goZone 은 처치 수를 그대로 둔다(이어하기와 같음) — 다음 차례의 '처치 절반' 조건을 보려고 처치 0 에서 들어간다(검사 도구 상태) */if(ch)await p.evaluate(()=>window.__STORYWORLD_SAMONG_R103__.test.setKills(0));
   await goZ(Z);await ticks(20);
   const a=await p.evaluate(([nid,Z])=>({zone:room.samongR103?.zone,kind:window.__STORYWORLD_SAMONG_ZONES_R115__.zone(Z)?.kind,goal:window.__STORYWORLD_SAMONG_ZONES_R115__.zone(Z)?.goal,sn:room.enemies.some(e=>e.nativeId===nid)}),[nid,Z]);
   ok(a.zone===Z&&(a.kind==='combat'||sm==='exit'&&a.kind==='maze')&&!a.sn,'① '+sn+' 처음엔 없음 '+JSON.stringify(a));
@@ -47,9 +51,15 @@ try{
   await waitGame(.25);await p.screenshot({path:out+'/r1463-'+dir+'-skill.png'});await waitGame(1.0);
   const I=await p.evaluate(()=>window.__STORYWORLD_THOUGHTFORM_R1462__.inspect());
   ok(new RegExp('r1463/'+dir+'/skill_cast_side8').test(look)&&I.fxDrawn>f0&&I.errors===0,'③ '+sn+' 시전 시트·이펙트 '+JSON.stringify({look:look.slice(0,90),fx:I.fxDrawn-f0,last:I.lastDraw&&I.lastDraw.src,err:I.lastError}));
-  await kill(new Function('return e=>e.nativeId==='+JSON.stringify(nid))());await ticks(120);
-  const d=await p.evaluate(Z=>({gate:room.enemies.some(e=>e.samongBossR170&&e.hp>0&&!e.deadRecorded&&e.spawnState!=='dead'),unlock:document.getElementById('questUnlock')?.textContent||'',def:window.__STORYWORLD_THOUGHTFORM_R1462__.defeated()['SAMONG:'+Z]}),Z);
-  ok(!d.gate&&!/악성 사념체/.test(d.unlock)&&d.def===1,'④ '+sn+' 쓰러진 뒤 잠금 풀림·기억 '+JSON.stringify(d));
+  /* 다음 차례가 있으면 쓰러뜨린 뒤 한 tick 씩 보며 나오는 순간을 잡는다 — 앞 구역에서 쌓인 EGO·소환이 막 나온 다음 차례를 곧바로 쓰러뜨리거나 밀쳐 벽에 붙이지 않게 그 순간 체력 고정·자리 기록(검사 도구 상태만) */
+  let born=null;if(nextNid)born=await p.evaluate(([nid,nx])=>{for(const e of room.enemies)if(e.nativeId===nid&&e.hp>0){e.hp=0;e.spawnState='active';killEnemy(e);}
+    for(let i=0;i<120;i++){tick(.05);const q=room.enemies.find(e=>e.nativeId===nx&&e.hp>0);if(q){q.hp=q.maxHp=1e9;return {i,onFloor:!blocked(q.x,q.y,.45,room),d:Math.hypot(q.x-player.x,q.y-player.y)};}}return null;},[nid,nextNid]);
+  else await kill(new Function('return e=>e.nativeId==='+JSON.stringify(nid))());
+  await ticks(nextNid?20:120);
+  const d=await p.evaluate(([dk,nx])=>({gate:room.enemies.some(e=>e.samongBossR170&&e.hp>0&&!e.deadRecorded&&e.spawnState!=='dead'),unlock:document.getElementById('questUnlock')?.textContent||'',def:window.__STORYWORLD_THOUGHTFORM_R1462__.defeated()[dk],next:nx?room.enemies.filter(e=>e.nativeId===nx&&e.hp>0).map(e=>({n:e.name,st:e.spawnState,onFloor:!blocked(e.x,e.y,.45,room)})):null}),[dkey,nextNid]);
+  if(nextNid){ok(d.def===1&&d.gate&&d.next.length===1&&d.next[0].st==='active'&&born&&born.i<=3&&born.onFloor&&born.d>=4&&born.d<=9,'④ '+sn+' 쓰러뜨리자 같은 구역 다음 차례가 곧바로(빈 바닥, 영웅 4~9칸) 나옴·기억 '+JSON.stringify({...d,born}));
+   /* 다음 차례는 살려 둔 채 다음 바퀴에서 구역에 다시 들어와 제 조건(처치 절반·끝의 문)으로 나오는지 본다 */}
+  else ok(!d.gate&&!/악성 사념체/.test(d.unlock)&&d.def===1,'④ '+sn+' 쓰러진 뒤 잠금 풀림·기억 '+JSON.stringify(d));
  }
 }catch(e){fail++;console.log('FAIL error',String(e).slice(0,300));try{await p.screenshot({path:out+'/r1463-tower-error.png'});}catch(_){}}
 console.log(`R1463 tower browser ${pass}/${pass+fail}`);await b.close();process.exit(fail?1:0);
