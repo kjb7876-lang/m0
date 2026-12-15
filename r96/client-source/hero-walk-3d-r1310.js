@@ -2,15 +2,15 @@
 //  · 문제(헤드리스 측정, qa/r1310): TRELLIS 9명 공용 Walk 클립은 키 4개(직선 보간) + 팔이 같은 쪽 다리와 함께 흔들림
 //    (오른팔·오른발 앞뒤 상관 +0.95, 사람은 음수) + 골반 오르내림이 다리 길이와 안 맞아 디딤발이 뜨거나 바닥에 묻힘.
 //    페르소나는 왼쪽 정강이·발 정점이 오른쪽 정강이 뼈(Shin_R)에 묶여 있어 왼발이 오른발을 따라 함께 차올림.
-//  · 고침: GLB 파일·Idle·공격 클립은 그대로 두고, 3D 로더가 Walk 클립으로 동작을 만들 때(AnimationMixer.clipAction)
-//    그 클립의 트랙만 새로 계산한 25키 보행으로 바꾼다. 원본 공용 스크립트와 같은 '월드 오일러 → 뼈 로컬' 변환을 쓰고,
-//    골반 높이는 다리 각도로 계산해 디딤발이 늘 바닥에 닿게 한다. 페르소나는 왼쪽 정강이 무게를 Shin_L 로 옮긴다.
+//  · 기존 GLB를 보존하고 3D 로더의 AnimationMixer.clipAction에서 보행 트랙을 만든다.
+//    골반 높이는 다리 각도로 계산하고, 페르소나의 왼쪽 정강이 무게를 Shin_L로 옮긴다.
+// SW-0037: 10명 하체 전환과 4명 시전 궤도, 페르소나·네온 옷자락 보정. 판정과 공격 시각은 유지.
 // SW-0030: 실물 스킨은 10인 모두 발목·디딤 적용. 환도·슬레이어는 공용 상체 교체만 건너뛴다.
 (()=>{'use strict';
 const host=typeof window==='undefined'?globalThis:window;
 const API='__STORYWORLD_HERO_WALK3D_R1310__';
 if(host[API])return;
-const REV='R1310-walk3d-sw0036d';
+const REV='R1310-walk3d-sw0037';
 const HEROES=['seoha','neon','lauren','michaela','slayer','hunter','gunner','persona','ego'];
 const SKIP=new Set(['slayer']);
 const KEYS=33;
@@ -179,7 +179,47 @@ function support(rows){
 }
 // SW-0031. UV 이음선에서 정점 번호는 달라도 같은 위치의 옷감은 같이 움직인다.
 // 연결된 삼각형을 따라 무게가 급변하는 곳만 완화한다. 발바닥, 머리, 손 끝은 고정.
-function softenSkin(body,basis){
+// Persona's split cloak is welded to the torso above the waist. Below it,
+// follow mesh connectivity so the cloth beside a hand or boot cannot inherit
+// elbow or shin rotation. Reuse the seam map and triangle edges at load time.
+function drapePersona(body,basis,first,weights,edges,end){
+ const bones=body.skeleton.bones,B=bones.length;
+ const pelvis=bones.findIndex(b=>b.name==='Pelvis'),chest=bones.findIndex(b=>b.name==='Spine_Chest');
+ if(pelvis<0||chest<0)return;
+ const P=body.geometry.attributes.position,M=basis.elements,n=first.length;
+ const parent=new Int32Array(n),height=new Float32Array(n);
+ const find=i=>{
+  while(parent[i]!==i){parent[i]=parent[parent[i]];i=parent[i];}
+  return i;
+ };
+ for(let i=0;i<n;i++){
+  const y=P.getY(first[i])*M[5]+M[13];
+  height[i]=y;parent[i]=y<1.11?i:-1;
+ }
+ for(let i=0;i<end;i+=2){
+  const a=edges[i],b=edges[i+1];
+  if(parent[a]>=0&&parent[b]>=0)parent[find(a)]=find(b);
+ }
+ const low=new Float32Array(n).fill(1),outer=new Uint8Array(n);
+ for(let i=0;i<n;i++)if(parent[i]>=0){
+  const group=find(i);
+  low[group]=Math.min(low[group],height[i]);
+  const x=Math.abs(P.getX(first[i])*M[0]+M[12]),z=P.getZ(first[i])*M[10]+M[14];
+  if(x>.245||z>.13)outer[group]=1;
+ }
+ for(let i=0;i<n;i++)if(parent[i]>=0){
+  const group=find(i);
+  if(!outer[group]||low[group]<.21||low[group]>.7)continue;
+  const h=height[i],cloth=(1-smooth((h-.86)/.25))*.94;
+  const shoulder=.19+.35*smooth((h-.28)/.52);
+  const p=i*B;
+  for(let k=p;k<p+B;k++)weights[k]*=1-cloth;
+  weights[p+pelvis]+=cloth*(1-shoulder);
+  weights[p+chest]+=cloth*shoulder;
+ }
+}
+function softenSkin(body,basis,id){
+ const ceiling=id==='persona'||id==='hwando'?1.54:1.31;
  const g=body.geometry,index=g.index,{position:P,skinWeight:W,skinIndex:I}=g.attributes;
  const B=body.skeleton.bones.length;
  if(!index||B>20||!W.normalized||W.array.BYTES_PER_ELEMENT!==1)return;
@@ -187,7 +227,7 @@ function softenSkin(body,basis){
  ids.fill(-1);
  for(let i=0;i<P.count;i++){
   const x=P.getX(i),y=P.getY(i),z=P.getZ(i),h=y*basis.elements[5]+basis.elements[13];
-  if(h<.125||h>1.31)continue;
+  if(h<.125||h>ceiling)continue;
   const key=(x*65536+y)*65536+z;
   let j=map.get(key);
   if(j===undefined){j=first.length;map.set(key,j);first.push(i);}
@@ -205,8 +245,24 @@ function softenSkin(body,basis){
 
   edges[end++]=a;edges[end++]=b;degree[a]++;degree[b]++;
  }
+ if(id==='persona')drapePersona(body,basis,first,weights,edges,end);
+ // Neon's rear hem sits behind both boots and crosses the centre line.
+ // Never pull the centre of the same strip in opposite directions.
+ if(id==='neon'){
+  const pelvis=body.skeleton.bones.findIndex(b=>b.name==='Pelvis');
+  const chest=body.skeleton.bones.findIndex(b=>b.name==='Spine_Chest');
+  if(pelvis>=0&&chest>=0)for(let j=0;j<count;j++){
+   const i=first[j],e=basis.elements,y=P.getY(i)*e[5]+e[13],z=P.getZ(i)*e[10]+e[14];
+   const hem=smooth((-z-.135)/.105)*(1-smooth((y-.83)/.29)),t=smooth((y-.61)/.44);
+   if(!hem)continue;
+   const p=j*B;
+   for(let k=p;k<p+B;k++)weights[k]*=1-hem;
+   weights[p+pelvis]+=hem*(1-t);weights[p+chest]+=hem*t;
+  }
+ }
  const diff=new Float32Array(weights.length);
- for(let pass=0;pass<8;pass++){
+ const passes=id==='persona'||id==='hwando'||id==='neon'?12:8;
+ for(let pass=0;pass<passes;pass++){
   diff.fill(0);
   for(let j=0;j<end;j+=2){
    const a=edges[j]*B,b=edges[j+1]*B;
@@ -217,7 +273,7 @@ function softenSkin(body,basis){
   }
   for(let j=0;j<count;j++)if(degree[j]){
    const h=P.getY(first[j])*basis.elements[5]+basis.elements[13];
-   const rate=.68*smooth((h-.125)/.055)*smooth((1.31-h)/.09)/degree[j];
+   const rate=.68*smooth((h-.125)/.055)*smooth((ceiling-h)/.09)/degree[j];
    for(let k=j*B;k<(j+1)*B;k++)weights[k]+=diff[k]*rate;
   }
  }
@@ -310,7 +366,7 @@ function fitFeet(T,root,id,rest,M){
   }
   delete l.rows;
  }
- softenSkin(body,basis);
+ softenSkin(body,basis,id);
  sk.init();I.needsUpdate=W.needsUpdate=true;
  const state={body,legs,probes,root,v,id,baseY:root.position.y,step:STRIDE[id]};
  state.footwork=footwork(T,state,bind);
@@ -386,6 +442,10 @@ function footwork(T,s,bind){
  // Persona's skeleton faces -Z. Keep its original bind rotation while
  // solving joint angles in the same forward frame as the other heroes.
  const sign=REVERSED.has(s.id)?-1:1;
+ // These five clips have a static lower body. Keep moving under the cast
+ // only when the gameplay anchor is actually travelling.
+ s.mobileCast=['persona','seoha','neon','hunter','gunner'].includes(s.id);
+ let stridingCast=false;
  const facing=Q().setFromAxisAngle(V().set(0,1,0),sign<0?Math.PI:0);
  const feet=s.legs.map(l=>{
   const thigh=s.root.getObjectByName(l.thigh),shin=s.root.getObjectByName(l.shin),shoe=s.root.getObjectByName(l.ankle);
@@ -421,20 +481,25 @@ function footwork(T,s,bind){
  // All distances below are model metres, in world orientation relative to the group.
  function plan(walk,now){
   const g=s.root.parent;
-  if(!g||!Number.isFinite(now)){prevTime=undefined;mode=null;return;}
+  if(!g||!Number.isFinite(now)){stridingCast=false;prevTime=undefined;mode=null;return;}
   const k=g.scale.y,dt=now-prevTime,x=g.position.x,z=g.position.z;
-  if(dt===0&&!(s.attack?.enabled&&s.attack.weight>.001)){
+  const attack=s.attack?.enabled&&s.attack.weight>.001;
+  if(dt===0&&(!attack||stridingCast)){
+   if(!attack)stridingCast=false;
    if(mode&&prevSpeed)walk.time=upper;
    return;
   }
   elapsed=dt;
   const dx=(x-px)/k,dz=(z-pz)/k,d=Math.hypot(dx,dz),speed=d/dt;
   prevTime=now;px=x;pz=z;
-  const attack=s.attack?.enabled&&s.attack.weight>.001;
-  if(!(dt>0&&dt<=.12&&d<1.3&&k>0)||attack||!g.visible){
+  const valid=dt>0&&dt<=.12&&d<1.3&&k>0&&g.visible;
+  // Finish the braking step even if the cast is still playing.
+  stridingCast=valid&&s.mobileCast&&attack&&
+   (speed>.15||prevSpeed>.15||(mode==='stop'&&now-stepAt<=.32));
+  if(!valid||(attack&&!stridingCast)){
    mode=null;prevSpeed=0;heading=g.rotation.y;level=null;return;
   }
-  const moving=walk.enabled&&speed>.15,turn=moving&&prevSpeed>0&&(vx*dx+vz*dz)<d*.5;
+  const moving=(walk.enabled||stridingCast)&&speed>.15,turn=moving&&prevSpeed>0&&(vx*dx+vz*dz)<d*.5;
   if((moving&&(!prevSpeed||turn))||(!moving&&prevSpeed)){
    mode=moving?(turn?'turn':'start'):'stop';stepAt=now-dt;
    lead=feet[0].lift<=feet[1].lift?1:0;
@@ -462,7 +527,8 @@ function footwork(T,s,bind){
   prevSpeed=moving?speed:0;
   if(mode==='stop'&&now-stepAt>.32)mode=null;
   if(!mode){heading=g.rotation.y;level=null;return;}
-  heading+=clamp(angle(g.rotation.y-heading),dt*13.5);
+  if(stridingCast)heading=g.rotation.y;
+  else heading+=clamp(angle(g.rotation.y-heading),dt*13.5);
   if(moving&&now-stepAt>.28)mode='stride';
   for(const f of feet){f.dx=dx;f.dz=dz;}
  }
@@ -532,7 +598,82 @@ function footwork(T,s,bind){
   shoe.quaternion.copy(qb).invert().multiply(yaw)
    .multiply(q.setFromAxisAngle(right,pitch)).multiply(f.restB);
  }
- function apply(g){
+ // During a crossfade, a fast run can contribute a completely different foot
+ // to the mixer than the one planted on the previous draw. Feed that draw's
+ // local leg pose into the fade. Keep the attack track and the upper body intact.
+ const lastLeg=bones.map(Q),sourceLeg=bones.map(Q),rawLeg=bones.map(Q);
+ const neutral=bones.map(b=>b.quaternion.clone());
+ let lastPoseTime,entered,held=false,restoreMix=false,returnAt=-Infinity,clip,tracks;
+ function beforeMix(){
+  if(!restoreMix)return;
+  for(let i=0;i<bones.length;i++)bones[i].quaternion.copy(rawLeg[i]);
+  restoreMix=false;
+ }
+ function handoff(walk){
+  const now=s.when,atk=s.attack,weight=atk?.enabled?atk.weight:0;
+  if(stridingCast){
+   // Solve before the draw hooks, so the cast orientation and any upper
+   // body overrides stay in charge. Restore the mixer sample on next update.
+   held=false;returnAt=-Infinity;
+   const g=s.root.parent;
+   if(now===lastPoseTime){
+    for(let i=0;i<bones.length;i++){
+     rawLeg[i].copy(bones[i].quaternion);bones[i].quaternion.copy(lastLeg[i]);
+    }
+    restoreMix=true;
+    return;
+   }
+   g.updateMatrixWorld(true);
+   solvePose(g);
+   for(let i=0;i<bones.length;i++)rawLeg[i].copy(saved[i]);
+   active=false;restoreMix=true;
+   return;
+  }
+  const dt=now-lastPoseTime;
+  if(!(dt>=0&&dt<=.12&&s.root.parent?.visible)){
+   held=false;returnAt=-Infinity;return;
+  }
+  if(weight<=.001){
+   if(held&&walk.enabled&&mode){
+    returnAt=lastPoseTime;
+    for(let i=0;i<bones.length;i++)sourceLeg[i].copy(lastLeg[i]);
+   }
+   held=false;return;
+  }
+  returnAt=-Infinity;
+  if(!held){
+   for(let i=0;i<bones.length;i++)sourceLeg[i].copy(lastLeg[i]);
+   entered=lastPoseTime;held=true;
+  }
+  if(!walk.enabled||weight>=.999)return;
+  if(clip!==atk.getClip()){
+   clip=atk.getClip();
+   tracks=bones.map(b=>clip.tracks.find(t=>t.name===b.name+'.quaternion')?.createInterpolant());
+  }
+  // After full extension, do not fade back to the old stride.
+  const blend=Math.min(1,weight,Math.max(0,now-entered)/.12);
+  for(let i=0;i<bones.length;i++){
+   const bone=bones[i];
+   rawLeg[i].copy(bone.quaternion);
+   const dst=tracks[i]?q.fromArray(tracks[i].evaluate(atk.time)).normalize():neutral[i];
+   bone.quaternion.copy(sourceLeg[i]).slerp(dst,blend);
+  }
+  restoreMix=true;
+ }
+ function remember(now){
+  const recovery=smooth((now-returnAt)/.17);
+  for(let i=0;i<bones.length;i++){
+   const b=bones[i];
+   if(mode&&recovery<1)b.quaternion.slerp(sourceLeg[i],1-recovery);
+   lastLeg[i].copy(b.quaternion);
+  }
+  if(held&&s.attack?.weight>=.999){
+   for(let i=0;i<bones.length;i++)sourceLeg[i].copy(lastLeg[i]);
+  }
+  lastPoseTime=now;
+ }
+ function apply(g){if(!stridingCast)solvePose(g);}
+ function solvePose(g){
   const k=g.scale.y,now=s.when,age=now-stepAt;
   const read=(bone,v)=>v.setFromMatrixPosition(bone.matrixWorld).sub(g.position).divideScalar(k);
   if(!mode){
@@ -540,13 +681,14 @@ function footwork(T,s,bind){
     read(f.shoe,f.prev);f.lift=Math.max(0,f.prev.y-.09);
     f.bank=g.rotation.y;f.pitch=0;f.heel=0;f.flex=.06;f.hipFlex=0;
    }
+   remember(now);
    level=Math.max(.76,read(pelvis,dir).y);
    return;
   }
   const fresh=lastDraw!==now;
   rootQ.copy(s.root.quaternion);
   bones.forEach((b,i)=>saved[i].copy(b.quaternion));active=true;
-  s.root.rotateY(angle(heading-g.rotation.y));s.root.updateMatrixWorld(true);
+  if(!stridingCast){s.root.rotateY(angle(heading-g.rotation.y));s.root.updateMatrixWorld(true);}
   inv.setFromRotationMatrix(rotation.extractRotation(pelvis.matrixWorld)).invert();
   const phase=s.phase==null?0:s.phase/s.run.duration,run=s.mix||0;
   const raw=read(pelvis,dir).y;
@@ -655,6 +797,7 @@ function footwork(T,s,bind){
    target.x=f.hip.x+x*ratio;target.z=f.hip.z+z*ratio;
    solve(f,true);prev.copy(target);
   }
+  remember(now);
   lastDraw=now;s.root.updateMatrixWorld(true);
  }
  const rotation=new T.Matrix4();let lastDraw=null;
@@ -663,7 +806,7 @@ function footwork(T,s,bind){
   active=false;s.root.quaternion.copy(rootQ);
   bones.forEach((b,i)=>b.quaternion.copy(saved[i]));
  }
- return {plan,apply,restore,braking:()=>mode==='stop'?1-smooth((s.when-stepAt)/.055):1};
+ return {plan,apply,restore,beforeMix,handoff,casting:()=>stridingCast,braking:()=>mode==='stop'?1-smooth((s.when-stepAt)/.055):1};
 }
 // 실제 그려지는 자세 기준. 검술 IK·피격 멈춤까지 끝난 뒤 호출하고 그리기가 끝나면 복원.
 // 이동·맵 높이·공중 연출은 상위 group 에 남겨 둔다. 매 프레임 전체 메시를 훑지 않는다.
@@ -704,6 +847,72 @@ const stats={frames:0,offsetMm:0,fitted:{},sole:{},turned:{},mirrored:{},patched
 const heroOf=root=>{const m=/^r1305-([a-z]+)-3d-model$/.exec(root?.name||'');return m?m[1]:null;};
 // 페르소나 메시는 뼈대와 앞뒤가 반대(얼굴·발끝이 뼈대 -Z, 다른 8명은 +Z)라 게임에서 뒤로 걷고 공격도 등 뒤로 나갔다.
 // → 모델을 Y 축으로 180° 돌려 얼굴을 이동 방향에 맞추고, 그 모델의 모든 클립(대기·걷기·공격)을 앞뒤 거울로 바꾼다.
+// A baked elbow can reverse while the hand passes the chest. Rebuild
+// the reach in the chest frame, using the rig's own upper and lower lengths.
+// Paths are outward, up and forward in metres at normalized clip times.
+const castPaths={
+ persona:[
+  [.11,-.48,.03],[.14,-.45,.05],[.19,-.27,.09],[.21,-.08,.15],
+  [.20,.09,.24],[.10,.07,.39],[.025,-.02,.48],[.02,-.06,.47],
+  [.07,-.14,.37],[.13,-.33,.16],[.11,-.48,.03]
+ ],
+ // Gather in front of the sternum, then open both arms at 55%.
+ ego:[
+  [.11,-.50,.01],[.11,-.50,.01],[.09,-.46,.09],[.04,-.39,.17],
+  [-.04,-.31,.22],[-.10,-.23,.25],[-.13,-.16,.28],[-.14,-.09,.29],
+  [-.06,-.03,.34],[.13,.04,.38],[.34,.10,.31],[.46,.14,.14],
+  [.46,.13,.14],[.43,.11,.14],[.41,.08,.14],[.39,.04,.14],
+  [.35,-.06,.15],[.27,-.21,.17],[.19,-.36,.15],[.13,-.45,.11],[.11,-.50,.01]
+ ],
+ // Keep the two sparse seven-key clips on their authored clock.
+ neon:[
+  [.10,-.49,0],[.12,-.42,.16],[.17,-.09,.34],[.11,.01,.41],
+  [.03,.05,.48],[.03,-.32,.33],[.10,-.49,0]
+ ],
+ seoha:[
+  [.10,-.49,0],[.12,-.41,.13],[.08,-.27,.30],[.05,-.24,.36],
+  [0,-.21,.43],[.04,-.37,.28],[.10,-.49,0]
+ ]
+};
+function castArm(T,clip,rest,M,id,side){
+ const arm='Arm_'+side,fore='Forearm_'+side,hand='Weapon_Socket_'+side;
+ const upper=clip.tracks.find(t=>t.name===arm+'.quaternion');
+ const lower=clip.tracks.find(t=>t.name===fore+'.quaternion');
+ if(!upper||!lower||!rest[hand]||!rest[fore]||!rest[rest[arm].parent]||
+    !(clip.duration>0)||upper.times.length!==lower.times.length||!upper.times.every((t,i)=>lower.times[i]===t))return;
+ const bind=M.fk(rest,{}),pos=name=>new T.Vector3().setFromMatrixPosition(bind[name]);
+ const rot=name=>new T.Quaternion().setFromRotationMatrix(bind[name]);
+ const a=pos(arm),b=pos(fore),c=pos(hand);
+ const forward=id==='persona'?-1:1,out=side==='R'?-1:1;
+ const ab=b.clone().sub(a),bc=c.clone().sub(b),r=ab.length(),s=bc.length();
+ if(!(r>.1&&s>.1))return;
+ const frame=(axis,dir)=>new T.Quaternion().setFromRotationMatrix(
+  new T.Matrix4().makeBasis(axis,dir,new T.Vector3().crossVectors(axis,dir)));
+ const axis=ab.clone().cross(new T.Vector3(0,0,forward)).normalize();
+ const toLocal=rot(rest[arm].parent).invert();
+ const restArm=frame(axis,ab.normalize()).invert().multiply(rot(arm));
+ const elbowAxis=axis.applyQuaternion(rot(arm).invert());
+ const restElbow=new T.Quaternion().fromArray(rest[fore].q);
+ const points=castPaths[id].map(([x,y,z])=>new T.Vector3(out*x,y,forward*z));
+ const sparse=id==='seoha'||id==='neon';
+ const arc=sparse&&points.length===upper.times.length?null:new T.CatmullRomCurve3(points);
+ const pole=new T.Vector3(out*.72,-1,-forward*.22),q=new T.Quaternion();
+ for(let i=1;i<upper.times.length-1;i++){
+  const t=upper.times[i]/clip.duration,dir=arc?arc.getPoint(t):points[i];
+  const reach=Math.min(r+s-.005,Math.max(Math.abs(r-s)+.005,dir.length()));
+  dir.normalize();
+  const side=pole.clone().addScaledVector(dir,-pole.dot(dir)).normalize();
+  const u=(reach*reach+r*r-s*s)/(2*r*reach);
+  const elbow=dir.clone().multiplyScalar(u).addScaledVector(side,Math.sqrt(Math.max(0,1-u*u)));
+  const hinge=elbow.clone().cross(dir).normalize();
+  const angle=Math.acos(Math.min(1,Math.max(-1,(reach*reach-r*r-s*s)/(2*r*s))));
+  const shoulder=toLocal.clone().multiply(frame(hinge,elbow)).multiply(restArm);
+  const forearm=new T.Quaternion().setFromAxisAngle(elbowAxis,angle).multiply(restElbow);
+  const w=id==='persona'?smooth(t/.18)*smooth((1-t)/.16):smooth(t/.15)*smooth((1-t)/.05);
+  q.fromArray(upper.values,4*i).slerp(shoulder,w).normalize().toArray(upper.values,4*i);
+  q.fromArray(lower.values,4*i).slerp(forearm,w).normalize().toArray(lower.values,4*i);
+ }
+}
 const REVERSED=new Set(['persona']);
 function patchClip(T,root,clip){
  const id=heroOf(root);
@@ -714,8 +923,16 @@ function patchClip(T,root,clip){
  if(!['Pelvis','Thigh_L','Thigh_R','Shin_L','Shin_R','Arm_L','Arm_R'].every(n=>rest[n]))return false;
  if(rev&&!root.userData.r1310Turned){root.rotation.y+=Math.PI;root.userData.r1310Turned=true;stats.turned[id]=true;}
  if(clip.name!=='Walk'){
-  if(!rev)return false;
+  if(!rev){
+   if(!((id==='ego'&&clip.name==='Attack_AwakenedBurst')||
+        ((id==='neon'||id==='seoha')&&clip.name==='Attack_EgoCast')))return false;
+   castArm(T,clip,rest,M,id,'R');
+   if(id==='ego')castArm(T,clip,rest,M,id,'L');
+   clip.userData={...(clip.userData||{}),r1310:REV+'-cast'};
+   return true;
+  }
   let n=0;for(const t of clip.tracks)if(M.mirrorTrack(rest,t))n++;
+  if(id==='persona'&&clip.name==='Attack_EgoCast')castArm(T,clip,rest,M,id,'R');
   clip.userData={...(clip.userData||{}),r1310:REV+'-mirror'};stats.mirrored[id]=(stats.mirrored[id]||[]).concat(clip.name+':'+n);return n>0;
  }
  if(id==='persona'&&!root.userData.r1310Skin){stats.personaSkinMoved+=fixPersonaSkin(T,root);root.userData.r1310Skin=true;}
@@ -736,7 +953,11 @@ function advance(s,walk,now){
  const x=g.position.x,z=g.position.z,dt=now-s.when;
  const d=Math.hypot(x-s.x,z-s.z)/g.scale.x;
  s.when=now;s.x=x;s.z=z;
- if(!walk.enabled){s.phase=null;s.mix=0;return;}
+ const movingCast=s.mobileCast&&s.attack?.enabled&&s.attack.weight>.001&&
+  (dt>0?d>.15*dt:dt===0&&s.footwork.casting());
+ if(!walk.enabled&&!movingCast){
+  s.phase=null;s.mix=0;return;
+ }
  if(s.phase==null||!(dt>=0&&dt<=.16)||!(d<=1.8)){s.phase=walk.time;s.mix=0;return;}
  const seconds=walk.getClip().duration;
  if(dt>0&&s.run){
@@ -755,22 +976,40 @@ function syncStride(mixer,walk,root,base){
  const update=mixer.update,run=base.call(mixer,s.run).play();
  run.enabled=false;
  mixer.update=function(dt){
+  s.footwork.beforeMix();
   run.enabled=false;s.flight=0;
   if(dt!==0||typeof time!=='number')return update.call(this,dt);
-  advance(s,walk,time);s.footwork?.plan(walk,time);
-  if(!walk.enabled||!(s.mix>.001))return update.call(this,dt);
-  // 질주 중 양발이 교차하는 짧은 체공 구간에는 발을 바닥으로 끌어내리지 않는다.
-  const weight=walk.weight,phase=(s.footwork&&s.phase!=null?s.phase:walk.time)/walk.getClip().duration;
-  const support=Math.abs(wrap(2*(phase-.22)+.5)-.5)*.5;
-  const takeoff=s.footwork?smooth((s.mix-.10)/.65):smooth((s.mix-.35)/.65);
-  s.flight=.037*weight*takeoff*smooth((support-.056)/.14)*(s.footwork?.braking()??1);
-  // 이륙·착지의 처음 12mm는 유지하고 체공 정점을 16mm 이내로 낮춘다.
-  // 디딤 판정(10mm)을 지날 때 속도가 이어져 양발이 바닥에 붙지 않는다.
-  if(s.footwork&&s.flight>.012)s.flight=.012+.004*(1-Math.exp((.012-s.flight)/.004));
-  run.enabled=true;run.time=walk.time;run.weight=weight*s.mix;
-  walk.weight=weight*(1-s.mix);
-  try{return update.call(this,dt);}
-  finally{walk.weight=weight;run.enabled=false;}
+  // updateModel advances the next attack sample after drawing. A second
+  // draw of this simulation tick can already carry that next sample. Evaluate
+  // the first one again without changing the gameplay or clip clock.
+  const attack=s.attack?.enabled?s.attack:null,requested=attack?.time;
+  if(attack&&s.drawTime===time&&s.drawAttack===attack&&s.drawWeight===attack.weight){
+   attack.time=s.drawSample;
+  }else{
+   s.drawTime=time;s.drawAttack=attack;s.drawWeight=attack?.weight;s.drawSample=requested;
+  }
+  const weight=walk.weight;
+  try{
+   advance(s,walk,time);
+   s.footwork.plan(walk,time);
+   const casting=s.footwork.casting();
+   if(s.mix>.001&&(walk.enabled||casting)){
+    const phase=(s.phase??walk.time)/walk.getClip().duration;
+    const support=Math.abs(wrap(2*(phase-.22)+.5)-.5)*.5;
+    const takeoff=smooth((s.mix-.10)/.65);
+    s.flight=.037*(casting?1:weight)*takeoff*smooth((support-.056)/.14)*s.footwork.braking();
+    // Preserve the first 12 mm of takeoff, easing into a 16 mm apex.
+    if(s.flight>.012)s.flight=.012+.004*(1-Math.exp((.012-s.flight)/.004));
+    run.enabled=walk.enabled;run.time=walk.time;run.weight=weight*s.mix;
+    walk.weight=weight*(1-s.mix);
+   }
+   const result=update.call(this,dt);
+   s.footwork.handoff(walk);
+   return result;
+  }finally{
+   if(attack)attack.time=requested;
+   walk.weight=weight;run.enabled=false;
+  }
  };
  s.linked=true;
 }
