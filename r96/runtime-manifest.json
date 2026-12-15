@@ -78079,8 +78079,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6591820,
-      "sha256": "592c8f250fd086466ece05670bcb73d6a63bb6057ff2066325429b9d45a667a4"
+      "bytes": 6593097,
+      "sha256": "ce45c71d248fb6fde39b6d1535e17a18db93b20102f1934d8ddf4e35f1dcad2a"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -79169,8 +79169,8 @@
     },
     {
       "path": "real-mode-r376.js",
-      "bytes": 11813,
-      "sha256": "8bd40ae45914c187d7675cbe1b187fe037e2812b205296aeab79994c8140e30e"
+      "bytes": 14838,
+      "sha256": "2e27e8a1a4b80242ed6238d276c405b8b97f95a3ec5b56034602632cdb160407"
     },
     {
       "path": "refuge-walls-r713.js",
@@ -80074,7 +80074,7 @@
     }
   ],
   "fileCount": 16014,
-  "totalBytes": 2263814927,
+  "totalBytes": 2263819229,
   "webHTMLSha256": "592c8f250fd086466ece05670bcb73d6a63bb6057ff2066325429b9d45a667a4",
   "largest": [
     {
