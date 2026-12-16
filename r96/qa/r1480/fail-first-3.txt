@@ -1,0 +1,3 @@
+R1480 new-entries check: FAIL 104
+  ✗ 새 파일 키 ['dist04-c1@dist04']
+  ✗ u204-e2@u204: 표 항목 없음
