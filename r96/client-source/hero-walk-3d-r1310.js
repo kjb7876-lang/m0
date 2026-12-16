@@ -11,6 +11,13 @@ const host=typeof window==='undefined'?globalThis:window;
 const API='__STORYWORLD_HERO_WALK3D_R1310__';
 if(host[API])return;
 const REV='R1310-walk3d-sw0037';
+// R1481: 급히 방향을 바꾼 뒤 멈추며 바로 공격하면 몸 방향이 한 프레임에 튀던 것(30fps 96°).
+//  걷는 동안 몸은 묶음 방향과 다르게 그려진다(아래 heading 보정). 공격이 보행 상태를 끊는 프레임에 그 보정이 한 번에 0 이 됐다.
+//  → 마지막으로 그린 보정을 TURN_HOLD 초 동안 부드럽게 푼다. 묶음이 몸 쪽으로 돌아오는 중이면 몸은 그대로 두고 묶음이 따라잡게 한다
+//    (몸이 묶음보다 더 크게 돌지 않는다). 묶음 방향(R1314 조준)·이동·판정·다리 혼합은 그대로.
+//  끄기: localStorage['storyworld.r1481.turnhold']='off'. 검사: qa/r1481.
+const TURN_KEY='storyworld.r1481.turnhold',TURN_HOLD=.16;
+let turnHold=true;try{turnHold=host.localStorage?.getItem(TURN_KEY)!=='off';}catch(_){}
 const HEROES=['seoha','neon','lauren','michaela','slayer','hunter','gunner','persona','ego'];
 const SKIP=new Set(['slayer']);
 const KEYS=33;
@@ -478,6 +485,8 @@ function footwork(T,s,bind){
  const clamp=(a,r)=>Math.max(-r,Math.min(r,a));
  const mix=(a,b,t)=>a+(b-a)*t;
  let upper,prevTime,px,pz,elapsed,prevSpeed=0,vx=0,vz=0,heading,level,stepAt,mode,lead,active=false,shift=0;
+ // R1481: 마지막으로 그린 보행 자세 보정(라디안)·그 시각·그때 그려진 몸 방향, 같은 시각 다시 그리기용 값
+ let carry=0,carryAt=-Infinity,shown=0,heldAt,heldOff=0;
  // All distances below are model metres, in world orientation relative to the group.
  function plan(walk,now){
   const g=s.root.parent;
@@ -677,9 +686,27 @@ function footwork(T,s,bind){
   const k=g.scale.y,now=s.when,age=now-stepAt;
   const read=(bone,v)=>v.setFromMatrixPosition(bone.matrixWorld).sub(g.position).divideScalar(k);
   if(!mode){
+   // R1481. 공격이 보행을 끊은 직후에만: 직전 보정을 한 프레임에 버리지 않고 푼다.
+   const since=now-carryAt;
+   let off=0;
+   if(turnHold&&carry&&since>=0&&since<TURN_HOLD&&s.attack?.enabled&&s.attack.weight>.001){
+    if(now===heldAt)off=heldOff;
+    else{
+     // 시간으로 푼 값, 직전 값, 몸을 제자리에 둘 때의 값 가운데 가장 작은 것. 묶음이 몸을 지나쳤으면 0.
+     const keep=angle(shown-g.rotation.y);
+     off=Math.sign(carry)*Math.min(Math.abs(carry)*(1-smooth(since/TURN_HOLD)),Math.abs(heldOff),keep*carry>0?Math.abs(keep):0);
+     heldAt=now;heldOff=off;shown=g.rotation.y+off;
+     if(!off)carry=0;
+    }
+   }else carry=0;
+   if(off){
+    rootQ.copy(s.root.quaternion);
+    bones.forEach((b,i)=>saved[i].copy(b.quaternion));active=true;
+    s.root.rotateY(off);s.root.updateMatrixWorld(true);stats.turnHeld++;
+   }
    for(const f of feet){
     read(f.shoe,f.prev);f.lift=Math.max(0,f.prev.y-.09);
-    f.bank=g.rotation.y;f.pitch=0;f.heel=0;f.flex=.06;f.hipFlex=0;
+    f.bank=g.rotation.y+off;f.pitch=0;f.heel=0;f.flex=.06;f.hipFlex=0;
    }
    remember(now);
    level=Math.max(.76,read(pelvis,dir).y);
@@ -688,7 +715,11 @@ function footwork(T,s,bind){
   const fresh=lastDraw!==now;
   rootQ.copy(s.root.quaternion);
   bones.forEach((b,i)=>saved[i].copy(b.quaternion));active=true;
-  if(!stridingCast){s.root.rotateY(angle(heading-g.rotation.y));s.root.updateMatrixWorld(true);}
+  carry=0;
+  if(!stridingCast){
+   carry=heldOff=angle(heading-g.rotation.y);carryAt=now;shown=heading;heldAt=undefined;
+   s.root.rotateY(carry);s.root.updateMatrixWorld(true);
+  }
   inv.setFromRotationMatrix(rotation.extractRotation(pelvis.matrixWorld)).invert();
   const phase=s.phase==null?0:s.phase/s.run.duration,run=s.mix||0;
   const raw=read(pelvis,dir).y;
@@ -843,7 +874,7 @@ function restoreGround(s){
  s?.footwork?.restore();
  if(s&&(s.footwork||s.root.position.y!==s.baseY)){s.root.position.y=s.baseY;s.root.updateMatrixWorld(true);}
 }
-const stats={frames:0,offsetMm:0,fitted:{},sole:{},turned:{},mirrored:{},patched:{},skipped:{},personaSkinMoved:0,installs:0,errors:0,lastError:null};
+const stats={frames:0,offsetMm:0,turnHeld:0,fitted:{},sole:{},turned:{},mirrored:{},patched:{},skipped:{},personaSkinMoved:0,installs:0,errors:0,lastError:null};
 const heroOf=root=>{const m=/^r1305-([a-z]+)-3d-model$/.exec(root?.name||'');return m?m[1]:null;};
 // 페르소나 메시는 뼈대와 앞뒤가 반대(얼굴·발끝이 뼈대 -Z, 다른 8명은 +Z)라 게임에서 뒤로 걷고 공격도 등 뒤로 나갔다.
 // → 모델을 Y 축으로 180° 돌려 얼굴을 이동 방향에 맞추고, 그 모델의 모든 클립(대기·걷기·공격)을 앞뒤 거울로 바꾼다.
@@ -1035,5 +1066,7 @@ function poll(){
  if(typeof host.requestAnimationFrame==='function')host.requestAnimationFrame(poll);
 }
 if(typeof host.requestAnimationFrame==='function')poll();
-host[API]=Object.freeze({revision:REV,heroes:HEROES.slice(),skip:()=>[...SKIP],pose,maker,restOf,fixPersonaSkin,soleOf,patchClip,install,ground,restoreGround,advance,inspect:()=>({revision:REV,installed:done,...JSON.parse(JSON.stringify(stats))})});
+host[API]=Object.freeze({revision:REV,heroes:HEROES.slice(),skip:()=>[...SKIP],pose,maker,restOf,fixPersonaSkin,soleOf,patchClip,install,ground,restoreGround,advance,
+ turnHold:v=>{if(v!==undefined){turnHold=!!v;try{host.localStorage?.setItem(TURN_KEY,turnHold?'on':'off');}catch(_){}}return turnHold;},
+ inspect:()=>({revision:REV,installed:done,turnHold,...JSON.parse(JSON.stringify(stats))})});
 })();
