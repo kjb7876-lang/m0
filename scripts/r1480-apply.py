@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """R1480 Dots 옆 대기 4칸 적용(PIL 만) — R1395 146·142·109(B03), R1392 03 의 표 항목에 sheets.idle_side 를 덧붙인다.
 사용: python3 scripts/r1480-apply.py <원본 폴더> [<B40 승인 옆 시트 ZIP 푼 폴더>]   (원본 PNG 이름은 IDLE·NEW 표 참고, 원본은 건드리지 않는다)
-- NEW: 표에 없던 몹(지금은 B40 1종)을 R1395 표(<id>@<지역>, full=1·anyRef=1·game 이름 맞춤)에 새로 넣는다. vis = 서 있는 시트(걷기·대기) 몸 키(alpha>64) 중앙값(R1395 규약).
+- NEW: 표에 없던 몹(B40·B92)을 R1395 표(<id>@<지역>, full=1·anyRef=1·game 이름 맞춤)에 새로 넣는다. vis = 서 있는 시트(걷기·대기) 몸 키(alpha>64) 중앙값(R1395 규약).
   B40 되살아난 방패동료 = v4 걷기6·앞뒤 걷기·앞뒤 공격 + 승인 옆 창 찌르기4(ZIP frames/spear-thrust-01~04, 발 줄 479→487 로 8px 내림). 옆 대기·피격은 만들지 않음(R1349 Dots 대기·피격 그대로).
+  B92 기계화 기억 공백 망령(u204-e2, 2D 전용) = 옆 대기4·옆 걷기6·옆 공격6·앞뒤 걷기·앞뒤 공격. hit_side 는 없음(대기 시트로 대신).
 
 - 시트는 2048×512 RGBA(512 칸 4개, 발 줄 488)라 그대로 webp(quality 88, R1395 와 같음)로 옛 시트 폴더에 둔다.
 - 표 발(feet)은 488 고정(부유형 몸은 칸 안 451 이지만 R1395 규약대로 표 발은 발 줄). hit_side 는 만들지 않는다.
@@ -34,7 +35,8 @@ def body_h(im, n):
         b = a.crop((512 * i, 0, 512 * i + 512, 512)).getbbox(); r.append(b[3] - b[1])
     return r
 NEW = {  # 표 키: (이름, 폴더, {시트: (원본, 칸 수)})
-    'dist04-c1@dist04': ('되살아난 방패동료', 'assets/r1480/b40-reborn-shieldmate', {'walk_side': ('B40_walk_side6.png', 6), 'atk_side': (None, 4), 'walk_up': ('B40_walk_up4.png', 4), 'atk_up': ('B40_atk_up4.png', 4), 'walk_down': ('B40_walk_down4.png', 4), 'atk_down': ('B40_atk_down4.png', 4)})}  # B92(u204-e2) 는 QA 7.52 보류 — 옆 걷기·공격 시트가 없어 옆 방향이 옛 TV 머리 로봇으로 바뀜. Dots 옆 시트가 오면 다시 넣는다(sheets 표는 git 이력 fb2c3025).
+    'dist04-c1@dist04': ('되살아난 방패동료', 'assets/r1480/b40-reborn-shieldmate', {'walk_side': ('B40_walk_side6.png', 6), 'atk_side': (None, 4), 'walk_up': ('B40_walk_up4.png', 4), 'atk_up': ('B40_atk_up4.png', 4), 'walk_down': ('B40_walk_down4.png', 4), 'atk_down': ('B40_atk_down4.png', 4)}),
+    'u204-e2@u204': ('기억 공백 망령', 'assets/r1480/b92-mech-void-wraith', {'idle_side': ('B92_idle_side4.png', 4), 'walk_side': ('B92_walk_side6.png', 6), 'atk_side': ('B92_atk_side6.png', 6), 'walk_up': ('B92_walk_up4.png', 4), 'atk_up': ('B92_atk_up4.png', 4), 'walk_down': ('B92_walk_down4.png', 4), 'atk_down': ('B92_atk_down4.png', 4)})}  # B92 첫 판(옆 시트 없음)은 QA 7.52 보류 → Dots 옆 걷기·공격 6칸(SW-2D-R1480-B92_*)이 오면서 다시 넣음
 def add_new(src, zipdir, A, new):
     for key, (game, folder, sh) in NEW.items():
         E = {'name': game, 'r1480': key, 'full': 1, 'anyRef': 1, 'idle': [], 'block': [], 'cell': 512, 'foot': 488, 'cx': 256, 'sheets': {}, 'game': game}; stand = []
