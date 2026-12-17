@@ -63,6 +63,16 @@ cc=P.camCollide({x:0,y:5,z:0},{x:0,y:9,z:3},boxes,{});ok(cc.pos.y<=5.6+1e-9,'천
 {const tg={x:0,y:1.45,z:2.2};for(const pt of [P.PITCH.max,.2,0]){const w=P.orbit(tg,1.04,pt,4.2,.55),c=P.camCollide(tg,w,boxes,{});ok(c.pos.y>=.35-1e-9&&Number.isFinite(c.pos.x),'위를 올려다봐도 카메라는 바닥(0.35 m) 아래로 안 감 pitch '+pt,c);}
  const w=P.orbit(tg,0,P.PITCH.max,4.2,0),c=P.camCollide(tg,w,boxes,{});ok(c.t<1&&near(c.pos.y,.35),'바닥에 닿으면 영웅 쪽으로 당김(경계: 딱 0.35 m)',c);
  const w2=P.orbit(tg,0,P.PITCH.min,4.2,0),c2=P.camCollide(tg,w2,boxes,{});ok(near(c2.t,1),'내려다볼 때(바닥 위)는 그대로(회귀)',c2);}
+// 심사 1: 벽에 몰려 카메라가 영웅에 붙으면 위로 올리고 시야를 넓힘, 영웅은 0.2 이하로 옅게
+ok(typeof P.closeLift==='function'&&P.closeLift(4.2).up===0&&P.closeLift(4.2).fov===0,'멀면 그대로');
+ok(P.closeLift(2.2).up===0&&P.closeLift(.6).up>=1&&P.closeLift(.2).up===P.closeLift(.6).up&&P.closeLift(.6).fov>=8,'가까울수록 위로(경계 2.2 m 시작·0.6 m 최대)');
+ok(P.closeLift(1.4).up>0&&P.closeLift(1.4).up<P.closeLift(.6).up,'사이는 이어짐');ok(P.closeLift(NaN).up===0,'NaN 은 그대로');
+ok(P.heroAlpha(1.0)<=.2&&P.heroAlpha(1.2)===1&&P.heroAlpha(3)===1,'1.1 m 안이면 영웅 0.2 이하');
+// 심사 3: 방 꾸밈은 쿼터뷰 탑 꾸밈(r1431-tower-extra)을 그대로 쓰되 바닥 밑 층·사슬은 뺌(그리기 호출)
+ok(typeof P.dressKeep==='function'&&P.dressKeep('r1431:brazier')&&P.dressKeep('r1431:brazier_flame')&&P.dressKeep('r1431:sconce')&&P.dressKeep('r1431:statue')&&P.dressKeep('r1431:floor_ink')&&P.dressKeep('r1431:emblem'),'화로·벽등·석상·바닥 먹문양·문장 남김');
+ok(!P.dressKeep('r1431:lower_floor_1')&&!P.dressKeep('r1431:lower_glow_2')&&!P.dressKeep('r1431:chain')&&!P.dressKeep(''),'바닥 밑 층·사슬·이름 없음 뺌');
+// 심사 2: 타격 이펙트 표(영웅 적중·Q·발록 swing·slam 착지) — 시트 키와 R1369 역할
+ok(P.HIT_FX&&P.HIT_FX.heroHit==='E05'&&P.HIT_FX.slamLand==='E02'&&P.HIT_FX.swing==='E01','타격 이펙트 표');
 cc=P.camCollide({x:-9.45,y:1.5,z:-6},{x:-9.45,y:2,z:-10.5},boxes,{});ok(cc.t<1,'기둥 뒤로 가면 기둥 앞으로 당김',cc);
 cc=P.camCollide({x:0,y:1.5,z:11},{x:0,y:1.5,z:30},boxes,{});ok(Math.hypot(cc.pos.x,cc.pos.z-11)>=.6-1e-9||cc.t>0,'최소 거리 유지');
 
