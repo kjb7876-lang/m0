@@ -201,7 +201,7 @@ function ensureHud(){if(R.hud&&R.hud.isConnected)return R.hud;const st=stage();i
  const h=el('div',{id:'r1487Hud'},`<div class="r87-boss"><div><span class="nm">발록 · 지옥의 문지기</span><span class="enr"></span></div><div class="bar"><i style="width:100%"></i></div></div>
 <div class="r87-cross"></div><div class="r87-flash"></div><div class="r87-msg"></div>
 <div class="r87-hero"><div class="nm"></div><div class="bar"><i style="width:100%"></i></div><div class="slots"><span data-s="atk">A·좌클릭<br>공격</span><span data-s="skill">Q·우클릭<br>스킬<em></em></span><span data-s="dodge">S<br>블링크<em></em></span><span data-s="view">V<br>쿼터뷰</span></div></div>
-<div class="r87-hint">쿼터뷰와 같은 키: 방향키 이동 · A 공격 · S 블링크 · Q 고유기 · V 시점 · Esc 메뉴<br>화면을 클릭하면 마우스로 시점을 돌립니다<br>무한의 탑 완전 3D 시험판</div>
+<div class="r87-hint">방향키 이동 · A 공격 · S 블링크 · Q 고유기 · V 시점 · Esc 메뉴(쿼터뷰와 같은 키)<br>화면 클릭 → 마우스로 시점<br>무한의 탑 완전 3D 시험판</div>
 <div class="r87-panel r87-pause"><div>일시정지</div><button data-r87="resume">계속</button><button data-r87="quarter">쿼터뷰로 전환</button><button data-r87="exit">탑에서 나가기</button></div>
 <div class="r87-panel r87-load"><div>완전 3D 준비 중…</div><p class="r87-loadstep" style="font-size:12px;opacity:.75;margin:8px 0 0">방·영웅·보스 모델을 읽는 중입니다</p><div class="r87-loadbar" style="margin:10px auto 0;width:200px;height:3px;background:rgba(255,255,255,.12)"><i style="display:block;height:100%;width:0;background:#c9b37a;transition:width .2s"></i></div></div>
 <div class="r87-touch"><div class="stick"><i></i></div><div class="btns"><button data-r87="skill">스킬</button><button data-r87="atk">공격</button><button data-r87="pause">메뉴</button><button data-r87="dodge">회피</button></div></div>`);
@@ -375,7 +375,7 @@ async function enter3d(){if(R.active||R.phase==='loading')return false;const T0=
  const st2=TWR().state();if(!ok||R.phase!=='loading'||!st2.active||st2.phase!=='fight'||host()!==r||!engineBoss()){
   stats.loadFails+=ok?0:1;if(R.phase==='loading'){R.phase='off';R.pauseEngine=false;holdEngine();if(h)h.style.display='none';}if(!ok)try{toast('완전 3D 를 불러오지 못해 쿼터뷰로 계속합니다',3);}catch(_){}return false;}
  syncFromEngine();R.fx.length&&R.fx.splice(0).forEach(f=>releaseFx(f,true));R.shots=[];R.meteors=[];R.dps=[];R.t=0;R.last=clock();R.hitstop=0;R.shake=0;R.paused=false;R.input.keys.clear();R.input.atk=false;R.endAt=0;
- hideEngineUI(r);setPanels(null);const tc=q('.r87-touch'),tm=isTouch();if(tc)tc.style.display=tm?'block':'none';R.hud.classList.toggle('r87-tm',tm);{const hi=q('.r87-hint');if(hi)hi.innerHTML=tm?'왼쪽 아래를 끌어 이동 · 오른쪽 화면을 끌어 시점 · 메뉴에서 쿼터뷰<br>무한의 탑 완전 3D 시험판':'쿼터뷰와 같은 키: 방향키 이동 · A 공격 · S 블링크 · Q 고유기 · V 시점 · Esc 메뉴<br>화면을 클릭하면 마우스로 시점을 돌립니다<br>무한의 탑 완전 3D 시험판';}q('.r87-hero .nm').textContent=(G(()=>heroDef(R.heroId).name,'영웅'))+' · 완전 3D';
+ hideEngineUI(r);setPanels(null);const tc=q('.r87-touch'),tm=isTouch();if(tc)tc.style.display=tm?'block':'none';R.hud.classList.toggle('r87-tm',tm);{const hi=q('.r87-hint');if(hi)hi.innerHTML=tm?'왼쪽 아래를 끌어 이동 · 오른쪽 화면을 끌어 시점 · 메뉴에서 쿼터뷰<br>무한의 탑 완전 3D 시험판':'방향키 이동 · A 공격 · S 블링크 · Q 고유기 · V 시점 · Esc 메뉴(쿼터뷰와 같은 키)<br>화면 클릭 → 마우스로 시점<br>무한의 탑 완전 3D 시험판';}q('.r87-hero .nm').textContent=(G(()=>heroDef(R.heroId).name,'영웅'))+' · 완전 3D';
  R.active=true;R.phase='fight';stats.enters++;stats.switches++;if(R.btn)R.btn.style.display='none';
  R.r.renderer.domElement.addEventListener('webglcontextlost',onLost,false);
  placeActors();if(R.B.st==='intro'){R.B.t=1.1;play(R.boss3d,'cast',{once:true});hudMsg('발록 · 지옥의 문지기',1.6);}else play(R.boss3d,'idle');play(R.hero3d,'idle');return true;}
