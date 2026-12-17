@@ -148,4 +148,28 @@ ok(fs.readFileSync(ROOT+'/r96/runtime-inputs.json','utf8').includes(F)&&fs.readF
 ok(fs.readFileSync(ROOT+'/.github/workflows/pages.yml','utf8').includes('r96/qa/r1487/r1487-cpu-check.cjs'),'CI 줄');
 ok(!/new\s+[A-Za-z.]*WebGLRenderer|getContext\(\s*['"]webgl/.test(src),'새 WebGL 문맥·렌더러를 만들지 않음');
 ok(!/claude|opus|sonnet|fable/i.test(src),'모델 식별자 없음');
+// R1487d(사용자 12-17 14:16Z 카드: '시험 주소에서만 발록 직행') — 시험판 층 찾기·시험 주소 전용 바로 가기·보통 플레이 안내
+ok(typeof P.trialFloor==='function'&&P.trialFloor([{key:'r1410:a'},{key:'r1410:b'},{key:'r1338:balrog'}])===3&&P.trialFloor([{key:'x'}])===0&&P.trialFloor(null)===0&&P.trialFloor([])===0,'발록 층 번호 = 명단 순서+1(없으면 0)');
+ok(P.canJump({test:true},{reason:'boss'},5)===true&&P.canJump({test:false},{reason:'boss'},5)===false&&P.canJump({test:true},{reason:null},5)===false&&P.canJump({test:true},{reason:'boss'},0)===false,'바로 가기는 시험 주소·발록 아닌 층·발록 층 있음일 때만');
+ok(P.canJump({test:true},{reason:'tier'},5)===false,'저사양이면 바로 가기 없음(가도 완전 3D 불가)');
+ok(/data-c="jump"/.test(src)&&/function jumpToTrial/.test(src),'고르기 창 바로 가기 단추·처리');
+ok(/id:'r1487Trial'/.test(src)&&/function trialEntryOk/.test(src)&&/room&&room\.survivalR600/.test(src),'시험 주소 바깥 입구(스토리에서만, 무한생존 안에서는 없음)');
+ok(!/await T\.exit\(\)/.test(src.slice(src.indexOf('async function jumpToTrial'),src.indexOf('function trialEntryOk'))),'바로 가기가 진행 중인 탑(무한생존 길)을 몰래 나가지 않음');
+ok(typeof P.trialHint==='function'&&/5층/.test(P.trialHint(5))&&/발록/.test(P.trialHint(5))&&P.trialHint(0)==='','보통 플레이 1~4층 안내 문구');
+// R1487e(사용자 12-17 14:37Z: 영웅이 환도로 바뀜·발이 땅에 묻힘) — 장면 재사용은 같은 영웅일 때만, 결투단·계단 높이 따라 서기
+ok(typeof P.sceneReuse==='function'&&P.sceneReuse({r:1,room:2,hero:'slayer'},{r:1,room:2,hero:'slayer'})===true&&P.sceneReuse({r:1,room:2,hero:'hwando'},{r:1,room:2,hero:'slayer'})===false&&P.sceneReuse({r:1,room:2,hero:'slayer'},{r:1,room:3,hero:'slayer'})===false&&P.sceneReuse(null,{r:1,room:2,hero:'slayer'})===false,'영웅이 바뀌면 장면(영웅 모델)을 다시 만든다');
+ok(typeof P.groundPick==='function'&&P.groundPick([])===0&&P.groundPick([{y:.32,ny:1}])===.32&&P.groundPick([{y:2.4,ny:1},{y:.3,ny:1}])===.3&&P.groundPick([{y:.5,ny:.2}])===0&&P.groundPick([{y:-1,ny:1}])===0,'바닥 높이: 위를 향한 면 중 발 닿는 높이(0~1.5 m), 머리 위 구조물·벽 옆면은 무시');
+ok(typeof P.easeGround==='function'&&Math.abs(P.easeGround(0,.3,1/60)-.3)<.25&&P.easeGround(0,.3,1/60)>0&&P.easeGround(0,.3,1)===.3,'높이 변화는 몇 프레임에 걸쳐 따라감(튀지 않게)');
+ok(/R\.heroId!==|hero:G\(\(\)=>player\.hero/.test(src)&&/sceneReuse\(/.test(src),'ensureScene 이 sceneReuse 로 영웅까지 비교');
+ok(/영웅 모델을 읽지 못해/.test(src),'영웅 모델 읽기 실패로 환도로 대신할 때 알림');
+// R1487e 키 통일(사용자 12-17 14:37Z "쿼터뷰랑 일반이랑 완전3D랑 키 헷갈리지않게 통일감") — 쿼터뷰(R291) 배치와 같은 뜻
+ok(typeof P.keyAction==='function','키 → 동작 표');
+{const K=P.keyAction;ok(K('ArrowUp')==='up'&&K('ArrowDown')==='down'&&K('ArrowLeft')==='left'&&K('ArrowRight')==='right','방향키 이동(쿼터뷰와 같음)');
+ ok(K('KeyA')==='atk'&&K('KeyJ')==='atk'&&K('Digit1')==='atk','A·J·1 기본 공격(쿼터뷰와 같음)');
+ ok(K('KeyS')==='dodge'&&K('Digit2')==='dodge','S·2 블링크/회피(쿼터뷰 블링크와 같음)');
+ ok(K('KeyQ')==='skill'&&K('Digit4')==='skill','Q·4 고유 기술(쿼터뷰와 같음)');
+ ok(K('KeyV')==='view'&&K('Escape')==='pause','V 시점 전환·Esc 메뉴');
+ ok(K('Space')===null&&K('KeyW')===null&&K('KeyD')===null&&K('ShiftLeft')===null,'쿼터뷰에서 다른 뜻인 키(Space 반자동·W 기술·D 공명방어)는 완전 3D 에서 다른 일을 하지 않음');}
+ok(!/WASD/.test(src)&&/방향키 이동/.test(src),'안내 글자도 같은 배치(WASD 없음)');
+ok(/function onQuarterKey/.test(src),'쿼터뷰에서도 V 로 완전 3D(단추 보일 때)');
 console.log('R1487 CPU 검사 통과',n);
