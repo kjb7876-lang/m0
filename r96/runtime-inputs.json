@@ -15339,7 +15339,10 @@
     "assets/r1450/mb-ep1b01-gate72-r1450l.glb",
     "assets/r1450/mb-ep1b07-flame-knight-r1450l.glb",
     "assets/r1450/mb-kair09-oblivion-gravekeeper-r1450l.glb",
-    "assets/r1450/mb-murder02-ledger-auditor-r1450l.glb"
+    "assets/r1450/mb-murder02-ledger-auditor-r1450l.glb",
+    "assets/r1450/kair-great-05-r1450m.glb",
+    "assets/r1450/mb-dist01-violet-angel-r1450m.glb",
+    "assets/r1450/s06-18-enemy-command-craft-r1450m.glb"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -16414,5 +16417,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "188d7c4866c2acb0717e3f2a518370672aab7f58bff784575ae1a304d83a548e"
+  "runtimeManifestSHA256": "a1bfbad0235b27881b1d2d4d382c0cd3fcdf16af1f219bddccd8b7ee94740c3d"
 }
