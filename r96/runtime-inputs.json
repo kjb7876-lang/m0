@@ -15342,6 +15342,7 @@
     "assets/r1450/mb-dist01-violet-angel-r1450m.glb",
     "assets/r1450/kair-great-05-r1450m.glb",
     "assets/r1450/s06-18-enemy-command-craft-r1450m.glb",
+    "boss-rig-r1488.js",
     "walk-face-r1491.js"
   ],
   "mediaPaths": [
@@ -16417,5 +16418,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "63c3ff04cd47c14abb4968d0f645ef2cb214c7924f5857ad19690a2650ca3020"
+  "runtimeManifestSHA256": "8a0099521713f390306fc7e1c998efd448f626b9567e2a2f75369f46a47ee2ea"
 }
