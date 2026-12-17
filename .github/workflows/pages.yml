@@ -1149,6 +1149,8 @@ jobs:
         run: node r96/qa/r1485/r1485-cpu-check.cjs
       - name: R1486 final fight readability + PR 1407 review fixes (hidden boss ref cleared on room change, final-fight death wrapped after R600, relic combat stats only in base arena and final fight, final boss read from real EAST shape; low-FX keeps obelisk link and boss shield, one-line HUD for shield n/3, weaken seconds, regrow seconds, safe-zone direction; one-line reason when you fall back)
         run: node r96/qa/r1486/r1486-cpu-check.cjs
+      - name: R1491 walking heroes face where they walk, not where enemy body-blocking, knockback or wall slides shove them (guide/auto play looked backward) CPU check
+        run: node r96/qa/r1491/r1491-cpu-check.cjs
       - name: R1488 boss rig standard - bone roles (wings, cloth, tail, chains, rings, drifting bits) get secondary motion on top of Dots clips in tower boss rooms only, sockets and limbs untouched, no accumulation, per-boss table matches GLB hashes
         run: node r96/qa/r1488/r1488-cpu-check.cjs
       - name: R1440 player damage taken scales by HP band (high HP x6.66 ... low HP x0.23, integrated across band edges, one hit loses at most 30% max HP; R1358 mark / awakening shock / forced story untouched) CPU check
