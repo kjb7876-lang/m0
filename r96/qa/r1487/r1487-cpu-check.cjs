@@ -194,4 +194,7 @@ ok(P.inBatch('r1410:violetAngel')&&P.inBatch('r1338:balrog')&&!P.inBatch('b09:kn
  ok(!/발록 층\(5층\)만/.test(P.REASON.boss),'꺼짐 이유 문구가 발록만이라고 하지 않음');}
 ok(P.bossHeight({mid:true})<P.bossHeight({mid:false})&&P.bossHeight({mid:false})===P.SIZE.boss,'중간보스는 보스보다 작게');
 ok(/\/\^r1431:\/\.test\(String\(e\.id/.test(src),'엔진 보스는 탑이 만든 적(id r1431:) 먼저 — 같은 방 사념체·소환 몹을 보스로 집지 않음');
+// R1492b 둘째 묶음(11~20층)
+ok(P.BATCHES.length>=2&&['r1343:leviathan','r1330:kitchenOverseer','r1315:glutton','r1330:stageDirector','r1322c:seoyun','r1330:ledgerWatcher','r1330:mammon','r1410:twB12','r1410:twB06','r1410:flameKnight'].every(k=>P.inBatch(k)),'둘째 묶음 11~20층 10종');
+ok(/1~20층/.test(P.REASON.boss),'꺼짐 이유에 지금 켜진 층(1~20층)');
 console.log('R1487 CPU 검사 통과',n);

@@ -27,7 +27,7 @@ for(const x of floors){
  await qa('heroInvuln',true);await qa('heroAt',0,5);await qa('look',0,-.28);await waitT(5);
  try{await p.screenshot({path:OUT+'f'+String(x.f).padStart(2,'0')+'-'+x.key.split(':')[1]+'.png'});}catch(_){}
  s=await st();ok(x.f+'층 보스가 움직이거나 패턴을 씀',s.boss.st!=='intro',{st:s.boss.st,pat:s.boss.pat});
- await qa('freezeBoss',true);await qa('bossHp',.004);await waitT(1.1);await qa('hurtBoss',.05);await p.waitForFunction(()=>!window.__STORYWORLD_TOWER_FULL3D_R1487__.state().active,null,{timeout:150000}).catch(()=>{});await p.waitForTimeout(2500);
+ await qa('freezeBoss',true);await qa('bossHp',.004);await waitT(1.1);await qa('hurtBoss',.05);await p.waitForFunction(()=>!window.__STORYWORLD_TOWER_FULL3D_R1487__.state().active,null,{timeout:150000}).catch(()=>{});await p.waitForTimeout(2500);await p.waitForFunction(()=>room.enemies.filter(e=>/^r1431:/.test(String(e.id||''))&&e.hp>0).length===0,null,{timeout:15000}).catch(()=>{});
  const t=await p.evaluate(()=>({ph:window.__STORYWORLD_TOWER_R1431__.state().phase,a:window.__STORYWORLD_TOWER_FULL3D_R1487__.state().active,bh:window.__STORYWORLD_TOWER_FULL3D_R1487__.state().boss,eb:room.enemies.filter(e=>/^r1431:/.test(String(e.id||''))&&e.hp>0).length}));ok(x.f+'층 처치 → 쿼터뷰 층 클리어',t.ph==='cleared'&&!t.a&&t.eb===0,t);
  await p.evaluate(()=>window.__STORYWORLD_TOWER_R1431__.exit());await p.waitForFunction(()=>!window.__STORYWORLD_TOWER_R1431__.state().active&&!loading,null,{timeout:120000}).catch(()=>{});await skip();
 }
