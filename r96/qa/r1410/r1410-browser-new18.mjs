@@ -5,7 +5,7 @@
 import {chromium,URL as BASE} from '../r444/lib.mjs';
 let fail=0;const ok=(c,m)=>{console.log((c?'ok  ':'FAIL')+' '+m);if(!c)fail++;};
 const API='__STORYWORLD_MOB3D_R1410__';
-const CASES0=[['ep1b07','호텔 화염기사','flameKnight'],['murder02','공실장부 당직감사','ledgerAuditor'],['kair09','망각 묘지기 · 삭제된 선택','oblivionGravekeeper'],['dist06','소환진 검은기둥','blackPillar'],['ep1b01','교만의 잔향 · 제72문','gate72'],['dist04','첫 동료의 악마잔영','firstComradeShade']];
+const CASES0=[['kair08','대수문장 05','greatGatekeeper05'],['sz115-S06-18','적 지휘 기체','enemyCommandCraft'],['dist01','보라검천사','violetAngel'],['ep1b07','호텔 화염기사','flameKnight'],['murder02','공실장부 당직감사','ledgerAuditor'],['kair09','망각 묘지기 · 삭제된 선택','oblivionGravekeeper'],['dist06','소환진 검은기둥','blackPillar'],['ep1b01','교만의 잔향 · 제72문','gate72'],['dist04','첫 동료의 악마잔영','firstComradeShade']];
 const CASES=process.env.ONLY?CASES0.filter(c=>c[2]===process.env.ONLY):CASES0;
 const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 for(const mode of (process.env.MODES||'on,off').split(',')){
@@ -35,7 +35,7 @@ for(const mode of (process.env.MODES||'on,off').split(',')){
   if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+'/r1410-'+mode+'-'+kind+'.png'});
  }
  const st=await p.evaluate(api=>window[api]?.inspect(),API);
- if(mode==='on'){const ks=await p.evaluate(api=>window[api].kinds,API);for(const [,,k] of CASES.filter(c=>c[2]!=='firstComradeShade'))ok(/^assets\/r1450\/.+-r1450l\.glb$/.test(ks[k]),'새 GLB 가리킴 '+k+' '+ks[k]);}ok(st&&!st.lastError,mode+' 오버레이 오류 없음 '+(st?.lastError||''));
+ if(mode==='on'){const ks=await p.evaluate(api=>window[api].kinds,API);for(const k of ['violetAngel','greatGatekeeper05','enemyCommandCraft'])ok(/-r1450m\.glb$/.test(ks[k]),'새 GLB 가리킴 '+k+' '+ks[k]);for(const [,,k] of CASES.filter(c=>!/firstComradeShade|violetAngel|greatGatekeeper05|enemyCommandCraft/.test(c[2])))ok(/^assets\/r1450\/.+-r1450l\.glb$/.test(ks[k]),'새 GLB 가리킴 '+k+' '+ks[k]);}ok(st&&!st.lastError,mode+' 오버레이 오류 없음 '+(st?.lastError||''));
  ok(errs.length===0,mode+' 페이지 오류 0 '+errs.slice(0,2).join(' | '));
  await ctx.close();
 }
