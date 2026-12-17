@@ -15342,6 +15342,7 @@
     "assets/r1450/mb-dist01-violet-angel-r1450m.glb",
     "assets/r1450/kair-great-05-r1450m.glb",
     "assets/r1450/s06-18-enemy-command-craft-r1450m.glb",
+    "boss-rig-r1488.js",
     "tower-summon-r1489.js"
   ],
   "mediaPaths": [
@@ -16417,5 +16418,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "66a07d8fea3b5e0c815ad4480de3b17c2e1e00527b8380c9303eb16e19117974"
+  "runtimeManifestSHA256": "12b8d3229ad10b951aff85bf4903de49820b40cd266521bc6c4fe0529ef2c08e"
 }
