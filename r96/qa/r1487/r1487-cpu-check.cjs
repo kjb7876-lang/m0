@@ -73,6 +73,11 @@ ok(typeof P.dressKeep==='function'&&P.dressKeep('r1431:brazier')&&P.dressKeep('r
 ok(!P.dressKeep('r1431:lower_floor_1')&&!P.dressKeep('r1431:lower_glow_2')&&!P.dressKeep('r1431:chain')&&!P.dressKeep(''),'바닥 밑 층·사슬·이름 없음 뺌');
 // 심사 2: 타격 이펙트 표(영웅 적중·Q·발록 swing·slam 착지) — 시트 키와 R1369 역할
 ok(P.HIT_FX&&P.HIT_FX.heroHit==='E05'&&P.HIT_FX.slamLand==='E02'&&P.HIT_FX.swing==='E01','타격 이펙트 표');
+// 사용자 12-17 07:37Z '적중 이펙트 개선': 먹색 E05 가 발록 검붉은 몸 위에서 약함 → 영웅 적중에만 밝은 가산 섬광(기존 slash-flare 그림)을 짧게 겹침
+ok(P.HIT_FX.flash==='flare'&&P.FLARE_URL==='assets/vfx/slash-flare.webp'&&/"assets\/vfx\/slash-flare\.webp"/.test(fs.readFileSync(ROOT+'/r96/runtime-manifest.json','utf8')),'적중 섬광 그림 = slash-flare(기본 묶음에 있는 자산)');
+ok(P.FLASH&&P.FLASH.dur>0&&P.FLASH.dur<=.16&&P.FLASH.peak<=.6+1e-9&&P.FLASH.peak>=.5,'섬광은 0.16초 이하·최대 0.6(R1369 적중 첫 0.1초 ≤0.6)');
+ok(near(P.flashAlpha(0),P.FLASH.peak)&&P.flashAlpha(P.FLASH.dur)===0&&P.flashAlpha(P.FLASH.dur/2)<P.FLASH.peak&&P.flashAlpha(-1)===0&&P.flashAlpha(NaN)===0,'섬광 알파: 처음 최대 → 끝 0(경계·NaN)');
+ok(P.flashAlpha(.1)<=.6&&P.flashAlpha(.11)<=.25+1e-9||P.FLASH.dur<=.11,'0.1초 뒤는 0.25 이하');
 cc=P.camCollide({x:-9.45,y:1.5,z:-6},{x:-9.45,y:2,z:-10.5},boxes,{});ok(cc.t<1,'기둥 뒤로 가면 기둥 앞으로 당김',cc);
 cc=P.camCollide({x:0,y:1.5,z:11},{x:0,y:1.5,z:30},boxes,{});ok(Math.hypot(cc.pos.x,cc.pos.z-11)>=.6-1e-9||cc.t>0,'최소 거리 유지');
 
