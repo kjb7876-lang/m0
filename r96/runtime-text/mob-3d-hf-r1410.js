@@ -157,6 +157,12 @@ const TABLE={
  twB20:['assets/r1431/bosses/SW-TOWER02-B20_TestimonySeal_wfix.glb',/(?!)/,'진술 봉쇄 인과핵',true],
  twB21:['assets/r1431/bosses/SW-TOWER02-B21_RooftopKeeper_wfix.glb',/(?!)/,'옥상 인과보관인',true]};
 const TOWER_ONLY=new Set(['twB02','twB03','twB05','twB09','twB11','twB12','twB22','twB01','twB04','twB06','twB07','twB08','twB10','twB13','twB14','twB15','twB17','twB18','twB19','twB20','twB21']),inTower=()=>{try{return typeof room==='object'&&!!room&&room.towerR1431===true;}catch(_){return false;}};
+// R1450l(12-17): 보스 3D 품질 1·2단계 — 몸 구조별 동작 라이브러리(걸음 성격·고유 공격·예비동작·정점 멈춤·무기 1.3~1.5배) 5종.
+//  옛 GLB(r1410·r1428·r1443)는 그대로 두고 새 파일을 가리킨다. 7분야 3D 심사(같은 심사자·같은 시트, 문턱 7.0):
+//  망각 묘지기 6.50→7.29 · 호텔 화염기사 6.07→7.29 · 소환진 검은기둥 6.14→7.14 · 공실장부 당직감사 6.21→7.00 · 제72문 6.00→7.00.
+//  이펙트 조각(fx-*)은 r1450 폴더 규칙대로 가산 .3. 이펙트는 코드 도형 임시본(Dots 프레임 시트로 바꿀 대상).
+const UP_R1450L={flameKnight:'assets/r1450/mb-ep1b07-flame-knight-r1450l.glb',ledgerAuditor:'assets/r1450/mb-murder02-ledger-auditor-r1450l.glb',oblivionGravekeeper:'assets/r1450/mb-kair09-oblivion-gravekeeper-r1450l.glb',blackPillar:'assets/r1450/mb-dist06-black-pillar-r1450l.glb',gate72:'assets/r1450/mb-ep1b01-gate72-r1450l.glb'};
+for(const k in UP_R1450L)if(TABLE[k])TABLE[k][0]=UP_R1450L[k];
 const KINDS={};for(const [id,[glb,test,name,boss]] of Object.entries(TABLE))KINDS[id]={glb,test,name,boss:!!boss};
 // 맘몬은 인간형 0페이즈만 3D(Dots: 후속 형태 미제작) — 2D 몸 그림이 악마형·후속 형태 경로면 그 프레임은 2D 그대로.
 // 크기 재기용 2D 몸 그림 경로(종류 판정에는 쓰지 않음 — 같은 그림을 쓰는 다른 몹이 3D 로 바뀌지 않게). 헤드리스 실측 경로(R1330 _probe).
@@ -174,6 +180,8 @@ const BOSS_KINDS=new Set(Object.keys(KINDS).filter(id=>KINDS[id].boss));
 const EXACT=new Map(Object.entries(KINDS).filter(([,k])=>/\s\d+$/.test(k.name)).map(([id,k])=>[k.name,id]));
 const HOLD_2D=new Set(['ID 배양 점액체 우두머리','ID 잔류 점액체']);// Dots 배정 HOLD(10-03·10-04 색 지시 충돌)
 const BY_NAME=new Map(Object.entries(KINDS).filter(([,k])=>!EXACT.has(k.name)).map(([id,k])=>[k.name,id]));
+// R1450l: 탑 전용 종류(twB07·twB09)가 같은 이름의 스토리 종류(첫 동료의 악마잔영·소환진 검은기둥)를 덮어써 탑 밖에서 3D 가 안 뜨던 것 — 탑 밖에서는 탑 전용 아닌 종류로 고른다.
+const BY_NAME_OUT=new Map(Object.entries(KINDS).filter(([id,k])=>!EXACT.has(k.name)&&!TOWER_ONLY.has(id)).map(([id,k])=>[k.name,id]));
 const LOOP=new Set(['idle','walk']);
 // 먹선: R1382 의 두 겹(검정 .018 + 붉은 .024)은 날개 깃·인장 조각 같은 가는 결에서 붉은 덩어리로 뭉쳐(헤드리스 실측) 검정 한 겹만 가늘게 쓴다.
 const INK=[{color:0x0e0406,width:.008,slot:0}];
@@ -209,7 +217,7 @@ const exactName=n=>String(n||'').replace(/^중간보스\s*·\s*/,'').replace(/\s
 function enemyKind(id,rows){if(memo.has(id))return memo.get(id);const e=enemyById(id);if(!e)return null;
  let k=null;for(const c of rows){k=kindOfPath(c.sourcePath);if(k)break;}
  if(!k)k=EXACT.get(exactName(e.name))||null;
- if(!k){const n=baseName(e.name);k=BY_NAME.get(n)||null;
+ if(!k){const n=baseName(e.name);k=BY_NAME.get(n)||null;if(k&&TOWER_ONLY.has(k)&&!inTower())k=BY_NAME_OUT.get(n)||k;
   // '우두머리' 는 자기 모델이 있으면 그것(태엽 수집자 우두머리), HOLD 이면 2D(ID 배양 점액체 우두머리), 아니면 기본 몹 모델.
   if(!k&&/\s우두머리$/.test(n)&&!HOLD_2D.has(n))k=BY_NAME.get(n.replace(/\s+우두머리$/,''))||null;}
  // 진짜 보스(e.boss)는 보스 표시한 항목만(다른 보스는 2D 그대로 — 뿌리의 문지기 R1312·탐식 R1315 는 각자 길).

@@ -15333,7 +15333,13 @@
     "assets/r1480/b92-mech-void-wraith/walk_up4.webp",
     "survival-relic-r1482.js",
     "boss-life-r1484.js",
-    "cinema-travel-cut-r1490.js"
+    "cinema-travel-cut-r1490.js",
+    "tower-full3d-r1487.js",
+    "assets/r1450/mb-dist06-black-pillar-r1450l.glb",
+    "assets/r1450/mb-ep1b01-gate72-r1450l.glb",
+    "assets/r1450/mb-ep1b07-flame-knight-r1450l.glb",
+    "assets/r1450/mb-kair09-oblivion-gravekeeper-r1450l.glb",
+    "assets/r1450/mb-murder02-ledger-auditor-r1450l.glb"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -16408,5 +16414,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "704fdc5d326014fea3e08c18fdd909a1c7958c44fc3a8c60f2e2a21301930732"
+  "runtimeManifestSHA256": "bef2211a967d0daa548d48338edd57e78cff1f21dd32df4833f9e2fbc1251dab"
 }
