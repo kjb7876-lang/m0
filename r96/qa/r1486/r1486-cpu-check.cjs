@@ -51,4 +51,7 @@ ok(T.includes("window.addEventListener('load',()=>setTimeout(wrapDeath,0),{once:
  const fr={x:1};z.F={room:fr};z.room=fr;ok(z.ok()===true,'최종 결전은 넣기');}
 ok(/function statsNow\(\)\{const r=live\(\);if\(!r\|\|!arenaOk\(\)\)return null;/.test(T),'statsNow 가 자리 확인');
 ok(T.includes("hiddenUp:hiddenUp(r),")&&T.includes("&&!hiddenUp(r)&&"),'부르기·상태가 같은 확인을 씀');
+{const W=fs.readFileSync(path.join(R,'runtime-text','survival-wings-r1430.js'),'utf8');const el=W.slice(W.indexOf('const EAST='),W.indexOf('\n',W.indexOf('const EAST=')));
+ const q={};vm.createContext(q);vm.runInContext(`function G(f,d){try{return f()??d;}catch(_){return d;}}${el}\nlet shape='real';function WG(){return {pure:{EAST:shape==='real'?EAST:EAST.map(e=>[e.id,e.name])}};}${line('function finalId(){')}this.fid=finalId;this.set=v=>{shape=v;};this.last=EAST[EAST.length-1].id;`,q);
+ ok(typeof q.last==='string'&&q.fid()===q.last,'실제 R1430 EAST({id,name})로 최종 보스 = 마지막 동쪽 보스(cult04)');ok(q.last==='cult04','마지막은 교만의 사이보그 교주');q.set('arr');ok(q.fid()===q.last,'[id,이름] 모양도 같은 보스');}
 console.log('R1486 CPU check OK',n,'assertions');

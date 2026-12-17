@@ -114,7 +114,7 @@ function summonHidden(){const S=cur(),r=live();if(!hiddenReady())return {ok:fals
  G(()=>{toast('히든 보스 · '+e.name.replace(/^히든 보스 · /,''),3.2);sound('boss');fx('burst',e.x,e.y,{asset:VFX.glitch,size:3.4,life:1});},0);prefetchFinal();return {ok:true,name:e.name};}
 
 // ── 최종 결전(남쪽 문) ──
-function finalId(){const E=G(()=>WG().pure.EAST,null);const last=Array.isArray(E)&&E.length?E[E.length-1]:null;return Array.isArray(last)?last[0]:null;}
+function finalId(){const E=G(()=>WG().pure.EAST,null);const last=Array.isArray(E)&&E.length?E[E.length-1]:null;/* R1486 리뷰 P2: R1430 EAST 는 {id,name} 이다(예전 코드는 배열만 봐서 늘 null → 최종 보스가 지금 장 보스로 바뀌었다). 배열 모양도 받는다 */return Array.isArray(last)?last[0]:last&&typeof last.id==='string'?last.id:null;}
 let finalPick=null;/* 지역 명단 만들기는 무겁다 → 한 번만 */
 function finalSrc(){const id=finalId();if(id&&(!finalPick||finalPick.id!==id))finalPick={id,src:G(()=>SV().wings.roster(id).boss,null)};const pick=finalPick&&finalPick.src;if(pick)return {src:pick,id};const R0=G(()=>room.survivalR600.roster,null);return {src:R0&&(R0.boss||R0.mid),id:G(()=>room.id,null)};}
 function profilePaths(e){const out=new Set(),d=e&&e.profile;if(!d)return [];if(d.path)out.add(d.path);for(const f of Object.values(d.frames||{}))if(f&&f.path)out.add(f.path);for(const f of Object.values(d.actions||{}))if(f&&f.path)out.add(f.path);if(e.path)out.add(e.path);return [...out];}
