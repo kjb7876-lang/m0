@@ -52,7 +52,9 @@ const trialHint=n=>n>0?'완전 3D 시험판은 '+n+'층 발록 방에서 켜집�
 // R1492(사용자 12-17 14:37Z "무한의탑 모든보스 쿼터뷰&완3D로 차근차근"): 보스를 묶음(10층씩)으로 켠다. 묶음 밖 층은 쿼터뷰.
 const BATCHES=fz([fz(['r1410:violetAngel','r1410:firstComradeShade','r1410:twB08','r1410:blackPillar','r1338:balrog','r1410:twB11','r1382:lucifer','r1410:gate72','r1330:slothSentinel','r1330:crackedEcho']),
  /* R1492b 11~20층 */fz(['r1343:leviathan','r1330:kitchenOverseer','r1315:glutton','r1330:stageDirector','r1322c:seoyun','r1330:ledgerWatcher','r1330:mammon','r1410:twB12','r1410:twB06','r1410:flameKnight']),
- /* R1492c 21~30층 */fz(['r1322c:hotelChairman', 'r1410:computeCore', 'r1410:twB13', 'r1410:twB14', 'r1322:core', 'r1322:gateFrame', 'r1410:twB01', 'r1410:fallenKnight', 'r1410:twB15', 'r1410:restHarvester'])]);
+ /* R1492c 21~30층 */fz(['r1322c:hotelChairman', 'r1410:computeCore', 'r1410:twB13', 'r1410:twB14', 'r1322:core', 'r1322:gateFrame', 'r1410:twB01', 'r1410:fallenKnight', 'r1410:twB15', 'r1410:restHarvester']),
+ /* R1492d 31~40층 */fz(['r1410:twB02', 'r1410:greatGatekeeper02', 'r1410:greatGatekeeper04', 'r1410:greatGatekeeper05', 'r1410:oblivionGravekeeper', 'r1410:twB03', 'r1410:twB04', 'r1410:twB17', 'r1410:twB05', 'r1410:twB19']),
+ /* R1492e 41~50층 */fz(['r1410:ledgerAuditor', 'r1410:twB20', 'r1410:twB21', 'r1410:blueExecutor', 'r1410:networkChorus', 'r1322c:cultivationManager', 'r1410:execCore', 'r1410:hanLian', 'r1410:baekion', 'r1410:cultLeader'])]);
 const BATCH_SET=new Set(BATCHES.flat());
 const inBatch=k=>BATCH_SET.has(String(k||''));
 // 보스 GLB: 몹/보스 3D 오버레이가 내보내는 kinds 표(키 'rNNNN:종류' → window.__STORYWORLD_MOB3D_RNNNN__ 또는 __STORYWORLD_BOSS3D_RNNNN__). 발록은 v4 고정.
@@ -66,7 +68,7 @@ const bossHeight=spec=>spec&&spec.mid?2.6:SIZE.boss;
 function offer({enabled,towerActive,phase,bossKey,lowTier,glLost,hasGlb}={}){
  if(!enabled||!towerActive||phase!=='fight')return {show:false,full3d:false,reason:null};
  const reason=!inBatch(bossKey)||hasGlb===false?'boss':lowTier?'tier':glLost?'gpu':null;return {show:true,full3d:reason===null,reason};}
-const REASON=fz({boss:'이 층 보스는 완전 3D 를 차례로 준비하는 중입니다 · 지금은 1~30층 보스만 완전 3D 입니다',tier:'저사양 그래픽 단계라 쿼터뷰로만 그립니다 · 설정의 그래픽 단계를 \'높음\' 이상으로 바꾸면 완전 3D 를 고를 수 있습니다',gpu:'GPU 연결이 불안정해 쿼터뷰로만 그립니다'});
+const REASON=fz({boss:'이 층 보스는 아직 완전 3D 모델이 없습니다 · 탑 명단 1~50층 보스는 모두 완전 3D 입니다',tier:'저사양 그래픽 단계라 쿼터뷰로만 그립니다 · 설정의 그래픽 단계를 \'높음\' 이상으로 바꾸면 완전 3D 를 고를 수 있습니다',gpu:'GPU 연결이 불안정해 쿼터뷰로만 그립니다'});
 const PITCH=fz({min:-40*D2R,max:25*D2R});
 const clampPitch=p=>fin(p)?clamp(p,PITCH.min,PITCH.max):0;
 // yaw 0 = 북(−Z)을 봄, yaw 가 늘면 왼쪽(서)으로 돈다. pitch 음수 = 내려다봄
@@ -74,6 +76,22 @@ const forward=(yaw,pitch)=>{const cp=Math.cos(pitch);return {x:-Math.sin(yaw)*cp
 const rightOf=yaw=>({x:Math.cos(yaw),z:-Math.sin(yaw)});
 function orbit(t,yaw,pitch,dist,shoulder){const d=forward(yaw,pitch),r=rightOf(yaw),s=fin(shoulder)?shoulder:0;return {x:t.x-d.x*dist+r.x*s,y:t.y-d.y*dist,z:t.z-d.z*dist+r.z*s};}
 const facingYaw=(dx,dz)=>Math.atan2(-dx,-dz);
+// R1492f(7분야 심사 #1433·#1434): 보스가 영웅 바로 뒤 일직선에 서서 가려짐 → 첫 시작 때 영웅→보스 줄에서 옆(카메라 어깨 쪽=화면 오른쪽)으로 1.3 m 비킴.
+//  거리는 그대로(줄을 돌려 비킴), 벽에 걸리면 반대쪽, 방 안(±half-1.6)으로.
+const START_SIDE=1.3;
+function bossStart(h,b){const dx=b.x-h.x,dz=b.z-h.z,l=Math.hypot(dx,dz),lim=ROOM.half-1.6,cl=v=>clamp(v,-lim,lim);
+ if(!(l>1e-6))return {x:cl(b.x),z:cl(b.z)};const th=Math.asin(Math.min(1,START_SIDE/l)),base=facingYaw(dx,dz);let best=null;
+ for(const sg of [-1,1]){const f=forward(base+sg*th,0),c={x:cl(h.x+f.x*l),z:cl(h.z+f.z*l)};const side=Math.abs((c.x-h.x)*dz-(c.z-h.z)*dx)/l,fit=Math.hypot(c.x-(h.x+f.x*l),c.z-(h.z+f.z*l));
+  if(!best||fit<best.fit-.05||(Math.abs(fit-best.fit)<=.05&&side>best.side+.3))best={...c,fit,side};}
+ return {x:best.x,z:best.z};}
+// 보스 전용 테두리광: 방 조명은 그대로, 보스 재질에만 시선 가장자리 차가운 빛(어두운 보스가 어두운 방에 묻히지 않게).
+const RIM=fz({color:0xb8c4ff,k:.62,pow:2.4});
+function rimShader(frag){const inc='#include <emissivemap_fragment>';if(typeof frag!=='string'||frag.indexOf(inc)<0||/uR1492Rim/.test(frag))return frag;
+ return frag.replace('void main()','uniform vec3 uR1492Rim;uniform float uR1492RimPow;\nvoid main()').replace(inc,inc+'\n{float rr=1.0-clamp(dot(normalize(normal),normalize(vViewPosition)),0.0,1.0);totalEmissiveRadiance+=uR1492Rim*pow(rr,uR1492RimPow);}');}
+function applyRim(T,obj){let n=0;if(!T||!obj)return 0;const col=new T.Color(RIM.color).multiplyScalar(RIM.k);
+ obj.traverse(o=>{if(!o.isMesh)return;for(const m of Array.isArray(o.material)?o.material:[o.material]){if(!m||m.userData.r1492Rim||!(m.isMeshStandardMaterial||m.isMeshPhongMaterial||m.isMeshLambertMaterial))continue;
+  m.userData.r1492Rim=true;const prev=m.onBeforeCompile;m.onBeforeCompile=function(sh,rd){if(prev)prev.call(this,sh,rd);sh.uniforms.uR1492Rim={value:col};sh.uniforms.uR1492RimPow={value:RIM.pow};sh.fragmentShader=rimShader(sh.fragmentShader);};
+  const pk=m.customProgramCacheKey;m.customProgramCacheKey=function(){return (pk?pk.call(this):'')+'|r1492rim';};m.needsUpdate=true;n++;}});return n;}
 const wrapAng=a=>{a=(a+Math.PI)%(2*Math.PI);if(a<0)a+=2*Math.PI;return a-Math.PI;};
 const ROOM=fz({half:12,ceil:5.6,floor:.35,camBound:11.65,camMargin:.25,camMin:.6});
 // 선분(a→b)이 상자(바닥 0 ~ 높이 h)에 처음 닿는 t(0~1), 안 닿으면 Infinity. a 가 상자 안이면 그 상자는 무시
@@ -152,7 +170,7 @@ function arenaBoxes(TW,layout){let out=[];
  return out.map(b=>({name:String(b.name||''),min:[b.min[0],b.min[1]],max:[b.max[0],b.max[1]],h:fin(b.h)?b.h:6,seal:!!b.seal}));}
 
 const pure=fz({KEYS,settings,isTrialBoss,offer,REASON,PITCH,clampPitch,forward,rightOf,orbit,facingYaw,wrapAng,ROOM,segBox,camCollide,moveDir,pushOut,slide,inArc,bossPick,ENRAGE,enraged,HIT_CAP,capHit,BOSS_DMG,HERO_DMG,BOSS_PAT,
- trialFloor,canJump,trialHint,pickTowerBoss,sceneReuse,clipMap,bossGlbOf,BATCHES,inBatch,bossHeight,keyAction,KEYMAP,groundPick,easeGround,closeLift,heroAlpha,dressKeep,HIT_FX,FLARE_URL,FLASH,flashAlpha,toEngine,fromEngine,hpSync,BOSS_DPS,dpsTake,FX_MAX,fxAlpha,nearFade,HEROES3D,heroKind,heroGlb,BOSS_GLB,ROOM_GLB,LAYOUT_URL,SIZE,arenaBoxes});
+ trialFloor,canJump,trialHint,bossStart,RIM,rimShader,pickTowerBoss,sceneReuse,clipMap,bossGlbOf,BATCHES,inBatch,bossHeight,keyAction,KEYMAP,groundPick,easeGround,closeLift,heroAlpha,dressKeep,HIT_FX,FLARE_URL,FLASH,flashAlpha,toEngine,fromEngine,hpSync,BOSS_DPS,dpsTake,FX_MAX,fxAlpha,nearFade,HEROES3D,heroKind,heroGlb,BOSS_GLB,ROOM_GLB,LAYOUT_URL,SIZE,arenaBoxes});
 // ───────── 실행 ─────────
 const doc=typeof document!=='undefined'?document:null;
 const LS={get:k=>G(()=>window.localStorage.getItem(k),null),set:(k,v)=>{try{window.localStorage.setItem(k,v);}catch(_){}}};
@@ -323,7 +341,7 @@ async function ensureScene(r){const want={r,room:G(()=>room,null),hero:G(()=>pla
  if(R.scene!==scene)return false;
  if(!heroG)throw Error('영웅 모델을 읽지 못함');
  const hero=actor(T,heroG,SIZE.hero,{idle:/^idle$/i,walk:/^walk/i,attack:/^attack/i});hero.T=T;scene.add(hero.obj);
- const boss=actor(T,bossG,bossHeight(R.spec),clipMap((bossG.animations||[]).map(c=>c.name)));boss.T=T;scene.add(boss.obj);
+ const boss=actor(T,bossG,bossHeight(R.spec),clipMap((bossG.animations||[]).map(c=>c.name)));boss.T=T;boss.rim=applyRim(T,boss.obj);scene.add(boss.obj);
  // 보스 그림자 대신 발밑 어둠(코드 원판 — 접촉 그림자 대용, 바닥 위 아주 옅게)
  for(const [k,t] of texs){if(!t)continue;const def=TW.SFX_DEF[k]||null;R.tex.set(k,{tex:t,def});}
  R.hero3d=hero;R.boss3d=boss;R.fxGeo=new T.PlaneGeometry(1,1);
@@ -363,15 +381,22 @@ function updateFx(){const cam=R.cam,T=R.T,TW=G(()=>TWR().pure,null);if(!cam||!TW
   let ov=0;if(f.use!=='ground'){const p=project(f.x,f.y,f.z),rad=s*(hh/SIZE.hero)/2;const dd=Math.hypot(p.x-hs.x,p.y-hs.y);const fxNear=d<Math.hypot(R.H.x-cp.x,1-cp.y,R.H.z-cp.z);if(fxNear&&dd<rad)ov=clamp(1-dd/Math.max(rad,1e-6),0,1)*.9+.1;}
   let a=(f.flash?flashAlpha(age):fxAlpha(f.role,age,ov,f.base))*nearFade(d)*(f.fade?Math.max(0,1-age/f.dur):1);if(f.alphaMul!=null)a*=f.alphaMul;
   m.material.opacity=a;m.visible=a>.01;}}
+// R1492f 검사용: 화면에서 보스 상자 중 영웅 상자에 가려진 비율(0~1)·보스 상자 넓이(화면 비율)·보스 테두리광 재질 수
+function screenRect(obj){if(!obj||!R.T||!R.cam)return null;obj.updateMatrixWorld(true);const b=new R.T.Box3().setFromObject(obj);if(b.isEmpty())return null;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+ for(let i=0;i<8;i++){const v=new R.T.Vector3(i&1?b.max.x:b.min.x,i&2?b.max.y:b.min.y,i&4?b.max.z:b.min.z).project(R.cam);x0=Math.min(x0,v.x);x1=Math.max(x1,v.x);y0=Math.min(y0,v.y);y1=Math.max(y1,v.y);}
+ return {x0:clamp(x0,-1,1),x1:clamp(x1,-1,1),y0:clamp(y0,-1,1),y1:clamp(y1,-1,1)};}
+function coverProbe(){const h=screenRect(R.hero3d&&R.hero3d.obj),b=screenRect(R.boss3d&&R.boss3d.obj);if(!h||!b)return null;const a=r=>Math.max(0,r.x1-r.x0)*Math.max(0,r.y1-r.y0);
+ const ix=Math.max(0,Math.min(h.x1,b.x1)-Math.max(h.x0,b.x0)),iy=Math.max(0,Math.min(h.y1,b.y1)-Math.max(h.y0,b.y0)),ba=a(b);
+ return {cover:ba>0?+(ix*iy/ba).toFixed(3):1,bossArea:+(ba/4).toFixed(3),rim:R.boss3d.rim||0,hero:h,boss:b};}
 function project(x,y,z){const v=_v.p||(_v.p=new R.T.Vector3());v.set(x,y,z).project(R.cam);return {x:v.x,y:v.y};}
 
 // ── 상태 넘김 ──
 function syncFromEngine(){const c=centre(),e=engineBoss(),max=G(()=>maxHP(),100);const ph=fromEngine({x:G(()=>player.x,c.x),y:G(()=>player.y,c.y+7)},c);
  R.H={x:ph.x,z:ph.z,yaw:0,hp:clamp(G(()=>player.hp,max)/max,0,1),max,iframe:0,cd:{atk:0,skill:0,dodge:0},atkT:-1,combo:0,dash:null,moving:false,dead:false,kind:heroKind(R.heroId,heroDef(R.heroId))};
- const pb=e?fromEngine(e,c):{x:0,z:-.5};
+ let pb=e?fromEngine(e,c):{x:0,z:-.5};const pb0=pb,fresh=R.firstFight;if(fresh)pb=bossStart(R.H,pb);
  R.B={x:pb.x,z:pb.z,yaw:0,hp:e?clamp(e.hp/e.maxHp,0,1):1,enr:false,st:R.firstFight?'intro':'chase',t:0,pat:null,cd:{swing:.8,slam:3,meteor:4,volley:5},think:0,scale:1,dead:false,deadT:0,flinch:0};
  R.B.enr=enraged(R.B.hp,false);if(R.B.enr){R.B.scale=ENRAGE.size;}
- R.look.yaw=facingYaw(R.B.x-R.H.x,R.B.z-R.H.z);R.look.pitch=-.28;R.H.yaw=R.look.yaw;R.B.yaw=facingYaw(R.H.x-R.B.x,R.H.z-R.B.z);R.firstFight=false;}
+ R.look.yaw=fresh?facingYaw(pb0.x-R.H.x,pb0.z-R.H.z):facingYaw(R.B.x-R.H.x,R.B.z-R.H.z);R.look.pitch=-.28;/* R1492f: 첫 시작은 원래 줄을 보게 → 비킨 보스가 영웅 옆으로 보임 */R.H.yaw=R.look.yaw;R.B.yaw=facingYaw(R.H.x-R.B.x,R.H.z-R.B.z);R.firstFight=false;}
 function syncToEngine(won){const c=centre(),e=engineBoss();if(!c||!R.H||!R.B)return;const max=G(()=>maxHP(),R.H.max);
  try{const p=toEngine(R.H,c);player.x=p.x;player.y=p.y;player.hp=Math.max(1,Math.round(hpSync(R.H.hp,max)));}catch(err){fail(err);}
  try{command=null;}catch(_){}try{target=null;}catch(_){}try{route=[];}catch(_){}try{keys.clear();}catch(_){}
@@ -594,7 +619,7 @@ function state(){return {t:+R.t.toFixed(3),active:R.active,phase:R.phase,paused:
 function inspect(){return {revision:REV,stats:{...stats},lastError,state:state(),hooks:HK.n,hookCount:{...HK.c},hidden:R.hidden.length,tex:[...R.tex.entries()].filter(([,v])=>v.tex).map(([k])=>k).sort(),
  objects:R.scene?(()=>{let n=0;R.scene.traverse(()=>n++);return n;})():0,clips:{hero:R.hero3d?Object.keys(R.hero3d.acts):[],boss:R.boss3d?Object.keys(R.boss3d.acts):[]}};}
 window.__STORYWORLD_TOWER_FULL3D_R1487__=Object.freeze({revision:REV,pure,state,inspect,choose,enter3d,leave3d:w=>leave3d(w==='won'||w==='lost'?w:'quarter'),setPause,
- qa:Object.freeze({look:(yaw,pitch)=>{if(fin(yaw))R.look.yaw=wrapAng(yaw);if(fin(pitch))R.look.pitch=clampPitch(pitch);return {...R.look};},bossHp:v=>{if(R.B&&fin(v))R.B.hp=clamp(v,0,1);return R.B&&R.B.hp;},heroHp:v=>{if(R.H&&fin(v))R.H.hp=clamp(v,0,1);return R.H&&R.H.hp;},
+ qa:Object.freeze({cover:()=>coverProbe(),look:(yaw,pitch)=>{if(fin(yaw))R.look.yaw=wrapAng(yaw);if(fin(pitch))R.look.pitch=clampPitch(pitch);return {...R.look};},bossHp:v=>{if(R.B&&fin(v))R.B.hp=clamp(v,0,1);return R.B&&R.B.hp;},heroHp:v=>{if(R.H&&fin(v))R.H.hp=clamp(v,0,1);return R.H&&R.H.hp;},
   bossAct:p=>{if(!R.B||!BOSS_PAT[p]||R.B.dead)return false;startPattern(p);return true;},hurtBoss:v=>{if(R.B&&fin(v))hurtBoss(v,0);return R.B&&R.B.hp;},freezeBoss:v=>{R.qaFreeze=!!v;return R.qaFreeze;},/* 검사 장면 찍기용: 게임 시간만 멈춤(그리기는 계속) */holdTime:v=>{R.qaHold=!!v;return R.qaHold;},hitShot:v=>{if(!R.B||!fin(v))return false;hurtBoss(v,0);R.qaHold=true;return true;},
   heroAt:(x,z)=>{if(R.H&&fin(x)&&fin(z)){R.H.x=x;R.H.z=z;}return R.H&&{x:R.H.x,z:R.H.z};},bossAt:(x,z)=>{if(R.B&&fin(x)&&fin(z)){R.B.x=x;R.B.z=z;}return R.B&&{x:R.B.x,z:R.B.z};},glLost:()=>{onLost();return !R.active;},
   heroInvuln:v=>{if(R.H)R.H.iframe=v?1e9:0;return !!v;},feet:()=>feetProbe(),fxList:()=>R.fx.map(f=>({key:f.key,use:f.use,y:+f.mesh.position.y.toFixed(3),g:groundAt(f.x,f.z)}))})});

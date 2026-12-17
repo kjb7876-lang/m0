@@ -25,13 +25,13 @@ const enterFloor=async f=>{await p.evaluate(f=>window.__STORYWORLD_TOWER_R1431__
 const gl0=await p.evaluate(()=>window.__r87gl.n);
 
 // ① 완전 3D 묶음 밖 첫 층(R1492b: 명단에서 찾음, R1492 부터 1~10층은 켜짐 — 사용자 지시 동작 변경) 첫 입장 → 창, 완전 3D 꺼짐
-const OFF=await p.evaluate(()=>{const B=window.__STORYWORLD_TOWER_FULL3D_R1487__.pure;return window.__STORYWORLD_TOWER_R1431__.roster().findIndex(x=>!B.inBatch(x.key))+1;});await enterFloor(OFF);await p.waitForSelector('#r1487Card',{timeout:30000}).catch(()=>{});
+const OFF=await p.evaluate(()=>{const B=window.__STORYWORLD_TOWER_FULL3D_R1487__.pure;return window.__STORYWORLD_TOWER_R1431__.roster().findIndex(x=>!B.inBatch(x.key))+1;});/* R1492e: 50종 모두 켜지면 묶음 밖 층이 없음(OFF=0) → 1층 첫 입장 창(완전 3D 가능)을 본다 — 사용자 지시 동작 변경 */await enterFloor(OFF||1);await p.waitForSelector('#r1487Card',{timeout:30000}).catch(()=>{});
 let card=await p.evaluate(()=>{const c=document.getElementById('r1487Card');return c&&{full:!c.querySelector('button[data-c="full3d"]').disabled,txt:c.innerText,modal};});
-ok('① 첫 입장 고르기 창',!!card,card);ok('① 묶음 밖 층 → 완전 3D 꺼짐·이유 표시',card&&!card.full&&/준비/.test(card.txt));ok('① 창 열린 동안 엔진 멈춤(modal)',card&&card.modal===true);
+ok('① 첫 입장 고르기 창',!!card,card);if(OFF)ok('① 묶음 밖 층 → 완전 3D 꺼짐·이유 표시',card&&!card.full&&/준비/.test(card.txt));else ok('① 모든 탑 보스 완전 3D → 1층 첫 입장 창에서 완전 3D 고를 수 있음',card&&card.full);ok('① 창 열린 동안 엔진 멈춤(modal)',card&&card.modal===true);
 await shot('card-boss-off.png');
 await p.locator('#r1487Card button[data-c="quarter"]').click();await p.waitForTimeout(400);
 let s0=await p.evaluate(()=>({card:!!document.getElementById('r1487Card'),modal,btn:getComputedStyle(document.getElementById('r1487Btn')||document.body).display}));
-ok('② 쿼터뷰 고르면 창 닫힘·엔진 다시 감·완전 3D 단추 없음(발록 아님)',!s0.card&&s0.modal===false&&s0.btn==='none',s0);
+ok('② 쿼터뷰 고르면 창 닫힘·엔진 다시 감·완전 3D 단추는 켜진 층에서만',!s0.card&&s0.modal===false&&s0.btn===(OFF?'none':'block'),s0);
 await p.evaluate(()=>window.__STORYWORLD_TOWER_R1431__.exit());await p.waitForFunction(()=>!window.__STORYWORLD_TOWER_R1431__.state().active&&!loading,null,{timeout:120000});await skip();
 
 // ③ 발록 층(5층) → 창 → 완전 3D
@@ -170,10 +170,14 @@ console.log('성능(헤드리스 소프트웨어 렌더, 참고용)',JSON.string
  await tp.locator('#r1487Trial').click();await tp.waitForFunction(A+'.state().active',null,{timeout:180000}).catch(()=>{});
  let q=await tp.evaluate(()=>({a:window.__STORYWORLD_TOWER_FULL3D_R1487__.state().active,f:window.__STORYWORLD_TOWER_R1431__.state().floor,boss:window.__STORYWORLD_TOWER_R1431__.state().bossKey}));ok('⑰ 단추 → 발록 층·완전 3D 바로',q.a&&q.f===N&&/balrog/.test(q.boss),q);
  await tp.keyboard.press('v');await tp.waitForTimeout(800);await tp.evaluate(()=>window.__STORYWORLD_TOWER_R1431__.exit());await tp.waitForFunction(()=>!window.__STORYWORLD_TOWER_R1431__.state().active&&!loading,null,{timeout:120000});
- await tp.evaluate(()=>window.__STORYWORLD_TOWER_R1431__.enter({floor:window.__STORYWORLD_TOWER_R1431__.roster().findIndex(x=>!window.__STORYWORLD_TOWER_FULL3D_R1487__.pure.inBatch(x.key))+1}));await tp.waitForSelector('#r1487Card button[data-c="jump"]',{timeout:60000}).catch(()=>{});
+ const OFF2=await tp.evaluate(()=>window.__STORYWORLD_TOWER_R1431__.roster().findIndex(x=>!window.__STORYWORLD_TOWER_FULL3D_R1487__.pure.inBatch(x.key))+1);
+ if(!OFF2){await tp.evaluate(()=>window.__STORYWORLD_TOWER_R1431__.enter({floor:1}));await tp.waitForFunction(A+'.state().active',null,{timeout:180000}).catch(()=>{});
+  const q1=await tp.evaluate(()=>({a:window.__STORYWORLD_TOWER_FULL3D_R1487__.state().active,f:window.__STORYWORLD_TOWER_R1431__.state().floor,card:!!document.getElementById('r1487Card')}));ok('⑰ 모든 층 켜짐 → 시험 주소 1층은 창 없이 바로 완전 3D(바로 가기 단추 필요 없음)',q1.a&&q1.f===1&&!q1.card,q1);}
+ else{await tp.evaluate(n=>window.__STORYWORLD_TOWER_R1431__.enter({floor:n}),OFF2);await tp.waitForSelector('#r1487Card button[data-c="jump"]',{timeout:60000}).catch(()=>{});
  const jb=await tp.evaluate(()=>{const c=document.getElementById('r1487Card');return c&&!!c.querySelector('button[data-c="jump"]');});ok('⑰ 1층 고르기 창에 「발록 층 바로 체험」 단추(시험 주소)',jb===true,jb);await shot2(tp,'test-url-card-jump.png');
  if(jb){await tp.locator('#r1487Card button[data-c="jump"]').click();await tp.waitForFunction(A+'.state().active',null,{timeout:180000}).catch(()=>{});
   q=await tp.evaluate(()=>({a:window.__STORYWORLD_TOWER_FULL3D_R1487__.state().active,f:window.__STORYWORLD_TOWER_R1431__.state().floor}));ok('⑰ 바로 체험 → 발록 층 완전 3D',q.a&&q.f===N,q);}
+}
  ok('⑰ 오버레이 오류 0',(await tp.evaluate(A+'.inspect().stats.errors'))===0);await tc.close();}
 // ⑱ 보통 주소: 1층 고르기 창에는 바로 체험 단추 없음(층 순서·레벨 그대로)
 {const nb=await p.evaluate(()=>!!document.getElementById('r1487Trial')&&getComputedStyle(document.getElementById('r1487Trial')).display==='block');ok('⑱ 보통 주소엔 시험 단추 없음',!nb);}

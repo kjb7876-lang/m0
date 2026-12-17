@@ -200,5 +200,30 @@ ok(P.bossHeight({mid:true})<P.bossHeight({mid:false})&&P.bossHeight({mid:false})
 ok(P.BATCHES.length>=2&&['r1343:leviathan','r1330:kitchenOverseer','r1315:glutton','r1330:stageDirector','r1322c:seoyun','r1330:ledgerWatcher','r1330:mammon','r1410:twB12','r1410:twB06','r1410:flameKnight'].every(k=>P.inBatch(k)),'둘째 묶음 11~20층 10종');
 // R1492c 셋째 묶음(21~30층)
 ok(P.BATCHES.length>=3&&["r1322c:hotelChairman", "r1410:computeCore", "r1410:twB13", "r1410:twB14", "r1322:core", "r1322:gateFrame", "r1410:twB01", "r1410:fallenKnight", "r1410:twB15", "r1410:restHarvester"].every(k=>P.inBatch(k)),'셋째 묶음 21~30층 10종');
-ok(/1~30층/.test(P.REASON.boss),'꺼짐 이유에 지금 켜진 층(1~30층) — 묶음마다 갱신');
+// R1492d 넷째 묶음(31~40층)
+ok(P.BATCHES.length>=4&&["r1410:twB02", "r1410:greatGatekeeper02", "r1410:greatGatekeeper04", "r1410:greatGatekeeper05", "r1410:oblivionGravekeeper", "r1410:twB03", "r1410:twB04", "r1410:twB17", "r1410:twB05", "r1410:twB19"].every(k=>P.inBatch(k)),'넷째 묶음 31~40층 10종');
+// R1492e 다섯째 묶음(41~50층) — 탑 명단 50종 모두
+ok(P.BATCHES.length>=5&&["r1410:ledgerAuditor", "r1410:twB20", "r1410:twB21", "r1410:blueExecutor", "r1410:networkChorus", "r1322c:cultivationManager", "r1410:execCore", "r1410:hanLian", "r1410:baekion", "r1410:cultLeader"].every(k=>P.inBatch(k))&&P.BATCHES.flat().length===50,'다섯째 묶음 41~50층 10종·모두 50종');
+ok(/모든 탑 보스|1~50층/.test(P.REASON.boss),'꺼짐 이유 문구 갱신(모두 켜짐)');
+// R1492f 7분야 심사(#1433 7.76·#1434 7.74) 손질: 보스가 영웅 뒤 일직선에 가려짐·어두운 보스가 배경에 묻힘
+//  ① 보스 시작 자리 옆으로 비키기 bossStart(hero,boss) — 영웅→원래 보스 줄에서 옆으로 1~1.5 m, 거리 거의 그대로, 방 안
+ok(typeof P.bossStart==='function','bossStart 내보냄');
+{const perp=(h,b0,b)=>{const dx=b0.x-h.x,dz=b0.z-h.z,l=Math.hypot(dx,dz);return Math.abs((b.x-h.x)*dz-(b.z-h.z)*dx)/l;};
+ const cases=[[{x:0,z:5},{x:0,z:-.5}],[{x:0,z:-5},{x:0,z:3}],[{x:4,z:0},{x:-3,z:0}],[{x:2,z:3},{x:-1,z:-4}]];
+ for(const [h,b0] of cases){const b=P.bossStart(h,b0);const d0=Math.hypot(b0.x-h.x,b0.z-h.z),d1=Math.hypot(b.x-h.x,b.z-h.z),side=perp(h,b0,b);
+  ok(side>=1-1e-6&&side<=1.5+1e-6,'보스 옆으로 1~1.5 m 비킴 '+JSON.stringify([h,b0,side]));
+  ok(Math.abs(d1-d0)<=.35,'영웅과 거리는 거의 그대로 '+d0.toFixed(2)+'→'+d1.toFixed(2));}
+ // 경계: 벽 가까이면 방 안으로(반대쪽으로 비킴)
+ const e=P.bossStart({x:0,z:0},{x:10.6,z:-6});ok(Math.abs(e.x)<=P.ROOM.half-1.6&&Math.abs(e.z)<=P.ROOM.half-1.6,'벽 가까운 보스도 방 안('+JSON.stringify(e)+')');
+ ok(perp({x:0,z:0},{x:10.6,z:-6},e)>=.9,'벽 쪽에서도 영웅 줄에서 비킴');
+ // 회귀: 영웅과 같은 자리(거리 0)도 NaN 없음
+ const z=P.bossStart({x:1,z:1},{x:1,z:1});ok(Number.isFinite(z.x)&&Number.isFinite(z.z),'같은 자리 NaN 없음');}
+//  ② 보스 전용 테두리광(셰이더 주입, 방 조명은 그대로)
+ok(P.RIM&&P.RIM.k>0&&P.RIM.k<=1.2&&P.RIM.pow>=1.5&&P.RIM.pow<=4,'테두리광 세기·날카로움 범위');
+ok(typeof P.rimShader==='function','rimShader 내보냄');
+{const frag='void main(){\n#include <normal_fragment_begin>\n#include <emissivemap_fragment>\n}';const o=P.rimShader(frag);
+ ok(o!==frag&&/uR1492Rim/.test(o)&&/vViewPosition/.test(o),'emissive 뒤 테두리광 주입');
+ ok(o.indexOf('#include <emissivemap_fragment>')<o.indexOf('uR1492Rim*'),'normal 계산 뒤·emissive 다음에 더함');
+ ok(P.rimShader(o)===o,'두 번 주입 안 함');ok(P.rimShader('void main(){}')==='void main(){}','emissive 없는 셰이더는 그대로');}
+ok(/bossStart\(/.test(src.replace(/function bossStart[\s\S]*?\n/,''))&&/applyRim\(/.test(src),'실제 장면에서 bossStart·applyRim 사용');
 console.log('R1487 CPU 검사 통과',n);
