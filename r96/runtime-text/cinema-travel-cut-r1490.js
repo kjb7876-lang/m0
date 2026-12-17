@@ -12,13 +12,15 @@
 //     2차: 단서를 얻은 뒤 문으로 되돌아가는 걷기는 길잡이가 점 하나짜리 곧은 길로 걸어서(실측 약 9~10초) 선분 위에서도 자르게 함. 마지막 5칸은 걸어서 다가가므로 조형물·단서·문 앞 동작은 그대로 보인다.
 //   · 한 번 전환한 뒤 3.5초(게임 시간)는 다시 하지 않는다(3차 실측: 6초면 단서 뒤 되돌아가는 걷기가 4초 남음). 한 지역 방문에 최대 10번(4차: 4번이면 휴대폰 불면귀에서 단서 뒤 곧은 걷기 10초가 남음, 6차: 6번이면 PC 불면귀에서 길잡이가 문까지 돌아가는 걷기 약 20초가 남음. 실제 빈도는 3.5초 쉬는 시간이 막는다).
 //   · 7차: 검게 닫기 시작할 때의 방·영웅·목적지(1칸 안)를 붙들어 두고, 옮길 때 달라졌으면 옮기지 않고 0.16초에 바로 밝힌다(닷츠 합성 재현: 닫는 사이 다른 방·영웅으로 바뀌면 새 영웅이 순간이동).
+//  · 8차(제미나이 56): 옮기기를 그만두면 1.5초(게임 시간)는 다시 닫지 않는다(밝아지자마자 또 검게 닫히는 이중 깜빡임 방지).
+//    또 같은 방·영웅 객체라도 방 id 가 바뀌었거나, 닫는 사이 영웅이 걸음으로는 갈 수 없는 거리(2칸 + 초당 9칸)를 움직였으면(순간이동·되살아남) 옮기지 않는다.
 //  바꾸지 않는 것: 서사 글·순서, 곁일·단서·관문(R840/R1060/R790) 판정, 전투·체력·보상·세이브 형식. 영화 모드가 아니면(직접 조작·길잡이만 켠 경우) 아무것도 하지 않는다.
 //  끄기: localStorage['storyworld.r1490.travelCut']='{"on":false}'. 점검: window.__STORYWORLD_CINEMA_TRAVEL_CUT_R1490__.inspect()
 (()=>{'use strict';
 if(window.__STORYWORLD_CINEMA_TRAVEL_CUT_R1490__)return;
-const REV='R1490-cinema-travel-cut-7',KEY='storyworld.r1490.travelCut';
+const REV='R1490-cinema-travel-cut-8',KEY='storyworld.r1490.travelCut';
 const ZONES=new Set(['last302','last303']),PHASES=new Set(['door']);
-const CUT_MIN=14,KEEP=5,ENEMY_NEAR=10,COOLDOWN=3.5,MAX_PER_VISIT=10,FADE_IN=420,HOLD=120,FADE_OUT=480,ABORT_OUT=160,CHECK_MS=250;
+const CUT_MIN=14,KEEP=5,ENEMY_NEAR=10,COOLDOWN=3.5,MAX_PER_VISIT=10,FADE_IN=420,HOLD=120,FADE_OUT=480,ABORT_OUT=160,CHECK_MS=250,ABORT_GRACE=1.5,JUMP_SPEED=9;
 const VIDEO_ROOTS=['r309v','r368v','r369v','r372v','r617v'];
 let prefs={on:true};try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s.on==='boolean')prefs.on=s.on;}catch(_){}
 const stats={checks:0,cuts:0,aborted:0,swapped:0,skippedBlocked:0,savedTiles:0,errors:0};let lastError=null;
@@ -56,11 +58,13 @@ function target(r,p,pts){let to=null;for(let back=0;back<=6&&!to;back+=.5){const
  if(!to)return null;if(remaining(p,pts)-remaining(to,pts.slice(to.next))<CUT_MIN-KEEP)return null;return to;}
 // 7차(닷츠 43·제미나이 44): 검게 닫는 0.42초 사이 방·영웅·목적지가 바뀌면 옮기지 않는다(닫기 시작할 때 붙든 값과 비교).
 const goalOf=pts=>Array.isArray(pts)&&pts.length?pts[pts.length-1]:null;
-const snapOf=()=>{const g=goalOf(pathNow());return{room:here(),player:hero(),goal:g?{x:g.x,y:g.y}:null};};
-function sameAs(s,r,p,pts){if(!s)return true;if(s.room!==r||s.player!==p)return false;const g=goalOf(pts);if(!s.goal||!g)return false;return Math.hypot(g.x-s.goal.x,g.y-s.goal.y)<=1;}
-function jump(snap){const r=here(),p=hero(),pts=pathNow();if(why()!==null||!pts){stats.aborted++;return false;}
- if(!sameAs(snap,r,p,pts)){stats.aborted++;stats.swapped++;return false;}
-  const to=target(r,p,pts);if(!to){stats.aborted++;return false;}
+const snapOf=()=>{const g=goalOf(pathNow()),r=here(),p=hero();return{room:r,roomId:r?.id??null,player:p,px:+p?.x,py:+p?.y,t:T(),goal:g?{x:g.x,y:g.y}:null};};
+function sameAs(s,r,p,pts){if(!s)return true;if(s.room!==r||s.player!==p)return false;if('roomId' in s&&s.roomId!==(r?.id??null))return false;
+ if(Number.isFinite(s.px)&&Number.isFinite(s.py)){const moved=Math.hypot(p.x-s.px,p.y-s.py);if(!(moved<=2+JUMP_SPEED*Math.max(FADE_IN/1000,T()-(s.t||0))))return false;}const g=goalOf(pts);if(!s.goal||!g)return false;return Math.hypot(g.x-s.goal.x,g.y-s.goal.y)<=1;}
+const grace=()=>{lastCut=Math.max(lastCut,T()-COOLDOWN+ABORT_GRACE);};
+function jump(snap){const r=here(),p=hero(),pts=pathNow();if(why()!==null||!pts){stats.aborted++;grace();return false;}
+ if(!sameAs(snap,r,p,pts)){stats.aborted++;stats.swapped++;grace();return false;}
+  const to=target(r,p,pts);if(!to){stats.aborted++;grace();return false;}
  const before=remaining(p,pts),dx=to.x-p.x,dy=to.y-p.y;p.x=to.x;p.y=to.y;try{route=pts.slice(to.next);}catch(e){fail(e);}
  try{if(typeof cam!=='undefined'&&cam&&Number.isFinite(cam.x+cam.y)){cam.x+=dx;cam.y+=dy;}}catch(e){fail(e);}
  stats.cuts++;stats.savedTiles+=Math.round(before-remaining(p,pathNow()||[]));lastCut=T();if(!visit||visit.room!==r)visit={room:r,cuts:0};visit.cuts++;return true;}

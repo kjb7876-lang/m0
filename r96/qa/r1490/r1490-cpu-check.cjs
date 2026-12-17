@@ -90,4 +90,11 @@ none({enemies:[{x:34,y:20,hp:10}]},'착지점 10칸 안 적');
 {const w=world();w.run(0.3);w.g('route=Array.from({length:30},(_,i)=>({x:10+i,y:30}))');w.run(0.45);const i=w.api.inspect();
  ok(i.stats.cuts===0&&i.stats.swapped===1&&w.g('player.x')===9,'닫는 사이 목적지 바뀜: 옮기지 않음');}
 {const w=world();w.run(0.3);w.g('route=route.map(q=>({x:q.x,y:q.y}))');w.run(0.45);ok(w.api.inspect().stats.cuts===1,'같은 목적지의 새 길 배열은 그대로 전환');}
+// 8차(제미나이 56): 같은 객체의 방 id 바뀜·순간이동은 옮기지 않음, 보통 걸음은 그대로, 그만둔 뒤 1.5초 유예
+{const w=world();w.run(0.3);w.g('room.id="last303"');w.run(0.45);const i=w.api.inspect();ok(i.stats.cuts===0&&i.stats.swapped===1&&w.g('player.x')===9,'같은 방 객체의 id 바뀜: 옮기지 않음');}
+{const w=world();w.run(0.3);w.g('player.y=-20');w.run(0.45);const i=w.api.inspect();ok(i.stats.cuts===0&&i.stats.swapped===1&&w.g('player.y')===-20,'닫는 사이 순간이동: 옮기지 않음');}
+{const w=world();w.run(0.3);w.g('player.x+=2');w.run(0.45);ok(w.api.inspect().stats.cuts===1&&w.api.inspect().stats.swapped===0,'닫는 사이 보통 걸음: 그대로 전환');}
+{const o={};const w=world(o);w.run(0.3);o.narr=true;w.run(0.45);o.narr=false;const a=w.api.inspect();ok(a.stats.aborted===1&&a.stats.cuts===0,'유예: 그만둠 1번');
+ w.run(1.2);ok(w.api.inspect().stats.cuts===0&&w.api.inspect().cutting===false&&w.api.inspect().why==='cooldown','그만둔 뒤 1.5초 안에는 다시 닫지 않음(이중 깜빡임 없음)');
+ w.run(1.2);ok(w.api.inspect().stats.cuts===1,'유예가 지나면 다시 전환');}
 console.log(`R1490 cinema travel cut CPU check: ${n} checks PASS`);
