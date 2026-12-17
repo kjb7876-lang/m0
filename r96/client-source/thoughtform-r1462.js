@@ -15,7 +15,7 @@
 //  끄기: localStorage['storyworld.r1462.thoughtform']='{"on":false}'. 점검: window.__STORYWORLD_THOUGHTFORM_R1462__.inspect()
 (()=>{'use strict';
 if(window.__STORYWORLD_THOUGHTFORM_R1462__)return;
-const REV='R1462-thoughtform-12',KEY='storyworld.r1462.thoughtform';
+const REV='R1462-thoughtform-13',KEY='storyworld.r1462.thoughtform';
 let prefs={on:true};try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s.on==='boolean')prefs.on=s.on;}catch(_){}
 const stats={rooms:0,spawned:0,casts:0,hits:0,fxDrawn:0,errors:0};let lastError=null,lastDraw=null;
 const fail=e=>{stats.errors++;lastError=String(e?.message||e).slice(0,200);};
@@ -159,7 +159,7 @@ function template(r,s){let M=TPL.get(r);if(!M){M=new Map();TPL.set(r,M);}const b
 // 원래 중간보스가 쓰러졌거나(체력 0) 목록에서 빠졌고, 사념체가 아직 없고, 쓰러뜨린 적 없고, 지역이 끝나지 않았으면 붙인다
 // 구역의 첫 사념체는 예전 쓰러짐 키(층:구역) 그대로, 뒤 사념체는 층:구역:SN
 const dkey=(s,id)=>layerNow()+':'+id+((BY_ZONE.get(id)||[])[0]===s?'':':'+s.sn);
-function ensureSpawn(r){const id=String(r&&r.id||''),L=BY_ZONE.get(id);if(!prefs.on||!L||!Array.isArray(r.enemies)||r.samongR103||r.survivalR600)return null;/* 사몽 방 id 는 에피소드 host(ep1a10·u202 등 이야기 지역)·무한생존 방도 지역 id 를 빌림 → 이야기 사념체가 새지 않게(R1462i) */
+function ensureSpawn(r){const id=String(r&&r.id||''),L=BY_ZONE.get(id);if(!prefs.on||!L||!Array.isArray(r.enemies)||r.samongR103||r.survivalR600||r.towerR1431)return null;/* R1462t: 무한의 탑 층(R1431)도 이야기 지역 id 를 빌림(survivalR600 없음) → 빼기 *//* 사몽 방 id 는 에피소드 host(ep1a10·u202 등 이야기 지역)·무한생존 방도 지역 id 를 빌림 → 이야기 사념체가 새지 않게(R1462i) */
  for(const s of L){const c=s.pre?spawnPre(r,id,s):spawnAfter(r,id,s);if(c)return c;}return null;}
 function spawnAfter(r,id,s){const dk=dkey(s,id);const {b,t}=template(r,s);
  if(b&&b.hp>0){if(defeated[dk]){delete defeated[dk];saveDef();}return null;}/* 새 도전(원래 중간보스가 살아 있음) */
