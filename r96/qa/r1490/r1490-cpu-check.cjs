@@ -9,7 +9,7 @@ let n=0;const ok=(c,m)=>{assert(c,m);n++;};
 ok(T===C,'runtime-text 사본 같음');
 const html=fs.readFileSync(path.join(R,'runtime-text','index.html'),'utf8');
 ok(html.includes('<script src="./cinema-travel-cut-r1490.js"></script>'),'index.html 에 실림');
-ok(html.split('cinema-travel-cut-r1490.js').length===2&&html.indexOf('<script src="./boss-life-r1484.js"></script>\n<script src="./cinema-travel-cut-r1490.js"></script>')>0,'한 번, boss-life(R1484) 바로 뒤(R1008→R1016 줄은 건드리지 않음)');
+{const i=html.indexOf('<script src="./cinema-travel-cut-r1490.js"></script>');ok(html.split('cinema-travel-cut-r1490.js').length===2&&i>html.indexOf('<script src="./boss-life-r1484.js"></script>')&&i<html.indexOf('<script src="./finale-fx-r1002.js"></script>'),'한 번, boss-life(R1484) 뒤·finale-fx(R1002) 앞(R1008→R1016 줄은 건드리지 않음)');}
 new vm.Script(C);n++;
 // 바꾸지 않는 것: 서사·곁일·관문 판정 함수를 감싸거나 바꾸지 않는다
 for(const s of ['enterNarrative','interact=','killEnemy=','tick=function','advanceScene','readScenes','progress.'])ok(!C.includes(s),'건드리지 않음: '+s);
