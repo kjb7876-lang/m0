@@ -36,7 +36,7 @@ const isTrialBoss=k=>/balrog/i.test(String(k||''));
 function trialFloor(list){if(!Array.isArray(list))return 0;const i=list.findIndex(x=>x&&isTrialBoss(x.key));return i>=0?i+1:0;}
 // 바로 가기 단추: 시험 주소(?tower3d87=1)일 때, 발록 아닌 층에서만(저사양·GPU 이유면 가도 못 켜니 없음)
 // R1487e: 장면 재사용은 같은 렌더러·방·영웅일 때만(영웅을 바꾼 뒤 예전 영웅 모델이 남던 문제)
-const sceneReuse=(a,b)=>!!(a&&b&&a.r===b.r&&a.room===b.room&&a.hero===b.hero);
+const sceneReuse=(a,b)=>!!(a&&b&&a.r===b.r&&a.room===b.room&&a.hero===b.hero&&a.boss===b.boss);
 // 바닥 높이: 위에서 아래로 쏜 광선이 맞은 면(가까운 순) 중 위를 향하고(ny>.7) 발 닿는 높이(-.05~1.5 m)인 첫 면. 없으면 0.
 const GROUND_MAX=1.5;
 function groundPick(hits){if(!Array.isArray(hits))return 0;for(const h of hits){if(!h||!Number.isFinite(h.y)||!(h.ny>.7))continue;if(h.y>GROUND_MAX)continue;if(h.y<-.05)return 0;return Math.round(h.y*1000)/1000;}return 0;}
@@ -49,10 +49,22 @@ const keyAction=code=>Object.prototype.hasOwnProperty.call(KEYMAP,code)?KEYMAP[c
 const evCode=ev=>{const c=String(ev&&ev.code||'');if(c&&c!=='Unidentified')return c;return KEY_BY_CHAR[String(ev&&ev.key||'').toLowerCase()]||'';};
 const canJump=(c,o,n)=>!!(c&&c.test&&o&&o.reason==='boss'&&n>0);
 const trialHint=n=>n>0?'완전 3D 시험판은 '+n+'층 발록 방에서 켜집니다(그 층에서 고르기 창·「완전 3D로」 단추)':'';
-function offer({enabled,towerActive,phase,bossKey,lowTier,glLost}={}){
+// R1492(사용자 12-17 14:37Z "무한의탑 모든보스 쿼터뷰&완3D로 차근차근"): 보스를 묶음(10층씩)으로 켠다. 묶음 밖 층은 쿼터뷰.
+const BATCHES=fz([fz(['r1410:violetAngel','r1410:firstComradeShade','r1410:twB08','r1410:blackPillar','r1338:balrog','r1410:twB11','r1382:lucifer','r1410:gate72','r1330:slothSentinel','r1330:crackedEcho'])]);
+const BATCH_SET=new Set(BATCHES.flat());
+const inBatch=k=>BATCH_SET.has(String(k||''));
+// 보스 GLB: 몹/보스 3D 오버레이가 내보내는 kinds 표(키 'rNNNN:종류' → window.__STORYWORLD_MOB3D_RNNNN__ 또는 __STORYWORLD_BOSS3D_RNNNN__). 발록은 v4 고정.
+function bossGlbOf(key,W){const m=/^(r\d+[a-z]?):([A-Za-z0-9_]+)$/.exec(String(key||''));if(!m)return null;if(m[1]==='r1338'&&m[2]==='balrog')return BOSS_GLB;
+ for(const pre of ['__STORYWORLD_MOB3D_','__STORYWORLD_BOSS3D_']){const A=W&&W[pre+m[1].toUpperCase()+'__'];const g=A&&A.kinds&&A.kinds[m[2]];if(typeof g==='string'&&/\.glb(\?|$)/.test(g))return g;}return null;}
+// 동작 이름 짝짓기(보스마다 이름이 조금씩 다름): 없으면 비슷한 동작으로 대신
+function clipMap(names){const L=Array.isArray(names)?names.filter(n=>typeof n==='string'):[];const f=re=>L.find(n=>re.test(n));const m={};
+ const idle=f(/^idle$/i),walk=f(/^(walk|move|float)$/i),atk=f(/^attack$/i)||f(/^attack/i),a2=f(/^attack[ _]?(2|special)$/i)||f(/^special/i),cast=f(/^(cast|skill)$/i)||f(/^special/i)||f(/^attack[ _]?special$/i),hit=f(/^hit$/i),death=f(/^(death|die)$/i);
+ if(idle)m.idle=idle;if(walk||idle)m.walk=walk||idle;if(atk)m.attack=atk;if(a2||atk)m.attack2=a2||atk;if(cast||atk)m.cast=cast||atk;if(hit)m.hit=hit;if(death)m.death=death;return m;}
+const bossHeight=spec=>spec&&spec.mid?2.6:SIZE.boss;
+function offer({enabled,towerActive,phase,bossKey,lowTier,glLost,hasGlb}={}){
  if(!enabled||!towerActive||phase!=='fight')return {show:false,full3d:false,reason:null};
- const reason=!isTrialBoss(bossKey)?'boss':lowTier?'tier':glLost?'gpu':null;return {show:true,full3d:reason===null,reason};}
-const REASON=fz({boss:'시험판은 발록 층(5층)만 완전 3D 입니다',tier:'저사양 그래픽 단계라 쿼터뷰로만 그립니다 · 설정의 그래픽 단계를 \'높음\' 이상으로 바꾸면 완전 3D 를 고를 수 있습니다',gpu:'GPU 연결이 불안정해 쿼터뷰로만 그립니다'});
+ const reason=!inBatch(bossKey)||hasGlb===false?'boss':lowTier?'tier':glLost?'gpu':null;return {show:true,full3d:reason===null,reason};}
+const REASON=fz({boss:'이 층 보스는 완전 3D 를 차례로 준비하는 중입니다 · 지금은 1~10층 보스만 완전 3D 입니다',tier:'저사양 그래픽 단계라 쿼터뷰로만 그립니다 · 설정의 그래픽 단계를 \'높음\' 이상으로 바꾸면 완전 3D 를 고를 수 있습니다',gpu:'GPU 연결이 불안정해 쿼터뷰로만 그립니다'});
 const PITCH=fz({min:-40*D2R,max:25*D2R});
 const clampPitch=p=>fin(p)?clamp(p,PITCH.min,PITCH.max):0;
 // yaw 0 = 북(−Z)을 봄, yaw 가 늘면 왼쪽(서)으로 돈다. pitch 음수 = 내려다봄
@@ -138,7 +150,7 @@ function arenaBoxes(TW,layout){let out=[];
  return out.map(b=>({name:String(b.name||''),min:[b.min[0],b.min[1]],max:[b.max[0],b.max[1]],h:fin(b.h)?b.h:6,seal:!!b.seal}));}
 
 const pure=fz({KEYS,settings,isTrialBoss,offer,REASON,PITCH,clampPitch,forward,rightOf,orbit,facingYaw,wrapAng,ROOM,segBox,camCollide,moveDir,pushOut,slide,inArc,bossPick,ENRAGE,enraged,HIT_CAP,capHit,BOSS_DMG,HERO_DMG,BOSS_PAT,
- trialFloor,canJump,trialHint,sceneReuse,keyAction,KEYMAP,groundPick,easeGround,closeLift,heroAlpha,dressKeep,HIT_FX,FLARE_URL,FLASH,flashAlpha,toEngine,fromEngine,hpSync,BOSS_DPS,dpsTake,FX_MAX,fxAlpha,nearFade,HEROES3D,heroKind,heroGlb,BOSS_GLB,ROOM_GLB,LAYOUT_URL,SIZE,arenaBoxes});
+ trialFloor,canJump,trialHint,sceneReuse,clipMap,bossGlbOf,BATCHES,inBatch,bossHeight,keyAction,KEYMAP,groundPick,easeGround,closeLift,heroAlpha,dressKeep,HIT_FX,FLARE_URL,FLASH,flashAlpha,toEngine,fromEngine,hpSync,BOSS_DPS,dpsTake,FX_MAX,fxAlpha,nearFade,HEROES3D,heroKind,heroGlb,BOSS_GLB,ROOM_GLB,LAYOUT_URL,SIZE,arenaBoxes});
 // ───────── 실행 ─────────
 const doc=typeof document!=='undefined'?document:null;
 const LS={get:k=>G(()=>window.localStorage.getItem(k),null),set:(k,v)=>{try{window.localStorage.setItem(k,v);}catch(_){}}};
@@ -148,7 +160,8 @@ const TWR=()=>window.__STORYWORLD_TOWER_R1431__||null;
 const host=()=>{const r=G(()=>window.__STORYWORLD_PHASE1__.controller.state.three,null);return r&&r.renderer&&r.T&&r.renderer.domElement?r:null;};
 const clock=()=>(typeof performance!=='undefined'&&performance.now?performance.now():Date.now())/1000;
 const isTouch=()=>G(()=>(navigator.maxTouchPoints||0)>0&&matchMedia('(pointer: coarse)').matches,false);
-const engineBoss=()=>G(()=>room.enemies.find(e=>e&&e.boss&&e.hp>0),null);
+// 탑 보스 = 탑이 만든 적(id 'r1431:…'). 같은 방에 다른 오버레이가 넣은 중간보스(사념체·소환 몹)가 있어도 탑 보스를 집는다(R1492).
+const engineBoss=()=>G(()=>{const L=room.enemies.filter(e=>e&&(e.boss||e.midboss)&&e.hp>0);return L.find(e=>/^r1431:/.test(String(e.id||'')))||L.find(e=>e.boss)||L[0]||null;},null);
 const centre=()=>G(()=>room.exploration.towerR1431.centre,null);
 const heroDef=id=>G(()=>HEROES[id],null);
 const R={phase:'off',active:false,pauseEngine:false,paused:false,card:null,cardOffer:null,run:false,seenRoom:null,cacheRoom:null,r:null,T:null,scene:null,cam:null,boxes:null,loading:null,
@@ -275,7 +288,7 @@ function heroFxUrls(id){const n=HEROES3D.includes(id)&&!['ego','persona','seoha'
 function fitHeight(T,obj,h){obj.updateMatrixWorld(true);const b=new T.Box3().setFromObject(obj),sz=b.getSize(new T.Vector3());const k=sz.y>1e-6?h/sz.y:1;obj.scale.multiplyScalar(k);obj.updateMatrixWorld(true);const b2=new T.Box3().setFromObject(obj),c=b2.getCenter(new T.Vector3());obj.position.x-=c.x;obj.position.z-=c.z;obj.position.y-=b2.min.y;return k;}
 function actor(T,gltf,h,names){const wrap=new T.Group(),inner=gltf.scene;wrap.add(inner);fitHeight(T,inner,h);inner.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.userData.r1487=true;}});
  const mixer=new T.AnimationMixer(inner),acts={};for(const c of gltf.animations||[]){acts[c.name]=mixer.clipAction(c);}
- const pick=re=>Object.keys(acts).find(k=>re.test(k));const map={};for(const [k,re] of Object.entries(names)){const n=pick(re);if(n)map[k]=acts[n];}return {obj:wrap,inner,mixer,acts:map,cur:null};}
+ const pick=re=>Object.keys(acts).find(k=>re.test(k));const map={};for(const [k,re] of Object.entries(names)){const n=typeof re==='string'?(acts[re]?re:null):pick(re);if(n)map[k]=acts[n];}return {obj:wrap,inner,mixer,acts:map,cur:null};}
 function play(a,name,opt={}){if(!a||!a.acts[name])return 0;const act=a.acts[name];if(a.cur===act&&!opt.restart)return act.getClip().duration;
  act.reset();act.setLoop(opt.once?a.T.LoopOnce:a.T.LoopRepeat,Infinity);act.clampWhenFinished=!!opt.once;act.timeScale=opt.speed||1;act.enabled=true;act.setEffectiveWeight(1);
  if(a.cur&&a.cur!==act)act.crossFadeFrom(a.cur,opt.fade==null?.15:opt.fade,false);act.play();a.cur=act;return act.getClip().duration/(opt.speed||1);}
@@ -289,12 +302,12 @@ function buildLights(T,scene){const hemi=new T.HemisphereLight(0x9aa0b8,0x261c16
  const rim=new T.DirectionalLight(0xff5a2a,1.1);rim.position.set(0,7,-14);rim.target.position.set(0,1.5,2);scene.add(rim);scene.add(rim.target);}
 function tempRoom(T,scene){const TW=G(()=>TWR().pure,null),mods=G(()=>TW.modules({low:[],room:'R1'}),[])||[];const mat=new T.MeshStandardMaterial({color:0x3a3b46,roughness:.9}),fl=new T.MeshStandardMaterial({color:0x2c2a30,roughness:.95});
  for(const m of mods){if(!m||m.type==='leaf'||m.type==='stair')continue;const h=fin(m.drawH)?m.drawH:m.h;const g=m.shape==='cyl'?new T.CylinderGeometry(m.r||m.w/2,m.r||m.w/2,h,24):new T.BoxGeometry(m.w,h,m.d);const me=new T.Mesh(g,m.type==='floor'||m.type==='dais'?fl:mat);me.position.set(m.x,(m.y||0)+h/2,m.z);scene.add(me);}}
-async function ensureScene(r){const want={r,room:G(()=>room,null),hero:G(()=>player.hero,'hwando')};if(R.scene&&sceneReuse({r:R.r,room:R.cacheRoom,hero:R.heroId},want))return true;disposeScene();const T=r.T;R.r=r;R.T=T;R.cacheRoom=want.room;stats.loads++;
+async function ensureScene(r){const want={r,room:G(()=>room,null),hero:G(()=>player.hero,'hwando'),boss:G(()=>TWR().state().bossKey,null)};if(R.scene&&sceneReuse({r:R.r,room:R.cacheRoom,hero:R.heroId,boss:R.bossKey},want))return true;disposeScene();const T=r.T;R.r=r;R.T=T;R.cacheRoom=want.room;stats.loads++;
  const scene=new T.Scene();scene.background=new T.Color(0x07080c);scene.fog=new T.Fog(0x07080c,20,46);buildLights(T,scene);
  const cam=new T.PerspectiveCamera(70,1,.08,90);R.scene=scene;R.cam=cam;
- const id=want.hero;R.heroId=id;const TW=G(()=>TWR().pure,null);
+ const id=want.hero;R.heroId=id;R.bossKey=want.boss;R.spec=bossSpec(want.boss);const TW=G(()=>TWR().pure,null);
  const pLayout=fetch(LAYOUT_URL,{credentials:'same-origin'}).then(q=>q.ok?q.json():null).catch(()=>null);
- const pRoom=glb(ROOM_GLB).catch(e=>{fail(e);return null;}),pHero=glb(heroGlb(id)).catch(e=>{fail(e);if(id==='hwando')return null;R.heroFallback=id;G(()=>toast('영웅 모델을 읽지 못해 이번 판만 환도 모델로 대신합니다(다시 들어가면 다시 읽음)'));return glb(heroGlb('hwando')).catch(()=>null);}),pBoss=glb(BOSS_GLB);
+ const pRoom=glb(ROOM_GLB).catch(e=>{fail(e);return null;}),pHero=glb(heroGlb(id)).catch(e=>{fail(e);if(id==='hwando')return null;R.heroFallback=id;G(()=>toast('영웅 모델을 읽지 못해 이번 판만 환도 모델로 대신합니다(다시 들어가면 다시 읽음)'));return glb(heroGlb('hwando')).catch(()=>null);}),pBoss=glb(R.spec.glb||BOSS_GLB);
  const fxu=heroFxUrls(id),pTex=Promise.all([...SFX_KEYS.map(k=>texture(T,TW.SFX_URL(k)).then(t=>[k,t]).catch(()=>[k,null])),...Object.entries(fxu).map(([k,u])=>texture(T,u).then(t=>[k,t]).catch(()=>[k,null]))]);
  loadStep('방·영웅·보스 모델을 읽는 중입니다',.15);let done=0;const tick=pr=>pr.then(v=>{done++;loadStep('모델·이펙트 읽는 중 '+done+'/5',.15+done*.13);return v;});
  const [layout,roomG,heroG,bossG,texs]=await Promise.all([pLayout,pRoom,pHero,pBoss,pTex].map(tick));loadStep('방 꾸밈·충돌 맞추는 중',.8);
@@ -306,7 +319,7 @@ async function ensureScene(r){const want={r,room:G(()=>room,null),hero:G(()=>pla
  if(R.scene!==scene)return false;
  if(!heroG)throw Error('영웅 모델을 읽지 못함');
  const hero=actor(T,heroG,SIZE.hero,{idle:/^idle$/i,walk:/^walk/i,attack:/^attack/i});hero.T=T;scene.add(hero.obj);
- const boss=actor(T,bossG,SIZE.boss,{idle:/^idle$/,walk:/^walk$/,attack:/^attack$/,attack2:/^attack2$/,cast:/^cast$/,hit:/^hit$/,death:/^death$/});boss.T=T;scene.add(boss.obj);
+ const boss=actor(T,bossG,bossHeight(R.spec),clipMap((bossG.animations||[]).map(c=>c.name)));boss.T=T;scene.add(boss.obj);
  // 보스 그림자 대신 발밑 어둠(코드 원판 — 접촉 그림자 대용, 바닥 위 아주 옅게)
  for(const [k,t] of texs){if(!t)continue;const def=TW.SFX_DEF[k]||null;R.tex.set(k,{tex:t,def});}
  R.hero3d=hero;R.boss3d=boss;R.fxGeo=new T.PlaneGeometry(1,1);
@@ -319,7 +332,7 @@ function loadStep(t,k){try{const a=q('.r87-loadstep'),b=q('.r87-loadbar i');if(a
 function disposeTree(o){if(!o)return;o.traverse(n=>{if(n.geometry)n.geometry.dispose();if(n.userData&&n.userData.r87Shared)return;const ms=n.material?(Array.isArray(n.material)?n.material:[n.material]):[];for(const m of ms){for(const k of Object.keys(m)){const v=m[k];if(v&&v.isTexture)v.dispose();}m.dispose();}});}
 function disposeScene(){if(!R.scene)return;try{for(const f of R.fx)releaseFx(f,true);R.fx=[];R.shots=[];R.meteors=[];for(const a of [R.hero3d,R.boss3d])if(a)try{a.mixer.stopAllAction();a.mixer.uncacheRoot(a.inner);}catch(_){}
   disposeTree(R.scene);for(const v of R.tex.values())if(v.tex)v.tex.dispose();R.tex.clear();if(R.fxGeo)R.fxGeo.dispose();}catch(e){fail(e);}
- R.scene=null;R.ground=null;R.cam=null;R.hero3d=null;R.boss3d=null;R.fxGeo=null;R.cacheRoom=null;stats.disposed++;}
+ R.scene=null;R.bossKey=null;R.ground=null;R.cam=null;R.hero3d=null;R.boss3d=null;R.fxGeo=null;R.cacheRoom=null;stats.disposed++;}
 
 // ── 이펙트 판(프레임 시트·한 장 그림) ──
 const FX_CAP=60;
@@ -367,7 +380,7 @@ function syncToEngine(won){const c=centre(),e=engineBoss();if(!c||!R.H||!R.B)ret
 
 // ── 들어가기·나오기 ──
 async function enter3d(){if(R.active||R.phase==='loading')return false;const T0=TWR();if(!T0||!doc)return false;const st=T0.state(),r=host();
- const o=offer({enabled:conf().enabled,towerActive:st.active&&G(()=>T0.here(),false),phase:st.phase,bossKey:st.bossKey,lowTier:st.mode!=='3d',glLost:!r||G(()=>r.renderer.getContext().isContextLost(),true)});
+ const o=offer({enabled:conf().enabled,towerActive:st.active&&G(()=>T0.here(),false),phase:st.phase,bossKey:st.bossKey,hasGlb:!!bossGlbOf(st.bossKey,window),lowTier:st.mode!=='3d',glLost:!r||G(()=>r.renderer.getContext().isContextLost(),true)});
  if(!o.full3d){try{toast(REASON[o.reason]||'완전 3D 를 쓸 수 없습니다',2.6);}catch(_){}return false;}
  if(!engineBoss()||!centre())return false;
  R.phase='loading';R.pauseEngine=true;hookEngine();holdEngine();const h=ensureHud();if(h){h.style.display='block';setPanels('load');}
@@ -375,10 +388,10 @@ async function enter3d(){if(R.active||R.phase==='loading')return false;const T0=
  const st2=TWR().state();if(!ok||R.phase!=='loading'||!st2.active||st2.phase!=='fight'||host()!==r||!engineBoss()){
   stats.loadFails+=ok?0:1;if(R.phase==='loading'){R.phase='off';R.pauseEngine=false;holdEngine();if(h)h.style.display='none';}if(!ok)try{toast('완전 3D 를 불러오지 못해 쿼터뷰로 계속합니다',3);}catch(_){}return false;}
  syncFromEngine();R.fx.length&&R.fx.splice(0).forEach(f=>releaseFx(f,true));R.shots=[];R.meteors=[];R.dps=[];R.t=0;R.last=clock();R.hitstop=0;R.shake=0;R.paused=false;R.input.keys.clear();R.input.atk=false;R.endAt=0;
- hideEngineUI(r);setPanels(null);const tc=q('.r87-touch'),tm=isTouch();if(tc)tc.style.display=tm?'block':'none';R.hud.classList.toggle('r87-tm',tm);{const hi=q('.r87-hint');if(hi)hi.innerHTML=tm?'왼쪽 아래를 끌어 이동 · 오른쪽 화면을 끌어 시점 · 메뉴에서 쿼터뷰<br>무한의 탑 완전 3D 시험판':'방향키 이동 · A 공격 · S 블링크 · Q 고유기 · V 시점 · Esc 메뉴(쿼터뷰와 같은 키)<br>화면 클릭 → 마우스로 시점<br>무한의 탑 완전 3D 시험판';}q('.r87-hero .nm').textContent=(G(()=>heroDef(R.heroId).name,'영웅'))+' · 완전 3D';
+ hideEngineUI(r);setPanels(null);const tc=q('.r87-touch'),tm=isTouch();if(tc)tc.style.display=tm?'block':'none';R.hud.classList.toggle('r87-tm',tm);{const hi=q('.r87-hint');if(hi)hi.innerHTML=tm?'왼쪽 아래를 끌어 이동 · 오른쪽 화면을 끌어 시점 · 메뉴에서 쿼터뷰<br>무한의 탑 완전 3D 시험판':'방향키 이동 · A 공격 · S 블링크 · Q 고유기 · V 시점 · Esc 메뉴(쿼터뷰와 같은 키)<br>화면 클릭 → 마우스로 시점<br>무한의 탑 완전 3D 시험판';}{const bn=q('.r87-boss .nm');if(bn)bn.textContent=bossName();}q('.r87-hero .nm').textContent=(G(()=>heroDef(R.heroId).name,'영웅'))+' · 완전 3D';
  R.active=true;R.phase='fight';stats.enters++;stats.switches++;if(R.btn)R.btn.style.display='none';
  R.r.renderer.domElement.addEventListener('webglcontextlost',onLost,false);
- placeActors();if(R.B.st==='intro'){R.B.t=1.1;play(R.boss3d,'cast',{once:true});hudMsg('발록 · 지옥의 문지기',1.6);}else play(R.boss3d,'idle');play(R.hero3d,'idle');return true;}
+ placeActors();if(R.B.st==='intro'){R.B.t=1.1;play(R.boss3d,'cast',{once:true});hudMsg(bossName(),1.6);}else play(R.boss3d,'idle');play(R.hero3d,'idle');return true;}
 function setPanels(which){for(const k of ['pause','load']){const p=q('.r87-'+k);if(p)p.style.display=which===k?'block':'none';}}
 function onLost(){if(!R.active)return;stats.glLost++;leave3d('abort','gpu');try{toast('GPU 연결이 끊겨 쿼터뷰로 돌아갑니다',3);}catch(_){}}
 function leave3d(why,reason){if(!R.active&&R.phase!=='loading')return false;const was=R.active;R.leaving=true;
@@ -417,6 +430,8 @@ function groundAt(x,z){const g=R.ground;if(!g||!g.ray||!g.targets.length||!fin(x
  const T=g.T,qx=Math.round(x*4)/4,qz=Math.round(z*4)/4;g.ray.set(new T.Vector3(qx,GROUND_MAX+1.2,qz),new T.Vector3(0,-1,0));
  const n=new T.Vector3(),hits=g.ray.intersectObjects(g.targets,false).map(h=>{let ny=0;if(h.face){n.copy(h.face.normal).transformDirection(h.object.matrixWorld);ny=n.y;}return {y:h.point.y,ny};});
  v=groundPick(hits);if(g.cache.size>6000)g.cache.clear();g.cache.set(k,v);return v;}
+function bossSpec(key){const e=G(()=>TWR().roster().find(x=>x&&x.key===key),null);return {key,name:G(()=>e.name,null)||G(()=>engineBoss().name,null)||'탑 보스',mid:!!(e&&e.mid),glb:bossGlbOf(key,window)};}
+const bossName=()=>R.spec&&R.spec.name||'탑 보스';const shortName=()=>bossName().split(' · ')[0];
 function placeActors(){const H=R.H,B=R.B,h=R.hero3d,b=R.boss3d;if(!H||!h||!b)return;
  H.gy=easeGround(H.gy,groundAt(H.x,H.z),R.dtLast||1/60);h.obj.position.set(H.x,H.gy,H.z);h.obj.rotation.set(H.dead?-Math.PI/2*Math.min(1,H.deadT*2):0,H.yaw+Math.PI,0);
  B.gy=easeGround(B.gy,groundAt(B.x,B.z),R.dtLast||1/60);b.obj.position.set(B.x,B.gy,B.z);b.obj.rotation.y=B.yaw+Math.PI;const s=B.scale;b.obj.scale.set(s,s,s);}
@@ -438,7 +453,7 @@ function step(dt){R.t+=dt;if(R.hitstop>0){R.hitstop-=dt;dt*=.08;}R.shake=Math.ma
  if(R.msgUntil&&R.t>R.msgUntil){R.msgUntil=0;const m=q('.r87-msg');if(m)m.style.opacity='0';}
  heroStep(dt);bossStep(dt);shotsStep(dt);meteorStep(dt);
  R.hero3d.mixer.update(dt);R.boss3d.mixer.update(dt);
- if(B.dead){B.deadT+=dt;if(B.deadT>1.4&&!B.pillar){B.pillar=true;spawnFx('E10',{use:'air',x:0,y:2.1,z:0,size:4.2});}if(B.deadT>3.2&&R.phase==='won'){stats.wins++;leave3d('won');try{toast('무한의 탑 · 발록 처치 — 봉인문이 열렸습니다',3);}catch(_){}}}
+ if(B.dead){B.deadT+=dt;if(B.deadT>1.4&&!B.pillar){B.pillar=true;spawnFx('E10',{use:'air',x:0,y:2.1,z:0,size:4.2});}if(B.deadT>3.2&&R.phase==='won'){stats.wins++;leave3d('won');try{toast('무한의 탑 · '+shortName()+' 처치 — 봉인문이 열렸습니다',3);}catch(_){}}}
  if(H.dead){H.deadT+=dt;if(H.deadT>1.6&&R.phase==='lost')lose();}}
 function heroStep(dt){const H=R.H,B=R.B,I=R.input,L=R.look;if(H.dead)return;for(const k of ['atk','skill','dodge'])H.cd[k]=Math.max(0,H.cd[k]-dt);H.iframe=Math.max(0,H.iframe-dt);
  const K=I.keys,dir=I.joy?moveDir({jx:I.joy.x,jy:I.joy.y},L.yaw):moveDir({f:K.has('up'),b:K.has('down'),l:K.has('left'),r:K.has('right')},L.yaw);
@@ -475,8 +490,8 @@ function hurtBoss(frac,stop){const B=R.B;if(B.dead)return;frac=dpsTake(R.dps||(R
   spawnFx(HIT_FX.flash,{use:'air',add:true,flash:true,x:hx,y:1.5*B.scale,z:hz,size:big?2.9:2.1,dur:FLASH.dur,grow:.35,roll:rnd()*Math.PI*2});
   spawnFx('ha',{use:'air',role:'hit',x:hx,y:1.6*B.scale,z:hz,size:big?2:1.4,dur:.22,grow:.4,roll:rnd()*Math.PI});}
  if(frac>=HERO_DMG.skill&&B.st==='chase'&&!B.flinch){B.flinch=.35;play(R.boss3d,'hit',{once:true,restart:true});}
- if(!B.enr&&enraged(B.hp,false)){B.enr=true;B.scale=ENRAGE.size;spawnFx('E11',{use:'ground',x:B.x,z:B.z,follow:B});hudMsg('발록 광폭화',1.6);R.shake=.18;}
- if(B.hp<=0){B.dead=true;B.st='dead';R.phase='won';play(R.boss3d,'death',{once:true,restart:true,fade:.1});spawnFx('E08',{use:'air',x:B.x,y:1.6,z:B.z,size:3.4*B.scale});for(const s of R.shots)if(!s.hero)s.life=0;for(const m of R.meteors)m.gone=true;hudMsg('발록 처치',2.4);}}
+ if(!B.enr&&enraged(B.hp,false)){B.enr=true;B.scale=ENRAGE.size;spawnFx('E11',{use:'ground',x:B.x,z:B.z,follow:B});hudMsg(shortName()+' 광폭화',1.6);R.shake=.18;}
+ if(B.hp<=0){B.dead=true;B.st='dead';R.phase='won';play(R.boss3d,'death',{once:true,restart:true,fade:.1});spawnFx('E08',{use:'air',x:B.x,y:1.6,z:B.z,size:3.4*B.scale});for(const s of R.shots)if(!s.hero)s.life=0;for(const m of R.meteors)m.gone=true;hudMsg(shortName()+' 처치',2.4);}}
 function hurtHero(frac){const H=R.H;if(H.dead||H.iframe>0||R.phase!=='fight')return false;const mul=R.B.enr?ENRAGE.mul:1,max=H.max||1;const d=capHit(frac*mul*max,max)/max;H.hp=Math.max(0,H.hp-d);H.iframe=.5;stats.bossHits++;R.shake=Math.max(R.shake,.16);
  const fl=q('.r87-flash');if(fl){fl.style.boxShadow='inset 0 0 120px rgba(170,20,20,.55)';setTimeout(()=>{try{fl.style.boxShadow='inset 0 0 120px rgba(170,20,20,0)';}catch(_){}},180);}
  if(H.hp<=0){H.dead=true;H.deadT=0;R.phase='lost';hudMsg('쓰러졌습니다',2);}return true;}
@@ -560,7 +575,7 @@ function watch(){const T0=TWR();if(!T0)return;const st=G(()=>T0.state(),null);if
  if(R.active){const r=host();if(!here||st.phase!=='fight'&&R.phase==='fight'||r!==R.r){leave3d('abort',r!==R.r?'gpu':'gone');if(r!==R.r)disposeScene();}}
  if(!st.active){if(R.run){R.run=false;R.firstFight=true;R.hinted=false;}if(R.card)closeCard();if(R.scene&&!R.active&&R.phase!=='loading')disposeScene();if(R.btn)R.btn.style.display='none';return;}
  if(R.scene&&!R.active&&R.phase!=='loading'&&R.cacheRoom&&rm!==R.cacheRoom)disposeScene();
- const c=conf();const o=offer({enabled:c.enabled,towerActive:here,phase:st.phase,bossKey:st.bossKey,lowTier:st.mode!=='3d',glLost:!host()});
+ const c=conf();const o=offer({enabled:c.enabled,towerActive:here,phase:st.phase,bossKey:st.bossKey,hasGlb:!!bossGlbOf(st.bossKey,window),lowTier:st.mode!=='3d',glLost:!host()});
  if(here&&st.phase==='fight'&&rm&&rm!==R.seenRoom&&!G(()=>loading,false)&&!G(()=>storyScene,null)){R.seenRoom=rm;R.firstFight=true;const first=!R.run;R.run=true;
   const n=trialFloor(G(()=>T0.roster(),null));R.cardJump=canJump(c,o,n)?n:0;
   if(o.show&&!R.active&&R.phase==='off'){if(c.remembered==='full3d'&&o.full3d)enter3d();else if(R.cardJump||c.remembered==='ask'&&(first||o.full3d))showCard(o,st);

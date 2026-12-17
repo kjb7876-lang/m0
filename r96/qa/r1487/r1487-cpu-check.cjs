@@ -172,4 +172,26 @@ ok(typeof P.keyAction==='function','키 → 동작 표');
  ok(K('Space')===null&&K('KeyW')===null&&K('KeyD')===null&&K('ShiftLeft')===null,'쿼터뷰에서 다른 뜻인 키(Space 반자동·W 기술·D 공명방어)는 완전 3D 에서 다른 일을 하지 않음');}
 ok(!/WASD/.test(src)&&/방향키 이동/.test(src),'안내 글자도 같은 배치(WASD 없음)');
 ok(/function onQuarterKey/.test(src),'쿼터뷰에서도 V 로 완전 3D(단추 보일 때)');
+// R1492(사용자 12-17 14:37Z "무한의탑 모든보스 쿼터뷰&완3D로 차근차근") — 공용 보스 틀·묶음별 켜기
+ok(typeof P.clipMap==='function','동작 이름 공용 짝짓기');
+{const C=P.clipMap;
+ let m=C(['attack','attack2','cast','death','hit','idle','walk']);ok(m.idle==='idle'&&m.walk==='walk'&&m.attack==='attack'&&m.attack2==='attack2'&&m.cast==='cast'&&m.hit==='hit'&&m.death==='death','발록 동작 그대로');
+ m=C(['idle','move','attack','skill','hit','death']);ok(m.walk==='move'&&m.cast==='skill'&&m.attack2==='attack','탑 보스(SW-TOWER02): move→걷기, skill→시전, 둘째 공격 없으면 attack');
+ m=C(['Idle','Walk','Attack','Attack_Special','Cast','Hit','Death']);ok(m.attack2==='Attack_Special'&&m.cast==='Cast'&&m.idle==='Idle','대문자·Attack_Special');
+ m=C(['Attack','Death','Hit','Idle','Special_DevourMaw','Walk']);ok(m.attack2==='Special_DevourMaw'&&m.cast==='Special_DevourMaw','탐식 Special_* → 둘째 공격·시전');
+ m=C(['Idle','Float','Attack','Attack_Special','Cast','Hit','Death']);ok(m.walk==='Float','떠다니는 보스 Float → 걷기');
+ m=C(['Idle','Walk','Attack','Hit','Death']);ok(m.cast==='Attack'&&m.attack2==='Attack','시전·둘째 공격 없으면 기본 공격으로');
+ m=C([]);ok(Object.keys(m).length===0,'빈 목록');}
+ok(typeof P.bossGlbOf==='function'&&P.bossGlbOf('r1338:balrog',{})===P.BOSS_GLB,'발록 GLB 고정');
+ok(P.bossGlbOf('r1410:x',{__STORYWORLD_MOB3D_R1410__:{kinds:{x:'assets/a.glb'}}})==='assets/a.glb','몹 3D 오버레이 kinds 에서 GLB 찾기');
+ok(P.bossGlbOf('r1322c:seoyun',{__STORYWORLD_BOSS3D_R1322C__:{kinds:{seoyun:'assets/s.glb'}}})==='assets/s.glb','보스 3D 오버레이(R1322c) kinds');
+ok(P.bossGlbOf('r1410:none',{__STORYWORLD_MOB3D_R1410__:{kinds:{}}})===null&&P.bossGlbOf('',{})===null&&P.bossGlbOf('bad',{})===null,'못 찾으면 null');
+ok(Array.isArray(P.BATCHES)&&P.BATCHES.length>=1&&P.BATCHES[0].includes('r1410:violetAngel')&&P.BATCHES[0].includes('r1338:balrog'),'첫 묶음(1~10층) 명단');
+ok(P.inBatch('r1410:violetAngel')&&P.inBatch('r1338:balrog')&&!P.inBatch('b09:knight')&&!P.inBatch(null),'묶음 안 보스만 완전 3D');
+{const b2={enabled:true,towerActive:true,phase:'fight',lowTier:false,glLost:false};
+ ok(P.offer({...b2,bossKey:'r1410:violetAngel'}).full3d===true,'1층 보라검천사도 완전 3D 가능');
+ ok(P.offer({...b2,bossKey:'r1410:violetAngel',hasGlb:false}).reason==='boss','GLB 를 못 찾으면 꺼짐');
+ ok(!/발록 층\(5층\)만/.test(P.REASON.boss),'꺼짐 이유 문구가 발록만이라고 하지 않음');}
+ok(P.bossHeight({mid:true})<P.bossHeight({mid:false})&&P.bossHeight({mid:false})===P.SIZE.boss,'중간보스는 보스보다 작게');
+ok(/\/\^r1431:\/\.test\(String\(e\.id/.test(src),'엔진 보스는 탑이 만든 적(id r1431:) 먼저 — 같은 방 사념체·소환 몹을 보스로 집지 않음');
 console.log('R1487 CPU 검사 통과',n);
