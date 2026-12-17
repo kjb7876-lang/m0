@@ -24,6 +24,8 @@ for(const x of floors){
  await qa('freezeBoss',false);let s=await st();ok(x.f+'층 '+x.name+' → 완전 3D',s.active&&s.phase==='fight',{a:s.active,ph:s.phase});if(!s.active){await p.evaluate(()=>window.__STORYWORLD_TOWER_R1431__.exit());await p.waitForTimeout(3000);await skip();continue;}
  const ins=await p.evaluate(A+'.inspect()');const cl=ins.clips.boss;ok(x.f+'층 보스 동작 대기·공격·죽음',['idle','attack','death'].every(k=>cl.includes(k)),cl);
  const nm=await p.evaluate(()=>document.querySelector('#r1487Hud .r87-boss .nm').textContent);ok(x.f+'층 HUD 이름 = 탑 명단 이름',nm===x.name,nm);
+ {await waitT(1.2);const cv=await qa('cover');ok(x.f+'층 첫 화면 보스가 영웅에 덜 가림(가림 ≤35%)·테두리광 켜짐',cv&&cv.cover<=.35&&cv.rim>0,cv&&{cover:cv.cover,area:cv.bossArea,rim:cv.rim});
+  try{await p.screenshot({path:OUT+'s'+String(x.f).padStart(2,'0')+'-'+x.key.split(':')[1]+'.png'});}catch(_){}}
  await qa('heroInvuln',true);await qa('heroAt',0,5);await qa('look',0,-.28);await waitT(5);
  try{await p.screenshot({path:OUT+'f'+String(x.f).padStart(2,'0')+'-'+x.key.split(':')[1]+'.png'});}catch(_){}
  s=await st();ok(x.f+'층 보스가 움직이거나 패턴을 씀',s.boss.st!=='intro',{st:s.boss.st,pat:s.boss.pat});
