@@ -80344,8 +80344,8 @@
     },
     {
       "path": "thoughtform-r1462.js",
-      "bytes": 46131,
-      "sha256": "7cece4c9a3c0bf6ff5f63bd71f62d4984ea77ca02f4cbb7e6fb0bbc10054a314"
+      "bytes": 46249,
+      "sha256": "6c28f403fd453ed1f28993be8adce63916115a88dfebebc8123e5da533bd9c89"
     },
     {
       "path": "thoughtform-tower-r1463.js",
@@ -80674,7 +80674,7 @@
     }
   ],
   "fileCount": 16134,
-  "totalBytes": 2297917466,
+  "totalBytes": 2297917584,
   "webHTMLSha256": "399bc5b73083089951395e8c07dad7e47a207f5bfc16778010253a75533f421b",
   "largest": [
     {
