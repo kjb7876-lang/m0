@@ -21,6 +21,7 @@ jobs:
       matrix:
         hero: ['hwando:ego', 'hwando', 'slayer', 'seoha', 'neon', 'lauren', 'lauren:persona', 'michaela', 'hunter', 'gunner']
         auto: ['1']
+        tap: ['1', '0']
     steps:
       - uses: actions/checkout@v6
         with:
@@ -50,7 +51,8 @@ jobs:
           AUTO: ${{ matrix.auto }}
           ZONES: ep1a08
           SWARM: '1'
-          FIXES: off,on
+          TAP: ${{ matrix.tap }}
+          FIXES: 'on'
           SECS: '24'
           WALL: '300'
         run: |
