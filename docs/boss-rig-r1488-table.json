@@ -1,0 +1,4477 @@
+{
+ "revision": "R1488-boss-rig-table-1",
+ "generatedBy": "boss-rig-r1488.js classify",
+ "note": "무한의 탑 후보 보스(정적 대조, 브라우저 실측 아님). 2D 고정층(u204·u205)과 보류(r1382 slothMan·wrathEar) 제외.",
+ "count": 51,
+ "bosses": [
+  {
+   "key": "r1315:glutton",
+   "name": "",
+   "glb": "assets/r1315/boss-gluttony-demon-3d.glb",
+   "sha256": "94de958c3deeceb6aac9917b768db530dd2cd756a08494d34709dac3fca882ec",
+   "bytes": 1272668,
+   "joints": 15,
+   "archetype": "Floating",
+   "humanoid": {
+    "Hips": "Hips",
+    "Spine": "Spine",
+    "Spine1": "Chest",
+    "Head": "Head",
+    "RightArm": "UpperArm_R",
+    "RightForeArm": "Forearm_R",
+    "RightHand": "Hand_R",
+    "LeftArm": "UpperArm_L",
+    "LeftForeArm": "Forearm_L",
+    "LeftHand": "Hand_L",
+    "Jaw": "Jaw"
+   },
+   "missingHumanoid": [
+    "LeftUpLeg",
+    "LeftLeg",
+    "LeftFoot",
+    "RightUpLeg",
+    "RightLeg",
+    "RightFoot"
+   ],
+   "extensions": [
+    {
+     "bone": "Lantern1_R",
+     "role": "chain",
+     "standard": "X_Lantern_R1"
+    },
+    {
+     "bone": "Lantern2_R",
+     "role": "chain",
+     "standard": "X_Lantern_R2"
+    },
+    {
+     "bone": "Lantern1_L",
+     "role": "chain",
+     "standard": "X_Lantern_L1"
+    },
+    {
+     "bone": "Lantern2_L",
+     "role": "chain",
+     "standard": "X_Lantern_L2"
+    }
+   ],
+   "sockets": [],
+   "clips": [
+    "Attack",
+    "Death",
+    "Hit",
+    "Idle",
+    "Special_DevourMaw",
+    "Walk"
+   ],
+   "missingClips": [],
+   "hasOptional": []
+  },
+  {
+   "key": "r1322:core",
+   "name": "제17단계 중앙이주 코어",
+   "glb": "assets/r1322/boss-u206-core-3d.glb",
+   "sha256": "d128a87720376049aff5dc6719e7ffa136c9a4d51581eb10018cd8ef4854e94b",
+   "bytes": 890396,
+   "joints": 5,
+   "archetype": "Construct+Wings",
+   "humanoid": {},
+   "missingHumanoid": [
+    "Hips",
+    "Spine",
+    "Spine1",
+    "Head",
+    "LeftArm",
+    "LeftForeArm",
+    "LeftHand",
+    "RightArm",
+    "RightForeArm",
+    "RightHand",
+    "LeftUpLeg",
+    "LeftLeg",
+    "LeftFoot",
+    "RightUpLeg",
+    "RightLeg",
+    "RightFoot"
+   ],
+   "extensions": [
+    {
+     "bone": "Wing_L",
+     "role": "wing",
+     "standard": "X_Wing_L0"
+    },
+    {
+     "bone": "Wing_R",
+     "role": "wing",
+     "standard": "X_Wing_R0"
+    }
+   ],
+   "sockets": [
+    "Root",
+    "Lid"
+   ],
+   "clips": [
+    "Idle",
+    "Float",
+    "Attack",
+    "Attack_Special",
+    "Cast",
+    "Hit",
+    "Death"
+   ],
+   "missingClips": [
+    "walk"
+   ],
+   "hasOptional": [
+    "cast"
+   ]
+  },
+  {
+   "key": "r1322:gateFrame",
+   "name": "기억의 문 수호 프레임",
+   "glb": "assets/r1322/boss-u203-gate-frame-3d.glb",
+   "sha256": "f94e0dfc90c3c7ddcea650f82afa0a214c97fe2df4d2eaf6fe2860892d155148",
+   "bytes": 1378404,
+   "joints": 20,
+   "archetype": "Humanoid+Cloth",
+   "humanoid": {
+    "Hips": "Pelvis",
+    "Spine1": "Spine_Chest",
+    "Head": "Head",
+    "LeftArm": "Arm_L",
+    "LeftForeArm": "Forearm_L",
+    "LeftHand": "Hand_L",
+    "RightArm": "Arm_R",
+    "RightForeArm": "Forearm_R",
+    "RightHand": "Hand_R",
+    "LeftUpLeg": "Thigh_L",
+    "LeftLeg": "Shin_L",
+    "LeftFoot": "Foot_L",
+    "LeftToeBase": "Toe_L",
+    "RightUpLeg": "Thigh_R",
+    "RightLeg": "Shin_R",
+    "RightFoot": "Foot_R",
+    "RightToeBase": "Toe_R"
+   },
+   "missingHumanoid": [
+    "Spine"
+   ],
+   "extensions": [
+    {
+     "bone": "Paul_L",
+     "role": "cloth",
+     "standard": "X_Paul_L0"
+    },
+    {
+     "bone": "Paul_R",
+     "role": "cloth",
+     "standard": "X_Paul_R0"
+    }
+   ],
+   "sockets": [
+    "Root"
+   ],
+   "clips": [
+    "Idle",
+    "Walk",
+    "Attack",
+    "Attack_Special",
+    "Cast",
+    "Hit",
+    "Death"
+   ],
+   "missingClips": [],
+   "hasOptional": [
+    "cast"
+   ]
+  },
+  {
+   "key": "r1322c:seoyun",
+   "name": "붉은 하이힐의 서윤",
+   "glb": "assets/r1322c/boss-ep1b05-seoyun-3d.glb",
+   "sha256": "441dbdd550d805b90d3bc9d3bf25a32f3948bc9dc2544330be649687c8d92cfa",
+   "bytes": 1126260,
+   "joints": 23,
+   "archetype": "Humanoid+Cloth",
+   "humanoid": {
+    "Hips": "Pelvis",
+    "Spine1": "Spine_Chest",
+    "Head": "Head",
+    "LeftArm": "Arm_L",
+    "LeftForeArm": "Forearm_L",
+    "LeftHand": "Hand_L",
+    "RightArm": "Arm_R",
+    "RightForeArm": "Forearm_R",
+    "RightHand": "Hand_R",
+    "LeftUpLeg": "Thigh_L",
+    "LeftLeg": "Shin_L",
+    "LeftFoot": "Foot_L",
+    "RightUpLeg": "Thigh_R",
+    "RightLeg": "Shin_R",
+    "RightFoot": "Foot_R"
+   },
+   "missingHumanoid": [
+    "Spine"
+   ],
+   "extensions": [
+    {
+     "bone": "HairBack",
+     "role": "hair",
+     "standard": "X_HairBack_C0"
+    },
+    {
+     "bone": "Hair_L",
+     "role": "hair",
+     "standard": "X_Hair_L0"
+    },
+    {
+     "bone": "Hair_R",
+     "role": "hair",
+     "standard": "X_Hair_R0"
+    },
+    {
+     "bone": "HemBack",
+     "role": "cloth",
+     "standard": "X_HemBack_C0"
+    },
+    {
+     "bone": "Hem_L",
+     "role": "cloth",
+     "standard": "X_Hem_L0"
+    },
+    {
+     "bone": "Hem_R",
+     "role": "cloth",
+     "standard": "X_Hem_R0"
+    }
+   ],
+   "sockets": [
+    "Root",
+    "Weapon_Socket"
+   ],
+   "clips": [
+    "Idle",
+    "Walk",
+    "Attack",
+    "Attack_Special",
+    "Cast",
+    "Hit",
+    "Death"
+   ],
+   "missingClips": [],
+   "hasOptional": [
+    "cast"
+   ]
+  },
+  {
+   "key": "r1322c:hotelChairman",
+   "name": "백색 정장의 호텔 그룹 회장",
+   "glb": "assets/r1322c/boss-ep1b08-hotel-chairman-3d.glb",
+   "sha256": "2272a451bf74bc6b5659ccf0177e08657374e1d2c4fa2f88a7176531bca750c5",
+   "bytes": 833980,
+   "joints": 16,
+   "archetype": "Humanoid",
+   "humanoid": {
+    "Hips": "Pelvis",
+    "Spine1": "Spine_Chest",
+    "Head": "Head",
+    "LeftArm": "Arm_L",
+    "LeftForeArm": "Forearm_L",
+    "LeftHand": "Hand_L",
+    "RightArm": "Arm_R",
+    "RightForeArm": "Forearm_R",
+    "RightHand": "Hand_R",
+    "LeftUpLeg": "Thigh_L",
+    "LeftLeg": "Shin_L",
+    "LeftFoot": "Foot_L",
+    "RightUpLeg": "Thigh_R",
+    "RightLeg": "Shin_R",
+    "RightFoot": "Foot_R"
+   },
+   "missingHumanoid": [
+    "Spine"
+   ],
+   "extensions": [],
+   "sockets": [
+    "Root"
+   ],
+   "clips": [
+    "Idle",
+    "Walk",
+    "Attack",
+    "Attack_Special",
+    "Cast",
+    "Hit",
+    "Death"
+   ],
+   "missingClips": [],
+   "hasOptional": [
+    "cast"
+   ]
+  },
+  {
+   "key": "r1322c:cyborgChairman",
+   "name": "사이보그 회장 · 생체 부트로더",
+   "glb": "assets/r1322c/boss-ep1b09-cyborg-chairman-3d.glb",
+   "sha256": "a28ddac4c7ea67bf08e6a14690b67e3914c9052a82a6e464d22666e73d617b69",
+   "bytes": 1812364,
+   "joints": 24,
+   "archetype": "Humanoid+Arachnid",
+   "humanoid": {
+    "Hips": "Pelvis",
+    "Spine1": "Spine_Chest",
+    "Head": "Head",
+    "LeftArm": "Arm_L",
+    "LeftForeArm": "Forearm_L",
+    "RightArm": "Arm_R",
+    "RightForeArm": "Forearm_R",
+    "LeftUpLeg": "Thigh_L",
+    "LeftLeg": "Shin_L",
+    "RightUpLeg": "Thigh_R",
+    "RightLeg": "Shin_R"
+   },
+   "missingHumanoid": [
+    "Spine",
+    "LeftHand",
+    "RightHand",
+    "LeftFoot",
+    "RightFoot"
+   ],
+   "extensions": [
+    {
+     "bone": "Mech_Upper_L_Shoulder",
+     "role": "limb",
+     "standard": "X_MechUpperShoulder_L0"
+    },
+    {
+     "bone": "Mech_Upper_L_Fore",
+     "role": "limb",
+     "standard": "X_MechUpperFore_L0"
+    },
+    {
+     "bone": "Mech_Upper_L_Claw",
+     "role": "limb",
+     "standard": "X_MechUpperClaw_L0"
+    },
+    {
+     "bone": "Mech_Lower_L_Shoulder",
+     "role": "limb",
+     "standard": "X_MechLowerShoulder_L2"
+    },
+    {
+     "bone": "Mech_Lower_L_Fore",
+     "role": "limb",
+     "standard": "X_MechLowerFore_L2"
+    },
+    {
+     "bone": "Mech_Lower_L_Claw",
+     "role": "limb",
+     "standard": "X_MechLowerClaw_L2"
+    },
+    {
+     "bone": "Mech_Upper_R_Shoulder",
+     "role": "limb",
+     "standard": "X_MechUpperShoulder_R0"
+    },
+    {
+     "bone": "Mech_Upper_R_Fore",
+     "role": "limb",
+     "standard": "X_MechUpperFore_R0"
+    },
+    {
+     "bone": "Mech_Upper_R_Claw",
+     "role": "limb",
+     "standard": "X_MechUpperClaw_R0"
+    },
+    {
+     "bone": "Mech_Lower_R_Shoulder",
+     "role": "limb",
+     "standard": "X_MechLowerShoulder_R2"
+    },
+    {
+     "bone": "Mech_Lower_R_Fore",
+     "role": "limb",
+     "standard": "X_MechLowerFore_R2"
+    },
+    {
+     "bone": "Mech_Lower_R_Claw",
+     "role": "limb",
+     "standard": "X_MechLowerClaw_R2"
+    }
+   ],
+   "sockets": [
+    "Root"
+   ],
+   "clips": [
+    "Idle",
+    "Walk",
+    "Attack",
+    "Attack_Special",
+    "Cast",
+    "Hit",
+    "Death"
+   ],
+   "missingClips": [],
+   "hasOptional": [
+    "cast"
+   ]
+  },
+  {
+   "key": "r1322c:cultivationManager",
+   "name": "ID 생체조 관리자",
+   "glb": "assets/r1322c/boss-cult05-id-cultivation-manager-3d.glb",
+   "sha256": "9764120aab8f098a6bc65d656ba3aca98c6cb59a042112ecd086de408a6bf6ba",
+   "bytes": 1056820,
+   "joints": 24,
+   "archetype": "Humanoid+Cloth+Orbit",
+   "humanoid": {
+    "Hips": "Pelvis",
+    "Spine1": "Spine_Chest",
+    "Head": "Head",
+    "LeftArm": "Arm_L",
+    "LeftForeArm": "Forearm_L",
+    "LeftHand": "Hand_L",
+    "RightArm": "Arm_R",
+    "RightForeArm": "Forearm_R",
+    "RightHand": "Hand_R",
+    "LeftUpLeg": "Thigh_L",
+    "LeftLeg": "Shin_L",
+    "LeftFoot": "Foot_L",
+    "RightUpLeg": "Thigh_R",
+    "RightLeg": "Shin_R",
+    "RightFoot": "Foot_R"
+   },
+   "missingHumanoid": [
+    "Spine"
+   ],
+   "extensions": [
+    {
+     "bone": "Pennon",
+     "role": "hair",
+     "standard": "X_Pennon_C0"
+    },
+    {
+     "bone": "Acolyte_L",
+     "role": "drift",
+     "standard": "X_Acolyte_L0"
+    },
+    {
+     "bone": "Secondary_L",
+     "role": "chain",
+     "standard": "X_Secondary_L0"
+    },
+    {
+     "bone": "Acolyte_R",
+     "role": "drift",
+     "standard": "X_Acolyte_R0"
+    },
+    {
+     "bone": "Secondary_R",
+     "role": "chain",
+     "standard": "X_Secondary_R0"
+    },
+    {
+     "bone": "Skirt_L",
+     "role": "cloth",
+     "standard": "X_Skirt_L0"
+    },
+    {
+     "bone": "Skirt_R",
+     "role": "cloth",
+     "standard": "X_Skirt_R0"
+    }
+   ],
+   "sockets": [
+    "Root",
+    "Weapon_Socket"
+   ],
+   "clips": [
+    "Idle",
+    "Walk",
+    "Attack",
+    "Attack_Special",
+    "Cast",
+    "Hit",
+    "Death"
+   ],
+   "missingClips": [],
+   "hasOptional": [
+    "cast"
+   ]
+  },
+  {
+   "key": "r1329:violetAngel",
+   "name": "보라검천사",
+   "glb": "assets/r1329/SW-R1329-02_violet_sword_angel.glb",
+   "sha256": "29e6c6b1fafcd6171aeaf26a7bb0bc63b7a6d13aaafbd1364993b3fb9e1f08eb",
+   "bytes": 1828000,
+   "joints": 46,
+   "archetype": "Humanoid+Arachnid+Wings+Cloth+Orbit",
+   "humanoid": {
+    "Hips": "Pelvis",
+    "Spine1": "Spine_Chest",
+    "Head": "Head",
+    "LeftArm": "Arm_L",
+    "LeftForeArm": "Forearm_L",
+    "LeftHand": "Hand_L",
+    "RightArm": "Arm_R",
+    "RightForeArm": "Forearm_R",
+    "RightHand": "Hand_R",
+    "LeftUpLeg": "Thigh_L",
+    "LeftLeg": "Shin_L",
+    "LeftFoot": "Foot_L",
+    "RightUpLeg": "Thigh_R",
+    "RightLeg": "Shin_R",
+    "RightFoot": "Foot_R"
+   },
+   "missingHumanoid": [
+    "Spine"
+   ],
+   "extensions": [
+    {
+     "bone": "HairBack",
+     "role": "hair",
+     "standard": "X_HairBack_C0"
+    },
+    {
+     "bone": "Hair_L",
+     "role": "hair",
+     "standard": "X_Hair_L0"
+    },
+    {
+     "bone": "Hair_R",
+     "role": "hair",
+     "standard": "X_Hair_R0"
+    },
+    {
+     "bone": "Wing_L",
+     "role": "wing",
+     "standard": "X_Wing_L0"
+    },
+    {
+     "bone": "Pinion_L",
+     "role": "wing",
+     "standard": "X_Pinion_L0"
+    },
+    {
+     "bone": "Wing_R",
+     "role": "wing",
+     "standard": "X_Wing_R0"
+    },
+    {
+     "bone": "Pinion_R",
+     "role": "wing",
+     "standard": "X_Pinion_R0"
+    },
+    {
+     "bone": "Tasset_Back",
+     "role": "cloth",
+     "standard": "X_TassetBack_C0"
+    },
+    {
+     "bone": "Tasset_L",
+     "role": "cloth",
+     "standard": "X_Tasset_L0"
+    },
+    {
+     "bone": "Arachnid_L1",
+     "role": "limb",
+     "standard": "X_Arachnid_L1"
+    },
+    {
+     "bone": "Arachnid_L1_Tip",
+     "role": "limb",
+     "standard": "X_ArachnidTip_L2"
+    },
+    {
+     "bone": "Arachnid_L2",
+     "role": "limb",
+     "standard": "X_Arachnid_L2"
+    },
+    {
+     "bone": "Arachnid_L2_Tip",
+     "role": "limb",
+     "standard": "X_ArachnidTip_L3"
+    },
+    {
+     "bone": "Arachnid_L3",
+     "role": "limb",
+     "standard": "X_Arachnid_L3"
+    },
+    {
+     "bone": "Arachnid_L3_Tip",
+     "role": "limb",
+     "standard": "X_ArachnidTip_L4"
+    },
+    {
+     "bone": "Arachnid_L4",
+     "role": "limb",
+     "standard": "X_Arachnid_L4"
+    },
+    {
+     "bone": "Arachnid_L4_Tip",
+     "role": "limb",
+     "standard": "X_ArachnidTip_L5"
+    },
+    {
+     "bone": "Tasset_R",
+     "role": "cloth",
+     "standard": "X_Tasset_R0"
+    },
+    {
+     "bone": "Arachnid_R1",
+     "role": "limb",
+     "standard": "X_Arachnid_R1"
+    },
+    {
+     "bone": "Arachnid_R1_Tip",
+     "role": "limb",
+     "standard": "X_ArachnidTip_R2"
+    },
+    {
+     "bone": "Arachnid_R2",
+     "role": "limb",
+     "standard": "X_Arachnid_R2"
+    },
+    {
+     "bone": "Arachnid_R2_Tip",
+     "role": "limb",
+     "standard": "X_ArachnidTip_R3"
+    },
+    {
+     "bone": "Arachnid_R3",
+     "role": "limb",
+     "standard": "X_Arachnid_R3"
+    },
+    {
+     "bone": "Arachnid_R3_Tip",
+     "role": "limb",
+     "standard": "X_ArachnidTip_R4"
+    },
+    {
+     "bone": "Arachnid_R4",
+     "role": "limb",
+     "standard": "X_Arachnid_R4"
+    },
+    {
+     "bone": "Arachnid_R4_Tip",
+     "role": "limb",
+     "standard": "X_ArachnidTip_R5"
+    },
+    {
+     "bone": "Ash_0",
+     "role": "drift",
+     "standard": "X_Ash_C0"
+    },
+    {
+     "bone": "Ash_1",
+     "role": "drift",
+     "standard": "X_Ash_C1"
+    },
+    {
+     "bone": "Ash_2",
+     "role": "drift",
+     "standard": "X_Ash_C2"
+    }
+   ],
+   "sockets": [
+    "Root",
+    "Weapon_Socket"
+   ],
+   "clips": [
+    "idle",
+    "walk",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "missingClips": [],
+   "hasOptional": []
+  },
+  {
+   "key": "r1330:slothSentinel",
+   "name": "나태의 껍데기 파수",
+   "glb": "assets/r1330/sw-sin7-01-sloth-shell-sentinel.glb",
+   "sha256": "bad1d628d9559fca91178329d953ff4c0faec5f655622d59dcb3f3ecf55c18dd",
+   "bytes": 1211268,
+   "joints": 24,
+   "archetype": "Humanoid+Wings+Orbit",
+   "humanoid": {
+    "Hips": "Pelvis",
+    "Spine1": "Spine_Chest",
+    "Head": "Head",
+    "LeftArm": "Arm_L",
+    "LeftForeArm": "Forearm_L",
+    "LeftHand": "Hand_L",
+    "RightArm": "Arm_R",
+    "RightForeArm": "Forearm_R",
+    "RightHand": "Hand_R",
+    "LeftUpLeg": "Thigh_L",
+    "LeftLeg": "Shin_L",
+    "LeftFoot": "Foot_L",
+    "RightUpLeg": "Thigh_R",
+    "RightLeg": "Shin_R",
+    "RightFoot": "Foot_R"
+   },
+   "missingHumanoid": [
+    "Spine"
+   ],
+   "extensions": [
+    {
+     "bone": "Flap_L",
+     "role": "wing",
+     "standard": "X_Flap_L0"
+    },
+    {
+     "bone": "Flap_R",
+     "role": "wing",
+     "standard": "X_Flap_R0"
+    },
+    {
+     "bone": "Accessory",
+     "role": "chain",
+     "standard": "X_Accessory_C0"
+    },
+    {
+     "bone": "Ash_0",
+     "role": "drift",
+     "standard": "X_Ash_C0"
+    },
+    {
+     "bone": "Ash_1",
+     "role": "drift",
+     "standard": "X_Ash_C1"
+    },
+    {
+     "bone": "Ash_2",
+     "role": "drift",
+     "standard": "X_Ash_C2"
+    }
+   ],
+   "sockets": [
+    "Root",
+    "Prop_L",
+    "Prop_R"
+   ],
+   "clips": [
+    "idle",
+    "walk",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "missingClips": [],
+   "hasOptional": []
+  },
+  {
+   "key": "r1330:crackedEcho",
+   "name": "금이 간 비교잔영",
+   "glb": "assets/r1330/sw-sin7-04-cracked-comparison-echo.glb",
+   "sha256": "474c9d8a6f58eaf20a783ffefaa7108995edae25551ff7049f3115c936fcbfc6",
+   "bytes": 571108,
+   "joints": 24,
+   "archetype": "Humanoid+Wings+Orbit",
+   "humanoid": {
+    "Hips": "Pelvis",
+    "Spine1": "Spine_Chest",
+    "Head": "Head",
+    "LeftArm": "Arm_L",
+    "LeftForeArm": "Forearm_L",
+    "LeftHand": "Hand_L",
+    "RightArm": "Arm_R",
+    "RightForeArm": "Forearm_R",
+    "RightHand": "Hand_R",
+    "LeftUpLeg": "Thigh_L",
+    "LeftLeg": "Shin_L",
+    "LeftFoot": "Foot_L",
+    "RightUpLeg": "Thigh_R",
+    "RightLeg": "Shin_R",
+    "RightFoot": "Foot_R"
+   },
+   "missingHumanoid": [
+    "Spine"
+   ],
+   "extensions": [
+    {
+     "bone": "Flap_L",
+     "role": "wing",
+     "standard": "X_Flap_L0"
+    },
+    {
+     "bone": "Flap_R",
+     "role": "wing",
+     "standard": "X_Flap_R0"
+    },
+    {
+     "bone": "Accessory",
+     "role": "chain",
+     "standard": "X_Accessory_C0"
+    },
+    {
+     "bone": "Ash_0",
+     "role": "drift",
+     "standard": "X_Ash_C0"
+    },
+    {
+     "bone": "Ash_1",
+     "role": "drift",
+     "standard": "X_Ash_C1"
+    },
+    {
+     "bone": "Ash_2",
+     "role": "drift",
+     "standard": "X_Ash_C2"
+    }
+   ],
+   "sockets": [
+    "Root",
+    "Prop_L",
+    "Prop_R"
+   ],
+   "clips": [
+    "idle",
+    "walk",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "missingClips": [],
+   "hasOptional": []
+  },
+  {
+   "key": "r1330:kitchenOverseer",
+   "name": "폐기주방 감독",
+   "glb": "assets/r1330/sw-sin7-07-discarded-kitchen-overseer.glb",
+   "sha256": "54d2d56e946f4ead6b63a42298e67206c831911b016a2d68c5b6dc17ac5e005d",
+   "bytes": 919492,
+   "joints": 24,
+   "archetype": "Humanoid+Wings+Orbit",
+   "humanoid": {
+    "Hips": "Pelvis",
+    "Spine1": "Spine_Chest",
+    "Head": "Head",
+    "LeftArm": "Arm_L",
+    "LeftForeArm": "Forearm_L",
+    "LeftHand": "Hand_L",
+    "RightArm": "Arm_R",
+    "RightForeArm": "Forearm_R",
+    "RightHand": "Hand_R",
+    "LeftUpLeg": "Thigh_L",
+    "LeftLeg": "Shin_L",
+    "LeftFoot": "Foot_L",
+    "RightUpLeg": "Thigh_R",
+    "RightLeg": "Shin_R",
+    "RightFoot": "Foot_R"
+   },
+   "missingHumanoid": [
+    "Spine"
+   ],
+   "extensions": [
+    {
+     "bone": "Flap_L",
+     "role": "wing",
+     "standard": "X_Flap_L0"
+    },
+    {
+     "bone": "Flap_R",
+     "role": "wing",
+     "standard": "X_Flap_R0"
+    },
+    {
+     "bone": "Accessory",
+     "role": "chain",
+     "standard": "X_Accessory_C0"
+    },
+    {
+     "bone": "Ash_0",
+     "role": "drift",
+     "standard": "X_Ash_C0"
+    },
+    {
+     "bone": "Ash_1",
+     "role": "drift",
+     "standard": "X_Ash_C1"
+    },
+    {
+     "bone": "Ash_2",
+     "role": "drift",
+     "standard": "X_Ash_C2"
+    }
+   ],
+   "sockets": [
+    "Root",
+    "Prop_L",
+    "Prop_R"
+   ],
+   "clips": [
+    "idle",
+    "walk",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "missingClips": [],
+   "hasOptional": []
+  },
+  {
+   "key": "r1330:stageDirector",
+   "name": "심장빛 무대감독",
+   "glb": "assets/r1330/sw-sin7-09-heartlight-stage-director.glb",
+   "sha256": "4b7fc463089aa09aca9fc9adcd738835f0221d00d54d629732ae0ff318539a89",
+   "bytes": 708944,
+   "joints": 24,
+   "archetype": "Humanoid+Wings+Orbit",
+   "humanoid": {
+    "Hips": "Pelvis",
+    "Spine1": "Spine_Chest",
+    "Head": "Head",
+    "LeftArm": "Arm_L",
+    "LeftForeArm": "Forearm_L",
+    "LeftHand": "Hand_L",
+    "RightArm": "Arm_R",
+    "RightForeArm": "Forearm_R",
+    "RightHand": "Hand_R",
+    "LeftUpLeg": "Thigh_L",
+    "LeftLeg": "Shin_L",
+    "LeftFoot": "Foot_L",
+    "RightUpLeg": "Thigh_R",
+    "RightLeg": "Shin_R",
+    "RightFoot": "Foot_R"
+   },
+   "missingHumanoid": [
+    "Spine"
+   ],
+   "extensions": [
+    {
+     "bone": "Flap_L",
+     "role": "wing",
+     "standard": "X_Flap_L0"
+    },
+    {
+     "bone": "Flap_R",
+     "role": "wing",
+     "standard": "X_Flap_R0"
+    },
+    {
+     "bone": "Accessory",
+     "role": "chain",
+     "standard": "X_Accessory_C0"
+    },
+    {
+     "bone": "Ash_0",
+     "role": "drift",
+     "standard": "X_Ash_C0"
+    },
+    {
+     "bone": "Ash_1",
+     "role": "drift",
+     "standard": "X_Ash_C1"
+    },
+    {
+     "bone": "Ash_2",
+     "role": "drift",
+     "standard": "X_Ash_C2"
+    }
+   ],
+   "sockets": [
+    "Root",
+    "Prop_L",
+    "Prop_R"
+   ],
+   "clips": [
+    "idle",
+    "walk",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "missingClips": [],
+   "hasOptional": []
+  },
+  {
+   "key": "r1330:ledgerWatcher",
+   "name": "금고 장부감시자",
+   "glb": "assets/r1330/sw-sin7-13-vault-ledger-watcher.glb",
+   "sha256": "4acf594d04d4a2c04c35a00055a27176e71c899f268bce9f6138f551319495e8",
+   "bytes": 884400,
+   "joints": 23,
+   "archetype": "Humanoid+Cloth+Orbit",
+   "humanoid": {
+    "Hips": "Pelvis",
+    "Spine1": "Chest",
+    "Head": "Head",
+    "LeftArm": "Arm_L",
+    "LeftForeArm": "Forearm_L",
+    "LeftHand": "Hand_L",
+    "RightArm": "Arm_R",
+    "RightForeArm": "Forearm_R",
+    "RightHand": "Hand_R",
+    "LeftUpLeg": "Thigh_L",
+    "LeftLeg": "Shin_L",
+    "LeftFoot": "Foot_L",
+    "RightUpLeg": "Thigh_R",
+    "RightLeg": "Shin_R",
+    "RightFoot": "Foot_R"
+   },
+   "missingHumanoid": [
+    "Spine"
+   ],
+   "extensions": [
+    {
+     "bone": "Ledger_Chain",
+     "role": "chain",
+     "standard": "X_LedgerChain_C0"
+    },
+    {
+     "bone": "Cloth",
+     "role": "cloth",
+     "standard": "X_Cloth_C0"
+    },
+    {
+     "bone": "Waist_Chain",
+     "role": "chain",
+     "standard": "X_WaistChain_C0"
+    },
+    {
+     "bone": "Ash_0",
+     "role": "drift",
+     "standard": "X_Ash_C0"
+    },
+    {
+     "bone": "Ash_1",
+     "role": "drift",
+     "standard": "X_Ash_C1"
+    },
+    {
+     "bone": "Ash_2",
+     "role": "drift",
+     "standard": "X_Ash_C2"
+    }
+   ],
+   "sockets": [
+    "Root",
+    "Ledger_Socket"
+   ],
+   "clips": [
+    "idle",
+    "walk",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "missingClips": [],
+   "hasOptional": []
+  },
+  {
+   "key": "r1330:mammon",
+   "name": "회장에게 고용된 총지배인 · 맘몬",
+   "glb": "assets/r1330/sw-sin7-14-mammon.glb",
+   "sha256": "51b6f8ca0ceb39595d87401c25ebae6be6e6452642f53f90adf4cfda16d51bd0",
+   "bytes": 989456,
+   "joints": 22,
+   "archetype": "Humanoid+Orbit",
+   "humanoid": {
+    "Hips": "Pelvis",
+    "Spine1": "Spine_Chest",
+    "Head": "Head",
+    "LeftArm": "Arm_L",
+    "LeftForeArm": "Forearm_L",
+    "LeftHand": "Hand_L",
+    "RightArm": "Arm_R",
+    "RightForeArm": "Forearm_R",
+    "RightHand": "Hand_R",
+    "LeftUpLeg": "Thigh_L",
+    "LeftLeg": "Shin_L",
+    "LeftFoot": "Foot_L",
+    "RightUpLeg": "Thigh_R",
+    "RightLeg": "Shin_R",
+    "RightFoot": "Foot_R"
+   },
+   "missingHumanoid": [
+    "Spine"
+   ],
+   "extensions": [
+    {
+     "bone": "Ash_0",
+     "role": "drift",
+     "standard": "X_Ash_C0"
+    },
+    {
+     "bone": "Ash_1",
+     "role": "drift",
+     "standard": "X_Ash_C1"
+    },
+    {
+     "bone": "Ash_2",
+     "role": "drift",
+     "standard": "X_Ash_C2"
+    },
+    {
+     "bone": "Ash_3",
+     "role": "drift",
+     "standard": "X_Ash_C3"
+    }
+   ],
+   "sockets": [
+    "Root",
+    "Body_Dissolve",
+    "Ledger_Grip"
+   ],
+   "clips": [
+    "idle",
+    "walk",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "missingClips": [],
+   "hasOptional": []
+  },
+  {
+   "key": "r1330:flameKnight",
+   "name": "호텔 화염기사",
+   "glb": "assets/r1330/sw-sin7-17-hotel-flame-knight.glb",
+   "sha256": "f8c3be156910ef8c8c4e72a9b2a60006f956c90415ba68f7e9e22a87114f5db0",
+   "bytes": 929092,
+   "joints": 23,
+   "archetype": "Humanoid+Cloth+Orbit",
+   "humanoid": {
+    "Hips": "Pelvis",
+    "Spine1": "Chest",
+    "Head": "Head",
+    "LeftArm": "Arm_L",
+    "LeftForeArm": "Forearm_L",
+    "LeftHand": "Hand_L",
+    "RightArm": "Arm_R",
+    "RightForeArm": "Forearm_R",
+    "RightHand": "Hand_R",
+    "LeftUpLeg": "Thigh_L",
+    "LeftLeg": "Shin_L",
+    "LeftFoot": "Foot_L",
+    "RightUpLeg": "Thigh_R",
+    "RightLeg": "Shin_R",
+    "RightFoot": "Foot_R"
+   },
+   "missingHumanoid": [
+    "Spine"
+   ],
+   "extensions": [
+    {
+     "bone": "Cloth",
+     "role": "cloth",
+     "standard": "X_Cloth_C0"
+    },
+    {
+     "bone": "Ash_0",
+     "role": "drift",
+     "standard": "X_Ash_C0"
+    },
+    {
+     "bone": "Ash_1",
+     "role": "drift",
+     "standard": "X_Ash_C1"
+    },
+    {
+     "bone": "Ash_2",
+     "role": "drift",
+     "standard": "X_Ash_C2"
+    }
+   ],
+   "sockets": [
+    "Root",
+    "Shield_Socket",
+    "Torch_Socket",
+    "Tank"
+   ],
+   "clips": [
+    "idle",
+    "walk",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "missingClips": [],
+   "hasOptional": []
+  },
+  {
+   "key": "r1330:corpseBodyguard",
+   "name": "흑마법사의 시체경호체",
+   "glb": "assets/r1330/sw-sin7-20-necromancer-corpse-bodyguard.glb",
+   "sha256": "8557a8fde0679892b6a02617a03c5c7e4ceab05ce291d62987b9ec40f6a0feac",
+   "bytes": 719528,
+   "joints": 21,
+   "archetype": "Humanoid+Cloth+Orbit",
+   "humanoid": {
+    "Hips": "Pelvis",
+    "Spine1": "Chest",
+    "Head": "Head",
+    "LeftArm": "Arm_L",
+    "LeftForeArm": "Forearm_L",
+    "LeftHand": "Hand_L",
+    "RightArm": "Arm_R",
+    "RightForeArm": "Forearm_R",
+    "RightHand": "Hand_R",
+    "LeftUpLeg": "Thigh_L",
+    "LeftLeg": "Shin_L",
+    "LeftFoot": "Foot_L",
+    "RightUpLeg": "Thigh_R",
+    "RightLeg": "Shin_R",
+    "RightFoot": "Foot_R"
+   },
+   "missingHumanoid": [
+    "Spine"
+   ],
+   "extensions": [
+    {
+     "bone": "Cloth",
+     "role": "cloth",
+     "standard": "X_Cloth_C0"
+    },
+    {
+     "bone": "Torn_Tabard",
+     "role": "cloth",
+     "standard": "X_TornTabard_C0"
+    },
+    {
+     "bone": "Ash_0",
+     "role": "drift",
+     "standard": "X_Ash_C0"
+    },
+    {
+     "bone": "Ash_1",
+     "role": "drift",
+     "standard": "X_Ash_C1"
+    },
+    {
+     "bone": "Ash_2",
+     "role": "drift",
+     "standard": "X_Ash_C2"
+    }
+   ],
+   "sockets": [
+    "Root"
+   ],
+   "clips": [
+    "idle",
+    "walk",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "missingClips": [],
+   "hasOptional": []
+  },
+  {
+   "key": "r1338:balrog",
+   "name": "발록 · 지옥의 문지기",
+   "glb": "assets/r1338/SW-R1338_balrog_v4.glb",
+   "sha256": "119b044ffc8d23d5e9840b6309e39fdf59f58a6612b3c8f989aad3301c7787ed",
+   "bytes": 2558512,
+   "joints": 35,
+   "archetype": "Humanoid+Cloth+Orbit",
+   "humanoid": {
+    "Hips": "Pelvis",
+    "Spine1": "Chest",
+    "LeftArm": "ArmL",
+    "LeftForeArm": "ForeL",
+    "LeftHand": "HandL",
+    "RightArm": "ArmR",
+    "RightForeArm": "ForeR",
+    "RightHand": "HandR",
+    "Head": "Head",
+    "LeftLeg": "ShinL",
+    "LeftFoot": "FootL",
+    "RightLeg": "ShinR",
+    "RightFoot": "FootR"
+   },
+   "missingHumanoid": [
+    "Spine",
+    "LeftUpLeg",
+    "RightUpLeg"
+   ],
+   "extensions": [
+    {
+     "bone": "Ash0",
+     "role": "drift",
+     "standard": "X_Ash_C0"
+    },
+    {
+     "bone": "Ash1",
+     "role": "drift",
+     "standard": "X_Ash_C1"
+    },
+    {
+     "bone": "Ash2",
+     "role": "drift",
+     "standard": "X_Ash_C2"
+    },
+    {
+     "bone": "CapeL0",
+     "role": "cloth",
+     "standard": "X_Cape_L0"
+    },
+    {
+     "bone": "HemL0",
+     "role": "cloth",
+     "standard": "X_Hem_L0"
+    },
+    {
+     "bone": "CapeL1",
+     "role": "cloth",
+     "standard": "X_Cape_L1"
+    },
+    {
+     "bone": "HemL1",
+     "role": "cloth",
+     "standard": "X_Hem_L1"
+    },
+    {
+     "bone": "CapeL2",
+     "role": "cloth",
+     "standard": "X_Cape_L2"
+    },
+    {
+     "bone": "HemL2",
+     "role": "cloth",
+     "standard": "X_Hem_L2"
+    },
+    {
+     "bone": "CapeR0",
+     "role": "cloth",
+     "standard": "X_Cape_R0"
+    },
+    {
+     "bone": "HemR0",
+     "role": "cloth",
+     "standard": "X_Hem_R0"
+    },
+    {
+     "bone": "CapeR1",
+     "role": "cloth",
+     "standard": "X_Cape_R1"
+    },
+    {
+     "bone": "HemR1",
+     "role": "cloth",
+     "standard": "X_Hem_R1"
+    },
+    {
+     "bone": "CapeR2",
+     "role": "cloth",
+     "standard": "X_Cape_R2"
+    },
+    {
+     "bone": "HemR2",
+     "role": "cloth",
+     "standard": "X_Hem_R2"
+    },
+    {
+     "bone": "RagsL",
+     "role": "cloth",
+     "standard": "X_Rags_L0"
+    },
+    {
+     "bone": "RagsR",
+     "role": "cloth",
+     "standard": "X_Rags_R0"
+    }
+   ],
+   "sockets": [
+    "Root",
+    "Body",
+    "Visor"
+   ],
+   "clips": [
+    "attack",
+    "attack2",
+    "cast",
+    "death",
+    "hit",
+    "idle",
+    "walk"
+   ],
+   "missingClips": [],
+   "hasOptional": [
+    "cast",
+    "attack2"
+   ]
+  },
+  {
+   "key": "r1343:leviathan",
+   "name": "호텔 부매니저 · 레비아탄",
+   "glb": "assets/r1343/leviathan.glb",
+   "sha256": "b2908c3def47eb1019a5eb9377c4525810f5c92ad37f4b08ccbdb835b6416b32",
+   "bytes": 2415516,
+   "joints": 27,
+   "archetype": "Humanoid+Orbit",
+   "humanoid": {
+    "Hips": "Pelvis",
+    "Spine1": "Chest",
+    "Head": "Head",
+    "LeftArm": "Arm_L",
+    "LeftForeArm": "Forearm_L",
+    "LeftHand": "Hand_L",
+    "RightArm": "Arm_R",
+    "RightForeArm": "Forearm_R",
+    "RightHand": "Hand_R",
+    "LeftUpLeg": "Thigh_L",
+    "LeftLeg": "Shin_L",
+    "LeftFoot": "Foot_L",
+    "RightUpLeg": "Thigh_R",
+    "RightLeg": "Shin_R",
+    "RightFoot": "Foot_R"
+   },
+   "missingHumanoid": [
+    "Spine"
+   ],
+   "extensions": [
+    {
+     "bone": "Wisp00",
+     "role": "drift",
+     "standard": "X_Wisp_C0"
+    },
+    {
+     "bone": "Wisp01",
+     "role": "drift",
+     "standard": "X_Wisp_C1"
+    },
+    {
+     "bone": "Wisp02",
+     "role": "drift",
+     "standard": "X_Wisp_C2"
+    },
+    {
+     "bone": "Wisp03",
+     "role": "drift",
+     "standard": "X_Wisp_C3"
+    },
+    {
+     "bone": "Wisp04",
+     "role": "drift",
+     "standard": "X_Wisp_C4"
+    },
+    {
+     "bone": "Wisp05",
+     "role": "drift",
+     "standard": "X_Wisp_C5"
+    },
+    {
+     "bone": "Wisp06",
+     "role": "drift",
+     "standard": "X_Wisp_C6"
+    },
+    {
+     "bone": "Wisp07",
+     "role": "drift",
+     "standard": "X_Wisp_C7"
+    },
+    {
+     "bone": "Wisp08",
+     "role": "drift",
+     "standard": "X_Wisp_C8"
+    },
+    {
+     "bone": "Wisp09",
+     "role": "drift",
+     "standard": "X_Wisp_C9"
+    }
+   ],
+   "sockets": [
+    "Root",
+    "Glasses_Socket"
+   ],
+   "clips": [
+    "idle",
+    "walk",
+    "attack",
+    "hit",
+    "death",
+    "cast"
+   ],
+   "missingClips": [],
+   "hasOptional": [
+    "cast"
+   ]
+  },
+  {
+   "key": "r1382:lucifer",
+   "name": "루시퍼 · 가면 벗은 초천사",
+   "glb": "assets/r1382/boss-ep1a11-lucifer.glb",
+   "sha256": "115b8f8df0cf2a11e4127ea98495f937a640dd268fa97c2913b99fd070be6f79",
+   "bytes": 1133160,
+   "joints": 28,
+   "archetype": "Humanoid+Wings+Cloth",
+   "humanoid": {
+    "Hips": "Pelvis",
+    "Spine": "Spine",
+    "Spine1": "Chest",
+    "Neck": "Neck",
+    "Head": "Head",
+    "RightArm": "UpperArm_R",
+    "RightForeArm": "LowerArm_R",
+    "RightHand": "Hand_R",
+    "RightUpLeg": "Thigh_R",
+    "RightLeg": "Shin_R",
+    "RightFoot": "Foot_R",
+    "LeftArm": "UpperArm_L",
+    "LeftForeArm": "LowerArm_L",
+    "LeftHand": "Hand_L",
+    "LeftUpLeg": "Thigh_L",
+    "LeftLeg": "Shin_L",
+    "LeftFoot": "Foot_L"
+   },
+   "missingHumanoid": [],
+   "extensions": [
+    {
+     "bone": "Cloth_R1",
+     "role": "cloth",
+     "standard": "X_Cloth_R1"
+    },
+    {
+     "bone": "Cloth_R2",
+     "role": "cloth",
+     "standard": "X_Cloth_R2"
+    },
+    {
+     "bone": "Wing_R1",
+     "role": "wing",
+     "standard": "X_Wing_R1"
+    },
+    {
+     "bone": "Wing_R2",
+     "role": "wing",
+     "standard": "X_Wing_R2"
+    },
+    {
+     "bone": "Wing_R3",
+     "role": "wing",
+     "standard": "X_Wing_R3"
+    },
+    {
+     "bone": "Cloth_L1",
+     "role": "cloth",
+     "standard": "X_Cloth_L1"
+    },
+    {
+     "bone": "Cloth_L2",
+     "role": "cloth",
+     "standard": "X_Cloth_L2"
+    },
+    {
+     "bone": "Wing_L1",
+     "role": "wing",
+     "standard": "X_Wing_L1"
+    },
+    {
+     "bone": "Wing_L2",
+     "role": "wing",
+     "standard": "X_Wing_L2"
+    },
+    {
+     "bone": "Wing_L3",
+     "role": "wing",
+     "standard": "X_Wing_L3"
+    }
+   ],
+   "sockets": [
+    "Root"
+   ],
+   "clips": [
+    "Idle",
+    "Walk",
+    "Attack",
+    "Attack_Special",
+    "Cast",
+    "Hit",
+    "Death"
+   ],
+   "missingClips": [],
+   "hasOptional": [
+    "cast"
+   ]
+  },
+  {
+   "key": "r1410:computeCore",
+   "name": "생체부트로더 연산핵",
+   "glb": "assets/r1410/mb-ep1b09-compute-core.glb",
+   "sha256": "cb614c7e767ed891875661df1f5950fdda055c6ac9ee7f26133c30a88b007a5c",
+   "bytes": 1579176,
+   "joints": 4,
+   "archetype": "Floating+Orbit",
+   "humanoid": {},
+   "missingHumanoid": [
+    "Hips",
+    "Spine",
+    "Spine1",
+    "Head",
+    "LeftArm",
+    "LeftForeArm",
+    "LeftHand",
+    "RightArm",
+    "RightForeArm",
+    "RightHand",
+    "LeftUpLeg",
+    "LeftLeg",
+    "LeftFoot",
+    "RightUpLeg",
+    "RightLeg",
+    "RightFoot"
+   ],
+   "extensions": [
+    {
+     "bone": "Spine_Float",
+     "role": "float",
+     "standard": "X_SpineFloat_C0"
+    },
+    {
+     "bone": "Core_OuterBand",
+     "role": "orbit",
+     "standard": "X_CoreOuterBand_C0"
+    },
+    {
+     "bone": "Eye_Iris",
+     "role": "drift",
+     "standard": "X_EyeIris_C0"
+    }
+   ],
+   "sockets": [
+    "Root"
+   ],
+   "clips": [
+    "attack",
+    "death",
+    "hit",
+    "idle",
+    "walk"
+   ],
+   "missingClips": [],
+   "hasOptional": []
+  },
+  {
+   "key": "r1410:fallenKnight",
+   "name": "타락천사 기사",
+   "glb": "assets/r1410/l301-boss-fallen-knight.glb",
+   "sha256": "f45afe44044524816211dde1ed1d714dd8c3bb8dac3ea9eb2c81c0525ca8ad57",
+   "bytes": 1859116,
+   "joints": 26,
+   "archetype": "Humanoid+Wings+Cloth",
+   "humanoid": {
+    "Hips": "Hip",
+    "Spine": "Spine",
+    "Spine1": "Chest",
+    "Head": "Head",
+    "RightArm": "ArmR",
+    "RightForeArm": "ForearmR",
+    "RightHand": "HandR",
+    "LeftArm": "ArmL",
+    "LeftForeArm": "ForearmL",
+    "LeftHand": "HandL",
+    "RightUpLeg": "ThighR",
+    "RightLeg": "ShinR",
+    "RightFoot": "FootR",
+    "LeftUpLeg": "ThighL",
+    "LeftLeg": "ShinL",
+    "LeftFoot": "FootL"
+   },
+   "missingHumanoid": [],
+   "extensions": [
+    {
+     "bone": "CapeBase",
+     "role": "cloth",
+     "standard": "X_CapeBase_C0"
+    },
+    {
+     "bone": "CapeTip",
+     "role": "cloth",
+     "standard": "X_CapeTip_C1"
+    },
+    {
+     "bone": "WingBaseL",
+     "role": "wing",
+     "standard": "X_WingBase_L0"
+    },
+    {
+     "bone": "WingBendL",
+     "role": "wing",
+     "standard": "X_WingBend_L1"
+    },
+    {
+     "bone": "WingTipL",
+     "role": "wing",
+     "standard": "X_WingTip_L1"
+    },
+    {
+     "bone": "WingBaseR",
+     "role": "wing",
+     "standard": "X_WingBase_R0"
+    },
+    {
+     "bone": "WingBendR",
+     "role": "wing",
+     "standard": "X_WingBend_R1"
+    },
+    {
+     "bone": "WingTipR",
+     "role": "wing",
+     "standard": "X_WingTip_R1"
+    }
+   ],
+   "sockets": [
+    "Root",
+    "Weapon"
+   ],
+   "clips": [
+    "attack",
+    "death",
+    "hit",
+    "idle",
+    "walk"
+   ],
+   "missingClips": [],
+   "hasOptional": []
+  },
+  {
+   "key": "r1410:greatGatekeeper02",
+   "name": "대수문장 02",
+   "glb": "assets/r1411/kair-great-02.glb",
+   "sha256": "4de38ebbb11b71cb06e8e0e031e9a7583e276256cb63edc8e30439b8ebe4fe6b",
+   "bytes": 1633780,
+   "joints": 16,
+   "archetype": "Floating+Cloth+Orbit",
+   "humanoid": {
+    "Spine1": "Chest",
+    "Head": "Head"
+   },
+   "missingHumanoid": [
+    "Hips",
+    "Spine",
+    "LeftArm",
+    "LeftForeArm",
+    "LeftHand",
+    "RightArm",
+    "RightForeArm",
+    "RightHand",
+    "LeftUpLeg",
+    "LeftLeg",
+    "LeftFoot",
+    "RightUpLeg",
+    "RightLeg",
+    "RightFoot"
+   ],
+   "extensions": [
+    {
+     "bone": "Spine_Float",
+     "role": "float",
+     "standard": "X_SpineFloat_C0"
+    },
+    {
+     "bone": "Timing_Ring",
+     "role": "orbit",
+     "standard": "X_TimingRing_C0"
+    },
+    {
+     "bone": "Veil_L",
+     "role": "cloth",
+     "standard": "X_Veil_L0"
+    },
+    {
+     "bone": "Veil_R",
+     "role": "cloth",
+     "standard": "X_Veil_R0"
+    },
+    {
+     "bone": "Veil_Trail",
+     "role": "cloth",
+     "standard": "X_VeilTrail_C0"
+    },
+    {
+     "bone": "Veil_Tip",
+     "role": "cloth",
+     "standard": "X_VeilTip_C1"
+    }
+   ],
+   "sockets": [
+    "Root",
+    "Arm_Staff",
+    "Forearm_Staff",
+    "Hand_Staff",
+    "Staff"
+   ],
+   "clips": [
+    "attack",
+    "death",
+    "hit",
+    "idle",
+    "walk"
+   ],
+   "missingClips": [],
+   "hasOptional": []
+  },
+  {
+   "key": "r1410:hanLian",
+   "name": "이단의목사 한리안",
+   "glb": "assets/r1412/c103-mid-hanlian.glb",
+   "sha256": "f647d71d85bf3245cc5ff19bb6de0ab343df256f9a1848901155e27b93754a0b",
+   "bytes": 2993484,
+   "joints": 26,
+   "archetype": "Humanoid+Cloth",
+   "humanoid": {
+    "Hips": "Pelvis",
+    "Spine": "Spine",
+    "Spine1": "Chest",
+    "Neck": "Neck",
+    "Head": "Head",
+    "RightShoulder": "Shoulder_R",
+    "RightArm": "Arm_R",
+    "RightForeArm": "Forearm_R",
+    "RightHand": "Hand_R",
+    "LeftShoulder": "Shoulder_L",
+    "LeftArm": "Arm_L",
+    "LeftForeArm": "Forearm_L",
+    "LeftHand": "Hand_L",
+    "RightUpLeg": "Thigh_R",
+    "RightLeg": "Shin_R",
+    "RightFoot": "Foot_R",
+    "LeftUpLeg": "Thigh_L",
+    "LeftLeg": "Shin_L",
+    "LeftFoot": "Foot_L"
+   },
+   "missingHumanoid": [],
+   "extensions": [
+    {
+     "bone": "Hem_C",
+     "role": "cloth",
+     "standard": "X_Hem_C0"
+    },
+    {
+     "bone": "Hem_R",
+     "role": "cloth",
+     "standard": "X_Hem_R0"
+    },
+    {
+     "bone": "HemTip_R",
+     "role": "cloth",
+     "standard": "X_HemTip_R1"
+    },
+    {
+     "bone": "Hem_L",
+     "role": "cloth",
+     "standard": "X_Hem_L0"
+    },
+    {
+     "bone": "HemTip_L",
+     "role": "cloth",
+     "standard": "X_HemTip_L1"
+    }
+   ],
+   "sockets": [
+    "Root",
+    "Book"
+   ],
+   "clips": [
+    "idle",
+    "walk",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "missingClips": [],
+   "hasOptional": []
+  },
+  {
+   "key": "r1410:networkChorus",
+   "name": "네트워크 합창체",
+   "glb": "assets/r1414/c102-boss-network-chorus.glb",
+   "sha256": "5dceb07f932ef575b4d98d36114d73947f1c62a797a55694f0a15f32fdf5ff7b",
+   "bytes": 1665764,
+   "joints": 22,
+   "archetype": "Floating+Cloth",
+   "humanoid": {},
+   "missingHumanoid": [
+    "Hips",
+    "Spine",
+    "Spine1",
+    "Head",
+    "LeftArm",
+    "LeftForeArm",
+    "LeftHand",
+    "RightArm",
+    "RightForeArm",
+    "RightHand",
+    "LeftUpLeg",
+    "LeftLeg",
+    "LeftFoot",
+    "RightUpLeg",
+    "RightLeg",
+    "RightFoot"
+   ],
+   "extensions": [
+    {
+     "bone": "Spine_Organ",
+     "role": "spine",
+     "standard": "X_SpineOrgan_C0"
+    },
+    {
+     "bone": "Outer_L",
+     "role": "jaw",
+     "standard": "X_Outer_L0"
+    },
+    {
+     "bone": "Mouth_Outer_L",
+     "role": "jaw",
+     "standard": "X_MouthOuter_L0"
+    },
+    {
+     "bone": "Inner_L",
+     "role": "jaw",
+     "standard": "X_Inner_L0"
+    },
+    {
+     "bone": "Mouth_Inner_L",
+     "role": "jaw",
+     "standard": "X_MouthInner_L0"
+    },
+    {
+     "bone": "Cantor",
+     "role": "jaw",
+     "standard": "X_Cantor_C0"
+    },
+    {
+     "bone": "Mouth_Cantor",
+     "role": "jaw",
+     "standard": "X_MouthCantor_C0"
+    },
+    {
+     "bone": "Inner_R",
+     "role": "jaw",
+     "standard": "X_Inner_R0"
+    },
+    {
+     "bone": "Mouth_Inner_R",
+     "role": "jaw",
+     "standard": "X_MouthInner_R0"
+    },
+    {
+     "bone": "Outer_R",
+     "role": "jaw",
+     "standard": "X_Outer_R0"
+    },
+    {
+     "bone": "Mouth_Outer_R",
+     "role": "jaw",
+     "standard": "X_MouthOuter_R0"
+    },
+    {
+     "bone": "Shroud_L",
+     "role": "cloth",
+     "standard": "X_Shroud_L0"
+    },
+    {
+     "bone": "Shroud_C",
+     "role": "cloth",
+     "standard": "X_Shroud_C0"
+    },
+    {
+     "bone": "Shroud_R",
+     "role": "cloth",
+     "standard": "X_Shroud_R0"
+    }
+   ],
+   "sockets": [
+    "Root",
+    "Pipe_0",
+    "Pipe_1",
+    "Pipe_2",
+    "Pipe_3",
+    "Pipe_4",
+    "Pipe_5",
+    "Pipe_6"
+   ],
+   "clips": [
+    "attack",
+    "death",
+    "hit",
+    "idle",
+    "walk"
+   ],
+   "missingClips": [],
+   "hasOptional": []
+  },
+  {
+   "key": "r1410:baekion",
+   "name": "이단의목사 백이온",
+   "glb": "assets/r1425/c103-boss-baekion.glb",
+   "sha256": "992cadc6efd44f42ec9b28dbde60243000ddb16ebc474a1111e77de9d872e260",
+   "bytes": 1861680,
+   "joints": 27,
+   "archetype": "Floating+Cloth",
+   "humanoid": {
+    "Hips": "Pelvis",
+    "Spine": "Spine",
+    "Spine1": "Chest",
+    "Neck": "Neck",
+    "Head": "Head",
+    "LeftShoulder": "Shoulder_L",
+    "LeftArm": "Arm_L",
+    "LeftForeArm": "Forearm_L",
+    "LeftHand": "Hand_L",
+    "RightShoulder": "Shoulder_R",
+    "RightArm": "Arm_R",
+    "RightForeArm": "Forearm_R",
+    "RightHand": "Hand_R"
+   },
+   "missingHumanoid": [
+    "LeftUpLeg",
+    "LeftLeg",
+    "LeftFoot",
+    "RightUpLeg",
+    "RightLeg",
+    "RightFoot"
+   ],
+   "extensions": [
+    {
+     "bone": "Hair_L",
+     "role": "hair",
+     "standard": "X_Hair_L0"
+    },
+    {
+     "bone": "Hair_R",
+     "role": "hair",
+     "standard": "X_Hair_R0"
+    },
+    {
+     "bone": "Hem_L",
+     "role": "cloth",
+     "standard": "X_Hem_L0"
+    },
+    {
+     "bone": "HemTip_L",
+     "role": "cloth",
+     "standard": "X_HemTip_L1"
+    },
+    {
+     "bone": "Cable_L",
+     "role": "chain",
+     "standard": "X_Cable_L0"
+    },
+    {
+     "bone": "CableArc_L",
+     "role": "chain",
+     "standard": "X_CableArc_L0"
+    },
+    {
+     "bone": "CableEnd_L",
+     "role": "chain",
+     "standard": "X_CableEnd_L0"
+    },
+    {
+     "bone": "Hem_R",
+     "role": "cloth",
+     "standard": "X_Hem_R0"
+    },
+    {
+     "bone": "HemTip_R",
+     "role": "cloth",
+     "standard": "X_HemTip_R1"
+    },
+    {
+     "bone": "Cable_R",
+     "role": "chain",
+     "standard": "X_Cable_R0"
+    },
+    {
+     "bone": "CableArc_R",
+     "role": "chain",
+     "standard": "X_CableArc_R0"
+    },
+    {
+     "bone": "CableEnd_R",
+     "role": "chain",
+     "standard": "X_CableEnd_R0"
+    },
+    {
+     "bone": "HemCenter",
+     "role": "cloth",
+     "standard": "X_HemCenter_C0"
+    }
+   ],
+   "sockets": [
+    "Root"
+   ],
+   "clips": [
+    "idle",
+    "walk",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "missingClips": [],
+   "hasOptional": []
+  },
+  {
+   "key": "r1410:cultLeader",
+   "name": "교만의 사이보그 교주",
+   "glb": "assets/r1426/c104-boss-cult-leader.glb",
+   "sha256": "a22cf3ebb4edbcacb9adb0cfaf087b6c86f333c59f42b6385b92ba8514c6197f",
+   "bytes": 2340384,
+   "joints": 27,
+   "archetype": "Floating+Cloth",
+   "humanoid": {
+    "Hips": "Pelvis",
+    "Spine": "Spine",
+    "Spine1": "Chest",
+    "Neck": "Neck",
+    "Head": "Head",
+    "LeftShoulder": "Shoulder_L",
+    "LeftArm": "Arm_L",
+    "LeftForeArm": "Forearm_L",
+    "LeftHand": "Hand_L",
+    "RightShoulder": "Shoulder_R",
+    "RightArm": "Arm_R",
+    "RightForeArm": "Forearm_R",
+    "RightHand": "Hand_R"
+   },
+   "missingHumanoid": [
+    "LeftUpLeg",
+    "LeftLeg",
+    "LeftFoot",
+    "RightUpLeg",
+    "RightLeg",
+    "RightFoot"
+   ],
+   "extensions": [
+    {
+     "bone": "Hair_L",
+     "role": "hair",
+     "standard": "X_Hair_L0"
+    },
+    {
+     "bone": "Hair_R",
+     "role": "hair",
+     "standard": "X_Hair_R0"
+    },
+    {
+     "bone": "Cable_L",
+     "role": "chain",
+     "standard": "X_Cable_L0"
+    },
+    {
+     "bone": "CableArc_L",
+     "role": "chain",
+     "standard": "X_CableArc_L0"
+    },
+    {
+     "bone": "CableEnd_L",
+     "role": "chain",
+     "standard": "X_CableEnd_L0"
+    },
+    {
+     "bone": "Cable_R",
+     "role": "chain",
+     "standard": "X_Cable_R0"
+    },
+    {
+     "bone": "CableArc_R",
+     "role": "chain",
+     "standard": "X_CableArc_R0"
+    },
+    {
+     "bone": "CableEnd_R",
+     "role": "chain",
+     "standard": "X_CableEnd_R0"
+    },
+    {
+     "bone": "Hem_L",
+     "role": "cloth",
+     "standard": "X_Hem_L0"
+    },
+    {
+     "bone": "HemTip_L",
+     "role": "cloth",
+     "standard": "X_HemTip_L1"
+    },
+    {
+     "bone": "Hem_R",
+     "role": "cloth",
+     "standard": "X_Hem_R0"
+    },
+    {
+     "bone": "HemTip_R",
+     "role": "cloth",
+     "standard": "X_HemTip_R1"
+    },
+    {
+     "bone": "HemCenter",
+     "role": "cloth",
+     "standard": "X_HemCenter_C0"
+    }
+   ],
+   "sockets": [
+    "Root"
+   ],
+   "clips": [
+    "attack",
+    "death",
+    "hit",
+    "idle",
+    "walk"
+   ],
+   "missingClips": [],
+   "hasOptional": []
+  },
+  {
+   "key": "r1410:execCore",
+   "name": "기계재판 집행핵",
+   "glb": "assets/r1427/c106-mid-exec-core.glb",
+   "sha256": "d95d1c3b8a7682bab5c866e5e327d485648016b8789c117f0a3463400bb4bb6f",
+   "bytes": 1502784,
+   "joints": 18,
+   "archetype": "Humanoid+Orbit",
+   "humanoid": {
+    "Hips": "Pelvis",
+    "Spine": "Spine",
+    "Spine1": "Chest",
+    "LeftArm": "UpperL",
+    "LeftForeArm": "ForeL",
+    "RightArm": "UpperR",
+    "RightForeArm": "ForeR",
+    "LeftUpLeg": "ThighL",
+    "LeftLeg": "ShinL",
+    "LeftFoot": "FootL",
+    "RightUpLeg": "ThighR",
+    "RightLeg": "ShinR",
+    "RightFoot": "FootR"
+   },
+   "missingHumanoid": [
+    "Head",
+    "LeftHand",
+    "RightHand"
+   ],
+   "extensions": [
+    {
+     "bone": "Claw",
+     "role": "limb",
+     "standard": "X_Claw_C0"
+    },
+    {
+     "bone": "EyeGlow",
+     "role": "drift",
+     "standard": "X_EyeGlow_C0"
+    }
+   ],
+   "sockets": [
+    "Root",
+    "Crown",
+    "Gavel"
+   ],
+   "clips": [
+    "Attack",
+    "Death",
+    "Hit",
+    "Idle",
+    "Walk"
+   ],
+   "missingClips": [],
+   "hasOptional": []
+  },
+  {
+   "key": "r1410:violetAngel",
+   "name": "보라검천사",
+   "glb": "assets/r1428/mb-dist01-violet-angel.glb",
+   "sha256": "8d9d5c37fb1f0d94075007375931e2ea57a60b80f87dcf90fbd68a0112b125ff",
+   "bytes": 2778080,
+   "joints": 42,
+   "archetype": "Humanoid+Arachnid+Wings+Cloth+Orbit",
+   "humanoid": {
+    "Hips": "Pelvis",
+    "Spine": "Spine",
+    "Spine1": "Chest",
+    "Head": "Head",
+    "LeftUpLeg": "Thigh_L",
+    "LeftLeg": "Shin_L",
+    "LeftFoot": "Foot_L",
+    "RightUpLeg": "Thigh_R",
+    "RightLeg": "Shin_R",
+    "RightFoot": "Foot_R"
+   },
+   "missingHumanoid": [
+    "LeftArm",
+    "LeftForeArm",
+    "LeftHand",
+    "RightArm",
+    "RightForeArm",
+    "RightHand"
+   ],
+   "extensions": [
+    {
+     "bone": "Hair",
+     "role": "hair",
+     "standard": "X_Hair_C0"
+    },
+    {
+     "bone": "Halo",
+     "role": "orbit",
+     "standard": "X_Halo_C0"
+    },
+    {
+     "bone": "ArmA_1",
+     "role": "limb",
+     "standard": "X_ArmA_C1"
+    },
+    {
+     "bone": "ArmA_2",
+     "role": "limb",
+     "standard": "X_ArmA_C2"
+    },
+    {
+     "bone": "ArmA_3",
+     "role": "limb",
+     "standard": "X_ArmA_C3"
+    },
+    {
+     "bone": "ArmB_1",
+     "role": "limb",
+     "standard": "X_ArmB_C1"
+    },
+    {
+     "bone": "ArmB_2",
+     "role": "limb",
+     "standard": "X_ArmB_C2"
+    },
+    {
+     "bone": "ArmB_3",
+     "role": "limb",
+     "standard": "X_ArmB_C3"
+    },
+    {
+     "bone": "AuxLA_1",
+     "role": "limb",
+     "standard": "X_AuxLA_C1"
+    },
+    {
+     "bone": "AuxLA_2",
+     "role": "limb",
+     "standard": "X_AuxLA_C2"
+    },
+    {
+     "bone": "AuxLA_3",
+     "role": "limb",
+     "standard": "X_AuxLA_C3"
+    },
+    {
+     "bone": "AuxLB_1",
+     "role": "limb",
+     "standard": "X_AuxLB_C1"
+    },
+    {
+     "bone": "AuxLB_2",
+     "role": "limb",
+     "standard": "X_AuxLB_C2"
+    },
+    {
+     "bone": "AuxLB_3",
+     "role": "limb",
+     "standard": "X_AuxLB_C3"
+    },
+    {
+     "bone": "AuxRA_1",
+     "role": "limb",
+     "standard": "X_AuxRA_C1"
+    },
+    {
+     "bone": "AuxRA_2",
+     "role": "limb",
+     "standard": "X_AuxRA_C2"
+    },
+    {
+     "bone": "AuxRA_3",
+     "role": "limb",
+     "standard": "X_AuxRA_C3"
+    },
+    {
+     "bone": "AuxRB_1",
+     "role": "limb",
+     "standard": "X_AuxRB_C1"
+    },
+    {
+     "bone": "AuxRB_2",
+     "role": "limb",
+     "standard": "X_AuxRB_C2"
+    },
+    {
+     "bone": "AuxRB_3",
+     "role": "limb",
+     "standard": "X_AuxRB_C3"
+    },
+    {
+     "bone": "Wing_L",
+     "role": "wing",
+     "standard": "X_Wing_L0"
+    },
+    {
+     "bone": "Wing_L_Mid",
+     "role": "wing",
+     "standard": "X_WingMid_L1"
+    },
+    {
+     "bone": "Wing_L_Tip",
+     "role": "wing",
+     "standard": "X_WingTip_L1"
+    },
+    {
+     "bone": "Wing_R",
+     "role": "wing",
+     "standard": "X_Wing_R0"
+    },
+    {
+     "bone": "Wing_R_Mid",
+     "role": "wing",
+     "standard": "X_WingMid_R1"
+    },
+    {
+     "bone": "Wing_R_Tip",
+     "role": "wing",
+     "standard": "X_WingTip_R1"
+    },
+    {
+     "bone": "Cloth_1",
+     "role": "cloth",
+     "standard": "X_Cloth_C1"
+    },
+    {
+     "bone": "Cloth_2",
+     "role": "cloth",
+     "standard": "X_Cloth_C2"
+    },
+    {
+     "bone": "Cloth_3",
+     "role": "cloth",
+     "standard": "X_Cloth_C3"
+    }
+   ],
+   "sockets": [
+    "ContactSettle",
+    "Root",
+    "Weapon"
+   ],
+   "clips": [
+    "Idle",
+    "Walk",
+    "Attack",
+    "Hit",
+    "Death"
+   ],
+   "missingClips": [],
+   "hasOptional": []
+  },
+  {
+   "key": "r1410:ledgerAuditor",
+   "name": "공실장부 당직감사",
+   "glb": "assets/r1428/mb-murder02-ledger-auditor.glb",
+   "sha256": "47b4ba10ce6ea7e617804c554c44be4c69d40039808963e394d59ef28f55e53a",
+   "bytes": 2100028,
+   "joints": 24,
+   "archetype": "Floating+Cloth",
+   "humanoid": {
+    "Hips": "Pelvis",
+    "Spine": "Spine",
+    "Spine1": "Chest",
+    "Head": "Head"
+   },
+   "missingHumanoid": [
+    "LeftArm",
+    "LeftForeArm",
+    "LeftHand",
+    "RightArm",
+    "RightForeArm",
+    "RightHand",
+    "LeftUpLeg",
+    "LeftLeg",
+    "LeftFoot",
+    "RightUpLeg",
+    "RightLeg",
+    "RightFoot"
+   ],
+   "extensions": [
+    {
+     "bone": "CoatL",
+     "role": "cloth",
+     "standard": "X_Coat_L0"
+    },
+    {
+     "bone": "HemL",
+     "role": "cloth",
+     "standard": "X_Hem_L0"
+    },
+    {
+     "bone": "CoatC",
+     "role": "cloth",
+     "standard": "X_CoatC_C0"
+    },
+    {
+     "bone": "HemC",
+     "role": "cloth",
+     "standard": "X_HemC_C0"
+    },
+    {
+     "bone": "CoatR",
+     "role": "cloth",
+     "standard": "X_Coat_R0"
+    },
+    {
+     "bone": "HemR",
+     "role": "cloth",
+     "standard": "X_Hem_R0"
+    },
+    {
+     "bone": "BellObject",
+     "role": "chain",
+     "standard": "X_BellObject_C0"
+    }
+   ],
+   "sockets": [
+    "Root",
+    "BellGrip",
+    "LedgerGrip"
+   ],
+   "clips": [
+    "Attack",
+    "Death",
+    "Hit",
+    "Idle",
+    "Walk"
+   ],
+   "missingClips": [],
+   "hasOptional": []
+  },
+  {
+   "key": "r1410:blueExecutor",
+   "name": "파란불",
+   "glb": "assets/r1428/blue-executor.glb",
+   "sha256": "ff17121e0791b21f551b8b376f7e76a4ce9423f9df0b5c353aabc9e046cf2d22",
+   "bytes": 2227396,
+   "joints": 29,
+   "archetype": "Humanoid+Cloth",
+   "humanoid": {
+    "Hips": "Pelvis",
+    "Spine": "Spine",
+    "Spine1": "Chest",
+    "Head": "Head",
+    "LeftUpLeg": "ThighL",
+    "LeftLeg": "ShinL",
+    "LeftFoot": "FootL",
+    "RightUpLeg": "ThighR",
+    "RightLeg": "ShinR",
+    "RightFoot": "FootR"
+   },
+   "missingHumanoid": [
+    "LeftArm",
+    "LeftForeArm",
+    "LeftHand",
+    "RightArm",
+    "RightForeArm",
+    "RightHand"
+   ],
+   "extensions": [
+    {
+     "bone": "Coat0",
+     "role": "cloth",
+     "standard": "X_Coat_C0"
+    },
+    {
+     "bone": "Hem0",
+     "role": "cloth",
+     "standard": "X_Hem_C0"
+    },
+    {
+     "bone": "Coat1",
+     "role": "cloth",
+     "standard": "X_Coat_C1"
+    },
+    {
+     "bone": "Hem1",
+     "role": "cloth",
+     "standard": "X_Hem_C1"
+    },
+    {
+     "bone": "Coat2",
+     "role": "cloth",
+     "standard": "X_Coat_C2"
+    },
+    {
+     "bone": "Hem2",
+     "role": "cloth",
+     "standard": "X_Hem_C2"
+    },
+    {
+     "bone": "Coat3",
+     "role": "cloth",
+     "standard": "X_Coat_C3"
+    },
+    {
+     "bone": "Hem3",
+     "role": "cloth",
+     "standard": "X_Hem_C3"
+    },
+    {
+     "bone": "Coat4",
+     "role": "cloth",
+     "standard": "X_Coat_C4"
+    },
+    {
+     "bone": "Hem4",
+     "role": "cloth",
+     "standard": "X_Hem_C4"
+    }
+   ],
+   "sockets": [
+    "Root",
+    "Harness",
+    "ArmTool",
+    "ForeTool",
+    "Tool"
+   ],
+   "clips": [
+    "Attack",
+    "Death",
+    "Hit",
+    "Idle",
+    "Walk"
+   ],
+   "missingClips": [],
+   "hasOptional": []
+  },
+  {
+   "key": "r1410:gate72",
+   "name": "교만의 잔향 · 제72문",
+   "glb": "assets/r1410/mb-ep1b01-gate72.glb",
+   "sha256": "87ede52735d6bb5f71781485ab4665f7dd19ca6875a92465e24c0986240cd9ce",
+   "bytes": 2086752,
+   "joints": 68,
+   "archetype": "Humanoid+Arachnid+Cloth",
+   "humanoid": {
+    "Hips": "Hip",
+    "Spine1": "Chest",
+    "Neck": "Neck",
+    "Head": "Head",
+    "LeftArm": "UpperL",
+    "LeftForeArm": "ForeL",
+    "LeftHand": "HandL",
+    "RightArm": "UpperR",
+    "RightForeArm": "ForeR",
+    "RightHand": "HandR",
+    "LeftLeg": "ShinL",
+    "LeftFoot": "FootL",
+    "RightLeg": "ShinR",
+    "RightFoot": "FootR"
+   },
+   "missingHumanoid": [
+    "Spine",
+    "LeftUpLeg",
+    "RightUpLeg"
+   ],
+   "extensions": [
+    {
+     "bone": "DigitL0",
+     "role": "limb",
+     "standard": "X_Digit_L0"
+    },
+    {
+     "bone": "DigitL1",
+     "role": "limb",
+     "standard": "X_Digit_L1"
+    },
+    {
+     "bone": "DigitL2",
+     "role": "limb",
+     "standard": "X_Digit_L2"
+    },
+    {
+     "bone": "DigitL3",
+     "role": "limb",
+     "standard": "X_Digit_L3"
+    },
+    {
+     "bone": "DigitL4",
+     "role": "limb",
+     "standard": "X_Digit_L4"
+    },
+    {
+     "bone": "DigitR0",
+     "role": "limb",
+     "standard": "X_Digit_R0"
+    },
+    {
+     "bone": "DigitR1",
+     "role": "limb",
+     "standard": "X_Digit_R1"
+    },
+    {
+     "bone": "DigitR2",
+     "role": "limb",
+     "standard": "X_Digit_R2"
+    },
+    {
+     "bone": "DigitR3",
+     "role": "limb",
+     "standard": "X_Digit_R3"
+    },
+    {
+     "bone": "DigitR4",
+     "role": "limb",
+     "standard": "X_Digit_R4"
+    },
+    {
+     "bone": "Cloth0",
+     "role": "cloth",
+     "standard": "X_Cloth_C0"
+    },
+    {
+     "bone": "Cloth1",
+     "role": "cloth",
+     "standard": "X_Cloth_C1"
+    },
+    {
+     "bone": "Cloth2",
+     "role": "cloth",
+     "standard": "X_Cloth_C2"
+    },
+    {
+     "bone": "Cloth3",
+     "role": "cloth",
+     "standard": "X_Cloth_C3"
+    },
+    {
+     "bone": "Cloth4",
+     "role": "cloth",
+     "standard": "X_Cloth_C4"
+    },
+    {
+     "bone": "Cloth5",
+     "role": "cloth",
+     "standard": "X_Cloth_C5"
+    },
+    {
+     "bone": "Cloth6",
+     "role": "cloth",
+     "standard": "X_Cloth_C6"
+    },
+    {
+     "bone": "Cloth7",
+     "role": "cloth",
+     "standard": "X_Cloth_C7"
+    },
+    {
+     "bone": "Cloth8",
+     "role": "cloth",
+     "standard": "X_Cloth_C8"
+    },
+    {
+     "bone": "Cloth9",
+     "role": "cloth",
+     "standard": "X_Cloth_C9"
+    },
+    {
+     "bone": "Cloth10",
+     "role": "cloth",
+     "standard": "X_Cloth_C10"
+    },
+    {
+     "bone": "Cloth11",
+     "role": "cloth",
+     "standard": "X_Cloth_C11"
+    }
+   ],
+   "sockets": [
+    "Root",
+    "Gem",
+    "Seal00",
+    "Seal01",
+    "Seal02",
+    "Seal03",
+    "Seal04",
+    "Seal05",
+    "Seal06",
+    "Seal07",
+    "Seal08",
+    "Seal09",
+    "Seal10",
+    "Seal11",
+    "Seal12",
+    "Seal13",
+    "Seal14",
+    "Seal15",
+    "Seal16",
+    "Seal17",
+    "Seal18",
+    "Seal19",
+    "Seal20",
+    "Seal21",
+    "Seal22",
+    "Seal23",
+    "FX_SealOrbit",
+    "FX_SealLeft",
+    "FX_SealRight",
+    "FX_SealLower"
+   ],
+   "clips": [
+    "attack",
+    "death",
+    "hit",
+    "idle",
+    "walk"
+   ],
+   "missingClips": [],
+   "hasOptional": []
+  },
+  {
+   "key": "r1410:flameKnight",
+   "name": "호텔 화염기사",
+   "glb": "assets/r1428/mb-ep1b07-flame-knight.glb",
+   "sha256": "40dd5c7fc4cc80f5985de424ae43c9f0a56ec5104b76092751a326bed45365cb",
+   "bytes": 1976092,
+   "joints": 22,
+   "archetype": "Humanoid+Cloth",
+   "humanoid": {
+    "Hips": "Pelvis",
+    "Spine": "Spine",
+    "Spine1": "Chest",
+    "Head": "Head",
+    "LeftArm": "Upper.L",
+    "LeftForeArm": "Fore.L",
+    "RightArm": "Upper.R",
+    "RightForeArm": "Fore.R",
+    "LeftUpLeg": "Thigh.L",
+    "LeftLeg": "Shin.L",
+    "LeftFoot": "Foot.L",
+    "RightUpLeg": "Thigh.R",
+    "RightLeg": "Shin.R",
+    "RightFoot": "Foot.R"
+   },
+   "missingHumanoid": [
+    "LeftHand",
+    "RightHand"
+   ],
+   "extensions": [
+    {
+     "bone": "Hose",
+     "role": "chain",
+     "standard": "X_Hose_C0"
+    },
+    {
+     "bone": "Cloth.L",
+     "role": "cloth",
+     "standard": "X_Cloth_L0"
+    },
+    {
+     "bone": "Cloth.R",
+     "role": "cloth",
+     "standard": "X_Cloth_R0"
+    },
+    {
+     "bone": "ClothBack",
+     "role": "cloth",
+     "standard": "X_ClothBack_C0"
+    }
+   ],
+   "sockets": [
+    "Root",
+    "Tank",
+    "Grip.L",
+    "Grip.R"
+   ],
+   "clips": [
+    "Attack",
+    "Death",
+    "Hit",
+    "Idle",
+    "Walk"
+   ],
+   "missingClips": [],
+   "hasOptional": []
+  },
+  {
+   "key": "r1410:firstComradeShade",
+   "name": "첫 동료의 악마잔영",
+   "glb": "assets/r1443/mb-dist04-first-comrade-shade.glb",
+   "sha256": "b58887f0ed54f36296fe09a6ca0b562c590cc25ca842ad98db01ac4986fc11d1",
+   "bytes": 2157060,
+   "joints": 30,
+   "archetype": "Humanoid+Cloth+Orbit",
+   "humanoid": {
+    "Spine": "Torso",
+    "LeftShoulder": "Shoulder.L",
+    "LeftArm": "Bicep.L",
+    "LeftHand": "Hand.L",
+    "RightShoulder": "Shoulder.R",
+    "RightArm": "Bicep.R",
+    "RightHand": "Hand.R",
+    "LeftLeg": "Greave.L",
+    "LeftFoot": "Boot.L",
+    "RightLeg": "Greave.R",
+    "RightFoot": "Boot.R"
+   },
+   "missingHumanoid": [
+    "Hips",
+    "Spine1",
+    "Head",
+    "LeftForeArm",
+    "RightForeArm",
+    "LeftUpLeg",
+    "RightUpLeg"
+   ],
+   "extensions": [
+    {
+     "bone": "Hover",
+     "role": "float",
+     "standard": "X_Hover_C0"
+    },
+    {
+     "bone": "WispL0",
+     "role": "drift",
+     "standard": "X_Wisp_L0"
+    },
+    {
+     "bone": "WispL1",
+     "role": "drift",
+     "standard": "X_Wisp_L1"
+    },
+    {
+     "bone": "WispR0",
+     "role": "drift",
+     "standard": "X_Wisp_R0"
+    },
+    {
+     "bone": "WispR1",
+     "role": "drift",
+     "standard": "X_Wisp_R1"
+    },
+    {
+     "bone": "WispL2",
+     "role": "drift",
+     "standard": "X_Wisp_L2"
+    },
+    {
+     "bone": "WispR2",
+     "role": "drift",
+     "standard": "X_Wisp_R2"
+    },
+    {
+     "bone": "Robe0",
+     "role": "cloth",
+     "standard": "X_Robe_C0"
+    },
+    {
+     "bone": "Robe1",
+     "role": "cloth",
+     "standard": "X_Robe_C1"
+    },
+    {
+     "bone": "Robe2",
+     "role": "cloth",
+     "standard": "X_Robe_C2"
+    },
+    {
+     "bone": "Robe3",
+     "role": "cloth",
+     "standard": "X_Robe_C3"
+    },
+    {
+     "bone": "Robe4",
+     "role": "cloth",
+     "standard": "X_Robe_C4"
+    },
+    {
+     "bone": "Robe5",
+     "role": "cloth",
+     "standard": "X_Robe_C5"
+    },
+    {
+     "bone": "Robe6",
+     "role": "cloth",
+     "standard": "X_Robe_C6"
+    },
+    {
+     "bone": "Robe7",
+     "role": "cloth",
+     "standard": "X_Robe_C7"
+    }
+   ],
+   "sockets": [
+    "Root",
+    "Helm"
+   ],
+   "clips": [
+    "idle",
+    "walk",
+    "attack",
+    "cast",
+    "hit",
+    "death"
+   ],
+   "missingClips": [],
+   "hasOptional": [
+    "cast"
+   ]
+  },
+  {
+   "key": "r1410:blackPillar",
+   "name": "소환진 검은기둥",
+   "glb": "assets/r1443/mb-dist06-black-pillar.glb",
+   "sha256": "5a312bec72fdf74e8e7cbcba080eb9cc89af1d879201f28f46d4f6b203f61e7d",
+   "bytes": 2584028,
+   "joints": 25,
+   "archetype": "Floating+Orbit",
+   "humanoid": {
+    "RightArm": "Up_R",
+    "RightForeArm": "Fore_R",
+    "RightHand": "Palm_R",
+    "LeftArm": "Up_L",
+    "LeftForeArm": "Fore_L",
+    "LeftHand": "Palm_L"
+   },
+   "missingHumanoid": [
+    "Hips",
+    "Spine",
+    "Spine1",
+    "Head",
+    "LeftUpLeg",
+    "LeftLeg",
+    "LeftFoot",
+    "RightUpLeg",
+    "RightLeg",
+    "RightFoot"
+   ],
+   "extensions": [
+    {
+     "bone": "Effigy_R",
+     "role": "limb",
+     "standard": "X_Effigy_R0"
+    },
+    {
+     "bone": "Effigy_L",
+     "role": "limb",
+     "standard": "X_Effigy_L0"
+    },
+    {
+     "bone": "Rubble0",
+     "role": "drift",
+     "standard": "X_Rubble_C0"
+    },
+    {
+     "bone": "Rubble1",
+     "role": "drift",
+     "standard": "X_Rubble_C1"
+    },
+    {
+     "bone": "Rubble2",
+     "role": "drift",
+     "standard": "X_Rubble_C2"
+    },
+    {
+     "bone": "Rubble3",
+     "role": "drift",
+     "standard": "X_Rubble_C3"
+    },
+    {
+     "bone": "Rubble4",
+     "role": "drift",
+     "standard": "X_Rubble_C4"
+    },
+    {
+     "bone": "Rubble5",
+     "role": "drift",
+     "standard": "X_Rubble_C5"
+    },
+    {
+     "bone": "Rubble6",
+     "role": "drift",
+     "standard": "X_Rubble_C6"
+    },
+    {
+     "bone": "Rubble7",
+     "role": "drift",
+     "standard": "X_Rubble_C7"
+    },
+    {
+     "bone": "Rubble8",
+     "role": "drift",
+     "standard": "X_Rubble_C8"
+    }
+   ],
+   "sockets": [
+    "Root",
+    "Plinth",
+    "Spire",
+    "Crown_R",
+    "Crown_L",
+    "Fissure",
+    "CoalBase"
+   ],
+   "clips": [
+    "idle",
+    "walk",
+    "attack",
+    "cast",
+    "hit",
+    "death"
+   ],
+   "missingClips": [],
+   "hasOptional": [
+    "cast"
+   ]
+  },
+  {
+   "key": "r1410:twB02",
+   "name": "대수문장 01",
+   "glb": "assets/r1431/bosses/SW-TOWER02-B02_GreatGatekeeper01.glb",
+   "sha256": "44fe7ea31fbe7637c3293359d6665d269c24a3803393cd7166926f195476da6d",
+   "bytes": 2684732,
+   "joints": 17,
+   "archetype": "Floating+Cloth",
+   "humanoid": {
+    "Spine1": "Chest",
+    "Head": "Head"
+   },
+   "missingHumanoid": [
+    "Hips",
+    "Spine",
+    "LeftArm",
+    "LeftForeArm",
+    "LeftHand",
+    "RightArm",
+    "RightForeArm",
+    "RightHand",
+    "LeftUpLeg",
+    "LeftLeg",
+    "LeftFoot",
+    "RightUpLeg",
+    "RightLeg",
+    "RightFoot"
+   ],
+   "extensions": [
+    {
+     "bone": "Spine_Float",
+     "role": "float",
+     "standard": "X_SpineFloat_C0"
+    },
+    {
+     "bone": "Veil_L",
+     "role": "cloth",
+     "standard": "X_Veil_L0"
+    },
+    {
+     "bone": "Veil_R",
+     "role": "cloth",
+     "standard": "X_Veil_R0"
+    },
+    {
+     "bone": "Veil_Trail",
+     "role": "cloth",
+     "standard": "X_VeilTrail_C0"
+    },
+    {
+     "bone": "Veil_Tip",
+     "role": "cloth",
+     "standard": "X_VeilTip_C1"
+    }
+   ],
+   "sockets": [
+    "Root",
+    "Crown_L",
+    "Crown_R",
+    "Arm_Staff",
+    "Forearm_Staff",
+    "Hand_Staff",
+    "Staff"
+   ],
+   "clips": [
+    "attack",
+    "death",
+    "hit",
+    "idle",
+    "move",
+    "skill"
+   ],
+   "missingClips": [],
+   "hasOptional": [
+    "skill"
+   ]
+  },
+  {
+   "key": "r1410:twB03",
+   "name": "대수문장 06",
+   "glb": "assets/r1431/bosses/SW-TOWER02-B03_GreatGatekeeper06.glb",
+   "sha256": "a511afe574afa6b92e55401ab5c6c83be445764e76dba75b82d73099e34bbb11",
+   "bytes": 2480656,
+   "joints": 23,
+   "archetype": "Humanoid+Cloth",
+   "humanoid": {
+    "Spine1": "Chest",
+    "Head": "Head",
+    "LeftUpLeg": "Thigh_L",
+    "LeftLeg": "Shin_L",
+    "LeftFoot": "Foot_L",
+    "RightUpLeg": "Thigh_R",
+    "RightLeg": "Shin_R",
+    "RightFoot": "Foot_R"
+   },
+   "missingHumanoid": [
+    "Hips",
+    "Spine",
+    "LeftArm",
+    "LeftForeArm",
+    "LeftHand",
+    "RightArm",
+    "RightForeArm",
+    "RightHand"
+   ],
+   "extensions": [
+    {
+     "bone": "Spine_Float",
+     "role": "float",
+     "standard": "X_SpineFloat_C0"
+    },
+    {
+     "bone": "Pendulum_L",
+     "role": "chain",
+     "standard": "X_Pendulum_L0"
+    },
+    {
+     "bone": "Pendulum_R",
+     "role": "chain",
+     "standard": "X_Pendulum_R0"
+    },
+    {
+     "bone": "Veil_L",
+     "role": "cloth",
+     "standard": "X_Veil_L0"
+    },
+    {
+     "bone": "Veil_R",
+     "role": "cloth",
+     "standard": "X_Veil_R0"
+    },
+    {
+     "bone": "Veil_Trail",
+     "role": "cloth",
+     "standard": "X_VeilTrail_C0"
+    },
+    {
+     "bone": "Veil_Tip",
+     "role": "cloth",
+     "standard": "X_VeilTip_C1"
+    }
+   ],
+   "sockets": [
+    "Root",
+    "Arm_Staff",
+    "Forearm_Staff",
+    "Hand_Staff",
+    "Staff"
+   ],
+   "clips": [
+    "attack",
+    "death",
+    "hit",
+    "idle",
+    "move",
+    "skill"
+   ],
+   "missingClips": [],
+   "hasOptional": [
+    "skill"
+   ]
+  },
+  {
+   "key": "r1410:twB05",
+   "name": "EGO 강탈 악몽왕",
+   "glb": "assets/r1431/bosses/SW-TOWER02-B05_NightmareKingEgo.glb",
+   "sha256": "7c704d4af6905b6428b52c02cbaea22e37f84970f3e1977d39ab647595e15e67",
+   "bytes": 2524544,
+   "joints": 25,
+   "archetype": "Humanoid+Cloth",
+   "humanoid": {
+    "Hips": "Pelvis",
+    "Spine": "Spine",
+    "Spine1": "Chest",
+    "Neck": "Neck",
+    "Head": "Head",
+    "RightArm": "UpperArm_R",
+    "RightForeArm": "Forearm_R",
+    "LeftArm": "UpperArm_L",
+    "LeftForeArm": "Forearm_L",
+    "RightUpLeg": "Thigh_R",
+    "RightLeg": "Shin_R",
+    "RightFoot": "Foot_R",
+    "LeftUpLeg": "Thigh_L",
+    "LeftLeg": "Shin_L",
+    "LeftFoot": "Foot_L"
+   },
+   "missingHumanoid": [
+    "LeftHand",
+    "RightHand"
+   ],
+   "extensions": [
+    {
+     "bone": "Claw_R",
+     "role": "limb",
+     "standard": "X_Claw_R0"
+    },
+    {
+     "bone": "Claw_L",
+     "role": "limb",
+     "standard": "X_Claw_L0"
+    },
+    {
+     "bone": "Skirt_R",
+     "role": "cloth",
+     "standard": "X_Skirt_R0"
+    },
+    {
+     "bone": "Skirt_L",
+     "role": "cloth",
+     "standard": "X_Skirt_L0"
+    },
+    {
+     "bone": "Skirt_Back",
+     "role": "cloth",
+     "standard": "X_SkirtBack_C0"
+    }
+   ],
+   "sockets": [
+    "Root",
+    "Crown",
+    "Antlers_R",
+    "Antlers_R_tip",
+    "Antlers_L"
+   ],
+   "clips": [
+    "idle",
+    "move",
+    "attack",
+    "skill",
+    "hit",
+    "death"
+   ],
+   "missingClips": [],
+   "hasOptional": [
+    "skill"
+   ]
+  },
+  {
+   "key": "r1410:twB11",
+   "name": "초천사의 웃는 가면",
+   "glb": "assets/r1431/bosses/SW-TOWER02-B11_SmilingSeraphMask.glb",
+   "sha256": "44dd37cd4ca6b5ce83ca89f3c43e2141535b73c5cad55b2bc6e4402614bfd5fb",
+   "bytes": 2834224,
+   "joints": 23,
+   "archetype": "Floating+Wings+Cloth+Orbit",
+   "humanoid": {
+    "Spine1": "Chest",
+    "Head": "Head",
+    "RightArm": "Arm_R",
+    "RightHand": "Hand_R",
+    "LeftArm": "Arm_L",
+    "LeftHand": "Hand_L"
+   },
+   "missingHumanoid": [
+    "Hips",
+    "Spine",
+    "LeftForeArm",
+    "RightForeArm",
+    "LeftUpLeg",
+    "LeftLeg",
+    "LeftFoot",
+    "RightUpLeg",
+    "RightLeg",
+    "RightFoot"
+   ],
+   "extensions": [
+    {
+     "bone": "Float",
+     "role": "float",
+     "standard": "X_Float_C0"
+    },
+    {
+     "bone": "Halo",
+     "role": "orbit",
+     "standard": "X_Halo_C0"
+    },
+    {
+     "bone": "WingUpper_R",
+     "role": "wing",
+     "standard": "X_WingUpper_R0"
+    },
+    {
+     "bone": "WingUpperTip_R",
+     "role": "wing",
+     "standard": "X_WingUpperTip_R1"
+    },
+    {
+     "bone": "WingMiddle_R",
+     "role": "wing",
+     "standard": "X_WingMiddle_R1"
+    },
+    {
+     "bone": "WingMiddleTip_R",
+     "role": "wing",
+     "standard": "X_WingMiddleTip_R2"
+    },
+    {
+     "bone": "WingUpper_L",
+     "role": "wing",
+     "standard": "X_WingUpper_L0"
+    },
+    {
+     "bone": "WingUpperTip_L",
+     "role": "wing",
+     "standard": "X_WingUpperTip_L1"
+    },
+    {
+     "bone": "WingMiddle_L",
+     "role": "wing",
+     "standard": "X_WingMiddle_L1"
+    },
+    {
+     "bone": "WingMiddleTip_L",
+     "role": "wing",
+     "standard": "X_WingMiddleTip_L2"
+    },
+    {
+     "bone": "Skirt",
+     "role": "cloth",
+     "standard": "X_Skirt_C0"
+    },
+    {
+     "bone": "Veil",
+     "role": "cloth",
+     "standard": "X_Veil_C0"
+    },
+    {
+     "bone": "WingLower_R",
+     "role": "wing",
+     "standard": "X_WingLower_R2"
+    },
+    {
+     "bone": "WingLowerTip_R",
+     "role": "wing",
+     "standard": "X_WingLowerTip_R3"
+    },
+    {
+     "bone": "WingLower_L",
+     "role": "wing",
+     "standard": "X_WingLower_L2"
+    },
+    {
+     "bone": "WingLowerTip_L",
+     "role": "wing",
+     "standard": "X_WingLowerTip_L3"
+    }
+   ],
+   "sockets": [
+    "Root"
+   ],
+   "clips": [
+    "idle",
+    "move",
+    "attack",
+    "skill",
+    "hit",
+    "death"
+   ],
+   "missingClips": [],
+   "hasOptional": [
+    "skill"
+   ]
+  },
+  {
+   "key": "r1410:twB12",
+   "name": "겨울숲 가시파수",
+   "glb": "assets/r1431/bosses/SW-TOWER02-B12_WinterthornWarden.glb",
+   "sha256": "bbc5f97e5f9b8e746e8d4908ab12fc79f855044d5a42af5e35bff88a03f2c3f1",
+   "bytes": 2963044,
+   "joints": 20,
+   "archetype": "Humanoid",
+   "humanoid": {
+    "Hips": "Pelvis",
+    "Spine": "Spine",
+    "Spine1": "Chest",
+    "Head": "Head",
+    "RightShoulder": "Shoulder_R",
+    "RightForeArm": "Forearm_R",
+    "LeftShoulder": "Shoulder_L",
+    "LeftForeArm": "Forearm_L",
+    "RightUpLeg": "Thigh_R",
+    "RightLeg": "Shin_R",
+    "RightFoot": "Foot_R",
+    "LeftUpLeg": "Thigh_L",
+    "LeftLeg": "Shin_L",
+    "LeftFoot": "Foot_L"
+   },
+   "missingHumanoid": [
+    "LeftArm",
+    "LeftHand",
+    "RightArm",
+    "RightHand"
+   ],
+   "extensions": [
+    {
+     "bone": "Claw_R",
+     "role": "limb",
+     "standard": "X_Claw_R0"
+    },
+    {
+     "bone": "Claw_L",
+     "role": "limb",
+     "standard": "X_Claw_L0"
+    }
+   ],
+   "sockets": [
+    "Root",
+    "Crown",
+    "Thorn_R",
+    "Thorn_L"
+   ],
+   "clips": [
+    "idle",
+    "move",
+    "attack",
+    "skill",
+    "hit",
+    "death"
+   ],
+   "missingClips": [],
+   "hasOptional": [
+    "skill"
+   ]
+  },
+  {
+   "key": "r1410:twB01",
+   "name": "고블린 추장",
+   "glb": "assets/r1431/bosses/SW-TOWER02-B01_GoblinChieftain_wfix.glb",
+   "sha256": "00125fe2ba0b769ac609138a0a2b9af18800f6218d8006346b5bbabc9da6f943",
+   "bytes": 2043036,
+   "joints": 19,
+   "archetype": "Humanoid",
+   "humanoid": {
+    "Hips": "Pelvis",
+    "Spine": "Spine",
+    "Spine1": "Chest",
+    "Neck": "Neck",
+    "Head": "Head",
+    "LeftArm": "UpperArm_L",
+    "LeftForeArm": "Forearm_L",
+    "LeftHand": "Hand_L",
+    "RightArm": "UpperArm_R",
+    "RightForeArm": "Forearm_R",
+    "RightHand": "Hand_R",
+    "LeftUpLeg": "Thigh_L",
+    "LeftLeg": "Shin_L",
+    "LeftFoot": "Foot_L",
+    "RightUpLeg": "Thigh_R",
+    "RightLeg": "Shin_R",
+    "RightFoot": "Foot_R"
+   },
+   "missingHumanoid": [],
+   "extensions": [],
+   "sockets": [
+    "Root",
+    "HammerSocket"
+   ],
+   "clips": [
+    "idle",
+    "move",
+    "attack",
+    "skill",
+    "hit",
+    "death"
+   ],
+   "missingClips": [],
+   "hasOptional": [
+    "skill"
+   ]
+  },
+  {
+   "key": "r1410:twB04",
+   "name": "아르벨리아를 묶은 변조 명령",
+   "glb": "assets/r1431/bosses/SW-TOWER02-B04_Arbelia_wfix.glb",
+   "sha256": "7d36387cb04de06d21e4b152b4dc008cfbf4278518fd99dd68610ce12a76d982",
+   "bytes": 2175072,
+   "joints": 21,
+   "archetype": "Floating+Tail+Cloth+Orbit",
+   "humanoid": {
+    "Spine1": "Chest",
+    "Neck": "Neck",
+    "Head": "Head",
+    "RightArm": "Arm_R",
+    "RightForeArm": "Forearm_R",
+    "RightHand": "Palm_R",
+    "LeftArm": "Arm_L",
+    "LeftForeArm": "Forearm_L",
+    "LeftHand": "Palm_L"
+   },
+   "missingHumanoid": [
+    "Hips",
+    "Spine",
+    "LeftUpLeg",
+    "LeftLeg",
+    "LeftFoot",
+    "RightUpLeg",
+    "RightLeg",
+    "RightFoot"
+   ],
+   "extensions": [
+    {
+     "bone": "Float",
+     "role": "float",
+     "standard": "X_Float_C0"
+    },
+    {
+     "bone": "Halo",
+     "role": "orbit",
+     "standard": "X_Halo_C0"
+    },
+    {
+     "bone": "Orb",
+     "role": "drift",
+     "standard": "X_Orb_C0"
+    },
+    {
+     "bone": "Mantle_R",
+     "role": "cloth",
+     "standard": "X_Mantle_R0"
+    },
+    {
+     "bone": "Ribbon_R",
+     "role": "hair",
+     "standard": "X_Ribbon_R0"
+    },
+    {
+     "bone": "RibbonTip_R",
+     "role": "hair",
+     "standard": "X_RibbonTip_R1"
+    },
+    {
+     "bone": "Mantle_L",
+     "role": "cloth",
+     "standard": "X_Mantle_L0"
+    },
+    {
+     "bone": "Ribbon_L",
+     "role": "hair",
+     "standard": "X_Ribbon_L0"
+    },
+    {
+     "bone": "RibbonTip_L",
+     "role": "hair",
+     "standard": "X_RibbonTip_L1"
+    },
+    {
+     "bone": "Train",
+     "role": "cloth",
+     "standard": "X_Train_C0"
+    },
+    {
+     "bone": "TrainTail",
+     "role": "tail",
+     "standard": "X_TrainTail_C1"
+    }
+   ],
+   "sockets": [
+    "Root"
+   ],
+   "clips": [
+    "idle",
+    "move",
+    "attack",
+    "skill",
+    "hit",
+    "death"
+   ],
+   "missingClips": [],
+   "hasOptional": [
+    "skill"
+   ]
+  },
+  {
+   "key": "r1410:twB06",
+   "name": "소년이 된 총지배인 · 맘몬",
+   "glb": "assets/r1431/bosses/SW-TOWER02-B06_BoyMammon_wfix.glb",
+   "sha256": "3466d576f454ae25d9447440fe3bf1fb9e6f47e9435137e94c5fcc1602062b92",
+   "bytes": 2752028,
+   "joints": 24,
+   "archetype": "Humanoid+Tail+Cloth+Orbit",
+   "humanoid": {
+    "Hips": "Pelvis",
+    "Spine": "Spine",
+    "Spine1": "Chest",
+    "Neck": "Neck",
+    "Head": "Head",
+    "RightArm": "Arm_R",
+    "RightForeArm": "Forearm_R",
+    "RightHand": "Hand_R",
+    "LeftArm": "Arm_L",
+    "LeftForeArm": "Forearm_L",
+    "LeftHand": "Hand_L",
+    "RightUpLeg": "Thigh_R",
+    "RightLeg": "Shin_R",
+    "RightFoot": "Foot_R",
+    "LeftUpLeg": "Thigh_L",
+    "LeftLeg": "Shin_L",
+    "LeftFoot": "Foot_L"
+   },
+   "missingHumanoid": [],
+   "extensions": [
+    {
+     "bone": "Plume",
+     "role": "hair",
+     "standard": "X_Plume_C0"
+    },
+    {
+     "bone": "PlumeTip",
+     "role": "hair",
+     "standard": "X_PlumeTip_C1"
+    },
+    {
+     "bone": "Coin",
+     "role": "drift",
+     "standard": "X_Coin_C0"
+    },
+    {
+     "bone": "Coat_R",
+     "role": "cloth",
+     "standard": "X_Coat_R0"
+    },
+    {
+     "bone": "Coat_L",
+     "role": "cloth",
+     "standard": "X_Coat_L0"
+    },
+    {
+     "bone": "CoatTail",
+     "role": "tail",
+     "standard": "X_CoatTail_C1"
+    }
+   ],
+   "sockets": [
+    "Root"
+   ],
+   "clips": [
+    "idle",
+    "move",
+    "attack",
+    "skill",
+    "hit",
+    "death"
+   ],
+   "missingClips": [],
+   "hasOptional": [
+    "skill"
+   ]
+  },
+  {
+   "key": "r1410:twB07",
+   "name": "첫 동료의 악마잔영",
+   "glb": "assets/r1431/bosses/SW-TOWER02-B07_CompanionRevenant_wfix.glb",
+   "sha256": "e09f7b2672eed89f019114b8f2c1cc8ad3183ce1f24e208738c12efb42c426e2",
+   "bytes": 2379876,
+   "joints": 24,
+   "archetype": "Humanoid+Tail+Cloth",
+   "humanoid": {
+    "Hips": "Pelvis",
+    "Spine": "Spine",
+    "Spine1": "Chest",
+    "Neck": "Neck",
+    "Head": "Head",
+    "RightArm": "Arm_R",
+    "RightForeArm": "Forearm_R",
+    "RightHand": "Hand_R",
+    "LeftArm": "Arm_L",
+    "LeftForeArm": "Forearm_L",
+    "LeftHand": "Hand_L",
+    "RightUpLeg": "Thigh_R",
+    "RightLeg": "Shin_R",
+    "RightFoot": "Foot_R",
+    "LeftUpLeg": "Thigh_L",
+    "LeftLeg": "Shin_L",
+    "LeftFoot": "Foot_L"
+   },
+   "missingHumanoid": [],
+   "extensions": [
+    {
+     "bone": "Hair",
+     "role": "hair",
+     "standard": "X_Hair_C0"
+    },
+    {
+     "bone": "HairTip",
+     "role": "hair",
+     "standard": "X_HairTip_C1"
+    },
+    {
+     "bone": "Coat_R",
+     "role": "cloth",
+     "standard": "X_Coat_R0"
+    },
+    {
+     "bone": "Coat_L",
+     "role": "cloth",
+     "standard": "X_Coat_L0"
+    },
+    {
+     "bone": "CoatTail",
+     "role": "tail",
+     "standard": "X_CoatTail_C1"
+    }
+   ],
+   "sockets": [
+    "Root",
+    "Blade"
+   ],
+   "clips": [
+    "idle",
+    "move",
+    "attack",
+    "skill",
+    "hit",
+    "death"
+   ],
+   "missingClips": [],
+   "hasOptional": [
+    "skill"
+   ]
+  },
+  {
+   "key": "r1410:twB08",
+   "name": "숨이 끊긴 전령의 그림자",
+   "glb": "assets/r1431/bosses/SW-TOWER02-B08_ShadowCourier_wfix.glb",
+   "sha256": "8bec0a93057ac9d7205e55650ac1d558d6c11003f2c47bb5bd9e153f11114146",
+   "bytes": 2278832,
+   "joints": 21,
+   "archetype": "Floating+Tail+Cloth+Orbit",
+   "humanoid": {
+    "Spine": "Spine",
+    "Spine1": "Chest",
+    "Head": "Head",
+    "RightArm": "Arm_R",
+    "RightForeArm": "Forearm_R",
+    "RightHand": "Palm_R",
+    "LeftArm": "Arm_L",
+    "LeftForeArm": "Forearm_L",
+    "LeftHand": "Palm_L"
+   },
+   "missingHumanoid": [
+    "Hips",
+    "LeftUpLeg",
+    "LeftLeg",
+    "LeftFoot",
+    "RightUpLeg",
+    "RightLeg",
+    "RightFoot"
+   ],
+   "extensions": [
+    {
+     "bone": "Float",
+     "role": "float",
+     "standard": "X_Float_C0"
+    },
+    {
+     "bone": "HoodTip",
+     "role": "hair",
+     "standard": "X_HoodTip_C1"
+    },
+    {
+     "bone": "Scroll",
+     "role": "chain",
+     "standard": "X_Scroll_C0"
+    },
+    {
+     "bone": "Mantle_R",
+     "role": "cloth",
+     "standard": "X_Mantle_R0"
+    },
+    {
+     "bone": "Fringe_R",
+     "role": "orbit",
+     "standard": "X_Fringe_R0"
+    },
+    {
+     "bone": "Tail_R",
+     "role": "tail",
+     "standard": "X_Tail_R0"
+    },
+    {
+     "bone": "Mantle_L",
+     "role": "cloth",
+     "standard": "X_Mantle_L0"
+    },
+    {
+     "bone": "Fringe_L",
+     "role": "orbit",
+     "standard": "X_Fringe_L0"
+    },
+    {
+     "bone": "Tail_L",
+     "role": "tail",
+     "standard": "X_Tail_L0"
+    },
+    {
+     "bone": "Train",
+     "role": "cloth",
+     "standard": "X_Train_C0"
+    }
+   ],
+   "sockets": [
+    "Root",
+    "TrailingRoot"
+   ],
+   "clips": [
+    "idle",
+    "move",
+    "attack",
+    "skill",
+    "hit",
+    "death"
+   ],
+   "missingClips": [],
+   "hasOptional": [
+    "skill"
+   ]
+  },
+  {
+   "key": "r1410:twB13",
+   "name": "제4단계 전쟁관리자",
+   "glb": "assets/r1431/bosses/SW-TOWER02-B13_WarRegistrar_wfix.glb",
+   "sha256": "ecd0e629728ec2c96c93b8743c1d5b091b024f83b8e4910ec1daa8c009b71186",
+   "bytes": 2278256,
+   "joints": 25,
+   "archetype": "Humanoid+Tail+Cloth+Orbit",
+   "humanoid": {
+    "Hips": "Pelvis",
+    "Spine": "Spine",
+    "Spine1": "Chest",
+    "Neck": "Neck",
+    "Head": "Head",
+    "RightArm": "Arm_R",
+    "RightForeArm": "Forearm_R",
+    "RightHand": "Hand_R",
+    "LeftArm": "Arm_L",
+    "LeftForeArm": "Forearm_L",
+    "LeftHand": "Hand_L",
+    "RightUpLeg": "Thigh_R",
+    "RightLeg": "Shin_R",
+    "RightFoot": "Foot_R",
+    "LeftUpLeg": "Thigh_L",
+    "LeftLeg": "Shin_L",
+    "LeftFoot": "Foot_L"
+   },
+   "missingHumanoid": [],
+   "extensions": [
+    {
+     "bone": "Eye",
+     "role": "drift",
+     "standard": "X_Eye_C0"
+    },
+    {
+     "bone": "Hair",
+     "role": "hair",
+     "standard": "X_Hair_C0"
+    },
+    {
+     "bone": "HairTip",
+     "role": "hair",
+     "standard": "X_HairTip_C1"
+    },
+    {
+     "bone": "Coat_R",
+     "role": "cloth",
+     "standard": "X_Coat_R0"
+    },
+    {
+     "bone": "Coat_L",
+     "role": "cloth",
+     "standard": "X_Coat_L0"
+    },
+    {
+     "bone": "CoatTail",
+     "role": "tail",
+     "standard": "X_CoatTail_C1"
+    }
+   ],
+   "sockets": [
+    "Root",
+    "Blade"
+   ],
+   "clips": [
+    "idle",
+    "move",
+    "attack",
+    "skill",
+    "hit",
+    "death"
+   ],
+   "missingClips": [],
+   "hasOptional": [
+    "skill"
+   ]
+  },
+  {
+   "key": "r1410:twB14",
+   "name": "제8단계 자비 교정관",
+   "glb": "assets/r1431/bosses/SW-TOWER02-B14_MercyProctor_wfix.glb",
+   "sha256": "7c0d8f67cf2a9eafd7b05d4d1b45cf50546cb03dbf555c2444543973cfb6c39b",
+   "bytes": 2351200,
+   "joints": 22,
+   "archetype": "Floating+Tail+Cloth+Orbit",
+   "humanoid": {
+    "Spine": "Spine",
+    "Spine1": "Chest",
+    "Head": "Head",
+    "RightArm": "Arm_R",
+    "RightForeArm": "Forearm_R",
+    "RightHand": "Palm_R",
+    "LeftArm": "Arm_L",
+    "LeftForeArm": "Forearm_L",
+    "LeftHand": "Palm_L"
+   },
+   "missingHumanoid": [
+    "Hips",
+    "LeftUpLeg",
+    "LeftLeg",
+    "LeftFoot",
+    "RightUpLeg",
+    "RightLeg",
+    "RightFoot"
+   ],
+   "extensions": [
+    {
+     "bone": "Float",
+     "role": "float",
+     "standard": "X_Float_C0"
+    },
+    {
+     "bone": "HoodTip",
+     "role": "hair",
+     "standard": "X_HoodTip_C1"
+    },
+    {
+     "bone": "Orb",
+     "role": "drift",
+     "standard": "X_Orb_C0"
+    },
+    {
+     "bone": "Mantle_R",
+     "role": "cloth",
+     "standard": "X_Mantle_R0"
+    },
+    {
+     "bone": "Fringe_R",
+     "role": "orbit",
+     "standard": "X_Fringe_R0"
+    },
+    {
+     "bone": "Tail_R",
+     "role": "tail",
+     "standard": "X_Tail_R0"
+    },
+    {
+     "bone": "Mantle_L",
+     "role": "cloth",
+     "standard": "X_Mantle_L0"
+    },
+    {
+     "bone": "Fringe_L",
+     "role": "orbit",
+     "standard": "X_Fringe_L0"
+    },
+    {
+     "bone": "Tail_L",
+     "role": "tail",
+     "standard": "X_Tail_L0"
+    },
+    {
+     "bone": "Train",
+     "role": "cloth",
+     "standard": "X_Train_C0"
+    }
+   ],
+   "sockets": [
+    "Root",
+    "Sceptre",
+    "TrailingRoot"
+   ],
+   "clips": [
+    "idle",
+    "move",
+    "attack",
+    "skill",
+    "hit",
+    "death"
+   ],
+   "missingClips": [],
+   "hasOptional": [
+    "skill"
+   ]
+  },
+  {
+   "key": "r1410:twB15",
+   "name": "최초명령 코어 오염체",
+   "glb": "assets/r1431/bosses/SW-TOWER02-B15_FirstCommandBlight_wfix.glb",
+   "sha256": "86762a1691519770080a94274828dd429a425fe625c30228d2a9bd0748f2bd08",
+   "bytes": 2084120,
+   "joints": 23,
+   "archetype": "Humanoid+Orbit",
+   "humanoid": {
+    "Hips": "Pelvis",
+    "Spine": "Spine",
+    "Spine1": "Chest",
+    "Neck": "Neck",
+    "Head": "Head",
+    "RightArm": "Arm_R",
+    "RightForeArm": "Forearm_R",
+    "RightHand": "Hand_R",
+    "LeftArm": "Arm_L",
+    "LeftForeArm": "Forearm_L",
+    "LeftHand": "Hand_L",
+    "RightUpLeg": "Thigh_R",
+    "RightLeg": "Shin_R",
+    "RightFoot": "Foot_R",
+    "LeftUpLeg": "Thigh_L",
+    "LeftLeg": "Shin_L",
+    "LeftFoot": "Foot_L"
+   },
+   "missingHumanoid": [],
+   "extensions": [
+    {
+     "bone": "UpperChain",
+     "role": "chain",
+     "standard": "X_UpperChain_C0"
+    },
+    {
+     "bone": "Seal",
+     "role": "drift",
+     "standard": "X_Seal_C0"
+    },
+    {
+     "bone": "MiddleChain",
+     "role": "chain",
+     "standard": "X_MiddleChain_C1"
+    },
+    {
+     "bone": "LowerChain",
+     "role": "chain",
+     "standard": "X_LowerChain_C2"
+    }
+   ],
+   "sockets": [
+    "Root",
+    "Mask"
+   ],
+   "clips": [
+    "idle",
+    "move",
+    "attack",
+    "skill",
+    "hit",
+    "death"
+   ],
+   "missingClips": [],
+   "hasOptional": [
+    "skill"
+   ]
+  },
+  {
+   "key": "r1410:twB17",
+   "name": "코어 운반 집행자",
+   "glb": "assets/r1431/bosses/SW-TOWER02-B17_CoreBearer_wfix.glb",
+   "sha256": "f08902a562bb7104110f034321555d7582a2954d5fc04e767e245ad56b45dc57",
+   "bytes": 2812532,
+   "joints": 24,
+   "archetype": "Humanoid+Tail+Cloth",
+   "humanoid": {
+    "Hips": "Pelvis",
+    "Spine": "Spine",
+    "Spine1": "Chest",
+    "Neck": "Neck",
+    "Head": "Head",
+    "RightArm": "Arm_R",
+    "RightForeArm": "Forearm_R",
+    "RightHand": "Hand_R",
+    "LeftArm": "Arm_L",
+    "LeftForeArm": "Forearm_L",
+    "LeftHand": "Hand_L",
+    "RightUpLeg": "Thigh_R",
+    "RightLeg": "Shin_R",
+    "RightFoot": "Foot_R",
+    "LeftUpLeg": "Thigh_L",
+    "LeftLeg": "Shin_L",
+    "LeftFoot": "Foot_L"
+   },
+   "missingHumanoid": [],
+   "extensions": [
+    {
+     "bone": "Lantern",
+     "role": "chain",
+     "standard": "X_Lantern_C0"
+    },
+    {
+     "bone": "Pauldron_R",
+     "role": "cloth",
+     "standard": "X_Pauldron_R0"
+    },
+    {
+     "bone": "Pauldron_L",
+     "role": "cloth",
+     "standard": "X_Pauldron_L0"
+    },
+    {
+     "bone": "Coat_R",
+     "role": "cloth",
+     "standard": "X_Coat_R0"
+    },
+    {
+     "bone": "Coat_L",
+     "role": "cloth",
+     "standard": "X_Coat_L0"
+    },
+    {
+     "bone": "CoatTail",
+     "role": "tail",
+     "standard": "X_CoatTail_C1"
+    }
+   ],
+   "sockets": [
+    "Root"
+   ],
+   "clips": [
+    "idle",
+    "move",
+    "attack",
+    "skill",
+    "hit",
+    "death"
+   ],
+   "missingClips": [],
+   "hasOptional": [
+    "skill"
+   ]
+  },
+  {
+   "key": "r1410:twB19",
+   "name": "파란불 역주행 목격자",
+   "glb": "assets/r1431/bosses/SW-TOWER02-B19_WrongwayWitness_wfix.glb",
+   "sha256": "3d58b4e95fcb9986f530dd6a7f855c5388f3651e00b60482ab92b4d7185a8d62",
+   "bytes": 2080008,
+   "joints": 25,
+   "archetype": "Humanoid+Tail+Cloth+Orbit",
+   "humanoid": {
+    "Hips": "Pelvis",
+    "Spine": "Spine",
+    "Spine1": "Chest",
+    "Neck": "Neck",
+    "Head": "Head",
+    "RightArm": "Arm_R",
+    "RightForeArm": "Forearm_R",
+    "RightHand": "Hand_R",
+    "LeftArm": "Arm_L",
+    "LeftForeArm": "Forearm_L",
+    "LeftHand": "Hand_L",
+    "RightUpLeg": "Thigh_R",
+    "RightLeg": "Shin_R",
+    "RightFoot": "Foot_R",
+    "LeftUpLeg": "Thigh_L",
+    "LeftLeg": "Shin_L",
+    "LeftFoot": "Foot_L"
+   },
+   "missingHumanoid": [],
+   "extensions": [
+    {
+     "bone": "Circular",
+     "role": "drift",
+     "standard": "X_Circular_C0"
+    },
+    {
+     "bone": "Triangle",
+     "role": "drift",
+     "standard": "X_Triangle_C0"
+    },
+    {
+     "bone": "Coat_R",
+     "role": "cloth",
+     "standard": "X_Coat_R0"
+    },
+    {
+     "bone": "Coat_L",
+     "role": "cloth",
+     "standard": "X_Coat_L0"
+    },
+    {
+     "bone": "CoatTail",
+     "role": "tail",
+     "standard": "X_CoatTail_C1"
+    }
+   ],
+   "sockets": [
+    "Root",
+    "Signal",
+    "BackRack"
+   ],
+   "clips": [
+    "idle",
+    "move",
+    "attack",
+    "skill",
+    "hit",
+    "death"
+   ],
+   "missingClips": [],
+   "hasOptional": [
+    "skill"
+   ]
+  },
+  {
+   "key": "r1410:twB20",
+   "name": "진술 봉쇄 인과핵",
+   "glb": "assets/r1431/bosses/SW-TOWER02-B20_TestimonySeal_wfix.glb",
+   "sha256": "d84051741d97a48266f6d3678c9f027b0289d1709e169e069d8c49e703abee21",
+   "bytes": 2448404,
+   "joints": 22,
+   "archetype": "Humanoid+Tail+Orbit",
+   "humanoid": {
+    "Hips": "Pelvis",
+    "Spine": "Spine",
+    "Spine1": "Chest",
+    "Neck": "Neck",
+    "Head": "Head",
+    "RightArm": "Arm_R",
+    "RightForeArm": "Forearm_R",
+    "LeftArm": "Arm_L",
+    "LeftForeArm": "Forearm_L",
+    "RightUpLeg": "Thigh_R",
+    "RightLeg": "Shin_R",
+    "RightFoot": "Foot_R",
+    "LeftUpLeg": "Thigh_L",
+    "LeftLeg": "Shin_L",
+    "LeftFoot": "Foot_L"
+   },
+   "missingHumanoid": [
+    "LeftHand",
+    "RightHand"
+   ],
+   "extensions": [
+    {
+     "bone": "Eye",
+     "role": "drift",
+     "standard": "X_Eye_C0"
+    },
+    {
+     "bone": "Claw_R",
+     "role": "limb",
+     "standard": "X_Claw_R0"
+    },
+    {
+     "bone": "Claw_L",
+     "role": "limb",
+     "standard": "X_Claw_L0"
+    },
+    {
+     "bone": "Dorsal",
+     "role": "tail",
+     "standard": "X_Dorsal_C0"
+    },
+    {
+     "bone": "DorsalTip",
+     "role": "tail",
+     "standard": "X_DorsalTip_C1"
+    }
+   ],
+   "sockets": [
+    "Root"
+   ],
+   "clips": [
+    "idle",
+    "move",
+    "attack",
+    "skill",
+    "hit",
+    "death"
+   ],
+   "missingClips": [],
+   "hasOptional": [
+    "skill"
+   ]
+  },
+  {
+   "key": "r1410:twB21",
+   "name": "옥상 인과보관인",
+   "glb": "assets/r1431/bosses/SW-TOWER02-B21_RooftopKeeper_wfix.glb",
+   "sha256": "1f025ae25215b5ec069c36ec750e8403e6ac265b4c8f9103a6c1aa5adc3c6e5f",
+   "bytes": 2252152,
+   "joints": 23,
+   "archetype": "Humanoid+Tail+Cloth",
+   "humanoid": {
+    "Hips": "Pelvis",
+    "Spine": "Spine",
+    "Spine1": "Chest",
+    "Neck": "Neck",
+    "Head": "Head",
+    "RightArm": "Arm_R",
+    "RightForeArm": "Forearm_R",
+    "RightHand": "Hand_R",
+    "LeftArm": "Arm_L",
+    "LeftForeArm": "Forearm_L",
+    "LeftHand": "Hand_L",
+    "RightUpLeg": "Thigh_R",
+    "RightLeg": "Shin_R",
+    "RightFoot": "Foot_R",
+    "LeftUpLeg": "Thigh_L",
+    "LeftLeg": "Shin_L",
+    "LeftFoot": "Foot_L"
+   },
+   "missingHumanoid": [],
+   "extensions": [
+    {
+     "bone": "TallShutter",
+     "role": "chain",
+     "standard": "X_TallShutter_C0"
+    },
+    {
+     "bone": "ShortShutter",
+     "role": "chain",
+     "standard": "X_ShortShutter_C0"
+    },
+    {
+     "bone": "Coat_R",
+     "role": "cloth",
+     "standard": "X_Coat_R0"
+    },
+    {
+     "bone": "Coat_L",
+     "role": "cloth",
+     "standard": "X_Coat_L0"
+    },
+    {
+     "bone": "CoatTail",
+     "role": "tail",
+     "standard": "X_CoatTail_C1"
+    }
+   ],
+   "sockets": [
+    "Root"
+   ],
+   "clips": [
+    "idle",
+    "move",
+    "attack",
+    "skill",
+    "hit",
+    "death"
+   ],
+   "missingClips": [],
+   "hasOptional": [
+    "skill"
+   ]
+  }
+ ]
+}
