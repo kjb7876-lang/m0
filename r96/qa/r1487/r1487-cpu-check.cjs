@@ -148,4 +148,12 @@ ok(fs.readFileSync(ROOT+'/r96/runtime-inputs.json','utf8').includes(F)&&fs.readF
 ok(fs.readFileSync(ROOT+'/.github/workflows/pages.yml','utf8').includes('r96/qa/r1487/r1487-cpu-check.cjs'),'CI 줄');
 ok(!/new\s+[A-Za-z.]*WebGLRenderer|getContext\(\s*['"]webgl/.test(src),'새 WebGL 문맥·렌더러를 만들지 않음');
 ok(!/claude|opus|sonnet|fable/i.test(src),'모델 식별자 없음');
+// R1487d(사용자 12-17 14:16Z 카드: '시험 주소에서만 발록 직행') — 시험판 층 찾기·시험 주소 전용 바로 가기·보통 플레이 안내
+ok(typeof P.trialFloor==='function'&&P.trialFloor([{key:'r1410:a'},{key:'r1410:b'},{key:'r1338:balrog'}])===3&&P.trialFloor([{key:'x'}])===0&&P.trialFloor(null)===0&&P.trialFloor([])===0,'발록 층 번호 = 명단 순서+1(없으면 0)');
+ok(P.canJump({test:true},{reason:'boss'},5)===true&&P.canJump({test:false},{reason:'boss'},5)===false&&P.canJump({test:true},{reason:null},5)===false&&P.canJump({test:true},{reason:'boss'},0)===false,'바로 가기는 시험 주소·발록 아닌 층·발록 층 있음일 때만');
+ok(P.canJump({test:true},{reason:'tier'},5)===false,'저사양이면 바로 가기 없음(가도 완전 3D 불가)');
+ok(/data-c="jump"/.test(src)&&/function jumpToTrial/.test(src),'고르기 창 바로 가기 단추·처리');
+ok(/id:'r1487Trial'/.test(src)&&/function trialEntryOk/.test(src)&&/room&&room\.survivalR600/.test(src),'시험 주소 바깥 입구(스토리에서만, 무한생존 안에서는 없음)');
+ok(!/await T\.exit\(\)/.test(src.slice(src.indexOf('async function jumpToTrial'),src.indexOf('function trialEntryOk'))),'바로 가기가 진행 중인 탑(무한생존 길)을 몰래 나가지 않음');
+ok(typeof P.trialHint==='function'&&/5층/.test(P.trialHint(5))&&/발록/.test(P.trialHint(5))&&P.trialHint(0)==='','보통 플레이 1~4층 안내 문구');
 console.log('R1487 CPU 검사 통과',n);
