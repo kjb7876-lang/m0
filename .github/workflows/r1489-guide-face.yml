@@ -1,0 +1,55 @@
+name: R1489 guide facing (headless measurement)
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'r96/qa/r1489/**'
+      - 'r96/client-source/*r1489*.js'
+      - '.github/workflows/r1489-guide-face.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: r1489-guide-face-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  measure:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 80
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          show-progress: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Build site
+        run: python scripts/build-r96.py
+      - name: CPU checks
+        run: |
+          for f in r96/qa/r1489/*-cpu-check.cjs; do if [ -e "$f" ]; then node "$f"; fi; done
+      - name: Install pinned test browser
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.56.0
+          ok=0; if timeout 240 npx playwright install --with-deps chromium; then ok=1; fi
+          if [ "$ok" != 1 ]; then npx playwright install chromium; fi
+      - name: Measure guide facing
+        env:
+          SW_URL: http://127.0.0.1:4396/site/
+        run: |
+          mkdir -p r96/qa/r1489/evidence
+          python -m http.server 4396 --bind 127.0.0.1 --directory r96/hospital-three-pc > /tmp/r1489-http.log 2>&1 &
+          sleep 2
+          OUT=r96/qa/r1489/evidence/guide-face.json node r96/qa/r1489/guide-face.mjs 2>&1 | tee r96/qa/r1489/evidence/guide-face.txt
+      - name: Keep evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: r1489-guide-face
+          path: r96/qa/r1489/evidence
+          if-no-files-found: warn
