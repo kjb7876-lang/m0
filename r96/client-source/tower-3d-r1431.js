@@ -43,7 +43,7 @@
 //  · 미검증: 실제 GPU·실기기 모바일·자연 플레이, R1430 포탈과의 실제 왕복(그 오버레이가 아직 없음), 1인칭(미구현). 헤드리스 소프트웨어 렌더 검사만(r96/qa/r1431).
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_TOWER_R1431__)return;
-const REV='R1431-tower-3d-10';
+const REV='R1431-tower-3d-11';
 const SPEC=Object.freeze({size:24,grid:4,wallT:.4,wallH:6,railH:1,daisR:6,daisH:.15,duel:16,pillarH:6,pillarR:.6,steleH:1.6,doorW:2,doorH:2.35});
 const NEAR=1.5,FADE_SPAN=2,HERO_FX_PUSH=1,TRAIL_N=3,TRAIL_ALPHA=Object.freeze([.28,.18,.09]),AIR_BIAS=.75,GROUND_Y=.055,HOST_LAYER=2,FLOOR_LAYER=1,FLOOR_ORDER=.5;
 const GLB_URL='assets/r1431/SW-TOWER01_room_assembled.glb',LAYOUT_URL='assets/r1431/SW-TOWER01_layout.json',ATLAS_URL=v=>'assets/r1431/SW-TOWER01_atlas_'+v+'.png';
@@ -370,9 +370,14 @@ function buildPlaceholder(r){const T=r.T,g=new T.Group();g.name='r1431-tower-roo
  R.meshes=n;R.source='placeholder';return g;}
 // Dots 방: 조립본 glb 를 같은 장면에 얹는다. 자산을 못 읽으면(404·형식 오류·읽기 실패) 임시판이 그대로 남는다.
 const assetCache=new Map();
-function probeAssets(a,keep){a=a||assetsOf(ROOMS[0]);const key=String(a.glb)+'|'+String(a.layout);let st=assetCache.get(key);if(!st){st={layout:null,glb:false,urls:a,promise:null};assetCache.set(key,st);
-  st.promise=(async()=>{try{if(!a.glb||!a.layout)return st;const q=await fetch(a.layout,{credentials:'same-origin'});if(!q.ok)return st;const j=await q.json();const b=await fetch(a.glb,{method:'HEAD',credentials:'same-origin'});if(!b.ok)return st;
-    const C=collisionFromLayout(j);if(C.length>=4&&C.every(q=>!(q.min[0]<SPEC.duel/2&&q.max[0]>-SPEC.duel/2&&q.min[1]<SPEC.duel/2&&q.max[1]>-SPEC.duel/2))){st.layout=j;st.glb=true;}}catch(_){}return st;})();}
+// R1486(#1409 리뷰 P2): 미리 받기가 네트워크 실패로 끝나면 glb:false 가 영구히 남아 새로고침 전까지 임시 도형이었다.
+//  네트워크 실패(st.err)는 실제 입장 때 바로, 미리 받기에서는 PROBE_RETRY 초 뒤에 다시 받는다. 레이아웃이 기준에 안 맞은 경우는 그대로 둔다.
+const PROBE_RETRY=5;
+function probeAssets(a,keep){a=a||assetsOf(ROOMS[0]);const key=String(a.glb)+'|'+String(a.layout);let st=assetCache.get(key);
+ if(st&&st.err&&st.done&&(!keep||Date.now()/1000-st.at>PROBE_RETRY)){assetCache.delete(key);st=null;stats.probeRetries=(stats.probeRetries||0)+1;}
+ if(!st){st={layout:null,glb:false,urls:a,promise:null,err:false,done:false,at:Date.now()/1000};assetCache.set(key,st);
+  st.promise=(async()=>{try{if(!a.glb||!a.layout)return st;const q=await fetch(a.layout,{credentials:'same-origin'});if(!q.ok){st.err=true;return st;}const j=await q.json();const b=await fetch(a.glb,{method:'HEAD',credentials:'same-origin'});if(!b.ok){st.err=true;return st;}
+    const C=collisionFromLayout(j);if(C.length>=4&&C.every(q=>!(q.min[0]<SPEC.duel/2&&q.max[0]>-SPEC.duel/2&&q.min[1]<SPEC.duel/2&&q.max[1]>-SPEC.duel/2))){st.layout=j;st.glb=true;}}catch(_){st.err=true;}finally{st.done=true;st.at=Date.now()/1000;}return st;})();}
  if(!keep)assetState=st;return st.promise;}
 // R1484 미리 받아 두기(12-17, 죠죠 실제 플레이 "첫 로딩 렉이 심하다"): 방 glb(2.7MB)·보스 glb(~3MB)·방 그림·전투 이펙트 시트(18장 4.5MB)를
 //  들어간 뒤에야 받기 시작해 첫 층에서 멈칫했다. 무한생존 본진에서 북쪽 포탈이 열려 있으면 다음 도전 층을, 탑 안에서는 층을 깬 뒤 다음 층을

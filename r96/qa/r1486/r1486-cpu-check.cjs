@@ -54,4 +54,17 @@ ok(T.includes("hiddenUp:hiddenUp(r),")&&T.includes("&&!hiddenUp(r)&&"),'부르�
 {const W=fs.readFileSync(path.join(R,'runtime-text','survival-wings-r1430.js'),'utf8');const el=W.slice(W.indexOf('const EAST='),W.indexOf('\n',W.indexOf('const EAST=')));
  const q={};vm.createContext(q);vm.runInContext(`function G(f,d){try{return f()??d;}catch(_){return d;}}${el}\nlet shape='real';function WG(){return {pure:{EAST:shape==='real'?EAST:EAST.map(e=>[e.id,e.name])}};}${line('function finalId(){')}this.fid=finalId;this.set=v=>{shape=v;};this.last=EAST[EAST.length-1].id;`,q);
  ok(typeof q.last==='string'&&q.fid()===q.last,'실제 R1430 EAST({id,name})로 최종 보스 = 마지막 동쪽 보스(cult04)');ok(q.last==='cult04','마지막은 교만의 사이보그 교주');q.set('arr');ok(q.fid()===q.last,'[id,이름] 모양도 같은 보스');}
-console.log('R1486 CPU check OK',n,'assertions');
+// #1409 리뷰 P2: 미리 받기 네트워크 실패 뒤 다시 받기
+(async()=>{const TW=fs.readFileSync(path.join(R,'runtime-text','tower-3d-r1431.js'),'utf8');
+ ok(TW===fs.readFileSync(path.join(R,'client-source','tower-3d-r1431.js'),'utf8'),'탑 runtime-text 사본 같음');ok(TW.includes("REV='R1431-tower-3d-11'"),'탑 판 11');
+ const a0=TW.indexOf('const PROBE_RETRY='),a1=TW.indexOf('\n',TW.indexOf(' if(!keep)assetState=st;return st.promise;}',a0));const src=TW.slice(a0,a1);
+ const box={net:false,calls:0,clock:1000};vm.createContext(box);
+ vm.runInContext(`const SPEC={duel:4},stats={},assetCache=new Map();let assetState=null;const ROOMS=[{}];function assetsOf(){return {glb:'r.glb',layout:'r.json'};}
+ function collisionFromLayout(){return [{min:[3,3],max:[4,4]},{min:[3,3],max:[4,4]},{min:[3,3],max:[4,4]},{min:[3,3],max:[4,4]}];}
+ const Date={now:()=>clock*1000};async function fetch(u){calls++;if(!net)throw Error('offline');return {ok:true,json:async()=>({})};}
+ ${src}\nthis.probe=probeAssets;this.st=()=>assetState;this.stats=stats;`,box);
+ let st=await box.probe(null,true);ok(st.glb===false&&st.err===true,'미리 받기 오프라인 → 실패로 표시');
+ box.net=true;st=await box.probe(null,true);ok(st.glb===false,'미리 받기는 5초 안엔 다시 안 받음');
+ st=await box.probe(null,false);ok(st.glb===true&&box.st()===st&&box.stats.probeRetries===1,'실제 입장 때는 바로 다시 받아 진짜 GLB 사용(새로고침 없이)');
+ box.clock+=60;const c0=box.calls;st=await box.probe(null,true);ok(st.glb===true&&box.calls===c0,'성공한 결과는 다시 받지 않음');
+ console.log('R1486 CPU check OK',n,'assertions');})().catch(e=>{console.error(e);process.exit(1);});
