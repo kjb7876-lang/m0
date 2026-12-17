@@ -48,9 +48,9 @@ function world(o={}){
  ok(w.g('cam.x')-9===px-9&&w.g('cam.y')===20,'카메라도 같은 만큼');
  ok(w.g('route.length')>0&&w.g('route[0].x')>px,'남은 길은 앞쪽만');
  ok(w.g('document.getElementById("r1490Veil").style.opacity')==='0','전환 뒤 다시 밝음');
- // 쿨다운 6초 안에는 다시 안 함(길을 다시 길게 줘도)
- w.g('route=Array.from({length:30},(_,i)=>({x:player.x+1+i,y:20}))');w.run(3);ok(w.api.inspect().stats.cuts===1,'6초 안 다시 안 함');
- w.run(5);ok(w.api.inspect().stats.cuts===2,'6초 지나면 다시');
+ // 쿨다운 3.5초 안에는 다시 안 함(길을 다시 길게 줘도)
+ w.g('route=Array.from({length:30},(_,i)=>({x:player.x+1+i,y:20}))');w.run(2);ok(w.api.inspect().stats.cuts===1,'3.5초 안 다시 안 함');
+ w.run(2);ok(w.api.inspect().stats.cuts===2,'3.5초 지나면 다시');
  for(let k=0;k<6;k++){w.g('route=Array.from({length:30},(_,i)=>({x:player.x+1+i,y:20}))');w.run(7);}
  ok(w.api.inspect().stats.cuts===4&&w.api.inspect().why==='limit','한 방문 최대 4번');}
 // ② 하지 않는 때
