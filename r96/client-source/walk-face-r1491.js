@@ -1,4 +1,4 @@
-// R1489 — 사용자 2026-12-17 "히든에고영웅등 영웅들이 길잡이등으로 플레이할때 뒤나이상한곳을보고 움직이는버그 조사개선".
+// R1491 — 사용자 2026-12-17 "히든에고영웅등 영웅들이 길잡이등으로 플레이할때 뒤나이상한곳을보고 움직이는버그 조사개선".
 //  원인: 몸 방향(3D R1302·R1314, 2D 규칙 등)은 player.moveVX150/VY150 을 '이동 방향' 으로 쓴다. 그런데 이 값은 본 인라인
 //   tick 감싸기(tick150)가 tick 앞뒤 자리 차이로 잰 '실제 변위' 라서, 걷기 한 걸음 뒤에 붙는 밀림이 함께 들어간다.
 //   · separate3(몸 겹침 풀기): 겹친 적 하나마다 tick 마다 최대 0.08칸씩 영웅을 밀어낸다(60fps 걷기 한 걸음 ≈ 0.11칸).
@@ -9,10 +9,10 @@
 //   영웅이 걷는 중(player.moving)이고 실제 변위가 그 걷기 방향과 50° 넘게 어긋나거나 걷기 속도의 40% 아래로 줄었으면,
 //   moveVX150/VY150 을 걷기 방향·걷기 속도로 바꾼다. 어긋남이 작으면(보통 걷기·얕은 벽 미끄러짐) 손대지 않는다.
 //   자리·충돌·피해·길찾기는 그대로다. 걷지 않을 때(넉백만 받는 중 등)도 그대로다.
-//  끄기: localStorage['storyworld.r1489.walkFace']='off'. 점검: window.__STORYWORLD_WALK_FACE_R1489__.inspect()
+//  끄기: localStorage['storyworld.r1491.walkFace']='off'. 점검: window.__STORYWORLD_WALK_FACE_R1491__.inspect()
 (()=>{'use strict';
-if(typeof window==='undefined'||window.__STORYWORLD_WALK_FACE_R1489__)return;
-const REV='R1489-walk-face-1',KEY='storyworld.r1489.walkFace',TURN=50*Math.PI/180,SLOW=.4;
+if(typeof window==='undefined'||window.__STORYWORLD_WALK_FACE_R1491__)return;
+const REV='R1491-walk-face-1',KEY='storyworld.r1491.walkFace',TURN=50*Math.PI/180,SLOW=.4;
 let on=true;try{on=localStorage.getItem(KEY)!=='off';}catch(_){}
 const stats={ticks:0,walks:0,fixed:0,slowFixed:0,errors:0};let lastError=null,lastDev=null;
 const fin=Number.isFinite;
@@ -49,7 +49,7 @@ function install(){
  installed=true;return true;
 }
 install();
-window.__STORYWORLD_WALK_FACE_R1489__=Object.freeze({REV,
+window.__STORYWORLD_WALK_FACE_R1491__=Object.freeze({REV,
  inspect:()=>({REV,on,installed,...stats,lastDev:lastDev==null?null:+(lastDev*180/Math.PI).toFixed(1),lastError}),
  set:v=>{on=!!v;try{localStorage.setItem(KEY,on?'on':'off');}catch(_){}return on;},
  _fix:fix});
