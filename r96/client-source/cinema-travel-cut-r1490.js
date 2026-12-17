@@ -10,14 +10,14 @@
 //      착지점 10칸 안에 살아 있는 적이 있어도 옮기지 않음. 카메라는 검은 동안 엔진의 경계 맞춤을 한 번 거친다.)
 //     옮기는 자리는 길찾기가 이미 고른 길(선분 포함) 위의 자리이고 blocked 로 한 번 더 본다(막혔으면 길을 따라 물러나 빈 자리).
 //     2차: 단서를 얻은 뒤 문으로 되돌아가는 걷기는 길잡이가 점 하나짜리 곧은 길로 걸어서(실측 약 9~10초) 선분 위에서도 자르게 함. 마지막 5칸은 걸어서 다가가므로 조형물·단서·문 앞 동작은 그대로 보인다.
-//   · 한 번 전환한 뒤 3.5초(게임 시간)는 다시 하지 않는다(3차 실측: 6초면 단서 뒤 되돌아가는 걷기가 4초 남음). 한 지역 방문에 최대 6번(4차 실측: 불면귀 휴대폰에서 4번을 다 쓴 뒤 단서 뒤 되돌아가는 곧은 걷기 약 10초가 남음).
+//   · 한 번 전환한 뒤 3.5초(게임 시간)는 다시 하지 않는다(3차 실측: 6초면 단서 뒤 되돌아가는 걷기가 4초 남음). 한 지역 방문에 최대 10번(4차: 4번이면 휴대폰 불면귀에서 단서 뒤 곧은 걷기 10초가 남음, 6차: 6번이면 PC 불면귀에서 길잡이가 문까지 돌아가는 걷기 약 20초가 남음. 실제 빈도는 3.5초 쉬는 시간이 막는다).
 //  바꾸지 않는 것: 서사 글·순서, 곁일·단서·관문(R840/R1060/R790) 판정, 전투·체력·보상·세이브 형식. 영화 모드가 아니면(직접 조작·길잡이만 켠 경우) 아무것도 하지 않는다.
 //  끄기: localStorage['storyworld.r1490.travelCut']='{"on":false}'. 점검: window.__STORYWORLD_CINEMA_TRAVEL_CUT_R1490__.inspect()
 (()=>{'use strict';
 if(window.__STORYWORLD_CINEMA_TRAVEL_CUT_R1490__)return;
-const REV='R1490-cinema-travel-cut-5',KEY='storyworld.r1490.travelCut';
+const REV='R1490-cinema-travel-cut-6',KEY='storyworld.r1490.travelCut';
 const ZONES=new Set(['last302','last303']),PHASES=new Set(['door']);
-const CUT_MIN=14,KEEP=5,ENEMY_NEAR=10,COOLDOWN=3.5,MAX_PER_VISIT=6,FADE_IN=420,HOLD=120,FADE_OUT=480,ABORT_OUT=160,CHECK_MS=250;
+const CUT_MIN=14,KEEP=5,ENEMY_NEAR=10,COOLDOWN=3.5,MAX_PER_VISIT=10,FADE_IN=420,HOLD=120,FADE_OUT=480,ABORT_OUT=160,CHECK_MS=250;
 const VIDEO_ROOTS=['r309v','r368v','r369v','r372v','r617v'];
 let prefs={on:true};try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s.on==='boolean')prefs.on=s.on;}catch(_){}
 const stats={checks:0,cuts:0,aborted:0,skippedBlocked:0,savedTiles:0,errors:0};let lastError=null;
