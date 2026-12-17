@@ -43,7 +43,7 @@
 //  · 미검증: 실제 GPU·실기기 모바일·자연 플레이, R1430 포탈과의 실제 왕복(그 오버레이가 아직 없음), 1인칭(미구현). 헤드리스 소프트웨어 렌더 검사만(r96/qa/r1431).
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_TOWER_R1431__)return;
-const REV='R1431-tower-3d-9';
+const REV='R1431-tower-3d-10';
 const SPEC=Object.freeze({size:24,grid:4,wallT:.4,wallH:6,railH:1,daisR:6,daisH:.15,duel:16,pillarH:6,pillarR:.6,steleH:1.6,doorW:2,doorH:2.35});
 const NEAR=1.5,FADE_SPAN=2,HERO_FX_PUSH=1,TRAIL_N=3,TRAIL_ALPHA=Object.freeze([.28,.18,.09]),AIR_BIAS=.75,GROUND_Y=.055,HOST_LAYER=2,FLOOR_LAYER=1,FLOOR_ORDER=.5;
 const GLB_URL='assets/r1431/SW-TOWER01_room_assembled.glb',LAYOUT_URL='assets/r1431/SW-TOWER01_layout.json',ATLAS_URL=v=>'assets/r1431/SW-TOWER01_atlas_'+v+'.png';
@@ -283,6 +283,8 @@ function dropCommand(c){const o=c&&c.owner;if(!o||c.kind==='text')return false;r
 // ───────── 상태 ─────────
 let S=null,stage=null,entering=0,busy=false,serial=0,makeNative=null,installed=false,inHit=0,inKill=false,rosterCache=null,assetState=null;
 const here=()=>!!(S&&S.active&&stage&&G(()=>room,null)===stage&&stage.towerR1431===true);
+// R1485: 다음 층을 읽는 동안(아직 앞 층 방) — 엔진 바닥·벽이 다시 보이거나 확대가 풀려 깜빡이지 않게
+const loadingNext=()=>!!(S&&S.active&&entering>0&&G(()=>room&&room.towerR1431===true,false));
 const now=()=>G(()=>time,0);
 const host=()=>{const r=G(()=>window.__STORYWORLD_PHASE1__.controller.state.three,null);return r&&r.scene&&r.T&&r.projection&&r.commands?r:null;};
 // 명단에서 빼 두는 것: 표는 3d 지만 지금 게임 그림이 3D 모델과 다른 모습이라 3D 로 나오지 않는 보스(헤드리스 전수 확인 r96/qa/r1431/census.txt). 2D 로 나오면 '모든 보스 3D' 와 어긋난다.
@@ -376,6 +378,7 @@ function probeAssets(a,keep){a=a||assetsOf(ROOMS[0]);const key=String(a.glb)+'|'
 //  들어간 뒤에야 받기 시작해 첫 층에서 멈칫했다. 무한생존 본진에서 북쪽 포탈이 열려 있으면 다음 도전 층을, 탑 안에서는 층을 깬 뒤 다음 층을
 //  쉬는 틈(requestIdleCallback)에 미리 받는다. 방 glb 는 받은 바이트를 들고 있다가 그대로 쓴다(브라우저 캐시에 기대지 않음).
 //  보스는 그 오버레이의 warm(종류)로 미리 읽어 둔다(처음 보일 때 읽던 것을 앞당김). 데이터 절약(saveData)·2G 에서는 하지 않는다.
+const ADV_RETRY=2,DEATH_HP=.4,BIG_CALLS=240;/* 보스 크기 재기: 250ms × 240 = 1분까지만 */
 const WARM={done:new Set(),bytes:new Map(),busy:false,n:0,fx:false,last:0,err:0,floors:[]};
 function glbBytes(url){let p=WARM.bytes.get(url);if(!p){p=fetch(url,{credentials:'same-origin'}).then(q=>{if(!q.ok)throw Error('GLB HTTP '+q.status);return q.arrayBuffer();});WARM.bytes.set(url,p);p.catch(()=>{if(WARM.bytes.get(url)===p)WARM.bytes.delete(url);});}return p;}
 function warmGet(u){return fetch(u,{credentials:'same-origin'}).then(q=>q.ok?q.blob():null).catch(()=>null);}
@@ -768,7 +771,7 @@ function wrapScene(r){const sc=r&&r.commands;if(!sc||typeof sc.render!=='functio
  Object.assign(w,base);w.__r1431=true;sc.render=w;
  // CommandScene 이 명령마다 맨 안쪽에서 부르는 '보이는가' 질문에 끼어 3D 판으로 바꿀 그림을 가져온다 → R1369 등 모든 손질이 끝난 알파를 받는다.
  const vis=sc.visibleCommand24;if(typeof vis==='function'){const v=function(c){if(FX.collecting){try{if(take(c))return false;}catch(e){fail(e);}}return vis.apply(this,arguments);};Object.assign(v,vis);v.__r1431=true;sc.visibleCommand24=v;}}
-function before(r,frame){stats.frames++;if(!here()){if(r&&r.__r1431Hidden)restoreNative(r);return;}
+function before(r,frame){stats.frames++;if(!here()){if(r&&r.__r1431Hidden&&!loadingNext())restoreNative(r);return;}
  if(R.r&&R.r!==r){clearFx();dropRoom();}
  ensureRoom(r);placeRoom();hideNative(r);hideAtmos(r);wrapScene(r);
  if(Array.isArray(frame&&frame.commands)){const n0=frame.commands.length;frame.commands=frame.commands.filter(c=>!dropCommand(c));stats.dropped+=n0-frame.commands.length;}}
@@ -807,7 +810,7 @@ function spawnBoss(){const info=stage.towerInfoR1431,src=info.src,def=G(()=>regi
  if(!info.entry.mid){stage.engaged=true;e.phaseStage='active';e.phaseAge=0;e.rest=1.2;e.cd=1.5;}
  stage.enemies.push(e);S.boss=e;return e;}
 async function go(floor){const list=roster();if(!list.length||!S)return false;const N=list.length;floor=Math.max(1,Math.floor(+floor)||1);const entry=list[bossIndexOf(floor,N)],id=entry.zone,def=G(()=>regionById[id],null);if(!def)return false;
- await probeAssets(assetsOf(roomOf(floor)));const prev=stage,prevFloor=S.floor,prevCycle=S.cycle,prevPhase=S.phase,prevBoss=S.boss;S.floor=floor;S.cycle=cycleOf(floor,N);S.phase='loading';S.boss=null;S.big=false;S.bigDone=false;BIG.top=BIG.bar=BIG.top1=null;BIG.shift=0;BIG.n=0;BIG.next=0;
+ await probeAssets(assetsOf(roomOf(floor)));const prev=stage,prevFloor=S.floor,prevCycle=S.cycle,prevPhase=S.phase,prevBoss=S.boss;S.floor=floor;S.cycle=cycleOf(floor,N);S.phase='loading';S.boss=null;S.big=false;S.bigDone=false;BIG.top=BIG.bar=BIG.top1=null;BIG.shift=0;BIG.n=0;BIG.next=0;BIG.calls=0;
  queueRelease();stage=buildStage(entry,floor);if(S.lost||force2d||lowTier())stage.tower2dR1431=true;
  const old=def.paths;def.paths=[...new Set([...(old||[]),...srcPaths(stage.towerInfoR1431.src)])];
  const vis=G(()=>visited,null),vkey=G(()=>layerKey(id,'STORY'),null),hadVisit=!!(vis&&vkey!=null&&vis.has(vkey));
@@ -815,7 +818,7 @@ async function go(floor){const list=roster();if(!list.length||!S)return false;co
  const t=stage.exploration.towerR1431;entering++;let ok=false;
  try{ok=await enterRegion(id,null,{layer:'STORY',restore:true,noStory:true,position:{x:stage.exploration.entry.x,y:stage.exploration.entry.y}});}catch(e){fail(e);}
  finally{entering--;def.paths=old;if(lift)try{window.__STORYWORLD_COOP_SIM_R62__=CO;}catch(e){fail(e);}if(!hadVisit&&vis&&vkey!=null)try{vis.delete(vkey);}catch(_){}}
- if(!ok||G(()=>room,null)!==stage){stage=prev&&G(()=>room,null)===prev?prev:null;S.floor=prevFloor;S.cycle=prevCycle;S.phase=stage?(wingProgress?prevPhase:'fight'):'idle';if(wingProgress&&stage)S.boss=prevBoss;return false;}
+ if(!ok||G(()=>room,null)!==stage){stage=prev&&G(()=>room,null)===prev?prev:null;S.floor=prevFloor;S.cycle=prevCycle;S.phase=stage?prevPhase:'idle';if(stage)S.boss=prevBoss;return false;}
  try{guide=false;}catch(_){}
  const boss=spawnBoss();S.phase=boss?'fight':'cleared';S.floorAt=now();stats.floors++;evalMode();transition();
  if(!boss){if(wingProgress)notice('보스를 준비하지 못했습니다. 본진으로 돌아가 다시 시도하세요.');else openDoor();}
@@ -834,14 +837,14 @@ function pumpRelease(forceAll){for(let i=pending.length-1;i>=0;i--){const p=pend
   const cur=bossGroups();/* 같은 모델을 지금 보스가 쓰고 있으면(같은 보스가 이어짐) 풀지 않는다 */let shared=false;const geos=new Set();p.g.traverse(o=>{if(o.geometry)geos.add(o.geometry);});for(const g of cur){if(g===p.g)continue;g.traverse(o=>{if(o.geometry&&geos.has(o.geometry))shared=true;});}
   pending.splice(i,1);if(shared)continue;const st=releaseTree(p.g);released.floors++;released.geometries+=st.geometries;released.materials+=st.materials;released.textures+=st.textures;released.skeletons+=st.skeletons;}}
 // 큰 보스 재기: 3D 보스 그림의 머리 꼭대기를 화면(CSS px)으로 옮겨 보스 체력 막대 아래쪽과 견준다. 그 층에서 한 번 크다고 나오면 층이 끝날 때까지 1.0배(값이 오락가락하지 않게)
-const BIG={next:0,top:null,bar:null,n:0},BIG_SAMPLES=260,BIG_TRIES=16;
-function measureBig(any){const r=host(),b=S&&S.boss;if(!r||!b||!r.camera||!r.renderer)return null;const T=r.T,bar=document.getElementById('bossbar'),cv=r.renderer.domElement;if(!bar||!cv)return null;const br=bar.getBoundingClientRect(),cr=cv.getBoundingClientRect();if(!(br.height>0)||!(cr.height>0))return null;
+const BIG={next:0,top:null,bar:null,n:0,calls:0},BIG_SAMPLES=260,BIG_TRIES=16;
+function measureBig(any){const r=host(),b=S&&S.boss;if(!r||!b||!r.camera||!r.renderer)return null;{const s0=stage.exploration.towerR1431.boss;if(!any&&Math.hypot(b.x-s0.x,b.y-s0.y)>1.2+(BIG.shift||0))return null;}const T=r.T,bar=document.getElementById('bossbar'),cv=r.renderer.domElement;if(!bar||!cv)return null;const br=bar.getBoundingClientRect(),cr=cv.getBoundingClientRect();if(!(br.height>0)||!(cr.height>0))return null;
  /* 실제 꼭짓점(뼈대 변형 뒤)을 띄엄띄엄 비춰 잰다 — 묶음 상자는 쉬는 자세·먹선 껍데기 때문에 실제 머리보다 높게 나온다. 보스가 시작 자리 근처에 있을 때만(자리마다 화면 높이가 달라진다) */
  const s0=stage.exploration.towerR1431.boss;if(!any&&Math.hypot(b.x-s0.x,b.y-s0.y)>1.2+(BIG.shift||0))return null;let top=Infinity;const v=new T.Vector3();
  for(const g of bossGroups()){if(!g.visible)continue;g.updateMatrixWorld(true);g.traverse(o=>{const pos=o.isMesh&&o.visible&&!/ink/i.test(o.name||'')&&o.geometry&&o.geometry.attributes&&o.geometry.attributes.position;if(!pos)return;const st=Math.max(1,Math.floor(pos.count/BIG_SAMPLES));
    for(let k=0;k<pos.count;k+=st){if(typeof o.getVertexPosition==='function')o.getVertexPosition(k,v);else v.fromBufferAttribute(pos,k);v.applyMatrix4(o.matrixWorld).project(r.camera);const y=cr.top+(1-v.y)/2*cr.height;if(fin(y)&&y<top)top=y;}});}
  if(!fin(top))return null;return {top,bar:br.bottom};}
-function bigTick(){if(!S||S.phase!=='fight'||S.big&&S.bigDone||!S.big&&BIG.n>=BIG_TRIES)return;const t=typeof performance!=='undefined'?performance.now():Date.now();if(t<BIG.next)return;BIG.next=t+250;try{const m=measureBig();if(!m)return;
+function bigTick(){if(!S||S.phase!=='fight'||S.big&&S.bigDone||!S.big&&BIG.n>=BIG_TRIES)return;const t=typeof performance!=='undefined'?performance.now():Date.now();if(t<BIG.next)return;BIG.next=t+250;if(++BIG.calls>BIG_CALLS)return;try{const m=measureBig();if(!m)return;
   if(!S.big){BIG.top=m.top;BIG.bar=m.bar;BIG.n++;if(bigBoss(m.top,m.bar)){S.big=true;S.bigAt=t;stats.big=(stats.big||0)+1;}return;}
   /* 1.0배가 된 뒤(다음 재기) 다시 잰다 */BIG.top1=m.top;S.bigDone=true;const need=bigShift(m.top,m.bar);if(!(need>0))return;const b=S.boss,r=host(),c=stage.exploration.towerR1431.boss;if(!b||!r||Math.hypot(b.x-c.x,b.y-c.y)>1.2)return;
   const T=r.T,cr=r.renderer.domElement.getBoundingClientRect(),v=new T.Vector3(),sy=(x,z)=>{v.set(x,0,z).project(r.camera);return cr.top+(1-v.y)/2*cr.height;},ppm=sy(b.x+Math.SQRT1_2,b.y+Math.SQRT1_2)-sy(b.x,b.y);if(!(ppm>1))return;
@@ -852,7 +855,7 @@ function step(){if(!S||!S.active)return;evalMode();queueRelease();pumpRelease(fa
   const access=wingProgress?course()?.check(wingProgress,S.floor+1):null;
   if(!access||access.ok)openDoor();
   try{toast(access&&!access.ok?(S.floor+1)+'층: 생존 Lv.'+access.level+' 필요 · 왼쪽 「본진으로 귀환」(B)으로 돌아가 레벨을 올리세요.':'봉인문이 열렸습니다 · 북쪽 문으로 들어가면 '+(S.floor+1)+'층 · 쉬려면 왼쪽 「본진으로 귀환」(B)',4.2);}catch(_){}}
- if(S.phase==='cleared'&&(!wingProgress||S.doorOpen)&&!busy&&now()-(S.clearAt||0)>.6&&doorTrigger(stage.exploration,G(()=>player.x,NaN),G(()=>player.y,NaN)))advance();}
+ if(S.phase==='cleared'&&(!wingProgress||S.doorOpen)&&!busy&&now()-(S.clearAt||0)>.6&&!(now()-(S.advFailAt??-1e9)<ADV_RETRY)&&doorTrigger(stage.exploration,G(()=>player.x,NaN),G(()=>player.y,NaN)))advance();}
 function cleanupVisual(){try{clearFx();sfxClear(true);const r=R.r||host();dropRoom();if(r)restoreNative(r);const h=host();if(h&&h!==r)restoreNative(h);}catch(e){fail(e);}}
 function deactivate(){if(wingProgress)course()?.abandon(wingProgress);courseControls(false);wingProgress=null;wingApi=null;if(S)S.active=false;unzoom();queueRelease();cleanupVisual();stage=null;const d=document.getElementById('towerNoticeR1431');if(d)try{d.remove();}catch(_){}}
 async function enter(opt){if(busy||entering||(wingProgress&&(opt?.r1477Route!==wingProgress||S?.active)))return false;if(!install())return false;if(!G(()=>started,false)||G(()=>loading,false))return false;busy=true;
@@ -861,7 +864,8 @@ async function enter(opt){if(busy||entering||(wingProgress&&(opt?.r1477Route!==w
   S.doorOpen=false;const ok=await go(floor);if(!ok&&!stage){S.active=false;S=null;}return ok;}catch(e){fail(e);return false;}finally{busy=false;}}
 async function advance(){if(busy||entering||!S||!S.active)return false;
  if(wingProgress&&(S.phase!=='cleared'||!S.doorOpen||!course()?.check(wingProgress,S.floor+1)?.ok))return false;
- const door=S.doorOpen;busy=true;try{S.best=Math.max(S.best,S.phase==='cleared'?S.floor:S.floor-1);S.doorOpen=false;const ok=await go(S.floor+1);if(!ok&&wingProgress&&here())S.doorOpen=door;return ok;}catch(e){fail(e);return false;}finally{busy=false;}}
+ const door=S.doorOpen;busy=true;let ok=false;try{S.best=Math.max(S.best,S.phase==='cleared'?S.floor:S.floor-1);S.doorOpen=false;ok=await go(S.floor+1);return ok;}catch(e){fail(e);return false;}finally{busy=false;
+  /* R1485: 실패하면 문을 되돌리고 2초 쉰 뒤에만 다시(문 앞에 서 있으면 매 프레임 방을 다시 짓던 것) */if(!ok&&S&&S.active){if(here())S.doorOpen=door;S.advFailAt=now();stats.advFails=(stats.advFails||0)+1;try{toast('다음 층을 준비하지 못했습니다 · 잠시 뒤 문으로 다시 들어가거나 「본진으로 귀환」(B)',3.4);}catch(_){}}}}
 async function exit(){if(busy||entering||!S)return false;busy=true;const o=S.origin,api=wingApi;try{
   if(wingProgress){
    const old=stage,token=wingProgress,policy=course();
@@ -896,7 +900,7 @@ function install(){if(installed)return true;if(typeof makeRoom!=='function'||typ
  const EX=window.__STORYWORLD_EXPLORATION__;if(EX&&typeof EX.layout==='function'){const own={};for(const k of Object.keys(EX))own[k]=EX[k];own.layout=function(id,...a){if(stage&&S&&S.active&&id===stage.id&&!returningWing(id,G(()=>layer,''))&&G(()=>layer,'')==='STORY'&&(entering||G(()=>room,null)===stage))return stage.exploration;return EX.layout.call(EX,id,...a);};own.towerR1431=true;try{window.__STORYWORLD_EXPLORATION__=Object.freeze(own);}catch(e){fail(e);}}
  const getBase=getRoom;getRoom=function(id=zone,l=layer){if(stage&&S&&S.active&&id===stage.id&&!returningWing(id,l)&&l==='STORY'&&(entering||G(()=>room,null)===stage))return stage;return getBase.apply(this,arguments);};
  const enterBase=enterRegion;enterRegion=async function(...a){if(!entering&&S&&S.active&&!(returningWing(a[0],a[2]?.layer)&&a[2]?.restore===true&&a[2]?.noStory===true)){/* 메뉴 등 다른 길로 탑을 떠남: 탑 그림을 치우고 그대로 보낸다 */deactivate();S=null;}return enterBase.apply(this,a);};
- if(typeof cameraTick==='function'){const base=cameraTick;cameraTick=function(...a){unzoom();const r=base.apply(this,a);try{if(here()&&typeof zoom==='number'&&fin(zoom)&&zoom>0){Z.raw=zoom;const big=!!(S&&S.big);Z.f=big?1:TOWER_ZOOM;zoom=Z.set=zoomIn(zoom,true,big);}}catch(e){fail(e);}return r;};}
+ if(typeof cameraTick==='function'){const base=cameraTick;cameraTick=function(...a){unzoom();const r=base.apply(this,a);try{if((here()||loadingNext())&&typeof zoom==='number'&&fin(zoom)&&zoom>0){Z.raw=zoom;const big=!!(S&&S.big);Z.f=big?1:TOWER_ZOOM;zoom=Z.set=zoomIn(zoom,true,big);}}catch(e){fail(e);}return r;};}
  const tickBase=tick;tick=function(dt){const r=tickBase.apply(this,arguments);try{step();}catch(e){fail(e);}return r;};
  if(typeof gainXP==='function'){const base=gainXP;gainXP=function(...a){if(here()&&inKill)return;return base.apply(this,a);};}
  if(typeof hitEnemy==='function'){const base=hitEnemy;hitEnemy=function(...a){if(!here())return base.apply(this,a);inHit++;try{return base.apply(this,a);}finally{inHit--;}};}
@@ -909,7 +913,8 @@ function install(){if(installed)return true;if(typeof makeRoom!=='function'||typ
  if(typeof travel==='function'){const base=travel;travel=function(...a){if(here())return false;return base.apply(this,a);};}
  if(typeof interact==='function'){const base=interact;interact=function(...a){if(here())return false;return base.apply(this,a);};}
  if(typeof enterNarrative==='function'){const base=enterNarrative;enterNarrative=function(...a){if(S&&S.active)return;return base.apply(this,a);};}
- if(typeof showDeath==='function'){const base=showDeath;showDeath=function(...a){if(here()){const f=S.floor;try{player.hp=Math.max(1,G(()=>maxHP(),1));}catch(_){}setTimeout(()=>{exit().then(()=>{try{toast('무한의 탑 · '+f+'층에서 쓰러졌습니다',3.2);}catch(_){}}).catch(fail);},0);return;}return base.apply(this,a);};}
+ if(typeof showDeath==='function'){const base=showDeath;showDeath=function(...a){if(here()){const f=S.floor;/* R1485: 쓰러지면 동쪽 일기토처럼 체력 40%·잠깐 무적으로 본진에(전에는 가득 회복). 귀환이 막히면 .6초마다 8번까지 다시 */try{player.hp=Math.max(1,Math.round(G(()=>maxHP(),1)*DEATH_HP));player.invincible=Math.max(+player.invincible||0,1.5);}catch(_){}
+  let tries=0;const again=()=>{exit().then(ok=>{if(ok){try{toast('무한의 탑 · '+f+'층에서 쓰러졌습니다 · 본진으로 돌아왔습니다',3.2);}catch(_){}return;}if(S&&S.active&&++tries<8)setTimeout(again,600);}).catch(fail);};setTimeout(again,0);return;}return base.apply(this,a);};}
  if(typeof showTitle==='function'){const base=showTitle;showTitle=function(...a){if(S&&S.active&&!entering){deactivate();S=null;}return base.apply(this,a);};}
  if(typeof restoreSave==='function'){const base=restoreSave;restoreSave=async function(...a){if(S&&S.active){deactivate();S=null;}return base.apply(this,a);};}
  if(typeof newGame==='function'){const base=newGame;newGame=async function(...a){if(S&&S.active&&!entering){deactivate();S=null;}return base.apply(this,a);};}
