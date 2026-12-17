@@ -1,0 +1,136 @@
+// R1487 무한의 탑 '완전 3D' 시험판 CPU 검사(사용자 2026-12-17 "기획부터 해서 들어갈 때 고르는 걸로, 완전 3D는 한 공간·한 보스 테스트, 상호작용·최적화·버그 없게").
+//  실제 오버레이(tower-full3d-r1487.js)를 vm 에서 읽어 순수 계산을 본다. 충돌은 실제 탑 오버레이(tower-3d-r1431.js)의 layout 해석 + Dots layout.json 으로.
+//  ① 설정·끄기 키·주소 ② 고르기 창 판정(발록 층만·저사양·GPU 잃음·싸움 중만) ③ 카메라 궤도·위아래 제한 ④ 카메라 벽 당김·천장
+//  ⑤ 이동 방향(카메라 기준) ⑥ 원-상자 미끄럼 충돌(벽 통과 불가·빠른 이동도 터널 없음) ⑦ 부채꼴 적중 경계 ⑧ 보스 행동 선택 ⑨ 광폭화 수치
+//  ⑩ 피해 상한 30% ⑪ 엔진 자리·체력 넘김 왕복 ⑫ 이펙트 알파 상한 .666·가까움 숨김 ⑬ 빌드 연결 5곳. GPU·실기기·실제 플레이는 보지 않는다(미검증).
+const fs=require('fs'),vm=require('vm'),path=require('path'),assert=require('assert');
+const ROOT=path.resolve(__dirname,'../../..'),CS=ROOT+'/r96/client-source/',RT=ROOT+'/r96/runtime-text/';
+let n=0;const ok=(c,m)=>{assert.ok(c,m);n++;};const near=(a,b,e=1e-6)=>Math.abs(a-b)<=e;
+const F='tower-full3d-r1487.js';
+ok(fs.existsSync(CS+F),'오버레이 있음');
+const src=fs.readFileSync(CS+F,'utf8');
+ok(fs.existsSync(RT+F)&&fs.readFileSync(RT+F,'utf8')===src,'runtime-text 사본 같음');
+function load(file,{search='',store={}}={}){const win={};win.window=win;
+ const ls={getItem:k=>Object.prototype.hasOwnProperty.call(store,k)?store[k]:null,setItem:(k,v)=>{store[k]=String(v);},removeItem:k=>{delete store[k];}};
+ const ctx={window:win,navigator:{webdriver:false,maxTouchPoints:0},location:{search},localStorage:ls,console,performance:{now:()=>0},requestAnimationFrame:()=>0,cancelAnimationFrame(){},setInterval:()=>0,clearInterval(){},setTimeout:()=>0,clearTimeout(){},
+  addEventListener(){},removeEventListener(){},document:{getElementById:()=>null,querySelector:()=>null,createElement:()=>({style:{},getContext:()=>null,appendChild(){},setAttribute(){},addEventListener(){},classList:{add(){},remove(){},toggle(){}}}),addEventListener(){},removeEventListener(){},baseURI:'http://x/',head:null,body:null,documentElement:null,hidden:false}};
+ ctx.window.localStorage=ls;Object.assign(win,ctx,{window:win});vm.runInNewContext(fs.readFileSync(CS+file,'utf8'),ctx);return win;}
+const W=load(F),A=W.__STORYWORLD_TOWER_FULL3D_R1487__;ok(A&&A.pure,'API·순수 계산 내보냄');const P=A.pure;
+ok(/^R1487/.test(A.revision),'판 이름 R1487');
+
+// ① 설정·끄기
+let d=P.settings({flag:null,saved:null,url:null});ok(d.enabled===true&&d.remembered==='ask','기본 = 켜짐·물어보기');
+d=P.settings({flag:'off',saved:'full3d',url:null});ok(d.enabled===false,'끄기 키 off 면 완전 3D 통째로 꺼짐');
+d=P.settings({flag:null,saved:'quarter',url:null});ok(d.enabled&&d.remembered==='quarter','기억한 선택 쿼터뷰');
+d=P.settings({flag:null,saved:'full3d',url:null});ok(d.remembered==='full3d','기억한 선택 완전 3D');
+d=P.settings({flag:null,saved:'zzz',url:null});ok(d.remembered==='ask','이상한 저장값은 물어보기');
+d=P.settings({flag:'off',saved:null,url:'1'});ok(d.enabled===true&&d.remembered==='full3d'&&d.test===true,'주소 ?tower3d87=1 은 시험 입구(끄기 키보다 우선)');
+d=P.settings({flag:null,saved:'full3d',url:'0'});ok(d.enabled===false,'주소 ?tower3d87=0 은 끔');
+ok(P.KEYS.flag==='storyworld.r1487.full3d'&&P.KEYS.view==='storyworld.r1487.towerView','설정 키 이름');
+
+// ② 고르기 창 판정
+const base={enabled:true,towerActive:true,phase:'fight',bossKey:'r1338:balrog',lowTier:false,glLost:false};
+let o=P.offer(base);ok(o.show&&o.full3d&&o.reason===null,'발록 층·싸움 중 → 창 보이고 완전 3D 가능');
+o=P.offer({...base,bossKey:'b09:knight'});ok(o.show&&!o.full3d&&o.reason==='boss','다른 보스 층 → 창은 보이되 완전 3D 꺼짐(이유 boss)');
+o=P.offer({...base,lowTier:true});ok(!o.full3d&&o.reason==='tier','저사양 → 꺼짐(tier)');
+o=P.offer({...base,glLost:true});ok(!o.full3d&&o.reason==='gpu','GPU 잃음 → 꺼짐(gpu)');
+o=P.offer({...base,enabled:false});ok(!o.show,'끄기 키면 창 자체 없음');
+o=P.offer({...base,phase:'cleared'});ok(!o.show,'층을 깬 뒤엔 창 없음');
+o=P.offer({...base,towerActive:false});ok(!o.show,'탑 밖은 창 없음');
+ok(P.isTrialBoss('r1338:balrog')&&P.isTrialBoss('balrog')&&!P.isTrialBoss('b01')&&!P.isTrialBoss(null),'시험판 보스 = 발록만');
+
+// ③ 카메라 궤도
+const D2R=Math.PI/180;ok(near(P.clampPitch(-80*D2R),-40*D2R)&&near(P.clampPitch(60*D2R),25*D2R)&&near(P.clampPitch(.1),.1),'위아래 −40°~+25°');
+ok(P.clampPitch(NaN)===0,'NaN 위아래 → 0');
+let c=P.orbit({x:0,y:1.5,z:0},0,0,4,0);ok(near(c.x,0)&&near(c.y,1.5)&&near(c.z,4),'yaw 0 = 북(−Z)을 봄 → 카메라는 남(+Z) 4 m');
+c=P.orbit({x:0,y:1.5,z:0},Math.PI/2,0,4,0);ok(near(c.x,4)&&near(c.z,0,1e-9),'yaw 90° = 서(−X)를 봄 → 카메라는 동(+X)');
+c=P.orbit({x:0,y:1.5,z:0},0,-30*D2R,4,0);ok(c.y>1.5&&near(Math.hypot(c.x,c.y-1.5,c.z),4),'내려다보면 카메라가 위로, 거리 유지');
+c=P.orbit({x:0,y:1.5,z:0},0,0,4,.55);ok(near(c.x,.55),'오른쪽 어깨 0.55 m');
+const f=P.forward(0,0);ok(near(f.x,0)&&near(f.z,-1)&&near(f.y,0),'앞 벡터 yaw0 = −Z');
+
+// 실제 탑 충돌 자료(Dots layout.json + R1 구조 표)
+const TW=(()=>{const win={};win.window=win;const ctx={window:win,navigator:{webdriver:false},location:{search:''},localStorage:{getItem:()=>null,setItem(){}},console,performance:{now:()=>0},requestAnimationFrame:()=>0,setInterval:()=>0,setTimeout:()=>0,
+ document:{getElementById:()=>null,createElement:()=>({style:{},getContext:()=>null,appendChild(){},setAttribute(){}}),baseURI:'http://x/',head:null,documentElement:null}};vm.runInNewContext(fs.readFileSync(CS+'tower-3d-r1431.js','utf8'),ctx);return win.__STORYWORLD_TOWER_R1431__.pure;})();
+const layout=JSON.parse(fs.readFileSync(RT+'assets/r1431/SW-TOWER01_layout.json','utf8'));
+const boxes=P.arenaBoxes(TW,layout);ok(Array.isArray(boxes)&&boxes.length>=10,'충돌 상자 = 탑 layout + R1 기둥',boxes.length);
+ok(boxes.some(b=>/^P01/.test(b.name))&&boxes.some(b=>b.seal),'기둥·봉인문 상자 포함');
+const fb=P.arenaBoxes(TW,null);ok(fb.length>=10,'layout 못 읽으면 임시판 상자(modules)로');
+
+// ④ 카메라 벽 당김
+let cc=P.camCollide({x:0,y:1.5,z:10},{x:0,y:3,z:14.5},boxes,{});ok(cc.pos.z<11.8&&cc.t<1,'남쪽 벽 너머 카메라 → 벽 앞으로 당김',cc);
+cc=P.camCollide({x:0,y:1.5,z:0},{x:0,y:3,z:4},boxes,{});ok(near(cc.t,1)&&near(cc.pos.z,4),'가운데(빈 결투 공간)는 그대로');
+cc=P.camCollide({x:0,y:5,z:0},{x:0,y:9,z:3},boxes,{});ok(cc.pos.y<=5.6+1e-9,'천장 5.6 m 상한');
+{const tg={x:0,y:1.45,z:2.2};for(const pt of [P.PITCH.max,.2,0]){const w=P.orbit(tg,1.04,pt,4.2,.55),c=P.camCollide(tg,w,boxes,{});ok(c.pos.y>=.35-1e-9&&Number.isFinite(c.pos.x),'위를 올려다봐도 카메라는 바닥(0.35 m) 아래로 안 감 pitch '+pt,c);}
+ const w=P.orbit(tg,0,P.PITCH.max,4.2,0),c=P.camCollide(tg,w,boxes,{});ok(c.t<1&&near(c.pos.y,.35),'바닥에 닿으면 영웅 쪽으로 당김(경계: 딱 0.35 m)',c);
+ const w2=P.orbit(tg,0,P.PITCH.min,4.2,0),c2=P.camCollide(tg,w2,boxes,{});ok(near(c2.t,1),'내려다볼 때(바닥 위)는 그대로(회귀)',c2);}
+cc=P.camCollide({x:-9.45,y:1.5,z:-6},{x:-9.45,y:2,z:-10.5},boxes,{});ok(cc.t<1,'기둥 뒤로 가면 기둥 앞으로 당김',cc);
+cc=P.camCollide({x:0,y:1.5,z:11},{x:0,y:1.5,z:30},boxes,{});ok(Math.hypot(cc.pos.x,cc.pos.z-11)>=.6-1e-9||cc.t>0,'최소 거리 유지');
+
+// ⑤ 이동 방향
+let m=P.moveDir({f:1,b:0,l:0,r:0},0);ok(near(m.x,0)&&near(m.z,-1),'W = 카메라 앞(yaw0 → −Z)');
+m=P.moveDir({f:0,b:0,l:0,r:1},0);ok(near(m.x,1)&&near(m.z,0),'D = 오른쪽(+X)');
+m=P.moveDir({f:1,b:0,l:0,r:1},0);ok(near(Math.hypot(m.x,m.z),1),'대각선도 속력 1');
+m=P.moveDir({f:1,b:0,l:0,r:0},Math.PI/2);ok(near(m.x,-1)&&near(m.z,0,1e-9),'yaw 90° 에서 W = −X');
+m=P.moveDir({f:0,b:0,l:0,r:0},1);ok(m.x===0&&m.z===0,'입력 없으면 0');
+m=P.moveDir({f:1,b:1,l:0,r:0},0);ok(m.x===0&&m.z===0,'앞뒤 같이 누르면 0');
+m=P.moveDir({jx:.5,jy:0},0);ok(near(m.x,.5)&&near(m.z,0),'모바일 스틱은 크기 유지(0.5)');
+
+// ⑥ 미끄럼 충돌
+let q=P.slide({x:0,z:10.5},{x:0,z:5},.4,boxes,[]);ok(q.z<11.6,'남쪽 벽 못 뚫음',q);
+q=P.slide({x:0,z:0},{x:0,z:-40},.4,boxes,[]);ok(q.z>-11.6,'아주 빠른 이동도 북쪽 벽 터널 없음',q);
+q=P.slide({x:0,z:11},{x:3,z:3},.4,boxes,[]);ok(q.x>2.5&&q.z<11.6,'벽 따라 미끄러짐(옆으로는 감)',q);
+q=P.slide({x:-8,z:-8.85},{x:-2,z:0},.4,boxes,[]);ok(q.x>-9.45+.675+.4-1e-6||Math.abs(q.z+8.85)>.675+.4-1e-6,'기둥 못 뚫음',q);
+q=P.slide({x:0,z:0},{x:1,z:0},.4,boxes,[{x:2,z:0,r:1.2}]);ok(q.x<=2-1.2-.4+1e-6,'보스 원 못 뚫음',q);
+q=P.slide({x:0,z:0},{x:NaN,z:1},.4,boxes,[]);ok(Number.isFinite(q.x)&&Number.isFinite(q.z),'NaN 이동은 무시');
+let inside=true;for(let i=0;i<400;i++){const a=i*2.399,r=(i%7)*3;const s=P.slide({x:0,z:0},{x:Math.cos(a)*r*3,z:Math.sin(a)*r*3},.4,boxes,[]);if(Math.abs(s.x)>11.8||Math.abs(s.z)>11.8)inside=false;}ok(inside,'400 방향 무작위 이동 모두 방 안');
+
+// ⑦ 부채꼴 적중
+ok(P.inArc(0,0,0,2.6,110,0,-2.5,0),'바로 앞 2.5 m 맞음');ok(!P.inArc(0,0,0,2.6,110,0,-3.5,0),'3.5 m 빗나감');
+ok(P.inArc(0,0,0,2.6,110,0,-3.5,1.2),'보스 반지름 더하면 맞음');ok(!P.inArc(0,0,0,2.6,110,0,2,0),'뒤는 빗나감');
+ok(P.inArc(0,0,0,4,110,Math.sin(54*D2R)*2,-Math.cos(54*D2R)*2,0)&&!P.inArc(0,0,0,4,110,Math.sin(56*D2R)*2,-Math.cos(56*D2R)*2,0),'경계 55° 안/밖');
+ok(near(P.facingYaw(0,-1),0)&&near(P.facingYaw(-1,0),Math.PI/2),'방향 → yaw');
+
+// ⑧ 보스 행동
+const ready={swing:true,slam:true,meteor:true,volley:true};
+ok(P.bossPick({dist:3,ready,rnd:.9})==='swing','가까우면 휘두르기');ok(P.bossPick({dist:3,ready,rnd:.1})==='slam','가깝고 운 = 내려찍기');
+ok(P.bossPick({dist:9,ready,rnd:.2})==='meteor','멀면 운석');ok(P.bossPick({dist:9,ready,rnd:.9})==='volley','멀면 가시 일제');
+ok(P.bossPick({dist:9,ready:{swing:true,slam:true,meteor:false,volley:false},rnd:.5})==='chase','멀고 원거리 기술 쿨이면 쫓기');
+ok(P.bossPick({dist:3,ready:{swing:false,slam:false,meteor:false,volley:false},rnd:.5})==='chase','다 쿨이면 쫓기');
+ok(P.bossPick({dist:NaN,ready,rnd:.5})==='chase','거리 NaN 이면 쫓기');
+
+// ⑨ 광폭화
+ok(P.ENRAGE.at===.3&&P.ENRAGE.size===1.06&&P.ENRAGE.mul===1.66&&P.ENRAGE.regen===.006,'광폭화 30%·크기 1.06·능력 1.66·초당 0.6% 재생');
+ok(P.enraged(.29,false)&&!P.enraged(.31,false)&&P.enraged(.9,true),'30% 아래면 광폭화, 한 번 되면 유지');
+
+// ⑩ 피해 상한
+ok(near(P.capHit(500,1000),300)&&near(P.capHit(100,1000),100)&&P.capHit(NaN,1000)===0&&P.capHit(-5,1000)===0,'한 번에 최대체력 30% 상한·NaN/음수 0');
+ok(P.BOSS_DMG.swing*P.ENRAGE.mul>.2,'광폭화 휘두르기는 상한에 걸릴 만큼 큼(상한이 실제로 일함)');
+
+// ⑪ 넘김 왕복
+const C0={x:30.5,y:40.25};const e=P.toEngine({x:-3.2,z:5.1},C0);ok(near(e.x,27.3)&&near(e.y,45.35),'방 좌표 → 엔진');const back=P.fromEngine(e,C0);ok(near(back.x,-3.2)&&near(back.z,5.1),'엔진 → 방 좌표 왕복');
+ok(near(P.hpSync(.42,1234),.42*1234)&&P.hpSync(-1,100)===0&&P.hpSync(2,100)===100&&P.hpSync(NaN,100)===100,'체력 비율 넘김(0~1 자르기·NaN 은 그대로 가득)');
+ok(near(P.hpSync(.0001,100),.01),'체력 넘김은 비율 그대로(정수 맞춤·최소 1 은 엔진에 넣을 때)');
+{const h=[];ok(P.BOSS_DPS.cap===.06&&P.BOSS_DPS.win===1,'보스 받는 피해 초당 상한 = 무한생존·탑과 같은 6%/1초');
+ ok(near(P.dpsTake(h,0,.05),.05)&&near(P.dpsTake(h,.5,.05),.01)&&P.dpsTake(h,.9,.05)===0,'1초 안 합계 6% 넘는 몫은 버림(경계: 딱 남은 만큼만)');
+ ok(near(P.dpsTake(h,1.01,.05),.05),'1초 지나면 창 비움(경계 직후)');ok(P.dpsTake([],0,-1)===0&&P.dpsTake([],NaN,.1)===0&&P.dpsTake([],0,0)===0,'음수·NaN·0 은 0');}
+
+// ⑫ 이펙트 알파·가까움
+ok(P.fxAlpha('air',0,0,.9)<=.666+1e-9,'공중 이펙트 최대 .666');ok(P.fxAlpha('hazard',0,0)<=.666+1e-9,'위험 그림 최대 .666');
+ok(near(P.fxAlpha('hit',.05,0),.6)&&near(P.fxAlpha('hit',.2,0),.25),'적중 첫 0.1초 .6 → .25');
+ok(P.fxAlpha('bg',0,0,.9)<=.35+1e-9,'배경 ≤.35');ok(P.fxAlpha('air',0,.6,.9)<=.3+1e-9,'캐릭터 40% 넘게 가리면 ≤.3');
+ok(P.nearFade(1.4)===0&&near(P.nearFade(2.5),.5)&&P.nearFade(4)===1&&P.nearFade(NaN)===1,'카메라 1.5 m 안 숨김·2 m 페이드');
+
+// 영웅 자료
+ok(P.heroKind('hwando')==='melee'&&P.heroKind('slayer')==='melee'&&P.heroKind('hunter')==='ranged'&&P.heroKind('gunner')==='ranged'&&P.heroKind('zzz')==='melee','근접/원거리 영웅');
+ok(P.heroGlb('hwando')==='assets/r1302/hwando-3d.glb'&&P.heroGlb('slayer')==='assets/r1305/slayer-3d.glb'&&P.heroGlb('ego')==='assets/r1305/ego-3d.glb'&&P.heroGlb('../x')==='assets/r1302/hwando-3d.glb','영웅 모델 경로(모르는 이름은 환도)');
+ok(P.BOSS_GLB==='assets/r1338/SW-R1338_balrog_v4.glb'&&P.ROOM_GLB==='assets/r1431/SW-TOWER01_room_assembled.glb','발록·R1 방 자산');
+for(const k of [P.BOSS_GLB,P.ROOM_GLB,'assets/r1431/SW-TOWER01_layout.json','assets/r1302/hwando-3d.glb','assets/r1431/SW-ASTRA4_E13.webp'])ok(fs.existsSync(RT+k),'자산 있음 '+k);
+
+// ⑬ 빌드 연결
+const html=fs.readFileSync(RT+'index.html','utf8');const iT=html.indexOf('src="./tower-3d-r1431.js"'),iF=html.indexOf('src="./'+F+'"');ok(iF>0&&iF>iT,'스크립트 태그(탑 오버레이 뒤)');
+ok(fs.readFileSync(ROOT+'/scripts/verify-r96-public.py','utf8').includes(F),'공개 확인 목록');
+ok(fs.readFileSync(ROOT+'/r96/runtime-inputs.json','utf8').includes(F)&&fs.readFileSync(ROOT+'/r96/runtime-manifest.json','utf8').includes(F),'sync 목록');
+ok(fs.readFileSync(ROOT+'/.github/workflows/pages.yml','utf8').includes('r96/qa/r1487/r1487-cpu-check.cjs'),'CI 줄');
+ok(!/new\s+[A-Za-z.]*WebGLRenderer|getContext\(\s*['"]webgl/.test(src),'새 WebGL 문맥·렌더러를 만들지 않음');
+ok(!/claude|opus|sonnet|fable/i.test(src),'모델 식별자 없음');
+console.log('R1487 CPU 검사 통과',n);
