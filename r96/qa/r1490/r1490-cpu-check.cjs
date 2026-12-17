@@ -83,4 +83,11 @@ none({enemies:[{x:34,y:20,hp:10}]},'착지점 10칸 안 적');
 {const w=world({route:[{x:9,y:60}],blockedFn:'y>54&&y<57'});w.run(1.2);const y=w.g('player.y');ok(w.api.inspect().stats.cuts===1&&y<=54&&y>=49,'막힌 자리는 물러나 빈 자리 '+y);}
 // 건너뛸 길이가 9칸 미만이면 하지 않음(전부 막혀 많이 물러나야 하는 경우)
 {const w=world({route:[{x:9,y:35}],blockedFn:'y>20'});w.run(3);ok(w.api.inspect().stats.cuts===0&&w.g('player.y')===20,'건너뛸 길이 짧으면 하지 않음');}
+// 7차: 닫는 사이 방·영웅·목적지가 바뀌면 옮기지 않음(닷츠 43 합성 재현)
+{const w=world();w.run(0.3);w.g('room={id:"last303",enemies:[]};player={x:9,y:0,hp:500};route=Array.from({length:25},(_,i)=>({x:9,y:1+i}))');w.run(0.45);const i=w.api.inspect();
+ ok(i.stats.cuts===0&&i.stats.swapped===1&&w.g('player.y')===0,'닫는 사이 방·영웅 바뀜: 옮기지 않음 '+JSON.stringify(i.stats));
+ ok(/160ms/.test(w.g('document.getElementById("r1490Veil").style.transition')),'닫는 사이 방 바뀜: 바로 밝힘');}
+{const w=world();w.run(0.3);w.g('route=Array.from({length:30},(_,i)=>({x:10+i,y:30}))');w.run(0.45);const i=w.api.inspect();
+ ok(i.stats.cuts===0&&i.stats.swapped===1&&w.g('player.x')===9,'닫는 사이 목적지 바뀜: 옮기지 않음');}
+{const w=world();w.run(0.3);w.g('route=route.map(q=>({x:q.x,y:q.y}))');w.run(0.45);ok(w.api.inspect().stats.cuts===1,'같은 목적지의 새 길 배열은 그대로 전환');}
 console.log(`R1490 cinema travel cut CPU check: ${n} checks PASS`);
