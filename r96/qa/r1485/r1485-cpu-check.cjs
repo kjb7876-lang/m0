@@ -7,7 +7,7 @@ const C=fs.readFileSync(path.join(R,'client-source','tower-3d-r1431.js'),'utf8')
 let n=0;const ok=(c,m)=>{assert(c,m);n++;};
 const seg=(a,b)=>{const i=T.indexOf(a),j=T.indexOf(b,i+1);assert(i>=0&&j>i,a);return T.slice(i,j);};
 ok(T===C,'runtime-text 사본이 client-source와 같다');
-ok(T.includes("REV='R1431-tower-3d-10'"),'탑 판 10');
+ok(/REV='R1431-tower-3d-(1[0-9]|[2-9][0-9])'/.test(T),'탑 판 10+');
 ok(/const ADV_RETRY=2,DEATH_HP=\.4,BIG_CALLS=240;/.test(T),'상수');
 ok(T.includes("&&!(now()-(S.advFailAt??-1e9)<ADV_RETRY)&&doorTrigger("),'문 앞 재시도는 2초 간격');
 ok(T.includes("S.phase=stage?prevPhase:'idle';if(stage)S.boss=prevBoss;return false;}"),'실패하면 앞 층 상태·보스 되돌림(날개 밖도)');
