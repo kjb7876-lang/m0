@@ -20,7 +20,7 @@ jobs:
       fail-fast: false
       matrix:
         hero: ['hwando:ego', 'hwando', 'slayer', 'seoha', 'neon', 'lauren', 'lauren:persona', 'michaela', 'hunter', 'gunner']
-        auto: ['1', '0']
+        auto: ['1']
     steps:
       - uses: actions/checkout@v6
         with:
@@ -48,8 +48,9 @@ jobs:
           SW_URL: http://127.0.0.1:4396/site/
           HEROES: ${{ matrix.hero }}
           AUTO: ${{ matrix.auto }}
-          ZONES: dist00,ep1a08
-          FIXES: 'on'
+          ZONES: ep1a08
+          SWARM: '1'
+          FIXES: off,on
           SECS: '24'
           WALL: '300'
         run: |
