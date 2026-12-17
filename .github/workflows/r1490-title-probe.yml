@@ -1,0 +1,39 @@
+name: R1490 title mode probe
+on:
+  push:
+    branches: ['claude/r1490-*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          show-progress: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Build site
+        run: python scripts/build-r96.py
+      - name: Install Chromium and WebKit
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.56.0
+          timeout 420 npx playwright install --with-deps chromium webkit || npx playwright install chromium webkit
+      - name: Probe title screen (local build and live Pages)
+        run: |
+          mkdir -p out
+          ln -s "$PWD/r96/hospital-three-pc/site" out/m0
+          python -m http.server 4396 --bind 127.0.0.1 --directory out > http.log 2>&1 &
+          sleep 2; SW_URL="http://127.0.0.1:4396/m0/" OUT="$PWD/r1491-out" timeout 1500 node r96/qa/r1491/title-selfheal-probe.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r1490-title-probe
+          path: r1491-out
