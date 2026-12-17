@@ -1,0 +1,229 @@
+// SW-R1482 – 무한생존 성유물(뽑기·조합·분해) · 장착 오라 · 히든 각성 · 히든 보스 · 최종 결전(재생 오벨리스크 → 안전지대 → 폭딜).
+// 혼자 하기 무한생존 본진에서만 돈다(함께 하기·일기토·무한의 탑 안에서는 꺼짐). 화폐는 기존 정화 결정(R720) 하나.
+// 판(런) 동안만 남는다: 저장 슬롯·이야기 진행·지역/보스 설정은 쓰지 않는다. 새 지역 이름·보스 설정·대사는 만들지 않는다
+//   (히든 보스 = 지금 장의 원래 보스, 최종 결전 보스 = 동쪽 문 마지막 상대(R1430 EAST 끝)의 원래 보스, 이름은 원래 이름 앞에 표시만 붙인다).
+// 그림: 오라·장판·오벨리스크는 이미 있는 그린 그림(VFX·PROPS)을 쓴다. 안전지대 테두리 선·연결선만 임시 코드 그림 — Dots 시트가 오면 바꾼다.
+// 끄기: localStorage 'storyworld.r1482.relic' = {"on":false}
+(()=>{'use strict';
+const KEY='storyworld.r1482.relic',REV='R1482-relic-1';
+if(window.__STORYWORLD_SURVIVAL_RELIC_R1482__)return;
+const G=(f,d)=>{try{const v=f();return v===undefined||v===null?d:v;}catch(_){return d;}};
+const SV=()=>window.__STORYWORLD_SURVIVAL_R600__,HD=()=>window.__STORYWORLD_HERO_DEFENSE_R720__,T1477=()=>window.__STORYWORLD_SURVIVAL_TOWER_PROGRESSION_R1477__,WG=()=>window.__STORYWORLD_SURVIVAL_WINGS_R1430__;
+const stats={draws:0,combines:0,sells:0,wakes:0,hiddenUp:0,hiddenWon:0,finals:0,finalWon:0,finalLost:0,zones:0,zoneHits:0,errors:0};let lastError='';
+const fail=e=>{stats.errors++;lastError=String(e&&e.message||e).slice(0,200);};
+
+// ── 값(밸런스) ──
+// 첫 지역 1~7물결에서 모이는 정화 결정은 대략 200(처치 1·정예 3·중간보스 12·둥지 12·사냥터 8·지역 보너스 20).
+// 영웅 영입(50~)·R1477 랜덤 소환(45)과 같은 결정을 나눠 쓰므로 뽑기는 그보다 싸게, 조합은 들인 값의 일부만 더 받는다.
+const COST=Object.freeze({draw:25,t2:15,t3:40,wake:60});
+const REFUND=Object.freeze({1:12,2:30,3:80});
+const SLOTS=6;
+const REWARD=Object.freeze({hidden:80,final:200});
+const WAKE=Object.freeze({lv:10,kills:3});/* 히든 각성: 2단계 이상 성유물 + (생존 Lv.10 또는 보스 처치 3회 — R1477 탑 층 + 동쪽 문 일기토) */
+const CAP=Object.freeze({atk:.8,ls:.08,boss:.6,haste:.45,dodge:.2,blink:.45,dr:.35,regen:.015,hp:.4,special:.4,luck:.3});
+const WAKE_BONUS=Object.freeze({atk:.2,haste:.1,dr:.08});
+const FINAL=Object.freeze({obelisks:3,ringR:5.2,shieldMul:.25,regen:.015,burstSecs:10,burstMul:1.6,respawn:25,zoneEvery:15,zoneWarn:3.2,zoneR:2.3,zoneHurt:.5,hpMul:1.8,obeliskHp:.12,winWait:3.2,firstZone:9});
+const HIDDEN_HP=1.5;
+
+// 성유물 24종(1단계 12 · 2단계 8 · 신화 4). 계열은 오라 모양을 정한다: edge 검기 · shade 잔영 · ward 방벽 · time 시공.
+const R=(id,tier,fam,name,s)=>Object.freeze({id,tier,fam,name,s:Object.freeze(s)});
+const RELICS=Object.freeze([
+ R('edge1',1,'edge','날 선 검기 조각',{atk:.08}),R('edge2',1,'edge','붉은 흡혈 조각',{ls:.02}),R('edge3',1,'edge','깨뜨리는 일격 조각',{boss:.1}),
+ R('shade1',1,'shade','잔영의 깃',{haste:.08}),R('shade2',1,'shade','흐린 그림자 조각',{dodge:.05}),R('shade3',1,'shade','바람결 깃',{blink:.12}),
+ R('ward1',1,'ward','단단한 방벽 조각',{dr:.06}),R('ward2',1,'ward','맑은 재생 조각',{regen:.004}),R('ward3',1,'ward','두툼한 생명 조각',{hp:.08}),
+ R('time1',1,'time','시계바늘 조각',{blink:.08,haste:.04}),R('time2',1,'time','늦춘 초침 조각',{special:.1}),R('time3',1,'time','결정 끌림 조각',{luck:.1}),
+ R('edgeA',2,'edge','피를 머금은 검기',{atk:.14,ls:.04}),R('edgeB',2,'edge','부수는 검기',{atk:.12,boss:.2}),
+ R('shadeA',2,'shade','겹친 잔영',{haste:.14,dodge:.08}),R('shadeB',2,'shade','빠른 칼날',{atk:.1,haste:.12}),
+ R('wardA',2,'ward','되살아나는 방벽',{dr:.1,regen:.007}),R('wardB',2,'ward','두꺼운 방벽',{dr:.08,hp:.15}),
+ R('timeA',2,'time','감긴 태엽',{blink:.2,special:.16}),R('timeB',2,'time','결정 순환',{luck:.15,regen:.005}),
+ R('edgeM',3,'edge','핏빛 처형의 검기',{atk:.3,ls:.06,boss:.3}),R('shadeM',3,'shade','천 겹 잔영',{haste:.3,dodge:.12,atk:.1}),
+ R('wardM',3,'ward','꺼지지 않는 성벽',{dr:.2,regen:.012,hp:.25}),R('timeM',3,'time','멈춘 시계탑',{blink:.35,special:.3,luck:.25,haste:.1})]);
+const BY=Object.freeze(Object.fromEntries(RELICS.map(r=>[r.id,r])));
+// 조합 12가지: 같은 두 장이 아니라 정해진 두 장을 합친다(순서 무관).
+const RECIPES=Object.freeze([['edge1','edge2','edgeA'],['edge1','edge3','edgeB'],['shade1','shade2','shadeA'],['shade1','edge1','shadeB'],['ward1','ward2','wardA'],['ward1','ward3','wardB'],['time1','time2','timeA'],['time3','ward2','timeB'],
+ ['edgeA','edgeB','edgeM'],['shadeA','shadeB','shadeM'],['wardA','wardB','wardM'],['timeA','timeB','timeM']].map(a=>Object.freeze(a)));
+const T1=RELICS.filter(r=>r.tier===1).map(r=>r.id);
+const STAT_NAME=Object.freeze({atk:'공격력',ls:'흡혈',boss:'보스 피해',haste:'공격 속도',dodge:'회피',blink:'블링크 재사용',dr:'받는 피해 감소',regen:'초당 회복',hp:'최대 체력',special:'특수기 재사용',luck:'처치 시 결정 +1 확률'});
+const pct=v=>Math.round(v*1000)/10;
+function describe(s){return Object.keys(s).map(k=>STAT_NAME[k]+' '+(k==='regen'?pct(s[k])+'%':(k==='blink'||k==='special'||k==='dr'?'-':'+')+pct(s[k])+'%')).join(' · ');}
+function sumStats(ids,awake){const o={};for(const id of ids||[]){const r=BY[id];if(!r)continue;for(const k in r.s)o[k]=(o[k]||0)+r.s[k];}
+ if(awake)for(const k in WAKE_BONUS)o[k]=(o[k]||0)+WAKE_BONUS[k];for(const k in o)o[k]=Math.min(CAP[k],o[k]);return o;}
+function recipeFor(ids,k){const r=RECIPES[k];if(!r)return null;const a=ids.indexOf(r[0]);if(a<0)return null;const b=ids.findIndex((x,i)=>x===r[1]&&i!==a);if(b<0)return null;return {a,b,out:r[2],cost:BY[r[2]].tier===3?COST.t3:COST.t2};}
+function recipesFor(ids){const out=[];for(let k=0;k<RECIPES.length;k++){const f=recipeFor(ids,k);if(f)out.push({k,...f});}return out;}
+function topTier(ids){let t=0;for(const id of ids||[])t=Math.max(t,BY[id]?.tier||0);return t;}
+function wakeOk(ids,lv,kills){return topTier(ids)>=2&&((+lv||0)>=WAKE.lv||(+kills||0)>=WAKE.kills);}
+// 오라: 가장 높은 단계 하나가 큰 오라, 나머지 계열은 작게 2개까지(저사양이면 작은 오라 1개).
+function auraPlan(ids,low,awake){const fams=new Map();for(const id of ids||[]){const r=BY[id];if(!r)continue;fams.set(r.fam,Math.max(fams.get(r.fam)||0,r.tier));}
+ const list=[...fams].sort((a,b)=>b[1]-a[1]||FAM_ORDER.indexOf(a[0])-FAM_ORDER.indexOf(b[0]));if(!list.length&&!awake)return [];
+ const out=list.slice(0,1+(low?1:2)).map(([fam,tier],i)=>({fam,tier,main:i===0}));if(awake)out.push({fam:'awake',tier:4,main:false});return out;}
+const FAM_ORDER=['edge','shade','ward','time'];
+function drawRoll(rand){const r=typeof rand==='function'?rand():Math.random();return T1[Math.min(T1.length-1,Math.max(0,Math.floor(r*T1.length)))];}
+function zoneSpots(c,A,rand){const rnd=typeof rand==='function'?rand:Math.random,out=[];const a0=rnd()*Math.PI*2;
+ for(let i=0;i<2;i++){const a=a0+i*Math.PI+(rnd()-.5)*.6,d=3+rnd()*2.4;out.push({x:clamp(c.x+Math.cos(a)*d,A.x0+1.4,A.x1-1.4),y:clamp(c.y+Math.sin(a)*d,A.y0+1.4,A.y1-1.4)});}return out;}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+function inZone(p,spots,r){return (spots||[]).some(q=>Math.hypot(p.x-q.x,p.y-q.y)<=r);}
+function bossMul(e,F,t){if(!F||!e||e!==F.boss)return 1;return F.obAlive>0?FINAL.shieldMul:t<F.burstUntil?FINAL.burstMul:1;}
+
+// ── 상태(판마다) ──
+function enabled(){return G(()=>JSON.parse(localStorage.getItem(KEY)||'{}')?.on!==false,true);}
+const cur=()=>G(()=>SV().wings.S(),null);
+function solo(S){return !!(S&&S.active&&!S.over&&!S.multi&&!S.guest&&!G(()=>SV().coop.multi(),false)&&G(()=>window.__STORYWORLD_COOP_SIM_R62__?.mode?.(),'off')==='off'&&G(()=>SV().wings.on(),false));}
+function base(S){return solo(S)&&S.ready===true&&G(()=>SV().here(),false)&&G(()=>layer,'')==='STORY'&&G(()=>!!room.survivalR600&&!room.survivalR600.duelR1430&&!room.towerR1431,false)&&!G(()=>loading,false);}
+const runs=new WeakMap();
+function run(S){if(!S)return null;let r=runs.get(S);if(!r){r={ids:[],awake:false,hidden:null,hiddenBeaten:false,finalWon:false,stat:{},statAt:-1};runs.set(S,r);}return r;}
+function live(){const S=cur();if(!enabled()||!solo(S))return null;return run(S);}
+let F=null;/* 최종 결전 진행 */
+function statsNow(){const r=live();if(!r)return null;if(r.statAt!==r.ids.length+(r.awake?100:0)){r.stat=sumStats(r.ids,r.awake);r.statAt=r.ids.length+(r.awake?100:0);}return r.stat;}
+const crystals=()=>G(()=>HD().state().crystals,0);
+function spend(n){if(!(n>0))return true;if(crystals()<n)return false;return G(()=>HD().give(-n)===true,false);}
+const ally=()=>G(()=>!!player.r720Ally,false);
+const living=e=>!!e&&e.hp>0&&!e.deadRecorded;
+
+// ── 패널 동작 ──
+function draw(){const S=cur(),r=live();if(!r||!base(S))return {ok:false,why:'off'};if(r.ids.length>=SLOTS)return {ok:false,why:'full'};if(!spend(COST.draw))return {ok:false,why:'cost'};
+ const id=drawRoll();r.ids.push(id);stats.draws++;return {ok:true,id};}
+function combine(k){const S=cur(),r=live();if(!r||!base(S))return {ok:false,why:'off'};const f=recipeFor(r.ids,k);if(!f)return {ok:false,why:'recipe'};if(!spend(f.cost))return {ok:false,why:'cost'};
+ const keep=r.ids.filter((_,i)=>i!==f.a&&i!==f.b);keep.push(f.out);r.ids=keep;stats.combines++;return {ok:true,id:f.out};}
+function sell(i){const S=cur(),r=live();if(!r||!base(S))return {ok:false,why:'off'};const id=r.ids[i];if(!id)return {ok:false,why:'none'};
+ const back=REFUND[BY[id].tier]||0;if(!G(()=>HD().give(back)===true,false))return {ok:false,why:'off'};r.ids.splice(i,1);
+ if(r.awake&&topTier(r.ids)<2){/* 각성은 한 번 얻으면 판 끝까지 유지(되돌림 없음) */}stats.sells++;return {ok:true,id,back};}
+function bossKills(){return G(()=>T1477()?.summary()?.kills,0)||0;}
+function wake(){const S=cur(),r=live();if(!r||!base(S))return {ok:false,why:'off'};if(r.awake)return {ok:false,why:'done'};if(!wakeOk(r.ids,S.lv,bossKills()))return {ok:false,why:'cond'};if(!spend(COST.wake))return {ok:false,why:'cost'};
+ r.awake=true;r.statAt=-1;stats.wakes++;G(()=>{fx('burst',player.x,player.y,{asset:VFX.crown,size:3.2,life:1.1});sound('clear');},0);return {ok:true};}
+function hiddenReady(){const S=cur(),r=live();return !!(r&&base(S)&&r.awake&&!r.hiddenBeaten&&!living(r.hidden)&&!G(()=>SV().wings.busy(),false)&&!G(()=>S.over,false)&&G(()=>player.hp>0,false));}
+function summonHidden(){const S=cur(),r=live();if(!hiddenReady())return {ok:false,why:'cond'};const b=G(()=>SV().wings,null),x=G(()=>room.survivalR600,null);if(!b||!x)return {ok:false,why:'off'};
+ const Ro=G(()=>x.roster,null),src=Ro&&(Ro.boss||Ro.mid);if(!src)return {ok:false,why:'none'};
+ const c=x.centre,A=x.arena,q={x:clamp(c.x,A.x0+1.5,A.x1-1.5),y:clamp(c.y-4.2,A.y0+1.5,A.y1-1.5)};
+ const e=b.boss(src,q,true);if(!e)return {ok:false,why:'spawn'};
+ e.maxHp=Math.round(e.maxHp*HIDDEN_HP);e.hp=e.maxHp;e.r1482Hidden=true;e.r600Core=false;e.name='히든 보스 · '+String(e.name||'');r.hidden=e;stats.hiddenUp++;
+ G(()=>{toast('히든 보스 · '+e.name.replace(/^히든 보스 · /,''),3.2);sound('boss');fx('burst',e.x,e.y,{asset:VFX.glitch,size:3.4,life:1});},0);prefetchFinal();return {ok:true,name:e.name};}
+
+// ── 최종 결전(남쪽 문) ──
+function finalId(){const E=G(()=>WG().pure.EAST,null);const last=Array.isArray(E)&&E.length?E[E.length-1]:null;return Array.isArray(last)?last[0]:null;}
+let finalPick=null;/* 지역 명단 만들기는 무겁다 → 한 번만 */
+function finalSrc(){const id=finalId();if(id&&(!finalPick||finalPick.id!==id))finalPick={id,src:G(()=>SV().wings.roster(id).boss,null)};const pick=finalPick&&finalPick.src;if(pick)return {src:pick,id};const R0=G(()=>room.survivalR600.roster,null);return {src:R0&&(R0.boss||R0.mid),id:G(()=>room.id,null)};}
+function profilePaths(e){const out=new Set(),d=e&&e.profile;if(!d)return [];if(d.path)out.add(d.path);for(const f of Object.values(d.frames||{}))if(f&&f.path)out.add(f.path);for(const f of Object.values(d.actions||{}))if(f&&f.path)out.add(f.path);if(e.path)out.add(e.path);return [...out];}
+let prefetched=null;
+function prefetchFinal(){try{if(prefetched||typeof ensureImages!=='function')return prefetched;const {src}=finalSrc();const list=[...profilePaths(src),PROPS.clock,VFX.heal,VFX.clock,VFX.barrier,VFX.cross];
+ prefetched=Promise.resolve(ensureImages(list)).catch(()=>0);return prefetched;}catch(e){fail(e);return null;}}
+function finalReady(){const S=cur(),r=live();return !!(r&&base(S)&&r.hiddenBeaten&&!r.finalWon&&!F&&!G(()=>S.over,false)&&G(()=>player.hp>0,false));}
+async function finalEnter(api){if(!finalReady())return false;const S=cur(),r=run(S);let sus=false;
+ try{if(api&&typeof api.suspend==='function'){await api.suspend();sus=true;}
+  const wait=prefetchFinal();if(wait)await Promise.race([wait,new Promise(res=>setTimeout(res,6000))]);
+  if(!base(S)){if(sus)await api.resume();return false;}
+  const x=room.survivalR600,b=SV().wings,c=x.centre,A=x.arena;
+  /* 결전 무대: 남아 있던 물결 몹·둥지는 치운다(돌아갈 때 본진은 다시 지어진다) */room.enemies=room.enemies.filter(e=>!living(e)||e.r600Boss);
+  G(()=>{player.x=clamp(c.x,A.x0+1,A.x1-1);player.y=clamp(c.y+3.2,A.y0+1,A.y1-1);},0);
+  const {src}=finalSrc();const q={x:clamp(c.x,A.x0+1.5,A.x1-1.5),y:clamp(c.y-3.5,A.y0+1.5,A.y1-1.5)};const boss=src&&b.boss(src,q,true);
+  if(!boss){if(sus)await api.resume();return false;}
+  boss.maxHp=Math.round(boss.maxHp*FINAL.hpMul);boss.hp=boss.maxHp;boss.r1482Final=true;boss.r600Core=false;boss.name='최종 결전 · '+String(boss.name||'');
+  F={S,api,room,boss,obs:[],obAlive:0,burstUntil:0,respawnAt:0,zone:null,nextZone:G(()=>time,0)+FINAL.firstZone,wonAt:0,leaving:false,t0:G(()=>time,0)};
+  spawnObelisks();stats.finals++;G(()=>{toast('최종 결전 · 재생 오벨리스크를 먼저 부수세요',3.6);sound('boss');},0);return true;
+ }catch(e){fail(e);F=null;if(sus)try{await api.resume();}catch(_){}return false;}}
+function spawnObelisks(){if(!F)return;const b=SV().wings,x=F.room.survivalR600,c=x.centre,A=x.arena,Ro=x.roster,src=Ro&&Ro.normal&&Ro.normal[0];F.obs=[];if(!src)return;
+ for(let i=0;i<FINAL.obelisks;i++){const a=-Math.PI/2+i*2*Math.PI/FINAL.obelisks,q={x:clamp(c.x+Math.cos(a)*FINAL.ringR,A.x0+1.2,A.x1-1.2),y:clamp(c.y+Math.sin(a)*FINAL.ringR*.8,A.y0+1.2,A.y1-1.2)};
+  const e=b.spawn(src,q);if(!e)continue;e.r1482Obelisk=true;e.r600Core=false;e.speed=0;e.damage=0;e.cd=9;e.attack=null;e.rangedWindup=0;e.homeX=q.x;e.homeY=q.y;e.name='재생 오벨리스크';
+  e.maxHp=e.hp=Math.max(60,Math.round(F.boss.maxHp*FINAL.obeliskHp));b.guard(e,.2);if(e.combatProfile)e.combatProfile={...e.combatProfile,aggro:0};F.obs.push(e);}
+ F.obAlive=F.obs.length;}
+function finalStep(dt,t){if(!F)return;if(G(()=>room,null)!==F.room||!G(()=>SV().here(),false)){F=null;return;}
+ const boss=F.boss;
+ if(F.wonAt){if(t-F.wonAt>=FINAL.winWait&&!F.leaving){F.leaving=true;const api=F.api;F=null;Promise.resolve(api&&api.resume&&api.resume()).catch(fail);}return;}
+ if(!living(boss)){F.wonAt=t;const r=run(F.S);if(r)r.finalWon=true;stats.finalWon++;G(()=>HD().give(REWARD.final),0);for(const o of F.obs)if(living(o))o.hp=0;
+  G(()=>{toast('최종 결전 승리 · 히든 엔딩 · 정화 결정 +'+REWARD.final,4.2);sound('clear');fx('burst',player.x,player.y,{asset:VFX.crown,size:4,life:1.4});},0);return;}
+ let n=0;for(const o of F.obs){if(!living(o))continue;n++;o.x=o.homeX;o.y=o.homeY;o.cd=Math.max(o.cd||0,9);o.attack=null;o.rangedWindup=0;o.moving=false;}
+ if(F.obAlive>0&&n===0){F.burstUntil=t+FINAL.burstSecs;F.respawnAt=t+FINAL.respawn;G(()=>{toast('오벨리스크 파괴 · '+FINAL.burstSecs+'초 동안 보스가 약해집니다',3);sound('clear');fx('burst',boss.x,boss.y,{asset:VFX.cross,size:3.2,life:.9});},0);}
+ F.obAlive=n;
+ if(n>0&&living(boss)){const add=boss.maxHp*FINAL.regen*dt;if(boss.hp<boss.maxHp)boss.hp=Math.min(boss.maxHp,boss.hp+add);}
+ if(n===0&&F.respawnAt&&t>=F.respawnAt){F.respawnAt=0;spawnObelisks();G(()=>toast('재생 오벨리스크가 다시 솟았습니다',2.6),0);}
+ // 안전지대: 경고 후 두 원 밖에 있으면 큰 피해
+ if(!F.zone&&t>=F.nextZone){const x=F.room.survivalR600;F.zone={at:t+FINAL.zoneWarn,spots:zoneSpots(x.centre,x.arena)};stats.zones++;G(()=>toast('안전지대로! '+FINAL.zoneWarn.toFixed(1)+'초',FINAL.zoneWarn),0);}
+ if(F.zone&&t>=F.zone.at){const safe=inZone(player,F.zone.spots,FINAL.zoneR);if(!safe){stats.zoneHits++;G(()=>hurt(maxHP()*FINAL.zoneHurt,{kind:'r1482-zone',r1482:true}),0);}
+  G(()=>{for(const q of F.zone.spots)fx('burst',q.x,q.y,{asset:VFX.heal,size:2,life:.5});fx('burst',boss.x,boss.y,{asset:VFX.burst,size:3,life:.6});},0);F.zone=null;F.nextZone=t+FINAL.zoneEvery;}}
+function finalLost(){if(!F)return false;try{player.hp=Math.max(1,maxHP()*.4);player.invincible=Math.max(+player.invincible||0,2.5);player.invReason='귀환';}catch(e){fail(e);}
+ stats.finalLost++;const api=F.api;F=null;G(()=>toast('최종 결전에서 물러났습니다 · 남쪽 문으로 다시 도전할 수 있습니다',3.4),0);Promise.resolve(api&&api.resume&&api.resume()).catch(fail);return true;}
+
+// ── 그리기 ──
+const AURA=()=>({edge:[VFX.slash,VFX.burst],shade:[VFX.blink,VFX.flare],ward:[VFX.barrier,VFX.heal],time:[VFX.clock,VFX.mark],awake:[VFX.crown,VFX.core]});
+function drawAura(q,h,plan,t,low){const A=AURA();for(const a of plan){const pair=A[a.fam];if(!pair)continue;const big=a.main||a.fam==='awake',k=a.tier>=3?1.25:a.tier>=2?1.08:1;
+  if(a.fam==='awake'){texture(pair[1],q.x,q.y+1,h*1.55,h*.78,{alpha:.26+.08*Math.sin(t*3),angle:-t*.45});if(!low)texture(pair[0],q.x,q.y-h*1.02,h*.42,h*.3,{alpha:.55});continue;}
+  if(big){texture(pair[0],q.x,q.y+1,h*1.25*k,h*.62*k,{alpha:.2+.06*a.tier+.05*Math.sin(t*2.6),angle:t*(a.fam==='time'?-.6:.35)});
+   if(a.tier>=2&&!low)texture(pair[1],q.x,q.y-h*.42,h*.9*k,h*.95*k,{alpha:.1+.04*a.tier});}
+  else texture(pair[0],q.x,q.y+2,h*.8,h*.4,{alpha:.16,angle:-t*.5});}}
+function drawFinalGround(t){if(!F)return;const tile=G(()=>TILE,64),z=G(()=>zoom,1),low=G(()=>!!settings.lowFx,false);
+ if(F.zone){const left=Math.max(0,F.zone.at-t),pulse=.5+.5*Math.sin(t*9);for(const s of F.zone.spots){const q=project(s.x,s.y),rx=FINAL.zoneR*tile*z;
+   texture(VFX.heal,q.x,q.y,rx*2,rx,{alpha:.45+.2*pulse,angle:t*.4});
+   ctx.save();try{ctx.globalAlpha=.75;ctx.strokeStyle='#9fe8c8';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse?.(q.x,q.y,rx,rx*.5,0,0,Math.PI*2);ctx.stroke();/* 임시 코드 테두리 */
+    ctx.globalAlpha=.9;ctx.fillStyle='#eafff5';ctx.font='bold '+Math.round(14*Math.max(.8,z))+'px sans-serif';ctx.textAlign='center';ctx.fillText(left.toFixed(1),q.x,q.y-rx*.55);}finally{ctx.restore();}}}
+ if(F.obAlive>0&&living(F.boss)&&!low){const qb=project(F.boss.x,F.boss.y);ctx.save();try{ctx.globalAlpha=.32+.12*Math.sin(t*5);ctx.strokeStyle='#8fd4ff';ctx.lineWidth=2;ctx.setLineDash?.([6,6]);
+   for(const o of F.obs){if(!living(o))continue;const q=project(o.x,o.y);ctx.beginPath();ctx.moveTo(q.x,q.y-actorHeight()*.9);ctx.lineTo(qb.x,qb.y-actorHeight());ctx.stroke();}ctx.setLineDash?.([]);}finally{ctx.restore();}/* 임시 코드 연결선 */
+  texture(VFX.barrier,qb.x,qb.y-actorHeight()*.9,actorHeight()*2.2,actorHeight()*2.2,{alpha:.3});}}
+function drawObelisk(e){const q=project(e.x,e.y),h=actorHeight()*1.7,dead=e.hp<=0;if(dead)return true;G(()=>shadow(q.x,q.y,h*.3),0);
+ if(!sprite(PROPS.clock,q.x,q.y,h,{alpha:1,filter:e.flash>0?'brightness(1.7)':'none'}))texture(VFX.core,q.x,q.y-h*.5,h*.6,h,{alpha:.8});
+ texture(VFX.clock,q.x,q.y,h*.9,h*.45,{alpha:.35,angle:G(()=>time,0)*.8});
+ ctx.save();try{const w=h*.55,f=clamp(e.hp/Math.max(1,e.maxHp),0,1);ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(q.x-w/2,q.y-h-10,w,5);ctx.fillStyle='#8fd4ff';ctx.fillRect(q.x-w/2,q.y-h-10,w*f,5);}finally{ctx.restore();}return true;}
+
+// ── 엔진 연결 ──
+let lastLs=0,lsBudget=0;
+function install(){
+ if(typeof hitEnemy==='function'){const base=hitEnemy;hitEnemy=function(e,dmg,...a){try{if(Number.isFinite(dmg)&&dmg>0&&e){const t=G(()=>time,0);let v=dmg;
+    if(F)v*=bossMul(e,F,t);
+    const s=!ally()&&statsNow();if(s){const proj=!!(a[0]&&typeof a[0]==='object'&&'vx' in a[0]);if(!proj&&s.atk)v*=1+s.atk;if(s.boss&&(e.boss||e.r600Boss))v*=1+s.boss;}
+    if(v!==dmg){const hp0=+e.hp;const r=base.call(this,e,v,...a);if(r&&s&&s.ls)leech(Math.max(0,hp0-Math.max(0,+e.hp)),s.ls,t);return r;}
+    if(s&&s.ls){const hp0=+e.hp;const r=base.call(this,e,v,...a);if(r)leech(Math.max(0,hp0-Math.max(0,+e.hp)),s.ls,t);return r;}}}catch(err){fail(err);}
+   return base.call(this,e,dmg,...a);};}
+ if(typeof makeShot==='function'){const base=makeShot;makeShot=function(x,y,ang,spd,dmg,opt,...r){try{if(opt&&opt.friendly&&!ally()&&Number.isFinite(dmg)){const s=statsNow();if(s&&s.atk)dmg*=1+s.atk;}}catch(e){fail(e);}return base.call(this,x,y,ang,spd,dmg,opt,...r);};}
+ if(typeof hurt==='function'){const base=hurt;hurt=function(d,src,...r){try{if(Number.isFinite(d)&&d>0&&!ally()){const s=statsNow();if(s){
+    if(s.dodge&&!(src&&src.r1482)&&G(()=>player.invincible<=0&&!modal&&!loading&&player.hp>0,false)&&Math.random()<s.dodge){G(()=>floatText('회피',player.x,player.y,'#bfe9ff'),0);return 'invulnerable';}
+    if(s.dr)d*=1-s.dr;}}}catch(e){fail(e);}return base.call(this,d,src,...r);};}
+ if(typeof maxHP==='function'){const base=maxHP;maxHP=function(...a){const v=base.apply(this,a);try{if(!ally()){const s=statsNow();if(s&&s.hp)return v*(1+s.hp);}}catch(e){fail(e);}return v;};}
+ if(typeof tick==='function'){const base=tick;tick=function(dt,...a){const t0=G(()=>time,0),r=base.call(this,dt,...a);try{const adv=G(()=>time,0)-t0;if(adv>0&&adv<=2){const s=statsNow();
+    if(s&&G(()=>player.hp>0,false)){if(s.haste&&player.attackCD>0)player.attackCD=Math.max(0,player.attackCD-adv*s.haste/(1-s.haste));if(s.blink&&player.blinkCD>0)player.blinkCD=Math.max(0,player.blinkCD-adv*s.blink/(1-s.blink));
+     if(s.special&&player.specialCD>0)player.specialCD=Math.max(0,player.specialCD-adv*s.special/(1-s.special));if(s.regen&&player.hp<maxHP())player.hp=Math.min(maxHP(),player.hp+maxHP()*s.regen*adv);}
+    lsBudget=Math.max(0,lsBudget-adv);if(F)finalStep(adv,G(()=>time,0));}}catch(e){fail(e);}return r;};}
+ if(typeof killEnemy==='function'){const base=killEnemy;killEnemy=function(e,...a){const first=!!e&&!e.deadRecorded;const r=base.call(this,e,...a);try{if(first&&e&&e.deadRecorded){const run0=live();
+    if(run0&&e.r1482Hidden&&run0.hidden===e){run0.hidden=null;run0.hiddenBeaten=true;stats.hiddenWon++;G(()=>HD().give(REWARD.hidden),0);G(()=>{toast('히든 보스 처치 · 정화 결정 +'+REWARD.hidden+' · 남쪽 「최종 결전의 문」이 열렸습니다',4.2);sound('clear');},0);}
+    const s=statsNow();if(s&&s.luck&&!e.boss&&!e.r600Boss&&!e.r1482Obelisk&&Math.random()<s.luck)G(()=>HD().give(1),0);}}catch(err){fail(err);}return r;};}
+ if(typeof showDeath==='function'){const base=showDeath;showDeath=function(...a){if(F&&finalLost())return;return base.apply(this,a);};}
+ if(typeof drawHero==='function'){const base=drawHero;drawHero=function(...a){try{if(G(()=>SV().here(),false)){const t=G(()=>time,0),low=G(()=>!!settings.lowFx,false);
+    if(!ally()){drawFinalGround(t);const r=live();if(r&&(r.ids.length||r.awake)&&G(()=>player.visible!==false,true)){const q=project(player.x,player.y);drawAura(q,actorHeight(),auraPlan(r.ids,low,r.awake),t,low);}}
+    else{const r=live();if(r&&r.awake&&!low){const q=project(player.x,player.y),h=actorHeight();texture(VFX.core,q.x,q.y+1,h*1.1,h*.55,{alpha:.2,angle:t*.5});}}}}catch(e){fail(e);}return base.apply(this,a);};}
+ if(typeof drawEnemy==='function'){const base=drawEnemy;drawEnemy=function(e,...a){if(e&&e.r1482Obelisk){try{if(drawObelisk(e))return;}catch(err){fail(err);}}return base.call(this,e,...a);};}
+ tryWing();}
+function leech(dealt,ls,t){if(!(dealt>0))return;const cap=maxHP()*.04;/* 초당 최대 체력 4%까지만 */if(lsBudget>=cap)return;const v=Math.min(dealt*ls,cap-lsBudget);lsBudget+=v;lastLs=t;player.hp=Math.min(maxHP(),player.hp+v);}
+let wingReg=false,wingTries=0;
+function tryWing(){if(wingReg)return true;const W=WG();if(!W||typeof W.registerWing!=='function'){if(wingTries++<40)setTimeout(tryWing,500);return false;}
+ try{wingReg=W.registerWing('S',{title:'최종 결전의 문',ready:finalReady,enter:finalEnter})!==false;}catch(e){fail(e);}return wingReg;}
+
+// ── 영웅 배치 창(I) 안 성유물 칸 ──
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const CSS='#r1482Box{margin:10px 0;padding:10px;border:1px solid rgba(201,184,140,.35);border-radius:8px;background:linear-gradient(180deg,rgba(24,22,30,.92),rgba(12,11,15,.95))}#r1482Box h3{margin:0 0 6px}#r1482Box .rl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}@media (max-width:720px){#r1482Box .rl{grid-template-columns:repeat(2,minmax(0,1fr))}}'+
+ '#r1482Box .rc{--c:#c9b88c;padding:6px 7px;border-radius:6px;border:1px solid color-mix(in srgb,var(--c) 55%,#3a3229);background:#10141a;font-size:11.5px;color:#d8ccb8}#r1482Box .rc b{display:block;font-size:12.5px;color:var(--c)}#r1482Box .rc.t2{--c:#8fd4c8}#r1482Box .rc.t3{--c:#f0c48c;box-shadow:0 0 10px rgba(240,196,140,.25)}'+
+ '#r1482Box button{min-height:30px;padding:4px 9px;font-size:12px;border-radius:6px;border:1px solid rgba(201,184,140,.45);background:#141a20;color:#efe6d6;cursor:pointer;margin:3px 4px 0 0}#r1482Box button:disabled{opacity:.45;cursor:default}#r1482Box .row{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:6px}#r1482Box .small{font-size:11.5px;color:#b9ad97}@media (pointer:coarse){#r1482Box button{min-height:44px;padding:6px 12px}}';
+function css(){try{if(!document.getElementById('r1482Style')){const s=document.createElement('style');s.id='r1482Style';s.textContent=CSS;document.head.appendChild(s);}}catch(e){fail(e);}}
+const TIER=['','1단계','2단계','신화'];
+function panelHtml(cry){try{const S=cur(),r=live();if(!r||!base(S))return '';css();const c=Number.isFinite(+cry)?+cry:crystals(),s=statsNow()||{};
+ const cards=r.ids.map((id,i)=>{const x=BY[id];return '<div class="rc t'+x.tier+'"><b>'+esc(x.name)+'</b>'+TIER[x.tier]+' · '+esc(describe(x.s))+'<div><button type="button" data-r1482sell="'+i+'">분해 +'+REFUND[x.tier]+'</button></div></div>';}).join('');
+ const rec=recipesFor(r.ids).map(f=>'<button type="button" data-r1482combine="'+f.k+'"'+(c<f.cost?' disabled':'')+'>조합: '+esc(BY[RECIPES[f.k][0]].name)+' + '+esc(BY[RECIPES[f.k][1]].name)+' → '+esc(BY[f.out].name)+' ('+f.cost+')</button>').join('');
+ const kills=bossKills(),ok=wakeOk(r.ids,S.lv,kills);
+ const wakeHtml=r.awake?'<span class="small">히든 각성 완료 · 공격력 +20% · 공격 속도 +10% · 받는 피해 -8% · 배치 영웅 발밑에도 각성 빛</span>':
+  '<button type="button" data-r1482wake'+(ok&&c>=COST.wake?'':' disabled')+'>히든 각성 ('+COST.wake+')</button><span class="small">조건: 2단계 이상 성유물 + 생존 Lv.'+WAKE.lv+' 또는 보스 처치 '+WAKE.kills+'회 (지금 Lv.'+(+S.lv||1)+' · 보스 '+kills+'회'+(topTier(r.ids)>=2?'':' · 2단계 성유물 없음')+')</span>';
+ const hid=r.finalWon?'<span class="small">최종 결전 승리 · 히든 엔딩을 보았습니다</span>':r.hiddenBeaten?'<span class="small">남쪽 「최종 결전의 문」이 열려 있습니다 · 재생 오벨리스크 → 안전지대 → 폭딜</span>':
+  living(r.hidden)?'<span class="small">히든 보스가 본진에 있습니다</span>':r.awake?'<button type="button" data-r1482hidden'+(hiddenReady()?'':' disabled')+'>히든 보스 부르기</button><span class="small">처치하면 정화 결정 +'+REWARD.hidden+' · 남쪽 최종 결전의 문이 열립니다</span>':'<span class="small">히든 각성 뒤 히든 보스를 부를 수 있습니다</span>';
+ const tot=Object.keys(s).length?describe(s):'없음';
+ return '<div id="r1482Box"><h3>성유물 '+r.ids.length+' / '+SLOTS+'</h3><p class="small">뽑기 '+COST.draw+' · 2단계 조합 +'+COST.t2+' · 신화 조합 +'+COST.t3+' · 분해 반환 '+REFUND[1]+'/'+REFUND[2]+'/'+REFUND[3]+' · 합계: '+esc(tot)+'</p>'+
+  '<div class="rl">'+(cards||'<div class="rc">아직 성유물이 없습니다</div>')+'</div><div class="row"><button type="button" data-r1482draw'+(r.ids.length>=SLOTS||c<COST.draw?' disabled':'')+'>성유물 뽑기 ('+COST.draw+')</button>'+rec+'</div>'+
+  '<div class="row">'+wakeHtml+'</div><div class="row">'+hid+'</div></div>';}catch(e){fail(e);return '';}}
+const WHY={cost:'정화 결정이 모자랍니다.',full:'성유물 칸이 가득 찼습니다. 분해하거나 조합하세요.',cond:'아직 조건이 맞지 않습니다.',recipe:'조합할 두 성유물이 없습니다.',off:'지금은 할 수 없습니다.',spawn:'지금은 부를 수 없습니다.',none:'이 장에는 부를 보스가 없습니다.',done:'이미 각성했습니다.'};
+function bind(rerender){try{const q=s=>document.querySelectorAll(s),re=m=>{try{rerender(m);}catch(e){fail(e);}};
+ for(const b of q('[data-r1482draw]'))b.onclick=()=>{const r=draw();re(r.ok?BY[r.id].name+' 획득':WHY[r.why]);};
+ for(const b of q('[data-r1482combine]'))b.onclick=()=>{const r=combine(+b.getAttribute('data-r1482combine'));re(r.ok?BY[r.id].name+' 완성':WHY[r.why]);};
+ for(const b of q('[data-r1482sell]'))b.onclick=()=>{const r=sell(+b.getAttribute('data-r1482sell'));re(r.ok?BY[r.id].name+' 분해 · 정화 결정 +'+r.back:WHY[r.why]);};
+ for(const b of q('[data-r1482wake]'))b.onclick=()=>{const r=wake();re(r.ok?'히든 각성!':WHY[r.why]);};
+ for(const b of q('[data-r1482hidden]'))b.onclick=()=>{G(()=>HD().close(),0);const r=summonHidden();if(!r.ok)G(()=>toast(WHY[r.why],2.4),0);};}catch(e){fail(e);}}
+
+window.__STORYWORLD_SURVIVAL_RELIC_R1482__=Object.freeze({revision:REV,enabled,panelHtml,bind,draw,combine,sell,wake,summonHidden,hiddenReady,finalReady,finalEnter,
+ state:()=>{const r=live();return r?{ids:[...r.ids],awake:r.awake,hiddenUp:living(r.hidden),hiddenBeaten:r.hiddenBeaten,finalWon:r.finalWon,stats:{...(statsNow()||{})},final:F?{obAlive:F.obAlive,burst:G(()=>time,0)<F.burstUntil,zone:!!F.zone}:null}:null;},
+ inspect:()=>({revision:REV,stats:{...stats},lastError,wing:wingReg,final:!!F,newWebGL:false}),
+ pure:Object.freeze({COST,REFUND,SLOTS,REWARD,WAKE,CAP,WAKE_BONUS,FINAL,HIDDEN_HP,RELICS,BY,RECIPES,T1,sumStats,recipeFor,recipesFor,topTier,wakeOk,auraPlan,drawRoll,zoneSpots,inZone,bossMul,describe})});
+try{install();}catch(e){fail(e);}
+})();
