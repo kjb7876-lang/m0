@@ -5,7 +5,7 @@ const R=path.resolve(process.env.SW_R96||path.join(__dirname,'../..'));
 const T=fs.readFileSync(path.join(R,'runtime-text','survival-relic-r1482.js'),'utf8');
 const C=fs.readFileSync(path.join(R,'client-source','survival-relic-r1482.js'),'utf8');
 let n=0;const ok=(c,m)=>{assert(c,m);n++;};
-ok(T===C,'runtime-text 사본 같음');ok(T.includes("REV='R1486-relic-3'"),'판 3');
+ok(T===C,'runtime-text 사본 같음');ok(T.includes("REV='R1486-relic-4'"),'판 4');
 ok(!T.includes('living(F.boss)&&!low)'),'저사양에서 연결선·방패를 통째로 빼지 않음');
 ok(T.includes("ctx.globalAlpha=low?.36:")&&T.includes("if(!low)ctx.setLineDash?.([6,6]);")&&T.includes("{alpha:low?.26:.3}"),'저사양은 실선·고정 밝기');
 ok(T.includes("F.zoneHitAt=t;"),'안전지대 피해 시각 기록');
@@ -30,4 +30,25 @@ const Z={obAlive:0,burstUntil:0,respawnAt:0,zone:{at:3,spots:[{x:10,y:0},{x:-20,
 ok(c.arrowTo(Z,0,0)==='→','가까운 안전지대 쪽 화살표');ok(c.arrowTo({zone:{at:3,spots:[{x:0,y:-8}]}},0,0)==='↑','위쪽');
 p=c.hudParts(Z,1,0,0,'→');ok(p[0]==='안전지대 → 2.0초','밖이면 방향·초');p=c.hudParts(Z,1,10,0,'→');ok(p[0]==='안전지대 안 · 2.0초','안이면 안');
 ok(c.hudParts({obAlive:0,burstUntil:0,respawnAt:0,zone:null},1,0,0,'').length===0,'할 말 없으면 숨김');
+// PR #1407 리뷰 고침
+const line=k=>{const i=T.indexOf(k);assert(i>=0,k);return T.slice(i,T.indexOf('\n',i));};
+ok(!T.includes("if(typeof showDeath==='function'){const base=showDeath;showDeath=function(...a){if(F&&finalLost())return;"),'예전 load 전 감기 없음');
+ok(T.includes("window.addEventListener('load',()=>setTimeout(wrapDeath,0),{once:true})"),'모든 스크립트 뒤에 감음');
+{const h={F:{x:1},lost:0,calls:[]};vm.createContext(h);vm.runInContext(`function fail(e){throw e;}function finalLost(){lost++;F=null;return true;}
+ var showDeath=function(){calls.push('native');};${line('let deathWrap=null;function wrapDeath(){')}
+ wrapDeath();const inner=showDeath;showDeath=function(){if(F){calls.push('r600-over');return;}return inner.apply(this,arguments);};/* R600 이 나중에 바깥에 감음 */
+ wrapDeath();this.die=()=>showDeath();this.setF=v=>{F=v;};this.again=()=>{const a=showDeath;wrapDeath();return a===showDeath;};`,h);
+ h.die();ok(h.lost===1&&h.calls.length===0,'결전 중 쓰러지면 판이 끝나지 않고 물러남(R600보다 먼저)');
+ h.die();ok(h.calls.join()==='native','결전 밖은 원래대로');ok(h.again()===true,'두 번 감지 않음');}
+{const k={room:{enemies:[]},isBase:true,stats:{}};vm.createContext(k);vm.runInContext(`function G(f,d){try{return f()??d;}catch(_){return d;}}
+ function living(e){return !!(e&&e.hp>0);}function cur(){return 1;}function base(){return isBase;}${line('function hiddenUp(r){')}this.hu=hiddenUp;`,k);
+ const boss={hp:50},r={hidden:boss};k.room.enemies.push(boss);ok(k.hu(r)===true&&r.hidden===boss,'방에 있으면 살아 있음');
+ k.room={enemies:[]};k.isBase=false;ok(k.hu(r)===true&&r.hidden===boss,'탑·일기토 방에서는 지우지 않음');
+ k.isBase=true;ok(k.hu(r)===false&&r.hidden===null,'본진 방이 바뀌면 참조를 지워 다시 부를 수 있음');}
+{const z={SVh:true,layer:'STORY',room:{survivalR600:{}},F:null};vm.createContext(z);vm.runInContext(`function G(f,d){try{return f()??d;}catch(_){return d;}}function SV(){return {here:()=>SVh};}${line('function arenaOk(){')}this.ok=arenaOk;`,z);
+ ok(z.ok()===true,'본진에선 유물 효과');z.room={survivalR600:{duelR1430:true}};ok(z.ok()===false,'일기토는 빼기');
+ z.room={survivalR600:{},towerR1431:true};ok(z.ok()===false,'탑은 빼기');z.SVh=false;z.room={towerR1431:true};ok(z.ok()===false,'탑(생존 밖)도 빼기');
+ const fr={x:1};z.F={room:fr};z.room=fr;ok(z.ok()===true,'최종 결전은 넣기');}
+ok(/function statsNow\(\)\{const r=live\(\);if\(!r\|\|!arenaOk\(\)\)return null;/.test(T),'statsNow 가 자리 확인');
+ok(T.includes("hiddenUp:hiddenUp(r),")&&T.includes("&&!hiddenUp(r)&&"),'부르기·상태가 같은 확인을 씀');
 console.log('R1486 CPU check OK',n,'assertions');
