@@ -14,7 +14,7 @@
 //  미검증: 실제 화면(GPU)·실기기 손맛. CPU 검사 r96/qa/r1489.
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_TOWER_SUMMON_R1489__)return;
-const REV='R1489-tower-summon-2',KEY='storyworld.r1489.summon';
+const REV='R1489-tower-summon-3',KEY='storyworld.r1489.summon';
 const C=Object.freeze({AT:Object.freeze([.75,.5,.25]),FIRST:24,EVERY:26,HP:.18,DMG:.38,WAVE:1,WAVE_C:2,MAX:2,MAX_C:3,KINDS:3,RING:2.4,EDGE:1.2,GRACE:.9,AGGRO:80,CAST:.85,CAST_WAIT:1.5});
 const APIS=Object.freeze({r1312:'__STORYWORLD_MOB3D_R1312__',r1315:'__STORYWORLD_MOB3D_R1315__',r1316:'__STORYWORLD_MOB3D_R1316__',r1317:'__STORYWORLD_MOB3D_R1317__',r1322:'__STORYWORLD_MOB3D_R1322__',r1322c:'__STORYWORLD_BOSS3D_R1322C__',r1329:'__STORYWORLD_MOB3D_R1329__',r1330:'__STORYWORLD_MOB3D_R1330__',r1338:'__STORYWORLD_BALROG3D_R1338__',r1343:'__STORYWORLD_MOB3D_R1343__',r1382:'__STORYWORLD_MOB3D_R1382__',r1410:'__STORYWORLD_MOB3D_R1410__'});
 const NAME_EXTRA=Object.freeze({'r1315:glutton':'최고급 호텔의 총주방장 · 탐식의 귀 베엘제붑'});
@@ -87,7 +87,7 @@ function spawn(r,st,boss,n){const t=r.exploration.towerR1431,A=t.arena,def0=G(()
  return made;}
 function clearAdds(r,st){if(!st.adds.length)return 0;const gone=new Set(st.adds);for(const e of gone){e.hp=0;e.deadRecorded=true;e.spawnState='dead';e.attack=null;e.rangedWindup=0;try{if(target===e.id)target=null;}catch(_){}}
  if(Array.isArray(r.enemies))r.enemies=r.enemies.filter(e=>!gone.has(e));const n=st.adds.length;st.adds.length=0;stats.cleared+=n;return n;}
-function step(){const r=inTower();if(!r)return;if(!on()){/* #1420 리뷰(G1-a): 싸움 중 꺼도 이미 나온 소환은 보스와 함께 치운다 */const s0=per.get(r);if(s0&&s0.adds.length){const b=bossOf(r);if(!b||b.deadRecorded||!(b.hp>0)){s0.pending=null;clearAdds(r,s0);}}return;}if(G(()=>loading,false))return;let st=per.get(r);
+function step(){const r=inTower();if(!r)return;if(!on()){/* #1420 리뷰(G1-a): 싸움 중 꺼도 이미 나온 소환은 보스와 함께 치운다. 아직 안 나온 예약은 바로 취소(닷츠 38) */const s0=per.get(r);if(s0)s0.pending=null;if(s0&&s0.adds.length){const b=bossOf(r);if(!b||b.deadRecorded||!(b.hp>0)){s0.pending=null;clearAdds(r,s0);}}return;}if(G(()=>loading,false))return;let st=per.get(r);
  if(!st){st={pool:null,pending:null,done:0,waves:0,adds:[],serial:0,start:NaN,over:false,prepAt:gameTime(),cycle:Math.max(0,Math.floor(+G(()=>towerApi().state().cycle,0))||0)};per.set(r,st);stats.floors++;}
  if(st.over)return;const boss=bossOf(r);
  if(!boss){if(st.adds.length&&!(r.enemies||[]).some(e=>e&&e.towerR1431===true))clearAdds(r,st);return;}
@@ -99,7 +99,7 @@ function step(){const r=inTower();if(!r)return;if(!on()){/* #1420 리뷰(G1-a): 
  if(st.pending){callWave(r,st,boss);return;}
  if(plan.done===st.done)return;st.done=plan.done;if(plan.n>0){st.pending={n:plan.n,until:gameTime()+C.CAST_WAIT};callWave(r,st,boss);}}
 // 보스가 R61 소환 동작(멈춰 서서 모으기)을 한 뒤 내보낸다. 보스가 바빠 동작을 못 하면 1.5초까지 다시 해 보고, 넘으면 바로 내보낸다.
-function callWave(r,st,boss){const w=st.pending;if(!w)return;const go=()=>{if(st.pending!==w)return;st.pending=null;if(G(()=>room,null)!==r||boss.deadRecorded||!(boss.hp>0))return;spawn(r,st,boss,w.n);st.waves++;stats.waves++;};
+function callWave(r,st,boss){const w=st.pending;if(!w)return;const go=()=>{if(st.pending!==w)return;st.pending=null;/* #1420 닷츠 38: 시전 중 끄면 내보내지 않음 */if(!on())return;if(G(()=>room,null)!==r||boss.deadRecorded||!(boss.hp>0))return;spawn(r,st,boss,w.n);st.waves++;stats.waves++;};
  const F=G(()=>window.__STORYWORLD_FIELDS_R61__,null);let a=null;if(F&&typeof F.beginMotion==='function'&&!w.cast){try{a=F.beginMotion(boss,'summon',{windup:C.CAST,recovery:.45,cooldown:2.4,onRelease:go});}catch(e){fail(e);}}
  if(a){w.cast=true;w.until=gameTime()+C.CAST+1.2;stats.casts=(stats.casts||0)+1;return;}/* 동작이 끝났는데 내보내지 않았으면(끊김) 아래에서 바로 */
  if(gameTime()>=w.until)go();}

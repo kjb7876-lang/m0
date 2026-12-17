@@ -6,7 +6,7 @@ const T=fs.readFileSync(path.join(R,'runtime-text','tower-summon-r1489.js'),'utf
 const Csrc=fs.readFileSync(path.join(R,'client-source','tower-summon-r1489.js'),'utf8');
 const H=fs.readFileSync(path.join(R,'runtime-text','index.html'),'utf8');
 let n=0;const ok=(c,m)=>{assert(c,m);n++;};
-ok(T===Csrc,'runtime-text 사본 같음');ok(T.includes("REV='R1489-tower-summon-2'"),'판 2');
+ok(T===Csrc,'runtime-text 사본 같음');ok(T.includes("REV='R1489-tower-summon-3'"),'판 3');
 const iT=H.indexOf('<script src="./tower-3d-r1431.js"></script>'),iS=H.indexOf('<script src="./tower-summon-r1489.js"></script>');
 ok(iT>0&&iS>iT,'탑 다음에 읽음');
 ok(!/crystal|CRYSTAL|FINAL=|awaken/i.test(T.replace(/고정값\([^)]*\)/,'')),'고정값(크리스털·각성·결전) 안 건드림');
@@ -112,6 +112,13 @@ ok(lone.length===2&&lone[0].from==='near','지역·장에 없으면 명단에서
  const r=w.mkRoom('ep1b06',{zone:'ep1b06',name:'회장에게 고용된 총지배인 · 맘몬',key:'r1330:mammon'},boss);w.ctx.room=r;
  w.ctx.tick();w.ctx.time=.5;for(let k=0;k<5;k++)w.ctx.tick();boss.hp=7000;w.ctx.time=1;w.ctx.tick();w.ctx.time=1.9;w.ctx.tick();ok(r.enemies.some(e=>e.towerAddR1489),'소환 나옴');
  w.ctx.localStorage.setItem('storyworld.r1489.summon','0');boss.hp=0;boss.deadRecorded=true;w.ctx.time=3;w.ctx.tick();ok(!r.enemies.some(e=>e.towerAddR1489),'꺼도 보스와 함께 치움');}
+// 닷츠 38: 소환 동작 중 끄면 안 나옴, 다시 켜면 다음 차례부터
+{const w=world();const boss={name:'회장에게 고용된 총지배인 · 맘몬',hp:10000,maxHp:10000,damage:40,x:16,y:15.5,towerR1431:true};
+ const r=w.mkRoom('ep1b06',{zone:'ep1b06',name:'회장에게 고용된 총지배인 · 맘몬',key:'r1330:mammon'},boss);w.ctx.room=r;
+ w.ctx.tick();w.ctx.time=.5;for(let k=0;k<5;k++)w.ctx.tick();boss.hp=7000;w.ctx.time=1;w.ctx.tick();ok(w.ctx.casts===1,'시전 시작');
+ w.ctx.localStorage.setItem('storyworld.r1489.summon','0');w.ctx.time=1.9;w.ctx.tick();w.ctx.time=3;w.ctx.tick();ok(!r.enemies.some(e=>e.towerAddR1489),'시전 중 끄면 안 나옴');
+ w.ctx.localStorage.setItem('storyworld.r1489.summon','1');w.ctx.time=3.1;w.ctx.tick();w.ctx.time=4;w.ctx.tick();ok(!r.enemies.some(e=>e.towerAddR1489),'곧바로 켜도 취소된 예약은 안 살아남');
+ boss.hp=4000;w.ctx.time=5;w.ctx.tick();w.ctx.time=6;w.ctx.tick();w.ctx.time=7;w.ctx.tick();ok(r.enemies.filter(e=>e.towerAddR1489).length>=1,'다시 켜면 다음 차례는 나옴');}
 // 탑 밖에서는 아무것도 안 함
 {const w=world();const r={id:'ep1b06',enemies:[{hp:1,maxHp:100,towerR1431:true}]};w.ctx.room=r;for(let i=0;i<3;i++){w.ctx.time=i;w.ctx.tick();}ok(r.enemies.length===1&&w.api.inspect().floor===null,'탑 밖은 그대로');}
 console.log('R1489 CPU check OK',n,'assertions');
