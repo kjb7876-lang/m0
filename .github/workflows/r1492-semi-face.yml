@@ -52,7 +52,7 @@ jobs:
           ZONES: ep1a08
           SWARM: '1'
           TAP: ${{ matrix.tap }}
-          FIXES: 'on'
+          FIXES: off,on
           SECS: '24'
           WALL: '300'
         run: |

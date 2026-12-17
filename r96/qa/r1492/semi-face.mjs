@@ -1,7 +1,7 @@
 // R1492 측정(헤드리스·SwiftShader — 그래픽·실기기 검증 아님): 반자동(Space, auto 켜짐·길잡이 꺼짐)으로 방향키로 걸을 때
 //  3D 영웅 몸·머리가 걷는 쪽을 보는지, 아니면 적(공격 대상) 한곳을 본 채 움직이는지.
 //  사용자 2026-12-17 "그냥 모든영웅이 이동할때 반자동공격틀어서그런가 시선이 한곳에 고정되어서 이동하는느낌임".
-//  프레임마다: 이번 프레임 실제 변위의 화면 방향 ↔ 3D 몸 앞(+Z, 페르소나는 -Z) 화면 방향 차이(e),
+//  프레임마다: 걷기 의도(누른 방향키·길 찾기 다음 지점) ↔ 3D 몸 앞 차이(ei, 판정 기준), 이번 프레임 실제 변위 ↔ 3D 몸 앞(+Z, 페르소나는 -Z) 화면 방향 차이(e),
 //   가장 가까운 적 쪽 ↔ 몸 앞 차이(et), 머리 뼈 앞 ↔ 몸 앞 차이(eh, 고개만 돌아가는지).
 //  걷기: 방향키 8방향을 WALK 초마다 바꿔 누른다(적 쪽·반대·옆 모두 지나가게). FIXES=off,on: R1491·R1492 고침 끄고/켜고.
 //  TAP=1: 방향키 대신 화면 누르기 이동(엔진 commandMove: 5칸 앞 지점까지 길 찾기)으로 걷는다.
@@ -39,19 +39,20 @@ for(const Z of ZONES)for(const HH of HEROES)for(const FX of FIXES){const [H,form
    if(q&&dt>0&&Math.hypot(mx,my)<1.5&&Math.hypot(mx,my)/dt>.8&&player.moving){const mv=P.scr(mx,my),fm=P.fw(q.m,flip);
     let ne=null,nd=1e9;for(const e of (room.enemies||[]))if(e&&e.hp>0){const d=Math.hypot(e.x-player.x,e.y-player.y);if(d<nd){nd=d;ne=e;}}
     const et=ne&&nd<9?+P.diff(fm,P.scr(ne.x-player.x,ne.y-player.y)).toFixed(0):null,em=ne&&nd<9?+P.diff(mv,P.scr(ne.x-player.x,ne.y-player.y)).toFixed(0):null;
-    const eh=q.h?+P.sdiff(P.fw(q.h),fm).toFixed(0):null,L=window.__STORYWORLD_FACE3D_R1314__?.inspect?.().last;
-    rows.push({t:+(time-t0).toFixed(2),e:+P.diff(fm,mv).toFixed(0),et,em,nd:+nd.toFixed(1),eh,mode:L?.mode,atk:+(+player.attackAnim||0).toFixed(2),sk:+(+player.skillAnim||0).toFixed(2),dash:+(+player.dashAnim||0).toFixed(2),dir:player.direction,
+    const sx=(keys.has('ArrowRight')?1:0)-(keys.has('ArrowLeft')?1:0),sy=(keys.has('ArrowDown')?1:0)-(keys.has('ArrowUp')?1:0);let iv=null;if(Math.hypot(sx,sy)>.08)iv=P.scr(sx+2*sy,2*sy-sx);else if(route.length){const w=route[0];if(Math.hypot(w.x-player.x,w.y-player.y)>.05)iv=P.scr(w.x-player.x,w.y-player.y);}
+    const ei=iv==null?null:+P.diff(fm,iv).toFixed(0),eh=q.h?+P.sdiff(P.fw(q.h),fm).toFixed(0):null,L=window.__STORYWORLD_FACE3D_R1314__?.inspect?.().last;
+    rows.push({t:+(time-t0).toFixed(2),e:+P.diff(fm,mv).toFixed(0),ei,et,em,nd:+nd.toFixed(1),eh,mode:L?.mode,atk:+(+player.attackAnim||0).toFixed(2),sk:+(+player.skillAnim||0).toFixed(2),dash:+(+player.dashAnim||0).toFixed(2),dir:player.direction,
      vxy:[+(+player.moveVX150||0).toFixed(1),+(+player.moveVY150||0).toFixed(1)],act:window.__STORYWORLD_HWANDO3D_R1302__?.inspect?.().action,hero:window.__STORYWORLD_HWANDO3D_R1302__?.inspect?.().hero});}}catch(e){f0++;}
    if(time>t0+secs||performance.now()-w0>lim*1000){for(const k of ['ArrowRight','ArrowLeft','ArrowUp','ArrowDown'])keys.delete(k);res({rows,f0,auto,guide,swarmed:P.swarmed,st:window.__STORYWORLD_FACE3D_R1314__?.inspect?.(),hb:!!P.parts()?.h,hname:P.parts()?.h?.name});}else f();});f();}),[SECS,+(process.env.WALL||420),H==='lauren'&&form==='persona',DIRS,WALK,AUTO,SWARM,TAP]);
- const o=r.rows,bad=o.filter(x=>x.e>LIM),by={},byAll={};
+ const o=r.rows.filter(x=>x.ei!=null),bad=o.filter(x=>x.ei>LIM),moveBad=r.rows.filter(x=>x.e>LIM).length,by={},byAll={};
  for(const x of bad){const k=`${x.mode}|atk${x.atk>0}|sk${x.sk>0}|dash${x.dash>0}|tgt${x.et==null?'-':x.et<30}`;by[k]=(by[k]||0)+1;}
  for(const x of o){const k=`${x.mode}|atk${x.atk>0}|sk${x.sk>0}`;byAll[k]=(byAll[k]||0)+1;}
- const away=o.filter(x=>x.em!=null&&x.em>90),awayBad=away.filter(x=>x.e>LIM),locked=o.filter(x=>x.et!=null&&x.et<30&&x.e>LIM);
+ const away=o.filter(x=>x.em!=null&&x.em>90),awayBad=away.filter(x=>x.ei>LIM),locked=o.filter(x=>x.et!=null&&x.et<30&&x.ei>LIM);
  const hs=o.map(x=>x.eh).filter(v=>v!=null),hm=hs.length?hs.reduce((a,b)=>a+b,0)/hs.length:0,hsd=hs.length?Math.sqrt(hs.reduce((a,b)=>a+(b-hm)**2,0)/hs.length):0;
  const rate=o.length?bad.length/o.length:0;let run=0,best=0,st=null,prev=null;
- for(const x of o){if(x.e>LIM){if(st===null||prev===null||x.t-prev>.25)st=x.t;best=Math.max(best,x.t-st);prev=x.t;}else{st=null;prev=null;}}
+ for(const x of o){if(x.ei>LIM){if(st===null||prev===null||x.t-prev>.25)st=x.t;best=Math.max(best,x.t-st);prev=x.t;}else{st=null;prev=null;}}
  const line={zone:Z,hero:HH,fix:FX,tap:TAP,auto:r.auto,swarmed:r.swarmed,ok3d,shown:o[0]?.hero||null,frames:o.length,bad:bad.length,rate:+rate.toFixed(3),lockedOnFoe:locked.length,awayFrames:away.length,awayBad:awayBad.length,
-  back:o.filter(x=>x.e>120).length,longest:+best.toFixed(2),head:{bone:r.hname||null,mean:+hm.toFixed(0),sd:+hsd.toFixed(0)},by,byAll,errs:r.st?.errors,lastError:r.st?.lastError,sample:bad.slice(0,12)};
+  back:o.filter(x=>x.ei>120).length,moveBad,longest:+best.toFixed(2),head:{bone:r.hname||null,mean:+hm.toFixed(0),sd:+hsd.toFixed(0)},by,byAll,errs:r.st?.errors,lastError:r.st?.lastError,sample:bad.slice(0,12)};
  report.push(line);console.log(JSON.stringify(line).slice(0,2600));
  if(FX!=='off'&&o.length>=10&&(rate>.15||best>.6))fail++;
 }
