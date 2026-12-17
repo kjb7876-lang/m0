@@ -29643,6 +29643,31 @@
       "sha256": "fe398d0234ad4bfabfb37ccdc3111b6473732d943bee784c7108e1bac5629e8c"
     },
     {
+      "path": "assets/r1450/mb-dist06-black-pillar-r1450l.glb",
+      "bytes": 613152,
+      "sha256": "24b3bfc899ea7383460d469506fbb1dad8eb38d2a0b7db0aa92d5137818d7e04"
+    },
+    {
+      "path": "assets/r1450/mb-ep1b01-gate72-r1450l.glb",
+      "bytes": 1590372,
+      "sha256": "5091c61484e5d70bd0df2877cf38a9bede1626e5f1b2a13d472af8b377c9bbfb"
+    },
+    {
+      "path": "assets/r1450/mb-ep1b07-flame-knight-r1450l.glb",
+      "bytes": 1546676,
+      "sha256": "7afd1eee0dec6c18f8bc3a8b470c1a12994658c25e821f06db22275f8311a16d"
+    },
+    {
+      "path": "assets/r1450/mb-kair09-oblivion-gravekeeper-r1450l.glb",
+      "bytes": 1484892,
+      "sha256": "693b33f0eda93e7f62858b6ba30023d21cbbcf80f02259c9848a064876208045"
+    },
+    {
+      "path": "assets/r1450/mb-murder02-ledger-auditor-r1450l.glb",
+      "bytes": 1519528,
+      "sha256": "95f4a3d7fba151e0bc6704a7c10a4e1d922944c9406b0a5aa6297f187a854bfc"
+    },
+    {
       "path": "assets/r1450/u201-trench-resonance-knight.glb",
       "bytes": 1362192,
       "sha256": "aa7739fbeb37551ad3d844a28a2324c6ce0f59226a95da5d28d512b8821ed41c"
@@ -78604,8 +78629,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6593349,
-      "sha256": "84a68ce44a2775beb987de4b346a0295892e5cde33ed280b7b459a2fdd830c45"
+      "bytes": 6593397,
+      "sha256": "a008a989b3db4a981d3fca0342d73de31623b2839dffad58ea66bde8afc3538b"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -78864,8 +78889,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 53937,
-      "sha256": "72aeadd2dec39637104eff0f038095f9a3d502aa1dfff1d7d954221b6d37c8e4"
+      "bytes": 55404,
+      "sha256": "88c6dd9e03d0dcbe3300045b97f7ff748a5a717570d73c3242b9fe6062d7f0bc"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -80343,6 +80368,11 @@
       "sha256": "37d7a79bac3f4cd105e735da9b904c7c2b379caad0985c8ce1a269a5205ea395"
     },
     {
+      "path": "tower-full3d-r1487.js",
+      "bytes": 71961,
+      "sha256": "a46dc910d2ba8b9d97d41b0385dc6977d50a7ba9173c461506e29bfbc6c6909f"
+    },
+    {
       "path": "tower-summon-r1489.js",
       "bytes": 13962,
       "sha256": "64b2b44c5b950a86c245c42a8f59ffcf95bc93b338fd0aaf96ba30e8dbb9cc14"
@@ -80618,9 +80648,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 16123,
-  "totalBytes": 2286081068,
-  "webHTMLSha256": "84a68ce44a2775beb987de4b346a0295892e5cde33ed280b7b459a2fdd830c45",
+  "fileCount": 16129,
+  "totalBytes": 2292909164,
+  "webHTMLSha256": "a008a989b3db4a981d3fca0342d73de31623b2839dffad58ea66bde8afc3538b",
   "largest": [
     {
       "path": "index.html",

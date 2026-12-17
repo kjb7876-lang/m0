@@ -15333,6 +15333,12 @@
     "assets/r1480/b92-mech-void-wraith/walk_up4.webp",
     "survival-relic-r1482.js",
     "boss-life-r1484.js",
+    "assets/r1450/mb-dist06-black-pillar-r1450l.glb",
+    "assets/r1450/mb-ep1b01-gate72-r1450l.glb",
+    "assets/r1450/mb-ep1b07-flame-knight-r1450l.glb",
+    "assets/r1450/mb-kair09-oblivion-gravekeeper-r1450l.glb",
+    "assets/r1450/mb-murder02-ledger-auditor-r1450l.glb",
+    "tower-full3d-r1487.js",
     "tower-summon-r1489.js"
   ],
   "mediaPaths": [
@@ -16408,5 +16414,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "50841ba58c12fd87fd85e352cbbd7bb1c1e565e6b80226f89d4a954e37295064"
+  "runtimeManifestSHA256": "b9dc3b6d0af9aeb4a339f206f0838855aad283e32705e2a21d935a35a952c81f"
 }
