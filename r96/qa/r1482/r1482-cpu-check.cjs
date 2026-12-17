@@ -52,7 +52,7 @@ function make(o={}){
 // 1) 표: 24종(12·8·4) · 조합 12 · 결과는 한 단계 위 · 모든 2단계·신화를 만들 수 있다 · 이름 중복 없음 · 값
 {const {P}=make();
  assert.equal(P.RELICS.length,24);for(const t of [1,2,3])assert.equal(P.RELICS.filter(r=>r.tier===t).length,[0,12,8,4][t]);
- assert.equal(new Set(P.RELICS.map(r=>r.name)).size,24);assert.equal(P.RECIPES.length,12);
+ assert.equal(new Set(P.RELICS.map(r=>r.name)).size,24);assert.equal(P.RECIPES.length,13);for(const id of P.T1)assert(P.RECIPES.some(x=>x[0]===id||x[1]===id),'짝 없는 1단계 없음 '+id);
  const made=new Set();for(const [a,b,c] of P.RECIPES){assert(P.BY[a]&&P.BY[b]&&P.BY[c]);assert.equal(P.BY[a].tier,P.BY[b].tier);assert.equal(P.BY[c].tier,P.BY[a].tier+1);made.add(c);}
  for(const r of P.RELICS)if(r.tier>1)assert(made.has(r.id),r.id);
  const t2=2*P.COST.draw+P.COST.t2,t3=2*t2+P.COST.t3;assert(P.REFUND[1]<P.COST.draw&&P.REFUND[2]<t2&&P.REFUND[3]<t3,'분해로 결정이 늘지 않는다');
@@ -146,4 +146,24 @@ assert(at('survival-relic-r1482.js')>at('survival-tower-progression-r1477.js')&&
 assert(at('hero-defense-r720.js')>0&&at('hero-defense-r720.js')<at('survival-relic-r1482.js'),'R720 뒤');
 assert(at('survival-wings-r1430.js')>0&&at('survival-wings-r1430.js')<at('survival-relic-r1482.js'),'R1430 뒤');
 
+// 9) R1483: 짝 보정 · 흡혈 한도 · 합계 효과 다시 셈 · 오라 계획 재사용 · 조합표
+{const {P}=make();
+ assert.equal(P.drawRoll(()=>0),P.T1[0],'옛 부르기 그대로');
+ const nopity=P.drawRoll(()=>0,['shade3'],P.PITY-1);assert.equal(nopity.pity,false);
+ const p=P.drawRoll(()=>0,['edge3','ward3'],P.PITY);assert(p.pity);assert(['edge1','ward1'].includes(p.id),'가진 조각의 짝');
+ assert.equal(P.drawRoll(()=>0,['edge1','edge2'],9).pity,false,'이미 조합이 있으면 보정 없음');
+ assert.deepEqual(J(P.partners(['shade3'])),['time1']);
+ assert(P.bookHtml(['edge1']).includes('조합표'));}
+{const t=make({crystals:5000});const {api,g,P}=t;
+ t.pick('shade3');t.pick('ward3');t.pick('edge3');assert.equal(api.state().ids.length,3);
+ t.rnd(0);const r=api.draw();assert(r.ok&&r.pity,'3번 연속 조합 없음 → 다음은 짝');assert(P.hasT2(api.state().ids));
+ assert(api.panelHtml(t.wallet()).includes('조합표'));}
+{const t=make({crystals:5000});const {api,g,log}=t;
+ t.pick('edge2');t.pick('edge1');assert(api.combine(0).ok);/* edgeA 흡혈 4% */
+ const e={hp:1e9,maxHp:1e9};g.player.hp=10;for(let i=0;i<20;i++)g.hitEnemy(e,1000);
+ assert(Math.abs(g.player.hp-(10+200*.04))<1e-6,'1초 안 흡혈은 최대 체력 4%까지');
+ g.tick(1);for(let i=0;i<20;i++)g.hitEnemy(e,1000);assert(Math.abs(g.player.hp-(10+200*.08))<1e-6,'1초 뒤 다시 4%');
+ t.pick('ward1');const s0=api.state().stats;assert(s0.dr>0);api.sell(api.state().ids.indexOf('ward1'));t.pick('edge3');
+ const s1=api.state().stats;assert(!s1.dr&&s1.boss>0,'칸 수가 같아도 합계를 다시 셈');
+ const b0=api.inspect().stats.auraBuilds;for(let i=0;i<30;i++)g.drawHero();const b1=api.inspect().stats.auraBuilds;assert(b1-b0<=1,'오라 계획은 바뀔 때만');}
 Promise.all([t6,t7]).then(()=>console.log('R1482 CPU check OK')).catch(e=>{console.error(e);process.exit(1);});
