@@ -47,7 +47,7 @@ ok('③ 새 WebGL 문맥 없음',e.gl===gl0,{gl0,gl:e.gl});ok('③ 엔진 멈춤
 ok('③ 엔진 HUD(아래 줄) 감춤·완전 3D HUD 보임',e.footer==='hidden'&&e.hud==='block',e);
 {const rv=await p.evaluate(()=>{const b=document.getElementById('r1477Return');return b?getComputedStyle(b).visibility:'none';});ok('③ 탑 귀환 단추(R1477)도 완전 3D 동안 감춤',rv!=='visible',rv);}
 let I=await ins();ok('③ 영웅·보스 동작 클립',I.clips.hero.includes('idle')&&I.clips.hero.includes('walk')&&I.clips.hero.includes('attack')&&['idle','walk','attack','attack2','cast','death'].every(k=>I.clips.boss.includes(k)),I.clips);
-ok('③ 이펙트 시트 8종·영웅 그림 3종 읽음',I.tex.length===11,I.tex);
+ok('③ 이펙트 시트 8종·영웅 그림 3종·적중 섬광 읽음',I.tex.length===12&&I.tex.includes('flare'),I.tex);
 await shot('full3d-start.png');
 ok('③ 방 꾸밈(탑 화로·벽등·석상) 합쳐 들여옴·불빛',I.state.dress&&I.state.dress.n>=3&&I.state.dress.src>=20&&I.state.dress.flames>=1,I.state.dress);
 // 발록 칼이 손에 붙어 있는지 보는 옆 근접 장면(사람 확인용)
@@ -67,8 +67,10 @@ await qa('heroAt',0,4);await p.keyboard.down('d');await waitT(.4);await p.keyboa
 await qa('heroAt',0,1.6);await qa('bossAt',0,-.5);await qa('look',0,-.25);const hb0=(await st()).boss.hp;
 await p.mouse.move(480,270);await p.mouse.down();await waitT(1.6);await p.mouse.up();let hb1=(await st()).boss.hp;
 ok('⑤ 좌클릭(실제 마우스) → 보스 체력 감소',hb1<hb0-.01,{hb0,hb1});
-{const F=(await ins()).stats.fx;ok('⑤ 영웅 적중 → 적중 파열(E05 시트)·베기 그림',(F.E05||0)>=1&&(F.ha||0)>=2,F);}
+{const F=(await ins()).stats.fx;ok('⑤ 영웅 적중 → 적중 파열(E05 시트)·베기 그림·밝은 섬광',(F.E05||0)>=1&&(F.ha||0)>=2&&(F.flare||0)>=1,F);}
 await qa('heroAt',0,1.6);await qa('bossAt',0,-.5);await qa('look',0,-.25);await waitT(1.1);await p.mouse.down();{const t0=(await st()).t;let n0=(await ins()).stats.fx.E05||0;for(let i=0;i<80;i++){const I2=await ins();if((I2.stats.fx.E05||0)>n0)break;await p.waitForTimeout(60);}await shot('full3d-hit.png');}await p.mouse.up();
+// 적중 순간 전후 비교(사람 확인용): 같은 자리에서 맞히기 전 / 맞힌 순간(게임 시간만 멈춤)
+await qa('heroAt',0,1.6);await qa('bossAt',0,-.5);await qa('look',0,-.2);await waitT(1.2);await shot('full3d-hit-before.png');await qa('hitShot',.012);await p.waitForTimeout(900);await shot('full3d-hit-moment.png');await qa('holdTime',false);
 await waitT(1.1);/* 보스 받는 피해 초당 6% 창이 빈 뒤 */await p.keyboard.press('q');await waitT(.5);const hb2=(await st()).boss.hp;ok('⑤ Q 스킬 → 더 큰 피해',hb1-hb2>=.04,{hb1,hb2});await shot('full3d-attack.png');
 await p.mouse.move(480,270);await p.mouse.click(480,270,{button:'right'});await waitT(.2);ok('⑤ 우클릭은 엔진에 안 넘어감(메뉴·이동 없음)',!(await p.evaluate(()=>!document.getElementById('modal').classList.contains('hidden'))));
 
