@@ -193,8 +193,12 @@ ok(P.inBatch('r1410:violetAngel')&&P.inBatch('r1338:balrog')&&!P.inBatch('b09:kn
  ok(P.offer({...b2,bossKey:'r1410:violetAngel',hasGlb:false}).reason==='boss','GLB 를 못 찾으면 꺼짐');
  ok(!/발록 층\(5층\)만/.test(P.REASON.boss),'꺼짐 이유 문구가 발록만이라고 하지 않음');}
 ok(P.bossHeight({mid:true})<P.bossHeight({mid:false})&&P.bossHeight({mid:false})===P.SIZE.boss,'중간보스는 보스보다 작게');
-ok(/\/\^r1431:\/\.test\(String\(e\.id/.test(src),'엔진 보스는 탑이 만든 적(id r1431:) 먼저 — 같은 방 사념체·소환 몹을 보스로 집지 않음');
+{const T=P.pickTowerBoss,L=[{id:'r1431:r1462-sn02',name:'의목사 B 악성 사념체',midboss:true,hp:9},{id:'ep1b01:r1462-sn14',name:'X',midboss:true,hp:9},{id:'r1431:u202:2',name:'제8단계 자비 교정관',midboss:true,hp:9}];
+ ok(T(L,'제8단계 자비 교정관').id==='r1431:u202:2'&&T(L,null).id==='r1431:u202:2','엔진 보스는 탑이 만든 적(id r1431:지역:번호)·명단 이름 — id 가 r1431: 로 시작하는 사념체도 집지 않음');
+ ok(T([{id:'a',name:'n',boss:true,hp:0}],null)===null&&T([],'x')===null,'살아 있는 보스 없으면 null');}
 // R1492b 둘째 묶음(11~20층)
 ok(P.BATCHES.length>=2&&['r1343:leviathan','r1330:kitchenOverseer','r1315:glutton','r1330:stageDirector','r1322c:seoyun','r1330:ledgerWatcher','r1330:mammon','r1410:twB12','r1410:twB06','r1410:flameKnight'].every(k=>P.inBatch(k)),'둘째 묶음 11~20층 10종');
-ok(/1~20층/.test(P.REASON.boss),'꺼짐 이유에 지금 켜진 층(1~20층)');
+// R1492c 셋째 묶음(21~30층)
+ok(P.BATCHES.length>=3&&["r1322c:hotelChairman", "r1410:computeCore", "r1410:twB13", "r1410:twB14", "r1322:core", "r1322:gateFrame", "r1410:twB01", "r1410:fallenKnight", "r1410:twB15", "r1410:restHarvester"].every(k=>P.inBatch(k)),'셋째 묶음 21~30층 10종');
+ok(/1~30층/.test(P.REASON.boss),'꺼짐 이유에 지금 켜진 층(1~30층) — 묶음마다 갱신');
 console.log('R1487 CPU 검사 통과',n);

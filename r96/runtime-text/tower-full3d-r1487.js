@@ -51,7 +51,8 @@ const canJump=(c,o,n)=>!!(c&&c.test&&o&&o.reason==='boss'&&n>0);
 const trialHint=n=>n>0?'완전 3D 시험판은 '+n+'층 발록 방에서 켜집니다(그 층에서 고르기 창·「완전 3D로」 단추)':'';
 // R1492(사용자 12-17 14:37Z "무한의탑 모든보스 쿼터뷰&완3D로 차근차근"): 보스를 묶음(10층씩)으로 켠다. 묶음 밖 층은 쿼터뷰.
 const BATCHES=fz([fz(['r1410:violetAngel','r1410:firstComradeShade','r1410:twB08','r1410:blackPillar','r1338:balrog','r1410:twB11','r1382:lucifer','r1410:gate72','r1330:slothSentinel','r1330:crackedEcho']),
- /* R1492b 11~20층 */fz(['r1343:leviathan','r1330:kitchenOverseer','r1315:glutton','r1330:stageDirector','r1322c:seoyun','r1330:ledgerWatcher','r1330:mammon','r1410:twB12','r1410:twB06','r1410:flameKnight'])]);
+ /* R1492b 11~20층 */fz(['r1343:leviathan','r1330:kitchenOverseer','r1315:glutton','r1330:stageDirector','r1322c:seoyun','r1330:ledgerWatcher','r1330:mammon','r1410:twB12','r1410:twB06','r1410:flameKnight']),
+ /* R1492c 21~30층 */fz(['r1322c:hotelChairman', 'r1410:computeCore', 'r1410:twB13', 'r1410:twB14', 'r1322:core', 'r1322:gateFrame', 'r1410:twB01', 'r1410:fallenKnight', 'r1410:twB15', 'r1410:restHarvester'])]);
 const BATCH_SET=new Set(BATCHES.flat());
 const inBatch=k=>BATCH_SET.has(String(k||''));
 // 보스 GLB: 몹/보스 3D 오버레이가 내보내는 kinds 표(키 'rNNNN:종류' → window.__STORYWORLD_MOB3D_RNNNN__ 또는 __STORYWORLD_BOSS3D_RNNNN__). 발록은 v4 고정.
@@ -65,7 +66,7 @@ const bossHeight=spec=>spec&&spec.mid?2.6:SIZE.boss;
 function offer({enabled,towerActive,phase,bossKey,lowTier,glLost,hasGlb}={}){
  if(!enabled||!towerActive||phase!=='fight')return {show:false,full3d:false,reason:null};
  const reason=!inBatch(bossKey)||hasGlb===false?'boss':lowTier?'tier':glLost?'gpu':null;return {show:true,full3d:reason===null,reason};}
-const REASON=fz({boss:'이 층 보스는 완전 3D 를 차례로 준비하는 중입니다 · 지금은 1~20층 보스만 완전 3D 입니다',tier:'저사양 그래픽 단계라 쿼터뷰로만 그립니다 · 설정의 그래픽 단계를 \'높음\' 이상으로 바꾸면 완전 3D 를 고를 수 있습니다',gpu:'GPU 연결이 불안정해 쿼터뷰로만 그립니다'});
+const REASON=fz({boss:'이 층 보스는 완전 3D 를 차례로 준비하는 중입니다 · 지금은 1~30층 보스만 완전 3D 입니다',tier:'저사양 그래픽 단계라 쿼터뷰로만 그립니다 · 설정의 그래픽 단계를 \'높음\' 이상으로 바꾸면 완전 3D 를 고를 수 있습니다',gpu:'GPU 연결이 불안정해 쿼터뷰로만 그립니다'});
 const PITCH=fz({min:-40*D2R,max:25*D2R});
 const clampPitch=p=>fin(p)?clamp(p,PITCH.min,PITCH.max):0;
 // yaw 0 = 북(−Z)을 봄, yaw 가 늘면 왼쪽(서)으로 돈다. pitch 음수 = 내려다봄
@@ -151,7 +152,7 @@ function arenaBoxes(TW,layout){let out=[];
  return out.map(b=>({name:String(b.name||''),min:[b.min[0],b.min[1]],max:[b.max[0],b.max[1]],h:fin(b.h)?b.h:6,seal:!!b.seal}));}
 
 const pure=fz({KEYS,settings,isTrialBoss,offer,REASON,PITCH,clampPitch,forward,rightOf,orbit,facingYaw,wrapAng,ROOM,segBox,camCollide,moveDir,pushOut,slide,inArc,bossPick,ENRAGE,enraged,HIT_CAP,capHit,BOSS_DMG,HERO_DMG,BOSS_PAT,
- trialFloor,canJump,trialHint,sceneReuse,clipMap,bossGlbOf,BATCHES,inBatch,bossHeight,keyAction,KEYMAP,groundPick,easeGround,closeLift,heroAlpha,dressKeep,HIT_FX,FLARE_URL,FLASH,flashAlpha,toEngine,fromEngine,hpSync,BOSS_DPS,dpsTake,FX_MAX,fxAlpha,nearFade,HEROES3D,heroKind,heroGlb,BOSS_GLB,ROOM_GLB,LAYOUT_URL,SIZE,arenaBoxes});
+ trialFloor,canJump,trialHint,pickTowerBoss,sceneReuse,clipMap,bossGlbOf,BATCHES,inBatch,bossHeight,keyAction,KEYMAP,groundPick,easeGround,closeLift,heroAlpha,dressKeep,HIT_FX,FLARE_URL,FLASH,flashAlpha,toEngine,fromEngine,hpSync,BOSS_DPS,dpsTake,FX_MAX,fxAlpha,nearFade,HEROES3D,heroKind,heroGlb,BOSS_GLB,ROOM_GLB,LAYOUT_URL,SIZE,arenaBoxes});
 // ───────── 실행 ─────────
 const doc=typeof document!=='undefined'?document:null;
 const LS={get:k=>G(()=>window.localStorage.getItem(k),null),set:(k,v)=>{try{window.localStorage.setItem(k,v);}catch(_){}}};
@@ -162,7 +163,9 @@ const host=()=>{const r=G(()=>window.__STORYWORLD_PHASE1__.controller.state.thre
 const clock=()=>(typeof performance!=='undefined'&&performance.now?performance.now():Date.now())/1000;
 const isTouch=()=>G(()=>(navigator.maxTouchPoints||0)>0&&matchMedia('(pointer: coarse)').matches,false);
 // 탑 보스 = 탑이 만든 적(id 'r1431:…'). 같은 방에 다른 오버레이가 넣은 중간보스(사념체·소환 몹)가 있어도 탑 보스를 집는다(R1492).
-const engineBoss=()=>G(()=>{const L=room.enemies.filter(e=>e&&(e.boss||e.midboss)&&e.hp>0);return L.find(e=>/^r1431:/.test(String(e.id||'')))||L.find(e=>e.boss)||L[0]||null;},null);
+const TOWER_ID=/^r1431:[^:]+:\d+$/;
+function pickTowerBoss(L,name){L=(L||[]).filter(e=>e&&(e.boss||e.midboss)&&e.hp>0);return L.find(e=>TOWER_ID.test(String(e.id||''))&&(!name||e.name===name))||L.find(e=>TOWER_ID.test(String(e.id||'')))||(name&&L.find(e=>e.name===name))||L.find(e=>e.boss)||L[0]||null;}
+const engineBoss=()=>G(()=>pickTowerBoss(room.enemies,G(()=>TWR().roster().find(x=>x&&x.key===TWR().state().bossKey).name,null)),null);
 const centre=()=>G(()=>room.exploration.towerR1431.centre,null);
 const heroDef=id=>G(()=>HEROES[id],null);
 const R={phase:'off',active:false,pauseEngine:false,paused:false,card:null,cardOffer:null,run:false,seenRoom:null,cacheRoom:null,r:null,T:null,scene:null,cam:null,boxes:null,loading:null,
