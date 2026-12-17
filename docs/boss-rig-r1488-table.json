@@ -1,7 +1,7 @@
 {
  "revision": "R1488-boss-rig-table-1",
  "generatedBy": "boss-rig-r1488.js classify",
- "note": "무한의 탑 후보 보스(정적 대조, 브라우저 실측 아님). 2D 고정층(u204·u205)과 보류(r1382 slothMan·wrathEar) 제외.",
+ "note": "무한의 탑 후보 보스(정적 대조, 브라우저 실측 아님). 2D 고정층(u204·u205)과 보류(r1382 slothMan·wrathEar) 제외. missingHumanoid = 규격 필수 사람형 뼈 중 지금 GLB 에 없는 것(떠 있는 보스는 다리 제외, 물체형은 해당 없음) → Dots 다시 리깅 대상.",
  "count": 51,
  "bosses": [
   {
@@ -25,14 +25,7 @@
     "LeftHand": "Hand_L",
     "Jaw": "Jaw"
    },
-   "missingHumanoid": [
-    "LeftUpLeg",
-    "LeftLeg",
-    "LeftFoot",
-    "RightUpLeg",
-    "RightLeg",
-    "RightFoot"
-   ],
+   "missingHumanoid": [],
    "extensions": [
     {
      "bone": "Lantern1_R",
@@ -76,24 +69,7 @@
    "joints": 5,
    "archetype": "Construct+Wings",
    "humanoid": {},
-   "missingHumanoid": [
-    "Hips",
-    "Spine",
-    "Spine1",
-    "Head",
-    "LeftArm",
-    "LeftForeArm",
-    "LeftHand",
-    "RightArm",
-    "RightForeArm",
-    "RightHand",
-    "LeftUpLeg",
-    "LeftLeg",
-    "LeftFoot",
-    "RightUpLeg",
-    "RightLeg",
-    "RightFoot"
-   ],
+   "missingHumanoid": [],
    "extensions": [
     {
      "bone": "Wing_L",
@@ -1609,13 +1585,7 @@
     "LeftHand",
     "RightArm",
     "RightForeArm",
-    "RightHand",
-    "LeftUpLeg",
-    "LeftLeg",
-    "LeftFoot",
-    "RightUpLeg",
-    "RightLeg",
-    "RightFoot"
+    "RightHand"
    ],
    "extensions": [
     {
@@ -1750,13 +1720,7 @@
     "LeftHand",
     "RightArm",
     "RightForeArm",
-    "RightHand",
-    "LeftUpLeg",
-    "LeftLeg",
-    "LeftFoot",
-    "RightUpLeg",
-    "RightLeg",
-    "RightFoot"
+    "RightHand"
    ],
    "extensions": [
     {
@@ -1897,13 +1861,7 @@
     "LeftHand",
     "RightArm",
     "RightForeArm",
-    "RightHand",
-    "LeftUpLeg",
-    "LeftLeg",
-    "LeftFoot",
-    "RightUpLeg",
-    "RightLeg",
-    "RightFoot"
+    "RightHand"
    ],
    "extensions": [
     {
@@ -2020,14 +1978,7 @@
     "RightForeArm": "Forearm_R",
     "RightHand": "Hand_R"
    },
-   "missingHumanoid": [
-    "LeftUpLeg",
-    "LeftLeg",
-    "LeftFoot",
-    "RightUpLeg",
-    "RightLeg",
-    "RightFoot"
-   ],
+   "missingHumanoid": [],
    "extensions": [
     {
      "bone": "Hair_L",
@@ -2131,14 +2082,7 @@
     "RightForeArm": "Forearm_R",
     "RightHand": "Hand_R"
    },
-   "missingHumanoid": [
-    "LeftUpLeg",
-    "LeftLeg",
-    "LeftFoot",
-    "RightUpLeg",
-    "RightLeg",
-    "RightFoot"
-   ],
+   "missingHumanoid": [],
    "extensions": [
     {
      "bone": "Hair_L",
@@ -2484,13 +2428,7 @@
     "LeftHand",
     "RightArm",
     "RightForeArm",
-    "RightHand",
-    "LeftUpLeg",
-    "LeftLeg",
-    "LeftFoot",
-    "RightUpLeg",
-    "RightLeg",
-    "RightFoot"
+    "RightHand"
    ],
    "extensions": [
     {
@@ -3034,13 +2972,7 @@
     "Hips",
     "Spine",
     "Spine1",
-    "Head",
-    "LeftUpLeg",
-    "LeftLeg",
-    "LeftFoot",
-    "RightUpLeg",
-    "RightLeg",
-    "RightFoot"
+    "Head"
    ],
    "extensions": [
     {
@@ -3141,13 +3073,7 @@
     "LeftHand",
     "RightArm",
     "RightForeArm",
-    "RightHand",
-    "LeftUpLeg",
-    "LeftLeg",
-    "LeftFoot",
-    "RightUpLeg",
-    "RightLeg",
-    "RightFoot"
+    "RightHand"
    ],
    "extensions": [
     {
@@ -3379,13 +3305,7 @@
     "Hips",
     "Spine",
     "LeftForeArm",
-    "RightForeArm",
-    "LeftUpLeg",
-    "LeftLeg",
-    "LeftFoot",
-    "RightUpLeg",
-    "RightLeg",
-    "RightFoot"
+    "RightForeArm"
    ],
    "extensions": [
     {
@@ -3613,13 +3533,7 @@
    },
    "missingHumanoid": [
     "Hips",
-    "Spine",
-    "LeftUpLeg",
-    "LeftLeg",
-    "LeftFoot",
-    "RightUpLeg",
-    "RightLeg",
-    "RightFoot"
+    "Spine"
    ],
    "extensions": [
     {
@@ -3862,13 +3776,7 @@
     "LeftHand": "Palm_L"
    },
    "missingHumanoid": [
-    "Hips",
-    "LeftUpLeg",
-    "LeftLeg",
-    "LeftFoot",
-    "RightUpLeg",
-    "RightLeg",
-    "RightFoot"
+    "Hips"
    ],
    "extensions": [
     {
@@ -4036,13 +3944,7 @@
     "LeftHand": "Palm_L"
    },
    "missingHumanoid": [
-    "Hips",
-    "LeftUpLeg",
-    "LeftLeg",
-    "LeftFoot",
-    "RightUpLeg",
-    "RightLeg",
-    "RightFoot"
+    "Hips"
    ],
    "extensions": [
     {
