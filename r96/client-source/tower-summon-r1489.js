@@ -14,8 +14,8 @@
 //  미검증: 실제 화면(GPU)·실기기 손맛. CPU 검사 r96/qa/r1489.
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_TOWER_SUMMON_R1489__)return;
-const REV='R1489-tower-summon-1',KEY='storyworld.r1489.summon';
-const C=Object.freeze({AT:Object.freeze([.75,.5,.25]),FIRST:20,EVERY:22,HP:.22,DMG:.5,WAVE:1,WAVE_C:2,MAX:2,MAX_C:3,KINDS:3,RING:2.4,EDGE:1.2,GRACE:.9,AGGRO:80,CAST:.85,CAST_WAIT:1.5});
+const REV='R1489-tower-summon-2',KEY='storyworld.r1489.summon';
+const C=Object.freeze({AT:Object.freeze([.75,.5,.25]),FIRST:24,EVERY:26,HP:.18,DMG:.38,WAVE:1,WAVE_C:2,MAX:2,MAX_C:3,KINDS:3,RING:2.4,EDGE:1.2,GRACE:.9,AGGRO:80,CAST:.85,CAST_WAIT:1.5});
 const APIS=Object.freeze({r1312:'__STORYWORLD_MOB3D_R1312__',r1315:'__STORYWORLD_MOB3D_R1315__',r1316:'__STORYWORLD_MOB3D_R1316__',r1317:'__STORYWORLD_MOB3D_R1317__',r1322:'__STORYWORLD_MOB3D_R1322__',r1322c:'__STORYWORLD_BOSS3D_R1322C__',r1329:'__STORYWORLD_MOB3D_R1329__',r1330:'__STORYWORLD_MOB3D_R1330__',r1338:'__STORYWORLD_BALROG3D_R1338__',r1343:'__STORYWORLD_MOB3D_R1343__',r1382:'__STORYWORLD_MOB3D_R1382__',r1410:'__STORYWORLD_MOB3D_R1410__'});
 const NAME_EXTRA=Object.freeze({'r1315:glutton':'최고급 호텔의 총주방장 · 탐식의 귀 베엘제붑'});
 const stats={floors:0,pools:0,empty:0,waves:0,spawned:0,cleared:0,warmed:0,errors:0};
@@ -65,9 +65,11 @@ function nativeMobs(zone){if(nativeCache.has(zone))return nativeCache.get(zone);
 function srcFor(ent){if(ent.src)return ent.src;const n=exactName(ent.name),b=baseName(ent.name);const m=nativeMobs(ent.zone).find(x=>exactName(x.name)===n)||nativeMobs(ent.zone).find(x=>baseName(x.name)===b);return m?m.src:null;}
 function warm(pool){for(const p of pool){const [tag,kid]=String(p.key).split(':'),api=tag&&APIS[tag]&&G(()=>window[APIS[tag]],null);if(!api||!kid)continue;
   try{if(typeof api.warm==='function'){api.warm(kid);stats.warmed++;}}catch(e){fail(e);}}}
-function prepare(r,st){try{const info=r.towerInfoR1431,entry=info.entry||{};const boss={zone:String(r.id||entry.zone||''),name:entry.name||'',key:entry.key||''};
-  const map=nameKeys(names3d(),table3d()),roster=G(()=>towerApi().roster(),[])||[];
-  const pool=poolOf(boss,nativeMobs(boss.zone),roster,map);for(const p of pool)if(!p.src)p.src=srcFor(p);
+/* #1420 리뷰(제미나이 G1-c): 다른 지역 몹을 찾느라 한 틀에 makeRoom을 여러 번 부르지 않게, 처음 읽는 지역은 한 틀에 하나씩 */
+function prepare(r,st){try{if(!st.prep){const info=r.towerInfoR1431,entry=info.entry||{};const boss={zone:String(r.id||entry.zone||''),name:entry.name||'',key:entry.key||''};
+  const map=nameKeys(names3d(),table3d()),roster=G(()=>towerApi().roster(),[])||[];st.prep={boss,pool:poolOf(boss,nativeMobs(boss.zone),roster,map),i:0};return;}
+  const P=st.prep;while(P.i<P.pool.length){const p=P.pool[P.i];if(!p.src){const fresh=!nativeCache.has(p.zone);p.src=srcFor(p);P.i++;if(fresh&&P.i<P.pool.length)return;}else P.i++;}
+  const boss=P.boss,pool=P.pool;st.prep=null;
   st.pool=pool.filter(p=>p.src&&p.src.profile);stats.pools++;if(!st.pool.length)stats.empty++;warm(st.pool);
   /* 다른 지역에서 온 몹은 2D 그림(저사양 단계·3D 읽는 동안)도 미리 걸어 둔다 — 보스 지역 그림은 층을 열 때 이미 읽힌다 */for(const q of st.pool)if(q.zone!==boss.zone)for(const path of pathsOf(q.src))try{if(typeof addImage==='function'){addImage(path);stats.images=(stats.images||0)+1;}}catch(e){fail(e);}}catch(e){fail(e);st.pool=[];}}
 function pathsOf(src){const out=new Set(),d=src&&src.profile;if(d){if(d.path)out.add(d.path);for(const f of Object.values(d.frames||{}))if(f&&f.path)out.add(f.path);for(const f of Object.values(d.actions||{}))if(f&&f.path)out.add(f.path);}if(src&&src.path)out.add(src.path);return [...out].slice(0,24);}
@@ -78,20 +80,20 @@ function spawn(r,st,boss,n){const t=r.exploration.towerR1431,A=t.arena,def0=G(()
   try{e=actor3(p.src.profile,'r1489:'+r.id+':'+(++st.serial),at.x,at.y,false,'STORY',def,true);}catch(err){fail(err);}if(!e)continue;
   if(!e.nativeId&&p.src.nativeId)e.nativeId=p.src.nativeId;e.name=exactName(p.src.name||p.name||e.name);
   e.r61PreserveHealth=true;e.r61PreserveDamage=true;e.spawnState='active';e.homeX=at.x;e.homeY=at.y;e.explorationLeash=null;e.graceUntil=gameTime()+C.GRACE;e.cd=Math.max(.8,e.cd||1);
-  e.maxHp=e.hp=s.hp;e.damage=s.dmg;e.towerAddR1489=true;e.summonKeyR1489=p.key;e.summonCycleR1489=cyc;if(e.combatProfile)e.combatProfile={...e.combatProfile,aggro:C.AGGRO};
+  e.maxHp=e.hp=s.hp;e.damage=s.dmg;e.towerAddR1489=true;e.summonKeyR1489=p.key;/* #1420 리뷰(G1-b): R990 안개처럼 R61 하수인 표시 — 주인과 함께 거둬지고 보상·진행 집계 없음 */e.r61Summoned={version:1,owner:boss.id,kind:'towerR1489'};e.summonCycleR1489=cyc;if(e.combatProfile)e.combatProfile={...e.combatProfile,aggro:C.AGGRO};
   /* R61 기본 소환은 중간보스도 부른다 → 불려 나온 몹이 또 부르지 않게 그 몫을 미리 다 쓴 것으로 둔다 */try{const q=r.r61Summons??={version:1,owners:{}};q.owners[e.id]={used:1e6,waves:0,nextAt:1e12};}catch(err){fail(err);}
   r.enemies.push(e);st.adds.push(e);made++;try{if(typeof fx==='function')fx('burst',at.x,at.y,{life:.55,size:1.8});}catch(_){}}
  if(made){stats.spawned+=made;try{const nm=[...new Set(st.adds.slice(-made).map(e=>e.name))].join(' · ');if(typeof toast==='function')toast(exactName(boss.name)+' · 소환: '+nm,1.8);}catch(_){}}
  return made;}
 function clearAdds(r,st){if(!st.adds.length)return 0;const gone=new Set(st.adds);for(const e of gone){e.hp=0;e.deadRecorded=true;e.spawnState='dead';e.attack=null;e.rangedWindup=0;try{if(target===e.id)target=null;}catch(_){}}
  if(Array.isArray(r.enemies))r.enemies=r.enemies.filter(e=>!gone.has(e));const n=st.adds.length;st.adds.length=0;stats.cleared+=n;return n;}
-function step(){if(!on())return;const r=inTower();if(!r)return;if(G(()=>loading,false))return;let st=per.get(r);
+function step(){const r=inTower();if(!r)return;if(!on()){/* #1420 리뷰(G1-a): 싸움 중 꺼도 이미 나온 소환은 보스와 함께 치운다 */const s0=per.get(r);if(s0&&s0.adds.length){const b=bossOf(r);if(!b||b.deadRecorded||!(b.hp>0)){s0.pending=null;clearAdds(r,s0);}}return;}if(G(()=>loading,false))return;let st=per.get(r);
  if(!st){st={pool:null,pending:null,done:0,waves:0,adds:[],serial:0,start:NaN,over:false,prepAt:gameTime(),cycle:Math.max(0,Math.floor(+G(()=>towerApi().state().cycle,0))||0)};per.set(r,st);stats.floors++;}
  if(st.over)return;const boss=bossOf(r);
  if(!boss){if(st.adds.length&&!(r.enemies||[]).some(e=>e&&e.towerR1431===true))clearAdds(r,st);return;}
- if(boss.deadRecorded||!(boss.hp>0)){clearAdds(r,st);st.over=true;return;}
+ if(boss.deadRecorded||!(boss.hp>0)){st.pending=null;clearAdds(r,st);st.over=true;return;}
  st.adds=st.adds.filter(e=>e&&!e.deadRecorded&&e.hp>0&&(r.enemies||[]).includes(e));
- if(st.pool===null){if(gameTime()-st.prepAt<.35)return;/* 층이 뜬 뒤 한숨 쉬고 고른다(첫 틀 렉 막기) */prepare(r,st);}
+ if(st.pool===null){if(gameTime()-st.prepAt<.35)return;/* 층이 뜬 뒤 한숨 쉬고 고른다(첫 틀 렉 막기) */prepare(r,st);if(st.pool===null)return;}
  if(!st.pool.length)return;if(!fin(st.start))st.start=gameTime();
  const frac=(+boss.hp)/Math.max(1,+boss.maxHp||1),plan=wavePlan(frac,gameTime()-st.start,st.done,st.adds.length,st.cycle);
  if(st.pending){callWave(r,st,boss);return;}

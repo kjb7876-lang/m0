@@ -80389,8 +80389,8 @@
     },
     {
       "path": "tower-summon-r1489.js",
-      "bytes": 13962,
-      "sha256": "64b2b44c5b950a86c245c42a8f59ffcf95bc93b338fd0aaf96ba30e8dbb9cc14"
+      "bytes": 14794,
+      "sha256": "b086bf42342203369ca3600fcc72fc54fd3349459036b4538b34fca56c917c77"
     },
     {
       "path": "trail-r482.js",
@@ -80664,7 +80664,7 @@
     }
   ],
   "fileCount": 16132,
-  "totalBytes": 2297900886,
+  "totalBytes": 2297901718,
   "webHTMLSha256": "a008a989b3db4a981d3fca0342d73de31623b2839dffad58ea66bde8afc3538b",
   "largest": [
     {
