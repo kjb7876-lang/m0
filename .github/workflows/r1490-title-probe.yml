@@ -31,7 +31,7 @@ jobs:
           mkdir -p out
           ln -s "$PWD/r96/hospital-three-pc/site" out/m0
           python -m http.server 4396 --bind 127.0.0.1 --directory out > http.log 2>&1 &
-          SW_URLS="http://127.0.0.1:4396/m0/,https://kjb7876-lang.github.io/m0/" OUT="$PWD/r1490-out" timeout 1500 node r96/qa/r1490/title-probe.mjs
+          sleep 2; SW_URL="http://127.0.0.1:4396/m0/" OUT="$PWD/r1490-out" timeout 1500 node r96/qa/r1490/title-flow-probe.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
