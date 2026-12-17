@@ -7,6 +7,8 @@ for v in rows:
   expected[v["path"]]=v["sha256"]
  if v["path"] == "survival-relic-r1482.js":
   expected[v["path"]]=v["sha256"]
+ if v["path"] in ("boss-life-r1484.js","tower-3d-r1431.js"):
+  expected[v["path"]]=v["sha256"]
  if v['path']=='hero-sfx-r1476.js' or v['path'].startswith('assets/r1476/'):
   expected[v['path']]=v['sha256']
  if v['path'] in ('spirit-beast-passive.js','spirit-beast-render.js') or v['path'].startswith('assets/spirit-beasts/'):

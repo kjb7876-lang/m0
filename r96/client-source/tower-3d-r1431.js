@@ -43,7 +43,7 @@
 //  · 미검증: 실제 GPU·실기기 모바일·자연 플레이, R1430 포탈과의 실제 왕복(그 오버레이가 아직 없음), 1인칭(미구현). 헤드리스 소프트웨어 렌더 검사만(r96/qa/r1431).
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_TOWER_R1431__)return;
-const REV='R1431-tower-3d-8';
+const REV='R1431-tower-3d-9';
 const SPEC=Object.freeze({size:24,grid:4,wallT:.4,wallH:6,railH:1,daisR:6,daisH:.15,duel:16,pillarH:6,pillarR:.6,steleH:1.6,doorW:2,doorH:2.35});
 const NEAR=1.5,FADE_SPAN=2,HERO_FX_PUSH=1,TRAIL_N=3,TRAIL_ALPHA=Object.freeze([.28,.18,.09]),AIR_BIAS=.75,GROUND_Y=.055,HOST_LAYER=2,FLOOR_LAYER=1,FLOOR_ORDER=.5;
 const GLB_URL='assets/r1431/SW-TOWER01_room_assembled.glb',LAYOUT_URL='assets/r1431/SW-TOWER01_layout.json',ATLAS_URL=v=>'assets/r1431/SW-TOWER01_atlas_'+v+'.png';
@@ -368,12 +368,35 @@ function buildPlaceholder(r){const T=r.T,g=new T.Group();g.name='r1431-tower-roo
  R.meshes=n;R.source='placeholder';return g;}
 // Dots 방: 조립본 glb 를 같은 장면에 얹는다. 자산을 못 읽으면(404·형식 오류·읽기 실패) 임시판이 그대로 남는다.
 const assetCache=new Map();
-function probeAssets(a){a=a||assetsOf(ROOMS[0]);const key=String(a.glb)+'|'+String(a.layout);let st=assetCache.get(key);if(!st){st={layout:null,glb:false,urls:a,promise:null};assetCache.set(key,st);
+function probeAssets(a,keep){a=a||assetsOf(ROOMS[0]);const key=String(a.glb)+'|'+String(a.layout);let st=assetCache.get(key);if(!st){st={layout:null,glb:false,urls:a,promise:null};assetCache.set(key,st);
   st.promise=(async()=>{try{if(!a.glb||!a.layout)return st;const q=await fetch(a.layout,{credentials:'same-origin'});if(!q.ok)return st;const j=await q.json();const b=await fetch(a.glb,{method:'HEAD',credentials:'same-origin'});if(!b.ok)return st;
     const C=collisionFromLayout(j);if(C.length>=4&&C.every(q=>!(q.min[0]<SPEC.duel/2&&q.max[0]>-SPEC.duel/2&&q.min[1]<SPEC.duel/2&&q.max[1]>-SPEC.duel/2))){st.layout=j;st.glb=true;}}catch(_){}return st;})();}
- assetState=st;return st.promise;}
+ if(!keep)assetState=st;return st.promise;}
+// R1484 미리 받아 두기(12-17, 죠죠 실제 플레이 "첫 로딩 렉이 심하다"): 방 glb(2.7MB)·보스 glb(~3MB)·방 그림·전투 이펙트 시트(18장 4.5MB)를
+//  들어간 뒤에야 받기 시작해 첫 층에서 멈칫했다. 무한생존 본진에서 북쪽 포탈이 열려 있으면 다음 도전 층을, 탑 안에서는 층을 깬 뒤 다음 층을
+//  쉬는 틈(requestIdleCallback)에 미리 받는다. 방 glb 는 받은 바이트를 들고 있다가 그대로 쓴다(브라우저 캐시에 기대지 않음).
+//  보스는 그 오버레이의 warm(종류)로 미리 읽어 둔다(처음 보일 때 읽던 것을 앞당김). 데이터 절약(saveData)·2G 에서는 하지 않는다.
+const WARM={done:new Set(),bytes:new Map(),busy:false,n:0,fx:false,last:0,err:0,floors:[]};
+function glbBytes(url){let p=WARM.bytes.get(url);if(!p){p=fetch(url,{credentials:'same-origin'}).then(q=>{if(!q.ok)throw Error('GLB HTTP '+q.status);return q.arrayBuffer();});WARM.bytes.set(url,p);p.catch(()=>{if(WARM.bytes.get(url)===p)WARM.bytes.delete(url);});}return p;}
+function warmGet(u){return fetch(u,{credentials:'same-origin'}).then(q=>q.ok?q.blob():null).catch(()=>null);}
+function warmOk(){const nc=G(()=>navigator.connection,null);if(nc&&(nc.saveData||/(^|-)2g$/.test(String(nc.effectiveType||''))))return false;if(G(()=>localStorage.getItem('storyworld.r1484.warm'),null)==='0')return false;return true;}
+async function warmFloor(floor){if(WARM.busy||WARM.done.has(floor)||!warmOk())return false;WARM.busy=true;WARM.done.add(floor);WARM.n++;WARM.last=floor;WARM.floors.push(floor);if(WARM.floors.length>12)WARM.floors.shift();
+ try{const room=roomOf(floor),a=assetsOf(room),jobs=[];
+  if(a.glb&&a.layout){jobs.push(Promise.all([import('./vendor/three/examples/jsm/loaders/GLTFLoader.js'),import('./vendor/three/examples/jsm/libs/meshopt_decoder.module.js').then(m=>m.MeshoptDecoder.ready)]).catch(()=>null));
+   jobs.push(probeAssets(a,true).then(st=>st&&st.glb?glbBytes(a.glb).catch(()=>null):null));}
+  const sk=skinOf(room);if(sk)for(const k of SKIN_SLOTS)if(typeof sk[k]==='string')jobs.push(warmGet(sk[k]));
+  try{const list=roster(),N=list.length;if(N){const ent=list[bossIndexOf(floor,N)],[tag,kid]=String(ent&&ent.key||'').split(':'),api=tag&&APIS[tag]&&window[APIS[tag]];
+   if(api&&kid){if(typeof api.warm==='function')api.warm(kid);else if(api.kinds&&api.kinds[kid])jobs.push(warmGet(api.kinds[kid]));}}}catch(e){fail(e);}
+  if(!WARM.fx){WARM.fx=true;const fam=famOf(room.id);for(const id of ['E01','E02','E03','E04','E05','E06','E07','E08','E09','E10','E11','E12',SFX_SHOT[fam]])jobs.push(warmGet(SFX_URL(id)));}
+  await Promise.all(jobs);return true;}catch(e){WARM.err++;fail(e);return false;}finally{WARM.busy=false;}}
+function warmWant(){if(!installed||!G(()=>started,false)||G(()=>loading,false))return 0;
+ if(S&&S.active)return here()&&S.phase==='cleared'?S.floor+1:0;
+ const rm=G(()=>room,null);if(!rm||!rm.survivalR600||rm.duelR1430||rm.towerR1431)return 0;if(!G(()=>northReady(),false))return 0;
+ const n=Math.floor(+G(()=>course()?.summary()?.next,1));return n>=1?n:1;}
+function warmTick(){try{const f=warmWant();if(!f||WARM.busy||WARM.done.has(f))return;const go2=()=>{warmFloor(f).catch(fail);};if(typeof requestIdleCallback==='function')requestIdleCallback(go2,{timeout:4000});else setTimeout(go2,200);}catch(e){fail(e);}}
+try{setInterval(warmTick,2500);}catch(e){fail(e);}
 function loadGlb(r){if(R.glbTried||!assetState||!assetState.glb)return;R.glbTried=true;const T=r.T,st=assetState,url=st.urls.glb;
- Promise.all([import('./vendor/three/examples/jsm/loaders/GLTFLoader.js'),import('./vendor/three/examples/jsm/libs/meshopt_decoder.module.js'),fetch(url,{credentials:'same-origin'}).then(q=>{if(!q.ok)throw Error('GLB HTTP '+q.status);return q.arrayBuffer();})])
+ Promise.all([import('./vendor/three/examples/jsm/loaders/GLTFLoader.js'),import('./vendor/three/examples/jsm/libs/meshopt_decoder.module.js'),glbBytes(url)])
  .then(async([{GLTFLoader},{MeshoptDecoder},data])=>{await MeshoptDecoder.ready;const gltf=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(data,new URL('.',new URL(url,document.baseURI)).href);
   const root=gltf.scene;if(R.r!==r||!R.group||assetState!==st){releaseTree(root);return;}
   root.name='r1431-tower-room-glb';root.userData.r1431='room-glb';root.userData.r1055Skip=true;root.updateMatrixWorld(true);
@@ -796,7 +819,7 @@ async function go(floor){const list=roster();if(!list.length||!S)return false;co
  try{guide=false;}catch(_){}
  const boss=spawnBoss();S.phase=boss?'fight':'cleared';S.floorAt=now();stats.floors++;evalMode();transition();
  if(!boss){if(wingProgress)notice('보스를 준비하지 못했습니다. 본진으로 돌아가 다시 시도하세요.');else openDoor();}
- try{toast('무한의 탑 · '+floor+'층'+(S.cycle?' · '+(S.cycle+1)+'주기':'')+' · '+entry.name,3.2);}catch(_){}
+ try{toast('무한의 탑 · '+floor+'층'+(S.cycle?' · '+(S.cycle+1)+'주기':'')+' · '+entry.name+(S.retHint?'':' · 돌아갈 땐 왼쪽 「본진으로 귀환」(B)'),S.retHint?3.2:4.2);S.retHint=true;}catch(_){}
  if(R.group&&assetState&&assetState.glb&&R.source==='placeholder'&&R.r)loadGlb(R.r);
  return true;}
 function openDoor(){if(!stage)return;const L=stage.__L;if(L.towerR1431.doorOpen)return;stage.__L=buildLayout(stage.id,{bounds:L.bounds,version:L.version,surface:L.surface,worldR74:L.worldR74},assetBoxes(),{doorOpen:true});S.doorOpen=true;try{const d=stage.__L.towerR1431.door;stage.objective={...(stage.objective||{}),x:d.x,y:d.y+1.5};}catch(_){}}
@@ -828,7 +851,7 @@ function step(){if(!S||!S.active)return;evalMode();queueRelease();pumpRelease(fa
   if(wingProgress)course()?.clear(wingProgress,stage,b);
   const access=wingProgress?course()?.check(wingProgress,S.floor+1):null;
   if(!access||access.ok)openDoor();
-  try{toast(access&&!access.ok?(S.floor+1)+'층: 생존 Lv.'+access.level+' 필요 · 본진에서 레벨을 올리세요.':'봉인문이 열렸습니다 · 북쪽 문으로 들어가면 '+(S.floor+1)+'층',3.4);}catch(_){}}
+  try{toast(access&&!access.ok?(S.floor+1)+'층: 생존 Lv.'+access.level+' 필요 · 왼쪽 「본진으로 귀환」(B)으로 돌아가 레벨을 올리세요.':'봉인문이 열렸습니다 · 북쪽 문으로 들어가면 '+(S.floor+1)+'층 · 쉬려면 왼쪽 「본진으로 귀환」(B)',4.2);}catch(_){}}
  if(S.phase==='cleared'&&(!wingProgress||S.doorOpen)&&!busy&&now()-(S.clearAt||0)>.6&&doorTrigger(stage.exploration,G(()=>player.x,NaN),G(()=>player.y,NaN)))advance();}
 function cleanupVisual(){try{clearFx();sfxClear(true);const r=R.r||host();dropRoom();if(r)restoreNative(r);const h=host();if(h&&h!==r)restoreNative(h);}catch(e){fail(e);}}
 function deactivate(){if(wingProgress)course()?.abandon(wingProgress);courseControls(false);wingProgress=null;wingApi=null;if(S)S.active=false;unzoom();queueRelease();cleanupVisual();stage=null;const d=document.getElementById('towerNoticeR1431');if(d)try{d.remove();}catch(_){}}
@@ -904,15 +927,28 @@ function unlocked(){try{if(/[?&]tower=\d+/.test(location.search||''))return true
 let wingReg=false,wingApi=null,wingProgress=null,wingReturn=null;
 const course=()=>window.__STORYWORLD_SURVIVAL_TOWER_PROGRESSION_R1477__;
 const returningWing=(id,l)=>!!(wingReturn&&wingReturn.token===wingProgress&&wingReturn.id===id&&l==='STORY');
+// R1484(12-17, 죠죠 "탑에서 무한생존 전장으로 돌아가는 길이 없어 찾기 힘들다"): 버튼이 스타일 없이 왼쪽 아래(모바일 조이스틱 자리)에 있었다.
+//  → 왼쪽 가운데 금빛 테두리 판으로 크게, B 키로도 누른다. 들어갈 때·층을 깰 때 안내 한 줄. 탑 안이면 어느 입구로 들어왔든 보인다.
+const RETURN_LABEL='무한생존 본진으로 귀환';
 function courseControls(on){
  try{
   let el=document.getElementById('r1477Return');if(!on){el?.remove();return;}
-  if(el)return;el=document.createElement('button');el.type='button';el.id='r1477Return';el.textContent='무한생존 본진으로 귀환';
-  Object.assign(el.style,{position:'fixed',left:'max(12px, env(safe-area-inset-left))',bottom:'max(72px, env(safe-area-inset-bottom))',zIndex:'8800',minHeight:'44px'});
-  el.onclick=async()=>{if(el.disabled)return;el.disabled=true;try{await exit();}finally{el.disabled=false;}};
+  if(el)return;el=document.createElement('button');el.type='button';el.id='r1477Return';el.title=RETURN_LABEL+' (B)';el.setAttribute('aria-label',RETURN_LABEL+' (B 키)');
+  const a=document.createElement('span');a.textContent='◀ ';a.setAttribute('aria-hidden','true');a.style.color='#d8b45a';
+  const t=document.createElement('span');t.textContent=RETURN_LABEL;
+  const k=document.createElement('span');k.textContent='B';k.setAttribute('aria-hidden','true');Object.assign(k.style,{marginLeft:'8px',padding:'1px 6px',border:'1px solid #d8b45a99',borderRadius:'4px',font:'11px/1.4 system-ui,sans-serif',color:'#d8c48f'});
+  el.append(a,t,k);
+  Object.assign(el.style,{position:'fixed',left:'calc(env(safe-area-inset-left, 0px) + 12px)',top:'38%',zIndex:'8800',minHeight:'44px',padding:'9px 14px',background:'linear-gradient(90deg,rgba(30,22,8,.94),rgba(11,20,32,.9))',border:'1px solid #d8b45a',borderRadius:'8px',color:'#f3e3b2',font:'600 14px/1.3 system-ui,"Malgun Gothic",sans-serif',boxShadow:'0 0 14px rgba(216,180,90,.32),0 2px 8px rgba(0,0,0,.6)',cursor:'pointer',touchAction:'manipulation',letterSpacing:'.5px'});
+  el.onclick=async()=>{if(el.disabled)return;el.disabled=true;el.style.opacity='.6';try{await exit();}finally{el.disabled=false;el.style.opacity='1';}};
   document.body.appendChild(el);
  }catch(e){fail(e);}
 }
+// B 키: 탑 안에서만, 글 입력 중·창이 열려 있을 때는 무시
+try{document.addEventListener('keydown',ev=>{try{if(ev.repeat||ev.ctrlKey||ev.metaKey||ev.altKey)return;if(ev.key!=='b'&&ev.key!=='B'&&ev.code!=='KeyB')return;if(!here()||busy||entering)return;
+ const tg=ev.target,tn=String(tg&&tg.tagName||'').toUpperCase();if(tn==='INPUT'||tn==='TEXTAREA'||tn==='SELECT'||tg?.isContentEditable)return;if(G(()=>modal,false)||G(()=>storyScene,null))return;
+ const el=document.getElementById('r1477Return');if(!el||el.disabled)return;ev.preventDefault();el.click();}catch(e){fail(e);}});}catch(e){fail(e);}
+// 버튼은 탑 안이면 늘 보이게(R1477 입구가 아니어도 exit() 가 들어오기 전 자리로 돌려보낸다)
+try{setInterval(()=>{try{if(S&&S.active&&here())courseControls(true);else if(!S||!S.active)courseControls(false);}catch(e){fail(e);}},500);}catch(e){fail(e);}
 function northReady(){const r=course();return r?.enabled()?r.northReady():unlocked();}
 async function courseWingEnter(api){
  const r=course();if(!r?.enabled())return wingEnter(api);
