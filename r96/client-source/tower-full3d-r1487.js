@@ -32,6 +32,11 @@ function settings({flag,saved,url}={}){
  if(url==='1')return {enabled:true,remembered:'full3d',test:true};
  return {enabled:flag!=='off',remembered:saved==='quarter'||saved==='full3d'?saved:'ask',test:false};}
 const isTrialBoss=k=>/balrog/i.test(String(k||''));
+// R1487d(사용자 12-17 14:16Z '시험 주소에서만 발록 직행'): 시험판 층 = 탑 명단에서 발록 차례+1(명단은 3D 표에서 만들어져 바뀔 수 있다)
+function trialFloor(list){if(!Array.isArray(list))return 0;const i=list.findIndex(x=>x&&isTrialBoss(x.key));return i>=0?i+1:0;}
+// 바로 가기 단추: 시험 주소(?tower3d87=1)일 때, 발록 아닌 층에서만(저사양·GPU 이유면 가도 못 켜니 없음)
+const canJump=(c,o,n)=>!!(c&&c.test&&o&&o.reason==='boss'&&n>0);
+const trialHint=n=>n>0?'완전 3D 시험판은 '+n+'층 발록 방에서 켜집니다(그 층에서 고르기 창·「완전 3D로」 단추)':'';
 function offer({enabled,towerActive,phase,bossKey,lowTier,glLost}={}){
  if(!enabled||!towerActive||phase!=='fight')return {show:false,full3d:false,reason:null};
  const reason=!isTrialBoss(bossKey)?'boss':lowTier?'tier':glLost?'gpu':null;return {show:true,full3d:reason===null,reason};}
@@ -121,7 +126,7 @@ function arenaBoxes(TW,layout){let out=[];
  return out.map(b=>({name:String(b.name||''),min:[b.min[0],b.min[1]],max:[b.max[0],b.max[1]],h:fin(b.h)?b.h:6,seal:!!b.seal}));}
 
 const pure=fz({KEYS,settings,isTrialBoss,offer,REASON,PITCH,clampPitch,forward,rightOf,orbit,facingYaw,wrapAng,ROOM,segBox,camCollide,moveDir,pushOut,slide,inArc,bossPick,ENRAGE,enraged,HIT_CAP,capHit,BOSS_DMG,HERO_DMG,BOSS_PAT,
- closeLift,heroAlpha,dressKeep,HIT_FX,FLARE_URL,FLASH,flashAlpha,toEngine,fromEngine,hpSync,BOSS_DPS,dpsTake,FX_MAX,fxAlpha,nearFade,HEROES3D,heroKind,heroGlb,BOSS_GLB,ROOM_GLB,LAYOUT_URL,SIZE,arenaBoxes});
+ trialFloor,canJump,trialHint,closeLift,heroAlpha,dressKeep,HIT_FX,FLARE_URL,FLASH,flashAlpha,toEngine,fromEngine,hpSync,BOSS_DPS,dpsTake,FX_MAX,fxAlpha,nearFade,HEROES3D,heroKind,heroGlb,BOSS_GLB,ROOM_GLB,LAYOUT_URL,SIZE,arenaBoxes});
 // ───────── 실행 ─────────
 const doc=typeof document!=='undefined'?document:null;
 const LS={get:k=>G(()=>window.localStorage.getItem(k),null),set:(k,v)=>{try{window.localStorage.setItem(k,v);}catch(_){}}};
@@ -165,7 +170,7 @@ const CSS=`body.r87-on #r1477Return,body.r87-on #r1477Return *{visibility:hidden
 #r1487Hud .r87-flash{position:absolute;inset:0;box-shadow:inset 0 0 120px rgba(170,20,20,.0);transition:box-shadow .25s}
 #r1487Hud .r87-msg{position:absolute;left:50%;top:30%;transform:translateX(-50%);font-size:20px;letter-spacing:.12em;text-shadow:0 2px 6px #000;opacity:0;transition:opacity .3s;white-space:nowrap}
 #r1487Hud .r87-panel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);min-width:280px;padding:18px 20px;background:rgba(8,10,16,.92);border:1px solid rgba(201,179,122,.6);text-align:center;pointer-events:auto;display:none}
-#r1487Hud .r87-panel button,#r1487Card button,#r1487Btn{display:block;width:100%;margin:8px 0 0;padding:9px 12px;background:rgba(30,26,22,.92);color:#efe6cf;border:1px solid rgba(201,179,122,.6);font:inherit;cursor:pointer}
+#r1487Hud .r87-panel button,#r1487Card button,#r1487Btn,#r1487Trial{display:block;width:100%;margin:8px 0 0;padding:9px 12px;background:rgba(30,26,22,.92);color:#efe6cf;border:1px solid rgba(201,179,122,.6);font:inherit;cursor:pointer}
 #r1487Hud .r87-panel button:hover,#r1487Card button:hover:not([disabled]),#r1487Btn:hover{background:rgba(70,56,36,.95)}
 #r1487Hud .r87-touch{display:none;pointer-events:auto}
 #r1487Hud.r87-tm .r87-hero .slots{display:none}
@@ -176,7 +181,7 @@ const CSS=`body.r87-on #r1477Return,body.r87-on #r1477Return *{visibility:hidden
 #r1487Card{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:80;width:min(440px,90%);padding:20px 22px;background:rgba(8,10,16,.94);border:1px solid rgba(201,179,122,.65);color:#e8e1d0;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.6)}
 #r1487Card h3{margin:0 0 6px;font-size:17px;letter-spacing:.08em;font-weight:600}#r1487Card p{margin:4px 0;font-size:12px;opacity:.85}
 #r1487Card button[disabled]{opacity:.45;cursor:not-allowed}#r1487Card label{display:block;margin-top:10px;font-size:12px;opacity:.85}#r1487Card .why{color:#d9a46b}
-#r1487Btn{position:absolute;right:12px;top:74px;width:auto;z-index:65;font-size:12px;padding:6px 10px;margin:0;display:none}`;
+#r1487Btn,#r1487Trial{position:absolute;right:12px;top:74px;width:auto;z-index:65;font-size:12px;padding:6px 10px;margin:0;display:none}`;
 function el(tag,attrs,html){const e=doc.createElement(tag);if(attrs)for(const k of Object.keys(attrs))e.setAttribute(k,attrs[k]);if(html!=null)e.innerHTML=html;return e;}
 function stage(){return doc&&doc.getElementById('stage');}
 function ensureStyle(){if(!doc||doc.getElementById('r1487Css'))return;const s=el('style',{id:'r1487Css'});s.textContent=CSS;(doc.head||doc.documentElement).appendChild(s);}
@@ -210,12 +215,21 @@ function showCard(o,st){if(!doc||R.card)return;const s=stage();if(!s)return;ensu
  const c=el('div',{id:'r1487Card',role:'dialog','aria-label':'무한의 탑 시점 고르기'},`<h3>무한의 탑 · ${st.floor|0}층</h3><p>${String(st.boss||'').replace(/[<>&]/g,'')}</p>
 <button data-c="quarter">1 · 쿼터뷰로 싸우기</button><button data-c="full3d" ${o.full3d?'':'disabled'}>2 · 완전 3D(시험판) — 3인칭·마우스 시점</button>
 ${o.full3d?(isTouch()?'<p>완전 3D: 왼쪽 아래 스틱 이동, 오른쪽 화면 끌어 시점, 공격·스킬·회피 단추, 메뉴에서 쿼터뷰 전환</p>':'<p>완전 3D: 마우스로 시점, WASD 이동, 좌클릭 공격, Q 스킬, Space 회피, V 로 언제든 쿼터뷰 전환</p>'):'<p class="why">'+(REASON[o.reason]||'')+'</p>'}
+${R.cardJump?'<button data-c="jump">3 · 발록 층('+R.cardJump+'층) 바로 체험 — 시험 주소 전용</button>':''}
 <label><input type="checkbox" data-c="remember"> 다음부터 묻지 않기(설정은 이 기기에 저장)</label>`);
  c.addEventListener('click',ev=>{const b=ev.target&&ev.target.closest&&ev.target.closest('button[data-c]');if(!b||b.disabled)return;ev.stopPropagation();choose(b.getAttribute('data-c'));});
  for(const t of ['keydown','keyup','pointerdown','mousedown'])c.addEventListener(t,e=>e.stopPropagation());
  s.appendChild(c);R.card=c;stats.offers++;}
+// 시험 주소 전용: 발록 층으로 바로. 무한생존 북쪽 포탈 길(층 순서·레벨 조건)은 enter 가 거절하므로 탑을 나간 뒤 따로 들어간다(시험판 체험만, 보통 진행은 그대로)
+async function jumpToTrial(n){const T=TWR();if(!T||!(n>0))return false;stats.jumps=(stats.jumps||0)+1;try{toast('시험 입구 · '+n+'층 발록 방으로 갑니다',2.4);}catch(_){}
+ let ok=false;try{ok=!!(await T.enter({floor:n}));}catch(e){fail(e);}
+ if(!ok){stats.jumpFails=(stats.jumpFails||0)+1;try{toast(G(()=>T.state().active,false)?'무한생존 북쪽 포탈로 들어온 탑은 층 순서·레벨대로만 갑니다 · 탑을 나와 스토리 화면 오른쪽 위 「발록 완전 3D 시험」 단추를 쓰세요':'발록 층으로 바로 가지 못했습니다',4);}catch(_){}}return ok;}
+// 시험 주소 전용 바깥 입구: 탑 밖·무한생존 밖(스토리)에서 오른쪽 위 단추 → 탑 발록 층으로 따로 들어감(무한생존 탑 진행·보상과 무관, 나가면 들어오기 전 자리)
+function trialEntryOk(st){return !st.active&&G(()=>started,false)&&!G(()=>loading,false)&&!G(()=>storyScene,null)&&!G(()=>modal,false)&&!G(()=>room&&room.survivalR600,null)&&G(()=>layer,'STORY')==='STORY';}
+function ensureTrialBtn(){if(R.tbtn&&R.tbtn.isConnected)return R.tbtn;const s=stage();if(!s)return null;ensureStyle();const b=el('button',{id:'r1487Trial',type:'button',title:'시험 주소 전용 · 무한의 탑 발록 층으로 바로 들어가 완전 3D 체험'},'발록 완전 3D 시험');
+ b.addEventListener('click',ev=>{ev.stopPropagation();const T=TWR();jumpToTrial(trialFloor(G(()=>T.roster(),null)));});for(const t of ['pointerdown','mousedown'])b.addEventListener(t,e=>e.stopPropagation());s.appendChild(b);R.tbtn=b;return b;}
 function closeCard(){if(R.card){try{R.card.remove();}catch(_){}R.card=null;}if(!R.active&&R.phase!=='loading')R.pauseEngine=false;holdEngine();}
-function choose(kind){const o=R.cardOffer;if(kind!=='quarter'&&kind!=='full3d')return false;
+function choose(kind){const o=R.cardOffer;if(kind==='jump'){const n=R.cardJump;closeCard();return jumpToTrial(n);}if(kind!=='quarter'&&kind!=='full3d')return false;
  const rem=R.card&&R.card.querySelector('input[data-c="remember"]');if(rem&&rem.checked)LS.set(KEYS.view,kind);
  closeCard();if(kind==='full3d'&&(!o||o.full3d))return enter3d();return Promise.resolve(false);}
 
@@ -510,14 +524,16 @@ if(doc){for(const t of ['keydown','keyup'])window.addEventListener(t,e=>{try{onK
  doc.addEventListener('pointerlockchange',()=>{try{onLock();}catch(e){fail(e);}});window.addEventListener('blur',()=>{R.input.keys.clear();R.input.atk=false;});}
 
 // ── 지켜보기(매 프레임, 가벼운 확인만) ──
-function watch(){const T0=TWR();if(!T0)return;const st=G(()=>T0.state(),null);if(!st)return;const here=st.active&&G(()=>T0.here(),false),rm=G(()=>room,null);
+function watch(){const T0=TWR();if(!T0)return;const st=G(()=>T0.state(),null);if(!st)return;{const c0=conf();const show=c0.enabled&&c0.test&&!R.active&&R.phase==='off'&&trialEntryOk(st);const tb=show?ensureTrialBtn():R.tbtn;if(tb)tb.style.display=show?'block':'none';}const here=st.active&&G(()=>T0.here(),false),rm=G(()=>room,null);
  if(R.active||R.pauseEngine)hookEngine();holdEngine();
  if(R.active){const r=host();if(!here||st.phase!=='fight'&&R.phase==='fight'||r!==R.r){leave3d('abort',r!==R.r?'gpu':'gone');if(r!==R.r)disposeScene();}}
- if(!st.active){if(R.run){R.run=false;R.firstFight=true;}if(R.card)closeCard();if(R.scene&&!R.active&&R.phase!=='loading')disposeScene();if(R.btn)R.btn.style.display='none';return;}
+ if(!st.active){if(R.run){R.run=false;R.firstFight=true;R.hinted=false;}if(R.card)closeCard();if(R.scene&&!R.active&&R.phase!=='loading')disposeScene();if(R.btn)R.btn.style.display='none';return;}
  if(R.scene&&!R.active&&R.phase!=='loading'&&R.cacheRoom&&rm!==R.cacheRoom)disposeScene();
  const c=conf();const o=offer({enabled:c.enabled,towerActive:here,phase:st.phase,bossKey:st.bossKey,lowTier:st.mode!=='3d',glLost:!host()});
  if(here&&st.phase==='fight'&&rm&&rm!==R.seenRoom&&!G(()=>loading,false)&&!G(()=>storyScene,null)){R.seenRoom=rm;R.firstFight=true;const first=!R.run;R.run=true;
-  if(o.show&&!R.active&&R.phase==='off'){if(c.remembered==='full3d'&&o.full3d)enter3d();else if(c.remembered==='ask'&&(first||o.full3d))showCard(o,st);}}
+  const n=trialFloor(G(()=>T0.roster(),null));R.cardJump=canJump(c,o,n)?n:0;
+  if(o.show&&!R.active&&R.phase==='off'){if(c.remembered==='full3d'&&o.full3d)enter3d();else if(R.cardJump||c.remembered==='ask'&&(first||o.full3d))showCard(o,st);
+   else if(o.reason==='boss'&&n>0&&!R.hinted){R.hinted=true;try{toast(trialHint(n),3.4);}catch(_){}}}}
  if(R.card&&(!here||st.phase!=='fight'))closeCard();
  const b=c.enabled?ensureBtn():R.btn;if(b)b.style.display=here&&o.full3d&&!R.active&&R.phase==='off'&&!R.card?'block':'none';}
 try{if(doc)requestAnimationFrame(function loop(){try{watch();}catch(e){fail(e);}requestAnimationFrame(loop);});}catch(e){fail(e);}
