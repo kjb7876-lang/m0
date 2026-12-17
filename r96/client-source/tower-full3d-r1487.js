@@ -52,7 +52,8 @@ const trialHint=n=>n>0?'완전 3D 시험판은 '+n+'층 발록 방에서 켜집�
 // R1492(사용자 12-17 14:37Z "무한의탑 모든보스 쿼터뷰&완3D로 차근차근"): 보스를 묶음(10층씩)으로 켠다. 묶음 밖 층은 쿼터뷰.
 const BATCHES=fz([fz(['r1410:violetAngel','r1410:firstComradeShade','r1410:twB08','r1410:blackPillar','r1338:balrog','r1410:twB11','r1382:lucifer','r1410:gate72','r1330:slothSentinel','r1330:crackedEcho']),
  /* R1492b 11~20층 */fz(['r1343:leviathan','r1330:kitchenOverseer','r1315:glutton','r1330:stageDirector','r1322c:seoyun','r1330:ledgerWatcher','r1330:mammon','r1410:twB12','r1410:twB06','r1410:flameKnight']),
- /* R1492c 21~30층 */fz(['r1322c:hotelChairman', 'r1410:computeCore', 'r1410:twB13', 'r1410:twB14', 'r1322:core', 'r1322:gateFrame', 'r1410:twB01', 'r1410:fallenKnight', 'r1410:twB15', 'r1410:restHarvester'])]);
+ /* R1492c 21~30층 */fz(['r1322c:hotelChairman', 'r1410:computeCore', 'r1410:twB13', 'r1410:twB14', 'r1322:core', 'r1322:gateFrame', 'r1410:twB01', 'r1410:fallenKnight', 'r1410:twB15', 'r1410:restHarvester']),
+ /* R1492d 31~40층 */fz(['r1410:twB02', 'r1410:greatGatekeeper02', 'r1410:greatGatekeeper04', 'r1410:greatGatekeeper05', 'r1410:oblivionGravekeeper', 'r1410:twB03', 'r1410:twB04', 'r1410:twB17', 'r1410:twB05', 'r1410:twB19'])]);
 const BATCH_SET=new Set(BATCHES.flat());
 const inBatch=k=>BATCH_SET.has(String(k||''));
 // 보스 GLB: 몹/보스 3D 오버레이가 내보내는 kinds 표(키 'rNNNN:종류' → window.__STORYWORLD_MOB3D_RNNNN__ 또는 __STORYWORLD_BOSS3D_RNNNN__). 발록은 v4 고정.
@@ -66,7 +67,7 @@ const bossHeight=spec=>spec&&spec.mid?2.6:SIZE.boss;
 function offer({enabled,towerActive,phase,bossKey,lowTier,glLost,hasGlb}={}){
  if(!enabled||!towerActive||phase!=='fight')return {show:false,full3d:false,reason:null};
  const reason=!inBatch(bossKey)||hasGlb===false?'boss':lowTier?'tier':glLost?'gpu':null;return {show:true,full3d:reason===null,reason};}
-const REASON=fz({boss:'이 층 보스는 완전 3D 를 차례로 준비하는 중입니다 · 지금은 1~30층 보스만 완전 3D 입니다',tier:'저사양 그래픽 단계라 쿼터뷰로만 그립니다 · 설정의 그래픽 단계를 \'높음\' 이상으로 바꾸면 완전 3D 를 고를 수 있습니다',gpu:'GPU 연결이 불안정해 쿼터뷰로만 그립니다'});
+const REASON=fz({boss:'이 층 보스는 완전 3D 를 차례로 준비하는 중입니다 · 지금은 1~40층 보스만 완전 3D 입니다',tier:'저사양 그래픽 단계라 쿼터뷰로만 그립니다 · 설정의 그래픽 단계를 \'높음\' 이상으로 바꾸면 완전 3D 를 고를 수 있습니다',gpu:'GPU 연결이 불안정해 쿼터뷰로만 그립니다'});
 const PITCH=fz({min:-40*D2R,max:25*D2R});
 const clampPitch=p=>fin(p)?clamp(p,PITCH.min,PITCH.max):0;
 // yaw 0 = 북(−Z)을 봄, yaw 가 늘면 왼쪽(서)으로 돈다. pitch 음수 = 내려다봄

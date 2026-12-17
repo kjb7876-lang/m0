@@ -200,5 +200,7 @@ ok(P.bossHeight({mid:true})<P.bossHeight({mid:false})&&P.bossHeight({mid:false})
 ok(P.BATCHES.length>=2&&['r1343:leviathan','r1330:kitchenOverseer','r1315:glutton','r1330:stageDirector','r1322c:seoyun','r1330:ledgerWatcher','r1330:mammon','r1410:twB12','r1410:twB06','r1410:flameKnight'].every(k=>P.inBatch(k)),'둘째 묶음 11~20층 10종');
 // R1492c 셋째 묶음(21~30층)
 ok(P.BATCHES.length>=3&&["r1322c:hotelChairman", "r1410:computeCore", "r1410:twB13", "r1410:twB14", "r1322:core", "r1322:gateFrame", "r1410:twB01", "r1410:fallenKnight", "r1410:twB15", "r1410:restHarvester"].every(k=>P.inBatch(k)),'셋째 묶음 21~30층 10종');
-ok(/1~30층/.test(P.REASON.boss),'꺼짐 이유에 지금 켜진 층(1~30층) — 묶음마다 갱신');
+// R1492d 넷째 묶음(31~40층)
+ok(P.BATCHES.length>=4&&["r1410:twB02", "r1410:greatGatekeeper02", "r1410:greatGatekeeper04", "r1410:greatGatekeeper05", "r1410:oblivionGravekeeper", "r1410:twB03", "r1410:twB04", "r1410:twB17", "r1410:twB05", "r1410:twB19"].every(k=>P.inBatch(k)),'넷째 묶음 31~40층 10종');
+ok(/1~40층/.test(P.REASON.boss),'꺼짐 이유에 지금 켜진 층(1~40층) — 묶음마다 갱신');
 console.log('R1487 CPU 검사 통과',n);
