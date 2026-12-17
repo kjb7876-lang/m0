@@ -41,7 +41,7 @@ function world(o={}){
  const pts=Array.from({length:21},(_,i)=>({x:i,y:0}));const k=P.cutIndex(pts,5);ok(k===15&&20-pts[k].x===5,'끝까지 5칸 남는 점');
  ok(P.cutIndex([{x:0,y:0},{x:2,y:0}],5)===-1,'짧은 길은 자르지 않음');}
 // ① 영화 모드·문 단계·긴 길 → 전환 한 번, 길 위의 점으로, 카메라 같은 만큼
-{const w=world();w.run(1.2);const i=w.api.inspect();
+{const w=world();w.run(1.6);const i=w.api.inspect();
  ok(i.stats.cuts===1,'전환 1번: '+JSON.stringify(i.stats));
  const px=w.g('player.x'),py=w.g('player.y'),last=w.g('route[route.length-1]');
  ok(Math.abs(last.x-px)>=5&&Math.abs(last.x-px)<7&&py===20,'목적지까지 5칸 남김 '+px);
@@ -66,6 +66,10 @@ none({route:Array.from({length:10},(_,i)=>({x:10+i,y:20}))},'길 14칸 미만');
 none({videoOn:true},'영상 열림');
 none({lineart:true},'선화 컷씬');
 none({store:'{"on":false}'},'끄기');
+none({enemies:[{x:34,y:20,hp:10}]},'착지점 10칸 안 적');
+// 검게 닫는 사이 낭독이 시작되면 옮기지 않고 머물지 않은 채 바로 밝힘
+{const o={};const w=world(o);w.run(0.3);o.narr=true;w.run(0.45);const i=w.api.inspect();ok(i.stats.cuts===0&&i.stats.aborted===1&&w.g('player.x')===9,'닫는 사이 낭독: 옮기지 않음');
+ ok(w.g('document.getElementById("r1490Veil").style.opacity')==='0'&&/160ms/.test(w.g('document.getElementById("r1490Veil").style.transition')),'닫는 사이 낭독: 바로 밝힘');w.run(0.2);ok(w.api.inspect().cutting===false,'닫는 사이 낭독: 전환 끝');}
 {const w=world({blockedAll:true});w.run(1.2);const i=w.api.inspect();ok(i.stats.cuts===0&&i.stats.skippedBlocked>=1&&w.g('player.x')===9,'막힌 칸이면 옮기지 않음');}
 // 멀리 있는 적·죽은 적은 막지 않음
 {const w=world({enemies:[{x:40,y:20,hp:10},{x:11,y:20,hp:0}]});w.run(1.2);ok(w.api.inspect().stats.cuts===1,'먼 적·쓰러진 적은 상관없음');}

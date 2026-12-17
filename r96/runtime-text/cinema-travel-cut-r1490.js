@@ -5,7 +5,9 @@
 //  고침: 영화 모드(R461 영화 기록 또는 R370 자막·낭독)에서만, 이 두 지역의 문 단계에서 아래가 모두 맞으면 짧게 검게 닫았다 여는 장면 전환으로 긴 걷기를 건너뛴다.
 //   · 낭독·자막이 없음(R370 current·queue 비어 있음), 서사창·창·불러오는 중·영상(R309/R368/R369/R372/R617)·선화 컷씬(R880)·보스 연출(R568) 없음.
 //   · 살아 있는 적이 영웅 10칸 안에 없음. 길잡이 길(route)이 남은 길이 14칸 이상.
-//   · 전환: 0.28초 동안 검게 → 길 위의 점(목적지까지 5칸 남는 곳)으로 영웅을 옮기고 카메라도 같은 만큼 옮김 → 0.22초 머문 뒤 0.36초 동안 밝게.
+//   · 전환: 0.42초 동안 검게 → 길 위의 점(목적지까지 5칸 남는 곳)으로 영웅을 옮기고 카메라도 같은 만큼 옮김 → 0.12초 머문 뒤 0.48초 동안 밝게.
+//     (5차: 제미나이 리뷰 — 0.28초로 닫히면 영상에서 깜빡임처럼 보임 → 부드러운 검은 디졸브. 검게 닫는 사이 자막·창이 열려 옮기기를 그만두면 머물지 않고 0.16초에 바로 밝힘.
+//      착지점 10칸 안에 살아 있는 적이 있어도 옮기지 않음. 카메라는 검은 동안 엔진의 경계 맞춤을 한 번 거친다.)
 //     옮기는 자리는 길찾기가 이미 고른 길(선분 포함) 위의 자리이고 blocked 로 한 번 더 본다(막혔으면 길을 따라 물러나 빈 자리).
 //     2차: 단서를 얻은 뒤 문으로 되돌아가는 걷기는 길잡이가 점 하나짜리 곧은 길로 걸어서(실측 약 9~10초) 선분 위에서도 자르게 함. 마지막 5칸은 걸어서 다가가므로 조형물·단서·문 앞 동작은 그대로 보인다.
 //   · 한 번 전환한 뒤 3.5초(게임 시간)는 다시 하지 않는다(3차 실측: 6초면 단서 뒤 되돌아가는 걷기가 4초 남음). 한 지역 방문에 최대 6번(4차 실측: 불면귀 휴대폰에서 4번을 다 쓴 뒤 단서 뒤 되돌아가는 곧은 걷기 약 10초가 남음).
@@ -13,9 +15,9 @@
 //  끄기: localStorage['storyworld.r1490.travelCut']='{"on":false}'. 점검: window.__STORYWORLD_CINEMA_TRAVEL_CUT_R1490__.inspect()
 (()=>{'use strict';
 if(window.__STORYWORLD_CINEMA_TRAVEL_CUT_R1490__)return;
-const REV='R1490-cinema-travel-cut-4',KEY='storyworld.r1490.travelCut';
+const REV='R1490-cinema-travel-cut-5',KEY='storyworld.r1490.travelCut';
 const ZONES=new Set(['last302','last303']),PHASES=new Set(['door']);
-const CUT_MIN=14,KEEP=5,ENEMY_NEAR=10,COOLDOWN=3.5,MAX_PER_VISIT=6,FADE_IN=280,HOLD=220,FADE_OUT=360,CHECK_MS=250;
+const CUT_MIN=14,KEEP=5,ENEMY_NEAR=10,COOLDOWN=3.5,MAX_PER_VISIT=6,FADE_IN=420,HOLD=120,FADE_OUT=480,ABORT_OUT=160,CHECK_MS=250;
 const VIDEO_ROOTS=['r309v','r368v','r369v','r372v','r617v'];
 let prefs={on:true};try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s.on==='boolean')prefs.on=s.on;}catch(_){}
 const stats={checks:0,cuts:0,aborted:0,skippedBlocked:0,savedTiles:0,errors:0};let lastError=null;
@@ -42,14 +44,14 @@ const enemyNear=(r,p)=>{try{return (r.enemies||[]).some(e=>e&&e.hp>0&&!e.deadRec
 const free=(x,y,r)=>{try{return typeof blocked!=='function'||!blocked(x,y,.31,r);}catch(_){return false;}};
 let visit=null,lastCut=-1e9,veil=null,cutting=false;
 function veilEl(){if(veil&&veil.isConnected)return veil;veil=document.createElement('div');veil.id='r1490Veil';veil.setAttribute('aria-hidden','true');
- veil.style.cssText='position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:8990;transition:opacity 280ms ease-in';document.body.appendChild(veil);return veil;}
+ veil.style.cssText='position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:8990;transition:opacity 420ms ease-in';document.body.appendChild(veil);return veil;}
 // 지금 전환해도 되는가(이유 문자열 또는 null)
 function why(){const r=here(),p=hero();if(!prefs.on)return 'off';if(!r||!p)return 'none';if(!ZONES.has(r.id))return 'zone';if(!cinemaOn())return 'cinema';if(!solo())return 'coop';
  if(!PHASES.has(phaseOf()))return 'phase';if(!(p.hp>0))return 'down';if(busy())return 'busy';if(narrating())return 'narration';if(enemyNear(r,p))return 'enemy';
  if(visit&&visit.room===r&&visit.cuts>=MAX_PER_VISIT)return 'limit';if(T()-lastCut<COOLDOWN)return 'cooldown';
  const pts=pathNow();if(!pts||!pts.length)return 'route';if(remaining(p,pts)<CUT_MIN)return 'short';return null;}
 // 남는 자리가 막힌 칸이면 길을 따라 영웅 쪽으로 0.5칸씩 최대 6칸 물러나며 빈 자리를 찾는다. 건너뛰는 길이가 9칸 미만이면 하지 않는다.
-function target(r,p,pts){let to=null;for(let back=0;back<=6&&!to;back+=.5){const c=cutPoint(p,pts,KEEP+back);if(!c)break;if(Number.isFinite(c.x+c.y)&&free(c.x,c.y,r))to=c;}
+function target(r,p,pts){let to=null;for(let back=0;back<=6&&!to;back+=.5){const c=cutPoint(p,pts,KEEP+back);if(!c)break;if(Number.isFinite(c.x+c.y)&&free(c.x,c.y,r)&&!enemyNear(r,c))to=c;}
  if(!to)return null;if(remaining(p,pts)-remaining(to,pts.slice(to.next))<CUT_MIN-KEEP)return null;return to;}
 function jump(){const r=here(),p=hero(),pts=pathNow();if(why()!==null||!pts){stats.aborted++;return false;}
   const to=target(r,p,pts);if(!to){stats.aborted++;return false;}
@@ -57,7 +59,8 @@ function jump(){const r=here(),p=hero(),pts=pathNow();if(why()!==null||!pts){sta
  try{if(typeof cam!=='undefined'&&cam&&Number.isFinite(cam.x+cam.y)){cam.x+=dx;cam.y+=dy;}}catch(e){fail(e);}
  stats.cuts++;stats.savedTiles+=Math.round(before-remaining(p,pathNow()||[]));lastCut=T();if(!visit||visit.room!==r)visit={room:r,cuts:0};visit.cuts++;return true;}
 function cut(){if(cutting)return;cutting=true;const v=veilEl();v.style.transition=`opacity ${FADE_IN}ms ease-in`;void v.offsetWidth;v.style.opacity='1';
- setTimeout(()=>{try{jump();}catch(e){fail(e);}setTimeout(()=>{v.style.transition=`opacity ${FADE_OUT}ms ease-out`;v.style.opacity='0';setTimeout(()=>{cutting=false;},FADE_OUT);},HOLD);},FADE_IN);}
+ setTimeout(()=>{let done=false;try{done=jump();}catch(e){fail(e);}const out=done?FADE_OUT:ABORT_OUT;
+  setTimeout(()=>{v.style.transition=`opacity ${out}ms ease-out`;v.style.opacity='0';setTimeout(()=>{cutting=false;},out);},done?HOLD:0);},FADE_IN);}
 function check(){if(cutting)return;try{stats.checks++;const r=here();if(r&&(!visit||visit.room!==r))visit={room:r,cuts:0};if(why()===null){if(target(here(),hero(),pathNow()))cut();else{stats.skippedBlocked++;lastCut=T();}}}catch(e){fail(e);}}
 if(typeof setInterval==='function')setInterval(check,CHECK_MS);
 function set(o){if(o&&typeof o.on==='boolean')prefs.on=o.on;try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return{...prefs};}
