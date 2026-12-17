@@ -1,0 +1,66 @@
+name: R1492 semi-auto facing (headless measurement)
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'r96/qa/r1492/**'
+      - 'r96/client-source/*r1492*.js'
+      - '.github/workflows/r1492-semi-face.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: r1492-semi-face-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  measure:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        hero: ['hwando:ego', 'hwando', 'slayer', 'seoha', 'neon', 'lauren', 'lauren:persona', 'michaela', 'hunter', 'gunner']
+        auto: ['1', '0']
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          show-progress: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Build site
+        run: python scripts/build-r96.py
+      - name: CPU checks
+        run: |
+          for f in r96/qa/r1492/*-cpu-check.cjs; do if [ -e "$f" ]; then node "$f"; fi; done
+      - name: Install pinned test browser
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.56.0
+          ok=0; if timeout 240 npx playwright install --with-deps chromium; then ok=1; fi
+          if [ "$ok" != 1 ]; then npx playwright install chromium; fi
+      - name: Measure semi-auto walk facing
+        env:
+          SW_URL: http://127.0.0.1:4396/site/
+          HEROES: ${{ matrix.hero }}
+          AUTO: ${{ matrix.auto }}
+          ZONES: dist00,ep1a08
+          FIXES: 'on'
+          SECS: '24'
+          WALL: '300'
+        run: |
+          mkdir -p r96/qa/r1492/evidence
+          python -m http.server 4396 --bind 127.0.0.1 --directory r96/hospital-three-pc > /tmp/r1492-http.log 2>&1 &
+          sleep 2
+          OUT=r96/qa/r1492/evidence/semi-face.json node r96/qa/r1492/semi-face.mjs 2>&1 | tee r96/qa/r1492/evidence/semi-face.txt
+      - name: Keep evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: r1492-semi-face-${{ strategy.job-index }}
+          path: r96/qa/r1492/evidence
+          if-no-files-found: warn
