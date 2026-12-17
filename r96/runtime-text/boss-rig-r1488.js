@@ -41,13 +41,13 @@ const RULES=[
  ['tail',/tail|dorsal|vine|tentacle/i],
  ['hair',/hair|plume|hoodtip|pennon|ribbon/i],
  ['chain',/chain|cable|hose|pendulum|lantern|bellobject|^bell$|censer|scroll|shutter|accessory|secondary_/i],
- ['cloth',/cape|cloth|hem|robe|coat|skirt|tasset|tabard|rags|mantle|train|fringe|veil|shroud|skirt|torn|^paul_|pauldron/i],
- ['jaw',/jaw|mouth|cantor$|^inner_|^outer_/i],
+ ['cloth',/cape|cloth|hem|robe|coat|skirt|tasset|tabard|rags|mantle|train|fringe|veil|shroud|torn|^paul_|pauldron/i],
+ ['jaw',/jaw|mouth|cantor$|^(inner|outer)_[LRC]\d*$/i],
  ['limb',/arachnid|^arm[ab]_|^aux[lr][ab]_|mech_|claw|^digit|effigy/i],
  ['head',/^head$/i],['neck',/^neck$/i],
  ['spine',/^(spine|spine1|spine2|chest|upperchest|torso|spine_chest|spine_organ)$/i]];
-function side(n){if(/(^|[_.\s])(L|Left)(\d*|_?Tip)?$|[_.]L[_.\d]|Left|^Up_L|_L\d|(?<=[a-z])L\d*$|(?<=[a-z])L(?=\d)/.test(n))return 'L';
- if(/(^|[_.\s])(R|Right)(\d*|_?Tip)?$|[_.]R[_.\d]|Right|^Up_R|_R\d|(?<=[a-z])R\d*$|(?<=[a-z])R(?=\d)/.test(n))return 'R';return 'C';}
+function side(n){if(/(^|[_.\s])(L|Left)(\d*|_?Tip)?$|[_.]L[_.\d]|Left|(^|[_.\s])left(?=$|[_.\s\d])|^Up_L|_L\d|(?<=[a-z])L\d*$|(?<=[a-z])L(?=\d)/.test(n))return 'L';
+ if(/(^|[_.\s])(R|Right)(\d*|_?Tip)?$|[_.]R[_.\d]|Right|(^|[_.\s])right(?=$|[_.\s\d])|^Up_R|_R\d|(?<=[a-z])R\d*$|(?<=[a-z])R(?=\d)/.test(n))return 'R';return 'C';}
 function index(n){let k=0;const d=n.match(/(\d+)(?!.*\d)/);if(d)k=Math.min(12,+d[1]);
  if(/base|upper(?!arm)/i.test(n))k=Math.max(k,0);if(/mid|middle|bend/i.test(n))k=Math.max(k,1);if(/lower(?!arm)/i.test(n))k=Math.max(k,2);if(/tip|end$|tail$/i.test(n))k+=1;return k;}
 // 사람형 바탕 이름 대응(지금 Dots GLB 의 여러 이름 → 규격 이름). 못 맞추면 null.
@@ -76,6 +76,7 @@ function rig(i){let r=i.r1488;if(r)return r;const list=[];for(const b of bonesOf
   list.push({b,c,P:ROLE[c.role],base:[q.x,q.y,q.z,q.w],last:null});}
  r=i.r1488={list,arch:archetype(bonesOf(i).map(b=>b.name)),ph:Math.random()*Math.PI*2,lt:NaN,energy:.35,fade:1};stats.rigs++;stats.bones+=list.length;return r;}
 function qmul(a,b){return [a[3]*b[0]+a[0]*b[3]+a[1]*b[2]-a[2]*b[1],a[3]*b[1]-a[0]*b[2]+a[1]*b[3]+a[2]*b[0],a[3]*b[2]+a[0]*b[1]-a[1]*b[0]+a[2]*b[3],a[3]*b[3]-a[0]*b[0]-a[1]*b[1]-a[2]*b[2]];}
+function qnorm(v){const l=Math.hypot(v[0],v[1],v[2],v[3])||1;return [v[0]/l,v[1]/l,v[2]/l,v[3]/l];}
 function qaxis(ax,ang){const l=Math.hypot(ax[0],ax[1],ax[2])||1,s=Math.sin(ang/2)/l;return [ax[0]*s,ax[1]*s,ax[2]*s,Math.cos(ang/2)];}
 const same=(q,v)=>v&&Math.abs(q.x-v[0])<1e-7&&Math.abs(q.y-v[1])<1e-7&&Math.abs(q.z-v[2])<1e-7&&Math.abs(q.w-v[3])<1e-7;
 function write(q,v){if(typeof q.set==='function')q.set(v[0],v[1],v[2],v[3]);else{q.x=v[0];q.y=v[1];q.z=v[2];q.w=v[3];}}
@@ -89,11 +90,13 @@ function bones(i,e,dead,t){const r=rig(i);if(!r.list.length)return;
  const kick=fin(i.hitAt)&&t-i.hitAt<.6?1-(t-i.hitAt)/.6:0;
  for(const x of r.list){const q=x.b.quaternion;if(!same(q,x.last))x.base=[q.x,q.y,q.z,q.w];
   const P=x.P;if(P.spin)x.sa=((x.sa||0)+dt*P.spin*r.fade)%(Math.PI*2);const a=P.spin?x.sa:angle(P,x.c,t,r.ph,r.fade*(P.floor?Math.max(P.floor,r.energy):r.energy),kick*r.fade);const ax=P.mirror&&x.c.side==='R'?[-P.ax[0],P.ax[1],-P.ax[2]]:P.ax;
-  const v=qmul(x.base,qaxis(ax,a));write(q,v);x.last=v;}
+  const v=qnorm(qmul(x.base,qaxis(ax,a)));write(q,v);x.last=v;}
  stats.applied++;}
+// 꺼지거나 탑 밖으로 나가면 클립이 다시 쓰지 않는 뼈를 원래 자세로 되돌림
+function rest(i){const r=i&&i.r1488;if(!r)return;for(const x of r.list){const q=x.b.quaternion;if(x.last&&same(q,x.last))write(q,x.base);x.last=null;x.sa=0;}}
 function inTower(L){return G(()=>L&&L.inTower?L.inTower():room&&room.towerR1431===true,false);}
 function wrap(L){const orig=L&&L.apply;const apply=function(i,e,dead,t){if(orig)orig(i,e,dead,t);
-  try{if(!i||!on()||!inTower(L)||!fin(t))return;if(G(()=>window.__STORYWORLD_MOB3D_STYLE_R1325__?.hold?.(i,t),false)){stats.skipped++;return;}bones(i,e,dead,t);}catch(err){stats.errors++;}};
+  try{if(!i||!fin(t))return;if(!on()||!inTower(L)){rest(i);return;}if(G(()=>window.__STORYWORLD_MOB3D_STYLE_R1325__?.hold?.(i,t),false)){stats.skipped++;return;}bones(i,e,dead,t);}catch(err){stats.errors++;}};
  return Object.freeze(Object.assign({},L||{},{apply,r1488:REV}));}
 const API=Object.freeze({revision:REV,STD,EXT,ROLE,classify,stdName,archetype,on,stats:()=>({...stats})});
 window.__STORYWORLD_BOSS_RIG_R1488__=API;

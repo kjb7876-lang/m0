@@ -66,6 +66,13 @@ const BIND=[.1,.2,.05,Math.sqrt(1-.01-.04-.0025)];
  const {g,L,A}=load();g.__STORYWORLD_MOB3D_STYLE_R1325__={hold:()=>true};const {bs,i}=inst(NAMES);for(let f=0;f<30;f++){g.__pt=f*16;L.apply(i,{},false,f/60);}
  for(const b of bs)ok(qang(b.quaternion,BIND)<1e-6,'R1325 멈춤 프레임엔 안 바꿈 '+b.name);eq(A.stats().skipped,30,'멈춤 30번');
  const z=load({r1484:false});eq(z.L,undefined,'R1484 없으면 감싸지 않음');ok(z.A.revision,'전역은 있음');}
+{// 제미나이 16번 리뷰 반영: 도중에 끄면 바탕 자세로 복귀, 결과 사원수 단위 길이, 소문자 left/right, Inner_/Outer_ 는 좌우 접미만 턱
+ const {g,L,A,store}=load();const {bs,i}=inst(NAMES);for(let f=0;f<60;f++){const t=f/60;g.__pt=t*1000;L.apply(i,{},false,t);}
+ ok(bs.some(b=>qang(b.quaternion,BIND)>1e-3),'켜져 있을 땐 움직임');for(const b of bs){const q=b.quaternion;ok(Math.abs(Math.hypot(q.x,q.y,q.z,q.w)-1)<1e-9,'단위 사원수 '+b.name);}
+ store['storyworld.r1488.bossRig']='0';g.__pt=5000;L.apply(i,{},false,5);for(const b of bs)ok(qang(b.quaternion,BIND)<1e-6,'끄면 바탕 자세로 '+b.name);
+ const a0=A.stats().applied;g.__pt=5016;L.apply(i,{},false,5.016);eq(A.stats().applied,a0,'끈 뒤 적용 없음');
+ eq(A.classify('left_wing').side,'L','소문자 left');eq(A.classify('wing_right2').side,'R','소문자 right');eq(A.classify('Cleft').side,'C','단어 속 left 는 아님');
+ eq(A.classify('Inner_L').role,'jaw','합창 입 Inner_L');eq(A.classify('Outer_R').role,'jaw','합창 입 Outer_R');ok(A.classify('Inner_01').role!=='jaw','Inner_01 은 턱 아님');ok(A.classify('Outer_Shell').role!=='jaw','Outer_Shell 은 턱 아님');}
 // 3) 보스별 표
 {const {A}=load();const T=JSON.parse(fs.readFileSync(path.join(ROOT,'docs/boss-rig-r1488-table.json'),'utf8'));eq(T.count,T.bosses.length,'표 개수');ok(T.count>=50,'표 50종 이상');
  for(const b of T.bosses){const buf=fs.readFileSync(path.join(R,'runtime-text',b.glb));eq(crypto.createHash('sha256').update(buf).digest('hex'),b.sha256,'해시 '+b.key);eq(buf.length,b.bytes,'크기 '+b.key);
