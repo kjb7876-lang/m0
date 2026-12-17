@@ -29368,6 +29368,11 @@
       "sha256": "09a92833d77a25b3d2dab00b9b1970cef95ce919a9c9f2ca99526e0713ed906b"
     },
     {
+      "path": "assets/r1450/kair-great-05-r1450m.glb",
+      "bytes": 1706480,
+      "sha256": "ae072514f341c495a0255f3ed37017afab5cb346d099adce520912115a340670"
+    },
+    {
       "path": "assets/r1450/kair01-first-command-drill-wave-leader.glb",
       "bytes": 1697928,
       "sha256": "7784c09a7b10ffddafa9e4d392fa9ac38e82a8edd261eddafec47818d101be66"
@@ -29643,6 +29648,11 @@
       "sha256": "fe398d0234ad4bfabfb37ccdc3111b6473732d943bee784c7108e1bac5629e8c"
     },
     {
+      "path": "assets/r1450/mb-dist01-violet-angel-r1450m.glb",
+      "bytes": 2040484,
+      "sha256": "39706a1b7aa818ec1bc7f4376316c6198e6967835ef294e854ded76ef689e933"
+    },
+    {
       "path": "assets/r1450/mb-dist06-black-pillar-r1450l.glb",
       "bytes": 613152,
       "sha256": "24b3bfc899ea7383460d469506fbb1dad8eb38d2a0b7db0aa92d5137818d7e04"
@@ -29666,6 +29676,11 @@
       "path": "assets/r1450/mb-murder02-ledger-auditor-r1450l.glb",
       "bytes": 1519528,
       "sha256": "95f4a3d7fba151e0bc6704a7c10a4e1d922944c9406b0a5aa6297f187a854bfc"
+    },
+    {
+      "path": "assets/r1450/s06-18-enemy-command-craft-r1450m.glb",
+      "bytes": 1244192,
+      "sha256": "f6374cabe6f968b1564a8d8de51e654dc2e18d4d8385ee269c45e7960d4d0c26"
     },
     {
       "path": "assets/r1450/u201-trench-resonance-knight.glb",
@@ -78889,8 +78904,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 55404,
-      "sha256": "88c6dd9e03d0dcbe3300045b97f7ff748a5a717570d73c3242b9fe6062d7f0bc"
+      "bytes": 55970,
+      "sha256": "9ac734ecc2b472018d26cab66d7428b20fb4199e303846d524e140b9e82bda7c"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -80648,8 +80663,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 16129,
-  "totalBytes": 2292909164,
+  "fileCount": 16132,
+  "totalBytes": 2297900886,
   "webHTMLSha256": "a008a989b3db4a981d3fca0342d73de31623b2839dffad58ea66bde8afc3538b",
   "largest": [
     {
