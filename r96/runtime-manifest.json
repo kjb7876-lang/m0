@@ -78654,8 +78654,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6593491,
-      "sha256": "3189a6cbd4e6b537081b35b660abcdd3fdeb76e9f87e3672e801221e6b320a7d"
+      "bytes": 6593539,
+      "sha256": "672ec8afc57cce53ce6d559eefd57f8145b3593978b407ba2fa5d92b4e2f870a"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -80398,6 +80398,11 @@
       "sha256": "a46dc910d2ba8b9d97d41b0385dc6977d50a7ba9173c461506e29bfbc6c6909f"
     },
     {
+      "path": "tower-summon-r1489.js",
+      "bytes": 14946,
+      "sha256": "8e9cce1ab98203d38fe1d0141e22a0a24b264a2815ce998f5dd0ce556e19b3f8"
+    },
+    {
       "path": "trail-r482.js",
       "bytes": 10968,
       "sha256": "7b0ce5acc60119a10cbad07af7110a2d0036fe1f8deb521139fd12506d55f1cc"
@@ -80673,9 +80678,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 16134,
-  "totalBytes": 2297912668,
-  "webHTMLSha256": "3189a6cbd4e6b537081b35b660abcdd3fdeb76e9f87e3672e801221e6b320a7d",
+  "fileCount": 16135,
+  "totalBytes": 2297927662,
+  "webHTMLSha256": "672ec8afc57cce53ce6d559eefd57f8145b3593978b407ba2fa5d92b4e2f870a",
   "largest": [
     {
       "path": "index.html",
