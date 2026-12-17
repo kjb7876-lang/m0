@@ -71,7 +71,7 @@ for(const f of OV){const s=read(f);eq(s,src(f),f+' 실행본 = 원본');new vm.S
 
 // ── 3) 탑
 const T=read('tower-3d-r1431.js');eq(T,src('tower-3d-r1431.js'),'탑 실행본 = 원본');new vm.Script(T,{filename:'tower-3d-r1431.js'});n++;
-ok(T.includes("REV='R1431-tower-3d-9'"),'탑 판 9');
+ok(/REV='R1431-tower-3d-(9|[1-9][0-9])'/.test(T),'탑 판 9+');
 ok(/function probeAssets\(a,keep\)/.test(T)&&T.includes('if(!keep)assetState=st;'),'미리 받기는 현재 방 자산 상태를 바꾸지 않음');
 ok(/function glbBytes\(url\)/.test(T)&&/import\('\.\/vendor\/three\/examples\/jsm\/loaders\/GLTFLoader\.js'\),import\('\.\/vendor\/three\/examples\/jsm\/libs\/meshopt_decoder\.module\.js'\),glbBytes\(url\)\]\)/.test(T),'loadGlb 는 미리 받은 바이트를 씀');
 ok(T.includes('async function warmFloor(floor)')&&T.includes('setInterval(warmTick,2500)')&&T.includes('requestIdleCallback'),'쉬는 틈에 다음 층 미리 받기');

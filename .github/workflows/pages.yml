@@ -1141,6 +1141,8 @@ jobs:
         run: node r96/qa/r1482/r1482-cpu-check.cjs
       - name: R1484 tower first-entry prefetch, visible return button (B key), boss motion fixes (hit freeze, walk flicker, death cut) and tower-only breathing/lean/recoil
         run: node r96/qa/r1484/r1484-cpu-check.cjs
+      - name: R1485 tower bug fixes (Survival wave survives a tower trip, door retry backoff, failed floor keeps previous boss, death returns at 40% HP with exit retry, no native-floor flicker while next floor loads, boss-size measuring capped)
+        run: node r96/qa/r1485/r1485-cpu-check.cjs
       - name: R1488 boss rig standard - bone roles (wings, cloth, tail, chains, rings, drifting bits) get secondary motion on top of Dots clips in tower boss rooms only, sockets and limbs untouched, no accumulation, per-boss table matches GLB hashes
         run: node r96/qa/r1488/r1488-cpu-check.cjs
       - name: R1440 player damage taken scales by HP band (high HP x6.66 ... low HP x0.23, integrated across band edges, one hit loses at most 30% max HP; R1358 mark / awakening shock / forced story untouched) CPU check
