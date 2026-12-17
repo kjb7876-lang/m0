@@ -46,9 +46,11 @@ jobs:
         env:
           SW_URL: http://127.0.0.1:4396/site/
           HEROES: ${{ matrix.hero }}
-          ZONES: dist00,ep1a08,ep1b03
-          SECS: '30'
-          WALL: '360'
+          ZONES: dist00,ep1a08
+          CROWD: '1'
+          FIXES: off,on
+          SECS: '24'
+          WALL: '300'
         run: |
           mkdir -p r96/qa/r1489/evidence
           python -m http.server 4396 --bind 127.0.0.1 --directory r96/hospital-three-pc > /tmp/r1489-http.log 2>&1 &

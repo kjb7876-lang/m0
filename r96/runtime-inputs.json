@@ -15332,7 +15332,8 @@
     "assets/r1480/b92-mech-void-wraith/walk_side6.webp",
     "assets/r1480/b92-mech-void-wraith/walk_up4.webp",
     "survival-relic-r1482.js",
-    "boss-life-r1484.js"
+    "boss-life-r1484.js",
+    "walk-face-r1489.js"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -16407,5 +16408,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "522f1c17d51fb0d28d5587f0d0ea066b1c96eae79a60f0cfdde42d13276091f4"
+  "runtimeManifestSHA256": "90e7d4616856fa7d7b5d6193f4d48cbc85b848cbd6dabde2184c661f6bb2a5e8"
 }
