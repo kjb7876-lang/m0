@@ -123,13 +123,13 @@ function specialStart(i,e,t){if(!i.actions.special||!e)return false;let fire=fal
 const teleR1403=e=>{try{if(!e||e.state!=='attack')return false;if(e.rangedWindup>0)return true;const a=e.attack;if(!a||a.storyWorldPose5||!Number.isFinite(a.elapsed))return false;const s=a.shape154||e.combatProfile?.attackShape,W=Number.isFinite(a.castWindup150)?a.castWindup150:Number(s?.windup);return Number.isFinite(W)&&a.elapsed<W+(Number(s?.active)||0);}catch(_){return false;}};
 function choosePose(i,e,dead,t){
  if(dead)return 'death';
- const fl=Number(e?.flash)||0;if(fl>0&&fl>i.flash+1e-6)i.hitAt=t;i.flash=fl;
+ const fl=Number(e?.flash)||0;if(fl>0&&fl>i.flash+1e-6&&(window.__STORYWORLD_BOSS_LIFE_R1484__?.retrigger?.(i,t)??true))i.hitAt=t;i.flash=fl;
  specialStart(i,e,t);
  if(Number.isFinite(i.hitAt)&&t-i.hitAt<i.actions.hit.clip.duration&&!(t-i.specialAt<i.actions.special?.clip.duration)&&!teleR1403(e))return 'hit';
  if(i.actions.special&&t-i.specialAt<i.actions.special.clip.duration)return 'special';
  if(e?.state==='attack'||(e?.attack&&Number.isFinite(e.attack.elapsed)))return 'attack';
  const mv=e&&((e.moving===true||Math.hypot(Number(e.moveDX)||0,Number(e.moveDY)||0)>1e-4)&&e.state!=='idle'||e.r1439Moving===true);/* R1439: 실제로 걷는데 상태가 idle 로 남은 몹도 걷기 클립 */
- return mv?'walk':'idle';
+ return (window.__STORYWORLD_BOSS_LIFE_R1484__?.walk?.(i,mv,t)??mv)?'walk':'idle';
 }
 function animate(i,e,dead,t,alpha){
  const dt=Number.isFinite(i.lastT)?Math.max(0,Math.min(.1,t-i.lastT)):0;i.lastT=t;
@@ -169,11 +169,11 @@ function consume(r,commands){
  for(const [oid,b] of take){const eid=oid.slice(6);let i=inst.get(eid);if(i&&i.kind!==b.kid){dispose(i);i=null;}
   if(!i){try{i=create(eid,b.kid);inst.set(eid,i);}catch(e){fail(e);continue;}}
   try{const e=enemyById(eid),dead=!!(e&&(e.hp<=0))||b.owner.alive===false;if(dead&&i.deadAt==null)i.deadAt=Number.isFinite(Number(e?.deadAt))?Number(e.deadAt):t;if(!dead)i.deadAt=null;
-   if(dead&&t-i.deadAt>=DEATH_HOLD){hide(i);i.seen=t;for(const c of b.rows)drop.add(c);continue;}
-   attach(r,i);place(i,r,Number(b.owner.x),Number(b.owner.y),Number(b.owner.renderHeight)||0,e);sortAs(i,b.order);animate(i,e,dead,t,dead?1:b.alpha);i.seen=t;
+   if(dead&&t-i.deadAt>=(window.__STORYWORLD_BOSS_LIFE_R1484__?.deathHold?.(i,DEATH_HOLD)??DEATH_HOLD)){hide(i);i.seen=t;for(const c of b.rows)drop.add(c);continue;}
+   attach(r,i);place(i,r,Number(b.owner.x),Number(b.owner.y),Number(b.owner.renderHeight)||0,e);sortAs(i,b.order);animate(i,e,dead,t,dead?1:b.alpha);window.__STORYWORLD_BOSS_LIFE_R1484__?.apply?.(i,e,dead,t);i.seen=t;
    for(const c of b.rows)drop.add(c);}catch(e){fail(e);hide(i);}}
  for(const i of [...inst.values()]){if(i.seen===t)continue;const e=enemyById(i.id);
-  if(i.deadAt!=null&&t-i.deadAt<DEATH_HOLD&&i.visible){try{animate(i,e,true,t,1);}catch(e2){fail(e2);hide(i);}continue;}
+  if(i.deadAt!=null&&t-i.deadAt<(window.__STORYWORLD_BOSS_LIFE_R1484__?.deathHold?.(i,DEATH_HOLD)??DEATH_HOLD)&&i.visible){try{animate(i,e,true,t,1);}catch(e2){fail(e2);hide(i);}continue;}
   hide(i);if(!e||t-i.seen>8)dispose(i);}
  if(!drop.size)return;
  const keys=new Set();for(const c of drop)if(c.key!=null)for(const p of GHOST_PREFIX)keys.add(p+c.key);
@@ -205,5 +205,5 @@ function measure(id){const i=inst.get(String(id));const r=hostRenderer;if(!i||!i
  return {count,top,bottom,left,right,h:bottom-top,anchor,ah:(typeof actorHeight==='function'?actorHeight():60)*KINDS[i.kind].mul,kind:i.kind};}
 function inspect(){const list=[...inst.values()];return {revision:REV,on,zones:[...ZONES],zone:zoneId(),active:active(),loaded:Object.keys(kinds).filter(k=>kinds[k].state==='ready'),failed:Object.keys(kinds).filter(k=>kinds[k].state==='failed'),
  shown:list.filter(i=>i.visible).length,instances:list.map(i=>({id:i.id,kind:i.kind,pose:i.pose,visible:i.visible,yaw:Number.isFinite(i.yaw)?+i.yaw.toFixed(3):null})),stats:{...stats},lastError};}
-window.__STORYWORLD_MOB3D_R1315__=Object.freeze({revision:REV,kinds:Object.freeze(Object.fromEntries(Object.entries(KINDS).map(([k,v])=>[k,v.glb]))),on:()=>on,set,inspect,measure});
+window.__STORYWORLD_MOB3D_R1315__=Object.freeze({revision:REV,kinds:Object.freeze(Object.fromEntries(Object.entries(KINDS).map(([k,v])=>[k,v.glb]))),on:()=>on,set,inspect,measure,warm:id=>{try{if(!T){const r=currentHost();if(r)T=r.T;}if(!KINDS[id]||!KINDS[id].glb)return false;load(id);return true;}catch(_){return false;}}});
 })();
