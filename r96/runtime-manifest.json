@@ -29643,6 +29643,11 @@
       "sha256": "fe398d0234ad4bfabfb37ccdc3111b6473732d943bee784c7108e1bac5629e8c"
     },
     {
+      "path": "assets/r1450/mb-dist01-violet-angel-r1450m.glb",
+      "bytes": 2040484,
+      "sha256": "39706a1b7aa818ec1bc7f4376316c6198e6967835ef294e854ded76ef689e933"
+    },
+    {
       "path": "assets/r1450/mb-dist06-black-pillar-r1450l.glb",
       "bytes": 613152,
       "sha256": "24b3bfc899ea7383460d469506fbb1dad8eb38d2a0b7db0aa92d5137818d7e04"
@@ -78889,8 +78894,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 55404,
-      "sha256": "88c6dd9e03d0dcbe3300045b97f7ff748a5a717570d73c3242b9fe6062d7f0bc"
+      "bytes": 55635,
+      "sha256": "6cdfd923ed5c8497e9bc98441a561318b731b2b2c27496363a96f34f4a16fba1"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -80638,8 +80643,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 16127,
-  "totalBytes": 2292816209,
+  "fileCount": 16128,
+  "totalBytes": 2294856924,
   "webHTMLSha256": "29ae084c0eef1c448a3ab1b3c76bf7a7a3412c6cde06320a0286f6296d11f37f",
   "largest": [
     {
