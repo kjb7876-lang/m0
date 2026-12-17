@@ -51,8 +51,8 @@ function world(o={}){
  // 쿨다운 3.5초 안에는 다시 안 함(길을 다시 길게 줘도)
  w.g('route=Array.from({length:30},(_,i)=>({x:player.x+1+i,y:20}))');w.run(2);ok(w.api.inspect().stats.cuts===1,'3.5초 안 다시 안 함');
  w.run(2);ok(w.api.inspect().stats.cuts===2,'3.5초 지나면 다시');
- for(let k=0;k<6;k++){w.g('route=Array.from({length:30},(_,i)=>({x:player.x+1+i,y:20}))');w.run(7);}
- ok(w.api.inspect().stats.cuts===4&&w.api.inspect().why==='limit','한 방문 최대 4번');}
+ for(let k=0;k<8;k++){w.g('route=Array.from({length:30},(_,i)=>({x:player.x+1+i,y:20}))');w.run(7);}
+ ok(w.api.inspect().stats.cuts===6&&w.api.inspect().why==='limit','한 방문 최대 6번');}
 // ② 하지 않는 때
 const none=(o,m)=>{const w=world(o);w.run(3);const i=w.api.inspect();ok(i.stats.cuts===0&&w.g('player.x')===9,m+' ('+i.why+')');};
 none({cinema:false},'영화 모드 아님');

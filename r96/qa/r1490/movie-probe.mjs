@@ -32,7 +32,7 @@ const snap=()=>p.evaluate(()=>{const G=f=>{try{return f();}catch(_){return null;
  return {t:+G(()=>time).toFixed(2),room:G(()=>room.id),phase:G(()=>window.__STORYWORLD_WORLD_COMBAT_R78__.state()?.phase||null),x:+(G(()=>player.x)||0).toFixed(2),y:+(G(()=>player.y)||0).toFixed(2),hero:G(()=>player.hero),hp:Math.round(G(()=>player.hp)||0),
   guide:G(()=>guide),loading:!!G(()=>loading),scene:G(()=>storyScene?(storyScene.title||storyScene.key||'scene'):null),modal:G(()=>modal?((document.getElementById('panel')?.innerText||'').replace(/\s+/g,' ').slice(0,60)||'modal'):null),
   vids,video:anyVideo,lineart:vis(document.getElementById('r880')),sub:sub.slice(0,90),cq:C.queue??null,engaged:!!G(()=>room.engaged),
-  en:en.length,boss:boss?((boss.name||boss.id)+':'+Math.round(100*boss.hp/(boss.maxHp||1))+'%'):null,cin:G(()=>window.__STORYWORLD_CINEMA_RUN_R461__.active()),q840:G(()=>{const q=window.__STORYWORLD_QUEST_R840__.inspect();return q.state+':'+(q.need??'')+':'+(q.hits??'');}),route:G(()=>Array.isArray(route)?route.length:null),cam:G(()=>[+cam.x.toFixed(1),+cam.y.toFixed(1)]),fixed,frames:G(()=>window.__r1490.frames),long:G(()=>window.__r1490.long.splice(0))};});
+  en:en.length,boss:boss?((boss.name||boss.id)+':'+Math.round(100*boss.hp/(boss.maxHp||1))+'%'):null,cin:G(()=>window.__STORYWORLD_CINEMA_RUN_R461__.active()),q840:G(()=>{const q=window.__STORYWORLD_QUEST_R840__.inspect();return q.state+':'+(q.need??'')+':'+(q.hits??'');}),route:G(()=>Array.isArray(route)?route.length:null),cut:G(()=>window.__STORYWORLD_CINEMA_TRAVEL_CUT_R1490__.inspect().why),cam:G(()=>[+cam.x.toFixed(1),+cam.y.toFixed(1)]),fixed,frames:G(()=>window.__r1490.frames),long:G(()=>window.__r1490.long.splice(0))};});
 const modErrors=()=>p.evaluate(()=>{const o={};for(const k of Object.keys(window)){if(!/^__STORYWORLD_/.test(k))continue;try{const v=window[k];if(!v||typeof v.inspect!=='function')continue;const i=v.inspect();const n=i?.stats?.errors??i?.errors;if(n>0)o[k.replace(/^__STORYWORLD_|__$/g,'')]=[n,String(i.lastError||'').slice(0,140)];}catch(_){}}return o;});
 // 시작: 영화 모드로 시작 → 777 → 시작 지역
 const FULL=QS?URL+(URL.includes('?')?'&':'?')+QS:URL;log('URL',FULL,'channel',CH||'bundled');await p.goto(FULL);await p.locator('#cinemaStartR461').click({timeout:180000});const sc=p.locator('#slotConfirmR73');if(await sc.isVisible().catch(()=>false))await sc.click();
@@ -49,7 +49,7 @@ while(rt()<MAXR){await p.waitForTimeout(500);let s;try{s=await snap();}catch(e){
  if(g0==null){g0=s.t;r0=rt();}
  const fps=+((s.frames-lastFrames)/Math.max(.1,rt()-lastRt)).toFixed(1);lastFrames=s.frames;lastRt=rt();
  if(s.long&&s.long.length){const big=s.long.filter(v=>v[1]>1500);if(big.length)log('LONGFRAMES',JSON.stringify(big));}
- if(Math.round(rt()*2)%4===0)log('POS',JSON.stringify({t:s.t,room:s.room,ph:s.phase,x:s.x,y:s.y,q:s.q840,route:s.route,en:s.en,sub:!!s.sub,cam:s.cam}));
+ if(Math.round(rt()*2)%4===0)log('POS',JSON.stringify({t:s.t,room:s.room,ph:s.phase,x:s.x,y:s.y,q:s.q840,route:s.route,cut:s.cut,en:s.en,sub:!!s.sub,cam:s.cam}));
  const key=['room','phase','guide','loading','scene','modal','vids','video','lineart','sub','engaged','boss','cin','hero'];const ch={};for(const k of key){const a=JSON.stringify(s[k]),b0=JSON.stringify(prev[k]);if(a!==b0)ch[k]=s[k];}
  if(Object.keys(ch).length)log('STATE',JSON.stringify({t:s.t,...ch,en:s.en,hp:s.hp,fps}));
  const fx=new Set(s.fixed);for(const f of fx)if(!lastFixed.has(f))log('UI+',f);for(const f of lastFixed)if(!fx.has(f))log('UI-',f);lastFixed=fx;
