@@ -13,7 +13,8 @@ const SPEED=6.47;let wall=null;let scene=null;let calls=0;
 function blocked(x,y){return wall?wall(x,y):false;}
 function moveActor(actor,dx,dy){const steps=Math.max(1,Math.ceil(Math.hypot(dx,dy)/.17));for(let i=0;i<steps;i++){if(!blocked(actor.x+dx/steps,actor.y))actor.x+=dx/steps;if(!blocked(actor.x,actor.y+dy/steps))actor.y+=dy/steps;}}
 function tick(dt){calls++;const s=scene;player.moving=!!s.walk;
- if(s.walk){const n=Math.hypot(s.walk.x,s.walk.y);moveActor(player,s.walk.x/n*SPEED*dt,s.walk.y/n*SPEED*dt);}
+ if(s.walk){const n=Math.hypot(s.walk.x,s.walk.y),k=s.slow?.62:1;moveActor(player,s.walk.x/n*SPEED*dt*k,s.walk.y/n*SPEED*dt*k);}
+ if(s.snap)moveActor(player,s.snap.x,s.snap.y);
  if(s.knock)moveActor(player,s.knock.x,s.knock.y);
  if(s.blink)moveActor(player,s.blink.x,s.blink.y);
  if(s.push){player.x+=s.push.x;player.y+=s.push.y;}           // separate3: a.x+=v.x*push (moveActor 아님)
@@ -51,6 +52,12 @@ const run=(scene,dt=1/60,x=0,y=0)=>{vm.runInContext(`player.x=${x};player.y=${y}
  ok('nested tick: both walk steps are merged and fixed once',r.calls===2&&A.inspect().fixed===before+1&&ang(r.vx,r.vy,1,0)<1,r);}
 // 10. 낮은 fps(12fps)에서도 걷기 한 걸음(≈0.54칸)을 걷기로 센다
 {const r=run({walk:{x:-1,y:0},push:{x:.7,y:0}},1/12);ok('12 fps: the long walk step still counts as the walk',ang(r.vx,r.vy,-1,0)<1,r);}
+// 10b. 닷츠 검수(29번): 12fps 에서 앞으로 걷다 반대쪽 마법 넉백(.55칸, 걸음 크기 안) → 그래도 걷는 쪽
+{const r=run({walk:{x:1,y:0},knock:{x:-.55,y:0}},1/12);ok('12 fps walk + opposite caster knockback (.55 inside the walk size): facing stays on the walk',ang(r.vx,r.vy,1,0)<1,r);}
+{const r=run({walk:{x:1,y:0},slow:true,knock:{x:-.55,y:0}},1/12);ok('12 fps slowed walk (×.62) + opposite caster knockback: facing stays on the walk',ang(r.vx,r.vy,1,0)<1&&Math.abs(Math.hypot(r.vx,r.vy)-6.47*.62)<1e-6,r);}
+// 10c. 길 노드 도착 맞춤 짧은 걸음(걸음 크기와 다름)도 걷기로 센다, 마법 넉백(.55)은 뺀다
+{const r=vm.runInContext(`player.moving=true;player.moveVX150=0;player.moveVY150=(.3-.55)*12;window.__STORYWORLD_WALK_FACE_R1491__._fix({p:player,calls:[0,.3,0,-.55]},1/12);({vx:player.moveVX150,vy:player.moveVY150})`,sb);
+ ok('12 fps route-snap step counts as the walk and the .55 knockback does not',ang(r.vx,r.vy,0,1)<1&&Math.abs(r.vy-3.6)<1e-6,r);}
 // 11. 끄면 예전과 같다
 {A.set(false);const r=run({walk:{x:1,y:0},push:{x:-.16,y:0}});A.set(true);ok('switch off restores the old behavior',r.vx<0,r);}
 ok('no runtime errors',A.inspect().errors===0,A.inspect());
