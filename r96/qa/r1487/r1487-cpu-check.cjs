@@ -202,5 +202,7 @@ ok(P.BATCHES.length>=2&&['r1343:leviathan','r1330:kitchenOverseer','r1315:glutto
 ok(P.BATCHES.length>=3&&["r1322c:hotelChairman", "r1410:computeCore", "r1410:twB13", "r1410:twB14", "r1322:core", "r1322:gateFrame", "r1410:twB01", "r1410:fallenKnight", "r1410:twB15", "r1410:restHarvester"].every(k=>P.inBatch(k)),'셋째 묶음 21~30층 10종');
 // R1492d 넷째 묶음(31~40층)
 ok(P.BATCHES.length>=4&&["r1410:twB02", "r1410:greatGatekeeper02", "r1410:greatGatekeeper04", "r1410:greatGatekeeper05", "r1410:oblivionGravekeeper", "r1410:twB03", "r1410:twB04", "r1410:twB17", "r1410:twB05", "r1410:twB19"].every(k=>P.inBatch(k)),'넷째 묶음 31~40층 10종');
-ok(/1~40층/.test(P.REASON.boss),'꺼짐 이유에 지금 켜진 층(1~40층) — 묶음마다 갱신');
+// R1492e 다섯째 묶음(41~50층) — 탑 명단 50종 모두
+ok(P.BATCHES.length>=5&&["r1410:ledgerAuditor", "r1410:twB20", "r1410:twB21", "r1410:blueExecutor", "r1410:networkChorus", "r1322c:cultivationManager", "r1410:execCore", "r1410:hanLian", "r1410:baekion", "r1410:cultLeader"].every(k=>P.inBatch(k))&&P.BATCHES.flat().length===50,'다섯째 묶음 41~50층 10종·모두 50종');
+ok(/모든 탑 보스|1~50층/.test(P.REASON.boss),'꺼짐 이유 문구 갱신(모두 켜짐)');
 console.log('R1487 CPU 검사 통과',n);
