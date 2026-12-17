@@ -15343,6 +15343,7 @@
     "assets/r1450/kair-great-05-r1450m.glb",
     "assets/r1450/s06-18-enemy-command-craft-r1450m.glb",
     "boss-rig-r1488.js",
+    "walk-face-r1491.js",
     "tower-summon-r1489.js"
   ],
   "mediaPaths": [
@@ -16418,5 +16419,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "12b8d3229ad10b951aff85bf4903de49820b40cd266521bc6c4fe0529ef2c08e"
+  "runtimeManifestSHA256": "2d29c6384845ccd859cd34475e195a0dd2b42c13ec2ad616f29ea7d2dba8ae27"
 }
