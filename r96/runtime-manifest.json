@@ -80389,8 +80389,8 @@
     },
     {
       "path": "tower-full3d-r1487.js",
-      "bytes": 75044,
-      "sha256": "7138286b8b4cb6f23a117c6ef2dceef0c251628c5926b0003226447a62f04b71"
+      "bytes": 80631,
+      "sha256": "41e48e4b42b466677741018382a78f2ebba6bd95efc78eaccdda51a37357e6ec"
     },
     {
       "path": "tower-summon-r1489.js",
@@ -80674,7 +80674,7 @@
     }
   ],
   "fileCount": 16134,
-  "totalBytes": 2297920549,
+  "totalBytes": 2297926136,
   "webHTMLSha256": "399bc5b73083089951395e8c07dad7e47a207f5bfc16778010253a75533f421b",
   "largest": [
     {

@@ -55,13 +55,13 @@ await qa('freezeBoss',true);await qa('heroAt',-4.5,-.5);await qa('look',-Math.PI
 
 // ④ 이동·벽·카메라
 await qa('freezeBoss',true);await qa('heroInvuln',true);await qa('bossAt',-6,-6);await qa('heroAt',0,4);await qa('look',0,-.3);/* 보스를 길 밖으로(보스 몸에 막히는 것은 정상) */
-let a0=(await st()).hero;await p.keyboard.down('w');await waitT(.6);await p.keyboard.up('w');let a1=(await st()).hero;
-ok('④ W(실제 키) → 카메라 앞(북)으로 이동',a1.z<a0.z-1,{a0,a1});
-await qa('heroAt',0,9);await qa('look',Math.PI,-.2);await p.keyboard.down('w');await waitT(1.2);await p.keyboard.up('w');a1=(await st()).hero;
+let a0=(await st()).hero;await p.keyboard.down('ArrowUp');await waitT(.6);await p.keyboard.up('ArrowUp');let a1=(await st()).hero;
+ok('④ ↑(실제 키, R1487e 쿼터뷰와 같은 방향키) → 카메라 앞(북)으로 이동',a1.z<a0.z-1,{a0,a1});
+await qa('heroAt',0,9);await qa('look',Math.PI,-.2);await p.keyboard.down('ArrowUp');await waitT(1.2);await p.keyboard.up('ArrowUp');a1=(await st()).hero;
 ok('④ 남쪽 벽 못 뚫음',a1.z<=11.6-.4+.02,a1);
 await qa('heroAt',3,10.9);await qa('look',0,-.25);await waitT(.2);let c1=await st();ok('④ 벽 등지면 카메라를 벽 앞으로 당김',c1.camT<1&&c1.cam.z<11.7,{camT:c1.camT,cam:c1.cam});await shot('full3d-wall-camera.png');
 await qa('heroAt',3,11);await qa('look',0,-.25);await waitT(.6);c1=await st();ok('④ 벽에 몰리면 카메라를 위로 올림·시야 넓힘·영웅 0.2 이하 또는 1.1 m 밖',c1.lift>.3&&c1.fov>72&&c1.heroA<=.2+1e-9||c1.lift>.3&&c1.heroA===1,{lift:c1.lift,fov:c1.fov,heroA:c1.heroA,cam:c1.cam});await shot('full3d-wall-camera-lift.png');
-await qa('heroAt',0,4);await p.keyboard.down('d');await waitT(.4);await p.keyboard.up('d');a1=(await st()).hero;ok('④ D → 오른쪽(+X)',a1.x>.8,a1);
+await qa('heroAt',0,4);await p.keyboard.down('ArrowRight');await waitT(.4);await p.keyboard.up('ArrowRight');a1=(await st()).hero;ok('④ → → 오른쪽(+X)',a1.x>.8,a1);
 
 // ⑤ 공격·스킬
 await qa('heroAt',0,1.6);await qa('bossAt',0,-.5);await qa('look',0,-.25);const hb0=(await st()).boss.hp;
