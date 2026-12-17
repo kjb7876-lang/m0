@@ -26,7 +26,7 @@ function world(o={}){
  const pts=o.route||Array.from({length:30},(_,i)=>({x:10+i,y:20}));
  vm.runInContext(`var time=0,loading=false,modal=null,storyScene=null,cam={x:9,y:20};var player={x:9,y:20,hp:500};
   var room={id:${JSON.stringify(o.zone||'last302')},enemies:${JSON.stringify(o.enemies||[])}};var route=${JSON.stringify(pts)};
-  function blocked(x,y){return ${o.blockedAll?'true':'false'};}`,ctx);
+  function blocked(x,y){return ${o.blockedAll?'true':(o.blockedFn||'false')};}`,ctx);
  ctx.__STORYWORLD_CINEMA_RUN_R461__={active:()=>o.cinema!==false};
  ctx.__STORYWORLD_CINEMA_MODE_R370__={prefs:()=>({on:o.cinema!==false}),inspect:()=>({current:o.narr?'문장':null,queue:o.queue||0,reserve:0})};
  ctx.__STORYWORLD_WORLD_COMBAT_R78__={state:()=>({phase:o.phase||'door'})};
@@ -69,4 +69,14 @@ none({store:'{"on":false}'},'끄기');
 {const w=world({blockedAll:true});w.run(1.2);const i=w.api.inspect();ok(i.stats.cuts===0&&i.stats.skippedBlocked>=1&&w.g('player.x')===9,'막힌 칸이면 옮기지 않음');}
 // 멀리 있는 적·죽은 적은 막지 않음
 {const w=world({enemies:[{x:40,y:20,hp:10},{x:11,y:20,hp:0}]});w.run(1.2);ok(w.api.inspect().stats.cuts===1,'먼 적·쓰러진 적은 상관없음');}
+// 2차: 점 하나짜리 곧은 길(단서 뒤 문으로 되돌아가는 걷기)도 선분 위에서 자름
+{const P=world().api.pure;const c=P.cutPoint({x:0,y:0},[{x:0,y:40}],5);ok(c&&c.x===0&&Math.abs(c.y-35)<1e-9&&c.next===0,'곧은 길 선분 위 자리 '+JSON.stringify(c));
+ ok(P.cutPoint({x:0,y:0},[{x:0,y:4}],5)===null,'남은 길보다 짧으면 자리 없음');}
+{const w=world({route:[{x:9,y:60}]});w.run(1.2);const i=w.api.inspect();
+ ok(i.stats.cuts===1&&w.g('player.x')===9&&Math.abs(w.g('player.y')-55)<1e-9,'점 하나 길: 문까지 5칸 남김 '+w.g('player.y'));
+ ok(w.g('route.length')===1&&w.g('route[0].y')===60,'점 하나 길: 목적지 그대로');ok(Math.abs(w.g('cam.y')-55)<1e-9,'점 하나 길: 카메라도');}
+// 남는 자리가 막혔으면 길을 따라 물러난 빈 자리로
+{const w=world({route:[{x:9,y:60}],blockedFn:'y>54&&y<57'});w.run(1.2);const y=w.g('player.y');ok(w.api.inspect().stats.cuts===1&&y<=54&&y>=49,'막힌 자리는 물러나 빈 자리 '+y);}
+// 건너뛸 길이가 9칸 미만이면 하지 않음(전부 막혀 많이 물러나야 하는 경우)
+{const w=world({route:[{x:9,y:35}],blockedFn:'y>20'});w.run(3);ok(w.api.inspect().stats.cuts===0&&w.g('player.y')===20,'건너뛸 길이 짧으면 하지 않음');}
 console.log(`R1490 cinema travel cut CPU check: ${n} checks PASS`);

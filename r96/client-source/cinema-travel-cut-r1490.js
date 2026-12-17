@@ -6,13 +6,14 @@
 //   · 낭독·자막이 없음(R370 current·queue 비어 있음), 서사창·창·불러오는 중·영상(R309/R368/R369/R372/R617)·선화 컷씬(R880)·보스 연출(R568) 없음.
 //   · 살아 있는 적이 영웅 10칸 안에 없음. 길잡이 길(route)이 남은 길이 14칸 이상.
 //   · 전환: 0.28초 동안 검게 → 길 위의 점(목적지까지 5칸 남는 곳)으로 영웅을 옮기고 카메라도 같은 만큼 옮김 → 0.22초 머문 뒤 0.36초 동안 밝게.
-//     옮기는 자리는 길찾기가 이미 고른 길 위의 점이라 막힌 칸이 아니다(그래도 blocked 로 한 번 더 본다). 마지막 5칸은 걸어서 다가가므로 조형물·단서·문 앞 동작은 그대로 보인다.
+//     옮기는 자리는 길찾기가 이미 고른 길(선분 포함) 위의 자리이고 blocked 로 한 번 더 본다(막혔으면 길을 따라 물러나 빈 자리).
+//     2차: 단서를 얻은 뒤 문으로 되돌아가는 걷기는 길잡이가 점 하나짜리 곧은 길로 걸어서(실측 약 9~10초) 선분 위에서도 자르게 함. 마지막 5칸은 걸어서 다가가므로 조형물·단서·문 앞 동작은 그대로 보인다.
 //   · 한 번 전환한 뒤 6초(게임 시간)는 다시 하지 않는다. 한 지역 방문에 최대 4번.
 //  바꾸지 않는 것: 서사 글·순서, 곁일·단서·관문(R840/R1060/R790) 판정, 전투·체력·보상·세이브 형식. 영화 모드가 아니면(직접 조작·길잡이만 켠 경우) 아무것도 하지 않는다.
 //  끄기: localStorage['storyworld.r1490.travelCut']='{"on":false}'. 점검: window.__STORYWORLD_CINEMA_TRAVEL_CUT_R1490__.inspect()
 (()=>{'use strict';
 if(window.__STORYWORLD_CINEMA_TRAVEL_CUT_R1490__)return;
-const REV='R1490-cinema-travel-cut-1',KEY='storyworld.r1490.travelCut';
+const REV='R1490-cinema-travel-cut-2',KEY='storyworld.r1490.travelCut';
 const ZONES=new Set(['last302','last303']),PHASES=new Set(['door']);
 const CUT_MIN=14,KEEP=5,ENEMY_NEAR=10,COOLDOWN=6,MAX_PER_VISIT=4,FADE_IN=280,HOLD=220,FADE_OUT=360,CHECK_MS=250;
 const VIDEO_ROOTS=['r309v','r368v','r369v','r372v','r617v'];
@@ -25,6 +26,9 @@ const hero=()=>{try{return typeof player!=='undefined'?player:null;}catch(_){ret
 const pathNow=()=>{try{return typeof route!=='undefined'&&Array.isArray(route)?route:null;}catch(_){return null;}};
 // 순수 함수(검사용): 영웅 자리 p 와 길 pts 로 남은 길이, 그리고 '끝까지 keep 칸 남는' 점의 번호
 function remaining(p,pts){if(!p||!Array.isArray(pts)||!pts.length)return 0;let L=Math.hypot(pts[0].x-p.x,pts[0].y-p.y);for(let i=1;i<pts.length;i++)L+=Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y);return L;}
+// 길(영웅→pts[0]→…)을 따라 끝까지 keep 칸 남는 자리. 점 하나짜리 곧은 길(문으로 되돌아가는 길잡이 걷기)도 선분 위에서 자리를 찾는다.
+function cutPoint(p,pts,keep){if(!p||!Array.isArray(pts)||!pts.length)return null;const L=remaining(p,pts),s=L-keep;if(!(s>0))return null;let acc=0,a=p;
+ for(let i=0;i<pts.length;i++){const b=pts[i],d=Math.hypot(b.x-a.x,b.y-a.y);if(acc+d>=s){const f=d>0?(s-acc)/d:0;return{x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f,next:f>=.999?i+1:i};}acc+=d;a=b;}return null;}
 function cutIndex(pts,keep){if(!Array.isArray(pts)||pts.length<2)return -1;let acc=0;for(let i=pts.length-1;i>0;i--){acc+=Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y);if(acc>=keep)return i-1;}return -1;}
 const cinemaOn=()=>{try{if(window.__STORYWORLD_CINEMA_RUN_R461__?.active?.())return true;}catch(_){}try{return !!window.__STORYWORLD_CINEMA_MODE_R370__?.prefs?.()?.on;}catch(_){return false;}};
 const narrating=()=>{try{const c=window.__STORYWORLD_CINEMA_MODE_R370__;const i=c?.inspect?.();if(!i)return false;const q=Array.isArray(i.queue)?i.queue.length:(+i.queue||0);return !!i.current||q>0||(+i.reserve||0)>0;}catch(_){return false;}};
@@ -43,17 +47,20 @@ function veilEl(){if(veil&&veil.isConnected)return veil;veil=document.createElem
 function why(){const r=here(),p=hero();if(!prefs.on)return 'off';if(!r||!p)return 'none';if(!ZONES.has(r.id))return 'zone';if(!cinemaOn())return 'cinema';if(!solo())return 'coop';
  if(!PHASES.has(phaseOf()))return 'phase';if(!(p.hp>0))return 'down';if(busy())return 'busy';if(narrating())return 'narration';if(enemyNear(r,p))return 'enemy';
  if(visit&&visit.room===r&&visit.cuts>=MAX_PER_VISIT)return 'limit';if(T()-lastCut<COOLDOWN)return 'cooldown';
- const pts=pathNow();if(!pts||pts.length<2)return 'route';if(remaining(p,pts)<CUT_MIN)return 'short';return null;}
+ const pts=pathNow();if(!pts||!pts.length)return 'route';if(remaining(p,pts)<CUT_MIN)return 'short';return null;}
+// 남는 자리가 막힌 칸이면 길을 따라 영웅 쪽으로 0.5칸씩 최대 6칸 물러나며 빈 자리를 찾는다. 건너뛰는 길이가 9칸 미만이면 하지 않는다.
+function target(r,p,pts){let to=null;for(let back=0;back<=6&&!to;back+=.5){const c=cutPoint(p,pts,KEEP+back);if(!c)break;if(Number.isFinite(c.x+c.y)&&free(c.x,c.y,r))to=c;}
+ if(!to)return null;if(remaining(p,pts)-remaining(to,pts.slice(to.next))<CUT_MIN-KEEP)return null;return to;}
 function jump(){const r=here(),p=hero(),pts=pathNow();if(why()!==null||!pts){stats.aborted++;return false;}
- const k=cutIndex(pts,KEEP);if(k<0){stats.aborted++;return false;}const to=pts[k];if(!to||!Number.isFinite(to.x+to.y)||!free(to.x,to.y,r)){stats.skippedBlocked++;return false;}
- const before=remaining(p,pts),dx=to.x-p.x,dy=to.y-p.y;p.x=to.x;p.y=to.y;try{route=pts.slice(k+1);}catch(e){fail(e);}
+  const to=target(r,p,pts);if(!to){stats.aborted++;return false;}
+ const before=remaining(p,pts),dx=to.x-p.x,dy=to.y-p.y;p.x=to.x;p.y=to.y;try{route=pts.slice(to.next);}catch(e){fail(e);}
  try{if(typeof cam!=='undefined'&&cam&&Number.isFinite(cam.x+cam.y)){cam.x+=dx;cam.y+=dy;}}catch(e){fail(e);}
  stats.cuts++;stats.savedTiles+=Math.round(before-remaining(p,pathNow()||[]));lastCut=T();if(!visit||visit.room!==r)visit={room:r,cuts:0};visit.cuts++;return true;}
 function cut(){if(cutting)return;cutting=true;const v=veilEl();v.style.transition=`opacity ${FADE_IN}ms ease-in`;void v.offsetWidth;v.style.opacity='1';
  setTimeout(()=>{try{jump();}catch(e){fail(e);}setTimeout(()=>{v.style.transition=`opacity ${FADE_OUT}ms ease-out`;v.style.opacity='0';setTimeout(()=>{cutting=false;},FADE_OUT);},HOLD);},FADE_IN);}
-function check(){if(cutting)return;try{stats.checks++;const r=here();if(r&&(!visit||visit.room!==r))visit={room:r,cuts:0};if(why()===null)cut();}catch(e){fail(e);}}
+function check(){if(cutting)return;try{stats.checks++;const r=here();if(r&&(!visit||visit.room!==r))visit={room:r,cuts:0};if(why()===null){if(target(here(),hero(),pathNow()))cut();else{stats.skippedBlocked++;lastCut=T();}}}catch(e){fail(e);}}
 if(typeof setInterval==='function')setInterval(check,CHECK_MS);
 function set(o){if(o&&typeof o.on==='boolean')prefs.on=o.on;try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return{...prefs};}
-window.__STORYWORLD_CINEMA_TRAVEL_CUT_R1490__=Object.freeze({revision:REV,KEY,ZONES:[...ZONES],set,check,pure:Object.freeze({remaining,cutIndex}),
+window.__STORYWORLD_CINEMA_TRAVEL_CUT_R1490__=Object.freeze({revision:REV,KEY,ZONES:[...ZONES],set,check,pure:Object.freeze({remaining,cutIndex,cutPoint}),
  inspect:()=>({revision:REV,prefs:{...prefs},why:(()=>{try{return why();}catch(_){return 'error';}})(),cutting,visitCuts:visit?.cuts||0,stats:{...stats},lastError})});
 })();

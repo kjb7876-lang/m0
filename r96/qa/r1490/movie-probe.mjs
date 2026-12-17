@@ -70,5 +70,5 @@ while(rt()<MAXR){await p.waitForTimeout(500);let s;try{s=await snap();}catch(e){
  if(s.room===END){if(ended==null)ended=rt();if(rt()-ended>25)break;}}
 const fin=await snap().catch(()=>({}));const me=await modErrors().catch(()=>({}));
 const summary={rooms,roomTimes,final:{room:fin.room,t:fin.t,hp:fin.hp,hero:fin.hero},realSec:rt(),gameSec:fin.t!=null&&g0!=null?+(fin.t-g0).toFixed(1):null,modErrors:me,pageErrors:errs,
- cinema:await p.evaluate(()=>{const o={};for(const k of['CINEMA_MODE_R370','CINEMA_RUN_R461','CINEMA_FINISH_R1008','CINEMA_SYNC_R384','HWANDO_FALL_VIDEO_R617','LINEART_R880','ENTRY_VIDEO_R1036','QUEST_R840','CLUE_GATE_R1060']){try{const i=window['__STORYWORLD_'+k+'__'].inspect();o[k]=i.stats||i;}catch(_){}}return o;}).catch(()=>null)};
+ cinema:await p.evaluate(()=>{const o={};for(const k of['CINEMA_MODE_R370','CINEMA_RUN_R461','CINEMA_FINISH_R1008','CINEMA_SYNC_R384','HWANDO_FALL_VIDEO_R617','LINEART_R880','ENTRY_VIDEO_R1036','QUEST_R840','CLUE_GATE_R1060','CINEMA_TRAVEL_CUT_R1490']){try{const i=window['__STORYWORLD_'+k+'__'].inspect();o[k]=i.stats||i;}catch(_){}}return o;}).catch(()=>null)};
 log('SUMMARY',JSON.stringify(summary));fs.writeFileSync(`${OUT}/summary.json`,JSON.stringify(summary,null,1));await b.close();
