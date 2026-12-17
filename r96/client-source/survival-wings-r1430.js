@@ -15,7 +15,7 @@
 //  북 포탈(무한의 탑 R1431)용 고리: registerWing('N',{title,ready,enter}).
 (()=>{'use strict';
 if(window.__STORYWORLD_SURVIVAL_WINGS_R1430__)return;
-const REV='R1430-wings-1',KEY='storyworld.r1430.wings';
+const REV='R1430-wings-2',KEY='storyworld.r1430.wings';
 const C=Object.freeze({WAVES_PER_REGION:7,PORTAL_EVERY:7,PORTAL_OPEN:2,NEST_DOWN:3,REST:20,FIGHT_MAX:90,HUNT_RESPAWN:90,NEST_R:22,NEST_SHIFT:6,HUNT_R:15,PORTAL_R:30,ENTER_R:1.5,BLOCK_MAX:.95,HOLD:8,SIM_RATE:2,DUEL_W:26,DUEL_H:20,RETURN_WARN:.4,LOSE_HP:.4,WIN_WAIT:2.2,NEST_REWARD:12,NEST_DPS_CAP:.12,HUNT_REWARD:8,BOSS_REWARD:40});
 const NEST_IMG='assets/r1177/rift-blood.webp',PORTAL_IMG='assets/r1430/portal-gold.webp',SHEET=Object.freeze({w:256,h:256,n:7,py:215,fps:10});
 const SIDES=Object.freeze(['E','S','W','N']),SIDE_NAME=Object.freeze({E:'동쪽',S:'남쪽',W:'서쪽',N:'북쪽'});
@@ -212,7 +212,8 @@ function duelLost(){const x=X,D=x&&x.duel;if(!D||!G(()=>room.survivalR600.duelR1
  if(G(()=>B().multi(),false)){/* 멀티: 모두 쓰러졌을 때만 불린다. 일으켜 세우는 것은 협동 부활(8초)이 한다 */if(D.state==='in'||D.state==='enter'){D.state='lost';delete x.keep[D.idx];stats.losses++;}return true;}
  try{player.hp=Math.max(1,maxHP()*C.LOSE_HP);player.invincible=Math.max(+player.invincible||0,2.5);player.invReason='귀환';}catch(e){fail(e);return false;}
  if(D.state==='in'||D.state==='enter'){D.state='lost';delete x.keep[D.idx];stats.losses++;}return true;}
-function enterWing(k,h){const x=X,b=B();if(x.busy)return;x.busy=true;const api={suspend:()=>{x.suspended=true;},resume:()=>{x.suspended=false;x.back={};return b.go(x.S.i,{back:true});}};
+function enterWing(k,h){const x=X,b=B();if(x.busy)return;x.busy=true;/* R1485: 들어갈 때 본진 물결(살아 있는 몹·코어·물결 단계)을 적어 두고 돌아오면 그대로 되살린다 — 전에는 탑에 들어갔다 나오면 남은 물결이 통째로 사라졌다 */const snap=G(()=>room&&room.survivalR600?{core:x.S.core.hp,mobs:waveAlive(),w:waveClean(x.w)}:null,null);
+ const api={suspend:()=>{x.suspended=true;},resume:()=>{x.suspended=false;x.back=snap?{sim:snap}:{};return b.go(x.S.i,{back:true});}};
  Promise.resolve().then(()=>h.enter(api)).catch(fail).finally(()=>{x.busy=false;});}
 
 // ── 멀티 ──

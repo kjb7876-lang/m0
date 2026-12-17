@@ -42,5 +42,16 @@ function mk(goOk){const c={S:{active:true,floor:3,phase:'cleared',doorOpen:true,
  d.sd();ok(d.player.hp===100,'체력 40%(250→100)');ok(d.player.invincible===1.5,'잠깐 무적');
  for(let i=0;i<10&&d.timers.length;i++){d.timers.shift()();await new Promise(r=>setImmediate(r));}
  ok(d.exits===3,'귀환 3번째에 성공');ok(d.msgs.length===1&&/돌아왔습니다/.test(d.msgs[0]),'성공 때만 토스트');
+ // 탑에 들어갔다 나와도 본진 물결이 남는다(R1430 enterWing)
+ const W=fs.readFileSync(path.join(R,'runtime-text','survival-wings-r1430.js'),'utf8');ok(W.includes("const REV='R1430-wings-2'"),'날개 판 2');
+ const ew=W.slice(W.indexOf('function enterWing(k,h){'),W.indexOf('// ── 멀티 ──'));
+ const w={calls:[],room:{survivalR600:{},enemies:[{r1430Wave:true,hp:5},{r1430Wave:true,hp:3},{r1430Wave:true,hp:0},{hp:9}]}};vm.createContext(w);
+ vm.runInContext(`function G(f,d){try{return f()??d;}catch(_){return d;}}function fail(e){throw e;}
+ const waveAlive=()=>{let n=0;for(const e of room.enemies)if(e.r1430Wave&&e.hp>0&&!e.deadRecorded&&e.spawnState!=='dead')n++;return n;};
+ function waveClean(v){return {n:v.n,phase:v.phase};}const X={busy:false,suspended:false,back:null,w:{n:4,phase:'fight',junk:1},S:{i:2,core:{hp:77}}};
+ function B(){return {go:(i,o)=>{calls.push([i,o]);return true;}};}let gotApi=null;${ew}; this.X=X;this.enter=()=>enterWing('N',{enter:a=>{gotApi=a;}});this.api=()=>gotApi;`,w);
+ w.enter();await new Promise(r=>setImmediate(r));w.room.enemies.length=0;w.X.w={n:9,phase:'rest'};
+ const back=w.api().resume();ok(back===true&&w.calls.length===1&&w.calls[0][1].back===true,'본진으로 돌아감');
+ ok(w.X.back&&w.X.back.sim&&w.X.back.sim.mobs===2&&w.X.back.sim.core===77,'들어갈 때 살아 있던 물결 몹 2·코어 77 기억');ok(w.X.back.sim.w.n===4&&w.X.back.sim.w.phase==='fight','물결 단계 기억');
  console.log('R1485 CPU check OK',n,'assertions');
 })().catch(e=>{console.error(e);process.exit(1);});
