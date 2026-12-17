@@ -5,6 +5,7 @@ on:
     paths:
       - 'r96/qa/r1490/**'
       - '.github/workflows/r1490-movie-probe.yml'
+      - 'r96/client-source/cinema-travel-cut-r1490.js'
   workflow_dispatch:
 permissions:
   contents: read
@@ -50,6 +51,9 @@ jobs:
           VW: ${{ matrix.vw }}
           VH: ${{ matrix.vh }}
           MAX_REAL: '3300'
+          CHANNEL: chrome
+          MAXIMG: '320'
+          SHOT_EVERY: '6'
         run: |
           mkdir -p out r96/qa/r1490/evidence
           [ -e out/m0 ] || ln -s "$PWD/r96/hospital-three-pc/site" out/m0

@@ -11,11 +11,12 @@ const VW=+(process.env.VW||1280),VH=+(process.env.VH||720),EVERY=+(process.env.S
 const START=process.env.START||'last301',END=process.env.END||'restLast3',MAXIMG=+(process.env.MAXIMG||150);
 const T0=Date.now();const rt=()=>+((Date.now()-T0)/1000).toFixed(1);
 const log=(...a)=>console.log(`[${rt()}]`,...a);const errs=[];let nimg=0;
-const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required','--use-gl=swiftshader','--enable-unsafe-swiftshader']});
+const CH=process.env.CHANNEL||'';const QS=process.env.QS??'vid617=1&cine880=1';
+const ARGS=['--autoplay-policy=no-user-gesture-required','--use-gl=swiftshader','--enable-unsafe-swiftshader'];let b;try{b=await chromium.launch({...(CH?{channel:CH}:{}),args:ARGS});}catch(e){log('CHANNELFAIL',String(e).slice(0,200));b=await chromium.launch({args:ARGS});}
 const ctx=await b.newContext({viewport:{width:VW,height:VH},deviceScaleFactor:1});
-await ctx.addInitScript(()=>{localStorage.setItem('storyworld.r183.scene3d',JSON.stringify({on:false}));
+await ctx.addInitScript(s3=>{if(!s3)localStorage.setItem('storyworld.r183.scene3d',JSON.stringify({on:false}));
  // 긴 프레임·초당 프레임 기록(게임 코드는 건드리지 않는다)
- window.__r1490={frames:0,long:[],last:0};const f=t=>{const R=window.__r1490;if(R.last){const d=t-R.last;if(d>120)R.long.push([+(t/1000).toFixed(1),Math.round(d)]);if(R.long.length>400)R.long.shift();}R.last=t;R.frames++;requestAnimationFrame(f);};requestAnimationFrame(f);});
+ window.__r1490={frames:0,long:[],last:0};const f=t=>{const R=window.__r1490;if(R.last){const d=t-R.last;if(d>120)R.long.push([+(t/1000).toFixed(1),Math.round(d)]);if(R.long.length>400)R.long.shift();}R.last=t;R.frames++;requestAnimationFrame(f);};requestAnimationFrame(f);},process.env.SCENE3D==='1');
 const p=await ctx.newPage();p.on('pageerror',e=>{const s=String(e).slice(0,300);errs.push([rt(),s]);log('PAGEERR',s);});
 p.on('console',m=>{if(m.type()==='error'){const s=m.text().slice(0,240);if(!/favicon|net::ERR|Failed to load resource/.test(s))log('CONSOLEERR',s);}});
 const emit=async(name,o={})=>{if(nimg>=MAXIMG)return;nimg++;try{const buf=await p.screenshot({path:`${OUT}/${name}.png`,timeout:20000});
@@ -31,13 +32,14 @@ const snap=()=>p.evaluate(()=>{const G=f=>{try{return f();}catch(_){return null;
  return {t:+G(()=>time).toFixed(2),room:G(()=>room.id),phase:G(()=>window.__STORYWORLD_WORLD_COMBAT_R78__.state()?.phase||null),x:+(G(()=>player.x)||0).toFixed(2),y:+(G(()=>player.y)||0).toFixed(2),hero:G(()=>player.hero),hp:Math.round(G(()=>player.hp)||0),
   guide:G(()=>guide),loading:!!G(()=>loading),scene:G(()=>storyScene?(storyScene.title||storyScene.key||'scene'):null),modal:G(()=>modal?((document.getElementById('panel')?.innerText||'').replace(/\s+/g,' ').slice(0,60)||'modal'):null),
   vids,video:anyVideo,lineart:vis(document.getElementById('r880')),sub:sub.slice(0,90),cq:C.queue??null,engaged:!!G(()=>room.engaged),
-  en:en.length,boss:boss?((boss.name||boss.id)+':'+Math.round(100*boss.hp/(boss.maxHp||1))+'%'):null,cin:G(()=>window.__STORYWORLD_CINEMA_RUN_R461__.active()),fixed,frames:G(()=>window.__r1490.frames),long:G(()=>window.__r1490.long.splice(0))};});
+  en:en.length,boss:boss?((boss.name||boss.id)+':'+Math.round(100*boss.hp/(boss.maxHp||1))+'%'):null,cin:G(()=>window.__STORYWORLD_CINEMA_RUN_R461__.active()),q840:G(()=>{const q=window.__STORYWORLD_QUEST_R840__.inspect();return q.state+':'+(q.need??'')+':'+(q.hits??'');}),route:G(()=>Array.isArray(route)?route.length:null),cam:G(()=>[+cam.x.toFixed(1),+cam.y.toFixed(1)]),fixed,frames:G(()=>window.__r1490.frames),long:G(()=>window.__r1490.long.splice(0))};});
 const modErrors=()=>p.evaluate(()=>{const o={};for(const k of Object.keys(window)){if(!/^__STORYWORLD_/.test(k))continue;try{const v=window[k];if(!v||typeof v.inspect!=='function')continue;const i=v.inspect();const n=i?.stats?.errors??i?.errors;if(n>0)o[k.replace(/^__STORYWORLD_|__$/g,'')]=[n,String(i.lastError||'').slice(0,140)];}catch(_){}}return o;});
 // 시작: 영화 모드로 시작 → 777 → 시작 지역
-await p.goto(URL);await p.locator('#cinemaStartR461').click({timeout:180000});const sc=p.locator('#slotConfirmR73');if(await sc.isVisible().catch(()=>false))await sc.click();
+const FULL=QS?URL+(URL.includes('?')?'&':'?')+QS:URL;log('URL',FULL,'channel',CH||'bundled');await p.goto(FULL);await p.locator('#cinemaStartR461').click({timeout:180000});const sc=p.locator('#slotConfirmR73');if(await sc.isVisible().catch(()=>false))await sc.click();
 await p.waitForFunction(()=>started&&!loading,null,{timeout:240000});
 await p.evaluate(async()=>{for(let i=0;i<200&&storyScene;i++)advanceScene();if(modal)closePanel(true);await window.__STORYWORLD_CHEAT777__.activate('777');});await p.waitForFunction(()=>!loading,null,{timeout:120000});
 await p.evaluate(()=>{for(let i=0;i<200&&storyScene;i++)advanceScene();if(modal)closePanel(true);});
+log('CODECS',JSON.stringify(await p.evaluate(()=>{const v=document.createElement('video');return {mp4:v.canPlayType('video/mp4; codecs="avc1.42E01E"'),webm:v.canPlayType('video/webm; codecs="vp9"'),ua:navigator.userAgent.slice(0,120)};})));
 log('BOOT',JSON.stringify({cin:await p.evaluate(()=>window.__STORYWORLD_CINEMA_RUN_R461__?.active?.()),room:await p.evaluate(()=>room?.id)}));
 await p.evaluate(z=>enterRegion(z,null,{layer:'STORY',restore:true}),START);
 // 이후로는 손대지 않는다(영화 모드가 알아서). 시간표.
@@ -46,7 +48,8 @@ const roomTimes={};
 while(rt()<MAXR){await p.waitForTimeout(500);let s;try{s=await snap();}catch(e){log('SNAPFAIL',String(e).slice(0,160));continue;}
  if(g0==null){g0=s.t;r0=rt();}
  const fps=+((s.frames-lastFrames)/Math.max(.1,rt()-lastRt)).toFixed(1);lastFrames=s.frames;lastRt=rt();
- if(s.long&&s.long.length)log('LONGFRAMES',JSON.stringify(s.long));
+ if(s.long&&s.long.length){const big=s.long.filter(v=>v[1]>1500);if(big.length)log('LONGFRAMES',JSON.stringify(big));}
+ if(Math.round(rt()*2)%4===0)log('POS',JSON.stringify({t:s.t,room:s.room,ph:s.phase,x:s.x,y:s.y,q:s.q840,route:s.route,en:s.en,sub:!!s.sub,cam:s.cam}));
  const key=['room','phase','guide','loading','scene','modal','vids','video','lineart','sub','engaged','boss','cin','hero'];const ch={};for(const k of key){const a=JSON.stringify(s[k]),b0=JSON.stringify(prev[k]);if(a!==b0)ch[k]=s[k];}
  if(Object.keys(ch).length)log('STATE',JSON.stringify({t:s.t,...ch,en:s.en,hp:s.hp,fps}));
  const fx=new Set(s.fixed);for(const f of fx)if(!lastFixed.has(f))log('UI+',f);for(const f of lastFixed)if(!fx.has(f))log('UI-',f);lastFixed=fx;
@@ -67,5 +70,5 @@ while(rt()<MAXR){await p.waitForTimeout(500);let s;try{s=await snap();}catch(e){
  if(s.room===END){if(ended==null)ended=rt();if(rt()-ended>25)break;}}
 const fin=await snap().catch(()=>({}));const me=await modErrors().catch(()=>({}));
 const summary={rooms,roomTimes,final:{room:fin.room,t:fin.t,hp:fin.hp,hero:fin.hero},realSec:rt(),gameSec:fin.t!=null&&g0!=null?+(fin.t-g0).toFixed(1):null,modErrors:me,pageErrors:errs,
- cinema:await p.evaluate(()=>{const o={};for(const k of['CINEMA_MODE_R370','CINEMA_RUN_R461','CINEMA_FINISH_R1008','CINEMA_SYNC_R384']){try{const i=window['__STORYWORLD_'+k+'__'].inspect();o[k]=i.stats||i;}catch(_){}}return o;}).catch(()=>null)};
+ cinema:await p.evaluate(()=>{const o={};for(const k of['CINEMA_MODE_R370','CINEMA_RUN_R461','CINEMA_FINISH_R1008','CINEMA_SYNC_R384','HWANDO_FALL_VIDEO_R617','LINEART_R880','ENTRY_VIDEO_R1036','QUEST_R840','CLUE_GATE_R1060']){try{const i=window['__STORYWORLD_'+k+'__'].inspect();o[k]=i.stats||i;}catch(_){}}return o;}).catch(()=>null)};
 log('SUMMARY',JSON.stringify(summary));fs.writeFileSync(`${OUT}/summary.json`,JSON.stringify(summary,null,1));await b.close();
