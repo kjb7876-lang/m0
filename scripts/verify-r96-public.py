@@ -5,6 +5,8 @@ expected={'web-manifest-r62.json':sha(manifest)}
 for v in rows:
  if v["path"] == "survival-tower-progression-r1477.js":
   expected[v["path"]]=v["sha256"]
+ if v["path"] == "survival-relic-r1482.js":
+  expected[v["path"]]=v["sha256"]
  if v['path']=='hero-sfx-r1476.js' or v['path'].startswith('assets/r1476/'):
   expected[v['path']]=v['sha256']
  if v['path'] in ('spirit-beast-passive.js','spirit-beast-render.js') or v['path'].startswith('assets/spirit-beasts/'):

@@ -322,7 +322,7 @@ function mpSync(def){if(!multi()||!guest()||!def||typeof def!=='object')return f
 const placementPoint=pos=>pos||G(()=>window.__STORYWORLD_SURVIVAL_COMMAND_R1124__?.placementPoint?.(),null)||P();
 function placeHere(id,pos){if(!here())return {ok:false,why:'off'};ensure();if(multi()){const q=placementPoint(pos);return q?mpDo('place',id,{x:q.x,y:q.y}):{ok:false,why:'off'};}const p=placementPoint(pos),e=env();if(!p||!e)return {ok:false,why:'off'};const r=doPlace(st,id,{x:p.x,y:p.y},e);if(r.ok){stats.places++;load(id);syncProps();}return r;}
 function buy(id){if(!here())return {ok:false,why:'off'};ensure();if(multi()){const q=placementPoint();return mpDo('buy',id,q?{x:q.x,y:q.y}:null);}const lock=towerLock(id);if(lock)return {ok:false,why:'locked',need:lock.need};const r=doBuy(st,id);if(!r.ok)return r;stats.buys++;const pl=placeHere(id);if(!pl.ok)load(id);return {...r,placed:pl.ok,placeWhy:pl.ok?undefined:pl.why};}
-const T1477=()=>window.__STORYWORLD_SURVIVAL_TOWER_PROGRESSION_R1477__;
+const T1477=()=>window.__STORYWORLD_SURVIVAL_TOWER_PROGRESSION_R1477__;const R1482=()=>window.__STORYWORLD_SURVIVAL_RELIC_R1482__;/* R1482 성유물 칸(혼자 하기 무한생존) */
 function towerLock(id){return multi()?null:G(()=>T1477()?.heroLock(id,st.main),null);}
 function stageRandom1477(st,ids,p,e,policy,rng=Math.random){
  const pool=policy.randomPool(ids,st.main);
@@ -424,9 +424,10 @@ function render(msg){const p=placementPoint(),e=env(),ids=order();const sp=p&&e?
  const soft=!free||sp.ok||sp.why==='crowded',spotText=!free?(MU?'함께 하기에서는 각자 영웅 1명만 배치합니다 · 변경·해제는 가능합니다':'자리가 가득 찼습니다 · 배치 변경·해제·교대는 가능합니다'):sp.ok?pointName+'에 배치할 수 있습니다':sp.why==='crowded'?pointName+'에는 이미 배치 영웅이 있습니다':(WHY[sp.why]||pointName+'에는 배치할 수 없습니다');
  const tower=MU?null:G(()=>T1477()?.summary(),null);
  const towerHtml=tower?'<p class="small">3D 무한의 탑 · 보스 '+tower.kills+'회 · 다음 '+tower.next+'층: 생존 Lv.'+tower.level+' <button type="button" id="r1477Random"'+(st.crystals<tower.cost?' disabled':'')+'>랜덤 소환 '+tower.cost+'</button></p>':'';
+ const relicHtml=MU?'':G(()=>R1482()?.panelHtml?.(st.crystals),'')||'';
  css();mine=false;
  openPanel('<div id="r720Panel"><div class="eyebrow">무한 생존 · 영웅 배치</div><h2>영웅 배치</h2><p class="small">정화 결정으로 영웅을 영입해 정화 코어 곁에 세웁니다. 배치 영웅은 자기 자리의 이동 반경 안에서 사거리에 든 적을 스스로 공격합니다. '+(MU?'함께 하기에서는 각자 영웅 1명만 배치하고, 정화 결정은 각자 따로 모입니다.':'창이 열린 동안 전투는 멈춥니다.')+'</p>'+
-  '<div class="r720Top"><span class="r720Cry"><i></i>정화 결정 '+Math.floor(st.crystals)+'</span><span class="r720Spot'+(soft?'':' bad')+'">' +esc(spotText)+'</span></div>'+towerHtml+
+  '<div class="r720Top"><span class="r720Cry"><i></i>정화 결정 '+Math.floor(st.crystals)+'</span><span class="r720Spot'+(soft?'':' bad')+'">' +esc(spotText)+'</span></div>'+towerHtml+relicHtml+
   '<h3>'+(MU?'내 배치 자리 ':'배치 자리 ')+own+' / '+capN+'</h3><p class="small">배치 영웅 변경은 자리와 강화를 유지합니다. 배치 해제는 영웅 보유를 유지하고 강화 결정만 전액 돌려줍니다.</p><div class="r720Slots">'+st.slots.map((s,i)=>!MU||s.owner===my?slotCard(s,i):'').join('')+empties.join('')+'</div>'+
   '<h3>영웅 — 뒤의 영웅일수록 값이 비싸고 기본 위력이 높습니다</h3><div class="r720Heroes">'+ids.map(heroCard).join('')+'</div>'+
   '<div id="r720Msg">'+esc(msg||'')+'</div><div class="actions"><button id="r720Close" class="primary">닫기 (I)</button></div></div>');
@@ -435,6 +436,7 @@ function render(msg){const p=placementPoint(),e=env(),ids=order();const sp=p&&e?
   const random=document.getElementById('r1477Random');if(random)random.onclick=async()=>{
    if(random.disabled)return;random.disabled=true;const r=await towerRandomSummon();if(!mine||!G(()=>modal,false))return;render(r.ok?hname(r.id)+(r.kind==='place'?' 배치 완료':r.kind==='upgrade'?' 레벨 '+r.level:' 최대 레벨 · 정화 결정 '+r.refund+' 반환'):say(r));
   };
+  if(relicHtml)G(()=>R1482()?.bind?.(render),null);
   for(const b of q('[data-r720buy]'))b.onclick=()=>{const id=b.getAttribute('data-r720buy'),r=buy(id);render(r.sent?say(r):r.ok?(r.placed?hname(id)+' 영입 · 지금 자리에 배치했습니다.':hname(id)+' 영입 · '+(WHY[r.placeWhy]||'')+' 자리를 잡은 뒤 배치하세요.'):say(r));};
   for(const b of q('[data-r720place]'))b.onclick=()=>{const id=b.getAttribute('data-r720place'),r=placeHere(id);render(r.ok&&!r.sent?hname(id)+' 배치.':say(r));};
   for(const b of q('[data-r720up]'))b.onclick=()=>{const[i,k]=b.getAttribute('data-r720up').split(':'),r=upgrade(+i,k);render(say(r));};
