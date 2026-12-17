@@ -162,6 +162,10 @@ const TOWER_ONLY=new Set(['twB02','twB03','twB05','twB09','twB11','twB12','twB22
 //  망각 묘지기 6.50→7.29 · 호텔 화염기사 6.07→7.29 · 소환진 검은기둥 6.14→7.14 · 공실장부 당직감사 6.21→7.00 · 제72문 6.00→7.00.
 //  이펙트 조각(fx-*)은 r1450 폴더 규칙대로 가산 .3. 이펙트는 코드 도형 임시본(Dots 프레임 시트로 바꿀 대상).
 const UP_R1450L={flameKnight:'assets/r1450/mb-ep1b07-flame-knight-r1450l.glb',ledgerAuditor:'assets/r1450/mb-murder02-ledger-auditor-r1450l.glb',oblivionGravekeeper:'assets/r1450/mb-kair09-oblivion-gravekeeper-r1450l.glb',blackPillar:'assets/r1450/mb-dist06-black-pillar-r1450l.glb',gate72:'assets/r1450/mb-ep1b01-gate72-r1450l.glb'};
+// R1450m(12-17): 보라검천사 — 검 찌르기 1.02H·검 1.42배·오른 날개 1.45배·원화 색 맞춤·가슴 보라 발광, 3D 심사 6.57→7.21.
+UP_R1450L.violetAngel='assets/r1450/mb-dist01-violet-angel-r1450m.glb';
+// R1450m: 대수문장 05(갈고리 할퀴기·대각 걸음, 5.50→7.14) · 적 지휘 기체(원화 구체 드론으로 다시 생성, 휩쓸기 돌진+소켓 광선, 5.14→7.07).
+UP_R1450L.greatGatekeeper05='assets/r1450/kair-great-05-r1450m.glb';UP_R1450L.enemyCommandCraft='assets/r1450/s06-18-enemy-command-craft-r1450m.glb';
 for(const k in UP_R1450L)if(TABLE[k])TABLE[k][0]=UP_R1450L[k];
 const KINDS={};for(const [id,[glb,test,name,boss]] of Object.entries(TABLE))KINDS[id]={glb,test,name,boss:!!boss};
 // 맘몬은 인간형 0페이즈만 3D(Dots: 후속 형태 미제작) — 2D 몸 그림이 악마형·후속 형태 경로면 그 프레임은 2D 그대로.
