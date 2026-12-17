@@ -1,6 +1,6 @@
-// R1489 CPU 검사: 걷는 중 몸 방향 값(moveVX150/VY150)이 몸 겹침 밀림·넉백·벽 미끄러짐에 끌려 뒤를 보지 않는다.
+// R1491 CPU 검사: 걷는 중 몸 방향 값(moveVX150/VY150)이 몸 겹침 밀림·넉백·벽 미끄러짐에 끌려 뒤를 보지 않는다.
 //  엔진 순서 그대로 흉내: 본 tick(걷기 moveActor → 겹침 풀기 separate3 가 영웅을 직접 밂) → tick150 감싸기(앞뒤 자리 차이 = moveVX150)
-//  → 그 뒤에 R1489 를 싣는다(실제 index.html 에서도 본 인라인 스크립트 바로 뒤).
+//  → 그 뒤에 R1491 를 싣는다(실제 index.html 에서도 본 인라인 스크립트 바로 뒤).
 'use strict';
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const R=path.join(__dirname,'..','..'),C=f=>fs.readFileSync(path.join(R,'client-source',f),'utf8');
@@ -21,8 +21,8 @@ function tick(dt){calls++;const s=scene;player.moving=!!s.walk;
 }
 const tickBase150=tick;tick=function(dt){const before={x:player.x,y:player.y},r=tickBase150(dt);player.moveVX150=(player.x-before.x)/dt;player.moveVY150=(player.y-before.y)/dt;return r;};
 `;
-function make(){const sb={window:{},Math,Number,String,Object,Array,JSON};vm.createContext(sb);vm.runInContext(engine,sb);vm.runInContext(C('walk-face-r1489.js'),sb);return sb;}
-const sb=make(),A=sb.window.__STORYWORLD_WALK_FACE_R1489__;
+function make(){const sb={window:{},Math,Number,String,Object,Array,JSON};vm.createContext(sb);vm.runInContext(engine,sb);vm.runInContext(C('walk-face-r1491.js'),sb);return sb;}
+const sb=make(),A=sb.window.__STORYWORLD_WALK_FACE_R1491__;
 ok('overlay installs (wraps tick and moveActor)',A&&A.inspect().installed===true);
 const run=(scene,dt=1/60,x=0,y=0)=>{vm.runInContext(`player.x=${x};player.y=${y};player.moveVX150=0;player.moveVY150=0;calls=0;`,sb);sb.scene=scene;vm.runInContext(`scene=globalThis.scene;tick(${dt});`,sb);
  return vm.runInContext('({vx:player.moveVX150,vy:player.moveVY150,x:player.x,y:player.y,calls})',sb);};
@@ -56,13 +56,13 @@ const run=(scene,dt=1/60,x=0,y=0)=>{vm.runInContext(`player.x=${x};player.y=${y}
 ok('no runtime errors',A.inspect().errors===0,A.inspect());
 // 배선
 const html=fs.readFileSync(path.join(R,'runtime-text','index.html'),'utf8');
-const at=html.indexOf('<script src="./walk-face-r1489.js"></script>');
-ok('index.html loads R1489 right after the inline engine (before every overlay)',at>0&&html.indexOf('<script src="./wrap-census-r1249.js"></script>')<at&&html.indexOf('<script src="./wrap-census-r1249.js"></script>')>html.indexOf('const tickBase150=tick')&&at<html.indexOf('<script src="./face-3d-r1314.js"></script>')&&at<html.indexOf('<script src="./hwando-3d-r1302.js"></script>')&&at<html.indexOf('<script src="./auto-move-r1022.js"></script>'));
-ok('engine still measures moveVX150 from the tick displacement (what R1489 corrects)',/const tickBase150=tick;tick=function\(dt\)\{const before=player\?\{x:player\.x,y:player\.y\}:null,result=tickBase150\(dt\);if\(player&&before&&dt>0\)\{player\.moveVX150=\(player\.x-before\.x\)\/dt;/.test(html));
+const at=html.indexOf('<script src="./walk-face-r1491.js"></script>');
+ok('index.html loads R1491 right after the inline engine (before every overlay)',at>0&&html.indexOf('<script src="./wrap-census-r1249.js"></script>')<at&&html.indexOf('<script src="./wrap-census-r1249.js"></script>')>html.indexOf('const tickBase150=tick')&&at<html.indexOf('<script src="./face-3d-r1314.js"></script>')&&at<html.indexOf('<script src="./hwando-3d-r1302.js"></script>')&&at<html.indexOf('<script src="./auto-move-r1022.js"></script>'));
+ok('engine still measures moveVX150 from the tick displacement (what R1491 corrects)',/const tickBase150=tick;tick=function\(dt\)\{const before=player\?\{x:player\.x,y:player\.y\}:null,result=tickBase150\(dt\);if\(player&&before&&dt>0\)\{player\.moveVX150=\(player\.x-before\.x\)\/dt;/.test(html));
 ok('engine separation still pushes the hero directly (a.x+=v.x*push)',/function separate3\(\)\{[^}]*a\.x\+=v\.x\*push/.test(html));
-const rt=path.join(R,'runtime-text','walk-face-r1489.js');
-ok('runtime copy matches client-source',fs.existsSync(rt)&&fs.readFileSync(rt,'utf8')===C('walk-face-r1489.js'));
+const rt=path.join(R,'runtime-text','walk-face-r1491.js');
+ok('runtime copy matches client-source',fs.existsSync(rt)&&fs.readFileSync(rt,'utf8')===C('walk-face-r1491.js'));
 const fail=checks.filter(c=>!c.pass);
 for(const c of checks)console.log((c.pass?'PASS ':'FAIL ')+c.name+(c.pass?'':'  '+JSON.stringify(c.detail)));
-console.log(`R1489 CPU ${checks.length-fail.length}/${checks.length}`);
+console.log(`R1491 CPU ${checks.length-fail.length}/${checks.length}`);
 if(fail.length)process.exit(1);
