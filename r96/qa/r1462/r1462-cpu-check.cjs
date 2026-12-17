@@ -40,6 +40,10 @@ if(W){
  tk(5);ok(sns().length===1,'① 여러 tick 에도 1명');
  for(const z of ['u202x','ep1a09','cult04','sz115-S04-11']){const r=vm.runInContext(`(()=>{const r=makeRoom(${JSON.stringify(z)});for(const e of r.enemies)if(e.midboss)e.hp=0;const keep=room;room=r;for(let i=0;i<3;i++)tick(.05);room=keep;return r;})()`,W);ok(!r.enemies.some(e=>/악성 사념체/.test(e.name||'')),'① 그림 없는/대상 아닌 구역에 사념체: '+z);}
  {const W2=world({ls:{'storyworld.r1462.thoughtform':'{"on":false}'}});const r=vm.runInContext('room=makeRoom("ep1a10");for(const e of room.enemies)if(e.midboss)e.hp=0;for(let i=0;i<3;i++)tick(.05);room',W2);ok(!r.enemies.some(e=>/악성 사념체/.test(e.name||'')),'① 끈 설정에서 사념체가 나옴');}
+ // ① R1462t(12-17): 무한의 탑 층(R1431 은 enterRegion 으로 이야기 지역 id 를 빌리고 room.towerR1431=true, survivalR600 없음)에는 이야기 사념체가 새지 않는다 — 8층 ep1b01 에 SN-14 가 붙던 결함
+ {const W4=world();for(const z of ['ep1b01','ep1a10','murder02']){const r=vm.runInContext(`(()=>{room=makeRoom(${JSON.stringify(z)});room.towerR1431=true;layer='STORY';for(let i=0;i<3;i++)tick(.05);for(const e of room.enemies)if(e.midboss)e.hp=0;for(let i=0;i<6;i++)tick(.05);return room;})()`,W4);
+  ok(!r.enemies.some(e=>/악성 사념체/.test(e.name||'')||/^r1462-sn/.test(e.nativeId||'')),'① 탑 층(towerR1431) '+z+' 에 사념체가 나옴: '+r.enemies.filter(e=>/악성 사념체/.test(e.name||'')).map(e=>e.name).join(','));}
+  const r=vm.runInContext(`(()=>{room=makeRoom('ep1b01');layer='STORY';for(const e of room.enemies)if(e.midboss)e.hp=0;for(let i=0;i<6;i++)tick(.05);return room;})()`,W4);ok(r.enemies.some(e=>e.nativeId==='r1462-sn14'),'① 같은 ep1b01 이야기 방(탑 아님)에선 SN-14 그대로 나옴');}
  {const W3=world();const r=vm.runInContext('function completed(){return true;}room=makeRoom("ep1a10");for(const e of room.enemies)if(e.midboss)e.hp=0;for(let i=0;i<3;i++)tick(.05);room',W3);ok(!r.enemies.some(e=>/악성 사념체/.test(e.name||'')),'① 끝난 지역에 사념체가 나옴');}
  // ② 그림 표
  const art=W.__STORYWORLD_MOB_DIR_ART_R1377__;
