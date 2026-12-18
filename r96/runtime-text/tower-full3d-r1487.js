@@ -22,7 +22,7 @@
 //    1·2·4(공격·블링크·고유기)는 R1487e 배치 그대로. 일시정지 메뉴는 1 계속·2 쿼터뷰·3 탑 나가기(Enter=계속), 고르기 창은 3 시험 층·0 '다음부터 묻지 않기'.
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_TOWER_FULL3D_R1487__)return;
-const REV='R1487k-tower-full3d-keys-5-r1494';
+const REV='R1487k-tower-full3d-keys-5-r1494b';
 const fin=Number.isFinite,D2R=Math.PI/180,clamp=(v,a,b)=>v<a?a:v>b?b:v,fz=o=>Object.freeze(o);
 const G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}};
 const stats={offers:0,enters:0,leaves:0,wins:0,losses:0,switches:0,glLost:0,disposed:0,errors:0,frames:0,loads:0,loadFails:0,heroHits:0,bossHits:0,fx:{}};let lastError=null;
@@ -326,8 +326,8 @@ let LDR=null;
 function loader(){if(!LDR)LDR=Promise.all([import('./vendor/three/examples/jsm/loaders/GLTFLoader.js'),import('./vendor/three/examples/jsm/libs/meshopt_decoder.module.js')]).then(async([{GLTFLoader},{MeshoptDecoder}])=>{await MeshoptDecoder.ready;return new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);});return LDR.catch(e=>{LDR=null;throw e;});}
 async function glb(url){const l=await loader();const res=await fetch(url,{credentials:'same-origin'});if(!res.ok)throw Error('GLB HTTP '+res.status+' '+url);const data=await res.arrayBuffer();return l.parseAsync(data,new URL('.',new URL(url,doc.baseURI)).href);}
 async function texture(T,url,tint){const res=await fetch(url,{credentials:'same-origin'});if(!res.ok)throw Error('IMG HTTP '+res.status+' '+url);const blob=await res.blob();
- // R1494: 색 돌리기는 오프스크린 캔버스에서만(게임 ctx.filter 아님). 캔버스 filter 가 없는 브라우저는 원래 색 그대로.
- if(tint){const bm=await createImageBitmap(blob),c=doc.createElement('canvas');c.width=bm.width;c.height=bm.height;const g=c.getContext('2d');g.filter=tint;g.drawImage(bm,0,0);if(bm.close)bm.close();const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.needsUpdate=true;return t;}
+ // R1494: 색 돌리기는 오프스크린 캔버스에서만(게임 ctx.filter 아님). 색 돌리기가 안 되는 브라우저(비트맵·2d 없음)는 아래 원래 경로로 떨어져 원래 색 그대로(R1494b).
+ if(tint&&typeof createImageBitmap==='function')try{const bm=await createImageBitmap(blob),c=doc.createElement('canvas');c.width=bm.width;c.height=bm.height;const g=c.getContext('2d');if(!g){if(bm.close)bm.close();throw Error('no 2d');}g.filter=tint;g.drawImage(bm,0,0);if(bm.close)bm.close();const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.needsUpdate=true;return t;}catch(_){R.tintFail=(R.tintFail|0)+1;}
  const u=URL.createObjectURL(blob);try{const t=await new T.TextureLoader().loadAsync(u);t.colorSpace=T.SRGBColorSpace;return t;}finally{URL.revokeObjectURL(u);}}
 // 방 꾸밈(심사 3): 쿼터뷰 탑이 이미 만든 꾸밈(r1431-tower-extra: 화로·벽등·석상·문장·바닥 먹문양)을 재질별로 합쳐 들여온다 → 그리기 호출 수십 개 대신 재질 수만큼.
 //  재질·텍스처는 탑 것을 같이 쓰므로(userData.r87Shared) 우리 쪽에서 버리지 않고, 합친 기하만 우리 것이라 버린다.
