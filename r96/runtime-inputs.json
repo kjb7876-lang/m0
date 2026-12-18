@@ -15333,18 +15333,18 @@
     "assets/r1480/b92-mech-void-wraith/walk_up4.webp",
     "survival-relic-r1482.js",
     "boss-life-r1484.js",
-    "cinema-travel-cut-r1490.js",
-    "tower-full3d-r1487.js",
     "assets/r1450/mb-dist06-black-pillar-r1450l.glb",
     "assets/r1450/mb-ep1b01-gate72-r1450l.glb",
     "assets/r1450/mb-ep1b07-flame-knight-r1450l.glb",
     "assets/r1450/mb-kair09-oblivion-gravekeeper-r1450l.glb",
     "assets/r1450/mb-murder02-ledger-auditor-r1450l.glb",
-    "assets/r1450/kair-great-05-r1450m.glb",
+    "tower-full3d-r1487.js",
     "assets/r1450/mb-dist01-violet-angel-r1450m.glb",
+    "assets/r1450/kair-great-05-r1450m.glb",
     "assets/r1450/s06-18-enemy-command-craft-r1450m.glb",
     "boss-rig-r1488.js",
     "walk-face-r1491.js",
+    "cinema-travel-cut-r1490.js",
     "tower-summon-r1489.js"
   ],
   "mediaPaths": [
@@ -16420,5 +16420,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "11121fe3f1af64401e110020c38c73040ed4204a2204dbbdd41caff8d6d756bd"
+  "runtimeManifestSHA256": "8e8d7cbf72dadf7bfc65a7d5a2412ea923bf5b5ee6a2fd6cab7abd963b49572c"
 }

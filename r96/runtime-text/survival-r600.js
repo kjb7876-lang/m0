@@ -610,6 +610,8 @@ function install(){makeNative=makeRoom;
  if(typeof newGame==='function'){const base=newGame;newGame=async function(...a){if(!entering&&S?.active)deactivate();const r=await base.apply(this,a);if(r!==false&&!entering)tainted=false;return r;};}
  try{titleButton();}catch(e){fail(e);}}
 try{install();}catch(e){fail(e);}
+// R1491: 처음 화면이 열려 있는데 '무한 생존으로 시작'이 빠졌으면 다시 붙인다(다른 덧씌움이 처음 화면을 다시 그리다 끊겨도 모드가 사라지지 않게).
+try{const iv=setInterval(()=>{try{const m=document.getElementById('modal');if(!m||m.classList.contains('hidden')||S?.active||document.getElementById('survivalStartR600'))return;const n=stats.titleButtons||0;titleButton();if((stats.titleButtons||0)>n)stats.titleHeals=(stats.titleHeals||0)+1;}catch(e){fail(e);}},1000);iv?.unref?.();}catch(_){}
 // 창(강화 고르기·결과·메뉴)이 열려 있으면 자막을 감춘다(카드를 가리지 않게).
 try{const iv=setInterval(trackBtn,400);iv?.unref?.();}catch(_){}
 try{const iv=setInterval(()=>{try{document.body.classList.toggle('r600Modal',!!(S?.active&&G(()=>modal,false)));}catch(_){}},200);iv?.unref?.();}catch(_){}
