@@ -22,7 +22,7 @@
 //    1·2·4(공격·블링크·고유기)는 R1487e 배치 그대로. 일시정지 메뉴는 1 계속·2 쿼터뷰·3 탑 나가기(Enter=계속), 고르기 창은 3 시험 층·0 '다음부터 묻지 않기'.
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_TOWER_FULL3D_R1487__)return;
-const REV='R1487k-tower-full3d-keys';
+const REV='R1487k-tower-full3d-keys-2';
 const fin=Number.isFinite,D2R=Math.PI/180,clamp=(v,a,b)=>v<a?a:v>b?b:v,fz=o=>Object.freeze(o);
 const G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}};
 const stats={offers:0,enters:0,leaves:0,wins:0,losses:0,switches:0,glLost:0,disposed:0,errors:0,frames:0,loads:0,loadFails:0,heroHits:0,bossHits:0,fx:{}};let lastError=null;
@@ -66,6 +66,7 @@ const PAUSE_KEYS=fz({Digit1:'resume',Numpad1:'resume',Enter:'resume',NumpadEnter
 const pauseKey=code=>Object.prototype.hasOwnProperty.call(PAUSE_KEYS,code)?PAUSE_KEYS[code]:null;
 const KEY_HINT='방향키 이동 · A 공격 · S 블링크 · Q 고유기 · V 시점 · Esc 메뉴(쿼터뷰와 같은 키)<br>숫자키 시점: 5·6 좌우 · 7·8 위아래 · 9·0 가까이·멀리 · 3 보스 고정<br>마우스도 됨(화면 클릭) · 무한의 탑 완전 3D 시험판';
 const LOCK_KEY='storyworld.r1487.lockOn';
+const EXIT_CONFIRM_S=2.5;
 const canJump=(c,o,n)=>!!(c&&c.test&&o&&o.reason==='boss'&&n>0);
 const trialHint=n=>n>0?'완전 3D 시험판은 '+n+'층 발록 방에서 켜집니다(그 층에서 고르기 창·「완전 3D로」 단추)':'';
 // R1492(사용자 12-17 14:37Z "무한의탑 모든보스 쿼터뷰&완3D로 차근차근"): 보스를 묶음(10층씩)으로 켠다. 묶음 밖 층은 쿼터뷰.
@@ -189,7 +190,7 @@ function arenaBoxes(TW,layout){let out=[];
  return out.map(b=>({name:String(b.name||''),min:[b.min[0],b.min[1]],max:[b.max[0],b.max[1]],h:fin(b.h)?b.h:6,seal:!!b.seal}));}
 
 const pure=fz({KEYS,settings,isTrialBoss,offer,REASON,PITCH,clampPitch,forward,rightOf,orbit,facingYaw,wrapAng,ROOM,segBox,camCollide,moveDir,pushOut,slide,inArc,bossPick,ENRAGE,enraged,HIT_CAP,capHit,BOSS_DMG,HERO_DMG,BOSS_PAT,
- trialFloor,canJump,trialHint,bossStart,RIM,rimShader,pickTowerBoss,sceneReuse,clipMap,bossGlbOf,BATCHES,inBatch,bossHeight,keyAction,KEYMAP,CAM_ACTS,CAM_RATE,camKeyStep,lockLook,lockStep,PAUSE_KEYS,pauseKey,KEY_HINT,LOCK_KEY,groundPick,easeGround,closeLift,heroAlpha,dressKeep,HIT_FX,FLARE_URL,FLASH,flashAlpha,toEngine,fromEngine,hpSync,BOSS_DPS,dpsTake,FX_MAX,fxAlpha,nearFade,HEROES3D,heroKind,heroGlb,BOSS_GLB,ROOM_GLB,LAYOUT_URL,SIZE,arenaBoxes});
+ trialFloor,canJump,trialHint,bossStart,RIM,rimShader,pickTowerBoss,sceneReuse,clipMap,bossGlbOf,BATCHES,inBatch,bossHeight,keyAction,KEYMAP,CAM_ACTS,CAM_RATE,camKeyStep,lockLook,lockStep,PAUSE_KEYS,pauseKey,EXIT_CONFIRM_S,KEY_HINT,LOCK_KEY,groundPick,easeGround,closeLift,heroAlpha,dressKeep,HIT_FX,FLARE_URL,FLASH,flashAlpha,toEngine,fromEngine,hpSync,BOSS_DPS,dpsTake,FX_MAX,fxAlpha,nearFade,HEROES3D,heroKind,heroGlb,BOSS_GLB,ROOM_GLB,LAYOUT_URL,SIZE,arenaBoxes});
 // ───────── 실행 ─────────
 const doc=typeof document!=='undefined'?document:null;
 const LS={get:k=>G(()=>window.localStorage.getItem(k),null),set:(k,v)=>{try{window.localStorage.setItem(k,v);}catch(_){}}};
@@ -268,7 +269,7 @@ function ensureHud(){if(R.hud&&R.hud.isConnected)return R.hud;const st=stage();i
  return h;}
 const q=s=>R.hud&&R.hud.querySelector(s);
 function hudMsg(text,sec){const m=q('.r87-msg');if(!m)return;m.textContent=text;m.style.opacity='1';R.msgUntil=R.t+(sec||1.8);}
-function setPause(v){R.paused=!!v;const p=q('.r87-pause');if(p)p.style.display=R.paused?'block':'none';if(R.paused){R.input.keys.clear();R.input.cam.clear();R.input.atk=false;if(G(()=>doc.pointerLockElement,null))G(()=>doc.exitPointerLock(),null);}}
+function setPause(v){R.paused=!!v;disarmExit();const p=q('.r87-pause');if(p)p.style.display=R.paused?'block':'none';if(R.paused){R.input.keys.clear();R.input.cam.clear();R.input.atk=false;if(G(()=>doc.pointerLockElement,null))G(()=>doc.exitPointerLock(),null);}}
 
 // ── 엔진 화면 요소 감추기(되돌릴 값 기억) ──
 function hideEngineUI(r){const st=stage();if(!st)return;R.hidden=[];try{doc.body.classList.add('r87-on');}catch(_){}const keep=new Set([R.hud,r.renderer.domElement,R.card,R.btn]);
@@ -485,6 +486,10 @@ const bossName=()=>R.spec&&R.spec.name||'탑 보스';const shortName=()=>bossNam
 function placeActors(){const H=R.H,B=R.B,h=R.hero3d,b=R.boss3d;if(!H||!h||!b)return;
  H.gy=easeGround(H.gy,groundAt(H.x,H.z),R.dtLast||1/60);h.obj.position.set(H.x,H.gy,H.z);h.obj.rotation.set(H.dead?-Math.PI/2*Math.min(1,H.deadT*2):0,H.yaw+Math.PI,0);
  B.gy=easeGround(B.gy,groundAt(B.x,B.z),R.dtLast||1/60);b.obj.position.set(B.x,B.gy,B.z);b.obj.rotation.y=B.yaw+Math.PI;const s=B.scale;b.obj.scale.set(s,s,s);}
+// 일시정지 3(탑 나가기)은 두 번 눌러야 함 — 3 은 싸울 때 '보스 고정'이라 습관처럼 눌러 탑을 날리지 않게(R1487k 자체 리뷰)
+function exitArmed(now){return !!R.exitArm&&now-R.exitArm<EXIT_CONFIRM_S;}
+function armExit(){R.exitArm=clock();const b=q('.r87-pause [data-r87="exit"]');if(b)b.textContent='3 · 한 번 더 누르면 탑에서 나감';}
+function disarmExit(){R.exitArm=0;const b=q('.r87-pause [data-r87="exit"]');if(b)b.textContent='3 · 탑에서 나가기';}
 function lockOn(){if(R.lockOn==null)R.lockOn=LS.get(LOCK_KEY)==='on';return R.lockOn;}
 function setLock(v){R.lockOn=!!v;LS.set(LOCK_KEY,R.lockOn?'on':'off');const e=q('.slots [data-s="lock"]');if(e)e.classList.toggle('on',R.lockOn);}
 // 숫자키 시점 + 보스 고정(실제 시간 dt — 타격 멈춤과 무관)
@@ -594,7 +599,7 @@ function onKey(ev){stats.keys=(stats.keys||0)+1;if(R.card&&ev.type==='keydown'){
   else if(k==='0'){const rem=R.card.querySelector('input[data-c="remember"]');if(rem){rem.checked=!rem.checked;ev.preventDefault();ev.stopImmediatePropagation();}}return;}
  if(!R.active){onQuarterKey(ev);return;}if(['INPUT','TEXTAREA','SELECT'].includes(ev.target&&ev.target.tagName))return;const code=evCode(ev),act=keyAction(code);
  if(ev.ctrlKey||ev.metaKey||ev.altKey||code==='F5'||code==='F12')return;
- if(R.paused&&ev.type==='keydown'&&act!=='pause'){const m=ev.repeat?null:pauseKey(code);if(m==='resume')setPause(false);else if(m==='quarter')setTimeout(()=>leave3d('quarter'),0);else if(m==='exit')setTimeout(()=>exitTower(),0);ev.preventDefault();ev.stopImmediatePropagation();return;}
+ if(R.paused&&ev.type==='keydown'&&act!=='pause'){const m=ev.repeat?null:pauseKey(code);if(m==='resume')setPause(false);else if(m==='quarter')setTimeout(()=>leave3d('quarter'),0);else if(m==='exit'){if(exitArmed(clock())){R.exitArm=0;setTimeout(()=>exitTower(),0);}else armExit();}ev.preventDefault();ev.stopImmediatePropagation();return;}
  if(CAM_ACTS.has(act)){if(ev.type==='keydown'){R.input.cam.add(act);if(lockOn()&&act!=='zoomIn'&&act!=='zoomOut'){setLock(false);hudMsg('보스 고정 시점 끔 · 3 으로 다시 켭니다',1.6);}}else R.input.cam.delete(act);ev.preventDefault();ev.stopImmediatePropagation();return;}
  if(act==='lock'){if(ev.type==='keydown'&&!ev.repeat){setLock(!lockOn());hudMsg(lockOn()?'보스 고정 시점 켬 · 숫자키 5~8 로 돌리면 꺼집니다':'보스 고정 시점 끔',1.6);}ev.preventDefault();ev.stopImmediatePropagation();return;}
  if(ev.type==='keydown'){if(MOVE_ACTS.has(act))R.input.keys.add(act);else if(act==='atk'){R.input.katk=true;R.input.atk=true;}else if(act==='skill'&&!ev.repeat)R.input.skill=true;else if(act==='dodge'&&!ev.repeat)R.input.dodge=true;else if(act==='view'&&!ev.repeat){setTimeout(()=>leave3d('quarter'),0);}

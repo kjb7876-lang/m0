@@ -61,7 +61,9 @@ const mk=p=>{const st=()=>p.evaluate(A+'.state()');const qa=(fn,...a)=>p.evaluat
  if(card){const txt=await p.evaluate(()=>document.getElementById('r1487Card').innerText);ok('⑤ 창에 숫자키 시점 안내·0 묻지 않기',/숫자키/.test(txt)&&/0 · 다음부터 묻지 않기/.test(txt),txt);
   await p.keyboard.press('0');const c1=await p.evaluate(()=>document.querySelector('#r1487Card input[data-c="remember"]').checked);await p.keyboard.press('0');const c2=await p.evaluate(()=>document.querySelector('#r1487Card input[data-c="remember"]').checked);ok('⑤ 0 으로 묻지 않기 켜고 끔',c1===true&&c2===false,{c1,c2});
   await p.keyboard.press('2');await p.waitForFunction(()=>{const s=window.__STORYWORLD_TOWER_FULL3D_R1487__.state();return s.active&&s.phase==='fight';},null,{timeout:180000}).catch(()=>{});ok('⑤ 2 → 완전 3D',(await st()).active);
-  await p.keyboard.press('Escape');await p.keyboard.press('3');await p.waitForFunction(()=>!window.__STORYWORLD_TOWER_R1431__.state().active,null,{timeout:60000}).catch(()=>{});
-  ok('⑤ Esc·3 → 탑에서 나감',!(await p.evaluate(()=>window.__STORYWORLD_TOWER_R1431__.state().active)));}
+  await p.keyboard.press('Escape');await p.keyboard.press('3');await p.waitForTimeout(300);
+  ok('⑤ Esc·3 한 번 → 아직 탑 안(한 번 더 묻기)',await p.evaluate(()=>window.__STORYWORLD_TOWER_R1431__.state().active&&/한 번 더/.test(document.querySelector('.r87-pause [data-r87="exit"]').textContent)));
+  await p.keyboard.press('3');await p.waitForFunction(()=>!window.__STORYWORLD_TOWER_R1431__.state().active,null,{timeout:60000}).catch(()=>{});
+  ok('⑤ Esc·3·3 → 탑에서 나감',!(await p.evaluate(()=>window.__STORYWORLD_TOWER_R1431__.state().active)));}
  ok('⑤ 오버레이 오류 0·페이지 오류 0',(await p.evaluate(A+'.inspect().stats.errors'))===0&&errs.length===0,errs.slice(0,3));await p.context().close();}
 await b.close();console.log(fail?'R1487k 브라우저 검사 실패 '+fail:'R1487k 브라우저 검사 통과');process.exit(fail?1:0);
