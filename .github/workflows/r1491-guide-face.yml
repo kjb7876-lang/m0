@@ -15,7 +15,7 @@ concurrency:
 jobs:
   measure:
     runs-on: ubuntu-22.04
-    timeout-minutes: 75
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
@@ -52,9 +52,9 @@ jobs:
           CROWD: '1'
           FIXES: ${{ matrix.fix }}
           SECS: '24'
-          WALL: '900'
+          WALL: '2700'
           MINS: '20'
-          MAXX: '5'
+          MAXX: '12'
         run: |
           set -o pipefail
           mkdir -p r96/qa/r1491/evidence
