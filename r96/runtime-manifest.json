@@ -80274,8 +80274,8 @@
     },
     {
       "path": "survival-r600.js",
-      "bytes": 104895,
-      "sha256": "cd54dd6d230d111b140c6dedfc5b8d3e575e67f3f16ff67e8d45f0158f1cfbd5"
+      "bytes": 109597,
+      "sha256": "5a0222aad7ae7cb43686122a5c05fc736cff9de0c24d5b6e8540d840985fedc6"
     },
     {
       "path": "survival-relic-r1482.js",
@@ -80679,7 +80679,7 @@
     }
   ],
   "fileCount": 16135,
-  "totalBytes": 2297954073,
+  "totalBytes": 2297958775,
   "webHTMLSha256": "672ec8afc57cce53ce6d559eefd57f8145b3593978b407ba2fa5d92b4e2f870a",
   "largest": [
     {
