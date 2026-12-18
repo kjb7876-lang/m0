@@ -226,6 +226,42 @@ ok(typeof P.rimShader==='function','rimShader 내보냄');
  ok(o.indexOf('#include <emissivemap_fragment>')<o.indexOf('uR1492Rim*'),'normal 계산 뒤·emissive 다음에 더함');
  ok(P.rimShader(o)===o,'두 번 주입 안 함');ok(P.rimShader('void main(){}')==='void main(){}','emissive 없는 셰이더는 그대로');}
 ok(/bossStart\(/.test(src.replace(/function bossStart[\s\S]*?\n/,''))&&/applyRim\(/.test(src),'실제 장면에서 bossStart·applyRim 사용');
+// R1487k(사용자 12-18 08:12Z "완전 3d에서 키보드만으로 … 숫자키이용해서 화면이나 시야 마우스사용안하고도 조절가능하게")
+{const K=P.keyAction;
+ ok(K('Digit5')==='camL'&&K('Digit6')==='camR'&&K('Digit7')==='camU'&&K('Digit8')==='camD'&&K('Digit9')==='zoomIn'&&K('Digit0')==='zoomOut'&&K('Digit3')==='lock','숫자키 5·6 좌우·7·8 위아래·9·0 거리·3 보스 고정');
+ ok(K('Numpad5')==='camL'&&K('Numpad0')==='zoomOut'&&K('Numpad3')==='lock','숫자패드도 같은 뜻');
+ ok(K('Digit1')==='atk'&&K('Digit2')==='dodge'&&K('Digit4')==='skill','기존 1·2·4(공격·블링크·고유기) 그대로');
+ const acts=Object.values(P.KEYMAP);ok(new Set(Object.keys(P.KEYMAP)).size===Object.keys(P.KEYMAP).length&&acts.includes('lock'),'키 표 중복 없음');
+ const L0={yaw:0,pitch:-.3,dist:4.2},S=a=>new Set(a);
+ let L=P.camKeyStep(L0,S(['camL']),.1);ok(L.yaw>.2&&L.pitch===L0.pitch&&L.dist===L0.dist,'5: 시점 왼쪽(yaw 증가, 마우스 왼쪽과 같은 부호)');
+ L=P.camKeyStep(L0,S(['camR']),.1);ok(L.yaw<-.2,'6: 시점 오른쪽');
+ L=P.camKeyStep(L0,S(['camU']),.2);ok(L.pitch>L0.pitch,'7: 위로 보기');L=P.camKeyStep(L0,S(['camD']),.2);ok(L.pitch<L0.pitch,'8: 아래로 보기');
+ L=P.camKeyStep(L0,S(['camU']),9);ok(L.pitch<=P.PITCH.max+1e-9,'위아래 한계(마우스와 같음)');L={...L0};for(let i=0;i<200;i++)L=P.camKeyStep(L,S(['camD']),.05);ok(Math.abs(L.pitch-P.PITCH.min)<1e-9,'오래 눌러도 아래 한계에서 멈춤');
+ L={...L0};for(let i=0;i<200;i++)L=P.camKeyStep(L,S(['zoomIn']),.05);ok(L.dist===2.4,'9: 가까이(2.4 m 까지)');L={...L0};for(let i=0;i<200;i++)L=P.camKeyStep(L,S(['zoomOut']),.05);ok(L.dist===6,'0: 멀리(6 m 까지)');
+ L=P.camKeyStep(L0,S(['camL','camR']),.5);ok(L.yaw===L0.yaw,'5·6 같이 누르면 그대로');L=P.camKeyStep(L0,S([]),.5);ok(L.yaw===0&&L.pitch===-.3&&L.dist===4.2,'안 누르면 그대로');
+ L=P.camKeyStep(L0,S(['camL']),5);ok(Math.abs(L.yaw-P.CAM_RATE.yaw*.1)<1e-9,'긴 멈춤 뒤 한 프레임은 0.1초까지만(튀지 않음)');
+ L={yaw:3.1,pitch:0,dist:4};L=P.camKeyStep(L,S(['camL']),.1);ok(L.yaw<=Math.PI&&L.yaw>=-Math.PI,'각도는 −π~π 로 감김');
+ // 보스 고정
+ let t=P.lockLook({hx:0,hz:0,bx:0,bz:-6,eye:2.6,bmid:1.5,dist:4.2});ok(Math.abs(t.yaw)<1e-9,'보스가 북쪽이면 yaw 0');
+ t=P.lockLook({hx:0,hz:0,bx:-5,bz:0,eye:2.6,bmid:1.5,dist:4.2});ok(Math.abs(t.yaw-Math.PI/2)<1e-9,'보스가 서쪽이면 yaw +90°');
+ {const f=P.forward(t.yaw,0);ok(f.x<-.99,'그 yaw 의 앞 방향 = 보스 쪽');}
+ ok(t.pitch<0&&t.pitch>-.5,'눈보다 낮은 보스 몸 가운데를 조금 내려다봄');t=P.lockLook({hx:0,hz:0,bx:0,bz:-1,eye:1,bmid:9,dist:2.4});ok(t.pitch<=.12,'올려다보기 한계 .12');
+ let Lk={yaw:0,pitch:-.3,dist:4.2};const tg={yaw:2,pitch:-.2};for(let i=0;i<120;i++)Lk=P.lockStep(Lk,tg,1/60);ok(Math.abs(Lk.yaw-2)<.01&&Math.abs(Lk.pitch+.2)<.01,'2초 안에 보스 쪽으로 부드럽게 돌아감');
+ Lk={yaw:0,pitch:-.3,dist:4.2};Lk=P.lockStep(Lk,tg,1/60);ok(Lk.yaw>0&&Lk.yaw<.3,'한 프레임에 홱 돌지 않음');
+ Lk=P.lockStep({yaw:3,pitch:0,dist:4},{yaw:-3,pitch:0},1/60);ok(Lk.yaw>3-1e-9||Lk.yaw<-3,'짧은 쪽(±π 넘어)으로 돎');
+ ok(P.lockLook({hx:1,hz:1,bx:1,bz:1}).yaw===null,'같은 자리면 yaw 바꾸지 않음');
+ ok(P.lockLook({hx:0,hz:0,bx:.2,bz:-.1}).yaw===null&&P.lockLook({hx:0,hz:0,bx:.5,bz:0}).yaw!==null&&P.LOCK_NEAR===.35,'보스와 0.35칸 안에서 스치면 좌우 그대로(180° 홱 돌기 막음)');
+ ok(P.cardKey({code:'Numpad0',key:'Insert'})==='0'&&P.cardKey({code:'Numpad3',key:'PageDown'})==='3'&&P.cardKey({code:'Digit2',key:'2'})==='2'&&P.cardKey({code:'Escape',key:'Escape'})==='Escape'&&P.cardKey({code:'',key:'1'})==='1','고르기 창: NumLock 꺼진 숫자패드도 숫자');
+ ok(/r87-tm \.slots \[data-s="lock"\]\{display:none\}/.test(src)&&/!R\.paused&&!panelOpen\(\)&&!G\(\(\)=>loading,false\)\)camKeys\(dt\)/.test(src)&&/eye:\(H\.gy\|\|0\)\+2\.6/.test(src),'터치판엔 3 고정 칸 숨김 · 불러오는 중엔 시점 안 돎 · 보스 고정 눈높이 고정');
+ // 일시정지 메뉴·안내
+ ok(P.pauseKey('Digit1')==='resume'&&P.pauseKey('Enter')==='resume'&&P.pauseKey('Digit2')==='quarter'&&P.pauseKey('Digit3')==='exit'&&P.pauseKey('KeyA')===null,'일시정지: 1·Enter 계속 · 2 쿼터뷰 · 3 탑 나가기');
+ ok(P.EXIT_CONFIRM_S>1&&P.EXIT_CONFIRM_S<5&&/function exitArmed/.test(src)&&/armExit\(\)/.test(src)&&/function setPause\(v\)\{R\.paused=!!v;disarmExit\(\);/.test(src),'일시정지 3 은 두 번 눌러야 탑을 나감(보스 고정 3 과 헷갈림 방지)');
+ ok(/숫자키 시점: 5·6 좌우 · 7·8 위아래 · 9·0 거리 · 3 보스 고정/.test(P.KEY_HINT)&&P.KEY_HINT.split('<br>').every(l=>l.length<=43)&&/Esc 메뉴/.test(P.KEY_HINT)&&/방향키/.test(P.KEY_HINT)&&!/WASD/.test(P.KEY_HINT),'화면 안내에 숫자키 시점');
+ ok(/1 · 계속/.test(src)&&/2 · 쿼터뷰로 전환/.test(src)&&/3 · 탑에서 나가기/.test(src)&&/0 · 다음부터 묻지 않기/.test(src),'메뉴·고르기 창 단추에 숫자 표시');
+ ok(/k==='3'&&R\.cardJump/.test(src)&&/k==='0'/.test(src),'고르기 창: 3 시험 층·0 묻지 않기');
+ ok(/camKeys\(dt\)/.test(src)&&/R\.input\.cam\.clear\(\)/.test(src),'매 프레임 숫자키 시점 적용·멈춤/나감/창 바뀜에 손 뗌 처리');
+ ok(/camHeld:\[\.\.\.R\.input\.cam\]/.test(src)&&!/[,{]cam:\[\.\.\.R\.input\.cam\]/.test(src),'state().cam 은 카메라 위치 그대로(누른 숫자키는 camHeld — 다른 검사가 cam 위치를 씀)');
+ ok(P.LOCK_KEY==='storyworld.r1487.lockOn','보스 고정은 이 기기에 기억');}
 
 // R1494 페르소나·EGO 형상(사용자 12-18 "완전 3d에서 페르소나영웅으로 플레이했는데 라우렌이 나오는문제,모든영웅버그 조사개선"): 쿼터뷰 R1302 heroKey 와 같은 규칙
 {const egoOn={__STORYWORLD_EGO_SOVEREIGN_R1046__:{formActive:()=>true}},egoOff={__STORYWORLD_EGO_SOVEREIGN_R1046__:{formActive:()=>false}};
