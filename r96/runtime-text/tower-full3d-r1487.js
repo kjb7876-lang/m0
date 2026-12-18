@@ -64,7 +64,7 @@ function lockStep(look,tgt,dt){if(!tgt)return look;const k=1-Math.exp(-Math.max(
 // 일시정지 메뉴 숫자키
 const PAUSE_KEYS=fz({Digit1:'resume',Numpad1:'resume',Enter:'resume',NumpadEnter:'resume',Digit2:'quarter',Numpad2:'quarter',Digit3:'exit',Numpad3:'exit'});
 const pauseKey=code=>Object.prototype.hasOwnProperty.call(PAUSE_KEYS,code)?PAUSE_KEYS[code]:null;
-const KEY_HINT='방향키 이동 · A 공격 · S 블링크 · Q 고유기 · V 시점 · Esc 메뉴<br>숫자키 시점: 5·6 좌우 · 7·8 위아래 · 9·0 거리 · 3 보스 고정<br>마우스도 됨 · 완전 3D 시험판';
+const KEY_HINT='방향키 이동 · A 공격 · S 블링크 · Q 고유기 · V 시점<br>숫자키 시점: 5·6 좌우 · 7·8 위아래 · 9·0 거리 · 3 보스 고정<br>Esc 메뉴 · 마우스도 됨 · 완전 3D 시험판';
 const LOCK_KEY='storyworld.r1487.lockOn';
 const EXIT_CONFIRM_S=2.5;
 const canJump=(c,o,n)=>!!(c&&c.test&&o&&o.reason==='boss'&&n>0);

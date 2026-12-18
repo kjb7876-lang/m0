@@ -253,7 +253,7 @@ ok(/bossStart\(/.test(src.replace(/function bossStart[\s\S]*?\n/,''))&&/applyRim
  // 일시정지 메뉴·안내
  ok(P.pauseKey('Digit1')==='resume'&&P.pauseKey('Enter')==='resume'&&P.pauseKey('Digit2')==='quarter'&&P.pauseKey('Digit3')==='exit'&&P.pauseKey('KeyA')===null,'일시정지: 1·Enter 계속 · 2 쿼터뷰 · 3 탑 나가기');
  ok(P.EXIT_CONFIRM_S>1&&P.EXIT_CONFIRM_S<5&&/function exitArmed/.test(src)&&/armExit\(\)/.test(src)&&/function setPause\(v\)\{R\.paused=!!v;disarmExit\(\);/.test(src),'일시정지 3 은 두 번 눌러야 탑을 나감(보스 고정 3 과 헷갈림 방지)');
- ok(/숫자키 시점: 5·6 좌우 · 7·8 위아래 · 9·0 거리 · 3 보스 고정/.test(P.KEY_HINT)&&P.KEY_HINT.split('<br>').every(l=>l.length<=48)&&/방향키/.test(P.KEY_HINT)&&!/WASD/.test(P.KEY_HINT),'화면 안내에 숫자키 시점');
+ ok(/숫자키 시점: 5·6 좌우 · 7·8 위아래 · 9·0 거리 · 3 보스 고정/.test(P.KEY_HINT)&&P.KEY_HINT.split('<br>').every(l=>l.length<=43)&&/Esc 메뉴/.test(P.KEY_HINT)&&/방향키/.test(P.KEY_HINT)&&!/WASD/.test(P.KEY_HINT),'화면 안내에 숫자키 시점');
  ok(/1 · 계속/.test(src)&&/2 · 쿼터뷰로 전환/.test(src)&&/3 · 탑에서 나가기/.test(src)&&/0 · 다음부터 묻지 않기/.test(src),'메뉴·고르기 창 단추에 숫자 표시');
  ok(/k==='3'&&R\.cardJump/.test(src)&&/k==='0'/.test(src),'고르기 창: 3 시험 층·0 묻지 않기');
  ok(/camKeys\(dt\)/.test(src)&&/R\.input\.cam\.clear\(\)/.test(src),'매 프레임 숫자키 시점 적용·멈춤/나감/창 바뀜에 손 뗌 처리');
