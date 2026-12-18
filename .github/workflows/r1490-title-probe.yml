@@ -23,5 +23,5 @@ jobs:
           timeout 420 npx playwright install --with-deps chromium webkit || npx playwright install chromium webkit
       - name: Probe live Pages title screen
         run: |
-          curl -s https://kjb7876-lang.github.io/m0/build-result.json | head -c 400 || true; echo
+          for f in survival-r600.js cinema-run-r461.js; do echo "$f titleHeals=$(curl -s "https://kjb7876-lang.github.io/m0/$f?x=$(date +%s)" | grep -c titleHeals)"; done
           SW_URL="https://kjb7876-lang.github.io/m0/?r1491live=$(date +%s)" OUT="$PWD/r1491-out" timeout 1500 node r96/qa/r1491/title-selfheal-probe.mjs
