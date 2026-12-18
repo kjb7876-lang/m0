@@ -15,11 +15,13 @@ concurrency:
 jobs:
   measure:
     runs-on: ubuntu-22.04
-    timeout-minutes: 60
+    timeout-minutes: 100
     strategy:
       fail-fast: false
       matrix:
         hero: ['hwando:ego', 'hwando', 'slayer', 'seoha', 'neon', 'lauren', 'lauren:persona', 'michaela', 'hunter', 'gunner']
+        zone: ['dist00', 'ep1a08']
+        fix: ['off', 'on']
     steps:
       - uses: actions/checkout@v6
         with:
@@ -46,16 +48,29 @@ jobs:
         env:
           SW_URL: http://127.0.0.1:4396/site/
           HEROES: ${{ matrix.hero }}
-          ZONES: dist00,ep1a08
+          ZONES: ${{ matrix.zone }}
           CROWD: '1'
-          FIXES: off,on
+          FIXES: ${{ matrix.fix }}
           SECS: '24'
-          WALL: '300'
+          WALL: '1000'
+          MINS: '20'
+          MAXX: '12'
         run: |
+          set -o pipefail
           mkdir -p r96/qa/r1491/evidence
           python -m http.server 4396 --bind 127.0.0.1 --directory r96/hospital-three-pc > /tmp/r1491-http.log 2>&1 &
           sleep 2
-          OUT=r96/qa/r1491/evidence/guide-face.json node r96/qa/r1491/guide-face.mjs 2>&1 | tee r96/qa/r1491/evidence/guide-face.txt
+          rc=0
+          for a in 1 2 3; do
+            echo "attempt $a"
+            set +e
+            OUT=r96/qa/r1491/evidence/guide-face.json node r96/qa/r1491/guide-face.mjs 2>&1 | tee -a r96/qa/r1491/evidence/guide-face.txt
+            rc=$?
+            set -e
+            # 3 = only too few samples (headless runner slowed down): retry in a fresh browser; any other failure stops at once
+            if [ "$rc" != 3 ]; then break; fi
+          done
+          exit $rc
       - name: Keep evidence
         if: always()
         uses: actions/upload-artifact@v4
