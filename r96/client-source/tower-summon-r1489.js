@@ -15,10 +15,12 @@
 //    적 틀(tickEnemies) 동안만 R61 표시를 잠시 내려 두었다가 되돌린다(죽는 처리는 R61 길 그대로 — 보상 없음).
 //    ② 소환 몸 id 를 층마다 1부터 다시 세지 않고 페이지 전체에서 늘 올라가게(같은 지역 층이 이어질 때 3D 그리는 쪽 기억과 엇갈리지 않게).
 //    ③ 그리는 쪽이 지역·보스 여부로 거르는 모델(R1312 뿌리·R1315 기사/탐식·R1329·R1338 발록·사몽 전용·마지막 결전 2D 방)은 그 탑 방에서 3D 로 그려질 때만 후보.
+//  판 5(#1439 병합 뒤 자동 리뷰, 12-18): R61 은 적 틀 '안'에서 소환 동작의 onRelease 를 부르므로, 중간보스 층에서 그 틀에 새로 나온 소환도
+//    처음부터 R61 표시를 내려 둔 채 태어나게 한다(틀이 끝나면 되돌림). 기존 소환 보호·보상 없음은 그대로.
 //  미검증: 실제 화면(GPU)·실기기 손맛. CPU 검사 r96/qa/r1489.
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_TOWER_SUMMON_R1489__)return;
-const REV='R1489-tower-summon-4',KEY='storyworld.r1489.summon';
+const REV='R1489-tower-summon-5',KEY='storyworld.r1489.summon';
 const C=Object.freeze({AT:Object.freeze([.75,.5,.25]),FIRST:24,EVERY:26,HP:.18,DMG:.38,WAVE:1,WAVE_C:2,MAX:2,MAX_C:3,KINDS:3,RING:2.4,EDGE:1.2,GRACE:.9,AGGRO:80,CAST:.85,CAST_WAIT:1.5});
 const APIS=Object.freeze({r1312:'__STORYWORLD_MOB3D_R1312__',r1315:'__STORYWORLD_MOB3D_R1315__',r1316:'__STORYWORLD_MOB3D_R1316__',r1317:'__STORYWORLD_MOB3D_R1317__',r1322:'__STORYWORLD_MOB3D_R1322__',r1322c:'__STORYWORLD_BOSS3D_R1322C__',r1329:'__STORYWORLD_MOB3D_R1329__',r1330:'__STORYWORLD_MOB3D_R1330__',r1338:'__STORYWORLD_BALROG3D_R1338__',r1343:'__STORYWORLD_MOB3D_R1343__',r1382:'__STORYWORLD_MOB3D_R1382__',r1410:'__STORYWORLD_MOB3D_R1410__'});
 /* 판 4 ③: 그리는 쪽이 지역·보스 여부로 걸러 내는 것(각 파일에서 그대로 옮김, CPU 검사가 원본과 맞는지 다시 읽어 본다) */
@@ -94,7 +96,7 @@ function spawn(r,st,boss,n){const t=r.exploration.towerR1431,A=t.arena,def0=G(()
   try{e=actor3(p.src.profile,'r1489:'+r.id+':'+NONCE+':'+(++uid),at.x,at.y,false,'STORY',def,true);}catch(err){fail(err);}if(!e)continue;
   if(!e.nativeId&&p.src.nativeId)e.nativeId=p.src.nativeId;e.name=exactName(p.src.name||p.name||e.name);
   e.r61PreserveHealth=true;e.r61PreserveDamage=true;e.spawnState='active';e.homeX=at.x;e.homeY=at.y;e.explorationLeash=null;e.graceUntil=gameTime()+C.GRACE;e.cd=Math.max(.8,e.cd||1);
-  e.maxHp=e.hp=s.hp;e.damage=s.dmg;e.towerAddR1489=true;e.summonKeyR1489=p.key;/* #1420 리뷰(G1-b): R990 안개처럼 R61 하수인 표시 — 주인과 함께 거둬지고 보상·진행 집계 없음 */e.r61Summoned={version:1,owner:boss.id,kind:'towerR1489'};e.r61SummonedR1489=e.r61Summoned;e.summonCycleR1489=cyc;if(e.combatProfile)e.combatProfile={...e.combatProfile,aggro:C.AGGRO};
+  e.maxHp=e.hp=s.hp;e.damage=s.dmg;e.towerAddR1489=true;e.summonKeyR1489=p.key;/* #1420 리뷰(G1-b): R990 안개처럼 R61 하수인 표시 — 주인과 함께 거둬지고 보상·진행 집계 없음 */e.r61SummonedR1489={version:1,owner:boss.id,kind:'towerR1489'};/* 판 5: 중간보스 층 적 틀 안에서 태어나면 표시는 틀이 끝날 때 붙인다 */e.r61Summoned=guarding===r?null:e.r61SummonedR1489;e.summonCycleR1489=cyc;if(e.combatProfile)e.combatProfile={...e.combatProfile,aggro:C.AGGRO};
   /* R61 기본 소환은 중간보스도 부른다 → 불려 나온 몹이 또 부르지 않게 그 몫을 미리 다 쓴 것으로 둔다 */try{const q=r.r61Summons??={version:1,owners:{}};q.owners[e.id]={used:1e6,waves:0,nextAt:1e12};}catch(err){fail(err);}
   r.enemies.push(e);st.adds.push(e);made++;try{if(typeof fx==='function')fx('burst',at.x,at.y,{life:.55,size:1.8});}catch(_){}}
  if(made){stats.spawned+=made;try{const nm=[...new Set(st.adds.slice(-made).map(e=>e.name))].join(' · ');if(typeof toast==='function')toast(exactName(boss.name)+' · 소환: '+nm,1.8);}catch(_){}}
@@ -117,7 +119,7 @@ function callWave(r,st,boss){const w=st.pending;if(!w)return;const go=()=>{if(st
  const F=G(()=>window.__STORYWORLD_FIELDS_R61__,null);let a=null;if(F&&typeof F.beginMotion==='function'&&!w.cast){try{a=F.beginMotion(boss,'summon',{windup:C.CAST,recovery:.45,cooldown:2.4,onRelease:go});}catch(e){fail(e);}}
  if(a){w.cast=true;w.until=gameTime()+C.CAST+1.2;stats.casts=(stats.casts||0)+1;return;}/* 동작이 끝났는데 내보내지 않았으면(끊김) 아래에서 바로 */
  if(gameTime()>=w.until)go();}
-let wrapped=false;
+let wrapped=false,guarding=null;
 /* 판 4 ①: R61 은 적 틀 끝에 '!room.engaged' 인 방의 하수인을 지운다. 중간보스 층은 R1431 이 engaged 를 켜지 않으므로,
    그 층에서만 적 틀 동안 우리 소환의 R61 표시를 잠시 내려 두고 끝나면 되돌린다. 그 사이 죽으면 killEnemy 앞에서 되돌려 R61 길(보상 없음)로. */
 function hideAdds(){const r=inTower();if(!r||r.engaged===true)return null;const out=[];
@@ -126,7 +128,7 @@ function hideAdds(){const r=inTower();if(!r||r.engaged===true)return null;const 
 function restoreAdds(hid){const back=e=>{if(e&&e.towerAddR1489&&!e.r61Summoned&&e.r61SummonedR1489)e.r61Summoned=e.r61SummonedR1489;};
  for(const e of hid||[])back(e);for(const e of G(()=>room.enemies,null)||[])back(e);}
 function install(){if(wrapped)return true;if(typeof tick!=='function')return false;const base=tick;tick=function(dt){const out=base.apply(this,arguments);try{step();}catch(e){fail(e);}return out;};
- if(typeof tickEnemies==='function'){const tb=tickEnemies;tickEnemies=function(){let hid=null;try{hid=hideAdds();}catch(e){fail(e);}try{return tb.apply(this,arguments);}finally{try{restoreAdds(hid);}catch(e){fail(e);}}};stats.guard=1;}
+ if(typeof tickEnemies==='function'){const tb=tickEnemies;tickEnemies=function(){let hid=null;try{hid=hideAdds();}catch(e){fail(e);}const prev=guarding;guarding=hid?inTower():null;try{return tb.apply(this,arguments);}finally{guarding=prev;try{restoreAdds(hid);}catch(e){fail(e);}}};stats.guard=1;}
  if(typeof killEnemy==='function'){const kb=killEnemy;killEnemy=function(e){try{if(e&&e.towerAddR1489&&!e.r61Summoned&&e.r61SummonedR1489)e.r61Summoned=e.r61SummonedR1489;}catch(_){}return kb.apply(this,arguments);};}
  wrapped=true;return true;}
 if(!install()){let n=0;const h=setInterval(()=>{if(install()||++n>240)clearInterval(h);},500);}
