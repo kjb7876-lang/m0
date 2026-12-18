@@ -52,6 +52,7 @@ jobs:
           SECS: '24'
           WALL: '300'
         run: |
+          set -o pipefail
           mkdir -p r96/qa/r1491/evidence
           python -m http.server 4396 --bind 127.0.0.1 --directory r96/hospital-three-pc > /tmp/r1491-http.log 2>&1 &
           sleep 2
