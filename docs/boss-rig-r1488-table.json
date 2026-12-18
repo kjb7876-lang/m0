@@ -3763,7 +3763,7 @@
    "sha256": "8bec0a93057ac9d7205e55650ac1d558d6c11003f2c47bb5bd9e153f11114146",
    "bytes": 2278832,
    "joints": 21,
-   "archetype": "Floating+Tail+Cloth+Orbit",
+   "archetype": "Floating+Tail+Cloth",
    "humanoid": {
     "Spine": "Spine",
     "Spine1": "Chest",
@@ -3801,7 +3801,7 @@
     },
     {
      "bone": "Fringe_R",
-     "role": "orbit",
+     "role": "cloth",
      "standard": "X_Fringe_R0"
     },
     {
@@ -3816,7 +3816,7 @@
     },
     {
      "bone": "Fringe_L",
-     "role": "orbit",
+     "role": "cloth",
      "standard": "X_Fringe_L0"
     },
     {
@@ -3969,7 +3969,7 @@
     },
     {
      "bone": "Fringe_R",
-     "role": "orbit",
+     "role": "cloth",
      "standard": "X_Fringe_R0"
     },
     {
@@ -3984,7 +3984,7 @@
     },
     {
      "bone": "Fringe_L",
-     "role": "orbit",
+     "role": "cloth",
      "standard": "X_Fringe_L0"
     },
     {
