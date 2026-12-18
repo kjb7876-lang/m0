@@ -34,6 +34,8 @@ const mk=p=>{const st=()=>p.evaluate(A+'.state()');const qa=(fn,...a)=>p.evaluat
   ok('② 3 → 보스 고정 켬, 시점이 보스 쪽으로',s.lockOn&&d<.12,{lock:s.lockOn,yaw:s.look.yaw,want});
   const on=await p.evaluate(()=>document.querySelector('#r1487Hud .slots [data-s="lock"]').classList.contains('on'));ok('② 보스 고정 칸이 켜짐 표시',on);
   try{await p.screenshot({path:OUT+'lock-on.png'});}catch(_){}
+  await qa('heroAt',1.2,-1.6);await waitT(1.2);/* 근접 영웅도 닿게 보스 옆 비스듬히 — 고정 시점이 다시 보스로 돌아야 맞음 */
+  {const s3=await st();const w3=Math.atan2(-(s3.boss.x-s3.hero.x),-(s3.boss.z-s3.hero.z));ok('② 비스듬히 옮겨도 고정 시점이 보스로',Math.abs(Math.atan2(Math.sin(s3.look.yaw-w3),Math.cos(s3.look.yaw-w3)))<.15,{yaw:s3.look.yaw,w3});}
   await p.keyboard.down('a');await waitT(1.2);await p.keyboard.up('a');const h1=(await st()).boss.hp;ok('② 보스 고정 + A(키보드만) → 보스 체력 감소',h1<h0-.005,{h0,h1});
   await qa('heroAt',4,2);await waitT(1.5);const s2=await st();const w2=Math.atan2(-(s2.boss.x-s2.hero.x),-(s2.boss.z-s2.hero.z));ok('② 영웅이 옮겨도 계속 보스를 봄',Math.abs(Math.atan2(Math.sin(s2.look.yaw-w2),Math.cos(s2.look.yaw-w2)))<.15,{yaw:s2.look.yaw,w2});
   await hold('5',.2);ok('② 5 로 돌리면 고정이 꺼짐',!(await st()).lockOn);
@@ -43,7 +45,7 @@ const mk=p=>{const st=()=>p.evaluate(A+'.state()');const qa=(fn,...a)=>p.evaluat
  // ③ 메뉴
  {await p.keyboard.press('Escape');await waitT(.1);ok('③ Esc → 일시정지',(await st()).paused);
   const lbl=await p.evaluate(()=>[...document.querySelectorAll('#r1487Hud .r87-pause button')].map(b=>b.textContent));ok('③ 메뉴 단추에 1·2·3',lbl.join('|')==='1 · 계속|2 · 쿼터뷰로 전환|3 · 탑에서 나가기',lbl);
-  const t0=(await st()).t;await p.keyboard.press('5');await p.keyboard.press('a');await p.waitForTimeout(400);const s=await st();ok('③ 멈춘 동안 다른 숫자키는 아무 일 없음',s.paused&&s.t===t0&&!s.cam.length,s);
+  const t0=(await st()).t;await p.keyboard.press('5');await p.keyboard.press('a');await p.waitForTimeout(400);const s=await st();ok('③ 멈춘 동안 다른 숫자키는 아무 일 없음',s.paused&&s.t===t0&&!s.camHeld.length,s);
   await p.keyboard.press('1');await waitT(.1);ok('③ 1 → 계속',!(await st()).paused);
   await p.keyboard.press('Escape');await p.keyboard.press('2');await p.waitForFunction(()=>!window.__STORYWORLD_TOWER_FULL3D_R1487__.state().active,null,{timeout:20000}).catch(()=>{});ok('③ Esc·2 → 쿼터뷰',!(await st()).active);
   await p.waitForTimeout(800);await p.keyboard.press('v');await p.waitForFunction(()=>{const s=window.__STORYWORLD_TOWER_FULL3D_R1487__.state();return s.active&&s.phase==='fight';},null,{timeout:90000}).catch(()=>{});
