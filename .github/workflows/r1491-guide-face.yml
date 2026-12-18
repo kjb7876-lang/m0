@@ -21,6 +21,7 @@ jobs:
       matrix:
         hero: ['hwando:ego', 'hwando', 'slayer', 'seoha', 'neon', 'lauren', 'lauren:persona', 'michaela', 'hunter', 'gunner']
         zone: ['dist00', 'ep1a08']
+        fix: ['off', 'on']
     steps:
       - uses: actions/checkout@v6
         with:
@@ -49,7 +50,7 @@ jobs:
           HEROES: ${{ matrix.hero }}
           ZONES: ${{ matrix.zone }}
           CROWD: '1'
-          FIXES: off,on
+          FIXES: ${{ matrix.fix }}
           SECS: '24'
           WALL: '900'
           MINS: '20'
