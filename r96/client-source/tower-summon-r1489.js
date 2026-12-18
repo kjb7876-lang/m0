@@ -11,12 +11,24 @@
 //  · 3D 모델은 층이 시작되면 미리 읽는다(오버레이 warm). 다른 지역 몹은 2D 그림도 미리 건다. 새 그림·새 리깅은 만들지 않는다.
 //  · 고정값(크리스털 값·각성 조건·결전 FINAL)은 건드리지 않는다.
 //  끄기: localStorage storyworld.r1489.summon = '0'.
+//  판 4(#1420 병합 뒤 자동 리뷰 3건, 12-18): ① 중간보스 층(R1431 이 room.engaged 를 끄는 층)에서도 소환이 R61 정리에 바로 지워지지 않게,
+//    적 틀(tickEnemies) 동안만 R61 표시를 잠시 내려 두었다가 되돌린다(죽는 처리는 R61 길 그대로 — 보상 없음).
+//    ② 소환 몸 id 를 층마다 1부터 다시 세지 않고 페이지 전체에서 늘 올라가게(같은 지역 층이 이어질 때 3D 그리는 쪽 기억과 엇갈리지 않게).
+//    ③ 그리는 쪽이 지역·보스 여부로 거르는 모델(R1312 뿌리·R1315 기사/탐식·R1329·R1338 발록·사몽 전용·마지막 결전 2D 방)은 그 탑 방에서 3D 로 그려질 때만 후보.
 //  미검증: 실제 화면(GPU)·실기기 손맛. CPU 검사 r96/qa/r1489.
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_TOWER_SUMMON_R1489__)return;
-const REV='R1489-tower-summon-3',KEY='storyworld.r1489.summon';
+const REV='R1489-tower-summon-4',KEY='storyworld.r1489.summon';
 const C=Object.freeze({AT:Object.freeze([.75,.5,.25]),FIRST:24,EVERY:26,HP:.18,DMG:.38,WAVE:1,WAVE_C:2,MAX:2,MAX_C:3,KINDS:3,RING:2.4,EDGE:1.2,GRACE:.9,AGGRO:80,CAST:.85,CAST_WAIT:1.5});
 const APIS=Object.freeze({r1312:'__STORYWORLD_MOB3D_R1312__',r1315:'__STORYWORLD_MOB3D_R1315__',r1316:'__STORYWORLD_MOB3D_R1316__',r1317:'__STORYWORLD_MOB3D_R1317__',r1322:'__STORYWORLD_MOB3D_R1322__',r1322c:'__STORYWORLD_BOSS3D_R1322C__',r1329:'__STORYWORLD_MOB3D_R1329__',r1330:'__STORYWORLD_MOB3D_R1330__',r1338:'__STORYWORLD_BALROG3D_R1338__',r1343:'__STORYWORLD_MOB3D_R1343__',r1382:'__STORYWORLD_MOB3D_R1382__',r1410:'__STORYWORLD_MOB3D_R1410__'});
+/* 판 4 ③: 그리는 쪽이 지역·보스 여부로 걸러 내는 것(각 파일에서 그대로 옮김, CPU 검사가 원본과 맞는지 다시 읽어 본다) */
+const ZONE_ONLY=Object.freeze({r1312:Object.freeze(['dist00']),r1329:Object.freeze(['dist01','dist02','dist03','dist06','ep1a10']),r1338:Object.freeze(['dist06'])});
+const KIND_ZONE=Object.freeze({'r1315:knight':'ep1b08'});/* R1315 는 종류마다 제 지역에서만, 보스 종류는 보스 몸에만 */
+const NEVER=new Set(['r1315:glutton','r1410:enemyCommandEntity','r1410:enemyCommandCraft']);/* 보스 몸 전용 · 사몽 방 전용 */
+const NO3D_TAGS=new Set(['r1410','r1322','r1322c','r1330','r1343','r1382']),NO3D=new Set(['last302','last303']);
+function fits(key,roomId){const k=String(key||''),tag=k.split(':')[0],z=String(roomId||'');if(!tag||NEVER.has(k))return false;
+ if(Object.prototype.hasOwnProperty.call(KIND_ZONE,k))return KIND_ZONE[k]===z;if(tag==='r1315')return false;
+ if(ZONE_ONLY[tag])return ZONE_ONLY[tag].includes(z);if(NO3D_TAGS.has(tag)&&NO3D.has(z))return false;return true;}
 const NAME_EXTRA=Object.freeze({'r1315:glutton':'최고급 호텔의 총주방장 · 탐식의 귀 베엘제붑'});
 const stats={floors:0,pools:0,empty:0,waves:0,spawned:0,cleared:0,warmed:0,errors:0};
 let lastError=null;
@@ -34,7 +46,7 @@ function nameKeys(names,table){const m=new Map();for(const key of Object.keys(na
 function keyOf(map,name){return map.get(exactName(name))||map.get(baseName(name))||null;}
 // 소환 후보: boss={zone,name,key}, zoneMobs=[{name,boss,mid,src}](보스 지역의 원래 몹), roster=[{zone,name,key,mid}](탑 명단, 차례대로)
 function poolOf(boss,zoneMobs,roster,map,max){max=max||C.KINDS;const out=[],seen=new Set([boss&&boss.key].filter(Boolean)),bossName=exactName(boss&&boss.name);
- const add=(key,name,zone,src,from)=>{if(out.length>=max||!key||seen.has(key)||exactName(name)===bossName)return;seen.add(key);out.push({key,name:exactName(name),zone,src:src||null,from});};
+ const add=(key,name,zone,src,from)=>{if(out.length>=max||!key||seen.has(key)||exactName(name)===bossName||!fits(key,boss&&boss.zone))return;seen.add(key);out.push({key,name:exactName(name),zone,src:src||null,from});};
  const rank=m=>m.mid?0:m.boss?2:1;
  for(const m of (zoneMobs||[]).filter(m=>m&&m.name).slice().sort((a,b)=>rank(a)-rank(b)))add(keyOf(map,m.name),m.name,boss.zone,m.src,'zone');
  const R=(roster||[]).filter(r=>r&&r.key),bi=Math.max(0,R.findIndex(r=>r.key===boss.key&&r.zone===boss.zone));
@@ -57,6 +69,8 @@ const towerApi=()=>G(()=>window.__STORYWORLD_TOWER_R1431__,null);
 const inTower=()=>{const r=G(()=>room,null);return r&&r.towerR1431===true&&r.towerInfoR1431&&r.exploration&&r.exploration.towerR1431?r:null;};
 const gameTime=()=>{const t=G(()=>time,NaN);return fin(t)?t:G(()=>performance.now()/1000,0);};
 const per=new WeakMap(),nativeCache=new Map();
+/* 판 4 ②: 소환 몸 id — 페이지 전체에서 늘 올라가는 수 + 읽은 때 표시(저장에서 되살린 것과도 겹치지 않게) */
+let uid=0;const NONCE=Math.floor((+G(()=>Date.now(),0)||0)/1000).toString(36);
 function names3d(){const out=Object.assign({},NAME_EXTRA);for(const tag of Object.keys(APIS)){const nm=G(()=>window[APIS[tag]].names,null);if(nm)for(const kid of Object.keys(nm))out[tag+':'+kid]=String(nm[kid]);}return out;}
 function table3d(){const M=G(()=>window.__STORYWORLD_MOB3D_MASTER_R1396__,null);return Object.assign({},G(()=>M.table(),null)||{},G(()=>M.towerTable(),null)||{});}
 function nativeMobs(zone){if(nativeCache.has(zone))return nativeCache.get(zone);let list=[];const mk=G(()=>makeRoom,null);
@@ -77,16 +91,16 @@ function bossOf(r){const list=r.enemies||[];for(const e of list)if(e&&e.towerR14
 function spawn(r,st,boss,n){const t=r.exploration.towerR1431,A=t.arena,def0=G(()=>regionById[r.id],null),cyc=st.cycle;let made=0;
  const s=addStats(boss),phase=G(()=>Math.atan2(player.y-boss.y,player.x-boss.x),0)+Math.PI/2;
  for(let i=0;i<n;i++){const p=st.pool[(st.waves+i)%st.pool.length];if(!p)break;const def=G(()=>regionById[p.zone],null)||def0;if(!def)continue;const at=ringAt(boss.x,boss.y,i,n,A,phase);let e=null;
-  try{e=actor3(p.src.profile,'r1489:'+r.id+':'+(++st.serial),at.x,at.y,false,'STORY',def,true);}catch(err){fail(err);}if(!e)continue;
+  try{e=actor3(p.src.profile,'r1489:'+r.id+':'+NONCE+':'+(++uid),at.x,at.y,false,'STORY',def,true);}catch(err){fail(err);}if(!e)continue;
   if(!e.nativeId&&p.src.nativeId)e.nativeId=p.src.nativeId;e.name=exactName(p.src.name||p.name||e.name);
   e.r61PreserveHealth=true;e.r61PreserveDamage=true;e.spawnState='active';e.homeX=at.x;e.homeY=at.y;e.explorationLeash=null;e.graceUntil=gameTime()+C.GRACE;e.cd=Math.max(.8,e.cd||1);
-  e.maxHp=e.hp=s.hp;e.damage=s.dmg;e.towerAddR1489=true;e.summonKeyR1489=p.key;/* #1420 리뷰(G1-b): R990 안개처럼 R61 하수인 표시 — 주인과 함께 거둬지고 보상·진행 집계 없음 */e.r61Summoned={version:1,owner:boss.id,kind:'towerR1489'};e.summonCycleR1489=cyc;if(e.combatProfile)e.combatProfile={...e.combatProfile,aggro:C.AGGRO};
+  e.maxHp=e.hp=s.hp;e.damage=s.dmg;e.towerAddR1489=true;e.summonKeyR1489=p.key;/* #1420 리뷰(G1-b): R990 안개처럼 R61 하수인 표시 — 주인과 함께 거둬지고 보상·진행 집계 없음 */e.r61Summoned={version:1,owner:boss.id,kind:'towerR1489'};e.r61SummonedR1489=e.r61Summoned;e.summonCycleR1489=cyc;if(e.combatProfile)e.combatProfile={...e.combatProfile,aggro:C.AGGRO};
   /* R61 기본 소환은 중간보스도 부른다 → 불려 나온 몹이 또 부르지 않게 그 몫을 미리 다 쓴 것으로 둔다 */try{const q=r.r61Summons??={version:1,owners:{}};q.owners[e.id]={used:1e6,waves:0,nextAt:1e12};}catch(err){fail(err);}
   r.enemies.push(e);st.adds.push(e);made++;try{if(typeof fx==='function')fx('burst',at.x,at.y,{life:.55,size:1.8});}catch(_){}}
  if(made){stats.spawned+=made;try{const nm=[...new Set(st.adds.slice(-made).map(e=>e.name))].join(' · ');if(typeof toast==='function')toast(exactName(boss.name)+' · 소환: '+nm,1.8);}catch(_){}}
  return made;}
-function clearAdds(r,st){if(!st.adds.length)return 0;const gone=new Set(st.adds);for(const e of gone){e.hp=0;e.deadRecorded=true;e.spawnState='dead';e.attack=null;e.rangedWindup=0;try{if(target===e.id)target=null;}catch(_){}}
- if(Array.isArray(r.enemies))r.enemies=r.enemies.filter(e=>!gone.has(e));const n=st.adds.length;st.adds.length=0;stats.cleared+=n;return n;}
+function clearAdds(r,st){const gone=new Set(st.adds);for(const e of r.enemies||[])if(e&&e.towerAddR1489)gone.add(e);/* 함께하기 복제본까지 */if(!gone.size)return 0;for(const e of gone){e.hp=0;e.deadRecorded=true;e.spawnState='dead';e.attack=null;e.rangedWindup=0;try{if(target===e.id)target=null;}catch(_){}}
+ if(Array.isArray(r.enemies))r.enemies=r.enemies.filter(e=>!gone.has(e));const n=gone.size;st.adds.length=0;stats.cleared+=n;return n;}
 function step(){const r=inTower();if(!r)return;if(!on()){/* #1420 리뷰(G1-a): 싸움 중 꺼도 이미 나온 소환은 보스와 함께 치운다. 아직 안 나온 예약은 바로 취소(닷츠 38) */const s0=per.get(r);if(s0)s0.pending=null;if(s0&&s0.adds.length){const b=bossOf(r);if(!b||b.deadRecorded||!(b.hp>0)){s0.pending=null;clearAdds(r,s0);}}return;}if(G(()=>loading,false))return;let st=per.get(r);
  if(!st){st={pool:null,pending:null,done:0,waves:0,adds:[],serial:0,start:NaN,over:false,prepAt:gameTime(),cycle:Math.max(0,Math.floor(+G(()=>towerApi().state().cycle,0))||0)};per.set(r,st);stats.floors++;}
  if(st.over)return;const boss=bossOf(r);
@@ -104,9 +118,19 @@ function callWave(r,st,boss){const w=st.pending;if(!w)return;const go=()=>{if(st
  if(a){w.cast=true;w.until=gameTime()+C.CAST+1.2;stats.casts=(stats.casts||0)+1;return;}/* 동작이 끝났는데 내보내지 않았으면(끊김) 아래에서 바로 */
  if(gameTime()>=w.until)go();}
 let wrapped=false;
-function install(){if(wrapped)return true;if(typeof tick!=='function')return false;const base=tick;tick=function(dt){const out=base.apply(this,arguments);try{step();}catch(e){fail(e);}return out;};wrapped=true;return true;}
+/* 판 4 ①: R61 은 적 틀 끝에 '!room.engaged' 인 방의 하수인을 지운다. 중간보스 층은 R1431 이 engaged 를 켜지 않으므로,
+   그 층에서만 적 틀 동안 우리 소환의 R61 표시를 잠시 내려 두고 끝나면 되돌린다. 그 사이 죽으면 killEnemy 앞에서 되돌려 R61 길(보상 없음)로. */
+function hideAdds(){const r=inTower();if(!r||r.engaged===true)return null;const out=[];
+ for(const e of r.enemies||[])if(e&&e.towerAddR1489&&e.r61Summoned&&e.hp>0&&!e.deadRecorded){out.push(e);e.r61Summoned=null;}
+ if(out.length)stats.shielded=(stats.shielded||0)+1;return out;}
+function restoreAdds(hid){const back=e=>{if(e&&e.towerAddR1489&&!e.r61Summoned&&e.r61SummonedR1489)e.r61Summoned=e.r61SummonedR1489;};
+ for(const e of hid||[])back(e);for(const e of G(()=>room.enemies,null)||[])back(e);}
+function install(){if(wrapped)return true;if(typeof tick!=='function')return false;const base=tick;tick=function(dt){const out=base.apply(this,arguments);try{step();}catch(e){fail(e);}return out;};
+ if(typeof tickEnemies==='function'){const tb=tickEnemies;tickEnemies=function(){let hid=null;try{hid=hideAdds();}catch(e){fail(e);}try{return tb.apply(this,arguments);}finally{try{restoreAdds(hid);}catch(e){fail(e);}}};stats.guard=1;}
+ if(typeof killEnemy==='function'){const kb=killEnemy;killEnemy=function(e){try{if(e&&e.towerAddR1489&&!e.r61Summoned&&e.r61SummonedR1489)e.r61Summoned=e.r61SummonedR1489;}catch(_){}return kb.apply(this,arguments);};}
+ wrapped=true;return true;}
 if(!install()){let n=0;const h=setInterval(()=>{if(install()||++n>240)clearInterval(h);},500);}
 function inspect(){const r=inTower(),st=r&&per.get(r);return {revision:REV,on:on(),installed:wrapped,stats:{...stats},lastError,floor:st?{pool:(st.pool||[]).map(p=>({key:p.key,name:p.name,zone:p.zone,from:p.from})),done:st.done,waves:st.waves,alive:st.adds.length,over:st.over}:null};}
 window.__STORYWORLD_TOWER_SUMMON_R1489__=Object.freeze({revision:REV,C,inspect,set:v=>{try{localStorage.setItem(KEY,v?'1':'0');}catch(_){}return on();},
- pure:Object.freeze({exactName,baseName,chapterOf,nameKeys,keyOf,poolOf,wavePlan,addStats,ringAt})});
+ pure:Object.freeze({exactName,baseName,chapterOf,nameKeys,keyOf,poolOf,wavePlan,addStats,ringAt,fits}),gates:Object.freeze({ZONE_ONLY,KIND_ZONE,NEVER:[...NEVER],NO3D_TAGS:[...NO3D_TAGS],NO3D:[...NO3D]})});
 })();
