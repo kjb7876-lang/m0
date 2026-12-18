@@ -39,7 +39,7 @@ await p.waitForFunction(()=>{const s=window.__STORYWORLD_TOWER_FULL3D_R1487__.st
 await qa('freezeBoss',true);await qa('bossAt',0,-1);await qa('heroAt',0,1.2);await qa('look',0,-.25);await waitT(1.1);
 {const h0=(await st()).boss.hp;await p.keyboard.down('a');await waitT(1);await p.keyboard.up('a');const h1=(await st()).boss.hp;ok('④ A(누르기) → 기본 공격으로 보스 체력 감소',h1<h0-.005,{h0,h1});}
 {await qa('heroAt',-4,4);await waitT(.3);const a=(await st()).hero;await p.keyboard.down('ArrowLeft');await waitT(.4);await p.keyboard.up('ArrowLeft');const b2=(await st()).hero;ok('④ ← → 왼쪽(-X)',b2.x<a.x-.5,{a,b2});}
-{await waitT(.6);const a=(await st()).hero;await p.keyboard.press('Space');await p.keyboard.down('w');await p.keyboard.down('d');await waitT(.5);await p.keyboard.up('w');await p.keyboard.up('d');const b2=(await st()).hero;ok('④ Space·W·D 는 완전 3D 에서 움직이지 않음(쿼터뷰에선 다른 뜻)',Math.hypot(b2.x-a.x,b2.z-a.z)<.05,{a,b2});}
+{await waitT(.6);const a=(await st()).hero;await p.keyboard.press('Space');await waitT(.3);const b2=(await st()).hero;ok('④ Space 는 완전 3D 에서 움직이지 않음(R1496: W·D 는 이제 쿼터뷰와 같이 기술·공명 — 사용자 지시로 바뀐 동작)',Math.hypot(b2.x-a.x,b2.z-a.z)<.05,{a,b2});}
 {const a=(await st()).hero;await p.keyboard.press('s');await waitT(.4);const b2=(await st()).hero;ok('④ S → 블링크(짧게 미끄러짐)',Math.hypot(b2.x-a.x,b2.z-a.z)>1,{a,b2});}
 {await p.keyboard.press('v');await p.waitForFunction(()=>!window.__STORYWORLD_TOWER_FULL3D_R1487__.state().active,null,{timeout:20000});await p.waitForTimeout(800);
  const vis=await p.evaluate(()=>{const b=document.getElementById('r1487Btn');return !!b&&getComputedStyle(b).display!=='none';});
