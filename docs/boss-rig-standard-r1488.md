@@ -34,6 +34,8 @@ Hips ─ LeftUpLeg ─ LeftLeg ─ LeftFoot ─ LeftToeBase                    (
 | 꼬리 tail | X_Tail_C0~3, X_Vine_L0 | 옆으로 휘는 물결 |
 | 매단 것 chain | X_Chain_C0~2, X_Lantern_R1, X_Cable_L0 | 흔들림, 맞으면 크게 출렁 |
 | 도는 고리 orbit | X_Halo_C0, X_TimingRing_C0 | 천천히 돎 |
+
+> 12-18 고침: `ring` 은 낱말(앞이 시작·`_`·`.`, 뒤에 소문자 없음)일 때만 고리. `Fringe_L/R`(twB08·twB14 술 장식)은 옷(cloth). R1325 모션 끊기(fps)를 켜면 오버레이가 이미 물은 `hold` 결정(`r1325At===t` 면 새 자세)을 읽고, `hold` 를 다시 부르지 않는다.
 | 떠도는 조각 drift | X_Ash_C0~3, X_Wisp_C0~9 | 느리게 떠돎 |
 | 떠 있는 몸 float | X_Float_C0 | 기울며 떠 있음 |
 | 여러 다리·보조 팔 limb | X_Arachnid_L0~3, X_ArmA_C1 | 작은 흔들림 |

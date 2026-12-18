@@ -8,7 +8,7 @@
 //  · R1484 apply 를 감싼다(R1484 몸 전체 숨쉬기·기울기 → 이어서 뼈 단위). 탑 보스방 안에서만. 죽으면 .6초에 걸쳐 0 으로 줄인다(도는 고리는 그 자리에서 서서히 멈춤).
 //  · 끄기: localStorage storyworld.r1488.bossRig = '0'.
 (function(){'use strict';
-const REV='R1488-boss-rig-1',KEY='storyworld.r1488.bossRig';
+const REV='R1488-boss-rig-2',KEY='storyworld.r1488.bossRig';
 const G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(e){return d;}};const fin=Number.isFinite;
 // ── 규격: 사람형 바탕 뼈 이름(Mixamo/Unity Humanoid 와 같은 이름, 'mixamorig:' 앞붙임 없이)
 const STD=Object.freeze(['Hips','Spine','Spine1','Spine2','Neck','Head','Jaw',
@@ -35,7 +35,7 @@ const ROLE=Object.freeze({
 const RULES=[
  ['prop',/socket|weapon|blade|staff|sceptre|gavel|shield|book|ledger_?grip|ledgergrip|bellgrip|grip\b|grip\.|hammer|tool|torch|glasses|signal|seal\d|fx_seal|tank|pack|backrack|plinth|spire|root|crown|antler|thorn|pipe_|^prop_|lid$|trailingroot|contactsettle|coalbase|fissure|dial|visor|helm|mask|gem|harness|^body$|body_dissolve/i],
  ['float',/float|hover/i],
- ['orbit',/halo|ring|outerband/i],
+ ['orbit',/halo|(^|[_.\s])ring(?![a-z])|outerband/i],// ring 은 낱말로만: Fringe_L/R 는 아래 cloth(#1413 Codex P2)
  ['drift',/^ash|wisp|rubble|^coin$|^orb$|^eye$|eyeglow|eye_iris|^circular$|^triangle$|^seal$|^acolyte_/i],
  ['wing',/wing|pinion|flap_/i],
  ['tail',/tail|dorsal|vine|tentacle/i],
@@ -94,9 +94,14 @@ function bones(i,e,dead,t){const r=rig(i);if(!r.list.length)return;
  stats.applied++;}
 // 꺼지거나 탑 밖으로 나가면 클립이 다시 쓰지 않는 뼈를 원래 자세로 되돌림
 function rest(i){const r=i&&i.r1488;if(!r)return;for(const x of r.list){const q=x.b.quaternion;if(x.last&&same(q,x.last))write(q,x.base);x.last=null;x.sa=0;}}
+// R1325 모션 끊기(fps) 켜짐: 오버레이가 이번 프레임 이미 hold(i,t)를 물었음. hold 는 새 자세를 허락할 때 i.r1325At=t 로 바꾸므로
+// 여기서 또 부르면 늘 멈춤이 된다(#1413 Codex P2). 그래서 다시 묻지 않고 오버레이의 결정(r1325At===t 면 새 자세)을 읽는다.
+function held(i,t){const S=window.__STORYWORLD_MOB3D_STYLE_R1325__;if(!S||!i)return false;
+ if(typeof S.on==='function'&&typeof S.parts==='function'){if(!S.on()||!S.parts().fps||(S.raw&&S.raw(i.kind)))return false;return fin(i.r1325At)&&i.r1325At!==t;}
+ return !!(S.hold&&S.hold(i,t));}
 function inTower(L){return G(()=>L&&L.inTower?L.inTower():room&&room.towerR1431===true,false);}
 function wrap(L){const orig=L&&L.apply;const apply=function(i,e,dead,t){if(orig)orig(i,e,dead,t);
-  try{if(!i||!fin(t))return;if(!on()||!inTower(L)){rest(i);return;}if(G(()=>window.__STORYWORLD_MOB3D_STYLE_R1325__?.hold?.(i,t),false)){stats.skipped++;return;}bones(i,e,dead,t);}catch(err){stats.errors++;}};
+  try{if(!i||!fin(t))return;if(!on()||!inTower(L)){rest(i);return;}if(G(()=>held(i,t),false)){stats.skipped++;return;}bones(i,e,dead,t);}catch(err){stats.errors++;}};
  return Object.freeze(Object.assign({},L||{},{apply,r1488:REV}));}
 const API=Object.freeze({revision:REV,STD,EXT,ROLE,classify,stdName,archetype,on,stats:()=>({...stats})});
 window.__STORYWORLD_BOSS_RIG_R1488__=API;

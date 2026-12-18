@@ -77034,8 +77034,8 @@
     },
     {
       "path": "boss-rig-r1488.js",
-      "bytes": 10721,
-      "sha256": "eee7b402d758c3d57dccd753c796c8b46985e951ad1f24e37dd3d63b620e697c"
+      "bytes": 11380,
+      "sha256": "0219dd8874997dacf9604554499be9af7191b989b170c75ac349a054e1e90dc7"
     },
     {
       "path": "boss-root-bind-r1383.js",
@@ -80679,7 +80679,7 @@
     }
   ],
   "fileCount": 16135,
-  "totalBytes": 2297956167,
+  "totalBytes": 2297956826,
   "webHTMLSha256": "672ec8afc57cce53ce6d559eefd57f8145b3593978b407ba2fa5d92b4e2f870a",
   "largest": [
     {
