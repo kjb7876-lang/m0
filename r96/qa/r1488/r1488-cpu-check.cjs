@@ -4,6 +4,7 @@
 //  2) R1484 apply 감싸기: 원래 몸짓 + 탑 안에서만 뼈 움직임, 끄기 스위치, R1325 멈춤 프레임엔 안 바꿈, 죽으면 바탕 자세로 돌아감,
 //     믹서가 덮어쓰는 뼈·안 덮어쓰는 뼈 모두 600프레임 뒤에도 쌓이지 않음.
 //  3) docs/boss-rig-r1488-table.json: 51종 GLB 해시·관절이 지금 파일과 같고 확장 뼈 표가 classify 결과와 같다.
+//  5) 12-18 회귀: Fringe 는 옷, R1325 fps 끊기에서 hold 두 번 묻지 않음.
 //  4) 스크립트 순서(boss-life-r1484 바로 뒤)·실행본 복사.
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict'),crypto=require('node:crypto');
 const R=path.resolve(process.env.SW_R96||path.join(__dirname,'../..'));const ROOT=path.dirname(R);
@@ -13,11 +14,12 @@ function load(o={}){const store=Object.assign({},o.store||{});
  const g={console,performance:{now:()=>g.__pt},__pt:0,room:o.room===undefined?{towerR1431:true}:o.room,
   localStorage:{getItem:k=>k in store?store[k]:null,setItem:(k,v)=>{store[k]=String(v);}}};
  g.window=g;vm.createContext(g);
+ if(o.r1325){g.requestAnimationFrame=()=>0;g.location={search:''};vm.runInContext(read('mob-3d-style-r1325.js'),g,{filename:'mob-3d-style-r1325.js'});}
  if(o.r1484!==false)vm.runInContext(read('boss-life-r1484.js'),g,{filename:'boss-life-r1484.js'});
  vm.runInContext(read('boss-rig-r1488.js'),g,{filename:'boss-rig-r1488.js'});
  return {g,A:g.__STORYWORLD_BOSS_RIG_R1488__,L:g.__STORYWORLD_BOSS_LIFE_R1484__,store};}
 // 1) 이름 규칙
-{const {A}=load();ok(A&&A.revision==='R1488-boss-rig-1','전역·판');
+{const {A}=load();ok(A&&A.revision==='R1488-boss-rig-2','전역·판');
  const std={Pelvis:'Hips',Hip:'Hips',Hips:'Hips',Torso:'Spine',Chest:'Spine1',Spine_Chest:'Spine1',UpperArm_R:'RightArm',Arm_L:'LeftArm',ArmR:'RightArm','Upper.L':'LeftArm',Bicep_R:'RightArm',
   Fore_R:'RightForeArm',ForearmL:'LeftForeArm',LowerArm_L:'LeftForeArm',Hand_R:'RightHand','Thigh.L':'LeftUpLeg',ShinR:'RightLeg','Boot.L':'LeftFoot',Foot_L:'LeftFoot',Toe_R:'RightToeBase',Neck:'Neck',Head:'Head'};
  for(const [k,v] of Object.entries(std))eq(A.classify(k).std,v,'사람형 이름 '+k);
@@ -40,7 +42,7 @@ function inst(names){const bs=names.map(nm=>bone(nm,Q(.1,.2,.05,Math.sqrt(1-.01-
  return {bs,i:{g:{rotation:{x:0,y:1,z:0},scale:{x:2,y:2,z:2,set(a,b,c){this.x=a;this.y=b;this.z=c;}}},model:{traverse(f){bs.forEach(f);}},actions:{death:{clip:{duration:1.9}}},pose:'idle',poseT:0,hitAt:NaN}};}
 const NAMES=['Hips','Spine','Head','Arm_L','Weapon_Socket','Crown','Wing_L1','Wing_R1','Wing_L2','CapeL0','CapeL2','Tail_0','Lantern1_R','Halo','Ash_1','Spine_Float','Jaw'];
 const BIND=[.1,.2,.05,Math.sqrt(1-.01-.04-.0025)];
-{const {g,A,L}=load();ok(L.r1488==='R1488-boss-rig-1'&&L.revision==='R1484-boss-life-1','R1484 전역을 감싸되 판 이름 유지');
+{const {g,A,L}=load();ok(L.r1488==='R1488-boss-rig-2'&&L.revision==='R1484-boss-life-1','R1484 전역을 감싸되 판 이름 유지');
  ok(typeof L.retrigger==='function'&&typeof L.walk==='function'&&typeof L.deathHold==='function','R1484 나머지 갈고리 유지');
  const {bs,i}=inst(NAMES);const by=Object.fromEntries(bs.map(b=>[b.name,b]));
  let maxDev={};for(let f=0;f<600;f++){const t=f/60;g.__pt=t*1000;i.pose=f<200?'idle':f<400?'walk':'attack';
@@ -84,4 +86,19 @@ const BIND=[.1,.2,.05,Math.sqrt(1-.01-.04-.0025)];
  ok(!/boss-rig-r1488\.js/.test(html.slice(0,a)),'한 번만');
  eq(fs.readFileSync(path.join(R,'client-source/boss-rig-r1488.js'),'utf8'),read('boss-rig-r1488.js'),'실행본 복사');
  for(const f of ['mob-3d-r1312.js','mob-3d-r1338.js','mob-3d-hf-r1410.js'])ok(read(f).includes('__STORYWORLD_BOSS_LIFE_R1484__?.apply?.(i,e,dead,t)'),'오버레이가 매 프레임 전역 apply 를 부름 '+f);}
+{// 12-18 회귀(#1413 Codex P2 두 건): ① Fringe_L/R 는 고리(orbit)가 아니라 옷(cloth) ② R1325 모션 끊기 켜면 오버레이가 이미 물은 hold 결정을 다시 묻지 않음
+ const {A}=load();for(const k of ['Fringe_R','Fringe_L','Fringe'])eq(A.classify(k).role,'cloth','술 장식은 옷 '+k);
+ for(const k of ['Ring','Timing_Ring','Ring_2','Halo_Ring','Core_OuterBand'])eq(A.classify(k).role,'orbit','고리 '+k);
+ for(const k of ['Earring_L','Fringe_R','Springer'])ok(A.classify(k).role!=='orbit','낱말 속 ring 은 고리 아님 '+k);
+ // 진짜 R1325 를 싣고 fps 끊기를 켠 채, 오버레이처럼 매 프레임 hold(i,t) 를 먼저 묻고 apply
+ const {g,L,A:A2}=load({r1325:true,store:{'storyworld.r1325.mobstyle':'on','storyworld.r1325.mobstyle.parts':'f'}});const S=g.__STORYWORLD_MOB3D_STYLE_R1325__;
+ ok(S&&S.on()&&S.parts().fps,'R1325 fps 끊기 켜짐');const {bs,i}=inst(NAMES);i.kind='twB08';let newPose=0,moved=0;const w=bs.find(b=>b.name==='Wing_L2');
+ for(let f=0;f<120;f++){const t=f/60;g.__pt=t*1000;const h=S.hold(i,t);if(!h)newPose++;const q0=[w.quaternion.x,w.quaternion.y,w.quaternion.z,w.quaternion.w];L.apply(i,{},false,t);
+  const same=w.quaternion.x===q0[0]&&w.quaternion.y===q0[1]&&w.quaternion.z===q0[2]&&w.quaternion.w===q0[3];if(!same)moved++;if(h)ok(same,'멈춤 프레임엔 안 바꿈 f'+f);}
+ const st=A2.stats();ok(newPose>=15&&newPose<=25,'10장 끊기로 2초에 약 20번 새 자세 '+newPose);eq(st.applied,newPose,'새 자세 프레임마다 보조 움직임 적용(늘 멈춤 아님)');eq(st.skipped,120-newPose,'나머지는 멈춤');ok(moved>=newPose-1,'날개가 실제로 움직임 '+moved);
+ // RAW 종류(hotelChairman)는 R1325 가 끊지 않으니 매 프레임 적용
+ const z=load({r1325:true,store:{'storyworld.r1325.mobstyle':'on','storyworld.r1325.mobstyle.parts':'f'}});const zi=inst(NAMES).i;zi.kind='hotelChairman';
+ for(let f=0;f<30;f++){const t=f/60;z.g.__pt=t*1000;z.g.__STORYWORLD_MOB3D_STYLE_R1325__.hold(zi,t);z.L.apply(zi,{},false,t);}eq(z.A.stats().applied,30,'끊지 않는 종류는 매 프레임');
+ // fps 끄면(기본) 매 프레임 적용
+ const y=load({r1325:true});const yi=inst(NAMES).i;for(let f=0;f<30;f++){const t=f/60;y.g.__pt=t*1000;y.g.__STORYWORLD_MOB3D_STYLE_R1325__.hold(yi,t);y.L.apply(yi,{},false,t);}eq(y.A.stats().applied,30,'기본(fps 끔)은 매 프레임');}
 console.log('R1488 boss rig CPU check OK',n);
