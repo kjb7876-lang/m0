@@ -239,7 +239,7 @@ function arenaBoxes(TW,layout){let out=[];
  if(!out.length){const H=ROOM.half,T=.4;out=[{name:'N',min:[-H,-H],max:[H,-H+T],h:6},{name:'S',min:[-H,H-T],max:[H,H],h:6},{name:'W',min:[-H,-H],max:[-H+T,H],h:6},{name:'E',min:[H-T,-H],max:[H,H],h:6}];}
  return out.map(b=>({name:String(b.name||''),min:[b.min[0],b.min[1]],max:[b.max[0],b.max[1]],h:fin(b.h)?b.h:6,seal:!!b.seal}));}
 
-const pure=fz({KEYS,settings,isTrialBoss,offer,REASON,PITCH,clampPitch,forward,rightOf,orbit,facingYaw,wrapAng,ROOM,segBox,camCollide,moveDir,pushOut,slide,inArc,bossPick,ENRAGE,enraged,HIT_CAP,capHit,BOSS_DMG,HERO_DMG,BOSS_PAT,
+const pure=fz({ngCap,KEYS,settings,isTrialBoss,offer,REASON,PITCH,clampPitch,forward,rightOf,orbit,facingYaw,wrapAng,ROOM,segBox,camCollide,moveDir,pushOut,slide,inArc,bossPick,ENRAGE,enraged,HIT_CAP,capHit,BOSS_DMG,HERO_DMG,BOSS_PAT,
  trialFloor,canJump,trialHint,bossStart,RIM,rimShader,pickTowerBoss,sceneReuse,clipMap,bossGlbOf,BATCHES,inBatch,bossHeight,keyAction,KEYMAP,KEYMAPS,PRESETS,CTRL_KEY,presetOf,mouseAction,lockDefault,DIFF3D,diff3d,DEF,MELEE_REACH,GUARD,guardMul,SKILLS,walkRate,moveSlow,NG_FX,ngYaw,KEY_HINTS,LOCK_NEAR,cardKey,CAM_ACTS,CAM_RATE,camKeyStep,lockLook,lockStep,PAUSE_KEYS,pauseKey,EXIT_CONFIRM_S,KEY_HINT,LOCK_KEY,groundPick,easeGround,closeLift,heroAlpha,dressKeep,HIT_FX,FLARE_URL,FLASH,flashAlpha,toEngine,fromEngine,hpSync,BOSS_DPS,dpsTake,FX_MAX,fxAlpha,nearFade,HEROES3D,heroKind,heroGlb,heroForm,heroBase,heroFxUrls,heroFxTint,FORM_NAME,BOSS_GLB,ROOM_GLB,LAYOUT_URL,SIZE,arenaBoxes});
 // ───────── 실행 ─────────
 const doc=typeof document!=='undefined'?document:null;
@@ -287,7 +287,7 @@ const CSS=`body.r87-on #r1477Return,body.r87-on #r1477Return *{visibility:hidden
 #r1487Hud .r87-cross:after{content:'';position:absolute;left:7px;top:7px;width:2px;height:2px;background:#e8e1d0}
 #r1487Hud .r87-hint{position:absolute;right:14px;bottom:14px;font-size:11px;opacity:.78;text-align:right;text-shadow:0 1px 3px #000;max-width:46%}
 #r1487Hud .r87-flash{position:absolute;inset:0;box-shadow:inset 0 0 120px rgba(170,20,20,.0);transition:box-shadow .25s}
-#r1487Hud .r87-msg{position:absolute;left:50%;top:30%;transform:translateX(-50%);font-size:20px;letter-spacing:.12em;text-shadow:0 2px 6px #000;opacity:0;transition:opacity .3s;white-space:nowrap}
+#r1487Hud .r87-msg{position:absolute;left:50%;top:13%;transform:translateX(-50%);font-size:20px;letter-spacing:.12em;text-shadow:0 2px 6px #000;opacity:0;transition:opacity .3s;white-space:nowrap}
 #r1487Hud .r87-panel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);min-width:280px;padding:18px 20px;background:rgba(8,10,16,.92);border:1px solid rgba(201,179,122,.6);text-align:center;pointer-events:auto;display:none}
 #r1487Hud .r87-panel button,#r1487Card button,#r1487Btn,#r1487Trial{display:block;width:100%;margin:8px 0 0;padding:9px 12px;background:rgba(30,26,22,.92);color:#efe6cf;border:1px solid rgba(201,179,122,.6);font:inherit;cursor:pointer}
 #r1487Hud .r87-panel button:hover,#r1487Card button:hover:not([disabled]),#r1487Btn:hover{background:rgba(70,56,36,.95)}
@@ -635,8 +635,14 @@ function loadNg(T){if(window.__NIGHTGLASS_AFTERSTRIKE__||R.ngLoading||!doc||!T)r
 function ngCast(def,k){const NG=window.__NIGHTGLASS_AFTERSTRIKE__,H=R.H;if(!NG||!R.scene||!NG[def.set])return false;try{if((R.ng||(R.ng=[])).length>=NG_MAX){const o=R.ng.shift();o.fx.dispose();}
  const fx=NG[def.set].createAttack(def.id,{scale:def.scale,intensity:.85});let x=H.x,z=H.z;if(def.aim){const t=aimPoint();x=t.x;z=t.z;}else{x+=-Math.sin(H.yaw)*def.at;z+=-Math.cos(H.yaw)*def.at;}
  fx.root.position.set(x,(H.gy||0)+.02,z);fx.root.rotation.y=ngYaw(H.yaw);fx.root.traverse(o=>{o.frustumCulled=false;o.userData.r1055Skip=true;o.userData.r1487=true;});R.scene.add(fx.root);fx.update(.001);
- R.ng.push({fx,rate:def.rate,end:fx.spec&&fx.spec.duration||5,id:def.id});stats.ngCasts=stats.ngCasts||{};stats.ngCasts[def.id]=(stats.ngCasts[def.id]||0)+1;return true;}catch(e){fail(e);return false;}}
-function ngUpdate(dt){const L=R.ng;if(!L||!L.length)return;for(let i=L.length-1;i>=0;i--){const o=L[i];try{o.fx.update(dt*o.rate);if(o.fx.time>=o.end-1e-3){o.fx.dispose();L.splice(i,1);}}catch(e){fail(e);L.splice(i,1);}}}
+ {const o={fx,rate:def.rate,end:fx.spec&&fx.spec.duration||5,id:def.id};R.ng.push(o);ngScale(o);}stats.ngCasts=stats.ngCasts||{};stats.ngCasts[def.id]=(stats.ngCasts[def.id]||0)+1;return true;}catch(e){fail(e);return false;}}
+// R1496b: 이펙트 불투명도 상한 — R1369 적중 첫 0.1초 ≤.6, R1475 기본 .666. 라이브러리 값(raw)을 매 프레임 되돌린 뒤 update, 다시 배율.
+function ngCap(t){return t<.1?.6:.666;}
+function ngMats(root){const L=[];root.traverse(o=>{const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];for(const m of ms)if(m&&L.indexOf(m)<0)L.push(m);});return L;}
+function ngOp(m,v){const u=m.uniforms&&m.uniforms.opacity;if(v===undefined)return u?u.value:m.opacity;if(u)u.value=v;else m.opacity=v;}
+function ngRestore(o){for(const m of o.mats||[])if(m.__r96raw!=null)ngOp(m,m.__r96raw);}
+function ngScale(o){const k=ngCap(o.fx.time||0);for(const m of o.mats||(o.mats=ngMats(o.fx.root))){const raw=ngOp(m);if(typeof raw!=='number')continue;m.__r96raw=raw;ngOp(m,raw*k);if(!m.transparent&&m.uniforms===undefined)m.transparent=true;}stats.ngCapMax=Math.max(stats.ngCapMax||0,k);}
+function ngUpdate(dt){const L=R.ng;if(!L||!L.length)return;for(let i=L.length-1;i>=0;i--){const o=L[i];try{ngRestore(o);o.fx.update(dt*o.rate);ngScale(o);if(o.fx.time>=o.end-1e-3){o.fx.dispose();L.splice(i,1);}}catch(e){fail(e);L.splice(i,1);}}}
 function ngDispose(){for(const o of R.ng||[])try{o.fx.dispose();}catch(_){}R.ng=[];}
 function aimPoint(){const cam=R.cam,f=aimDir(),cp=cam.position,far={x:cp.x+f.x*30,y:cp.y+f.y*30,z:cp.z+f.z*30},hit=camCollide({x:cp.x,y:cp.y,z:cp.z},far,R.boxes,{margin:0,min:0,ceil:9});const B=R.B;
  if(B&&!B.dead){const d=Math.hypot(B.x-R.H.x,B.z-R.H.z);if(d<SKILLS.ranged.r.range)return {x:B.x,z:B.z};}return {x:clamp(hit.pos.x,-10,10),z:clamp(hit.pos.z,-10,10)};}
@@ -698,7 +704,7 @@ function onKey(ev){stats.keys=(stats.keys||0)+1;if(R.card&&ev.type==='keydown'){
   else if(k==='0'){const rem=R.card.querySelector('input[data-c="remember"]');if(rem){rem.checked=!rem.checked;ev.preventDefault();ev.stopImmediatePropagation();}}return;}
  if(!R.active){onQuarterKey(ev);return;}if(['INPUT','TEXTAREA','SELECT'].includes(ev.target&&ev.target.tagName))return;const code=evCode(ev),act=keyAction(code,preset());
  if(ev.ctrlKey||ev.metaKey||ev.altKey||code==='F5'||code==='F12')return;
- if(R.paused&&ev.type==='keydown'&&act!=='pause'){const m=ev.repeat?null:pauseKey(code);if(m==='resume')setPause(false);else if(m==='quarter')setTimeout(()=>leave3d('quarter'),0);else if(m==='ctrl'){setPreset(preset()==='mouse'?'kb':'mouse');hudMsg(preset()==='mouse'?'조작: 마우스(오버워치식)':'조작: 키보드만',1.8);}else if(m==='exit'){if(exitArmed(clock())){R.exitArm=0;setTimeout(()=>exitTower(),0);}else armExit();}ev.preventDefault();ev.stopImmediatePropagation();return;}
+ if(R.paused&&ev.type==='keydown'&&act!=='pause'){const m=ev.repeat?null:pauseKey(code);if(m==='resume')setPause(false);else if(m==='quarter')setTimeout(()=>leave3d('quarter'),0);else if(m==='ctrl'){setPreset(preset()==='mouse'?'kb':'mouse');hudMsg(preset()==='mouse'?'조작: 마우스 조준식':'조작: 키보드만',1.6);}else if(m==='exit'){if(exitArmed(clock())){R.exitArm=0;setTimeout(()=>exitTower(),0);}else armExit();}ev.preventDefault();ev.stopImmediatePropagation();return;}
  if(CAM_ACTS.has(act)){if(ev.type==='keydown'){R.input.cam.add(act);if(lockOn()&&act!=='zoomIn'&&act!=='zoomOut'){setLock(false);hudMsg('보스 고정 시점 끔 · 5 로 다시 켭니다',1.6);}}else R.input.cam.delete(act);ev.preventDefault();ev.stopImmediatePropagation();return;}
  if(act==='lock'){if(ev.type==='keydown'&&!ev.repeat){setLock(!lockOn());hudMsg(lockOn()?'보스 고정 시점 켬 · 5 로 끕니다':'보스 고정 시점 끔 · 5 로 켭니다',1.6);}ev.preventDefault();ev.stopImmediatePropagation();return;}
  if(ev.type==='keydown'){if(MOVE_ACTS.has(act))R.input.keys.add(act);else if(act==='atk'){R.input.katk=true;R.input.atk=true;}else if(act==='skill'&&!ev.repeat)R.input.skill=true;else if(act==='dodge'&&!ev.repeat)R.input.dodge=true;else if(act==='guard')R.input.guard=true;else if((act==='w'||act==='e'||act==='r'||act==='ego')&&!ev.repeat)R.input[act]=true;else if(act==='view'&&!ev.repeat){setTimeout(()=>leave3d('quarter'),0);}

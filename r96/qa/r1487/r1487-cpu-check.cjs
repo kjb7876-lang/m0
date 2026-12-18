@@ -339,4 +339,8 @@ ok(P.moveSlow('ranged')<P.moveSlow('melee'),'원거리 영웅은 쏠 때 더 느
  ok(used.every(x=>x&&ids.has(x.id)&&x.scale>0&&x.scale<=1&&x.rate>=1),'기술마다 있는 이펙트 이름·크기·속도');ok(new Set(used.map(x=>x.id)).size===7,'7개 기술이 모두 다른 이펙트');
  ok(Math.abs(P.ngYaw(0)-Math.PI/2)<1e-9,'영웅 yaw 0(북) → 효과 +X 를 북으로 돌림');
  ok(/loadNg\(/.test(src)&&/nightglass-afterstrike-r1496\.js/.test(src)&&/ngUpdate\(/.test(src)&&/ngDispose\(/.test(src),'완전 3D 들어갈 때만 늦게 읽고, 매 프레임 갱신·장면 버릴 때 정리');}
+// R1496b 심사 7.79 지적: 이펙트 불투명도(R1369 적중 첫 0.1초 ≤0.6·R1475 기본 .666)·조작 바꿈 안내 위치·문구
+ok(typeof P.ngCap==='function'&&P.ngCap(0)===.6&&P.ngCap(.099)===.6&&P.ngCap(.1)===.666&&P.ngCap(3)===.666,'nightglass 이펙트 첫 0.1초 .6, 그 뒤 .666');
+ok(!/hudMsg\([^)]*오버워치/.test(src),'화면 안내 문구에 외부 게임 이름 없음');
+ok(/\.r87-msg\{[^}]*top:1[0-6]%/.test(src),'안내 문구는 화면 위쪽(보스 몸 위 아님)');
 console.log('R1487 CPU 검사 통과',n);

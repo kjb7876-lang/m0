@@ -72,6 +72,6 @@ await waitT(1.5);
  await qa('freezeBoss',true);await qa('heroAt',0,4);await qa('bossAt',0,-2);await qa('bossHp',.9);await p.keyboard.press('5');await waitT(1.4);if(!(await st()).lockOn){await p.keyboard.press('5');await waitT(1.4);}
  for(const k of ['w','e','r']){const h0=(await st()).boss.hp;await p.keyboard.press(k);await waitT(k==='r'?2.2:1.4);const s2=await st();ok('⑦ 원거리 '+k.toUpperCase()+' → 보스 체력 감소',s2.boss.hp<h0-.002&&s2.cd[k]>0,{h0,h1:s2.boss.hp});
   if(k==='w'){try{await p.screenshot({path:OUT+'ranged-w.png'});}catch(_){}}await waitT(1);}
- const c=(await p.evaluate(A+'.inspect().stats')).ngCasts||{};ok('⑦ 원거리 이펙트(choir-rail·paper-tempest·crownfall)',c['choir-rail']>=1&&c['paper-tempest']>=1&&c['crownfall']>=1,c);}
+ const c=(await p.evaluate(A+'.inspect().stats')).ngCasts||{};ok('⑦ 원거리 이펙트(choir-rail·paper-tempest·crownfall)',c['choir-rail']>=1&&c['paper-tempest']>=1&&c['crownfall']>=1,c);const cm=(await p.evaluate(A+'.inspect().stats')).ngCapMax;ok('⑦ 이펙트 불투명도 배율 ≤ .666(첫 0.1초 .6)',typeof cm==='number'&&cm>0&&cm<=.666,cm);}
 const ins=await p.evaluate(A+'.inspect()');ok('⑥ 오버레이 오류 0·페이지 오류 0',ins.stats.errors===0&&errs.length===0,{e:ins.lastError,errs:errs.slice(0,3)});
 await b.close();console.log(fail?'R1496 브라우저 실패 '+fail:'R1496 브라우저 통과');process.exit(fail?1:0);
