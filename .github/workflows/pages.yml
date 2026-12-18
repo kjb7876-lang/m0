@@ -1141,6 +1141,8 @@ jobs:
         run: node r96/qa/r1477/r1477-integration-check.cjs
       - name: R1482 Survival relics, hidden awakening, hidden boss and obelisk final
         run: node r96/qa/r1482/r1482-cpu-check.cjs
+      - name: R1490 Movie mode travel cut for last302/last303 door walk (cinema only, no narration, no enemy near, route 14+ tiles) CPU check
+        run: node r96/qa/r1490/r1490-cpu-check.cjs
       - name: R1484 tower first-entry prefetch, visible return button (B key), boss motion fixes (hit freeze, walk flicker, death cut) and tower-only breathing/lean/recoil
         run: node r96/qa/r1484/r1484-cpu-check.cjs
       - name: R1485 tower bug fixes (Survival wave survives a tower trip, door retry backoff, failed floor keeps previous boss, death returns at 40% HP with exit retry, no native-floor flicker while next floor loads, boss-size measuring capped)
@@ -1151,6 +1153,8 @@ jobs:
         run: node r96/qa/r1491/r1491-cpu-check.cjs
       - name: R1488 boss rig standard - bone roles (wings, cloth, tail, chains, rings, drifting bits) get secondary motion on top of Dots clips in tower boss rooms only, sockets and limbs untouched, no accumulation, per-boss table matches GLB hashes
         run: node r96/qa/r1488/r1488-cpu-check.cjs
+      - name: R1489 tower bosses summon theme-matched 3D mobs at mid-boss strength (boss HP 75/50/25% or 24/50/76 s, live cap 2-3, boss summon motion first, adds vanish with the boss, models warmed at floor start)
+        run: node r96/qa/r1489/r1489-cpu-check.cjs
       - name: R1440 player damage taken scales by HP band (high HP x6.66 ... low HP x0.23, integrated across band edges, one hit loses at most 30% max HP; R1358 mark / awakening shock / forced story untouched) CPU check
         run: node r96/qa/r1440/r1440-cpu-check.cjs
       - name: R1433 R92 light props are drawn once per frame even when clone features re-run the hero draw chain (R945 ink clones re-drew every lamp 14 times) CPU check
