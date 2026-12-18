@@ -22,7 +22,7 @@
 //    1·2·4(공격·블링크·고유기)는 R1487e 배치 그대로. 일시정지 메뉴는 1 계속·2 쿼터뷰·3 탑 나가기(Enter=계속), 고르기 창은 3 시험 층·0 '다음부터 묻지 않기'.
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_TOWER_FULL3D_R1487__)return;
-const REV='R1487k-tower-full3d-keys-3';
+const REV='R1487k-tower-full3d-keys-4-r1494';
 const fin=Number.isFinite,D2R=Math.PI/180,clamp=(v,a,b)=>v<a?a:v>b?b:v,fz=o=>Object.freeze(o);
 const G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}};
 const stats={offers:0,enters:0,leaves:0,wins:0,losses:0,switches:0,glLost:0,disposed:0,errors:0,frames:0,loads:0,loadFails:0,heroHits:0,bossHits:0,fx:{}};let lastError=null;
@@ -64,7 +64,7 @@ function lockStep(look,tgt,dt){if(!tgt)return look;const k=1-Math.exp(-Math.max(
 // 일시정지 메뉴 숫자키
 const PAUSE_KEYS=fz({Digit1:'resume',Numpad1:'resume',Enter:'resume',NumpadEnter:'resume',Digit2:'quarter',Numpad2:'quarter',Digit3:'exit',Numpad3:'exit'});
 const pauseKey=code=>Object.prototype.hasOwnProperty.call(PAUSE_KEYS,code)?PAUSE_KEYS[code]:null;
-const KEY_HINT='방향키 이동 · A 공격 · S 블링크 · Q 고유기 · V 시점 · Esc 메뉴(쿼터뷰와 같은 키)<br>숫자키 시점: 5·6 좌우 · 7·8 위아래 · 9·0 가까이·멀리 · 3 보스 고정<br>마우스도 됨(화면 클릭) · 무한의 탑 완전 3D 시험판';
+const KEY_HINT='방향키 이동 · A 공격 · S 블링크 · Q 고유기 · V 시점 · Esc 메뉴<br>숫자키 시점: 5·6 좌우 · 7·8 위아래 · 9·0 거리 · 3 보스 고정<br>마우스도 됨 · 완전 3D 시험판';
 const LOCK_KEY='storyworld.r1487.lockOn';
 const EXIT_CONFIRM_S=2.5;
 const canJump=(c,o,n)=>!!(c&&c.test&&o&&o.reason==='boss'&&n>0);
@@ -179,6 +179,19 @@ const HEROES3D=fz(['hwando','seoha','neon','michaela','lauren','hunter','slayer'
 const MELEE=new Set(['hwando','slayer','lauren','ego','persona','neon']);
 function heroKind(id,def){if(def&&typeof def==='object'){if(def.melee)return 'melee';if(fin(def.range))return def.range<=4?'melee':'ranged';}return MELEE.has(id)||!HEROES3D.includes(id)?'melee':'ranged';}
 const heroGlb=id=>id==='hwando'||!HEROES3D.includes(id)?'assets/r1302/hwando-3d.glb':'assets/r1305/'+id+'-3d.glb';
+// R1494(사용자 12-18 08:12Z "완전 3d에서 페르소나영웅으로 플레이했는데 라우렌이 나오는문제,모든영웅버그 조사개선"):
+//  페르소나·EGO 는 player.hero 값이 아니라 '형상'이다(쿼터뷰 3D R1302 heroKey 와 같은 규칙) — 페르소나 = lauren + personaHeroR1113, EGO = hwando + egoSovereignR1046(R1046 formActive).
+//  예전엔 player.hero 만 봐서 페르소나 → 라우렌 모델·이름, EGO → 환도 모델·이름으로 나왔다. 판정·수치는 형상의 바탕 영웅(라우렌·환도) 그대로.
+const FORM_BASE=fz({persona:'lauren',ego:'hwando'}),FORM_NAME=fz({persona:'페르소나',ego:'EGO'});
+function heroForm(p,W){if(!p||typeof p!=='object')return 'hwando';const h=typeof p.hero==='string'&&p.hero?p.hero:'hwando';
+ if(h==='lauren'&&p.personaHeroR1113===true)return 'persona';
+ if(h==='hwando'&&p.egoSovereignR1046===true&&G(()=>W.__STORYWORLD_EGO_SOVEREIGN_R1046__.formActive(),true)!==false)return 'ego';return h;}
+const heroBase=id=>FORM_BASE[id]||id;
+// 영웅 공격 그림: 영웅마다 제 그림(윤서하도 제 것 — 예전엔 환도 흰 베기로 나감). EGO 는 환도 그림, 페르소나는 라우렌 그림을 R1113 과 같은 언주 붉은빛으로 돌려 쓴다.
+const FX_HEROES=fz(['hwando','seoha','neon','michaela','lauren','hunter','slayer','gunner']);
+const FX_TINT=fz({persona:'hue-rotate(100deg) saturate(1.5) brightness(.78) contrast(1.15)'});
+function heroFxUrls(id){const b=heroBase(id),n=FX_HEROES.includes(b)?b:'hwando';return {flare:FLARE_URL,ha:'assets/vfx/heroes/'+n+'-a.webp',hq:'assets/vfx/heroes/'+n+'-q.webp',hs:n==='gunner'?'assets/vfx/heroes/gunner-laser-bullet.webp':'assets/vfx/heroes/'+n+'-a.webp'};}
+const heroFxTint=(id,key)=>key!=='flare'&&FX_TINT[id]||'';
 const BOSS_GLB='assets/r1338/SW-R1338_balrog_v4.glb',ROOM_GLB='assets/r1431/SW-TOWER01_room_assembled.glb',LAYOUT_URL='assets/r1431/SW-TOWER01_layout.json';
 const SIZE=fz({hero:1.75,boss:3.1,heroR:.4,bossR:1.15});
 // 충돌 상자: 탑 오버레이의 해석(layout.json → 상자, R1 구조 표 기둥)을 그대로. layout 이 없으면 임시판 모듈 상자, 탑 오버레이도 없으면 네 벽
@@ -190,7 +203,7 @@ function arenaBoxes(TW,layout){let out=[];
  return out.map(b=>({name:String(b.name||''),min:[b.min[0],b.min[1]],max:[b.max[0],b.max[1]],h:fin(b.h)?b.h:6,seal:!!b.seal}));}
 
 const pure=fz({KEYS,settings,isTrialBoss,offer,REASON,PITCH,clampPitch,forward,rightOf,orbit,facingYaw,wrapAng,ROOM,segBox,camCollide,moveDir,pushOut,slide,inArc,bossPick,ENRAGE,enraged,HIT_CAP,capHit,BOSS_DMG,HERO_DMG,BOSS_PAT,
- trialFloor,canJump,trialHint,bossStart,RIM,rimShader,pickTowerBoss,sceneReuse,clipMap,bossGlbOf,BATCHES,inBatch,bossHeight,keyAction,KEYMAP,CAM_ACTS,CAM_RATE,camKeyStep,lockLook,lockStep,PAUSE_KEYS,pauseKey,EXIT_CONFIRM_S,KEY_HINT,LOCK_KEY,groundPick,easeGround,closeLift,heroAlpha,dressKeep,HIT_FX,FLARE_URL,FLASH,flashAlpha,toEngine,fromEngine,hpSync,BOSS_DPS,dpsTake,FX_MAX,fxAlpha,nearFade,HEROES3D,heroKind,heroGlb,BOSS_GLB,ROOM_GLB,LAYOUT_URL,SIZE,arenaBoxes});
+ trialFloor,canJump,trialHint,bossStart,RIM,rimShader,pickTowerBoss,sceneReuse,clipMap,bossGlbOf,BATCHES,inBatch,bossHeight,keyAction,KEYMAP,CAM_ACTS,CAM_RATE,camKeyStep,lockLook,lockStep,PAUSE_KEYS,pauseKey,EXIT_CONFIRM_S,KEY_HINT,LOCK_KEY,groundPick,easeGround,closeLift,heroAlpha,dressKeep,HIT_FX,FLARE_URL,FLASH,flashAlpha,toEngine,fromEngine,hpSync,BOSS_DPS,dpsTake,FX_MAX,fxAlpha,nearFade,HEROES3D,heroKind,heroGlb,heroForm,heroBase,heroFxUrls,heroFxTint,FORM_NAME,BOSS_GLB,ROOM_GLB,LAYOUT_URL,SIZE,arenaBoxes});
 // ───────── 실행 ─────────
 const doc=typeof document!=='undefined'?document:null;
 const LS={get:k=>G(()=>window.localStorage.getItem(k),null),set:(k,v)=>{try{window.localStorage.setItem(k,v);}catch(_){}}};
@@ -205,7 +218,7 @@ const TOWER_ID=/^r1431:[^:]+:\d+$/;
 function pickTowerBoss(L,name){L=(L||[]).filter(e=>e&&(e.boss||e.midboss)&&e.hp>0);return L.find(e=>TOWER_ID.test(String(e.id||''))&&(!name||e.name===name))||L.find(e=>TOWER_ID.test(String(e.id||'')))||(name&&L.find(e=>e.name===name))||L.find(e=>e.boss)||L[0]||null;}
 const engineBoss=()=>G(()=>pickTowerBoss(room.enemies,G(()=>TWR().roster().find(x=>x&&x.key===TWR().state().bossKey).name,null)),null);
 const centre=()=>G(()=>room.exploration.towerR1431.centre,null);
-const heroDef=id=>G(()=>HEROES[id],null);
+const heroDef=id=>{const d=G(()=>HEROES[heroBase(id)],null);return d&&FORM_NAME[id]?Object.assign({},d,{name:FORM_NAME[id]}):d;};
 const R={phase:'off',active:false,pauseEngine:false,paused:false,card:null,cardOffer:null,run:false,seenRoom:null,cacheRoom:null,r:null,T:null,scene:null,cam:null,boxes:null,loading:null,
  heroId:null,H:null,B:null,look:{yaw:0,pitch:-.32,dist:4.2},input:{keys:new Set(),cam:new Set(),atk:false,joy:null,look:null},lockOn:null,fx:[],shots:[],meteors:[],t:0,last:0,hitstop:0,shake:0,hidden:[],introDone:false,
  tex:new Map(),perf:{ms:0,calls:0,tris:0,frames:0,worst:0},hud:null,btn:null,locked:false,leaving:false,endAt:0,msgUntil:0,lastHud:0,firstFight:true};
@@ -256,7 +269,7 @@ function ensureStyle(){if(!doc||doc.getElementById('r1487Css'))return;const s=el
 function ensureHud(){if(R.hud&&R.hud.isConnected)return R.hud;const st=stage();if(!st)return null;ensureStyle();
  const h=el('div',{id:'r1487Hud'},`<div class="r87-boss"><div><span class="nm">발록 · 지옥의 문지기</span><span class="enr"></span></div><div class="bar"><i style="width:100%"></i></div></div>
 <div class="r87-cross"></div><div class="r87-flash"></div><div class="r87-msg"></div>
-<div class="r87-hero"><div class="nm"></div><div class="bar"><i style="width:100%"></i></div><div class="slots"><span data-s="atk">A·좌클릭<br>공격</span><span data-s="skill">Q·우클릭<br>스킬<em></em></span><span data-s="dodge">S<br>블링크<em></em></span><span data-s="view">V<br>쿼터뷰</span><span data-s="lock">3<br>보스 고정</span></div></div>
+<div class="r87-hero"><div class="nm"></div><div class="bar"><i style="width:100%"></i></div><div class="slots"><span data-s="atk">A·좌클릭<br>공격</span><span data-s="skill">Q·우클릭<br>스킬<em></em></span><span data-s="dodge">S<br>블링크<em></em></span><span data-s="view">V<br>쿼터뷰</span><span data-s="lock" title="보스 고정 시점">3<br>고정</span></div></div>
 <div class="r87-hint">${KEY_HINT}</div>
 <div class="r87-panel r87-pause"><div>일시정지</div><button data-r87="resume">1 · 계속</button><button data-r87="quarter">2 · 쿼터뷰로 전환</button><button data-r87="exit">3 · 탑에서 나가기</button></div>
 <div class="r87-panel r87-load"><div>완전 3D 준비 중…</div><p class="r87-loadstep" style="font-size:12px;opacity:.75;margin:8px 0 0">방·영웅·보스 모델을 읽는 중입니다</p><div class="r87-loadbar" style="margin:10px auto 0;width:200px;height:3px;background:rgba(255,255,255,.12)"><i style="display:block;height:100%;width:0;background:#c9b37a;transition:width .2s"></i></div></div>
@@ -309,7 +322,10 @@ function ensureBtn(){if(R.btn&&R.btn.isConnected)return R.btn;const s=stage();if
 let LDR=null;
 function loader(){if(!LDR)LDR=Promise.all([import('./vendor/three/examples/jsm/loaders/GLTFLoader.js'),import('./vendor/three/examples/jsm/libs/meshopt_decoder.module.js')]).then(async([{GLTFLoader},{MeshoptDecoder}])=>{await MeshoptDecoder.ready;return new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);});return LDR.catch(e=>{LDR=null;throw e;});}
 async function glb(url){const l=await loader();const res=await fetch(url,{credentials:'same-origin'});if(!res.ok)throw Error('GLB HTTP '+res.status+' '+url);const data=await res.arrayBuffer();return l.parseAsync(data,new URL('.',new URL(url,doc.baseURI)).href);}
-async function texture(T,url){const res=await fetch(url,{credentials:'same-origin'});if(!res.ok)throw Error('IMG HTTP '+res.status+' '+url);const u=URL.createObjectURL(await res.blob());try{const t=await new T.TextureLoader().loadAsync(u);t.colorSpace=T.SRGBColorSpace;return t;}finally{URL.revokeObjectURL(u);}}
+async function texture(T,url,tint){const res=await fetch(url,{credentials:'same-origin'});if(!res.ok)throw Error('IMG HTTP '+res.status+' '+url);const blob=await res.blob();
+ // R1494: 색 돌리기는 오프스크린 캔버스에서만(게임 ctx.filter 아님). 캔버스 filter 가 없는 브라우저는 원래 색 그대로.
+ if(tint){const bm=await createImageBitmap(blob),c=doc.createElement('canvas');c.width=bm.width;c.height=bm.height;const g=c.getContext('2d');g.filter=tint;g.drawImage(bm,0,0);if(bm.close)bm.close();const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.needsUpdate=true;return t;}
+ const u=URL.createObjectURL(blob);try{const t=await new T.TextureLoader().loadAsync(u);t.colorSpace=T.SRGBColorSpace;return t;}finally{URL.revokeObjectURL(u);}}
 // 방 꾸밈(심사 3): 쿼터뷰 탑이 이미 만든 꾸밈(r1431-tower-extra: 화로·벽등·석상·문장·바닥 먹문양)을 재질별로 합쳐 들여온다 → 그리기 호출 수십 개 대신 재질 수만큼.
 //  재질·텍스처는 탑 것을 같이 쓰므로(userData.r87Shared) 우리 쪽에서 버리지 않고, 합친 기하만 우리 것이라 버린다.
 let BGU=null;const bgu=()=>BGU||(BGU=import('./vendor/three/examples/jsm/utils/BufferGeometryUtils.js').catch(e=>{BGU=null;throw e;}));
@@ -327,7 +343,6 @@ async function dressRoom(T,scene){const host3=host();let ex=null;G(()=>host3.sce
  if(flames.length){flames.sort((a,b)=>a.z-b.z);for(const w of [flames[0],flames[flames.length-1]].filter((v,i,a)=>a.indexOf(v)===i)){const L=new T.PointLight(0xff9a4a,9,8,1.8);L.position.set(w.x,w.y+.3,w.z);root.add(L);}}
  scene.add(root);return {n,src,flames:flames.length};}
 const SFX_KEYS=['E01','E02','E03','E05','E08','E10','E11','E13'];
-function heroFxUrls(id){const n=HEROES3D.includes(id)&&!['ego','persona','seoha'].includes(id)?id:'hwando';return {flare:FLARE_URL,ha:'assets/vfx/heroes/'+n+'-a.webp',hq:'assets/vfx/heroes/'+n+'-q.webp',hs:n==='gunner'?'assets/vfx/heroes/gunner-laser-bullet.webp':'assets/vfx/heroes/'+n+'-a.webp'};}
 function fitHeight(T,obj,h){obj.updateMatrixWorld(true);const b=new T.Box3().setFromObject(obj),sz=b.getSize(new T.Vector3());const k=sz.y>1e-6?h/sz.y:1;obj.scale.multiplyScalar(k);obj.updateMatrixWorld(true);const b2=new T.Box3().setFromObject(obj),c=b2.getCenter(new T.Vector3());obj.position.x-=c.x;obj.position.z-=c.z;obj.position.y-=b2.min.y;return k;}
 function actor(T,gltf,h,names){const wrap=new T.Group(),inner=gltf.scene;wrap.add(inner);fitHeight(T,inner,h);inner.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.userData.r1487=true;}});
  const mixer=new T.AnimationMixer(inner),acts={};for(const c of gltf.animations||[]){acts[c.name]=mixer.clipAction(c);}
@@ -345,13 +360,13 @@ function buildLights(T,scene){const hemi=new T.HemisphereLight(0x9aa0b8,0x261c16
  const rim=new T.DirectionalLight(0xff5a2a,1.1);rim.position.set(0,7,-14);rim.target.position.set(0,1.5,2);scene.add(rim);scene.add(rim.target);}
 function tempRoom(T,scene){const TW=G(()=>TWR().pure,null),mods=G(()=>TW.modules({low:[],room:'R1'}),[])||[];const mat=new T.MeshStandardMaterial({color:0x3a3b46,roughness:.9}),fl=new T.MeshStandardMaterial({color:0x2c2a30,roughness:.95});
  for(const m of mods){if(!m||m.type==='leaf'||m.type==='stair')continue;const h=fin(m.drawH)?m.drawH:m.h;const g=m.shape==='cyl'?new T.CylinderGeometry(m.r||m.w/2,m.r||m.w/2,h,24):new T.BoxGeometry(m.w,h,m.d);const me=new T.Mesh(g,m.type==='floor'||m.type==='dais'?fl:mat);me.position.set(m.x,(m.y||0)+h/2,m.z);scene.add(me);}}
-async function ensureScene(r){const want={r,room:G(()=>room,null),hero:G(()=>player.hero,'hwando'),boss:G(()=>TWR().state().bossKey,null)};if(R.scene&&sceneReuse({r:R.r,room:R.cacheRoom,hero:R.heroId,boss:R.bossKey},want))return true;disposeScene();const T=r.T;R.r=r;R.T=T;R.cacheRoom=want.room;stats.loads++;
+async function ensureScene(r){const want={r,room:G(()=>room,null),hero:G(()=>heroForm(player,window),'hwando'),boss:G(()=>TWR().state().bossKey,null)};if(R.scene&&sceneReuse({r:R.r,room:R.cacheRoom,hero:R.heroId,boss:R.bossKey},want))return true;disposeScene();const T=r.T;R.r=r;R.T=T;R.cacheRoom=want.room;stats.loads++;
  const scene=new T.Scene();scene.background=new T.Color(0x07080c);scene.fog=new T.Fog(0x07080c,20,46);buildLights(T,scene);
  const cam=new T.PerspectiveCamera(70,1,.08,90);R.scene=scene;R.cam=cam;
  const id=want.hero;R.heroId=id;R.bossKey=want.boss;R.spec=bossSpec(want.boss);const TW=G(()=>TWR().pure,null);
  const pLayout=fetch(LAYOUT_URL,{credentials:'same-origin'}).then(q=>q.ok?q.json():null).catch(()=>null);
  const pRoom=glb(ROOM_GLB).catch(e=>{fail(e);return null;}),pHero=glb(heroGlb(id)).catch(e=>{fail(e);if(id==='hwando')return null;R.heroFallback=id;G(()=>toast('영웅 모델을 읽지 못해 이번 판만 환도 모델로 대신합니다(다시 들어가면 다시 읽음)'));return glb(heroGlb('hwando')).catch(()=>null);}),pBoss=glb(R.spec.glb||BOSS_GLB);
- const fxu=heroFxUrls(id),pTex=Promise.all([...SFX_KEYS.map(k=>texture(T,TW.SFX_URL(k)).then(t=>[k,t]).catch(()=>[k,null])),...Object.entries(fxu).map(([k,u])=>texture(T,u).then(t=>[k,t]).catch(()=>[k,null]))]);
+ const fxu=heroFxUrls(id),pTex=Promise.all([...SFX_KEYS.map(k=>texture(T,TW.SFX_URL(k)).then(t=>[k,t]).catch(()=>[k,null])),...Object.entries(fxu).map(([k,u])=>texture(T,u,heroFxTint(id,k)).then(t=>[k,t]).catch(()=>[k,null]))]);
  loadStep('방·영웅·보스 모델을 읽는 중입니다',.15);let done=0;const tick=pr=>pr.then(v=>{done++;loadStep('모델·이펙트 읽는 중 '+done+'/5',.15+done*.13);return v;});
  const [layout,roomG,heroG,bossG,texs]=await Promise.all([pLayout,pRoom,pHero,pBoss,pTex].map(tick));loadStep('방 꾸밈·충돌 맞추는 중',.8);
  if(R.scene!==scene){for(const g of [roomG,heroG,bossG])if(g)disposeTree(g.scene);for(const [,t] of texs)if(t)t.dispose();return false;}
@@ -654,7 +669,8 @@ function state(){return {t:+R.t.toFixed(3),active:R.active,phase:R.phase,paused:
  boss:R.B?{x:+R.B.x.toFixed(3),z:+R.B.z.toFixed(3),hp:+R.B.hp.toFixed(4),st:R.B.st,pat:R.B.pat,enr:R.B.enr,dead:R.B.dead,scale:R.B.scale}:null,look:{...R.look},camT:R.camT,cam:R.cam?{x:R.cam.position.x,y:R.cam.position.y,z:R.cam.position.z}:null,
  keys:[...R.input.keys],camHeld:[...R.input.cam],lockOn:!!R.lockOn,atk:R.input.atk,heroA:R.heroA==null?1:R.heroA,lift:+(R.lift||0).toFixed(3),fov:R.cam?+R.cam.fov.toFixed(2):null,dress:R.dress||null,fx:R.fx.length,shots:R.shots.length,meteors:R.meteors.length,perf:{...R.perf},settings:conf(),scene:!!R.scene,heroId:R.heroId,boxes:R.boxes?R.boxes.length:0};}
 function inspect(){return {revision:REV,stats:{...stats},lastError,state:state(),hooks:HK.n,hookCount:{...HK.c},hidden:R.hidden.length,tex:[...R.tex.entries()].filter(([,v])=>v.tex).map(([k])=>k).sort(),
- objects:R.scene?(()=>{let n=0;R.scene.traverse(()=>n++);return n;})():0,clips:{hero:R.hero3d?Object.keys(R.hero3d.acts):[],boss:R.boss3d?Object.keys(R.boss3d.acts):[]}};}
+ objects:R.scene?(()=>{let n=0;R.scene.traverse(()=>n++);return n;})():0,
+ hero:R.heroId?{id:R.heroId,glb:R.heroFallback===R.heroId?heroGlb('hwando'):heroGlb(R.heroId),name:G(()=>heroDef(R.heroId).name,null),fx:heroFxUrls(R.heroId).ha,tint:!!heroFxTint(R.heroId,'ha'),mats:R.hero3d?(()=>{const m=new Set();R.hero3d.inner.traverse(o=>{if(o.isMesh)for(const x of Array.isArray(o.material)?o.material:[o.material])m.add(x.name);});return [...m].sort();})():[]}:null,clips:{hero:R.hero3d?Object.keys(R.hero3d.acts):[],boss:R.boss3d?Object.keys(R.boss3d.acts):[]}};}
 window.__STORYWORLD_TOWER_FULL3D_R1487__=Object.freeze({revision:REV,pure,state,inspect,choose,enter3d,leave3d:w=>leave3d(w==='won'||w==='lost'?w:'quarter'),setPause,
  qa:Object.freeze({cover:()=>coverProbe(),look:(yaw,pitch)=>{if(fin(yaw))R.look.yaw=wrapAng(yaw);if(fin(pitch))R.look.pitch=clampPitch(pitch);return {...R.look};},bossHp:v=>{if(R.B&&fin(v))R.B.hp=clamp(v,0,1);return R.B&&R.B.hp;},heroHp:v=>{if(R.H&&fin(v))R.H.hp=clamp(v,0,1);return R.H&&R.H.hp;},
   bossAct:p=>{if(!R.B||!BOSS_PAT[p]||R.B.dead)return false;startPattern(p);return true;},hurtBoss:v=>{if(R.B&&fin(v))hurtBoss(v,0);return R.B&&R.B.hp;},freezeBoss:v=>{R.qaFreeze=!!v;return R.qaFreeze;},/* 검사 장면 찍기용: 게임 시간만 멈춤(그리기는 계속) */holdTime:v=>{R.qaHold=!!v;return R.qaHold;},hitShot:v=>{if(!R.B||!fin(v))return false;hurtBoss(v,0);R.qaHold=true;return true;},

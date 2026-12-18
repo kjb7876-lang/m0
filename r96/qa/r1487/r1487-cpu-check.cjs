@@ -160,7 +160,7 @@ ok(typeof P.trialHint==='function'&&/5층/.test(P.trialHint(5))&&/발록/.test(P
 ok(typeof P.sceneReuse==='function'&&P.sceneReuse({r:1,room:2,hero:'slayer'},{r:1,room:2,hero:'slayer'})===true&&P.sceneReuse({r:1,room:2,hero:'hwando'},{r:1,room:2,hero:'slayer'})===false&&P.sceneReuse({r:1,room:2,hero:'slayer'},{r:1,room:3,hero:'slayer'})===false&&P.sceneReuse(null,{r:1,room:2,hero:'slayer'})===false,'영웅이 바뀌면 장면(영웅 모델)을 다시 만든다');
 ok(typeof P.groundPick==='function'&&P.groundPick([])===0&&P.groundPick([{y:.32,ny:1}])===.32&&P.groundPick([{y:2.4,ny:1},{y:.3,ny:1}])===.3&&P.groundPick([{y:.5,ny:.2}])===0&&P.groundPick([{y:-1,ny:1}])===0,'바닥 높이: 위를 향한 면 중 발 닿는 높이(0~1.5 m), 머리 위 구조물·벽 옆면은 무시');
 ok(typeof P.easeGround==='function'&&Math.abs(P.easeGround(0,.3,1/60)-.3)<.25&&P.easeGround(0,.3,1/60)>0&&P.easeGround(0,.3,1)===.3,'높이 변화는 몇 프레임에 걸쳐 따라감(튀지 않게)');
-ok(/R\.heroId!==|hero:G\(\(\)=>player\.hero/.test(src)&&/sceneReuse\(/.test(src),'ensureScene 이 sceneReuse 로 영웅까지 비교');
+ok(/R\.heroId!==|hero:G\(\(\)=>(player\.hero|heroForm\(player,window\))/.test(src)&&/sceneReuse\(/.test(src),'ensureScene 이 sceneReuse 로 영웅까지 비교');
 ok(/영웅 모델을 읽지 못해/.test(src),'영웅 모델 읽기 실패로 환도로 대신할 때 알림');
 // R1487e 키 통일(사용자 12-17 14:37Z "쿼터뷰랑 일반이랑 완전3D랑 키 헷갈리지않게 통일감") — 쿼터뷰(R291) 배치와 같은 뜻
 ok(typeof P.keyAction==='function','키 → 동작 표');
@@ -253,10 +253,37 @@ ok(/bossStart\(/.test(src.replace(/function bossStart[\s\S]*?\n/,''))&&/applyRim
  // 일시정지 메뉴·안내
  ok(P.pauseKey('Digit1')==='resume'&&P.pauseKey('Enter')==='resume'&&P.pauseKey('Digit2')==='quarter'&&P.pauseKey('Digit3')==='exit'&&P.pauseKey('KeyA')===null,'일시정지: 1·Enter 계속 · 2 쿼터뷰 · 3 탑 나가기');
  ok(P.EXIT_CONFIRM_S>1&&P.EXIT_CONFIRM_S<5&&/function exitArmed/.test(src)&&/armExit\(\)/.test(src)&&/function setPause\(v\)\{R\.paused=!!v;disarmExit\(\);/.test(src),'일시정지 3 은 두 번 눌러야 탑을 나감(보스 고정 3 과 헷갈림 방지)');
- ok(/숫자키 시점: 5·6 좌우 · 7·8 위아래 · 9·0 가까이·멀리 · 3 보스 고정/.test(P.KEY_HINT)&&/방향키/.test(P.KEY_HINT)&&!/WASD/.test(P.KEY_HINT),'화면 안내에 숫자키 시점');
+ ok(/숫자키 시점: 5·6 좌우 · 7·8 위아래 · 9·0 거리 · 3 보스 고정/.test(P.KEY_HINT)&&P.KEY_HINT.split('<br>').every(l=>l.length<=48)&&/방향키/.test(P.KEY_HINT)&&!/WASD/.test(P.KEY_HINT),'화면 안내에 숫자키 시점');
  ok(/1 · 계속/.test(src)&&/2 · 쿼터뷰로 전환/.test(src)&&/3 · 탑에서 나가기/.test(src)&&/0 · 다음부터 묻지 않기/.test(src),'메뉴·고르기 창 단추에 숫자 표시');
  ok(/k==='3'&&R\.cardJump/.test(src)&&/k==='0'/.test(src),'고르기 창: 3 시험 층·0 묻지 않기');
  ok(/camKeys\(dt\)/.test(src)&&/R\.input\.cam\.clear\(\)/.test(src),'매 프레임 숫자키 시점 적용·멈춤/나감/창 바뀜에 손 뗌 처리');
  ok(/camHeld:\[\.\.\.R\.input\.cam\]/.test(src)&&!/[,{]cam:\[\.\.\.R\.input\.cam\]/.test(src),'state().cam 은 카메라 위치 그대로(누른 숫자키는 camHeld — 다른 검사가 cam 위치를 씀)');
  ok(P.LOCK_KEY==='storyworld.r1487.lockOn','보스 고정은 이 기기에 기억');}
+
+// R1494 페르소나·EGO 형상(사용자 12-18 "완전 3d에서 페르소나영웅으로 플레이했는데 라우렌이 나오는문제,모든영웅버그 조사개선"): 쿼터뷰 R1302 heroKey 와 같은 규칙
+{const egoOn={__STORYWORLD_EGO_SOVEREIGN_R1046__:{formActive:()=>true}},egoOff={__STORYWORLD_EGO_SOVEREIGN_R1046__:{formActive:()=>false}};
+ ok(P.heroForm({hero:'lauren',personaHeroR1113:true},{})==='persona','페르소나 = 라우렌 + personaHeroR1113 → persona(라우렌 아님)');
+ ok(P.heroForm({hero:'lauren'},{})==='lauren'&&P.heroForm({hero:'lauren',personaHeroR1113:'yes'},{})==='lauren','표식 없으면 라우렌');
+ ok(P.heroForm({hero:'hunter',personaHeroR1113:true},{})==='hunter','라우렌이 아니면 페르소나 표식 무시');
+ ok(P.heroForm({hero:'hwando',egoSovereignR1046:true},egoOn)==='ego'&&P.heroForm({hero:'hwando',egoSovereignR1046:true},{})==='ego','EGO = 환도 + egoSovereignR1046(형상 켜짐·API 없음)');
+ ok(P.heroForm({hero:'hwando',egoSovereignR1046:true},egoOff)==='hwando','EGO 형상이 꺼졌으면 환도');
+ ok(P.heroForm(null,{})==='hwando'&&P.heroForm({},{})==='hwando','플레이어 없음 → 환도');
+ for(const h of ['hwando','seoha','neon','michaela','lauren','hunter','slayer','gunner'])ok(P.heroForm({hero:h},{})===h,'일반 영웅 그대로 '+h);
+ ok(P.heroGlb(P.heroForm({hero:'lauren',personaHeroR1113:true},{}))==='assets/r1305/persona-3d.glb','페르소나 → persona GLB');
+ ok(P.heroGlb(P.heroForm({hero:'hwando',egoSovereignR1046:true},egoOn))==='assets/r1305/ego-3d.glb','EGO → ego GLB');
+ ok(P.heroBase('persona')==='lauren'&&P.heroBase('ego')==='hwando'&&P.heroBase('seoha')==='seoha','형상의 바탕 영웅(판정·수치)');
+ ok(P.heroKind('persona')==='melee'&&P.heroKind('ego')==='melee'&&P.heroKind('seoha')==='ranged'&&P.heroKind('michaela')==='ranged'&&P.heroKind('neon')==='melee','형상·영웅 근접/원거리');
+ // 모든 영웅 모델 파일이 있고 서로 다름(다른 영웅 모델이 나오지 않음)
+ const crypto=require('crypto'),seen=new Map();
+ for(const id of P.HEROES3D){const g=P.heroGlb(id);ok(fs.existsSync(RT+g),'모델 있음 '+id+' '+g);const h=crypto.createHash('sha256').update(fs.readFileSync(RT+g)).digest('hex');ok(!seen.has(h),'모델이 다른 영웅과 겹치지 않음 '+id+(seen.has(h)?' = '+seen.get(h):''));seen.set(h,id);}
+ // 공격 그림: 영웅마다 제 그림, 윤서하는 서하 그림, EGO 는 환도, 페르소나는 라우렌 그림 + 언주빛 돌리기(이펙트에만)
+ const fx=id=>P.heroFxUrls(id).ha;
+ for(const h of ['hwando','seoha','neon','michaela','lauren','hunter','slayer','gunner'])ok(fx(h)==='assets/vfx/heroes/'+h+'-a.webp','제 공격 그림 '+h);
+ ok(fx('ego')==='assets/vfx/heroes/hwando-a.webp'&&fx('persona')==='assets/vfx/heroes/lauren-a.webp','형상은 바탕 영웅 그림');
+ ok(/hue-rotate\(100deg\)/.test(P.heroFxTint('persona','ha'))&&P.heroFxTint('persona','flare')===''&&P.heroFxTint('lauren','ha')===''&&P.heroFxTint('ego','hq')==='','페르소나만 언주빛(섬광 빼고)');
+ const inputs=JSON.parse(fs.readFileSync(ROOT+'/r96/runtime-inputs.json','utf8')),list=JSON.stringify(inputs);
+ for(const id of [...P.HEROES3D])for(const k of ['ha','hq','hs'])ok(list.includes('"'+P.heroFxUrls(id)[k]+'"'),'공격 그림이 배포 목록에 있음 '+id+' '+k);
+ {const m=/const TINT='([^']+)'/.exec(fs.readFileSync(CS+'persona-hero-r1113.js','utf8'));ok(m&&P.heroFxTint('persona','ha')===m[1],'페르소나 색 돌리기 = R1113 TINT 와 같음');}
+ ok(/heroForm\(player,window\)/.test(src)&&!/G\(\(\)=>player\.hero,/.test(src),'장면은 형상(heroForm)으로 영웅을 고름');
+ ok(/FORM_NAME\[id\]/.test(src),'이름표도 형상 이름(페르소나·EGO)');}
 console.log('R1487 CPU 검사 통과',n);
