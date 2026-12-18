@@ -6,7 +6,7 @@ const T=fs.readFileSync(path.join(R,'runtime-text','tower-summon-r1489.js'),'utf
 const Csrc=fs.readFileSync(path.join(R,'client-source','tower-summon-r1489.js'),'utf8');
 const H=fs.readFileSync(path.join(R,'runtime-text','index.html'),'utf8');
 let n=0;const ok=(c,m)=>{assert(c,m);n++;};
-ok(T===Csrc,'runtime-text 사본 같음');ok(T.includes("REV='R1489-tower-summon-3'"),'판 3');
+ok(T===Csrc,'runtime-text 사본 같음');ok(T.includes("REV='R1489-tower-summon-4'"),'판 4');
 const iT=H.indexOf('<script src="./tower-3d-r1431.js"></script>'),iS=H.indexOf('<script src="./tower-summon-r1489.js"></script>');
 ok(iT>0&&iS>iT,'탑 다음에 읽음');
 ok(!/crystal|CRYSTAL|FINAL=|awaken/i.test(T.replace(/고정값\([^)]*\)/,'')),'고정값(크리스털·각성·결전) 안 건드림');
@@ -26,7 +26,8 @@ function world(opt){opt=opt||{};
   makeRoom:(z)=>({enemies:(natives[z]||[]).map(e=>({...e}))}),
   actor3:(d,id,x,y,boss,l,def,mid)=>({id,x,y,profile:d,boss:!!boss,midboss:!!mid,hp:300,maxHp:300,damage:10,cd:1,name:'?',combatProfile:{aggro:10}}),
   toast:(t)=>toasts.push(t)};
- ctx.window=ctx;const rel=[];ctx.casts=0;ctx.tick=function(){ctx.ticks=(ctx.ticks||0)+1;while(rel.length)rel.shift()();};
+ ctx.window=ctx;const rel=[];ctx.casts=0;ctx.tick=function(){ctx.ticks=(ctx.ticks||0)+1;while(rel.length)rel.shift()();if(opt.r61)ctx.tickEnemies();};
+ if(opt.r61)opt.r61(ctx);
  if(!opt.noFields)ctx.__STORYWORLD_FIELDS_R61__={beginMotion:(e,kind,o)=>{if(opt.busy)return null;ctx.casts++;ctx.lastCast={kind,windup:o.windup};rel.push(o.onRelease);return {kind};}};
  ctx.fx=(t,x,y)=>{(ctx.fxs=ctx.fxs||[]).push(t);};
  ctx.addImage=p=>{(ctx.imgs=ctx.imgs||[]).push(p);};
@@ -121,4 +122,53 @@ ok(lone.length===2&&lone[0].from==='near','지역·장에 없으면 명단에서
  boss.hp=4000;w.ctx.time=5;w.ctx.tick();w.ctx.time=6;w.ctx.tick();w.ctx.time=7;w.ctx.tick();ok(r.enemies.filter(e=>e.towerAddR1489).length>=1,'다시 켜면 다음 차례는 나옴');}
 // 탑 밖에서는 아무것도 안 함
 {const w=world();const r={id:'ep1b06',enemies:[{hp:1,maxHp:100,towerR1431:true}]};w.ctx.room=r;for(let i=0;i<3;i++){w.ctx.time=i;w.ctx.tick();}ok(r.enemies.length===1&&w.api.inspect().floor===null,'탑 밖은 그대로');}
+
+// ── 판 4(#1420 병합 뒤 자동 리뷰 3건) ──
+// ③ 그리는 쪽이 거르는 모델: 원본 파일에서 다시 읽어 표가 맞는지
+{const CS=f=>fs.readFileSync(path.join(R,'client-source',f),'utf8');const g=W.api.gates,F=P.fits;
+ const zs=(src,re)=>{const m=src.match(re);return m?m[1].split(',').map(x=>x.trim().replace(/'/g,'')).filter(Boolean).sort().join(','):null;};
+ ok(zs(CS('mob-3d-r1329.js'),/const ZONES=new Set\(\[([^\]]*)\]\)/)===[...g.ZONE_ONLY.r1329].sort().join(','),'R1329 지역 표 = 원본');
+ ok(zs(CS('mob-3d-r1338.js'),/const ZONES=new Set\(\[([^\]]*)\]\)/)===[...g.ZONE_ONLY.r1338].sort().join(','),'R1338 지역 표 = 원본');
+ ok(/ZONE='dist00'/.test(CS('mob-3d-r1312.js'))&&g.ZONE_ONLY.r1312.join()==='dist00','R1312 지역 = 원본');
+ const k15=[...CS('mob-3d-r1315.js').matchAll(/(\w+):\{zone:'(\w+)'(,boss:true)?/g)].map(m=>({k:m[1],z:m[2],b:!!m[3]}));
+ ok(k15.length===2&&k15.every(x=>x.b?g.NEVER.includes('r1315:'+x.k):g.KIND_ZONE['r1315:'+x.k]===x.z),'R1315 종류별 지역·보스 = 원본');
+ ok(/SAMONG_KINDS=new Set\(\['enemyCommandEntity','enemyCommandCraft'\]\)/.test(CS('mob-3d-hf-r1410.js'))&&g.NEVER.includes('r1410:enemyCommandEntity')&&g.NEVER.includes('r1410:enemyCommandCraft'),'사몽 전용 = 원본');
+ for(const tag of g.NO3D_TAGS){const f={r1410:'mob-3d-hf-r1410.js'}[tag]||'mob-3d-'+tag+'.js';ok(zs(CS(f),/const NO3D=new Set\(\[([^\]]*)\]\)/)===[...g.NO3D].sort().join(','),tag+' 2D 고정 방 = 원본');}
+ ok(!F('r1315:glutton','ep1b04')&&!F('r1315:glutton','ep1b06'),'탐식(보스 전용)은 소환 후보 아님');
+ ok(F('r1315:knight','ep1b08')&&!F('r1315:knight','ep1b06'),'전극 기사는 제 지역 탑 방에서만');
+ ok(!F('r1338:balrog','ep1b06')&&F('r1338:balrog','dist06'),'발록은 지옥문 방에서만');
+ ok(F('r1329:eggkeeper','dist02')&&!F('r1329:eggkeeper','cult03'),'R1329 는 제 지역들에서만');
+ ok(!F('r1312:guard','ep1b06')&&F('r1312:guard','dist00'),'R1312 는 뿌리 지역에서만');
+ ok(!F('r1410:enemyCommandEntity','ep1b06'),'사몽 전용은 탑에서 안 씀');
+ ok(!F('r1330:ledgerWatcher','last302')&&F('r1316:x','last302')&&F('r1330:ledgerWatcher','ep1b06'),'마지막 결전 2D 방은 그 표만 거름');
+ const pz=P.poolOf({zone:'ep1b06',name:'보스',key:'r1330:mammon'},[{name:'발록 · 지옥의 문지기'},{name:'탐식'},{name:'경비'}],[],new Map([['발록 · 지옥의 문지기','r1338:balrog'],['탐식','r1315:glutton'],['경비','r1410:mobA']]));
+ ok(pz.length===1&&pz[0].key==='r1410:mobA','그려지지 않을 모델은 건너뛰고 다음 후보');}
+// ② 같은 지역 층이 이어져도 소환 몸 id 가 겹치지 않음
+{const w=world();const ids=[];
+ for(let f=0;f<2;f++){const boss={name:'회장에게 고용된 총지배인 · 맘몬',hp:10000,maxHp:10000,damage:40,x:16,y:15.5,towerR1431:true,id:'b'+f};
+  const r=w.mkRoom('ep1b06',{zone:'ep1b06',name:'회장에게 고용된 총지배인 · 맘몬',key:'r1330:mammon'},boss);w.ctx.room=r;const t0=f*100;
+  w.ctx.time=t0;w.ctx.tick();w.ctx.time=t0+.5;for(let k=0;k<5;k++)w.ctx.tick();boss.hp=7000;w.ctx.time=t0+1;w.ctx.tick();w.ctx.time=t0+1.9;w.ctx.tick();
+  ids.push(...r.enemies.filter(e=>e.towerAddR1489).map(e=>e.id));}
+ ok(ids.length===2&&ids[0]!==ids[1],'같은 지역 다음 층 소환 id 다름('+ids.join(' / ')+')');}
+// ① 중간보스 층(engaged=false): R61 정리(!room.engaged)에 지워지지 않고, 죽으면 R61 길(보상 없음)
+const r61=ctx=>{ctx.rewards=0;ctx.removed=0;
+ ctx.tickEnemies=function(){const rm=ctx.room;if(ctx.killInTick){const v=rm.enemies.find(e=>e.towerAddR1489&&e.hp>0);if(v){v.hp=0;ctx.killEnemy(v);}ctx.killInTick=false;}
+  const own=e=>e.r61Summoned&&e.r61Summoned.owner;const rows=rm.enemies.filter(e=>e.r61Summoned&&(!rm.enemies.some(o=>o.id===own(e)&&o.hp>0)||!rm.engaged));
+  for(const e of rows){e.hp=0;e.deadRecorded=true;ctx.removed++;}rm.enemies=rm.enemies.filter(e=>!rows.includes(e));};
+ ctx.killEnemy=function(e){if(e.r61Summoned){e.deadRecorded=true;ctx.room.enemies=ctx.room.enemies.filter(o=>o!==e);return;}e.deadRecorded=true;ctx.rewards++;};};
+for(const engaged of [false,true]){const w=world({r61});const boss={id:'mb',name:'회장에게 고용된 총지배인 · 맘몬',hp:10000,maxHp:10000,damage:40,x:16,y:15.5,towerR1431:true,midboss:!engaged};
+ const r=w.mkRoom('ep1b06',{zone:'ep1b06',name:'회장에게 고용된 총지배인 · 맘몬',key:'r1330:mammon',mid:!engaged},boss);r.engaged=engaged;w.ctx.room=r;const tag=engaged?'보스 층':'중간보스 층';
+ w.ctx.tick();w.ctx.time=.5;for(let k=0;k<5;k++)w.ctx.tick();boss.hp=7000;w.ctx.time=1;w.ctx.tick();w.ctx.time=1.9;w.ctx.tick();
+ for(let k=0;k<4;k++){w.ctx.time=2+k*.1;w.ctx.tick();}
+ const adds=r.enemies.filter(e=>e.towerAddR1489);ok(adds.length===1&&w.ctx.removed===0,tag+': 소환이 R61 정리에 안 지워짐');
+ ok(adds[0].r61Summoned&&adds[0].r61Summoned.owner==='mb',tag+': 틀 밖에서는 R61 표시 그대로');
+ w.ctx.killInTick=true;w.ctx.time=2.6;w.ctx.tick();ok(w.ctx.rewards===0&&!r.enemies.some(e=>e.towerAddR1489),tag+': 틀 안에서 죽어도 R61 길(보상 없음)');
+ boss.hp=4000;w.ctx.time=3;w.ctx.tick();w.ctx.time=3.9;w.ctx.tick();ok(r.enemies.filter(e=>e.towerAddR1489).length===1,tag+': 다음 차례도 나옴');
+ boss.hp=0;boss.deadRecorded=true;w.ctx.time=5;w.ctx.tick();ok(!r.enemies.some(e=>e.towerAddR1489),tag+': 보스가 쓰러지면 함께 사라짐');ok(w.ctx.rewards===0,tag+': 보상 없음');}
+// 함께하기 복제본(소환 id+':coop:n')도 보스와 함께 치움
+{const w=world();const boss={id:'b',name:'회장에게 고용된 총지배인 · 맘몬',hp:10000,maxHp:10000,damage:40,x:16,y:15.5,towerR1431:true};
+ const r=w.mkRoom('ep1b06',{zone:'ep1b06',name:'회장에게 고용된 총지배인 · 맘몬',key:'r1330:mammon'},boss);w.ctx.room=r;
+ w.ctx.tick();w.ctx.time=.5;for(let k=0;k<5;k++)w.ctx.tick();boss.hp=7000;w.ctx.time=1;w.ctx.tick();w.ctx.time=1.9;w.ctx.tick();
+ const a=r.enemies.find(e=>e.towerAddR1489);r.enemies.push({...a,id:a.id+':coop:1',coopReplicaR62:true});boss.hp=0;boss.deadRecorded=true;w.ctx.time=3;w.ctx.tick();
+ ok(!r.enemies.some(e=>e.towerAddR1489),'복제본까지 치움');}
 console.log('R1489 CPU check OK',n,'assertions');
