@@ -40,7 +40,11 @@ function frame(g,dt){g.api.snapCoreWalkers();engine(g,dt);g.api.coreTick(dt);g.t
  // 2. 공격 자세: 친 직후엔 휘두르기, 다음 박자 직전엔 준비, 그 사이엔 없음(대기)
  const t0=e.r600CoreAt;const at=p=>g.api.coreSwing(e,t0+p);
  const cp=A=>A&&{...A},a1=cp(at(.05)),a2=cp(at(.6)),a3=cp(at(.85));/* 같은 객체를 다시 쓰므로 바로 떠 둔다 */assert(a1&&a1.elapsed>=a1.castWindup150,'swing just after a hit');assert.equal(a2,null,'idle between beats');assert(a3&&a3.elapsed<a3.castWindup150,'windup before the next hit');
- assert(a1.r600Fake&&a1.committed&&a1.id===-600);{const d=Math.hypot(e.x,e.y);assert(Math.abs(Math.cos(a1.angle)+e.x/d)<1e-9&&Math.abs(Math.sin(a1.angle)+e.y/d)<1e-9,'faces the core');}ok('draw-only swing pose follows the 1 s hit beat (windup → strike → idle), aimed at the core');
+ assert(a1.r600Fake&&a1.committed&&a1.id<=-601);{const d=Math.hypot(e.x,e.y);assert(Math.abs(Math.cos(a1.angle)+e.x/d)<1e-9&&Math.abs(Math.sin(a1.angle)+e.y/d)<1e-9,'faces the core');}ok('draw-only swing pose follows the 1 s hit beat (windup → strike → idle), aimed at the core');
+ // R1495b(제미나이 91번 G1): 휘두른 뒤 마무리 칸까지 — 시트 시간(windup+active+recovery) 끝 가까이 간다
+ {const sh=e.combatProfile.attackShape,tot=sh.windup+sh.active+.35,r1=cp(at(.25)),r2=cp(at(.54));assert(r1&&r1.elapsed>r1.castWindup150+sh.active-1e-9,'recovery after the strike');assert(r2&&r2.elapsed/tot>.9&&r2.elapsed<tot,'reaches the end of the sheet: '+(r2&&r2.elapsed/tot));
+  const s1=at(.05),id1=s1.id;s1.r1064=true;assert.equal(at(.1).id,id1,'same beat keeps its number');assert.equal(at(.85).id,id1-1,'next windup is a new attack number');assert.equal(at(.86).r1064,undefined,'old beat marks do not leak');/* 시간은 앞으로만 간다(실제 게임) */
+  ok('swing plays through recovery (sheet '+(r2.elapsed/tot*100).toFixed(0)+'%) and each beat is a new attack (R1064/R286 see separate swings)');}
  e.attack={elapsed:.1};assert.equal(g.api.coreSwing(e,t0+.05),null);e.attack=null;e.boss=true;assert.equal(g.api.coreSwing(e,t0+.05),null);e.boss=false;ok('never overrides a real attack or a boss');}
 {// 3. 영웅이 경계(4칸 근처)를 오가도 쫓기↔코어 걷기가 매 프레임 바뀌지 않는다
  const g=world(),e={x:6,y:0,hp:100,r600Core:true,speed:1.2};g.api.room.enemies.push(e);let flips=0,last=null;
@@ -60,6 +64,20 @@ function frame(g,dt){g.api.snapCoreWalkers();engine(g,dt);g.api.coreTick(dt);g.t
  ok('12 walkers from one side spread around the core (min gap '+minD.toFixed(2)+' cells), inner ring first');
  const xs=E.map(e=>[e.x,e.y]);for(let i=0;i<60*3;i++)frame(g,1/60);assert(E.every((e,i)=>e.x===xs[i][0]&&e.y===xs[i][1]&&!e.moving),'still');ok('once placed they stay put');
  E[0].hp=0;g.player.x=E[1].x+2;g.player.y=E[1].y;frame(g,1/60);assert.equal(E[1].r600Slot,null);ok('dead or hero-chasing walkers give their spot back');}
+{// 5b(제미나이 91번 G2). 안쪽 고리 몹이 죽으면 가까운 바깥 고리 몹이 안쪽 빈 자리로 걸어 들어가 코어 곁에 선다
+ const g=world();for(let i=0;i<14;i++)g.api.room.enemies.push({x:8+i*.3,y:.2*(i%3),hp:100,r600Core:true,speed:1.4+.05*i});
+ for(let i=0;i<60*20;i++)frame(g,1/60);const E=g.api.room.enemies,K=g.api.K,ring=e=>Math.round((Math.hypot(e.x,e.y)-K.CORE_STOP)/K.SLOT_GAP)+0;
+ const outer=E.filter(e=>ring(e)>0);assert(outer.length>0,'some in ring 1');const o=outer[0];
+ const inner=E.filter(e=>ring(e)===0).sort((a,b)=>Math.hypot(a.x-o.x,a.y-o.y)-Math.hypot(b.x-o.x,b.y-o.y))[0];inner.hp=0;
+ for(let i=0;i<60*4;i++)frame(g,1/60);assert.equal(ring(o),0,'moved inward');assert(o.r600AtCore);
+ let minD=9;const L=E.filter(e=>e.hp>0);for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++)minD=Math.min(minD,Math.hypot(L[i].x-L[j].x,L[i].y-L[j].y));assert(minD>=K.SLOT_GAP*.95,'gap '+minD);
+ ok('when an inner mob dies, a nearby outer-ring mob walks into the free inner spot (no standing off in mid-air)');
+ const xs=L.map(e=>[e.x,e.y]);for(let i=0;i<60*3;i++)frame(g,1/60);assert(L.every((e,i)=>e.x===xs[i][0]&&e.y===xs[i][1]),'settled');ok('and then everyone stays put again');}
+{// 5c(제미나이 91번 G2). 60마리가 몰려도 바깥 한 점에 겹쳐 서지 않는다
+ const g=world();for(let i=0;i<60;i++)g.api.room.enemies.push({x:7+i*.2,y:.3*(i%5)-.6,hp:100,r600Core:true,speed:1.2+.02*i});
+ for(let i=0;i<60*30;i++)frame(g,1/60);const E=g.api.room.enemies;assert(E.every(e=>e.r600AtCore),'all arrived');
+ let minD=9;for(let i=0;i<E.length;i++)for(let j=i+1;j<E.length;j++)minD=Math.min(minD,Math.hypot(E[i].x-E[j].x,E[i].y-E[j].y));if(minD<g.api.K.SLOT_GAP*.95){for(let i=0;i<E.length;i++)for(let j=i+1;j<E.length;j++){const d=Math.hypot(E[i].x-E[j].x,E[i].y-E[j].y);if(d<.665)console.log(i,j,d.toFixed(3),Math.hypot(E[i].x,E[i].y).toFixed(3),Math.hypot(E[j].x,E[j].y).toFixed(3),JSON.stringify(E[i].r600Slot),JSON.stringify(E[j].r600Slot));}}assert(minD>=g.api.K.SLOT_GAP*.95,'60 mobs min gap '+minD);
+ ok('60 walkers fill rings without stacking on one point (min gap '+minD.toFixed(2)+')');}
 // 6. 그리기 감싸기: 가짜 공격은 그린 동안만 꽂고 되돌린다
 assert(/drawEnemy=function\(e,\.\.\.a\)\{let A=null;if\(e&&e\.r600AtCore&&here\(\)\)/.test(src));assert(/finally\{if\(e\.attack===A\)e\.attack=null;e\.moving=mv;\}/.test(src));ok('drawEnemy wrapper puts the swing pose only while drawing and restores attack/moving');
 assert(/castWindup150=w/.test(seg('function coreSwing','return A;}')),'skip melee warning');ok('swing pose sets castWindup150 so no melee warning footprint is drawn');
