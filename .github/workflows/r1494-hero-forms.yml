@@ -1,0 +1,61 @@
+name: R1494 full-3D heroes (headless)
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'r96/qa/r1494/**'
+      - 'r96/client-source/tower-full3d-r1487.js'
+      - '.github/workflows/r1494-hero-forms.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: r1494-hero-forms-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  heroes:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        heroes: ['hwando,seoha,neon,michaela,lauren', 'hunter,slayer,gunner,persona,ego']
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          show-progress: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Build site
+        run: python scripts/build-r96.py
+      - name: CPU check
+        run: node r96/qa/r1487/r1487-cpu-check.cjs
+      - name: Install pinned test browser
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.56.0
+          ok=0; if timeout 240 npx playwright install --with-deps chromium; then ok=1; fi
+          if [ "$ok" != 1 ]; then npx playwright install chromium; fi
+      - name: Every hero in full 3D
+        env:
+          SW_URL: http://127.0.0.1:4396/site/
+          HEROES: ${{ matrix.heroes }}
+          OUT: r96/qa/r1494/evidence/
+        run: |
+          mkdir -p r96/qa/r1494/evidence
+          python -m http.server 4396 --bind 127.0.0.1 --directory r96/hospital-three-pc > /tmp/r1494-http.log 2>&1 &
+          sleep 2
+          node r96/qa/r1494/hero-forms-browser.mjs 2>&1 | tee r96/qa/r1494/evidence/log.txt
+          exit ${PIPESTATUS[0]}
+      - name: Keep evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: r1494-hero-forms-${{ strategy.job-index }}
+          path: r96/qa/r1494/evidence
+          if-no-files-found: warn
