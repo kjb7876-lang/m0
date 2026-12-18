@@ -47,6 +47,14 @@ jobs:
           sleep 2
           set -o pipefail
           OUT="$PWD/r96/qa/r1487/evidence-k/" timeout 3000 node r96/qa/r1487/r1487k-browser.mjs 2>&1 | tee r96/qa/r1487/evidence-k/result.txt
+      - name: Print screenshots into the log (artifacts are not reachable from the review session)
+        if: always()
+        run: |
+          for f in keys-hud lock-on; do
+            g=r96/qa/r1487/evidence-k/$f.png
+            [ -f "$g" ] || continue
+            echo "=== PNG-BEGIN $f ==="; base64 -w 0 "$g"; echo; echo "=== PNG-END $f ==="
+          done
       - name: Keep evidence
         if: always()
         uses: actions/upload-artifact@v4
