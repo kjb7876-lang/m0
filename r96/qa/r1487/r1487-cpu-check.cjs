@@ -252,5 +252,7 @@ ok(/bossStart\(/.test(src.replace(/function bossStart[\s\S]*?\n/,''))&&/applyRim
  for(const id of [...P.HEROES3D])for(const k of ['ha','hq','hs'])ok(list.includes('"'+P.heroFxUrls(id)[k]+'"'),'공격 그림이 배포 목록에 있음 '+id+' '+k);
  {const m=/const TINT='([^']+)'/.exec(fs.readFileSync(CS+'persona-hero-r1113.js','utf8'));ok(m&&P.heroFxTint('persona','ha')===m[1],'페르소나 색 돌리기 = R1113 TINT 와 같음');}
  ok(/heroForm\(player,window\)/.test(src)&&!/G\(\(\)=>player\.hero,/.test(src),'장면은 형상(heroForm)으로 영웅을 고름');
- ok(/FORM_NAME\[id\]/.test(src),'이름표도 형상 이름(페르소나·EGO)');}
+ ok(/FORM_NAME\[id\]/.test(src),'이름표도 형상 이름(페르소나·EGO)');
+ // R1494b(제미나이 88번 리뷰): 색 돌리기가 실패해도 공격 그림이 사라지지 않고 원래 경로로 떨어짐
+ {const t=/async function texture\(T,url,tint\)\{([\s\S]*?)\n\/\//.exec(src);ok(t&&/if\(tint&&typeof createImageBitmap==='function'\)try\{/.test(t[1])&&/catch\(_\)\{R\.tintFail/.test(t[1])&&/if\(!g\)/.test(t[1])&&t[1].indexOf('catch(_)')<t[1].indexOf('TextureLoader'),'색 돌리기 실패 시 원래 TextureLoader 로 폴백');}}
 console.log('R1487 CPU 검사 통과',n);
