@@ -26,7 +26,7 @@ await A(()=>{const P=window.__r1491,mv=moveActor,tk=tick,sep=separate3;let depth
  moveActor=function(a,dx,dy){if(depth&&a===player)P.calls.push(+dx||0,+dy||0);return mv.apply(this,arguments);};
  tick=function(dt){if(depth)return tk.apply(this,arguments);depth=1;P.calls=[];const bx=player.x,by=player.y;try{return tk.apply(this,arguments);}finally{depth=0;if(player.moving&&dt>0){P.lg.n++;if(Math.hypot((+player.moveVX150||0)-(player.x-bx)/dt,(+player.moveVY150||0)-(player.y-by)/dt)>1e-3)P.lg.off++;if(window.__STORYWORLD_WALK_FACE_R1491__?.inspect?.().showing)P.lg.leak++;}const lim=SPEED*dt*1.06+.05;let sx=0,sy=0;for(let i=0;i<P.calls.length;i+=2){const d=Math.hypot(P.calls[i],P.calls[i+1]);if(d>1e-6&&d<=lim){sx+=P.calls[i];sy+=P.calls[i+1];}}P.intent=player.moving&&Math.hypot(sx,sy)>1e-6?{x:sx,y:sy,t:time}:null;}};
  separate3=function(){const r=sep.apply(this,arguments);if(P.crowd&&depth&&player.moving&&P.calls.length){const x=P.calls[P.calls.length-2],y=P.calls[P.calls.length-1],d=Math.hypot(x,y);if(d>1e-6&&d<1){player.x-=x/d*.16;player.y-=y/d*.16;P.push++;}}return r;};});
-const report=[];let fail=0;
+const report=[];let fail=0,short=0;
 for(const Z of ZONES)for(const HH of HEROES)for(const FX of FIXES){const [H,form]=HH.split(':');
  try{await go(p,Z);}catch(e){console.log('ZONE FAIL',Z,HH,FX,String(e).slice(0,160));fail++;continue;}// R1494: 구역에 못 들어가면 실패
  await A(async ([h,form])=>{await ensureImages(heroPaths(h));player.hero=h;player.egoSovereignR1046=form==='ego';player.personaHeroR1113=form==='persona';player.hp=player.maxHp=1e9;player.invincible=9999;},[H,form]);
@@ -50,7 +50,7 @@ for(const Z of ZONES)for(const HH of HEROES)for(const FX of FIXES){const [H,form
  report.push(line);console.log(JSON.stringify(line).slice(0,2400));
  if(FX!=='off'&&(rate>.15||best>.6))fail++;
  // R1494(제미나이 76·79·81, Dots 75·80): 표본이 모자라거나 3D 가 안 떴거나 프레임 안에서 예외가 잡혔으면 '건너뜀'이 아니라 실패.
- if(FX!=='off'&&o.length<MINS){fail++;console.log('TOO FEW SAMPLES',Z,HH,FX,o.length,'<',MINS);}
+ if(FX!=='off'&&o.length<MINS){fail++;short++;console.log('TOO FEW SAMPLES',Z,HH,FX,o.length,'<',MINS);}
  if(FX==='off'&&o.length<MINS)console.log('LOW SAMPLES (reference only)',Z,HH,FX,o.length);
  if(!ok3d){fail++;console.log('NO 3D HERO',Z,HH,FX);}
  if(FX!=='off'&&(r.f0||0)>0){fail++;console.log('FRAME ERRORS',Z,HH,FX,r.f0);}
@@ -60,4 +60,4 @@ for(const Z of ZONES)for(const HH of HEROES)for(const FX of FIXES){const [H,form
 }
 const want=ZONES.length*HEROES.length*FIXES.length;if(report.length!==want){fail++;console.log('CASE COUNT',report.length,'!=',want);}
 if(process.env.OUT)fs.writeFileSync(process.env.OUT,JSON.stringify(report,null,1));
-await b.close();console.log(fail?`RESULT FAIL ${fail}`:'RESULT PASS');process.exit(fail?1:0);// R1493: 실패면 0 이 아니게 끝난다(제미나이 69번)
+await b.close();console.log(fail?`RESULT FAIL ${fail}${fail===short?' (samples only)':''}`:'RESULT PASS');process.exit(!fail?0:fail===short?3:1);// R1494: 3 = 표본만 모자람(헤드리스가 느려진 경우) → 워크플로가 새 브라우저로 다시 잰다// R1493: 실패면 0 이 아니게 끝난다(제미나이 69번)
