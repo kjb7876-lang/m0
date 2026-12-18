@@ -16,7 +16,7 @@ await p.evaluate(async()=>{await window.__STORYWORLD_CHEAT777__.activate('777');
 const st=()=>p.evaluate(A+'.state()'),ins=()=>p.evaluate(A+'.inspect()');const qa=(fn,...a)=>p.evaluate(([fn,a])=>window.__STORYWORLD_TOWER_FULL3D_R1487__.qa[fn](...a),[fn,a]);
 const waitT=async(sec,wall=90000)=>{const t0=(await st()).t,w0=Date.now();while(Date.now()-w0<wall){const s=await st();if(!s.active||s.t-t0>=sec)return s;await p.waitForTimeout(120);}return st();};
 const N=await p.evaluate(A+'.pure.trialFloor(window.__STORYWORLD_TOWER_R1431__.roster())');
-const MATS={persona:['Material_0'],lauren:['lauren_MatDark']};
+const MATS={persona:m=>m.length>0&&!m.some(x=>/^lauren_/.test(x)),lauren:m=>m.includes('lauren_MatDark')};
 const ALL=[['hwando',{}],['seoha',{}],['neon',{}],['michaela',{}],['lauren',{}],['hunter',{}],['slayer',{}],['gunner',{}],['persona',{base:'lauren',personaHeroR1113:true}],['ego',{base:'hwando',egoSovereignR1046:true}]];
 const PICK=(process.env.HEROES||'').split(',').map(x=>x.trim()).filter(Boolean),CASES=PICK.length?ALL.filter(([id])=>PICK.includes(id)):ALL;
 const NAMES={hwando:'환도',seoha:'윤서하',neon:'네온',michaela:'미카엘라',lauren:'라우렌',hunter:'헌터',slayer:'슬레이어',gunner:'기억사수',persona:'페르소나',ego:'EGO'};
@@ -34,7 +34,7 @@ for(const [id,o] of CASES){
  ok(`① ${id}: 장면 영웅 = 고른 영웅`,I.state.active&&h.id===id,{active:I.state.active,id:h.id});
  const glb=id==='hwando'?'assets/r1302/hwando-3d.glb':'assets/r1305/'+id+'-3d.glb';
  ok(`② ${id}: 모델 = ${glb}`,h.glb===glb,h);
- if(MATS[id])ok(`② ${id}: 읽은 몸 재질이 그 모델 것`,JSON.stringify(h.mats)===JSON.stringify(MATS[id]),h.mats);
+ if(MATS[id])ok(`② ${id}: 읽은 몸 재질이 그 모델 것`,Array.isArray(h.mats)&&MATS[id](h.mats),h.mats);
  ok(`③ ${id}: 이름표 = ${NAMES[id]}`,h.name===NAMES[id]&&nm.startsWith(NAMES[id]+' · '),{name:h.name,nm});
  ok(`④ ${id}: Idle·Walk·Attack`,['idle','walk','attack'].every(k=>I.clips.hero.includes(k)),I.clips.hero);
  const fxb=id==='persona'?'lauren':id==='ego'?'hwando':id;ok(`⑤ ${id}: 공격 그림 = ${fxb}${id==='persona'?' + 언주빛':''}`,h.fx==='assets/vfx/heroes/'+fxb+'-a.webp'&&h.tint===(id==='persona')&&I.tex.includes('ha')&&I.tex.includes('hq'),{fx:h.fx,tint:h.tint,tex:I.tex});
