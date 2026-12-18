@@ -250,6 +250,9 @@ ok(/bossStart\(/.test(src.replace(/function bossStart[\s\S]*?\n/,''))&&/applyRim
  Lk={yaw:0,pitch:-.3,dist:4.2};Lk=P.lockStep(Lk,tg,1/60);ok(Lk.yaw>0&&Lk.yaw<.3,'한 프레임에 홱 돌지 않음');
  Lk=P.lockStep({yaw:3,pitch:0,dist:4},{yaw:-3,pitch:0},1/60);ok(Lk.yaw>3-1e-9||Lk.yaw<-3,'짧은 쪽(±π 넘어)으로 돎');
  ok(P.lockLook({hx:1,hz:1,bx:1,bz:1}).yaw===null,'같은 자리면 yaw 바꾸지 않음');
+ ok(P.lockLook({hx:0,hz:0,bx:.2,bz:-.1}).yaw===null&&P.lockLook({hx:0,hz:0,bx:.5,bz:0}).yaw!==null&&P.LOCK_NEAR===.35,'보스와 0.35칸 안에서 스치면 좌우 그대로(180° 홱 돌기 막음)');
+ ok(P.cardKey({code:'Numpad0',key:'Insert'})==='0'&&P.cardKey({code:'Numpad3',key:'PageDown'})==='3'&&P.cardKey({code:'Digit2',key:'2'})==='2'&&P.cardKey({code:'Escape',key:'Escape'})==='Escape'&&P.cardKey({code:'',key:'1'})==='1','고르기 창: NumLock 꺼진 숫자패드도 숫자');
+ ok(/r87-tm \.slots \[data-s="lock"\]\{display:none\}/.test(src)&&/!R\.paused&&!panelOpen\(\)&&!G\(\(\)=>loading,false\)\)camKeys\(dt\)/.test(src)&&/eye:\(H\.gy\|\|0\)\+2\.6/.test(src),'터치판엔 3 고정 칸 숨김 · 불러오는 중엔 시점 안 돎 · 보스 고정 눈높이 고정');
  // 일시정지 메뉴·안내
  ok(P.pauseKey('Digit1')==='resume'&&P.pauseKey('Enter')==='resume'&&P.pauseKey('Digit2')==='quarter'&&P.pauseKey('Digit3')==='exit'&&P.pauseKey('KeyA')===null,'일시정지: 1·Enter 계속 · 2 쿼터뷰 · 3 탑 나가기');
  ok(P.EXIT_CONFIRM_S>1&&P.EXIT_CONFIRM_S<5&&/function exitArmed/.test(src)&&/armExit\(\)/.test(src)&&/function setPause\(v\)\{R\.paused=!!v;disarmExit\(\);/.test(src),'일시정지 3 은 두 번 눌러야 탑을 나감(보스 고정 3 과 헷갈림 방지)');

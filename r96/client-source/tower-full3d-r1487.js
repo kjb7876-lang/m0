@@ -22,7 +22,7 @@
 //    1·2·4(공격·블링크·고유기)는 R1487e 배치 그대로. 일시정지 메뉴는 1 계속·2 쿼터뷰·3 탑 나가기(Enter=계속), 고르기 창은 3 시험 층·0 '다음부터 묻지 않기'.
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_TOWER_FULL3D_R1487__)return;
-const REV='R1487k-tower-full3d-keys-4-r1494';
+const REV='R1487k-tower-full3d-keys-5-r1494';
 const fin=Number.isFinite,D2R=Math.PI/180,clamp=(v,a,b)=>v<a?a:v>b?b:v,fz=o=>Object.freeze(o);
 const G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}};
 const stats={offers:0,enters:0,leaves:0,wins:0,losses:0,switches:0,glLost:0,disposed:0,errors:0,frames:0,loads:0,loadFails:0,heroHits:0,bossHits:0,fx:{}};let lastError=null;
@@ -58,8 +58,10 @@ function camKeyStep(look,keys,dt){const L={yaw:look.yaw,pitch:look.pitch,dist:lo
  const sy=(h('camL')?1:0)-(h('camR')?1:0),sp=(h('camU')?1:0)-(h('camD')?1:0),sz=(h('zoomOut')?1:0)-(h('zoomIn')?1:0);
  if(sy)L.yaw=wrapAng(L.yaw+sy*CAM_RATE.yaw*dt);if(sp)L.pitch=clampPitch(L.pitch+sp*CAM_RATE.pitch*dt);if(sz)L.dist=clamp(L.dist+sz*CAM_RATE.zoom*dt,CAM_RATE.dmin,CAM_RATE.dmax);return L;}
 // 보스 고정 시점: 영웅→보스 방향을 보고, 카메라 눈높이에서 보스 몸 가운데를 조준(원거리 영웅 탄이 보스로 감). 위아래는 −0.5~+0.12 rad 안.
+// 보스와 0.35칸 안으로 겹치면 좌우는 그대로 둠(스쳐 지날 때 180° 홱 도는 것 막기)
+const LOCK_NEAR=.35;
 function lockLook({hx,hz,bx,bz,eye,bmid,dist}){const dx=bx-hx,dz=bz-hz,d=Math.hypot(dx,dz);if(!fin(d))return null;const yaw=facingYaw(dx,dz);
- const p=Math.atan2((fin(bmid)?bmid:1.5)-(fin(eye)?eye:2.6),d+(fin(dist)?dist:4.2));return {yaw:d<1e-6?null:yaw,pitch:clamp(p,-.5,.12)};}
+ const p=Math.atan2((fin(bmid)?bmid:1.5)-(fin(eye)?eye:2.6),d+(fin(dist)?dist:4.2));return {yaw:d<LOCK_NEAR?null:yaw,pitch:clamp(p,-.5,.12)};}
 function lockStep(look,tgt,dt){if(!tgt)return look;const k=1-Math.exp(-Math.max(0,dt)*6);const L={...look};if(tgt.yaw!=null)L.yaw=wrapAng(L.yaw+wrapAng(tgt.yaw-L.yaw)*k);L.pitch=clampPitch(L.pitch+(tgt.pitch-L.pitch)*k);return L;}
 // 일시정지 메뉴 숫자키
 const PAUSE_KEYS=fz({Digit1:'resume',Numpad1:'resume',Enter:'resume',NumpadEnter:'resume',Digit2:'quarter',Numpad2:'quarter',Digit3:'exit',Numpad3:'exit'});
@@ -203,7 +205,7 @@ function arenaBoxes(TW,layout){let out=[];
  return out.map(b=>({name:String(b.name||''),min:[b.min[0],b.min[1]],max:[b.max[0],b.max[1]],h:fin(b.h)?b.h:6,seal:!!b.seal}));}
 
 const pure=fz({KEYS,settings,isTrialBoss,offer,REASON,PITCH,clampPitch,forward,rightOf,orbit,facingYaw,wrapAng,ROOM,segBox,camCollide,moveDir,pushOut,slide,inArc,bossPick,ENRAGE,enraged,HIT_CAP,capHit,BOSS_DMG,HERO_DMG,BOSS_PAT,
- trialFloor,canJump,trialHint,bossStart,RIM,rimShader,pickTowerBoss,sceneReuse,clipMap,bossGlbOf,BATCHES,inBatch,bossHeight,keyAction,KEYMAP,CAM_ACTS,CAM_RATE,camKeyStep,lockLook,lockStep,PAUSE_KEYS,pauseKey,EXIT_CONFIRM_S,KEY_HINT,LOCK_KEY,groundPick,easeGround,closeLift,heroAlpha,dressKeep,HIT_FX,FLARE_URL,FLASH,flashAlpha,toEngine,fromEngine,hpSync,BOSS_DPS,dpsTake,FX_MAX,fxAlpha,nearFade,HEROES3D,heroKind,heroGlb,heroForm,heroBase,heroFxUrls,heroFxTint,FORM_NAME,BOSS_GLB,ROOM_GLB,LAYOUT_URL,SIZE,arenaBoxes});
+ trialFloor,canJump,trialHint,bossStart,RIM,rimShader,pickTowerBoss,sceneReuse,clipMap,bossGlbOf,BATCHES,inBatch,bossHeight,keyAction,KEYMAP,LOCK_NEAR,cardKey,CAM_ACTS,CAM_RATE,camKeyStep,lockLook,lockStep,PAUSE_KEYS,pauseKey,EXIT_CONFIRM_S,KEY_HINT,LOCK_KEY,groundPick,easeGround,closeLift,heroAlpha,dressKeep,HIT_FX,FLARE_URL,FLASH,flashAlpha,toEngine,fromEngine,hpSync,BOSS_DPS,dpsTake,FX_MAX,fxAlpha,nearFade,HEROES3D,heroKind,heroGlb,heroForm,heroBase,heroFxUrls,heroFxTint,FORM_NAME,BOSS_GLB,ROOM_GLB,LAYOUT_URL,SIZE,arenaBoxes});
 // ───────── 실행 ─────────
 const doc=typeof document!=='undefined'?document:null;
 const LS={get:k=>G(()=>window.localStorage.getItem(k),null),set:(k,v)=>{try{window.localStorage.setItem(k,v);}catch(_){}}};
@@ -254,6 +256,7 @@ const CSS=`body.r87-on #r1477Return,body.r87-on #r1477Return *{visibility:hidden
 #r1487Hud .r87-panel button,#r1487Card button,#r1487Btn,#r1487Trial{display:block;width:100%;margin:8px 0 0;padding:9px 12px;background:rgba(30,26,22,.92);color:#efe6cf;border:1px solid rgba(201,179,122,.6);font:inherit;cursor:pointer}
 #r1487Hud .r87-panel button:hover,#r1487Card button:hover:not([disabled]),#r1487Btn:hover{background:rgba(70,56,36,.95)}
 #r1487Hud .r87-touch{display:none;pointer-events:auto}
+#r1487Hud.r87-tm .slots [data-s="lock"]{display:none}
 #r1487Hud.r87-tm .r87-hero .slots{display:none}
 #r1487Hud .r87-touch .stick{position:absolute;left:28px;bottom:120px;width:110px;height:110px;border-radius:50%;border:1px solid rgba(201,179,122,.5);background:rgba(8,10,16,.35)}
 #r1487Hud .r87-touch .stick i{position:absolute;left:35px;top:35px;width:40px;height:40px;border-radius:50%;background:rgba(232,225,208,.4)}
@@ -475,7 +478,7 @@ function render3d(){const r=host();if(!r||r!==R.r||!R.scene){leave3d('abort','gp
  if(G(()=>gl.getContext().isContextLost(),false)){onLost();return;}
  const t0=clock();let dt=Math.min(.05,Math.max(0,t0-R.last));R.last=t0;R.dtLast=dt;
  if(!R.paused&&!R.qaHold&&!panelOpen()&&!G(()=>loading,false))step(dt);
- if(!R.paused&&!panelOpen())camKeys(dt);
+ if(!R.paused&&!panelOpen()&&!G(()=>loading,false))camKeys(dt);
  placeActors();placeCamera(dt);updateFx();
  const cv=gl.domElement,w=Math.max(1,cv.clientWidth|0),h=Math.max(1,cv.clientHeight|0),pr=gl.getPixelRatio();
  if(Math.abs(cv.width-Math.round(w*pr))>1||Math.abs(cv.height-Math.round(h*pr))>1)gl.setSize(w,h,false);
@@ -510,7 +513,7 @@ function setLock(v){R.lockOn=!!v;LS.set(LOCK_KEY,R.lockOn?'on':'off');const e=q(
 // 숫자키 시점 + 보스 고정(실제 시간 dt — 타격 멈춤과 무관)
 function camKeys(dt){const L=R.look;if(R.input.cam.size){const n=camKeyStep(L,R.input.cam,dt);L.yaw=n.yaw;L.pitch=n.pitch;L.dist=n.dist;}
  const H=R.H,B=R.B;if(lockOn()&&H&&B&&!B.dead&&!H.dead&&!R.input.cam.has('camL')&&!R.input.cam.has('camR')&&!R.input.cam.has('camU')&&!R.input.cam.has('camD')){
-  const t=lockLook({hx:H.x,hz:H.z,bx:B.x,bz:B.z,eye:R.cam?R.cam.position.y:null,bmid:(B.gy||0)+bossHeight(R.spec)*.5*(B.scale||1),dist:L.dist});const n=lockStep(L,t,dt);L.yaw=n.yaw;L.pitch=n.pitch;}}
+  const t=lockLook({hx:H.x,hz:H.z,bx:B.x,bz:B.z,eye:(H.gy||0)+2.6,bmid:(B.gy||0)+bossHeight(R.spec)*.5*(B.scale||1),dist:L.dist});const n=lockStep(L,t,dt);L.yaw=n.yaw;L.pitch=n.pitch;}}
 function placeCamera(dt){const H=R.H,L=R.look,cam=R.cam;if(!H||!cam)return;const tgt=_cam.t||(_cam.t={x:0,y:0,z:0});tgt.x=H.x;tgt.y=1.45+(H.gy||0);tgt.z=H.z;
  const want=orbit(tgt,L.yaw,L.pitch,L.dist,.55),cc=camCollide(tgt,want,R.boxes,{});let p=cc.pos;
  // 벽에 몰려 가까워지면 위로 올리고 시야를 넓힘(부드럽게)
@@ -609,7 +612,9 @@ function hudTick(){const H=R.H,B=R.B;if(!H||!R.hud)return;const hb=q('.r87-hero 
 // ── 입력(완전 3D 동안 엔진 입력을 가로챈다) ──
 const MOVE_ACTS=new Set(['up','down','left','right']);
 function inStage(t){const s=stage();return !!(s&&t&&(t===s||s.contains(t)));}
-function onKey(ev){stats.keys=(stats.keys||0)+1;if(R.card&&ev.type==='keydown'){const k=String(ev.key);if(k==='1'||k==='2'||k==='Escape'){ev.preventDefault();ev.stopImmediatePropagation();choose(k==='2'&&R.cardOffer&&R.cardOffer.full3d?'full3d':'quarter');}
+// 고르기 창: 숫자패드(NumLock 꺼짐 포함)도 같은 숫자로 읽음
+function cardKey(ev){const c=evCode(ev),m=/^(?:Digit|Numpad)([0-9])$/.exec(c);if(m)return m[1];if(c==='Escape')return 'Escape';return String(ev&&ev.key||'');}
+function onKey(ev){stats.keys=(stats.keys||0)+1;if(R.card&&ev.type==='keydown'){const k=cardKey(ev);if(k==='1'||k==='2'||k==='Escape'){ev.preventDefault();ev.stopImmediatePropagation();choose(k==='2'&&R.cardOffer&&R.cardOffer.full3d?'full3d':'quarter');}
   else if(k==='3'&&R.cardJump){ev.preventDefault();ev.stopImmediatePropagation();choose('jump');}
   else if(k==='0'){const rem=R.card.querySelector('input[data-c="remember"]');if(rem){rem.checked=!rem.checked;ev.preventDefault();ev.stopImmediatePropagation();}}return;}
  if(!R.active){onQuarterKey(ev);return;}if(['INPUT','TEXTAREA','SELECT'].includes(ev.target&&ev.target.tagName))return;const code=evCode(ev),act=keyAction(code);
