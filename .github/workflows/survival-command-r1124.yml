@@ -73,6 +73,9 @@ jobs:
         run: |
           mkdir -p "$SHOTS"
           python -m http.server 4396 --bind 127.0.0.1 --directory r96/hospital-three-pc > /tmp/survival-http.log 2>&1 &
+          # 서버가 받기 시작할 때까지 기다린다(바로 붙으면 첫 page.goto 가 ERR_CONNECTION_REFUSED 로 끝난 적 있음)
+          for i in $(seq 1 60); do curl -sf -o /dev/null http://127.0.0.1:4396/site/ && break; sleep 1; done
+          if [ -n "$SW_BASELINE_URL" ]; then curl -sf -o /dev/null "$SW_BASELINE_URL" || { cat /tmp/survival-http.log; exit 1; }; fi
           node r96/qa/r1124/survival-command-browser.cjs
       - name: Preserve assertions and screenshots
         if: always()
