@@ -80264,8 +80264,8 @@
     },
     {
       "path": "survival-guide-r1498.js",
-      "bytes": 3924,
-      "sha256": "49c00dcc0612094aa2e0dd3de0c943d8b8953391438e2a1302edb8c0c8457c41"
+      "bytes": 4710,
+      "sha256": "e02d0f95f203f5c9392d181513d0535186a3bedf83f76372a368ad0099dd7ef8"
     },
     {
       "path": "survival-michaela-ending-r1010.js",
@@ -80684,7 +80684,7 @@
     }
   ],
   "fileCount": 16136,
-  "totalBytes": 2297971355,
+  "totalBytes": 2297972141,
   "webHTMLSha256": "c56f2d958235d9b8c03b0f7bb8b041506a840346b8bf3a0b30c5f0145fb47fdc",
   "largest": [
     {
