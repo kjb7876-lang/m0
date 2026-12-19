@@ -209,6 +209,11 @@ const fromEngine=(e,c)=>({x:e.x-c.x,z:e.y-c.y});
 const hpSync=(ratio,max)=>!fin(ratio)?max:clamp(ratio,0,1)*max;
 // 보스 받는 피해 초당 상한(무한생존·탑과 같은 6%/1초 미끄럼 창). hits 배열에 {t,d} 를 쌓고 이번에 실제로 깎을 비율을 돌려준다.
 const BOSS_DPS={cap:.06,win:1};
+// R1501(사용자 12-19 "쉽게"): 완전 3D 전용 쉽게 배율. 원래 표·난이도 배율(보통 1)·초당 상한은 그대로 두고 실제 피해에만 곱한다.
+//  보통 근거리: 보스 휘두르기 14% → 7%(15타), 영웅 근접 1.2% → 3%(약 34타). 난이도·광폭화·방어율 차이는 그대로.
+const EASE3D=fz({boss:.5,hero:2.5});
+const heroTake=(frac,o)=>{const q=o||{},df=q.diff||{boss:1},mul=(q.enr?ENRAGE.mul:1)*df.boss*(DEF[q.kind]||1)*(q.gm==null?1:q.gm);return !fin(frac)||frac<=0?0:capHit(frac*EASE3D.boss*mul,1);};
+const bossTake=(frac,df)=>!fin(frac)||frac<=0?0:frac*EASE3D.hero*((df&&df.hero)||1);
 function dpsTake(hits,now,want){if(!(want>0)||!fin(now))return 0;while(hits.length&&hits[0].t<=now-BOSS_DPS.win)hits.shift();let used=0;for(const h of hits)used+=h.d;const d=Math.min(want,Math.max(0,BOSS_DPS.cap-used));if(d>1e-9)hits.push({t:now,d});return d>1e-9?d:0;}
 const FX_MAX=.666;
 function fxAlpha(role,age,overlap,base){let a;if(role==='hazard')a=FX_MAX;else if(role==='hit')a=age<.1?.6:.25;else if(role==='bg')a=Math.min(.35,fin(base)?base:.35);else a=Math.min(FX_MAX,fin(base)?base:.9);
@@ -242,7 +247,7 @@ function arenaBoxes(TW,layout){let out=[];
  return out.map(b=>({name:String(b.name||''),min:[b.min[0],b.min[1]],max:[b.max[0],b.max[1]],h:fin(b.h)?b.h:6,seal:!!b.seal}));}
 
 const pure=fz({ngCap,KEYS,settings,isTrialBoss,offer,REASON,PITCH,clampPitch,forward,rightOf,orbit,facingYaw,wrapAng,ROOM,segBox,camCollide,moveDir,pushOut,slide,inArc,bossPick,ENRAGE,enraged,HIT_CAP,capHit,BOSS_DMG,HERO_DMG,BOSS_PAT,
- trialFloor,canJump,trialHint,bossStart,RIM,rimShader,pickTowerBoss,sceneReuse,clipMap,bossGlbOf,BATCHES,inBatch,bossHeight,keyAction,KEYMAP,KEYMAPS,PRESETS,CTRL_KEY,presetOf,mouseAction,lockDefault,DIFF3D,diff3d,DEF,MELEE_REACH,GUARD,guardMul,SKILLS,walkRate,moveSlow,NG_FX,ngYaw,KEY_HINTS,LOCK_NEAR,cardKey,CAM_ACTS,CAM_RATE,camKeyStep,lockLook,lockStep,PAUSE_KEYS,pauseKey,EXIT_CONFIRM_S,KEY_HINT,LOCK_KEY,groundPick,easeGround,closeLift,heroAlpha,dressKeep,HIT_FX,FLARE_URL,FLASH,flashAlpha,toEngine,fromEngine,hpSync,BOSS_DPS,dpsTake,FX_MAX,fxAlpha,nearFade,HEROES3D,heroKind,heroGlb,heroForm,heroBase,heroFxUrls,heroFxTint,FORM_NAME,BOSS_GLB,ROOM_GLB,LAYOUT_URL,SIZE,arenaBoxes});
+ trialFloor,canJump,trialHint,bossStart,RIM,rimShader,pickTowerBoss,sceneReuse,clipMap,bossGlbOf,BATCHES,inBatch,bossHeight,keyAction,KEYMAP,KEYMAPS,PRESETS,CTRL_KEY,presetOf,mouseAction,lockDefault,DIFF3D,diff3d,EASE3D,heroTake,bossTake,DEF,MELEE_REACH,GUARD,guardMul,SKILLS,walkRate,moveSlow,NG_FX,ngYaw,KEY_HINTS,LOCK_NEAR,cardKey,CAM_ACTS,CAM_RATE,camKeyStep,lockLook,lockStep,PAUSE_KEYS,pauseKey,EXIT_CONFIRM_S,KEY_HINT,LOCK_KEY,groundPick,easeGround,closeLift,heroAlpha,dressKeep,HIT_FX,FLARE_URL,FLASH,flashAlpha,toEngine,fromEngine,hpSync,BOSS_DPS,dpsTake,FX_MAX,fxAlpha,nearFade,HEROES3D,heroKind,heroGlb,heroForm,heroBase,heroFxUrls,heroFxTint,FORM_NAME,BOSS_GLB,ROOM_GLB,LAYOUT_URL,SIZE,arenaBoxes});
 // ───────── 실행 ─────────
 const doc=typeof document!=='undefined'?document:null;
 const LS={get:k=>G(()=>window.localStorage.getItem(k),null),set:(k,v)=>{try{window.localStorage.setItem(k,v);}catch(_){}}};
@@ -656,7 +661,7 @@ function ngUpdate(dt){const L=R.ng;if(!L||!L.length)return;for(let i=L.length-1;
 function ngDispose(){for(const o of R.ng||[])try{o.fx.dispose();}catch(_){}R.ng=[];}
 function aimPoint(){const cam=R.cam,f=aimDir(),cp=cam.position,far={x:cp.x+f.x*30,y:cp.y+f.y*30,z:cp.z+f.z*30},hit=camCollide({x:cp.x,y:cp.y,z:cp.z},far,R.boxes,{margin:0,min:0,ceil:9});const B=R.B;
  if(B&&!B.dead){const d=Math.hypot(B.x-R.H.x,B.z-R.H.z);if(d<SKILLS.ranged.r.range)return {x:B.x,z:B.z};}return {x:clamp(hit.pos.x,-10,10),z:clamp(hit.pos.z,-10,10)};}
-function hurtBoss(frac,stop){const B=R.B;if(B.dead)return;frac*=diffNow().hero;frac=dpsTake(R.dps||(R.dps=[]),R.t,frac);if(!(frac>0))return;B.hp=Math.max(0,B.hp-frac);stats.heroHits++;R.hitstop=Math.max(R.hitstop,stop||.04);
+function hurtBoss(frac,stop){const B=R.B;if(B.dead)return;frac=bossTake(frac,diffNow());frac=dpsTake(R.dps||(R.dps=[]),R.t,frac);if(!(frac>0))return;B.hp=Math.max(0,B.hp-frac);stats.heroHits++;R.hitstop=Math.max(R.hitstop,stop||.04);
  {const dx=R.H.x-B.x,dz=R.H.z-B.z,dl=Math.hypot(dx,dz)||1,o=SIZE.bossR*B.scale*.8,hx=B.x+dx/dl*o,hz=B.z+dz/dl*o,big=frac>=HERO_DMG.skill*.8;
   // 적중 파열(E05 시트, 가산) — 보스 몸 앞(영웅 쪽) 가슴 높이. R1369 hit 규칙: 첫 0.1초 0.6 → 0.25
   spawnFx(HIT_FX.heroHit,{use:'air',role:'hit',x:hx,y:1.55*B.scale,z:hz,size:big?2.6:1.8});
@@ -665,7 +670,7 @@ function hurtBoss(frac,stop){const B=R.B;if(B.dead)return;frac*=diffNow().hero;f
  if(frac>=HERO_DMG.skill&&B.st==='chase'&&!B.flinch){B.flinch=.35;play(R.boss3d,'hit',{once:true,restart:true});}
  if(!B.enr&&enraged(B.hp,false)){B.enr=true;B.scale=ENRAGE.size;spawnFx('E11',{use:'ground',x:B.x,z:B.z,follow:B});hudMsg(shortName()+' 광폭화',1.6);R.shake=.18;}
  if(B.hp<=0){B.dead=true;B.st='dead';R.phase='won';play(R.boss3d,'death',{once:true,restart:true,fade:.1});spawnFx('E08',{use:'air',x:B.x,y:1.6,z:B.z,size:3.4*B.scale});for(const s of R.shots)if(!s.hero)s.life=0;for(const m of R.meteors)m.gone=true;hudMsg(shortName()+' 처치',2.4);}}
-function hurtHero(frac){const H=R.H;if(H.dead||H.iframe>0||R.phase!=='fight')return false;const gm=guardMul(H.guardT);if(gm===0){parry();return false;}const mul=(R.B.enr?ENRAGE.mul:1)*diffNow().boss*(DEF[H.kind]||1)*gm,max=H.max||1;stats.lastHurtMul=+mul.toFixed(3);const d=capHit(frac*mul*max,max)/max;H.hp=Math.max(0,H.hp-d);H.iframe=.5;stats.bossHits++;R.shake=Math.max(R.shake,.16);
+function hurtHero(frac){const H=R.H;if(H.dead||H.iframe>0||R.phase!=='fight')return false;const gm=guardMul(H.guardT);if(gm===0){parry();return false;}const mul=(R.B.enr?ENRAGE.mul:1)*diffNow().boss*(DEF[H.kind]||1)*gm,max=H.max||1;stats.lastHurtMul=+mul.toFixed(3);const d=heroTake(frac,{enr:R.B.enr,diff:diffNow(),kind:H.kind,gm});H.hp=Math.max(0,H.hp-d);H.iframe=.5;stats.bossHits++;R.shake=Math.max(R.shake,.16);
  const fl=q('.r87-flash');if(fl){fl.style.boxShadow='inset 0 0 120px rgba(170,20,20,.55)';setTimeout(()=>{try{fl.style.boxShadow='inset 0 0 120px rgba(170,20,20,0)';}catch(_){}},180);}
  if(H.hp<=0){H.dead=true;H.deadT=0;R.phase='lost';hudMsg('쓰러졌습니다',2);}return true;}
 function lose(){stats.losses++;R.phase='off';const f=G(()=>TWR().state().floor,0);leave3d('lost');try{player.hp=Math.max(1,G(()=>maxHP(),1));}catch(_){}TWR().exit().then(()=>{try{toast('무한의 탑 · '+f+'층에서 쓰러졌습니다(완전 3D)',3.2);}catch(_){}}).catch(fail);}
