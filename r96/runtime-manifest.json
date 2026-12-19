@@ -79408,6 +79408,11 @@
       "sha256": "f74b6373fd6e77f49a3952d943e7fb9d728b20bcaaa5ab45da321f0c780f71c1"
     },
     {
+      "path": "nightglass-afterstrike-r1496.js",
+      "bytes": 161230,
+      "sha256": "9ef22465a9463eec732bc4c4fab2e3e8839537758ec2e9434e566a7694e20f71"
+    },
+    {
       "path": "note-fold-r1251.js",
       "bytes": 3900,
       "sha256": "e2b06317d2d6e6f0bbe4dea182c47417f4c1f53aaa57e3dd5aae5e76880674f1"
@@ -80394,13 +80399,13 @@
     },
     {
       "path": "tower-3d-r1431.js",
-      "bytes": 166617,
-      "sha256": "37d7a79bac3f4cd105e735da9b904c7c2b379caad0985c8ce1a269a5205ea395"
+      "bytes": 167536,
+      "sha256": "82aebcb834bf5e7f5492357568eaa37ff68e5d6a0b3150268a43d246a3de6644"
     },
     {
       "path": "tower-full3d-r1487.js",
-      "bytes": 97206,
-      "sha256": "1a53f23264016297c1fa8b77a422f6336210b03d0b5680d6d9a3006b82105e2f"
+      "bytes": 110897,
+      "sha256": "8104f7738a38e1e49180a0e7ee59cf8ea3caf9e663938869d9fc55a244f76c3e"
     },
     {
       "path": "tower-summon-r1489.js",
@@ -80683,8 +80688,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 16136,
-  "totalBytes": 2297972141,
+  "fileCount": 16137,
+  "totalBytes": 2298147981,
   "webHTMLSha256": "c56f2d958235d9b8c03b0f7bb8b041506a840346b8bf3a0b30c5f0145fb47fdc",
   "largest": [
     {

@@ -15346,6 +15346,7 @@
     "walk-face-r1491.js",
     "cinema-travel-cut-r1490.js",
     "tower-summon-r1489.js",
+    "nightglass-afterstrike-r1496.js",
     "survival-guide-r1498.js"
   ],
   "mediaPaths": [
@@ -16421,5 +16422,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "d3658052a588fdb17f3af5a25c0150eb7491b2a9daf03204fe5b7f9e14ae05e1"
+  "runtimeManifestSHA256": "ab9b0d54b6adb5ab2bd0270ccc43bf948a310d113f7295dfd633bf961265d1d2"
 }

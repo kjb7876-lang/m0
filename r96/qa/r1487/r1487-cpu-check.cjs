@@ -165,12 +165,12 @@ ok(/영웅 모델을 읽지 못해/.test(src),'영웅 모델 읽기 실패로 �
 // R1487e 키 통일(사용자 12-17 14:37Z "쿼터뷰랑 일반이랑 완전3D랑 키 헷갈리지않게 통일감") — 쿼터뷰(R291) 배치와 같은 뜻
 ok(typeof P.keyAction==='function','키 → 동작 표');
 {const K=P.keyAction;ok(K('ArrowUp')==='up'&&K('ArrowDown')==='down'&&K('ArrowLeft')==='left'&&K('ArrowRight')==='right','방향키 이동(쿼터뷰와 같음)');
- ok(K('KeyA')==='atk'&&K('KeyJ')==='atk'&&K('Digit1')==='atk','A·J·1 기본 공격(쿼터뷰와 같음)');
- ok(K('KeyS')==='dodge'&&K('Digit2')==='dodge','S·2 블링크/회피(쿼터뷰 블링크와 같음)');
- ok(K('KeyQ')==='skill'&&K('Digit4')==='skill','Q·4 고유 기술(쿼터뷰와 같음)');
+ ok(K('KeyA')==='atk'&&K('KeyJ')==='atk','A·J 기본 공격(쿼터뷰와 같음)');
+ ok(K('KeyS')==='dodge','S 블링크(쿼터뷰와 같음)');
+ ok(K('KeyQ')==='skill','Q 고유 기술(쿼터뷰와 같음)');
  ok(K('KeyV')==='view'&&K('Escape')==='pause','V 시점 전환·Esc 메뉴');
- ok(K('Space')===null&&K('KeyW')===null&&K('KeyD')===null&&K('ShiftLeft')===null,'쿼터뷰에서 다른 뜻인 키(Space 반자동·W 기술·D 공명방어)는 완전 3D 에서 다른 일을 하지 않음');}
-ok(!/WASD/.test(src)&&/방향키 이동/.test(src),'안내 글자도 같은 배치(WASD 없음)');
+ ok(K('Space')===null&&K('KeyW')==='w'&&K('KeyD')==='guard'&&K('ShiftLeft')===null,'R1496(사용자 지시로 바뀐 동작): W 기술·D 공명 방어는 쿼터뷰와 같은 일, Space·Shift 는 키보드 방식에서 아무 일 없음');}
+ok(!/WASD/.test(P.KEY_HINTS.kb)&&/방향키 이동/.test(P.KEY_HINTS.kb)&&/WASD/.test(P.KEY_HINTS.mouse),'R1496(사용자 지시로 바뀜): 키보드 방식 안내는 방향키(WASD 없음), 마우스 방식 안내는 WASD');
 ok(/function onQuarterKey/.test(src),'쿼터뷰에서도 V 로 완전 3D(단추 보일 때)');
 // R1492(사용자 12-17 14:37Z "무한의탑 모든보스 쿼터뷰&완3D로 차근차근") — 공용 보스 틀·묶음별 켜기
 ok(typeof P.clipMap==='function','동작 이름 공용 짝짓기');
@@ -228,9 +228,9 @@ ok(typeof P.rimShader==='function','rimShader 내보냄');
 ok(/bossStart\(/.test(src.replace(/function bossStart[\s\S]*?\n/,''))&&/applyRim\(/.test(src),'실제 장면에서 bossStart·applyRim 사용');
 // R1487k(사용자 12-18 08:12Z "완전 3d에서 키보드만으로 … 숫자키이용해서 화면이나 시야 마우스사용안하고도 조절가능하게")
 {const K=P.keyAction;
- ok(K('Digit5')==='camL'&&K('Digit6')==='camR'&&K('Digit7')==='camU'&&K('Digit8')==='camD'&&K('Digit9')==='zoomIn'&&K('Digit0')==='zoomOut'&&K('Digit3')==='lock','숫자키 5·6 좌우·7·8 위아래·9·0 거리·3 보스 고정');
- ok(K('Numpad5')==='camL'&&K('Numpad0')==='zoomOut'&&K('Numpad3')==='lock','숫자패드도 같은 뜻');
- ok(K('Digit1')==='atk'&&K('Digit2')==='dodge'&&K('Digit4')==='skill','기존 1·2·4(공격·블링크·고유기) 그대로');
+ ok(K('Digit1')==='camL'&&K('Digit2')==='camR'&&K('Digit3')==='camU'&&K('Digit4')==='camD'&&K('Digit5')==='lock'&&K('Digit9')==='zoomIn'&&K('Digit0')==='zoomOut','R1496 숫자키 1 좌·2 우·3 위·4 아래·5 보스 고정 켜고 끄기·9·0 거리');
+ ok(K('Numpad1')==='camL'&&K('Numpad0')==='zoomOut'&&K('Numpad5')==='lock','숫자패드도 같은 뜻');
+ ok(K('Digit6')==='w'&&K('Digit7')==='e'&&K('Digit8')==='r','6·7·8 = W·E·R(쿼터뷰 R291 과 같음)');
  const acts=Object.values(P.KEYMAP);ok(new Set(Object.keys(P.KEYMAP)).size===Object.keys(P.KEYMAP).length&&acts.includes('lock'),'키 표 중복 없음');
  const L0={yaw:0,pitch:-.3,dist:4.2},S=a=>new Set(a);
  let L=P.camKeyStep(L0,S(['camL']),.1);ok(L.yaw>.2&&L.pitch===L0.pitch&&L.dist===L0.dist,'5: 시점 왼쪽(yaw 증가, 마우스 왼쪽과 같은 부호)');
@@ -256,12 +256,12 @@ ok(/bossStart\(/.test(src.replace(/function bossStart[\s\S]*?\n/,''))&&/applyRim
  // 일시정지 메뉴·안내
  ok(P.pauseKey('Digit1')==='resume'&&P.pauseKey('Enter')==='resume'&&P.pauseKey('Digit2')==='quarter'&&P.pauseKey('Digit3')==='exit'&&P.pauseKey('KeyA')===null,'일시정지: 1·Enter 계속 · 2 쿼터뷰 · 3 탑 나가기');
  ok(P.EXIT_CONFIRM_S>1&&P.EXIT_CONFIRM_S<5&&/function exitArmed/.test(src)&&/armExit\(\)/.test(src)&&/function setPause\(v\)\{R\.paused=!!v;disarmExit\(\);/.test(src),'일시정지 3 은 두 번 눌러야 탑을 나감(보스 고정 3 과 헷갈림 방지)');
- ok(/숫자키 시점: 5·6 좌우 · 7·8 위아래 · 9·0 거리 · 3 보스 고정/.test(P.KEY_HINT)&&P.KEY_HINT.split('<br>').every(l=>l.length<=43)&&/Esc 메뉴/.test(P.KEY_HINT)&&/방향키/.test(P.KEY_HINT)&&!/WASD/.test(P.KEY_HINT),'화면 안내에 숫자키 시점');
+ ok(/시점 1좌 2우 3위 4아래 · 5 보스 고정/.test(P.KEY_HINT)&&P.KEY_HINT.split('<br>').every(l=>l.length<=43)&&/Esc 메뉴/.test(P.KEY_HINT)&&/방향키/.test(P.KEY_HINT)&&!/WASD/.test(P.KEY_HINT),'화면 안내에 숫자키 시점');
  ok(/1 · 계속/.test(src)&&/2 · 쿼터뷰로 전환/.test(src)&&/3 · 탑에서 나가기/.test(src)&&/0 · 다음부터 묻지 않기/.test(src),'메뉴·고르기 창 단추에 숫자 표시');
  ok(/k==='3'&&R\.cardJump/.test(src)&&/k==='0'/.test(src),'고르기 창: 3 시험 층·0 묻지 않기');
  ok(/camKeys\(dt\)/.test(src)&&/R\.input\.cam\.clear\(\)/.test(src),'매 프레임 숫자키 시점 적용·멈춤/나감/창 바뀜에 손 뗌 처리');
  ok(/camHeld:\[\.\.\.R\.input\.cam\]/.test(src)&&!/[,{]cam:\[\.\.\.R\.input\.cam\]/.test(src),'state().cam 은 카메라 위치 그대로(누른 숫자키는 camHeld — 다른 검사가 cam 위치를 씀)');
- ok(P.LOCK_KEY==='storyworld.r1487.lockOn','보스 고정은 이 기기에 기억');}
+ ok(P.LOCK_KEY==='storyworld.r1496.lock','보스 고정은 이 기기에 기억(R1496 새 키 — 기본 켬)');}
 
 // R1494 페르소나·EGO 형상(사용자 12-18 "완전 3d에서 페르소나영웅으로 플레이했는데 라우렌이 나오는문제,모든영웅버그 조사개선"): 쿼터뷰 R1302 heroKey 와 같은 규칙
 {const egoOn={__STORYWORLD_EGO_SOVEREIGN_R1046__:{formActive:()=>true}},egoOff={__STORYWORLD_EGO_SOVEREIGN_R1046__:{formActive:()=>false}};
@@ -291,4 +291,56 @@ ok(/bossStart\(/.test(src.replace(/function bossStart[\s\S]*?\n/,''))&&/applyRim
  ok(/FORM_NAME\[id\]/.test(src),'이름표도 형상 이름(페르소나·EGO)');
  // R1494b(제미나이 88번 리뷰): 색 돌리기가 실패해도 공격 그림이 사라지지 않고 원래 경로로 떨어짐
  {const t=/async function texture\(T,url,tint\)\{([\s\S]*?)\n\/\//.exec(src);ok(t&&/if\(tint&&typeof createImageBitmap==='function'\)try\{/.test(t[1])&&/catch\(_\)\{R\.tintFail/.test(t[1])&&/if\(!g\)/.test(t[1])&&t[1].indexOf('catch(_)')<t[1].indexOf('TextureLoader'),'색 돌리기 실패 시 원래 TextureLoader 로 폴백');}}
+// ── R1496(사용자 12-18): 완전 3D 조작·전투를 쿼터뷰와 같게 ──
+{const K=P.keyAction;
+ ok(K('KeyD')==='guard'&&K('KeyW')==='w'&&K('KeyE')==='e'&&K('KeyR')==='r'&&K('KeyF')==='ego','D 공명 방어·W/E/R 기술·F EGO(쿼터뷰 R291 과 같은 글자)');
+ ok(K('KeyV')==='view'&&K('Escape')==='pause'&&K('Space')===null,'V 시점·Esc 메뉴, Space 는 아무 일 없음');
+ const acts=new Set(Object.values(P.KEYMAP));ok(['atk','dodge','guard','skill','w','e','r','ego','camL','camR','camU','camD','lock'].every(a=>acts.has(a)),'모든 동작에 키가 있음');
+ for(const c of ['Digit1','Digit2','Digit3','Digit4','Digit5'])ok(['camL','camR','camU','camD','lock'].includes(K(c)),c+' 는 시점 전용(공격·스킬과 안 겹침)');}
+// 사용자 12-18 23:08Z "3d 키셋팅을 마우스 사용용·키보드만 사용용 2개로, 마우스용은 오버워치 같은 구성, 키보드는 시야 1234 숫자키"
+{const M=c=>P.keyAction(c,'mouse');
+ ok(P.PRESETS&&P.PRESETS.includes('kb')&&P.PRESETS.includes('mouse'),'조작 방식 두 가지(키보드만·마우스)');
+ ok(P.keyAction('KeyW')==='w'&&P.keyAction('KeyW','kb')==='w','방식을 안 주면 키보드만 방식');
+ ok(M('KeyW')==='up'&&M('KeyS')==='down'&&M('KeyA')==='left'&&M('KeyD')==='right','마우스 방식: WASD 이동(오버워치)');
+ ok(M('ShiftLeft')==='dodge'&&M('ShiftRight')==='dodge'&&M('KeyE')==='skill'&&M('KeyQ')==='ego','마우스 방식: Shift 블링크·E 고유기·Q 궁극(EGO)');
+ ok(M('KeyR')==='w'&&M('KeyF')==='e'&&M('KeyC')==='r','마우스 방식: R·F·C 기술 셋');
+ ok(M('KeyV')==='view'&&M('Escape')==='pause'&&M('Digit5')==='lock','마우스 방식: V 시점·Esc·5 보스 고정');
+ ok(M('ArrowUp')==='up','마우스 방식에서도 방향키 이동');
+ ok(P.mouseAction(0,'mouse')==='atk'&&P.mouseAction(2,'mouse')==='guard','마우스 방식: 좌클릭 공격·우클릭 공명 방어(누르기)');
+ ok(P.mouseAction(0,'kb')==='atk'&&P.mouseAction(2,'kb')==='skill','키보드 방식에서도 마우스 누르면 예전처럼(좌 공격·우 고유기)');
+ const acts=new Set(Object.values(P.KEYMAPS.mouse));ok(['atk','dodge','skill','w','e','r','ego','view','pause','lock'].filter(a=>a!=='atk').every(a=>acts.has(a)),'마우스 방식 키 표에 모든 동작');
+ for(const pr of P.PRESETS){const codes=Object.keys(P.KEYMAPS[pr]);ok(new Set(codes).size===codes.length,pr+' 키 표 중복 없음');}
+ ok(P.lockDefault(null,'mouse')===false&&P.lockDefault(null,'kb')===true,'보스 고정 기본: 키보드 방식 켬, 마우스 방식 끔(마우스로 봄)');
+ ok(P.CTRL_KEY==='storyworld.r1496.ctrl'&&P.presetOf('mouse')==='mouse'&&P.presetOf('x')==='kb'&&P.presetOf(null)==='kb','조작 방식 기억·모르는 값은 키보드');
+ ok(/data-r87="ctrl"/.test(src)&&/pauseKey\('Digit4'\)|Digit4:'ctrl'|'Digit4'\)return 'ctrl'/.test(src)||P.pauseKey('Digit4')==='ctrl','일시정지 4 · 조작 방식 바꾸기');}
+ok(P.lockDefault(null)===true&&P.lockDefault('on')===true&&P.lockDefault('off')===false,'기본은 보스 고정 켬, 끈 뒤엔 기억');
+// 난이도: 쉬움·보통·어려움·악몽 — 보스 피해 배율↑, 영웅 피해 배율↓, 모르는 값은 보통
+{const D=P.diff3d;const e=D('easy'),n=D('normal'),h=D('hard'),m=D('nightmare');
+ ok(n.boss===1&&n.hero===1,'보통 = 1배');ok(e.boss<1&&e.hero>1,'쉬움: 보스가 약하게 때리고 영웅이 세게');
+ ok(h.boss>1&&h.hero<1&&m.boss>h.boss&&m.hero<h.hero,'어려움 < 악몽 순으로 강해짐');ok(D('weird').boss===1&&D(undefined).hero===1,'모르는 난이도는 보통');}
+// 방어율: 원거리 영웅은 더 맞고, 근거리 영웅은 덜 맞음
+ok(P.DEF.ranged>1&&P.DEF.melee<1,'원거리 받는 피해 >1, 근거리 <1');
+ok(P.SKILLS.melee.w.range<=P.SKILLS.ranged.w.range&&P.MELEE_REACH<=3,'근거리 영웅은 짧은 거리로 싸움');
+// 공명 방어(D 누르기): 첫 0.2초 완벽 방어(피해 0·보스 움찔), 그 뒤 피해 줄임, 오래 누르면 끝·재사용 대기
+{const g=P.guardMul;ok(g(0)===0&&g(.19)===0,'완벽 방어 창 0.2초 피해 0');ok(g(.3)>0&&g(.3)<=.35,'그 뒤 피해 ≤35%');ok(g(-1)===1&&g(null)===1,'방어 안 하면 1배');
+ ok(P.GUARD.max>=.7&&P.GUARD.cd>0&&P.GUARD.heal>0,'공명 방어: 최대 지속·재사용 대기·회복 있음');}
+// W·E·R·F 기술: 근거리·원거리 둘 다, 재사용 대기·피해 있음, 궁극(F) 은 가장 길고 셈
+for(const k of ['melee','ranged'])for(const s of ['w','e','r']){const S=P.SKILLS[k][s];ok(S&&S.cd>=3&&S.dmg>0&&S.fx&&S.name,k+' '+s+' 기술 정의');}
+ok(P.SKILLS.ego.cd>=P.SKILLS.melee.r.cd&&P.SKILLS.ego.dmg>=P.SKILLS.melee.r.dmg,'F EGO 는 가장 길고 셈');
+{const fx=new Set();for(const k of ['melee','ranged'])for(const s of ['w','e','r'])fx.add(P.SKILLS[k][s].fx);ok(fx.size>=4,'기술마다 이펙트가 다양(서로 다른 그림 4종 이상)');}
+// 걷기 모션 속도: 움직이는 빠르기에 맞춤(미끄러짐 줄이기), 멈추면 1
+ok(P.walkRate(0)===1&&P.walkRate(5)>1.6&&P.walkRate(5)<=2.6&&P.walkRate(2)<P.walkRate(5),'걷기 동작 속도가 이동 빠르기를 따라감');
+ok(P.moveSlow('ranged')<P.moveSlow('melee'),'원거리 영웅은 쏠 때 더 느리게 걸음(발 미끄러짐 줄임)');
+// R1496 참고 저장소(사용자 12-18 nightglass-afterstrike, MIT) — 기술 이펙트를 절차적 3D 공격으로
+{const lib=fs.readFileSync(CS+'nightglass-afterstrike-r1496.js','utf8');ok(/MIT License/.test(lib)&&/Copyright \(c\) 2026 Kevin Ngo/.test(lib),'MIT 저작권 고지 포함');
+ ok(/__NIGHTGLASS_AFTERSTRIKE__/.test(lib)&&/__R1496_THREE__/.test(lib)&&!/\bimport\s*[{*]/.test(lib.slice(0,4000)),'게임의 three 를 쓰는 묶음(import 문 없음)');
+ const ids=new Set(['crownfall','razor-noon','slipstitch','split-second','afterbell','silk-reaver','choir-rail','paper-tempest','fault-engine','thorn-rush','star-manta']);
+ const used=[];for(const k of ['melee','ranged'])for(const s of ['w','e','r'])used.push(P.NG_FX[k][s]);used.push(P.NG_FX.ego);
+ ok(used.every(x=>x&&ids.has(x.id)&&x.scale>0&&x.scale<=1&&x.rate>=1),'기술마다 있는 이펙트 이름·크기·속도');ok(new Set(used.map(x=>x.id)).size===7,'7개 기술이 모두 다른 이펙트');
+ ok(Math.abs(P.ngYaw(0)-Math.PI/2)<1e-9,'영웅 yaw 0(북) → 효과 +X 를 북으로 돌림');
+ ok(/loadNg\(/.test(src)&&/nightglass-afterstrike-r1496\.js/.test(src)&&/ngUpdate\(/.test(src)&&/ngDispose\(/.test(src),'완전 3D 들어갈 때만 늦게 읽고, 매 프레임 갱신·장면 버릴 때 정리');}
+// R1496b 심사 7.79 지적: 이펙트 불투명도(R1369 적중 첫 0.1초 ≤0.6·R1475 기본 .666)·조작 바꿈 안내 위치·문구
+ok(typeof P.ngCap==='function'&&P.ngCap(0)===.6&&P.ngCap(.099)===.6&&P.ngCap(.1)===.666&&P.ngCap(3)===.666,'nightglass 이펙트 첫 0.1초 .6, 그 뒤 .666');
+ok(!/hudMsg\([^)]*오버워치/.test(src),'화면 안내 문구에 외부 게임 이름 없음');
+ok(/\.r87-msg\{[^}]*top:1[0-6]%/.test(src),'안내 문구는 화면 위쪽(보스 몸 위 아님)');
 console.log('R1487 CPU 검사 통과',n);
