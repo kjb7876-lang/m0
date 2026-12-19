@@ -586,6 +586,12 @@ function hideNative(r){let n=0;r.spatialRoot.traverse(o=>{if(!(o.isMesh||o.isSpr
 // 지역 분위기(비·눈 R450, 어둠·빛 웅덩이·안개 R300, 하늘 연무 R98, 옛 조명 R89)는 주인 지역 것이라 탑 방에서는 끈다(같은 방식, 나가면 되살림).
 const ATMOS=/^(r450-|r300-|r98-sky|r89-retro)/;
 function hideAtmos(r){for(const o of r.scene.children){if(o.userData.r1431||!ATMOS.test(o.name||''))continue;if(o.userData.r1431Mask==null)o.userData.r1431Mask=o.layers.mask;if(o.layers.mask!==0)o.layers.mask=0;}}
+// R1497(사용자 12-18 "쿼터뷰에서 영웅 움직일 때 검은 선"): before() 의 숨김은 render 앞 한 번이라, 그 render 도중 새로 만들어진 엔진 지형 메시
+//  (R89 벽 밑 그림자 띠·R90 벽 윗단 테·새 덩어리 벽)가 그 프레임 숨김을 못 받아 원래 지역 벽 자리를 따라 계단 모양 검은 겹선으로 한 프레임 보였다.
+//  Three 가 장면을 그리기 직전(scene.onBeforeRender, 컬링 앞)에 한 번 더 숨긴다. 앞 고리는 이어 부른다.
+const guardedScenes=new WeakSet();
+function guardScene(r){const sc=r&&r.scene;if(!sc||guardedScenes.has(sc))return;guardedScenes.add(sc);const pb=sc.onBeforeRender;
+ sc.onBeforeRender=function(...a){try{if(here()&&R.r===r&&!loadingNext()){hideNative(r);hideAtmos(r);stats.lateHide=(stats.lateHide||0)+1;}}catch(e){fail(e);}return typeof pb==='function'?pb.apply(this,a):undefined;};}
 function restoreNative(r){if(!r||!r.spatialRoot)return;const back=o=>{if(o.userData&&o.userData.r1431Mask!=null){o.layers.mask=o.userData.r1431Mask;delete o.userData.r1431Mask;}};r.spatialRoot.traverse(back);for(const o of r.scene.children)back(o);r.__r1431Hidden=false;}
 // 주인 지역 꾸밈 소품(R80 조형물·지역 잔해·R92 등불·R103 보물상자)은 탑 방에 두지 않는다 — 방은 3D 메시가 전부다.
 function stripProps(){try{if(stage&&Array.isArray(stage.props)&&stage.props.length){stats.propsStripped=(stats.propsStripped||0)+stage.props.length;stage.props.length=0;}}catch(e){fail(e);}}
@@ -778,7 +784,7 @@ function wrapScene(r){const sc=r&&r.commands;if(!sc||typeof sc.render!=='functio
  const vis=sc.visibleCommand24;if(typeof vis==='function'){const v=function(c){if(FX.collecting){try{if(take(c))return false;}catch(e){fail(e);}}return vis.apply(this,arguments);};Object.assign(v,vis);v.__r1431=true;sc.visibleCommand24=v;}}
 function before(r,frame){stats.frames++;if(!here()){if(r&&r.__r1431Hidden&&!loadingNext())restoreNative(r);return;}
  if(R.r&&R.r!==r){clearFx();dropRoom();}
- ensureRoom(r);placeRoom();hideNative(r);hideAtmos(r);wrapScene(r);
+ ensureRoom(r);placeRoom();hideNative(r);hideAtmos(r);guardScene(r);wrapScene(r);
  if(Array.isArray(frame&&frame.commands)){const n0=frame.commands.length;frame.commands=frame.commands.filter(c=>!dropCommand(c));stats.dropped+=n0-frame.commands.length;}}
 const wrapFn=fn=>{if(typeof fn!=='function'||fn.__r1431)return fn;const w=function(frame){if(depth===0){try{before(this,frame);}catch(e){fail(e);}}depth++;try{return fn.apply(this,arguments);}finally{depth--;}};Object.assign(w,fn);w.__r1431=true;return w;};
 try{const C=window.StoryPhase1&&window.StoryPhase1.ThreeRenderer&&window.StoryPhase1.ThreeRenderer.prototype;if(C&&typeof C.render==='function')C.render=wrapFn(C.render);}catch(e){fail(e);}
