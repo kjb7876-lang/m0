@@ -121,6 +121,8 @@ try{if(typeof showTitle==='function'){const base=showTitle;showTitle=function(..
 try{if(typeof showMenu==='function'){const base=showMenu;showMenu=function(...a){pending=null;return base.apply(this,a);};}}catch(e){fail(e);}
 document.addEventListener?.('click',event=>{if(['slotCancelR73','heroBack','campaignContinue54','continueBtn','campaignImport54','importBtn','slotsBackR73'].includes(event.target?.id))pending=null;},true);
 titleChoice();
+// R1491: 처음 화면이 열려 있는데 '영화 모드로 시작'이 빠졌으면 다시 붙인다.
+try{const iv=setInterval(()=>{try{const m=document.getElementById('modal');if(!m||m.classList.contains('hidden')||document.getElementById('cinemaStartR461'))return;const n=stats.titleButtons;titleChoice();if(stats.titleButtons>n)stats.titleHeals=(stats.titleHeals||0)+1;}catch(e){fail(e);}},1000);iv?.unref?.();}catch(_){}
 // ── 설정 칸 ──
 try{if(typeof showSettings==='function'){const base=showSettings;showSettings=function(...a){const r=base.apply(this,a);try{const c=document.getElementById('r370Cinema');if(c&&!c.dataset.r461){c.dataset.r461='1';
   const label=c.closest('label')||c.parentNode;const note=document.createElement('small');note.id='r461CinemaNote';note.style.cssText='display:block;opacity:.75;margin-left:22px';

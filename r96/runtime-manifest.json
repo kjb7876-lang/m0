@@ -77034,8 +77034,8 @@
     },
     {
       "path": "boss-rig-r1488.js",
-      "bytes": 10721,
-      "sha256": "eee7b402d758c3d57dccd753c796c8b46985e951ad1f24e37dd3d63b620e697c"
+      "bytes": 11380,
+      "sha256": "0219dd8874997dacf9604554499be9af7191b989b170c75ac349a054e1e90dc7"
     },
     {
       "path": "boss-root-bind-r1383.js",
@@ -77624,13 +77624,18 @@
     },
     {
       "path": "cinema-run-r461.js",
-      "bytes": 16976,
-      "sha256": "2d096f35d719106daf13a220e30bb57f77b544e6db2e1abdf19297f08ba6a6a3"
+      "bytes": 17403,
+      "sha256": "e77a58eaf51fe7b09ed6fafac282b674e2af6c2b8a5b8557cd6ac922f66df6ed"
     },
     {
       "path": "cinema-sync-r384.js",
       "bytes": 19557,
       "sha256": "6af0395be068f42297a40cda14427d9ac8df344274589406c7e13d12e90d3ef9"
+    },
+    {
+      "path": "cinema-travel-cut-r1490.js",
+      "bytes": 11847,
+      "sha256": "54dfc019f0fe96006a8b4387d4edc356a2c0c26a762ed45435cf56d97eed085b"
     },
     {
       "path": "clue-gate-r1060.js",
@@ -78315,7 +78320,7 @@
     {
       "path": "hero-defense-r720.js",
       "bytes": 77510,
-      "sha256": "7496aed84b457d61a17b088c60f6497ce7816cd6d1e0eb4b86edb24bdff8b664"
+      "sha256": "dc92c7a46064a1e96b38cb52255554e659f81e3b99be7cd8bee840fd2f6e8e00"
     },
     {
       "path": "hero-dots-fx-r1041.js",
@@ -78649,8 +78654,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6593488,
-      "sha256": "d6ded60f8cd2ab01559b11b1a1eb39d9e040af5f10419ac396075f8e3429869c"
+      "bytes": 6593589,
+      "sha256": "c56f2d958235d9b8c03b0f7bb8b041506a840346b8bf3a0b30c5f0145fb47fdc"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -80258,9 +80263,9 @@
       "sha256": "1e9a4bae491cb1008ed358c6002b0862087d8b42f538e3fc3894f27dcc1824d9"
     },
     {
-      "path": "survival-guide-r1492.js",
+      "path": "survival-guide-r1498.js",
       "bytes": 3924,
-      "sha256": "35e6cf0541a4a6944cf433f3e899d87168c89f19377899e8877d0168e57b30ed"
+      "sha256": "49c00dcc0612094aa2e0dd3de0c943d8b8953391438e2a1302edb8c0c8457c41"
     },
     {
       "path": "survival-michaela-ending-r1010.js",
@@ -80274,8 +80279,8 @@
     },
     {
       "path": "survival-r600.js",
-      "bytes": 104421,
-      "sha256": "d862bd06ee3eee6d5ec496c6e8c7d9c51b546de316659f99b553d568962f9f0e"
+      "bytes": 109669,
+      "sha256": "80b3a6e9933e897e6d7088701918b92dab357c3d6f7a091a0417f2383a543982"
     },
     {
       "path": "survival-relic-r1482.js",
@@ -80349,8 +80354,8 @@
     },
     {
       "path": "thoughtform-r1462.js",
-      "bytes": 46131,
-      "sha256": "7cece4c9a3c0bf6ff5f63bd71f62d4984ea77ca02f4cbb7e6fb0bbc10054a314"
+      "bytes": 46249,
+      "sha256": "6c28f403fd453ed1f28993be8adce63916115a88dfebebc8123e5da533bd9c89"
     },
     {
       "path": "thoughtform-tower-r1463.js",
@@ -80394,8 +80399,13 @@
     },
     {
       "path": "tower-full3d-r1487.js",
-      "bytes": 71961,
-      "sha256": "a46dc910d2ba8b9d97d41b0385dc6977d50a7ba9173c461506e29bfbc6c6909f"
+      "bytes": 97206,
+      "sha256": "1a53f23264016297c1fa8b77a422f6336210b03d0b5680d6d9a3006b82105e2f"
+    },
+    {
+      "path": "tower-summon-r1489.js",
+      "bytes": 19063,
+      "sha256": "0b0cbbb8241b44a6cd4b72322392e4c70a62f6a5659aa6b4bff80cb1afca0dd7"
     },
     {
       "path": "trail-r482.js",
@@ -80569,8 +80579,8 @@
     },
     {
       "path": "walk-face-r1491.js",
-      "bytes": 4786,
-      "sha256": "c5f9ebe2448685964469dd3920944b0d540fb68165c3a3fc2b8a5adc7f65ad13"
+      "bytes": 6843,
+      "sha256": "6a241b63745002f78497f44f05f749e5d23bc886dcbb2a3060243d090bccbaf9"
     },
     {
       "path": "walls-solid-r830.js",
@@ -80673,9 +80683,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 16134,
-  "totalBytes": 2297906590,
-  "webHTMLSha256": "d6ded60f8cd2ab01559b11b1a1eb39d9e040af5f10419ac396075f8e3429869c",
+  "fileCount": 16136,
+  "totalBytes": 2297971355,
+  "webHTMLSha256": "c56f2d958235d9b8c03b0f7bb8b041506a840346b8bf3a0b30c5f0145fb47fdc",
   "largest": [
     {
       "path": "index.html",

@@ -1,6 +1,8 @@
 // R1491 CPU 검사: 걷는 중 몸 방향 값(moveVX150/VY150)이 몸 겹침 밀림·넉백·벽 미끄러짐에 끌려 뒤를 보지 않는다.
 //  엔진 순서 그대로 흉내: 본 tick(걷기 moveActor → 겹침 풀기 separate3 가 영웅을 직접 밂) → tick150 감싸기(앞뒤 자리 차이 = moveVX150)
 //  → 그 뒤에 R1491 를 싣는다(실제 index.html 에서도 본 인라인 스크립트 바로 뒤).
+//  R1493: tick 이 끝난 뒤 moveVX150 은 실제 변위 그대로(게임 판정용). 몸 방향 값은 cameraTick/draw 앞에서만 끼우고
+//   그 프레임이 끝나면(마이크로태스크) 또는 다음 tick 시작에서 되돌린다. run() 은 {실제 값(r.rx…), 그릴 때 값(r.vx…)} 을 함께 돌려준다.
 'use strict';
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const R=path.join(__dirname,'..','..'),C=f=>fs.readFileSync(path.join(R,'client-source',f),'utf8');
@@ -12,6 +14,7 @@ let player={x:0,y:0,moving:false,direction:'front',moveVX150:0,moveVY150:0};
 const SPEED=6.47;let wall=null;let scene=null;let calls=0;
 function blocked(x,y){return wall?wall(x,y):false;}
 function moveActor(actor,dx,dy){const steps=Math.max(1,Math.ceil(Math.hypot(dx,dy)/.17));for(let i=0;i<steps;i++){if(!blocked(actor.x+dx/steps,actor.y))actor.x+=dx/steps;if(!blocked(actor.x,actor.y+dy/steps))actor.y+=dy/steps;}}
+let camSeen=null,drawSeen=null;function cameraTick(){camSeen={vx:player.moveVX150,vy:player.moveVY150};}function draw(){drawSeen={vx:player.moveVX150,vy:player.moveVY150};}
 function tick(dt){calls++;const s=scene;player.moving=!!s.walk;
  if(s.walk){const n=Math.hypot(s.walk.x,s.walk.y),k=s.slow?.62:1;moveActor(player,s.walk.x/n*SPEED*dt*k,s.walk.y/n*SPEED*dt*k);}
  if(s.snap)moveActor(player,s.snap.x,s.snap.y);
@@ -22,11 +25,14 @@ function tick(dt){calls++;const s=scene;player.moving=!!s.walk;
 }
 const tickBase150=tick;tick=function(dt){const before={x:player.x,y:player.y},r=tickBase150(dt);player.moveVX150=(player.x-before.x)/dt;player.moveVY150=(player.y-before.y)/dt;return r;};
 `;
-function make(){const sb={window:{},Math,Number,String,Object,Array,JSON};vm.createContext(sb);vm.runInContext(engine,sb);vm.runInContext(C('walk-face-r1491.js'),sb);return sb;}
+function make(){const sb={window:{},Math,Number,String,Object,Array,JSON,Promise,queueMicrotask};vm.createContext(sb);vm.runInContext(engine,sb);vm.runInContext(C('walk-face-r1491.js'),sb);return sb;}
 const sb=make(),A=sb.window.__STORYWORLD_WALK_FACE_R1491__;
 ok('overlay installs (wraps tick and moveActor)',A&&A.inspect().installed===true);
 const run=(scene,dt=1/60,x=0,y=0)=>{vm.runInContext(`player.x=${x};player.y=${y};player.moveVX150=0;player.moveVY150=0;calls=0;`,sb);sb.scene=scene;vm.runInContext(`scene=globalThis.scene;tick(${dt});`,sb);
- return vm.runInContext('({vx:player.moveVX150,vy:player.moveVY150,x:player.x,y:player.y,calls})',sb);};
+ const real=vm.runInContext('({rx:player.moveVX150,ry:player.moveVY150,x:player.x,y:player.y,calls})',sb);
+ vm.runInContext('cameraTick();draw();',sb);const seen=vm.runInContext('({vx:camSeen.vx,vy:camSeen.vy,dvx:drawSeen.vx,dvy:drawSeen.vy})',sb);
+ sb.window.__STORYWORLD_WALK_FACE_R1491__._restore();const back=vm.runInContext('({bx:player.moveVX150,by:player.moveVY150})',sb);
+ return {...real,...seen,...back};};
 // 1. 보통 걷기: 값이 그대로(실제 변위)
 {const r=run({walk:{x:1,y:0}});ok('plain walk keeps the measured velocity',Math.abs(r.vx-6.47)<1e-6&&Math.abs(r.vy)<1e-9,r);}
 // 2. 앞에서 두 적이 밀어 뒤로 밀림(겹침 풀기 0.08×2) — 고치기 전에는 몸이 뒤(180°)를 봄
@@ -56,10 +62,21 @@ const run=(scene,dt=1/60,x=0,y=0)=>{vm.runInContext(`player.x=${x};player.y=${y}
 {const r=run({walk:{x:1,y:0},knock:{x:-.55,y:0}},1/12);ok('12 fps walk + opposite caster knockback (.55 inside the walk size): facing stays on the walk',ang(r.vx,r.vy,1,0)<1,r);}
 {const r=run({walk:{x:1,y:0},slow:true,knock:{x:-.55,y:0}},1/12);ok('12 fps slowed walk (×.62) + opposite caster knockback: facing stays on the walk',ang(r.vx,r.vy,1,0)<1&&Math.abs(Math.hypot(r.vx,r.vy)-6.47*.62)<1e-6,r);}
 // 10c. 길 노드 도착 맞춤 짧은 걸음(걸음 크기와 다름)도 걷기로 센다, 마법 넉백(.55)은 뺀다
-{const r=vm.runInContext(`player.moving=true;player.moveVX150=0;player.moveVY150=(.3-.55)*12;window.__STORYWORLD_WALK_FACE_R1491__._fix({p:player,calls:[0,.3,0,-.55]},1/12);({vx:player.moveVX150,vy:player.moveVY150})`,sb);
+{const r=vm.runInContext(`player.moving=true;player.moveVX150=0;player.moveVY150=(.3-.55)*12;window.__STORYWORLD_WALK_FACE_R1491__._fix({p:player,calls:[0,.3,0,-.55]},1/12);(window.__STORYWORLD_WALK_FACE_R1491__._face()||{x:0,y:0})`,sb);r.vx=r.x;r.vy=r.y;
  ok('12 fps route-snap step counts as the walk and the .55 knockback does not',ang(r.vx,r.vy,0,1)<1&&Math.abs(r.vy-3.6)<1e-6,r);}
+// R1493: 게임 판정(tick 안·tick 뒤)은 실제 변위, 그리기만 몸 방향. 그리기 뒤에는 실제 값으로 돌아온다.
+{const r=run({walk:{x:1,y:0},push:{x:-.16,y:0}});
+ ok('R1493 after the tick, gameplay still sees the real (backward) displacement',r.rx<0&&Math.abs(r.rx-(6.47/60-.16)*60)<1e-6,r);
+ ok('R1493 camera and draw see the walk direction',ang(r.vx,r.vy,1,0)<1&&ang(r.dvx,r.dvy,1,0)<1,r);
+ ok('R1493 the real value comes back after the frame',Math.abs(r.bx-r.rx)<1e-9&&Math.abs(r.by-r.ry)<1e-9,r);}
+{vm.runInContext('wall=(x,y)=>x>0.0001;',sb);const r=run({walk:{x:1,y:0}});vm.runInContext('wall=null;',sb);
+ ok('R1493 stealth: walking into a wall stays below the run/hide speed (2.2) for gameplay',Math.hypot(r.rx,r.ry)<2.2,r);}
+{vm.runInContext('player.x=0;player.y=0;player.moveVX150=0;player.moveVY150=0;wall=(x,y)=>x>0.0001;scene={walk:{x:1,y:0}};tick(1/60);cameraTick();',sb);
+ const during=vm.runInContext('player.moveVX150',sb);vm.runInContext('tick(1/60);',sb);
+ const inNext=vm.runInContext('player.moveVX150',sb);vm.runInContext('wall=null;',sb);sb.window.__STORYWORLD_WALK_FACE_R1491__._restore();
+ ok('R1493 a new tick starts from the real value even if no microtask ran',during>6&&Math.abs(inNext)<1e-9,{during,inNext});}
 // 11. 끄면 예전과 같다
-{A.set(false);const r=run({walk:{x:1,y:0},push:{x:-.16,y:0}});A.set(true);ok('switch off restores the old behavior',r.vx<0,r);}
+{A.set(false);const r=run({walk:{x:1,y:0},push:{x:-.16,y:0}});A.set(true);ok('switch off restores the old behavior',r.vx<0&&r.rx<0,r);}
 ok('no runtime errors',A.inspect().errors===0,A.inspect());
 // 배선
 const html=fs.readFileSync(path.join(R,'runtime-text','index.html'),'utf8');
@@ -69,7 +86,13 @@ ok('engine still measures moveVX150 from the tick displacement (what R1491 corre
 ok('engine separation still pushes the hero directly (a.x+=v.x*push)',/function separate3\(\)\{[^}]*a\.x\+=v\.x\*push/.test(html));
 const rt=path.join(R,'runtime-text','walk-face-r1491.js');
 ok('runtime copy matches client-source',fs.existsSync(rt)&&fs.readFileSync(rt,'utf8')===C('walk-face-r1491.js'));
+(async()=>{
+{run({walk:{x:1,y:0},push:{x:-.16,y:0}});vm.runInContext('scene={walk:{x:1,y:0},push:{x:-.16,y:0}};player.x=0;player.y=0;tick(1/60);cameraTick();',sb);
+ const during=vm.runInContext('player.moveVX150',sb);await Promise.resolve();await Promise.resolve();const after=vm.runInContext('player.moveVX150',sb);
+ ok('R1493 the frame-end microtask puts the real value back',during>0&&after<0,{during,after});}
+ok('R1493 no runtime errors',A.inspect().errors===0,A.inspect());
 const fail=checks.filter(c=>!c.pass);
 for(const c of checks)console.log((c.pass?'PASS ':'FAIL ')+c.name+(c.pass?'':'  '+JSON.stringify(c.detail)));
 console.log(`R1491 CPU ${checks.length-fail.length}/${checks.length}`);
 if(fail.length)process.exit(1);
+})();

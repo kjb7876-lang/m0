@@ -345,9 +345,21 @@ function attackTokens(){let busy=0;const ready=[];for(const e of room.enemies){i
 // ── 정화 코어 ──
 function coreTick(dt){const st=CS(),c=room.survivalR600.centre,core=S.core,t=G(()=>time,0);core.hp=Math.min(st.max,core.hp+st.regen*dt);
  // 코어를 노리는 적: 영웅이 가까이(4칸) 없으면 엔진 걸음 대신 코어로 걷는다. 붙으면 1초마다 코어를 깎는다.
- for(const e of room.enemies){if(!living(e)||!e.r600Core||e.r600Boss)continue;const dp=heroDist(e),dc=Math.hypot(e.x-c.x,e.y-c.y);
-  if(dc<1.35){if(t-(e.r600CoreAt||-9)>=1){e.r600CoreAt=t;const d=Math.max(1,(e.damage||8)*1.1);core.hp-=d;core.hitAt=t;stats.coreHits++;if(t-coreSndAt>=CORE_SND_GAP||t<coreSndAt){coreSndAt=t;snd('parry');}}}
-  else if(dp>4&&e.r600Snap){const sp=1.25*(e.speed||1)*dt,k=sp/Math.max(.001,dc);e.x=e.r600Snap.x+(c.x-e.r600Snap.x)*k;e.y=e.r600Snap.y+(c.y-e.r600Snap.y)*k;e.moving=true;e.direction=typeof facing==='function'?G(()=>facing(c.x-e.x,c.y-e.y),e.direction):e.direction;}
+ for(const e of room.enemies){if(!living(e)||!e.r600Core||e.r600Boss)continue;const sn=e.r600Snap;
+  // R1495: 코어로 걷는 몹은 엔진이 영웅 쪽으로 옮긴 자리를 버리고 틱 전 자리(sn)에서 다시 계산한다. 예전엔 코어 반경 1.35 경계와 영웅 4칸 경계에
+  //  여유가 없어 매 프레임 안팎을 오가며 떨고(초당 수십 번 방향 뒤집힘) 제자리걸음으로 공격 모션 없이 코어를 깎았다.
+  //  코어 2.5칸 안에 들면 코어 둘레의 빈 자리(서로 0.7칸 떨어진 칸, 안쪽 고리부터)를 잡아 그리로 걸어가 선다 — 한 자리에 겹쳐 쌓이지 않게.
+  if(sn&&!e.r600Chase){const dc0=Math.hypot(sn.x-c.x,sn.y-c.y);if(!e.r600Slot&&dc0<SLOT_PICK)e.r600Slot=pickSlot(e,sn,c);
+   // R1495b(제미나이 91번 G2): 바깥 고리에 서 있던 몹은 안쪽 자리가 비면(앞 몹이 죽으면) 0.6초마다 한 번씩 확인해 가까운(1.5칸 안) 안쪽 자리로 다시 걸어간다 — 허공에 멈춰 코어를 치지 않게.
+   if(e.r600AtCore&&e.r600Slot&&e.r600Slot.r>CORE_STOP+.01){const t=G(()=>time,0);if(!(t<(e.r600RefillAt??-9))||t<(e.r600RefillAt??-9)-5){e.r600RefillAt=t+.6;const L2=pickSlot(e,sn,c);if(L2.r<e.r600Slot.r-.01&&Math.hypot(c.x+Math.cos(L2.a)*L2.r-sn.x,c.y+Math.sin(L2.a)*L2.r-sn.y)<1.5){e.r600Slot=L2;e.r600AtCore=false;stats.slotRefills=(stats.slotRefills||0)+1;}}}
+   const L=e.r600Slot,tx=L?c.x+Math.cos(L.a)*L.r:c.x,ty=L?c.y+Math.sin(L.a)*L.r:c.y;
+   const d0=Math.hypot(sn.x-tx,sn.y-ty),was=!!e.r600AtCore,at=was?d0<SLOT_LEAVE:!!L&&d0<SLOT_ARRIVE;e.r600AtCore=at;
+   if(at){if(!was&&L){e.x=tx;e.y=ty;}else{e.x=sn.x;e.y=sn.y;}e.moving=false;}// R1495b: 닿는 순간 자리 한가운데에 선다(남은 0.06칸까지 채움) — 옆 고리 몹과 간격이 좁아지지 않게.
+   else{const k=Math.max(0,Math.min(1.25*(e.speed||1)*dt,L?d0:d0-CORE_STOP))/Math.max(.001,d0);e.x=sn.x+(tx-sn.x)*k;e.y=sn.y+(ty-sn.y)*k;e.moving=true;}
+   e.direction=typeof facing==='function'?G(()=>facing(c.x-e.x,c.y-e.y),e.direction):e.direction;}
+  else{e.r600AtCore=false;e.r600Slot=null;}
+  const dc=Math.hypot(e.x-c.x,e.y-c.y);
+  if(dc<CORE_ENTER||e.r600AtCore){if(t-(e.r600CoreAt||-9)>=1){e.r600CoreAt=t;const d=Math.max(1,(e.damage||8)*1.1);core.hp-=d;core.hitAt=t;stats.coreHits++;if(t-coreSndAt>=CORE_SND_GAP||t<coreSndAt){coreSndAt=t;snd('parry');}}}
   e.r600Snap=null;}
  // 정화 공격
  core.cd-=dt;if(core.cd<=0){core.cd=st.rate;const tg=room.enemies.filter(e=>living(e)&&(!e.boss||room.engaged)&&Math.hypot(e.x-c.x,e.y-c.y)<=st.range).sort((a,b)=>Math.hypot(a.x-c.x,a.y-c.y)-Math.hypot(b.x-c.x,b.y-c.y)).slice(0,st.shots);
@@ -355,7 +367,23 @@ function coreTick(dt){const st=CS(),c=room.survivalR600.centre,core=S.core,t=G((
   if(!tg.length)core.cd=.25;}
  beams=beams.filter(b=>t-b.at<BEAM_LIFE);
  if(core.hp<=0&&!S.over){core.hp=0;stats.coreLost++;over('core');}}
-function snapCoreWalkers(){if(!here())return;const c=room.survivalR600.centre;for(const e of room.enemies)if(living(e)&&e.r600Core&&heroDist(e)>4&&Math.hypot(e.x-c.x,e.y-c.y)>=1.35)e.r600Snap={x:e.x,y:e.y};}
+// R1495: 영웅 쫓기는 4칸 안에서 켜고 5.5칸 밖에서 끈다(여유 1.5칸) — 경계에서 쫓기↔코어 걷기가 매 프레임 바뀌지 않게.
+const CORE_ENTER=1.35,CORE_STOP=1.2,CHASE_ON=4,CHASE_OFF=5.5,SLOT_PICK=2.5,SLOT_GAP=.7,SLOT_ARRIVE=.06,SLOT_LEAVE=.6;
+// R1495b: 고리는 6개(반지름 1.2~4.7, 약 140칸)까지 빈 각도를 찾는다 — 몹이 많아도 바깥 한 점에 겹쳐 서지 않게.
+function pickSlot(e,p,c){const base=Math.atan2(p.y-c.y,p.x-c.x);for(let ring=0;ring<6;ring++){const r=CORE_STOP+ring*SLOT_GAP,sep=SLOT_GAP/r,taken=[];
+ for(const o of room.enemies)if(o!==e&&o.r600Slot&&o.r600Slot.r===r&&living(o))taken.push(o.r600Slot.a);
+ for(let k=0;k*sep<=Math.PI;k++)for(const sg of k?[1,-1]:[1]){const a=base+sg*k*sep;if(taken.every(b=>Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b)))>=sep*.999))return {a,r};}}
+ return {a:base,r:CORE_STOP+6*SLOT_GAP};}
+function snapCoreWalkers(){if(!here())return;for(const e of room.enemies){if(!living(e)||!e.r600Core||e.r600Boss)continue;const dp=heroDist(e);e.r600Chase=e.r600Chase?dp<=CHASE_OFF:dp<=CHASE_ON;e.r600Snap=e.r600Chase?null:{x:e.x,y:e.y};}}
+// R1495: 코어에 붙은 몹은 1초마다 코어를 친다 — 그 박자에 맞춰 그릴 때만 공격 자세(준비→휘두르기)를 보여 준다. 판정·피해 없음(그림 전용, 그린 뒤 되돌림).
+function coreSwing(e,t){if(!e||!e.r600AtCore||e.r600Chase||e.attack||!(e.hp>0)||e.boss||e.midboss||e.persona||e.r600Boss)return null;const sh=e.combatProfile?.attackShape;if(!sh)return null;
+ const w=Math.min(.45,Math.max(.12,Number(sh.windup)||.3)),a=Math.min(.4,Math.max(.1,Number(sh.active)||.2)),p=t-(e.r600CoreAt||-9);if(!(p>=0))return null;
+ // R1495b(제미나이 91번 G1): 휘두른 뒤 마무리(recovery)까지 보여 Dots 공격 시트가 끝 칸까지 돈다. 시트 시간(sh.active·sh.recovery)에 맞춰 늘려 그린다.
+ const SA=Math.max(.05,Number(sh.active)||.15),SR=Math.max(0,Number(sh.recovery)||.35),r=Math.max(0,Math.min(.35,SR,1-w-a-.05));
+ let el,key;if(p<a){el=w+p/a*SA;key=e.r600CoreAt;}else if(p<a+r){el=w+SA+(p-a)/Math.max(.001,r)*SR*.98;key=e.r600CoreAt;}else if(p>=1-w&&p<1){el=p-(1-w);key=e.r600CoreAt+1;}else return null;
+ // 박자마다 새 공격(새 번호) — R1064 표본·R286 좌우 교대가 한 공격으로 뭉치지 않고, 앞 박자의 표시(r1064·r286Seen)가 남지 않게.
+ if(!e.r600Swing||e.r600Swing.key!==key){e.r600SwingN=((e.r600SwingN|0)+1)%100000;e.r600Swing={id:-600-e.r600SwingN,key,committed:true,struckQuality:true,r600Fake:true};}
+ const c=room.survivalR600.centre,A=e.r600Swing;A.elapsed=el;A.castWindup150=w;A.shape154=sh;A.angle=Math.atan2(c.y-e.y,c.x-e.x);A.origin154={x:e.x,y:e.y};return A;}
 
 // ── R961 효과음(사용자 2026-11-12 "무한생존모드 효과음디버깅") ──
 //  공개판 측정: 생존 전용 사건(조각 줍기·레벨 업·코어 피격·판 끝)은 sound() 를 한 번도 부르지 않았고, 엔진 회복 차임(swHeal)은 틱당 0.12% 실회복에도 불려
@@ -494,7 +522,7 @@ function hud(on){try{if(!hudEl||!hudEl.isConnected){subs(null);hudEl=document.cr
 function difficultyPicker(){ensureCss();const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  const pct=v=>(v>=1?'+':'')+Math.round((v-1)*100)+'%';
  openPanel('<div class="eyebrow">무한 생존 · 난이도</div><h2>얼마나 깊이 버틸까요</h2><p class="small">정화 코어를 지키며 몰려오는 적을 버팁니다. 난이도는 몹 체력·동시 등장 수·몹이 주는 피해·경험치에 반영됩니다. 강화 창은 난이도와 관계없이 77초마다 한 번, 쌓인 강화를 한꺼번에 고릅니다.</p>'+
-  '<div class="r600Diffs">'+Object.keys(DIFFS).map(id=>{const d=DIFFS[id];return '<button type="button" class="r600Diff'+(id===pickedDiff?' sel':'')+'" data-r600diff="'+id+'"><b>'+esc(d.name)+'</b><span>'+esc(d.text)+'</span><em>몹 체력 '+pct(d.hp)+' · 몹 수 '+pct(d.cap)+' · 받는 피해 '+pct(d.dmg)+' · 경험치 '+pct(d.xp)+' · 보스 '+bossPlan(id).n+'마리</em></button>';}).join('')+'</div>'+(WG()?String(G(()=>WG().optionHtml(),'')||''):'')+String(G(()=>window.__STORYWORLD_SURVIVAL_GUIDE_R1492__.html(),'')||'')+'<div class="actions"><button id="r600Back">뒤로</button></div>');
+  '<div class="r600Diffs">'+Object.keys(DIFFS).map(id=>{const d=DIFFS[id];return '<button type="button" class="r600Diff'+(id===pickedDiff?' sel':'')+'" data-r600diff="'+id+'"><b>'+esc(d.name)+'</b><span>'+esc(d.text)+'</span><em>몹 체력 '+pct(d.hp)+' · 몹 수 '+pct(d.cap)+' · 받는 피해 '+pct(d.dmg)+' · 경험치 '+pct(d.xp)+' · 보스 '+bossPlan(id).n+'마리</em></button>';}).join('')+'</div>'+(WG()?String(G(()=>WG().optionHtml(),'')||''):'')+String(G(()=>window.__STORYWORLD_SURVIVAL_GUIDE_R1498__.html(),'')||'')+'<div class="actions"><button id="r600Back">뒤로</button></div>');
  try{WG()?.optionBind?.();}catch(e){fail(e);}/* R1430 본진 방어전 켜기 칸 */
  for(const b of document.querySelectorAll('[data-r600diff]'))b.onclick=()=>{pickedDiff=b.getAttribute('data-r600diff');heroPicker();};
  const back=document.getElementById('r600Back');if(back)back.onclick=()=>{pending=false;try{showTitle();}catch(e){fail(e);}};}
@@ -600,7 +628,9 @@ function install(){makeNative=makeRoom;
  // 코어·빛줄기·조각은 엔진 그리기 순서 안(지형 위, 배우 그리기 전 — 출구 표식 자리)에서 그린다. draw 뒤에 그리면 프레임 명령이 이미 넘어가 화면에 닿지 않는다.
  if(typeof drawExits==='function'){const base=drawExits;drawExits=function(...a){if(here())return;return base.apply(this,a);};}
  if(typeof updateHUD==='function'){const base=updateHUD;let plain='';updateHUD=function(...a){const r=base.apply(this,a);try{const el=document.getElementById('hint');if(el){const tx=el.textContent||'';if(!/포탈|표식|제단|기록/.test(tx))plain=tx;else if(here()&&plain)el.textContent=plain;}}catch(e){fail(e);}return r;};}
- if(typeof drawProp==='function'){const base=drawProp;drawProp=function(p,...a){if(p&&p.r600CoreProp){if(prePass())return;if(here()){try{drawCore();stats.coreDraws=(stats.coreDraws||0)+1;}catch(e){fail(e);}}return;}return base.apply(this,[p,...a]);};}
+ if(typeof drawEnemy==='function'){const base=drawEnemy;drawEnemy=function(e,...a){let A=null;if(e&&e.r600AtCore&&here()){try{A=coreSwing(e,G(()=>time,0));}catch(err){fail(err);A=null;}}
+ if(!A)return base.apply(this,[e,...a]);const mv=e.moving;e.attack=A;e.moving=false;stats.coreSwingDraws=(stats.coreSwingDraws||0)+1;try{return base.apply(this,[e,...a]);}finally{if(e.attack===A)e.attack=null;e.moving=mv;}};}
+if(typeof drawProp==='function'){const base=drawProp;drawProp=function(p,...a){if(p&&p.r600CoreProp){if(prePass())return;if(here()){try{drawCore();stats.coreDraws=(stats.coreDraws||0)+1;}catch(e){fail(e);}}return;}return base.apply(this,[p,...a]);};}
  if(typeof travel==='function'){const base=travel;travel=function(...a){if(here())return false;return base.apply(this,a);};}
  if(typeof interact==='function'){const base=interact;interact=function(...a){if(here())return false;return base.apply(this,a);};}
  if(typeof enterNarrative==='function'){const base=enterNarrative;enterNarrative=function(...a){if(S?.active)return;return base.apply(this,a);};}
@@ -610,6 +640,8 @@ function install(){makeNative=makeRoom;
  if(typeof newGame==='function'){const base=newGame;newGame=async function(...a){if(!entering&&S?.active)deactivate();const r=await base.apply(this,a);if(r!==false&&!entering)tainted=false;return r;};}
  try{titleButton();}catch(e){fail(e);}}
 try{install();}catch(e){fail(e);}
+// R1491: 처음 화면이 열려 있는데 '무한 생존으로 시작'이 빠졌으면 다시 붙인다(다른 덧씌움이 처음 화면을 다시 그리다 끊겨도 모드가 사라지지 않게).
+try{const iv=setInterval(()=>{try{const m=document.getElementById('modal');if(!m||m.classList.contains('hidden')||S?.active||document.getElementById('survivalStartR600'))return;const n=stats.titleButtons||0;titleButton();if((stats.titleButtons||0)>n)stats.titleHeals=(stats.titleHeals||0)+1;}catch(e){fail(e);}},1000);iv?.unref?.();}catch(_){}
 // 창(강화 고르기·결과·메뉴)이 열려 있으면 자막을 감춘다(카드를 가리지 않게).
 try{const iv=setInterval(trackBtn,400);iv?.unref?.();}catch(_){}
 try{const iv=setInterval(()=>{try{document.body.classList.toggle('r600Modal',!!(S?.active&&G(()=>modal,false)));}catch(_){}},200);iv?.unref?.();}catch(_){}

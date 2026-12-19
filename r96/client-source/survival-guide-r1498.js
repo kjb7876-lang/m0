@@ -1,9 +1,9 @@
-// SW-R1492 – 무한생존 '진행·해금 안내'(사용자 12-17 "무한생존모드 관련 진행·해금·무한탑 이야기 간략정보를 설정이나 어디서 봐서 진행할 수 있게").
+// SW-R1498 – 무한생존 '진행·해금 안내'(사용자 12-17 "무한생존모드 관련 진행·해금·무한탑 이야기 간략정보를 설정이나 어디서 봐서 진행할 수 있게").
 // 읽기 전용: 난이도 고르는 화면과 영웅 배치 창(I)에 접힌 <details> 한 칸을 붙인다. 값은 게임이 이미 가진 데이터(R1477 진행·R1430 동 명단·R1431 탑 방)에서만 읽고,
 // 없으면 던지지 않고 기본 문구로 둔다. 세이브·진행·밸런스를 바꾸지 않는다.
 (()=>{'use strict';
-const REV='R1492-survival-guide-1';
-if(typeof window==='undefined'||window.__STORYWORLD_SURVIVAL_GUIDE_R1492__)return;
+const REV='R1498-survival-guide-1';
+if(typeof window==='undefined'||window.__STORYWORLD_SURVIVAL_GUIDE_R1498__)return;
 const G=(f,d)=>{try{const v=f();return v===undefined||v===null?d:v;}catch(_){return d;}};
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const T=()=>window.__STORYWORLD_SURVIVAL_TOWER_PROGRESSION_R1477__,WG=()=>window.__STORYWORLD_SURVIVAL_WINGS_R1430__,TW=()=>window.__STORYWORLD_TOWER_R1431__;
@@ -28,9 +28,9 @@ function html(){
   :'<p>진행은 본진 방어전을 시작한 판에서 쌓입니다. 아래 표는 처치 횟수 기준입니다.</p>';
  const heroes=d.heroes.length?'<p>영웅 영입 조건</p><ul>'+d.heroes.map(h=>'<li>'+esc(h.name)+' · '+(h.need===0?'처음부터':'보스 '+h.need+'회')+(d.live?(h.open?' · 열림':' · 잠김'):'')+'</li>').join('')+'</ul>':'';
  const rooms=d.rooms.length?'<p>탑의 방(이야기 배경)</p><ul>'+d.rooms.map(r=>'<li>'+esc(r.floors[0])+'~'+esc(r.floors[1])+'층 · '+esc(r.name)+'</li>').join('')+'</ul>':'';
- return '<details class="r1492Guide" style="margin:.6em 0;text-align:left"><summary style="cursor:pointer"><b>진행·해금 안내</b></summary>'
+ return '<details class="r1498Guide" style="margin:.6em 0;text-align:left"><summary style="cursor:pointer"><b>진행·해금 안내</b></summary>'
   +'<div style="font-size:.92em;line-height:1.55;padding:.4em .2em"><ol>'+flow+'</ol>'+mine
   +'<p>보스 처치 횟수가 늘수록 영웅 강화 카드 종류도 늘어납니다. 영웅 배치 창(I)에서도 이 안내를 볼 수 있습니다.</p>'+heroes+rooms+'</div></details>';
 }
-window.__STORYWORLD_SURVIVAL_GUIDE_R1492__=Object.freeze({revision:REV,data,html});
+window.__STORYWORLD_SURVIVAL_GUIDE_R1498__=Object.freeze({revision:REV,data,html});
 })();

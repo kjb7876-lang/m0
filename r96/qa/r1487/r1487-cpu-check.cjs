@@ -148,4 +148,147 @@ ok(fs.readFileSync(ROOT+'/r96/runtime-inputs.json','utf8').includes(F)&&fs.readF
 ok(fs.readFileSync(ROOT+'/.github/workflows/pages.yml','utf8').includes('r96/qa/r1487/r1487-cpu-check.cjs'),'CI 줄');
 ok(!/new\s+[A-Za-z.]*WebGLRenderer|getContext\(\s*['"]webgl/.test(src),'새 WebGL 문맥·렌더러를 만들지 않음');
 ok(!/claude|opus|sonnet|fable/i.test(src),'모델 식별자 없음');
+// R1487d(사용자 12-17 14:16Z 카드: '시험 주소에서만 발록 직행') — 시험판 층 찾기·시험 주소 전용 바로 가기·보통 플레이 안내
+ok(typeof P.trialFloor==='function'&&P.trialFloor([{key:'r1410:a'},{key:'r1410:b'},{key:'r1338:balrog'}])===3&&P.trialFloor([{key:'x'}])===0&&P.trialFloor(null)===0&&P.trialFloor([])===0,'발록 층 번호 = 명단 순서+1(없으면 0)');
+ok(P.canJump({test:true},{reason:'boss'},5)===true&&P.canJump({test:false},{reason:'boss'},5)===false&&P.canJump({test:true},{reason:null},5)===false&&P.canJump({test:true},{reason:'boss'},0)===false,'바로 가기는 시험 주소·발록 아닌 층·발록 층 있음일 때만');
+ok(P.canJump({test:true},{reason:'tier'},5)===false,'저사양이면 바로 가기 없음(가도 완전 3D 불가)');
+ok(/data-c="jump"/.test(src)&&/function jumpToTrial/.test(src),'고르기 창 바로 가기 단추·처리');
+ok(/id:'r1487Trial'/.test(src)&&/function trialEntryOk/.test(src)&&/room&&room\.survivalR600/.test(src),'시험 주소 바깥 입구(스토리에서만, 무한생존 안에서는 없음)');
+ok(!/await T\.exit\(\)/.test(src.slice(src.indexOf('async function jumpToTrial'),src.indexOf('function trialEntryOk'))),'바로 가기가 진행 중인 탑(무한생존 길)을 몰래 나가지 않음');
+ok(typeof P.trialHint==='function'&&/5층/.test(P.trialHint(5))&&/발록/.test(P.trialHint(5))&&P.trialHint(0)==='','보통 플레이 1~4층 안내 문구');
+// R1487e(사용자 12-17 14:37Z: 영웅이 환도로 바뀜·발이 땅에 묻힘) — 장면 재사용은 같은 영웅일 때만, 결투단·계단 높이 따라 서기
+ok(typeof P.sceneReuse==='function'&&P.sceneReuse({r:1,room:2,hero:'slayer'},{r:1,room:2,hero:'slayer'})===true&&P.sceneReuse({r:1,room:2,hero:'hwando'},{r:1,room:2,hero:'slayer'})===false&&P.sceneReuse({r:1,room:2,hero:'slayer'},{r:1,room:3,hero:'slayer'})===false&&P.sceneReuse(null,{r:1,room:2,hero:'slayer'})===false,'영웅이 바뀌면 장면(영웅 모델)을 다시 만든다');
+ok(typeof P.groundPick==='function'&&P.groundPick([])===0&&P.groundPick([{y:.32,ny:1}])===.32&&P.groundPick([{y:2.4,ny:1},{y:.3,ny:1}])===.3&&P.groundPick([{y:.5,ny:.2}])===0&&P.groundPick([{y:-1,ny:1}])===0,'바닥 높이: 위를 향한 면 중 발 닿는 높이(0~1.5 m), 머리 위 구조물·벽 옆면은 무시');
+ok(typeof P.easeGround==='function'&&Math.abs(P.easeGround(0,.3,1/60)-.3)<.25&&P.easeGround(0,.3,1/60)>0&&P.easeGround(0,.3,1)===.3,'높이 변화는 몇 프레임에 걸쳐 따라감(튀지 않게)');
+ok(/R\.heroId!==|hero:G\(\(\)=>(player\.hero|heroForm\(player,window\))/.test(src)&&/sceneReuse\(/.test(src),'ensureScene 이 sceneReuse 로 영웅까지 비교');
+ok(/영웅 모델을 읽지 못해/.test(src),'영웅 모델 읽기 실패로 환도로 대신할 때 알림');
+// R1487e 키 통일(사용자 12-17 14:37Z "쿼터뷰랑 일반이랑 완전3D랑 키 헷갈리지않게 통일감") — 쿼터뷰(R291) 배치와 같은 뜻
+ok(typeof P.keyAction==='function','키 → 동작 표');
+{const K=P.keyAction;ok(K('ArrowUp')==='up'&&K('ArrowDown')==='down'&&K('ArrowLeft')==='left'&&K('ArrowRight')==='right','방향키 이동(쿼터뷰와 같음)');
+ ok(K('KeyA')==='atk'&&K('KeyJ')==='atk'&&K('Digit1')==='atk','A·J·1 기본 공격(쿼터뷰와 같음)');
+ ok(K('KeyS')==='dodge'&&K('Digit2')==='dodge','S·2 블링크/회피(쿼터뷰 블링크와 같음)');
+ ok(K('KeyQ')==='skill'&&K('Digit4')==='skill','Q·4 고유 기술(쿼터뷰와 같음)');
+ ok(K('KeyV')==='view'&&K('Escape')==='pause','V 시점 전환·Esc 메뉴');
+ ok(K('Space')===null&&K('KeyW')===null&&K('KeyD')===null&&K('ShiftLeft')===null,'쿼터뷰에서 다른 뜻인 키(Space 반자동·W 기술·D 공명방어)는 완전 3D 에서 다른 일을 하지 않음');}
+ok(!/WASD/.test(src)&&/방향키 이동/.test(src),'안내 글자도 같은 배치(WASD 없음)');
+ok(/function onQuarterKey/.test(src),'쿼터뷰에서도 V 로 완전 3D(단추 보일 때)');
+// R1492(사용자 12-17 14:37Z "무한의탑 모든보스 쿼터뷰&완3D로 차근차근") — 공용 보스 틀·묶음별 켜기
+ok(typeof P.clipMap==='function','동작 이름 공용 짝짓기');
+{const C=P.clipMap;
+ let m=C(['attack','attack2','cast','death','hit','idle','walk']);ok(m.idle==='idle'&&m.walk==='walk'&&m.attack==='attack'&&m.attack2==='attack2'&&m.cast==='cast'&&m.hit==='hit'&&m.death==='death','발록 동작 그대로');
+ m=C(['idle','move','attack','skill','hit','death']);ok(m.walk==='move'&&m.cast==='skill'&&m.attack2==='attack','탑 보스(SW-TOWER02): move→걷기, skill→시전, 둘째 공격 없으면 attack');
+ m=C(['Idle','Walk','Attack','Attack_Special','Cast','Hit','Death']);ok(m.attack2==='Attack_Special'&&m.cast==='Cast'&&m.idle==='Idle','대문자·Attack_Special');
+ m=C(['Attack','Death','Hit','Idle','Special_DevourMaw','Walk']);ok(m.attack2==='Special_DevourMaw'&&m.cast==='Special_DevourMaw','탐식 Special_* → 둘째 공격·시전');
+ m=C(['Idle','Float','Attack','Attack_Special','Cast','Hit','Death']);ok(m.walk==='Float','떠다니는 보스 Float → 걷기');
+ m=C(['Idle','Walk','Attack','Hit','Death']);ok(m.cast==='Attack'&&m.attack2==='Attack','시전·둘째 공격 없으면 기본 공격으로');
+ m=C([]);ok(Object.keys(m).length===0,'빈 목록');}
+ok(typeof P.bossGlbOf==='function'&&P.bossGlbOf('r1338:balrog',{})===P.BOSS_GLB,'발록 GLB 고정');
+ok(P.bossGlbOf('r1410:x',{__STORYWORLD_MOB3D_R1410__:{kinds:{x:'assets/a.glb'}}})==='assets/a.glb','몹 3D 오버레이 kinds 에서 GLB 찾기');
+ok(P.bossGlbOf('r1322c:seoyun',{__STORYWORLD_BOSS3D_R1322C__:{kinds:{seoyun:'assets/s.glb'}}})==='assets/s.glb','보스 3D 오버레이(R1322c) kinds');
+ok(P.bossGlbOf('r1410:none',{__STORYWORLD_MOB3D_R1410__:{kinds:{}}})===null&&P.bossGlbOf('',{})===null&&P.bossGlbOf('bad',{})===null,'못 찾으면 null');
+ok(Array.isArray(P.BATCHES)&&P.BATCHES.length>=1&&P.BATCHES[0].includes('r1410:violetAngel')&&P.BATCHES[0].includes('r1338:balrog'),'첫 묶음(1~10층) 명단');
+ok(P.inBatch('r1410:violetAngel')&&P.inBatch('r1338:balrog')&&!P.inBatch('b09:knight')&&!P.inBatch(null),'묶음 안 보스만 완전 3D');
+{const b2={enabled:true,towerActive:true,phase:'fight',lowTier:false,glLost:false};
+ ok(P.offer({...b2,bossKey:'r1410:violetAngel'}).full3d===true,'1층 보라검천사도 완전 3D 가능');
+ ok(P.offer({...b2,bossKey:'r1410:violetAngel',hasGlb:false}).reason==='boss','GLB 를 못 찾으면 꺼짐');
+ ok(!/발록 층\(5층\)만/.test(P.REASON.boss),'꺼짐 이유 문구가 발록만이라고 하지 않음');}
+ok(P.bossHeight({mid:true})<P.bossHeight({mid:false})&&P.bossHeight({mid:false})===P.SIZE.boss,'중간보스는 보스보다 작게');
+{const T=P.pickTowerBoss,L=[{id:'r1431:r1462-sn02',name:'의목사 B 악성 사념체',midboss:true,hp:9},{id:'ep1b01:r1462-sn14',name:'X',midboss:true,hp:9},{id:'r1431:u202:2',name:'제8단계 자비 교정관',midboss:true,hp:9}];
+ ok(T(L,'제8단계 자비 교정관').id==='r1431:u202:2'&&T(L,null).id==='r1431:u202:2','엔진 보스는 탑이 만든 적(id r1431:지역:번호)·명단 이름 — id 가 r1431: 로 시작하는 사념체도 집지 않음');
+ ok(T([{id:'a',name:'n',boss:true,hp:0}],null)===null&&T([],'x')===null,'살아 있는 보스 없으면 null');}
+// R1492b 둘째 묶음(11~20층)
+ok(P.BATCHES.length>=2&&['r1343:leviathan','r1330:kitchenOverseer','r1315:glutton','r1330:stageDirector','r1322c:seoyun','r1330:ledgerWatcher','r1330:mammon','r1410:twB12','r1410:twB06','r1410:flameKnight'].every(k=>P.inBatch(k)),'둘째 묶음 11~20층 10종');
+// R1492c 셋째 묶음(21~30층)
+ok(P.BATCHES.length>=3&&["r1322c:hotelChairman", "r1410:computeCore", "r1410:twB13", "r1410:twB14", "r1322:core", "r1322:gateFrame", "r1410:twB01", "r1410:fallenKnight", "r1410:twB15", "r1410:restHarvester"].every(k=>P.inBatch(k)),'셋째 묶음 21~30층 10종');
+// R1492d 넷째 묶음(31~40층)
+ok(P.BATCHES.length>=4&&["r1410:twB02", "r1410:greatGatekeeper02", "r1410:greatGatekeeper04", "r1410:greatGatekeeper05", "r1410:oblivionGravekeeper", "r1410:twB03", "r1410:twB04", "r1410:twB17", "r1410:twB05", "r1410:twB19"].every(k=>P.inBatch(k)),'넷째 묶음 31~40층 10종');
+// R1492e 다섯째 묶음(41~50층) — 탑 명단 50종 모두
+ok(P.BATCHES.length>=5&&["r1410:ledgerAuditor", "r1410:twB20", "r1410:twB21", "r1410:blueExecutor", "r1410:networkChorus", "r1322c:cultivationManager", "r1410:execCore", "r1410:hanLian", "r1410:baekion", "r1410:cultLeader"].every(k=>P.inBatch(k))&&P.BATCHES.flat().length===50,'다섯째 묶음 41~50층 10종·모두 50종');
+ok(/모든 탑 보스|1~50층/.test(P.REASON.boss),'꺼짐 이유 문구 갱신(모두 켜짐)');
+// R1492f 7분야 심사(#1433 7.76·#1434 7.74) 손질: 보스가 영웅 뒤 일직선에 가려짐·어두운 보스가 배경에 묻힘
+//  ① 보스 시작 자리 옆으로 비키기 bossStart(hero,boss) — 영웅→원래 보스 줄에서 옆으로 1~1.5 m, 거리 거의 그대로, 방 안
+ok(typeof P.bossStart==='function','bossStart 내보냄');
+{const perp=(h,b0,b)=>{const dx=b0.x-h.x,dz=b0.z-h.z,l=Math.hypot(dx,dz);return Math.abs((b.x-h.x)*dz-(b.z-h.z)*dx)/l;};
+ const cases=[[{x:0,z:5},{x:0,z:-.5}],[{x:0,z:-5},{x:0,z:3}],[{x:4,z:0},{x:-3,z:0}],[{x:2,z:3},{x:-1,z:-4}]];
+ for(const [h,b0] of cases){const b=P.bossStart(h,b0);const d0=Math.hypot(b0.x-h.x,b0.z-h.z),d1=Math.hypot(b.x-h.x,b.z-h.z),side=perp(h,b0,b);
+  ok(side>=1-1e-6&&side<=1.5+1e-6,'보스 옆으로 1~1.5 m 비킴 '+JSON.stringify([h,b0,side]));
+  ok(Math.abs(d1-d0)<=.35,'영웅과 거리는 거의 그대로 '+d0.toFixed(2)+'→'+d1.toFixed(2));}
+ // 경계: 벽 가까이면 방 안으로(반대쪽으로 비킴)
+ const e=P.bossStart({x:0,z:0},{x:10.6,z:-6});ok(Math.abs(e.x)<=P.ROOM.half-1.6&&Math.abs(e.z)<=P.ROOM.half-1.6,'벽 가까운 보스도 방 안('+JSON.stringify(e)+')');
+ ok(perp({x:0,z:0},{x:10.6,z:-6},e)>=.9,'벽 쪽에서도 영웅 줄에서 비킴');
+ // 회귀: 영웅과 같은 자리(거리 0)도 NaN 없음
+ const z=P.bossStart({x:1,z:1},{x:1,z:1});ok(Number.isFinite(z.x)&&Number.isFinite(z.z),'같은 자리 NaN 없음');}
+//  ② 보스 전용 테두리광(셰이더 주입, 방 조명은 그대로)
+ok(P.RIM&&P.RIM.k>0&&P.RIM.k<=1.2&&P.RIM.pow>=1.5&&P.RIM.pow<=4,'테두리광 세기·날카로움 범위');
+ok(typeof P.rimShader==='function','rimShader 내보냄');
+{const frag='void main(){\n#include <normal_fragment_begin>\n#include <emissivemap_fragment>\n}';const o=P.rimShader(frag);
+ ok(o!==frag&&/uR1492Rim/.test(o)&&/vViewPosition/.test(o),'emissive 뒤 테두리광 주입');
+ ok(o.indexOf('#include <emissivemap_fragment>')<o.indexOf('uR1492Rim*'),'normal 계산 뒤·emissive 다음에 더함');
+ ok(P.rimShader(o)===o,'두 번 주입 안 함');ok(P.rimShader('void main(){}')==='void main(){}','emissive 없는 셰이더는 그대로');}
+ok(/bossStart\(/.test(src.replace(/function bossStart[\s\S]*?\n/,''))&&/applyRim\(/.test(src),'실제 장면에서 bossStart·applyRim 사용');
+// R1487k(사용자 12-18 08:12Z "완전 3d에서 키보드만으로 … 숫자키이용해서 화면이나 시야 마우스사용안하고도 조절가능하게")
+{const K=P.keyAction;
+ ok(K('Digit5')==='camL'&&K('Digit6')==='camR'&&K('Digit7')==='camU'&&K('Digit8')==='camD'&&K('Digit9')==='zoomIn'&&K('Digit0')==='zoomOut'&&K('Digit3')==='lock','숫자키 5·6 좌우·7·8 위아래·9·0 거리·3 보스 고정');
+ ok(K('Numpad5')==='camL'&&K('Numpad0')==='zoomOut'&&K('Numpad3')==='lock','숫자패드도 같은 뜻');
+ ok(K('Digit1')==='atk'&&K('Digit2')==='dodge'&&K('Digit4')==='skill','기존 1·2·4(공격·블링크·고유기) 그대로');
+ const acts=Object.values(P.KEYMAP);ok(new Set(Object.keys(P.KEYMAP)).size===Object.keys(P.KEYMAP).length&&acts.includes('lock'),'키 표 중복 없음');
+ const L0={yaw:0,pitch:-.3,dist:4.2},S=a=>new Set(a);
+ let L=P.camKeyStep(L0,S(['camL']),.1);ok(L.yaw>.2&&L.pitch===L0.pitch&&L.dist===L0.dist,'5: 시점 왼쪽(yaw 증가, 마우스 왼쪽과 같은 부호)');
+ L=P.camKeyStep(L0,S(['camR']),.1);ok(L.yaw<-.2,'6: 시점 오른쪽');
+ L=P.camKeyStep(L0,S(['camU']),.2);ok(L.pitch>L0.pitch,'7: 위로 보기');L=P.camKeyStep(L0,S(['camD']),.2);ok(L.pitch<L0.pitch,'8: 아래로 보기');
+ L=P.camKeyStep(L0,S(['camU']),9);ok(L.pitch<=P.PITCH.max+1e-9,'위아래 한계(마우스와 같음)');L={...L0};for(let i=0;i<200;i++)L=P.camKeyStep(L,S(['camD']),.05);ok(Math.abs(L.pitch-P.PITCH.min)<1e-9,'오래 눌러도 아래 한계에서 멈춤');
+ L={...L0};for(let i=0;i<200;i++)L=P.camKeyStep(L,S(['zoomIn']),.05);ok(L.dist===2.4,'9: 가까이(2.4 m 까지)');L={...L0};for(let i=0;i<200;i++)L=P.camKeyStep(L,S(['zoomOut']),.05);ok(L.dist===6,'0: 멀리(6 m 까지)');
+ L=P.camKeyStep(L0,S(['camL','camR']),.5);ok(L.yaw===L0.yaw,'5·6 같이 누르면 그대로');L=P.camKeyStep(L0,S([]),.5);ok(L.yaw===0&&L.pitch===-.3&&L.dist===4.2,'안 누르면 그대로');
+ L=P.camKeyStep(L0,S(['camL']),5);ok(Math.abs(L.yaw-P.CAM_RATE.yaw*.1)<1e-9,'긴 멈춤 뒤 한 프레임은 0.1초까지만(튀지 않음)');
+ L={yaw:3.1,pitch:0,dist:4};L=P.camKeyStep(L,S(['camL']),.1);ok(L.yaw<=Math.PI&&L.yaw>=-Math.PI,'각도는 −π~π 로 감김');
+ // 보스 고정
+ let t=P.lockLook({hx:0,hz:0,bx:0,bz:-6,eye:2.6,bmid:1.5,dist:4.2});ok(Math.abs(t.yaw)<1e-9,'보스가 북쪽이면 yaw 0');
+ t=P.lockLook({hx:0,hz:0,bx:-5,bz:0,eye:2.6,bmid:1.5,dist:4.2});ok(Math.abs(t.yaw-Math.PI/2)<1e-9,'보스가 서쪽이면 yaw +90°');
+ {const f=P.forward(t.yaw,0);ok(f.x<-.99,'그 yaw 의 앞 방향 = 보스 쪽');}
+ ok(t.pitch<0&&t.pitch>-.5,'눈보다 낮은 보스 몸 가운데를 조금 내려다봄');t=P.lockLook({hx:0,hz:0,bx:0,bz:-1,eye:1,bmid:9,dist:2.4});ok(t.pitch<=.12,'올려다보기 한계 .12');
+ let Lk={yaw:0,pitch:-.3,dist:4.2};const tg={yaw:2,pitch:-.2};for(let i=0;i<120;i++)Lk=P.lockStep(Lk,tg,1/60);ok(Math.abs(Lk.yaw-2)<.01&&Math.abs(Lk.pitch+.2)<.01,'2초 안에 보스 쪽으로 부드럽게 돌아감');
+ Lk={yaw:0,pitch:-.3,dist:4.2};Lk=P.lockStep(Lk,tg,1/60);ok(Lk.yaw>0&&Lk.yaw<.3,'한 프레임에 홱 돌지 않음');
+ Lk=P.lockStep({yaw:3,pitch:0,dist:4},{yaw:-3,pitch:0},1/60);ok(Lk.yaw>3-1e-9||Lk.yaw<-3,'짧은 쪽(±π 넘어)으로 돎');
+ ok(P.lockLook({hx:1,hz:1,bx:1,bz:1}).yaw===null,'같은 자리면 yaw 바꾸지 않음');
+ ok(P.lockLook({hx:0,hz:0,bx:.2,bz:-.1}).yaw===null&&P.lockLook({hx:0,hz:0,bx:.5,bz:0}).yaw!==null&&P.LOCK_NEAR===.35,'보스와 0.35칸 안에서 스치면 좌우 그대로(180° 홱 돌기 막음)');
+ ok(P.cardKey({code:'Numpad0',key:'Insert'})==='0'&&P.cardKey({code:'Numpad3',key:'PageDown'})==='3'&&P.cardKey({code:'Digit2',key:'2'})==='2'&&P.cardKey({code:'Escape',key:'Escape'})==='Escape'&&P.cardKey({code:'',key:'1'})==='1','고르기 창: NumLock 꺼진 숫자패드도 숫자');
+ ok(/r87-tm \.slots \[data-s="lock"\]\{display:none\}/.test(src)&&/!R\.paused&&!panelOpen\(\)&&!G\(\(\)=>loading,false\)\)camKeys\(dt\)/.test(src)&&/eye:\(H\.gy\|\|0\)\+2\.6/.test(src),'터치판엔 3 고정 칸 숨김 · 불러오는 중엔 시점 안 돎 · 보스 고정 눈높이 고정');
+ // 일시정지 메뉴·안내
+ ok(P.pauseKey('Digit1')==='resume'&&P.pauseKey('Enter')==='resume'&&P.pauseKey('Digit2')==='quarter'&&P.pauseKey('Digit3')==='exit'&&P.pauseKey('KeyA')===null,'일시정지: 1·Enter 계속 · 2 쿼터뷰 · 3 탑 나가기');
+ ok(P.EXIT_CONFIRM_S>1&&P.EXIT_CONFIRM_S<5&&/function exitArmed/.test(src)&&/armExit\(\)/.test(src)&&/function setPause\(v\)\{R\.paused=!!v;disarmExit\(\);/.test(src),'일시정지 3 은 두 번 눌러야 탑을 나감(보스 고정 3 과 헷갈림 방지)');
+ ok(/숫자키 시점: 5·6 좌우 · 7·8 위아래 · 9·0 거리 · 3 보스 고정/.test(P.KEY_HINT)&&P.KEY_HINT.split('<br>').every(l=>l.length<=43)&&/Esc 메뉴/.test(P.KEY_HINT)&&/방향키/.test(P.KEY_HINT)&&!/WASD/.test(P.KEY_HINT),'화면 안내에 숫자키 시점');
+ ok(/1 · 계속/.test(src)&&/2 · 쿼터뷰로 전환/.test(src)&&/3 · 탑에서 나가기/.test(src)&&/0 · 다음부터 묻지 않기/.test(src),'메뉴·고르기 창 단추에 숫자 표시');
+ ok(/k==='3'&&R\.cardJump/.test(src)&&/k==='0'/.test(src),'고르기 창: 3 시험 층·0 묻지 않기');
+ ok(/camKeys\(dt\)/.test(src)&&/R\.input\.cam\.clear\(\)/.test(src),'매 프레임 숫자키 시점 적용·멈춤/나감/창 바뀜에 손 뗌 처리');
+ ok(/camHeld:\[\.\.\.R\.input\.cam\]/.test(src)&&!/[,{]cam:\[\.\.\.R\.input\.cam\]/.test(src),'state().cam 은 카메라 위치 그대로(누른 숫자키는 camHeld — 다른 검사가 cam 위치를 씀)');
+ ok(P.LOCK_KEY==='storyworld.r1487.lockOn','보스 고정은 이 기기에 기억');}
+
+// R1494 페르소나·EGO 형상(사용자 12-18 "완전 3d에서 페르소나영웅으로 플레이했는데 라우렌이 나오는문제,모든영웅버그 조사개선"): 쿼터뷰 R1302 heroKey 와 같은 규칙
+{const egoOn={__STORYWORLD_EGO_SOVEREIGN_R1046__:{formActive:()=>true}},egoOff={__STORYWORLD_EGO_SOVEREIGN_R1046__:{formActive:()=>false}};
+ ok(P.heroForm({hero:'lauren',personaHeroR1113:true},{})==='persona','페르소나 = 라우렌 + personaHeroR1113 → persona(라우렌 아님)');
+ ok(P.heroForm({hero:'lauren'},{})==='lauren'&&P.heroForm({hero:'lauren',personaHeroR1113:'yes'},{})==='lauren','표식 없으면 라우렌');
+ ok(P.heroForm({hero:'hunter',personaHeroR1113:true},{})==='hunter','라우렌이 아니면 페르소나 표식 무시');
+ ok(P.heroForm({hero:'hwando',egoSovereignR1046:true},egoOn)==='ego'&&P.heroForm({hero:'hwando',egoSovereignR1046:true},{})==='ego','EGO = 환도 + egoSovereignR1046(형상 켜짐·API 없음)');
+ ok(P.heroForm({hero:'hwando',egoSovereignR1046:true},egoOff)==='hwando','EGO 형상이 꺼졌으면 환도');
+ ok(P.heroForm(null,{})==='hwando'&&P.heroForm({},{})==='hwando','플레이어 없음 → 환도');
+ for(const h of ['hwando','seoha','neon','michaela','lauren','hunter','slayer','gunner'])ok(P.heroForm({hero:h},{})===h,'일반 영웅 그대로 '+h);
+ ok(P.heroGlb(P.heroForm({hero:'lauren',personaHeroR1113:true},{}))==='assets/r1305/persona-3d.glb','페르소나 → persona GLB');
+ ok(P.heroGlb(P.heroForm({hero:'hwando',egoSovereignR1046:true},egoOn))==='assets/r1305/ego-3d.glb','EGO → ego GLB');
+ ok(P.heroBase('persona')==='lauren'&&P.heroBase('ego')==='hwando'&&P.heroBase('seoha')==='seoha','형상의 바탕 영웅(판정·수치)');
+ ok(P.heroKind('persona')==='melee'&&P.heroKind('ego')==='melee'&&P.heroKind('seoha')==='ranged'&&P.heroKind('michaela')==='ranged'&&P.heroKind('neon')==='melee','형상·영웅 근접/원거리');
+ // 모든 영웅 모델 파일이 있고 서로 다름(다른 영웅 모델이 나오지 않음)
+ const crypto=require('crypto'),seen=new Map();
+ for(const id of P.HEROES3D){const g=P.heroGlb(id);ok(fs.existsSync(RT+g),'모델 있음 '+id+' '+g);const h=crypto.createHash('sha256').update(fs.readFileSync(RT+g)).digest('hex');ok(!seen.has(h),'모델이 다른 영웅과 겹치지 않음 '+id+(seen.has(h)?' = '+seen.get(h):''));seen.set(h,id);}
+ // 공격 그림: 영웅마다 제 그림, 윤서하는 서하 그림, EGO 는 환도, 페르소나는 라우렌 그림 + 언주빛 돌리기(이펙트에만)
+ const fx=id=>P.heroFxUrls(id).ha;
+ for(const h of ['hwando','seoha','neon','michaela','lauren','hunter','slayer','gunner'])ok(fx(h)==='assets/vfx/heroes/'+h+'-a.webp','제 공격 그림 '+h);
+ ok(fx('ego')==='assets/vfx/heroes/hwando-a.webp'&&fx('persona')==='assets/vfx/heroes/lauren-a.webp','형상은 바탕 영웅 그림');
+ ok(/hue-rotate\(100deg\)/.test(P.heroFxTint('persona','ha'))&&P.heroFxTint('persona','flare')===''&&P.heroFxTint('lauren','ha')===''&&P.heroFxTint('ego','hq')==='','페르소나만 언주빛(섬광 빼고)');
+ const inputs=JSON.parse(fs.readFileSync(ROOT+'/r96/runtime-inputs.json','utf8')),list=JSON.stringify(inputs);
+ for(const id of [...P.HEROES3D])for(const k of ['ha','hq','hs'])ok(list.includes('"'+P.heroFxUrls(id)[k]+'"'),'공격 그림이 배포 목록에 있음 '+id+' '+k);
+ {const m=/const TINT='([^']+)'/.exec(fs.readFileSync(CS+'persona-hero-r1113.js','utf8'));ok(m&&P.heroFxTint('persona','ha')===m[1],'페르소나 색 돌리기 = R1113 TINT 와 같음');}
+ ok(/heroForm\(player,window\)/.test(src)&&!/G\(\(\)=>player\.hero,/.test(src),'장면은 형상(heroForm)으로 영웅을 고름');
+ ok(/FORM_NAME\[id\]/.test(src),'이름표도 형상 이름(페르소나·EGO)');
+ // R1494b(제미나이 88번 리뷰): 색 돌리기가 실패해도 공격 그림이 사라지지 않고 원래 경로로 떨어짐
+ {const t=/async function texture\(T,url,tint\)\{([\s\S]*?)\n\/\//.exec(src);ok(t&&/if\(tint&&typeof createImageBitmap==='function'\)try\{/.test(t[1])&&/catch\(_\)\{R\.tintFail/.test(t[1])&&/if\(!g\)/.test(t[1])&&t[1].indexOf('catch(_)')<t[1].indexOf('TextureLoader'),'색 돌리기 실패 시 원래 TextureLoader 로 폴백');}}
 console.log('R1487 CPU 검사 통과',n);
