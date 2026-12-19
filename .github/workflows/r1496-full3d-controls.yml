@@ -5,6 +5,7 @@ on:
     paths:
       - 'r96/qa/r1487/**'
       - 'r96/qa/r1500/**'
+      - 'r96/qa/r1501/**'
       - '.github/workflows/r1496-full3d-controls.yml'
       - 'r96/client-source/tower-full3d-r1487.js'
   workflow_dispatch:
@@ -30,7 +31,9 @@ jobs:
         with:
           python-version: '3.11'
       - name: CPU check
-        run: node r96/qa/r1487/r1487-cpu-check.cjs
+        run: |
+          node r96/qa/r1487/r1487-cpu-check.cjs
+          node r96/qa/r1501/r1501-cpu-check.cjs
       - name: Build site
         run: python scripts/build-r96.py
       - name: Install pinned test browser
