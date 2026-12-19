@@ -102,6 +102,8 @@ const pauseKey=code=>Object.prototype.hasOwnProperty.call(PAUSE_KEYS,code)?PAUSE
 const KEY_HINTS=fz({kb:'방향키 이동 · A 공격 · S 블링크 · D 공명<br>Q 고유기 · W·E·R 기술 · F EGO · V 쿼터뷰<br>시점 1좌 2우 3위 4아래 · 5 보스 고정 · Esc 메뉴',
  mouse:'WASD 이동 · 좌클릭 공격 · 우클릭 공명<br>Shift 블링크 · E 고유기 · R·F·C 기술 · Q EGO<br>5 보스 고정 · V 쿼터뷰 · Esc 메뉴(4 조작 바꾸기)'});
 const KEY_HINT=KEY_HINTS.kb;
+// R1500(실플레이 12-19): 고르기 창 안내가 R1487k 옛 숫자키(5·6 좌우…)로 남아 있었다 → 지금 조작 방식의 안내 그대로
+const cardKeysHtml=()=>{const pr=preset();return '<p>완전 3D('+(pr==='mouse'?'마우스 방식':'키보드 방식')+'): '+KEY_HINTS[pr].replace(/<br>/g,' · ')+(pr==='mouse'?'':' (Esc 메뉴 4 = 마우스 방식)')+'</p>';};
 const LOCK_KEY='storyworld.r1496.lock';
 const EXIT_CONFIRM_S=2.5;
 const canJump=(c,o,n)=>!!(c&&c.test&&o&&o.reason==='boss'&&n>0);
@@ -332,14 +334,14 @@ function setPause(v){R.paused=!!v;disarmExit();const p=q('.r87-pause');if(p)p.st
 function hideEngineUI(r){const st=stage();if(!st)return;R.hidden=[];try{doc.body.classList.add('r87-on');}catch(_){}const keep=new Set([R.hud,r.renderer.domElement,R.card,R.btn]);
  for(const c of st.children){if(keep.has(c)||c.contains(r.renderer.domElement))continue;R.hidden.push([c,c.style.visibility]);c.style.visibility='hidden';}
  for(const e of doc.querySelectorAll('body > footer')){R.hidden.push([e,e.style.visibility]);e.style.visibility='hidden';}
- for(const id of ['bossbar','narrativeR1141','toast']){const e=doc.getElementById(id);if(e&&!st.contains(e)){R.hidden.push([e,e.style.visibility]);e.style.visibility='hidden';}}}
+ /* R1500: 무한생존 윗줄(#r600Hud)·자막이 완전 3D 보스 체력바 위에 겹쳤다 */for(const id of ['bossbar','narrativeR1141','toast','r600Hud','r600Subs']){const e=doc.getElementById(id);if(e&&!st.contains(e)){R.hidden.push([e,e.style.visibility]);e.style.visibility='hidden';}}}
 function restoreEngineUI(){try{doc.body.classList.remove('r87-on');}catch(_){}for(const [e,v] of R.hidden)try{e.style.visibility=v||'';}catch(_){}R.hidden=[];}
 
 // ── 고르기 창 ──
 function showCard(o,st){if(!doc||R.card)return;const s=stage();if(!s)return;ensureStyle();R.cardOffer=o;R.pauseEngine=true;hookEngine();holdEngine();
  const c=el('div',{id:'r1487Card',role:'dialog','aria-label':'무한의 탑 시점 고르기'},`<h3>무한의 탑 · ${st.floor|0}층</h3><p>${String(st.boss||'').replace(/[<>&]/g,'')}</p>
 <button data-c="quarter">1 · 쿼터뷰로 싸우기</button><button data-c="full3d" ${o.full3d?'':'disabled'}>2 · 완전 3D(시험판) — 3인칭 시점(숫자키·마우스)</button>
-${o.full3d?(isTouch()?'<p>완전 3D: 왼쪽 아래 스틱 이동, 오른쪽 화면 끌어 시점, 공격·스킬·회피 단추, 메뉴에서 쿼터뷰 전환</p>':'<p>완전 3D: 쿼터뷰와 같은 키 — 방향키 이동, A(또는 좌클릭) 공격, S 블링크, Q 고유 기술, V 로 시점 전환. 시점은 숫자키 5·6 좌우, 7·8 위아래, 9·0 가까이·멀리, 3 보스 고정(마우스도 됨)</p>'):'<p class="why">'+(REASON[o.reason]||'')+'</p>'}
+${o.full3d?(isTouch()?'<p>완전 3D: 왼쪽 아래 스틱 이동, 오른쪽 화면 끌어 시점, 공격·스킬·회피 단추, 메뉴에서 쿼터뷰 전환</p>':cardKeysHtml()):'<p class="why">'+(REASON[o.reason]||'')+'</p>'}
 ${R.cardJump?'<button data-c="jump">3 · 발록 층('+R.cardJump+'층) 바로 체험 — 시험 주소 전용</button>':''}
 <label><input type="checkbox" data-c="remember"> 0 · 다음부터 묻지 않기(설정은 이 기기에 저장)</label>`);
  c.addEventListener('click',ev=>{const b=ev.target&&ev.target.closest&&ev.target.closest('button[data-c]');if(!b||b.disabled)return;ev.stopPropagation();choose(b.getAttribute('data-c'));});
@@ -465,6 +467,10 @@ function updateFx(){const cam=R.cam,T=R.T,TW=G(()=>TWR().pure,null);if(!cam||!TW
 function screenRect(obj){if(!obj||!R.T||!R.cam)return null;obj.updateMatrixWorld(true);const b=new R.T.Box3().setFromObject(obj);if(b.isEmpty())return null;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
  for(let i=0;i<8;i++){const v=new R.T.Vector3(i&1?b.max.x:b.min.x,i&2?b.max.y:b.min.y,i&4?b.max.z:b.min.z).project(R.cam);x0=Math.min(x0,v.x);x1=Math.max(x1,v.x);y0=Math.min(y0,v.y);y1=Math.max(y1,v.y);}
  return {x0:clamp(x0,-1,1),x1:clamp(x1,-1,1),y0:clamp(y0,-1,1),y1:clamp(y1,-1,1)};}
+// R1500 검사용: 영웅 머리·가슴·발 점이 화면 안(NDC −1~1, 카메라 앞)에 있는지
+function heroScreen(){const H=R.H,cam=R.cam;if(!H||!cam||!R.T)return null;cam.updateMatrixWorld();const g=H.gy||0,out={};
+ for(const [k,y] of [['head',1.7],['chest',1.15],['feet',.1]]){const w=new R.T.Vector3(H.x,g+y,H.z),c=w.clone().applyMatrix4(cam.matrixWorldInverse),v=w.project(cam);out[k]={x:+v.x.toFixed(3),y:+v.y.toFixed(3),front:c.z<-.05};}
+ return out;}
 function coverProbe(){const h=screenRect(R.hero3d&&R.hero3d.obj),b=screenRect(R.boss3d&&R.boss3d.obj);if(!h||!b)return null;const a=r=>Math.max(0,r.x1-r.x0)*Math.max(0,r.y1-r.y0);
  const ix=Math.max(0,Math.min(h.x1,b.x1)-Math.max(h.x0,b.x0)),iy=Math.max(0,Math.min(h.y1,b.y1)-Math.max(h.y0,b.y0)),ba=a(b);
  return {cover:ba>0?+(ix*iy/ba).toFixed(3):1,bossArea:+(ba/4).toFixed(3),rim:R.boss3d.rim||0,hero:h,boss:b};}
@@ -564,7 +570,11 @@ function placeCamera(dt){const H=R.H,L=R.look,cam=R.cam;if(!H||!cam)return;const
  const lf=closeLift(Math.hypot(p.x-H.x,p.z-H.z)),k=1-Math.exp(-(dt>0?dt:.016)*10);R.lift=(R.lift||0)+(lf.up-(R.lift||0))*k;R.fovAdd=(R.fovAdd||0)+(lf.fov-(R.fovAdd||0))*k;
  if(R.lift>.01)p={x:p.x,y:Math.min(p.y+R.lift,ROOM.ceil-.15),z:p.z};const fov=70+R.fovAdd;if(Math.abs(cam.fov-fov)>.05){cam.fov=fov;cam.updateProjectionMatrix();}
  const sh=R.shake>0&&!G(()=>settings.reducedMotion,false)?R.shake:0;cam.position.set(p.x+(sh?Math.sin(R.t*91)*sh:0),p.y+(sh?Math.cos(R.t*83)*sh*.6:0),p.z);
- const f=forward(L.yaw,L.pitch),r=rightOf(L.yaw);cam.lookAt(tgt.x+r.x*.55+f.x*8,tgt.y+f.y*8-(R.lift||0)*.35,tgt.z+r.z*.55+f.z*8);cam.updateMatrixWorld();
+ const f=forward(L.yaw,L.pitch),r=rightOf(L.yaw);
+ // R1500(실플레이 12-19): 벽·구석에 몰려 카메라가 영웅 바로 뒤 위로 당겨지면 8 m 앞을 보던 시선 때문에 영웅이 화면 아래로 빠졌다 →
+ //  당겨진 만큼(lift 0~1.2 → 0~1) 영웅 발 앞 1 m·허리 높이를 내려다보게 섞는다(벌어지면 예전 시선 그대로)
+ const nk=clamp((R.lift||0)/1.2,0,1),fh=Math.hypot(f.x,f.z)||1,ax=tgt.x+r.x*.55+f.x*8,ay=tgt.y+f.y*8-(R.lift||0)*.35,az=tgt.z+r.z*.55+f.z*8,nx=H.x+f.x/fh,ny=(H.gy||0)+.8,nz=H.z+f.z/fh;
+ cam.lookAt(ax+(nx-ax)*nk,ay+(ny-ay)*nk,az+(nz-az)*nk);cam.updateMatrixWorld();
  // 카메라가 영웅에 너무 붙으면 몸을 반투명(벽에 몰린 때)
  const d=Math.hypot(cam.position.x-H.x,cam.position.y-1,cam.position.z-H.z),ha=heroAlpha(d),fade=ha<1;if(fade!==R.heroFaded){R.heroFaded=fade;R.hero3d.inner.traverse(o=>{if(o.isMesh){for(const m of Array.isArray(o.material)?o.material:[o.material]){m.transparent=fade;m.opacity=ha;m.depthWrite=!fade;m.needsUpdate=true;}}});}
  R.heroA=ha;
@@ -762,7 +772,7 @@ function inspect(){return {revision:REV,stats:{...stats},lastError,state:state()
  objects:R.scene?(()=>{let n=0;R.scene.traverse(()=>n++);return n;})():0,
  hero:R.heroId?{id:R.heroId,glb:R.heroFallback===R.heroId?heroGlb('hwando'):heroGlb(R.heroId),name:G(()=>heroDef(R.heroId).name,null),fx:heroFxUrls(R.heroId).ha,tint:!!heroFxTint(R.heroId,'ha'),mats:R.hero3d?(()=>{const m=new Set();R.hero3d.inner.traverse(o=>{if(o.isMesh)for(const x of Array.isArray(o.material)?o.material:[o.material])m.add(x.name);});return [...m].sort();})():[]}:null,clips:{hero:R.hero3d?Object.keys(R.hero3d.acts):[],boss:R.boss3d?Object.keys(R.boss3d.acts):[]}};}
 window.__STORYWORLD_TOWER_FULL3D_R1487__=Object.freeze({revision:REV,pure,state,inspect,choose,enter3d,leave3d:w=>leave3d(w==='won'||w==='lost'?w:'quarter'),setPause,
- qa:Object.freeze({cover:()=>coverProbe(),preset:v=>{if(v)setPreset(v);return preset();},guard:v=>{R.input.guard=!!v;return R.H&&R.H.guardT;},hurt:v=>{if(!R.H)return null;const was=R.H.iframe;R.H.iframe=0;const inv=R.qaInvuln;R.qaInvuln=false;const r=hurtHero(fin(v)?v:.1);R.qaInvuln=inv;if(!r)R.H.iframe=Math.max(R.H.iframe,was);return r;},look:(yaw,pitch)=>{R.lockOn=false;/* R1496: 검사가 시점을 정하면 보스 고정(기본 켬)을 이 판만 끔(저장 안 함) */if(fin(yaw))R.look.yaw=wrapAng(yaw);if(fin(pitch))R.look.pitch=clampPitch(pitch);return {...R.look};},bossHp:v=>{if(R.B&&fin(v))R.B.hp=clamp(v,0,1);return R.B&&R.B.hp;},heroHp:v=>{if(R.H&&fin(v))R.H.hp=clamp(v,0,1);return R.H&&R.H.hp;},
+ qa:Object.freeze({cover:()=>coverProbe(),heroScreen:()=>heroScreen(),preset:v=>{if(v)setPreset(v);return preset();},guard:v=>{R.input.guard=!!v;return R.H&&R.H.guardT;},hurt:v=>{if(!R.H)return null;const was=R.H.iframe;R.H.iframe=0;const inv=R.qaInvuln;R.qaInvuln=false;const r=hurtHero(fin(v)?v:.1);R.qaInvuln=inv;if(!r)R.H.iframe=Math.max(R.H.iframe,was);return r;},look:(yaw,pitch)=>{R.lockOn=false;/* R1496: 검사가 시점을 정하면 보스 고정(기본 켬)을 이 판만 끔(저장 안 함) */if(fin(yaw))R.look.yaw=wrapAng(yaw);if(fin(pitch))R.look.pitch=clampPitch(pitch);return {...R.look};},bossHp:v=>{if(R.B&&fin(v))R.B.hp=clamp(v,0,1);return R.B&&R.B.hp;},heroHp:v=>{if(R.H&&fin(v))R.H.hp=clamp(v,0,1);return R.H&&R.H.hp;},
   bossAct:p=>{if(!R.B||!BOSS_PAT[p]||R.B.dead)return false;startPattern(p);return true;},hurtBoss:v=>{if(R.B&&fin(v))hurtBoss(v,0);return R.B&&R.B.hp;},freezeBoss:v=>{R.qaFreeze=!!v;return R.qaFreeze;},/* 검사 장면 찍기용: 게임 시간만 멈춤(그리기는 계속) */holdTime:v=>{R.qaHold=!!v;return R.qaHold;},hitShot:v=>{if(!R.B||!fin(v))return false;hurtBoss(v,0);R.qaHold=true;return true;},
   heroAt:(x,z)=>{if(R.H&&fin(x)&&fin(z)){R.H.x=x;R.H.z=z;}return R.H&&{x:R.H.x,z:R.H.z};},bossAt:(x,z)=>{if(R.B&&fin(x)&&fin(z)){R.B.x=x;R.B.z=z;}return R.B&&{x:R.B.x,z:R.B.z};},glLost:()=>{onLost();return !R.active;},
   heroInvuln:v=>{if(R.H)R.H.iframe=v?1e9:0;return !!v;},feet:()=>feetProbe(),fxList:()=>R.fx.map(f=>({key:f.key,use:f.use,y:+f.mesh.position.y.toFixed(3),g:groundAt(f.x,f.z)}))})});
