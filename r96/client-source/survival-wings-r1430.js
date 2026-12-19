@@ -80,6 +80,12 @@ function baseSim(st,dt0,p0){const p=p0||{},dt=clamp(fin(dt0,0),0,5),dps=Math.max
  if(!hold){const r=waveStep(w,dt,mobs<.5?0:mobs);w=r.w;if(r.ev==='start')w.left=Math.max(0,Math.floor(fin(size(w.n),0)));}
  return {core,mobs,w,over:core<=0};}
 const returnMobs=(m,cap)=>clamp(Math.round(fin(m,0)),0,Math.max(0,Math.floor(fin(cap,0))));
+// R1499: 돌아올 때 몹 자리 — 들어갈 때 적어 둔 자리(pos)를 경기장 안으로 당겨 그대로 쓴다. 자리 기록이 없거나 모자라면(일기토 간이 계산은 수만 바뀜) 남는 몹만 예전처럼 코어 7~11칸 둘레.
+//  R1485 는 수만 적고 모두 둘레에 뿌려, 둥지 근처(코어에서 약 22칸)에 있던 몹이 코어 곁 — 돌아온 영웅 바로 옆 — 에 되살아나 귀환하자마자 싸움이 붙었다.
+function backSpots(pos,n,A,c,rnd){const R=typeof rnd==='function'?rnd:Math.random,L=Array.isArray(pos)?pos:[],out=[],cx=x=>clamp(x,A.x0+.8,A.x1-.8),cy=y=>clamp(y,A.y0+.8,A.y1-.8);n=Math.max(0,Math.floor(fin(n,0)));
+ for(let k=0;k<n;k++){const q=L[k];if(q&&typeof q.x==='number'&&typeof q.y==='number'&&Number.isFinite(q.x)&&Number.isFinite(q.y)){out.push({x:cx(q.x),y:cy(q.y)});continue;}
+  const a=R()*Math.PI*2,d=7+R()*4;out.push({x:cx(c.x+Math.cos(a)*d),y:cy(c.y+Math.sin(a)*d)});}
+ return out;}
 // 일기토 방: 그 지역 지도 한가운데의 작은 직사각형(R600 arena 에 넘길 bounds).
 function duelBox(bounds){const A=arenaOf(bounds),w=Math.min(C.DUEL_W,A.w),h=Math.min(C.DUEL_H,A.h),x0=clamp(Math.floor(A.cx-w/2),A.x0,A.x1-w),y0=clamp(Math.floor(A.cy-h/2),A.y0,A.y1-h);return [x0-1,y0-1,x0+w+1,y0+h+1];}
 
@@ -131,8 +137,7 @@ function entered(kind,r){const x=ensureRun();if(!x||!r)return;const b=B(),S=x.S,
  if(!G(()=>b.multi(),false))for(const k of ['S','W','N'])if(wings[k]){const q=portalSpot(A,k);r.props.push(prop('wing',k,q,wings[k].title));}/* 다른 방향 문(무한의 탑 등)은 아직 혼자 하기에서만 */
  const lowFx=b.low();x.hunts=huntSpots(A).map(q=>({x:q.x,y:q.y,mobs:[],respawnAt:0,want:lowFx?2:3,cleared:false}));
  if(x.back){const bk=x.back;x.back=null;stats.returns++;
-  if(bk.sim){S.core.hp=clamp(fin(bk.sim.core,S.core.hp),1,b.coreStats().max);x.w=waveClean(bk.sim.w);const n=returnMobs(bk.sim.mobs,b.cap()),c=r.survivalR600.centre;
-   for(let k=0;k<n;k++){const a=Math.random()*Math.PI*2,d=7+Math.random()*4;waveMob({x:clamp(c.x+Math.cos(a)*d,A.x0+.8,A.x1-.8),y:clamp(c.y+Math.sin(a)*d,A.y0+.8,A.y1-.8)},false);}}
+  if(bk.sim){S.core.hp=clamp(fin(bk.sim.core,S.core.hp),1,b.coreStats().max);x.w=waveClean(bk.sim.w);const n=returnMobs(bk.sim.mobs,b.cap()),c=r.survivalR600.centre;for(const q of backSpots(bk.sim.pos,n,A,c))waveMob(q,false);}
   if(bk.won){give(C.BOSS_REWARD);window.__STORYWORLD_SURVIVAL_TOWER_PROGRESSION_R1477__?.eastClear(S,x.idx-1);say('보스 처치 · 정화 결정 +'+C.BOSS_REWARD+' · 동 구역 '+x.idx+' / '+EAST.length,3.4);}
   else if(bk.lost)say('일기토에서 쓰러져 본진으로 돌아왔습니다 · 문이 열려 있는 동안 다시 도전할 수 있습니다',3.6);
   else if(bk.left)say('본진으로 돌아왔습니다 · 보스는 남은 체력 그대로 기다립니다',3.2);}
@@ -155,6 +160,7 @@ function upkeep(t){const x=X,b=B(),done=x.w.done;
    if(!h.spawned||h.cleared&&t>=h.respawnAt){for(let i=0;i<h.want;i++){const e=huntMob(h,k+i);if(e)h.mobs.push(e);}h.spawned=true;h.cleared=false;}}});}
 const portalNow=()=>X?portalInfo(X.w.done,X.wonKey,X.idx,EAST.length):{open:false,key:0};
 const waveAlive=()=>{let n=0;for(const e of room.enemies)if(e.r1430Wave&&e.hp>0&&!e.deadRecorded&&e.spawnState!=='dead')n++;return n;};
+const waveSpots=()=>{const out=[];for(const e of room.enemies)if(e.r1430Wave&&e.hp>0&&!e.deadRecorded&&e.spawnState!=='dead'&&Number.isFinite(e.x)&&Number.isFinite(e.y))out.push({x:e.x,y:e.y});return out;};/* R1499: 탑에 들어갈 때 물결 몹 자리 */
 function simParams(){const b=B(),S=X.S,atk=b.baseAtk(),cs=b.coreStats(),P=RP(),lowFx=b.low(),dc=diffCap(S);
  return {dps:atk*fin(G(()=>HD().dpsMul(),0),0)+atk*1.1*cs.dmg*cs.shots/Math.max(.2,cs.rate),mobHp:P.mobHp(S.i,S.loop,S.diff,atk,false),mobDmg:X.mobDmg,coreMax:cs.max,regen:cs.regen,heal:cs.heal,cap:Math.max(10,b.cap()),size:k=>waveSize(k,dc,lowFx)};}
 
@@ -212,7 +218,7 @@ function duelLost(){const x=X,D=x&&x.duel;if(!D||!G(()=>room.survivalR600.duelR1
  if(G(()=>B().multi(),false)){/* 멀티: 모두 쓰러졌을 때만 불린다. 일으켜 세우는 것은 협동 부활(8초)이 한다 */if(D.state==='in'||D.state==='enter'){D.state='lost';delete x.keep[D.idx];stats.losses++;}return true;}
  try{player.hp=Math.max(1,maxHP()*C.LOSE_HP);player.invincible=Math.max(+player.invincible||0,2.5);player.invReason='귀환';}catch(e){fail(e);return false;}
  if(D.state==='in'||D.state==='enter'){D.state='lost';delete x.keep[D.idx];stats.losses++;}return true;}
-function enterWing(k,h){const x=X,b=B();if(x.busy)return;x.busy=true;/* R1485: 들어갈 때 본진 물결(살아 있는 몹·코어·물결 단계)을 적어 두고 돌아오면 그대로 되살린다 — 전에는 탑에 들어갔다 나오면 남은 물결이 통째로 사라졌다 */const snap=G(()=>room&&room.survivalR600?{core:x.S.core.hp,mobs:waveAlive(),w:waveClean(x.w)}:null,null);
+function enterWing(k,h){const x=X,b=B();if(x.busy)return;x.busy=true;/* R1485: 들어갈 때 본진 물결(살아 있는 몹·코어·물결 단계)을 적어 두고 돌아오면 그대로 되살린다 — 전에는 탑에 들어갔다 나오면 남은 물결이 통째로 사라졌다 */const snap=G(()=>room&&room.survivalR600?{core:x.S.core.hp,mobs:waveAlive(),pos:G(()=>waveSpots(),[]),w:waveClean(x.w)}:null,null);
  const api={suspend:()=>{x.suspended=true;},resume:()=>{x.suspended=false;x.back=snap?{sim:snap}:{};return b.go(x.S.i,{back:true});}};
  Promise.resolve().then(()=>h.enter(api)).catch(fail).finally(()=>{x.busy=false;});}
 
@@ -297,6 +303,6 @@ const state=()=>{const x=X,b=B();if(x&&x.guest)return {on:enabled(),run:false,gu
  duel:x.duel?{idx:x.duel.idx,id:x.duel.id,name:x.duel.name,state:x.duel.state,bossHp:x.duel.boss?x.duel.boss.hp:null,bossMax:x.duel.boss?x.duel.boss.maxHp:null}:null,sim:x.sim?{core:x.sim.core,mobs:x.sim.mobs,w:{...x.sim.w},over:!!x.sim.over}:null,hud:hudText()};};
 window.__STORYWORLD_SURVIVAL_WINGS_R1430__=Object.freeze({revision:REV,enabled,setEnabled,registerWing,entered,step,duelLost,mpPublic,guestSync,mpCommand,hudText,resultHtml,optionHtml,optionBind,paths:()=>[NEST_IMG,PORTAL_IMG],state,
  /* 검사·스크린샷용 */qa:Object.freeze({done:n=>{const x=ensureRun();if(!x)return false;const d=Math.max(0,Math.floor(+n)||0);x.w={n:Math.max(1,d),phase:'rest',left:0,rest:C.REST,done:d,fight:0};return true;},rest:v=>{if(!X)return false;X.w.rest=Math.max(0,+v||0);return true;},idx:i=>{const x=ensureRun();if(!x||!eastAt(Math.floor(+i)))return false;x.idx=Math.floor(+i);return true;},leave:()=>{const D=X&&X.duel;if(!D||D.state!=='in')return false;D.leave=true;return true;},simCore:v=>{if(!X||!X.sim)return false;X.sim.core=Math.max(0,+v||0);return true;},huntRespawn:()=>{if(!X)return false;for(const h of X.hunts)if(h.cleared)h.respawnAt=0;return true;}}),
- pure:Object.freeze({C,EAST,SIDES,mpPack,mpUnpack,arenaOf,ringR,sidePos,nestSpots,huntSpots,portalSpot,waveSize,waveKind,waveNew,waveStep,portalInfo,eastAt,nestsNew,nestUp,nestBreak,activeSides,nestHp,blockRatio,baseSim,returnMobs,duelBox}),
+ pure:Object.freeze({C,EAST,backSpots,SIDES,mpPack,mpUnpack,arenaOf,ringR,sidePos,nestSpots,huntSpots,portalSpot,waveSize,waveKind,waveNew,waveStep,portalInfo,eastAt,nestsNew,nestUp,nestBreak,activeSides,nestHp,blockRatio,baseSim,returnMobs,duelBox}),
  inspect:()=>({revision:REV,on:enabled(),stats:{...stats},lastError,wings:Object.keys(wings)})});
 })();
