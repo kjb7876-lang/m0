@@ -41,6 +41,10 @@ const fresh=p=>({start:{x:p.x,y:p.y},room:ROOM(),walk:{x:0,y:0},leap:false,ends:
 const r706=()=>g(()=>window.__STORYWORLD_DANCE_FREE_R706__);
 const orbiting=()=>!!g(()=>window.__STORYWORLD_THREADS_R174__?.active?.());
 function clone(x,y,dir,life,alpha){if(!fin(x)||!fin(y))return;try{if(window.__STORYWORLD_CLONE_R767__?.spawn?.(x,y,{life,alpha,dir}))stats.clones++;}catch(e){fail(e);}}
+// R1497b(사용자 2026-12-19 "원거리영웅은 이거 없애 그냥 이펙트만 나가는걸로"): 원거리 영웅(서하·미카엘라·헌터·기억사수·페르소나 형상)은
+//  옮겨졌던 자리에 분신을 남기지 않는다. 피해·자리·쿨타임·확률 회피는 그대로, 기술 이펙트는 엔진이 내던 대로.
+const RANGED=new Set(['seoha','michaela','hunter','gunner']);
+const rangedHero=p=>!!p&&(RANGED.has(p.hero)||p.hero==='lauren'&&g(()=>window.__STORYWORLD_PERSONA_HERO_R1113__?.formActive?.())===true);
 function blockedAt(x,y){return g(()=>typeof blocked==='function'&&blocked(x,y,.23))===true;}
 // 본체를 rec.start + 걷기 자리로 되돌리고, 옮겨졌던 자리에 분신을 남긴다.
 function settle(p,rec){
@@ -50,7 +54,7 @@ function settle(p,rec){
  if(!fin(tx)||!fin(ty)){stats.skipped++;return false;}
  if(blockedAt(tx,ty)&&!blockedAt(rec.start.x,rec.start.y)){tx=rec.start.x;ty=rec.start.y;}
  const px=p.x,py=p.y,dir=p.direction||null;
- if(fin(px)&&fin(py)&&Math.sqrt((px-tx)**2+(py-ty)**2)>=CLONE_MIN){
+ if(fin(px)&&fin(py)&&Math.sqrt((px-tx)**2+(py-ty)**2)>=CLONE_MIN&&!rangedHero(p)){
   for(const e of rec.ends)if(e!==rec.ends[rec.ends.length-1]&&Math.sqrt((e.x-tx)**2+(e.y-ty)**2)>=CLONE_MIN)clone(e.x,e.y,dir,.22,.42);
   clone(px,py,dir,.4,.62);}
  p.x=tx;p.y=ty;stats.restores++;

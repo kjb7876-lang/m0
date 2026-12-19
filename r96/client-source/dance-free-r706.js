@@ -22,7 +22,10 @@ const curRoom=()=>g(()=>typeof room!=='undefined'?room:null);
 let body=null,bodyRoom=null,start=null,inTick=0,lastGhost=-1e9,fxBase=null,rest=null,tickT0=null;
 const active=()=>on&&solo();
 function reset(){if(body)stats.resets++;body=null;bodyRoom=null;rest=null;}
-function ghost(x,y){const t=T();if(t<lastGhost)lastGhost=-1e9;if(t-lastGhost<GHOST_GAP)return;const p=P();if(!p||!fxBase)return;
+// R1497b(사용자 2026-12-19 "원거리영웅은 이거 없애 그냥 이펙트만"): 원거리 영웅(서하·미카엘라·헌터·기억사수·페르소나 형상)은 타격 자리 분신 없음.
+const RANGED_R1497=new Set(['seoha','michaela','hunter','gunner']);
+function rangedR1497(p){if(!p)return false;if(RANGED_R1497.has(p.hero))return true;if(p.hero!=='lauren')return false;try{return window.__STORYWORLD_PERSONA_HERO_R1113__?.formActive?.()===true;}catch(_){return false;}}
+function ghost(x,y){const t=T();if(t<lastGhost)lastGhost=-1e9;if(t-lastGhost<GHOST_GAP)return;const p=P();if(!p||!fxBase||rangedR1497(p))return;
  const art=g(()=>heroArt[p.hero]),dir=p.direction||'front',asset=art&&((art.attack&&(art.attack[dir]||art.attack.front))||(art.idle&&(art.idle[dir]||art.idle.front)));if(!asset)return;
  try{fxBase('ghost',x,y,{asset,life:GHOST_LIFE,size:1,r706:true});lastGhost=t;stats.ghosts++;}catch(e){fail(e);}}
 if(typeof fx==='function'){const base=fx;fxBase=(...a)=>base.apply(null,a);}
