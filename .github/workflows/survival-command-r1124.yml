@@ -9,6 +9,9 @@ on:
       - 'r96/client-source/hero-paint-r1027.js'
       - 'r96/client-source/seoha-chrono-r564.js'
       - 'r96/client-source/light-r182.js'
+      - 'r96/client-source/survival-wings-r1430.js'
+      - 'r96/client-source/tower-3d-r1431.js'
+      - 'r96/client-source/survival-tower-progression-r1477.js'
       - 'r96/qa/r1124/**'
       - '.github/workflows/survival-command-r1124.yml'
   workflow_dispatch:
