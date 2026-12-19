@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - 'r96/qa/r1487/**'
+      - 'r96/qa/r1500/**'
       - '.github/workflows/r1496-full3d-controls.yml'
       - 'r96/client-source/tower-full3d-r1487.js'
   workflow_dispatch:
@@ -47,6 +48,12 @@ jobs:
           sleep 2
           set -o pipefail
           OUT="$PWD/r96/qa/r1487/evidence-r1496/" timeout 3000 node r96/qa/r1487/r1496-browser.mjs 2>&1 | tee r96/qa/r1487/evidence-r1496/result.txt
+      - name: R1500 real-play bugs (card keys, survival HUD overlap, camera at walls)
+        env:
+          SW_URL: http://127.0.0.1:4399/m0/
+        run: |
+          set -o pipefail
+          timeout 2400 node r96/qa/r1500/r1500-browser.mjs 2>&1 | tee r96/qa/r1487/evidence-r1496/r1500-result.txt
       - name: Print screenshots into the log (artifacts are not reachable from the review session)
         if: always()
         run: |
