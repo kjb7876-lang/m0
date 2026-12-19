@@ -102,7 +102,7 @@ const pauseKey=code=>Object.prototype.hasOwnProperty.call(PAUSE_KEYS,code)?PAUSE
 const KEY_HINTS=fz({kb:'방향키 이동 · A 공격 · S 블링크 · D 공명<br>Q 고유기 · W·E·R 기술 · F EGO · V 쿼터뷰<br>시점 1좌 2우 3위 4아래 · 5 보스 고정 · Esc 메뉴',
  mouse:'WASD 이동 · 좌클릭 공격 · 우클릭 공명<br>Shift 블링크 · E 고유기 · R·F·C 기술 · Q EGO<br>5 보스 고정 · V 쿼터뷰 · Esc 메뉴(4 조작 바꾸기)'});
 const KEY_HINT=KEY_HINTS.kb;
-// R1498(실플레이 12-19): 고르기 창 안내가 R1487k 옛 숫자키(5·6 좌우…)로 남아 있었다 → 지금 조작 방식의 안내 그대로
+// R1500(실플레이 12-19): 고르기 창 안내가 R1487k 옛 숫자키(5·6 좌우…)로 남아 있었다 → 지금 조작 방식의 안내 그대로
 const cardKeysHtml=()=>{const pr=preset();return '<p>완전 3D('+(pr==='mouse'?'마우스 방식':'키보드 방식')+'): '+KEY_HINTS[pr].replace(/<br>/g,' · ')+(pr==='mouse'?'':' (Esc 메뉴 4 = 마우스 방식)')+'</p>';};
 const LOCK_KEY='storyworld.r1496.lock';
 const EXIT_CONFIRM_S=2.5;
@@ -334,7 +334,7 @@ function setPause(v){R.paused=!!v;disarmExit();const p=q('.r87-pause');if(p)p.st
 function hideEngineUI(r){const st=stage();if(!st)return;R.hidden=[];try{doc.body.classList.add('r87-on');}catch(_){}const keep=new Set([R.hud,r.renderer.domElement,R.card,R.btn]);
  for(const c of st.children){if(keep.has(c)||c.contains(r.renderer.domElement))continue;R.hidden.push([c,c.style.visibility]);c.style.visibility='hidden';}
  for(const e of doc.querySelectorAll('body > footer')){R.hidden.push([e,e.style.visibility]);e.style.visibility='hidden';}
- /* R1498: 무한생존 윗줄(#r600Hud)·자막이 완전 3D 보스 체력바 위에 겹쳤다 */for(const id of ['bossbar','narrativeR1141','toast','r600Hud','r600Subs']){const e=doc.getElementById(id);if(e&&!st.contains(e)){R.hidden.push([e,e.style.visibility]);e.style.visibility='hidden';}}}
+ /* R1500: 무한생존 윗줄(#r600Hud)·자막이 완전 3D 보스 체력바 위에 겹쳤다 */for(const id of ['bossbar','narrativeR1141','toast','r600Hud','r600Subs']){const e=doc.getElementById(id);if(e&&!st.contains(e)){R.hidden.push([e,e.style.visibility]);e.style.visibility='hidden';}}}
 function restoreEngineUI(){try{doc.body.classList.remove('r87-on');}catch(_){}for(const [e,v] of R.hidden)try{e.style.visibility=v||'';}catch(_){}R.hidden=[];}
 
 // ── 고르기 창 ──
@@ -467,7 +467,7 @@ function updateFx(){const cam=R.cam,T=R.T,TW=G(()=>TWR().pure,null);if(!cam||!TW
 function screenRect(obj){if(!obj||!R.T||!R.cam)return null;obj.updateMatrixWorld(true);const b=new R.T.Box3().setFromObject(obj);if(b.isEmpty())return null;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
  for(let i=0;i<8;i++){const v=new R.T.Vector3(i&1?b.max.x:b.min.x,i&2?b.max.y:b.min.y,i&4?b.max.z:b.min.z).project(R.cam);x0=Math.min(x0,v.x);x1=Math.max(x1,v.x);y0=Math.min(y0,v.y);y1=Math.max(y1,v.y);}
  return {x0:clamp(x0,-1,1),x1:clamp(x1,-1,1),y0:clamp(y0,-1,1),y1:clamp(y1,-1,1)};}
-// R1498 검사용: 영웅 머리·가슴·발 점이 화면 안(NDC −1~1, 카메라 앞)에 있는지
+// R1500 검사용: 영웅 머리·가슴·발 점이 화면 안(NDC −1~1, 카메라 앞)에 있는지
 function heroScreen(){const H=R.H,cam=R.cam;if(!H||!cam||!R.T)return null;cam.updateMatrixWorld();const g=H.gy||0,out={};
  for(const [k,y] of [['head',1.7],['chest',1.15],['feet',.1]]){const w=new R.T.Vector3(H.x,g+y,H.z),c=w.clone().applyMatrix4(cam.matrixWorldInverse),v=w.project(cam);out[k]={x:+v.x.toFixed(3),y:+v.y.toFixed(3),front:c.z<-.05};}
  return out;}
@@ -571,7 +571,7 @@ function placeCamera(dt){const H=R.H,L=R.look,cam=R.cam;if(!H||!cam)return;const
  if(R.lift>.01)p={x:p.x,y:Math.min(p.y+R.lift,ROOM.ceil-.15),z:p.z};const fov=70+R.fovAdd;if(Math.abs(cam.fov-fov)>.05){cam.fov=fov;cam.updateProjectionMatrix();}
  const sh=R.shake>0&&!G(()=>settings.reducedMotion,false)?R.shake:0;cam.position.set(p.x+(sh?Math.sin(R.t*91)*sh:0),p.y+(sh?Math.cos(R.t*83)*sh*.6:0),p.z);
  const f=forward(L.yaw,L.pitch),r=rightOf(L.yaw);
- // R1498(실플레이 12-19): 벽·구석에 몰려 카메라가 영웅 바로 뒤 위로 당겨지면 8 m 앞을 보던 시선 때문에 영웅이 화면 아래로 빠졌다 →
+ // R1500(실플레이 12-19): 벽·구석에 몰려 카메라가 영웅 바로 뒤 위로 당겨지면 8 m 앞을 보던 시선 때문에 영웅이 화면 아래로 빠졌다 →
  //  당겨진 만큼(lift 0~1.2 → 0~1) 영웅 발 앞 1 m·허리 높이를 내려다보게 섞는다(벌어지면 예전 시선 그대로)
  const nk=clamp((R.lift||0)/1.2,0,1),fh=Math.hypot(f.x,f.z)||1,ax=tgt.x+r.x*.55+f.x*8,ay=tgt.y+f.y*8-(R.lift||0)*.35,az=tgt.z+r.z*.55+f.z*8,nx=H.x+f.x/fh,ny=(H.gy||0)+.8,nz=H.z+f.z/fh;
  cam.lookAt(ax+(nx-ax)*nk,ay+(ny-ay)*nk,az+(nz-az)*nk);cam.updateMatrixWorld();
