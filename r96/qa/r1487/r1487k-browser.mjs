@@ -22,29 +22,29 @@ const mk=p=>{const st=()=>p.evaluate(A+'.state()');const qa=(fn,...a)=>p.evaluat
  await p.evaluate(n=>window.__STORYWORLD_TOWER_R1431__.enter({floor:n}),N);
  await p.waitForFunction(()=>{const s=window.__STORYWORLD_TOWER_FULL3D_R1487__.state();return s.active&&s.phase==='fight';},null,{timeout:180000});
  await qa('heroInvuln',true);await qa('freezeBoss',true);await qa('heroAt',0,3);await qa('bossAt',0,-3);await qa('look',0,-.3);await waitT(1.2);
- {const hint=await p.evaluate(()=>document.querySelector('#r1487Hud .r87-hint').innerText);ok('안내에 숫자키 시점',/숫자키 시점/.test(hint)&&/5·6 좌우/.test(hint)&&/3 보스 고정/.test(hint),hint);}
- {const s0=(await st()).look;const l=await hold('5',.4);ok('① 5 누르는 동안 왼쪽으로 돎',l.yaw>s0.yaw+.4,{s0,l});const l2=await hold('6',.8);ok('① 6 누르는 동안 오른쪽으로 돎',l2.yaw<l.yaw-.8,{l,l2});}
- {const s0=(await st()).look;const l=await hold('7',.3);ok('① 7 위로 보기',l.pitch>s0.pitch+.15,{s0,l});const l2=await hold('8',.5);ok('① 8 아래로 보기',l2.pitch<l.pitch-.2,{l,l2});}
+ {const hint=await p.evaluate(()=>document.querySelector('#r1487Hud .r87-hint').innerText);ok('안내에 숫자키 시점(R1496 1좌 2우 3위 4아래·5 고정)',/시점 1좌 2우 3위 4아래/.test(hint)&&/5 보스 고정/.test(hint),hint);}
+ {const s0=(await st()).look;const l=await hold('1',.4);ok('① 1 누르는 동안 왼쪽으로 돎',l.yaw>s0.yaw+.4,{s0,l});const l2=await hold('2',.8);ok('① 2 누르는 동안 오른쪽으로 돎',l2.yaw<l.yaw-.8,{l,l2});}
+ {const s0=(await st()).look;const l=await hold('3',.3);ok('① 3 위로 보기',l.pitch>s0.pitch+.15,{s0,l});const l2=await hold('4',.5);ok('① 4 아래로 보기',l2.pitch<l.pitch-.2,{l,l2});}
  {const s0=(await st()).look;const l=await hold('9',.4);ok('① 9 가까이',l.dist<s0.dist-.6,{s0,l});const l2=await hold('0',.8);ok('① 0 멀리',l2.dist>l.dist+1.5,{l,l2});
-  const cy0=(await st()).cam;await hold('8',.3);const cy1=(await st()).cam;ok('① 카메라가 실제로 움직임(그려지는 화면)',Math.hypot(cy1.x-cy0.x,cy1.y-cy0.y,cy1.z-cy0.z)>.05,{cy0,cy1});}
+  const cy0=(await st()).cam;await hold('4',.3);const cy1=(await st()).cam;ok('① 카메라가 실제로 움직임(그려지는 화면)',Math.hypot(cy1.x-cy0.x,cy1.y-cy0.y,cy1.z-cy0.z)>.05,{cy0,cy1});}
  try{await p.screenshot({path:OUT+'keys-hud.png'});}catch(_){}
  // ② 보스 고정
  await qa('look',Math.PI*.9,-.3);await waitT(.2);
- {const h0=(await st()).boss.hp;await p.keyboard.press('3');await waitT(1.6);const s=await st();const want=Math.atan2(-(s.boss.x-s.hero.x),-(s.boss.z-s.hero.z));const d=Math.abs(Math.atan2(Math.sin(s.look.yaw-want),Math.cos(s.look.yaw-want)));
-  ok('② 3 → 보스 고정 켬, 시점이 보스 쪽으로',s.lockOn&&d<.12,{lock:s.lockOn,yaw:s.look.yaw,want});
+ {const h0=(await st()).boss.hp;await p.keyboard.press('5');await waitT(1.6);const s=await st();const want=Math.atan2(-(s.boss.x-s.hero.x),-(s.boss.z-s.hero.z));const d=Math.abs(Math.atan2(Math.sin(s.look.yaw-want),Math.cos(s.look.yaw-want)));
+  ok('② 5 → 보스 고정 켬, 시점이 보스 쪽으로',s.lockOn&&d<.12,{lock:s.lockOn,yaw:s.look.yaw,want});
   const on=await p.evaluate(()=>document.querySelector('#r1487Hud .slots [data-s="lock"]').classList.contains('on'));ok('② 보스 고정 칸이 켜짐 표시',on);
   try{await p.screenshot({path:OUT+'lock-on.png'});}catch(_){}
   await qa('heroAt',1.2,-1.6);await waitT(1.2);/* 근접 영웅도 닿게 보스 옆 비스듬히 — 고정 시점이 다시 보스로 돌아야 맞음 */
   {const s3=await st();const w3=Math.atan2(-(s3.boss.x-s3.hero.x),-(s3.boss.z-s3.hero.z));ok('② 비스듬히 옮겨도 고정 시점이 보스로',Math.abs(Math.atan2(Math.sin(s3.look.yaw-w3),Math.cos(s3.look.yaw-w3)))<.15,{yaw:s3.look.yaw,w3});}
   await p.keyboard.down('a');await waitT(1.2);await p.keyboard.up('a');const h1=(await st()).boss.hp;ok('② 보스 고정 + A(키보드만) → 보스 체력 감소',h1<h0-.005,{h0,h1});
   await qa('heroAt',4,2);await waitT(1.5);const s2=await st();const w2=Math.atan2(-(s2.boss.x-s2.hero.x),-(s2.boss.z-s2.hero.z));ok('② 영웅이 옮겨도 계속 보스를 봄',Math.abs(Math.atan2(Math.sin(s2.look.yaw-w2),Math.cos(s2.look.yaw-w2)))<.15,{yaw:s2.look.yaw,w2});
-  await hold('5',.2);ok('② 5 로 돌리면 고정이 꺼짐',!(await st()).lockOn);
-  await p.keyboard.press('3');await waitT(.2);ok('② 3 다시 → 켬',(await st()).lockOn);}
+  await hold('1',.2);ok('② 1 로 돌리면 고정이 꺼짐',!(await st()).lockOn);
+  await p.keyboard.press('5');await waitT(.2);ok('② 5 다시 → 켬',(await st()).lockOn);}
  // 방향키 이동은 보던 대로
  {const a=(await st()).hero;await p.keyboard.down('ArrowUp');await waitT(.5);await p.keyboard.up('ArrowUp');const c=(await st()).hero;ok('방향키 ↑ 로 보스 쪽(앞)으로 걸어감',Math.hypot(c.x-a.x,c.z-a.z)>.8,{a,c});}
  // ③ 메뉴
  {await p.keyboard.press('Escape');await waitT(.1);ok('③ Esc → 일시정지',(await st()).paused);
-  const lbl=await p.evaluate(()=>[...document.querySelectorAll('#r1487Hud .r87-pause button')].map(b=>b.textContent));ok('③ 메뉴 단추에 1·2·3',lbl.join('|')==='1 · 계속|2 · 쿼터뷰로 전환|3 · 탑에서 나가기',lbl);
+  const lbl=await p.evaluate(()=>[...document.querySelectorAll('#r1487Hud .r87-pause button')].map(b=>b.textContent));ok('③ 메뉴 단추에 1·2·3(+R1496 4 조작 방식)',lbl.slice(0,3).join('|')==='1 · 계속|2 · 쿼터뷰로 전환|3 · 탑에서 나가기'&&/^4 · 조작 방식/.test(lbl[3]||''),lbl);
   const t0=(await st()).t;await p.keyboard.press('5');await p.keyboard.press('a');await p.waitForTimeout(400);const s=await st();ok('③ 멈춘 동안 다른 숫자키는 아무 일 없음',s.paused&&s.t===t0&&!s.camHeld.length,s);
   await p.keyboard.press('1');await waitT(.1);ok('③ 1 → 계속',!(await st()).paused);
   await p.keyboard.press('Escape');await p.keyboard.press('2');await p.waitForFunction(()=>!window.__STORYWORLD_TOWER_FULL3D_R1487__.state().active,null,{timeout:20000}).catch(()=>{});ok('③ Esc·2 → 쿼터뷰',!(await st()).active);
