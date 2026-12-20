@@ -78304,8 +78304,8 @@
     },
     {
       "path": "hero-ascend-r1510.js",
-      "bytes": 17645,
-      "sha256": "ffb590469b2331e212a096c53f082671571d70360d2eed9adeaa0bc512267961"
+      "bytes": 18321,
+      "sha256": "182047b398f49d334d65b612c8f3d21b2bcf2c1a105fdea72def30a02d2d5689"
     },
     {
       "path": "hero-attack-tone-r1306.js",
@@ -80704,7 +80704,7 @@
     }
   ],
   "fileCount": 16140,
-  "totalBytes": 2298230652,
+  "totalBytes": 2298231328,
   "webHTMLSha256": "bfd9f830b77c801edd15fa007f0fdfd5b863c7a1c90745c94d4306ae25ed7a13",
   "largest": [
     {
