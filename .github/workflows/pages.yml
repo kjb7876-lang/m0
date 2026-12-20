@@ -1161,6 +1161,8 @@ jobs:
           node r96/qa/r1512/r1512-cpu-check.cjs
       - name: R1510c full-3D tower hero glow kept (host restore no longer wipes tower materials, tower decor and glow cleaned on exit, off switch restores both) CPU check
         run: node r96/qa/r1510/r1510c-cpu-check.cjs
+      - name: R1510d full-3D tower scene dispose frees skinned-mesh bone textures (no 2-per-visit GPU texture build-up) CPU check
+        run: node r96/qa/r1510/r1510d-cpu-check.cjs
       - name: R1490 Movie mode travel cut for last302/last303 door walk (cinema only, no narration, no enemy near, route 14+ tiles) CPU check
         run: node r96/qa/r1490/r1490-cpu-check.cjs
       - name: R1484 tower first-entry prefetch, visible return button (B key), boss motion fixes (hit freeze, walk flicker, death cut) and tower-only breathing/lean/recoil
