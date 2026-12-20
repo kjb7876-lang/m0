@@ -1143,6 +1143,8 @@ jobs:
         run: node r96/qa/r1503/r1503-cpu-check.cjs
       - name: R1509 tower full-3D heroes use the main-game 3D hero model (R1306 attack, hidden old held weapon, hanji tone, ink outline, Drive weapons) CPU check
         run: node r96/qa/r1509/r1509-cpu-check.cjs
+      - name: R1511 tower full-3D hero attack and skill effects as frame-animation sheets (per-hero table, sheet files and cells, frame math, alpha caps, wiring) CPU check
+        run: node r96/qa/r1511/r1511-cpu-check.cjs
       - name: R1505 tower full-3D held input release (blur, pause, pointer-lock loss, leave and re-enter clear guard, right-click guard and keyboard attack memory) CPU check
         run: node r96/qa/r1505/r1505-cpu-check.cjs
       - name: R1431 north portal from Survival preserves scoped room transition
@@ -1153,6 +1155,12 @@ jobs:
         run: node r96/qa/r1482/r1482-cpu-check.cjs
       - name: R1510 hero ascend look by relic combine stage (stage table, layered aura/motes/sigil/halo, alpha caps, ink-wash/local-light skip, no new WebGL) CPU check
         run: node r96/qa/r1510/r1510-cpu-check.cjs
+      - name: R1512 Survival growth (Drive 156 relics 34/recipes 23, duplicate summon auto-upgrade, Lv10+ ascension with diminishing damage only) + Drive 155 deployed hero 2D body kept from R1336/R1302 CPU check
+        run: |
+          node r96/qa/survival-growth/survival-growth-check.cjs
+          node r96/qa/r1512/r1512-cpu-check.cjs
+      - name: R1510c full-3D tower hero glow kept (host restore no longer wipes tower materials, tower decor and glow cleaned on exit, off switch restores both) CPU check
+        run: node r96/qa/r1510/r1510c-cpu-check.cjs
       - name: R1510d full-3D tower scene dispose frees skinned-mesh bone textures (no 2-per-visit GPU texture build-up) CPU check
         run: node r96/qa/r1510/r1510d-cpu-check.cjs
       - name: R1490 Movie mode travel cut for last302/last303 door walk (cinema only, no narration, no enemy near, route 14+ tiles) CPU check

@@ -99,12 +99,14 @@ function updateDecor(D,L,pos,h,toCam,t,visible){const g=D.g;
  if(L.halo){const q=ensureHalo(D);q.visible=true;q.scale.set(h*HALO_D/.78,h*HALO_D/.78,1);/* 고리 반지름 .78(판 기준) → 지름 = 키×HALO_D */q.position.set(0,h*1.06+.04*Math.sin(t*1.6)*h,0);const u=q.material.uniforms;u.uTime.value=t;u.uAlpha.value=L.alpha.halo;}else if(D.halo)D.halo.visible=false;}
 
 // ── 몸 빛: 재질 emissive 값만(원래 값 기억, 끌 때 되돌림) ──
-const orig=new WeakMap(),tintedMats=new Set();
-function tint(root,col,k,t){if(!root)return;
+// R1510c(Gemini 161번 보고): 본진·탑 재질을 한 묶음으로 기억해 본진 쪽 되돌리기가 탑 영웅 빛까지 매 프레임 지웠다 → 둘로 나눔
+const orig=new WeakMap(),hostMats=new Set(),towerMats=new Set();
+function tint(root,col,k,t,bag){if(!root)return;
  root.traverse(o=>{if(!o.isMesh||o.userData?.r1510||o.userData?.heldSpiritReplacement)return;for(const m of Array.isArray(o.material)?o.material:[o.material]){if(!m||!m.emissive||typeof m.emissive.setHex!=='function')continue;
-  if(!orig.has(m)){orig.set(m,{hex:m.emissive.getHex(),i:m.emissiveIntensity});tintedMats.add(m);stats.tinted++;}
+  if(!orig.has(m)){orig.set(m,{hex:m.emissive.getHex(),i:m.emissiveIntensity});stats.tinted++;}bag.add(m);
   const o0=orig.get(m);if(k>0){m.emissive.setHex(col);m.emissiveIntensity=Math.max(o0.hex?o0.i:0,0)+k*(.85+.15*Math.sin(t*2.4));}else{m.emissive.setHex(o0.hex);m.emissiveIntensity=o0.i;}}});}
-function restore(){for(const m of tintedMats){const o=orig.get(m);if(o){try{m.emissive.setHex(o.hex);m.emissiveIntensity=o.i;}catch(_){}}orig.delete(m);stats.restored++;}tintedMats.clear();}
+function restore(bag){if(!bag){restore(hostMats);restore(towerMats);return;}for(const m of bag){const o=orig.get(m);if(o){try{m.emissive.setHex(o.hex);m.emissiveIntensity=o.i;}catch(_){}}orig.delete(m);stats.restored++;}bag.clear();}
+function towerOff(){if(towerMats.size)restore(towerMats);if(tower.D){disposeDecor(tower.D);tower.D=null;}tower.a=null;}
 
 // ── 본진·쿼터뷰: R1302 공유 영웅 묶음 따라가기 ──
 const host=()=>{const r=G(()=>window.__STORYWORLD_PHASE1__.controller.state.three,null);return r&&r.scene&&r.T?r:null;};
@@ -113,14 +115,17 @@ let hostD=null,heroGroup=null,heroSeekAt=-1,lastHero=null,lastTintK=-1;
 function findHeroGroup(r,now){if(heroGroup&&heroGroup.parent===r.scene&&heroGroup.visible)return heroGroup;if(now-heroSeekAt<1&&heroGroup===null)return null;heroSeekAt=now;heroGroup=null;
  for(const o of r.scene.children){if(o&&typeof o.name==='string'&&/^r1305-[a-z]+-3d-shared$/.test(o.name)&&o.visible){heroGroup=o;break;}}return heroGroup;}
 function hostStep(){const r=host();if(!r)return;const now=clock(),t=G(()=>time,now),s=stage(now);stats.stage=s;
- const hg=findHeroGroup(r,now),id=heroKey()||'hwando',tower=towerActive();
- const prev=hostPrev;if(!tower)hostPrev=s;
- if(!hg||tower||s<=0){if(hostD){hostD.g.visible=false;if(!tower)hostD.lastStage=s;}if(lastTintK!==0||!hg){restore();lastTintK=0;}return;}
- if(lastHero!==id){restore();if(hostD){disposeDecor(hostD);hostD=null;}lastHero=id;}
+ const inTwr=towerActive();
+ /* 탑을 나오면 탑 장식·빛을 치우고 본진 영웅을 바로 다시 찾는다(1초 기다림 없음) */
+ if(!inTwr&&(tower.D||towerMats.size)){towerOff();heroSeekAt=-1;heroGroup=null;}
+ const hg=inTwr?null:findHeroGroup(r,now),id=heroKey()||'hwando';
+ const prev=hostPrev;if(!inTwr)hostPrev=s;
+ if(!hg||inTwr||s<=0){if(hostD){hostD.g.visible=false;if(!inTwr)hostD.lastStage=s;}if(hostMats.size)restore(hostMats);lastTintK=0;return;}
+ if(lastHero!==id){restore(hostMats);if(hostD){disposeDecor(hostD);hostD=null;}lastHero=id;}
  if(!hostD||hostD.g.parent!==r.scene){if(hostD)disposeDecor(hostD);hostD=makeDecor(r.T,id,hg.layers.mask);hostD.lastStage=prev;r.scene.add(hostD.g);stats.hostDecor++;}
  const L=layers(s,lowFx()),h=1.75*1.06*(hg.scale.y||1),cam=r.camera,p=hg.position;
  let dx=0,dz=1;if(cam&&cam.position){dx=cam.position.x-p.x;dz=cam.position.z-p.z;const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;}
- updateDecor(hostD,L,p,h,{x:dx,z:dz},t,true);tint(hg,colourOf(id).main,L.tint,t);lastTintK=L.tint;}
+ updateDecor(hostD,L,p,h,{x:dx,z:dz},t,true);tint(hg,colourOf(id).main,L.tint,t,hostMats);lastTintK=L.tint;}
 
 // ── 완전 3D 탑: R1503 모션 고리(prep·place)를 감싸 영웅 actor 를 따라감(탑 파일은 그대로) ──
 let tower={a:null,T:null,h:1.75,D:null};
@@ -129,7 +134,7 @@ function towerPlace(a){try{if(!a||a!==tower.a||!a.obj)return;const now=clock(),s
   const id=heroKey()||'hwando';if(!tower.D||tower.D.g.parent!==sc||tower.D.heroId!==id){if(tower.D)disposeDecor(tower.D);tower.D=makeDecor(T,id,null);tower.D.lastStage=towerPrev;sc.add(tower.D.g);stats.towerDecor++;}towerPrev=s;
   /* 탑 카메라는 영웅 뒤를 따르므로 문양은 영웅 몸의 등 쪽(앞 = 모델 +Z 를 rotation.y 로 돌린 쪽)에 둔다 */
   const L=layers(s,lowFx()),ry=a.obj.rotation&&a.obj.rotation.y||0,fx=Math.sin(ry),fz=Math.cos(ry);
-  const p=a.obj.position;updateDecor(tower.D,L,p,tower.h,{x:fx,z:fz},now,s>0&&a.obj.visible!==false);tint(a.obj,colourOf(id).main,L.tint,now);}catch(e){fail(e);}}
+  const p=a.obj.position;updateDecor(tower.D,L,p,tower.h,{x:fx,z:fz},now,s>0&&a.obj.visible!==false);tint(a.obj,colourOf(id).main,L.tint,now,towerMats);}catch(e){fail(e);}}
 let moSeen=null;
 function wrapMO(){const M=window.__STORYWORLD_TOWER_MOTION_R1503__;if(!M||M===moSeen||M.__r1510)return;
  const W=Object.freeze({...M,__r1510:true,
@@ -141,9 +146,9 @@ function wrapMO(){const M=window.__STORYWORLD_TOWER_MOTION_R1503__;if(!M||M===mo
 (function loop(){try{stats.frames++;wrapMO();hostStep();}catch(e){fail(e);}G(()=>requestAnimationFrame(loop),0);})();
 
 window.__STORYWORLD_HERO_ASCEND_R1510__=Object.freeze({revision:REV,enabled,stage:()=>stage(clock()),
- set:v=>{try{localStorage.setItem(KEY,JSON.stringify({on:!!v}));}catch(_){}stageAt=-1;if(!v)restore();return !!v;},
+ set:v=>{try{localStorage.setItem(KEY,JSON.stringify({on:!!v}));}catch(_){}stageAt=-1;if(!v){restore();if(hostD)hostD.g.visible=false;if(tower.D)tower.D.g.visible=false;}return !!v;},
  qaStage:v=>{qaStage=v==null?null:Math.max(0,Math.min(5,+v|0));stageAt=-1;return qaStage;},
  inspect:()=>({revision:REV,stats:{...stats},lastError,stage:stageNow,qa:qaStage,host:hostD?{visible:hostD.g.visible,hero:hostD.heroId,kids:hostD.g.children.filter(o=>o.visible).map(o=>o.name)}:null,
-  tower:tower.D?{visible:tower.D.g.visible,kids:tower.D.g.children.filter(o=>o.visible).map(o=>o.name)}:null,tinted:tintedMats.size,newWebGL:false}),
+  tower:tower.D?{visible:tower.D.g.visible,kids:tower.D.g.children.filter(o=>o.visible).map(o=>o.name)}:null,tinted:hostMats.size+towerMats.size,newWebGL:false}),
  pure:Object.freeze({AURA_SCALE,MOTE_SIZE,HALO_D,FLASH,flashAlpha,flashOn,flashSheetOf,WEIGHT,AWAKE,STAGE_AT,TINT,MOTES,MOTES_LOW,ALPHA,COLOUR,SHEET,SIGIL,score,stageOf,layers,colourOf,sheetOf,sigilOf})});
 })();
