@@ -80309,8 +80309,8 @@
     },
     {
       "path": "survival-wings-r1430.js",
-      "bytes": 56712,
-      "sha256": "93006afceebe3ef86e86f63dc58904917d873520693f34dc048e36516ea7f0d6"
+      "bytes": 68339,
+      "sha256": "0e197eb5b560dc8dea100c572f2ae556b50701f5848acdc4e009a9e7e9019547"
     },
     {
       "path": "swamp-hands-r474.js",
@@ -80409,8 +80409,8 @@
     },
     {
       "path": "tower-full3d-r1487.js",
-      "bytes": 125979,
-      "sha256": "485a0ec89ed7506ccbf0bd341f9778839e403b947bcfbf171b47b60b02a129d7"
+      "bytes": 121554,
+      "sha256": "0ec5cb49d0b565318d9a1eb1acebfd7ec23625cd707cf6863f674887b9b55264"
     },
     {
       "path": "tower-hero-model-r1509.js",
@@ -80419,13 +80419,13 @@
     },
     {
       "path": "tower-herofx-r1511.js",
-      "bytes": 13275,
-      "sha256": "644fe2ab84182f1a60d4ee05b2da693bd7081d30386617bc81c4bab8784cc3f2"
+      "bytes": 12488,
+      "sha256": "731faed6d5f93a15f1f6f7874efca13e41a458bdb11a700ff79b4a00e7784274"
     },
     {
       "path": "tower-motion-r1503.js",
-      "bytes": 22112,
-      "sha256": "50f219e2fb79c7ff95956cfe7b24a192918ec4852d53f7f0f82818549935dccb"
+      "bytes": 22114,
+      "sha256": "0bc27ddfdcaea90a86d3ecf344d5f9b2b96849ff1e73cc68694f267138523858"
     },
     {
       "path": "tower-summon-r1489.js",
@@ -80709,7 +80709,7 @@
     }
   ],
   "fileCount": 16141,
-  "totalBytes": 2298259831,
+  "totalBytes": 2298266248,
   "webHTMLSha256": "c71cba968785f158e2db9c121e425cb38c9f15b81d33e96e0e26bd48a9bbc105",
   "largest": [
     {

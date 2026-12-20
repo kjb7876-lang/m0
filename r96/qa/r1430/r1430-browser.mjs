@@ -91,7 +91,8 @@ if(ONLY.includes('C')){const o=await open(true);await start(o);await o.p.locator
  check(Math.abs(r.f-f1)<.03,'C 다시 들어가면 보스 체력 그대로 '+(r.f*100).toFixed(0)+'%');check(r.hp>0&&!r.over,'C 일기토에서 쓰러져도 판이 끝나지 않음(체력 '+Math.round(r.hp)+'/'+Math.round(r.max)+')');
  await o.p.waitForFunction(()=>room?.survivalR600&&room.survivalR600.duelR1430!==true,null,{timeout:120000,polling:200});await ready(o.p);
  r=await o.A(async()=>{const q=window.__q1430;await q.run(.5);const s=q.W().state();return {s,panel:!!modal,over:q.Z().state().over};});check(!r.over&&!r.panel&&!r.s.duel&&r.s.keep[0]===undefined&&r.s.idx===0&&r.s.portal.open,'C 패배 뒤 본진, 보스는 체력을 되찾고 문은 열려 있음');
- // 승리
+ // 승리 — R1508e: 돌아올 때 남은 적이 R1507 상한만큼 제대로 돌아오면(예전엔 옛 상한으로 잘려 23→13) 여러 번 오가는 사이 본진 간이 계산에서 코어가 부서질 수 있다(그 경우는 D 가 검사). 여기서는 승리 흐름만 보려고 들어가기 전 코어를 가득 채운다
+ await o.A(()=>{const Z=window.__q1430.Z();Z.qaCoreHp(Z.state().core.stats.max);});
  await enter();r=await o.A(async()=>{const q=window.__q1430,W=q.W();const e=room.enemies.find(e=>e.r600Boss&&q.live(e));const full=e.hp/e.maxHp;const t0=time;let dead=false;const T0=performance.now();
   while(!dead&&performance.now()-T0<80000){await q.run(1,()=>{try{if(q.live(e))hitEnemy(e,e.maxHp,{kind:'qa'});}catch(_){}});dead=!q.live(e);}const secs=time-t0;await q.run(.5);return {full,dead,secs,st:W.state().duel?.state};});
  check(r.full>.99,'C 패배 뒤 다시 들어가면 보스 체력 가득');check(r.dead&&r.secs>=15,'C 보스 처치(초당 6% 잠금이라 '+r.secs.toFixed(1)+'초 ≥ 15초)');check(r.st==='won','C 승리 상태');
@@ -120,14 +121,14 @@ if(ONLY.includes('D')){const o=await open(true);await start(o);await o.p.locator
  check(!(await o.p.locator('#r1430Base.on').count()),'D 판이 끝나면 본진 막대 숨김');check(o.errs.length===0,'D 페이지 오류 0 '+o.errs.join('|'));await o.ctx.close();}
 // ── E. 손대지 않고 흘려보내기: 영웅은 코어 옆에 서서 반자동으로만 싸운다(둥지·사냥터를 건드리지 않음) — 물결이 멈추지 않고 이어지는가 ──
 if(ONLY.includes('E')){const o=await open(true,844,390);await start(o);await o.p.locator('[data-r600diff="normal"]').click();await o.p.locator('[data-r600hero="hwando"]').click();await o.p.locator('#r600Go').click();await ready(o.p);await o.A(HELP);
- const r=await o.A(async()=>{const q=window.__q1430,W=q.W(),Z=q.Z(),c=room.survivalR600.centre;let maxMobs=0,minCore=1e9,stuckFar=0;const ms=[];const t0=time,T0=performance.now();
+ const r=await o.A(async()=>{const q=window.__q1430,W=q.W(),Z=q.Z(),c=room.survivalR600.centre;let maxMobs=0,maxWave=0,minCore=1e9,stuckFar=0;const ms=[];const t0=time,T0=performance.now();
   while(time-t0<170&&performance.now()-T0<400000){if(modal){const bt=document.getElementById('r600Pick0');if(bt){bt.click();continue;}}if(Z.state().over)break;player.hp=Math.max(player.hp,maxHP()*.6);const a=performance.now();tick(1/30);ms.push(performance.now()-a);
-   if(ms.length%30===0){const L=room.enemies.filter(q.live);maxMobs=Math.max(maxMobs,L.length);minCore=Math.min(minCore,Z.state().core.hp);}if(ms.length%6===0)await new Promise(r=>setTimeout(r,0));}
+   if(ms.length%30===0){const L=room.enemies.filter(q.live);maxMobs=Math.max(maxMobs,L.length);maxWave=Math.max(maxWave,L.filter(e=>e.r1430Wave).length);minCore=Math.min(minCore,Z.state().core.hp);}if(ms.length%6===0)await new Promise(r=>setTimeout(r,0));}
   ms.sort((a,b)=>a-b);const s=W.state();for(const e of room.enemies)if(e.r1430Wave&&q.live(e)&&Math.hypot(e.x-c.x,e.y-c.y)>30)stuckFar++;
-  return {secs:time-t0,w:s.w,over:Z.state().over,maxMobs,minCore,stuckFar,kills:Z.state().kills,lv:Z.state().lv,nests:s.nests.filter(n=>n.alive).length,hunts:s.hunts.map(h=>h.alive),st:W.inspect().stats,avg:ms.reduce((a,b)=>a+b,0)/ms.length,p95:ms[Math.floor(ms.length*.95)],p99:ms[Math.floor(ms.length*.99)],max:ms[ms.length-1],errs:Z.inspect().stats.errors+W.inspect().stats.errors,last:W.inspect().lastError||Z.inspect().lastError,dom:document.querySelectorAll('canvas').length};});
+  const low=!!(G=>{try{return G();}catch(_){return false;}})(()=>settings.lowFx||matchMedia('(pointer:coarse)').matches),waveTop=W.pure.waveCap(1e9,low);return {secs:time-t0,w:s.w,over:Z.state().over,maxMobs,maxWave,low,waveTop,minCore,stuckFar,kills:Z.state().kills,lv:Z.state().lv,nests:s.nests.filter(n=>n.alive).length,hunts:s.hunts.map(h=>h.alive),st:W.inspect().stats,avg:ms.reduce((a,b)=>a+b,0)/ms.length,p95:ms[Math.floor(ms.length*.95)],p99:ms[Math.floor(ms.length*.99)],max:ms[ms.length-1],errs:Z.inspect().stats.errors+W.inspect().stats.errors,last:W.inspect().lastError||Z.inspect().lastError,dom:document.querySelectorAll('canvas').length};});
  check(!r.over&&r.secs>=165,'E 170초 동안 판이 이어짐(코어 최저 '+Math.round(r.minCore)+')');check(r.w.done>=3,'E 손대지 않아도 물결이 이어짐: '+r.w.done+'물결 막음, 지금 '+JSON.stringify(r.w));check(r.st.forced===0,'E 남은 적이 안 죽어 억지로 넘긴 물결 0 ('+r.st.forced+')');check(r.stuckFar===0,'E 멀리 갇힌 물결 몹 0');
  check(r.nests===4&&r.hunts.every(h=>h>=2),'E 건드리지 않은 둥지·사냥터는 그대로 '+r.nests+' '+JSON.stringify(r.hunts));check(r.kills>=30,'E 처치 '+r.kills+' · 생존 레벨 '+r.lv);
- check(r.maxMobs<=46,'E 휴대폰 크기(저사양 판정)에서 살아 있는 몹 상한 46 이하: '+r.maxMobs);check(r.errs===0&&o.errs.length===0,'E 오류 0 '+(r.last||'')+o.errs.join('|'));
+ check(r.maxWave<=r.waveTop&&r.maxMobs<=r.waveTop+16,'E 물결 몹 동시 수가 R1507 상한('+(r.low?'저사양':'PC')+' '+r.waveTop+') 이하: 물결 '+r.maxWave+' · 전체 '+r.maxMobs+'(둥지·사냥터 포함, +16 이하) — R1507 사용자 12-20 "666마리 뱀서류마냥"으로 상한이 바뀌어 예전 기대값 46(쉬는 물결 시절)을 바꿈. 이 헤드리스 844×390 은 저사양 판정이 아님');check(r.errs===0&&o.errs.length===0,'E 오류 0 '+(r.last||'')+o.errs.join('|'));
  console.log('PERF E(켬, 844×390, 보통, '+r.secs.toFixed(0)+'초) tick 평균 '+r.avg.toFixed(2)+'ms p95 '+r.p95.toFixed(2)+'ms p99 '+r.p99.toFixed(2)+'ms 최대 '+r.max.toFixed(1)+'ms · 몹 최대 '+r.maxMobs+' · 캔버스 '+r.dom);await o.ctx.close();}
 // ── F. 안내 자리(7분야 심사 1차 지적): 화면 가운데를 가리지 않는다 · 큰 화면 사진 ──
 //  가운데 = 가로 30~70% · 세로 25~75%. 본진 상태 막대는 보스 체력 띠 아래 왼쪽, 방향 안내는 문 쪽 화면 가장자리.
