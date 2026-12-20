@@ -47,8 +47,8 @@ if(ONLY.includes('B')){const o=await open(true);await start(o);check(await o.A((
   const h0=s3.hunts[0],camp=room.enemies.filter(e=>e.r1430Hunt&&q.live(e)&&Math.hypot(e.x-h0.x,e.y-h0.y)<6);const cr2=HD.state().crystals;for(const e of camp)hitEnemy(e,1e9,{kind:'qa'});await q.run(1,killWave);const s4=W.state(),cr3=HD.state().crystals;
   W.qa.huntRespawn();await q.run(1,killWave);const s5=W.state();
   return {nestSecs,moved,s1:s1.w,e2:s2.nests[0],done2:s2.w.done,dcr:cr1-cr0,eastBorn,born,w3:s3.w,camp:camp.length,h4:s4.hunts[0],dcr2:cr3-cr2,h5:s5.hunts[0],guardNames:room.enemies.filter(e=>e.r1430Nest).map(e=>e.name)};});
- check(r.s1.done===1&&r.s1.phase==='rest'&&r.s1.rest>15,'B 물결 1을 비우면 숨 고르기 20초 '+JSON.stringify(r.s1));
- check(r.e2.up===false&&r.e2.downUntil===r.done2+3&&r.e2.alive===false,'B 동쪽 둥지 부수면 3물결 멈춤 '+JSON.stringify(r.e2));check(r.nestSecs>=6&&r.nestSecs<40&&r.moved<.01,'B 둥지는 자리를 지키고, 최대 체력만큼 계속 때려도 초당 12% 잠금으로 '+r.nestSecs.toFixed(1)+'초(≥6초)');check(r.dcr>=12,'B 둥지 보상 정화 결정 +12 이상(실제 +'+r.dcr+')');
+ check(r.s1.done>=1&&!(r.s1.phase==='rest'&&r.s1.rest>1),'B 물결 1이 다 나오면 쉬지 않고 다음 물결(R1507 사용자 12-20 "뱀서류마냥" — 예전 기대값 숨 고르기 20초를 바꿈) '+JSON.stringify(r.s1));
+ check(r.e2.up===false&&r.e2.downUntil===r.done2+3&&r.e2.alive===false,'B 동쪽 둥지 부수면 3물결 멈춤 '+JSON.stringify(r.e2));check(r.nestSecs>=6&&r.nestSecs<40&&r.moved<=4.1,'B 둥지지기는 둥지 3.5칸 안에서만 배회하고(R1507 사용자 12-20 "주변을 배회" — 예전 기대값 제자리를 바꿈), 최대 체력만큼 계속 때려도 초당 12% 잠금으로 '+r.nestSecs.toFixed(1)+'초(≥6초)');check(r.dcr>=12,'B 둥지 보상 정화 결정 +12 이상(실제 +'+r.dcr+')');
  check(r.w3.n===2&&r.born>=4&&r.eastBorn===0,'B 물결 2는 부서진 동쪽에서 안 나옴(나온 '+r.born+', 동쪽 '+r.eastBorn+')');
  check(r.camp>=2&&r.h4.alive===0&&r.h4.cleared&&r.h4.respawnIn>80&&r.h4.respawnIn<=90,'B 사냥터 정리 → 90초 뒤 다시 '+JSON.stringify(r.h4));check(r.dcr2>=8,'B 사냥터 보상(실제 +'+r.dcr2+')');check(r.h5.alive>=2&&!r.h5.cleared,'B 사냥터 다시 생김');
  check(r.guardNames.every(s=>/^출현 둥지 · /.test(s)),'B 둥지지기 이름 '+r.guardNames.join(','));

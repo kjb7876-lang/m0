@@ -23,9 +23,12 @@ for(const b of [[0,0,100,104],[0,0,87,113],[0,0,60,60],[0,0,30,24],[0,0,12,12],n
 ok('둥지·사냥터·포탈 자리(큰 지도·작은 지도·없는 지도)');
 // 4. 물결 진행: 몰려옴 → 남은 적 → 쉬는 20초 → 다음 물결, 7물결마다 지역 넘김
 {let w=P.waveNew(10);assert.equal(w.n,1);assert.equal(w.phase,'spawn');assert.equal(w.left,10);assert.equal(w.done,0);
- let r=P.waveStep(w,.1,5);assert.equal(r.w.phase,'spawn');w=r.w;w.left=0;r=P.waveStep(w,.1,5);assert.equal(r.w.phase,'fight');assert.equal(r.ev,null);
- r=P.waveStep(r.w,.1,3);assert.equal(r.w.phase,'fight');r=P.waveStep(r.w,.1,0);assert.equal(r.w.phase,'rest');assert.equal(r.w.done,1);assert.equal(r.ev,'done');assert.equal(r.region,false);assert.equal(r.w.rest,20);
- r=P.waveStep(r.w,19.9,0);assert.equal(r.w.phase,'rest');r=P.waveStep(r.w,.2,0);assert.equal(r.w.phase,'spawn');assert.equal(r.w.n,2);assert.equal(r.ev,'start');
+ // R1507(사용자 2026-12-20 "뱀서류마냥 쏟아지도록"): 예전 기대값(물결마다 남은 적 정리 → 숨 고르기 20초)을 '지역 안 물결 1~6 은 다 나오면 바로 다음 물결, 7번째만 정리·20초'로 바꿈
+ let r=P.waveStep(w,.1,5);assert.equal(r.w.phase,'spawn');w=r.w;w.left=0;r=P.waveStep(w,.1,5);assert.equal(r.w.phase,'rest');assert.equal(r.ev,'done');assert.equal(r.w.done,1);assert.equal(r.region,false);assert.equal(r.w.rest,0);
+ r=P.waveStep(r.w,.1,5);assert.equal(r.w.phase,'spawn');assert.equal(r.w.n,2);assert.equal(r.ev,'start');
+ r=P.waveStep({n:7,phase:'spawn',left:0,rest:0,done:6,fight:0},.1,5);assert.equal(r.w.phase,'fight');assert.equal(r.ev,null);
+ r=P.waveStep(r.w,.1,3);assert.equal(r.w.phase,'fight');r=P.waveStep(r.w,.1,0);assert.equal(r.w.phase,'rest');assert.equal(r.w.done,7);assert.equal(r.ev,'done');assert.equal(r.w.rest,20);
+ r=P.waveStep(r.w,19.9,0);assert.equal(r.w.phase,'rest');r=P.waveStep(r.w,.2,0);assert.equal(r.w.phase,'spawn');assert.equal(r.w.n,8);assert.equal(r.ev,'start');
  // 남은 적이 끝내 안 죽어도 FIGHT_MAX 뒤에는 넘어간다(멈춤 방지)
  let f={n:3,phase:'fight',left:0,rest:0,done:2,fight:0};for(let i=0;i<C.FIGHT_MAX*10+5;i++)f=P.waveStep(f,.1,4).w;assert.equal(f.phase,'rest');assert.equal(f.done,3);
  // 7물결째가 끝나면 지역 넘김 표시
@@ -34,8 +37,9 @@ ok('둥지·사냥터·포탈 자리(큰 지도·작은 지도·없는 지도)')
  r=P.waveStep({n:NaN,phase:'없음',left:-3,rest:NaN,done:undefined,fight:Infinity},NaN,NaN);assert.ok(Number.isFinite(r.w.n)&&r.w.n>=1&&['spawn','fight','rest'].includes(r.w.phase)&&Number.isFinite(r.w.done));}
 ok('물결 상태 기계(정상·멈춤 방지·7물결 지역 넘김·깨진 입력)');
 assert.equal(P.waveKind(7),'mid');assert.equal(P.waveKind(14),'mid');assert.equal(P.waveKind(1),'normal');assert.equal(P.waveKind(8),'normal');
-let prev=0;for(let k=1;k<=200;k++)for(const lowFx of [false,true]){const s=P.waveSize(k,1,lowFx);assert.ok(Number.isInteger(s)&&s>=6&&s<=(lowFx?36:60),'물결 크기 범위 '+k+' '+s);if(!lowFx){assert.ok(s>=prev);prev=s;}}
-assert.ok(P.waveSize(5,1.3,false)>P.waveSize(5,.8,false));assert.ok(Number.isFinite(P.waveSize(NaN,NaN,false)));ok('7물결째는 정예·중간보스 물결, 물결 크기는 늘다가 상한(PC 60·저사양 36)');
+// R1507(사용자 2026-12-20 "단계당 적 666마리"): 예전 기대값(물결 크기 상한 PC 60·저사양 36, 난이도 배율)을 '한 지역 물결 7개 합 666, 지역 안에서 늘어남'으로 바꿈 — 자세한 검사는 qa/r1507
+for(let r=0;r<30;r++)for(const lowFx of [false,true]){let prev=0,sum=0;for(let j=1;j<=7;j++){const s=P.waveSize(r*7+j,1,lowFx);assert.ok(Number.isInteger(s)&&s>=6,'물결 크기 범위 '+(r*7+j)+' '+s);assert.ok(s>=prev);prev=s;sum+=s;}assert.equal(sum,666);}
+assert.ok(Number.isFinite(P.waveSize(NaN,NaN,false)));ok('7물결째는 정예·중간보스 물결, 물결 크기는 지역 안에서 늘고 지역 합 666(R1507)');
 // 5. 동 포탈: 7물결 버티면 열리고 2물결 동안, 이기면 그 창은 닫히고 다음 7물결에 다음 보스, 명단 끝나면 안 열림
 {const T=P.EAST.length,pi=(d,won,idx)=>P.portalInfo(d,won,idx,T);
  for(let d=0;d<7;d++)assert.equal(pi(d,-1,0).open,false,'7물결 전에는 닫힘 '+d);
