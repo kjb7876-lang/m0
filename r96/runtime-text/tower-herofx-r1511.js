@@ -26,38 +26,41 @@ const SHEETS=fz({
  trail_neon:trail('neon'),trail_seoha:trail('seoha'),trail_gunner:trail('gunner'),trail_hunter:trail('hunter'),trail_lauren:trail('lauren'),
  trail_michaela:trail('michaela'),trail_slayer:trail('slayer'),trail_persona:trail('persona')});
 // 영웅 색(흰 시트에 곱함). 환도 = 먹+흰(은백), EGO = 언주+먹+흰, 페르소나 = 언주(사용자 고유색 결정).
-const COLOR=fz({hwando:0xe9eef8,ego:0xc9a6d8,persona:0xb0467e,seoha:0xa9d4ff,neon:0x7ff2d6,michaela:0xffc8dc,lauren:0xa784ff,hunter:0xff9a5c,slayer:0xe0384a,gunner:0x76b8ff});
+const COLOR=fz({hwando:0xeef2fa,ego:0xb78ad0,persona:0x9a2c68,seoha:0x8cc8ff,neon:0x34e6c4,michaela:0xffa6c8,lauren:0x8f62ff,hunter:0xff7a30,slayer:0xc4122e,gunner:0x3f8cff});/* 심사 1차: 바닥에 묻히지 않게 채도 올림 */
 const HEROES=Object.keys(COLOR);
 const colorOf=h=>COLOR[HEROES.includes(h)?h:'hwando'];
 // 한 판: sheet, use(air=카메라 향함·swing=영웅 앞을 가로지르는 띠(옆 방향, 3인칭 뒤 시점에서 휘두름이 보이게)·axial=앞으로 뻗는 띠(진행 축은 세계 방향, 면은 카메라 쪽 — 원근으로 길이가 줄어듦)·shot=탄·ground=바닥 판), ink=밑에 먹 그림자 판(밝은 바닥에서도 읽힘), at(영웅 앞 m), y(높이 m), size(m, 시트 칸 세로 기준), base(알파 기본, 탑이 .666 로 자름), role, color(흰 시트만)
-function E(sheet,use,o,h){const x=Object.assign({sheet,use,at:0,y:1.2,size:2,base:.95,role:'air',grow:0},o||{});if(/^white/.test(sheet))x.color=colorOf(h);else delete x.color;return fz(x);}
+function E(sheet,use,o,h){const x=Object.assign({sheet,use,at:0,y:1.2,size:2,base:.95,role:'air',grow:0},o||{});if(/^white/.test(sheet)){x.color=colorOf(h);if(x.add==null)x.add=false;/* 흰 시트는 일반 합성 — 가산이면 밝은 바닥에서 영웅 색이 흰색으로 날아감(심사 1차) */}else delete x.color;return fz(x);}
+// 심사 1차(6.29) 반영: 동작마다 실루엣을 다르게(A 가로 호·Q 목표 X·W 돌진 줄기/관통 광선+착탄 고리·E 둘레 원/부채 세 줄기·R 목표 여러 갈래+바닥 폭발),
+//  크기 단계 A<Q<W<E<R, Q·W·R 은 발밑 시전 고리, 착탄 판은 목표(보스) 자리(tgt).
 function plan(h0,kind){const h=HEROES.includes(h0)?h0:'hwando',tr=SHEETS['trail_'+h]?'trail_'+h:null,ranged=kind==='ranged',ink={ink:true};
- const P={};
+ const P={},cast=E('whiteRing','ground',{size:2.6,base:.75},h);
  // 기본 공격: 근접 = 영웅 앞을 가로지르는 호(+고유 궤적), 원거리 = 총구에서 앞으로 뻗는 섬광
- if(!ranged){P.a=[h==='neon'?E('neonA','swing',{at:1.3,y:1.35,size:4},h):E('whiteArc','swing',{at:1.3,y:1.35,size:4.4,...ink},h)];if(tr&&h!=='neon')P.a.push(E(tr,'swing',{at:1.4,y:1.4,size:1,base:.85},h));}
- else P.a=[h==='seoha'?E('seohaA','axial',{at:.3,y:1.3,size:2.2},h):h==='neon'?E('neonA','axial',{at:.2,y:1.3,size:2.2},h):tr?E(tr,'axial',{at:.4,y:1.3,size:.5,base:.9},h):E('whiteDash','axial',{at:.3,y:1.3,size:1.8,...ink},h)];
+ if(!ranged){P.a=[h==='neon'?E('neonA','swing',{at:1.3,y:1.35,size:4.2},h):E('whiteArc','swing',{at:1.3,y:1.35,size:4.4,...ink},h)];if(tr&&h!=='neon')P.a.push(E(tr,'swing',{at:1.4,y:1.4,size:1,base:.85},h));}
+ else P.a=[h==='seoha'?E('seohaA','axial',{at:.3,y:1.3,size:2.4},h):h==='neon'?E('neonA','axial',{at:.2,y:1.3,size:2.4},h):tr?E(tr,'axial',{at:.3,y:1.3,size:.62,base:.95},h):E('whiteDash','axial',{at:.3,y:1.3,size:2,...ink},h),E('whiteArc','air',{at:.7,y:1.35,size:1.3,base:.9},h)];
  // 원거리 탄(반복 궤적, 진행 방향 판)
- P.shot=[tr?E(tr,'shot',{size:.42,base:.95,loop:true},h):E('whiteDash','shot',{size:1.2,base:.95,loop:true},h)];
- // Q 고유기
- P.q=ranged?[E('whiteX','air',{at:1,y:1.3,size:2.2,...ink},h)]:[h==='neon'?E('neonQ','axial',{at:.3,y:1.2,size:4.6},h):E('whiteX','air',{at:1.8,y:1.3,size:4.4,...ink},h)];
- // W: 근접 돌진 베기 / 원거리 관통탄
- if(!ranged)P.w=[h==='seoha'?E('seohaE','axial',{at:.2,y:1,size:3.8},h):tr?E(tr,'axial',{at:.3,y:1.05,size:1.3,base:.9},h):E('whiteDash','axial',{at:.2,y:1.05,size:4.4,...ink},h)];
- else P.w=[h==='gunner'?E('gunnerE','axial',{at:.3,y:1.3,size:4.4},h):E('whiteDash','axial',{at:.3,y:1.3,size:4,...ink},h)];
- // E: 근접 회전 베기(바닥 둘레 원) / 원거리 부채꼴 연사(총구 X)
- if(!ranged)P.e=[h==='seoha'?E('seohaW','ground',{size:5.4},h):h==='gunner'?E('gunnerW','ground',{size:5.4},h):E('whiteRing','ground',{size:5.6,...ink},h)];
- else P.e=[E('whiteX','air',{at:1,y:1.3,size:2.4,...ink},h)];
- // R: 근접 지면 파동(앞으로 여러 갈래 베기) / 원거리 낙하 폭격(겨눈 자리 표지)
- P.r=ranged?[E(h==='seoha'?'seohaW':'whiteRing','ground',{aim:true,size:4.4,base:.8},h)]:[h==='gunner'?E('gunnerR','axial',{at:.2,y:1.1,size:5.4},h):E('whiteMulti','air',{at:2.4,y:1.4,size:6,...ink},h)];
- P.rainHit=[h==='gunner'?E('gunnerR','air',{y:.9,size:2.8},h):E('whiteX','ground',{size:3.2,base:.85,...ink},h)];
- // EGO 해방: 여러 갈래 베기 + 바닥 둘레 원
- P.ego=[E('whiteMulti','air',{at:2.4,y:1.4,size:7,...ink},h),E('whiteRing','ground',{size:8,base:.85,...ink},h)];
- // 적중(보스 몸 앞): 영웅 색 작은 호, 역할 hit(첫 .1초 .6 → .25)
- P.hit=[h==='neon'?E('neonA','air',{size:1.8,role:'hit',base:1},h):E('whiteArc','air',{size:2,role:'hit',base:1},h)];
+ P.shot=[tr?E(tr,'shot',{size:.5,base:.95,loop:true},h):E('whiteDash','shot',{size:1.3,base:.95,loop:true},h)];
+ // Q 고유기: 목표 자리 X 베기(근접 크게, 원거리 작게) + 시전 고리
+ P.q=[ranged?E('whiteX','air',{tgt:true,y:1.5,size:3.4,...ink},h):h==='neon'?E('neonQ','axial',{at:.3,y:1.25,size:5},h):E('whiteX','air',{tgt:true,y:1.5,size:4.6,...ink},h),cast];
+ // W: 근접 돌진 베기(줄기) / 원거리 관통 광선 + 목표 착탄 고리
+ if(!ranged)P.w=[h==='seoha'?E('seohaE','axial',{at:.2,y:1,size:4.2},h):E('whiteDash','axial',{at:.2,y:1.05,size:5,...ink},h),...(tr&&h!=='seoha'?[E(tr,'axial',{at:.3,y:1.1,size:1.4,base:.9},h)]:[]),cast];
+ else P.w=[h==='gunner'?E('gunnerE','axial',{at:.3,y:1.3,size:4.8},h):E('whiteDash','axial',{at:.3,y:1.3,size:4.6,...ink},h),h==='gunner'?E('gunnerW','air',{tgt:true,y:1.5,size:4},h):E('whiteRing','air',{tgt:true,y:1.5,size:3.6,...ink},h),cast];
+ // E: 근접 회전 베기(바닥 둘레 원) / 원거리 부채꼴 연사(세 줄기 + 총구 X)
+ if(!ranged)P.e=[h==='seoha'?E('seohaW','ground',{size:6.2},h):h==='gunner'?E('gunnerW','ground',{size:6.2},h):E('whiteRing','ground',{size:6.4,...ink},h)];
+ else P.e=[E('whiteX','air',{at:.9,y:1.3,size:2.2,...ink},h),...[-24,0,24].map(d=>tr?E(tr,'axial',{at:.4,y:1.3,size:.75,yawOff:d},h):E('whiteDash','axial',{at:.4,y:1.3,size:2.6,yawOff:d},h))];
+ // R: 근접 지면 파동 = 목표 자리 여러 갈래 베기 + 바닥 폭발 고리 / 원거리 낙하 폭격 = 겨눈 자리 고리 + 폭발
+ P.r=ranged?[E(h==='seoha'?'seohaW':'whiteRing','ground',{aim:true,size:6,base:.85,...ink},h),h==='gunner'?E('gunnerR','air',{aim:true,y:1.4,size:5.2,start:5},h):E('whiteMulti','air',{aim:true,y:1.4,size:6.4,...ink},h),cast]
+  :[h==='gunner'?E('gunnerR','axial',{at:.2,y:1.1,size:6},h):E('whiteMulti','air',{tgt:true,y:1.6,size:7.6,...ink},h),E('whiteRing','ground',{tgt:true,size:7.4,...ink},h),cast];
+ P.rainHit=[h==='gunner'?E('gunnerR','air',{y:.9,size:3,start:5},h):E('whiteX','ground',{size:3.4,base:.85,...ink},h)];
+ // EGO 해방: 여러 갈래 베기 + 바닥 둘레 원(가장 큼)
+ P.ego=[E('whiteMulti','air',{tgt:true,y:1.6,size:8.6,...ink},h),E('whiteRing','ground',{size:9,base:.85,...ink},h)];
+ // 적중(보스 몸 앞): 영웅 색 작은 호, 역할 hit(첫 .1초 .6 → .25), 섬광이라 가산
+ P.hit=[h==='neon'?E('neonA','air',{size:1.9,role:'hit',base:1},h):E('whiteArc','air',{size:2.1,role:'hit',base:1,add:true},h)];
  for(const k of Object.keys(P))P[k]=fz(P[k]);return fz(P);}
 // 프레임: 한 번 재생 = 0→n-1(dur 동안), 반복 = [from,to) 를 fps 로
-function frame(def,age,loop){const n=def.n|0;if(!(n>0))return 0;const a=fin(age)&&age>0?age:0;
+function frame(def,age,loop,st){const n=def.n|0;if(!(n>0))return 0;const a=fin(age)&&age>0?age:0;
  if(loop||def.loop){const f0=fin(def.from)?def.from:0,f1=fin(def.to)?def.to:n,len=Math.max(1,f1-f0),fps=fin(def.fps)?def.fps:16;return f0+(Math.floor(a*fps)%len);}
- if(!(def.dur>0))return 0;const s0=Math.max(0,Math.min(n-1,def.start|0));/* start = 빈 첫 칸 건너뛰기(3D 에선 첫 .1초에 보여야 읽힘) */return Math.max(s0,Math.min(n-1,s0+Math.floor(a/def.dur*(n-s0))));}
+ if(!(def.dur>0))return 0;const s0=Math.max(0,Math.min(n-1,(fin(st)?st:def.start)|0));/* start = 빈 첫 칸 건너뛰기(3D 에선 첫 .1초에 보여야 읽힘) */return Math.max(s0,Math.min(n-1,s0+Math.floor(a/def.dur*(n-s0))));}
 // 칸 uv: offset(왼쪽 아래 기준, 텍스처 flipY) + repeat
 function uv(def,f){const cols=def.cols,rows=Math.ceil(def.n/cols),c=f%cols,r=Math.floor(f/cols);return {ox:c/cols,oy:1-(r+1)/rows,rx:1/cols,ry:1/rows};}
 function on(){try{return W.localStorage&&W.localStorage.getItem(KEY)==='off'?false:true;}catch(_){return true;}}

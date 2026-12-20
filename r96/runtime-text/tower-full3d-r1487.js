@@ -462,9 +462,10 @@ function releaseFx(f,all){if(!f||f.dead)return;f.dead=true;try{R.scene&&R.scene.
 // R1511: 영웅 동작(a·q·w·e·r·ego·hit·rainHit) → 표의 프레임 시트 판들. 하나라도 나오면 그 수(0 이면 부른 쪽이 옛 그림으로).
 function hfPlanNow(){const P=R.hfPure,H=R.H;if(!P||!H)return null;const k=R.heroId+'|'+H.kind;if(R.hfKey!==k){R.hfKey=k;R.hfPlan=G(()=>P.plan(R.heroId,H.kind),null);}return R.hfPlan;}
 function hfx(act,o){const P=hfPlanNow(),L=P&&P[act];if(!L)return 0;o=o||{};const H=R.H,yaw=fin(o.yaw)?o.yaw:H.yaw,fx=-Math.sin(yaw),fz2=-Math.cos(yaw);let n=0;
- for(const p of L){const key='x:'+p.sheet,e=R.tex.get(key);if(!e||!e.tex)continue;const d=e.def,sz=p.size*(o.k||1),ax=d.ax||1;let x=fin(o.x)?o.x:H.x,z=fin(o.z)?o.z:H.z;const y=fin(o.y)?o.y:p.y+(H.gy||0);
-  if(p.aim&&!fin(o.x)){const t=aimPoint();x=t.x;z=t.z;}else if(p.use==='axial'){const off=p.at+sz*ax*.36;/* 띠 왼쪽 14% 가 기준점(R292 origin 48~60/384) */x+=fx*off;z+=fz2*off;}else if(p.at){x+=fx*p.at;z+=fz2*p.at;}
-  const q={use:p.use,role:p.role,base:p.base,size:sz,ax,x,y,z,dur:d.dur,grow:p.grow||0,color:p.color,dx:fx,dz:fz2,mirror:!!o.mirror,tilt:o.tilt||0,roll:o.roll||0,loop:!!p.loop,spin:p.use==='ground'?-yaw:0};
+ for(const p of L){const key='x:'+p.sheet,e=R.tex.get(key);if(!e||!e.tex)continue;const d=e.def,sz=p.size*(o.k||1),ax=d.ax||1;let x=fin(o.x)?o.x:H.x,z=fin(o.z)?o.z:H.z;const y=fin(o.y)?o.y:p.y+(H.gy||0);const ya=yaw+(p.yawOff||0)*D2R,dx=-Math.sin(ya),dz=-Math.cos(ya);
+  if(p.tgt&&!fin(o.x)){const B=R.B;if(B&&!B.dead&&Math.hypot(B.x-H.x,B.z-H.z)<14){const k=Math.max(0,Math.hypot(B.x-H.x,B.z-H.z)-SIZE.bossR*B.scale*.6),L2=Math.hypot(B.x-H.x,B.z-H.z)||1;x=H.x+(B.x-H.x)/L2*k;z=H.z+(B.z-H.z)/L2*k;}else{x+=fx*2.6;z+=fz2*2.6;}/* 목표 자리 = 보스 몸 앞(영웅 쪽) */}else 
+  if(p.aim&&!fin(o.x)){const t=aimPoint();x=t.x;z=t.z;}else if(p.use==='axial'){const off=p.at+sz*ax*.36;/* 띠 왼쪽 14% 가 기준점(R292 origin 48~60/384) */x+=dx*off;z+=dz*off;}else if(p.at){x+=dx*p.at;z+=dz*p.at;}
+  const q={use:p.use,role:p.role,base:p.base,size:sz,ax,x,y,z,dur:d.dur,grow:p.grow||0,color:p.color,add:p.add,dx,dz,mirror:!!o.mirror,tilt:o.tilt||0,roll:o.roll||0,loop:!!p.loop,st:p.start,spin:p.use==='ground'?-yaw:0};
   /* 먹 그림자: 같은 칸을 먹색·일반 합성으로 조금 크게 밑에 — 밝은 바닥·가산 합성에서도 흰 획이 읽히게(환도 먹+흰) */if(p.ink){const g=spawnFx(key,Object.assign({},q,{color:0x15111c,add:false,base:p.base*.55,size:sz*1.05}));if(g)g.mesh.renderOrder=p.use==='ground'?1:4;}
   const f=spawnFx(key,q);if(f){n++;if(p.use!=='ground')f.mesh.renderOrder=5;}}
  if(n){stats.hfx=stats.hfx||{};stats.hfx[act]=(stats.hfx[act]||0)+1;}return n;}
@@ -475,7 +476,7 @@ function updateFx(){const cam=R.cam,T=R.T,TW=G(()=>TWR().pure,null);if(!cam||!TW
   if(f.until!=null?R.t>f.until:(!(f.def&&f.def.loop)&&f.dur>0&&age>f.dur)){releaseFx(f);continue;}
   if(f.follow){f.x=f.follow.x;f.z=f.follow.z;}
   const m=f.mesh;let s=f.size*(1+(f.grow||0)*Math.min(1,age/(f.dur||.3)));
-  if(f.def){const fr=f.def.r1511&&R.hfPure?R.hfPure.frame(f.def,age,f.loop):TW.sfxFrame(f.def,age,f.p),rows=Math.ceil(f.def.n/f.def.cols),c=fr%f.def.cols,rr=Math.floor(fr/f.def.cols);f.fr=fr;f.tex.offset.set(c/f.def.cols,1-(rr+1)/rows);}
+  if(f.def){const fr=f.def.r1511&&R.hfPure?R.hfPure.frame(f.def,age,f.loop,f.st):TW.sfxFrame(f.def,age,f.p),rows=Math.ceil(f.def.n/f.def.cols),c=fr%f.def.cols,rr=Math.floor(fr/f.def.cols);f.fr=fr;f.tex.offset.set(c/f.def.cols,1-(rr+1)/rows);}
   m.position.set(f.x,f.use==='ground'?groundAt(f.x,f.z)+.05+(f.lift||0):f.y,f.z);
   let flip=1;if(f.use==='ground'){m.quaternion.setFromEuler(new T.Euler(-Math.PI/2,0,f.spin||0));}
   else if(f.use==='axial'||f.use==='shot'&&f.def&&f.def.r1511){/* R1511 axial: 띠 가로축 = 세계 진행 방향, 면은 그 축을 돌려 카메라 쪽(원근으로 앞쪽이 줄어듦 — 3인칭 뒤 시점에서 앞으로 뻗는 것이 막대로 서지 않게) */

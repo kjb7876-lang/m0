@@ -33,6 +33,8 @@ const HEROES=['hwando','seoha','neon','michaela','lauren','hunter','slayer','gun
 {const d={n:12,cols:4,dur:.4};ok(P.frame(d,0)===0&&P.frame(d,.39)===11&&P.frame(d,5)===11&&P.frame(d,-1)===0&&P.frame(d,NaN)===0,'⑤ 한 번 재생',[P.frame(d,0),P.frame(d,.39),P.frame(d,5)]);
  const L={n:12,cols:4,loop:true,fps:20,from:4,to:8};const fr=[];for(let t=0;t<1;t+=.013)fr.push(P.frame(L,t));ok(fr.every(f=>f>=4&&f<8)&&new Set(fr).size===4,'⑤ 반복 구간',[...new Set(fr)]);
  const u=P.uv(d,5);ok(Math.abs(u.ox-.25)<1e-9&&Math.abs(u.oy-1/3)<1e-9&&Math.abs(u.rx-.25)<1e-9&&Math.abs(u.ry-1/3)<1e-9,'⑤ 칸 uv(5번 = 2열 2행)',u);
+ ok(P.frame(d,0,false,5)===5&&P.frame(d,.39,false,5)===11&&P.frame(d,0,false,NaN)===0&&P.frame(d,0,false,99)===11,'⑤ 판마다 시작 칸(st)',[P.frame(d,0,false,5),P.frame(d,0,false,99)]);
+{const g=P.plan('gunner','ranged').r.find(x=>x.sheet==='gunnerR'&&x.use==='air');ok(g&&g.start>=4,'⑤ 기억사수 R 폭발은 빈 첫 칸 건너뜀',g&&g.start);}
  let distinct=0;{const s=new Set();for(let t=0;t<.4;t+=.02)s.add(P.frame(d,t));distinct=s.size;}ok(distinct>=10,'⑤ 재생 중 칸이 실제로 바뀜',distinct);}
 // ⑥ 알파: 표 base 는 R1475 상한 .666 을 넘어도 탑 fxAlpha 가 자르지만, 표 자체도 1 이하·hit 역할은 적중에만
 {const bad=[];for(const h of HEROES)for(const kind of ['melee','ranged']){const pl=P.plan(h,kind);for(const [a,L] of Object.entries(pl))for(const x of L){if(!(x.base>0&&x.base<=1))bad.push([h,a,'base',x.base]);if((x.role==='hit')!==(a==='hit'))bad.push([h,a,'role',x.role]);}}ok(!bad.length,'⑥ 알파 기본값·역할',bad);}
