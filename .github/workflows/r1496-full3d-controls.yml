@@ -93,6 +93,12 @@ jobs:
         run: |
           set -o pipefail
           OUT="$PWD/r96/qa/r1487/evidence-r1496/" timeout 2400 node r96/qa/r1511/r1511-browser.mjs 2>&1 | tee r96/qa/r1487/evidence-r1496/r1511-result.txt
+      - name: R1511b tower full-3D standing dodge is a backstep facing the boss (moving dodge still rolls)
+        env:
+          SW_URL: http://127.0.0.1:4399/m0/
+        run: |
+          set -o pipefail
+          timeout 1200 node r96/qa/r1511/r1511b-backstep.mjs 2>&1 | tee r96/qa/r1487/evidence-r1496/r1511b-result.txt
       - name: Print screenshots into the log (artifacts are not reachable from the review session)
         if: always()
         run: |
