@@ -1137,6 +1137,8 @@ jobs:
         run: node r96/qa/r1487/r1487-cpu-check.cjs
       - name: R1501 tower full-3D easier (EASE3D boss x.5 hero x2.5 on real damage; tables, normal x1, 6%/s cap, difficulty order and enrage kept) CPU check
         run: node r96/qa/r1501/r1501-cpu-check.cjs
+      - name: R1505 tower full-3D held input release (blur, pause, pointer-lock loss, leave and re-enter clear guard, right-click guard and keyboard attack memory) CPU check
+        run: node r96/qa/r1505/r1505-cpu-check.cjs
       - name: R1431 north portal from Survival preserves scoped room transition
         run: node r96/qa/r1431/r1431-survival-portal-check.cjs
       - name: R1477 Survival progression through existing 3D north portal
