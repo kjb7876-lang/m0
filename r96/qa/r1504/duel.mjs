@@ -23,7 +23,7 @@ async function boot(){if(ctx)await ctx.close().catch(()=>{});ctx=await b.newCont
     const P=q.points;let flip=0,hpx=0;if(P&&P.length>=4){flip=(P[1][0]<P[0][0])?1:0;hpx=Math.round(Math.abs(P[3][1]-P[0][1]));}let off=false;if(P&&P.length>=4){const xs=P.map(a=>a[0]),ys=P.map(a=>a[1]);off=Math.max(...xs)<0||Math.min(...xs)>W||Math.max(...ys)<0||Math.min(...ys)>H;}if(off&&(kind==='enemy'||kind==='hero')){__K.off=(__K.off||0)+1;continue;}
     let lab=ow.id||'?';const e=kind==="enemy"?byId.get(String(ow.id).replace(/^enemy:/,"")):null;
     if(e){lab=e.name+'|'+(e.nativeId||'');const o=__K.en[lab]||(__K.en[lab]={boss:!!e.boss,mid:!!e.midboss,wants:false,n:0,newN:0,src:{},atkFace:[0,0],h:[1e9,0]});
-     o.n++;if(e.__r1438t0==null)e.__r1438t0=time;const age=time-e.__r1438t0;if(!NEWD.test(s)){o.old=o.old||{};const b=age<.5?'<0.5':age<2?'<2':'>=2';const kk=b+' d'+Math.round(Math.hypot(e.x-player.x,e.y-player.y))+' '+(e.hitTimer>0?'hit':e.attack?'atk':e.hp<=0?'dead':Math.hypot(e.vx||0,e.vy||0)>.05?'mv':'st')+' '+s;o.old[kk]=(o.old[kk]||0)+1;}try{o.wants=o.wants||!!window.__STORYWORLD_MOB_DIR_ART_R1377__.wants(e);}catch(_){}if(NEWD.test(s))o.newN++;o.src[s]=(o.src[s]||0)+1;
+     o.n++;if(e.__r1438t0==null)e.__r1438t0=time;const age=time-e.__r1438t0;if(!NEWD.test(s)){o.old=o.old||{};const b=age<.5?'<0.5':age<2?'<2':'>=2';const kk=b+' d'+Math.round(Math.hypot(e.x-player.x,e.y-player.y))+' ph'+e.phase+(e.r1346CastT!=null&&time-e.r1346CastT<3?' cast':'')+(e.rangedWindup>0?' rw':'')+(e.stunned>0?' stun':'')+(e.casting?' casting':'')+(e.skill?' sk:'+String(e.skill).slice(0,14):'')+' '+(e.hitTimer>0?'hit':e.attack?'atk':e.hp<=0?'dead':Math.hypot(e.vx||0,e.vy||0)>.05?'mv':'st')+' '+s;o.old[kk]=(o.old[kk]||0)+1;}try{o.wants=o.wants||!!window.__STORYWORLD_MOB_DIR_ART_R1377__.wants(e);}catch(_){}if(NEWD.test(s))o.newN++;o.src[s]=(o.src[s]||0)+1;
      if(hpx){o.h[0]=Math.min(o.h[0],hpx);o.h[1]=Math.max(o.h[1],hpx);}
      if(e.hp>0&&(e.attack||e.rangedWindup>0)){/* 공격 중: 그려진 좌우와 영웅 쪽 — 같은 몸 칸끼리 비교는 보고 단계에서 */const toR=player.x>e.x?1:0;o.atkFace[(flip^toR)]++;}}
     else if(kind==="enemy"){lab="gone:"+String(ow.id).slice(0,40);if(!__K.ownS)__K.ownS=JSON.stringify(ow).slice(0,400)+" ids:"+(room.enemies||[]).slice(0,3).map(e=>e.id).join(",");}
@@ -47,12 +47,12 @@ for(let ix=IDX[0];ix<=IDX[1];ix++){const t0=Date.now();
   await calm();await waitGame(.5);
   const nm=await A(()=>{const s=window.__STORYWORLD_SURVIVAL_WINGS_R1430__.state();return s.portal;});
   await A(async()=>{const S=()=>window.__STORYWORLD_SURVIVAL_WINGS_R1430__.state();const t0=time,w0=Date.now();while(Date.now()-w0<20000&&!S().busy&&room.survivalR600.duelR1430!==true){const s=S();player.x=s.portal.x;player.y=s.portal.y;await new Promise(r=>setTimeout(r,60));}});
-  await p.waitForFunction(()=>room?.survivalR600?.duelR1430===true&&!loading,null,{timeout:120000});await calm();
+  globalThis.__lb0=await A(()=>window.__STORYWORLD_MOB_DIR_ART_R1377__.inspect().stats.loadBlank||0);await p.waitForFunction(()=>room?.survivalR600?.duelR1430===true&&!loading,null,{timeout:120000});await calm();
   await A(()=>{Object.assign(__K,{rows:{},en:{},dead:{},err:null,frames:0,off:0,on:true});});
   for(let k=0;k<4;k++){await calm();await waitGame(1.6);}
   await p.screenshot({path:(process.env.SHOTS||'.')+'/duel-'+ix+'.png'});
   const r=await A(()=>{__K.on=false;return {off:__K.off,room:room?.id,frames:__K.frames,rows:__K.rows,en:__K.en,err:__K.err,props:(room.props||[]).length};});
-  fs.appendFileSync(OUT,JSON.stringify({ix,ok,portal:nm,...r,ms:Date.now()-t0,errs:(p.__errs||[]).splice(0)})+'\n');console.error(ix,nm&&nm.name,r.room,'en',Object.keys(r.en).length,r.frames,Date.now()-t0);
+  const lb=await A(l0=>{const t=window.__STORYWORLD_MOB_DIR_ART_R1377__.inspect().stats;return {loadBlank:(t.loadBlank||0)-l0,warmedDuel:t.warmedDuel||0};},globalThis.__lb0||0);fs.appendFileSync(OUT,JSON.stringify({ix,ok,portal:nm,lb,...r,ms:Date.now()-t0,errs:(p.__errs||[]).splice(0)})+'\n');console.error(ix,nm&&nm.name,r.room,'en',Object.keys(r.en).length,r.frames,Date.now()-t0);
  }catch(e){console.error(ix,'FAIL',String(e).slice(0,300));await boot().catch(x=>console.error('reboot fail',x));}
 }
 await b.close();
