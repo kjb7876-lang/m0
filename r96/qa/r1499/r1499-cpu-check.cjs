@@ -43,7 +43,7 @@ vm.runInContext(`function G(f,d){try{return f()??d;}catch(_){return d;}}function
  const sim=w.X.back&&w.X.back.sim;ok(sim&&sim.mobs===2,'수 2(R1485 그대로)');
  ok(Array.isArray(sim.pos)&&sim.pos.length===2&&sim.pos[0].x===64.6&&sim.pos[0].y===61.3&&sim.pos[1].x===21.7,'살아 있는 물결 몹 자리 2개만');
  // ⑧ 돌아올 때 그 자리를 쓴다(entered 의 되살리기 줄)
- ok(/returnMobs\(bk\.sim\.mobs,b\.cap\(\)\)[^\n]*backSpots\(bk\.sim\.pos,/.test(T),'되살리기가 backSpots(bk.sim.pos) 를 쓴다');
+ ok(/returnMobs\(bk\.sim\.mobs,[^\n]*backSpots\(bk\.sim\.pos,/.test(T),'되살리기가 backSpots(bk.sim.pos) 를 쓴다');/* R1508e: 상한 인자(b.cap() → R1507 waveCap)는 이 검사의 뜻(자리 되살리기)과 무관해 글자 고정에서 뺌 */
  ok(!/for\(let k=0;k<n;k\+\+\)\{const a=Math\.random\(\)\*Math\.PI\*2,d=7\+Math\.random\(\)\*4;waveMob/.test(T),'예전 둘레 뿌리기 직접 줄 없음');
  console.log('R1499 CPU check OK',n,'assertions');
 })().catch(e=>{console.error(e);process.exit(1);});
