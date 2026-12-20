@@ -23,7 +23,7 @@ let look={t:-1,hero:null};const done=new WeakSet();
 function r1302(){const R=window.__STORYWORLD_HWANDO3D_R1302__;if(!R||!R.on())return null;const now=performance.now();if(now-look.t>250){look.t=now;try{const i=R.inspect();look.hero=i.ready?i.hero:null;}catch(_){look.hero=null;}}return look.hero;}
 // R1363: R1302 heroCommands 의 이름 고르기(named)와 같은 후보 — exact·marked 가 있으면 R1302 가 그것만 고르므로 손대지 않는다.
 function steady(commands,hero){
- if(!hero||!Array.isArray(commands))return 0;const all=[];for(const c of commands)if(c?.kind==='image'&&c.owner?.kind==='hero'&&!c.owner.r350&&!c.owner.r945Clone)all.push(c);if(all.length<2)return 0;
+ if(!hero||!Array.isArray(commands))return 0;const all=[];for(const c of commands)if(c?.kind==='image'&&c.owner?.kind==='hero'&&!c.owner.r350&&!c.owner.r945Clone&&!c.owner.r720Ally)all.push(c);if(all.length<2)return 0;
  if(all.some(c=>c.owner.bodyPath&&assetKey(c.sourcePath)===assetKey(c.owner.bodyPath)))return 0;
  if(all.some(c=>(c.spatialRole==='body'||c.r350Lifted)&&(c.mutable||String(c.sourcePath||'').includes(hero))))return 0;
  const named=all.filter(c=>c.mutable||String(c.sourcePath||'').includes(hero));if(named.length<2)return 0;
@@ -32,7 +32,7 @@ function steady(commands,hero){
 // commands 를 제자리에서 고친다(R1302 와 같은 방식). 뺀 수를 돌려준다.
 function filter(commands,hero){
  if(!hero||!Array.isArray(commands))return 0;
- const heroImgs=[];for(const c of commands)if(c?.kind==='image'&&c.owner?.kind==='hero'&&!c.owner.r350&&!c.owner.r945Clone)heroImgs.push(c);
+ const heroImgs=[];for(const c of commands)if(c?.kind==='image'&&c.owner?.kind==='hero'&&!c.owner.r350&&!c.owner.r945Clone&&!c.owner.r720Ally)heroImgs.push(c);
  if(!heroImgs.length)return 0;
  // R1302 heroCommands 고르기 순서를 따른다: bodyPath 와 같은 행(exact)·몸 표지(marked)가 있으면 R1302 가 그것만 몸으로 골라
  //  알파가 맞고 이펙트도 2D 로 남는다 → 아무것도 안 뺀다. 이름(named) 고르기로 갈 때만 이펙트가 몸 후보로 섞인다.
