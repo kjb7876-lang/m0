@@ -48,8 +48,8 @@ function portalSpot(A,side){return sidePos(A,SIDES.includes(side)?side:'E',ringR
 // 물결 크기: 물결 번호로 늘다가 상한(PC 60·저사양 36), 난이도 몹 수 배율을 곱한다.
 /* R1507(사용자 12-20 "단계당 적 666마리"): 한 지역(물결 7개) 합이 언제나 666 — 예전 (8+1.5k)·상한 60 은 첫 지역 약 100마리였다. 동시에 화면에 있는 수는 step 의 cap 이 그대로 막는다(렉 그대로). 난이도·저사양은 동시 수·몹 세기로만 다르다 */
 const WAVE_666=Object.freeze([65,75,85,95,105,115,126]);
-/* R1507: 물결 몹 동시 수 상한 — R600 cap(PC 16→48·저사양 10→30, 시간·난이도 따라 늚)을 PC 1.5배(30~60, 72 는 헤드리스 렉 2배라 60 으로 멈춤)·저사양 +6(20~36)으로. 예전 cap-12(PC 10~36)에서 올림, 렉은 qa/r1507 브라우저 검사로 잼 */
-const waveCap=(cap,low)=>{const c=Math.max(1,fin(cap,16));return low?Math.round(clamp(c+6,20,36)):Math.round(clamp(c*1.5,30,60));};
+/* R1507: 물결 몹 동시 수 상한 — R600 cap(PC 16→48·저사양 10→30, 시간·난이도 따라 늚)을 PC 1.5배(30~60, 72 는 헤드리스 렉 2배라 60 으로 멈춤)·저사양 +6(20~28, 36 은 헤드리스 저사양 tick 이 옛 빌드의 4배라 낮춤)으로. 예전 cap-12(PC 10~36)에서 올림, 렉은 qa/r1507 브라우저 검사로 잼 */
+const waveCap=(cap,low)=>{const c=Math.max(1,fin(cap,16));return low?Math.round(clamp(c+6,20,28)):Math.round(clamp(c*1.5,30,60));};
 function waveSize(n,diffCap,low){const k=Math.max(1,Math.floor(fin(n,1)));return WAVE_666[(k-1)%C.WAVES_PER_REGION];}
 const waveKind=n=>{const k=Math.floor(fin(n,0));return k>0&&k%C.WAVES_PER_REGION===0?'mid':'normal';};
 const waveNew=size=>({n:1,phase:'spawn',left:Math.max(0,Math.floor(fin(size,0))),rest:0,done:0,fight:0});

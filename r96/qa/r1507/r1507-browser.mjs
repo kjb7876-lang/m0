@@ -1,11 +1,11 @@
 // R1507 무한생존 지역마다 666마리·뱀서류처럼 쏟아짐·둥지지기 중간보스 배회 — 헤드리스 브라우저 검사
 // (소프트웨어 렌더링: 그래픽·GPU·실기기 손맛은 미검증). SW_URL(기본 http://127.0.0.1:4410/m0/) · ONLY=A,B,P · OLD=1(옛 빌드 렉 비교용, P 만)
 import {createRequire} from 'node:module';const req=createRequire(import.meta.url);const {chromium}=req('playwright');
-const E=process.env,URL=E.SW_URL||'http://127.0.0.1:4410/m0/',ONLY=(E.ONLY||'A,B,P').split(',');let fails=0,n=0;const check=(c,m)=>{n++;console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++;};
+const E=process.env,URL=E.SW_URL||'http://127.0.0.1:4410/m0/',ONLY=(E.ONLY||'A,B,P').split(','),LOW=!!E.LOW;let fails=0,n=0;const check=(c,m)=>{n++;console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++;};
 const b=await chromium.launch();
-async function open(diff,vw=640,vh=360){const ctx=await b.newContext({viewport:{width:vw,height:vh}});await ctx.addInitScript(()=>{localStorage.setItem('storyworld.r183.scene3d',JSON.stringify({on:false}));});
+async function open(diff,vw=640,vh=360){const ctx=await b.newContext({viewport:{width:vw,height:vh}});await ctx.addInitScript(low=>{localStorage.setItem('storyworld.r183.scene3d',JSON.stringify({on:false}));if(low)localStorage.setItem('storyworld.r1043.perf7',JSON.stringify({step:1,held:true}));},LOW);
  const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(String(e.stack||e).slice(0,300)));
- await p.goto(URL,{timeout:180000});await p.locator('#campaignNew54').waitFor({timeout:180000});
+ await p.goto(URL,{timeout:180000});await p.locator('#campaignNew54').waitFor({timeout:180000});if(LOW)await p.evaluate(()=>{settings.lowFx=true;});
  await p.locator('#survivalStartR600').click();await p.locator('[data-r600diff="'+diff+'"]').click();await p.locator('[data-r600hero="hwando"]').click();await p.locator('#r600Go').click();
  await p.waitForFunction(()=>{const Z=window.__STORYWORLD_SURVIVAL_R600__,W=window.__STORYWORLD_SURVIVAL_WINGS_R1430__;return Z.here()&&!loading&&Z.state().ready&&!(W.state().busy);},null,{timeout:240000,polling:200});
  await p.evaluate(()=>{window.__q7={Z:window.__STORYWORLD_SURVIVAL_R600__,W:window.__STORYWORLD_SURVIVAL_WINGS_R1430__,live:e=>e&&e.hp>0&&!e.deadRecorded&&e.spawnState!=='dead',
@@ -52,6 +52,16 @@ if(ONLY.includes('P')){const o=await open('normal');
   const alive=()=>room.enemies.filter(live).length;const a0=alive();const ts=[];await new Promise(res=>{let last=performance.now(),c=0;const f=()=>{const t=performance.now();ts.push(t-last);last=t;q.step();if(++c<150)requestAnimationFrame(f);else res();};requestAnimationFrame(f);});
   ts.shift();ts.sort((a,b)=>a-b);const tk=[];for(let i=0;i<120;i++){q.step();const t=performance.now();tick(1/30);tk.push(performance.now()-t);}tk.sort((a,b)=>a-b);
   return {alive:a0,wave:room.enemies.filter(e=>e.r1430Wave&&live(e)).length,frameAvg:ts.reduce((a,b)=>a+b,0)/ts.length,frameP95:ts[Math.floor(ts.length*.95)],tickAvg:tk.reduce((a,b)=>a+b,0)/tk.length,tickP95:tk[Math.floor(tk.length*.95)],gameT:time};});
- console.log('PERF '+(E.OLD?'옛 빌드':'새 빌드')+' '+JSON.stringify(r));
+ r.low=await o.p.evaluate(()=>window.__q7.Z.wings.low());console.log('PERF '+(E.OLD?'옛 빌드':'새 빌드')+(LOW?' 저사양':'')+' '+JSON.stringify(r));
  if(!E.OLD)check(o.errs.length===0,'P 오류 0 '+o.errs.join('|'));await o.ctx.close();}
+
+// S. 심사용 화면: 물결이 가장 꽉 찬 순간(상한까지 채움)·둥지지기 곁 — 1280×720·640×360
+if(ONLY.includes('S')&&E.SHOT){for(const [vw,vh] of [[1280,720],[640,360]]){const o=await open('normal',vw,vh);
+ const r=await o.p.evaluate(async()=>{const q=window.__q7,W=q.W,live=e=>q.live(e),c=room.survivalR600.centre;const T0=performance.now();let k=0,best=0;
+  while(performance.now()-T0<240000&&time<400){q.step();player.x=c.x;player.y=c.y+1.2;tick(1/30);const cap=W.pure.waveCap(q.Z.wings.cap(),q.Z.wings.low()),a=room.enemies.filter(e=>e.r1430Wave&&live(e)).length;best=Math.max(best,a);if(a>=cap&&cap>=Math.round(W.pure.waveCap(99,q.Z.wings.low())))break;if(++k%10===0)await new Promise(r=>setTimeout(r,0));}
+  return {wave:room.enemies.filter(e=>e.r1430Wave&&live(e)).length,all:room.enemies.filter(live).length,cap:W.pure.waveCap(q.Z.wings.cap(),q.Z.wings.low()),t:time};});
+ await o.p.waitForTimeout(800);await o.p.screenshot({path:E.SHOT+'/r1507-full-wave-'+vw+'.png'});console.log('SHOT 꽉 찬 물결 '+vw+'×'+vh+' '+JSON.stringify(r));
+ const g=await o.p.evaluate(async()=>{const q=window.__q7,W=q.W,s=W.state(),n=s.nests[2]||s.nests[0];for(let i=0;i<20;i++){q.step();player.x=n.x+(room.survivalR600.centre.x>n.x?2.6:-2.6);player.y=n.y+.6;tick(1/30);}
+  const e=room.enemies.find(x=>x.r1430Nest===n.side&&q.live(x));return e?{name:e.name,mid:e.midboss,hp:e.maxHp,d:+Math.hypot(e.x-n.x,e.y-n.y).toFixed(2)}:null;});
+ await o.p.waitForTimeout(800);await o.p.screenshot({path:E.SHOT+'/r1507-nest-guard-'+vw+'.png'});console.log('SHOT 둥지지기 '+vw+'×'+vh+' '+JSON.stringify(g));await o.ctx.close();}}
 await b.close();console.log((fails?'FAIL ':'OK ')+'R1507 브라우저 '+(n-fails)+'/'+n);process.exit(fails?1:0);

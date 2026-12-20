@@ -28,14 +28,14 @@ ok('첫 물결부터 60마리 넘게, 지역 안에서 갈수록 늘고 지역�
 for(const k of [NaN,undefined,null,0,-5,-Infinity,Infinity,'x',1.7]){const s=P.waveSize(k,1,false);assert.ok(Number.isInteger(s)&&s>=1&&s<=666,'깨진 입력 '+k+' → '+s);}
 assert.equal(P.waveSize(1.7,1,false),P.waveSize(1,1,false));assert.equal(P.waveSize(8,1,false),P.waveSize(1,1,false),'8번째 물결 = 다음 지역 첫 물결');
 ok('깨진 물결 번호(NaN·0·음수·무한·소수)에도 유한한 정수');
-// 4. 뱀서류처럼 쏟아지게(사용자 12-20 "666마리 나올때 기존처럼 쏟아지도록 뱀서류마냥"): 동시 수 상한을 올리고(PC 30~60·저사양 20~36) 한 번에 6(저사양 4)마리
+// 4. 뱀서류처럼 쏟아지게(사용자 12-20 "666마리 나올때 기존처럼 쏟아지도록 뱀서류마냥"): 동시 수 상한을 올리고(PC 30~60·저사양 20~28) 한 번에 6(저사양 4)마리
 const src=rd('survival-wings-r1430.js');
 assert.ok(src.includes('const cap=waveCap(b.cap(),b.low()),n=Math.min(b.low()?4:6,x.w.left,cap-alive);'),'본진 물결 동시 수 상한 waveCap·한 번에 6/4마리');
-for(let c=0;c<=60;c++){const pc=P.waveCap(c,false),lo=P.waveCap(c,true);assert.ok(Number.isInteger(pc)&&pc>=30&&pc<=60&&Number.isInteger(lo)&&lo>=20&&lo<=36,'범위 '+[c,pc,lo]);if(c)assert.ok(pc>=P.waveCap(c-1,false)&&lo>=P.waveCap(c-1,true));}
-assert.equal(P.waveCap(48,false),60);assert.equal(P.waveCap(16,false),30);assert.equal(P.waveCap(30,true),36);assert.ok(P.waveCap(16,false)>Math.max(10,16-12),'첫 순간 동시 수가 예전(10)보다 많음');
+for(let c=0;c<=60;c++){const pc=P.waveCap(c,false),lo=P.waveCap(c,true);assert.ok(Number.isInteger(pc)&&pc>=30&&pc<=60&&Number.isInteger(lo)&&lo>=20&&lo<=28,'범위 '+[c,pc,lo]);if(c)assert.ok(pc>=P.waveCap(c-1,false)&&lo>=P.waveCap(c-1,true));}
+assert.equal(P.waveCap(48,false),60);assert.equal(P.waveCap(16,false),30);assert.equal(P.waveCap(30,true),28);assert.ok(P.waveCap(16,false)>Math.max(10,16-12),'첫 순간 동시 수가 예전(10)보다 많음');
 for(const v of [NaN,undefined,-5,Infinity])assert.ok(Number.isFinite(P.waveCap(v,false))&&Number.isFinite(P.waveCap(v,true)),'깨진 값 '+v);
 assert.equal(R.cap(0,0,false,'normal'),16);assert.equal(R.cap(1e6,99,false,'normal'),48);assert.equal(R.cap(1e6,99,true,'nightmare'),30);
-ok('동시 수 상한 PC 30~60·저사양 20~36(예전 10~36·10~20), 한 번에 6·4마리');
+ok('동시 수 상한 PC 30~60·저사양 20~28(예전 10~36·10~20), 한 번에 6·4마리');
 // 4b. 지역 안 물결은 쉬지 않고 이어짐, 지역 끝(7번째)만 남은 적 정리 → 숨 고르기
 {let r=P.waveStep({n:1,phase:'spawn',left:0,rest:0,done:0,fight:0},.1,30);assert.equal(r.ev,'done');assert.equal(r.region,false);assert.equal(r.w.done,1);assert.equal(r.w.rest,0,'숨 고르기 0');
  r=P.waveStep(r.w,1/60,30);assert.equal(r.ev,'start');assert.equal(r.w.n,2);assert.equal(r.w.phase,'spawn','몹이 살아 있어도 바로 다음 물결');
