@@ -16,7 +16,7 @@
 (()=>{'use strict';
 if(window.__STORYWORLD_SURVIVAL_WINGS_R1430__)return;
 const REV='R1430-wings-2',KEY='storyworld.r1430.wings';
-const C=Object.freeze({WAVES_PER_REGION:7,PORTAL_EVERY:7,PORTAL_OPEN:2,NEST_DOWN:3,REST:20,FIGHT_MAX:90,HUNT_RESPAWN:90,NEST_R:22,NEST_SHIFT:6,HUNT_R:15,PORTAL_R:30,ENTER_R:1.5,BLOCK_MAX:.95,HOLD:8,SIM_RATE:2,DUEL_W:26,DUEL_H:20,RETURN_WARN:.4,LOSE_HP:.4,WIN_WAIT:2.2,NEST_REWARD:12,NEST_DPS_CAP:.12,HUNT_REWARD:8,BOSS_REWARD:40});
+const C=Object.freeze({WAVES_PER_REGION:7,REGION_MOBS:666,NEST_WANDER:3.5,PORTAL_EVERY:7,PORTAL_OPEN:2,NEST_DOWN:3,REST:20,FIGHT_MAX:90,HUNT_RESPAWN:90,NEST_R:22,NEST_SHIFT:6,HUNT_R:15,PORTAL_R:30,ENTER_R:1.5,BLOCK_MAX:.95,HOLD:8,SIM_RATE:2,DUEL_W:26,DUEL_H:20,RETURN_WARN:.4,LOSE_HP:.4,WIN_WAIT:2.2,NEST_REWARD:12,NEST_DPS_CAP:.12,HUNT_REWARD:8,BOSS_REWARD:40});
 const NEST_IMG='assets/r1177/rift-blood.webp',PORTAL_IMG='assets/r1430/portal-gold.webp',SHEET=Object.freeze({w:256,h:256,n:7,py:215,fps:10});
 const SIDES=Object.freeze(['E','S','W','N']),SIDE_NAME=Object.freeze({E:'동쪽',S:'남쪽',W:'서쪽',N:'북쪽'});
 // 동 · 이야기의 문 — 스토리 지역 명단에서 boss 인 29명(서사 순서, 2026-12-07 main cb9cd99f 실행 중 명단에서 뽑음. 이름은 안내용이고 실제 보스는 그 지역 명단을 그대로 부른다).
@@ -46,14 +46,18 @@ function nestSpots(A){const r=ringR(A,C.NEST_R);return SIDES.map(s=>sidePos(A,s,
 function huntSpots(A){const d=ringR(A,C.HUNT_R)/Math.SQRT2+.01;return [[1,1],[-1,1],[-1,-1],[1,-1]].map(([sx,sy])=>({x:A.cx+sx*d,y:A.cy+sy*d}));}
 function portalSpot(A,side){return sidePos(A,SIDES.includes(side)?side:'E',ringR(A,C.PORTAL_R),0);}
 // 물결 크기: 물결 번호로 늘다가 상한(PC 60·저사양 36), 난이도 몹 수 배율을 곱한다.
-function waveSize(n,diffCap,low){const k=Math.max(1,Math.floor(fin(n,1))),top=low?36:60;return Math.round(clamp((8+1.5*k)*clamp(fin(diffCap,1),.5,2),6,top));}
+/* R1507(사용자 12-20 "단계당 적 666마리"): 한 지역(물결 7개) 합이 언제나 666 — 예전 (8+1.5k)·상한 60 은 첫 지역 약 100마리였다. 동시에 화면에 있는 수는 step 의 cap 이 그대로 막는다(렉 그대로). 난이도·저사양은 동시 수·몹 세기로만 다르다 */
+const WAVE_666=Object.freeze([65,75,85,95,105,115,126]);
+/* R1507: 물결 몹 동시 수 상한 — R600 cap(PC 16→48·저사양 10→30, 시간·난이도 따라 늚)을 PC 1.5배(30~60, 72 는 헤드리스 렉 2배라 60 으로 멈춤)·저사양 +6(20~28, 36 은 헤드리스 저사양 tick 이 옛 빌드의 4배라 낮춤)으로. 예전 cap-12(PC 10~36)에서 올림, 렉은 qa/r1507 브라우저 검사로 잼 */
+const waveCap=(cap,low)=>{const c=Math.max(1,fin(cap,16));return low?Math.round(clamp(c+6,20,28)):Math.round(clamp(c*1.5,30,60));};
+function waveSize(n,diffCap,low){const k=Math.max(1,Math.floor(fin(n,1)));return WAVE_666[(k-1)%C.WAVES_PER_REGION];}
 const waveKind=n=>{const k=Math.floor(fin(n,0));return k>0&&k%C.WAVES_PER_REGION===0?'mid':'normal';};
 const waveNew=size=>({n:1,phase:'spawn',left:Math.max(0,Math.floor(fin(size,0))),rest:0,done:0,fight:0});
 function waveClean(w){const n=Math.max(1,Math.floor(fin(w&&w.n,1))),phase=w&&(w.phase==='spawn'||w.phase==='fight'||w.phase==='rest')?w.phase:'spawn';
  return {n,phase,left:Math.max(0,fin(w&&w.left,0)),rest:Math.max(0,fin(w&&w.rest,C.REST)),done:clamp(Math.floor(fin(w&&w.done,n-1)),0,n),fight:Math.max(0,fin(w&&w.fight,0))};}
 // 물결 한 걸음. ev: 'start'(다음 물결 시작 — 부르는 쪽이 left 를 채운다) · 'done'(물결 끝) · null. region: 이 물결로 7물결이 차서 바탕 지역을 넘길 차례.
 function waveStep(w0,dt0,alive0){const w=waveClean(w0),dt=clamp(fin(dt0,0),0,60),alive=Math.max(0,fin(alive0,0));let ev=null,region=false;
- if(w.phase==='spawn'){if(w.left<=0){w.phase='fight';w.fight=0;}}
+ if(w.phase==='spawn'){if(w.left<=0){if(w.n%C.WAVES_PER_REGION===0){w.phase='fight';w.fight=0;}else{w.done=w.n;w.phase='rest';w.rest=0;ev='done';}}}/* R1507(사용자 12-20 "뱀서류마냥 쏟아지도록"): 지역 안 물결은 다 나오면 쉬지 않고 바로 다음 물결 — 남은 적 정리·숨 고르기는 지역 끝(7번째) 물결 뒤에만 */
  else if(w.phase==='fight'){w.fight+=dt;if(alive<=0||w.fight>=C.FIGHT_MAX){w.done=w.n;w.phase='rest';w.rest=C.REST;w.fight=0;ev='done';region=w.done%C.WAVES_PER_REGION===0;}}
  else{w.rest-=dt;if(w.rest<=0){w.rest=0;w.n++;w.phase='spawn';w.left=0;ev='start';}}
  return {w,ev,region};}
@@ -199,9 +203,11 @@ function entered(kind,r){const x=ensureRun();if(!x||!r)return;const b=B(),S=x.S,
 // 물결 몹 하나(그 지역 일반 몹, 13번째마다 정예). 모두 코어로 행진한다.
 function waveMob(at,elite){const x=X,b=B(),R=rosterNow();if(!R||!R.normal.length)return null;const src=R.normal[(x.S.serial||0)%R.normal.length],e=b.spawn(src,at);if(!e)return null;
  b.swarm(e,!!elite);e.r600Core=true;e.r1430Wave=true;if(e.damage>0)x.mobDmg=e.damage;return e;}
-function nestGuard(n){const x=X,b=B(),R=rosterNow(),A=arena();if(!R||!R.normal.length||!A)return null;const i=SIDES.indexOf(n.side),src=R.normal[i%R.normal.length],e=b.spawn(src,near(n,1.2,A));if(!e)return null;
- b.swarm(e,true);e.r600Core=false;e.r1430Nest=n.side;e.maxHp=e.hp=nestHp(e.maxHp,x.w.done);/* 정예 체력의 4배에서 시작해 물결마다 +0.5배(상한 24배) */b.guard(e,C.NEST_DPS_CAP);/* 영웅 화력이 아무리 높아도 한순간에 터지지 않는다(초당 최대 체력 12% → 7초 남짓) */e.speed=0;/* 둥지는 자리를 지킨다(끌려 나와 코어 옆에서 죽지 않게) */e.homeX=e.x;e.homeY=e.y;e.name='출현 둥지 · '+String(e.name||'').replace(/ · 짙은 형상$/,'');
+function nestGuard(n){const x=X,b=B(),R=rosterNow(),A=arena();if(!R||!R.normal.length||!A)return null;const i=SIDES.indexOf(n.side),src=R.normal[i%R.normal.length],e=b.spawn(src,near(n,1.2,A),{major:true,mid:true});if(!e)return null;/* R1507(사용자 12-20 "중간보스급으로 키워"): 중간보스로 낳는다(e.midboss → R1435 1.3배 그림) */
+ b.swarm(e,true);e.r600Core=false;e.r1430Nest=n.side;{const P=RP(),S=x.S,M=G(()=>P.bossStats(S.i,S.loop,S.diff,b.baseAtk(),false,e.damage,b.baseAtk()),null);e.maxHp=e.hp=Math.max(nestHp(G(()=>P.mobHp(S.i,S.loop,S.diff,b.baseAtk(),true),e.maxHp),x.w.done),M&&M.hp>0?M.hp:1);if(M&&M.dmg>0)e.damage=M.dmg;e.midboss=true;e.boss=false;}/* 정예 체력의 4배에서 시작해 물결마다 +0.5배(상한 24배) */b.guard(e,C.NEST_DPS_CAP);/* 영웅 화력이 아무리 높아도 한순간에 터지지 않는다(초당 최대 체력 12% → 7초 남짓) */e.speed=(e.speed>0?e.speed:1)*.6;e.homeX=e.x;e.homeY=e.y;e.r1507NestX=n.x;e.r1507NestY=n.y;e.r1507WanderAt=0;/* R1507(사용자 12-20 "주변을 배회하도록"): 둥지 둘레 NEST_WANDER 칸 안을 천천히 돈다 — 밖으로 끌려 나오면 경계로 되돌린다(코어 옆에서 죽지 않게) */e.name='출현 둥지 · '+String(e.name||'').replace(/ · 짙은 형상$/,'');
  if(e.combatProfile)e.combatProfile={...e.combatProfile,aggro:9};stats.nestsUp++;return e;}
+function nestWander(e,t){const cx=fin(e.r1507NestX,e.homeX),cy=fin(e.r1507NestY,e.homeY),R=C.NEST_WANDER;if(!(t<e.r1507WanderAt&&t>e.r1507WanderAt-9)){e.r1507WanderAt=t+2.5+Math.random()*2.5;const a=Math.random()*Math.PI*2,d=R*(.35+.6*Math.random());e.homeX=cx+Math.cos(a)*d;e.homeY=cy+Math.sin(a)*d;}
+ const d=Math.hypot(e.x-cx,e.y-cy);if(d>R){e.x=cx+(e.x-cx)*R/d;e.y=cy+(e.y-cy)*R/d;}}
 function huntMob(h,k){const b=B(),R=rosterNow(),A=arena();if(!R||!R.normal.length||!A)return null;const src=R.normal[(k+1)%R.normal.length],e=b.spawn(src,near(h,1.6,A));if(!e)return null;
  b.swarm(e,false);e.r600Core=false;e.r1430Hunt=true;e.maxHp=e.hp=Math.max(1,Math.round(e.maxHp*2));e.speed=(e.speed||1)*.75;e.homeX=h.x;e.homeY=h.y;if(e.combatProfile)e.combatProfile={...e.combatProfile,aggro:6.5};stats.hunts++;return e;}
 // 둥지·사냥터 돌보기(0.5초마다).
@@ -222,7 +228,7 @@ const keepKey=D=>D.side&&D.side!=='E'?D.side+D.idx:D.idx;/* 동은 예전처럼 
 const waveAlive=()=>{let n=0;for(const e of room.enemies)if(e.r1430Wave&&e.hp>0&&!e.deadRecorded&&e.spawnState!=='dead')n++;return n;};
 const waveSpots=()=>{const out=[];for(const e of room.enemies)if(e.r1430Wave&&e.hp>0&&!e.deadRecorded&&e.spawnState!=='dead'&&Number.isFinite(e.x)&&Number.isFinite(e.y))out.push({x:e.x,y:e.y});return out;};/* R1499: 탑에 들어갈 때 물결 몹 자리 */
 function simParams(){const b=B(),S=X.S,atk=b.baseAtk(),cs=b.coreStats(),P=RP(),lowFx=b.low(),dc=diffCap(S);
- return {dps:atk*fin(G(()=>HD().dpsMul(),0),0)+atk*1.1*cs.dmg*cs.shots/Math.max(.2,cs.rate),mobHp:P.mobHp(S.i,S.loop,S.diff,atk,false),mobDmg:X.mobDmg,coreMax:cs.max,regen:cs.regen,heal:cs.heal,cap:Math.max(10,b.cap()),size:k=>waveSize(k,dc,lowFx)};}
+ return {dps:atk*fin(G(()=>HD().dpsMul(),0),0)+atk*1.1*cs.dmg*cs.shots/Math.max(.2,cs.rate),mobHp:P.mobHp(S.i,S.loop,S.diff,atk,false),mobDmg:X.mobDmg,coreMax:cs.max,regen:cs.regen,heal:cs.heal,cap:waveCap(b.cap(),lowFx),size:k=>waveSize(k,dc,lowFx)};}
 
 // 한 프레임(R600 step 이 부른다). 참 = 이 프레임은 여기서 돌렸다.
 function step(dt){const x=ensureRun();if(!x)return false;const b=B(),S=x.S,t=now();if(x.busy||x.suspended)return true;
@@ -231,12 +237,12 @@ function step(dt){const x=ensureRun();if(!x)return false;const b=B(),S=x.S,t=now
  b.tokens();b.coreTick(dt);if(S.over)return true;
  if(Number.isFinite(x.regionAt)){b.gemTick(dt,true);if(t>=x.regionAt&&!b.gemCount()&&!b.busy()&&!G(()=>modal,false)){x.regionAt=NaN;x.busy=true;stats.regions++;Promise.resolve(b.next()).catch(fail).finally(()=>{x.busy=false;});}ui(t);return true;}
  b.gemTick(dt,false);
- for(const n of x.nests){const e=n.e;if(e&&(e.x!==e.homeX||e.y!==e.homeY)){e.x=e.homeX;e.y=e.homeY;}}/* 둥지는 밀려나지 않는다 */
+ for(const n of x.nests){const e=n.e;if(e&&b.living(e))nestWander(e,t);}/* R1507: 둥지 둘레 배회(예전: 자리에 못 박음) */
  if(t>=x.upkeepAt||t<x.upkeepAt-1){x.upkeepAt=t+.5;upkeep(t);}
  const alive=waveAlive(),A=arena();
  if(x.w.phase==='spawn'&&x.w.left>0&&(t>=x.spawnAt||t<x.spawnAt-1)){x.spawnAt=t+.35;const sides=activeSides(x.nests,x.w.done);
   if(!sides.length)x.w.left=0;/* 둥지를 넷 다 부쉈으면 이 물결은 오지 않는다 */
-  else{const cap=Math.max(10,b.cap()-(b.low()?10:12)),n=Math.min(3,x.w.left,cap-alive);
+  else{const cap=waveCap(b.cap(),b.low()),n=Math.min(b.low()?4:6,x.w.left,cap-alive);
    if(x.midFor===x.w.n&&n>0){x.midFor=0;const R=rosterNow(),sd=sides[x.side%sides.length],nest=x.nests.find(q=>q.side===sd),q=near(nest,1.5,A);
     const ext=G(()=>b.ext(),null);/* 사몽 장(R1006)은 그 장의 보스가 본진으로 온다(스토리 큰 보스는 동쪽 문에서 만난다) */
     if(ext&&R&&R.boss){const e=b.boss(R.boss,q,true);if(e){e.r600Core=true;e.r1430Wave=true;S.bossUp=true;try{if(ext.post&&ext.post.length)b.narrate(ext.post);}catch(err){fail(err);}say('사몽의 주인 · '+e.name,3.4);snd('boss');}}
@@ -246,7 +252,7 @@ function step(dt){const x=ensureRun();if(!x)return false;const b=B(),S=x.S,t=now
  const r=waveStep(x.w,dt,waveAlive());x.w=r.w;
  if(r.ev==='start'){x.w.left=waveSize(x.w.n,diffCap(S),b.low());x.midFor=waveKind(x.w.n)==='mid'?x.w.n:0;S.phase='pre';say('물결 '+x.w.n+(x.midFor?' · 정예 물결':''),2);}
  else if(r.ev==='done'){stats.waves++;if(waveAlive()>0)stats.forced++;/* 남은 적이 90초 넘게 안 죽어 넘긴 물결 */if(r.region&&G(()=>b.handoff(),false)===true){uiHide();say('마지막 대면',3);return true;/* R1006·R1010: 미카엘라 장은 7물결 뒤 결전·엔딩이 이어 간다 — 본진 물결은 여기서 멈춘다 */}
-  if(r.region){x.regionAt=t+C.WIN_WAIT;S.phase='clear';S.bossUp=false;/* 배치 영웅 정화 보너스(R720)는 이 단계 표시를 본다 */try{b.prefetch();}catch(e){fail(e);}say('물결 '+x.w.done+' 정화 완료 · 다음 장으로 넘어갑니다',2.6);snd('clear');}else say('물결 '+x.w.done+' 막음 · '+C.REST+'초 숨 고르기',2);}
+  if(r.region){x.regionAt=t+C.WIN_WAIT;S.phase='clear';S.bossUp=false;/* 배치 영웅 정화 보너스(R720)는 이 단계 표시를 본다 */try{b.prefetch();}catch(e){fail(e);}say('물결 '+x.w.done+' 정화 완료 · 다음 장으로 넘어갑니다',2.6);snd('clear');}}
  // 포탈
  const pi=portalNow(),so=sidesNow(x),sig=so.map(k=>k.avail?1:0).join('');if(x.portal&&pi.side&&x.portal.side!==pi.side&&A){setPortal(x,A);gates(x,room);}/* R1508: 동을 다 깨면 문 자리가 남으로(서로) */
  if(A&&sig!==x.gateSig){x.gateSig=sig;gates(x,room);}/* R1508b: 남·서 문은 쓸 수 있게 되는 순간 놓는다 */
@@ -391,6 +397,6 @@ const state=()=>{const x=X,b=B();if(x&&x.guest)return {on:enabled(),run:false,gu
  duel:x.duel?{idx:x.duel.idx,side:x.duel.side||'E',finale:!!x.duel.finale,rev:!!x.duel.rev,id:x.duel.id,name:x.duel.name,state:x.duel.state,bossHp:x.duel.boss?x.duel.boss.hp:null,bossMax:x.duel.boss?x.duel.boss.maxHp:null}:null,sim:x.sim?{core:x.sim.core,mobs:x.sim.mobs,w:{...x.sim.w},over:!!x.sim.over}:null,hud:hudText()};};
 window.__STORYWORLD_SURVIVAL_WINGS_R1430__=Object.freeze({revision:REV,enabled,setEnabled,registerWing,entered,step,duelLost,mpPublic,guestSync,mpCommand,hudText,resultHtml,optionHtml,optionBind,paths:()=>[NEST_IMG,PORTAL_IMG],state,
  /* 검사·스크린샷용 */qa:Object.freeze({done:n=>{const x=ensureRun();if(!x)return false;const d=Math.max(0,Math.floor(+n)||0);x.w={n:Math.max(1,d),phase:'rest',left:0,rest:C.REST,done:d,fight:0};return true;},rest:v=>{if(!X)return false;X.w.rest=Math.max(0,+v||0);return true;},idx:i=>{const x=ensureRun();if(!x||!eastAt(Math.floor(+i)))return false;x.idx=Math.floor(+i);return true;},chain:(e,s2,w)=>{const x=ensureRun();if(!x)return false;x.idx=cnt(e,EAST.length);x.sIdx=cnt(s2,SOUTH.length);x.wIdx=cnt(w,WEST.length);const A=arena();if(A&&x.portal){setPortal(x,A);gates(x,room);}return true;},leave:()=>{const D=X&&X.duel;if(!D||D.state!=='in')return false;D.leave=true;return true;},simCore:v=>{if(!X||!X.sim)return false;X.sim.core=Math.max(0,+v||0);return true;},huntRespawn:()=>{if(!X)return false;for(const h of X.hunts)if(h.cleared)h.respawnAt=0;return true;}}),
- pure:Object.freeze({C,EAST,SOUTH,WEST,PORTAL_LOOK,chainAt,portalFor,sidesOpen,sideAt,mirrorKnots,REV_VEIL,REV_ON,backSpots,SIDES,mpPack,mpUnpack,arenaOf,ringR,sidePos,nestSpots,huntSpots,portalSpot,waveSize,waveKind,waveNew,waveStep,portalInfo,eastAt,nestsNew,nestUp,nestBreak,activeSides,nestHp,blockRatio,baseSim,returnMobs,duelBox}),
+ pure:Object.freeze({C,waveCap,nestWander,EAST,SOUTH,WEST,PORTAL_LOOK,chainAt,portalFor,sidesOpen,sideAt,mirrorKnots,REV_VEIL,REV_ON,backSpots,SIDES,mpPack,mpUnpack,arenaOf,ringR,sidePos,nestSpots,huntSpots,portalSpot,waveSize,waveKind,waveNew,waveStep,portalInfo,eastAt,nestsNew,nestUp,nestBreak,activeSides,nestHp,blockRatio,baseSim,returnMobs,duelBox}),
  inspect:()=>({revision:REV,on:enabled(),stats:{...stats},lastError,wings:Object.keys(wings)})});
 })();
