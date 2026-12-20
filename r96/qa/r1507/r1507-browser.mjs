@@ -19,7 +19,7 @@ if(ONLY.includes('A'))for(const diff of ['easy','nightmare']){const o=await open
    out.maxAlive=Math.max(out.maxAlive,alive.length);out.capSeen=Math.max(out.capSeen,W.pure.waveCap(q.Z.wings.cap(),q.Z.wings.low()));
    for(const e of room.enemies)if(e.r1430Wave&&!seen.has(e.id)){seen.add(e.id);cnt++;}
    if(s.w.phase==='rest'&&!Number.isFinite(doneAt))doneAt=time;
-   if(s.w.n!==wave){out.waves.push({n:wave,spawned:cnt});out.gaps.push(Number.isFinite(doneAt)?time-doneAt:-1);cnt=0;doneAt=NaN;wave=s.w.n;}
+   if(s.w.n!==wave){out.waves.push({n:wave,spawned:cnt});out.gaps.push(Number.isFinite(doneAt)?time-doneAt:0);/* 같은 tick 안에서 끝남→다음 물결이 이어지면 rest 를 못 봄 = 틈 0 */cnt=0;doneAt=NaN;wave=s.w.n;}
    for(const e of alive.slice(0,3))killEnemy(e);if(seen.size%5===0)await new Promise(r=>setTimeout(r,0));}
   return out;});
  console.log(diff,JSON.stringify(r));
