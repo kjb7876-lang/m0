@@ -255,7 +255,7 @@ const urlFlag=(()=>{const m=/[?&]tower3d87=([01])\b/.exec(G(()=>location.search,
 const conf=()=>settings({flag:LS.get(KEYS.flag),saved:LS.get(KEYS.view),url:urlFlag});
 const TWR=()=>window.__STORYWORLD_TOWER_R1431__||null;
 // R1503 겹침 모션(tower-motion-r1503.js) — 없으면 아무것도 안 하는 빈 함수
-const MO0=Object.freeze({prep(){return null;},ev(){},strike(){return null;},walk(){return null;},place(){}}),MO=()=>window.__STORYWORLD_TOWER_MOTION_R1503__||MO0;
+const MO0=Object.freeze({prep(){return null;},ev(){},strike(){return null;},walk(){return null;},atk(){return null;},post(){},place(){}}),MO=()=>window.__STORYWORLD_TOWER_MOTION_R1503__||MO0;
 const host=()=>{const r=G(()=>window.__STORYWORLD_PHASE1__.controller.state.three,null);return r&&r.renderer&&r.T&&r.renderer.domElement?r:null;};
 const clock=()=>(typeof performance!=='undefined'&&performance.now?performance.now():Date.now())/1000;
 const isTouch=()=>G(()=>(navigator.maxTouchPoints||0)>0&&matchMedia('(pointer: coarse)').matches,false);
@@ -595,6 +595,7 @@ function step(dt){R.t+=dt;if(R.hitstop>0){R.hitstop-=dt;dt*=.08;}R.shake=Math.ma
  if(R.msgUntil&&R.t>R.msgUntil){R.msgUntil=0;const m=q('.r87-msg');if(m)m.style.opacity='0';}
  heroStep(dt);bossStep(dt);shotsStep(dt);meteorStep(dt);ngUpdate(dt);
  R.hero3d.mixer.update(dt);R.boss3d.mixer.update(dt);
+ MO().post(R.hero3d,dt,{moving:H.moving&&!H.dash,attacking:H.atkT>=0});MO().post(R.boss3d,dt,{});
  if(B.dead){B.deadT+=dt;if(B.deadT>1.4&&!B.pillar){B.pillar=true;spawnFx('E10',{use:'air',x:0,y:2.1,z:0,size:4.2});}if(B.deadT>3.2&&R.phase==='won'){stats.wins++;leave3d('won');try{toast('무한의 탑 · '+shortName()+' 처치 — 봉인문이 열렸습니다',3);}catch(_){}}}
  if(H.dead){H.deadT+=dt;if(H.deadT>1.6&&R.phase==='lost')lose();}}
 function heroStep(dt){const H=R.H,B=R.B,I=R.input,L=R.look;if(H.dead)return;for(const k of Object.keys(H.cd))H.cd[k]=Math.max(0,H.cd[k]-dt);H.iframe=Math.max(0,H.iframe-dt);guardStep(dt);
@@ -606,12 +607,12 @@ function heroStep(dt){const H=R.H,B=R.B,I=R.input,L=R.look;if(H.dead)return;for(
  const circles=B.dead?[]:[{x:B.x,z:B.z,r:SIZE.bossR*B.scale}];const np=slide(H,mv,SIZE.heroR,R.boxes,circles);H.x=np.x;H.z=np.z;H.moving=mag>.01||!!H.dash;
  // 공격(조준 = 카메라 방향)
  const interval=clamp(G(()=>heroDef(R.heroId).interval,.48),.35,.7);
- if(I.atk&&H.cd.atk<=0&&!gd){H.cd.atk=interval;H.atkT=0;H.combo=(H.combo%3)+1;H.yaw=L.yaw;H.hitDone=false;MO().ev(R.hero3d,'combo'+H.combo,{t:R.t,kind:H.kind});play(R.hero3d,'attack',{once:true,restart:true,speed:Math.max(1,(R.hero3d.acts.attack?R.hero3d.acts.attack.getClip().duration:.5)/(interval*1.15))});}
+ if(I.atk&&H.cd.atk<=0&&!gd){H.cd.atk=interval;H.atkT=0;H.combo=(H.combo%3)+1;H.yaw=L.yaw;H.hitDone=false;MO().ev(R.hero3d,'combo'+H.combo,{t:R.t,kind:H.kind});play(R.hero3d,'attack',{once:true,restart:true,speed:MO().atk(R.hero3d,H.kind==='melee'?.16:.1)||Math.max(1,(R.hero3d.acts.attack?R.hero3d.acts.attack.getClip().duration:.5)/(interval*1.15))});}
  if(I.skill){I.skill=false;if(H.cd.skill<=0&&!gd){H.cd.skill=6;H.yaw=L.yaw;heroSkill();}}
  for(const k of ['w','e','r','ego']){if(!I[k])continue;I[k]=false;if(H.cd[k]<=0&&!gd&&!H.dash){const S=k==='ego'?SKILLS.ego:SKILLS[H.kind][k];H.cd[k]=S.cd;H.yaw=L.yaw;castSkill(k,S);}}
  if(H.atkT>=0){H.atkT+=dt;if(!H.hitDone&&H.atkT>=(H.kind==='melee'?.16:.1)){H.hitDone=true;heroStrike();}if(H.atkT>interval*1.1){H.atkT=-1;}}
  const want=H.atkT>=0?'attack':H.moving?'walk':'idle';if(want!=='attack'&&(R.hero3d.cur!==R.hero3d.acts[want]))play(R.hero3d,want);
- if(want==='walk'&&R.hero3d.acts.walk)R.hero3d.acts.walk.timeScale=walkRate(H.dash?0:(H.speed||5)*(mag>.01?1:0));}
+ if(want==='walk'&&R.hero3d.acts.walk){const sp=H.dash?0:(H.speed||5)*(mag>.01?1:0);R.hero3d.acts.walk.timeScale=MO().walk(R.hero3d,sp,SIZE.hero)||walkRate(sp);}}
 const turn=(a,b,k)=>{const d=wrapAng(b-a);return a+clamp(d,-k,k);};
 function aimDir(){const f=forward(R.look.yaw,R.look.pitch);return f;}
 function heroStrike(){const H=R.H,B=R.B,fx=Math.sin(H.yaw),fz2=Math.cos(H.yaw);

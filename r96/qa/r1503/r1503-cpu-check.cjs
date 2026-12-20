@@ -52,6 +52,24 @@ const peakOf=(kind,ev,o)=>{let best=null,bm=-1;for(let t=0;t<=1.2;t+=.01){const 
 // ⑨ 모든 값 유한(NaN 시간·모르는 동작 → 0)
 {let bad=0;for(const k of ['combo1','combo2','combo3','q','dash','spin','wave','pierce','fan','rain','ego','dodge','hurt','parry','slam','swing','cast','hit','nope'])for(const t of [NaN,-1,0,.1,.5,2,Infinity]){const q=pose(k==='slam'||k==='swing'||k==='cast'||k==='hit'?'boss':'hero',k,t,{wind:NaN});for(const v of Object.values(q))if(!fin(v))bad++;}
  ok(bad===0,'⑨ NaN·무한 없음',bad);ok(dist(pose('hero','nope',.1),P.ZERO)===0,'⑨ 모르는 동작 0');}
+// ⑪ R1503b 걷기 발 맞춤: 클립의 '디딘 발' 뒤로 미는 빠르기(v0)를 재서 배속 = 이동 속도 ÷ v0. 개선 전 실측: 영웅 2.38배(맞는 값 약 1.84),
+//    발록 1.04배(맞는 값 약 3.1 — 보폭이 키의 0.19 라 발이 2.5 m/s 중 1.7 m/s 미끄러짐). 보폭 짧은 보스는 다리 휘두름을 키워(보폭 늘리기) 나눠 맞춘다.
+{const fv=P.footSpeed;ok(typeof fv==='function','⑪ footSpeed 있음');if(typeof fv==='function'){
+ // 합성 발: 1초 주기, 앞 절반은 바닥에서 뒤로 1 m/s(디딤), 뒤 절반은 들려 앞으로
+ const N=60,T=[];for(let i=0;i<=N;i++){const u=i/N;T.push(u<.5?[0,0,.25-u*1]:[0,.1*Math.sin((u-.5)*2*Math.PI)+.0001,-.25+(u-.5)*1]);}
+ ok(Math.abs(fv(T,1)-1)<.12,'⑪ 디딘 발 빠르기 = 1 m/s',fv(T,1));ok(Math.abs(fv(T,2)-.5)<.06,'⑪ 클립 길이 2배면 절반',fv(T,2));
+ ok(fv([],1)===null&&fv(null,1)===null&&fv(T,0)===null,'⑪ 경계: 빈·길이 0 → null');
+ const st=[];for(let i=0;i<=N;i++)st.push([0,0,0]);ok(fv(st,1)===null,'⑪ 발이 안 움직이면(떠다니는 몸) null');}
+ const wp=P.walkPlan;ok(typeof wp==='function','⑫ walkPlan 있음');if(typeof wp==='function'){
+ const h=wp({sp:5,v0:2.71,role:'hero'});ok(Math.abs(h.ts-5/2.71)<.01&&h.k===1,'⑫ 영웅: 배속 = 속도÷v0, 다리 키움 없음',h);
+ const b=wp({sp:2.5,v0:.8,role:'boss',stride:.19});ok(Math.abs(b.ts*b.k*.8-2.5)<.05&&b.k>1&&b.k<=P.SPEED.kMax&&b.ts<=P.SPEED.max,'⑫ 발록: 배속×보폭키움×v0 = 속도',b);
+ const c=wp({sp:2.5,v0:.55,role:'boss',stride:.13});ok(c.ts<=P.SPEED.max&&c.k<=P.SPEED.kMax&&c.ts*c.k*.55>=2.5*.85,'⑫ 아주 짧은 보폭도 85% 이상 덮음(상한 안)',c);
+ const g=wp({sp:2.5,v0:.05,role:'boss',stride:.02,h:3});ok(g.k===1&&g.glide===true,'⑫ 보폭 거의 없는 몸(떠다님)은 다리 키움 없이 미끄러지기',g);
+ const z=wp({sp:0,v0:1,role:'boss',stride:.2});ok(z.ts===1&&z.k===1,'⑫ 멈춤 1배',z);const n=wp({sp:NaN,v0:NaN});ok(n.ts===1&&n.k===1,'⑫ NaN 1배',n);}
+ const wq=P.warpAngle;ok(typeof wq==='function'&&Math.abs(wq(.3,1.5)-.45)<1e-9&&wq(.3,1)===.3&&Math.abs(wq(3,2))<=Math.PI,'⑬ 다리 각 키움(각 × k, ±π 안)');
+ const as=P.atkSpeed;ok(typeof as==='function','⑭ atkSpeed 있음');if(typeof as==='function'){
+ ok(Math.abs(.45*.7/as(.45,.7,.16)-.16)<1e-6||as(.45,.7,.16)===P.SPEED.atkMax,'⑭ 영웅 공격 클립 타격 순간 = 적중 시각(.16초)',as(.45,.7,.16));
+ ok(as(.1,.7,.16)>=1&&as(.99,3,.05)<=P.SPEED.atkMax&&as(NaN,.7,.16)===null,'⑭ 경계: 1배 아래로 안 느려짐·상한·값 없음 null');}}
 // ⑩ 탑 파일 연결: 준비(prep)·사건(ev)·자리(place)·타격 맞춤(strike)·걷기(walk) 를 부르고, 스크립트 태그는 탑 파일 뒤, 워크플로 경로
 {const T=fs.readFileSync(ROOT+'/r96/client-source/tower-full3d-r1487.js','utf8');
  for(const k of ['prep','ev','place','strike','walk'])ok(new RegExp('MO\\(\\)\\.'+k+'\\(').test(T)||new RegExp('\\bmo\\.'+k+'\\(').test(T),'⑩ 탑 파일이 '+k+' 부름');
