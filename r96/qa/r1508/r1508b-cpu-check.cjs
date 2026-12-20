@@ -34,5 +34,5 @@ const E=P.EAST.length,eix=id=>P.EAST.findIndex(e=>e.id===id);
 {const pts=[{x:10,y:4},{x:14,y:8},{x:10,y:12},{x:6,y:8}],m=J(P.mirrorKnots(pts,10));assert.deepEqual(m,[{x:10,y:4},{x:6,y:8},{x:10,y:12},{x:14,y:8}]);
  {const bad=[{x:NaN,y:1},{x:3}];P.mirrorKnots(bad,10);assert.ok(Number.isNaN(bad[0].x)&&bad[1].x===3&&!('y' in bad[1]),'엉뚱한 자리는 그대로');}/* JSON 은 NaN 을 null 로 바꾸므로 직접 본다 */
  const ws=rd('survival-wings-r1430.js');assert.ok(/mirrorKnots\(/.test(ws.split('function entered')[1]||''),'서쪽 결전에서 매듭을 뒤집음');assert.ok(!/r1508/i.test(rd('survival-michaela-ending-r1010.js')),'R1010 파일은 그대로');
- const V=P.REV_VEIL;assert.ok(V&&/pointer-events:none/.test(V)&&!/blur|drop-shadow/.test(V)&&/rgba\(/.test(V),'장막: 누르기 막지 않음·blur 없음');const a=+(/rgba\([^)]*,\s*([.\d]+)\)/.exec(V)||[])[1];assert.ok(a>0&&a<=.16,'장막 투명도 ≤ .16: '+a);ok('서쪽 결전 역행판(매듭 반대 방향·청회색 장막), 본진 결전은 그대로');}
+ const V=P.REV_VEIL;assert.ok(V&&/pointer-events:none/.test(V)&&!/blur|drop-shadow/.test(V)&&/rgba\(/.test(V),'장막: 누르기 막지 않음·blur 없음');const a=+(/rgba\([^)]*,\s*([.\d]+)\)/.exec(V)||[])[1];assert.ok(a>0&&a<=.24,'장막 투명도 ≤ .24(카드 추천안 \'조금 더 진하게\', 배경 ≤.35 규칙 안): '+a);ok('서쪽 결전 역행판(매듭 반대 방향·청회색 장막), 본진 결전은 그대로');}
 console.log('R1508b CPU 검사 '+n+'개 통과');
