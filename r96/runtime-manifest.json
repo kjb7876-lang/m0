@@ -78304,8 +78304,8 @@
     },
     {
       "path": "hero-ascend-r1510.js",
-      "bytes": 17645,
-      "sha256": "ffb590469b2331e212a096c53f082671571d70360d2eed9adeaa0bc512267961"
+      "bytes": 18321,
+      "sha256": "182047b398f49d334d65b612c8f3d21b2bcf2c1a105fdea72def30a02d2d5689"
     },
     {
       "path": "hero-attack-tone-r1306.js",
@@ -78324,8 +78324,8 @@
     },
     {
       "path": "hero-defense-r720.js",
-      "bytes": 77510,
-      "sha256": "dc92c7a46064a1e96b38cb52255554e659f81e3b99be7cd8bee840fd2f6e8e00"
+      "bytes": 79493,
+      "sha256": "c20242dae4a0aab80c71d1fd5cef22d4b4f88231b78763900ccd24534f46e797"
     },
     {
       "path": "hero-dots-fx-r1041.js",
@@ -78344,8 +78344,8 @@
     },
     {
       "path": "hero-fx-3d-r1336.js",
-      "bytes": 6775,
-      "sha256": "adc338bb30eb5af01ee6ef60819ca68a86580a7303eb8b7b96fe2971745a7d18"
+      "bytes": 6813,
+      "sha256": "bd37e096f691717d0a140229fd79358cb2071229c33c4498e2f1dbb6d213d505"
     },
     {
       "path": "hero-fx-r102.js",
@@ -79054,8 +79054,8 @@
     },
     {
       "path": "mob-dir-art-r1377.js",
-      "bytes": 51614,
-      "sha256": "9922736f6cb3cb54c4183872be612c03405230f1dbd55ecd9300fcc767efe255"
+      "bytes": 52971,
+      "sha256": "963fef5f8d477cad037f502abc47371d837d04319a5f329a9a7d9bb53aca021c"
     },
     {
       "path": "mob-dots-motion-r1349.js",
@@ -80294,8 +80294,8 @@
     },
     {
       "path": "survival-relic-r1482.js",
-      "bytes": 38119,
-      "sha256": "659edf38655cf098301877228ca4e07eb402c5e53678448202cf97373ed1d784"
+      "bytes": 39094,
+      "sha256": "769f36d47b8f0e24bb6aecb7aa09178bf0eeee938674493473d2f5ddb6f72808"
     },
     {
       "path": "survival-samong-r1006.js",
@@ -80309,8 +80309,8 @@
     },
     {
       "path": "survival-wings-r1430.js",
-      "bytes": 56475,
-      "sha256": "469d58e42f882903a2f9a52c0f4b105fc456eedcbf7ba2d7d5f8c496edf8d4ee"
+      "bytes": 56712,
+      "sha256": "93006afceebe3ef86e86f63dc58904917d873520693f34dc048e36516ea7f0d6"
     },
     {
       "path": "swamp-hands-r474.js",
@@ -80709,7 +80709,7 @@
     }
   ],
   "fileCount": 16141,
-  "totalBytes": 2298248975,
+  "totalBytes": 2298254241,
   "webHTMLSha256": "c71cba968785f158e2db9c121e425cb38c9f15b81d33e96e0e26bd48a9bbc105",
   "largest": [
     {

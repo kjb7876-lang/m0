@@ -228,13 +228,13 @@ function step(dt){const x=ensureRun();if(!x)return false;const b=B(),S=x.S,t=now
  else if(r.ev==='done'){stats.waves++;if(waveAlive()>0)stats.forced++;/* 남은 적이 90초 넘게 안 죽어 넘긴 물결 */if(r.region&&G(()=>b.handoff(),false)===true){uiHide();say('마지막 대면',3);return true;/* R1006·R1010: 미카엘라 장은 7물결 뒤 결전·엔딩이 이어 간다 — 본진 물결은 여기서 멈춘다 */}
   if(r.region){x.regionAt=t+C.WIN_WAIT;S.phase='clear';S.bossUp=false;/* 배치 영웅 정화 보너스(R720)는 이 단계 표시를 본다 */try{b.prefetch();}catch(e){fail(e);}say('물결 '+x.w.done+' 정화 완료 · 다음 장으로 넘어갑니다',2.6);snd('clear');}}
  // 포탈
- const pi=portalNow();if(x.portal&&pi.side&&x.portal.side!==pi.side&&A){setPortal(x,A);gates(x,room);}/* R1508: 동을 다 깨면 문 자리가 남으로(서로) */if(pi.open&&!x.wasOpen){const L=PORTAL_LOOK[pi.side]||PORTAL_LOOK.E;say(L.side+' 「'+L.title+'」이 열렸습니다 · '+(pi.name||'')+' · '+C.PORTAL_OPEN+'물결 동안',4);snd('boss');}x.wasOpen=pi.open;
+ const pi=portalNow();if(x.portal&&pi.side&&x.portal.side!==pi.side&&A){setPortal(x,A);gates(x,room);}/* R1508: 동을 다 깨면 문 자리가 남으로(서로) */if(pi.open&&!x.wasOpen){const L=PORTAL_LOOK[pi.side]||PORTAL_LOOK.E;say(L.side+' 「'+L.title+'」이 열렸습니다 · '+(pi.name||'')+' · '+C.PORTAL_OPEN+'물결 동안',4);snd('boss');G(()=>window.__STORYWORLD_MOB_DIR_ART_R1377__.warmDuel(pi.id,pi.name,hostOf(pi.id)),0);/* R1504d 문이 열릴 때 보스 시트 미리 받기 */}x.wasOpen=pi.open;
  const ps=walkers(),mp=G(()=>b.multi(),false),on=q=>ps.some(p=>Math.hypot(p.x-q.x,p.y-q.y)<C.ENTER_R);
  if(ps.length&&!b.busy()&&(mp||!G(()=>modal,false))){/* 멀티는 강화 창을 열어 둔 채로도 전투가 흐른다 → 창 때문에 문이 막히지 않는다 */
   if(pi.open&&x.portal&&on(x.portal)){enterDuel(pi.key);return true;}
   if(!mp)for(const k of ['S','W','N']){const h=wings[k];if(!h||!G(()=>h.ready()===true,false))continue;const q=portalSpot(A,k);if(on(q)){enterWing(k,h);return true;}}}
  ui(t);return true;}
-function enterDuel(key){const x=X,b=B(),S=x.S,ent=chainAt(x.idx,x.sIdx,x.wIdx);if(!ent||x.busy)return false;const host=hostOf(ent.id);if(!host){say('문이 열리지 않았습니다 · 사몽 장을 찾지 못했습니다',3);return false;}x.busy=true;
+function enterDuel(key){const x=X,b=B(),S=x.S,ent=chainAt(x.idx,x.sIdx,x.wIdx);if(!ent||x.busy)return false;const host=hostOf(ent.id);if(!host){say('문이 열리지 않았습니다 · 사몽 장을 찾지 못했습니다',3);return false;}x.busy=true;G(()=>window.__STORYWORLD_MOB_DIR_ART_R1377__.warmDuel(ent.id,ent.name,host),0);/* R1504d */
  x.simP=simParams();x.sim={core:S.core.hp,mobs:waveAlive(),w:waveClean(x.w),over:false};x.simAcc=0;b.creditGems();x.duel={idx:ent.i,side:ent.side,finale:ent.finale,id:ent.id,name:ent.name,key,boss:null,state:'enter',leave:false,t0:now()};
  const box=duelBox(G(()=>window.__STORYWORLD_EXPLORATION__.layout(host).bounds,null));/* R1508: 사몽·역행 장은 그 장의 바탕 지역(host) 지도 */
  Promise.resolve(b.go(S.i,{duel:{id:ent.id,box}})).then(ok=>{x.busy=false;if(!ok||!G(()=>room.survivalR600.duelR1430===true,false)){x.duel=null;stats.backFail++;say('문이 열리지 않았습니다 · 잠시 뒤 다시 들어가 보세요',3);if(!SV().here())goBack({});else S.ready=true;/* R600 go 는 실패하면 ready 를 되돌리지 않는다 */}}).catch(e=>{x.busy=false;x.duel=null;fail(e);});return true;}

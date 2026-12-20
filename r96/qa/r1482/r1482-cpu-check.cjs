@@ -44,15 +44,15 @@ function make(o={}){
  g.__STORYWORLD_SURVIVAL_WINGS_R1430__={registerWing:(side,h)=>{log.wing={side,h};return true;},pure:{EAST:[['dist00','a'],['cult04','b']]}};
  vm.createContext(g);vm.runInContext(src,g);
  const api=g.__STORYWORLD_SURVIVAL_RELIC_R1482__;
- const rnd=v=>vm.runInContext('Math.random=()=>'+v,g);/* drawRoll = 1단계 12종 중 floor(r*12) */
- const pick=id=>{rnd((api.pure.T1.indexOf(id)+.5)/12);const r=api.draw();assert(r.ok,JSON.stringify(r));assert.equal(r.id,id);};
+ const rnd=v=>vm.runInContext('Math.random=()=>'+v,g);/* drawRoll = 1단계 16종 중 floor(r*16) — R1512(사용자 12-20 24→34종) */
+ const pick=id=>{rnd((api.pure.T1.indexOf(id)+.5)/api.pure.T1.length);const r=api.draw();assert(r.ok,JSON.stringify(r));assert.equal(r.id,id);};
  return {g,api,log,S,wallet:()=>wallet,setWallet:v=>{wallet=v;},P:api.pure,pick,rnd};
 }
 
-// 1) 표: 24종(12·8·4) · 조합 12 · 결과는 한 단계 위 · 모든 2단계·신화를 만들 수 있다 · 이름 중복 없음 · 값
+// 1) 표: 34종(16·12·6) · 조합 23(R1512, 사용자 12-20 24→34·13→23) · 결과는 한 단계 위 · 모든 2단계·신화를 만들 수 있다 · 이름 중복 없음 · 값
 {const {P}=make();
- assert.equal(P.RELICS.length,24);for(const t of [1,2,3])assert.equal(P.RELICS.filter(r=>r.tier===t).length,[0,12,8,4][t]);
- assert.equal(new Set(P.RELICS.map(r=>r.name)).size,24);assert.equal(P.RECIPES.length,13);for(const id of P.T1)assert(P.RECIPES.some(x=>x[0]===id||x[1]===id),'짝 없는 1단계 없음 '+id);
+ assert.equal(P.RELICS.length,34);for(const t of [1,2,3])assert.equal(P.RELICS.filter(r=>r.tier===t).length,[0,16,12,6][t]);
+ assert.equal(new Set(P.RELICS.map(r=>r.name)).size,34);assert.equal(P.RECIPES.length,23);for(const id of P.T1)assert(P.RECIPES.some(x=>x[0]===id||x[1]===id),'짝 없는 1단계 없음 '+id);
  const made=new Set();for(const [a,b,c] of P.RECIPES){assert(P.BY[a]&&P.BY[b]&&P.BY[c]);assert.equal(P.BY[a].tier,P.BY[b].tier);assert.equal(P.BY[c].tier,P.BY[a].tier+1);made.add(c);}
  for(const r of P.RELICS)if(r.tier>1)assert(made.has(r.id),r.id);
  const t2=2*P.COST.draw+P.COST.t2,t3=2*t2+P.COST.t3;assert(P.REFUND[1]<P.COST.draw&&P.REFUND[2]<t2&&P.REFUND[3]<t3,'분해로 결정이 늘지 않는다');
@@ -152,7 +152,7 @@ assert(at('survival-wings-r1430.js')>0&&at('survival-wings-r1430.js')<at('surviv
  const nopity=P.drawRoll(()=>0,['shade3'],P.PITY-1);assert.equal(nopity.pity,false);
  const p=P.drawRoll(()=>0,['edge3','ward3'],P.PITY);assert(p.pity);assert(['edge1','ward1'].includes(p.id),'가진 조각의 짝');
  assert.equal(P.drawRoll(()=>0,['edge1','edge2'],9).pity,false,'이미 조합이 있으면 보정 없음');
- assert.deepEqual(J(P.partners(['shade3'])),['time1']);
+ assert.deepEqual(J(P.partners(['shade3'])),['time1','shade4']);/* R1512: 달실 매듭(shade4+shade3) 조합 추가 */
  assert(P.bookHtml(['edge1']).includes('조합표'));}
 {const t=make({crystals:5000});const {api,g,P}=t;
  t.pick('shade3');t.pick('ward3');t.pick('edge3');assert.equal(api.state().ids.length,3);

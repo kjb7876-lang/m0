@@ -60,11 +60,14 @@ function cost(kind,lv){const l=Math.floor(+lv);if(!(l>=0))return Infinity;
  if(kind==='radius')return l<MAX.radius?Math.round(20*Math.pow(1.5,l)):Infinity;
  if(kind==='level')return l>=1&&l<MAX.level?Math.round(30*Math.pow(1.35,l-1)):Infinity;
  return Infinity;}
+const ascCount=s=>Number.isSafeInteger(s?.asc)&&s.asc>0?s.asc:0;
+const ascCost=s=>45+Math.min(155,3*ascCount(s));
+const ascPower=s=>.54*ascCount(s)/(12+ascCount(s));
 function slotStats(s,H){const h=s&&info(s.hero,H);if(!h)return null;const lv=clamp(Math.floor(+s.lv||1),1,MAX.level),rl=clamp(Math.floor(+s.rangeLv||0),0,MAX.range),ml=clamp(Math.floor(+s.radiusLv||0),0,MAX.radius);
  const melee=!!(h.melee||h.type==='blade'||h.type==='heavy');
  /* R1305(사용자 2026-11-25 03:53~54Z "자리고정해서 타워형처럼 공격모션만"·"모든영웅다 원거리판정하고 근접영웅 사거리도 늘려서 다 사거리 엇비슷하게"·"무한생존모드만"):
    배치 영웅은 이동 반경 0(자리 고정 타워)이고, 기본 사거리는 원래 사거리와 TOWER_RANGE 중 큰 값(근접 3.15→7.6, 원거리 7.6~8.3) — 이 모듈은 무한 생존 안에서만 돈다. */
- return {range:Math.max(+h.range||3,TOWER_RANGE)+RANGE_STEP*rl,radius:0,ranged:true,baseRange:+h.range||3,pace:PACE0*(1-.035*(lv-1)),interval:(+h.interval||.5)*PACE0*(1-.035*(lv-1)),dmgMul:.5*tier(s.hero,H)*(1+.14*(lv-1)),melee,lv};}
+ return {range:Math.max(+h.range||3,TOWER_RANGE)+RANGE_STEP*rl,radius:0,ranged:true,baseRange:+h.range||3,pace:PACE0*(1-.035*(lv-1)),interval:(+h.interval||.5)*PACE0*(1-.035*(lv-1)),dmgMul:.5*tier(s.hero,H)*(1+.14*(lv-1)+ascPower(s)),melee,lv};}
 function reward(e){if(!e)return 0;if(e.r600Boss)return e.boss?25:12;if(e.r600Elite)return 3;return 1;}
 function clearBonus(i){return Math.min(80,20+2*Math.max(0,Math.floor(+i||0)));}
 function fresh(main){const owned={};if(main)owned[main]=true;return {crystals:0,main:main||null,owned,slots:[]};}
@@ -78,11 +81,12 @@ function doPlace(st,id,pos,env){if(!st||!st.owned[id])return {ok:false,why:'unow
  if(st.slots.length>=MAX.slots)return {ok:false,why:'full'};const r=spot(st,pos,env,-1);if(!r.ok)return r;
  st.slots.push({hero:id,ox:r.ox,oy:r.oy,lv:1,rangeLv:0,radiusLv:0});return {ok:true,slot:st.slots.length-1};}
 function doMove(st,i,pos,env){const s=st&&st.slots[i];if(!s)return {ok:false,why:'none'};const r=spot(st,pos,env,i);if(!r.ok)return r;s.ox=r.ox;s.oy=r.oy;return {ok:true,slot:i};}
-function doUpgrade(st,i,kind){const s=st&&st.slots[i];if(!s)return {ok:false,why:'none'};const f=kind==='range'?'rangeLv':kind==='radius'?'radiusLv':kind==='level'?'lv':null;if(!f)return {ok:false,why:'unknown'};
+function doUpgrade(st,i,kind,soloAsc=false){const s=st&&st.slots[i];if(!s)return {ok:false,why:'none'};const f=kind==='range'?'rangeLv':kind==='radius'?'radiusLv':kind==='level'?'lv':null;if(!f)return {ok:false,why:'unknown'};
+ if(soloAsc&&kind==='level'&&s.lv>=MAX.level){const c=ascCost(s);if(!(st.crystals>=c))return {ok:false,why:'poor',need:c};st.crystals-=c;s.asc=ascCount(s)+1;s.ascPaid=(s.ascPaid||0)+c;return {ok:true,paid:c,level:s.lv,asc:s.asc};}
  const c=cost(kind,s[f]);if(!fin(c))return {ok:false,why:'max'};if(!(st.crystals>=c))return {ok:false,why:'poor',need:c};st.crystals-=c;s[f]++;return {ok:true,paid:c,level:s[f]};}
 // R1124: 강화는 자리의 것. 교체는 그대로 이어받고, 자리 자체를 해제하면 지출한 강화 결정만 돌려준다(영입 비용은 반환하지 않음).
 function upgradeRefund(s){if(!s)return 0;let sum=0;for(const [kind,key,start,max]of[['level','lv',1,MAX.level],['range','rangeLv',0,MAX.range],['radius','radiusLv',0,MAX.radius]]){
- const end=clamp(Math.floor(+s[key]||start),start,max);for(let lv=start;lv<end;lv++)sum+=cost(kind,lv);}return sum;}
+ const end=clamp(Math.floor(+s[key]||start),start,max);for(let lv=start;lv<end;lv++)sum+=cost(kind,lv);}return Math.max(0,sum-(Number.isSafeInteger(s.drawDeduction)?Math.max(0,s.drawDeduction):0))+(Number.isSafeInteger(s.ascPaid)?Math.max(0,s.ascPaid):0);}
 function doRemove(st,i){const s=st&&Number.isInteger(i)&&st.slots[i];if(!s)return {ok:false,why:'none'};
  const refund=upgradeRefund(s);st.slots.splice(i,1);st.crystals+=refund;return {ok:true,slot:i,hero:s.hero,refund};}
 function doReplace(st,i,id,H){const s=st&&Number.isInteger(i)&&st.slots[i];if(!s)return {ok:false,why:'none'};
@@ -256,6 +260,8 @@ function step(dt){const x=stage(),r=G(()=>room,null);if(!x||!r||!st.slots.length
 // ── 그리기(엔진 조형물 그리기 순서 안 — R600 코어와 같은 길) ──
 const RING_SECS=4;
 const X1153=()=>{try{return window.__STORYWORLD_DOTS_STATUS_R1153__||null;}catch(_){return null;}};
+/* R1512(드라이브 155): 배치 영웅 2D 몸 그림에 r720Ally·r945Clone 표지를 붙여 R1336(이펙트 정리)과 R1302(해시 고정 3D 몸 고르기)가 지우거나 3D 몸으로 오인하지 않게 한다. */
+function allyMark(rec,st0){if(st0<0||!rec||!Array.isArray(rec.commands))return;for(let i=st0;i<rec.commands.length;i++){const c=rec.commands[i];if(c&&c.kind==='image'&&c.owner&&c.owner.kind==='hero'&&!c.owner.r720Ally){c.owner={...c.owner,r720Ally:true,r945Clone:true};stats.marked=(stats.marked||0)+1;}}}
 function drawAlly(p){const i=p.r720Slot,s=st.slots[i],a=allies[i];if(!s||!a||a.prop!==p)return;const ss=slotStats(s);if(!ss)return;
  const x=stage();if(!x)return;const t=now(),ui=G(()=>zoom,1),tile=G(()=>TILE,64),h=actorHeight(),q=project(a.x,a.y),an=anchorOf(s,x.centre,x.arena),qa=project(an.x,an.y),col=G(()=>info(s.hero).color,'#c9b88c');
  ctx.save();try{
@@ -270,7 +276,7 @@ function drawAlly(p){const i=p.r720Slot,s=st.slots[i],a=allies[i];if(!s||!a||a.p
  // 몸 그리기: 엔진 영웅 그리기(drawHero)를 그 몸으로 부른다 → 자세·시트 이펙트·색 덧씌우기가 조종 영웅과 같다
  try{const b=a.body;if(!b){return;}const pose=G(()=>heroArt[baseOf(s.hero)].idle.front,null);
   if(!pose||!readyImage(pose)){if(!(a.loadAt>t-3)){a.loadAt=t;load(s.hero);}return;}
-  b.x=a.x;b.y=a.y;let rec=null,st0=-1;as(a,()=>{rec=G(()=>ctx,null);st0=Array.isArray(rec&&rec.commands)?rec.commands.length:-1;drawHero();if(st0>=0&&!(Array.isArray(rec.commands)&&rec.commands.length>=st0))st0=-1;formFx(s.hero,rec,st0);sideFix();});stats.draws++;stats.heroDraws++;/* 기록 명령 목록은 drawHero 를 부르는 그 자리(몸 안)에서 읽는다 — 조형물 그리기 밖에서는 다른 목록이다 */
+  b.x=a.x;b.y=a.y;let rec=null,st0=-1;as(a,()=>{rec=G(()=>ctx,null);st0=Array.isArray(rec&&rec.commands)?rec.commands.length:-1;drawHero();if(st0>=0&&!(Array.isArray(rec.commands)&&rec.commands.length>=st0))st0=-1;formFx(s.hero,rec,st0);sideFix();allyMark(rec,st0);});stats.draws++;stats.heroDraws++;/* 기록 명령 목록은 drawHero 를 부르는 그 자리(몸 안)에서 읽는다 — 조형물 그리기 밖에서는 다른 목록이다 */
   function sideFix(){
   /* R1050 ①: 배치 영웅 좌우 잠금 — 상태마다 그림을 고르는 규칙(걷기=이동 방향·공격=가까운 적·서기=마지막 걸음)이 달라 0.6초 안에 좌우가 번갈아 뒤집히던 것.
      몸 그림 좌우가 바뀐 지 SIDE_HOLD 초 안이면 이번 그리기의 영웅 그림들을 발 기준으로 되뒤집는다(판정·방향 값은 그대로). */
@@ -325,15 +331,22 @@ function buy(id){if(!here())return {ok:false,why:'off'};ensure();if(multi()){con
 const T1477=()=>window.__STORYWORLD_SURVIVAL_TOWER_PROGRESSION_R1477__;const R1482=()=>window.__STORYWORLD_SURVIVAL_RELIC_R1482__;/* R1482 성유물 칸(혼자 하기 무한생존) */
 function towerLock(id){return multi()?null:G(()=>T1477()?.heroLock(id,st.main),null);}
 function stageRandom1477(st,ids,p,e,policy,rng=Math.random){
- const pool=policy.randomPool(ids,st.main);
+ const eligible=policy.randomPool(ids,st.main);
+ /* R1512: 4자리가 다 찼을 때만 배치 영웅 중에서 고른다. 자리가 남았는데 선 곳만 막힌 경우까지 배치 영웅만 고르면
+    제자리 연타로 45 결정 = 확정 +1 레벨이 되어 한 영웅만 싸게 몰아 키운다 → 확률은 그대로, 새 영웅이 나오면 아래 doPlace 가 선 곳 오류(차감 없음). */
+ const full=st.slots.length>=MAX.slots;
+ const pool=full?eligible.filter(id=>st.slots.some(s=>s.hero===id)):eligible;
+ if(!pool.length&&eligible.length&&full)return {ok:false,why:'full'};
  if(!pool.length)return {ok:false,why:'empty'};
- const {COST,REFUND}=policy.pure;
+ const {COST}=policy.pure;
  if(!(st.crystals>=COST))return {ok:false,why:'poor',need:COST};
  const id=pool[Math.floor(rng()*pool.length)],slot=st.slots.findIndex(s=>s.hero===id);
  if(!id||id===st.main)return {ok:false,why:'empty'};
  const out={...st,owned:{...st.owned},slots:st.slots.map(s=>({...s})),crystals:st.crystals-COST};
- if(slot>=0){const a=out.slots[slot];if(a.lv>=MAX.level){out.crystals+=REFUND;return {ok:true,id,slot,out,kind:'refund',paid:COST,refund:REFUND};}
-  a.lv++;return {ok:true,id,slot,out,kind:'upgrade',paid:COST,level:a.lv};}
+ if(slot>=0){const a=out.slots[slot];
+  if(a.lv>=MAX.level)a.asc=ascCount(a)+1;
+  else{a.drawDeduction=(a.drawDeduction||0)+cost('level',a.lv);a.lv++;}
+  return {ok:true,id,slot,out,kind:'upgrade',paid:COST,level:a.lv,asc:ascCount(a)};}
  out.owned[id]=true;
  const trial=doPlace(out,id,p,e);
  return trial.ok?{ok:true,id,slot:trial.slot,out,kind:'place',paid:COST}:trial;
@@ -361,7 +374,7 @@ async function towerRandomSummon(){
 }
 function moveHere(i,pos){if(!here())return {ok:false,why:'off'};ensure();if(multi()){const q=placementPoint(pos);return q?mpDo('move','',{x:q.x,y:q.y}):{ok:false,why:'off'};}const p=placementPoint(pos),e=env();if(!p||!e)return {ok:false,why:'off'};const r=doMove(st,i,{x:p.x,y:p.y},e);
  if(r.ok){stats.moves++;const a=allies[i],x=stage();if(a&&x){const an=anchorOf(st.slots[i],x.centre,x.arena);a.x=an.x;a.y=an.y;a.ringAt=now();if(a.body){a.body.x=a.x;a.body.y=a.y;}if(a.prop){a.prop.x=a.x;a.prop.y=a.y;}}}return r;}
-function upgrade(i,kind){if(!here())return {ok:false,why:'off'};ensure();if(multi())return mpDo('up',kind,null);const r=doUpgrade(st,i,kind);if(r.ok){stats.upgrades++;if(allies[i])allies[i].ringAt=now();}return r;}
+function upgrade(i,kind){if(!here())return {ok:false,why:'off'};ensure();if(multi())return mpDo('up',kind,null);const r=doUpgrade(st,i,kind,true);if(r.ok){stats.upgrades++;if(allies[i])allies[i].ringAt=now();}return r;}
 function retire(a){if(a?.body){a.body.r720Retired=true;a.body.hp=0;a.body.disabled=true;}if(a)a.body=null;}
 function remove(i){if(!here())return {ok:false,why:'off'};ensure();if(multi())return mpDo('remove','',null);const r=doRemove(st,i);if(!r.ok)return r;
  retire(allies[i]);allies.splice(i,1);syncProps();stats.removes=(stats.removes||0)+1;return r;}
@@ -410,9 +423,9 @@ function render(msg){const p=placementPoint(),e=env(),ids=order();const sp=p&&e?
  const MU=multi(),my=MU?me():'',capN=MU?cap():MAX.slots,others=MU?mains():[],own=MU?st.slots.filter(s=>s.owner===my).length:st.slots.length;/* R1149b: 함께 하기에서는 내 자리만 보이고 한도는 각자 1 */
  const free=own<capN&&st.slots.length<MAX.slots,slotOf=id=>st.slots.findIndex(s=>s.hero===id);
  const availFor=i=>ids.filter(id=>st.owned[id]&&st.main!==id&&slotOf(id)<0&&!others.includes(id)),pointName=G(()=>window.__STORYWORLD_SURVIVAL_COMMAND_R1124__?.placementPoint?.(),null)?'선택한 곳':'지금 선 곳';
- const slotCard=(s,i)=>{const ss=slotStats(s),h=info(s.hero)||{},available=availFor(i),mv=p&&e?spot(st,{x:p.x,y:p.y},e,i):{ok:false},up=(k,lv,label)=>{const c=cost(k,lv),mx=!fin(c);return '<button type="button" data-r720up="'+i+':'+k+'"'+(mx||st.crystals<c?' disabled':'')+'>'+label+(mx?' 최대':' ↑ '+c)+'</button>';};
-  return '<div class="r720Slot" style="--c:'+esc(h.color||'#c9b88c')+'">'+pic(s.hero,'s')+'<div><b>'+esc(h.name||s.hero)+'<em>자리 '+(i+1)+' · 레벨 '+ss.lv+'</em></b><p>사거리 '+f1(ss.range)+'칸 · 자리 고정 · 원거리 판정 · 스킬·이펙트는 원래 영웅 그대로</p><div class="r720Btns">'+
-   up('level',s.lv,'레벨')+up('range',s.rangeLv,'사거리')+'<button type="button" data-r720move="'+i+'"'+(mv.ok?'':' disabled')+'>'+pointName+'으로 옮기기</button>'+(MU?'':'<button type="button" class="sw" data-r720swap="'+i+'">직접 조종 영웅으로 교대</button>')+'</div>'+
+ const slotCard=(s,i)=>{const ss=slotStats(s),h=info(s.hero)||{},available=availFor(i),mv=p&&e?spot(st,{x:p.x,y:p.y},e,i):{ok:false},up=(k,lv,label)=>{const c=!MU&&k==='level'&&lv>=MAX.level?ascCost(s):cost(k,lv),mx=!fin(c);return '<button type="button" data-r720up="'+i+':'+k+'"'+(mx||st.crystals<c?' disabled':'')+'>'+label+(mx?' 최대':' ↑ '+c)+'</button>';};
+  return '<div class="r720Slot" style="--c:'+esc(h.color||'#c9b88c')+'">'+pic(s.hero,'s')+'<div><b>'+esc(h.name||s.hero)+'<em>자리 '+(i+1)+' · 레벨 '+ss.lv+(ascCount(s)?' · 초월 +'+ascCount(s):'')+'</em></b><p>사거리 '+f1(ss.range)+'칸 · 자리 고정 · 원거리 판정 · 스킬·이펙트는 원래 영웅 그대로</p><div class="r720Btns">'+
+   up('level',s.lv,!MU&&s.lv>=MAX.level?'초월':'레벨')+up('range',s.rangeLv,'사거리')+'<button type="button" data-r720move="'+i+'"'+(mv.ok?'':' disabled')+'>'+pointName+'으로 옮기기</button>'+(MU?'':'<button type="button" class="sw" data-r720swap="'+i+'">직접 조종 영웅으로 교대</button>')+'</div>'+
    '<div class="r720Btns r720Replace"><select data-r720replacement="'+i+'" aria-label="자리 '+(i+1)+'의 새 배치 영웅"'+(available.length?'':' disabled')+'>'+(available.length?available.map(id=>'<option value="'+esc(id)+'">'+esc(hname(id))+'</option>').join(''):'<option value="">대기 중인 보유 영웅 없음</option>')+'</select><button type="button" data-r720replace="'+i+'"'+(available.length?'':' disabled')+'>배치 영웅 변경</button><button type="button" data-r720remove="'+i+'">배치 해제'+(upgradeRefund(s)?' · 강화 '+upgradeRefund(s)+' 반환':'')+'</button></div></div></div>';};
  const heroCard=id=>{const h=info(id)||{},pr=price(id),si=slotOf(id),isMain=st.main===id,own=!!st.owned[id],lock=towerLock(id);let state,btn='';
   if(isMain)state='<span class="st">조종 중</span>';else if(MU&&others.includes(id))state='<span class="st">동료가 조종 중</span>';else if(MU&&si>=0)state='<span class="st">'+(st.slots[si].owner===my?'내가 배치함':'동료가 배치함')+'</span>';else if(si>=0)state='<span class="st">자리 '+(si+1)+' 배치됨</span>';
@@ -423,18 +436,18 @@ function render(msg){const p=placementPoint(),e=env(),ids=order();const sp=p&&e?
  const left=Math.max(0,Math.min(capN-own,MAX.slots-st.slots.length)),empties=left>0?['<div class="r720Slot empty">빈 자리 '+left+'개 — 영웅을 영입하면 '+pointName+'에 놓입니다</div>']:[];
  const soft=!free||sp.ok||sp.why==='crowded',spotText=!free?(MU?'함께 하기에서는 각자 영웅 1명만 배치합니다 · 변경·해제는 가능합니다':'자리가 가득 찼습니다 · 배치 변경·해제·교대는 가능합니다'):sp.ok?pointName+'에 배치할 수 있습니다':sp.why==='crowded'?pointName+'에는 이미 배치 영웅이 있습니다':(WHY[sp.why]||pointName+'에는 배치할 수 없습니다');
  const tower=MU?null:G(()=>T1477()?.summary(),null);
- const towerHtml=tower?'<p class="small">3D 무한의 탑 · 보스 '+tower.kills+'회 · 다음 '+tower.next+'층: 생존 Lv.'+tower.level+' <button type="button" id="r1477Random"'+(st.crystals<tower.cost?' disabled':'')+'>랜덤 소환 '+tower.cost+'</button></p>':'';
+ const towerHtml=tower?'<p class="small">3D 무한의 탑 · 보스 '+tower.kills+'회 · 다음 '+tower.next+'층: 생존 Lv.'+tower.level+' <button type="button" id="r1477Random"'+(st.crystals<tower.cost?' disabled':'')+'>랜덤 소환 '+tower.cost+'</button> · 중복은 자동 강화(레벨 10부터 초월). 배치할 자리가 없으면 배치 영웅만 나옵니다.</p>':'';
  const relicHtml=MU?'':G(()=>R1482()?.panelHtml?.(st.crystals),'')||'';
  css();mine=false;
  openPanel('<div id="r720Panel"><div class="eyebrow">무한 생존 · 영웅 배치</div><h2>영웅 배치</h2><p class="small">정화 결정으로 영웅을 영입해 정화 코어 곁에 세웁니다. 배치 영웅은 자기 자리의 이동 반경 안에서 사거리에 든 적을 스스로 공격합니다. '+(MU?'함께 하기에서는 각자 영웅 1명만 배치하고, 정화 결정은 각자 따로 모입니다.':'창이 열린 동안 전투는 멈춥니다.')+'</p>'+
   '<div class="r720Top"><span class="r720Cry"><i></i>정화 결정 '+Math.floor(st.crystals)+'</span><span class="r720Spot'+(soft?'':' bad')+'">' +esc(spotText)+'</span></div>'+towerHtml+relicHtml+String(G(()=>window.__STORYWORLD_SURVIVAL_GUIDE_R1498__.html(),'')||'')+
-  '<h3>'+(MU?'내 배치 자리 ':'배치 자리 ')+own+' / '+capN+'</h3><p class="small">배치 영웅 변경은 자리와 강화를 유지합니다. 배치 해제는 영웅 보유를 유지하고 강화 결정만 전액 돌려줍니다.</p><div class="r720Slots">'+st.slots.map((s,i)=>!MU||s.owner===my?slotCard(s,i):'').join('')+empties.join('')+'</div>'+
+  '<h3>'+(MU?'내 배치 자리 ':'배치 자리 ')+own+' / '+capN+'</h3><p class="small">배치 영웅 변경은 자리와 강화를 유지합니다. 배치 해제는 영웅 보유를 유지하고 직접 들인 강화 결정만 전액 돌려줍니다. 랜덤 소환 비용은 돌려주지 않습니다.</p><div class="r720Slots">'+st.slots.map((s,i)=>!MU||s.owner===my?slotCard(s,i):'').join('')+empties.join('')+'</div>'+
   '<h3>영웅 — 뒤의 영웅일수록 값이 비싸고 기본 위력이 높습니다</h3><div class="r720Heroes">'+ids.map(heroCard).join('')+'</div>'+
   '<div id="r720Msg">'+esc(msg||'')+'</div><div class="actions"><button id="r720Close" class="primary">닫기 (I)</button></div></div>');
  mine=true;
  try{const q=s=>document.querySelectorAll(s),say=r=>r.ok?(r.sent?'방장에게 요청했습니다. 곧 반영됩니다.':''):r.why==='full'&&MU?'함께 하기에서는 각자 영웅 1명만 배치할 수 있습니다.':(r.why==='locked'?'보스 '+r.need+'회 처치 후 영입할 수 있습니다.':WHY[r.why]||'지금은 할 수 없습니다.');
   const random=document.getElementById('r1477Random');if(random)random.onclick=async()=>{
-   if(random.disabled)return;random.disabled=true;const r=await towerRandomSummon();if(!mine||!G(()=>modal,false))return;render(r.ok?hname(r.id)+(r.kind==='place'?' 배치 완료':r.kind==='upgrade'?' 레벨 '+r.level:' 최대 레벨 · 정화 결정 '+r.refund+' 반환'):say(r));
+   if(random.disabled)return;random.disabled=true;const r=await towerRandomSummon();if(!mine||!G(()=>modal,false))return;render(r.ok?hname(r.id)+(r.kind==='place'?' 배치 완료':r.kind==='upgrade'?(r.asc?' 초월 +'+r.asc:' 레벨 '+r.level):''):say(r));
   };
   if(relicHtml)G(()=>R1482()?.bind?.(render),null);
   for(const b of q('[data-r720buy]'))b.onclick=()=>{const id=b.getAttribute('data-r720buy'),r=buy(id);render(r.sent?say(r):r.ok?(r.placed?hname(id)+' 영입 · 지금 자리에 배치했습니다.':hname(id)+' 영입 · '+(WHY[r.placeWhy]||'')+' 자리를 잡은 뒤 배치하세요.'):say(r));};
@@ -500,6 +513,6 @@ window.__STORYWORLD_HERO_DEFENSE_R720__=Object.freeze({revision:REV,enabled:()=>
   const a=allies.find(x=>x&&x.body===o);return a&&validAlly(a)?as(a,fn):undefined;},
  mpCommand,mpPublic,mpSync,mp:()=>({multi:multi(),guest:guest(),me:me(),cap:cap(),wallets:[...wal].map(([k,v])=>[k,Math.floor(v.crystals)]),res:{...mpRes}}),qaSkills,qaNudge,qaCast,qaFreeze:v=>{frozen=v===true;return frozen;},bodies:()=>allies.map(a=>a.body||null),
  state:()=>{if(here())ensure();return copy();},allies:()=>allies.map((a,i)=>({slot:i,x:a.x,y:a.y,cd:a.cd,dir:a.dir,anim:a.anim,moving:a.moving})),
- pure:Object.freeze({PRICES,MAX,FORMS,baseOf,idOf,info,order,price,tier,cost,slotStats,reward,clearBonus,fresh,doBuy,doPlace,doMove,doUpgrade,upgradeRefund,doRemove,doReplace,mpOwn,mpPlace,mpPrune,mpEncode,mpDecode,onHeroChange,anchorOf,think,planted,reachPoint,sideFace,TOWER_RANGE,faceToward,sideOf,sideHold}),
+ pure:Object.freeze({PRICES,MAX,ascCount,ascCost,ascPower,stageRandom1477,FORMS,baseOf,idOf,info,order,price,tier,cost,slotStats,reward,clearBonus,fresh,doBuy,doPlace,doMove,doUpgrade,upgradeRefund,doRemove,doReplace,mpOwn,mpPlace,mpPrune,mpEncode,mpDecode,onHeroChange,anchorOf,think,planted,reachPoint,sideFace,TOWER_RANGE,faceToward,sideOf,sideHold}),
  inspect:()=>({revision:REV,on,mine,stats:{...stats},lastError})});
 })();
