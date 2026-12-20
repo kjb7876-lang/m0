@@ -187,7 +187,10 @@ function fitEngine(e,s,c){if(c.r1377||c.r1377Fit||!s.ref)return false;const v=ab
 const DARK=new Map(),DARK_K=[1,.86,.74,.62];
 function darkImg(im,path,k){const key=path+'|'+k;let v=DARK.get(key);if(v!==undefined)return v;v=null;try{const w=im.naturalWidth||im.width,h=im.naturalHeight||im.height;if(w>0&&h>0&&typeof document!=='undefined'){const cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d');x.filter='brightness('+k+') contrast(1.1) saturate(1.15)';x.drawImage(im,0,0);v=cv;}}catch(_){v=null;}DARK.set(key,v);return v;}
 function formOf(e,t){const r=e&&e.maxHp>0&&Number.isFinite(e.hp)?e.hp/e.maxHp:1;return r>t[0]?0:r>t[1]?1:r>t[2]?2:3;}
-function place(e,s,D,c,S,f,sg,cmds,st0){let im=img(S.path);if(!im){stats.waiting++;return false;}
+/* R1504: 새 시트가 아직 안 읽혔을 때(처음 나온 몹·일기토 보스 등장 직후) 엔진 옛 그림이 1~8프레임 보이던 것 → 처음 1.5초 동안은 옛 몸 그림을 투명하게(alpha 0, 명령은 그대로 둬 기존 '시트 안 읽힘 → 엔진 그림' 검사와 맞음) 비운다(시트가 끝내 안 오면 1.5초 뒤 옛 그림으로 되돌려 사라지지 않게). */
+const LOADT=new WeakMap();
+function loadBlank(e,cmds,st0,c){const t=T();let t0=LOADT.get(e);if(t0==null){t0=t;LOADT.set(e,t0);}if(t-t0>1.5)return;if(!c||c.r1504Blank)return;c.style={...(c.style||{}),globalAlpha:0};c.r1504Blank=1;stats.loadBlank=(stats.loadBlank||0)+1;}
+function place(e,s,D,c,S,f,sg,cmds,st0){let im=img(S.path);if(!im){stats.waiting++;try{loadBlank(e,cmds,st0,c);}catch(_){}return false;}
  if(Array.isArray(D.darkBy)){const k=DARK_K[formOf(e,D.darkBy)];if(k<1)im=darkImg(im,S.path,k)||im;}
  /* R1392m: 표 phaseDark='<폴더>/' 면 보스 단계(e.phase) 1 이상(루시퍼 가면 공개·거짓 빛 붕괴)에 같은 이름의 '흰 날개가 검게 물든' 시트로 —
     옛 그림 R1239 darkFor(masks-r1239.js) 와 같은 규칙을 새 시트에. 칸·발 자리 같음, 아직 안 읽혔으면 1단계 시트 그대로 */
