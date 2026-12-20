@@ -1,6 +1,6 @@
 // R1503 무한의 탑 완전 3D 보스·영웅 모션 브라우저 검사(사용자 2026-12-20 "무한의탑 보스와 영웅 특히 3디 모션개선").
 //  실제 렌더되는 장면에서 뼈·몸통(래퍼) 자세를 게임 시간으로 재서 본다.
-//  ① 영웅 기본 공격 1·2·3타가 서로 다른 몸짓  ② Q·W·E·R 기술이 기본 공격과 다른 몸짓  ③ S 블링크 = 앞구르기
+//  ① 영웅 기본 공격 1·2·3타가 서로 다른 몸짓  ② Q·W·E·R 기술이 기본 공격과 다른 몸짓  ③ 움직이며 S 블링크 = 앞구르기(멈춘 S 는 R1511b 백스텝)
 //  ④ 피격 = 뒤로 젖혔다가 곧 제자리  ⑤ 쓰러짐 = 바라보던 쪽 앞으로  ⑥ 보스 휘두르기·내려찍기의 클립 타격 순간이 피해 시점(예고 끝)에 맞음
 //  ⑦ 보스 내려찍기 = 예고 동안 몸을 들어 올림  ⑧ 보스 걷기 배율이 이동 속도·보폭에 맞음  ⑨ 보스 작은 피격 반동  ⑩ 오류 0
 //  ⑪⑫ 영웅·보스 걷기 발 미끄러짐  ⑬ 걸으며 공격(다리 걷기 유지·타격 순간)  ⑭ 원거리 영웅 연타·걷기
@@ -57,7 +57,8 @@ await waitT(1.2);
  ok('② Q·W·E·R 기술 몸짓이 기본 공격(2·3타)과 다름(≥ .25 rad)',Object.values(D).every(v=>v>=.25),D);}
 await waitT(1.2);
 // ③ 블링크 앞구르기
-{const L=await rec(()=>p.keyboard.press('s'),.4);let m=0;for(const f of L)m=Math.max(m,tilt(f.wrapQ));ok('③ S 블링크 때 몸이 구름(래퍼 기울기 최대 ≥ 1.5 rad)',m>=1.5,{max:+m.toFixed(3),n:L.length});}
+/* R1511b(사용자 12-20 카드 '보스 보며 백스텝'): 멈춘 채 S 는 백스텝이 됐으니 구르기는 움직이며 S 로 잰다 */
+{await p.keyboard.down('ArrowRight');await waitT(.12);const L=await rec(()=>p.keyboard.press('s'),.4);await p.keyboard.up('ArrowRight');let m=0;for(const f of L)m=Math.max(m,tilt(f.wrapQ));ok('③ 움직이며 S 블링크 때 몸이 구름(래퍼 기울기 최대 ≥ 1.5 rad)',m>=1.5,{max:+m.toFixed(3),n:L.length});}
 await waitT(1);
 // ④ 피격
 {await qa('heroInvuln',false);const L=await rec(()=>qa('hurt',.03),.7);let m=0,mt=0;for(const f of L){const a=tilt(f.wrapQ);if(a>m){m=a;mt=f.t-L[0].t;}}const end=tilt(L[L.length-1].wrapQ);
