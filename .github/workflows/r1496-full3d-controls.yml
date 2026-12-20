@@ -11,6 +11,8 @@ on:
       - 'r96/client-source/tower-full3d-r1487.js'
       - 'r96/client-source/tower-motion-r1503.js'
       - 'r96/qa/r1503/**'
+      - 'r96/client-source/tower-hero-model-r1509.js'
+      - 'r96/qa/r1509/**'
   workflow_dispatch:
 permissions:
   contents: read
@@ -20,7 +22,7 @@ concurrency:
 jobs:
   keys:
     runs-on: ubuntu-22.04
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v6
         with:
@@ -39,6 +41,7 @@ jobs:
           node r96/qa/r1501/r1501-cpu-check.cjs
           node r96/qa/r1503/r1503-cpu-check.cjs
           node r96/qa/r1505/r1505-cpu-check.cjs
+          node r96/qa/r1509/r1509-cpu-check.cjs
       - name: Build site
         run: python scripts/build-r96.py
       - name: Install pinned test browser
@@ -74,6 +77,13 @@ jobs:
         run: |
           set -o pipefail
           OUT="$PWD/r96/qa/r1487/evidence-r1496/" timeout 2400 node r96/qa/r1503/r1503-browser.mjs 2>&1 | tee r96/qa/r1487/evidence-r1496/r1503-result.txt
+      - name: R1509 tower full-3D heroes = latest main-game 3D model (10 heroes, weapons, tone, ink, cache)
+        env:
+          SW_URL: http://127.0.0.1:4399/m0/
+          HEROES: hwando,gunner,slayer,michaela,hunter,lauren,neon,seoha,persona,ego
+        run: |
+          set -o pipefail
+          timeout 2400 node r96/qa/r1509/r1509-browser.mjs 2>&1 | tee r96/qa/r1487/evidence-r1496/r1509-result.txt
       - name: Print screenshots into the log (artifacts are not reachable from the review session)
         if: always()
         run: |
