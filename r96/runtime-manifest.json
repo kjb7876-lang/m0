@@ -80284,8 +80284,8 @@
     },
     {
       "path": "survival-r600.js",
-      "bytes": 109669,
-      "sha256": "80b3a6e9933e897e6d7088701918b92dab357c3d6f7a091a0417f2383a543982"
+      "bytes": 109805,
+      "sha256": "ae9debcebee43e5ec60714657de77ce43eaaaa7a9f2da5ff2ba19abbaf0fc0cd"
     },
     {
       "path": "survival-relic-r1482.js",
@@ -80304,8 +80304,8 @@
     },
     {
       "path": "survival-wings-r1430.js",
-      "bytes": 45402,
-      "sha256": "e74d4895138988f33d1b5a6570bde2140c19834bd5c578d19d665d58a098b323"
+      "bytes": 54415,
+      "sha256": "27d25f8380fadac5f923ff4b9b06c757aac6ff69e9849b068a83b9b62bcea2d7"
     },
     {
       "path": "swamp-hands-r474.js",
@@ -80689,7 +80689,7 @@
     }
   ],
   "fileCount": 16137,
-  "totalBytes": 2298155413,
+  "totalBytes": 2298164562,
   "webHTMLSha256": "c56f2d958235d9b8c03b0f7bb8b041506a840346b8bf3a0b30c5f0145fb47fdc",
   "largest": [
     {

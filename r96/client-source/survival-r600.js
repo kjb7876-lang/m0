@@ -281,7 +281,7 @@ function rosterPaths(R){const out=new Set();for(const e of [...R.normal,R.boss,R
 
 // ── 무대 들어가기 ──
 let goOpt=null;/* R1430: wings.go 가 이 한 번의 go 에 넘기는 선택값 */
-async function go(i){if(!S||entering)return false;const o=goOpt;goOpt=null;const duel=o&&o.duel?o.duel:null,quiet=!!(duel||o&&o.back);/* R1430: duel = 일기토 방으로(단계 번호는 그대로), back = 일기토에서 본진으로 돌아옴(서사·알림 다시 안 함) */if(duel)return goIn(i,duel.id,null,{id:duel.id,box:duelBoxOf(duel.id)||duel.box},quiet);const sid=S.ids[i],X=extOf(sid),id=X?X.host:sid;return goIn(i,id,X,null,quiet);}
+async function go(i){if(!S||entering)return false;const o=goOpt;goOpt=null;const duel=o&&o.duel?o.duel:null,quiet=!!(duel||o&&o.back);/* R1430: duel = 일기토 방으로(단계 번호는 그대로), back = 일기토에서 본진으로 돌아옴(서사·알림 다시 안 함) */if(duel){const DX=extOf(duel.id),did=DX?DX.host:duel.id;return goIn(i,did,DX,{id:did,box:duelBoxOf(did)||duel.box},quiet);}/* R1508: 남·서 문은 사몽 장(sm1006:키) — 그 장의 바탕 지역·사몽 명단으로 */const sid=S.ids[i],X=extOf(sid),id=X?X.host:sid;return goIn(i,id,X,null,quiet);}
 async function goIn(i,id,X,duel,quiet){const def=G(()=>regionById[id],null);if(!def)return false;
  narrStop();gems=[];beams=[];tails=[];S.ready=false;/* 들어가는 동안(엔진 tick 이 새 방으로 돌 수 있음) 단계 판정을 멈춘다 — 앞 지역 시각으로 '빈 방'을 보고 보스로 넘기던 문제 */if(!duel)S.i=i;S.phase='pre';S.narrating=false;S.narrEndAt=NaN;S.narrMinEnd=0;S.bossUp=false;S.clearAt=NaN;S.stageKills=0;if(!quiet)S.core.hp=Math.max(S.core.hp,CS().max*.5);
  S.moving=String(def.title||'');hud(true);if(X){S.moving=String(X.title);hud(true);}/* R1006 사몽 장 제목 *//* R850: 불러오기 창이 뜨기 전 빈 시간(지역 스크립트들이 그림을 먼저 읽는 1~3초)에도 넘어가는 중임을 보여 준다 */
