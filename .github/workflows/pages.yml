@@ -1145,6 +1145,8 @@ jobs:
         run: node r96/qa/r1477/r1477-integration-check.cjs
       - name: R1482 Survival relics, hidden awakening, hidden boss and obelisk final
         run: node r96/qa/r1482/r1482-cpu-check.cjs
+      - name: R1510 hero ascend look by relic combine stage (stage table, layered aura/motes/sigil/halo, alpha caps, ink-wash/local-light skip, no new WebGL) CPU check
+        run: node r96/qa/r1510/r1510-cpu-check.cjs
       - name: R1490 Movie mode travel cut for last302/last303 door walk (cinema only, no narration, no enemy near, route 14+ tiles) CPU check
         run: node r96/qa/r1490/r1490-cpu-check.cjs
       - name: R1484 tower first-entry prefetch, visible return button (B key), boss motion fixes (hit freeze, walk flicker, death cut) and tower-only breathing/lean/recoil

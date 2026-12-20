@@ -78303,6 +78303,11 @@
       "sha256": "b59a5fa41d5ed29bceacc846cf2facb2e297ed8cb9a380300aa36ba39375a1f4"
     },
     {
+      "path": "hero-ascend-r1510.js",
+      "bytes": 15641,
+      "sha256": "dc5c8218fe02f1fc97a6c14917221e325a6b4d63977f54a471ba2562d15c2a16"
+    },
+    {
       "path": "hero-attack-tone-r1306.js",
       "bytes": 4702,
       "sha256": "374b0aa53b7ef66ebf4aecb05c43317bc8dbaa8836ef9637b64ada2b00a5a376"
@@ -78654,8 +78659,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6593589,
-      "sha256": "c56f2d958235d9b8c03b0f7bb8b041506a840346b8bf3a0b30c5f0145fb47fdc"
+      "bytes": 6593636,
+      "sha256": "43a7232100b6a591dba0b054240d1d3b4b10619c4e953d7360fc1039deeaffd5"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -80688,9 +80693,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 16137,
-  "totalBytes": 2298155413,
-  "webHTMLSha256": "c56f2d958235d9b8c03b0f7bb8b041506a840346b8bf3a0b30c5f0145fb47fdc",
+  "fileCount": 16138,
+  "totalBytes": 2298171101,
+  "webHTMLSha256": "43a7232100b6a591dba0b054240d1d3b4b10619c4e953d7360fc1039deeaffd5",
   "largest": [
     {
       "path": "index.html",
