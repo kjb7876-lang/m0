@@ -11,6 +11,7 @@
 //  · AUTO_FIX(자동 배정 손질, R308 index.json 은 고치지 않고 여기서 덮는다):
 //    바흐 토카타와 푸가(toccata): 1부 dist00~dist05(악마화 나무의 정원 ~) → 생상스 죽음의 무도(danse-macabre). 사몽 서문(P) 절정 → 죽음의 무도.
 //    토카타는 뒤쪽 카이로노미콘 수문장 긴장 맵 2곳(kair10·kair02, 원래 쇼팽 전주곡 Op.45)에만 남긴다(사몽역행 RA 절정 정의는 맞서는 구역이 없어 실제로 틀리지 않음).
+//    R1506: 맨 첫 맵 dist00(악마화 나무의 정원)만 그리그 「산왕의 궁전에서」(mountain-king, R195 Musopen 퍼블릭 도메인 녹음, 사용자 2026-12-20). dist01~05 는 죽음의 무도 그대로.
 //  · 곡이 바뀔 때 R308 이 띄우는 알림도 label(id) 로 한국어 제목(작곡가 · 제목)을 쓴다.
 //  · 새 음원·내려받기 없음. 끄기: 설정에서 '자동'(손질만 남음), 손질까지 끄려면 localStorage 'storyworld.r353.bgm' 에 {"fix":false}.
 (()=>{'use strict';
@@ -38,7 +39,7 @@ const TRACKS=[
 const IDS=TRACKS.map(t=>t[0]),LABEL=Object.fromEntries(TRACKS.map(([id,t,c])=>[id,{title:t,composer:c}]));
 // 자동 배정 손질: 맵 id → 곡, 사몽 'samong:<장>' + 역할 → 곡.
 const AUTO_FIX=Object.freeze({
- maps:Object.freeze({dist00:'danse-macabre',dist01:'danse-macabre',dist02:'danse-macabre',dist03:'danse-macabre',dist04:'danse-macabre',dist05:'danse-macabre',kair10:'toccata',kair02:'toccata'}),
+ maps:Object.freeze({dist00:'mountain-king',dist01:'danse-macabre',dist02:'danse-macabre',dist03:'danse-macabre',dist04:'danse-macabre',dist05:'danse-macabre',kair10:'toccata',kair02:'toccata'}),
  samong:Object.freeze({'samong:P|climax':'danse-macabre'})});
 let prefs={mode:'auto',track:null,fix:true};try{prefs={...prefs,...JSON.parse(localStorage.getItem(KEY)||'{}')};}catch(_){}
 if(prefs.mode!=='fixed'||!LABEL[prefs.track])prefs.mode='auto';prefs.fix=prefs.fix!==false;
