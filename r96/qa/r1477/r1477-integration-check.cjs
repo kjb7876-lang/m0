@@ -8,6 +8,8 @@ function variant(v){return [seg(r1430,'const wings={};','// ── 멀티: 방�
  seg(v,'function unlocked(){','// ───────── 검사용'),seg(v,'async function go(floor)','function openDoor()'),
  seg(v,'function step()','function install()')].join('\n');}
 const pad=seg(hd,'function fresh(main)','function doMove(');
+const asc=seg(hd,'const ascCount=','function slotStats(');
+const cost=seg(hd,'function cost(kind,','const ascCount=');
 const random=seg(hd,'function stageRandom1477','function moveHere(');
 const legacyTower=process.env.SW_1396_TOWER?fs.readFileSync(process.env.SW_1396_TOWER,'utf8'):null;
 const boot=`
@@ -125,7 +127,7 @@ function actual(m){assert.equal(m.e.getWing().ready(),true);m.e.request();return
  ok('zero-kill starter/controlled hero, no hidden forms in RNG and no fallback through locked cards');
  // The random transaction uses the actual R720 validators and wallet operation.
  const walletBase=`
-  const MAX={slots:4,level:10},CORE_GAP=1.2,SLOT_GAP=.9,fin=Number.isFinite;
+  const MAX={slots:4,level:10,range:5,radius:5},CORE_GAP=1.2,SLOT_GAP=.9,fin=Number.isFinite;
   let st=fresh('hwando'),mine=true,allies=[],lastRoom=null;
   const G=(f,d)=>{try{return f()??d}catch(_){return d}};
   function towerLock(){}function T1477(){return policy;}function multi(){return false;}
@@ -140,7 +142,7 @@ function actual(m){assert.equal(m.e.getWing().ready(),true);m.e.request();return
  y.ensureImages=()=>y.assetPending|| (y.assetReject?Promise.reject(Error('missing image')):Promise.resolve());
  y.heroPaths=id=>[id];y.baseOf=id=>id;vm.createContext(y);
  const run=c=>vm.runInContext(c,y);
- run(pad+walletBase+random+';window=globalThis;');
+ run(pad+walletBase+cost+asc+random+';window=globalThis;');
  run('st.crystals=100');
  y.assetReject=true;assert.equal((await run('towerRandomSummon()')).ok,false);assert.equal(run('st.crystals'),100);assert.equal(run('st.slots.length'),0);
  y.assetReject=false;y.badProps=true;assert.equal((await run('towerRandomSummon()')).ok,false);assert.equal(run('st.crystals'),100);assert.equal(run('st.owned.hunter'),undefined);y.badProps=false;
@@ -153,9 +155,13 @@ function actual(m){assert.equal(m.e.getWing().ready(),true);m.e.request();return
  assert.equal(run('st.slots[0].lv'),1);
  const dupe=await run('towerRandomSummon()');assert.equal(dupe.kind,'upgrade');assert.equal(dupe.level,2);assert.equal(run('st.crystals'),13);
  run('st.slots[0].lv=10; st.crystals=100;');
- const capped=await run('towerRandomSummon()');assert.equal(capped.kind,'refund');assert.equal(capped.refund,25);assert.equal(run('st.crystals'),80);assert.equal(run('st.slots[0].lv'),10);
+ y.currentPoint={x:100,y:100};const ascended=await run('towerRandomSummon()');
+ assert.equal(ascended.kind,'upgrade');assert.equal(ascended.asc,1);assert.equal(run('st.crystals'),55);assert.equal(run('st.slots[0].lv'),10);
+ assert.equal(run('st.slots.length'),1);assert.equal(run('st.slots[0].ox'),4);
+ run('st.slots[0].asc=100;st.crystals=100');const continued=await run('towerRandomSummon()');
+ assert.equal(continued.asc,101);assert.equal(run('st.crystals'),55);
  run('st.crystals=39');assert.equal((await run('towerRandomSummon()')).why,'poor');assert.equal(run('st.crystals'),39);
- ok('real R720 placement success debits 45; duplicate +1; capped returns 25; asset/sync/stale/bad site/poor all retain wallet');
+ ok('real R720 placement success debits 45; duplicate +1; Lv10+ duplicates ascend without new slots or refund; asset/sync/stale/bad site/poor all retain wallet');
  assert.equal(fs.readFileSync(path.join(R,'client-source','tower-3d-r1431.js'),'utf8'),r1431);
  assert.equal(fs.readFileSync(path.join(R,'client-source','survival-tower-progression-r1477.js'),'utf8'),core);
  assert.match(sv,/const towerEntry=G\(\(\)=>window\.__STORYWORLD_TOWER_R1431__\?\.ownsWingTransition/);

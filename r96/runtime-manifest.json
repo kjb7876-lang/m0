@@ -78324,8 +78324,8 @@
     },
     {
       "path": "hero-defense-r720.js",
-      "bytes": 77510,
-      "sha256": "dc92c7a46064a1e96b38cb52255554e659f81e3b99be7cd8bee840fd2f6e8e00"
+      "bytes": 79493,
+      "sha256": "c20242dae4a0aab80c71d1fd5cef22d4b4f88231b78763900ccd24534f46e797"
     },
     {
       "path": "hero-dots-fx-r1041.js",
@@ -78344,8 +78344,8 @@
     },
     {
       "path": "hero-fx-3d-r1336.js",
-      "bytes": 6775,
-      "sha256": "adc338bb30eb5af01ee6ef60819ca68a86580a7303eb8b7b96fe2971745a7d18"
+      "bytes": 6813,
+      "sha256": "bd37e096f691717d0a140229fd79358cb2071229c33c4498e2f1dbb6d213d505"
     },
     {
       "path": "hero-fx-r102.js",
@@ -80294,8 +80294,8 @@
     },
     {
       "path": "survival-relic-r1482.js",
-      "bytes": 38119,
-      "sha256": "659edf38655cf098301877228ca4e07eb402c5e53678448202cf97373ed1d784"
+      "bytes": 39094,
+      "sha256": "769f36d47b8f0e24bb6aecb7aa09178bf0eeee938674493473d2f5ddb6f72808"
     },
     {
       "path": "survival-samong-r1006.js",
@@ -80709,7 +80709,7 @@
     }
   ],
   "fileCount": 16141,
-  "totalBytes": 2298248446,
+  "totalBytes": 2298251442,
   "webHTMLSha256": "c71cba968785f158e2db9c121e425cb38c9f15b81d33e96e0e26bd48a9bbc105",
   "largest": [
     {
