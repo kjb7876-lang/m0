@@ -50,7 +50,10 @@ await waitT(1.5);
  for(const k of ['w','e','r','f']){const h0=(await st()).boss.hp;await p.keyboard.press(k);await waitT(k==='r'?1.6:.9);const s=await st();const ck=k==='f'?'ego':k;
   ok('③ '+k.toUpperCase()+' 기술 → 재사용 대기·보스 체력 감소',s.cd[ck]>0&&s.boss.hp<h0-.002,{cd:s.cd[ck],h0,h1:s.boss.hp});
   if(k==='e'){try{await p.screenshot({path:OUT+'skill-e.png'});}catch(_){}}await waitT(1.1);}
- const ins=await p.evaluate(A+'.inspect().stats');ok('③ 절차적 3D 이펙트(nightglass) 읽힘·기술마다 생김',ins.ng==='ready'&&ins.ngCasts&&Object.keys(ins.ngCasts).length>=4,{ng:ins.ng,casts:ins.ngCasts});}
+ const ins=await p.evaluate(A+'.inspect().stats');const hfOn=await p.evaluate(()=>{const H=window.__STORYWORLD_TOWER_HEROFX_R1511__;return !!(H&&H.on());});
+ /* R1511(사용자 12-20 '탑 3D 스킬이펙트 개선'): 켜져 있으면 W·E·R·EGO 는 nightglass 대신 영웅 프레임 시트 → 기술마다 시트 판이 생겼는지 본다 */
+ if(hfOn)ok('③ 기술마다 이펙트 생김(R1511 프레임 시트)',ins.hfx&&['w','e','r','ego'].every(k=>ins.hfx[k]>=1),{hfx:ins.hfx});
+ else ok('③ 절차적 3D 이펙트(nightglass) 읽힘·기술마다 생김',ins.ng==='ready'&&ins.ngCasts&&Object.keys(ins.ngCasts).length>=4,{ng:ins.ng,casts:ins.ngCasts});}
 // ④ 걷기 모션 속도
 {await qa('heroAt',0,6);await qa('look',0,-.3);await p.keyboard.down('ArrowLeft');await waitT(.5);const s=await st();await p.keyboard.up('ArrowLeft');ok('④ 걸을 때 걷기 동작이 빨라짐(발 미끄러짐 줄임)',s.walkTS>1.5,{ts:s.walkTS});}
 // ⑤ 마우스 방식
@@ -72,6 +75,9 @@ await waitT(1.5);
  await qa('freezeBoss',true);await qa('heroAt',0,4);await qa('bossAt',0,-2);await qa('bossHp',.9);await p.keyboard.press('5');await waitT(1.4);if(!(await st()).lockOn){await p.keyboard.press('5');await waitT(1.4);}
  for(const k of ['w','e','r']){const h0=(await st()).boss.hp;await p.keyboard.press(k);await waitT(k==='r'?2.2:1.4);const s2=await st();ok('⑦ 원거리 '+k.toUpperCase()+' → 보스 체력 감소',s2.boss.hp<h0-.002&&s2.cd[k]>0,{h0,h1:s2.boss.hp});
   if(k==='w'){try{await p.screenshot({path:OUT+'ranged-w.png'});}catch(_){}}await waitT(1);}
- const c=(await p.evaluate(A+'.inspect().stats')).ngCasts||{};ok('⑦ 원거리 이펙트(choir-rail·paper-tempest·crownfall)',c['choir-rail']>=1&&c['paper-tempest']>=1&&c['crownfall']>=1,c);const cm=(await p.evaluate(A+'.inspect().stats')).ngCapMax;ok('⑦ 이펙트 불투명도 배율 ≤ .666(첫 0.1초 .6)',typeof cm==='number'&&cm>0&&cm<=.666,cm);}
+ const st7=await p.evaluate(A+'.inspect().stats'),hfOn7=await p.evaluate(()=>{const H=window.__STORYWORLD_TOWER_HEROFX_R1511__;return !!(H&&H.on());});
+ if(hfOn7){ok('⑦ 원거리 이펙트(R1511 기억사수 프레임 시트 W·E·R)',st7.hfx&&['w','e','r'].every(k=>st7.hfx[k]>=1),st7.hfx);
+  await p.keyboard.press('a');const ops=[];for(let i=0;i<6;i++){await waitT(.08);ops.push(...(await qa('fxList')).filter(f=>/^x:/.test(f.key)&&f.vis&&f.role!=='hit').map(f=>f.op));}const cm=Math.max(0,...ops);ok('⑦ 이펙트 불투명도 ≤ .666(R1511 시트)',ops.length>0&&cm>0&&cm<=.666,{cm,n:ops.length});}
+ else{const c=st7.ngCasts||{};ok('⑦ 원거리 이펙트(choir-rail·paper-tempest·crownfall)',c['choir-rail']>=1&&c['paper-tempest']>=1&&c['crownfall']>=1,c);const cm=st7.ngCapMax;ok('⑦ 이펙트 불투명도 배율 ≤ .666(첫 0.1초 .6)',typeof cm==='number'&&cm>0&&cm<=.666,cm);}}
 const ins=await p.evaluate(A+'.inspect()');ok('⑥ 오버레이 오류 0·페이지 오류 0',ins.stats.errors===0&&errs.length===0,{e:ins.lastError,errs:errs.slice(0,3)});
 await b.close();console.log(fail?'R1496 브라우저 실패 '+fail:'R1496 브라우저 통과');process.exit(fail?1:0);

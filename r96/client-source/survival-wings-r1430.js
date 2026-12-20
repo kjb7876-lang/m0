@@ -260,13 +260,14 @@ function step(dt){const x=ensureRun();if(!x)return false;const b=B(),S=x.S,t=now
   if(nw.length){const Lk=k=>PORTAL_LOOK[k.side]||PORTAL_LOOK.E,fk=nw.find(k=>k.side!=='E'&&k.i===0),tail=(fk?' · '+FIRST_LINE[fk.side]:'')+' · '+C.PORTAL_OPEN+'물결 동안';
    if(nw.length===1)say(Lk(nw[0]).side+' 「'+Lk(nw[0]).title+'」이 열렸습니다 · '+(nw[0].name||'')+tail,fk?5.2:4);
    else{say(nw.map(k=>Lk(k).side).join('·')+' 문이 함께 열렸습니다 · '+C.PORTAL_OPEN+'물결 동안',3);/* 심사(R1508b): 한 줄이 길어 음악 상자에 잘림 → 둘로 나눔 */const k2=fk||nw[nw.length-1];setTimeout(()=>{try{say('「'+Lk(k2).title+'」 '+(k2.name||'')+(fk?' · '+FIRST_LINE[fk.side]:''),3.6);}catch(_){}},3100);}snd('boss');stats.openToasts=(stats.openToasts||0)+1;}
+  for(const k of nw)G(()=>window.__STORYWORLD_MOB_DIR_ART_R1377__.warmDuel(k.id,k.name,hostOf(k.id)),0);/* R1504d 문이 열릴 때 보스 시트 미리 받기(열린 쪽마다) */
   x.wasSides=openMap(so);}x.wasOpen=pi.open;
  const ps=walkers(),mp=G(()=>b.multi(),false),on=q=>ps.some(p=>Math.hypot(p.x-q.x,p.y-q.y)<C.ENTER_R);
  if(ps.length&&!b.busy()&&(mp||!G(()=>modal,false))){/* 멀티는 강화 창을 열어 둔 채로도 전투가 흐른다 → 창 때문에 문이 막히지 않는다 */
   for(const k of so){if(!k.open)continue;const spot=x.portal&&x.portal.side===k.side?x.portal:portalSpot(A,k.side);if(spot&&on(spot)){enterDuel(k.key,k.side);return true;}}/* R1508b: 열린 쪽 어느 문이든 */
   if(!mp)for(const k of ['S','W','N']){const h=wings[k];if(!h||!G(()=>h.ready()===true,false))continue;const q=portalSpot(A,k);if(on(q)){enterWing(k,h);return true;}}}
  ui(t);return true;}
-function enterDuel(key,side){const x=X,b=B(),S=x.S,ent=side?sideAt(side,x.idx,x.sIdx,x.wIdx):chainAt(x.idx,x.sIdx,x.wIdx);if(!ent||x.busy||side&&!ent.avail)return false;const host=hostOf(ent.id);if(!host){say('문이 열리지 않았습니다 · 사몽 장을 찾지 못했습니다',3);return false;}x.busy=true;
+function enterDuel(key,side){const x=X,b=B(),S=x.S,ent=side?sideAt(side,x.idx,x.sIdx,x.wIdx):chainAt(x.idx,x.sIdx,x.wIdx);if(!ent||x.busy||side&&!ent.avail)return false;const host=hostOf(ent.id);if(!host){say('문이 열리지 않았습니다 · 사몽 장을 찾지 못했습니다',3);return false;}x.busy=true;G(()=>window.__STORYWORLD_MOB_DIR_ART_R1377__.warmDuel(ent.id,ent.name,host),0);/* R1504d */
  x.simP=simParams();x.sim={core:S.core.hp,mobs:waveAlive(),w:waveClean(x.w),over:false};x.simAcc=0;b.creditGems();x.duel={idx:ent.i,side:ent.side,finale:ent.finale,id:ent.id,name:ent.name,key,boss:null,state:'enter',leave:false,t0:now()};
  const box=duelBox(G(()=>window.__STORYWORLD_EXPLORATION__.layout(host).bounds,null));/* R1508: 사몽·역행 장은 그 장의 바탕 지역(host) 지도 */
  Promise.resolve(b.go(S.i,{duel:{id:ent.id,box}})).then(ok=>{x.busy=false;if(!ok||!G(()=>room.survivalR600.duelR1430===true,false)){x.duel=null;stats.backFail++;say('문이 열리지 않았습니다 · 잠시 뒤 다시 들어가 보세요',3);if(!SV().here())goBack({});else S.ready=true;/* R600 go 는 실패하면 ready 를 되돌리지 않는다 */}}).catch(e=>{x.busy=false;x.duel=null;fail(e);});return true;}

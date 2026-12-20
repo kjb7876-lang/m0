@@ -8,7 +8,7 @@
 //   2단계 조합이 없는 채로 3번 연속 뽑으면 다음 뽑기는 가진 조각의 짝(짝 보정) · 오라 계획을 매 장면마다 새로 만들지 않음 · 창에 조합표.
 //   값(뽑기 25·조합 15/40·분해 12/30/80·각성 60·각성 조건)은 그대로.
 (()=>{'use strict';
-const KEY='storyworld.r1482.relic',REV='R1486-relic-4';
+const KEY='storyworld.r1482.relic',REV='R1486-relic-5';
 if(window.__STORYWORLD_SURVIVAL_RELIC_R1482__)return;
 const G=(f,d)=>{try{const v=f();return v===undefined||v===null?d:v;}catch(_){return d;}};
 const SV=()=>window.__STORYWORLD_SURVIVAL_R600__,HD=()=>window.__STORYWORLD_HERO_DEFENSE_R720__,T1477=()=>window.__STORYWORLD_SURVIVAL_TOWER_PROGRESSION_R1477__,WG=()=>window.__STORYWORLD_SURVIVAL_WINGS_R1430__;
@@ -30,7 +30,7 @@ const HIDDEN_HP=1.5;
 const PITY=3;/* 2단계 조합 없이 연속으로 뽑은 횟수가 이만큼이면 다음 한 번은 짝 조각 */
 const LS_RATE=.04;/* 흡혈은 초당 최대 체력 4%까지 */
 
-// 성유물 24종(1단계 12 · 2단계 8 · 신화 4). 계열은 오라 모양을 정한다: edge 검기 · shade 잔영 · ward 방벽 · time 시공.
+// 성유물 34종(1단계 16 · 2단계 12 · 신화 6). 계열은 오라 모양을 정한다: edge 검기 · shade 잔영 · ward 방벽 · time 시공.
 const R=(id,tier,fam,name,s)=>Object.freeze({id,tier,fam,name,s:Object.freeze(s)});
 const RELICS=Object.freeze([
  R('edge1',1,'edge','날 선 검기 조각',{atk:.08}),R('edge2',1,'edge','붉은 흡혈 조각',{ls:.02}),R('edge3',1,'edge','깨뜨리는 일격 조각',{boss:.1}),
@@ -42,11 +42,20 @@ const RELICS=Object.freeze([
  R('wardA',2,'ward','되살아나는 방벽',{dr:.1,regen:.007}),R('wardB',2,'ward','두꺼운 방벽',{dr:.08,hp:.15}),
  R('timeA',2,'time','감긴 태엽',{blink:.2,special:.16}),R('timeB',2,'time','결정 순환',{luck:.15,regen:.005}),
  R('edgeM',3,'edge','핏빛 처형의 검기',{atk:.3,ls:.06,boss:.3}),R('shadeM',3,'shade','천 겹 잔영',{haste:.3,dodge:.12,atk:.1}),
- R('wardM',3,'ward','꺼지지 않는 성벽',{dr:.2,regen:.012,hp:.25}),R('timeM',3,'time','멈춘 시계탑',{blink:.35,special:.3,luck:.25,haste:.1})]);
+ R('wardM',3,'ward','꺼지지 않는 성벽',{dr:.2,regen:.012,hp:.25}),R('timeM',3,'time','멈춘 시계탑',{blink:.35,special:.3,luck:.25,haste:.1}),
+ R('edge4',1,'edge','균열 쐐기',{boss:.07,atk:.04}),R('shade4',1,'shade','달그림자 실',{dodge:.03,haste:.04}),
+ R('ward4',1,'ward','회복의 밀랍',{hp:.05,regen:.002}),R('time4',1,'time','남은 모래',{special:.07,blink:.05}),
+ R('edgeC',2,'edge','균열 추적검',{boss:.16,atk:.08,dodge:.04}),R('shadeC',2,'shade','달실 매듭',{haste:.09,dodge:.07,blink:.10}),
+ R('wardC',2,'ward','견딤의 밀랍인장',{hp:.13,regen:.005,dr:.05}),R('timeC',2,'time','모래 전령',{special:.14,blink:.12,haste:.06}),
+ R('edgeN',3,'edge','월영 파수검',{boss:.25,atk:.20,haste:.14,dodge:.10}),R('wardN',3,'ward','영원의 밀랍시계',{hp:.22,regen:.009,dr:.09,blink:.22,special:.22})
+]);
 const BY=Object.freeze(Object.fromEntries(RELICS.map(r=>[r.id,r])));
-// 조합 12가지: 같은 두 장이 아니라 정해진 두 장을 합친다(순서 무관).
+// 조합 23가지: 같은 두 장이 아니라 정해진 두 장을 합친다(순서 무관).
 const RECIPES=Object.freeze([['edge1','edge2','edgeA'],['edge1','edge3','edgeB'],['shade1','shade2','shadeA'],['shade1','edge1','shadeB'],['ward1','ward2','wardA'],['ward1','ward3','wardB'],['time1','time2','timeA'],['time3','ward2','timeB'],['shade3','time1','timeA'],
- ['edgeA','edgeB','edgeM'],['shadeA','shadeB','shadeM'],['wardA','wardB','wardM'],['timeA','timeB','timeM']].map(a=>Object.freeze(a)));
+ ['edgeA','edgeB','edgeM'],['shadeA','shadeB','shadeM'],['wardA','wardB','wardM'],['timeA','timeB','timeM'],
+ ['edge4','shade2','edgeC'],['edge4','edge3','edgeC'],['shade4','shade3','shadeC'],['shade4','shade1','shadeC'],
+ ['ward4','ward1','wardC'],['ward4','ward2','wardC'],['time4','time1','timeC'],['time4','time2','timeC'],
+ ['edgeC','shadeC','edgeN'],['wardC','timeC','wardN']].map(a=>Object.freeze(a)));
 const T1=RELICS.filter(r=>r.tier===1).map(r=>r.id);
 const STAT_NAME=Object.freeze({atk:'공격력',ls:'흡혈',boss:'보스 피해',haste:'공격 속도',dodge:'회피',blink:'블링크 재사용',dr:'받는 피해 감소',regen:'초당 회복',hp:'최대 체력',special:'특수기 재사용',luck:'처치 시 결정 +1 확률'});
 const pct=v=>Math.round(v*1000)/10;

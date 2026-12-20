@@ -5,7 +5,7 @@ const R=path.resolve(process.env.SW_R96||path.join(__dirname,'../..'));
 const T=fs.readFileSync(path.join(R,'runtime-text','survival-relic-r1482.js'),'utf8');
 const C=fs.readFileSync(path.join(R,'client-source','survival-relic-r1482.js'),'utf8');
 let n=0;const ok=(c,m)=>{assert(c,m);n++;};
-ok(T===C,'runtime-text 사본 같음');ok(T.includes("REV='R1486-relic-4'"),'판 4');
+ok(T===C,'runtime-text 사본 같음');ok(T.includes("REV='R1486-relic-5'"),'판 5(R1512 성유물 34종)');
 ok(!T.includes('living(F.boss)&&!low)'),'저사양에서 연결선·방패를 통째로 빼지 않음');
 ok(T.includes("ctx.globalAlpha=low?.36:")&&T.includes("if(!low)ctx.setLineDash?.([6,6]);")&&T.includes("{alpha:low?.26:.3}"),'저사양은 실선·고정 밝기');
 ok(T.includes("F.zoneHitAt=t;"),'안전지대 피해 시각 기록');
