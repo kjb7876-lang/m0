@@ -34,12 +34,12 @@ const HEROES=['hwando','seoha','neon','michaela','lauren','hunter','slayer','gun
  const L={n:12,cols:4,loop:true,fps:20,from:4,to:8};const fr=[];for(let t=0;t<1;t+=.013)fr.push(P.frame(L,t));ok(fr.every(f=>f>=4&&f<8)&&new Set(fr).size===4,'⑤ 반복 구간',[...new Set(fr)]);
  const u=P.uv(d,5);ok(Math.abs(u.ox-.25)<1e-9&&Math.abs(u.oy-1/3)<1e-9&&Math.abs(u.rx-.25)<1e-9&&Math.abs(u.ry-1/3)<1e-9,'⑤ 칸 uv(5번 = 2열 2행)',u);
  ok(P.frame(d,0,false,5)===5&&P.frame(d,.39,false,5)===11&&P.frame(d,0,false,NaN)===0&&P.frame(d,0,false,99)===11,'⑤ 판마다 시작 칸(st)',[P.frame(d,0,false,5),P.frame(d,0,false,99)]);
-{const g=P.plan('gunner','ranged').r.find(x=>x.sheet==='gunnerR'&&x.use==='air');ok(g&&g.start>=4,'⑤ 기억사수 R 폭발은 빈 첫 칸 건너뜀',g&&g.start);}
+{const g=P.plan('gunner','ranged').r.find(x=>x.use==='air');const st=g&&(Number.isFinite(g.start)?g.start:P.SHEETS[g.sheet].start);ok(g&&st>=4,'⑤ 기억사수 R 폭발은 빈 첫 칸 건너뜀',[g&&g.sheet,st]);}
  let distinct=0;{const s=new Set();for(let t=0;t<.4;t+=.02)s.add(P.frame(d,t));distinct=s.size;}ok(distinct>=10,'⑤ 재생 중 칸이 실제로 바뀜',distinct);}
 // ⑥ 알파: 표 base 는 R1475 상한 .666 을 넘어도 탑 fxAlpha 가 자르지만, 표 자체도 1 이하·hit 역할은 적중에만
 {const bad=[];for(const h of HEROES)for(const kind of ['melee','ranged']){const pl=P.plan(h,kind);for(const [a,L] of Object.entries(pl))for(const x of L){if(!(x.base>0&&x.base<=1))bad.push([h,a,'base',x.base]);if((x.role==='hit')!==(a==='hit'))bad.push([h,a,'role',x.role]);}}ok(!bad.length,'⑥ 알파 기본값·역할',bad);}
 // ⑦ 색: 흰 시트는 영웅 색을 곱함(색 0xRRGGBB), 고유 색 시트는 색 없음
-{const bad=[];for(const h of HEROES)for(const kind of ['melee','ranged'])for(const L of Object.values(P.plan(h,kind)))for(const x of L){const white=/^white/.test(x.sheet);if(white!==(typeof x.color==='number'&&x.color>=0&&x.color<=0xffffff))bad.push([h,x]);}ok(!bad.length,'⑦ 흰 시트만 영웅 색 곱함',bad);
+{const bad=[];for(const h of HEROES)for(const kind of ['melee','ranged'])for(const L of Object.values(P.plan(h,kind)))for(const x of L){const white=/^white/.test(x.sheet),hasC=typeof x.color==='number'&&x.color>=0&&x.color<=0xffffff;if(white?!hasC:(hasC&&x.color!==x.tint))bad.push([h,x]);}ok(!bad.length,'⑦ 흰 시트만 영웅 색 곱함(고유 시트는 명시 tint 일 때만)',bad);
  ok(P.colorOf('persona')!==P.colorOf('hwando')&&P.colorOf('ego')!==P.colorOf('hwando'),'⑦ 페르소나·EGO 고유색(환도와 다름)');}
 // ⑧ 탑 파일 연결: 프레임 시트 표를 쓰고, 기본값으로 nightglass 절차 이펙트·한 장 그림을 쓰지 않음(끄기 키로만 옛 모습)
 {const tf=fs.readFileSync(ROOT+'/r96/client-source/tower-full3d-r1487.js','utf8');
@@ -48,4 +48,22 @@ const HEROES=['hwando','seoha','neon','michaela','lauren','hunter','slayer','gun
  const html=fs.readFileSync(ROOT+'/r96/runtime-text/index.html','utf8');const i1=html.indexOf('tower-full3d-r1487.js'),i2=html.indexOf('tower-herofx-r1511.js');ok(i1>0&&i2>i1,'⑧ 스크립트 태그(탑 파일 뒤)');
  const man=JSON.parse(fs.readFileSync(ROOT+'/r96/runtime-manifest.json','utf8'));const has=p=>JSON.stringify(man).includes(p);ok(has('tower-herofx-r1511.js'),'⑧ 매니페스트');
  ok(fs.readFileSync(ROOT+'/scripts/verify-r96-public.py','utf8').includes('tower-herofx-r1511.js'),'⑧ 공개 확인 목록');}
+
+// ⑧ 심사 2차(6.93) 반영: R 은 영웅마다 본편 고유 손그림 시트(흰 시트 색 곱하기가 아님)로 서로 달라야 하고, 기억사수 A·Q·W·R·슬레이어 Q·E 도 고유 시트
+{const own=(h,kind,a)=>P.plan(h,kind)[a].filter(x=>!/^(white|trail_)/.test(x.sheet)).map(x=>x.sheet);
+ const R={};for(const h of ['hwando','slayer','gunner','neon','seoha','hunter','lauren','michaela','persona'])R[h]=own(h,['gunner','hunter','lauren','michaela','persona'].includes(h)?'ranged':'melee','r');
+ ok(Object.values(R).every(L=>L.length>=1),'⑧ R 마다 영웅 고유 시트',R);
+ ok(new Set(Object.values(R).map(L=>L[0])).size===9,'⑧ R 고유 시트가 영웅끼리 다름',R);
+ const bad=[];for(const a of ['a','q','w','r'])if(!own('gunner','ranged',a).length)bad.push('gunner.'+a);for(const a of ['q','e'])if(!own('slayer','melee',a).length)bad.push('slayer.'+a);
+ ok(!bad.length,'⑧ 기억사수 A·Q·W·R·슬레이어 Q·E 고유 시트',bad);
+ const ex=[];for(const h of ['hwando','slayer','neon'])for(const x of P.plan(h,'melee').r)if(x.sheet==='whiteMulti')ex.push(h);ok(!ex.length,'⑧ R 에 머리 높이 가로 줄(whiteMulti) 안 씀',ex);
+ const big=P.plan('slayer','melee').r.find(x=>!/^white/.test(x.sheet));ok(big&&big.size>=6,'⑧ R 고유 판 크기 ≥6 m',big&&big.size);}
+// ⑨ 심사 3차(7.4) 반영: 기억사수 Q(긴 탄도)·W(부채 세 줄)·E(착탄 폭발)는 고유 시트가 서로 겹치지 않고, W 는 갈래 ≥3, Q 는 가로로 긴 판(ax ≥3)
+{const own=a=>P.plan('gunner','ranged')[a].filter(x=>!/^(white|trail_)/.test(x.sheet)).map(x=>x.sheet);const q=own('q'),w=own('w'),e=own('e');
+ ok(q.length&&w.length&&e.length&&!q.some(x=>w.includes(x)||e.includes(x))&&!w.some(x=>e.includes(x)),'⑨ 기억사수 Q·W·E 고유 시트 서로 다름',{q,w,e});
+ ok(P.plan('gunner','ranged').w.filter(x=>Number.isFinite(x.yawOff)).length>=3,'⑨ 기억사수 W 부채 세 줄');
+ ok(P.plan('gunner','ranged').q.some(x=>(P.SHEETS[x.sheet].ax||1)>=3&&x.use==='axial'),'⑨ 기억사수 Q 긴 탄도 판');
+ ok(P.plan('gunner','ranged').r.filter(x=>!/^white/.test(x.sheet)).length>=2,'⑨ 기억사수 R 연기 + 푸른 불꽃');
+ ok(!P.plan('neon','melee').e.some(x=>x.sheet==='neLance'),'⑨ 네온 E 도형 같은 타원 고리 안 씀');}
+ok(!P.plan('slayer','melee').r.some(x=>x.use==='ground'&&/Ring/.test(x.sheet)),'⑩ 11절: 십자가(슬레이어 R) 둘레 바닥 고리 없음');
 console.log(process.exitCode?'R1511 CPU 실패':'R1511 CPU 통과 '+n);
