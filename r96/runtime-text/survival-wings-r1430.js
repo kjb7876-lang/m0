@@ -65,8 +65,11 @@ const eastAt=i=>Number.isInteger(i)&&i>=0&&i<EAST.length?EAST[i]:null;
 //  이름은 samong-r103 EP.boss.name 원본 그대로(안내용), 실제 보스는 R1006 사몽 장 명단(그 장 바탕 지역·기증 배우·사몽 전용 그림)을 그대로 부른다.
 //  동을 다 깨면 남, 남을 다 깨면 서가 같은 7물결 주기로 열린다. 서 끝은 미카엘라 결전(처치 없음, 매듭 4개) — R1010 begin 을 일기토 방에서 그대로 부른다.
 const SM_IDS=k=>'sm1006:'+k;
-const SOUTH=Object.freeze([['P','코어 아래의 검은 뿌리'],['S-01','봉합부인'],['S-02','순찰자'],['S-03','검은 고리'],['S-04','강재헌'],['S-05','교주의 인장'],['S-06','상대 초인'],['S-07','페르소나']].map(r=>Object.freeze({id:SM_IDS(r[0]),key:r[0],name:r[1]})));
-const WEST=Object.freeze([['RA','순찰자'],['RB','총지배인'],['RC','재판관'],['RD','첫 번째 나팔'],['RE','백색 사수'],['RF','스토리텔러'],['RG','일곱 번째 나팔'],['M','미카엘라',true]].map(r=>Object.freeze(r[2]?{id:SM_IDS(r[0]),key:r[0],name:r[1],finale:true}:{id:SM_IDS(r[0]),key:r[0],name:r[1]})));
+// R1508b(사용자 12-20 11:16Z "조금더 일찍 열리게 하지만 스토리상으로는 문제없게"): 남·서 보스마다 need = 그 사몽 장이 꿈꾸는 원래 이야기(장 바탕 지역 host·보스 기증 지역 donor)의
+//  동쪽 보스를 이미 깬 수. samong-r103 원본에서 1+max(동 순번(host),동 순번(donor)) 를 명단 순서로 누적 최대(단조)한 값. 미카엘라(엔딩)는 동쪽 29명 뒤. 서는 남을 다 깬 뒤.
+const SOUTH_NEED=[1,8,8,8,12,12,14,28],WEST_NEED=[0,9,9,27,27,28,29,29];
+const SOUTH=Object.freeze([['P','코어 아래의 검은 뿌리'],['S-01','봉합부인'],['S-02','순찰자'],['S-03','검은 고리'],['S-04','강재헌'],['S-05','교주의 인장'],['S-06','상대 초인'],['S-07','페르소나']].map((r,i)=>Object.freeze({id:SM_IDS(r[0]),key:r[0],name:r[1],need:SOUTH_NEED[i]})));
+const WEST=Object.freeze([['RA','순찰자'],['RB','총지배인'],['RC','재판관'],['RD','첫 번째 나팔'],['RE','백색 사수'],['RF','스토리텔러'],['RG','일곱 번째 나팔'],['M','미카엘라',true]].map((r,i)=>Object.freeze(r[2]?{id:SM_IDS(r[0]),key:r[0],name:r[1],need:WEST_NEED[i],finale:true}:{id:SM_IDS(r[0]),key:r[0],name:r[1],need:WEST_NEED[i]})));
 const LISTS=Object.freeze({E:EAST,S:SOUTH,W:WEST});
 // 문 생김새: 같은 문 그림(portal-gold)에 엔진 기록기가 받는 필터만 — 동 먹+금, 남 사몽 보라, 서 역행 청회색(기획서 3.1). drop-shadow·blur 는 쓰지 않는다(Three.js Legacy).
 const PORTAL_LOOK=Object.freeze({E:Object.freeze({title:'이야기의 문',side:'동쪽',filter:'none',ink:'#f0dca0'}),S:Object.freeze({title:'사몽의 문',side:'남쪽',filter:'hue-rotate(225deg) saturate(1.25)',ink:'#e2c8ff'}),W:Object.freeze({title:'역행의 문',side:'서쪽',filter:'hue-rotate(195deg) saturate(.6) brightness(1.08)',ink:'#b8c8dc'})});
@@ -75,9 +78,21 @@ const cnt=(v,max)=>clamp(Math.floor(Number.isFinite(+v)?+v:0),0,max);
 function chainAt(ei,si,wi){const e=cnt(ei,EAST.length),s=cnt(si,SOUTH.length),w=cnt(wi,WEST.length);
  const mk=(side,i)=>{const L=LISTS[side],r=L[i];return {side,i,total:L.length,id:r.id,name:r.name,finale:!!r.finale};};
  if(e<EAST.length)return mk('E',e);if(s<SOUTH.length)return mk('S',s);if(w<WEST.length)return mk('W',w);return null;}
-// 문 정보: 지금 차례 쪽 문만 7물결 주기로 연다(동 포탈 portalInfo 규칙 그대로).
-function portalFor(done,wonKey,ei,si,wi){const c=chainAt(ei,si,wi);if(!c){const p=portalInfo(done,wonKey,-1,0);return {...p,open:false,side:null,name:null,id:null,i:-1,total:0};}
- return {...portalInfo(done,wonKey,c.i,c.total),side:c.side,name:c.name,id:c.id,i:c.i,total:c.total,finale:c.finale};}
+// R1508b: 이긴 창 키 — 숫자 하나(예전 꼴)면 세 쪽 모두, {E,S,W} 면 쪽마다.
+const wonOf=(wk,side)=>{const v=wk&&typeof wk==='object'?wk[side]:wk;return Number.isFinite(+v)&&v!==null&&v!==''?Math.floor(+v):-1;};
+// R1508b: 그 쪽 문을 지금 쓸 수 있나(차례 보스가 남았고, 그 보스가 꿈꾸는 동쪽 이야기를 이미 지났나). 동은 늘, 남은 need, 서는 남을 다 깬 뒤 need.
+function sideAt(side,ei,si,wi){const e=cnt(ei,EAST.length),s=cnt(si,SOUTH.length),w=cnt(wi,WEST.length),L=LISTS[side];if(!L)return null;const i=side==='E'?e:side==='S'?s:w;if(i>=L.length)return null;
+ const r=L[i],avail=side==='E'||(side==='S'?e>=r.need:s>=SOUTH.length&&e>=r.need);return {side,i,total:L.length,id:r.id,name:r.name,finale:!!r.finale,need:side==='E'?0:r.need,avail};}
+// R1508b: 동·남·서 각 쪽 — 쓸 수 있는 쪽은 같은 7물결 창에 함께 열린다(이긴 창은 쪽마다 따로).
+function sidesOpen(done,wonKeys,ei,si,wi){return ['E','S','W'].map(side=>{const c=sideAt(side,ei,si,wi);if(!c)return {side,open:false,avail:false,i:-1,total:LISTS[side].length,id:null,name:null};
+ const p=portalInfo(done,wonOf(wonKeys,side),c.i,c.total);return {...p,...c,open:!!(c.avail&&p.open)};});}
+// 문 정보(대표 문: 안내·방향): 차례가 남은 첫 쪽(동 → 남 → 서). 열림은 그 쪽 이긴 창 기준.
+function portalFor(done,wonKey,ei,si,wi){const c=chainAt(ei,si,wi);if(!c){const p=portalInfo(done,wonOf(wonKey,'E'),-1,0);return {...p,open:false,side:null,name:null,id:null,i:-1,total:0};}
+ return {...portalInfo(done,wonOf(wonKey,c.side),c.i,c.total),side:c.side,name:c.name,id:c.id,i:c.i,total:c.total,finale:c.finale};}
+// R1508b: 서쪽 결전 '역행판' — 매듭 자리를 미카엘라 세로축(cx)으로 뒤집어 반대 방향으로 감긴 것처럼 놓는다. 엉뚱한 자리는 그대로.
+function mirrorKnots(pts,cx){if(!Array.isArray(pts)||!Number.isFinite(+cx))return pts;for(const p of pts)if(p&&Number.isFinite(p.x)&&Number.isFinite(p.y))p.x=2*cx-p.x;return pts;}
+// 역행판 장막: 청회색 옅은 막(누르기를 막지 않는다, blur·drop-shadow 없음).
+const REV_VEIL='position:fixed;inset:0;pointer-events:none;z-index:8970;background:radial-gradient(ellipse at 50% 48%,transparent 34%,rgba(111,143,176,.16) 78%,rgba(70,92,124,.16) 100%)';
 const atSide=(side,i)=>{const L=LISTS[side]||EAST;return Number.isInteger(i)&&i>=0&&i<L.length?L[i]:null;};
 const SMZ=()=>G(()=>window.__STORYWORLD_SURVIVAL_SAMONG_R1006__,null),FINALE=()=>G(()=>window.__STORYWORLD_SURVIVAL_FINALE_R1010__,null);
 const hostOf=id=>String(id||'').startsWith('sm1006:')?G(()=>SMZ().stage(id).host,null):id;
@@ -117,13 +132,13 @@ function registerWing(side,h){if(side!=='N')return false;/* R1508: 남·서는 �
 const PHASES=['spawn','fight','rest'],DSTATES=['enter','in','won','leave','lost','abort','final'];/* R1508 final = 미카엘라 엔딩(뒤에 붙여 옛 번호 유지) */
 const r1=v=>Math.round(v*10)/10;
 function mpPack(x){if(!x||!x.w)return null;const w=waveClean(x.w),D=x.duel;
- return {v:1,w:[w.n,Math.max(0,PHASES.indexOf(w.phase)),r1(w.rest),w.done,Math.ceil(w.left)],nd:SIDES.map(sd=>{const n=(x.nests||[]).find(q=>q.side===sd);return Math.max(0,Math.floor(fin(n&&n.downUntil,0)));}),ix:Math.max(0,Math.floor(fin(x.idx,0))),sx:Math.max(0,Math.floor(fin(x.sIdx,0))),wx:Math.max(0,Math.floor(fin(x.wIdx,0))),ds:D&&(D.side==='S'||D.side==='W')?D.side:'E',wk:Math.floor(fin(x.wonKey,-1)),ra:Number.isFinite(x.regionAt)?1:0,
+ return {v:1,w:[w.n,Math.max(0,PHASES.indexOf(w.phase)),r1(w.rest),w.done,Math.ceil(w.left)],nd:SIDES.map(sd=>{const n=(x.nests||[]).find(q=>q.side===sd);return Math.max(0,Math.floor(fin(n&&n.downUntil,0)));}),ix:Math.max(0,Math.floor(fin(x.idx,0))),sx:Math.max(0,Math.floor(fin(x.sIdx,0))),wx:Math.max(0,Math.floor(fin(x.wIdx,0))),ds:D&&(D.side==='S'||D.side==='W')?D.side:'E',wk:Math.floor(fin(x.wonKey,-1)),wks:[Math.floor(fin(x.wonS,-1)),Math.floor(fin(x.wonW,-1))],ra:Number.isFinite(x.regionAt)?1:0,
   d:D?[Math.max(0,Math.floor(fin(D.idx,0))),Math.max(0,DSTATES.indexOf(D.state)),Math.round(1000*clamp(fin(x.sim&&x.sim.core,0)/Math.max(1,fin(x.simP&&x.simP.coreMax,1)),0,1)),Math.round(Math.max(0,fin(x.sim&&x.sim.mobs,0))),Math.max(1,Math.floor(fin(x.sim&&x.sim.w&&x.sim.w.n,1)))]:null};}
 function mpUnpack(st){if(!st||typeof st!=='object'||st.v!==1||!Array.isArray(st.w)||st.w.length!==5||!Array.isArray(st.nd)||st.nd.length!==4)return null;
  const BIG=1e6,int=(v,a,b)=>clamp(Math.floor(fin(v,a)),a,b);if(!st.w.every(v=>typeof v==='number')||!Number.isFinite(st.w[0])||!PHASES[st.w[1]])return null;
  const w={n:int(st.w[0],1,BIG),phase:PHASES[st.w[1]],rest:clamp(fin(st.w[2],0),0,600),done:int(st.w[3],0,BIG),left:int(st.w[4],0,BIG),fight:0};
  let duel=null;if(Array.isArray(st.d)&&st.d.length===5&&DSTATES[st.d[1]]&&st.d.every(v=>typeof v==='number'))duel={idx:int(st.d[0],0,EAST.length),side:st.ds==='S'||st.ds==='W'?st.ds:'E',state:DSTATES[st.d[1]],core:clamp(fin(st.d[2],0)/1000,0,1),mobs:int(st.d[3],0,BIG),n:int(st.d[4],1,BIG)};
- return {w,nests:SIDES.map((side,i)=>({side,downUntil:int(st.nd[i],0,BIG)})),idx:int(st.ix,0,EAST.length),sIdx:int(st.sx,0,SOUTH.length),wIdx:int(st.wx,0,WEST.length),wonKey:int(st.wk,-1,BIG),region:st.ra===1,duel};}
+ return {w,nests:SIDES.map((side,i)=>({side,downUntil:int(st.nd[i],0,BIG)})),idx:int(st.ix,0,EAST.length),sIdx:int(st.sx,0,SOUTH.length),wIdx:int(st.wx,0,WEST.length),wonKey:int(st.wk,-1,BIG),wonS:Array.isArray(st.wks)?int(st.wks[0],-1,BIG):-1,wonW:Array.isArray(st.wks)?int(st.wks[1],-1,BIG):-1,region:st.ra===1,duel};}
 
 // ── 실행 ──
 const SV=()=>G(()=>window.__STORYWORLD_SURVIVAL_R600__,null),B=()=>G(()=>SV().wings,null),RP=()=>G(()=>SV().pure,null),HD=()=>G(()=>window.__STORYWORLD_HERO_DEFENSE_R720__,null);
@@ -131,7 +146,7 @@ const now=()=>G(()=>time,0);
 const diffCap=S=>G(()=>RP().diffOf(S.diff).cap,1);
 let X=null;
 function ensureRun(){const b=B(),S=b&&b.S();if(!S||!b.on())return null;
- if(!X||X.S!==S||X.guest){X={S,w:waveNew(waveSize(1,diffCap(S),b.low())),nests:nestsNew().map(n=>({...n,e:null,x:0,y:0})),hunts:[],portal:null,room:null,idx:0,sIdx:0,wIdx:0,wonKey:-1,keep:{},duel:null,sim:null,simP:null,simAcc:0,back:null,busy:false,retryAt:0,regionAt:NaN,spawnAt:0,side:0,mobDmg:8,wasOpen:false,upkeepAt:0,uiAt:0,suspended:false,midFor:0};stats.runs++;uiHide();}
+ if(!X||X.S!==S||X.guest){X={S,w:waveNew(waveSize(1,diffCap(S),b.low())),nests:nestsNew().map(n=>({...n,e:null,x:0,y:0})),hunts:[],portal:null,room:null,idx:0,sIdx:0,wIdx:0,wonKey:-1,wonS:-1,wonW:-1,keep:{},duel:null,sim:null,simP:null,simAcc:0,back:null,busy:false,retryAt:0,regionAt:NaN,spawnAt:0,side:0,mobDmg:8,wasOpen:false,upkeepAt:0,uiAt:0,suspended:false,midFor:0};stats.runs++;uiHide();}
  return X;}
 const arena=()=>G(()=>room.survivalR600.arena,null),centre=()=>G(()=>room.survivalR600.centre,null),rosterNow=()=>G(()=>room.survivalR600.roster,null);
 const free=q=>!G(()=>blocked(q.x,q.y,.45,room),false);
@@ -147,8 +162,8 @@ const snd=k=>{try{if(typeof sound==='function')sound(k);}catch(_){}};
 function placeBase(x,r){const A=r.survivalR600.arena,ns=nestSpots(A);for(let i=0;i<x.nests.length;i++){const n=x.nests[i];n.x=ns[i].x;n.y=ns[i].y;n.e=null;r.props.push(prop('nest',n.side,n,'출현 둥지'));}
  r.props.push(prop('portal','E',portalSpot(A,'E'),PORTAL_LOOK.E.title));
  setPortal(x,A);gates(x,r);}
-// R1508: 남·서 문은 차례가 온 뒤부터 놓는다(동을 다 깨면 남, 남을 다 깨면 서). 한 번 놓인 문은 그 본진에 남는다.
-function gates(x,r){const c=chainAt(x.idx,x.sIdx,x.wIdx),want=!c?['S','W']:c.side==='W'?['S','W']:c.side==='S'?['S']:[];if(!r||!Array.isArray(r.props)||!r.survivalR600)return;
+// R1508: 남·서 문은 차례가 온 뒤부터 놓는다. R1508b: 남은 그 보스가 꿈꾸는 동쪽 이야기를 지나면(need), 서는 남을 다 깬 뒤 need. 한 번 놓인 문은 그 본진에 남는다.
+function gates(x,r){const so=sidesNow(x),av=sd=>{const q=so.find(k=>k.side===sd);return !q||!q.name||q.avail;}/* 다 깬 쪽 또는 쓸 수 있는 쪽 */,want=['S','W'].filter(sd=>sd==='S'?x.sIdx>0||av('S'):x.wIdx>0||x.sIdx>=SOUTH.length&&av('W'));if(!r||!Array.isArray(r.props)||!r.survivalR600)return;
  for(const sd of want)if(!r.props.some(p=>p&&p.r1430==='gate'&&p.r1430Side===sd))r.props.push(prop('gate',sd,portalSpot(r.survivalR600.arena,sd),PORTAL_LOOK[sd].title));}
 // 지금 차례 쪽 문 자리(동을 다 깨면 남, 남을 다 깨면 서).
 function setPortal(x,A){const c=chainAt(x.idx,x.sIdx,x.wIdx),ps=portalSpot(A,c?c.side:'E');x.portal={x:ps.x,y:ps.y,side:c?c.side:'E'};}
@@ -158,7 +173,11 @@ function entered(kind,r){const x=ensureRun();if(!x||!r)return;const b=B(),S=x.S,
   if(D.finale){/* R1508: 서 끝 — 미카엘라 결전(R1010 그대로: 처치 없음, 매듭 4개, 엔딩·결과 창). 그 장 몹 물결은 R1010 이 이 방에서 낸다 */
    let ok=false;try{ok=typeof FINALE()?.begin==='function'&&FINALE().begin({stageId:D.id,key:'M',loop:S.loop,kills:S.kills,i:S.i})===true;}catch(err){fail(err);}
    const m=ok?G(()=>r.enemies.find(q=>q&&q.r1010Michaela),null):null;if(!m){D.state='abort';stats.finaleFail=(stats.finaleFail||0)+1;return;}
-   m.r1430Duel=true;D.boss=m;D.state='in';D.t0=now();S.bossUp=true;stats.duels++;stats.finales=(stats.finales||0)+1;say('역행의 끝 · 미카엘라 — 본진은 배치 영웅과 정화 코어가 지킵니다',3.6);return;}
+   m.r1430Duel=true;D.boss=m;D.state='in';D.t0=now();S.bossUp=true;stats.duels++;stats.finales=(stats.finales||0)+1;
+   /* R1508b 역행판(사용자 12-20 "두갈래 그대로인데 조금 다르게 연출 살짝 각색"): 본진 M 장 결전(R1010)은 그대로 두고, 서쪽 문으로 온 결전만 매듭을 미카엘라 세로축으로 뒤집어
+      반대 방향으로 감긴 것처럼 놓고, 청회색 옅은 장막을 씌운다. 매듭 수·차례·대사·처치 없음 규칙은 R1010 그대로. */
+   {const ks=r.props.filter(q=>q&&q.r1010Knot!=null);mirrorKnots(ks,Number.isFinite(m.homeX)?m.homeX:m.x);D.rev=true;stats.revKnots=ks.length;veil(true);}/* 매듭 실 색은 R1010 그대로 붉게 둔다(결전 안내 '붉은 매듭에서'와 정본 표현) */
+   say('역행의 끝 · 미카엘라 — 이번에는 매듭이 반대 방향으로 감겨 있습니다 · 본진은 배치 영웅과 정화 코어가 지킵니다',4.2);return;}
   const e=src?b.boss(src,{x:c.x,y:c.y-Math.min(4,A.h/2-1.5)},true,x.keep[keepKey(D)]):null;
   if(!e){D.state='abort';return;}e.r1430Duel=true;D.boss=e;D.state='in';D.t0=now();S.bossUp=true;stats.duels++;
   try{const sm=String(D.id).startsWith('sm1006:')?G(()=>SMZ().stage(D.id).post,[]):null;b.narrate(sm||b.scenes(D.id,'post'));}catch(err){fail(err);}/* 사몽·역행 보스는 그 장 등장 원문(R1006 post) */
@@ -174,7 +193,7 @@ function entered(kind,r){const x=ensureRun();if(!x||!r)return;const b=B(),S=x.S,
   else if(bk.lost)say('일기토에서 쓰러져 본진으로 돌아왔습니다 · 문이 열려 있는 동안 다시 도전할 수 있습니다',3.6);
   else if(bk.left)say('본진으로 돌아왔습니다 · 보스는 남은 체력 그대로 기다립니다',3.2);
   if(bk.won){const was=bk.side||'E',nx=chainAt(x.idx,x.sIdx,x.wIdx);if(nx&&nx.side!==was){stats.sideOpen=(stats.sideOpen||0)+1;setTimeout(()=>say(PORTAL_LOOK[was].title+'을 모두 지났습니다 · 다음은 '+PORTAL_LOOK[nx.side].side+' 「'+PORTAL_LOOK[nx.side].title+'」 · 7물결마다 열립니다',4.2),3600);}}/* R1508: 동 → 남 → 서 */}
- x.wasOpen=portalNow().open;}
+ x.wasOpen=portalNow().open;x.wasSides=openMap(sidesNow(x));}
 // 물결 몹 하나(그 지역 일반 몹, 13번째마다 정예). 모두 코어로 행진한다.
 function waveMob(at,elite){const x=X,b=B(),R=rosterNow();if(!R||!R.normal.length)return null;const src=R.normal[(x.S.serial||0)%R.normal.length],e=b.spawn(src,at);if(!e)return null;
  b.swarm(e,!!elite);e.r600Core=true;e.r1430Wave=true;if(e.damage>0)x.mobDmg=e.damage;return e;}
@@ -191,7 +210,12 @@ function upkeep(t){const x=X,b=B(),done=x.w.done;
  x.hunts.forEach((h,k)=>{h.mobs=h.mobs.filter(e=>b.living(e));
   if(!h.mobs.length){if(!h.cleared&&h.spawned){h.cleared=true;h.respawnAt=t+C.HUNT_RESPAWN;stats.huntClears++;give(C.HUNT_REWARD);say('사냥터 정리 · 정화 결정 +'+C.HUNT_REWARD,2);}
    if(!h.spawned||h.cleared&&t>=h.respawnAt){for(let i=0;i<h.want;i++){const e=huntMob(h,k+i);if(e)h.mobs.push(e);}h.spawned=true;h.cleared=false;}}});}
-const portalNow=()=>X?portalFor(X.w.done,X.wonKey,X.idx,X.sIdx,X.wIdx):{open:false,key:0,side:null};
+const wonKeys=x=>({E:x.wonKey,S:fin(x.wonS,-1),W:fin(x.wonW,-1)});
+const portalNow=()=>X?portalFor(X.w.done,wonKeys(X),X.idx,X.sIdx,X.wIdx):{open:false,key:0,side:null};
+const openMap=so=>{const m={};for(const k of so)m[k.side]=!!k.open;return m;};
+// 처음 열리는 남·서 문 한 줄(새 설정 없이 기획서 4.1·4.3 의 문 뜻만).
+const FIRST_LINE=Object.freeze({S:'지나온 이야기가 꿈이 되어 돌아옵니다',W:'꿈을 거슬러 처음으로 돌아갑니다'});
+function sidesNow(x){x=x||X;return x?sidesOpen(x.w.done,wonKeys(x),x.idx,x.sIdx,x.wIdx):[];}
 const keepKey=D=>D.side&&D.side!=='E'?D.side+D.idx:D.idx;/* 동은 예전처럼 번호만(저장·검사 호환) */
 const waveAlive=()=>{let n=0;for(const e of room.enemies)if(e.r1430Wave&&e.hp>0&&!e.deadRecorded&&e.spawnState!=='dead')n++;return n;};
 const waveSpots=()=>{const out=[];for(const e of room.enemies)if(e.r1430Wave&&e.hp>0&&!e.deadRecorded&&e.spawnState!=='dead'&&Number.isFinite(e.x)&&Number.isFinite(e.y))out.push({x:e.x,y:e.y});return out;};/* R1499: 탑에 들어갈 때 물결 몹 자리 */
@@ -222,20 +246,29 @@ function step(dt){const x=ensureRun();if(!x)return false;const b=B(),S=x.S,t=now
  else if(r.ev==='done'){stats.waves++;if(waveAlive()>0)stats.forced++;/* 남은 적이 90초 넘게 안 죽어 넘긴 물결 */if(r.region&&G(()=>b.handoff(),false)===true){uiHide();say('마지막 대면',3);return true;/* R1006·R1010: 미카엘라 장은 7물결 뒤 결전·엔딩이 이어 간다 — 본진 물결은 여기서 멈춘다 */}
   if(r.region){x.regionAt=t+C.WIN_WAIT;S.phase='clear';S.bossUp=false;/* 배치 영웅 정화 보너스(R720)는 이 단계 표시를 본다 */try{b.prefetch();}catch(e){fail(e);}say('물결 '+x.w.done+' 정화 완료 · 다음 장으로 넘어갑니다',2.6);snd('clear');}else say('물결 '+x.w.done+' 막음 · '+C.REST+'초 숨 고르기',2);}
  // 포탈
- const pi=portalNow();if(x.portal&&pi.side&&x.portal.side!==pi.side&&A){setPortal(x,A);gates(x,room);}/* R1508: 동을 다 깨면 문 자리가 남으로(서로) */if(pi.open&&!x.wasOpen){const L=PORTAL_LOOK[pi.side]||PORTAL_LOOK.E;say(L.side+' 「'+L.title+'」이 열렸습니다 · '+(pi.name||'')+' · '+C.PORTAL_OPEN+'물결 동안',4);snd('boss');}x.wasOpen=pi.open;
+ const pi=portalNow(),so=sidesNow(x),sig=so.map(k=>k.avail?1:0).join('');if(x.portal&&pi.side&&x.portal.side!==pi.side&&A){setPortal(x,A);gates(x,room);}/* R1508: 동을 다 깨면 문 자리가 남으로(서로) */
+ if(A&&sig!==x.gateSig){x.gateSig=sig;gates(x,room);}/* R1508b: 남·서 문은 쓸 수 있게 되는 순간 놓는다 */
+ {const was=x.wasSides||{},nw=so.filter(k=>k.open&&!was[k.side]);/* R1508b: 같은 때 열린 문은 한 줄에 함께 알린다(남이 동 뒤에 묻히지 않게) */
+  if(nw.length){const Lk=k=>PORTAL_LOOK[k.side]||PORTAL_LOOK.E,fk=nw.find(k=>k.side!=='E'&&k.i===0),tail=(fk?' · '+FIRST_LINE[fk.side]:'')+' · '+C.PORTAL_OPEN+'물결 동안';
+   if(nw.length===1)say(Lk(nw[0]).side+' 「'+Lk(nw[0]).title+'」이 열렸습니다 · '+(nw[0].name||'')+tail,fk?5.2:4);
+   else{say(nw.map(k=>Lk(k).side).join('·')+' 문이 함께 열렸습니다 · '+C.PORTAL_OPEN+'물결 동안',3);/* 심사(R1508b): 한 줄이 길어 음악 상자에 잘림 → 둘로 나눔 */const k2=fk||nw[nw.length-1];setTimeout(()=>{try{say('「'+Lk(k2).title+'」 '+(k2.name||'')+(fk?' · '+FIRST_LINE[fk.side]:''),3.6);}catch(_){}},3100);}snd('boss');stats.openToasts=(stats.openToasts||0)+1;}
+  x.wasSides=openMap(so);}x.wasOpen=pi.open;
  const ps=walkers(),mp=G(()=>b.multi(),false),on=q=>ps.some(p=>Math.hypot(p.x-q.x,p.y-q.y)<C.ENTER_R);
  if(ps.length&&!b.busy()&&(mp||!G(()=>modal,false))){/* 멀티는 강화 창을 열어 둔 채로도 전투가 흐른다 → 창 때문에 문이 막히지 않는다 */
-  if(pi.open&&x.portal&&on(x.portal)){enterDuel(pi.key);return true;}
+  for(const k of so){if(!k.open)continue;const spot=x.portal&&x.portal.side===k.side?x.portal:portalSpot(A,k.side);if(spot&&on(spot)){enterDuel(k.key,k.side);return true;}}/* R1508b: 열린 쪽 어느 문이든 */
   if(!mp)for(const k of ['S','W','N']){const h=wings[k];if(!h||!G(()=>h.ready()===true,false))continue;const q=portalSpot(A,k);if(on(q)){enterWing(k,h);return true;}}}
  ui(t);return true;}
-function enterDuel(key){const x=X,b=B(),S=x.S,ent=chainAt(x.idx,x.sIdx,x.wIdx);if(!ent||x.busy)return false;const host=hostOf(ent.id);if(!host){say('문이 열리지 않았습니다 · 사몽 장을 찾지 못했습니다',3);return false;}x.busy=true;
+function enterDuel(key,side){const x=X,b=B(),S=x.S,ent=side?sideAt(side,x.idx,x.sIdx,x.wIdx):chainAt(x.idx,x.sIdx,x.wIdx);if(!ent||x.busy||side&&!ent.avail)return false;const host=hostOf(ent.id);if(!host){say('문이 열리지 않았습니다 · 사몽 장을 찾지 못했습니다',3);return false;}x.busy=true;
  x.simP=simParams();x.sim={core:S.core.hp,mobs:waveAlive(),w:waveClean(x.w),over:false};x.simAcc=0;b.creditGems();x.duel={idx:ent.i,side:ent.side,finale:ent.finale,id:ent.id,name:ent.name,key,boss:null,state:'enter',leave:false,t0:now()};
  const box=duelBox(G(()=>window.__STORYWORLD_EXPLORATION__.layout(host).bounds,null));/* R1508: 사몽·역행 장은 그 장의 바탕 지역(host) 지도 */
  Promise.resolve(b.go(S.i,{duel:{id:ent.id,box}})).then(ok=>{x.busy=false;if(!ok||!G(()=>room.survivalR600.duelR1430===true,false)){x.duel=null;stats.backFail++;say('문이 열리지 않았습니다 · 잠시 뒤 다시 들어가 보세요',3);if(!SV().here())goBack({});else S.ready=true;/* R600 go 는 실패하면 ready 를 되돌리지 않는다 */}}).catch(e=>{x.busy=false;x.duel=null;fail(e);});return true;}
-function goBack(bk){const x=X,b=B();if(x.busy)return;const t=performance.now();if(t<x.retryAt)return;x.busy=true;x.back=bk;x.duel=null;uiHide();
+function goBack(bk){const x=X,b=B();if(x.busy)return;const t=performance.now();if(t<x.retryAt)return;veil(false);x.busy=true;x.back=bk;x.duel=null;uiHide();
  Promise.resolve(b.go(x.S.i,{back:true})).then(ok=>{x.busy=false;if(!ok){stats.backFail++;x.retryAt=performance.now()+2000;x.back=bk;x.S.ready=true;/* 다음 프레임에 다시 시도 */}}).catch(e=>{x.busy=false;x.retryAt=performance.now()+2000;fail(e);});}
 // R1508: 매듭을 다 끊어 엔딩이 시작되면(엔딩·진료기록·결과 창은 창이 떠 있어 엔진 tick 이 돌지 않는다) 서 8/8 로 적고 일기토를 끝 상태로. duelStep 과 0.5초 감시가 함께 부른다.
-function finaleDone(){const x=X,D=x&&x.duel;if(!D||!D.finale||D.state!=='in'||x.guest)return false;const fs=G(()=>FINALE().state(),null);if(!(fs&&fs.released))return false;D.state='final';x.wIdx=WEST.length;stats.wins++;stats.finaleDone=(stats.finaleDone||0)+1;uiHide();return true;}
+// R1508b 역행판 장막(서쪽 결전 동안만). 엔딩이 시작되거나 결전을 떠나면 걷는다.
+let veilEl=null;function veil(on){try{if(on){if(!veilEl||!veilEl.isConnected){veilEl=document.createElement('div');veilEl.id='r1508Veil';veilEl.setAttribute('style',REV_VEIL);const t=document.createElement('div');t.textContent='역행의 끝 · 이번에는 매듭이 반대 방향으로 감겨 있습니다';t.id='r1508Banner';t.setAttribute('style','position:fixed;z-index:8990;pointer-events:none;left:50%;top:22%;transform:translateX(-50%);padding:5px 14px;border-radius:6px;background:rgba(8,10,16,.6);color:#d6e0ee;font:600 16px "Malgun Gothic",sans-serif;letter-spacing:.04em;white-space:nowrap;transition:opacity 1s;opacity:0;border-bottom:2px solid #6f8fb0');requestAnimationFrame(()=>{try{t.style.opacity='1';}catch(_){}});setTimeout(()=>{try{t.style.opacity='0';}catch(_){}},3500);setTimeout(()=>{try{t.remove();}catch(_){}},5000);document.body.appendChild(veilEl);document.body.appendChild(t);}/* 심사(R1508b): 아래 알림이 묻혀 위 가운데에 3.5초 띄움 */stats.veil=(stats.veil||0)+1;}else if(veilEl){veilEl.remove?.();veilEl=null;}}catch(e){fail(e);}}
+const veilOn=()=>!!(veilEl&&veilEl.isConnected);
+function finaleDone(){const x=X,D=x&&x.duel;if(!D||!D.finale||D.state!=='in'||x.guest)return false;const fs=G(()=>FINALE().state(),null);if(!(fs&&fs.released))return false;veil(false);D.state='final';x.wIdx=WEST.length;stats.wins++;stats.finaleDone=(stats.finaleDone||0)+1;uiHide();return true;}
 function duelStep(dt,t){const x=X,b=B(),S=x.S,D=x.duel;
  if(!D){goBack(x.back||{sim:x.sim});return true;}
  if(D.finale&&(D.state==='in'||D.state==='final')){/* R1508: 미카엘라 결전 — 매듭을 다 끊어 엔딩이 시작되면 본진 계산을 멈추고 R1010 엔딩·결과 창에 맡긴다 */
@@ -246,7 +279,7 @@ function duelStep(dt,t){const x=X,b=B(),S=x.S,D=x.duel;
  x.simAcc+=dt;let guard=0;while(x.simAcc>=1&&guard++<5){x.simAcc-=1;x.sim=baseSim(x.sim,1,x.simP);stats.simSteps++;}if(x.simAcc>5)x.simAcc=0;
  S.core.hp=x.sim.core;if(x.sim.over){S.core.hp=0;uiHide();b.over('core');return true;}
  if(D.state==='in'){const e=D.boss,alive=e&&b.living(e);
-  if(!alive){if(!room.enemies.some(q=>b.living(q))){D.state='won';D.wonAt=t;if(D.side==='S')x.sIdx++;else if(D.side==='W')x.wIdx++;else x.idx++;x.wonKey=D.key;delete x.keep[keepKey(D)];stats.wins++;say('일기토 승리 · '+D.name,3);snd('clear');}}
+  if(!alive){if(!room.enemies.some(q=>b.living(q))){D.state='won';D.wonAt=t;if(D.side==='S'){x.sIdx++;x.wonS=D.key;}else if(D.side==='W'){x.wIdx++;x.wonW=D.key;}else{x.idx++;x.wonKey=D.key;}delete x.keep[keepKey(D)];stats.wins++;say('일기토 승리 · '+D.name,3);snd('clear');}}
   else if(D.leave){D.state='leave';x.keep[keepKey(D)]=clamp(e.hp/Math.max(1,e.maxHp),.01,1);stats.leaves++;}}
  if(D.state==='won'){if(t-D.wonAt>=C.WIN_WAIT)goBack({sim:x.sim,won:true,side:D.side||'E'});}
  else if(D.state==='leave')goBack({sim:x.sim,left:true});
@@ -268,11 +301,12 @@ const MPX=()=>G(()=>window.__STORYWORLD_SURVIVAL_COOP_R1149__,null);
 function mpPublic(){const x=X,b=B();if(!x||x.guest||!b||!b.on())return null;return mpPack(x);}
 // 손님: 방장이 보낸 본진 상태를 받아 둥지·문·물결·일기토 막대를 맞춘다(단계는 돌리지 않는다). st 가 없으면 방장이 예전 방식 → 치운다.
 function guestSync(st,S,stage){if(!st){if(X&&X.guest){X=null;uiHide();}return false;}const u=mpUnpack(st);if(!u||!S||!S.guest)return false;
- if(!X||X.S!==S||!X.guest){X={S,guest:true,w:u.w,nests:nestsNew().map(n=>({...n,e:null,x:0,y:0})),hunts:[],portal:null,room:null,idx:0,sIdx:0,wIdx:0,wonKey:-1,keep:{},duel:null,sim:null,simP:null,back:null,busy:false,regionAt:NaN,wasOpen:false,uiAt:0,suspended:false};uiHide();}
- const x=X;x.w=u.w;x.idx=u.idx;x.sIdx=u.sIdx;x.wIdx=u.wIdx;x.wonKey=u.wonKey;x.regionAt=u.region?0:NaN;for(const n of x.nests){const q=u.nests.find(k=>k.side===n.side);n.downUntil=q?q.downUntil:0;}
+ if(!X||X.S!==S||!X.guest){X={S,guest:true,w:u.w,nests:nestsNew().map(n=>({...n,e:null,x:0,y:0})),hunts:[],portal:null,room:null,idx:0,sIdx:0,wIdx:0,wonKey:-1,wonS:-1,wonW:-1,keep:{},duel:null,sim:null,simP:null,back:null,busy:false,regionAt:NaN,wasOpen:false,uiAt:0,suspended:false};uiHide();}
+ const x=X;x.w=u.w;x.idx=u.idx;x.sIdx=u.sIdx;x.wIdx=u.wIdx;x.wonKey=u.wonKey;x.wonS=u.wonS;x.wonW=u.wonW;x.regionAt=u.region?0:NaN;for(const n of x.nests){const q=u.nests.find(k=>k.side===n.side);n.downUntil=q?q.downUntil:0;}
  const r=G(()=>room,null),mine=!!(r&&r===stage&&r.survivalR600&&Array.isArray(r.props)),duelRoom=mine&&r.survivalR600.duelR1430===true;
  if(u.duel&&duelRoom){const ent=atSide(u.duel.side,u.duel.idx);x.duel={idx:u.duel.idx,side:u.duel.side,finale:!!(ent&&ent.finale),id:ent?ent.id:'',name:ent?ent.name:'',key:-1,boss:null,state:u.duel.state,leave:false};x.sim={core:u.duel.core,mobs:u.duel.mobs,w:{n:u.duel.n},over:false};x.simP={coreMax:1};}else x.duel=null;
- if(mine&&!duelRoom){if(!r.props.some(q=>q&&q.r1430)){placeBase(x,r);stats.guestPlaced=(stats.guestPlaced||0)+1;}else if(!x.portal||x.portal.side!==(chainAt(x.idx,x.sIdx,x.wIdx)?.side||'E')){setPortal(x,r.survivalR600.arena);gates(x,r);const ns=nestSpots(r.survivalR600.arena);x.nests.forEach((n,i)=>{n.x=ns[i].x;n.y=ns[i].y;});}}
+ if(mine&&!duelRoom){if(!r.props.some(q=>q&&q.r1430)){placeBase(x,r);stats.guestPlaced=(stats.guestPlaced||0)+1;}else if(!x.portal||x.portal.side!==(chainAt(x.idx,x.sIdx,x.wIdx)?.side||'E')){setPortal(x,r.survivalR600.arena);gates(x,r);const ns=nestSpots(r.survivalR600.arena);x.nests.forEach((n,i)=>{n.x=ns[i].x;n.y=ns[i].y;});}
+  {const sig=sidesNow(x).map(k=>k.avail?1:0).join('');if(sig!==x.gateSig){x.gateSig=sig;gates(x,r);}}/* R1508b: 손님도 남·서 문이 쓸 수 있게 되면 놓는다 */}
  x.room=mine?r:null;stats.guestSyncs=(stats.guestSyncs||0)+1;if(mine)ui(now());else uiHide();return true;}
 // 방장: 손님이 보낸 명령('돌아가기').
 function mpCommand(playerId,cmd){const x=X;if(!x||x.guest||cmd!=='back')return false;const D=x.duel;if(!D||D.state!=='in'||!G(()=>B().multi(),false))return false;D.leave=true;stats.guestBacks=(stats.guestBacks||0)+1;return true;}
@@ -282,8 +316,8 @@ const img=p=>{const im=G(()=>readyImage(p),null)?.image;return im&&(im.naturalWi
 function drawWing(p){const x=X;if(!x||x.room!==G(()=>room,null))return;const t=now(),q=project(p.x,p.y),ah=Math.max(64,typeof actorHeight==='function'?actorHeight():70);
  let look=null,im=null,s=0,a=1,f=Math.floor(Math.max(0,t)*SHEET.fps)%SHEET.n,label='';
  if(p.r1430==='nest'){const n=x.nests.find(k=>k.side===p.r1430Side);if(!n||!nestUp(n,x.w.done))return;im=img(NEST_IMG);s=ah*1.9;a=.9;}
- else if(p.r1430==='portal'||p.r1430==='gate'){const pi=portalNow(),sd=p.r1430Side||'E',L=PORTAL_LOOK[sd]||PORTAL_LOOK.E,cur=pi.side===sd;im=img(PORTAL_IMG);look=L;
-  if(cur&&pi.open){s=ah*(sd==='E'?2.6:3.2);/* 심사 1차(R1508): 남·서 문은 1.25배 */label=L.title+(pi.name?' · '+pi.name:'');}else{s=ah*1.5;a=cur?.32:.16;f=0;}/* R1508: 차례가 아닌 문은 더 옅게 닫혀 있다 */}
+ else if(p.r1430==='portal'||p.r1430==='gate'){const sd=p.r1430Side||'E',L=PORTAL_LOOK[sd]||PORTAL_LOOK.E,k=sidesNow(x).find(q=>q.side===sd);im=img(PORTAL_IMG);look=L;/* R1508b: 쪽마다 따로 열린다 */
+  if(k&&k.open){s=ah*(sd==='E'?2.6:3.2);/* 심사 1차(R1508): 남·서 문은 1.25배 */label=L.title+(k.name?' · '+k.name:'');}else{s=ah*1.5;a=k&&k.avail?.32:.16;f=0;}/* R1508: 차례가 아닌 문은 더 옅게 닫혀 있다 */}
  else{const h=wings[p.r1430Side];if(!h||x.guest||G(()=>B().multi(),false)||!G(()=>h.ready()===true,false))return;im=img(PORTAL_IMG);s=ah*2.4;label=h.title;}
  if(!im||!(s>0)||!Number.isFinite(q.x)||!Number.isFinite(q.y))return;
  ctx.save();try{ctx.globalAlpha=a;if(look&&look.filter!=='none'&&'filter' in ctx)ctx.filter=look.filter;if(look&&label){/* 심사 2차(R1508): 열린 문 아래 같은 색 바닥 빛 — 같은 소용돌이 칸을 납작하게 더하기 합성(새 그림·blur 없음, 배경 ≤.35) */const gw=s*1.5,gh=s*.42,gy=q.y-gh*.5;if(Number.isFinite(gw)&&Number.isFinite(gy)){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.3;ctx.drawImage(im,f*SHEET.w,0,SHEET.w,SHEET.h,q.x-gw/2,gy,gw,gh);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=a;}}ctx.drawImage(im,f*SHEET.w,0,SHEET.w,SHEET.h,q.x-s/2,q.y-s*SHEET.py/SHEET.h,s,s);stats.draws++;
@@ -294,7 +328,7 @@ function drawWing(p){const x=X;if(!x||x.room!==G(()=>room,null))return;const t=n
 const titleNow=()=>{const S=X&&X.S;if(!S)return '';const sid=S.ids[S.i];return String(G(()=>window.__STORYWORLD_SURVIVAL_SAMONG_R1006__.stage(sid).title,null)||G(()=>regionById[sid].title,'')||'');};
 function hudText(){const x=X;if(!x)return '';if(x.duel){const sd=x.duel.side||'E';return '일기토 · '+x.duel.name+' · '+PORTAL_LOOK[sd].side.slice(0,1)+' 구역 '+(x.duel.idx+1)+' / '+(LISTS[sd]||EAST).length;}
  const w=x.w,up=x.nests.filter(n=>nestUp(n,w.done)).length,ph=Number.isFinite(x.regionAt)?'정화 완료':w.phase==='spawn'?'몰려오는 적':w.phase==='fight'?'남은 적 정리':'숨 고르기 '+Math.max(0,Math.ceil(w.rest))+'초';
- return '본진 방어 · '+titleNow()+' · 물결 '+w.n+' · '+ph+' · 둥지 '+up+'/4'+(portalNow().open?' · '+(PORTAL_LOOK[portalNow().side]||PORTAL_LOOK.E).side+' 문 열림(물결 '+portalNow().closesAt+'까지)':'');}
+ return '본진 방어 · '+titleNow()+' · 물결 '+w.n+' · '+ph+' · 둥지 '+up+'/4'+((()=>{const op=sidesNow(x).filter(k=>k.open);return op.length?' · '+(op.length>1?op.map(k=>(PORTAL_LOOK[k.side]||PORTAL_LOOK.E).side.slice(0,1)).join('·')+' 문 열림(~'+op[0].closesAt+')':(PORTAL_LOOK[op[0].side]||PORTAL_LOOK.E).side+' 문 열림(물결 '+op[0].closesAt+'까지)'):'';})());}/* R1508b: 열린 쪽을 모두 */
 function resultHtml(){const x=X;if(!x)return '';return '<p class="small">본진 방어전 · 물결 '+x.w.n+'까지 · 동 구역 보스 '+x.idx+' / '+EAST.length+' 처치'+(x.sIdx||x.wIdx?' · 남 '+x.sIdx+' / '+SOUTH.length+' · 서 '+x.wIdx+' / '+WEST.length:'')+'</p>';}
 const CSS=/* 심사 1차: 화면 가운데(보스 몸 위)를 가리던 막대 → 보스 체력 띠 바로 아래 왼쪽에 작게. 자리는 ui() 가 header·#bossbar 아래로 맞춘다 */'#r1430Base{position:fixed;left:calc(8px + env(safe-area-inset-left,0px));top:calc(72px + env(safe-area-inset-top,0px));z-index:8981;display:none;flex-direction:column;align-items:stretch;gap:2px;padding:3px 7px 4px;max-width:min(240px,calc(30vw - 10px));overflow:hidden;border-radius:8px;background:rgba(10,7,9,.62);box-shadow:0 0 0 1px rgba(143,212,200,.3) inset;font:11px "Malgun Gothic",sans-serif;color:#e8e1d2;text-shadow:0 1px 2px #000;pointer-events:none}'+
  '#r1430Base.on{display:flex}#r1430Base .t{font-size:10.5px;line-height:1.2;white-space:normal;word-break:keep-all}#r1430Base .r{display:flex;align-items:center;gap:6px}#r1430Base .k{font-size:10px;color:#c9b88c;flex:0 0 auto}#r1430Base .bar{flex:1 1 40px;min-width:30px;height:6px;border-radius:4px;background:rgba(0,0,0,.6);overflow:hidden}#r1430Base .bar i{display:block;height:100%;background:linear-gradient(90deg,#3fa59a,#a8f0e4)}#r1430Base.warn .bar i{background:linear-gradient(90deg,#c2452f,#ff9a7a)}#r1430Base.warn{box-shadow:0 0 0 1px rgba(255,122,90,.7) inset}'+
@@ -316,9 +350,10 @@ function ui(t){const x=X;if(!x||t<x.uiAt&&t>x.uiAt-1)return;x.uiAt=t+.25;try{css
   baseEl.querySelector('.bar i').style.width=(r*100).toFixed(1)+'%';baseEl.querySelector('.k').textContent=(PORTAL_LOOK[x.duel.side||'E']||PORTAL_LOOK.E).side.slice(0,1)+' '+(x.duel.idx+1)+'/'+(LISTS[x.duel.side||'E']||EAST).length;duelMark(true);
   {const hb=rectOf(document.querySelector('header')),bb=rectOf(document.getElementById('bossbar')),top=Math.max(hb?hb.bottom:0,bb?bb.bottom:0)+4;if(Number.isFinite(top))baseEl.style.top=Math.round(clamp(top,4,Math.max(4,innerHeight*.3)))+'px';}
   baseEl.classList.toggle('warn',r<C.RETURN_WARN);baseEl.querySelector('button').style.display=won?'none':'';baseEl.classList.add('on');dirEl?.classList?.remove('on');return;}
- baseEl?.classList?.remove('on');duelMark(false);const pi=portalNow(),p=G(()=>player,null);
- if(pi.open&&x.portal&&p){if(!dirEl||!dirEl.isConnected){dirEl=document.createElement('div');dirEl.id='r1430Dir';dirEl.innerHTML='<b>➤</b><span></span>';document.body.appendChild(dirEl);}
-  const a=screenOf(p.x,p.y),q=screenOf(x.portal.x,x.portal.y),d=Math.hypot(p.x-x.portal.x,p.y-x.portal.y),vw=innerWidth,vh=innerHeight;
+ baseEl?.classList?.remove('on');duelMark(false);const p=G(()=>player,null),A0=arena(),spotOf=k=>x.portal&&k.side===x.portal.side?x.portal:A0?portalSpot(A0,k.side):null;let pi={open:false},tgt=null,bd=1e9;
+ if(p&&x.portal)for(const k of sidesNow(x)){if(!k.open)continue;const q=spotOf(k);if(!q)continue;const d=Math.hypot(p.x-q.x,p.y-q.y);if(d<bd){bd=d;pi=k;tgt=q;}}/* R1508b 심사: 열린 문 중 가장 가까운 문을 가리킨다 */
+ if(pi.open&&tgt&&p){if(!dirEl||!dirEl.isConnected){dirEl=document.createElement('div');dirEl.id='r1430Dir';dirEl.innerHTML='<b>➤</b><span></span>';document.body.appendChild(dirEl);}
+  const a=screenOf(p.x,p.y),q=screenOf(tgt.x,tgt.y),d=Math.hypot(p.x-tgt.x,p.y-tgt.y),vw=innerWidth,vh=innerHeight;
   /* 문이 화면에 보이면 문 이름표가 대신한다. 안 보일 때만 문 쪽 옆 가장자리에 작게(가운데·안내 줄을 가리지 않는다) */
   if(!a||!q||q.x>q.r.left+24&&q.x<q.r.right-24&&q.y>q.r.top+70&&q.y<q.r.bottom-q.r.height*.3){dirEl.classList.remove('on');}
   else{const ang=Math.atan2(q.y-a.y,q.x-a.x),right=q.x>=a.x,y=clamp(q.y,Math.min(vh*.5,q.r.top+126),Math.max(vh*.5,vh*.6))-11;
@@ -332,18 +367,20 @@ function optionBind(){try{const el=document.getElementById('r1430Wings');if(el)e
 // ── 엔진 연결: 소품 그리기만 감싼다 ──
 try{if(typeof drawProp==='function'){const base=drawProp;/* R266 '배우 먼저'가 소품을 미리 그리는 단계에서 그린다(문·둥지는 몹·영웅 아래). 이 감싸기는 R266 안쪽이라 원래 차례에는 불리지 않는다 — 예전에는 미리 그리기를 건너뛰어 한 번도 안 그려졌다(심사 1차 지적 3).
    감싸는 순서가 바뀌어 두 차례 다 불려도 한 프레임에 한 번만 그리게 미리 그린 시각을 적어 둔다 */
- drawProp=function(p,...a){if(p&&p.r1430){const pre=G(()=>B().prePass(),false),t=now();if(pre)p.r1430PreAt=t;else if(p.r1430PreAt===t){p.r1430PreAt=NaN;return;}try{drawWing(p);}catch(e){fail(e);}return;}return base.apply(this,[p,...a]);};}}catch(e){fail(e);}
+ drawProp=function(p,...a){if(p&&p.r1430){const pre=G(()=>B().prePass(),false),t=now();if(pre)p.r1430PreAt=t;else if(p.r1430PreAt===t){p.r1430PreAt=NaN;return;}try{drawWing(p);}catch(e){fail(e);}return;}
+  return base.apply(this,[p,...a]);};}}catch(e){fail(e);}
 // 판이 끝나거나 생존 밖으로 나가면 안내를 감춘다.
-try{const iv=setInterval(()=>{try{finaleDone();}catch(e){fail(e);}try{if((baseEl||dirEl)&&!(G(()=>B().show(),false)&&G(()=>SV().here(),false)&&X&&!X.S.over))uiHide();}catch(_){}},500);iv?.unref?.();}catch(_){}
+try{const iv=setInterval(()=>{try{finaleDone();}catch(e){fail(e);}try{if(veilEl&&!(X&&X.duel&&X.duel.rev&&X.duel.state==='in'))veil(false);}catch(_){}try{if((baseEl||dirEl)&&!(G(()=>B().show(),false)&&G(()=>SV().here(),false)&&X&&!X.S.over))uiHide();}catch(_){}},500);iv?.unref?.();}catch(_){}
 
 const state=()=>{const x=X,b=B();if(x&&x.guest)return {on:enabled(),run:false,guest:true,w:{...x.w},idx:x.idx,wonKey:x.wonKey,region:Number.isFinite(x.regionAt),nests:x.nests.map(n=>({side:n.side,x:n.x,y:n.y,up:nestUp(n,x.w.done),downUntil:n.downUntil})),portal:{...portalNow(),x:x.portal?.x,y:x.portal?.y},sIdx:x.sIdx,wIdx:x.wIdx,duel:x.duel?{idx:x.duel.idx,side:x.duel.side||'E',id:x.duel.id,name:x.duel.name,state:x.duel.state}:null,sim:x.sim?{core:x.sim.core,mobs:x.sim.mobs,w:{...x.sim.w}}:null,hud:hudText()};
  if(!x||!b||!b.on())return {on:enabled(),run:false};const t=now();return {on:enabled(),run:true,busy:x.busy,w:{...x.w},regionAt:x.regionAt,idx:x.idx,wonKey:x.wonKey,keep:{...x.keep},
  nests:x.nests.map(n=>({side:n.side,x:n.x,y:n.y,up:nestUp(n,x.w.done),downUntil:n.downUntil,alive:!!(n.e&&b.living(n.e)),hp:n.e?n.e.hp:0,maxHp:n.e?n.e.maxHp:0})),
  hunts:x.hunts.map(h=>({x:h.x,y:h.y,alive:h.mobs.filter(e=>b.living(e)).length,cleared:!!h.cleared,respawnIn:h.cleared?Math.max(0,h.respawnAt-t):0})),
  portal:{...portalNow(),x:x.portal?.x,y:x.portal?.y},sIdx:x.sIdx,wIdx:x.wIdx,
- duel:x.duel?{idx:x.duel.idx,side:x.duel.side||'E',finale:!!x.duel.finale,id:x.duel.id,name:x.duel.name,state:x.duel.state,bossHp:x.duel.boss?x.duel.boss.hp:null,bossMax:x.duel.boss?x.duel.boss.maxHp:null}:null,sim:x.sim?{core:x.sim.core,mobs:x.sim.mobs,w:{...x.sim.w},over:!!x.sim.over}:null,hud:hudText()};};
+ veil:veilOn(),sides:sidesNow(x).map(k=>({side:k.side,open:k.open,avail:k.avail,i:k.i,need:k.need,name:k.name,key:k.key})),wonS:x.wonS,wonW:x.wonW,
+ duel:x.duel?{idx:x.duel.idx,side:x.duel.side||'E',finale:!!x.duel.finale,rev:!!x.duel.rev,id:x.duel.id,name:x.duel.name,state:x.duel.state,bossHp:x.duel.boss?x.duel.boss.hp:null,bossMax:x.duel.boss?x.duel.boss.maxHp:null}:null,sim:x.sim?{core:x.sim.core,mobs:x.sim.mobs,w:{...x.sim.w},over:!!x.sim.over}:null,hud:hudText()};};
 window.__STORYWORLD_SURVIVAL_WINGS_R1430__=Object.freeze({revision:REV,enabled,setEnabled,registerWing,entered,step,duelLost,mpPublic,guestSync,mpCommand,hudText,resultHtml,optionHtml,optionBind,paths:()=>[NEST_IMG,PORTAL_IMG],state,
  /* 검사·스크린샷용 */qa:Object.freeze({done:n=>{const x=ensureRun();if(!x)return false;const d=Math.max(0,Math.floor(+n)||0);x.w={n:Math.max(1,d),phase:'rest',left:0,rest:C.REST,done:d,fight:0};return true;},rest:v=>{if(!X)return false;X.w.rest=Math.max(0,+v||0);return true;},idx:i=>{const x=ensureRun();if(!x||!eastAt(Math.floor(+i)))return false;x.idx=Math.floor(+i);return true;},chain:(e,s2,w)=>{const x=ensureRun();if(!x)return false;x.idx=cnt(e,EAST.length);x.sIdx=cnt(s2,SOUTH.length);x.wIdx=cnt(w,WEST.length);const A=arena();if(A&&x.portal){setPortal(x,A);gates(x,room);}return true;},leave:()=>{const D=X&&X.duel;if(!D||D.state!=='in')return false;D.leave=true;return true;},simCore:v=>{if(!X||!X.sim)return false;X.sim.core=Math.max(0,+v||0);return true;},huntRespawn:()=>{if(!X)return false;for(const h of X.hunts)if(h.cleared)h.respawnAt=0;return true;}}),
- pure:Object.freeze({C,EAST,SOUTH,WEST,PORTAL_LOOK,chainAt,portalFor,backSpots,SIDES,mpPack,mpUnpack,arenaOf,ringR,sidePos,nestSpots,huntSpots,portalSpot,waveSize,waveKind,waveNew,waveStep,portalInfo,eastAt,nestsNew,nestUp,nestBreak,activeSides,nestHp,blockRatio,baseSim,returnMobs,duelBox}),
+ pure:Object.freeze({C,EAST,SOUTH,WEST,PORTAL_LOOK,chainAt,portalFor,sidesOpen,sideAt,mirrorKnots,REV_VEIL,backSpots,SIDES,mpPack,mpUnpack,arenaOf,ringR,sidePos,nestSpots,huntSpots,portalSpot,waveSize,waveKind,waveNew,waveStep,portalInfo,eastAt,nestsNew,nestUp,nestBreak,activeSides,nestHp,blockRatio,baseSim,returnMobs,duelBox}),
  inspect:()=>({revision:REV,on:enabled(),stats:{...stats},lastError,wings:Object.keys(wings)})});
 })();
