@@ -187,7 +187,10 @@ function fitEngine(e,s,c){if(c.r1377||c.r1377Fit||!s.ref)return false;const v=ab
 const DARK=new Map(),DARK_K=[1,.86,.74,.62];
 function darkImg(im,path,k){const key=path+'|'+k;let v=DARK.get(key);if(v!==undefined)return v;v=null;try{const w=im.naturalWidth||im.width,h=im.naturalHeight||im.height;if(w>0&&h>0&&typeof document!=='undefined'){const cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d');x.filter='brightness('+k+') contrast(1.1) saturate(1.15)';x.drawImage(im,0,0);v=cv;}}catch(_){v=null;}DARK.set(key,v);return v;}
 function formOf(e,t){const r=e&&e.maxHp>0&&Number.isFinite(e.hp)?e.hp/e.maxHp:1;return r>t[0]?0:r>t[1]?1:r>t[2]?2:3;}
-function place(e,s,D,c,S,f,sg,cmds,st0){let im=img(S.path);if(!im){stats.waiting++;return false;}
+/* R1504: 새 시트가 아직 안 읽혔을 때(처음 나온 몹·일기토 보스 등장 직후) 엔진 옛 그림이 1~8프레임 보이던 것 → 처음 1.5초 동안은 옛 몸 그림을 투명하게(alpha 0, 명령은 그대로 둬 기존 '시트 안 읽힘 → 엔진 그림' 검사와 맞음) 비운다(시트가 끝내 안 오면 1.5초 뒤 옛 그림으로 되돌려 사라지지 않게). */
+const LOADT=new WeakMap();
+function loadBlank(e,cmds,st0,c){const t=T();let t0=LOADT.get(e);if(t0==null){t0=t;LOADT.set(e,t0);}if(t-t0>1.5)return;if(!c||c.r1504Blank)return;c.style={...(c.style||{}),globalAlpha:0};c.r1504Blank=1;stats.loadBlank=(stats.loadBlank||0)+1;}
+function place(e,s,D,c,S,f,sg,cmds,st0){let im=img(S.path);if(!im){stats.waiting++;try{loadBlank(e,cmds,st0,c);}catch(_){}return false;}
  if(Array.isArray(D.darkBy)){const k=DARK_K[formOf(e,D.darkBy)];if(k<1)im=darkImg(im,S.path,k)||im;}
  /* R1392m: 표 phaseDark='<폴더>/' 면 보스 단계(e.phase) 1 이상(루시퍼 가면 공개·거짓 빛 붕괴)에 같은 이름의 '흰 날개가 검게 물든' 시트로 —
     옛 그림 R1239 darkFor(masks-r1239.js) 와 같은 규칙을 새 시트에. 칸·발 자리 같음, 아직 안 읽혔으면 1단계 시트 그대로 */
@@ -283,16 +286,24 @@ function juice(e,s,c,a,hurt,k,sg,t){const V=c.r1377Vis,F=c.r1377Foot;if(!(V>0)||
 const BLANK=new WeakMap();
 function blankHost(e,cmds,st0){const n=smName(e);if(!n||!(e.hp>0))return;const D=DATA(),E0=entry(e);if(!E0||E0!==D['@samong:'+n]&&E0!==D['@samongboss:'+n])return;const c=bodyCmd(cmds,st0);if(!c||c.r1377)return;
  const t=T(),w0=BLANK.has(e)?BLANK.get(e):(BLANK.set(e,t),t);if(t-w0>2)return;const i=cmds.indexOf(c);if(i>=st0){cmds.splice(i,1);stats.blankHost=(stats.blankHost||0)+1;}}
+/* R1504: 새 그림이 R248 덮어 그림(owner r248:mob:)에 실렸는데 엔진 자신의 몸 그림(owner enemy:, bodyPath = 옛 그림)이 그대로 남아 새 그림 밑에 겹쳐 그려지던 것.
+   무한생존 명단 몹은 엔진 프로필(corrupted_guardian)과 실제 그리는 그림(hallucinated_orderly)이 달라 R248 withoutBody 가 못 숨긴다(격리실 감염 의료인). 새 몸이 실렸으면 같은 몹의 엔진 옛 몸 명령을 뺀다. */
+function dropEngineBody(e,cmds,st0){if(!e||!Array.isArray(cmds)||!(e.hp>0))return;let has=false;const id='enemy:'+e.id;
+ for(let i=st0;i<cmds.length;i++){const k=cmds[i];if(k?.kind==='image'&&k.r1377&&k.owner?.kind==='enemy'){has=true;break;}}if(!has)return;
+ for(let i=cmds.length-1;i>=st0;i--){const k=cmds[i];if(!k||k.kind!=='image'||k.r1377||k.owner?.kind!=='enemy'||k.owner.id!==id)continue;const bp=String(k.owner.bodyPath||'');if(!bp)continue;const sp=srcOf(k).split('?')[0];if(!sp||!(sp.endsWith(bp)||bp.endsWith(sp)))continue;cmds.splice(i,1);stats.dropEngineBody=(stats.dropEngineBody||0)+1;}}
 function wants(e){return !!entry(e);}
 /* R1438: 방에 들어서면 방 몹 + 무한생존 명단(R600 normal·mid·boss·finaleBoss — 물결·둥지·보스 차례에 처음 나오는 몹)의 시트를 미리 받는다.
    예전엔 처음 그려지는 순간(post 의 s.pre)에야 받기 시작해 받는 동안 엔진 옛 그림이 보였다(헤드리스 로컬도 보스 등장 첫 3프레임). 같은 방은 한 번, 새 방(일기토·다음 단계)은 다시 */
 let warmRoom=null,warmRoster=null;stats.warmed=0;
 function warm(){try{if(!prefs.on||typeof room!=='object'||!room)return;const ros=room.survivalR600?.roster||null;if(room===warmRoom&&ros===warmRoster)return;warmRoom=room;warmRoster=ros;
  const L=[...(room.enemies||[])];if(ros)for(const k of ['normal','mid','boss','finaleBoss']){const v=ros[k];if(Array.isArray(v))L.push(...v);else if(v)L.push(v);}
- const seen=new Set();for(const e of L){if(!e||typeof e!=='object')continue;const D=entry({...e,hp:Math.max(1,+e.hp||1)});if(!D)continue;
-  for(const S of Object.values(D.sheets||{})){const p=S&&S.path;if(!p||seen.has(p))continue;seen.add(p);img(p);if(D.phaseDark)img(D.phaseDark+String(p).slice(String(p).lastIndexOf('/')+1));stats.warmed++;}}}catch(err){stats.errors++;lastError=String(err?.message||err).slice(0,160);}}
+ const seen=new Set();const warmD=D=>{if(!D)return;for(const S of Object.values(D.sheets||{})){const p=S&&S.path;if(!p||seen.has(p))continue;seen.add(p);img(p);if(D.phaseDark)img(D.phaseDark+String(p).slice(String(p).lastIndexOf('/')+1));stats.warmed++;}};
+ const DD=DATA(),zz=room.id?String(room.id):'';
+ for(const e of L){if(!e||typeof e!=='object')continue;warmD(entry({...e,hp:Math.max(1,+e.hp||1)}));
+  /* R1504: 명단 중간보스('중간보스 · 쓰러진 수호병')는 명단 nativeId(dist03-s1)로는 일반 몹 표가 잡히지만 실제로 나올 땐 증원 id(dist03-s1-w1-r1)라 이름 표(중간보스 시트)로 간다 → 이름 표도 함께 미리 받는다(처음 나올 때 옛 그림 1~3프레임) */
+  try{const nm=String(e.name||'');if(nm){warmD(byName(DD,zz,nm));warmD(named1452(DD,nm));}}catch(_){}}}catch(err){stats.errors++;lastError=String(err?.message||err).slice(0,160);}}
 if(typeof setInterval==='function')setInterval(warm,400);
-window.__STORYWORLD_MOB_DIR_ART_R1377__=Object.freeze({rev:REV,wants,entryOf:e=>{try{return entry(e);}catch(_){return null;}},deathSheet:e=>{try{return deathOf(entry(e));}catch(_){return null;}},/* R1435b: 표 없는 보스·아직 키를 재는 일반 몹도 맨 바깥 감싸기(R974)가 post 를 부르게 */wants35:e=>{try{return want35(e);}catch(_){return false;}},full:e=>{try{const D=entry(e);return !!(D&&D.full);}catch(_){return false;}},lookOf:id=>{try{return lookOf(id);}catch(_){return null;}},post:(e,cm,st0)=>{try{post(e,cm,st0);blankHost(e,cm,st0);post35(e,cm,st0);}catch(err){stats.errors++;lastError=String(err?.message||err).slice(0,160);}},
+window.__STORYWORLD_MOB_DIR_ART_R1377__=Object.freeze({rev:REV,wants,entryOf:e=>{try{return entry(e);}catch(_){return null;}},deathSheet:e=>{try{return deathOf(entry(e));}catch(_){return null;}},/* R1435b: 표 없는 보스·아직 키를 재는 일반 몹도 맨 바깥 감싸기(R974)가 post 를 부르게 */wants35:e=>{try{return want35(e);}catch(_){return false;}},full:e=>{try{const D=entry(e);return !!(D&&D.full);}catch(_){return false;}},lookOf:id=>{try{return lookOf(id);}catch(_){return null;}},post:(e,cm,st0)=>{try{post(e,cm,st0);blankHost(e,cm,st0);post35(e,cm,st0);dropEngineBody(e,cm,st0);}catch(err){stats.errors++;lastError=String(err?.message||err).slice(0,160);}},
  inspect:()=>({rev:REV,r1435:{on:u35,types:TYPE.size,...s35},installed:!!window.__STORYWORLD_MOVE_DIR_R974__,enemies:Object.keys(DATA()).length,prefs:{...prefs},stats:{...stats},last,lastError}),
  set(p={}){if(typeof p.on==='boolean')prefs.on=p.on;if(typeof p.uniform==='boolean'){u35=p.uniform;try{localStorage.setItem(KEY35,JSON.stringify({on:u35}));}catch(_){}}try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return {...prefs};}});
 })();

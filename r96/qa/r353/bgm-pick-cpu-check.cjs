@@ -37,16 +37,16 @@ function boot(store){const audios=[];class Audio{constructor(){this.currentTime=
  const per={},before={};for(const z of all){const s=b.map.resolve(z,IX,env);before[z]=s.track;per[z]=P.choose(s,IX,null).track;}
  const early=camp.portalOrder.slice(0,camp.portalOrder.indexOf('ep1b09')+1);
  ok('Bach toccata gone from the first half (hub~ep1b09)',early.every(z=>per[z]!=='toccata'));
- ok('dist00~dist05 now Danse macabre',['dist00','dist01','dist02','dist03','dist04','dist05'].every(z=>per[z]==='danse-macabre'));
+ ok('dist01~dist05 now Danse macabre (R1506: dist00 만 산왕의 궁전에서)',['dist01','dist02','dist03','dist04','dist05'].every(z=>per[z]==='danse-macabre')&&per.dist00==='mountain-king');
  const toc=all.filter(z=>per[z]==='toccata'),toc0=all.filter(z=>before[z]==='toccata');
  ok('toccata only on 1~2 later maps ('+toc.join(',')+'; before '+toc0.join(',')+')',toc.length>=1&&toc.length<=2&&toc.every(z=>camp.portalOrder.indexOf(z)>camp.portalOrder.length/2));
  const dm=all.filter(z=>/^danse-macabre/.test(per[z])).length,dm0=all.filter(z=>/^danse-macabre/.test(before[z])).length;
- ok('Danse macabre (both recordings) plays on more maps ('+dm0+' → '+dm+')',dm>=dm0+6);
+ ok('Danse macabre (both recordings) plays on more maps ('+dm0+' → '+dm+')',dm>=dm0+5);
  ok('every map still resolves to an existing track',all.every(z=>IX.tracks[per[z]]));
  const eps={};for(const z of camp.portalOrder){const e=b.map.resolve(z,IX,env).episode;(eps[e]=eps[e]||new Set()).add(per[z]);}
  ok('each main-story episode still uses 1~3 tracks',Object.values(eps).every(s=>s.size>=1&&s.size<=3));
  // 3. 자동 재생: 손질된 곡을 실제로 튼다
- b.go('dist00');ok('auto: dist00 plays Danse macabre',b.A()?.track==='danse-macabre'&&!b.A().paused);
+ b.go('dist00');ok('auto: dist00 plays Mountain King (R1506)',b.A()?.track==='mountain-king'&&!b.A().paused);
  ok('native/R195 chain stays silent',vm.runInContext('nativeLoud',b.c)===0);
  // 4. 고정: 맵을 옮겨도 같은 곡, 다시 읽지 않고 이어서
  P.set('fixed','moonlight');b.run(40);ok('fixed: switches to Moonlight in the same map',b.A().track==='moonlight'&&b.audible().length===1);
@@ -64,7 +64,7 @@ function boot(store){const audios=[];class Audio{constructor(){this.currentTime=
  P.next();b.run(40);const nx=ids[(ids.indexOf('moonlight')+1)%ids.length];
  ok('next (fixed) → next list track, saved ('+nx+')',b.A().track===nx&&P.inspect().prefs.track===nx&&saved().track===nx&&b.audible().length===1);
  // 7. 다시 불러오기: 저장된 고정 곡이 새 세션에서도
- const b2=boot(store);await new Promise(r=>setTimeout(r,10));b2.go('dist00');
+ const b2=boot(store);await new Promise(r=>setTimeout(r,10));b2.go('dist01');
  ok('reload: persisted fixed track plays on boot',b2.A()?.track===nx&&b2.pick.inspect().prefs.mode==='fixed');
  // 8. 자동으로 되돌리기 + 자동에서 다음 곡은 지금 맵만
  b2.pick.set('auto');b2.run(40);ok('back to auto → map track',b2.A().track==='danse-macabre');

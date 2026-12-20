@@ -533,6 +533,8 @@ jobs:
         run: node r96/qa/r1056/r1056-cpu-check.cjs
       - name: R1399 Schubert Moment musical No.3 BGM CPU check
         run: node r96/qa/r1399/r1399-cpu-check.cjs
+      - name: R1506 Grieg Hall of the Mountain King on the first map (dist00) BGM CPU check
+        run: node r96/qa/r1506/r1506-cpu-check.cjs
       - name: R1051 hero wings removed, halo only (R106 wing sprites skipped, R101 aura and R102 holy flash draw no wings) CPU check
         run: node r96/qa/r1051/r1051-cpu-check.cjs
       - name: R1027 hero dot (pixel atlas) skill FX and static buff sigils replaced by painted frame sheets CPU check
@@ -1151,12 +1153,16 @@ jobs:
         run: node r96/qa/r1477/r1477-integration-check.cjs
       - name: R1482 Survival relics, hidden awakening, hidden boss and obelisk final
         run: node r96/qa/r1482/r1482-cpu-check.cjs
+      - name: R1510 hero ascend look by relic combine stage (stage table, layered aura/motes/sigil/halo, alpha caps, ink-wash/local-light skip, no new WebGL) CPU check
+        run: node r96/qa/r1510/r1510-cpu-check.cjs
       - name: R1490 Movie mode travel cut for last302/last303 door walk (cinema only, no narration, no enemy near, route 14+ tiles) CPU check
         run: node r96/qa/r1490/r1490-cpu-check.cjs
       - name: R1484 tower first-entry prefetch, visible return button (B key), boss motion fixes (hit freeze, walk flicker, death cut) and tower-only breathing/lean/recoil
         run: node r96/qa/r1484/r1484-cpu-check.cjs
       - name: R1502 tower boss roster measured one region per idle slice on title/Survival (no 56-room stall a few seconds into Survival or on tower entry; story/loading/tower untouched; same roster) CPU check
         run: node r96/qa/r1502/r1502-cpu-check.cjs
+      - name: R1507 Survival 666 mobs per region (waves flow without rest inside a region, higher alive cap, nest guards are wandering mid-bosses) CPU check
+        run: node r96/qa/r1507/r1507-cpu-check.cjs
       - name: R1485 tower bug fixes (Survival wave survives a tower trip, door retry backoff, failed floor keeps previous boss, death returns at 40% HP with exit retry, no native-floor flicker while next floor loads, boss-size measuring capped)
         run: node r96/qa/r1485/r1485-cpu-check.cjs
       - name: R1499 tower return restores Survival wave mobs where they stood (not around the core beside the returning hero), extra mobs still on the 7-11 ring CPU check
@@ -1363,6 +1369,8 @@ jobs:
         run: node r96/qa/r1149/r1149b-deploy-cpu-check.cjs
       - name: R1430 survival base defense as the default survival flow (spawn nests, march to core, hunting camps, wave numbers), east portal duel roster of 29 story bosses with Mammon order, abstract base simulation, multiplayer base state packet and duel region marker CPU check
         run: node r96/qa/r1430/r1430-cpu-check.cjs
+      - name: R1508 survival south (samong gate P~S-07, 8 bosses) and west (regression gate RA~RG + Michaela finale via R1010) portal duels, east->south->west unlock order, gate looks, multiplayer packet sIdx/wIdx/duel side, R600 duel path builds samong stage rooms CPU check
+        run: node r96/qa/r1508/r1508-cpu-check.cjs
       - name: R1439 move motion (samong walk sheet for survival samong bosses like the patroller, walk sway for one-image mobs, 3D walk clip while moving) CPU check
         run: node r96/qa/r1439/r1439-cpu-check.cjs
       - name: R1150 boss enrage (all modes) 1.06x body, all stats +66% (damage, move, attack speed, defense), 0.6% max HP regen per second CPU check

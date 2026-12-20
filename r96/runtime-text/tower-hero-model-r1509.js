@@ -9,7 +9,7 @@
 //  · 끄기: localStorage storyworld.r1509.towerHero=off (탑이 예전처럼 날것 GLB 를 씀).
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_TOWER_HERO_R1509__)return;
-const REV='R1509-tower-hero-model-1',KEY='storyworld.r1509.towerHero';
+const REV='R1509b-tower-hero-model-2',KEY='storyworld.r1509.towerHero';
 const off=()=>{try{return localStorage.getItem(KEY)==='off';}catch(_){return false;}};
 const fin=Number.isFinite;
 // hwando-3d-r1302.js 의 HEROES[id].attack(R1306 그래프트 클립 이름)·HELD(손에 든 옛 무기 노드) 와 같은 값
@@ -85,14 +85,53 @@ function arm(T,model,id){if(off()||!T||!model)return Promise.resolve(null);const
  return p.then(tpl=>{if(!tpl)return null;
   if(s.kind==='hand'){const sock=model.getObjectByName(s.socket);if(!sock)return null;const w=tpl.clone(true);weaponMats(T,w);
    const mount=new T.Group(),roll=new T.Group();mount.name='r1509-'+id+'-weapon';mount.add(roll);roll.add(w);mount.quaternion.set(...s.q).normalize();mount.scale.setScalar(s.scale);roll.rotation.set(s.flip?Math.PI:0,s.roll,0);sock.add(mount);
-   stats.armed++;last.weapon=s.glb;return mount;}
+   stats.armed++;last.weapon=s.glb;if(id==='hunter')bowSetup(T,model,w,mount);return mount;}
   const ax=axisOf(T,model);if(!ax)return null;const F=s.fit||{size:1.18,roll:-18*Math.PI/180,slide:.14,off:[-.03,.03,0]};const w=tpl.clone(true);let tipLen=1;w.traverse(o=>{if(/^BladeTip/.test(o.name||''))tipLen=o.position.length()||1;});weaponMats(T,w);
   const mount=new T.Group(),roll=new T.Group();mount.name='r1509-'+id+'-weapon';mount.add(roll);roll.add(w);
   const X=ax.wv.clone().sub(ax.dir.clone().multiplyScalar(ax.wv.dot(ax.dir))).normalize(),Y=ax.dir.clone(),Z=new T.Vector3().crossVectors(X,Y).normalize();
   mount.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(X,Y,Z));const o=F.off||[0,0,0];
   mount.position.copy(ax.grip).addScaledVector(Y,F.slide*ax.bladeLen).addScaledVector(X,o[0]*ax.bladeLen).addScaledVector(Z,o[1]*ax.bladeLen).addScaledVector(Y,o[2]*ax.bladeLen);
-  mount.scale.setScalar(ax.bladeLen/tipLen*F.size);roll.rotation.y=F.roll;ax.par.add(mount);stats.armed++;last.weapon=s.glb;return mount;})
+  mount.scale.setScalar(ax.bladeLen/tipLen*F.size);roll.rotation.y=F.roll;ax.par.add(mount);stats.armed++;last.weapon=s.glb;
+  const box=new T.Box3().setFromObject(w),bone=n=>model.getObjectByName(n),ik={a:bone('Arm_L'),b:bone('Forearm_L'),c:bone('Weapon_Socket_L'),ra:bone('Arm_R'),rb:bone('Forearm_R'),rc:bone('Weapon_Socket_R')};
+  model.userData.r1509={T,id,kind:'slayer',mount,wroot:w,tipLen,ik:ik.a&&ik.b&&ik.c?ik:null,rightHand:ik.rc,gripLo:box.min.y*.82,gripHi:Math.min(.06*tipLen,box.max.y),fist:.075*tipLen,mountQ0:mount.quaternion.clone(),saved:[0,1,2,3,4].map(()=>new T.Quaternion())};return mount;})
  .catch(e=>{fail(e);return null;});}
-function inspect(){return {...stats,lastError,off:off(),last:{...last},cachedBytes:BYTES.size,cachedWeapons:WEAPON.size};}
-window.__STORYWORLD_TOWER_HERO_R1509__=Object.freeze({revision:REV,off,heroGltf,dress,arm,weaponSpec,prefetchWeapon,inspect,pure:Object.freeze({HELD,ATTACK,heldVisual})});
+
+// ── 슬레이어 두 손 쥐기(R1309 twoHands 와 같은 풀이·값; 사용자 R1360 "슬레이어 대검 두 손") ──
+const IK_FULL=.16,IK_NONE=.42,ASSIST_MAX=.45,ASSIST_TOL=.006;
+function aimB(T,bone,from,to){const f=from.clone().normalize(),t=to.clone().normalize();if(!(f.lengthSq()>1e-12&&t.lengthSq()>1e-12))return;const q=new T.Quaternion().setFromUnitVectors(f,t),pq=bone.parent.getWorldQuaternion(new T.Quaternion()),bq=bone.getWorldQuaternion(new T.Quaternion());bone.quaternion.copy(pq.invert().multiply(q).multiply(bq));bone.updateMatrixWorld(true);}
+function solve(T,A,B,C,t){const a=A.getWorldPosition(new T.Vector3()),b=B.getWorldPosition(new T.Vector3()),c=C.getWorldPosition(new T.Vector3());const l1=a.distanceTo(b),l2=b.distanceTo(c),d=t.clone().sub(a);const D=Math.max(1e-4,Math.min(d.length(),(l1+l2)*.999));d.normalize();
+ const p=b.clone().sub(a);p.addScaledVector(d,-p.dot(d));if(p.lengthSq()<1e-10)p.set(0,-1,0);p.normalize();const al=Math.acos(Math.max(-1,Math.min(1,(l1*l1+D*D-l2*l2)/(2*l1*D))));
+ const e=a.clone().addScaledVector(d,l1*Math.cos(al)).addScaledVector(p,l1*Math.sin(al));aimB(T,A,b.clone().sub(a),e.clone().sub(a));B.getWorldPosition(b);C.getWorldPosition(c);aimB(T,B,c.clone().sub(b),t.clone().sub(b));C.getWorldPosition(c);return c.distanceTo(t);}
+function gripTarget(T,s,k){s.wroot.updateMatrixWorld(true);const c=k.c.getWorldPosition(new T.Vector3()),tl=s.wroot.worldToLocal(c.clone());let pr=null;if(s.rightHand){pr=s.wroot.worldToLocal(s.rightHand.getWorldPosition(new T.Vector3()));}
+ let y=Math.max(s.gripLo,Math.min(s.gripHi,tl.y));if(pr&&Math.abs(y-pr.y)<s.fist){y=tl.y>=pr.y?pr.y+s.fist:pr.y-s.fist;if(y<s.gripLo||y>s.gripHi)y=tl.y>=pr.y?pr.y-s.fist:pr.y+s.fist;}
+ return {t:s.wroot.localToWorld(new T.Vector3(0,y,0)),c};}
+function twoHands(s){const k=s.ik,T=s.T;if(!k)return null;s.mount.quaternion.copy(s.mountQ0);s.mount.updateMatrixWorld(true);let g=gripTarget(T,s,k),t=g.t;
+ const e0=s.wroot.localToWorld(new T.Vector3(0,0,0)),e1=s.wroot.localToWorld(new T.Vector3(0,s.tipLen,0)),L=Math.max(1e-6,e1.distanceTo(e0));
+ const d=g.c.distanceTo(t)/L,w=Math.max(0,Math.min(1,(IK_NONE-d)/(IK_NONE-IK_FULL))),ws=w*w*(3-2*w);slay.weight=+ws.toFixed(3);if(ws<=0)return 0;
+ const bones=[k.a,k.b,k.ra,k.rb,k.rc];bones.forEach((b,i)=>b&&s.saved[i].copy(b.quaternion));let err=solve(T,k.a,k.b,k.c,t.clone()),moved=0;
+ if(k.ra&&k.rb&&k.rc){const hq=new T.Quaternion(),pq=new T.Quaternion();for(let it=0;it<3&&err/L>ASSIST_TOL&&moved<ASSIST_MAX*L;it++){const c=k.c.getWorldPosition(new T.Vector3()),sh=c.sub(t);const len=Math.min(sh.length(),ASSIST_MAX*L-moved);if(len<=1e-9)break;sh.setLength(len);moved+=len;
+  s.mount.getWorldQuaternion(hq);const r=k.rc.getWorldPosition(new T.Vector3()).add(sh);solve(T,k.ra,k.rb,k.rc,r);s.mount.parent.getWorldQuaternion(pq);s.mount.quaternion.copy(pq.invert().multiply(hq));s.mount.updateMatrixWorld(true);t=gripTarget(T,s,k).t;err=solve(T,k.a,k.b,k.c,t.clone());}}
+ if(ws<1){bones.forEach((b,i)=>{if(b)b.quaternion.slerpQuaternions(s.saved[i],b.quaternion.clone(),ws);});if(k.ra)k.ra.updateMatrixWorld(true);k.a.updateMatrixWorld(true);}
+ slay.frames++;slay.err=+(err/L).toFixed(4);slay.gap=+(k.c.getWorldPosition(new T.Vector3()).distanceTo(t)).toFixed(4);return ws;}
+const slay={frames:0,weight:0,err:null,gap:null};
+// ── 헌터 활: 어두운 몸 위에서도 보이게(시위 밝게·활 끝 붉은 빛) + 쏠 때 시위를 당기는 손 쪽으로 V 자로 당김(R1364 "활시위 확실히 당김") ──
+const bow={frames:0,pull:0,pullMax:0,string:false};
+function bowSetup(T,model,w,mount){let str=null;const others=[];w.traverse(o=>{if(!o.isMesh)return;const ms=Array.isArray(o.material)?o.material:[o.material];if(ms.some(m=>/bowstring/i.test(m&&m.name||'')))str=o;else others.push(o);});
+ for(const o of others)for(const m of Array.isArray(o.material)?o.material:[o.material]){if(m.emissive){const c=m.color||{r:.3,g:.05,b:.05};m.emissive.setRGB(Math.min(1,c.r*1.6+.1),Math.min(1,c.g*1.6+.015),Math.min(1,c.b*1.6+.02));m.emissiveIntensity=.9;}if('metalness'in m)m.metalness=.35;if('roughness'in m)m.roughness=.4;}
+ let sd=null;if(str){const m0=Array.isArray(str.material)?str.material:[str.material];for(const m of m0){if(m.color)m.color.setRGB(.95,.86,.8);if(m.emissive){m.emissive.setRGB(1,.85,.75);m.emissiveIntensity=.85;}if('metalness'in m)m.metalness=0;}
+  str.geometry=str.geometry.clone();const P=str.geometry.attributes.position;const rest=Float32Array.from(P.array);const bb=new T.Box3().setFromBufferAttribute(P),sz=bb.getSize(new T.Vector3());
+  const ax=sz.x>=sz.y&&sz.x>=sz.z?0:sz.y>=sz.z?1:2,c=bb.getCenter(new T.Vector3()),half=Math.max(1e-6,[sz.x,sz.y,sz.z][ax]/2);sd={mesh:str,P,rest,ax,c,half};bow.string=true;}
+ model.userData.r1509={T,id:'hunter',kind:'bow',str:sd};}
+function bowFrame(s,st){const sd=s.str,T=s.T;if(!sd)return;const t=st&&fin(st.atkT)&&st.atkT>=0?st.atkT:-1;
+ // 당김: 0~.1초(쏘는 시각) 당겨서 놓고 .1~.22초 떨림 뒤 제자리
+ let k=0;if(t>=0&&t<.1)k=Math.sin(Math.min(1,t/.1)*Math.PI/2);else if(t>=.1&&t<.22){const u=(t-.1)/.12;k=-.18*Math.sin(u*Math.PI*3)*(1-u);}
+ const A=sd.P.array,R=sd.rest;if(Math.abs(k)<1e-4){if(sd.bent){A.set(R);sd.P.needsUpdate=true;sd.bent=false;}bow.pull=0;return;}
+ const hand=st.hand;if(!hand)return;sd.mesh.updateMatrixWorld(true);const hl=sd.mesh.worldToLocal(hand.clone()).sub(sd.c);hl.setComponent(sd.ax,0);const maxL=sd.half*.9;if(hl.length()>maxL)hl.setLength(maxL);
+ for(let i=0;i<A.length;i+=3){const along=Math.abs(R[i+sd.ax]-sd.c.getComponent(sd.ax))/sd.half,wv=Math.max(0,1-along)*k;A[i]=R[i]+hl.x*wv;A[i+1]=R[i+1]+hl.y*wv;A[i+2]=R[i+2]+hl.z*wv;}
+ sd.P.needsUpdate=true;sd.bent=true;sd.mesh.geometry.computeBoundingSphere();const wl=sd.mesh.localToWorld(sd.c.clone().add(hl.clone().multiplyScalar(k))).distanceTo(sd.mesh.localToWorld(sd.c.clone()));bow.pull=+wl.toFixed(3);bow.pullMax=Math.max(bow.pullMax,bow.pull);bow.frames++;}
+// 탑이 자리 잡기(R1503 place) 뒤 그리기 전에 부른다: a = 탑 영웅 actor, st = {attacking, atkT}
+function frame(a,st){if(off()||!a||!a.inner)return;const s=a.inner.userData.r1509;if(!s)return;try{a.obj.updateMatrixWorld(true);
+ if(s.kind==='slayer')twoHands(s);else if(s.kind==='bow'){const h=a.inner.getObjectByName('Weapon_Socket_R');bowFrame(s,{...st,hand:h?h.getWorldPosition(new s.T.Vector3()):null});}}catch(e){fail(e);}}
+function inspect(){return {...stats,lastError,off:off(),last:{...last},cachedBytes:BYTES.size,cachedWeapons:WEAPON.size,slayer:{...slay},bow:{...bow}};}
+window.__STORYWORLD_TOWER_HERO_R1509__=Object.freeze({revision:REV,off,heroGltf,dress,arm,frame,weaponSpec,prefetchWeapon,inspect,pure:Object.freeze({HELD,ATTACK,heldVisual})});
 })();

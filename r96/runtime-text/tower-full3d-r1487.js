@@ -580,7 +580,7 @@ const bossName=()=>R.spec&&R.spec.name||'탑 보스';const shortName=()=>bossNam
 function placeActors(){const H=R.H,B=R.B,h=R.hero3d,b=R.boss3d;if(!H||!h||!b)return;
  H.gy=easeGround(H.gy,groundAt(H.x,H.z),R.dtLast||1/60);h.obj.position.set(H.x,H.gy,H.z);h.obj.rotation.set(H.dead?-Math.PI/2*Math.min(1,H.deadT*2):0,H.yaw+Math.PI,0);
  B.gy=easeGround(B.gy,groundAt(B.x,B.z),R.dtLast||1/60);b.obj.position.set(B.x,B.gy,B.z);b.obj.rotation.y=B.yaw+Math.PI;const s=B.scale;b.obj.scale.set(s,s,s);
- MO().place(h,{dead:H.dead,deadT:H.deadT,guard:H.guardT>=0,moving:H.moving&&!H.dash,speed:H.speed,kind:H.kind},R.t);MO().place(b,{moving:b.cur===b.acts.walk,scale:B.scale},R.t);}
+ MO().place(h,{dead:H.dead,deadT:H.deadT,guard:H.guardT>=0,moving:H.moving&&!H.dash,speed:H.speed,kind:H.kind},R.t);if(HM())HM().frame(h,{attacking:H.atkT>=0,atkT:H.atkT});MO().place(b,{moving:b.cur===b.acts.walk,scale:B.scale},R.t);}
 // 일시정지 3(탑 나가기)은 두 번 눌러야 함 — 3 은 싸울 때 '보스 고정'이라 습관처럼 눌러 탑을 날리지 않게(R1487k 자체 리뷰)
 function exitArmed(now){return !!R.exitArm&&now-R.exitArm<EXIT_CONFIRM_S;}
 function armExit(){R.exitArm=clock();const b=q('.r87-pause [data-r87="exit"]');if(b)b.textContent='3 · 한 번 더 누르면 탑에서 나감';}
