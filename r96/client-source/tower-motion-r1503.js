@@ -51,6 +51,7 @@ function overlay(role,ev,t,o){o=o||{};if(!(fin(t)&&t>=0))return {...ZERO};
  if(role==='boss'){const w=fin(o.wind)&&o.wind>0?o.wind:.6;if(ev==='hit'){const r=evalKeys(BOSS.hit,t),k=o.big?1.7:1;for(const f of FIELDS)r[f]*=k;return r;}
   const f=BOSS[ev==='meteor'||ev==='volley'?'cast':ev];return typeof f==='function'?evalKeys(f(w),t):{...ZERO};}
  if(ev==='dodge'){const r={...ZERO};if(t<ROLL_T){const u=t/ROLL_T;r.pitch=TAU*smooth(u);r.y=.12*Math.sin(Math.PI*u);r.fwd=0;}return r;}
+ if(ev==='backstep'){const r={...ZERO};if(t<ROLL_T){const u=t/ROLL_T,b=Math.sin(Math.PI*u);r.pitch=-.3*b;r.y=.1*b;}return r;}/* R1511b: 멈춘 회피 = 보스를 본 채 뒤로 뛰어 물러남(상체 뒤로 젖힘·작게 뜀), 앞구르기 아님 */
  if(ev==='spin'){const r={...ZERO};if(t<SPIN_T){const u=t/SPIN_T;r.twist=TAU*smooth(u);r.pitch=.12*Math.sin(Math.PI*u);r.y=-.06*Math.sin(Math.PI*u);}return r;}
  if(/^combo[123]$/.test(ev))return evalKeys(HERO[o.kind==='ranged'?'ranged':'melee'][ev],t);
  const k=HERO[ev];return Array.isArray(k)?evalKeys(k,t):{...ZERO};}

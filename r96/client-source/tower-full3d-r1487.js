@@ -622,8 +622,9 @@ function step(dt){R.t+=dt;if(R.hitstop>0){R.hitstop-=dt;dt*=.08;}R.shake=Math.ma
 function heroStep(dt){const H=R.H,B=R.B,I=R.input,L=R.look;if(H.dead)return;for(const k of Object.keys(H.cd))H.cd[k]=Math.max(0,H.cd[k]-dt);H.iframe=Math.max(0,H.iframe-dt);guardStep(dt);
  const K=I.keys,dir=I.joy?moveDir({jx:I.joy.x,jy:I.joy.y},L.yaw):moveDir({f:K.has('up'),b:K.has('down'),l:K.has('left'),r:K.has('right')},L.yaw);
  const busy=H.atkT>=0&&H.atkT<.22,mag=Math.hypot(dir.x,dir.z),gd=H.guardT>=0;
- if(I.dodge){I.dodge=false;if(H.cd.dodge<=0){const d=mag>.1?{x:dir.x/mag,z:dir.z/mag}:{x:Math.sin(L.yaw),z:Math.cos(L.yaw)};H.dash={t:.28,dx:d.x,dz:d.z};H.cd.dodge=1.1;H.iframe=Math.max(H.iframe,.35);H.yaw=facingYaw(d.x,d.z);MO().ev(R.hero3d,'dodge',{t:R.t});}}
- let mv={x:0,z:0};if(H.dash){const sp=6.5/.28;mv={x:H.dash.dx*sp*dt,z:H.dash.dz*sp*dt};H.dash.t-=dt;if(H.dash.t<=0)H.dash=null;}
+ if(I.dodge){I.dodge=false;if(H.cd.dodge<=0){const back=!(mag>.1),d=back?{x:Math.sin(L.yaw),z:Math.cos(L.yaw)}:{x:dir.x/mag,z:dir.z/mag};H.dash={t:.28,dx:d.x,dz:d.z,k:back?.6:1};H.cd.dodge=1.1;H.iframe=Math.max(H.iframe,.35);
+  /* R1511b: 멈춘 채 회피 = 보스(시선 앞)를 바라본 채 뒤로 물러나는 백스텝(전에는 뒤쪽으로 돌아 보스를 등지고 구름), 움직이며 회피는 진행 방향으로 구름 */H.yaw=back?L.yaw:facingYaw(d.x,d.z);MO().ev(R.hero3d,back?'backstep':'dodge',{t:R.t});}}
+ let mv={x:0,z:0};if(H.dash){const sp=6.5/.28*(H.dash.k||1);mv={x:H.dash.dx*sp*dt,z:H.dash.dz*sp*dt};H.dash.t-=dt;if(H.dash.t<=0)H.dash=null;}
  else if(mag>.01){const sp=5*(busy?moveSlow(H.kind):1)*(gd?GUARD.slow:1);H.speed=sp;mv={x:dir.x*sp*dt,z:dir.z*sp*dt};if(!busy)H.yaw=turn(H.yaw,facingYaw(dir.x,dir.z),14*dt);}
  const circles=B.dead?[]:[{x:B.x,z:B.z,r:SIZE.bossR*B.scale}];const np=slide(H,mv,SIZE.heroR,R.boxes,circles);H.x=np.x;H.z=np.z;H.moving=mag>.01||!!H.dash;
  if(H.dashHit){H.dashHit.t-=dt;if(H.dashHit.t<=0){const d=H.dashHit;H.dashHit=null;if(!B.dead&&inArc(H.x,H.z,H.yaw,d.range,d.arc,B.x,B.z,SIZE.bossR*B.scale))hurtBoss(d.dmg,d.hs);}}
