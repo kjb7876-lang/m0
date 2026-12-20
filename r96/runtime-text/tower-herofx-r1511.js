@@ -23,8 +23,6 @@ const SHEETS=fz({
  whiteMulti:strip('hwando/r.webp',12,.8,{start:2}),       // 여러 갈래 베기
  neonA:strip('neon/basic.webp',8,.3),neonQ:strip('neon/special.webp',10,.55,{start:1}),
  seohaA:strip('seoha/basic.webp',8,.3),seohaE:strip('seoha/e.webp',8,.4),seohaW:strip('seoha/w.webp',10,.6),
- blinkStreak:strip('hwando/blink.webp',8,.8,{start:2}),   // R1511b 백스텝 발끝 잔상(흰 줄기 → 영웅 색)
- inkDash:strip('hwando/e.webp',8,1,{start:2}),        // R1511b 백스텝 바닥 먹 자국(굵은 줄기, 오래)
  gunnerE:strip('gunner/e.webp',8,.4),gunnerR:strip('gunner/r.webp',12,.9),gunnerW:strip('gunner/w.webp',8,.5),
  trail_neon:trail('neon'),trail_seoha:trail('seoha'),trail_gunner:trail('gunner'),trail_hunter:trail('hunter'),trail_lauren:trail('lauren'),
  trail_michaela:trail('michaela'),trail_slayer:trail('slayer'),trail_persona:trail('persona'),
@@ -67,8 +65,6 @@ function plan(h0,kind){const h=HEROES.includes(h0)?h0:'hwando',tr=SHEETS['trail_
  // EGO 해방: 여러 갈래 베기 + 바닥 둘레 원(가장 큼)
  P.ego=[E('hwFinale','swing',{at:1.6,y:1.2,size:9},h),E('peBurst','air',{tgt:true,y:2.6,size:6.4},h),E('whiteRing','ground',{size:9,base:.85,...ink},h)];
  // 적중(보스 몸 앞): 영웅 색 작은 호, 역할 hit(첫 .1초 .6 → .25), 섬광이라 가산
- // R1511b 백스텝: 떠난 발자리 바닥 잔상 줄기 + 허리 높이 옅은 잔상(심사: 속도감·감속 보이게)
- P.backstep=[E('inkDash','ground',{size:7,base:1,yawOff:0,tint:0x2a1c26,ink:true},h),E('blinkStreak','ground',{size:5,base:.8,yawOff:0,tint:colorOf(h)},h)];/* 심사 7차: 밝은 붉은 바닥에서 흰 줄은 안 보임 → 먹 줄무늬 *//* 심사 4차: 허공 가로 줄기 두 줄은 따로 뜬 UI 처럼 읽혀 뺌 → 몸 잔상은 탑 파일 heroGhost(영웅 모델 실루엣), 여기는 바닥 미끄럼 자국만 */
  P.hit=[h==='neon'?E('neonA','air',{size:1.9,role:'hit',base:1},h):E('whiteArc','air',{size:2.1,role:'hit',base:1,add:true},h)];
  for(const k of Object.keys(P))P[k]=fz(P[k]);return fz(P);}
 // 프레임: 한 번 재생 = 0→n-1(dur 동안), 반복 = [from,to) 를 fps 로
