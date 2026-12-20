@@ -1151,6 +1151,8 @@ jobs:
         run: node r96/qa/r1484/r1484-cpu-check.cjs
       - name: R1502 tower boss roster measured one region per idle slice on title/Survival (no 56-room stall a few seconds into Survival or on tower entry; story/loading/tower untouched; same roster) CPU check
         run: node r96/qa/r1502/r1502-cpu-check.cjs
+      - name: R1507 Survival 666 mobs per region (waves flow without rest inside a region, higher alive cap, nest guards are wandering mid-bosses) CPU check
+        run: node r96/qa/r1507/r1507-cpu-check.cjs
       - name: R1485 tower bug fixes (Survival wave survives a tower trip, door retry backoff, failed floor keeps previous boss, death returns at 40% HP with exit retry, no native-floor flicker while next floor loads, boss-size measuring capped)
         run: node r96/qa/r1485/r1485-cpu-check.cjs
       - name: R1499 tower return restores Survival wave mobs where they stood (not around the core beside the returning hero), extra mobs still on the 7-11 ring CPU check
