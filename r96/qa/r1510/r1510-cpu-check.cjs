@@ -76,3 +76,15 @@ const ver=fs.readFileSync(path.join(R,'../scripts/verify-r96-public.py'),'utf8')
 const man=fs.readFileSync(path.join(R,'runtime-manifest.json'),'utf8');ok(/hero-ascend-r1510\.js/.test(man),'런타임 목록');
 const yml=fs.readFileSync(path.join(R,'../.github/workflows/pages.yml'),'utf8');ok(/r1510-cpu-check/.test(yml),'CI 검사 줄');
 console.log('R1510 cpu ok',n);
+
+// 8) 심사 반영(7분야 7.70 보류 → 크기·범위로 단계 벌리기, 단계 오를 때 번쩍)
+for(let s=3;s<=5;s++)ok(L[s].auraScale>L[s-1].auraScale,'오라 크기 단계마다 커짐 '+s+' '+L[s].auraScale);
+ok(L[5].auraScale>=1.6,'5단계 오라 1.6배 이상');
+ok(L[4].moteSize>L[3].moteSize&&L[5].moteSize>L[4].moteSize,'빛가루 크기도 단계마다 커짐');
+ok(P.HALO_D>=.3,'후광 지름 ≥ 키의 .3(머리 폭 약 .13 의 2배 이상) '+P.HALO_D);
+eq(P.flashAlpha(-1),0,'번쩍: 시작 전 0');ok(P.flashAlpha(0)<=.6&&P.flashAlpha(.05)<=.6&&P.flashAlpha(0)>0,'번쩍 첫 .1초 ≤ .6(R1369)');
+for(const t of [.1,.11,.2,.4,.59])ok(P.flashAlpha(t)<=.25,'번쩍 .1초 뒤 ≤ .25 ('+t+')');
+eq(P.flashAlpha(.6),0,'번쩍 .6초에 끝');eq(P.flashAlpha(5),0,'번쩍 끝난 뒤 0');
+ok(P.flashOn(1,2)&&P.flashOn(0,5)&&!P.flashOn(3,3)&&!P.flashOn(4,2),'단계가 오를 때만 번쩍(같거나 내리면 없음)');
+ok(fs.existsSync(path.join(R,'runtime-text',P.flashSheetOf('hunter'))),'번쩍 시트(r100 sig-hit) 있음');
+console.log('R1510 review fix ok',n);

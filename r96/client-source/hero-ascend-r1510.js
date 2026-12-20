@@ -20,9 +20,14 @@ function score(ids,awake,BY){let s=0;for(const id of ids||[]){const r=BY&&id!=nu
 function stageOf(sc){if(!(sc>0))return 0;let k=0;for(const t of STAGE_AT)if(sc>=t)k++;return k;}
 const TINT=Object.freeze([0,.1,.14,.18,.22,.26]);
 const MOTES=Object.freeze([0,0,0,18,28,40]),MOTES_LOW=Object.freeze([0,0,0,8,12,16]);
+const AURA_SCALE=Object.freeze([0,0,1,1.3,1.6,1.9]),MOTE_SIZE=Object.freeze([0,0,0,26,32,40]),HALO_D=.42;/* R1510b 심사: 알파는 그대로, 크기·범위로 단계를 벌린다 */
+// 단계가 오르는 순간 .6초 번쩍(r100 sig-hit 12칸): 첫 .1초 ≤ .6, 그 뒤 ≤ .25 에서 0 으로(R1369 적중 규칙과 같음)
+const FLASH=Object.freeze({dur:.6,head:.1,a0:.6,a1:.25});
+function flashAlpha(t){if(!(t>=0)||t>=FLASH.dur)return 0;return t<FLASH.head?FLASH.a0:FLASH.a1*(1-(t-FLASH.head)/(FLASH.dur-FLASH.head));}
+const flashOn=(from,to)=>(+to||0)>(+from||0);
 const ALPHA=Object.freeze({aura:.28,motes:.28,sigil:.26,halo:.3});/* 모두 몸 위 겹침 상한 .3 안(문양은 몸 뒤 배경이라 .35 상한보다도 낮음) */
 function layers(s,low){s=Math.max(0,Math.min(5,(+s|0)||0));
- return {stage:s,tint:TINT[s],aura:s>=2,motes:(low?MOTES_LOW:MOTES)[s],sigil:s>=4,halo:s>=5,auraScale:s>=4?1.18:1,
+ return {stage:s,tint:TINT[s],aura:s>=2,motes:(low?MOTES_LOW:MOTES)[s],sigil:s>=4,halo:s>=5,auraScale:AURA_SCALE[s],moteSize:MOTE_SIZE[s],
   alpha:{aura:s>=2?ALPHA.aura:0,motes:s>=3?ALPHA.motes:0,sigil:s>=4?ALPHA.sigil:0,halo:s>=5?ALPHA.halo:0}};}
 const C=(main,edge,sheet)=>Object.freeze({main,edge,sheet});
 const COLOUR=Object.freeze({hwando:C(0xffc648,0xd6deea,'gold'),seoha:C(0x78ceff,0xe2e8f2,'cyan'),neon:C(0x3ee6c1,0xe2e8f2,'teal'),
@@ -32,7 +37,8 @@ const colourOf=id=>COLOUR[id]||COLOUR.hwando;
 const sheetOf=id=>'assets/r100/sig-aura-'+colourOf(id).sheet+'.webp';
 const sigilOf=id=>'assets/r100/sig-gather-'+colourOf(id).sheet+'.webp';
 const SIGIL=sigilOf('hwando');
-const SHEET=Object.freeze({aura:{n:12,fps:12},sigil:{n:12,fps:10}});
+const flashSheetOf=id=>'assets/r100/sig-hit-'+colourOf(id).sheet+'.webp';
+const SHEET=Object.freeze({aura:{n:12,fps:12},sigil:{n:12,fps:10},flash:{n:12,fps:20}});
 
 // ── 켜기·단계 ──
 function enabled(){return G(()=>JSON.parse(localStorage.getItem(KEY)||'{}')?.on!==false,true);}
@@ -58,10 +64,10 @@ const MOTE_FS='uniform vec3 uMain;uniform vec3 uEdge;uniform float uAlpha;varyin
  'void main(){vec2 d=gl_PointCoord-.5;float q=1.-smoothstep(.1,.5,length(d));if(q<=.01)discard;gl_FragColor=vec4(mix(uMain,uEdge,vK*.6),q*vA*uAlpha);}';
 const HALO_VS='varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
 const HALO_FS='uniform vec3 uMain;uniform vec3 uEdge;uniform float uAlpha;uniform float uTime;varying vec2 vUv;'+
- 'void main(){vec2 d=vUv-.5;float r=length(d)*2.;float ring=exp(-pow((r-.78)/.07,2.));float glow=exp(-pow((r-.78)/.2,2.))*.35;'+
+ 'void main(){vec2 d=vUv-.5;float r=length(d)*2.;float ring=exp(-pow((r-.78)/.09,2.));float glow=exp(-pow((r-.78)/.2,2.))*.35;'+
  'float a=atan(d.y,d.x);float shimmer=.75+.25*sin(a*6.+uTime*2.4);float v=(ring+glow)*shimmer;if(v<.01)discard;gl_FragColor=vec4(mix(uMain,uEdge,ring*.7),v*uAlpha);}';
 function makeDecor(T,heroId,maskFrom){const g=new T.Group();g.name='r1510-ascend';mark(g);const col=colourOf(heroId),cm=new T.Color(col.main),ce=new T.Color(col.edge);
- const D={T,g,heroId,aura:null,sigil:null,motes:null,moteN:-1,halo:null,cm,ce,mask:maskFrom};
+ const D={T,g,heroId,aura:null,sigil:null,motes:null,moteN:-1,halo:null,flash:null,flashAt:-1,lastStage:-1,cm,ce,mask:maskFrom};
  if(maskFrom!=null)g.layers.mask=maskFrom;return D;}
 function ensureAura(D){if(D.aura)return D.aura;const T=D.T,t=sheetTex(T,sheetOf(D.heroId),SHEET.aura.n).clone();t.needsUpdate=true;t.repeat.set(1/SHEET.aura.n,1);
  /* 발밑 고리는 시트 아래쪽에 그려져 있어 세운 판의 아래 절반이 바닥 밑으로 들어간다 → 깊이 검사 없이(알파 ≤.3 이라 몸 위에 겹쳐도 규칙 안) */
@@ -77,15 +83,20 @@ function ensureMotes(D,n){if(D.motes&&D.moteN===n)return D.motes;const T=D.T;if(
 function ensureHalo(D){if(D.halo)return D.halo;const T=D.T;const mat=new T.ShaderMaterial({vertexShader:HALO_VS,fragmentShader:HALO_FS,transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,
   uniforms:{uTime:{value:0},uMain:{value:D.cm},uEdge:{value:D.ce},uAlpha:{value:0}}});
  const m=new T.Mesh(new T.PlaneGeometry(1,1),mat);m.rotation.x=-Math.PI/2;m.name='r1510-halo';m.renderOrder=3;mark(m);syncLayers(D,m);D.g.add(m);D.halo=m;return m;}
+function ensureFlash(D){if(D.flash)return D.flash;const T=D.T,t=sheetTex(T,flashSheetOf(D.heroId),SHEET.flash.n).clone();t.needsUpdate=true;t.repeat.set(1/SHEET.flash.n,1);
+ const m=new T.SpriteMaterial({map:t,transparent:true,depthWrite:false,depthTest:false,opacity:0,toneMapped:false,fog:false});const s=new T.Sprite(m);s.name='r1510-flash';s.renderOrder=4;s.visible=false;mark(s);syncLayers(D,s);D.g.add(s);D.flash=s;return s;}
 function syncLayers(D,o){if(D.mask!=null&&o.layers)o.layers.mask=D.mask;}
 function frame(spr,n,fps,t,off){const k=Math.floor((t*fps+(off||0))%n);spr.material.map.offset.x=k/n;}
 function disposeDecor(D){if(!D)return;try{D.g.removeFromParent();D.g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(o.material.map)o.material.map.dispose();o.material.dispose();}});}catch(e){fail(e);}}
 // 장식 갱신: pos 발밑, h 키(m), toCam 카메라 쪽 수평 방향(문양을 등 뒤에)
-function updateDecor(D,L,pos,h,toCam,t,visible){const g=D.g;g.visible=!!visible&&L.stage>0;if(!g.visible)return;g.position.set(pos.x,pos.y,pos.z);
+function updateDecor(D,L,pos,h,toCam,t,visible){const g=D.g;
+ if(D.lastStage>=0&&flashOn(D.lastStage,L.stage)){D.flashAt=t;stats.flashes=(stats.flashes||0)+1;ensureFlash(D);}D.lastStage=L.stage;
+ g.visible=!!visible&&L.stage>0;if(!g.visible)return;g.position.set(pos.x,pos.y,pos.z);
+ if(D.flash){const ft=t-D.flashAt,a=flashAlpha(ft);D.flash.visible=a>0;if(a>0){const w=h*1.7;D.flash.scale.set(w,w,1);D.flash.position.set(0,h*.55,0);D.flash.material.opacity=a;D.flash.material.map.offset.x=Math.min(SHEET.flash.n-1,Math.floor(ft*SHEET.flash.fps))/SHEET.flash.n;}}
  if(L.aura){const s=ensureAura(D);s.visible=true;const w=h*1.45*L.auraScale;s.scale.set(w,w,1);s.position.set(0,0,0);s.material.opacity=L.alpha.aura*(.85+.15*Math.sin(t*2.2));frame(s,SHEET.aura.n,SHEET.aura.fps,t);}else if(D.aura)D.aura.visible=false;
  if(L.sigil){const s=ensureSigil(D);s.visible=true;const w=h*1.15;s.scale.set(w,w,1);s.position.set(-toCam.x*h*.25,h*.55,-toCam.z*h*.25);s.material.rotation=t*.35;s.material.opacity=L.alpha.sigil;frame(s,SHEET.sigil.n,SHEET.sigil.fps,t,5);}else if(D.sigil)D.sigil.visible=false;
- const m=ensureMotes(D,L.motes);if(m){m.visible=true;const u=m.material.uniforms;u.uTime.value=t;u.uH.value=h*1.15;u.uSize.value=Math.max(8,h*26);u.uAlpha.value=L.alpha.motes;}
- if(L.halo){const q=ensureHalo(D);q.visible=true;q.scale.set(h*.3,h*.3,1);q.position.set(0,h*1.06+.04*Math.sin(t*1.6)*h,0);const u=q.material.uniforms;u.uTime.value=t;u.uAlpha.value=L.alpha.halo;}else if(D.halo)D.halo.visible=false;}
+ const m=ensureMotes(D,L.motes);if(m){m.visible=true;const u=m.material.uniforms;u.uTime.value=t;u.uH.value=h*1.15;u.uSize.value=Math.max(8,h*(L.moteSize||26));u.uAlpha.value=L.alpha.motes;}
+ if(L.halo){const q=ensureHalo(D);q.visible=true;q.scale.set(h*HALO_D/.78,h*HALO_D/.78,1);/* 고리 반지름 .78(판 기준) → 지름 = 키×HALO_D */q.position.set(0,h*1.06+.04*Math.sin(t*1.6)*h,0);const u=q.material.uniforms;u.uTime.value=t;u.uAlpha.value=L.alpha.halo;}else if(D.halo)D.halo.visible=false;}
 
 // ── 몸 빛: 재질 emissive 값만(원래 값 기억, 끌 때 되돌림) ──
 const orig=new WeakMap(),tintedMats=new Set();
@@ -97,14 +108,16 @@ function restore(){for(const m of tintedMats){const o=orig.get(m);if(o){try{m.em
 
 // ── 본진·쿼터뷰: R1302 공유 영웅 묶음 따라가기 ──
 const host=()=>{const r=G(()=>window.__STORYWORLD_PHASE1__.controller.state.three,null);return r&&r.scene&&r.T?r:null;};
+let hostPrev=0,towerPrev=0;/* 장면·영웅이 바뀌어 장식을 새로 만들어도 '단계가 올랐는지'는 이어서 본다 */
 let hostD=null,heroGroup=null,heroSeekAt=-1,lastHero=null,lastTintK=-1;
 function findHeroGroup(r,now){if(heroGroup&&heroGroup.parent===r.scene&&heroGroup.visible)return heroGroup;if(now-heroSeekAt<1&&heroGroup===null)return null;heroSeekAt=now;heroGroup=null;
  for(const o of r.scene.children){if(o&&typeof o.name==='string'&&/^r1305-[a-z]+-3d-shared$/.test(o.name)&&o.visible){heroGroup=o;break;}}return heroGroup;}
 function hostStep(){const r=host();if(!r)return;const now=clock(),t=G(()=>time,now),s=stage(now);stats.stage=s;
  const hg=findHeroGroup(r,now),id=heroKey()||'hwando',tower=towerActive();
- if(!hg||tower||s<=0){if(hostD)hostD.g.visible=false;if(lastTintK!==0||!hg){restore();lastTintK=0;}return;}
+ const prev=hostPrev;if(!tower)hostPrev=s;
+ if(!hg||tower||s<=0){if(hostD){hostD.g.visible=false;if(!tower)hostD.lastStage=s;}if(lastTintK!==0||!hg){restore();lastTintK=0;}return;}
  if(lastHero!==id){restore();if(hostD){disposeDecor(hostD);hostD=null;}lastHero=id;}
- if(!hostD||hostD.g.parent!==r.scene){if(hostD)disposeDecor(hostD);hostD=makeDecor(r.T,id,hg.layers.mask);r.scene.add(hostD.g);stats.hostDecor++;}
+ if(!hostD||hostD.g.parent!==r.scene){if(hostD)disposeDecor(hostD);hostD=makeDecor(r.T,id,hg.layers.mask);hostD.lastStage=prev;r.scene.add(hostD.g);stats.hostDecor++;}
  const L=layers(s,lowFx()),h=1.75*1.06*(hg.scale.y||1),cam=r.camera,p=hg.position;
  let dx=0,dz=1;if(cam&&cam.position){dx=cam.position.x-p.x;dz=cam.position.z-p.z;const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;}
  updateDecor(hostD,L,p,h,{x:dx,z:dz},t,true);tint(hg,colourOf(id).main,L.tint,t);lastTintK=L.tint;}
@@ -113,7 +126,7 @@ function hostStep(){const r=host();if(!r)return;const now=clock(),t=G(()=>time,n
 let tower={a:null,T:null,h:1.75,D:null};
 function towerActive(){return G(()=>window.__STORYWORLD_TOWER_FULL3D_R1487__.state().active,false)===true;}
 function towerPlace(a){try{if(!a||a!==tower.a||!a.obj)return;const now=clock(),s=stage(now),T=tower.T,sc=a.obj.parent;if(!sc)return;
-  const id=heroKey()||'hwando';if(!tower.D||tower.D.g.parent!==sc||tower.D.heroId!==id){if(tower.D)disposeDecor(tower.D);tower.D=makeDecor(T,id,null);sc.add(tower.D.g);stats.towerDecor++;}
+  const id=heroKey()||'hwando';if(!tower.D||tower.D.g.parent!==sc||tower.D.heroId!==id){if(tower.D)disposeDecor(tower.D);tower.D=makeDecor(T,id,null);tower.D.lastStage=towerPrev;sc.add(tower.D.g);stats.towerDecor++;}towerPrev=s;
   /* 탑 카메라는 영웅 뒤를 따르므로 문양은 영웅 몸의 등 쪽(앞 = 모델 +Z 를 rotation.y 로 돌린 쪽)에 둔다 */
   const L=layers(s,lowFx()),ry=a.obj.rotation&&a.obj.rotation.y||0,fx=Math.sin(ry),fz=Math.cos(ry);
   const p=a.obj.position;updateDecor(tower.D,L,p,tower.h,{x:fx,z:fz},now,s>0&&a.obj.visible!==false);tint(a.obj,colourOf(id).main,L.tint,now);}catch(e){fail(e);}}
@@ -132,5 +145,5 @@ window.__STORYWORLD_HERO_ASCEND_R1510__=Object.freeze({revision:REV,enabled,stag
  qaStage:v=>{qaStage=v==null?null:Math.max(0,Math.min(5,+v|0));stageAt=-1;return qaStage;},
  inspect:()=>({revision:REV,stats:{...stats},lastError,stage:stageNow,qa:qaStage,host:hostD?{visible:hostD.g.visible,hero:hostD.heroId,kids:hostD.g.children.filter(o=>o.visible).map(o=>o.name)}:null,
   tower:tower.D?{visible:tower.D.g.visible,kids:tower.D.g.children.filter(o=>o.visible).map(o=>o.name)}:null,tinted:tintedMats.size,newWebGL:false}),
- pure:Object.freeze({WEIGHT,AWAKE,STAGE_AT,TINT,MOTES,MOTES_LOW,ALPHA,COLOUR,SHEET,SIGIL,score,stageOf,layers,colourOf,sheetOf,sigilOf})});
+ pure:Object.freeze({AURA_SCALE,MOTE_SIZE,HALO_D,FLASH,flashAlpha,flashOn,flashSheetOf,WEIGHT,AWAKE,STAGE_AT,TINT,MOTES,MOTES_LOW,ALPHA,COLOUR,SHEET,SIGIL,score,stageOf,layers,colourOf,sheetOf,sigilOf})});
 })();

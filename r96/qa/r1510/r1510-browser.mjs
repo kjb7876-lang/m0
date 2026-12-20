@@ -20,7 +20,7 @@ const waitGame=s=>p.evaluate(s=>new Promise(r=>{const t0=time;(function w(){if(t
 await p.evaluate(()=>window.__STORYWORLD_HERO_ASCEND_R1510__.qaStage(0));await waitGame(.3);
 let a=await A();ok(a.stage===0&&(!a.host||!a.host.visible)&&a.tinted===0,'A 단계 0: 장식·몸 빛 없음 '+JSON.stringify({host:a.host,t:a.tinted}));
 const want={1:[],2:['r1510-aura'],3:['r1510-aura','r1510-motes'],4:['r1510-aura','r1510-sigil','r1510-motes'],5:['r1510-aura','r1510-sigil','r1510-motes','r1510-halo']};
-for(let s=1;s<=5;s++){await p.evaluate(s=>window.__STORYWORLD_HERO_ASCEND_R1510__.qaStage(s),s);await waitGame(.6);a=await A();
+for(let s=1;s<=5;s++){await p.evaluate(s=>window.__STORYWORLD_HERO_ASCEND_R1510__.qaStage(s),s);await waitGame(.8);a=await A();/* 단계 오를 때 .6초 번쩍이 끝난 뒤 층을 센다 */
  const kids=(a.host&&a.host.kids||[]).slice().sort();ok(a.host&&a.host.visible&&JSON.stringify(kids)===JSON.stringify(want[s].slice().sort())&&a.tinted>0,'A 단계 '+s+' 층 '+JSON.stringify(kids)+' 몸 빛 재질 '+a.tinted);
  const em=await p.evaluate(()=>{const sc=window.__STORYWORLD_PHASE1__.controller.state.three.scene;let g=null;for(const o of sc.children)if(/^r1305-.*-3d-shared$/.test(o.name)&&o.visible)g=o;let mx=0;g&&g.traverse(o=>{if(o.isMesh)for(const m of [].concat(o.material))if(m&&m.emissive)mx=Math.max(mx,m.emissiveIntensity);});return mx;});
  ok(em>0&&em<=.3+1e-6,'A 단계 '+s+' 몸 빛 세기 '+em.toFixed(3)+' ≤ .3');
@@ -31,6 +31,11 @@ if(SHOTS){await p.evaluate(()=>window.__STORYWORLD_HERO_ASCEND_R1510__.qaStage(0
 const gap=()=>p.evaluate(()=>new Promise(r=>{const d=[];let l=performance.now();(function f(n){const t=performance.now();d.push(t-l);l=t;if(n>0)requestAnimationFrame(()=>f(n-1));else r(d.slice(2).reduce((a,b)=>a+b,0)/(d.length-2));})(60);}));
 await p.evaluate(()=>window.__STORYWORLD_HERO_ASCEND_R1510__.qaStage(0));const g0=await gap();await p.evaluate(()=>window.__STORYWORLD_HERO_ASCEND_R1510__.qaStage(5));const g5=await gap();
 console.log('info D rAF 평균 간격 단계0 '+g0.toFixed(1)+'ms · 단계5 '+g5.toFixed(1)+'ms (헤드리스 소프트웨어 렌더링 참고값)');ok(g5<g0*1.35+8,'D 단계 5 가 단계 0 보다 크게 느리지 않음');
+// E 단계가 오를 때만 .6초 번쩍(R1510b 심사)
+{await p.evaluate(()=>window.__STORYWORLD_HERO_ASCEND_R1510__.qaStage(2));await waitGame(.8);const f0=(await A()).stats.flashes||0;
+ await p.evaluate(()=>window.__STORYWORLD_HERO_ASCEND_R1510__.qaStage(4));await waitGame(.05);const e1=await A();
+ await waitGame(.9);const e2=await A();await p.evaluate(()=>window.__STORYWORLD_HERO_ASCEND_R1510__.qaStage(3));await waitGame(.3);const e3=await A();
+ ok((e1.stats.flashes||0)===f0+1&&e1.host.kids.includes('r1510-flash')&&!e2.host.kids.includes('r1510-flash')&&(e3.stats.flashes||0)===f0+1,'E 2→4 번쩍 1번·.6초 뒤 사라짐·4→3 은 번쩍 없음 '+JSON.stringify([f0,e1.stats.flashes,e2.host.kids,e3.stats.flashes]));}
 // B 실제 성유물 길
 await p.evaluate(()=>window.__STORYWORLD_HERO_ASCEND_R1510__.qaStage(null));
 const rb=await p.evaluate(()=>{const R=window.__STORYWORLD_SURVIVAL_RELIC_R1482__,HD=window.__STORYWORLD_HERO_DEFENSE_R720__;HD.give(2000);const log=[];
