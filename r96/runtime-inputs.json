@@ -15348,7 +15348,8 @@
     "tower-summon-r1489.js",
     "nightglass-afterstrike-r1496.js",
     "survival-guide-r1498.js",
-    "tower-motion-r1503.js"
+    "tower-motion-r1503.js",
+    "tower-hero-model-r1509.js"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -16423,5 +16424,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "ac9f430af4c0925d5a41827b26058d778e22c79db04dae3e71d90eacb4a66cb9"
+  "runtimeManifestSHA256": "06f369e09ca4dff0ae93486834f515241297346b4b9f90e7a952c29c6c3ec8f2"
 }

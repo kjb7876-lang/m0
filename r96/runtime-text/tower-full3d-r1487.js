@@ -255,6 +255,7 @@ const urlFlag=(()=>{const m=/[?&]tower3d87=([01])\b/.exec(G(()=>location.search,
 const conf=()=>settings({flag:LS.get(KEYS.flag),saved:LS.get(KEYS.view),url:urlFlag});
 const TWR=()=>window.__STORYWORLD_TOWER_R1431__||null;
 // R1503 겹침 모션(tower-motion-r1503.js) — 없으면 아무것도 안 하는 빈 함수
+const HM=()=>{const h=window.__STORYWORLD_TOWER_HERO_R1509__;return h&&!h.off()?h:null;};/* R1509 본편 최신 영웅 모델(새 공격 클립·옛 무기 숨김·한지 톤·먹 테두리·드라이브 무기) */
 const MO0=Object.freeze({prep(){return null;},ev(){},strike(){return null;},walk(){return null;},atk(){return null;},post(){},place(){}}),MO=()=>window.__STORYWORLD_TOWER_MOTION_R1503__||MO0;
 const host=()=>{const r=G(()=>window.__STORYWORLD_PHASE1__.controller.state.three,null);return r&&r.renderer&&r.T&&r.renderer.domElement?r:null;};
 const clock=()=>(typeof performance!=='undefined'&&performance.now?performance.now():Date.now())/1000;
@@ -420,7 +421,7 @@ async function ensureScene(r){const want={r,room:G(()=>room,null),hero:G(()=>her
  const cam=new T.PerspectiveCamera(70,1,.08,90);R.scene=scene;R.cam=cam;
  const id=want.hero;R.heroId=id;R.bossKey=want.boss;R.spec=bossSpec(want.boss);const TW=G(()=>TWR().pure,null);
  const pLayout=fetch(LAYOUT_URL,{credentials:'same-origin'}).then(q=>q.ok?q.json():null).catch(()=>null);
- const pRoom=glb(ROOM_GLB).catch(e=>{fail(e);return null;}),pHero=glb(heroGlb(id)).catch(e=>{fail(e);if(id==='hwando')return null;R.heroFallback=id;G(()=>toast('영웅 모델을 읽지 못해 이번 판만 환도 모델로 대신합니다(다시 들어가면 다시 읽음)'));return glb(heroGlb('hwando')).catch(()=>null);}),pBoss=glb(R.spec.glb||BOSS_GLB);
+ const pRoom=glb(ROOM_GLB).catch(e=>{fail(e);return null;}),heroLoad=h=>HM()?HM().heroGltf(loader,h,heroGlb(h)):glb(heroGlb(h)),pHero=heroLoad(id).catch(e=>{fail(e);if(id==='hwando')return null;R.heroFallback=id;G(()=>toast('영웅 모델을 읽지 못해 이번 판만 환도 모델로 대신합니다(다시 들어가면 다시 읽음)'));return heroLoad('hwando').catch(()=>null);}),pBoss=glb(R.spec.glb||BOSS_GLB);
  const fxu=heroFxUrls(id),pTex=Promise.all([...SFX_KEYS.map(k=>texture(T,TW.SFX_URL(k)).then(t=>[k,t]).catch(()=>[k,null])),...Object.entries(fxu).map(([k,u])=>texture(T,u,heroFxTint(id,k)).then(t=>[k,t]).catch(()=>[k,null]))]);
  loadStep('방·영웅·보스 모델을 읽는 중입니다',.15);let done=0;const tick=pr=>pr.then(v=>{done++;loadStep('모델·이펙트 읽는 중 '+done+'/5',.15+done*.13);return v;});
  const [layout,roomG,heroG,bossG,texs]=await Promise.all([pLayout,pRoom,pHero,pBoss,pTex].map(tick));loadStep('방 꾸밈·충돌 맞추는 중',.8);
@@ -431,7 +432,7 @@ async function ensureScene(r){const want={r,room:G(()=>room,null),hero:G(()=>her
  try{R.dress=await dressRoom(T,scene);}catch(e){fail(e);R.dress={n:0,err:String(e&&e.message||e)};}
  if(R.scene!==scene)return false;
  if(!heroG)throw Error('영웅 모델을 읽지 못함');
- const hero=actor(T,heroG,SIZE.hero,{idle:/^idle$/i,walk:/^walk/i,attack:/^attack/i});hero.T=T;scene.add(hero.obj);
+ const hid=R.heroFallback===id?'hwando':id,hm=HM(),an=hm?hm.pure.ATTACK[hid]:null;if(hm)hm.dress(T,heroG.scene,hid);const hero=actor(T,heroG,SIZE.hero,{idle:/^idle$/i,walk:/^walk/i,attack:an&&(heroG.animations||[]).some(c=>c.name===an)?an:/^attack/i});hero.T=T;scene.add(hero.obj);if(hm)hm.arm(T,heroG.scene,hid);
  const boss=actor(T,bossG,bossHeight(R.spec),clipMap((bossG.animations||[]).map(c=>c.name)));boss.T=T;boss.rim=applyRim(T,boss.obj);scene.add(boss.obj);
  try{MO().prep(T,hero,'hero',{h:SIZE.hero});MO().prep(T,boss,'boss',{h:bossHeight(R.spec)});}catch(e){fail(e);}
  // 보스 그림자 대신 발밑 어둠(코드 원판 — 접촉 그림자 대용, 바닥 위 아주 옅게)
