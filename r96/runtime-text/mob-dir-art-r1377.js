@@ -294,8 +294,11 @@ function wants(e){return !!entry(e);}
 let warmRoom=null,warmRoster=null;stats.warmed=0;
 function warm(){try{if(!prefs.on||typeof room!=='object'||!room)return;const ros=room.survivalR600?.roster||null;if(room===warmRoom&&ros===warmRoster)return;warmRoom=room;warmRoster=ros;
  const L=[...(room.enemies||[])];if(ros)for(const k of ['normal','mid','boss','finaleBoss']){const v=ros[k];if(Array.isArray(v))L.push(...v);else if(v)L.push(v);}
- const seen=new Set();for(const e of L){if(!e||typeof e!=='object')continue;const D=entry({...e,hp:Math.max(1,+e.hp||1)});if(!D)continue;
-  for(const S of Object.values(D.sheets||{})){const p=S&&S.path;if(!p||seen.has(p))continue;seen.add(p);img(p);if(D.phaseDark)img(D.phaseDark+String(p).slice(String(p).lastIndexOf('/')+1));stats.warmed++;}}}catch(err){stats.errors++;lastError=String(err?.message||err).slice(0,160);}}
+ const seen=new Set();const warmD=D=>{if(!D)return;for(const S of Object.values(D.sheets||{})){const p=S&&S.path;if(!p||seen.has(p))continue;seen.add(p);img(p);if(D.phaseDark)img(D.phaseDark+String(p).slice(String(p).lastIndexOf('/')+1));stats.warmed++;}};
+ const DD=DATA(),zz=room.id?String(room.id):'';
+ for(const e of L){if(!e||typeof e!=='object')continue;warmD(entry({...e,hp:Math.max(1,+e.hp||1)}));
+  /* R1504: 명단 중간보스('중간보스 · 쓰러진 수호병')는 명단 nativeId(dist03-s1)로는 일반 몹 표가 잡히지만 실제로 나올 땐 증원 id(dist03-s1-w1-r1)라 이름 표(중간보스 시트)로 간다 → 이름 표도 함께 미리 받는다(처음 나올 때 옛 그림 1~3프레임) */
+  try{const nm=String(e.name||'');if(nm){warmD(byName(DD,zz,nm));warmD(named1452(DD,nm));}}catch(_){}}}catch(err){stats.errors++;lastError=String(err?.message||err).slice(0,160);}}
 if(typeof setInterval==='function')setInterval(warm,400);
 window.__STORYWORLD_MOB_DIR_ART_R1377__=Object.freeze({rev:REV,wants,entryOf:e=>{try{return entry(e);}catch(_){return null;}},deathSheet:e=>{try{return deathOf(entry(e));}catch(_){return null;}},/* R1435b: 표 없는 보스·아직 키를 재는 일반 몹도 맨 바깥 감싸기(R974)가 post 를 부르게 */wants35:e=>{try{return want35(e);}catch(_){return false;}},full:e=>{try{const D=entry(e);return !!(D&&D.full);}catch(_){return false;}},lookOf:id=>{try{return lookOf(id);}catch(_){return null;}},post:(e,cm,st0)=>{try{post(e,cm,st0);blankHost(e,cm,st0);post35(e,cm,st0);dropEngineBody(e,cm,st0);}catch(err){stats.errors++;lastError=String(err?.message||err).slice(0,160);}},
  inspect:()=>({rev:REV,r1435:{on:u35,types:TYPE.size,...s35},installed:!!window.__STORYWORLD_MOVE_DIR_R974__,enemies:Object.keys(DATA()).length,prefs:{...prefs},stats:{...stats},last,lastError}),
