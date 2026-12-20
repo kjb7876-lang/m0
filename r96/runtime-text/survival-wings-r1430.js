@@ -193,7 +193,7 @@ function entered(kind,r){const x=ensureRun();if(!x||!r)return;const b=B(),S=x.S,
  if(!G(()=>b.multi(),false))for(const k of ['S','W','N'])if(wings[k]){const q=portalSpot(A,k);r.props.push(prop('wing',k,q,wings[k].title));}/* 다른 방향 문(무한의 탑 등)은 아직 혼자 하기에서만 */
  const lowFx=b.low();x.hunts=huntSpots(A).map(q=>({x:q.x,y:q.y,mobs:[],respawnAt:0,want:lowFx?2:3,cleared:false}));
  if(x.back){const bk=x.back;x.back=null;stats.returns++;
-  if(bk.sim){S.core.hp=clamp(fin(bk.sim.core,S.core.hp),1,b.coreStats().max);x.w=waveClean(bk.sim.w);const n=returnMobs(bk.sim.mobs,b.cap()),c=r.survivalR600.centre;for(const q of backSpots(bk.sim.pos,n,A,c))waveMob(q,false);}
+  if(bk.sim){S.core.hp=clamp(fin(bk.sim.core,S.core.hp),1,b.coreStats().max);x.w=waveClean(bk.sim.w);const n=returnMobs(bk.sim.mobs,waveCap(b.cap(),b.low())),/* R1508e: 간이 계산은 R1507 물결 상한(waveCap)까지 몹을 쌓는데, 돌아올 때 옛 상한(b.cap)으로 잘라 남은 적이 사라졌다(23→13) */c=r.survivalR600.centre;for(const q of backSpots(bk.sim.pos,n,A,c))waveMob(q,false);}
   if(bk.won&&(bk.side==='S'||bk.side==='W')){give(C.BOSS_REWARD);const L=LISTS[bk.side],k=bk.side==='S'?x.sIdx:x.wIdx;say('보스 처치 · 정화 결정 +'+C.BOSS_REWARD+' · '+PORTAL_LOOK[bk.side].side.slice(0,1)+' 구역 '+k+' / '+L.length,3.4);}/* R1508 남·서 */
   else if(bk.won){give(C.BOSS_REWARD);window.__STORYWORLD_SURVIVAL_TOWER_PROGRESSION_R1477__?.eastClear(S,x.idx-1);say('보스 처치 · 정화 결정 +'+C.BOSS_REWARD+' · 동 구역 '+x.idx+' / '+EAST.length,3.4);}
   else if(bk.lost)say('일기토에서 쓰러져 본진으로 돌아왔습니다 · 문이 열려 있는 동안 다시 도전할 수 있습니다',3.6);
@@ -251,7 +251,7 @@ function step(dt){const x=ensureRun();if(!x)return false;const b=B(),S=x.S,t=now
    for(let k=0;k<n;k++){const sd=sides[(x.side++)%sides.length],nest=x.nests.find(q=>q.side===sd);if(waveMob(near(nest,1.5,A),(S.serial%13)===12))x.w.left--;else break;}}}
  const r=waveStep(x.w,dt,waveAlive());x.w=r.w;
  if(r.ev==='start'){x.w.left=waveSize(x.w.n,diffCap(S),b.low());x.midFor=waveKind(x.w.n)==='mid'?x.w.n:0;S.phase='pre';say('물결 '+x.w.n+(x.midFor?' · 정예 물결':''),2);}
- else if(r.ev==='done'){stats.waves++;if(waveAlive()>0)stats.forced++;/* 남은 적이 90초 넘게 안 죽어 넘긴 물결 */if(r.region&&G(()=>b.handoff(),false)===true){uiHide();say('마지막 대면',3);return true;/* R1006·R1010: 미카엘라 장은 7물결 뒤 결전·엔딩이 이어 간다 — 본진 물결은 여기서 멈춘다 */}
+ else if(r.ev==='done'){stats.waves++;if(r.region&&waveAlive()>0)stats.forced++;/* R1508e: R1507 부터 1~6물결은 적이 남은 채 다음 물결로 이어지는 게 정상 — '90초 넘게 못 잡아 넘긴' 건 정리 단계(7번째) 시간 초과뿐 *//* 남은 적이 90초 넘게 안 죽어 넘긴 물결 */if(r.region&&G(()=>b.handoff(),false)===true){uiHide();say('마지막 대면',3);return true;/* R1006·R1010: 미카엘라 장은 7물결 뒤 결전·엔딩이 이어 간다 — 본진 물결은 여기서 멈춘다 */}
   if(r.region){x.regionAt=t+C.WIN_WAIT;S.phase='clear';S.bossUp=false;/* 배치 영웅 정화 보너스(R720)는 이 단계 표시를 본다 */try{b.prefetch();}catch(e){fail(e);}say('물결 '+x.w.done+' 정화 완료 · 다음 장으로 넘어갑니다',2.6);snd('clear');}}
  // 포탈
  const pi=portalNow(),so=sidesNow(x),sig=so.map(k=>k.avail?1:0).join('');if(x.portal&&pi.side&&x.portal.side!==pi.side&&A){setPortal(x,A);gates(x,room);}/* R1508: 동을 다 깨면 문 자리가 남으로(서로) */
