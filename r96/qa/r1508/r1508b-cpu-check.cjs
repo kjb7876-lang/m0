@@ -30,9 +30,6 @@ const E=P.EAST.length,eix=id=>P.EAST.findIndex(e=>e.id===id);
 // 4. 멀티 꾸러미: 쪽마다 이긴 창
 {const x={w:{n:8,phase:'rest',left:0,rest:5,done:7,fight:0},nests:P.nestsNew(),idx:3,sIdx:1,wIdx:0,wonKey:1,wonS:2,wonW:-1,regionAt:NaN,duel:null};const u=P.mpUnpack(J(P.mpPack(x)));
  assert.equal(u.wonKey,1);assert.equal(u.wonS,2);assert.equal(u.wonW,-1);const old=P.mpUnpack({v:1,w:[1,0,0,0,0],nd:[0,0,0,0],ix:2,wk:3});assert.equal(old.wonS,-1);assert.equal(old.wonW,-1);ok('멀티 꾸러미 wks(옛 꾸러미는 -1)');}
-// 5. 서쪽 결전 '역행판': 매듭 자리를 미카엘라 세로축으로 뒤집어(반대 방향으로 돎) 놓는다. 본진 M 장 결전(R1010)은 손대지 않는다
-{const pts=[{x:10,y:4},{x:14,y:8},{x:10,y:12},{x:6,y:8}],m=J(P.mirrorKnots(pts,10));assert.deepEqual(m,[{x:10,y:4},{x:6,y:8},{x:10,y:12},{x:14,y:8}]);
- {const bad=[{x:NaN,y:1},{x:3}];P.mirrorKnots(bad,10);assert.ok(Number.isNaN(bad[0].x)&&bad[1].x===3&&!('y' in bad[1]),'엉뚱한 자리는 그대로');}/* JSON 은 NaN 을 null 로 바꾸므로 직접 본다 */
- const ws=rd('survival-wings-r1430.js');assert.ok(/mirrorKnots\(/.test(ws.split('function entered')[1]||''),'서쪽 결전에서 매듭을 뒤집음');assert.ok(!/r1508/i.test(rd('survival-michaela-ending-r1010.js')),'R1010 파일은 그대로');
- const V=P.REV_VEIL;assert.ok(V&&/pointer-events:none/.test(V)&&!/blur|drop-shadow/.test(V)&&/rgba\(/.test(V),'장막: 누르기 막지 않음·blur 없음');const a=+(/rgba\([^)]*,\s*([.\d]+)\)/.exec(V)||[])[1];assert.ok(a>0&&a<=.24,'장막 투명도 ≤ .24(카드 추천안 \'조금 더 진하게\', 배경 ≤.35 규칙 안): '+a);ok('서쪽 결전 역행판(매듭 반대 방향·청회색 장막), 본진 결전은 그대로');}
+// 5. 역행판은 꺼 둔 채로 나간다(심사 미달, R1508c 에서 켬): 서쪽 결전도 본진 결전과 같은 배치
+{assert.equal(P.REV_ON,false,'역행판 꺼짐');assert.ok(!/r1508/i.test(rd('survival-michaela-ending-r1010.js')),'R1010 파일은 그대로');ok('역행판 꺼짐·R1010 그대로');}
 console.log('R1508b CPU 검사 '+n+'개 통과');

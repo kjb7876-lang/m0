@@ -92,6 +92,8 @@ function portalFor(done,wonKey,ei,si,wi){const c=chainAt(ei,si,wi);if(!c){const 
 // R1508b: 서쪽 결전 '역행판' — 매듭 자리를 미카엘라 세로축(cx)으로 뒤집어 반대 방향으로 감긴 것처럼 놓는다. 엉뚱한 자리는 그대로.
 function mirrorKnots(pts,cx){if(!Array.isArray(pts)||!Number.isFinite(+cx))return pts;for(const p of pts)if(p&&Number.isFinite(p.x)&&Number.isFinite(p.y))p.x=2*cx-p.x;return pts;}
 // 역행판 장막: 청회색 옅은 막(누르기를 막지 않는다, blur·drop-shadow 없음).
+// 역행판은 7분야 심사 문턱(7.77)을 아직 못 넘어(5회 7.66~7.70) 꺼 둔다(코디네이터 12-20 '나눠서 먼저 병합'). 켜는 판은 R1508c(Dots 청회색 실 시트 뒤).
+const REV_ON=false;
 const REV_VEIL='position:fixed;inset:0;pointer-events:none;z-index:8970;background:radial-gradient(ellipse at 50% 48%,transparent 34%,rgba(111,143,176,.24) 78%,rgba(70,92,124,.24) 100%)';
 const atSide=(side,i)=>{const L=LISTS[side]||EAST;return Number.isInteger(i)&&i>=0&&i<L.length?L[i]:null;};
 const SMZ=()=>G(()=>window.__STORYWORLD_SURVIVAL_SAMONG_R1006__,null),FINALE=()=>G(()=>window.__STORYWORLD_SURVIVAL_FINALE_R1010__,null);
@@ -176,8 +178,8 @@ function entered(kind,r){const x=ensureRun();if(!x||!r)return;const b=B(),S=x.S,
    m.r1430Duel=true;D.boss=m;D.state='in';D.t0=now();S.bossUp=true;stats.duels++;stats.finales=(stats.finales||0)+1;
    /* R1508b 역행판(사용자 12-20 "두갈래 그대로인데 조금 다르게 연출 살짝 각색"): 본진 M 장 결전(R1010)은 그대로 두고, 서쪽 문으로 온 결전만 매듭을 미카엘라 세로축으로 뒤집어
       반대 방향으로 감긴 것처럼 놓고, 청회색 옅은 장막을 씌운다. 매듭 수·차례·대사·처치 없음 규칙은 R1010 그대로. */
-   {const ks=r.props.filter(q=>q&&q.r1010Knot!=null);mirrorKnots(ks,Number.isFinite(m.homeX)?m.homeX:m.x);D.rev=true;stats.revKnots=ks.length;veil(true);revRim();}/* 매듭 실 색은 R1010 그대로 붉게 둔다(결전 안내 '붉은 매듭에서'와 정본 표현) — 둘레에만 청회색 테두리 빛 */
-   say('역행의 끝 · 미카엘라 — 이번에는 매듭이 반대 방향으로 감겨 있습니다 · 본진은 배치 영웅과 정화 코어가 지킵니다',4.2);return;}
+   if(REV_ON){const ks=r.props.filter(q=>q&&q.r1010Knot!=null);mirrorKnots(ks,Number.isFinite(m.homeX)?m.homeX:m.x);D.rev=true;stats.revKnots=ks.length;veil(true);revRim();}/* 매듭 실 색은 R1010 그대로 붉게 둔다(결전 안내 '붉은 매듭에서'와 정본 표현) — 둘레에만 청회색 테두리 빛 */
+   say(REV_ON?'역행의 끝 · 미카엘라 — 이번에는 매듭이 반대 방향으로 감겨 있습니다 · 본진은 배치 영웅과 정화 코어가 지킵니다':'역행의 끝 · 미카엘라 — 본진은 배치 영웅과 정화 코어가 지킵니다',4.2);return;}
   const e=src?b.boss(src,{x:c.x,y:c.y-Math.min(4,A.h/2-1.5)},true,x.keep[keepKey(D)]):null;
   if(!e){D.state='abort';return;}e.r1430Duel=true;D.boss=e;D.state='in';D.t0=now();S.bossUp=true;stats.duels++;
   try{const sm=String(D.id).startsWith('sm1006:')?G(()=>SMZ().stage(D.id).post,[]):null;b.narrate(sm||b.scenes(D.id,'post'));}catch(err){fail(err);}/* 사몽·역행 보스는 그 장 등장 원문(R1006 post) */
@@ -328,7 +330,7 @@ function drawWing(p){const x=X;if(!x||x.room!==G(()=>room,null))return;const t=n
  else{const h=wings[p.r1430Side];if(!h||x.guest||G(()=>B().multi(),false)||!G(()=>h.ready()===true,false))return;im=img(PORTAL_IMG);s=ah*2.4;label=h.title;}
  if(!im||!(s>0)||!Number.isFinite(q.x)||!Number.isFinite(q.y))return;
  ctx.save();try{ctx.globalAlpha=a;if(look&&look.filter!=='none'&&'filter' in ctx)ctx.filter=look.filter;if(look&&label){/* 심사 2차(R1508): 열린 문 아래 같은 색 바닥 빛 — 같은 소용돌이 칸을 납작하게 더하기 합성(새 그림·blur 없음, 배경 ≤.35) */const gw=s*1.5,gh=s*.42,gy=q.y-gh*.5;if(Number.isFinite(gw)&&Number.isFinite(gy)){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.3;ctx.drawImage(im,f*SHEET.w,0,SHEET.w,SHEET.h,q.x-gw/2,gy,gw,gh);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=a;}}ctx.drawImage(im,f*SHEET.w,0,SHEET.w,SHEET.h,q.x-s/2,q.y-s*SHEET.py/SHEET.h,s,s);stats.draws++;
-  if(label&&typeof ctx.fillText==='function'){if('filter' in ctx)ctx.filter='none';ctx.globalAlpha=1;ctx.font='bold 13px "Malgun Gothic",sans-serif';ctx.textAlign='center';ctx.textBaseline='bottom';const ty=q.y-s*.86;if(typeof ctx.measureText==='function'&&typeof ctx.fillRect==='function'){const tw=ctx.measureText(label).width;if(Number.isFinite(tw)){ctx.fillStyle='rgba(8,6,10,.78)';ctx.fillRect(q.x-tw/2-7,ty-16,tw+14,20);}}/* 심사 2차: 몹 그림 위에서도 읽히게 어두운 띠 */ctx.fillStyle='rgba(0,0,0,.85)';ctx.fillText(label,q.x+1,ty+1);ctx.fillStyle=look?look.ink:'#f0dca0';ctx.fillText(label,q.x,ty);}
+  if(label&&typeof ctx.fillText==='function'){if('filter' in ctx)ctx.filter='none';ctx.globalAlpha=1;ctx.font='bold 13px "Malgun Gothic",sans-serif';ctx.textAlign='center';ctx.textBaseline='bottom';const ty=q.y-s*.86,tw0=typeof ctx.measureText==='function'?ctx.measureText(label).width:0,lx=q.x;if(typeof ctx.fillRect==='function'&&Number.isFinite(tw0)){ctx.fillStyle='rgba(8,6,10,.78)';ctx.fillRect(lx-tw0/2-7,ty-16,tw0+14,20);}/* 심사 2차: 몹 그림 위에서도 읽히게 어두운 띠 */ctx.fillStyle='rgba(0,0,0,.85)';ctx.fillText(label,lx+1,ty+1);ctx.fillStyle=look?look.ink:'#f0dca0';ctx.fillText(label,lx,ty);}
  }catch(e){fail(e);}finally{ctx.restore();}}
 
 // ── 안내(HUD 글·본진 상태 막대·포탈 방향) ──
@@ -358,7 +360,8 @@ function ui(t){const x=X;if(!x||t<x.uiAt&&t>x.uiAt-1)return;x.uiAt=t+.25;try{css
   {const hb=rectOf(document.querySelector('header')),bb=rectOf(document.getElementById('bossbar')),top=Math.max(hb?hb.bottom:0,bb?bb.bottom:0)+4;if(Number.isFinite(top))baseEl.style.top=Math.round(clamp(top,4,Math.max(4,innerHeight*.3)))+'px';}
   baseEl.classList.toggle('warn',r<C.RETURN_WARN);baseEl.querySelector('button').style.display=won?'none':'';baseEl.classList.add('on');dirEl?.classList?.remove('on');return;}
  baseEl?.classList?.remove('on');duelMark(false);const p=G(()=>player,null),A0=arena(),spotOf=k=>x.portal&&k.side===x.portal.side?x.portal:A0?portalSpot(A0,k.side):null;let pi={open:false},tgt=null,bd=1e9;
- if(p&&x.portal)for(const k of sidesNow(x)){if(!k.open)continue;const q=spotOf(k);if(!q)continue;const d=Math.hypot(p.x-q.x,p.y-q.y);if(d<bd){bd=d;pi=k;tgt=q;}}/* R1508b 심사: 열린 문 중 가장 가까운 문을 가리킨다 */
+ if(p&&x.portal){const onScr=q=>{const v=screenOf(q.x,q.y);return !!v&&v.x>v.r.left+24&&v.x<v.r.right-24&&v.y>v.r.top+70&&v.y<v.r.bottom-v.r.height*.3;};
+  for(const k of sidesNow(x)){if(!k.open)continue;const q=spotOf(k);if(!q||onScr(q))continue;const d=Math.hypot(p.x-q.x,p.y-q.y);if(d<bd){bd=d;pi=k;tgt=q;}}}/* R1508b 심사: 화면 밖에 있는 열린 문 중 가장 가까운 문을 가리킨다(보이는 문은 이름표가 대신) */
  if(pi.open&&tgt&&p){if(!dirEl||!dirEl.isConnected){dirEl=document.createElement('div');dirEl.id='r1430Dir';dirEl.innerHTML='<b>➤</b><span></span>';document.body.appendChild(dirEl);}
   const a=screenOf(p.x,p.y),q=screenOf(tgt.x,tgt.y),d=Math.hypot(p.x-tgt.x,p.y-tgt.y),vw=innerWidth,vh=innerHeight;
   /* 문이 화면에 보이면 문 이름표가 대신한다. 안 보일 때만 문 쪽 옆 가장자리에 작게(가운데·안내 줄을 가리지 않는다) */
@@ -388,6 +391,6 @@ const state=()=>{const x=X,b=B();if(x&&x.guest)return {on:enabled(),run:false,gu
  duel:x.duel?{idx:x.duel.idx,side:x.duel.side||'E',finale:!!x.duel.finale,rev:!!x.duel.rev,id:x.duel.id,name:x.duel.name,state:x.duel.state,bossHp:x.duel.boss?x.duel.boss.hp:null,bossMax:x.duel.boss?x.duel.boss.maxHp:null}:null,sim:x.sim?{core:x.sim.core,mobs:x.sim.mobs,w:{...x.sim.w},over:!!x.sim.over}:null,hud:hudText()};};
 window.__STORYWORLD_SURVIVAL_WINGS_R1430__=Object.freeze({revision:REV,enabled,setEnabled,registerWing,entered,step,duelLost,mpPublic,guestSync,mpCommand,hudText,resultHtml,optionHtml,optionBind,paths:()=>[NEST_IMG,PORTAL_IMG],state,
  /* 검사·스크린샷용 */qa:Object.freeze({done:n=>{const x=ensureRun();if(!x)return false;const d=Math.max(0,Math.floor(+n)||0);x.w={n:Math.max(1,d),phase:'rest',left:0,rest:C.REST,done:d,fight:0};return true;},rest:v=>{if(!X)return false;X.w.rest=Math.max(0,+v||0);return true;},idx:i=>{const x=ensureRun();if(!x||!eastAt(Math.floor(+i)))return false;x.idx=Math.floor(+i);return true;},chain:(e,s2,w)=>{const x=ensureRun();if(!x)return false;x.idx=cnt(e,EAST.length);x.sIdx=cnt(s2,SOUTH.length);x.wIdx=cnt(w,WEST.length);const A=arena();if(A&&x.portal){setPortal(x,A);gates(x,room);}return true;},leave:()=>{const D=X&&X.duel;if(!D||D.state!=='in')return false;D.leave=true;return true;},simCore:v=>{if(!X||!X.sim)return false;X.sim.core=Math.max(0,+v||0);return true;},huntRespawn:()=>{if(!X)return false;for(const h of X.hunts)if(h.cleared)h.respawnAt=0;return true;}}),
- pure:Object.freeze({C,EAST,SOUTH,WEST,PORTAL_LOOK,chainAt,portalFor,sidesOpen,sideAt,mirrorKnots,REV_VEIL,backSpots,SIDES,mpPack,mpUnpack,arenaOf,ringR,sidePos,nestSpots,huntSpots,portalSpot,waveSize,waveKind,waveNew,waveStep,portalInfo,eastAt,nestsNew,nestUp,nestBreak,activeSides,nestHp,blockRatio,baseSim,returnMobs,duelBox}),
+ pure:Object.freeze({C,EAST,SOUTH,WEST,PORTAL_LOOK,chainAt,portalFor,sidesOpen,sideAt,mirrorKnots,REV_VEIL,REV_ON,backSpots,SIDES,mpPack,mpUnpack,arenaOf,ringR,sidePos,nestSpots,huntSpots,portalSpot,waveSize,waveKind,waveNew,waveStep,portalInfo,eastAt,nestsNew,nestUp,nestBreak,activeSides,nestHp,blockRatio,baseSim,returnMobs,duelBox}),
  inspect:()=>({revision:REV,on:enabled(),stats:{...stats},lastError,wings:Object.keys(wings)})});
 })();

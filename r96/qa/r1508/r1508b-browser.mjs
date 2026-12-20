@@ -45,21 +45,12 @@ if(ONLY.includes('A')){const o=await open();await begin(o);
  await o.A(async()=>{const q=window.__q,W=q.W();W.qa.chain(28,8,7);W.qa.done(35);await q.run(.6);});g=await o.A(GEO);check(sides(g)==='E','A 미카엘라(엔딩)는 동쪽 29명을 다 깨기 전엔 안 열림 '+sides(g));
  const end=await o.A(()=>({errs:window.__q.Z().inspect().stats.errors+window.__q.W().inspect().stats.errors,last:window.__q.W().inspect().lastError}));check(end.errs===0&&o.errs.length===0,'A 오류 0 '+(end.last||'')+o.errs.join('|'));await o.ctx.close();}
 
-// ── F. 서쪽 문 미카엘라 결전 = 역행판(매듭 뒤집힘·장막), 끝나면 장막 걷힘 ──
+// ── F. 역행판 꺼짐(R1508c 전): 서쪽 결전은 본진 결전과 같은 배치·장막 없음, 결전은 끝까지 ──
 if(ONLY.includes('F')){const o=await open();await begin(o);
  await o.A(async()=>{const q=window.__q,W=q.W();W.qa.chain(29,8,7);W.qa.done(7*44);await q.run(.4);await q.stand('W');});await inDuel(o);await o.A(async()=>{await window.__q.run(2);});
  const g=await o.A(GEO);const k=await o.A(()=>{const m=room.enemies.find(e=>e.r1010Michaela),F=window.__STORYWORLD_SURVIVAL_FINALE_R1010__,A=room.survivalR600.arena;const ks=room.props.filter(q=>q.r1010Knot!=null).sort((a,b)=>a.r1010Knot-b.r1010Knot);
-  const exp=F.pure.knotPoints({x:m.homeX,y:m.homeY},ks.length,5,A);return {n:ks.length,ok:ks.every((q,i)=>Math.abs(q.x-(2*m.homeX-exp[i].x))<1e-6&&Math.abs(q.y-exp[i].y)<1e-6),moved:ks.some((q,i)=>Math.abs(q.x-exp[i].x)>.5),veil:!!document.getElementById('r1508Veil'),pe:getComputedStyle(document.getElementById('r1508Veil')||document.body).pointerEvents};});
- check(g.duel&&g.id==='kair05'&&g.s.duel.finale&&g.s.duel.rev,'F 서쪽 결전 역행판 '+JSON.stringify([g.id,g.s.duel&&g.s.duel.rev]));
- check(k.n===4&&k.ok&&k.moved,'F 매듭 4개가 미카엘라 세로축으로 뒤집혀 놓임 '+JSON.stringify(k));check(k.veil&&k.pe==='none'&&g.s.veil,'F 청회색 장막(누르기 안 막음) '+k.pe);
- const rim=await o.A(async()=>{const W=window.__q.W(),a=W.inspect().stats.revRim||0;for(let t=0;t<40&&modal;t++){const nx=document.getElementById('storyNext');if(storyScene&&nx)nx.click();else try{closePanel(true);}catch(_){}await new Promise(r=>setTimeout(r,200));}await new Promise(r=>setTimeout(r,1500));return [a,W.inspect().stats.revRim||0];});check(rim[1]>rim[0],'F 붉은 매듭 둘레 청회색 빛이 그려짐 '+JSON.stringify(rim));
- if(SHOT){await o.p.waitForTimeout(500);await o.p.screenshot({path:SHOT+'/b-west-finale.png'});}
- // 끊기: 서쪽 판도 R1010 차례·규칙 그대로(뒤집힌 자리에서 끊긴다)
- for(let i=0;i<4;i++){for(let t=0;t<40;t++){if(await o.A(()=>!modal&&window.__STORYWORLD_SURVIVAL_FINALE_R1010__.state().phase==='fight'))break;await o.A(()=>{const nx=document.getElementById('storyNext');if(storyScene&&nx)nx.click();else if(modal&&!storyScene)try{closePanel(true);}catch(_){}});await o.p.waitForTimeout(200);}
-  await o.A(i=>{try{auto=false;settings.autoSkill=false;}catch(_){}const k=room.props.find(q=>q.r1010Knot===i);player.x=k.x+.4;player.y=k.y+.3;player.hp=maxHP();},i);await o.p.waitForTimeout(80);await o.p.keyboard.press('c');await o.p.waitForTimeout(300);}
- let fs;for(let t=0;t<200;t++){fs=await o.A(()=>window.__STORYWORLD_SURVIVAL_FINALE_R1010__.state());if(fs.released)break;await o.A(()=>{const nx=document.getElementById('storyNext');if(storyScene&&nx)nx.click();});await o.p.waitForTimeout(150);}
- await o.p.waitForTimeout(1200);const z=await o.A(()=>({v:!!document.getElementById('r1508Veil'),w:window.__STORYWORLD_SURVIVAL_WINGS_R1430__.state()}));
- check(fs&&fs.released&&fs.cut===4,'F 뒤집힌 매듭 4개를 차례대로 끊어 엔딩 '+JSON.stringify(fs));check(!z.v,'F 엔딩이 시작되면 장막을 걷음');
+  const exp=F.pure.knotPoints({x:m.homeX,y:m.homeY},ks.length,5,A);return {n:ks.length,same:ks.every((q,i)=>Math.abs(q.x-exp[i].x)<1e-6&&Math.abs(q.y-exp[i].y)<1e-6),veil:!!document.getElementById('r1508Veil')};});
+ check(g.duel&&g.id==='kair05'&&g.s.duel.finale&&!g.s.duel.rev&&k.n===4&&k.same&&!k.veil,'F 역행판 꺼짐: 매듭 원래 자리·장막 없음 '+JSON.stringify([g.id,k]));
  const end=await o.A(()=>window.__q.Z().inspect().stats.errors+window.__q.W().inspect().stats.errors);check(end===0&&o.errs.length===0,'F 오류 0 '+o.errs.join('|'));await o.ctx.close();}
 
 console.log((fails?'FAIL':'PASS')+' R1508b 브라우저 '+(n-fails)+'/'+n);await b.close();process.exit(fails?1:0);
