@@ -1,6 +1,7 @@
 // R1509 무한의 탑 완전 3D 영웅 = 본편 3D 영웅과 같은 최신 모델인지(헤드리스 소프트웨어 렌더링, 실기기 GPU 아님).
 //  영웅마다: ① 본편 R1306 새 공격 클립을 씀(근접·원거리 모두, 환도는 원래 클립)  ② 손에 든 옛 무기 숨김
 //  ③ 드라이브 무기(R1313·R1320 환도 07·R1309 대검)를 손 뼈에 쥠  ④ 한지 톤 재질·먹 테두리  ⑤ R1503 모션 겹침이 새 모델 뼈·공격 클립에서 잡힘
+//  ⑧ 슬레이어 대검 두 손(왼손 IK)  ⑨ 헌터 활 시위 당김·밝기
 //  ⑥ 다시 들어갈 때 영웅·무기 GLB 를 다시 받지 않음(렉)  ⑦ 오류 0
 import {createRequire} from 'node:module';
 let chromium;try{({chromium}=createRequire(import.meta.url)('playwright'));}catch(_){({chromium}=createRequire('/opt/node-tools/node_modules/')('playwright'));}
@@ -48,6 +49,14 @@ for(let i=0;i<HEROES.length;i++){const id=HEROES[i];
  ok(`③ ${id}: 드라이브 무기${ARMED.has(id)?'를 손 뼈에 쥠':' 없음(본편과 같음)'}`,ARMED.has(id)?!!(pr&&pr.weaponVisible):!!(pr&&!pr.weapon),pr&&pr.weapon);
  ok(`④ ${id}: 한지 톤 재질·먹 테두리`,!!(pr&&pr.tone>=pr.mats-pr.ink&&pr.ink>0),pr&&{tone:pr.tone,mats:pr.mats,ink:pr.ink});
  ok(`⑤ ${id}: R1503 모션 겹침이 새 모델에 잡힘(다리 뼈·걷기 발·공격 타격 순간)`,!!(m&&m.heroPrep&&m.heroPrep.legs>=4&&m.heroPrep.v0>0&&m.heroPrep.atk&&m.heroPrep.atk.peak>0&&!m.errors),m&&{prep:m.heroPrep,errors:m.errors,last:m.last});
+ // ⑧ 슬레이어 대검 두 손(R1360): 공격하는 동안 왼손이 칼자루를 잡음(IK 가중치 1 까지, 왼손-칼자루 틈 ≤ 6 cm)
+ if(id==='slayer'){let wMax=0,gapMin=9,fr0=((await HM()).slayer||{}).frames||0;for(let j=0;j<3;j++){await p.keyboard.press('a');for(let q=0;q<8;q++){await waitT(.06);const h=(await HM()).slayer||{};if(h.weight>wMax)wMax=h.weight;if(h.weight>.95&&h.gap!=null)gapMin=Math.min(gapMin,h.gap);}await waitT(.5);}
+  const h=(await HM()).slayer||{};ok('⑧ 슬레이어: 공격 때 왼손도 대검 자루를 쥠(두 손)',(h.frames||0)>fr0&&wMax>.95&&gapMin<=.06,{wMax,gapMin,frames:(h.frames||0)-fr0});}
+ // ⑨ 헌터 활(R1364): 쏠 때 시위가 당기는 손 쪽으로 ≥ 8 cm 당겨지고, 시위·활이 어두운 몸 위에서도 보이게 밝게
+ if(id==='hunter'){let pm=0;for(let j=0;j<3;j++){await p.keyboard.press('a');for(let q=0;q<6;q++){await waitT(.03);const h=(await HM()).bow||{};pm=Math.max(pm,h.pull||0,h.pullMax||0);/* 당김은 게임 .1초뿐이라 짧게 물어서는 놓침 → 모듈이 그린 칸마다 잰 최대값도 봄 */}await waitT(.5);}
+  const h=(await HM()).bow||{};ok('⑨ 헌터: 쏠 때 시위를 당김(≥ .08 m)',!!h.string&&pm>=.08,{pm,bow:h});
+  const lum=await p.evaluate(()=>new Promise(res=>{const r=window.__STORYWORLD_PHASE1__.controller.state.three.renderer;const o=r.render;r.render=function(S,c){r.render=o;let L=[];S.traverse(x=>{if(!x.isMesh)return;let w=false;for(let n=x;n;n=n.parent)if(/^r1509-hunter-weapon$/.test(n.name||''))w=true;if(!w)return;for(const m of [].concat(x.material)){const e=m.emissive?(m.emissive.r+m.emissive.g+m.emissive.b)/3*(m.emissiveIntensity==null?1:m.emissiveIntensity):0;L.push(+e.toFixed(3));}});res(L);return o.apply(this,arguments);};}));
+  ok('⑨ 헌터: 활 부품마다 스스로 빛(어두운 방·몸 위에서 보이게, 평균 ≥ .08·시위 ≥ .5)',lum.length>0&&lum.reduce((x,y)=>x+y,0)/lum.length>=.08&&Math.max(...lum)>=.5,{lum});}
  ok(`⑦ ${id}: 탑 오류 0`,!ins.stats.errors,{errors:ins.stats.errors,last:ins.lastError,kind:s.kind});}
 // ⑥ 같은 영웅으로 다시 들어가기: 영웅·무기 GLB·R1306 공격 패치를 다시 받지 않음
 {const id=HEROES[HEROES.length-1];await p.evaluate(A+'.leave3d("quarter")');await p.waitForFunction(()=>!window.__STORYWORLD_TOWER_FULL3D_R1487__.state().active,null,{timeout:30000});

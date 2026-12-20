@@ -19,6 +19,8 @@ ok('④ 끄기 = dress false',w2.__STORYWORLD_TOWER_HERO_R1509__.dress({},{trave
 const tw=rd('client-source/tower-full3d-r1487.js');ok('⑤ 탑이 heroGltf 로 읽음',/HM\(\)\.heroGltf\(loader,h,heroGlb\(h\)\)/.test(tw));ok('⑤ 탑이 dress·arm 부름',/hm\.dress\(T,heroG\.scene,hid\)/.test(tw)&&/hm\.arm\(T,heroG\.scene,hid\)/.test(tw));
 ok('⑤ dress 가 actor(키 맞춤) 앞, arm 이 뒤',tw.indexOf('hm.dress(T,heroG.scene')<tw.indexOf('const hero=actor(T,heroG')&&tw.indexOf('hm.arm(T,heroG.scene')>tw.indexOf('const hero=actor(T,heroG'));
 ok('⑤ runtime-text 사본 같음',rd('runtime-text/tower-full3d-r1487.js')===tw&&rd('runtime-text/tower-hero-model-r1509.js')===src);
+ok('⑤ 탑이 자리 잡은 뒤 frame(두 손·시위) 부름',/MO\(\)\.place\(h,\{[^}]*\},R\.t\);if\(HM\(\)\)HM\(\)\.frame\(h,\{attacking:H\.atkT>=0,atkT:H\.atkT\}\);/.test(tw));
+ok('⑤ frame API',typeof H.frame==='function');
 const html=rd('runtime-text/index.html');ok('⑥ 스크립트 태그(R1503 뒤)',html.indexOf('tower-hero-model-r1509.js')>html.indexOf('tower-motion-r1503.js')&&html.indexOf('tower-motion-r1503.js')>0);
 ok('⑥ 공개 확인 목록',/tower-hero-model-r1509\.js/.test(fs.readFileSync(path.join(R,'..','scripts','verify-r96-public.py'),'utf8')));
 ok('⑥ 실행 목록',/tower-hero-model-r1509\.js/.test(rd('runtime-manifest.json'))&&/tower-hero-model-r1509\.js/.test(rd('runtime-inputs.json')));
