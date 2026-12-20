@@ -78654,8 +78654,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6593689,
-      "sha256": "7da145f0824571cc4491d2353dedc69dc629ffe5d8068ba3f9a0d0725d155ff0"
+      "bytes": 6593737,
+      "sha256": "17d1d9496100f059975207307136a8581a0d528cc2900bae1ae0d02fe3acfb3c"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -80404,13 +80404,18 @@
     },
     {
       "path": "tower-full3d-r1487.js",
-      "bytes": 115585,
-      "sha256": "178990ee61e4f5895d993750f13401a33a7657a2be1b42152c2e8798312f73ed"
+      "bytes": 120307,
+      "sha256": "8434b84c1b98c472520ceb1042c3883ccf0967d4b2616a2646dfce91e0ba2e99"
     },
     {
       "path": "tower-hero-model-r1509.js",
       "bytes": 12858,
       "sha256": "dde735e2d600136e346b4b07de2bd619d642ea5bb4efd3a071f1e8acf62af49e"
+    },
+    {
+      "path": "tower-herofx-r1511.js",
+      "bytes": 7951,
+      "sha256": "748ec59db17fbdc13c0d9a3298cf96ce7efe93c880a76e2f0f44e652347a5c82"
     },
     {
       "path": "tower-motion-r1503.js",
@@ -80698,9 +80703,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 16139,
-  "totalBytes": 2298192243,
-  "webHTMLSha256": "7da145f0824571cc4491d2353dedc69dc629ffe5d8068ba3f9a0d0725d155ff0",
+  "fileCount": 16140,
+  "totalBytes": 2298204964,
+  "webHTMLSha256": "17d1d9496100f059975207307136a8581a0d528cc2900bae1ae0d02fe3acfb3c",
   "largest": [
     {
       "path": "index.html",

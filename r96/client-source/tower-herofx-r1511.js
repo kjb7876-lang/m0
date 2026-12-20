@@ -1,0 +1,67 @@
+// R1511 무한의 탑 완전 3D 영웅 공격·기술 이펙트 = 프레임 애니메이션 시트(사용자 2026-12-20 "무한의탑 3d 스킬이펙트랑 공격이펙트등 개선적용").
+//  개선 전: 기본 공격·Q·적중·원거리 탄은 영웅 한 장 그림(assets/vfx/heroes/<영웅>-a·q, 256²)을 키우고 흐리게만 했고(프레임 없음, 화면에서 거의 안 보임),
+//  W·E·R·EGO 는 nightglass 절차적(코드) 3D 이펙트였다(기억사수 W 광선이 화면을 덮고, 환도 R 은 붉은 덩어리).
+//  이 표는 동작마다 본편이 이미 쓰는 손그림 프레임 시트를 고른다(새 그림 없음, 읽기 전용 재사용):
+//   · R292 영웅 버튼 띠(Dots 손그림, 사용자 승인 2026-11-04) — 384² 칸 가로 띠 8~12장. 환도 띠(흰·은)는 '흰 시트'로 영웅 색을 곱해 다른 영웅에도 쓴다.
+//   · R1244 영웅 궤적 시트 slash-<영웅> — 512×128 칸 4열×3행 12장(영웅 고유 색). 원거리 탄은 꽉 찬 궤적 칸(4~7)을 반복.
+//  보스 쪽 E01~E18(아스트라 ④)은 이미 R1431·R1487 이 쓰므로 그대로 둔다.
+//  알파는 탑 파일 fxAlpha(R1369·R1475: 시전 .666 상한, 적중 첫 .1초 .6 → .25, 몸 가림 자동 옅게)가 정한다. 렉: 영웅 한 명 시트 8장 안쪽, 판 하나 = 그리기 1회.
+//  끄기: localStorage['storyworld.r1511.herofx']='off' → 예전(한 장 그림 + nightglass) 그대로.
+(()=>{'use strict';
+const W=typeof window!=='undefined'?window:globalThis;if(W.__STORYWORLD_TOWER_HEROFX_R1511__)return;
+const fz=Object.freeze,fin=v=>typeof v==='number'&&Number.isFinite(v),KEY='storyworld.r1511.herofx';
+const R292='assets/r292/fx/',R1244='assets/r1244/';
+const strip=(file,n,dur,o)=>fz(Object.assign({url:R292+file,n,cols:n,dur,ax:1},o||{}));
+const trail=h=>fz({url:R1244+'slash-'+h+'.webp',n:12,cols:4,dur:.36,ax:4,from:4,to:8,add:!/^(lauren|persona)$/.test(h)});/* 어두운 보라·핏빛 궤적은 일반 합성 */
+// 흰 시트(환도 R292 띠 — 흰·은빛이라 색 곱하기로 영웅 색이 됨). 고유 시트는 제 색 그대로.
+const SHEETS=fz({
+ whiteArc:strip('hwando/basic.webp',8,.3,{start:1}),      // 휘두름 호
+ whiteX:strip('hwando/special.webp',10,.5,{start:2}),     // X 베기
+ whiteRing:strip('hwando/w.webp',10,.55,{start:1}),       // 둘레 원 베기(바닥 판)
+ whiteDash:strip('hwando/e.webp',8,.4,{from:2,to:6}),  // 시작점→끝점 줄기
+ whiteMulti:strip('hwando/r.webp',12,.8,{start:2}),       // 여러 갈래 베기
+ neonA:strip('neon/basic.webp',8,.3),neonQ:strip('neon/special.webp',10,.55,{start:1}),
+ seohaA:strip('seoha/basic.webp',8,.3),seohaE:strip('seoha/e.webp',8,.4),seohaW:strip('seoha/w.webp',10,.6),
+ gunnerE:strip('gunner/e.webp',8,.4),gunnerR:strip('gunner/r.webp',12,.9),gunnerW:strip('gunner/w.webp',8,.5),
+ trail_neon:trail('neon'),trail_seoha:trail('seoha'),trail_gunner:trail('gunner'),trail_hunter:trail('hunter'),trail_lauren:trail('lauren'),
+ trail_michaela:trail('michaela'),trail_slayer:trail('slayer'),trail_persona:trail('persona')});
+// 영웅 색(흰 시트에 곱함). 환도 = 먹+흰(은백), EGO = 언주+먹+흰, 페르소나 = 언주(사용자 고유색 결정).
+const COLOR=fz({hwando:0xe9eef8,ego:0xc9a6d8,persona:0xb0467e,seoha:0xa9d4ff,neon:0x7ff2d6,michaela:0xffc8dc,lauren:0xa784ff,hunter:0xff9a5c,slayer:0xe0384a,gunner:0x76b8ff});
+const HEROES=Object.keys(COLOR);
+const colorOf=h=>COLOR[HEROES.includes(h)?h:'hwando'];
+// 한 판: sheet, use(air=카메라 향함·swing=영웅 앞을 가로지르는 띠(옆 방향, 3인칭 뒤 시점에서 휘두름이 보이게)·axial=앞으로 뻗는 띠(진행 축은 세계 방향, 면은 카메라 쪽 — 원근으로 길이가 줄어듦)·shot=탄·ground=바닥 판), ink=밑에 먹 그림자 판(밝은 바닥에서도 읽힘), at(영웅 앞 m), y(높이 m), size(m, 시트 칸 세로 기준), base(알파 기본, 탑이 .666 로 자름), role, color(흰 시트만)
+function E(sheet,use,o,h){const x=Object.assign({sheet,use,at:0,y:1.2,size:2,base:.95,role:'air',grow:0},o||{});if(/^white/.test(sheet))x.color=colorOf(h);else delete x.color;return fz(x);}
+function plan(h0,kind){const h=HEROES.includes(h0)?h0:'hwando',tr=SHEETS['trail_'+h]?'trail_'+h:null,ranged=kind==='ranged',ink={ink:true};
+ const P={};
+ // 기본 공격: 근접 = 영웅 앞을 가로지르는 호(+고유 궤적), 원거리 = 총구에서 앞으로 뻗는 섬광
+ if(!ranged){P.a=[h==='neon'?E('neonA','swing',{at:1.3,y:1.35,size:4},h):E('whiteArc','swing',{at:1.3,y:1.35,size:4.4,...ink},h)];if(tr&&h!=='neon')P.a.push(E(tr,'swing',{at:1.4,y:1.4,size:1,base:.85},h));}
+ else P.a=[h==='seoha'?E('seohaA','axial',{at:.3,y:1.3,size:2.2},h):h==='neon'?E('neonA','axial',{at:.2,y:1.3,size:2.2},h):tr?E(tr,'axial',{at:.4,y:1.3,size:.5,base:.9},h):E('whiteDash','axial',{at:.3,y:1.3,size:1.8,...ink},h)];
+ // 원거리 탄(반복 궤적, 진행 방향 판)
+ P.shot=[tr?E(tr,'shot',{size:.42,base:.95,loop:true},h):E('whiteDash','shot',{size:1.2,base:.95,loop:true},h)];
+ // Q 고유기
+ P.q=ranged?[E('whiteX','air',{at:1,y:1.3,size:2.2,...ink},h)]:[h==='neon'?E('neonQ','axial',{at:.3,y:1.2,size:4.6},h):E('whiteX','air',{at:1.8,y:1.3,size:4.4,...ink},h)];
+ // W: 근접 돌진 베기 / 원거리 관통탄
+ if(!ranged)P.w=[h==='seoha'?E('seohaE','axial',{at:.2,y:1,size:3.8},h):tr?E(tr,'axial',{at:.3,y:1.05,size:1.3,base:.9},h):E('whiteDash','axial',{at:.2,y:1.05,size:4.4,...ink},h)];
+ else P.w=[h==='gunner'?E('gunnerE','axial',{at:.3,y:1.3,size:4.4},h):E('whiteDash','axial',{at:.3,y:1.3,size:4,...ink},h)];
+ // E: 근접 회전 베기(바닥 둘레 원) / 원거리 부채꼴 연사(총구 X)
+ if(!ranged)P.e=[h==='seoha'?E('seohaW','ground',{size:5.4},h):h==='gunner'?E('gunnerW','ground',{size:5.4},h):E('whiteRing','ground',{size:5.6,...ink},h)];
+ else P.e=[E('whiteX','air',{at:1,y:1.3,size:2.4,...ink},h)];
+ // R: 근접 지면 파동(앞으로 여러 갈래 베기) / 원거리 낙하 폭격(겨눈 자리 표지)
+ P.r=ranged?[E(h==='seoha'?'seohaW':'whiteRing','ground',{aim:true,size:4.4,base:.8},h)]:[h==='gunner'?E('gunnerR','axial',{at:.2,y:1.1,size:5.4},h):E('whiteMulti','air',{at:2.4,y:1.4,size:6,...ink},h)];
+ P.rainHit=[h==='gunner'?E('gunnerR','air',{y:.9,size:2.8},h):E('whiteX','ground',{size:3.2,base:.85,...ink},h)];
+ // EGO 해방: 여러 갈래 베기 + 바닥 둘레 원
+ P.ego=[E('whiteMulti','air',{at:2.4,y:1.4,size:7,...ink},h),E('whiteRing','ground',{size:8,base:.85,...ink},h)];
+ // 적중(보스 몸 앞): 영웅 색 작은 호, 역할 hit(첫 .1초 .6 → .25)
+ P.hit=[h==='neon'?E('neonA','air',{size:1.8,role:'hit',base:1},h):E('whiteArc','air',{size:2,role:'hit',base:1},h)];
+ for(const k of Object.keys(P))P[k]=fz(P[k]);return fz(P);}
+// 프레임: 한 번 재생 = 0→n-1(dur 동안), 반복 = [from,to) 를 fps 로
+function frame(def,age,loop){const n=def.n|0;if(!(n>0))return 0;const a=fin(age)&&age>0?age:0;
+ if(loop||def.loop){const f0=fin(def.from)?def.from:0,f1=fin(def.to)?def.to:n,len=Math.max(1,f1-f0),fps=fin(def.fps)?def.fps:16;return f0+(Math.floor(a*fps)%len);}
+ if(!(def.dur>0))return 0;const s0=Math.max(0,Math.min(n-1,def.start|0));/* start = 빈 첫 칸 건너뛰기(3D 에선 첫 .1초에 보여야 읽힘) */return Math.max(s0,Math.min(n-1,s0+Math.floor(a/def.dur*(n-s0))));}
+// 칸 uv: offset(왼쪽 아래 기준, 텍스처 flipY) + repeat
+function uv(def,f){const cols=def.cols,rows=Math.ceil(def.n/cols),c=f%cols,r=Math.floor(f/cols);return {ox:c/cols,oy:1-(r+1)/rows,rx:1/cols,ry:1/rows};}
+function on(){try{return W.localStorage&&W.localStorage.getItem(KEY)==='off'?false:true;}catch(_){return true;}}
+function sheetsFor(h){const s=new Set();for(const kind of ['melee','ranged'])for(const L of Object.values(plan(h,kind)))for(const x of L)s.add(x.sheet);return [...s];}
+const pure=fz({SHEETS,COLOR,plan,frame,uv,colorOf,sheetsFor});
+W.__STORYWORLD_TOWER_HEROFX_R1511__=fz({rev:'R1511-herofx-1',pure,on,KEY});
+})();

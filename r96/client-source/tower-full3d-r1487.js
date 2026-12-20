@@ -25,6 +25,7 @@ if(typeof window==='undefined'||window.__STORYWORLD_TOWER_FULL3D_R1487__)return;
 const REV='R1487k-tower-full3d-keys-5-r1494b-r1505';
 const fin=Number.isFinite,D2R=Math.PI/180,clamp=(v,a,b)=>v<a?a:v>b?b:v,fz=o=>Object.freeze(o);
 const G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}};
+const HFX=()=>G(()=>{const H=window.__STORYWORLD_TOWER_HEROFX_R1511__;return H&&H.on()?H:null;},null);/* R1511 영웅 이펙트 시트 표(tower-herofx-r1511.js) */
 const stats={offers:0,enters:0,leaves:0,wins:0,losses:0,switches:0,glLost:0,disposed:0,errors:0,frames:0,loads:0,loadFails:0,heroHits:0,bossHits:0,fx:{}};let lastError=null;
 const fail=e=>{stats.errors++;lastError=String(e?.stack||e?.message||e).slice(0,400);};
 
@@ -422,7 +423,8 @@ async function ensureScene(r){const want={r,room:G(()=>room,null),hero:G(()=>her
  const id=want.hero;R.heroId=id;R.bossKey=want.boss;R.spec=bossSpec(want.boss);const TW=G(()=>TWR().pure,null);
  const pLayout=fetch(LAYOUT_URL,{credentials:'same-origin'}).then(q=>q.ok?q.json():null).catch(()=>null);
  const pRoom=glb(ROOM_GLB).catch(e=>{fail(e);return null;}),heroLoad=h=>HM()?HM().heroGltf(loader,h,heroGlb(h)):glb(heroGlb(h)),pHero=heroLoad(id).catch(e=>{fail(e);if(id==='hwando')return null;R.heroFallback=id;G(()=>toast('영웅 모델을 읽지 못해 이번 판만 환도 모델로 대신합니다(다시 들어가면 다시 읽음)'));return heroLoad('hwando').catch(()=>null);}),pBoss=glb(R.spec.glb||BOSS_GLB);
- const fxu=heroFxUrls(id),pTex=Promise.all([...SFX_KEYS.map(k=>texture(T,TW.SFX_URL(k)).then(t=>[k,t]).catch(()=>[k,null])),...Object.entries(fxu).map(([k,u])=>texture(T,u,heroFxTint(id,k)).then(t=>[k,t]).catch(()=>[k,null]))]);
+ const fxu=heroFxUrls(id),HF=HFX();R.hfPure=HF?HF.pure:null;R.hfKey=null;R.hfPlan=null;/* R1511: 영웅 동작별 프레임 시트(끄면 옛 한 장 그림·nightglass) */const hfS=HF?HF.pure.sheetsFor(id):[];
+ const pTex=Promise.all([...SFX_KEYS.map(k=>texture(T,TW.SFX_URL(k)).then(t=>[k,t]).catch(()=>[k,null])),...hfS.map(k=>texture(T,HF.pure.SHEETS[k].url).then(t=>['x:'+k,t]).catch(()=>['x:'+k,null])),...Object.entries(fxu).map(([k,u])=>texture(T,u,heroFxTint(id,k)).then(t=>[k,t]).catch(()=>[k,null]))]);
  loadStep('방·영웅·보스 모델을 읽는 중입니다',.15);let done=0;const tick=pr=>pr.then(v=>{done++;loadStep('모델·이펙트 읽는 중 '+done+'/5',.15+done*.13);return v;});
  const [layout,roomG,heroG,bossG,texs]=await Promise.all([pLayout,pRoom,pHero,pBoss,pTex].map(tick));loadStep('방 꾸밈·충돌 맞추는 중',.8);
  if(R.scene!==scene){for(const g of [roomG,heroG,bossG])if(g)disposeTree(g.scene);for(const [,t] of texs)if(t)t.dispose();return false;}
@@ -436,7 +438,7 @@ async function ensureScene(r){const want={r,room:G(()=>room,null),hero:G(()=>her
  const boss=actor(T,bossG,bossHeight(R.spec),clipMap((bossG.animations||[]).map(c=>c.name)));boss.T=T;boss.rim=applyRim(T,boss.obj);scene.add(boss.obj);
  try{MO().prep(T,hero,'hero',{h:SIZE.hero});MO().prep(T,boss,'boss',{h:bossHeight(R.spec)});}catch(e){fail(e);}
  // 보스 그림자 대신 발밑 어둠(코드 원판 — 접촉 그림자 대용, 바닥 위 아주 옅게)
- for(const [k,t] of texs){if(!t)continue;const def=TW.SFX_DEF[k]||null;R.tex.set(k,{tex:t,def});}
+ for(const [k,t] of texs){if(!t)continue;const def=/^x:/.test(k)&&R.hfPure?Object.assign({r1511:true,role:'air',base:.95,size:2,add:true},R.hfPure.SHEETS[k.slice(2)]):TW.SFX_DEF[k]||null;R.tex.set(k,{tex:t,def});}
  R.hero3d=hero;R.boss3d=boss;R.fxGeo=new T.PlaneGeometry(1,1);
  // 첫 몇 프레임 끊김(심사 5): 셰이더를 미리 만들고 이펙트 재질(보통·가산)과 텍스처를 미리 올린다
  loadStep('그림자·셰이더 데우는 중',.9);try{const warm=[];for(const [k,v] of R.tex){if(!v.tex)continue;for(const add of [false,true]){const m=new T.Mesh(R.fxGeo,new T.MeshBasicMaterial({map:v.tex,transparent:true,depthWrite:false,side:T.DoubleSide,fog:false,blending:add?T.AdditiveBlending:T.NormalBlending}));m.position.set(0,-50,0);scene.add(m);warm.push(m);}try{r.renderer.initTexture(v.tex);}catch(_){}}
@@ -453,10 +455,19 @@ function disposeScene(){if(!R.scene)return;try{ngDispose();for(const f of R.fx)r
 const FX_CAP=60;
 function spawnFx(key,opt){const e=R.tex.get(key);if(!e||!e.tex||!R.scene)return null;const T=R.T;if(R.fx.length>=FX_CAP)releaseFx(R.fx.shift());
  const tex=e.tex.clone();tex.needsUpdate=true;const def=e.def;if(def){const rows=Math.ceil(def.n/def.cols);tex.repeat.set(1/def.cols,1/rows);}
- const mat=new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,side:T.DoubleSide,fog:false,blending:opt.add||def&&def.add?T.AdditiveBlending:T.NormalBlending});
- stats.fx[key]=(stats.fx[key]||0)+1;const m=new T.Mesh(R.fxGeo,mat);m.renderOrder=opt.use==='ground'?1:3;m.frustumCulled=false;R.scene.add(m);
- const f=Object.assign({key,def,mesh:m,tex,t0:R.t,use:'air',role:def?def.role:'air',size:def?def.size:1.5,dur:def?(def.dur||0):.3,x:0,y:1,z:0,yaw:0,grow:0,base:def?def.base:.9},opt);if(f.use==='air')f.y+=groundAt(f.x,f.z);R.fx.push(f);return f;}
+ const mat=new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,side:T.DoubleSide,fog:false,blending:(opt.add!=null?opt.add:def&&def.add)?T.AdditiveBlending:T.NormalBlending});
+ if(opt.color!=null)mat.color.setHex(opt.color);if(def&&def.r1511&&opt.use!=='ground'){mat.depthTest=false;}/* R1511: 영웅 앞 휘두름·뻗는 띠는 3인칭 뒤 시점에서 영웅 몸 뒤에 있어 몸에 가려졌음 → 깊이 검사 끔(짧게 사는 판만, 바닥 판은 그대로) */stats.fx[key]=(stats.fx[key]||0)+1;const m=new T.Mesh(R.fxGeo,mat);m.renderOrder=opt.use==='ground'?1:3;m.frustumCulled=false;R.scene.add(m);
+ const f=Object.assign({key,def,mesh:m,tex,t0:R.t,use:'air',role:def?def.role:'air',size:def?def.size:1.5,dur:def?(def.dur||0):.3,x:0,y:1,z:0,yaw:0,grow:0,base:def?def.base:.9,id:R.fxN=(R.fxN|0)+1},opt);if(f.use!=='ground'&&f.use!=='shot')f.y+=groundAt(f.x,f.z);R.fx.push(f);return f;}
 function releaseFx(f,all){if(!f||f.dead)return;f.dead=true;try{R.scene&&R.scene.remove(f.mesh);f.mesh.material.dispose();f.tex.dispose();}catch(e){fail(e);}if(!all){const i=R.fx.indexOf(f);if(i>=0)R.fx.splice(i,1);}}
+// R1511: 영웅 동작(a·q·w·e·r·ego·hit·rainHit) → 표의 프레임 시트 판들. 하나라도 나오면 그 수(0 이면 부른 쪽이 옛 그림으로).
+function hfPlanNow(){const P=R.hfPure,H=R.H;if(!P||!H)return null;const k=R.heroId+'|'+H.kind;if(R.hfKey!==k){R.hfKey=k;R.hfPlan=G(()=>P.plan(R.heroId,H.kind),null);}return R.hfPlan;}
+function hfx(act,o){const P=hfPlanNow(),L=P&&P[act];if(!L)return 0;o=o||{};const H=R.H,yaw=fin(o.yaw)?o.yaw:H.yaw,fx=-Math.sin(yaw),fz2=-Math.cos(yaw);let n=0;
+ for(const p of L){const key='x:'+p.sheet,e=R.tex.get(key);if(!e||!e.tex)continue;const d=e.def,sz=p.size*(o.k||1),ax=d.ax||1;let x=fin(o.x)?o.x:H.x,z=fin(o.z)?o.z:H.z;const y=fin(o.y)?o.y:p.y+(H.gy||0);
+  if(p.aim&&!fin(o.x)){const t=aimPoint();x=t.x;z=t.z;}else if(p.use==='axial'){const off=p.at+sz*ax*.36;/* 띠 왼쪽 14% 가 기준점(R292 origin 48~60/384) */x+=fx*off;z+=fz2*off;}else if(p.at){x+=fx*p.at;z+=fz2*p.at;}
+  const q={use:p.use,role:p.role,base:p.base,size:sz,ax,x,y,z,dur:d.dur,grow:p.grow||0,color:p.color,dx:fx,dz:fz2,mirror:!!o.mirror,tilt:o.tilt||0,roll:o.roll||0,loop:!!p.loop,spin:p.use==='ground'?-yaw:0};
+  /* 먹 그림자: 같은 칸을 먹색·일반 합성으로 조금 크게 밑에 — 밝은 바닥·가산 합성에서도 흰 획이 읽히게(환도 먹+흰) */if(p.ink){const g=spawnFx(key,Object.assign({},q,{color:0x15111c,add:false,base:p.base*.55,size:sz*1.05}));if(g)g.mesh.renderOrder=p.use==='ground'?1:4;}
+  const f=spawnFx(key,q);if(f){n++;if(p.use!=='ground')f.mesh.renderOrder=5;}}
+ if(n){stats.hfx=stats.hfx||{};stats.hfx[act]=(stats.hfx[act]||0)+1;}return n;}
 const _v={};
 function updateFx(){const cam=R.cam,T=R.T,TW=G(()=>TWR().pure,null);if(!cam||!TW)return;const cp=cam.position;
  const hs=project(R.H.x,1,R.H.z),hTop=project(R.H.x,SIZE.hero,R.H.z),hh=Math.abs(hs.y-hTop.y)||1;
@@ -464,12 +475,18 @@ function updateFx(){const cam=R.cam,T=R.T,TW=G(()=>TWR().pure,null);if(!cam||!TW
   if(f.until!=null?R.t>f.until:(!(f.def&&f.def.loop)&&f.dur>0&&age>f.dur)){releaseFx(f);continue;}
   if(f.follow){f.x=f.follow.x;f.z=f.follow.z;}
   const m=f.mesh;let s=f.size*(1+(f.grow||0)*Math.min(1,age/(f.dur||.3)));
-  if(f.def){const fr=TW.sfxFrame(f.def,age,f.p),rows=Math.ceil(f.def.n/f.def.cols),c=fr%f.def.cols,rr=Math.floor(fr/f.def.cols);f.tex.offset.set(c/f.def.cols,1-(rr+1)/rows);}
+  if(f.def){const fr=f.def.r1511&&R.hfPure?R.hfPure.frame(f.def,age,f.loop):TW.sfxFrame(f.def,age,f.p),rows=Math.ceil(f.def.n/f.def.cols),c=fr%f.def.cols,rr=Math.floor(fr/f.def.cols);f.fr=fr;f.tex.offset.set(c/f.def.cols,1-(rr+1)/rows);}
   m.position.set(f.x,f.use==='ground'?groundAt(f.x,f.z)+.05+(f.lift||0):f.y,f.z);
-  if(f.use==='ground'){m.quaternion.setFromEuler(new T.Euler(-Math.PI/2,0,f.spin||0));}
-  else{m.quaternion.copy(cam.quaternion);if(f.use==='shot'&&(f.vx||f.vz||f.vy)){const a=project(f.x,f.y,f.z),b=project(f.x+(f.vx||0)*.1,f.y+(f.vy||0)*.1,f.z+(f.vz||0)*.1);const ang=Math.atan2(-(b.y-a.y),b.x-a.x);m.rotateZ(ang);}
+  let flip=1;if(f.use==='ground'){m.quaternion.setFromEuler(new T.Euler(-Math.PI/2,0,f.spin||0));}
+  else if(f.use==='axial'||f.use==='shot'&&f.def&&f.def.r1511){/* R1511 axial: 띠 가로축 = 세계 진행 방향, 면은 그 축을 돌려 카메라 쪽(원근으로 앞쪽이 줄어듦 — 3인칭 뒤 시점에서 앞으로 뻗는 것이 막대로 서지 않게) */
+   let ux=f.use==='shot'?f.vx||0:f.dx||0,uy=f.use==='shot'?f.vy||0:0,uz=f.use==='shot'?f.vz||0:f.dz||0;const ul=Math.hypot(ux,uy,uz)||1;ux/=ul;uy/=ul;uz/=ul;
+   let nx=cp.x-f.x,ny=cp.y-f.y,nz=cp.z-f.z;const dp=nx*ux+ny*uy+nz*uz;nx-=ux*dp;ny-=uy*dp;nz-=uz*dp;let nl=Math.hypot(nx,ny,nz);if(nl<1e-5){nx=0;ny=1;nz=0;nl=1;}nx/=nl;ny/=nl;nz/=nl;
+   const V=T.Vector3;(_v.m||(_v.m=new T.Matrix4())).makeBasis(new V(ux,uy,uz),new V(ny*uz-nz*uy,nz*ux-nx*uz,nx*uy-ny*ux),new V(nx,ny,nz));m.quaternion.setFromRotationMatrix(_v.m);if(f.mirror)flip=-1;}
+  else{m.quaternion.copy(cam.quaternion);
+   if(f.use==='swing'){/* R1511 swing: 영웅 앞을 옆으로 가로지르는 호 — 화면에서 영웅 오른쪽 방향 각(+연타 기울기), 늘 왼→오로 읽히게 */const a=project(f.x,f.y,f.z),b=project(f.x-(f.dz||0)*.5,f.y,f.z+(f.dx||0)*.5);let ang=Math.atan2(-(b.y-a.y),b.x-a.x);if(Math.cos(ang)<0)ang+=Math.PI;m.rotateZ(ang+(f.tilt||0));if(f.mirror)flip=-1;}
+   else if(f.use==='shot'&&(f.vx||f.vz||f.vy)){const a=project(f.x,f.y,f.z),b=project(f.x+(f.vx||0)*.1,f.y+(f.vy||0)*.1,f.z+(f.vz||0)*.1);const ang=Math.atan2(-(b.y-a.y),b.x-a.x);m.rotateZ(ang);}
    else if(f.roll)m.rotateZ(f.roll);}
-  m.scale.set(s*(f.ax||1),s,1);
+  m.scale.set(s*(f.ax||1),s*flip,1);
   const d=Math.hypot(f.x-cp.x,(f.use==='ground'?0:f.y)-cp.y,f.z-cp.z);
   let ov=0;if(f.use!=='ground'){const p=project(f.x,f.y,f.z),rad=s*(hh/SIZE.hero)/2;const dd=Math.hypot(p.x-hs.x,p.y-hs.y);const fxNear=d<Math.hypot(R.H.x-cp.x,1-cp.y,R.H.z-cp.z);if(fxNear&&dd<rad)ov=clamp(1-dd/Math.max(rad,1e-6),0,1)*.9+.1;}
   let a=(f.flash?flashAlpha(age):fxAlpha(f.role,age,ov,f.base))*nearFade(d)*(f.fade?Math.max(0,1-age/f.dur):1);if(f.alphaMul!=null)a*=f.alphaMul;
@@ -620,18 +637,19 @@ function heroStep(dt){const H=R.H,B=R.B,I=R.input,L=R.look;if(H.dead)return;for(
 const turn=(a,b,k)=>{const d=wrapAng(b-a);return a+clamp(d,-k,k);};
 function aimDir(){const f=forward(R.look.yaw,R.look.pitch);return f;}
 function heroStrike(){const H=R.H,B=R.B,fx=Math.sin(H.yaw),fz2=Math.cos(H.yaw);
- if(H.kind==='melee'){spawnFx('ha',{use:'air',role:'air',x:H.x-fx*1.3,y:1.15,z:H.z-fz2*1.3,size:2.3,dur:.32,grow:.25,fade:true,roll:H.combo===2?Math.PI:0,base:.9});
+ if(H.kind==='melee'){if(!hfx('a',{mirror:H.combo===2,tilt:H.combo===1?.38:H.combo===2?-.38:.08,k:H.combo===3?1.2:1}))spawnFx('ha',{use:'air',role:'air',x:H.x-fx*1.3,y:1.15,z:H.z-fz2*1.3,size:2.3,dur:.32,grow:.25,fade:true,roll:H.combo===2?Math.PI:0,base:.9});
   if(!B.dead&&inArc(H.x,H.z,H.yaw,2.7,110,B.x,B.z,SIZE.bossR*B.scale))hurtBoss(HERO_DMG.melee*(H.combo===3?1.6:1),.045);}
- else shoot(HERO_DMG.shot,0);}
+ else{shoot(HERO_DMG.shot,0);hfx('a',{mirror:H.combo===2});}}
 function shoot(dmg,spread,o){o=o||{};const H=R.H,cam=R.cam,f=aimDir();const ox=H.x+Math.cos(H.yaw)*.25-Math.sin(H.yaw)*.4,oz=H.z-Math.sin(H.yaw)*.25-Math.cos(H.yaw)*.4,oy=1.3;
  // 조준점: 카메라 앞 방향으로 30 m(벽·보스에서 멈춤) → 영웅 손에서 그 점으로
  const cp=cam.position,far={x:cp.x+f.x*30,y:cp.y+f.y*30,z:cp.z+f.z*30},hit=camCollide({x:cp.x,y:cp.y,z:cp.z},far,R.boxes,{margin:0,min:0,ceil:9});const tp=hit.pos;
  let dx=tp.x-ox,dy=tp.y-oy,dz=tp.z-oz;const yaw0=Math.atan2(dx,dz)+(spread||0)*D2R;const hl=Math.hypot(dx,dz);dx=Math.sin(yaw0)*hl;dz=Math.cos(yaw0)*hl;const L=Math.hypot(dx,dy,dz)||1,sp=o.speed||24;
- const s={hero:true,x:ox,y:oy,z:oz,vx:dx/L*sp,vy:dy/L*sp,vz:dz/L*sp,life:1.4,dmg,r:.25};s.fx=spawnFx(o.key||'hs',{use:'shot',role:'air',x:ox,y:oy,z:oz,size:o.size||.9,ax:1.6,until:Infinity,base:.95,vx:s.vx,vy:s.vy,vz:s.vz});R.shots.push(s);}
+ const s={hero:true,x:ox,y:oy,z:oz,vx:dx/L*sp,vy:dy/L*sp,vz:dz/L*sp,life:1.4,dmg,r:.25};const sp0=G(()=>hfPlanNow().shot[0],null),sk=sp0&&R.tex.get('x:'+sp0.sheet)?'x:'+sp0.sheet:null;/* R1511: 탄 = 영웅 궤적 시트 반복(진행 방향 판) */
+ s.fx=sk?spawnFx(sk,{use:'shot',role:'air',x:ox,y:oy,z:oz,size:sp0.size*(o.size?o.size/.9:1),ax:R.tex.get(sk).def.ax||1,until:Infinity,base:sp0.base,loop:true,color:sp0.color,vx:s.vx,vy:s.vy,vz:s.vz}):spawnFx(o.key||'hs',{use:'shot',role:'air',x:ox,y:oy,z:oz,size:o.size||.9,ax:1.6,until:Infinity,base:.95,vx:s.vx,vy:s.vy,vz:s.vz});R.shots.push(s);}
 function heroSkill(){const H=R.H,B=R.B;play(R.hero3d,'attack',{once:true,restart:true,speed:1.3});MO().ev(R.hero3d,H.kind==='melee'?'q':'fan',{t:R.t,kind:H.kind});H.atkT=0;H.hitDone=true;
- if(H.kind==='melee'){spawnFx('hq',{use:'air',role:'air',x:H.x-Math.sin(H.yaw)*1.8,y:1.3,z:H.z-Math.cos(H.yaw)*1.8,size:3.2,dur:.45,grow:.3,fade:true,base:.95});R.shake=.12;
+ if(H.kind==='melee'){if(!hfx('q'))spawnFx('hq',{use:'air',role:'air',x:H.x-Math.sin(H.yaw)*1.8,y:1.3,z:H.z-Math.cos(H.yaw)*1.8,size:3.2,dur:.45,grow:.3,fade:true,base:.95});R.shake=.12;
   if(!B.dead&&inArc(H.x,H.z,H.yaw,4.2,150,B.x,B.z,SIZE.bossR*B.scale))hurtBoss(HERO_DMG.skill,.08);}
- else{for(const a of [-6,0,6])shoot(HERO_DMG.skill/3,a);spawnFx('hq',{use:'air',role:'air',x:H.x-Math.sin(H.yaw)*.8,y:1.3,z:H.z-Math.cos(H.yaw)*.8,size:1.8,dur:.3,fade:true});}}
+ else{for(const a of [-6,0,6])shoot(HERO_DMG.skill/3,a);if(!hfx('q'))spawnFx('hq',{use:'air',role:'air',x:H.x-Math.sin(H.yaw)*.8,y:1.3,z:H.z-Math.cos(H.yaw)*.8,size:1.8,dur:.3,fade:true});}}
 // ── R1496 공명 방어·W/E/R/F 기술·난이도 ──
 /* R1505 SWB-001: 끝난(비활성) 무한생존 세션 난이도가 스토리 탑에 새지 않게 — 생존 중일 때만 생존 난이도 */
 function diffName(){return G(()=>{const ss=window.__STORYWORLD_SURVIVAL_R600__.wings.S();return ss&&ss.active?ss.diff:null;},null)||G(()=>room.difficultyR63,null)||'normal';}
@@ -654,7 +672,7 @@ function castSkill(k,S){const H=R.H,B=R.B,fx=Math.sin(H.yaw),fz2=Math.cos(H.yaw)
  if(S.pierce){shoot(S.dmg,0,{size:1.6,speed:34,key:S.fx});return;}
  if(S.fan){for(let i=0;i<S.fan;i++)shoot(S.dmg/S.fan,(i-(S.fan-1)/2)*7);return;}
  if(S.rain){const t=aimPoint();for(let i=0;i<5;i++){const a=i*1.2566,rr=i?1.4:0;R.meteors.push({hero:true,x:t.x+Math.cos(a)*rr,z:t.z+Math.sin(a)*rr,r:1.6,t:.45+i*.12,dmg:S.dmg/5});}}}
-function strikeFx(k,S){const H=R.H,def=k==='ego'?NG_FX.ego:NG_FX[H.kind][k];if(def&&ngCast(def,k))return;
+function strikeFx(k,S){const H=R.H,def=k==='ego'?NG_FX.ego:NG_FX[H.kind][k];if(hfx(k))return;/* R1511: 프레임 시트가 있으면 nightglass 절차 이펙트 대신 */if(def&&ngCast(def,k))return;
  const f={x:-Math.sin(H.yaw),z:-Math.cos(H.yaw)};spawnFx(S.fx,{use:k==='r'?'ground':'air',role:'air',x:H.x+f.x*1.6,y:1.2,z:H.z+f.z*1.6,size:k==='ego'?4:3,dur:.5,grow:.3,fade:true,base:.9});}
 function loadNg(T){if(window.__NIGHTGLASS_AFTERSTRIKE__||R.ngLoading||!doc||!T)return;R.ngLoading=true;try{window.__R1496_THREE__=T;const sc=doc.createElement('script');sc.src='nightglass-afterstrike-r1496.js';sc.async=true;
  sc.onload=()=>{stats.ng=window.__NIGHTGLASS_AFTERSTRIKE__?'ready':'empty';};sc.onerror=()=>{stats.ng='fail';};(doc.head||doc.documentElement).appendChild(sc);}catch(e){fail(e);stats.ng='fail';}}
@@ -677,7 +695,7 @@ function hurtBoss(frac,stop){const B=R.B;if(B.dead)return;frac=bossTake(frac,dif
   // 적중 파열(E05 시트, 가산) — 보스 몸 앞(영웅 쪽) 가슴 높이. R1369 hit 규칙: 첫 0.1초 0.6 → 0.25
   spawnFx(HIT_FX.heroHit,{use:'air',role:'hit',x:hx,y:1.55*B.scale,z:hz,size:big?2.6:1.8});
   spawnFx(HIT_FX.flash,{use:'air',add:true,flash:true,x:hx,y:1.5*B.scale,z:hz,size:big?2.9:2.1,dur:FLASH.dur,grow:.35,roll:rnd()*Math.PI*2});
-  spawnFx('ha',{use:'air',role:'hit',x:hx,y:1.6*B.scale,z:hz,size:big?2:1.4,dur:.22,grow:.4,roll:rnd()*Math.PI});}
+  if(!hfx('hit',{x:hx,y:1.6*B.scale,z:hz,k:big?1.3:1,roll:rnd()*Math.PI*2}))spawnFx('ha',{use:'air',role:'hit',x:hx,y:1.6*B.scale,z:hz,size:big?2:1.4,dur:.22,grow:.4,roll:rnd()*Math.PI});}
  MO().ev(R.boss3d,'hit',{t:R.t,big:frac>=HERO_DMG.skill*.8});
  if(frac>=HERO_DMG.skill&&B.st==='chase'&&!B.flinch){B.flinch=.35;play(R.boss3d,'hit',{once:true,restart:true});}
  if(!B.enr&&enraged(B.hp,false)){B.enr=true;B.scale=ENRAGE.size;spawnFx('E11',{use:'ground',x:B.x,z:B.z,follow:B});hudMsg(shortName()+' 광폭화',1.6);R.shake=.18;}
@@ -715,7 +733,7 @@ function shotsStep(dt){const H=R.H,B=R.B;for(let i=R.shots.length-1;i>=0;i--){co
   if(s.fx){s.fx.x=s.x;s.fx.y=s.y;s.fx.z=s.z;}
   if(end){if(s.fx){s.fx.until=R.t;}if(!s.hero&&R.tex.get('E05'))spawnFx('E05',{use:'air',role:'hit',x:s.x,y:Math.max(.4,s.y),z:s.z,size:2.2});R.shots.splice(i,1);}}}
 function meteorStep(dt){const H=R.H;for(let i=R.meteors.length-1;i>=0;i--){const m=R.meteors[i];if(m.gone){if(m.ring)m.ring.until=R.t;R.meteors.splice(i,1);continue;}m.t-=dt;if(m.t>0)continue;
-  if(m.hero){const B=R.B;spawnFx('E05',{use:'ground',x:m.x,z:m.z,size:m.r*2});R.shake=Math.max(R.shake,.08);if(!B.dead&&Math.hypot(B.x-m.x,B.z-m.z)<=m.r+SIZE.bossR*B.scale)hurtBoss(m.dmg,.04);R.meteors.splice(i,1);continue;}
+  if(m.hero){const B=R.B;if(!hfx('rainHit',{x:m.x,z:m.z}))spawnFx('E05',{use:'ground',x:m.x,z:m.z,size:m.r*2});R.shake=Math.max(R.shake,.08);if(!B.dead&&Math.hypot(B.x-m.x,B.z-m.z)<=m.r+SIZE.bossR*B.scale)hurtBoss(m.dmg,.04);R.meteors.splice(i,1);continue;}
   spawnFx('E02',{use:'ground',x:m.x,z:m.z,size:m.r*2.2});R.shake=Math.max(R.shake,.14);if(Math.hypot(H.x-m.x,H.z-m.z)<=m.r+SIZE.heroR*.5)hurtHero(BOSS_DMG.meteor);R.meteors.splice(i,1);}}
 function hudTick(){const H=R.H,B=R.B;if(!H||!R.hud)return;const hb=q('.r87-hero .bar i'),bb=q('.r87-boss .bar i');if(hb)hb.style.width=(H.hp*100).toFixed(1)+'%';if(bb)bb.style.width=(B.hp*100).toFixed(1)+'%';
  const en=q('.r87-boss .enr');if(en)en.textContent=B.enr?'광폭화':'';for(const k of ['skill','dodge','guard','w','e','r','ego']){const e=q('.slots [data-s="'+k+'"] em');if(e){const v=H.cd[k],full=k==='skill'?6:k==='dodge'?1.1:k==='guard'?GUARD.cd:k==='ego'?SKILLS.ego.cd:SKILLS[H.kind][k].cd;e.style.height=v>0?(v/full*100).toFixed(0)+'%':'0';e.textContent='';}}const gs=q('.slots [data-s="guard"]');if(gs)gs.classList.toggle('on',H.guardT>=0);
@@ -792,5 +810,5 @@ window.__STORYWORLD_TOWER_FULL3D_R1487__=Object.freeze({revision:REV,pure,state,
  qa:Object.freeze({cover:()=>coverProbe(),heroScreen:()=>heroScreen(),preset:v=>{if(v)setPreset(v);return preset();},guard:v=>{R.input.guard=!!v;return R.H&&R.H.guardT;},hurt:v=>{if(!R.H)return null;const was=R.H.iframe;R.H.iframe=0;const inv=R.qaInvuln;R.qaInvuln=false;const r=hurtHero(fin(v)?v:.1);R.qaInvuln=inv;if(!r)R.H.iframe=Math.max(R.H.iframe,was);return r;},look:(yaw,pitch)=>{R.lockOn=false;/* R1496: 검사가 시점을 정하면 보스 고정(기본 켬)을 이 판만 끔(저장 안 함) */if(fin(yaw))R.look.yaw=wrapAng(yaw);if(fin(pitch))R.look.pitch=clampPitch(pitch);return {...R.look};},bossHp:v=>{if(R.B&&fin(v))R.B.hp=clamp(v,0,1);return R.B&&R.B.hp;},heroHp:v=>{if(R.H&&fin(v))R.H.hp=clamp(v,0,1);return R.H&&R.H.hp;},
   bossAct:p=>{if(!R.B||!BOSS_PAT[p]||R.B.dead)return false;startPattern(p);return true;},hurtBoss:v=>{if(R.B&&fin(v))hurtBoss(v,0);return R.B&&R.B.hp;},freezeBoss:v=>{R.qaFreeze=!!v;return R.qaFreeze;},/* 검사 장면 찍기용: 게임 시간만 멈춤(그리기는 계속) */holdTime:v=>{R.qaHold=!!v;return R.qaHold;},hitShot:v=>{if(!R.B||!fin(v))return false;hurtBoss(v,0);R.qaHold=true;return true;},
   heroAt:(x,z)=>{if(R.H&&fin(x)&&fin(z)){R.H.x=x;R.H.z=z;}return R.H&&{x:R.H.x,z:R.H.z};},bossAt:(x,z)=>{if(R.B&&fin(x)&&fin(z)){R.B.x=x;R.B.z=z;}return R.B&&{x:R.B.x,z:R.B.z};},glLost:()=>{onLost();return !R.active;},
-  heroInvuln:v=>{if(R.H)R.H.iframe=v?1e9:0;return !!v;},feet:()=>feetProbe(),fxList:()=>R.fx.map(f=>({key:f.key,use:f.use,y:+f.mesh.position.y.toFixed(3),g:groundAt(f.x,f.z)}))})});
+  heroInvuln:v=>{if(R.H)R.H.iframe=v?1e9:0;return !!v;},feet:()=>feetProbe(),fxList:()=>R.fx.map(f=>({key:f.key,use:f.use,y:+f.mesh.position.y.toFixed(3),g:groundAt(f.x,f.z),id:f.id,t0:+(R.t-f.t0).toFixed(3),fr:f.fr==null?null:f.fr,vis:!!f.mesh.visible,op:+(+f.mesh.material.opacity||0).toFixed(3),role:f.role,color:f.color==null?null:f.color.toString(16).padStart(6,'0')}))})});
 })();
