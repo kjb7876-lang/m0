@@ -1143,6 +1143,8 @@ jobs:
         run: node r96/qa/r1503/r1503-cpu-check.cjs
       - name: R1509 tower full-3D heroes use the main-game 3D hero model (R1306 attack, hidden old held weapon, hanji tone, ink outline, Drive weapons) CPU check
         run: node r96/qa/r1509/r1509-cpu-check.cjs
+      - name: R1511 tower full-3D hero attack and skill effects as frame-animation sheets (per-hero table, sheet files and cells, frame math, alpha caps, wiring) CPU check
+        run: node r96/qa/r1511/r1511-cpu-check.cjs
       - name: R1505 tower full-3D held input release (blur, pause, pointer-lock loss, leave and re-enter clear guard, right-click guard and keyboard attack memory) CPU check
         run: node r96/qa/r1505/r1505-cpu-check.cjs
       - name: R1431 north portal from Survival preserves scoped room transition

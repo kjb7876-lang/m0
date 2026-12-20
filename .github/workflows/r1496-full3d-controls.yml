@@ -13,6 +13,8 @@ on:
       - 'r96/qa/r1503/**'
       - 'r96/client-source/tower-hero-model-r1509.js'
       - 'r96/qa/r1509/**'
+      - 'r96/client-source/tower-herofx-r1511.js'
+      - 'r96/qa/r1511/**'
   workflow_dispatch:
 permissions:
   contents: read
@@ -40,6 +42,7 @@ jobs:
           node r96/qa/r1487/r1487-cpu-check.cjs
           node r96/qa/r1501/r1501-cpu-check.cjs
           node r96/qa/r1503/r1503-cpu-check.cjs
+          node r96/qa/r1511/r1511-cpu-check.cjs
           node r96/qa/r1505/r1505-cpu-check.cjs
           node r96/qa/r1509/r1509-cpu-check.cjs
       - name: Build site
@@ -84,6 +87,12 @@ jobs:
         run: |
           set -o pipefail
           timeout 2400 node r96/qa/r1509/r1509-browser.mjs 2>&1 | tee r96/qa/r1487/evidence-r1496/r1509-result.txt
+      - name: R1511 tower full-3D hero attack and skill effects are frame-animation sheets (melee and ranged hero, frames advance, alpha caps, no single-image or procedural fallback)
+        env:
+          SW_URL: http://127.0.0.1:4399/m0/
+        run: |
+          set -o pipefail
+          OUT="$PWD/r96/qa/r1487/evidence-r1496/" timeout 2400 node r96/qa/r1511/r1511-browser.mjs 2>&1 | tee r96/qa/r1487/evidence-r1496/r1511-result.txt
       - name: Print screenshots into the log (artifacts are not reachable from the review session)
         if: always()
         run: |
