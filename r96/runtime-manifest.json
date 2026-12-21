@@ -22088,11 +22088,6 @@
       "sha256": "76ff2a581ab9732ed0a525d13c9aac532ab8eeee6f17cfb7a109aa226e97ff01"
     },
     {
-      "path": "assets/r1395/026-memory-gate-controller/cast_side6.webp",
-      "bytes": 193764,
-      "sha256": "56f206a689d8303a7663f65bb9d35a1f7731e8a93a4e5cf949cc130d81f415c5"
-    },
-    {
       "path": "assets/r1395/026-memory-gate-controller/walk_down4.webp",
       "bytes": 156604,
       "sha256": "432214469b554727ca41ffcfe3272b8900a340a674742508d98220a5c3afd85f"
@@ -78904,8 +78899,8 @@
     },
     {
       "path": "mob-2d-r1395-data.js",
-      "bytes": 197218,
-      "sha256": "10212d3056a70af633c8c740e650e8bab2df33c0d80093a2eb81abffc9283d25"
+      "bytes": 197100,
+      "sha256": "ac67222c3c31d3ba27775573a5530089ef7d998a005fd9d1a730fabc6dd006da"
     },
     {
       "path": "mob-2d-r1452-data.js",
@@ -80718,8 +80713,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 16143,
-  "totalBytes": 2298710879,
+  "fileCount": 16142,
+  "totalBytes": 2298516997,
   "webHTMLSha256": "c71cba968785f158e2db9c121e425cb38c9f15b81d33e96e0e26bd48a9bbc105",
   "largest": [
     {
