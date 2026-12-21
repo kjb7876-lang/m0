@@ -8,7 +8,7 @@
 //   2단계 조합이 없는 채로 3번 연속 뽑으면 다음 뽑기는 가진 조각의 짝(짝 보정) · 오라 계획을 매 장면마다 새로 만들지 않음 · 창에 조합표.
 //   값(뽑기 25·조합 15/40·분해 12/30/80·각성 60·각성 조건)은 그대로.
 (()=>{'use strict';
-const KEY='storyworld.r1482.relic',REV='R1486-relic-5';
+const KEY='storyworld.r1482.relic',REV='R1486-relic-7';
 if(window.__STORYWORLD_SURVIVAL_RELIC_R1482__)return;
 const G=(f,d)=>{try{const v=f();return v===undefined||v===null?d:v;}catch(_){return d;}};
 const SV=()=>window.__STORYWORLD_SURVIVAL_R600__,HD=()=>window.__STORYWORLD_HERO_DEFENSE_R720__,T1477=()=>window.__STORYWORLD_SURVIVAL_TOWER_PROGRESSION_R1477__,WG=()=>window.__STORYWORLD_SURVIVAL_WINGS_R1430__;
@@ -247,14 +247,115 @@ function tryWing(){if(wingReg)return true;const W=WG();if(!W||typeof W.registerW
 
 // ── 영웅 배치 창(I) 안 성유물 칸 ──
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const CSS='#r1482Box{margin:10px 0;padding:10px;border:1px solid rgba(201,184,140,.35);border-radius:8px;background:linear-gradient(180deg,rgba(24,22,30,.92),rgba(12,11,15,.95))}#r1482Box h3{margin:0 0 6px}#r1482Box .rl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}@media (max-width:720px){#r1482Box .rl{grid-template-columns:repeat(2,minmax(0,1fr))}}'+
- '#r1482Box .rc{--c:#c9b88c;padding:6px 7px;border-radius:6px;border:1px solid color-mix(in srgb,var(--c) 55%,#3a3229);background:#10141a;font-size:11.5px;color:#d8ccb8}#r1482Box .rc b{display:block;font-size:12.5px;color:var(--c)}#r1482Box .rc.t2{--c:#8fd4c8}#r1482Box .rc.t3{--c:#f0c48c;box-shadow:0 0 10px rgba(240,196,140,.25)}'+
- '#r1482Box button{min-height:30px;padding:4px 9px;font-size:12px;border-radius:6px;border:1px solid rgba(201,184,140,.45);background:#141a20;color:#efe6d6;cursor:pointer;margin:3px 4px 0 0}#r1482Box button:disabled{opacity:.45;cursor:default}#r1482Box .row{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:6px}#r1482Box .small{font-size:11.5px;color:#b9ad97}@media (pointer:coarse){#r1482Box button{min-height:44px;padding:6px 12px}}';
+// ── R1486-relic-7 아이콘 시스템: 34종 전체 다크판타지 스프라이트 아틀라스(Sheet 1: 4x4, Sheet 2: 4x4, Sheet 3: 1x2) + 시트별 SVG 폴백 ──
+const ICON_VER='R1486-relic-7';
+const ATLAS_SHEETS=Object.freeze({
+ 1:Object.freeze({url:'./assets/relic-icons/relic-sheet-1.png?v='+ICON_VER,cols:4,rows:4,size:'400% 400%'}),
+ 2:Object.freeze({url:'./assets/relic-icons/relic-sheet-2.png?v='+ICON_VER,cols:4,rows:4,size:'400% 400%'}),
+ 3:Object.freeze({url:'./assets/relic-icons/relic-sheet-3.png?v='+ICON_VER,cols:2,rows:1,size:'200% 100%'})
+});
+// 34종 전체 매핑: [시트번호, 행, 열] (0-indexed)
+const ATLAS_MAP=Object.freeze({
+ // Sheet 1 (16종, 4x4)
+ time1:Object.freeze([1,0,0]),shade4:Object.freeze([1,0,1]),edgeB:Object.freeze([1,0,2]),wardM:Object.freeze([1,0,3]),
+ edge3:Object.freeze([1,1,0]),time3:Object.freeze([1,1,1]),wardB:Object.freeze([1,1,2]),shadeM:Object.freeze([1,1,3]),
+ time4:Object.freeze([1,2,0]),edge2:Object.freeze([1,2,1]),shade3:Object.freeze([1,2,2]),wardC:Object.freeze([1,2,3]),
+ time2:Object.freeze([1,3,0]),shadeB:Object.freeze([1,3,1]),ward2:Object.freeze([1,3,2]),timeM:Object.freeze([1,3,3]),
+ // Sheet 2 (16종, 4x4)
+ edge1:Object.freeze([2,0,0]),shade1:Object.freeze([2,0,1]),shade2:Object.freeze([2,0,2]),ward1:Object.freeze([2,0,3]),
+ ward3:Object.freeze([2,1,0]),edge4:Object.freeze([2,1,1]),ward4:Object.freeze([2,1,2]),edgeA:Object.freeze([2,1,3]),
+ shadeA:Object.freeze([2,2,0]),wardA:Object.freeze([2,2,1]),timeA:Object.freeze([2,2,2]),timeB:Object.freeze([2,2,3]),
+ edgeC:Object.freeze([2,3,0]),shadeC:Object.freeze([2,3,1]),timeC:Object.freeze([2,3,2]),edgeM:Object.freeze([2,3,3]),
+ // Sheet 3 (2종, 1x2)
+ edgeN:Object.freeze([3,0,0]),wardN:Object.freeze([3,0,1])
+});
+const atlasOk={1:true,2:true,3:true};
+try{if(typeof Image==='function'){for(const k of [1,2,3]){const _im=new Image();_im.onload=()=>{atlasOk[k]=true;};_im.onerror=()=>{atlasOk[k]=false;};_im.src=ATLAS_SHEETS[k].url;}}}catch(_){atlasOk[1]=atlasOk[2]=atlasOk[3]=false;}
+const FAM_COL=Object.freeze({edge:'#f09a86',shade:'#98e0f0',ward:'#a8e0b8',time:'#f0d48a'});
+const TIER_COL=Object.freeze({1:'#8e97a4',2:'#9b72cf',3:'#d8a84a'});
+const FAM_NAME=Object.freeze({edge:'검기',shade:'잔영',ward:'방벽',time:'시공'});
+function glyphPath(id,fam){
+ if(fam==='edge'){
+  if(id==='edge1')return '<path d="M9 27L24 9l3 2-12 16z" fill="currentColor" opacity=".92"/><path d="M12 24l4 4" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".75"/>';
+  if(id==='edge2')return '<path d="M10 26L25 8c2 4 1 10-4 14l-7 6z" fill="currentColor"/><circle cx="22" cy="24" r="3" fill="#ff5a6e"/>';
+  if(id==='edge3')return '<path d="M8 26l10-15 6 1-2 6-11 9z" fill="currentColor"/><path d="M21 8l5 5-3 3-5-5z" fill="#fff" opacity=".8"/>';
+  if(id==='edge4')return '<path d="M16 7l4 10-4 12-4-12z" fill="currentColor"/><path d="M16 7v22" stroke="#fff" stroke-width="1.2" opacity=".7"/>';
+  if(id==='edgeA')return '<path d="M8 26L23 8c3 2 4 6 2 9l-13 11z" fill="currentColor"/><path d="M11 19l5 5" stroke="#ff5a6e" stroke-width="2.2" stroke-linecap="round"/>';
+  if(id==='edgeB')return '<path d="M7 26L21 7l6 3-13 17z" fill="currentColor"/><path d="M9 12l4 2M20 22l4 2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>';
+  if(id==='edgeC')return '<path d="M9 25L24 8l2 5-12 14z" fill="currentColor"/><path d="M11 11a8 8 0 0 1 11 11" fill="none" stroke="#bfe9ff" stroke-width="1.8" stroke-linecap="round"/>';
+  if(id==='edgeM')return '<path d="M7 26c6-12 11-18 19-19-2 8-7 13-14 19z" fill="currentColor"/><path d="M10 23l11-11" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><circle cx="24" cy="10" r="2.5" fill="#ff5a6e"/>';
+  if(id==='edgeN')return '<path d="M10 27L23 7l3 4-11 16z" fill="currentColor"/><path d="M22 6a9 9 0 1 0 3 13 7 7 0 0 1-3-13z" fill="#fff" opacity=".82"/>';
+ }
+ if(fam==='shade'){
+  if(id==='shade1')return '<path d="M24 8c-7 2-12 8-14 16l2 2c7-2 12-8 14-16z" fill="currentColor"/><path d="M10 26L24 8" stroke="#fff" stroke-width="1.4" opacity=".8"/>';
+  if(id==='shade2')return '<path d="M16 8c-5 4-7 10-5 17 3-2 7-2 10 0 2-7 0-13-5-17z" fill="currentColor" opacity=".88"/><circle cx="16" cy="16" r="2.2" fill="#0d1420"/>';
+  if(id==='shade3')return '<path d="M8 22c5-10 11-13 18-12-3 7-8 12-16 14z" fill="currentColor"/><path d="M10 16c4-3 9-4 13-3" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" opacity=".8"/>';
+  if(id==='shade4')return '<path d="M10 24c0-9 12-7 12-15M10 12c6 6 12 4 12 13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>';
+  if(id==='shadeA')return '<path d="M11 25L20 9c3 3 3 9-1 14z" fill="currentColor" opacity=".6"/><path d="M15 26L25 10c3 3 2 9-2 14z" fill="currentColor"/>';
+  if(id==='shadeB')return '<path d="M8 25L22 9l4 3-13 14z" fill="currentColor"/><path d="M7 18l9-9" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".75"/>';
+  if(id==='shadeC')return '<circle cx="12" cy="16" r="4.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="20" cy="16" r="4.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="16" cy="16" r="2" fill="#fff" opacity=".9"/>';
+  if(id==='shadeM')return '<path d="M8 24l8-15 3 2-8 15z" fill="currentColor" opacity=".5"/><path d="M13 25l8-16 3 2-8 16z" fill="currentColor" opacity=".75"/><path d="M18 26l7-14 2 2-7 13z" fill="currentColor"/>';
+ }
+ if(fam==='ward'){
+  if(id==='ward1')return '<path d="M16 7l9 4v7c0 6-4 9-9 11-5-2-9-5-9-11v-7z" fill="currentColor" opacity=".92"/><path d="M16 9v17" stroke="#0d141a" stroke-width="1.6" opacity=".6"/>';
+  if(id==='ward2')return '<path d="M16 7c5 7 8 10 8 14a8 8 0 0 1-16 0c0-4 3-7 8-14z" fill="currentColor"/><path d="M16 14v8M12 18h8" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>';
+  if(id==='ward3')return '<path d="M16 26c-8-5-9-11-6-15 2-2 5-2 6 1 1-3 4-3 6-1 3 4 2 10-6 15z" fill="currentColor"/>';
+  if(id==='ward4')return '<rect x="10" y="9" width="12" height="16" rx="3" fill="currentColor"/><path d="M16 6l2 3h-4z" fill="#fff" opacity=".8"/>';
+  if(id==='wardA')return '<path d="M16 7l9 4v7c0 6-4 9-9 11-5-2-9-5-9-11v-7z" fill="currentColor"/><path d="M16 12v8M12 16h8" stroke="#0b1512" stroke-width="2.2" stroke-linecap="round"/>';
+  if(id==='wardB')return '<path d="M16 6l10 4v8c0 6-4 9-10 11-6-2-10-5-10-11v-8z" fill="currentColor"/><path d="M16 10l6 2.4v5.2c0 3.6-2.4 5.8-6 7.2-3.6-1.4-6-3.6-6-7.2v-5.2z" fill="none" stroke="#fff" stroke-width="1.4" opacity=".8"/>';
+  if(id==='wardC')return '<circle cx="16" cy="17" r="8" fill="currentColor"/><circle cx="16" cy="17" r="4.5" fill="none" stroke="#fff" stroke-width="1.4" opacity=".8"/><path d="M13 8l3-2 3 2" fill="none" stroke="currentColor" stroke-width="2"/>';
+  if(id==='wardM')return '<path d="M8 25V12l4-3 4 3 4-3 4 3v13z" fill="currentColor"/><path d="M12 16h8v9h-8z" fill="#0d141a" opacity=".45"/><path d="M16 6v4" stroke="#fff" stroke-width="2" stroke-linecap="round"/>';
+  if(id==='wardN')return '<path d="M16 7l9 4v7c0 6-4 9-9 11-5-2-9-5-9-11v-7z" fill="currentColor"/><circle cx="16" cy="17" r="4.5" fill="none" stroke="#fff" stroke-width="1.7"/><path d="M16 14v3.2l2.2 1.3" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/>';
+ }
+ if(id==='time1')return '<circle cx="16" cy="17" r="8" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M16 12v5l3.5 2.5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>';
+ if(id==='time2')return '<path d="M11 8h10l-3 9 3 9H11l3-9z" fill="currentColor" opacity=".88"/><path d="M9 8h14M9 26h14" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>';
+ if(id==='time3')return '<path d="M16 6l6 10-6 10-6-10z" fill="currentColor"/><path d="M16 6v20" stroke="#fff" stroke-width="1.2" opacity=".7"/>';
+ if(id==='time4')return '<path d="M10 24h12l-2-5H12z" fill="currentColor"/><circle cx="16" cy="14" r="2.2" fill="currentColor"/><circle cx="13" cy="10" r="1.4" fill="#fff" opacity=".8"/><circle cx="19" cy="11" r="1.2" fill="#fff" opacity=".7"/>';
+ if(id==='timeA')return '<circle cx="16" cy="17" r="7" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M16 7v4M16 23v4M6 17h4M22 17h4M16 14v3l2 2" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/>';
+ if(id==='timeB')return '<circle cx="16" cy="17" r="8" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="6 3"/><path d="M16 11l4 6-4 6-4-6z" fill="currentColor"/>';
+ if(id==='timeC')return '<path d="M11 8h10l-3 9 3 9H11l3-9z" fill="currentColor"/><path d="M16 10v14" stroke="#fff" stroke-width="1.5" opacity=".75"/>';
+ if(id==='timeM')return '<rect x="11" y="10" width="10" height="16" rx="2" fill="currentColor"/><circle cx="16" cy="17" r="4" fill="#0d141a" opacity=".75"/><path d="M16 14.5V17l1.8 1.2M12 10l4-4 4 4" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>';
+ return '<path d="M16 7l7 9-7 9-7-9z" fill="currentColor"/>';
+}
+function svgIcon(id,size){
+ const x=BY[id];if(!x)return '';const sz=Math.max(16,Math.min(64,+size||38)),tc=TIER_COL[x.tier]||'#8e97a4',fc=FAM_COL[x.fam]||tc;
+ const glow=x.tier===3?'<rect x="2.5" y="2.5" width="27" height="27" rx="5.5" fill="none" stroke="'+tc+'" stroke-width="1.2" opacity=".72"/>':x.tier===2?'<rect x="2.8" y="2.8" width="26.4" height="26.4" rx="5.2" fill="none" stroke="'+tc+'" stroke-width=".9" opacity=".55"/>':'';
+ return '<svg class="ri svg t'+x.tier+'" width="'+sz+'" height="'+sz+'" viewBox="0 0 32 32" aria-hidden="true" style="color:'+fc+';flex:0 0 auto;display:inline-block;vertical-align:middle">'+
+  '<rect x="1" y="1" width="30" height="30" rx="6" fill="#181b21" stroke="'+tc+'" stroke-width="'+(x.tier===3?1.9:1.4)+'"/>'+glow+glyphPath(id,x.fam)+'</svg>';
+}
+function relicIcon(id,size){
+ const x=BY[id];if(!x)return '';const sz=Math.max(16,Math.min(64,+size||38)),pos=ATLAS_MAP[id];
+ if(pos&&atlasOk[pos[0]]){
+  const sh=ATLAS_SHEETS[pos[0]],bx=sh.cols>1?(pos[2]/(sh.cols-1))*100:0,by=sh.rows>1?(pos[1]/(sh.rows-1))*100:0;
+  return '<span class="ri atlas s'+pos[0]+' t'+x.tier+'" role="img" aria-label="'+esc(x.name)+'" style="width:'+sz+'px;height:'+sz+'px;background-image:url(\''+sh.url+'\');background-size:'+sh.size+';background-position:'+bx.toFixed(2)+'% '+by.toFixed(2)+'%"></span>';
+ }
+ return svgIcon(id,sz);
+}
+
+const CSS='#r1482Box{margin:10px 0;padding:10px;border:1px solid rgba(201,184,140,.35);border-radius:8px;background:linear-gradient(180deg,rgba(24,22,30,.92),rgba(12,11,15,.95))}'+
+ '#r1482Box .ri.atlas{display:inline-block;flex:0 0 auto;vertical-align:middle;border-radius:6px;background-repeat:no-repeat;background-color:#181b21;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}'+
+ '#r1482Box .ri.atlas.t2{box-shadow:0 0 6px rgba(155,114,207,.35)}#r1482Box .ri.atlas.t3{box-shadow:0 0 9px rgba(216,168,74,.45)}'+
+ '#r1482Box .rh{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 10px;margin:0 0 6px}#r1482Box h3{margin:0;font-size:13px;color:#c9b88c}#r1482Box .rmeta{font-size:11.5px;color:#b9ad97}'+
+ '#r1482Box .rl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}@media (max-width:720px){#r1482Box .rl{grid-template-columns:repeat(2,minmax(0,1fr))}}'+
+ '#r1482Box .rc{--c:#c9b88c;display:grid;grid-template-columns:40px minmax(0,1fr);gap:7px;align-items:center;padding:6px 7px;border-radius:7px;border:1px solid color-mix(in srgb,var(--c) 55%,#3a3229);background:#10141a;font-size:11px;color:#d8ccb8}'+
+ '#r1482Box .rc.empty{display:flex;align-items:center;justify-content:center;min-height:52px;border-style:dashed;border-color:rgba(201,184,140,.22);color:#7f7565;background:rgba(16,20,26,.55)}'+
+ '#r1482Box .rc.comb{border-color:#9fe8c8;box-shadow:0 0 8px rgba(143,212,200,.22)}'+
+ '#r1482Box .rc b{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--c);line-height:1.25}#r1482Box .rc .rs{font-size:11px;color:#c9bea8;line-height:1.3;margin-top:1px}#r1482Box .rc.t2{--c:#c9a6f5}#r1482Box .rc.t3{--c:#f0c48c;box-shadow:0 0 10px rgba(240,196,140,.28)}'+
+ '#r1482Box .rb{display:inline-block;padding:0 5px;border-radius:9px;font-size:10px;line-height:1.4;font-weight:700;border:1px solid currentColor;opacity:.9}#r1482Box .rb.ok{color:#9fe8c8}'+
+ '#r1482Box button{min-height:28px;padding:3px 8px;font-size:11.5px;border-radius:6px;border:1px solid rgba(201,184,140,.45);background:#141a20;color:#efe6d6;cursor:pointer;margin:3px 4px 0 0}#r1482Box button:disabled{opacity:.45;cursor:default}'+
+ '#r1482Box .rc button{min-height:24px;padding:2px 6px;font-size:10.5px;margin:3px 0 0}'+
+ '#r1482Box .rrec{display:inline-flex;align-items:center;gap:4px;padding:3px 7px;border-color:rgba(143,212,200,.6)}'+
+ '#r1482Box .row{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:6px}#r1482Box .small{font-size:11.5px;color:#b9ad97}'+
+ '#r1482Box .rbook{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 8px;margin:6px 0 0;padding:0;list-style:none}@media (max-width:720px){#r1482Box .rbook{grid-template-columns:1fr}}'+
+ '#r1482Box .rbook li{display:flex;align-items:center;flex-wrap:wrap;gap:3px;padding:3px 5px;border-radius:5px;background:rgba(16,20,26,.7);border:1px solid rgba(201,184,140,.14)}#r1482Box .rbook li.ready{border-color:rgba(143,212,200,.65);background:rgba(20,42,40,.55)}'+
+ '@media (pointer:coarse){#r1482Box button,#r1482Box .rc button{min-height:44px;padding:6px 10px}}';
 function css(){try{if(!document.getElementById('r1482Style')){const s=document.createElement('style');s.id='r1482Style';s.textContent=CSS;document.head.appendChild(s);}}catch(e){fail(e);}}
 const TIER=['','1단계','2단계','신화'];
 function panelHtml(cry){try{const S=cur(),r=live();if(!r||!base(S))return '';css();const c=Number.isFinite(+cry)?+cry:crystals(),s=statsNow()||{};
- const cards=r.ids.map((id,i)=>{const x=BY[id];return '<div class="rc t'+x.tier+'"><b>'+esc(x.name)+'</b>'+TIER[x.tier]+' · '+esc(describe(x.s))+'<div><button type="button" data-r1482sell="'+i+'">분해 +'+REFUND[x.tier]+'</button></div></div>';}).join('');
- const rec=recipesFor(r.ids).map(f=>'<button type="button" data-r1482combine="'+f.k+'"'+(c<f.cost?' disabled':'')+'>조합: '+esc(BY[RECIPES[f.k][0]].name)+' + '+esc(BY[RECIPES[f.k][1]].name)+' → '+esc(BY[f.out].name)+' ('+f.cost+')</button>').join('');
+ const availRec=recipesFor(r.ids),combIds=new Set();for(const f of availRec){combIds.add(RECIPES[f.k][0]);combIds.add(RECIPES[f.k][1]);}
+ const cards=r.ids.map((id,i)=>{const x=BY[id],canC=combIds.has(id);return '<div class="rc t'+x.tier+(canC?' comb':'')+'" data-r1482id="'+esc(id)+'">'+relicIcon(id,40)+'<div><b>'+esc(x.name)+(canC?' <span class="rb ok">조합</span>':'')+'</b><div class="rs">'+TIER[x.tier]+' · '+FAM_NAME[x.fam]+' · '+esc(describe(x.s))+'</div><button type="button" data-r1482sell="'+i+'">분해 +'+REFUND[x.tier]+'</button></div></div>';});
+ while(cards.length<SLOTS)cards.push('<div class="rc empty">빈 슬롯 '+(cards.length+1)+'</div>');
+ const rec=availRec.map(f=>'<button type="button" class="rrec" data-r1482combine="'+f.k+'"'+(c<f.cost?' disabled':'')+'>'+relicIcon(RECIPES[f.k][0],20)+'+'+relicIcon(RECIPES[f.k][1],20)+'→'+relicIcon(f.out,20)+' <span>'+esc(BY[f.out].name)+' ('+f.cost+')</span></button>').join('');
  const kills=bossKills(),ok=wakeOk(r.ids,S.lv,kills);
  const wakeHtml=r.awake?'<span class="small">히든 각성 완료 · 공격력 +20% · 공격 속도 +10% · 받는 피해 -8% · 배치 영웅 발밑에도 각성 빛</span>':
   '<button type="button" data-r1482wake'+(ok&&c>=COST.wake?'':' disabled')+'>히든 각성 ('+COST.wake+')</button><span class="small">조건: 2단계 이상 성유물 + 생존 Lv.'+WAKE.lv+' 또는 보스 처치 '+WAKE.kills+'회 (지금 Lv.'+(+S.lv||1)+' · 보스 '+kills+'회'+(topTier(r.ids)>=2?'':' · 2단계 성유물 없음')+')</span>';
@@ -262,13 +363,14 @@ function panelHtml(cry){try{const S=cur(),r=live();if(!r||!base(S))return '';css
   hiddenUp(r)?'<span class="small">히든 보스가 본진에 있습니다</span>':r.awake?'<button type="button" data-r1482hidden'+(hiddenReady()?'':' disabled')+'>히든 보스 부르기</button><span class="small">처치하면 정화 결정 +'+REWARD.hidden+' · 남쪽 최종 결전의 문이 열립니다</span>':'<span class="small">히든 각성 뒤 히든 보스를 부를 수 있습니다</span>';
  const tot=Object.keys(s).length?describe(s):'없음';
  const pityTxt=hasT2(r.ids)?'':' · 짝 보정 '+Math.min(PITY,r.miss|0)+'/'+PITY+(((r.miss|0)>=PITY&&partners(r.ids).length)?' (다음 뽑기는 가진 조각의 짝)':'');
- return '<div id="r1482Box"><h3>성유물 '+r.ids.length+' / '+SLOTS+'</h3><p class="small">뽑기 '+COST.draw+' · 2단계 조합 +'+COST.t2+' · 신화 조합 +'+COST.t3+' · 분해 반환 '+REFUND[1]+'/'+REFUND[2]+'/'+REFUND[3]+' · 합계: '+esc(tot)+'</p>'+
-  '<div class="rl">'+(cards||'<div class="rc">아직 성유물이 없습니다</div>')+'</div>'+(pityTxt?'<p class="small">'+esc(pityTxt.slice(3))+'</p>':'')+bookHtml(r.ids)+'<div class="row"><button type="button" data-r1482draw'+(r.ids.length>=SLOTS||c<COST.draw?' disabled':'')+'>성유물 뽑기 ('+COST.draw+')</button>'+rec+'</div>'+
-  '<div class="row">'+wakeHtml+'</div><div class="row">'+hid+'</div></div>';}catch(e){fail(e);return '';}}
-// 조합표(뿔레전쟁식): 무엇을 모으면 무엇이 되는지 늘 보이게, 가진 조각은 밝게.
-function bookHtml(ids){try{const own=new Set(ids||[]);const row=([a,b,c])=>{const m=x=>own.has(x)?'<b style="display:inline;color:#f0e0b0">'+esc(BY[x].name)+'</b>':esc(BY[x].name);
-  return '<li>'+m(a)+' + '+m(b)+' → '+esc(BY[c].name)+' <span class="small">('+esc(describe(BY[c].s))+')</span></li>';};
- return '<details class="small" style="margin-top:6px"><summary>조합표 (2단계 '+RECIPES.filter(x=>BY[x[2]].tier===2).length+' · 신화 '+RECIPES.filter(x=>BY[x[2]].tier===3).length+')</summary><ul style="margin:4px 0 0 16px;padding:0">'+RECIPES.map(row).join('')+'</ul></details>';}catch(e){fail(e);return '';}}
+ return '<div id="r1482Box"><div class="rh"><h3>성유물 '+r.ids.length+' / '+SLOTS+'</h3><span class="rmeta">합계: '+esc(tot)+'</span></div><p class="small" style="margin:0 0 6px">뽑기 '+COST.draw+' · 2단계 +'+COST.t2+' · 신화 +'+COST.t3+' · 분해 '+REFUND[1]+'/'+REFUND[2]+'/'+REFUND[3]+esc(pityTxt)+'</p>'+
+  '<div class="rl">'+cards.join('')+'</div>'+
+  '<div class="row"><button type="button" data-r1482draw'+(r.ids.length>=SLOTS||c<COST.draw?' disabled':'')+'>성유물 뽑기 ('+COST.draw+')</button>'+rec+'</div>'+
+  bookHtml(r.ids)+'<div class="row">'+wakeHtml+'</div><div class="row">'+hid+'</div></div>';}catch(e){fail(e);return '';}}
+// 조합표(뿔레전쟁식): 아이콘 + 이름, 가진 조각은 밝게, 둘 다 모으면 강조.
+function bookHtml(ids){try{const own=new Set(ids||[]);const row=([a,b,c])=>{const ready=own.has(a)&&own.has(b),m=x=>relicIcon(x,18)+(own.has(x)?'<b style="display:inline;color:#f0e0b0">'+esc(BY[x].name)+'</b>':esc(BY[x].name));
+  return '<li'+(ready?' class="ready"':'')+'>'+m(a)+' + '+m(b)+' → '+relicIcon(c,18)+esc(BY[c].name)+(ready?' <span class="rb ok">가능</span>':'')+' <span class="small">('+esc(describe(BY[c].s))+')</span></li>';};
+ return '<details class="small" style="margin-top:6px"><summary>조합표 (2단계 '+RECIPES.filter(x=>BY[x[2]].tier===2).length+' · 신화 '+RECIPES.filter(x=>BY[x[2]].tier===3).length+')</summary><ul class="rbook">'+RECIPES.map(row).join('')+'</ul></details>';}catch(e){fail(e);return '';}}
 const WHY={cost:'정화 결정이 모자랍니다.',full:'성유물 칸이 가득 찼습니다. 분해하거나 조합하세요.',cond:'아직 조건이 맞지 않습니다.',recipe:'조합할 두 성유물이 없습니다.',off:'지금은 할 수 없습니다.',spawn:'지금은 부를 수 없습니다.',none:'이 장에는 부를 보스가 없습니다.',done:'이미 각성했습니다.'};
 function bind(rerender){try{const q=s=>document.querySelectorAll(s),re=m=>{try{rerender(m);}catch(e){fail(e);}};
  for(const b of q('[data-r1482draw]'))b.onclick=()=>{const r=draw();re(r.ok?BY[r.id].name+' 획득'+(r.pity?' (짝 보정)':''):WHY[r.why]);};
@@ -280,6 +382,6 @@ function bind(rerender){try{const q=s=>document.querySelectorAll(s),re=m=>{try{r
 window.__STORYWORLD_SURVIVAL_RELIC_R1482__=Object.freeze({revision:REV,enabled,panelHtml,bind,draw,combine,sell,wake,summonHidden,hiddenReady,finalReady,finalEnter,
  state:()=>{const r=live();return r?{ids:[...r.ids],awake:r.awake,hiddenUp:hiddenUp(r),hiddenBeaten:r.hiddenBeaten,finalWon:r.finalWon,stats:{...(statsNow()||{})},final:F?{obAlive:F.obAlive,burst:G(()=>time,0)<F.burstUntil,zone:!!F.zone}:null}:null;},
  inspect:()=>({revision:REV,stats:{...stats},lastError,wing:wingReg,final:!!F,newWebGL:false}),
- pure:Object.freeze({COST,REFUND,SLOTS,REWARD,WAKE,CAP,WAKE_BONUS,FINAL,HIDDEN_HP,PITY,LS_RATE,RELICS,BY,RECIPES,T1,sumStats,recipeFor,recipesFor,topTier,wakeOk,auraPlan,drawRoll,hasT2,partners,bookHtml,zoneSpots,inZone,bossMul,describe})});
+ pure:Object.freeze({COST,REFUND,SLOTS,REWARD,WAKE,CAP,WAKE_BONUS,FINAL,HIDDEN_HP,PITY,LS_RATE,RELICS,BY,RECIPES,T1,ICON_VER,ATLAS_SHEETS,ATLAS_MAP,FAM_COL,TIER_COL,FAM_NAME,relicIcon,svgIcon,sumStats,recipeFor,recipesFor,topTier,wakeOk,auraPlan,drawRoll,hasT2,partners,bookHtml,zoneSpots,inZone,bossMul,describe})});
 try{install();}catch(e){fail(e);}
 })();

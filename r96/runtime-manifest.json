@@ -71208,6 +71208,21 @@
       "sha256": "151d0d3675e1a1eb8002048b602a6e1fbefc85c5fdc34cd0438cf912b35f9354"
     },
     {
+      "path": "assets/relic-icons/relic-sheet-1.png",
+      "bytes": 405686,
+      "sha256": "aead79d996a29e37bf5dac6f708f10ff85623c2a8d80e5a50f05c4acb29ce5cf"
+    },
+    {
+      "path": "assets/relic-icons/relic-sheet-2.png",
+      "bytes": 416119,
+      "sha256": "7560d92aeb7c0ebb97c385383e635e79e59bd358966077f59f6f0bc5bf9485a6"
+    },
+    {
+      "path": "assets/relic-icons/relic-sheet-3.png",
+      "bytes": 56896,
+      "sha256": "4a54329859af8309a82ad567a79dcb81e3ab8c9f3181f2d9ca538fe4863e9cc0"
+    },
+    {
       "path": "assets/scenery-r59/brain.webp",
       "bytes": 356306,
       "sha256": "14f3ea603f0d2500fc3c8bcbf0b545ad8b38297737cb3161941d63fb626ea054"
@@ -78324,8 +78339,8 @@
     },
     {
       "path": "hero-defense-r720.js",
-      "bytes": 79493,
-      "sha256": "c20242dae4a0aab80c71d1fd5cef22d4b4f88231b78763900ccd24534f46e797"
+      "bytes": 79737,
+      "sha256": "bb05688de22a40bff9148a08c6300b543ed2a3e0afadc4be0509f0bbc1276ef3"
     },
     {
       "path": "hero-dots-fx-r1041.js",
@@ -80294,8 +80309,8 @@
     },
     {
       "path": "survival-relic-r1482.js",
-      "bytes": 39094,
-      "sha256": "769f36d47b8f0e24bb6aecb7aa09178bf0eeee938674493473d2f5ddb6f72808"
+      "bytes": 51862,
+      "sha256": "cef56b70eba4a21956ebf824c1cc739fd597d2c81bf84f8cca4c015dd2604d90"
     },
     {
       "path": "survival-samong-r1006.js",
@@ -80708,8 +80723,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 16141,
-  "totalBytes": 2298266248,
+  "fileCount": 16144,
+  "totalBytes": 2299157961,
   "webHTMLSha256": "c71cba968785f158e2db9c121e425cb38c9f15b81d33e96e0e26bd48a9bbc105",
   "largest": [
     {
