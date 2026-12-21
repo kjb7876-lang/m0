@@ -113,10 +113,15 @@ function ensureLayer(){if(typeof effects==='undefined'||!Array.isArray(effects))
 const radiusOf=e=>Math.max(.14,finite(e?.combatProfile?.bodyBlock?.r,finite(e?.radius,.3)));
 const massOf=e=>e.boss?7:e.midboss?3.5:e.persona?5:clamp((radiusOf(e)/.3)**2,.6,2.4);
 const vel=new WeakMap();
+// R1527: 몹 그림은 몸 반지름보다 훨씬 넓어, 몸만 안 겹치게 하면 다가오는 무리가 같은 그림 한 덩어리로 보인다.
+// 영웅에게서 PACK_FAR 칸 넘게 떨어져 걷는 일반 몹끼리는 PACK_GAP 칸까지 천천히 벌린다. 근접전·공격 중·보스는 예전 그대로.
+const PACK_GAP=1.05,PACK_FAR=3.2;
+const packFoe=e=>!e.attack&&!e.boss&&!e.midboss&&Math.hypot(e.x-player.x,e.y-player.y)>PACK_FAR;
+function loosen(a,b,ux,uy,d,ra){const k=Math.min(.012,(PACK_GAP-d)*.12);if(k<.0004)return;moveActor(a,-ux*k,-uy*k,ra);moveActor(b,ux*k,uy*k,radiusOf(b));stats.loosened=(stats.loosened||0)+1;}
 function separate(dt){const list=[];for(const e of room.enemies){if(liveFoe(e)&&Math.abs(e.x-player.x)<16&&Math.abs(e.y-player.y)<16)list.push(e);if(list.length>=60)break;}
- const n=list.length;for(let i=0;i<n;i++){const a=list[i],ra=radiusOf(a);
+ const n=list.length;for(let i=0;i<n;i++){const a=list[i],ra=radiusOf(a),far=packFoe(a);
   {const dx=a.x-player.x,dy=a.y-player.y,d=Math.hypot(dx,dy),m=ra+.24;if(d>1e-4&&d<m&&!a.attack){const push=Math.min(.06,(m-d)*.5);moveActor(a,dx/d*push,dy/d*push,ra);stats.separations++;}}
-  for(let j=i+1;j<n;j++){const b=list[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),m=(ra+radiusOf(b))*.92;if(d>=m)continue;
+  for(let j=i+1;j<n;j++){const b=list[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),m=(ra+radiusOf(b))*.92;if(d>=m){if(far&&d<PACK_GAP&&packFoe(b))loosen(a,b,dx/d,dy/d,d,ra);continue;}
    const ux=d>1e-4?dx/d:Math.cos(i+j),uy=d>1e-4?dy/d:Math.sin(i+j),over=Math.min(.05,(m-d)*.5),ma=massOf(a),mb=massOf(b),wa=mb/(ma+mb),wb=ma/(ma+mb);
    if(!a.attack)moveActor(a,-ux*over*wa*2,-uy*over*wa*2,ra);if(!b.attack)moveActor(b,ux*over*wb*2,uy*over*wb*2,radiusOf(b));stats.separations++;}}}
 function knock(e,src){if(!liveFoe(e)||e.persona)return;const fromX=finite(src?.x,player.x),fromY=finite(src?.y,player.y);let dx=e.x-fromX,dy=e.y-fromY;const d=Math.hypot(dx,dy);if(d<1e-3){dx=e.x-player.x;dy=e.y-player.y;}
@@ -175,11 +180,13 @@ function wallSpot(owner,bh,dpr){const id=String(owner.id||'');{const p0=propById
 function groundScope(rec,owner,start){const cmds=rec.commands;if(!cmds||cmds.length<=start)return;let body=null,bh=0;
  for(let i=start;i<cmds.length;i++){const c=cmds[i];if(c.kind!=='image'||c.owner?.id!==owner.id||!c.points)continue;const h=Math.abs(c.points[3][1]-c.points[0][1]);if(h>bh){bh=h;body=c;}}
  if(!body||bh<6||Math.abs(body.points[1][1]-body.points[0][1])>1||FIXED_ID.test(String(owner.id||'')))return;
- const p=propById(owner.id),dpr=rec.dpr||1;let shift=0,mx=0,my=0,sink=null;
- if(prefs.ground){const sp=wallSpot(owner,bh,dpr);if(sp){const a=project(owner.x,owner.y),b=project(sp.x,sp.y),pa=rec.point(a.x,a.y),pb=rec.point(b.x,b.y);mx=pb[0]-pa[0];my=pb[1]-pa[1];}}
+ const p=propById(owner.id),dpr=rec.dpr||1;let shift=0,mx=0,my=0,sink=null,at=null;
+ if(prefs.ground){const sp=wallSpot(owner,bh,dpr);if(sp){const a=project(owner.x,owner.y),b=project(sp.x,sp.y),pa=rec.point(a.x,a.y),pb=rec.point(b.x,b.y);mx=pb[0]-pa[0];my=pb[1]-pa[1];at=sp;}}
  const fp=prefs.ground?footprintOf(body.image,body.sourceRect,p?.r99Tree?'r99tree:'+p.r99Tree.kind:null):null;let foot=null;// R114: 흔들리는 나무 12장은 같은 밑동을 쓴다
  if(fp){const q=project(owner.x,owner.y),lift=p?clamp(finite(p.visualLiftPx),0,bh/dpr*.7):0,gy=rec.point(q.x,q.y-lift)[1],P=body.points,vis=P[0][1]+(P[3][1]-P[0][1])*fp.f,d=gy-vis;
   if(d>.5&&d<bh*.4){shift=d;stats.grounded++;stats.groundPx+=d/dpr;}
+  // R1526: 발밑이 기준보다 조금(키의 20% 안) 아래 그려진 그림은 그만큼 바닥에 가려 잘린다 → 그림은 두고 깊이 기준만 카메라 쪽(+x+y)으로 발밑까지 당긴다.
+  if(d<-.5&&d>-bh*.2&&!lift&&!at){const f=project(owner.x+1,owner.y+1),per=rec.point(f.x,f.y)[1]-gy;if(per>1)at={x:owner.x-d/per,y:owner.y-d/per};}
   foot={x:P[0][0]+(P[1][0]-P[0][0])*fp.cx+mx,y:vis+shift+my,w:Math.abs(P[1][0]-P[0][0])*fp.w};
   // R115: 밑동을 땅에 조금 묻는다 — 그림을 아래로 내리고 땅선 아래는 잘라 낸다(조형물·나무).
   let k115=0;try{k115=finite(window.__STORYWORLD_PLAY_R115__?.sinkOf?.(owner,p),0);}catch(_){}
@@ -187,6 +194,8 @@ function groundScope(rec,owner,start){const cmds=rec.commands;if(!cmds||cmds.len
   if(k115>0){const s=(vis-P[0][1])*k115,H=P[3][1]-P[0][1];if(s>.5&&H>4){const keep=(vis-P[0][1]-s)/H;if(keep>.3&&keep<1)sink={s,keep,ground:vis+shift};stats.sunk=(stats.sunk||0)+1;}}}
  const w=wob.get(owner.id);let dx=0;if(w){const age=now()-w.t;if(age>.9)wob.delete(owner.id);else dx=Math.sin(age*34+w.seed)*w.amp*3.2*dpr*Math.exp(-age*4.5);}
  for(let i=start;i<cmds.length;i++){const c=cmds[i];if(c.owner?.id!==owner.id)continue;
+  // R1526: 3D 깊이는 주인 자리(owner.x·y)로 잡는다. 그림만 옮기면 깊이가 벽 속에 남아 받침이 바닥에, 몸통이 바위에 가려 잘린다 → 기준도 같이 옮긴다(원래 조형물 자료는 그대로).
+  if(at)c.owner={...c.owner,x:at.x,y:at.y};
   if(c.kind==='image'&&c.points){const isBody=c.image===body.image;if(!isBody&&!mx&&!my)continue;for(let k=0;k<c.points.length;k++){const top=k<2,wx=isBody?(top?dx:dx*.15):0;c.points[k]=[c.points[k][0]+wx+mx,(isBody&&sink&&c===body&&!top?sink.ground:c.points[k][1]+(isBody?shift+(sink&&c===body?sink.s:0):0))+my];}
    if(sink&&c===body&&Array.isArray(c.sourceRect)){const r=c.sourceRect;c.sourceRect=[r[0],r[1],r[2],r[3]*sink.keep];}}
   else if(c.kind==='fill'&&Array.isArray(c.paths)&&foot)shadowTo(c,foot);}}

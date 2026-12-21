@@ -1091,6 +1091,12 @@ jobs:
         run: node r96/qa/r1523/r1523-cpu-check.cjs
       - name: Check R1524 hwando ink clones replay recorded commands
         run: node r96/qa/r1524/r1524-cpu-check.cjs
+      - name: Check R1525 terrain never reads a blank tile half
+        run: python3 r96/qa/r1525/r1525-tiles-check.py
+      - name: Check R1526 props moved off walls keep depth at the drawn spot
+        run: node r96/qa/r1526/r1526-cpu-check.cjs
+      - name: Check R1527 approaching packs keep a readable gap
+        run: node r96/qa/r1527/r1527-cpu-check.cjs
       - name: R1452 mob name-mismatched new 2D art CPU check
         run: node r96/qa/r1452/r1452-cpu-check.cjs
       - name: R1452 batch-1 Dots dedicated 2D art by mob name (black pillar spellcaster, glass wraith, clockwork scavenger, samong bomb-memory hound) CPU check

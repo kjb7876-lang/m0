@@ -24,6 +24,8 @@ function css(){if(typeof document==='undefined'||document.getElementById('r899Cs
  +'html body #r177Doc{left:max(14px,env(safe-area-inset-left,0px))!important;right:auto!important;top:var(--r899-top,96px)!important;max-height:min(52vh,calc(100vh - var(--r899-top,96px) - 130px))}'
  +'html body #r177Doc.r182pages{max-height:calc(100vh - var(--r899-top,96px) - 130px)}'
  +'html body #r177Doc.r182pages .pg{max-height:calc(100vh - var(--r899-top,96px) - 196px)}'
+ /* R1528: 제목이 두세 줄이면 글 칸 높이 어림(196px)이 모자라 닫기·넘기기 단추가 창 밖으로 잘렸다 → 세로 배치로 남는 높이만 글 칸이 쓴다 */
+ +'html body #r177Doc.r182pages:not([hidden]){display:flex;flex-direction:column}html body #r177Doc.r182pages>.h,html body #r177Doc.r182pages>.foot{flex:none}html body #r177Doc.r182pages .pg{flex:0 1 auto;min-height:0}'
  +'html body #modal.r255{justify-content:flex-start;align-items:flex-start;background:radial-gradient(110% 90% at 18% 22%,rgba(0,0,0,.05),rgba(0,0,0,.55))}'
  +'html body #panel.r255-doc{margin:var(--r899-top,96px) 0 0 max(14px,env(safe-area-inset-left,0px));max-height:calc(100vh - var(--r899-top,96px) - 24px)}'
  +'html body #panel.r255-doc .storyText{max-height:calc(100vh - var(--r899-top,96px) - 150px)}'
