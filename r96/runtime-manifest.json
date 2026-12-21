@@ -22178,6 +22178,11 @@
       "sha256": "e357b5ea564d4131fd043311d4f2f0f6bc995dec36611310558231153ffa3ff1"
     },
     {
+      "path": "assets/r1395/029-fallen-angel-knight/cast_side6.webp",
+      "bytes": 250634,
+      "sha256": "61b246320941d79617455291b0f92ed308bc7ae57775e3cc5435e7de00542fb6"
+    },
+    {
       "path": "assets/r1395/029-fallen-angel-knight/walk_down4.webp",
       "bytes": 169168,
       "sha256": "6e3977b4c1ade7d103c6d05d8193b5a2222209e68586abb75125ddc84e4abc8d"
@@ -78894,8 +78899,8 @@
     },
     {
       "path": "mob-2d-r1395-data.js",
-      "bytes": 196985,
-      "sha256": "b06b86674ab56d4cf0967d7d8ef070d2c2e58b5eef1ebb5d83583292d4c95d65"
+      "bytes": 197100,
+      "sha256": "ac67222c3c31d3ba27775573a5530089ef7d998a005fd9d1a730fabc6dd006da"
     },
     {
       "path": "mob-2d-r1452-data.js",
@@ -80708,8 +80713,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 16141,
-  "totalBytes": 2298266248,
+  "fileCount": 16142,
+  "totalBytes": 2298516997,
   "webHTMLSha256": "c71cba968785f158e2db9c121e425cb38c9f15b81d33e96e0e26bd48a9bbc105",
   "largest": [
     {
