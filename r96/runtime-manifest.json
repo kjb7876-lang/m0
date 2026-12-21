@@ -27629,8 +27629,8 @@
     },
     {
       "path": "assets/r1395/455-root-gatekeeper/death_side6.webp",
-      "bytes": 186972,
-      "sha256": "878d786e564d5c531914dcfe6e2d5d603ab59a9115b74e0bdf905b5f6fe606a2"
+      "bytes": 186602,
+      "sha256": "21e1848d42b9e9ee98df398e15439c2718196199b702f9701d95ce4c44bd1ee6"
     },
     {
       "path": "assets/r1395/455-root-gatekeeper/hit_side3.webp",
@@ -27719,8 +27719,8 @@
     },
     {
       "path": "assets/r1395/458-crimson-path-pursuer/death_side6.webp",
-      "bytes": 219230,
-      "sha256": "f1308d37836b1323b623a644c23ed7f4db53abac2a30b179cf0da6ba47027fb1"
+      "bytes": 218710,
+      "sha256": "9bf5e6f4b2f4e32d108a7fbfa0816d0b173e0784ea11183d859e2c781fa9838c"
     },
     {
       "path": "assets/r1395/458-crimson-path-pursuer/hit_side3.webp",
@@ -80724,7 +80724,7 @@
     }
   ],
   "fileCount": 16144,
-  "totalBytes": 2298851769,
+  "totalBytes": 2298850879,
   "webHTMLSha256": "c71cba968785f158e2db9c121e425cb38c9f15b81d33e96e0e26bd48a9bbc105",
   "largest": [
     {
