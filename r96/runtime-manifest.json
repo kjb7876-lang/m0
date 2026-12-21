@@ -27633,6 +27633,11 @@
       "sha256": "1e60ab7a54bceaa01f6b836a89a5a5bcb22d9061ecf9474c8f92dab037c67502"
     },
     {
+      "path": "assets/r1395/455-root-gatekeeper/death_side6.webp",
+      "bytes": 186602,
+      "sha256": "21e1848d42b9e9ee98df398e15439c2718196199b702f9701d95ce4c44bd1ee6"
+    },
+    {
       "path": "assets/r1395/455-root-gatekeeper/hit_side3.webp",
       "bytes": 140664,
       "sha256": "b794056cce868d25e29d67ae956efb771ae1b438e561c73ba17e029043b4ce20"
@@ -27673,6 +27678,11 @@
       "sha256": "2f0ace41ab797fb9ac520a2fb85bb48893210a064af399bc2e0b7b257aebc753"
     },
     {
+      "path": "assets/r1395/456-horned-swamp-lord/death_side6.webp",
+      "bytes": 227338,
+      "sha256": "ed2a6d8904e501da42e382bca32cc1a6746c3c3ce678b670049c4c8c118dfdde"
+    },
+    {
       "path": "assets/r1395/456-horned-swamp-lord/hit_side3.webp",
       "bytes": 170534,
       "sha256": "70b9924733e1a84a2f763d24f996bd6c041f1a5d057af588232a93595be1eb6a"
@@ -27711,6 +27721,11 @@
       "path": "assets/r1395/458-crimson-path-pursuer/atk_up6.webp",
       "bytes": 206038,
       "sha256": "a223c453de47ce81ce0cfda6eac2f6bfa42d2554640f901620a392027164e7b2"
+    },
+    {
+      "path": "assets/r1395/458-crimson-path-pursuer/death_side6.webp",
+      "bytes": 218710,
+      "sha256": "9bf5e6f4b2f4e32d108a7fbfa0816d0b173e0784ea11183d859e2c781fa9838c"
     },
     {
       "path": "assets/r1395/458-crimson-path-pursuer/hit_side3.webp",
@@ -78914,8 +78929,8 @@
     },
     {
       "path": "mob-2d-r1395-data.js",
-      "bytes": 197100,
-      "sha256": "ac67222c3c31d3ba27775573a5530089ef7d998a005fd9d1a730fabc6dd006da"
+      "bytes": 197446,
+      "sha256": "8839c8db19e1589e2b0253a6adb108204c21f5489316915636489072d87283be"
     },
     {
       "path": "mob-2d-r1452-data.js",
@@ -79819,8 +79834,8 @@
     },
     {
       "path": "samong-art-r1394-data.js",
-      "bytes": 25004,
-      "sha256": "42e22738ed3300471b971ced0e23a5c29aa6b8601ca030c5028fc3b0dd9b675b"
+      "bytes": 25303,
+      "sha256": "a567b16bb909be9bf6bd9338ff711975a82062e4be39dad820467f6c8331d62f"
     },
     {
       "path": "samong-boss-dots-r1464-data.js",
@@ -80728,8 +80743,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 16145,
-  "totalBytes": 2299435554,
+  "fileCount": 16148,
+  "totalBytes": 2300068849,
   "webHTMLSha256": "c71cba968785f158e2db9c121e425cb38c9f15b81d33e96e0e26bd48a9bbc105",
   "largest": [
     {
