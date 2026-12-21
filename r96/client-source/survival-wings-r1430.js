@@ -311,7 +311,9 @@ function enterWing(k,h){const x=X,b=B();if(x.busy)return;x.busy=true;/* R1485: �
  const home=G(()=>room,null);/* R1513(12-21, 죠죠 "무한의탑에 안 들어가지고 본부로 강제귀환"): 탑 층을 못 불러와 본진 방이 그대로면 본진을 다시 짓지 않는다
    — 전에는 resume 이 늘 b.go(back) 로 본진을 새로 지어 영웅을 시작 자리로 순간이동시켰다(물결 그림도 한 번 지워졌다 되살아남). */
  const api={suspend:()=>{x.suspended=true;},resume:()=>{x.suspended=false;
-  if(home&&G(()=>room,null)===home&&home.survivalR600&&!home.towerR1431&&!home.survivalR600.duelR1430&&G(()=>SV().here(),false)){stats.resumeKept=(stats.resumeKept||0)+1;return true;}
+  if(home&&G(()=>room,null)===home&&home.survivalR600&&!home.towerR1431&&!home.survivalR600.duelR1430&&G(()=>SV().here(),false)){stats.resumeKept=(stats.resumeKept||0)+1;
+   /* 엔진 enterRegion 이 그림 읽기에 실패하면 '필수 그림을 읽지 못했습니다' 창(modal)을 띄운 채 돌아온다 — 다시 짓지 않으므로 그 창도 여기서 닫아 본진이 멈추지 않게 */
+   try{if(typeof document!=='undefined'&&document.getElementById&&(document.getElementById('retryRegion')||document.getElementById('regionBack'))&&typeof closePanel==='function')closePanel(true);}catch(e){fail(e);}return true;}
   x.back=snap?{sim:snap}:{};return b.go(x.S.i,{back:true});}};
  Promise.resolve().then(()=>h.enter(api)).then(ok=>{if(ok!==true&&G(()=>room,null)===home)x.wingRest=wallR1513()+WING_REST;/* R1513: 못 들어갔으면 포탈 위에 서 있어도 4초 쉰 뒤 다시 */},fail).finally(()=>{x.busy=false;});}
 const WING_REST=4000,wallR1513=()=>typeof performance!=='undefined'&&performance&&typeof performance.now==='function'?performance.now():Date.now();
