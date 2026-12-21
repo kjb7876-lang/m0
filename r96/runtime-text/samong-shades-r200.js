@@ -12,7 +12,7 @@
 //  · 판정·체력·공격·보상·저장은 그대로. storyworld.r200.shades {on:false,puppetShare:.15} 로 조절.
 (()=>{'use strict';
 if(window.__STORYWORLD_SAMONG_SHADES_R200__)return;
-const REV='R203-shades-2-r1189b',KEY='storyworld.r200.shades',INDEX='assets/r200/shades/index.json';
+const REV='R203-shades-2-r1189b-r1522',KEY='storyworld.r200.shades',INDEX='assets/r200/shades/index.json';
 let prefs={on:true,puppetShare:.15};try{prefs={...prefs,...JSON.parse(localStorage.getItem(KEY)||'{}')};}catch(_){}
 const stats={assigned:0,puppetKept:0,frames:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.message||e).slice(0,160);};
 let idx=null,byZone={};
@@ -65,6 +65,11 @@ function towerRow(e){
  const m={id,name,path:sheets.idle_side.path,cell:[320,320],pivot:[160,chair?300:305],visibleHeight:vis,move:[0,1,2,3],attack:[0,1,2,3]};
  towerRows.set(id,m);return m;
 }
+// R1522 — 사몽역행~엔딩 최종본(사용자 12-21) 대조: R-04 화형식당 구역(RB-4~6)은 원문 "군복 위로 새하얀 냅킨과 앞치마를 덧두른 손님들"·"기계적으로 박수"
+//  → S-04 의 '화형식당 앞치마 식객'·'박수치는 객석의 잔영'(같은 화형식당 인물들). R-03 대합실(RB-1~3)은 시계침 수문장 그대로.
+//  역행·엔딩 상승 맵 호위(tag g)는 원본 몹을 그대로 빌려 와 꼭두각시 몫 15% 가 남의 이름·그림(예: RB-6 에 맘몬 '칼날이 된 지폐')으로 나왔다 → 그 장 잔영으로.
+const R04_ZONE=/^sz115-RB-[456]$/,R04_IDS=['diner-ghoul','applause-shade'];
+function zoneId(){try{return String((typeof room==='object'?room?.samongR103?.zone:'')||'');}catch(_){return '';}}
 function assign(e){if(!prefs.on||!idx||!e||e.r200Checked||!e.samongR103||major(e)||objective(e))return e?.r200Shade?byId(e.r200Shade):null;
  const tm=towerRow(e);
  if(tm){
@@ -72,9 +77,9 @@ function assign(e){if(!prefs.on||!idx||!e||e.r200Checked||!e.samongR103||major(e
   if(e.profile)e.profile={...e.profile,name:tm.name};
   stats.assigned++;return tm;
  }
- const z=zoneKey(),list=byZone[z];e.r200Checked=true;if(!list)return null;
+ const z=zoneKey(),r04=R04_ZONE.test(zoneId())?R04_IDS.map(byId).filter(Boolean):[],list=r04.length?r04:byZone[z];e.r200Checked=true;if(!list)return null;
  if(z==='S-06'&&/상대 초인|지휘 (개체|기체)/.test(String(e.name||'')))return null;
- const u=hash(e.id);if(u<prefs.puppetShare){stats.puppetKept++;return null;}
+ const u=hash(e.id);if(u<prefs.puppetShare&&!(/^(R[A-G]|M)$/.test(z)&&/^sm103:[^:]+:g:/.test(String(e.id||'')))){stats.puppetKept++;return null;}
  const m=list[Math.floor(hash(e.id+':shade')*list.length)%list.length];e.r200Shade=m.id;e.r200OrigName=e.name;e.name=m.name;if(e.profile)e.profile.name=m.name;stats.assigned++;return m;}
 const byId=id=>towerRows.get(id)||idx?.mobs?.find(m=>m.id===id)||null;
 const T=()=>typeof time==='number'?time:performance.now()/1000;
