@@ -45,6 +45,7 @@ def plan(D,use_k):
     """한 몹 → ({시트:배율}, [남은 어긋남 설명])"""
     N={}
     for k,S in (D.get('sheets') or {}).items():
+        if k.startswith('death'):continue  # R1518: 죽음 시트는 무너지는 몸이라 서 있는 몸 키 비교 대상이 아니고, 엔진 죽음 그리기(R462 deathOwn)는 이 배율 k 를 쓰지 않는다
         fr=measure(S['path'],S['n'],D.get('cell',512))
         if fr is None:continue
         v=neutral(k,fr)
