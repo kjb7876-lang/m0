@@ -71209,13 +71209,13 @@
     },
     {
       "path": "assets/relic-icons/relic-sheet-1.png",
-      "bytes": 405686,
-      "sha256": "aead79d996a29e37bf5dac6f708f10ff85623c2a8d80e5a50f05c4acb29ce5cf"
+      "bytes": 417772,
+      "sha256": "290627109c9fef52d3cc54b71008a8efded98511d5ac277ebe26e70ea6e2ac33"
     },
     {
       "path": "assets/relic-icons/relic-sheet-2.png",
-      "bytes": 416119,
-      "sha256": "7560d92aeb7c0ebb97c385383e635e79e59bd358966077f59f6f0bc5bf9485a6"
+      "bytes": 427912,
+      "sha256": "465947fdf31fd9109a46288c6d4e64c0dc8d004517a9c1bc11ccdd31a29fe668"
     },
     {
       "path": "assets/relic-icons/relic-sheet-3.png",
@@ -80724,7 +80724,7 @@
     }
   ],
   "fileCount": 16144,
-  "totalBytes": 2299157961,
+  "totalBytes": 2299181840,
   "webHTMLSha256": "c71cba968785f158e2db9c121e425cb38c9f15b81d33e96e0e26bd48a9bbc105",
   "largest": [
     {

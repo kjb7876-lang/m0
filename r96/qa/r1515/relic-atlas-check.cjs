@@ -5,8 +5,9 @@ const R=path.resolve(process.env.SW_R96||path.join(__dirname,'../..'));
 let n=0;const ok=(c,m)=>{assert(c,m);n++;};
 const rt=f=>fs.readFileSync(path.join(R,'runtime-text',f),'utf8'),cs=f=>fs.readFileSync(path.join(R,'client-source',f),'utf8');
 const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
-const SHEETS={'relic-sheet-1.png':['aead79d996a29e37bf5dac6f708f10ff85623c2a8d80e5a50f05c4acb29ce5cf',512,512],
- 'relic-sheet-2.png':['7560d92aeb7c0ebb97c385383e635e79e59bd358966077f59f6f0bc5bf9485a6',512,512],
+// 시트 1·2 는 드라이브 185 원본(aead79d9…·7560d92a…)에서 우하단 칸의 생성기 반짝이(✦)만 지운 판. 시트 3 은 원본 그대로.
+const SHEETS={'relic-sheet-1.png':['290627109c9fef52d3cc54b71008a8efded98511d5ac277ebe26e70ea6e2ac33',512,512],
+ 'relic-sheet-2.png':['465947fdf31fd9109a46288c6d4e64c0dc8d004517a9c1bc11ccdd31a29fe668',512,512],
  'relic-sheet-3.png':['4a54329859af8309a82ad567a79dcb81e3ab8c9f3181f2d9ca538fe4863e9cc0',256,128]};
 for(const f of ['survival-relic-r1482.js','hero-defense-r720.js'])ok(rt(f)===cs(f),f+' runtime-text 사본 같음');
 // 시트 파일: 해시·크기(PNG 헤더)
