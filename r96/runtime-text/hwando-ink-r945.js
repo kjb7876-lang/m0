@@ -18,7 +18,7 @@
 //  끄기: localStorage['storyworld.r945.hwandoInk']='{"on":false}'
 (()=>{'use strict';
 if(window.__STORYWORLD_HWANDO_INK_R945__)return;
-const REV='R945-hwando-ink-9',KEY='storyworld.r945.hwandoInk';
+const REV='R945-hwando-ink-10',KEY='storyworld.r945.hwandoInk';
 let on=true;try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.on===false)on=false;}catch(_){}
 const CFG=Object.freeze({
  moon:Object.freeze({chance:.18,icd:1.2,mult:.9,range:7,radius:.7,speed:13,max:4}),
@@ -297,6 +297,15 @@ function withInk(fn,F=INK){const own=Object.getOwnPropertyDescriptor(ctx,'filter
  const prev=native?desc.get.call(ctx):ctx.filter,comp=v=>{v=String(v||'none');return v.startsWith(F)?v:v==='none'?F:F+' '+v;};let cur=comp(prev);
  try{Object.defineProperty(ctx,'filter',{configurable:true,enumerable:true,get(){return cur;},set(v){cur=comp(v);if(native)desc.set.call(ctx,cur);}});if(native)desc.set.call(ctx,cur);}catch(e){fail(e);fn();return;}
  try{fn();}finally{try{delete ctx.filter;if(native)desc.set.call(ctx,prev);else ctx.filter=prev;}catch(e){fail(e);}}}
+// R1524: 기록된 명령 한 벌(m.rows, 월드 m.x·m.y 에서 그린 것)을 (x,y) 자리로 옮겨 다시 넣는다. 원본 명령과 점·모양 값을 나눠 쓰지 않는다.
+let replayOn=true;
+function echo(cmds,m,x,y,k){const a=project(m.x,m.y),b=project(x,y),p=ctx.point(a.x,a.y),q=ctx.point(b.x,b.y),dx=q[0]-p[0],dy=q[1]-p[1],wx=x-m.x,wy=y-m.y,mv=v=>[v[0]+dx,v[1]+dy];
+ const paths=list=>list.map(r=>({...r,points:r.points.map(mv)})),paint=v=>v&&typeof v==='object'&&Array.isArray(v.matrix)?{...v,matrix:[v.matrix[0],v.matrix[1],v.matrix[2],v.matrix[3],v.matrix[4]+dx,v.matrix[5]+dy]}:v;
+ for(const c of m.rows){const o={...c.owner};if(fin(o.x)&&fin(o.y)){o.x+=wx;o.y+=wy;}const n=ctx.counts.get(o.id)||0;ctx.counts.set(o.id,n+1);
+  const r={...c,owner:o,key:o.id+':'+n,order:cmds.length,style:{...c.style,globalAlpha:Math.min(1,c.style.globalAlpha*k),fillStyle:paint(c.style.fillStyle),strokeStyle:paint(c.style.strokeStyle)}};
+  if(c.points)r.points=c.points.map(mv);if(c.paths)r.paths=paths(c.paths);if(c.point)r.point=mv(c.point);if(c.sourceRect)r.sourceRect=c.sourceRect.slice();if(Array.isArray(c.r114Anchor))r.r114Anchor=mv(c.r114Anchor);
+  if(c.clips?.length)r.clips=c.clips.map((v,i)=>i<m.clips?v:{...v,paths:paths(v.paths)});/* 바깥에서 걸린 자르기는 옮기지 않는다 */
+  cmds.push(r);}}
 let cloneBusy=false;
 function drawClones(self){const p=P();if(cloneBusy||!on||!p)return;const s=st(p,false);if(!s||!(s.clones.length||s.phantoms.length))return;
  const t=T(),cm=typeof ctx!=='undefined'&&ctx?ctx.commands:null;if(s.drawT===t&&s.drawC===cm)return;s.drawT=t;s.drawC=cm;// 같은 프레임에 영웅 그리기가 또 불려도(다른 분신 기능) 한 번만
@@ -310,7 +319,13 @@ function drawClones(self){const p=P();if(cloneBusy||!on||!p)return;const s=st(p,
   const tag=n0=>{if(!cmds)return;for(let i=n0;i<cmds.length;i++){const c=cmds[i];if(c&&c.owner&&c.owner.kind==='hero')c.owner={...c.owner,r350:true,r945Clone:true};}};
   const pass=(c,al,dx,flt)=>{const n0=cmds?cmds.length:0;ctx.save();try{p.x=c.x+dx;p.y=c.y+dx;p.invincible=0;ctx.globalAlpha=(ctx.globalAlpha??1)*al;withInk(()=>drawHero(),flt);s.stats.cloneDraws++;}catch(e){fail(e);}finally{ctx.restore();p.x=keep.x;p.y=keep.y;p.invincible=keep.invincible;try{tag(n0);}catch(e){fail(e);}}};
   // 먹 그림자 한 겹(오른쪽 아래로 살짝 비켜 짙은 먹) 위에 담묵 몸 — 수묵 윤곽처럼 읽히게. 저사양은 담묵 몸만.
-  const one=(c,al)=>{if(!(al>0))return;if(!lo)pass(c,al*.75,.07,INKDARK);pass(c,al,0,INK);};
+  // R1524: 분신 7체 × 2겹이 영웅 그리기 사슬(덧씌우기 50여 개)을 프레임마다 14번 다시 불러 실기기에서 한 프레임이 19→36ms 로 늘었다.
+  // 분신은 모두 영웅과 같은 순간 같은 자세이므로 겹마다 한 번만 부르고, 나머지는 그때 기록된 명령을 자리만 옮겨 되풀이한다.
+  const canReplay=replayOn&&cmds&&ctx.counts instanceof Map&&typeof ctx.point==='function'&&typeof project==='function',tpl=new Map();
+  const layer=(c,al,dx,flt)=>{if(!canReplay)return pass(c,al,dx,flt);const x=c.x+dx,y=c.y+dx,m=tpl.get(flt);
+   if(m&&m.rows.length){try{echo(cmds,m,x,y,al/m.al);s.stats.cloneDraws++;s.stats.cloneReplays=(s.stats.cloneReplays||0)+1;}catch(e){fail(e);}return;}
+   const n0=cmds.length,clips=ctx.clips?.length||0,e0=errors;pass(c,al,dx,flt);if(al>.05&&errors===e0)tpl.set(flt,{rows:cmds.slice(n0),x,y,al,clips});};
+  const one=(c,al)=>{if(!(al>0))return;if(!lo)layer(c,al*.75,.07,INKDARK);layer(c,al,0,INK);};
   for(const c of s.clones)one(c,.86*smooth((t-c.t0)/.3+.35)*(end-t<.5?clamp((end-t)/.5,.15,1):1));
   for(const c of s.phantoms)if(t>=c.t0)one(c,.9*smooth((t-c.t0)/.15+.3)*clamp((c.end-t)/.3,0,1));}catch(e){fail(e);}finally{cloneBusy=false;}}
 // ---- 설치 ----------------------------------------------------------------------------------------------------
@@ -347,5 +362,5 @@ function echoSlots(body){const p=body||P(),s=p&&st(p,false);if(!on||!s)return []
  const rows=s.phantoms.map(c=>({id:'r945:trio:'+c.i,fixed:true,x:c.x,y:c.y,t0:c.t0,ends:c.end,castAt:s.trio?.t0??c.t0}));
  for(const c of s.clones)rows.push({id:'r945:guard:'+c.i,fixed:false,x:c.x,y:c.y,t0:c.t0,ends:s.cloneEnd,castAt:s.cloneEnd-CFG.clones.life,target:c.foe?.id??null});
  return rows;}
-window.__STORYWORLD_HWANDO_INK_R945__=Object.freeze({revision:REV,config:CFG,on:()=>on,set,force,inspect,echoSlots,cloneContacts});
+window.__STORYWORLD_HWANDO_INK_R945__=Object.freeze({revision:REV,config:CFG,on:()=>on,set,force,inspect,echoSlots,cloneContacts,replay:v=>v===undefined?replayOn:(replayOn=v!==false)});
 })();

@@ -147,11 +147,17 @@ const bottoms=new Map();let scanBudget=0,scanCanvas=null;
 // 그림 발자국: 아래에서부터 불투명 픽셀이 충분한 첫 줄(f, 0~1)과 그 근처 줄들의 가로 범위(가운데 cx·너비 w, 0~1).
 function footprintOf(image,sr,fixed){const key=fixed||(image.src||image.__r113id||(image.__r113id='c'+Math.random()))+'#'+sr.join(',');if(bottoms.has(key))return bottoms.get(key);if(scanBudget<=0)return null;scanBudget--;let out=null;
  try{const[sx,sy,sw,sh]=sr;if(sw>3&&sh>3){const W=64,H=Math.max(8,Math.min(192,Math.round(64*sh/sw)));scanCanvas??=document.createElement('canvas');scanCanvas.width=W;scanCanvas.height=H;
-  const c=scanCanvas.getContext('2d',{willReadFrequently:true});c.clearRect(0,0,W,H);c.drawImage(image,sx,sy,sw,sh,0,0,W,H);const d=c.getImageData(0,0,W,H).data,need=Math.max(2,Math.round(W*.05));let fy=-1;
+  const c=scanCanvas.getContext('2d',{willReadFrequently:true});c.clearRect(0,0,W,H);c.drawImage(image,sx,sy,sw,sh,0,0,W,H);const d=c.getImageData(0,0,W,H).data,need=Math.max(2,Math.round(W*.05)),rows=[];let fy=-1;
   for(let y=H-1;y>=Math.floor(H*.35);y--){let n=0;for(let x=0;x<W;x++)if(d[(y*W+x)*4+3]>90)n++;if(n>=need){fy=y;break;}}
+  for(let y=0;y<H;y++){let n=0;for(let x=0;x<W;x++)if(d[(y*W+x)*4+3]>90)n++;rows.push(n/W);}
   if(fy>=0){let lo=W,hi=-1;const y0=Math.max(0,fy-Math.max(3,Math.round(H*.2)));for(let y=y0;y<=fy;y++)for(let x=0;x<W;x++)if(d[(y*W+x)*4+3]>90){if(x<lo)lo=x;if(x>hi)hi=x;}
-   out={f:(fy+1)/H,cx:hi>=lo?(lo+hi+1)/2/W:.5,w:hi>=lo?(hi-lo+1)/W:.5};}else out={f:1,cx:.5,w:.5};stats.groundScans++;}}catch(e){fail(e);out={f:1,cx:.5,w:.5};}
+   out={f:(fy+1)/H,cx:hi>=lo?(lo+hi+1)/2/W:.5,w:hi>=lo?(hi-lo+1)/W:.5,rows};}else out={f:1,cx:.5,w:.5};stats.groundScans++;}}catch(e){fail(e);out={f:1,cx:.5,w:.5};}
  bottoms.set(key,out);if(bottoms.size>800)bottoms.delete(bottoms.keys().next().value);return out;}
+// R1523: 밑동을 묻을 때 그림을 가로로 잘라 내므로, 잘리는 줄이 넓으면(나무뿌리·받침·술통) 자로 자른 듯 평평해진다.
+// 잘리는 줄 둘레의 불투명 폭이 그림 폭의 CUT_WIDE 이하인 가는 기둥만 묻고, 나머지는 끝까지 그린다.
+const CUT_WIDE=.12;
+function sinkFor(fp,k){if(!(k>0)||!fp?.rows)return 0;const n=fp.rows.length,y=Math.round(fp.f*(1-k)*n);let w=0;for(let i=Math.max(0,y-2);i<=Math.min(n-1,y+1);i++)w=Math.max(w,fp.rows[i]);return w<=CUT_WIDE?k:0;}
+function sinkPlan(image,sr,k){scanBudget++;return sinkFor(footprintOf(image,sr),k);}
 let propIndex=null,propRoom=null;
 function propById(id){if(propRoom!==room){propRoom=room;propIndex=new Map();spots.clear();for(const p of room?.props||[])if(p?.id!=null)propIndex.set('prop:'+p.id,p);}return propIndex.get(id);}
 // 벽 간격: 벽에 걸린 장식(깃발·부조·액자·횃불 등)과 문·벽·상자·조명은 그대로, 그 밖에 벽에 걸쳐 선 조형물은 그릴 때만
@@ -177,6 +183,7 @@ function groundScope(rec,owner,start){const cmds=rec.commands;if(!cmds||cmds.len
   foot={x:P[0][0]+(P[1][0]-P[0][0])*fp.cx+mx,y:vis+shift+my,w:Math.abs(P[1][0]-P[0][0])*fp.w};
   // R115: 밑동을 땅에 조금 묻는다 — 그림을 아래로 내리고 땅선 아래는 잘라 낸다(조형물·나무).
   let k115=0;try{k115=finite(window.__STORYWORLD_PLAY_R115__?.sinkOf?.(owner,p),0);}catch(_){}
+  k115=sinkFor(fp,k115);
   if(k115>0){const s=(vis-P[0][1])*k115,H=P[3][1]-P[0][1];if(s>.5&&H>4){const keep=(vis-P[0][1]-s)/H;if(keep>.3&&keep<1)sink={s,keep,ground:vis+shift};stats.sunk=(stats.sunk||0)+1;}}}
  const w=wob.get(owner.id);let dx=0;if(w){const age=now()-w.t;if(age>.9)wob.delete(owner.id);else dx=Math.sin(age*34+w.seed)*w.amp*3.2*dpr*Math.exp(-age*4.5);}
  for(let i=start;i<cmds.length;i++){const c=cmds[i];if(c.owner?.id!==owner.id)continue;
@@ -231,5 +238,5 @@ function install(){
 }
 try{install();}catch(e){fail(e);}
 window.__STORYWORLD_CLONE_R767__=Object.freeze({spawn:spawnClone,live:()=>clones.length,list:()=>clones.map(c=>({...c}))});
-window.__STORYWORLD_PLAY_R113__=Object.freeze({revision:REV,set,prefs:()=>({...prefs}),stats:()=>({...stats,parts:parts.length,failures,lastError}),dance:()=>({...dance}),particles:()=>parts.length,popAt,knock});
+window.__STORYWORLD_PLAY_R113__=Object.freeze({revision:REV,set,prefs:()=>({...prefs}),stats:()=>({...stats,parts:parts.length,failures,lastError}),dance:()=>({...dance}),particles:()=>parts.length,popAt,knock,sinkPlan});
 })();
