@@ -270,7 +270,8 @@ const ATLAS_MAP=Object.freeze({
  edgeN:Object.freeze([3,0,0]),wardN:Object.freeze([3,0,1])
 });
 const atlasOk={1:false,2:false,3:false};
-try{if(typeof Image==='function'){for(const k of [1,2,3]){const _im=new Image();_im.onload=()=>{atlasOk[k]=true;};_im.onerror=()=>{atlasOk[k]=false;};_im.src=ATLAS_SHEETS[k].url;}}}catch(_){atlasOk[1]=atlasOk[2]=atlasOk[3]=false;}
+function upgradeOpenIcons(k){try{if(typeof document==='undefined')return;const box=document.getElementById('r1482Box');if(!box)return;for(const el of Array.from(box.querySelectorAll('svg[data-r1482-ico]'))){const id=el.getAttribute('data-r1482-ico'),pos=ATLAS_MAP[id];if(!pos||pos[0]!==k)continue;const sz=+el.getAttribute('data-r1482-sz')||38;el.outerHTML=relicIcon(id,sz);}}catch(_){}}
+try{if(typeof Image==='function'){for(const k of [1,2,3]){const _im=new Image();_im.onload=()=>{atlasOk[k]=true;upgradeOpenIcons(k);};_im.onerror=()=>{atlasOk[k]=false;};_im.src=ATLAS_SHEETS[k].url;}}}catch(_){atlasOk[1]=atlasOk[2]=atlasOk[3]=false;}
 const FAM_COL=Object.freeze({edge:'#f09a86',shade:'#98e0f0',ward:'#a8e0b8',time:'#f0d48a'});
 const TIER_COL=Object.freeze({1:'#8e97a4',2:'#9b72cf',3:'#d8a84a'});
 const FAM_NAME=Object.freeze({edge:'검기',shade:'잔영',ward:'방벽',time:'시공'});
@@ -320,7 +321,7 @@ function glyphPath(id,fam){
 function svgIcon(id,size){
  const x=BY[id];if(!x)return '';const sz=Math.max(16,Math.min(64,+size||38)),tc=TIER_COL[x.tier]||'#8e97a4',fc=FAM_COL[x.fam]||tc;
  const glow=x.tier===3?'<rect x="2.5" y="2.5" width="27" height="27" rx="5.5" fill="none" stroke="'+tc+'" stroke-width="1.2" opacity=".72"/>':x.tier===2?'<rect x="2.8" y="2.8" width="26.4" height="26.4" rx="5.2" fill="none" stroke="'+tc+'" stroke-width=".9" opacity=".55"/>':'';
- return '<svg class="ri svg t'+x.tier+'" width="'+sz+'" height="'+sz+'" viewBox="0 0 32 32" aria-hidden="true" style="color:'+fc+';flex:0 0 auto;display:inline-block;vertical-align:middle">'+
+ return '<svg class="ri svg t'+x.tier+'" data-r1482-ico="'+esc(id)+'" data-r1482-sz="'+sz+'" width="'+sz+'" height="'+sz+'" viewBox="0 0 32 32" aria-hidden="true" style="color:'+fc+';flex:0 0 auto;display:inline-block;vertical-align:middle">'+
   '<rect x="1" y="1" width="30" height="30" rx="6" fill="#181b21" stroke="'+tc+'" stroke-width="'+(x.tier===3?1.9:1.4)+'"/>'+glow+glyphPath(id,x.fam)+'</svg>';
 }
 function relicIcon(id,size){

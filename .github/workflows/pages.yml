@@ -1127,6 +1127,8 @@ jobs:
         run: node r96/qa/r1457/r1457-cpu-check.cjs
       - name: R1467 user story edit v4 (story + samong prelude~S-07, before samong rewind) applied as text only, earlier takes reused (CPU)
         run: node r96/qa/r1467/r1467-cpu-check.cjs
+      - name: R1521 user edit (samong rewind R-00~R-17, Michaela ending, epilogue, medical record) applied as text only (CPU)
+        run: node r96/qa/r1521/r1521-cpu-check.cjs
       - name: R1444 samong temp-art mobs (R248 sheets / R1183 DU art) do not flash another mob's body before their sheet loads CPU check
         run: node r96/qa/r1444/r1444-cpu-check.cjs
       - name: R1429 held 2D command textures are bounded inside one region (byte budget + unseen lifetime; samong zone changes no longer pile up GPU textures) CPU check
@@ -1165,6 +1167,8 @@ jobs:
           node r96/qa/r1512/r1512-cpu-check.cjs
       - name: R1515 Relic icon atlas (34 relics on 3 sheets, per-sheet SVG fallback, relic box below deploy slots) CPU check
         run: node r96/qa/r1515/relic-atlas-check.cjs
+      - name: R1519 Bug bundle (tower hero decor kept across 3D/quarter round trip, fx height applied once, fps/lag-independent backstep+dodge distance, W dash hit uses cast yaw, death clears dash/guard, relic icons swap in place when sheet loads late) CPU check
+        run: node r96/qa/r1519/r1519-cpu-check.cjs
       - name: R1510c full-3D tower hero glow kept (host restore no longer wipes tower materials, tower decor and glow cleaned on exit, off switch restores both) CPU check
         run: node r96/qa/r1510/r1510c-cpu-check.cjs
       - name: R1510d full-3D tower scene dispose frees skinned-mesh bone textures (no 2-per-visit GPU texture build-up) CPU check
@@ -1177,6 +1181,8 @@ jobs:
         run: node r96/qa/r1502/r1502-cpu-check.cjs
       - name: R1507 Survival 666 mobs per region (waves flow without rest inside a region, higher alive cap, nest guards are wandering mid-bosses) CPU check
         run: node r96/qa/r1507/r1507-cpu-check.cjs
+      - name: R1520 normal mob HP curve eased (early x1.5 to late x0.7; Story damage divisor, Survival swarm HP) CPU check
+        run: node r96/qa/r1520/r1520-cpu-check.cjs
       - name: R1485 tower bug fixes (Survival wave survives a tower trip, door retry backoff, failed floor keeps previous boss, death returns at 40% HP with exit retry, no native-floor flicker while next floor loads, boss-size measuring capped)
         run: node r96/qa/r1485/r1485-cpu-check.cjs
       - name: R1499 tower return restores Survival wave mobs where they stood (not around the core beside the returning hero), extra mobs still on the 7-11 ring CPU check

@@ -374,9 +374,9 @@
   RC:{s:['R-05',null,2],m:['R-05','저 괴물은 내 내면',1],a:['R-06',null,2],b:['R-05','그때, 수직으로 솟',2],z:['R-06','last',2]},
   RD:{s:['R-07',null,2],m:['R-07','물 위로 솟아오른 ',1],a:['R-08',null,2],b:['R-09','하늘 어딘가에서 귀',2],z:['R-09','last',2]},
   RE:{s:['R-10',null,2],m:['R-10','가벽 뒤에서 숨을 ',1],a:['R-10','바로 그때, 선로 맞',1],b:['R-10','화염 너머, 선로 맞',1],z:['R-10','last',2]},
-  RF:{s:['R-11',null,2],m:['R-11','내 설명을 들은 도',1],a:['R-12',null,2],b:['R-11','물론 그 위선적인 ',1],z:['R-12','last',2]},
+  RF:{s:['R-11',null,2],m:['R-11','내 설명을 들은 도',1],a:['R-12',null,2],b:['R-11','그 위선적인 기록들',1],z:['R-12','last',2]},
   RG:{s:['R-13',null,2],m:['R-13','그때, 도겸이 젖은',1],a:['R-14',null,2],b:['R-13','까마득한 암흑의 상',1],z:['R-17','last',2]},
-  M:{s:['R-17','last',2],m:['M1','내가 그녀를 구하겠',1],a:['M1',null,1],b:['M1','저 사방의 모든 문',2]}
+  M:{s:['R-17','last',2],m:['M1','그녀를 구하겠다는 ',1],a:['M1',null,1],b:['M1','저 사방의 모든 문',2]}
  };
  function cue(row){if(!row)return[];const[k,sub,n]=row,p=paras(k);if(!p.length)return[];let at=0;if(sub==='last')at=Math.max(0,p.length-n);else if(sub){at=p.findIndex(v=>v.t.startsWith(sub));if(at<0)at=p.findIndex(v=>v.t.includes(sub));if(at<0)return[];}return p.slice(at,at+n).map(v=>({...v,key:k}));}
  // stage → cue: survival 's', maze 'm', ascent 'a' (도착), boss 'b' (등장), after 'z' (처치 뒤).
