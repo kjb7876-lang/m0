@@ -22,10 +22,10 @@ for(const [f,[h]] of Object.entries(SHEETS)){const k='assets/relic-icons/'+f;
 ok(man.fileCount===man.files.length,'manifest fileCount');
 ok(sha(fs.readFileSync(path.join(R,'runtime-manifest.json')))===spec.runtimeManifestSHA256,'manifest 해시 일치');
 // 모듈 불러오기(시트별 로드 실패 흉내)
-function load(failSheet){
+function load(failSheet,pending){
  const w={};const ctx={window:w,console,setTimeout:()=>0,localStorage:{getItem:()=>null,setItem(){}},
   document:{getElementById:()=>null,createElement:()=>({}),head:{appendChild(){}},querySelectorAll:()=>[]},
-  Image:class{set src(u){this._u=u;if(failSheet&&String(u).includes('relic-sheet-'+failSheet))this.onerror&&this.onerror();else this.onload&&this.onload();}}};
+  Image:class{set src(u){this._u=u;if(pending)return;if(failSheet&&String(u).includes('relic-sheet-'+failSheet))this.onerror&&this.onerror();else this.onload&&this.onload();}}};
  ctx.self=ctx;vm.createContext(ctx);vm.runInContext(rt('survival-relic-r1482.js'),ctx);
  return w.__STORYWORLD_SURVIVAL_RELIC_R1482__;}
 const A=load(0),P=A.pure;
@@ -51,6 +51,9 @@ for(const i of ids){const x=B.relicIcon(i,40);if(bm[i][0]===2){ok(/class="ri svg
 ok(sv===16&&at===18,'폴백 16·유지 18');
 // 모든 시트 실패여도 34종 전부 그려짐
 const C=load(1).pure,C2=load(3).pure;ok(ids.every(i=>/<svg|<span/.test(C.relicIcon(i,24))&&/<svg|<span/.test(C2.relicIcon(i,24))),'어느 시트가 실패해도 아이콘이 나옴');
+// R1515b: 시트가 아직 오는 중이면(onload·onerror 전) SVG 로 그려 실패해도 빈 칸이 남지 않음. 다 받은 시트만 아틀라스.
+const Pn=load(0,true).pure;ok(ids.every(i=>/class="ri svg/.test(Pn.relicIcon(i,40))),'로드 전에는 전부 SVG');
+const Pn2=load(0,true).pure;ok(!/class="ri atlas/.test(Pn2.bookHtml([])),'로드 전 조합표에도 아틀라스 없음');
 // 크기 경계: 너무 작거나 큰 값은 16~64로 묶임
 ok(/width:16px;height:16px/.test(P.relicIcon('time1',1))&&/width:64px;height:64px/.test(P.relicIcon('time1',999)),'크기 16~64 제한');
 // 값(규칙)은 그대로
