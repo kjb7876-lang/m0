@@ -58,9 +58,10 @@ check('사몽 canon file hash is the 총집본',sha(samongCanon)===SAMONG_SHA,sh
 const samongNorm=norm(samongCanon.toString('utf8').replace(/\r\n/g,'\n'));
 // R1457(2026-12-09): 사몽 서문·문턱·S-01 은 사용자 편집본 2판이 기준 — 그 세 구역 문단은 편집본 파일에서 찾는다.
 // R1467(2026-12-10): 사몽 서문~S-07(사몽역행 전까지)은 사용자 편집본 v4가 기준.
-const userEdit2Norm=norm(fs.readFileSync(R('story-source/hapil-user-edit-20261210-v4.txt'),'utf8').replace(/\r\n/g,'\n'));const R1457_SECTIONS=new Set(['prelude','threshold','S-01','S-02','S-03','S-04','S-05','DYS-01','DYS-02','DYS-03','DYS-04','DYS-05','DYS-06','DYS-07','DYS-08','DYS-09','DYS-10','DYS-11','DYS-12','DYS-13','S-07']);
+const userEdit2Norm=norm(fs.readFileSync(R('story-source/hapil-user-edit-20261210-v4.txt'),'utf8').replace(/\r\n/g,'\n'));// R1521(2026-12-21): 사몽역행(R-00~R-17)·M1~M3·종장·진료기록은 사용자 편집본(hapil-user-edit-20261221-samong-reverse-ending.txt)이 기준.
+const userEdit3Norm=norm(fs.readFileSync(R('story-source/hapil-user-edit-20261221-samong-reverse-ending.txt'),'utf8').replace(/^\uFEFF/,'').replace(/\r\n/g,'\n'));const R1521_SECTIONS=new Set([...Array(18).keys()].map(i=>'R-'+String(i).padStart(2,'0')).concat(['M1','M2','M3','epilogue','record']));const R1457_SECTIONS=new Set(['prelude','threshold','S-01','S-02','S-03','S-04','S-05','DYS-01','DYS-02','DYS-03','DYS-04','DYS-05','DYS-06','DYS-07','DYS-08','DYS-09','DYS-10','DYS-11','DYS-12','DYS-13','S-07']);
 check('사몽 text module built from the 총집본',ST?.sha256===SAMONG_SHA&&Object.keys(ST.sections).length===45,ST?.sha256+' '+Object.keys(ST?.sections||{}).length);
-const sbad=[];let scount=0;for(const[k,s]of Object.entries(ST.sections))for(const b of s.blocks)for(const p of b.paras){scount++;if(!(R1457_SECTIONS.has(k)?userEdit2Norm:samongNorm).includes(norm(p)))sbad.push(k+':'+p.slice(0,24));}
+const sbad=[];let scount=0;for(const[k,s]of Object.entries(ST.sections))for(const b of s.blocks)for(const p of b.paras){scount++;if(!(R1521_SECTIONS.has(k)?userEdit3Norm:R1457_SECTIONS.has(k)?userEdit2Norm:samongNorm).includes(norm(p)))sbad.push(k+':'+p.slice(0,24));}
 // R114 문체수정본은 문단을 합쳐 984→631문단이 되었다(42구간 모두 채워짐).
 check('every 사몽 paragraph ('+scount+') is verbatim canon text',!sbad.length&&scount>600,sbad.slice(0,3).join(' | '));
 // anchors used by 사몽 cues and map records exist in the new text

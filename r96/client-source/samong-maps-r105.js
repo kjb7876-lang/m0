@@ -115,7 +115,7 @@
    maze:{title:'책의 등 안쪽',cols:8,rows:8,straight:.75,braid:.1,rooms:2,props:[['cabinet',8],['crate',3],['brazier',3]],
     records:[{key:'R-11',sub:'내 설명을 들은 도',i:20,n:2,label:'다섯 번째 나팔'},{key:'R-11',at:.6,n:2,label:'의자·방석·그릇',prop:'crate'}]},
    ascent:{title:'작은 탁자가 있는 자리',variant:'spiral',props:[['cabinet',4],['brazier',4],['workbench',1]],
-    records:[{key:'R-11',sub:'물론 그 위선적인 ',i:3,n:2,label:'종이 얼굴'},{key:'R-12',at:0,n:3,label:'도겸의 휴식 · 빈 의자를 다시 그리다',prop:'workbench'},{key:'R-12',at:'last',n:2,label:'작은 서명'}]}},
+    records:[{key:'R-11',sub:'그 위선적인 기록들',i:3,n:2,label:'종이 얼굴'},{key:'R-12',at:0,n:3,label:'도겸의 휴식 · 빈 의자를 다시 그리다',prop:'workbench'},{key:'R-12',at:'last',n:2,label:'작은 서명'}]}},
   RG:{
    survival:{title:'무너진 미술관 벽 · 일곱 기둥',shape:'field',radius:20,pillars:0,outdoor:{family:'ash',trees:'dead',wall:1},props:[['obelisk',7],['stump',4],['brazier',4]],
     records:[{key:'R-13',at:0,n:3,label:'일곱 번째 나팔 · 무너지는 벽'},{key:'R-13',at:.25,n:2,label:'겹쳐진 세계'}]},
@@ -127,7 +127,7 @@
    survival:{title:'궁전 정원 · 쓰러진 악마 나무',shape:'field',radius:20,pillars:0,outdoor:{family:'garden',trees:'living',wall:1},props:[['stump',3],['crate',6],['ferns',6],['brazier',4]],
     records:[{key:'R-15',at:0,n:3,label:'분리된 세계들'},{key:'R-15',at:.5,n:2,label:'두 사람의 성 · 두드리고 기다리기'},{key:'R-16',at:0,n:3,label:'두 겹의 발자국'},{key:'R-16',at:'last',n:2,label:'열네 개의 조명'},{key:'R-17',at:0,n:3,label:'궁전 정원 · 서명 없는 별',prop:'stump'},{key:'R-17',at:'last',n:3,label:'문턱의 여섯 물건'}]},
    maze:{title:'상담실로 밀려온 성벽',cols:7,rows:7,straight:.6,braid:.2,rooms:2,props:[['obelisk',4],['cabinet',3],['crate',3],['brazier',4]],
-    records:[{key:'M1',at:0,n:2,label:'마지막에 남은 사람'},{key:'M1',sub:'내가 그녀를 구하겠',i:1,n:2,label:'성벽과 시곗바늘'}]},
+    records:[{key:'M1',at:0,n:2,label:'마지막에 남은 사람'},{key:'M1',sub:'그녀를 구하겠다는 ',i:1,n:2,label:'성벽과 시곗바늘'}]},
    ascent:{title:'상담실',variant:'straight',props:[['cabinet',4],['crate',4],['brazier',4]],
     records:[{key:'M1',at:.5,n:2,label:'연결을 하나씩 끊다'},{key:'M1',sub:'저 사방의 모든 문',i:4,n:2,label:'모든 문을 혼자'},{key:'M2',at:0,n:2,label:'엔딩 · 정신과 의사(처치 뒤 연출)'},{key:'M3',at:0,n:2,label:'엔딩 · 코어에 남은 사람(처치 뒤 연출)'},{key:'epilogue',at:0,n:2,label:'종장(처치 뒤 연출)'},{key:'record',at:0,n:2,label:'진료기록(처치 뒤 연출)'}]}}
  };
