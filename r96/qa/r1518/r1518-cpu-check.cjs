@@ -3,7 +3,7 @@ const fs=require('fs'),path=require('path');
 const root=path.resolve(__dirname,'../..');
 const src=fs.readFileSync(path.join(root,'client-source/mob-2d-r1395-data.js'),'utf8');
 const win={__STORYWORLD_MOB_DIR_ART_R1377_DATA__:{enemies:{}}};
-new Function('window',src)(win);
+for(const f of ['samong-art-r1394-data.js','mob-2d-r1395-data.js'])new Function('window',f==='mob-2d-r1395-data.js'?src:fs.readFileSync(path.join(root,'client-source',f),'utf8'))(win);
 const E=win.__STORYWORLD_MOB_DIR_ART_R1377_DATA__.enemies;
 let fail=0;const ok=(c,m)=>{console.log((c?'ok  ':'FAIL')+' '+m);if(!c)fail++;};
 const T={'dist00-boss@dist00':['455-root-gatekeeper','뿌리의 문지기'],'mb-dist02@dist02':['456-horned-swamp-lord','늪의 뿔악마 군주'],'mb-dist03@dist03':['458-crimson-path-pursuer','핏빛 수호로 추격자']};
@@ -20,4 +20,9 @@ for(const [k,[dir,name]] of Object.entries(T)){
  // 회귀: 기존 시트 7종은 그대로
  for(const n of ['walk_side','atk_side','walk_up','atk_up','walk_down','atk_down','idle_side','hit_side'])ok(!!(e.sheets||{})[n],k+' 기존 '+n+' 유지');
 }
+// 거짓천국 근위천사: 에피소드1 a11-c1 도 R1394-14 새 시트(사몽과 같은 몹·이름)로 연결 — 옛 r380 v1 한 장 그림에서 벗어남
+{const k='a11-c1@ep1a11',e=E[k],s=E['@samong:거짓천국 근위천사'];ok(!!e&&e.name==='거짓천국 근위천사',k+' 표 항목·이름');
+ if(e){for(const n of ['idle_side','walk_side','atk_side','hit_side','walk_up','atk_up','walk_down','atk_down']){const a=e.sheets&&e.sheets[n];ok(!!a&&/^assets\/r1394\/14-false-heaven-sentry-angel\//.test(a.path),k+' '+n+' R1394-14 시트');if(a)ok(fs.existsSync(path.join(root,'runtime-text',a.path)),k+' '+n+' 파일');}
+  ok(e.sheets&&e.sheets.death_side===undefined,k+' 죽음 시트는 아직 없음(공용 연기)');ok(!!s&&e.sheets.walk_side.path===s.sheets.walk_side.path,k+' 사몽 표와 같은 그림');
+  ok(E['@samong:거짓천국 근위천사']===s&&s.name==='거짓천국 근위천사','사몽 항목은 그대로');}}
 console.log(fail?('FAILED '+fail):'ALL OK');process.exit(fail?1:0);
