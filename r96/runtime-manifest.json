@@ -27628,6 +27628,11 @@
       "sha256": "1e60ab7a54bceaa01f6b836a89a5a5bcb22d9061ecf9474c8f92dab037c67502"
     },
     {
+      "path": "assets/r1395/455-root-gatekeeper/death_side6.webp",
+      "bytes": 186972,
+      "sha256": "878d786e564d5c531914dcfe6e2d5d603ab59a9115b74e0bdf905b5f6fe606a2"
+    },
+    {
       "path": "assets/r1395/455-root-gatekeeper/hit_side3.webp",
       "bytes": 140664,
       "sha256": "b794056cce868d25e29d67ae956efb771ae1b438e561c73ba17e029043b4ce20"
@@ -27668,6 +27673,11 @@
       "sha256": "2f0ace41ab797fb9ac520a2fb85bb48893210a064af399bc2e0b7b257aebc753"
     },
     {
+      "path": "assets/r1395/456-horned-swamp-lord/death_side6.webp",
+      "bytes": 178674,
+      "sha256": "f3df12d8c9a8b669350af65dee1b2ac08aa9b15523d0c9fca56414ba7a9c09fb"
+    },
+    {
       "path": "assets/r1395/456-horned-swamp-lord/hit_side3.webp",
       "bytes": 170534,
       "sha256": "70b9924733e1a84a2f763d24f996bd6c041f1a5d057af588232a93595be1eb6a"
@@ -27706,6 +27716,11 @@
       "path": "assets/r1395/458-crimson-path-pursuer/atk_up6.webp",
       "bytes": 206038,
       "sha256": "a223c453de47ce81ce0cfda6eac2f6bfa42d2554640f901620a392027164e7b2"
+    },
+    {
+      "path": "assets/r1395/458-crimson-path-pursuer/death_side6.webp",
+      "bytes": 219230,
+      "sha256": "f1308d37836b1323b623a644c23ed7f4db53abac2a30b179cf0da6ba47027fb1"
     },
     {
       "path": "assets/r1395/458-crimson-path-pursuer/hit_side3.webp",
@@ -78894,8 +78909,8 @@
     },
     {
       "path": "mob-2d-r1395-data.js",
-      "bytes": 196985,
-      "sha256": "b06b86674ab56d4cf0967d7d8ef070d2c2e58b5eef1ebb5d83583292d4c95d65"
+      "bytes": 197331,
+      "sha256": "813749353a6313c6f28ff1601b52df4e5b4c9c56cf951ce3ef097096ed58f1f0"
     },
     {
       "path": "mob-2d-r1452-data.js",
@@ -80708,8 +80723,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 16141,
-  "totalBytes": 2298266248,
+  "fileCount": 16144,
+  "totalBytes": 2298851470,
   "webHTMLSha256": "c71cba968785f158e2db9c121e425cb38c9f15b81d33e96e0e26bd48a9bbc105",
   "largest": [
     {

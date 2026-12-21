@@ -1117,6 +1117,8 @@ jobs:
         run: python3 r96/qa/r1454/r1454-sheet-check.py
       - name: R1466 winged 2D mobs and bosses flap wings in idle and walk sheets (like the ash moth) CPU check
         run: node r96/qa/r1466/r1466-cpu-check.cjs
+      - name: R1518 boss death sheets (gatekeeper 455, horned swamp lord 456, crimson pursuer 458) table and files CPU check
+        run: node r96/qa/r1518/r1518-cpu-check.cjs
       - name: R1453 user story edit applied to canon, voice, captions, beats (CPU)
         run: node r96/qa/r1453/r1453-cpu-check.cjs
       - name: R1457 user story edit 2 (samong prelude, threshold, S-01) applied to samong text with voice ids (CPU)
