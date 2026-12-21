@@ -265,7 +265,7 @@ function step(dt){const x=ensureRun();if(!x)return false;const b=B(),S=x.S,t=now
  const ps=walkers(),mp=G(()=>b.multi(),false),on=q=>ps.some(p=>Math.hypot(p.x-q.x,p.y-q.y)<C.ENTER_R);
  if(ps.length&&!b.busy()&&(mp||!G(()=>modal,false))){/* 멀티는 강화 창을 열어 둔 채로도 전투가 흐른다 → 창 때문에 문이 막히지 않는다 */
   for(const k of so){if(!k.open)continue;const spot=x.portal&&x.portal.side===k.side?x.portal:portalSpot(A,k.side);if(spot&&on(spot)){enterDuel(k.key,k.side);return true;}}/* R1508b: 열린 쪽 어느 문이든 */
-  if(!mp)for(const k of ['S','W','N']){const h=wings[k];if(!h||!G(()=>h.ready()===true,false))continue;const q=portalSpot(A,k);if(on(q)){enterWing(k,h);return true;}}}
+  if(!mp&&!(wallR1513()<(x.wingRest||0)))for(const k of ['S','W','N']){const h=wings[k];if(!h||!G(()=>h.ready()===true,false))continue;const q=portalSpot(A,k);if(on(q)){enterWing(k,h);return true;}}}
  ui(t);return true;}
 function enterDuel(key,side){const x=X,b=B(),S=x.S,ent=side?sideAt(side,x.idx,x.sIdx,x.wIdx):chainAt(x.idx,x.sIdx,x.wIdx);if(!ent||x.busy||side&&!ent.avail)return false;const host=hostOf(ent.id);if(!host){say('문이 열리지 않았습니다 · 사몽 장을 찾지 못했습니다',3);return false;}x.busy=true;G(()=>window.__STORYWORLD_MOB_DIR_ART_R1377__.warmDuel(ent.id,ent.name,host),0);/* R1504d */
  x.simP=simParams();x.sim={core:S.core.hp,mobs:waveAlive(),w:waveClean(x.w),over:false};x.simAcc=0;b.creditGems();x.duel={idx:ent.i,side:ent.side,finale:ent.finale,id:ent.id,name:ent.name,key,boss:null,state:'enter',leave:false,t0:now()};
@@ -308,8 +308,13 @@ function duelLost(){const x=X,D=x&&x.duel;if(!D||!G(()=>room.survivalR600.duelR1
  try{player.hp=Math.max(1,maxHP()*C.LOSE_HP);player.invincible=Math.max(+player.invincible||0,2.5);player.invReason='귀환';}catch(e){fail(e);return false;}
  if(D.state==='in'||D.state==='enter'){D.state='lost';delete x.keep[keepKey(D)];stats.losses++;}return true;}
 function enterWing(k,h){const x=X,b=B();if(x.busy)return;x.busy=true;/* R1485: 들어갈 때 본진 물결(살아 있는 몹·코어·물결 단계)을 적어 두고 돌아오면 그대로 되살린다 — 전에는 탑에 들어갔다 나오면 남은 물결이 통째로 사라졌다 */const snap=G(()=>room&&room.survivalR600?{core:x.S.core.hp,mobs:waveAlive(),pos:G(()=>waveSpots(),[]),w:waveClean(x.w)}:null,null);
- const api={suspend:()=>{x.suspended=true;},resume:()=>{x.suspended=false;x.back=snap?{sim:snap}:{};return b.go(x.S.i,{back:true});}};
- Promise.resolve().then(()=>h.enter(api)).catch(fail).finally(()=>{x.busy=false;});}
+ const home=G(()=>room,null);/* R1513(12-21, 죠죠 "무한의탑에 안 들어가지고 본부로 강제귀환"): 탑 층을 못 불러와 본진 방이 그대로면 본진을 다시 짓지 않는다
+   — 전에는 resume 이 늘 b.go(back) 로 본진을 새로 지어 영웅을 시작 자리로 순간이동시켰다(물결 그림도 한 번 지워졌다 되살아남). */
+ const api={suspend:()=>{x.suspended=true;},resume:()=>{x.suspended=false;
+  if(home&&G(()=>room,null)===home&&home.survivalR600&&!home.towerR1431&&!home.survivalR600.duelR1430&&G(()=>SV().here(),false)){stats.resumeKept=(stats.resumeKept||0)+1;return true;}
+  x.back=snap?{sim:snap}:{};return b.go(x.S.i,{back:true});}};
+ Promise.resolve().then(()=>h.enter(api)).then(ok=>{if(ok!==true&&G(()=>room,null)===home)x.wingRest=wallR1513()+WING_REST;/* R1513: 못 들어갔으면 포탈 위에 서 있어도 4초 쉰 뒤 다시 */},fail).finally(()=>{x.busy=false;});}
+const WING_REST=4000,wallR1513=()=>typeof performance!=='undefined'&&performance&&typeof performance.now==='function'?performance.now():Date.now();
 
 // ── 멀티 ──
 const MPX=()=>G(()=>window.__STORYWORLD_SURVIVAL_COOP_R1149__,null);
