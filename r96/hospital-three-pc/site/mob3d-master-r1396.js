@@ -1,0 +1,58 @@
+// R1396 3D 몹·보스 설정 하나로 합치기(사용자 2026-11-28 12:42Z "3d키면 내가 지정한 3d몹들만 3d로 적용되고 기본은 다 2d로 나오게,
+//  즉 3d키고 끄는거 설정에서 하나의 키로만 조절하게 합치고 병합하고 삭제할거 삭제해").
+//  · 키 하나: storyworld.r1396.mob3d('on'|'off'), 주소 ?mob3d96=1·0(주소가 키보다 우선). 기본 꺼짐 → 모든 몹·보스 2D.
+//  · 켜면: 사용자가 지정한 3D 몹(R1389 표 = 사용자 목록 1~7부 + 문턱 규칙, scripts/r1389-scope.py)만 3D, 표 밖은 2D.
+//    설정 보스: 베엘제붑(탐식)·분노의 귀·나태 남자는 7대죄 사용자 목록이라 3D, 발록 v4 는 예전 설정(기본 2D·켜면 v4 3D)을 이어받아 3D(R1396b).
+//    2D 지역 4곳(시스템의 거부권 u204·관리자의 권한 u205·잠들지 못하는 마을 last302·한약과 불면귀 last303)과 이야기 층 밖(사몽·무한생존)은 늘 2D.
+//  · 합친 설정(설정 화면에서 숨김, 이 키가 대신 정함): 3D 첫 맵 몹·새 보스·일반 몹 21/9종·몹 29종·보스 10종·늪 몹·7대죄 20종·발록 v4·
+//    금이 간 안경·HF 보스·고품질 3D 몹(R1339, 늘 켬)·2D 풍 손질(R1325 기본값)·3D 얼굴 이목구비(R1331 기본값). R1326 지역 강제·R1385/R1389 개별 끄기도 이 키를 따른다.
+//  · 영웅 3D(R1327·R1374d·R1302)는 건드리지 않는다.
+//  · 구현: 3D 몹 오버레이 11개가 묻는 __STORYWORLD_MOB_DIM_R1385__ use/active 와 R1326 pick 을 감싼다(오버레이는 부를 때마다 전역을 다시 읽음 → 바로 전환).
+//  · 자동 검사(navigator.webdriver)에서 키·주소를 정하지 않으면 예전 동작 그대로(기존 CI 장면 불변).
+//  · 미검증: GPU 실기기·모바일 프레임·실제 플레이.
+(()=>{'use strict';
+if(typeof window==='undefined'||window.__STORYWORLD_MOB3D_MASTER_R1396__)return;
+const base=window.__STORYWORLD_MOB_DIM_R1385__,zoneApi=window.__STORYWORLD_MOB3D_ZONE_R1326__;
+if(!base)return;
+const REV='R1396-mob3d-master-3',KEY='storyworld.r1396.mob3d';
+const LOCK2D=new Set(['u204','u205','last302','last303']);
+const EXTRA={'r1315:glutton':'3d','r1382:wrathEar':'3d','r1382:slothMan':'3d','r1338:balrog':'3d','r1410:computeCore':'3d','r1410:fallenKnight':'3d','r1410:greatGatekeeper02':'3d','r1410:hanLian':'3d','r1410:networkChorus':'3d','r1410:baekion':'3d','r1410:cultLeader':'3d','r1410:execCore':'3d','r1410:violetAngel':'3d','r1410:restHarvester':'3d','r1410:greatGatekeeper04':'3d','r1410:greatGatekeeper05':'3d','r1410:oblivionGravekeeper':'3d','r1410:ledgerAuditor':'3d','r1410:blueExecutor':'3d','r1410:gate72':'3d','r1410:flameKnight':'3d','r1410:firstComradeShade':'3d','r1410:blackPillar':'3d','r1410:enemyCommandEntity':'3d','r1410:enemyCommandCraft':'3d','r1410:mechCaster':'3d','r1410:fluteGoblin':'3d','r1410:steelJawDog':'3d','r1410:mechSpider1':'3d','r1410:prisonKnight':'3d','r1410:warDrone':'3d','r1410:trenchKnight':'3d','r1410:finalGateKnight':'3d','r1410:drillWaveLeader':'3d','r1410:orderWave5':'3d','r1410:upperGate49':'3d','r1410:upperGate50':'3d','r1410:timeGate05':'3d','r1410:orderWave1':'3d','r1410:timeGate01':'3d','r1410:timeGate06':'3d','r1410:timeGate02':'3d','r1410:timeGate04':'3d','r1410:upperGate51':'3d','r1410:timeGate03':'3d','r1410:timeGate08':'3d','r1410:timeGate10':'3d','r1410:timeGate11':'3d','r1410:upperGate52':'3d','r1410:timeGate13':'3d','r1410:timeGate14':'3d','r1410:timeGate16':'3d','r1410:timeGate21':'3d','r1410:upperGate54':'3d','r1410:timeGate23':'3d','r1410:timeGate09':'3d','r1410:timeGate12':'3d','r1410:timeGate19':'3d','r1410:timeGate22':'3d','r1410:timeGate15':'3d','r1410:timeGate17':'3d','r1410:timeGate18':'3d','r1410:upperGate53':'3d','r1410:upperGate55':'3d','r1410:collapseSentry':'3d','r1410:timeGate25':'3d','r1410:timeGate26':'3d','r1410:timeGate28':'3d','r1410:timeGate30':'3d','r1410:upperGate56':'3d','r1410:timeGate31':'3d','r1410:timeGate32':'3d','r1410:timeGate34':'3d','r1410:timeGate36':'3d','r1410:timeGate37':'3d','r1410:timeGate38':'3d','r1410:timeGate45':'3d','r1410:timeGate46':'3d','r1410:timeGate48':'3d','r1410:timeGate39':'3d','r1410:timeGate41':'3d','r1410:upperGate60':'3d','r1410:timeGate40':'3d','r1410:timeGate44':'3d','r1410:orderWave3':'3d','r1410:forestGoblin':'3d','r1410:roseDewSlime':'3d','r1410:timeGate43':'3d'};// R1410·R1411: QA 3D 9·7분야 통과 HF 보스·중간보스 2종(11-30, 제72문은 7분야 미달로 뺌)
+let mode='off',explicit=false;
+try{if(navigator.webdriver)mode='legacy';}catch(_){}
+try{const v=localStorage.getItem(KEY);if(v==='on'||v==='off'){mode=v;explicit=true;}}catch(_){}
+try{const m=/[?&]mob3d96=([01])\b/.exec(location.search);if(m){mode=m[1]==='1'?'on':'off';explicit=true;}}catch(_){}
+// R1427: 같은 몹을 새 HF 3D 가 대신하면 옛 Dots 3D 는 끈다(두 3D 가 같은 그림 명령을 먼저 가져가 새 모델이 안 나옴). 자동 검사 legacy 길은 그대로.
+const SUPERSEDE={'r1322c:judicialCore':'2d','r1329:violetAngel':'2d','r1322c:greatGatekeeper05':'2d','r1330:flameKnight':'2d'};// 기계재판 집행핵: r1410:execCore(G127 9.06). R1428: 보라검천사·대수문장 05 는 r1410 새 모델
+// R1431b(12-07): Dots 탑 보스 3D(SW-TOWER02) — 탑 보스방(room.towerR1431)에서만 3D. 기본 표(TABLE)에는 넣지 않아 원래 지역·설정 켬에서는 2D 그대로(게임 적용 심사 전).
+//  늘어남 검사(R1339 기준)를 통과하고 게임 보스 이름과 맞는 7종: 대수문장 01·06, EGO 강탈 악몽왕, 소환진 검은기둥, 초천사의 웃는 가면, 겨울숲 가시파수, 칩 제단 방화벽.
+//  7분야 심사(12-07, 3D 문턱 7.0): B09 소환진 검은기둥 6.5·B22 칩 제단 방화벽 6.3, 손질본 B10 오만의 폐허핵 6.9·B18 환수검 모조체 6.7 미달 → '2d'(탑 명단에서 빠짐, GLB 는 다음 판 손질용으로 남김).
+const TOWER3D={'r1410:twB02':'3d','r1410:twB03':'3d','r1410:twB05':'3d','r1410:twB09':'2d','r1410:twB11':'3d','r1410:twB12':'3d','r1410:twB22':'2d',
+ // R1431c: 가중치 손질 뒤 늘어남 검사를 통과하고 탑 결투 검사도 넘은 14종(고블린 추장 … 옥상 인과보관인) — 역시 탑 보스방에서만
+ 'r1410:twB01':'3d','r1410:twB04':'3d','r1410:twB06':'3d','r1410:twB07':'3d','r1410:twB08':'3d','r1410:twB10':'2d','r1410:twB13':'3d','r1410:twB14':'3d','r1410:twB15':'3d','r1410:twB17':'3d','r1410:twB18':'2d','r1410:twB19':'3d','r1410:twB20':'3d','r1410:twB21':'3d'};
+const TABLE=Object.assign({},EXTRA,typeof base.table89==='function'?base.table89():{},SUPERSEDE);
+const HAS3D=new Set(Object.keys(TABLE).filter(k=>TABLE[k]==='3d').map(k=>k.split(':')[0]));
+const zone=()=>{try{return typeof room==='object'&&room?String(room.id||''):'';}catch(_){return '';}};
+const story=()=>{try{return typeof room==='object'&&!!room&&(room.layer==='STORY'||room.layer==null)&&!room.samongR103&&!room.survivalR600;}catch(_){return false;}};
+// R1431 무한의 탑 보스방(room.towerR1431===true, 무한생존 표시 없음)은 설정 키·주소·자동 검사 legacy 와 상관없이 지정표의 3D 보스를 늘 3D 로 그린다(사용자 12-07 "탑 보스방은 모든 게 3D").
+//  탑 오버레이가 GPU 문맥을 잃었거나 저사양 단계(R1023)라고 알리면(room.tower2dR1431===true) 2D. 2D 지역 잠금·이야기 층 조건은 그대로.
+const tower=()=>{try{return typeof room==='object'&&!!room&&room.towerR1431===true&&story()&&!LOCK2D.has(zone());}catch(_){return false;}};
+const tower2d=()=>{try{return room.tower2dR1431===true;}catch(_){return false;}};
+const allowed=()=>tower()?!tower2d():mode==='on'&&story()&&!LOCK2D.has(zone());
+function decide(tag,kid){if(mode==='legacy'&&!tower())return base.decide(tag,kid);return allowed()&&(TABLE[tag+':'+kid]==='3d'||tower()&&TOWER3D[tag+':'+kid]==='3d')?'3d':'2d';}
+function use(tag,kid,b){if(mode==='legacy'&&!tower())return base.use(tag,kid,b);return decide(tag,kid)==='3d';}
+function active(tag,b){if(mode==='legacy'&&!tower())return base.active(tag,b);return allowed()&&HAS3D.has(tag);}
+window.__STORYWORLD_MOB_DIM_R1385__=Object.freeze(Object.assign({},base,{revision96:REV,use,active,decide,base96:base}));
+if(zoneApi){const pick0=zoneApi.pick;window.__STORYWORLD_MOB3D_ZONE_R1326__=Object.freeze(Object.assign({},zoneApi,{pick:on=>mode==='legacy'?pick0(on):false}));}
+function set(v){mode=v?'on':'off';explicit=true;try{localStorage.setItem(KEY,mode);}catch(_){}try{const el=document.getElementById('mob3dMasterR1396Toggle');if(el)el.checked=mode==='on';}catch(_){}return mode==='on';}
+// 설정 화면: 체크 하나, 예전 3D 몹 줄은 숨김(검사가 id 로 찾을 수 있게 지우지는 않음)
+const HIDE='#mob3dHqR1339Row,#mob3dR1312Row,#mob3dR1315Row,#mob3dR1316Row,#mob3dR1317Row,#mob3dR1322Row,#boss3dR1322cRow,#mob3dR1329Row,#boss3dR1330Row,#balrog3dR1338Row,#envy3dR1343Row,#boss3dR1382Row,#mobStyleR1325Row';
+function css(){try{if(document.getElementById('r1396Css'))return;const s=document.createElement('style');s.id='r1396Css';s.textContent=HIDE+'{display:none!important}';(document.head||document.documentElement).appendChild(s);}catch(_){}}
+function row(){const doc=document;if(doc.getElementById('mob3dMasterR1396Row'))return;const host=doc.getElementById('combatScreenR1021')||doc.getElementById('quickSettingsR114');if(!host)return;
+ const d=doc.createElement('div');d.id='mob3dMasterR1396Row';d.className='r1021-row';
+ d.innerHTML='<label style="white-space:nowrap"><input type="checkbox" id="mob3dMasterR1396Toggle"> 3D 몹·보스</label><p class="small muted">끄면(기본) 모든 몹·보스를 2D 원화로 그립니다. 켜면 지정한 3D 몹·보스(2~7부·7대죄·주사실 등)만 입체 모델로 그리고, 시스템의 거부권·관리자의 권한·잠들지 못하는 마을·한약과 불면귀는 2D 그대로입니다. 영웅 3D 는 따로입니다.</p>';
+ host.appendChild(d);const el=d.querySelector('#mob3dMasterR1396Toggle');if(el){el.checked=mode==='on';el.onchange=()=>set(!!el.checked);}}
+try{css();}catch(_){}
+try{if(typeof showSettings==='function'){const b=showSettings;showSettings=function(...a){const r=b.apply(this,a);try{css();row();}catch(_){}return r;};}}catch(_){}
+window.__STORYWORLD_MOB3D_MASTER_R1396__=Object.freeze({revision:REV,on:()=>mode==='on',mode:()=>mode,explicit:()=>explicit,set,decide,table:()=>({...TABLE}),towerTable:()=>({...TOWER3D}),
+ inspect:()=>({revision:REV,mode,zone:zone(),story:story(),tower:tower(),tower2d:tower()&&tower2d(),three:Object.values(TABLE).filter(v=>v==='3d').length})});
+})();

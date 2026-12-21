@@ -28,8 +28,10 @@ const b=cmp(ed.sam,GS);ok('사몽 서문~S-07 paragraphs equal v4 ('+b.c+')',b.c
 ok('zone bodySHA256 matches paragraphs',Object.values(C.zones).every(z=>z.bodySHA256===sha(z.blocks.flatMap(b=>b.paras).join('\n\n'))));
 // 범위 밖(사몽역행·M·epilogue·record·S-06) 은 예전 정본(R448 총집본) 그대로
 const r448=fs.readFileSync(R('story-source/hapil-canon-r448-samong-aspect.txt'),'utf8').replace(/\s+/g,' ');
-const out=[];for(const k of Object.keys(S.sections))if(!SAM_SCOPE.includes(k))for(const p of GS(k))if(!r448.includes(p.replace(/\s+/g,' ').trim()))out.push(k+':'+p.slice(0,20));
-ok('사몽역행 and later sections untouched (still R448 text)',!out.length&&Object.keys(S.sections).length===45,out.slice(0,3));
+// R1521(2026-12-21): 사몽역행 이후도 사용자 편집본(12-21)으로 바뀌었으므로 R448 총집본 또는 12-21 편집본 문단이면 통과한다.
+const r1521=fs.readFileSync(R('story-source/hapil-user-edit-20261221-samong-reverse-ending.txt'),'utf8').replace(/\s+/g,' ');
+const out=[];for(const k of Object.keys(S.sections))if(!SAM_SCOPE.includes(k))for(const p of GS(k))if(!r448.includes(p.replace(/\s+/g,' ').trim())&&!r1521.includes(p.replace(/\s+/g,' ').trim()))out.push(k+':'+p.slice(0,20));
+ok('사몽역행 and later sections are R448 text or the 12-21 user edit',!out.length&&Object.keys(S.sections).length===45,out.slice(0,3));
 // 녹음: 바뀐 문단은 문장 수가 같고, 새 문장 id 의 mp3 는 예전 문장 mp3 와 바이트가 같다
 const sent=t=>{const o=[];String(t).split(/\n\s*\n/).forEach(p=>{p=p.replace(/\s+/g,' ').trim();if(!p)return;(p.match(/[^.?!…。]+(?:[.?!…。]+["”’」』)]*|$)/g)||[p]).forEach(r=>{r=r.trim();if(r)o.push(r);});});return o;};
 const idOf=s=>crypto.createHash('sha1').update(s.trim()).digest('hex').slice(0,16),IDS=new Set(VD.ids),mp=i=>R('r96/runtime-text/assets/r381/voice/'+i+'.mp3');
