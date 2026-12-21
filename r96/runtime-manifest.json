@@ -22178,6 +22178,11 @@
       "sha256": "e357b5ea564d4131fd043311d4f2f0f6bc995dec36611310558231153ffa3ff1"
     },
     {
+      "path": "assets/r1395/029-fallen-angel-knight/cast_side6.webp",
+      "bytes": 250634,
+      "sha256": "61b246320941d79617455291b0f92ed308bc7ae57775e3cc5435e7de00542fb6"
+    },
+    {
       "path": "assets/r1395/029-fallen-angel-knight/walk_down4.webp",
       "bytes": 169168,
       "sha256": "6e3977b4c1ade7d103c6d05d8193b5a2222209e68586abb75125ddc84e4abc8d"
@@ -71223,6 +71228,21 @@
       "sha256": "151d0d3675e1a1eb8002048b602a6e1fbefc85c5fdc34cd0438cf912b35f9354"
     },
     {
+      "path": "assets/relic-icons/relic-sheet-1.png",
+      "bytes": 417772,
+      "sha256": "290627109c9fef52d3cc54b71008a8efded98511d5ac277ebe26e70ea6e2ac33"
+    },
+    {
+      "path": "assets/relic-icons/relic-sheet-2.png",
+      "bytes": 427912,
+      "sha256": "465947fdf31fd9109a46288c6d4e64c0dc8d004517a9c1bc11ccdd31a29fe668"
+    },
+    {
+      "path": "assets/relic-icons/relic-sheet-3.png",
+      "bytes": 56896,
+      "sha256": "4a54329859af8309a82ad567a79dcb81e3ab8c9f3181f2d9ca538fe4863e9cc0"
+    },
+    {
       "path": "assets/scenery-r59/brain.webp",
       "bytes": 356306,
       "sha256": "14f3ea603f0d2500fc3c8bcbf0b545ad8b38297737cb3161941d63fb626ea054"
@@ -78339,8 +78359,8 @@
     },
     {
       "path": "hero-defense-r720.js",
-      "bytes": 79493,
-      "sha256": "c20242dae4a0aab80c71d1fd5cef22d4b4f88231b78763900ccd24534f46e797"
+      "bytes": 79737,
+      "sha256": "bb05688de22a40bff9148a08c6300b543ed2a3e0afadc4be0509f0bbc1276ef3"
     },
     {
       "path": "hero-dots-fx-r1041.js",
@@ -78909,8 +78929,8 @@
     },
     {
       "path": "mob-2d-r1395-data.js",
-      "bytes": 197331,
-      "sha256": "813749353a6313c6f28ff1601b52df4e5b4c9c56cf951ce3ef097096ed58f1f0"
+      "bytes": 197446,
+      "sha256": "8839c8db19e1589e2b0253a6adb108204c21f5489316915636489072d87283be"
     },
     {
       "path": "mob-2d-r1452-data.js",
@@ -80309,8 +80329,8 @@
     },
     {
       "path": "survival-relic-r1482.js",
-      "bytes": 39094,
-      "sha256": "769f36d47b8f0e24bb6aecb7aa09178bf0eeee938674493473d2f5ddb6f72808"
+      "bytes": 51862,
+      "sha256": "cef56b70eba4a21956ebf824c1cc739fd597d2c81bf84f8cca4c015dd2604d90"
     },
     {
       "path": "survival-samong-r1006.js",
@@ -80324,8 +80344,8 @@
     },
     {
       "path": "survival-wings-r1430.js",
-      "bytes": 68339,
-      "sha256": "0e197eb5b560dc8dea100c572f2ae556b50701f5848acdc4e009a9e7e9019547"
+      "bytes": 69683,
+      "sha256": "341ec1f56af513d615d3d041054e648b7d3f38a3f27444de2e3388eeb6b57228"
     },
     {
       "path": "swamp-hands-r474.js",
@@ -80419,8 +80439,8 @@
     },
     {
       "path": "tower-3d-r1431.js",
-      "bytes": 170085,
-      "sha256": "eda844e1d90d9412d7a65060d7c5934f42ba453bbcd2cf7cf5c5e16c2d2296da"
+      "bytes": 171703,
+      "sha256": "516e19cd690cdf13b10b6f266297f996f94cb3fdd6c49d440fd48ca08e6db121"
     },
     {
       "path": "tower-full3d-r1487.js",
@@ -80723,8 +80743,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 16144,
-  "totalBytes": 2298850879,
+  "fileCount": 16148,
+  "totalBytes": 2300020182,
   "webHTMLSha256": "c71cba968785f158e2db9c121e425cb38c9f15b81d33e96e0e26bd48a9bbc105",
   "largest": [
     {

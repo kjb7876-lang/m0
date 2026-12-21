@@ -140,7 +140,7 @@ const t7=(async()=>{const t=await toFinal();const {g,log}=t;
 // 8) 새 WebGL·새 캔버스 없음, 그림은 기존 그린 그림(VFX·PROPS) 사용, R720 창·스크립트 순서
 assert(!/getContext\s*\(/.test(src)&&!/createElement\(\s*['"]canvas/.test(src));
 assert(/PROPS\.clock/.test(src)&&/VFX\.heal/.test(src));
-assert(hd.includes('R1482()?.panelHtml?.(st.crystals)')&&hd.includes('R1482()?.bind?.(render)')&&hd.includes('towerHtml+relicHtml+'));
+assert(hd.includes('R1482()?.panelHtml?.(st.crystals)')&&hd.includes('R1482()?.bind?.(render)')&&hd.includes('relicHtml+String(')&&hd.indexOf('relicHtml+String(')>hd.indexOf('r720Slots'));/* R1515: 성유물 칸은 배치 자리 아래 */
 const at=s=>html.indexOf('<script src="./'+s+'"></script>');
 assert(at('survival-relic-r1482.js')>at('survival-tower-progression-r1477.js')&&at('survival-tower-progression-r1477.js')>0,'R1477 뒤');
 assert(at('hero-defense-r720.js')>0&&at('hero-defense-r720.js')<at('survival-relic-r1482.js'),'R720 뒤');
