@@ -269,7 +269,7 @@ const ATLAS_MAP=Object.freeze({
  // Sheet 3 (2종, 1x2)
  edgeN:Object.freeze([3,0,0]),wardN:Object.freeze([3,0,1])
 });
-const atlasOk={1:true,2:true,3:true};
+const atlasOk={1:false,2:false,3:false};
 try{if(typeof Image==='function'){for(const k of [1,2,3]){const _im=new Image();_im.onload=()=>{atlasOk[k]=true;};_im.onerror=()=>{atlasOk[k]=false;};_im.src=ATLAS_SHEETS[k].url;}}}catch(_){atlasOk[1]=atlasOk[2]=atlasOk[3]=false;}
 const FAM_COL=Object.freeze({edge:'#f09a86',shade:'#98e0f0',ward:'#a8e0b8',time:'#f0d48a'});
 const TIER_COL=Object.freeze({1:'#8e97a4',2:'#9b72cf',3:'#d8a84a'});
