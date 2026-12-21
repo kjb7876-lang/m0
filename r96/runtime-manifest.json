@@ -78694,8 +78694,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6593784,
-      "sha256": "c71cba968785f158e2db9c121e425cb38c9f15b81d33e96e0e26bd48a9bbc105"
+      "bytes": 6593829,
+      "sha256": "1eb6a96bb74756db5f67085108bfcebb137b84e830d730bf027271bf5740438d"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -79061,6 +79061,11 @@
       "path": "mob-attack-dots-r1065.js",
       "bytes": 33726,
       "sha256": "4c459f488a67fddb9ce10c66cef5b36390710099e3a7a6b25ce1eeb2e6fc37d4"
+    },
+    {
+      "path": "mob-curve-r1520.js",
+      "bytes": 3210,
+      "sha256": "10084d35c0b71c70be4ede09b48d4641ff9b64bc4c98860264a37d036025eedc"
     },
     {
       "path": "mob-dash-r1221.js",
@@ -80324,8 +80329,8 @@
     },
     {
       "path": "survival-r600.js",
-      "bytes": 109805,
-      "sha256": "ae9debcebee43e5ec60714657de77ce43eaaaa7a9f2da5ff2ba19abbaf0fc0cd"
+      "bytes": 110244,
+      "sha256": "9448606ed652724b13e2329efabf82259830a86a4e9ce9867e6d8f8060da1469"
     },
     {
       "path": "survival-relic-r1482.js",
@@ -80743,9 +80748,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 16148,
-  "totalBytes": 2300068849,
-  "webHTMLSha256": "c71cba968785f158e2db9c121e425cb38c9f15b81d33e96e0e26bd48a9bbc105",
+  "fileCount": 16149,
+  "totalBytes": 2300072543,
+  "webHTMLSha256": "1eb6a96bb74756db5f67085108bfcebb137b84e830d730bf027271bf5740438d",
   "largest": [
     {
       "path": "index.html",

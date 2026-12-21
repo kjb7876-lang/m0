@@ -9,6 +9,8 @@ for v in rows:
   expected[v["path"]]=v["sha256"]
  if v["path"] == "hero-ascend-r1510.js":
   expected[v["path"]]=v["sha256"]
+ if v["path"] == "mob-curve-r1520.js":
+  expected[v["path"]]=v["sha256"]
  if v["path"] == "cinema-travel-cut-r1490.js":
   expected[v["path"]]=v["sha256"]
  if v["path"] == "survival-guide-r1498.js":
