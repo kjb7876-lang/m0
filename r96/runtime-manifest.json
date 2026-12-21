@@ -78339,8 +78339,8 @@
     },
     {
       "path": "hero-ascend-r1510.js",
-      "bytes": 18321,
-      "sha256": "182047b398f49d334d65b612c8f3d21b2bcf2c1a105fdea72def30a02d2d5689"
+      "bytes": 18308,
+      "sha256": "80f4fec4a7addba89dca802877f772c3c336485815c149d8d77f0e759952fb5e"
     },
     {
       "path": "hero-attack-tone-r1306.js",
@@ -80334,8 +80334,8 @@
     },
     {
       "path": "survival-relic-r1482.js",
-      "bytes": 51865,
-      "sha256": "55fd8e88ae8d90c1af11835ee177146ee17db3c96ccc9525a1841a090c3ed60a"
+      "bytes": 52325,
+      "sha256": "4f9ba892e38ec80c5cb4b37cf8a01793e4e0bb065d1e78f4791753e37b3160f5"
     },
     {
       "path": "survival-samong-r1006.js",
@@ -80449,8 +80449,8 @@
     },
     {
       "path": "tower-full3d-r1487.js",
-      "bytes": 121554,
-      "sha256": "0ec5cb49d0b565318d9a1eb1acebfd7ec23625cd707cf6863f674887b9b55264"
+      "bytes": 121823,
+      "sha256": "1eb3228a57e960f1cefe457048e5bec7c59e537362e5e4622cb0b25c5fcef0fd"
     },
     {
       "path": "tower-hero-model-r1509.js",
@@ -80749,7 +80749,7 @@
     }
   ],
   "fileCount": 16149,
-  "totalBytes": 2300072543,
+  "totalBytes": 2300073259,
   "webHTMLSha256": "1eb6a96bb74756db5f67085108bfcebb137b84e830d730bf027271bf5740438d",
   "largest": [
     {

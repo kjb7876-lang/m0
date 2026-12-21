@@ -106,7 +106,7 @@ function tint(root,col,k,t,bag){if(!root)return;
   if(!orig.has(m)){orig.set(m,{hex:m.emissive.getHex(),i:m.emissiveIntensity});stats.tinted++;}bag.add(m);
   const o0=orig.get(m);if(k>0){m.emissive.setHex(col);m.emissiveIntensity=Math.max(o0.hex?o0.i:0,0)+k*(.85+.15*Math.sin(t*2.4));}else{m.emissive.setHex(o0.hex);m.emissiveIntensity=o0.i;}}});}
 function restore(bag){if(!bag){restore(hostMats);restore(towerMats);return;}for(const m of bag){const o=orig.get(m);if(o){try{m.emissive.setHex(o.hex);m.emissiveIntensity=o.i;}catch(_){}}orig.delete(m);stats.restored++;}bag.clear();}
-function towerOff(){if(towerMats.size)restore(towerMats);if(tower.D){disposeDecor(tower.D);tower.D=null;}tower.a=null;}
+function towerOff(){if(towerMats.size)restore(towerMats);if(tower.D){disposeDecor(tower.D);tower.D=null;}}
 
 // ── 본진·쿼터뷰: R1302 공유 영웅 묶음 따라가기 ──
 const host=()=>{const r=G(()=>window.__STORYWORLD_PHASE1__.controller.state.three,null);return r&&r.scene&&r.T?r:null;};

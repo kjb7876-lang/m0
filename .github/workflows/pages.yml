@@ -1165,6 +1165,8 @@ jobs:
           node r96/qa/r1512/r1512-cpu-check.cjs
       - name: R1515 Relic icon atlas (34 relics on 3 sheets, per-sheet SVG fallback, relic box below deploy slots) CPU check
         run: node r96/qa/r1515/relic-atlas-check.cjs
+      - name: R1519 Bug bundle (tower hero decor kept across 3D/quarter round trip, fx height applied once, fps/lag-independent backstep+dodge distance, W dash hit uses cast yaw, death clears dash/guard, relic icons swap in place when sheet loads late) CPU check
+        run: node r96/qa/r1519/r1519-cpu-check.cjs
       - name: R1510c full-3D tower hero glow kept (host restore no longer wipes tower materials, tower decor and glow cleaned on exit, off switch restores both) CPU check
         run: node r96/qa/r1510/r1510c-cpu-check.cjs
       - name: R1510d full-3D tower scene dispose frees skinned-mesh bone textures (no 2-per-visit GPU texture build-up) CPU check
