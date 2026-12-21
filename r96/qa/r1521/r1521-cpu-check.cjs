@@ -25,14 +25,17 @@ ok('45 sections kept',Object.keys(S.sections).length===45);
  const e4={};let cur=null;for(const l of V4.slice(st,en)){const m=l.trim().match(/^\[([A-Za-z0-9\-]+)\.(\d{3})\]$/);if(m){cur=[];(e4[m[1]]=e4[m[1]]||[])[+m[2]-1]=cur;continue;}if(!cur)continue;if(!l.trim()||l.startsWith('── ')||l.startsWith('====')||/^  \S/.test(l)){if(cur.length)cur=null;continue;}cur.push(l.trim());}
  let cmpd=0;const b2=[];for(const[k,P]of Object.entries(e4)){if(!S.sections[k])continue;cmpd++;const g=GS(k);P.forEach((p,i)=>{if(g[i]!==p.join('\n'))b2.push(k+'.'+(i+1));});}ok('서문~S-07 still equal v4',!b2.length&&cmpd===21,b2.slice(0,4));}
 // 예전 문장이 어디에도 남지 않음
-const prev=require('child_process').execSync('git show HEAD:r96/client-source/samong-text-r103.js',{cwd:root,maxBuffer:1<<28}).toString();
-const pw={};vm.runInContext(prev,vm.createContext({window:pw,console}));const PS=pw.__STORYWORLD_SAMONG_TEXT_R103__;
+// 예전 문장: R448 총집본(story-source/hapil-canon-r448-samong-aspect.txt)에 있던 문장 중 지금 게임 글(사몽 원문·스토리 정본)에 없는 것. (git 이력에 기대지 않아 CI 에서도 같다)
 const sent=t=>{const o=[];String(t).split(/\n\s*\n/).forEach(p=>{p=p.replace(/\s+/g,' ').trim();if(!p)return;(p.match(/[^.?!…。]+(?:[.?!…。]+["”’」』)]*|$)/g)||[p]).forEach(r=>{r=r.trim();if(r)o.push(r);});});return o;};
-const newSet=new Set();for(const k of KEYS)for(const p of ed[k])sent(p).forEach(s=>newSet.add(s));
-const olds=new Set();for(const k of KEYS)PS.sections[k].blocks.flatMap(b=>b.paras).forEach((p,i)=>{if(p!==ed[k][i])sent(p).forEach(s=>{if(!newSet.has(s)&&s.length>=14)olds.add(s);});});
+vm.runInContext(src('story-canon-r106-data.js'),ctx);const CN=win.__STORYWORLD_STORY_CANON_R106__;
+const cur=new Set();for(const k of Object.keys(S.sections))for(const p of GS(k))sent(p).forEach(s=>cur.add(s));
+for(const z of Object.values(CN.zones))for(const b of z.blocks)for(const p of b.paras)sent(p).forEach(s=>cur.add(s));
+for(const p of CN.prologue.pre.split('\n\n').concat(CN.prologue.post.split('\n\n'),CN.finale.text.split('\n\n')))sent(p).forEach(s=>cur.add(s));
+let r448t=fs.readFileSync(R('story-source/hapil-canon-r448-samong-aspect.txt'),'utf8').replace(/\r\n/g,'\n');r448t=r448t.slice(r448t.search(/R-00\./));
+const olds=new Set();for(const s of sent(r448t.split('\n').filter(l=>!/^\[.*\]$|^=+$|^── /.test(l.trim())).join('\n\n')))if(s.length>=14&&/[.?!…。”’"]$/.test(s)&&!/──/.test(s)&&!cur.has(s))olds.add(s);
 const left=[];const ageFile=src('age15-text-r1054.js');
 for(const dir of['r96/client-source/','r96/runtime-text/'])for(const f of fs.readdirSync(R(dir))){if(!f.endsWith('.js')||f==='age15-text-r1054.js'||f==='samong-text-r103.js')continue;const t=fs.readFileSync(R(dir+f),'utf8');for(const o of olds)if(t.includes(o))left.push(dir+f+': '+o.slice(0,24));}
-ok('no earlier wording left in client-source or runtime-text ('+olds.size+')',olds.size>500&&!left.length,left.slice(0,4));
+ok('no earlier wording left in client-source or runtime-text ('+olds.size+')',olds.size>300&&!left.length,left.slice(0,4));
 // 15세 규칙: from 이 새 글에 있거나(적용됨) 예전 문장도 새 글에도 없으면 안 된다 → 남은 규칙은 모두 새 원문에서 찾아야 한다
 {const m=[...ageFile.matchAll(/\{at:\['samong','(R-\d\d)'\],from:'([^']*)',\s*to:'([^']*)'\}/g)];const dead=m.filter(([,k,f])=>!GS(k).some(p=>p.includes(f))).map(x=>x[1]+':'+x[2].slice(0,16));
  ok('15세 규칙(R-00·R-09)은 새 글에서도 찾아 바꾼다 — 안 맞는 규칙 없음 ('+m.length+')',m.length>=2&&!dead.length,dead);}
