@@ -980,15 +980,28 @@ try{document.addEventListener('keydown',ev=>{try{if(ev.repeat||ev.ctrlKey||ev.me
 // 버튼은 탑 안이면 늘 보이게(R1477 입구가 아니어도 exit() 가 들어오기 전 자리로 돌려보낸다)
 try{setInterval(()=>{try{if(S&&S.active&&here())courseControls(true);else if(!S||!S.active)courseControls(false);}catch(e){fail(e);}},500);}catch(e){fail(e);}
 function northReady(){const r=course();return r?.enabled()?r.northReady():unlocked();}
+// R1513(12-21, 죠죠 "무한의탑에 안 들어가지고 본부로 강제귀환"): 층 불러오기가 한 번 실패하면(엔진 로딩 겹침 등 일시 실패) 곧바로 본진으로 되돌렸다.
+//  → 들어갈 수 없는 때(로딩·다른 전환 중)는 본진을 멈추지 않고 그냥 넘기고, 실패하면 본진 방이 그대로인 동안 .7초 간격으로 두 번 더 해 본다.
+//  그래도 안 되면 안내 한 번. 포탈 위에 계속 서 있을 때의 쉼(4초)과 '방이 그대로면 본진을 다시 짓지 않기'는 본진 쪽(survival-wings enterWing)이 맡는다.
+const ENTRY_TRIES=3,ENTRY_GAP=700;
+/* 엔진 enterRegion 의 그림 읽기 실패 창('필수 그림을 읽지 못했습니다', 다시 읽기·이전 화면 단추)을 닫는다 — 다시 시도 전에 */
+function closeLoadFail(){try{if(typeof document!=='undefined'&&document.getElementById&&(document.getElementById('retryRegion')||document.getElementById('regionBack'))&&typeof closePanel==='function')closePanel(true);}catch(e){fail(e);}}
+const enterable=()=>!busy&&!entering&&G(()=>started,false)&&!G(()=>loading,false);
 async function courseWingEnter(api){
  const r=course();if(!r?.enabled())return wingEnter(api);
  if(S?.active||wingProgress)return false;
+ if(!enterable())return false;
  const token=r.begin();if(!token)return false;
  wingProgress=token;
- let sus=false,ok=false;
+ let sus=false,ok=false;const home=G(()=>room,null);
  try{if(typeof api?.suspend==='function'){await api.suspend();sus=true;}
-  ok=await enter({floor:token.floor,r1477Route:token});
+  for(let k=0;k<ENTRY_TRIES&&!ok;k++){
+   if(k){stats.entryRetries=(stats.entryRetries||0)+1;closeLoadFail();await new Promise(f=>setTimeout(f,ENTRY_GAP));
+    /* 본진 방이 그대로이고 같은 입장 차례일 때만 다시 */if(G(()=>room,null)!==home||!r.active(token)||S?.active)break;
+    for(let w=0;w<20&&!enterable();w++)await new Promise(f=>setTimeout(f,100));}
+   ok=await enter({floor:token.floor,r1477Route:token});}
  }catch(e){fail(e);}
+ if(!ok)stats.entryFails=(stats.entryFails||0)+1;
  if(ok&&r.active(token)){wingApi=api||null;courseControls(true);return true;}
  if(S?.active&&here()){wingApi=api||null;return exit();}
  if(sus&&r.active(token))try{await api?.resume?.();}catch(e){fail(e);}

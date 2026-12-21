@@ -1093,6 +1093,8 @@ jobs:
         run: python3 r96/qa/r1480/r1480-idle-check.py
       - name: R1480 new 2D table entries (reborn shield-mate B40, mech void wraith B92) in own data file (PIL)
         run: python3 r96/qa/r1480/r1480-new-entries-check.py
+      - name: R1517 fallen angel knight (l301-boss) side cast 6 cells (Dots SW-2D-R1504_1 cast_side6 r1; PIL)
+        run: python3 r96/qa/r1517/r1517-cast-check.py
       - name: R1464 samong bosses use their own 2D art and own story skill (no borrowed donor art/skill; 상대 초인 vibro blade + power-conduit finisher) CPU check
         run: node r96/qa/r1464/r1464-cpu-check.cjs
       - name: R1464 black-loop boss body fix check (attack spin/inner light, rim light, death 6 cells; PIL)
@@ -1159,6 +1161,8 @@ jobs:
         run: |
           node r96/qa/survival-growth/survival-growth-check.cjs
           node r96/qa/r1512/r1512-cpu-check.cjs
+      - name: R1515 Relic icon atlas (34 relics on 3 sheets, per-sheet SVG fallback, relic box below deploy slots) CPU check
+        run: node r96/qa/r1515/relic-atlas-check.cjs
       - name: R1510c full-3D tower hero glow kept (host restore no longer wipes tower materials, tower decor and glow cleaned on exit, off switch restores both) CPU check
         run: node r96/qa/r1510/r1510c-cpu-check.cjs
       - name: R1510d full-3D tower scene dispose frees skinned-mesh bone textures (no 2-per-visit GPU texture build-up) CPU check
