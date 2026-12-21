@@ -80329,8 +80329,8 @@
     },
     {
       "path": "survival-wings-r1430.js",
-      "bytes": 69240,
-      "sha256": "9cadd894a9d50b85206bb32412b18e450c22f9cc646e56ae7c689fc81dda1abf"
+      "bytes": 69683,
+      "sha256": "341ec1f56af513d615d3d041054e648b7d3f38a3f27444de2e3388eeb6b57228"
     },
     {
       "path": "swamp-hands-r474.js",
@@ -80424,8 +80424,8 @@
     },
     {
       "path": "tower-3d-r1431.js",
-      "bytes": 171277,
-      "sha256": "3b2fedef26b397cd28af8fb81f4e2924e6553d93a5219a4f570411c38ff1cfb0"
+      "bytes": 171703,
+      "sha256": "516e19cd690cdf13b10b6f266297f996f94cb3fdd6c49d440fd48ca08e6db121"
     },
     {
       "path": "tower-full3d-r1487.js",
@@ -80729,7 +80729,7 @@
     }
   ],
   "fileCount": 16145,
-  "totalBytes": 2299434682,
+  "totalBytes": 2299435551,
   "webHTMLSha256": "c71cba968785f158e2db9c121e425cb38c9f15b81d33e96e0e26bd48a9bbc105",
   "largest": [
     {

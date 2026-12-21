@@ -984,6 +984,8 @@ function northReady(){const r=course();return r?.enabled()?r.northReady():unlock
 //  → 들어갈 수 없는 때(로딩·다른 전환 중)는 본진을 멈추지 않고 그냥 넘기고, 실패하면 본진 방이 그대로인 동안 .7초 간격으로 두 번 더 해 본다.
 //  그래도 안 되면 안내 한 번. 포탈 위에 계속 서 있을 때의 쉼(4초)과 '방이 그대로면 본진을 다시 짓지 않기'는 본진 쪽(survival-wings enterWing)이 맡는다.
 const ENTRY_TRIES=3,ENTRY_GAP=700;
+/* 엔진 enterRegion 의 그림 읽기 실패 창('필수 그림을 읽지 못했습니다', 다시 읽기·이전 화면 단추)을 닫는다 — 다시 시도 전에 */
+function closeLoadFail(){try{if(typeof document!=='undefined'&&document.getElementById&&(document.getElementById('retryRegion')||document.getElementById('regionBack'))&&typeof closePanel==='function')closePanel(true);}catch(e){fail(e);}}
 const enterable=()=>!busy&&!entering&&G(()=>started,false)&&!G(()=>loading,false);
 async function courseWingEnter(api){
  const r=course();if(!r?.enabled())return wingEnter(api);
@@ -994,7 +996,7 @@ async function courseWingEnter(api){
  let sus=false,ok=false;const home=G(()=>room,null);
  try{if(typeof api?.suspend==='function'){await api.suspend();sus=true;}
   for(let k=0;k<ENTRY_TRIES&&!ok;k++){
-   if(k){stats.entryRetries=(stats.entryRetries||0)+1;await new Promise(f=>setTimeout(f,ENTRY_GAP));
+   if(k){stats.entryRetries=(stats.entryRetries||0)+1;closeLoadFail();await new Promise(f=>setTimeout(f,ENTRY_GAP));
     /* 본진 방이 그대로이고 같은 입장 차례일 때만 다시 */if(G(()=>room,null)!==home||!r.active(token)||S?.active)break;
     for(let w=0;w<20&&!enterable();w++)await new Promise(f=>setTimeout(f,100));}
    ok=await enter({floor:token.floor,r1477Route:token});}
