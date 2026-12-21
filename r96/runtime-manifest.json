@@ -27679,8 +27679,8 @@
     },
     {
       "path": "assets/r1395/456-horned-swamp-lord/death_side6.webp",
-      "bytes": 178674,
-      "sha256": "f3df12d8c9a8b669350af65dee1b2ac08aa9b15523d0c9fca56414ba7a9c09fb"
+      "bytes": 227338,
+      "sha256": "ed2a6d8904e501da42e382bca32cc1a6746c3c3ce678b670049c4c8c118dfdde"
     },
     {
       "path": "assets/r1395/456-horned-swamp-lord/hit_side3.webp",
@@ -80744,7 +80744,7 @@
     }
   ],
   "fileCount": 16148,
-  "totalBytes": 2300020182,
+  "totalBytes": 2300068846,
   "webHTMLSha256": "c71cba968785f158e2db9c121e425cb38c9f15b81d33e96e0e26bd48a9bbc105",
   "largest": [
     {
