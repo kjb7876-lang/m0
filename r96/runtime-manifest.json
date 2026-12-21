@@ -79314,8 +79314,8 @@
     },
     {
       "path": "motion-r1472-data.js",
-      "bytes": 3437,
-      "sha256": "cb247170260b1c3703d80fabf3c37aa253ce2207a59271fb0c9fdf46e9d6855c"
+      "bytes": 3279,
+      "sha256": "7f67eac205ea23a8d97f624e909849435e358e88e6dd6d06e70c9c8a1ab50908"
     },
     {
       "path": "motion-r1472.js",
@@ -80744,7 +80744,7 @@
     }
   ],
   "fileCount": 16148,
-  "totalBytes": 2300020340,
+  "totalBytes": 2300020182,
   "webHTMLSha256": "c71cba968785f158e2db9c121e425cb38c9f15b81d33e96e0e26bd48a9bbc105",
   "largest": [
     {
