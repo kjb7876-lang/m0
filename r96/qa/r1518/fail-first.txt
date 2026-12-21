@@ -1,0 +1,2 @@
+  ✗ cast_side 없음
+R1518 cast check: FAIL 1
