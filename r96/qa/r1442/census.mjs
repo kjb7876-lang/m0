@@ -1,4 +1,4 @@
-// R1442 사몽 에피소드·역행 2D 몹 그림 전수(헤드리스, 그래픽 검증 아님). 실행: OUT=c.jsonl [FROM=0 STEP=3 ZONES=a,b] SW_URL=http://127.0.0.1:4410/m0/ node r96/qa/r1442/census.mjs — 몹마다 실제 그린 몸 그림 경로·썸네일(th)을 jsonl 로.
+// R1442 사몽 에피소드·역행 2D 몹 그림 전수(헤드리스, 그래픽 검증 아님). 실행: OUT=c.jsonl [FROM=0 STEP=3 ZONES=a,b] SW_URL=http://127.0.0.1:4410/m0/ node r96/qa/r1442/census.mjs — 몹마다 실제 그린 몸 그림 경로·썸네일(th)을 jsonl 로. [R1522: ZRE=정규식 으로 장(ep) 거르기, 예 ZRE="^(R[A-G]|M)$"]
 // R1442 사몽 에피소드·역행 전수(헤드리스): 구역마다 몹이 자연스럽게 쫓고 때리게 두고 실제 그린 몸 그림(가장 큰 enemy image 명령)을 이름별로 적는다.
 import {createRequire} from 'node:module';import fs from 'node:fs';const {chromium}=createRequire(import.meta.url)('playwright');
 const OUT=process.env.OUT||'c.jsonl',FROM=+process.env.FROM||0,TO=+process.env.TO||1e9,STEP=+process.env.STEP||1,URL=process.env.SW_URL||'http://127.0.0.1:4410/m0/';
@@ -25,6 +25,7 @@ const skip=()=>p.evaluate(()=>{for(let i=0;i<200&&storyScene;i++)advanceScene();
 const waitGame=s=>p.evaluate(s=>new Promise(r=>{const t0=time,w0=Date.now();const f=()=>(time>t0+s||Date.now()-w0>12000)?r():setTimeout(f,40);f();}),s);
 await boot();
 const jobs=await p.evaluate(()=>{const J=[];const CH=window.__STORYWORLD_SAMONG_ZONES_R115__.chapters;for(const [k,l] of Object.entries(CH))for(const z of l)J.push({ep:k,id:z.id,title:z.title,mobName:z.mobName||null});return J;});
+if(process.env.ZRE){const R=new RegExp(process.env.ZRE);jobs.splice(0,jobs.length,...jobs.filter(j=>R.test(j.ep)));}
 if(process.env.ZONES){const Zs=process.env.ZONES.split(',');jobs.splice(0,jobs.length,...jobs.filter(j=>Zs.includes(j.id)));}
 if(process.env.JOBS)fs.writeFileSync(process.env.JOBS,JSON.stringify(jobs));
 console.error('jobs',jobs.length);
