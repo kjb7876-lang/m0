@@ -15,12 +15,12 @@
 //    실제 PC·저사양 노트북·휴대폰 보정은 미검증 — 설정 줄에 '계산 Nms' 가 보이므로 실기기 값이 모이면 cpuSteps 만 고치면 된다.
 //  · R1532(2026-12-22 실측): 사용자 PC(RTX 4060 Ti, 앱 내장 브라우저)에서 같은 계산이 23~78ms 로 흔들려 3·1단계가 나오고 7일 저장됐다. 판정표는 그대로 두고 재는 법만 고친다.
 //    ① 숨은 탭·그림을 불러오는 중(loading)에는 기다린다 ② 충분히 빠른 값이 나올 때까지 시간을 두고 여러 번 재서 가장 빠른 값을 쓴다
-//    ③ 전용 그래픽·8스레드·8GB 이상 PC 는 가장 느린 문턱을 넘을 때만 계산값으로 낮춘다 ④ 화면 신호가 한 번도 안 온 창(가려짐)의 느린 값은 믿지 않고 저장도 안 한다 ⑤ 옛 방식으로 저장된 결과는 한 번 다시 잰다.
+//    ③ 전용 그래픽·8스레드·8GB 이상 PC 는 순간의 계산값으로 낮추지 않는다(R1535b, 사용자 2026-12-22: 첫 실행 네 번 중 세 번이 1단계로 나왔음) ④ 화면 신호가 한 번도 안 온 창(가려짐)의 느린 값은 믿지 않고 저장도 안 한다 ⑤ 옛 방식으로 저장된 결과는 한 번 다시 잰다.
 //  표시(성능 단계 선택)만 바꾼다. 판정·피해·저장·그림 원본·세 모드 공통 코드는 그대로다.
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_SPEC_PROBE_R1434__)return;
 const REV='R1434-spec-probe-1',KEY='storyworld.r1434.specProbe',P7='__STORYWORLD_PERF7_R1043__';
-const CFG=Object.freeze({maxMs:2500,startDelayMs:400,rafFrames:24,rafBudgetMs:700,benchRuns:4,spreadMs:1900,spreadGapMs:60,loadWaitMs:30000,recheckMs:5000,recheckMax:3,cacheDays:7,cpuSteps:Object.freeze([18,26,36,54]),slowRafMs:34,bigPixels:2560*1440});
+const CFG=Object.freeze({maxMs:2500,startDelayMs:400,rafFrames:24,rafBudgetMs:700,benchRuns:4,spreadMs:1900,spreadGapMs:60,loadWaitMs:30000,cacheDays:7,cpuSteps:Object.freeze([18,26,36,54]),slowRafMs:34,bigPixels:2560*1440});
 const NAMES=['','초저','낮음','보통','높음','PC급'];
 const stats={runs:0,measures:0,applies:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.stack||e).slice(0,240);};
 const num=v=>typeof v==='number'&&Number.isFinite(v)&&v>0?v:null;
@@ -60,7 +60,7 @@ function gpuInfo(){const out={webgl2:false,renderer:null,maxTexture:null};let gl
    try{const m=gl.getParameter(gl.MAX_TEXTURE_SIZE);if(num(m))out.maxTexture=m;}catch(_){}
    try{gl.getExtension('WEBGL_lose_context')?.loseContext();}catch(_){}}}catch(e){fail(e);}
  return out;}
-const METHOD=3;// R1532·R1535: 재는 법이 바뀌면 올린다(옛 저장 결과를 버림)
+const METHOD=4;// R1532·R1535: 재는 법이 바뀌면 올린다(옛 저장 결과를 버림)
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 function rafMedian(){return new Promise(res=>{const gaps=[];let last=null,done=false;
  const end=()=>{if(done)return;done=true;if(gaps.length<5)return res({ms:null,seen:gaps.length>0});gaps.sort((a,b)=>a-b);res({ms:gaps[Math.floor(gaps.length/2)],seen:true});};
@@ -78,12 +78,12 @@ async function measure(){stats.measures++;const t0=Date.now(),d=device(),g=gpuIn
  do{const again=bench({runs:1});if(again!=null&&(cpu==null||again<cpu))cpu=again;if(cpu==null||cpu<=CFG.cpuSteps[0])break;await wait(CFG.spreadGapMs);}while(Date.now()-t0<CFG.spreadMs);
  const shaky=!frames.seen&&cpu!=null&&cpu>CFG.cpuSteps[0];// 화면이 한 번도 안 그려진 창: 브라우저가 계산도 늦춘다
  if(shaky)cpu=null;
- // 사용자 PC(RTX 4060 Ti·12스레드·16GB)는 차분히 재도 23~34ms 라 추정 문턱(18ms)을 못 넘었다. 전용 그래픽·8스레드·8GB 이상이면 가장 느린 문턱을 넘을 때만 계산값으로 낮춘다.
+ // 사용자 PC(RTX 4060 Ti·12스레드·16GB)는 차분히 재도 23~34ms, 바쁜 순간에는 65~80ms 라 추정 문턱(18ms)을 못 넘었다. 전용 그래픽·8스레드·8GB 이상이면 순간의 계산값으로 낮추지 않는다(사용자 2026-12-22 결정).
  //  (단계를 낮춰도 줄어드는 것은 주로 화면 배율·그림 크기이고, 실제로 느리면 R150 이 꾸밈 층을 끈다)
  const raw=cpu,strong=!d.mobile&&g.webgl2&&!!g.renderer&&DISCRETE.test(g.renderer)&&!SOFT.test(g.renderer)&&d.cores>=8&&d.deviceMemory>=8;
- if(strong&&cpu!=null&&cpu<=CFG.cpuSteps[3])cpu=Math.min(cpu,CFG.cpuSteps[0]);
+ if(strong&&cpu!=null)cpu=Math.min(cpu,CFG.cpuSteps[0]);
  const s={cpuMs:cpu==null?null:Math.round(cpu*100)/100,rafMs:raf==null?null:Math.round(raf*100)/100,webgl2:g.webgl2,renderer:g.renderer,software:!!(g.renderer&&SOFT.test(g.renderer)),maxTexture:g.maxTexture,
-  deviceMemory:d.deviceMemory,cores:d.cores,pixels:d.pixels,mobile:d.mobile};if(shaky)s.shaky=true;if(strong&&cpu!=null&&cpu>CFG.cpuSteps[3])s.busy=true;/* R1535 */if(raw!=null)s.cpuRawMs=Math.round(raw*100)/100;
+  deviceMemory:d.deviceMemory,cores:d.cores,pixels:d.pixels,mobile:d.mobile};if(shaky)s.shaky=true;if(raw!=null)s.cpuRawMs=Math.round(raw*100)/100;if(strong&&raf!=null&&raf>CFG.slowRafMs)s.busy=true;/* 좋은 부품의 느린 화면 주기: 전처럼 최고 3단계로 시작하되 저장하지 않고 다음에 켤 때 다시 잰다 */
  try{const q=window.__STORYWORLD_SPEC_PROBE_R1434_QA__;if(q&&q.signals&&typeof q.signals==='object')Object.assign(s,q.signals);}catch(_){}
  return s;}
 // ---- 저장 ----
@@ -105,12 +105,6 @@ function decide(force){const p=perf7();if(!p){status='no-perf7';return;}
  try{if(rec===d&&chosen==null){saved.applied=null;status='default';}
   else{if(chosen!==rec){p.setStep(rec);stats.applies++;}saved.applied=rec;status=rec===d?'default':'applied';}}
  catch(e){fail(e);status='error';}}
-// R1535: 부품이 좋은데 계산이 아주 느리게 나온 값(signals.busy)은 PC 가 그 순간 바빴을 가능성이 크다.
-//  실측(사용자 PC RTX 4060 Ti): 바쁜 순간 65.2ms → 초저 단계가 7일 저장됐고, 조금 뒤 같은 창에서는 20.6ms(22초 동안 18~35ms)였다.
-//  → 저장하지 않고(다음에 켤 때 다시 잼), 게임을 시작하기 전 첫 화면에 있는 동안 몇 번 더 잰다. 계속 느리면 낮은 단계 그대로.
-let rechecks=0;
-const canRecheck=()=>on&&saved.user!==true&&!document.hidden&&!(typeof started!=='undefined'&&started);
-function again(){if(rechecks>=CFG.recheckMax)return;rechecks++;setTimeout(()=>{try{if(signals?.busy&&canRecheck()&&!(typeof loading!=='undefined'&&loading))run();}catch(e){fail(e);}},CFG.recheckMs);}
 function run(o={}){if(running)return running;stats.runs++;
  if(!on){status='off';return Promise.resolve(inspect());}
  if(automated&&!forced&&!o.force){status='automated';return Promise.resolve(inspect());}
@@ -120,7 +114,7 @@ function run(o={}){if(running)return running;stats.runs++;
    else{cached=false;const s=await Promise.race([measure(),wait(CFG.maxMs-50).then(()=>null)]);
     signals=s||Object.assign({cpuMs:null,rafMs:null,webgl2:null,renderer:null},device());const c=classify(signals);rec=c.step;why=c.why;
     saved.sig=sig;saved.rec=rec;saved.why=why;saved.signals=signals;saved.method=METHOD;saved.at=signals.shaky||signals.busy?0:Date.now();}
-   decide(!!o.force);saved.on=true;save();if(signals.busy)again();}
+   decide(!!o.force);saved.on=true;save();}
   catch(e){fail(e);status='error';}
   tookMs=Date.now()-t0;live=false;running=null;line();rowRefresh();return inspect();})();
  /* 저장 결과로 바로 끝나면(기다림 없음) 위 본문이 이 줄보다 먼저 끝난다 → 끝난 실행을 걸어 두지 않는다 */
