@@ -160,8 +160,9 @@ function footprintOf(image,sr,fixed){const key=fixed||(image.src||image.__r113id
  bottoms.set(key,out);if(bottoms.size>800)bottoms.delete(bottoms.keys().next().value);return out;}
 // R1523: 밑동을 묻을 때 그림을 가로로 잘라 내므로, 잘리는 줄이 넓으면(나무뿌리·받침·술통) 자로 자른 듯 평평해진다.
 // 잘리는 줄 둘레의 불투명 폭이 그림 폭의 CUT_WIDE 이하인 가는 기둥만 묻고, 나머지는 끝까지 그린다.
+// 단, 잘리는 줄부터 밑동까지 그림 폭을 꽉 채운 상자 그림은 원래 바닥이 평평해 묻어도 새로 잘린 자국이 생기지 않으므로 그대로 묻는다.
 const CUT_WIDE=.12;
-function sinkFor(fp,k){if(!(k>0)||!fp?.rows)return 0;const n=fp.rows.length,y=Math.round(fp.f*(1-k)*n);let w=0;for(let i=Math.max(0,y-2);i<=Math.min(n-1,y+1);i++)w=Math.max(w,fp.rows[i]);return w<=CUT_WIDE?k:0;}
+function sinkFor(fp,k){if(!(k>0)||!fp?.rows)return 0;const n=fp.rows.length,y=Math.round(fp.f*(1-k)*n);let w=0;for(let i=Math.max(0,y-2);i<=Math.min(n-1,y+1);i++)w=Math.max(w,fp.rows[i]);if(w<=CUT_WIDE)return k;const foot=fp.rows.slice(Math.max(0,y-2),Math.round(fp.f*n));return foot.length&&Math.min(...foot)>=.98?k:0;}
 function sinkPlan(image,sr,k){scanBudget++;return sinkFor(footprintOf(image,sr),k);}
 let propIndex=null,propRoom=null;
 function propById(id){if(propRoom!==room){propRoom=room;propIndex=new Map();spots.clear();for(const p of room?.props||[])if(p?.id!=null)propIndex.set('prop:'+p.id,p);}return propIndex.get(id);}
@@ -195,7 +196,8 @@ function groundScope(rec,owner,start){const cmds=rec.commands;if(!cmds||cmds.len
  const w=wob.get(owner.id);let dx=0;if(w){const age=now()-w.t;if(age>.9)wob.delete(owner.id);else dx=Math.sin(age*34+w.seed)*w.amp*3.2*dpr*Math.exp(-age*4.5);}
  for(let i=start;i<cmds.length;i++){const c=cmds[i];if(c.owner?.id!==owner.id)continue;
   // R1526: 3D 깊이는 주인 자리(owner.x·y)로 잡는다. 그림만 옮기면 깊이가 벽 속에 남아 받침이 바닥에, 몸통이 바위에 가려 잘린다 → 기준도 같이 옮긴다(원래 조형물 자료는 그대로).
-  if(at)c.owner={...c.owner,x:at.x,y:at.y};
+  //  죄의 방 전용 그림(sinArt)은 그 방 코드가 원래 자리로 되돌려 그리므로 깊이 기준도 원래 자리에 둔다.
+  if(at&&!p?.sinArt)c.owner={...c.owner,x:at.x,y:at.y};
   if(c.kind==='image'&&c.points){const isBody=c.image===body.image;if(!isBody&&!mx&&!my)continue;for(let k=0;k<c.points.length;k++){const top=k<2,wx=isBody?(top?dx:dx*.15):0;c.points[k]=[c.points[k][0]+wx+mx,(isBody&&sink&&c===body&&!top?sink.ground:c.points[k][1]+(isBody?shift+(sink&&c===body?sink.s:0):0))+my];}
    if(sink&&c===body&&Array.isArray(c.sourceRect)){const r=c.sourceRect;c.sourceRect=[r[0],r[1],r[2],r[3]*sink.keep];}}
   else if(c.kind==='fill'&&Array.isArray(c.paths)&&foot)shadowTo(c,foot);}}
