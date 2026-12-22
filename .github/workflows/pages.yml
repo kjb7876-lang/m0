@@ -1246,6 +1246,8 @@ jobs:
         run: node r96/qa/r1552/r1552-cpu-check.cjs
       - name: Check R1559 weighted hit-stop, trauma shake, pooled shards and see-through door frames
         run: node r96/qa/r1559/r1559-cpu-check.cjs
+      - name: Check R1563 step clock and effect heights
+        run: node r96/qa/r1563/r1563-cpu-check.cjs
       - name: Check R1527 approaching packs keep a readable gap
         run: node r96/qa/r1527/r1527-cpu-check.cjs
       - name: Check R1531 screen grade is right from the first frame

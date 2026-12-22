@@ -17100,7 +17100,9 @@
     "door-see-r1562.js",
     "hit-impact-r1553.js",
     "hit-juice-r1560.js",
-    "hit-sync-r1552.js"
+    "hit-sync-r1552.js",
+    "step-clock-r1563.js",
+    "fx-height-r1564.js"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -18175,5 +18177,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "1c43ffd506072e34ec7d33dac19d7636514d869757c5d2a58634eb3851b5db9f"
+  "runtimeManifestSHA256": "82d342dd13fd15f4c8fa59f9752a0df450f7e08c3848fe2dd06e929035b267ad"
 }

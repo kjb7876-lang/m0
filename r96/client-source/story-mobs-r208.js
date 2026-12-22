@@ -42,11 +42,12 @@ function ruleFor(e){if(!e||major(e))return null;const z=zoneOf(),n=String(e.r200
 function assign(e){if(!prefs.on||!idx||!e)return null;if(e.r208Mob)return byId(e.r208Mob);if(e.r208Checked)return null;
  const r=ruleFor(e);if(!idx)return null;e.r208Checked=true;if(!r)return null;const m=byId(r.id);if(!m)return null;e.r208Mob=m.id;stats.assigned++;return m;}
 const T=()=>typeof time==='number'?time:performance.now()/1000;
+const STEP1563=(e,n,fps)=>window.__STORYWORLD_STEP_CLOCK_R1563__?.frame(e,n,fps)??T()*fps;/* R1563: 걸음 그림을 걸은 거리에 맞춤 */
 function cellFor(e,m){const n=m.move.length;
  if(e.attack&&Number.isFinite(e.attack.elapsed)){const sh=e.attack.shape154||e.combatProfile?.attackShape||{},tot=Math.max(.2,(e.attack.castWindup150??sh.windup??.45)+(sh.active??.15)+(sh.recovery??.35));const u=Math.min(.999,Math.max(0,e.attack.elapsed/tot));return m.attack[Math.floor(u*m.attack.length)];}
  if(e.rangedWindup>0)return m.attack[Math.floor(T()*6)%Math.min(3,m.attack.length)];
  if(!(e.hp>0)||e.hitTimer>0)return m.move[0];
- if(e.moving){const seq=n>1?[...Array(n).keys(),...Array.from({length:n-2},(_,i)=>n-2-i)]:[0],k=Math.floor(T()*9+hash(e.id)*8)%seq.length;return m.move[seq[k]];}
+ if(e.moving){const seq=n>1?[...Array(n).keys(),...Array.from({length:n-2},(_,i)=>n-2-i)]:[0],k=Math.floor(STEP1563(e,seq.length,9)+hash(e.id)*8)%seq.length;return m.move[seq[k]];}
  return m.move[Math.floor(T()*1.6+hash(e.id)*2)%2];}
 function frameOf(e,m){const [cw,ch]=m.cell,[px,py]=m.pivot,vh=m.visibleHeight||150,k=cellFor(e,m);
  return {path:m.path,assetFrame:{sourceRect:[k*cw,0,cw,ch],pivot:[px,py],visibleHeight:vh},sourceAlphaCore:[k*cw,0,cw,ch],metricThreshold:16,sourcePixelsEdited:false,

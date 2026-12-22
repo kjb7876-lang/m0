@@ -44,8 +44,8 @@
     },
     {
       "path": "approved-mobs-r380.js",
-      "bytes": 29193,
-      "sha256": "ed4359e149515408e8374f4b2e62bd5ea58cb2d17fee7e1fac4ccadd6692e594"
+      "bytes": 29396,
+      "sha256": "b69aef2850526aabe02de1931f48ba331e330881981bfa3116791056a6818c88"
     },
     {
       "path": "art-drive-r105.js",
@@ -86918,6 +86918,11 @@
       "sha256": "14841454aa170d5f4da7fbdd0fef2ad14fc1e6af87a28536caa7bf06ae9e3382"
     },
     {
+      "path": "fx-height-r1564.js",
+      "bytes": 2652,
+      "sha256": "93931d6108af9d87f2a67405079478af03fd01a5f813e17029d3ad0b66c6bb1f"
+    },
+    {
       "path": "fx-ink-r1095.js",
       "bytes": 23446,
       "sha256": "e061cea6e9121dbd3c29fb9afe699c51382cbe274a62e4692861f9c52f22763c"
@@ -87389,8 +87394,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6594190,
-      "sha256": "0300c8aa2d789637c7119231b867e7885b3a0177bd84a2a78e3d68047f79679c"
+      "bytes": 6594281,
+      "sha256": "87e68f89eab8455bf480078ae6078761f4e0fd96df69583d81f8a71abdd791bb"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -87799,13 +87804,13 @@
     },
     {
       "path": "mob-dots-r374.js",
-      "bytes": 5714,
-      "sha256": "e90e011ecad1cead655c1143d3f896ae8fbe9b7a92b38d4b191a3917a1ca92ea"
+      "bytes": 5880,
+      "sha256": "2e5e70ce9dec915edd8b4f376fb6aea233efe8e4611081763eb319350605737c"
     },
     {
       "path": "mob-dots-r375.js",
-      "bytes": 7437,
-      "sha256": "2f0aa3f4b94544bbb03982236f90d56e6f48866531adc30d99fccd850b65c257"
+      "bytes": 7625,
+      "sha256": "79533410af4fa308e06950973816000b54e96ce94eb7aaab5a8f703d47e8cc14"
     },
     {
       "path": "mob-dup-tint-r1183.js",
@@ -87944,8 +87949,8 @@
     },
     {
       "path": "mob-unique-r248.js",
-      "bytes": 20727,
-      "sha256": "62f3762856ca2c308ffff8a63ebb171a092f3961f7739a078a1da9a8ca24b9e2"
+      "bytes": 20881,
+      "sha256": "4b425dd3df0d880e4098139963213f7e65eccf6ef5e70a01487e01f6770a5e8e"
     },
     {
       "path": "mob-unstick-r1424.js",
@@ -88614,8 +88619,8 @@
     },
     {
       "path": "samong-r161.js",
-      "bytes": 24432,
-      "sha256": "768185f1ba7a6a494c81a172c752069057b00b386f4b8fd36cabe900d174c3d4"
+      "bytes": 24586,
+      "sha256": "6f3ca4796694e6c0e43183ec25a7121e2c1422fcce5d994b055516787508a25c"
     },
     {
       "path": "samong-rooms-r511.js",
@@ -88624,8 +88629,8 @@
     },
     {
       "path": "samong-shades-r200.js",
-      "bytes": 14853,
-      "sha256": "f83a89983cf9285e0ddb061c26f24fb5b4fce099b10a0ac12709b1241d50d6fd"
+      "bytes": 15053,
+      "sha256": "a87c0f17c780427f4b97ac32c298c5adddd5688143a0fdc31a72caf77ff83752"
     },
     {
       "path": "samong-stagger-r1217.js",
@@ -88923,6 +88928,11 @@
       "sha256": "8bcd3cf7e79f0e57ecd031fcb581e6df88bd984cf7e4b419e628c2662f725f12"
     },
     {
+      "path": "step-clock-r1563.js",
+      "bytes": 2852,
+      "sha256": "fc2ab51d8e3cdad0c261ceb49144e1bb64301845e62cef2bc695398093c17fe6"
+    },
+    {
       "path": "still-attack-r1268.js",
       "bytes": 12122,
       "sha256": "1990c0c2193ebca5f1665b0a3f7b1c39738b35bb16b5e7cc01bcc32774218d38"
@@ -88969,8 +88979,8 @@
     },
     {
       "path": "story-mobs-r208.js",
-      "bytes": 8786,
-      "sha256": "97a26d602f159fb430dfa428acd7899f0dd6db80dad4775d59192c7d326d5e0a"
+      "bytes": 8949,
+      "sha256": "347c5ba6afa755b0062296b88faf98cf85dd749fda015f95264490574193a954"
     },
     {
       "path": "story-order-r853.js",
@@ -89264,8 +89274,8 @@
     },
     {
       "path": "vfx-r98.js",
-      "bytes": 29877,
-      "sha256": "286ced5e0ef9ee90353655ae6d52e1ad37aa28011b4562e437ad190de06edc8a"
+      "bytes": 29755,
+      "sha256": "2293d6b68e075bad1930500cb6c13ab24e960435fb5ced7a2207eac0ab8e7a3b"
     },
     {
       "path": "vfx-retro-r89.js",
@@ -89453,9 +89463,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 17890,
-  "totalBytes": 2437800967,
-  "webHTMLSha256": "0300c8aa2d789637c7119231b867e7885b3a0177bd84a2a78e3d68047f79679c",
+  "fileCount": 17892,
+  "totalBytes": 2437807668,
+  "webHTMLSha256": "87e68f89eab8455bf480078ae6078761f4e0fd96df69583d81f8a71abdd791bb",
   "largest": [
     {
       "path": "index.html",

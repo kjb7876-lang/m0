@@ -94,6 +94,7 @@ function assign(e){if(!prefs.on||!idx||!e||e.r200Checked||!e.samongR103||major(e
  const m=list[Math.floor(hash(e.id+':shade')*list.length)%list.length];e.r200Shade=m.id;e.r200OrigName=e.name;e.name=m.name;if(e.profile)e.profile.name=m.name;stats.assigned++;return m;}
 const byId=id=>towerRows.get(id)||idx?.mobs?.find(m=>m.id===id)||null;
 const T=()=>typeof time==='number'?time:performance.now()/1000;
+const STEP1563=(e,n,fps)=>window.__STORYWORLD_STEP_CLOCK_R1563__?.frame(e,n,fps)??T()*fps;/* R1563: 걸음 그림을 걸은 거리에 맞춤 */
 function cellFor(e,m){const n=m.move.length;
  if(e.attack&&Number.isFinite(e.attack.elapsed)){const sh=e.attack.shape154||e.combatProfile?.attackShape||{},tot=Math.max(.2,(e.attack.castWindup150??sh.windup??.45)+(sh.active??.15)+(sh.recovery??.35));const u=Math.min(.999,Math.max(0,e.attack.elapsed/tot));return m.attack[Math.floor(u*m.attack.length)];}
  if(e.hp>0){/* R1547: 원거리 겨누기·쏘기(R1210)와 발사·휘두르기 자세(잠든 순찰자)도 공격 칸 — 걷기 칸으로 서서 때리던 것 */const A=m.attack,q=e.r1210?.mode,a=e.storyAttackStart5,b=e.storyAttackUntil5,t=T();
@@ -101,7 +102,7 @@ function cellFor(e,m){const n=m.move.length;
   if(e.storyAttackState5&&t<b&&t>=a-.35)return A[Math.min(A.length-1,Math.max(0,Math.floor((t-a+.35)/(b-a+.35)*A.length)))];}
  if(e.rangedWindup>0)return m.attack[Math.floor(T()*6)%3];
  if(!(e.hp>0)||e.hitTimer>0)return m.move[0];
- if(e.moving){const seq=n>1?[...Array(n).keys(),...Array.from({length:n-2},(_,i)=>n-2-i)]:[0],k=Math.floor(T()*9+hash(e.id)*8)%seq.length;return m.move[seq[k]];}/* 왕복(0..n-1..1) */
+ if(e.moving){const seq=n>1?[...Array(n).keys(),...Array.from({length:n-2},(_,i)=>n-2-i)]:[0],k=Math.floor((typeof STEP1563==='function'?STEP1563(e,seq.length,9):T()*9)+hash(e.id)*8)%seq.length;return m.move[seq[k]];}/* 왕복(0..n-1..1) */
  return m.move[Math.floor(T()*1.6+hash(e.id)*2)%2];}
 function frameOf(e,m){const [cw,ch]=m.cell,[px,py]=m.pivot,vh=m.visibleHeight||150,k=cellFor(e,m);
  return {path:m.path,assetFrame:{sourceRect:[k*cw,0,cw,ch],pivot:[px,py],visibleHeight:vh},sourceAlphaCore:[k*cw,0,cw,ch],metricThreshold:16,sourcePixelsEdited:false,

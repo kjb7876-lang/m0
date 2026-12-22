@@ -62,10 +62,10 @@
  const paintStats={drawn:0,fallback:0};
  // Draw one painted frame. loop=true wraps the clip (auras, gathering); otherwise
  // the clip is stretched over the effect's own life so it ends with it.
- function paint(id,x,y,{t=0,life=1,loop=false,scale=1,alpha=1,height,key,lift=0}={}){
+ function paint(id,x,y,{t=0,life=1,loop=false,scale=1,alpha=1,height,key,lift=0,offsetY=0}={}){
   const api=F42(),spec=F42D()[id];if(!api||!spec||!(alpha>0))return false;const d=spec.duration||1;
   const age=loop?((time-(key?.at??0))%d+d)%d:clamp(t,0,.999)*d;
-  const ok=api.render(id,{x,y,age,scale,alpha,height,key:'r99:'+(key?.id||id)+(lift?':'+lift:''),sourceId:'r99:'+(key?.id||id)+(lift?':'+lift:'')});
+  const ok=api.render(id,{x,y,offsetY,age,scale,alpha,height,key:'r99:'+(key?.id||id)+(lift?':'+lift:''),sourceId:'r99:'+(key?.id||id)+(lift?':'+lift:'')});
   ok?paintStats.drawn++:paintStats.fallback++;return ok;}
  function preload(){const api=F42();if(!api?.ensure)return;const f=family(),set=new Set();for(const k of[f,'boss','hero'])for(const id of Object.values(PAINT[k]||{}))set.add(id);for(const id of set)try{api.ensure(id);}catch(_){}const ck=CONTACT_BY[f];if(ck&&typeof addImage==='function')try{addImage(CONTACT[ck].path);}catch(_){}preloadSig();}
  // R100: the signature strips of the colours present in the room (plain
@@ -181,7 +181,7 @@
   if(!a)glow(c.x,c.y,actorHeight()*.3,(30+60*k)*zoom,e.th,1-k);
   const ck=contactFor(e);if(ck)contact(ck,c.x,c.y,k,actorHeight()*scale,1);}}
  function drawSparkAir(e,t){const vc=e.target&&window.__STORYWORLD_PLAY_R115__?.centreOf?.(e.target);if(vc&&typeof ctx?.translate==='function'){const q=project(e.x,e.y);ctx.save();try{ctx.translate(vc.cx-q.x,vc.cy-(q.y-actorHeight()*.5));return drawSpark0(e,t);}finally{ctx.restore();}}return drawSpark0(e,t);}
- function drawSpark0(e,t){const k=clamp(t,0,1);if(!paint(PAINT.hero.hit,e.x,e.y,{t:k,key:e,scale:.95,alpha:.95}))glow(e.x,e.y,actorHeight()*.5,(10+16*k)*zoom,e.th,1-k);}
+ function drawSpark0(e,t){const k=clamp(t,0,1);if(!paint(PAINT.hero.hit,e.x,e.y,{t:k,key:e,scale:.95,alpha:.95,offsetY:-actorHeight()*.42/* R1564: 그림 가운데가 발바닥에 놓여 발치에서 터지던 것 → 맞은 몸 */}))glow(e.x,e.y,actorHeight()*.5,(10+16*k)*zoom,e.th,1-k);}
 
  function drawRootInAir(e,t){paint('F091',player.x,player.y,{t:clamp(t,0,1),key:e,scale:1.25,alpha:.9});}
  function drawRootOutAir(e,t){paint('F110',e.x,e.y,{t:clamp(t,0,1),key:e,scale:1.35,alpha:1});}

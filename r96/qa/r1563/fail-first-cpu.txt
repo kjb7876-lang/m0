@@ -1,0 +1,30 @@
+FAIL 모듈이 있다  false
+FAIL 8장 그림: 보통 걸음(.54칸/초)에서 걸은 거리만큼만 넘어간다(미끄럼 15% 안)  Cannot read properties of undefined (reading 'frame')
+FAIL 4장 그림: 예전(초당 8장)보다 확실히 느리되 뚝뚝 끊기지 않게 초당 4장 이상  Cannot read properties of undefined (reading 'frame')
+FAIL 두 배 빠르면 발도 빨라진다  Cannot read properties of undefined (reading 'frame')
+FAIL 아주 빨라도 초당 14장을 넘지 않는다  Cannot read properties of undefined (reading 'frame')
+FAIL 막혀서 제자리면 발이 거의 멈춘다(초당 2장 이하)  Cannot read properties of undefined (reading 'frame')
+FAIL 큰 몹은 보폭이 커서 발이 더 느리다  Cannot read properties of undefined (reading 'frame')
+FAIL 한 순간에 여러 번 그려도(그림자·반사) 더 빨라지지 않는다  Cannot read properties of undefined (reading 'frame')
+FAIL 30프레임과 144프레임에서 속도가 같다(5% 안)  Cannot read properties of undefined (reading 'frame')
+FAIL 순간 이동(블링크)은 걸음으로 세지 않는다  Cannot read properties of undefined (reading 'frame')
+FAIL 오래 화면 밖에 있다 와도 한꺼번에 돌지 않는다  Cannot read properties of undefined (reading 'frame')
+FAIL 거꾸로 가지 않는다(시간이 되감겨도)  Cannot read properties of undefined (reading 'frame')
+FAIL 나는 몹은 예전 그대로 시간으로 날갯짓한다  Cannot read properties of undefined (reading 'frame')
+FAIL 이상한 값에도 숫자를 준다  Cannot read properties of undefined (reading 'frame')
+FAIL 끄면 예전과 똑같다(시간×속도)  Cannot read properties of undefined (reading 'frame')
+FAIL approved-mobs-r380.js 걷기 그림이 걸음 시계를 쓴다  0
+FAIL mob-dots-r374.js 걷기 그림이 걸음 시계를 쓴다  0
+FAIL mob-dots-r375.js 걷기 그림이 걸음 시계를 쓴다  0
+FAIL samong-shades-r200.js 걷기 그림이 걸음 시계를 쓴다  0
+FAIL story-mobs-r208.js 걷기 그림이 걸음 시계를 쓴다  0
+FAIL mob-unique-r248.js 걷기 그림이 걸음 시계를 쓴다  0
+FAIL samong-r161.js 걷기 그림이 걸음 시계를 쓴다  0
+FAIL 여덟 곳 모두 시계가 없으면 예전 식으로 돈다  false
+FAIL 걷기 줄에 시간만 쓰는 식이 남지 않았다  false
+FAIL 게임 페이지가 불러온다  false
+R1563 CPU 0/25
+FAIL 기본 공격 섬광이 손 높이로 지나간다(블링크·대시 띠는 예전 .3 그대로)  "liftOf 없음"
+FAIL 공용 적중 섬광이 몸 높이에서 터진다  "null"
+FAIL 높이 값이 실제 그리기까지 전달된다  false
+R1563 CPU 25/28
