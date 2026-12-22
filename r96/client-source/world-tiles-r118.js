@@ -92,6 +92,20 @@
    paint(this,a);}catch(e){fail(e);}return out;};
  const clearBase=C.clearScene;C.clearScene=function(...args){this.r118TileLook=null;return clearBase.apply(this,args);};
 
+ // R1537 문틀: R118 이 벽을 새 그림으로 칠한 지역에서 문설주·상인방·사이 기둥은 옛 r74 벽 그림이라 이끼 낀 돌·밝은 회색으로 따로 놀았다
+ //  → 문틀 훅(R1298, 카이로는 R1332)이 답하지 않으면 같은 벽 그림·같은 색을 준다. R204 바위 지형이 벽을 대신 그리는 지역은 R264 어두운 바위 문틀 그대로.
+ const frameBase=window.__STORYWORLD_DOOR_FRAME_R1298__;
+ function frameArt(r){const spec=r?.exploration?.surface?.art?.r118Tiles||(eligible(r)?rowOf(keyOf(r)):null);if(!prefs.tiles||!spec||spec.wall==null||!eligible(r))return null;
+  const st=window.__STORYWORLD_PHASE1__?.controller?.state?.three?.__r204;if(st&&st.zone===r.id&&!st.decorOnly&&!st.failed)return null;
+  const path=(spec.dir||DIR)+spec.file+'.webp',row=lookImage(spec.file,spec.dir||DIR);if(!row.ready)return null;
+  const image=row.frame||(row.frame=bakeFrame(row.image,path));return{path,rect:[0,0,image.width,image.height],tint:0xeef2f6,image};}
+ // 화면의 벽은 지역 색 보정으로 채도가 빠져 회색으로 보이는데 문(2D 그림)은 어두운 색이 더 눌린다 → 벽 그림 윗부분(아래 징두리판·굽도리 제외)을 무채색으로, 평균 밝기를 화면의 벽에 맞춰 한 번 굽는다.
+ function bakeFrame(image,path){const c=document.createElement('canvas');c.width=512;c.height=220;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(image,1024,40,1024,440,0,0,512,220);
+  const id=g.getImageData(0,0,512,220),d=id.data,n=d.length/4,lum=i=>d[i]*.3+d[i+1]*.59+d[i+2]*.11;let m=0;for(let i=0;i<d.length;i+=4)m+=lum(i)/n;const mid=105+.0032*m*m;
+  for(let i=0;i<d.length;i+=4){const v=Math.max(0,Math.min(255,Math.round(mid+(lum(i)-m)*.8)));d[i]=d[i+1]=d[i+2]=v;d[i+3]=255;}g.putImageData(id,0,0);
+  c.__storyworldStaticSource=Object.freeze({path:path+'#r1537-door-frame',immutable:true});return c;}
+ window.__STORYWORLD_DOOR_FRAME_R1298__=Object.freeze({art(r){let a=null;try{a=frameBase?.art?.(r)||null;}catch(e){fail(e);}if(a)return a;try{return frameArt(r);}catch(e){fail(e);return null;}}});
+
  function settingsSection(){const host=document.getElementById('settingsR118')||document.getElementById('retroSettingsR99Outdoor');if(!host||document.getElementById('r118-tiles-row'))return;
   const l=document.createElement('label');l.id='r118-tiles-row';l.innerHTML='<input type="checkbox" id="r118-tiles"> 지역 맞춤 바닥·벽 타일 (정원·거미동굴·무너진 성·주방·금고·산장·설원·공방)';
   host.appendChild(l);const el=l.querySelector('#r118-tiles');el.checked=prefs.tiles;el.onchange=()=>set({tiles:el.checked});}

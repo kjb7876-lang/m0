@@ -32,7 +32,8 @@ function lintel(p,r){const T=R83(),d=p?.r74Door,DOOR_H=Number(T?.doorHeight?.())
  const open=!!R74()?.isOpen?.(r,d),metal=/forge|machine|clock|vault|chapel|cathedral/.test(L.worldR74?.style||''),g=T.geometry(d,open,false,metal),width=g.width,fo=g.faceOffset;
  const along=u=>d.axis==='x'?{x:d.x+fo,y:d.y+u}:{x:d.x+u,y:d.y+fo},a=along(-width/2-JAMB),b=along(width/2+JAMB);
  const ps=[T.point(a,top),T.point(b,top),T.point(b,DOOR_H),T.point(a,DOOR_H)];if(!onScreen(ps)){stats.culled++;return false;}
- const art=L.surface?.art,wall=art?.path&&typeof readyImage==='function'?readyImage(art.path)?.image:null;
+ let frame=null;try{frame=window.__STORYWORLD_DOOR_FRAME_R1298__?.art?.(r)||null;}catch(_){}// R1537: 문설주·사이 기둥과 같은 문틀 그림(위 띠만 옛 벽 그림이라 새까만 줄로 보였다)
+ const art=frame?{path:frame.path,wallRect:frame.rect,r81Palette:{wall:frame.tint}}:L.surface?.art,wall=frame?.image||(art?.path&&typeof readyImage==='function'?readyImage(art.path)?.image:null);
  if(!wall||!Array.isArray(art.wallRect)){stats.skipped++;return false;}// 벽 그림이 아직 없으면 띠를 그리지 않는다(평평한 회색 판으로 뜨지 않게, 심사 지적)
  const owner={id:'r83-ward-door:'+p.id+':r413-lintel',kind:'prop',x:(a.x+b.x)/2,y:(a.y+b.y)/2,alive:true,bodyPath:art?.path,r83WardDoor:true,doorFaceOffsetR86:fo,doorId:d.id,doorOpen:open,r83DoorPart:'r413-lintel',
   r83DoorPlane:{ax:a.x,ay:a.y,bx:b.x,by:b.y},r83WallTint:art?.r81Palette?.wall,groundAligned:false,r413Lintel:true};

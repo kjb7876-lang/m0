@@ -253,6 +253,9 @@ function rawTop(F,cfg,x,y){const g=at(F,F.G,x,y),gx=at(F,F.G,x+.5,y)-at(F,F.G,x-
  return hh*(1+.22*fbm(x*1.7,y*1.7,cfg.seed+71,2))+.06*fbm(x*4.1,y*4.1,cfg.seed+5,1);}
 // R1537: 카메라는 +x+y 쪽 30° 위에서 내려다본다. 윗면이 뒤(-x-y)로 30° 보다 가파르게 꺼지면 뒷면이라 안 그려져, 앞면만 떨어진 판처럼 서 보였다(하늘에 서려는 자 문 옆 2×2 바위).
 //  → 앞쪽 바위 높이에서 BACK_SLOPE(약 24°)로 내려오는 선 아래로는 꺼지지 않게 받친다. 30° 보다 완만해 앞 윗선보다 거의 더 가리지 않는다. 바위 밖(거리장 0 이상)에서 멈춘다.
+// 절벽 앞면 윗선: 윗면 판(1칸 격자 삼각형)이 실제로 그리는 높이. 앞면만 정확한 곡선 높이를 쓰면 잔물결이 격자 사이에서 어긋나 문 옆 바위에 검은 틈이 보였다(어느 약초꾼의 죽음).
+function rimTop(F,cfg,x,y){const i=Math.floor(x),j=Math.floor(y),u=x-i,v=y-j,b=topHeight(F,cfg,i+1,j),c=topHeight(F,cfg,i,j+1);
+ if(u+v<=1){const a=topHeight(F,cfg,i,j);return a+(b-a)*u+(c-a)*v;}const d=topHeight(F,cfg,i+1,j+1);return d+(c-d)*(1-u)+(b-d)*(1-v);}
 const BACK_SLOPE=.45;
 function topHeight(F,cfg,x,y){let h=rawTop(F,cfg,x,y);const most=Math.max(cfg.hiTop,F.doors?.length?2.55:0)*1.2+.06;
  for(let i=1;i<=12;i++){const drop=BACK_SLOPE*i*.5*Math.SQRT2;if(most-drop<=h)break;const u=x+i*.5,v=y+i*.5;if(at(F,F.f,u,v)>=0)break;const q=rawTop(F,cfg,u,v)-drop;if(q>h)h=q;}
@@ -491,10 +494,12 @@ function decalAtlas(T,r,ims,cfg){const c=document.createElement('canvas');c.widt
  if(ims.chain)put(ims.chain,8);
  if(ims.ripple){const c3=document.createElement('canvas');c3.width=ims.ripple.naturalWidth;c3.height=ims.ripple.naturalHeight;const g3=c3.getContext('2d',{willReadFrequently:true});g3.drawImage(ims.ripple,0,0);const id=g3.getImageData(0,0,c3.width,c3.height),d=id.data;
   for(let i=0;i<d.length;i+=4){d[i]=Math.min(255,d[i]*.55+20);d[i+1]=Math.min(255,d[i+1]*.62+24);d[i+2]=Math.min(255,d[i+2]*.6+22);d[i+3]=d[i+3]*.55;}g3.putImageData(id,0,0);put({naturalWidth:c3.width,naturalHeight:c3.height,__c:c3},9);}
- {const ox=2*256,oy=2*256;for(let i=0;i<5;i++){const x=ox+128+(rnd()-.5)*70,y=oy+128+(rnd()-.5)*40,rx=40+rnd()*50,ry=rx*(.45+rnd()*.2);
+ // R1537: 실내·현대(decorOnly) 바닥에서는 늪 웅덩이가 새까만 타원 구멍처럼 보였다(옥상의 순환·새빛호텔·고서진 등) → 따로 칠해 한 번에 옅게 얹는 물 자국으로. 늪·동굴은 그대로.
+ {const ox=2*256,oy=2*256,atlas=g;let c4=null;if(cfg.decorOnly){c4=document.createElement('canvas');c4.width=c4.height=256;}{const g=c4?c4.getContext('2d'):atlas;if(c4)g.translate(-ox,-oy);for(let i=0;i<5;i++){const x=ox+128+(rnd()-.5)*70,y=oy+128+(rnd()-.5)*40,rx=40+rnd()*50,ry=rx*(.45+rnd()*.2);
    const gr=g.createRadialGradient(x,y,rx*.1,x,y,rx);gr.addColorStop(0,'rgba(44,58,54,.9)');gr.addColorStop(.55,'rgba(30,40,34,.86)');gr.addColorStop(.86,'rgba(50,54,36,.55)');/* 탁한 늪물(검은 구멍처럼 보이지 않게) */gr.addColorStop(1,'rgba(40,36,24,0)');
    g.fillStyle=gr;g.beginPath();g.ellipse(x,y,rx,ry,(rnd()-.5)*.6,0,Math.PI*2);g.fill();}
   for(const [a,w,al] of [[.0,3,.32],[.5,1.6,.22]]){g.strokeStyle='rgba(176,196,190,'+al+')';g.lineWidth=w;g.beginPath();g.ellipse(ox+116+a*20,oy+118+a*8,50-a*14,17-a*5,-.2,Math.PI*1.08,Math.PI*1.8);g.stroke();}/* 물 같은 반사 띠 */}
+  if(c4){atlas.save();atlas.globalAlpha=.4;atlas.drawImage(c4,ox,oy);atlas.restore();}}
  {const ox=3*256,oy=2*256;for(let i=0;i<60;i++){const a=rnd()*Math.PI*2,d=Math.sqrt(rnd())*96,x=ox+128+Math.cos(a)*d,y=oy+128+Math.sin(a)*d*.75,s=6+rnd()*16;
    const gr=g.createRadialGradient(x,y,1,x,y,s);gr.addColorStop(0,'rgba(78,96,46,.7)');gr.addColorStop(1,'rgba(40,52,24,0)');g.fillStyle=gr;g.beginPath();g.arc(x,y,s,0,Math.PI*2);g.fill();}}
  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;r.spatialResources.add(t);return t;}
@@ -604,7 +609,7 @@ function faceMesh(T,F,cfg,roof){// 마칭 스퀘어: 노드 값 f, 0 등고선 �
    // 보행 쪽을 향하는 법선: 조각 가운데에서 f 의 기울기
    const mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2;if(keepVoid(roof,mx,my))continue;const gx=at(F,f,mx+.1,my)-at(F,f,mx-.1,my),gy=at(F,f,mx,my+.1)-at(F,f,mx,my-.1);
    let nx=-(q[1]-p[1]),ny=q[0]-p[0];if(nx*gx+ny*gy<0){nx=-nx;ny=-ny;}const nl=Math.hypot(nx,ny)||1;nx/=nl;ny/=nl;
-   const h0=topHeight(F,cfg,p[0],p[1]),h1=topHeight(F,cfg,q[0],q[1]);
+   const h0=rimTop(F,cfg,p[0],p[1]),h1=rimTop(F,cfg,q[0],q[1]);
    const sh=.5+.5*Math.max(0,nx*L[0]+ny*L[2])+.12;const cA=Math.min(1.15,sh);
    pos.push(p[0],-.03,p[1], q[0],-.03,q[1], p[0],h0,p[1], q[0],h1,q[1]);for(let k=0;k<4;k++)col.push(cA,cA,cA);tops.push(h0,h1,h0,h1);
    // 앞면(반시계, 바깥=보행 쪽)이 되도록 감는 방향을 법선으로 고른다
@@ -1108,6 +1113,6 @@ const wrappedRenderers=new WeakSet();
 function wrapInst(){try{const r=window.__STORYWORLD_PHASE1__?.controller?.state?.three;if(r&&Object.prototype.hasOwnProperty.call(r,'render')&&!wrappedRenderers.has(r)){wrappedRenderers.add(r);r.render=wrapFn(r.render);}}catch(e){fail(e);}}
 setInterval(wrapInst,500);wrapInst();
 function set(p){if(typeof p?.on==='boolean')prefs.on=p.on;if(typeof p?.widen==='boolean')prefs.widen=p.widen;if(typeof p?.skeleton==='boolean')prefs.skeleton=p.skeleton;if(typeof p?.inflate==='boolean')prefs.inflate=p.inflate;if(typeof p?.unify==='boolean')prefs.unify=p.unify;if(typeof p?.rooms==='boolean')prefs.rooms=p.rooms;if(typeof p?.borderRuns==='boolean')prefs.borderRuns=p.borderRuns;if(typeof p?.edge==='boolean')prefs.edge=p.edge;if(typeof p?.round==='boolean')prefs.round=p.round;try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return{...prefs};}
-window.__STORYWORLD_CAVE_R204__=Object.freeze({revision:REV,set,roofVoidAt:keepVoid,decalKinds:id=>{const m=ZONES[id]?.decalMix;return m?[...new Set([...m.near,...m.open].map(q=>q[0]))].sort((a,b)=>a-b):null;}/* R810 검사용: 지역 데칼 칸 목록 */,skeletonPoints,inflate,interiorProps,furnish,themeProps,themeDeny:()=>Object.fromEntries(Object.entries(THEME_DENY).map(([k,v])=>[k,v.source])),zoneKind:id=>ZONES[id]?.decorOnly?ZONES[id].kind:null/* R1062 검사용 */,zones:Object.keys(ZONES),field,topHeight:(F,z,x,y)=>topHeight(F,ZONES[z],x,y),at,
+window.__STORYWORLD_CAVE_R204__=Object.freeze({revision:REV,set,roofVoidAt:keepVoid,decalKinds:id=>{const m=ZONES[id]?.decalMix;return m?[...new Set([...m.near,...m.open].map(q=>q[0]))].sort((a,b)=>a-b):null;}/* R810 검사용: 지역 데칼 칸 목록 */,skeletonPoints,inflate,interiorProps,furnish,themeProps,themeDeny:()=>Object.fromEntries(Object.entries(THEME_DENY).map(([k,v])=>[k,v.source])),zoneKind:id=>ZONES[id]?.decorOnly?ZONES[id].kind:null/* R1062 검사용 */,zones:Object.keys(ZONES),field,topHeight:(F,z,x,y)=>topHeight(F,ZONES[z],x,y),rimTop:(F,z,x,y)=>rimTop(F,ZONES[z],x,y),at,
  inspect:()=>{const r=window.__STORYWORLD_PHASE1__?.controller?.state?.three,st=r?.__r204,F=st?.F;return{revision:REV,prefs:{...prefs},active:!!st?.group?.visible,zone:st?.zone||null,field:F?{ms:F.ms,bulgedCells:F.bulgedCells,protect:F.protect,size:[F.W,F.H]}:null,stats:{...stats},lastError};}});
 })();
