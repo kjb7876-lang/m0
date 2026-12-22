@@ -20,7 +20,7 @@
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_HIT_IMPACT_R1553__)return;
 const REV='R1553-hit-impact-1',KEY='storyworld.r1553.impact';
-const RULE=Object.freeze({stop:.04,stopHeavy:.07,push:.22,pushHeavy:.3,crit:2.2,whiteBig:.24,whiteBigT:.05,pushTime:.1,gap:.18,shake:.12,shakePx:4,majorPx:5,recoilPx:4,white:.08,whiteMix:.5,cam:.13,camGap:.3,lungePx:12,zoom:1.1});
+const RULE=Object.freeze({stop:.04,stopHeavy:.07,push:.22,pushHeavy:.3,crit:2.2,whiteBig:.24,whiteBigT:.05,pushTime:.1,gap:.18,shake:.12,shakePx:4,majorPx:5,recoilPx:4,white:.08,whiteMix:.42,cam:.13,camGap:.3,lungePx:12,zoom:1.1});
 const DEF=Object.freeze({on:true,stop:true,push:true,shake:true,white:true,camera:true,lunge:true,ground:true,mob:true,zoom:true});
 let prefs={...DEF};try{const s=JSON.parse(localStorage.getItem(KEY)||'null');for(const k in DEF)if(typeof s?.[k]==='boolean')prefs[k]=s[k];}catch(_){}
 const stats={hits:0,held:0,frozen:0,pushes:0,shakes:0,whites:0,cams:0,lunges:0,shadows:0,rims:0,zooms:0,errors:0};let lastError=null;
@@ -75,8 +75,10 @@ function screenDir(dx,dy){const x=dx-dy,y=(dx+dy)*.5,n=Math.hypot(x,y)||1;return
 // ── 몹 그리기: 떨림 ──
 function wrapEnemy(base){const w=function(e,...a){const s=e&&S.get(e),age=s?now()-s.at:9;
   if(!s||!(e.hp>0)||s.room!==room||!(age>=0&&age<.16)||structure(e))return base.call(this,e,...a);
-  if(!on('stop')||age>=s.stop-1e-6)return jitter.call(this,e,s,age,a);
-  const t=time;time=s.at;stats.frozen++;try{return jitter.call(this,e,s,age,a);}finally{if(time===s.at)time=t;}};
+  if(on('white')&&e.flash>0&&(mine.has(String(e.id))||age>=(large(e)?RULE.whiteBigT:RULE.white)-1e-6)){const v=e.flash;e.flash=0;/* 엔진의 brightness(1.8) .12~.14초 번쩍임도 여기까지만(그리는 동안만) */try{return shown.call(this,e,s,age,a);}finally{if(e.flash===0)e.flash=v;}}
+  return shown.call(this,e,s,age,a);};
+ function shown(e,s,age,a){if(!on('stop')||age>=s.stop-1e-6)return jitter.call(this,e,s,age,a);
+  const t=time;time=s.at;stats.frozen++;try{return jitter.call(this,e,s,age,a);}finally{if(time===s.at)time=t;}}
  function jitter(e,s,age,a){if(!on('shake')||reduced())return base.call(this,e,...a);
   const x=e.x,y=e.y,k=e.knockTimer;let nx=x,ny=y;
   try{const big=major(e),v=screenDir(s.dx,s.dy),r=big?recoilAt(age):0,o=ground(shakeAt(age,big?RULE.majorPx:RULE.shakePx)+v[0]*r,v[1]*r);if(fin(o[0])&&fin(o[1])){nx=x+o[0];ny=y+o[1];}}catch(err){fail(err);}
@@ -87,12 +89,14 @@ function wrapEnemy(base){const w=function(e,...a){const s=e&&S.get(e),age=s?now(
 const MARK={};
 const CLUTCH=()=>window.__STORYWORLD_CLUTCH_R1564B__,WHITE=[1,1,.96],EMBER=[.95,.24,.1];// R1564b: 보스 준비 동작 예고빛(붉음)은 맞은 흰빛이 없을 때만
 function whites(){const out=new Map();if(!on('white'))return out;const g=level('flash');if(!(g>0))return out;for(const e of G(()=>room.enemies,[])||[]){if(!(e.hp>0))continue;const s=S.get(e),v=s?.white&&e.flash>0?whiteAt(now()-s.at,large(e))*g:0;if(v>.01){out.set(String(e.id),{v,c:WHITE});continue;}const b=(CLUTCH()?.glow?.(e)||0)*g;if(b>.01)out.set(String(e.id),{v:b,c:EMBER});}return out;}
-const enemyId=(ow,key)=>{const id=String(ow?.id||'');if(id)return id.replace(/^enemy:/,'');const m=/^enemy:(.+):\d+$/.exec(String(key));return m?m[1]:'';};
+const PREFIX=/^(?:enemy|r\d+:(?:mob|puppet|circle|tower)):/;// 전용 시트 몹(R161·R248·R355 등)은 이름표가 다르다
+const mine=new Set();let learnAt=-9;// 이 번쩍임이 실제로 걸리는 몹(그런 몹은 엔진 brightness(1.8) 번쩍임을 처음부터 끈다)
+const enemyId=(ow,key)=>{const id=String(ow?.id||'');if(id)return id.replace(PREFIX,'');const k=String(key),m=PREFIX.test(k)&&/^(.+):\d+$/.exec(k.replace(PREFIX,''));return m?m[1]:'';};
 function wrapGL(r){const gl=r.renderer;if(!gl||gl.r1553Wrapped===MARK)return;const base=gl.render;
  gl.render=function(scene,camera,...a){const undo=[];
-  try{const pass=camera?.layers?.mask;if(scene===r.scene&&camera===r.camera&&(pass===4||pass===8)){const W=whites();if(W.size){const seen=new Set();
+  try{const pass=camera?.layers?.mask;if(scene===r.scene&&camera===r.camera&&(pass===4||pass===8)){const W=whites(),t=now(),learn=on('white')&&!(t-learnAt<.25&&t>=learnAt);if(learn)learnAt=t;if(W.size||learn){const seen=new Set();
     for(const [key,row] of r.commands?.rows?.entries?.()||[]){const ow=row?.geometryState?.owner,mesh=row?.mesh,m=mesh?.material;if(ow?.kind!=='enemy'||ow.groundAligned===true||!m?.map||!(mesh.layers.mask&pass)||m.blending!==undefined&&m.blending!==1)continue;
-     const w=W.get(enemyId(ow,key)),v=w?.v,f=m.userData?.filter;if(!v||!f?.m?.elements||!f.offset||seen.has(f))continue;seen.add(f);
+     const id=enemyId(ow,key),w=W.get(id),v=w?.v,f=m.userData?.filter;if(!f?.m?.elements||!f.offset)continue;if(learn&&level('flash')>0){if(mine.size>400)mine.clear();mine.add(id);}if(!v||seen.has(f))continue;seen.add(f);
      const me=f.m.elements.slice(),o=[f.offset.x,f.offset.y,f.offset.z];const [g,ad]=w.c===WHITE?flashMix(v):[1-v,v];for(let i=0;i<9;i++)f.m.elements[i]=me[i]*g;f.offset.set(o[0]*g+ad*w.c[0],o[1]*g+ad*w.c[1],o[2]*g+ad*w.c[2]);
      undo.push(()=>{for(let i=0;i<9;i++)f.m.elements[i]=me[i];f.offset.set(o[0],o[1],o[2]);});stats.whites++;}}}}catch(e){fail(e);}
   try{return base.call(this,scene,camera,...a);}finally{for(const f of undo)try{f();}catch(e){fail(e);}}};

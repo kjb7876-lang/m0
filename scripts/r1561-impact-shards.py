@@ -60,5 +60,5 @@ def main(out):
                 k=np.clip((a[...,3:]/255-.38)/.34,0,1);core=np.clip((l*k-.72)/.28,0,1)
                 a[...,:3]=np.clip(np.array(t)*(.55+.45*l)*(1-core*.45)+255*core*.45,0,255);a[...,3:]=k*255;c=Image.fromarray(a.astype(np.uint8))
             for f,q in enumerate(steps(c,100+i)):sheet.paste(q,(i*CELL,(r*5+f)*CELL))
-    out.parent.mkdir(parents=True,exist_ok=True);sheet.save(out,'WEBP',quality=58,method=6);print(out,sheet.size,out.stat().st_size)
+    out.parent.mkdir(parents=True,exist_ok=True);sheet.save(out,'WEBP',quality=54,method=6);print(out,sheet.size,out.stat().st_size)
 main(Path(sys.argv[1]) if len(sys.argv)>1 else A/'r1561/impact-shards.webp')
