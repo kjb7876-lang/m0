@@ -45,6 +45,8 @@ function withoutBody(e,f){const c=typeof ctx!=='undefined'?ctx:null;if(!c||typeo
 const smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);};
 function shapeOf(e){const sh=e.attack?.shape154||e.combatProfile?.attackShape||{};return{w:e.attack?.castWindup150??(sh.windup??.45),a:sh.active??.15,r:sh.recovery??.35,range:sh.range??1.2};}
 function attackFrame(e){const A=e.attack;if(!A||!Number.isFinite(A.elapsed))return -1;const S=shapeOf(e),t=A.elapsed;if(t<S.w)return t<S.w*.5?8:8;if(t<S.w+S.a)return 9;if(t<S.w+S.a+S.r*.5)return 10;return 11;}
+/* R1547: 근접(e.attack)이 아닌 공격 — 원거리 겨누기·쏘기(rangedWindup·R1210)와 발사·시전 자세 — 도 공격 줄(8 준비·9 치기·10·11 거두기)로. 걷기·대기 칸으로 서서 쏘던 것 */
+function rangedFrame(e){if(e.attack)return -1;const m=e.r1210?.mode;if(m==='fire')return 9;if(m==='windup'||e.rangedWindup>0)return 8;const t=T(),a=e.storyAttackStart5,b=e.storyAttackUntil5;if(!e.storyAttackState5||!(t<b))return -1;const p=Number.isFinite(a)&&b>a?(t-a)/(b-a):0;return p<.35?9:p<.7?10:11;}
 const KSCALE={coin:.55,lipstick:.6,candy:.6,bottle:.6,mask:.7,blade:.75,heel:.65,cross:.85,paper:.75,slime:.75,crystal:1,fog:.9,serpent:.7,spider:.85,quad:.8,drone:.8};
 function drawOwn(e,s,im){const dead=e.hp<=0||e.spawnState==='dead',age=T()-(Number.isFinite(e.deadAt)?e.deadAt:T());if(dead&&age>.8)return;
  const q=project(e.x,e.y),cp=e.combatProfile,AH=(typeof actorHeight==='function'?actorHeight():60),size0=AH*(cp?.spriteRect?.height||1)*(e.defScale||1)*(KSCALE[s.kind]||1),size=Math.min(size0,AH*(e.boss?2.4:major(e)?1.7:1.3)*(Number(e.capScaleR373)||1)),k=size/Math.max(40,s.body||200),lift=Math.max(0,Math.min(size*.65,Number(e.visualLiftPx)||0));
@@ -55,6 +57,7 @@ function drawOwn(e,s,im){const dead=e.hp<=0||e.spawnState==='dead',age=T()-(Numb
  m.x=e.x;m.y=e.y;let fr=attackFrame(e);if(fr>=0&&Number.isFinite(e.attack?.angle)){const sd=Math.cos(e.attack.angle)-Math.sin(e.attack.angle);if(Math.abs(sd)>.05)m.face=sd<0?-1:1;}
  {const r444=window.__STORYWORLD_ENEMY_FACE_R444__?.left?.(e);if(typeof r444==='boolean')m.face=r444?-1:1;}/* R444: 좌우는 enemy-face-r444 한 곳에서(공격 판정 각·충돌 뒤 실제 걸음·영웅 쪽) — 꺼지면 위 R259 규칙 */
  /* R1065c: 원거리 조준(rangedWindup) 동안 Dots 조준 시트(CX-0116RA)가 있으면 그 칸으로 */let A=null;if(fr<0&&e.rangedWindup>0&&!e.attack){try{A=window.__STORYWORLD_MOB_ATTACK_DOTS_R1065__?.aimR248?.(e,s.path)||null;}catch(_){A=null;}}
+ if(fr<0&&!A)fr=rangedFrame(e);
  /* R1184: 맞은 순간 Dots 피격 4칸(R1156 표)이 있으면 그 칸으로(공격·조준이 먼저) */if(fr<0&&!A){try{A=window.__STORYWORLD_MOB_HIT_R1156__?.r248?.(e,s.path)||null;}catch(_){A=null;}}
  if(fr<0)fr=T()<m.moving?Math.floor(T()*FPS+m.seed)%8:Math.floor(T()*2+m.seed)%2;
  const sx0=(fr%4)*CW,sy0=Math.floor(fr/4)*CH;

@@ -29,4 +29,11 @@ ok(hold(engine({off:true}),mob(),2)===false,'③ 끄기 스위치');
  {const m=rd(R,'client-source/mob-motion-consistency-r1226.js'),i=m.indexOf('const casts=new WeakMap();'),j=m.indexOf('\n const remain=',i),g=vm.runInNewContext('(()=>{const fin=Number.isFinite;'+m.slice(i,j)+'return null;}return attackPhase;})()',{time:5.8});
   const w=(mode,t0,o)=>g({hp:1,r1210:{mode,t0,windup:1,aim:{a:1}},...o});ok(w('windup',5.6).cell===0&&w('windup',5).cell===1&&w('fire',5.7).cell===2&&w('fire',5.7).angle===1,'⑦ R1226 공격 칸도 겨누기 0→1, 쏘기 2');ok(w(null,5)===null&&w('fire',5.7,{hp:0})===null,'⑦ 끝났거나 죽었으면 없음');ok(w('windup',5,{attack:{elapsed:.9,shape154:{windup:.45,active:.15}}}).kind==='melee','⑦ 실제 근접 공격이 먼저(R1226)');}
  const y=rd(R,'client-source/dys-ranged-r1210.js');ok(/if\(prefs\.on&&s&&\(s\.mode==='windup'/.test(y),'⑦ 보스도 겨누기·쏘기 동안 공격 자세');}
+{const u=rd(R,'client-source/mob-unique-r248.js'),i=u.indexOf('function rangedFrame('),f=i<0?()=>'없음':vm.runInNewContext('(()=>{const T=()=>10;'+u.slice(i,u.indexOf('\n',i))+'return rangedFrame;})()');
+ ok(f({rangedWindup:.4})===8&&f({r1210:{mode:'windup'}})===8,'⑧ 이름 시트(R248) 몹: 원거리 겨누기는 준비 칸 '+f({rangedWindup:.4}));ok(f({r1210:{mode:'fire'}})===9,'⑧ 쏘는 순간은 치는 칸');
+ const c=(a,b)=>f({storyAttackState5:'attackA',storyAttackStart5:a,storyAttackUntil5:b});ok(c(9.9,10.9)===9&&c(9.4,10.4)===10&&c(9.1,10.1)===11,'⑧ 발사·시전은 치기→거두기');ok(c(8,9.9)===-1&&f({})===-1&&f({rangedWindup:0,r1210:{mode:null}})===-1,'⑧ 끝나면 공격 칸 아님');ok(f({attack:{elapsed:.1},rangedWindup:.4})===-1,'⑧ 실제 근접 공격은 원래 계산이 맡음');}
+{const u=rd(R,'client-source/survival-r600.js'),i=u.indexOf('const tokenWait='),j=u.indexOf('function attackTokens(',i),o=i<0?null:vm.runInNewContext('(()=>{'+u.slice(i,j)+'return tokenOrder;})()');const p={x:0,y:0},m=(id,x,rng=1.65)=>({id,x,y:0,combatProfile:{attackShape:{range:rng}}}),ids=(L,t)=>o?o(L.slice(),p,t).map(e=>e.id).join(''):'없음';
+ const a=m('a',.9),b=m('b',1.5),c=m('c',6);ok(ids([c,b,a],10)==='abc','⑨ 생존 공격 차례: 처음엔 가까운 몹부터 '+ids([c,b,a],10));ok(ids([a,b,c],10.3)==='abc','⑨ 잠깐 기다린 것으로는 안 바뀜');
+ for(let t=10.3;t<12.6;t+=.1)ids([b,c],t);ok(ids([a,b,c],12.6)==='bac','⑨ 닿는 자리에서 2초 넘게 기다린 둘째 줄이 먼저(멀리 있는 몹은 오래 기다려도 뒤) '+ids([a,b,c],12.6));
+ ok(ids([a,b,c],20)==='abc','⑨ 물음이 끊기면(공격했거나 죽음) 새로 센다');}
 console.log(process.exitCode?'R1547 CPU 실패':'R1547 CPU 통과 '+n);

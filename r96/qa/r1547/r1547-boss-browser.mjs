@@ -1,7 +1,7 @@
 // R1547 빌려 온 보스(스토리텔러 등)가 공격 자세 그림이 없어 한 번도 공격하지 않던 것 — 헤드리스 브라우저 검사(실기기·손맛 미검증)
-//  실행: [SW_URL=…] [ONLY=F,G,H,I] [Z=구역,구역] node r1547-boss-browser.mjs
+//  실행: [SW_URL=…] [ONLY=F,G,H,I,J] [Z=구역,구역] node r1547-boss-browser.mjs
 import {createRequire} from 'node:module';const {chromium}=createRequire(import.meta.url)('playwright');
-const E=process.env,URL=E.SW_URL||'http://127.0.0.1:4410/m0/',ONLY=(E.ONLY||'F,G,H,I').split(','),ZONES=(E.Z||'sz115-RF-1').split(',');let fails=0;const check=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++;};
+const E=process.env,URL=E.SW_URL||'http://127.0.0.1:4410/m0/',ONLY=(E.ONLY||'F,G,H,I,J').split(','),ZONES=(E.Z||'sz115-RF-1').split(',');let fails=0;const check=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++;};
 const b=await chromium.launch();
 async function open(block){const ctx=await b.newContext({viewport:{width:480,height:270}});await ctx.addInitScript(()=>{localStorage.setItem('storyworld.r790.npc','{"on":false}');localStorage.setItem('storyworld.r183.scene3d','{"on":false}');});
  const p=await ctx.newPage();p.errs=[];p.asked=0;p.on('pageerror',e=>p.errs.push(String(e.stack||e).slice(0,300)));if(block)await p.route(block,r=>{p.asked++;return r.fulfill({status:404,body:''});});
@@ -30,5 +30,14 @@ await Promise.all([(async()=>{if(!ONLY.includes('F'))return;const p=await open()
   const run=flee=>p.evaluate(async flee=>{const e=room.enemies.find(e=>e.samongPatrolR115),x=room.samongR115Patrol,u=x.units.find(u=>u.id===e.id);x.units.length=1;x.units[0]=u;u.chase=0;u.swing=0;u.swingAgain=0;x.hit=-9;const at={x:player.x,y:player.y};e.x=at.x+.9;e.y=at.y;let swing=null,hit=null,hp=0;const t0=time;player.hp=maxHP();
    while(time-t0<2.5&&hit===null){if(modal)closePanel(true);for(let i=0;i<50&&storyScene;i++)advanceScene();if(!(flee&&swing!==null)){player.x=at.x;player.y=at.y;}else{e.x=at.x+3;player.x=at.x;player.y=at.y;}hp=player.hp=maxHP();for(const q of room.enemies)if(q!==e)q.hp=0;tick(1/60);if(swing===null&&e.storyAttackState5&&time<e.storyAttackUntil5)swing=time;if(player.hp<hp-1)hit=time;if(flee&&swing!==null&&time-swing>.5)break;/* 게임 자체 프레임이 끼어들면 맞은 순간을 놓친다 → 쉬지 않고 돈다 */}
    player.x=at.x;player.y=at.y;return {swing:swing!==null,delay:hit!==null&&swing!==null?+(hit-swing).toFixed(2):null,hit:hit!==null};},flee);
-  const a=await run(false),z=await run(true);console.log('I',JSON.stringify([a,z]));check(a.swing&&a.hit&&a.delay>=.25&&a.delay<=.45,'I 공격 동작 0.3초 뒤 피해 '+a.delay);check(z.swing&&!z.hit,'I 동작 중 벗어나면 안 맞음');check(p.errs.length===0,'I 오류 0 '+p.errs.join('|'));})()]);
+  const a=await run(false),z=await run(true);console.log('I',JSON.stringify([a,z]));check(a.swing&&a.hit&&a.delay>=.25&&a.delay<=.45,'I 공격 동작 0.3초 뒤 피해 '+a.delay);check(z.swing&&!z.hit,'I 동작 중 벗어나면 안 맞음');check(p.errs.length===0,'I 오류 0 '+p.errs.join('|'));})(),
+ // J 이름 시트(R248) 몹: 원거리 겨누기·발사 동안 공격 줄(셋째 줄 칸)이 나온다(꿈 층 중앙이주 공명기사 우두머리)
+ (async()=>{if(!ONLY.includes('J'))return;const p=await open();await p.evaluate(()=>enterRegion('u206',null,{layer:'DREAM',restore:true}));await p.waitForFunction(()=>!loading,null,{timeout:120000});await p.skip();
+  const r=await p.evaluate(async()=>{const e=room.enemies.find(e=>e.name==='중앙이주 공명기사 우두머리');if(!e)return null;const at={x:player.x,y:player.y},out={aim:0,atk:0,idleAtk:0,raw:[]};room.enemies=[e];e.spawnState='active';e.graceUntil=0;e.x=e.homeX=at.x+2.8;e.y=e.homeY=at.y+1;let pend=null;
+   const de=drawEnemy;drawEnemy=function(q,...a){const C=ctx&&ctx.commands,n=C?C.length:0;const o=de.call(this,q,...a);if(q!==e||!C)return o;
+    if(pend){const c=pend.L.find(c=>c&&c.kind==='image'&&/r248\/mobs\/m038/.test(String(c.sourcePath||c.image?.src||''))&&pend.C.includes(c)),Q=c?.sourceRect,cut=(String(c?.sourcePath||'').match(/:(\d+),(\d+),(\d+),(\d+):/)||[]).slice(1).map(Number),y=cut.length?cut[1]:Array.isArray(Q)?Q[1]:null;
+     if(c){if(out.raw.length<2)out.raw.push([String(c.sourcePath||c.image?.src).slice(-90),Q]);const row=y===null?-1:Math.round(y/320*10)/10;if(pend.m){out.aim++;if(row>=2)out.atk++;}else if(!pend.b&&row>=2)out.idleAtk++;}}
+    pend={C,L:C.slice(n),m:!q.attack&&(q.rangedWindup>0||q.r1210?.mode==='windup'||q.r1210?.mode==='fire'),b:!!q.attack||(q.storyAttackState5&&time<q.storyAttackUntil5)};return o;};
+   const W=Date.now();while(Date.now()-W<60000&&out.aim<25){if(modal)closePanel(true);for(let i=0;i<50&&storyScene;i++)advanceScene();player.x=at.x;player.y=at.y;player.hp=maxHP();e.maxHp=1e9;e.hp=1e9;room.enemies=[e];if(!(e.rangedWindup>0)&&!e.attack&&!e.r1210?.mode){e.x=at.x+2.8;e.y=at.y+1;}tick(1/30);await new Promise(r=>requestAnimationFrame(r));}drawEnemy=de;return out;});
+  console.log('J',JSON.stringify(r));check(r&&r.aim>=10,'J 겨누기 장면 '+r?.aim);check(r&&r.atk===r.aim,'J 모두 공격 줄 그림 '+r?.atk+'/'+r?.aim);check(r&&r.idleAtk===0,'J 공격 아닐 때는 공격 줄 없음 '+r?.idleAtk);check(p.errs.length===0,'J 오류 0 '+p.errs.join('|'));})()]);
 await b.close();console.log(fails?'FAILED '+fails:'ALL OK');process.exit(fails?1:0);
