@@ -15359,7 +15359,8 @@
     "assets/r1395/455-root-gatekeeper/death_side6.webp",
     "assets/r1395/456-horned-swamp-lord/death_side6.webp",
     "assets/r1395/458-crimson-path-pursuer/death_side6.webp",
-    "mob-curve-r1520.js"
+    "mob-curve-r1520.js",
+    "crop-lazy-r1533.js"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -16434,5 +16435,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "bc8ff0935a9317d65ac66d576a92e979a9422adfae964b8a81a5c0369f3f2fe9"
+  "runtimeManifestSHA256": "af75fc3543d8932939048e2c01bf867c681a40fb02c2c1169014987ecbae8b51"
 }

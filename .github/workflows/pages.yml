@@ -1246,6 +1246,8 @@ jobs:
         run: node r96/qa/r1531/r1531-cpu-check.cjs
       - name: Check R1532 start-up spec probe is not fooled by a busy or hidden page
         run: node r96/qa/r1532/r1532-cpu-check.cjs
+      - name: Check R1533 image bounds are measured only when used
+        run: node r96/qa/r1533/r1533-cpu-check.cjs
       - name: R1452 mob name-mismatched new 2D art CPU check
         run: node r96/qa/r1452/r1452-cpu-check.cjs
       - name: R1452 batch-1 Dots dedicated 2D art by mob name (black pillar spellcaster, glass wraith, clockwork scavenger, samong bomb-memory hound) CPU check
