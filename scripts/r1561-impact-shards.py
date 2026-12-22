@@ -1,70 +1,69 @@
 #!/usr/bin/env python3
-"""R1561 타격 파편 시트: 이미 게임에 있는 Dots 적중 시트에서 떨어져 나온 조각만 골라 한 장으로 모은다(새 그림을 지어내지 않음, 원본은 그대로).
- 먹 조각 = assets/r1214/dark-impact8.webp 3~5칸, 빛 조각 = assets/r100/sig-hit-pale.webp 6~9칸.
- 출력: r96/client-source 의 자산 폴더 assets/r1561/impact-shards.webp — 가로 12조각(64x64), 세로 = 색 8가지 × 5칸(튀기·구르기·삭음·부서짐·티끌). 색 = 흰빛(환도 고유색 먹·흰), 크림슨, 민트, 아이스, 바이올렛, 주홍, 코발트.
- 조각은 긴 쪽이 가로가 되도록 눕혀 둔다(게임에서 날아가는 방향으로 돌린다)."""
+"""R1561 타격 파편 시트: Dots 가 칸마다 손으로 그린 흩어짐을 조각별로 따라가며 잘라 낸다(새 그림·중간 칸을 지어내지 않음, 원본은 그대로).
+ 원본 = assets/r1152/laser-end.webp 4~8칸(먹 불꽃이 떨어져 나가 얇아지고 점이 되는 다섯 칸), assets/r1152/w-hit.webp 3~5칸.
+ 한 조각을 다음 칸에서 가장 가까운 조각으로 이어 5칸(떨어짐·날림·가늘어짐·부서짐·티끌)을 만든다. 칸 사이 모양·크기 변화는 모두 원본 그림이고, 스크립트는 자르기·눕히기·영웅 색 옮기기만 한다.
+ 출력: assets/r1561/impact-shards.webp — 가로 8조각(64x64), 세로 = 색 8가지(먹, 흰빛, 크림슨, 민트, 아이스, 바이올렛, 주홍, 코발트) × 5칸."""
 import math,sys
 from pathlib import Path
 import numpy as np
-from PIL import Image
+from PIL import Image,ImageFilter
 A=Path(__file__).resolve().parents[1]/'r96/runtime-text/assets'
-CELL,N=64,12
-# 색은 hero-palette-r302.js 영웅 고유색: 먹, 흰빛(환도 고유색 먹·흰), 크림슨, 민트, 아이스, 바이올렛, 주홍, 코발트
+CELL,N,STEPS,SRC=64,8,5,256
 TINT=[None,(240,238,230),(222,22,52),(62,230,193),(120,206,255),(164,98,255),(255,96,40),(70,124,255)]
-def pieces(name,cell,frames,lo,hi):
-    im=np.array(Image.open(A/name).convert('RGBA'));out=[]
-    for k in frames:
-        c=im[:cell,k*cell:(k+1)*cell];on=c[...,3]>70;seen=np.zeros(on.shape,bool)
-        for y,x in zip(*np.nonzero(on)):
-            if seen[y,x]:continue
-            stack=[(y,x)];seen[y,x]=True;pts=[]
-            while stack:
-                a,b=stack.pop();pts.append((a,b))
-                for i in(-1,0,1):
-                    for j in(-1,0,1):
-                        u,v=a+i,b+j
-                        if 0<=u<cell and 0<=v<cell and on[u,v] and not seen[u,v]:seen[u,v]=True;stack.append((u,v))
-            if not lo<=len(pts)<=hi:continue
-            p=np.array(pts);m=np.zeros(on.shape,bool);m[p[:,0],p[:,1]]=True
-            for _ in range(2):m=m|np.roll(m,1,0)|np.roll(m,-1,0)|np.roll(m,1,1)|np.roll(m,-1,1)
-            q=c.copy();q[...,3]=np.where(m,q[...,3],0)
-            y0,x0=np.maximum(p.min(0)-3,0);y1,x1=p.max(0)+4;w=p-p.mean(0);e=np.linalg.eigh(w.T@w)
-            ang=math.degrees(math.atan2(e[1][0,1],e[1][1,1]));out.append((len(pts),Image.fromarray(q[y0:y1,x0:x1]).rotate(ang,Image.BICUBIC,expand=True)))
-    out.sort(key=lambda r:-r[0]);return [r[1] for r in out]
-def fit(p):
-    p=p.crop(p.getbbox());s=min(56/p.width,40/p.height,3.0);p=p.resize((max(1,round(p.width*s)),max(1,round(p.height*s))),Image.LANCZOS)
-    c=Image.new('RGBA',(CELL,CELL));c.paste(p,((CELL-p.width)//2,(CELL-p.height)//2));return c
-def noise(seed):
-    # 삭아 가는 자리(고정 씨앗이라 다시 만들어도 같은 그림)
-    r=np.random.default_rng(seed);n=Image.fromarray((r.random((11,11))*255).astype(np.uint8)).resize((CELL,CELL),Image.BICUBIC)
-    f=Image.fromarray((r.random((26,26))*255).astype(np.uint8)).resize((CELL,CELL),Image.BICUBIC);return np.asarray(n,np.float32)/255*.6+np.asarray(f,np.float32)/255*.4
-def steps(c,seed,dark=False):
-    """한 조각 → 5칸: 튀기, 구르기(납작해짐), 가장자리부터 먹으로 삭음, 부서짐, 먹 티끌"""
-    n=noise(seed);out=[]
-    for i,(flat,cut,ink) in enumerate([(1,0,0),(.62,.12,.1),(.9,.36,.45),(.55,.52,.85),(.8,.66,1)]):
-        h=max(6,round(CELL*flat));q=Image.new('RGBA',(CELL,CELL));q.paste(c.resize((CELL,h),Image.LANCZOS),(0,(CELL-h)//2));a=np.asarray(q).astype(np.float32).copy()
-        al=a[...,3]/255;keep=np.clip((n*.75+al*.25-cut)/.07,0,1) if cut else 1;edge=np.clip(1-(n*.75+al*.25-cut)/.22,0,1) if cut else 0
-        m=np.clip(ink+edge*.7,0,1) if cut else np.zeros_like(al);m=m[...,None];a[...,:3]=a[...,:3]*(1-m)+np.array([26,20,24])*m;a[...,3]=a[...,3]*keep;a=a.clip(0,255)
-        if dark or i>1:# 먹 조각은 어두운 바닥에 묻힌다 → 속을 짙게, 둘레에 옅은 밝은 테 1px
-            if dark:a[...,:3]*=.55;a[...,3]=np.clip(a[...,3]*1.5,0,255)
-            on=a[...,3]>90;g=on.copy()
-            for ax,d in((0,1),(0,-1),(1,1),(1,-1)):g|=np.roll(on,d,ax)
-            rim=g&~on;a[rim]=[196,188,180,150]
-        out.append(Image.fromarray(a.astype(np.uint8)))
+def comps(cell,lo,skip):
+    on=cell[...,3]>60;seen=np.zeros(on.shape,bool);out=[]
+    for y,x in zip(*np.nonzero(on)):
+        if seen[y,x]:continue
+        stack=[(y,x)];seen[y,x]=True;pts=[]
+        while stack:
+            a,b=stack.pop();pts.append((a,b))
+            for i in(-1,0,1):
+                for j in(-1,0,1):
+                    u,v=a+i,b+j
+                    if 0<=u<SRC and 0<=v<SRC and on[u,v] and not seen[u,v]:seen[u,v]=True;stack.append((u,v))
+        p=np.array(pts);c=p.mean(0)
+        if len(pts)>=lo and not skip(p,c):out.append((p,c))
     return out
+def tracks(name,frames,reach):
+    im=np.array(Image.open(A/name).convert('RGBA'));cells=[im[:SRC,k*SRC:(k+1)*SRC] for k in frames]
+    # 가운데에 붙은 큰 덩어리(광선·별)는 조각이 아니다
+    mid=np.array([SRC/2,SRC/2]);skip=lambda p,c:np.hypot(*(p-mid).T).min()<16
+    layers=[comps(c,3 if i>1 else 14,skip) for i,c in enumerate(cells)];out=[]
+    for p0,c0 in sorted(layers[0],key=lambda q:-len(q[0])):
+        line=[(0,p0)];c=c0;v=np.zeros(2)
+        for i in range(1,len(cells)):
+            best=min(layers[i],key=lambda q:np.hypot(*(q[1]-c-v)),default=None)
+            if best is None or np.hypot(*(best[1]-c-v))>reach or len(best[0])>len(line[-1][1])*1.6+6:break
+            line.append((i,best[0]));v=(best[1]-c)*.6;c=best[1]
+        out.append((len(line),len(p0),cells,line,c0-mid))
+    return out
+def cut(cell,p):
+    m=np.zeros(cell.shape[:2],bool);m[p[:,0],p[:,1]]=True
+    for _ in range(2):m=m|np.roll(m,1,0)|np.roll(m,-1,0)|np.roll(m,1,1)|np.roll(m,-1,1)
+    q=cell.copy();q[...,3]=np.where(m,q[...,3],0);c=np.round(p.mean(0)).astype(int);r=52
+    return Image.fromarray(np.pad(q,((r,r),(r,r),(0,0)))[c[0]:c[0]+2*r,c[1]:c[1]+2*r])
+def strip(t):
+    """한 조각의 5칸. 눕히는 각도와 배율은 첫 칸에서 한 번만 정해, 돌기와 줄어듦이 원본 그대로 남는다"""
+    _,_,cells,line,out=t;p=line[0][1];w=p-p.mean(0);e=np.linalg.eigh(w.T@w)[1];ang=math.atan2(e[0,1],e[1,1])
+    if math.cos(ang)*out[1]+math.sin(ang)*out[0]<0:ang+=math.pi
+    pics=[cut(cells[i],q).rotate(math.degrees(ang),Image.BICUBIC) for i,q in line];x0,y0,x1,y1=pics[0].getbbox();s=min(46/(x1-x0),34/(y1-y0),2.6);res=[]
+    for q in pics:
+        n=round(q.width*s);q=q.resize((n,n),Image.LANCZOS);o=(n-CELL)//2;res.append(q.crop((o,o,o+CELL,o+CELL)))
+    return res
+def paint(q,t):
+    a=np.asarray(q).astype(np.float32);rgb,al=a[...,:3],a[...,3:]/255;core=np.clip((rgb[...,:1]-rgb[...,1:2]-22)/75,0,1);hot=np.clip((rgb[...,1:2]-90)/130,0,1);lum=np.clip(rgb.max(-1,keepdims=True)/190,.35,1)
+    ink=rgb*np.array([.45,.6,.6],np.float32)*(1-core)+np.array([34,28,30],np.float32)*core
+    col=ink if t is None else ink*(1-core)+(np.array(t,np.float32)*lum*(1-hot)+np.array([255,252,244],np.float32)*hot)*core
+    # 어두운 바닥에서도 먹이 읽히게 둘레에 옅은 밝은 테
+    solid=Image.fromarray((np.clip((al[...,0]-.4)/.3,0,1)*255).astype(np.uint8));halo=np.asarray(solid.filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(.7))).astype(np.float32)[...,None]/255
+    rim=halo*.5*(1-al);oa=al+rim;col=np.where(oa>0,(col*al+np.array([200,192,184],np.float32)*rim)/np.maximum(oa,1e-4),0)
+    return Image.fromarray(np.concatenate([col.clip(0,255),(oa*255).clip(0,255)],-1).astype(np.uint8))
 def main(out):
-    ink=pieces('r1214/dark-impact8.webp',128,[3,4,5],24,420)[:N];pale=pieces('r100/sig-hit-pale.webp',160,[6,7,8,9],24,420)[:N]
-    assert len(ink)==N and len(pale)==N,(len(ink),len(pale))
-    sheet=Image.new('RGBA',(CELL*N,CELL*len(TINT)*5))
-    for r,t in enumerate(TINT):
-        for i,p in enumerate(ink if t is None else pale):
-            c=fit(p)
-            if t:
-                c=c.resize((CELL,CELL*3//5),Image.LANCZOS);q=Image.new('RGBA',(CELL,CELL));q.paste(c,(0,CELL//5));c=q
-                a=np.array(c).astype(np.float32);l=a[...,:3].max(-1,keepdims=True)/255
-                # 흐린 가장자리를 깎아 또렷한 불꽃 조각으로, 가운데 심지만 밝게
-                k=np.clip((a[...,3:]/255-.38)/.34,0,1);core=np.clip((l*k-.72)/.28,0,1)
-                a[...,:3]=np.clip(np.array(t)*(.55+.45*l)*(1-core*.45)+255*core*.45,0,255);a[...,3:]=k*255;c=Image.fromarray(a.astype(np.uint8))
-            for f,q in enumerate(steps(c,100+i,t is None)):sheet.paste(q,(i*CELL,(r*5+f)*CELL))
-    out.parent.mkdir(parents=True,exist_ok=True);sheet.putalpha(sheet.getchannel('A').point([0 if v<12 else min(255,(v*11+127)//255*255//11) for v in range(256)]));sheet.save(out,'WEBP',quality=36,method=6);print(out,sheet.size,out.stat().st_size)
+    ts=[t for t in tracks('r1152/laser-end.webp',[3,4,5,6,7],38)+tracks('r1152/w-hit.webp',[2,3,4,5],40) if t[0]>=4];ts.sort(key=lambda t:(-t[0],-t[1]));print('조각',[(t[0],t[1],[len(q) for _,q in t[3]]) for t in ts])
+    assert len(ts)>=N,len(ts);sheet=Image.new('RGBA',(CELL*N,CELL*len(TINT)*STEPS))
+    for i,t in enumerate(ts[:N]):
+        s=strip(t)
+        for r,c in enumerate(TINT):
+            for f,q in enumerate(s):sheet.paste(paint(q,c),(i*CELL,(r*STEPS+f)*CELL))
+    out.parent.mkdir(parents=True,exist_ok=True);sheet.putalpha(sheet.getchannel('A').point([0 if v<12 else min(255,(v*15+127)//255*255//15) for v in range(256)]));sheet.save(out,'WEBP',quality=40,method=6);print(out,sheet.size,out.stat().st_size)
 main(Path(sys.argv[1]) if len(sys.argv)>1 else A/'r1561/impact-shards.webp')

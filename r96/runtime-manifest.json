@@ -34614,8 +34614,8 @@
     },
     {
       "path": "assets/r1561/impact-shards.webp",
-      "bytes": 81080,
-      "sha256": "44f1210f9ff308716126e1a637790d84aa35823d3a37aa0814208de1de1a69da"
+      "bytes": 31232,
+      "sha256": "0b74377ac1bf3cf3a60bd0b12f79d32af0ab6e9bedf3a81a0b63eb6583470ef3"
     },
     {
       "path": "assets/r161/puppet/puppet-ego-walk-right-8.webp",
@@ -86559,8 +86559,8 @@
     },
     {
       "path": "door-see-r1562.js",
-      "bytes": 4624,
-      "sha256": "83376ecc5a90148028c5aa7de0b6af7749fc324a052d62c5cfcf2c7757b75779"
+      "bytes": 5875,
+      "sha256": "07351f115b6c28c5ba50a5bc7fe16abf8840c92187034c7c1b658aa825e95ba5"
     },
     {
       "path": "doors-fit-r413.js",
@@ -87219,13 +87219,13 @@
     },
     {
       "path": "hit-impact-r1553.js",
-      "bytes": 23021,
-      "sha256": "1b991967cbb61d017620889ba94a4457ee5f16b875a94b5df67a146f1c1be659"
+      "bytes": 23763,
+      "sha256": "0f0e2ceb1359c86d0875139b6781402ae241e0d90e9a3be23d7908c26b501ba2"
     },
     {
       "path": "hit-juice-r1560.js",
-      "bytes": 11368,
-      "sha256": "fb9c0b6236bb2a232a4cdfcff375c4e023b28d5cab356c87ac80a178b96eaa0d"
+      "bytes": 11474,
+      "sha256": "fec45671cd78d513ce78d8cc4a91e677341275ab7b876ecafe90bddbc80883c8"
     },
     {
       "path": "hit-splash-r1561b.js",
@@ -88099,8 +88099,8 @@
     },
     {
       "path": "move-dir-r974.js",
-      "bytes": 21940,
-      "sha256": "3f09698d26fb1831cbb460ce65665d0fbce764d48d9095586e454e2515a6827b"
+      "bytes": 22181,
+      "sha256": "4cb6467bfcf305d435f9309a03976db71e28c18218a82e84a6394b7db2bef1f2"
     },
     {
       "path": "move-float-r1029-data.js",
@@ -89479,7 +89479,7 @@
     }
   ],
   "fileCount": 17895,
-  "totalBytes": 2437949921,
+  "totalBytes": 2437902413,
   "webHTMLSha256": "3f035d06cceb94d1216cb53cca5b564067690285e73c27e3d1845609808666f6",
   "largest": [
     {

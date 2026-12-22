@@ -83,10 +83,15 @@ function edgeLight(e,s,age,cm,st0){if(!large(e)||reduced()||!(age<RIM.T))return;
  for(let i=st0;i<cm.length;i++){const q=cm[i];if(q?.kind!=='image'||q.owner?.kind!=='enemy'||q.owner.groundAligned===true||q.r760Ghost||q.r620Ghost||!Array.isArray(q.points)||q.points.length<4)continue;const h=Math.abs(q.points[2][1]-q.points[0][1]);if(h>bh){bh=h;c=q;}}
  if(!c)return;const v=screenDir(s.dx,s.dy),side=v[0]<0?-1:1,a=RIM.alpha*Math.min(1,g)*(1-.6*age/RIM.T)*(c.style?.globalAlpha??1);
  cm.splice(cm.indexOf(c),0,...RIM.at.map(([x,y],i)=>({...c,style:{...(c.style||{}),globalAlpha:a},points:c.points.map(p=>Array.isArray(p)?[p[0]+x*side,p[1]+y,...p.slice(2)]:p),key:String(c.key??'enemy:'+e.id)+':r1553rim'+i})));stats.rimLights=(stats.rimLights||0)+1;}
+// 새 그림으로 바꾸는 R974(→R1377)가 나를 감싸고 있으면 여기서 깔지 않는다: 복사본이 몸 앞에 있으면 R1377 이 몸 대신 복사본을 새 그림으로 바꿔, 맞는 순간 몸이 옛 그림으로 돌아갔다(7차).
+// R974 가 다 바꾼 뒤 edge() 를 불러 완성된 몸을 복사한다.
+const outer=()=>!!G(()=>window.__STORYWORLD_MOVE_DIR_R974__.nested(),false);
+function edgeOf(e){const s=e&&S.get(e),age=s?now()-s.at:9;return s&&e.hp>0&&s.room===room&&age>=0&&age<RIM.T&&large(e)&&on('white')&&!structure(e)?[s,age]:null;}
+function edge(e,cm,st0){const q=edgeOf(e);if(q&&Array.isArray(cm)&&st0>=0)try{edgeLight(e,q[0],q[1],cm,st0);}catch(err){fail(err);}}
 // ── 몹 그리기: 떨림 ──
 function wrapEnemy(base){const w=function(e,...a){const s=e&&S.get(e),age=s?now()-s.at:9;
   if(!s||!(e.hp>0)||s.room!==room||!(age>=0&&age<.16)||structure(e))return base.call(this,e,...a);
-  if(!on('white'))return shown.call(this,e,s,age,a);hookR7();const c0=calm,cm=G(()=>ctx.commands,null),st0=Array.isArray(cm)?cm.length:-1;calm=e;try{return lit.call(this,e,s,age,a);}finally{calm=c0;if(st0>=0)try{edgeLight(e,s,age,cm,st0);}catch(err){fail(err);}}};
+  if(!on('white'))return shown.call(this,e,s,age,a);hookR7();const c0=calm,cm=G(()=>ctx.commands,null),st0=Array.isArray(cm)?cm.length:-1;calm=e;try{return lit.call(this,e,s,age,a);}finally{calm=c0;if(st0>=0&&!outer())try{edgeLight(e,s,age,cm,st0);}catch(err){fail(err);}}};
  function lit(e,s,age,a){
   if(e.flash>0&&(mine.has(String(e.id))||age>=(large(e)?RULE.whiteBigT:RULE.white)-1e-6)){const v=e.flash;e.flash=0;/* 엔진의 brightness(1.8) .12~.14초 번쩍임도 여기까지만(그리는 동안만) */try{return shown.call(this,e,s,age,a);}finally{if(e.flash===0)e.flash=v;}}
   return shown.call(this,e,s,age,a);}
@@ -166,7 +171,7 @@ function install(){if(installed||typeof hitEnemy!=='function'||typeof tick!=='fu
  for(const k of Object.keys(tb))try{tw[k]=tb[k];}catch(_){}tick=tw;
  hookContact();if(typeof drawEnemy==='function')drawEnemy=wrapEnemy(drawEnemy);if(typeof drawHero==='function')drawHero=wrapHero(drawHero);if(typeof draw==='function')draw=wrapDraw(draw);return true;}
 if(typeof document!=='undefined'&&document.readyState==='complete')install();else if(typeof addEventListener==='function')addEventListener('load',()=>{try{install();}catch(e){fail(e);}},{once:true});
-window.__STORYWORLD_HIT_IMPACT_R1553__=Object.freeze({revision:REV,RULE,install,
+window.__STORYWORLD_HIT_IMPACT_R1553__=Object.freeze({revision:REV,RULE,install,edge,edgeWants:e=>!!edgeOf(e),
  set:(v={})=>{if(typeof v==='boolean')v={on:v};for(const k in DEF)if(typeof v[k]==='boolean')prefs[k]=v[k];try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return {...prefs};},
  pure:Object.freeze({shakeAt,recoilAt,pushAt,whiteAt,flashMix,lungeAt,camAt,enemyId}),state:e=>{const s=S.get(e);return s?{...s,room:undefined}:null;},
  inspect:()=>({revision:REV,prefs:{...prefs},installed,live:live.size,cam:{...cam},zoom:zk,stats:{...stats},lastError})});
