@@ -1360,6 +1360,8 @@ jobs:
         run: node r96/qa/r1502/r1502-cpu-check.cjs
       - name: R1507 Survival 666 mobs per region (waves flow without rest inside a region, higher alive cap, nest guards are wandering mid-bosses) CPU check
         run: node r96/qa/r1507/r1507-cpu-check.cjs
+      - name: R1575 무한생존 31번째 장에서 적이 안 나와 멈추던 것(CPU)
+        run: node r96/qa/r1575/r1575-cpu-check.cjs
       - name: R1520 normal mob HP curve eased (early x1.5 to late x0.7; Story damage divisor, Survival swarm HP) CPU check
         run: node r96/qa/r1520/r1520-cpu-check.cjs
       - name: R1485 tower bug fixes (Survival wave survives a tower trip, door retry backoff, failed floor keeps previous boss, death returns at 40% HP with exit retry, no native-floor flicker while next floor loads, boss-size measuring capped)

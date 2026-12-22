@@ -1,0 +1,1 @@
+AssertionError: lendNormals 가 있어야 함 (typeof undefined !== function) — 고치기 전 1번째 단언에서 실패
