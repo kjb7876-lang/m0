@@ -10,7 +10,7 @@
 //  끄기: localStorage storyworld.r426.clear = {"on":false}. 손으로 움직이면 엔진이 길잡이를 끄므로 이 오버레이도 쉰다.
 (()=>{'use strict';
 if(window.__STORYWORLD_GUIDE_CLEAR_R426__)return;
-const REV='R426-clear-3',KEY='storyworld.r426.clear',SIGHT=10,CHASE=16,STALL=8,REST=15,EVERY=.25,CALM=2.5;
+const REV='R426-clear-4',KEY='storyworld.r426.clear',SIGHT=10,CHASE=16,STALL=8,REST=15,EVERY=.25,CALM=2.5;
 const stats={picks:0,kept:0,gaveUp:0,passes:0,yields:0,menuToggles:0,errors:0};let lastError=null;
 const fail=e=>{stats.errors++;lastError=String(e?.message||e).slice(0,160);};
 const G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}};
@@ -46,6 +46,11 @@ const reachAt=new Map();
 function reach(e){const t=now(),c=reachAt.get(e.id);if(c&&t-c.at>=0&&t-c.at<2)return c.ok;let ok=true;
  try{ok=distance(player,e)<1.2||typeof findPath!=='function'||!!findPath(player,e,room,.31)?.length;}catch(_){ok=true;}
  if(!ok)stats.unreachable=(stats.unreachable||0)+1;reachAt.set(e.id,{at:t,ok});return ok;}
+// R1565(2026-12-22 실플레이, 사몽 P-2): 광장(B)·정화의 코어(D)는 몹이 끝없이 생긴다. 처치 수를 채워도 이끄는 적·보스격이 살아 있으면 문이 안 열리는데
+//  영웅 둘레의 몹만 쫓아 끝나지 않았다 → 그때는 문을 막는 그 적을 거리와 상관없이 먼저 고른다(닿지 못하면 아래 STALL 규칙대로 잠시 쉰다).
+function holder(){const x=G(()=>room?.samongR103,null);if(!x||!x.zone||x.portal)return null;const z=G(()=>window.__STORYWORLD_SAMONG_ZONES_R115__?.zone?.(x.zone),null);
+ if(!z||z.kind!=='combat'||(z.mode!=='B'&&z.mode!=='D')||!z.goal?.kills||G(()=>window.__STORYWORLD_SAMONG_R103__?.state?.()?.kills,0)<z.goal.kills)return null;
+ return e=>x.leadId!=null&&e.id===x.leadId||x.r170Boss!=null&&e.id===x.r170Boss;}
 let setAt=-1e9,focus=null,focusSince=0,bestD=Infinity,bestHp=Infinity,nextAt=0,lastRoom=null;const banned=new Map();
 const now=()=>G(()=>time,0);
 function bannedSet(t){for(const [id,until] of banned)if(until<=t)banned.delete(id);return new Set(banned.keys());}
@@ -53,6 +58,7 @@ function choose(){const t=now();if(G(()=>room,null)!==lastRoom){lastRoom=G(()=>r
  const rows=G(()=>liveEnemies(),[])||[],chase=window.__STORYWORLD_AGGRO_CHASE_R390__;
  const max=calm()?CALM:Infinity;stats.calm=max<Infinity;
  const bs=bannedSet(t);let r=pick(rows,player,{max,focusId:focus?.id,banned:bs,dist:(a,b)=>distance(a,b),los:e=>G(()=>clearLine(player,e),false),engaged:e=>G(()=>chase?.engaged?.(e)===true,false)&&reach(e)});
+ const hold=holder();if(hold){let bd=Infinity;for(const e of rows)if(visible(e)&&!bs.has(e.id)&&hold(e)){const d=distance(player,e);if(d<bd){bd=d;r={enemy:e,why:'door'};}}if(bd<Infinity)stats.doors=(stats.doors||0)+1;}
  if(!r&&stats.calm){let bd=Infinity;for(const e of rows)if(visible(e)&&!bs.has(e.id)&&goal(e)){const d=distance(player,e);if(d<bd){bd=d;r={enemy:e,why:'goal'};}}if(r)stats.goals=(stats.goals||0)+1;}
  if(!r){focus=null;return null;}
  const e=r.enemy,d=distance(player,e);
