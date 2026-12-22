@@ -47,9 +47,9 @@ const n0=smooth(X),n1=smooth(Y),idx=[],np=[],nn=[];for(let i=0;i<N;i++){const q=
  const ax=cr(a,b),c=dt(a,b),v=at(NR,i),w=cr(ax,v),w2=cr(ax,w),k=1/(1+Math.max(-.95,c));let o=nz([0,1,2].map(m=>v[m]+w[m]+w2[m]*k)).map(m=>Math.round(m*127));idx.push(i);np.push(...q.map(v=>Math.max(0,Math.min(65535,v))));nn.push(...o);}
 // 5) 얼굴 앞면(먹선 껍질을 뺄 꼭짓점)
 const fv=[];for(let i=0;i<N;i++)if(!hood[i]&&X[i*3+1]>-.01&&X[i*3+1]<.24&&S[i*3+1]<88&&X[i*3+2]>.045&&S[i*3]<fAt(S[i*3+1],S[i*3+2])+.012)fv.push(i);
-// 6) 얼굴 그림 판(머리 좌표): 얼굴 삼각형을 그대로 떠서 법선 쪽으로 .8mm 띄움 → 표면에 딱 맞아 파고들지 않는다. 옆·아래로 돌아선 꼭짓점은 옅게.
+// 6) 얼굴 그림 판(머리 좌표): 얼굴 삼각형을 그대로 떠서 법선 쪽으로 .8mm 띄움 → 표면에 딱 맞아 파고들지 않는다. 옆·아래로 돌아선 꼭짓점은 옅게(코 옆면처럼 얼굴 안쪽은 진하게: 안 그러면 콧방울 옆에 원래 텍스처가 비침).
 const map=new Map(),V=[],D=[];for(const q of T){const v=[0,1,2].map(k=>wel[I[q+k]]);if(v.some(i=>hood[i]||Math.abs(X[i*3])>.085||X[i*3+1]<.015||X[i*3+1]>.235||X[i*3+2]<.015||(X[i*3+1]<.062&&X[i*3+2]<.058)||S[i*3]>fAt(Math.min(130,S[i*3+1]),S[i*3+2])+.02))continue;
- for(const i of v)if(!map.has(i)){const m=nz(at(n0,i));map.set(i,V.length/4);V.push(...[0,1,2].map(k=>X[i*3+k]+m[k]*.0008),sm(.12,.5,m[2]));}D.push(...v.map(i=>map.get(i)));}
+ for(const i of v)if(!map.has(i)){const m=nz(at(n0,i));map.set(i,V.length/4);V.push(...[0,1,2].map(k=>X[i*3+k]+m[k]*.0008),Math.max(sm(.12,.5,m[2]),(1-sm(.032,.046,Math.abs(X[i*3])))*sm(.045,.060,X[i*3+1])));}D.push(...v.map(i=>map.get(i)));}
 const nv=V.length/4,nt=D.length/3;console.log({moved,entries:idx.length,face:fv.length,plateVerts:nv,plateTris:nt});
 // 파일: 'HF50' | N | 두건 수 | 얼굴 수 | 판 꼭짓점 | 판 삼각형 | 색인u32 | 얼굴u32 | 자리u16×3 | 판f32×4(x,y,z,진하기) | 판 색인u32×3 | 법선i8×3
 const c=idx.length,buf=Buffer.alloc(24+c*4+fv.length*4+Math.ceil(c*6/4)*4+nv*16+nt*12+c*3);let o=4;buf.write('HF50');for(const v of [N,c,fv.length,nv,nt]){buf.writeUInt32LE(v,o);o+=4;}

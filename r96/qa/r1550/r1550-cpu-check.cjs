@@ -11,6 +11,10 @@ ok(!/new (T|THREE)\.WebGLRenderer|getContext\(/.test(s),'새 렌더러·새 캔�
 const hood=rd('runtime-text/'+HOOD),atlas=rd('runtime-text/'+ATLAS),glb=rd('runtime-text/'+GLB);
 ok(!!hood&&hood.length<=260000,'두건 꼭짓점 파일 260KB 이하 '+(hood&&hood.length));ok(!!atlas&&atlas.length<=260000&&atlas.slice(8,12).toString()==='WEBP','얼굴 그림 WebP 260KB 이하 '+(atlas&&atlas.length));
 ok(crypto.createHash('sha256').update(glb).digest('hex')==='c2c1c4c40d7a3a55e78aef213bc4de1741196ed3d8fbf31ee688c2bb58877732','원본 환도 GLB 는 그대로(덮어쓰지 않음)');
+// ⑩ 코·입 결(사용자 2026-12-22 "코랑입도 퀄리티업"): 네 칸 모두 눈 결의 일정 비율 이상, 번들거림 없음, 공격 때 입이 달라짐
+{const r=require('child_process').spawnSync('python3',[require('path').join(__dirname,'face-detail.py')],{encoding:'utf8'});let d=null;try{d=JSON.parse(r.stdout);}catch(_){}ok(!!d,'코·입 품질을 잼',r.stderr);
+ if(d){d.frames.forEach((f,i)=>{ok(f.nose>=f.eyes*.42&&f.nose>=8.5,'칸 '+i+' 코 결 '+f.nose+' ≥ 눈 '+f.eyes+'의 42%');ok(f.mouth>=f.eyes*.6&&f.mouth>=12.5,'칸 '+i+' 입 결 '+f.mouth+' ≥ 눈의 60%');ok(f.noseMax<=185&&f.mouthMax<=185,'칸 '+i+' 번들거리지 않음 '+f.noseMax+'/'+f.mouthMax);});
+  ok(d.calmAngryMouth>=3,'공격 때 입 모양이 다름 '+d.calmAngryMouth);ok(d.calmHalfMouth<=2.5,'깜빡일 때 입은 그대로 '+d.calmHalfMouth);}}
 if(!src||!hood){console.log(JSON.stringify({n,fail}));process.exitCode=1;return;}
 const win={localStorage:{m:{},getItem(k){return k in this.m?this.m[k]:null;},setItem(k,v){this.m[k]=String(v);}},requestAnimationFrame(){return 0;},location:{search:''}};win.window=win;
 vm.runInNewContext(s,Object.assign(win,{console,Math,Date,Map,WeakMap,WeakSet,Set,Object,Number,String,Uint8Array,Uint16Array,Uint32Array,Int8Array,Float32Array,DataView,ArrayBuffer,JSON,Promise}));
