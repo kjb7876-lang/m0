@@ -86929,8 +86929,8 @@
     },
     {
       "path": "guide-clear-r426.js",
-      "bytes": 9852,
-      "sha256": "f143be6871cd9922e7e7674e27b1010328bb0ff617f601948b3b4649ec97186c"
+      "bytes": 10877,
+      "sha256": "ac452ac736d719173fd8cb6ad5bc3de4e3f18b63c56fa2a53d25ac9b5e7d1b70"
     },
     {
       "path": "guide-difficulty-r189.js",
@@ -88079,8 +88079,8 @@
     },
     {
       "path": "nav-r176.js",
-      "bytes": 6091,
-      "sha256": "74c857bc471f6dca96436d2d51be9412dad0ca433b3f20ae751d678bb3a06cec"
+      "bytes": 6988,
+      "sha256": "6fc6814334e79e0d2ce5ec2a656577e16063a2ba06ed28db95137d7939366644"
     },
     {
       "path": "neon-attack-r1238.js",
@@ -88339,8 +88339,8 @@
     },
     {
       "path": "portal-interaction-r83.js",
-      "bytes": 6532,
-      "sha256": "2227fe53ac7a22272a8d565df7c9868743276bc2d2f28122f8ad7a7ad98f56be"
+      "bytes": 7154,
+      "sha256": "0b4ec899d76e34009307bb3d471c26edf211fce3d90273fc5bbb4e77b19deb1c"
     },
     {
       "path": "pos-steady-r1234.js",
@@ -89344,8 +89344,8 @@
     },
     {
       "path": "world-combat-r78.js",
-      "bytes": 24384,
-      "sha256": "2ebf169f1d44c49aa87a4de211ef8de3c2d41c72d80151a414978166e8700b85"
+      "bytes": 24760,
+      "sha256": "a49bf91d08622aaf31d97c0f07996ba4c0415fa311f1d331be166c43b5b6aa04"
     },
     {
       "path": "world-combat-v4-compat.js",
@@ -89404,7 +89404,7 @@
     }
   ],
   "fileCount": 17880,
-  "totalBytes": 2437414380,
+  "totalBytes": 2437417300,
   "webHTMLSha256": "62c2e39b9fc7963e3a92352d95f6460ae5487e216810b38cd59e3c7d71677d85",
   "largest": [
     {
