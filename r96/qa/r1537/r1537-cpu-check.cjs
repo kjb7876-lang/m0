@@ -13,11 +13,12 @@
 //  ⑬ 탑 완전 3D 보스의 빛 메시(fx-*)가 불투명한 공·쐐기로 보이던 것(R1487 이 R1410 의 빛 처리를 빠뜨림)
 //  ⑭ 탑 3인칭 영웅의 먹 테두리가 옷 위까지 붉은 얼룩으로 번지던 것(R1509 가 멀리서 보는 쿼터뷰 굵기를 그대로 씀)
 //  ⑮ 떨어진 포인트 구슬 위 +N 표지판의 검은 바탕이 그림자로 오해돼 테두리 밖으로 끌려 내려가던 것(R113 접지)
+//  ⑯ '하늘에 서려는 자' 보스방만 그림 없는 회색 네모 가구였던 것(R 7대죄 방 — 이미 있는 그림 가구로 바꿈, 충돌은 그대로)
 //  ④ 보스방 가운데 외딴 1칸 바위 조각(dist03·dist05·ep1b01·ep1b08 의 (10,9))
 const fs=require('fs'),path=require('path'),vm=require('vm'),crypto=require('crypto');
 const R=path.join(__dirname,'..','..'),RT=path.join(R,'runtime-text'),C=f=>fs.readFileSync(path.join(R,'client-source',f),'utf8');
 const checks=[];const ok=(n,p,d)=>checks.push({name:n,pass:!!p,detail:d});
-const FILES=['cave-r204.js','world-retro-r89.js','props-declutter-r1366.js','edges-r188.js','tower-full3d-r1487.js','tower-hero-model-r1509.js','play-r113.js'];
+const FILES=['cave-r204.js','world-retro-r89.js','props-declutter-r1366.js','edges-r188.js','tower-full3d-r1487.js','tower-hero-model-r1509.js','play-r113.js','seven-sins-bossrooms.js'];
 const man=new Map(JSON.parse(fs.readFileSync(path.join(R,'runtime-manifest.json'),'utf8')).files.map(f=>[f.path,f.sha256]));
 for(const f of FILES){const s=fs.readFileSync(path.join(RT,f));ok(f+' 배포 사본·목록 해시가 원본과 같다',s.toString('utf8')===C(f)&&man.get(f)===crypto.createHash('sha256').update(s).digest('hex'));}
 ok('pages.yml 이 이 검사를 돌린다',fs.readFileSync(path.join(R,'..','.github','workflows','pages.yml'),'utf8').includes('r96/qa/r1537/r1537-cpu-check.cjs'));
@@ -166,5 +167,19 @@ const sandbox=()=>{class Probe{render(){this.camera.layers.set(2);this.renderer.
   return {img:rec.commands[0].points,fill:rec.commands[1].paths[0].points,line:rec.commands[2].paths[0].points,want:box(q.x-10,q.y-41,q.x+10,q.y-21)};};
  const J=JSON.stringify;for(const id of ['r71:point-drop:a','r71:point-drop:u202:7']){const r=run(id);ok('+N 바탕과 테두리가 같은 자리 '+id,J(r.fill)===J(r.line),r);ok('표지판 구슬은 제 높이에 그대로 '+id,J(r.img)===J(r.want),r.img);}
  const g=run('prop:crate-1');ok('회귀: 보통 조형물의 그림자는 여전히 밑동으로 모인다',J(g.fill)!==J(g.line));}
+// ---- ⑯ ----
+{const mk=(ready=true)=>{const layers=()=>({mask:1,set(n){this.mask=1<<n;}});class G{constructor(){this.children=[];}add(o){this.children.push(o);}removeFromParent(){}}class M{constructor(g,m){Object.assign(this,{geometry:g,material:m,position:{set(){}},rotation:{},layers:layers(),userData:{}});}}class Res{constructor(){this.color={multiplyScalar(){}};}dispose(){}}
+  class R3{render(){}}const three=Object.assign(new R3(),{T:{Group:G,Mesh:M,MeshStandardMaterial:Res,BoxGeometry:Res,CylinderGeometry:Res,CanvasTexture:Res},spatialRoot:new G(),spatialResources:new Set(),spatialBuilt:true,sceneGeneration:1});
+  const asked=[],drawn=[],scopes=[];let painter=null;const ctx={globalAlpha:1,commands:[],save(){},restore(){},translate(){},scale(){},scope(o,f){scopes.push(o);this.o={...o};f();},drawImage(...a){drawn.push(a);this.commands.push({kind:'image',owner:this.o,points:[[0,0],[1,0],[1,1],[0,1]],sourceRect:a.slice(1,5)});},beginPath(){},moveTo(){},lineTo(){},closePath(){},fill(){this.faces=(this.faces||0)+1;}};
+  const timers=[],s={console,setInterval:f=>(timers.push(f),0),Image:function(){},document:{createElement:()=>({getContext:()=>({drawImage(){}})})},StoryPhase1:{ThreeRenderer:R3},project:(x,y)=>({x:(x-y)*17,y:(x+y)*8.5}),zoom:1,TILE:34,ctx,player:{x:16,y:16},loading:false,state:{ready},addImage:p=>asked.push(p),drawObjective(){},drawProp(){},__STORYWORLD_PERF_GROUPS_R266__:{registerPropRenderer:f=>{painter=f;}},__STORYWORLD_PHASE1__:{controller:{state:{three}}}};
+  s.window=s;s.readyImage=p=>s.state.ready?{image:{src:p}}:null;vm.createContext(s);vm.runInContext(C('seven-sins-bossrooms.js'),s);const A=s.__STORYWORLD_SIN_BOSSROOMS__,L=A.layout('ep1b08',{storyMapR171:true,walls:[]});s.room={id:'ep1b08',layer:'STORY',exploration:L,props:[{id:'keep',x:1,y:1}]};return {s,A,L,three,timers,drawn,scopes,asked,paint:p=>painter(p),masks:()=>three.__sinBossroom.group.children.map(o=>o.layers.mask)};};
+ const a=mk(),art=a.A.ART;ok('보스방 그림 가구 표가 있다',Array.isArray(art)&&art.length>=5);
+ if(art){for(const q of art){const f=a.A.themes.ep1b08.props.find(p=>p.id===q.of);ok('그림 가구가 충돌 칸 안에 선다 '+q.id,!!f&&Math.abs(q.x-f.x)<=f.width/2&&Math.abs(q.y-f.y)<=f.depth/2,q);const file=path.join(RT,q.path);ok('이미 있는 그림이고 배포 목록에도 있다 '+q.id,fs.existsSync(file)&&man.has(q.path));}
+  ok('세 가구 모두 그림이 있다',new Set(art.map(q=>q.of)).size===3);a.s.drawObjective();const mine=()=>a.s.room.props.filter(p=>p.sinPrideArt);ok('방에 그림 가구를 세우고 원래 조형물은 둔다',mine().length===art.length&&a.s.room.props.some(p=>p.id==='keep'));a.s.drawObjective();ok('두 번 불러도 겹치지 않는다',mine().length===art.length);
+  ok('그림 가구는 막거나 조사되지 않는다(충돌은 원래 가구 벽)',mine().every(p=>p.solid===false&&!p.interactive));for(const p of mine())ok('제 그림으로 그린다 '+p.id,a.paint(p)===true&&a.drawn.at(-1)[0].src===p.path);ok('깊이 판·원래 자리 기억',a.scopes.length===art.length&&a.scopes.every(o=>o.r83DoorPlane&&o.sinArt)&&a.s.ctx.commands.every(c=>c.sinRoomArtAuthored?.id===c.owner.id));
+  a.s.room.props=[{id:'keep',x:1,y:1}];a.timers.forEach(f=>f());ok('다른 코드가 그리는 동안 목록을 바꿔 끼워도 방에 남는다',mine().length===art.length);const tile=(id,x={})=>({mesh:{layers:{mask:4},userData:{originalWall:{id,...x}}}}),own=tile('sin:ep1b08:signal-consoles',{sinFurniture:true}),wall=tile('wall-1'),other=tile('mammon:desk',{sinFurniture:true});a.three.wallRows=new Map([[1,own],[2,wall],[3,other]]);
+  const frame={zone:'ep1b08',layer:'STORY',exploration:a.L};a.three.render(frame);ok('가구 밑 검은 바닥 네모도 감춘다(다른 벽은 그대로)',own.mesh.layers.mask===0&&wall.mesh.layers.mask===4&&other.mesh.layers.mask===4);ok('그림이 준비되면 회색 네모는 감춘다',a.masks().every(m=>m===0));a.s.state.ready=false;a.three.render(frame);ok('경계: 그림이 없으면 네모 가구를 되살린다(빈 방 금지)',a.masks().every(m=>m===4)&&own.mesh.layers.mask===4);const n=a.drawn.length;ok('경계: 그림이 없을 때 그리지 않고 요청만 한다',a.paint(mine()[0])===true&&a.drawn.length===n&&a.asked.length>0);
+  a.s.room.layer='DREAM';a.s.drawObjective();ok('회귀: 사몽에는 세우지 않는다',mine().length===0&&a.s.room.props.length===1);a.s.room=Object.assign({},a.s.room,{id:'ep1b06',layer:'STORY'});a.s.drawObjective();ok('회귀: 다른 방에는 세우지 않는다',mine().length===0);ok('회귀: 보통 조형물은 그대로 넘긴다',a.paint({id:'x',x:1,y:1})===false);}
+}
 const bad=checks.filter(c=>!c.pass);for(const c of checks)console.log((c.pass?'ok   ':'FAIL ')+c.name+(c.pass||c.detail===undefined?'':' '+JSON.stringify(c.detail)));
 console.log('R1537 CPU '+(checks.length-bad.length)+'/'+checks.length);process.exitCode=bad.length?1:0;

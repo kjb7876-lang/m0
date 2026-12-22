@@ -80064,8 +80064,8 @@
     },
     {
       "path": "seven-sins-bossrooms.js",
-      "bytes": 14689,
-      "sha256": "f6f539296fd11946a0688a5d82be7bf68b32f5c8d560aff5369e92f7dd439fc5"
+      "bytes": 19326,
+      "sha256": "597fb9447bf2c9663d8b040bf9c82029d94f43b8ba0f33cded6e45c6830e374c"
     },
     {
       "path": "sfx-mix-r993.js",
@@ -80759,7 +80759,7 @@
     }
   ],
   "fileCount": 16151,
-  "totalBytes": 2300101435,
+  "totalBytes": 2300106072,
   "webHTMLSha256": "62c2e39b9fc7963e3a92352d95f6460ae5487e216810b38cd59e3c7d71677d85",
   "largest": [
     {
