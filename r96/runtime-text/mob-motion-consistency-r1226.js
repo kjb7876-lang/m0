@@ -112,6 +112,12 @@ function attackPhase(e){
   const p=q.mode==='windup'?Math.max(0,time-q.t0)/Math.max(.05,fin(q.windup)?q.windup:.5):1;
   return {kind:'ranged',cell:q.mode==='fire'?2:p>=.5?1:0,angle:q.aim?.a};
  }
+ /* R1547: 잠입 순찰자는 e.attack 없이 storyAttack* 창으로만 휘두른다(samong-zones-r115 SWING) → 들기·내밀기·거두기 칸을 시간대로.
+    R380 은 e.attack 없는 'melee' 를 늘 첫 공격 칸으로 그리므로 칸을 따라가는 'ranged' 로 넘긴다(조준 각 없음 → 좌우는 R444) */
+ if(e.samongPatrolR115&&!e.attack&&e.storyAttackState5&&typeof time==='number'&&time<e.storyAttackUntil5&&time>=e.storyAttackStart5-.35){
+  const t=time-e.storyAttackStart5;
+  return {kind:'ranged',cell:t<-.15?0:t<0?1:t<.25?2:3};
+ }
  const a=e.attack;
  if(a&&!a.storyWorldPose5&&fin(a.elapsed)){
   casts.delete(e);
