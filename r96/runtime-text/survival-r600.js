@@ -342,8 +342,12 @@ function bossIn(){const x=room.survivalR600,R=x.roster,src=R.boss||R.mid;if(!src
 function wingBoss(src,q,major,keep){const e=spawnAt(src,q,{major:true,mid:!major});if(!e)return null;
  const B=bossStats(S.i,S.loop,S.diff,S.atkAvg>0?S.atkAvg:baseAtk(),!!major,e.damage,baseAtk());e.damage=B.dmg;e.maxHp=e.hp=B.hp;mpScale(e);/* R1149 규칙: 멀티는 체력 × 인원수(혼자는 ×1) */if(keep>0&&keep<1)e.hp=Math.max(1,Math.round(e.maxHp*keep));e.r600Boss=true;e.r1135Of=1;e.r1135Heal=15;guardBossHp(e,()=>G(()=>time,0));
  if(major){room.engaged=true;e.phaseStage='active';e.phaseAge=0;e.rest=1.2;e.cd=1.5;}else e.cd=Math.max(e.cd||0,.6);stats.bosses++;return e;}
+// R1547: 차례는 가까운 몹부터 주되, 무기가 닿는 자리에서 기다린 시간만큼 앞당긴다 — 늘 가까운 순이면 첫 줄이 차례를 독차지해 둘째 줄이 몇 초씩 서 있기만 했다. 동시에 치는 수(7)는 그대로.
+const tokenWait=new WeakMap();
+function tokenOrder(ready,p,t){const key=new Map();for(const e of ready){const d=Math.hypot(e.x-p.x,e.y-p.y),r=(Number(e.combatProfile?.attackShape?.range)||1.2)+.15;let k=d;if(d<=r){const w=tokenWait.get(e),since=w&&t>=w.last&&t-w.last<.6?w.since:t;tokenWait.set(e,{since,last:t});k=d-Math.max(0,t-since-.5)*.6;}else tokenWait.delete(e);key.set(e,k);}
+ return ready.sort((a,b)=>key.get(a)-key.get(b));}
 function attackTokens(){let busy=0;const ready=[];for(const e of room.enemies){if(!living(e)||!e.survivalR600||e.r600Boss)continue;if((e.attack&&!e.attack.committed)||e.rangedWindup>0)busy++;else if((e.cd||0)<=.2)ready.push(e);}
- ready.sort((a,b)=>Math.hypot(a.x-player.x,a.y-player.y)-Math.hypot(b.x-player.x,b.y-player.y));for(const e of ready.slice(Math.max(0,7-busy)))e.cd=Math.max(e.cd||0,.12+Math.random()*.2);}
+ for(const e of tokenOrder(ready,player,G(()=>time,0)).slice(Math.max(0,7-busy)))e.cd=Math.max(e.cd||0,.12+Math.random()*.2);}
 
 // ── 정화 코어 ──
 function coreTick(dt){const st=CS(),c=room.survivalR600.centre,core=S.core,t=G(()=>time,0);core.hp=Math.min(st.max,core.hp+st.regen*dt);

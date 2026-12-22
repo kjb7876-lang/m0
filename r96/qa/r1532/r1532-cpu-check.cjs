@@ -36,7 +36,9 @@ function world({cost=()=>10,raf=16,store={},hidden=false,chosen=null,loadingUnti
 {const old={on:true,applied:1,rec:1,sig:'12|16|2073600|1|p',signals:{cpuMs:78},at:1e12,user:true};const w=world({cost:()=>14,chosen:1,store:{[KEY]:JSON.stringify(old)}});await w.until(6000);ok(w.p7.chosen===1&&w.calls.length===0,'사람이 고른 1단계는 그대로',w.calls);}
 {const w=world({weak:true,cost:()=>40});await w.until(6000);const s=w.saved();const w2=world({weak:true,cost:()=>14,chosen:2,store:{[KEY]:JSON.stringify(s)}});await w2.until(3000);ok(w2.api.inspect().cached===true&&w2.p7.chosen===2,'새 방식으로 잰 값은 전처럼 저장해 두고 씀',w2.api.inspect().cached);}
 // 사용자 PC 실측 값(새 방법으로도 23.2~34.4ms): 전용 그래픽·8스레드·8GB 이상이면 이 정도 계산값만으로 낮추지 않는다.
-for(const v of[23.2,29.6,34.4,54]){const w=world({cost:()=>v});await w.until(6000);const i=w.api.inspect();ok(i.rec===5&&w.calls.length===0&&i.signals.cpuRawMs===v,'좋은 PC(RTX·12스레드·16GB)는 계산 '+v+'ms 여도 5단계, 잰 값은 그대로 남김',{rec:i.rec,s:i.signals});}
-{const w=world({cost:()=>54.5});await w.until(6000);ok(w.calls.join()==='1','좋은 부품이어도 가장 느린 문턱(54ms)을 넘으면 낮춤',w.calls);}
+for(const v of[23.2,29.6,34.4,54,54.5,80.3,300]){const w=world({cost:()=>v});await w.until(6000);const i=w.api.inspect();ok(i.rec===5&&w.calls.length===0&&i.signals.cpuRawMs===v,'좋은 PC(RTX·12스레드·16GB)는 계산 '+v+'ms 여도 5단계, 잰 값은 그대로 남김',{rec:i.rec,s:i.signals});}
+// 2026-12-22 사용자 결정: 좋은 부품이면 시작할 때 자동으로 낮추지 않는다(전에는 54ms 를 넘으면 1단계).
+{const w=world({cost:()=>80,raf:60});await w.until(60000);const i=w.api.inspect();ok(i.rec===3&&w.calls.join()==='3'&&!(w.saved().at>0),'좋은 PC 의 느린 화면 주기는 전처럼 최고 3단계, 다만 저장하지 않고 다음에 다시 잼',{rec:i.rec,at:w.saved().at});}
+{const w=world({weak:true,cost:()=>14,raf:60});await w.until(6000);ok(w.calls.join()==='3','부품이 모자라면 느린 화면 주기로 전처럼 낮춤',w.calls);}
 for(const [m,o] of [['스레드 7개',{cores:7}],['메모리 4GB',{mem:4}],['내장 그래픽',{gpu:'ANGLE (Intel, Intel(R) UHD Graphics 770 Direct3D11)'}],['소프트웨어 그리기',{gpu:'Google SwiftShader'}]]){const w=world({cost:()=>40,...o});await w.until(6000);ok(w.calls.length===1&&w.calls[0]<=2,'부품 하나라도 모자라면 전처럼 낮춤: '+m,w.calls);}
 console.log(`r1532: ${n-bad}/${n}`);process.exit(bad?1:0);})();

@@ -1258,6 +1258,8 @@ jobs:
         run: node r96/qa/r1535/r1535-cpu-check.cjs
       - name: Check R1535 hospital room plan asks once per empty cell with the same result
         run: node r96/qa/r1535/r1535-plan-check.cjs
+      - name: Check R1550 hwando 3D face is visible under the hood, blinks and glares
+        run: node r96/qa/r1550/r1550-cpu-check.cjs
       - name: R1452 mob name-mismatched new 2D art CPU check
         run: node r96/qa/r1452/r1452-cpu-check.cjs
       - name: R1452 batch-1 Dots dedicated 2D art by mob name (black pillar spellcaster, glass wraith, clockwork scavenger, samong bomb-memory hound) CPU check
@@ -1302,6 +1304,8 @@ jobs:
         run: node r96/qa/r1467/r1467-cpu-check.cjs
       - name: R1521 user edit (samong rewind R-00~R-17, Michaela ending, epilogue, medical record) applied as text only (CPU)
         run: node r96/qa/r1521/r1521-cpu-check.cjs
+      - name: R1536 recorded narration for samong rewind R-00~R-17, Michaela ending, epilogue, medical record (every shown sentence, order, earlier takes kept) (CPU)
+        run: node r96/qa/r1536/r1536-cpu-check.cjs
       - name: R1444 samong temp-art mobs (R248 sheets / R1183 DU art) do not flash another mob's body before their sheet loads CPU check
         run: node r96/qa/r1444/r1444-cpu-check.cjs
       - name: R1429 held 2D command textures are bounded inside one region (byte budget + unseen lifetime; samong zone changes no longer pile up GPU textures) CPU check
@@ -1324,6 +1328,8 @@ jobs:
         run: node r96/qa/r1509/r1509-cpu-check.cjs
       - name: R1511 tower full-3D hero attack and skill effects as frame-animation sheets (per-hero table, sheet files and cells, frame math, alpha caps, wiring) CPU check
         run: node r96/qa/r1511/r1511-cpu-check.cjs
+      - name: R1547 enemies and borrowed bosses that stood still start their attack (reach wait, missing pose art fetch, stealth patrol swing, wiring) CPU check
+        run: node r96/qa/r1547/r1547-cpu-check.cjs
       - name: R1505 tower full-3D held input release (blur, pause, pointer-lock loss, leave and re-enter clear guard, right-click guard and keyboard attack memory) CPU check
         run: node r96/qa/r1505/r1505-cpu-check.cjs
       - name: R1431 north portal from Survival preserves scoped room transition

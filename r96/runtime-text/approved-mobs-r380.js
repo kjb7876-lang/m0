@@ -149,7 +149,8 @@ function assign(e){if(!prefs.on||!idx||!e)return null;const k=curLayer()+'|'+zon
 function progress(e){const sh=e.attack.shape154||e.combatProfile?.attackShape||{},tot=Math.max(.2,(e.attack.castWindup150??sh.windup??.45)+(sh.active??.15)+(sh.recovery??.35));return Math.min(.999,Math.max(0,e.attack.elapsed/tot));}
 function cellFor(e,m,phase){
  const attacks=m.attack;
- if(attacking(e))return attacks[Math.floor(progress(e)*attacks.length)];
+ /* R1547: 엔진은 발사·시전 자세를 그리는 동안만 진행 0 인 가짜 e.attack(storyWorldPose5)을 끼운다 → 그것으로 세면 늘 첫 칸에서 멈춘다. 실제 단계(phase)가 있으면 그쪽을 쓴다 */
+ if(attacking(e)&&!(phase&&e.attack.storyWorldPose5))return attacks[Math.floor(progress(e)*attacks.length)];
  if(phase?.kind==='ranged'&&attacks.length>1)return attacks[Math.round(phase.cell*(attacks.length-1)/3)];
  if((phase||e.rangedWindup>0)&&e.hp>0)return attacks[0];
  if(!(e.hp>0)||e.hitTimer>0)return m.move[0];
