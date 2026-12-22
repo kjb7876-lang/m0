@@ -145,8 +145,8 @@ function process(e,cmds,st0,still){
  let ghost=null;
  /* R1418(외부 검수 "뿌리의 문지기는 옛 그림과 새 그림이 겹침"): 새 2D 표(R1377) 보스는 엔진 그림 사이 교차 잔상을 만들지 않는다 — 몸은 R1377 이 새 시트로 바꾸므로 잔상만 옛 그림으로 겹쳤다 */
  let n77=false;try{n77=!!window.__STORYWORLD_MOB_DIR_ART_R1377__?.wants?.(e);}catch(_){}if(n77){s.xFrom=null;stats.noXfade77=(stats.noXfade77||0)+1;}
- if(!n77&&prefs.xfade&&s.prev&&curPath!==s.lastPath&&s.prev.path!==curPath&&s.prev.rect===rect&&t-s.prev.at<.2){s.xFrom=s.prev;s.xAt=t;stats.xfades++;}
- if(!n77&&s.xFrom&&t-s.xAt<.09&&s.xFrom.path!==curPath){const u=(t-s.xAt)/.09;ghost={...c,image:s.xFrom.image,sourcePath:s.xFrom.path,imageSize:s.xFrom.size||c.imageSize,style:{...(c.style||{}),globalAlpha:(c.style?.globalAlpha??1)*(1-u)*.85},r620Ghost:true};}
+ if(!n77&&prefs.xfade&&s.prev&&curPath!==s.lastPath&&s.prev.path!==curPath&&s.prev.rect===rect&&t-s.prev.at<.2){s.xFrom=s.prev;s.xAt=t;s.xK=e.hitTimer>0?.3:.85;/* R1564c: 맞은 순간은 두 겹으로 보이지 않게 옅게 */stats.xfades++;}
+ if(!n77&&s.xFrom&&t-s.xAt<.09&&s.xFrom.path!==curPath){const u=(t-s.xAt)/.09;ghost={...c,key:String(c.key??'enemy')+':r620g',/* R1564c: 몸과 같은 이름표라 그리기에서 새 몸을 밀어내 0.09초 동안 보스가 옅어지며 사라졌다 */image:s.xFrom.image,sourcePath:s.xFrom.path,imageSize:s.xFrom.size||c.imageSize,style:{...(c.style||{}),globalAlpha:(c.style?.globalAlpha??1)*(1-u)*(s.xK??.85)},r620Ghost:true};}
  s.prev={path:curPath,image:c.image,rect,size:c.imageSize,at:t};s.lastPath=curPath;
  apply(c,G,s);if(ghost){ghost.points=c.points.map(p=>Array.isArray(p)?[...p]:p);const i=cmds.indexOf(c);if(i>=0)cmds.splice(i+1,0,ghost);}
  stats.shaped++;}

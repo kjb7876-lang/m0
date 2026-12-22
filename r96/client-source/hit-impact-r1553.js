@@ -77,10 +77,16 @@ function screenDir(dx,dy){const x=dx-dy,y=(dx+dy)*.5,n=Math.hypot(x,y)||1;return
 let calm=null;const CALM=new WeakSet();
 function hookR7(){const R=G(()=>window.__STORYWORLD_COMBAT_R7__,null);if(typeof R?.filterFor!=='function'||CALM.has(R))return;
  try{const n=Object.freeze({...R,filterFor(a){if(a&&a===calm)return a.flash>0?(G(()=>layer,'')==='DREAM'?'saturate(.8)':'none'):null;return R.filterFor(a);}});window.__STORYWORLD_COMBAT_R7__=n;CALM.add(n);}catch(e){fail(e);}}
+// 보스·큰 몹은 몸을 밝히지 않는 대신, 같은 그림을 몸 '뒤'에 2~3px 어긋나게 깔아 때린 쪽 가장자리만 빛나게 한다(5차 심사: 정점이 너무 조용함)
+const RIM=Object.freeze({T:.07,alpha:.5,at:[[-2.4,-1],[-.6,-2.4]],mul:.25,add:.62}),RIMKEY=/:r1553rim\d/;
+function edgeLight(e,s,age,cm,st0){if(!large(e)||reduced()||!(age<RIM.T))return;const g=level('flash');if(!(g>0))return;let c=null,bh=0;
+ for(let i=st0;i<cm.length;i++){const q=cm[i];if(q?.kind!=='image'||q.owner?.kind!=='enemy'||q.owner.groundAligned===true||q.r760Ghost||q.r620Ghost||!Array.isArray(q.points)||q.points.length<4)continue;const h=Math.abs(q.points[2][1]-q.points[0][1]);if(h>bh){bh=h;c=q;}}
+ if(!c)return;const v=screenDir(s.dx,s.dy),side=v[0]<0?-1:1,a=RIM.alpha*Math.min(1,g)*(1-.6*age/RIM.T)*(c.style?.globalAlpha??1);
+ cm.splice(cm.indexOf(c),0,...RIM.at.map(([x,y],i)=>({...c,style:{...(c.style||{}),globalAlpha:a},points:c.points.map(p=>Array.isArray(p)?[p[0]+x*side,p[1]+y,...p.slice(2)]:p),key:String(c.key??'enemy:'+e.id)+':r1553rim'+i})));stats.rimLights=(stats.rimLights||0)+1;}
 // ── 몹 그리기: 떨림 ──
 function wrapEnemy(base){const w=function(e,...a){const s=e&&S.get(e),age=s?now()-s.at:9;
   if(!s||!(e.hp>0)||s.room!==room||!(age>=0&&age<.16)||structure(e))return base.call(this,e,...a);
-  if(!on('white'))return shown.call(this,e,s,age,a);hookR7();const c0=calm;calm=e;try{return lit.call(this,e,s,age,a);}finally{calm=c0;}};
+  if(!on('white'))return shown.call(this,e,s,age,a);hookR7();const c0=calm,cm=G(()=>ctx.commands,null),st0=Array.isArray(cm)?cm.length:-1;calm=e;try{return lit.call(this,e,s,age,a);}finally{calm=c0;if(st0>=0)try{edgeLight(e,s,age,cm,st0);}catch(err){fail(err);}}};
  function lit(e,s,age,a){
   if(e.flash>0&&(mine.has(String(e.id))||age>=(large(e)?RULE.whiteBigT:RULE.white)-1e-6)){const v=e.flash;e.flash=0;/* 엔진의 brightness(1.8) .12~.14초 번쩍임도 여기까지만(그리는 동안만) */try{return shown.call(this,e,s,age,a);}finally{if(e.flash===0)e.flash=v;}}
   return shown.call(this,e,s,age,a);}
@@ -101,10 +107,11 @@ const mine=new Set();let learnAt=-9;// 이 번쩍임이 실제로 걸리는 몹(
 const enemyId=(ow,key)=>{const id=String(ow?.id||'');if(id)return id.replace(PREFIX,'');const k=String(key),m=PREFIX.test(k)&&/^(.+):\d+$/.exec(k.replace(PREFIX,''));return m?m[1]:'';};
 function wrapGL(r){const gl=r.renderer;if(!gl||gl.r1553Wrapped===MARK)return;const base=gl.render;
  gl.render=function(scene,camera,...a){const undo=[];
-  try{const pass=camera?.layers?.mask;if(scene===r.scene&&camera===r.camera&&(pass===4||pass===8)){const W=whites(),t=now(),learn=on('white')&&(t===learnAt||!(t-learnAt<.25&&t>=learnAt));/* 같은 그림의 두 번째 단계(층 8)에서도 배운다 */if(learn)learnAt=t;if(W.size||learn){const seen=new Set();
+  try{const pass=camera?.layers?.mask;if(scene===r.scene&&camera===r.camera&&(pass===4||pass===8)){const W=whites(),t=now(),learn=on('white')&&(t===learnAt||!(t-learnAt<.25&&t>=learnAt));/* 같은 그림의 두 번째 단계(층 8)에서도 배운다 */if(learn)learnAt=t;if(W.size||learn||S&&live.size){const seen=new Set();
     for(const [key,row] of r.commands?.rows?.entries?.()||[]){const ow=row?.geometryState?.owner,mesh=row?.mesh,m=mesh?.material;if(ow?.kind!=='enemy'||ow.groundAligned===true||!m?.map||!(mesh.layers.mask&pass)||m.blending!==undefined&&m.blending!==1)continue;
-     const id=enemyId(ow,key),w=W.get(id),v=w?.v,f=m.userData?.filter;if(!f?.m?.elements||!f.offset)continue;if(learn&&level('flash')>0){if(mine.size>400)mine.clear();mine.add(id);}if(!v||seen.has(f))continue;seen.add(f);
-     const me=f.m.elements.slice(),o=[f.offset.x,f.offset.y,f.offset.z];const [g,ad]=w.c===WHITE?flashMix(v,w.big):[1-v,v];for(let i=0;i<9;i++)f.m.elements[i]=me[i]*g;f.offset.set(o[0]*g+ad*w.c[0],o[1]*g+ad*w.c[1],o[2]*g+ad*w.c[2]);
+     const id=enemyId(ow,key),w=W.get(id),v=w?.v,f=m.userData?.filter;if(!f?.m?.elements||!f.offset)continue;if(learn&&level('flash')>0){if(mine.size>400)mine.clear();mine.add(id);}const edge=RIMKEY.test(String(key));if(!v&&!edge||seen.has(f))continue;seen.add(f);
+     if(edge){mesh.renderOrder=-.01;const b=r.commands.rows.get(String(key).replace(RIMKEY,''))?.mesh?.material?.opacity;if(b<.97){const op=m.opacity;m.opacity=0;undo.push(()=>{m.opacity=op;});}}/* R350·R109 이 영웅을 가린 몸을 옅게 하면 뒤의 빛이 비쳐 몸이 허옇게 떴다 */
+     const me=f.m.elements.slice(),o=[f.offset.x,f.offset.y,f.offset.z];const col=edge?WHITE:w.c,[g,ad]=edge?[RIM.mul,RIM.add]:w.c===WHITE?flashMix(v,w.big):[1-v,v];for(let i=0;i<9;i++)f.m.elements[i]=me[i]*g;f.offset.set(o[0]*g+ad*col[0],o[1]*g+ad*col[1],o[2]*g+ad*col[2]);
      undo.push(()=>{for(let i=0;i<9;i++)f.m.elements[i]=me[i];f.offset.set(o[0],o[1],o[2]);});stats.whites++;}}}}catch(e){fail(e);}
   try{return base.call(this,scene,camera,...a);}finally{for(const f of undo)try{f();}catch(e){fail(e);}}};
  gl.r1553Wrapped=MARK;}

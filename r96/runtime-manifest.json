@@ -85724,8 +85724,8 @@
     },
     {
       "path": "boss-motion-r620.js",
-      "bytes": 23337,
-      "sha256": "474f27b0a81574c9aa7ecff49500c6d778bc86e2bf88b99ddae61d2950a3929f"
+      "bytes": 23602,
+      "sha256": "9f6f487db936896a7ee15cba60c72ed69f3374ce7442026ba112d64c746a9ce8"
     },
     {
       "path": "boss-pattern-fx-r1040.js",
@@ -87219,8 +87219,8 @@
     },
     {
       "path": "hit-impact-r1553.js",
-      "bytes": 21390,
-      "sha256": "d68e1ba4253261c7b0601b1d46708736bbae650c398b704e1e80a3e3e1430913"
+      "bytes": 23021,
+      "sha256": "1b991967cbb61d017620889ba94a4457ee5f16b875a94b5df67a146f1c1be659"
     },
     {
       "path": "hit-juice-r1560.js",
@@ -89479,7 +89479,7 @@
     }
   ],
   "fileCount": 17895,
-  "totalBytes": 2437948025,
+  "totalBytes": 2437949921,
   "webHTMLSha256": "3f035d06cceb94d1216cb53cca5b564067690285e73c27e3d1845609808666f6",
   "largest": [
     {
