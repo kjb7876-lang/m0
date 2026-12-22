@@ -78699,8 +78699,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6593874,
-      "sha256": "c925045fb8165a280a14b2f0425fe26747d72231347b2dacbb300afc215bfc50"
+      "bytes": 6593922,
+      "sha256": "62c2e39b9fc7963e3a92352d95f6460ae5487e216810b38cd59e3c7d71677d85"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -80088,6 +80088,11 @@
       "sha256": "67a88fbd986708d52794ff1d361a1b872503a8aefc5ad57c1075956537b716f6"
     },
     {
+      "path": "shader-batch-r1534.js",
+      "bytes": 3634,
+      "sha256": "c3ad2e5037017fad6bc300b81615417f30a503b3cf2e4610ebd5d2a9d5ccee36"
+    },
+    {
       "path": "sin-boss-art-r463-data.js",
       "bytes": 9709,
       "sha256": "8495551d9479380dcad125e7cb766bda1c4a6d748bc536a66365dfe1a47a90d2"
@@ -80753,9 +80758,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 16150,
-  "totalBytes": 2300087083,
-  "webHTMLSha256": "c925045fb8165a280a14b2f0425fe26747d72231347b2dacbb300afc215bfc50",
+  "fileCount": 16151,
+  "totalBytes": 2300090765,
+  "webHTMLSha256": "62c2e39b9fc7963e3a92352d95f6460ae5487e216810b38cd59e3c7d71677d85",
   "largest": [
     {
       "path": "index.html",
