@@ -26,7 +26,7 @@ def L(loc,e,s):
     l=bpy.data.lights.new('l','AREA');l.energy=e;l.size=s;o=bpy.data.objects.new('l',l);S.collection.objects.link(o);o.location=loc;o.rotation_euler=(Vector((0,0,1))-Vector(loc)).to_track_quat('-Z','Y').to_euler();return o
 S.view_settings.view_transform='Standard'
 c=bpy.data.cameras.new('c');c.type='ORTHO';c.ortho_scale=sc;co=bpy.data.objects.new('c',c);S.collection.objects.link(co);S.camera=co
-S.render.resolution_x=W;S.render.resolution_y=H;S.render.image_settings.file_format='PNG'
+S.render.film_transparent=False;S.render.resolution_x=W;S.render.resolution_y=H;S.render.image_settings.file_format='PNG'
 ang={'F':0,'L':90,'B':180,'R':270,'Q':35,'q':-35,'T':145,'t':215}
 ims=[]
 rig=[L((-2.2,-2.6,3.4),120,1.6),L((2.6,-1.6,1.6),35,2),L((.5,3,2.6),70,1.5)]

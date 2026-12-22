@@ -56,6 +56,7 @@ for q,nm in enumerate(names):
     elif nm=='head': w=blend(sel,'Spine_Chest','Head_Hood',ss(1.41,1.49,z))
     elif nm=='cowl': w=blend(sel,'Spine_Chest','Head_Hood',.40*ss(1.42,1.50,z)); 
     elif nm in('pouch','flap','scabbard','belt','belt2') or nm.startswith('buckle'): w=one(sel,'Pelvis')
+    elif nm.startswith('strap'): w=blend(sel,'Pelvis','Spine_Chest',ss(.98,1.14,z))
     elif nm=='sash': w=blend(sel,'Pelvis','Spine_Chest',.5*ss(1.0,1.07,z))
     elif nm.startswith('sole'): w=one(sel,'Sole_'+side)
     elif nm.startswith('boot'): w=blend(sel,'Shin_'+side,'Sole_'+side,ss(.165,.095,z))

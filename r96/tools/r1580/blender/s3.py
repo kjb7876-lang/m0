@@ -176,13 +176,16 @@ def envelope(objs,z0,z1,out=.004,ramp=.55,nt=128,nz=70,cy=0.):
     o=mk('env',vs,grid(nt,nz,True),'x');o.hide_render=True;return o
 def collider(name,objs,thick):
     c_,f_=join_np(objs);o=mk(name,c_,f_,'x');m=o.modifiers.new('c','COLLISION');o.collision.thickness_outer=thick;o.collision.cloth_friction=12;o.hide_render=True;return o
-def teeth(n,k,seed,skew=.35,fine=.10,lo=.45,pw=.72):
-    r=np.random.default_rng(seed);w=r.uniform(.6,1.5,k);e=np.r_[0,np.cumsum(w)]/w.sum();u=(np.arange(n)+.5)/n;i=np.clip(np.searchsorted(e,u,side='right')-1,0,k-1)
-    f=(u-e[i])/(e[i+1]-e[i]);pk=r.uniform(.5-skew,.5+skew,k)[i];t=np.where(f<pk,f/pk,(1-f)/(1-pk));t=t**pw
-    amp=r.uniform(lo,1.,k)[i]; sub_=np.abs(((f*r.uniform(2,4,k)[i]+.3)%1)-.5)*2
-    jag=r.uniform(-1,1,n);return np.clip(t*amp*(1-fine*sub_)+.075*jag*(t>.03),0,1),i,f
+def teeth(n,k,seed,lo=.62,**_):   # torn cloth: a few wide panels, V tears between them, a worn uneven hem and some loose tags (no leaf points)
+    r=np.random.default_rng(seed);w=r.uniform(.45,1.75,k);e=np.r_[0,np.cumsum(w)]/w.sum();u=(np.arange(n)+.5)/n;i=np.clip(np.searchsorted(e,u,side='right')-1,0,k-1);f=(u-e[i])/(e[i+1]-e[i])
+    amp=r.uniform(lo,1.,k)[i]*(1+r.uniform(-.30,.30,k)[i]*(f-.5));dep=r.uniform(.25,1.,k+1);dep=np.where(f<.5,dep[i],dep[i+1]);hw=r.uniform(.006,.016,k+1);hw=np.where(f<.5,hw[i],hw[i+1])
+    d=np.minimum(u-e[i],e[i+1]-u);t=amp*(1-dep*np.clip(1-d/hw,0,1)**.8)
+    for _ in range(k):                                    # short secondary rips inside the panels
+        c=r.uniform();t*=1-r.uniform(.12,.42)*np.clip(1-np.abs(u-c)/r.uniform(.004,.009),0,1)
+    q=np.stack([np.cos(2*np.pi*u)*7+seed,np.sin(2*np.pi*u)*7,u*0],1);t+=.10*vn(q)+.05*vn(q*3.1)+.030*r.uniform(-1,1,n);t[r.integers(0,n,k)]+=.13
+    return np.clip(t,.05,1.15),i,f
 def tier(name,z0,L,Lmin,k,seed,R0,flare,phi0,phi1,nu=260,nv=22,cy=.0,full=.12,drop=None,mat='hemp',wave=.004,top=None):
-    closed=phi1-phi0>=2*np.pi-1e-6;th=phi0+(phi1-phi0)*(np.arange(nu)/(nu if closed else nu-1));tt,si,sf=teeth(nu,k,seed,pw=(1.0 if 'cape' in name else .72));
+    closed=phi1-phi0>=2*np.pi-1e-6;th=phi0+(phi1-phi0)*(np.arange(nu)/(nu if closed else nu-1));tt,si,sf=teeth(nu,k,seed,pw=1.);
     r0=np.interp((th%(2*np.pi)),np.arange(len(R0)+1)*2*np.pi/len(R0),np.r_[R0,R0[0]])
     vs=[];uv=[]
     for j in range(nv):
@@ -216,8 +219,8 @@ D=math.radians
 waist=smr(ring(tb,1.02,96,out=.012));chest=smr(ring(tb,1.18,96,out=.010))
 env=envelope([tu,tr,sash],.45,1.10);col=collider('col0',bodyparts+[env],.004)
 gap=lambda a:(D(a),2*np.pi-D(a))
-sk1=tier('skirt1',1.018,.62,.38,21,11,waist,.20,*gap(1.5),nu=300,nv=30)
-sk2=tier('skirt2',1.022,.45,.24,19,23,waist+.008,.30,*gap(30),nu=280,nv=24)
+sk1=tier('skirt1',1.018,.64,.30,9,11,waist,.20,*gap(1.5),nu=300,nv=30,full=.17)
+sk2=tier('skirt2',1.022,.44,.20,7,23,waist+.008,.30,*gap(30),nu=280,nv=24,full=.17)
 if SIM: drape([sk1,sk2],30)
 sk=[sk1,sk2]
 kc,kf=join_np([tu,tr,sash,sk1,sk2]);tb=BVHTree.FromPolygons([V(p) for p in kc],kf)
@@ -240,7 +243,7 @@ for j in range(nv):
     for i in range(nu): t=2*np.pi*i/nu;q=p+X*(math.cos(t)*w*ring_)+Y*(math.sin(t)*h*ring_);vs.append(q)
 f=grid(nu,nv,True);f+=[tuple(range(nu-1,-1,-1)),tuple(nu*(nv-1)+i for i in range(nu))];sb=mk('scabbard',vs,f,'lacquer');act(sb);bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.select_all(action='SELECT');bpy.ops.mesh.normals_make_consistent(inside=False);bpy.ops.object.mode_set(mode='OBJECT');parts.append(sb)
 bpy.data.objects.remove(col);bpy.data.objects.remove(env);env=envelope([tu,sash,sk1,sk2,belt,belt2],.60,1.30);col=collider('col1',[env],.005)
-mid1=tier('mid1',1.225,.42,.22,19,41,chest+.010,.30,*gap(40),nu=280,nv=24)
+mid1=tier('mid1',1.225,.225,.14,8,41,chest+.010,.06,*gap(34),nu=280,nv=20)
 if SIM: drape([mid1],26)
 bpy.data.objects.remove(col);bpy.data.objects.remove(env);env=envelope([tu,mid1,belt],.80,1.44);col=collider('col2',[env]+sleeves,.005)
 # shoulder capes: follow neck -> shoulder slope
@@ -252,7 +255,7 @@ def capetop(z,out):
 nk=capetop(.098,.02)
 def cape(name,L,Lmin,k,seed,nv,phi,flz,off):
     o=tier(name,1.44,L,Lmin,k,seed,nk+off,.86,*phi,nu=300,nv=nv,cy=.012,full=.10);return o
-c1=cape('cape2',.55,.26,16,58,28,gap(13),0,.010)
+c1=cape('cape2',.45,.24,8,58,28,gap(13),0,.010)
 if SIM: drape([c1],30)
 bpy.data.objects.remove(col);bpy.data.objects.remove(env)
 parts+=[sk1,sk2,mid1,c1]
@@ -282,7 +285,7 @@ def hood(brow,peakf,rimz):
         zb=brow;op=math.radians(57+ (8 if rimz<1 else 0))*math.sqrt(max(0,1-((z-1.40)/(zb-1.40))**(3.6 if rimz<1 else 2.6))) if z<zb else 0.
         for i in range(nu):
             s=i/(nu-1);t=op+(2*np.pi-2*op)*s;ct=math.cos(t);st=math.sin(t);rf=ef*rimz if ct>0 else eb
-            # rim pushed forward
+            # rim pushed forward, edge worn uneven
             ed=min(s,1-s);rim=math.exp(-(ed/.045)**2)
             x=st*e*(1+.05*rim);y=-ct*rf
             y-=rim*(.012+.008*ss(1.44,zb,z)) if z<zb+.02 else 0
@@ -290,7 +293,7 @@ def hood(brow,peakf,rimz):
             fo=.0045*math.sin(v*22+ (t-math.pi)**2*1.1+2*float(vn(np.array([st*2,ct*2,v*3]))))*ss(0,.2,v)*ss(1,.75,v)+.0055*float(fbm(np.array([x,y,z])*13,2))
             # vertical drag folds down the back/sides
             fo+=.004*math.sin(t*6+v*4)*ss(.75,.35,v)
-            zz=z+(-.020*rim*ss(1.5,1.44,z)) 
+            zz=z+(-.020*rim*ss(1.5,1.44,z));wr_=(.0055*float(vn(np.array([v*21,s>.5,3.])))+.003*float(vn(np.array([v*53,s>.5,9.]))))*math.exp(-(ed/.012)**2)*(z<zb-.012);y+=wr_;x+=wr_*np.sign(st)*.5 
             nx,ny=st,-ct;x+=nx*fo;y+=ny*fo
             vs.append((x,cy+y,zz));uv.append(((t-math.pi)*.115+3,z))
     return vs,uv,nu,nv
@@ -336,18 +339,36 @@ def lift(o,inner,d=.006,it=3):
             if h[0] is not None: up[i]=h[3]
         m=gblur(up[:,None],o,2)[:,0];m=np.maximum(m,up);m=gblur(m[:,None],o,1)[:,0];setco(o,c+N*m[:,None])
 for o in(sk1,sk2,mid1,c1): orient(o)
-flare_(sk1,.52);flare_(sk2,.56);flare_(mid1,.42)
+flare_(sk1,.38);flare_(sk2,.44);flare_(mid1,.10)
 _k=np.repeat(np.linspace(1,0,c1['nv'])**.6,c1['nu'])[:,None];setco(c1,co(c1)*(1-_k)+gblur(co(c1),c1,3)*_k)
 for o,inn in((sk2,[sk1]),(mid1,[tu,belt,sk2]),(c1,[tu,mid1])): lift(o,inn)
 def overcape(src,name,L,Lmin,k,seed,nv,off):   # upper tier cut from the draped lower tier, so both layers hang the same way
     nu=src['nu'];c=gblur(co(src),src,3).reshape(src['nv'],nu,3);t0=bpy.data.objects.new('t',src.data);N=gblur(nor(src),src,8).reshape(src['nv'],nu,3);N/=np.linalg.norm(N,axis=2)[...,None]+1e-9
-    al=np.concatenate([np.zeros((1,nu)),np.cumsum(np.linalg.norm(np.diff(c,axis=0),axis=2),0)],0);tt,si,sf=teeth(nu,k,seed,pw=1.05,lo=.6);out=np.zeros((nv,nu,3));uv=np.zeros((nv,nu,2));lf=np.random.default_rng(seed).uniform(.004,.026,k)[si]*np.sin(np.pi*np.clip(sf,0,1))
+    al=np.concatenate([np.zeros((1,nu)),np.cumsum(np.linalg.norm(np.diff(c,axis=0),axis=2),0)],0);tt,si,sf=teeth(nu,k,seed);out=np.zeros((nv,nu,3));uv=np.zeros((nv,nu,2));lf=np.random.default_rng(seed).uniform(.004,.026,k)[si]*np.sin(np.pi*np.clip(sf,0,1))
     for i in range(nu):
         S=np.minimum((Lmin+(L-Lmin)*tt[i])*np.linspace(0,1,nv),al[-1,i]*.97);u=np.linspace(0,1,nv)
         p=np.stack([np.interp(S,al[:,i],c[:,i,q]) for q in range(3)],1);n_=np.stack([np.interp(S,al[:,i],N[:,i,q]) for q in range(3)],1)
         out[:,i]=p+n_*(off+lf[i]*u**1.5+.005*np.sin(i*.21+3*u))[:,None];uv[:,i]=np.stack([i*.0046+seed*.37+0*S,S],1)
     o=mk(name,out.reshape(-1,3),grid(nu,nv,src['closed']),'hemp',uv.reshape(-1,2));o['nu']=nu;o['nv']=nv;o['closed']=src['closed'];orient(o);return o
-c2=overcape(c1,'cape1',.35,.12,16,67,20,.010);lift(c2,[c1],it=1);parts.append(c2)
+c2=overcape(c1,'cape1',.27,.11,7,67,20,.010);lift(c2,[c1],it=1);parts.append(c2)
+# ---------- crossed straps over the cloak, tucked under the scarf and into the belt
+_c,_f=join_np([tu,sash,mid1,c1,c2,belt,belt2]);sbv=BVHTree.FromPolygons([V(p) for p in _c],_f)
+for fb,fn in((-1,'F'),(1,'B')):
+    for sd in(1,-1):
+        A_=np.array([sd*.120,1.395 if fb<0 else 1.41]);B_=np.array([-sd*.122,1.012]);nS=40;W_=.0205;d_=(B_-A_)/np.linalg.norm(B_-A_);nx=np.array([-d_[1],d_[0]]);Y=np.zeros((nS,5))
+        for a in range(nS):
+            for b in range(5):
+                q=A_+(B_-A_)*a/(nS-1)+nx*W_*(b/2-1);h=sbv.ray_cast(V((q[0],fb*.6,q[1])),V((0,-fb,0)),.6);Y[a,b]=abs(h[0][1]) if h[0] is not None else .09
+        y0=Y.max(1)
+        for _ in range(5): y0=np.maximum(y0,(np.r_[y0[:1],y0[:-1]]+np.r_[y0[1:],y0[-1:]]+y0)/3)
+        for _ in range(4): y0=(np.r_[y0[:1],y0[:-1]]+np.r_[y0[1:],y0[-1:]]+2*y0)/4
+        prof=[(-1,-.004),(-1,.0045),(-.8,.0065),(0,.0072),(.8,.0065),(1,.0045),(1,-.004)];vs=[];uv=[]
+        for a in range(nS):
+            c_=A_+(B_-A_)*a/(nS-1)
+            for (o_,t_) in prof: q=c_+nx*W_*o_*(1+.05*math.sin(a*.7+sd));vs.append((q[0],fb*(y0[a]+t_+(.0075 if sd>0 else 0)*math.exp(-((a/(nS-1)-.5)/.16)**2)),q[1]));uv.append((o_*.03,a*.01))
+        st_=mk(f'strap{fn}{"P" if sd>0 else "N"}',vs,grid(len(prof),nS),'leather',uv);c_=co(st_);N_=nor(st_)
+        if (N_[:,1]*fb).sum()<0: st_.data.flip_normals()
+        parts.append(st_)
 anat.hide_render=True
 for o in parts: print('PART',o.name,len(o.data.vertices),sum(len(p.vertices)-2 for p in o.data.polygons))
 print('TRIS',sum(sum(len(p.vertices)-2 for p in o.data.polygons) for o in parts))
