@@ -94,8 +94,15 @@
  function spots(g){if(!g)return[{x:0,y:0,ext:.6,d:0}];const s=g.shape,r=g.radius||.5;
   if((s==='capsule'||s==='line')&&r>=1.6){const ox=Number.isFinite(g.originX)?g.originX:g.x,oy=Number.isFinite(g.originY)?g.originY:g.y,a=g.angle||0,n=Math.max(3,Math.min(5,Math.round(r/1.25))),seg=r/n,w=Math.max(.3,g.width||.35);
    return Array.from({length:n},(_,i)=>({x:ox+Math.cos(a)*seg*(i+.5),y:oy+Math.sin(a)*seg*(i+.5),ext:Math.max(.45,Math.min(seg*.75,w*1.6+.25)),d:i*.07}));}
-  if(s==='cross'&&r>=1.2){const out=[{x:g.x,y:g.y,ext:Math.max(.5,(g.width||.4)*1.6),d:0}];for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]])for(const f of[.45,.85])out.push({x:g.x+dx*r*f,y:g.y+dy*r*f,ext:Math.max(.45,(g.width||.4)*1.4),d:f*.12});return out;}
+  if(s==='cross'&&r>=1.2){const out=[{x:g.x,y:g.y,ext:Math.max(.5,(g.width||.4)*1.6),d:0}];for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]])out.push({x:g.x+dx*r*.7,y:g.y+dy*r*.7,ext:Math.max(.45,(g.width||.4)*1.4),d:.084});return out;}
   const c=centre(g);return[{x:c.x,y:c.y,ext:extent(g),d:0}];}
+ // R1556 (QA 심사): 십자 예고는 아홉 자리에 큰 꽃·갈고리 문양이 한꺼번에 떠 화면을 덮고 몹·영웅 실루엣을 가렸다 → 다섯 자리(가운데+네 팔), 크기 70%,
+ // 갈고리 문양은 가운데 한 번, 살아 있는 몸 위에 걸리는 자리는 R1369 규칙(몸 위 ≤ .3)대로 옅게. 판정·시간은 그대로.
+ const SLIM=.7;
+ function bodyDim(x,y,size){try{const ah=actorHeight(),q=P(x,y),R=size*.32;const over=b=>{if(!b||!(b.hp>0)||b.visible===false)return false;const s=P(b.x,b.y),dx=Math.max(0,Math.abs(s.x-q.x)-ah*.25),dy=Math.max(0,q.y-s.y,s.y-ah-q.y);return Math.hypot(dx,dy)<R;};
+  if(typeof player!=='undefined'&&over(player))return .3;for(const e of (typeof room!=='undefined'&&room?.enemies)||[])if(over(e))return .3;}catch(_){}return 1;}
+ // 새 십자 예고가 뜨면 이미 터진 앞 십자는 .15초에 걸쳐 가운데만 남긴다(1 → 0)
+ const newer=e=>{let k=1;for(const o of list)if(o!==e&&o.kind==='gather'&&o.at>e.at&&o.g?.shape==='cross')k=Math.min(k,clamp(1-(time-o.at)/.15,0,1));return k;};
  const lagged=(k,d)=>clamp((k-d)/Math.max(.4,1-d),0,1);
 
  // ---- effect store --------------------------------------------------------
@@ -139,7 +146,7 @@
  function contactFor(e){if(e.th?.sig)return CONTACT_BY_SIG[e.th.sig]||null;for(const[k,v]of Object.entries(THEMES))if(v===e.th)return CONTACT_BY[k]||null;return null;}
  // R100 signature strips: 12 frames of a recoloured painted effect in one row.
  // ay is the anchor height share; flat lays the frame on the ground.
- const sigPath=(kind,colour)=>'assets/r100/sig-'+kind+'-'+colour+'.webp';
+ const sigPath=(kind,colour)=>kind==='hit'&&colour==='pale'?'assets/r1556/sig-hit-pale-ink.webp'/* R1558: 가운데만 밝고 바깥 꽃잎은 먹색으로 바랜 파생 시트 */:'assets/r100/sig-'+kind+'-'+colour+'.webp';
  function sigStrip(kind,e,x,y,t,size,{alpha=1,ay=.5,lift=0,loop=false,angle=0,flat=false,blend='source-over',glow=0}={}){const th=e.th,spec=POL()?.sig?.[kind];if(!th?.sig||!spec||!(size>0)||!(alpha>0))return false;
   const path=sigPath(kind,th.sig),row=typeof readyImage==='function'?readyImage(path):null;if(!row?.image){if(typeof addImage==='function')try{addImage(path,'R100 signature effect');}catch(_){}return false;}
   const n=spec.frames,S=spec.size,i=loop?Math.floor(((time-e.at)*14+(e.seed||0)*3)%n+n)%n:Math.min(n-1,Math.floor(clamp(t,0,.999)*n)),q=P(x,y);
@@ -170,16 +177,17 @@
   if(sigStrip('hit',e,e.x,e.y,k,actorHeight()*(e.major?1.6:1.1),{lift:actorHeight()*.55,alpha:.95,glow:.5*(1-k)}))return;
   if(!paint(p.hit,e.x,e.y,{t:k,key:e,scale:e.major?1.5:1,alpha:.9}))glow(e.x,e.y,actorHeight()*.62,(16+30*k)*zoom,e.th,1-k);}
  function drawGatherAir(e,t){const k=clamp(t,0,1),p=paintFor(e),sp=spots(e.g),many=sp.length>1;
-  for(const o of sp){const R=many?o.ext:extent(e.g);
-  if(sigStrip('gather',e,o.x,o.y,k,actorHeight()*clamp(1+R*.6,1.2,e.major?3.4:2.4)*1.1,{loop:true,flat:true,alpha:.35+.6*k,glow:.3*k}))continue;
-  paint(p.gather,o.x,o.y,{loop:true,key:e,scale:clamp(1+R*.6,1.2,e.major?3.4:2.4),alpha:.3+.6*k});}}
- function drawBurstAir(e,t){const M=e.major,p=paintFor(e),k0=clamp(t,0,1),sp=spots(e.g),many=sp.length>1;
-  for(const o of sp){const k=lagged(k0,o.d);if(k<=0||k>=1&&many)continue;const R=many?o.ext:extent(e.g),c=o;
-  const scale=clamp(1.6+R*.7,1.8,M?3.6:2.6)*(many?.85:1);
-  const a=sigStrip('hit',e,c.x,c.y,k,actorHeight()*scale,{lift:actorHeight()*.25,glow:.55*(1-k)})||paint(p.hit,c.x,c.y,{t:k,key:e,scale,alpha:1});
-  if(M&&p.burst)paint(p.burst,c.x,c.y,{t:k,key:e,scale:scale*.9,alpha:.85,lift:1});
+  const cross=many&&e.g.shape==='cross',z=cross?SLIM:1;
+  for(const o of sp){const R=many?o.ext:extent(e.g),sc=clamp(1+R*.6,1.2,e.major?3.4:2.4)*z,dim=cross?bodyDim(o.x,o.y,actorHeight()*sc):1;
+  if(sigStrip('gather',e,o.x,o.y,k,actorHeight()*sc*1.1,{loop:true,flat:true,alpha:(.35+.6*k)*dim,glow:.3*k}))continue;
+  paint(p.gather,o.x,o.y,{loop:true,key:e,scale:sc,alpha:(.3+.6*k)*dim});}}
+ function drawBurstAir(e,t){const M=e.major,p=paintFor(e),k0=clamp(t,0,1),sp=spots(e.g),many=sp.length>1,cross=many&&e.g.shape==='cross',late=cross?newer(e):1,mid=many?sp[cross?0:sp.length>>1]:sp[0];
+  for(const o of sp){const keep=o===mid?1:late;if(!(keep>0))continue;const k=lagged(k0,o.d);if(k<=0||k>=1&&many)continue;const R=many?o.ext:extent(e.g),c=o;
+  const scale=clamp(1.6+R*.7,1.8,M?3.6:2.6)*(cross?SLIM:many?.85:1),dim=keep*(cross?bodyDim(o.x,o.y,actorHeight()*scale):1);
+  const a=sigStrip('hit',e,c.x,c.y,k,actorHeight()*scale,{lift:actorHeight()*.25,alpha:dim,glow:.55*(1-k)})||paint(p.hit,c.x,c.y,{t:k,key:e,scale,alpha:dim});
+  if(M&&p.burst&&(!many||o===mid))paint(p.burst,c.x,c.y,{t:k,key:e,scale:scale*.9,alpha:.85*dim,lift:1});
   if(!a)glow(c.x,c.y,actorHeight()*.3,(30+60*k)*zoom,e.th,1-k);
-  const ck=contactFor(e);if(ck)contact(ck,c.x,c.y,k,actorHeight()*scale,1);}}
+  const ck=contactFor(e);if(ck)contact(ck,c.x,c.y,k,actorHeight()*scale,dim);}}
  function drawSparkAir(e,t){const vc=e.target&&window.__STORYWORLD_PLAY_R115__?.centreOf?.(e.target);if(vc&&typeof ctx?.translate==='function'){const q=project(e.x,e.y);ctx.save();try{ctx.translate(vc.cx-q.x,vc.cy-(q.y-actorHeight()*.5));return drawSpark0(e,t);}finally{ctx.restore();}}return drawSpark0(e,t);}
  function drawSpark0(e,t){const k=clamp(t,0,1);if(!paint(PAINT.hero.hit,e.x,e.y,{t:k,key:e,scale:.95,alpha:.95,offsetY:-actorHeight()*.42/* R1564: 그림 가운데가 발바닥에 놓여 발치에서 터지던 것 → 맞은 몸 */}))glow(e.x,e.y,actorHeight()*.5,(10+16*k)*zoom,e.th,1-k);}
 

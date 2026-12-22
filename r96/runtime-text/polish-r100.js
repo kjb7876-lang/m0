@@ -210,11 +210,17 @@
   b.addEventListener('pointerdown',press);for(const t of['pointerup','click','touchstart','touchend'])b.addEventListener(t,e=>{e.stopPropagation();if(t!=='touchstart')e.preventDefault();},{passive:false});
   }
  function mount(){const s=stage();if(!s)return false;for(const el of[vignette,particles,compass,touch])if(el.parentNode!==s)s.appendChild(el);return true;}
+ // R1558: 휴대폰 보스전에서는 지역 이름 띠가 보스 칸 아래로 내려와 나침반을 덮었다 → 그때만 나침반을 띠 아래로 옮긴다(null = 원래 자리)
+ const compassTop=(badgeBottom,home)=>badgeBottom>home?Math.round(badgeBottom+6):null;
+ let homeTop=null;
+ function placeCompass(){const b=document.getElementById('mobileMapR74'),s=stage();if(!b||!s||!document.body.classList.contains('mobile-boss-r63')){if(compass.style.top)compass.style.top='';homeTop=null;return;}
+  const y0=s.getBoundingClientRect().top,r=b.getBoundingClientRect();if(homeTop==null){compass.style.top='';const c=compass.getBoundingClientRect();if(!(c.height>0))return;homeTop=c.top-y0;}
+  const t=r.height>0?compassTop(r.bottom-y0,homeTop):null,v=t==null?'':t+'px';if(compass.style.top!==v)compass.style.top=v;}
  let hudAt=0,lastAngle=null,lastLabel='',lastDist='';
  function updateHud(){if(!mount())return;const showNav=nav.visible&&!modal&&!storyScene;compass.style.display=showNav?'flex':'none';
   if(showNav){const deg=Math.round(nav.angle*180/Math.PI);if(deg!==lastAngle){needle.style.transform='rotate('+deg+'deg)';lastAngle=deg;}
    const label=nav.goal.label,dist=nav.meters+'m';if(label!==lastLabel){compassLabel.textContent=label;lastLabel=label;}if(dist!==lastDist){compassDist.textContent=dist;lastDist=dist;}}
-  const now=performance.now();if(now-hudAt<120)return;hudAt=now;
+  const now=performance.now();if(now-hudAt<120)return;hudAt=now;placeCompass();
   const touchOn=prefs.touch&&coarse()&&live()&&player.hp>0&&!(typeof safeRegion==='function'&&safeRegion());touch.classList.toggle('on',touchOn);
   if(touchOn)for(const{b,img,cd:shade,action:a}of buttons){const src=$id(a[3])?.src||'';if(src&&img.getAttribute('src')!==src)img.setAttribute('src',src);const cd=Number(player[a[4]])||0;b.classList.toggle('cd',cd>.05);const t=cd>.05?Math.ceil(cd)+'':'';if(shade.textContent!==t)shade.textContent=t;}
   vignette.style.display=prefs.ambience&&live()&&!modal?'block':'none';}

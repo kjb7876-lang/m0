@@ -224,6 +224,13 @@
  function update(handle,patch={}){const slot=slots.get(handle);if(!slot)return false;for(const key of ['x','y','angle','alpha','scale','height','valid','signal','until','entity'])if(Object.prototype.hasOwnProperty.call(patch,key))slot[key]=patch[key];return true;}
  const C=window.StoryPhase1?.CommandScene?.prototype,baseTexture=C?.texture;
  if(baseTexture)C.texture=function(image,...args){const texture=baseTexture.call(this,image,...args);if(String(image?.src||'').includes('/final42-r88/')){texture.generateMipmaps=false;texture.minFilter=texture.magFilter=this.T.LinearFilter;texture.wrapS=texture.wrapT=this.T.ClampToEdgeWrapping;texture.premultiplyAlpha=false;}return texture;};
+ // R1556: these standing pictures read world depth, so the part below their ground point sank under the floor plane and the
+ // picture ended in a straight horizontal cut. Slide such corners along the view ray (camera direction, see configureCamera)
+ // up to just above the floor: the screen position is unchanged, everything above the ground keeps its original wall occlusion.
+ const FLOOR_CLEAR=.03,VIEW_XZ=Math.sqrt(3/8),VIEW_Y=.5,basePoint=C?.worldPoint;
+ if(basePoint)C.worldPoint=function(p,owner){const v=basePoint.call(this,p,owner);
+  if(owner?.r88Final42&&!owner.groundAligned&&v.y<FLOOR_CLEAR){const t=(FLOOR_CLEAR-v.y)/VIEW_Y;v.x+=VIEW_XZ*t;v.y=FLOOR_CLEAR;v.z+=VIEW_XZ*t;}
+  return v;};
  const basePolicy=C?.applySpatialPolicy;
  if(basePolicy)C.applySpatialPolicy=function(row,command,...args){
   basePolicy.call(this,row,command,...args);if(!this.spatial||!command.owner?.r88Final42)return;
