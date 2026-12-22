@@ -471,7 +471,7 @@ const DE=G('drawEffect');if(typeof DE==='function'){const base=DE;try{Function('
 const TK=G('tick');if(typeof TK==='function'){const base=TK;try{Function('f','tick=f')(function(...a){const r=base.apply(this,a);try{step();const room=G('room');if(prefs.on&&(live.length||room?.enemies?.some(e=>e?.r1210?.mode||(e?.rangedWindup>0&&kindFor(e.name)))))arm();}catch(err){fail(err);}return r;});}catch(err){fail(err);}}
 // 겨누기·쏘기 동안 몸 그림은 공격 자세(R286 과 같은 방식: 그릴 때만 가짜 attack, 판정은 그대로)
 const DEN=G('drawEnemy');if(typeof DEN==='function'){const base=DEN;try{Function('f','drawEnemy=f')(function(e,...a){let saved=null;
- try{const s=e?.r1210;if(prefs.on&&s&&!s.boss&&(s.mode==='windup'||s.mode==='fire')&&!e.attack&&e.hp>0){const sh=e.combatProfile?.attackShape||{},w=Math.max(.05,Number(sh.windup)||.3),act=Math.max(.05,Number(sh.active)||.12),age=Math.max(0,T()-s.t0);
+ try{const s=e?.r1210;/* R1547: 보스도(예전엔 뺐다) — 몸은 서 있는데 장판·빛줄기만 나왔다 */if(prefs.on&&s&&(s.mode==='windup'||s.mode==='fire')&&!e.attack&&e.hp>0){const sh=e.combatProfile?.attackShape||{},w=Math.max(.05,Number(sh.windup)||.3),act=Math.max(.05,Number(sh.active)||.12),age=Math.max(0,T()-s.t0);
   const el=s.mode==='windup'?Math.min(.98,age/Math.max(.05,s.windup))*w:w+Math.min(.98,age/FIRE_HOLD)*act;saved={attack:e.attack,moving:e.moving};
   e.attack={elapsed:el,angle:s.aim?.a??0,committed:s.mode==='fire',struckQuality:true,id:-1210,shape154:sh,origin154:{x:e.x,y:e.y},r1210Fake:true};e.moving=false;}}catch(err){fail(err);saved=null;}
  try{return base.apply(this,[e,...a]);}finally{if(saved){e.attack=saved.attack;e.moving=saved.moving;}}});}catch(err){fail(err);}}

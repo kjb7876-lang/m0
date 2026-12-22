@@ -283,6 +283,7 @@ const keyText=t=>String(t).replace(/(^|[^A-Za-z0-9])E(?![A-Za-z0-9])/g,'$1'+(typ
   const d=room.exploration.samongR103.dais;api.addProp({id:'r115:'+z.id+':book',x:d.x,y:d.y,solid:false,autoTargetEligible6:false,visible:true,samongR103:'record',r74Prop:'workbench',label:z.solve.book.label,r115Book:true});
   say(z.solve.done||'순찰자의 얼굴이 갈라졌습니다 · 가운데의 젖은 출석부를 '+(typeof KR291!=='undefined'&&KR291?KR291.i:'C')+' 로 펼치세요.',4);}
  // 잠입: 순찰자는 쓰러지지 않는다. 손전등 빛이나 정면에 들키면 가까이 온다. 책상 사이에 숨으면 지나간다.
+ const SWING=.3;
  function patrolTick(r,z,dt,api){const x=r.samongR115Patrol||(r.samongR115Patrol={units:[],alert:0,seen:0,hit:0}),L=r.exploration.samongR103;if(!L.patrol)return;
   if(!x.units.length)L.patrol.forEach((route,n)=>{const e=api.spawn(z.patrol.donor,route[0],{name:z.patrol.name,tag:'p'+n,boss:false,hpScale:3});if(!e)return;e.samongPatrolR115=true;e.samongSurvival=false;e.autoTargetEligible6=false;e.cd=99;e.damage=(e.damage||10)*.9;x.units.push({id:e.id,route,leg:1,chase:0});});
   const hidden=r.props.some(p=>p.r115Hide&&Math.hypot(p.x-player.x,p.y-player.y)<1.15)&&Math.hypot(player.moveVX150||0,player.moveVY150||0)<2.2,lit=settings?.flashlight58!==false;
@@ -291,8 +292,10 @@ const keyText=t=>String(t).replace(/(^|[^A-Za-z0-9])E(?![A-Za-z0-9])/g,'$1'+(typ
    const run=Math.hypot(player.moveVX150||0,player.moveVY150||0)>2.2,sees=z.patrol.sleep?(!u.chase&&((run&&d<3.2)||(lit&&d<4&&cos>.3))&&api.sight(e,player))||(u.chase>0&&d<6):(!hidden&&d<reach&&cos>.42&&api.sight(e,player)||d<1.6);
    if(sees){if(!u.chase&&!x.seen){x.seen=1;if(z.patrol.spotted)play(scenesFor([z.patrol.spotted],z,'spotted'));}u.chase=4.5;}
    let tx,ty,sp;if(u.chase>0){u.chase-=dt;tx=player.x;ty=player.y;sp=z.patrol.sleep?2.4:3.1;}else{const w=u.route[u.leg];tx=w.x;ty=w.y;sp=1.7;if(Math.hypot(tx-e.x,ty-e.y)<.4)u.leg=(u.leg+1)%u.route.length;}
-   const mx=tx-e.x,my=ty-e.y,m=Math.hypot(mx,my);if(m>.05){const s=Math.min(m,sp*dt);const nx=e.x+mx/m*s,ny=e.y+my/m*s;if(!blocked(nx,ny,.3,r)){e.x=nx;e.y=ny;}else if(u.chase>0)u.chase=0;u.face={x:mx/m,y:my/m};e.moveVX150=mx/m*sp;e.moveVY150=my/m*sp;}
-   if(u.chase>0&&d<1.1&&time-x.hit>1.6){x.hit=time;try{damagePlayer?.(Math.round(maxHP()*.16),e);}catch{player.hp=Math.max(1,player.hp-maxHP()*.16);}const back=st()?.checkpoint||r.exploration.entry;player.x=back.x;player.y=back.y;try{cam={x:player.x,y:player.y};}catch(err){}u.chase=0;say('열쇠 소리가 등 뒤까지 왔습니다 · 마지막 자리로 물러납니다.',3);}}}
+   const mx=tx-e.x,my=ty-e.y,m=Math.hypot(mx,my);if(m>.05&&!u.swing){const s=Math.min(m,sp*dt);const nx=e.x+mx/m*s,ny=e.y+my/m*s;if(!blocked(nx,ny,.3,r)){e.x=nx;e.y=ny;}else if(u.chase>0)u.chase=0;u.face={x:mx/m,y:my/m};e.moveVX150=mx/m*sp;e.moveVY150=my/m*sp;}
+   /* R1547: 닿는 순간 피해만 들어가고 공격 동작이 없었다 → 제 공격 그림으로 열쇠를 치켜든 뒤(SWING 초) 닿아 있으면 맞는다. 피해량·되돌림은 그대로. */
+   if(u.chase>0&&d<1.1&&time-x.hit>1.6&&!u.swing&&time>=(u.swingAgain||0)){u.swing=time+SWING;e.storyAttackState5='attackA';e.storyAttackStart5=u.swing;e.storyAttackUntil5=u.swing+.4;}
+   if(u.swing&&time>=u.swing){u.swing=0;u.swingAgain=time+.6;if(d>=1.5)continue;x.hit=time;try{damagePlayer?.(Math.round(maxHP()*.16),e);}catch{player.hp=Math.max(1,player.hp-maxHP()*.16);}const back=st()?.checkpoint||r.exploration.entry;player.x=back.x;player.y=back.y;try{cam={x:player.x,y:player.y};}catch(err){}u.chase=0;say('열쇠 소리가 등 뒤까지 왔습니다 · 마지막 자리로 물러납니다.',3);}}}
  // 상대를 적으로 세우지 않는 버티기(예: 재인과의 대련): 예고 표시 뒤 판정되는 자리만 생긴다.
  function hazardTick(r,z,dt){const x=r.samongR103;x.hzAt=x.hzAt||time+2;if(time<x.hzAt)return;x.hzAt=time+(z.hazards.every||2.4);const dmg=Math.max(1,Math.round(maxHP()*(z.hazards.dmg||.05)));
   for(let n=0;n<(z.hazards.n||3);n++){const a=Math.random()*Math.PI*2,d=.6+Math.random()*2.6,px=player.x+Math.cos(a)*d,py=player.y+Math.sin(a)*d;if(blocked(px,py,.1,r))continue;hazards.push({id:++uid,type:'field',owner:null,x:px,y:py,radius:1.05,age:0,warning:.95,life:1.4,asset:VFX.burst,damage:dmg,lastHit:-99,samongPattern:'r115-hold'});}}
