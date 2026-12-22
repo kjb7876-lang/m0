@@ -74,6 +74,16 @@ function step(dt){if(forward(dt))return true;if(wardRoute(dt))return true;if(obj
  if(Math.hypot(player.x-g.door.x,player.y-g.door.y)<3){stats.interact++;interact();return true;}
  route=findPath(player,g,room,.31);command=null;stats.door++;return true;}
 try{const base=guideStep;guideStep=function(dt){try{if(step(dt))return;}catch(e){fail(e);}return base.apply(this,arguments);};}catch(e){fail(e);}
+// (6) R1573(cult06·cult03 실플레이): 일반 적을 다 잡은 뒤 동료(라우렌 쌍둥이 기사)가 제단 2.2칸 안에 서면 R101 구역 길잡이(wardStep)가 가까운 순서로 쓰느라
+//   0.6초마다 동료에게만 말을 걸고 제단을 못 써 보스가 안 나왔다. 구역 전투 방에서 길잡이가 도는 동안만, 말이 통한 동료를 그 방의 상호작용 목록에서 뺀다.
+//   성문 권한처럼 아직 안 된 것(use 가 거짓)은 계속 다시 시도하고, 손으로 E 를 누르는 플레이는 그대로다.
+const metNpc=new WeakMap();
+function withoutMet(W,seen){return{...W,interactions:()=>W.interactions().filter(t=>!(t?.kind==='npc'&&seen.has(t.id))),use(t,...a){const r=W.use(t,...a);if(r&&t?.kind==='npc')seen.add(t.id);return r;}};}
+if(typeof guideStep==='function'){const base=guideStep;guideStep=function(...a){const W=window.__STORYWORLD_WORLD_R74__;
+ if(!W?.interactions||!guide||!room||window.__STORYWORLD_WORLD_COMBAT_R78__?.controlled?.(room)!==true)return base.apply(this,a);
+ let seen=metNpc.get(room);if(!seen)metNpc.set(room,seen=new Set());
+ window.__STORYWORLD_WORLD_R74__=withoutMet(W,seen);try{return base.apply(this,a);}finally{window.__STORYWORLD_WORLD_R74__=W;}};}
+// R1573 끝
 // (3) last303 실플레이(1/4 확률): 길잡이·상자 줍기(R261)·R101 이 interact() 를 누를 때 목표 2.5칸 밖이면 R75 가 가장 가까운 동료/주민을 먼저 쓴다.
 //   주민(villager)은 '목표 안내' 정보 창만 여는데, 길잡이가 그 옆에서 E 를 되풀이해 '주민 · 보호 대상' 창이 수십 번 다시 열렸다(MODAL-LOOP).
 //   길잡이가 켜져 있을 때만, 버튼이 '돌아가기' 하나뿐인 R75 정보 창(narrativeNPCBackR75)은 창 대신 토스트로 한 번만 알리고 열지 않는다.
