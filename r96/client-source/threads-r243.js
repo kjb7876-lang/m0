@@ -22,10 +22,17 @@ const defOn=p=>!p||p.silverDefaultR243!==false;
 function say(t){try{if(typeof toast==='function')toast(t,2.4);}catch(_){}}
 // 저장 재시도
 let retry=0;function saveSoon(){retry=6;tick();function tick(){if(retry<=0)return;let ok=false;try{ok=typeof saveGame==='function'&&saveGame(false)!==false;}catch(e){fail(e);}if(ok){retry=0;return;}retry--;stats.saveRetry++;if(typeof setTimeout==='function')setTimeout(tick,1500);}}
+// R1571: 지역을 깨는 순간(finishEncounter) 예약(delayed)이 비워지면 '군무 끝내기'도 사라져 기본 실검무가 영영 안 끝났다
+//  (길잡이 멈춤·다음 군무 막힘·저장 위치가 군무 시작 자리). 군무 중인데 그 군무의 예약이 하나도 없으면 바로 끝낸다. on 설정과 무관.
+const dancing=new Map();
+function endOrphans(){if(!dancing.size||modal||loading)return;const D=window.__STORYWORLD_DANCES_R74__;
+ for(const[p,token]of dancing){if(D?.nativeActive?.(p)){if(delayed.some(d=>d.fn?.r74MotionToken===token))continue;D.nativeFinish(p,token,'orphaned');stats.orphans=(stats.orphans||0)+1;}dancing.delete(p);}}
+if(typeof tick==='function'){const tickBase=tick;tick=function(...a){const r=tickBase.apply(this,a);try{endOrphans();}catch(e){fail(e);}return r;};}
 let wrapped=false;
 function install(){const D=window.__STORYWORLD_DANCES_R74__;if(!D||wrapped||D.__r243)return !!D;wrapped=true;
  const baseDecorate=D.decorateManager,baseCommand=D.command;
  window.__STORYWORLD_DANCES_R74__=Object.freeze({...D,__r243:true,
+  nativeBegin(p,...a){const t=D.nativeBegin?.call(this,p,...a);if(t)dancing.set(p,t);return t;},
   customSilver(manual){if(!on)return D.customSilver(manual);try{const p=me();if(!p||!solo())return D.customSilver(manual);const s=D.state('silver',p);const dflt=defOn(p);
     if(s?.learned&&s.equipped?.length){if(manual||s.autoUse){const ok=D.cast('silver',0,null,manual)===true;if(ok){stats.custom++;return true;}
       if(dflt){stats.fallback++;return false;}/* 기본 실검무로 넘어감 */if(manual)say('장착한 은색실이 재사용 대기 중입니다 · 기본 실검무는 해제되어 있습니다');stats.blocked++;return true;}

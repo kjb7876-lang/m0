@@ -7,11 +7,12 @@
 //   · 공격 간격은 누른 때부터 센다(닿은 뒤 남은 대기 = 원래 간격 − 지난 시간) → 초당 피해는 그대로, 첫 타만 늦다.
 //   · 닿는 시각 = 칼 .25초, 손·창·탄 .16초(원래 클립의 준비 구간을 .275 → .16초로 줄여 누른 느낌이 처지지 않게). 간격이 짧으면 간격의 60%까지만.
 //   · 닿기 전에 걷기·회피·스킬로 넘어가면 그 자리에서 바로 때린다(피해를 잃지 않게). 스킬이 자리를 옮기거나 때리기 '전에' 먼저 때려 순서와 표적이 예전과 같다(SW-0027 A→T 겹침). 방·영웅이 바뀌거나 쓰러지면 버린다.
+//   · (R1572) 확률로 나온 군무가 자리를 옮기기 전, 또는 영웅의 다른 피해(출혈·먹빛 등)가 겨눈 적을 죽이기 전, 겨눈 적이 사거리 밖으로 물러나기 직전에도 먼저 때린다. 군무가 도는 중에 누르면 기다리지 않는다.
 //  맡지 않는 것: 헌터(R1364 가 놓는 순간에 맞춤)·기억사수(총을 든 채 겨눈 자세라 누른 즉시가 맞음)·2D 영웅·분신·배치 영웅·협동·관측자 EGO.
 //  끄기: localStorage['storyworld.r1552.hitSync']='{"on":false}'. 점검: window.__STORYWORLD_HIT_SYNC_R1552__.inspect()
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_HIT_SYNC_R1552__)return;
-const REV='R1552-hit-sync-1',KEY='storyworld.r1552.hitSync';
+const REV='R1552-hit-sync-2',KEY='storyworld.r1552.hitSync';
 const SWORD=.25,CAST=.16,CD_PART=.6,MIN_LEAD=.04,ANIM=.24;
 const LEAD=Object.freeze({hwando:SWORD,slayer:SWORD,neon:CAST,lauren:CAST,seoha:CAST,michaela:CAST,persona:CAST});
 let prefs={on:true};try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(typeof s?.on==='boolean')prefs.on=s.on;}catch(_){}
@@ -32,16 +33,18 @@ const solo=()=>{const m=G(()=>window.__STORYWORLD_COOP_SIM_R62__?.mode?.(),null)
 const heroKey=p=>p.personaHeroR1113?'persona':String(p.hero||'');
 function mine(){const p=G(()=>player,null);return !!p&&(!mainBody||p===mainBody)&&p.r720Ally!==true&&!(+p.samong>0)&&solo();}
 const shown=hero=>G(()=>{const i=window.__STORYWORLD_HWANDO3D_R1302__.inspect();return i.shown===true&&i.hero===hero;},false);
+const dancing=p=>G(()=>window.__STORYWORLD_DANCES_R74__.moving(p),false)===true;
+const KILL_MARGIN=3;/* 안쪽 덧씌우기가 피해를 키울 수 있어 넉넉히 본다 */
 const busy=p=>!!p.guard||p.skillAnim>0||p.ultimateAnim>0||p.dashAnim>0;
 // 엔진 basicAttack 과 같은 규칙으로 고른 표적 방향(상태는 쓰지 않음)
 function aim(force){const p=player,h=HEROES[p.hero],melee=h.melee||h.type==='blade'||h.type==='heavy';
  let e=null;if(melee){const c=liveEnemies().filter(v=>distance(v,p)<=h.range&&clearLine(p,v));e=c.find(v=>v.id===target)||c.sort((a,b)=>distance(a,p)-distance(b,p))[0]||null;}else e=nearestEnemy(h.range)||null;
  if(!e&&!force)return null;const angle=e?Math.atan2(e.y-p.y,e.x-p.x):storyAim22();return fin(angle)?{e,angle}:null;}
 function begin(self,args){const p=player,key=heroKey(p);
- if(!prefs.on||!LEAD[key]||!mine()||!started||modal||loading||!(p.hp>0)||p.attackCD>0||p.moving||busy(p)||!shown(key)||G(()=>window.__STORYWORLD_EGO151__.inspect().state.active,false))return false;
+ if(!prefs.on||!LEAD[key]||!mine()||!started||modal||loading||!(p.hp>0)||p.attackCD>0||p.moving||busy(p)||dancing(p)||!shown(key)||G(()=>window.__STORYWORLD_EGO151__.inspect().state.active,false))return false;
  const a=aim(args[0]===true);if(!a)return false;
  const L=leadFor(key,cds[key]??HEROES[p.hero].interval);if(!L)return false;
- pend={p,room,thread:p.threadDanceAtR63,hero:p.hero,key,at:now(),due:now()+L,lead:L,hp:p.hp,self,args,angle:a.angle};
+ pend={p,room,thread:p.threadDanceAtR63,hero:p.hero,key,at:now(),due:now()+L,lead:L,hp:p.hp,self,args,angle:a.angle,e:a.e,d:a.e?distance(a.e,p):0};
  last={hero:key,at:pend.at,lead:L,angle:a.angle,target:a.e};
  if(typeof facing==='function')p.direction=facing(Math.cos(a.angle),Math.sin(a.angle));
  p.attackAnim=ANIM;p.attackCD=L+.05;stats.started++;return true;}
@@ -50,13 +53,16 @@ function release(early){const c=pend;pend=null;if(!c)return;const p=player,combo
  try{current.apply(c.self,[true]);}catch(e){fail(e);}finally{depth--;p.moving=moving;}
  if(p.combo!==combo||p.attackCD>0){const cd=p.attackCD;if(cd>0){cds[c.key]=cd;p.attackCD=restOf(cd,now()-c.at);}p.attackAnim=Math.max(+anim||0,early?0:.12);stats.released++;if(early)stats.early++;if(last)last.hitAt=now();}
  else stats.rejected++;}
+// 겨눈 적이 다음 틱에 사거리를 벗어날 참인가(물러나거나 밀리는 적)
+function leaving(c,p){const e=c.e;if(!e||!(e.hp>0))return false;const d=distance(e,p),v=d-(c.d??d);c.d=d;return v>1e-6&&d+v>=HEROES[p.hero].range;}
 function step(){const c=pend;if(!c)return;const p=G(()=>player,null),t=now();
  if(!p||p!==c.p||p.hero!==c.hero||room!==c.room||!(p.hp>0)||loading||t<c.at-1e-6){pend=null;stats.dropped++;return;}
  if(modal)return;
- if(p.moving||busy(p)){release(true);return;}
+ if(p.moving||busy(p)||leaving(c,p)){release(true);return;}
  if(t>=c.due-1e-6)release(false);}
 // 스킬·회피로 넘어간 첫 틱의 맨 앞, 또는 스킬의 첫 피해 직전에 밀린 한 방을 먼저 넣는다
-function flush(){const c=pend;if(!c||modal||loading)return;const p=G(()=>player,null);if(p===c.p&&p.hero===c.hero&&room===c.room&&p.hp>0&&(busy(p)||p.threadDanceAtR63!==c.thread))release(true);}/* 필살검무(T)는 누른 순간 시각만 적고 자세·피해는 다음 틱이라 따로 본다 */
+const kills=(c,e,v)=>!!e&&e===c.e&&e.hp>0&&fin(v)&&v*KILL_MARGIN>=e.hp;
+function flush(e,v){const c=pend;if(!c||modal||loading)return;const p=G(()=>player,null);if(p===c.p&&p.hero===c.hero&&room===c.room&&p.hp>0&&(busy(p)||dancing(p)||p.threadDanceAtR63!==c.thread||kills(c,e,v)))release(true);}/* 필살검무(T)는 누른 순간 시각만 적고 자세·피해는 다음 틱이라 따로 본다 */
 let current=null,installed=false;
 function install(){if(installed||typeof basicAttack!=='function'||typeof tick!=='function')return installed;installed=true;
  current=basicAttack;const base=basicAttack,w=function(...args){if(depth)return base.apply(this,args);
@@ -65,7 +71,7 @@ function install(){if(installed||typeof basicAttack!=='function'||typeof tick!==
   return base.apply(this,args);};
  for(const k of Object.keys(base))try{w[k]=base[k];}catch(_){}
  basicAttack=w;
- if(typeof hitEnemy==='function'){const hb=hitEnemy,hw=function(...args){if(pend&&!depth)try{flush();}catch(e){fail(e);pend=null;}return hb.apply(this,args);};for(const k of Object.keys(hb))try{hw[k]=hb[k];}catch(_){}hitEnemy=hw;}
+ if(typeof hitEnemy==='function'){const hb=hitEnemy,hw=function(...args){if(pend&&!depth)try{flush(args[0],args[1]);}catch(e){fail(e);pend=null;}return hb.apply(this,args);};for(const k of Object.keys(hb))try{hw[k]=hb[k];}catch(_){}hitEnemy=hw;}
  const tb=tick,tw=function(...args){mainBody=G(()=>player,mainBody);if(pend)try{flush();}catch(e){fail(e);pend=null;}const r=tb.apply(this,args);try{mainBody=G(()=>player,mainBody);step();}catch(e){fail(e);pend=null;}return r;};
  for(const k of Object.keys(tb))try{tw[k]=tb[k];}catch(_){}
  tick=tw;return true;}
