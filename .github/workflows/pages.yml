@@ -1246,6 +1246,8 @@ jobs:
         run: node r96/qa/r1552/r1552-cpu-check.cjs
       - name: Check R1559 weighted hit-stop, trauma shake, pooled shards and see-through door frames
         run: node r96/qa/r1559/r1559-cpu-check.cjs
+      - name: Check R1561b hero-coloured ink splash on contact
+        run: node r96/qa/r1561b/r1561b-cpu-check.cjs
       - name: Check R1563 step clock and effect heights
         run: node r96/qa/r1563/r1563-cpu-check.cjs
       - name: Check R1564b just-dodge slow motion, cinema boss camera and boss wind-up glow

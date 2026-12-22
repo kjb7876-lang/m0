@@ -1,0 +1,13 @@
+FAIL 맞은 순간 바로 한 장이 보이고 6칸을 차례로 쓴 뒤 .4초 안에 사라진다  hit-splash-r1561b.js 없음
+FAIL 투명도는 R1369 적중 규칙(처음 .1초 .6 이하, 끝은 .25 아래)  hit-splash-r1561b.js 없음
+FAIL 때린 방향으로 돌고 몸의 때린 쪽이 아니라 빠져나가는 쪽으로 치우친다  hit-splash-r1561b.js 없음
+FAIL 강한 타격은 1.3배 넘게 크다, 큰 몸에서는 몸 폭을 따라 커지되 2배 안  hit-splash-r1561b.js 없음
+FAIL 같은 몹은 .1초 안에 한 번, 한꺼번에 30마리를 때려도 6개까지  hit-splash-r1561b.js 없음
+FAIL 영웅 색 줄을 쓰고, 이미 이 그림을 쓰는 페르소나는 건너뛴다  hit-splash-r1561b.js 없음
+FAIL 페르소나 형상이면 그리지 않는다  hit-splash-r1561b.js 없음
+FAIL 방이 바뀌면 지워지고, 끄면 안 나온다  hit-splash-r1561b.js 없음
+FAIL 피해가 안 들어간 죽은 몹에는 안 나오고, 이상한 좌표에도 오류가 없다  hit-splash-r1561b.js 없음
+FAIL 이펙트 줄은 한 칸, 같은 몹 묶음을 돌려 쓴다  hit-splash-r1561b.js 없음
+FAIL 원본=배포 사본=목록, 시트도 목록에 있고 120KB 아래  ENOENT: no such file or directory, open '/home/user/m0/r96/runtime-text/hit-splash-r1561b.js'
+FAIL 게임 페이지·공개 확인·CI 에 연결  false
+R1561b CPU 0/12
