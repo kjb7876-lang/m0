@@ -34563,6 +34563,21 @@
       "sha256": "f065909522817c1e30f44788e2caffae8f0877784bcf16b0bd3cfc770076bcb0"
     },
     {
+      "path": "assets/r1550/hwando-face-far.webp",
+      "bytes": 33850,
+      "sha256": "47b6fb16938f927152a55bb362a3412d2066f0a030648dadf3f52fc69ec6980a"
+    },
+    {
+      "path": "assets/r1550/hwando-face.webp",
+      "bytes": 55808,
+      "sha256": "44801ddb200ec8e002e0c85960884c9e5f42a169c814672b23d704da402dc984"
+    },
+    {
+      "path": "assets/r1550/hwando-hood.bin",
+      "bytes": 176942,
+      "sha256": "02ca3c556246e90a20652dc4432480bdc6af0c1dc85e0147acfa51e1fb0f5caf"
+    },
+    {
       "path": "assets/r161/puppet/puppet-ego-walk-right-8.webp",
       "bytes": 93566,
       "sha256": "5182b89dcf3431ad59f6d3b7eae98aeab8726fe5b5669b59049a81ac7c33b4af"
@@ -78373,6 +78388,11 @@
       "sha256": "a38ce4e9bc6eef38a3f49a05f986cd5294f4fe16d19f3e496792bd4920b27b99"
     },
     {
+      "path": "hero-face-r1550.js",
+      "bytes": 14511,
+      "sha256": "d1baec49f2f97edc5812c81f0ced1554e8718b6fc46bbafc0b7f47eef00c5ce5"
+    },
+    {
       "path": "hero-facing-r336.js",
       "bytes": 2132,
       "sha256": "877f2b8f9988ab1c4b2eac31529a2e6c2b1d6dbb52f6bbd03f822d636f7cb8a9"
@@ -78699,8 +78719,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6593922,
-      "sha256": "62c2e39b9fc7963e3a92352d95f6460ae5487e216810b38cd59e3c7d71677d85"
+      "bytes": 6593967,
+      "sha256": "7fd7916f93bfe11f7b1bc5684e8645bb319a3d8bcfccb8f45203ab30216761f1"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -80758,9 +80778,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 16151,
-  "totalBytes": 2300092620,
-  "webHTMLSha256": "62c2e39b9fc7963e3a92352d95f6460ae5487e216810b38cd59e3c7d71677d85",
+  "fileCount": 16155,
+  "totalBytes": 2300373776,
+  "webHTMLSha256": "7fd7916f93bfe11f7b1bc5684e8645bb319a3d8bcfccb8f45203ab30216761f1",
   "largest": [
     {
       "path": "index.html",
