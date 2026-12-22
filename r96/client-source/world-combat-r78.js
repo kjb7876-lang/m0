@@ -118,6 +118,8 @@
   if(s.phase==='route'){const sp=g.routeSplit||{x:43,y:104};if(s.route===null&&player.y<sp.y)s.route=player.x<sp.x?1:2;if(rallyTripped(g)){s.route??=player.x<sp.x?1:2;rally();}}
   else if(s.phase==='rally'){room.engaged=true;regather();settle();}
   else if(s.phase==='boss'){const b=g.bossBounds;if(player.x>b[0]+.5&&player.x<b[2]-.5&&player.y>b[1]+.5&&player.y<b[3]-.5)beginBoss();settle();}
+  // R1567: 원래 우두머리가 쓰러진 다음 tick 에 숨은 우두머리(악성 사념체 R1462)가 더 붙으면 보스 단계로 되돌린다. 'exit' 에선 summon3 이 거절돼 영영 안 나왔다.
+  else if(s.phase==='exit'&&room.enemies.some(e=>major(e)&&alive(e))){s.phase='boss';metrics.reopened=(metrics.reopened||0)+1;note('boss-reopened',{zone:room.id});}
   return result;
  };
  const hudBase=updateHUD;updateHUD=function(...a){const result=hudBase.apply(this,a);if(started&&controlled(room)&&state()){const s=state(),count=room.enemies.filter(field).length,labels={route:'두 갈래 길 돌파 · 중앙 전투실로 이동',rally:'집결한 생존 적과 중간보스 제압 · '+count,door:'보스 구역 문 앞 '+(typeof KR291!=='undefined'&&KR291?KR291.i:'C')+' · 기억 확인',doorStory:'보스 구역의 기억 확인',boss:'보스 구역의 원래 보스·중간보스 제압',exit:'출구 문 앞 '+(typeof KR291!=='undefined'&&KR291?KR291.i:'C')+' · 다음 기억',exitStory:'구역의 기억 마무리',done:'다음 기억 · 입구에서 이전 맵 왕복'};if($('questText'))$('questText').textContent=labels[s.phase];}return result;};

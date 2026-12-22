@@ -15,7 +15,11 @@
   if(!(d<=JUMP))walked=0;else walked+=d;}
  function autoOn(){try{return localStorage.getItem('storyworld.guidePortalAuto')!=='0';}catch(_){return true;}}
  function autoDue(){return !!waitingKey&&autoOn()&&walked>=AUTO_WALK&&guide&&!modal&&!loading&&player?.hp>0&&time-waitSince>=AUTO_DELAY&&time-autoAt>=AUTO_RETRY;}
- function autoCross(direction){autoAt=time;walked=0;note('guide-auto-crosses',{direction});waitingKey='';sinceKey='';return travelBase.call(null,direction);}
+ function autoCross(direction){autoAt=time;walked=0;note('guide-auto-crosses',{direction});waitingKey='';sinceKey='';
+  // R1568: 자동 저장 중·이동 대기 시간이라 거절됐으면 걸어온 기록을 되살려 AUTO_RETRY 뒤 다시 시도한다(0 으로 두면 포탈 위에서 영영 멈춤).
+  //  창(난이도 고르기)이 떴던 것은 사람이 닫을 수 있으므로 되풀이해 띄우지 않는다.
+  const from=layer+':'+zone,p=player,asked=()=>!!modal||!!loading,rearm=r=>{if(r===true||opened||asked()||layer+':'+zone!==from||player!==p||!lastPos||walked)return;walked=AUTO_WALK;note('guide-auto-retry',{direction});};
+  const r=travelBase.call(null,direction),opened=asked();if(r&&typeof r.then==='function')r.then(rearm,()=>{});else rearm(r);return r;}
  const note=(kind,detail={})=>{events.push({kind,zone,layer,...detail});if(events.length>48)events.shift();};
  function nearby(){
   if(!started||modal||loading||!player||player.hp<=0)return null;

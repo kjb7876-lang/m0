@@ -14,13 +14,13 @@
 //      예전의 큰 타원은 되살리지 않는다(발밑 점의 1.6배까지). 떠다니는 몹·쓰러진 몹은 R206 규칙대로 없음.
 //  R1555 — ⑨ 영화 모드에서 1.1배 당겨 그린다. 영웅·보스가 화면 밖으로 나가게 되면 그만큼 덜 당긴다.
 //  R1559(사용자 2026-12-22 14:26Z) — ⑩ 멈칫을 세기로 나눈다: 보통 .04초, 강한 타격(스킬·궁극기·평소의 2.2배 넘는 한 방)과 보스·중간보스 .07초. 멈칫 동안 맞은 적의 동작 그림도 그 순간에 멈춘다
-//   (그리는 동안만 시각을 맞은 순간으로 돌림, 게임 시간·판정·다른 몹은 그대로). 강한 타격은 .3칸 밀린다. 큰 몹은 흰색을 덜 섞는다(.38, 1505 심사 지적).
+//   (그리는 동안만 시각을 맞은 순간으로 돌림, 게임 시간·판정·다른 몹은 그대로). 강한 타격은 .3칸 밀린다. 큰 몹(키·너비)과 보스는 번쩍임 .24·.05초. 번쩍임은 흰색으로 덮지 않고 밝은 곳을 더 밝히는 쪽이 커서 먹선이 남는다(1505·1508 심사 지적).
 //   화면 흔들림은 hit-juice-r1560.js 가 있으면 그쪽(누적식)이 맡는다.
 //  끄기: localStorage['storyworld.r1553.impact']='{"on":false}' (부분: stop·push·shake·white·camera·lunge·ground·mob·zoom). 점검: window.__STORYWORLD_HIT_IMPACT_R1553__.inspect()
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_HIT_IMPACT_R1553__)return;
 const REV='R1553-hit-impact-1',KEY='storyworld.r1553.impact';
-const RULE=Object.freeze({stop:.04,stopHeavy:.07,push:.22,pushHeavy:.3,crit:2.2,whiteBig:.38,pushTime:.1,gap:.18,shake:.12,shakePx:4,majorPx:5,recoilPx:4,white:.08,whiteMix:.5,cam:.13,camGap:.3,lungePx:12,zoom:1.1});
+const RULE=Object.freeze({stop:.04,stopHeavy:.07,push:.22,pushHeavy:.3,crit:2.2,whiteBig:.24,whiteBigT:.05,pushTime:.1,gap:.18,shake:.12,shakePx:4,majorPx:5,recoilPx:4,white:.08,whiteMix:.5,cam:.13,camGap:.3,lungePx:12,zoom:1.1});
 const DEF=Object.freeze({on:true,stop:true,push:true,shake:true,white:true,camera:true,lunge:true,ground:true,mob:true,zoom:true});
 let prefs={...DEF};try{const s=JSON.parse(localStorage.getItem(KEY)||'null');for(const k in DEF)if(typeof s?.[k]==='boolean')prefs[k]=s[k];}catch(_){}
 const stats={hits:0,held:0,frozen:0,pushes:0,shakes:0,whites:0,cams:0,lunges:0,shadows:0,rims:0,zooms:0,errors:0};let lastError=null;
@@ -35,7 +35,8 @@ const level=k=>{const v=G(()=>window.__STORYWORLD_FEEL_R1421__[k](),1);return fi
 const shakeAt=(age,px)=>age>=0&&age<RULE.shake?px*Math.cos(age/RULE.shake*Math.PI*5)*(1-age/RULE.shake):0;
 const recoilAt=age=>age>=0&&age<.16?RULE.recoilPx*Math.sin(Math.PI*Math.pow(age/.16,.5)):0;
 const pushAt=(age,stop=RULE.stop,push=RULE.push)=>{const u=clamp((age-stop)/RULE.pushTime,0,1);return push*(1-(1-u)*(1-u));};// 멈칫이 끝난 뒤 빠르게 밀리고 느려짐(지금까지 간 거리)
-const whiteAt=(age,big=false)=>age>=0&&age<RULE.white?(big?RULE.whiteBig:RULE.whiteMix)*(1-.5*age/RULE.white):0;
+const whiteAt=(age,big=false)=>{const T=big?RULE.whiteBigT:RULE.white;return age>=0&&age<T?(big?RULE.whiteBig:RULE.whiteMix)*(1-.5*age/T):0;};
+const flashMix=v=>[1+v,.36*v];// [곱하기, 더하기]: 어두운 먹선은 거의 그대로, 밝은 면이 하얗게 뜬다
 // 내딛기(px): 살짝 뒤로 → 닿는 순간 끝까지 → 잠깐 멈춤 → 제자리
 function lungeAt(age,lead){if(!(age>=0)||!(lead>0))return 0;const L=RULE.lungePx,a=lead*.45;if(age<a)return -3*sm(age/a);if(age<lead)return -3+(L+3)*sm((age-a)/(lead-a));if(age<lead+.05)return L;return L*(1-sm((age-lead-.05)/.16));}
 const camAt=(age,amp)=>age>=0&&age<RULE.cam?[amp*Math.cos(age*95)*(1-age/RULE.cam),amp*.6*Math.sin(age*120)*(1-age/RULE.cam)]:[0,0];
@@ -49,13 +50,13 @@ const S=new WeakMap(),live=new Set();
 let cam={at:-9,amp:0};
 function shakeCamera(amp){const t=now();if(!on('camera')||reduced()||!solo()||t>=cam.at&&t-cam.at<RULE.camGap)return;cam={at:t,amp};stats.cams++;}
 const JUICE=()=>window.__STORYWORLD_HIT_JUICE_R1560__;
-const large=e=>major(e)||(+e.combatProfile?.spriteRect?.height||1)*(+e.defScale||1)>1.35;
+const large=e=>major(e)||(+e.combatProfile?.spriteRect?.height||1)*(+e.defScale||1)>1.35||G(()=>window.__STORYWORLD_HIT_CENTER_R259__.centreOf(e).w>actorHeight()*1.15,false);// 옆으로 긴 네 발 몹도 큰 몹
 let usual=0;// 영웅의 평소 한 방(느리게 따라가는 평균)
 function onHit(e,killed,source,dealt){const t=now(),p=player;stats.hits++;
  const own=!source||!source.r1157Summon&&source.friendly!==false,crit=own&&usual>0&&dealt>=usual*RULE.crit,basic=G(()=>window.__STORYWORLD_HIT_SYNC_R1552__.releasing(),false),heavy=own&&(!basic&&(p.skillAnim>0||p.ultimateAnim>0)||crit)||killed&&!!e.boss;
  if(own&&dealt>0)usual=usual>0?usual+(Math.min(dealt,usual*3)-usual)*.12:dealt;
  let dx=e.x-p.x,dy=e.y-p.y;const d=Math.hypot(dx,dy),aim=d>1e-6&&Number.isFinite(d);if(aim){dx/=d;dy/=d;}
- const J=JUICE();if(J){if(aim)J.onHit(e,{heavy,killed,own,dx,dy});}
+ if(own)CLUTCH()?.hit?.(heavy,killed&&!!e.boss);const J=JUICE();if(J){if(aim)J.onHit(e,{heavy,killed,own,dx,dy});}
  if(!J?.camera()){if(own&&(p.skillAnim>0||p.ultimateAnim>0))shakeCamera(4);else if(killed&&e.boss)shakeCamera(6);}
  if(killed){live.delete(e);return;}
  const s=S.get(e);if(s&&t>=s.at&&t-s.at<RULE.gap&&(s.heavy||!heavy))return;
@@ -92,7 +93,7 @@ function wrapGL(r){const gl=r.renderer;if(!gl||gl.r1553Wrapped===MARK)return;con
   try{const pass=camera?.layers?.mask;if(scene===r.scene&&camera===r.camera&&(pass===4||pass===8)){const W=whites();if(W.size){const seen=new Set();
     for(const [key,row] of r.commands?.rows?.entries?.()||[]){const ow=row?.geometryState?.owner,mesh=row?.mesh,m=mesh?.material;if(ow?.kind!=='enemy'||ow.groundAligned===true||!m?.map||!(mesh.layers.mask&pass)||m.blending!==undefined&&m.blending!==1)continue;
      const w=W.get(enemyId(ow,key)),v=w?.v,f=m.userData?.filter;if(!v||!f?.m?.elements||!f.offset||seen.has(f))continue;seen.add(f);
-     const me=f.m.elements.slice(),o=[f.offset.x,f.offset.y,f.offset.z];for(let i=0;i<9;i++)f.m.elements[i]=me[i]*(1-v);f.offset.set(o[0]*(1-v)+v*w.c[0],o[1]*(1-v)+v*w.c[1],o[2]*(1-v)+v*w.c[2]);
+     const me=f.m.elements.slice(),o=[f.offset.x,f.offset.y,f.offset.z];const [g,ad]=w.c===WHITE?flashMix(v):[1-v,v];for(let i=0;i<9;i++)f.m.elements[i]=me[i]*g;f.offset.set(o[0]*g+ad*w.c[0],o[1]*g+ad*w.c[1],o[2]*g+ad*w.c[2]);
      undo.push(()=>{for(let i=0;i<9;i++)f.m.elements[i]=me[i];f.offset.set(o[0],o[1],o[2]);});stats.whites++;}}}}catch(e){fail(e);}
   try{return base.call(this,scene,camera,...a);}finally{for(const f of undo)try{f();}catch(e){fail(e);}}};
  gl.r1553Wrapped=MARK;}
@@ -149,6 +150,6 @@ function install(){if(installed||typeof hitEnemy!=='function'||typeof tick!=='fu
 if(typeof document!=='undefined'&&document.readyState==='complete')install();else if(typeof addEventListener==='function')addEventListener('load',()=>{try{install();}catch(e){fail(e);}},{once:true});
 window.__STORYWORLD_HIT_IMPACT_R1553__=Object.freeze({revision:REV,RULE,install,
  set:(v={})=>{if(typeof v==='boolean')v={on:v};for(const k in DEF)if(typeof v[k]==='boolean')prefs[k]=v[k];try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return {...prefs};},
- pure:Object.freeze({shakeAt,recoilAt,pushAt,whiteAt,lungeAt,camAt,enemyId}),state:e=>{const s=S.get(e);return s?{...s,room:undefined}:null;},
+ pure:Object.freeze({shakeAt,recoilAt,pushAt,whiteAt,flashMix,lungeAt,camAt,enemyId}),state:e=>{const s=S.get(e);return s?{...s,room:undefined}:null;},
  inspect:()=>({revision:REV,prefs:{...prefs},installed,live:live.size,cam:{...cam},zoom:zk,stats:{...stats},lastError})});
 })();

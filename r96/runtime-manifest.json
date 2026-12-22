@@ -34609,8 +34609,8 @@
     },
     {
       "path": "assets/r1561/impact-shards.webp",
-      "bytes": 38638,
-      "sha256": "2aaf75f3e816abfc4451179d1f63f4846d4811737a33b69fe0f9f0d33ec8b70c"
+      "bytes": 100514,
+      "sha256": "71c8cd1437382b68b63e20c12079d1a7551c4cd70f3bfd617560d18fc80660c6"
     },
     {
       "path": "assets/r161/puppet/puppet-ego-walk-right-8.webp",
@@ -86343,6 +86343,11 @@
       "sha256": "4d6ede829b240c397cedfbffabf60bb6b710245a438ba0f26d4801125d1cb530"
     },
     {
+      "path": "clutch-r1564b.js",
+      "bytes": 7111,
+      "sha256": "caebd12e10a7a8244b83c0d3e304c673af59af86370b7a1890d14831a3c281da"
+    },
+    {
       "path": "combat-flow-r425.js",
       "bytes": 90186,
       "sha256": "fe56b8f7d93c4612cab523bc4af2e9149efe7519ff1db38d066fef4320118e2c"
@@ -86959,8 +86964,8 @@
     },
     {
       "path": "guide-clear-r426.js",
-      "bytes": 9852,
-      "sha256": "f143be6871cd9922e7e7674e27b1010328bb0ff617f601948b3b4649ec97186c"
+      "bytes": 10877,
+      "sha256": "ac452ac736d719173fd8cb6ad5bc3de4e3f18b63c56fa2a53d25ac9b5e7d1b70"
     },
     {
       "path": "guide-difficulty-r189.js",
@@ -87209,13 +87214,13 @@
     },
     {
       "path": "hit-impact-r1553.js",
-      "bytes": 18651,
-      "sha256": "fc6c887d05da6dc5dbc440013b90c20324d8683f0372694b9d03c6c27a8951be"
+      "bytes": 19511,
+      "sha256": "ac7fe2acf1acf2e397e788318e0a7d79506e1d382094ee8bbc16986d5ab26ed4"
     },
     {
       "path": "hit-juice-r1560.js",
-      "bytes": 10419,
-      "sha256": "ca08620187188a23f826d042923a0e08e934739fa4f9c6e07a6a7af486238197"
+      "bytes": 11029,
+      "sha256": "9132e16b10b11cac08a9e125d598c99b2c79efb9aff4e1e9d56159cd73f7a365"
     },
     {
       "path": "hit-sync-r1552.js",
@@ -87394,8 +87399,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6594281,
-      "sha256": "87e68f89eab8455bf480078ae6078761f4e0fd96df69583d81f8a71abdd791bb"
+      "bytes": 6594324,
+      "sha256": "97d41f0c265330748d4cdea6c156e09746ff5617125bd7809426bafdee5dcdcf"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -88134,8 +88139,8 @@
     },
     {
       "path": "nav-r176.js",
-      "bytes": 6091,
-      "sha256": "74c857bc471f6dca96436d2d51be9412dad0ca433b3f20ae751d678bb3a06cec"
+      "bytes": 6988,
+      "sha256": "6fc6814334e79e0d2ce5ec2a656577e16063a2ba06ed28db95137d7939366644"
     },
     {
       "path": "neon-attack-r1238.js",
@@ -88394,8 +88399,8 @@
     },
     {
       "path": "portal-interaction-r83.js",
-      "bytes": 6532,
-      "sha256": "2227fe53ac7a22272a8d565df7c9868743276bc2d2f28122f8ad7a7ad98f56be"
+      "bytes": 7154,
+      "sha256": "0b4ec899d76e34009307bb3d471c26edf211fce3d90273fc5bbb4e77b19deb1c"
     },
     {
       "path": "pos-steady-r1234.js",
@@ -88929,8 +88934,8 @@
     },
     {
       "path": "step-clock-r1563.js",
-      "bytes": 2852,
-      "sha256": "fc2ab51d8e3cdad0c261ceb49144e1bb64301845e62cef2bc695398093c17fe6"
+      "bytes": 2940,
+      "sha256": "1b7f8c102d1ed521a444f5a88088ad0b410b40de85e03ac87521795387e386fd"
     },
     {
       "path": "still-attack-r1268.js",
@@ -89274,8 +89279,8 @@
     },
     {
       "path": "vfx-r98.js",
-      "bytes": 29755,
-      "sha256": "2293d6b68e075bad1930500cb6c13ab24e960435fb5ced7a2207eac0ab8e7a3b"
+      "bytes": 30016,
+      "sha256": "0931573ae1a9690270b1a6119d008572314fd8d8af0979a28351c2c2119556bb"
     },
     {
       "path": "vfx-retro-r89.js",
@@ -89404,8 +89409,8 @@
     },
     {
       "path": "world-combat-r78.js",
-      "bytes": 24384,
-      "sha256": "2ebf169f1d44c49aa87a4de211ef8de3c2d41c72d80151a414978166e8700b85"
+      "bytes": 24760,
+      "sha256": "a49bf91d08622aaf31d97c0f07996ba4c0415fa311f1d331be166c43b5b6aa04"
     },
     {
       "path": "world-combat-v4-compat.js",
@@ -89463,9 +89468,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 17892,
-  "totalBytes": 2437807668,
-  "webHTMLSha256": "87e68f89eab8455bf480078ae6078761f4e0fd96df69583d81f8a71abdd791bb",
+  "fileCount": 17893,
+  "totalBytes": 2437881437,
+  "webHTMLSha256": "97d41f0c265330748d4cdea6c156e09746ff5617125bd7809426bafdee5dcdcf",
   "largest": [
     {
       "path": "index.html",

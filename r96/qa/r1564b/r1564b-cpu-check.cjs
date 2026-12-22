@@ -28,6 +28,9 @@ ok('보통 플레이·보스 없음·먼 보스·전투 전·협동이면 영웅
 ok('보스가 죽으면 부드럽게 영웅에게 돌아온다',()=>{const w=W({cinema:true}),b=boss();w.room.enemies.push(b);for(let i=0;i<240;i++)w.cameraTick(1/60);const a=w.cam.x;b.hp=0;w.cameraTick(1/60);const c=w.cam.x;for(let i=0;i<300;i++)w.cameraTick(1/60);return a-c<.1&&near(w.cam.x,10,1e-6)||[a,c,w.cam.x];});
 ok('카메라 계산이 터져도 영웅 자리는 그대로',()=>{const w=W({cinema:true});w.room.enemies.push(boss({x:NaN}));for(let i=0;i<9;i++)w.cameraTick(1/60);return w.player.x===10&&Number.isFinite(w.cam.x);});
 ok('영화 모드 줌 배수: 평소 1.12배, 보스전 1.16배가 되게(기준 1.1)',()=>{const w=W({cinema:true});const a=1.1*w.C.cineMul();w.room.enemies.push(boss());const b=1.1*w.C.cineMul();return near(a,1.12,.002)&&near(b,1.16,.002)||[a,b];});
+ok('영화 모드: 강타·보스 처치 순간 1.15~1.2배로 당겼다 .25초 안에 푼다, 1초에 한 번',()=>{const w=W({cinema:true});w.C.hit(true,false);let m=0;for(let i=0;i<15;i++){w.tick(1/60);m=Math.max(m,1.12*(1+w.C.kick()));}const end=w.C.kick();w.C.hit(true,false);w.tick(1/60);w.tick(1/60);return m>=1.15&&m<=1.2&&end===0&&w.C.kick()===0||[m,end,w.C.kick()];});
+ok('보통 플레이·약한 타격·움직임 줄이기에서는 타격 당김이 없다',()=>{for(const [o,h] of [[{},true],[{cinema:true},false],[{cinema:true,reduced:true},true]]){const w=W(o);w.C.hit(h,false);w.tick(1/60);w.tick(1/60);if(w.C.kick()!==0)return [o,h];}return true;});
+ok('타격 당김은 게임을 느리게 하지 않는다',()=>{const w=W({cinema:true});w.C.hit(true,true);return near(w.go(.15),.15);});
 // 보스 예고빛
 ok('보스 근접 준비: 발동에 가까울수록 몸이 붉게 달아오르고 발동하면 꺼진다',()=>{const w=W(),e=boss({attack:{elapsed:0,castWindup150:.8}}),g=t=>{e.attack.elapsed=t;return w.C.glow(e);};const a=g(.1),b=g(.4),c=g(.78),d=g(1.1);return a<b&&b<c&&c<=.32&&c>.2&&d===0||[a,b,c,d];});
 ok('원거리 준비(남은 시간)도 같다',()=>{const w=W(),e=boss({rangedWindup:.6});const a=w.C.glow(e);e.rangedWindup=.3;const b=w.C.glow(e);e.rangedWindup=.02;const c=w.C.glow(e);e.rangedWindup=0;return a<b&&b<c&&w.C.glow(e)===0||[a,b,c];});

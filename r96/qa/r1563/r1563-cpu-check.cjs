@@ -8,7 +8,7 @@ function walk(w,e,n,fps,speed,sec,hz=60,draws=1){const f0=w.S.frame(e,n,fps);let
 const E=(o={})=>({id:'a',name:'뿌리 추적자',x:0,y:0,hp:1,moving:true,defScale:1,...o});
 ok('모듈이 있다',()=>!!world().S);
 ok('8장 그림: 보통 걸음(.54칸/초)에서 걸은 거리만큼만 넘어간다(미끄럼 15% 안)',()=>{const w=world(),n=walk(w,E(),8,8,.54,6),want=6*.54/.84*8;return Math.abs(n/want-1)<.15||[n,want];});
-ok('4장 그림: 예전(초당 8장)보다 확실히 느리되 뚝뚝 끊기지 않게 초당 4장 이상',()=>{const w=world(),r=walk(w,E(),4,8,.54,6)/6;return r>=4&&r<=5.5||r;});
+ok('4장 그림: 미끄럼 1.25배 안(심사 지적), 초당 2.5장 이상',()=>{const w=world(),r=walk(w,E(),4,8,.54,6)/6;return r>=2.5&&r<=.54/.84*4*1.25||r;});
 ok('두 배 빠르면 발도 빨라진다',()=>{const a=walk(world(),E(),8,8,.54,6),b=walk(world(),E(),8,8,1.08,6);return b/a>1.7||[a,b];});
 ok('아주 빨라도 초당 14장을 넘지 않는다',()=>{const r=walk(world(),E(),8,8,5,4)/4;return r<=14.01&&r>10||r;});
 ok('막혀서 제자리면 발이 거의 멈춘다(초당 2장 이하)',()=>{const w=world(),e=E();walk(w,e,8,8,.54,1);walk(w,e,8,8,0,1);const r=walk(w,e,8,8,0,4)/4;return r<=2&&r>=0||r;});
