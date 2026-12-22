@@ -69,7 +69,7 @@ function img(p){try{const g=typeof readyImage==='function'?readyImage(p):null;if
 // 이 패시브가 직접 주는 피해(시간 폭발·아르벨리아): 엔진 hitEnemy 한 길. 다시 굴리지 않게 inner 로 표시한다.
 function deal(e,v,kind){if(!e||hiddenActor(e)||!canHit(e)||!(v>0))return false;inner++;try{const r=hitEnemy(e,v*M1207(HERO),{kind:'r949-'+kind,friendly:true,owner:'hero',sourceHero:HERO,r949:true});if(r!==false)stats.hits++;return r;}catch(err){fail(err);return false;}finally{inner--;}}
 function stateOf(o){let s=owners.get(o);if(!s){s={lastRoll:-1e9,readyAt:-1e9};owners.set(o,s);ownerCount++;}return s;}
-function ownerOk(o){return !!o&&!(o.hp<=0);}
+function ownerOk(o){return !!o&&!(o.hp<=0)&&o.hero===HERO;}/* R1546: 부른 서하가 다른 영웅으로 바뀌면 걷는다(환도 만다라·슬레이어 격자·헌터 분대와 같게). 전에는 7초 동안 새 영웅을 따라다니며 가렸다 */
 
 // ── 소환 영웅의 몸(R720 과 같은 길): 조종 영웅 player 의 사본. 엔진 함수를 부르는 동안만 player 자리에 끼운다 ──
 const SHARED=['upgrades','progressionR62'],TIMERS=['attackCD','attackAnim','skillAnim','blinkCD','specialCD','invincible','parry','ego','egoCD','samong','samongCD','grazeGuard','counter'];
