@@ -36,7 +36,8 @@
   'sz115-S01-1':{file:'rosehouse',floor:0xf0e8dc,wall:0xece4d8}, // S-01 찻잔 안의 집 (흑백 타일·금 간 꽃무늬 벽)
   'sz115-S03-1':{file:'sparring',floor:0xe4e8f0,wall:0xe6e8e6}, 'sz115-S03-2':{file:'sparring',floor:0xe4e8f0,wall:0xe6e8e6}, 'sz115-S03-3':{file:'sparring',floor:0xe4e8f0,wall:0xe6e8e6}, // S-03 대련장
   'sz115-S03-5':{file:'asphalt',floor:0xffffff},                // S-03 스물세 해 전 빗속 (젖은 금 간 아스팔트, R120)
-  'sz115-S05-1':{file:'gyeongseong',floor:0xf0e6e0,wall:0xece0dc},    // S-05 전차 지나는 술집
+  'sz115-S05-1':{file:'gyeongseong',floor:0xf0e6e0,wall:0xece0dc,zoom:2,calm:.4}, // R1537 무늬 두 배·대비 낮춤(조각이 화면 6px 라 밝은 꽃이 글자처럼 보였다)
+                                                                // S-05 전차 지나는 술집
   'sz115-S04-12':{file:'cement14',wall:0xe8e8e8},                   // S-04 14층 벽 너머 신호: 무도장 시멘트 벽(Drive 2026-10-30, R129)
   // R405: 드라이브 SW-TILE B03·B05·B07(2026-11-07/08, scripts/r405-tiles.py) — 전용 바닥이 없던 다섯 지역. 실외 경계벽은 실외 지역에만.
   dist02:{file:'swampmud',floor:0xe8e8e0,wall:0xe4e0dc},        // 늪지대의 뿔악마: 진흙·뿌리 흙 절개면
@@ -75,13 +76,14 @@
  function lookImage(file,dir=DIR){let row=images.get(dir+file);if(!row){row={image:new Image(),ready:false,waiters:[]};row.image.decoding='async';
   row.image.onload=()=>{row.ready=true;for(const f of row.waiters.splice(0))try{f(row.image);}catch(e){fail(e);}};
   row.image.onerror=()=>fail(Error('tile image failed: '+file));row.image.src=dir+file+'.webp';images.set(dir+file,row);}return row;}
- function cell(r,image,x){const T=r.T,c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');g.imageSmoothingEnabled=true;if('imageSmoothingQuality'in g)g.imageSmoothingQuality='high';g.drawImage(image,x,0,1024,1024,0,0,512,512);
-  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=Math.min(8,r.renderer?.capabilities?.getMaxAnisotropy?.()||1);t.userData.r118Tile=true;r.spatialResources?.add(t);return t;}
+ function cell(r,image,x,spec){const T=r.T,zoom=spec?.zoom||1,S=zoom>1?1024:512,c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d');g.imageSmoothingEnabled=true;if('imageSmoothingQuality'in g)g.imageSmoothingQuality='high';g.drawImage(image,x,0,1024,1024,0,0,S,S);
+  if(spec?.calm){const m=document.createElement('canvas');m.width=m.height=1;const q=m.getContext('2d');q.drawImage(c,0,0,S,S,0,0,1,1);const d=q.getImageData(0,0,1,1).data;g.globalAlpha=spec.calm;g.fillStyle='rgb('+d[0]+','+d[1]+','+d[2]+')';g.fillRect(0,0,S,S);g.globalAlpha=1;}
+  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.wrapS=t.wrapT=T.RepeatWrapping;if(zoom>1)t.repeat.set(1/zoom,1/zoom);t.anisotropy=Math.min(8,r.renderer?.capabilities?.getMaxAnisotropy?.()||1);t.userData.r118Tile=true;r.spatialResources?.add(t);return t;}
  function paint(r,art){const spec=art?.r118Tiles;if(!spec||!prefs.tiles)return;const stone=r.stoneMaterial,wall=r.wallMaterial,back=art.r59Backdrop?null:r.backgroundMaterial;let tries=0;
   const apply=image=>{if(r.disposed||r.stoneMaterial!==stone)return;
    // R99 paints its own ground asynchronously for open regions; let it finish so this look is the last word.
    if(art.r99Ground&&r.r99GroundKind!==art.r99Ground.kind&&++tries<240){stats.waits++;requestAnimationFrame(()=>apply(image));return;}
-   if(spec.floor!=null){const t=cell(r,image,0);for(const m of[stone,back])if(m){m.map=t;m.color?.setHex?.(spec.floor);m.needsUpdate=true;}stats.floors++;}
+   if(spec.floor!=null){const t=cell(r,image,0,spec);for(const m of[stone,back])if(m){m.map=t;m.color?.setHex?.(spec.floor);m.needsUpdate=true;}stats.floors++;}
    if(spec.wall!=null&&wall){wall.map=cell(r,image,1024);wall.color?.setHex?.(spec.wall);wall.needsUpdate=true;stats.walls++;}
    r.r118TileLook=spec.file;stats.paints++;};
   const row=lookImage(spec.file,spec.dir||DIR);row.ready?apply(row.image):row.waiters.push(apply);}

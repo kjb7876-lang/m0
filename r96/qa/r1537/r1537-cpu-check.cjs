@@ -222,5 +222,14 @@ const sandbox=()=>{class Probe{render(){this.camera.layers.set(2);this.renderer.
  ok('회귀: 벽 그림이 따로 없는 지역은 원래대로',ask(rm('murder01'))===null&&ask(rm('u201'))===null);
  ws.__STORYWORLD_PHASE1__={controller:{state:{three:{__r204:{zone:'last302'}}}}};ok('회귀: 바위 지형 지역은 어두운 바위 문틀 그대로',ask(rm('last302'))===null);
  const doors=C('world-doors-r83.js');ok('벽 그림이 아직 없으면 불러온다(윤하람의 밝은 회색 민무늬 문틀)',/!wall&&art\?\.path[^\n]{0,160}addImage\(art\.path/.test(doors));ok('민무늬 대체색이 밝은 회색이 아니다',!/ctx\.fillStyle='#687874'/.test(doors));}
+// ---- ㉒ ----
+// 사몽 '전차 지나는 술집' 모자이크 바닥은 한 조각이 화면 6px 라 밝은 꽃만 남아 글자가 늘어선 것처럼 보였다 → 무늬를 두 배로 키우고 밝은 조각 대비를 낮춘다.
+{const src=C('world-tiles-r118.js').match(/function cell\([\s\S]*?return t;\}/)[0];const row=C('world-tiles-r118.js').match(/'sz115-S05-1':\{[^}]*\}/)[0];const spec=vm.runInNewContext('({'+row+'})')['sz115-S05-1'];
+ const run=sp=>{const calls=[];const document={createElement:()=>({getContext:()=>({drawImage:(...a)=>calls.push(['img',a.slice(5)]),fillRect:(...a)=>calls.push(['fill',a]),getImageData:()=>({data:new Uint8ClampedArray([90,40,40,255])}),set globalAlpha(v){calls.push(['alpha',v]);}})})};
+  const T={CanvasTexture:function(c){this.c=c;this.userData={};this.repeat={x:1,y:1,set(x,y){this.x=x;this.y=y;}};},SRGBColorSpace:1};const t=vm.runInNewContext('('+src+')',{document,Math})({T,renderer:null},{},0,sp);return {calls,t};};
+ const a=run(spec),b=run({file:'garden',floor:0xffffff}),w=run(undefined);
+ ok('술집 모자이크 무늬가 두 배 이상 크게 깔린다',a.t.repeat.x<=.5&&a.t.repeat.y===a.t.repeat.x,a.t.repeat);ok('키운 만큼 그림도 더 촘촘히 담아 흐려지지 않는다',a.t.c.width>=1024&&a.t.c.height===a.t.c.width,a.t.c.width);
+ const al=a.calls.filter(c=>c[0]==='alpha').map(c=>c[1])[0];ok('밝은 조각 대비를 낮추되 무늬는 남긴다',a.calls.some(c=>c[0]==='fill')&&al>=.2&&al<=.6,al);
+ ok('회귀: 다른 지역 바닥과 벽 그림은 크기·대비가 그대로',[b,w].every(q=>q.t.repeat.x===1&&q.t.c.width===512&&!q.calls.some(c=>c[0]==='fill')));ok('바닥을 칠할 때 지역 값을 넘긴다',/cell\(r,image,0,spec\)/.test(C('world-tiles-r118.js')));}
 const bad=checks.filter(c=>!c.pass);for(const c of checks)console.log((c.pass?'ok   ':'FAIL ')+c.name+(c.pass||c.detail===undefined?'':' '+JSON.stringify(c.detail)));
 console.log('R1537 CPU '+(checks.length-bad.length)+'/'+checks.length);process.exitCode=bad.length?1:0;
