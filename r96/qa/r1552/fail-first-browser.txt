@@ -1,17 +1,19 @@
-FAIL hwando: 첫 피해·발사가 0.25초 {"n":0,"top":0,"moved":0,"err":[null,null]}
-FAIL 맞은 일반 몹이 눈에 띄게 밀린다(.18칸 이상, 예전 .107) 0
-FAIL slayer: 첫 피해·발사가 0.25초 {"first":0,"kind":"hit","n":1,"top":0.217,"moved":0.6547624679276396,"err":[null,null]}
-FAIL neon: 첫 피해·발사가 0.16초 {"first":0,"kind":"hit","n":1,"top":0.233,"moved":0.4604862828258405,"err":[null,null]}
+FAIL hwando: 첫 피해·발사가 0.25초 {"first":0,"kind":"hit","n":1,"top":0,"push":0.12271426495829019,"dbg":[false,9999344.483904285,2.404762467927597,true],"err":[null,null]}
+FAIL 맞고 .17초 안에 .25칸 넘게 밀린다(예전 .15) 0.12271426495829019
+FAIL slayer: 첫 피해·발사가 0.25초 {"first":0,"kind":"hit","n":1,"top":0.217,"push":0.37271426495834703,"dbg":[false,9998287.230087055,2.7047624679276936,true],"err":[null,null]}
+FAIL neon: 첫 피해·발사가 0.16초 {"first":0,"kind":"hit","n":1,"top":0.233,"push":1.1062070740651393,"dbg":[false,9999040.84884875,3.2132552770344347,true],"err":[null,null]}
 FAIL neon: 쉬는 자세에서 손이 가장 멀리 나간 때와 피해 차이 .06초 안 [0.233,0]
-FAIL lauren: 첫 피해·발사가 0.16초 {"n":0,"top":0.283,"moved":0,"err":[null,null]}
-FAIL lauren: 쉬는 자세에서 손이 가장 멀리 나간 때와 피해 차이 .06초 안 [0.283,null]
-FAIL seoha 3D 가 보인다 "[true,false,false,{\"revision\":\"R1305-heroes3d\",\"hero\":\"seoha\",\"glbPath\":\"assets/r1305/seoha-3d.glb\",\"attackVariant\":\"r1306\",\"loadedHeroes\":[\"hwando\",\"seoha\",\"neon\",\"lauren\",\"slayer\"],\"on\":true,\"ready\":true,\"action\":\"idle\",\"renderedPose\":null,\"yaw\":0,\"weights\":{\"idle\":1,\"walk\":0,\"attack\":0},\"sharedScene\":true,\"hostLayer\":2,\"overlayCanvas\":false,\"shown\":false,\"opacity\":1,\"depthWrite\":true,\"transparent\":false,\"spirit\":{\"phase\":\"hidden\",\"visible\":false,\"batches\":0,\"strokes\":0,\"pulses\":0,\"bodyAlpha\":"
-FAIL michaela: 첫 피해·발사가 0.16초 {"first":0,"kind":"shot","n":2,"top":0.2,"moved":0.14734410320671254,"err":[null,null]}
+FAIL lauren: 첫 피해·발사가 0.16초 {"first":0,"kind":"hit","n":1,"top":0.283,"push":0.37271426495834703,"dbg":[false,9999036.566923968,2.7047624679276936,true],"err":[null,null]}
+FAIL lauren: 쉬는 자세에서 손이 가장 멀리 나간 때와 피해 차이 .06초 안 [0.283,0]
+FAIL seoha: 첫 피해·발사가 0.16초 {"first":0,"kind":"shot","n":2,"top":0.233,"push":0,"dbg":[false,9998463.829244746,2.701142460961397,true],"err":[null,null]}
+FAIL seoha: 쉬는 자세에서 손이 가장 멀리 나간 때와 피해 차이 .06초 안 [0.233,0]
+FAIL michaela: 첫 피해·발사가 0.16초 {"first":0,"kind":"shot","n":2,"top":0.2,"push":0,"dbg":[false,9999036.566923968,2.701855058393956,true],"err":[null,null]}
 FAIL michaela: 쉬는 자세에서 손이 가장 멀리 나간 때와 피해 차이 .06초 안 [0.2,0]
-ok   hunter 는 R1364 발사 순간 그대로(.1~.17초) {"first":0.133,"kind":"shot","n":2,"top":0.3,"moved":0.7015612045701609,"err":[null,null]}
-ok   gunner: 첫 피해·발사가 0초 {"first":0,"kind":"shot","n":2,"top":0.35,"moved":0.6750551435951748,"err":[null,null]}
+ok   hunter 는 R1364 발사 순간 그대로(.1~.17초) {"first":0.133,"kind":"shot","n":2,"top":0.3,"push":0,"dbg":[false,9999179.297750046,2.0000000000000426,true],"err":[null,null]}
+ok   gunner: 첫 피해·발사가 0초 {"first":0,"kind":"shot","n":2,"top":0.35,"push":0,"dbg":[false,9998463.829244746,1.9413171437122894,true],"err":[null,null]}
 FAIL 맞은 순간 몹 몸 재질이 하얗게 된다 null
 FAIL .08초 뒤엔 흰색을 섞지 않는다 
+FAIL 땅 몹 발밑에 옅은 접지 테가 그려진다 
 FAIL 영화 모드에서 1.1배로 그리고 끝나면 원래 줌 
 ok   페이지 오류 없음 []
-R1552 browser 3/16
+R1552 browser 3/18
