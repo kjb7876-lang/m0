@@ -2,11 +2,14 @@
 //  ① 정사각 바위 그림에 '오른쪽 절반'을 달라고 하면 그림 밖을 읽어 절벽 절반이 새까맣게 나오던 것(추락 dist06)
 //  ② 영웅 옆·뒤쪽 벽까지 투시로 지워 벽에 검은 구멍이 나던 것(실내 벽 R89, 바위 지형 R204)
 //  ③ 조형물 밑동 접촉 그림자가 깊이 검사 없이 벽·조형물 몸 위에 덧그려지던 것(R1366)
+//  ⑤ 맵 가장자리에 서면 앞벽을 지운 자리에 빈 공간이 드러나 영웅 둘레가 검은 원이 되던 것(R89)
+//  ⑥ 실내 외벽 바깥의 톱니 모양 검은 띠(R188 가림판이 끝에서 한 번에 끊김)
+//  ⑦ 벽 안쪽 바닥의 주인 없는 검은 얼룩(R188 가림판 잡음)
 //  ④ 보스방 가운데 외딴 1칸 바위 조각(dist03·dist05·ep1b01·ep1b08 의 (10,9))
 const fs=require('fs'),path=require('path'),vm=require('vm'),crypto=require('crypto');
 const R=path.join(__dirname,'..','..'),RT=path.join(R,'runtime-text'),C=f=>fs.readFileSync(path.join(R,'client-source',f),'utf8');
 const checks=[];const ok=(n,p,d)=>checks.push({name:n,pass:!!p,detail:d});
-const FILES=['cave-r204.js','world-retro-r89.js','props-declutter-r1366.js'];
+const FILES=['cave-r204.js','world-retro-r89.js','props-declutter-r1366.js','edges-r188.js'];
 const man=new Map(JSON.parse(fs.readFileSync(path.join(R,'runtime-manifest.json'),'utf8')).files.map(f=>[f.path,f.sha256]));
 for(const f of FILES){const s=fs.readFileSync(path.join(RT,f));ok(f+' 배포 사본·목록 해시가 원본과 같다',s.toString('utf8')===C(f)&&man.get(f)===crypto.createHash('sha256').update(s).digest('hex'));}
 ok('pages.yml 이 이 검사를 돌린다',fs.readFileSync(path.join(R,'..','.github','workflows','pages.yml'),'utf8').includes('r96/qa/r1537/r1537-cpu-check.cjs'));
@@ -38,7 +41,7 @@ const sandbox=()=>{class Probe{render(){this.camera.layers.set(2);this.renderer.
 }
 {// 실제 셰이더 글의 버리기 조건을 자바스크립트로 옮겨 점마다 확인한다
  const m=retro.match(/const DITHER=`([\s\S]*?)`;/)[1];ok('R89 투시 셰이더가 뒤쪽 벽 경계를 뺀다',/r89Back\[i\]/.test(m)&&/uniform vec2 r89Back\[/.test(retro));
- const cond=m.match(/if\((r89d>f\.z\+\.04[^{]*)\)\{/);const f=cond&&new Function('r89WorldPos','f','b','r89d','return '+cond[1].replace(/r89Back\[i\]/g,'b'));
+ const cond=m.match(/if\((r89d>f\.z\+\.04[^{&]*&&[^{&]*&&[^{&]*)\)\{/);const f=cond&&new Function('r89WorldPos','f','b','r89d','return '+cond[1].replace(/r89Back\[i\]/g,'b'));
  const cut=(x,z,b)=>f({x,z},{z:(5.5+6.5)/2},b,(x+z)/2);const b={x:5.12,y:-1e4};
  ok('왼쪽 뒷벽은 지우지 않고, 앞벽은 계속 지운다',f&&!cut(5.12,9,b)&&!cut(4.9,8,b)&&cut(7,8,b)&&cut(5.6,8,b)&&cut(9,7.5,b)&&!cut(6,5,b));}
 {const m=cave.match(/function cutaway\([\s\S]*?discard;\}\}'\);\}/)?.[0]||'';ok('R204 바위 투시도 뒤쪽 경계를 뺀다',/uniform vec2 r204Back/.test(m)&&/r204CutP\.x>r204Back\.x/.test(m)&&/r204CutP\.z>r204Back\.y/.test(m)&&(cave.match(/r204Back:\{value:/g)||[]).length===(cave.match(/r204Hero:\{value:/g)||[]).length);}
@@ -65,6 +68,27 @@ const sandbox=()=>{class Probe{render(){this.camera.layers.set(2);this.renderer.
  o=hook(lay([[20,20],[21,21]],[...box(20,20),...box(21,21)],door));ok('회귀: 모서리로 이어진 바위는 그대로',!has(o,20,20)&&!has(o,21,21));
  o=hook(lay([[20,20]],[[[14,20],[26,20]]],door));ok('회귀: 긴 벽이 지나가는 칸은 벽이 남고 칸도 그대로',!has(o,20,20)&&o.walls.some(w=>Math.abs(w.endpoints[0][0]-w.endpoints[1][0])===12));
  const o2=hook(lay([[10,9]],[box(10,9)[0]],door));ok('칸이 겹쳐 들어가지 않는다',new Set(o2.floorCells.map(String)).size===o2.floorCells.length);
+}
+// ---- ⑤ ----
+{const api=sandbox().__STORYWORLD_WORLD_RETRO_R89__,B=api.floorBounds;ok('바닥 범위 함수가 있다',typeof B==='function');
+ if(typeof B==='function'){const cells=[];for(let y=0;y<12;y++)for(let x=0;x<12;x++)cells.push([x,y]);const L={floorCells:cells,walls:[]},j=JSON.stringify;
+  ok('영웅 줄의 바닥 범위 [x0,y0,x1,y1]',j(B(L,2.5,10.5))===j([0,0,12,12]),B(L,2.5,10.5));
+  const hole={floorCells:cells.filter(([x,y])=>!(x===5&&y===3)),walls:[]};ok('구멍 앞에서 끊긴다',j(B(hole,2.5,3.5))===j([0,0,5,12]),B(hole,2.5,3.5));
+  ok('경계: 바닥 밖·빈 지도면 제한 없음(앞 동작 유지)',[B(L,-3,2),B({},1,1),B(null,1,1)].every(q=>q[0]<=-1e4&&q[2]>=1e4));}
+ const m=retro.match(/const DITHER=`([\s\S]*?)`;/)[1],g=m.match(/vec2 r89g=r89WorldPos\.xz-vec2\(r89WorldPos\.y\*([\d.]+)\)/);ok('지운 자리 뒤로 보일 바닥 점을 카메라 기울기(√1.5)로 구한다',g&&Math.abs(+g[1]-Math.sqrt(1.5))<.002,g&&g[1]);
+ ok('뒤에 바닥이 없으면 영웅 몸 둘레만 지운다',/r89Floor\[i\]/.test(m)&&/uniform vec4 r89Floor\[/.test(retro)&&/r89Floor\.value\[i\]\.set/.test(retro));}
+// ---- ⑥ ----
+{const src=C('edges-r188.js'),w={},c=vm.createContext({window:w,localStorage:{getItem:()=>null,setItem(){}},performance:{now:()=>0},setInterval(){},console});vm.runInContext(src,c);const f=w.__STORYWORLD_EDGES_R188__.outerFade;
+ ok('가림판 바깥쪽 옅어짐 함수',typeof f==='function');if(typeof f==='function'){let step=0,mono=true,p=f(0);for(let k=1;k<=255;k++){const v=f(k/255);step=Math.max(step,Math.abs(v-p));if(v<p)mono=false;p=v;}
+  ok('끝(s=.01)에서 0, 바닥 곁(s≥.35)에서 1, 사이는 끊김 없이',f(0)===0&&f(.01)<.01&&f(.35)===1&&f(.5)===1&&mono&&step<.03,{step,mono});}
+ // ⑦ 벽으로 막힌 가장자리 안쪽 바닥에 잡음 문턱만으로 생기던 주인 없는 검은 얼룩(u202·ep1b04·ep1b07 등)
+ const F=w.__STORYWORLD_EDGES_R188__.settlePixels;ok('가림판 다듬기 함수',typeof F==='function');
+ if(typeof F==='function'){const one=(a,inside,soft,wide)=>{const p=v=>new Uint8ClampedArray([v,v,v,255]),O=p(a);const n=F(O,p(inside?255:0),p(soft),p(wide));return [O[0],O[1],O[2],O[3],n];};
+  ok('벽에서 약 3칸 안쪽 바닥의 얼룩은 사라진다',one(255,true,200,32)[0]<=8,one(255,true,200,32));
+  ok('회귀: 벽이 없는 가장자리의 곡선 깎임은 그대로',one(200,true,200,0).slice(0,4).join()==='200,200,200,255');
+  ok('바깥: 멀리는 0, 바닥 곁은 그대로',one(255,false,2,0)[0]===0&&one(255,false,120,0)[0]===255);
+  ok('남은 칠한 화소 수를 센다',one(255,true,200,0)[4]===1&&one(255,true,200,255)[4]===0);
+  ok('지역 가림판을 만들 때 다듬기를 거친다',/settle\(buildMask\(L\)\)/.test(src));}
 }
 const bad=checks.filter(c=>!c.pass);for(const c of checks)console.log((c.pass?'ok   ':'FAIL ')+c.name+(c.pass||c.detail===undefined?'':' '+JSON.stringify(c.detail)));
 console.log('R1537 CPU '+(checks.length-bad.length)+'/'+checks.length);process.exitCode=bad.length?1:0;
