@@ -43,7 +43,7 @@ function doorToward(goal){try{const W=window.__STORYWORLD_WORLD_R74__,ds=room?.e
 let oTimer=0,oHold=false,oKey='',oAt=-9,oTime=0;
 function objectiveDoor(dt){if(!guide||modal||loading||!(player?.hp>0)||storyScene||nearestEnemy(40)||room?.engaged)return false;if(phase())return false;
  /* R285: R78 경로·집결 단계의 보스방 문은 봉인(집결 적을 다 잡아야 열림) — 문 앞에서 E 를 되풀이하며 멈추지 않는다(dist04 20,20.9 에서 363번) */if(['route','rally'].includes(window.__STORYWORLD_WORLD_COMBAT_R78__?.state?.(room)?.phase))return false;
- const g=window.__STORYWORLD_GUIDE_R75__?.currentGoal?.();if(!g||!['objective','interaction'].includes(g.kind)||!g.point||!Number.isFinite(g.point.x+g.point.y))return false;
+ const g=window.__STORYWORLD_GUIDE_R75__?.currentGoal?.();/* R1570: 다 깬 지역에서 다음 포탈이 닫힌 문 너머일 때도(kair02 door-2 앞에서 멈춤) */if(!g||!(['objective','interaction'].includes(g.kind)||g.kind==='portal'&&completed(zone))||!g.point||!Number.isFinite(g.point.x+g.point.y))return false;
  oTimer-=dt;if(oTimer>0)return oHold;oTimer=.6;
  /* R702 렉: 목표·문 상태가 지난번과 같으면 3초(문으로 걷는 중이면 8초)에 한 번만 다시 묻는다 — 닫힌 문 너머 목표로 가는 실패 길찾기(지도 전체를 뒤짐)가 0.6초마다 프레임을 끊었다(헤드리스 한 번 400ms).
     문이 열리거나 목표가 바뀌면 열쇠가 달라져 바로 다시 묻는다. 그 사이엔 지난 판단(문으로 걷기)을 그대로 둔다. */
