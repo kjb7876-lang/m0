@@ -12,7 +12,7 @@
 //  끄기: localStorage['storyworld.r1552.hitSync']='{"on":false}'. 점검: window.__STORYWORLD_HIT_SYNC_R1552__.inspect()
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_HIT_SYNC_R1552__)return;
-const REV='R1552-hit-sync-2',KEY='storyworld.r1552.hitSync';
+const REV='R1552-hit-sync-3',KEY='storyworld.r1552.hitSync';
 const SWORD=.25,CAST=.16,CD_PART=.6,MIN_LEAD=.04,ANIM=.24;
 const LEAD=Object.freeze({hwando:SWORD,slayer:SWORD,neon:CAST,lauren:CAST,seoha:CAST,michaela:CAST,persona:CAST});
 let prefs={on:true};try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(typeof s?.on==='boolean')prefs.on=s.on;}catch(_){}
@@ -34,6 +34,7 @@ const heroKey=p=>p.personaHeroR1113?'persona':String(p.hero||'');
 function mine(){const p=G(()=>player,null);return !!p&&(!mainBody||p===mainBody)&&p.r720Ally!==true&&!(+p.samong>0)&&solo();}
 const shown=hero=>G(()=>{const i=window.__STORYWORLD_HWANDO3D_R1302__.inspect();return i.shown===true&&i.hero===hero;},false);
 const dancing=p=>G(()=>window.__STORYWORLD_DANCES_R74__.moving(p),false)===true;
+const RISE=.06;/* R1574: 제자리에서 앞질러 때릴 때 자세 값을 한 장면(최대 .05초)보다 조금 더 올린다 → R895 가 공격 시작을 '맞은 순간'으로 읽어 R1302 잔상이 빠지지 않는다. 걷기·회피·스킬·군무로 끊긴 때는 그대로 */
 const KILL_MARGIN=3;/* 안쪽 덧씌우기가 피해를 키울 수 있어 넉넉히 본다 */
 const busy=p=>!!p.guard||p.skillAnim>0||p.ultimateAnim>0||p.dashAnim>0;
 // 엔진 basicAttack 과 같은 규칙으로 고른 표적 방향(상태는 쓰지 않음)
@@ -51,7 +52,7 @@ function begin(self,args){const p=player,key=heroKey(p);
 function release(early){const c=pend;pend=null;if(!c)return;const p=player,combo=p.combo,moving=p.moving,anim=p.attackAnim;
  p.attackCD=0;p.moving=false;depth++;
  try{current.apply(c.self,[true]);}catch(e){fail(e);}finally{depth--;p.moving=moving;}
- if(p.combo!==combo||p.attackCD>0){const cd=p.attackCD;if(cd>0){cds[c.key]=cd;p.attackCD=restOf(cd,now()-c.at);}p.attackAnim=Math.max(+anim||0,early?0:.12);stats.released++;if(early)stats.early++;if(last)last.hitAt=now();}
+ if(p.combo!==combo||p.attackCD>0){const cd=p.attackCD;if(cd>0){cds[c.key]=cd;p.attackCD=restOf(cd,now()-c.at);}p.attackAnim=Math.max(+anim||0,early?(p.moving||busy(p)||dancing(p)?0:Math.min(ANIM,Math.max(.12,(+anim||0)+RISE))):.12);stats.released++;if(early)stats.early++;if(last)last.hitAt=now();}
  else stats.rejected++;}
 // 겨눈 적이 다음 틱에 사거리를 벗어날 참인가(물러나거나 밀리는 적)
 function leaving(c,p){const e=c.e;if(!e||!(e.hp>0))return false;const d=distance(e,p),v=d-(c.d??d);c.d=d;return v>1e-6&&d+v>=HEROES[p.hero].range;}
