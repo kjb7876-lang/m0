@@ -106,6 +106,18 @@ function attackPhase(e){
  if(!e||!(e.hp>0)||e.boss||e.midboss||e.persona||e.cosmic||e.trial||e.samongBoss||
     e.stationary||e.immobile||e.turret||e.rooted||e.r75Tower||e.r170Tower||e.r193Tower||e.r193Doll||e.r446Pillar||e.r251Circle||
     e.prop||e.object||e.disabled||e.visible===false||['hidden','inactive','disabled','despawned','dead','summoning'].includes(e.spawnState))return null;
+ /* R1547: R1210 원거리 공격(겨누기·쏘기)은 e.attack 을 안쪽 그리기 동안만 흉내 내서 여기(바깥)에서는 안 보인다 → 직접 읽는다 */
+ const q=e.r1210;
+ if(q&&(q.mode==='windup'||q.mode==='fire')&&!e.attack&&typeof time==='number'){
+  const p=q.mode==='windup'?Math.max(0,time-q.t0)/Math.max(.05,fin(q.windup)?q.windup:.5):1;
+  return {kind:'ranged',cell:q.mode==='fire'?2:p>=.5?1:0,angle:q.aim?.a};
+ }
+ /* R1547: 잠입 순찰자는 e.attack 없이 storyAttack* 창으로만 휘두른다(samong-zones-r115 SWING) → 들기·내밀기·거두기 칸을 시간대로.
+    R380 은 e.attack 없는 'melee' 를 늘 첫 공격 칸으로 그리므로 칸을 따라가는 'ranged' 로 넘긴다(조준 각 없음 → 좌우는 R444) */
+ if(e.samongPatrolR115&&!e.attack&&e.storyAttackState5&&typeof time==='number'&&time<e.storyAttackUntil5&&time>=e.storyAttackStart5-.35){
+  const t=time-e.storyAttackStart5;
+  return {kind:'ranged',cell:t<-.15?0:t<0?1:t<.25?2:3};
+ }
  const a=e.attack;
  if(a&&!a.storyWorldPose5&&fin(a.elapsed)){
   casts.delete(e);
