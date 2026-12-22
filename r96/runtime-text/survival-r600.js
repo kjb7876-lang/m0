@@ -241,6 +241,7 @@ const CSS='#r600Subs{position:fixed;left:50%;bottom:calc(136px + env(safe-area-i
  'body.r600On #quest,body.r600On #navCompassR100{display:none!important}#r600Hud{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:8980;pointer-events:none;font-size:12px;color:#e8e1d2;text-align:center;text-shadow:0 1px 2px #000;display:none;min-width:260px}'+
  /* R963: 곡 소개 쪽지(R313, 위 가운데 64px·7초)가 생존 안내 줄과 겹쳐 둘 다 안 읽히던 것 → 생존 중에는 안내 줄 아래로(좁은 화면은 안내 줄이 두 줄이라 더 아래) */'body.r600On #r331BgmNote{top:calc(112px + env(safe-area-inset-top,0px))!important}body.r600On:has(#r600Hud.low) #r331BgmNote{top:calc(142px + env(safe-area-inset-top,0px))!important}'+
  '@media (max-width:780px){body.r600On #r331BgmNote{top:calc(132px + env(safe-area-inset-top,0px))!important}body.r600On:has(#r600Hud.low) #r331BgmNote{top:calc(160px + env(safe-area-inset-top,0px))!important}}'+
+ /* R1529: 왼쪽 50% 기준이라 화면 절반 너비에서 줄이 바뀌어 '처치 0' 의 숫자만 아래로 떨어지던 것 */'@media (min-width:781px){#r600Hud{width:max-content;max-width:calc(100vw - 24px)}}'+
  '#r600Hud.low{top:calc(100px + env(safe-area-inset-top,0px))}body.r600Modal #r600Subs{opacity:0!important;transition:none!important}#r600Hud.on{display:block}#r600Hud .s{letter-spacing:.06em;color:#c9b88c}#r600Hud .c{margin:4px auto 0;width:220px;height:7px;border-radius:4px;background:rgba(0,0,0,.55);box-shadow:0 0 0 1px rgba(143,212,200,.35) inset;overflow:hidden}'+
  '#r600Hud .c i{display:block;height:100%;background:linear-gradient(90deg,#3fa59a,#a8f0e4);transition:width .25s linear}#r600Hud .x{margin:3px auto 0;width:220px;height:3px;background:rgba(0,0,0,.5);overflow:hidden}#r600Hud .x i{display:block;height:100%;background:#d8b86a}'+
  '.r600Cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}@media (max-width:640px){.r600Cards{grid-template-columns:1fr}}'+
@@ -509,7 +510,7 @@ function drawCore(){if(!here())return;const c=room.survivalR600.centre,q=project
  }catch(e){fail(e);}finally{ctx.restore();}}
 
 // ── HUD ──
-let hudEl=null;
+let hudEl=null,towerHudTimer=0;
 function hud(on){try{if(!hudEl||!hudEl.isConnected){subs(null);hudEl=document.createElement('div');hudEl.id='r600Hud';hudEl.innerHTML='<div class="s"></div><div class="c"><i></i></div><div class="x"><i></i></div>';document.body.appendChild(hudEl);}
  try{document.body.classList.toggle('r600On',!!(on&&here()));const bb=document.getElementById('bossbar');const br=bb&&!bb.classList.contains('hidden')?bb.getBoundingClientRect():null,showB=!!(br&&br.height>0&&getComputedStyle(bb).display!=='none'&&getComputedStyle(bb).visibility!=='hidden');/* bossbar 는 position:fixed 라 offsetParent 가 늘 null — 크기로 본다 */hudEl.classList.toggle('low',showB);hudEl.style.top=showB?Math.round(br.bottom+6)+'px':'';}catch(_){}
  if(on&&S?.active&&S.moving&&!S.over){hudEl.querySelector('.s').textContent='무한 생존 · 다음 지역으로 이동 · '+S.moving;hudEl.classList.add('on');return;}
@@ -517,6 +518,8 @@ function hud(on){try{if(!hudEl||!hudEl.isConnected){subs(null);hudEl=document.cr
  const ph=S.phase==='pre'?(spawning(S,hudAt)?'몰려오는 적':'남은 적 정리'):S.phase==='boss'?(S.bossUp?'보스전':'보스 서사'):S.phase==='handoff'?'마지막 대면':'정화 완료';
  const wtx=wingsShow()&&S.phase!=='handoff'?String(G(()=>WG().hudText(),'')||''):'';/* R1430 본진 방어전 안내 줄 */
  hudEl.querySelector('.s').textContent=(wtx?'무한 생존 '+(S.loop?(S.loop+1)+'회차 · ':'· ')+wtx+' · 처치 '+S.kills:'무한 생존 '+(S.loop?(S.loop+1)+'회차 · ':'· ')+(S.i+1)+'/'+S.ids.length+' '+(def?.title||'')+' · '+ph+' · 처치 '+S.kills)+(choiceQ?' · 강화 '+choiceQ+' 대기('+Math.max(0,Math.ceil(((S.choiceIdx||0)+1)*CHOICE_EVERY-(S.playT||0)))+'초)':'');
+ const tw=G(()=>window.__STORYWORLD_TOWER_R1431__.state(),null);/* R1529: 탑 안에서도 본진 물결·둥지 줄이 남아 있던 것 → 층·보스. 입장 중에는 층이 0 이고 고르기 창이 게임을 멈추므로 층이 정해질 때까지 다시 본다 */
+ if(tw?.active){hudEl.querySelector('.s').textContent='무한의 탑'+(tw.floor>0?' · '+tw.floor+'층'+(tw.boss?' · '+tw.boss:'')+' · 처치 '+S.kills:'');if(!(tw.floor>0&&tw.boss)&&!towerHudTimer)towerHudTimer=setTimeout(()=>{towerHudTimer=0;hud(true);},300);}
  hudEl.querySelector('.c i').style.width=(100*clamp(S.core.hp/st.max,0,1)).toFixed(1)+'%';
  hudEl.querySelector('.x i').style.width=(100*clamp(S.xp/xpNeed(S.lv),0,1)).toFixed(1)+'%';hudEl.classList.add('on');}catch(e){fail(e);}}
 

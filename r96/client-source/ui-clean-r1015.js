@@ -56,7 +56,7 @@ body.r1015On .r1015TitlePanel .hospitalStartButtons50>button.r1015Mode{order:20;
 body.r1015On .r1015TitlePanel .hospitalStartButtons50>button.r1015Mode::after{content:attr(data-r1015-sub);font-size:11.5px;font-weight:400;color:var(--r1015-mute)}
 body.r1015On .r1015TitlePanel .hospitalStartButtons50>button.r1015Link{order:30;flex:1 1 auto;min-height:38px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.r1015On .r1015TitlePanel .r1015TitleRule{order:25;flex:1 1 100%;height:1px;margin:2px 0;background:var(--r1015-line)}
-body.r1015On .r1015TitlePanel details.r1015TitleMore{margin-top:12px;border-top:1px solid var(--r1015-line);padding-top:8px}
+body.r1015On .r1015TitlePanel details.r1015TitleMore{margin-top:12px;border-top:1px solid var(--r1015-line);padding:7px 16px}
 body.r1015On .r1015TitlePanel details.r1015TitleMore>summary{font-size:12px;color:var(--r1015-mute);padding:4px 0}
 body.r1015On .r1015TitlePanel details.r1015TitleMore>summary::before{content:'＋ '}
 body.r1015On .r1015TitlePanel details.r1015TitleMore[open]>summary::before{content:'－ '}

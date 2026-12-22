@@ -49,7 +49,7 @@ float r89Bayer(vec2 p){vec2 q=mod(p,4.);int i=int(q.x)+int(q.y)*4;float m[16]=fl
  // classic isometric wall see-through) instead of a rebuilt rectangular hole.
  const DITHER=`if(r89Dither>.5&&r89WorldPos.y>.06){vec2 r89fc=gl_FragCoord.xy;float r89d=(r89WorldPos.x+r89WorldPos.z)*.5;
  for(int i=0;i<${MAX_FOCUS};i++){if(i>=r89FocusCount)break;vec4 f=r89Focus[i];if(r89d>f.z+.04){vec2 q=(r89fc-f.xy)/r89FocusR[i];float rr=dot(q,q);
- if(rr<1.){float keep=i==0?mix(.08,1.,smoothstep(.35,1.,rr)):mix(.38,1.,smoothstep(.45,1.,rr));if(r89Bayer(floor(r89fc))>=keep)discard;}}}}
+ if(rr<1.){float keep=i==0?smoothstep(.62,1.,rr):mix(.38,1.,smoothstep(.45,1.,rr));if(fract(52.9829189*fract(dot(floor(r89fc),vec2(0.06711056,0.00583715))))>=keep)discard;}}}}
 `;
  function gradeCode(role){return `{vec3 c=gl_FragColor.rgb;float l=dot(c,vec3(.2126,.7152,.0722));
  if(l>r89Knee){float nl=r89Knee+(l-r89Knee)*r89Compress;c*=nl/max(l,1e-4);l=nl;}

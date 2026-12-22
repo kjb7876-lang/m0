@@ -310,6 +310,7 @@ const CSS=`body.r87-on #r1477Return,body.r87-on #r1477Return *{visibility:hidden
 #r1487Hud .r87-touch .btns{position:absolute;right:18px;bottom:110px;display:grid;grid-template-columns:64px 64px;gap:10px}
 #r1487Hud .r87-touch .btns button{width:64px;height:64px;border-radius:50%;background:rgba(30,26,22,.8);color:#efe6cf;border:1px solid rgba(201,179,122,.6);font-size:12px}
 #r1487Card{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:80;width:min(440px,90%);padding:20px 22px;background:rgba(8,10,16,.94);border:1px solid rgba(201,179,122,.65);color:#e8e1d0;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+body:has(#r1487Card) #toast{visibility:hidden}/* R1529: 고르기 창 글 위에 알림 글이 겹쳐 둘 다 안 읽히던 것 */
 #r1487Card h3{margin:0 0 6px;font-size:17px;letter-spacing:.08em;font-weight:600}#r1487Card p{margin:4px 0;font-size:12px;opacity:.85}
 #r1487Card button[disabled]{opacity:.45;cursor:not-allowed}#r1487Card label{display:block;margin-top:10px;font-size:12px;opacity:.85}#r1487Card .why{color:#d9a46b}
 #r1487Btn,#r1487Trial{position:absolute;right:12px;top:74px;width:auto;z-index:65;font-size:12px;padding:6px 10px;margin:0;display:none}`;

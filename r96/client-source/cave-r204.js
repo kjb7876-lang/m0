@@ -23,6 +23,8 @@ const fail=e=>{stats.errors++;lastError=String(e?.stack||e).slice(0,300);};
 const ZONES={
  // 마수궁 피난 거점(첫 맵): 무너진 석조 회랑 — 정원 돌길·이끼·흙 바닥, 벽면은 기존 벽돌(r118 공방 벽), 윗면은 이끼 낀 잔해(r99 폐허 오른쪽 반).
  //  통로 넓히기 없음(회랑 레이아웃 그대로), 불룩도 작게(건축물), 둔덕 위 낮은 돌 경계.
+ // R1525: castle.webp 오른쪽·vault.webp 왼쪽 반은 빈 그림(새까만 단색)이라, 이것을 쓰던 일곱 지역의 바위 옆면·바닥 일부가 질감 없는 검은 판이었다
+ //  → 다듬은 돌벽(workshop 오른쪽, 바닥보다 어둡게 faceK)·석판(blackkeep 왼쪽)으로. 검사 qa/r1525/r1525-tiles-check.py.
  hub:{decalMix:{near:[[5,3],[6,3],[2,1],[11,2]],open:[[0,2],[5,3],[6,3],[7,2],[11,1]]},tufts:['assets/r138/props/weed.webp',.11,1/70],seed:0x5d00a1,tint:[.96,.9,.8],floorBGain:1.05,hiTop:1.75,loTop:.55,bulge:.7,widen:false,web:false,pillars:false,boulders:1/120,floorK:1.15,topK:2.0,
   tex:{floorA:['assets/r118/tiles/garden.webp',0],floorB:['assets/r118/tiles/castle.webp',0],rock:['assets/r99/outdoor/ground-ruin.webp',1],face:['assets/r118/tiles/workshop.webp',1]},
   patches:[['garden_root_paving_break_01','floor',.32,1/420,.8],['garden_soil_paving_transition_01','floor',.34,1/380,.8]],uprights:[['garden_low_border_01',.3]],uprightRate:1/160,uprightEdge:[-1.0,-.35]},
@@ -44,16 +46,16 @@ const ZONES={
   tex:{floorA:['assets/r118/tiles/swampmud.webp',0],floorB:['assets/r99/outdoor/ground-moss.webp',0],rock:['assets/r99/outdoor/surround-moss.webp',-1],face:['assets/r118/tiles/swampmud.webp',1]},/* R405: 드라이브 SW-TILE B07 늪 진흙 바닥·흙 절개면(전엔 풀밭 meadow) */
   patches:[['soil_rock_transition_01','base',.3,1/120,.5],['garden_soil_paving_transition_01','floor',.34,1/300,.8]]},
  // 무너진 성: 성 돌바닥·정원 돌길, 벽면은 성 벽돌, 윗면은 무너진 잔해 — 건축물이라 불룩 작게(hub 처럼)
- dist03:{decalMix:{near:[[5,3],[6,3],[0,2],[8,1]],open:[[0,3],[5,3],[6,2],[7,2],[8,1],[1,.4]]},decalDensity:12,seed:0x5d0303,tint:[.92,.86,.8],floorBGain:1.04,hiTop:1.75,loTop:.55,bulge:.7,widen:false,web:false,pillars:false,boulders:1/110,floorK:1.1,topK:2.0,
-  tex:{floorA:['assets/r118/tiles/castle.webp',0],floorB:['assets/r118/tiles/garden.webp',0],rock:['assets/r99/outdoor/ground-ruin.webp',1],face:['assets/r118/tiles/castle.webp',1]},
+ dist03:{decalMix:{near:[[5,3],[6,3],[0,2],[8,1]],open:[[0,3],[5,3],[6,2],[7,2],[8,1],[1,.4]]},decalDensity:12,seed:0x5d0303,tint:[.92,.86,.8],floorBGain:1.04,hiTop:1.75,loTop:.55,bulge:.7,widen:false,web:false,pillars:false,boulders:1/110,floorK:1.1,faceK:.72,topK:2.0,
+  tex:{floorA:['assets/r118/tiles/castle.webp',0],floorB:['assets/r118/tiles/garden.webp',0],rock:['assets/r99/outdoor/ground-ruin.webp',1],face:['assets/r118/tiles/workshop.webp',1]},
   patches:[['garden_root_paving_break_01','floor',.3,1/420,.8]],uprights:[['garden_low_border_01',.3]],uprightRate:1/170,uprightEdge:[-1.0,-.35]},
  // 시체들이 되살아난 밤: 검은 흙·이끼 무덤가, 암반 둔덕, 마른 나무
  dist04:{decalMix:{near:[[2,3],[1,2],[5,2],[11,1]],open:[[1,2],[0,2],[5,2],[6,2],[11,2],[7,1]]},decalDensity:11,tufts:['assets/r138/props/weed.webp',.11,1/40],seed:0x5d0404,tint:[.8,.8,.88],topK:2.0,floorK:1.0,hiTop:1.3,loTop:.42,bulge:1.1,widen:false,web:false,pillars:false,trees:'dead',boulders:1/90,
   tex:{floorA:['assets/r118/tiles/sandblack.webp',0],floorB:['assets/r99/outdoor/ground-moss.webp',0],rock:['assets/r99/outdoor/surround-cliff.webp',-1],face:['assets/r99/outdoor/ground-cliff.webp',1]},
   patches:[['soil_rock_transition_02','base',.3,1/110,.5],['cliff_contact_shadow_01','base',.4,1/130,1]]},
  // 일곱 기둥: 금고·성 돌바닥 신전 터, 잔해 윗면 — 건축물
- dist05:{decalMix:{near:[[5,3],[6,3],[0,2]],open:[[0,4],[5,3],[6,2],[7,2],[8,.6]]},decalDensity:12,seed:0x5d0505,tint:[.9,.86,.84],floorBGain:1.03,hiTop:1.7,loTop:.55,bulge:.7,widen:false,web:false,pillars:false,boulders:1/130,floorK:1.1,topK:2.0,
-  tex:{floorA:['assets/r118/tiles/vault.webp',0],floorB:['assets/r118/tiles/castle.webp',0],rock:['assets/r99/outdoor/ground-ruin.webp',1],face:['assets/r118/tiles/castle.webp',1]}},
+ dist05:{decalMix:{near:[[5,3],[6,3],[0,2]],open:[[0,4],[5,3],[6,2],[7,2],[8,.6]]},decalDensity:12,seed:0x5d0505,tint:[.9,.86,.84],floorBGain:1.03,hiTop:1.7,loTop:.55,bulge:.7,widen:false,web:false,pillars:false,boulders:1/130,floorK:1.1,faceK:.72,topK:2.0,
+  tex:{floorA:['assets/r118/tiles/blackkeep.webp',0],floorB:['assets/r118/tiles/castle.webp',0],rock:['assets/r99/outdoor/ground-ruin.webp',1],face:['assets/r118/tiles/workshop.webp',1]}},
  // 추락: 낭떠러지 암반·검은 모래
  dist06:{decalMix:{near:[[5,4],[6,3],[7,2]],open:[[5,4],[6,3],[7,3],[0,3]]},decalDensity:10,seed:0x5d0606,tint:[.92,.82,.72],hiTop:1.6,loTop:.45,bulge:1.15,widen:false,web:false,pillars:false,boulders:1/70,floorK:1.0,topK:2.2,
   tex:{floorA:['assets/r118/tiles/cave.webp',0],floorB:['assets/r118/tiles/sandblack.webp',0],rock:['assets/r99/outdoor/ground-cliff.webp',0],face:['assets/r99/outdoor/surround-cliff.webp',1]},
@@ -87,9 +89,9 @@ const ZONES={
   tex:{floorA:['assets/r118/tiles/snow.webp',0],floorB:['assets/r118/tiles/sandblack.webp',0],rock:['assets/r118/tiles/snow.webp',0],face:['assets/r99/outdoor/ground-cliff.webp',1]}},
  // R213 — 돌 유적 계열 야외 지역(탐침 계열 stone, 판타지 유적 서사). 건축물이라 불룩 작게(무너진 성·일곱 기둥처럼), 넓히기 없음.
  // 솔로몬의 봉인식(2부): 봉인 의식 터 — 금고 돌바닥·성 돌, 균열·쇠사슬
- ep1b01:{seed:0x5d1010,tint:[.9,.86,.86],floorBGain:1.03,hiTop:1.7,loTop:.55,bulge:.75,widen:false,web:false,pillars:false,boulders:1/120,floorK:1.08,topK:2.0,
+ ep1b01:{seed:0x5d1010,tint:[.9,.86,.86],floorBGain:1.03,hiTop:1.7,loTop:.55,bulge:.75,widen:false,web:false,pillars:false,boulders:1/120,floorK:1.08,faceK:.72,topK:2.0,
   decalMix:{near:[[5,3],[6,3],[0,2],[8,1]],open:[[0,4],[5,2],[6,2],[7,2],[8,.8]]},decalDensity:12,
-  tex:{floorA:['assets/r118/tiles/vault.webp',0],floorB:['assets/r118/tiles/castle.webp',0],rock:['assets/r99/outdoor/ground-ruin.webp',1],face:['assets/r118/tiles/castle.webp',1]}},
+  tex:{floorA:['assets/r118/tiles/blackkeep.webp',0],floorB:['assets/r118/tiles/castle.webp',0],rock:['assets/r99/outdoor/ground-ruin.webp',1],face:['assets/r118/tiles/workshop.webp',1]}},
  // 하늘에 서려는 자(2부): 높이 쌓은 돌 언덕 — 높은 윗면, 벽돌 벽면
  ep1b08:{seed:0x5d1080,tint:[.88,.86,.9],floorBGain:1.02,hiTop:1.95,loTop:.6,bulge:.8,widen:false,web:false,pillars:false,boulders:1/100,floorK:1.06,topK:2.1,
   decalMix:{near:[[5,3],[6,3],[7,2],[0,1]],open:[[0,3],[5,3],[6,2],[7,2]]},decalDensity:12,
@@ -99,9 +101,9 @@ const ZONES={
   decalMix:{near:[[5,3],[6,3],[2,1],[0,1]],open:[[0,3],[5,3],[6,2],[7,2],[11,.6]]},decalDensity:12,tufts:['assets/r138/props/weed.webp',.1,1/80],
   tex:{floorA:['assets/r99/outdoor/ground-paving.webp',0],floorB:['assets/r118/tiles/garden.webp',0],rock:['assets/r99/outdoor/surround-cliff.webp',-1],face:['assets/r99/outdoor/ground-cliff.webp',1]}},
  // 예순여섯 수문장(5부): 문을 지키는 돌 회랑 — 성 돌바닥·잔해 윗면
- kair04:{seed:0x5d5040,tint:[.88,.84,.82],floorBGain:1.03,hiTop:1.75,loTop:.55,bulge:.7,widen:false,web:false,pillars:false,boulders:1/110,floorK:1.1,topK:2.0,
+ kair04:{seed:0x5d5040,tint:[.88,.84,.82],floorBGain:1.03,hiTop:1.75,loTop:.55,bulge:.7,widen:false,web:false,pillars:false,boulders:1/110,floorK:1.1,faceK:.72,topK:2.0,
   decalMix:{near:[[5,3],[6,3],[0,2],[1,.5]],open:[[0,3],[5,3],[6,2],[7,2],[8,.6],[1,.3]]},decalDensity:12,
-  tex:{floorA:['assets/r118/tiles/castle.webp',0],floorB:['assets/r118/tiles/vault.webp',0],rock:['assets/r99/outdoor/ground-ruin.webp',1],face:['assets/r118/tiles/castle.webp',1]},
+  tex:{floorA:['assets/r118/tiles/castle.webp',0],floorB:['assets/r118/tiles/blackkeep.webp',0],rock:['assets/r99/outdoor/ground-ruin.webp',1],face:['assets/r118/tiles/workshop.webp',1]},
   uprights:[['garden_low_border_01',.3]],uprightRate:1/170,uprightEdge:[-1.0,-.35]},
  // R214 — 큰 레이아웃(바닥 8022칸) 돌 계열 지역. 건축물이라 불룩 작게, 넓히기 없음.
  // 타락천사 기사(4부, coast): 바닷가 성채 — 포장 돌·모래, 바위 둔덕
@@ -109,13 +111,13 @@ const ZONES={
   decalMix:{near:[[5,3],[6,3],[0,2],[8,.6]],open:[[0,3],[5,3],[6,2],[7,2],[8,.5]]},decalDensity:13,
   tex:{floorA:['assets/r118/tiles/blackkeep.webp',0],floorB:['assets/r118/tiles/sandgold.webp',0],rock:['assets/r99/outdoor/surround-cliff.webp',-1],face:['assets/r118/tiles/blackkeep.webp',1]}},/* R407: 드라이브 SW-TILE B19 해안 성채 슬레이트(전엔 포장 돌길·성 벽돌) */
  // 성 안에 소환된 의목사(hando, stone): 성 안뜰 — 성 돌바닥, 잔해 윗면
- hando01:{seed:0x5d6010,tint:[.9,.86,.84],floorBGain:1.03,hiTop:1.75,loTop:.55,bulge:.7,widen:false,web:false,pillars:false,boulders:1/130,floorK:1.1,topK:2.0,
+ hando01:{seed:0x5d6010,tint:[.9,.86,.84],floorBGain:1.03,hiTop:1.75,loTop:.55,bulge:.7,widen:false,web:false,pillars:false,boulders:1/130,floorK:1.1,faceK:.72,topK:2.0,
   decalMix:{near:[[5,3],[6,3],[0,2],[8,1]],open:[[0,3],[5,3],[6,2],[7,2],[8,.6]]},decalDensity:13,
-  tex:{floorA:['assets/r118/tiles/castle.webp',0],floorB:['assets/r118/tiles/garden.webp',0],rock:['assets/r99/outdoor/ground-ruin.webp',1],face:['assets/r118/tiles/castle.webp',1]}},
+  tex:{floorA:['assets/r118/tiles/castle.webp',0],floorB:['assets/r118/tiles/garden.webp',0],rock:['assets/r99/outdoor/ground-ruin.webp',1],face:['assets/r118/tiles/workshop.webp',1]}},
  // 두 주인의 각성(hando, stone): 같은 성 — 금고 돌·성 돌
- hando02:{seed:0x5d6020,tint:[.88,.84,.86],floorBGain:1.03,hiTop:1.75,loTop:.55,bulge:.7,widen:false,web:false,pillars:false,boulders:1/130,floorK:1.1,topK:2.0,
+ hando02:{seed:0x5d6020,tint:[.88,.84,.86],floorBGain:1.03,hiTop:1.75,loTop:.55,bulge:.7,widen:false,web:false,pillars:false,boulders:1/130,floorK:1.1,faceK:.72,topK:2.0,
   decalMix:{near:[[5,3],[6,3],[0,2],[8,1]],open:[[0,4],[5,3],[6,2],[7,2],[8,.6]]},decalDensity:13,
-  tex:{floorA:['assets/r118/tiles/vault.webp',0],floorB:['assets/r118/tiles/castle.webp',0],rock:['assets/r99/outdoor/ground-ruin.webp',1],face:['assets/r118/tiles/castle.webp',1]}}};/* 윗면은 눈, 벽면은 바위, 바닥 일부는 검은 흙(밟힌 눈) */
+  tex:{floorA:['assets/r118/tiles/blackkeep.webp',0],floorB:['assets/r118/tiles/castle.webp',0],rock:['assets/r99/outdoor/ground-ruin.webp',1],face:['assets/r118/tiles/workshop.webp',1]}}};/* 윗면은 눈, 벽면은 바위, 바닥 일부는 검은 흙(밟힌 눈) */
 const R=4,M=8;
 // R217 통로 확장(사용자 2026-11-02 "전체적인 맵통로 확장") — 쉼터(hub)를 뺀 유기 지형 지역 모두 좁은 통로(바닥 깊이 2칸 이하) 둘레를 2.3칸까지 넓힌다(바닥 깊이 2칸 이하 = 폭 4칸 이하 통로만, 원래 R204 는 1.5칸·거미동굴 등 5곳).
 //  긴 벽(4칸 이상)·문 둘레·맵 가장자리는 그대로, 원래 바닥에서 닿는 칸만 더한다(widen 참고). storyworld.r204.cave {widen:false} 로 끈다.
@@ -489,7 +491,7 @@ vec4 r204tex(sampler2D t,vec2 w,float sc,float rot,vec2 off){float c=cos(rot),s=
 function cutaway(shader,uniforms){// 영웅 앞의 조각만 성글게 지운다(화면 거리 + 카메라 쪽 깊이)
  shader.uniforms.r204Hero=uniforms.r204Hero;shader.uniforms.r204Aspect=uniforms.r204Aspect;
  shader.vertexShader='varying vec4 r204Clip;\n'+shader.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nr204Clip=gl_Position;');
- shader.fragmentShader='varying vec4 r204Clip;\nuniform vec4 r204Hero;\nuniform float r204Aspect;\n'+shader.fragmentShader.replace('void main() {','void main() {\n{vec2 nd=r204Clip.xy/r204Clip.w-r204Hero.xy;nd.x*=r204Aspect;float dz=r204Clip.z/r204Clip.w;float dd=length(nd);\n if(r204Hero.w>0.5&&dz<r204Hero.z-0.002&&dd<0.2){float k=smoothstep(0.2,0.11,dd);float pat=mod(floor(gl_FragCoord.x)+floor(gl_FragCoord.y),2.0);float pat2=mod(floor(gl_FragCoord.x*0.5)+floor(gl_FragCoord.y*0.5),2.0);if(k>0.66||(k>0.33&&pat>0.5)||(pat>0.5&&pat2>0.5))discard;}}');}
+ shader.fragmentShader='varying vec4 r204Clip;\nuniform vec4 r204Hero;\nuniform float r204Aspect;\n'+shader.fragmentShader.replace('void main() {','void main() {\n{vec2 nd=r204Clip.xy/r204Clip.w-r204Hero.xy;nd.x*=r204Aspect;float dz=r204Clip.z/r204Clip.w;float dd=length(nd);\n if(r204Hero.w>0.5&&dz<r204Hero.z-0.002&&dd<0.2){float keep=smoothstep(0.13,0.2,dd);if(fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(0.06711056,0.00583715))))>=keep)discard;}}');}
 
 // R443 영웅 아래(카메라 쪽) 언덕 높낮이 — 사용자 2026-11-09 "언덕이 영웅 위에 있으면 높낮이 구분되는데 언덕이 영웅 아래에 있으면 구분이 안됨".
 //  카메라는 남동(+x+y)에서 내려다본다. 뒤쪽 대지는 절벽면이 카메라를 보지만, 카메라 쪽 대지는 절벽면이 대지 뒤로 숨어 윗면만 보이고 윗면 밝기가 바닥과 비슷했다.
@@ -505,6 +507,7 @@ const EDGE_GROUND=()=>prefs.edge===false?'':`float r443f=(texture2D(r204Field,fu
 const EDGE_TOP=()=>prefs.edge===false?'':`float r443b=(texture2D(r204Field,fu-vec2(0.6,0.6)/r204Span).r-0.5)*6.0,r443a=(texture2D(r204Field,fu+vec2(0.6,0.6)/r204Span).r-0.5)*6.0;
    float r443k=smoothstep(0.2,0.75,r443b-r443a),r443l=smoothstep(-0.24,-0.05,fv);
    col*=mix(vec3(1.0),vec3(0.7,0.72,0.76),r443k*(1.0-r443l));
+   col*=mix(vec3(0.62,0.65,0.72),vec3(1.0),max(smoothstep(-0.42,-0.1,fv),r443k));// R1525: 뒤쪽·옆 대지 윗면도 안쪽은 한 단 어둡고 차게 — 바닥과 밝기가 같아 바위 덩어리가 '잘린 판'으로 읽히던 것
    col+=r443k*smoothstep(-0.3,-0.06,fv)*(vec3(0.1,0.095,0.085)*r204Tint+col*0.45);`;
 function groundMaterial(T,r,F,tx,cfg,U,roof){const m=new T.MeshBasicMaterial({color:0xffffff,toneMapped:false});
  m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,{r204Field:{value:tx.field},r204A:{value:tx.floorA},r204B:{value:tx.floorB},r204C:{value:tx.rock},r204Min:{value:new T.Vector2(-M,-M)},r204Span:{value:new T.Vector2(F.W+2*M,F.H+2*M)},r204Tint:{value:new T.Vector3(...cfg.tint)},r204FloorK:{value:cfg.floorK??.92},r204BGain:{value:cfg.floorBGain??2.2}});
@@ -535,10 +538,10 @@ function topMaterial(T,r,F,tx,cfg,U){const m=new T.MeshBasicMaterial({color:0xff
    col*=1.0-0.28*smoothstep(-0.55,-0.3,fv)*(1.0-smoothstep(-0.3,-0.12,fv));// 가장자리 바로 안쪽 어두운 균열 띠 → 밝은 입술과 대비
    ${EDGE_TOP()}
    diffuseColor.rgb*=col;`);};
- m.customProgramCacheKey=()=>'r204-top-v1'+(prefs.edge!==false?'-r443':'');return m;}
+ m.customProgramCacheKey=()=>'r204-top-v1'+(prefs.edge!==false?'-r443':'')+'-r1525';return m;}
 
 function faceMaterial(T,r,tx,cfg,lip=false){const m=new T.MeshBasicMaterial({color:0xffffff,toneMapped:false,vertexColors:true});
- m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,{r204F:{value:tx.face},r204Tint:{value:new T.Vector3(...cfg.tint)}});
+ m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,{r204F:{value:tx.face},r204Tint:{value:new T.Vector3(...cfg.tint.map(v=>v*(cfg.faceK??1)))}});
   sh.vertexShader='varying vec3 r204P;varying float r204Rel;\n'+(lip?'attribute float r204top;\n':'')+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nr204P=(modelMatrix*vec4(transformed,1.0)).xyz;r204Rel='+(lip?'clamp(r204P.y/max(0.2,r204top),0.0,1.0)':'0.5')+';');
   sh.fragmentShader='varying vec3 r204P;varying float r204Rel;\nuniform sampler2D r204F;uniform vec3 r204Tint;\n'+NOISE_GLSL+sh.fragmentShader.replace('#include <map_fragment>',`
    vec2 q=vec2((r204P.x-r204P.z)*0.19,r204P.y*0.26+(r204P.x+r204P.z)*0.03);vec3 t1=texture2D(r204F,q).rgb,t2=texture2D(r204F,q*0.61+vec2(0.31,0.17)).rgb;vec3 tc=mix(t1,t2,0.4);
