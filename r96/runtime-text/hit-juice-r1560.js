@@ -11,7 +11,7 @@
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_HIT_JUICE_R1560__)return;
 const REV='R1560-hit-juice-1',KEY='storyworld.r1560.juice',SHEET='assets/r1561/impact-shards.webp',CELL=64,COLS=12,POOL=64;
-const RULE=Object.freeze({max:8,light:.22,lightCap:.35,heavy:.5,decay:2.2,lowDecay:1.5,lowGap:.3,punch:4.5,punchTime:.16,few:5,many:10});
+const RULE=Object.freeze({max:8,light:.22,lightCap:.35,heavy:.5,decay:2.2,lowDecay:1.5,lowGap:.3,punch:4.5,punchTime:.16,few:7,many:12});
 const DEF=Object.freeze({on:true,camera:true,shards:true});
 let prefs={...DEF};try{const s=JSON.parse(localStorage.getItem(KEY)||'null');for(const k in DEF)if(typeof s?.[k]==='boolean')prefs[k]=s[k];}catch(_){}
 const stats={hits:0,heavies:0,lows:0,spawned:0,drawn:0,errors:0};let lastError=null,installed=false;
@@ -40,6 +40,7 @@ function apply(){const o=offset();if(!o&&!mine.size)return;
   if(!o){el.style.translate=base;el.style.scale='';mine.delete(id);continue;}
   const q=base.split(/\s+/).map(parseFloat);el.style.translate=((q[0]||0)+o[0]).toFixed(2)+'px '+((q[1]||0)+o[1]).toFixed(2)+'px';el.style.scale=(1+2*o[2]/Math.max(320,G(()=>H,540))).toFixed(4);mine.set(id,{set:el.style.translate,base});}}
 // ── 파편 ──
+const SHARP=[0,2,6,8,9,10];// 빛 조각은 뾰족한 칸만(굽은 칸은 연기처럼 보였다)
 const ROW={hwando:1,ego:1,slayer:2,michaela:2,neon:3,seoha:4,lauren:5,hunter:6,persona:6,gunner:7};
 const pool=Array.from({length:POOL},()=>({on:false,x:0,y:0,ox:0,oy:0,vx:0,vy:0,age:0,life:0,size:0,cell:0,row:0,spin:0}));
 const fx={type:'r1561Shards',x:0,y:0,age:0,life:1,alpha:1},OWNER=Object.freeze({id:'r1561:impact-shards',kind:'effect',sourcePath:SHEET,groundAligned:false});
@@ -48,19 +49,19 @@ const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};// 게임 �
 const lean=()=>reduced()||G(()=>!!lowFx,false)||G(()=>!!settings.lowFx,false);
 function burst(e,h,v){if(!on('shards'))return;const t=now(),l=lastBurst.get(e);if(!h.heavy&&fin(l)&&t>=l&&t-l<.1)return;lastBurst.set(e,t);
  if(!asked){asked=true;if(typeof addImage==='function')addImage(SHEET,'fx');}
- const unit=TILE*Math.max(.05,zoom),q=project(e.x,e.y),c=G(()=>window.__STORYWORLD_HIT_CENTER_R259__.centreOf(e),null),lift=c&&fin(c.cy)?clamp((q.y-c.cy)/unit,.3,2.4):.9,wide=c&&fin(c.w)?clamp(c.w/unit*.28,.15,.7):.3;
+ const k=G(()=>window.__STORYWORLD_HIT_IMPACT_R1553__.inspect().zoom,1)||1,unit=TILE*Math.max(.05,zoom)*k,q=project(e.x,e.y),foot=H*.52+(q.y-H*.52)*k/* 영화 모드 당겨 보기 중에도 그려진 몸 기준 */,c=G(()=>window.__STORYWORLD_HIT_CENTER_R259__.centreOf(e),null),lift=c&&fin(c.cy)?clamp((foot-c.cy)/unit,.3,2.4):.9,wide=c&&fin(c.w)?clamp(c.w/unit*.5,.25,1.1):.45;
  const row=ROW[player.hero]||1,base=Math.atan2(v[1],v[0]);let n=h.heavy?RULE.many:RULE.few;if(lean())n=Math.ceil(n/2);
- for(let i=0;i<n;i++){const p=pool[next];next=(next+1)%POOL;if(!p.on)live++;const a=base+(rnd()-.5)*1.2,s=(h.heavy?5.2:3.8)*(.55+.75*rnd());
-  p.on=true;p.x=e.x;p.y=e.y;p.ox=-v[0]*wide+(rnd()-.5)*.16;p.oy=-lift-v[1]*wide*.5+(rnd()-.5)*.24;p.vx=Math.cos(a)*s;p.vy=Math.sin(a)*s-1.1*rnd();
-  p.age=0;p.life=.24+.16*rnd();p.row=i%3===0?0:row;p.cell=Math.floor(rnd()*COLS);p.size=(h.heavy?.82:.62)*(.6+.6*rnd());stats.spawned++;}
+ for(let i=0;i<n;i++){const p=pool[next];next=(next+1)%POOL;if(!p.on)live++;const near=i%3===1,/* 셋 중 하나는 칼이 닿은 쪽에서 비껴 튀고, 나머지는 몸을 지나 뒤로 빠져나간다(몸 위에서는 R1369 가 옅게 한다) */a=base+(near?(rnd()<.5?-1:1)*(1+.7*rnd()):(rnd()-.5)*1.2),s=(h.heavy?14:11)*(.45+.75*rnd());
+  p.on=true;p.x=e.x;p.y=e.y;const side=near?-.95:.55;p.ox=v[0]*wide*side+(rnd()-.5)*.2;p.oy=-lift+v[1]*wide*side*.5+(rnd()-.5)*.6;p.vx=Math.cos(a)*s;p.vy=Math.sin(a)*s*.8-3.2*rnd();
+  p.age=0;p.life=.28+.2*rnd();p.row=i%3===0?0:row;p.cell=p.row?SHARP[Math.floor(rnd()*SHARP.length)]:Math.floor(rnd()*COLS);p.size=(h.heavy?1.7:1.4)*(near?.55:1)*(.45+.75*rnd());stats.spawned++;}
  fx.x=e.x;fx.y=e.y;fx.age=0;home=room;if(!effects.includes(fx))effects.push(fx);}
 function step(dt){st.tr=Math.max(0,st.tr-RULE.decay*dt);st.low=Math.max(0,st.low-RULE.lowDecay*dt);if(!live)return;
  if(home!==room){for(const p of pool)p.on=false;live=0;fx.age=9;return;}
- const drag=Math.exp(-4.5*dt);for(const p of pool){if(!p.on)continue;p.age+=dt;if(p.age>=p.life){p.on=false;live--;continue;}p.vx*=drag;p.vy=p.vy*drag+7*dt;p.ox+=p.vx*dt;p.oy+=p.vy*dt;}
+ const drag=Math.exp(-4.5*dt);for(const p of pool){if(!p.on)continue;p.age+=dt;if(p.age>=p.life){p.on=false;live--;continue;}p.vx*=drag;p.vy=p.vy*drag+13*dt;p.ox+=p.vx*dt;p.oy+=p.vy*dt;}
  fx.age=live?0:9;if(live&&!effects.includes(fx))effects.push(fx);}
 function paint(){const im=readyImage(SHEET)?.image,g=ctx;if(!im||!g)return;const unit=TILE*zoom;
  for(const p of pool){if(!p.on)continue;const a=alphaAt(p.age,p.life);if(!(a>.01))continue;const q=project(p.x,p.y),s=p.size*unit*(1-.35*p.age/p.life);
-  g.save();g.globalCompositeOperation=p.row?'lighter':'source-over';g.globalAlpha=a;g.translate(q.x+p.ox*unit,q.y+p.oy*unit);g.rotate(Math.atan2(p.vy,p.vx));g.drawImage(im,p.cell*CELL,p.row*CELL,CELL,CELL,-s/2,-s/2,s,s);g.restore();stats.drawn++;}}
+  g.save();g.globalCompositeOperation=p.row?'lighter':'source-over';g.globalAlpha=a;g.translate(q.x+p.ox*unit,q.y+p.oy*unit);const k=Math.min(1,Math.hypot(p.vx,p.vy)/9);g.rotate(Math.atan2(p.vy,p.vx));g.drawImage(im,p.cell*CELL,p.row*CELL,CELL,CELL,-s*(.5+.3*k),-s*(.5-.15*k),s*(1+.6*k),s*(1-.3*k));/* 빠를수록 길고 얇게 */g.restore();stats.drawn++;}}
 // R1553 이 실제 피해가 들어간 적마다 부른다. h={heavy,killed,own,dx,dy}
 function onHit(e,h){try{if(!prefs.on||!e||!h||!fin(h.dx+h.dy))return;stats.hits++;const x=h.dx-h.dy,y=(h.dx+h.dy)*.5,n=Math.hypot(x,y)||1,v=[x/n,y/n];if(h.own)camera(h,v);burst(e,h,v);}catch(err){fail(err);}}
 function install(){if(installed||typeof tick!=='function'||typeof draw!=='function'||typeof drawEffect!=='function')return installed;installed=true;

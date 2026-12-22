@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """R1561 타격 파편 시트: 이미 게임에 있는 Dots 적중 시트에서 떨어져 나온 조각만 골라 한 장으로 모은다(새 그림을 지어내지 않음, 원본은 그대로).
  먹 조각 = assets/r1214/dark-impact8.webp 3~5칸, 빛 조각 = assets/r100/sig-hit-pale.webp 6~9칸.
- 출력: r96/client-source 의 자산 폴더 assets/r1561/impact-shards.webp — 가로 12조각(64x64), 세로 줄 = 먹, 실버, 크림슨, 민트, 아이스, 바이올렛, 주홍, 코발트.
+ 출력: r96/client-source 의 자산 폴더 assets/r1561/impact-shards.webp — 가로 12조각(64x64), 세로 줄 = 먹, 흰빛(환도 고유색 먹·흰), 크림슨, 민트, 아이스, 바이올렛, 주홍, 코발트.
  조각은 긴 쪽이 가로가 되도록 눕혀 둔다(게임에서 날아가는 방향으로 돌린다)."""
 import math,sys
 from pathlib import Path
@@ -9,8 +9,8 @@ import numpy as np
 from PIL import Image
 A=Path(__file__).resolve().parents[1]/'r96/runtime-text/assets'
 CELL,N=64,12
-# 색은 hero-palette-r302.js 영웅 고유색: 먹, 실버, 크림슨, 민트, 아이스, 바이올렛, 주홍, 코발트
-TINT=[None,(214,222,234),(222,22,52),(62,230,193),(120,206,255),(164,98,255),(255,96,40),(70,124,255)]
+# 색은 hero-palette-r302.js 영웅 고유색: 먹, 흰빛(환도 고유색 먹·흰), 크림슨, 민트, 아이스, 바이올렛, 주홍, 코발트
+TINT=[None,(240,238,230),(222,22,52),(62,230,193),(120,206,255),(164,98,255),(255,96,40),(70,124,255)]
 def pieces(name,cell,frames,lo,hi):
     im=np.array(Image.open(A/name).convert('RGBA'));out=[]
     for k in frames:
@@ -42,8 +42,11 @@ def main(out):
         for i,p in enumerate(ink if t is None else pale):
             c=fit(p)
             if t:
+                c=c.resize((CELL,CELL*3//5),Image.LANCZOS);q=Image.new('RGBA',(CELL,CELL));q.paste(c,(0,CELL//5));c=q
                 a=np.array(c).astype(np.float32);l=a[...,:3].max(-1,keepdims=True)/255
-                a[...,:3]=np.clip(np.array(t)*(.35+.65*l)+np.maximum(0,l-.8)*200,0,255);c=Image.fromarray(a.astype(np.uint8))
+                # 흐린 가장자리를 깎아 또렷한 불꽃 조각으로, 가운데 심지만 밝게
+                k=np.clip((a[...,3:]/255-.38)/.34,0,1);core=np.clip((l*k-.72)/.28,0,1)
+                a[...,:3]=np.clip(np.array(t)*(.55+.45*l)*(1-core*.45)+255*core*.45,0,255);a[...,3:]=k*255;c=Image.fromarray(a.astype(np.uint8))
             sheet.paste(c,(i*CELL,r*CELL))
     out.parent.mkdir(parents=True,exist_ok=True);sheet.save(out,'WEBP',quality=88,method=6);print(out,sheet.size,out.stat().st_size)
 main(Path(sys.argv[1]) if len(sys.argv)>1 else A/'r1561/impact-shards.webp')

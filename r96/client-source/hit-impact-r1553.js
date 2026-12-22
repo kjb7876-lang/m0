@@ -20,7 +20,7 @@
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_HIT_IMPACT_R1553__)return;
 const REV='R1553-hit-impact-1',KEY='storyworld.r1553.impact';
-const RULE=Object.freeze({stop:.04,stopHeavy:.07,push:.22,pushHeavy:.3,crit:2.2,whiteBig:.38,pushTime:.1,gap:.18,shake:.12,shakePx:4,majorPx:5,recoilPx:4,white:.08,whiteMix:.55,cam:.13,camGap:.3,lungePx:12,zoom:1.1});
+const RULE=Object.freeze({stop:.04,stopHeavy:.07,push:.22,pushHeavy:.3,crit:2.2,whiteBig:.38,pushTime:.1,gap:.18,shake:.12,shakePx:4,majorPx:5,recoilPx:4,white:.08,whiteMix:.5,cam:.13,camGap:.3,lungePx:12,zoom:1.1});
 const DEF=Object.freeze({on:true,stop:true,push:true,shake:true,white:true,camera:true,lunge:true,ground:true,mob:true,zoom:true});
 let prefs={...DEF};try{const s=JSON.parse(localStorage.getItem(KEY)||'null');for(const k in DEF)if(typeof s?.[k]==='boolean')prefs[k]=s[k];}catch(_){}
 const stats={hits:0,held:0,frozen:0,pushes:0,shakes:0,whites:0,cams:0,lunges:0,shadows:0,rims:0,zooms:0,errors:0};let lastError=null;
