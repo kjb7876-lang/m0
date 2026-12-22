@@ -77778,6 +77778,11 @@
       "sha256": "24892becd3b71976aa2e593e634002d7620d6c47fec215670b66ac5cb91efc2b"
     },
     {
+      "path": "crop-lazy-r1533.js",
+      "bytes": 2435,
+      "sha256": "84308a72ad424415f7d4cea02cb166458ae42e6ef10c6882ff25ceb3ef749a23"
+    },
+    {
       "path": "cult-six-r1114.js",
       "bytes": 5693,
       "sha256": "2a27c8b3f1e21fcce4c11af4bba6a1b8389dcc7250775f18b95996028186330c"
@@ -78694,8 +78699,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6593829,
-      "sha256": "1eb6a96bb74756db5f67085108bfcebb137b84e830d730bf027271bf5740438d"
+      "bytes": 6593874,
+      "sha256": "c925045fb8165a280a14b2f0425fe26747d72231347b2dacbb300afc215bfc50"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -80194,8 +80199,8 @@
     },
     {
       "path": "spec-probe-r1434.js",
-      "bytes": 17712,
-      "sha256": "a42f735d89e3ecc7d5d1d9be73675acd7ce77523de2a86fbf7ba37880f53e0de"
+      "bytes": 20337,
+      "sha256": "d3dff5a09c21c91ce8bb7419b97e7a0cd64f2798af6e5d4846cab491c0561660"
     },
     {
       "path": "spirit-beast-passive.js",
@@ -80748,9 +80753,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 16149,
-  "totalBytes": 2300081978,
-  "webHTMLSha256": "1eb6a96bb74756db5f67085108bfcebb137b84e830d730bf027271bf5740438d",
+  "fileCount": 16150,
+  "totalBytes": 2300087083,
+  "webHTMLSha256": "c925045fb8165a280a14b2f0425fe26747d72231347b2dacbb300afc215bfc50",
   "largest": [
     {
       "path": "index.html",
