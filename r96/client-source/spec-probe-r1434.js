@@ -13,11 +13,14 @@
 //  · 자동 검사(navigator.webdriver)는 주소 ?specprobe1434=1 없이는 아무것도 안 한다(그래픽 카드 없는 측정은 실제와 무관, 기존 CI 장면 불변).
 //  · 문턱 값은 추정이다: 클라우드 서버(제온 2.3GHz 4코어, 소프트웨어 그리기) 크롬 실측 24~28ms 를 '낮음' 근처로 두고, 요즘 데스크톱은 그 1/3(8~13ms)쯤으로 보았다.
 //    실제 PC·저사양 노트북·휴대폰 보정은 미검증 — 설정 줄에 '계산 Nms' 가 보이므로 실기기 값이 모이면 cpuSteps 만 고치면 된다.
+//  · R1532(2026-12-22 실측): 사용자 PC(RTX 4060 Ti, 앱 내장 브라우저)에서 같은 계산이 23~78ms 로 흔들려 3·1단계가 나오고 7일 저장됐다. 판정표는 그대로 두고 재는 법만 고친다.
+//    ① 숨은 탭·그림을 불러오는 중(loading)에는 기다린다 ② 충분히 빠른 값이 나올 때까지 시간을 두고 여러 번 재서 가장 빠른 값을 쓴다
+//    ③ 전용 그래픽·8스레드·8GB 이상 PC 는 가장 느린 문턱을 넘을 때만 계산값으로 낮춘다 ④ 화면 신호가 한 번도 안 온 창(가려짐)의 느린 값은 믿지 않고 저장도 안 한다 ⑤ 옛 방식으로 저장된 결과는 한 번 다시 잰다.
 //  표시(성능 단계 선택)만 바꾼다. 판정·피해·저장·그림 원본·세 모드 공통 코드는 그대로다.
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_SPEC_PROBE_R1434__)return;
 const REV='R1434-spec-probe-1',KEY='storyworld.r1434.specProbe',P7='__STORYWORLD_PERF7_R1043__';
-const CFG=Object.freeze({maxMs:2500,startDelayMs:400,rafFrames:24,rafBudgetMs:700,benchRuns:4,cacheDays:7,cpuSteps:Object.freeze([18,26,36,54]),slowRafMs:34,bigPixels:2560*1440});
+const CFG=Object.freeze({maxMs:2500,startDelayMs:400,rafFrames:24,rafBudgetMs:700,benchRuns:4,spreadMs:1900,spreadGapMs:60,loadWaitMs:30000,cacheDays:7,cpuSteps:Object.freeze([18,26,36,54]),slowRafMs:34,bigPixels:2560*1440});
 const NAMES=['','초저','낮음','보통','높음','PC급'];
 const stats={runs:0,measures:0,applies:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.stack||e).slice(0,240);};
 const num=v=>typeof v==='number'&&Number.isFinite(v)&&v>0?v:null;
@@ -57,21 +60,30 @@ function gpuInfo(){const out={webgl2:false,renderer:null,maxTexture:null};let gl
    try{const m=gl.getParameter(gl.MAX_TEXTURE_SIZE);if(num(m))out.maxTexture=m;}catch(_){}
    try{gl.getExtension('WEBGL_lose_context')?.loseContext();}catch(_){}}}catch(e){fail(e);}
  return out;}
+const METHOD=2;// R1532: 재는 법이 바뀌면 올린다(옛 저장 결과를 버림)
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 function rafMedian(){return new Promise(res=>{const gaps=[];let last=null,done=false;
- const end=()=>{if(done)return;done=true;if(gaps.length<5)return res(null);gaps.sort((a,b)=>a-b);res(gaps[Math.floor(gaps.length/2)]);};
+ const end=()=>{if(done)return;done=true;if(gaps.length<5)return res({ms:null,seen:gaps.length>0});gaps.sort((a,b)=>a-b);res({ms:gaps[Math.floor(gaps.length/2)],seen:true});};
  const tick=t=>{if(done)return;if(last!==null&&t>last)gaps.push(t-last);last=t;if(gaps.length>=CFG.rafFrames)end();else requestAnimationFrame(tick);};
- try{if(typeof requestAnimationFrame!=='function'||document.hidden)return res(null);requestAnimationFrame(tick);}catch(_){return res(null);}
+ try{if(typeof requestAnimationFrame!=='function'||document.hidden)return res({ms:null,seen:false});requestAnimationFrame(tick);}catch(_){return res({ms:null,seen:false});}
  setTimeout(end,CFG.rafBudgetMs);});}
 function device(){let mem=null,cores=null,px=null,dpr=1;
  try{mem=num(navigator.deviceMemory);}catch(_){}try{cores=num(navigator.hardwareConcurrency);}catch(_){}
  try{dpr=num(devicePixelRatio)||1;const w=num(screen.width),h=num(screen.height);if(w&&h)px=Math.round(w*dpr)*Math.round(h*dpr);}catch(_){}
  return{deviceMemory:mem,cores,pixels:px,dpr,mobile:mobile()};}
 const sigOf=d=>[d.cores,d.deviceMemory,d.pixels,d.dpr,d.mobile?'m':'p'].join('|');
-async function measure(){stats.measures++;const d=device(),g=gpuInfo();let cpu=bench();
- const raf=await rafMedian();const again=bench();if(again!=null&&(cpu==null||again<cpu))cpu=again;
+async function measure(){stats.measures++;const t0=Date.now(),d=device(),g=gpuInfo();let cpu=bench();
+ const frames=await rafMedian(),raf=frames.ms;
+ // R1532: 불러오기·다른 일과 겹친 순간의 값이 섞이므로, 5단계 문턱 안으로 들어올 때까지 쉬어 가며 더 잰다.
+ do{const again=bench({runs:1});if(again!=null&&(cpu==null||again<cpu))cpu=again;if(cpu==null||cpu<=CFG.cpuSteps[0])break;await wait(CFG.spreadGapMs);}while(Date.now()-t0<CFG.spreadMs);
+ const shaky=!frames.seen&&cpu!=null&&cpu>CFG.cpuSteps[0];// 화면이 한 번도 안 그려진 창: 브라우저가 계산도 늦춘다
+ if(shaky)cpu=null;
+ // 사용자 PC(RTX 4060 Ti·12스레드·16GB)는 차분히 재도 23~34ms 라 추정 문턱(18ms)을 못 넘었다. 전용 그래픽·8스레드·8GB 이상이면 가장 느린 문턱을 넘을 때만 계산값으로 낮춘다.
+ //  (단계를 낮춰도 줄어드는 것은 주로 화면 배율·그림 크기이고, 실제로 느리면 R150 이 꾸밈 층을 끈다)
+ const raw=cpu,strong=!d.mobile&&g.webgl2&&!!g.renderer&&DISCRETE.test(g.renderer)&&!SOFT.test(g.renderer)&&d.cores>=8&&d.deviceMemory>=8;
+ if(strong&&cpu!=null&&cpu<=CFG.cpuSteps[3])cpu=Math.min(cpu,CFG.cpuSteps[0]);
  const s={cpuMs:cpu==null?null:Math.round(cpu*100)/100,rafMs:raf==null?null:Math.round(raf*100)/100,webgl2:g.webgl2,renderer:g.renderer,software:!!(g.renderer&&SOFT.test(g.renderer)),maxTexture:g.maxTexture,
-  deviceMemory:d.deviceMemory,cores:d.cores,pixels:d.pixels,mobile:d.mobile};
+  deviceMemory:d.deviceMemory,cores:d.cores,pixels:d.pixels,mobile:d.mobile};if(shaky)s.shaky=true;if(raw!=null)s.cpuRawMs=Math.round(raw*100)/100;
  try{const q=window.__STORYWORLD_SPEC_PROBE_R1434_QA__;if(q&&q.signals&&typeof q.signals==='object')Object.assign(s,q.signals);}catch(_){}
  return s;}
 // ---- 저장 ----
@@ -98,10 +110,10 @@ function run(o={}){if(running)return running;stats.runs++;
  if(automated&&!forced&&!o.force){status='automated';return Promise.resolve(inspect());}
  let live=true;const job=(async()=>{const t0=Date.now();status='measuring';line();
   try{const sig=sigOf(device()),fresh=Number.isFinite(saved.at)&&Math.abs(Date.now()-saved.at)<CFG.cacheDays*86400000;
-   if(!o.force&&fresh&&saved.sig===sig&&saved.rec!=null&&saved.signals){cached=true;signals=saved.signals;rec=saved.rec;why=Array.isArray(saved.why)?saved.why:[];}
+   if(!o.force&&fresh&&saved.method===METHOD&&saved.sig===sig&&saved.rec!=null&&saved.signals){cached=true;signals=saved.signals;rec=saved.rec;why=Array.isArray(saved.why)?saved.why:[];}
    else{cached=false;const s=await Promise.race([measure(),wait(CFG.maxMs-50).then(()=>null)]);
     signals=s||Object.assign({cpuMs:null,rafMs:null,webgl2:null,renderer:null},device());const c=classify(signals);rec=c.step;why=c.why;
-    saved.sig=sig;saved.rec=rec;saved.why=why;saved.signals=signals;saved.at=Date.now();}
+    saved.sig=sig;saved.rec=rec;saved.why=why;saved.signals=signals;saved.method=METHOD;saved.at=signals.shaky?0:Date.now();}
    decide(!!o.force);saved.on=true;save();}
   catch(e){fail(e);status='error';}
   tookMs=Date.now()-t0;live=false;running=null;line();rowRefresh();return inspect();})();
@@ -134,7 +146,7 @@ function line(){try{/* 첫 화면: 지금은 R54·R1015 단추 상자(.hospitalS
  const t=status==='user'||status==='off'||status==='automated'||status==='no-perf7'||status==='idle'||status==='error'?'':text();if(el.textContent!==t)el.textContent=t;}catch(e){fail(e);}}
 function rowRefresh(){try{const row=document.getElementById('specProbeRowR1434');if(!row)return;const box=row.querySelector('input');if(box)box.checked=on;
  const n=row.querySelector('.r1434-now');if(n){let t=text();if(signals&&status!=='measuring'){const g=signals.renderer?String(signals.renderer).replace(/^ANGLE \((?:[^,]+, )?([^,]+?)(?: Direct3D.*| \(0x.*)?(?:,.*)?\)$/,'$1'):'';
-   t+=' ('+[g,signals.cpuMs!=null?'계산 '+signals.cpuMs+'ms':'',signals.deviceMemory?'메모리 '+signals.deviceMemory+'GB':'',signals.cores?'코어 '+signals.cores:''].filter(Boolean).join(' · ')+')';}n.textContent=t;}
+   t+=' ('+[g,signals.cpuMs!=null?'계산 '+(signals.cpuRawMs??signals.cpuMs)+'ms':'',signals.deviceMemory?'메모리 '+signals.deviceMemory+'GB':'',signals.cores?'코어 '+signals.cores:''].filter(Boolean).join(' · ')+')';}n.textContent=t;}
  const b=row.querySelector('button');if(b)b.disabled=!on||status==='measuring';}catch(e){fail(e);}}
 // 설정 줄은 R1043 '성능 단계' 줄 안에 둔다 — R1015(PC)·R142(휴대폰)가 간이설정의 첫 줄 말고는 '더 보기'로 접어 넣기 때문(끄는 칸이 접힌 곳에 숨으면 안 된다).
 function build(){try{const quick=document.getElementById('quickSettingsR114');if(!quick)return;const host=document.getElementById('perf7RowR1043');
@@ -149,7 +161,12 @@ try{if(typeof showTitle==='function'){const b=showTitle;showTitle=function(...a)
 function inspect(){return{revision:REV,enabled:on,status,rec,why:why.slice(),signals:signals?{...signals}:null,cached,tookMs,automated,forced,applied:saved.applied??null,user:saved.user===true,
  stats:{...stats},lastError,presentationOnly:true,gameplayChanged:false};}
 // ---- 시작: 첫 화면이 뜬 직후(게임 들어가기 전) 한 번 ----
-function boot(){try{if(!on){status='off';return;}if(automated&&!forced){status='automated';return;}setTimeout(()=>{run();},CFG.startDelayMs);}catch(e){fail(e);}}
+function boot(){try{if(!on){status='off';return;}if(automated&&!forced){status='automated';return;}setTimeout(ready,CFG.startDelayMs);}catch(e){fail(e);}}
+// R1532: 탭이 보이고 첫 화면 그림을 다 불러온 뒤에 잰다. 불러오기가 끝나지 않으면 loadWaitMs 뒤에는 그냥 잰다.
+let waited=0;function ready(){try{
+ if(document.hidden){const go=()=>{if(document.hidden)return;document.removeEventListener?.('visibilitychange',go);setTimeout(ready,CFG.startDelayMs);};document.addEventListener('visibilitychange',go);return;}
+ if(typeof loading!=='undefined'&&loading&&waited<CFG.loadWaitMs){waited+=200;setTimeout(ready,200);return;}
+ run();}catch(e){fail(e);}}
 try{if(document.readyState==='complete')boot();else window.addEventListener('load',boot,{once:true});}catch(e){fail(e);}
 window.__STORYWORLD_SPEC_PROBE_R1434__=Object.freeze({revision:REV,storageKey:KEY,config:CFG,classify,bench,run,remeasure,setEnabled,enabled:()=>on,build,inspect});
 })();
