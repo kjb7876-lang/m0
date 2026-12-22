@@ -228,6 +228,11 @@ function field(ex,cfg,protect){
  let rounded=0;if(prefs.round!==false){const RO=cfg.roundR??.6,dC=new Float32Array(N).fill(INF);for(let k=0;k<N;k++)if(f[k]<=-RO)dC[k]=0;pass(dC);
   for(let k=0;k<N;k++){const v=f[k];if(v>=0||v<-.6||!dC[k])continue;const d=dC[k]/R;if(d<=RO+.03||d>1.35)continue;const want=Math.min(.08,d-RO,raw[k]);if(want>v+.005){f[k]=want;rounded++;}}}
  stats.tipsRounded=(stats.tipsRounded||0)+rounded;
+ // R1537 부스러기: 길을 도로 파낸 뒤(R208) 불룩한 바위 끝이 본바위에서 떨어져 통로에 막대처럼 섰다(하늘에 서려는 자 문 옆 .35칸×높이 1.7) → 실제 바위 칸(raw<=0)과 이어지지 않은 덩어리는 둘레 두 점까지 바닥으로.
+ let crumbs=0;{const seen=new Uint8Array(N),q=new Int32Array(N);for(let k0=0;k0<N;k0++){if(f[k0]>=0||seen[k0])continue;let h=0,t=0,real=false;seen[k0]=1;q[t++]=k0;
+   while(h<t){const k=q[h++],i=k%GW;if(raw[k]<=0)real=true;for(const kk of [i>0?k-1:-1,i<GW-1?k+1:-1,k-GW,k+GW])if(kk>=0&&kk<N&&!seen[kk]&&f[kk]<0){seen[kk]=1;q[t++]=kk;}}
+   if(real)continue;crumbs++;for(let n=0;n<t;n++){const i=q[n]%GW,j=(q[n]-i)/GW;for(let dj=-2;dj<=2;dj++)for(let di=-2;di<=2;di++){const ii=i+di,jj=j+dj;if(ii<0||jj<0||ii>=GW||jj>=GH)continue;const kk=jj*GW+ii,want=Math.min(raw[kk],.7);if(raw[kk]>0&&f[kk]<want&&(f[kk]>=0||kk===q[n]))f[kk]=want;}}}}
+ stats.crumbs=(stats.crumbs||0)+crumbs;
  let mod=0;for(let k=0;k<N;k++)if(raw[k]>0&&raw[k]-f[k]>.3)mod++;
  return {W,H,GW,GH,f,raw,inside,walk,CW,G:blur(blur(blur(blur(f)))),bulgedCells:Math.round(mod/(R*R)),protect:prot.length};
 }
@@ -237,7 +242,7 @@ const at=(F,a,x,y)=>{const gx=(x+M)*R-.5,gy=(y+M)*R-.5,i=Math.max(0,Math.min(F.G
 //  키 큰 장식(마른 나무·세운 돌 경계·종유석·바위 무더기)을 두지 않는다 — 문 앞 7칸 나무가 문을 덮어 가리던 것. 끄기 {round:false} 와 같이 묶음.
 function nearDoorR443(F,x,y,tall=false){if(prefs.round===false)return false;for(const d of F.doors||[]){const dx=x-d[0],dy=y-d[1];if(Math.hypot(dx,dy)<4.5)return true;
   if(tall){const fwd=dx+dy,side=Math.abs(dx-dy);if(fwd>0&&fwd<13&&side<(d[2]||3.5)+2)return true;}}return false;}
-function topHeight(F,cfg,x,y){const g=at(F,F.G,x,y),gx=at(F,F.G,x+.5,y)-at(F,F.G,x-.5,y),gy=at(F,F.G,x,y+.5)-at(F,F.G,x,y-.5),L=Math.hypot(gx,gy)||1;
+function rawTop(F,cfg,x,y){const g=at(F,F.G,x,y),gx=at(F,F.G,x+.5,y)-at(F,F.G,x-.5,y),gy=at(F,F.G,x,y+.5)-at(F,F.G,x,y-.5),L=Math.hypot(gx,gy)||1;
  // 기울기는 보행 쪽을 가리킨다. 보행 쪽이 (-x,-y)(카메라에서 먼 쪽)이면 이 대지는 카메라와 통로 사이 → 낮게.
  const front=Math.max(0,(-gx-gy)/(L*Math.SQRT2)),deep=Math.min(1,Math.max(0,(-g-2.5)/2.5));
  const s=Math.max(1-Math.min(1,Math.max(0,(front-.15)/.55)),deep);
@@ -246,6 +251,12 @@ function topHeight(F,cfg,x,y){const g=at(F,F.G,x,y),gx=at(F,F.G,x+.5,y)-at(F,F.G
  // 문 둘레: 문틀(약 2.6) 높이까지 절벽을 올려 문이 바위 사이에 박혀 보이게(1.6칸 안은 문틀 높이, 3.6칸까지 서서히)
  for(const d of F.doors||[]){const dd=Math.hypot(d[0]-x,d[1]-y);if(dd<3.6){const w=dd<1.6?1:1-(dd-1.6)/2;hh=Math.max(hh,hh+(2.55-hh)*w*w);}}
  return hh*(1+.22*fbm(x*1.7,y*1.7,cfg.seed+71,2))+.06*fbm(x*4.1,y*4.1,cfg.seed+5,1);}
+// R1537: 카메라는 +x+y 쪽 30° 위에서 내려다본다. 윗면이 뒤(-x-y)로 30° 보다 가파르게 꺼지면 뒷면이라 안 그려져, 앞면만 떨어진 판처럼 서 보였다(하늘에 서려는 자 문 옆 2×2 바위).
+//  → 앞쪽 바위 높이에서 BACK_SLOPE(약 24°)로 내려오는 선 아래로는 꺼지지 않게 받친다. 30° 보다 완만해 앞 윗선보다 거의 더 가리지 않는다. 바위 밖(거리장 0 이상)에서 멈춘다.
+const BACK_SLOPE=.45;
+function topHeight(F,cfg,x,y){let h=rawTop(F,cfg,x,y);const most=Math.max(cfg.hiTop,F.doors?.length?2.55:0)*1.2+.06;
+ for(let i=1;i<=12;i++){const drop=BACK_SLOPE*i*.5*Math.SQRT2;if(most-drop<=h)break;const u=x+i*.5,v=y+i*.5;if(at(F,F.f,u,v)>=0)break;const q=rawTop(F,cfg,u,v)-drop;if(q>h)h=q;}
+ return h;}
 
 // ---- 통로 넓히기(사용자 "모든 맵 통로 지금보다 2~3배 넓게" — 이 시범 지역부터) -----------------------------------
 // 엔진 충돌은 floorCells(바닥 칸)와 얇은 벽 AABB(walls)뿐이다. 좁은 통로 칸 옆에 바닥 칸을 더하고, 양쪽이 다 바닥이 된 벽판을 빼서
