@@ -94,7 +94,7 @@ const mine=new Set();let learnAt=-9;// 이 번쩍임이 실제로 걸리는 몹(
 const enemyId=(ow,key)=>{const id=String(ow?.id||'');if(id)return id.replace(PREFIX,'');const k=String(key),m=PREFIX.test(k)&&/^(.+):\d+$/.exec(k.replace(PREFIX,''));return m?m[1]:'';};
 function wrapGL(r){const gl=r.renderer;if(!gl||gl.r1553Wrapped===MARK)return;const base=gl.render;
  gl.render=function(scene,camera,...a){const undo=[];
-  try{const pass=camera?.layers?.mask;if(scene===r.scene&&camera===r.camera&&(pass===4||pass===8)){const W=whites(),t=now(),learn=on('white')&&!(t-learnAt<.25&&t>=learnAt);if(learn)learnAt=t;if(W.size||learn){const seen=new Set();
+  try{const pass=camera?.layers?.mask;if(scene===r.scene&&camera===r.camera&&(pass===4||pass===8)){const W=whites(),t=now(),learn=on('white')&&(t===learnAt||!(t-learnAt<.25&&t>=learnAt));/* 같은 그림의 두 번째 단계(층 8)에서도 배운다 */if(learn)learnAt=t;if(W.size||learn){const seen=new Set();
     for(const [key,row] of r.commands?.rows?.entries?.()||[]){const ow=row?.geometryState?.owner,mesh=row?.mesh,m=mesh?.material;if(ow?.kind!=='enemy'||ow.groundAligned===true||!m?.map||!(mesh.layers.mask&pass)||m.blending!==undefined&&m.blending!==1)continue;
      const id=enemyId(ow,key),w=W.get(id),v=w?.v,f=m.userData?.filter;if(!f?.m?.elements||!f.offset)continue;if(learn&&level('flash')>0){if(mine.size>400)mine.clear();mine.add(id);}if(!v||seen.has(f))continue;seen.add(f);
      const me=f.m.elements.slice(),o=[f.offset.x,f.offset.y,f.offset.z];const [g,ad]=w.c===WHITE?flashMix(v):[1-v,v];for(let i=0;i<9;i++)f.m.elements[i]=me[i]*g;f.offset.set(o[0]*g+ad*w.c[0],o[1]*g+ad*w.c[1],o[2]*g+ad*w.c[2]);
