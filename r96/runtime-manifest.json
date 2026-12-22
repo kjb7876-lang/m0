@@ -34718,6 +34718,16 @@
       "sha256": "c4c0cbbead270216fc8849f06b055ec4b7f872e141a37e2ee7dfa216d40a850a"
     },
     {
+      "path": "assets/r1580/hwando-3d.glb",
+      "bytes": 1510192,
+      "sha256": "e33909fc1fcef2801c372d1d50815363f6026841a72c91e9dedb8055b0d0cbca"
+    },
+    {
+      "path": "assets/r1580/hwando-hood.bin",
+      "bytes": 124540,
+      "sha256": "569f40c913068500f10c2cce7662ecf133de7aec68e053e6044a8fb6c1bc7f5b"
+    },
+    {
       "path": "assets/r161/puppet/puppet-ego-walk-right-8.webp",
       "bytes": 93566,
       "sha256": "5182b89dcf3431ad59f6d3b7eae98aeab8726fe5b5669b59049a81ac7c33b4af"
@@ -87463,6 +87473,11 @@
       "sha256": "bb98bbf1c83b58a0825142142903a8f74c69119bf4d2b4b689eaf15a17b11059"
     },
     {
+      "path": "hwando-body-r1580.js",
+      "bytes": 6554,
+      "sha256": "46c9242e1d627c51d10302f33951122df7a8831efbd809732e8af3cf7f022404"
+    },
+    {
       "path": "hwando-chain-r590.js",
       "bytes": 28760,
       "sha256": "2281211168a1d97a882c4696da76a6bc0dc07b75c2b6f77491982fe189b35e92"
@@ -87519,8 +87534,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6594784,
-      "sha256": "d2fbdaaa2154455197ce9de47b1b879db36255947738c9798d4c883193abfe05"
+      "bytes": 6594831,
+      "sha256": "96682059c0c5dda7fd794dfd2e0d77c29f2d343f8943026f3d912cefe30e37f8"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -89588,9 +89603,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 17917,
-  "totalBytes": 2441522608,
-  "webHTMLSha256": "d2fbdaaa2154455197ce9de47b1b879db36255947738c9798d4c883193abfe05",
+  "fileCount": 17920,
+  "totalBytes": 2443163941,
+  "webHTMLSha256": "96682059c0c5dda7fd794dfd2e0d77c29f2d343f8943026f3d912cefe30e37f8",
   "largest": [
     {
       "path": "index.html",

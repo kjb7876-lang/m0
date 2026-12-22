@@ -1,0 +1,11 @@
+FAIL 오버레이 원본과 runtime-text 사본이 같음
+FAIL index.html 에 태그 한 번
+FAIL 얼굴 오버레이 뒤에 실림
+FAIL 공개 확인 목록에 있음
+FAIL 배포 검사 목록에 있음
+FAIL 목록 해시 일치 hwando-body-r1580.js
+FAIL 목록 해시 일치 assets/r1580/hwando-3d.glb
+FAIL 목록 해시 일치 assets/r1580/hwando-hood.bin
+ok   예전 환도 GLB 는 그대로 보존
+ok   새 렌더러·문맥·setInterval 없음
+{"n":10,"fail":8}
