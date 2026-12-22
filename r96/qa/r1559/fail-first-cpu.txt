@@ -1,0 +1,28 @@
+FAIL hit-juice-r1560.js 원본=배포 사본=목록 
+FAIL hit-juice-r1560.js 태그 하나 
+FAIL hit-juice-r1560.js 공개 확인 목록 
+FAIL door-see-r1562.js 원본=배포 사본=목록 
+FAIL door-see-r1562.js 태그 하나 
+FAIL door-see-r1562.js 공개 확인 목록 
+FAIL 파편 시트가 목록에 있고 100KB 이하 
+FAIL pages.yml 이 이 검사를 돌린다 
+FAIL 보통 타격은 맞은 몹의 동작이 .035~.045초 안에서 멈춘다(2~3프레임) 0
+FAIL 보스는 .06~.08초(4~5프레임) 0
+FAIL 스킬 적중도 .06~.08초 0
+FAIL 평소보다 훨씬 센 한 방은 강한 멈춤 [null,null]
+FAIL 센 타격이 더 멀리 밀되 .4칸을 넘지 않는다 [0.21999999999999997,0.21999999999999997]
+FAIL 큰 몹은 흰색을 덜 섞는다(심사 지적) 
+FAIL 강한 타격은 때린 방향으로 먼저 튄다 [3.2624224128705346,[[-0.04,1.9],[-2.97,-1.35],[0.09,-0.41]]]
+FAIL 보스 광역기 (예외) "TypeError: Cannot read properties of undefined (reading 'boss')\n    at /home/user/m0/r96/qa/r1559/r1559-cpu-check.cjs:27:123\n    at T (/home/user/m0/r96/qa/r1559/r1559-cpu-check.cjs:4:21)\n    at Object.<anonymous> (/home"
+FAIL 엔진 신호 (예외) "TypeError: Cannot read properties of undefined (reading 'inspect')\n    at /home/user/m0/r96/qa/r1559/r1559-cpu-check.cjs:28:133\n    at T (/home/user/m0/r96/qa/r1559/r1559-cpu-check.cjs:4:21)\n    at Object.<anonymous> (/h"
+FAIL 누적 (예외) "TypeError: Cannot read properties of undefined (reading 'pure')\n    at /home/user/m0/r96/qa/r1559/r1559-cpu-check.cjs:29:34\n    at T (/home/user/m0/r96/qa/r1559/r1559-cpu-check.cjs:4:21)\n    at Object.<anonymous> (/home/"
+FAIL 맞으면 파편이 4~7개 0
+FAIL 때린 방향(화면 오른쪽 아래)으로 날아간다 null
+FAIL 센 타격은 파편이 더 많다 [0,0]
+FAIL 재사용 (예외) "TypeError: Cannot read properties of undefined (reading 'inspect')\n    at /home/user/m0/r96/qa/r1559/r1559-cpu-check.cjs:35:149\n    at T (/home/user/m0/r96/qa/r1559/r1559-cpu-check.cjs:4:21)\n    at Object.<anonymous> (/h"
+FAIL 파편만 끌 수 있다 
+FAIL 환도: 먹 조각은 보통, 실버 빛 조각은 가산 []
+FAIL 문 (예외) "TypeError: Cannot read properties of undefined (reading 'pure')\n    at /home/user/m0/r96/qa/r1559/r1559-cpu-check.cjs:39:32\n    at T (/home/user/m0/r96/qa/r1559/r1559-cpu-check.cjs:4:21)\n    at Object.<anonymous> (/home/"
+FAIL 영웅이 문 뒤에서 윗대에 걸리면 문이 비친다(.15~.4) 1
+FAIL 싸우는 보스가 문 뒤에 있어도 비친다 1
+R1559 CPU 16/43

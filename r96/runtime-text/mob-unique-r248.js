@@ -19,6 +19,7 @@ let prefs={on:true,fx:true};try{prefs={...prefs,...JSON.parse(localStorage.getIt
 const stats={draws:0,waits:0,fx:0,slows:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.message||e).slice(0,200);};
 const major=e=>!!(e&&(e.boss||e.midboss||e.persona||e.combatProfile?.major||/중간보스/.test(String(e.name||''))));
 const T=()=>typeof time==='number'?time:0,SPR=()=>{const s=window.__STORYWORLD_FX_SPRITES_R106__;return s&&s.on&&s.on()?s:null;};
+const STEP1563=(e,n,fps)=>window.__STORYWORLD_STEP_CLOCK_R1563__?.frame(e,n,fps)??T()*fps;/* R1563: 걸음 그림을 걸은 거리에 맞춤 */
 const solo=()=>{let m=null;try{m=window.__STORYWORLD_COOP_SIM_R62__?.mode?.();}catch(_){}return !m||m==='off';};
 const CW=256,CH=320,PX=128,PY=300,FPS=8;
 function baseName(n){return String(n||'').replace(/^중간보스\s*·\s*/,'').replace(/\s*·\s*짙은 형상$/,'').replace(/\s*(후속 증원|증원|추격대)$/,'').replace(/\s+\d+$/,'').trim();}
@@ -59,7 +60,7 @@ function drawOwn(e,s,im){const dead=e.hp<=0||e.spawnState==='dead',age=T()-(Numb
  /* R1065c: 원거리 조준(rangedWindup) 동안 Dots 조준 시트(CX-0116RA)가 있으면 그 칸으로 */let A=null;if(fr<0&&e.rangedWindup>0&&!e.attack){try{A=window.__STORYWORLD_MOB_ATTACK_DOTS_R1065__?.aimR248?.(e,s.path)||null;}catch(_){A=null;}}
  if(fr<0&&!A)fr=rangedFrame(e);
  /* R1184: 맞은 순간 Dots 피격 4칸(R1156 표)이 있으면 그 칸으로(공격·조준이 먼저) */if(fr<0&&!A){try{A=window.__STORYWORLD_MOB_HIT_R1156__?.r248?.(e,s.path)||null;}catch(_){A=null;}}
- if(fr<0)fr=T()<m.moving?Math.floor(T()*FPS+m.seed)%8:Math.floor(T()*2+m.seed)%2;
+ if(fr<0)fr=T()<m.moving?Math.floor(STEP1563(e,8,FPS)+m.seed)%8:Math.floor(T()*2+m.seed)%2;
  const sx0=(fr%4)*CW,sy0=Math.floor(fr/4)*CH;
  ctx.save();try{ctx.globalAlpha*=dead?Math.max(0,1-age/.8):1;ctx.filter=e.flash>0?'brightness(1.8) saturate(.5)':'saturate(.78) brightness(.86) contrast(1.08)';/* 칠한 배경과 덜 튀게 */
   ctx.translate(q.x,q.y-lift);if(A){ctx.scale(m.face*k*A.r,k*A.r);ctx.drawImage(A.img,A.sx,A.sy,A.w,A.h,A.dx,A.dy,A.w,A.h);}else{ctx.scale(m.face*k,k);ctx.drawImage(im,sx0,sy0,CW,CH,-PX,-PY,CW,CH);}}finally{ctx.restore();}stats.draws++;

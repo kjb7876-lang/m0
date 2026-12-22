@@ -15,6 +15,7 @@ const curLayer=()=>{try{return typeof layer==='string'?layer:'STORY';}catch(_){r
 const zoneOf=()=>{try{return String(typeof room==='object'&&room?(room.id||''):'');}catch(_){return '';}};
 const artMode=()=>{try{return window.__STORYWORLD_MOB_ART_VARIANTS_R306__?.inspect?.().mode==='pixel'?'pixel':'painted';}catch(_){return 'painted';}};
 const T=()=>typeof time==='number'?time:performance.now()/1000;
+const STEP1563=(e,n,fps)=>window.__STORYWORLD_STEP_CLOCK_R1563__?.frame(e,n,fps)??T()*fps;/* R1563: 걸음 그림을 걸은 거리에 맞춤 */
 const hash=s=>{let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619);return (h>>>0)/4294967296;};
 const attacking=e=>!!(e?.attack&&Number.isFinite(e.attack.elapsed));
 const SPIDER=/망각의 거미/,MECH='기계화 망각거미';
@@ -154,7 +155,7 @@ function cellFor(e,m,phase){
  if(phase?.kind==='ranged'&&attacks.length>1)return attacks[Math.round(phase.cell*(attacks.length-1)/3)];
  if((phase||e.rangedWindup>0)&&e.hp>0)return attacks[0];
  if(!(e.hp>0)||e.hitTimer>0)return m.move[0];
- if(e.moving)return m.move[Math.floor(T()*8+hash(e.id)*8)%m.move.length];
+ if(e.moving)return m.move[Math.floor((typeof STEP1563==='function'?STEP1563(e,m.move.length,8):T()*8)+hash(e.id)*8)%m.move.length];
  return m.idle?.length&&m.idle[0]!==m.move[0]?m.idle[0]:m.move[Math.floor(T()*1.6+hash(e.id)*2)%Math.min(2,m.move.length)];}
 // R441(사용자 2026-11-09 "왼쪽아래로 움직여야하는데 왜 오른쪽 아래로"): 걷는 동안은 영웅 쪽이 아니라 실제로 움직이는 화면 좌우로 본다
 //  (R425 X자 지그재그 다리마다 좌우가 바뀌는데 영웅 쪽만 보면 반은 뒷걸음처럼 보였다). 멈추면·공격하면 예전처럼 영웅·공격 방향.

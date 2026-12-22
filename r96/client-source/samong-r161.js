@@ -36,6 +36,7 @@ const stats={puppetDraws:0,skippedArt:0,skippedMajor:0,waits:0,sculptures:0,room
 const fail=e=>{stats.errors++;lastError=String(e?.message||e).slice(0,160);};
 const solo=()=>{const m=window.__STORYWORLD_COOP_SIM_R62__?.mode?.();return !m||m==='off';};
 const T=()=>typeof time==='number'?time:0;
+const STEP1563=(e,n,fps)=>window.__STORYWORLD_STEP_CLOCK_R1563__?.frame(e,n,fps)??T()*fps;/* R1563: 걸음 그림을 걸은 거리에 맞춤 */
 const asked=new Map();
 function image(p){try{const row=typeof readyImage==='function'?readyImage(p):null;if(row?.image)return row.image;const t=Date.now();if(t-(asked.get(p)||0)>1500){asked.set(p,t);if(typeof ensureImages==='function')Promise.resolve(ensureImages([p])).catch(()=>{});}}catch(e){fail(e);}return null;}
 const samongRoom=()=>typeof room==='object'&&!!room?.samongR103;
@@ -101,7 +102,7 @@ function drawPuppet(e,im,key){const dead=e.hp<=0||e.spawnState==='dead',age=T()-
  // R167: 찌르기 — 예고 동안 뒤로(-0.35칸), 공격 구간에 앞으로(+0.8칸), 회복 동안 제자리로. 판정 자리(e.x,e.y)는 그대로.
  const L=lunge(e);let ox=0,oy=0,lean=0,fr;
  if(L){const q2=project(e.x+Math.cos(L.angle)*L.d,e.y+Math.sin(L.angle)*L.d);ox=q2.x-q.x;oy=q2.y-q.y;const s=Math.cos(L.angle)-Math.sin(L.angle);if(Math.abs(s)>.05)m.face=s<0?-1:1;lean=L.lean;fr=L.d<0?1:5;}
- else{const walking=T()<m.moving||e.state==='attack'||e.state==='windup';fr=walking?Math.floor(T()*FPS+m.seed)%8:0;}
+ else{const walking=T()<m.moving||e.state==='attack'||e.state==='windup';fr=walking?Math.floor(STEP1563(e,8,FPS)+m.seed)%8:0;}
  // R1177b: 동작 시트(공격·피격·사망) — 있고 읽혔을 때만
  const M=S06MOT[key],g=geoOf(key);let sheet=im,ash=false;const fl=Number(e.flash)>0;if(fl&&!m.flashOn)m.hitT=T();m.flashOn=fl;
  if(M){let alt=null,f2=0;

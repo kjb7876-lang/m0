@@ -20,6 +20,7 @@ function match(e){if(!idx||!e||e.hero||e.r170Tower||e.r251Circle)return null;try
 function assign(e){if(!prefs.on||!idx||!e)return null;if(e.r374Mob)return idx.mobs.find(m=>m.id===e.r374Mob)||null;if(e.r374Checked===curLayer())return null;
  e.r374Checked=curLayer();const m=match(e);if(!m)return null;e.r374Mob=m.id;stats.assigned++;return m;}
 const T=()=>typeof time==='number'?time:performance.now()/1000;
+const STEP1563=(e,n,fps)=>window.__STORYWORLD_STEP_CLOCK_R1563__?.frame(e,n,fps)??T()*fps;/* R1563: 걸음 그림을 걸은 거리에 맞춤 */
 const hash=s=>{let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619);return (h>>>0)/4294967296;};
 const attacking=e=>!!(e.attack&&Number.isFinite(e.attack.elapsed));
 function cellFor(e,m){
@@ -27,7 +28,7 @@ function cellFor(e,m){
  if(e.rangedWindup>0)return m.attack[Math.floor(T()*6)%Math.min(2,m.attack.length)];
  if(!(e.hp>0)||e.hitTimer>0)return m.move[0];
  const fps=m.id==='u203-e3-mech'?5:8;/* 공명기사 보행 HOLD: 4자세라 느리게 */
- if(e.moving)return m.move[Math.floor(T()*fps+hash(e.id)*8)%m.move.length];
+ if(e.moving)return m.move[Math.floor(STEP1563(e,m.move.length,fps)+hash(e.id)*8)%m.move.length];
  return m.move[Math.floor(T()*1.6+hash(e.id)*2)%2];}
 function frameOf(e,m){const [cw,ch]=m.cell,[px,py]=m.pivot,vh=m.visibleHeight||150,k=cellFor(e,m);
  return {path:m.path,assetFrame:{sourceRect:[k*cw,0,cw,ch],pivot:[px,py],visibleHeight:vh},sourceAlphaCore:[k*cw,0,cw,ch],metricThreshold:16,sourcePixelsEdited:false,
