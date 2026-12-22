@@ -84,14 +84,15 @@ function wrapEnemy(base){const w=function(e,...a){const s=e&&S.get(e),age=s?now(
  for(const k of Object.keys(base))try{w[k]=base[k];}catch(_){}return w;}
 // ── 흰 번쩍임: 엔진 몸 재질의 색 필터(R1030 과 같은 자리)에 흰색을 섞고 그린 뒤 되돌린다 ──
 const MARK={};
-function whites(){const out=new Map();if(!on('white'))return out;const g=level('flash');if(!(g>0))return out;for(const e of G(()=>room.enemies,[])||[]){const s=S.get(e);if(!s?.white||!(e.flash>0)||!(e.hp>0))continue;const v=whiteAt(now()-s.at,large(e))*g;if(v>.01)out.set(String(e.id),v);}return out;}
+const CLUTCH=()=>window.__STORYWORLD_CLUTCH_R1564B__,WHITE=[1,1,.96],EMBER=[.95,.24,.1];// R1564b: 보스 준비 동작 예고빛(붉음)은 맞은 흰빛이 없을 때만
+function whites(){const out=new Map();if(!on('white'))return out;const g=level('flash');if(!(g>0))return out;for(const e of G(()=>room.enemies,[])||[]){if(!(e.hp>0))continue;const s=S.get(e),v=s?.white&&e.flash>0?whiteAt(now()-s.at,large(e))*g:0;if(v>.01){out.set(String(e.id),{v,c:WHITE});continue;}const b=(CLUTCH()?.glow?.(e)||0)*g;if(b>.01)out.set(String(e.id),{v:b,c:EMBER});}return out;}
 const enemyId=(ow,key)=>{const id=String(ow?.id||'');if(id)return id.replace(/^enemy:/,'');const m=/^enemy:(.+):\d+$/.exec(String(key));return m?m[1]:'';};
 function wrapGL(r){const gl=r.renderer;if(!gl||gl.r1553Wrapped===MARK)return;const base=gl.render;
  gl.render=function(scene,camera,...a){const undo=[];
   try{const pass=camera?.layers?.mask;if(scene===r.scene&&camera===r.camera&&(pass===4||pass===8)){const W=whites();if(W.size){const seen=new Set();
     for(const [key,row] of r.commands?.rows?.entries?.()||[]){const ow=row?.geometryState?.owner,mesh=row?.mesh,m=mesh?.material;if(ow?.kind!=='enemy'||ow.groundAligned===true||!m?.map||!(mesh.layers.mask&pass)||m.blending!==undefined&&m.blending!==1)continue;
-     const v=W.get(enemyId(ow,key)),f=m.userData?.filter;if(!v||!f?.m?.elements||!f.offset||seen.has(f))continue;seen.add(f);
-     const me=f.m.elements.slice(),o=[f.offset.x,f.offset.y,f.offset.z];for(let i=0;i<9;i++)f.m.elements[i]=me[i]*(1-v);f.offset.set(o[0]*(1-v)+v,o[1]*(1-v)+v,o[2]*(1-v)+v*.96);
+     const w=W.get(enemyId(ow,key)),v=w?.v,f=m.userData?.filter;if(!v||!f?.m?.elements||!f.offset||seen.has(f))continue;seen.add(f);
+     const me=f.m.elements.slice(),o=[f.offset.x,f.offset.y,f.offset.z];for(let i=0;i<9;i++)f.m.elements[i]=me[i]*(1-v);f.offset.set(o[0]*(1-v)+v*w.c[0],o[1]*(1-v)+v*w.c[1],o[2]*(1-v)+v*w.c[2]);
      undo.push(()=>{for(let i=0;i<9;i++)f.m.elements[i]=me[i];f.offset.set(o[0],o[1],o[2]);});stats.whites++;}}}}catch(e){fail(e);}
   try{return base.call(this,scene,camera,...a);}finally{for(const f of undo)try{f();}catch(e){fail(e);}}};
  gl.r1553Wrapped=MARK;}
@@ -108,8 +109,8 @@ let zk=1,zAt=0;
 function fits(k){const list=[player];for(const e of room?.enemies||[])if(e.hp>0&&(e.boss||e.midboss)&&room.engaged&&Math.hypot(e.x-player.x,e.y-player.y)<14)list.push(e);
  for(const a of list){const q=project(a.x,a.y),h=actorHeight()*(+a.combatProfile?.spriteRect?.height||1)*(+a.defScale||1),in0=q.x>8&&q.x<W-8&&q.y<H-8&&q.y-h>8;if(!in0)continue;/* 원래 밖이면 줌 탓이 아님 */
   const x=W/2+(q.x-W/2)*k,y=H*.52+(q.y-H*.52)*k;if(x<8||x>W-8||y>H-8||y-h*k<8)return false;}return true;}
-function zoomFactor(){let want=1;if(on('zoom')&&cinema()&&started&&!modal&&player){want=1;for(const k of [RULE.zoom,1.05])if(fits(k)){want=k;break;}}
- const t=G(()=>performance.now(),0)/1000,dt=clamp(t-zAt,0,.1);zAt=t;zk+=(want-zk)*(1-Math.exp(-4*dt));if(Math.abs(zk-want)<.001)zk=want;return zk;}
+function zoomFactor(){let want=1;if(on('zoom')&&cinema()&&started&&!modal&&player){want=1;for(const k of [RULE.zoom*(CLUTCH()?.cineMul?.()||1),RULE.zoom,1.05])if(fits(k)){want=k;break;}}
+ const t=G(()=>performance.now(),0)/1000,dt=clamp(t-zAt,0,.1);zAt=t;zk+=(want-zk)*(1-Math.exp(-4*dt));if(Math.abs(zk-want)<.001)zk=want;return zk*(1+(CLUTCH()?.kick?.()||0));}
 // ── 화면 흔들림: R750 이 쓴 translate 위에 더한다 ──
 const LAYERS=['game','phase1-webgl','combat-hud-r51'],mineT=new Map();
 function applyCam(){const off=modal||loading||!started,[x,y]=off?[0,0]:camAt(now()-cam.at,cam.amp*level('shake'));const act=Math.abs(x)+Math.abs(y)>.05;if(!act&&!mineT.size)return;
