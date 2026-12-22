@@ -35,20 +35,21 @@
  function uniforms(T){if(U)return U;
   U={r89Grade:{value:0},r89Sat:{value:.75},r89Gain:{value:.86},r89Tint:{value:new T.Vector3(1,1,1)},r89Knee:{value:.6},r89Compress:{value:.42},
    r89Faces:{value:new T.Vector3(.8,.6,1)},r89Grime:{value:.1},r89VoidGain:{value:.4},r89Dither:{value:0},r89FocusCount:{value:0},
-   r89Focus:{value:Array.from({length:MAX_FOCUS},()=>new T.Vector4(-1e4,-1e4,-1e4,0))},r89FocusR:{value:Array.from({length:MAX_FOCUS},()=>new T.Vector2(1,1))}};
+   r89Focus:{value:Array.from({length:MAX_FOCUS},()=>new T.Vector4(-1e4,-1e4,-1e4,0))},r89FocusR:{value:Array.from({length:MAX_FOCUS},()=>new T.Vector2(1,1))},r89Back:{value:Array.from({length:MAX_FOCUS},()=>new T.Vector2(-1e4,-1e4))}};
   return U;
  }
  const HEAD=`uniform float r89Grade;uniform float r89Sat;uniform float r89Gain;uniform vec3 r89Tint;uniform float r89Knee;uniform float r89Compress;
 uniform vec3 r89Faces;uniform float r89Grime;uniform float r89VoidGain;uniform float r89Dither;uniform int r89FocusCount;
-uniform vec4 r89Focus[${MAX_FOCUS}];uniform vec2 r89FocusR[${MAX_FOCUS}];varying vec3 r89WorldPos;varying vec3 r89WorldNormal;
+uniform vec4 r89Focus[${MAX_FOCUS}];uniform vec2 r89FocusR[${MAX_FOCUS}];uniform vec2 r89Back[${MAX_FOCUS}];varying vec3 r89WorldPos;varying vec3 r89WorldNormal;
 float r89Hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float r89Noise(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);return mix(mix(r89Hash(i),r89Hash(i+vec2(1.,0.)),u.x),mix(r89Hash(i+vec2(0.,1.)),r89Hash(i+vec2(1.,1.)),u.x),u.y);}
 float r89Bayer(vec2 p){vec2 q=mod(p,4.);int i=int(q.x)+int(q.y)*4;float m[16]=float[16](0.,8.,2.,10.,12.,4.,14.,6.,3.,11.,1.,9.,15.,7.,13.,5.);return (m[i]+.5)/16.;}
 `;
  // Occluders in front of a focused actor become a coarse ordered dither (the
  // classic isometric wall see-through) instead of a rebuilt rectangular hole.
+ // R1537: walls behind the actor (-x/-y side, r89Back) never cover it, so they stay solid; depth alone used to punch black holes in them.
  const DITHER=`if(r89Dither>.5&&r89WorldPos.y>.06){vec2 r89fc=gl_FragCoord.xy;float r89d=(r89WorldPos.x+r89WorldPos.z)*.5;
- for(int i=0;i<${MAX_FOCUS};i++){if(i>=r89FocusCount)break;vec4 f=r89Focus[i];if(r89d>f.z+.04){vec2 q=(r89fc-f.xy)/r89FocusR[i];float rr=dot(q,q);
+ for(int i=0;i<${MAX_FOCUS};i++){if(i>=r89FocusCount)break;vec4 f=r89Focus[i];if(r89d>f.z+.04&&r89WorldPos.x>r89Back[i].x&&r89WorldPos.z>r89Back[i].y){vec2 q=(r89fc-f.xy)/r89FocusR[i];float rr=dot(q,q);
  if(rr<1.){float keep=i==0?smoothstep(.62,1.,rr):mix(.38,1.,smoothstep(.45,1.,rr));if(fract(52.9829189*fract(dot(floor(r89fc),vec2(0.06711056,0.00583715))))>=keep)discard;}}}}
 `;
  function gradeCode(role){return `{vec3 c=gl_FragColor.rgb;float l=dot(c,vec3(.2126,.7152,.0722));
@@ -200,13 +201,26 @@ float r89Bayer(vec2 p){vec2 q=mod(p,4.);int i=int(q.x)+int(q.y)*4;float m[16]=fl
   const T=r.T;patch(doorMaterials(r).frame,'wall',T);patch(doorMaterials(r).sill,'wall',T);
   r.r89Doors=buildDoors(r,doors);r.r89DoorsSig=sig;r.spatialRoot.add(r.r89Doors);stats.doorBuilds=(stats.doorBuilds||0)+1;stats.doors=doors.length;}
 
+ // R1537: nearest wall face or floor edge on the far side (-x and -y) of a floor point, within BACK_REACH cells.
+ const BACK_REACH=6,NO_BACK=-1e4,layoutMemo=new WeakMap();
+ function backIndex(L){let m=layoutMemo.get(L);if(m)return m;const cells=new Set((L.floorCells||[]).map(c=>c[0]+','+c[1])),xs=[],ys=[];
+  for(const w of L.walls||[]){const e=w.endpoints;if(!e||e.length!==2)continue;const t=(Number(w.depth)||.24)/2,[[x0,y0],[x1,y1]]=e;
+   if(Math.abs(x1-x0)<1e-6)xs.push([x0+t,Math.min(y0,y1),Math.max(y0,y1)]);else if(Math.abs(y1-y0)<1e-6)ys.push([y0+t,Math.min(x0,x1),Math.max(x0,x1)]);}
+  m={cells,xs,ys};layoutMemo.set(L,m);return m;}
+ function backBounds(L,x,y){const out={x:NO_BACK,y:NO_BACK};if(!L||!Number.isFinite(x+y))return out;const m=backIndex(L),R=.35;
+  const near=(list,u,v)=>{let b=NO_BACK;for(const [f,a,c] of list)if(f<=u&&f>b&&u-f<=BACK_REACH&&a<v+R&&c>v-R)b=f;return b;};out.x=near(m.xs,x,y);out.y=near(m.ys,y,x);
+  const cx=Math.floor(x),cy=Math.floor(y);if(m.cells.has(cx+','+cy)){for(let i=1;i<=BACK_REACH;i++)if(!m.cells.has((cx-i)+','+cy)){if(x-(cx-i+1)<=BACK_REACH)out.x=Math.max(out.x,cx-i+1);break;}
+   for(let i=1;i<=BACK_REACH;i++)if(!m.cells.has(cx+','+(cy-i))){if(y-(cy-i+1)<=BACK_REACH)out.y=Math.max(out.y,cy-i+1);break;}}
+  return out;}
+ const backOf=(L,x,y)=>{try{return backBounds(L,x,y);}catch(error){stats.errors++;lastError=String(error);return{x:NO_BACK,y:NO_BACK};}};
+
  function focusList(r,frame){const list=[];if(!prefs.dither||!active(frame))return list;
   const p=r.projection,zoom=p.zoom||1,hero=frame.entities?.find(e=>e.hero&&Number.isFinite(e.x+e.y));if(!hero)return list;
   const sight=window.__STORYWORLD_SIGHT24__,actors=[hero,...(frame.entities||[]).filter(e=>e!==hero&&e.alive!==false&&e.enemy&&Number.isFinite(e.x+e.y)&&Math.hypot(e.x-hero.x,e.y-hero.y)<11&&(!sight?.enabled||sight.pointVisible(e.x,e.y))).sort((a,b)=>Math.hypot(a.x-hero.x,a.y-hero.y)-Math.hypot(b.x-hero.x,b.y-hero.y))].slice(0,FOCUS_R172);
   // The hero window also opens the floor around the feet: camera-side boundary
   // walls and the exterior roof otherwise hide ~4 units of walkable floor, which
   // reads as walking on a roof (R93).
-  for(const e of actors){const s=p.worldToScreen(e.x,e.y),h=Math.max(30,(e.height||66)*zoom);list.push(e.hero?{x:s.x,y:s.y-h*.25,depth:(e.x+e.y)/2,rx:h*1.8,ry:h*1.4}:{x:s.x,y:s.y-h*.5,depth:(e.x+e.y)/2,rx:h*.42,ry:h*.62});}
+  for(const e of actors){const s=p.worldToScreen(e.x,e.y),h=Math.max(30,(e.height||66)*zoom);const back=backOf(frame.exploration,e.x,e.y);list.push(e.hero?{back,x:s.x,y:s.y-h*.25,depth:(e.x+e.y)/2,rx:h*1.8,ry:h*1.4}:{back,x:s.x,y:s.y-h*.5,depth:(e.x+e.y)/2,rx:h*.42,ry:h*.62});}
   stats.focusMax=Math.max(stats.focusMax,list.length);return list;
  }
 
@@ -228,7 +242,7 @@ float r89Bayer(vec2 p){vec2 q=mod(p,4.);int i=int(q.x)+int(q.y)*4;float m[16]=fl
    try{
     const scale=r.renderer.domElement.width/Math.max(1,r.projection.width),bufH=r.renderer.domElement.height;
     U.r89Dither.value=plan.focus.length?1:0;U.r89FocusCount.value=plan.focus.length;
-    plan.focus.forEach((f,i)=>{U.r89Focus.value[i].set(f.x*scale,bufH-f.y*scale,f.depth,0);U.r89FocusR.value[i].set(f.rx*scale,f.ry*scale);});
+    plan.focus.forEach((f,i)=>{U.r89Focus.value[i].set(f.x*scale,bufH-f.y*scale,f.depth,0);U.r89FocusR.value[i].set(f.rx*scale,f.ry*scale);U.r89Back.value[i].set(f.back.x,f.back.y);});
     // Whole-wall fades (R54) are replaced by the dither while it is on. The
     // native state is restored after this pass so turning the option off is exact.
     if(plan.focus.length)for(const e of r.wallRows?.values()||[]){const st=e.mesh?.userData?.occlusion54;if(!st)continue;st.materials.forEach((m,i)=>{
@@ -322,7 +336,7 @@ float r89Bayer(vec2 p){vec2 q=mod(p,4.);int i=int(q.x)+int(q.y)*4;float m[16]=fl
 
  window.__STORYWORLD_WORLD_RETRO_R89__=Object.freeze({
   prefs:()=>({...prefs}),set(patch={}){for(const k of Object.keys(DEFAULTS))if(Object.prototype.hasOwnProperty.call(patch,k))prefs[k]=patch[k];if(!LIGHT.hasOwnProperty(prefs.light))prefs.light=DEFAULTS.light;save();return{...prefs};},
-  storageKey:STORE_KEY,falloff,
+  storageKey:STORE_KEY,falloff,backBounds,
   // QA switch for A/B measurement of the idle texture cache (not persisted).
   textureCache(on){texCacheOn=!!on;return texCacheOn;},
   inspect:()=>({revision:'R89-world-retro',prefs:{...prefs},stats:{...stats},textureCache:{...texStats},lastError,savesTouched:false,collisionChanged:false,damageChanged:false,nativeCutawaysWhileDither:'suppressed (focus withheld from wall/roof batches)'})

@@ -93,15 +93,20 @@ function rowsOf(image,b){const H=64,Wd=Math.max(8,Math.min(160,Math.round(H*b.w/
  while(rows.length&&rows[0]===0)rows.shift();return rows;}
 function rowsFor(path,b,image){const k=path+'|'+[b.x|0,b.y|0,b.w|0,b.h|0].join(',');if(rowMemo.has(k))return rowMemo.get(k);let v=null;try{v=rowsOf(image,b);}catch(e){fail(e);v=null;}if(rowMemo.size>800)rowMemo.clear();rowMemo.set(k,v);return v;}
 // 겹친 납작 타원 셋(바깥 옅게 → 밑동 가운데 짙게): 가장자리 선이 없어 '떠 있는 원판'으로 읽히지 않는다(R1366 심사 보완)
-function paintContact(c,x,y,alpha){if(!c||typeof ctx==='undefined')return;ctx.save();try{ctx.globalAlpha*=clampA(alpha);const cy=y-c.lift-c.ry*.2;
+// R1537: 조형물 범위 안에서 그린 타원은 3D 기록기가 깊이 검사 없는 맨 위 층에 올려, 벽 뒤에 숨은 조형물의 그림자가 벽 위에 비치고 앞 조형물 몸도 덮었다
+//  → R329 그림자처럼 바닥에 눕힌 별도 범위로 기록한다(벽·몸 뒤로 가려짐).
+function paintContact(c,x,y,alpha,p){if(!c||typeof ctx==='undefined')return;if(p&&typeof ctx.scope==='function'){let f=p;try{f=window.__STORYWORLD_PROPS_TIDY_R412__?.footOf?.(p)||p;}catch(_){}
+  if(fin(f.x+f.y)){ctx.scope({id:'r1366:contact:'+(p.id??Math.round(f.x*8)+','+Math.round(f.y*8)),kind:'effect',x:f.x,y:f.y,groundAligned:true,r329Shadow:true},()=>paintEllipses(c,x,y,alpha));return;}}
+ paintEllipses(c,x,y,alpha);}
+function paintEllipses(c,x,y,alpha){ctx.save();try{ctx.globalAlpha*=clampA(alpha);const cy=y-c.lift-c.ry*.2;
  for(const [k,f] of [[.9,.3],[.68,.38],[.42,.5]]){ctx.fillStyle='rgba(0,0,0,'+(c.alpha*f).toFixed(3)+')';ctx.beginPath();ctx.ellipse(x,cy,c.rx*k,c.ry*(.55+.45*k),0,0,Math.PI*2);ctx.fill();}}finally{ctx.restore();}stats.contact++;}
 const clampA=a=>fin(a)?Math.max(0,Math.min(1,a)):1;
-let depth=0,pend=null;
+let depth=0,pend=null,curProp=null;
 function install(){
  if(typeof drawProp==='function'){const base=drawProp;drawProp=function(p,...a){if(!prefs.on)return base.call(this,p,...a);
-   if(p&&String(p.r303Hide||'').startsWith('r1366'))return;depth++;const keep=pend;pend=null;try{return base.call(this,p,...a);}finally{pend=keep;depth--;}};}
+   if(p&&String(p.r303Hide||'').startsWith('r1366'))return;depth++;const keep=pend,prev=curProp;pend=null;curProp=p;try{return base.call(this,p,...a);}finally{pend=keep;curProp=prev;depth--;}};}
  if(typeof shadow==='function'){const base=shadow;shadow=function(x,y,radius,opt){if(prefs.on&&prefs.ground&&depth>0&&fin(x+y)){pend={x,y,alpha:clampA(opt?.alpha??1)*(1-clampA(opt?.lift||0)*.6)};return;}return base.apply(this,arguments);};}
- const take=(path,x,y,h,b,image)=>{const d=pend;pend=null;if(!d||!image||!(h>0)||!b)return;const rows=rowsFor(path,b,image);const c=contact(rows,b.w/b.h,h,h*b.w/b.h);if(c)paintContact(c,x,y,d.alpha);};
+ const take=(path,x,y,h,b,image)=>{const d=pend;pend=null;if(!d||!image||!(h>0)||!b)return;const rows=rowsFor(path,b,image);const c=contact(rows,b.w/b.h,h,h*b.w/b.h);if(c)paintContact(c,x,y,d.alpha,curProp);};
  if(typeof sprite==='function'){const base=sprite;sprite=function(path,x,y,height,opt){if(pend&&depth>0&&typeof path==='string'){try{const row=typeof readyImage==='function'?readyImage(path):null;if(row?.image){const b=row.crop||{x:0,y:0,w:row.image.naturalWidth||row.image.width,h:row.image.naturalHeight||row.image.height};take(path,x,y,height,b,row.image);}else pend=null;}catch(e){fail(e);pend=null;}}return base.apply(this,arguments);};}
  if(typeof drawAssetFrame3==='function'){const base=drawAssetFrame3;drawAssetFrame3=function(path,frame,x,y,height,opt){if(pend&&depth>0&&typeof path==='string'){try{const row=typeof readyImage==='function'?readyImage(path):null,sr=frame?.sourceRect||frame?.frame?.sourceRect;
    if(row?.image&&sr){take(path+'#'+sr.join(','),x,y,height,{x:sr[0],y:sr[1],w:sr[2],h:sr[3]},row.image);}else pend=null;}catch(e){fail(e);pend=null;}}return base.apply(this,arguments);};}

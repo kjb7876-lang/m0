@@ -1,0 +1,70 @@
+// R1537 맵 그림 결함 4건 — CPU 검사(화면 검증 아님, GPU·실기기 미검증).
+//  ① 정사각 바위 그림에 '오른쪽 절반'을 달라고 하면 그림 밖을 읽어 절벽 절반이 새까맣게 나오던 것(추락 dist06)
+//  ② 영웅 옆·뒤쪽 벽까지 투시로 지워 벽에 검은 구멍이 나던 것(실내 벽 R89, 바위 지형 R204)
+//  ③ 조형물 밑동 접촉 그림자가 깊이 검사 없이 벽·조형물 몸 위에 덧그려지던 것(R1366)
+//  ④ 보스방 가운데 외딴 1칸 바위 조각(dist03·dist05·ep1b01·ep1b08 의 (10,9))
+const fs=require('fs'),path=require('path'),vm=require('vm'),crypto=require('crypto');
+const R=path.join(__dirname,'..','..'),RT=path.join(R,'runtime-text'),C=f=>fs.readFileSync(path.join(R,'client-source',f),'utf8');
+const checks=[];const ok=(n,p,d)=>checks.push({name:n,pass:!!p,detail:d});
+const FILES=['cave-r204.js','world-retro-r89.js','props-declutter-r1366.js'];
+const man=new Map(JSON.parse(fs.readFileSync(path.join(R,'runtime-manifest.json'),'utf8')).files.map(f=>[f.path,f.sha256]));
+for(const f of FILES){const s=fs.readFileSync(path.join(RT,f));ok(f+' 배포 사본·목록 해시가 원본과 같다',s.toString('utf8')===C(f)&&man.get(f)===crypto.createHash('sha256').update(s).digest('hex'));}
+ok('pages.yml 이 이 검사를 돌린다',fs.readFileSync(path.join(R,'..','.github','workflows','pages.yml'),'utf8').includes('r96/qa/r1537/r1537-cpu-check.cjs'));
+const cave=C('cave-r204.js'),retro=C('world-retro-r89.js'),decl=C('props-declutter-r1366.js');
+
+// ---- ① ----
+{const src=cave.match(/function tileTex\([\s\S]*?return t;\}/)[0];let call=null;
+ const document={createElement:()=>({getContext:()=>({drawImage:(...a)=>{call=a;}})})},T={CanvasTexture:function(){}};
+ const tileTex=vm.runInNewContext('('+src+')',{document,Math});
+ const read=(w,h,half)=>{tileTex(T,{spatialResources:new Set()},{naturalWidth:w,naturalHeight:h},half);const [,sx,sy,sw,sh]=call;return [sx,sy,sw,sh];};
+ for(const [w,h,half,want] of [[1024,1024,1,[0,0,1024,1024]],[1024,1024,0,[0,0,1024,1024]],[1024,1024,undefined,[0,0,1024,1024]],[2048,1024,1,[1024,0,1024,1024]],[2048,1024,0,[0,0,1024,1024]],[2048,1024,undefined,[0,0,2048,1024]],[512,1024,1,[0,0,512,1024]]]){
+  const g=read(w,h,half);ok(`질감 읽는 자리 ${w}x${h} half=${half}`,JSON.stringify(g)===JSON.stringify(want),g);}
+}
+
+// ---- ② ----
+const sandbox=()=>{class Probe{render(){this.camera.layers.set(2);this.renderer.render(this.scene,this.camera);}clearScene(){}dispose(){}}
+ const w={StoryPhase1:{ThreeRenderer:Probe,explorationBlocked:()=>false}},c=vm.createContext({window:w,document:{querySelector:()=>null},localStorage:{getItem:()=>null,setItem(){}},performance:{now:()=>0},console});vm.runInContext(retro,c);return w;};
+{const api=sandbox().__STORYWORLD_WORLD_RETRO_R89__,B=api.backBounds;ok('뒤쪽 벽 경계 함수가 있다',typeof B==='function');
+ if(typeof B==='function'){const cells=[];for(let y=0;y<12;y++)for(let x=0;x<12;x++)cells.push([x,y]);const wall=(x0,y0,x1,y1,id='w')=>({id,endpoints:[[x0,y0],[x1,y1]],depth:.24}),L=(walls=[],fc=cells)=>({floorCells:fc,walls}),near=(a,b)=>Math.abs(a-b)<1e-6,eq=(g,x,y)=>g&&(x===null?g.x<-1e3:near(g.x,x))&&(y===null?g.y<-1e3:near(g.y,y));
+  let g=B(L(),6.5,6.5);ok('경계: 6칸 안에 아무 벽도 없으면 제한 없음',eq(g,null,null),g);
+  g=B(L(),2.5,6.5);ok('바닥이 끝나는 자리도 뒤쪽 벽으로 본다',eq(g,0,null),g);
+  g=B(L([wall(5,4,5,9)]),5.5,6.5);ok('서쪽(-x) 벽판의 방 쪽 면',eq(g,5.12,null),g);
+  g=B(L([wall(4,5,9,5)]),6.5,5.4);ok('북쪽(-y) 벽판의 방 쪽 면',eq(g,null,5.12),g);
+  g=B(L([wall(8,4,8,9),wall(4,8,9,8)]),6.5,6.5);ok('회귀: 카메라 쪽(+x·+y) 벽은 뒤쪽으로 세지 않는다(투시 유지)',eq(g,null,null),g);
+  g=B(L([wall(6,8,6,11)]),6.5,6.5);ok('영웅 줄에 닿지 않는 벽은 세지 않는다',eq(g,null,null),g);
+  g=B(L([wall(3,4,3,9),wall(5,4,5,9)]),5.5,6.5);ok('겹치면 가장 가까운 벽',eq(g,5.12,null),g);
+  g=B(L([wall(5,4,5,9)]),5.13,6.5);ok('경계: 벽에 딱 붙어 서도 영웅보다 앞으로 나오지 않는다',g&&g.x<=5.13&&near(g.x,5.12),g);
+  for(const bad of [null,{},{floorCells:[],walls:null}])ok('빈 지도 안전 '+JSON.stringify(bad),eq(B(bad,3,3),null,null));}
+}
+{// 실제 셰이더 글의 버리기 조건을 자바스크립트로 옮겨 점마다 확인한다
+ const m=retro.match(/const DITHER=`([\s\S]*?)`;/)[1];ok('R89 투시 셰이더가 뒤쪽 벽 경계를 뺀다',/r89Back\[i\]/.test(m)&&/uniform vec2 r89Back\[/.test(retro));
+ const cond=m.match(/if\((r89d>f\.z\+\.04[^{]*)\)\{/);const f=cond&&new Function('r89WorldPos','f','b','r89d','return '+cond[1].replace(/r89Back\[i\]/g,'b'));
+ const cut=(x,z,b)=>f({x,z},{z:(5.5+6.5)/2},b,(x+z)/2);const b={x:5.12,y:-1e4};
+ ok('왼쪽 뒷벽은 지우지 않고, 앞벽은 계속 지운다',f&&!cut(5.12,9,b)&&!cut(4.9,8,b)&&cut(7,8,b)&&cut(5.6,8,b)&&cut(9,7.5,b)&&!cut(6,5,b));}
+{const m=cave.match(/function cutaway\([\s\S]*?discard;\}\}'\);\}/)?.[0]||'';ok('R204 바위 투시도 뒤쪽 경계를 뺀다',/uniform vec2 r204Back/.test(m)&&/r204CutP\.x>r204Back\.x/.test(m)&&/r204CutP\.z>r204Back\.y/.test(m)&&(cave.match(/r204Back:\{value:/g)||[]).length===(cave.match(/r204Hero:\{value:/g)||[]).length);}
+
+// ---- ③ ----
+{const log=[];let scope=null;const ctx={globalAlpha:1,save(){},restore(){},beginPath(){},ellipse(...a){log.push({kind:'ellipse',scope,a});},fill(){},scope(o,fn){const keep=scope;scope=o;try{return fn();}finally{scope=keep;}}};
+ class OffscreenCanvas{constructor(w,h){this.width=w;this.height=h;}getContext(){return{drawImage(){},getImageData:(x,y,w,h)=>({data:new Uint8ClampedArray(w*h*4).fill(255)})};}}
+ const run=(withScope)=>{log.length=0;const c={...ctx};if(!withScope)delete c.scope;const sb={console,Math,JSON,Set,Map,WeakMap,Array,Object,Number,String,RegExp,OffscreenCanvas,ctx:c,performance:{now:()=>0},setInterval(){},localStorage:{getItem:()=>null,setItem(){}},window:{},room:null,
+   readyImage:()=>({image:{naturalWidth:100,naturalHeight:100},crop:{x:0,y:0,w:100,h:100}}),project:(x,y)=>({x:(x-y)*32,y:(x+y)*16})};vm.createContext(sb);
+  vm.runInContext(`function shadow(){}function sprite(){}function drawAssetFrame3(){}function drawProp(p){shadow(10,20,8,{});sprite(p.path,10,20,60,{});}`,sb);vm.runInContext(decl,sb);vm.runInContext(`drawProp({id:'regional-detail:hub:2',path:'a.webp',x:9.21,y:3.32});`,sb);return log.slice();};
+ const a=run(true);ok('접촉 그림자 타원 셋을 그린다',a.length===3,a.length);
+ ok('접촉 그림자는 바닥에 눕힌 범위로 기록된다(벽·조형물 뒤로 가려짐)',a.length&&a.every(q=>q.scope?.groundAligned===true&&q.scope.kind==='effect'&&q.scope.x===9.21&&q.scope.y===3.32&&/regional-detail:hub:2/.test(q.scope.id)),a[0]?.scope);
+ ok('회귀: 범위 기능이 없는 2D 그리기에서도 그대로 그린다',run(false).length===3);
+}
+
+// ---- ④ ----
+{const mk=()=>{const sb={console,Math,JSON,Set,Map,WeakMap,Promise,Float32Array,Uint8Array,Int32Array,Array,Object,Number,String,Error,performance:{now:()=>0},setInterval:()=>0,localStorage:{getItem:()=>null,setItem(){}},window:{StoryPhase1:{ThreeRenderer:Object.assign(function(){},{prototype:{render(){}}}),attachSight24(){}}}};vm.createContext(sb);vm.runInContext(`var room=null,player={x:4.5,y:4.5};function blocked(){return false;}function makeRoom(id){return {id};}async function enterRegion(){}`,sb);vm.runInContext(cave,sb);return sb.window;};
+ const lay=(holes,walls,doors=[])=>{const H=new Set(holes.map(String)),fc=[];for(let y=1;y<=30;y++)for(let x=1;x<=30;x++)if(!H.has(String([x,y])))fc.push([x,y]);return{bounds:[0,0,32,32],floorCells:fc,walls:walls.map((e,i)=>({id:'w'+i,endpoints:e,depth:.24})),worldR74:{doors}};};
+ const box=(x,y)=>[[[x,y],[x+1,y]],[[x,y+1],[x+1,y+1]],[[x,y],[x,y+1]],[[x+1,y],[x+1,y+1]]],hook=L=>mk().__STORYWORLD_LAYOUT_HOOK_R204__('dist05',L)||L,has=(L,x,y)=>L.floorCells.some(c=>c[0]===x&&c[1]===y),touch=(L,x,y)=>L.walls.filter(w=>w.endpoints.every(p=>p[0]>=x&&p[0]<=x+1&&p[1]>=y&&p[1]<=y+1)).length;
+ const door=[{id:'door-2',x:16,y:14,width:30,depth:.4}];/* 문 폭이 넓어 넓히기(widen)가 손대지 않는 자리 = 실제 보스방과 같은 조건 */
+ let o=hook(lay([[10,9]],[box(10,9)[0],box(10,9)[2]],door));ok('벽판이 두 장만 남은 외딴 1칸(문에서 7칸)도 바닥이 된다',has(o,10,9)&&touch(o,10,9)===0,{floor:has(o,10,9),walls:touch(o,10,9)});
+ o=hook(lay([[20,20]],box(20,20),door));ok('문에서 먼 외딴 1칸도 바닥이 된다',has(o,20,20)&&touch(o,20,20)===0);
+ o=hook(lay([[20,20],[21,20],[20,21],[21,21]],[],door));ok('회귀: 2×2 바위는 그대로',!has(o,20,20)&&!has(o,21,21));
+ o=hook(lay([[20,20],[21,21]],[...box(20,20),...box(21,21)],door));ok('회귀: 모서리로 이어진 바위는 그대로',!has(o,20,20)&&!has(o,21,21));
+ o=hook(lay([[20,20]],[[[14,20],[26,20]]],door));ok('회귀: 긴 벽이 지나가는 칸은 벽이 남고 칸도 그대로',!has(o,20,20)&&o.walls.some(w=>Math.abs(w.endpoints[0][0]-w.endpoints[1][0])===12));
+ const o2=hook(lay([[10,9]],[box(10,9)[0]],door));ok('칸이 겹쳐 들어가지 않는다',new Set(o2.floorCells.map(String)).size===o2.floorCells.length);
+}
+const bad=checks.filter(c=>!c.pass);for(const c of checks)console.log((c.pass?'ok   ':'FAIL ')+c.name+(c.pass||c.detail===undefined?'':' '+JSON.stringify(c.detail)));
+console.log('R1537 CPU '+(checks.length-bad.length)+'/'+checks.length);process.exitCode=bad.length?1:0;

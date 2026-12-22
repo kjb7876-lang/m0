@@ -77134,8 +77134,8 @@
     },
     {
       "path": "cave-r204.js",
-      "bytes": 144516,
-      "sha256": "734e450f66ea4a03880e61457cbe0ee0d883a25eca532d97a6e677e2836fe391"
+      "bytes": 146482,
+      "sha256": "cee7b6146ec83ff06f7e00a6cc247c8129862359ce40070953781134f414d740"
     },
     {
       "path": "cemetery-r1298.js",
@@ -79724,8 +79724,8 @@
     },
     {
       "path": "props-declutter-r1366.js",
-      "bytes": 24759,
-      "sha256": "7df80f8b0e8368813d95208c068feaca89f7dafd09e41b3acf0a68747b7c444b"
+      "bytes": 25517,
+      "sha256": "d1a5bfd4feb1589f87da506383a861ef3a07d703ea6997d865d3a6dc81d12d78"
     },
     {
       "path": "props-fit-r303.js",
@@ -80739,8 +80739,8 @@
     },
     {
       "path": "world-retro-r89.js",
-      "bytes": 33886,
-      "sha256": "b45b5c99e0a380cfd35732d9dc9ac81982a606a616ac7f4a7d9050586436ee7e"
+      "bytes": 35718,
+      "sha256": "28662155e9febd0397f07d71ed68685c8e8679045df36278af54e372b0e5a27f"
     },
     {
       "path": "world-tiles-r118.js",
@@ -80759,7 +80759,7 @@
     }
   ],
   "fileCount": 16151,
-  "totalBytes": 2300090765,
+  "totalBytes": 2300095321,
   "webHTMLSha256": "62c2e39b9fc7963e3a92352d95f6460ae5487e216810b38cd59e3c7d71677d85",
   "largest": [
     {
