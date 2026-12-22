@@ -2105,6 +2105,8 @@ jobs:
       - name: R940 read-only state snapshot for QA (events, first-hit-after-entry, boss kill time; no game writes) CPU check
         run: node r96/qa/r940/r940-cpu-check.cjs
       - name: Revalidate every release byte after all tests
+        env:
+          R96_RELEASE_BYTES_ONLY: '1'
         run: python scripts/verify-r96-release.py
       - uses: actions/upload-artifact@v4
         if: always()
