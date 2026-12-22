@@ -1,0 +1,28 @@
+// R1547 빌려 온 보스(스토리텔러 등)가 공격 자세 그림이 없어 한 번도 공격하지 않던 것 — 헤드리스 브라우저 검사(실기기·손맛 미검증)
+//  실행: [SW_URL=…] [ONLY=F,G,H] [Z=구역,구역] node r1547-boss-browser.mjs
+import {createRequire} from 'node:module';const {chromium}=createRequire(import.meta.url)('playwright');
+const E=process.env,URL=E.SW_URL||'http://127.0.0.1:4410/m0/',ONLY=(E.ONLY||'F,G,H').split(','),ZONES=(E.Z||'sz115-RF-1').split(',');let fails=0;const check=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++;};
+const b=await chromium.launch();
+async function open(block){const ctx=await b.newContext({viewport:{width:480,height:270}});await ctx.addInitScript(()=>{localStorage.setItem('storyworld.r790.npc','{"on":false}');localStorage.setItem('storyworld.r183.scene3d','{"on":false}');});
+ const p=await ctx.newPage();p.errs=[];p.asked=0;p.on('pageerror',e=>p.errs.push(String(e.stack||e).slice(0,300)));if(block)await p.route(block,r=>{p.asked++;return r.fulfill({status:404,body:''});});
+ const skip=()=>p.evaluate(()=>{for(let i=0;i<200&&storyScene;i++)advanceScene();if(modal)closePanel(true);}).catch(()=>{});p.skip=skip;
+ await p.goto(URL,{timeout:240000});await p.locator('#campaignNew54').click({timeout:240000});await p.locator('#slotConfirmR73').click();await p.waitForFunction(()=>started&&!loading,null,{timeout:240000});await skip();
+ await p.evaluate(()=>window.__STORYWORLD_CHEAT777__.activate('777'));await p.waitForFunction(()=>!loading,null,{timeout:90000});await skip();return p;}
+async function fight(p,zone,secs){await p.evaluate(z=>window.__STORYWORLD_SAMONG_R103__.goZone(z),zone);await p.waitForFunction(()=>!loading,null,{timeout:120000});await p.skip();
+ return p.evaluate(async([zone,secs])=>{const A=window.__STORYWORLD_SAMONG_R103__,Z=window.__STORYWORLD_SAMONG_ZONES_R115__.chapters,ep=Object.keys(Z).find(k=>Z[k].some(z=>z.id===zone)),z=Z[ep].find(z=>z.id===zone);
+  let e=room.enemies.find(e=>e.boss&&e.hp>0);if(!e){const bs=z.boss||A.episodes.find(q=>q.key===ep).boss;e=A.spawnMob(bs.donor,{x:player.x+3,y:player.y},{boss:true,name:bs.name,tag:'t1547'});e.samongBoss=true;}
+  const at={x:player.x,y:player.y},M=()=>window.__STORYWORLD_HOSPITAL_MOTION_R53__;room.enemies=[e];e.spawnState='active';e.graceUntil=0;room.engaged=true;e.phaseStage='active';e.x=at.x+2.5;e.y=at.y;const W=Date.now();while(Date.now()-W<4000)await new Promise(r=>setTimeout(r,100));/* 그림이 올 시간 */
+  let n=0,la=null,rw=false,hits=0,r6=null,denied=0;const h0=hurt;hurt=function(){hits++;return h0.apply(this,arguments);};const t0=time,w0=Date.now();
+  try{let k=0;while(time-t0<secs&&Date.now()-w0<120000){if(modal)closePanel(true);for(let i=0;i<50&&storyScene;i++)advanceScene();player.x=at.x;player.y=at.y;player.hp=maxHP();e.hp=e.maxHp*.9;room.enemies=room.enemies.filter(q=>q===e);tick(1/30);
+   if(e.attack&&e.attack!==la){la=e.attack;n++;}if(e.rangedWindup>0&&!rw)n++;rw=e.rangedWindup>0;if(e.r61Action&&e.r61Action!==r6){r6=e.r61Action;n++;}if(!M().canPhysical(e))denied++;if(++k%10===0)await new Promise(r=>setTimeout(r,0));}}finally{hurt=h0;}
+  return {name:e.name,nid:e.nativeId,basic:n,hits,phys:M().canPhysical(e),denied,secs:+(time-t0).toFixed(1),r:window.__STORYWORLD_MOB_REACH_R1547__?.inspect().stats};},[zone,secs]);}
+await Promise.all([(async()=>{if(!ONLY.includes('F'))return;const p=await open();for(const z of ZONES){const r=await fight(p,z,10);console.log('F',z,JSON.stringify(r));
+  check(r.phys===true,'F '+r.name+' 공격 자세 그림 준비됨');check(r.basic>=2,'F '+r.name+' 10초 동안 기본 공격 2번 이상 — '+r.basic);check(r.hits>=1,'F '+r.name+' 실제로 영웅을 맞힘 '+r.hits);}check(p.errs.length===0,'F 오류 0 '+p.errs.join('|'));})(),
+ // 경계: 그 그림을 끝내 못 받으면 보이지 않는 공격을 만들지 않고(관문 유지) 멈추지도 않는다
+ (async()=>{if(!ONLY.includes('G'))return;const p=await open('**/c103-boss-poses.png*');const r=await fight(p,'sz115-RF-1',6);console.log('G',JSON.stringify(r),'요청',p.asked);check(p.asked>=1,'G 없는 그림을 청함 '+p.asked);check(r.phys===false&&r.basic===0,'G 자세 그림이 없으면 기본 공격 없음 '+r.basic);check(p.asked<=20,'G 요청 폭주 없음 '+p.asked);check(p.errs.length===0,'G 오류 0 '+p.errs.join('|'));})(),
+ // H 원거리(R1210) 공격을 겨누고 쏘는 동안 몸이 대기 그림이 아니라 공격 그림이다(얼굴 없는 학생)
+ (async()=>{if(!ONLY.includes('H'))return;const p=await open();await p.evaluate(()=>window.__STORYWORLD_SAMONG_R103__.goZone('sz115-S02-1'));await p.waitForFunction(()=>!loading,null,{timeout:120000});await p.skip();await p.waitForFunction(()=>room.enemies.some(e=>e.name==='얼굴 없는 학생'&&e.hp>0),null,{timeout:60000,polling:300}).catch(()=>{});
+  const r=await p.evaluate(async()=>{const e=room.enemies.find(e=>e.name==='얼굴 없는 학생'&&e.hp>0);if(!e)return null;const at={x:player.x,y:player.y},out={aim:0,atk:0,other:[]};room.enemies=[e];e.spawnState='active';e.x=at.x+4;e.y=at.y;let pend=null;const bd=drawEnemy;drawEnemy=function(q,...a){const C=ctx&&ctx.commands,n=C?C.length:0,m=q===e&&q.r1210?.mode;const o=bd.call(this,q,...a);/* 몸 그림은 바깥 단계에서 바뀐다 → 다음 프레임에 남은 명령을 읽는다 */if(pend&&q===e){const s=pend.L.filter(c=>c&&c.kind==='image'&&pend.C.includes(c)).map(c=>String(c.sourcePath||c.image?.src||''));pend=null;out.aim++;if(s.some(x=>/atk_/.test(x)))out.atk++;else if(out.other.length<3)out.other.push(s.map(x=>x.slice(-70)));}if(m&&C)pend={C,L:C.slice(n)};return o;};
+   const W=Date.now();while(Date.now()-W<60000&&out.aim<25){if(modal)closePanel(true);for(let i=0;i<50&&storyScene;i++)advanceScene();player.x=at.x;player.y=at.y;player.hp=maxHP();e.hp=e.maxHp;room.enemies=[e];if(!e.r1210?.mode){e.x=at.x+4;e.y=at.y;}tick(1/60);await new Promise(r=>requestAnimationFrame(r));}drawEnemy=bd;return out;});
+  console.log('H',JSON.stringify(r));check(r&&r.aim>=10,'H 겨누기·쏘기 장면 '+r?.aim);check(r&&r.atk>=r.aim*.8,'H 그 80% 이상이 공격 그림 '+r?.atk+'/'+r?.aim);})()]);
+await b.close();console.log(fails?'FAILED '+fails:'ALL OK');process.exit(fails?1:0);
