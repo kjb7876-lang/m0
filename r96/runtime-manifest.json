@@ -80769,13 +80769,13 @@
     },
     {
       "path": "world-retro-r89.js",
-      "bytes": 38366,
-      "sha256": "70ec0947c06a5258297f026c47af0efc26665fe9ac1f4f10c06347fd9e0b85ca"
+      "bytes": 38395,
+      "sha256": "9cd1684d2953ee03fef63029f85c4ac3fa394b56693ea641e3fc324df0533a7b"
     },
     {
       "path": "world-tiles-r118.js",
       "bytes": 14530,
-      "sha256": "5a74f64dc9d918700c2223ef92dfece414029eb766bac370ce1ad2d9c183b16e"
+      "sha256": "c324af1603f06a8d74eff82aed0fc4d755d8edf77e8373d593f2cbcb01b47dea"
     },
     {
       "path": "world-visual-r78.js",
@@ -80789,7 +80789,7 @@
     }
   ],
   "fileCount": 16157,
-  "totalBytes": 2301090756,
+  "totalBytes": 2301090785,
   "webHTMLSha256": "62c2e39b9fc7963e3a92352d95f6460ae5487e216810b38cd59e3c7d71677d85",
   "largest": [
     {

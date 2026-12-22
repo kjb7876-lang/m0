@@ -213,7 +213,7 @@ float r89Bayer(vec2 p){vec2 q=mod(p,4.);int i=int(q.x)+int(q.y)*4;float m[16]=fl
  // R1537: nearest wall face or floor edge on the far side (-x and -y) of a floor point, within BACK_REACH cells.
  const BACK_REACH=6,NO_BACK=-1e4,layoutMemo=new WeakMap();
  function backIndex(L){let m=layoutMemo.get(L);if(m)return m;const cells=new Set((L.floorCells||[]).map(c=>c[0]+','+c[1])),xs=[],ys=[];
-  for(const w of L.walls||[]){const e=w.endpoints;if(!e||e.length!==2)continue;const t=(Number(w.depth)||.24)/2,[[x0,y0],[x1,y1]]=e;
+  for(const w of L.walls||[]){const e=w.endpoints;if(!e||e.length!==2)continue;const t=Math.min(Number(w.depth)||.24,Number(w.width)||1/0)/2,[[x0,y0],[x1,y1]]=e;
    if(Math.abs(x1-x0)<1e-6)xs.push([x0+t,Math.min(y0,y1),Math.max(y0,y1)]);else if(Math.abs(y1-y0)<1e-6)ys.push([y0+t,Math.min(x0,x1),Math.max(x0,x1)]);}
   m={cells,xs,ys};layoutMemo.set(L,m);return m;}
  function backBounds(L,x,y){const out={x:NO_BACK,y:NO_BACK};if(!L||!Number.isFinite(x+y))return out;const m=backIndex(L),R=.35;

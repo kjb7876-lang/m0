@@ -42,6 +42,7 @@ const sandbox=()=>{class Probe{render(){this.camera.layers.set(2);this.renderer.
   g=B(L(),2.5,6.5);ok('바닥이 끝나는 자리도 뒤쪽 벽으로 본다',eq(g,0,null),g);
   g=B(L([wall(5,4,5,9)]),5.5,6.5);ok('서쪽(-x) 벽판의 방 쪽 면',eq(g,5.12,null),g);
   g=B(L([wall(4,5,9,5)]),6.5,5.4);ok('북쪽(-y) 벽판의 방 쪽 면',eq(g,null,5.12),g);
+  g=B(L([{id:'v',x:1,y:6,width:.24,depth:10,endpoints:[[1,1],[1,11]]}],cells.filter(c=>c[0]>0&&c[1]>0)),1.5,1.5);ok('세로로 선 실제 벽(depth 에 길이가 들어 있음)도 두께로 센다 — 영웅 옆 가는 검은 조각',eq(g,1.12,1),g);
   g=B(L([wall(8,4,8,9),wall(4,8,9,8)]),6.5,6.5);ok('회귀: 카메라 쪽(+x·+y) 벽은 뒤쪽으로 세지 않는다(투시 유지)',eq(g,null,null),g);
   g=B(L([wall(6,8,6,11)]),6.5,6.5);ok('영웅 줄에 닿지 않는 벽은 세지 않는다',eq(g,null,null),g);
   g=B(L([wall(3,4,3,9),wall(5,4,5,9)]),5.5,6.5);ok('겹치면 가장 가까운 벽',eq(g,5.12,null),g);
@@ -231,6 +232,8 @@ const sandbox=()=>{class Probe{render(){this.camera.layers.set(2);this.renderer.
  ok('술집 모자이크 무늬가 두 배 이상 크게 깔린다',a.t.repeat.x<=.5&&a.t.repeat.y===a.t.repeat.x,a.t.repeat);ok('키운 만큼 그림도 더 촘촘히 담아 흐려지지 않는다',a.t.c.width>=1024&&a.t.c.height===a.t.c.width,a.t.c.width);
  const al=a.calls.filter(c=>c[0]==='alpha').map(c=>c[1])[0];ok('밝은 조각 대비를 낮추되 무늬는 남긴다',a.calls.some(c=>c[0]==='fill')&&al>=.2&&al<=.6,al);
  ok('회귀: 다른 지역 바닥과 벽 그림은 크기·대비가 그대로',[b,w].every(q=>q.t.repeat.x===1&&q.t.c.width===512&&!q.calls.some(c=>c[0]==='fill')));ok('바닥을 칠할 때 지역 값을 넘긴다',/cell\(r,image,0,spec\)/.test(C('world-tiles-r118.js')));}
+{const src=C('world-tiles-r118.js').match(/function bakeFrame\([\s\S]*?return c;\}/)[0];const bake=v=>{let out=null;const document={createElement:()=>({getContext:()=>({drawImage(){},getImageData:()=>({data:Uint8ClampedArray.from({length:512*220*4},(_,i)=>i%4===3?255:v)}),putImageData:id=>{out=id.data;}})})};vm.runInNewContext('('+src+')',{document,Math,Object})({},'x');return out[0];};
+ const a=bake(170),b=bake(140),c=bake(57);ok('밝은 벽(옥상·호텔) 문틀이 벽보다 하얗게 뜨지 않는다',a<=165&&b<=150,[a,b,c]);ok('회귀: 어두운 벽 문틀은 여전히 새까맣지 않고, 밝은 벽일수록 밝다',c>=100&&a>b&&b>c,[a,b,c]);}
 // ---- ㉓ ----
 // 사몽역행 '일곱 나팔의 빈 소매 잔영': 원본 시트의 몸 다섯을 110px 칸 열하나로 잘라, 서 있을 땐 두건·소매가 반쪽, 공격할 땐 몸 없이 불길만 나왔다.
 {const {execFileSync}=require('child_process'),src=C('samong-shades-r200.js');const tab=n=>{const m=src.match(new RegExp('const '+n+'=Object\\.freeze\\((\\{[\\s\\S]*?\\})\\);'));return m?vm.runInNewContext('('+m[1]+')',{Object}):{};};const U={...tab('UNCUT'),...tab('RECUT')},t=U['empty-sleeve-trumpet'];
