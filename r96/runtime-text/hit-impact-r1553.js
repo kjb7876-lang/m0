@@ -52,7 +52,7 @@ const JUICE=()=>window.__STORYWORLD_HIT_JUICE_R1560__;
 const large=e=>major(e)||(+e.combatProfile?.spriteRect?.height||1)*(+e.defScale||1)>1.35;
 let usual=0;// 영웅의 평소 한 방(느리게 따라가는 평균)
 function onHit(e,killed,source,dealt){const t=now(),p=player;stats.hits++;
- const own=!source||!source.r1157Summon&&source.friendly!==false,crit=own&&usual>0&&dealt>=usual*RULE.crit,heavy=own&&(p.skillAnim>0||p.ultimateAnim>0||crit)||killed&&!!e.boss;
+ const own=!source||!source.r1157Summon&&source.friendly!==false,crit=own&&usual>0&&dealt>=usual*RULE.crit,basic=G(()=>window.__STORYWORLD_HIT_SYNC_R1552__.releasing(),false),heavy=own&&(!basic&&(p.skillAnim>0||p.ultimateAnim>0)||crit)||killed&&!!e.boss;
  if(own&&dealt>0)usual=usual>0?usual+(Math.min(dealt,usual*3)-usual)*.12:dealt;
  let dx=e.x-p.x,dy=e.y-p.y;const d=Math.hypot(dx,dy),aim=d>1e-6&&Number.isFinite(d);if(aim){dx/=d;dy/=d;}
  const J=JUICE();if(J){if(aim)J.onHit(e,{heavy,killed,own,dx,dy});}
@@ -116,14 +116,18 @@ function applyCam(){const off=modal||loading||!started,[x,y]=off?[0,0]:camAt(now
  for(const id of LAYERS){const el=document.getElementById(id);if(!el?.style)continue;let base=el.style.translate||'';const m=mineT.get(id);if(m&&m.set===base)base=m.base;
   if(!act){el.style.translate=base;mineT.delete(id);continue;}
   const q=base.split(/\s+/).map(parseFloat),v=((q[0]||0)+x).toFixed(2)+'px '+((q[1]||0)+y).toFixed(2)+'px';el.style.translate=v;mineT.set(id,{set:el.style.translate,base:''});}}
-function wrapDraw(base){const w=function(...a){let o=null,z=0;const p=G(()=>player,null),x=p?.x,y=p?.y;
-  try{hookGL();if(p&&started&&!loading){o=lungeOffset();const k=zoomFactor();if(k!==1){z=zoom;zoom=z*k;stats.zooms++;}if(o){p.x=x+o[0];p.y=y+o[1];stats.lunges++;}}}catch(e){fail(e);}
+function wrapDraw(base){const w=function(...a){let z=0;
+  try{hookGL();if(player&&started&&!loading){const k=zoomFactor();if(k!==1){z=zoom;zoom=z*k;stats.zooms++;}}}catch(e){fail(e);}
   const z1=G(()=>zoom,0);
-  try{return base.apply(this,a);}finally{if(o){p.x=x;p.y=y;}if(z&&zoom===z1)zoom=z;try{applyCam();}catch(e){fail(e);}}};
+  try{return base.apply(this,a);}finally{if(z&&zoom===z1)zoom=z;try{applyCam();}catch(e){fail(e);}}};
  for(const k of Object.keys(base))try{w[k]=base[k];}catch(_){}return w;}
 // ── 영웅 발밑 그림자 한 겹 더 ──
 let inHero=0;
-function wrapHero(base){const w=function(...a){if(inHero||!on('ground')||typeof shadow!=='function')return base.apply(this,a);inHero++;const s0=shadow;let done=false;
+// 내딛기는 영웅 몸을 그리는 동안만 자리를 옮긴다: 화면 전체를 그리는 동안 옮기면 분신·소환 자리까지 따라 움직인다(SW-0027 '시전자는 제자리' 검사가 잡음)
+function wrapHero(base0){const base=function(...a){let o=null;const p=G(()=>player,null),x=p?.x,y=p?.y;try{if(p&&started&&!loading)o=lungeOffset();}catch(e){fail(e);}
+  if(!o)return base0.apply(this,a);p.x=x+o[0];p.y=y+o[1];stats.lunges++;try{return base0.apply(this,a);}finally{p.x=x;p.y=y;}};
+ for(const k of Object.keys(base0))try{base[k]=base0[k];}catch(_){}
+ const w=function(...a){if(inHero||!on('ground')||typeof shadow!=='function')return base.apply(this,a);inHero++;const s0=shadow;let done=false;
   const mine=function(x,y,r,opt,...q){const out=s0.call(this,x,y,r,opt,...q);if(!done&&fin(x)&&fin(y)){done=true;try{s0.call(this,x,y,r,{...(opt||{}),scale:(+opt?.scale||1)*1.3,alpha:.85});stats.shadows++;}catch(e){fail(e);}}return out;};
   shadow=mine;try{return base.apply(this,a);}finally{if(shadow===mine)shadow=s0;inHero--;}};
  for(const k of Object.keys(base))try{w[k]=base[k];}catch(_){}return w;}
