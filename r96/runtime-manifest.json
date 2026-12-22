@@ -86989,8 +86989,8 @@
     },
     {
       "path": "guide-r272.js",
-      "bytes": 12828,
-      "sha256": "ce92b55b2a8a3b7ba9bdcea068ec8a3722d337851ed359f28d06abeceaca9349"
+      "bytes": 14086,
+      "sha256": "b1912418d7e077c5afa9d284c8389fdac46791f7ca72f5d5bc7ca04753cacf2c"
     },
     {
       "path": "guide-unstick-r222.js",
@@ -87234,8 +87234,8 @@
     },
     {
       "path": "hit-sync-r1552.js",
-      "bytes": 10232,
-      "sha256": "938930a3dec6f4e543090aa213d273c591190edbf12a6a18d24eea37e3a1967b"
+      "bytes": 10595,
+      "sha256": "4ea8f9b23719c48049e443ba89438bfcba91583037c673c62d4a25f06856b461"
     },
     {
       "path": "hit-translucent-r1271.js",
@@ -89479,7 +89479,7 @@
     }
   ],
   "fileCount": 17895,
-  "totalBytes": 2437902413,
+  "totalBytes": 2437904034,
   "webHTMLSha256": "3f035d06cceb94d1216cb53cca5b564067690285e73c27e3d1845609808666f6",
   "largest": [
     {
