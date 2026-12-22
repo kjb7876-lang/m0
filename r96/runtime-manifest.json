@@ -78558,6 +78558,16 @@
       "sha256": "4a602ec4083b34670b15d04e782c2afa2e9ecbff827597312b0eb223a41a6d73"
     },
     {
+      "path": "hit-impact-r1553.js",
+      "bytes": 16544,
+      "sha256": "9e8d0e9d7f50e5df449f1c599db6a271308bab2922566a50cd371ec37697666a"
+    },
+    {
+      "path": "hit-sync-r1552.js",
+      "bytes": 8500,
+      "sha256": "45336491c5715a8fa19ca24d2f7a44a5a387239e7e4f9bd13d0cc0a9e35da009"
+    },
+    {
       "path": "hit-translucent-r1271.js",
       "bytes": 10431,
       "sha256": "9fa1bf93f9dc5554ed988c8b7dc4badaf46fe158866a65b0fb357ee6a8c74cec"
@@ -78729,8 +78739,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6593922,
-      "sha256": "62c2e39b9fc7963e3a92352d95f6460ae5487e216810b38cd59e3c7d71677d85"
+      "bytes": 6594012,
+      "sha256": "1d8477719f3da278df7bd38d253d850ff2be9b68ebfe28d677e2f3086a2159d1"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -80219,8 +80229,8 @@
     },
     {
       "path": "slayer-r351.js",
-      "bytes": 22252,
-      "sha256": "5c6b1bbc1c1e04f1333031571f0b50098c3fe9e4969f793bafab4c16ef85921c"
+      "bytes": 22406,
+      "sha256": "fb8c035a971cbbd2030de2ade41b712455c12a2e93dec734f68064ac711a40f8"
     },
     {
       "path": "slayer-sheets-r585.js",
@@ -80788,9 +80798,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 16157,
-  "totalBytes": 2301092569,
-  "webHTMLSha256": "62c2e39b9fc7963e3a92352d95f6460ae5487e216810b38cd59e3c7d71677d85",
+  "fileCount": 16159,
+  "totalBytes": 2301117857,
+  "webHTMLSha256": "1d8477719f3da278df7bd38d253d850ff2be9b68ebfe28d677e2f3086a2159d1",
   "largest": [
     {
       "path": "index.html",
