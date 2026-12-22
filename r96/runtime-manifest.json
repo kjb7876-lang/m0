@@ -78419,8 +78419,8 @@
     },
     {
       "path": "hero-face-r1550.js",
-      "bytes": 16811,
-      "sha256": "9a99bca9f707112db51e1547290bb73f3642c0959f4df8b2352f200283a3fc8b"
+      "bytes": 16916,
+      "sha256": "d663a2f4d9a94a9a17c94b364fa52fd79d09cff54d6e433edaeec025a2353e82"
     },
     {
       "path": "hero-facing-r336.js",
@@ -80809,7 +80809,7 @@
     }
   ],
   "fileCount": 16161,
-  "totalBytes": 2301387787,
+  "totalBytes": 2301387892,
   "webHTMLSha256": "7fd7916f93bfe11f7b1bc5684e8645bb319a3d8bcfccb8f45203ab30216761f1",
   "largest": [
     {
