@@ -202,6 +202,20 @@ const openBoxes=L=>(L||[]).filter(b=>!(b.min[1]>=11||b.max[1]<=-10.3||b.min[0]>=
 function wallSide(name){const n=String(name||'');let m=/^([NSEW])_/.exec(n);if(m)return m[1];if(/^D01/.test(n))return 'S';if(/^(?:D02|NorthLintel)/.test(n))return 'N';
  m=/^corner_(-?)\d+_(-?)\d+/.exec(n);return m?(m[2]?'N':'S')+(m[1]?'W':'E'):'';
 }
+// R1558(3차 심사 '구석에서 안쪽 기둥이 보스를 거의 다 가린다'): 카메라 c 와 보스 b 를 잇는 선에서 w 안에 서 있는 기둥·사슬 p 만 비쳐 보이게 한다. 이동 충돌·카메라 충돌은 그대로.
+const SEE_A=.28;
+function between(c,b,p,w){if(!c||!b||!p||![c.x,c.z,b.x,b.z,p.x,p.z].every(Number.isFinite))return false;const dx=b.x-c.x,dz=b.z-c.z,L=dx*dx+dz*dz;if(!(L>1e-6))return false;
+ const t=((p.x-c.x)*dx+(p.z-c.z)*dz)/L;if(!(t>0&&t<1))return false;return Math.hypot(p.x-c.x-dx*t,p.z-c.z-dz*t)<=w;
+}
+// 물러난 카메라에서는 영웅이 보스와 한 줄로 겹친다 → 물러난 만큼 어깨 너머로 비켜 선다(.55 → 최대 1.5 m)
+const shoulder=c=>.55+.95*clamp((Math.max(Math.abs(c.x),Math.abs(c.z))-10.3)/2.4,0,1);
+// 비켜 선 만큼 시선을 보스 쪽으로 조금 돌린다: 보스 자리(영웅 앞 D)에서 조준선이 방 안과 똑같이 .55 m 옆을 지난다(쏘기 판정이 달라지지 않게)
+function turnIn(f,r,sho,D,back){const h=Math.hypot(f.x,f.z)||1,a=Math.atan2(sho-.55,D+back),c=Math.cos(a),s=Math.sin(a);return {x:f.x*c-r.x*h*s,y:f.y,z:f.z*c-r.z*h*s};
+}
+// 벽등 같은 벽 꾸밈은 붙어 있는 벽과 함께 걷는다(벽만 걷으면 불꽃이 허공에 떠 보였다)
+const dressSide=p=>p.z<-10.6?'N':p.z>10.6?'S':p.x<-10.6?'W':p.x>10.6?'E':'';
+// 화로 불꽃·불무리·불빛 밝기(보스보다 먼저 눈에 띄지 않게)
+const FIRE_DIM=.85;
 // 그때 영웅 몸 알파: 1.1 m 안이면 0.2(R1369 몸 위 겹침 ≤0.3 보다 낮게)
 const heroAlpha=d=>fin(d)&&d<1.1?.2:1;
 // 방 꾸밈: 쿼터뷰 탑 꾸밈(r1431-tower-extra) 가운데 바닥 밑 층·사슬은 뺀다(1인칭 높이에선 안 보이거나 그리기 호출만 늘림)
@@ -423,15 +437,16 @@ let BGU=null;const bgu=()=>BGU||(BGU=import('./vendor/three/examples/jsm/utils/B
 async function dressRoom(T,scene){const host3=host();let ex=null;G(()=>host3.scene.traverse(o=>{if(!ex&&o.name==='r1431-tower-extra')ex=o;}),null);if(!ex)return {n:0,src:0};
  const U=await bgu();ex.updateMatrixWorld(true);const inv=new T.Matrix4().copy(ex.matrixWorld).invert(),groups=new Map(),flames=[];let src=0;
  ex.traverse(o=>{if(!o.isMesh||Array.isArray(o.material)||!o.geometry||!dressKeep(o.name)||!o.visible)return;src++;
+  const at=dressSide(o.getWorldPosition(new T.Vector3()).applyMatrix4(inv)),fire=o.material.color&&(o.material.blending===T.AdditiveBlending||/flame|core/.test(o.name));
   const g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();for(const k of Object.keys(g.attributes))if(!['position','normal','uv'].includes(k))g.deleteAttribute(k);
   if(!g.attributes.normal)g.computeVertexNormals();if(!g.attributes.uv)g.setAttribute('uv',new T.BufferAttribute(new Float32Array(g.attributes.position.count*2),2));
-  g.applyMatrix4(new T.Matrix4().multiplyMatrices(inv,o.matrixWorld));const key=o.material.uuid;if(!groups.has(key))groups.set(key,{m:o.material,g:[],ro:o.renderOrder});groups.get(key).g.push(g);
+  g.applyMatrix4(new T.Matrix4().multiplyMatrices(inv,o.matrixWorld));const key=o.material.uuid+at+(fire?'*':'');if(!groups.has(key))groups.set(key,{m:o.material,g:[],ro:o.renderOrder,at,fire});groups.get(key).g.push(g);
   if(/brazier_flame/.test(o.name)){const w=new T.Vector3();o.getWorldPosition(w).applyMatrix4(inv);flames.push(w);}});
  const root=new T.Group();root.name='r1487-dress';let n=0;
- for(const {m,g,ro} of groups.values()){let geo=null;try{geo=g.length>1?U.mergeGeometries(g,false):g[0];}catch(_){geo=null;}if(g.length>1)for(const x of g)if(x!==geo)x.dispose();if(!geo)continue;
-  const mesh=new T.Mesh(geo,m);mesh.userData.r87Shared=true;mesh.renderOrder=ro;mesh.frustumCulled=true;root.add(mesh);n++;}
+ const dim=new Map();R.dressMats=[];for(const {m:m0,g,ro,at,fire} of groups.values()){let m=m0;if(fire){m=dim.get(m0);if(!m){m=m0.clone();m.color.multiplyScalar(FIRE_DIM);dim.set(m0,m);R.dressMats.push(m);}}let geo=null;try{geo=g.length>1?U.mergeGeometries(g,false):g[0];}catch(_){geo=null;}if(g.length>1)for(const x of g)if(x!==geo)x.dispose();if(!geo)continue;
+  const mesh=new T.Mesh(geo,m);mesh.userData.r87Shared=true;if(at){mesh.name=at+'_dress';mesh.userData.r1487=true;}mesh.renderOrder=ro;mesh.frustumCulled=true;root.add(mesh);n++;}
  // 화로 불빛 2개(가장 멀리 떨어진 둘) — 빛 수는 늘리지 않게 둘만
- if(flames.length){flames.sort((a,b)=>a.z-b.z);for(const w of [flames[0],flames[flames.length-1]].filter((v,i,a)=>a.indexOf(v)===i)){const L=new T.PointLight(0xff9a4a,9,8,1.8);L.position.set(w.x,w.y+.3,w.z);root.add(L);}}
+ if(flames.length){flames.sort((a,b)=>a.z-b.z);for(const w of [flames[0],flames[flames.length-1]].filter((v,i,a)=>a.indexOf(v)===i)){const L=new T.PointLight(0xff9a4a,9*FIRE_DIM,8,1.8);L.position.set(w.x,w.y+.3,w.z);root.add(L);}}
  scene.add(root);return {n,src,flames:flames.length};}
 const SFX_KEYS=['E01','E02','E03','E05','E08','E10','E11','E13'];
 function fitHeight(T,obj,h){obj.updateMatrixWorld(true);const b=new T.Box3().setFromObject(obj),sz=b.getSize(new T.Vector3());const k=sz.y>1e-6?h/sz.y:1;obj.scale.multiplyScalar(k);obj.updateMatrixWorld(true);const b2=new T.Box3().setFromObject(obj),c=b2.getCenter(new T.Vector3());obj.position.x-=c.x;obj.position.z-=c.z;obj.position.y-=b2.min.y;return k;}
@@ -487,6 +502,7 @@ async function ensureScene(r){const want={r,room:G(()=>room,null),hero:G(()=>her
 function loadStep(t,k){try{const a=q('.r87-loadstep'),b=q('.r87-loadbar i');if(a)a.textContent=t;if(b)b.style.width=Math.round(clamp(k,0,1)*100)+'%';}catch(_){}}
 function disposeTree(o){if(!o)return;o.traverse(n=>{if(n.geometry)n.geometry.dispose();/* R1510d: 스킨 메시 뼈 텍스처(드나들 때마다 2개씩 쌓이던 것) — three 가 다음 그릴 때 다시 만든다 */if(n.isSkinnedMesh&&n.skeleton&&n.skeleton.dispose)n.skeleton.dispose();if(n.userData&&n.userData.r87Shared)return;const ms=n.material?(Array.isArray(n.material)?n.material:[n.material]):[];for(const m of ms){for(const k of Object.keys(m)){const v=m[k];if(v&&v.isTexture)v.dispose();}m.dispose();}});}
 function disposeScene(){if(!R.scene)return;try{ngDispose();for(const f of R.fx)releaseFx(f,true);R.fx=[];R.shots=[];R.meteors=[];for(const a of [R.hero3d,R.boss3d])if(a)try{a.mixer.stopAllAction();a.mixer.uncacheRoot(a.inner);}catch(_){}
+  for(const q of R.posts||[]){q.o.material=q.m;if(q.c)q.c.dispose();}for(const m of R.dressMats||[])m.dispose();R.posts=null;R.dressMats=null;
   disposeTree(R.scene);for(const v of R.tex.values())if(v.tex)v.tex.dispose();R.tex.clear();if(R.fxGeo)R.fxGeo.dispose();}catch(e){fail(e);}
  R.scene=null;R.doorOf=null;R.doorS=null;R.bossKey=null;R.ground=null;R.cam=null;R.hero3d=null;R.boss3d=null;R.fxGeo=null;R.cacheRoom=null;stats.disposed++;}
 
@@ -635,9 +651,14 @@ function camKeys(dt){const L=R.look;if(R.input.cam.size){const n=camKeyStep(L,R.
  const H=R.H,B=R.B;if(lockOn()&&H&&B&&!B.dead&&!H.dead&&!R.input.cam.has('camL')&&!R.input.cam.has('camR')&&!R.input.cam.has('camU')&&!R.input.cam.has('camD')){
   const t=lockLook({hx:H.x,hz:H.z,bx:B.x,bz:B.z,eye:(H.gy||0)+2.6,bmid:(B.gy||0)+bossHeight(R.spec)*.5*(B.scale||1),dist:L.dist});const n=lockStep(L,t,dt);L.yaw=n.yaw;L.pitch=n.pitch;}}
 const aimBoxes=()=>{const c=R.cam&&cutSides(R.cam.position);return c&&(c.N||c.S||c.E||c.W)?R.camBoxes:R.boxes;};
+// 안쪽 기둥(P01)·비석(P02)·사슬(P03): 보스를 가리는 동안만 재질을 복제해 옅게, 비키면 원래 재질로
+function postsOf(scene){const L=[];if(scene)scene.traverse(o=>{if(!o.isMesh||!o.userData.r1487||Array.isArray(o.material)||!/^P0[123]/.test(/^P0/.test(o.name)?o.name:o.parent&&o.parent.name||''))return;const p=o.getWorldPosition(new R.T.Vector3());L.push({o,x:p.x,z:p.z,m:o.material,c:null,a:1});});return L;}
+function seeThrough(k){const Bo=R.B;for(const q of R.posts||[]){const hid=Bo&&!Bo.dead&&between(R.cam.position,Bo,q,.45+bossHeight(R.spec)*(Bo.scale||1)*.42);q.a+=((hid?SEE_A:1)-q.a)*k;
+ if(q.a>.985){if(q.o.material!==q.m)q.o.material=q.m;if(!hid)q.a=1;continue;}
+ if(!q.c){q.c=q.m.clone();q.c.onBeforeCompile=q.m.onBeforeCompile;q.c.transparent=true;}q.c.opacity=q.a;q.o.material=q.c;}}
 function placeCamera(dt){const H=R.H,L=R.look,cam=R.cam;if(!H||!cam)return;const tgt=_cam.t||(_cam.t={x:0,y:0,z:0});tgt.x=H.x;tgt.z=H.z;
  const k=1-Math.exp(-(dt>0?dt:.016)*10);let free=0;if(L.dist<CAM_RATE.dmin){tgt.y=1.62+(H.gy||0);free=camCollide(tgt,orbit(tgt,L.yaw,L.pitch,L.dist,.08),R.boxes,{}).t>.98?1:0;}R.closeFree=(R.closeFree||0)+(free-(R.closeFree||0))*k;
- const dist=closeDist(L.dist,R.closeFree),cs=closeShot(dist),sho=.55*(1-.85*cs);tgt.y=1.45+.17*cs+(H.gy||0);
+ const dist=closeDist(L.dist,R.closeFree),cs=closeShot(dist),sho=(R.sho=(R.sho||.55)+(shoulder(cam.position)-(R.sho||.55))*k*.5)*(1-.85*cs);tgt.y=1.45+.17*cs+(H.gy||0);
  const want=orbit(tgt,L.yaw,L.pitch,dist,sho),cc=camCollide(tgt,want,R.camBoxes,{bound:outBound(camCollide(tgt,want,R.camBoxes,{bound:CAM_OUT}).pos)});let p=cc.pos;
  // 벽에 몰려 가까워지면 위로 올리고 시야를 넓힘(부드럽게)
  const hd=Math.hypot(p.x-H.x,p.z-H.z),lf=closeLift(cs>0?2.2-Math.max(0,Math.hypot(want.x-H.x,want.z-H.z)-hd):hd)/* 스스로 당긴 만큼은 벽에 몰린 것으로 치지 않음 */;R.lift=(R.lift||0)+(lf.up-(R.lift||0))*k;R.fovAdd=(R.fovAdd||0)+(lf.fov-(R.fovAdd||0))*k;
@@ -646,13 +667,14 @@ function placeCamera(dt){const H=R.H,L=R.look,cam=R.cam;if(!H||!cam)return;const
  const f=forward(L.yaw,L.pitch),r=rightOf(L.yaw);
  // R1500(실플레이 12-19): 벽·구석에 몰려 카메라가 영웅 바로 뒤 위로 당겨지면 8 m 앞을 보던 시선 때문에 영웅이 화면 아래로 빠졌다 →
  //  당겨진 만큼(lift 0~1.2 → 0~1) 영웅 발 앞 1 m·허리 높이를 내려다보게 섞는다(벌어지면 예전 시선 그대로)
- const nk=clamp((R.lift||0)/1.2,0,1),fh=Math.hypot(f.x,f.z)||1,ax=tgt.x+r.x*sho+f.x*8,ay=tgt.y+f.y*8-(R.lift||0)*.35,az=tgt.z+r.z*sho+f.z*8,nx=H.x+f.x/fh,ny=(H.gy||0)+.8,nz=H.z+f.z/fh;
+ const nk=clamp((R.lift||0)/1.2,0,1),fh=Math.hypot(f.x,f.z)||1,g=(R.camD=dist,R.shoNow=sho,aimDir()),ax=tgt.x+r.x*sho-f.x*dist+g.x*(dist+8),ay=tgt.y+f.y*8-(R.lift||0)*.35,az=tgt.z+r.z*sho-f.z*dist+g.z*(dist+8),nx=H.x+f.x/fh,ny=(H.gy||0)+.8,nz=H.z+f.z/fh;
  let lx=ax+(nx-ax)*nk,ly=ay+(ny-ay)*nk,lz=az+(nz-az)*nk;const Bo=R.B;
  if(nk>0&&Bo&&!Bo.dead&&lockOn()){const cp=cam.position,near=Math.atan2(ly-cp.y,Math.hypot(lx-cp.x,lz-cp.z)),want2=wallPitch({near,camY:cp.y,chestY:(H.gy||0)+1.15,heroD:Math.hypot(H.x-cp.x,H.z-cp.z),topY:(Bo.gy||0)+bossHeight(R.spec)*(Bo.scale||1),bossD:Math.hypot(Bo.x-cp.x,Bo.z-cp.z),fov:cam.fov*Math.PI/180}),pt=near+(want2-near)*Math.min(1,nk*3);
   ly=cp.y+Math.tan(pt)*Math.hypot(lx-cp.x,lz-cp.z);}
  cam.lookAt(lx,ly,lz);cam.updateMatrixWorld();
- if(R.doorOf!==R.scene){R.doorOf=R.scene;R.doorS=[];R.wallS=[];if(R.scene)R.scene.traverse(o=>{if(!o.isMesh||!o.userData.r1487)return;const nm=wallSide(o.name)?o.name:o.parent&&o.parent.name||'',side=wallSide(nm);if(/^D01/.test(nm))R.doorS.push(o);else if(side)R.wallS.push([o,side]);});}
+ if(R.doorOf!==R.scene){R.doorOf=R.scene;R.doorS=[];R.wallS=[];R.posts=postsOf(R.scene);if(R.scene)R.scene.traverse(o=>{if(!o.isMesh||!o.userData.r1487)return;const nm=wallSide(o.name)?o.name:o.parent&&o.parent.name||'',side=wallSide(nm);if(/^D01/.test(nm))R.doorS.push(o);else if(side)R.wallS.push([o,side]);});}
  {const cut=cutSides(cam.position),hide=cut.S||doorBlocks(cam.position);for(const o of R.doorS)o.visible=!hide;for(const [o,side] of R.wallS)o.visible=!(cut[side[0]]||side[1]&&cut[side[1]]);}
+ seeThrough(k);
  // 카메라가 영웅에 너무 붙으면 몸을 반투명(벽에 몰린 때)
  const d=Math.hypot(cam.position.x-H.x,cam.position.y-1,cam.position.z-H.z),ha=heroAlpha(d),fade=ha<1;if(fade!==R.heroFaded){R.heroFaded=fade;R.hero3d.inner.traverse(o=>{if(o.isMesh){for(const m of Array.isArray(o.material)?o.material:[o.material]){m.transparent=fade;m.opacity=ha;m.depthWrite=!fade;m.needsUpdate=true;}}});}
  R.heroA=ha;
@@ -686,7 +708,7 @@ function heroStep(dt){const H=R.H,B=R.B,I=R.input,L=R.look;if(H.dead)return;for(
  const want=H.atkT>=0?'attack':H.moving?'walk':'idle';if(want!=='attack'&&(R.hero3d.cur!==R.hero3d.acts[want]))play(R.hero3d,want);
  if(want==='walk'&&R.hero3d.acts.walk){const sp=H.dash?0:(H.speed||5)*(mag>.01?1:0);R.hero3d.acts.walk.timeScale=MO().walk(R.hero3d,sp,SIZE.hero)||walkRate(sp);}}
 const turn=(a,b,k)=>{const d=wrapAng(b-a);return a+clamp(d,-k,k);};
-function aimDir(){const f=forward(R.look.yaw,R.look.pitch);return f;}
+function aimDir(){const f=forward(R.look.yaw,R.look.pitch),B=R.B,H=R.H;/* 어깨 너머로 비킨 카메라와 같은 조준선 */return R.aimF=R.shoNow>.56&&lockOn()&&B&&H&&!B.dead?turnIn(f,rightOf(R.look.yaw),R.shoNow,Math.max(2,Math.hypot(B.x-H.x,B.z-H.z)),R.camD||4.2):f;}
 function heroStrike(){const H=R.H,B=R.B,fx=Math.sin(H.yaw),fz2=Math.cos(H.yaw);
  if(H.kind==='melee'){if(!hfx('a',{mirror:H.combo===2,tilt:H.combo===1?.38:H.combo===2?-.38:.08,k:H.combo===3?1.2:1}))spawnFx('ha',{use:'air',role:'air',x:H.x-fx*1.3,y:1.15,z:H.z-fz2*1.3,size:2.3,dur:.32,grow:.25,fade:true,roll:H.combo===2?Math.PI:0,base:.9});
   if(!B.dead&&inArc(H.x,H.z,H.yaw,2.7,110,B.x,B.z,SIZE.bossR*B.scale))hurtBoss(HERO_DMG.melee*(H.combo===3?1.6:1),.045);}

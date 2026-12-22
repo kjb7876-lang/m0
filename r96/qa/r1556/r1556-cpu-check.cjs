@@ -8,7 +8,7 @@
 const fs=require('fs'),path=require('path'),vm=require('vm'),crypto=require('crypto');
 const R=path.join(__dirname,'..','..'),RT=path.join(R,'runtime-text'),C=f=>fs.readFileSync(path.join(R,'client-source',f),'utf8');
 const checks=[],ok=(name,pass,detail)=>checks.push({name,pass:!!pass,detail});
-const FILES=['final42-runtime-r88.js','world-doors-r83.js','world-tiles-r118.js','world-retro-r89.js','tower-full3d-r1487.js','visual-r90.js','mob-squads-r373.js','hero-fx-r102.js','fx-alpha-rules-r1369.js','fx-whiteout-r1556.js','cut-sheets-r1556.js','lauren-gravity-r561.js','awake-warm-r1246.js','vfx-r98.js'];
+const FILES=['final42-runtime-r88.js','world-doors-r83.js','world-tiles-r118.js','world-retro-r89.js','tower-full3d-r1487.js','visual-r90.js','mob-squads-r373.js','hero-fx-r102.js','fx-alpha-rules-r1369.js','fx-whiteout-r1556.js','cut-sheets-r1556.js','lauren-gravity-r561.js','awake-warm-r1246.js','vfx-r98.js','polish-r100.js'];
 const man=new Map(JSON.parse(fs.readFileSync(path.join(R,'runtime-manifest.json'),'utf8')).files.map(f=>[f.path,f.sha256]));
 for(const f of FILES){const s=fs.readFileSync(path.join(RT,f));ok(f+' 배포 사본·목록 해시가 원본과 같다',s.toString('utf8')===C(f)&&man.get(f)===crypto.createHash('sha256').update(s).digest('hex'));}
 ok('pages.yml 이 이 검사를 돌린다',fs.readFileSync(path.join(R,'..','.github','workflows','pages.yml'),'utf8').includes('r96/qa/r1556/r1556-cpu-check.cjs'));
@@ -155,4 +155,29 @@ const worldToScreen=(x,y)=>{const s=seen(new V(x,0,y));return{x:s[0]*PPU,y:-s[1]
  const ob=pick(/^const outBound=.*$/m);ok('구석에서는 덜 물러난다(outBound)',!!ob);if(ob){const F=vm.runInNewContext('const CAM_OUT=14.2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));'+ob+';outBound');ok('벽 한쪽이면 그대로, 구석이면 13 m 안쪽, 그 사이는 끊김 없이',F({x:0,z:14.2})===14.2&&F({x:-14.2,z:14.2})<=13&&F({x:9.9,z:14})===14.2&&Array.from({length:60},(_,i)=>Math.abs(F({x:9+i*.1,z:14})-F({x:9.1+i*.1,z:14}))).every(d=>d<=.08+1e-9));}
  ok('벽을 걷은 뒤에도 카메라 자리 함수는 하나',(src.match(/^function placeCamera/gm)||[]).length===1);
  const F2=src.match(/m>([\d.]+)\)gl_FragColor\.rgb\*=\(([\d.]+)\+([\d.]+)\*\(1\.0-exp\(\(([\d.]+)-m\)\/([\d.]+)/);if(F2){const [,k,a,b,c,t]=F2.map(Number),f=x=>a+b*(1-Math.exp((c-x)/t));ok('밝은 보스 노출을 1차보다 10~15% 더 내렸다',f(3)<=(.4+.5*(1-Math.exp((.4-3)/1.6)))*.9&&f(3)>=(.4+.5*(1-Math.exp((.4-3)/1.6)))*.85,[f(3),.4+.5*(1-Math.exp((.4-3)/1.6))]);}}
+// ---- ⑭ (3차 심사) 완전 3D: 카메라와 보스 사이 기둥·사슬은 비쳐 보이고, 걷은 벽의 벽등은 함께 걷고, 화로는 덜 밝다 ----
+{const src=C('tower-full3d-r1487.js'),pick=re=>(src.match(re)||[''])[0];const bf=pick(/^function between\([\s\S]*?\n\}/m),ds=pick(/^const dressSide=.*$/m);
+ ok('가린 기둥 고르기(between)가 있다',!!bf);
+ if(bf){const F=vm.runInNewContext(bf+';between');const c={x:-12.5,z:-12.5},b={x:-4,z:-4};
+  ok('카메라와 보스 사이의 기둥은 가린 것',F(c,b,{x:-9.45,z:-8.85},1.6)===true);ok('다른 구석 기둥은 아님',F(c,b,{x:9.45,z:8.85},1.6)===false&&F(c,b,{x:-9.45,z:8.85},1.6)===false);
+  ok('보스 뒤 기둥은 아님',F(c,b,{x:1,z:1},1.6)===false);ok('카메라 뒤 기둥은 아님',F(c,b,{x:-14.5,z:-14.5},1.6)===false);
+  ok('경계: 폭 안팎',F({x:0,z:0},{x:10,z:0},{x:5,z:1.59},1.6)===true&&F({x:0,z:0},{x:10,z:0},{x:5,z:1.61},1.6)===false);ok('경계: 카메라와 보스가 한 점이거나 값이 깨져도 아님',F(c,c,{x:-9,z:-9},1.6)===false&&F(c,null,{x:0,z:0},1.6)===false&&F({x:NaN,z:0},b,{x:0,z:0},1.6)===false);}
+ const sa=/^const SEE_A=([\d.]+)/m.exec(src);ok('가린 기둥의 진하기는 .25~.35',sa&&+sa[1]>=.25&&+sa[1]<=.35,sa&&sa[1]);
+ ok('기둥 재질은 복제해서 바꾸고 버릴 때 함께 버린다(같이 쓰는 재질을 옅게 하지 않는다)',/function seeThrough\([\s\S]*?\.clone\(\)/.test(src));
+ ok('벽등 쪽 고르기(dressSide)가 있다',!!ds);if(ds){const F=vm.runInNewContext(ds+';dressSide');ok('벽에 붙은 꾸밈만 그 벽 쪽',F({x:-8.6,z:-11.2})==='N'&&F({x:-11.2,z:4.3})==='W'&&F({x:11.3,z:0})==='E'&&F({x:0,z:11.3})==='S'&&F({x:-6,z:-6})===''&&F({x:0,z:0})==='');}
+ const fd=/^const FIRE_DIM=([\d.]+)/m.exec(src);ok('화로 밝기는 약 15% 낮춤',fd&&+fd[1]>=.8&&+fd[1]<=.88,fd&&fd[1]);ok('불빛에도 같은 배율',/PointLight\(0xff9a4a,9\*FIRE_DIM/.test(src));
+ const sh=pick(/^const shoulder=.*$/m);ok('물러난 만큼 어깨 너머로 비켜 영웅이 보스를 덜 가린다',!!sh);if(sh){const F=vm.runInNewContext('const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));'+sh+';shoulder');ok('방 안에서는 .55 그대로, 물러날수록 넓게(최대 1.5)',F({x:0,z:0})===.55&&F({x:0,z:14.2})>1&&F({x:-12.7,z:-12.7})>1&&F({x:0,z:30})<=1.5&&Array.from({length:80},(_,i)=>Math.abs(F({x:0,z:8+i*.1})-F({x:0,z:8.1+i*.1}))).every(d=>d<.08));}}
+{const src=C('tower-full3d-r1487.js'),ti=(src.match(/^function turnIn\([\s\S]*?\n\}/m)||[''])[0];ok('어깨 너머로 비킨 만큼 조준선을 안쪽으로 돌린다(turnIn)',!!ti);
+ if(ti){const F=vm.runInNewContext(ti+';turnIn');const f={x:0,y:-.1,z:-1},r={x:1,z:0};
+  for(const D of [2.4,6,14]){const g=F(f,r,1.5,D,4.2),t=(D+4.2)/-g.z,side=1.5+g.x*t;ok('조준선이 보스 자리('+D+' m)에서 방 안과 같은 .55 m 옆을 지난다',Math.abs(side-.55)<1e-6,side);}
+  ok('회귀: 방 안(.55)에서는 방향이 그대로',(g=>Math.abs(g.x)<1e-12&&g.y===f.y&&Math.abs(g.z+1)<1e-12)(F(f,r,.55,6,4.2)));}
+ ok('쏘기도 같은 방향을 쓴다',/^function aimDir\(\)\{[^\n]*R\.aimF/m.test(src));}
+// ---- ⑮ (3차 심사) 터지는 꽃: 가운데만 밝고 바깥은 먹색 ----
+{const src=C('vfx-r98.js'),m=/^ const sigPath=.*$/m.exec(src);const F=vm.runInNewContext(m[0]+';sigPath');const ink='assets/r1556/sig-hit-pale-ink.webp';
+ ok('밝은 터짐만 먹색 시트로',F('hit','pale')===ink);ok('회귀: 다른 색·다른 모양은 원래 시트',F('hit','red')==='assets/r100/sig-hit-red.webp'&&F('aura','pale')==='assets/r100/sig-aura-pale.webp'&&F('gather','pale')==='assets/r100/sig-gather-pale.webp');
+ const f=path.join(RT,ink);ok('새 시트가 있고 목록 해시와 같다',fs.existsSync(f)&&man.get(ink)===crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex'));}
+// ---- ⑯ (3차 심사) 휴대폰 보스전: 지역 이름 띠가 나침반을 덮지 않고, 보스 칸에 영어 내부 이름이 안 나온다 ----
+{const src=C('polish-r100.js'),m=/^ const compassTop=.*$/m.exec(src);ok('나침반 자리 계산(compassTop)이 있다',!!m);if(m){const F=vm.runInNewContext(m[0]+';compassTop');ok('띠가 나침반 자리로 내려오면 그 아래로',F(91,42)===97);ok('띠가 위에 있으면 원래 자리',F(34,42)===null&&F(42,42)===null);ok('경계: 띠가 없으면 원래 자리',F(0,42)===null&&F(NaN,42)===null);}
+ ok('나침반 자리에 쓴다',/compassTop\(/.test(src.replace(m?m[0]:'','')));
+ const html=fs.readFileSync(path.join(RT,'index.html'),'utf8'),w=/const bossMove=.*?;(?=const boss=liveEnemies)/.exec(html);ok('보스 무기 이름 옮기기(bossMove)가 있다',!!w);if(w){const F=vm.runInNewContext(w[0]+'bossMove');for(const k of ['caster','cleave','claws','ranged','none','',undefined,'constructor','r1313-hwando-weapon'])ok('한국말로: '+k,/^[가-힣 ]+$/.test(F(k)),F(k));}ok('영어 이름을 그대로 붙이지 않는다',!html.includes("'근접 예고 · '+boss.weapon"));}
 const bad=checks.filter(c=>!c.pass);for(const c of bad)console.log('FAIL',c.name,JSON.stringify(c.detail)??'');console.log(`R1556 CPU ${checks.length-bad.length}/${checks.length}`);process.exit(bad.length?1:0);

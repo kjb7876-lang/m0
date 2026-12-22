@@ -146,7 +146,7 @@
  function contactFor(e){if(e.th?.sig)return CONTACT_BY_SIG[e.th.sig]||null;for(const[k,v]of Object.entries(THEMES))if(v===e.th)return CONTACT_BY[k]||null;return null;}
  // R100 signature strips: 12 frames of a recoloured painted effect in one row.
  // ay is the anchor height share; flat lays the frame on the ground.
- const sigPath=(kind,colour)=>'assets/r100/sig-'+kind+'-'+colour+'.webp';
+ const sigPath=(kind,colour)=>kind==='hit'&&colour==='pale'?'assets/r1556/sig-hit-pale-ink.webp'/* R1558: 가운데만 밝고 바깥 꽃잎은 먹색으로 바랜 파생 시트 */:'assets/r100/sig-'+kind+'-'+colour+'.webp';
  function sigStrip(kind,e,x,y,t,size,{alpha=1,ay=.5,lift=0,loop=false,angle=0,flat=false,blend='source-over',glow=0}={}){const th=e.th,spec=POL()?.sig?.[kind];if(!th?.sig||!spec||!(size>0)||!(alpha>0))return false;
   const path=sigPath(kind,th.sig),row=typeof readyImage==='function'?readyImage(path):null;if(!row?.image){if(typeof addImage==='function')try{addImage(path,'R100 signature effect');}catch(_){}return false;}
   const n=spec.frames,S=spec.size,i=loop?Math.floor(((time-e.at)*14+(e.seed||0)*3)%n+n)%n:Math.min(n-1,Math.floor(clamp(t,0,.999)*n)),q=P(x,y);

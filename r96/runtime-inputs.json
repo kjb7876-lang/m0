@@ -17118,7 +17118,8 @@
     "hero-face-r1550.js",
     "mob-reach-r1547.js",
     "hit-impact-r1553.js",
-    "hit-sync-r1552.js"
+    "hit-sync-r1552.js",
+    "assets/r1556/sig-hit-pale-ink.webp"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -18193,5 +18194,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "a2257f2f6ff2e82d1cb062fd2da1887f7613f98f031a6fd48ad3fa5d8604d0ef"
+  "runtimeManifestSHA256": "85120eee302433ebc8816cb95013f8e92175150d8fe3f5a1acbc13c68177ad89"
 }
