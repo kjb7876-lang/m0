@@ -884,8 +884,10 @@ function timeSandCells(ex){
  }
  return [...selected.values()].map(({x,y,distance})=>({
   x,y,corners:[[0,0],[1,0],[1,1],[0,1]].map(([dx,dy])=>{
-   const neighbors=[[-1,-1],[-1,0],[0,-1],[0,0]].map(([u,v])=>selected.get(key(x+dx+u,y+dy+v))).filter(Boolean);
+   const around=[[-1,-1],[-1,0],[0,-1],[0,0]].map(([u,v])=>key(x+dx+u,y+dy+v)),neighbors=around.map(k=>selected.get(k)).filter(Boolean);
    const d=neighbors.length?neighbors.reduce((a,c)=>a+c.distance,0)/neighbors.length:distance;
+   // R1537: 옆이 모래 없는 맨바닥이면 그 모서리는 완전히 투명 — 한 칸에 걸쳐 스며들게(자로 자른 보라 띠가 되던 것). 벽 쪽은 벽까지 남긴다.
+   if(around.some(k=>floor.has(k)&&!selected.has(k)))return [d,0];
    return [d,neighbors.length>=4?.97:neighbors.length===3?.85:neighbors.length===2?.58:.09];
   })
  }));

@@ -5,6 +5,8 @@
 //  ⑤ 맵 가장자리에 서면 앞벽을 지운 자리에 빈 공간이 드러나 영웅 둘레가 검은 원이 되던 것(R89)
 //  ⑥ 실내 외벽 바깥의 톱니 모양 검은 띠(R188 가림판이 끝에서 한 번에 끊김)
 //  ⑦ 벽 안쪽 바닥의 주인 없는 검은 얼룩(R188 가림판 잡음)
+//  ⑨ 야외 둔덕 뚜껑이 맵 앞 가장자리에 선 영웅 하반신을 덮던 것(R89 투시가 R100·R1332 뚜껑에는 안 붙음)
+//  ⑧ 초침의 숲 모래길이 맨바닥 위에 자로 자른 보라 띠로 끊기던 것(R204)
 //  ④ 보스방 가운데 외딴 1칸 바위 조각(dist03·dist05·ep1b01·ep1b08 의 (10,9))
 const fs=require('fs'),path=require('path'),vm=require('vm'),crypto=require('crypto');
 const R=path.join(__dirname,'..','..'),RT=path.join(R,'runtime-text'),C=f=>fs.readFileSync(path.join(R,'client-source',f),'utf8');
@@ -70,13 +72,14 @@ const sandbox=()=>{class Probe{render(){this.camera.layers.set(2);this.renderer.
  const o2=hook(lay([[10,9]],[box(10,9)[0]],door));ok('칸이 겹쳐 들어가지 않는다',new Set(o2.floorCells.map(String)).size===o2.floorCells.length);
 }
 // ---- ⑤ ----
-{const api=sandbox().__STORYWORLD_WORLD_RETRO_R89__,B=api.floorBounds;ok('바닥 범위 함수가 있다',typeof B==='function');
- if(typeof B==='function'){const cells=[];for(let y=0;y<12;y++)for(let x=0;x<12;x++)cells.push([x,y]);const L={floorCells:cells,walls:[]},j=JSON.stringify;
-  ok('영웅 줄의 바닥 범위 [x0,y0,x1,y1]',j(B(L,2.5,10.5))===j([0,0,12,12]),B(L,2.5,10.5));
-  const hole={floorCells:cells.filter(([x,y])=>!(x===5&&y===3)),walls:[]};ok('구멍 앞에서 끊긴다',j(B(hole,2.5,3.5))===j([0,0,5,12]),B(hole,2.5,3.5));
-  ok('경계: 바닥 밖·빈 지도면 제한 없음(앞 동작 유지)',[B(L,-3,2),B({},1,1),B(null,1,1)].every(q=>q[0]<=-1e4&&q[2]>=1e4));}
+{const api=sandbox().__STORYWORLD_WORLD_RETRO_R89__;
  const m=retro.match(/const DITHER=`([\s\S]*?)`;/)[1],g=m.match(/vec2 r89g=r89WorldPos\.xz-vec2\(r89WorldPos\.y\*([\d.]+)\)/);ok('지운 자리 뒤로 보일 바닥 점을 카메라 기울기(√1.5)로 구한다',g&&Math.abs(+g[1]-Math.sqrt(1.5))<.002,g&&g[1]);
- ok('뒤에 바닥이 없으면 영웅 몸 둘레만 지운다',/r89Floor\[i\]/.test(m)&&/uniform vec4 r89Floor\[/.test(retro)&&/r89Floor\.value\[i\]\.set/.test(retro));}
+ ok('뒤에 바닥이 없으면 영웅 몸 둘레만 지운다',/!r89OnFloor\(r89g\)/.test(m)&&/uniform int r89Rows\[24\]/.test(retro)&&/r89RowsAt\.value\.set/.test(retro));
+ const G=api.floorRows;ok('영웅 둘레 24×24칸 바닥표',typeof G==='function');
+ if(typeof G==='function'){const bit=(t,x,y)=>{const i=x-t.x,j=y-t.y;return i<0||j<0||i>=24||j>=24?0:t.rows[j]>>i&1;};const cells=[[5,5],[6,5],[5,6],[20,5]],t=G({floorCells:cells},5.5,5.5);
+  ok('바닥 칸만 1',[[5,5],[6,5],[5,6]].every(c=>bit(t,...c)===1)&&[[6,6],[4,5],[5,4],[7,5]].every(c=>bit(t,...c)===0));
+  ok('경계: 음수 칸·표 밖 칸·빈 지도',bit(G({floorCells:[[-3,-2]]},-2.5,-1.5),-3,-2)===1&&bit(t,40,40)===0&&G({},1,1).rows.every(v=>v===0)&&G(null,1,1).rows.length===24);
+  ok('카메라 쪽보다 뒤쪽 바닥을 더 담는다(드러날 자리는 영웅 뒤)',5.5-t.x>=12&&t.x+24-5.5>=8);}}
 // ---- ⑥ ----
 {const src=C('edges-r188.js'),w={},c=vm.createContext({window:w,localStorage:{getItem:()=>null,setItem(){}},performance:{now:()=>0},setInterval(){},console});vm.runInContext(src,c);const f=w.__STORYWORLD_EDGES_R188__.outerFade;
  ok('가림판 바깥쪽 옅어짐 함수',typeof f==='function');if(typeof f==='function'){let step=0,mono=true,p=f(0);for(let k=1;k<=255;k++){const v=f(k/255);step=Math.max(step,Math.abs(v-p));if(v<p)mono=false;p=v;}
@@ -90,5 +93,20 @@ const sandbox=()=>{class Probe{render(){this.camera.layers.set(2);this.renderer.
   ok('남은 칠한 화소 수를 센다',one(255,true,200,0)[4]===1&&one(255,true,200,255)[4]===0);
   ok('지역 가림판을 만들 때 다듬기를 거친다',/settle\(buildMask\(L\)\)/.test(src));}
 }
+// ---- ⑧ 초침의 숲(kair05) 검은 모래길 가장자리 ----
+{const sb={console,Math,JSON,Set,Map,WeakMap,Promise,performance:{now:()=>0},setInterval:()=>0,localStorage:{getItem:()=>null,setItem(){}},window:{StoryPhase1:{ThreeRenderer:Object.assign(function(){},{prototype:{render(){}}}),attachSight24(){}}}};vm.createContext(sb);
+ vm.runInContext(cave.replace('C.render=wrapFn(C.render);','globalThis.sandCells=timeSandCells;C.render=wrapFn(C.render);'),sb);
+ const fc=[];for(let x=1;x<=35;x++)for(let y=2;y<=10;y++)fc.push([x,y]);for(let x=36;x<=50;x++)for(let y=1;y<=25;y++)fc.push([x,y]);
+ const cells=sb.sandCells({entry:{x:1.5,y:6.5},worldWardR81:{gatherAnchor:{x:44.5,y:12.5}},floorCells:fc}),K=(x,y)=>x+','+y,sand=new Set(cells.map(c=>K(c.x,c.y))),fl=new Set(fc.map(c=>K(...c)));let open=0,hard=0,wall=0;
+ for(const c of cells)c.corners.forEach(([,a],i)=>{const [dx,dy]=[[0,0],[1,0],[1,1],[0,1]][i],n=[[-1,-1],[-1,0],[0,-1],[0,0]].map(([u,v])=>K(c.x+dx+u,c.y+dy+v));if(n.some(k=>fl.has(k)&&!sand.has(k))){open++;if(a>0)hard++;}else if(n.some(k=>!fl.has(k)))wall+=a>0?1:0;});
+ ok('모래가 맨바닥과 만나는 모서리는 완전히 투명해진다(자로 자른 띠 없음)',open>0&&hard===0,{cells:cells.length,open,hard});ok('회귀: 벽과 만나는 쪽은 벽까지 모래가 남는다',wall>0,wall);}
+// ---- ⑨ 야외 둔덕 뚜껑(R100·R1332)이 앞 가장자리에 선 영웅 하반신을 덮던 것(kair03) ----
+{const grab=(a,b)=>retro.slice(retro.indexOf(a),retro.indexOf(b,retro.indexOf(a)));const c=vm.createContext({console,WeakMap,Object,stats:{patched:0},uniforms:()=>({})});
+ vm.runInContext('const MAX_FOCUS=6;'+grab(' const HEAD=`',' const materialsOf')+grab(' function roleByName',' function patchScene')+'globalThis.P=patch;globalThis.N=roleByName;',c);
+ const frag=name=>{const role=c.N(name);if(!role)return null;const m={isMeshBasicMaterial:true,onBeforeCompile(){},customProgramCacheKey:()=>'k'};c.P(m,role,{});const sh={uniforms:{},vertexShader:'#include <project_vertex>',fragmentShader:'void main() {\n#include <dithering_fragment>\n}'};m.onBeforeCompile(sh);return{f:sh.fragmentShader,key:m.customProgramCacheKey(),u:sh.uniforms};};
+ for(const n of['r100-hedge-top','r1332-outer-cap']){const a=frag(n);ok(n+' 은 영웅 앞에서 지워진다',!!a&&/discard/.test(a.f)&&/r89OnFloor\(r89g\)/.test(a.f));ok(n+' 의 색은 그대로(옛 화면 색 보정 없음)',!!a&&!/r89Compress\)?\*|c\*r89VoidGain|mix\(gl_FragColor\.rgb,c,r89Grade\)/.test(a.f));}
+ const w=frag('masonry-wall'),rf=frag('hospital-r2-solid-roof-caps'),fl=frag('annex-ground:a'),cap=frag('r100-hedge-top');
+ ok('회귀: 벽·지붕은 투시와 색 보정 둘 다, 바닥은 색 보정만',[w,rf].every(a=>/discard/.test(a.f)&&/,c,r89Grade/.test(a.f))&&!/discard/.test(fl.f)&&/,c,r89Grade/.test(fl.f));
+ ok('뚜껑 셰이더는 벽·지붕과 따로 저장된다',!!cap&&new Set([w.key,rf.key,fl.key,cap.key]).size===4);ok('경계: 길잡이·표시 그림에는 붙지 않는다',[ 'r89-cap','guidance-cap','r1510-hero','capsule'].every(n=>c.N(n)===null));}
 const bad=checks.filter(c=>!c.pass);for(const c of checks)console.log((c.pass?'ok   ':'FAIL ')+c.name+(c.pass||c.detail===undefined?'':' '+JSON.stringify(c.detail)));
 console.log('R1537 CPU '+(checks.length-bad.length)+'/'+checks.length);process.exitCode=bad.length?1:0;
