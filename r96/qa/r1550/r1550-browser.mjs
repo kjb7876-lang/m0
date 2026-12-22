@@ -27,6 +27,10 @@ if(MODE.includes('tower')){const A='window.__STORYWORLD_TOWER_FULL3D_R1487__';aw
  const face=async(k)=>{await p.evaluate(y=>window.__STORYWORLD_TOWER_FULL3D_R1487__.qa.look(y,-.02),yaw+Math.PI);await frames(8);await snap('tower-'+k);};
  await face('far');{let i=await until(i=>i.active&&i.active.where==='tower'&&!i.active.on&&i.active.hood==='original',30000);ok(i.active&&!i.active.on&&i.active.hood==='original','탑 평소 거리 = 원래 두건',i.active);}
  await wheel(-100,12);{const i=await until(i=>i.active&&i.active.on,30000);ok(i.active&&i.active.on&&i.active.hood==='lifted','탑 초근접 = 얼굴 보임',i.active);}await face('close');{const i=await ins(),t=await p.evaluate(A+'.state()');ok(i.active.camD<=1.8&&i.active.camD>.7,'초근접 = 얼굴 앞 1~1.8m',i.active.camD);}
+ {const c=()=>p.evaluate(()=>+getComputedStyle(document.querySelector('#r1487Hud .r87-cross')).opacity);ok(await c()===0,'초근접에서는 조준점이 얼굴을 안 가림',await c());}
+ // 벽·구석에 붙은 채 초근접: 영웅 머리가 화면 안(예전 2.4m 시점은 -.3~-.19)
+ {const h0=(await st()).hero;for(const [x,z,dy] of [[-60,3,0],[60,60,Math.PI/2],[60,60,Math.PI*1.5]]){await p.evaluate(([x,z])=>window.__STORYWORLD_TOWER_FULL3D_R1487__.qa.heroAt(x,z),[x,z]);await p.evaluate(y=>window.__STORYWORLD_TOWER_FULL3D_R1487__.qa.look(y,-.02),Math.atan2(x,z)+dy);await frames(12);const h=await p.evaluate(()=>window.__STORYWORLD_TOWER_FULL3D_R1487__.qa.heroScreen());ok(h.head.front&&Math.abs(h.head.x)<.9&&Math.abs(h.head.y)<.75,'벽에 붙은 초근접 = 머리가 화면 안',[x,z,dy.toFixed(1),h.head]);}
+  await p.evaluate(([x,z])=>window.__STORYWORLD_TOWER_FULL3D_R1487__.qa.heroAt(x,z),[h0.x,h0.z]);await p.evaluate(y=>window.__STORYWORLD_TOWER_FULL3D_R1487__.qa.look(y,-.02),yaw+Math.PI);await frames(12);}
  await wheel(100,6);{const i=await until(i=>i.active&&!i.active.on,30000);ok(i.active&&!i.active.on&&i.active.hood==='original','다시 멀어지면 가림',i.active);}
  await wheel(-100,12);
  for(const [k,dy,pi] of [['front',Math.PI,-.02],['side',Math.PI*.82,-.18]]){await p.evaluate(([y,q])=>window.__STORYWORLD_TOWER_FULL3D_R1487__.qa.look(y,q),[yaw+dy,pi]);await frames(6);await toggle('tower-'+k);}

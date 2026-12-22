@@ -73,4 +73,7 @@ A.set(false);ok(A.on()===false&&win.localStorage.m['storyworld.r1550.heroFace']=
 // ⑫ 탑 초근접 시점: 예전 거리(2.4~6m)는 그대로, 그보다 당길 때만
 {const T2=require('fs').readFileSync(require('path').join(__dirname,'../../client-source/tower-full3d-r1487.js'),'utf8');const m=/const CLOSE_MIN=1\.2,closeShot=(.+?);\n/.exec(T2);ok(!!m,'초근접 함수 있음');
  if(m){const f=Function('fin','clamp','CAM_RATE','CLOSE_MIN','return '+m[1])(Number.isFinite,(v,a,b)=>Math.max(a,Math.min(b,v)),{dmin:2.4},1.2);ok([2.4,3,4.2,6,NaN].every(d=>f(d)===0),'2.4m 이상은 예전 시점 그대로');ok(f(1.2)===1&&f(1.8)>.4&&f(1.8)<.6&&f(.1)===1,'1.2m 에서 얼굴 앞');}}
+// ⑬ 벽에 막히면 초근접을 풀고 예전 가장 가까운 거리(2.4m) 시점으로: 좁은 시야각으로 영웅이 화면 밖에 나가던 버그
+{const T2=require('fs').readFileSync(require('path').join(__dirname,'../../client-source/tower-full3d-r1487.js'),'utf8');const m=/const closeDist=(.+?);\n/.exec(T2);ok(!!m,'초근접 거리 함수 있음');
+ if(m){const f=Function('CAM_RATE','return '+m[1])({dmin:2.4});ok([2.4,3,4.2,6].every(d=>f(d,0)===d&&f(d,1)===d),'2.4m 이상은 벽과 상관없이 그대로');ok(f(1.2,0)===2.4,'벽에 막히면 2.4m');ok(Math.abs(f(1.2,1)-1.2)<1e-9,'안 막히면 1.2m');ok(f(1.2,.5)>1.2&&f(1.2,.5)<2.4,'사이는 이어짐');}}
 console.log(JSON.stringify({n,fail}));process.exitCode=fail?1:0;})().catch(e=>{console.log('FAIL',e);process.exitCode=1;});
