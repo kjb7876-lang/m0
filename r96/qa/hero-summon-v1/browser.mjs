@@ -99,7 +99,19 @@ async function hero(p,h,enabled){
  },{h,enabled});
  if(enabled)await ready(p,h);
 }
+// Fixture prep only (user-approved 2026-12-22, R1576): wait on the game's own clock until nothing started by an
+// earlier case is still acting. A running dance puts the hero back on its own path after placement (CI :649), and
+// the Hunter squad passive (up to 7 s) or a leftover arrow lands a second receipt on the scripted foe (CI :624).
+// Nothing is cancelled or switched off and every assertion is unchanged.
+async function quiet(p){
+ await p.waitForFunction(()=>{
+  const D=window.__STORYWORLD_DANCES_R74__,S=window.__STORYWORLD_HUNTER_SQUAD_R952__;
+  return !loading&&!D?.moving?.(player)&&!D?.nativeActive?.(player)&&!(S?.inspect?.().squads>0)&&
+   !projectiles.some(b=>b.friendly&&!b.dead);
+ },null,{timeout:90000});
+}
 async function placement(p,h,{requireDamageable=false}={}){
+ await quiet(p);
  return p.evaluate(({h,requireDamageable})=>{
   // Select an existing enemy on the authentic map and lock environmental movement/damage
   // in the test context only. We do not create a foe, write its HP, or call hitEnemy.
@@ -199,6 +211,8 @@ async function placement(p,h,{requireDamageable=false}={}){
     target=e.id;
     if(nearestEnemy(range)?.id!==e.id)continue;
     if(calm&&liveEnemies().some(v=>v!==e&&v.hp>0&&Math.hypot(v.x-player.x,v.y-player.y)<=9.5&&window.__STORYWORLD_MOB_GAZE_R268__.bad(v)))continue;
+    // R1576: the scripted foe stays where it was measured until the first hit lands on it (observer() pins it).
+    if(window.__sw0027Probe)window.__sw0027Probe.hold={foe:e,x:e.x,y:e.y,room,hero:h,serial:window.__STORYWORLD_PHASE1__.controller.bridge.events.serial};
     return {start,enemy:{id:e.id,x:e.x,y:e.y,hp:e.hp},ux,uy,range,sparePass:pass};
    }
   }
@@ -223,6 +237,7 @@ async function steadyFoes(p){
 }
 async function arrangeThreadOverlap(p){
  return p.evaluate(()=>{
+  if(window.__sw0027Probe)window.__sw0027Probe.hold=null;
   for(const e of room.enemies){e.speed=0;e.damage=0;}
   const range=HEROES.hwando.range,splashR=window.__STORYWORLD_COMBAT_R118__?.splashShape?.('basic')?.radius??2,
    // Engine safe-floor reconcile keeps foes only where blocked(x,y,bodyBlock+.14) is clear.
@@ -446,7 +461,19 @@ async function observer(p,actorPx){
    finally{zoom=previous;}
   }
   draw=drawAtRequestedScale;
+  // Fixture prep only (user-approved 2026-12-22, R1576): since the R1552 wind-up the basic hit lands up to .25 s after
+  // the key, and a foe that drifted .11 tile closer in that time left the .40 s echo too short for the 4.7-tile
+  // leash (CI 51153231415). Hold only the scripted foe's position, and only until the first hit on it.
+  const stockTick=tick;
+  function tickWithHeldFoe(){
+   const pin=()=>{const q=O.hold;if(!q)return;
+    if(room!==q.room||player.hero!==q.hero||!(q.foe.hp>0)||C.bridge.events.since(q.serial).some(e=>e.type==='confirmed-hit'&&e.target===q.foe.id)){O.hold=null;return;}
+    q.foe.x=q.x;q.foe.y=q.y;};
+   pin();const value=stockTick.apply(this,arguments);pin();return value;
+  }
+  tick=tickWithHeldFoe;
   O.restore=()=>{
+   O.hold=null;if(tick===tickWithHeldFoe)tick=stockTick;
    if(draw===drawAtRequestedScale)draw=stockDraw;
    if(commands.render===observeCommands){if(commandDescriptor)Object.defineProperty(commands,'render',commandDescriptor);else delete commands.render;}
    if(r.render===wrapped){if(orig)Object.defineProperty(r,'render',orig);else delete r.render;}
