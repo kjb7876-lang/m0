@@ -1,6 +1,6 @@
 // R1547 모든 모드 몹·보스 공격 전수(헤드리스 — 실기기·자연 플레이 검증 아님). 사용자 2026-12-22 "공격하지 않는 공격모션없는거 찾아서 모두 개선해 몹과 보스 모두다 모든 모드에서 전수조사".
 //  지역마다 종류(이름·원본 id·급)별 한 마리를 영웅 3칸 옆에 두고 스스로 싸우게 해서 ① 공격 시작 ② 투사체·장판·실제 적중 ③ 공격 때만 나오는 그림 칸을 적는다.
-//  실행: OUT=x.jsonl MODE=STORY|DREAM|SAMONG|SURV [FROM= STEP= ZONES=a,b] SW_URL=… node attack-census.mjs
+//  실행: OUT=x.jsonl MODE=STORY|DREAM|SAMONG|SURV|TOWER [FROM= STEP= ZONES=a,b] SW_URL=… node attack-census.mjs
 import {createRequire} from 'node:module';import fs from 'node:fs';const {chromium}=createRequire(import.meta.url)('playwright');
 const E=process.env,OUT=E.OUT||'attack.jsonl',FROM=+E.FROM||0,STEP=+E.STEP||1,MODE=E.MODE||'STORY',URL=E.SW_URL||'http://127.0.0.1:4410/m0/',MOB=+E.MOB||6,BOSS=+E.BOSS||11;
 const b=await chromium.launch();let p,ctx;
@@ -36,6 +36,7 @@ async function boot(){if(ctx)await ctx.close().catch(()=>{});ctx=await b.newCont
        if(e.attack&&typeof e.attack==='object'&&e.attack!==_.a){_.a=e.attack;r.melee++;r.ev.push([t,'m']);}if(e.rangedWindup>0&&!_.w){r.ranged++;r.ev.push([t,'r']);}_.w=e.rangedWindup>0;
        if(e.storyAttackState5&&e.storyAttackStart5!==_.s&&e.storyAttackUntil5>time){_.s=e.storyAttackStart5;r.cast++;r.ev.push([t,'c']);}if(e.r1210?.mode==='windup'&&!_.q)r.ev.push([t,'d']);_.q=e.r1210?.mode;if(e.r61Action&&e.r61Action!==_.r){_.r=e.r61Action;r.r61++;r.ev.push([t,'6']);}}
       for(const [arr,k2] of [[projectiles,'shots'],[hazards,'haz']])for(const q of arr){if(!q||q.friendly||seen.has(q))continue;seen.add(q);const o=q.owner,r=R.byId.get(o&&typeof o==='object'?o.id:o);if(r){r[k2]++;if(!r.ev.length||t-r.ev.at(-1)[0]>.4)r.ev.push([t,k2[0]]);}}}
+     /* 3D 몸(탑)은 자세 이름도 모은다 */try{for(const i of window.__STORYWORLD_MOB3D_R1410__?.inspect?.().instances||[])(R.pose3||(R.pose3={}))[i.kind+':'+i.pose]=1;}catch(_){}
      await new Promise(r=>requestAnimationFrame(r));}}finally{R.on=false;}
    const out=[...R.m.values()].map(({_,...r})=>{const A={},O={};for(const [,st,k] of r.d){const M=st==='atk'?A:O;M[k]=(M[k]||0)+1;}const U=new Set(Object.keys(A).filter(k=>!O[k]||A[k]>=3*O[k]||/atk|attack|strike|cast|skill/i.test(k.split('#')[0])));
      const posed=r.ev.filter(([t])=>r.d.some(([q,,k])=>q>=t-.9&&q<=t+1&&(U.has(k)||/atk|attack|strike|cast|skill/i.test(k.split('#')[0])))).length;
@@ -46,12 +47,12 @@ async function boot(){if(ctx)await ctx.close().catch(()=>{});ctx=await b.newCont
    room.enemies=keep;if(!alone)for(const e of L)e.hp=0;room.engaged=eng;projectiles.length=0;hazards.length=0;player.x=at.x;player.y=at.y;return out;};});}
 const waitGame=s=>p.evaluate(s=>new Promise(r=>{const t0=time,w0=Date.now();const f=()=>(time>t0+s||Date.now()-w0>9000)?r():setTimeout(f,40);f();}),s);
 await boot();
-let jobs=await p.evaluate(M=>{const J=[];if(M==='SAMONG'){const CH=window.__STORYWORLD_SAMONG_ZONES_R115__.chapters;for(const [k,l] of Object.entries(CH))for(const z of l)J.push({mode:M,ep:k,id:z.id,kind:z.kind});}else if(M==='SURV')window.__STORYWORLD_SURVIVAL_R600__.stageIds().forEach((id,i)=>J.push({mode:M,id,i}));else for(const id of Object.keys(regionById))if(!regionById[id].safe)J.push({mode:M,id});return J;},MODE);
+let jobs=await p.evaluate(M=>{const J=[];if(M==='SAMONG'){const CH=window.__STORYWORLD_SAMONG_ZONES_R115__.chapters;for(const [k,l] of Object.entries(CH))for(const z of l)J.push({mode:M,ep:k,id:z.id,kind:z.kind});}else if(M==='TOWER'){const T=window.__STORYWORLD_TOWER_R1431__,n=T.roster().length;for(let f=1;f<=n;f++)J.push({mode:M,id:'층'+f,f});}else if(M==='SURV')window.__STORYWORLD_SURVIVAL_R600__.stageIds().forEach((id,i)=>J.push({mode:M,id,i}));else for(const id of Object.keys(regionById))if(!regionById[id].safe)J.push({mode:M,id});return J;},MODE);
 if(E.ZONES){const Z=E.ZONES.split(',');jobs=jobs.filter(j=>Z.includes(j.id)||Z.includes(j.ep));}
 console.error('jobs',jobs.length);
 const done=new Set(fs.existsSync(OUT)?fs.readFileSync(OUT,'utf8').trim().split('\n').filter(Boolean).map(l=>{const o=JSON.parse(l);return o.fail?null:o.id;}):[]);
 for(let i=FROM;i<jobs.length;i+=STEP){const j=jobs[i],t0=Date.now();if(done.has(j.id))continue;
- try{if(MODE==='SAMONG')await p.evaluate(id=>window.__STORYWORLD_SAMONG_R103__.goZone(id),j.id);else if(MODE==='SURV')await p.evaluate(i=>window.__STORYWORLD_SURVIVAL_R600__.qaGo(i),j.i);else await p.evaluate(([id,l])=>enterRegion(id,null,{layer:l,restore:true}),[j.id,MODE]);
+ try{if(MODE==='SAMONG')await p.evaluate(id=>window.__STORYWORLD_SAMONG_R103__.goZone(id),j.id);else if(MODE==='TOWER'){if(!await p.evaluate(f=>window.__STORYWORLD_TOWER_R1431__.enter({floor:f}),j.f))throw Error('탑 입장 실패');}else if(MODE==='SURV')await p.evaluate(i=>window.__STORYWORLD_SURVIVAL_R600__.qaGo(i),j.i);else await p.evaluate(([id,l])=>enterRegion(id,null,{layer:l,restore:true}),[j.id,MODE]);
   await p.waitForFunction(()=>!loading,null,{timeout:150000});await skip();await waitGame(.5);await skip();
   if(MODE==='SAMONG')for(let w=0;w<6;w++){if(await p.evaluate(()=>(room.enemies||[]).some(e=>e.hp>0)))break;await waitGame(2);await skip();}
   /* SEEN: 이미 공격·모션이 확인된 종류(같은 이름·원본·급)는 다시 재지 않고 수만 적는다 */
@@ -65,7 +66,7 @@ for(let i=FROM;i<jobs.length;i+=STEP){const j=jobs[i],t0=Date.now();if(done.has(
      if(bs&&![...kinds.values()].some(e=>e.boss&&e.name===bs.name)){const e=A.spawnMob(bs.donor,{x:player.x+3,y:player.y},{boss:true,name:bs.name,tag:'c1547'});if(e){e.samongBoss=true;kinds.set(key(e),e);}}}}
    const sk=new Set(seen);for(const [k,e] of [...kinds]){e.__k=key(e);if(sk.has(e.__k))kinds.delete(k);}const all=[...kinds.values()],minor=all.filter(e=>!e.boss&&!e.midboss&&!e.persona),major=all.filter(e=>!minor.includes(e));__R.G=[];for(let k=0;k<minor.length;k+=4)__R.G.push([minor.slice(k,k+4),false]);for(const e of major)__R.G.push([[e],true]);return __R.G.map(g=>g[1]);},[j,seen]);
   const rows=[];for(let g=0;g<groups.length;g++)rows.push(...await p.evaluate(([g,s])=>__R.watch(__R.G[g][0],s),[g,groups[g]?BOSS:MOB]));
-  const meta=await p.evaluate(()=>({room:room?.id,err:__R.err||null,raw:(r=>{__R.raw={};return r;})(__R.raw)}));
+  const meta=await p.evaluate(()=>({room:room?.id,err:__R.err||null,pose3:(q=>{__R.pose3={};return Object.keys(q||{});})(__R.pose3),raw:(r=>{__R.raw={};return r;})(__R.raw)}));
   fs.appendFileSync(OUT,JSON.stringify({...j,...meta,rows,ms:Date.now()-t0,errs:p.__errs.splice(0)})+'\n');console.error(i,j.id,rows.length,Date.now()-t0,rows.filter(r=>!r.ev||!r.uniq).map(r=>r.name+(r.ev?':모션없음':':공격없음')).join(' / '));
  }catch(e){console.error(i,j.id,'FAIL',String(e).split('\n')[0].slice(0,160));fs.appendFileSync(OUT,JSON.stringify({...j,fail:String(e).slice(0,200)})+'\n');await boot().catch(x=>console.error('reboot fail',String(x).split('\n')[0]));}}
 await b.close();

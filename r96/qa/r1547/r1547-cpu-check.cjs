@@ -36,4 +36,7 @@ ok(hold(engine({off:true}),mob(),2)===false,'③ 끄기 스위치');
  const a=m('a',.9),b=m('b',1.5),c=m('c',6);ok(ids([c,b,a],10)==='abc','⑨ 생존 공격 차례: 처음엔 가까운 몹부터 '+ids([c,b,a],10));ok(ids([a,b,c],10.3)==='abc','⑨ 잠깐 기다린 것으로는 안 바뀜');
  for(let t=10.3;t<12.6;t+=.1)ids([b,c],t);ok(ids([a,b,c],12.6)==='bac','⑨ 닿는 자리에서 2초 넘게 기다린 둘째 줄이 먼저(멀리 있는 몹은 오래 기다려도 뒤) '+ids([a,b,c],12.6));
  ok(ids([a,b,c],20)==='abc','⑨ 물음이 끊기면(공격했거나 죽음) 새로 센다');}
+{const u=rd(R,'client-source/samong-shades-r200.js'),i=u.indexOf('function cellFor('),j=u.indexOf('function frameOf(',i),f=vm.runInNewContext('(()=>{const T=()=>10,hash=()=>0;'+u.slice(i,j)+'return cellFor;})()'),m={move:[0,1,2,3],attack:[4,5,6,7,8]},c=o=>f({hp:1,moving:true,...o},m);
+ const sw=(a,b)=>c({storyAttackState5:'attackA',storyAttackStart5:a,storyAttackUntil5:b});ok(sw(10.3,10.7)===4&&sw(10,10.4)>=5&&sw(9.65,10.05)===8,'⑩ 사몽 잔영(R200, 잠든 순찰자): 휘두르는 동안 공격 칸 '+[sw(10.3,10.7),sw(10,10.4),sw(9.65,10.05)]);ok(c({r1210:{mode:'windup'}})===4&&c({r1210:{mode:'fire'}})===6,'⑩ 원거리 겨누기·쏘기도 공격 칸');
+ ok(sw(9,9.4)<4&&c({})<4&&sw(12,12.4)<4,'⑩ 끝났거나 아직이면 걷기 칸');ok(f({hp:0,storyAttackState5:'attackA',storyAttackStart5:10,storyAttackUntil5:10.4},m)===0,'⑩ 쓰러지면 공격 칸 아님');}
 console.log(process.exitCode?'R1547 CPU 실패':'R1547 CPU 통과 '+n);
