@@ -94,6 +94,9 @@ function camKeyStep(look,keys,dt){const L={yaw:look.yaw,pitch:look.pitch,dist:lo
 // 보스 고정 시점: 영웅→보스 방향을 보고, 카메라 눈높이에서 보스 몸 가운데를 조준(원거리 영웅 탄이 보스로 감). 위아래는 −0.5~+0.12 rad 안.
 // 보스와 0.35칸 안으로 겹치면 좌우는 그대로 둠(스쳐 지날 때 180° 홱 도는 것 막기)
 const LOCK_NEAR=.35;
+const CLOSE_MIN=1.2,closeShot=d=>fin(d)&&d<CAM_RATE.dmin?clamp((CAM_RATE.dmin-d)/(CAM_RATE.dmin-CLOSE_MIN),0,1):0;
+// 벽에 막히면(free 0) 초근접을 풀고 예전 가장 가까운 거리로: 좁은 시야각인 채 카메라가 위로 들려 영웅이 화면 밖으로 나가던 것
+const closeDist=(d,free)=>d<CAM_RATE.dmin?CAM_RATE.dmin+(d-CAM_RATE.dmin)*free:d;
 function lockLook({hx,hz,bx,bz,eye,bmid,dist}){const dx=bx-hx,dz=bz-hz,d=Math.hypot(dx,dz);if(!fin(d))return null;const yaw=facingYaw(dx,dz);
  const p=Math.atan2((fin(bmid)?bmid:1.5)-(fin(eye)?eye:2.6),d+(fin(dist)?dist:4.2));return {yaw:d<LOCK_NEAR?null:yaw,pitch:clamp(p,-.5,.12)};}
 function lockStep(look,tgt,dt){if(!tgt)return look;const k=1-Math.exp(-Math.max(0,dt)*6);const L={...look};if(tgt.yaw!=null)L.yaw=wrapAng(L.yaw+wrapAng(tgt.yaw-L.yaw)*k);L.pitch=clampPitch(L.pitch+(tgt.pitch-L.pitch)*k);return L;}
@@ -255,7 +258,7 @@ function arenaBoxes(TW,layout){let out=[];
  return out.map(b=>({name:String(b.name||''),min:[b.min[0],b.min[1]],max:[b.max[0],b.max[1]],h:fin(b.h)?b.h:6,seal:!!b.seal}));}
 
 const pure=fz({ngCap,KEYS,settings,isTrialBoss,offer,REASON,PITCH,clampPitch,forward,rightOf,orbit,facingYaw,wrapAng,ROOM,segBox,camCollide,moveDir,pushOut,slide,inArc,bossPick,ENRAGE,enraged,HIT_CAP,capHit,BOSS_DMG,HERO_DMG,BOSS_PAT,
- trialFloor,canJump,trialHint,bossStart,RIM,rimShader,pickTowerBoss,sceneReuse,clipMap,bossGlbOf,BATCHES,inBatch,bossHeight,keyAction,KEYMAP,KEYMAPS,PRESETS,CTRL_KEY,presetOf,mouseAction,lockDefault,DIFF3D,diff3d,EASE3D,heroTake,bossTake,DEF,MELEE_REACH,GUARD,guardMul,SKILLS,walkRate,moveSlow,NG_FX,ngYaw,KEY_HINTS,LOCK_NEAR,cardKey,CAM_ACTS,CAM_RATE,camKeyStep,lockLook,lockStep,PAUSE_KEYS,pauseKey,EXIT_CONFIRM_S,KEY_HINT,LOCK_KEY,groundPick,easeGround,closeLift,heroAlpha,dressKeep,HIT_FX,FLARE_URL,FLASH,flashAlpha,toEngine,fromEngine,hpSync,BOSS_DPS,dpsTake,FX_MAX,fxAlpha,nearFade,HEROES3D,heroKind,heroGlb,heroForm,heroBase,heroFxUrls,heroFxTint,FORM_NAME,BOSS_GLB,ROOM_GLB,LAYOUT_URL,SIZE,arenaBoxes});
+ trialFloor,canJump,trialHint,bossStart,RIM,rimShader,pickTowerBoss,sceneReuse,clipMap,bossGlbOf,BATCHES,inBatch,bossHeight,keyAction,KEYMAP,KEYMAPS,PRESETS,CTRL_KEY,presetOf,mouseAction,lockDefault,DIFF3D,diff3d,EASE3D,heroTake,bossTake,DEF,MELEE_REACH,GUARD,guardMul,SKILLS,walkRate,moveSlow,NG_FX,ngYaw,KEY_HINTS,LOCK_NEAR,cardKey,CAM_ACTS,CAM_RATE,camKeyStep,lockLook,lockStep,PAUSE_KEYS,pauseKey,EXIT_CONFIRM_S,KEY_HINT,LOCK_KEY,groundPick,easeGround,closeLift,closeShot,heroAlpha,dressKeep,HIT_FX,FLARE_URL,FLASH,flashAlpha,toEngine,fromEngine,hpSync,BOSS_DPS,dpsTake,FX_MAX,fxAlpha,nearFade,HEROES3D,heroKind,heroGlb,heroForm,heroBase,heroFxUrls,heroFxTint,FORM_NAME,BOSS_GLB,ROOM_GLB,LAYOUT_URL,SIZE,arenaBoxes});
 // ───────── 실행 ─────────
 const doc=typeof document!=='undefined'?document:null;
 const LS={get:k=>G(()=>window.localStorage.getItem(k),null),set:(k,v)=>{try{window.localStorage.setItem(k,v);}catch(_){}}};
@@ -596,26 +599,30 @@ function disarmExit(){R.exitArm=0;const b=q('.r87-pause [data-r87="exit"]');if(b
 function preset(){if(!R.ctrl)R.ctrl=presetOf(LS.get(CTRL_KEY));return R.ctrl;}
 function setPreset(v){R.ctrl=presetOf(v);LS.set(CTRL_KEY,R.ctrl);R.lockOn=lockDefault(LS.get(lockKey()),R.ctrl);R.input.keys.clear();R.input.cam.clear();R.input.guard=false;paintControls();}
 function lockKey(){return LOCK_KEY+(preset()==='mouse'?'.mouse':'');}/* 보스 고정 기억은 조작 방식마다 따로 */
+// R1550c 초근접(사용자 2026-12-22 "초근접샷하면 지금처럼 얼굴보이게"): 바퀴로 2.4 m 보다 더 당기면(1.2 m 까지) 어깨 너머 자리가 가운데로, 높이가 얼굴로 옮겨 간다. 0 = 예전 시점, 1 = 얼굴 앞. 키(확대)는 2.4 m 그대로.
 function lockOn(){if(R.lockOn==null)R.lockOn=lockDefault(LS.get(lockKey()),preset());return R.lockOn;}
 function setLock(v){R.lockOn=!!v;LS.set(lockKey(),R.lockOn?'on':'off');const e=q('.slots [data-s="lock"]');if(e)e.classList.toggle('on',R.lockOn);}
 // 숫자키 시점 + 보스 고정(실제 시간 dt — 타격 멈춤과 무관)
 function camKeys(dt){const L=R.look;if(R.input.cam.size){const n=camKeyStep(L,R.input.cam,dt);L.yaw=n.yaw;L.pitch=n.pitch;L.dist=n.dist;}
  const H=R.H,B=R.B;if(lockOn()&&H&&B&&!B.dead&&!H.dead&&!R.input.cam.has('camL')&&!R.input.cam.has('camR')&&!R.input.cam.has('camU')&&!R.input.cam.has('camD')){
   const t=lockLook({hx:H.x,hz:H.z,bx:B.x,bz:B.z,eye:(H.gy||0)+2.6,bmid:(B.gy||0)+bossHeight(R.spec)*.5*(B.scale||1),dist:L.dist});const n=lockStep(L,t,dt);L.yaw=n.yaw;L.pitch=n.pitch;}}
-function placeCamera(dt){const H=R.H,L=R.look,cam=R.cam;if(!H||!cam)return;const tgt=_cam.t||(_cam.t={x:0,y:0,z:0});tgt.x=H.x;tgt.y=1.45+(H.gy||0);tgt.z=H.z;
- const want=orbit(tgt,L.yaw,L.pitch,L.dist,.55),cc=camCollide(tgt,want,R.boxes,{});let p=cc.pos;
+function placeCamera(dt){const H=R.H,L=R.look,cam=R.cam;if(!H||!cam)return;const tgt=_cam.t||(_cam.t={x:0,y:0,z:0});tgt.x=H.x;tgt.z=H.z;
+ const k=1-Math.exp(-(dt>0?dt:.016)*10);let free=0;if(L.dist<CAM_RATE.dmin){tgt.y=1.62+(H.gy||0);free=camCollide(tgt,orbit(tgt,L.yaw,L.pitch,L.dist,.08),R.boxes,{}).t>.98?1:0;}R.closeFree=(R.closeFree||0)+(free-(R.closeFree||0))*k;
+ const dist=closeDist(L.dist,R.closeFree),cs=closeShot(dist),sho=.55*(1-.85*cs);tgt.y=1.45+.17*cs+(H.gy||0);
+ const want=orbit(tgt,L.yaw,L.pitch,dist,sho),cc=camCollide(tgt,want,R.boxes,{});let p=cc.pos;
  // 벽에 몰려 가까워지면 위로 올리고 시야를 넓힘(부드럽게)
- const lf=closeLift(Math.hypot(p.x-H.x,p.z-H.z)),k=1-Math.exp(-(dt>0?dt:.016)*10);R.lift=(R.lift||0)+(lf.up-(R.lift||0))*k;R.fovAdd=(R.fovAdd||0)+(lf.fov-(R.fovAdd||0))*k;
- if(R.lift>.01)p={x:p.x,y:Math.min(p.y+R.lift,ROOM.ceil-.15),z:p.z};const fov=70+R.fovAdd;if(Math.abs(cam.fov-fov)>.05){cam.fov=fov;cam.updateProjectionMatrix();}
+ const hd=Math.hypot(p.x-H.x,p.z-H.z),lf=closeLift(cs>0?2.2-Math.max(0,Math.hypot(want.x-H.x,want.z-H.z)-hd):hd)/* 스스로 당긴 만큼은 벽에 몰린 것으로 치지 않음 */;R.lift=(R.lift||0)+(lf.up-(R.lift||0))*k;R.fovAdd=(R.fovAdd||0)+(lf.fov-(R.fovAdd||0))*k;
+ if(R.lift>.01)p={x:p.x,y:Math.min(p.y+R.lift,ROOM.ceil-.15),z:p.z};const fov=70+R.fovAdd-30*cs;if(Math.abs(cam.fov-fov)>.05){cam.fov=fov;cam.updateProjectionMatrix();}
  const sh=R.shake>0&&!G(()=>settings.reducedMotion,false)?R.shake:0;cam.position.set(p.x+(sh?Math.sin(R.t*91)*sh:0),p.y+(sh?Math.cos(R.t*83)*sh*.6:0),p.z);
  const f=forward(L.yaw,L.pitch),r=rightOf(L.yaw);
  // R1500(실플레이 12-19): 벽·구석에 몰려 카메라가 영웅 바로 뒤 위로 당겨지면 8 m 앞을 보던 시선 때문에 영웅이 화면 아래로 빠졌다 →
  //  당겨진 만큼(lift 0~1.2 → 0~1) 영웅 발 앞 1 m·허리 높이를 내려다보게 섞는다(벌어지면 예전 시선 그대로)
- const nk=clamp((R.lift||0)/1.2,0,1),fh=Math.hypot(f.x,f.z)||1,ax=tgt.x+r.x*.55+f.x*8,ay=tgt.y+f.y*8-(R.lift||0)*.35,az=tgt.z+r.z*.55+f.z*8,nx=H.x+f.x/fh,ny=(H.gy||0)+.8,nz=H.z+f.z/fh;
+ const nk=clamp((R.lift||0)/1.2,0,1),fh=Math.hypot(f.x,f.z)||1,ax=tgt.x+r.x*sho+f.x*8,ay=tgt.y+f.y*8-(R.lift||0)*.35,az=tgt.z+r.z*sho+f.z*8,nx=H.x+f.x/fh,ny=(H.gy||0)+.8,nz=H.z+f.z/fh;
  cam.lookAt(ax+(nx-ax)*nk,ay+(ny-ay)*nk,az+(nz-az)*nk);cam.updateMatrixWorld();
  // 카메라가 영웅에 너무 붙으면 몸을 반투명(벽에 몰린 때)
  const d=Math.hypot(cam.position.x-H.x,cam.position.y-1,cam.position.z-H.z),ha=heroAlpha(d),fade=ha<1;if(fade!==R.heroFaded){R.heroFaded=fade;R.hero3d.inner.traverse(o=>{if(o.isMesh){for(const m of Array.isArray(o.material)?o.material:[o.material]){m.transparent=fade;m.opacity=ha;m.depthWrite=!fade;m.needsUpdate=true;}}});}
  R.heroA=ha;
+ const cr=cs>.5?'0':'';if(cr!==R.crossOp){const c=q('.r87-cross');if(c){c.style.opacity=cr;R.crossOp=cr;}}// 초근접에서는 조준점이 얼굴을 가려 숨김
  R.camT=cc.t;}
 
 // ── 게임 진행(시험판) ──
@@ -784,7 +791,7 @@ function onPointer(ev){if(!R.active||!inStage(ev.target))return;if(ev.target.clo
 const SENS=.0026;
 function onMove(ev){if(!R.active||R.paused)return;if(R.locked){if(R.skipMove>0){R.skipMove--;return;}look(ev.movementX||0,ev.movementY||0);}else if(R.input.drag&&(ev.buttons&2)){look(ev.clientX-R.input.drag.x,ev.clientY-R.input.drag.y);R.input.drag={x:ev.clientX,y:ev.clientY};}}
 function look(dx,dy){if(!fin(dx)||!fin(dy))return;if(R.lockOn&&Math.abs(dx)+Math.abs(dy)>6){setLock(false);hudMsg('보스 고정 시점 끔 · 3 으로 다시 켭니다',1.4);}dx=clamp(dx,-120,120);dy=clamp(dy,-120,120);R.look.yaw=wrapAng(R.look.yaw-dx*SENS);R.look.pitch=clampPitch(R.look.pitch-dy*SENS);}
-function onWheel(ev){if(!R.active||!inStage(ev.target))return;R.look.dist=clamp(R.look.dist+(ev.deltaY>0?.35:-.35),2.4,6);ev.preventDefault();ev.stopImmediatePropagation();}
+function onWheel(ev){if(!R.active||!inStage(ev.target))return;R.look.dist=clamp(R.look.dist+(ev.deltaY>0?.35:-.35),CLOSE_MIN,CAM_RATE.dmax);ev.preventDefault();ev.stopImmediatePropagation();}
 function onLock(){const was=R.locked;R.locked=!!(R.r&&doc.pointerLockElement===R.r.renderer.domElement);if(R.locked&&!was)R.skipMove=2;/* 잠긴 직후 첫 movementX 는 크롬에서 크게 튄다 → 두 번 버림 */if(was&&!R.locked&&R.active&&!R.leaving&&R.phase==='fight'&&!R.paused){dropHeld();setPause(true);}}
 function touchDown(ev){const w=G(()=>stage().clientWidth,800);const left=ev.clientX<w*.42;if(left&&!R.input.joyId){R.input.joyId=ev.pointerId;R.input.j0={x:ev.clientX,y:ev.clientY};R.input.joy={x:0,y:0};}else if(!R.input.lookId){R.input.lookId=ev.pointerId;R.input.l0={x:ev.clientX,y:ev.clientY};}}
 function touchMove(ev){if(ev.pointerId===R.input.joyId){const dx=(ev.clientX-R.input.j0.x)/55,dy=(ev.clientY-R.input.j0.y)/55,m=Math.hypot(dx,dy);R.input.joy=m>1?{x:dx/m,y:dy/m}:{x:dx,y:dy};const k=q('.r87-touch .stick i');if(k)k.style.transform=`translate(${R.input.joy.x*35}px,${R.input.joy.y*35}px)`;}
