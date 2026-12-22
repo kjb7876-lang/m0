@@ -440,6 +440,7 @@ function extendGuide(){if(player.moving||(typeof route!=='undefined'&&route?.len
  const p=POL()?.navPath?.(player,g);if(p?.length>1){route=p.slice(1).map(q=>({x:q.x,y:q.y}));command=null;stats.guideNav++;}}
 // World-ward rooms (R78 phases: route → rally → door → boss → exit) are outside the R75
 // guide's view, so there the compass goal drives the step instead.
+const wardMet=new WeakMap();
 let wardPlan=0,wardKey='',wardStuckAt=0,wardPos=null;
 // R138: 목표가 준비되면(storyReady) 구역 목표('중앙 전투실' 집결점)가 아니라 실제 제단(room.objective)으로 간다 — 집결점에 서서 상호작용만 반복했다.
 function wardStep(){if(time<wardPlan)return;wardPlan=time+.6;let g=POL()?.goal?.();if(!g)return;
@@ -451,7 +452,9 @@ function wardStep(){if(time<wardPlan)return;wardPlan=time+.6;let g=POL()?.goal?.
   if(e&&Math.hypot(e.x-player.x,e.y-player.y)<8&&typeof clearLine==='function'&&clearLine(player,e)){command=e.id;target=e.id;route=[];stats.guideActs++;return;}}
  if(chasePackGoal(g))return;
  if(d<=1.6){const world=window.__STORYWORLD_WORLD_R74__,near=(world?.interactions?.()||[]).filter(t=>t?.point&&Math.hypot(t.point.x-player.x,t.point.y-player.y)<2.4).sort((p,q)=>Math.hypot(p.point.x-player.x,p.point.y-player.y)-Math.hypot(q.point.x-player.x,q.point.y-player.y));
-  for(const t of near){try{if(world.canUse(t)){world.use(t);stats.guideActs++;route=[];return;}}catch(e){fail(e);}}
+  /* R1573: 제단 옆에 동료·주민이 서 있으면 안내 말만 되풀이하고 제단을 못 써서 멈췄다(cult06) → 말이 통한 동료는 이 방에서 한 번만 쓴다. 성문 권한처럼 아직 안 된 것은 다시 시도한다 */
+  const met=wardMet.get(room)||wardMet.set(room,new Set()).get(room);
+  for(const t of near){try{if(t.kind==='npc'&&met.has(t.id))continue;if(world.canUse(t)){if(world.use(t)&&t.kind==='npc')met.add(t.id);stats.guideActs++;route=[];return;}}catch(e){fail(e);}}
   if(g.kind==='exit'&&typeof travel==='function'){const dir=window.__STORYWORLD_REGION_ROUTES__?.activeDirection?.();if(dir){guideTravel(dir);stats.guideActs++;return;}}
   if(typeof interact==='function')interact();stats.guideActs++;if(d<=.9){route=[];return;}}
  const key=Math.floor(g.x)+':'+Math.floor(g.y)+':'+g.kind,moved=!wardPos||Math.hypot(player.x-wardPos.x,player.y-wardPos.y)>.15;if(moved){wardPos={x:player.x,y:player.y};wardStuckAt=time;}
