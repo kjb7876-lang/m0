@@ -1250,6 +1250,10 @@ jobs:
         run: node r96/qa/r1533/r1533-cpu-check.cjs
       - name: Check R1534 new shaders are started together before drawing
         run: node r96/qa/r1534/r1534-cpu-check.cjs
+      - name: Check R1535 a busy moment does not lock a good PC into low quality
+        run: node r96/qa/r1535/r1535-cpu-check.cjs
+      - name: Check R1535 hospital room plan asks once per empty cell with the same result
+        run: node r96/qa/r1535/r1535-plan-check.cjs
       - name: R1452 mob name-mismatched new 2D art CPU check
         run: node r96/qa/r1452/r1452-cpu-check.cjs
       - name: R1452 batch-1 Dots dedicated 2D art by mob name (black pillar spellcaster, glass wraith, clockwork scavenger, samong bomb-memory hound) CPU check

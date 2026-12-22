@@ -136,7 +136,13 @@ function keepClear(r){const L=r.exploration||{},out=[];
  for(const n of L.nodes||[])if(fin(n.x+n.y))out.push([n.x,n.y,1.25]);
  return out;}
 const BOSS=Object.freeze([9.5,5.5,28.5,18.5]);/* 보스 전투실(원래 전투 좌표) — 손대지 않는다 */
-function plan(r){const out=[],clear=keepClear(r),hit=typeof blocked==='function'?(x,y,rad)=>{try{return !!blocked(x,y,rad,r);}catch(_){return true;}}:()=>false;const log=[];let n=0,dropped=0,pushed=0;
+// R1535 빈 구획은 한 번만 묻기: 가구마다 그림 점에서 카메라 쪽으로 가는 선을 .25칸씩 물어 지역 첫 장면에 막힘 검사 49만 번(헤드리스 0.84~1.3초)을 했다.
+//  대부분 방 한가운데 빈 바닥이다 → .5칸 구획의 가운데에서 반지름 .36(구획 반대각선 .354 보다 큼)이 비었으면 그 구획 안의 점은 모두 비어 있으니 다시 묻지 않는다.
+//  막힌 것이 하나라도 걸친 구획은 전처럼 점마다 묻는다 → 놓는 자리·버리는 까닭이 같다(검사 qa/r1535/r1535-plan-check.cjs).
+const CELL=.5,CELL_R=.36;
+function openCells(ask){const seen=new Map();return(x,y,rad)=>{if(rad!==0)return ask(x,y,rad);const i=Math.floor(x/CELL),j=Math.floor(y/CELL),k=i*65536+j;let open=seen.get(k);
+ if(open===undefined){open=!ask((i+.5)*CELL,(j+.5)*CELL,CELL_R);seen.set(k,open);}return open?false:ask(x,y,0);};}
+function plan(r){const out=[],clear=keepClear(r),hit=typeof blocked==='function'?openCells((x,y,rad)=>{try{return !!blocked(x,y,rad,r);}catch(_){return true;}}):()=>false;const log=[];let n=0,dropped=0,pushed=0;
  for(const run of PLAN)for(const it of run.items){const a=ART[it[0]];n++;if(!a)continue;
   const scr=it[2]==='p',flip=a.face!=='s'&&((a.face!==run.wall)!==scr),S=samplesOf(it[0],flip),ft=a.ft&&a.ang==='iso'?a.ft:null;
   // 바닥 자리로 계산: 벽에서 띄울 거리(등·머리가 벽에서 WALL_GAP) · 구석이면 옆면이 구석 벽에서 WALL_GAP
