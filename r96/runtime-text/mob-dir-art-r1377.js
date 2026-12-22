@@ -119,6 +119,8 @@ function attackOf(e,s,t){const A=e.attack;
   if(s.akey!==key)s.aT0=t;
   if(t<st)return {key,ph:'windup',p:st>s.aT0?(t-s.aT0)/(st-s.aT0):1};if(t<tail)return {key,ph:'active',p:0};return {key,ph:'recovery',p:Math.min(1,(t-tail)/.12)};}
  if(s.artAtk){const el=T()-s.artT0;return {key:'art'+s.artT0,ph:el<.32?'windup':el<.46?'active':'recovery',p:el<.32?el/.32:el<.46?0:Math.min(1,(el-.46)/.3)};}
+ /* R1547: R1210 원거리 공격(레이저·암흑 구체·폭탄…)은 e.attack 을 엔진 그림 그리는 동안만 흉내 내고 되돌린다 → 이 시트는 늘 대기 그림으로 쐈다. 겨누기·쏘기를 여기서 직접 읽는다 */
+ const q=e.r1210;if(q&&(q.mode==='windup'||q.mode==='fire')){const el=Math.max(0,t-q.t0);return q.mode==='windup'?{key:'d'+q.count,ph:'windup',p:Math.min(1,el/Math.max(.05,Number(q.windup)||.5))}:{key:'d'+(q.count-1),ph:'active',p:0};}
  if(e.rangedWindup>0){const key='rw';if(s.akey!==key||e.rangedWindup>s.rwMax)s.rwMax=e.rangedWindup;return {key,ph:'windup',p:s.rwMax>0?1-e.rangedWindup/s.rwMax:0};}
  return null;}
 /* R1472(사용자 2026-12-11 "둘다개선"): motion-r1472.js 가 있으면 칸 머무는 시간(준비 끝 칸·치는 칸 이어 보기·피격 첫 칸)과 칸 배율(fk)을 거기서 — 없거나 끄면 옛 규칙 */
