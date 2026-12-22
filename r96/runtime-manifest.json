@@ -86964,8 +86964,8 @@
     },
     {
       "path": "guide-r272.js",
-      "bytes": 12828,
-      "sha256": "ce92b55b2a8a3b7ba9bdcea068ec8a3722d337851ed359f28d06abeceaca9349"
+      "bytes": 14086,
+      "sha256": "b1912418d7e077c5afa9d284c8389fdac46791f7ca72f5d5bc7ca04753cacf2c"
     },
     {
       "path": "guide-unstick-r222.js",
@@ -88369,8 +88369,8 @@
     },
     {
       "path": "polish-r101.js",
-      "bytes": 72669,
-      "sha256": "b532b7942bbff7e19b0a46e349e3d95dcd48187300a17e0c39218768ed5d809a"
+      "bytes": 72242,
+      "sha256": "1308d97a3ab3926a1e5a562e35b79c65747dd4b2a7ad9579dc268c3c53eccf4e"
     },
     {
       "path": "portal-interaction-r83.js",
@@ -89439,7 +89439,7 @@
     }
   ],
   "fileCount": 17887,
-  "totalBytes": 2437750971,
+  "totalBytes": 2437751802,
   "webHTMLSha256": "9595f773741ccf26d668e794561b2578075541efadaab37fb64eecd0a8ca1c98",
   "largest": [
     {
