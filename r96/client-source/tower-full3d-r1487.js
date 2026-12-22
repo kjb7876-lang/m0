@@ -162,7 +162,7 @@ function rimShader(frag){const inc='#include <emissivemap_fragment>';if(typeof f
 function bossSoftClip(frag){const at='#include <tonemapping_fragment>';if(typeof frag!=='string'||frag.indexOf(at)<0||frag.indexOf('r1556 soft')>=0)return frag;
  return frag.replace(at,'/* r1556 soft */{float m=max(gl_FragColor.r,max(gl_FragColor.g,gl_FragColor.b));if(m>0.4)gl_FragColor.rgb*=(0.4+0.37*(1.0-exp((0.4-m)/1.5)))/m;}\n'+at);
 }
-function applyRim(T,obj){let n=0;if(!T||!obj)return 0;const col=new T.Color(RIM.color).multiplyScalar(RIM.k);
+function applyRim(T,obj){let n=0;if(!T||!obj)return 0;const col=new T.Color(RIM.color).multiplyScalar(RIM.k);if(obj.userData)obj.userData.r1558Rim={col,base:col.clone&&col.clone()};
  obj.traverse(o=>{if(!o.isMesh)return;for(const m of Array.isArray(o.material)?o.material:[o.material]){if(!m||m.userData.r1492Rim||!(m.isMeshStandardMaterial||m.isMeshPhongMaterial||m.isMeshLambertMaterial))continue;
   m.userData.r1492Rim=true;const prev=m.onBeforeCompile;m.onBeforeCompile=function(sh,rd){if(prev)prev.call(this,sh,rd);sh.uniforms.uR1492Rim={value:col};sh.uniforms.uR1492RimPow={value:RIM.pow};sh.fragmentShader=bossSoftClip(rimShader(sh.fragmentShader));};
   const pk=m.customProgramCacheKey;m.customProgramCacheKey=function(){return (pk?pk.call(this):'')+'|r1492rim|r1556soft';};m.needsUpdate=true;n++;}});return n;}
@@ -203,7 +203,7 @@ function wallSide(name){const n=String(name||'');let m=/^([NSEW])_/.exec(n);if(m
  m=/^corner_(-?)\d+_(-?)\d+/.exec(n);return m?(m[2]?'N':'S')+(m[1]?'W':'E'):'';
 }
 // R1558(3차 심사 '구석에서 안쪽 기둥이 보스를 거의 다 가린다'): 카메라 c 와 보스 b 를 잇는 선에서 w 안에 서 있는 기둥·사슬 p 만 비쳐 보이게 한다. 이동 충돌·카메라 충돌은 그대로.
-const SEE_A=.28;
+const SEE_A=.16;
 function between(c,b,p,w){if(!c||!b||!p||![c.x,c.z,b.x,b.z,p.x,p.z].every(Number.isFinite))return false;const dx=b.x-c.x,dz=b.z-c.z,L=dx*dx+dz*dz;if(!(L>1e-6))return false;
  const t=((p.x-c.x)*dx+(p.z-c.z)*dz)/L;if(!(t>0&&t<1))return false;return Math.hypot(p.x-c.x-dx*t,p.z-c.z-dz*t)<=w;
 }
@@ -216,6 +216,10 @@ function turnIn(f,r,sho,D,back){const h=Math.hypot(f.x,f.z)||1,a=Math.atan2(sho-
 const dressSide=p=>p.z<-10.6?'N':p.z>10.6?'S':p.x<-10.6?'W':p.x>10.6?'E':'';
 // 화로 불꽃·불무리·불빛 밝기(보스보다 먼저 눈에 띄지 않게)
 const FIRE_DIM=.85;
+// 빛나는 유리 판(45층 등)은 불꽃보다 넓고 불무리와 겹쳐 새하얘지므로 둘 다 더 낮춘다. 바닥 문양·돌은 그대로
+const dressDim=(m,name,add)=>!m||!m.color||/floor_|pool/.test(name)?1:m.isMeshBasicMaterial&&m.transparent&&m.blending!==add&&m.opacity<.6?.62:m.blending===add&&!/brazier|lamp|sconce|door/.test(name)?.5:m.blending===add||/flame|core/.test(name)?FIRE_DIM:1;
+// 물러난 카메라(어깨 너머 거리 sho)에서는 보스가 멀고 어둡다 → 보스 테두리빛만 최대 1.8배
+const rimBoost=sho=>1+.8*clamp(((sho||.55)-.55)/.95,0,1);
 // 그때 영웅 몸 알파: 1.1 m 안이면 0.2(R1369 몸 위 겹침 ≤0.3 보다 낮게)
 const heroAlpha=d=>fin(d)&&d<1.1?.2:1;
 // 방 꾸밈: 쿼터뷰 탑 꾸밈(r1431-tower-extra) 가운데 바닥 밑 층·사슬은 뺀다(1인칭 높이에선 안 보이거나 그리기 호출만 늘림)
@@ -437,13 +441,13 @@ let BGU=null;const bgu=()=>BGU||(BGU=import('./vendor/three/examples/jsm/utils/B
 async function dressRoom(T,scene){const host3=host();let ex=null;G(()=>host3.scene.traverse(o=>{if(!ex&&o.name==='r1431-tower-extra')ex=o;}),null);if(!ex)return {n:0,src:0};
  const U=await bgu();ex.updateMatrixWorld(true);const inv=new T.Matrix4().copy(ex.matrixWorld).invert(),groups=new Map(),flames=[];let src=0;
  ex.traverse(o=>{if(!o.isMesh||Array.isArray(o.material)||!o.geometry||!dressKeep(o.name)||!o.visible)return;src++;
-  const at=dressSide(o.getWorldPosition(new T.Vector3()).applyMatrix4(inv)),fire=o.material.color&&(o.material.blending===T.AdditiveBlending||/flame|core/.test(o.name));
+  const at=dressSide(o.getWorldPosition(new T.Vector3()).applyMatrix4(inv)),fire=dressDim(o.material,o.name,T.AdditiveBlending);
   const g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();for(const k of Object.keys(g.attributes))if(!['position','normal','uv'].includes(k))g.deleteAttribute(k);
   if(!g.attributes.normal)g.computeVertexNormals();if(!g.attributes.uv)g.setAttribute('uv',new T.BufferAttribute(new Float32Array(g.attributes.position.count*2),2));
-  g.applyMatrix4(new T.Matrix4().multiplyMatrices(inv,o.matrixWorld));const key=o.material.uuid+at+(fire?'*':'');if(!groups.has(key))groups.set(key,{m:o.material,g:[],ro:o.renderOrder,at,fire});groups.get(key).g.push(g);
+  g.applyMatrix4(new T.Matrix4().multiplyMatrices(inv,o.matrixWorld));const key=o.material.uuid+at+fire;if(!groups.has(key))groups.set(key,{m:o.material,g:[],ro:o.renderOrder,at,fire});groups.get(key).g.push(g);
   if(/brazier_flame/.test(o.name)){const w=new T.Vector3();o.getWorldPosition(w).applyMatrix4(inv);flames.push(w);}});
  const root=new T.Group();root.name='r1487-dress';let n=0;
- const dim=new Map();R.dressMats=[];for(const {m:m0,g,ro,at,fire} of groups.values()){let m=m0;if(fire){m=dim.get(m0);if(!m){m=m0.clone();m.color.multiplyScalar(FIRE_DIM);dim.set(m0,m);R.dressMats.push(m);}}let geo=null;try{geo=g.length>1?U.mergeGeometries(g,false):g[0];}catch(_){geo=null;}if(g.length>1)for(const x of g)if(x!==geo)x.dispose();if(!geo)continue;
+ const dim=new Map();R.dressMats=[];for(const {m:m0,g,ro,at,fire} of groups.values()){let m=m0;if(fire<1){m=dim.get(m0);if(!m){m=m0.clone();m.color.multiplyScalar(fire);dim.set(m0,m);R.dressMats.push(m);}}let geo=null;try{geo=g.length>1?U.mergeGeometries(g,false):g[0];}catch(_){geo=null;}if(g.length>1)for(const x of g)if(x!==geo)x.dispose();if(!geo)continue;
   const mesh=new T.Mesh(geo,m);mesh.userData.r87Shared=true;if(at){mesh.name=at+'_dress';mesh.userData.r1487=true;}mesh.renderOrder=ro;mesh.frustumCulled=true;root.add(mesh);n++;}
  // 화로 불빛 2개(가장 멀리 떨어진 둘) — 빛 수는 늘리지 않게 둘만
  if(flames.length){flames.sort((a,b)=>a.z-b.z);for(const w of [flames[0],flames[flames.length-1]].filter((v,i,a)=>a.indexOf(v)===i)){const L=new T.PointLight(0xff9a4a,9*FIRE_DIM,8,1.8);L.position.set(w.x,w.y+.3,w.z);root.add(L);}}
@@ -653,7 +657,7 @@ function camKeys(dt){const L=R.look;if(R.input.cam.size){const n=camKeyStep(L,R.
 const aimBoxes=()=>{const c=R.cam&&cutSides(R.cam.position);return c&&(c.N||c.S||c.E||c.W)?R.camBoxes:R.boxes;};
 // 안쪽 기둥(P01)·비석(P02)·사슬(P03): 보스를 가리는 동안만 재질을 복제해 옅게, 비키면 원래 재질로
 function postsOf(scene){const L=[];if(scene)scene.traverse(o=>{if(!o.isMesh||!o.userData.r1487||Array.isArray(o.material)||!/^P0[123]/.test(/^P0/.test(o.name)?o.name:o.parent&&o.parent.name||''))return;const p=o.getWorldPosition(new R.T.Vector3());L.push({o,x:p.x,z:p.z,m:o.material,c:null,a:1});});return L;}
-function seeThrough(k){const Bo=R.B;for(const q of R.posts||[]){const hid=Bo&&!Bo.dead&&between(R.cam.position,Bo,q,.45+bossHeight(R.spec)*(Bo.scale||1)*.42);q.a+=((hid?SEE_A:1)-q.a)*k;
+function seeThrough(k){const Bo=R.B,rl=R.boss3d&&R.boss3d.obj.userData.r1558Rim;if(rl&&rl.base)rl.col.copy(rl.base).multiplyScalar(rimBoost(R.sho));for(const q of R.posts||[]){const hid=Bo&&!Bo.dead&&between(R.cam.position,Bo,q,.45+bossHeight(R.spec)*(Bo.scale||1)*.42);q.a+=((hid?SEE_A:1)-q.a)*k;
  if(q.a>.985){if(q.o.material!==q.m)q.o.material=q.m;if(!hid)q.a=1;continue;}
  if(!q.c){q.c=q.m.clone();q.c.onBeforeCompile=q.m.onBeforeCompile;q.c.transparent=true;}q.c.opacity=q.a;q.o.material=q.c;}}
 function placeCamera(dt){const H=R.H,L=R.look,cam=R.cam;if(!H||!cam)return;const tgt=_cam.t||(_cam.t={x:0,y:0,z:0});tgt.x=H.x;tgt.z=H.z;

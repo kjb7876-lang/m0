@@ -34704,8 +34704,8 @@
     },
     {
       "path": "assets/r1556/sig-hit-pale-ink.webp",
-      "bytes": 113268,
-      "sha256": "790036a6f2cd569864f75fcbbe2c611f8e3f5e5a6f05677c9d78aa20c0d61bb0"
+      "bytes": 111034,
+      "sha256": "d8cd7d034d5ca0e21e1aa0274bdeea9982f23bdf251bd5d079a3563d3b8d4f01"
     },
     {
       "path": "assets/r161/puppet/puppet-ego-walk-right-8.webp",
@@ -89249,8 +89249,8 @@
     },
     {
       "path": "tower-full3d-r1487.js",
-      "bytes": 132352,
-      "sha256": "7624e47c19e64a4031c41d4231648f30e15515ba8af61a4c6f82dba0e910593c"
+      "bytes": 133077,
+      "sha256": "2d15fd38377d03c40dccccf958071a4d1f55bd4d72b5f500a666027a6aceced9"
     },
     {
       "path": "tower-hero-model-r1509.js",
@@ -89549,7 +89549,7 @@
     }
   ],
   "fileCount": 17909,
-  "totalBytes": 2441358255,
+  "totalBytes": 2441356746,
   "webHTMLSha256": "b5d01595f6a7a9eaf734d58f635dbcca015cb0e97be41f2fb58a982769691c3e",
   "largest": [
     {

@@ -162,7 +162,7 @@ const worldToScreen=(x,y)=>{const s=seen(new V(x,0,y));return{x:s[0]*PPU,y:-s[1]
   ok('카메라와 보스 사이의 기둥은 가린 것',F(c,b,{x:-9.45,z:-8.85},1.6)===true);ok('다른 구석 기둥은 아님',F(c,b,{x:9.45,z:8.85},1.6)===false&&F(c,b,{x:-9.45,z:8.85},1.6)===false);
   ok('보스 뒤 기둥은 아님',F(c,b,{x:1,z:1},1.6)===false);ok('카메라 뒤 기둥은 아님',F(c,b,{x:-14.5,z:-14.5},1.6)===false);
   ok('경계: 폭 안팎',F({x:0,z:0},{x:10,z:0},{x:5,z:1.59},1.6)===true&&F({x:0,z:0},{x:10,z:0},{x:5,z:1.61},1.6)===false);ok('경계: 카메라와 보스가 한 점이거나 값이 깨져도 아님',F(c,c,{x:-9,z:-9},1.6)===false&&F(c,null,{x:0,z:0},1.6)===false&&F({x:NaN,z:0},b,{x:0,z:0},1.6)===false);}
- const sa=/^const SEE_A=([\d.]+)/m.exec(src);ok('가린 기둥의 진하기는 .25~.35',sa&&+sa[1]>=.25&&+sa[1]<=.35,sa&&sa[1]);
+ const sa=/^const SEE_A=([\d.]+)/m.exec(src);ok('가린 기둥의 진하기는 .15~.2(4차 심사)',sa&&+sa[1]>=.15&&+sa[1]<=.2,sa&&sa[1]);
  ok('기둥 재질은 복제해서 바꾸고 버릴 때 함께 버린다(같이 쓰는 재질을 옅게 하지 않는다)',/function seeThrough\([\s\S]*?\.clone\(\)/.test(src));
  ok('벽등 쪽 고르기(dressSide)가 있다',!!ds);if(ds){const F=vm.runInNewContext(ds+';dressSide');ok('벽에 붙은 꾸밈만 그 벽 쪽',F({x:-8.6,z:-11.2})==='N'&&F({x:-11.2,z:4.3})==='W'&&F({x:11.3,z:0})==='E'&&F({x:0,z:11.3})==='S'&&F({x:-6,z:-6})===''&&F({x:0,z:0})==='');}
  const fd=/^const FIRE_DIM=([\d.]+)/m.exec(src);ok('화로 밝기는 약 15% 낮춤',fd&&+fd[1]>=.8&&+fd[1]<=.88,fd&&fd[1]);ok('불빛에도 같은 배율',/PointLight\(0xff9a4a,9\*FIRE_DIM/.test(src));
@@ -172,6 +172,10 @@ const worldToScreen=(x,y)=>{const s=seen(new V(x,0,y));return{x:s[0]*PPU,y:-s[1]
   for(const D of [2.4,6,14]){const g=F(f,r,1.5,D,4.2),t=(D+4.2)/-g.z,side=1.5+g.x*t;ok('조준선이 보스 자리('+D+' m)에서 방 안과 같은 .55 m 옆을 지난다',Math.abs(side-.55)<1e-6,side);}
   ok('회귀: 방 안(.55)에서는 방향이 그대로',(g=>Math.abs(g.x)<1e-12&&g.y===f.y&&Math.abs(g.z+1)<1e-12)(F(f,r,.55,6,4.2)));}
  ok('쏘기도 같은 방향을 쓴다',/^function aimDir\(\)\{[^\n]*R\.aimF/m.test(src));}
+{const src=C('tower-full3d-r1487.js'),df=(src.match(/^const dressDim=.*$/m)||[''])[0],fd=(src.match(/^const FIRE_DIM=.*$/m)||[''])[0];ok('빛 꾸밈 밝기 고르기(dressDim)가 있다',!!df);
+ if(df){const F=vm.runInNewContext(fd+'\n'+df+';dressDim');const A=2,glass={color:{},transparent:true,opacity:.42,blending:1,isMeshBasicMaterial:true},halo={color:{},transparent:true,opacity:1,blending:A,isMeshBasicMaterial:true},stone={color:{},transparent:false,opacity:1,blending:1};
+  ok('빛 유리 판은 25~45% 낮춤',F(glass,'r1431:crystal',A)>=.55&&F(glass,'r1431:crystal',A)<=.75);ok('유리 판에 붙은 불무리도 유리처럼 낮춤(겹쳐서 새하얗던 것)',F(halo,'r1431:prism_halo',A)<=.65&&F(halo,'r1431:prism_halo',A)>=.45&&F(halo,'r1431:lamp_halo',A)===.85);ok('불꽃·불무리는 15%',F(halo,'r1431:brazier_halo',A)===.85&&F(stone,'r1431:brazier_flame',A)===.85);ok('회귀: 돌·쇠·바닥 문양은 그대로',F(stone,'r1431:statue',A)===1&&F({...glass,opacity:.7},'r1431:floor_ink',A)===1&&F({...glass,opacity:.3},'r1431:floor_lines',A)===1&&F(null,'x',A)===1);}
+ const rb=(src.match(/^const rimBoost=.*$/m)||[''])[0];ok('물러난 카메라에서 보스 테두리빛을 더한다(rimBoost)',!!rb);if(rb){const F=vm.runInNewContext('const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));'+rb+';rimBoost');ok('방 안은 1배, 구석은 1.4~2배, 그 이상은 없음',F(.55)===1&&F(1.5)>=1.4&&F(1.5)<=2&&F(9)===F(1.5)&&F(undefined)===1);}}
 // ---- ⑮ (3차 심사) 터지는 꽃: 가운데만 밝고 바깥은 먹색 ----
 {const src=C('vfx-r98.js'),m=/^ const sigPath=.*$/m.exec(src);const F=vm.runInNewContext(m[0]+';sigPath');const ink='assets/r1556/sig-hit-pale-ink.webp';
  ok('밝은 터짐만 먹색 시트로',F('hit','pale')===ink);ok('회귀: 다른 색·다른 모양은 원래 시트',F('hit','red')==='assets/r100/sig-hit-red.webp'&&F('aura','pale')==='assets/r100/sig-aura-pale.webp'&&F('gather','pale')==='assets/r100/sig-gather-pale.webp');
