@@ -78874,8 +78874,8 @@
     },
     {
       "path": "local-light-r451.js",
-      "bytes": 52037,
-      "sha256": "5737c645b060b01223c34db459ff6d03e835cd57fab31f854fe1f15d3b5a7150"
+      "bytes": 52691,
+      "sha256": "ae486010675ee9a56e13cd305a55c8d407e999fbdc67d98bc63bca4c02607b1e"
     },
     {
       "path": "low-step-r1261.js",
@@ -79509,8 +79509,8 @@
     },
     {
       "path": "outdoor-edges-r1335.js",
-      "bytes": 4542,
-      "sha256": "61864c3f983db2f265054531e0f8ea05abbc8d73389e7de0d78423a64083beba"
+      "bytes": 5461,
+      "sha256": "5e925003de27adc2a344e3738ed838ffbf1f8822ab1df0eababb18ac58974e28"
     },
     {
       "path": "painted-vfx-data-r87.js",
@@ -80789,7 +80789,7 @@
     }
   ],
   "fileCount": 16157,
-  "totalBytes": 2301090785,
+  "totalBytes": 2301092358,
   "webHTMLSha256": "62c2e39b9fc7963e3a92352d95f6460ae5487e216810b38cd59e3c7d71677d85",
   "largest": [
     {

@@ -18,7 +18,7 @@
 const fs=require('fs'),path=require('path'),vm=require('vm'),crypto=require('crypto');
 const R=path.join(__dirname,'..','..'),RT=path.join(R,'runtime-text'),C=f=>fs.readFileSync(path.join(R,'client-source',f),'utf8');
 const checks=[];const ok=(n,p,d)=>checks.push({name:n,pass:!!p,detail:d});
-const FILES=['cave-r204.js','world-retro-r89.js','props-declutter-r1366.js','edges-r188.js','tower-full3d-r1487.js','tower-hero-model-r1509.js','play-r113.js','seven-sins-bossrooms.js','world-tiles-r118.js','world-doors-r83.js','doors-fit-r413.js','samong-shades-r200.js'];
+const FILES=['cave-r204.js','world-retro-r89.js','props-declutter-r1366.js','edges-r188.js','tower-full3d-r1487.js','tower-hero-model-r1509.js','play-r113.js','seven-sins-bossrooms.js','world-tiles-r118.js','world-doors-r83.js','doors-fit-r413.js','samong-shades-r200.js','outdoor-edges-r1335.js','local-light-r451.js'];
 const man=new Map(JSON.parse(fs.readFileSync(path.join(R,'runtime-manifest.json'),'utf8')).files.map(f=>[f.path,f.sha256]));
 for(const f of FILES){const s=fs.readFileSync(path.join(RT,f));ok(f+' 배포 사본·목록 해시가 원본과 같다',s.toString('utf8')===C(f)&&man.get(f)===crypto.createHash('sha256').update(s).digest('hex'));}
 ok('pages.yml 이 이 검사를 돌린다',fs.readFileSync(path.join(R,'..','.github','workflows','pages.yml'),'utf8').includes('r96/qa/r1537/r1537-cpu-check.cjs'));
@@ -248,5 +248,43 @@ const sandbox=()=>{class Probe{render(){this.camera.layers.set(2);this.renderer.
  ok('회귀: 화면 크기와 발 자리는 원래와 같다',!!t&&t.visibleHeight===150&&Math.abs(t.cell[1]-t.pivot[1]-(190-152.64))<4,t&&[t.visibleHeight,t.pivot]);
  ok('회귀: 다른 잔영 9종의 새 시트 경로는 그대로',Object.values(U).filter(v=>/^assets\/r118[89]\//.test(v.path)).length===9);
  const base=JSON.parse(fs.readFileSync(path.join(R,'runtime-text/assets/r200/shades/index.json'),'utf8')).mobs;for(const id of ['mono-fighter','mirror-shade','extra-informant','paper-child']){const b=base.find(v=>v.id===id),v=U[id]||b,e=look(v.path,v.cell,v.pivot).map(x=>x.edge);ok('공격 잔상이 칸 끝에서 세로로 끊기지 않는다 '+id,Math.max(...e)<=12,e);ok('회귀: 칸·발 자리·크기는 원본과 같다 '+id,JSON.stringify([v.cell,v.pivot,v.visibleHeight])===JSON.stringify([b.cell,b.pivot,b.visibleHeight]));}}
+// ---- ㉔ ----
+// 옥상의 순환 등: 맵 밖은 R1335 어둠 판(빛 보정으로 조금 밝은 회색)인데 경계 안 외벽 둘레 1칸은 아무 판도 없어 새까만 띠로 갈라졌다.
+{const add=[];class M{constructor(g,m){this.geometry=g;this.material=m;this.layers={set(){this.mask=4;},mask:1};this.children=[];this.visible=true;this.position={set:(x,y,z)=>{this.p=[x,y,z];}};}add(c){this.children.push(c);c.parent=this;}}
+ class G{setAttribute(k,a){this.pos=a.a;}setIndex(i){this.idx=i;}computeVertexNormals(){}dispose(){this.gone=true;}}const T={MeshBasicMaterial:function(o){Object.assign(this,o);},DoubleSide:2,BufferGeometry:G,Float32BufferAttribute:function(a){this.a=a;},Mesh:M};
+ class TR{ensureHospitalRoofsR2(){}clearScene(){}}const w={StoryPhase1:{ThreeRenderer:TR},__STORYWORLD_KAIRO_EDGES_R1332__:{ZONES:['kair01'],ring:([a,b,c,d])=>[{x:a-40,y:b-40,width:c-a+80,depth:40},{x:a-40,y:d,width:c-a+80,depth:40},{x:a-40,y:b,width:40,depth:d-b},{x:c,y:b,width:40,depth:d-b}]}};
+ vm.runInNewContext(C('outdoor-edges-r1335.js'),{window:w,localStorage:{getItem:()=>null},console,Set,Object,String,Array,Number});
+ const R=new TR();R.T=T;R.spatialRoot={add(m){add.push(m);m.parent=this;},remove(){},getObjectByName:()=>null};R.r100Cap={visible:true,parent:R.spatialRoot};const f=id=>({id,layer:'STORY',exploration:{bounds:[0,0,100,104]}});
+ const fr=f('murder03');R.ensureHospitalRoofsR2(fr);const all=[];const walk=m=>{all.push(m);(m.children||[]).forEach(walk);};add.forEach(walk);
+ const tri=(m,x,z)=>{const P=m.geometry.pos;for(let q=0;q+11<P.length;q+=12){const xs=[0,3,6,9].map(k=>P[q+k]),zs=[2,5,8,11].map(k=>P[q+k]);if(x>=Math.min(...xs)&&x<=Math.max(...xs)&&z>=Math.min(...zs)&&z<=Math.max(...zs))return P[q+1];}return null;};
+ const at=(x,z)=>all.map(m=>tri(m,x,z)).filter(v=>v!=null);
+ ok('경계 안 외벽 둘레에도 같은 어둠 판이 깔린다',[[.5,9],[50,.5],[99.6,60],[0,0]].every(([x,z])=>at(x,z).length>0)&&all.every(m=>m.material===all[0].material),at(.5,9));
+ ok('그 판은 바닥과 땅 판보다 충분히 아래라 있는 그림을 덮지 않는다',at(50,50).length===1&&at(50,50)[0]<=-.3,at(50,50));
+ ok('경계선에 틈이 보이지 않게 바깥 판 밑으로 겹친다',at(-1,50).some(v=>v<0)&&at(101,50).some(v=>v<0),at(-1,50));
+ const n=add.length;R.ensureHospitalRoofsR2(fr);ok('회귀: 같은 지역에서는 다시 만들지 않는다',add.length===n&&n===1,add.length);
+ R.clearScene();ok('회귀: 지역을 떠나면 판을 모두 버린다',all.length>1&&all.every(m=>m.geometry.gone));
+ const R2=new TR();R2.T=T;const c0=add.length;R2.spatialRoot=R.spatialRoot;R2.r100Cap=R.r100Cap;R2.ensureHospitalRoofsR2(f('kair01'));ok('회귀: 카이로 지역은 그대로',add.length===c0);}
+// ---- ㉕ ----
+// 수묵(R1055)과 등불 빛(R451)이 같은 재질에 붙는 차례는 불러올 때마다 다르다(둘 다 0.5초 타이머). 수묵이 먼저 붙으면 색보정·등불보다 앞에서 계산돼
+// 같은 방의 벽·바닥이 어떤 때는 회색, 어떤 때는 어둡고 갈색이었다. 어느 차례로 붙든 마지막 셰이더는 같아야 한다.
+{const I=C('ink-wash-r1055.js'),L=C('local-light-r451.js'),cut=(s,a,b)=>{const i=s.indexOf(a),j=s.indexOf(b,i);if(i<0||j<0)throw Error('없음 '+a);return s.slice(i,j);};
+ const ink=vm.runInNewContext(`(()=>{const stats={patched:0},fail=e=>{throw e;},GLSL='/*GLSL*/vec3 r1055Wash(vec3 c){return c;}\\n',uniforms=()=>({r1055K:{value:1}});${cut(I,"const CALL=",'let U=null;')}${cut(I,'function inject(shader)','// ---- 맵 재질')}const patched=new WeakMap();${cut(I,'function patch(m,T)','function patchScene')}return patch;})()`,{Object,WeakMap});
+ const light=vm.runInNewContext(`(()=>{const stats={patched:0},HEAD='uniform float r451On;vec3 r451Light(){return vec3(1.);}\\n',uniforms=()=>({r451On:{value:1}});${cut(L,'const patched=new WeakMap();','const SKIP_NAME')}${(L.match(/^const INK=.*$/m)||[''])[0]}${cut(L,'function patch(m,T,board,grove)','function patchScene')}return patch;})()`,{Object,WeakMap});
+ const D='#include <dithering_fragment>',CS='#include <colorspace_fragment>';
+ const grade=m=>{const b=m.onBeforeCompile;m.onBeforeCompile=function(s){b?.call(this,s);s.fragmentShader=s.fragmentShader.replace(D,'GRADE;\n'+D);};};   // R89·R323: 디더링 앞
+ const surf=m=>{const b=m.onBeforeCompile;m.onBeforeCompile=function(s){b?.call(this,s);s.fragmentShader=s.fragmentShader.replace(D,D+'\nSURFACE;');};};  // R435: 디더링 바로 뒤
+ const run=(steps,sprite)=>{const m={isSpriteMaterial:!!sprite,onBeforeCompile(){},customProgramCacheKey:()=>''};for(const f of steps)f(m,{});
+  const sh={uniforms:{},vertexShader:'#include <project_vertex>\n#include <uv_vertex>',fragmentShader:'void main(){\n'+CS+'\n'+(sprite?'':D+'\n')+'}'};m.onBeforeCompile(sh);const f=sh.fragmentShader;
+  return{f,seq:(f.slice(f.indexOf('void main')).match(/GRADE|SURFACE|rgb\*=r451Light|rgb=r1055Ink|colorspace_fragment|dithering_fragment/g)||[]).join('>'),u:Object.keys(sh.uniforms).sort().join()};};
+ const good='colorspace_fragment>GRADE>dithering_fragment>SURFACE>rgb*=r451Light>rgb=r1055Ink',a=run([light,ink,grade,surf]);
+ ok('기준: 빛이 먼저 붙으면 색보정 → 등불 → 수묵 차례',a.seq===good,a.seq);
+ // 두 오버레이의 차례만 바꾼 짝끼리 마지막 조각 셰이더 글자가 완전히 같아야 한다(다른 오버레이의 자리는 짝 안에서 고정).
+ const dup=x=>m=>{const c={...m};for(const f of x)f(c,{});m.onBeforeCompile=c.onBeforeCompile;};const body=r=>r.f.slice(r.f.indexOf('void main'));
+ for(const [n,st,ref] of [['맨 처음에',[ink,light,grade,surf],[light,ink,grade,surf]],['색보정·표면 뒤에',[grade,surf,ink,light],[grade,surf,light,ink]],['지붕처럼 색보정만 뒤에',[grade,ink,light],[grade,light,ink]],['두 번 감긴 재질에',[ink,light,grade,surf,dup([light,ink])],[light,ink,grade,surf,dup([light,ink])]]]){const r=run(st),q=run(ref);
+  ok(n+' 붙을 때 수묵·등불의 차례를 바꿔도 셰이더가 글자까지 같다',body(r)===body(q),[r.seq,q.seq]);
+  ok(n+' 붙어도 등불 → 수묵, 각각 한 번, 균일값 모두',/r451Light>rgb=r1055Ink/.test(r.seq)&&(r.seq.match(/r1055Ink/g)||[]).length===1&&(r.seq.match(/r451Light/g)||[]).length===1&&r.u===a.u,r.seq);}
+ ok('회귀: 등불이 없는 지역(사몽 등)의 수묵 자리는 그대로',run([ink,grade,surf]).seq==='colorspace_fragment>rgb=r1055Ink>GRADE>dithering_fragment>SURFACE',run([ink,grade,surf]).seq);
+ ok('회귀: 수묵을 끈 재질은 등불만',run([light,grade,surf]).seq==='colorspace_fragment>GRADE>dithering_fragment>SURFACE>rgb*=r451Light');
+ ok('회귀: 판 그림(Sprite)은 두 차례 모두 등불 → 수묵',[[light,ink],[ink,light]].every(q=>run(q,1).seq==='colorspace_fragment>rgb*=r451Light>rgb=r1055Ink'));}
 const bad=checks.filter(c=>!c.pass);for(const c of checks)console.log((c.pass?'ok   ':'FAIL ')+c.name+(c.pass||c.detail===undefined?'':' '+JSON.stringify(c.detail)));
 console.log('R1537 CPU '+(checks.length-bad.length)+'/'+checks.length);process.exitCode=bad.length?1:0;
