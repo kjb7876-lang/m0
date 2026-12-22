@@ -55,7 +55,7 @@ function burst(e,h,v){if(!on('shards'))return;const t=now(),l=lastBurst.get(e);i
  const row=ROW[player.hero]||1,base=Math.atan2(v[1],v[0]);let n=h.heavy?RULE.many:RULE.few;if(lean())n=Math.ceil(n/2);
  for(let i=0;i<n;i++){const p=pool[next];next=(next+1)%POOL;if(!p.on)live++;const near=i%3===1,/* 셋 중 하나는 칼이 닿은 쪽에서 비껴 튀고, 나머지는 몸을 지나 뒤로 빠져나간다(몸 위에서는 R1369 가 옅게 한다) */a=base+(near?(rnd()<.5?-1:1)*(1+.7*rnd()):(rnd()-.5)*1.2),s=(h.heavy?12:9.5)*(.7+.6*rnd());
   p.on=true;p.x=e.x;p.y=e.y;const side=near?-.95:.55;p.ox=v[0]*wide*side+(rnd()-.5)*.2;p.oy=-lift+v[1]*wide*side*.5+(rnd()-.5)*.6;p.vx=Math.cos(a)*s;p.vy=Math.sin(a)*s*.8-3.2*rnd();
-  p.age=0;p.life=.28+.2*rnd();p.row=i%(row===1?2:3)===0?0:row;/* 환도·EGO 는 먹 절반·흰 절반 */p.spin=(rnd()<.5?-1:1)*(3+7*rnd());p.fall=i%3===2?26:9;p.cell=p.row?SHARP[Math.floor(rnd()*SHARP.length)]:Math.floor(rnd()*COLS);p.size=(h.heavy?1.7:1.4)*(near?.55:1)*(.45+.75*rnd());stats.spawned++;}
+  p.age=0;p.life=.28+.2*rnd();p.row=i%(row===1?2:3)===0?0:row;/* 환도·EGO 는 먹 절반·흰 절반 */p.spin=(rnd()<.5?-1:1)*(3+7*rnd());p.fall=i%3===2?26:9;p.cell=p.row?SHARP[Math.floor(rnd()*SHARP.length)]:Math.floor(rnd()*COLS);p.size=(h.heavy?2.1:1.75)*(near?.65:1)*(.65+.55*rnd());stats.spawned++;}
  fx.x=e.x;fx.y=e.y;fx.age=0;home=room;if(!effects.includes(fx))effects.push(fx);}
 function step(dt){st.tr=Math.max(0,st.tr-RULE.decay*dt);st.low=Math.max(0,st.low-RULE.lowDecay*dt);if(!live)return;
  if(home!==room){for(const p of pool)p.on=false;live=0;fx.age=9;return;}

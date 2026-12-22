@@ -38,13 +38,19 @@ def noise(seed):
     # 삭아 가는 자리(고정 씨앗이라 다시 만들어도 같은 그림)
     r=np.random.default_rng(seed);n=Image.fromarray((r.random((11,11))*255).astype(np.uint8)).resize((CELL,CELL),Image.BICUBIC)
     f=Image.fromarray((r.random((26,26))*255).astype(np.uint8)).resize((CELL,CELL),Image.BICUBIC);return np.asarray(n,np.float32)/255*.6+np.asarray(f,np.float32)/255*.4
-def steps(c,seed):
+def steps(c,seed,dark=False):
     """한 조각 → 5칸: 튀기, 구르기(납작해짐), 가장자리부터 먹으로 삭음, 부서짐, 먹 티끌"""
     n=noise(seed);out=[]
     for i,(flat,cut,ink) in enumerate([(1,0,0),(.62,.12,.1),(.9,.36,.45),(.55,.52,.85),(.8,.66,1)]):
         h=max(6,round(CELL*flat));q=Image.new('RGBA',(CELL,CELL));q.paste(c.resize((CELL,h),Image.LANCZOS),(0,(CELL-h)//2));a=np.asarray(q).astype(np.float32).copy()
         al=a[...,3]/255;keep=np.clip((n*.75+al*.25-cut)/.07,0,1) if cut else 1;edge=np.clip(1-(n*.75+al*.25-cut)/.22,0,1) if cut else 0
-        m=np.clip(ink+edge*.7,0,1) if cut else np.zeros_like(al);m=m[...,None];a[...,:3]=a[...,:3]*(1-m)+np.array([26,20,24])*m;a[...,3]=a[...,3]*keep;out.append(Image.fromarray(a.clip(0,255).astype(np.uint8)))
+        m=np.clip(ink+edge*.7,0,1) if cut else np.zeros_like(al);m=m[...,None];a[...,:3]=a[...,:3]*(1-m)+np.array([26,20,24])*m;a[...,3]=a[...,3]*keep;a=a.clip(0,255)
+        if dark or i>1:# 먹 조각은 어두운 바닥에 묻힌다 → 속을 짙게, 둘레에 옅은 밝은 테 1px
+            if dark:a[...,:3]*=.55;a[...,3]=np.clip(a[...,3]*1.5,0,255)
+            on=a[...,3]>90;g=on.copy()
+            for ax,d in((0,1),(0,-1),(1,1),(1,-1)):g|=np.roll(on,d,ax)
+            rim=g&~on;a[rim]=[196,188,180,150]
+        out.append(Image.fromarray(a.astype(np.uint8)))
     return out
 def main(out):
     ink=pieces('r1214/dark-impact8.webp',128,[3,4,5],24,420)[:N];pale=pieces('r100/sig-hit-pale.webp',160,[6,7,8,9],24,420)[:N]
@@ -59,6 +65,6 @@ def main(out):
                 # 흐린 가장자리를 깎아 또렷한 불꽃 조각으로, 가운데 심지만 밝게
                 k=np.clip((a[...,3:]/255-.38)/.34,0,1);core=np.clip((l*k-.72)/.28,0,1)
                 a[...,:3]=np.clip(np.array(t)*(.55+.45*l)*(1-core*.45)+255*core*.45,0,255);a[...,3:]=k*255;c=Image.fromarray(a.astype(np.uint8))
-            for f,q in enumerate(steps(c,100+i)):sheet.paste(q,(i*CELL,(r*5+f)*CELL))
-    out.parent.mkdir(parents=True,exist_ok=True);sheet.save(out,'WEBP',quality=54,method=6);print(out,sheet.size,out.stat().st_size)
+            for f,q in enumerate(steps(c,100+i,t is None)):sheet.paste(q,(i*CELL,(r*5+f)*CELL))
+    out.parent.mkdir(parents=True,exist_ok=True);sheet.putalpha(sheet.getchannel('A').point([0 if v<12 else min(255,(v*11+127)//255*255//11) for v in range(256)]));sheet.save(out,'WEBP',quality=36,method=6);print(out,sheet.size,out.stat().st_size)
 main(Path(sys.argv[1]) if len(sys.argv)>1 else A/'r1561/impact-shards.webp')
