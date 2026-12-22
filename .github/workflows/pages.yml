@@ -1242,6 +1242,8 @@ jobs:
         run: node r96/qa/r1526/r1526-cpu-check.cjs
       - name: Check R1537 black cliff half, holes in walls behind the hero, prop contact shadows, lone rock sliver
         run: node r96/qa/r1537/r1537-cpu-check.cjs
+      - name: R1556 visual census round 2 CPU check
+        run: node r96/qa/r1556/r1556-cpu-check.cjs && python3 r96/qa/r1556/r1556-sheets-check.py
       - name: Check R1527 approaching packs keep a readable gap
         run: node r96/qa/r1527/r1527-cpu-check.cjs
       - name: Check R1531 screen grade is right from the first frame

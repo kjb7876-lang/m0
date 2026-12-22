@@ -68,7 +68,7 @@ function scale(){const z=typeof zoom==='number'&&zoom>0?zoom:1,TL=typeof TILE===
 const DOTS='assets/r561/lauren/',CELL=256,COLS=6,FPS=12.5,BURST_FPS=20,BURST_LEAD=6/BURST_FPS,BURST_T=24/BURST_FPS;
 // py·span = 칸 안 바닥 원반(가장 넓은 줄)의 중심·너비 비율을 실측(11-10 09Z): 판정 반경이 그림 원반과 맞도록.
 const SHEETS={back:{f:DOTS+'lauren-gravity-well-back.webp',n:20,px:128,py:175,span:.86},front:{f:DOTS+'lauren-gravity-well-front.webp',n:20,px:128,py:175,span:.86},
- collapse:{f:DOTS+'lauren-collapse.webp',n:24,px:128,py:195,span:.86},crush:{f:DOTS+'lauren-crush-vortex.webp',n:20,px:128,py:200,span:.47}};const asked={at:-1e9};
+ collapse:{f:'assets/r1556/r561/lauren/lauren-collapse.webp',n:24,px:128,py:195,span:.86},crush:{f:DOTS+'lauren-crush-vortex.webp',n:20,px:128,py:200,span:.47}};const asked={at:-1e9};
 function img(k){try{const g=typeof readyImage==='function'?readyImage(SHEETS[k].f):null;if(g&&g.image)return g.image;const n=Date.now();if(n-asked.at>1500){asked.at=n;if(typeof ensureImages==='function')Promise.resolve(ensureImages(Object.values(SHEETS).map(v=>v.f))).catch(()=>{});}}catch(err){fail(err);}return null;}
 // 한 칸 그리기: 바닥 피벗(px,py)을 화면 점 q 에, 칸 너비를 W 로.
 function cell(im,k,fr,q,W,alpha){const S=SHEETS[k],sc=W/CELL;ctx.save();try{ctx.globalAlpha*=alpha;ctx.globalCompositeOperation=k==="collapse"&&fr>=5&&fr<=11?"lighter":"source-over";ctx.drawImage(im,(fr%COLS)*CELL,Math.floor(fr/COLS)*CELL,CELL,CELL,q.x-S.px*sc,q.y-S.py*sc,W,W);stats.sheetDraws=(stats.sheetDraws||0)+1;}finally{ctx.restore();}}

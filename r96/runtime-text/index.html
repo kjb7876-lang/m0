@@ -12449,7 +12449,7 @@ function r71DrawPointBeacon(d,capturing){
  if(!r71SightPointAllowed(d)){if(capturing)r71VisualDiagnostics.lastCaptureSightCulled++;else r71VisualDiagnostics.nativeSightCulled++;return false;}
  const q=project(d.x,d.y);if(q.x<-36||q.x>W+36||q.y<-40||q.y>H+40)return false;
  const dropId=d.pointDropIdR64||d.id,amount=Number.isSafeInteger(d.amountR64)?d.amountR64:d.amount,index=r71BeaconSelection.get(dropId)||0,pulse=1+.08*Math.sin(time*3.2+index*.7),icon=Math.max(22,Math.min(30,26*zoom))*pulse,label='+'+amount,fy=q.y-5*zoom,iy=fy-24*zoom-(index%2)*3*zoom,ly=iy-icon*.62-11*zoom;
- const owner={id:'r71:point-drop:'+dropId,kind:'prop',x:d.x,y:d.y,bodyPath:R71_POINT_ART,renderHeight:.12,groundAligned:false,alive:false};
+ const owner={id:'r71:point-drop:'+dropId,kind:'prop',x:d.x,y:d.y,bodyPath:R71_POINT_ART,renderHeight:0,groundAligned:false,alive:false};
  const recorder=capturing?ctx:null,before=recorder?.commands?.length||0;
  const paint=()=>{ctx.save();try{ctx.globalAlpha=.92;ctx.strokeStyle='rgba(241,218,160,.72)';ctx.lineWidth=Math.max(1,1.4*zoom);ctx.shadowColor='rgba(248,218,151,.85)';ctx.shadowBlur=Math.max(4,8*zoom);ctx.beginPath();ctx.moveTo(q.x,fy);ctx.lineTo(q.x,iy+icon*.12);ctx.stroke();ctx.fillStyle='rgba(236,210,143,.22)';ctx.beginPath();ctx.ellipse(q.x,fy,Math.max(8,11*zoom),Math.max(3,4*zoom),0,0,Math.PI*2);ctx.fill();}finally{ctx.restore();}
   sprite(R71_POINT_ART,q.x,iy,icon,{alpha:.98,filter:'brightness(1.12) saturate(1.08)'});
@@ -13633,6 +13633,7 @@ function worldArtR74(profile){
 <script src="./mob-uniform-r1435-data.js"></script>
 <script src="./mob-2d-r1454-data.js"></script>
 <script src="./mob-2d-r1480-data.js"></script>
+<script src="./cut-sheets-r1556.js"></script>
 <script src="./mob-wingflap-r1466-data.js"></script>
 <script src="./mob-wingflap-r1466.js"></script>
 <script src="./thoughtform-r1462.js"></script>
@@ -13848,6 +13849,7 @@ function worldArtR74(profile){
 <script src="./melee-hitfx-r1340.js"></script>
 <script src="./props-declutter-r1366.js"></script>
 <script src="./props-align-r1441.js"></script>
+<script src="./fx-whiteout-r1556.js"></script>
 <script src="./fx-alpha-rules-r1369.js"></script>
 <script src="./enemy-rim-r1393.js"></script>
 <script src="./tower-full3d-r1487.js"></script>

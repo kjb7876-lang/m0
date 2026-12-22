@@ -51,10 +51,11 @@ float r89Bayer(vec2 p){vec2 q=mod(p,4.);int i=int(q.x)+int(q.y)*4;float m[16]=fl
  // R1537: walls behind the actor (-x/-y side, r89Back) never cover it, so they stay solid; depth alone used to punch black holes in them.
  // R1537: r89g is the ground point a removed fragment would reveal (view slope: one unit of height hides sqrt(1.5) cells). Where
  // that point is not a floor cell there is only void, so there the window shrinks to the body instead of showing a black disc.
+ // R1558: the grainy rim of the hero window was a fifth of its radius wide and read as torn wall; keep it to a thin soft edge.
  const DITHER=`if(r89Dither>.5&&r89WorldPos.y>.06){vec2 r89fc=gl_FragCoord.xy;vec2 r89g=r89WorldPos.xz-vec2(r89WorldPos.y*1.2247);float r89d=(r89WorldPos.x+r89WorldPos.z)*.5;
  for(int i=0;i<${MAX_FOCUS};i++){if(i>=r89FocusCount)break;vec4 f=r89Focus[i];if(r89d>f.z+.04&&r89WorldPos.x>r89Back[i].x&&r89WorldPos.z>r89Back[i].y){vec2 q=(r89fc-f.xy)/r89FocusR[i];float rr=dot(q,q);
  if(i==0&&!r89OnFloor(r89g)){vec2 qb=q*vec2(3.2,1.55);rr=dot(qb,qb);}
- if(rr<1.){float keep=i==0?smoothstep(.62,1.,rr):mix(.38,1.,smoothstep(.45,1.,rr));if(fract(52.9829189*fract(dot(floor(r89fc),vec2(0.06711056,0.00583715))))>=keep)discard;}}}}
+ if(rr<1.){float keep=i==0?smoothstep(.84,1.,rr):mix(.38,1.,smoothstep(.45,1.,rr));if(fract(52.9829189*fract(dot(floor(r89fc),vec2(0.06711056,0.00583715))))>=keep)discard;}}}}
 `;
  // R1539: outdoor hedge lids (R100, R1332) only take the see-through window; their colour stays as authored.
  function gradeCode(role){if(role==='cap')return'';return `{vec3 c=gl_FragColor.rgb;float l=dot(c,vec3(.2126,.7152,.0722));
