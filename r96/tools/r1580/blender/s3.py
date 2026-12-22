@@ -86,12 +86,12 @@ for s,k in((1,'L'),(-1,'R')):
     parts.append(mk('sole'+k,vs,f,'sole'))
 # ---------- trousers (baggy, tucked in under the shin wraps)
 def tg(c,N):
-    z=c[:,2];bag=.012+.028*ss(.30,.42,z)*ss(.78,.56,z);side=np.clip(np.abs(c[:,0])-.02,0,.05)/.05;return bag*(.35+.65*side)
+    z=c[:,2];bag=.004+.034*ss(.375,.50,z)*ss(.80,.58,z)+.006*ss(.6,.8,z);side=np.clip(np.abs(c[:,0])-.02,0,.05)/.05;return bag*(.35+.65*side)
 tr=sub('trousers',(Z>.24)&(Z<1.04)&(armw<.02),'linen',tg,vox=.009,smooth=10)
 c=co(tr);N=nor(tr);z=c[:,2];sg=np.sign(c[:,0]);ax=np.arctan2(c[:,1],c[:,0]-sg*.11)
-fold=np.sin(z*62+2.2*np.sin(ax*2+sg)+3*vn(c*9))*np.exp(-((z-.36)/.085)**2)*.0085            # bunching over the wraps
+fold=np.sin(z*62+2.2*np.sin(ax*2+sg)+3*vn(c*9))*np.exp(-((z-.475)/.06)**2)*.0085            # bunching over the wraps
 fold+=np.sin(ax*7+z*14+3*vn(c*7))*.0045*ss(.36,.5,z)*ss(1.0,.8,z)+.006*fbm(c*np.array([14,14,7]))
-setco(tr,c+N*fold[:,None]);cut(tr,lambda c:(c[:,2]>.27)&(c[:,2]<1.03));mod(tr,'DECIMATE',ratio=.38);parts.append(tr)
+setco(tr,c+N*fold[:,None]);cut(tr,lambda c:(c[:,2]>.355)&(c[:,2]<1.03));mod(tr,'DECIMATE',ratio=.38);parts.append(tr)
 # ---------- shin wraps: parametric tube with overlapping spiral bandage
 bv=BVHTree.FromPolygons([V(p) for p in pos],faces)
 def limb(axis,rad0,nu,nv,mat,name,f,twist=0):
@@ -114,7 +114,7 @@ def spiral(t,s,pitch,amp):
     u=(s/pitch+t/(2*np.pi))%1.;return amp*(1-u)**1.0*ss(0,.10,u)+amp*.25*math.sin(u*9)
 for s,k in((1,'L'),(-1,'R')):
     axL=[(s*.121,.018,.185),(s*.118,.022,.25),(s*.110,.012,.34),(s*.107,.004,.405)]
-    parts.append(limb(axL,.05,33,58,'wrap','shinwrap'+k,lambda c0,dv,t,u,S,s=s:surf(c0,dv,.05,.085)+.011+.008*(1-float(ss(0,.35,u)))+.004*math.sin(math.pi*u)+spiral(t*s,S,.034,.0052)+.0012*float(vn(np.array(c0+dv*.05)*40))))
+    parts.append(limb(axL,.05,33,58,'wrap','shinwrap'+k,lambda c0,dv,t,u,S,s=s:surf(c0,dv,.05,.085)+.011+.008*(1-float(ss(0,.35,u)))+.013*float(ss(.72,.95,u))+.004*math.sin(math.pi*u)+spiral(t*s,S,.034,.0052)+.0012*float(vn(np.array(c0+dv*.05)*40))))
 # ---------- sleeves: parametric tubes with elbow + cuff folds, forearm wraps
 def Mx(s,p): return (p[0]*s,p[1],p[2])
 for s,k in((1,'L'),(-1,'R')):
@@ -180,7 +180,7 @@ def teeth(n,k,seed,skew=.35,fine=.10,lo=.45,pw=.72):
     r=np.random.default_rng(seed);w=r.uniform(.6,1.5,k);e=np.r_[0,np.cumsum(w)]/w.sum();u=(np.arange(n)+.5)/n;i=np.clip(np.searchsorted(e,u,side='right')-1,0,k-1)
     f=(u-e[i])/(e[i+1]-e[i]);pk=r.uniform(.5-skew,.5+skew,k)[i];t=np.where(f<pk,f/pk,(1-f)/(1-pk));t=t**pw
     amp=r.uniform(lo,1.,k)[i]; sub_=np.abs(((f*r.uniform(2,4,k)[i]+.3)%1)-.5)*2
-    jag=r.uniform(-1,1,n);return np.clip(t*amp*(1-fine*sub_)+.045*jag*(t>.03),0,1),i,f
+    jag=r.uniform(-1,1,n);return np.clip(t*amp*(1-fine*sub_)+.075*jag*(t>.03),0,1),i,f
 def tier(name,z0,L,Lmin,k,seed,R0,flare,phi0,phi1,nu=260,nv=22,cy=.0,full=.12,drop=None,mat='hemp',wave=.004,top=None):
     closed=phi1-phi0>=2*np.pi-1e-6;th=phi0+(phi1-phi0)*(np.arange(nu)/(nu if closed else nu-1));tt,si,sf=teeth(nu,k,seed,pw=(1.0 if 'cape' in name else .72));
     r0=np.interp((th%(2*np.pi)),np.arange(len(R0)+1)*2*np.pi/len(R0),np.r_[R0,R0[0]])
@@ -216,8 +216,8 @@ D=math.radians
 waist=smr(ring(tb,1.02,96,out=.012));chest=smr(ring(tb,1.18,96,out=.010))
 env=envelope([tu,tr,sash],.45,1.10);col=collider('col0',bodyparts+[env],.004)
 gap=lambda a:(D(a),2*np.pi-D(a))
-sk1=tier('skirt1',1.018,.62,.38,17,11,waist,.20,*gap(1.5),nu=300,nv=30)
-sk2=tier('skirt2',1.022,.45,.24,15,23,waist+.008,.30,*gap(17),nu=280,nv=24)
+sk1=tier('skirt1',1.018,.62,.38,21,11,waist,.20,*gap(1.5),nu=300,nv=30)
+sk2=tier('skirt2',1.022,.45,.24,19,23,waist+.008,.30,*gap(30),nu=280,nv=24)
 if SIM: drape([sk1,sk2],30)
 sk=[sk1,sk2]
 kc,kf=join_np([tu,tr,sash,sk1,sk2]);tb=BVHTree.FromPolygons([V(p) for p in kc],kf)
@@ -240,7 +240,7 @@ for j in range(nv):
     for i in range(nu): t=2*np.pi*i/nu;q=p+X*(math.cos(t)*w*ring_)+Y*(math.sin(t)*h*ring_);vs.append(q)
 f=grid(nu,nv,True);f+=[tuple(range(nu-1,-1,-1)),tuple(nu*(nv-1)+i for i in range(nu))];sb=mk('scabbard',vs,f,'lacquer');act(sb);bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.select_all(action='SELECT');bpy.ops.mesh.normals_make_consistent(inside=False);bpy.ops.object.mode_set(mode='OBJECT');parts.append(sb)
 bpy.data.objects.remove(col);bpy.data.objects.remove(env);env=envelope([tu,sash,sk1,sk2,belt,belt2],.60,1.30);col=collider('col1',[env],.005)
-mid1=tier('mid1',1.225,.42,.22,15,37,chest+.010,.30,*gap(24),nu=280,nv=24)
+mid1=tier('mid1',1.225,.42,.22,19,41,chest+.010,.30,*gap(40),nu=280,nv=24)
 if SIM: drape([mid1],26)
 bpy.data.objects.remove(col);bpy.data.objects.remove(env);env=envelope([tu,mid1,belt],.80,1.44);col=collider('col2',[env]+sleeves,.005)
 # shoulder capes: follow neck -> shoulder slope
@@ -252,7 +252,7 @@ def capetop(z,out):
 nk=capetop(.098,.02)
 def cape(name,L,Lmin,k,seed,nv,phi,flz,off):
     o=tier(name,1.44,L,Lmin,k,seed,nk+off,.86,*phi,nu=300,nv=nv,cy=.012,full=.10);return o
-c1=cape('cape2',.55,.26,13,51,28,gap(3),0,.010)
+c1=cape('cape2',.55,.26,16,58,28,gap(13),0,.010)
 if SIM: drape([c1],30)
 bpy.data.objects.remove(col);bpy.data.objects.remove(env)
 parts+=[sk1,sk2,mid1,c1]
@@ -266,7 +266,7 @@ for j in range(nv):
         r=Rn+thk*(1-math.cos(ang))*.5+.018*v*sd;zz=1.420+ht*math.sin(ang)-.030*fr*v-.052*v*v*(1+.75*fr*(1-sd*.3)) -.010*fr
         ph=(v*3.4+.42*math.sin(t+.7)+.20*math.sin(2*t+2.)+.10*float(vn(np.array([math.sin(t)*2,math.cos(t)*2,v*2.]))))%1.
         band=(ph**.8)*float(ss(1.,.86,ph))*.017*float(ss(0,.1,v)*ss(1,.9,v));cr=.004*math.sin(v*46+5*math.sin(t+1)+4*float(vn(np.array([math.sin(t)*3,math.cos(t)*3,v*3.]))))
-        k_=band+cr;r+=k_*.8+.0;zz+=k_*.5;r-=(.034+.045*bk)*float(ss(.76,1.,v));zz-=.016*float(ss(.7,1.,v))*(1+math.sin(3*t+1)+.6*math.sin(7*t))
+        k_=band+cr;r+=k_*.8+.0;zz+=k_*.5;r-=(.034+.045*bk-.026*fr)*float(ss(.76,1.,v));zz-=(.016+.012*fr)*float(ss(.7,1.,v))*(1+math.sin(3*t+1)+.6*math.sin(7*t))
         vs.append((math.sin(t)*r,.006-math.cos(t)*r*.92,zz));uv.append((t*.16+2,v*.24))
 cw=mk('cowl',vs,grid(nu,nv,True),'hemp',uv);c=co(cw);N=nor(cw);setco(cw,c+N*(.0035*fbm(c*22))[:,None]);parts.append(cw)
 # ---------- hood: two states share topology (open / drawn)
@@ -298,13 +298,16 @@ for nm,args in(('hood',(1.672,.25,.95)),('hood_drawn',(1.578,1.5,1.))):
     vs,uv,nu,nv=hood(*args);o=mk(nm,vs,grid(nu,nv),'hemp',uv)
     if nm=='hood': hoodN=(nu,nv)
     # lining
-    c=co(o);N=nor(o)
+    c=co(o);N=nor(o);zr=1.425+np.arange(nv)/(nv-1)*(1.790-1.425)
+    for j in range(nv):  # closed front seam: one shared normal, otherwise the ink shell splits there
+        if zr[j]>=args[0]: m_=N[j*nu]+N[j*nu+nu-1];m_[0]=0;N[j*nu]=N[j*nu+nu-1]=m_/(np.linalg.norm(m_)+1e-9)
     sgn=1 if (N[(nv//3)*nu+nu//2]@np.array([0,1,0]))>0 else -1
     if sgn<0: o.data.flip_normals();N=-N
     ln=mk(nm.replace('hood','lining'),c-N*.0055*np.r_[np.ones(len(c))][:,None],[tuple(reversed(f.vertices[:])) for f in o.data.polygons],'lining',uv)
     # tie the lining edge to the rim so the hood has thickness
     lc=co(ln);
     for j in range(nv):
+        if zr[j]>=args[0]: continue
         for i in(0,nu-1): lc[j*nu+i]=c[j*nu+i]
     setco(ln,lc)
     if nm=='hood': parts+=[o,ln]
@@ -333,7 +336,7 @@ def lift(o,inner,d=.006,it=3):
             if h[0] is not None: up[i]=h[3]
         m=gblur(up[:,None],o,2)[:,0];m=np.maximum(m,up);m=gblur(m[:,None],o,1)[:,0];setco(o,c+N*m[:,None])
 for o in(sk1,sk2,mid1,c1): orient(o)
-flare_(sk1,.34);flare_(sk2,.42);flare_(mid1,.30)
+flare_(sk1,.52);flare_(sk2,.56);flare_(mid1,.42)
 _k=np.repeat(np.linspace(1,0,c1['nv'])**.6,c1['nu'])[:,None];setco(c1,co(c1)*(1-_k)+gblur(co(c1),c1,3)*_k)
 for o,inn in((sk2,[sk1]),(mid1,[tu,belt,sk2]),(c1,[tu,mid1])): lift(o,inn)
 def overcape(src,name,L,Lmin,k,seed,nv,off):   # upper tier cut from the draped lower tier, so both layers hang the same way
@@ -344,7 +347,7 @@ def overcape(src,name,L,Lmin,k,seed,nv,off):   # upper tier cut from the draped 
         p=np.stack([np.interp(S,al[:,i],c[:,i,q]) for q in range(3)],1);n_=np.stack([np.interp(S,al[:,i],N[:,i,q]) for q in range(3)],1)
         out[:,i]=p+n_*(off+lf[i]*u**1.5+.005*np.sin(i*.21+3*u))[:,None];uv[:,i]=np.stack([i*.0046+seed*.37+0*S,S],1)
     o=mk(name,out.reshape(-1,3),grid(nu,nv,src['closed']),'hemp',uv.reshape(-1,2));o['nu']=nu;o['nv']=nv;o['closed']=src['closed'];orient(o);return o
-c2=overcape(c1,'cape1',.35,.12,12,67,20,.010);lift(c2,[c1],it=1);parts.append(c2)
+c2=overcape(c1,'cape1',.35,.12,16,67,20,.010);lift(c2,[c1],it=1);parts.append(c2)
 anat.hide_render=True
 for o in parts: print('PART',o.name,len(o.data.vertices),sum(len(p.vertices)-2 for p in o.data.polygons))
 print('TRIS',sum(sum(len(p.vertices)-2 for p in o.data.polygons) for o in parts))

@@ -5,7 +5,7 @@ const F='hwando-body-r1580.js',GLB='assets/r1580/hwando-3d.glb',HOOD='assets/r15
 const G=Math.PI/180,sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],len=a=>Math.hypot(...a);
 (async()=>{
 const src=rd('client-source/'+F),rt=rd('runtime-text/'+F),s=String(src||''),html=String(rd('runtime-text/index.html')),glb=rd('runtime-text/'+GLB),hood=rd('runtime-text/'+HOOD),old=rd('runtime-text/'+OG);
-ok(!!src&&!!rt&&src.equals(rt),'오버레이 원본과 runtime-text 사본이 같음');ok(html.split('src="./'+F+'"').length===2,'index.html 에 태그 한 번');ok(html.indexOf(F)>html.indexOf('hero-face-r1550.js'),'얼굴 오버레이 뒤에 실림');
+ok(!!src&&!!rt&&src.equals(rt),'오버레이 원본과 runtime-text 사본이 같음');ok(html.split('src="./'+F+'"').length===2,'index.html 에 태그 한 번');ok(html.indexOf(F)<html.indexOf('src="./hwando-3d-r1302.js"'),'환도 3D 를 받기 전에 실림(늦으면 예전 몸이 먼저 옴 — 브라우저에서 실제로 났던 일)');
 ok(String(fs.readFileSync(path.join(R,'../scripts/verify-r96-public.py'))).includes(F),'공개 확인 목록에 있음');ok(String(fs.readFileSync(path.join(R,'../.github/workflows/pages.yml'))).includes('qa/r1580/r1580-cpu-check.cjs'),'배포 검사 목록에 있음');
 {const m=JSON.parse(String(rd('runtime-manifest.json')));for(const p of [F,GLB,HOOD]){const r=m.files.find(x=>x.path===p),b=rd('runtime-text/'+p);ok(!!r&&!!b&&r.sha256===crypto.createHash('sha256').update(b).digest('hex'),'목록 해시 일치 '+p);}}
 ok(crypto.createHash('sha256').update(old).digest('hex')==='c2c1c4c40d7a3a55e78aef213bc4de1741196ed3d8fbf31ee688c2bb58877732','예전 환도 GLB 는 그대로 보존');
@@ -62,6 +62,10 @@ if(H){const p1=Q.slice(),n1=NR.slice();ok(FA.pure.applyHood(H,p1,n1,V)===true,'�
  const cast=(p,to,y,x)=>{const d=[-Math.sin(y)*Math.cos(x),-Math.sin(x),-Math.cos(y)*Math.cos(x)],o=[to[0]-d[0],to[1]-d[1],to[2]-d[2]];let best=9;for(const t of tri){const a=loc(p,I[t]),e1=sub(loc(p,I[t+1]),a),e2=sub(loc(p,I[t+2]),a),h=[d[1]*e2[2]-d[2]*e2[1],d[2]*e2[0]-d[0]*e2[2],d[0]*e2[1]-d[1]*e2[0]],D=e1[0]*h[0]+e1[1]*h[1]+e1[2]*h[2];if(Math.abs(D)<1e-14)continue;const z=sub(o,a),u=(z[0]*h[0]+z[1]*h[1]+z[2]*h[2])/D;if(u<0||u>1)continue;const q=[z[1]*e1[2]-z[2]*e1[1],z[2]*e1[0]-z[0]*e1[2],z[0]*e1[1]-z[1]*e1[0]],v=(d[0]*q[0]+d[1]*q[1]+d[2]*q[2])/D;if(v<0||u+v>1)continue;const w1=(e2[0]*q[0]+e2[1]*q[1]+e2[2]*q[2])/D;if(w1>0&&w1<best)best=w1;}return 1-best;};
  const L=FA.landmarks;for(const k of ['eyeL','eyeR']){ok(cast(Q,L[k],0,30*G)>=.02,'당긴 두건은 위 30° 에서 '+k+' 를 가림');for(const [y,x] of [[0,0],[20,0],[-20,0],[0,15],[0,30]])ok(cast(p1,L[k],y*G,x*G)<.02,'걷으면 '+k+' 보임: 옆 '+y+'° 위 '+x+'°');}
  for(const k of ['eyeL','eyeR','mouth'])ok(Math.abs(cast(p1,L[k],0,0))<.02,'얼굴 그림 자리 '+k+' 가 실제 얼굴 겉면',+cast(p1,L[k],0,0).toFixed(3));
+ // 두건 앞 가운데 이음: 먹선 껍질(뒤집힌 면을 법선으로 6mm 민 것)이 겉천보다 앞에 나오면 가운데가 검게 갈라져 보인다
+ for(const [nm,pp,nq] of [['당긴 두건',Q,NR],['걷은 두건',p1,n1]]){const put=(i,w1)=>{const v=loc(pp,i),l=len([nq[i*3],nq[i*3+1],nq[i*3+2]])||1;return [v[0]+nq[i*3]/l*w1,v[1]+nq[i*3+1]/l*w1,v[2]+nq[i*3+2]/l*w1];};let bad=0,c=0;
+  const hit=(x,y,w1,back)=>{let z=-9;for(const t of tri){const a=put(I[t],w1),b=put(I[t+1],w1),d=put(I[t+2],w1),D=(b[0]-a[0])*(d[1]-a[1])-(d[0]-a[0])*(b[1]-a[1]);if(Math.abs(D)<1e-12||(D<0)!==back)continue;const u=((x-a[0])*(d[1]-a[1])-(d[0]-a[0])*(y-a[1]))/D,v=((b[0]-a[0])*(y-a[1])-(x-a[0])*(b[1]-a[1]))/D;if(u<0||v<0||u+v>1)continue;z=Math.max(z,a[2]+u*(b[2]-a[2])+v*(d[2]-a[2]));}return z;};
+  for(let y=.262;y<=.33;y+=.0085)for(const x of [-.004,-.0015,.0002,.0015,.004]){c++;if(hit(x,y,.006,true)>hit(x,y,0,false)+1e-4)bad++;}ok(c>=40&&bad===0,nm+' 앞 가운데에 먹선 틈 없음',[bad,c]);}
  let out=0;for(let i=0;i<V;i++)if(p1[i*3]!==Q[i*3]||p1[i*3+1]!==Q[i*3+1]||p1[i*3+2]!==Q[i*3+2]){let h=0;for(let e=0;e<4;e++)if(jn[J[i*4+e]]==='Head_Hood')h+=W[i*4+e];if(!h)out++;}ok(out===0,'두건만 움직임',out);}
 // ── 망토 흔들림(순수 함수)
 {const sway=P.sway,S0=()=>({x:0,z:0,vx:0,vz:0});let st=S0();for(let i=0;i<240;i++)st=sway(st,{vx:0,vz:0,dt:1/60});ok(len([st.x,st.z])<.02,'가만히 있으면 제자리',[st.x,st.z]);
