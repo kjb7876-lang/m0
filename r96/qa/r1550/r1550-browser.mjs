@@ -22,6 +22,13 @@ if(MODE.includes('tower')){const A='window.__STORYWORLD_TOWER_FULL3D_R1487__';aw
  for(let i=0;i<30;i++){try{await p.evaluate(n=>window.__STORYWORLD_TOWER_R1431__.enter({floor:n}),+(E.FLOOR||9));break;}catch(_){await p.waitForTimeout(1000);}}
  await p.waitForFunction(()=>{const s=window.__STORYWORLD_TOWER_FULL3D_R1487__.state();return s.active&&s.phase==='fight';},null,{timeout:240000});await p.evaluate(()=>{const Q=window.__STORYWORLD_TOWER_FULL3D_R1487__.qa;window.__q2=setInterval(()=>{Q.heroHp(1);},50);});
  const st=()=>p.evaluate(A+'.state()');await snap('tower-play');const s=await st();const yaw=(s.hero&&Number.isFinite(s.hero.yaw)?s.hero.yaw:0);console.log('hero',JSON.stringify(s.hero),JSON.stringify(s.look||null));
+ // 사용자 2026-12-22: 탑은 평소 거리에서 두건이 얼굴을 가리고, 바퀴로 끝까지 당긴 초근접에서만 얼굴
+ const wheel=(dy,n)=>p.evaluate(([dy,n])=>{const c=document.querySelector('#stage canvas')||document.querySelector('canvas');for(let i=0;i<n;i++)c.dispatchEvent(new WheelEvent('wheel',{deltaY:dy,bubbles:true,cancelable:true}));},[dy,n]);
+ const face=async(k)=>{await p.evaluate(y=>window.__STORYWORLD_TOWER_FULL3D_R1487__.qa.look(y,-.02),yaw+Math.PI);await frames(8);await snap('tower-'+k);};
+ await face('far');{let i=await until(i=>i.active&&i.active.where==='tower'&&!i.active.on&&i.active.hood==='original',30000);ok(i.active&&!i.active.on&&i.active.hood==='original','탑 평소 거리 = 원래 두건',i.active);}
+ await wheel(-100,12);{const i=await until(i=>i.active&&i.active.on,30000);ok(i.active&&i.active.on&&i.active.hood==='lifted','탑 초근접 = 얼굴 보임',i.active);}await face('close');{const i=await ins(),t=await p.evaluate(A+'.state()');ok(i.active.camD<=1.8&&i.active.camD>.7,'초근접 = 얼굴 앞 1~1.8m',i.active.camD);}
+ await wheel(100,6);{const i=await until(i=>i.active&&!i.active.on,30000);ok(i.active&&!i.active.on&&i.active.hood==='original','다시 멀어지면 가림',i.active);}
+ await wheel(-100,12);
  for(const [k,dy,pi] of [['front',Math.PI,-.02],['side',Math.PI*.82,-.18]]){await p.evaluate(([y,q])=>window.__STORYWORLD_TOWER_FULL3D_R1487__.qa.look(y,q),[yaw+dy,pi]);await frames(6);await toggle('tower-'+k);}
  await p.keyboard.press('a');let i=await until(i=>i.active&&i.active.frame===1,30000);ok(i.active.frame===1,'탑 공격 = 매서운 눈',i.active);await snap('tower-attack');const t=await p.evaluate(A+'.inspect()');ok(!t.stats.errors,'탑 오류 0',t.lastError);}
 const z=await ins();ok(z.far===11,'먼 거리 축소 그림 11단계',z.far);ok(z.errors===0&&z.mismatch===0,'얼굴 오류 0',z.lastError);ok(errs.length===0,'페이지 오류 0',errs);console.log(fail?'R1550 BROWSER FAIL '+fail:'R1550 BROWSER PASS');await b.close();process.exitCode=fail?1:0;

@@ -6,10 +6,11 @@
 //  · ② 얼굴: 게임에 이미 쓰는 환도 컷인 원화의 눈·눈썹·앞머리를 얼굴 삼각형에 딱 맞는 판(머리 뼈 자식)에 입힌다. 고요·매서움·반쯤·감음 네 칸.
 //  · ③ 표정: 쉬면 2.2~5.5초마다 깜빡, 공격·기술 때 매서운 눈(끝나고 .7초 이어짐), 맞으면 찡그림, 쓰러지면 감음. 그림 칸만 바꾸므로 셰이더 재컴파일·새 메시 없음.
 //  · 본편·무한생존(장면의 r1305-hwando-3d-shared)과 탑 완전 3D(R1503 모션 고리 prep·place·ev 를 감쌈) 모두. EGO·다른 영웅은 손대지 않는다.
+//  · 탑 거리(사용자 2026-12-22 "3인칭탑은 전처럼 얼굴가린게 낫고 쿼터뷰는 후가 낫고 초근접샷하면 지금처럼 얼굴보이게"): 탑에서는 카메라가 머리 2.6m 안에 들 때만 두건을 걷고, 2.9m 를 넘으면 원래 두건.
 //  · 끄기: localStorage storyworld.r1550.heroFace=off 또는 주소 ?face50=0 (바로 원래 두건으로 돌아감). 판정·피해·저장·동작은 바꾸지 않는다.
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_HERO_FACE_R1550__)return;
-const REV='R1550-hero-face-1',KEY='storyworld.r1550.heroFace',HOOD='assets/r1550/hwando-hood.bin',ATLAS='assets/r1550/hwando-face.webp',FAR='assets/r1550/hwando-face-far.webp';
+const REV='R1550-hero-face-3',KEY='storyworld.r1550.heroFace',HOOD='assets/r1550/hwando-hood.bin',ATLAS='assets/r1550/hwando-face.webp',FAR='assets/r1550/hwando-face-far.webp';
 const G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}},fin=Number.isFinite;
 const stats={dressed:0,masked:0,restored:0,frames:0,loads:0,mismatch:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e&&e.stack||e).slice(0,300);};
 let on=G(()=>localStorage.getItem(KEY),null)!=='off';{const m=/[?&]face50=([01])\b/.exec(G(()=>location.search,'')||'');if(m)on=m[1]==='1';}
@@ -35,6 +36,10 @@ function expression(st,o){let t=fin(o&&o.t)?o.t:(fin(st.t)?st.t:0);
  if(busy){if(st.blink<t+.6)st.blink=t+.6+rnd(st.n++)*1.5;return FRAME.angry;}
  const b=t-st.blink;if(b<0)return FRAME.calm;if(b<BLINK[0])return FRAME.half;if(b<BLINK[1])return FRAME.closed;if(b<BLINK[2])return FRAME.half;
  st.blink=t+GAP[0]+rnd(st.n++)*(GAP[1]-GAP[0]);return FRAME.calm;}
+// 탑에서 얼굴을 보일 거리(m): 들어올 때 2.6, 나갈 때 2.9(경계에서 깜빡거리지 않게). 거리를 모르면 가린다.
+const CLOSE=Object.freeze([2.6,2.9]);
+const TINT=Object.freeze({host:Object.freeze([1,1,1]),tower:Object.freeze([1.32,1.06,.94])});// 탑은 붉은 횃불빛이라 옷에 맞춰 따뜻하게
+const closeView=(was,d)=>fin(d)&&d>=0&&d<CLOSE[was?1:0];
 // ── 먼 거리 축소 그림 ── 탑 카메라에서 얼굴은 약 12px 라 보통 평균으로 줄이면 눈이 살색에 녹는다 → 눈·입 띠에서는 2×2 가운데 어두운 쪽으로 당겨 줄인다.
 const BANDS=Object.freeze([[.17,.34,.14,.86],[.68,.745,.3,.7]]);
 function farLevel(src,W,k){const n=Math.max(1,W>>1),h=n/2,a=new Uint8ClampedArray(n*n*4);
@@ -59,32 +64,34 @@ function plate(T){const n=hood.plate.length/4,P=new Float32Array(n*3),U=new Floa
  // 이름의 'spirit': R1320 은 이 낱말이 든 메시를 무기로 보지 않는다(테두리 껍질·덧빛을 얼굴 판에 씌우지 않게)
  const d=new T.Mesh(g,m);d.name='r1550-face-spirit';d.frustumCulled=false;d.castShadow=d.receiveShadow=false;d.userData.r1055Skip=true;d.userData.r451=true;d.userData.r1550=true;return {mesh:d,mat:m,cell:u};}
 // 먹·밝은 껍질은 얼굴 앞면에서 뺀다(콧등·눈두덩마다 고리가 생겨 얼굴을 덮던 R1331 과 같은 원인). 껍질 재질에 한 번만 끼운다.
-const maskedMats=new WeakSet();
-function maskShell(o){const m=o.material;if(!m||maskedMats.has(m))return;maskedMats.add(m);const old=m.onBeforeCompile,key=m.customProgramCacheKey;
- m.onBeforeCompile=function(s,...r){if(typeof old==='function')old.call(this,s,...r);if(s.vertexShader.includes('r1550Face'))return;s.vertexShader='attribute float r1550Face;\nvarying float vR1550F;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvR1550F=r1550Face;');s.fragmentShader='varying float vR1550F;\n'+s.fragmentShader.replace('void main() {','void main() {\nif(vR1550F>.5)discard;');};
+const maskedMats=new WeakMap();
+function maskShell(o,want){const m=o.material;if(!m)return;const have=maskedMats.get(m);if(have){have.value=want?1:0;return;}const uOn={value:want?1:0};maskedMats.set(m,uOn);const old=m.onBeforeCompile,key=m.customProgramCacheKey;
+ m.onBeforeCompile=function(s,...r){if(typeof old==='function')old.call(this,s,...r);if(s.vertexShader.includes('r1550Face'))return;s.vertexShader='attribute float r1550Face;\nvarying float vR1550F;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvR1550F=r1550Face;');s.uniforms.r1550On=uOn;s.fragmentShader='varying float vR1550F;\nuniform float r1550On;\n'+s.fragmentShader.replace('void main() {','void main() {\nif(vR1550F*r1550On>.5)discard;');};
  m.customProgramCacheKey=function(){return (typeof key==='function'?key.call(this):'')+'|r1550-face-mask';};m.needsUpdate=true;stats.masked++;}
 // 모델(몸 메시)마다 상태 하나
-const states=new WeakMap();
+const states=new WeakMap(),backs=new WeakMap();// backs: 형상마다 원래 두건 값(걷기 전에 한 번 담음)
 function find(root){let body=null,head=null;root.traverse(o=>{if(!head&&o.isBone&&o.name==='Head_Hood')head=o;if(!body&&o.isSkinnedMesh&&!o.material?.userData?.r1305Ink)body=o;});return body&&head?{body,head}:null;}
-function dress(T,root){const f=find(root);if(!f)return null;let s=states.get(f.body);if(s)return s;const g=f.body.geometry,P=g.attributes.position,Q=g.attributes.normal;s={...f,root,bad:false,on:false,exp:{},plate:null,frame:-1,seenHp:null,hurtAt:-1e9};states.set(f.body,s);
+function dress(T,root){const f=find(root);if(!f)return null;let s=states.get(f.body);if(s)return s;const g=f.body.geometry,P=g.attributes.position,Q=g.attributes.normal;s={...f,root,bad:false,on:false,exp:{},plate:null,frame:-1,camD:NaN,shellMats:[],seenHp:null,hurtAt:-1e9};states.set(f.body,s);
  if(!P||!Q||P.count!==hood.vertices||!(raw(P).a instanceof Uint16Array)||!(raw(Q).a instanceof Int8Array)){s.bad=true;stats.mismatch++;return s;}
  const mask=new Float32Array(P.count);for(const i of hood.face)mask[i]=1;g.setAttribute('r1550Face',new T.BufferAttribute(mask,1));
- s.back={pos:new Uint16Array(hood.count*3),nor:new Int8Array(hood.count*3)};s.plate=plate(T);s.plate.mesh.layers.mask=f.body.layers.mask;s.head.add(s.plate.mesh);g.addEventListener('dispose',()=>{s.plate.mesh.geometry.dispose();s.plate.mat.dispose();});stats.dressed++;return s;}
+ s.back=backs.get(g);if(!s.back){const p=raw(P),q=raw(Q);s.back={pos:new Uint16Array(hood.count*3),nor:new Int8Array(hood.count*3)};for(let i=0;i<hood.count;i++)for(let c=0;c<3;c++){s.back.pos[i*3+c]=p.a[hood.index[i]*p.s+p.o+c];s.back.nor[i*3+c]=q.a[hood.index[i]*q.s+q.o+c];}backs.set(g,s.back);}s.plate=plate(T);s.plate.mesh.visible=false;s.plate.mesh.layers.mask=f.body.layers.mask;s.head.add(s.plate.mesh);g.addEventListener('dispose',()=>{s.plate.mesh.geometry.dispose();s.plate.mat.dispose();});stats.dressed++;return s;}
 function lift(s,want){if(s.bad||s.on===want)return;const g=s.body.geometry,p=raw(g.attributes.position),q=raw(g.attributes.normal),N=g.attributes.position.count;
- if(want)applyHood(hood,p.a,q.a,N,p.s,q.s,p.o,q.o,s.back);else{applyHood({...hood,pos:s.back.pos,nor:s.back.nor},p.a,q.a,N,p.s,q.s,p.o,q.o);stats.restored++;}p.up();q.up();s.on=want;s.plate.mesh.visible=want;}
-function face(s,o,tint){if(s.bad)return;lift(s,on);if(!on)return;const f=expression(s.exp,o);if(f!==s.frame){s.frame=f;s.plate.cell.value.set(f%2*.5,f<2?.5:0);}
- const m=s.plate.mat,b=Array.isArray(s.body.material)?s.body.material[0]:s.body.material;m.opacity=b?Math.max(0,Math.min(1,b.opacity)):1;m.color.setScalar(tint);if(!m.transparent){m.transparent=true;m.needsUpdate=true;}m.depthWrite=false;
- if(s.shells!==s.root.children.length||stats.frames%30===0){s.shells=s.root.children.length;s.body.parent.traverse(x=>{if(x.isSkinnedMesh&&x!==s.body&&x.geometry===s.body.geometry&&x.material?.userData?.r1305Ink)maskShell(x);});}}
+ if(want)applyHood(hood,p.a,q.a,N,p.s,q.s,p.o,q.o);else{applyHood({...hood,pos:s.back.pos,nor:s.back.nor},p.a,q.a,N,p.s,q.s,p.o,q.o);stats.restored++;}p.up();q.up();s.on=want;s.plate.mesh.visible=want;for(const o of s.shellMats)maskShell(o,want);}
+function face(s,o,tint,show=true){if(s.bad)return;const want=on&&show;lift(s,want);if(!want)return;const f=expression(s.exp,o);if(f!==s.frame){s.frame=f;s.plate.cell.value.set(f%2*.5,f<2?.5:0);}
+ const m=s.plate.mat,b=Array.isArray(s.body.material)?s.body.material[0]:s.body.material;m.opacity=b?Math.max(0,Math.min(1,b.opacity)):1;m.color.setRGB(tint[0],tint[1],tint[2]);if(!m.transparent){m.transparent=true;m.needsUpdate=true;}m.depthWrite=false;
+ if(s.shells!==s.root.children.length||stats.frames%30===0){s.shells=s.root.children.length;s.shellMats.length=0;s.body.parent.traverse(x=>{if(x.isSkinnedMesh&&x!==s.body&&x.geometry===s.body.geometry&&x.material?.userData?.r1305Ink){s.shellMats.push(x);maskShell(x,want);}});}}
 // ── 본편·무한생존 ──
 const host=()=>{const r=window.__STORYWORLD_PHASE1__?.controller?.state?.three;return r&&r.scene&&r.T?r:null;};
 let lastS=null;
 function hostStep(){const r=host();if(!r)return;let g=null;for(const o of r.scene.children)if(o.visible&&heroOf(o.name)){g=o;break;}if(!g)return;if(!hood||!tex){if(on)load(r.T);return;}
  const s=dress(r.T,g);if(!s)return;lastS=s;stats.frames++;const P=G(()=>player,null)||{},t=G(()=>time,performance.now()/1000),hp=+P.hp;const hurt=fin(hp)&&fin(s.seenHp)&&hp<s.seenHp-1e-6;s.seenHp=hp;
- face(s,{t,attacking:P.attackAnim>0||P.skillAnim>0||P.ultimateAnim>0,hurt,dead:P.dead===true||hp<=0},1);}
+ face(s,{t,attacking:P.attackAnim>0||P.skillAnim>0||P.ultimateAnim>0,hurt,dead:P.dead===true||hp<=0},TINT.host);}
 // ── 탑 완전 3D ──
 const HURT=/^hurt$/,CALM=/^(dodge|backstep|roll)$/;let tower=null,moSeen=null;
-function towerStep(a,st,now){if(!tower||tower.a!==a)return;if(!hood||!tex){if(on)load(tower.T);return;}const s=tower.s||(tower.s=dress(tower.T,a.inner||a.obj));if(!s)return;lastS=s;stats.frames++;
- const e=tower.ev;tower.ev=null;face(s,{t:now,attacking:tower.atk||e==='atk',hurt:e==='hurt',dead:!!(st&&st.dead)},.92);}
+function towerStep(a,st,now){if(!tower||tower.a!==a)return;if(!hood||!tex){if(on)load(tower.T);return;}const s=tower.s||(tower.s=dress(tower.T,a.inner||a.obj));if(!s)return;if(!s.eye)watch(tower.T,s);lastS=s;stats.frames++;
+ const e=tower.ev;tower.ev=null;face(s,{t:now,attacking:tower.atk||e==='atk',hurt:e==='hurt',dead:!!(st&&st.dead)},TINT.tower,closeView(s.on,s.camD));}
+// 그릴 때 받는 카메라로 머리까지 거리를 잰다(탑 파일을 고치지 않음, 한 프레임 늦음)
+function watch(T,s){s.eye=new T.Vector3();const h=new T.Vector3(),old=s.body.onBeforeRender;s.body.onBeforeRender=function(r,sc,cam,...x){if(cam&&cam.isPerspectiveCamera)s.camD=s.eye.setFromMatrixPosition(cam.matrixWorld).distanceTo(h.setFromMatrixPosition(s.head.matrixWorld));return old.call(this,r,sc,cam,...x);};}
 function wrapMO(){const M=window.__STORYWORLD_TOWER_MOTION_R1503__;if(!M||M===moSeen||M.__r1550)return;
  const W=Object.freeze({...M,__r1550:true,
   prep(T,a,role,opt){const r=M.prep(T,a,role,opt);try{if(role==='hero'&&a){tower={a,T,s:null,atk:false,ev:null};if(on)load(T);}}catch(e){fail(e);}return r;},
@@ -93,7 +100,9 @@ function wrapMO(){const M=window.__STORYWORLD_TOWER_MOTION_R1503__;if(!M||M===mo
   place(a,s,now){const r=M.place(a,s,now);try{towerStep(a,s,now);}catch(e){fail(e);}return r;}});
  window.__STORYWORLD_TOWER_MOTION_R1503__=W;moSeen=W;}
 (function loop(){try{wrapMO();hostStep();}catch(e){fail(e);}requestAnimationFrame(loop);})();
+// 실제 꼭짓점을 읽어 두건 상태를 답한다(검사용)
+function hoodState(s){if(s.bad||!hood)return null;const p=raw(s.body.geometry.attributes.position);let a=0,b=0;for(let i=0;i<hood.count;i+=37){const k=hood.index[i]*p.s+p.o;for(let c=0;c<3;c++){if(p.a[k+c]===hood.pos[i*3+c])a++;if(p.a[k+c]===s.back.pos[i*3+c])b++;}}const n=Math.ceil(hood.count/37)*3;return a===n?'lifted':b===n?'original':'mixed';}
 function set(v){on=!!v;G(()=>localStorage.setItem(KEY,on?'on':'off'));return on;}
-window.__STORYWORLD_HERO_FACE_R1550__=Object.freeze({revision:REV,on:()=>on,set,landmarks:LAND,assets:Object.freeze([HOOD,ATLAS,FAR]),pure:Object.freeze({parseHood,applyHood,expression,FRAME,heroOf,farLevel}),
- inspect:()=>({revision:REV,on,ready:!!(hood&&tex),active:lastS?{on:lastS.on,bad:lastS.bad,frame:lastS.frame,where:tower&&tower.s===lastS?'tower':'host'}:null,...stats,lastError})});
+window.__STORYWORLD_HERO_FACE_R1550__=Object.freeze({revision:REV,on:()=>on,set,landmarks:LAND,assets:Object.freeze([HOOD,ATLAS,FAR]),pure:Object.freeze({parseHood,applyHood,expression,FRAME,heroOf,farLevel,closeView}),
+ inspect:()=>({revision:REV,on,ready:!!(hood&&tex),active:lastS?{on:lastS.on,hood:hoodState(lastS),camD:fin(lastS.camD)?+lastS.camD.toFixed(2):null,bad:lastS.bad,frame:lastS.frame,where:tower&&tower.s===lastS?'tower':'host'}:null,...stats,lastError})});
 })();

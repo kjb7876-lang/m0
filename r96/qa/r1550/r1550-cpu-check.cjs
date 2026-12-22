@@ -11,10 +11,6 @@ ok(!/new (T|THREE)\.WebGLRenderer|getContext\(/.test(s),'새 렌더러·새 캔�
 const hood=rd('runtime-text/'+HOOD),atlas=rd('runtime-text/'+ATLAS),glb=rd('runtime-text/'+GLB);
 ok(!!hood&&hood.length<=260000,'두건 꼭짓점 파일 260KB 이하 '+(hood&&hood.length));ok(!!atlas&&atlas.length<=260000&&atlas.slice(8,12).toString()==='WEBP','얼굴 그림 WebP 260KB 이하 '+(atlas&&atlas.length));
 ok(crypto.createHash('sha256').update(glb).digest('hex')==='c2c1c4c40d7a3a55e78aef213bc4de1741196ed3d8fbf31ee688c2bb58877732','원본 환도 GLB 는 그대로(덮어쓰지 않음)');
-// ⑩ 코·입 결(사용자 2026-12-22 "코랑입도 퀄리티업"): 네 칸 모두 눈 결의 일정 비율 이상, 번들거림 없음, 공격 때 입이 달라짐
-{const r=require('child_process').spawnSync('python3',[require('path').join(__dirname,'face-detail.py')],{encoding:'utf8'});let d=null;try{d=JSON.parse(r.stdout);}catch(_){}ok(!!d,'코·입 품질을 잼',r.stderr);
- if(d){d.frames.forEach((f,i)=>{ok(f.nose>=f.eyes*.42&&f.nose>=8.5,'칸 '+i+' 코 결 '+f.nose+' ≥ 눈 '+f.eyes+'의 42%');ok(f.mouth>=f.eyes*.6&&f.mouth>=12.5,'칸 '+i+' 입 결 '+f.mouth+' ≥ 눈의 60%');ok(f.noseMax<=185&&f.mouthMax<=185,'칸 '+i+' 번들거리지 않음 '+f.noseMax+'/'+f.mouthMax);});
-  ok(d.calmAngryMouth>=3,'공격 때 입 모양이 다름 '+d.calmAngryMouth);ok(d.calmHalfMouth<=2.5,'깜빡일 때 입은 그대로 '+d.calmHalfMouth);}}
 if(!src||!hood){console.log(JSON.stringify({n,fail}));process.exitCode=1;return;}
 const win={localStorage:{m:{},getItem(k){return k in this.m?this.m[k]:null;},setItem(k,v){this.m[k]=String(v);}},requestAnimationFrame(){return 0;},location:{search:''}};win.window=win;
 vm.runInNewContext(s,Object.assign(win,{console,Math,Date,Map,WeakMap,WeakSet,Set,Object,Number,String,Uint8Array,Uint16Array,Uint32Array,Int8Array,Float32Array,DataView,ArrayBuffer,JSON,Promise}));
@@ -66,4 +62,15 @@ A.set(false);ok(A.on()===false&&win.localStorage.m['storyworld.r1550.heroFace']=
  const eye=far(line(8),W,1),nose=far(line(16),W,1),off=far(line(8),W,0);
  ok(at(eye,8,4)<=70,'눈 띠의 가는 선이 진하게 남음',at(eye,8,4));ok(at(nose,8,8)===90,'띠 밖은 평균',at(nose,8,8));ok(at(off,8,4)===90,'세기 0 은 평균',at(off,8,4));
  ok(at(far(line(40),W,1),8,20)<=70,'아랫줄 칸(반쯤·감음)도 같음');ok(far(mk(()=>9),2,1).length===4,'2px 도 됨');}}
+// ⑩ 코·입 결(사용자 2026-12-22 "코랑입도 퀄리티업"): 네 칸 모두 눈 결의 일정 비율 이상, 번들거림 없음, 공격 때 입이 달라짐
+{const r=require('child_process').spawnSync('python3',[require('path').join(__dirname,'face-detail.py')],{encoding:'utf8'});let d=null;try{d=JSON.parse(r.stdout);}catch(_){}ok(!!d,'코·입 품질을 잼',r.stderr);
+ if(d){d.frames.forEach((f,i)=>{ok(f.nose>=f.eyes*.42&&f.nose>=8.5,'칸 '+i+' 코 결 '+f.nose+' ≥ 눈 '+f.eyes+'의 42%');ok(f.mouth>=f.eyes*.6&&f.mouth>=12.5,'칸 '+i+' 입 결 '+f.mouth+' ≥ 눈의 60%');ok(f.noseMax<=185&&f.mouthMax<=185,'칸 '+i+' 번들거리지 않음 '+f.noseMax+'/'+f.mouthMax);});
+  ok(d.calmAngryMouth>=3,'공격 때 입 모양이 다름 '+d.calmAngryMouth);ok(d.calmHalfMouth<=2.5,'깜빡일 때 입은 그대로 '+d.calmHalfMouth);}}
+// ⑪ 탑은 평소 거리에서 두건이 얼굴을 가리고 초근접에서만 얼굴(사용자 2026-12-22 "3인칭탑은 전처럼 얼굴가린게 낫고 쿼터뷰는 후가 낫고 초근접샷하면 지금처럼 얼굴보이게")
+{const c=P.closeView;ok(typeof c==='function','탑 거리 함수 있음');if(c){ok(c(false,4.2)===false&&c(true,4.2)===false,'평소 거리(4.2m)는 가림');ok(c(false,2.45)===true,'가장 당긴 거리(2.45m)는 보임');ok(c(false,2.75)===false&&c(true,2.75)===true,'경계 2.6~2.9m 에서는 지금 상태 유지(깜빡거림 없음)');ok(c(true,2.95)===false,'2.9m 넘으면 가림');
+ ok([NaN,undefined,Infinity,-1].every(d=>c(false,d)===false&&c(true,d)===false),'거리를 모르면 가림');
+ let v=false,n2=0;for(let k=0;k<200;k++){const w=c(v,2.75+.12*Math.sin(k));if(w!==v)n2++;v=w;}ok(n2<=1,'경계에서 흔들려도 바뀜 '+n2+'번');}}
+// ⑫ 탑 초근접 시점: 예전 거리(2.4~6m)는 그대로, 그보다 당길 때만
+{const T2=require('fs').readFileSync(require('path').join(__dirname,'../../client-source/tower-full3d-r1487.js'),'utf8');const m=/const CLOSE_MIN=1\.2,closeShot=(.+?);\n/.exec(T2);ok(!!m,'초근접 함수 있음');
+ if(m){const f=Function('fin','clamp','CAM_RATE','CLOSE_MIN','return '+m[1])(Number.isFinite,(v,a,b)=>Math.max(a,Math.min(b,v)),{dmin:2.4},1.2);ok([2.4,3,4.2,6,NaN].every(d=>f(d)===0),'2.4m 이상은 예전 시점 그대로');ok(f(1.2)===1&&f(1.8)>.4&&f(1.8)<.6&&f(.1)===1,'1.2m 에서 얼굴 앞');}}
 console.log(JSON.stringify({n,fail}));process.exitCode=fail?1:0;})().catch(e=>{console.log('FAIL',e);process.exitCode=1;});
