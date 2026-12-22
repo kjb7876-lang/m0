@@ -13,14 +13,17 @@
 //   ⑧ 몹 접지 그림자(사용자 2026-12-22 13:58Z 결정 '작고 옅은 접지 그림자만'): R206 의 좁은 발밑 점 둘레에 옅은 테를 두 겹 더해 부드럽게 넓힌다.
 //      예전의 큰 타원은 되살리지 않는다(발밑 점의 1.6배까지). 떠다니는 몹·쓰러진 몹은 R206 규칙대로 없음.
 //  R1555 — ⑨ 영화 모드에서 1.1배 당겨 그린다. 영웅·보스가 화면 밖으로 나가게 되면 그만큼 덜 당긴다.
+//  R1559(사용자 2026-12-22 14:26Z) — ⑩ 멈칫을 세기로 나눈다: 보통 .04초, 강한 타격(스킬·궁극기·평소의 2.2배 넘는 한 방)과 보스·중간보스 .07초. 멈칫 동안 맞은 적의 동작 그림도 그 순간에 멈춘다
+//   (그리는 동안만 시각을 맞은 순간으로 돌림, 게임 시간·판정·다른 몹은 그대로). 강한 타격은 .3칸 밀린다. 큰 몹은 흰색을 덜 섞는다(.38, 1505 심사 지적).
+//   화면 흔들림은 hit-juice-r1560.js 가 있으면 그쪽(누적식)이 맡는다.
 //  끄기: localStorage['storyworld.r1553.impact']='{"on":false}' (부분: stop·push·shake·white·camera·lunge·ground·mob·zoom). 점검: window.__STORYWORLD_HIT_IMPACT_R1553__.inspect()
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_HIT_IMPACT_R1553__)return;
 const REV='R1553-hit-impact-1',KEY='storyworld.r1553.impact';
-const RULE=Object.freeze({stop:.04,push:.22,pushTime:.1,gap:.18,shake:.12,shakePx:4,majorPx:5,recoilPx:4,white:.08,whiteMix:.55,cam:.13,camGap:.3,lungePx:12,zoom:1.1});
+const RULE=Object.freeze({stop:.04,stopHeavy:.07,push:.22,pushHeavy:.3,crit:2.2,whiteBig:.38,pushTime:.1,gap:.18,shake:.12,shakePx:4,majorPx:5,recoilPx:4,white:.08,whiteMix:.55,cam:.13,camGap:.3,lungePx:12,zoom:1.1});
 const DEF=Object.freeze({on:true,stop:true,push:true,shake:true,white:true,camera:true,lunge:true,ground:true,mob:true,zoom:true});
 let prefs={...DEF};try{const s=JSON.parse(localStorage.getItem(KEY)||'null');for(const k in DEF)if(typeof s?.[k]==='boolean')prefs[k]=s[k];}catch(_){}
-const stats={hits:0,held:0,pushes:0,shakes:0,whites:0,cams:0,lunges:0,shadows:0,rims:0,zooms:0,errors:0};let lastError=null;
+const stats={hits:0,held:0,frozen:0,pushes:0,shakes:0,whites:0,cams:0,lunges:0,shadows:0,rims:0,zooms:0,errors:0};let lastError=null;
 const fail=e=>{stats.errors++;lastError=String(e?.message||e).slice(0,200);};
 const fin=v=>typeof v==='number'&&Number.isFinite(v),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),sm=u=>{u=clamp(u,0,1);return u*u*(3-2*u);};
 const G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}};
@@ -31,8 +34,8 @@ const level=k=>{const v=G(()=>window.__STORYWORLD_FEEL_R1421__[k](),1);return fi
 // ── 순수 계산 ──
 const shakeAt=(age,px)=>age>=0&&age<RULE.shake?px*Math.cos(age/RULE.shake*Math.PI*5)*(1-age/RULE.shake):0;
 const recoilAt=age=>age>=0&&age<.16?RULE.recoilPx*Math.sin(Math.PI*Math.pow(age/.16,.5)):0;
-const pushAt=age=>{const u=clamp((age-RULE.stop)/RULE.pushTime,0,1);return RULE.push*(1-(1-u)*(1-u));};// 멈칫이 끝난 뒤 빠르게 밀리고 느려짐(지금까지 간 거리)
-const whiteAt=age=>age>=0&&age<RULE.white?RULE.whiteMix*(1-.5*age/RULE.white):0;
+const pushAt=(age,stop=RULE.stop,push=RULE.push)=>{const u=clamp((age-stop)/RULE.pushTime,0,1);return push*(1-(1-u)*(1-u));};// 멈칫이 끝난 뒤 빠르게 밀리고 느려짐(지금까지 간 거리)
+const whiteAt=(age,big=false)=>age>=0&&age<RULE.white?(big?RULE.whiteBig:RULE.whiteMix)*(1-.5*age/RULE.white):0;
 // 내딛기(px): 살짝 뒤로 → 닿는 순간 끝까지 → 잠깐 멈춤 → 제자리
 function lungeAt(age,lead){if(!(age>=0)||!(lead>0))return 0;const L=RULE.lungePx,a=lead*.45;if(age<a)return -3*sm(age/a);if(age<lead)return -3+(L+3)*sm((age-a)/(lead-a));if(age<lead+.05)return L;return L*(1-sm((age-lead-.05)/.16));}
 const camAt=(age,amp)=>age>=0&&age<RULE.cam?[amp*Math.cos(age*95)*(1-age/RULE.cam),amp*.6*Math.sin(age*120)*(1-age/RULE.cam)]:[0,0];
@@ -45,34 +48,43 @@ const movable=e=>!major(e)&&!structure(e)&&!e.persona&&!mammon();
 const S=new WeakMap(),live=new Set();
 let cam={at:-9,amp:0};
 function shakeCamera(amp){const t=now();if(!on('camera')||reduced()||!solo()||t>=cam.at&&t-cam.at<RULE.camGap)return;cam={at:t,amp};stats.cams++;}
-function onHit(e,killed,source){const t=now(),p=player;stats.hits++;
- const own=!source||!source.r1157Summon&&source.friendly!==false;
- if(own&&(p.skillAnim>0||p.ultimateAnim>0))shakeCamera(4);else if(killed&&e.boss)shakeCamera(6);
+const JUICE=()=>window.__STORYWORLD_HIT_JUICE_R1560__;
+const large=e=>major(e)||(+e.combatProfile?.spriteRect?.height||1)*(+e.defScale||1)>1.35;
+let usual=0;// 영웅의 평소 한 방(느리게 따라가는 평균)
+function onHit(e,killed,source,dealt){const t=now(),p=player;stats.hits++;
+ const own=!source||!source.r1157Summon&&source.friendly!==false,crit=own&&usual>0&&dealt>=usual*RULE.crit,heavy=own&&(p.skillAnim>0||p.ultimateAnim>0||crit)||killed&&!!e.boss;
+ if(own&&dealt>0)usual=usual>0?usual+(Math.min(dealt,usual*3)-usual)*.12:dealt;
+ let dx=e.x-p.x,dy=e.y-p.y;const d=Math.hypot(dx,dy),aim=d>1e-6&&Number.isFinite(d);if(aim){dx/=d;dy/=d;}
+ const J=JUICE();if(J){if(aim)J.onHit(e,{heavy,killed,own,dx,dy});}
+ if(!J?.camera()){if(own&&(p.skillAnim>0||p.ultimateAnim>0))shakeCamera(4);else if(killed&&e.boss)shakeCamera(6);}
  if(killed){live.delete(e);return;}
- const s=S.get(e);if(s&&t>=s.at&&t-s.at<RULE.gap)return;
- let dx=e.x-p.x,dy=e.y-p.y;const d=Math.hypot(dx,dy);if(!(d>1e-6)||!Number.isFinite(d))return;dx/=d;dy/=d;
+ const s=S.get(e);if(s&&t>=s.at&&t-s.at<RULE.gap&&(s.heavy||!heavy))return;
+ if(!aim)return;
  // 연타로 영웅 사거리 밖까지 밀려 때리던 적을 놓치지 않게: 사거리 끝 1칸 앞부터 밀림이 줄어 .4칸 앞에서 0
  const reach=G(()=>+HEROES[p.hero].range,3.15)||3.15,power=clamp((reach-.4-d)/.6,0,1);
- S.set(e,{at:t,dx,dy,power,x:e.x,y:e.y,gone:0,room,move:movable(e)&&!attacking(e),white:e.flash>0});live.add(e);}
+ S.set(e,{at:t,dx,dy,power,x:e.x,y:e.y,gone:0,room,heavy,stop:heavy||major(e)?RULE.stopHeavy:RULE.stop,push:heavy?RULE.pushHeavy:RULE.push,move:movable(e)&&!attacking(e),white:e.flash>0});live.add(e);}
 // 틱 뒤: 멈칫(자리 묶기) → 밀림
-function step(){const t=now();for(const e of [...live]){const s=S.get(e),age=s?t-s.at:9;if(!s||s.room!==room||!(e.hp>0)||age<0||age>RULE.stop+RULE.pushTime+.03){live.delete(e);continue;}
+function step(){const t=now();for(const e of [...live]){const s=S.get(e),age=s?t-s.at:9;if(!s||s.room!==room||!(e.hp>0)||age<0||age>s.stop+RULE.pushTime+.03){live.delete(e);continue;}
   if(!s.move||attacking(e))continue;
-  if(age<RULE.stop-1e-6){if(on('stop')&&(e.x!==s.x||e.y!==s.y)&&Math.hypot(e.x-s.x,e.y-s.y)<.3){e.x=s.x;e.y=s.y;stats.held++;}continue;}
-  if(!on('push')||typeof moveActor!=='function')continue;const want=pushAt(age)*s.power,go=want-s.gone;if(go>1e-5){moveActor(e,s.dx*go,s.dy*go,Math.max(.14,+e.combatProfile?.bodyBlock?.r||+e.radius||.3));if(!s.gone)stats.pushes++;s.gone=want;}}}
+  if(age<s.stop-1e-6){if(on('stop')&&(e.x!==s.x||e.y!==s.y)&&Math.hypot(e.x-s.x,e.y-s.y)<.3){e.x=s.x;e.y=s.y;stats.held++;}continue;}
+  if(!on('push')||typeof moveActor!=='function')continue;const want=pushAt(age,s.stop,s.push)*s.power,go=want-s.gone;if(go>1e-5){moveActor(e,s.dx*go,s.dy*go,Math.max(.14,+e.combatProfile?.bodyBlock?.r||+e.radius||.3));if(!s.gone)stats.pushes++;s.gone=want;}}}
 // 화면 px → 땅 좌표 차이
 function ground(px,py){const k=TILE*Math.max(.05,zoom),a=px/k,b=py/(k*.5);return [(a+b)/2,(b-a)/2];}
 function screenDir(dx,dy){const x=dx-dy,y=(dx+dy)*.5,n=Math.hypot(x,y)||1;return [x/n,y/n];}
 // ── 몹 그리기: 떨림 ──
 function wrapEnemy(base){const w=function(e,...a){const s=e&&S.get(e),age=s?now()-s.at:9;
-  if(!s||!on('shake')||!(e.hp>0)||s.room!==room||!(age>=0&&age<.16)||structure(e)||reduced())return base.call(this,e,...a);
+  if(!s||!(e.hp>0)||s.room!==room||!(age>=0&&age<.16)||structure(e))return base.call(this,e,...a);
+  if(!on('stop')||age>=s.stop-1e-6)return jitter.call(this,e,s,age,a);
+  const t=time;time=s.at;stats.frozen++;try{return jitter.call(this,e,s,age,a);}finally{if(time===s.at)time=t;}};
+ function jitter(e,s,age,a){if(!on('shake')||reduced())return base.call(this,e,...a);
   const x=e.x,y=e.y,k=e.knockTimer;let nx=x,ny=y;
   try{const big=major(e),v=screenDir(s.dx,s.dy),r=big?recoilAt(age):0,o=ground(shakeAt(age,big?RULE.majorPx:RULE.shakePx)+v[0]*r,v[1]*r);if(fin(o[0])&&fin(o[1])){nx=x+o[0];ny=y+o[1];}}catch(err){fail(err);}
   e.x=nx;e.y=ny;e.knockTimer=Math.max(+k||0,.01);/* R1234 자리 고르기가 떨림을 지우지 않게 */stats.shakes++;
-  try{return base.call(this,e,...a);}finally{if(e.x===nx)e.x=x;if(e.y===ny)e.y=y;if(k===undefined)delete e.knockTimer;else e.knockTimer=k;}};
+  try{return base.call(this,e,...a);}finally{if(e.x===nx)e.x=x;if(e.y===ny)e.y=y;if(k===undefined)delete e.knockTimer;else e.knockTimer=k;}}
  for(const k of Object.keys(base))try{w[k]=base[k];}catch(_){}return w;}
 // ── 흰 번쩍임: 엔진 몸 재질의 색 필터(R1030 과 같은 자리)에 흰색을 섞고 그린 뒤 되돌린다 ──
 const MARK={};
-function whites(){const out=new Map();if(!on('white'))return out;const g=level('flash');if(!(g>0))return out;for(const e of G(()=>room.enemies,[])||[]){const s=S.get(e);if(!s?.white||!(e.flash>0)||!(e.hp>0))continue;const v=whiteAt(now()-s.at)*g;if(v>.01)out.set(String(e.id),v);}return out;}
+function whites(){const out=new Map();if(!on('white'))return out;const g=level('flash');if(!(g>0))return out;for(const e of G(()=>room.enemies,[])||[]){const s=S.get(e);if(!s?.white||!(e.flash>0)||!(e.hp>0))continue;const v=whiteAt(now()-s.at,large(e))*g;if(v>.01)out.set(String(e.id),v);}return out;}
 const enemyId=(ow,key)=>{const id=String(ow?.id||'');if(id)return id.replace(/^enemy:/,'');const m=/^enemy:(.+):\d+$/.exec(String(key));return m?m[1]:'';};
 function wrapGL(r){const gl=r.renderer;if(!gl||gl.r1553Wrapped===MARK)return;const base=gl.render;
  gl.render=function(scene,camera,...a){const undo=[];
@@ -124,9 +136,9 @@ function hookContact(){const A=window.__STORYWORLD_MOB_GROUND_R206__;if(!A||type
  window.__STORYWORLD_MOB_GROUND_R206__=Object.freeze({...A,r1553:true,contactOnly(e,radius=18,opt){const n=A.inspect().stats.contacts,out=A.contactOnly(e,radius,opt);try{if(on('mob')&&A.inspect().stats.contacts>n)rim(e,radius,opt);}catch(err){fail(err);}return out;}});}
 let installed=false;
 function install(){if(installed||typeof hitEnemy!=='function'||typeof tick!=='function')return installed;installed=true;
- const hb=hitEnemy,hw=function(e,value,source,...a){const before=e?.hp,r=hb.call(this,e,value,source,...a);try{if(prefs.on&&r&&e&&player&&fin(before)&&fin(e.hp)&&e.hp<before&&!(source&&source.friendly===false)&&solo())onHit(e,e.hp<=0,source);}catch(err){fail(err);}return r;};
+ const hb=hitEnemy,hw=function(e,value,source,...a){const before=e?.hp,r=hb.call(this,e,value,source,...a);try{if(prefs.on&&r&&e&&player&&fin(before)&&fin(e.hp)&&e.hp<before&&!(source&&source.friendly===false)&&solo())onHit(e,e.hp<=0,source,before-Math.max(0,e.hp));}catch(err){fail(err);}return r;};
  for(const k of Object.keys(hb))try{hw[k]=hb[k];}catch(_){}hitEnemy=hw;
- const tb=tick,tw=function(...a){const s0=G(()=>shake,0),r=tb.apply(this,a);try{if(prefs.on){if(live.size)step();if(G(()=>shake,0)>s0+.5)shakeCamera(3);}}catch(e){fail(e);}return r;};
+ const tb=tick,tw=function(...a){const s0=G(()=>shake,0),r=tb.apply(this,a);try{if(prefs.on){if(live.size)step();if(G(()=>shake,0)>s0+.5&&!JUICE()?.camera())shakeCamera(3);}}catch(e){fail(e);}return r;};
  for(const k of Object.keys(tb))try{tw[k]=tb[k];}catch(_){}tick=tw;
  hookContact();if(typeof drawEnemy==='function')drawEnemy=wrapEnemy(drawEnemy);if(typeof drawHero==='function')drawHero=wrapHero(drawHero);if(typeof draw==='function')draw=wrapDraw(draw);return true;}
 if(typeof document!=='undefined'&&document.readyState==='complete')install();else if(typeof addEventListener==='function')addEventListener('load',()=>{try{install();}catch(e){fail(e);}},{once:true});

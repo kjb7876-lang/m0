@@ -17092,7 +17092,10 @@
     "assets/r381/voice/f1c92921da41f577.mp3",
     "assets/r381/voice/9b5a8581d2d3d5c4.mp3",
     "hit-sync-r1552.js",
-    "hit-impact-r1553.js"
+    "hit-impact-r1553.js",
+    "hit-juice-r1560.js",
+    "door-see-r1562.js",
+    "assets/r1561/impact-shards.webp"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -18167,5 +18170,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "c121171d17b2c9a0549376bbb04202e9c700da7f0d2962ff823040a641eed771"
+  "runtimeManifestSHA256": "921166aef59bfdd22a05c78b38f3b463ce844f2f4653753fe978485def497fdf"
 }
