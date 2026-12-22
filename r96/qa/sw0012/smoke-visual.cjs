@@ -41,8 +41,14 @@ async function capture(browser, mobile) {
       // the frozen frame so unrelated scene-cache evictions can't race the replay.
       window.qaSmokeRows={};
       await Promise.all(['assets/r108/eden/smoke.webp','assets/r976/ash-flakes.webp'].map(async path=>{
-        const image=new Image();image.src=new URL(path,document.baseURI).href;
-        await image.decode();
+        // Chromium sometimes rejects an explicit decode() while the region is still loading.
+        // Retry like the engine's addImage (3 attempts, 200 ms apart); a broken file still fails.
+        let image;
+        for(let attempt=0;;attempt++){
+          image=new Image();image.src=new URL(path,document.baseURI).href;
+          try{await image.decode();break;}
+          catch(e){console.log('decode retry',path,attempt+1,String(e));if(attempt===2)throw e;await new Promise(r=>setTimeout(r,200));}
+        }
         window.qaSmokeRows[path]={path,image,ready:true};
       }));
     });
