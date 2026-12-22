@@ -18,7 +18,7 @@
 const fs=require('fs'),path=require('path'),vm=require('vm'),crypto=require('crypto');
 const R=path.join(__dirname,'..','..'),RT=path.join(R,'runtime-text'),C=f=>fs.readFileSync(path.join(R,'client-source',f),'utf8');
 const checks=[];const ok=(n,p,d)=>checks.push({name:n,pass:!!p,detail:d});
-const FILES=['cave-r204.js','world-retro-r89.js','props-declutter-r1366.js','edges-r188.js','tower-full3d-r1487.js','tower-hero-model-r1509.js','play-r113.js','seven-sins-bossrooms.js','world-tiles-r118.js','world-doors-r83.js','doors-fit-r413.js'];
+const FILES=['cave-r204.js','world-retro-r89.js','props-declutter-r1366.js','edges-r188.js','tower-full3d-r1487.js','tower-hero-model-r1509.js','play-r113.js','seven-sins-bossrooms.js','world-tiles-r118.js','world-doors-r83.js','doors-fit-r413.js','samong-shades-r200.js'];
 const man=new Map(JSON.parse(fs.readFileSync(path.join(R,'runtime-manifest.json'),'utf8')).files.map(f=>[f.path,f.sha256]));
 for(const f of FILES){const s=fs.readFileSync(path.join(RT,f));ok(f+' 배포 사본·목록 해시가 원본과 같다',s.toString('utf8')===C(f)&&man.get(f)===crypto.createHash('sha256').update(s).digest('hex'));}
 ok('pages.yml 이 이 검사를 돌린다',fs.readFileSync(path.join(R,'..','.github','workflows','pages.yml'),'utf8').includes('r96/qa/r1537/r1537-cpu-check.cjs'));
@@ -231,5 +231,19 @@ const sandbox=()=>{class Probe{render(){this.camera.layers.set(2);this.renderer.
  ok('술집 모자이크 무늬가 두 배 이상 크게 깔린다',a.t.repeat.x<=.5&&a.t.repeat.y===a.t.repeat.x,a.t.repeat);ok('키운 만큼 그림도 더 촘촘히 담아 흐려지지 않는다',a.t.c.width>=1024&&a.t.c.height===a.t.c.width,a.t.c.width);
  const al=a.calls.filter(c=>c[0]==='alpha').map(c=>c[1])[0];ok('밝은 조각 대비를 낮추되 무늬는 남긴다',a.calls.some(c=>c[0]==='fill')&&al>=.2&&al<=.6,al);
  ok('회귀: 다른 지역 바닥과 벽 그림은 크기·대비가 그대로',[b,w].every(q=>q.t.repeat.x===1&&q.t.c.width===512&&!q.calls.some(c=>c[0]==='fill')));ok('바닥을 칠할 때 지역 값을 넘긴다',/cell\(r,image,0,spec\)/.test(C('world-tiles-r118.js')));}
+// ---- ㉓ ----
+// 사몽역행 '일곱 나팔의 빈 소매 잔영': 원본 시트의 몸 다섯을 110px 칸 열하나로 잘라, 서 있을 땐 두건·소매가 반쪽, 공격할 땐 몸 없이 불길만 나왔다.
+{const {execFileSync}=require('child_process'),src=C('samong-shades-r200.js');const tab=n=>{const m=src.match(new RegExp('const '+n+'=Object\\.freeze\\((\\{[\\s\\S]*?\\})\\);'));return m?vm.runInNewContext('('+m[1]+')',{Object}):{};};const U={...tab('UNCUT'),...tab('RECUT')},t=U['empty-sleeve-trumpet'];
+ ok('나팔수 잔영이 다시 모은 시트를 쓴다',!!t&&/^assets\/r1545\//.test(t.path||''),t&&t.path);
+ const py=`import sys,json\nfrom PIL import Image\nim=Image.open(sys.argv[1]).convert('RGBA');w,h=int(sys.argv[2]),int(sys.argv[3]);px,py=float(sys.argv[4]),float(sys.argv[5]);o=[]\nfor k in range(im.width//w):\n a=im.crop((k*w,0,k*w+w,h)).getchannel('A').point(lambda v:255 if v>60 else 0)\n g=lambda b:sum(1 for v in a.crop(b).tobytes() if v)\n core=(int(px)-22,int(py)-120,int(px)+22,int(py)-20)\n o.append(dict(edge=max(g((0,0,2,h)),g((w-2,0,w,h)),g((0,0,w,1)),g((0,h-1,w,h))),core=round(g(core)/4400,2),hood=g((int(px)-20,int(py)-150,int(px)+34,int(py)-95))))\nprint(json.dumps(o))`;
+ const look=(p,c,v)=>JSON.parse(execFileSync('python3',['-c',py,path.join(R,'runtime-text',p),...c,...v].map(String)));
+ const q=t||{path:'assets/r200/shades/empty-sleeve-trumpet.webp',cell:[110,190],pivot:[54.93,152.64],move:[0,1,2,3,4,5],attack:[6,7,8,9,10]};const o=look(q.path,q.cell,q.pivot),use=[...q.move,...q.attack];
+ ok('새 시트를 받기 전에는 원래 시트로 그리고, 받으면 바꾼다',/if\(!readyImage\(r\.path\)\)\{[^\n]*return m;\}/.test(src)&&/recut\(live\(assign\(e\)\)\)/.test(src));
+ ok('쓰는 칸이 모두 시트 안에 있다',use.every(k=>k>=0&&k<o.length),{use,n:o.length});
+ ok('어느 칸도 가장자리에서 그림이 잘리지 않는다',use.every(k=>o[k]&&o[k].edge<=3),o.map(v=>v.edge));
+ ok('모든 칸에 몸통과 두건이 온전히 있다(불길만 남는 칸 없음)',use.every(k=>o[k]&&o[k].core>.3&&o[k].hood>500),o.map(v=>[v.core,v.hood]));
+ ok('회귀: 화면 크기와 발 자리는 원래와 같다',!!t&&t.visibleHeight===150&&Math.abs(t.cell[1]-t.pivot[1]-(190-152.64))<4,t&&[t.visibleHeight,t.pivot]);
+ ok('회귀: 다른 잔영 9종의 새 시트 경로는 그대로',Object.values(U).filter(v=>/^assets\/r118[89]\//.test(v.path)).length===9);
+ const base=JSON.parse(fs.readFileSync(path.join(R,'runtime-text/assets/r200/shades/index.json'),'utf8')).mobs;for(const id of ['mono-fighter','mirror-shade','extra-informant','paper-child']){const b=base.find(v=>v.id===id),v=U[id]||b,e=look(v.path,v.cell,v.pivot).map(x=>x.edge);ok('공격 잔상이 칸 끝에서 세로로 끊기지 않는다 '+id,Math.max(...e)<=12,e);ok('회귀: 칸·발 자리·크기는 원본과 같다 '+id,JSON.stringify([v.cell,v.pivot,v.visibleHeight])===JSON.stringify([b.cell,b.pivot,b.visibleHeight]));}}
 const bad=checks.filter(c=>!c.pass);for(const c of checks)console.log((c.pass?'ok   ':'FAIL ')+c.name+(c.pass||c.detail===undefined?'':' '+JSON.stringify(c.detail)));
 console.log('R1537 CPU '+(checks.length-bad.length)+'/'+checks.length);process.exitCode=bad.length?1:0;

@@ -34563,6 +34563,36 @@
       "sha256": "f065909522817c1e30f44788e2caffae8f0877784bcf16b0bd3cfc770076bcb0"
     },
     {
+      "path": "assets/r1545/shades/empty-sleeve-trumpet.webp",
+      "bytes": 141694,
+      "sha256": "c2e8527c8544a6b614accbd396fe416c38db025bd68c049c80af9c343872c594"
+    },
+    {
+      "path": "assets/r1545/shades/extra-informant.webp",
+      "bytes": 207904,
+      "sha256": "d1e4afec120feda214a3891825ee6cfba2fdb7b2e5aef3843a05dba1eb12e7d2"
+    },
+    {
+      "path": "assets/r1545/shades/index.json",
+      "bytes": 3583,
+      "sha256": "6543064c2fd4bbe0459e6067f9a19542830193f58532fef8a8a5947fa652ab68"
+    },
+    {
+      "path": "assets/r1545/shades/mirror-shade.webp",
+      "bytes": 212094,
+      "sha256": "c7b781a6d5ffd930452fa671dee188bca7d6d36552e230c15b2eb0678e14a77e"
+    },
+    {
+      "path": "assets/r1545/shades/mono-fighter.webp",
+      "bytes": 215876,
+      "sha256": "5c5db8565ccdd41dec8f7863ad20217016466c2ddcba5e7fed9a64de287927d6"
+    },
+    {
+      "path": "assets/r1545/shades/paper-child.webp",
+      "bytes": 194006,
+      "sha256": "39c270a3397b9070fd4789799d581ab01bdd38fe9a83c9bd8760b9cfcb64b9f5"
+    },
+    {
       "path": "assets/r161/puppet/puppet-ego-walk-right-8.webp",
       "bytes": 93566,
       "sha256": "5182b89dcf3431ad59f6d3b7eae98aeab8726fe5b5669b59049a81ac7c33b4af"
@@ -79929,8 +79959,8 @@
     },
     {
       "path": "samong-shades-r200.js",
-      "bytes": 12867,
-      "sha256": "c3f6817d3b9f53f3fd2726732f1020ecd2376fed2558b131f3a9f9deef70f262"
+      "bytes": 14413,
+      "sha256": "7e50b58984ab423e55eb46aa166bd345d71cc5da6264723999785a205f2743c4"
     },
     {
       "path": "samong-stagger-r1217.js",
@@ -80758,8 +80788,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 16151,
-  "totalBytes": 2300114053,
+  "fileCount": 16157,
+  "totalBytes": 2301090756,
   "webHTMLSha256": "62c2e39b9fc7963e3a92352d95f6460ae5487e216810b38cd59e3c7d71677d85",
   "largest": [
     {

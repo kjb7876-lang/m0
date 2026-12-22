@@ -30,8 +30,19 @@ const UNCUT=Object.freeze({
  'wire-bound-dead':Object.freeze({path:'assets/r1189/shades/wire-bound-dead.webp',cell:[256,256],pivot:[129.2,236],visibleHeight:164.8,move:[0,1,2,3,4],attack:[5,6,7,8,9,10]}),
  'parade-mannequin':Object.freeze({path:'assets/r1189/shades/parade-mannequin.webp',cell:[256,256],pivot:[133.5,236],visibleHeight:165.9,move:[0,1,2,3,4],attack:[5,6,7,8,9,10]})});
 const uncut=m=>{const u=prefs.uncut!==false&&UNCUT[m.id];if(!u)return m;return {...m,r1188Orig:{path:m.path,cell:m.cell,pivot:m.pivot,visibleHeight:m.visibleHeight,move:m.move,attack:m.attack},path:u.path,cell:u.cell.slice(),pivot:u.pivot.slice(),visibleHeight:u.visibleHeight,move:(u.move||m.move).slice(),attack:(u.attack||m.attack).slice()};};
+// R1545 — 아직 원본 시트를 쓰던 잔영 다섯. 원본 시트에서 몸마다 다시 모은 나팔수(칸이 몸 가운데를 지나 서 있을 땐 반쪽, 공격할 땐 불길만 나왔다)와, 칸 끝에서 뚝 끊기던 공격 잔상의 끝을 옅게 한 넷. 손질: scripts/r1545-recut-shades.py
+//  받기 전에는 원래 시트로 그린다(빈 순간 없음). uncut:false 면 원래 시트.
+const RECUT=Object.freeze({
+ 'empty-sleeve-trumpet':Object.freeze({path:'assets/r1545/shades/empty-sleeve-trumpet.webp',cell:[320,200],pivot:[90,160.64],visibleHeight:150,move:[0,1,2,3],attack:[4,5,6,7,8]}),
+ 'mono-fighter':Object.freeze({path:'assets/r1545/shades/mono-fighter.webp',cell:[130,184],pivot:[71.19,180.51],visibleHeight:150}),
+ 'mirror-shade':Object.freeze({path:'assets/r1545/shades/mirror-shade.webp',cell:[114,170],pivot:[52.05,156.72],visibleHeight:150}),
+ 'extra-informant':Object.freeze({path:'assets/r1545/shades/extra-informant.webp',cell:[129,189],pivot:[61.13,155.04],visibleHeight:150}),
+ 'paper-child':Object.freeze({path:'assets/r1545/shades/paper-child.webp',cell:[139,198],pivot:[73.64,188.18],visibleHeight:150})});
 // 새 시트는 그릴 때마다 설정을 보고 고른다(set({uncut:false}) 가 새로고침 없이 바로 먹게 — 검수 메모 11-19).
 const UC=new Map();const live=m=>{if(!m||prefs.uncut===false||!UNCUT[m.id])return m;let v=UC.get(m);if(!v){v=uncut(m);UC.set(m,v);}return v;};
+const RC=new Map();const recut=m=>{const r=m&&prefs.uncut!==false&&RECUT[m.id];if(!r||typeof readyImage!=='function')return m;
+ if(!readyImage(r.path)){if(typeof ensureImages==='function')Promise.resolve(ensureImages([r.path])).catch(()=>{});return m;}
+ let v=RC.get(m);if(!v){v={...m,...r,move:(r.move||m.move).slice(),attack:(r.attack||m.attack).slice()};RC.set(m,v);}return v;};
 fetch(INDEX).then(r=>r.ok?r.json():null).then(j=>{if(!j?.mobs)return;idx=j;for(const m of j.mobs)(byZone[m.zone]=byZone[m.zone]||[]).push(m);}).catch(fail);
 const hash=s=>{let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619);h^=h>>>16;h=Math.imul(h,0x85ebca6b);h^=h>>>13;h=Math.imul(h,0xc2b2ae35);h^=h>>>16;return (h>>>0)/4294967296;};/* 끝 섞기(브라우저에서 비슷한 id 가 몰려 꼭두각시 15%가 0%로 나왔음) */
 const objective=e=>/기억의 조각|단서|코어/.test(String(e?.name||''))||!!(e?.objective||e?.r162Shard||e?.r162Fragment);/* 깨는 목표물(세뇌당한 기억의 조각 등)은 몹이 아님 */
@@ -93,7 +104,7 @@ function frameOf(e,m){const [cw,ch]=m.cell,[px,py]=m.pivot,vh=m.visibleHeight||1
  return {path:m.path,assetFrame:{sourceRect:[k*cw,0,cw,ch],pivot:[px,py],visibleHeight:vh},sourceAlphaCore:[k*cw,0,cw,ch],metricThreshold:16,sourcePixelsEdited:false,
   normalizedFullRectangleExtents:[-px/vh,-py/vh,(cw-px)/vh,(ch-py)/vh],r200Shade:m.id,flip:(()=>{const r444=window.__STORYWORLD_ENEMY_FACE_R444__?.left?.(e);return typeof r444==='boolean'?r444:!!(typeof player!=='undefined'&&player&&(player.x-player.y)<(e.x-e.y));})()};}
 function install(){const S=window.__STORYWORLD_STORY_COMBAT_R54__;if(!S||typeof S.frameFor!=='function')return false;if(S.__r200)return true;
- window.__STORYWORLD_STORY_COMBAT_R54__=Object.freeze({...S,__r200:true,frameFor(e,f){try{const m=prefs.on?live(assign(e)):null;if(m){
+ window.__STORYWORLD_STORY_COMBAT_R54__=Object.freeze({...S,__r200:true,frameFor(e,f){try{const m=prefs.on?recut(live(assign(e))):null;if(m){
    if(typeof readyImage==='function'&&!readyImage(m.path)&&typeof ensureImages==='function')Promise.resolve(ensureImages([m.path])).catch(()=>{});
    stats.frames++;return frameOf(e,m);}}catch(err){fail(err);}return S.frameFor(e,f);}});return true;}
 let tries=0;(function arm(){let ok=false;try{ok=install();}catch(e){fail(e);}if(!ok&&++tries<80)setTimeout(arm,250);})();
