@@ -10,7 +10,7 @@
 //  · 끄기: localStorage storyworld.r1550.heroFace=off 또는 주소 ?face50=0 (바로 원래 두건으로 돌아감). 판정·피해·저장·동작은 바꾸지 않는다.
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_HERO_FACE_R1550__)return;
-const REV='R1550-hero-face-3',KEY='storyworld.r1550.heroFace',HOOD='assets/r1550/hwando-hood.bin',ATLAS='assets/r1550/hwando-face.webp',FAR='assets/r1550/hwando-face-far.webp';
+const REV='R1550-hero-face-4',KEY='storyworld.r1550.heroFace',HOOD='assets/r1550/hwando-hood.bin',ATLAS='assets/r1550/hwando-face.webp',FAR='assets/r1550/hwando-face-far.webp';
 const G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}},fin=Number.isFinite;
 const stats={dressed:0,masked:0,restored:0,frames:0,loads:0,mismatch:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e&&e.stack||e).slice(0,300);};
 let on=G(()=>localStorage.getItem(KEY),null)!=='off';{const m=/[?&]face50=([01])\b/.exec(G(()=>location.search,'')||'');if(m)on=m[1]==='1';}
@@ -74,9 +74,9 @@ function find(root){let body=null,head=null;root.traverse(o=>{if(!head&&o.isBone
 function dress(T,root){const f=find(root);if(!f)return null;let s=states.get(f.body);if(s)return s;const g=f.body.geometry,P=g.attributes.position,Q=g.attributes.normal;s={...f,root,bad:false,on:false,exp:{},plate:null,frame:-1,camD:NaN,shellMats:[],seenHp:null,hurtAt:-1e9};states.set(f.body,s);
  if(!P||!Q||P.count!==hood.vertices||!(raw(P).a instanceof Uint16Array)||!(raw(Q).a instanceof Int8Array)){s.bad=true;stats.mismatch++;return s;}
  const mask=new Float32Array(P.count);for(const i of hood.face)mask[i]=1;g.setAttribute('r1550Face',new T.BufferAttribute(mask,1));
- s.back=backs.get(g);if(!s.back){const p=raw(P),q=raw(Q);s.back={pos:new Uint16Array(hood.count*3),nor:new Int8Array(hood.count*3)};for(let i=0;i<hood.count;i++)for(let c=0;c<3;c++){s.back.pos[i*3+c]=p.a[hood.index[i]*p.s+p.o+c];s.back.nor[i*3+c]=q.a[hood.index[i]*q.s+q.o+c];}backs.set(g,s.back);}s.plate=plate(T);s.plate.mesh.visible=false;s.plate.mesh.layers.mask=f.body.layers.mask;s.head.add(s.plate.mesh);g.addEventListener('dispose',()=>{s.plate.mesh.geometry.dispose();s.plate.mat.dispose();});stats.dressed++;return s;}
+ s.back=backs.get(g);if(!s.back){const p=raw(P),q=raw(Q);s.back={pos:new Uint16Array(hood.count*3),nor:new Int8Array(hood.count*3)};for(let i=0;i<hood.count;i++)for(let c=0;c<3;c++){s.back.pos[i*3+c]=p.a[hood.index[i]*p.s+p.o+c];s.back.nor[i*3+c]=q.a[hood.index[i]*q.s+q.o+c];}backs.set(g,s.back);}s.plate=plate(T);s.plate.mesh.layers.mask=f.body.layers.mask;g.addEventListener('dispose',()=>{s.plate.mesh.geometry.dispose();s.plate.mat.dispose();});stats.dressed++;return s;}
 function lift(s,want){if(s.bad||s.on===want)return;const g=s.body.geometry,p=raw(g.attributes.position),q=raw(g.attributes.normal),N=g.attributes.position.count;
- if(want)applyHood(hood,p.a,q.a,N,p.s,q.s,p.o,q.o);else{applyHood({...hood,pos:s.back.pos,nor:s.back.nor},p.a,q.a,N,p.s,q.s,p.o,q.o);stats.restored++;}p.up();q.up();s.on=want;s.plate.mesh.visible=want;for(const o of s.shellMats)maskShell(o,want);}
+ if(want)applyHood(hood,p.a,q.a,N,p.s,q.s,p.o,q.o);else{applyHood({...hood,pos:s.back.pos,nor:s.back.nor},p.a,q.a,N,p.s,q.s,p.o,q.o);stats.restored++;}p.up();q.up();s.on=want;if(want)s.head.add(s.plate.mesh);else s.head.remove(s.plate.mesh);/* 가릴 때는 판을 떼어 모델을 원래와 똑같이 둔다 */for(const o of s.shellMats)maskShell(o,want);}
 function face(s,o,tint,show=true){if(s.bad)return;const want=on&&show;lift(s,want);if(!want)return;const f=expression(s.exp,o);if(f!==s.frame){s.frame=f;s.plate.cell.value.set(f%2*.5,f<2?.5:0);}
  const m=s.plate.mat,b=Array.isArray(s.body.material)?s.body.material[0]:s.body.material;m.opacity=b?Math.max(0,Math.min(1,b.opacity)):1;m.color.setRGB(tint[0],tint[1],tint[2]);if(!m.transparent){m.transparent=true;m.needsUpdate=true;}m.depthWrite=false;
  if(s.shells!==s.root.children.length||stats.frames%30===0){s.shells=s.root.children.length;s.shellMats.length=0;s.body.parent.traverse(x=>{if(x.isSkinnedMesh&&x!==s.body&&x.geometry===s.body.geometry&&x.material?.userData?.r1305Ink){s.shellMats.push(x);maskShell(x,want);}});}}
@@ -104,5 +104,5 @@ function wrapMO(){const M=window.__STORYWORLD_TOWER_MOTION_R1503__;if(!M||M===mo
 function hoodState(s){if(s.bad||!hood)return null;const p=raw(s.body.geometry.attributes.position);let a=0,b=0;for(let i=0;i<hood.count;i+=37){const k=hood.index[i]*p.s+p.o;for(let c=0;c<3;c++){if(p.a[k+c]===hood.pos[i*3+c])a++;if(p.a[k+c]===s.back.pos[i*3+c])b++;}}const n=Math.ceil(hood.count/37)*3;return a===n?'lifted':b===n?'original':'mixed';}
 function set(v){on=!!v;G(()=>localStorage.setItem(KEY,on?'on':'off'));return on;}
 window.__STORYWORLD_HERO_FACE_R1550__=Object.freeze({revision:REV,on:()=>on,set,landmarks:LAND,assets:Object.freeze([HOOD,ATLAS,FAR]),pure:Object.freeze({parseHood,applyHood,expression,FRAME,heroOf,farLevel,closeView}),
- inspect:()=>({revision:REV,on,ready:!!(hood&&tex),active:lastS?{on:lastS.on,hood:hoodState(lastS),camD:fin(lastS.camD)?+lastS.camD.toFixed(2):null,bad:lastS.bad,frame:lastS.frame,where:tower&&tower.s===lastS?'tower':'host'}:null,...stats,lastError})});
+ inspect:()=>({revision:REV,on,ready:!!(hood&&tex),active:lastS?{on:lastS.on,hood:hoodState(lastS),camD:fin(lastS.camD)?+lastS.camD.toFixed(2):null,bad:lastS.bad,plate:!!(lastS.plate&&lastS.plate.mesh.parent),frame:lastS.frame,where:tower&&tower.s===lastS?'tower':'host'}:null,...stats,lastError})});
 })();
