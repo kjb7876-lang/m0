@@ -82,9 +82,17 @@
   const m00=(du[0]*v[1]-dv[0]*u[1])/det,m01=(-du[0]*v[0]+dv[0]*u[0])/det,m10=(du[1]*v[1]-dv[1]*u[1])/det,m11=(-du[1]*v[0]+dv[1]*u[0])/det;
   ctx.save();try{polygon(ps);ctx.clip();ctx.transform(m00,m10,m01,m11,a.x-m00*sourceA[0]-m01*sourceA[1],a.y-m10*sourceA[0]-m11*sourceA[1]);ctx.drawImage(image,...cell.sourceRect,...cell.sourceRect);}finally{ctx.restore();}
  }
- const askedWall=new Set();
+ // R1557: 문설주는 문 옆으로 JAMB 만큼 나가는데, 바로 앞에 직각으로 선 벽은 그보다 얇아 문설주 끝이 벽을 뚫고 옆방 벽에 밝은 세로줄로 보였다 → 그 벽 속에서 끝나게 자른다.
+ const cornerMemo=new WeakMap();
+ function jambReach(L,d,side){let m=cornerMemo.get(L);if(!m)cornerMemo.set(L,m=new Map());const k=[d.id,d.x,d.y,d.width,d.depth,side].join(':');if(m.has(k))return m.get(k);
+  const ax=d.axis==='x',u=(ax?d.y:d.x)+side*(ax?d.depth:d.width)/2,v=(ax?d.x+d.width/2:d.y+d.depth/2)+.2;let out=JAMB;
+  for(const w of L?.walls||[]){if(!w||w.decorative||!(w.height>=DH())||!Number.isFinite(w.x+w.y+w.width+w.depth))continue;const wu=ax?w.y:w.x,wv=ax?w.x:w.y,tu=ax?w.depth:w.width,tv=ax?w.width:w.depth;
+   if(tu>tv||Math.abs(v-wv)>tv/2)continue;const far=side*(wu-u)+tu/2;if(far>0&&far<JAMB&&side*(wu-u)-tu/2<=.01)out=Math.min(out,Math.max(.02,far-.02));}
+  m.set(k,out);return out;}
+ function trimJambs(L,d,parts){const ax=d.axis==='x',half=(ax?d.depth:d.width)/2,put=(q,u)=>ax?{...q,y:d.y+u}:{...q,x:d.x+u};
+  return parts.map(p=>{const side=p.id==='left-jamb'?-1:p.id==='right-jamb'?1:0;if(!side)return p;const r=jambReach(L,d,side);if(r>=JAMB)return p;return side<0?{...p,a:put(p.a,-half-r)}:{...p,b:put(p.b,half+r)};});}
  function draw(p,r=room){if(!enabled(r,p))return false;const clinical=hospital(r,p),d=clinical?p.hospitalDoorFrameB3:p.r74Door,open=DOORS.isOpen(r,d),metal=clinical||/forge|machine|clock|vault|chapel|cathedral/.test(r.exploration.worldR74?.style),g=geometry(d,open,clinical,metal),atlas=clinical?{path:hospitalLeafPath,cells:[{key:'bronze-closed',sourceRect:[0,0,264,512]}]}:StoryArtR74.atlases.props,cell=atlas.cells.find(c=>c.key===(metal?'bronze':'oak')+'-closed'),leaf=readyImage(atlas.path)?.image,art=clinical?{path:p.path,wallRect:[680,20,500,260]}:r.exploration.surface?.art,wall=art?.path&&readyImage(art.path)?.image;
-  /* R1537: 바닥 그림을 따로 쓰는 지역(윤하람)은 이 벽 그림을 아무도 불러오지 않아 문틀이 밝은 회색 민무늬로 남았다 */if(!wall&&art?.path&&art.wallRect&&!askedWall.has(art.path)&&typeof addImage==='function'){askedWall.add(art.path);try{addImage(art.path,'R1537 문틀 벽 그림');}catch(_){}}
+  /* R1537: 바닥 그림을 따로 쓰는 지역(윤하람)은 이 벽 그림을 아무도 불러오지 않아 문틀이 밝은 회색 민무늬로 남았다 */if(!wall&&art?.path&&art.wallRect&&typeof addImage==='function'){/* R1557: 지역을 옮기면 안 쓰는 그림이 비워지므로 한 번만 부르면 다시 갔을 때 민무늬로 남는다(이미 부른 그림이면 addImage 가 그대로 돌려준다) */try{addImage(art.path,'R1537 문틀 벽 그림');}catch(_){}}
   // Native 2D impact shake translates its whole canvas. Architecture belongs
   // to the stationary Three terrain: project() already supplies viewport
   // coordinates. Keep DPR/linear transform and inherited clips, but remove
@@ -92,7 +100,7 @@
   ctx.save();try{const matrix=ctx.getTransform();ctx.setTransform(matrix.a,matrix.b,matrix.c,matrix.d,0,0);
   /* R1298(사용자 2026-11-21 망각의 묘지 "문틀이 부자연스러운듯"): 문틀 훅 — 지역 벽 그림과 같은 문틀 그림(art)만 바꾼다. 문 조각 수(문설주·상인방·문짝)는 그대로 그린다(R83 문 그리기 계약). 훅이 없거나 null 이면 원래대로. */
   const FR=window.__STORYWORLD_DOOR_FRAME_R1298__;
-  for(const part of g.parts){const fa=part.source==='wall'?FR?.art?.(r)||null:null;const ps=corners(part);if(!onScreen(ps)){stats.culled++;continue;}const path=part.source==='wall'?(fa?fa.path:art?.path):atlas.path,plane={ax:part.a.x,ay:part.a.y,bx:part.b.x,by:part.b.y},owner={id:'r83-ward-door:'+p.id+':'+part.id,kind:'prop',x:(part.a.x+part.b.x)/2,y:(part.a.y+part.b.y)/2,alive:true,bodyPath:path,r83WardDoor:true,hospitalDoorR86:clinical,doorFaceOffsetR86:g.faceOffset,doorId:d.id,doorOpen:open,r83DoorPart:part.id,r83DoorPlane:plane,r83WallTint:part.source==='wall'?(fa?fa.tint:r.exploration.surface?.art?.r81Palette?.wall):undefined,groundAligned:false},paint=()=>{ctx.save();try{
+  for(const part of trimJambs(r.exploration,d,g.parts)){const fa=part.source==='wall'?FR?.art?.(r)||null:null;const ps=corners(part);if(!onScreen(ps)){stats.culled++;continue;}const path=part.source==='wall'?(fa?fa.path:art?.path):atlas.path,plane={ax:part.a.x,ay:part.a.y,bx:part.b.x,by:part.b.y},owner={id:'r83-ward-door:'+p.id+':'+part.id,kind:'prop',x:(part.a.x+part.b.x)/2,y:(part.a.y+part.b.y)/2,alive:true,bodyPath:path,r83WardDoor:true,hospitalDoorR86:clinical,doorFaceOffsetR86:g.faceOffset,doorId:d.id,doorOpen:open,r83DoorPart:part.id,r83DoorPlane:plane,r83WallTint:part.source==='wall'?(fa?fa.tint:r.exploration.surface?.art?.r81Palette?.wall):undefined,groundAligned:false},paint=()=>{ctx.save();try{
    if(open&&part.source==='leaf')ctx.globalAlpha*=.88;
    if(part.source==='wall'){if(fa)affinePatch(fa.image,fa.rect,ps,part.id);else if(darkFrame(r)){/* R264: 유기 지형(R204) 지역은 문틀을 어두운 바위색으로 — 원래 병동 벽 그림(밝은 회색)·대체색 #687874 가 검은 동굴·늪 바닥 위에서 흰 테두리처럼 떠 보였다(사용자 "문에 흰테두리가 있는문제") */polygon(ps);const top=ps[0],bot=ps[3]||ps[0],gr=ctx.createLinearGradient?ctx.createLinearGradient(top.x,top.y,bot.x,bot.y):null;if(gr){gr.addColorStop(0,'#2b2520');gr.addColorStop(1,'#16120f');ctx.fillStyle=gr;}else ctx.fillStyle='#211c18';ctx.fill();}else if(wall&&art.wallRect)affinePatch(wall,art.wallRect,ps,part.id);else{polygon(ps);ctx.fillStyle='#34383a';ctx.fill();}}
    else{const cur=!clinical&&curtainFor(r,d);if(cur)affinePatch(cur,[0,0,cur.naturalWidth||cur.width,cur.naturalHeight||cur.height],ps,part.id+':curtain');else if(!clinical&&themeLeaf(THEME(r),part,ps)){}else{polygon(ps);ctx.fillStyle=clinical?'#365154':metal?'#665b3d':'#584336';ctx.fill();if(leaf&&cell)leafPatch(leaf,cell,part,ps,metal,clinical);}}
@@ -103,7 +111,7 @@
   }finally{ctx.restore();}
  }
  const command=window.StoryPhase1?.CommandScene?.prototype,materialBase=command?.material;
- if(materialBase)command.material=function(c){const m=materialBase.call(this,c);if(c.owner?.r83WardDoor&&Number.isInteger(c.owner.r83WallTint))m.color?.setHex?.(c.owner.r83WallTint);if(c.owner?.r83WardDoor&&c.kind==='image'){m.polygonOffset=true;m.polygonOffsetFactor=-1;m.polygonOffsetUnits=-1;m.userData.doorSurfaceR86=true;}return m;};
+ if(materialBase)command.material=function(c){const m=materialBase.call(this,c);if(c.owner?.r83WardDoor&&c.kind==='image'/* R1557: 민무늬 대체 칠에까지 벽 색을 덮어 어두운 대체색이 밝은 회색으로 바뀌던 것 */&&Number.isInteger(c.owner.r83WallTint))m.color?.setHex?.(c.owner.r83WallTint);if(c.owner?.r83WardDoor&&c.kind==='image'){m.polygonOffset=true;m.polygonOffsetFactor=-1;m.polygonOffsetUnits=-1;m.userData.doorSurfaceR86=true;}return m;};
  // Load the already packaged clinical door with native hospital preloads.
  const registerHospitalLeaf=()=>{const r=regionById?.ep1a08;if(r&&!r.paths.includes(hospitalLeafPath))r.paths.push(hospitalLeafPath);};
  const compileBase=compileWorld;compileWorld=function(...args){const result=compileBase.apply(this,args);registerHospitalLeaf();return result;};
@@ -113,5 +121,5 @@
  registerHospitalLeaf();
  const spatialBase=command?.applySpatialPolicy;if(spatialBase)command.applySpatialPolicy=function(row,c,...args){const result=spatialBase.call(this,row,c,...args);if(c.owner?.r83WardDoor)row.mesh.renderOrder=c.kind==='image'?2:1;return result;};
  const base=drawProp;drawProp=function(p,...args){if(enabled(room,p))return draw(p);return base.apply(this,[p,...args]);};
- window.__STORYWORLD_WORLD_DOORS_R83__=Object.freeze({curtainFor,CURTAIN_DOORS,enabled,geometry,point,draw,hospital,bays,naturalBay,cropRect,doorFitR347:()=>fitOn,doorHeight:()=>DH(),inspect:()=>({revision:'R83',refinement:'R86',doorFit:fitOn?'R347':'off',stats:{...stats},wallHeight:DH(),jamb:JAMB,physicalAperture:true,canvasImpactTranslation:false,collisionChanged:false,sourceBitmapsChanged:false,clinicalDoorPath:hospitalLeafPath,frontSurfaceRegistered:true,clinicalDoorsRegistered:true,browserVerified:false,GPUVerified:false})});
+ window.__STORYWORLD_WORLD_DOORS_R83__=Object.freeze({curtainFor,CURTAIN_DOORS,enabled,geometry,point,draw,hospital,jambReach,trimJambs,bays,naturalBay,cropRect,doorFitR347:()=>fitOn,doorHeight:()=>DH(),inspect:()=>({revision:'R83',refinement:'R86',doorFit:fitOn?'R347':'off',stats:{...stats},wallHeight:DH(),jamb:JAMB,physicalAperture:true,canvasImpactTranslation:false,collisionChanged:false,sourceBitmapsChanged:false,clinicalDoorPath:hospitalLeafPath,frontSurfaceRegistered:true,clinicalDoorsRegistered:true,browserVerified:false,GPUVerified:false})});
 })();

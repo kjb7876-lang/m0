@@ -99,14 +99,16 @@ if(typeof drawEnemy==='function'){const base=drawEnemy;drawEnemy=function(e,...a
  // R248 은 일반 몹 그림 높이를 상한(키×1.3)으로 자르므로 상한도 같이 1.15배(capScaleR373) — 안 그러면 분대원과 같은 크기(Codex P2).
  try{out=base.apply(this,arguments);}finally{e.name=name;if(Number.isFinite(ds))e.defScale=ds;delete e.capScaleR373;}
  try{plate(e);}catch(err){fail(err);}return out;};}
+const PLATES=new Map();/* R1556: 이 장면에 그린 금빛 이름표 자리(id→가운데 x·글줄 y·폭·게임 시각). 고른 적의 흰 이름(R90)이 이걸 보고 비켜 쓴다 */
 function plate(e){if(e.hp<=0||e.deadRecorded||e.visible===false||e.disabled===true||typeof project!=='function'||typeof ctx!=='object'||!ctx||['hidden','inactive','disabled','despawned'].includes(e.spawnState))return;
  // 손전등 시야(R24) 밖이거나 벽 뒤면 그림처럼 이름표도 숨긴다(Codex P2).
  try{if(window.__STORYWORLD_SIGHT24__?.visibleEnemy?.(e)===false)return;if(typeof renderable3==='function'&&!renderable3(e))return;}catch(_){return;}
  const q=project(e.x,e.y),z=typeof zoom==='number'?zoom:1,body=(typeof actorHeight==='function'?actorHeight():66)*(Number(e.combatProfile?.spriteRect?.height)||1)*(Number(e.defScale)||1)*SIZE;
  if(typeof W==='number'&&typeof H==='number'&&(q.x<-80||q.x>W+80||q.y<-40||q.y-body>H+40))return;
  const y=q.y-body-(Number(e.visualLiftPx)||0)-Math.max(10,14*z);
- ctx.save();ctx.font='600 '+Math.round(Math.max(10,Math.min(14,11*z)))+'px "Malgun Gothic",sans-serif';ctx.textAlign='center';ctx.shadowColor='#000';ctx.shadowBlur=4;ctx.fillStyle='#e9c46a';ctx.fillText(e.name,q.x,y);ctx.restore();}
+ ctx.save();ctx.font='600 '+Math.round(Math.max(10,Math.min(14,11*z)))+'px "Malgun Gothic",sans-serif';ctx.textAlign='center';ctx.shadowColor='#000';ctx.shadowBlur=4;ctx.fillStyle='#e9c46a';ctx.fillText(e.name,q.x,y);const w=Number(ctx.measureText?.(e.name)?.width)||e.name.length*11;ctx.restore();if(PLATES.size>60)PLATES.clear();PLATES.set(e.id,{x:q.x,y,w,t:time});}
 window.__STORYWORLD_MOB_SQUADS_R373__=Object.freeze({revision:REV,KEY,SQUAD,MIN,MUL,SIZE,SUFFIX,species,organize,
+ plates:()=>[...PLATES].filter(([,q])=>Math.abs(time-q.t)<.02).map(([id,q])=>({id,...q})),
  set(p){prefs={...prefs,...p};try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return{...prefs};},
  inspect:()=>{let rows=[];try{rows=(typeof room!=='undefined'&&room?.enemies||[]).filter(e=>e.squadR373).map(e=>({id:e.id,squad:e.squadR373,leader:!!e.squadLeaderR373,name:e.name,x:Math.round(e.x*10)/10,y:Math.round(e.y*10)/10,hp:Math.round(e.hp),maxHp:Math.round(e.maxHp),damage:Math.round((e.damage||0)*100)/100}));}catch(_){}
   return{revision:REV,prefs:{...prefs},stats:{...stats},lastError,room:rows};}});
