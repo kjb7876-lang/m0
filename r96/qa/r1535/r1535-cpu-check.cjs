@@ -1,5 +1,6 @@
 'use strict';
-// R1535 CPU 검사: 좋은 PC 가 시작할 때 잠깐 바빠 느리게 재지면 그 값을 7일 저장하지 않고, 첫 화면에 있는 동안 다시 잰다.
+// R1535 CPU 검사: 좋은 PC 는 시작할 때 바빠서 느리게 재져도 기본 화질로 시작한다.
+//  2026-12-22 사용자 결정으로 바뀜: 전에는 일단 1단계로 낮추고 첫 화면에서 다시 쟀는데, 바로 시작하면 그 판은 낮은 화질로 남았다.
 //  판정표(classify)와 문턱은 R1434 그대로다. 실제 화면·GPU 검증 아님.
 const fs=require('fs'),path=require('path'),vm=require('vm');const R=path.join(__dirname,'..','..');
 let n=0,bad=0;const ok=(c,m,x)=>{n++;if(!c)bad++;console.log(c?'PASS':'FAIL',m,c||x===undefined?'':JSON.stringify(x).slice(0,400));};
@@ -20,15 +21,11 @@ function world({cost=()=>10,raf=16,store={},hidden=false,chosen=null,loadingUnti
  return {c,api:c.__STORYWORLD_SPEC_PROBE_R1434__,calls,p7,doc,firstBench:()=>first,now:()=>now,saved:()=>JSON.parse(S.get(KEY)||'null'),show(){doc.hidden=false;for(const f of L.visibilitychange||[])f();},
   async until(t){for(let i=0;i<20000;i++){await flush();timers.sort((a,b)=>a.at-b.at);if(!timers.length||timers[0].at>t)break;const x=timers.shift();now=Math.max(now,x.at);x.f();}await flush();now=Math.max(now,t);}};}
 (async()=>{
-// 실제 PC(RTX 4060 Ti): 바쁜 순간 65.2ms(1단계로 시작), 조금 뒤 같은 창에서 20.6ms.
-{const w=world({cost:t=>t<6000?65:20});await w.until(5000);ok(w.calls.join()==='1','바쁜 동안은 전처럼 낮춰서 시작',w.calls);ok(!(w.saved()?.at>0),'좋은 PC 의 느린 값은 7일 저장하지 않음',w.saved()?.at);
- await w.until(30000);const i=w.api.inspect();ok(w.p7.chosen===5&&i.rec===5,'첫 화면에서 다시 재어 기본 5단계로 되돌림',{chosen:w.p7.chosen,rec:i.rec});ok(w.saved().at>0,'제대로 잰 값은 저장',w.saved().at);
- const m=i.stats.measures;await w.until(120000);ok(w.api.inspect().stats.measures===m,'맞게 나온 뒤에는 더 재지 않음',w.api.inspect().stats.measures-m);}
-{const w=world({cost:()=>65});await w.until(200000);const i=w.api.inspect();ok(i.rec===1&&w.calls.join()==='1','계속 느리면 그대로 낮은 단계, 단계 바꾸기를 되풀이하지 않음',w.calls);ok(i.stats.measures>1&&i.stats.measures<=4,'다시 재는 횟수는 정해져 있음(처음 1 + 최대 3)',i.stats.measures);ok(!(w.saved().at>0),'다음에 켤 때 또 재도록 저장하지 않음');}
-{const w=world({cost:t=>t<4000?65:20});await w.until(4500);const m=w.api.inspect().stats.measures;w.c.started=true;await w.until(60000);ok(w.api.inspect().stats.measures===m&&w.calls.join()==='1','게임을 시작한 뒤에는 재지도 바꾸지도 않음',w.calls);}
-{const w=world({cost:t=>t<6000?65:20});await w.until(5000);w.p7.chosen=2;await w.until(60000);ok(w.p7.chosen===2,'그사이 사람이 고른 단계는 덮지 않음',w.p7.chosen);}
-{const w=world({cost:t=>t<6000?65:20});await w.until(4500);w.doc.hidden=true;const m=w.api.inspect().stats.measures;await w.until(60000);ok(w.api.inspect().stats.measures===m,'탭이 숨으면 다시 재지 않음',w.api.inspect().stats.measures-m);}
-{const w=world({cost:t=>t<4500?65:20});await w.until(4500);await w.api.setEnabled(false);const m=w.api.inspect().stats.measures;await w.until(60000);ok(w.api.inspect().stats.measures===m,'측정을 끄면 다시 재지 않음');}
+// 실제 PC(RTX 4060 Ti) 첫 실행 네 번: 65.2 · 20.6 · 80.3 · 66.7ms. 세 번이 1단계로 나왔다.
+for(const v of[65.2,20.6,80.3,66.7]){const w=world({cost:()=>v});await w.until(4500);const i=w.api.inspect();ok(i.rec===5&&w.calls.length===0,'실측 '+v+'ms: 처음부터 5단계',{rec:i.rec,calls:w.calls});ok(w.saved().at>0,'실측 '+v+'ms: 결과를 저장해 다음엔 재지 않음',w.saved().at);
+ w.c.started=true;await w.until(200000);ok(w.api.inspect().stats.measures===1&&w.calls.length===0,'실측 '+v+'ms: 그 뒤로 다시 재거나 바꾸지 않음',w.api.inspect().stats);}
+{const w=world({cost:()=>65,chosen:2});await w.until(60000);ok(w.p7.chosen===2&&w.calls.length===0,'사람이 고른 단계는 덮지 않음',w.p7.chosen);}
+{const old={on:true,applied:1,rec:1,sig:'12|16|2073600|1|p',signals:{cpuMs:80.3,busy:true},method:3,at:0};const w=world({cost:()=>80,chosen:1,store:{[KEY]:JSON.stringify(old)}});await w.until(6000);ok(w.p7.chosen===5,'지난 판이 넣어 둔 1단계는 또 느리게 재져도 5단계로 되돌림',{chosen:w.p7.chosen,calls:w.calls});}
 {const w=world({weak:true,cost:()=>65});await w.until(60000);ok(w.api.inspect().stats.measures===1&&w.saved().at>0&&w.calls.join()==='1','약한 PC 는 전처럼 한 번 재고 저장',w.api.inspect().stats);}
 {const w=world({cost:()=>20});await w.until(60000);ok(w.api.inspect().stats.measures===1&&w.calls.length===0&&w.saved().at>0,'처음부터 잘 나오면 한 번만',w.api.inspect().stats);}
 {const old={on:true,applied:1,rec:1,why:['계산 65.2ms'],sig:'12|16|2073600|1|p',signals:{cpuMs:65.2},method:2,at:1e12};const w=world({cost:()=>20,chosen:1,store:{[KEY]:JSON.stringify(old)}});await w.until(6000);ok(w.p7.chosen===5&&w.api.inspect().cached===false,'R1532 가 이미 저장해 둔 느린 값도 버리고 다시 잼',{chosen:w.p7.chosen,cached:w.api.inspect().cached});}
