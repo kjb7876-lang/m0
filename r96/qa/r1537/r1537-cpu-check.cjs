@@ -5,6 +5,7 @@
 //  ⑤ 맵 가장자리에 서면 앞벽을 지운 자리에 빈 공간이 드러나 영웅 둘레가 검은 원이 되던 것(R89)
 //  ⑥ 실내 외벽 바깥의 톱니 모양 검은 띠(R188 가림판이 끝에서 한 번에 끊김)
 //  ⑦ 벽 안쪽 바닥의 주인 없는 검은 얼룩(R188 가림판 잡음)
+//  ⑫ 벽 그림이 바뀐 뒤 가림 복제 재질만 옛 그림으로 남던 것(R54 occlusion54)
 //  ⑪ 사몽에서 앞 모서리 영웅은 벽에 묻히고 뒷벽은 통째로 사라지던 것(R54 벽 흐림의 깊이 판정)
 //  ⑩ 쉼터 복도에 비스듬히 선 빈 사각 문틀(R55)
 //  ⑨ 야외 둔덕 뚜껑이 맵 앞 가장자리에 선 영웅 하반신을 덮던 것(R89 투시가 R100·R1332 뚜껑에는 안 붙음)
@@ -124,5 +125,12 @@ const sandbox=()=>{class Probe{render(){this.camera.layers.set(2);this.renderer.
  const body=retro.slice(retro.indexOf(' C.render=function(frame){'),retro.indexOf(' const clearBase=C.clearScene'));
  ok('사몽에서는 색 보정 0',/r89Grade\.value=prefs\.grade&&active\(frame\)\?1:0/.test(body));ok('사몽에서는 벽 밑 띠·문틀·조명을 만들지 않는다',/if\(active\(frameRef\)\)\{[^}]*lightState[^}]*ensureSkirt[^}]*ensureDoors/.test(body));
  ok('영웅 초점 목록도 같은 판정을 쓴다',/function focusList\(r,frame\)\{const list=\[\];if\(!prefs\.dither\|\|!seesThrough\(frame\)\)/.test(retro));}
+// ---- ⑫ 벽 그림이 바뀐 뒤에도 가림 복제 재질만 옛 그림으로 남아 벽 한 장만 다른 색이던 것(사몽 S-03) ----
+{const c=vm.createContext({WeakMap,Set,Map,WeakSet}),i=retro.indexOf(' const wallMaps=');if(i>=0)vm.runInContext(retro.slice(i,retro.indexOf('\n }\n',i)+3)+'\nglobalThis.F=freshWalls;',c);ok('가림 재질을 지금 벽 그림으로 맞추는 함수',typeof c.F==='function');
+ if(c.F){const col=v=>({v,copy(o){this.v=o.v;}}),A={n:'old'},B={n:'new'},X={n:'art'},mk=(map,v,ud={})=>({map,color:col(v),userData:ud,needsUpdate:false}),W=mk(A,1),wall=mk(A,1),cap=mk(A,2,{r61WallFinish:true}),art=mk(X,3),st=m=>({mesh:{userData:{occlusion54:{materials:m}}}});
+  const r={wallMaterial:W,wallRows:new Map([[1,st([wall,wall,cap])],[2,st([art])],[3,{mesh:{userData:{}}}]])};c.F(r);ok('회귀: 바뀐 것이 없으면 손대지 않는다',wall.map===A&&wall.color.v===1);
+  W.map=B;W.color.v=9;c.F(r);ok('벽 그림이 바뀌면 복제 재질도 따라간다',wall.map===B&&wall.color.v===9);ok('회귀: 덮개·전용 그림 벽은 그대로',cap.map===A&&cap.color.v===2&&art.map===X&&art.color.v===3);
+  let e=null;try{c.F({});c.F({wallMaterial:null,wallRows:new Map()});}catch(x){e=String(x);}ok('경계: 벽이 없는 렌더러',e===null,e);}
+ ok('장면마다 부른다',/freshWalls\(this\)/.test(retro));}
 const bad=checks.filter(c=>!c.pass);for(const c of checks)console.log((c.pass?'ok   ':'FAIL ')+c.name+(c.pass||c.detail===undefined?'':' '+JSON.stringify(c.detail)));
 console.log('R1537 CPU '+(checks.length-bad.length)+'/'+checks.length);process.exitCode=bad.length?1:0;

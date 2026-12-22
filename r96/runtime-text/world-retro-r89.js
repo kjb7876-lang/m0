@@ -272,13 +272,19 @@ float r89Bayer(vec2 p){vec2 q=mod(p,4.);int i=int(q.x)+int(q.y)*4;float m[16]=fl
   };
   gl.r89Wrapped=true;
  }
+ // R1542: walls that were ever faded keep a cloned material (occlusion54). When the shared wall material later receives the zone's
+ // own picture, the clone kept the old one, so a single wall stood out in another stone. Follow it by the pictures it has held.
+ const wallMaps=new WeakMap();
+ function freshWalls(r){const W=r?.wallMaterial;if(!W?.map||!r.wallRows)return;let seen=wallMaps.get(W);if(!seen)wallMaps.set(W,seen=new WeakSet());seen.add(W.map);
+  for(const e of r.wallRows.values())for(const m of e?.mesh?.userData?.occlusion54?.materials||[])if(m.map&&m.map!==W.map&&!m.userData?.r61WallFinish&&seen.has(m.map)){m.map=W.map;m.color.copy(W.color);}
+ }
  const renderBase=C.render;
  C.render=function(frame){
   let plan=null;
   try{if(seesThrough(frame)&&this.spatialRoot&&this.renderer){wrapGL(this);const T=this.T,u=uniforms(T),fam=window.__STORYWORLD_WORLD_R98__?.grade?.(frame,FAMILY[family(frame)])||FAMILY[family(frame)];
    u.r89Grade.value=prefs.grade&&active(frame)?1:0;u.r89Sat.value=fam.sat;u.r89Gain.value=fam.gain;u.r89Tint.value.set(...fam.tint);
    plan={family:family(frame),focus:[],light:null};}}catch(error){stats.errors++;lastError=String(error);}
-  this.r89Plan=null;
+  this.r89Plan=null;try{freshWalls(this);}catch(error){stats.errors++;lastError=String(error);}
   if(plan){// projection is configured inside the base render, so the light and
    // focus positions are resolved from it lazily at the first layer-2 pass.
    const self=this,frameRef=frame;let resolved=false;
