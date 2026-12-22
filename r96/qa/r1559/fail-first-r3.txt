@@ -3,3 +3,7 @@ R1559 CPU 62/63
 FAIL hit-juice-r1560.js 원본=배포 사본=목록 
 FAIL 흰 빛 조각은 한 번에 2개까지, 몸 가운데(반 칸 폭의 3분의 2 안)에는 놓지 않는다(3차 심사) [2,0.02548398785051083]
 R1559 CPU 62/64
+FAIL 보통 몹: 맞은 몸에 엔진 밝기 1.38 을 겹치지 않고, 다른 몹과 그리기 밖은 그대로(4차 심사) [["brightness(1.3800)","brightness(1.3800)","brightness(1.3800)","brightness(1.3800)","brightness(1.3800)","brightness(1.3800)"],["bri
+FAIL 보스: 맞은 몸에 엔진 밝기 1.38 을 겹치지 않고, 다른 몹과 그리기 밖은 그대로(4차 심사) [["brightness(1.3800)","brightness(1.3800)","brightness(1.3800)","brightness(1.3800)","brightness(1.3800)","brightness(1.3800)"],["brightn
+FAIL 큰 몹·보스 번쩍임은 어두운 먹색을 들어 올리지 않는다 [0.14839999999999998,0.8304]
+R1559 CPU 65/68
