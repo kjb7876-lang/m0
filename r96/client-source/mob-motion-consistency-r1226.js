@@ -106,6 +106,12 @@ function attackPhase(e){
  if(!e||!(e.hp>0)||e.boss||e.midboss||e.persona||e.cosmic||e.trial||e.samongBoss||
     e.stationary||e.immobile||e.turret||e.rooted||e.r75Tower||e.r170Tower||e.r193Tower||e.r193Doll||e.r446Pillar||e.r251Circle||
     e.prop||e.object||e.disabled||e.visible===false||['hidden','inactive','disabled','despawned','dead','summoning'].includes(e.spawnState))return null;
+ /* R1547: R1210 원거리 공격(겨누기·쏘기)은 e.attack 을 안쪽 그리기 동안만 흉내 내서 여기(바깥)에서는 안 보인다 → 직접 읽는다 */
+ const q=e.r1210;
+ if(q&&(q.mode==='windup'||q.mode==='fire')&&!e.attack&&typeof time==='number'){
+  const p=q.mode==='windup'?Math.max(0,time-q.t0)/Math.max(.05,fin(q.windup)?q.windup:.5):1;
+  return {kind:'ranged',cell:q.mode==='fire'?2:p>=.5?1:0,angle:q.aim?.a};
+ }
  const a=e.attack;
  if(a&&!a.storyWorldPose5&&fin(a.elapsed)){
   casts.delete(e);
