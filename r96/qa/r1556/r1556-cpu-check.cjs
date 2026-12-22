@@ -8,7 +8,7 @@
 const fs=require('fs'),path=require('path'),vm=require('vm'),crypto=require('crypto');
 const R=path.join(__dirname,'..','..'),RT=path.join(R,'runtime-text'),C=f=>fs.readFileSync(path.join(R,'client-source',f),'utf8');
 const checks=[],ok=(name,pass,detail)=>checks.push({name,pass:!!pass,detail});
-const FILES=['final42-runtime-r88.js','world-doors-r83.js','world-tiles-r118.js','world-retro-r89.js','tower-full3d-r1487.js','visual-r90.js','mob-squads-r373.js','hero-fx-r102.js','fx-alpha-rules-r1369.js','fx-whiteout-r1556.js','cut-sheets-r1556.js','lauren-gravity-r561.js','awake-warm-r1246.js'];
+const FILES=['final42-runtime-r88.js','world-doors-r83.js','world-tiles-r118.js','world-retro-r89.js','tower-full3d-r1487.js','visual-r90.js','mob-squads-r373.js','hero-fx-r102.js','fx-alpha-rules-r1369.js','fx-whiteout-r1556.js','cut-sheets-r1556.js','lauren-gravity-r561.js','awake-warm-r1246.js','vfx-r98.js'];
 const man=new Map(JSON.parse(fs.readFileSync(path.join(R,'runtime-manifest.json'),'utf8')).files.map(f=>[f.path,f.sha256]));
 for(const f of FILES){const s=fs.readFileSync(path.join(RT,f));ok(f+' 배포 사본·목록 해시가 원본과 같다',s.toString('utf8')===C(f)&&man.get(f)===crypto.createHash('sha256').update(s).digest('hex'));}
 ok('pages.yml 이 이 검사를 돌린다',fs.readFileSync(path.join(R,'..','.github','workflows','pages.yml'),'utf8').includes('r96/qa/r1556/r1556-cpu-check.cjs'));
@@ -126,4 +126,33 @@ const worldToScreen=(x,y)=>{const s=seen(new V(x,0,y));return{x:s[0]*PPU,y:-s[1]
  {const n=pick(/^function bodyShift\([\s\S]*?\n\}/m);ok('영웅 몸을 골반 뼈로 제자리에 맞추는 함수(bodyShift)가 있다',!!n);if(n){const F=vm.runInNewContext('const fin=Number.isFinite;'+n+';bodyShift');const B=[{name:'Root',x:.1,z:.5},{name:'Pelvis',x:-.04,z:.41},{name:'Head',x:0,z:.6}];
    const r=F(B);ok('긴 칼 때문에 41cm 밀린 몸을 되돌린다',r&&Math.abs(r.x-.04)<1e-9&&Math.abs(r.z+.41)<1e-9,r);ok('이름이 달라도(mixamorig:Hips·hips) 찾는다',F([{name:'mixamorigHips',x:0,z:.2}])?.z===-.2&&F([{name:'mixamorig:Hips',x:0,z:.2}])?.z===-.2&&F([{name:'hips',x:0,z:.2}])?.z===-.2);ok('경계: 골반이 없으면 뿌리, 뼈가 없거나 1.2m 넘게 어긋나면 그대로',F([{name:'Root',x:0,z:.3}])?.z===-.3&&F([])===null&&F([{name:'Pelvis',x:0,z:3}])===null&&F([{name:'Pelvis',x:NaN,z:0}])===null);}ok('영웅을 세울 때 쓴다',/centreBody\(T,hero\)/.test(src));}
  ok('실제 장면에서 쓴다',/bossSoftClip\(rimShader\(/.test(src)&&/wallPitch\(\{/.test(src));}
+// ---- ⑫ (2차 심사) 십자 예고 꽃이 화면을 덮지 않는다: 다섯 자리·작게·몸 위는 옅게 ----
+{const src=C('vfx-r98.js'),pick=re=>(src.match(re)||[''])[0];const sp=pick(/^ function spots\([\s\S]*?\n(?= const lagged)/m);
+ const F=vm.runInNewContext('const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));const centre=g=>({x:g.x,y:g.y}),extent=()=>1;'+sp+';spots');
+ for(const r of [1.2,2.5,4,8]){const L=F({shape:'cross',x:5,y:7,radius:r,width:.65});ok('십자 예고는 다섯 자리(반지름 '+r+')',L.length===5,L.length);
+  ok('가운데와 네 팔에 고르게, 범위 안('+r+')',L.some(o=>o.x===5&&o.y===7)&&[[1,0],[-1,0],[0,1],[0,-1]].every(([a,b])=>L.some(o=>Math.sign(+(o.x-5).toFixed(6))===a&&Math.sign(+(o.y-7).toFixed(6))===b&&Math.hypot(o.x-5,o.y-7)<=r&&Math.hypot(o.x-5,o.y-7)>=r*.55)),L);}
+ ok('회귀: 길쭉한 범위는 3~5칸 그대로(R111)',[2,4,8].every(r=>{const n=F({shape:'line',x:0,y:0,radius:r,width:.4,angle:0}).length;return n>=3&&n<=5;}));
+ ok('회귀: 원은 한 자리·작은 십자도 한 자리',F({shape:'circle',x:0,y:0,radius:3}).length===1&&F({shape:'cross',x:0,y:0,radius:1}).length===1&&F(null).length===1);
+ const b=pick(/^ const SLIM=.*$/m)+'\n'+pick(/^ function bodyDim\([\s\S]*?\n(?= const newer)/m);ok('몸 위 옅게 하기(bodyDim)·크기(SLIM)가 있다',/SLIM=/.test(b)&&/bodyDim/.test(b));
+ if(/bodyDim/.test(b)){const mk=(P,E)=>vm.runInNewContext('const actorHeight=()=>80,P=(x,y)=>({x:x*60,y:y*60});'+b+';({SLIM,bodyDim})',{player:P,room:{enemies:E}});
+  let A=mk({x:5,y:5,hp:9},[]);ok('크기는 약 70%',A.SLIM>=.65&&A.SLIM<=.75,A.SLIM);ok('영웅 몸 위 자리는 .3 이하',A.bodyDim(5,5,100)<=.3,A.bodyDim(5,5,100));ok('떨어진 자리는 그대로',A.bodyDim(12,5,100)===1);
+  A=mk({x:50,y:50,hp:9},[{x:5,y:5,hp:3},{x:9,y:9,hp:0}]);ok('살아 있는 몹 몸 위도 .3 이하, 죽은 몹은 아님',A.bodyDim(5,5,100)<=.3&&A.bodyDim(9,9,60)===1,[A.bodyDim(5,5,100),A.bodyDim(9,9,60)]);
+  ok('경계: 영웅·방이 없거나 좌표가 깨져도 1',mk(undefined,[]).bodyDim(5,5,100)===1&&mk({x:NaN,y:0,hp:1},[]).bodyDim(5,5,100)===1);}
+ const g=pick(/^ function drawGatherAir\([\s\S]*?\n(?= function drawBurstAir)/m),u=pick(/^ function drawBurstAir\([\s\S]*?\n(?= function drawSparkAir)/m);
+ ok('예고·터짐 그림 둘 다 몸 위에서 옅게',/bodyDim\(/.test(g)&&/bodyDim\(/.test(u));
+ const run=(shape,list=[])=>{const out=[];const c={clamp:(v,a,b)=>Math.max(a,Math.min(b,v)),lagged:(k)=>k,paintFor:()=>({hit:'H',gather:'G',burst:'M'}),spots:F,extent:()=>1,actorHeight:()=>80,sigStrip:(k,e,x,y,t,size,o)=>{out.push([k,x,y,size]);return true;},paint:(id,x,y,o)=>{out.push([id,x,y,o.scale]);return true;},glow(){},contactFor:()=>null,contact(){},bodyDim:()=>1,SLIM:.7,zoom:1,list,time:10,age:()=>.2,Math};const e={major:true,g:{shape,x:0,y:0,radius:4,width:.6,angle:0},th:{},at:9.8};vm.runInNewContext(pick(/^ const newer=[\s\S]*?\n(?= )/m)+u+';drawBurstAir(e,.4)',{...c,e});return out;};
+ if(u){let L=run('cross');ok('문양(큰 갈고리)은 십자 하나에 한 번만',L.filter(q=>q[0]==='M').length===1,L);ok('터지는 꽃은 다섯',L.filter(q=>q[0]==='hit').length===5,L.length);ok('회귀: 원은 문양·꽃 하나씩 원래 크기',(()=>{const q=run('circle');return q.length===2&&q.find(v=>v[0]==='hit')[3]>=80*1.8;})());
+  L=run('cross',[{kind:'gather',g:{shape:'cross',x:9,y:9,radius:4,width:.6},at:9.82}]);ok('새 십자 예고가 뜨면 앞 십자의 터짐은 가운데만 남는다(동시에 다섯 안팎)',L.filter(q=>q[0]==='hit').length===1,L);
+  L=run('cross',[{kind:'gather',g:{shape:'cross',x:9,y:9,radius:4,width:.6},at:9.95}]);ok('경계: 막 뜬 순간에는 툭 끊기지 않고 옅어지는 중',L.filter(q=>q[0]==='hit').length===5,L.length);}}
+// ---- ⑬ (2차 심사) 완전 3D: 벽에 몰려도 카메라가 벽 너머로 물러나 영웅이 온전히 보인다 ----
+{const src=C('tower-full3d-r1487.js'),pick=re=>(src.match(re)||[''])[0];const cs=pick(/^const cutSides=.*$/m),op=pick(/^const openBoxes=.*$/m),sd=pick(/^function wallSide\([\s\S]*?\n\}/m);
+ ok('벽 걷어 내기 함수(cutSides·openBoxes·wallSide)가 있다',!!cs&&!!op&&!!sd);
+ if(cs){const F=vm.runInNewContext(cs+';cutSides');const q=p=>['N','S','E','W'].filter(k=>F(p)[k]).join('');ok('카메라가 넘은 쪽 벽만 걷는다',q({x:0,z:13})==='S'&&q({x:0,z:-13})==='N'&&q({x:13,z:0})==='E'&&q({x:-13,z:-13})==='NW'&&q({x:0,z:0})===''&&q({x:9,z:9})==='');}
+ if(sd){const F=vm.runInNewContext(sd+';wallSide');ok('벽 조각 이름 → 쪽',F('S_-10')==='S'&&F('N_fill-25')==='N'&&F('W_2')==='W'&&F('E_10')==='E'&&F('D01')==='S'&&F('D02_leaf_L')==='N'&&F('NorthLintel')==='N');ok('모서리 기둥은 두 쪽',F('corner_-1155_-1155')==='NW'&&F('corner_1155_-1155')==='NE');ok('경계: 바닥·안쪽 기둥·빈 이름은 걷지 않는다',['F03_00','F02','P01_9_8','P02','P03_W','',undefined].every(n=>F(n)===''));}
+ if(op){const F=vm.runInNewContext(op+';openBoxes');const B=[{min:[-12,11.6],max:[12,12]},{min:[-12,-12],max:[-11.6,12]},{min:[-1.3,-11.9],max:[1.3,-10.5]},{min:[8.8,8.2],max:[10.1,9.5]}];const r=F(B);ok('둘레 벽은 카메라를 막지 않고 안쪽 기둥은 막는다',r.length===1&&r[0].min[0]===8.8,r);ok('경계: 목록이 없어도',F(null).length===0);}
+ const m=/^const CAM_OUT=([\d.]+)/m.exec(src);ok('물러나는 한계는 바닥 끝이 화면 아래로 빠지는 13~15 m',m&&+m[1]>=13&&+m[1]<=15,m&&m[1]);
+ ok('카메라 자리와 조준 둘 다 쓴다',/camCollide\(tgt,want,R\.camBoxes,\{bound:/.test(src)&&(src.match(/far,aimBoxes\(\)/g)||[]).length===2);
+ const ob=pick(/^const outBound=.*$/m);ok('구석에서는 덜 물러난다(outBound)',!!ob);if(ob){const F=vm.runInNewContext('const CAM_OUT=14.2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));'+ob+';outBound');ok('벽 한쪽이면 그대로, 구석이면 13 m 안쪽, 그 사이는 끊김 없이',F({x:0,z:14.2})===14.2&&F({x:-14.2,z:14.2})<=13&&F({x:9.9,z:14})===14.2&&Array.from({length:60},(_,i)=>Math.abs(F({x:9+i*.1,z:14})-F({x:9.1+i*.1,z:14}))).every(d=>d<=.08+1e-9));}
+ ok('벽을 걷은 뒤에도 카메라 자리 함수는 하나',(src.match(/^function placeCamera/gm)||[]).length===1);
+ const F2=src.match(/m>([\d.]+)\)gl_FragColor\.rgb\*=\(([\d.]+)\+([\d.]+)\*\(1\.0-exp\(\(([\d.]+)-m\)\/([\d.]+)/);if(F2){const [,k,a,b,c,t]=F2.map(Number),f=x=>a+b*(1-Math.exp((c-x)/t));ok('밝은 보스 노출을 1차보다 10~15% 더 내렸다',f(3)<=(.4+.5*(1-Math.exp((.4-3)/1.6)))*.9&&f(3)>=(.4+.5*(1-Math.exp((.4-3)/1.6)))*.85,[f(3),.4+.5*(1-Math.exp((.4-3)/1.6))]);}}
 const bad=checks.filter(c=>!c.pass);for(const c of bad)console.log('FAIL',c.name,JSON.stringify(c.detail)??'');console.log(`R1556 CPU ${checks.length-bad.length}/${checks.length}`);process.exit(bad.length?1:0);

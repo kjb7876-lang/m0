@@ -160,7 +160,7 @@ function rimShader(frag){const inc='#include <emissivemap_fragment>';if(typeof f
  return frag.replace('void main()','uniform vec3 uR1492Rim;uniform float uR1492RimPow;\nvoid main()').replace(inc,inc+'\n{float rr=1.0-clamp(dot(normalize(normal),normalize(vViewPosition)),0.0,1.0);totalEmissiveRadiance+=uR1492Rim*pow(rr,uR1492RimPow);}');}
 // R1556: 방 한가운데 빛(pool)과 테두리광이 밝은 살결 보스(보라검천사 등)에 겹치면 1 을 넘겨 결이 다 사라진 흰 덩어리가 됐다 → 보스 재질만 밝은 쪽을 부드럽게 누른다(.45 아래는 그대로, 색조 유지)
 function bossSoftClip(frag){const at='#include <tonemapping_fragment>';if(typeof frag!=='string'||frag.indexOf(at)<0||frag.indexOf('r1556 soft')>=0)return frag;
- return frag.replace(at,'/* r1556 soft */{float m=max(gl_FragColor.r,max(gl_FragColor.g,gl_FragColor.b));if(m>0.4)gl_FragColor.rgb*=(0.4+0.5*(1.0-exp((0.4-m)/1.6)))/m;}\n'+at);
+ return frag.replace(at,'/* r1556 soft */{float m=max(gl_FragColor.r,max(gl_FragColor.g,gl_FragColor.b));if(m>0.4)gl_FragColor.rgb*=(0.4+0.37*(1.0-exp((0.4-m)/1.5)))/m;}\n'+at);
 }
 function applyRim(T,obj){let n=0;if(!T||!obj)return 0;const col=new T.Color(RIM.color).multiplyScalar(RIM.k);
  obj.traverse(o=>{if(!o.isMesh)return;for(const m of Array.isArray(o.material)?o.material:[o.material]){if(!m||m.userData.r1492Rim||!(m.isMeshStandardMaterial||m.isMeshPhongMaterial||m.isMeshLambertMaterial))continue;
@@ -192,6 +192,16 @@ function wallPitch({near,camY,chestY,heroD,topY,bossD,fov}){if(![near,camY,chest
 const camNear=lift=>.08+.42*clamp((fin(lift)?lift:0)/.4,0,1);
 // 자르기만으로는 문 아래쪽이 영웅을 계속 가린다 → 카메라가 뒷문 속·뒤에 있는 동안만 뒷문을 감춘다(시선은 방 안쪽이라 빈자리는 안 보임)
 const doorBlocks=c=>c.z>11.3&&Math.abs(c.x)<2.4;
+// R1556(2차 심사 '뒷벽에서 영웅이 화면 아래에 반쯤 잘린다'): 벽 앞에서 카메라를 당기고 위에서 내려다보는 대신, 카메라가 넘어간 쪽 벽만 걷고(무대 단면) 벽 밖으로 물러난다.
+//  한계 14.2 m = 바닥 끝(12 m)이 아직 화면 아래로 빠지는 자리. 방 안쪽 기둥은 예전처럼 카메라를 막는다. 이동 충돌은 R.boxes 그대로.
+const CAM_OUT=14.2;
+// 구석에서는 두 쪽으로 함께 물러나 바닥 모서리 밖 빈 어둠이 넓게 보였다 → 두 축이 다 바깥(10 m~12 m)일수록 한계를 12.7 m 까지 줄인다(이어지게)
+const outBound=p=>CAM_OUT-1.5*clamp((Math.min(Math.abs(p.x),Math.abs(p.z))-10)/2,0,1);
+const cutSides=c=>({N:c.z<-10.3,S:c.z>11.2,E:c.x>11.2,W:c.x<-11.2});
+const openBoxes=L=>(L||[]).filter(b=>!(b.min[1]>=11||b.max[1]<=-10.3||b.min[0]>=11||b.max[0]<=-11));
+function wallSide(name){const n=String(name||'');let m=/^([NSEW])_/.exec(n);if(m)return m[1];if(/^D01/.test(n))return 'S';if(/^(?:D02|NorthLintel)/.test(n))return 'N';
+ m=/^corner_(-?)\d+_(-?)\d+/.exec(n);return m?(m[2]?'N':'S')+(m[1]?'W':'E'):'';
+}
 // 그때 영웅 몸 알파: 1.1 m 안이면 0.2(R1369 몸 위 겹침 ≤0.3 보다 낮게)
 const heroAlpha=d=>fin(d)&&d<1.1?.2:1;
 // 방 꾸밈: 쿼터뷰 탑 꾸밈(r1431-tower-extra) 가운데 바닥 밑 층·사슬은 뺀다(1인칭 높이에선 안 보이거나 그리기 호출만 늘림)
@@ -457,7 +467,7 @@ async function ensureScene(r){const want={r,room:G(()=>room,null),hero:G(()=>her
  loadStep('방·영웅·보스 모델을 읽는 중입니다',.15);let done=0;const tick=pr=>pr.then(v=>{done++;loadStep('모델·이펙트 읽는 중 '+done+'/5',.15+done*.13);return v;});
  const [layout,roomG,heroG,bossG,texs]=await Promise.all([pLayout,pRoom,pHero,pBoss,pTex].map(tick));loadStep('방 꾸밈·충돌 맞추는 중',.8);
  if(R.scene!==scene){for(const g of [roomG,heroG,bossG])if(g)disposeTree(g.scene);for(const [,t] of texs)if(t)t.dispose();return false;}
- R.boxes=arenaBoxes(TW,layout);
+ R.boxes=arenaBoxes(TW,layout);R.camBoxes=openBoxes(R.boxes);
  if(roomG){roomG.scene.traverse(o=>{if(o.isMesh)o.userData.r1487=true;});scene.add(roomG.scene);}else tempRoom(T,scene);
  groundSetup(T,roomG?roomG.scene:null);
  try{R.dress=await dressRoom(T,scene);}catch(e){fail(e);R.dress={n:0,err:String(e&&e.message||e)};}
@@ -624,10 +634,11 @@ function setLock(v){R.lockOn=!!v;LS.set(lockKey(),R.lockOn?'on':'off');const e=q
 function camKeys(dt){const L=R.look;if(R.input.cam.size){const n=camKeyStep(L,R.input.cam,dt);L.yaw=n.yaw;L.pitch=n.pitch;L.dist=n.dist;}
  const H=R.H,B=R.B;if(lockOn()&&H&&B&&!B.dead&&!H.dead&&!R.input.cam.has('camL')&&!R.input.cam.has('camR')&&!R.input.cam.has('camU')&&!R.input.cam.has('camD')){
   const t=lockLook({hx:H.x,hz:H.z,bx:B.x,bz:B.z,eye:(H.gy||0)+2.6,bmid:(B.gy||0)+bossHeight(R.spec)*.5*(B.scale||1),dist:L.dist});const n=lockStep(L,t,dt);L.yaw=n.yaw;L.pitch=n.pitch;}}
+const aimBoxes=()=>{const c=R.cam&&cutSides(R.cam.position);return c&&(c.N||c.S||c.E||c.W)?R.camBoxes:R.boxes;};
 function placeCamera(dt){const H=R.H,L=R.look,cam=R.cam;if(!H||!cam)return;const tgt=_cam.t||(_cam.t={x:0,y:0,z:0});tgt.x=H.x;tgt.z=H.z;
  const k=1-Math.exp(-(dt>0?dt:.016)*10);let free=0;if(L.dist<CAM_RATE.dmin){tgt.y=1.62+(H.gy||0);free=camCollide(tgt,orbit(tgt,L.yaw,L.pitch,L.dist,.08),R.boxes,{}).t>.98?1:0;}R.closeFree=(R.closeFree||0)+(free-(R.closeFree||0))*k;
  const dist=closeDist(L.dist,R.closeFree),cs=closeShot(dist),sho=.55*(1-.85*cs);tgt.y=1.45+.17*cs+(H.gy||0);
- const want=orbit(tgt,L.yaw,L.pitch,dist,sho),cc=camCollide(tgt,want,R.boxes,{});let p=cc.pos;
+ const want=orbit(tgt,L.yaw,L.pitch,dist,sho),cc=camCollide(tgt,want,R.camBoxes,{bound:outBound(camCollide(tgt,want,R.camBoxes,{bound:CAM_OUT}).pos)});let p=cc.pos;
  // 벽에 몰려 가까워지면 위로 올리고 시야를 넓힘(부드럽게)
  const hd=Math.hypot(p.x-H.x,p.z-H.z),lf=closeLift(cs>0?2.2-Math.max(0,Math.hypot(want.x-H.x,want.z-H.z)-hd):hd)/* 스스로 당긴 만큼은 벽에 몰린 것으로 치지 않음 */;R.lift=(R.lift||0)+(lf.up-(R.lift||0))*k;R.fovAdd=(R.fovAdd||0)+(lf.fov-(R.fovAdd||0))*k;
  if(R.lift>.01)p={x:p.x,y:Math.min(p.y+R.lift,ROOM.ceil-.15),z:p.z};const fov=70+R.fovAdd-30*cs,near=camNear(R.lift);if(Math.abs(cam.fov-fov)>.05||Math.abs(cam.near-near)>.005){cam.fov=fov;cam.near=near;cam.updateProjectionMatrix();}
@@ -640,8 +651,8 @@ function placeCamera(dt){const H=R.H,L=R.look,cam=R.cam;if(!H||!cam)return;const
  if(nk>0&&Bo&&!Bo.dead&&lockOn()){const cp=cam.position,near=Math.atan2(ly-cp.y,Math.hypot(lx-cp.x,lz-cp.z)),want2=wallPitch({near,camY:cp.y,chestY:(H.gy||0)+1.15,heroD:Math.hypot(H.x-cp.x,H.z-cp.z),topY:(Bo.gy||0)+bossHeight(R.spec)*(Bo.scale||1),bossD:Math.hypot(Bo.x-cp.x,Bo.z-cp.z),fov:cam.fov*Math.PI/180}),pt=near+(want2-near)*Math.min(1,nk*3);
   ly=cp.y+Math.tan(pt)*Math.hypot(lx-cp.x,lz-cp.z);}
  cam.lookAt(lx,ly,lz);cam.updateMatrixWorld();
- if(R.doorOf!==R.scene){R.doorOf=R.scene;R.doorS=[];if(R.scene)R.scene.traverse(o=>{if(o.isMesh&&/^D01/.test(o.name||(o.parent&&o.parent.name)||''))R.doorS.push(o);});}
- {const hide=doorBlocks(cam.position);for(const o of R.doorS)o.visible=!hide;}
+ if(R.doorOf!==R.scene){R.doorOf=R.scene;R.doorS=[];R.wallS=[];if(R.scene)R.scene.traverse(o=>{if(!o.isMesh||!o.userData.r1487)return;const nm=wallSide(o.name)?o.name:o.parent&&o.parent.name||'',side=wallSide(nm);if(/^D01/.test(nm))R.doorS.push(o);else if(side)R.wallS.push([o,side]);});}
+ {const cut=cutSides(cam.position),hide=cut.S||doorBlocks(cam.position);for(const o of R.doorS)o.visible=!hide;for(const [o,side] of R.wallS)o.visible=!(cut[side[0]]||side[1]&&cut[side[1]]);}
  // 카메라가 영웅에 너무 붙으면 몸을 반투명(벽에 몰린 때)
  const d=Math.hypot(cam.position.x-H.x,cam.position.y-1,cam.position.z-H.z),ha=heroAlpha(d),fade=ha<1;if(fade!==R.heroFaded){R.heroFaded=fade;R.hero3d.inner.traverse(o=>{if(o.isMesh){for(const m of Array.isArray(o.material)?o.material:[o.material]){m.transparent=fade;m.opacity=ha;m.depthWrite=!fade;m.needsUpdate=true;}}});}
  R.heroA=ha;
@@ -682,7 +693,7 @@ function heroStrike(){const H=R.H,B=R.B,fx=Math.sin(H.yaw),fz2=Math.cos(H.yaw);
  else{shoot(HERO_DMG.shot,0);hfx('a',{mirror:H.combo===2});}}
 function shoot(dmg,spread,o){o=o||{};const H=R.H,cam=R.cam,f=aimDir();const ox=H.x+Math.cos(H.yaw)*.25-Math.sin(H.yaw)*.4,oz=H.z-Math.sin(H.yaw)*.25-Math.cos(H.yaw)*.4,oy=1.3;
  // 조준점: 카메라 앞 방향으로 30 m(벽·보스에서 멈춤) → 영웅 손에서 그 점으로
- const cp=cam.position,far={x:cp.x+f.x*30,y:cp.y+f.y*30,z:cp.z+f.z*30},hit=camCollide({x:cp.x,y:cp.y,z:cp.z},far,R.boxes,{margin:0,min:0,ceil:9});const tp=hit.pos;
+ const cp=cam.position,far={x:cp.x+f.x*30,y:cp.y+f.y*30,z:cp.z+f.z*30},hit=camCollide({x:cp.x,y:cp.y,z:cp.z},far,aimBoxes(),{margin:0,min:0,ceil:9});const tp=hit.pos;
  let dx=tp.x-ox,dy=tp.y-oy,dz=tp.z-oz;const yaw0=Math.atan2(dx,dz)+(spread||0)*D2R;const hl=Math.hypot(dx,dz);dx=Math.sin(yaw0)*hl;dz=Math.cos(yaw0)*hl;const L=Math.hypot(dx,dy,dz)||1,sp=o.speed||24;
  const s={hero:true,x:ox,y:oy,z:oz,vx:dx/L*sp,vy:dy/L*sp,vz:dz/L*sp,life:1.4,dmg,r:.25};const sp0=G(()=>hfPlanNow().shot[0],null),sk=sp0&&R.tex.get('x:'+sp0.sheet)?'x:'+sp0.sheet:null;/* R1511: 탄 = 영웅 궤적 시트 반복(진행 방향 판) */
  s.fx=sk?spawnFx(sk,{use:'shot',role:'air',x:ox,y:oy,z:oz,size:sp0.size*(o.size?o.size/.9:1),ax:R.tex.get(sk).def.ax||1,until:Infinity,base:sp0.base,loop:true,color:sp0.color,vx:s.vx,vy:s.vy,vz:s.vz}):spawnFx(o.key||'hs',{use:'shot',role:'air',x:ox,y:oy,z:oz,size:o.size||.9,ax:1.6,until:Infinity,base:.95,vx:s.vx,vy:s.vy,vz:s.vz});R.shots.push(s);}
@@ -728,7 +739,7 @@ function ngRestore(o){for(const m of o.mats||[])if(m.__r96raw!=null)ngOp(m,m.__r
 function ngScale(o){const k=ngCap(o.fx.time||0);for(const m of o.mats||(o.mats=ngMats(o.fx.root))){const raw=ngOp(m);if(typeof raw!=='number')continue;m.__r96raw=raw;ngOp(m,raw*k);if(!m.transparent&&m.uniforms===undefined)m.transparent=true;}stats.ngCapMax=Math.max(stats.ngCapMax||0,k);}
 function ngUpdate(dt){const L=R.ng;if(!L||!L.length)return;for(let i=L.length-1;i>=0;i--){const o=L[i];try{ngRestore(o);o.fx.update(dt*o.rate);ngScale(o);if(o.fx.time>=o.end-1e-3){o.fx.dispose();L.splice(i,1);}}catch(e){fail(e);L.splice(i,1);}}}
 function ngDispose(){for(const o of R.ng||[])try{o.fx.dispose();}catch(_){}R.ng=[];}
-function aimPoint(){const cam=R.cam,f=aimDir(),cp=cam.position,far={x:cp.x+f.x*30,y:cp.y+f.y*30,z:cp.z+f.z*30},hit=camCollide({x:cp.x,y:cp.y,z:cp.z},far,R.boxes,{margin:0,min:0,ceil:9});const B=R.B;
+function aimPoint(){const cam=R.cam,f=aimDir(),cp=cam.position,far={x:cp.x+f.x*30,y:cp.y+f.y*30,z:cp.z+f.z*30},hit=camCollide({x:cp.x,y:cp.y,z:cp.z},far,aimBoxes(),{margin:0,min:0,ceil:9});const B=R.B;
  if(B&&!B.dead){const d=Math.hypot(B.x-R.H.x,B.z-R.H.z);if(d<SKILLS.ranged.r.range)return {x:B.x,z:B.z};}return {x:clamp(hit.pos.x,-10,10),z:clamp(hit.pos.z,-10,10)};}
 function hurtBoss(frac,stop){const B=R.B;if(B.dead)return;frac=bossTake(frac,diffNow());frac=dpsTake(R.dps||(R.dps=[]),R.t,frac);if(!(frac>0))return;B.hp=Math.max(0,B.hp-frac);stats.heroHits++;R.hitstop=Math.max(R.hitstop,stop||.04);
  {const dx=R.H.x-B.x,dz=R.H.z-B.z,dl=Math.hypot(dx,dz)||1,o=SIZE.bossR*B.scale*.8,hx=B.x+dx/dl*o,hz=B.z+dz/dl*o,big=frac>=HERO_DMG.skill*.8;
