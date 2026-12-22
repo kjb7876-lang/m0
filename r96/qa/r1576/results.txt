@@ -1,0 +1,6 @@
+R1576 되풀이 시험(compact-96, 헤드리스, 클라우드, main 416d2c14 빌드)
+상황 | 고치기 전 | 고친 뒤
+drift 적이 0.12칸 밀림 | 실패: warp 45초 초과(CI 51153231415 와 같은 자리) | 통과
+squad 헌터 무리 패시브 | 실패: 무리가 도는 중에 공격 키를 누름 {"squads":1} | 통과 {"squads":0,"shots":0}
+dance 군무 진행 중 | 실패: 군무 중에 공격 키를 누름 {"dance":true} | 통과 {"dance":false}
+전체 browser.mjs(두 화면 크기) 2회: exit 0, exit 0
