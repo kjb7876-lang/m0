@@ -29,3 +29,7 @@ R1559 CPU 78/81
 FAIL 맞는 동안에도 몸은 새 그림이고 가장자리 빛도 같은 새 그림·같은 자리에서 나온다 [{"rim":[null,"new"],"off":6.365532185135799,"behind":true},{"rim":[null,"new"],"off":6.365532185135799,"behind":true},{"rim":[null,"new"],"off":6.365532185135799,"behind":true}]
 FAIL 경계: 감싸기 차례가 반대여도, 새 그림이 없는 몹도 빛이 한 벌만 나온다 [{"rim":[null,"new"],"off":6.365532185135799,"behind":true},{"rim":[null,null],"off":2.5999999999999788,"behind":true}]
 R1559 CPU 81/83
+--- 8차 앞(영웅별 조각)
+FAIL 영웅 아홉 명은 색만이 아니라 저마다 다른 조각 줄을 쓴다(7차 심사), EGO 는 환도와 같은 줄 {"hwando":1,"ego":1,"slayer":2,"michaela":2,"neon":3,"seoha":4,"lauren":5,"hunter":6,"persona":6,"gunner":7}
+FAIL 줄끼리 조각 모양이 실제로 다르다(겹치는 넓이가 3분의 2 이하)이고 빈 줄이 없다 [0,970]
+R1559 CPU 83/85

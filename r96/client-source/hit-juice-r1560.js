@@ -5,7 +5,7 @@
 //   ③ 보스 광역기·영웅이 맞음: 6Hz 안팎의 묵직한 저주파. 영웅이 맞을 때는 잃은 체력만큼 세진다.
 //   R1553 의 센 타격 흔들림(camAt)을 대신한다(이 파일이 없으면 R1553 것이 그대로 돈다). 흔드는 동안 화면을 그만큼만 키워 가장자리 빈틈을 막는다.
 //   설정 '화면 반동 세기'(R1421)·동작 줄이기를 따르고, 협동·창이 열린 동안은 쉰다.
-//  R1561 — 맞은 자리(R259 실제 몸 가운데와 영웅 사이)에서 때린 방향으로 조각이 튄다. 그림은 이미 게임에 있는 Dots 시트(r1152)에서 떼어 낸 조각(scripts/r1561-impact-shards.py).
+//  R1561 — 맞은 자리(R259 실제 몸 가운데와 영웅 사이)에서 때린 방향으로 조각이 튄다. 그림은 이미 게임에 있는 Dots 시트에서 떼어 낸 조각(영웅마다 다른 시트)(scripts/r1561-impact-shards.py).
 //   한 조각은 5칸 그림이다: 떨어짐 → 날림 → 가늘어짐 → 부서짐 → 티끌. 돌면서 1 → .4배로 작아지고 셋 중 하나는 무겁게 떨어진다.
 //   칸 사이 변화도 Dots 가 칸마다 그린 흩어짐을 조각별로 따라가 자른 것이다(스크립트는 자르기·눕히기·색 옮기기만). 타격 전용으로 새로 그린 시트(SW-2D-R1561)가 오면 같은 자리(SHEET)에서 바꾼다.
 //   조각 64개를 처음에 만들어 두고 돌려 쓴다(전투 중 새로 만들지 않음). 먹 조각은 보통 겹침, 영웅 고유색 빛 조각은 가산 혼합. 투명도는 R1369 적중 규칙(.6 → .25)을 따른다.
@@ -42,8 +42,8 @@ function apply(){const o=offset();if(!o&&!mine.size)return;
   if(!o){el.style.translate=base;el.style.scale='';mine.delete(id);continue;}
   const q=base.split(/\s+/).map(parseFloat);el.style.translate=((q[0]||0)+o[0]).toFixed(2)+'px '+((q[1]||0)+o[1]).toFixed(2)+'px';el.style.scale=(1+2*o[2]/Math.max(320,G(()=>H,540))).toFixed(4);mine.set(id,{set:el.style.translate,base});}}
 // ── 파편 ──
-const SHARP=[2,3,4];// 붉은 심지가 있고 다섯 칸이 고르게 줄어드는 조각만 빛으로 쓴다(6·7 은 커서 꽃잎처럼 보였다)
-const ROW={hwando:1,ego:1,slayer:2,michaela:2,neon:3,seoha:4,lauren:5,hunter:6,persona:6,gunner:7};
+const SHARP=[0,1,2];// 영웅 줄은 앞 세 칸이 조각이다. 줄마다 그 영웅의 Dots 시트에서 자른 다른 모양·원래 색(scripts/r1561-impact-shards.py LIGHT)
+const ROW={hwando:1,ego:1,slayer:2,michaela:3,neon:4,seoha:5,lauren:6,hunter:7,persona:8,gunner:9},SOLID=new Set([2,8]);// 검붉은 조각(슬레이어·페르소나)은 가산으로 섞으면 사라져 보통 겹침
 const pool=Array.from({length:POOL},()=>({on:false,x:0,y:0,ox:0,oy:0,vx:0,vy:0,age:0,life:0,size:0,cell:0,row:0,spin:0,fall:0}));
 const fx={type:'r1561Shards',x:0,y:0,age:0,life:1,alpha:1},OWNER=Object.freeze({id:'r1561:impact-shards',kind:'effect',sourcePath:SHEET,groundAligned:false});
 let sheetFor=null,next=0,live=0,seed=1,home=null,asked=false;const lastBurst=new WeakMap();
@@ -63,7 +63,7 @@ function step(dt){if(sheetFor!==room){sheetFor=room;if(typeof addImage==='functi
  fx.age=live?0:9;if(live&&!effects.includes(fx))effects.push(fx);}
 function paint(){const im=readyImage(SHEET)?.image,g=ctx;if(!im||!g)return;const unit=TILE*zoom;
  for(const p of pool){if(!p.on)continue;const a=alphaAt(p.age,p.life);if(!(a>.01))continue;const q=project(p.x,p.y),u=p.age/p.life,f=Math.min(STEPS-1,Math.floor(u*STEPS)),s=p.size*unit*(1-.6*u);
-  g.save();g.globalCompositeOperation=p.row&&f<3?'lighter':'source-over';g.globalAlpha=a;g.translate(q.x+p.ox*unit,q.y+p.oy*unit);const k=Math.min(1,Math.hypot(p.vx,p.vy)/9)*(1-u);g.rotate(Math.atan2(p.vy,p.vx)+p.spin*p.age);g.drawImage(im,p.cell*CELL,(p.row*STEPS+f)*CELL,CELL,CELL,-s*(.5+.3*k),-s*(.5-.15*k),s*(1+.6*k),s*(1-.3*k));/* 빠를수록 길고 얇게 */g.restore();stats.drawn++;}}
+  g.save();g.globalCompositeOperation=p.row&&!SOLID.has(p.row)&&f<3?'lighter':'source-over';g.globalAlpha=a;g.translate(q.x+p.ox*unit,q.y+p.oy*unit);const k=Math.min(1,Math.hypot(p.vx,p.vy)/9)*(1-u);g.rotate(Math.atan2(p.vy,p.vx)+p.spin*p.age);g.drawImage(im,p.cell*CELL,(p.row*STEPS+f)*CELL,CELL,CELL,-s*(.5+.3*k),-s*(.5-.15*k),s*(1+.6*k),s*(1-.3*k));/* 빠를수록 길고 얇게 */g.restore();stats.drawn++;}}
 // R1553 이 실제 피해가 들어간 적마다 부른다. h={heavy,killed,own,dx,dy}
 function onHit(e,h){try{if(!prefs.on||!e||!h||!fin(h.dx+h.dy))return;stats.hits++;const x=h.dx-h.dy,y=(h.dx+h.dy)*.5,n=Math.hypot(x,y)||1,v=[x/n,y/n];if(h.own){camera(h,v);window.__STORYWORLD_HIT_SPLASH_R1561B__?.hit(e,h);}burst(e,h,v);}catch(err){fail(err);}}
 function install(){if(installed||typeof tick!=='function'||typeof draw!=='function'||typeof drawEffect!=='function')return installed;installed=true;

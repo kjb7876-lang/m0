@@ -1,11 +1,11 @@
 // R1562 열린 문 윗대·문기둥 비침 (사용자 2026-12-22 14:26Z 앞뒤 겹침 요청, 녹화 영상 1:20~1:30 불면귀 방)
 //  앞뒤 순서는 맞다(문이 몸보다 앞). 그런데 열린 문의 윗대가 뒤에서 싸우는 몸을 굵은 막대로 가로질러 몸과 이펙트가 잘려 보였다
-//  → 영웅·보스·지금 겨눈 적이 문 뒤에서 윗대나 문기둥에 걸리는 동안만 그 문을 .28 로 비치게 한다. 닫힌 문은 문짝까지 몸을 가리므로 몸 앞 조각만 .25 로 비치고, 나머지 조각은 .7 로 남겨 닫힌 문으로 읽히게 둔다. 보스·적만 뒤에 있으면 .45 까지만(6차 심사: .45 전체 비침은 뒤에 선 영웅이 잘 안 읽힘). 충돌·열림·순서는 그대로.
+//  → 영웅·보스·지금 겨눈 적이 문 뒤에서 윗대나 문기둥에 걸리는 동안만 그 문을 .28 로 비치게 한다. 닫힌 문은 문짝까지 몸을 가리므로 몸 앞 조각만 .15 로 비치고, 나머지 조각은 .7 로 남겨 닫힌 문으로 읽히게 둔다. 보스·적만 뒤에 있으면 .45 까지만(6차 심사: .45 전체 비침은 뒤에 선 영웅이 잘 안 읽힘). 충돌·열림·순서는 그대로.
 //  문 위 3D 상인방(R452)은 재질을 옆 벽과 함께 쓰므로 비치는 동안 층(layers)만 비운다.
 //  끄기: localStorage['storyworld.r1562.door']='{"on":false}'. 점검: window.__STORYWORLD_DOOR_SEE_R1562__.inspect()
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_DOOR_SEE_R1562__)return;
-const REV='R1562-door-see-1',KEY='storyworld.r1562.door',SEE=.28,SHUT=.25,SHUTFAR=.45,REST=.7,JAMB=.24,LINTEL=.6;
+const REV='R1562-door-see-1',KEY='storyworld.r1562.door',SEE=.28,SHUT=.15,SHUTFAR=.45,REST=.7,JAMB=.24,LINTEL=.6;
 let on=true;try{if(JSON.parse(localStorage.getItem(KEY)||'null')?.on===false)on=false;}catch(_){}
 const stats={faded:0,errors:0};let lastError=null,installed=false;const fail=e=>{stats.errors++;lastError=String(e?.stack||e).slice(0,240);};
 const fin=v=>typeof v==='number'&&Number.isFinite(v),G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}};
