@@ -5,6 +5,7 @@
 //  ⑤ 맵 가장자리에 서면 앞벽을 지운 자리에 빈 공간이 드러나 영웅 둘레가 검은 원이 되던 것(R89)
 //  ⑥ 실내 외벽 바깥의 톱니 모양 검은 띠(R188 가림판이 끝에서 한 번에 끊김)
 //  ⑦ 벽 안쪽 바닥의 주인 없는 검은 얼룩(R188 가림판 잡음)
+//  ⑩ 쉼터 복도에 비스듬히 선 빈 사각 문틀(R55)
 //  ⑨ 야외 둔덕 뚜껑이 맵 앞 가장자리에 선 영웅 하반신을 덮던 것(R89 투시가 R100·R1332 뚜껑에는 안 붙음)
 //  ⑧ 초침의 숲 모래길이 맨바닥 위에 자로 자른 보라 띠로 끊기던 것(R204)
 //  ④ 보스방 가운데 외딴 1칸 바위 조각(dist03·dist05·ep1b01·ep1b08 의 (10,9))
@@ -108,5 +109,10 @@ const sandbox=()=>{class Probe{render(){this.camera.layers.set(2);this.renderer.
  const w=frag('masonry-wall'),rf=frag('hospital-r2-solid-roof-caps'),fl=frag('annex-ground:a'),cap=frag('r100-hedge-top');
  ok('회귀: 벽·지붕은 투시와 색 보정 둘 다, 바닥은 색 보정만',[w,rf].every(a=>/discard/.test(a.f)&&/,c,r89Grade/.test(a.f))&&!/discard/.test(fl.f)&&/,c,r89Grade/.test(fl.f));
  ok('뚜껑 셰이더는 벽·지붕과 따로 저장된다',!!cap&&new Set([w.key,rf.key,fl.key,cap.key]).size===4);ok('경계: 길잡이·표시 그림에는 붙지 않는다',[ 'r89-cap','guidance-cap','r1510-hero','capsule'].every(n=>c.N(n)===null));}
+// ---- ⑩ 쉼터 복도에 비스듬히 서서 톱니 벽을 뚫는 빈 사각 문틀(R55 arch) ----
+{const w={},c=vm.createContext({window:w,localStorage:{getItem:()=>null,setItem(){}},performance:{now:()=>0},setInterval(){},console});vm.runInContext(C('edges-r188.js'),c);const f=w.__STORYWORLD_EDGES_R188__.tidyArches;ok('비스듬한 문틀 정리 함수',typeof f==='function');
+ if(typeof f==='function'){const row=a=>({arch:{angle:a},mesh:{visible:true,layers:{mask:4}}}),bad=[-Math.PI/4,Math.PI/4,.11065722117389565,2.0344439357957027].map(row),good=[0,Math.PI/2,Math.PI,-Math.PI/2,.01].map(row),r={regionalDetails55:[...bad,...good]};f(r);
+  ok('벽과 어긋난 각도(실제 restLast3 네 개)는 안 그린다',bad.every(x=>x.mesh.layers.mask===0));ok('회귀: 벽과 나란한 문틀(보스 문)은 그대로',good.every(x=>x.mesh.layers.mask===4));
+  bad[0].mesh.visible=true;f(r);ok('엔진이 다시 켜도 숨은 채',bad[0].mesh.layers.mask===0);let e=null;try{f({});f(null);f({regionalDetails55:[{arch:{angle:NaN},mesh:null},{}]});}catch(x){e=String(x);}ok('경계: 빈 목록·깨진 각도에도 안 터진다',e===null,e);}}
 const bad=checks.filter(c=>!c.pass);for(const c of checks)console.log((c.pass?'ok   ':'FAIL ')+c.name+(c.pass||c.detail===undefined?'':' '+JSON.stringify(c.detail)));
 console.log('R1537 CPU '+(checks.length-bad.length)+'/'+checks.length);process.exitCode=bad.length?1:0;

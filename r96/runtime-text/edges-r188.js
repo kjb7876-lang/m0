@@ -55,9 +55,12 @@ function maskFor(L){const k=sigOf(L);if(maskCache.has(k)){const m=maskCache.get(
  const m=settle(buildMask(L)),px=m?.canvas?m.canvas.width*m.canvas.height:0;maskCache.set(k,m);cachedPx+=px;
  for(const [k0,m0] of maskCache){if(maskCache.size<=6&&cachedPx<=6e6)break;if(k0===k)continue;maskCache.delete(k0);cachedPx-=m0?.canvas?m0.canvas.width*m0.canvas.height:0;}
  stats.cached=maskCache.size;stats.cachedPx=cachedPx;return m;}
+// R1540: R55 free-standing arches follow the corridor heading. Where that heading is oblique the posts miss the axis-aligned
+// walls and the beam reads as a stray rectangle, so only arches square to the walls are drawn (the engine re-enables visible).
+function tidyArches(r){for(const row of r?.regionalDetails55||[]){const q=Math.abs(Math.sin(2*Number(row?.arch?.angle)));if(q>.05&&row.mesh?.layers)row.mesh.layers.mask=0;}}
 function install(){const A=window.StoryPhase1,C=A?.ThreeRenderer?.prototype;if(!C||typeof C.render!=='function')return false;
  function drop(r){if(r.r188Edge){try{r.spatialRoot?.remove(r.r188Edge);r.r188Edge.geometry?.dispose();r.r188Edge.material?.alphaMap?.dispose();r.r188Edge.material?.dispose();}catch(e){fail(e);}}r.r188Edge=null;r.r188EdgeKey=null;}
- function sync(r,frame){const T=r.T,L=frame?.exploration;if(!prefs.on||!solo()||!T||!r.spatialRoot||!L?.bounds){if(r.r188Edge)r.r188Edge.visible=false;return;}
+ function sync(r,frame){const T=r.T,L=frame?.exploration;tidyArches(r);if(!prefs.on||!solo()||!T||!r.spatialRoot||!L?.bounds){if(r.r188Edge)r.r188Edge.visible=false;return;}
   const sam=isSamong(L)&&window.__STORYWORLD_SAMONG_VOID_R186__?.inspect?.().prefs?.on!==false,key=String(L.id||'')+':'+(L.bounds||[]).join(',')+':'+(sam?'s':'d');
   if(r.r188EdgeKey!==key){drop(r);r.r188EdgeKey=key;const m=maskFor(L);if(!m)return;
    const am=new T.CanvasTexture(m.canvas);am.colorSpace=T.NoColorSpace;am.flipY=true;am.needsUpdate=true;
@@ -76,5 +79,5 @@ function install(){const A=window.StoryPhase1,C=A?.ThreeRenderer?.prototype;if(!
 let ok=false;try{ok=install();}catch(e){fail(e);}
 try{if(typeof showSettings==='function'){const base=showSettings;showSettings=function(...a){const r=base.apply(this,a);try{const grid=document.querySelector('#panel .settings')||document.querySelector('.settings');if(grid&&!document.getElementById('r188Edges')){const l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.id='r188Edges';c.checked=prefs.on!==false;c.onchange=()=>set({on:c.checked});l.appendChild(c);l.appendChild(document.createTextNode(' 바닥 가장자리 곡선'));grid.appendChild(l);}}catch(e){fail(e);}return r;};}}catch(e){fail(e);}
 function set(p){prefs={...prefs,...p};try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}}
-window.__STORYWORLD_EDGES_R188__=Object.freeze({revision:REV,set,buildMask,outerFade,settlePixels,inspect:()=>({revision:REV,installed:ok,prefs:{...prefs},stats:{...stats},lastError})});
+window.__STORYWORLD_EDGES_R188__=Object.freeze({revision:REV,set,buildMask,outerFade,settlePixels,tidyArches,inspect:()=>({revision:REV,installed:ok,prefs:{...prefs},stats:{...stats},lastError})});
 })();
