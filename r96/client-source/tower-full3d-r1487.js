@@ -145,6 +145,13 @@ function bossStart(h,b){const dx=b.x-h.x,dz=b.z-h.z,l=Math.hypot(dx,dz),lim=ROOM
  for(const sg of [-1,1]){const f=forward(base+sg*th,0),c={x:cl(h.x+f.x*l),z:cl(h.z+f.z*l)};const side=Math.abs((c.x-h.x)*dz-(c.z-h.z)*dx)/l,fit=Math.hypot(c.x-(h.x+f.x*l),c.z-(h.z+f.z*l));
   if(!best||fit<best.fit-.05||(Math.abs(fit-best.fit)<=.05&&side>best.side+.3))best={...c,fit,side};}
  return {x:best.x,z:best.z};}
+// R1543 보스 GLB 의 빛 메시(fx-*: 빛 후광·찌르기 궤적)는 몸이 아니라 빛이다. 쿼터뷰(R1410 FX_ALPHA)와 같은 옅은 더하기 빛으로 그리고 테두리광·그림자에서 뺀다
+//  (그대로 두면 가슴 앞의 새하얀 공·보라 쐐기 같은 불투명 도형이 된다).
+const BOSS_FX=fz({test:/^fx-/i,alpha:.3});
+function applyBossFx(T,obj){let n=0;if(!T||!obj)return 0;
+ obj.traverse(o=>{if(!o.isMesh)return;for(const m of Array.isArray(o.material)?o.material:[o.material]){if(!m||!BOSS_FX.test.test(m.name||''))continue;
+  m.transparent=true;m.opacity=BOSS_FX.alpha;m.blending=T.AdditiveBlending;m.depthWrite=false;m.alphaTest=0;m.userData.r1492Rim=true;m.needsUpdate=true;o.castShadow=o.receiveShadow=false;n++;}});return n;
+}
 // 보스 전용 테두리광: 방 조명은 그대로, 보스 재질에만 시선 가장자리 차가운 빛(어두운 보스가 어두운 방에 묻히지 않게).
 const RIM=fz({color:0xb8c4ff,k:.62,pow:2.4});
 function rimShader(frag){const inc='#include <emissivemap_fragment>';if(typeof frag!=='string'||frag.indexOf(inc)<0||/uR1492Rim/.test(frag))return frag;
@@ -437,7 +444,7 @@ async function ensureScene(r){const want={r,room:G(()=>room,null),hero:G(()=>her
  if(R.scene!==scene)return false;
  if(!heroG)throw Error('영웅 모델을 읽지 못함');
  const hid=R.heroFallback===id?'hwando':id,hm=HM(),an=hm?hm.pure.ATTACK[hid]:null;if(hm)hm.dress(T,heroG.scene,hid);const hero=actor(T,heroG,SIZE.hero,{idle:/^idle$/i,walk:/^walk/i,attack:an&&(heroG.animations||[]).some(c=>c.name===an)?an:/^attack/i});hero.T=T;scene.add(hero.obj);if(hm)hm.arm(T,heroG.scene,hid);
- const boss=actor(T,bossG,bossHeight(R.spec),clipMap((bossG.animations||[]).map(c=>c.name)));boss.T=T;boss.rim=applyRim(T,boss.obj);scene.add(boss.obj);
+ const boss=actor(T,bossG,bossHeight(R.spec),clipMap((bossG.animations||[]).map(c=>c.name)));boss.T=T;boss.fx=applyBossFx(T,boss.obj);boss.rim=applyRim(T,boss.obj);scene.add(boss.obj);
  try{MO().prep(T,hero,'hero',{h:SIZE.hero});MO().prep(T,boss,'boss',{h:bossHeight(R.spec)});}catch(e){fail(e);}
  // 보스 그림자 대신 발밑 어둠(코드 원판 — 접촉 그림자 대용, 바닥 위 아주 옅게)
  for(const [k,t] of texs){if(!t)continue;const def=/^x:/.test(k)&&R.hfPure?Object.assign({r1511:true,role:'air',base:.95,size:2,add:true},R.hfPure.SHEETS[k.slice(2)]):TW.SFX_DEF[k]||null;R.tex.set(k,{tex:t,def});}

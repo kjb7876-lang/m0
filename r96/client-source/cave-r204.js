@@ -228,6 +228,11 @@ function field(ex,cfg,protect){
  let rounded=0;if(prefs.round!==false){const RO=cfg.roundR??.6,dC=new Float32Array(N).fill(INF);for(let k=0;k<N;k++)if(f[k]<=-RO)dC[k]=0;pass(dC);
   for(let k=0;k<N;k++){const v=f[k];if(v>=0||v<-.6||!dC[k])continue;const d=dC[k]/R;if(d<=RO+.03||d>1.35)continue;const want=Math.min(.08,d-RO,raw[k]);if(want>v+.005){f[k]=want;rounded++;}}}
  stats.tipsRounded=(stats.tipsRounded||0)+rounded;
+ // R1537 부스러기: 길을 도로 파낸 뒤(R208) 불룩한 바위 끝이 본바위에서 떨어져 통로에 막대처럼 섰다(하늘에 서려는 자 문 옆 .35칸×높이 1.7) → 실제 바위 칸(raw<=0)과 이어지지 않은 덩어리는 둘레 두 점까지 바닥으로.
+ let crumbs=0;{const seen=new Uint8Array(N),q=new Int32Array(N);for(let k0=0;k0<N;k0++){if(f[k0]>=0||seen[k0])continue;let h=0,t=0,real=false;seen[k0]=1;q[t++]=k0;
+   while(h<t){const k=q[h++],i=k%GW;if(raw[k]<=0)real=true;for(const kk of [i>0?k-1:-1,i<GW-1?k+1:-1,k-GW,k+GW])if(kk>=0&&kk<N&&!seen[kk]&&f[kk]<0){seen[kk]=1;q[t++]=kk;}}
+   if(real)continue;crumbs++;for(let n=0;n<t;n++){const i=q[n]%GW,j=(q[n]-i)/GW;for(let dj=-2;dj<=2;dj++)for(let di=-2;di<=2;di++){const ii=i+di,jj=j+dj;if(ii<0||jj<0||ii>=GW||jj>=GH)continue;const kk=jj*GW+ii,want=Math.min(raw[kk],.7);if(raw[kk]>0&&f[kk]<want&&(f[kk]>=0||kk===q[n]))f[kk]=want;}}}}
+ stats.crumbs=(stats.crumbs||0)+crumbs;
  let mod=0;for(let k=0;k<N;k++)if(raw[k]>0&&raw[k]-f[k]>.3)mod++;
  return {W,H,GW,GH,f,raw,inside,walk,CW,G:blur(blur(blur(blur(f)))),bulgedCells:Math.round(mod/(R*R)),protect:prot.length};
 }
@@ -237,7 +242,7 @@ const at=(F,a,x,y)=>{const gx=(x+M)*R-.5,gy=(y+M)*R-.5,i=Math.max(0,Math.min(F.G
 //  키 큰 장식(마른 나무·세운 돌 경계·종유석·바위 무더기)을 두지 않는다 — 문 앞 7칸 나무가 문을 덮어 가리던 것. 끄기 {round:false} 와 같이 묶음.
 function nearDoorR443(F,x,y,tall=false){if(prefs.round===false)return false;for(const d of F.doors||[]){const dx=x-d[0],dy=y-d[1];if(Math.hypot(dx,dy)<4.5)return true;
   if(tall){const fwd=dx+dy,side=Math.abs(dx-dy);if(fwd>0&&fwd<13&&side<(d[2]||3.5)+2)return true;}}return false;}
-function topHeight(F,cfg,x,y){const g=at(F,F.G,x,y),gx=at(F,F.G,x+.5,y)-at(F,F.G,x-.5,y),gy=at(F,F.G,x,y+.5)-at(F,F.G,x,y-.5),L=Math.hypot(gx,gy)||1;
+function rawTop(F,cfg,x,y){const g=at(F,F.G,x,y),gx=at(F,F.G,x+.5,y)-at(F,F.G,x-.5,y),gy=at(F,F.G,x,y+.5)-at(F,F.G,x,y-.5),L=Math.hypot(gx,gy)||1;
  // 기울기는 보행 쪽을 가리킨다. 보행 쪽이 (-x,-y)(카메라에서 먼 쪽)이면 이 대지는 카메라와 통로 사이 → 낮게.
  const front=Math.max(0,(-gx-gy)/(L*Math.SQRT2)),deep=Math.min(1,Math.max(0,(-g-2.5)/2.5));
  const s=Math.max(1-Math.min(1,Math.max(0,(front-.15)/.55)),deep);
@@ -246,6 +251,15 @@ function topHeight(F,cfg,x,y){const g=at(F,F.G,x,y),gx=at(F,F.G,x+.5,y)-at(F,F.G
  // 문 둘레: 문틀(약 2.6) 높이까지 절벽을 올려 문이 바위 사이에 박혀 보이게(1.6칸 안은 문틀 높이, 3.6칸까지 서서히)
  for(const d of F.doors||[]){const dd=Math.hypot(d[0]-x,d[1]-y);if(dd<3.6){const w=dd<1.6?1:1-(dd-1.6)/2;hh=Math.max(hh,hh+(2.55-hh)*w*w);}}
  return hh*(1+.22*fbm(x*1.7,y*1.7,cfg.seed+71,2))+.06*fbm(x*4.1,y*4.1,cfg.seed+5,1);}
+// R1537: 카메라는 +x+y 쪽 30° 위에서 내려다본다. 윗면이 뒤(-x-y)로 30° 보다 가파르게 꺼지면 뒷면이라 안 그려져, 앞면만 떨어진 판처럼 서 보였다(하늘에 서려는 자 문 옆 2×2 바위).
+//  → 앞쪽 바위 높이에서 BACK_SLOPE(약 24°)로 내려오는 선 아래로는 꺼지지 않게 받친다. 30° 보다 완만해 앞 윗선보다 거의 더 가리지 않는다. 바위 밖(거리장 0 이상)에서 멈춘다.
+// 절벽 앞면 윗선: 윗면 판(1칸 격자 삼각형)이 실제로 그리는 높이. 앞면만 정확한 곡선 높이를 쓰면 잔물결이 격자 사이에서 어긋나 문 옆 바위에 검은 틈이 보였다(어느 약초꾼의 죽음).
+function rimTop(F,cfg,x,y){const i=Math.floor(x),j=Math.floor(y),u=x-i,v=y-j,b=topHeight(F,cfg,i+1,j),c=topHeight(F,cfg,i,j+1);
+ if(u+v<=1){const a=topHeight(F,cfg,i,j);return a+(b-a)*u+(c-a)*v;}const d=topHeight(F,cfg,i+1,j+1);return d+(c-d)*(1-u)+(b-d)*(1-v);}
+const BACK_SLOPE=.45;
+function topHeight(F,cfg,x,y){let h=rawTop(F,cfg,x,y);const most=Math.max(cfg.hiTop,F.doors?.length?2.55:0)*1.2+.06;
+ for(let i=1;i<=12;i++){const drop=BACK_SLOPE*i*.5*Math.SQRT2;if(most-drop<=h)break;const u=x+i*.5,v=y+i*.5;if(at(F,F.f,u,v)>=0)break;const q=rawTop(F,cfg,u,v)-drop;if(q>h)h=q;}
+ return h;}
 
 // ---- 통로 넓히기(사용자 "모든 맵 통로 지금보다 2~3배 넓게" — 이 시범 지역부터) -----------------------------------
 // 엔진 충돌은 floorCells(바닥 칸)와 얇은 벽 AABB(walls)뿐이다. 좁은 통로 칸 옆에 바닥 칸을 더하고, 양쪽이 다 바닥이 된 벽판을 빼서
@@ -321,13 +335,18 @@ function dePillar(ex,src){if(prefs.round===false||!ex?.floorCells)return null;co
   if(x0===x1&&Math.abs(y1-y0)===1)return [['v',x0,Math.min(y0,y1)]];if(y0===y1&&Math.abs(x1-x0)===1)return [['h',Math.min(x0,x1),y0]];return null;};
  const edges=new Map();ex.walls.forEach((w,i)=>{const c=cellOf(w);if(c)edges.set(c[0].join(':'),i);});
  const drop=new Set(),addCells=[];
- for(const k of edges.keys()){const [t,x,y]=k.split(':');if(t!=='h')continue;const cx=+x,cy=+y;// 위 가장자리 h:x:y 로 상자 (cx,cy) 후보
-  const box=['h:'+cx+':'+cy,'h:'+cx+':'+(cy+1),'v:'+cx+':'+cy,'v:'+(cx+1)+':'+cy];if(!box.every(b=>edges.has(b)))continue;
+ // R1537: 보스방 가운데(dist03·dist05·ep1b01·ep1b08 의 (10,9))에 벽판이 두 장만 남은 외딴 1칸이 접힌 종이 같은 바위 조각으로 서 있었다.
+ //  문까지 6.5칸이고 넓히기가 벽판 둘을 이미 빼서 앞 조건(문 5칸 안·벽판 4장)에 걸리지 않던 것 → 사방 8칸이 바닥인 막힌 칸이면 문 거리·남은 벽판 수와 무관하게 뺀다.
+ //  1칸보다 긴 벽이 가장자리에 닿으면(칸막이의 일부) 그대로 둔다.
+ const longOn=(cx,cy)=>ex.walls.some(w=>{const e=w.endpoints;if(!e||e.length!==2||cellOf(w))return false;const x0=Math.min(e[0][0],e[1][0]),x1=Math.max(e[0][0],e[1][0]),y0=Math.min(e[0][1],e[1][1]),y1=Math.max(e[0][1],e[1][1]);return x1>=cx&&x0<=cx+1&&y1>=cy&&y0<=cy+1;});
+ const cand=new Set();for(const k of S){const [x,y]=k.split(',').map(Number);if(!S.has(key(x+1,y)))cand.add(key(x+1,y));}for(const k of edges.keys()){const [t,x,y]=k.split(':');if(t==='h')cand.add(key(+x,+y));}
+ for(const k of cand){const [cx,cy]=k.split(',').map(Number),open=S.has(k);
+  const box=['h:'+cx+':'+cy,'h:'+cx+':'+(cy+1),'v:'+cx+':'+cy,'v:'+(cx+1)+':'+cy].filter(b=>edges.has(b));if(open&&box.length<4)continue;
   let ring=true;for(let dy=-1;dy<=1&&ring;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;if(!S.has(key(cx+dx,cy+dy))){ring=false;break;}}if(!ring)continue;
-  if(!doors.some(d=>Math.hypot(d[0]-cx-.5,d[1]-cy-.5)<5))continue;
+  if(open?!doors.some(d=>Math.hypot(d[0]-cx-.5,d[1]-cy-.5)<5):longOn(cx,cy))continue;
   for(const b of box)drop.add(edges.get(b));if(!S.has(key(cx,cy)))addCells.push([cx,cy]);}
- if(!drop.size)return null;stats.pillarsRemoved=(stats.pillarsRemoved||0)+drop.size/4;
- const out={...ex,floorCells:[...ex.floorCells,...addCells],walls:ex.walls.filter((w,i)=>!drop.has(i)),r204Widened:{...(ex.r204Widened||{added:0,dropped:0,wallsRemoved:0,before:S.size,after:S.size}),pillarsRemoved:drop.size/4}};
+ if(!drop.size&&!addCells.length)return null;const gone=Math.max(addCells.length,Math.ceil(drop.size/4));stats.pillarsRemoved=(stats.pillarsRemoved||0)+gone;
+ const out={...ex,floorCells:[...ex.floorCells,...addCells],walls:ex.walls.filter((w,i)=>!drop.has(i)),r204Widened:{...(ex.r204Widened||{added:0,dropped:0,wallsRemoved:0,before:S.size,after:S.size}),pillarsRemoved:gone}};
  if(!ex.r204Source)Object.defineProperty(out,'r204Source',{value:ex});else Object.defineProperty(out,'r204Source',{value:ex.r204Source});return out;}
 // R219 실내 넓히기(사용자 2026-11-02 "이동가능한공간이 적고 벽지붕 같은 공간 너무 이질감이 있고 너무 많아서 … 맵 외곽쪽을 벽으로 채워서 여기가 진짜 내부라는 점이 들도록 모든실내맵"):
 //  디테일 전용(실내) 지역은 R171 병동 틀(68×70)에서 바닥이 42%뿐이고 나머지가 지붕 덮개였다. 바닥을 둘레로 최대 depth 칸(기본 3) 넓히되
@@ -445,7 +464,7 @@ function loadImg(p){
  imgs.set(p,pending);return pending;
 }
 function tileTex(T,r,im,half,size=512){const c=document.createElement('canvas');c.width=c.height=size;const g=c.getContext('2d');g.imageSmoothingQuality='high';
- const w=im.naturalWidth,h=im.naturalHeight,sx=half===1?w/2:0,sw=half>=0&&w>h?w/2:w;g.drawImage(im,sx,0,sw,h,0,0,size,size);
+ const w=im.naturalWidth,h=im.naturalHeight,sx=half===1&&w>h?w/2:0,sw=half>=0&&w>h?w/2:w;/* R1537: 정사각 그림에는 '오른쪽 절반'이 없다 — 그림 밖을 읽어 절벽 절반이 새까맣게 나왔다(추락 dist06) */g.drawImage(im,sx,0,sw,h,0,0,size,size);
  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.anisotropy=Math.min(4,r.renderer?.capabilities?.getMaxAnisotropy?.()||1);r.spatialResources.add(t);return t;}
 function fieldTex(T,r,F){const w=F.GW,h=F.GH,data=new Uint8Array(w*h*4),s=ZONES_SEED(F);
  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const k=j*w+i,x=(i+.5)/R-M,y=(j+.5)/R-M;data[k*4]=Math.max(0,Math.min(255,Math.round((.5+F.f[k]/6)*255)));
@@ -475,10 +494,12 @@ function decalAtlas(T,r,ims,cfg){const c=document.createElement('canvas');c.widt
  if(ims.chain)put(ims.chain,8);
  if(ims.ripple){const c3=document.createElement('canvas');c3.width=ims.ripple.naturalWidth;c3.height=ims.ripple.naturalHeight;const g3=c3.getContext('2d',{willReadFrequently:true});g3.drawImage(ims.ripple,0,0);const id=g3.getImageData(0,0,c3.width,c3.height),d=id.data;
   for(let i=0;i<d.length;i+=4){d[i]=Math.min(255,d[i]*.55+20);d[i+1]=Math.min(255,d[i+1]*.62+24);d[i+2]=Math.min(255,d[i+2]*.6+22);d[i+3]=d[i+3]*.55;}g3.putImageData(id,0,0);put({naturalWidth:c3.width,naturalHeight:c3.height,__c:c3},9);}
- {const ox=2*256,oy=2*256;for(let i=0;i<5;i++){const x=ox+128+(rnd()-.5)*70,y=oy+128+(rnd()-.5)*40,rx=40+rnd()*50,ry=rx*(.45+rnd()*.2);
+ // R1537: 실내·현대(decorOnly) 바닥에서는 늪 웅덩이가 새까만 타원 구멍처럼 보였다(옥상의 순환·새빛호텔·고서진 등) → 따로 칠해 한 번에 옅게 얹는 물 자국으로. 늪·동굴은 그대로.
+ {const ox=2*256,oy=2*256,atlas=g;let c4=null;if(cfg.decorOnly){c4=document.createElement('canvas');c4.width=c4.height=256;}{const g=c4?c4.getContext('2d'):atlas;if(c4)g.translate(-ox,-oy);for(let i=0;i<5;i++){const x=ox+128+(rnd()-.5)*70,y=oy+128+(rnd()-.5)*40,rx=40+rnd()*50,ry=rx*(.45+rnd()*.2);
    const gr=g.createRadialGradient(x,y,rx*.1,x,y,rx);gr.addColorStop(0,'rgba(44,58,54,.9)');gr.addColorStop(.55,'rgba(30,40,34,.86)');gr.addColorStop(.86,'rgba(50,54,36,.55)');/* 탁한 늪물(검은 구멍처럼 보이지 않게) */gr.addColorStop(1,'rgba(40,36,24,0)');
    g.fillStyle=gr;g.beginPath();g.ellipse(x,y,rx,ry,(rnd()-.5)*.6,0,Math.PI*2);g.fill();}
   for(const [a,w,al] of [[.0,3,.32],[.5,1.6,.22]]){g.strokeStyle='rgba(176,196,190,'+al+')';g.lineWidth=w;g.beginPath();g.ellipse(ox+116+a*20,oy+118+a*8,50-a*14,17-a*5,-.2,Math.PI*1.08,Math.PI*1.8);g.stroke();}/* 물 같은 반사 띠 */}
+  if(c4){atlas.save();atlas.globalAlpha=.4;atlas.drawImage(c4,ox,oy);atlas.restore();}}
  {const ox=3*256,oy=2*256;for(let i=0;i<60;i++){const a=rnd()*Math.PI*2,d=Math.sqrt(rnd())*96,x=ox+128+Math.cos(a)*d,y=oy+128+Math.sin(a)*d*.75,s=6+rnd()*16;
    const gr=g.createRadialGradient(x,y,1,x,y,s);gr.addColorStop(0,'rgba(78,96,46,.7)');gr.addColorStop(1,'rgba(40,52,24,0)');g.fillStyle=gr;g.beginPath();g.arc(x,y,s,0,Math.PI*2);g.fill();}}
  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;r.spatialResources.add(t);return t;}
@@ -489,9 +510,9 @@ float r204h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 vec4 r204tex(sampler2D t,vec2 w,float sc,float rot,vec2 off){float c=cos(rot),s=sin(rot);vec2 q=mat2(c,-s,s,c)*w*sc+off;return texture2D(t,q);}
 `;
 function cutaway(shader,uniforms){// 영웅 앞의 조각만 성글게 지운다(화면 거리 + 카메라 쪽 깊이)
- shader.uniforms.r204Hero=uniforms.r204Hero;shader.uniforms.r204Aspect=uniforms.r204Aspect;
- shader.vertexShader='varying vec4 r204Clip;\n'+shader.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nr204Clip=gl_Position;');
- shader.fragmentShader='varying vec4 r204Clip;\nuniform vec4 r204Hero;\nuniform float r204Aspect;\n'+shader.fragmentShader.replace('void main() {','void main() {\n{vec2 nd=r204Clip.xy/r204Clip.w-r204Hero.xy;nd.x*=r204Aspect;float dz=r204Clip.z/r204Clip.w;float dd=length(nd);\n if(r204Hero.w>0.5&&dz<r204Hero.z-0.002&&dd<0.2){float keep=smoothstep(0.13,0.2,dd);if(fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(0.06711056,0.00583715))))>=keep)discard;}}');}
+ shader.uniforms.r204Hero=uniforms.r204Hero;shader.uniforms.r204Aspect=uniforms.r204Aspect;shader.uniforms.r204Back=uniforms.r204Back;// R1537: 영웅 뒤쪽(-x·-y) 바위 경계 — 그 너머 조각은 영웅을 가리지 않으므로 지우지 않는다
+ shader.vertexShader='varying vec4 r204Clip;varying vec3 r204CutP;\n'+shader.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nr204Clip=gl_Position;r204CutP=(modelMatrix*vec4(transformed,1.0)).xyz;');
+ shader.fragmentShader='varying vec4 r204Clip;varying vec3 r204CutP;\nuniform vec2 r204Back;uniform vec4 r204Hero;\nuniform float r204Aspect;\n'+shader.fragmentShader.replace('void main() {','void main() {\n{vec2 nd=r204Clip.xy/r204Clip.w-r204Hero.xy;nd.x*=r204Aspect;float dz=r204Clip.z/r204Clip.w;float dd=length(nd);\n if(r204Hero.w>0.5&&dz<r204Hero.z-0.002&&dd<0.2&&r204CutP.x>r204Back.x&&r204CutP.z>r204Back.y){float keep=smoothstep(0.13,0.2,dd);if(fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(0.06711056,0.00583715))))>=keep)discard;}}');}
 
 // R443 영웅 아래(카메라 쪽) 언덕 높낮이 — 사용자 2026-11-09 "언덕이 영웅 위에 있으면 높낮이 구분되는데 언덕이 영웅 아래에 있으면 구분이 안됨".
 //  카메라는 남동(+x+y)에서 내려다본다. 뒤쪽 대지는 절벽면이 카메라를 보지만, 카메라 쪽 대지는 절벽면이 대지 뒤로 숨어 윗면만 보이고 윗면 밝기가 바닥과 비슷했다.
@@ -588,7 +609,7 @@ function faceMesh(T,F,cfg,roof){// 마칭 스퀘어: 노드 값 f, 0 등고선 �
    // 보행 쪽을 향하는 법선: 조각 가운데에서 f 의 기울기
    const mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2;if(keepVoid(roof,mx,my))continue;const gx=at(F,f,mx+.1,my)-at(F,f,mx-.1,my),gy=at(F,f,mx,my+.1)-at(F,f,mx,my-.1);
    let nx=-(q[1]-p[1]),ny=q[0]-p[0];if(nx*gx+ny*gy<0){nx=-nx;ny=-ny;}const nl=Math.hypot(nx,ny)||1;nx/=nl;ny/=nl;
-   const h0=topHeight(F,cfg,p[0],p[1]),h1=topHeight(F,cfg,q[0],q[1]);
+   const h0=rimTop(F,cfg,p[0],p[1]),h1=rimTop(F,cfg,q[0],q[1]);
    const sh=.5+.5*Math.max(0,nx*L[0]+ny*L[2])+.12;const cA=Math.min(1.15,sh);
    pos.push(p[0],-.03,p[1], q[0],-.03,q[1], p[0],h0,p[1], q[0],h1,q[1]);for(let k=0;k<4;k++)col.push(cA,cA,cA);tops.push(h0,h1,h0,h1);
    // 앞면(반시계, 바깥=보행 쪽)이 되도록 감는 방향을 법선으로 고른다
@@ -879,8 +900,10 @@ function timeSandCells(ex){
  }
  return [...selected.values()].map(({x,y,distance})=>({
   x,y,corners:[[0,0],[1,0],[1,1],[0,1]].map(([dx,dy])=>{
-   const neighbors=[[-1,-1],[-1,0],[0,-1],[0,0]].map(([u,v])=>selected.get(key(x+dx+u,y+dy+v))).filter(Boolean);
+   const around=[[-1,-1],[-1,0],[0,-1],[0,0]].map(([u,v])=>key(x+dx+u,y+dy+v)),neighbors=around.map(k=>selected.get(k)).filter(Boolean);
    const d=neighbors.length?neighbors.reduce((a,c)=>a+c.distance,0)/neighbors.length:distance;
+   // R1537: 옆이 모래 없는 맨바닥이면 그 모서리는 완전히 투명 — 한 칸에 걸쳐 스며들게(자로 자른 보라 띠가 되던 것). 벽 쪽은 벽까지 남긴다.
+   if(around.some(k=>floor.has(k)&&!selected.has(k)))return [d,0];
    return [d,neighbors.length>=4?.97:neighbors.length===3?.85:neighbors.length===2?.58:.09];
   })
  }));
@@ -947,7 +970,7 @@ function build(r,frame){const t0=performance.now(),T=r.T,cfg=ZONES[frame.zone],e
    mesh.name='r215-decals';mesh.layers.set(2);mesh.renderOrder=-19;mesh.userData.presentationOnly=true;mesh.userData.r204=true;r.spatialResources.add(geo);group.add(mesh);
    if(prefs.skeleton===true){const sg=skeletonMesh(T,ex,cfg);if(sg){let tex=null;r.spatialRoot.traverse(o=>{if(!tex&&/masonry-boundary-bevel-and-fascia/.test(o.name||'')&&o.material?.map)tex=o.material.map;});
      let map=null;if(tex){map=tex.clone();map.wrapS=map.wrapT=T.RepeatWrapping;map.needsUpdate=true;r.spatialResources.add(map);}
-     const U=r.__r204U||(r.__r204U={r204Hero:{value:new T.Vector4(0,0,0,0)},r204Aspect:{value:1}});
+     const U=r.__r204U||(r.__r204U={r204Hero:{value:new T.Vector4(0,0,0,0)},r204Aspect:{value:1},r204Back:{value:new T.Vector2(-1e4,-1e4)}});
      const sm=new T.MeshBasicMaterial({color:0xffffff,vertexColors:true,map,toneMapped:false});sm.onBeforeCompile=sh=>cutaway(sh,U);sm.customProgramCacheKey=()=>'r218-skeleton'+(map?'-map':'');
      r.spatialResources.add(sm);if(r.sightState24&&A.attachSight24)A.attachSight24(sm,r.sightState24);const sk=new T.Mesh(sg,sm);sk.name='r218-skeleton';sk.layers.set(2);sk.renderOrder=-26;sk.userData.presentationOnly=true;sk.userData.r204=true;r.spatialResources.add(sg);group.add(sk);}}
    if(prefs.unify!==false&&cfg.floorLift>1){let k=0;r.spatialRoot.traverse(o=>{if(/annex-ground/.test(o.name||'')&&o.material?.color&&!o.material.userData?.r218Lift){const c=o.material.color;c.setRGB(c.r*cfg.floorLift,c.g*cfg.floorLift,c.b*cfg.floorLift);/* 1을 넘겨도 된다(MeshBasic·톤매핑 없음 → 그림 자체가 밝아짐) */o.material.userData.r218Lift=true;k++;}});stats.floorLifted=k;}
@@ -956,7 +979,7 @@ function build(r,frame){const t0=performance.now(),T=r.T,cfg=ZONES[frame.zone],e
    r.spatialRoot.add(group);
    r.__r204={gen,pending:false,zone:frame.zone,group,F,sightState:r.sightState24,decorOnly:true};stats.builds++;stats.buildMs=Math.round(performance.now()-t0);return;}
   const tx={field:fieldTex(T,r,F),floorA:tileTex(T,r,ims.floorA,0),floorB:tileTex(T,r,ims.floorB,0),rock:tileTex(T,r,ims.rock,TX.rock[1]),face:tileTex(T,r,ims.face,TX.face[1])};
-  const U=r.__r204U||(r.__r204U={r204Hero:{value:new T.Vector4(0,0,0,0)},r204Aspect:{value:1}});
+  const U=r.__r204U||(r.__r204U={r204Hero:{value:new T.Vector4(0,0,0,0)},r204Aspect:{value:1},r204Back:{value:new T.Vector2(-1e4,-1e4)}});
   const mats={ground:bakeGround(T,r,F,groundMaterial(T,r,F,tx,cfg,U,roofView),tx.floorA,cfg,roofView,tx.field),top:topMaterial(T,r,F,tx,cfg,U),face:faceMaterial(T,r,tx,cfg,true),pillar:faceMaterial(T,r,tx,cfg),
    decal:new T.MeshBasicMaterial({map:decalAtlas(T,r,ims,cfg),transparent:true,depthWrite:false,toneMapped:false,color:new T.Color(cfg.tint[0]*.82,cfg.tint[1]*.82,cfg.tint[2]*.82),polygonOffset:true,polygonOffsetFactor:-2})};
   for(const k of ['top','face','pillar']){const m=mats[k],before=m.onBeforeCompile;m.onBeforeCompile=function(sh,re){before.call(this,sh,re);cutaway(sh,U);};const key=m.customProgramCacheKey;m.customProgramCacheKey=()=>key()+'|cut';}
@@ -1026,7 +1049,9 @@ function hideNative(r){let n=0;r.spatialRoot.traverse(o=>{if(o===r.spatialRoot||
  if((seaOpening||HIDE.test(o.name||'')||prefs.edge!==false&&o.name==='r100-hedge-top')&&o.userData.r204Mask==null){o.userData.r204Mask=o.layers.mask;o.layers.mask=0;n++;}});stats.hidden+=n;r.__r204Hidden=true;}
 function restoreNative(r){r.spatialRoot.traverse(o=>{if(o.userData?.r204Mask!=null){o.layers.mask=o.userData.r204Mask;delete o.userData.r204Mask;}});r.__r204Hidden=false;}
 function heroUniform(r,frame){const U=r.__r204U;if(!U)return;const h=frame.entities?.find(e=>e.hero);if(!h){U.r204Hero.value.w=0;return;}
- const v=new r.T.Vector3(h.x,.9,h.y).project(r.camera);U.r204Hero.value.set(v.x,v.y,v.z,1);const el=r.renderer.domElement;U.r204Aspect.value=el.width/Math.max(1,el.height);}
+ const v=new r.T.Vector3(h.x,.9,h.y).project(r.camera);U.r204Hero.value.set(v.x,v.y,v.z,1);const el=r.renderer.domElement;U.r204Aspect.value=el.width/Math.max(1,el.height);
+ // R1537: 영웅에서 -x·-y 로 바위 가장자리까지(6칸 안) 재고, 굽은 가장자리를 감안해 .6칸 앞까지를 뒤쪽 바위로 본다(영웅 자리는 넘지 않게).
+ const F=r.__r204?.F,back=(dx,dy)=>{if(!F)return -1e4;for(let s=.2;s<=6;s+=.2)if(at(F,F.f,h.x+dx*s,h.y+dy*s)<0)return (dx?h.x:h.y)-Math.max(.1,s-.6);return -1e4;};U.r204Back.value.set(back(-1,0),back(0,-1));}
 // R213(Codex #134): 풀 덤불·나무는 SpriteMaterial 이라 R24 시야 마스크(attachSight24 은 메시 재질만)를 받지 않아 시야 밖에서도 보였다.
 //  → 시야가 켜져 있으면 12장면마다 각 그림의 바닥 점이 보이는지(SIGHT24.pointVisible) 물어 안 보이면 레이어를 끈다(엔진이 visible 을 되살리므로 layers.mask 로).
 let sightTick=0;function spriteSight(st){try{const S=window.__STORYWORLD_SIGHT24__,on=!!S?.enabled;if(!st?.group)return;if(on&&(++sightTick%12))return;
@@ -1088,6 +1113,6 @@ const wrappedRenderers=new WeakSet();
 function wrapInst(){try{const r=window.__STORYWORLD_PHASE1__?.controller?.state?.three;if(r&&Object.prototype.hasOwnProperty.call(r,'render')&&!wrappedRenderers.has(r)){wrappedRenderers.add(r);r.render=wrapFn(r.render);}}catch(e){fail(e);}}
 setInterval(wrapInst,500);wrapInst();
 function set(p){if(typeof p?.on==='boolean')prefs.on=p.on;if(typeof p?.widen==='boolean')prefs.widen=p.widen;if(typeof p?.skeleton==='boolean')prefs.skeleton=p.skeleton;if(typeof p?.inflate==='boolean')prefs.inflate=p.inflate;if(typeof p?.unify==='boolean')prefs.unify=p.unify;if(typeof p?.rooms==='boolean')prefs.rooms=p.rooms;if(typeof p?.borderRuns==='boolean')prefs.borderRuns=p.borderRuns;if(typeof p?.edge==='boolean')prefs.edge=p.edge;if(typeof p?.round==='boolean')prefs.round=p.round;try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return{...prefs};}
-window.__STORYWORLD_CAVE_R204__=Object.freeze({revision:REV,set,roofVoidAt:keepVoid,decalKinds:id=>{const m=ZONES[id]?.decalMix;return m?[...new Set([...m.near,...m.open].map(q=>q[0]))].sort((a,b)=>a-b):null;}/* R810 검사용: 지역 데칼 칸 목록 */,skeletonPoints,inflate,interiorProps,furnish,themeProps,themeDeny:()=>Object.fromEntries(Object.entries(THEME_DENY).map(([k,v])=>[k,v.source])),zoneKind:id=>ZONES[id]?.decorOnly?ZONES[id].kind:null/* R1062 검사용 */,zones:Object.keys(ZONES),field,topHeight:(F,z,x,y)=>topHeight(F,ZONES[z],x,y),at,
+window.__STORYWORLD_CAVE_R204__=Object.freeze({revision:REV,set,roofVoidAt:keepVoid,decalKinds:id=>{const m=ZONES[id]?.decalMix;return m?[...new Set([...m.near,...m.open].map(q=>q[0]))].sort((a,b)=>a-b):null;}/* R810 검사용: 지역 데칼 칸 목록 */,skeletonPoints,inflate,interiorProps,furnish,themeProps,themeDeny:()=>Object.fromEntries(Object.entries(THEME_DENY).map(([k,v])=>[k,v.source])),zoneKind:id=>ZONES[id]?.decorOnly?ZONES[id].kind:null/* R1062 검사용 */,zones:Object.keys(ZONES),field,topHeight:(F,z,x,y)=>topHeight(F,ZONES[z],x,y),rimTop:(F,z,x,y)=>rimTop(F,ZONES[z],x,y),at,
  inspect:()=>{const r=window.__STORYWORLD_PHASE1__?.controller?.state?.three,st=r?.__r204,F=st?.F;return{revision:REV,prefs:{...prefs},active:!!st?.group?.visible,zone:st?.zone||null,field:F?{ms:F.ms,bulgedCells:F.bulgedCells,protect:F.protect,size:[F.W,F.H]}:null,stats:{...stats},lastError};}});
 })();

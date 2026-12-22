@@ -247,6 +247,9 @@ function eligible(o,rowMeshes){if(o?.isSprite){const m=o.material,name=String(o.
  if(ok.length&&BOARD_NAME.test(name))ok.board=true;
  else if(ok.length&&(GROVE_NAME.test(name)||o.userData?.r481===true))ok.grove=true;
  return ok.length?ok:null;}
+// R1537: 수묵(R1055)의 화면 계산 한 줄(그 파일의 CALL 과 같은 글). 두 오버레이는 0.5초 타이머로 따로 붙어 차례가 불러올 때마다 달랐고, 수묵이 먼저면 색보정·등불보다 앞에서 계산돼
+//  같은 방의 벽·바닥이 어둡고 갈색에 검은 테두리로 굳었다 → 이미 들어와 있으면 빼서 등불 뒤로 옮긴다(수묵이 나중일 때와 같은 셰이더).
+const INK='\n#define r1055Ink(c) r1055Wash(c)\ngl_FragColor.rgb=r1055Ink(gl_FragColor.rgb);\n';
 function patch(m,T,board,grove){if(patched.has(m))return;const u=uniforms(T),before=m.onBeforeCompile,key=m.customProgramCacheKey;
  if(m.isSpriteMaterial){// 판 그림: 판 중심(발) 위치의 빛을 받는다. 세운 판이라 벽 옆면처럼(앞 바닥 빛) — 법선은 카메라 쪽 수평.
   const sw=function(shader,...args){if(typeof before==='function')before.call(this,shader,...args);Object.assign(shader.uniforms,u);
@@ -259,7 +262,8 @@ function patch(m,T,board,grove){if(patched.has(m))return;const u=uniforms(T),bef
   if(!shader.vertexShader.includes('varying vec3 r451P;'))shader.vertexShader='varying vec3 r451P;varying vec3 r451N;\n'+shader.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n'+(board?
    '{vec4 r451W=modelMatrix*vec4(transformed,1.);r451P=r451W.xyz;vec3 r451V=-(transpose(mat3(viewMatrix))*vec3(0.,0.,-1.));r451V.y=0.;r451N=dot(r451V,r451V)>1e-6?normalize(r451V):vec3(0.,0.,1.);}':
    '{vec4 r451W=vec4(transformed,1.);vec3 r451Nn=normal;\n#ifdef USE_INSTANCING\nr451W=instanceMatrix*r451W;r451Nn=mat3(instanceMatrix)*r451Nn;\n#endif\nr451W=modelMatrix*r451W;r451P=r451W.xyz;vec3 r451M=mat3(modelMatrix)*r451Nn;r451N=dot(r451M,r451M)>1e-8?normalize(r451M):vec3(0.,1.,0.);}'));
-  if(!shader.fragmentShader.includes('uniform float r451On;')){shader.fragmentShader=(grove?'#define R451_HKT .82\n':'')+HEAD+shader.fragmentShader.replace('#include <dithering_fragment>','#include <dithering_fragment>\ngl_FragColor.rgb*=r451Light();');}};
+  if(!shader.fragmentShader.includes('uniform float r451On;')){let f=shader.fragmentShader;const ink=f.includes('#include <dithering_fragment>')&&f.includes(INK);if(ink)f=f.replace(INK,'');
+   shader.fragmentShader=(grove?'#define R451_HKT .82\n':'')+HEAD+f.replace('#include <dithering_fragment>','#include <dithering_fragment>\ngl_FragColor.rgb*=r451Light();'+(ink?INK:''));}};
  if(typeof before==='function')for(const k of Object.keys(before))wrapper[k]=before[k];
  m.onBeforeCompile=wrapper;m.customProgramCacheKey=function(){return(typeof key==='function'?key.call(this):'')+(board?'|r451b':grove?'|r451g':'|r451');};m.needsUpdate=true;patched.set(m,true);stats.patched++;if(board)stats.boards=(stats.boards||0)+1;if(grove)stats.groves=(stats.groves||0)+1;}
 function patchScene(r){const T=r.T,rows=new WeakSet();for(const row of r.commands?.rows?.values?.()||[])if(row?.mesh)rows.add(row.mesh);

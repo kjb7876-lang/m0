@@ -36,7 +36,8 @@
   'sz115-S01-1':{file:'rosehouse',floor:0xf0e8dc,wall:0xece4d8}, // S-01 찻잔 안의 집 (흑백 타일·금 간 꽃무늬 벽)
   'sz115-S03-1':{file:'sparring',floor:0xe4e8f0,wall:0xe6e8e6}, 'sz115-S03-2':{file:'sparring',floor:0xe4e8f0,wall:0xe6e8e6}, 'sz115-S03-3':{file:'sparring',floor:0xe4e8f0,wall:0xe6e8e6}, // S-03 대련장
   'sz115-S03-5':{file:'asphalt',floor:0xffffff},                // S-03 스물세 해 전 빗속 (젖은 금 간 아스팔트, R120)
-  'sz115-S05-1':{file:'gyeongseong',floor:0xf0e6e0,wall:0xece0dc},    // S-05 전차 지나는 술집
+  'sz115-S05-1':{file:'gyeongseong',floor:0xf0e6e0,wall:0xece0dc,zoom:2,calm:.4}, // R1537 무늬 두 배·대비 낮춤(조각이 화면 6px 라 밝은 꽃이 글자처럼 보였다)
+                                                                // S-05 전차 지나는 술집
   'sz115-S04-12':{file:'cement14',wall:0xe8e8e8},                   // S-04 14층 벽 너머 신호: 무도장 시멘트 벽(Drive 2026-10-30, R129)
   // R405: 드라이브 SW-TILE B03·B05·B07(2026-11-07/08, scripts/r405-tiles.py) — 전용 바닥이 없던 다섯 지역. 실외 경계벽은 실외 지역에만.
   dist02:{file:'swampmud',floor:0xe8e8e0,wall:0xe4e0dc},        // 늪지대의 뿔악마: 진흙·뿌리 흙 절개면
@@ -75,13 +76,14 @@
  function lookImage(file,dir=DIR){let row=images.get(dir+file);if(!row){row={image:new Image(),ready:false,waiters:[]};row.image.decoding='async';
   row.image.onload=()=>{row.ready=true;for(const f of row.waiters.splice(0))try{f(row.image);}catch(e){fail(e);}};
   row.image.onerror=()=>fail(Error('tile image failed: '+file));row.image.src=dir+file+'.webp';images.set(dir+file,row);}return row;}
- function cell(r,image,x){const T=r.T,c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');g.imageSmoothingEnabled=true;if('imageSmoothingQuality'in g)g.imageSmoothingQuality='high';g.drawImage(image,x,0,1024,1024,0,0,512,512);
-  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=Math.min(8,r.renderer?.capabilities?.getMaxAnisotropy?.()||1);t.userData.r118Tile=true;r.spatialResources?.add(t);return t;}
+ function cell(r,image,x,spec){const T=r.T,zoom=spec?.zoom||1,S=zoom>1?1024:512,c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d');g.imageSmoothingEnabled=true;if('imageSmoothingQuality'in g)g.imageSmoothingQuality='high';g.drawImage(image,x,0,1024,1024,0,0,S,S);
+  if(spec?.calm){const m=document.createElement('canvas');m.width=m.height=1;const q=m.getContext('2d');q.drawImage(c,0,0,S,S,0,0,1,1);const d=q.getImageData(0,0,1,1).data;g.globalAlpha=spec.calm;g.fillStyle='rgb('+d[0]+','+d[1]+','+d[2]+')';g.fillRect(0,0,S,S);g.globalAlpha=1;}
+  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.wrapS=t.wrapT=T.RepeatWrapping;if(zoom>1)t.repeat.set(1/zoom,1/zoom);t.anisotropy=Math.min(8,r.renderer?.capabilities?.getMaxAnisotropy?.()||1);t.userData.r118Tile=true;r.spatialResources?.add(t);return t;}
  function paint(r,art){const spec=art?.r118Tiles;if(!spec||!prefs.tiles)return;const stone=r.stoneMaterial,wall=r.wallMaterial,back=art.r59Backdrop?null:r.backgroundMaterial;let tries=0;
   const apply=image=>{if(r.disposed||r.stoneMaterial!==stone)return;
    // R99 paints its own ground asynchronously for open regions; let it finish so this look is the last word.
    if(art.r99Ground&&r.r99GroundKind!==art.r99Ground.kind&&++tries<240){stats.waits++;requestAnimationFrame(()=>apply(image));return;}
-   if(spec.floor!=null){const t=cell(r,image,0);for(const m of[stone,back])if(m){m.map=t;m.color?.setHex?.(spec.floor);m.needsUpdate=true;}stats.floors++;}
+   if(spec.floor!=null){const t=cell(r,image,0,spec);for(const m of[stone,back])if(m){m.map=t;m.color?.setHex?.(spec.floor);m.needsUpdate=true;}stats.floors++;}
    if(spec.wall!=null&&wall){wall.map=cell(r,image,1024);wall.color?.setHex?.(spec.wall);wall.needsUpdate=true;stats.walls++;}
    r.r118TileLook=spec.file;stats.paints++;};
   const row=lookImage(spec.file,spec.dir||DIR);row.ready?apply(row.image):row.waiters.push(apply);}
@@ -91,6 +93,20 @@
    if(!a?.r118Tiles&&typeof room==='object'&&room?.exploration?.surface?.art&&room.exploration.surface.art.path===art?.path){dress(room);a=room.exploration.surface.art;}
    paint(this,a);}catch(e){fail(e);}return out;};
  const clearBase=C.clearScene;C.clearScene=function(...args){this.r118TileLook=null;return clearBase.apply(this,args);};
+
+ // R1537 문틀: R118 이 벽을 새 그림으로 칠한 지역에서 문설주·상인방·사이 기둥은 옛 r74 벽 그림이라 이끼 낀 돌·밝은 회색으로 따로 놀았다
+ //  → 문틀 훅(R1298, 카이로는 R1332)이 답하지 않으면 같은 벽 그림·같은 색을 준다. R204 바위 지형이 벽을 대신 그리는 지역은 R264 어두운 바위 문틀 그대로.
+ const frameBase=window.__STORYWORLD_DOOR_FRAME_R1298__;
+ function frameArt(r){const spec=r?.exploration?.surface?.art?.r118Tiles||(eligible(r)?rowOf(keyOf(r)):null);if(!prefs.tiles||!spec||spec.wall==null||!eligible(r))return null;
+  const st=window.__STORYWORLD_PHASE1__?.controller?.state?.three?.__r204;if(st&&st.zone===r.id&&!st.decorOnly&&!st.failed)return null;
+  const path=(spec.dir||DIR)+spec.file+'.webp',row=lookImage(spec.file,spec.dir||DIR);if(!row.ready)return null;
+  const image=row.frame||(row.frame=bakeFrame(row.image,path));return{path,rect:[0,0,image.width,image.height],tint:0xeef2f6,image};}
+ // 화면의 벽은 지역 색 보정으로 채도가 빠져 회색으로 보이는데 문(2D 그림)은 어두운 색이 더 눌린다 → 벽 그림 윗부분(아래 징두리판·굽도리 제외)을 무채색으로, 평균 밝기를 화면의 벽에 맞춰 한 번 굽는다.
+ function bakeFrame(image,path){const c=document.createElement('canvas');c.width=512;c.height=220;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(image,1024,40,1024,440,0,0,512,220);
+  const id=g.getImageData(0,0,512,220),d=id.data,n=d.length/4,lum=i=>d[i]*.3+d[i+1]*.59+d[i+2]*.11;let m=0;for(let i=0;i<d.length;i+=4)m+=lum(i)/n;const mid=105+.0018*m*m;
+  for(let i=0;i<d.length;i+=4){const v=Math.max(0,Math.min(255,Math.round(mid+(lum(i)-m)*.8)));d[i]=d[i+1]=d[i+2]=v;d[i+3]=255;}g.putImageData(id,0,0);
+  c.__storyworldStaticSource=Object.freeze({path:path+'#r1537-door-frame',immutable:true});return c;}
+ window.__STORYWORLD_DOOR_FRAME_R1298__=Object.freeze({art(r){let a=null;try{a=frameBase?.art?.(r)||null;}catch(e){fail(e);}if(a)return a;try{return frameArt(r);}catch(e){fail(e);return null;}}});
 
  function settingsSection(){const host=document.getElementById('settingsR118')||document.getElementById('retroSettingsR99Outdoor');if(!host||document.getElementById('r118-tiles-row'))return;
   const l=document.createElement('label');l.id='r118-tiles-row';l.innerHTML='<input type="checkbox" id="r118-tiles"> 지역 맞춤 바닥·벽 타일 (정원·거미동굴·무너진 성·주방·금고·산장·설원·공방)';
