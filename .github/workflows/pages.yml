@@ -1300,6 +1300,8 @@ jobs:
         run: node r96/qa/r1467/r1467-cpu-check.cjs
       - name: R1521 user edit (samong rewind R-00~R-17, Michaela ending, epilogue, medical record) applied as text only (CPU)
         run: node r96/qa/r1521/r1521-cpu-check.cjs
+      - name: R1536 recorded narration for samong rewind R-00~R-17, Michaela ending, epilogue, medical record (every shown sentence, order, earlier takes kept) (CPU)
+        run: node r96/qa/r1536/r1536-cpu-check.cjs
       - name: R1444 samong temp-art mobs (R248 sheets / R1183 DU art) do not flash another mob's body before their sheet loads CPU check
         run: node r96/qa/r1444/r1444-cpu-check.cjs
       - name: R1429 held 2D command textures are bounded inside one region (byte budget + unseen lifetime; samong zone changes no longer pile up GPU textures) CPU check
