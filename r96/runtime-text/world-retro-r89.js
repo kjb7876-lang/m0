@@ -112,6 +112,9 @@ float r89Bayer(vec2 p){vec2 q=mod(p,4.);int i=int(q.x)+int(q.y)*4;float m[16]=fl
  }
  function family(frame){const L=frame.exploration,f=L?.surface?.art?.r81Environment||L?.worldWardR81?.environment?.family||(frame.zone==='ep1a08'||L?.hospitalCoreB2&&!L?.worldWardR81?'clinical':null)||window.__STORYWORLD_ENVIRONMENT_R81__?.specs?.[frame.zone]?.family;return FAMILY[f]?f:'regional';}
  function active(frame){return !!frame&&frame.layer==='STORY'&&solo();}
+ // R1541: the see-through window also serves the dream maps. The native fade compares wall centres, so there a long back wall
+ // vanished whole while a front corner kept the hero buried. Grading, light, skirt and door trim stay story-only.
+ function seesThrough(frame){return !!frame&&(frame.layer==='STORY'||frame.layer==='DREAM')&&solo();}
 
  // Screen-space light. Rendered in the layer-2 pass after opaque floor/walls
  // and before transparent actors, warnings and effects, so readability stays.
@@ -225,7 +228,7 @@ float r89Bayer(vec2 p){vec2 q=mod(p,4.);int i=int(q.x)+int(q.y)*4;float m[16]=fl
   return rowsMemo={L,x:x0,y:y0,rows};}
  const backOf=(L,x,y)=>{try{return backBounds(L,x,y);}catch(error){stats.errors++;lastError=String(error);return{x:NO_BACK,y:NO_BACK};}};
 
- function focusList(r,frame){const list=[];if(!prefs.dither||!active(frame))return list;
+ function focusList(r,frame){const list=[];if(!prefs.dither||!seesThrough(frame))return list;
   const p=r.projection,zoom=p.zoom||1,hero=frame.entities?.find(e=>e.hero&&Number.isFinite(e.x+e.y));if(!hero)return list;
   const sight=window.__STORYWORLD_SIGHT24__,actors=[hero,...(frame.entities||[]).filter(e=>e!==hero&&e.alive!==false&&e.enemy&&Number.isFinite(e.x+e.y)&&Math.hypot(e.x-hero.x,e.y-hero.y)<11&&(!sight?.enabled||sight.pointVisible(e.x,e.y))).sort((a,b)=>Math.hypot(a.x-hero.x,a.y-hero.y)-Math.hypot(b.x-hero.x,b.y-hero.y))].slice(0,FOCUS_R172);
   // The hero window also opens the floor around the feet: camera-side boundary
@@ -272,15 +275,15 @@ float r89Bayer(vec2 p){vec2 q=mod(p,4.);int i=int(q.x)+int(q.y)*4;float m[16]=fl
  const renderBase=C.render;
  C.render=function(frame){
   let plan=null;
-  try{if(active(frame)&&this.spatialRoot&&this.renderer){wrapGL(this);const T=this.T,u=uniforms(T),fam=window.__STORYWORLD_WORLD_R98__?.grade?.(frame,FAMILY[family(frame)])||FAMILY[family(frame)];
-   u.r89Grade.value=prefs.grade?1:0;u.r89Sat.value=fam.sat;u.r89Gain.value=fam.gain;u.r89Tint.value.set(...fam.tint);
+  try{if(seesThrough(frame)&&this.spatialRoot&&this.renderer){wrapGL(this);const T=this.T,u=uniforms(T),fam=window.__STORYWORLD_WORLD_R98__?.grade?.(frame,FAMILY[family(frame)])||FAMILY[family(frame)];
+   u.r89Grade.value=prefs.grade&&active(frame)?1:0;u.r89Sat.value=fam.sat;u.r89Gain.value=fam.gain;u.r89Tint.value.set(...fam.tint);
    plan={family:family(frame),focus:[],light:null};}}catch(error){stats.errors++;lastError=String(error);}
   this.r89Plan=null;
   if(plan){// projection is configured inside the base render, so the light and
    // focus positions are resolved from it lazily at the first layer-2 pass.
    const self=this,frameRef=frame;let resolved=false;
    this.r89Plan={get focus(){resolve();return plan.focus;},get light(){resolve();return plan.light;}};
-   function resolve(){if(resolved)return;resolved=true;try{plan.focus=focusList(self,frameRef);plan.light=lightState(self,frameRef);patchScene(self);ensureSkirt(self,frameRef);ensureDoors(self,frameRef);}catch(error){stats.errors++;lastError=String(error);}}
+   function resolve(){if(resolved)return;resolved=true;try{plan.focus=focusList(self,frameRef);patchScene(self);if(active(frameRef)){plan.light=lightState(self,frameRef);ensureSkirt(self,frameRef);ensureDoors(self,frameRef);}}catch(error){stats.errors++;lastError=String(error);}}
   }else if(this.r89Light)this.r89Light.visible=false;
   stats.frames++;
   try{return renderBase.call(this,frame);}finally{this.r89Plan=null;}

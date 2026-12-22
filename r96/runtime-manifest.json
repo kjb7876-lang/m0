@@ -80739,8 +80739,8 @@
     },
     {
       "path": "world-retro-r89.js",
-      "bytes": 37236,
-      "sha256": "aa97d2dacbc634ac7c3cdd93617462a0f4566f5a0198eaf3e1f5468bcf21ba23"
+      "bytes": 37627,
+      "sha256": "1eb471b597dc5c5f4fb0312d52a4883dc44ab5d4dc09747334f139cc65e7a04a"
     },
     {
       "path": "world-tiles-r118.js",
@@ -80759,7 +80759,7 @@
     }
   ],
   "fileCount": 16151,
-  "totalBytes": 2300099142,
+  "totalBytes": 2300099533,
   "webHTMLSha256": "62c2e39b9fc7963e3a92352d95f6460ae5487e216810b38cd59e3c7d71677d85",
   "largest": [
     {

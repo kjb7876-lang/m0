@@ -5,6 +5,7 @@
 //  ⑤ 맵 가장자리에 서면 앞벽을 지운 자리에 빈 공간이 드러나 영웅 둘레가 검은 원이 되던 것(R89)
 //  ⑥ 실내 외벽 바깥의 톱니 모양 검은 띠(R188 가림판이 끝에서 한 번에 끊김)
 //  ⑦ 벽 안쪽 바닥의 주인 없는 검은 얼룩(R188 가림판 잡음)
+//  ⑪ 사몽에서 앞 모서리 영웅은 벽에 묻히고 뒷벽은 통째로 사라지던 것(R54 벽 흐림의 깊이 판정)
 //  ⑩ 쉼터 복도에 비스듬히 선 빈 사각 문틀(R55)
 //  ⑨ 야외 둔덕 뚜껑이 맵 앞 가장자리에 선 영웅 하반신을 덮던 것(R89 투시가 R100·R1332 뚜껑에는 안 붙음)
 //  ⑧ 초침의 숲 모래길이 맨바닥 위에 자로 자른 보라 띠로 끊기던 것(R204)
@@ -114,5 +115,14 @@ const sandbox=()=>{class Probe{render(){this.camera.layers.set(2);this.renderer.
  if(typeof f==='function'){const row=a=>({arch:{angle:a},mesh:{visible:true,layers:{mask:4}}}),bad=[-Math.PI/4,Math.PI/4,.11065722117389565,2.0344439357957027].map(row),good=[0,Math.PI/2,Math.PI,-Math.PI/2,.01].map(row),r={regionalDetails55:[...bad,...good]};f(r);
   ok('벽과 어긋난 각도(실제 restLast3 네 개)는 안 그린다',bad.every(x=>x.mesh.layers.mask===0));ok('회귀: 벽과 나란한 문틀(보스 문)은 그대로',good.every(x=>x.mesh.layers.mask===4));
   bad[0].mesh.visible=true;f(r);ok('엔진이 다시 켜도 숨은 채',bad[0].mesh.layers.mask===0);let e=null;try{f({});f(null);f({regionalDetails55:[{arch:{angle:NaN},mesh:null},{}]});}catch(x){e=String(x);}ok('경계: 빈 목록·깨진 각도에도 안 터진다',e===null,e);}}
+// ---- ⑪ 사몽(DREAM)은 벽 전체를 '중심 깊이'로만 흐리게 해서 앞 모서리 영웅은 가려지고 뒷벽은 통째로 사라지던 것 ----
+{const w={},c=vm.createContext({window:w});const grab=(a,b)=>{const i=retro.indexOf(a);return i<0?'':retro.slice(i,retro.indexOf(b,i));};
+ vm.runInContext(grab(' const solo=','\n')+'\n'+grab(' function active(frame)','\n')+'\n'+grab(' function seesThrough(frame)','\n')+'\nglobalThis.A=active;globalThis.S=typeof seesThrough==="function"?seesThrough:null;',c);
+ ok('투시를 켤 장면 판정이 따로 있다',typeof c.S==='function');
+ if(c.S){ok('사몽·본편 모두 화소 단위 투시',c.S({layer:'DREAM'})&&c.S({layer:'STORY'}));ok('경계: 빈 장면·다른 층은 아님',!c.S(null)&&!c.S({})&&!c.S({layer:'TITLE'}));
+  ok('회귀: 색 보정·조명·문틀은 본편만',c.A({layer:'STORY'})&&!c.A({layer:'DREAM'}));w.__STORYWORLD_COOP_SIM_R62__={mode:()=>'host'};ok('회귀: 함께하기에서는 둘 다 꺼짐',!c.S({layer:'DREAM'})&&!c.S({layer:'STORY'}));}
+ const body=retro.slice(retro.indexOf(' C.render=function(frame){'),retro.indexOf(' const clearBase=C.clearScene'));
+ ok('사몽에서는 색 보정 0',/r89Grade\.value=prefs\.grade&&active\(frame\)\?1:0/.test(body));ok('사몽에서는 벽 밑 띠·문틀·조명을 만들지 않는다',/if\(active\(frameRef\)\)\{[^}]*lightState[^}]*ensureSkirt[^}]*ensureDoors/.test(body));
+ ok('영웅 초점 목록도 같은 판정을 쓴다',/function focusList\(r,frame\)\{const list=\[\];if\(!prefs\.dither\|\|!seesThrough\(frame\)\)/.test(retro));}
 const bad=checks.filter(c=>!c.pass);for(const c of checks)console.log((c.pass?'ok   ':'FAIL ')+c.name+(c.pass||c.detail===undefined?'':' '+JSON.stringify(c.detail)));
 console.log('R1537 CPU '+(checks.length-bad.length)+'/'+checks.length);process.exitCode=bad.length?1:0;
