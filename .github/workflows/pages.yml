@@ -1242,6 +1242,8 @@ jobs:
         run: node r96/qa/r1526/r1526-cpu-check.cjs
       - name: Check R1537 black cliff half, holes in walls behind the hero, prop contact shadows, lone rock sliver
         run: node r96/qa/r1537/r1537-cpu-check.cjs
+      - name: Check R1552 hits land with the 3D weapon, hit reactions, lunge and cinema zoom
+        run: node r96/qa/r1552/r1552-cpu-check.cjs
       - name: Check R1527 approaching packs keep a readable gap
         run: node r96/qa/r1527/r1527-cpu-check.cjs
       - name: Check R1531 screen grade is right from the first frame
@@ -2098,6 +2100,14 @@ jobs:
         run: node r96/qa/r949/r949-cpu-check.cjs
       - name: R1546 Seoha epoch ends on hero swap check
         run: node r96/qa/r1546/r1546-cpu-check.cjs
+      - name: R1565 samong guide goes to the door leader check
+        run: node r96/qa/r1565/r1565-cpu-check.cjs
+      - name: R1566 menu open and close never leaves the game check
+        run: node r96/qa/r1566/r1566-cpu-check.cjs
+      - name: R1567 thoughtform midboss is summoned check
+        run: node r96/qa/r1567/r1567-cpu-check.cjs
+      - name: R1568 guide retries a refused portal crossing check
+        run: node r96/qa/r1568/r1568-cpu-check.cjs
       - name: R986 Seoha passive Dots sheets (summon gate SE-07, time-room dial SE-06; falls back to R949 drawings; NaN-safe) CPU check
         run: node r96/qa/r986/r986-cpu-check.cjs
       - name: R995 Seoha passive Dots r2 sheets (time-room wave SE-06 r2, rewind burst SE-05 r2; falls back; NaN-safe) CPU check
