@@ -28,9 +28,41 @@ const previous=window.__STORYWORLD_LAYOUT_HOOK_R204__;
 window.__STORYWORLD_LAYOUT_HOOK_R204__=function(id,L){return layout(id,previous?.(id,L)||L);};
 const eligible=r=>r?.id==='ep1b08'&&r.layer==='STORY'&&!r.samongR103&&!r.samongR115&&solo()&&r.exploration?.sinBossroom;
 // Hide only non-interactive old dressing within the new furniture footprints.
-const covered=(p,id)=>p&&!p.chest&&!p.altar&&!p.name&&!p.r74Door&&!p.r81WardDoor&&!p.interactive&&!p.solid&&!p.terrainWall&&!/chest|altar|portal|door|note|memory/i.test(String(p.kind||'')+String(p.id||''))&&(p.r80PresentationOnly||p.visualOnly6||p.decorative)&&themes[id]?.props.some(q=>Math.abs(p.x-q.x)<q.width/2+.25&&Math.abs(p.y-q.y)<q.depth/2+.25);
-window.__STORYWORLD_PERF_GROUPS_R266__?.registerPropRenderer?.(p=>typeof room!=='undefined'&&eligible(room)&&covered(p,room.id));
-if(typeof drawProp==='function'){const base=drawProp;drawProp=function(p,...a){if(typeof room!=='undefined'&&eligible(room)&&covered(p,room.id))return;return base.call(this,p,...a);};}
+const covered=(p,id)=>p&&!p.sinPrideArt&&!p.chest&&!p.altar&&!p.name&&!p.r74Door&&!p.r81WardDoor&&!p.interactive&&!p.solid&&!p.terrainWall&&!/chest|altar|portal|door|note|memory/i.test(String(p.kind||'')+String(p.id||''))&&(p.r80PresentationOnly||p.visualOnly6||p.decorative)&&themes[id]?.props.some(q=>Math.abs(p.x-q.x)<q.width/2+.25&&Math.abs(p.y-q.y)<q.depth/2+.25);
+// R1537: the box furniture read as untextured grey blocks. Existing painted props now stand inside the same
+// footprints; the boxes remain the collision source and return whenever a painting is not loaded yet.
+// pivot = floor centre of the painted base, top/vis = opaque rows, edge = lowest contact on the wall-parallel plane (source pixels).
+const art=(id,of,path,x,y,height,wall,size,pivot,vis,edge,flip=false)=>Object.freeze({id,of,path,x,y,height,wall,size:Object.freeze(size),pivot:Object.freeze(pivot),vis,edge,flip});
+const CONSOLE='assets/r930/props/kc-command-console-a.webp',CONSOLE_CELL=[[512,512],[256,459],400,-63.5];
+const ART=Object.freeze([
+ art('console-1','signal-consoles',CONSOLE,12.2,7.1,112,'north',...CONSOLE_CELL),art('console-2','signal-consoles',CONSOLE,14,7.1,112,'north',...CONSOLE_CELL),art('console-3','signal-consoles',CONSOLE,15.8,7.1,112,'north',...CONSOLE_CELL),
+ art('electrode-cart','electrode-couch','assets/r521/surgical-cart.webp',21.5,7.2,92,'north',[297,320],[148,240],316,-53.5),art('electrode-monitor','electrode-couch','assets/r415/props/monitor.webp',23.1,7.1,62,'north',[384,374],[197,294],354,-109.5,true),
+ art('record-cabinet','recording-cabinet','assets/r415/props/record-cabinet.webp',6.95,14,84,'west',[382,384],[181,288],364,-86),art('record-cooler','recording-cabinet','assets/r406/props/server-cooler.webp',6.95,16,92,'west',[306,384],[154,313],382,-68.5)]);
+const picture=path=>typeof readyImage==='function'?readyImage(path):null;
+const artReady=()=>{let all=true;for(const q of ART)if(!picture(q.path)){all=false;if(typeof addImage==='function')addImage(q.path,'pride room '+q.id);}return all;};
+function furnish(r){
+ if(!r||!Array.isArray(r.props))return;const have=r.props.filter(p=>p.sinPrideArt).length;
+ if(!eligible(r)){if(have)r.props=r.props.filter(p=>!p.sinPrideArt);return;}
+ if(have===ART.length)return;artReady();
+ r.props=[...r.props.filter(p=>!p.sinPrideArt),...ART.map(q=>({id:'sin-pride:'+q.id,x:q.x,y:q.y,path:q.path,height:q.height,solid:false,visible:true,enabled:true,interactive:false,autoTargetEligible6:false,r80PresentationOnly:true,sinArt:true,sinArtZone:r.id,sinArtKey:q.id,sinPrideArt:q}))];
+}
+function drawArt(p){
+ const q=p.sinPrideArt;if(!artReady())return;const row=picture(q.path),sight=window.__STORYWORLD_SIGHT24__;if(sight?.enabled&&!sight.pointVisible(p.x,p.y))return;
+ const tile=typeof TILE==='number'?TILE:34,z=typeof zoom==='number'?zoom:1,at=project(p.x,p.y),k=q.height*z/q.vis,offset=-q.edge*q.height/q.vis/tile+.005,[w,h]=q.size;
+ const hero=typeof player!=='undefined'&&player?project(player.x,player.y):null,behind=hero&&at.y>hero.y-3&&at.y-h*k<hero.y-15&&Math.abs(at.x-hero.x)<w*k*.45;
+ const plane=q.wall==='west'?{ax:p.x+offset,ay:p.y-1,bx:p.x+offset,by:p.y+1}:{ax:p.x-1,ay:p.y+offset,bx:p.x+1,by:p.y+offset};
+ const paint=()=>{ctx.save();try{ctx.globalAlpha*=behind?.36:1;ctx.translate(at.x,at.y);if(q.flip)ctx.scale(-1,1);ctx.drawImage(row.image,0,0,w,h,-q.pivot[0]*k,-q.pivot[1]*k,w*k,h*k);
+  // sin-room-art.js restores this recorded quad after the generic wall/ground adjustments.
+  const c=Array.isArray(ctx.commands)?ctx.commands.at(-1):null;if(c?.kind==='image'&&c.owner?.id==='prop:'+p.id)c.sinRoomArtAuthored={id:c.owner.id,sourceRect:c.sourceRect.slice(),points:c.points.map(v=>v.slice())};}finally{ctx.restore();}};
+ if(typeof ctx.scope==='function')ctx.scope({id:'prop:'+p.id,kind:'prop',x:p.x,y:p.y,bodyPath:p.path,alive:true,sinArt:true,r83DoorPlane:plane},paint);else paint();
+}
+function paintProp(p){
+ if(typeof room==='undefined')return false;
+ if(p?.sinPrideArt){if(eligible(room))try{drawArt(p);}catch(e){fail(e);}return true;}
+ return !!(eligible(room)&&covered(p,room.id));
+}
+window.__STORYWORLD_PERF_GROUPS_R266__?.registerPropRenderer?.(paintProp);
+if(typeof drawProp==='function'){const base=drawProp;drawProp=function(p,...a){if(paintProp(p))return;return base.call(this,p,...a);};}
 // Each assembly shares a collision envelope. Small details stay within that envelope.
 function pieces(t){
  const list=[];let active;
@@ -120,16 +152,25 @@ function build(r,L,id){
  for(const p of plans.get(id)){const key=[!!p.cylinder,p.w,p.d,p.h].join(':');if(!geometries.has(key))geometries.set(key,resource(p.cylinder?new T.CylinderGeometry(p.w/2,p.w/2,p.h,16):new T.BoxGeometry(p.w,p.h,p.d)));const o=new T.Mesh(geometries.get(key),mats[p.m]);o.position.set(p.x,p.z+p.h/2,p.y);if(p.angle)o.rotation.z=p.angle;o.name='sin:'+id+':'+p.name;o.layers.set(2);o.userData.presentationOnly=true;group.add(o);}
  r.spatialRoot.add(group);r.__sinBossroom={group,resources,generation:r.sceneGeneration,L};stats.scenes++;
 }
-function before(r,frame){const L=frame?.exploration,id=frame?.zone;if(frame?.layer!=='STORY'||id!=='ep1b08'||!L?.sinBossroom||!solo()){release(r);return;}if(!r.spatialBuilt)return;if(!r.__sinBossroom||r.__sinBossroom.generation!==r.sceneGeneration||r.__sinBossroom.L!==L)build(r,L,id);}
+// The painted props replace both the boxes and the floor-height collision tiles that drew dark rectangles under them.
+const tileMasks=new WeakMap();
+function maskBoxes(r,hide){
+ const mask=hide?0:4;for(const o of r.__sinBossroom.group.children)if(o.layers.mask!==mask)o.layers.mask=mask;
+ for(const row of r.wallRows?.values?.()||[]){const m=row.mesh||row,w=m.userData?.originalWall;if(!m.layers||!w?.sinFurniture||!String(w.id||'').startsWith('sin:ep1b08:'))continue;
+  if(hide){if(m.layers.mask){tileMasks.set(m,m.layers.mask);m.layers.mask=0;}}else if(!m.layers.mask&&tileMasks.has(m))m.layers.mask=tileMasks.get(m);}
+}
+function before(r,frame){const L=frame?.exploration,id=frame?.zone;if(frame?.layer!=='STORY'||id!=='ep1b08'||!L?.sinBossroom||!solo()){release(r);return;}if(!r.spatialBuilt)return;if(!r.__sinBossroom||r.__sinBossroom.generation!==r.sceneGeneration||r.__sinBossroom.L!==L)build(r,L,id);maskBoxes(r,artReady());}
 const C=window.StoryPhase1?.ThreeRenderer?.prototype,wrap=fn=>function(frame){try{before(this,frame);}catch(e){fail(e);}return fn.apply(this,arguments);};if(C?.render)C.render=wrap(C.render);
 const wrapped=new WeakSet();function instance(){const r=window.__STORYWORLD_PHASE1__?.controller?.state?.three;if(r&&Object.hasOwn(r,'render')&&!wrapped.has(r)){wrapped.add(r);r.render=wrap(r.render);}}
 if(typeof setInterval==='function')setInterval(instance,500);instance();
 function fallback(){
- if(typeof room==='undefined'||!eligible(room)||window.__STORYWORLD_PHASE1__?.controller?.state?.three||typeof project!=='function')return;
+ if(typeof room==='undefined'||!eligible(room)||window.__STORYWORLD_PHASE1__?.controller?.state?.three||typeof project!=='function'||artReady())return;
  const t=themes[room.id],z=(typeof TILE==='number'?TILE:34)*Math.sqrt(1.5)*(typeof zoom==='number'?zoom:1),hex=n=>'#'+n.toString(16).padStart(6,'0');
  const face=(a,c)=>{ctx.beginPath();a.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.fillStyle=c;ctx.fill();};
  ctx.save();try{for(const p of t.props){const x=p.x-p.width/2,y=p.y-p.depth/2,b=[[x,y],[x+p.width,y],[x+p.width,y+p.depth],[x,y+p.depth]].map(([x,y])=>project(x,y)),h=Math.min(p.height,1.4),a=b.map(q=>({x:q.x,y:q.y-h*z}));face([a[1],a[2],b[2],b[1]],hex(t.wood));face([a[2],a[3],b[3],b[2]],hex(t.metal));face(a,hex(t.accent));}}finally{ctx.restore();}
 }
-if(typeof drawObjective==='function'){const base=drawObjective;drawObjective=function(...a){const out=base.apply(this,a);fallback();return out;};}
-window.__STORYWORLD_SIN_BOSSROOMS__=Object.freeze({revision:REV,themes,layout,covered,inspect:()=>({revision:REV,stats:{...stats},lastError})});
+if(typeof drawObjective==='function'){const base=drawObjective;drawObjective=function(...a){try{if(typeof room!=='undefined')furnish(room);}catch(e){fail(e);}const out=base.apply(this,a);fallback();return out;};}
+// Some overlays draw from a temporary copy of room.props, so the furniture is also placed outside the draw pass.
+if(typeof setInterval==='function')setInterval(()=>{try{if(typeof room!=='undefined'&&room&&!(typeof loading!=='undefined'&&loading))furnish(room);}catch(e){fail(e);}},400);
+window.__STORYWORLD_SIN_BOSSROOMS__=Object.freeze({revision:REV,themes,ART,layout,covered,inspect:()=>({revision:REV,stats:{...stats},lastError})});
 })();
