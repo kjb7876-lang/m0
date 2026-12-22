@@ -1,0 +1,264 @@
+{
+ "schema": "storyworld.r1545.recut/v1",
+ "assets": [
+  {
+   "id": "empty-sleeve-trumpet",
+   "file": "assets/r1545/shades/empty-sleeve-trumpet.webp",
+   "derivedFrom": "assets/r200/shades/empty-sleeve-trumpet.webp",
+   "sourceSha256": "44006343d74e35089d6453686d91af284bbddef109ecdd93e758ed81fd101d5a",
+   "sha256": "c2e8527c8544a6b614accbd396fe416c38db025bd68c049c80af9c343872c594",
+   "bytes": 141694,
+   "cell": [
+    320,
+    200
+   ],
+   "cells": 9,
+   "pivot": [
+    90,
+    160.64
+   ],
+   "move": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "attack": [
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "newArt": false
+  },
+  {
+   "id": "mono-fighter",
+   "file": "assets/r1545/shades/mono-fighter.webp",
+   "derivedFrom": "assets/r200/shades/mono-fighter.webp",
+   "sourceSha256": "720adf996919430056db8b00ee0bf27519229a093fc485c0a296023b238c90ec",
+   "sha256": "5c5db8565ccdd41dec8f7863ad20217016466c2ddcba5e7fed9a64de287927d6",
+   "bytes": 215876,
+   "cell": [
+    130,
+    184
+   ],
+   "pivot": [
+    71.19,
+    180.51
+   ],
+   "softEdges": [
+    [
+     3,
+     "L"
+    ],
+    [
+     3,
+     "R"
+    ],
+    [
+     5,
+     "R"
+    ],
+    [
+     6,
+     "L"
+    ],
+    [
+     6,
+     "R"
+    ],
+    [
+     7,
+     "L"
+    ],
+    [
+     7,
+     "R"
+    ],
+    [
+     8,
+     "L"
+    ],
+    [
+     8,
+     "R"
+    ],
+    [
+     9,
+     "L"
+    ],
+    [
+     9,
+     "R"
+    ],
+    [
+     10,
+     "L"
+    ],
+    [
+     10,
+     "R"
+    ]
+   ],
+   "newArt": false
+  },
+  {
+   "id": "mirror-shade",
+   "file": "assets/r1545/shades/mirror-shade.webp",
+   "derivedFrom": "assets/r200/shades/mirror-shade.webp",
+   "sourceSha256": "a93b9fa20cae23704b5047253a2ccdf4f09c82160033fcf4d3a6d90e4b5f7ea2",
+   "sha256": "c7b781a6d5ffd930452fa671dee188bca7d6d36552e230c15b2eb0678e14a77e",
+   "bytes": 212094,
+   "cell": [
+    114,
+    170
+   ],
+   "pivot": [
+    52.05,
+    156.72
+   ],
+   "softEdges": [
+    [
+     5,
+     "R"
+    ],
+    [
+     6,
+     "L"
+    ],
+    [
+     6,
+     "R"
+    ],
+    [
+     7,
+     "L"
+    ],
+    [
+     7,
+     "R"
+    ],
+    [
+     8,
+     "L"
+    ],
+    [
+     8,
+     "R"
+    ],
+    [
+     9,
+     "L"
+    ],
+    [
+     9,
+     "R"
+    ],
+    [
+     10,
+     "L"
+    ],
+    [
+     10,
+     "R"
+    ]
+   ],
+   "newArt": false
+  },
+  {
+   "id": "extra-informant",
+   "file": "assets/r1545/shades/extra-informant.webp",
+   "derivedFrom": "assets/r200/shades/extra-informant.webp",
+   "sourceSha256": "5b8b340810bcdc0457e4a678d4f23d1847d3ddcce4e4ce9476a631fc89628645",
+   "sha256": "d1e4afec120feda214a3891825ee6cfba2fdb7b2e5aef3843a05dba1eb12e7d2",
+   "bytes": 207904,
+   "cell": [
+    129,
+    189
+   ],
+   "pivot": [
+    61.13,
+    155.04
+   ],
+   "softEdges": [
+    [
+     5,
+     "R"
+    ],
+    [
+     6,
+     "L"
+    ],
+    [
+     7,
+     "R"
+    ],
+    [
+     8,
+     "L"
+    ],
+    [
+     8,
+     "R"
+    ],
+    [
+     9,
+     "L"
+    ],
+    [
+     9,
+     "R"
+    ]
+   ],
+   "newArt": false
+  },
+  {
+   "id": "paper-child",
+   "file": "assets/r1545/shades/paper-child.webp",
+   "derivedFrom": "assets/r200/shades/paper-child.webp",
+   "sourceSha256": "5fd2c429bcd7384cb3aee0946a577a23f48cd5b2e1d7cc721baf7ca1ce68e05e",
+   "sha256": "39c270a3397b9070fd4789799d581ab01bdd38fe9a83c9bd8760b9cfcb64b9f5",
+   "bytes": 194006,
+   "cell": [
+    139,
+    198
+   ],
+   "pivot": [
+    73.64,
+    188.18
+   ],
+   "softEdges": [
+    [
+     5,
+     "R"
+    ],
+    [
+     6,
+     "R"
+    ],
+    [
+     7,
+     "L"
+    ],
+    [
+     7,
+     "R"
+    ],
+    [
+     8,
+     "R"
+    ],
+    [
+     9,
+     "L"
+    ],
+    [
+     9,
+     "R"
+    ]
+   ],
+   "newArt": false
+  }
+ ]
+}

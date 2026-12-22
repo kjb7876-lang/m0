@@ -34563,6 +34563,36 @@
       "sha256": "f065909522817c1e30f44788e2caffae8f0877784bcf16b0bd3cfc770076bcb0"
     },
     {
+      "path": "assets/r1545/shades/empty-sleeve-trumpet.webp",
+      "bytes": 141694,
+      "sha256": "c2e8527c8544a6b614accbd396fe416c38db025bd68c049c80af9c343872c594"
+    },
+    {
+      "path": "assets/r1545/shades/extra-informant.webp",
+      "bytes": 207904,
+      "sha256": "d1e4afec120feda214a3891825ee6cfba2fdb7b2e5aef3843a05dba1eb12e7d2"
+    },
+    {
+      "path": "assets/r1545/shades/index.json",
+      "bytes": 3583,
+      "sha256": "6543064c2fd4bbe0459e6067f9a19542830193f58532fef8a8a5947fa652ab68"
+    },
+    {
+      "path": "assets/r1545/shades/mirror-shade.webp",
+      "bytes": 212094,
+      "sha256": "c7b781a6d5ffd930452fa671dee188bca7d6d36552e230c15b2eb0678e14a77e"
+    },
+    {
+      "path": "assets/r1545/shades/mono-fighter.webp",
+      "bytes": 215876,
+      "sha256": "5c5db8565ccdd41dec8f7863ad20217016466c2ddcba5e7fed9a64de287927d6"
+    },
+    {
+      "path": "assets/r1545/shades/paper-child.webp",
+      "bytes": 194006,
+      "sha256": "39c270a3397b9070fd4789799d581ab01bdd38fe9a83c9bd8760b9cfcb64b9f5"
+    },
+    {
       "path": "assets/r161/puppet/puppet-ego-walk-right-8.webp",
       "bytes": 93566,
       "sha256": "5182b89dcf3431ad59f6d3b7eae98aeab8726fe5b5669b59049a81ac7c33b4af"
@@ -77134,8 +77164,8 @@
     },
     {
       "path": "cave-r204.js",
-      "bytes": 144516,
-      "sha256": "734e450f66ea4a03880e61457cbe0ee0d883a25eca532d97a6e677e2836fe391"
+      "bytes": 149572,
+      "sha256": "2653aa2a5dec08c0fef2ad6b8547407a617a8d39462bbab31171c6050be88861"
     },
     {
       "path": "cemetery-r1298.js",
@@ -77884,8 +77914,8 @@
     },
     {
       "path": "doors-fit-r413.js",
-      "bytes": 9625,
-      "sha256": "8c5245fc2e07de373931b53fa52264c5cd2ef63db4ba737e6445cde96e50db44"
+      "bytes": 9925,
+      "sha256": "54e2a4af33e36c7af04732bcbc8965a73500fb44e5b9de7867310d7f23199bf0"
     },
     {
       "path": "doors-r189.js",
@@ -77959,8 +77989,8 @@
     },
     {
       "path": "edges-r188.js",
-      "bytes": 9629,
-      "sha256": "9ba119f15446a69d26198929e364b67feba32aa0302e4d9abeaa24781e52db58"
+      "bytes": 11649,
+      "sha256": "55594ede4880934ed028317b67181fc55bfb6ded725eead48b665c48cce4ee45"
     },
     {
       "path": "effect-presentation-r83.js",
@@ -78844,8 +78874,8 @@
     },
     {
       "path": "local-light-r451.js",
-      "bytes": 52037,
-      "sha256": "5737c645b060b01223c34db459ff6d03e835cd57fab31f854fe1f15d3b5a7150"
+      "bytes": 52691,
+      "sha256": "ae486010675ee9a56e13cd305a55c8d407e999fbdc67d98bc63bca4c02607b1e"
     },
     {
       "path": "low-step-r1261.js",
@@ -79484,8 +79514,8 @@
     },
     {
       "path": "outdoor-edges-r1335.js",
-      "bytes": 4542,
-      "sha256": "61864c3f983db2f265054531e0f8ea05abbc8d73389e7de0d78423a64083beba"
+      "bytes": 5461,
+      "sha256": "5e925003de27adc2a344e3738ed838ffbf1f8822ab1df0eababb18ac58974e28"
     },
     {
       "path": "painted-vfx-data-r87.js",
@@ -79664,8 +79694,8 @@
     },
     {
       "path": "play-r113.js",
-      "bytes": 34260,
-      "sha256": "4727903d739f46be345a368d567dac3a79fddbfdc482dd5e0f80acfbff08d8da"
+      "bytes": 34411,
+      "sha256": "803e44e109f83b2d46234ce8fde93aa875e73d0c1a7e24e94b77c364f943557b"
     },
     {
       "path": "play-r115.js",
@@ -79729,8 +79759,8 @@
     },
     {
       "path": "props-declutter-r1366.js",
-      "bytes": 24759,
-      "sha256": "7df80f8b0e8368813d95208c068feaca89f7dafd09e41b3acf0a68747b7c444b"
+      "bytes": 25517,
+      "sha256": "d1a5bfd4feb1589f87da506383a861ef3a07d703ea6997d865d3a6dc81d12d78"
     },
     {
       "path": "props-fit-r303.js",
@@ -79934,8 +79964,8 @@
     },
     {
       "path": "samong-shades-r200.js",
-      "bytes": 13307,
-      "sha256": "71ba9a94d096b30d6ac247c24ec14fc3e366d822371f720737cfceb8e4947ec1"
+      "bytes": 14853,
+      "sha256": "f83a89983cf9285e0ddb061c26f24fb5b4fce099b10a0ac12709b1241d50d6fd"
     },
     {
       "path": "samong-stagger-r1217.js",
@@ -80069,8 +80099,8 @@
     },
     {
       "path": "seven-sins-bossrooms.js",
-      "bytes": 14689,
-      "sha256": "f6f539296fd11946a0688a5d82be7bf68b32f5c8d560aff5369e92f7dd439fc5"
+      "bytes": 19326,
+      "sha256": "597fb9447bf2c9663d8b040bf9c82029d94f43b8ba0f33cded6e45c6830e374c"
     },
     {
       "path": "sfx-mix-r993.js",
@@ -80464,13 +80494,13 @@
     },
     {
       "path": "tower-full3d-r1487.js",
-      "bytes": 121954,
-      "sha256": "5b2cfa336faaf452c4390bdb095fb46f8836bf98ce0da351fb1c7764ef807882"
+      "bytes": 122759,
+      "sha256": "7e678ca95f88d819a95b7259feb0e6599a54128408969d174a4f20b7535d0679"
     },
     {
       "path": "tower-hero-model-r1509.js",
-      "bytes": 19794,
-      "sha256": "647ec87f451e2a59fa169781943e9f48c60c4b85eadef2a51ed01493849effb1"
+      "bytes": 20001,
+      "sha256": "3650ada0c2fa807d20cdccc320ce45a28f493099e29c111f8cd7a4b3388bb65a"
     },
     {
       "path": "tower-herofx-r1511.js",
@@ -80714,8 +80744,8 @@
     },
     {
       "path": "world-doors-r83.js",
-      "bytes": 17546,
-      "sha256": "9936918ed390740e5d1af679bed5476494cdc4726370a273a030f3e80c65046e"
+      "bytes": 17912,
+      "sha256": "f53ae0bbd7e1e00c1cce7bd5c9fa2ec93b647a318374688c231dc4a3c20f211f"
     },
     {
       "path": "world-environment-r81.js",
@@ -80744,13 +80774,13 @@
     },
     {
       "path": "world-retro-r89.js",
-      "bytes": 33886,
-      "sha256": "b45b5c99e0a380cfd35732d9dc9ac81982a606a616ac7f4a7d9050586436ee7e"
+      "bytes": 38395,
+      "sha256": "9cd1684d2953ee03fef63029f85c4ac3fa394b56693ea641e3fc324df0533a7b"
     },
     {
       "path": "world-tiles-r118.js",
-      "bytes": 11877,
-      "sha256": "65f36ddf935ae4a8d9e46500c04cf7b4bb652e0666a2ba019798f0628194cec5"
+      "bytes": 14530,
+      "sha256": "c324af1603f06a8d74eff82aed0fc4d755d8edf77e8373d593f2cbcb01b47dea"
     },
     {
       "path": "world-visual-r78.js",
@@ -80763,8 +80793,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 16152,
-  "totalBytes": 2300102075,
+  "fileCount": 16158,
+  "totalBytes": 2301101813,
   "webHTMLSha256": "1f7d4c7f4b766f2ef740cfb745b1962e891099276c3dccd1dcb49ddf3955f0c6",
   "largest": [
     {

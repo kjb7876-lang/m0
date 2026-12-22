@@ -21,7 +21,8 @@ const HELD=Object.freeze({
  michaela:['michaela_Weapon'],slayer:['slayer_Weapon','contact-slayer-faceted-blade','contact-slayer-central-engraving','contact-slayer-quillon'],
  hunter:['hunter_Weapon','contact-bowstring-top','contact-bowstring-bottom'],gunner:['gunner_Weapon','contact-blue-outer-accent'],persona:[],ego:[]});
 const SEOHA_HELD=new Set(['Blue steel sleeve shard','Muted steel hilt']);
-const INK=Object.freeze({color:0x3a1612,width:.024});
+// 먹 테두리만은 본편 값(붉은 갈색 .024)을 쓰지 않는다: 3인칭은 영웅이 화면 절반을 차지해, 그 굵기면 얇은 옷 겹을 뚫고 나와 붉은 얼룩으로 번진다(R1544)
+const INK=Object.freeze({color:0x160f12,width:.006});
 const stats={revision:REV,grafts:0,graftFallback:0,bytesHit:0,weaponLoads:0,weaponHit:0,dressed:0,armed:0,hidden:0,inks:0,errors:0};let lastError=null;
 const fail=e=>{stats.errors++;lastError=String(e&&e.message||e).slice(0,240);};
 const BYTES=new Map(),WEAPON=new Map();// url|id → Promise<ArrayBuffer>, glb url → Promise<scene>

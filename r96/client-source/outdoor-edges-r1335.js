@@ -20,17 +20,22 @@ function zoneOf(frame){const L=frame?.exploration;if(frame?.id!=null)return fram
 // R204 바위 판이 보이면(유기 지형 지역) 이 지역은 R204 가 맵 밖까지 그린다 → 덮지 않는다.
 const r204On=R=>{const p=R.spatialRoot?.getObjectByName?.('r204-plateau');return !!(p&&p.visible&&p.layers?.mask!==0);};
 function voidMat(R){if(R.r1335VoidMat)return R.r1335VoidMat;const T=R.T,m=new T.MeshBasicMaterial({color:VOID,side:T.DoubleSide,depthTest:true,depthWrite:true,toneMapped:false});m.name='r1335-outer-void';R.spatialResources?.add?.(m);return R.r1335VoidMat=m;}
+const drop=m=>{for(const x of [m,...(m.children||[])])x.geometry?.dispose?.();};
+// R1537: 경계 안쪽 외벽 둘레(땅 판도 뚜껑도 없는 자리)는 아무것도 안 그려져, 빛 보정을 받아 조금 밝은 맵 밖 어둠 판과 새까만 띠로 갈라졌다(옥상의 순환)
+//  → 같은 재질 판을 경계 안 바닥 훨씬 아래에 한 장 더 깐다. 바닥·땅 판·뚜껑은 모두 이보다 위라 가려지지 않고, 경계선에 틈이 안 보이게 바깥 판 밑으로 두 칸 겹친다.
+function under(R,[x0,y0,x1,y1]){const T=R.T,D=-.6,M=2,g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([x0-M,D,y0-M,x1+M,D,y0-M,x1+M,D,y1+M,x0-M,D,y1+M],3));g.setIndex([0,2,1,0,3,2]);g.computeVertexNormals();
+ const m=new T.Mesh(g,voidMat(R));m.name='r1537-inner-void';m.layers.set(2);m.userData={presentationOnly:true,collisionChanged:false};return m;}
 function syncRing(R,frame){const old=R.r1335Ring,cap=R.r100Cap,r=zoneOf(frame),L=frame?.exploration;
  if(!ringZone(r)||!L||!cap||!cap.visible||cap.parent!==R.spatialRoot||!R.spatialRoot||!R.T||r204On(R)){if(old&&old.visible){old.visible=false;stats.hidden++;}return;}
  if(old&&old.userData.layout===L&&old.parent===R.spatialRoot){old.visible=true;stats.reused++;return;}
- if(old){old.parent?.remove(old);old.geometry?.dispose?.();R.r1335Ring=null;}
+ if(old){old.parent?.remove(old);drop(old);R.r1335Ring=null;}
  const rs=rects(L.bounds);if(!rs.length)return;const T=R.T,pos=[],idx=[];
  for(const q of rs){const i=pos.length/3;for(const[x,y]of[[q.x,q.y],[q.x+q.width,q.y],[q.x+q.width,q.y+q.depth],[q.x,q.y+q.depth]])pos.push(x,LIFT,y);idx.push(i,i+2,i+1,i,i+3,i+2);}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();
  const mesh=new T.Mesh(g,voidMat(R));mesh.name='r1335-outer-void';mesh.layers.set(2);
- mesh.userData={presentationOnly:true,collisionChanged:false,r1335OuterVoid:true,layout:L};R.spatialRoot.add(mesh);R.r1335Ring=mesh;stats.rings++;}
+ mesh.userData={presentationOnly:true,collisionChanged:false,r1335OuterVoid:true,layout:L};mesh.add(under(R,L.bounds));R.spatialRoot.add(mesh);R.r1335Ring=mesh;stats.rings++;}
 const C=window.StoryPhase1?.ThreeRenderer?.prototype;
 if(K&&C?.ensureHospitalRoofsR2){const base=C.ensureHospitalRoofsR2;C.ensureHospitalRoofsR2=function(frame){const out=base.call(this,frame);try{syncRing(this,frame);}catch(e){fail(e);}return out;};}
-if(C?.clearScene){const base=C.clearScene;C.clearScene=function(...a){try{this.r1335Ring?.geometry?.dispose?.();}catch(_){}this.r1335Ring=null;this.r1335VoidMat=null;return base.apply(this,a);};}
+if(C?.clearScene){const base=C.clearScene;C.clearScene=function(...a){try{if(this.r1335Ring)drop(this.r1335Ring);}catch(_){}this.r1335Ring=null;this.r1335VoidMat=null;return base.apply(this,a);};}
 window.__STORYWORLD_OUTDOOR_EDGES_R1335__=Object.freeze({revision:REV,VOID,ringZone,rects,inspect:()=>({revision:REV,on,linked:!!K,stats:{...stats},lastError})});
 })();
