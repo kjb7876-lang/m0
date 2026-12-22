@@ -75,17 +75,23 @@ function makeLayer(){const s=stageEl();if(!s)return null;let el=document.getElem
 function grainURL(){if(grainCanvas)return grainCanvas;const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');if(!g)return null;const im=g.createImageData(128,128);
  for(let i=0;i<im.data.length;i+=4){const v=Math.random()*255|0;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255;}g.putImageData(im,0,0);grainCanvas=c.toDataURL('image/png');return grainCanvas;}
 const part=n=>layer?.querySelector('[data-c="'+n+'"]');
-function applyGrade(force=false){const G=GRADE[prefs.horror];const key=prefs.horror+'|'+prefs.grain+'|'+prefs.lightPool+'|'+lowFx();if(!force&&key===lastGradeKey)return;lastGradeKey=key;
+// R1531: 화면 색 필터는 장면마다 '걸려 있어야 할 값'을 계산해 다를 때만 쓴다. 전에는 90장면마다 한 번만 다시 봐서
+//  첫 진입(다크 톤이 뒤늦게 준비됨)·밤 구역·사몽 분위기 구역·3D 캔버스 교체 뒤 최대 90장면 동안 뿌연 화면이 보이다가 갑자기 짙어졌다.
+const gradedR1531=new WeakMap();
+function wantedR1531(){const G=GRADE[prefs.horror];
  // R123: 다크 판타지 톤(dark-r123.js)이 있으면 녹·피 쪽 색을 필터 끝에 덧붙인다(호러 끔이어도 그 톤만은 따로 끌 수 있다).
  let dk='';try{dk=(window.__STORYWORLD_DARK_R123__?.filter?.()||'')+(window.__STORYWORLD_MOOD_R123__?.filter?.()||'');}catch(_){}// R124: 사몽 구역 분위기 필터(흑과 백)도
+ return G?G.filter+dk:dk.trim();}
+function syncFilterR1531(force){
  // R147: 휴대폰에서는 3D 화면 전체에 거는 CSS 색 필터를 뺀다(매 장면 화면 전체를 한 번 더 처리해 렉의 큰 원인). 어둡게 하는 덮개·비네트는 그대로.
  const mob=(()=>{try{return !!window.__STORYWORLD_MOBILE_R63__?.isMobile?.();}catch(_){return false;}})();stats.mobileNoFilter=mob;
- for(const c of worldCanvases())c.style.filter=mob?'':(G?G.filter+dk:dk.trim());
+ const want=wantedR1531(),k=mob+want;for(const c of worldCanvases())if(force||gradedR1531.get(c)!==k){gradedR1531.set(c,k);c.style.filter=mob?'':want;}}
+function applyGrade(force=false){const G=GRADE[prefs.horror];const key=prefs.horror+'|'+prefs.grain+'|'+prefs.lightPool+'|'+lowFx();if(!force&&key===lastGradeKey)return;lastGradeKey=key;syncFilterR1531(true);
  if(!layer)layer=makeLayer();if(!layer)return;layer.style.display=G?'block':'none';if(!G)return;
  part('vig').style.background='radial-gradient(ellipse 75% 70% at 50% 48%,rgba(0,0,0,0) 46%,rgba(4,2,8,'+G.vig+') 100%)';
  const gr=part('grain');if(prefs.grain&&!lowFx()){const u=grainURL();if(u){gr.style.backgroundImage='url('+u+')';gr.style.opacity=String(G.grain*(reduced()?.5:1));}}else gr.style.opacity='0';}
 let poolCss='';
-function frame(){try{stats.frames++;const G=GRADE[prefs.horror];if(!G||!layer||!live()){if(layer&&!live())part('pulse').style.opacity='0';return;}
+function frame(){try{stats.frames++;syncFilterR1531(false);const G=GRADE[prefs.horror];if(!G||!layer||!live()){if(layer&&!live())part('pulse').style.opacity='0';return;}
  if(lastGradeKey.split('|')[3]!==String(lowFx())||stats.frames%90===0)applyGrade(true);
  // 영웅 불빛 원: 영웅 주변은 밝게, 바깥은 어둡게
  const pool=part('pool'),s=stageEl();if(prefs.lightPool&&typeof project==='function'&&s){const q=project(player.x,player.y),[r,c,cr]=rectsR152(s),
