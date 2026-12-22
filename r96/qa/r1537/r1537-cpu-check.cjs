@@ -10,11 +10,14 @@
 //  ⑩ 쉼터 복도에 비스듬히 선 빈 사각 문틀(R55)
 //  ⑨ 야외 둔덕 뚜껑이 맵 앞 가장자리에 선 영웅 하반신을 덮던 것(R89 투시가 R100·R1332 뚜껑에는 안 붙음)
 //  ⑧ 초침의 숲 모래길이 맨바닥 위에 자로 자른 보라 띠로 끊기던 것(R204)
+//  ⑬ 탑 완전 3D 보스의 빛 메시(fx-*)가 불투명한 공·쐐기로 보이던 것(R1487 이 R1410 의 빛 처리를 빠뜨림)
+//  ⑭ 탑 3인칭 영웅의 먹 테두리가 옷 위까지 붉은 얼룩으로 번지던 것(R1509 가 멀리서 보는 쿼터뷰 굵기를 그대로 씀)
+//  ⑮ 떨어진 포인트 구슬 위 +N 표지판의 검은 바탕이 그림자로 오해돼 테두리 밖으로 끌려 내려가던 것(R113 접지)
 //  ④ 보스방 가운데 외딴 1칸 바위 조각(dist03·dist05·ep1b01·ep1b08 의 (10,9))
 const fs=require('fs'),path=require('path'),vm=require('vm'),crypto=require('crypto');
 const R=path.join(__dirname,'..','..'),RT=path.join(R,'runtime-text'),C=f=>fs.readFileSync(path.join(R,'client-source',f),'utf8');
 const checks=[];const ok=(n,p,d)=>checks.push({name:n,pass:!!p,detail:d});
-const FILES=['cave-r204.js','world-retro-r89.js','props-declutter-r1366.js','edges-r188.js'];
+const FILES=['cave-r204.js','world-retro-r89.js','props-declutter-r1366.js','edges-r188.js','tower-full3d-r1487.js','tower-hero-model-r1509.js','play-r113.js'];
 const man=new Map(JSON.parse(fs.readFileSync(path.join(R,'runtime-manifest.json'),'utf8')).files.map(f=>[f.path,f.sha256]));
 for(const f of FILES){const s=fs.readFileSync(path.join(RT,f));ok(f+' 배포 사본·목록 해시가 원본과 같다',s.toString('utf8')===C(f)&&man.get(f)===crypto.createHash('sha256').update(s).digest('hex'));}
 ok('pages.yml 이 이 검사를 돌린다',fs.readFileSync(path.join(R,'..','.github','workflows','pages.yml'),'utf8').includes('r96/qa/r1537/r1537-cpu-check.cjs'));
@@ -132,5 +135,36 @@ const sandbox=()=>{class Probe{render(){this.camera.layers.set(2);this.renderer.
   W.map=B;W.color.v=9;c.F(r);ok('벽 그림이 바뀌면 복제 재질도 따라간다',wall.map===B&&wall.color.v===9);ok('회귀: 덮개·전용 그림 벽은 그대로',cap.map===A&&cap.color.v===2&&art.map===X&&art.color.v===3);
   let e=null;try{c.F({});c.F({wallMaterial:null,wallRows:new Map()});}catch(x){e=String(x);}ok('경계: 벽이 없는 렌더러',e===null,e);}
  ok('장면마다 부른다',/freshWalls\(this\)/.test(retro));}
+// ---- ⑬ ----
+{const src=C('tower-full3d-r1487.js'),m=src.match(/const BOSS_FX=[^\n]*\nfunction applyBossFx\([\s\S]*?\n\}/),rim=src.match(/const RIM=fz[\s\S]*?\nconst wrapAng/)[0].replace(/\nconst wrapAng$/,'');
+ ok('탑 보스 빛 재질 처리 함수가 있다',!!m);
+ if(m){const T={AdditiveBlending:2,Color:function(){this.multiplyScalar=()=>this;}},ctx=vm.createContext({fz:Object.freeze,Object,Array});vm.runInContext(m[0]+'\n'+rim+'\nthis.fx=applyBossFx;this.rim=applyRim;',ctx);
+  const mat=name=>({name,isMeshStandardMaterial:true,opacity:1,transparent:false,blending:1,depthWrite:true,alphaTest:0,userData:{}}),mesh=x=>({isMesh:true,userData:{},material:x,castShadow:true}),tree=(...L)=>({traverse(f){f({isMesh:false});L.forEach(f);}});
+  const body=mat('baked'),halo=mat('fx-GlowHalo'),core=mat('glow-core'),wedge=mat('fx-FXThrust'),none=mat(undefined),A=[mesh(body),mesh(halo),mesh(core),mesh([wedge,none])],o=tree(...A);
+  ok('빛 메시만 센다(fx-* 2장)',ctx.fx(T,o)===2);ctx.rim(T,o);
+  for(const x of [halo,wedge])ok(x.name+' 는 옅은 더하기 빛',x.transparent===true&&x.opacity<=.35&&x.opacity>0&&x.blending===2&&x.depthWrite===false,x);
+  ok('빛 메시에는 테두리광을 더하지 않는다(하얗게 타지 않게)',!halo.onBeforeCompile&&!wedge.onBeforeCompile);
+  ok('빛 메시는 그림자를 드리우지 않는다',A[1].castShadow===false&&A[3].castShadow===false&&A[0].castShadow===true);
+  for(const x of [body,core,none])ok((x.name||'이름 없는')+' 재질은 불투명한 몸 그대로·테두리광 유지',x.transparent===false&&x.opacity===1&&x.blending===1&&x.depthWrite===true&&!!x.onBeforeCompile);
+  ok('두 번 불러도 같다',ctx.fx(T,o)===2&&halo.opacity<=.35);ok('빈 입력',ctx.fx(null,o)===0&&ctx.fx(T,null)===0);
+  const q=C('mob-3d-hf-r1410.js').match(/const FX_ALPHA=([.\d]+)/);ok('쿼터뷰(R1410)와 같은 진하기',Math.abs(halo.opacity-Number(q[1]))<1e-9);}
+ const build=src.slice(src.indexOf('const boss=actor(T,bossG'));ok('보스를 세울 때 테두리광보다 먼저 부른다',/^[^\n]*applyBossFx\(T,boss\.obj\)[^\n]*applyRim\(T,boss\.obj\)/.test(build));}
+// ---- ⑭ ----
+{const src=C('tower-hero-model-r1509.js'),INK=vm.runInNewContext('('+src.match(/const INK=Object\.freeze\((\{[^}]*\})\)/)[1]+')'),fn=src.match(/function inkShell\([\s\S]*?return s;\}/)[0];
+ ok('탑 영웅 테두리는 가까운 시점에 맞게 얇다(0 은 아님)',INK.width>0&&INK.width<=.008,INK);ok('테두리 색은 먹색에 가깝다(붉은 얼룩으로 안 읽힘)',[16,8,0].every(k=>(INK.color>>k&255)<=0x1c)&&(INK.color>>16&255)-(INK.color&255)<=8,INK.color.toString(16));
+ const added=[],T={BackSide:1,MeshBasicMaterial:function(o){Object.assign(this,o);this.userData={};},SkinnedMesh:function(g,m){Object.assign(this,{geometry:g,material:m,userData:{},bind(){},position:{copy(){}},quaternion:{copy(){}},scale:{copy(){}}});}};
+ const mk=(sx)=>({geometry:{},scale:{x:sx},position:{},quaternion:{},renderOrder:2,parent:{add:x=>added.push(x)}}),ink=vm.runInNewContext('('+fn+')',{INK,stats:{inks:0},Math});
+ for(const sx of [1,.001,0]){const s=ink(T,mk(sx)),sh={vertexShader:'#include <begin_vertex>'};s.material.onBeforeCompile(sh);const w=+sh.vertexShader.match(/objectNormal \) \* ([\d.]+)/)[1];ok('굵기는 메시 배율과 상관없이 같다 scale='+sx,sx?Math.abs(w*sx-INK.width)<1e-6:Number.isFinite(w),w);}
+ ok('회귀: 쿼터뷰(R1302) 테두리 값은 그대로',/const INK=\{color:0x3a1612,width:\.024\}/.test(C('hwando-3d-r1302.js')));}
+// ---- ⑮ ----
+{const src=C('play-r113.js'),run=(id,room)=>{const sb={console,Math,JSON,setTimeout:()=>0,localStorage:{getItem:()=>null,setItem(){}},started:true,time:10,zoom:1,TILE:34,modal:null,loading:false,auto:false,keys:new Set(),joystickVector:{x:0,y:0},effects:[],projectiles:[],
+  player:{hero:'hwando',x:10,y:10,hp:100},cam:{x:0,y:0},room:{enemies:[],props:room||[]},blocked:(x,y,r)=>x+r>=20,project:(x,y)=>({x:(x-y)*17,y:(x+y)*8.5}),facing:()=>'left',moveActor(){},blink(){},tick(){},draw(){},drawHero(){},drawEnemy(){},drawEffect(){}};
+  sb.window=sb;sb.document={createElement:()=>({getContext:()=>null}),addEventListener(){},querySelector:()=>null,getElementById:()=>null};sb.addEventListener=()=>{};
+  sb.StoryPhase1={DrawCommands:class{constructor(){this.commands=[];this.dpr=1;}point(x,y){return[x,y];}scope(o,fn){return fn();}}};vm.createContext(sb);vm.runInContext(src,sb);
+  const owner={id,kind:'prop',x:12,y:10},q=sb.project(12,10),img={src:'orb.webp'},box=(x0,y0,x1,y1)=>[[x0,y0],[x1,y0],[x1,y1],[x0,y1]];sb.__STORYWORLD_PLAY_R113__.sinkPlan(img,[0,0,10,10],0);const rec=new sb.StoryPhase1.DrawCommands();
+  rec.scope(owner,()=>{rec.commands.push({kind:'image',owner:{...owner},image:img,sourceRect:[0,0,10,10],points:box(q.x-10,q.y-41,q.x+10,q.y-21)},{kind:'fill',owner:{...owner},paths:[{points:box(q.x-15,q.y-61,q.x+15,q.y-46)}]},{kind:'stroke',owner:{...owner},paths:[{points:box(q.x-15,q.y-61,q.x+15,q.y-46)}]});});
+  return {img:rec.commands[0].points,fill:rec.commands[1].paths[0].points,line:rec.commands[2].paths[0].points,want:box(q.x-10,q.y-41,q.x+10,q.y-21)};};
+ const J=JSON.stringify;for(const id of ['r71:point-drop:a','r71:point-drop:u202:7']){const r=run(id);ok('+N 바탕과 테두리가 같은 자리 '+id,J(r.fill)===J(r.line),r);ok('표지판 구슬은 제 높이에 그대로 '+id,J(r.img)===J(r.want),r.img);}
+ const g=run('prop:crate-1');ok('회귀: 보통 조형물의 그림자는 여전히 밑동으로 모인다',J(g.fill)!==J(g.line));}
 const bad=checks.filter(c=>!c.pass);for(const c of checks)console.log((c.pass?'ok   ':'FAIL ')+c.name+(c.pass||c.detail===undefined?'':' '+JSON.stringify(c.detail)));
 console.log('R1537 CPU '+(checks.length-bad.length)+'/'+checks.length);process.exitCode=bad.length?1:0;
