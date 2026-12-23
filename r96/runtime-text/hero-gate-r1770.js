@@ -9,7 +9,7 @@
  */
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_HERO_GATE_R1770__)return;
-const REV='R1770-hero-gate-2',KEY='storyworld.r1770.heroGate',ROOT='assets/r1770/';
+const REV='R1770-hero-gate-3',KEY='storyworld.r1770.heroGate',ROOT='assets/r1770/';
 const F=Object.freeze,G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}};
 let on=G(()=>localStorage.getItem(KEY),null)!=='off';
 const stats={opened:0,staged:0,swaps:0,eyes:0,fallbacks:0,keys:0,swipes:0,coop:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.message||e).slice(0,200);};
@@ -61,7 +61,7 @@ function sheet(){const r=[],a=(s,d)=>r.push(s.split('§').join(P)+'{'+d.split(';
  a(in_('.x-ghost'),'position:absolute;right:-1%;top:-4%;font:400 clamp(180px,34vw,560px)/.86 "SWBrush",serif;letter-spacing:-.04em;color:var(--c);opacity:.1;white-space:nowrap');
  a(in_('.x-floor'),'position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(180deg,#08070acc 0,transparent 20%,transparent 56%,#08070ae8 84%,#08070a 100%),radial-gradient(34% 62% at 0 0,#08070af2 0,#08070ab0 58%,transparent 100%),linear-gradient(90deg,#08070acc 0,transparent 22%,transparent 46%,#08070aa8 66%,#08070ad8 100%)');
  a(in_('.x-mote'),'position:absolute;z-index:3;bottom:16%;width:3px;height:7px;border-radius:60% 40% 60% 40%;background:var(--l);opacity:0~;pointer-events:none;animation:x1770mote linear infinite');
- a(in_('.x-eye'),'position:absolute;z-index:3;left:-2%;width:59%;top:20%;height:min(16vw,34%);pointer-events:none;opacity:0~;overflow:hidden;clip-path:polygon(0 22%,100% 0,100% 78%,0 100%);-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 16%,#000 74%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 16%,#000 74%,transparent 100%)');
+ a(in_('.x-eye'),'position:absolute;z-index:3;left:-5.4%;width:59%;top:20%;height:min(16vw,34%);pointer-events:none;opacity:0~;overflow:hidden;clip-path:polygon(0 22%,100% 0,100% 78%,0 100%);-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 16%,#000 74%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 16%,#000 74%,transparent 100%)');
  a(in_('.x-eye i'),'position:absolute;inset:0;background-image:var(--eye);background-size:200% 200%;background-position:100% 100%~;filter:contrast(1.08)');
  a(in_('.x-eye::after'),'content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 60%,color-mix(in srgb,var(--c) 38%,transparent))');
  a('§ .x-swap .x-eye','animation:x1770eye .78s cubic-bezier(.2,.8,.2,1) var(--sk,0ms) both');a('§ .x-swap .x-eye i','animation:x1770look .78s steps(1,end) var(--sk,0ms) both');
@@ -118,7 +118,7 @@ function sheet(){const r=[],a=(s,d)=>r.push(s.split('§').join(P)+'{'+d.split(';
  const main=r.join('\n');
  // 휴대폰 가로
  r.length=0;
- a('§','padding-top:max(8px,env(safe-area-inset-top))');a('§>*:not(:where(#r263Stage,#r600Stage,.x-stage))','max-width:30vw');a('§>h2','font-size:15px;margin-bottom:2px');a('§>.small,§>p','font-size:11px;line-height:1.4;margin-bottom:2px;max-width:21vw');a('§.x-coop .x-stage .pt','left:43%');
+ a(in_('.x-eye'),'top:max(25%,110px);width:53.6%;height:min(14.6vw,34%)');a('§','padding-top:max(8px,env(safe-area-inset-top))');a('§>*:not(:where(#r263Stage,#r600Stage,.x-stage))','max-width:30vw');a('§>h2','font-size:15px;margin-bottom:2px');a('§>.small,§>p','font-size:11px;line-height:1.4;margin-bottom:2px;max-width:21vw');a('§.x-coop .x-stage .pt','left:43%');
  a(in_('.pt')+','+in_('.x-sil'),'left:38%');
  a(row,'height:78px;gap:3px;bottom:max(6px,env(safe-area-inset-bottom));left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right))');a(cell,'height:68px;max-width:92px');a(pick(),'transform:translateY(-8px)');
  a(cell.split(',').map(s=>s+' strong,'+s+'>span:not(.r1046tag):not(.r1113tag)').join(','),'font-size:11px;bottom:3px');a(pick(' strong')+','+pick('>span:not(.r1046tag):not(.r1113tag)'),'font-size:11.5px');a(each('[data-x-tag]::after'),'font-size:9.5px;padding:3px 5px 0 0');
@@ -132,7 +132,7 @@ function sheet(){const r=[],a=(s,d)=>r.push(s.split('§').join(P)+'{'+d.split(';
  a('§','padding-top:max(10px,env(safe-area-inset-top))');a('§>*:not(:where(#r263Stage,#r600Stage,.x-stage))','margin-left:16px;margin-right:16px;max-width:none');a('§>h2','font-size:17px;margin-bottom:2px');a('§>.small,§>p','font-size:11.5px;line-height:1.45;max-width:80%;margin-bottom:2px');
  a(stage,'background:radial-gradient(90% 46% at 50% 30%,color-mix(in srgb,var(--c) 22%,#0b090d),#08070a 90%)');
  a(in_('.pt'),'left:50%;top:8%;bottom:auto;height:min(66%,128vw);width:auto');a('§.x-coop .x-stage .pt','top:22%');a(in_('.pt img'),'-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 24%,#000 76%,transparent 100%),linear-gradient(180deg,transparent 0,#000 12%,#000 62%,transparent 98%);mask-image:linear-gradient(90deg,transparent 0,#000 24%,#000 76%,transparent 100%),linear-gradient(180deg,transparent 0,#000 12%,#000 62%,transparent 98%)');a(in_('.x-sil'),'left:50%;top:0;height:64%');a(in_('.x-ghost'),'font-size:62vw;top:2%');
- a(in_('.x-floor'),'background:linear-gradient(180deg,#08070aee 0,#08070aa0 11%,transparent 21%,transparent 32%,#08070ad0 54%,#08070a 70%)');a(in_('.x-eye'),'top:16%;width:104%;height:30vw');
+ a(in_('.x-floor'),'background:linear-gradient(180deg,#08070aee 0,#08070aa0 11%,transparent 21%,transparent 32%,#08070ad0 54%,#08070a 70%)');a(in_('.x-eye'),'top:16%;left:-2%;width:104%;height:30vw');
  a(row,'left:10px;right:10px;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 56px);height:auto;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 2px;align-items:flex-end');
  a(cell,'flex:0 0 calc((100% - 2px*(var(--cols) - 1))/var(--cols));width:auto;max-width:none;height:clamp(50px,10.4vh,84px)');a(pick(),'transform:translateY(-4px)');
  a(cell.split(',').map(s=>s+' strong,'+s+'>span:not(.r1046tag):not(.r1113tag)').join(','),'font-size:11px;bottom:3px;right:4%');a(pick(' strong')+','+pick('>span:not(.r1046tag):not(.r1113tag)'),'font-size:11.5px');a(each('[data-x-tag]::after'),'font-size:9.5px;padding:3px 5px 0 0');
