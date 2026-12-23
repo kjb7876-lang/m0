@@ -228,7 +228,7 @@ function consume(r,commands){
   try{const e=enemyById(eid),dead=!!(e&&(e.hp<=0))||b.owner.alive===false;if(dead&&i.deadAt==null)i.deadAt=Number.isFinite(Number(e?.deadAt))?Number(e.deadAt):t;if(!dead)i.deadAt=null;
    if(dead&&t-i.deadAt>=(window.__STORYWORLD_BOSS_LIFE_R1484__?.deathHold?.(i,DEATH_HOLD)??DEATH_HOLD)){hide(i);i.seen=t;for(const c of b.rows)drop.add(c);continue;}
    if(!dead)measure2D(i,b.rows);window.__STORYWORLD_MOB3D_STYLE_R1325__?.sample?.(i,b.rows);
-   if(Number.isFinite(i.targetU))i.target=i.targetU*pxPerUnit(r);
+   const tU=window.__STORYWORLD_MOB_DIM_R1385__?.bodySize?.('r1317',i,e)??i.targetU;if(Number.isFinite(tU))i.target=tU*pxPerUnit(r);
    attach(r,i);setOrder(i,Number.isFinite(b.order)?b.order:12);i.x=Number(b.owner.x);i.y=Number(b.owner.y);i.h=Number(b.owner.renderHeight)||0;animate(i,e,dead,t,dead?1:b.alpha);place(i,r,i.x,i.y,i.h);window.__STORYWORLD_BOSS_LIFE_R1484__?.apply?.(i,e,dead,t);i.seen=t;
    for(const c of b.rows)drop.add(c);}catch(e){fail(e);hide(i);}}
  for(const i of [...inst.values()]){if(i.seen===t)continue;const e=enemyById(i.id);

@@ -75,6 +75,16 @@ for(const [tag,kid,e,src] of CASES)for(const [label,mode,x,duel,want] of [['켬'
  let left=60,f=10,n0=0;while(left&&f<200){let k=0;for(let i=0;i<left&&i<60;i++)if(D.mayCreate(i%2?'a':'b','x',f))k++;ok(k<=3,'장면마다 3구 이하');left-=k;f++;n0++;}ok(left===0&&n0<=24,'60마리도 끝까지 다 만들어짐 '+n0+'장면');
  const E=world({room:room0('dist01')}).D();ok([1,2,3,4,5,6].every(()=>E.mayCreate('a','x',1)),'회귀: 이야기는 제한 없음');const U=world({room:room0('dist01',{towerR1431:true})}).D();ok([1,2,3,4,5].every(i=>U.mayCreate('a','k'+i,1)),'회귀: 탑은 제한 없음');
  for(const f2 of Object.values(OVER))ok(/if\(!i&&window\.__STORYWORLD_MOB_DIM_R1385__\?\.mayCreate\?\.\(/.test(fs.readFileSync(CS+f2,'utf8')),'나눠 만들기를 물어봄 '+f2);}
+// 8a-2) R1783: 새로 나온 몹은 같은 종류가 이미 잰 몸 크기를 바로 쓴다(재는 30장면 동안 작게 보이지 않게). 무한생존에서만
+{const D=world({room:room0('dist01',{survivalR600:surv()})}).D(),e={name:'보랏빛 알집지기'},el={name:'보랏빛 알집지기 · 짙은 형상'};
+ eq(D.bodySize('r1329',{kind:'egg',targetU:NaN},e),NaN,'처음엔 모름');eq(D.bodySize('r1329',{kind:'egg',targetU:1.5},e),1.5,'잰 값 그대로');eq(D.bodySize('r1329',{kind:'egg'},e),1.5,'새 몹은 같은 종류 값');
+ ok(!Number.isFinite(D.bodySize('r1329',{kind:'egg'},el)),'경계: 큰 정예는 따로');ok(!Number.isFinite(D.bodySize('r1329',{kind:'egg'},{...e,midboss:true})),'경계: 중간보스는 따로');ok(!Number.isFinite(D.bodySize('r1316',{kind:'egg'},e)),'경계: 다른 오버레이는 따로');
+ const E=world({room:room0('dist01')}).D();E.bodySize('r1329',{kind:'egg',targetU:2},e);ok(!Number.isFinite(E.bodySize('r1329',{kind:'egg'},e)),'회귀: 이야기는 예전 그대로');
+ let k=0;for(const f of Object.values(OVER))if(/bodySize\?\.\(/.test(fs.readFileSync(CS+f,'utf8')))k++;eq(k,10,'크기를 재는 오버레이 10개가 물어봄');}
+// 8a-3) R1782: 이야기용 회상 컷신은 무한의 탑에서 틀지 않는다(틀면 '한 번 본 기록'이 남아 이야기에서 못 본다)
+{const src=/^function eligible\(r\)\{.*?\}(?=\/\*|$)/m.exec(fs.readFileSync(CS+'lineart-cine-r880.js','utf8'))[0];
+ const f=new Function('r',"const layer='STORY',SCENES=new Set(['dist01']),solo=()=>true,prefs={seen:[]},finished=()=>false,fresh=null;"+src+';return eligible(r);'),R={id:'dist01',layer:'STORY'};
+ eq(f(R),true,'회귀: 이야기에서는 그대로 튼다');eq(f({...R,survivalR600:{}}),false,'회귀: 무한생존에서는 안 튼다');eq(f({...R,towerR1431:true}),false,'무한의 탑에서는 안 튼다');}
 // 8b) R1782: 본진과 탑 층이 같은 지역이어도 방 찾기·지형 찾기가 탑 방을 돌려준다(두 파일의 실제 줄을 떼어, 무한생존 감싸기가 바깥일 때·안쪽일 때 모두)
 {const vm2=require('vm'),SV=fs.readFileSync(CS+'survival-r600.js','utf8'),TW=fs.readFileSync(CS+'tower-3d-r1431.js','utf8');
  const cut=(src,a,b)=>{const i=src.indexOf(a),j=src.indexOf(b,i);ok(i>=0&&j>i,'조각 '+a.slice(0,30));return src.slice(i,j);};
@@ -90,7 +100,7 @@ for(const [tag,kid,e,src] of CASES)for(const [label,mode,x,duel,want] of [['켬'
   q("back=true");eq(q("getRoom('dist01','STORY')===base"),true,order+': 돌아올 때는 본진 방');q("back=false;tS=null;stage=null;room=base");eq(q("getRoom('dist01','STORY')===base"),true,order+': 나온 뒤 본진 방');}}
 // 9) 이야기의 문 조회 함수, 사본, CI 줄
 ok(/duelSide:\(\)=>/.test(fs.readFileSync(CS+'survival-wings-r1430.js','utf8')),'어느 문인지 묻는 함수');
-for(const f of ['mob3d-master-r1396.js','survival-r600.js','survival-wings-r1430.js','tower-3d-r1431.js',...Object.values(OVER)])eq(fs.readFileSync(ROOT+'/r96/runtime-text/'+f,'utf8'),fs.readFileSync(CS+f,'utf8'),'runtime-text 사본 '+f);
+for(const f of ['mob3d-master-r1396.js','survival-r600.js','lineart-cine-r880.js','survival-wings-r1430.js','tower-3d-r1431.js',...Object.values(OVER)])eq(fs.readFileSync(ROOT+'/r96/runtime-text/'+f,'utf8'),fs.readFileSync(CS+f,'utf8'),'runtime-text 사본 '+f);
 ok(fs.readFileSync(ROOT+'/.github/workflows/pages.yml','utf8').includes('node r96/qa/r1781/r1781-cpu-check.cjs'),'CI 검사 줄');
 console.log('R1781 CPU check OK',n,'assertions');
 })().catch(e=>{console.error(e.message,'\n',String(e.stack).split('\n').slice(1,4).join('\n'));process.exit(1);});

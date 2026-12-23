@@ -36,7 +36,7 @@ try{
  await press();}
  // 무한의 탑: 버튼을 2D 로 두고 들어가도 3D
  ck(await side()==='2D','버튼 2D');await run(4,'N');/* 실제처럼 북쪽 포탈에 선다 */await p.waitForFunction(()=>room?.towerR1431===true&&!loading,null,{timeout:150000,polling:200});
- v=await until(q=>q.n3>0,60000);ck(v.ms>=0,`무한의 탑(버튼 2D): 보스 ${v.names.join(', ')} 3D`);await p.waitForTimeout(1200);await shot('5-tower-3d');
+ v=await until(q=>q.n3>0,60000);ck(v.ms>=0,`무한의 탑(버튼 2D): 보스 ${v.names.join(', ')} 3D`);await p.waitForTimeout(3000);ck(!await A(()=>[...document.querySelectorAll('button')].some(q=>/건너뛰기/.test(q.textContent)&&q.offsetParent!==null)),'탑에서 이야기 회상 컷신이 뜨지 않음');await shot('5-tower-3d');
  ck(!errs.length,'오류 0 '+errs.slice(0,3).join(' | '));
 }catch(e){bad++;console.log('ERR',String(e).slice(0,400));await shot('err').catch(()=>{});}finally{await b.close();}
 console.log(`R1781 BROWSER ${KIND} ${bad?'FAIL '+bad:'OK'} (${n})`);process.exit(bad?1:0);

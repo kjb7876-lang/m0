@@ -45,6 +45,9 @@ const survival=()=>{try{return typeof room==='object'&&!!room&&!!room.survivalR6
 const storyDuel=()=>{try{const q=room.survivalR600;if(!q||q.duelR1430!==true)return false;const side=window.__STORYWORLD_SURVIVAL_WINGS_R1430__?.duelSide?.();return side?side==='E':!q.roster?.samongKey;}catch(_){return false;}};
 const survival3d=()=>mode==='on'&&survival()&&!storyDuel();
 const liveCap=n=>survival3d()?Math.max(n,60):n;// 무한생존 물결 상한(R1507 PC 60·저사양 28)만큼 — 한 화면에 2D 와 3D 가 섞이지 않게
+// R1783: 오버레이는 새 몹마다 30장면쯤 지나야 2D 그림에서 몸 크기를 재어, 계속 새로 나오는 무한생존에서는 그때마다 잠깐 작게 보였다 → 같은 종류(정예·중간보스는 따로)가 이미 잰 크기를 바로 쓴다.
+const SIZE=new Map();
+function bodySize(tag,i,e){const u=i?.targetU;if(!survival3d())return u;const k=tag+':'+i.kind+(/· 짙은 형상/.test(String(e?.name||''))?':e':'')+(/출현 둥지/.test(String(e?.name||''))?':n':'')+(e?.midboss?':m':'');if(Number.isFinite(u)){SIZE.set(k,u);return u;}return SIZE.has(k)?SIZE.get(k):NaN;}
 // R1783: 단계에 들어가 모델이 한꺼번에 준비되면 수십 구를 한 장면에 만들고 텍스처를 올리느라 길게 멈췄다 → 무한생존에서는 한 장면에 3구, 처음 나오는 종류는 1가지까지만.
 //  frame = 묻는 오버레이의 장면 번호. 같은 오버레이가 다른 번호로 물으면 다음 장면이다.
 const MAKE={asked:new Map(),kinds:new Set(),room:null,n:0,fresh:0};
@@ -64,7 +67,7 @@ const want3d=()=>mode==='legacy'?false:survival()?survival3d():explicit?mode==='
 function decide(tag,kid){if(mode!=='legacy'&&preferHere().some(p=>p.replaces===tag+':'+kid))return '2d';if(mode==='legacy'&&!tower())return base.decide(tag,kid);return allowed()&&(TABLE[tag+':'+kid]==='3d'||(tower()||survival3d())&&TOWER3D[tag+':'+kid]==='3d'||survival3d()&&SURVIVAL_EXTRA[tag+':'+kid]==='3d')?'3d':'2d';}
 function use(tag,kid,b){if(mode==='legacy'&&!tower())return base.use(tag,kid,b);return decide(tag,kid)==='3d';}
 function active(tag,b){if(mode==='legacy'&&!tower())return base.active(tag,b);return allowed()&&HAS3D.has(tag);}
-window.__STORYWORLD_MOB_DIM_R1385__=Object.freeze(Object.assign({},base,{revision96:REV,use,active,decide,survival3d,liveCap,mayCreate,fullName,base96:base}));
+window.__STORYWORLD_MOB_DIM_R1385__=Object.freeze(Object.assign({},base,{revision96:REV,use,active,decide,survival3d,liveCap,mayCreate,bodySize,fullName,base96:base}));
 if(zoneApi){const pick0=zoneApi.pick;window.__STORYWORLD_MOB3D_ZONE_R1326__=Object.freeze(Object.assign({},zoneApi,{pick:on=>mode==='legacy'?pick0(on):false}));}
 function set(v){mode=v?'on':'off';explicit=true;try{localStorage.setItem(KEY,mode);}catch(_){}sync();return mode==='on';}
 // R1780 지금 화면이 어느 쪽인가: 고른 적 있으면 그 값, 없으면 이 방에 기본 3D 보스가 있을 때만 3D
