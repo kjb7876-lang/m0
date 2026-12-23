@@ -18,7 +18,7 @@ const ROWS=Object.freeze({
  'mb-kair09-v31231':{burst:'curse',r411:[B+'gravity-well',B+'bone-spikes'],disaster:'wisp',sig:{shape:'rain',sheet:'r1358-kair-elite-54',why:'기억의 시계 파편'}},
  'blue-executor':{burst:'shock',r411:[B+'lightning-strike',B+'gravity-well'],disaster:'flood',sig:{shape:'ring',sheet:'r1358-mb-murder01',why:'세 단계 인과 고정'}}});
 // 보스 이름표 → 새 그림. scale 은 부딪히는 순간의 그림 폭을 판정 원에 맞춘 값.
-//  keep:.5 는 세 겹 고리로 27곳 안팎에 솟는 셋만: 하나씩 걸러 그림이 뭉치지 않고 사이에 설 틈이 보인다(한 번 피해·상한·재사용은 그대로)
+//  keep:.5 는 세 겹 고리로 27곳 안팎에 솟는 여섯만: 하나씩 걸러 그림이 뭉치지 않고 사이에 설 틈이 보인다(한 번 피해·상한·재사용은 그대로)
 const ART=Object.freeze({
  'dist00-boss':{art:'black-root',scale:1.45},'mb-dist02':{art:'bog-burst',scale:1.35,keep:.5},'mb-dist03':{art:'blood-footprint',scale:2},'mb-dist04':{art:'second-death-sword',scale:1.85},'mb-dist05':{art:'last-word-quill',scale:1.9},
  'dist06-boss':{art:'fire-rift',scale:1.4},'mb-dist06':{art:'black-pillar',scale:1.85},'mb-ep1a08':{art:'fluorescent-tube',scale:1.6},'mb-ep1a08s':{art:'surgeon-scalpel',scale:1.5},'mb-ep1a09':{art:'memory-syringe',scale:2},
@@ -27,7 +27,13 @@ const ART=Object.freeze({
  'mb-ep1b09':{art:'spine-copy',scale:1.6},'b06b-boss':{art:'coin-coil',scale:1.9},'mb-ep1b06b':{art:'frost-thorns',scale:1.35},
  'u201-mid':{art:'scan-drone',scale:1.5},'u202-mid':{art:'riot-press',scale:2},'u203-mid':{art:'memory-void',scale:1.8},'u203-boss':{art:'white-gate',scale:1.35},'u204-mid':{art:'struck-dogtag',scale:1.7},
  'u205-mid':{art:'deleted-list',scale:1.6},'u206-mid':{art:'core-cables',scale:1.3,keep:.5},'l305-boss':{art:'spiked-club',scale:1.35},'l301-boss':{art:'six-blades',scale:1.8},'l303-boss':{art:'sleepless-eye',scale:1.7},
- 'mb-kair04-v31231':{art:'sand-scythe',scale:1.65},'mb-kair09-v31231':{art:'clock-shatter',scale:1.6},'blue-executor':{art:'blue-signal',scale:1.65}});
+ 'mb-kair04-v31231':{art:'sand-scythe',scale:1.65},'mb-kair09-v31231':{art:'clock-shatter',scale:1.6},'blue-executor':{art:'blue-signal',scale:1.65},
+ 'kair-great-01':{art:'bone-ribs',scale:1.38},'kair-great-02':{art:'split-wall',scale:1.3},'kair-great-03':{art:'open-hour',scale:1.3},'kair-great-04':{art:'time-furnace',scale:1.5},'kair-great-05':{art:'mercy-palm',scale:2},'kair-great-06':{art:'lifted-column',scale:1.7},
+ 'k103-boss':{art:'siren-wave',scale:1.3},'h103-boss':{art:'ego-claw',scale:1.5},'c102-boss':{art:'command-stake',scale:1.85},'c103-boss':{art:'gold-gate',scale:1.4},'c104-boss':{art:'black-sun',scale:1.4,keep:.5},
+ 'mb-hando01':{art:'false-compass',scale:1.7},'mb-hando02':{art:'silver-nail',scale:1.3},'mb-hando03':{art:'mimic-blade',scale:1.55},'mb-murder01':{art:'wrong-way-car',scale:1.3},'mb-murder02':{art:'vacant-room-key',scale:1.95},'mb-murder03':{art:'falling-window',scale:1.65},
+ 'murder04-mid':{art:'causal-rings',scale:1.45},'c101-mid':{art:'chip-plinth',scale:1.5},'c103-mid':{art:'three-faces',scale:1.85},'c104-mid':{art:'polar-wreck',scale:1.3},'c105-mid':{art:'bio-tank',scale:1.3},'c106-mid':{art:'machine-gavel',scale:1.5},
+ 'kair-elite-49':{art:'time-gear',scale:1.3},'kair-elite-50':{art:'reverse-hourglass',scale:2},'kair-elite-51':{art:'noon-bell',scale:1.65},'kair-elite-52':{art:'frozen-second',scale:2},'kair-elite-53':{art:'mainspring',scale:1.65},'kair-elite-54':{art:'cracked-dial',scale:1.3},
+ 'kair-elite-55':{art:'black-sundial',scale:1.45},'kair-elite-56':{art:'red-hour-hand',scale:1.55},'kair-elite-57':{art:'iron-numerals',scale:1.35},'kair-elite-58':{art:'falling-clocktower',scale:2,keep:.5},'kair-elite-59':{art:'blood-pendulum',scale:1.95},'kair-elite-60':{art:'fog-hands',scale:1.65}});
 let registered=0,drawn=0,lastError=null;
 if(on)try{const A=window.__STORYWORLD_BOSS_IDENTITY_R1346__;if(A?.register)for(const [id,v] of Object.entries(ROWS))if(A.sheetOf(v.sig.sheet)&&A.register(id,v))registered++;}catch(e){lastError=String(e?.stack||e).slice(0,240);}
 if(on)try{const A=window.__STORYWORLD_BOSS_IDENTITY_R1346__;const now=A?.addSheet?Object.fromEntries(A.table().map(r=>[r.id,r])):{};

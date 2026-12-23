@@ -10,7 +10,7 @@
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_BOSS_STAGE_R1641__)return;
 const REV='R1641-boss-stage-1',KEY='storyworld.r1641.stage';
-const RULE=Object.freeze({near:9,see:16,cut:1.6,still:1.1,rise:.17,fall:.24,wait:1.2,at:Object.freeze([.65,.3]),slow:.35,scale:.3,edge:.95,burst:1.5,lead:.7,late:.8});
+const RULE=Object.freeze({near:9,see:16,back:.5,cut:1.6,still:1.1,rise:.17,fall:.24,wait:1.2,at:Object.freeze([.65,.3]),slow:.35,scale:.3,edge:.95,burst:1.5,lead:.7,late:.8});
 let prefs={on:true};try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(typeof s?.on==='boolean')prefs.on=s.on;}catch(_){}
 const stats={cutins:0,phases:0,captions:0,labels:0,draws:0,errors:0};let lastError=null;
 const fail=e=>{stats.errors++;lastError=String(e?.stack||e).slice(0,240);};
@@ -89,7 +89,7 @@ function drawSign(){if(cinema())return;const o=opened();if(o){plate(o,'빈틈',(
 /* 지역 보스 앞을 지키는 중간보스: 이름 카드만 한 번(글·전환 없음). 기둥처럼 서 있기만 하는 것은 뺀다 */
 function minor(row,boss,dt){for(const q of room.enemies)if(q&&q.midboss&&q!==boss&&!q.stationary&&!q.r61Clone&&!q.r61Summoned&&alive(q)&&q.hp<+q.maxHp&&Math.hypot(q.x-player.x,q.y-player.y)<RULE.near){const b=rec(q);if(b.cut)continue;const P=pose(q);b.wait+=dt;if(!P||ask(P.path)||b.wait>=RULE.wait){b.cut=true;cutIn(q,row);}return;}}
 // ── 한 틱 ──
-function step(dt){const t=T();if(t<lastT-.001){book=new WeakMap();sign=cap=null;endCut();sweep(t,true);}lastT=t;washFrame(dt);sweep(t);if(cap&&t>=cap.until)cap=null;if(sign&&(t>=sign.until||!alive(sign.e)))sign=null;
+function step(dt){const t=T();if(t<lastT-RULE.back){/* 예전 기록을 불러옴. 멀티 친구 화면은 방장 기록이 올 때마다 시계가 최대 .2초 되감기므로 그 정도는 이어서 본다 */book=new WeakMap();sign=cap=null;endCut();sweep(t,true);}lastT=t;washFrame(dt);sweep(t);if(cap&&t>=cap.until)cap=null;if(sign&&(t>=sign.until||!alive(sign.e)))sign=null;
  if(cut){if(cut.room!==G(()=>room,null)||!alive(cut.e)||waiting())endCut();else{cut.age+=dt;if(cut.age>=cut.dur)endCut();else cutFrame();}}
  if(foe&&!alive(foe.e)){const q=foe;foe=null;if(q.room===G(()=>room,null)&&q.row.late&&!(q.e.hp>0))say(q.e,q.row,3);}
  if(!allowed()||waiting()||!(player?.hp>0))return;const row=DATA().rowOf(room.id),e=row&&DATA().bossOf(room);if(row&&!cut)minor(row,e,dt);if(!e||!alive(e))return;const b=rec(e),f=e.hp/Math.max(1,+e.maxHp||1),d=Math.hypot(e.x-player.x,e.y-player.y),fight=!!room.engaged||f<.999;if(fight)foe={e,row,room};
