@@ -54,6 +54,8 @@ function pick(way,goal,{free,open,foes=[],keep=[],tall=[],half=44,draw=99,ahead=
 function standing(r){const extra=(k,f)=>{const v=G(()=>window[k]?.[f]?.(r),null);return Array.isArray(v)?v:[];},seen=new Set();
  return[...r.props,...extra('__STORYWORLD_REGIONAL_DETAIL__','decoration'),...extra('__STORYWORLD_ROOMS_R523__','list')].filter(q=>q&&!q.r1674Node&&fin(q.x+q.y)&&!seen.has(q)&&seen.add(q));}
 const drawnHeight=q=>{const h=G(()=>window.__STORYWORLD_PROPS_R102__?.heightOf?.(q),null);return fin(h)&&h>0?h:Number(q.height)||0;};
+/* 꿈의 석상 적(R170 '세뇌당한 기억의 조각'): 움직이지 않고 크다. 곁에 놓으면 장치가 가리고, 장치를 치다 석상을 때린다. 첫 몹이 나온 뒤에야 서므로 그때까지(길어도 3초) 놓기를 미룬다 */
+const STATUE=5,LATE=3,statues=r=>(r.enemies||[]).filter(e=>e&&e.r170Tower&&fin(e.x+e.y)),settled=(r,st)=>!dream(r)||r.samongR103?.r173PlacedKey!==undefined||T()-st.bornAt>=LATE;
 function place(st){const r=st.r,L=r.exploration,en=L?.entry||r.r72Entry||st.from,dr=!!dream(r),g=dr?L?.samongR103?.exit:L?.worldWardR81?.gatherAnchor,roomy=dr?0:ROOMY[r.id]||0,tallNess=dr?st.node.h:HEIGHT[r.id]||100;st.state='none';if(!en||!g||!Array.isArray(r.props)||!fin(en.x+en.y+g.x+g.y))return;
  let p=null;try{p=typeof findPath==='function'?findPath({x:en.x,y:en.y},{x:g.x,y:g.y},r,.31):null;}catch(_){}if(!Array.isArray(p)||!p.length)return;st.way=trail([{x:en.x,y:en.y},...p.filter(v=>v&&fin(v.x+v.y))]);
  const foes=dr?[]:/* 꿈의 몹은 끝없이 다시 나오므로 선 자리를 재지 않는다 */(r.enemies||[]).filter(e=>e&&e.hp>0&&fin(e.x+e.y));
@@ -63,7 +65,8 @@ function place(st){const r=st.r,L=r.exploration,en=L?.entry||r.r72Entry||st.from
  if(!at){const near=standing(r),keep=near.map(q=>({x:q.x,y:q.y,min:Math.max(roomy||1.95,(Number(q.radius)||0)+1.4)}));for(const d of L?.worldR74?.doors||[])if(d&&fin(d.x+d.y))keep.push({x:d.x,y:d.y,min:3.4});for(const e of foes)if(e.spawnState!=='active')keep.push({x:e.x,y:e.y,min:4});/* 숨어 있다가 나타나는 적 */
   const tall=near.filter(q=>q.visible!==false||!r.props.includes(q)).map(q=>({x:q.x,y:q.y,h:drawnHeight(q)})).filter(q=>q.h>=60);
   for(const k of ['__STORYWORLD_VISUAL_R92__','__STORYWORLD_VISUAL_R91__'])for(const v of G(()=>window[k]?.lightPoints?.(),null)||[])if(v&&fin(v.x+v.y)){keep.push({x:v.x,y:v.y,min:1.6});tall.push({x:v.x,y:v.y,h:LAMP});}
-  at=pick(st.way,g,{free:isFree,open,keep,tall,half:Math.min(66,tallNess*(roomy?1:.46)),draw:DRAW[st.node.effect],ahead:dr?14:0,deep:dr?4:0,/* 꿈의 벽은 높아 두 칸 앞의 벽도 장치를 가린다 */foes:foes.filter(e=>e.spawnState==='active')});}
+  for(const e of dr?statues(r):[])tall.push({x:e.x,y:e.y,h:Number(e.r170Tower.h)||170});
+  for(const far of dr&&statues(r).length?[STATUE,3.2,0]:[0]){at=pick(st.way,g,{free:isFree,open,keep:far?[...keep,...statues(r).map(e=>({x:e.x,y:e.y,min:far}))]:keep,tall,half:Math.min(66,tallNess*(roomy?1:.46)),draw:DRAW[st.node.effect],ahead:dr?14:0,deep:dr?4:0,/* 꿈의 벽은 높아 두 칸 앞의 벽도 장치를 가린다 */foes:foes.filter(e=>e.spawnState==='active')});if(at)break;}}
  if(!at)return;
  st.s=at.s;st.before=given?given.before:st.node.before||'assets/'+st.node.art+'.webp';st.after=given?typeof given.after==='string'?given.after:null:st.node.after||(AFTER[r.id]&&!dr?pathOf(AFTER[r.id]):null);for(const f of [st.before,st.after])if(f)image(f);
  st.prop={id:'r1674:node:'+idOf(r),x:at.x,y:at.y,height:Number(given?.h)>0?Number(given.h):tallNess,solid:false,visible:true,autoTargetEligible6:false,r1674Node:true};r.props.push(st.prop);st.state='up';stats.placed++;}
@@ -96,7 +99,7 @@ function arrow(st){const A=nav(),h=hero(),t=T();if(!A?.set||!h)return;if(t<st.lo
 function step(){const r=here(),n=nodeOf(r);if(cur&&cur.r===r&&n&&cur.node!==n){unplace(cur);states.delete(r);cur=null;}if(cur&&(cur.r!==r||!n)){if(cur.r===r||!prefs.on)unplace(cur);else if(cur.arrow){nav()?.clear?.(OWNER);cur.arrow=false;}if(!n&&cur.r===r)states.delete(r);cur=null;}if(!n)return;
  let st=states.get(r);if(!st){const h=hero();st={r,node:n,state:'wait',bornAt:T(),from:h&&{x:h.x,y:h.y},hits:0,lastHit:-9,guideAt:null,guideSeen:-9,nextSwing:0,lookAt:0,away:0,passed:false,quit:false,arrow:false,waiting:false,way:[],s:0,prop:null,before:null,after:null};states.set(r,st);}cur=st;
  const ph=phaseOf(r),t=T();if(ph!==null&&ph!=='route'){if(st.state==='up'||st.state==='wait'){st.state='closed';stats.skipped++;}if(st.arrow){nav()?.clear?.(OWNER);st.arrow=false;}st.waiting=false;return;}
- if(st.state==='wait'){if(st.bornAt>t)st.bornAt=t;if(t-st.bornAt>=.3&&press().ready?.()!==false&&!busy())place(st);return;}
+ if(st.state==='wait'){if(st.bornAt>t)st.bornAt=t;if(t-st.bornAt>=.3&&press().ready?.()!==false&&!busy()&&settled(r,st))place(st);return;}
  if(!st.prop)return;if(!Array.isArray(r.props))return;if(st.checkAt===undefined||t>=st.checkAt||st.checkAt>t+1){st.checkAt=t+.5;if(!r.props.includes(st.prop))r.props.push(st.prop);for(const f of [st.before,st.after])if(f)image(f);/* 지역을 옮기면 엔진(releaseImageMemory)이 그림 기억을 비운다. 다시 들어왔을 때 다시 청한다 */if(st.waiting)st.waiting=!!press().inspect?.()?.waiting;}
  if(st.state==='up')arrow(st);}
 if(typeof tick==='function'){const base=tick;tick=function(...a){const out=base.apply(this,a);try{step();}catch(e){fail(e);}return out;};}
