@@ -67,7 +67,7 @@ function build(id,group){
 function find(scene){
  for(const id of Object.keys(cur))if(cur[id].group.parent!==scene||!cur[id].mount.parent){cur[id].mount.removeFromParent();delete cur[id];}
  if(scanWait-->0)return;scanWait=20;
- for(const c of scene.children){const m=/^r1305-(\w+)-3d-shared$/.exec(c.name||'');const id=m&&m[1];if(!id||!WEAPONS[id]||cur[id]?.group===c||!c.visible)continue;
+ for(const c of scene.children){const m=/^r1305-(\w+)-3d-shared$/.exec(c.name||'');const id=m&&m[1];if(!id||!WEAPONS[id]||cur[id]?.group===c||!c.visible||globalThis.__STORYWORLD_HERO_R1600__?.own?.(c)/* 새 몸(R1600)은 제 무기가 있다 */)continue;
   if(!templates[WEAPONS[id].glb]){load(id);scanWait=0;continue;}const s=build(id,c);if(s)cur[id]=s;}
 }
 function step(scene){

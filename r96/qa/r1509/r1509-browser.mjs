@@ -28,12 +28,14 @@ const probe=()=>p.evaluate(()=>new Promise(res=>{const r=window.__STORYWORLD_PHA
   for(const ch of S.children){let bones=0;ch.traverse(x=>{if(x.isBone||/^(Pelvis|Spine_Chest)$/.test(x.name))bones++;});if(bones&&Math.hypot(ch.position.x-H.x,ch.position.z-H.z)<.6){hero=ch;break;}}
   if(hero){done=true;r.render=o;const out={held:[],heldShown:[],weapon:null,weaponVisible:false,tone:0,mats:0,ink:0,hidden:[]};
    hero.traverse(x=>{if(/^r1509-.*-weapon$/.test(x.name||'')){let v=true;for(let n=x;n;n=n.parent)if(n.visible===false)v=false;let m=0;x.traverse(y=>{if(y.isMesh)m++;});out.weapon={name:x.name,parent:x.parent&&x.parent.name,meshes:m};out.weaponVisible=v&&m>0;}
-    if(x.isMesh){const ms=Array.isArray(x.material)?x.material:[x.material];for(const m of ms){out.mats++;if(m.customProgramCacheKey&&String(m.customProgramCacheKey.call(m)).includes('r1304-hanji-tone'))out.tone++;if(m.userData&&m.userData.r1305Ink)out.ink++;}
+    if(x.isMesh){const ms=Array.isArray(x.material)?x.material:[x.material];for(const m of ms){out.mats++;if(m.customProgramCacheKey&&/r1304-hanji-tone|r1600-look/.test(String(m.customProgramCacheKey.call(m))))out.tone++;if(m.userData&&m.userData.r1305Ink)out.ink++;}
      if(!x.isSkinnedMesh&&!/^r1509-/.test((x.parent&&x.parent.parent&&x.parent.parent.name)||'')){let inW=false;for(let n=x;n;n=n.parent)if(/^r1509-/.test(n.name||''))inW=true;if(!inW){let vis=true;for(let n=x;n&&n!==hero;n=n.parent)if(n.visible===false)vis=false;(vis?out.heldShown:out.hidden).push(vis?x.name+'|'+(Array.isArray(x.material)?x.material:[x.material]).map(q=>q&&q.name).join('+'):x.name);}}}});
    res(out);}}return o.apply(this,arguments);};r.render=f;setTimeout(()=>{if(!done){r.render=o;res(null);}},60000);}));
 const MO=()=>p.evaluate(()=>{const M=window.__STORYWORLD_TOWER_MOTION_R1503__;return M?M.debug():null;});
 const HM=()=>p.evaluate(()=>{const H=window.__STORYWORLD_TOWER_HERO_R1509__;return H?H.inspect():null;});
 const ATTACK={hwando:'Attack_DiagonalSlash',michaela:'Attack_HealPulse',slayer:'Attack_DownCleave',hunter:'Attack_BowShot',gunner:'Attack_AimFire',persona:'Attack_EgoCast',ego:'Attack_AwakenedBurst',seoha:'Attack_EgoCast',neon:'Attack_EgoCast',lauren:'Attack_LanceThrust'};
+// R1600(사용자 12-23 "영웅들도맥스로개선"): 몸과 동작을 새로 만든 영웅 = 새 모델(r1600). 공격은 R1306 조각이 아니라 새 동작 파일로 하고, 숨길 옛 손 무기가 없으며, 재질은 r1600-look 이다.
+const REBUILT=new Set(['slayer']);
 const loadMs={};
 for(let i=0;i<HEROES.length;i++){const id=HEROES[i];
  if(i>0){await p.evaluate(A+'.leave3d("quarter")');await p.waitForFunction(()=>!window.__STORYWORLD_TOWER_FULL3D_R1487__.state().active,null,{timeout:30000});await setHero(id);
@@ -41,10 +43,10 @@ for(let i=0;i<HEROES.length;i++){const id=HEROES[i];
  await waitT(.5);await p.waitForTimeout(1500);/* 무기 GLB 붙기 기다림 */
  const s=await st();const ins=await p.evaluate(A+'.inspect()');const pr=await probe();const m=await MO();
  const clips=(ins.clips&&ins.clips.hero)||null;
- {const h=await HM();ok(`① ${id}: 공격 클립 = 본편(R1306 새 공격 클립${id==='hwando'?' 없음 → 원래':''}, ${ATTACK[id]})`,!!(h&&h.last&&h.last.id===id&&h.last.variant===(id==='hwando'?'stock':'r1306')&&m&&m.heroPrep&&m.heroPrep.atk&&m.heroPrep.atk.name===ATTACK[id]),{variant:h&&h.last,atk:m&&m.heroPrep&&m.heroPrep.atk,clips});}
+ {const h=await HM();ok(`① ${id}: 공격 클립 = 본편(R1306 새 공격 클립${id==='hwando'?' 없음 → 원래':''}, ${ATTACK[id]})`,!!(h&&h.last&&h.last.id===id&&h.last.variant===(id==='hwando'?'stock':REBUILT.has(id)?'r1600':'r1306')&&m&&m.heroPrep&&m.heroPrep.atk&&m.heroPrep.atk.name===ATTACK[id]),{variant:h&&h.last,atk:m&&m.heroPrep&&m.heroPrep.atk,clips});}
  // 본편과 같게: 윤서하는 손목 감개(어두운 재질)는 남기고 칼날·자루 재질만 숨긴다. 드라이브 무기는 본편 R1313·R1309 표에 있는 영웅만(윤서하·페르소나 없음).
  const SEOHA=new Set(['Blue steel sleeve shard','Muted steel hilt']);const shownBad=pr?pr.heldShown.filter(x=>{const ms=(x.split('|')[1]||'').split('+');return id!=='seoha'||ms.every(m=>SEOHA.has(m));}):null;
- ok(`② ${id}: 손에 든 옛 무기 숨김(본편이 숨기는 손 무기 메시가 안 보임)`,!!(pr&&shownBad.length===0&&(id==='persona'||id==='neon'||id==='ego'||pr.hidden.length>0)),pr&&{shown:pr.heldShown,hidden:pr.hidden});
+ ok(`② ${id}: 손에 든 옛 무기 숨김(본편이 숨기는 손 무기 메시가 안 보임)`,!!(pr&&shownBad.length===0&&(id==='persona'||id==='neon'||id==='ego'||REBUILT.has(id)||pr.hidden.length>0)),pr&&{shown:pr.heldShown,hidden:pr.hidden});
  const ARMED=new Set(['hwando','ego','michaela','hunter','gunner','neon','lauren','slayer']);
  ok(`③ ${id}: 드라이브 무기${ARMED.has(id)?'를 손 뼈에 쥠':' 없음(본편과 같음)'}`,ARMED.has(id)?!!(pr&&pr.weaponVisible):!!(pr&&!pr.weapon),pr&&pr.weapon);
  ok(`④ ${id}: 한지 톤 재질·먹 테두리`,!!(pr&&pr.tone>=pr.mats-pr.ink&&pr.ink>0),pr&&{tone:pr.tone,mats:pr.mats,ink:pr.ink});
