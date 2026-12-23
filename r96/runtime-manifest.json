@@ -86509,8 +86509,8 @@
     },
     {
       "path": "combat-read-r409.js",
-      "bytes": 32708,
-      "sha256": "c2c02afb01b9b3c0d0a5b572d5bb2f58b56f29a679c4d57af6dd98c23b977782"
+      "bytes": 33035,
+      "sha256": "e30e279207056ea500379e6420d6b45b726f61f82e258d903fff13e468f62573"
     },
     {
       "path": "combat-sfx-r785.js",
@@ -86829,8 +86829,8 @@
     },
     {
       "path": "ego-motion-r1048.js",
-      "bytes": 23969,
-      "sha256": "39bb3e7653f31b894819591642024816ed15d5f155aa0acdd0838a44c1c7af56"
+      "bytes": 24905,
+      "sha256": "9897f0523ae98aaff434ad73e653d39e792d6b0a246f8fb32ba88770989b341e"
     },
     {
       "path": "ego-paint-r1039.js",
@@ -87194,8 +87194,8 @@
     },
     {
       "path": "hero-fx-3d-r1336.js",
-      "bytes": 6813,
-      "sha256": "bd37e096f691717d0a140229fd79358cb2071229c33c4498e2f1dbb6d213d505"
+      "bytes": 7220,
+      "sha256": "70f25eea1d5049bdd25283229c5e19369f68694de3030e8e8bf368a4efe4ba1d"
     },
     {
       "path": "hero-fx-r102.js",
@@ -87494,8 +87494,8 @@
     },
     {
       "path": "hwando-ink-r945.js",
-      "bytes": 48476,
-      "sha256": "f5d67dc915c97177deab6268ad66573e1558b3fe079ace39eee2c76dc8506ae1"
+      "bytes": 48826,
+      "sha256": "7fb0a6f5812cce1dfdfaa00942020620a3bb4cdf8182d67003e684533d6f34bd"
     },
     {
       "path": "hwando-ink-trace-r1034.js",
@@ -88499,8 +88499,8 @@
     },
     {
       "path": "play-r113.js",
-      "bytes": 34411,
-      "sha256": "803e44e109f83b2d46234ce8fde93aa875e73d0c1a7e24e94b77c364f943557b"
+      "bytes": 37615,
+      "sha256": "7d07c0ff710488e96bc1a1f8d49157cd2788ea4ec0c717cab7dde854b25b1996"
     },
     {
       "path": "play-r115.js",
@@ -89609,7 +89609,7 @@
     }
   ],
   "fileCount": 17921,
-  "totalBytes": 2443304842,
+  "totalBytes": 2443310066,
   "webHTMLSha256": "a05cdc881ef9756ccf1c7d44c3e9a5e5b0ab44573a8c67f65c3f8873820ad23f",
   "largest": [
     {

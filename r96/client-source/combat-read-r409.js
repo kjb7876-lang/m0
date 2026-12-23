@@ -236,7 +236,9 @@ function grow(points,sw,sh,pad){const [a,b,,d]=points,u=[(b[0]-a[0])/sw,(b[1]-a[
  const P=(s,t)=>[a[0]+u[0]*s+v[0]*t,a[1]+u[1]*s+v[1]*t];return [P(-pad,-pad),P(sw+pad,-pad),P(sw+pad,sh+pad),P(-pad,sh+pad)];}
 function aliveEnemy(o){try{if(typeof room==='undefined'||!room?.enemies)return true;if(!Number.isFinite(o?.x))return true;
  let best=null,bd=.9;for(const e of room.enemies){const d=Math.hypot(e.x-o.x,e.y-o.y);if(d<bd){bd=d;best=e;}}return !best||best.hp>0;}catch(_){return true;}}
+const HERO_FX=/\/r100\/sig-(?:aura|gather)-/;
 function bodyOf(c,side){if(!c||c.kind!=='image'||c.mutable||c.owner?.r350||c.owner?.r409||c.owner?.groundAligned===true)return false;
+ /* R1785: 영웅 그리기 안에서 같이 그리는 R100 손그림 오라·소용돌이(EGO·페르소나)는 몸이 아니다 — 테두리가 둘러져 배치 EGO 발밑이 파란 덩어리로 보였다 */if(side==='hero'&&HERO_FX.test(String(c.sourcePath||'')))return false;
  if(!Array.isArray(c.points)||c.points.length!==4||!Array.isArray(c.sourceRect))return false;
  const q=bbox(c);if(!q)return false;const w=q.x1-q.x0,h=q.y1-q.y0;if(w<14||h<18)return false;/* 아주 작은 표지·아이콘은 몸이 아니다 */
  return side==='hero'?c.owner?.kind==='hero':c.owner?.kind==='enemy';}
