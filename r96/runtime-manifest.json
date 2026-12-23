@@ -34994,23 +34994,23 @@
     },
     {
       "path": "assets/r1740/atlas/cult01.webp",
-      "bytes": 52460,
-      "sha256": "7e6e056f3064812a998f4ba4da544c1cf6d8750d5c3fe02b0cd907e99251cc72"
+      "bytes": 76330,
+      "sha256": "2410dcd00237e9b406febb349c1624c57aa5e90992b947081ef47e20c063de15"
     },
     {
       "path": "assets/r1740/atlas/cult02.webp",
-      "bytes": 76528,
-      "sha256": "8e6a1bbfa8496bd29e1f7f1209d900be919eb0d8110e183f7e61578e5c2d3edf"
+      "bytes": 88478,
+      "sha256": "92200e23fae1b5cad7a0db9824a5ad23da232f3a081396265d451094ddf694be"
     },
     {
       "path": "assets/r1740/atlas/cult03.webp",
-      "bytes": 46324,
-      "sha256": "0bf06eabeb269ac82d1f53596525cb8e1a74faf5513a8bccb65e82cd0a93b9ad"
+      "bytes": 60720,
+      "sha256": "bb0d13f21ebf94a3d099e0a02c57b7947c0f9deb28a65b8b5537408394695d07"
     },
     {
       "path": "assets/r1740/atlas/cult04.webp",
-      "bytes": 180916,
-      "sha256": "2f50ebfe44b70179b300111c346e6631dbb184d34a23cbbbd22e1d889982da59"
+      "bytes": 220930,
+      "sha256": "f771cf446a648e75855547cd08ae44f45881176c3d73bb5fb0bb99568e4e6606"
     },
     {
       "path": "assets/r1740/atlas/cult05.webp",
@@ -35019,8 +35019,8 @@
     },
     {
       "path": "assets/r1740/atlas/cult06.webp",
-      "bytes": 53826,
-      "sha256": "e033e78db64f75a8c01f43cf8321ac6d1506c004b234586f8f1197da1fc62509"
+      "bytes": 65010,
+      "sha256": "08f414aa5fbcd37f14843c4fb41939d0be38f29e044e9b7964a84bb9e86ec51c"
     },
     {
       "path": "assets/r1740/atlas/end.webp",
@@ -35128,14 +35128,44 @@
       "sha256": "9f28cb14e7df842829851a9013e3f641d0eb1df1703684744165e8dd73586aee"
     },
     {
+      "path": "assets/r1740/decal/p8-bay.webp",
+      "bytes": 189888,
+      "sha256": "751cad92eff1086b1f7a0ccdef93fe80eac49f8a2dcb71e57cf8de6a1c7a2d22"
+    },
+    {
+      "path": "assets/r1740/decal/p8-flip.webp",
+      "bytes": 106286,
+      "sha256": "82655302c53170ffe1768385a8116c2d1ecf2b0d79575fb1c4318133eae384e8"
+    },
+    {
       "path": "assets/r1740/decal/p8-name.webp",
       "bytes": 64606,
       "sha256": "d8ec42e740b557be8a9978bf8d90744b106285d41db88f249d917a81a655863e"
     },
     {
+      "path": "assets/r1740/decal/p8-ops.webp",
+      "bytes": 226164,
+      "sha256": "fa5c04933fcc98af47078655ac950ba7b8f915876ee4e16aec4485cd8d9557b2"
+    },
+    {
+      "path": "assets/r1740/decal/p8-rings.webp",
+      "bytes": 305796,
+      "sha256": "3e3236083e82861e20cedf85f798195ba53b18879115ff4de5db5a631fffed21"
+    },
+    {
+      "path": "assets/r1740/decal/p8-split.webp",
+      "bytes": 86018,
+      "sha256": "d9ca2f2a306dfa2ac062aa3e938187a80d611e2890e632effb347abed2efbd25"
+    },
+    {
       "path": "assets/r1740/decal/p8-vinyl.webp",
       "bytes": 25564,
       "sha256": "47101566b0ada1c3d20eb020f28c9dd1aeabcd1cf5e1ea8720591805680dc879"
+    },
+    {
+      "path": "assets/r1740/decal/p8-weave.webp",
+      "bytes": 182292,
+      "sha256": "7f7261ea870fd7a7c3722d82bf9340d5627a6e8e1208bde3f507fc628d86802c"
     },
     {
       "path": "assets/r1740/decal/p8-wood.webp",
@@ -35199,8 +35229,8 @@
     },
     {
       "path": "assets/r1740/tiles/p8bind.webp",
-      "bytes": 127528,
-      "sha256": "264920b20abe43229d5aead34851f6b53d0ff48c3967f87d794249210403954b"
+      "bytes": 129132,
+      "sha256": "6395329db57c8db2260bac85b33987dcad00e1fca4759a4f73fefb09ce0edbfb"
     },
     {
       "path": "assets/r1740/tiles/p8dream.webp",
@@ -89584,13 +89614,13 @@
     },
     {
       "path": "story-set-r1740-p8.js",
-      "bytes": 116040,
-      "sha256": "b7367834cfe96cc86da73fec6e4f9ca886bb1ee6a782e76b0d06d2791702f689"
+      "bytes": 134119,
+      "sha256": "ff5fdbc79a55dd899f5c1a66ae9957e70fdf6b1ca5b26950127df7611b93b312"
     },
     {
       "path": "story-set-r1740.js",
-      "bytes": 26205,
-      "sha256": "21f06aa5640b634770821102aa946c21412d1ec11e0a97919038f17c3ced2b63"
+      "bytes": 26806,
+      "sha256": "766228b98f635bbc56066509d3af1c0b053d42f9d5aeadaf59920df4920fcad7"
     },
     {
       "path": "stranded-r280.js",
@@ -90063,8 +90093,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18012,
-  "totalBytes": 2451146408,
+  "fileCount": 18018,
+  "totalBytes": 2452364550,
   "webHTMLSha256": "c4b7668177228fb4fb2aa80e7b723e8e8342b5ccef8ed60643721eac6f3443ba",
   "largest": [
     {

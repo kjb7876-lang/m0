@@ -10,10 +10,11 @@ def wander(rs,x,y,a,l,st=.12,b=.30):
     return p
 # 하나로 묶인 악몽: 신도들을 뉘어 둔 회당. 짙은 자두빛 돌판 사이 홈으로 검은 신경선이 흐른다
 def c1floor():
-    s=Surf(0x4a4048,71);ph(s,'marble_01',2.25,0x57495a,.0,.8,.006);s.grid(1.125,pal=(0x5a4c5a,0x4f4350,0x635462),gap=.05,dh=.02,bevel=.03,grout=.30,mask=np.full((S,S),.70,np.float32));rs=np.random.RandomState(3)
-    for y in(1.125,3.375):s.line([(0,y),(T,y)],.085,0x191219,-.03);s.line([(0,y+.004),(T,y+.004)],.034,0x8a2a28,.012)
-    s.line([(2.25,0),(2.25,T)],.060,0x191219,-.03);s.disc(2.25,1.125,.13,0x2a2028,.02,.03);s.disc(2.25,1.125,.08,0xa03430,.012,.02);s.disc(2.25,3.375,.13,0x2a2028,.02,.03);s.disc(2.25,3.375,.08,0xa03430,.012,.02)
-    s.cracks(3,5,.016,1.2,dark=.5);s.dirt(.22,2.4,3);s.tone(.86+.28*fbm(2,6,4));return s.finish(sat=.95,mean=84,con=1.18)
+    # 가는 줄은 게임 배율에서 한 점보다 얇아져 점선처럼 튄다 → 줄눈·홈은 .09칸(화면 2점) 이상, 이음은 부드럽게
+    s=Surf(0x4a4048,71);ph(s,'marble_01',2.25,0x57495a,.0,.8,.006);s.grid(2.25,pal=(0x5a4c5a,0x524653,0x5f505f),gap=.10,dh=.016,bevel=.06,grout=.52,mask=np.full((S,S),.60,np.float32))
+    [s.line([(0,2.25),(T,2.25)],w,0x2f242e,-.004,m,.03) for w,m in((.34,.22),(.27,.30),(.20,.45),(.15,.6))];s.line([(0,2.25),(T,2.25)],.10,0x7c2c2c,.004,.85,.03)
+    for x in(0,2.25,4.5):s.disc(x,2.25,.22,0x2a2028,.02,.04);s.disc(x,2.25,.13,0x96322e,.012,.03)
+    s.cracks(3,5,.030,1.2,dark=.62);s.dirt(.22,2.4,3);s.tone(.86+.28*fbm(2,6,4));return s.finish(sat=.95,mean=84,con=1.12)
 def c1wall():
     s=Surf(0x5c4a58,72,wall=True);ph(s,'painted_plaster_wall',2.25,0x6e5a68,.05,.9,.01)
     for i in range(3):x=i*1.5;s.box(x+.12,.44,x+1.38,2.42,0x614e5d,-.018,.03);s.box(x-.07,.24,x+.07,2.62,0x3b2f3a,.045,.02)

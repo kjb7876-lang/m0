@@ -17222,7 +17222,13 @@
     "assets/r1770/face-seoha.webp",
     "assets/r1770/face-slayer.webp",
     "assets/r1770/gate.woff2",
-    "assets/r1770/index.json"
+    "assets/r1770/index.json",
+    "assets/r1740/decal/p8-bay.webp",
+    "assets/r1740/decal/p8-flip.webp",
+    "assets/r1740/decal/p8-ops.webp",
+    "assets/r1740/decal/p8-rings.webp",
+    "assets/r1740/decal/p8-split.webp",
+    "assets/r1740/decal/p8-weave.webp"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -18297,5 +18303,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "d3fcd6c79a6d151a5963f041c69ccde4c6d15eb3c4d6d75efc635cdbafbc15fa"
+  "runtimeManifestSHA256": "e9775bee99408868bb26e7428cde2486da1924839b868a74fa5f6fe08435dd36"
 }

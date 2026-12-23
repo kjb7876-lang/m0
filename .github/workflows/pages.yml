@@ -2164,6 +2164,8 @@ jobs:
         run: node r96/qa/r1740/r1740-wall-aspect-cpu-check.cjs
       - name: R1740 지역마다 제 문(CPU)
         run: node r96/qa/r1740/r1740-doors-cpu-check.cjs
+      - name: R1740 큰 방 볼거리와 바닥 선 CPU 검사
+        run: node r96/qa/r1740/r1740-sights-cpu-check.cjs
       - name: R1573 제단 옆 동료 때문에 길잡이가 멈추지 않기(CPU)
         run: node r96/qa/r1573/r1573-cpu-check.cjs
       - name: R1574 앞질러 맞은 기본 공격에도 잔상이 나오기(CPU)

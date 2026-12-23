@@ -22,6 +22,7 @@ class Auto:
         if g.get('obj'):K((*g['obj'],2.4))
         if g.get('rest'):K((17.4,14,2.2));K((15,13,2.0))  # 쉼터: 표식과 미카엘라가 서는 자리
         for x,y in g['spots']:K((x,y,1.7))
+        for n in g['nodes']:K((n[1],n[2],1.7))  # 순찰 무리가 서는 자리(엔진이 노드 둘레 1.5칸에 세 마리를 세운다)
         s.pts=[(n[1],n[2]) for n in g['nodes']]+[tuple(p) for p in g['spots']]+[(d[1],d[2]+t) for d in g['doors'] for t in(-2,2)]
         if g.get('entry'):s.pts.append((g['entry']['x'],g['entry']['y']))
         for p in LIVE.get(id,{}).get('keep',[]):K((p[2],p[3],1.5 if 'chest' in p[0] else 1.3))
@@ -200,13 +201,13 @@ class Auto:
                 if not(0<=X<s.W and 0<=Y<s.H) or not s.cell[Y,X] or(dx and dy and not(s.cell[y,X] and s.cell[Y,x])):continue
                 e=d+cost[Y,X]*(1.41 if dx and dy else 1)
                 if e<D.get((X,Y),1e9):D[(X,Y)]=e;F[(X,Y)]=(x,y);heapq.heappush(q,(e,(X,Y)))
-        done=set();out=0
+        done=set();out=0;KP=[]
         for t in sorted(targets,key=lambda t:-D.get((int(t[0]),int(t[1])),0)):
             p=(int(t[0]),int(t[1]))
             if p not in F:continue
             L=[t if isinstance(t[0],float) else (p[0]+.5,p[1]+.5)];p=F[p]
             while p and p not in done:done.add(p);L.append((p[0]+.5,p[1]+.5));p=F[p]
-            if p:L.append((p[0]+.5,p[1]+.5))
+            if p:q=(p[0]+.5,p[1]+.5);L.append(min(KP,key=lambda k:math.hypot(k[0]-q[0],k[1]-q[1])) if KP else q)  # 먼저 그은 줄의 실제 점에 잇는다
             if len(L)<3:continue
             K=[L[0]]+[(x+rs.uniform(-wig,wig),y+rs.uniform(-wig,wig)) for x,y in L[2:-1:3]]+[L[-1]]
             if lane:
@@ -216,6 +217,7 @@ class Auto:
                 K=Z
             K=[(round(x,1),round(y,1)) for x,y in K]
             s.z.line(color,w,a,K,n=n);out+=1
+            KP+=[tuple(cr_) for cr_ in np.array(s.z.d['line'][-1][3]).reshape(-1,2).tolist()]
             if glow:s.z.beam(glow,w*.34,.55,K,n=n)
         return out
     def pits(s,r=2.6):
@@ -228,6 +230,55 @@ class Auto:
             e=d*m;q=np.unravel_index(e.argmax(),e.shape)
             if e.max()>=r:o.append((float(e.max()),q[1]+.5,q[0]+.5))
         return sorted(o,reverse=True)
+    # ── 볼거리: 텅 빈 넓은 자리 ──
+    def things(s):
+        """놓은 물건의 발밑 + 바닥 그림(빛 번짐·방바닥 빼고)"""
+        return [[p[1]-.4,p[2]-.4,p[1]+.4,p[2]+.4] for p in s.z.d['props'] if not(len(p)>3 and p[3].get('up'))]+[d[1:5] for d in s.z.d['decal'] if not(len(d)>5 and(d[5].get('glow') or 'rep' in d[5]))]
+    def hole(s,skip=()):
+        """아무것도 없는 가장 큰 둥근 자리 (반지름, x, y): 벽·물건·바닥 그림까지의 거리"""
+        c=np.pad(s.cell,1);d=cv2.distanceTransform(c,cv2.DIST_L2,5)[1:-1,1:-1].astype(np.float32);yy,xx=np.mgrid[0:s.H,0:s.W].astype(np.float32);xx+=.5;yy+=.5
+        for b in s.things():d=np.minimum(d,np.hypot(np.maximum(np.maximum(b[0]-xx,xx-b[2]),0),np.maximum(np.maximum(b[1]-yy,yy-b[3]),0)))
+        for x,y in skip:d[np.hypot(xx-x,yy-y)<2.5]=0
+        j,i=np.unravel_index(int(d.argmax()),d.shape);return float(d[j,i]),i+.5,j+.5
+    def sights(s,pics,isles,limit=6.45,big=9.0,most=60,maxr=7.4,npic=3):
+        """빈 자리를 넓은 것부터 메운다. pics=[(바닥 그림, 설정, 받치는 묶음 또는 None)] 아주 넓은 자리(지역에 npic 장까지), isles=[묶음] 나머지"""
+        skip=[];n=[0,0];lost=0
+        for _ in range(most):
+            r,x,y=s.hole(skip)
+            if r<=limit:break
+            if r>=big and n[0]<npic:
+                f,o,g=pics[n[0]%len(pics)];R=min(maxr,r*.86);s.z.decal(f,x-R,y-R,x+R,y+R,**dict(z=1,a=.95,**o));n[0]+=1
+                if g:s.near(x,y,g,3.2)
+                continue
+            if any(s.near(x,y,isles[(n[1]+k)%len(isles)],min(4.5,r*.5)) for k in range(len(isles))):n[1]+=1
+            else:skip.append((x,y));lost+=1
+        print(s.id,'볼거리: 바닥 그림',n[0],'무리',n[1],'못 메운 자리',lost,'남은 빈 자리',tuple(round(float(v),1) for v in s.hole()));return n
+    def near(s,x,y,g,rad=2.6):
+        """(x,y) 둘레 rad 칸 안에서 막힘·길 규칙을 지키는 가장 가까운 자리에 묶음 g 를 놓는다"""
+        P=sorted(((math.hypot(i,j),x+i,y+j) for i in np.arange(-rad,rad+.1,.5) for j in np.arange(-rad,rad+.1,.5)))
+        for d,a,b in P:
+            if d<=rad and s.commit([(t[0],a+t[1],b+t[2],t[3] if len(t)>3 else {}) for t in g if isinstance(t,tuple)]):
+                s.solos.append((a,b))
+                for t in g:
+                    if callable(t):t(s,a,b)
+                return (a,b)
+        return None
+    def anchor(s,b,kinds,pad=1.5):
+        """방 b 안에서 줄기가 닿을 물건 자리. 없으면 None"""
+        x0,y0,x1,y1=b;cx,cy=(x0+x1)/2,(y0+y1)/2;L=[(math.hypot(p[1]-cx,p[2]-cy),p[1],p[2]) for p in s.z.d['props'] if p[0] in kinds and x0-pad<=p[1]<=x1+pad and y0-pad<=p[2]<=y1+pad and s.cell[int(p[2]),int(p[1])]];return min(L)[1:] if L else None
+    def ends(s,kinds):
+        """줄기가 시작될 자리들: 방마다 물건 하나, 입구 방은 들어온 문"""
+        o=[]
+        for b in s.mids(8,40):
+            q=s.anchor(b,kinds)
+            if q:o.append((float(q[0]),float(q[1])))
+        for n,x,y,w,ax in s.g['doors']:
+            if n!='door-0':
+                for dx,dy in((0,-1.5),(0,1.5),(-1.5,0),(1.5,0),(0,0)):
+                    if s.cell[int(y+dy),int(x+dx)]:o.append((float(x+dx),float(y+dy)));break
+        return o
+    def gate(s,n='door-0'):
+        d=next(d for d in s.g['doors'] if d[0]==n);return next((d[1]+dx,d[2]+dy) for dx,dy in((0,0),(0,1),(0,-1),(1,0),(-1,0),(0,2)) if s.cell[int(d[2]+dy),int(d[1]+dx)])
     def stand(s,art,x,y,**k): return s.commit([(art,x,y,k)])
     @staticmethod
     def lampart():

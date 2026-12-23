@@ -32,7 +32,7 @@ function hideOf(p,z){if(!p||p.r1740)return false;const id=String(p.id||'');if((z
 //  art[열쇠]=[묶음,sx,sy,sw,sh,ox,oy,[[발밑 x0,y0,x1,y1,그늘 진하기]…],막힘 1/0,[장수,초당 장수]|0,[빛 dx,dy,종류,[r,g,b]]|0,[앞 모서리 x,y]]
 let memo=new WeakMap();
 function row(id,art,gx,gy,o={},phase=0){const a=D.art[art];if(!a)return null;const at=D.atlas[a[0]],k=at[3],drop=(a[4]-a[6])/k/34,fl=!!o.flip;
- return{id,r1740:art,path:at[0],x:gx,y:gy,gx,gy,bx:gx+drop,by:gy+drop,up:o.up||0,flip:fl,tint:o.f||null,alpha:o.a??1,height:a[4]/k,foot:(a[7]||[]).map(f=>fl?[f[1],f[0],f[3],f[2],f[4]]:f),src:a,anim:a[9]||null,phase,
+ return{id,r1740:art,path:at[0],x:gx,y:gy,gx,gy,bx:gx+drop,by:gy+drop,up:o.up||0,flip:fl,tint:o.f||null,alpha:o.a??1,height:a[4]/k,foot:(a[7]||[]).map(f=>fl?[f[1],f[0],f[3],f[2],f[4],f[5]]:f),src:a,anim:a[9]||null,phase,
   frame:{path:at[0],assetFrame:{sourceRect:[a[1],a[2],a[3],a[4]],pivot:[a[5],a[4]],visibleHeight:a[4]}},left:(fl?a[3]-a[5]:a[5])/k,right:(fl?a[5]:a[3]-a[5])/k,base:(a[4]-a[6])/k,solid:false,visible:true,autoTargetEligible6:false,r80PresentationOnly:true};}
 function rowsOf(r){const z=specOf(r);if(!z)return null;const L=r.exploration;let m=memo.get(L);if(m)return m;
  const key=keyOf(r),boxes=(z.solid||[]).map(b=>b.slice()),lamp=(x,y,t,c)=>({x,y,item:'r1740-'+t,color:c,ceiling438:true,role:'set'}),lamps=(z.lights||[]).map(l=>lamp(...l));
@@ -90,11 +90,14 @@ let clock=0;try{if(typeof tick==='function'){const base=tick;tick=function(...a)
 const pics=new Map();
 function pic(path){let q=pics.get(path);if(!q){q={im:new Image(),ready:false,wait:[]};q.im.decoding='async';q.im.onload=()=>{q.ready=true;for(const f of q.wait.splice(0))try{f(q.im);}catch(e){fail(e);}};q.im.onerror=()=>fail(Error('r1740 '+path));q.im.src=path;pics.set(path,q);}return q;}
 function shade(T,rects,A,soft){const pos=[],col=[],idx=[];let n=0;// 네모 발밑 그늘: 안쪽은 어둡고 바깥으로 풀리는 9칸 판
- for(const[x0,y0,x1,y1,a=1]of rects){const sx=Math.min(soft,(x1-x0)/2),sy=Math.min(soft,(y1-y0)/2),X=[x0-soft,x0+sx*.5,x1-sx*.5,x1+soft],Y=[y0-soft,y0+sy*.5,y1-sy*.5,y1+soft];
+ for(const[x0,y0,x1,y1,a=1,round=0]of rects){
+  if(round){const cx=(x0+x1)/2,cy=(y0+y1)/2,rx=(x1-x0)/2,ry=(y1-y0)/2,N=20;pos.push(cx,0,cy);col.push(0,0,0,A*a);// 둥근 받침: 네모 그늘은 화면에서 검은 마름모로 비어져 나온다 → 받침 모양대로 둥글게
+   for(let i=0;i<N;i++){const t=2*Math.PI*i/N,c=Math.cos(t),s=Math.sin(t);pos.push(cx+rx*.86*c,0,cy+ry*.86*s,cx+(rx*1.02+soft*.7)*c,0,cy+(ry*1.02+soft*.7)*s);col.push(0,0,0,A*a,0,0,0,0);const p=n+1+2*i,q=n+1+2*((i+1)%N);idx.push(n,q,p,p,q,p+1,q,q+1,p+1);}n+=1+2*N;continue;}
+  const sx=Math.min(soft,(x1-x0)/2),sy=Math.min(soft,(y1-y0)/2),X=[x0-soft,x0+sx*.5,x1-sx*.5,x1+soft],Y=[y0-soft,y0+sy*.5,y1-sy*.5,y1+soft];
   for(let j=0;j<4;j++)for(let i=0;i<4;i++){pos.push(X[i],0,Y[j]);col.push(0,0,0,(i===0||i===3||j===0||j===3)?0:A*a);}
   for(let j=0;j<3;j++)for(let i=0;i<3;i++){const c=n+j*4+i;if((i===0&&j===0)||(i===2&&j===2))idx.push(c,c+4,c+5,c,c+5,c+1);else idx.push(c,c+4,c+1,c+1,c+4,c+5);}n+=16;}
  return geo(T,pos,col,idx);}
-function geo(T,pos,col,idx){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(col,4));g.setIndex(idx);g.computeBoundingSphere();return g;}
+function geo(T,pos,col,idx){if(!T)return{pos,col,idx};const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(col,4));g.setIndex(idx);g.computeBoundingSphere();return g;}
 function strips(T,lines){const pos=[],col=[],idx=[],c=new T.Color();let n=0;// 차선·전선·금: 점들을 잇는 납작한 띠. [색, 폭, 진하기, [x,y,x,y…], 끝에서 가늘어지는 정도]
  for(const[hex,w,a,P,tip=0]of lines){const k=P.length/2;if(k<2)continue;c.setHex(hex);for(let i=0;i<k;i++){const x=P[2*i],y=P[2*i+1],i0=Math.max(0,i-1),i1=Math.min(k-1,i+1);let dx=P[2*i1]-P[2*i0],dy=P[2*i1+1]-P[2*i0+1];const l=Math.hypot(dx,dy)||1;dx/=l;dy/=l;
    const h=w/2*(1-tip*i/(k-1));pos.push(x-dy*h,0,y+dx*h,x+dy*h,0,y-dx*h);col.push(c.r,c.g,c.b,a,c.r,c.g,c.b,a);if(i)idx.push(n+2*i-2,n+2*i-1,n+2*i,n+2*i-1,n+2*i+1,n+2*i);}n+=2*k;}
@@ -116,7 +119,7 @@ function flat(r,m){const T=r.T,G=new T.Group();G.name='r1740-floor';G.userData.r
  if((m.z.beam||[]).length)add(strips(T,m.z.beam),new T.MeshBasicMaterial({...base,vertexColors:true,polygonOffsetFactor:-9,blending:T.AdditiveBlending}),.036,-14,'r1740-beam-glow');/* 빛의 길·빛나는 결: 더하기로 섞는다 */
  for(const[path,color,w,a,P,speed=0]of m.z.flow||[]){const q=ribbon(w,P,w*2),g=new T.BufferGeometry();if(!q.idx.length)continue;g.setAttribute('position',new T.Float32BufferAttribute(q.pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(q.uv,2));g.setIndex(q.idx);g.computeBoundingSphere();
   const mat=new T.MeshBasicMaterial({...base,color:new T.Color(color),opacity:0,polygonOffsetFactor:-7,blending:T.AdditiveBlending}),me=add(g,mat,.032,-17,'r1740-flow-glow'),im=pic(path),put=i=>{if(r.disposed)return;const t=new T.Texture(i);t.colorSpace=T.SRGBColorSpace;t.wrapS=T.RepeatWrapping;t.wrapT=T.ClampToEdgeWrapping;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.needsUpdate=true;own(t);mat.map=t;mat.opacity=a;mat.needsUpdate=true;me.visible=true;me.userData.r1740Flow=speed;};me.visible=false;im.ready?put(im.im):im.wait.push(put);}
- const feet=[...(m.z.shade||[])];for(const p of m.rows)if(!p.up)for(const f of p.foot)feet.push([p.gx+f[0],p.gy+f[1],p.gx+f[2],p.gy+f[3],f[4]]);
+ const feet=[...(m.z.shade||[])];for(const p of m.rows)if(!p.up)for(const f of p.foot)feet.push([p.gx+f[0],p.gy+f[1],p.gx+f[2],p.gy+f[3],f[4]??1,f[5]]);
  if(feet.length)add(shade(T,feet,m.z.shadeA??.5,.26),new T.MeshBasicMaterial({...base,vertexColors:true,polygonOffsetFactor:-6}),.03,-16,'r1740-shade');
  return G.children.length?G:null;}
 const C=window.StoryPhase1?.ThreeRenderer?.prototype;
@@ -162,6 +165,6 @@ const air=r=>{try{const z=specOf(r||now());return z?.air||null;}catch(e){fail(e)
 const door=r=>{try{return prefs.on&&r?.id&&D.zone[r.id]?.door||null;}catch(e){fail(e);return null;}};
 const device=id=>{const d=prefs.on?D.device[id]:null;return d?{...d}:null;};
 function set(o){if(o&&typeof o.on==='boolean')prefs.on=o.on;try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return{...prefs};}
-window.__STORYWORLD_STORY_SET_R1740__=Object.freeze({revision:REV,data:D,specOf,rowsOf,hideOf,keyOf,hit,lamps,bare,tone,walls,ribbon,flowAt,day,mood,pools,air,device,door,set,prefs:()=>({...prefs}),register:k=>{merge(k);memo=new WeakMap();looks();},
+window.__STORYWORLD_STORY_SET_R1740__=Object.freeze({revision:REV,data:D,specOf,rowsOf,hideOf,keyOf,hit,lamps,bare,tone,walls,ribbon,flowAt,shadeOf:(R,A,soft)=>shade(null,R,A,soft),day,mood,pools,air,device,door,set,prefs:()=>({...prefs}),register:k=>{merge(k);memo=new WeakMap();looks();},
  inspect:()=>{const r=now(),m=r?rowsOf(r):null;return{revision:REV,prefs:{...prefs},stats:{...stats},lastError,zone:keyOf(r),placed:m?m.rows.length:0,boxes:m?m.boxes.length:0,lamps:m?m.lamps.length:0};}});
 })();
