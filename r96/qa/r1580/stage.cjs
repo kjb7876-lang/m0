@@ -13,7 +13,7 @@ async function modules(){if(mods)return mods;const url=pathToFileURL(SITE).href+
  const T=await import(url+'vendor/three/build/three.module.js'),{GLTFLoader}=await import(url+'vendor/three/examples/jsm/loaders/GLTFLoader.js'),{MeshoptDecoder}=await import(url+'vendor/three/examples/jsm/libs/meshopt_decoder.module.js');await MeshoptDecoder.ready;
  return mods={T,GLTFLoader,MeshoptDecoder};}
 const FILES=['hero-walk-3d-r1310.js','hwando-body-r1580.js','face-3d-r1314.js','slayer-blade-3d-r1309.js','hero-stance-3d-r1320.js','hero-sword-combo-3d-r1347.js'];
-// opt: {glb, files(덧씌우기 순서), storage(저장값), sword(칼 붙이기), src(파일 이름 → 바꿔 끼울 글자)}
+// opt: {glb, files(덧씌우기 순서), storage(저장값), sword(칼 붙이기), src(파일 이름 → 바꿔 끼울 글자), lunge(R1553 의 내딛기: 영웅을 그리는 동안만 자리를 옮긴다), interval(공격 간격 초, R1552 가 닿는 때를 정하는 값)}
 async function stage(opt={}){
  const M0=await modules(),{GLTFLoader,MeshoptDecoder}=M0,store={...(opt.storage||{})};
  // R1310 은 섞기 함수를 한 번만 감싼다 → 무대마다 따로 감싸게 섞기 클래스만 새로 만든다
@@ -24,10 +24,13 @@ async function stage(opt={}){
  const scene=new T.Scene(),group=new T.Group(),camera=new T.OrthographicCamera(-5,5,5,-5,.1,200);camera.position.set(...CAM.map(v=>-v*40));camera.lookAt(0,0,0);camera.updateMatrixWorld(true);
  const three={scene,camera,T};W.__STORYWORLD_PHASE1__={controller:{state:{three}}};
  const player=W.player={hero:'hwando',x:0,y:0,direction:'front',moving:false,moveVX150:0,moveVY150:0,attackAnim:0,hurtAnim:0,skillAnim:0,hp:100,maxHp:100};
- W.time=100;W.room={enemies:[],engaged:true};W.target=null;W.HEROES={hwando:{range:3.15,melee:true}};W.clearLine=()=>true;W.auto=false;
+ W.time=100;W.room={enemies:[],engaged:true};W.target=null;W.HEROES={hwando:{range:3.15,melee:true}};W.hurt=(d,s)=>{const r=s?.result||'hit';player.hp-=d;if(r==='hit'){player.hurtAnim=.34;player.attackAnim=0;player.skillAnim=0;}return r;};W.clearLine=()=>true;W.auto=false;
  const wts={idle:1,walk:0,attack:0};const shown={hero:'hwando',shown:true};W.__STORYWORLD_HWANDO3D_R1302__=Object.freeze({on:()=>true,inspect:()=>({...shown,weights:{...st.weights()},action:st.last(),glbPath:'assets/r1302/hwando-3d.glb'})});
  vm.createContext(W);const run=n=>vm.runInContext(opt.src?.[n]??fs.readFileSync(SRC(n),'utf8'),W,{filename:n});
  for(const n of opt.files||FILES)run(n);
+ // 내딛기: 진짜 R1553 이 감싼 drawHero 를 부른다. 휘두른 때·닿는 때는 R1552 의 규칙(leadFor)으로 적어 준다. 확대율은 1280×720 게임의 값(12px ≒ .4m)
+ const owner={x:0,y:0};let swing=null;W.drawHero=()=>{owner.x=player.x;owner.y=player.y;};
+ if(opt.lunge){Object.assign(W,{TILE:34,zoom:opt.zoom||.8,started:true,loading:false,modal:false,hitEnemy:()=>true,tick:()=>{}});run('hit-sync-r1552.js');W.__STORYWORLD_HIT_SYNC_R1552__={...W.__STORYWORLD_HIT_SYNC_R1552__,swing:()=>swing&&{...swing}};run('hit-impact-r1553.js');W.__STORYWORLD_HIT_IMPACT_R1553__.install();}
  const pump=()=>{const q=rafs;rafs=[];for(const f of q)f(W.time*1000);for(const f of ivs)f();};pump();// R1310 이 섞기 함수에 붙는다 → 그다음 덧씌우기
  pump();
  const buf=fs.readFileSync(opt.glb||path.join(RT,'assets/r1580/hwando-3d.glb')),bytes=buf.buffer.slice(buf.byteOffset,buf.byteOffset+buf.length);
@@ -43,17 +46,18 @@ async function stage(opt={}){
  const drv=fs.readFileSync(SRC('hwando-3d-r1302.js'),'utf8'),a=drv.indexOf('function updateModel('),main=drv.slice(a,drv.indexOf('const opacity=',a))+'}',b=drv.indexOf('function action(){'),action=drv.slice(b,drv.indexOf('\n',b));
  const st=vm.runInContext(`(player,group,mixer,actions,YAW_CAMERA)=>{const attach=()=>true,MODEL_H=1.75,SCALE=1.06,ATK_SEC=.5,FADE_SEC=.12,ATK_FADE_IN=.05,WALK_REF=4,YAW_RATE=9,DIR={front:0,down:0,right:Math.PI/2,back:Math.PI,up:Math.PI,left:-Math.PI/2};
  let yaw=0,yawTarget=0,lastAction='idle',lastT=NaN,lastDir=null,curAct=null,wts={idle:1,walk:0,attack:0},atkT=-1,lastAtk=0;${action}\n${main}\nreturn {drive:updateModel,weights:()=>wts,last:()=>lastAction};}`,W)(player,group,mixer,actions,Math.PI/4);
- const owner={x:0,y:0},screen={projection:{tile:60*1.06/(1.75*Math.sqrt(1.5)*SCALE),zoom:1}};
+ const screen={projection:{tile:60*1.06/(1.75*Math.sqrt(1.5)*SCALE),zoom:1}};
  const S={T,W,scene,group,model,mesh,camera,player,owner,store,baked,sole,pump,scale:SCALE,frame:0,
-  // in: {move:[칸/초 x,y], attack:공격 시작, foe:[x,y](영웅 기준 칸), hurt:{x,y}(때린 쪽, 영웅 기준), draws:한 시각에 그리는 횟수}
+  // in: {move:[칸/초 x,y], attack:공격 시작, foe:[x,y](영웅 기준 칸), hurt:{x,y,damage,result}(때린 쪽 자리, 영웅 기준 칸, 게임 hurt 의 결과 글자 — 없으면 'hit'), draws:한 시각에 그리는 횟수}
   step(dt,inp={},look){const mv=inp.move&&Math.hypot(...inp.move)>1e-6?inp.move:null;W.time+=dt;
    player.moving=!!mv;player.moveVX150=mv?mv[0]:0;player.moveVY150=mv?mv[1]:0;if(mv){player.x+=mv[0]*dt;player.y+=mv[1]*dt;player.direction=facing(mv[0],mv[1]);}
-   if(inp.jump){player.x+=inp.jump[0];player.y+=inp.jump[1];}owner.x=player.x;owner.y=player.y;
+   if(inp.jump){player.x+=inp.jump[0];player.y+=inp.jump[1];}
    if(inp.foe){const e={id:'e1',x:player.x+inp.foe[0],y:player.y+inp.foe[1],hp:99};W.room.enemies=[e];}else if(inp.foe===null)W.room.enemies=[];
-   player.attackAnim=Math.max(0,player.attackAnim-dt);player.hurtAnim=Math.max(0,player.hurtAnim-dt);if(inp.attack){player.attackAnim=.24;if(W.room.enemies[0])player.direction=facing(W.room.enemies[0].x-player.x,W.room.enemies[0].y-player.y);}
-   if(inp.hurt){player.hurtAnim=.34;player.attackAnim=0;W.__hurtFrom=inp.hurt;}
+   player.attackAnim=Math.max(0,player.attackAnim-dt);player.hurtAnim=Math.max(0,player.hurtAnim-dt);if(inp.attack){player.attackAnim=.24;if(W.room.enemies[0])player.direction=facing(W.room.enemies[0].x-player.x,W.room.enemies[0].y-player.y);
+    const e=W.room.enemies[0]||null;if(opt.lunge)swing={hero:'hwando',at:W.time,lead:W.__STORYWORLD_HIT_SYNC_R1552__.pure.leadFor('hwando',opt.interval??.48),angle:e?Math.atan2(e.y-player.y,e.x-player.x):0,target:e};}
+   if(inp.hurt)W.hurt(inp.hurt.damage??10,{x:player.x+inp.hurt.x,y:player.y+inp.hurt.y,result:inp.hurt.result});
    if(S.frame%6===0||S.frame<8)pump();else{const q=rafs;rafs=[];for(const f of q)f(W.time*1000);}
-   for(let k=0;k<(inp.draws||1);k++){st.drive(screen,owner,1,{time:W.time});scene.updateMatrixWorld(true);scene.onBeforeRender(null,scene,camera,null);scene.updateMatrixWorld(true);if(look)look(S,k);scene.onAfterRender(null,scene,camera,null);}
+   for(let k=0;k<(inp.draws||1);k++){W.drawHero();st.drive(screen,owner,1,{time:W.time});scene.updateMatrixWorld(true);scene.onBeforeRender(null,scene,camera,null);scene.updateMatrixWorld(true);if(look)look(S,k);scene.onAfterRender(null,scene,camera,null);}
    S.frame++;return S;},
   // 그려지는 순간의 밑창 꼭짓점(세계, 모델 m)
   soles(){const o={L:[],R:[]};for(const k of 'LR')for(const i of sole[k]){mesh.getVertexPosition(i,v).applyMatrix4(mesh.matrixWorld);o[k].push([v.x/SCALE,(v.y-group.position.y)/SCALE,v.z/SCALE]);}return o;},

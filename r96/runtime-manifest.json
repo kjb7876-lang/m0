@@ -87188,6 +87188,11 @@
       "sha256": "877f2b8f9988ab1c4b2eac31529a2e6c2b1d6dbb52f6bbd03f822d636f7cb8a9"
     },
     {
+      "path": "hero-feet-r1582.js",
+      "bytes": 5540,
+      "sha256": "29f84e5acc951edf6887ad3269ad89781fc134f9daa1c45aa7ce27277143ca39"
+    },
+    {
       "path": "hero-fit-r1240.js",
       "bytes": 9847,
       "sha256": "060d6a101617390d1d02e334cd86ca7bf8cb504769e3d34dc93ca26c904b2ee5"
@@ -87339,8 +87344,8 @@
     },
     {
       "path": "hit-impact-r1553.js",
-      "bytes": 23763,
-      "sha256": "0f0e2ceb1359c86d0875139b6781402ae241e0d90e9a3be23d7908c26b501ba2"
+      "bytes": 23996,
+      "sha256": "d6ad008aabad983eb3e64deb450b9bc9bc57bedae0ba5d918942ed21a3182dd7"
     },
     {
       "path": "hit-juice-r1560.js",
@@ -87474,8 +87479,8 @@
     },
     {
       "path": "hwando-body-r1580.js",
-      "bytes": 14655,
-      "sha256": "5b6f48021caec3d07449ebace447ab84c391d358cb520c52698139f0d5da19b4"
+      "bytes": 15284,
+      "sha256": "000c23b14d3fea7d9184f457e7804dd6b8d19820d8803dbfe3ef4a5e97405a92"
     },
     {
       "path": "hwando-chain-r590.js",
@@ -87501,6 +87506,11 @@
       "path": "hwando-ink-trace-r1034.js",
       "bytes": 10849,
       "sha256": "db562485e6e0b2b8ac7fe683e57f699a33279a2d9aaa1728f9fb045a132d2dfd"
+    },
+    {
+      "path": "hwando-motion-r1581.js",
+      "bytes": 60626,
+      "sha256": "8211993098ab412df6017e2a926e99a7c9ce0f00cad240636dfd39561a7a0a4e"
     },
     {
       "path": "hwando-r242.js",
@@ -87534,8 +87544,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6594831,
-      "sha256": "2687b15fec5e3198dc7ad253a5db51887b56dc6b9cbfe7d63b3f0f0e9dedc83e"
+      "bytes": 6594925,
+      "sha256": "8a36dbb6e0fcd877781c1df3caff1c648e4341cc9d64b2fed1ee01c093943c11"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -89603,9 +89613,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 17920,
-  "totalBytes": 2443293304,
-  "webHTMLSha256": "2687b15fec5e3198dc7ad253a5db51887b56dc6b9cbfe7d63b3f0f0e9dedc83e",
+  "fileCount": 17922,
+  "totalBytes": 2443360426,
+  "webHTMLSha256": "8a36dbb6e0fcd877781c1df3caff1c648e4341cc9d64b2fed1ee01c093943c11",
   "largest": [
     {
       "path": "index.html",
