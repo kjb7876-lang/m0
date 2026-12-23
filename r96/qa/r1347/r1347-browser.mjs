@@ -9,7 +9,7 @@
 import {chromium,boot,go} from '../r444/lib.mjs';
 const W=640,H=400,HEROES=(process.env.HEROES||'hwando,ego,slayer').split(',');
 const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
-/* 슬레이어는 R1600 부터 새 몸·새 이어 베기(qa/r1600 이 잰다)를 쓴다. 여기서는 새 몸을 끄고, 못 받았을 때 나오는 예전 몸의 R1347 동작을 그대로 잰다 */const {p}=await boot(b,{vp:{width:W,height:H},init:HEROES.includes('slayer')?{'storyworld.r1600.heroes':'off'}:null});await go(p,process.env.ZONE||'dist00');
+const {p}=await boot(b,{vp:{width:W,height:H}});await go(p,process.env.ZONE||'dist00');
 const shaderErrors=[];p.on('console',m=>{const t=m.text();if(/Shader Error|WebGLProgram|GL_INVALID|WebGL: INVALID/.test(t))shaderErrors.push(t.slice(0,160));});
 let fail=0;const ok=(c,m)=>{console.log((c?'ok  ':'FAIL')+' '+m);if(!c)fail++;};
 await p.evaluate(()=>{player.hp=player.maxHp=99999;for(const e of room.enemies){e.speed=0;e.damage=0;e.visible=false;e.x+=9999;}});
