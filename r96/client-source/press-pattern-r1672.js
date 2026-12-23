@@ -115,6 +115,9 @@ function backOff(st,q){const r=st.r,s=st.start;if(!s)return;const need=8.2+(REAC
  let a={x:q.x,y:q.y},best=null,walked=0;for(const b of Array.isArray(p)?p:[]){if(!b||!fin(b.x+b.y))break;const l=hyp(a,b),n=Math.max(1,Math.ceil(l/.5));for(let i=1;i<=n;i++){const c={x:a.x+(b.x-a.x)*i/n,y:a.y+(b.y-a.y)*i/n};if(walked+l*i/n>9||to&&hyp(c,to)<5)return done(best);if(!isBlocked(c.x,c.y,.45,r)&&st.squads.every(o=>o===q||hyp(o,c)>=5)&&(!best||hyp(c,s)>hyp(best,s)))best=c;if(best&&hyp(best,s)>=need)return done(best);}walked+=l;a={x:b.x,y:b.y};}
  done(best);function done(c){if(c&&hyp(c,s)>d0){q.x=c.x;q.y=c.y;}if(hyp(q,s)<need-1.5)q.form='near';}}
 function ray(r,x,y,dx,dy,max){let d=0;while(d<max){const n=d+.25;if(isBlocked(x+dx*n,y+dy*n,.3,r))break;d=n;}return d;}
+/* R1676: 화면 위아래(길 방향이 x+y)로 한 줄로 선 대형은 뒷사람이 앞사람에 가린다 → 앞뒤 자리는 두고 좌우로 번갈아 비켜 선다. 이미 옆으로 벌어진 대형과 화면 좌우로 선 줄은 그대로 */
+function stagger(list,t,half){const steep=Math.abs(t.x+t.y)/2-Math.abs(t.x-t.y)/2;if(list.length<2||!(steep>.25))return list;const b=list.map(p=>p.b);if(Math.max(...b)-Math.min(...b)>.6)return list;const by=Math.min(.6,Math.max(0,half));if(by<.2)return list;return list.map((p,i)=>({...p,b:Math.max(-half,Math.min(half,p.b+(i%2?by:-by)))}));
+}
 /* 원하는 자리에서 가장 가까운 설 수 있는 자리. 가운데 쪽으로 당겨 보고, 안 되면 둘레를 본다 */
 function settle(r,c,x,y,rad,used,want){const okAt=(px,py,gap)=>!isBlocked(px,py,rad,r)&&used.every(u=>Math.hypot(u.x-px,u.y-py)>=gap)&&(!want||want(px,py))&&sees(c,{x:px,y:py},r);
  for(const gap of [.84,.66]){for(const k of [1,.86,.72,.58,.44]){const px=c.x+(x-c.x)*k,py=c.y+(y-c.y)*k;if(okAt(px,py,gap))return{x:px,y:py};}
@@ -125,11 +128,11 @@ function place(st,q){const r=st.r,h=hero();q.placed=true;const rows=q.members.fi
  if(q.fresh)backOff(st,q);const t=heading(r,q),nx=-t.y,ny=t.x;q.tx=t.x;q.ty=t.y;
  if(!q.fresh){/* 불러온 저장: 자리를 옮기지 않는다. 이미 싸우던 분대는 깨어 있는 채로 둔다 */q.form='near';if(rows.some(e=>e.hp<e.maxHp-1e-6||hyp(e,{x:e.homeX,y:e.homeY})>1))q.awake=true;for(const e of rows){const m=st.by.get(e);m.x=e.x;m.y=e.y;}stats.kept++;return;}
  let wl=ray(r,q.x,q.y,-nx,-ny,8),wr=ray(r,q.x,q.y,nx,ny,8);const sh=clamp((wr-wl)/2,-2.5,2.5);if(Math.abs(sh)>.1&&!isBlocked(q.x+nx*sh,q.y+ny*sh,.3,r)){q.x+=nx*sh;q.y+=ny*sh;wl+=sh;wr-=sh;}q.half=Math.min(wl,wr);
- const a=rows[0].r373Anchor,moved=a&&fin(a.x+a.y)?hyp(q,a):0,s=slots(q.form,rows.length,{half:q.half})||(moved>1?cluster(rows.length):null);for(const e of rows){const m=st.by.get(e);m.x=e.x;m.y=e.y;}if(!s){stats.placed++;return;}
+ const a=rows[0].r373Anchor,moved=a&&fin(a.x+a.y)?hyp(q,a):0,wide=l=>l&&stagger(l,t,q.half),s=wide(slots(q.form,rows.length,{half:q.half}))||(moved>1?cluster(rows.length):null);for(const e of rows){const m=st.by.get(e);m.x=e.x;m.y=e.y;}if(!s){stats.placed++;return;}
  if(q.form==='wind'){const w=windOf(st,0);if(nx*w.x+ny*w.y<0)for(const p of s)p.b=-p.b;}
  const mine=new Set(rows),others=r.enemies.filter(e=>!mine.has(e)&&alive(e)&&fin(e.x+e.y)&&hyp(e,q)<12).map(e=>({x:e.x,y:e.y}));
  const fit=list=>{const used=others.slice(),out=[];for(let i=0;i<rows.length;i++){const p=list[i],w=settle(r,q,q.x+t.x*p.a+nx*p.b,q.y+t.y*p.a+ny*p.b,roomy(rows[i]),used);if(!w)return null;out.push(w);used.push(w);}return out;};
- let use=s,spots=fit(s);if(!spots&&q.form!=='file'){use=column(rows.length,q.half);spots=fit(use);}if(!spots&&moved>1){use=cluster(rows.length);spots=fit(use);}
+ let use=s,spots=fit(s);if(!spots&&q.form!=='file'){use=wide(column(rows.length,q.half));spots=fit(use);}if(!spots&&moved>1){use=cluster(rows.length);spots=fit(use);}
  if(!spots){/* 설 자리가 모자라면 뭉친 분대 그대로 */stats.kept++;q.form='near';q.x=rows.reduce((v,e)=>v+e.x,0)/rows.length;q.y=rows.reduce((v,e)=>v+e.y,0)/rows.length;return;}
  rows.forEach((e,i)=>{const m=st.by.get(e),p=use[i],w=spots[i];put(e,w);m.x=m.hx=w.x;m.y=m.hy=w.y;m.b=p.b;m.role=p.role||null;if(p.role==='rear'){e.spawnState='hidden';st.hidden.add(e);}if(h)look(e,h);});
  stats.placed++;}
