@@ -43,7 +43,7 @@ const lightCache=new WeakMap(),wallCache=new WeakMap();
 const FIRE=/brazier|torch|candle|lantern|sconce|campfire|bonfire|altar|shrine/i,NOT=/door|beast|ailment|vfx/i;
 function isLight(p){try{const f=window.__STORYWORLD_DARK_R123__?.isLight;if(typeof f==='function')return !!f(p);}catch(_){}
  return !!p&&p.visible!==false&&(['brazier','torch','candle','lantern'].includes(p.r74Prop||p.r105Prop||p.r115Prop)||(typeof p.path==='string'&&FIRE.test(p.path)&&!NOT.test(p.path)));}
-function lightsOf(r){if(!r)return[];const n=r.props?.length||0,T=window.__STORYWORLD_PROPS_TIDY_R412__,v=T?.ver?.()||0;let c=lightCache.get(r);if(c&&c.n===n&&c.v===v)return c.list;
+function lightsOf(r){if(!r)return[];try{const own=window.__STORYWORLD_SAMONG_SET_R1620__?.lamps?.(r);if(own)return own;}catch(_){}/* R1620: 장면을 새로 꾸민 구역은 실제로 서 있는 등만 빛난다(등 없는 벽 모서리 빛 없음) */const n=r.props?.length||0,T=window.__STORYWORLD_PROPS_TIDY_R412__,v=T?.ver?.()||0;let c=lightCache.get(r);if(c&&c.n===n&&c.v===v)return c.list;
  /* R412 심사: R412 가 옮긴 등불은 보이는 발 자리(footOf)에서 빛나고, 옮기거나 등불을 뺄 때마다(ver) 목록을 새로 읽는다 */
  const list=(r.props||[]).filter(isLight).filter(p=>Number.isFinite(p.x+p.y)).map(p=>{let f=p;try{f=T?.footOf?.(p)||p;}catch(_){}return{x:f.x,y:f.y,r:3,prop:true};});
  const L=r.exploration,cells=L?.floorCells;let wall=L&&wallCache.get(L);
@@ -116,7 +116,7 @@ function update(r,frame){const o=r.__r300;if(!o)return;
  let n=0;if(want('pools')&&!sight&&!r451){if(t-o.pickAt>.5||!o.pick){o.pickAt=t;o.pick=nearest(lightsOf(room),player.x,player.y,B.pools);}
   const warm=samong?[1,.32,.2]:[1,.52,.22];
   for(const l of o.pick){if(n>=B.pools)break;const ph=(l.x*3.1+l.y*1.7)%6.283,fl=reduced()?1:.92+.05*Math.sin(t*7.9+ph)+.03*Math.sin(t*17.3+ph*2),rad=(l.r||3)*2*(l.prop?1.15:.95),k=B.poolGain*fl*(l.prop?1:.8);
-   o.mat.makeScale(rad,1,rad);o.mat.setPosition(l.x,.03,l.y);o.pools.setMatrixAt(n,o.mat);o.color.setRGB(warm[0]*k,warm[1]*k,warm[2]*k);o.pools.setColorAt(n,o.color);n++;}}
+   o.mat.makeScale(rad,1,rad);o.mat.setPosition(l.x,.03,l.y);o.pools.setMatrixAt(n,o.mat);const wc=l.c||warm;o.color.setRGB(wc[0]*k,wc[1]*k,wc[2]*k);o.pools.setColorAt(n,o.color);n++;}}
  // R810: 불면귀 밤 두 지역은 R451 이 빛을 맡아도(위 웅덩이는 꺼짐) 등불 소품 발밑에만 작은 호박빛 웅덩이를 더한다 — R451 조명맵은 상한 ×1.5 라 어두운 바닥에서 등불 밑이 r .17 에 머묾.
  const night=(()=>{try{return !samong&&window.__STORYWORLD_LOCAL_LIGHT_R451__?.night?.(room.id)||null;}catch(_){return null;}})(),np=!!night&&night.pools>0;
  if(!n&&np&&want('pools')){if(t-o.pickAt>.5||!o.npick){o.pickAt=t;o.npick=nearest(lightsOf(room).filter(l=>l.prop),player.x,player.y,B.pools);}const warm=night.lampC;

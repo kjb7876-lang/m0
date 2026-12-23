@@ -60,14 +60,16 @@ def dial(f): # 망각 묘지기: 낡은 시계판이 떨어져 꽂히며 조각�
         for a,l,w in hand: h=extr('h',[(-w*.45,-.10),(-w,l*.45),(0,l),(w,l*.45),(w*.45,-.10)],.035,em,bev=.004); h.rotation_euler=(0,a,0); h.location=(0,-.10,0); o.append(h)
         c=prim('cyl',br,vertices=24,radius=.075,depth=.08,location=(0,-.10,0)); c.rotation_euler=(math.pi/2,0,0); o.append(c); zz=max(.12,cz+1.6*t-4.0*t*t); group(o,(0,-.1*t*3,zz),(base[0]+t*2.0,base[1]+t*1.2,base[2]))
 def signal(f): # 파란불: 신호등 말뚝. 등 셋이 차례로 켜지고, 셋째에 땅에 박힌다
-    ir=m_steel('#0c0e10','#2c3338','#77848c',rust=.25); bl=lambda on:m_emit('#3f9bff',3.0*on+.04,'#12283c'); wet=m_liquid('#05070a','#101b24','#345068',.05,scale=2.2); r=eo(ramp(f,0,3.5)); drop=ei(ramp(f,8,10),2); z=.40*(1-drop)-1.9*(1-r); sh=.03*math.sin(f*2.4)*math.exp(-max(0,f-10)*.5)*(f>=10); fall=ei(ramp(f,17,23)); o=[]
+    ir=m_steel('#0c0e10','#2c3338','#77848c',rust=.25); bl=lambda on:m_emit('#3f9bff',3.0*on+.04,'#12283c'); wet=m_liquid('#05070a','#101b24','#345068',.05,scale=2.2); r=eo(ramp(f,0,3.5)); drop=ei(ramp(f,8,10),2); z=.24*(1-drop)-1.9*(1-r); sh=.03*math.sin(f*2.4)*math.exp(-max(0,f-10)*.5)*(f>=10); fall=ei(ramp(f,17,23)); o=[]
     o.append(tube('pole',[(0,0,-.60),(0,0,.05),(0,0,.4),(0,0,.75)],[.006,.10,.10,.10],ir,14)); box=prim('cube',ir,size=1,location=(0,0,1.18)); box.scale=(.48,.34,1.12); bevel(box,.05,3); o.append(box); cap=prim('cube',ir,size=1,location=(0,0,1.78)); cap.scale=(.62,.44,.07); bevel(cap,.02,2); o.append(cap)
     for i in range(3):
         zz=.84+i*.345; on=(ramp(f,1+i*3,2.2+i*3))*(1-ramp(f,13+i*1.6,15+i*1.6)); on=on*(1+.9*(f in(10,11))); l=prim('sph',bl(on),segments=24,ring_count=14,radius=.145,location=(0,-.16,zz)); l.scale=(1,.55,1); o.append(l); o.append(visor(.172,.24,ir,(0,-.15,zz)))
     for s in (-1,1):
         for k in range(2): o.append(thorn((s*.08,0,.12+.22*k),(s,0,-.35),.26,.04,ir))
-    group(o,(0,0,z-.55*fall),(.0,sh+.08*(1-drop)*math.sin(f*.7)+.24*fall,.22),1.0); puddle(wet,(.52+.36*eo(ramp(f,9.6,13)))*(1-.8*ramp(f,18,23))*eo(ramp(f,0,4)),.04,2,wob=.24)
-    if f>=9.8: crown(wet,.26+.05*(f-9.8),.72*eo(ramp(f,9.6,11.4))*(1-ei(ramp(f,12,16))),9,4,lean=.8,thick=.05,drops=6,dropv=(f-10)*.10,dropk=1-ramp(f,13,17))
+    group(o,(SX,.16,z-.55*fall),(.0,sh+.08*(1-drop)*math.sin(f*.7)+.24*fall,-.10),1.0); puddle(wet,(.52+.36*eo(ramp(f,9.6,13)))*(1-.8*ramp(f,18,23))*eo(ramp(f,0,4)),.04,2,wob=.24)
+    if f>=9.8:
+        for q in crown(wet,.24+.05*(f-9.8),.62*eo(ramp(f,9.6,11.4))*(1-ei(ramp(f,12,16))),9,4,lean=.8,thick=.05,drops=6,dropv=(f-10)*.10,dropk=1-ramp(f,13,17)): q.location=(q.location[0]+SX*.86,q.location[1]+.10,q.location[2])
+SX=.70 # 영웅이 웅덩이 한가운데 서도 말뚝이 몸에 가리지 않게 가장자리에 박는다
 def bog(f): # 늪의 뿔악마 군주: 독수렁이 부풀다 터져 물관이 솟는다
     mu=m_liquid('#0e0f08','#2f3512','#8d982f',.08,emit='#6f7a1c',es=.14); u=eo(ramp(f,0,8),2); b=eo(ramp(f,9.4,12),2.4)*(1-ei(ramp(f,13.5,20.5))); puddle(mu,(.50+.34*u)*(1-.7*ramp(f,18,23)),.07,4,wob=.24)
     if f<10:

@@ -131,12 +131,20 @@ function inked(sh,im,col,row){if(!(sh.ink>0&&sh.ink<=1))return null;const k=sh.p
   cv=d.createElement('canvas');cv.width=cv.height=C;const x=cv.getContext('2d');x.globalAlpha=sh.ink;for(const [dx,dy] of [[-o,0],[o,0],[0,-o],[0,o],[-o,-o],[o,-o],[-o,o],[o,o]])x.drawImage(s,dx,dy);
   x.globalAlpha=1;x.drawImage(im,col*C,row*C,C,C,0,0,C,C);}}catch(e){cv=null;}
  INK.set(k,cv);return cv;}
+/* R1642c: 칸에서 실제로 칠한 곳만 세로 조각 몇 개로 그린다. R1369 는 그림의 네모로 "영웅을 40% 넘게 가리면 더 옅게"를 재므로, 빈칸까지 그리면 가느다란 말뚝도 영웅을 다 가린 것으로 세어 반으로 흐려졌다.
+   시트마다 한 번 64칸 격자로 줄여 재고(tall 이 있는 새 시트만), 못 재면 칸을 그대로 그린다. 조각 = [왼, 위, 오른, 아래] (0~1) */
+const BANDS=new Map(),BN=64,BC=16;
+function bands(sh,im,f){if(!(sh.tall>0))return null;let t=BANDS.get(sh.path);if(t===undefined){t=null;try{const R=Math.ceil(sh.n/sh.cols),cv=document.createElement('canvas');cv.width=sh.cols*BN;cv.height=R*BN;const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,sh.cols*sh.cell,R*sh.cell,0,0,cv.width,cv.height);const d=x.getImageData(0,0,cv.width,cv.height).data;
+   if(d.length===cv.width*cv.height*4){t=[];for(let q=0;q<sh.n;q++){const ox=q%sh.cols*BN,oy=Math.floor(q/sh.cols)*BN,out=[];let last=null;for(let k=0;k<BC;k++){let a=BN,b=-1;const w=BN/BC;for(let j=0;j<BN;j++)for(let i=0;i<w;i++)if(d[((oy+j)*cv.width+ox+k*w+i)*4+3]>8){a=Math.min(a,j);b=Math.max(b,j);}if(b<0){last=null;continue;}
+      a=Math.max(0,a-1)/BN;b=Math.min(BN,b+2)/BN;if(last&&Math.abs(last[1]-a)+Math.abs(last[3]-b)<=6/BN){last[1]=Math.min(last[1],a);last[3]=Math.max(last[3],b);last[2]=(k+1)/BC;}else out.push(last=[k/BC,a,(k+1)/BC,b]);}
+     const X=out.length>1?[out[0][0],Math.min(...out.map(o=>o[1])),out[out.length-1][2],Math.max(...out.map(o=>o[3]))]:null,A=o=>(o[2]-o[0])*(o[3]-o[1]);t.push(X&&out.reduce((n,o)=>n+A(o),0)>A(X)*.8?[X]:out);/* 꽉 찬 그림은 한 장으로 */}}}catch(_){t=null;}BANDS.set(sh.path,t);}
+ return t?t[f]:null;}
 function cellDraw(sh,f,sx,sy,w,alpha){const c=G('ctx'),im=image(sh.path);if(!c||!im||!(f>=0&&f<sh.n))return false;const col=f%sh.cols,row=Math.floor(f/sh.cols);
  const br=sh.bright>0&&sh.bright!==1&&sh.bright<=2,sat=sh.sat>0&&sh.sat!==1&&sh.sat<=2;/* R1358: 시트별 밝기·채도(brightness·saturate 만 — 기록기 안전) */
  const hu=Number.isFinite(sh.hue)&&sh.hue!==0&&Math.abs(sh.hue)<=180;/* R1465: 임시 시트 색을 서사에 맞춤(hue-rotate — 기록기 안전 필터) */
  const fl=[br?'brightness('+sh.bright+')':'',sat?'saturate('+sh.sat+')':'',hu?'hue-rotate('+sh.hue+'deg)':''].filter(Boolean).join(' ');
  const was=c.globalAlpha,wf=c.filter;c.globalAlpha=Math.max(0,Math.min(1,alpha==null?1:alpha));if(fl)c.filter=fl;
- try{const ik=inked(sh,im,col,row);if(ik)c.drawImage(ik,0,0,sh.cell,sh.cell,sx-w/2,sy-w*sh.py/sh.cell,w,w);else c.drawImage(im,col*sh.cell,row*sh.cell,sh.cell,sh.cell,sx-w/2,sy-w*sh.py/sh.cell,w,w);}finally{c.globalAlpha=was;if(fl)c.filter=wf;}stats.draws++;return true;}
+ try{const ik=inked(sh,im,col,row),bs=ik?null:bands(sh,im,f);if(bs)for(const [l,t,r,b] of bs)c.drawImage(im,(col+l)*sh.cell,(row+t)*sh.cell,(r-l)*sh.cell,(b-t)*sh.cell,sx-w/2+l*w,sy-w*sh.py/sh.cell+t*w,(r-l)*w,(b-t)*w);else if(ik)c.drawImage(ik,0,0,sh.cell,sh.cell,sx-w/2,sy-w*sh.py/sh.cell,w,w);else c.drawImage(im,col*sh.cell,row*sh.cell,sh.cell,sh.cell,sx-w/2,sy-w*sh.py/sh.cell,w,w);}finally{c.globalAlpha=was;if(fl)c.filter=wf;}stats.draws++;return true;}
 // R431 던지기 폭발 대신 그 보스의 터짐 시트(이미 R431 scope 안에서 불림). 그렸으면 true.
 function drawBlast(owner,el,x,y,w){const sh=blastSheet(owner);if(!sh)return false;const f=Math.floor(el*sh.fps);if(f<sh.n)cellDraw(sh,f,x,y,w*1.05,1);stats.blasts++;return true;}
 // ---- 시그니처 스킬 ----
@@ -156,8 +164,7 @@ function layout(shape,e,p,id,n){const h=hash(id),rot=(h%360)*Math.PI/180,R=rng(h
  else if(shape==='zigzag'){const step=1.2,cnt=Math.ceil((L+2)/step),amp=.9+(h%3)*.15;for(let i=1;i<=cnt;i++){const s=i*step,o=(i%2?1:-1)*amp;add(e.x+ux*s-uy*o,e.y+uy*s+ux*o,i*.1);}}/* R1358: 보스→영웅 지그재그 */
  else if(shape==='rain'){add(p.x,p.y,0);const k=7+(h%3);for(let i=0;i<k;i++){const a=R()*TAU,r=1.3+R()*2.2;add(p.x+Math.cos(a)*r,p.y+Math.sin(a)*r,.15+i*.14);}}
  return out;}
-// R1642: 한 줄로 서는 모양(벽·직선·지그재그)이 화면 세로로 놓이면 키 큰 그림이 포개져 탑 하나로 보인다. 함께 솟는 그림이 같은 세로줄에서 키의 절반보다 가까우면 뒤엣것을 뺀다(영웅에게 가까운 자리부터 남긴다).
-const FILE=new Set(['wall','line','zigzag']);
+// R1642: 화면에서 위아래로 가까운 자리에 키 큰 그림이 함께 솟으면 포개져 탑 하나로 보인다(벽·직선·지그재그에서 시작해 R1642c 부터 모든 모양). 함께 솟는 그림이 같은 세로줄에서 키의 절반보다 가까우면 뒤엣것을 뺀다(영웅에게 가까운 자리부터 남긴다).
 function unstack(pts,p,tall){const pr=G('project');if(typeof pr!=='function')return pts;const U=unit(p.x,p.y),kept=[];
  for(const q of pts.map((o,i)=>({o,i,s:pr(o.x,o.y),r:Math.hypot(o.x-p.x,o.y-p.y)})).sort((a,b)=>a.r-b.r||a.i-b.i))
   if(!kept.some(k=>Math.abs(k.o.d-q.o.d)<.5&&Math.abs(k.s.x-q.s.x)<U*.9&&Math.abs(k.s.y-q.s.y)<U*tall*.5))kept.push(q);
@@ -165,6 +172,8 @@ function unstack(pts,p,tall){const pr=G('project');if(typeof pr!=='function')ret
 let casts=[];const state=new WeakMap();
 function hero(){return G('player');}
 function liveBoss(e){return !!e&&e.hp>0&&!e.deadRecorded&&(!e.spawnState||e.spawnState==='active')&&e.visible!==false&&!e.disabled;}
+/* R1642c: 카메라 쪽 1.2칸 안에 벽이 서면 그림이 벽 위에 얹혀 보인다 → 그 자리에는 솟지 않는다(영웅을 노리는 자리는 남긴다) */
+const fronted=(x,y)=>[.4,.8,1.2].some(d=>blockedAt(x+d,y+d));
 function blockedAt(x,y){try{const bl=G('blocked'),r=G('room');return typeof bl==='function'&&bl(x,y,.25,r);}catch(_){return false;}}
 const MIX=()=>window.__STORYWORLD_BOSS_SKILL_MIX_R1465__;/* R1465: 고유 스킬 위주 — 재사용 시간·시전마다 배치 변주·고유 시전 셈 */
 function start(e,s,now){const p=hero();if(!p)return;e.r1346CastT=now;/* R1464: 시전 시각(R1377 이 사몽 보스 Dots 시전 자세 cast_side 를 이만큼 돌림) */const id=idOf(e),st=state.get(e)||{n:0};st.n++;state.set(e,st);
@@ -172,7 +181,7 @@ function start(e,s,now){const p=hero();if(!p)return;e.r1346CastT=now;/* R1464: �
  const shape=v&&ARCH.includes(v.shape)?v.shape:s.sig.shape,sh=sheetOf(s.sig.sheet),lead=Math.floor(sh.n*TUNE.impact)/sh.fps;
  let pts=shape==='chase'?[]:layout(shape,e,p,id+(v&&v.salt?':'+v.salt:''),st.n);if(v&&shape!=='chase'){try{pts=MIX().shapeSpots(pts,v,e,p)||pts;}catch(err){fail(err);}}pts=pts.filter(q=>!blockedAt(q.x,q.y));
  if(sh.keep>0&&sh.keep<1)pts=pts.filter((q,i)=>Math.floor((i+1)*sh.keep)>Math.floor(i*sh.keep));/* R1358b: 너무 많아 산만한 시트는 자리 수를 keep 비율로 솎음 */
- if(sh.tall>0&&FILE.has(shape))pts=unstack(pts,p,sh.tall);
+ if(sh.tall>0)pts=unstack(pts.filter(q=>Math.hypot(q.x-p.x,q.y-p.y)<=TUNE.radius||!fronted(q.x,q.y)),p,sh.tall);
  const C={e,id,shape,sh,t0:now,lead,dmg:Math.max(1,(Number(e.damage)||20)*TUNE.dmgK),cap:Math.max(1,(Number(e.damage)||20)*TUNE.cap),dealt:0,rows:[],chase:shape==='chase'?{left:4+(hash(id)%3)+(v&&v.repeat>1?2:0),next:now,gap:.5+(hash(id)%3)*.08}:null};
  for(const q of pts)C.rows.push({x:q.x,y:q.y,t0:now+q.d,hit:false});
  C.rows.sort((a,b)=>a.x+a.y-b.x-b.y);/* R1642: 뒤에 있는 것부터 그린다(판정은 저마다의 시각이라 순서와 무관) */
@@ -191,9 +200,16 @@ function step(){const now=T(),r=G('room'),p=hero();if(!prefs.on||!r||!p){casts=[
   if(now>=st.next-.7)window.__STORYWORLD_BOSS_STAGE_R1641__?.announce?.(e,s.sig.label||s.sig.why,st.next);/* R1641: 쏘기 .7초 전에 스킬 이름 */
   if(now>=st.next&&!casts.some(C=>C.e===e&&(C.rows.some(w=>!w.hit)||C.chase&&C.chase.left>0))){st.next=now+(MIX()?.cd?.(e,TUNE.cd)??TUNE.cd)+(hash(idOf(e)+st.n)%100)/100*TUNE.jitter;start(e,s,now);}}
  if(casts.length)arm();}
-function draw(){const c=G('ctx'),pr=G('project');if(!c||typeof pr!=='function')return;const now=T();
+/* R1642c: 그림이 영웅 몸(화면 네모)을 얼마나 덮는가(0~1). 칠한 조각으로 재고, 아직 못 쟀으면 키(tall)와 판정 폭으로 어림한다 */
+function covers(sh,f,q,W,U,H){const bs=bands(sh,image(sh.path),f)||[[.5-U*.5/W,(sh.py/sh.cell)-U*sh.tall/W,.5+U*.5/W,sh.py/sh.cell]],X=q.x-W/2,Y=q.y-W*sh.py/sh.cell;let n=0;
+ for(const [l,t,r,b] of bs)n+=Math.max(0,Math.min(X+r*W,H[2])-Math.max(X+l*W,H[0]))*Math.max(0,Math.min(Y+b*W,H[3])-Math.max(Y+t*W,H[1]));return n/((H[2]-H[0])*(H[3]-H[1]));}
+/* 영웅을 4분의 1 넘게 덮는 그림이 여럿이면 가장 가까운 하나만 또렷하고 나머지는 .3 으로 비켜 준다(판정은 그대로) */
+function backs(now,pr){const p=hero(),out=new Set();if(!p)return out;const h=pr(p.x,p.y),ah=(()=>{try{return +G('actorHeight')()||0;}catch(_){return 0;}})()||unit(p.x,p.y)*1.7,H=[h.x-ah*.25,h.y-ah*.95,h.x+ah*.25,h.y-ah*.05],on=[];
+ for(const C of casts)if(C.sh.tall>0)for(const w of C.rows){const f=Math.floor((now-w.t0)*C.sh.fps);if(f<0||f>=C.sh.n)continue;const U=unit(w.x,w.y);if(covers(C.sh,f,pr(w.x,w.y),U*TUNE.size*(C.sh.scale>0?C.sh.scale:1),U,H)>.2)on.push([Math.hypot(w.x-p.x,w.y-p.y),w]);}
+ on.sort((a,b)=>a[0]-b[0]||a[1].t0-b[1].t0);for(const [,w] of on.slice(1))out.add(w);return out;}
+function draw(){const c=G('ctx'),pr=G('project');if(!c||typeof pr!=='function')return;const now=T(),back=backs(now,pr);
  for(const C of casts)for(const w of C.rows){const a=now-w.t0;if(a<0)continue;const f=Math.floor(a*C.sh.fps);if(f>=C.sh.n)continue;const q=pr(w.x,w.y),W=unit(w.x,w.y)*TUNE.size*(C.sh.scale>0?C.sh.scale:1);/* R1358: 칸 안 그림 크기가 다른 Dots 시트는 scale 로 맞춤 */
-  let veil=1;if(C.sh.clear>0&&C.e&&Math.hypot(w.x-C.e.x,w.y-C.e.y)<C.sh.clear){const pe=pr(C.e.x,C.e.y),U=unit(C.e.x,C.e.y),hw=W*.3;if(q.x+hw>pe.x-U*.5&&q.x-hw<pe.x+U*.5&&q.y>pe.y-U*1.7&&q.y-W*.75<pe.y)veil=.3;}/* R1392e: 시전자 몸(화면 사각)과 겹치는 불길만 0.3 — 몸 위 겹침 ≤0.3(R1369, 효과는 배우 뒤 순서로 못 보냄), 판정·피해·자리는 그대로. QA 11-30 교단 04 방화벽 불길이 몸을 덮음 */
+  let veil=back.has(w)?.3:1;if(C.sh.clear>0&&C.e&&Math.hypot(w.x-C.e.x,w.y-C.e.y)<C.sh.clear){const pe=pr(C.e.x,C.e.y),U=unit(C.e.x,C.e.y),hw=W*.3;if(q.x+hw>pe.x-U*.5&&q.x-hw<pe.x+U*.5&&q.y>pe.y-U*1.7&&q.y-W*.75<pe.y)veil=.3;}/* R1392e: 시전자 몸(화면 사각)과 겹치는 불길만 0.3 — 몸 위 겹침 ≤0.3(R1369, 효과는 배우 뒤 순서로 못 보냄), 판정·피해·자리는 그대로. QA 11-30 교단 04 방화벽 불길이 몸을 덮음 */
   const fn=()=>{const k=(f<3?.55+.15*f:C.sh.tail>0&&f>C.sh.tail?Math.max(0,1-(f-C.sh.tail)*.13):1)*veil;if(cellDraw(C.sh,f,q.x,q.y,W,k)||!C.sh.alt)return;const o=sheetOf(C.sh.alt);if(o)cellDraw(o,Math.floor(a*o.fps),q.x,q.y,unit(w.x,w.y)*TUNE.size*(o.scale>0?o.scale:1),k);/* R1642: 새 그림을 못 받았으면 예전 그림. tail: 닿은 뒤 이 칸부터 빨리 걷혀 다음 자리의 예고를 가리지 않는다 */};
   if(typeof c.scope==='function')c.scope({id:'r1346:'+C.id+':'+C.t0+':'+w.x.toFixed(2),kind:'effect',x:w.x,y:w.y,groundAligned:false,enemy:true,ownerType:'enemy'},fn);else fn();}}
 const SENT={type:'r1346-fx',x:0,y:0,age:0,life:Infinity};

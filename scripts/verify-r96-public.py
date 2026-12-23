@@ -9,6 +9,8 @@ for v in rows:
   expected[v["path"]]=v["sha256"]
  if v["path"] == "hero-ascend-r1510.js":
   expected[v["path"]]=v["sha256"]
+ if v["path"] == 'hero-gate-r1770.js' or v["path"].startswith("assets/r1770/"):
+  expected[v["path"]]=v["sha256"]
  if v["path"] == "hero-face-r1550.js" or v["path"]=="hwando-body-r1580.js" or v["path"].startswith("assets/r1550/"):
   expected[v["path"]]=v["sha256"]
  if v["path"] == "mob-curve-r1520.js":
@@ -101,6 +103,8 @@ for v in rows:
  if v['path'] in ('kairo-motion-sw0022-data.js','move-dir-r974.js') or v['path'].startswith('assets/sw0022/'):
   expected[v['path']]=v['sha256']
  if v['path'] in ['hit-sync-r1552.js','hit-impact-r1553.js','hit-juice-r1560.js','hit-splash-r1561b.js','step-clock-r1563.js','fx-height-r1564.js','clutch-r1564b.js','reduced-motion-r1720.js','door-see-r1562.js','gimmick-nav-r1670.js','boss-gimmick-data-r1640.js','boss-gimmick-r1640.js','boss-stage-r1641.js','boss-signature-r1642.js','slayer-r351.js']:
+  expected[v['path']]=v['sha256']
+ if v['path'] in ['samong-set-r1620-data.js','samong-set-r1620.js'] or v['path'].startswith('assets/r1620/'):
   expected[v['path']]=v['sha256']
  if v['path'] in ['hp-band-damage-r1440.js']:
   expected[v['path']]=v['sha256']

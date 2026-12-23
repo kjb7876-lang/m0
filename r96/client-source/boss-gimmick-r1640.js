@@ -47,7 +47,7 @@ function screen(){const n=G(()=>performance.now(),0);if(n-panelsAt<1000&&n>=pane
   return PANELS.map(id=>document.getElementById(id)?.getBoundingClientRect()).filter(r=>r&&r.width>0&&r.height>0&&r.bottom>b.top&&r.top<b.bottom).map(r=>[(r.left-b.left)*kx,(r.top-b.top)*ky,(r.right-b.left)*kx,(r.bottom-b.top)*ky]);},[]);return panels;}
 const covered=(l,t,r,b)=>screen().some(q=>l<q[2]+4&&r>q[0]-4&&t<q[3]+4&&b>q[1]-4);
 /* 글자 한 줄(가운데 x, 밑줄 y, 너비 w)이 위쪽 막대 뒤로 들어가면 막대 바로 아래로 내린다 */
-function under(x,y,w,k){for(const q of screen())if(q[1]<H*.2&&q[2]-q[0]>W*.25&&x-w/2<q[2]&&x+w/2>q[0]&&y-13*k<q[3]+3)y=q[3]+3+13*k;return y;}
+function under(x,y,w,k){for(const q of screen())if(q[1]<H*.2&&q[2]-q[0]>W*.25&&x-w/2<q[2]&&x+w/2>q[0]&&y-13*k<q[3]+10)y=q[3]+10+13*k;return y;}
 function place(row,e){const p=player,r=room,st=row.verb==='stand',[ox,oy]=off(row),need=row.n,minBoss=st?3:2.2,space=need>3?1.9:2.6,list=[];
  const keep=[r.objective,r.altar,...(r.exploration?.worldR74?.doors||[])].filter(q=>q&&fin(q.x)&&fin(q.y)),things=(r.props||[]).filter(q=>q&&!q.r1640&&q.visible!==false&&!q.terrainWall&&!q.r303Hide&&(q.solid||q.height>40)&&fin(q.x)&&fin(q.y)).concat((r.enemies||[]).filter(q=>q&&q!==e&&q.stationary&&alive(q)&&fin(q.x)&&fin(q.y)).map(q=>({x:q.x,y:q.y,height:90}))).concat(G(()=>window.__STORYWORLD_VISUAL_R92__.lightPoints(),[]).map(q=>({x:q.x,y:q.y,height:86})));/* 제자리에 서 있는 적(소환진 검은기둥)과 방에 세운 등불·촛대(R92 목록)도 조형물처럼 물건을 가린다 */
  const doors=(r.exploration?.worldR74?.doors||[]).filter(q=>q&&fin(q.x)&&fin(q.y));/* 화면에서 바로 아래쪽 3.4칸 안에 선 벽·문은 키가 커서 물건을 가린다. 가까울수록 많이 */
