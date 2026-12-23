@@ -2148,8 +2148,13 @@ jobs:
         run: node r96/qa/r1740/r1740-rests-cpu-check.cjs
       - name: R1740 특별 진행 지역 일곱 곳은 저마다 다른 장소(CPU)
         run: node r96/qa/r1740/r1740-wards-cpu-check.cjs
+<<<<<<< HEAD
       - name: R1740 서사 지역 바닥·벽·물건 배치 검사(CPU)
         run: node r96/qa/r1740/r1740-regions-cpu-check.cjs
+=======
+      - name: R1740 새 지형의 벽이 톱니로 꺾이지 않기(CPU)
+        run: node r96/qa/r1740/r1740-walls-cpu-check.cjs
+>>>>>>> claude/r1740-story-plans
       - name: R1573 제단 옆 동료 때문에 길잡이가 멈추지 않기(CPU)
         run: node r96/qa/r1573/r1573-cpu-check.cjs
       - name: R1574 앞질러 맞은 기본 공격에도 잔상이 나오기(CPU)
