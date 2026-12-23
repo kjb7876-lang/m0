@@ -97,23 +97,29 @@ def cloth(light,mid,dark,ink,e=1.):
     c=mix(mth('MULTIPLY',crease,.42),c,dark);c=mix(mth('MULTIPLY',worn,.30*e),c,light)
     c=mix(mth('MULTIPLY',edge2,.75*e),c,(.80,.74,.62,1) if e==1. else mid);w=mth('ADD',mth('MULTIPLY',fine,.5),mth('MULTIPLY',cross,.5));c=mix(.30,c,mix(rng_(w,.38,.62),hx('8f8470'),hx('fff8ea')),'SOFT_LIGHT')
     return c
-hemp=cloth(hx('d3c9b5'),hx('a89d88'),hx('635748'),hx('1c1714'));lin=cloth(hx('453f39'),hx('322d29'),hx('1f1b19'),hx('120f0d'),.6);wrap=cloth(hx('564e45'),hx('3c362f'),hx('27221e'),hx('14110e'),.6)
+hemp=cloth(hx('f0ebe0'),hx('d2cabb'),hx('7d7263'),hx('1c1714'));lin=cloth(hx('453f39'),hx('322d29'),hx('1f1b19'),hx('120f0d'),.6);wrap=cloth(hx('564e45'),hx('3c362f'),hx('27221e'),hx('14110e'),.6)
 grime=mth('MULTIPLY',rng_(Z,.62,.12),mth('ADD',.25,mth('MULTIPLY',blot,.55)))
 def lea(a,b,ink):
     c=mix(rng_(noise(34,5),.36,.66),b,a);c=mix(mth('MULTIPLY',mth('SUBTRACT',1,aow),.8),c,ink);c=mix(mth('MULTIPLY',mth('SUBTRACT',1,aos),.6),c,ink);sc_=rng_(noise(220,4,mapv(P,(1,.3,.5))),.60,.72);return mix(mth('MULTIPLY',sc_,.35),c,hx('b98a5c'))
 leather=lea(hx('4a3024'),hx('2a1b14'),hx('0c0807'));boot=lea(hx('40302a'),hx('261c18'),hx('0c0807'));sole=mix(blot,hx('2a1d14'),hx('3d2b1d'));metal=mix(rng_(noise(60),.4,.7),hx('8f8a80'),hx('4b463f'));lac=mix(mth('MULTIPLY',rng_(noise(40,4,mapv(P,(1,.2,.3))),.5,.7),.5),hx('1c1716'),hx('4a3a2e'))
-skin=mix(mth('MULTIPLY',mth('SUBTRACT',1,aow),.9),mix(rng_(blot,.4,.7),hx('a98468'),hx('94705a')),hx('241712'));skin=mix(mth('MULTIPLY',mth('MAXIMUM',rng_(mth('ADD',Z,mth('MULTIPLY',mth('SUBTRACT',streak,.5),.05)),1.628,1.652),rng_(mth('ABSOLUTE',zz.outputs[0]),.060,.072)),.93),skin,hx('17110f'));lining=mix(rng_(streak,.35,.7),hx('241d18'),hx('3c3128'))
+skin=mix(mth('MULTIPLY',mth('SUBTRACT',1,aow),.9),mix(rng_(blot,.4,.7),hx('a98468'),hx('94705a')),hx('241712'));skin=mix(mth('MULTIPLY',mth('MAXIMUM',rng_(mth('ADD',Z,mth('MULTIPLY',mth('SUBTRACT',streak,.5),.05)),1.628,1.652),rng_(mth('ABSOLUTE',zz.outputs[0]),.060,.072)),.93),skin,hx('17110f'));shd=mth('MAXIMUM',rng_(mth('ABSOLUTE',zz.outputs[0]),.034,.066),rng_(Z,1.590,1.635));skin=mix(mth('MULTIPLY',shd,.62),skin,hx('1d1411'));lining=mix(rng_(streak,.35,.7),hx('0f0c0a'),hx('1c1613'))
 cols=[hemp,lin,wrap,leather,boot,sole,metal,lac,skin,lining];c=cols[0]
 for i,x in enumerate(cols[1:],1): c=mix(mth('COMPARE',MID,float(i),.3),c,x)
 deep=mth('MULTIPLY',mth('FRACT',mth('ADD',MID,.001)),2.6);isC=mth('LESS_THAN',MID,.95);c=mix(mth('MULTIPLY',mth('MULTIPLY',deep,isC),1.25,cl=True),c,hx('54473a'))
 top=mth('MULTIPLY',rng_(U,.80,.30),isC);c=mix(mth('MULTIPLY',top,.94),c,hx('2b231e'))   # every tier sinks into shadow under the one above
 hem=mth('MULTIPLY',mth('MULTIPLY',rng_(U,.55,.98),isC),mth('SUBTRACT',1,mth('MULTIPLY',deep,1.4,cl=True)));c=mix(mth('MULTIPLY',mth('MULTIPLY',hem,rng_(streak2,.62,.42)),.34),c,hx('fff6e4'));c=mix(mth('MULTIPLY',mth('MULTIPLY',grime,isC),.75),c,hx('6b553c'))
 # ink-dipped hems: wash climbs unevenly from the hem, plus a few big blots on the hood
-wash=noise(7,4,mapv(P,(1,1,.55)));isH=mth('LESS_THAN',MID,.95);ihem=mth('MULTIPLY',rng_(mth('ADD',U,mth('ADD',mth('MULTIPLY',mth('SUBTRACT',wash,.5),.75),mth('MULTIPLY',mth('SUBTRACT',streak,.5),.45))),.53,.86),mth('MULTIPLY',isH,rng_(Z,1.36,1.0,.35,1.)))
+wash=noise(7,4,mapv(P,(1,1,.55)));isH=mth('LESS_THAN',MID,.95);ihem=mth('MULTIPLY',rng_(mth('ADD',U,mth('ADD',mth('MULTIPLY',mth('SUBTRACT',wash,.5),.75),mth('MULTIPLY',mth('SUBTRACT',streak,.5),.45))),.53,.86),mth('MULTIPLY',isH,rng_(Z,1.36,1.0,.12,1.)))
 ihem=mth('MULTIPLY',ihem,mth('SUBTRACT',1,hoodF));c=mix(mth('MULTIPLY',ihem,.93),c,mix(rng_(streak2,.4,.65),hx('110f0e'),hx('221e1c')))
 # hood: one soaked side, ink creeping up from the back hem and running down in feathered trails (no round spots)
 side=mth('ADD',mth('MULTIPLY',zz.outputs[0],2.6),mth('MULTIPLY',zz.outputs[1],1.9));low=rng_(Z,1.70,1.45);fe=noise(20,6,mapv(WP,(1,1,.28)),.68);fe2=noise(64,4,mapv(WP,(1,1,.10)),.6)
-hk=mth('ADD',mth('ADD',side,mth('MULTIPLY',low,.42)),mth('ADD',mth('MULTIPLY',mth('SUBTRACT',fe,.5),1.25),mth('MULTIPLY',mth('SUBTRACT',fe2,.5),.45)));c=mix(mth('MULTIPLY',mth('MULTIPLY',rng_(hk,.12,.44),hoodF),.92),c,hx('1a1615'))
+hk=mth('ADD',mth('ADD',side,mth('MULTIPLY',low,.42)),mth('ADD',mth('MULTIPLY',mth('SUBTRACT',fe,.5),1.25),mth('MULTIPLY',mth('SUBTRACT',fe2,.5),.45)));creep=rng_(mth('ADD',Z,mth('ADD',mth('MULTIPLY',mth('SUBTRACT',fe,.5),.20),mth('MULTIPLY',mth('SUBTRACT',fe2,.5),.08))),1.68,1.56)   # ink climbs from the hem only; the crown stays clean
+c=mix(mth('MULTIPLY',mth('MULTIPLY',mth('MULTIPLY',rng_(hk,.12,.44),creep),hoodF),.92),c,hx('1a1615'))
+wick=rng_(noise(30,2,mapv(WP,(1,1,.05))),.53,.70);wick2=rng_(noise(74,2,mapv(WP,(1,1,.035))),.55,.68)   # each panel soaks to its own height, thin trails climb the weave
+soak=mth('ADD',mth('ADD',mth('MULTIPLY',mth('SUBTRACT',wash,.5),.62),mth('MULTIPLY',mth('SUBTRACT',strip,.5),.70)),mth('ADD',mth('MULTIPLY',wick,-.17),mth('MULTIPLY',wick2,-.10)))
+vg=mth('MULTIPLY',rng_(mth('ADD',Z,soak),.92,.50),mth('MULTIPLY',isH,mth('SUBTRACT',1,hoodF)));c=mix(mth('MULTIPLY',vg,.95),c,mix(rng_(streak2,.42,.66),hx('100e0d'),hx('2a2523')))
+fv=rng_(noise(7,1,mapv(WP,(1,1,.28))),.40,.66)   # broad soft drape shading, no thin vein lines
+c=mix(mth('MULTIPLY',hoodF,1.),c,hx('d3cdc2'),'MULTIPLY');c=mix(mth('MULTIPLY',hoodF,mth('MULTIPLY',fv,rng_(Z,1.72,1.56,.10,.34))),c,hx('6b6257'))
 cowF=mth('COMPARE',PID,names.index('cowl')/64,.004);c=mix(mth('MULTIPLY',cowF,.80),c,hx('6f665c'),'MULTIPLY')
 # soft top light painted in, so the hood and shoulders read first
 nz=nd('ShaderNodeSeparateXYZ');LK(geo.outputs['Normal'],nz.inputs[0]);c=mix(mth('MULTIPLY',mth('MULTIPLY',rng_(nz.outputs[2],.1,1.),.12),mth('MULTIPLY',isC,mth('SUBTRACT',1,ihem))),c,(1,.96,.88,1),'SCREEN')
