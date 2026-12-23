@@ -158,8 +158,10 @@ const mood=id=>prefs.on?D.zone[id]?.mood||null:null;
 //  light-atmos-r300: 불빛 웅덩이 자리(벽을 따라 9칸마다 놓던 벽 횃불 대신 이 지역의 등)와 안개·먼지.
 const pools=r=>{const l=lamps(r);if(l&&specOf(r)?.pools===0)return[];return l?l.map(p=>({x:p.x,y:p.y,r:3,prop:true})):null;};
 const air=r=>{try{const z=specOf(r||now());return z?.air||null;}catch(e){fail(e);return null;}};
+//  doors-theme-r832(진행 문의 문짝 그림)이 묻는다 → 이 지역 장면에서 온 정면 쌍문 한 장(1024×704). 없으면 예전 문짝 규칙.
+const door=r=>{try{return prefs.on&&r?.id&&D.zone[r.id]?.door||null;}catch(e){fail(e);return null;}};
 const device=id=>{const d=prefs.on?D.device[id]:null;return d?{...d}:null;};
 function set(o){if(o&&typeof o.on==='boolean')prefs.on=o.on;try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return{...prefs};}
-window.__STORYWORLD_STORY_SET_R1740__=Object.freeze({revision:REV,data:D,specOf,rowsOf,hideOf,keyOf,hit,lamps,bare,tone,walls,ribbon,flowAt,day,mood,pools,air,device,set,prefs:()=>({...prefs}),register:k=>{merge(k);memo=new WeakMap();looks();},
+window.__STORYWORLD_STORY_SET_R1740__=Object.freeze({revision:REV,data:D,specOf,rowsOf,hideOf,keyOf,hit,lamps,bare,tone,walls,ribbon,flowAt,day,mood,pools,air,device,door,set,prefs:()=>({...prefs}),register:k=>{merge(k);memo=new WeakMap();looks();},
  inspect:()=>{const r=now(),m=r?rowsOf(r):null;return{revision:REV,prefs:{...prefs},stats:{...stats},lastError,zone:keyOf(r),placed:m?m.rows.length:0,boxes:m?m.boxes.length:0,lamps:m?m.lamps.length:0};}});
 })();

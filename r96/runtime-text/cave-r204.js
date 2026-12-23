@@ -144,8 +144,8 @@ if(window.__STORYWORLD_STORY_PLANS_R1740__?.prefs?.().on)Object.assign(ZONES,{
  restKairo:{seed:0x5d5099,tint:[1,.93,.78],floorBGain:.9,topK:1.8,floorK:1.05,hiTop:1.15,loTop:.4,bulge:.5,widen:false,web:false,pillars:false,boulders:1/260,
   decalMix:{near:[[5,2],[6,2]],open:[[5,1],[6,1]]},decalDensity:26,
   tex:{floorA:['assets/r118/tiles/sandgold.webp',0],floorB:['assets/r118/tiles/sandblack.webp',0],rock:['assets/r99/outdoor/surround-cliff.webp',-1],face:['assets/r99/outdoor/ground-cliff.webp',1]}},
- village:{seed:0x5d8099,tint:[.9,.94,.98],topK:1.8,floorK:1.05,hiTop:1.05,loTop:.35,bulge:.45,widen:false,web:false,pillars:false,trees:'living',boulders:1/300,
-  decalMix:{near:[[2,3],[11,2]],open:[[11,2],[2,1]]},decalDensity:20,tufts:['assets/r138/props/weed.webp',.11,1/36],
+ village:{seed:0x5d8099,/* 합일이 걷힌 뒤 첫 새벽 — 금빛이 도는 풀밭 */tint:[1.16,1.02,.76],hue:.7,topK:3.1,floorK:2.1,hiTop:1.05,loTop:.35,bulge:.45,widen:false,web:false,pillars:false,trees:'living',boulders:1/300,
+  decalMix:{near:[[5,2],[6,2]],open:[[5,1],[6,1]]},decalDensity:34,tufts:['assets/r138/props/weed.webp',.11,1/36],
   tex:{floorA:['assets/r118/tiles/meadow.webp',0],floorB:['assets/r118/tiles/garden.webp',0],rock:['assets/r99/outdoor/surround-moss.webp',-1],face:['assets/r99/outdoor/ground-moss.webp',1]}}});
                        // 칸당 거리장 점 수, 맵 바깥 여백(칸)
 const TEX={floorA:['assets/r118/tiles/cave.webp',0],floorB:['assets/r118/tiles/sandblack.webp',0],rock:['assets/r99/outdoor/ground-cliff.webp',0],
@@ -554,12 +554,12 @@ function groundMaterial(T,r,F,tx,cfg,U,roof){const m=new T.MeshBasicMaterial({co
    float wB=smoothstep(0.42,0.62,fd.g),wC=smoothstep(0.55,0.75,fd.b)*(1.0-wB*0.5);
    vec3 col=mix(mix(ta,tb,wB),tc,wC*0.75);
    ${roof?'if('+keepDeckGLSL(roof,'r204W')+') col=ta*vec3(0.90,0.95,1.06);':''}
-   float lum=dot(col,vec3(0.3,0.59,0.11));col=mix(vec3(lum)*r204Tint,col*r204Tint,0.35)*r204FloorK;
+   float lum=dot(col,vec3(0.3,0.59,0.11));col=mix(vec3(lum)*r204Tint,col*r204Tint,${(cfg.hue??.35).toFixed(2)})*r204FloorK;
    float fl=(texture2D(r204Field,fu+vec2(-0.55,-0.55)/r204Span).r-0.5)*6.0;
    float ao=mix(0.3,1.0,smoothstep(-0.05,1.4,fv))*mix(0.62,1.0,smoothstep(0.0,1.8,fl));col*=ao;
    ${EDGE_GROUND()}
    diffuseColor.rgb*=col;`);};
- m.customProgramCacheKey=()=>'r204-ground-v1'+(prefs.edge!==false?'-r443':'')+(roof?JSON.stringify(roof):'');return m;}
+ m.customProgramCacheKey=()=>'r204-ground-v1'+(prefs.edge!==false?'-r443':'')+(roof?JSON.stringify(roof):'')+(cfg.hue!=null?'-h'+cfg.hue:'');return m;}
 
 function topMaterial(T,r,F,tx,cfg,U){const m=new T.MeshBasicMaterial({color:0xffffff,toneMapped:false});
  m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,{r204TopK:{value:cfg.topK??2.5},r204Field:{value:tx.field},r204C:{value:tx.rock},r204Min:{value:new T.Vector2(-M,-M)},r204Span:{value:new T.Vector2(F.W+2*M,F.H+2*M)},r204Tint:{value:new T.Vector3(...cfg.tint)}});
@@ -979,7 +979,7 @@ function build(r,frame){const t0=performance.now(),T=r.T,cfg=ZONES[frame.zone],e
   const roofView=ims.keepSea?roof:null;
   // R216(Codex #136): 디테일 전용은 바닥 굽기(전체 맵 렌더 타깃)·지형 재질을 만들지 않고 장식 재질만 만든다
   if(cfg.decorOnly){const dm=new T.MeshBasicMaterial({map:decalAtlas(T,r,ims,cfg),transparent:true,depthWrite:false,toneMapped:false,color:new T.Color(cfg.tint[0]*.82,cfg.tint[1]*.82,cfg.tint[2]*.82),polygonOffset:true,polygonOffsetFactor:-2});
-   r.spatialResources.add(dm);if(r.sightState24&&A.attachSight24)A.attachSight24(dm,r.sightState24);const group=new T.Group();group.name='r204-cave';const geo=decalMesh(T,F,cfg),mesh=new T.Mesh(geo,dm);
+   r.spatialResources.add(dm);if(r.sightState24&&A.attachSight24)A.attachSight24(dm,r.sightState24);const group=new T.Group();group.name='r204-cave';const own=window.__STORYWORLD_STORY_SET_R1740__?.rowsOf?.(roomOf(frame));/* R1740: 서사에 맞춰 꾸민 방은 제 바닥 그림에 금·얼룩이 들어 있다 — 거미처럼 읽히던 공통 균열은 얹지 않는다 */const geo=decalMesh(T,F,own?{...cfg,decalDensity:1e9}:cfg),mesh=new T.Mesh(geo,dm);
    mesh.name='r215-decals';mesh.layers.set(2);mesh.renderOrder=-19;mesh.userData.presentationOnly=true;mesh.userData.r204=true;r.spatialResources.add(geo);group.add(mesh);
    if(prefs.skeleton===true){const sg=skeletonMesh(T,ex,cfg);if(sg){let tex=null;r.spatialRoot.traverse(o=>{if(!tex&&/masonry-boundary-bevel-and-fascia/.test(o.name||'')&&o.material?.map)tex=o.material.map;});
      let map=null;if(tex){map=tex.clone();map.wrapS=map.wrapT=T.RepeatWrapping;map.needsUpdate=true;r.spatialResources.add(map);}
@@ -1094,7 +1094,7 @@ const RFLOOR={clinic:[[.62,.78,.8],[.82,.84,.78],[.55,.66,.72]],home:[[.62,.42,.
 // R435: 설원(ep1b09, R118 눈 질감)은 바깥 지면이라 방 깔개 띠가 눈 위에 그은 네모 선으로 보인다(사용자 2026-11-09 "설원쪽 … 네모난 선같은건 뭐야") → 깔지 않는다.
 const NATURAL_FLOOR_R435=new Set(['ep1b09']);
 const strHash=t=>{let h=2166136261;for(const ch of String(t)){h^=ch.charCodeAt(0);h=Math.imul(h,16777619);}return h>>>0;};
-function roomFloorMesh(T,rm,cfg,zid){if(prefs.rooms===false||prefs.roomFloors===false||NATURAL_FLOOR_R435.has(zid))return null;const R=rm?.exploration?.r224Rooms;if(!R?.length)return null;
+function roomFloorMesh(T,rm,cfg,zid){if(globalThis.__STORYWORLD_STORY_SET_R1740__?.rowsOf?.(rm)||prefs.rooms===false||prefs.roomFloors===false||NATURAL_FLOOR_R435.has(zid))return null;const R=rm?.exploration?.r224Rooms;if(!R?.length)return null;
  const pal=(/^cult/.test(zid||'')?RFLOOR.cult:RFLOOR[cfg?.kind])||RFLOOR.urban;const pos=[],col=[],idx=[];let n=0,k=0;
  const quad=(x0,y0,x1,y1,c,a,y)=>{pos.push(x0,y,y0, x1,y,y0, x1,y,y1, x0,y,y1);for(let i=0;i<4;i++)col.push(c[0],c[1],c[2]);idx.push(n,n+2,n+1,n,n+3,n+2);n+=4;};
  for(const q of R){if(q.plain||!(q.x1-q.x0>=2&&q.y1-q.y0>=2))continue;const h=strHash(zid+':'+q.id),c=pal[Math.abs(h)%pal.length],e=.35,y=.0102+(k++)*1e-5;

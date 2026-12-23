@@ -33,6 +33,8 @@ def emit(name,groups,looks,devices=None,post=None,q=88,note=''):
             if o.get('skin'):o['skin']=[f'{an}/{k}' if k else None for k in o['skin']]
             if o.get('mark'):o['mark']=f"{an}/{o['mark']}"
             if o.get('swap'):o['swap']={k:[f'{an}/{v[0]}',*v[1:]] for k,v in o['swap'].items()}
+            dp=f'/tmp/w/bl/doors/{z.id}.webp'
+            if os.path.exists(dp):os.makedirs(f'{AD}/doors',exist_ok=True);shutil.copyfile(dp,f'{AD}/doors/{z.id}.webp');o['door']=f'{URL}/doors/{z.id}.webp'
             D['zone'][z.id]=o
             if z.look:D['look'][z.id]={'file':z.look,'dir':f'{URL}/tiles/','floor':0xffffff,'wall':0xffffff,**looks.get(z.look,{})}
             for t in {z.look} if z.look else ():
