@@ -122,6 +122,13 @@ T('물건이 나오면 큰 스킬이 쉰다',()=>{const d=dream('sz115-S01-5'),x
  d.cut(d.mk(0),2);x.run(5);ok('다음 물건으로 넘어가면 다시 쉰다',d.e.r1640Quiet>q+5,[q,d.e.r1640Quiet]);
  const b=dream('sz115-S01-5'),y=b.x;y.run(.5);const q1=b.e.r1640Quiet;for(let k=0;k<4;k++){y.E.player.hp=0;y.run(.3);y.E.player.hp=1e6;y.run(1);}ok('같은 물건이 다시 잡혀도 쉬는 시간이 늘지 않는다(끝없이 미룰 수 없다)',b.e.r1640Quiet===q1,[q1,b.e.r1640Quiet]);
  const h=dream('sz115-S04-11');h.x.run(.5);ok('버티기 구역은 보스가 그대로 싸운다',!(h.e.r1640Quiet>h.x.E.time),h.e.r1640Quiet);});
+/* R1643e: '세뇌당한 기억의 조각' 석상(R161)은 기록 곁 2.4칸에 선다. 대면 표식도 기록이라 석상이 물건 앞을 막아섰다. 화면에서 앞쪽(x+y 가 큰 쪽)으로 겹치는 자리는 고르지 않는다 */
+T('석상이 물건 앞을 막지 않는다',()=>{const cells=[];for(let i=2;i<28;i++)for(let j=2;j<28;j++)cells.push([i,j]);const hides=(q,m)=>{const u=q.x-m.x,n=q.y-m.y,f=u+n;return f>0&&f<9&&Math.abs(u-n)<2.6;};
+ let put=0,bad=[],near=0;const ids=Object.keys(ROWS).filter(i=>ROWS[i].steps);
+ for(const id of ids)for(const key of ['a','b','c','d']){const d=dream(id,{files:[...ZF,...CORE,'samong-r161.js']}),r=d.r();r.samongR103.key=id+key;r.exploration.floorCells=cells;for(const p of r.props)if(p.r115Stmt!=null)p.samongR103='record';d.x.run(1.2);
+  const q=r.props.find(p=>p.r161Sculpture),M=r.props.filter(p=>p.r115Stmt!=null);if(!q)continue;put++;if(M.some(m=>hides(q,m)))bad.push(id+key);if(M.some(m=>Math.hypot(m.x-q.x,m.y-q.y)<4.5))near++;}
+ ok('석상은 여전히 방마다 하나 선다',put===ids.length*4,[put,ids.length*4]);ok('어느 구역에서도 물건 앞을 막지 않는다',!bad.length,bad);ok('그래도 기록 곁에 선다(4.5칸 안)',near>=put*.9,[near,put]);
+ const o=dream('sz115-S01-5',{files:[...ZF,...CORE,'samong-r161.js']}),r=o.r();r.props=r.props.filter(p=>p.r115Stmt==null);r.props.push({id:'rec',x:20,y:9,samongR103:'record',label:'기록'});r.samongR103.key='plain';r.exploration.floorCells=cells;o.x.run(1.2);const q=r.props.find(p=>p.r161Sculpture);ok('대면 표식이 아닌 기록 곁은 전과 같다(약 2.4칸)',!!q&&Math.abs(Math.hypot(q.x-20,q.y-9)-2.4)<.35,q&&[q.x,q.y]);});
 T('배선',()=>{const src=C('samong-r103.js');ok('R103 이 진행 문(useProp)을 연다',/useProp:/.test(src));const fs=require('fs'),path=require('path');ok('CI 가 이 검사를 돌린다',/r1643-cpu-check\.cjs/.test(fs.readFileSync(path.join(__dirname,'..','..','..','.github','workflows','pages.yml'),'utf8')));
  const RT=path.join(__dirname,'..','..','runtime-text');for(const f of ['boss-gimmick-data-r1640.js','boss-gimmick-r1640.js','boss-stage-r1641.js','samong-r103.js','samong-boss-own-r1464.js'])ok('배포 사본이 같다 '+f,(()=>{try{return fs.readFileSync(path.join(RT,f),'utf8')===C(f);}catch(_){return false;}})());});
 console.log(pass+'/'+(pass+bad)+' 통과');process.exitCode=bad?1:0;
