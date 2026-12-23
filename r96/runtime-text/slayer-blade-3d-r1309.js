@@ -121,7 +121,7 @@ function find(scene){
  if(cur&&cur.group.parent===scene)return cur;
  if(cur){cur.mount.removeFromParent();cur=null;}
  if(scanWait-->0)return null;scanWait=20;
- for(const c of scene.children)if(c.name===GROUP){if(!template){load();return null;}const s=build(c);if(s){cur=s;scanWait=0;}return cur;}
+ for(const c of scene.children)if(c.name===GROUP&&!globalThis.__STORYWORLD_HERO_R1600__?.own?.(c)/* 새 몸(R1600)은 제 대검이 있다 */){if(!template){load();return null;}const s=build(c);if(s){cur=s;scanWait=0;}return cur;}
  return null;
 }
 function step(scene){
