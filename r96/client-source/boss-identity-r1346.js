@@ -206,7 +206,9 @@ function covers(sh,f,q,W,U,H){const bs=bands(sh,image(sh.path),f)||[[.5-U*.5/W,(
 /* 영웅을 4분의 1 넘게 덮는 그림이 여럿이면 가장 가까운 하나만 또렷하고 나머지는 .3 으로 비켜 준다(판정은 그대로) */
 function backs(now,pr){const p=hero(),out=new Set();if(!p)return out;const h=pr(p.x,p.y),ah=(()=>{try{return +G('actorHeight')()||0;}catch(_){return 0;}})()||unit(p.x,p.y)*1.7,H=[h.x-ah*.25,h.y-ah*.95,h.x+ah*.25,h.y-ah*.05],on=[];
  for(const C of casts)if(C.sh.tall>0)for(const w of C.rows){const f=Math.floor((now-w.t0)*C.sh.fps);if(f<0||f>=C.sh.n)continue;const U=unit(w.x,w.y);if(covers(C.sh,f,pr(w.x,w.y),U*TUNE.size*(C.sh.scale>0?C.sh.scale:1),U,H)>.2)on.push([Math.hypot(w.x-p.x,w.y-p.y),w]);}
- on.sort((a,b)=>a[0]-b[0]||a[1].t0-b[1].t0);for(const [,w] of on.slice(1))out.add(w);return out;}
+ on.sort((a,b)=>a[0]-b[0]||a[1].t0-b[1].t0);for(const [,w] of on.slice(1))out.add(w);
+ /* 여럿이 솟을 때 보스 몸을 덮는 것도 비켜 준다. 영웅 발밑을 노리는 것은 위협이 먼저라 그대로 둔다 */
+ for(const C of casts)if(C.sh.tall>0&&C.rows.length>1&&C.e){const pe=pr(C.e.x,C.e.y),B=unit(C.e.x,C.e.y),box=[pe.x-B*.45,pe.y-B*1.6,pe.x+B*.45,pe.y-B*.08];for(const w of C.rows){const f=Math.floor((now-w.t0)*C.sh.fps);if(out.has(w)||f<0||f>=C.sh.n||Math.hypot(w.x-p.x,w.y-p.y)<=TUNE.radius)continue;const U=unit(w.x,w.y);if(covers(C.sh,f,pr(w.x,w.y),U*TUNE.size*(C.sh.scale>0?C.sh.scale:1),U,box)>.2)out.add(w);}}return out;}
 function draw(){const c=G('ctx'),pr=G('project');if(!c||typeof pr!=='function')return;const now=T(),back=backs(now,pr);
  for(const C of casts)for(const w of C.rows){const a=now-w.t0;if(a<0)continue;const f=Math.floor(a*C.sh.fps);if(f>=C.sh.n)continue;const q=pr(w.x,w.y),W=unit(w.x,w.y)*TUNE.size*(C.sh.scale>0?C.sh.scale:1);/* R1358: 칸 안 그림 크기가 다른 Dots 시트는 scale 로 맞춤 */
   let veil=back.has(w)?.3:1;if(C.sh.clear>0&&C.e&&Math.hypot(w.x-C.e.x,w.y-C.e.y)<C.sh.clear){const pe=pr(C.e.x,C.e.y),U=unit(C.e.x,C.e.y),hw=W*.3;if(q.x+hw>pe.x-U*.5&&q.x-hw<pe.x+U*.5&&q.y>pe.y-U*1.7&&q.y-W*.75<pe.y)veil=.3;}/* R1392e: 시전자 몸(화면 사각)과 겹치는 불길만 0.3 — 몸 위 겹침 ≤0.3(R1369, 효과는 배우 뒤 순서로 못 보냄), 판정·피해·자리는 그대로. QA 11-30 교단 04 방화벽 불길이 몸을 덮음 */

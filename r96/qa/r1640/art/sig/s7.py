@@ -73,12 +73,12 @@ def crackdial(f): # 54 금 간 시계판: 바닥에 누운 시계판이 돌아�
         a0,a1=cut[i],cut[(i+1)%n]+(math.tau if i==n-1 else 0); m=8; g=.012; P=[(math.cos(a0+g+(a1-a0-2*g)*k/m)*R,math.sin(a0+g+(a1-a0-2*g)*k/m)*R) for k in range(m+1)]; am=(a0+a1)/2; c=(math.cos(am)*.05,math.sin(am)*.05); P=[c]+P; k=len(P); V=[(x,y,0) for x,y in P]+[(x,y,.05) for x,y in P]; Fc=[tuple(range(k-1,-1,-1)),tuple(range(k,2*k))]+[(j,(j+1)%k,(j+1)%k+k,j+k) for j in range(k)]; s=[obj('pc',V,Fc,pl,False)]
         for h in range(12):
             a=h*math.tau/12+.26; b=a if a>=a0 else a+math.tau
-            if a0<b<a1: L=.20 if h%3==0 else .12; s.append(cube(dk,(L,.055 if h%3==0 else .035,.02),(math.cos(a)*(R-.06-L/2),math.sin(a)*(R-.06-L/2),.055),(0,0,a),bev=0))
+            if a0<b<a1: L=.27 if h%3==0 else .17; s.append(cube(dk,(L,.085 if h%3==0 else .055,.02),(math.cos(a)*(R-.06-L/2),math.sin(a)*(R-.06-L/2),.055),(0,0,a),bev=0))
         hx_=(math.cos(am)*R,math.sin(am)*R,0); g_=piv(s,hx_); ax=Vector((-math.sin(am),math.cos(am),0)); from mathutils import Quaternion as Q_
-        an=(.74+.30*((i*2)%3))*op; g_.rotation_mode='QUATERNION'; g_.rotation_quaternion=Q_(ax,an); g_.location=(hx_[0]*(1+.10*op),hx_[1]*(1+.10*op),.03+.04*op); o.append(g_)
+        rear=math.sin(am)>.25; an=((.74+.30*((i*2)%3)) if rear else (.13+.07*(i%3)))*op; sl=.10 if rear else .15;  g_.rotation_mode='QUATERNION'; g_.rotation_quaternion=Q_(ax,an); g_.location=(hx_[0]*(1+sl*op),hx_[1]*(1+sl*op),.03+.04*op); o.append(g_)
     q=prim('cyl',em,vertices=40,radius=R*.90,depth=.02,location=(0,0,.012)); o.append(q)
-    if f<10:
-        for L,w,sp in ((.62,.06,1.35),(.42,.08,.42)): h=extr('h',[(-w*.4,-.10),(-w,L*.6),(0,L),(w,L*.6),(w*.4,-.10)],.03,dk,bev=0); h.rotation_euler=(-math.pi/2,0,-f*sp); h.location=(0,0,.10+.02*(w>.07)); o.append(h)
+    for L,w,sp,end in ((.74,.075,1.35,.80),(.52,.10,.42,1.27)): # 바늘: 돌다가 깨지는 순간 영웅 앞쪽을 가리킨 채 멈춘다(몸에 가리지 않게)
+        h=extr('h',[(-w*.4,-.10),(-w,L*.6),(0,L),(w,L*.6),(w*.4,-.10)],.03,dk,bev=0); h.rotation_euler=(-math.pi/2,0,-math.pi*end+(10-min(f,10))*sp); h.location=(0,0,.12+.02*(w>.08)+.30*op); o.append(h)
     group(o,(0,.05,-.35*(1-up)-.95*fall),(.10,0,.1),(.15+.85*up)*1.06); chunks(f,9.6,14,4,pl,size=(.03,.08),speed=(1.0,2.4),up=(2.2,4.4),src=.35)
 def sundial(f): # 55 검은 해시계: 삼각 바늘판이 솟아 그림자가 한 바퀴 돌고, 그림자 자리에서 가시가 오른다
     st=m_stone('#0b0c10','#2e3038','#74767f'); em=m_emit('#a86aff',.5+3*ramp(f,6.5,10)*(1-ramp(f,13,18)),'#200c3a'); bk=m_chitin('#040208','#1a0c30','#4a2a80',.42); up=eo(ramp(f,1,5.5),2); gn=eo(ramp(f,3,7),2); fall=ei(ramp(f,18,23)); o=[lathe('d',[(0,0),(.90,0),(.94,.06),(.90,.13),(.80,.15),(0,.15)],st,64)]

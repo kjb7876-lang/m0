@@ -35434,8 +35434,8 @@
     },
     {
       "path": "assets/r1642/cracked-dial.webp",
-      "bytes": 203912,
-      "sha256": "19f084ef64011ebc97396bb7d6b3b306f64fb0b8067a2098fb4a1190b2ff22cc"
+      "bytes": 202980,
+      "sha256": "22584e9cc3259b8b86b2651490e745a264765af1e304ec866af590e08f0e6a11"
     },
     {
       "path": "assets/r1642/deleted-list.webp",
@@ -35444,8 +35444,8 @@
     },
     {
       "path": "assets/r1642/ego-claw.webp",
-      "bytes": 199964,
-      "sha256": "2b9766dabd7b42f8786142c654257626ae9b200e7cfaab40b6b0273256115ecc"
+      "bytes": 251432,
+      "sha256": "136b67658ddafd71933548f73e1f2a9ead28badded1ad969541e7fdbd0c76bdb"
     },
     {
       "path": "assets/r1642/fallen-crown.webp",
@@ -86714,8 +86714,8 @@
     },
     {
       "path": "boss-identity-r1346.js",
-      "bytes": 30213,
-      "sha256": "d83337fccd5c179af037d781fd4afdfbb82cab62c8375824d046619e441519d7"
+      "bytes": 30769,
+      "sha256": "3cb0226f8bccad0b7bbe93aed26e638bad4e4d19bd261f1ac1f9c99a4395e744"
     },
     {
       "path": "boss-life-r1484.js",
@@ -86764,8 +86764,8 @@
     },
     {
       "path": "boss-stage-r1641.js",
-      "bytes": 24953,
-      "sha256": "93d382408b6e298aff01837b019f03c42966528a81b42464d9415f7587888f8a"
+      "bytes": 25743,
+      "sha256": "6065ec97e114252d86f894f2b7274b824066599466dd71acd1262ec06c89e82f"
     },
     {
       "path": "boss-unique-r1358.js",
@@ -90534,7 +90534,7 @@
     }
   ],
   "fileCount": 18106,
-  "totalBytes": 2475056899,
+  "totalBytes": 2475108781,
   "webHTMLSha256": "ec04f7c9572ca08080c6f0ebfc3210ee5c9c9f41811d9eda7e69feb73643b24e",
   "largest": [
     {

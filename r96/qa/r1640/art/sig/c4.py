@@ -21,6 +21,15 @@ def biotank():
 def lift(g,t): # 어두운 바닥에서 읽히게 중간 밝기만 올린다(밝은 곳은 그대로)
     def go(a): b=a.copy(); c=b[...,:3]; b[...,:3]=np.clip((1-(1-np.clip(c,0,1))**g)*np.array(t,F),0,1); return b
     return go
+def rimlit(name,col,a,w=4.5): # 어두운 바닥과 색이 비슷한 물건: 윤곽을 따라 붉은 빛을 두른다(물건 뒤에 깔린다)
+    from scipy.ndimage import gaussian_filter as gf
+    c=np.array([int(col[i:i+2],16)/255 for i in (1,3,5)],F)
+    def go(f):
+        k=a*rp(f,2,5)*(1-rp(f,16,20)); m=solid(name,f)[...,3]
+        if k<=0: return empty()
+        g=np.clip(gf(m,w)*2.1,0,1)*k; o=empty(); o[...,:3]=c; o[...,3]=g; return o
+    return go
+def both(*q): return lambda f:__import__('functools').reduce(over,[p(f) for p in q])
 T=dict(
  ribs=table('ribs',(burst(91,9.2,16,sp=21,up=9,r=(15,29)),SOIL,.66),(EM(92,9.8,26,vx=90,vy=(60,190),g=210,size=(1.3,2.7),spread=36),'#efe0c4','#6a5238'),(3,95,'#a8382c',78,8),'#c8a884',93,(18,23)),
  splitwall=table('splitwall',(burst(96,9.4,18,sp=25,up=7,r=(15,29),w=52),GREY,.62),(EM(97,9.8,26,y=140,vx=90,vy=(20,160),size=(1.2,2.4),spread=50),'#ff9a80','#7a1418'),(9.4,98,'#d12835',80,9),'#d0584a',99,(18.5,23)),
@@ -29,7 +38,7 @@ T=dict(
  palm=table('palm',(burst(111,9.4,20,sp=25,up=7,r=(15,30),w=36),STONE,.70),(EM(112,9.8,22,vx=100,vy=(30,150),size=(1.1,2.3),spread=46),'#ffeec0','#8a6a2a'),(9.4,113,'#c8a040',86,8),'#e8d090',114,(18,23),ap=(0,4),pre=after(128,150,34,'#d8c890',0,.30)),
  levstone=table('levstone',(burst(116,9.2,20,sp=26,up=9,r=(15,30),w=40),GREY,.70),(EM(117,9.6,24,vx=95,vy=(60,190),size=(1.1,2.4),spread=40),'#e0ccff','#4a2a86'),(9.4,118,'#8a5ae0',84,8),'#9a70f0',119,(18,23),pre=aura(196,78,20,'#6a3ac0',.55,1,8,12)),
  wavefan=table('wavefan',(burst(123,9.6,10,sp=22,up=5,r=(12,22)),COLD,.42),(EM(124,9.6,28,y=130,vx=110,vy=(-20,130),g=30,size=(1.0,2.1),spread=50),'#d8f4ff','#2a6a8a'),None,'#8fdcf4',125,(18,23)),
- claw=table('claw',(burst(126,9.4,16,sp=22,up=8,r=(14,27)),DARKG,.66),(EM(127,9.6,28,vx=90,vy=(60,190),size=(1.1,2.5),spread=36),'#ffb4a8','#6a0f1a'),(9.4,128,'#b8283a',80,8),'#c8404e',129,(18,23),ap=(0,3.5),grade=lift(1.55,(1.04,1.0,.94)),pre=aura(198,104,38,'#d8304a',.62,1,8,18)),
+ claw=table('claw',(burst(126,9.4,16,sp=22,up=8,r=(14,27)),DARKG,.66),(EM(127,9.6,28,vx=90,vy=(60,190),size=(1.1,2.5),spread=36),'#ffb4a8','#6a0f1a'),(9.4,128,'#b8283a',80,8),'#c8404e',129,(18,23),ap=(0,3.5),grade=lift(1.55,(1.04,1.0,.94)),pre=both(aura(198,104,38,'#d8304a',.62,1,8,18),rimlit('claw','#ff4052',.85))),
  cmdstake=table('cmdstake',(burst(131,9.2,16,sp=20,up=8,r=(14,27)),STONE,.64),(EM(132,9.6,30,vx=88,vy=(60,190),size=(1.1,2.4),spread=30),'#ffd0b0','#a03018'),(9.4,133,'#e0502c',82,8),'#f08a4a',134,(18,23),ap=(0,3.5)),
  goldport=table('goldport',(burst(136,9.4,16,sp=25,up=6,r=(14,27),w=50),GREY,.60),(EM(137,9.6,28,y=150,vx=90,vy=(20,170),size=(1.1,2.4),spread=50),'#fff0b8','#96702a'),None,'#ffd070',138,(18.5,23)),
  blacksun=blacksun,
