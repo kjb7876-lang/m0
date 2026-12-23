@@ -70,7 +70,7 @@
 
  // tint: [색, 섞는 방식] · shade: 곱하기로 어둡게 · fog: 안개 그라데이션 · parts: 떠다니는 입자 · floor: 바닥 무늬 · deco: 조형물 [종류, 수, 자리(wall=뒷벽 곁)]
  const THEMES={
-  rose:{tint:['rgba(200,90,130,.14)','soft-light'],shade:'rgba(40,20,36,.10)',fog:'radial-gradient(ellipse 90% 60% at 50% 115%,rgba(120,36,70,.30),rgba(0,0,0,0) 70%)',
+  rose:{tint:['rgba(200,90,130,.14)','color'],shade:'rgba(40,20,36,.10)',fog:'radial-gradient(ellipse 90% 60% at 50% 115%,rgba(120,36,70,.30),rgba(0,0,0,0) 70%)',
    parts:[['petal',22],['thread',8]],floor:['checker','petals','stitch'],deco:[['teacup',2],['needle',2],['spool',2],['doll',2],['frame',2,'wall']]},
   tower:{tint:['rgba(80,90,120,.12)','multiply'],shade:'rgba(10,12,20,.10)',fog:null,parts:[['dust',16]],floor:['number','scuff'],deco:[['window',3,'wall'],['sign',1,'wall']]},
   machine:{tint:['rgba(255,120,60,.08)','overlay'],shade:'rgba(36,46,64,.22)',fog:'linear-gradient(to top,rgba(80,64,56,.30),rgba(0,0,0,0) 48%)',

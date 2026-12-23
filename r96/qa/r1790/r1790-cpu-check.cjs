@@ -23,5 +23,6 @@ for(const [f,v,z,count] of LAYERS){const s=rd('client-source/'+f),css=new RegExp
 {const s=rd('client-source/dark-r123.js'),t=rd('client-source/story-tone-r1671.js');
  ok('부별 색은 밝기를 안 건드리는 섞기(color)로 입히고, 값이 없으면 부드러운 빛으로 되돌림',/style\.mixBlendMode=L\?'color':'soft-light'/.test(s));
  ok('부별 색 세기: 보통 세기에서 .16~.26(더 약하면 색이 사라지고 더 세면 한 색으로 물듦)',(()=>{const k=+/T\.rust\*([\d.]+)\*\(soft/.exec(t)?.[1];return k*.12>=.18&&k*.12<=.26;})());}
+ok('찻잔 안의 집(rose): 장미색은 밝기를 안 건드리는 섞기로',/rose:\{tint:\['rgba\(200,90,130,\.14\)','color'\]/.test(rd('client-source/samong-mood-r123.js')));
 ok('연결: pages.yml 에 이 검사 줄',fs.readFileSync(path.join(ROOT,'.github/workflows/pages.yml'),'utf8').includes('node r96/qa/r1790/r1790-cpu-check.cjs'));
 console.log(`R1790 CPU: ${n-bad}/${n} 통과`);process.exit(bad?1:0);
