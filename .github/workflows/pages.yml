@@ -1050,6 +1050,10 @@ jobs:
         run: node r96/qa/r1623/r1623-cpu-check.cjs
       - name: R1624 fifth trumpet of the reverse dream (red bridge, swamp of doors, leaning houses, the lesson, hanging things, city that eats endings, Balrog altar) shows the scenes of the final text CPU check
         run: node r96/qa/r1624/r1624-cpu-check.cjs
+      - name: R1625 third trumpet of the reverse dream (dojo standing upright, rainy alley in three panels, the judge, the hanging chandelier stair, the paper king) shows the scenes of the final text CPU check
+        run: node r96/qa/r1625/r1625-cpu-check.cjs
+      - name: R1625 a hedge picture that arrives late never covers a zone's own wall picture CPU check
+        run: node r96/qa/r1625/r1625-wall-order-check.cjs
       - name: R1441 odd-angle and floating props fixed on every map (wall art hugs the wall plane, mid-room wall art and buried props removed) CPU check
         run: node r96/qa/r1441/r1441-cpu-check.cjs
       - name: R1374 2D heroes attack left/right only and move only by blink (summons, towers, co-op mates, 2D-mode hero) CPU check

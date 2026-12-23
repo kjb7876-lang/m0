@@ -1,0 +1,612 @@
+{
+ "note": "구역마다 새로고침 직후 다섯 번, 다른 구역을 거쳐 다섯 번 들어가 지금 벽 재질의 그림을 구역 전용 벽 그림·울타리 그림(hedge)과 견준 값(평균 색 차이). 헤드리스 브라우저.",
+ "beforeFix": {
+  "zone": "sz115-RC-2",
+  "via": "새로고침 직후",
+  "wallPicture": "hedge",
+  "wallFlagR118": false,
+  "tint": "dfe4d6"
+ },
+ "entries": [
+  {
+   "zone": "sz115-RC-1",
+   "via": "새로고침 직후",
+   "want": "dojowall",
+   "wallPicture": "dojowall",
+   "wallFlagR118": true,
+   "tint": "dcccc8",
+   "diff": {
+    "dojowall": 18.2,
+    "hedge": 125.1
+   }
+  },
+  {
+   "zone": "sz115-RC-1",
+   "via": "새로고침 직후",
+   "want": "dojowall",
+   "wallPicture": "dojowall",
+   "wallFlagR118": true,
+   "tint": "dcccc8",
+   "diff": {
+    "dojowall": 18.2,
+    "hedge": 125.1
+   }
+  },
+  {
+   "zone": "sz115-RC-1",
+   "via": "새로고침 직후",
+   "want": "dojowall",
+   "wallPicture": "dojowall",
+   "wallFlagR118": true,
+   "tint": "dcccc8",
+   "diff": {
+    "dojowall": 18.2,
+    "hedge": 125.1
+   }
+  },
+  {
+   "zone": "sz115-RC-1",
+   "via": "새로고침 직후",
+   "want": "dojowall",
+   "wallPicture": "dojowall",
+   "wallFlagR118": true,
+   "tint": "dcccc8",
+   "diff": {
+    "dojowall": 18.2,
+    "hedge": 125.1
+   }
+  },
+  {
+   "zone": "sz115-RC-1",
+   "via": "새로고침 직후",
+   "want": "dojowall",
+   "wallPicture": "dojowall",
+   "wallFlagR118": true,
+   "tint": "dcccc8",
+   "diff": {
+    "dojowall": 18.2,
+    "hedge": 125.1
+   }
+  },
+  {
+   "zone": "sz115-RC-1",
+   "via": "sz115-RC-2",
+   "want": "dojowall",
+   "wallPicture": "dojowall",
+   "wallFlagR118": true,
+   "tint": "dcccc8",
+   "diff": {
+    "dojowall": 18.2,
+    "hedge": 125.1
+   }
+  },
+  {
+   "zone": "sz115-RC-1",
+   "via": "sz115-RC-2",
+   "want": "dojowall",
+   "wallPicture": "dojowall",
+   "wallFlagR118": true,
+   "tint": "dcccc8",
+   "diff": {
+    "dojowall": 18.2,
+    "hedge": 125.1
+   }
+  },
+  {
+   "zone": "sz115-RC-1",
+   "via": "sz115-RC-2",
+   "want": "dojowall",
+   "wallPicture": "dojowall",
+   "wallFlagR118": true,
+   "tint": "dcccc8",
+   "diff": {
+    "dojowall": 18.2,
+    "hedge": 125.1
+   }
+  },
+  {
+   "zone": "sz115-RC-1",
+   "via": "sz115-RC-2",
+   "want": "dojowall",
+   "wallPicture": "dojowall",
+   "wallFlagR118": true,
+   "tint": "dcccc8",
+   "diff": {
+    "dojowall": 18.2,
+    "hedge": 125.1
+   }
+  },
+  {
+   "zone": "sz115-RC-1",
+   "via": "sz115-RC-2",
+   "want": "dojowall",
+   "wallPicture": "dojowall",
+   "wallFlagR118": true,
+   "tint": "dcccc8",
+   "diff": {
+    "dojowall": 18.2,
+    "hedge": 125.1
+   }
+  },
+  {
+   "zone": "sz115-RC-2",
+   "via": "새로고침 직후",
+   "want": "rainalley",
+   "wallPicture": "rainalley",
+   "wallFlagR118": true,
+   "tint": "d6e2f2",
+   "diff": {
+    "rainalley": 10.4,
+    "hedge": 116.8
+   }
+  },
+  {
+   "zone": "sz115-RC-2",
+   "via": "새로고침 직후",
+   "want": "rainalley",
+   "wallPicture": "rainalley",
+   "wallFlagR118": true,
+   "tint": "d6e2f2",
+   "diff": {
+    "rainalley": 10.4,
+    "hedge": 116.8
+   }
+  },
+  {
+   "zone": "sz115-RC-2",
+   "via": "새로고침 직후",
+   "want": "rainalley",
+   "wallPicture": "rainalley",
+   "wallFlagR118": true,
+   "tint": "d6e2f2",
+   "diff": {
+    "rainalley": 10.4,
+    "hedge": 116.8
+   }
+  },
+  {
+   "zone": "sz115-RC-2",
+   "via": "새로고침 직후",
+   "want": "rainalley",
+   "wallPicture": "rainalley",
+   "wallFlagR118": true,
+   "tint": "d6e2f2",
+   "diff": {
+    "rainalley": 10.4,
+    "hedge": 116.8
+   }
+  },
+  {
+   "zone": "sz115-RC-2",
+   "via": "새로고침 직후",
+   "want": "rainalley",
+   "wallPicture": "rainalley",
+   "wallFlagR118": true,
+   "tint": "d6e2f2",
+   "diff": {
+    "rainalley": 10.4,
+    "hedge": 116.8
+   }
+  },
+  {
+   "zone": "sz115-RC-2",
+   "via": "sz115-RC-1",
+   "want": "rainalley",
+   "wallPicture": "rainalley",
+   "wallFlagR118": true,
+   "tint": "d6e2f2",
+   "diff": {
+    "rainalley": 10.4,
+    "hedge": 116.8
+   }
+  },
+  {
+   "zone": "sz115-RC-2",
+   "via": "sz115-RC-1",
+   "want": "rainalley",
+   "wallPicture": "rainalley",
+   "wallFlagR118": true,
+   "tint": "d6e2f2",
+   "diff": {
+    "rainalley": 10.4,
+    "hedge": 116.8
+   }
+  },
+  {
+   "zone": "sz115-RC-2",
+   "via": "sz115-RC-1",
+   "want": "rainalley",
+   "wallPicture": "rainalley",
+   "wallFlagR118": true,
+   "tint": "d6e2f2",
+   "diff": {
+    "rainalley": 10.4,
+    "hedge": 116.8
+   }
+  },
+  {
+   "zone": "sz115-RC-2",
+   "via": "sz115-RC-1",
+   "want": "rainalley",
+   "wallPicture": "rainalley",
+   "wallFlagR118": true,
+   "tint": "d6e2f2",
+   "diff": {
+    "rainalley": 10.4,
+    "hedge": 116.8
+   }
+  },
+  {
+   "zone": "sz115-RC-2",
+   "via": "sz115-RC-1",
+   "want": "rainalley",
+   "wallPicture": "rainalley",
+   "wallFlagR118": true,
+   "tint": "d6e2f2",
+   "diff": {
+    "rainalley": 10.4,
+    "hedge": 116.8
+   }
+  },
+  {
+   "zone": "sz115-RC-3",
+   "via": "새로고침 직후",
+   "want": "courtfold",
+   "wallPicture": "courtfold",
+   "wallFlagR118": true,
+   "tint": "dcc8be",
+   "diff": {
+    "courtfold": 21,
+    "hedge": 104.1
+   }
+  },
+  {
+   "zone": "sz115-RC-3",
+   "via": "새로고침 직후",
+   "want": "courtfold",
+   "wallPicture": "courtfold",
+   "wallFlagR118": true,
+   "tint": "dcc8be",
+   "diff": {
+    "courtfold": 21,
+    "hedge": 104.1
+   }
+  },
+  {
+   "zone": "sz115-RC-3",
+   "via": "새로고침 직후",
+   "want": "courtfold",
+   "wallPicture": "courtfold",
+   "wallFlagR118": true,
+   "tint": "dcc8be",
+   "diff": {
+    "courtfold": 21,
+    "hedge": 104.1
+   }
+  },
+  {
+   "zone": "sz115-RC-3",
+   "via": "새로고침 직후",
+   "want": "courtfold",
+   "wallPicture": "courtfold",
+   "wallFlagR118": true,
+   "tint": "dcc8be",
+   "diff": {
+    "courtfold": 21,
+    "hedge": 104.1
+   }
+  },
+  {
+   "zone": "sz115-RC-3",
+   "via": "새로고침 직후",
+   "want": "courtfold",
+   "wallPicture": "courtfold",
+   "wallFlagR118": true,
+   "tint": "dcc8be",
+   "diff": {
+    "courtfold": 21,
+    "hedge": 104.1
+   }
+  },
+  {
+   "zone": "sz115-RC-3",
+   "via": "sz115-RC-6",
+   "want": "courtfold",
+   "wallPicture": "courtfold",
+   "wallFlagR118": true,
+   "tint": "dcc8be",
+   "diff": {
+    "courtfold": 21,
+    "hedge": 104.1
+   }
+  },
+  {
+   "zone": "sz115-RC-3",
+   "via": "sz115-RC-6",
+   "want": "courtfold",
+   "wallPicture": "courtfold",
+   "wallFlagR118": true,
+   "tint": "dcc8be",
+   "diff": {
+    "courtfold": 21,
+    "hedge": 104.1
+   }
+  },
+  {
+   "zone": "sz115-RC-3",
+   "via": "sz115-RC-6",
+   "want": "courtfold",
+   "wallPicture": "courtfold",
+   "wallFlagR118": true,
+   "tint": "dcc8be",
+   "diff": {
+    "courtfold": 21,
+    "hedge": 104.1
+   }
+  },
+  {
+   "zone": "sz115-RC-3",
+   "via": "sz115-RC-6",
+   "want": "courtfold",
+   "wallPicture": "courtfold",
+   "wallFlagR118": true,
+   "tint": "dcc8be",
+   "diff": {
+    "courtfold": 21,
+    "hedge": 104.1
+   }
+  },
+  {
+   "zone": "sz115-RC-3",
+   "via": "sz115-RC-6",
+   "want": "courtfold",
+   "wallPicture": "courtfold",
+   "wallFlagR118": true,
+   "tint": "dcc8be",
+   "diff": {
+    "courtfold": 21,
+    "hedge": 104.1
+   }
+  },
+  {
+   "zone": "sz115-RC-4",
+   "via": "새로고침 직후",
+   "want": "chandstair",
+   "wallPicture": "chandstair",
+   "wallFlagR118": true,
+   "tint": "ced0de",
+   "diff": {
+    "chandstair": 25.5,
+    "hedge": 129.7
+   }
+  },
+  {
+   "zone": "sz115-RC-4",
+   "via": "새로고침 직후",
+   "want": "chandstair",
+   "wallPicture": "chandstair",
+   "wallFlagR118": true,
+   "tint": "ced0de",
+   "diff": {
+    "chandstair": 25.5,
+    "hedge": 129.7
+   }
+  },
+  {
+   "zone": "sz115-RC-4",
+   "via": "새로고침 직후",
+   "want": "chandstair",
+   "wallPicture": "chandstair",
+   "wallFlagR118": true,
+   "tint": "ced0de",
+   "diff": {
+    "chandstair": 25.5,
+    "hedge": 129.7
+   }
+  },
+  {
+   "zone": "sz115-RC-4",
+   "via": "새로고침 직후",
+   "want": "chandstair",
+   "wallPicture": "chandstair",
+   "wallFlagR118": true,
+   "tint": "ced0de",
+   "diff": {
+    "chandstair": 25.5,
+    "hedge": 129.7
+   }
+  },
+  {
+   "zone": "sz115-RC-4",
+   "via": "새로고침 직후",
+   "want": "chandstair",
+   "wallPicture": "chandstair",
+   "wallFlagR118": true,
+   "tint": "ced0de",
+   "diff": {
+    "chandstair": 25.5,
+    "hedge": 129.7
+   }
+  },
+  {
+   "zone": "sz115-RC-4",
+   "via": "sz115-RC-3",
+   "want": "chandstair",
+   "wallPicture": "chandstair",
+   "wallFlagR118": true,
+   "tint": "ced0de",
+   "diff": {
+    "chandstair": 25.5,
+    "hedge": 129.7
+   }
+  },
+  {
+   "zone": "sz115-RC-4",
+   "via": "sz115-RC-3",
+   "want": "chandstair",
+   "wallPicture": "chandstair",
+   "wallFlagR118": true,
+   "tint": "ced0de",
+   "diff": {
+    "chandstair": 25.5,
+    "hedge": 129.7
+   }
+  },
+  {
+   "zone": "sz115-RC-4",
+   "via": "sz115-RC-3",
+   "want": "chandstair",
+   "wallPicture": "chandstair",
+   "wallFlagR118": true,
+   "tint": "ced0de",
+   "diff": {
+    "chandstair": 25.5,
+    "hedge": 129.7
+   }
+  },
+  {
+   "zone": "sz115-RC-4",
+   "via": "sz115-RC-3",
+   "want": "chandstair",
+   "wallPicture": "chandstair",
+   "wallFlagR118": true,
+   "tint": "ced0de",
+   "diff": {
+    "chandstair": 25.5,
+    "hedge": 129.7
+   }
+  },
+  {
+   "zone": "sz115-RC-4",
+   "via": "sz115-RC-3",
+   "want": "chandstair",
+   "wallPicture": "chandstair",
+   "wallFlagR118": true,
+   "tint": "ced0de",
+   "diff": {
+    "chandstair": 25.5,
+    "hedge": 129.7
+   }
+  },
+  {
+   "zone": "sz115-RC-6",
+   "via": "새로고침 직후",
+   "want": "papergold",
+   "wallPicture": "papergold",
+   "wallFlagR118": true,
+   "tint": "e4dcc6",
+   "diff": {
+    "papergold": 11.4,
+    "hedge": 121.5
+   }
+  },
+  {
+   "zone": "sz115-RC-6",
+   "via": "새로고침 직후",
+   "want": "papergold",
+   "wallPicture": "papergold",
+   "wallFlagR118": true,
+   "tint": "e4dcc6",
+   "diff": {
+    "papergold": 11.4,
+    "hedge": 121.5
+   }
+  },
+  {
+   "zone": "sz115-RC-6",
+   "via": "새로고침 직후",
+   "want": "papergold",
+   "wallPicture": "papergold",
+   "wallFlagR118": true,
+   "tint": "e4dcc6",
+   "diff": {
+    "papergold": 11.4,
+    "hedge": 121.5
+   }
+  },
+  {
+   "zone": "sz115-RC-6",
+   "via": "새로고침 직후",
+   "want": "papergold",
+   "wallPicture": "papergold",
+   "wallFlagR118": true,
+   "tint": "e4dcc6",
+   "diff": {
+    "papergold": 11.4,
+    "hedge": 121.5
+   }
+  },
+  {
+   "zone": "sz115-RC-6",
+   "via": "새로고침 직후",
+   "want": "papergold",
+   "wallPicture": "papergold",
+   "wallFlagR118": true,
+   "tint": "e4dcc6",
+   "diff": {
+    "papergold": 11.4,
+    "hedge": 121.5
+   }
+  },
+  {
+   "zone": "sz115-RC-6",
+   "via": "sz115-RC-4",
+   "want": "papergold",
+   "wallPicture": "papergold",
+   "wallFlagR118": true,
+   "tint": "e4dcc6",
+   "diff": {
+    "papergold": 11.4,
+    "hedge": 121.5
+   }
+  },
+  {
+   "zone": "sz115-RC-6",
+   "via": "sz115-RC-4",
+   "want": "papergold",
+   "wallPicture": "papergold",
+   "wallFlagR118": true,
+   "tint": "e4dcc6",
+   "diff": {
+    "papergold": 11.4,
+    "hedge": 121.5
+   }
+  },
+  {
+   "zone": "sz115-RC-6",
+   "via": "sz115-RC-4",
+   "want": "papergold",
+   "wallPicture": "papergold",
+   "wallFlagR118": true,
+   "tint": "e4dcc6",
+   "diff": {
+    "papergold": 11.4,
+    "hedge": 121.5
+   }
+  },
+  {
+   "zone": "sz115-RC-6",
+   "via": "sz115-RC-4",
+   "want": "papergold",
+   "wallPicture": "papergold",
+   "wallFlagR118": true,
+   "tint": "e4dcc6",
+   "diff": {
+    "papergold": 11.4,
+    "hedge": 121.5
+   }
+  },
+  {
+   "zone": "sz115-RC-6",
+   "via": "sz115-RC-4",
+   "want": "papergold",
+   "wallPicture": "papergold",
+   "wallFlagR118": true,
+   "tint": "e4dcc6",
+   "diff": {
+    "papergold": 11.4,
+    "hedge": 121.5
+   }
+  }
+ ]
+}
