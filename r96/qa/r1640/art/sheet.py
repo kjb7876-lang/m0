@@ -8,7 +8,7 @@ from post import finish
 C=384; R=448
 # 이름: (정사영 크기, 바라본 점 x, 바라본 점 z, 카메라 각, 부서지는 방식, 가장자리 빛 색)
 SPEC={'sickbed':(2.7,0,.58,28,'warm','#F0C070'),'bookcity':(2.6,0,.74,28,'cut','#E0384A'),
- 'teapot':(2.55, 0, 0.62, 28, 'cut', '#E0566A'),'ringgap':(2.3, 0, 0.8, 28, 'cut', '#A8C4F0'),'roundchair':(2.3, 0, 0.74, 28, 'warm', '#F0B878'),'sealpaper':(2.3, 0, 0.78, 28, 'cut', '#E0402E'),'turret':(2.4, 0, 0.62, 28, 'warm', '#7AF0E0'),'cmdpanel':(2.6, -0.1, 0.68, 28, 'cut', '#F04A4A'),'saintmask':(2.35, 0, 0.92, 28, 'warm', '#F0DEB0'),'ledgercloth':(2.75, 0, 0.46, 28, 'cut', '#E8C070'),'scalebeam':(2.6, 0, 0.86, 28, 'cut', '#E8B44A'),'contract':(2.3, 0, 0.86, 28, 'cut', '#E0543A'),'floorwire':(2.7, 0, 0.44, 28, 'cut', '#F05A3A'),'needlechair':(2.2, 0, 0.7, 28, 'cut', '#E85068'),'redstroke':(2.5, 0.04, 0.78, 28, 'cut', '#F04030'),'doorknot':(2.55, 0, 0.84, 28, 'cut', '#F0B070'),'wetledger':(2.2, 0, 0.52, 28, 'cut', '#8ED0C8'),
+ 'teapot':(2.55, 0, 0.62, 28, 'cut', '#E0566A'),'ringgap':(2.3, 0, 0.8, 28, 'cut', '#A8C4F0'),'roundchair':(2.65, 0, 0.74, 28, 'warm', '#F0B878'),'sealpaper':(2.3, 0, 0.78, 28, 'cut', '#E0402E'),'turret':(2.4, 0, 0.62, 28, 'warm', '#7AF0E0'),'cmdpanel':(2.6, -0.1, 0.68, 28, 'cut', '#F04A4A'),'saintmask':(2.35, 0, 0.92, 28, 'warm', '#F0DEB0'),'ledgercloth':(2.75, 0, 0.46, 28, 'cut', '#E8C070'),'scalebeam':(2.6, 0, 0.86, 28, 'cut', '#E8B44A'),'contract':(2.3, 0, 0.86, 28, 'cut', '#E0543A'),'floorwire':(2.7, 0, 0.44, 28, 'cut', '#F05A3A'),'needlechair':(2.2, 0, 0.7, 28, 'cut', '#E85068'),'redstroke':(2.5, 0.04, 0.78, 28, 'cut', '#F04030'),'doorknot':(2.55, 0, 0.84, 28, 'cut', '#F0B070'),'wetledger':(2.2, 0, 0.52, 28, 'warm', '#8ED0C8'),
  'root':(2.55,.03,.80,28,'cut','#D8461E'),'spiderleg':(2.75,-.02,.80,28,'cut','#A06AD0'),'hornface':(2.55,.10,.80,28,'cut','#B9C24A'),'armor':(2.35,0,.92,28,'cut','#B9C8D6'),
  'vial':(2.05,0,.78,28,'glass','#C7B84E'),'glasssnake':(2.35,0,.80,28,'glass','#58D0B0'),'plates':(1.75,0,.44,28,'glass','#C8C060'),'threads':(2.62,.03,1.10,28,'cut','#F06A86'),'coin':(1.85,0,.86,28,'glass','#F0B84A'),
  'cable':(2.5,0,.72,28,'cut','#E0404A'),'clawgap':(2.72,.04,.10,30,'warm','#F0B878'),'firstself':(2.66,0,.10,30,'warm','#BCD6EE'),'blade':(2.35,0,.86,30,'warm','#F0DEB0'),'darkwater':(2.45,0,.98,30,'warm','#8FE0D0'),
@@ -46,6 +46,7 @@ SPEC={'sickbed':(2.7,0,.58,28,'warm','#F0C070'),'bookcity':(2.6,0,.74,28,'cut','
  'factdesk':(2.3,0,0.44,28,'warm','#F0D8A6'),
  'nameplates':(2.45,0,0.6,30,'warm','#F0D09A'),
  'memoryshards':(2.72,0,0.08,30,'warm','#A6D8F0')}
+LIFT={'cable':.70}
 FLOOR={'clawgap','firstself','safetile','coolslab','shellgap','blankdial','emptypath','sandpath','ordergap','memoryshards'}; ABOVE={'threads'}
 hexc=lambda h:np.array([int(h[i:i+2],16)/255 for i in (1,3,5)],np.float32)
 def noise(seed,s1=17,s2=4.5,n=C):
@@ -128,8 +129,9 @@ def warmbreak(base,i,nz,tone,seed,pv,floor=False):# 할 일을 마친 자리: �
     b[...,:3]=np.clip(b[...,:3]*(1+f*.45)+tone*f*.4,0,1); u=np.clip((t-.3)/.7,0,1); e=u*u*(3-2*u)
     if floor:
         d=(((x-xs.mean())/(xs.max()-xs.min()+1)*2)**2+((y-ys.mean())/h*2)**2)**.5; b[...,3]*=np.clip((1.12-1.2*e-d*.95+(nz-.5)*.18)/.16,0,1); out=np.zeros((n,n,4),np.float32); over(out,b[...,:3],b[...,3]); v=1-np.clip(d,0,1)
-    else:
-        low=gaussian_filter(np.maximum(contour(base[...,3]),pv-6),5); b=move(b,0,e*(h+12)); b[...,3]*=np.clip((low[None,:]+2-y)/3,0,1); out=np.zeros((n,n,4),np.float32); over(out,b[...,:3],b[...,3]); v=np.clip((y-ys.min())/h,0,1)
+    else:# 바닥선에 곧게 잘리며 가라앉지 않게(R1645), 위에서부터 얼룩얼룩 삭아 빛가루가 된다
+        m=base[...,3]>.4; v=.50*np.clip((y-ys.min())/h,0,1)+.50*nz; q=np.sort(v[m]); v=np.interp(v,q[::max(1,len(q)//256)],np.linspace(0,1,len(q[::max(1,len(q)//256)]))).astype(np.float32)
+        p=1.04*np.clip((t-.28)/.58,0,1)**.9; b=dissolve(b,p,v,tone,.055) if p>0 else b; b[...,:3]=np.clip(b[...,:3]*(1+.35*p)*(1-.42*p)+tone*.42*p,0,1); out=np.zeros((n,n,4),np.float32); over(out,b[...,:3],b[...,3]); flecks(out,base,0,0,v,p*1.05,tone,seed,40,80)
     r=np.random.default_rng(seed+7); al=np.zeros((n,n),np.float32)
     for k in range(34):# 떠오르는 빛가루
         j=r.integers(0,len(ys)); b0=.18+.42*r.random(); g=(t-b0)/.38
@@ -145,7 +147,7 @@ def flame():# 화로 불꽃 8장: 공용 불 시트(r430/fire-loop)의 기운 �
     return out
 # 바닥에 닿는 자리의 짙은 그늘(R1644): 받침이나 다리 모양 그대로의 네모, 둥근 그림자가 아니다. (가운데 x, y, 가로, 세로, 진하기)
 YAW=np.radians(-26); LEG=lambda x,y,w:[(a*x,b*y,w,w,.9) for a in (-1,1) for b in (-1,1)]
-CONTACT={'doorknot':[(0,.02,1.42,.86,.9)],'ledgercloth':[(0,0,1.72,.96,.42)]+LEG(.76,.38,.19),'factdesk':[(0,0,1.44,.84,.36)]+LEG(.66,.36,.19)}
+CONTACT={'doorknot':[(0,.02,1.42,.86,.9)],'ledgercloth':[(0,0,1.72,.96,.42)]+LEG(.76,.38,.19),'factdesk':[(0,0,1.44,.84,.36)]+LEG(.66,.36,.19),'roundchair':[(0,0,1.0,.96,.34)]+LEG(.48,.47,.15)}
 def contact(name):
     if name not in CONTACT: return None
     W,tx,tz,el=SPEC[name][:4]; k=C/W*3; n=C*3; A=np.zeros((C,C),np.float32); c,s=np.cos(YAW),np.sin(YAW); from PIL import ImageDraw
@@ -169,14 +171,18 @@ def lit(a,ph,k,glow):# 할 일이 있는 물건 신호: 화살표와 같은 금�
         g=np.clip(gaussian_filter(solid,13)*1.15,0,1)*glow*w; out=np.zeros_like(a); over(out,np.ones(3,np.float32)*GOLD*np.array([1,.84,.60],np.float32),g); return over(out,b[...,:3],b[...,3])
     return b
 def build(name,save=True):
-    W,tx,tz,el,kind,tone=SPEC[name]; tone=hexc(tone); seed=sum(map(ord,name)); px=C/2-tx/W*C; py=C/2+tz*np.cos(np.radians(el))/W*C; nz=noise(seed); idle=[load(name,i) for i in range(8)]; base=idle[0]
+    W,tx,tz,el,kind,tone=SPEC[name]; tone=hexc(tone); seed=sum(map(ord,name)); px=C/2-tx/W*C; py=C/2+tz*np.cos(np.radians(el))/W*C; nz=noise(seed); idle=[load(name,i) for i in range(8)]
+    if name in LIFT:# 검은 몸이 어두운 바닥에 묻히는 물건은 어두운 곳만 들어 올린다(R1645)
+        for a in idle: a[...,:3]=np.clip(a[...,:3],0,1)**LIFT[name]
+    base=idle[0]
     if name=='brazier':
         fl=flame(); cold=base.copy(); idle=[over(a,f[0],f[1]*.96) for a,f in zip(idle,fl)]; base=idle[0]
     ys=np.where(base[...,3]>.3)[0]; tall=py+10-ys.min(); cells=[]
     for i in range(6):
         t=(i+1)/6.2; cells.append(soak(base,t,nz,px,py) if name in FLOOR else lower(base,t,py,nz) if name in ABOVE else rise(base,t,py,seed+i,tall))
     k,gl=(.80,.50) if kind in ('cut','glass') and name not in ('darkwater',) else (.50,.20)
-    if name in ('threads','cable'): k,gl=.34,.62# 가는 줄은 제 색을 남기고 번지는 빛으로만 알린다
+    if name=='threads': k,gl=.34,.62
+    if name=='cable': k,gl=.55,.85# 가는 줄은 제 색을 남기고 번지는 빛으로만 알린다
     if name in FLOOR: k,gl=.40,0
     if name in ('lightpillar','fluor','brazier','sidewalk','citygate','threshold','ranksgap','blindnook','turret','saintmask'): k,gl=.30,.10# 스스로 빛나는 물건
     cells=[c if i<3 else lit(c,.25,k*(i-2)/3,gl*(i-2)/3) for i,c in enumerate(cells)]; cells+=[lit(a,.25+i/8,k,gl) for i,a in enumerate(idle)]; fn={'cut':cutbreak,'glass':glassbreak,'warm':warmbreak}[kind]; cells+=[fn(base,i,nz,tone,seed,py,name in FLOOR) if kind=='warm' else fn(base,i,nz,tone,seed,py) for i in range(10)]

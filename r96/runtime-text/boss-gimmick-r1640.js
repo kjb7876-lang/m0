@@ -157,9 +157,11 @@ const seen=new WeakMap();
 function noteName(e,C,n){for(let i=C.length-1;i>=n;i--){const c=C[i];if(c?.kind!=='text'||c.text!==e.name||!fin(c.point?.[1]))continue;const t=T(),b=seen.get(e),up=project(e.x,e.y).y-c.point[1];seen.set(e,{t,up:b&&t>=b.t&&t-b.t<.5?Math.max(up,b.up-(t-b.t)*60):up});
   /* 휴대폰처럼 낮은 화면에서는 이 줄이 보스 체력 막대 뒤로 반쯤 들어간다. 막대에 같은 이름이 있으니 겹치는 동안은 쓰지 않는다 */const [x,y]=c.point,half=String(e.name||'').length*5.6;if(prefs.on&&covered(x-half,y-11,x+half,y+3))c.style={...c.style,globalAlpha:0};return;}}
 /* 지금 풀 물건을 앞에서 덮는 몹은 그림만 옅게 한다(때리려는 몹은 공격이 읽히게 덜). 여럿이 한자리에 겹치면 겹친 수만큼 더 옅게 해야 물건이 비친다. 보스·중간보스와 체력 막대는 그대로. 툭 바뀌지 않게 1초에 VEIL.speed 만큼씩 옮긴다 */
-const VEIL={over:[.42,.26,.2],swing:[.75,.68,.55],speed:3},veils=new WeakMap();let pile={t:-1,n:0};
-function covers(e){if(e===act.e||e.boss||e.midboss||!alive(e))return false;const a=artOf(act.row);if(!a)return false;const u=Math.SQRT2*TILE*zoom,h=G(()=>actorHeight(),66*zoom),q=project(e.x,e.y);
- return act.spots.some(s=>{if(s.broke!=null)return false;const o=project(s.x+s.ox,s.y+s.oy);return q.y>o.y-2&&q.y-h<o.y-(a.top||1)*u*.2&&Math.abs(q.x-o.x)<a.scale*.3*u+h*.2;});}
+const VEIL={over:[.42,.29,.25],swing:[.75,.68,.55],speed:3},veils=new WeakMap(),bodies=new WeakMap();let pile={t:-1,n:0};
+/* 몹이 지난번에 실제로 그려진 키와 반폭(발 자리 기준, 화면 배율로 나눔). 키가 영웅의 두 배 가까운 몹은 발이 한참 아래여도 몸으로 물건을 덮는다. 칸의 빈 여백만큼 줄여 잡는다 */
+function measure(e,C,n){let up=0,half=0;const q=project(e.x,e.y);for(let i=n;i<C.length;i++){const c=C[i],P=c?.points;if(c?.kind!=='image'||c.owner?.kind!=='enemy'||!Array.isArray(P)||P.length<4)continue;for(const p of P){up=Math.max(up,q.y-p[1]);half=Math.max(half,Math.abs(p[0]-q.x));}}if(fin(up)&&fin(half)&&up>0)bodies.set(e,{up:up*.85/zoom,half:half*.6/zoom});}
+function covers(e){if(e===act.e||e.boss||e.midboss||!alive(e))return false;const a=artOf(act.row);if(!a)return false;const u=Math.SQRT2*TILE*zoom,b=bodies.get(e),h=G(()=>actorHeight(),66*zoom),up=b?b.up*zoom:h,half=Math.max(h*.2,b?Math.min(b.half*zoom,h):0),q=project(e.x,e.y);
+ return act.spots.some(s=>{if(s.broke!=null)return false;const o=project(s.x+s.ox,s.y+s.oy);return q.y>o.y-2&&q.y-up<o.y-(a.top||1)*u*.2&&Math.abs(q.x-o.x)<a.scale*.3*u+half;});}
 function veil(e){const t=T(),b=veils.get(e),live=act?.phase==='live'&&prefs.on;if(!live&&!b)return 1;let to=1;
  if(live&&covers(e)){if(pile.t!==t)pile={t,n:(G(()=>room.enemies,[])||[]).filter(covers).length};to=(e.attack||e.rangedWindup>0||e.r1210?.mode?VEIL.swing:VEIL.over)[clamp(pile.n-1,0,2)];}
  const was=b?b.k:1,d=VEIL.speed*clamp(b?t-b.t:0,0,.1),k=to<was?Math.max(to,was-d):Math.min(to,was+d);if(k>=1&&to===1)veils.delete(e);else veils.set(e,{t,k});return k;}
@@ -186,7 +188,7 @@ function install(){if(installed)return;installed=true;
  {const base=hurt;hurt=like(function(d,src,...a){const inv=+player?.invincible||0,why=String(player?.invReason||''),r=base.call(this,d,src,...a);try{if(r==='parried')reward(src,false);else if(r==='invulnerable'&&why==='블링크 회피'&&inv>=RULE.blink-RULE.just)reward(src,true);}catch(e){fail(e);}return r;},base);}
  {const base=tickEnemies;tickEnemies=like(function(...a){if(!holds.size)return base.apply(this,a);const was=[];try{const t=T();for(const [e,h] of holds)if(h.until>t&&alive(e)){was.push([e,e.graceUntil,h]);halt(e);e.graceUntil=t+1;}}catch(e){fail(e);}
   try{return base.apply(this,a);}finally{for(const [e,g,h] of was){e.graceUntil=g;e.x=h.x;e.y=h.y;}}},base);}
- if(typeof drawEnemy==='function'){const base=drawEnemy;drawEnemy=like(function(e,...a){const C=e&&Array.isArray(ctx?.commands)?ctx.commands:null,n=C?C.length:0,out=base.call(this,e,...a);if(C)try{if(e.boss)noteName(e,C,n);else{const k=veil(e);if(k<1)thin(C,n,k);}}catch(x){fail(x);}return out;},base);}
+ if(typeof drawEnemy==='function'){const base=drawEnemy;drawEnemy=like(function(e,...a){const C=e&&Array.isArray(ctx?.commands)?ctx.commands:null,n=C?C.length:0,out=base.call(this,e,...a);if(C)try{if(e.boss)noteName(e,C,n);else{const k=veil(e);if(act?.phase==='live'&&prefs.on)measure(e,C,n);if(k<1)thin(C,n,k);}}catch(x){fail(x);}return out;},base);}
  const R=window.__STORYWORLD_PERF_GROUPS_R266__;if(typeof R?.registerPropRenderer==='function')R.registerPropRenderer(paint);else{const base=drawProp;drawProp=like(function(p,...a){return paint(p)?undefined:base.call(this,p,...a);},base);}}
 if(typeof tick==='function'){const base=tick;tick=like(function(...a){const out=base.apply(this,a);try{if(!installed)install();step();}catch(e){fail(e);}return out;},base);}
 window.__STORYWORLD_BOSS_GIMMICK_R1640__=Object.freeze({revision:REV,RULE,on:f=>{if(typeof f==='function')heard.push(f);},open:e=>openOf(e,true),stagger:e=>openOf(e,false),nameLine:e=>nameLine(e),under,

@@ -137,7 +137,7 @@ const ART=Object.freeze({
  memoryshards:A('memoryshards',2.72,192.0,201.8,0.69),
  teapot:A('teapot',2.55,192.0,274.4,1.34),
  ringgap:A('ringgap',2.3,192.0,309.9,1.53),
- roundchair:A('roundchair',2.3,192.0,301.1,1.56,[-.5,-.5]),
+ roundchair:A('roundchair',2.65,192.0,286.7,1.76,[-.5,-.5]),
  sealpaper:A('sealpaper',2.3,192.0,307.0,1.5),
  turret:A('turret',2.4,192.0,279.6,1.33,[-.6,-.6]),
  cmdpanel:A('cmdpanel',2.6,206.8,280.7,1.51),
