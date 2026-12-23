@@ -17147,7 +17147,8 @@
     "assets/r1674/pillar-out.webp",
     "assets/r1674/signal-out.webp",
     "assets/r1674/turret-out.webp",
-    "body-read-r1676.js"
+    "body-read-r1676.js",
+    "reduced-motion-r1720.js"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -18222,5 +18223,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "b71ea4f908560c0fcd413d5fadd02952bb06663480f72664751814b99ab3290a"
+  "runtimeManifestSHA256": "ba20ec77c241bdd88f586d5deccf2ce12281470a0c1f66872a6fb0de9d32c0c5"
 }

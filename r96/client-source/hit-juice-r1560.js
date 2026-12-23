@@ -20,6 +20,7 @@ const stats={hits:0,heavies:0,lows:0,spawned:0,drawn:0,errors:0};let lastError=n
 const fail=e=>{stats.errors++;lastError=String(e?.stack||e).slice(0,240);};
 const fin=v=>typeof v==='number'&&Number.isFinite(v),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}};
+const solo=()=>{const m=G(()=>window.__STORYWORLD_COOP_SIM_R62__?.mode?.(),null);return !m||m==='off';};
 const now=()=>G(()=>fin(time)?time:0,0),on=k=>prefs.on&&prefs[k];
 const FEEL=k=>{const v=G(()=>window.__STORYWORLD_STORY_TONE_R1671__.hit()[k],1);return fin(v)?clamp(v,.85,1.15):1;};// R1671: 부마다 흔들림(shake)·조각이 남는 시간(fade)의 결. 없으면 1
 const reduced=()=>G(()=>!!settings.reducedMotion,false);
@@ -34,7 +35,7 @@ const st={tr:0,low:0,lowAt:-9,punchAt:-9,px:0,py:0};
 function boss(v){if(!on('camera'))return;const t=now();if(t>=st.lowAt&&t-st.lowAt<RULE.lowGap&&st.low>=v)return;st.low=Math.max(st.low,clamp(v,0,1));st.lowAt=t;stats.lows++;}
 function camera(h,v){if(!on('camera'))return;if(h.heavy){st.tr=add(st.tr,RULE.heavy);const t=now();if(t<st.punchAt||t-st.punchAt>.12){st.punchAt=t;st.px=v[0];st.py=v[1];}stats.heavies++;}else st.tr=add(st.tr,RULE.light,RULE.lightCap);}
 const LAYERS=['game','phase1-webgl','combat-hud-r51'],mine=new Map();
-function offset(){if(!on('camera')||reduced()||G(()=>modal||loading||!started,true))return null;const g=level()*clamp(G(()=>W,960)/960,.7,1.5)*FEEL('shake');if(!(g>0))return null;
+function offset(){if(!on('camera')||reduced()||!solo()||G(()=>modal||loading||!started,true))return null;const g=level()*clamp(G(()=>W,960)/960,.7,1.5)*FEEL('shake');if(!(g>0))return null;
  const t=now(),a=RULE.max*power(st.tr),l=RULE.max*power(st.low),p=punchAt(t-st.punchAt);
  const x=(st.px*p+a*.8*Math.sin(t*151)*Math.cos(t*43)+l*.75*Math.sin((t-st.lowAt)*38+1))*g,y=(st.py*p+a*.6*Math.sin(t*127+2)+l*.6*Math.sin((t-st.lowAt)*31))*g;
  return Math.hypot(x,y)>.05?[x,y,(a+l+(p?RULE.punch*(1-(t-st.punchAt)/RULE.punchTime):0))*g]:null;}

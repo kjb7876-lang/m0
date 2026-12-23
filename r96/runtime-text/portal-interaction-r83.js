@@ -74,6 +74,8 @@
   if(!waitingKey)sinceKey='';
   return result;
  };
+ // R1721: 걷는 동안 guideStep 이 안 불리면 다음 호출 때 걸어온 길이 한 번에 뛴 것(순간이동)으로 읽혀 쉼터 포탈 위에서 멈췄다 → 걸음은 엔진 한 걸음마다 잰다.
+ if(typeof tick==='function'){const tickBase=tick;tick=function(...args){const result=tickBase.apply(this,args);track();return result;};}
  const hudBase=updateHUD;updateHUD=function(...args){
   const result=hudBase.apply(this,args),portal=nearby();
   if(portal&&$('hint'))$('hint').textContent='포탈 · '+(typeof KR291!=='undefined'&&KR291?KR291.i:'C')+'를 눌러 이동 · '+(regionById[portal.destination]?.title||'다음 지역');
