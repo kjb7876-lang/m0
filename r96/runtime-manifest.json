@@ -35249,8 +35249,8 @@
     },
     {
       "path": "assets/r1642/blue-signal.webp",
-      "bytes": 127568,
-      "sha256": "bc699a102023a96832c04e437d4d7ad8ad93dca20ef477309366d4e23d51c124"
+      "bytes": 175100,
+      "sha256": "c3b23956e6d85c58e1c630ae5c5224b0372d366cbedb91900931090737cdb434"
     },
     {
       "path": "assets/r1642/bog-burst.webp",
@@ -35299,8 +35299,8 @@
     },
     {
       "path": "assets/r1642/cracked-dial.webp",
-      "bytes": 158746,
-      "sha256": "37dc23eb2a83358613ef8a479544c01eb48a570d608d56d938f4162a692311c1"
+      "bytes": 203912,
+      "sha256": "19f084ef64011ebc97396bb7d6b3b306f64fb0b8067a2098fb4a1190b2ff22cc"
     },
     {
       "path": "assets/r1642/deleted-list.webp",
@@ -35309,8 +35309,8 @@
     },
     {
       "path": "assets/r1642/ego-claw.webp",
-      "bytes": 125374,
-      "sha256": "b7724082766d04d6f23107ee0560371a08b4cfc85d26ec3bb38478ddefa7e88c"
+      "bytes": 199964,
+      "sha256": "2b9766dabd7b42f8786142c654257626ae9b200e7cfaab40b6b0273256115ecc"
     },
     {
       "path": "assets/r1642/fallen-crown.webp",
@@ -35369,8 +35369,8 @@
     },
     {
       "path": "assets/r1642/kitchen-pot.webp",
-      "bytes": 127456,
-      "sha256": "5dce499e8cf31cde8715077bbda3919862fcb9a329c01ce5bee9d4e7a5380e30"
+      "bytes": 159242,
+      "sha256": "9b0d7e9fa41f71705a01ccc8bf7770da5a2a92e8696f1c5c08669611fee20a9b"
     },
     {
       "path": "assets/r1642/last-word-quill.webp",
@@ -86444,13 +86444,13 @@
     },
     {
       "path": "boss-gimmick-r1640.js",
-      "bytes": 25489,
-      "sha256": "7f614bb5059de82755734ed1d46e12bf6c1df32c34d81034e72d736422fcc29a"
+      "bytes": 25491,
+      "sha256": "c199213018aaf27fdb10e5109c3b8da419cfe5259e5db3352a5ea90e3bbaae18"
     },
     {
       "path": "boss-identity-r1346.js",
-      "bytes": 26686,
-      "sha256": "93a3154d6561eeb8da3cc32e4b93a3eedcaf2c170c186dc2819579e60a7a7775"
+      "bytes": 30213,
+      "sha256": "d83337fccd5c179af037d781fd4afdfbb82cab62c8375824d046619e441519d7"
     },
     {
       "path": "boss-life-r1484.js",
@@ -86489,8 +86489,8 @@
     },
     {
       "path": "boss-signature-r1642.js",
-      "bytes": 8286,
-      "sha256": "ab9c9fe20200e0da6eb5366c5c757110bf4c569abbc15c9af644192e9c788fa6"
+      "bytes": 8288,
+      "sha256": "46ce2d6106afde1ee852fe3d0acab6cf4a863652d594deeed0b892e866568ba3"
     },
     {
       "path": "boss-skill-mix-r1465.js",
@@ -86499,8 +86499,8 @@
     },
     {
       "path": "boss-stage-r1641.js",
-      "bytes": 19216,
-      "sha256": "014e842dc70ecf311ce1831a4318561058da58368a2a32a650d2e7305a398731"
+      "bytes": 20948,
+      "sha256": "779e3aba59af9a79cff9915cc19fc7df381322523edddca3b9636fa6bc6844e4"
     },
     {
       "path": "boss-unique-r1358.js",
@@ -90254,7 +90254,7 @@
     }
   ],
   "fileCount": 18050,
-  "totalBytes": 2467248324,
+  "totalBytes": 2467452661,
   "webHTMLSha256": "d77af961ed5e899c1b0938af44d84973e405c60ce49feec5c31603d65a220cab",
   "largest": [
     {

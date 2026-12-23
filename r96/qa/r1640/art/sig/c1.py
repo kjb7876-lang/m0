@@ -30,17 +30,20 @@ def ink(stops,k=.8): # 밝기만 남기고 정해진 색 띠로 다시 칠한다
     return g
 SOIL=('#1a1310','#54453a','#a8957f'); GREY=('#17171a','#4a494c','#9a979a')
 def lamps(f): # 켜진 등 둘레의 푸른 번짐
-    o=empty(); d=rp(f,8,10)**2; z0=.40*(1-d)-1.9*(1-ease(rp(f,0,3.5)))
+    o=empty(); d=rp(f,8,10)**2; z0=.24*(1-d)-1.9*(1-ease(rp(f,0,3.5)))
     for i in range(3):
-        on=rp(f,1+i*3,2.2+i*3)*(1-rp(f,13+i*1.6,15+i*1.6)); y=200-83.7*(.84+i*.345+z0)+7
-        if on>0 and y<200: o=over(o,glowdisc(128,y,30,23,'#4fa4ff',.40*on))
+        on=rp(f,1+i*3,2.2+i*3)*(1-rp(f,13+i*1.6,15+i*1.6)); y=194-83.7*(.84+i*.345+z0)+7
+        if on>0 and y<200: o=over(o,glowdisc(184,y,40,30,'#4fa4ff',.55*on))
     return o
+def poolglow(f): # 웅덩이에 비친 푸른빛
+    n=sum(rp(f,1+i*3,2.2+i*3)*(1-rp(f,13+i*1.6,15+i*1.6)) for i in range(3))/3
+    return over(lamps(f),glowdisc(146,203,62,19,'#58b4ff',.62*n*ease(rp(f,3,6)))) if n>0 else lamps(f)
 def after(x,y1,w,col,lean,a=.6): return lambda f:streak(x,12,y1,w,col,a*(f>=9)*(1-rp(f,9.5,13.5)),lean)
 T=dict(
  root=table('root',(burst(3,9.0,18,sp=19,up=12,r=(18,32)),SOIL,.72),(EM(4,9.6,22,vx=60,vy=(70,170),size=(1.2,2.4)),'#ff8a60','#6a1414'),(3,11,'#d12835',74,9),'#8a2c26',3),
  scythe=table('scythe',(burst(6,8.8,20,x=104,sp=26,up=9,r=(16,30)),('#0a0a12','#26263a','#6a74a8'),.82),(EM(7,9.4,34,x=92,vx=95,vy=(30,150),g=190,size=(1.1,2.3),spread=22),'#b4c6ff','#23233a'),None,'#6f86e0',5,(16,22.5)),
  dial=table('dial',(burst(8,9.2,12,sp=20,up=6,r=(13,24)),('#16201f','#48605c','#a9c4bc'),.6),(EM(9,9.8,28,vx=90,vy=(40,160),size=(1.1,2.4),spread=30),'#d6fff4','#2f7a70'),(9.4,21,'#4fb8a6',70,8),'#9ff0e0',7,(17.5,23),ap=(0,4.5)),
- signal=table('signal',(burst(10,9.4,12,sp=20,up=6,r=(12,22)),('#0e1318','#38444e','#93a6b4'),.5),(EM(11,9.6,24,vx=90,vy=(40,140),size=(1.0,2.0)),'#d8f0ff','#2a62b8'),None,'#4f9ae8',9,(17.5,23),post=lamps),
+ signal=table('signal',(burst(10,9.4,12,x=180,sp=20,up=6,r=(12,22)),('#0e1318','#38444e','#93a6b4'),.5),(EM(11,9.6,24,x=180,vx=90,vy=(40,140),size=(1.0,2.0)),'#d8f0ff','#2a62b8'),None,'#4f9ae8',9,(17.5,23),post=poolglow),
  bog=table('bog',(burst(12,10,14,sp=18,up=13,r=(18,32),rise=1.0),('#15180a','#4a5220','#a4ab52'),.5),None,None,'#b8c850',11,wet=True),
  blood=table('blood',None,(EM(13,9.8,18,vx=105,vy=(60,170),g=300,size=(1.6,3.0),spread=18),'#d8323a','#5a0a10'),None,'#c02830',13,wet=True,grade=ink([(0,'#0c0203'),(.35,'#5a0b12'),(.7,'#b01c26'),(.93,'#e04048'),(1,'#ffc4bc')],.85)),
  sword=table('sword',(burst(14,9.2,16,sp=19,up=9,r=(16,30)),GREY,.70),(EM(15,9.6,24,vx=80,vy=(60,170)),'#dcb8ff','#54308a'),(9.2,41,'#8a5ae0',72,9),'#8f60f0',15,(17.5,23),ap=(0,4.5),pre=after(120,150,15,'#8a5ae0',-16)),

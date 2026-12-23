@@ -18,6 +18,9 @@ def blacksun():
     base=table('blacksun',None,(EM(121,9.6,30,y=118,vx=110,vy=(-40,130),g=40,size=(1.1,2.4),spread=50),'#ff8a7a','#5a0a14'),None,'#d12835',122,(18,23),ap=(0,3.5),pre=aura(118,96,92,'#6a0f1c',.50,5,10,18))(); return base
 def biotank():
     base=table('biotank',(burst(171,9.8,8,sp=18,up=5,r=(11,20)),('#0c1512','#2c463a','#84b098'),.45),(EM(172,9.6,26,y=150,vx=95,vy=(30,170),g=190,size=(1.2,2.5),spread=40),'#d6ffc8','#3c8a3a'),None,'#8aff9a',173,(18,23),ap=(0,3))(); return base
+def lift(g,t): # 어두운 바닥에서 읽히게 중간 밝기만 올린다(밝은 곳은 그대로)
+    def go(a): b=a.copy(); c=b[...,:3]; b[...,:3]=np.clip((1-(1-np.clip(c,0,1))**g)*np.array(t,F),0,1); return b
+    return go
 T=dict(
  ribs=table('ribs',(burst(91,9.2,16,sp=21,up=9,r=(15,29)),SOIL,.66),(EM(92,9.8,26,vx=90,vy=(60,190),g=210,size=(1.3,2.7),spread=36),'#efe0c4','#6a5238'),(3,95,'#a8382c',78,8),'#c8a884',93,(18,23)),
  splitwall=table('splitwall',(burst(96,9.4,18,sp=25,up=7,r=(15,29),w=52),GREY,.62),(EM(97,9.8,26,y=140,vx=90,vy=(20,160),size=(1.2,2.4),spread=50),'#ff9a80','#7a1418'),(9.4,98,'#d12835',80,9),'#d0584a',99,(18.5,23)),
@@ -26,7 +29,7 @@ T=dict(
  palm=table('palm',(burst(111,9.4,20,sp=25,up=7,r=(15,30),w=36),STONE,.70),(EM(112,9.8,22,vx=100,vy=(30,150),size=(1.1,2.3),spread=46),'#ffeec0','#8a6a2a'),(9.4,113,'#c8a040',86,8),'#e8d090',114,(18,23),ap=(0,4),pre=after(128,150,34,'#d8c890',0,.30)),
  levstone=table('levstone',(burst(116,9.2,20,sp=26,up=9,r=(15,30),w=40),GREY,.70),(EM(117,9.6,24,vx=95,vy=(60,190),size=(1.1,2.4),spread=40),'#e0ccff','#4a2a86'),(9.4,118,'#8a5ae0',84,8),'#9a70f0',119,(18,23),pre=aura(196,78,20,'#6a3ac0',.55,1,8,12)),
  wavefan=table('wavefan',(burst(123,9.6,10,sp=22,up=5,r=(12,22)),COLD,.42),(EM(124,9.6,28,y=130,vx=110,vy=(-20,130),g=30,size=(1.0,2.1),spread=50),'#d8f4ff','#2a6a8a'),None,'#8fdcf4',125,(18,23)),
- claw=table('claw',(burst(126,9.4,16,sp=22,up=8,r=(14,27)),DARKG,.66),(EM(127,9.6,28,vx=90,vy=(60,190),size=(1.1,2.5),spread=36),'#ffb4a8','#6a0f1a'),(9.4,128,'#b8283a',80,8),'#c8404e',129,(18,23),ap=(0,3.5)),
+ claw=table('claw',(burst(126,9.4,16,sp=22,up=8,r=(14,27)),DARKG,.66),(EM(127,9.6,28,vx=90,vy=(60,190),size=(1.1,2.5),spread=36),'#ffb4a8','#6a0f1a'),(9.4,128,'#b8283a',80,8),'#c8404e',129,(18,23),ap=(0,3.5),grade=lift(1.55,(1.04,1.0,.94)),pre=aura(198,104,38,'#d8304a',.62,1,8,18)),
  cmdstake=table('cmdstake',(burst(131,9.2,16,sp=20,up=8,r=(14,27)),STONE,.64),(EM(132,9.6,30,vx=88,vy=(60,190),size=(1.1,2.4),spread=30),'#ffd0b0','#a03018'),(9.4,133,'#e0502c',82,8),'#f08a4a',134,(18,23),ap=(0,3.5)),
  goldport=table('goldport',(burst(136,9.4,16,sp=25,up=6,r=(14,27),w=50),GREY,.60),(EM(137,9.6,28,y=150,vx=90,vy=(20,170),size=(1.1,2.4),spread=50),'#fff0b8','#96702a'),None,'#ffd070',138,(18.5,23)),
  blacksun=blacksun,
@@ -47,7 +50,7 @@ T=dict(
  bell=table('bell',(burst(198,9.6,20,sp=27,up=7,r=(15,30),w=46),STONE,.68),(EM(199,9.8,24,vx=100,vy=(30,150),size=(1.1,2.3),spread=56),'#ffe6a8','#8a5a1c'),(9.4,200,'#d09a3a',88,9),'#e8c070',201,(18.5,23),ap=(0,3)),
  secondhand=table('secondhand',(burst(202,9.6,10,sp=20,up=5,r=(12,22)),COLD,.46),(EM(203,9.6,26,vx=85,vy=(50,170),size=(1.0,2.1),spread=26),'#eafaff','#4a90b0'),(9.4,204,'#7ac0e0',74,7),'#a8dcf4',205,(18.5,23),ap=(0,3.5)),
  spring=table('spring',(burst(206,9.8,10,sp=22,up=6,r=(12,23)),GREY,.46),(EM(207,9.4,34,y=170,vx=110,vy=(60,230),g=180,size=(1.0,2.3),spread=40),'#ffe0b0','#b0561c'),None,'#e8a860',208,(18,23)),
- crackdial=table('crackdial',(burst(209,9.6,14,sp=24,up=7,r=(13,26),w=50),STONE,.52),(EM(210,9.6,30,vx=95,vy=(50,190),size=(1.1,2.4),spread=50),'#ffb8a0','#a8281c'),None,'#e07a5a',211,(18,23)),
+ crackdial=table('crackdial',(burst(209,9.6,14,sp=24,up=7,r=(13,26),w=50),STONE,.52),(EM(210,9.6,30,vx=95,vy=(50,190),size=(1.1,2.4),spread=50),'#ffb8a0','#a8281c'),None,'#e07a5a',211,(18,23),grade=lift(1.16,(1.05,1.0,.92)),pre=aura(190,116,46,'#ff4a2a',.66,7,10,19)),
  sundial=table('sundial',(burst(212,9.6,12,sp=22,up=6,r=(13,24)),DARKG,.54),(EM(213,9.6,26,vx=88,vy=(50,170),size=(1.0,2.2),spread=50),'#e0c8ff','#4a1f86'),None,'#9a6ae8',214,(18,23)),
  redhour=table('redhour',(burst(215,9.4,18,x=160,sp=24,up=8,r=(14,28),w=30),STONE,.64),(EM(216,9.6,28,x=164,vx=95,vy=(50,190),size=(1.1,2.5),spread=26),'#ffb0a0','#9a1420'),(9.4,217,'#d12835',84,8),'#e0505a',218,(18,23)),
  numerals=table('numerals',(burst(219,9.4,18,sp=25,up=8,r=(14,28),w=56),SOIL,.62),(EM(220,9.6,26,vx=95,vy=(50,180),size=(1.0,2.2),spread=60),'#d0f0ff','#2a6a8a'),(9.4,221,'#4aa0c8',84,8),'#8ad0f0',222,(18.5,23)),
