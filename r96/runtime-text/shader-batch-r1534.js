@@ -19,14 +19,15 @@ function batch(renderer,scene,camera,seen){
   if(!(o.isMesh||o.isPoints||o.isLine||o.isSprite)||!o.material||!o.layers.test(camera.layers))return;
   let add=false;
   for(const m of Array.isArray(o.material)?o.material:[o.material]){
-   if(!m||seen.has(m))continue;
-   if(renderer.properties.get(m).currentProgram){seen.add(m);continue;}
+   if(!m)continue;const known=seen.has(m);
+   // R1713: 그려 본 재질도 덧칠이 바뀌면(onBeforeCompile 이 새 함수) 새 셰이더가 필요하다. version 으로 보면 안 된다 — 양면 반투명 재질은 three 가 그릴 때마다 올린다.
+   if(known?seen.get(m)===m.onBeforeCompile:renderer.properties.get(m).currentProgram){if(!known)seen.set(m,m.onBeforeCompile);continue;}
    fresh.add(m);add=true;
   }
   if(add)objects.push(o);
  });
  if(!fresh.size)return;
- for(const m of fresh)seen.add(m);/* 실패해도 같은 재질로 되풀이하지 않는다 — 그때는 three 의 원래 길이 만든다 */
+ for(const m of fresh)seen.set(m,m.onBeforeCompile);/* 실패해도 같은 재질로 되풀이하지 않는다 — 그때는 three 의 원래 길이 만든다 */
  if(fresh.size<2)return;
  const t=performance.now();
  // 조명은 셋째 인자(진짜 장면)에서만 센다 → 모은 목록의 traverseVisible 은 비워 둔다.
@@ -35,13 +36,17 @@ function batch(renderer,scene,camera,seen){
 }
 function attach(scene){
  if(!scene||hooked.has(scene))return;hooked.add(scene);attached++;
- const prev=scene.onBeforeRender,seen=new WeakSet();
+ const prev=scene.onBeforeRender,seen=new WeakMap();
  scene.onBeforeRender=function(renderer,sc,camera,...rest){
   if(typeof prev==='function')prev.call(this,renderer,sc,camera,...rest);
-  if(on&&renderer?.properties&&typeof renderer.compile==='function')try{batch(renderer,sc,camera,seen);}catch(e){fail(e);}
+  if(!on)return;
+  // R1713: 세계 층(4)을 그리기 직전에 수묵 덧칠을 마저 붙인다 — 다음 장면에 붙이면 지금 만드는 셰이더를 곧바로 버린다.
+  if(camera?.layers?.mask&4)try{const r=three();if(r?.scene===sc)window.__STORYWORLD_INK_WASH_R1055__?.patchNow?.(r);}catch(e){fail(e);}
+  if(renderer?.properties&&typeof renderer.compile==='function')try{batch(renderer,sc,camera,seen);}catch(e){fail(e);}
  };
 }
-function tick(){try{attach(window.__STORYWORLD_PHASE1__?.controller?.state?.three?.scene);}catch(e){fail(e);}}
+const three=()=>window.__STORYWORLD_PHASE1__?.controller?.state?.three;
+function tick(){try{attach(three()?.scene);}catch(e){fail(e);}}
 setInterval(tick,250);tick();
 function set(v){on=!!v;try{if(on)localStorage.removeItem(KEY);else localStorage.setItem(KEY,'off');}catch(_){}return on;}
 window.__STORYWORLD_SHADER_BATCH_R1534__=Object.freeze({revision:REV,tick,set,inspect:()=>({revision:REV,on,attached,...stats,errors,lastError})});
