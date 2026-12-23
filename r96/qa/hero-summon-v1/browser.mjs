@@ -156,6 +156,15 @@ async function placement(p,h,{requireDamageable=false}={}){
   // height, which can land it in the arrow lane (CI 45762205199, 45790377805, 45840297495: r74-patrol:4 moved to ~(+1.1,-0.85)
   // of the hunter). Prefer a start where no other live foe would be re-seated; fall back to the old search if none.
   let calm=h==='hunter'&&!!window.__STORYWORLD_MOB_GAZE_R268__?.bad;
+  // Fixture prep only (R1723, same prep step the user approved 2026-12-22): a start inside the R81 rally trap springs it on the
+  // first tick, so world-combat re-seats every field foe, hides most of them and gives the rest 1.1 s of grace; the scripted A
+  // then has no foe to hit and no echo by design (CI 51278113475: foes on the rally grid, grace 26.38 = A 25.28 + 1.1).
+  // Same trap test as world-combat-r78 rallyTripped(). Only while the ward is still on its route phase.
+  const ward=window.__STORYWORLD_WORLD_COMBAT_R78__,trap=ward?.controlled?.(room)&&ward.state(room)?.phase==='route'?room.exploration?.worldWardR81:null;
+  const sprung=q=>{if(!trap)return false;const b=trap.gatherBounds,m=.8;
+   return Math.hypot(q.x-trap.gatherAnchor.x,q.y-trap.gatherAnchor.y)<=5.5+m||
+    Array.isArray(b)&&q.x>=b[0]-.5-m&&q.x<=b[2]+.5+m&&q.y>=b[1]-.5-m&&q.y<=b[3]+.5+m||
+    (trap.rallyTriggers||[]).some(t=>Math.hypot(q.x-t.x,q.y-t.y)<=(t.r||2.2)+m);};
   for(;;){
   pass=0;
   const spareR63=(o,e,from)=>base(o,e,from)&&outside(o,e,from)&&(pass>0||far(o,e,from));
@@ -172,6 +181,7 @@ async function placement(p,h,{requireDamageable=false}={}){
    for(const [ux,uy] of [[1,0],[-1,0],[0,1],[0,-1],[.707,.707],[-.707,-.707],[.707,-.707],[-.707,.707]]){
     const start={x:e.x+amount*ux,y:e.y+amount*uy},end={x:start.x+2.1*ux,y:start.y+2.1*uy};
     if(blocked(start.x,start.y,.29)||blocked(end.x,end.y,.29)||!clearLine(start,e)||!clearLine(start,end))continue;
+    if(sprung(start)||sprung(end))continue;
     if(solo&&liveEnemies().some(d=>d!==e&&d.hp>0&&reach(d,start)))continue;
     if(requireDamageable&&!liveEnemies().some(o=>spareR63(o,e,start)))continue;
     if(requireDamageable&&melee){
