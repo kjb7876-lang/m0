@@ -86699,8 +86699,8 @@
     },
     {
       "path": "combat-read-r409.js",
-      "bytes": 32708,
-      "sha256": "c2c02afb01b9b3c0d0a5b572d5bb2f58b56f29a679c4d57af6dd98c23b977782"
+      "bytes": 33035,
+      "sha256": "e30e279207056ea500379e6420d6b45b726f61f82e258d903fff13e468f62573"
     },
     {
       "path": "combat-sfx-r785.js",
@@ -87019,8 +87019,8 @@
     },
     {
       "path": "ego-motion-r1048.js",
-      "bytes": 23969,
-      "sha256": "39bb3e7653f31b894819591642024816ed15d5f155aa0acdd0838a44c1c7af56"
+      "bytes": 24905,
+      "sha256": "9897f0523ae98aaff434ad73e653d39e792d6b0a246f8fb32ba88770989b341e"
     },
     {
       "path": "ego-paint-r1039.js",
@@ -87154,8 +87154,8 @@
     },
     {
       "path": "feet-r143.js",
-      "bytes": 2601,
-      "sha256": "6bdcd5c73f0abd9c19f296d4f3a7697e8c47b78df758c9380c91bf03cdac1a7e"
+      "bytes": 2866,
+      "sha256": "849e8fac2f79fdde945e43e77b561d3815e1ddb77e55d023bda4a4e087ab5d52"
     },
     {
       "path": "final42-data-r88.js",
@@ -87384,8 +87384,8 @@
     },
     {
       "path": "hero-fx-3d-r1336.js",
-      "bytes": 6813,
-      "sha256": "bd37e096f691717d0a140229fd79358cb2071229c33c4498e2f1dbb6d213d505"
+      "bytes": 7220,
+      "sha256": "70f25eea1d5049bdd25283229c5e19369f68694de3030e8e8bf368a4efe4ba1d"
     },
     {
       "path": "hero-fx-r102.js",
@@ -87709,8 +87709,8 @@
     },
     {
       "path": "hwando-ink-r945.js",
-      "bytes": 48476,
-      "sha256": "f5d67dc915c97177deab6268ad66573e1558b3fe079ace39eee2c76dc8506ae1"
+      "bytes": 48826,
+      "sha256": "7fb0a6f5812cce1dfdfaa00942020620a3bb4cdf8182d67003e684533d6f34bd"
     },
     {
       "path": "hwando-ink-trace-r1034.js",
@@ -87829,8 +87829,8 @@
     },
     {
       "path": "light-atmos-r300.js",
-      "bytes": 21626,
-      "sha256": "65f346569efee69a6fab0f8424d09b15c10fc49bf6f312d26e102fffef24a1db"
+      "bytes": 21725,
+      "sha256": "8db84d8214e053fc65a027c2fda0ebaa54ad37d46a317d948ed660a13c2d467b"
     },
     {
       "path": "light-r182.js",
@@ -88714,8 +88714,8 @@
     },
     {
       "path": "play-r113.js",
-      "bytes": 34418,
-      "sha256": "8ee28855c2f0d3bc28040d0bd6783bdb71956914c47a0f24b0d11e6fa9bc8c5f"
+      "bytes": 37622,
+      "sha256": "4ce5d5c2d7f7ec616a371df182222d20112048ad79798ecc5a215a85aad92bdd"
     },
     {
       "path": "play-r115.js",
@@ -89834,7 +89834,7 @@
     }
   ],
   "fileCount": 17966,
-  "totalBytes": 2448056234,
+  "totalBytes": 2448061822,
   "webHTMLSha256": "e727fc73cee9951ec261d35967bdf9338698b5cc5779d3b2e072b641e523a7ee",
   "largest": [
     {

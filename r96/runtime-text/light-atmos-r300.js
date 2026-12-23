@@ -157,8 +157,8 @@ if(typeof drawHero==='function'){const base=drawHero;drawHero=function(...a){her
 if(typeof shadow==='function'){const base=shadow;shadow=function(x,y,radius=18,opt={}){
  if(heroDrawing){heroDrawing=false;try{if(want('hero')&&typeof ctx!=='undefined'&&Number.isFinite(x+y)&&typeof player!=='undefined'&&player){const art=heroCanvases(),B=budget(),
    h=typeof actorHeight==='function'?actorHeight():66,lift=Math.max(0,Math.min(1,+(opt?.lift)||0)),a=B.heroAlpha*(1-lift*.6);
-   const paint=()=>{ctx.save();try{ctx.globalAlpha*=a*.85;const w=Math.max(28,h*.92),hh=w*.36;ctx.drawImage(art.shadow,x-w/2,y-hh/2,w,hh);
-    if(!lowFx()){ctx.globalAlpha=a*.55;const rw=h*.78,rh=h*1.12;ctx.drawImage(art.rim,x-rw/2,y-h*.47-rh/2,rw,rh);}stats.heroDraws++;}finally{ctx.restore();}};
+   const paint=()=>{const own=ctx.globalAlpha;/* R1785: 옅은 분신의 테두리 빛은 분신만큼 옅게 */ctx.save();try{ctx.globalAlpha=own*a*.85;const w=Math.max(28,h*.92),hh=w*.36;ctx.drawImage(art.shadow,x-w/2,y-hh/2,w,hh);
+    if(!lowFx()){ctx.globalAlpha=own*a*.55;const rw=h*.78,rh=h*1.12;ctx.drawImage(art.rim,x-rw/2,y-h*.47-rh/2,rw,rh);}stats.heroDraws++;}finally{ctx.restore();}};
    // 영웅 소유(layer 3, 깊이 무시)로 기록되면 앞벽·발 위에 그려진다 → 엔진 발밑 그림자처럼 contact 범위(layer 1, 몸·벽 뒤)로 기록한다.
    if(typeof ctx.scope==='function')ctx.scope({...(ctx.owner||{}),kind:'contact'},paint);else paint();}}catch(e){fail(e);}}
  return base.apply(this,arguments);};}
