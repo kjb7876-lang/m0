@@ -138,7 +138,7 @@ const shown=(o,g)=>{for(let q=o;q&&q!==g;q=q.parent)if(!q.visible)return false;r
 const mats=o=>Array.isArray(o.material)?o.material:[o.material];
 function step(scene){
  const a=api3d();if(!a||!a.on?.())return;const r=host();if(!r)return;const T=r.T;let g=null;
- for(const o of scene.children)if(o.visible&&NAME.test(o.name||'')){g=o;break;}if(!g)return;
+ for(const o of scene.children)if(o.visible&&NAME.test(o.name||'')){g=o;break;}if(!g||globalThis.__STORYWORLD_HERO_R1600__?.own?.(g)/* 새 몸(R1600)은 제 겉칠이 있다 */)return;
  const hero=NAME.exec(g.name)[1];let s=states.get(g);if(!s){s={seen:new WeakSet(),shelled:new WeakSet(),shells:[],pale:[],unbaked:[],body:null,tmp:new T.Vector3()};states.set(g,s);}
  stats.frames++;g.getWorldScale(s.tmp);const gs=Math.abs(s.tmp.x)||1;
  const cam=r.camera,span=cam&&cam.isOrthographicCamera?cam.far-cam.near:NaN,ortho=span>0;U.r1320Push.value=ortho?clamp(2*SHELL.push*gs/span,0,.5):0;U.r1320PushInk.value=ortho?clamp(2*SHELL.pushInk*gs/span,0,.5):0;

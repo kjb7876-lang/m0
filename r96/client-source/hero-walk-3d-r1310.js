@@ -843,7 +843,7 @@ function footwork(T,s,bind){
 // 이동·맵 높이·공중 연출은 상위 group 에 남겨 둔다. 매 프레임 전체 메시를 훑지 않는다.
 function ground(scene){
  for(const g of scene.children){
-  if(!g.visible||!(g.scale.y>0)||!/^r1305-[a-z]+-3d-shared$/.test(g.name))continue;
+  if(!g.visible||!(g.scale.y>0)||!/^r1305-[a-z]+-3d-shared$/.test(g.name)||globalThis.__STORYWORLD_HERO_R1600__?.own?.(g)/* 새 몸(R1600)은 제 발을 디딘다 */)continue;
   for(const model of g.children){
    const s=rigs.get(model);if(!s)continue;
    s.footwork?.apply(g);
@@ -947,7 +947,7 @@ function castArm(T,clip,rest,M,id,side){
 const REVERSED=new Set(['persona']);
 function patchClip(T,root,clip){
  const id=heroOf(root);
- if(!id||!(HEROES.includes(id)||id==='hwando')||!clip?.name||clip.userData?.r1310)return false;
+ if(!id||!(HEROES.includes(id)||id==='hwando')||!clip?.name||clip.userData?.r1310||globalThis.__STORYWORLD_HERO_R1600__?.own?.(root))return false;
  const special=SKIP.has(id)||id==='hwando';
  if(special&&clip.name!=='Walk')return false;
  const rest=restOf(root),M=maker(T),rev=REVERSED.has(id);

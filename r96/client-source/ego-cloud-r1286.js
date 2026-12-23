@@ -36,7 +36,7 @@ function tintFor(form=formOf()){if(form==='ego')return {a:UNJU.slice(),b:WHITE.s
  try{const c=window.__STORYWORLD_HERO_FX_R102__?.PALETTE?.[form];if(c&&Array.isArray(c.a)&&Array.isArray(c.b))return {a:c.a.slice(0,3),b:c.b.slice(0,3)};}catch(_){}
  return {a:[214,222,234],b:[255,198,72]};}
 // ---- ① ③ ④ 균열 ----
-const SIDE=1,BLACK={k:.8,alpha:.72,tint:{a:[14,10,18],b:[72,60,88]}},GRAY={k:.4,alpha:.65,tint:{a:[176,176,184],b:[228,228,236]}};
+const SIDE=1,VEIL=.8,LIFE=1/* 20칸·초당 20칸 */,FADE=.45,BLACK={k:.8,alpha:.72,tint:{a:[14,10,18],b:[72,60,88]}},GRAY={k:.4,alpha:.65,tint:{a:[176,176,184],b:[228,228,236]}};
 const isDashCrack=o=>!!(o&&o.k===.45&&o.tint&&Array.isArray(o.tint.a)&&o.tint.a[0]===70&&o.tint.a[1]===6&&o.tint.a[2]===10);
 let egoDepth=0,self=false,hurtDepth=0,lastShadow=-9;const cracks=[];
 const carry=(w,b)=>{/* R1290: 아래 감싸기 표식을 옮겨 단다 — 안 옮기면 R1041(2초)·R1286(1초)이 push 를 서로 다시 감싸 2초에 2겹씩 끝없이 쌓였다(qa/r1290) */try{for(const k of Object.keys(b))if(/^_*r\d+/i.test(k))try{w[k]=b[k];}catch(_){}}catch(_){}return w;};
@@ -52,7 +52,7 @@ function dashing(e,t){if(!e)return false;if(e.r286&&e.r286.mode==='dash')return 
 /* R1340(사용자 2026-11-26 "근접몹 공격에 무조건 돌 이펙트가 아니라 땅 치는 몹만, 찌르기류는 출혈"): 근접 베기·찌르기·그 밖 적중은 R1340 이 작은 피·타격으로 맡는다 */
 const ownsR1340=src=>{try{const A=window.__STORYWORLD_MELEE_HITFX_R1340__;return !!(A&&typeof A.ownsHit==='function'&&A.ownsHit(src));}catch(_){return false;}};
 function shadow(src){if(ownsR1340(src))return;const p=P(),X=window.__STORYWORLD_PIXELFX_R163__;if(!p||!X||typeof X.play!=='function')return;const t=T();if(t-lastShadow<.5&&t>=lastShadow)return;lastShadow=t;
- const foe=foeOf(src),d=dashing(foe,t),S=d?GRAY:BLACK,o=()=>({k:S.k,alpha:S.alpha,tint:{a:S.tint.a.slice(),b:S.tint.b.slice()},z:0});
+ const foe=foeOf(src),d=dashing(foe,t),S=d?GRAY:BLACK,o=()=>({k:S.k,alpha:S.alpha,tint:{a:S.tint.a.slice(),b:S.tint.b.slice(),veil:VEIL},z:0,until:t+LIFE,fade:FADE});/* R1558: 결이 비치고 끝에서 옅어진다(새까만 덩어리로 보이던 것) */
  // 영웅 몸을 덮는 이펙트는 R350 이 85%까지 옅게 하므로(몸 가림 방지, 헤드리스 실측: 몸 위 .15 · 옆 반 칸 .15 · 옆 한 칸 .84)
  //  몸 바로 위가 아니라 발치 옆 한 칸에 솟게 한다(아이소: 화면 x ∝ x−y). 보통 적중 = 화면 왼쪽·오른쪽 두 곳, 돌진 적중 = 그 몹이 있는 쪽 한 곳.
  self=true;try{if(d){const side=foe&&((foe.x-foe.y)<(p.x-p.y))?-1:1;X.play(RUP,p.x+side*SIDE,p.y-side*SIDE,{...o(),flip:side<0});}

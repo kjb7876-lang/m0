@@ -121,6 +121,7 @@ function ruleFor(path,id){for(let i=rules.length-1;i>=0;i--){const r=rules[i];r.
 // ---- 고르기 ----
 // 적·보스 쪽 신호와 전투 표식(낱말 경계 — 'outdoor' 안의 'door' 같은 일을 피한다)
 const SIGNAL_ID=/(?:^|[^a-z])(?:boss|pat|pattern|field|meteor|hex|nav|rank|warn|warning|telegraph|danger|hazard|aim|shadow|enemy|mob)(?:[^a-z]|$)/i;
+const HOSTILE_R88=new Set([99,111,213,214,215,251,259,260,261,262]);
 const SIGNAL_PREFIX=/^r(?:105|241|431|434|1040|1042)[:\-]/;
 const BODY_PATH=/hero-authored|hero-actions|actions-v\d|[-\/](?:walk|action|idle|body|attack)-atlas|-(?:move|walk|idle|run)-(?:left|right|up|down|front|back)\b|\/props?\/|portrait/i;
 // 이펙트 시트 폴더(vfx/·fx/·effects/·pixelfx/) 아래 그림은 이름에 heroes 같은 낱말이 있어도 이펙트다
@@ -142,6 +143,8 @@ function scopeOf(c){const o=c.owner;if(!o)return null;const k=o.kind;
  if((!egoLive&&!hwandoLive)||k!=='effect'||body)return null;
  if(o.enemy===true||o.ownerType==='enemy'||o.pxfSide==='enemy'||o.r105Pattern||o.r105Meteor||o.r105Field||o.r431)return null;
  if(id&&(SIGNAL_ID.test(id)||SIGNAL_PREFIX.test(id)))return null;
+ // R1558: 보스·몹의 FINAL42 이펙트 — R114 가 그 적의 고유색으로 물들인 것(#r114-tint-)과 R350 이 적 정보로 보는 번호. 먹빛으로 바꾸면 붉은 타격이 새까만 덩어리가 된다
+ if(o.r88Final42===true&&(path.includes('#r114-tint-')||HOSTILE_R88.has(Number(o.r88SourceIndex))))return null;
  return egoLive?'mix':'sumi';}
 function toneGradient(g,mode){if(!g||typeof g!=='object'||!Array.isArray(g.stops))return g;let changed=false;
  const stops=g.stops.map(s=>{if(!s||typeof s!=='object'||typeof s.color!=='string')return s;const t=tone(s.color,mode);if(t===s.color)return s;changed=true;return {...s,color:t};});

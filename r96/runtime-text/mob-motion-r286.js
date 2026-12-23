@@ -55,8 +55,8 @@ function sees(x,y){try{return typeof clearLine!=='function'||!!clearLine({x,y},p
 function pathFree(fx,fy,tx,ty){const n=Math.max(2,Math.ceil(Math.hypot(tx-fx,ty-fy)/.2));for(let i=1;i<=n;i++){const u=i/n;if(!free(fx+(tx-fx)*u,fy+(ty-fy)*u))return false;}return true;}
 const BLOOD={a:[70,6,10],b:[220,70,52]};
 function pfx(name,x,y,o){try{const P=window.__STORYWORLD_PIXELFX_R163__;if(P?.has?.(name))P.play(name,x,y,o);}catch(_){}}
-const puff=(x,y,d)=>pfx('pvfx-void-implosion',x,y,{k:.55,delay:d||0,tint:{a:[40,10,30],b:[150,90,170]}});
-const smoke=(x,y)=>pfx('pvfx-void-implosion',x,y,{k:.3,tint:{a:[30,12,22],b:[110,60,80]}});
+const puff=(x,y,d)=>pfx('pvfx-void-implosion',x,y,{k:.55,delay:d||0,tint:{a:[40,10,30],b:[150,90,170],veil:.8}});
+const smoke=(x,y)=>pfx('pvfx-void-implosion',x,y,{k:.3,tint:{a:[30,12,22],b:[110,60,80],veil:.8}});
 const crack=(x,y)=>pfx('pvfx-earth-rupture',x,y,{k:.45,tint:BLOOD});
 function face(e){try{if(typeof facing==='function'){const d=facing(player.x-e.x,player.y-e.y);e.direction=d==='front'||d==='back'?((player.x-player.y)<(e.x-e.y)?'left':'right'):d;}}catch(_){}}
 const shapeOf=e=>e.combatProfile?.attackShape||{};
