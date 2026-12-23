@@ -1,0 +1,26 @@
+<!doctype html><meta charset="utf8"><style>body{margin:0;background:#222}</style>
+<script type="importmap">{"imports":{"three":"./site/vendor/three/build/three.module.js"}}</script>
+<script src="./rt/hero-rig-r1600.js"></script><script src="./rt/hero-look-r1600.js"></script>
+<canvas id="c"></canvas>
+<script type="module">
+import * as T from 'three';import {GLTFLoader} from './site/vendor/three/examples/jsm/loaders/GLTFLoader.js';import {MeshoptDecoder} from './site/vendor/three/examples/jsm/libs/meshopt_decoder.module.js';
+const cv=document.getElementById('c'),R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true,preserveDrawingBuffer:true});R.outputColorSpace=T.SRGBColorSpace;R.setPixelRatio(1);
+const SOLID=new T.Color('#6f6a63'),GRAD=(()=>{const c=document.createElement('canvas');c.width=4;c.height=256;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,256);g.addColorStop(0,'#6d7076');g.addColorStop(.62,'#8f9297');g.addColorStop(.9,'#a3a4a6');g.addColorStop(1,'#8d8e90');x.fillStyle=g;x.fillRect(0,0,4,256);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t;})();const S=new T.Scene();S.background=new T.Color('#6f6a63');const G=new T.Group();S.add(G);
+// floor: hanji stone tiles, 1 tile = 1 unit in the game
+{const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;for(let i=0;i<4;i++)for(let j=0;j<4;j++){const v=112+rnd()*16|0;x.fillStyle=`rgb(${v},${v-5},${v-13})`;x.fillRect(i*128,j*128,128,128);x.strokeStyle='rgba(38,32,28,.55)';x.lineWidth=2;x.strokeRect(i*128+1,j*128+1,126,126);}
+ for(let i=0;i<9000;i++){x.fillStyle=`rgba(${rnd()<.5?20:200},${rnd()<.5?18:190},${rnd()<.5?16:175},.05)`;x.fillRect(rnd()*512,rnd()*512,1+rnd()*5,1+rnd()*2);}const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(20,20);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;const m=new T.Mesh(new T.PlaneGeometry(80,80).rotateX(-Math.PI/2),new T.MeshBasicMaterial({map:t}));m.name='floor';S.add(m);}
+S.add(new T.HemisphereLight('#fff','#555',2));
+const cam=new T.OrthographicCamera(-2,2,2,-2,.01,80),K=.96;let A=null,I=null,sc=[],k=0,t=0,yawT=0,dt=1/60,focus=[0,0,0],shadow=null;
+{const m=new T.Mesh(new T.CircleGeometry(.36,32).rotateX(-Math.PI/2),new T.ShaderMaterial({transparent:true,depthWrite:false,vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 u;void main(){float d=length(u-.5)*2.;gl_FragColor=vec4(.03,.02,.02,.42*(1.-smoothstep(.1,1.,d)));}'}));m.position.y=.004;shadow=m;S.add(m);}
+window.api={
+ async load(hero,opt={}){const [g,b]=await Promise.all([new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('./out/'+hero+'-3d.glb'),fetch('./out/'+hero+'-motion.bin').then(r=>r.arrayBuffer())]);G.clear();G.add(g.scene);A=window.__STORYWORLD_HERO_LOOK_R1600__.mount(T,g.scene,b,hero,opt);S.add(A.trail.mesh);if(A.shade){A.shade.mesh.position.y=.004;S.add(A.shade.mesh);shadow.visible=false;}window.A=A;return A.bones.length;},
+ look:()=>A,
+ scenario(list,o={}){sc=list.slice().sort((a,b)=>a[0]-b[0]);k=0;t=0;yawT=(o.yaw??0);dt=1/(o.fps||60);I={x:0,y:0,z:0,yaw:yawT,moving:false,vel:[0,0]};A.rig.reset();focus=[0,0,0];api.adv(0);},
+ adv(to){while(t<to-1e-9||to===0){while(k<sc.length&&sc[k][0]<=t+1e-9){const c=sc[k++][1];if(c.yaw!==undefined)yawT=c.yaw;if(c.snap)I.yaw=yawT;if(c.jump){I.x+=c.jump[0];I.z+=c.jump[1];}for(const n of ['moving','vel','attack','skill','guard','dead','hurt'])if(n in c)I[n]=c[n];}
+   let d=yawT-I.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));I.yaw+=d*Math.min(1,dt*9);if(I.moving){I.x+=I.vel[0]*dt;I.z+=I.vel[1]*dt;}A.update(to===0?0:dt,I);if(to===0)break;t+=dt;}},
+ // yaw/el camera, H = height in model metres, follow = camera follows the hero
+ shot(w,h,o={}){S.background=o.bg==='none'?null:o.bg==='grad'?GRAD:SOLID.set(o.bg||'#6f6a63');S.getObjectByName('floor').visible=o.floor!==false;if(A.shade)A.shade.mesh.position.set(I.x,.004,I.z);if(cv.width!==w||cv.height!==h)R.setSize(w,h,false);const q=(o.yaw||0)*Math.PI/180,e=(o.el??30)*Math.PI/180,H=o.H||4,a=w/h,f=o.follow===false?[0,0,0]:[I.x,0,I.z],c=[f[0]+(o.cx||0),(o.cy??.95),f[2]+(o.cz||0)];G.position.set(I.x,I.y,I.z);G.rotation.y=I.yaw;shadow.position.set(I.x+A.rig.LT[3]*0,.004,I.z);
+  cam.left=-H*a/2;cam.right=H*a/2;cam.top=H/2;cam.bottom=-H/2;cam.updateProjectionMatrix();cam.position.set(c[0]+Math.sin(q)*Math.cos(e)*20,c[1]+Math.sin(e)*20,c[2]+Math.cos(q)*Math.cos(e)*20);cam.lookAt(...c);A.screen(w,h,o.ink??1);R.render(S,cam);return o.bg==='none'?cv.toDataURL('image/png'):cv.toDataURL('image/jpeg',o.q||.9);},
+ state(){return{t,kind:A.rig.state.kind,clip:A.rig.state.clip,stroke:A.rig.state.stroke,calls:R.info.render.calls,tris:R.info.render.triangles,glow:A.uniforms.uGlow.value};}
+};window.ready=true;
+</script>
