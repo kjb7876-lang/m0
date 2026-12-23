@@ -38,24 +38,28 @@ function trail(points){const out=[];let s=0;for(let i=1;i<points.length;i++){con
  const z=points[points.length-1],l=out[out.length-1];if(l&&z)out.push({x:z.x,y:z.y,s,tx:l.tx,ty:l.ty});return out;}
 /* free(x,y): 설 수 있는가 · open(a,b): 길에서 보이는가 · foes 잠든 적 · keep [{x,y,min}] 비켜 설 것 · draw 앞쪽 분대가 이 칸 안이면 좋다(멎음·꾐은 곧 만날 적이 있어야 쓸모가 있다. 지나온 분대는 이미 쓰러졌을 테니 세지 않는다) */
 /* 화면에서 큰 조형물·등불(tall [{x,y,h}])의 바로 앞이면 이름표와 그림이 한 덩어리로 겹치고, 바로 뒤면 가려진다. 2 = 가려짐, 1 = 겹침. half 는 장치 그림의 반폭 */
-function veil(x,y,tall,half=44){let v=0;for(const q of tall){const w=half+Math.max(24,q.h*.56),dx=Math.abs((q.x-x)-(q.y-y))*32,dy=((q.x-x)+(q.y-y))*16;if(dx>=w)continue;const side=Math.min(1,(w-dx)/16);if(dy>0?dy<q.h*.92:dy>-104)v+=side*(dy>0?2:1);}return v;}
+function veil(x,y,tall,half=44){let v=0;for(const q of tall){const w=half+Math.max(24,Math.min(q.h*.56,q.h*.45+8)),dx=Math.abs((q.x-x)-(q.y-y))*32,dy=((q.x-x)+(q.y-y))*16;if(dx>=w)continue;const side=Math.min(1,(w-dx)/16);if(dy>0?dy<q.h*.92:dy>-104)v+=side*(dy>0?2:1);}return v;}
 function pick(way,goal,{free,open,foes=[],keep=[],tall=[],half=44,draw=99}){const L=way.length?way[way.length-1].s:0;if(L<6)return null;const lo=Math.min(12,L*.45),hi=Math.max(lo,L-8.5),want=Math.max(lo,Math.min(hi,L*.4)),front=foes.map(e=>{let b=1e9,s=0;for(let i=0;i<way.length;i+=2){const d=Math.hypot(way[i].x-e.x,way[i].y-e.y);if(d<b){b=d;s=way[i].s;}}return s;});let best=null,score=-1e9;
  for(const need of [[12,8],[8,6],[0,3]]){for(let i=0;i<way.length;i+=2){const w=way[i];if(w.s<Math.min(need[0],lo)||w.s>L-3)continue;
    for(const off of [1.2,-1.2,1.5,-1.5,.9,-.9]){const x=w.x-w.ty*off,y=w.y+w.tx*off;if(Math.hypot(x-goal.x,y-goal.y)<need[1]||!free(x,y)||!open(w,{x,y}))continue;if(keep.some(k=>Math.hypot(k.x-x,k.y-y)<k.min*(need[0]?1:.7)))continue;
     let near=99,next=99;for(let k=0;k<foes.length;k++){const d=Math.hypot(foes[k].x-x,foes[k].y-y);if(d<near)near=d;if(d<next&&front[k]>w.s)next=d;}
-    const v=Math.min(0,near-7.4)*4-Math.max(0,next-draw)*.5-Math.abs(w.s-want)*.12-Math.abs(Math.abs(off)-1.2)*.3-(free(x+1.1,y+1.1)?0:.8)-veil(x,y,tall,half)*3;/* 화면 아래쪽(+x+y)이 벽이면 벽에 가린다 */if(v>score){score=v;best={x,y,s:w.s,near};}}}
+    const v=Math.min(0,near-7.4)*4-Math.max(0,next-draw)*.5-(next<99?Math.max(0,next-draw-3)*4:0)/* 그 너머는 앞쪽 분대가 못 듣는다 */-Math.abs(w.s-want)*.12-Math.abs(Math.abs(off)-1.2)*.3-(free(x+1.1,y+1.1)?0:.8)-veil(x,y,tall,half)*3;/* 화면 아래쪽(+x+y)이 벽이면 벽에 가린다 */if(v>score){score=v;best={x,y,s:w.s,near};}}}
   if(best)return best;}
  return null;}
 
 // ── 방에 놓기 ──
+/* 서 있는 것 모두: 보이는 방 조형물 + 방 목록 밖에서 그려지는 지역 장식·방 가구(R523 은 화면 밖이면 visible=false 라 그 값은 보지 않는다). 크기는 적힌 값이 아니라 실제로 그리는 값(R102) */
+function standing(r){const extra=(k,f)=>{const v=G(()=>window[k]?.[f]?.(r),null);return Array.isArray(v)?v:[];},seen=new Set();
+ return[...r.props,...extra('__STORYWORLD_REGIONAL_DETAIL__','decoration'),...extra('__STORYWORLD_ROOMS_R523__','list')].filter(q=>q&&!q.r1674Node&&fin(q.x+q.y)&&!seen.has(q)&&seen.add(q));}
+const drawnHeight=q=>{const h=G(()=>window.__STORYWORLD_PROPS_R102__?.heightOf?.(q),null);return fin(h)&&h>0?h:Number(q.height)||0;};
 function place(st){const r=st.r,L=r.exploration,en=L?.entry||r.r72Entry||st.from,g=L?.worldWardR81?.gatherAnchor;st.state='none';if(!en||!g||!Array.isArray(r.props)||!fin(en.x+en.y+g.x+g.y))return;
  let p=null;try{p=typeof findPath==='function'?findPath({x:en.x,y:en.y},{x:g.x,y:g.y},r,.31):null;}catch(_){}if(!Array.isArray(p)||!p.length)return;st.way=trail([{x:en.x,y:en.y},...p.filter(v=>v&&fin(v.x+v.y))]);
  const foes=(r.enemies||[]).filter(e=>e&&e.hp>0&&fin(e.x+e.y));
  const isFree=(x,y,k=.45)=>G(()=>blocked(x,y,k,r)!==true,false),open=(a,b)=>G(()=>typeof clearLine!=='function'||clearLine(a,b,r),false);
  const set=G(()=>window.__STORYWORLD_STORY_SET_R1740__?.device?.(r.id),null),given=set&&typeof set.before==='string'?set:null;let at=null;
  if(given&&fin(given.x+given.y)&&isFree(given.x,given.y,.3)){let s=0,b=1e9;for(const w of st.way){const d=hyp(w,given);if(d<b){b=d;s=w.s;}}at={x:given.x,y:given.y,s};}
- if(!at){const keep=r.props.filter(q=>q&&!q.r1674Node&&fin(q.x+q.y)).map(q=>({x:q.x,y:q.y,min:Math.max(ROOMY[r.id]||1.95,(Number(q.radius)||0)+1.4)}));for(const d of L?.worldR74?.doors||[])if(d&&fin(d.x+d.y))keep.push({x:d.x,y:d.y,min:3.4});for(const e of foes)if(e.spawnState!=='active')keep.push({x:e.x,y:e.y,min:4});/* 숨어 있다가 나타나는 적 */
-  const tall=r.props.filter(q=>q&&!q.r1674Node&&q.visible!==false&&fin(q.x+q.y)&&Number(q.height)>=60).map(q=>({x:q.x,y:q.y,h:Number(q.height)}));
+ if(!at){const near=standing(r),keep=near.map(q=>({x:q.x,y:q.y,min:Math.max(ROOMY[r.id]||1.95,(Number(q.radius)||0)+1.4)}));for(const d of L?.worldR74?.doors||[])if(d&&fin(d.x+d.y))keep.push({x:d.x,y:d.y,min:3.4});for(const e of foes)if(e.spawnState!=='active')keep.push({x:e.x,y:e.y,min:4});/* 숨어 있다가 나타나는 적 */
+  const tall=near.filter(q=>q.visible!==false||!r.props.includes(q)).map(q=>({x:q.x,y:q.y,h:drawnHeight(q)})).filter(q=>q.h>=60);
   for(const k of ['__STORYWORLD_VISUAL_R92__','__STORYWORLD_VISUAL_R91__'])for(const v of G(()=>window[k]?.lightPoints?.(),null)||[])if(v&&fin(v.x+v.y)){keep.push({x:v.x,y:v.y,min:1.6});tall.push({x:v.x,y:v.y,h:LAMP});}
   at=pick(st.way,g,{free:isFree,open,keep,tall,half:Math.min(66,(HEIGHT[r.id]||100)*(ROOMY[r.id]?1:.46)),draw:DRAW[st.node.effect],foes:foes.filter(e=>e.spawnState==='active')});}
  if(!at)return;
