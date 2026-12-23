@@ -5,6 +5,7 @@
 //  · 칼 궤적: 실제 칼날이 지나간 자리만 잇는 붓 자국(최대 불투명도 .6).
 //  · 바닥 그림자: 두 장화 밑의 작은 접지 그림자와, 팔다리·대검을 바닥에 눕힌 짧고 옅은 몸 그림자를 한 장에 그린다. 몸 아래 바닥에 깔리므로 장화를 덮지 않는다.
 //  · 그리는 차례(본편, opt.over): 하늘 안개 판(r98-sky-haze)은 불투명한 것을 다 그린 뒤 화면 전체를 덮는다 → 몸을 깊이 쓰는 반투명 줄에 세워 안개·바닥 무늬 다음, 이펙트 앞에 그린다(2D 몹과 같은 줄).
+//  · 맨손으로 시전하는 영웅(무기 뼈가 없음)은 칼 궤적·칼 면 돌리기가 없고, 대신 닿는 순간에 고유색 빛(그림의 발광 자리)이 밝아진다. 시전 이펙트는 게임의 프레임 시트가 맡는다.
 //  게임 상태는 읽지 않는다. 본편은 hero-motion-r1600.js, 탑은 탑 쪽 덧댐이 update 를 부른다.
 (()=>{'use strict';
 const host=typeof window==='undefined'?globalThis:window;
@@ -12,7 +13,12 @@ if(host.__STORYWORLD_HERO_LOOK_R1600__)return;
 const {min,max,hypot,exp,PI}=Math,clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const HEROES=Object.freeze({
  slayer:Object.freeze({rim:[.99,.55,.50],ink:[.075,.028,.030],pale:[.80,.66,.56],glow:[1.25,.16,.12],edge:[1,.88,.78],cool:[.13,.17,.25],lit:[1.13,1.08,1.02],shade:[.60,.55,.62],lift:.30,sat:1.04,
-  trail:Object.freeze({r0:.78,r1:1.46,dark:[.30,.01,.02],main:[.90,.06,.08],hot:[1,.82,.70],life:.13,a:.60})})});
+  trail:Object.freeze({r0:.78,r1:1.46,dark:[.30,.01,.02],main:[.90,.06,.08],hot:[1,.82,.70],life:.13,a:.60})}),
+ // 윤서하: 크림색 긴 외투, 푸른 시계 후광(#78CEFF). 밝은 천이 허옇게 뜨지 않게 밝은 쪽을 눌러 둔다
+ seoha:Object.freeze({rim:[.62,.80,.98],ink:[.040,.036,.060],pale:[.34,.47,.62],glow:[.47,.81,1.],cool:[.12,.20,.30],lit:[1.04,1.02,1.00],shade:[.56,.56,.68],lift:.20,sat:1.06,rimK:.36,crown:.34,air:.75/* 긴 머리·후광이 등에 드리운 붙박이 그늘은 머리가 움직이면 어긋난다 → 밝은 외투에서는 거의 뺀다 */,trail:null,tower:Object.freeze({crown:0,rim:[.45,.72,1.],lit:[.76,.72,.67],shade:[.32,.30,.37]})}),
+ // 네온: 검은 찢긴 옷과 창날의 청록 번개(#34E6C4). 창은 손안에서 미끄러지므로 궤적은 창날 길이만큼만
+ neon:Object.freeze({rim:[.50,.96,.84],ink:[.030,.044,.046],pale:[.40,.64,.58],glow:[.14,1.04,.66],gem:.8,edge:[.80,1.,.94],blade:[.76,.86,1.02,1.18],cool:[.10,.20,.22],lit:[1.10,1.08,1.05],shade:[.55,.60,.64],lift:.30,sat:1.06,rimK:.42,crown:.30,
+  trail:Object.freeze({r0:.64,r1:1.16,dark:[.01,.15,.13],main:[.08,.88,.68],hot:[.80,1.,.94],life:.12,a:.60}),tower:Object.freeze({crown:0,lift:.20,rim:[.30,.95,.75],lit:[1.02,1.,.96],shade:[.44,.49,.52]})})});
 // 본편 카메라 쪽(세계 축): 위로 30도, 대각선 45도
 const ISO=Object.freeze([Math.cos(PI/6)*Math.SQRT1_2,.5,Math.cos(PI/6)*Math.SQRT1_2]);
 const VS=`#include <common>
@@ -32,14 +38,18 @@ void main(){
 #include <skinning_vertex>
 #include <project_vertex>
 vR16n=normalize(transformedNormal);vR16v=-mvPosition.xyz;vR16y=(modelMatrix*vec4(transformed,1.)).y;
+#ifndef BLADE
+{// 뒤집혀 보이는 면(외투 안감의 뒷면)은 깊이만 2cm 뒤로 물린다: 겉천이 늘 이겨 안감 색이 점으로 새지 않는다
+vec3 e=isOrthographic?vec3(0.,0.,1.):normalize(vR16v);float r16Behind=smoothstep(.05,.35,-dot(vR16n,e));vec4 q=projectionMatrix*vec4(mvPosition.xyz-e*(.02*length(modelViewMatrix[0].xyz)*r16Behind),1.);gl_Position.z=q.z/q.w*gl_Position.w;}
+#endif
 #ifdef BLADE
 vR16b=position.xy*BLADE;vR16e=normal.x;
 #endif
 }`;
 const FS=`uniform vec3 diffuse;uniform vec3 emissive;uniform float opacity;
-uniform float uGlow;uniform vec3 uRim,uGlowC,uLit,uShade;uniform vec4 uTone;uniform vec3 uFoot;uniform vec4 uCool;
+uniform float uGlow;uniform vec3 uRim,uGlowC,uLit,uShade;uniform vec4 uTone;uniform vec3 uFoot;uniform vec4 uCool;uniform float uCrown,uAir,uGem;
 #ifdef BLADE
-uniform vec2 uEdge;uniform vec3 uEdgeC;varying vec2 vR16b;varying float vR16e;
+uniform vec2 uEdge;uniform vec3 uEdgeC;uniform vec4 uEdgeR;varying vec2 vR16b;varying float vR16e;
 #endif
 #include <common>
 #include <uv_pars_fragment>
@@ -60,14 +70,14 @@ void main(){
 #ifdef USE_EMISSIVEMAP
  em=enc(texture2D(emissiveMap,vEmissiveMapUv).rgb);
 #endif
- vec3 n=normalize(vR16n);if(!gl_FrontFacing)n=-n;vec3 v=isOrthographic?vec3(0.,0.,1.):normalize(vR16v);
+ vec3 n=normalize(vR16n);vec3 v=isOrthographic?vec3(0.,0.,1.):normalize(vR16v);if(!gl_FrontFacing&&dot(n,v)<0.)n=-n;/* 뒤집힌 가는 면은 법선이 보는 쪽을 가리키면 그대로 둔다(천에 어두운 실선이 생기지 않는다) */
  float leg=1.-smoothstep(.45,.95,vR16y-uTone.w);
 #ifdef BLADE
  leg=0.;
 #endif
- own=mix(own,sqrt(max(own,0.)),uTone.x+uCool.w*leg);float l=dot(own,vec3(.2126,.7152,.0722));own=max(mix(vec3(l),own,uTone.y),0.);
+ float l=dot(own,vec3(.2126,.7152,.0722));own=mix(own,sqrt(max(own,0.)),uTone.x+uCool.w*leg*(1.-smoothstep(.20,.46,l)));/* 다리 쪽은 어두운 천만 밝힌다 */l=dot(own,vec3(.2126,.7152,.0722));own=max(mix(vec3(l),own,uTone.y),0.);
  vec3 L=normalize(vec3(-.48,.66,.58));float key=dot(n,L),aa=min(.2,.3*fwidth(key));
- float ao=orm.r;key-= (1.-ao)*.55;
+ float ao=mix(orm.r,1.,uAir*smoothstep(.16,.36,l));key-= (1.-ao)*.55;
  float band=.5*smoothstep(-.20-aa,.04+aa,key)+.5*smoothstep(.32-aa,.58+aa,key);
  float metal=orm.b,gl=1.-orm.g;
 #ifdef BLADE
@@ -80,13 +90,15 @@ vec3 h=normalize(L+v);float nh=max(dot(n,h),0.);
  c+=metal*(own*.55+.07)*sky*(.35+gl);c+=(metal*.50+.05)*(own*.4+.6)*(smoothstep(.0,1.,pow(nh,mix(10.,90.,gl)))*(.25+gl*.9));
  float edge=1.-clamp(abs(dot(n,v)),0.,1.),side=smoothstep(-.35,.6,dot(normalize(n.xy+vec2(1e-5)),normalize(vec2(-.62,.78))));
  c+=uRim*pow(edge,2.6)*side*uTone.z*mix(.55,1.,ao);
+ c+=uRim*pow(edge,1.7)*mix(.45,1.,side)*uCrown*smoothstep(1.12,1.40,vR16y-uTone.w)*mix(.5,1.,ao);/* 머리·어깨 역광: 어두운 바닥에 묻히지 않게 */
  c+=uCool.rgb*pow(edge,2.2)*(1.-side)*leg*mix(.5,1.,ao)*(1.-smoothstep(.10,.34,max(own.r,max(own.g,own.b))-min(own.r,min(own.g,own.b))));/* 뒤쪽 다리: 차갑고 약한 가장자리 빛 */
  c*=mix(vec3(1.),uFoot,1.-smoothstep(0.,.30,(vR16y-uTone.w)));
- float e=max(em.r,max(em.g,em.b));c=mix(c,uGlowC*(.55+.6*e),clamp(e*uGlow*1.1,0.,.92));c+=uGlowC*e*e*uGlow*.35;
+ float e=max(em.r,max(em.g,em.b));vec3 gc=mix(uGlowC*(.55+.6*e),own*1.12,uGem*smoothstep(.30,.75,max(own.r,max(own.g,own.b))));c=mix(c,gc,clamp(e*uGlow*1.1,0.,.92));c+=uGlowC*e*e*uGlow*.35*(1.-.55*uGem);
+ if(uGem>0.){float mg=max(c.r,max(c.g,c.b));c=mix(c,c/max(mg,1.),e);}/* 등불 유리: 칠한 밝고 어두움을 살리고, 밝아져도 고유색이 옆 색으로 넘어가지 않게 */
  c+=enc(emissive);
 #ifdef BLADE
  // 나아가는 쪽 날(깎인 면)만, 칼 뿌리에서 자라 끝으로 가며 가늘어지는 빛
- float lead=smoothstep(.10,.55,vR16e*uEdge.x)*step(0.,vR16b.x*uEdge.x)*smoothstep(.18,.62,vR16b.y)*(1.-.75*smoothstep(1.12,1.50,vR16b.y));c=mix(c,uEdgeC,clamp(lead*uEdge.y,0.,1.)*.9);
+ float lead=smoothstep(.10,.55,vR16e*uEdge.x)*step(0.,vR16b.x*uEdge.x)*smoothstep(uEdgeR.x,uEdgeR.y,vR16b.y)*(1.-.75*smoothstep(uEdgeR.z,uEdgeR.w,vR16b.y));c=mix(c,uEdgeC,clamp(lead*uEdge.y,0.,1.)*.9);
 #endif
  c=min(c,.80)+.16*(1.-exp(-max(c-.80,0.)/.16));/* 밝은 끝은 부드럽게 눌러 새하얗게 날아가지 않는다 */
  gl_FragColor=vec4(dec(clamp(c,0.,1.)),opacity);
@@ -95,9 +107,9 @@ vec3 h=normalize(L+v);float nh=max(dot(n,h),0.);
 const V3=(T,a)=>new T.Vector3(a[0],a[1],a[2]);
 // 휴대폰·낮은 사양: 그림을 반으로 줄여 올린다(그래픽 메모리 1/4)
 function halve(t){const m=t&&t.image,w=m&&m.width,h=m&&m.height;if(!(w>512)||t.userData.r1600Half||typeof document==='undefined')return;const c=document.createElement('canvas');c.width=w>>1;c.height=h>>1;const x=c.getContext('2d');if(!x)return;x.imageSmoothingQuality='high';x.drawImage(m,0,0,c.width,c.height);t.image=c;t.userData.r1600Half=true;t.needsUpdate=true;m.close?.();}
-function uniforms(T,base,tune){const cfg=tune?{...base,...tune}:base;return{uGlow:{value:1},uRim:{value:V3(T,cfg.rim)},uGlowC:{value:V3(T,cfg.glow)},uLit:{value:V3(T,cfg.lit)},uShade:{value:V3(T,cfg.shade)},uTone:{value:new T.Vector4(cfg.lift,cfg.sat,cfg.rimK??.42,0)},uFoot:{value:V3(T,cfg.foot||[.90,.89,.93])},uCool:{value:new T.Vector4(...(cfg.cool||[0,0,0]),cfg.legLift??.14)},uEdge:{value:new T.Vector2(1,0)},uEdgeC:{value:V3(T,cfg.edge||[1,.9,.82])},uPx:{value:new T.Vector2(.002,.002)}};}
+function uniforms(T,base,tune){const cfg=tune?{...base,...tune}:base;return{uGlow:{value:1},uRim:{value:V3(T,cfg.rim)},uGlowC:{value:V3(T,cfg.glow)},uLit:{value:V3(T,cfg.lit)},uShade:{value:V3(T,cfg.shade)},uTone:{value:new T.Vector4(cfg.lift,cfg.sat,cfg.rimK??.42,0)},uFoot:{value:V3(T,cfg.foot||[.90,.89,.93])},uCool:{value:new T.Vector4(...(cfg.cool||[0,0,0]),cfg.legLift??.14)},uEdge:{value:new T.Vector2(1,0)},uEdgeC:{value:V3(T,cfg.edge||[1,.9,.82])},uEdgeR:{value:new T.Vector4(...(cfg.blade||[.18,.62,1.12,1.50]))},uCrown:{value:cfg.crown??0},uAir:{value:cfg.air??0},uGem:{value:cfg.gem??0},uPx:{value:new T.Vector2(.002,.002)}};}
 // 재질: 받은 표준 재질 물건을 그대로 두고(투명도·고유색 빛을 다른 덧댐이 계속 만질 수 있게) 셰이더 글만 통째로 바꾼다
-function dress(m,U,blade=0){if(blade)m.defines={...m.defines,BLADE:blade.toFixed(12)};m.side=2;m.emissive?.setRGB?.(0,0,0);m.emissiveIntensity=1;/* 붉은 빛줄기는 그림(emissiveMap)과 uGlow 로만. emissive 값은 다른 덧댐이 더하는 고유색 몸 빛 자리 */m.forceSinglePass=true;m.alphaTest=0;m.onBeforeCompile=s=>{for(const k in U)s.uniforms[k]=U[k];s.vertexShader=VS;s.fragmentShader=FS;};m.customProgramCacheKey=()=>'r1600-look-v2'+(blade?'-blade':'');m.userData.r1600=true;m.needsUpdate=true;return m;}
+function dress(m,U,blade=0){if(blade)m.defines={...m.defines,BLADE:blade.toFixed(12)};m.side=2;m.emissive?.setRGB?.(0,0,0);m.emissiveIntensity=1;/* 붉은 빛줄기는 그림(emissiveMap)과 uGlow 로만. emissive 값은 다른 덧댐이 더하는 고유색 몸 빛 자리 */m.forceSinglePass=true;m.alphaTest=0;m.onBeforeCompile=s=>{for(const k in U)s.uniforms[k]=U[k];s.vertexShader=VS;s.fragmentShader=FS;};m.customProgramCacheKey=()=>'r1600-look-v4'+(blade?'-blade':'');m.userData.r1600=true;m.needsUpdate=true;return m;}
 // 먹선 껍질: 화면에서 px 만큼 부풀린 뒷면. 갈라진 꼭짓점은 같은 자리끼리 법선을 합쳐 틈이 없다
 const SVS=(px,push)=>`#include <common>
 #include <skinning_pars_vertex>
@@ -148,6 +160,8 @@ void main(){float u=clamp(vU.x,0.,1.),v=clamp(vU.y,0.,1.);
      for(let c=0;c<3;c++){const y=cr(P.b,A.b,B.b,Q.b,u,c),x0=cr(P.a,A.a,B.a,Q.a,u,c),f=clamp(age,0,1)*.35+(1-w)*.65;/* 늙거나 느린 자리는 칼끝 쪽으로 좁아진다 */pos[o+c]=x0+(y-x0)*f;pos[o+3+c]=y;}
      uv[e]=uv[e+2]=max(age,1-w);uv[e+1]=0;uv[e+3]=1;q++;}}
    g.setDrawRange(0,max(0,(q-1)*6));g.attributes.position.needsUpdate=g.attributes.uv.needsUpdate=true;mesh.visible=q>2;}};}
+// 궤적이 없는 영웅: 부르는 쪽이 구별하지 않아도 되게 빈 물건을 준다
+function noTrail(T){const mesh=new T.Object3D();mesh.name='r1600-no-trail';mesh.visible=false;return{mesh,pts:[],push(){},clear(){mesh.visible=false;},seed(){},draw(){}};}
 // ── 바닥 그림자 ── 그림자 한 토막 = 바닥에 누운 알약꼴 [ax,az,bx,bz,굵기,번짐,진하기,0]. 앞의 둘은 두 장화, 나머지는 몸·팔다리·대검
 const ORDER=Object.freeze({ring:-13,shade:-12,body:-9}),CAPS=16,SHADE=Object.freeze({max:.60,cast:.34,foot:.60,gone:.30});
 // 본편 빛은 왼쪽 위 앞에서 온다: 키 1에 화면 오른쪽 .50, 뒤쪽 .10 으로 눕는 그림자(세계 축. 카메라가 45도 돌아 있다). 뒤로 많이 눕히면 몸에 가려 안 보인다
@@ -173,7 +187,7 @@ void main(){float foot=1.,body=1.;for(int i=0;i<CAPS;i++){if(i>=uN)break;vec4 p=
    {/* 몸 바로 밑 그늘: 외투 자락과 다리에 가려 어두운 자리 */const a=rig.feet[0].out,b=rig.feet[1].out,c=Math.cos(R.yaw),s=Math.sin(R.yaw),ax=c*a[0]+s*a[2],az=-s*a[0]+c*a[2],bx=c*b[0]+s*b[2],bz=-s*b[0]+c*b[2],mx=(ax+bx)/2,mz=(az+bz)/2;put(mx+(ax-mx)*.45,mz+(az-mz)*.45,mx+(bx-mx)*.45,mz+(bz-mz)*.45,.11,.17,.85*(R.dead?0:1));}
    const cast=(a,b,r,w)=>{const ha=max(0,a[1]-floor),hb=max(0,b[1]-floor);put(a[0]-R.x+lx*ha,a[2]-R.z+lz*ha,b[0]-R.x+lx*hb,b[2]-R.z+lz*hb,r,.035+.055*(ha+hb),w);};
    for(const [a,b,r] of limbs){rig.at(a,null,o);rig.at(b,null,q);cast(o,q,r,1);}
-   rig.blade(o,.05);rig.blade(e,1.16);cast(o,e,.045,.85);/* 외투 자락: 골반에서 무릎 높이까지 넓게 */rig.at(limbs[4][0],null,o);q[0]=(o[0]+R.x)*.5;q[1]=floor+max(.02,(o[1]-floor)*.42);q[2]=(o[2]+R.z)*.5;cast(o,q,.15,.9);
+   if(ix.Weapon!==undefined){rig.blade(o,.05);rig.blade(e,1.16);cast(o,e,.045,.85);}/* 외투 자락: 골반에서 무릎 높이까지 넓게 */rig.at(limbs[4][0],null,o);q[0]=(o[0]+R.x)*.5;q[1]=floor+max(.02,(o[1]-floor)*.42);q[2]=(o[2]+R.z)*.5;cast(o,q,.15,.9);
    self.count=n;m.uniforms.uN.value=n;m.uniforms.uBox.value.set((x0+x1)/2,(z0+z1)/2,(x1-x0)/2,(z1-z0)/2);}};
  return self;}
 // 칼의 두 축(날 쪽 x, 면 쪽 z)을 세계 방향으로
@@ -187,24 +201,29 @@ function mount(T,model,motionBuf,id,opt={}){const cfg=HEROES[id],RIG=host.__STOR
  const meshes=[];model.traverse(o=>{if(o.isMesh&&/-r1600$/.test(o.name))meshes.push(o);});const skins=meshes.filter(m=>m.isSkinnedMesh);if(!skins.length)throw Error('R1600 body');
  // 뼈: 순서와 쉬는 자세는 동작 파일에 적힌 것을 쓴다(그 사이 예전 믹서가 뼈를 움직였어도 상관없다)
  const have=new Map();for(const m of skins)for(const b of m.skeleton.bones)have.set(b.name,b);const def=motion.def,bones=def.names.map(n=>have.get(n));if(bones.some(b=>!b))throw Error('R1600 bones');
- const rig=RIG.create(def,motion,opt.rig||{}),U=uniforms(T,cfg,opt.tune),mats=[],shells=[],sources=[],swords=[],touch=contactAxes(RIG,motion);
+ const rig=RIG.create(def,motion,opt.rig||cfg.body||{}),U=uniforms(T,cfg,opt.tune),mats=[],shells=[],sources=[],swords=[],armed=rig.ix.Weapon!==undefined&&!!cfg.trail,touch=armed?contactAxes(RIG,motion):null;
  for(const m of meshes){m.frustumCulled=false;m.userData.r1055Skip=m.userData.r451=true;const src=Array.isArray(m.material)?m.material[0]:m.material;if(opt.half)for(const k of ['map','emissiveMap','roughnessMap'])halve(src[k]);const mat=opt.over?src.clone():src;sources.push(src);if(opt.over){/* 받은 재질은 공용 3D 영웅이 장면마다 투명도·줄을 고쳐 적으므로 그대로 두고, 내 복사본을 입힌다 */m.material=mat;m.renderOrder=ORDER.body;}dress(mat,U,m.isSkinnedMesh?0:m.scale.x);mat.transparent=!!opt.over;mat.depthWrite=true;mats.push(mat);shells.push(shell(T,m,U,cfg.ink,1.35,-1,.0004,'r1305-ink-shell'),...(opt.pale===false||!m.isSkinnedMesh?[]:[shell(T,m,U,cfg.pale,2.25,-2,.0016,'r1600-pale-shell')]));if(!m.isSkinnedMesh)for(const o of [m,...shells.slice(-1)])swords.push([o,o.quaternion.clone()]);}
- const trail=makeTrail(T,cfg.trail,meshes[0].layers.mask),shade=opt.over||opt.light?makeShade(T,rig,cfg,opt.light||LIGHT,meshes[0].layers.mask):null,b0=[0,0,0],b1=[0,0,0],p1=[0,0,0];const spin=new T.Quaternion(),yAxis=new T.Vector3(0,1,0),TURN=PI/6,SLEW=PI*2.8,ex=[0,0,0],ez=[0,0,0];let now=0,glow=0,last=null,lastStroke='';
+ const trail=armed?makeTrail(T,cfg.trail,meshes[0].layers.mask):noTrail(T),shade=opt.over||opt.light?makeShade(T,rig,cfg,opt.light||LIGHT,meshes[0].layers.mask):null,b0=[0,0,0],b1=[0,0,0],p1=[0,0,0];const spin=new T.Quaternion(),yAxis=new T.Vector3(0,1,0),TURN=PI/6,SLEW=PI*2.8,ex=[0,0,0],ez=[0,0,0];let now=0,glow=0,last=null,lastStroke='';
  // 칼 면을 보는 쪽으로: 가장 넓게 보이는 각까지, 30도 안에서, 부드럽게
  const face=(dt,s)=>{let a=0;const on=s.kind==='attack'||s.kind==='skill'&&s.clip!=='Dash'||s.kind==='guard'||s.kind==='rec'||s.kind==='idle'&&s.clip!=='calm';if(on){const V=self.view,n=s.kind==='attack'&&s.t<s.lead-.08?touch[s.stroke]:null,X=n?n[0]:ex,Z=n?n[1]:ez,c=n?Math.cos(rig.root.yaw):1,d=n?Math.sin(rig.root.yaw):0,C=[c*V[0]-d*V[2],V[1],d*V[0]+c*V[2]],kx=X[0]*C[0]+X[1]*C[1]+X[2]*C[2],kz=Z[0]*C[0]+Z[1]*C[1]+Z[2]*C[2];a=Math.atan2(kx,kz);if(a>PI/2)a-=PI;else if(a<-PI/2)a+=PI;if(Math.abs(a)>1.40&&a*self.turn<0)a=-a;a=clamp(a,-TURN,TURN);}
   const d=a-self.turn;self.turn+=clamp(d*(1-exp(-dt*24)),-SLEW*dt,SLEW*dt);if(Math.abs(self.turn)<1e-4&&!on)self.turn=0;spin.setFromAxisAngle(yAxis,self.turn);for(const [o,q] of swords)o.quaternion.copy(q).multiply(spin);};
+ // 흐려질 때: 몸의 깊이만 먼저 그려, 외투 너머로 다리·안감이 겹쳐 비치지 않고 몸이 한 장으로 옅어진다
+ let veils=null;const veil=on=>{if(!on&&!veils)return;veils||=meshes.map((o,i)=>{const m=dress(mats[i].clone(),U,o.isSkinnedMesh?0:o.scale.x);m.colorWrite=false;m.depthWrite=m.transparent=true;m.opacity=1;m.userData={r1600:true,r1305Ink:true};const v=o.isSkinnedMesh?new T.SkinnedMesh(o.geometry,m):new T.Mesh(o.geometry,m);v.name='r1600-depth-veil';if(o.isSkinnedMesh){v.bind(o.skeleton,o.bindMatrix);v.bindMode=o.bindMode;}v.frustumCulled=v.castShadow=v.receiveShadow=false;v.position.copy(o.position);v.quaternion.copy(o.quaternion);v.scale.copy(o.scale);v.renderOrder=o.renderOrder-3;v.layers.mask=o.layers.mask;v.userData.r1055Skip=v.userData.r451=true;o.parent.add(v);if(!o.isSkinnedMesh)swords.push([v,(swords.find(s=>s[0]===o)||[0,o.quaternion])[1].clone()]);return v;});for(const v of veils)v.visible=on;};
  const self={id,rig,meshes,shells,mats,sources,uniforms:U,trail,shade,cfg,bones,turn:0,view:[...ISO],
   // 뼈 값 옮기기. 뿌리(root)는 묶음 안에서 그대로 두고 회전·자리는 묶음(group)이 맡는다
   apply(){const {LQ,LT}=rig;for(let i=0;i<bones.length;i++){const b=bones[i],k=i*4,j=i*3;b.quaternion.set(LQ[k],LQ[k+1],LQ[k+2],LQ[k+3]);b.position.set(LT[j],LT[j+1],LT[j+2]);}},
   // 한 장면: I 는 계산기 입력(세계 자리는 모델 크기 1 기준)
-  update(dt,I){rig.step(dt,I);self.apply();now+=dt;const s=rig.state,act=s.kind==='attack'||(s.kind==='skill'&&s.clip!=='Dash');rig.blade(b0,cfg.trail.r0);rig.blade(b1,cfg.trail.r1);
+  update(dt,I){rig.step(dt,I);self.apply();now+=dt;const s=rig.state,act=s.kind==='attack'||(s.kind==='skill'&&s.clip!=='Dash');
+   if(!armed){/* 맨손: 이어 쏘기는 닿는 순간 앞뒤로, 기술은 손이 빠른 동안 밝아진다 */let g=0;if(s.kind==='attack'){const u=s.t-s.lead;g=u<0?clamp(1+u/.10,0,1):exp(-u/.10);}else if(act&&dt>0){for(const a of rig.arms){rig.at(a.h,null,b0);const q=a.was||(a.was=[...b0]);g=max(g,clamp((hypot(b0[0]-q[0]-I.x+(a.ox??I.x),b0[1]-q[1],b0[2]-q[2]-I.z+(a.oz??I.z))/dt-2)/7,0,1));a.was=[...b0];a.ox=I.x;a.oz=I.z;}}
+    if(!act)for(const a of rig.arms)a.was=null;glow+=(g-glow)*(1-exp(-dt*(g>glow?30:5)));U.uGlow.value=(opt.glowBase??.82)+.10*Math.sin(now*2.1)+.85*glow;shade?.fit(rig.root.y||0);return self;}
+   rig.blade(b0,cfg.trail.r0);rig.blade(b1,cfg.trail.r1);
    /* 빠르기는 칼 가운데쯤(손잡이에서 1.04)에서 잰 값으로 맞춰 둔 문턱을 쓴다 */const MID=1.04/cfg.trail.r1,fresh=!!last&&!rig.root.jump,d1=[p1[0],p1[1],p1[2]],v=dt>0&&last?hypot(b1[0]-p1[0],b1[1]-p1[1],b1[2]-p1[2])/dt*MID:0;for(let k=0;k<3;k++)p1[k]=b1[k];last=true;swordAxes(rig,ex,ez);{const dx=b1[0]-d1[0],dy=b1[1]-d1[1],dz=b1[2]-d1[2],m=dx*ex[0]+dy*ex[1]+dz*ex[2],sp=act&&dt>0&&fresh?Math.abs(m)/dt*MID:0,e=U.uEdge.value,u=s.kind==='attack'?s.t-s.lead:0,p=clamp((sp-6)/9,0,1)*clamp((u+.12)/.05,0,1)*clamp((.17-u)/.07,0,1);/* 이어 베기는 닿는 순간 앞뒤로만. 다음 칼을 드는 빠른 움직임에는 안 빛난다 */if(Math.abs(m)>1e-4)e.x=m<0?-1:1;e.y+=(p-e.y)*(1-exp(-dt*(p>e.y?45:22)));if(e.y<.004)e.y=0;}face(dt,s);const key=s.kind+s.clip+s.stroke;if(key!==lastStroke){lastStroke=key;trail.seed();}
    if(rig.root.jump)trail.clear();if(dt>0)trail.push(b0,b1,now,act?clamp((v-7)/11,0,1):0);trail.draw(now,cfg.trail.life);
    const g=act?clamp((v-4)/14,0,1):0;glow+=(g-glow)*(1-exp(-dt*(g>glow?26:5)));U.uGlow.value=(opt.glowBase??.82)+.10*Math.sin(now*2.1)+.65*glow;shade?.fit(rig.root.y||0);return self;},
   // 먹선 두께(화면 픽셀 → 잘린 좌표). k 는 화면이 작을 때 줄이는 배율
   screen(w,h,k=1){U.uPx.value.set(2*k/w,2*k/h);},
-  fade(a){const solid=a>=.98;if(opt.over)for(const m of mats){m.opacity=a;m.depthWrite=solid;}if(shade)shade.mesh.material.uniforms.uA.value=a;
-   for(const s of shells){const m=s.material,t=!!opt.over||!solid;m.uniforms.uA.value=a;m.depthWrite=solid;if(m.transparent!==t){m.transparent=t;m.needsUpdate=true;}s.visible=a>.25;}trail.mesh.material.uniforms.uA.value=cfg.trail.a*a;}};
+  fade(a){const solid=a>=.98;veil(!solid&&a>.02);if(opt.over)for(const m of mats){m.opacity=a;m.depthWrite=solid;}if(shade)shade.mesh.material.uniforms.uA.value=a;
+   for(const s of shells){const m=s.material,t=!!opt.over||!solid;m.uniforms.uA.value=a;m.depthWrite=solid;if(m.transparent!==t){m.transparent=t;m.needsUpdate=true;}s.visible=a>.25;}if(armed)trail.mesh.material.uniforms.uA.value=cfg.trail.a*a;}};
  return self;}
-host.__STORYWORLD_HERO_LOOK_R1600__=Object.freeze({revision:'R1600-look-3',HEROES,ORDER,mount});
+host.__STORYWORLD_HERO_LOOK_R1600__=Object.freeze({revision:'R1600-look-6',HEROES,ORDER,mount});
 })();

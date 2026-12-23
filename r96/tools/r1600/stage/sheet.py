@@ -59,10 +59,19 @@ head(PAD,y,cfg['run'][0],cfg['run'][1]);y+=46;n=8;cw=(W-2*PAD)//n;ch=330;g=grad(
 for i in range(n):
     im=load(f'run{i}');m=fit(im,ch*1.10/im.height*1.12);g.paste(m,(round((i+.5)*cw-m.width/2),round(ch-m.height*.925)),m)
 S.paste(g,(PAD,y));y+=ch+28
-# six strokes, three moments each
-head(PAD,y,cfg['cuts'][0],cfg['cuts'][1]);y+=46;cw=(W-2*PAD-5*12)//6;ch=372
-for r,(k,l) in enumerate(cfg['cutrows']):
-    for i in range(6):
+# every stroke at the same moments: strokes side by side, or two strokes a row with their moments in sequence (cutpair)
+NS=len(cfg['cutnames']);head(PAD,y,cfg['cuts'][0],cfg['cuts'][1]);y+=46;cw=(W-2*PAD-(NS-1)*12)//NS;ch=372
+if cfg.get('cutpair'):
+    M=cfg['cutrows'];cw=(W-2*PAD-14-2*(len(M)-1)*3)//(2*len(M))
+    for i in range(NS):
+        x0=PAD+(i%2)*(len(M)*(cw+3)+11)
+        for j,(k,l) in enumerate(M):
+            im=load(f'{k}{i}');m=fit(im,ch/im.height*1.16);c=grad(cw,ch);c.paste(m,(round(cw*.5-m.width/2),round(ch*.985-m.height*.93)),m);S.paste(c,(x0+j*(cw+3),y));dd=ImageDraw.Draw(S)
+            if i<2:dd.rectangle((x0+j*(cw+3),y,x0+j*(cw+3)+dd.textlength(l,font=F(19))+16,y+30),fill=(20,20,22));text(x0+j*(cw+3)+8,y+4,l,F(19))
+        text(x0+len(M)*(cw+3)/2,y+ch+8,cfg['cutnames'][i],F(22),INK,'ma')
+        if i%2 or i==NS-1:y+=ch+50
+for r,(k,l) in enumerate([] if cfg.get('cutpair') else cfg['cutrows']):
+    for i in range(NS):
         im=load(f'{k}{i}');m=fit(im,ch/im.height*1.16);x=PAD+i*(cw+12);c=grad(cw,ch);c.paste(m,(round(cw*.5-m.width/2),round(ch*.985-m.height*.93)),m);S.paste(c,(x,y));dd=ImageDraw.Draw(S)
         if i==0:dd.rectangle((x,y,x+dd.textlength(l,font=F(19))+16,y+30),fill=(20,20,22));text(x+8,y+4,l,F(19))
         if r==len(cfg['cutrows'])-1:text(x+cw/2,y+ch+8,cfg['cutnames'][i],F(22),INK,'ma')

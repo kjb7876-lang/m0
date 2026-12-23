@@ -34733,6 +34733,26 @@
       "sha256": "1d0b40bb79d50e1c1c10d33282ed1c538ba1c53dff84ab895475b8f026eaa98b"
     },
     {
+      "path": "assets/r1600/neon-3d.glb",
+      "bytes": 1568800,
+      "sha256": "bbc24a0f6cb335a388a6138ccd9a7cb1f4db667299a331a756f35f31a8fab0b9"
+    },
+    {
+      "path": "assets/r1600/neon-motion.bin",
+      "bytes": 204032,
+      "sha256": "6dcc9e084f075f68b8c9c05ee7d14a8f7f73f7c7747ca298b6234e6cc6cd5c76"
+    },
+    {
+      "path": "assets/r1600/seoha-3d.glb",
+      "bytes": 1249860,
+      "sha256": "f504fb1720728a378c5667a13caf3c9e243b4a52ffe1c4cf2cb8e29ee7ae6984"
+    },
+    {
+      "path": "assets/r1600/seoha-motion.bin",
+      "bytes": 176860,
+      "sha256": "b2da0ae64762446c2f86522f43bdc6bdf82a3d7a031f20f6dd719a0bcdb81eae"
+    },
+    {
       "path": "assets/r1600/slayer-3d.glb",
       "bytes": 1532464,
       "sha256": "05958644bcf1dca12599b6acce131f515449c88d5423121416a2446b8e2cf3c6"
@@ -87719,13 +87739,13 @@
     },
     {
       "path": "hero-look-r1600.js",
-      "bytes": 24823,
-      "sha256": "a1051848b92d24fd602b5184b7218c0f0cc49b990b48b7db72f4925e9f88968c"
+      "bytes": 29591,
+      "sha256": "90ac9184a6df2193ee8db801ac9dc98ee0d70d81ce5c4514b59b63afaa3d57f6"
     },
     {
       "path": "hero-motion-r1600.js",
-      "bytes": 20212,
-      "sha256": "eb821ee213ac8f06f728b6300e69e22ade85766c6559f392231aa83440f0a844"
+      "bytes": 20397,
+      "sha256": "74a2740837cfef8f580b5c4250e6f93e5b3f85cd48cb49b7df67dd58c2668209"
     },
     {
       "path": "hero-motion-r895.js",
@@ -87754,8 +87774,8 @@
     },
     {
       "path": "hero-rig-r1600.js",
-      "bytes": 43467,
-      "sha256": "0c34548b4a26394de07e3e492fb03737d839689a4f00397a232d813eda90fd96"
+      "bytes": 60491,
+      "sha256": "e7f9d3f8ce761a1b07b5282fd65a352807a8d70db4ef763b53dce0797e1be589"
     },
     {
       "path": "hero-row-r1106.js",
@@ -87804,8 +87824,8 @@
     },
     {
       "path": "hero-tower-r1600.js",
-      "bytes": 11085,
-      "sha256": "92a14ae0ab6180bbeca1b6061d7fc715927b14e5769956d818a4a90b24508cfb"
+      "bytes": 11340,
+      "sha256": "65cad5cd5e2281878a7f397ee37525e2a8ebf7a53bab3f94fe2897eef5e44b7a"
     },
     {
       "path": "hero-visibility-r350.js",
@@ -89854,8 +89874,8 @@
     },
     {
       "path": "tower-full3d-r1487.js",
-      "bytes": 133963,
-      "sha256": "9ace358ea661e204f62aa99328f669ec86750985e403a544c670ddd15b660e05"
+      "bytes": 134651,
+      "sha256": "1f0b8ba378646e203d951d1e1865ce04ec17411026cafbb66bc85932475d156b"
     },
     {
       "path": "tower-hero-model-r1509.js",
@@ -90153,8 +90173,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18030,
-  "totalBytes": 2451833615,
+  "fileCount": 18034,
+  "totalBytes": 2455056087,
   "webHTMLSha256": "8da1296d32d267d71208bbc569121d7b1c675398b901b5e816fc5705563d81bf",
   "largest": [
     {
