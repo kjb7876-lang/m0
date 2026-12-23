@@ -380,7 +380,7 @@ function wantX(e){if(e?.r763)return false;const p=typeof player==='object'?playe
  if(e.boss||e.midboss||e.persona||e.stationary||e.r170Tower||e.turret||e.spawnState==='hidden'||major(e)||excluded(e))return false;
  if(e.r230At!=null&&T()-e.r230At<2.4)return false;const ox=e.x-p.x,oy=e.y-p.y;return Math.hypot(ox,oy)<=3.2&&bracket('x',wAng(ox,oy))[1]>X_TOL;}
 function freeAt(x,y){try{if(typeof blocked==='function'&&blocked(x,y,.3,room))return false;if(typeof clearLine==='function'&&!clearLine({x,y},player))return false;return true;}catch(_){return false;}}
-function puffAt(x,y,delay){try{const P=window.__STORYWORLD_PIXELFX_R163__;if(P?.has?.('pvfx-void-implosion'))P.play('pvfx-void-implosion',x,y,{k:.55,delay:delay||0,tint:{a:[40,10,30],b:[150,90,170]}});}catch(_){}}
+function puffAt(x,y,delay){try{const P=window.__STORYWORLD_PIXELFX_R163__;if(P?.has?.('pvfx-void-implosion'))P.play('pvfx-void-implosion',x,y,{k:.55,delay:delay||0,tint:{a:[40,10,30],b:[150,90,170],veil:.8}});}catch(_){}}
 function flankX(e){const p=player,[a1,,a2]=bracket('x',wAng(e.x-p.x,e.y-p.y)),range=Number(e.combatProfile?.attackShape?.range)||1.4,r=Math.max(.8,range*.75);
  for(const b of [a1,a2]){const [wx,wy]=wDir(b),tx=p.x+wx*r,ty=p.y+wy*r;if(Math.hypot(tx-e.x,ty-e.y)>3.2||!freeAt(tx,ty))continue;
   puffAt(e.x,e.y,0);e.x=tx;e.y=ty;e.nav=[];e.moving=false;puffAt(tx,ty,.06);if(typeof facing==='function')e.direction=facing(p.x-e.x,p.y-e.y);

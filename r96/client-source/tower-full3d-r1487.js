@@ -718,7 +718,7 @@ function heroStep(dt){const H=R.H,B=R.B,I=R.input,L=R.look;if(H.dead)return;for(
 const turn=(a,b,k)=>{const d=wrapAng(b-a);return a+clamp(d,-k,k);};
 function aimDir(){const f=forward(R.look.yaw,R.look.pitch),B=R.B,H=R.H;/* 어깨 너머로 비킨 카메라와 같은 조준선 */return R.aimF=R.shoNow>.56&&lockOn()&&B&&H&&!B.dead?turnIn(f,rightOf(R.look.yaw),R.shoNow,Math.max(2,Math.hypot(B.x-H.x,B.z-H.z)),R.camD||4.2):f;}
 function heroStrike(){const H=R.H,B=R.B,fx=Math.sin(H.yaw),fz2=Math.cos(H.yaw);
- if(H.kind==='melee'){if(!hfx('a',{mirror:H.combo===2,tilt:H.combo===1?.38:H.combo===2?-.38:.08,k:H.combo===3?1.2:1}))spawnFx('ha',{use:'air',role:'air',x:H.x-fx*1.3,y:1.15,z:H.z-fz2*1.3,size:2.3,dur:.32,grow:.25,fade:true,roll:H.combo===2?Math.PI:0,base:.9});
+ if(H.kind==='melee'){const cut=G(()=>HM().cut(R.hero3d),null);/* R1600: 새 몸이면 실제 칼끝이 지나는 길의 각도, 아니면 예전 세 각도 */if(!hfx('a',{mirror:H.combo===2,tilt:H.combo===1?.38:H.combo===2?-.38:.08,...cut,k:H.combo===3?1.2:1}))spawnFx('ha',{use:'air',role:'air',x:H.x-fx*1.3,y:1.15,z:H.z-fz2*1.3,size:2.3,dur:.32,grow:.25,fade:true,roll:H.combo===2?Math.PI:0,base:.9});
   if(!B.dead&&inArc(H.x,H.z,H.yaw,2.7,110,B.x,B.z,SIZE.bossR*B.scale))hurtBoss(HERO_DMG.melee*(H.combo===3?1.6:1),.045);}
  else{shoot(HERO_DMG.shot,0);hfx('a',{mirror:H.combo===2});}}
 function shoot(dmg,spread,o){o=o||{};const H=R.H,cam=R.cam,f=aimDir();const ox=H.x+Math.cos(H.yaw)*.25-Math.sin(H.yaw)*.4,oz=H.z-Math.sin(H.yaw)*.25-Math.cos(H.yaw)*.4,oy=1.3;

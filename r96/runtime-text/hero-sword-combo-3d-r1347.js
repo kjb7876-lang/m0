@@ -212,7 +212,7 @@ function build(id,group){
 function find(scene){
  for(const id of Object.keys(cur)){const s=cur[id];if(s.group.parent!==scene||!s.mount.parent||!s.model.parent||s.group.getObjectByName(s.cfg.weapon)!==s.mount){restore(s);delete cur[id];}}
  if(scan-->0)return;scan=20;
- for(const c of scene.children){const m=NAME.exec(c.name||''),id=m&&m[1];if(!id||!HEROES[id]||cur[id]?.group===c||!c.visible)continue;const s=build(id,c);if(s)cur[id]=s;else scan=2;}
+ for(const c of scene.children){const m=NAME.exec(c.name||''),id=m&&m[1];if(!id||!HEROES[id]||cur[id]?.group===c||!c.visible||globalThis.__STORYWORLD_HERO_R1600__?.own?.(c)/* 새 몸(R1600)은 제 동작이 있다 */)continue;const s=build(id,c);if(s)cur[id]=s;else scan=2;}
 }
 const _v=[],_q=[];const V=i=>_v[i]||(_v[i]=new T.Vector3()),Q=i=>_q[i]||(_q[i]=new T.Quaternion());
 function turn(bone,q){bone.parent.getWorldQuaternion(Q(10));bone.getWorldQuaternion(Q(11));bone.quaternion.copy(Q(10).invert().multiply(q).multiply(Q(11)));bone.updateMatrixWorld(true);}

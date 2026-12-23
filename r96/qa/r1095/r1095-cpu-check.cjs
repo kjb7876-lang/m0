@@ -256,6 +256,13 @@ const tinted=c=>c.r1095===true;
  ok('환도 fighting the persona: persona sheets stay 언주색 단독',tinted(po)&&RED(hsv(...applyFilter(po.style.filter,[140,60,230])).h),po.style.filter);
  const NP=world(undefined,{ego:false,noPlayer:true});NP.tick();ok('no player yet → no throw, hwando false',!NP.err&&NP.api.inspect().hwando===false&&NP.api.inspect().errors===0);
  W.w.player.hero='seoha';W.tick();const c2=cmd('image','effect');ok('switching 환도 → 서하 mid-game switches it off',P.process([c2])===0&&!tinted(c2));}
+// R1558: 보스·몹의 FINAL42 이펙트(R114 가 그 적의 고유색으로 물들인 것)는 영웅 이펙트가 아니다 — 환도·EGO 때 새까만 덩어리가 되던 것
+{const f42=(n,o={})=>{const id=String(n).padStart(3,'0'),raw='http://x/m0/assets/final42-r88/effects/'+id+'/atlas.png';return cmd('image','effect',{path:raw+(o.tint?'#r114-tint-230-163-71-230-167-74':''),style:{globalCompositeOperation:'source-over'},owner:{id:(o.id||'final42-r88:final42-r88-slot-3')+':F'+id,r88Final42:true,r88SourceIndex:n,r88EffectID:'F'+id}});};
+ for(const [nm,opt] of [['환도',{ego:false,hero:'hwando'}],['EGO',{ego:true,hero:'hwando'}]]){const W=world(undefined,opt);W.tick();
+  const hit=[90,101,117,98].map(n=>f42(n,{tint:true})),raw=[99,214,259,260,262].map(n=>f42(n)),mine=[246,81].map(n=>f42(n));W.api.process([...hit,...raw,...mine]);
+  ok(nm+': 보스·몹 타격 이펙트(적 고유색으로 물든 FINAL42)는 색 그대로',hit.every(c=>!tinted(c)&&c.style.filter==='none'),hit.map(c=>c.style.filter));
+  ok(nm+': 적 탄·돌진 예고·붙잡기·가시 속박(FINAL42)도 색 그대로',raw.every(c=>!tinted(c)),raw.map(c=>c.owner.r88EffectID+' '+c.style.filter));
+  ok(nm+': 회귀 — 영웅 쪽 FINAL42 는 여전히 바뀐다',mine.every(tinted),mine.map(c=>c.style.filter));}}
 // ---- ⑥ 켜고 끄기 ----
 {const D=world();D.tick();ok('default: on and active when the map ink wash is live',D.api.enabled()===true&&D.api.active()===true,D.api.inspect());
  const off=world('0');off.tick();const c=cmd('image','effect');ok("stored '0': off, effect keeps its original colour",off.api.enabled()===false&&off.api.active()===false&&off.api.process([c])===0&&c.style.filter==='none'&&!tinted(c));
