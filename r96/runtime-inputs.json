@@ -17266,14 +17266,12 @@
     "assets/r1620/atlas/reset16.webp",
     "assets/r1620/atlas/reset17.webp",
     "assets/r1620/atlas/reset18.webp",
-    "assets/r1620/atlas/reset19.webp",
     "assets/r1620/decal/bluegap.webp",
     "assets/r1620/decal/bookfold.webp",
     "assets/r1620/decal/contract.webp",
     "assets/r1620/decal/exitdoor-open.webp",
     "assets/r1620/decal/exitdoor.webp",
     "assets/r1620/decal/flatwindow.webp",
-    "assets/r1620/decal/goldleaf.webp",
     "assets/r1620/decal/goldlily.webp",
     "assets/r1620/decal/rainpuddle.webp",
     "assets/r1620/decal/receipt.webp",
@@ -17283,7 +17281,6 @@
     "assets/r1620/tiles/chandstair.webp",
     "assets/r1620/tiles/courtfold.webp",
     "assets/r1620/tiles/dojowall.webp",
-    "assets/r1620/tiles/goldvault.webp",
     "assets/r1620/tiles/papergold.webp",
     "assets/r1620/tiles/rainalley.webp"
   ],
@@ -18360,5 +18357,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "329019ccad801c8fae74dd15c31c6feae0dadc1d3fd24a6f38fd6dc32397e9fa"
+  "runtimeManifestSHA256": "ca8453a533d3fd664b4dd2b6f33cd93ab698a9193209c28eed107ba77bf46b15"
 }

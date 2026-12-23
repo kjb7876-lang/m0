@@ -67,12 +67,6 @@ def bluegap(W=1.6,H=6.0,name='bluegap',seed=7):
 def bookfold(W=2.0,H=9.0,name='bookfold',seed=9):
     """책장처럼 반으로 접힌 바닥의 골: 가운데 깊은 틈, 한쪽 모서리는 빛을 받고 다른 쪽은 그늘진다"""
     w,h,x,y=_grid(W,H);f=noise(w,h,20,seed);c=W/2+.03*np.sin(y*1.3);u=x-c;end=np.clip(np.minimum(y,H-y)/.8,0,1);dk=np.exp(-(np.maximum(u,0)/.42)**1.3)*(u>0)*.72+np.exp(-(np.maximum(-u,0)/.16)**1.2)*(u<=0)*.62;lt=np.clip(1-np.abs(u+.075)/.030,0,1)*.80;cr=np.clip((.040-np.abs(u))/.014,0,1);rgb=np.zeros((h,w,3),'f4')+np.array((9,8,10));rgb=np.where((lt>.12)[...,None],np.array((196,188,170),'f4')*(.75+.3*f)[...,None],rgb);a=np.maximum(dk,lt)*end;a=np.maximum(a,cr*end);rgb=np.where((cr>.4)[...,None],np.array((4,4,5),'f4'),rgb);save(rgb,a,name)
-def goldleaf(W=4.2,H=3.4,name='goldleaf',seed=11,n=26):
-    """흩날려 떨어진 얇은 금박 조각: 구겨지고 찢긴 낱장, 접힌 자리만 밝다"""
-    im,d,k=_aa(W,H);r=np.random.RandomState(seed)
-    for i in range(n):
-        a=r.uniform(0,6.28);q=math.sqrt(r.rand());cx,cy=W/2+q*(W/2-.30)*math.cos(a),H/2+q*(H/2-.30)*math.sin(a);s=r.uniform(.10,.24);m=r.randint(5,8);t=np.sort(r.uniform(0,6.28,m));P=[(cx+s*r.uniform(.6,1.1)*math.cos(u),cy+s*r.uniform(.6,1.1)*math.sin(u)) for u in t];d.polygon([((x+.03)*k,(y+.04)*k) for x,y in P],fill=(10,8,5,120));c=np.array((176,136,62))*r.uniform(.78,1.10);d.polygon([(x*k,y*k) for x,y in P],fill=(*map(int,c),255));e=(P[0],P[m//2]);d.polygon([(x*k,y*k) for x,y in(P[0],P[1],e[1])],fill=(*map(int,np.minimum(255,c*1.28)),255));d.line([(x*k,y*k) for x,y in e],fill=(*map(int,c*.62),255),width=int(.012*k))
-    _out(im,W,H,name,seed)
 def exitdoor(open_=False,W=1.5,H=2.1,name='exitdoor',seed=3):
     """도겸이 바닥에 붓으로 그린 작은 탈출구: 물감 문틀과 손잡이. 열린 것은 틈으로 빛이 샌다"""
     im,d,k=_aa(W,H);r=np.random.RandomState(seed);B=(92,138,206,255)
@@ -117,5 +111,5 @@ def goldlily(W=6.4,H=5.4,name='goldlily',seed=21):
         X,Y=x-cx,y-cy;e=np.hypot(X,Y);a0=r.uniform(0,6.28);b=np.mod(np.arctan2(Y,X)-a0+math.pi,2*math.pi)-math.pi;L=q*(1+.09*np.sin(5*b+i)+.06*np.sin(9*b+2*i));cut=np.clip((np.abs(b)-.20)*e/.015,0,1);c=np.clip((L-e)/.016,0,1)*cut;s=np.clip((L+.03-np.hypot(X-.05,Y-.07))/.08,0,1)*.5;rgb*=(1-s*(1-c)*.6)[...,None];v=np.clip(np.abs(np.sin(b*4+i))*1.0,0,1)**.4;G=np.array((172,134,64),'f4')*(.72+.34*v+.20*(g-.5))[...,None];rgb=rgb*(1-c[...,None])+G*c[...,None]
     save(rgb,al,name)
 if __name__=='__main__':
-    import sys;A=sys.argv[1:];D={'verdicts':verdicts,'wallcrater':wallcrater,'flatwindow':flatwindow,'twofaces':twofaces,'rainpuddle':rainpuddle,'bluegap':bluegap,'bookfold':bookfold,'goldleaf':goldleaf,'exitdoor':exitdoor,'exitdoor-open':lambda:exitdoor(True,name='exitdoor-open'),'contract':contract,'receipt':receipt,'goldlily':goldlily}
+    import sys;A=sys.argv[1:];D={'verdicts':verdicts,'wallcrater':wallcrater,'flatwindow':flatwindow,'twofaces':twofaces,'rainpuddle':rainpuddle,'bluegap':bluegap,'bookfold':bookfold,'exitdoor':exitdoor,'exitdoor-open':lambda:exitdoor(True,name='exitdoor-open'),'contract':contract,'receipt':receipt,'goldlily':goldlily}
     for k in A or D:D[k]()

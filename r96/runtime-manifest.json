@@ -34799,13 +34799,8 @@
     },
     {
       "path": "assets/r1620/atlas/reset18.webp",
-      "bytes": 81866,
-      "sha256": "a5b845413114bd56df61b3f2091ca459e3e8837c73e20fe52f9387d81c48f39d"
-    },
-    {
-      "path": "assets/r1620/atlas/reset19.webp",
-      "bytes": 101702,
-      "sha256": "9ddaf92335bbdce28a890ee945df6ed34244f165a5dee748d97497c6b23cc350"
+      "bytes": 88390,
+      "sha256": "0a58fc4a34e9de05816e6272ed74402d6748f660ddf7cbfc4e0581705c003c21"
     },
     {
       "path": "assets/r1620/atlas/reset2.webp",
@@ -34976,11 +34971,6 @@
       "path": "assets/r1620/decal/gardenpaths.webp",
       "bytes": 86266,
       "sha256": "11fb76a7fcb1542a722b34e0ba6395f673f370649ee21f64daa00abb1b02f2c9"
-    },
-    {
-      "path": "assets/r1620/decal/goldleaf.webp",
-      "bytes": 10086,
-      "sha256": "7a7b26f7809aed7b78b6013342b19ca9cc568ff8ac9b8791641dfeaa7acded36"
     },
     {
       "path": "assets/r1620/decal/goldlily.webp",
@@ -35221,11 +35211,6 @@
       "path": "assets/r1620/tiles/emptyclass.webp",
       "bytes": 33860,
       "sha256": "34723b5d541d722073662f1b50c8855ba97e42b04a4a824cde80304ed18ae3ce"
-    },
-    {
-      "path": "assets/r1620/tiles/goldvault.webp",
-      "bytes": 73272,
-      "sha256": "8ba73203b3a50c21814996e2b4e852c4627df745fa26c924a26fa53406b0eeb9"
     },
     {
       "path": "assets/r1620/tiles/hangcorridor.webp",
@@ -89539,8 +89524,8 @@
     },
     {
       "path": "samong-set-r1625-rc.js",
-      "bytes": 28597,
-      "sha256": "1dca096c2055366688d803cbb381011301a9e5697d150fb1e13fb59f23e88990"
+      "bytes": 23621,
+      "sha256": "52f52a5eb5dceb69bdd60d86729c57ae3620c6f0c21e239070834243477b520b"
     },
     {
       "path": "samong-shades-r200.js",
@@ -90378,8 +90363,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18075,
-  "totalBytes": 2450721110,
+  "fileCount": 18072,
+  "totalBytes": 2450537598,
   "webHTMLSha256": "7738e72511811d7c3bee1745be58a3f032b65111f86454d1abcfc49bb180df49",
   "largest": [
     {

@@ -15,13 +15,12 @@
 | assets/r1620/atlas/reset15.webp | 조형물 묶음 11점 | 832×960, 108,884 B | 291157beccbafcb9 | RC-2 |
 | assets/r1620/atlas/reset16.webp | 조형물 묶음 14점 | 896×932, 122,066 B | 29a876805e8e8cc2 | RC-3 |
 | assets/r1620/atlas/reset17.webp | 조형물 묶음 13점 | 832×828, 111,600 B | a0f905d3e5223492 | RC-4 |
-| assets/r1620/atlas/reset18.webp | 조형물 묶음 13점 | 640×800, 81,866 B | a5b845413114bd56 | RC-5 |
-| assets/r1620/atlas/reset19.webp | 조형물 묶음 12점 | 768×752, 101,702 B | 9ddaf92335bbdce2 | RC-5, RC-6 |
+| assets/r1620/atlas/reset18.webp | 조형물 묶음 11점 | 704×668, 88,390 B | 0a58fc4a34e9de05 | RC-6 |
 | assets/r1620/atlas/reset2.webp | 조형물 묶음 18점 | 1216×1532, 111,740 B | 9291f671bf1fa7da | RE-1, RE-2 |
 | assets/r1620/atlas/reset3.webp | 조형물 묶음 20점 | 960×952, 115,576 B | a616e17629ede0ee | RD-6, RE-1, RE-2, RE-3, RE-4 |
 | assets/r1620/atlas/reset4.webp | 조형물 묶음 28점 | 768×852, 106,582 B | 37c070885d605fb8 | RD-5, RE-3, RE-4 |
 | assets/r1620/atlas/reset9.webp | 조형물 묶음 11점 | 640×736, 60,816 B | 79e8c199b7aec0ef | RD-1, RD-3 |
-| assets/r1620/atlas/rfset1.webp | 조형물 묶음 13점 | 640×776, 55,948 B | 39e55b57ebfce442 | RC-1, RC-3, RC-5, RC-6, RD-4, RD-5, RE-1, RE-2, RE-3, RF-1, RF-2, RF-3 |
+| assets/r1620/atlas/rfset1.webp | 조형물 묶음 13점 | 640×776, 55,948 B | 39e55b57ebfce442 | RC-1, RC-3, RC-6, RD-4, RD-5, RE-1, RE-2, RE-3, RF-1, RF-2, RF-3 |
 | assets/r1620/atlas/rfset2.webp | 조형물 묶음 16점 | 640×636, 66,322 B | 7d921f9e1f71c5f7 | RD-4, RF-1, RF-2, RF-3 |
 | assets/r1620/atlas/rfset3.webp | 조형물 묶음 15점 | 704×644, 63,330 B | 9051daa0a1befe0a | RF-3 |
 | assets/r1620/atlas/rg.webp | 조형물 묶음 5점 | 320×344, 15,534 B | 54bfa8c19dfdda62 | RG-11 |
@@ -51,7 +50,6 @@
 | assets/r1620/decal/footplates.webp | 바닥 깔개 | 416×135, 9,708 B | 384951897bf6b5df | RE-2 |
 | assets/r1620/decal/footprints.webp | 바닥 깔개 | 624×135, 9,940 B | f53ff4d02b22af0e | RG-8 |
 | assets/r1620/decal/gardenpaths.webp | 바닥 깔개 | 1512×1116, 86,266 B | 11fb76a7fcb1542a | RG-10 |
-| assets/r1620/decal/goldleaf.webp | 바닥 깔개 | 218×176, 10,086 B | 7a7b26f7809aed7b | RC-5 |
 | assets/r1620/decal/goldlily.webp | 바닥 깔개 | 332×280, 17,560 B | 8f1de23623acea28 | RC-6 |
 | assets/r1620/decal/lilypads.webp | 바닥 깔개 | 332×260, 12,180 B | 86771be8a43a063b | RD-2 |
 | assets/r1620/decal/logshade.webp | 바닥 깔개 | 600×240, 9,272 B | 660ed7a5a797cafd | RG-10 |
@@ -100,7 +98,6 @@
 | assets/r1620/tiles/dogyeomstudio.webp | 바닥·벽 | 2048×1024, 36,298 B | 672f53d57ac6bab8 | RG-4 |
 | assets/r1620/tiles/dojowall.webp | 바닥·벽 | 2048×1024, 39,462 B | 23d11a9028966996 | RC-1 |
 | assets/r1620/tiles/emptyclass.webp | 바닥·벽 | 2048×1024, 33,860 B | 34723b5d541d7220 | RF-1 |
-| assets/r1620/tiles/goldvault.webp | 바닥·벽 | 2048×1024, 73,272 B | 8ba73203b3a50c21 | RC-5 |
 | assets/r1620/tiles/hangcorridor.webp | 바닥·벽 | 2048×1024, 38,870 B | 5f7c583b9f6b7287 | RD-5 |
 | assets/r1620/tiles/kairocorridor.webp | 바닥·벽 | 2048×1024, 33,324 B | 1c097d595e021736 | RG-7 |
 | assets/r1620/tiles/lamp14ward.webp | 바닥·벽 | 2048×1024, 29,648 B | f023757285fc977a | RG-9 |
