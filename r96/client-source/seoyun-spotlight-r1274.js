@@ -48,6 +48,7 @@ function step(){if(!prefs.on){if(cast||buff||debuff)clearAll();return;}if(paused
  if(e){if(buff&&buff.boss===e&&Number.isFinite(e._r1274hp)&&e.hp<e._r1274hp&&e.hp>0){const back=(e._r1274hp-e.hp)*(1-TUNE.buff.taken);e.hp+=back;stats.refunded+=back;}e._r1274hp=e.hp;}
  if(!e){seenAt=null;return;}
  if(!cast){if(dist(p,e)>TUNE.engage)return;if(seenAt===null||seenAt>now){seenAt=now;next=Math.max(next,now+TUNE.first);}
+  next=window.__STORYWORLD_BOSS_STAGE_R1641__?.cue?.(e,'붉은 하이힐 조명',next)??next;/* R1640: 기믹·빈틈 동안 쉬고, 쏘기 .7초 전 이름 */
   if(now>=next&&!e.attack&&!r1263Busy()){start(e,TUNE.pattern[turn%TUNE.pattern.length],now);turn++;}else return;}
  const c=cast,age=now-c.t0;
  if(!c.landed){hold(e,now);

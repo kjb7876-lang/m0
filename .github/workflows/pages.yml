@@ -1262,6 +1262,8 @@ jobs:
         run: node r96/qa/r1563/r1563-cpu-check.cjs
       - name: Check R1564b just-dodge slow motion, cinema boss camera and boss wind-up glow
         run: node r96/qa/r1564b/r1564b-cpu-check.cjs
+      - name: Check R1640 boss gimmicks, entry cut-in, phase staging and signature call-outs
+        run: node r96/qa/r1640/r1640-cpu-check.cjs && python3 r96/qa/r1640/sheet-check.py
       - name: Check R1720 reduced motion, coop and off gates, and low frame rate attack start
         run: node r96/qa/r1720/r1720-cpu-check.cjs
       - name: Check R1721 guide crosses the portal it walked to when planning was skipped
