@@ -126,6 +126,8 @@ function mask(src,sx,sy,sw,sh,side){const m=makeCanvas(sw,sh),g=m.getContext('2d
 function dilate(m,r,color,W,H,pad){const c=makeCanvas(W,H),g=c.getContext('2d');const n=r<=2?8:r<=6?12:16;
  for(let ring=r;ring>0;ring-=Math.max(1,r/2.5))for(let i=0;i<n;i++){const t=i/n*Math.PI*2;g.drawImage(m,pad+Math.cos(t)*ring,pad+Math.sin(t)*ring);}
  g.drawImage(m,pad,pad);g.globalCompositeOperation='source-in';g.fillStyle=color;g.fillRect(0,0,W,H);return c;}
+// 그림이 그래픽 카드에 올라가 있는지(쓰는 중이거나 R89 가 쉬게 둔 것). 화면 정보를 알 수 없으면 올라가 있다고 본다.
+function uploaded(src){try{const S=window.__STORYWORLD_PHASE1__?.controller?.state?.three?.commands;return !S?.textures||S.textures.has(src)||!!S.r89Idle?.has(src);}catch(_){return true;}}
 function bake(src,sx,sy,sw,sh,r,side){
  sx=Math.round(sx);sy=Math.round(sy);sw=Math.round(sw);sh=Math.round(sh);if(sw<4||sh<4)return null;
  const key=imgId(src)+(bakeGray?':g':'')+':'+sx+','+sy+','+sw+','+sh+':'+r+':'+(side==='hero'?(heroLook()?.key||side)+(bladeCut()?':b':''):side+(enemyLook()?.key?':'+enemyLook().key:''));let hit=cache.get(key);
@@ -134,7 +136,8 @@ function bake(src,sx,sy,sw,sh,r,side){
  // R441 렉: 새 그림 굽기가 한 장면에 몰리면(지역 입장·무리 등장) 그 장면이 끊긴다 → 장면당 굽기 시간 BAKE_BUDGET_MS 를 넘으면
  //  나머지는 다음 장면으로 미룬다(그 장면만 테두리 없이 그리고, 다음 장면에 구워 붙인다). 장면마다 적어도 1장은 굽는다.
  if(!processingFrame){const t=performance.now();if(t-bakeFrame.at>40){bakeFrame.n=0;bakeFrame.ms=0;bakeFrame.at=t;}}/* 장면 밖(검사·다른 호출)에서 부르면 시간으로 새 장면을 친다 */
- if(bakeFrame.n>0&&bakeFrame.ms>=BAKE_BUDGET_MS){stats.bakeDeferred=(stats.bakeDeferred||0)+1;return null;}
+ // R1710: 미룬 장면은 원본 시트를 그대로 그린다. 그 시트가 아직 그래픽 카드에 없으면 통째로 올리느라(한 장 30~45ms) 굽기보다 더 오래 서므로 미루지 않는다.
+ if(bakeFrame.n>0&&bakeFrame.ms>=BAKE_BUDGET_MS&&uploaded(src)){stats.bakeDeferred=(stats.bakeDeferred||0)+1;return null;}
  const t0=performance.now();bakeFrame.n++;try{return bake0(src,sx,sy,sw,sh,r,side,key,pad,W,H);}finally{bakeFrame.ms+=performance.now()-t0;}}
 // R492 렉(사용자 2026-11-09 밤 "렉도 최대한 없도록"): 테두리 굽기가 길잡이 12초 프로파일에서 게임 JS 의 16%(세 지역 2.2초)로 가장 컸다.
 //  예전 굽기는 가림판(mask) 캔버스를 둘레 각도 8~16개 × 고리 2~3겹으로 수십 번 drawImage 해 '불린' 뒤 색을 덮었다(바깥 테·안쪽 선 두 번).
