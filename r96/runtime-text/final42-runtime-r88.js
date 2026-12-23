@@ -228,9 +228,13 @@
  // picture ended in a straight horizontal cut. Slide such corners along the view ray (camera direction, see configureCamera)
  // up to just above the floor: the screen position is unchanged, everything above the ground keeps its original wall occlusion.
  const FLOOR_CLEAR=.03,VIEW_XZ=Math.sqrt(3/8),VIEW_Y=.5,basePoint=C?.worldPoint;
- if(basePoint)C.worldPoint=function(p,owner){const v=basePoint.call(this,p,owner);
-  if(owner?.r88Final42&&!owner.groundAligned&&v.y<FLOOR_CLEAR){const t=(FLOOR_CLEAR-v.y)/VIEW_Y;v.x+=VIEW_XZ*t;v.y=FLOOR_CLEAR;v.z+=VIEW_XZ*t;}
-  return v;};
+ if(basePoint){
+  C.worldPoint=function(p,owner){const v=basePoint.call(this,p,owner);
+   if(owner?.r88Final42&&!owner.groundAligned&&v.y<FLOOR_CLEAR){const t=(FLOOR_CLEAR-v.y)/VIEW_Y;v.x+=VIEW_XZ*t;v.y=FLOOR_CLEAR;v.z+=VIEW_XZ*t;}
+   return v;};
+  // R1703: tells CommandScene which owners this wrapper leaves alone, so their points need not be asked for one by one.
+  C.worldPoint.plainOwnerR1703={fn:C.worldPoint,base:basePoint,test:owner=>!owner?.r88Final42||!!owner.groundAligned};
+ }
  const basePolicy=C?.applySpatialPolicy;
  if(basePolicy)C.applySpatialPolicy=function(row,command,...args){
   basePolicy.call(this,row,command,...args);if(!this.spatial||!command.owner?.r88Final42)return;

@@ -205,13 +205,15 @@ function safeImageURL153(value){if(!value)return '';try{const u=new URL(value,do
 function imageFailureHelp153(){return portable.offline&&portable.externalAssets===true?'ZIP 전체를 압축 해제한 폴더에서 assets 폴더와 나란한 HTML을 여세요. ZIP 미리보기에서 실행 중인지, 실제 실패 경로에 파일이 있는지 확인하세요. 파일이 있어도 브라우저가 읽기를 거부하거나 디코딩에 실패할 수 있으므로, 아래 진단과 브라우저 종류를 함께 확인하세요.':'파일 접근과 연결 상태를 확인한 뒤 다시 시도하세요.'}
 function imageFailureDetails153(error){return escapeHTML(error?.message||String(error))+(error?.imageDiagnostic153?'\n'+escapeHTML(JSON.stringify(error.imageDiagnostic153,null,2)):'')}
 function addImage(path,role=''){
+ // R1710: 크롬 계열의 2D 캔버스·WebGL 은 decode() 로 푼 결과를 다시 쓰지 않는다. 받은 그림을 모두 푸느라 지역마다 약 0.9초를 더 기다렸다 → 데스크톱 크롬에서는 받기만 기다린다(휴대폰은 R1000 이 이미 그렇게 한다).
+ const decodeWastedR1710=()=>!!navigator.userAgentData&&!window.__STORYWORLD_MOBILE_R63__?.isMobile?.();
  path=register(path,'image',role);if(imageCache.has(path))return imageCache.get(path);
  const row={path,image:null,ready:false,error:null,promise:null,crop:null,attempts153:[]};imageCache.set(path,row);
  row.promise=(async()=>{let last;for(let attempt=0;attempt<3;attempt++){
   let im,stage='load';const source=urlFor(path);
   try{im=new Image();if(location.protocol!=='file:')im.crossOrigin='anonymous';im.decoding='async';
    await new Promise((resolve,reject)=>{const timer=setTimeout(()=>{im.onload=im.onerror=null;const e=Error('이미지 시간 초과: '+path);e.name='TimeoutError';reject(e)},24000);im.onload=()=>{clearTimeout(timer);im.onload=im.onerror=null;resolve()};im.onerror=()=>{clearTimeout(timer);im.onload=im.onerror=null;reject(Error('이미지를 읽지 못함: '+path))};im.src=source});
-   stage='decode';if(im.decode)await im.decode();stage='dimensions';if(!im.naturalWidth||!im.naturalHeight)throw Error('이미지 크기 0: '+path);
+   if(im.decode&&!decodeWastedR1710()){stage='decode';await im.decode();}stage='dimensions';if(!im.naturalWidth||!im.naturalHeight)throw Error('이미지 크기 0: '+path);
    row.image=im;row.ready=true;assets.get(path).loaded=true;row.crop=imageCrop(im);return row;
   }catch(e){last=e;const detail={path,source:safeImageURL153(source),page:safeImageURL153(location.href),baseURI:safeImageURL153(document.baseURI||location.href),protocol:location.protocol,stage,attempt:attempt+1,errorClass:e?.name||'Error',width:im?.naturalWidth||0,height:im?.naturalHeight||0,crossOrigin:im?.crossOrigin||null,cause:stage==='load'?'Image error event does not identify missing file, access policy or corrupt bytes':stage};row.attempts153.push(detail);if(e&&typeof e==='object')e.imageDiagnostic153=detail;if(attempt<2)await new Promise(r=>setTimeout(r,200));}
  }row.error=String(last);assets.get(path).failed=true;throw last})();row.promise.catch(()=>{});return row;
@@ -1155,7 +1157,7 @@ drawEnemy=function(e){if(!renderable3(e))return;const q=project(e.x,e.y),p=e.com
  if(dead)return;if(e.id===target)texture(VFX.mark,q.x,visualY,48*zoom,25*zoom,{alpha:.7});if(e.boss||e.hp<e.maxHp){const width=(e.boss?68:35)*zoom;ctx.fillStyle='#08101bdd';ctx.fillRect(q.x-width/2,visualY+6,width,4);ctx.fillStyle=e.persona?'#ec6d8b':e.boss?'#d6b098':'#b69aa3';ctx.fillRect(q.x-width/2,visualY+6,width*clamp(e.hp/e.maxHp,0,1),4);}if(e.boss){ctx.fillStyle='#e8d8bd';ctx.font='11px sans-serif';ctx.textAlign='center';ctx.fillText(e.name,q.x,visualY-h-6);}
  if(settings.hitboxes){ctx.save();ctx.strokeStyle='#7affcb';ctx.beginPath();ctx.ellipse(q.x+p.hurtbox.x*TILE*zoom,q.y-5+p.hurtbox.y*TILE*zoom,p.hurtbox.r*TILE*2*zoom,p.hurtbox.r*TILE*zoom,0,0,TAU);ctx.stroke();const core=frame?.assetFrame?.weakCoreCirclePx,a=frame?.assetFrame;if(core&&a){const [sx,sy]=a.sourceRect,[px,py]=a.pivot,scale=h/a.visibleHeight,[cx,cy,r]=core;ctx.save();ctx.translate(q.x,q.y+bob);if(opt.flip)ctx.scale(-1,1);ctx.strokeStyle='#ffda66';ctx.lineWidth=2*zoom;ctx.beginPath();ctx.arc((cx-sx-px)*scale,(cy-sy-py)*scale,r*scale,0,TAU);ctx.stroke();ctx.restore();}ctx.restore();}
 };
-draw=function(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#080e16';ctx.fillRect(0,0,W,H);if(!room||!player||!booted)return;ctx.save();if(shake>0&&!settings.reducedMotion)ctx.translate(Math.sin(time*91)*shake,Math.cos(time*83)*shake*.5);groundImage();drawExits();for(const h of hazards)drawHazard(h);drawObjective();const stack=room.props.map(a=>({sort:a.x+a.y,kind:'prop',a}));for(const e of room.enemies)stack.push({sort:e.x+e.y,kind:'enemy',a:e});for(const e of effects)if(e.type==='enemyBurnDeath'&&e.age<e.life)stack.push({sort:e.x+e.y,kind:'burnDeath',a:e});stack.push({sort:player.x+player.y,kind:'hero'});stack.sort((a,b)=>a.sort-b.sort);for(const d of stack){if(d.kind==='prop')drawProp(d.a);else if(d.kind==='enemy')drawEnemy(d.a);else if(d.kind==='burnDeath')drawBurnDeath3(d.a);else drawHero()}for(const b of projectiles)drawProjectile(b);for(const e of effects)if(e.type!=='enemyBurnDeath')drawEffect(e);window.SpiritBeastRender?.draw();if(player.samong>0){const q=project(player.x,player.y);texture(VFX.crown,q.x,q.y-actorHeight()*.8,85*zoom,85*zoom,{alpha:.14+.06*Math.sin(time*4)})}if(flash>0){ctx.globalAlpha=flash*.8;ctx.fillStyle='#d1dfe6';ctx.fillRect(0,0,W,H)}ctx.restore()};
+draw=function(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#080e16';ctx.fillRect(0,0,W,H);if(!room||!player||!booted)return;ctx.save();if(shake>0&&!settings.reducedMotion)ctx.translate(Math.sin(time*91)*shake,Math.cos(time*83)*shake*.5);groundImage();drawExits();for(const h of hazards)drawHazard(h);drawObjective();const stack=room.props.map(a=>({sort:a.x+a.y,kind:'prop',a}));for(const e of room.enemies)stack.push({sort:e.x+e.y,kind:'enemy',a:e});for(const e of effects)if(e.type==='enemyBurnDeath'&&e.age<e.life)stack.push({sort:e.x+e.y,kind:'burnDeath',a:e});stack.push({sort:player.x+player.y,kind:'hero'});stack.sort((a,b)=>a.sort-b.sort);const propDone=window.__STORYWORLD_PERF_GROUPS_R266__?.mainTurn,mobRests=window.__STORYWORLD_MOB_FIX_R275__?.resting;/* R1707·R1708: 할 일이 없는 부름은 감싸기 수십 겹에 들어가기 전에 거른다 */for(const d of stack){if(d.kind==='prop'){if(!propDone?.(d.a))drawProp(d.a);}else if(d.kind==='enemy'){if(!mobRests?.(d.a))drawEnemy(d.a);}else if(d.kind==='burnDeath')drawBurnDeath3(d.a);else drawHero()}for(const b of projectiles)drawProjectile(b);for(const e of effects)if(e.type!=='enemyBurnDeath')drawEffect(e);window.SpiritBeastRender?.draw();if(player.samong>0){const q=project(player.x,player.y);texture(VFX.crown,q.x,q.y-actorHeight()*.8,85*zoom,85*zoom,{alpha:.14+.06*Math.sin(time*4)})}if(flash>0){ctx.globalAlpha=flash*.8;ctx.fillStyle='#d1dfe6';ctx.fillRect(0,0,W,H)}ctx.restore()};
 const v2Ground3=groundImage;
 groundImage=function(){if(zone==='cult04'&&['ready','fight','complete'].includes(room?.persona.phase)){const old=regionById.cult04.map;regionById.cult04.map=SW3.personaMap;v2Ground3();regionById.cult04.map=old;}else v2Ground3();};
 drawMini=function(){mini.clearRect(0,0,180,180);if(!room)return;const row=readyImage(regionById[zone].map);if(row){mini.globalAlpha=.5;mini.drawImage(row.image,0,0,180,180);mini.globalAlpha=1;}const pos=a=>({x:a.x/N*180,y:a.y/N*180});for(const[d,to]of Object.entries(regionById[zone].exits)){const q=pos(exitPoint(d));mini.fillStyle=chapterOpen(regionById[to])?'#d7c193':'#6f657a';mini.fillRect(q.x-3,q.y-3,6,6);}for(const e of liveEnemies()){if(window.__STORYWORLD_SIGHT24__?.enabled&&!window.__STORYWORLD_SIGHT24__.visibleEnemy(e))continue;const q=pos(e);mini.fillStyle=e.boss?'#e7b89a':'#b88b96';mini.fillRect(q.x-2,q.y-2,4,4);}const o=pos(room.objective);mini.strokeStyle='#b1d2bc';mini.strokeRect(o.x-3,o.y-3,6,6);const p=pos(player);mini.fillStyle='#f1fff5';mini.beginPath();mini.arc(p.x,p.y,3,0,TAU);mini.fill();};
@@ -5527,7 +5529,7 @@ function isEgoVisit151(){return !!(ego151?.active&&egoRoom151&&room===egoRoom151
  const saveBase=serializeSave;serializeSave=function(){const d=saveBase();d.exploration={version:api.EXPLORATION_VERSION,optionalAnnex:true,originalPortals:true,mazeFirst:true};d.explorationHomes={};for(const r of new Set([...Object.values(world),room])){if(!r?.exploration?.mazeFirst)continue;d.explorationHomes[layerKey(r.id,r.layer)]=r.enemies.filter(e=>e.explorationGroup).map(e=>({id:e.id,group:e.explorationGroup,x:e.homeX,y:e.homeY}));}return d;};
  // Terrain does not become gameplay props. Legacy only draws near-camera
  // source-stone walls, and restores the original prop array even on draw error.
- const drawBase=draw;draw=function(){if(!room?.exploration?.expanded)return drawBase();const r=room,props=r.props,visible=r.exploration.walls.filter(w=>w.annex&&!(r.id==='ep1a08'&&ctx instanceof api.DrawCommands)).filter(w=>{const p=project(w.x,w.y);return p.x>-220&&p.x<W+220&&p.y>-100&&p.y<H+w.height*TILE+100;}).map(w=>({...w,terrainWall:true,solid:false,autoTargetEligible6:false,worldHeight:w.height,height:w.height*TILE,visible:true}));r.props=props.concat(visible);try{return drawBase();}finally{r.props=props;}};
+ const drawBase=draw;draw=function(){if(!room?.exploration?.expanded)return drawBase();const r=room,props=r.props,visible=/* R1708: 3D 기록기는 벽 소품을 그리지 않는다(벽은 3D 메시) */ctx instanceof api.DrawCommands&&window.__STORYWORLD_PERF_R180__?.hairlines?.()===false?[]:r.exploration.walls.filter(w=>w.annex&&!(r.id==='ep1a08'&&ctx instanceof api.DrawCommands)).filter(w=>{const p=project(w.x,w.y);return p.x>-220&&p.x<W+220&&p.y>-100&&p.y<H+w.height*TILE+100;}).map(w=>({...w,terrainWall:true,solid:false,autoTargetEligible6:false,worldHeight:w.height,height:w.height*TILE,visible:true}));r.props=props.concat(visible);try{return drawBase();}finally{r.props=props;}};
  // The current region's map is already in def.paths. Do not preload the other
  // 63 region backdrops just to obtain its terrain patch.
  function texturedQuad(points,row,rect,brightness=1,softMinify=false){const [a,b,c,d]=points,[sx,sy,sw,sh]=rect;ctx.save();try{ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.clip();ctx.filter=(layer==='DREAM'?'saturate(.62) hue-rotate(12deg) brightness(.88)':'saturate(.83) brightness(.94)')+(brightness===1?'':' brightness('+brightness+')');if(player?.samong>0)ctx.filter+=' grayscale(.8)';if(softMinify&&zone==='ep1a08'){ctx.imageSmoothingEnabled=true;if('imageSmoothingQuality' in ctx)ctx.imageSmoothingQuality='high';ctx.filter+=window.__STORYWORLD_VISUAL_POLISH_R43__?.hospitalWallLowPass==='0.36px'?' blur(.36px)':' blur(.22px)';}ctx.transform((b.x-a.x)/sw,(b.y-a.y)/sw,(d.x-a.x)/sh,(d.y-a.y)/sh,a.x,a.y);ctx.drawImage(row.image,sx,sy,sw,sh,0,0,sw,sh);}finally{ctx.restore();}}
@@ -9488,7 +9490,7 @@ window.__STORYWORLD_CAMPAIGN_DATA_R54__={"schema":"hapil.canonical-campaign-sour
   return propBase.apply(this,arguments);
  };
  const drawBase=draw;draw=function(...args){
-  if(!enabled())return drawBase.apply(this,args);const r=room,original=r.props,l=r.exploration.regional55,rows=[...l.dress,...l.visualWalls.map(w=>({...w,terrainWall:true,worldHeight:w.height,height:w.height*TILE,solid:false,visible:true,presentationOnly:true,autoTargetEligible6:false})),...l.arches.map(a=>({...a,arch55:a,path:asset,height:a.height*TILE,regionalArch55:true,solid:false,visible:true,presentationOnly:true,autoTargetEligible6:false}))];
+  if(!enabled())return drawBase.apply(this,args);const r=room,original=r.props,l=r.exploration.regional55,flat=!(ctx instanceof api.DrawCommands&&window.__STORYWORLD_PERF_R180__?.hairlines?.()===false),/* R1708: 벽·아치는 2D 화면에서만 그린다(drawWall·drawArch) */rows=[...l.dress,...(flat?l.visualWalls:[]).map(w=>({...w,terrainWall:true,worldHeight:w.height,height:w.height*TILE,solid:false,visible:true,presentationOnly:true,autoTargetEligible6:false})),...(flat?l.arches:[]).map(a=>({...a,arch55:a,path:asset,height:a.height*TILE,regionalArch55:true,solid:false,visible:true,presentationOnly:true,autoTargetEligible6:false}))];
   r.props=original.concat(rows.filter(p=>{const q=project(p.x,p.y);return q.x>-220&&q.x<W+220&&q.y>-120&&q.y<H+180;}));try{return drawBase.apply(this,args);}finally{r.props=original;}
  };
  const objectiveBase=drawObjective;drawObjective=function(){
@@ -13774,6 +13776,7 @@ function worldArtR74(profile){
 <script src="./boss-identity-r1346.js"></script>
 <script src="./boss-unique-r1358.js"></script>
 <script src="./boss-skill-mix-r1465.js"></script>
+<script src="./boss-signature-r1642.js"></script>
 <script src="./samong-boss-dots-r1464-data.js"></script>
 <script src="./samong-boss-own-r1464.js"></script>
 <script src="./motion-r1472-data.js"></script>
@@ -13805,6 +13808,9 @@ function worldArtR74(profile){
 <script src="./hero-3d-default-r1327.js"></script>
 <script src="./hero3d-always-r1374d.js"></script>
 <script src="./hwando-body-r1580.js"></script>
+<script src="./hero-rig-r1600.js"></script>
+<script src="./hero-look-r1600.js"></script>
+<script src="./hero-motion-r1600.js"></script>
 <script src="./hwando-3d-r1302.js"></script>
 <script src="./hero-walk-3d-r1310.js"></script>
 <script src="./slayer-blade-3d-r1309.js"></script>
@@ -13818,6 +13824,11 @@ function worldArtR74(profile){
 <script src="./spec-probe-r1434.js"></script>
 <script src="./reduced-motion-r1720.js"></script>
 <script src="./crop-lazy-r1533.js"></script>
+<script src="./region-score-r1670-data.js"></script>
+<script src="./gimmick-nav-r1670.js"></script>
+<script src="./story-tone-r1671.js"></script>
+<script src="./press-pattern-r1672.js"></script>
+<script src="./map-node-r1674.js"></script>
 <script src="./shader-batch-r1534.js"></script>
 <script src="./samong-set-r1620-data.js"></script>
 <script src="./samong-set-r1621-rg.js"></script>
@@ -13840,6 +13851,7 @@ function worldArtR74(profile){
 <script src="./tower-3d-r1431.js"></script>
 <script src="./texture-density-r1474.js"></script>
 <script src="./tower-summon-r1489.js"></script>
+<script src="./boss3d-atelier-r1590.js"></script>
 <script src="./boss72-motion-r1342.js"></script>
 <script src="./mob-3d-r1312.js"></script>
 <script src="./face-3d-r1314.js"></script>
@@ -13868,6 +13880,7 @@ function worldArtR74(profile){
 <script src="./props-declutter-r1366.js"></script>
 <script src="./props-align-r1441.js"></script>
 <script src="./fx-whiteout-r1556.js"></script>
+<script src="./body-read-r1676.js"></script>
 <script src="./fx-alpha-rules-r1369.js"></script>
 <script src="./enemy-rim-r1393.js"></script>
 <script src="./tower-full3d-r1487.js"></script>
@@ -13875,8 +13888,12 @@ function worldArtR74(profile){
 <script src="./hero-face-r1550.js"></script>
 <script src="./tower-hero-model-r1509.js"></script>
 <script src="./tower-herofx-r1511.js"></script>
+<script src="./hero-tower-r1600.js"></script>
 <script src="./telegraph-plus-r1398.js"></script>
 <script src="./telegraph-assets-r1398.js"></script>
+<script src="./boss-gimmick-data-r1640.js"></script>
+<script src="./boss-gimmick-r1640.js"></script>
+<script src="./boss-stage-r1641.js"></script>
 <script src="./combat-guide-r1249.js"></script>
 <script src="./play-log-r1250.js"></script>
 <script src="./hit-translucent-r1271.js"></script>

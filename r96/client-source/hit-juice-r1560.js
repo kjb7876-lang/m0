@@ -22,6 +22,7 @@ const fin=v=>typeof v==='number'&&Number.isFinite(v),clamp=(v,a,b)=>Math.max(a,M
 const G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}};
 const solo=()=>{const m=G(()=>window.__STORYWORLD_COOP_SIM_R62__?.mode?.(),null);return !m||m==='off';};
 const now=()=>G(()=>fin(time)?time:0,0),on=k=>prefs.on&&prefs[k];
+const FEEL=k=>{const v=G(()=>window.__STORYWORLD_STORY_TONE_R1671__.hit()[k],1);return fin(v)?clamp(v,.85,1.15):1;};// R1671: 부마다 흔들림(shake)·조각이 남는 시간(fade)의 결. 없으면 1
 const reduced=()=>G(()=>!!settings.reducedMotion,false);
 const level=()=>{const v=G(()=>window.__STORYWORLD_FEEL_R1421__.shake(),1);return fin(v)?clamp(v,0,1):1;};
 // ── 순수 계산 ──
@@ -34,7 +35,7 @@ const st={tr:0,low:0,lowAt:-9,punchAt:-9,px:0,py:0};
 function boss(v){if(!on('camera'))return;const t=now();if(t>=st.lowAt&&t-st.lowAt<RULE.lowGap&&st.low>=v)return;st.low=Math.max(st.low,clamp(v,0,1));st.lowAt=t;stats.lows++;}
 function camera(h,v){if(!on('camera'))return;if(h.heavy){st.tr=add(st.tr,RULE.heavy);const t=now();if(t<st.punchAt||t-st.punchAt>.12){st.punchAt=t;st.px=v[0];st.py=v[1];}stats.heavies++;}else st.tr=add(st.tr,RULE.light,RULE.lightCap);}
 const LAYERS=['game','phase1-webgl','combat-hud-r51'],mine=new Map();
-function offset(){if(!on('camera')||reduced()||!solo()||G(()=>modal||loading||!started,true))return null;const g=level()*clamp(G(()=>W,960)/960,.7,1.5);if(!(g>0))return null;
+function offset(){if(!on('camera')||reduced()||!solo()||G(()=>modal||loading||!started,true))return null;const g=level()*clamp(G(()=>W,960)/960,.7,1.5)*FEEL('shake');if(!(g>0))return null;
  const t=now(),a=RULE.max*power(st.tr),l=RULE.max*power(st.low),p=punchAt(t-st.punchAt);
  const x=(st.px*p+a*.8*Math.sin(t*151)*Math.cos(t*43)+l*.75*Math.sin((t-st.lowAt)*38+1))*g,y=(st.py*p+a*.6*Math.sin(t*127+2)+l*.6*Math.sin((t-st.lowAt)*31))*g;
  return Math.hypot(x,y)>.05?[x,y,(a+l+(p?RULE.punch*(1-(t-st.punchAt)/RULE.punchTime):0))*g]:null;}
@@ -53,10 +54,10 @@ const lean=()=>reduced()||G(()=>!!lowFx,false)||G(()=>!!settings.lowFx,false);
 function burst(e,h,v){if(!on('shards'))return;const t=now(),l=lastBurst.get(e);if(!h.heavy&&fin(l)&&t>=l&&t-l<.1)return;lastBurst.set(e,t);
  if(!asked){asked=true;if(typeof addImage==='function')addImage(SHEET,'fx');}
  const k=G(()=>window.__STORYWORLD_HIT_IMPACT_R1553__.inspect().zoom,1)||1,unit=TILE*Math.max(.05,zoom)*k,q=project(e.x,e.y),foot=H*.52+(q.y-H*.52)*k/* 영화 모드 당겨 보기 중에도 그려진 몸 기준 */,c=G(()=>window.__STORYWORLD_HIT_CENTER_R259__.centreOf(e),null),lift=c&&fin(c.cy)?clamp((foot-c.cy)/unit,.3,2.4):.9,wide=c&&fin(c.w)?clamp(c.w/unit*.5,.25,1.1):.45;
- const row=ROW[player.hero]||1,base=Math.atan2(v[1],v[0]);let n=h.heavy?RULE.many:RULE.few;if(lean())n=Math.ceil(n/2);
+ const fade=FEEL('fade'),row=ROW[player.hero]||1,base=Math.atan2(v[1],v[0]);let n=h.heavy?RULE.many:RULE.few;if(lean())n=Math.ceil(n/2);
  for(let i=0;i<n;i++){const p=pool[next];next=(next+1)%POOL;if(!p.on)live++;const near=i%3===1,/* 셋 중 하나는 칼이 닿은 쪽에서 비껴 튀고, 나머지는 몸을 지나 뒤로 빠져나간다(몸 위에서는 R1369 가 옅게 한다) */a=base+(near?(rnd()<.5?-1:1)*(1+.7*rnd()):(rnd()-.5)*1.2),s=(h.heavy?12:9.5)*(.7+.6*rnd());
   p.on=true;p.x=e.x;p.y=e.y;const side=near?-1.15:1.1;/* 몸 위에 곧은 줄이 그어지지 않게 몸 가장자리에서 시작 */p.ox=v[0]*wide*side+(rnd()-.5)*.1;p.oy=-lift+v[1]*wide*side*.5+(rnd()-.5)*.6;p.vx=Math.cos(a)*s;p.vy=Math.sin(a)*s*.8-3.2*rnd();
-  p.age=0;p.life=.28+.2*rnd();p.row=i===1||i===2?row:0;/* 빛 조각은 두 개까지, 나머지는 먹(3차 심사: 몸 위 흰 줄이 흠집처럼 보임) */p.spin=(rnd()<.5?-1:1)*(3+7*rnd());p.fall=i%3===2?26:9;p.cell=p.row?SHARP[Math.floor(rnd()*SHARP.length)]:Math.floor(rnd()*COLS);p.size=(h.heavy?2.1:1.75)*(near?.65:1)*(p.row?.62:1)*(.65+.55*rnd());stats.spawned++;}
+  p.age=0;p.life=(.28+.2*rnd())*fade;p.row=i===1||i===2?row:0;/* 빛 조각은 두 개까지, 나머지는 먹(3차 심사: 몸 위 흰 줄이 흠집처럼 보임) */p.spin=(rnd()<.5?-1:1)*(3+7*rnd());p.fall=i%3===2?26:9;p.cell=p.row?SHARP[Math.floor(rnd()*SHARP.length)]:Math.floor(rnd()*COLS);p.size=(h.heavy?2.1:1.75)*(near?.65:1)*(p.row?.62:1)*(.65+.55*rnd());stats.spawned++;}
  fx.x=e.x;fx.y=e.y;fx.age=0;home=room;if(!effects.includes(fx))effects.push(fx);}
 function step(dt){if(sheetFor!==room){sheetFor=room;if(typeof addImage==='function'&&!readyImage(SHEET))addImage(SHEET,'fx');}/* 첫 타격 전에 미리 */st.tr=Math.max(0,st.tr-RULE.decay*dt);st.low=Math.max(0,st.low-RULE.lowDecay*dt);if(!live)return;
  if(home!==room){for(const p of pool)p.on=false;live=0;fx.age=9;return;}

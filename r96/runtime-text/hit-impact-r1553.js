@@ -51,6 +51,8 @@ let cam={at:-9,amp:0};
 function shakeCamera(amp){const t=now();if(!on('camera')||reduced()||!solo()||t>=cam.at&&t-cam.at<RULE.camGap)return;cam={at:t,amp};stats.cams++;}
 const JUICE=()=>window.__STORYWORLD_HIT_JUICE_R1560__;
 const large=e=>major(e)||(+e.combatProfile?.spriteRect?.height||1)*(+e.defScale||1)>1.35||G(()=>window.__STORYWORLD_HIT_CENTER_R259__.centreOf(e).w>actorHeight()*1.15,false);// 옆으로 긴 네 발 몹도 큰 몹
+// R1671: 부마다 멈칫·밀림의 결이 조금 다르다(.85~1.15). 값이 없으면 1 = 예전 그대로
+const FEEL=k=>{const v=G(()=>window.__STORYWORLD_STORY_TONE_R1671__.hit()[k],1);return fin(v)?clamp(v,.85,1.15):1;};
 let usual=0;// 영웅의 평소 한 방(느리게 따라가는 평균)
 function onHit(e,killed,source,dealt){const t=now(),p=player;stats.hits++;
  const own=!source||!source.r1157Summon&&source.friendly!==false,crit=own&&usual>0&&dealt>=usual*RULE.crit,basic=G(()=>window.__STORYWORLD_HIT_SYNC_R1552__.releasing(),false),heavy=own&&(!basic&&(p.skillAnim>0||p.ultimateAnim>0)||crit)||killed&&!!e.boss;
@@ -63,7 +65,7 @@ function onHit(e,killed,source,dealt){const t=now(),p=player;stats.hits++;
  if(!aim)return;
  // 연타로 영웅 사거리 밖까지 밀려 때리던 적을 놓치지 않게: 사거리 끝 1칸 앞부터 밀림이 줄어 .4칸 앞에서 0
  const reach=G(()=>+HEROES[p.hero].range,3.15)||3.15,power=clamp((reach-.4-d)/.6,0,1);
- S.set(e,{at:t,dx,dy,power,x:e.x,y:e.y,gone:0,room,heavy,stop:heavy||major(e)?RULE.stopHeavy:RULE.stop,push:heavy?RULE.pushHeavy:RULE.push,move:movable(e)&&!attacking(e),white:e.flash>0});live.add(e);}
+ S.set(e,{at:t,dx,dy,power,x:e.x,y:e.y,gone:0,room,heavy,stop:(heavy||major(e)?RULE.stopHeavy:RULE.stop)*FEEL('stop'),push:(heavy?RULE.pushHeavy:RULE.push)*FEEL('push'),move:movable(e)&&!attacking(e),white:e.flash>0});live.add(e);}
 // 틱 뒤: 멈칫(자리 묶기) → 밀림
 function step(){const t=now();for(const e of [...live]){const s=S.get(e),age=s?t-s.at:9;if(!s||s.room!==room||!(e.hp>0)||age<0||age>s.stop+RULE.pushTime+.03){live.delete(e);continue;}
   if(!s.move||attacking(e))continue;
@@ -89,7 +91,10 @@ const outer=()=>!!G(()=>window.__STORYWORLD_MOVE_DIR_R974__.nested(),false);
 function edgeOf(e){const s=e&&S.get(e),age=s?now()-s.at:9;return s&&e.hp>0&&s.room===room&&age>=0&&age<RIM.T&&large(e)&&on('white')&&!structure(e)?[s,age]:null;}
 function edge(e,cm,st0){const q=edgeOf(e);if(q&&Array.isArray(cm)&&st0>=0)try{edgeLight(e,q[0],q[1],cm,st0);}catch(err){fail(err);}}
 // ── 몹 그리기: 떨림 ──
-function wrapEnemy(base){const w=function(e,...a){const s=e&&S.get(e),age=s?now()-s.at:9;
+// R1676: 종이·흰옷처럼 옅은 몸은 엔진의 1.8배 번쩍임에 새하얗게 타므로 그리는 동안만 뺀다(맞은 기록이 없는 피해·쓰러지는 순간까지)
+const PALE=e=>e?.flash>0&&G(()=>window.__STORYWORLD_BODY_READ_R1676__.pale(e),false)===true;
+function wrapEnemy(plain){const base=function(e,...a){if(!PALE(e))return plain.call(this,e,...a);const v=e.flash;e.flash=0;try{return plain.call(this,e,...a);}finally{if(e.flash===0)e.flash=v;}};
+ const w=function(e,...a){const s=e&&S.get(e),age=s?now()-s.at:9;
   if(!s||!(e.hp>0)||s.room!==room||!(age>=0&&age<.16)||structure(e))return base.call(this,e,...a);
   if(!on('white'))return shown.call(this,e,s,age,a);hookR7();const c0=calm,cm=G(()=>ctx.commands,null),st0=Array.isArray(cm)?cm.length:-1;calm=e;try{return lit.call(this,e,s,age,a);}finally{calm=c0;if(st0>=0&&!outer())try{edgeLight(e,s,age,cm,st0);}catch(err){fail(err);}}};
  function lit(e,s,age,a){
@@ -102,7 +107,7 @@ function wrapEnemy(base){const w=function(e,...a){const s=e&&S.get(e),age=s?now(
   try{const big=major(e),v=screenDir(s.dx,s.dy),r=big?recoilAt(age):0,o=ground(shakeAt(age,big?RULE.majorPx:RULE.shakePx)+v[0]*r,v[1]*r);if(fin(o[0])&&fin(o[1])){nx=x+o[0];ny=y+o[1];}}catch(err){fail(err);}
   e.x=nx;e.y=ny;e.knockTimer=Math.max(+k||0,.01);/* R1234 자리 고르기가 떨림을 지우지 않게 */stats.shakes++;
   try{return base.call(this,e,...a);}finally{if(e.x===nx)e.x=x;if(e.y===ny)e.y=y;if(k===undefined)delete e.knockTimer;else e.knockTimer=k;}}
- for(const k of Object.keys(base))try{w[k]=base[k];}catch(_){}return w;}
+ for(const k of Object.keys(plain))try{w[k]=plain[k];}catch(_){}return w;}
 // ── 흰 번쩍임: 엔진 몸 재질의 색 필터(R1030 과 같은 자리)에 흰색을 섞고 그린 뒤 되돌린다 ──
 const MARK={};
 const CLUTCH=()=>window.__STORYWORLD_CLUTCH_R1564B__,WHITE=[1,1,.96],EMBER=[.95,.24,.1];// R1564b: 보스 준비 동작 예고빛(붉음)은 맞은 흰빛이 없을 때만
@@ -123,7 +128,7 @@ function wrapGL(r){const gl=r.renderer;if(!gl||gl.r1553Wrapped===MARK)return;con
 function hookGL(){const r=G(()=>window.__STORYWORLD_PHASE1__.controller.state.three,null);if(r?.renderer&&r.scene&&r.commands)wrapGL(r);}
 // ── 내딛기 ──
 const LUNGERS=new Set(['hwando','slayer','lauren']);
-function lungeOffset(){if(!on('lunge')||reduced())return null;const w=G(()=>window.__STORYWORLD_HIT_SYNC_R1552__.swing(),null),p=player;if(!w||!p||!(p.hp>0)||!LUNGERS.has(w.hero)||p.moving||p.skillAnim>0||p.dashAnim>0||!solo())return null;
+function lungeOffset(){if(!on('lunge')||reduced())return null;const w=G(()=>window.__STORYWORLD_HIT_SYNC_R1552__.swing(),null),p=player;if(!w||!p||!(p.hp>0)||!LUNGERS.has(w.hero)||globalThis.__STORYWORLD_HERO_R1600__?.ownHero?.(w.hero)/* 새 몸(R1600)은 스스로 내디딘다 */||p.moving||p.skillAnim>0||p.dashAnim>0||!solo())return null;
  const px=lungeAt(now()-w.at,w.lead);if(Math.abs(px)<.05)return null;const v=screenDir(Math.cos(w.angle),Math.sin(w.angle));let o=ground(v[0]*px,v[1]*px);
  const e=w.target;if(px>0&&e&&e.hp>0){const room1=Math.hypot(e.x-p.x,e.y-p.y)-(+e.radius||.3)-.35,len=Math.hypot(o[0],o[1]);if(len>room1){const k=Math.max(0,room1)/len;o=[o[0]*k,o[1]*k];}}
  if(!fin(o[0])||!fin(o[1])||typeof blocked==='function'&&blocked(p.x+o[0],p.y+o[1],.23))return null;return o;}

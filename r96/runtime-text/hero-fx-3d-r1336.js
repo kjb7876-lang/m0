@@ -46,7 +46,9 @@ function filter(commands,hero){
   // 출처 표지로만 영웅 이름을 품은 이펙트(그림 경로에는 영웅 이름 없음) = R1302 가 몸 후보로 뽑아 숨기던 것.
   if(!p.includes(hero)&&full.includes(hero))drop.add(c);}
  if(!drop.size)return 0;
- for(let i=commands.length-1;i>=0;i--)if(drop.has(commands[i]))commands.splice(i,1);
+ // R1785: 뺀 그림을 R350·R448 이 덧그린 유령·앞그림(열쇠 앞에 접두어)도 같이 뺀다 — 결계 원의 유령만 남아 영웅 둘레에 뿌연 덩어리로 보이던 것.
+ const ghosts=new Set();for(const c of drop)if(c.key!=null)for(const pre of ['r350:ghost:','r448:ghost:','r448:over:'])ghosts.add(pre+c.key);
+ for(let i=commands.length-1;i>=0;i--){const c=commands[i];if(drop.has(c)||c?.owner?.r350&&c.key!=null&&ghosts.has(String(c.key)))commands.splice(i,1);}
  return drop.size;}
 function wrap(){try{
  const r=window.__STORYWORLD_PHASE1__?.controller?.state?.three,scene=r?.commands;

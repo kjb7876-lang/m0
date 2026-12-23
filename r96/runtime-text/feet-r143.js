@@ -17,7 +17,9 @@ const marker=()=>document.getElementById('selfFootR63');
 function ring(){const q=project(player.x,player.y),z=typeof zoom==='number'?zoom:1;
  ctx.save();try{ctx.globalCompositeOperation='source-over';ctx.globalAlpha=.86;ctx.strokeStyle='#c4e3db';ctx.lineWidth=Math.max(1,1.25*z);
   ctx.beginPath();ctx.ellipse(q.x,q.y,9*z,4*z,0,0,Math.PI*2);ctx.stroke();}finally{ctx.restore();}stats.rings++;}
-if(typeof drawHero==='function'){const base=drawHero;drawHero=function(...a){try{if(on())ring();}catch(e){fail(e);}return base.apply(this,a);};}
+// R1785: 분신(R767·R945 수묵)은 이 안쪽에서 자리만 옮겨 drawHero 를 다시 부른다. 그 안쪽 부름에는 '내 위치' 타원을 깔지 않는다(분신 발밑마다 흰 타원이 남았다).
+let depth=0;
+if(typeof drawHero==='function'){const base=drawHero;drawHero=function(...a){try{if(!depth&&on())ring();}catch(e){fail(e);}depth++;try{return base.apply(this,a);}finally{depth--;}};}
 if(typeof draw==='function'){const base=draw;draw=function(...a){const r=base.apply(this,a);try{const m=marker();if(m&&prefs.ring&&solo()&&m.style.display!=='none'){m.style.display='none';stats.hidden++;}}catch(e){fail(e);}return r;};}
 function set(k,v){prefs[k]=!!v;try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}}
 window.__STORYWORLD_FEET_R143__=Object.freeze({revision:REV,set,inspect:()=>({revision:REV,prefs:{...prefs},stats:{...stats},lastError,browser:false,GPU:false})});
