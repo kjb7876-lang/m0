@@ -88213,6 +88213,11 @@
       "sha256": "23286bf2dbf163b44469fd3415abce2e598254ee315abc10917334ae612d2851"
     },
     {
+      "path": "decode-ahead-r1714.js",
+      "bytes": 24297,
+      "sha256": "81c766cc7b3a2c9673fb0f8a8cb39c55b816faeb28a92d9c99133a67168deaf9"
+    },
+    {
       "path": "delivery/additional-audio13-20261005/processed/sfx-candidate/Resonance_energy_gai__2-1791000424116-211cce07.ogg",
       "bytes": 33982,
       "sha256": "1ecabb4e4efd2aac32f2dfee0c2de5f237a69c22e2b184daac92d62eaeaed562"
@@ -88299,8 +88304,8 @@
     },
     {
       "path": "draw-cache-r1397.js",
-      "bytes": 12754,
-      "sha256": "5a28bcacbde8cba509413df9567501aab9b7a1286e9c6ff2ddb10b61968897ed"
+      "bytes": 12977,
+      "sha256": "6d91b88555df6e1dcb68810b7b942b9e5a0f6464008d3ff207263128ce635070"
     },
     {
       "path": "draw-reuse-r1200.js",
@@ -89154,8 +89159,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6596973,
-      "sha256": "9bc27ab8ea76cb24477eaeef34fc0eb47e1a9b8b3de3e2be568808a76ee742f5"
+      "bytes": 6597021,
+      "sha256": "10bc4304e06c979657d551a67b4496a43ef8a527e185b59b0871ad2861b2d66b"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -91278,9 +91283,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18255,
-  "totalBytes": 2484952018,
-  "webHTMLSha256": "9bc27ab8ea76cb24477eaeef34fc0eb47e1a9b8b3de3e2be568808a76ee742f5",
+  "fileCount": 18256,
+  "totalBytes": 2484976586,
+  "webHTMLSha256": "10bc4304e06c979657d551a67b4496a43ef8a527e185b59b0871ad2861b2d66b",
   "largest": [
     {
       "path": "index.html",
