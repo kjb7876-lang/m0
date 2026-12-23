@@ -184,4 +184,28 @@ const worldToScreen=(x,y)=>{const s=seen(new V(x,0,y));return{x:s[0]*PPU,y:-s[1]
 {const src=C('polish-r100.js'),m=/^ const compassTop=.*$/m.exec(src);ok('나침반 자리 계산(compassTop)이 있다',!!m);if(m){const F=vm.runInNewContext(m[0]+';compassTop');ok('띠가 나침반 자리로 내려오면 그 아래로',F(91,42)===97);ok('띠가 위에 있으면 원래 자리',F(34,42)===null&&F(42,42)===null);ok('경계: 띠가 없으면 원래 자리',F(0,42)===null&&F(NaN,42)===null);}
  ok('나침반 자리에 쓴다',/compassTop\(/.test(src.replace(m?m[0]:'','')));
  const html=fs.readFileSync(path.join(RT,'index.html'),'utf8'),w=/const bossMove=.*?;(?=const boss=liveEnemies)/.exec(html);ok('보스 무기 이름 옮기기(bossMove)가 있다',!!w);if(w){const F=vm.runInNewContext(w[0]+'bossMove');for(const k of ['caster','cleave','claws','ranged','none','',undefined,'constructor','r1313-hwando-weapon'])ok('한국말로: '+k,/^[가-힣 ]+$/.test(F(k)),F(k));}ok('영어 이름을 그대로 붙이지 않는다',!html.includes("'근접 예고 · '+boss.weapon"));}
+// ---- ⑰ 맞을 때 솟는 검은 그림자(R1286 ③): 새까만 덩어리가 아니라 결이 비치고, 끝에서 뚝 끊기지 않고 옅어진다 ----
+{const px=C('pixelfx-r163.js'),ts=(/^function tintedSheet\([\s\S]*?^(?=\/\/ play\()/m.exec(px)||[''])[0];ok('물들이는 함수를 읽었다',!!ts);
+ // 원본 시트의 대표 빛깔: 테두리 먹·바위 속·주황 결·흰 속, 그리고 빈 점과 반투명 점
+ const SRC=[[40,44,56,255],[84,76,80,255],[180,110,50,255],[235,232,225,255],[0,0,0,0],[180,110,50,128]];
+ const mk=()=>{const g={Math,Map,Infinity,fail:e=>{throw e;},stats:{},window:{},meta:null,out:[]};g.document={createElement:()=>{const c={getContext:()=>({drawImage(){},getImageData:()=>({data:Uint8ClampedArray.from(SRC.flat())}),putImageData:d=>{c.d=Array.from(d.data);}})};return c;}};
+  vm.createContext(g);vm.runInContext('const tinted=new Map();let tintedPx=0;const sheetPx=c=>1;'+ts+';this.F=tintedSheet;',g);return g.F;};
+ const F=mk(),im={width:6,height:1},B={a:[14,10,18],b:[72,60,88]},al=c=>[0,1,2,3,4,5].map(i=>c.d[i*4+3]);
+ const plain=F('x',im,{...B}),veil=F('x',im,{...B,veil:.8});
+ ok('회귀: veil 이 없으면 비침은 원본 그대로(다른 기술·몹 이펙트)',al(plain).join()==='255,255,255,255,0,128',al(plain));
+ ok('색은 veil 과 상관없이 같다',[0,1,2,3].every(i=>[0,1,2].every(k=>plain.d[i*4+k]===veil.d[i*4+k])));
+ const a=al(veil);ok('테두리는 남고 밝은 결일수록 비친다',a[0]>=240&&a[0]>a[1]&&a[1]>a[2]&&a[2]>=a[3]&&a[2]<=120,a);ok('결 차이가 눈에 보일 만큼(테두리와 결 100 이상)',a[0]-a[2]>=100,a);
+ ok('경계: 빈 점은 비어 있고 반투명 점은 더 진해지지 않는다',a[4]===0&&a[5]<=128&&a[5]>0,a);
+ ok('veil 있는 시트와 없는 시트를 따로 저장하고 다시 쓴다',plain!==veil&&F('x',im,{...B})===plain&&F('x',im,{...B,veil:.8})===veil);
+ for(const v of [0,NaN,undefined,-1])ok('경계: veil '+v+' 은 원본 비침',al(mk()('x',im,{...B,veil:v})).join()===al(plain).join());ok('경계: veil 이 1 보다 커도 음수로 넘치지 않는다',al(mk()('x',im,{...B,veil:5})).every(v=>v>=0&&v<=255));
+ const eg=C('ego-cloud-r1286.js'),sh=(/^function shadow\([\s\S]*?hitShadows\+\+;\}$/m.exec(eg)||[''])[0],cs=(/^const SIDE=.*$/m.exec(eg)||[''])[0];ok('그림자 부르는 곳을 읽었다',!!sh&&!!cs);
+ const run=dash=>{const plays=[];const g={window:{__STORYWORLD_PIXELFX_R163__:{play:(n,x,y,o)=>plays.push(o)}},stats:{dashHits:0,hitShadows:0}};vm.createContext(g);vm.runInContext("const RUP='pvfx-earth-rupture';let self=false,lastShadow=-9;const ownsR1340=()=>false,P=()=>({x:5,y:6}),T=()=>10,foeOf=()=>({x:4,y:6}),dashing=()=>"+dash+';'+cs+sh+';shadow({});',g);return plays;};
+ const LIFE=1;/* 20칸, 초당 20칸 */
+ for(const [nm,L,n] of [['보통 적중',run(false),2],['돌진 적중',run(true),1]]){ok(nm+': 솟는 수는 그대로',L.length===n,L);ok(nm+': 결이 비치게 부른다',L.every(o=>o.tint.veil>=.6&&o.tint.veil<=1),L);
+  ok(nm+': 끝나기 전에 옅어지기 시작해 마지막 칸은 20% 아래',L.every(o=>o.fade>0&&o.until>10&&o.until<=10+LIFE+1e-9&&(o.until-(10+LIFE-.05))/o.fade<=.2),L);ok(nm+': 솟는 앞부분은 옅어지지 않는다',L.every(o=>o.until-o.fade>=10.4),L);ok(nm+': 여전히 보인다',L.every(o=>o.alpha>=.5&&o.alpha<=.75),L);}}
+// ---- ⑱ 몹이 순간 이동할 때의 검은 연기: 어둡게 물들이는 모든 부름은 결이 비친다 ----
+{const lum=a=>.3*a[0]+.59*a[1]+.11*a[2];let n=0;for(const f of ['combat-flow-r425.js','mob-gaze-r268.js','mob-flank-r230.js','stranded-r280.js','mob-motion-r286.js'])C(f).split('\n').forEach((line,i)=>{if(!/pvfx-void-implosion|\bpuff\(/.test(line))return;
+  for(const m of line.matchAll(/tint:(?:o\.tint\|\|)?\{a:\[(\d+),(\d+),(\d+)\],b:\[[\d,]+\]([^}]*)\}/g)){if(lum(m.slice(1,4).map(Number))>=40)continue;n++;const v=/,veil:([\d.]+)/.exec(m[4]);ok(f+':'+(i+1)+' 검은 연기에 결이 비친다',!!v&&+v[1]>=.6&&+v[1]<=1,m[0]);}});
+ ok('검은 연기를 부르는 곳을 모두 읽었다(9곳)',n===9,n);
+ ok('회귀: 핏빛 조각 깨짐(R178)은 그대로',/a:\[100,6,16\],b:\[255,90,90\]\}/.test(C('effects-r178.js')));}
 const bad=checks.filter(c=>!c.pass);for(const c of bad)console.log('FAIL',c.name,JSON.stringify(c.detail)??'');console.log(`R1556 CPU ${checks.length-bad.length}/${checks.length}`);process.exit(bad.length?1:0);

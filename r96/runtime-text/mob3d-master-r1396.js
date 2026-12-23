@@ -55,7 +55,7 @@ function set(v){mode=v?'on':'off';explicit=true;try{localStorage.setItem(KEY,mod
 const showing=()=>explicit?mode==='on':mode!=='legacy'&&preferHere().length>0;
 const only2d=()=>{try{return LOCK2D.has(zone())||!!room.survivalR600;}catch(_){return false;}};
 // 누른 뒤 반응: 모델을 받는 동안 3D 칸이 깜빡이고, 다 뜨거나 받을 것이 없으면 멈춘다. 알림은 버튼 곁 말풍선(#mob3dTipR1780).
-const MODS=['MOB3D_R1312','MOB3D_R1315','MOB3D_R1316','MOB3D_R1317','MOB3D_R1322','BOSS3D_R1322C','MOB3D_R1329','MOB3D_R1330','BALROG3D_R1338','MOB3D_R1343','MOB3D_R1382','MOB3D_R1410'];
+const MODS=['MOB3D_R1312','MOB3D_R1315','MOB3D_R1316','MOB3D_R1317','MOB3D_R1322','BOSS3D_R1322C','MOB3D_R1329','MOB3D_R1330','BALROG3D_R1338','MOB3D_R1343','MOB3D_R1382','MOB3D_R1410','BOSS3D_R1590'];
 const now=()=>{try{return performance.now();}catch(_){return Date.now();}};
 function models(){const o={pending:0,failed:0,shown:0};for(const k of MODS)try{const m=window['__STORYWORLD_'+k+'__']?.inspect?.();if(!m)continue;const bad=(m.failed||[]).length;o.failed+=bad;o.shown+=Number(m.shown)||0;o.pending+=Math.max(0,(Number(m.stats?.loads)||0)-(m.loaded||[]).length-bad);}catch(_){}return o;}
 let busySince=null,tipText='',tipUntil=0;

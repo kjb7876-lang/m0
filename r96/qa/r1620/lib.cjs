@@ -4,6 +4,8 @@ const fs=require('fs'),path=require('path'),vm=require('vm');
 const R96=path.join(__dirname,'..','..'),ROOT=path.join(R96,'..'),SRC=path.join(R96,'client-source'),RT=path.join(R96,'runtime-text');
 const rd=f=>{try{return fs.readFileSync(f,'utf8');}catch(_){return'';}};
 const NAMES={data:'samong-set-r1620-data.js',engine:'samong-set-r1620.js'};
+//  장(章)마다 더해지는 자료 묶음: samong-set-r1621-rg.js …
+const PACKS=(()=>{try{return fs.readdirSync(SRC).filter(f=>/^samong-set-r16\d\d-(?!data)[a-z0-9]+\.js$/.test(f)).sort();}catch(_){return[];}})();
 
 // ---- 구역 지형 -------------------------------------------------------------------------------
 function world(){
@@ -29,7 +31,7 @@ function world(){
  return{sb,Z,SM,zones,layoutOf,marks,chests,wall};}
 
 // ---- 꾸밈 엔진 모래상자(실제 게임 전역의 최소 흉내) -------------------------------------------------
-function engine({pref=null,data=true,base={},ready=p=>/chest/.test(p)}={}){
+function engine({pref=null,data=true,packs=true,base={},ready=p=>/chest/.test(p)}={}){
  const log={props:[],raw:[],ground:[],drawn:[],frames:[],strokes:0,asked:[],draws:0,seen:null};
  const sb={console,Math,JSON,Date,Set,Map,WeakMap,WeakSet,Object,Array,Number,String,Boolean,Symbol,Error,Promise,isFinite,W:1280,H:720,zoom:1,time:0,cam:{x:15,y:15},player:{x:15,y:22,hp:10},room:null,
   localStorage:{getItem:k=>k==='storyworld.r1620.set'?pref:null,setItem(){}},document:{readyState:'complete',addEventListener(){}},Image:class{},
@@ -37,13 +39,14 @@ function engine({pref=null,data=true,base={},ready=p=>/chest/.test(p)}={}){
   ctx:{save(){},restore(){this.moved=false;},beginPath(){},moveTo(){},lineTo(){},quadraticCurveTo(){},stroke(){log.strokes++;},translate(){this.moved=true;},scale(){},rotate(){},arc(){},ellipse(){},createRadialGradient(){const g={moved:!!this.moved,n:0,last:1,addColorStop(u,c){g.n++;if(u===1)g.last=Number((/,\s*([\d.]+)\)$/.exec(c)||[,1])[1]);}};return g;},fill(){/* 실제 기록기는 번지는 빛을 호(arc) 칠로 받지 않는다(2026-12-23 실측) → 네모 칠만 센다 */},fillRect(){const g=this.fillStyle;if(g&&g.addColorStop)log.ground.push({owner:log.owner,placed:g.moved,stops:g.n,last:g.last,drawnBefore:log.drawn.length});},scope(o,f){log.owner=o;const r=f();log.owner=null;return r;}},
   drawAssetFrame3(p,f,x,y,h,o){log.frames.push({path:p,rect:f.assetFrame.sourceRect.slice(),x,y,h,o,owner:log.owner});},
   readyImage:p=>ready(p)?{image:{}}:null,ensureImages(l){log.asked.push(...l);return Promise.resolve();},
-  drawProp(p){log.props.push(p.id);log.raw.push(p);log.drawn.push({id:p.id,path:p.path,height:p.height});},
+  drawProp(p){log.props.push(p.id);log.raw.push(p);log.drawn.push({id:p.id,path:p.path,height:p.height,...(p.samongR103?{samongR103:p.samongR103}:{})});},
   draw(){log.draws++;log.seen=sb.room.props.map(p=>p.id||p.r1620);log.stains=(sb.room.r299Decals||[]).length;for(const p of sb.room.props)sb.drawProp(p);return'drawn';},
   blocked:(x,y,r,w)=>x<0||y<0,tick(){sb.time+=.5;return'tick';},
   __STORYWORLD_TILES_R118__:{regions:{}},...base};
  sb.window=sb;sb.StoryPhase1={ThreeRenderer:class{createSpatial(){this.spatialRoot={add:g=>{(this.added||(this.added=[])).push(g);}};return'spatial';}}};
  vm.createContext(sb);
  if(data)vm.runInContext(rd(path.join(SRC,NAMES.data)),sb,{filename:NAMES.data});
+ if(data&&packs)for(const f of PACKS)vm.runInContext(rd(path.join(SRC,f)),sb,{filename:f});
  vm.runInContext(rd(path.join(SRC,NAMES.engine)),sb,{filename:NAMES.engine});
  return{sb,log,A:sb.__STORYWORLD_SAMONG_SET_R1620__};}
 
@@ -51,4 +54,4 @@ function webp(file){let b;try{b=fs.readFileSync(file);}catch(_){return null;}if(
  if(t==='VP8 ')return[b.readUInt16LE(26)&0x3fff,b.readUInt16LE(28)&0x3fff,b.length];
  if(t==='VP8L'){const v=b.readUInt32LE(21);return[(v&0x3fff)+1,((v>>14)&0x3fff)+1,b.length];}
  if(t==='VP8X')return[b.readUIntLE(24,3)+1,b.readUIntLE(27,3)+1,b.length];return null;}
-module.exports={fs,path,vm,R96,ROOT,SRC,RT,rd,NAMES,world,engine,webp};
+module.exports={fs,path,vm,R96,ROOT,SRC,RT,rd,NAMES,PACKS,world,engine,webp};
