@@ -1,0 +1,9 @@
+ok   한 장면은 층마다 한 번씩 세 번 그린다(기준)
+FAIL 일의 양: 세 번 모두 빛의 종류와 수가 같다(바뀌면 빛 받는 재질이 셰이더를 다시 고른다) ["[[\"AmbientLight\",1],[\"DirectionalLight\",1]]","[[\"AmbientLight\",1],[\"DirectionalLight\",1],[\"PointLight\",2]]","[[\"AmbientLight\",1],[\"DirectionalLight\",1]]"]
+FAIL 일의 양: 세기가 0인 빛은 계산에 넣지 않는다 [[{"type":"DirectionalLight","power":1.7},{"type":"AmbientLight","power":0.9}],[{"type":"DirectionalLight","power":1.7},{"type":"AmbientLight","power":0.9},{"type":"PointLight","power":0},{"type":"PointLight","power":0}],[{"type":"DirectionalLight","power":1.7},{"type":"AmbientLight","power":0.9}]]
+ok   빛의 합은 그대로다(해 1.7 + 둘레빛 .9)
+FAIL 지역을 바꾼 뒤에도 같다
+ok   세 번 모두 모든 물체(조각·움직이는 3D 몸과 그 팔다리)의 자리가 처음부터 셈한 값과 같다
+FAIL 일의 양: 조각 300개가 있어도 행렬 곱셈이 장면마다 60번을 넘지 않는다 [300,918]
+ok   나중에 장면에 바로 넣은 물체도 자리를 잡는다
+R1705 CPU 4/8

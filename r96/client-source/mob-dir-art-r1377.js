@@ -62,8 +62,9 @@ const SM_PRE=/^(?:(?:보스격|보스|중간보스|준보스|출현 둥지)\s*·
 function smName(e){if(!String(e?.id||'').startsWith('sm103:')&&!(e?.r1206Fill&&e.samongR103)&&!(typeof room!=='undefined'&&room?.survivalR600?.roster?.samongKey))return '';/* R1438: 무한생존 사몽 16장(R1006, 명단 samongKey)도 같은 이름이라 같은 새 그림 */return String(e.name||'').replace(SM_PRE,'').replace(SM_SUF,'').trim();}
 /* R1408 같은 지역 이름 맞춤: 같은 지역에서 엔진 id 와 몹 이름이 엇갈린다(보랏빛 알집지기 4 = dist01-sp1, 표는 dist01-sp2 / 재 나방 우두머리 = dist01-s1 / 뿌리 추적자 = a11-c1).
    id 표의 game 이 이름과 안 맞으면 버리기만 하던 것 → 그 지역('<id>@<지역>') full 표 가운데 game 줄기가 이름에 든 것(긴 이름 먼저). 다른 지역·game 없는 표로는 번지지 않는다 */
-let NIDX=null,NN=-1;
-function nameIdx(D){const ks=Object.keys(D);if(NIDX&&NN===ks.length)return NIDX;NIDX=new Map();NN=ks.length;
+/* R1702: 표가 늘었는지 보려고 부를 때마다(몹 한 마리에 세 번) 열쇠 수백 개를 세던 것 → 게임 시간이 바뀔 때 한 번만 센다(시간이 멈춘 화면에서는 256번에 한 번). 표를 바꿔 끼우면 바로 다시 만든다 */
+let NIDX=null,NN=-1,ND=null,NT=NaN,NC=0;
+function nameIdx(D){const t=T();if(NIDX&&ND===D&&NT===t&&++NC<256)return NIDX;const ks=Object.keys(D),same=NIDX&&ND===D&&NN===ks.length;ND=D;NT=t;NC=0;if(same)return NIDX;NIDX=new Map();NN=ks.length;
  for(const k of ks){const v=D[k],at=k.indexOf('@');if(at<=0||!v||!v.full||v.own)continue;/* R1395m own: 제 엔진 id 에만(이름 맞춤으로 번지지 않음) */const g=String(v.game||'').trim().replace(/\s+\d+$/,'')/* R1418: 표 이름 끝 번호('기계화 망각거미 1')는 떼고 맞춘다 — 무한생존은 같은 몹을 다른 엔진 id 로 낸다 */;if(g.length<2)continue;const z=k.slice(at+1);let L=NIDX.get(z);if(!L)NIDX.set(z,L=[]);L.push([g,v]);}
  for(const L of NIDX.values())L.sort((a,b)=>b[0].length-a[0].length);return NIDX;}
 function byName(D,z,nm){const L=z&&nm?nameIdx(D).get(z):null;if(!L)return null;for(const [g,v] of L)if(nm.includes(g))return v;return null;}

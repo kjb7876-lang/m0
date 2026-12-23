@@ -82,7 +82,9 @@ if(typeof window.addEventListener==='function'){window.addEventListener('keydown
 let depth=0,susp=0,scale=1;
 const inScope=()=>depth>0&&susp===0&&scale!==1;
 function scoped(sc,fn,self,args){const prev=scale;scale=sc;depth++;stats.scoped++;try{return fn.apply(self,args||[]);}finally{depth--;scale=prev;if(depth===0)scale=1;}}
-const H=Math.hypot;
+// R1711: 이 감싸기가 맨 안쪽(원래 함수 바로 위)이면 보통 숫자 둘은 여기서 바로 센다. V8 이 두 수에 쓰는 식(큰 쪽으로 나눠 제곱해 더함)과 같아 값이 비트까지 같다.
+//  0·무한·NaN·숫자 아닌 값·셋 이상은 원래 함수에 맡긴다. 다른 감싸기 위에 있을 때는 그 감싸기의 배율이 걸리도록 늘 그대로 부른다.
+const N=Math.hypot,H=!/\[native code\]/.test(Function.prototype.toString.call(N))?N:function(a,b){if(arguments.length===2&&typeof a==='number'&&typeof b==='number'){const x=a<0?-a:a,y=b<0?-b:b,m=x>y?x:y;if(m>0&&m<Infinity){const u=x/m,v=y/m;return Math.sqrt(u*u+v*v)*m;}return N(a,b);}return N.apply(Math,arguments);};
 try{Object.defineProperty(Math,'hypot',{configurable:true,writable:true,enumerable:false,value:function hypot(a,b){const v=arguments.length===2?H(a,b):H.apply(Math,arguments);return depth>0&&susp===0&&scale!==1?v/scale:v;}});}catch(e){fail(e);}
 const wrapG=(name,make)=>{try{const b=globalThis[name];if(typeof b!=='function'||b.__r663)return false;const f=make(b);f.__r663=true;globalThis[name]=f;return true;}catch(e){fail(e);return false;}};
 const casts=new Map();// 시전 번호 → 칸(W·E·R 지연 작업용)
