@@ -59,6 +59,14 @@ def cult02():
     s.solo(s.all(),G,12,sep=7.5,lim=0)
     row=[('p_tank',-1.9,-1.0),('p_tank',0,-1.0),('p_tank',1.9,-1.0),('p_tank',-1.9,1.0),('p_tank',0,1.0),('p_tank',1.9,1.0),glow_pt(4.0,.36,R,0)]
     s.sights([(A+'p8-bay.webp',{},None)],[row,[('p_pump',0,-.9),('p_tank',-.8,.9),('p_tank',1.0,.9),glow_pt(2.8,.32,R,0)],I[1],[('p_tank',-.95,0),('p_tank',.95,0),glow_pt(2.4,.34,R)],[('p_tank',0,0),glow_pt(2.0,.34,R)],[('p_pump',0,0)]])
+    # 칸 번호가 바닥의 배수 홈(4.5칸마다)에 갈리지 않게: 번호 셋의 간격을 4.5칸으로 맞추고 세로 자리를 홈 사이(4.5의 배수)에 둔다
+    for d in z.d['decal']:
+        if not d[0].endswith('p8-bay.webp'):continue
+        R0,cx,cy=(d[3]-d[1])/2,(d[1]+d[3])/2,(d[2]+d[4])/2;K=4.5/.62;ok=lambda x,y:all((math.floor(x+i),math.floor(y+j)) in s.C for i in np.arange(-6.4,6.5,.8) for j in np.arange(-6.4,6.5,.8)) and all(max(abs(q[1]-x),abs(q[2]-y))>4.6 or q[0].startswith('white') for q in z.d['props'] if not(len(q)>3 and q[3].get('up')))
+        C=sorted((math.hypot(x-cx,y-cy),x,y) for x in(cx-1,cx-.5,cx,cx+.5,cx+1) for y in(4.5*(round(cy/4.5)+i) for i in(-1,0,1)))
+        for r,x,y in C:
+            if r<3.4 and ok(x,y):d[1:5]=[round(x-K,2),round(y-K,2),round(x+K,2),round(y+K,2)];print('칸 번호',round(r,1),x,y);break
+        else:print('칸 번호 그대로',cx,cy)
     s.tree(s.gate(),s.ends(('p_tank','p_flesh','p_pump')),0x1a1214,.13,.80,lane=.0)
     return s
 # ── 돌아오는 현실의 기억: 서로 다른 두 현실의 방이 번갈아 붙었다 ────────────────────

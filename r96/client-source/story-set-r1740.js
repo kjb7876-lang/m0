@@ -107,14 +107,14 @@ function ribbon(w,P,span){const pos=[],uv=[],idx=[],k=P.length/2;if(k<2)return{p
   if(i)u+=Math.hypot(x-P[2*i-2],y-P[2*i-1])/(span||w);pos.push(x-dy*w/2,0,y+dx*w/2,x+dy*w/2,0,y-dx*w/2);uv.push(u,0,u,1);if(i)idx.push(2*i-2,2*i-1,2*i,2*i-1,2*i+1,2*i);}
  return{pos,uv,idx};}
 const flowAt=(t,speed,still)=>still?0:((-t*speed)%1+1)%1;
-//  깔개 [그림, x0,y0,x1,y1, {color,a,z(겹침 차례),turn(90도),rep:[가로,세로 되풀이]}] — 같은 그림·같은 설정은 한 판으로 모아 그린다.
+//  깔개 [그림, x0,y0,x1,y1, {color,a,z(겹침 차례),turn(90도),rep:[가로,세로 되풀이],raw(난간 너머로 멀리 보이는 장면: 수묵·등불을 건너뛰고 제 색 그대로)}] — 같은 그림·같은 설정은 한 판으로 모아 그린다.
 function flat(r,m){const T=r.T,G=new T.Group();G.name='r1740-floor';G.userData.r1740=true;const own=o=>{r.spatialResources?.add(o);return o;};
  const add=(g,mat,y,order,name)=>{try{if(r.sightState24)window.StoryPhase1?.attachSight24?.(mat,r.sightState24);}catch(_){}const me=new T.Mesh(own(g),own(mat));me.name=name;me.position.y=y;me.layers.set(2);me.renderOrder=order;me.userData.presentationOnly=true;me.userData.r1740=true;G.add(me);stats.meshes++;return me;};
  const base={transparent:true,depthWrite:false,toneMapped:false,side:T.DoubleSide,polygonOffset:true},sets=new Map();
- for(const d of m.z.decal||[]){const o=d[5]||{},k=[d[0],o.color??'',o.a??1,o.z||0,o.glow?1:0,(o.rep||[]).length].join('|');let s=sets.get(k);if(!s)sets.set(k,s={d,o,pos:[],uv:[],idx:[]});const[,x0,y0,x1,y1]=d,[ru,rv]=o.rep||[1,1],u=o.turn?[[0,rv],[0,0],[ru,0],[ru,rv]]:[[0,rv],[ru,rv],[ru,0],[0,0]],n=s.pos.length/3;
+ for(const d of m.z.decal||[]){const o=d[5]||{},k=[d[0],o.color??'',o.a??1,o.z||0,o.glow?1:0,o.raw?1:0,(o.rep||[]).length].join('|');let s=sets.get(k);if(!s)sets.set(k,s={d,o,pos:[],uv:[],idx:[]});const[,x0,y0,x1,y1]=d,[ru,rv]=o.rep||[1,1],u=o.turn?[[0,rv],[0,0],[ru,0],[ru,rv]]:[[0,rv],[ru,rv],[ru,0],[0,0]],n=s.pos.length/3;
   s.pos.push(x0,0,y0,x1,0,y0,x1,0,y1,x0,0,y1);s.uv.push(...u.flat());s.idx.push(n,n+2,n+1,n,n+3,n+2);}
  for(const s of sets.values()){const o=s.o,g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(s.pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(s.uv,2));g.setIndex(s.idx);g.computeBoundingSphere();
-  /* 빛(창에서 든 햇빛·문틈의 빛)은 더하기로 섞는다 — 이름의 glow 는 등불 빛(R451)·수묵(R1055)이 건너뛰는 표시 */const mat=new T.MeshBasicMaterial({...base,color:new T.Color(o.color??0xffffff),opacity:0,polygonOffsetFactor:-2-(o.z||0),...(o.glow?{blending:T.AdditiveBlending}:{})}),me=add(g,mat,.012+.004*(o.z||0),-24+(o.z||0),o.glow?'r1740-glow':'r1740-decal');me.visible=false;const q=pic(s.d[0]),put=im=>{if(r.disposed)return;const t=new T.Texture(im);t.colorSpace=T.SRGBColorSpace;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;if(o.rep)t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=Math.min(8,r.renderer?.capabilities?.getMaxAnisotropy?.()||1);t.needsUpdate=true;own(t);mat.map=t;mat.opacity=o.a??1;mat.needsUpdate=true;me.visible=true;};q.ready?put(q.im):q.wait.push(put);}
+  /* 빛(창에서 든 햇빛·문틈의 빛)은 더하기로 섞는다 — 이름의 glow 는 등불 빛(R451)·수묵(R1055)이 건너뛰는 표시 */const mat=new T.MeshBasicMaterial({...base,color:new T.Color(o.color??0xffffff),opacity:0,polygonOffsetFactor:-2-(o.z||0),...(o.glow?{blending:T.AdditiveBlending}:{})}),me=add(g,mat,.012+.004*(o.z||0),-24+(o.z||0),o.glow?'r1740-glow':o.raw?'r1740-decal-noglow':'r1740-decal');me.visible=false;const q=pic(s.d[0]),put=im=>{if(r.disposed)return;const t=new T.Texture(im);t.colorSpace=T.SRGBColorSpace;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;if(o.rep)t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=Math.min(8,r.renderer?.capabilities?.getMaxAnisotropy?.()||1);t.needsUpdate=true;own(t);mat.map=t;mat.opacity=o.a??1;mat.needsUpdate=true;me.visible=true;};q.ready?put(q.im):q.wait.push(put);}
  if((m.z.line||[]).length)add(strips(T,m.z.line),new T.MeshBasicMaterial({...base,vertexColors:true,polygonOffsetFactor:-8}),.034,-15,'r1740-line');
  if((m.z.beam||[]).length)add(strips(T,m.z.beam),new T.MeshBasicMaterial({...base,vertexColors:true,polygonOffsetFactor:-9,blending:T.AdditiveBlending}),.036,-14,'r1740-beam-glow');/* 빛의 길·빛나는 결: 더하기로 섞는다 */
  for(const[path,color,w,a,P,speed=0]of m.z.flow||[]){const q=ribbon(w,P,w*2),g=new T.BufferGeometry();if(!q.idx.length)continue;g.setAttribute('position',new T.Float32BufferAttribute(q.pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(q.uv,2));g.setIndex(q.idx);g.computeBoundingSphere();
@@ -146,10 +146,12 @@ const bare=r=>{try{const z=specOf(r||now());return!!z&&!z.wallDecor;}catch(e){fa
 //  terrain-readability-r323(바닥·벽 밝기 단계)이 세계를 그리기 직전에 묻는다 → 이 지역의 바닥·벽·벽 윗면 밝기·색온도(수묵 R1055 뒤에 곱해지는 값).
 //   같은 때에: 꿈에서 깬 자리(awake)는 사몽 회색(R75)을 걷고, 바깥 바닥(yard)은 가라앉히고, 살빛 바깥 무늬(R186·R188)는 먹빛으로 둔다.
 const seen=new WeakMap(),off=new Map();
-function yard(r3,hide){if(!hide&&!off.size)return;/* 바깥 바닥 판은 엔진이 보임(visible)을 매 장면 되돌리므로 층(layers)으로 숨긴다 */
- for(const[o,v]of off)if(!hide||!o.parent){o.layers.mask=v;off.delete(o);}
- if(hide)for(const e of r3.backdropRows?.values?.()||[]){const o=e.mesh||e;if(o?.layers&&o.layers.mask){off.set(o,o.layers.mask);o.layers.mask=0;}}}
-function tone(r3){try{const r=now(),m=r?rowsOf(r):null;yard(r3,!!m&&m.z.yard===0);if(!m)return null;const z=m.z;if(z.walls)walls(r3,z);if(z.flow)flows(r3);
+function yard(r3,z){const L=new Set();/* 엔진이 보임(visible)을 매 장면 되돌리므로 층(layers)으로 숨긴다. yard:0 = 바깥 바닥 판, road:0 = 옛 도로 표시(R1366 횡단보도·물웅덩이·고리: 이 지역의 새 바닥 그림이 대신한다) */
+ if(z?.yard===0)for(const e of r3.backdropRows?.values?.()||[])L.add(e.mesh||e);
+ if(z?.road===0)for(const o of r3.spatialRoot?.children||[])if(/^r1366-/.test(o.name||''))o.traverse(c=>L.add(c));
+ for(const[o,v]of off)if(!L.has(o)||!o.parent){o.layers.mask=v;off.delete(o);}
+ for(const o of L)if(o?.layers?.mask){off.set(o,o.layers.mask);o.layers.mask=0;}}
+function tone(r3){try{const r=now(),m=r?rowsOf(r):null;yard(r3,m?.z);if(!m)return null;const z=m.z;if(z.walls)walls(r3,z);if(z.flow)flows(r3);
  if(z.awake)for(const M of[r3.floorRows,r3.wallRows,r3.backdropRows])for(const e of M?.values?.()||[]){const o=e.mesh||e;for(const q of Array.isArray(o.material)?o.material:[o.material]){const u=q&&r3.renderer?.properties?.get?.(q)?.uniforms?.samongToneR75;if(u)u.value=0;}}
  if(z.yard!=null){const b=r3.backgroundMaterial;if(z.yard&&b?.color&&seen.get(b)!==b.map){seen.set(b,b.map);b.color.setScalar(z.yard);}
   for(const o of r3.spatialRoot?.children||[])if(/^r18[68]-/.test(o.name||'')&&o.material?.map){o.material.color.setRGB(.05,.05,.06);}}

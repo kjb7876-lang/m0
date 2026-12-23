@@ -5,7 +5,7 @@
 const fs=require('fs'),path=require('path'),vm=require('vm'),{execFileSync}=require('child_process');
 const {ROOT,src,engine}=require('./lib.cjs');
 const rows=[];const ok=(n,p,d)=>{rows.push(!!p);console.log((p?'ok   ':'FAIL ')+n+(p||d===undefined?'':' :: '+JSON.stringify(d).slice(0,500)));};
-const WANT=['cult01','cult02','cult05','cult06','cult03','cult04'];
+const WANT=['murder01','murder02','murder04','murder03','cult01','cult02','cult05','cult06','cult03','cult04'];
 const E=engine(),D=E.A.data,Z=D.zone,file=p=>path.join(ROOT,'r96/runtime-text',p),has=Object.keys(Z).filter(id=>Z[id].door);
 ok('8부 여섯 지역에 제 문 그림이 있다',WANT.every(id=>Z[id]?.door),WANT.filter(id=>!Z[id]?.door));
 ok('두 지역이 같은 문을 쓰지 않는다',new Set(has.map(id=>Z[id].door)).size===has.length&&has.length>=6,has.length);

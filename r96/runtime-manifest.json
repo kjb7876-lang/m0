@@ -35033,6 +35033,26 @@
       "sha256": "01ba99e4593524ed2a9615fb709e364b2730f0bb125c2a63ef0e0dd5fa6a0d66"
     },
     {
+      "path": "assets/r1740/atlas/murder01.webp",
+      "bytes": 61024,
+      "sha256": "abe155aa71d37f067b7aca5527277595a6d7f24af37c8d98682c0cd7d3592069"
+    },
+    {
+      "path": "assets/r1740/atlas/murder02.webp",
+      "bytes": 48156,
+      "sha256": "6f841c9b3f17cf52e1b43da09c08aab72c546e948592f4460c9f6de631fe05cc"
+    },
+    {
+      "path": "assets/r1740/atlas/murder03.webp",
+      "bytes": 187084,
+      "sha256": "7da8aa87a49a18f2257c657fcb35043d2f6b1161549b2e3f4ed77ed154481dca"
+    },
+    {
+      "path": "assets/r1740/atlas/murder04.webp",
+      "bytes": 70394,
+      "sha256": "845fec84b87135b043191adaf5ca7b6c61cbaf7d724f45faa96e833d02188760"
+    },
+    {
       "path": "assets/r1740/atlas/village.webp",
       "bytes": 44228,
       "sha256": "c7a9c93b63afc76bb5ffd175fd15ff9378278b6c7b257ef7d964371fcd53872d"
@@ -35128,6 +35148,131 @@
       "sha256": "9f28cb14e7df842829851a9013e3f641d0eb1df1703684744165e8dd73586aee"
     },
     {
+      "path": "assets/r1740/decal/p7-asph.webp",
+      "bytes": 114964,
+      "sha256": "7455a3ed0e6c3e24e802536a16d6b1ddd4d4953324e5f719b49b4368c6c53a11"
+    },
+    {
+      "path": "assets/r1740/decal/p7-below.webp",
+      "bytes": 42698,
+      "sha256": "5d5e2c696832e539ab0b94355c0400a865b338360a011d1af163ee7d83374926"
+    },
+    {
+      "path": "assets/r1740/decal/p7-burn-a.webp",
+      "bytes": 42630,
+      "sha256": "83d00678b347c78b810bab24a236269acaf58bc15f71642024f00fba30e680e0"
+    },
+    {
+      "path": "assets/r1740/decal/p7-burn-b.webp",
+      "bytes": 49038,
+      "sha256": "a2a4983d3886bb6b1e8e15af15072cd6ce804182528bcb80096f8d9f63e6333c"
+    },
+    {
+      "path": "assets/r1740/decal/p7-cross-b.webp",
+      "bytes": 106050,
+      "sha256": "6d5809584812681996a0e70f11e3403925f0d430e076cbed7443bb2ea2baf974"
+    },
+    {
+      "path": "assets/r1740/decal/p7-cross.webp",
+      "bytes": 115166,
+      "sha256": "c10caf3c7499f6cf6a2e7fb60e0f880fcda45d6e6ddfcf7cfd58c59d73fe8e94"
+    },
+    {
+      "path": "assets/r1740/decal/p7-emblem.webp",
+      "bytes": 181616,
+      "sha256": "bdf1c5b8a5768a75eccff4ff206c7f63d5c3cbe24cc92d1a12bd48415d78321d"
+    },
+    {
+      "path": "assets/r1740/decal/p7-jang.webp",
+      "bytes": 35646,
+      "sha256": "249046211dbf32f23dc9f60ba9acb8640051d621b95dc1d959fdf9a532d712ea"
+    },
+    {
+      "path": "assets/r1740/decal/p7-lane.webp",
+      "bytes": 1890,
+      "sha256": "2106a16377d91a86cd4212e1c6346d99f3f8bd12a1fc82e403a4b92d70ed0a0a"
+    },
+    {
+      "path": "assets/r1740/decal/p7-lobby.webp",
+      "bytes": 12244,
+      "sha256": "5cfc291b33a44cbc0f4b8fc0bc72bc673dce448705238001cc8aca4d82a84f33"
+    },
+    {
+      "path": "assets/r1740/decal/p7-loop.webp",
+      "bytes": 286356,
+      "sha256": "6e9740ac65d0b2cc41a3f7f7dc65977a039efb72496c7b46dcf0751119971f09"
+    },
+    {
+      "path": "assets/r1740/decal/p7-park.webp",
+      "bytes": 41882,
+      "sha256": "62647ac1bc1121142ec27283893125faadc302a91657e899099a824acd6f829d"
+    },
+    {
+      "path": "assets/r1740/decal/p7-proof.webp",
+      "bytes": 81744,
+      "sha256": "0b045e665e8698d823f546c2bfa5921f5c55c5b2b9bda06064f925d6041388c0"
+    },
+    {
+      "path": "assets/r1740/decal/p7-puddle-a.webp",
+      "bytes": 14116,
+      "sha256": "fbd8c66cfe8e0d2ddb8151e27fedd85036ec4b250a7fcb279ad8d2f3e0c5a85f"
+    },
+    {
+      "path": "assets/r1740/decal/p7-puddle-b.webp",
+      "bytes": 12526,
+      "sha256": "79a637aa4eb52e1ce83908841554269377b297692031e6c4ebaced1903efac93"
+    },
+    {
+      "path": "assets/r1740/decal/p7-rug.webp",
+      "bytes": 238896,
+      "sha256": "ca767b22c635546388d90199802e48e4c59ca2a2009118b39337c5519ba204a8"
+    },
+    {
+      "path": "assets/r1740/decal/p7-serv.webp",
+      "bytes": 117552,
+      "sha256": "57cafd0c935b15003ce223584cbe4fea1d37a0f9a56b088966f20e72bc8eb154"
+    },
+    {
+      "path": "assets/r1740/decal/p7-skid.webp",
+      "bytes": 45708,
+      "sha256": "1ce6c907b6d6f194ab3f59be84ac4afb4191f7a7740ed196a7a21775f11c2621"
+    },
+    {
+      "path": "assets/r1740/decal/p7-state.webp",
+      "bytes": 53648,
+      "sha256": "d42755cc49ba8f5c43e110eca850c3a7c00d34f81fa8185ee9990f36fa4545cf"
+    },
+    {
+      "path": "assets/r1740/decal/p7-w-brick.webp",
+      "bytes": 54212,
+      "sha256": "9d61dbc41640f46836b3d9327a65781dea20755422d0850a26e25d435a4bbb0d"
+    },
+    {
+      "path": "assets/r1740/decal/p7-w-hoard.webp",
+      "bytes": 26774,
+      "sha256": "02684945ca3edc2c1979be7bf4c01f5f7e5b21856a1dd7ce365ee8cf9f673c95"
+    },
+    {
+      "path": "assets/r1740/decal/p7-w-paper.webp",
+      "bytes": 22060,
+      "sha256": "cfa683dbb15324d6b68cab260218d517d7e3b7ae2aa57d92dc1e5964dd74951a"
+    },
+    {
+      "path": "assets/r1740/decal/p7-w-serv.webp",
+      "bytes": 60988,
+      "sha256": "ee2e4e776a3b2b4815fe3977f216f361b6b7a745bcfca29a339d8bff002aa957"
+    },
+    {
+      "path": "assets/r1740/decal/p7-walk.webp",
+      "bytes": 23644,
+      "sha256": "7bd674c7a3267312cd7846075cdf626450a6a7a4f602448662cff7e23029daa7"
+    },
+    {
+      "path": "assets/r1740/decal/p7-walkman.webp",
+      "bytes": 56276,
+      "sha256": "7829f337cf84ca9e674f17ec7de55d284780cbefb7554e8b3be959abc176ff84"
+    },
+    {
       "path": "assets/r1740/decal/p8-bay.webp",
       "bytes": 189888,
       "sha256": "751cad92eff1086b1f7a0ccdef93fe80eac49f8a2dcb71e57cf8de6a1c7a2d22"
@@ -35144,8 +35289,8 @@
     },
     {
       "path": "assets/r1740/decal/p8-ops.webp",
-      "bytes": 226164,
-      "sha256": "fa5c04933fcc98af47078655ac950ba7b8f915876ee4e16aec4485cd8d9557b2"
+      "bytes": 242672,
+      "sha256": "c09d41a86f9ef4fe69ce4225f24e485114881bde3a64ddb7c7d36302de7b43ad"
     },
     {
       "path": "assets/r1740/decal/p8-rings.webp",
@@ -35208,6 +35353,26 @@
       "sha256": "12b3576ae53a59f6776a426eae0423dc42f731f8a7d0f7d0f32d162b0c2575e7"
     },
     {
+      "path": "assets/r1740/doors/murder01.webp",
+      "bytes": 60868,
+      "sha256": "6cf60ef333dad866745d0ace46d78a2167d92d6b05273b77afba0b134a65f3a6"
+    },
+    {
+      "path": "assets/r1740/doors/murder02.webp",
+      "bytes": 28870,
+      "sha256": "49e7bd72d6b91612be15a7de57d57df572d9660b40f4f4d444c704c0d01dd391"
+    },
+    {
+      "path": "assets/r1740/doors/murder03.webp",
+      "bytes": 39232,
+      "sha256": "b42c897fc119e5dd57fd47c5c9daf0a032ff2bcc6bc8417004375a4a4ce073ba"
+    },
+    {
+      "path": "assets/r1740/doors/murder04.webp",
+      "bytes": 46000,
+      "sha256": "534011c828ae463e91080da422871967793ce7f8137a93661fe8feac885b3b5b"
+    },
+    {
       "path": "assets/r1740/tiles/m1room.webp",
       "bytes": 193646,
       "sha256": "1546655ceb51a1394190d2a8c9197c8d028491242637ed8defbefed839e0d910"
@@ -35226,6 +35391,26 @@
       "path": "assets/r1740/tiles/m4ward.webp",
       "bytes": 43422,
       "sha256": "5f975b6948bc7f060cc77bf360d80b45f90ec7327275ffa75c48bd02b95ff0fe"
+    },
+    {
+      "path": "assets/r1740/tiles/p7hotel.webp",
+      "bytes": 138670,
+      "sha256": "aaf63e311b75becda4b44d69ea3c99bf5da85b2c2b18894573cadca0f16a70fb"
+    },
+    {
+      "path": "assets/r1740/tiles/p7road.webp",
+      "bytes": 439794,
+      "sha256": "62554318ae657f5a8fee1112810ed315949cb20781e8de7bc8c91eb14b7ae92c"
+    },
+    {
+      "path": "assets/r1740/tiles/p7roof.webp",
+      "bytes": 439094,
+      "sha256": "6e158dec4de72ed5b4736cc85c59c6ad2fd61c66b59c9d1417e20dc82a0ae600"
+    },
+    {
+      "path": "assets/r1740/tiles/p7villa.webp",
+      "bytes": 266060,
+      "sha256": "b76b8e37a0f04ce7c24fe206450faa720b080917916224fb8c784c1bf02df7c7"
     },
     {
       "path": "assets/r1740/tiles/p8bind.webp",
@@ -87989,8 +88174,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6595209,
-      "sha256": "c4b7668177228fb4fb2aa80e7b723e8e8342b5ccef8ed60643721eac6f3443ba"
+      "bytes": 6595257,
+      "sha256": "f6e4edc46801b22d61c4033812e749e21124bc47458c7cd7eebc14ed592b7d7f"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -89613,14 +89798,19 @@
       "sha256": "2d7eab858b5ef9cc687462950b916d5d0c0e73130c1846bafe52b5963c3181ef"
     },
     {
+      "path": "story-set-r1740-p7.js",
+      "bytes": 64269,
+      "sha256": "afc8b1dfd733d2e8dc4027627ee63ba049086cb12da61e18991a0f5a0251ea82"
+    },
+    {
       "path": "story-set-r1740-p8.js",
-      "bytes": 134119,
-      "sha256": "ff5fdbc79a55dd899f5c1a66ae9957e70fdf6b1ca5b26950127df7611b93b312"
+      "bytes": 134186,
+      "sha256": "68475fbaba9b29ea5692f73c078fd52ab5b74f1e5a8709f7a8e640446c49c70b"
     },
     {
       "path": "story-set-r1740.js",
-      "bytes": 26806,
-      "sha256": "766228b98f635bbc56066509d3af1c0b053d42f9d5aeadaf59920df4920fcad7"
+      "bytes": 27173,
+      "sha256": "ff1f29a4c7cffb9bfc7f632f71d610e00f9f533b7a33ddd25a851b182c4eb355"
     },
     {
       "path": "stranded-r280.js",
@@ -90093,9 +90283,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18018,
-  "totalBytes": 2452364550,
-  "webHTMLSha256": "c4b7668177228fb4fb2aa80e7b723e8e8342b5ccef8ed60643721eac6f3443ba",
+  "fileCount": 18056,
+  "totalBytes": 2456109379,
+  "webHTMLSha256": "f6e4edc46801b22d61c4033812e749e21124bc47458c7cd7eebc14ed592b7d7f",
   "largest": [
     {
       "path": "index.html",

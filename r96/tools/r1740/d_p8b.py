@@ -57,13 +57,13 @@ def bay():
     p.wear(.38,.28,8,0);p.save('p8-bay',1.0)
 def ops():
     """바닥 작전도: 붉은 화살표는 바깥으로 뻗다 지워졌고, 푸른 화살표가 사람들 쪽으로 되돌아온다"""
-    p=Pad(seed=6);rs=p.rs;L=0x9aa6a6;R=0xb03028;B=0x3f8fc4;W=0xd8d4c4
-    for k in np.linspace(-.8,.8,9):e=math.sqrt(max(0,.93**2-k*k));p.line([(k,-e),(k,e)],.0075,L,.42);p.line([(-e,k),(e,k)],.0075,L,.42)
+    p=Pad(seed=6);rs=p.rs;L=0xdde6e2;R=0xd23a2e;B=0x58b4ec;W=0xf2eedd
+    for k in np.linspace(-.8,.8,9):e=math.sqrt(max(0,.93**2-k*k));p.line([(k,-e),(k,e)],.0095,L,.60);p.line([(-e,k),(e,k)],.0095,L,.60)
     p.ring(.95,.018,L,.85);p.ring(.905,.008,L,.7)
     for i in range(36):a=2*math.pi*i/36;p.line([pol(.905,a),pol(.95,a)],.010 if i%3 else .018,L,.8)
     def blob(cx,cy,r,s):
         t=np.linspace(0,6.2832,90);return [(cx+r*(1+.16*math.sin(3*a+s)+.10*math.sin(5*a+2*s))*math.cos(a),cy+r*(1+.16*math.sin(3*a+s)+.10*math.sin(5*a+2*s))*math.sin(a)) for a in t]
-    for cx,cy,r,s in((-.50,-.42,.24,1),(.50,-.48,.20,2.4),(-.46,.50,.21,4),(.52,.46,.25,5.2),(0,0,.17,.4)):p.fill(blob(cx,cy,r,s),0x2b3436,.55);p.line(blob(cx,cy,r,s),.014,L,.9,0,True);p.line(blob(cx,cy,r*.62,s+.3),.008,L,.65,0,True)
+    for cx,cy,r,s in((-.50,-.42,.24,1),(.50,-.48,.20,2.4),(-.46,.50,.21,4),(.52,.46,.25,5.2),(0,0,.17,.4)):p.fill(blob(cx,cy,r,s),0x2b3436,.62);p.line(blob(cx,cy,r,s),.014,L,.9,0,True);p.line(blob(cx,cy,r*.62,s+.3),.008,L,.65,0,True)
     def arrow(P,w,c,al):
         p.line(P[:-1],w,c,al);(x0,y0),(x1,y1)=P[-3],P[-1];a=math.atan2(y1-y0,x1-x0);h=w*3.0;bx,by=P[-2];p.fill([(x1,y1),(bx+h*.62*math.cos(a+1.571),by+h*.62*math.sin(a+1.571)),(bx+h*.62*math.cos(a-1.571),by+h*.62*math.sin(a-1.571))],c,al)
     def curve(a,b,bend,n=14):
@@ -72,7 +72,7 @@ def ops():
         d=math.hypot(x,y);u=(x/d,y/d);arrow(curve((u[0]*.20,u[1]*.20),(u[0]*(d+.02),u[1]*(d+.02)),.10),.036,R,.80)
         m=(u[0]*d*.62,u[1]*d*.62);[p.line([(m[0]-.07,m[1]-s*.07),(m[0]+.07,m[1]+s*.07)],.020,W,.9) for s in(-1,1)]
         arrow(curve((u[0]*.89+u[1]*.10,u[1]*.89-u[0]*.10),(u[0]*.24+u[1]*.13,u[1]*.24-u[0]*.13),.20),.050,B,.95)
-    p.ring(.10,.020,W,.95);p.fill([pol(.055,t) for t in np.linspace(0,6.28,24)],W,.95);p.wear(.45,.32,9,.03);p.save('p8-ops',.86)
+    p.ring(.10,.020,W,.95);p.fill([pol(.055,t) for t in np.linspace(0,6.28,24)],W,.95);p.wear(.45,.32,9,.03);p.save('p8-ops',.97)
 def rings():
     """세 겹 문턱: 붉은 고리, 금빛 고리, 보랏빛 고리. 안쪽 고리로 갈수록 문이 좁다"""
     p=Pad(seed=7);G=0xc49a48;C=(0xa83430,0xd0a040,0x7a6cc8);K=0x17130f
