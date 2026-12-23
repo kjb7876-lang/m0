@@ -16,6 +16,7 @@ const parry=o=>{const w=W(['clutch-r1564b.js'],o);w.C=w.__STORYWORLD_CLUTCH_R156
 ok('느린 화면은 그대로 0.15초 동안 1/4 속도(회귀)',()=>near(parry().go(.15),.0375,.005));
 ok('느린 화면 도중 협동으로 바뀌면 바로 보통 속도',()=>{const w=parry();w.go(1/60);w.co=true;return near(w.go(.1),.1);});
 ok('느린 화면 도중 전체 끄기·부분 끄기를 하면 바로 보통 속도',()=>{for(const v of [{on:false},{slow:false}]){const w=parry();w.go(1/60);w.C.set(v);if(!near(w.go(.1),.1))return v;}return true;});
+ok('느린 화면 도중 움직임 줄이기를 켜면 바로 보통 속도, 다시 꺼도 되살아나지 않는다',()=>{const w=parry();w.go(1/60);w.settings.reducedMotion=true;const a=w.go(.05);w.settings.reducedMotion=false;const b=w.go(.05);return near(a,.05)&&near(b,.05)||[a,b];});
 ok('협동으로 바뀌었다 혼자로 돌아와도 옛 느린 화면이 되살아나지 않는다',()=>{const w=parry();w.go(1/60);w.co=true;w.go(1/60);w.co=false;return near(w.go(.1),.1);});
 ok('당김·강타 당김도 협동으로 바뀌면 바로 0',()=>{const w=parry({cinema:true});w.C.hit(true,false);w.go(2/60);const a=w.C.kick();w.co=true;return a>0&&w.C.kick()===0||[a,w.C.kick()];});
 // ② 흔들림

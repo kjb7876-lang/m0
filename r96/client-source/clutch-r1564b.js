@@ -18,10 +18,11 @@ const solo=()=>{const m=G(()=>window.__STORYWORLD_COOP_SIM_R62__?.mode?.(),null)
 // ── ① 느린 화면 ── left = 남은 실제 시간, age = 걸린 뒤 실제 시간(당김용), wait = 다시 걸릴 때까지
 const s={left:0,age:9,wait:0,room:null,hitAge:9,hitWait:0,hitRoom:null};
 function hit(heavy,bossKill){if(!on('punch')||!heavy&&!bossKill||s.hitWait>0||!cinema()||!solo())return;s.hitAge=0;s.hitWait=1;s.hitRoom=room;}
-function clutch(kind,src){if(!prefs.on||s.wait>0||!solo()||!(player?.hp>0)||modal||loading)return;s.wait=RULE.gap;s.age=0;s.room=room;s.left=on('slow')?RULE.slow:0;stats[kind==='parry'?'parries':'dodges']++;
+const calm=()=>G(()=>settings.reducedMotion,false)===true;/* 움직임 줄이기면 느린 화면도 쉰다(사용자 2026-12-23) */
+function clutch(kind,src){if(!prefs.on||s.wait>0||!solo()||!(player?.hp>0)||modal||loading)return;s.wait=RULE.gap;s.age=0;s.room=room;s.left=on('slow')&&!calm()?RULE.slow:0;stats[kind==='parry'?'parries':'dodges']++;
  if(kind!=='parry')return;const e=src&&src.hp!==undefined&&src!==player?src:(room.enemies||[]).find(q=>q.id!==undefined&&(q.id===src?.owner||q.id===src?.enemyId));
  if(e&&fin(e.x+e.y))window.__STORYWORLD_HIT_JUICE_R1560__?.onHit?.(e,{heavy:true,killed:false,own:true,dx:e.x-player.x,dy:e.y-player.y});}
-function real(dt){if(!(dt>0))return dt;if((s.left>0||s.age<1||s.hitAge<1)&&(!prefs.on||!solo())){s.left=0;s.age=s.hitAge=9;}/* R1720: 도중에 끄거나 협동으로 바뀌면 그 틱부터 보통 속도·보통 화면 */s.age+=dt;s.hitAge+=dt;s.hitWait=Math.max(0,s.hitWait-dt);s.wait=Math.max(0,s.wait-dt);if(!(s.left>0))return dt;if(!on('slow')||s.room!==room||modal||loading||!(player?.hp>0)){s.left=0;return dt;}
+function real(dt){if(!(dt>0))return dt;if((s.left>0||s.age<1||s.hitAge<1)&&(!prefs.on||!solo())){s.left=0;s.age=s.hitAge=9;}/* R1720: 도중에 끄거나 협동으로 바뀌면 그 틱부터 보통 속도·보통 화면 */s.age+=dt;s.hitAge+=dt;s.hitWait=Math.max(0,s.hitWait-dt);s.wait=Math.max(0,s.wait-dt);if(!(s.left>0))return dt;if(!on('slow')||calm()||s.room!==room||modal||loading||!(player?.hp>0)){s.left=0;return dt;}
  const use=Math.min(dt,s.left);s.left-=use;if(s.left<1e-6)s.left=0;stats.slowTicks++;return dt-use*(1-RULE.scale);}
 function pulse(a,amp,fall,rise=RULE.rise){if(!(a<rise+fall))return 0;const u=a<rise?a/rise:1-(a-rise)/fall;return u<=1e-6?0:amp*u*u*(3-2*u);}
 // 강타 정점에 화면 가장자리 어둠이 좁아졌다 풀린다. 당김·멈칫과 같은 순간
