@@ -80,7 +80,7 @@
  // 불빛 자리: 화로·횃불·제단 소품 + 뒷벽(화면 위쪽 벽)을 따라 9칸마다 벽 횃불이 바닥에 흘리는 빛(벽 그림의 횃불과 어울리게).
  // R147: 벽 횃불 자리(바닥 칸 전체를 훑는 계산)는 지역 모양이 같으면 다시 셀 필요가 없다 — 소품 수가 바뀔 때마다(떨어진 물건 등) 다시 세던 것을 지역마다 한 번으로.
  const wallCache=new WeakMap();
- function lightsOf(r){let c=cache.get(r);if(c&&c.n===(r.props?.length||0))return c.list;const list=(r.props||[]).filter(isLight).map(p=>({x:p.x,y:p.y,id:p.id,r:3}));
+ function lightsOf(r){try{const own=window.__STORYWORLD_SAMONG_SET_R1620__?.lamps?.(r);if(own)return own;}catch(_){}/* R1620: 꾸민 구역은 실제 등만 */let c=cache.get(r);if(c&&c.n===(r.props?.length||0))return c.list;const list=(r.props||[]).filter(isLight).map(p=>({x:p.x,y:p.y,id:p.id,r:3}));
   const cells=r.exploration?.floorCells;const wc=r.exploration&&wallCache.get(r.exploration);if(wc&&wc.cells===cells){for(const w of wc.wall){if(list.length>=60)break;if(list.some(q=>Math.hypot(q.x-w.x,q.y-w.y)<9))continue;list.push(w);}}
   else if(Array.isArray(cells)&&cells.length){const set=new Set(cells.map(q=>q[0]+':'+q[1])),wall=[];
    for(const[a,b]of cells){if(set.has(a+':'+(b-1))&&set.has((a-1)+':'+b))continue;if(!set.has((a+1)+':'+b)||!set.has(a+':'+(b+1)))continue;if(((a*7+b*13)%5)!==0)continue;wall.push({x:a+.6,y:b+.6,id:'wall:'+a+':'+b,r:2.2});}
@@ -90,7 +90,7 @@
  function drawLights(){const T=tone();if(!T||!prefs.torches||typeof ctx==='undefined'||typeof project!=='function')return 0;
   try{if(window.__STORYWORLD_LOCAL_LIGHT_R451__?.owns?.())return 0;}catch(_){}/* R451: 진짜 광원 둘레 빛이 대신한다 */const list=lightsOf(room),u=U(),t=typeof time==='number'?time:performance.now()/1000,w=typeof W==='number'?W:1280,h=typeof H==='number'?H:800;let n=0;
   for(const p of list){if(n>=8)break;const q=project(p.x,p.y);if(q.x<-200||q.x>w+200||q.y<-150||q.y>h+150)continue;const s=(p.id?String(p.id).length*7.3:0)%TAU,fl=reduced()?1:.8+.12*Math.sin(t*8.3+s)+.08*Math.sin(t*19.1+s*2),rx=(p.r||3)*u*1.414*fl;
-   ctx.save();try{const gr=ctx.createRadialGradient(q.x,q.y,0,q.x,q.y,rx);gr.addColorStop(0,'rgba(255,130,50,'+(T.light*fl).toFixed(3)+')');gr.addColorStop(.5,'rgba(200,60,20,'+(T.light*.45*fl).toFixed(3)+')');gr.addColorStop(1,'rgba(120,20,10,0)');
+   ctx.save();try{const gr=ctx.createRadialGradient(q.x,q.y,0,q.x,q.y,rx);const c3=p.c?p.c.map(v=>Math.round(v*255)).join(','):null;if(c3){gr.addColorStop(0,'rgba('+c3+','+(T.light*fl).toFixed(3)+')');gr.addColorStop(.5,'rgba('+c3+','+(T.light*.4*fl).toFixed(3)+')');gr.addColorStop(1,'rgba('+c3+',0)');}else{gr.addColorStop(0,'rgba(255,130,50,'+(T.light*fl).toFixed(3)+')');gr.addColorStop(.5,'rgba(200,60,20,'+(T.light*.45*fl).toFixed(3)+')');gr.addColorStop(1,'rgba(120,20,10,0)');}
     ctx.fillStyle=gr;ctx.beginPath();ctx.ellipse(q.x,q.y,rx,rx*.5,0,0,TAU);ctx.fill();}finally{ctx.restore();}n++;}
   if(n){stats.lightFrames++;stats.lights=Math.max(stats.lights,n);}return n;}
  const scope=(o,fn)=>{if(typeof ctx!=='undefined'&&typeof ctx?.scope==='function')return ctx.scope(o,fn);return fn();};
