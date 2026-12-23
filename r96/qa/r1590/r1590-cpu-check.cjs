@@ -86,4 +86,16 @@ const visible=S=>!!S.card()?.visible;
  // ⑩ 설정 창: 3D 단추는 하나뿐이고, 누르면 바로 바뀐다
  {const S=await stage({}),e=S.boss();await S.ready(e);const host=S.settings(),ids=host.children.map(c=>c.id);ok(ids.length===1&&ids[0]==='mob3dMasterR1396Row','설정 줄은 R1396 하나',ids);
   const box=host.children[0].querySelector('#mob3dMasterR1396Toggle');box.checked=false;box.onchange();ok(has(S.draw(dt,e),BODY)&&!visible(S),'체크를 풀면 2D 로');box.checked=true;box.onchange();ok(!has(S.draw(dt,e),BODY)&&visible(S),'체크하면 3D 로');}
+ // ⑪ 화면의 2D·3D 단추(R1780): 이 보스 방에서 누르면 안내말이 실제 화면과 맞다
+ {const S=await stage({dom:true}),e=S.boss();S.draw(dt,e);ok(S.button()?.getAttribute('aria-pressed')==='true','단추가 처음부터 3D 로 보임');await S.ready(e);S.draw(dt,e);
+  S.button().click();S.draw(dt,e);ok(/2D로 바꿨/.test(S.tip())&&has(S.draw(dt,e),BODY)&&!visible(S),'한 번 누르면 2D',S.tip());S.button().click();for(let i=0;i<3;i++)S.draw(dt,e);ok(/3D로 바꿨/.test(S.tip())&&!S.busy()&&visible(S),'다시 누르면 3D, 안내도 바꿨다고 함',S.tip());}
+ {const S=await stage({dom:true,storage:{[KEY]:'off'}}),e=S.boss();for(let i=0;i<5;i++)S.draw(dt,e);S.button().click();S.draw(dt,e);ok(S.busy()&&/불러오는 중/.test(S.tip()),'모델을 받는 동안은 불러오는 중',S.tip());
+  S.W.time+=4;S.draw(dt,e);ok(S.live().state==='ready'||S.busy(),'받는 데 오래 걸려도 모델이 없다고 하지 않음',S.tip());await S.ready(e);for(let i=0;i<3;i++)S.draw(dt,e);ok(!S.busy()&&/3D로 바꿨/.test(S.tip())&&visible(S),'다 받아 나오면 바꿨다고 함',S.tip());}
+ {const S=await stage({dom:true,storage:{[KEY]:'off'}}),e=S.boss();S.draw(dt,e);e.attack={elapsed:0,angle:0,shape154:{windup:3}};S.button().click();for(let i=0;i<200;i++){e.attack.elapsed+=dt;S.draw(dt,e);await new Promise(r=>setImmediate(r));}
+  ok(S.live().state==='ready'&&!visible(S)&&S.busy()&&!/없어요/.test(S.tip()),'휘두르던 공격이 끝나기를 기다리는 동안은 계속 바꾸는 중',S.tip());e.attack=null;for(let i=0;i<3;i++)S.draw(dt,e);ok(visible(S)&&!S.busy()&&/3D로 바꿨/.test(S.tip()),'끝나면 3D',S.tip());}
+ {const S=await stage({dom:true,storage:{[KEY]:'off'},fetchFail:99}),e=S.boss();S.draw(dt,e);S.button().click();for(let i=0;i<60;i++){S.W.time+=.5;S.draw(dt,e);await new Promise(r=>setImmediate(r));if(!S.busy())break;}ok(/받지 못해/.test(S.tip())&&!S.busy()&&has(S.draw(dt,e),BODY),'끝내 못 받으면 그렇게 알리고 2D',S.tip());}
+ {const S=await stage({dom:true,room:{id:'last300',layer:'STORY',enemies:[]}}),e=S.boss({name:'다른 몹'});S.draw(dt,e);S.button().click();S.W.time+=3;S.draw(dt,e);ok(!S.busy()&&/모델이 없어/.test(S.tip()),'다른 방의 안내는 그대로',S.tip());
+  // 드나든 뒤에도 '불러오는 중'이 끝없이 남지 않음
+  S.button().click();S.W.room={id:'last301',layer:'STORY',enemies:[]};S.button().click();let q=S.boss();await S.ready(q);S.W.room={id:'restLast2',layer:'STORY',enemies:[]};for(let i=0;i<40;i++){S.W.time+=1;S.pump();}S.W.room={id:'last301',layer:'STORY',enemies:[]};q=S.boss();await S.ready(q);S.draw(dt,q);
+  S.button().click();S.draw(dt,q);S.button().click();for(let i=0;i<3;i++)S.draw(dt,q);ok(!S.busy()&&/3D로 바꿨/.test(S.tip()),'방을 드나든 뒤에도 바로 바꿨다고 함',S.tip());}
  console.log(JSON.stringify({n,fail}));process.exitCode=fail?1:0;})().catch(e=>{console.log('FAIL',e);process.exitCode=1;});

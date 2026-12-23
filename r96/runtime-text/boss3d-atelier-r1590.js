@@ -138,7 +138,7 @@ function make(T,scene,anims,X,opt={}){
  function swept(a){a=((a+180)%360+360)%360-180;for(let i=1;i<WT.length;i++)if(a<=WT[i][0]){const p=WT[i-1],q=WT[i],u=(a-p[0])/(q[0]-p[0]),k=u*u*(3-2*u);return p[1]+(q[1]-p[1])*k;}return WT[0][1];}
  const OT=[[-180,0],[-122,0],[-104,1],[-60,1],[-24,0],[180,0]];function opened(a){a=((a+180)%360+360)%360-180;for(let i=1;i<OT.length;i++)if(a<=OT[i][0]){const p=OT[i-1],q=OT[i],u=(a-p[0])/(q[0]-p[0]);return p[1]+(q[1]-p[1])*u*u*(3-2*u);}return 0;}
  A.camYaw=NaN;A.rootYaw=NaN;
- function wings(dt){if(!W||!Number.isFinite(A.camYaw))return;qa.identity();for(let o=W.L.parent;o;o=o.parent)qa.premultiply(o.quaternion);v1.set(0,0,1).applyQuaternion(qa);let cy=Math.atan2(v1.x,v1.z),back=0;if(Number.isFinite(A.rootYaw)){/* 날개는 무거워서 허리 비틀림을 조금만 따라온다: 베는 도중에 날개가 칼날처럼 서거나 앞뒤로 뒤집히지 않게 */let d=cy-A.rootYaw;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;d-=(A.turn||0)*.85;/* 화면을 보려고 돌린 만큼은 비틀림이 아니다 */const keep=X.wings.keep??.35;back=-d*(1-keep);cy+=back;}
+ function wings(dt){if(!W||!Number.isFinite(A.camYaw))return;qa.identity();for(let o=W.L.parent;o;o=o.parent)qa.premultiply(o.quaternion);v1.set(0,0,1).applyQuaternion(qa);let cy=Math.atan2(v1.x,v1.z),back=0;if(Number.isFinite(A.rootYaw)){/* 날개는 무거워서 허리 비틀림을 조금만 따라온다: 베는 도중에 날개가 칼날처럼 서거나 앞뒤로 뒤집히지 않게 */let d=cy-A.rootYaw;d-=2*Math.PI*Math.round(d/(2*Math.PI));d-=(A.turn||0)*.85;/* 화면을 보려고 돌린 만큼은 비틀림이 아니다 */const keep=X.wings.keep??.35;back=-d*(1-keep);cy+=back;}
   if(back){qb.setFromAxisAngle(v2.set(0,1,0),back);qi.copy(qa).invert().multiply(qb).multiply(qa);for(const s of ['L','R'])W[s].quaternion.premultiply(qi);}
   /* 동작이 날개를 앞으로 감싸면(망토처럼) 화면 쪽으로 돌리던 보정을 푼다: 감싼 날개는 옆에서 이미 넓게 보인다 */
   if(!W.o)W.o={L:0,R:0};for(const s of ['L','R']){const h=W.hand[s];if(!h||!X.wings.wrap||!(A.cur&&A.cur.name===X.wings.wrap.clip)){W.o[s]=0;continue;}const q=s==='L'?1:-1;v1.copy(h.position).applyQuaternion(h.parent.quaternion).add(h.parent.position).applyQuaternion(W[s].quaternion).applyQuaternion(qa);const F=Math.atan2(v1.x*Math.sin(cy)+v1.z*Math.cos(cy),q*(v1.x*Math.cos(cy)-v1.z*Math.sin(cy)))*180/Math.PI,u=Math.max(0,Math.min(1,(F-X.wings.wrap.from)/(X.wings.wrap.to-X.wings.wrap.from))),g9=Math.max(0,Math.min(1,(Math.abs(Math.sin(cy-A.camYaw))-X.wings.wrap.side)/.2));W.o[s]=u*u*(3-2*u)*g9*g9*(3-2*g9);}
@@ -152,7 +152,7 @@ function make(T,scene,anims,X,opt={}){
    qb.setFromAxisAngle(v2.set(0,1,0),q*W.b[s]*Math.PI/180);qi.copy(qa).invert().multiply(qb).multiply(qa);W[s].quaternion.premultiply(qi);/* 세운 축(바닥에 수직)으로 돌려야 몸을 숙여도 깃 끝 높이가 그대로다 */qb.setFromAxisAngle(v2.set(0,0,1),q*W.l[s]*Math.PI/180);W[s].quaternion.premultiply(qb);
    if(far&&far.scale){const n9=q*Math.sin(psi*Math.PI/180),u9=dead?0:Math.max(0,Math.min(1,(n9-.08)/.6)),e9=u9*u9*(3-2*u9);W.d=W.d||{L:0,R:0};if(!init)W.d[s]=e9;else W.d[s]+=(e9-W.d[s])*k;W[s].scale.setScalar(1-(1-far.scale)*W.d[s]);}/* 먼 쪽 날개는 작게: 원화처럼 앞뒤가 바로 갈린다 */
    /* 동작이 날개를 화면과 나란히 세우면(칼날처럼 얇아지면) 보이는 쪽으로 조금 되돌린다 */
-   v1.set(0,0,1).applyQuaternion(W[s].quaternion).applyQuaternion(qa);const hz=Math.hypot(v1.x,v1.z);if(hz>.2){const R=Math.PI,wr=x=>{while(x>R)x-=2*R;while(x<-R)x+=2*R;return x;},yt=cy+q*(W.b[s]+X.wings.base)*R/180,dl=wr(Math.atan2(v1.x,v1.z)-yt);let t0=wr(yt-A.camYaw);if(t0>R/2)t0-=R;else if(t0<-R/2)t0+=R;const th=t0+dl,m=Math.abs(th),l0=.66,l1=.98;if(m>l0&&o9>.02){const tn=Math.sign(th)*(l0+(l1-l0)*(1-Math.exp(-(m-l0)/(l1-l0))));qb.setFromAxisAngle(v2.set(0,1,0),(tn-th)*o9);qi.copy(qa).invert().multiply(qb).multiply(qa);W[s].quaternion.premultiply(qi);}}
+   v1.set(0,0,1).applyQuaternion(W[s].quaternion).applyQuaternion(qa);const hz=Math.hypot(v1.x,v1.z);if(hz>.2){const R=Math.PI,wr=x=>{return x-2*R*Math.round(x/(2*R));},yt=cy+q*(W.b[s]+X.wings.base)*R/180,dl=wr(Math.atan2(v1.x,v1.z)-yt);let t0=wr(yt-A.camYaw);if(t0>R/2)t0-=R;else if(t0<-R/2)t0+=R;const th=t0+dl,m=Math.abs(th),l0=.66,l1=.98;if(m>l0&&o9>.02){const tn=Math.sign(th)*(l0+(l1-l0)*(1-Math.exp(-(m-l0)/(l1-l0))));qb.setFromAxisAngle(v2.set(0,1,0),(tn-th)*o9);qi.copy(qa).invert().multiply(qb).multiply(qa);W[s].quaternion.premultiply(qi);}}
    /* 칼을 치켜들며 몸을 틀면 먼 날개가 등 뒤로 넘어가 머리 뒤에 깃발처럼 선다: 앞쪽(보는 쪽)에서 너무 돌아가지 않게 잡는다 */
    if(far&&far.az&&W.d&&W.d[s]>.01&&W.hand[s]){v1.copy(W.hand[s].position).applyQuaternion(W.hand[s].parent.quaternion).add(W.hand[s].parent.position).applyQuaternion(W[s].quaternion).applyQuaternion(qa);const sg=Math.sin(psi*Math.PI/180)<0?-1:1,cc=Math.cos(A.camYaw),ss=Math.sin(A.camYaw),az=Math.atan2(-(v1.x*ss+v1.z*cc),(v1.x*cc-v1.z*ss)*sg)*180/Math.PI,m=Math.abs(az),[a0,a1]=far.az;if(m>a0){const over=m-a0-(a1-a0)*(1-Math.exp(-(m-a0)/(a1-a0)));qb.setFromAxisAngle(v2.set(0,1,0),-sg*Math.sign(az)*over*W.d[s]*Math.PI/180);qi.copy(qa).invert().multiply(qb).multiply(qa);W[s].quaternion.premultiply(qi);}}
    /* 먼 쪽 날개가 화면에서 서는 각도를 잡는다: 베느라 몸이 기울어도 머리 위로 치솟지 않고 머리 뒤에 낮고 작게 남는다 */
@@ -166,7 +166,7 @@ function make(T,scene,anims,X,opt={}){
  // ---- 칼 넓은 면을 화면 쪽으로: 어느 방향을 봐도 칼이 실선처럼 얇아지지 않게 자루 안에서 칼만 굴린다(앞뒤가 같은 칼이라 반 바퀴마다 같다). X.blade.face = 넓은 면이 보는 쪽(칼 뼈 기준 라디안)
  let br=NaN;
  function bladeFace(dt){const B=X.blade,b=B&&B.face!=null&&bones[B.b];if(!b||!Number.isFinite(A.camYaw))return;qa.identity();for(let o=b;o;o=o.parent)qa.premultiply(o.quaternion);const el=.314;v1.set(Math.sin(A.camYaw)*Math.cos(el),Math.sin(el),Math.cos(A.camYaw)*Math.cos(el)).applyQuaternion(qi.copy(qa).invert());
-  const l=Math.hypot(v1.x,v1.y),dead=A.cur&&A.cur.name==='death';let w=dead?0:Math.atan2(v1.y,v1.x)-B.face;if(!init||!Number.isFinite(br))br=w-Math.PI*Math.round(w/Math.PI);w-=Math.PI*Math.round((w-br)/Math.PI);br+=(w-br)*(1-Math.exp(-dt*(dead?5:30*l)));qb.setFromAxisAngle(v2.set(0,0,1),br);b.quaternion.multiply(qb);}
+  const l=Math.hypot(v1.x,v1.y),dead=A.cur&&A.cur.name==='death';let w=Math.atan2(v1.y,v1.x)-B.face;if(dead)w=(w-Math.PI*Math.round(w/Math.PI))*(B.dead||0);/* 쓰러진 뒤: 놓인 칼은 B.dead 만큼만 화면을 본다 */if(!init||!Number.isFinite(br))br=w-Math.PI*Math.round(w/Math.PI);w-=Math.PI*Math.round((w-br)/Math.PI);br+=(w-br)*(1-Math.exp(-dt*(dead?5:30*l)));qb.setFromAxisAngle(v2.set(0,0,1),br);b.quaternion.multiply(qb);}
  A.reset=()=>{init=false;};
  /** 한 장면 전진. o.t 를 주면 동작 시각을 직접 정한다(게임의 공격 단계 맞추기) */
  A.update=(dt,o={})=>{if(!A.cur)return;if(o.t!=null)A.t=o.t;else A.t+=dt*A.speed;if(A.cur.loop)A.t=((A.t%A.cur.dur)+A.cur.dur)%A.cur.dur;else A.t=Math.min(A.t,A.cur.dur);if(A.off){A.offT+=dt;if(A.offT>=A.offD)A.off=null;}
@@ -277,7 +277,7 @@ function load(id){const L=live[id]||(live[id]={id,state:'idle',tries:0,next:0,se
   g.scene.traverse(o=>{if(o.isMesh)o.frustumCulled=false;});const grp=new T.Group();grp.name='r1590-boss3d:'+id;grp.add(g.scene);
   Object.assign(L,{g:grp,scene:g.scene,mesh,mat,X,A:window.BOSS_ACTOR_R1590.make(T,g.scene,g.animations,X),yaw:NaN,yv:0,hs:[],target:0,lastT:NaN,eid:null,alt:0,act:null,v:0,px:NaN,py:NaN,flash:0});
   const F=window.BOSS_FX_R1590;L.sm=F.smear(T,L.A,X,map,{});L.fe=F.feathers(T,L.A,X,map,{});L.cue=F.cues(T,L.A,X,L.fe);L.gr=F.ground(T,L.A,X);L.fi=KINDS[id].hot&&F.fire?F.fire(T,L.A,X,map,{}):null;L.hot=1;
-  await warm(L,r);if(live[id]!==L||host!==r){free(L);return;}L.state='ready';
+  await warm(L,r);if(live[id]!==L||host!==r){free(L);return;}L.state='ready';L.held=clock();/* 다 받은 순간부터 첫 장면이 그려질 때까지는 아직 바꾸는 중 */
  }).catch(e=>{fail(e);free(L);if(L.tries<TRIES){L.state='idle';L.next=clock()+1500*L.tries;}else L.state='failed';});return L;}
 /** 처음 나타나는 순간 멈칫하지 않게: 그림판·카드의 셰이더를 미리 만들고(기다리는 동안 게임은 2D 로 계속) 그림과 모양을 그래픽 장치에 미리 올린다 */
 async function warm(L,r){const R=r.renderer;stageOf(L);R.initTexture(L.mat.map);L.A.play('idle',{blend:0});L.A.update(0);L.g.updateMatrixWorld(true);
@@ -339,7 +339,7 @@ function frac(c){const im=c.image,r=c.sourceRect;if(!im||!Array.isArray(r))retur
  try{const W=Math.min(96,sw),H=Math.min(128,sh);cv=cv||document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d',{willReadFrequently:true});g.drawImage(im,sx,sy,sw,sh,0,0,W,H);const d=g.getImageData(0,0,W,H).data;let a=-1,b=-1;for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(d[(y*W+x)*4+3]>40){if(a<0)a=y;b=y;break;}if(a>=0)v=(b-a+1)/H;}catch(_){}m.set(k,v);return v;}
 const quadH=c=>{const p=c.points;return Array.isArray(p)&&p.length===4?(Math.hypot(p[3][0]-p[0][0],p[3][1]-p[0][1])+Math.hypot(p[2][0]-p[1][0],p[2][1]-p[1][1]))/2:0;};
 const ppu=r=>r.projection.tile*r.projection.zoom*Math.sqrt(1.5);
-const wrap=a=>{while(a>Math.PI)a-=TAU;while(a<-Math.PI)a+=TAU;return a;};
+const wrap=a=>a-TAU*Math.round(a/TAU);/* 값이 깨져도(무한대) 멈추지 않게 되풀이 대신 한 번에 */
 // ---- 게임 상태 → 동작
 /** 준비 시간이 게임마다 달라도 '터지는 순간'은 늘 같은 속도: 준비(0~snap)는 늘이고, snap 뒤는 실제 시간 */
 function warp(m,el,W){const lead=m.hit-m.snap,pre=Math.max(.05,W-lead);if(el>=pre)return m.snap+(el-pre);const raise=Math.min(m.snap*.76*(pre>m.snap?1.35:1),pre*.6);return el<raise?m.snap*.76*(el/raise):m.snap*.76+(m.snap*.24)*((el-raise)/(pre-raise));}
@@ -377,7 +377,7 @@ function consume(r,cmds){stats.frames++;if(!on()||!Array.isArray(cmds)||!story()
  const seen=new Set(),drop=new Set();
  for(const [eid,rows0] of by){const e=enemyById(eid),kid=kindOf(e);if(!kid)continue;
   if(flat[kid]!==undefined&&flat[kid]!==eid)delete flat[kid];if(said()<=0&&(weak()||flat[kid]===eid)){flat[kid]=eid;continue;}/* 느린 기기: 이번 싸움은 2D 로 */
-  const L=load(kid),d=doing(e);if(L.state!=='ready'){L.was=d;continue;}if(seen.has(kid)||L.eid!==eid&&(d&&d===L.was||e.hp<=0))continue;/* 2D 로 휘두르기 시작한 공격은 2D 로 끝까지: 도중에 갈아타지 않는다 */const rows=rows0.filter(c=>!NOT_BODY.test(String(c.sourcePath||'')));if(!rows.length)continue;seen.add(kid);
+  const L=load(kid),d=doing(e);if(L.state!=='ready'){L.was=d;continue;}if(!seen.has(kid)&&L.eid!==eid&&d&&d===L.was)L.held=clock();if(seen.has(kid)||L.eid!==eid&&(d&&d===L.was||e.hp<=0))continue;/* 2D 로 휘두르기 시작한 공격은 2D 로 끝까지: 도중에 갈아타지 않는다 */const rows=rows0.filter(c=>!NOT_BODY.test(String(c.sourcePath||'')));if(!rows.length)continue;seen.add(kid);
   try{if(L.eid!==eid||t-L.lastT>.6||t<L.lastT-1){const same=L.eid===eid;Object.assign(L,{eid,yaw:NaN,act:null,doneSrc:null,pose:null,lastT:NaN,px:NaN,deadAt:null,hp:undefined,flash:Number(e.flash)||0,stag:0});if(!same)Object.assign(L,{hs:[],target:0});L.A.reset();L.A.cur=null;if(L.fe)L.fe.list.length=0;}
    for(const c of rows)if(L.hs.length<8&&KINDS[kid].size.test(String(c.sourcePath||''))){const v=frac(c)*quadH(c);if(v>8)L.hs.push(v/ppu(r));}
    if(L.hs.length){const s=[...L.hs].sort((a,b)=>a-b);L.target=s[s.length>>1];}
@@ -413,7 +413,9 @@ function inst(){try{dims();const r=cur();if(!r)return;if(Object.prototype.hasOwn
 // 2D·3D 단추(R1780)에 '이 방 보스는 3D 가 기본'이라고 한 번 알린다: 단추가 처음부터 3D 로 보이고 같은 보스의 예전 3D 가 쉰다
 try{for(const k of Object.values(KINDS))key()?.prefer3d?.({zone:k.zone,name:k.name,replaces:k.old});}catch(e){fail(e);}
 (function loop(){inst();if(!on())hideAll();requestAnimationFrame(loop);})();
+/** 2D·3D 단추(R1780)의 안내말에 쓰는 셈. loads 가 loaded+failed 보다 많으면 '불러오는 중': 모델을 받는 중이거나, 다 받았지만 하던 공격이 끝나기를 기다리는 중 */
+function tally(){const o={loads:0,loaded:[],failed:[],shown:0};for(const id in live){const L=live[id];if(!here(id)||L.state==='idle'&&!L.tries)continue;o.loads++;if(L.state==='failed')o.failed.push(id);else if(L.state==='ready'&&(L.quad?.visible||!(clock()-L.held<500))){o.loaded.push(id);if(L.quad?.visible)o.shown++;}}return o;}
 window.__STORYWORLD_BOSS3D_R1590__=Object.freeze({revision:REV,on,kinds:Object.freeze(Object.fromEntries(Object.entries(KINDS).map(([k,v])=>[k,v.glb]))),warp,pump:inst,live:id=>live[id]||null,
  /** 새 모델이 이 적을 그리고 있나(다른 덧씌우기가 겹쳐 그리지 않게) */takes:e=>{const k=kindOf(e);return !!k&&mine(k);},
- inspect:()=>({revision:REV,on:on(),said:said(),weak:weak(),flat:{...flat},stats:{...stats},lastError,live:Object.fromEntries(Object.entries(live).map(([k,L])=>[k,{state:L.state,visible:!!L.quad?.visible,rt:L.rt?.width,pose:L.pose,t:L.A?+L.A.t.toFixed(3):null,act:L.act?{clip:L.act.clip,kind:L.act.kind,el:+L.act.el.toFixed(3),W:+L.act.W.toFixed(3)}:null,scale:L.scale,target:L.target,yaw:L.yaw,v:L.v}]))})});
+ inspect:()=>{const q=tally();return {revision:REV,on:on(),said:said(),weak:weak(),flat:{...flat},loaded:q.loaded,failed:q.failed,shown:q.shown,stats:{...stats,loads:q.loads,starts:stats.loads},lastError,live:Object.fromEntries(Object.entries(live).map(([k,L])=>[k,{state:L.state,visible:!!L.quad?.visible,rt:L.rt?.width,pose:L.pose,t:L.A?+L.A.t.toFixed(3):null,act:L.act?{clip:L.act.clip,kind:L.act.kind,el:+L.act.el.toFixed(3),W:+L.act.W.toFixed(3)}:null,scale:L.scale,target:L.target,yaw:L.yaw,v:L.v}]))};}});
 })();
