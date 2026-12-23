@@ -79,6 +79,7 @@ function step(dt){
   const p=P(),d=Math.hypot(p.x-e.x,p.y-e.y);
   if(!s.mode){
    if(s.next==null){if(d<=TUNE.range)s.next=now+TUNE.first[0]+s.seed*(TUNE.first[1]-TUNE.first[0]);continue;}
+   s.next=window.__STORYWORLD_BOSS_STAGE_R1641__?.cue?.(e,e.nativeId==='a11-boss'?'루시퍼 가면 낙하':'웃는 가면 낙하',s.next)??s.next;/* R1640: 기믹·빈틈 동안 쉬고, 쏘기 .7초 전 이름 */
    if(now>=s.next&&d<=TUNE.range&&!e.attack&&!(e.rangedWindup>0)&&sees(e))begin(e,s,now);continue;}
   const age=now-s.t0;
   if(s.mode==='windup'){e.x=s.hx;e.y=s.hy;try{e.nav=[];}catch(_){}

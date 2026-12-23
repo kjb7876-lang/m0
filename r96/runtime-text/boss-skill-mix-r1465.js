@@ -82,7 +82,7 @@ function stOf(e){let s=per.get(e);if(!s){s={u:0,c:0,m:0,d:0,lastC:null,first:nul
 function note(kind,e,what,t){if(!e)return;const s=stOf(e),id=idOf(e),b=byId[id]||(byId[id]={unique:0,common:0,held:0,kinds:{}});const now=Number.isFinite(t)?t:T();
  if(kind==='unique'){s.u++;b.unique++;stats.uniqueCast++;}else{s.c++;s.lastC=now;b.common++;stats.commonCast++;if(what==='meteor')s.m++;else if(what==='disaster')s.d++;}
  if(what)b.kinds[what]=(b.kinds[what]||0)+1;}
-function commonOk(kind,e,t){if(!prefs.on||!e)return undefined;stats.commonAsked++;const u=uniqueOf(e);if(!u.length)return undefined;
+function commonOk(kind,e,t){if(e&&e.r1640Quiet>(Number.isFinite(t)?t:T()))return false;/* R1640: 기믹이 막 나왔거나 빈틈인 동안 공용 스킬도 쉰다 */if(!prefs.on||!e)return undefined;stats.commonAsked++;const u=uniqueOf(e);if(!u.length)return undefined;
  const now=Number.isFinite(t)?t:T(),s=stOf(e);let ok=true;
  if(sigOf(e)||regOf(e)?.counted){if(s.lastC!=null&&now-s.lastC<TUNE.gap)ok=false;else if((s.c+1)*TUNE.ratio>s.u)ok=false;}
  else{if(s.first==null)s.first=now;if(now-s.first<TUNE.ownFirst)ok=false;else if(s.lastC!=null&&now-s.lastC<TUNE.ownGap)ok=false;}

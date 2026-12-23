@@ -55,7 +55,7 @@ function step(){if(!prefs.on){if(cast)clear();return;}if(paused())return;const n
  if(cast&&(cast.room!==room||!(cast.boss.hp>0))){clear();next=now+TUNE.cd;}
  const e=boss();if(!e){seenAt=null;return;}
  const near=Math.hypot(p.x-e.x,p.y-e.y)<=TUNE.engage;
- if(!cast){if(!near)return;if(seenAt===null||seenAt>now){seenAt=now;next=Math.max(next,now+TUNE.first);}if(now>=next&&!e.attack)start(e,now);else return;}
+ if(!cast){if(!near)return;if(seenAt===null||seenAt>now){seenAt=now;next=Math.max(next,now+TUNE.first);}next=window.__STORYWORLD_BOSS_STAGE_R1641__?.cue?.(e,'제72문 그림자',next)??next;/* R1640: 기믹·빈틈 동안 쉬고, 쏘기 .7초 전 이름 */if(now>=next&&!e.attack)start(e,now);else return;}
  const age=now-cast.t0;
  if(age<TUNE.chant){e.x=cast.bx;e.y=cast.by;e.moving=false;e.nav=[];e.r230At=now;}
  // 파 시작: 그때 영웅 자리로 배치
