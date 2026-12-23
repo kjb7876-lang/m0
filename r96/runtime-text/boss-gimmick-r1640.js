@@ -13,7 +13,7 @@
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_BOSS_GIMMICK_R1640__)return;
 const REV='R1640-boss-gimmick-1',KEY='storyworld.r1640.gimmick',OWNER='boss-gimmick-r1640';
-const RULE=Object.freeze({at:Object.freeze([.65,.3]),delay:.6,life:12,retry:20,tries:4,skip:4,skips:15,hold:3,mul:1.25,quiet:5,
+const RULE=Object.freeze({delay:.6,life:12,retry:20,tries:4,skip:4,skips:15,hold:3,mul:1.25,quiet:5,
  near:2.3,far:4.5,sight:12,skill:2,shot:14,shotCap:.35,aim:1.2,step:.9,stand:1.2,standR:1.2,decay:.5,cover:.12,parryStand:.6,
  stagger:.8,staggerGap:6,counter:2,blink:.38,just:.25,emerge:.5,leave:.8,fade:.5,fps:8});
 let prefs={on:true};try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(typeof s?.on==='boolean')prefs.on=s.on;}catch(_){}
@@ -57,7 +57,6 @@ function place(row,e){const p=player,r=room,st=row.verb==='stand',[ox,oy]=off(ro
   let n=0,b=p;for(const c of path){n+=gap(b,c);b=c;}if(n<=14)out.push(q);}
  return out;}
 // ── 시작과 끝 ──
-const wantOf=(e,f)=>e.r205Enraged||f<=RULE.at[1]?2:f<=RULE.at[0]?1:0;
 function spawn(t){const a=act,at=place(a.row,a.e);if(!at.length){/* 둘 자리가 없으면(좁은 구석) 보여 준 것이 없으니 곧 다시 찾는다 */const b=rec(a.e);stats.skipped++;if(++b.skips<RULE.skips){b.fired=a.stage-1;b.wait=t+RULE.skip;}act=null;return;}
  const [ox,oy]=off(a.row),art=artOf(a.row),need=a.row.verb!=='cut'?1:a.row.n===1?3:a.row.n<=3?2:1;
  a.spots=at.map((q,i)=>{const s={i,x:q.x,y:q.y,ox,oy,need,hits:0,born:t,hitAt:-9,broke:null,end:Infinity,room:a.room,row:a.row,flip:!!(art.flip&&i%2)};
@@ -112,9 +111,9 @@ function nearestSpot(p){let best=null,bd=Infinity;for(const s of act.spots)if(s.
 function giveUp(){solve(true);}
 function step(){const t=T(),dt=clamp(t-lastT,0,.1);if(t<lastT-.001)forget();lastT=t;sweep(t);if(holds.size)pin(t);
  if(!allowed()){if(act||gone.length)drop();return;}const r=room,D=DATA(),row=D.rowOf(r.id),e=row&&D.bossOf(r);if(act&&(act.room!==r||act.e!==e||!alive(act.e)))drop();if(!e||!alive(e))return;
- const b=rec(e),f=e.hp/Math.max(1,+e.maxHp||1);if(f>.95&&(b.fired||b.wait)){if(act)drop();b.fired=b.tries=b.skips=0;b.wait=0;}
+ const b=rec(e),f=e.hp/Math.max(1,+e.maxHp||1),want=D.stageOf(row,e,f,!!r.engaged,t);if((b.fired||b.wait)&&D.isFresh(row,e,f)){if(act)drop();b.fired=b.tries=b.skips=0;b.wait=0;}
  if(!artOf(row))return;if((r.engaged||f<1)&&gap(e,player)<16)preload(row);
- if(!act){const want=wantOf(e,f);if(want>b.fired&&t>=b.wait&&!waiting()&&player.hp>0&&gap(e,player)<=RULE.sight){b.fired=want;act={room:r,e,row,stage:want,phase:'cue',at:t+RULE.delay,spots:[],left:0,held:0,until:Infinity};}}
+ if(!act){if(want>b.fired&&t>=b.wait&&!waiting()&&player.hp>0&&gap(e,player)<=RULE.sight){b.fired=want;act={room:r,e,row,stage:want,phase:'cue',at:t+RULE.delay,spots:[],left:0,held:0,until:Infinity};}}
  else if(act.phase==='cue'){if(gap(e,player)>RULE.sight){b.fired=act.stage-1;act=null;}/* 싸움에서 물러난 영웅에게는 내지 않고, 돌아오면 낸다 */else if(t>=act.at&&!waiting())spawn(t);}else live(dt);
  edge.skill=+player.skillAnim||0;edge.ult=+player.ultimateAnim||0;}
 // ── 그리기 ── 시트 24칸: 솟기 0~5 · 가만히 6~13 · 부서지기 14~23. 안전한 자리(밟기·서기)에는 따뜻한 빛 웅덩이를 먼저 깐다.

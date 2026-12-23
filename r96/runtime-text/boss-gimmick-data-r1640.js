@@ -6,12 +6,15 @@
 //  · late: 넷째 문장이 그 보스가 무너지는 장면이라, 푼 순간이 아니라 쓰러지는 순간에 띄운다.
 //  · label 은 나침반(길찾기 화살표)에 '이름 + 베기/밟기/서기' 로 나온다(두 줄 9자 안쪽).
 //  · ids 는 그 지역 싸움의 주인공 nativeId(여럿이면 살아 있는 앞의 것). art 가 있는 줄만 기믹이 켜진다(그림이 준비된 묶음부터 차례로).
+//  · at 은 기믹과 전환이 나오는 체력(없으면 65%·30%), after 는 체력과 상관없이 싸움이 시작되고 나올 때까지의 초.
+//    타락천사 기사만 쓴다: 체력 66% 아래나 12초 뒤에 이야기대로 쓰러짐 장면으로 넘어가(R75) 그 전에 한 번 나와야 한다.
 //  · tone 은 그 보스의 색(예고 이름·컷인 띠·기믹 물건이 부서질 때의 가장자리 빛).
 // Canonical source; copied to runtime-text by scripts/sync-r99.py.
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_BOSS_GIMMICK_DATA_R1640__)return;
 const REV='R1640-data-1';
 const VERBS=Object.freeze({cut:'베기',step:'밟기',stand:'서기'});
+const AT=Object.freeze([.65,.3]),since=new WeakMap();
 const row=(ids,verb,label,tone,lines,more)=>Object.freeze({ids:Object.freeze([].concat(ids)),verb,label,tone,lines:Object.freeze(lines),n:1,...more});
 const ROWS=Object.freeze({
  // ── 1부 ──
@@ -46,7 +49,7 @@ const ROWS=Object.freeze({
  u203:row('u203-boss','cut','연결 고리','#B0483C',['거대한 문이 몸을 일으켜','구하려는 마음으로 무기에 힘을','쏟아지는 공격을 받아 내며 뒤로','같은 고통을 처음부터 되풀이하게 만드는 연결 고리만'],{art:'doorlink'}),
  // ── 4부 ──
  last305:row('l305-boss','step','피리 소리','#8FA04A',['안쪽 숲길을 가로막고 선','피리 소리가 달라지자','늑대들의 이빨 사이를','소리가 흘러나오고 있는 곳을 찾았다'],{art:'flute'}),
- last301:row('l301-boss','step','빈 길목','#B0A4C8',['성벽 위에서 내려온 기사가','기사의 형상이 여섯으로','한쪽 검격을 흘려내기 위해',null],{art:'emptypath'}),
+ last301:row('l301-boss','step','빈 길목','#B0A4C8',['성벽 위에서 내려온 기사가','기사의 형상이 여섯으로','한쪽 검격을 흘려내기 위해',null],{at:[.9,0],after:2.5,art:'emptypath'}),
  last303:row('l303-boss','cut','어두운 핵','#6C6A94',['바람에 흩어질 줄 알았던 안개는','불면귀의 흐릿한 잔상이','눈이 감길 때마다 남은 기억부터','검은 안개가 갈라지는 찰나'],{art:'darkcore'}),
  // ── 5부 카이로노미콘 ──
  kair04:row(['mb-kair04-v31231','kair-elite-49','kair-elite-50'],'step','모래 길','#B99A5A',['학교 밖 금역의 관문에는','시간은 검은 모래가 되어 관문 쪽으로',null,'나는 먼저 수확된 모래가 흘러가는 통로를'],{art:'sandpath'}),
@@ -135,6 +138,11 @@ const ART=Object.freeze({
  pool:Object.freeze({path:'assets/r1640/pool.webp',cell:192,cols:6,scale:3.2,px:96,py:96})});
 window.__STORYWORLD_BOSS_GIMMICK_DATA_R1640__=Object.freeze({revision:REV,VERBS,ROWS,ART,
  rowOf:zone=>Object.prototype.hasOwnProperty.call(ROWS,zone)?ROWS[zone]:null,
+ /* 지금 보여 줄 단계(0 없음 · 1 첫 번째 · 2 두 번째). 기믹과 전환 연출이 같은 순간에 나오도록 둘 다 여기에 묻는다. since 는 after 를 쓰는 보스의 싸움이 시작된 시각 */
+ stageOf(row,e,f,on,t){const at=row.at||AT;if(row.after){const s=since.get(e);if(!on)since.delete(e);else if(s===undefined||t<s-.5)since.set(e,t);}
+  if((e.r205Enraged&&at[1]>0)||f<=at[1])return 2;return f<=at[0]||(row.after&&since.has(e)&&t-since.get(e)>=row.after)?1:0;},
+ /* 체력이 다시 가득 차면 처음부터. 시간으로 나오는 보스는 싸움에서 물러나야 처음부터 */
+ isFresh:(row,e,f)=>f>.95&&!(row.after&&since.has(e)),
  /* 그 지역 싸움의 주인공. 분신·불러낸 몹은 빼고, 표의 앞 순서대로 살아 있는 것 */
  /* 이름표(nativeId)가 겹치는 지역이 있어(병원 심부: 백의 안정화 감독과 집도의) 지역 보스를 먼저 고른다 */
  bossOf(room){const r=room&&this.rowOf(room.id);let mid=null;if(r)for(const id of r.ids)for(const q of room.enemies||[]){if(!q||q.nativeId!==id||q.r61Clone||q.r61Summoned||!(q.hp>0)||q.deadRecorded||q.spawnState==='dead')continue;if(q.boss)return q;mid=mid||q;}return mid;}});

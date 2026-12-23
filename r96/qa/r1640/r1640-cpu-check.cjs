@@ -41,6 +41,13 @@ T('경계 65%·30%',()=>{const a=fight();ok('체력 65.1% 에서는 나오지 �
  const c=fight();const g=drop(c,.2);ok('한꺼번에 30% 아래로 내려가면 두 번째 것만 한 번',g?.stage===2);c.g.finish();c.run(6);ok('그 뒤로는 더 나오지 않는다',!c.g.active());
  const d=fight();d.e.hp=350;d.e.r205Enraged={at:1};d.run(.9);ok('광폭화하면 30% 전이라도 두 번째',d.g.active()?.stage===2);
  const m=fight({zone:CUT2});ok('중간보스 지역에서도 나온다',drop(m,.65)?.stage===1&&m.e.midboss);});
+T('경계: 정해진 패배(last301)',()=>{/* 2026-12-23 실제 게임: 타락천사 기사는 체력 66% 아래나 12초 뒤에 이야기대로 쓰러짐 장면으로 넘어간다(R75 fall). 65% 에 나오는 기믹은 한 번도 볼 수 없었다 */
+ const a=fight({zone:'last301'});ok('체력 90.1% 에서는 나오지 않는다',!drop(a,.901));const g=drop(a,.9);ok('90% 에서 나온다(66% 전)',g?.stage===1,g&&g.stage);ok('전환 연출도 같은 순간',a.st.inspect().stats.phases===1,a.st.inspect().stats);a.g.finish();a.run(5);ok('다시 나오지 않는다',!drop(a,.67)&&!drop(a,.3)&&a.g.inspect().stats.started===1&&a.st.inspect().stats.phases===1,a.g.inspect().stats);
+ /* 실제 게임에서 처음 영웅은 12초 동안 체력을 10% 밖에 못 깎는다 → 체력이 그대로여도 싸움이 시작되고 잠시 뒤에는 나와야 한다 */
+ const c=fight({zone:'last301'});c.E.room.engaged=true;c.run(1.5);ok('싸움 시작 1.5초에는 아직',!c.g.active());c.run(2.5);ok('체력이 그대로여도 4초 안에 나온다',c.g.active()?.stage===1,c.g.active());c.g.finish();c.run(8);ok('체력이 95% 넘게 남아 있어도 한 번뿐',c.g.inspect().stats.started===1&&c.st.inspect().stats.phases===1,[c.g.inspect().stats,c.st.inspect().stats]);
+ c.E.room.engaged=false;c.run(1);c.E.room.engaged=true;c.run(5);ok('물러났다가 다시 싸우면 다시 한 번',c.g.inspect().stats.started===2,c.g.inspect().stats);
+ const h=fight();h.E.room.engaged=true;h.run(12);ok('다른 지역은 시간만으로 나오지 않는다',!h.g.active()&&h.g.inspect().stats.started===0);
+ const b=fight();ok('다른 지역의 경계는 그대로(90% 에서 안 나옴)',!drop(b,.9)&&!drop(b,.66)&&drop(b,.65)?.stage===1);const own=Object.entries(a.data.ROWS).filter(([,r])=>r.at).map(q=>q[0]);ok('제 경계를 가진 곳은 last301 뿐',own.join()==='last301',own);});
 T('자리',()=>{let bad=[];for(const z of [CUT,CUT2,STAND,STEP])for(let k=0;k<6;k++){const x=fight({zone:z});x.E.player.x=13+k*.6;x.E.player.y=14+k*.4;const g=drop(x,.65);if(!g){bad.push([z,k,'없음']);continue;}for(const s of g.spots){const de=Math.hypot(s.x-x.e.x,s.y-x.e.y),dp=Math.hypot(s.x-x.E.player.x,s.y-x.E.player.y);if(x.E.blocked(s.x,s.y,.5)||de<(z===STAND?2.9:2.1)||dp<1.7||dp>9.1)bad.push([z,k,+de.toFixed(2),+dp.toFixed(2)]);}
   for(let i=0;i<g.spots.length;i++)for(let j=0;j<i;j++)if(Math.hypot(g.spots[i].x-g.spots[j].x,g.spots[i].y-g.spots[j].y)<2.5)bad.push([z,k,'붙음']);}
  ok('물건은 막히지 않은 곳에, 보스·영웅과 떨어져 놓인다',!bad.length,bad.slice(0,5));

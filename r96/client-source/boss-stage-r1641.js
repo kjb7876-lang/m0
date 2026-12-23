@@ -10,7 +10,7 @@
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_BOSS_STAGE_R1641__)return;
 const REV='R1641-boss-stage-1',KEY='storyworld.r1641.stage';
-const RULE=Object.freeze({near:9,see:16,back:.5,cut:1.6,still:1.1,rise:.17,fall:.24,wait:1.2,at:Object.freeze([.65,.3]),slow:.35,scale:.3,edge:.95,burst:1.5,lead:.7,late:.8});
+const RULE=Object.freeze({near:9,see:16,back:.5,cut:1.6,still:1.1,rise:.17,fall:.24,wait:1.2,slow:.35,scale:.3,edge:.95,burst:1.5,lead:.7,late:.8});
 let prefs={on:true};try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(typeof s?.on==='boolean')prefs.on=s.on;}catch(_){}
 const stats={cutins:0,phases:0,captions:0,labels:0,draws:0,errors:0};let lastError=null;
 const fail=e=>{stats.errors++;lastError=String(e?.stack||e).slice(0,240);};
@@ -97,11 +97,11 @@ function step(dt){const t=T();if(t<lastT-RULE.back){/* 예전 기록을 불러�
  if(cut){if(cut.room!==G(()=>room,null)||!alive(cut.e)||waiting())endCut();else{cut.age+=dt;if(cut.age>=cut.dur)endCut();else cutFrame();}}
  if(foe&&!alive(foe.e)){const q=foe;foe=null;if(q.room===G(()=>room,null)&&q.row.late&&!(q.e.hp>0))say(q.e,q.row,3);}
  if(!allowed()||waiting()||!(player?.hp>0))return;const row=DATA().rowOf(room.id),e=row&&DATA().bossOf(room);if(row&&!cut)minor(row,e,dt);if(!e||!alive(e))return;const b=rec(e),f=e.hp/Math.max(1,+e.maxHp||1),d=Math.hypot(e.x-player.x,e.y-player.y),fight=!!room.engaged||f<.999;if(fight)foe={e,row,room};
- if(f>.95&&b.stage)b.stage=0;if(b.plays===null)b.plays=G(()=>window.__STORYWORLD_BOSS_CINEMATIC_R568__.inspect().stats.plays,0)||0;
+ const n=DATA().stageOf(row,e,f,!!room.engaged,t);if(b.stage&&DATA().isFresh(row,e,f))b.stage=0;if(b.plays===null)b.plays=G(()=>window.__STORYWORLD_BOSS_CINEMATIC_R568__.inspect().stats.plays,0)||0;
  if(!b.cut&&fight&&d<RULE.see){ask(pose(e)?.path);ask(signature(e)?.path);ask(family(e)?.path);}
  if(!b.cut&&fight&&d<RULE.near){if((G(()=>window.__STORYWORLD_BOSS_CINEMATIC_R568__.inspect().stats.plays,0)||0)>b.plays){b.cut=true;say(e,row,0);}/* R568 마주침 컷신이 이미 보여 줬다 */
   else{b.wait+=dt;const P=pose(e);if(!P||ask(P.path)||b.wait>=RULE.wait){b.cut=true;cutIn(e,row);say(e,row,0);}}}
- const n=e.r205Enraged||f<=RULE.at[1]?2:f<=RULE.at[0]?1:0;if(n>b.stage){b.stage=n;phase(e,row,n);}if(e.r1640Open>t)post();}
+ if(n>b.stage){b.stage=n;phase(e,row,n);}if(e.r1640Open>t)post();}
 let installed=false;
 const like=(w,b)=>{for(const k of Object.keys(b))try{w[k]=b[k];}catch(_){}return w;};
 function install(){if(installed)return;installed=true;const R=window.__STORYWORLD_PERF_GROUPS_R266__;if(typeof R?.registerPropRenderer==='function')R.registerPropRenderer(paint);else{const base=drawProp;drawProp=like(function(p,...a){return paint(p)?undefined:base.call(this,p,...a);},base);}
