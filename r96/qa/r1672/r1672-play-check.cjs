@@ -1,33 +1,13 @@
 // R1672 지역마다 다른 적의 접근 방식 — 진짜 게임(빌드된 site)을 Node 안에서 켜서 도는 검사. 그림·GPU·손맛 검증은 아니다.
 //  · 정상 입장(777 지역 이동)으로 들어가 대형이 실제 지도에서 서는지, 다가가면 깨어나 때리는지, 뒤에서 나타나는지, 집결이 그 지역 모양인지 본다.
 //  · 회귀: 분대가 흩어지지 않는다(R170), 끄면 R373 분대 그대로, 맘몬의 금고(표에 없음)는 손대지 않는다.
-const fs=require('fs'),path=require('path'),{createHarness}=require('../harness.cjs');
+const {openGame,hyp}=require('./real-engine.cjs');
 const checks=[],ok=(n,p,d)=>{checks.push({n,p:!!p});console.log((p?'PASS ':'FAIL ')+n+(p||d===undefined?'':' '+JSON.stringify(d).slice(0,500)));};
-const hyp=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),KEY='storyworld.r1672.press';
 (async()=>{
- const h=createHarness({timeoutMs:900000}),run=s=>h.run(s);
- // 하네스의 가짜 그림은 모두 1024×1024 라, 그보다 큰 원화 시트를 쓰는 적은 자세 칸이 그림 밖으로 나가 '공격 그림 없음'으로 막힌다 → 진짜 파일 머리에서 크기를 읽어 준다
- const sizeOf=file=>{let fd;try{fd=fs.openSync(file,'r');const b=Buffer.alloc(64);fs.readSync(fd,b,0,64,0);const k=b.toString('latin1',12,16);if(b.toString('latin1',1,4)==='PNG')return[b.readUInt32BE(16),b.readUInt32BE(20)];if(k==='VP8X')return[1+b.readUIntLE(24,3),1+b.readUIntLE(27,3)];if(k==='VP8 ')return[b.readUInt16LE(26)&16383,b.readUInt16LE(28)&16383];if(k==='VP8L'){const v=b.readUInt32LE(21);return[1+(v&16383),1+((v>>>14)&16383)];}}catch(_){}finally{if(fd!==undefined)fs.closeSync(fd);}return null;};
- {const I=h.context.Image,seen=new Map();h.context.Image=class extends I{get src(){return super.src;}set src(s){const f=decodeURIComponent(String(s).replace(/^https?:\/\/[^/]+\//,'').replace(/^\.\//,'').split(/[?#]/)[0]);if(!seen.has(f))seen.set(f,/^(data|blob):/.test(f)?null:sizeOf(path.join(h.site,f)));const d=seen.get(f);if(d){this.naturalWidth=this.width=d[0];this.naturalHeight=this.height=d[1];}super.src=s;}};}
- const boot=await h.boot();if(!boot.booted)throw Error('boot '+JSON.stringify(boot.errors));
- // 브라우저처럼 모두 실린 뒤 load 를 알린다(하네스는 알리지 않는다). 늦게 감싸는 파일 50여 개가 이때 선다
- h.context.document.readyState='complete';for(const f of [...(h.context._events?.load||[])])f({type:'load'});
- // 예약 함수는 게임 시간만큼 직접 돌린다(하네스는 모아 두기만 한다)
- let clock=0;const pump=dt=>{clock+=dt*1000;for(const [id,t] of [...h.timerTasks]){t.due??=clock+(+t.ms||0);if(clock>=t.due){h.timerTasks.delete(id);try{t.f();}catch(_){}}}};
- const skip=()=>run('for(let i=0;i<200&&storyScene;i++)advanceScene();if(modal&&!storyScene)closePanel(true);');
- await run("newGame('hwando')");skip();await run("__STORYWORLD_CHEAT777__.activate('777')");skip();
- run("(()=>{let s=11;Math.random=()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296;};})()");
+ const G=await openGame(),{h,run,go,step,hero,warp,free,reach}=G;
  const T=()=>run('window.__STORYWORLD_PRESS_R1672__');ok('빌드된 게임에 모듈이 실려 있다',!!T());if(!T()){console.log('R1672 play 0/'+checks.length);process.exit(1);}
- const go=async z=>{h.context.__z=z;await run("__STORYWORLD_CHEAT777__.go(__z,'STORY')");if(run('__STORYWORLD_PROGRESSION_R71__.difficultyState().open')){run("__STORYWORLD_PROGRESSION_R71__.selectDifficulty('normal')");await run('__STORYWORLD_PROGRESSION_R71__.confirmDifficulty()');}skip();return run('zone');};
- // 그림은 약속(Promise)으로 준비되므로 틈틈이 쉬어 준다(안 쉬면 자세 그림이 끝내 준비되지 않아 적이 못 때리는 것처럼 보인다)
- const rest=()=>new Promise(r=>setImmediate(r)),step=async(sec,each)=>{const n=Math.max(1,Math.round(sec*30));for(let i=0;i<n;i++){run('player.hp=typeof maxHP==="function"?maxHP():player.hp;tick(1/30)');pump(1/30);skip();if(i%5===4)await rest();if(each&&each(i)===false)return i;}await rest();return n;};
  const squads=()=>{const I=T().inspect(),all=run('room.enemies');return I.squads.filter(q=>!String(q.id).startsWith('rally')).map(q=>{const l=all.filter(e=>e.squadR373===q.id&&e.hp>0&&!e.r170Tower&&e.r446Pillar===undefined);return{...q,l,ab:l.map(e=>({a:(e.x-q.x)*q.tx+(e.y-q.y)*q.ty,b:-(e.x-q.x)*q.ty+(e.y-q.y)*q.tx,s:e.spawnState}))};});};
- const hero=()=>run('({x:player.x,y:player.y})'),
-  // 영웅을 옮긴다. 군무(R706)가 막 끝나며 제자리로 되돌려 놓으면 다시 옮긴다
-  warp=async(x,y)=>{for(let k=0;k<8;k++){run(`player.x=${x};player.y=${y};player.nav=[]`);await step(1/30);if(hyp(hero(),{x,y})<2)return true;}return false;};
- const free=(x,y,r=.3)=>!run(`blocked(${x},${y},${r},room)`),reach=e=>run(`(()=>{const a=room.exploration.entry,b={x:${e.x},y:${e.y}};if(clearLine(a,b,room))return true;const p=findPath({x:a.x,y:a.y},b,room,.3);return !!(p&&p.length);})()`);
- // 늦게 서는 감싸기(R1547 등)까지 한 번 세워 둔다
- await go('dist02');for(let i=0;i<120;i++)pump(.25);await step(.5);
+ await G.settle();
 
  const span=(l,k)=>Math.max(...l.map(p=>p[k]))-Math.min(...l.map(p=>p[k]));
  const SIGN={ring:q=>q.ab.filter(p=>Math.hypot(p.a,p.b)>1.9).length>=5&&!q.ab.some(p=>p.a<-1.2&&Math.abs(p.b)<.9),noose:q=>q.ab.filter(p=>Math.hypot(p.a,p.b)>3).length>=5,pincer:q=>q.ab.filter(p=>p.b<-1).length>=2&&q.ab.filter(p=>p.b>1).length>=2&&!q.ab.some(p=>Math.abs(p.b)<.4),front:q=>span(q.ab,'b')>=2.4&&span(q.ab,'b')>span(q.ab,'a')*1.6,rear:q=>q.l.filter(e=>e.spawnState==='hidden').length===3,

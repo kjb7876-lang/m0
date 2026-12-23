@@ -1262,6 +1262,10 @@ jobs:
         run: node r96/qa/r1672/r1672-cpu-check.cjs
       - name: Check R1672 formations in the built game (real engine in Node)
         run: node r96/qa/r1672/r1672-play-check.cjs
+      - name: Check R1674 route devices, arrow and three effects
+        run: node r96/qa/r1674/r1674-cpu-check.cjs
+      - name: Check R1674 route devices in the built game (real engine in Node)
+        run: node r96/qa/r1674/r1674-play-check.cjs
       - name: Check R1527 approaching packs keep a readable gap
         run: node r96/qa/r1527/r1527-cpu-check.cjs
       - name: Check R1531 screen grade is right from the first frame
