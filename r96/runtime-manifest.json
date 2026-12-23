@@ -34728,6 +34728,11 @@
       "sha256": "f90dea79836b88861eaae2df0a11c80b48b84031e02b119b15ef71ab02cf763c"
     },
     {
+      "path": "assets/r1590/dist06-boss-balrog.glb",
+      "bytes": 987264,
+      "sha256": "d4dfdede1788eef4b4ead56f865d140bd044e4be84ece9813b4f69002126437e"
+    },
+    {
       "path": "assets/r1590/l301-boss-fallen-knight.glb",
       "bytes": 1416392,
       "sha256": "1d0b40bb79d50e1c1c10d33282ed1c538ba1c53dff84ab895475b8f026eaa98b"
@@ -87454,8 +87459,8 @@
     },
     {
       "path": "boss3d-atelier-r1590.js",
-      "bytes": 69965,
-      "sha256": "be8e31732722d355ff1d69fc8c39cf4ae3ed58f83d199545b12d13b2a4d272c7"
+      "bytes": 106185,
+      "sha256": "cf28ad7f8541dd6a6f7afa0666fa687ed4ccd7335d49180397c9f044a934dae4"
     },
     {
       "path": "boss72-motion-r1342.js",
@@ -91278,8 +91283,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18255,
-  "totalBytes": 2484946048,
+  "fileCount": 18256,
+  "totalBytes": 2485969532,
   "webHTMLSha256": "9bc27ab8ea76cb24477eaeef34fc0eb47e1a9b8b3de3e2be568808a76ee742f5",
   "largest": [
     {
