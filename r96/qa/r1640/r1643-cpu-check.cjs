@@ -109,6 +109,14 @@ T('컷인 몸 크기: 표에서 온 그림',()=>{const vm=require('vm');/* 2026-
  for(const [n,late] of [['그림이 있을 때',false],['그림이 카드보다 늦게 올 때',true]]){const c=go(late),a=c?.[1],h=220,s=a&&a[7]/128,top=a&&a[5]+.2*128*s,full=a&&.7*128*s;ok('머리는 카드 위쪽에, 몸은 카드보다 크게 들어온다 · '+n,!!a&&top>=0&&top<h*.16&&full>h,[a,top,full]);}});
 T('이야기 지역에는 영향 없음',()=>{const x=world({zone:'ep1b05'});const e=x.E.mk('b05-boss',17,15,{cd:99});x.E.hit(e,1);x.run(.5);e.hp=640;x.run(1.4);ok('이야기 층은 전과 같이 65%에서 나온다',!!x.g.active()&&x.g.active().zone==='ep1b05');
  const y=world({layer:'DREAM',zone:'ep1b05'});const q=y.E.mk('b05-boss',17,15,{cd:99});y.E.hit(q,1);q.hp=640;y.run(3);ok('표에 없는 사몽 방은 손대지 않는다',!y.g.active()&&y.st.inspect().stats.cutins===0);});
+/* R1643c: 사몽 보스의 큰 패턴(분신·운석·촉수·장판)도 기믹이 막 나왔거나 빈틈인 동안에는 새로 시작하지 않는다. 진행 코드에서 그 함수만 떼어 돌린다 */
+T('사몽 큰 패턴도 쉰다',()=>{const src=C('samong-r103.js'),m=src.match(/function bossPatterns\(b,dt\)\{[\s\S]*?\n(?= \/\/ R162)/);if(!m)return ok('패턴 함수를 찾는다',false);
+ const run=(b,secs,from=0)=>{const E={time:from,room:{samongR103:{}},hazards:[],shots:0,at:[]};const f=new Function('E','b',`let uid=0;const VFX={},hazards=E.hazards,player={x:3,y:3},blocked=()=>false,fxPattern=()=>{},patternR162=()=>0,makeShot=()=>(E.shots++,{}),room=E.room;let time;const G=()=>E.time;${m[0].replace(/\btime\b/g,'G()')};return ()=>bossPatterns(b,.1);`)(E,b);
+  let n=0;for(;E.time<from+secs;E.time=+(E.time+.1).toFixed(3)){f();const k=E.hazards.length+E.shots;if(k!==n){E.at.push(+E.time.toFixed(1));n=k;}}return E.at;};
+ const free=run({id:'b',x:0,y:0,patternsR103:['ground']},14);ok('기믹이 없으면 전과 같은 때에 나온다(3초, 그다음 4.2초마다)',free.length===3&&Math.abs(free[0]-3)<.2&&Math.abs(free[1]-7.2)<.25&&Math.abs(free[2]-11.4)<.3,free);
+ const quiet=run({id:'b',x:0,y:0,patternsR103:['ground'],r1640Quiet:8},14);ok('물건이 막 나온 동안(8초까지)에는 시작하지 않고, 끝나고 조금 뒤 다시 나온다',quiet.length>=1&&quiet[0]>8&&quiet[0]<9.2,quiet);
+ const past=run({id:'b',x:0,y:0,patternsR103:['ground'],r1640Quiet:8},14,20);ok('지나간 표시는 박자를 바꾸지 않는다',past.length===3&&Math.abs(past[0]-23)<.2,past);
+ const none=run({id:'b',x:0,y:0,patternsR103:[],r1640Quiet:8},14);ok('패턴이 없는 보스는 그대로 조용하다',none.length===0,none);});
 T('배선',()=>{const src=C('samong-r103.js');ok('R103 이 진행 문(useProp)을 연다',/useProp:/.test(src));const fs=require('fs'),path=require('path');ok('CI 가 이 검사를 돌린다',/r1643-cpu-check\.cjs/.test(fs.readFileSync(path.join(__dirname,'..','..','..','.github','workflows','pages.yml'),'utf8')));
  const RT=path.join(__dirname,'..','..','runtime-text');for(const f of ['boss-gimmick-data-r1640.js','boss-gimmick-r1640.js','boss-stage-r1641.js','samong-r103.js','samong-boss-own-r1464.js'])ok('배포 사본이 같다 '+f,(()=>{try{return fs.readFileSync(path.join(RT,f),'utf8')===C(f);}catch(_){return false;}})());});
 console.log(pass+'/'+(pass+bad)+' 통과');process.exitCode=bad?1:0;

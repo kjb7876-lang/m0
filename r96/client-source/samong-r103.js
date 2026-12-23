@@ -292,7 +292,7 @@
   if(x.bossUp&&b&&b.hp>0)bossPatterns(b,dt);
   if(x.bossUp&&(!b||b.hp<=0||b.deadRecorded)&&!x.portal&&!z?.solve){r.engaged=false;stageCleared(r);}}
  // Four readable pattern families (예고 표시 → 판정). Damage scales from the actor's own value.
- function bossPatterns(b,dt){const x=room.samongR103;x.patAt=x.patAt||time+3;if(time<x.patAt||!b.patternsR103?.length)return;const list=b.patternsR103,kind=list[(x.patN=(x.patN||0)+1)%list.length],dmg=(b.damage||20)*.55;x.patAt=time+(kind==='rain'?5.5:4.2);
+ function bossPatterns(b,dt){const x=room.samongR103;x.patAt=x.patAt||time+3;if(b.r1640Quiet>time)x.patAt=Math.max(x.patAt,b.r1640Quiet+.7);/* R1643: 기믹이 막 나왔거나 빈틈인 동안 큰 패턴을 새로 시작하지 않는다 */if(time<x.patAt||!b.patternsR103?.length)return;const list=b.patternsR103,kind=list[(x.patN=(x.patN||0)+1)%list.length],dmg=(b.damage||20)*.55;x.patAt=time+(kind==='rain'?5.5:4.2);
   const field=(px,py,radius,warning,life,asset)=>{if(blocked(px,py,.1,room))return;hazards.push({id:++uid,type:'field',owner:b.id,x:px,y:py,radius,age:0,warning,life:warning+life,asset,damage:dmg,lastHit:-99,samongPattern:kind});};
   if(kind==='clones'||kind==='meteor'||kind==='tentacles'){const next=patternR162(kind,b,dmg,field);if(next)x.patAt=time+next;return;}
   if(kind==='sky'){for(let n=0;n<6;n++){const a=n*1.0472+time,d=1.5+n*.55;field(player.x+Math.cos(a)*d,player.y+Math.sin(a)*d,1.25,1.1+n*.12,.45,VFX.cross);}fxPattern('sky',player.x,player.y);}
