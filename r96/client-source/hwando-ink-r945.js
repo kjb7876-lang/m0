@@ -307,9 +307,9 @@ function echo(cmds,m,x,y,k){const a=project(m.x,m.y),b=project(x,y),p=ctx.point(
   if(c.clips?.length)r.clips=c.clips.map((v,i)=>i<m.clips?v:{...v,paths:paths(v.paths)});/* 바깥에서 걸린 자르기는 옮기지 않는다 */
   cmds.push(r);}}
 let cloneBusy=false;
-function drawClones(self){const p=P();if(cloneBusy||!on||!p)return;const s=st(p,false);if(!s||!(s.clones.length||s.phantoms.length))return;
+function drawClones(self){const p=P();if(cloneBusy||!on||!p||window.__STORYWORLD_CLONE_R767__?.busy?.()/* R1785: R767 분신을 그리는 안쪽에서는 쉬고 바깥 차례에 그린다 */)return;const s=st(p,false);if(!s||!(s.clones.length||s.phantoms.length))return;
  const t=T(),cm=typeof ctx!=='undefined'&&ctx?ctx.commands:null;if(s.drawT===t&&s.drawC===cm)return;s.drawT=t;s.drawC=cm;// 같은 프레임에 영웅 그리기가 또 불려도(다른 분신 기능) 한 번만
- cloneBusy=true;try{const end=s.cloneEnd;
+ const first=Array.isArray(cm)?cm.length:-1;cloneBusy=true;try{const end=s.cloneEnd;
   // 자리만 옮겨 바깥쪽 영웅 그리기(덧씌우기 사슬 전체)를 그대로 다시 부른다 — 영웅 몸 그림을 따로 그리는 덧씌우기들도 player 자리를 읽으므로(R767 분신과 같은 길).
   // 방향·공격·걷기·스킬 자세 값은 건드리지 않아 영웅과 같은 순간 같은 모션이 된다. 무적 깜빡임만 끈다.
   const keep={x:p.x,y:p.y,invincible:p.invincible};
@@ -327,7 +327,8 @@ function drawClones(self){const p=P();if(cloneBusy||!on||!p)return;const s=st(p,
    const n0=cmds.length,clips=ctx.clips?.length||0,e0=errors;pass(c,al,dx,flt);if(al>.05&&errors===e0)tpl.set(flt,{rows:cmds.slice(n0),x,y,al,clips});};
   const one=(c,al)=>{if(!(al>0))return;if(!lo)layer(c,al*.75,.07,INKDARK);layer(c,al,0,INK);};
   for(const c of s.clones)one(c,.86*smooth((t-c.t0)/.3+.35)*(end-t<.5?clamp((end-t)/.5,.15,1):1));
-  for(const c of s.phantoms)if(t>=c.t0)one(c,.9*smooth((t-c.t0)/.15+.3)*clamp((c.end-t)/.3,0,1));}catch(e){fail(e);}finally{cloneBusy=false;}}
+  for(const c of s.phantoms)if(t>=c.t0)one(c,.9*smooth((t-c.t0)/.15+.3)*clamp((c.end-t)/.3,0,1));}catch(e){fail(e);}finally{cloneBusy=false;
+  try{window.__STORYWORLD_CLONE_R767__?.shield?.(ctx,first);}catch(e){fail(e);}/* R1785: 바깥 덧씌우기(R271 등)가 수묵 분신을 영웅 몸으로 고르지 않게 */}}
 // ---- 설치 ----------------------------------------------------------------------------------------------------
 let lastT=null;
 try{
