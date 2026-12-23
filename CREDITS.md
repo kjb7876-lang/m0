@@ -26,3 +26,17 @@
 | vintage_grandfather_clock_01 (Vintage Grandfather Clock 01) | Poly Haven (https://polyhaven.com/a/vintage_grandfather_clock_01) | CC0-1.0 | https://patch.gg/create/toolbox/assets/polyhaven:vintage_grandfather_clock_01 | 29d7889d5ea9c85a, 4,288,972 | x1020-clock-n.webp: 4a184ec4921a631a, 10,498 / x1020-clock-w.webp: 2d0131f5cf45a2f1, 10,490 |
 | spinning_wheel_01 (Spinning Wheel 01) | Poly Haven (https://polyhaven.com/a/spinning_wheel_01) | CC0-1.0 | https://patch.gg/create/toolbox/assets/polyhaven:spinning_wheel_01 | c77906918348d52a, 2,125,192 | x1020-wheel-n.webp: 5db3b97222b88a2f, 27,622 / x1020-wheel-w.webp: f4f1f6920b97e384, 28,422 |
 | wheelchair_01 (Wheelchair 01) | Poly Haven (https://polyhaven.com/a/wheelchair_01) | CC0-1.0 | https://patch.gg/create/toolbox/assets/polyhaven:wheelchair_01 | b7be444ab7eb0867, 1,748,156 | x1020-wchair-n.webp: 3df2a3f45c155590, 30,600 / x1020-wchair-w.webp: c95e9a15572606d7, 31,680 |
+
+## R1620 사몽·사몽역행 방 꾸밈 (Poly Haven CC0 재질)
+
+- 확인: 2026-12-23, Poly Haven 의 모든 자산은 CC0-1.0 입니다(https://polyhaven.com/license). 재질마다 아래 주소에서 1K 파일을 직접 받았습니다. AI 생성 아님.
+- 게임에는 재질 파일을 싣지 않습니다. 직접 만든 모델에 입혀 렌더하고 붓결·먹선으로 마감한 투명 webp 만 `r96/runtime-text/assets/r1620/` 에 둡니다(그림별 해시·쓰는 구역은 `r96/tools/r1620/ASSETS.md`).
+
+| 재질 | 만든 곳 | 라이선스 | 원본(sha256 앞 16자, 바이트) |
+|---|---|---|---|
+| bark_brown_02 | Poly Haven (https://polyhaven.com/a/bark_brown_02) | CC0-1.0 | diff 920fa0bed0c9d78c, 659,592, nor 0d5e691e8ad8bcd0, 1,015,623 |
+| marble_01 | Poly Haven (https://polyhaven.com/a/marble_01) | CC0-1.0 | diff b10dabea976d68ba, 305,029, nor 77c2a9b549a6a408, 110,230 |
+| medieval_blocks_02 | Poly Haven (https://polyhaven.com/a/medieval_blocks_02) | CC0-1.0 | diff 91bc9f13dba69588, 698,880, nor aa5793843285dccc, 1,223,483 |
+| medieval_wood | Poly Haven (https://polyhaven.com/a/medieval_wood) | CC0-1.0 | diff 66a36635dc3f2db6, 747,216, nor 90b0ce551282d558, 827,061 |
+| rosewood_veneer1 | Poly Haven (https://polyhaven.com/a/rosewood_veneer1) | CC0-1.0 | diff b4d36340d33b5bc8, 836,142, nor d5a37dd3cfeb5575, 327,517 |
+| rust_coarse_01 | Poly Haven (https://polyhaven.com/a/rust_coarse_01) | CC0-1.0 | diff 369f69eb86a7dcc4, 845,196, nor 08ae69576b453b09, 763,053 |
