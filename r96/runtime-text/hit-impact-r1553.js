@@ -128,7 +128,7 @@ function wrapGL(r){const gl=r.renderer;if(!gl||gl.r1553Wrapped===MARK)return;con
 function hookGL(){const r=G(()=>window.__STORYWORLD_PHASE1__.controller.state.three,null);if(r?.renderer&&r.scene&&r.commands)wrapGL(r);}
 // ── 내딛기 ──
 const LUNGERS=new Set(['hwando','slayer','lauren']);
-function lungeOffset(){if(!on('lunge')||reduced())return null;const w=G(()=>window.__STORYWORLD_HIT_SYNC_R1552__.swing(),null),p=player;if(!w||!p||!(p.hp>0)||!LUNGERS.has(w.hero)||p.moving||p.skillAnim>0||p.dashAnim>0||!solo())return null;
+function lungeOffset(){if(!on('lunge')||reduced())return null;const w=G(()=>window.__STORYWORLD_HIT_SYNC_R1552__.swing(),null),p=player;if(!w||!p||!(p.hp>0)||!LUNGERS.has(w.hero)||globalThis.__STORYWORLD_HERO_R1600__?.ownHero?.(w.hero)/* 새 몸(R1600)은 스스로 내디딘다 */||p.moving||p.skillAnim>0||p.dashAnim>0||!solo())return null;
  const px=lungeAt(now()-w.at,w.lead);if(Math.abs(px)<.05)return null;const v=screenDir(Math.cos(w.angle),Math.sin(w.angle));let o=ground(v[0]*px,v[1]*px);
  const e=w.target;if(px>0&&e&&e.hp>0){const room1=Math.hypot(e.x-p.x,e.y-p.y)-(+e.radius||.3)-.35,len=Math.hypot(o[0],o[1]);if(len>room1){const k=Math.max(0,room1)/len;o=[o[0]*k,o[1]*k];}}
  if(!fin(o[0])||!fin(o[1])||typeof blocked==='function'&&blocked(p.x+o[0],p.y+o[1],.23))return null;return o;}
