@@ -35053,6 +35053,186 @@
       "sha256": "52a827b5a22f2e7c3c7fe29bf26bbf51e41c79f9f9e6ce1aa2f207ae8725789a"
     },
     {
+      "path": "assets/r1642/beast-skull.webp",
+      "bytes": 166310,
+      "sha256": "2bf8cb33f26828fde01acf80e38c4f298633144cf695575874eb29717d858420"
+    },
+    {
+      "path": "assets/r1642/black-pillar.webp",
+      "bytes": 112604,
+      "sha256": "edc855626f639a4d203b2b99de446128d688a06ed8985eb2c5e77887c2513f22"
+    },
+    {
+      "path": "assets/r1642/black-root.webp",
+      "bytes": 121804,
+      "sha256": "a6b8747ecd308689234e56a5aab3d0b100b5523bb985796d21a7048c8e81c77a"
+    },
+    {
+      "path": "assets/r1642/blood-footprint.webp",
+      "bytes": 71830,
+      "sha256": "382def7531dcf1078ce0fbfc8328820bc65bc10ea232817025c7e7af4f7042cc"
+    },
+    {
+      "path": "assets/r1642/blue-signal.webp",
+      "bytes": 127568,
+      "sha256": "bc699a102023a96832c04e437d4d7ad8ad93dca20ef477309366d4e23d51c124"
+    },
+    {
+      "path": "assets/r1642/bog-burst.webp",
+      "bytes": 116690,
+      "sha256": "ae1b3d530c0da10fd20580b5d28e81d14e5092465f350069bc8bce5d0a1f597b"
+    },
+    {
+      "path": "assets/r1642/chapel-spears.webp",
+      "bytes": 173760,
+      "sha256": "9106ce93929eb1c7f53fe5f3014e12e16a8a470aea7e7185627a7b350042313c"
+    },
+    {
+      "path": "assets/r1642/clock-shatter.webp",
+      "bytes": 196536,
+      "sha256": "0d788e797ce5b7ddcb1bcd2c5cde75b9ffa2f7eab74c3c10d0ea1bf200bfb977"
+    },
+    {
+      "path": "assets/r1642/coin-coil.webp",
+      "bytes": 168426,
+      "sha256": "459b95c45cfcd5a00ed6a5c9fe55b0fd27440d21551d0e5f53b7c4eb4cf72d4c"
+    },
+    {
+      "path": "assets/r1642/core-cables.webp",
+      "bytes": 169936,
+      "sha256": "4182023324282b98271ff8f114f8570d1dafaa661f2aa58dc64502671d822ed2"
+    },
+    {
+      "path": "assets/r1642/deleted-list.webp",
+      "bytes": 111876,
+      "sha256": "6bc07f4f20539b18b581f210554ade8274731924feedd47778b5a0f19b24729f"
+    },
+    {
+      "path": "assets/r1642/fallen-crown.webp",
+      "bytes": 204396,
+      "sha256": "1b8fb01fe5b34470dcb486cafb3a595b116d715d31fe8d89a0c2e75344ac9105"
+    },
+    {
+      "path": "assets/r1642/fire-rift.webp",
+      "bytes": 144836,
+      "sha256": "d302fa7deaa678624acac984727b1190c8c0d1eb8d58fe523d5b32ac52788107"
+    },
+    {
+      "path": "assets/r1642/fluorescent-tube.webp",
+      "bytes": 96922,
+      "sha256": "e0e25cc6cf0fa0698dc6c9c86290925ecf2c289064201409f6edde5364b70780"
+    },
+    {
+      "path": "assets/r1642/frost-thorns.webp",
+      "bytes": 173720,
+      "sha256": "0b590460f78d5e38aad72f9a0359ca5ae1898a628a181c67e0f99423b149df03"
+    },
+    {
+      "path": "assets/r1642/kitchen-pot.webp",
+      "bytes": 127456,
+      "sha256": "5dce499e8cf31cde8715077bbda3919862fcb9a329c01ce5bee9d4e7a5380e30"
+    },
+    {
+      "path": "assets/r1642/last-word-quill.webp",
+      "bytes": 101898,
+      "sha256": "bd26c3b6d994faf83469bb6aee586757746d679dcf927e79f686eaafd2dec6b4"
+    },
+    {
+      "path": "assets/r1642/memory-syringe.webp",
+      "bytes": 113054,
+      "sha256": "aea1dc37f7919a8361e267d21e00b45d7fd74bdb8c912486362d6ffc77679d37"
+    },
+    {
+      "path": "assets/r1642/memory-void.webp",
+      "bytes": 224620,
+      "sha256": "dddf5a5d0e4a93acf41d0ee4e1ecb868c67e7eade4692cc949860ea701f76a3b"
+    },
+    {
+      "path": "assets/r1642/mirror-shards.webp",
+      "bytes": 158346,
+      "sha256": "fedeee106116d1a6e85dbaa5c92db079386213817c31d9a6cb108b6e7d99c69f"
+    },
+    {
+      "path": "assets/r1642/red-heel.webp",
+      "bytes": 129922,
+      "sha256": "9b63e12ef12ae2495ccd2b93f6bb6c7cbe1d83d30858347f211c85f566451566"
+    },
+    {
+      "path": "assets/r1642/riot-press.webp",
+      "bytes": 137878,
+      "sha256": "067b846c7a14634691e79e15f6d5b2ee20bef7ed19d91596ec6379fc108a8696"
+    },
+    {
+      "path": "assets/r1642/sand-scythe.webp",
+      "bytes": 116454,
+      "sha256": "120c1c9e6479eb7e6aba8c74826ab5b5fca4e5b755a3c17d9e69986b4f3cf109"
+    },
+    {
+      "path": "assets/r1642/scan-drone.webp",
+      "bytes": 120806,
+      "sha256": "21b6b842fbd4b78f6c901fb01a0b3381d23e9755f052964c5e6d614a7d219514"
+    },
+    {
+      "path": "assets/r1642/sealed-ledger.webp",
+      "bytes": 156814,
+      "sha256": "cb905089e99564d88f851b12ad19e0e9e14292ae5501e5e45490ef46d0bc31c8"
+    },
+    {
+      "path": "assets/r1642/second-death-sword.webp",
+      "bytes": 124358,
+      "sha256": "02758b13a5e90342c652171932d19daf2aa0ac8966718b8166c44f01824392d6"
+    },
+    {
+      "path": "assets/r1642/six-blades.webp",
+      "bytes": 128102,
+      "sha256": "06202336908ba4e10554869c9dcda73c4e3391187fbd865e65a4455fa98baece"
+    },
+    {
+      "path": "assets/r1642/sleepless-eye.webp",
+      "bytes": 165924,
+      "sha256": "c984d9b323172b9f7a9254dd350ee6f85e8c35faeb1e6ab7f01f4f1fd3413f94"
+    },
+    {
+      "path": "assets/r1642/smiling-mask.webp",
+      "bytes": 242362,
+      "sha256": "578375e1d85f56a6197acbbaf8691af888a7c672958fa9fff52b0f63445afd5a"
+    },
+    {
+      "path": "assets/r1642/snail-shell.webp",
+      "bytes": 128170,
+      "sha256": "9328b9f58e42d08fe8bc6266210ab213c36c842c37e288dfafaf7d24597ee4cf"
+    },
+    {
+      "path": "assets/r1642/spiked-club.webp",
+      "bytes": 143870,
+      "sha256": "f8d3664fd183be89e156124b367c897702b4bb6283d3bf2386723666e8e089af"
+    },
+    {
+      "path": "assets/r1642/spine-copy.webp",
+      "bytes": 223926,
+      "sha256": "fdf004c4e13246d6114d3a417002cef5944f3efbe473da687dbeac487dc8f0e5"
+    },
+    {
+      "path": "assets/r1642/struck-dogtag.webp",
+      "bytes": 113300,
+      "sha256": "094e1e8040a9f5ce039239b23c07a11567514a23f342a309e2b6f1f492eeee75"
+    },
+    {
+      "path": "assets/r1642/surgeon-scalpel.webp",
+      "bytes": 62568,
+      "sha256": "72fc3ee9b72419435be4d11edc51eaaab0b565fe473146b5c72dd507467b271f"
+    },
+    {
+      "path": "assets/r1642/wax-seal.webp",
+      "bytes": 103352,
+      "sha256": "55b78e4c35a27ebaed3e78fd2163955dfec44e7c49962d44ac10f0d080064ba1"
+    },
+    {
+      "path": "assets/r1642/white-gate.webp",
+      "bytes": 147256,
+      "sha256": "7922224722efb5d521d04e1da69b6f4c335982206d1efb031ed622ffc86ec730"
+    },
+    {
       "path": "assets/r184/s06/index.json",
       "bytes": 1505,
       "sha256": "988094b1920595ccde0273028fed3fe60ba5dd8430fb06fcdc944bfd41c4fe53"
@@ -85934,13 +86114,13 @@
     },
     {
       "path": "boss-gimmick-r1640.js",
-      "bytes": 22137,
-      "sha256": "89d677d7df2276c603cb54672c9aec1507d553532f806b9a34c9fd4be4ef2b2f"
+      "bytes": 23608,
+      "sha256": "dd4b29a6aba19293844afaed30d6f1d8b6b473cee293108884f19b804c19eff8"
     },
     {
       "path": "boss-identity-r1346.js",
-      "bytes": 25244,
-      "sha256": "2c63e9e673797b7ab2f806450165a19f0cff8509d0755f42690c7b36ac570d81"
+      "bytes": 25886,
+      "sha256": "3105eee4402a1884e040c6a893bef6fbf2f491fdec3413361617d11f1b9bbeb6"
     },
     {
       "path": "boss-life-r1484.js",
@@ -85979,8 +86159,8 @@
     },
     {
       "path": "boss-signature-r1642.js",
-      "bytes": 2794,
-      "sha256": "1897ef6e53e024fc5e7444fed1178762e95a33193acb4c1bdaa7bc10616e0269"
+      "bytes": 5801,
+      "sha256": "281c8c1d007e4020bee12b9947e578218af6229997290357bfe8e9c17ebab03b"
     },
     {
       "path": "boss-skill-mix-r1465.js",
@@ -85989,8 +86169,8 @@
     },
     {
       "path": "boss-stage-r1641.js",
-      "bytes": 18182,
-      "sha256": "9da6aa82b10bf233ea75568083931d6ca56843e152b8d749aa2bd19940fdf2bb"
+      "bytes": 18171,
+      "sha256": "81e240ef8cee396a541ef3b24c441918feda0e2254b57ebf8a439a2634df03e8"
     },
     {
       "path": "boss-unique-r1358.js",
@@ -89738,8 +89918,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 17947,
-  "totalBytes": 2449132509,
+  "fileCount": 17983,
+  "totalBytes": 2454265268,
   "webHTMLSha256": "1fea8afc289810ddcb8ea26f8694ec441dfd8f46b6c7fbde41b48cb01785b9e1",
   "largest": [
     {

@@ -41,7 +41,7 @@ function preload(row){ask(artOf(row).path);if(row.verb!=='cut'&&DATA().ART.pool)
 // ── 자리 ── 영웅 둘레에서 보스·문·제단·소품과 떨어진 빈 바닥을 고른다. 화면 안, 걸어갈 수 있는 곳 먼저. 두 번째부터는 서로 떨어뜨린다.
 const off=row=>artOf(row)?.off||[0,0];
 function place(row,e){const p=player,r=room,st=row.verb==='stand',[ox,oy]=off(row),need=row.n,minBoss=st?3:2.2,space=need>3?1.9:2.6,list=[];
- const keep=[r.objective,r.altar,...(r.exploration?.worldR74?.doors||[])].filter(q=>q&&fin(q.x)&&fin(q.y)),things=(r.props||[]).filter(q=>q&&!q.r1640&&q.visible!==false&&!q.terrainWall&&!q.r303Hide&&(q.solid||q.height>40)&&fin(q.x)&&fin(q.y));
+ const keep=[r.objective,r.altar,...(r.exploration?.worldR74?.doors||[])].filter(q=>q&&fin(q.x)&&fin(q.y)),things=(r.props||[]).filter(q=>q&&!q.r1640&&q.visible!==false&&!q.terrainWall&&!q.r303Hide&&(q.solid||q.height>40)&&fin(q.x)&&fin(q.y)).concat((r.enemies||[]).filter(q=>q&&q!==e&&q.stationary&&alive(q)&&fin(q.x)&&fin(q.y)).map(q=>({x:q.x,y:q.y,height:90})));/* 제자리에 서 있는 적(소환진 검은기둥)도 조형물처럼 물건을 가린다 */
  const doors=(r.exploration?.worldR74?.doors||[]).filter(q=>q&&fin(q.x)&&fin(q.y));/* 화면에서 바로 아래쪽 3.4칸 안에 선 벽·문은 키가 커서 물건을 가린다. 가까울수록 많이 */
  const hide=(x,y)=>{let v=0;for(let d=.3;d<3.4;d+=.15)if(blocked(x+d,y+d,.07)){v=3.6-d;break;}for(const o of doors){const d=o.axis==='x'?o.x-x:o.y-y,side=o.axis==='x'?y+d-o.y:x+d-o.x;if(d>0&&d<3.4&&Math.abs(side)<2.6)v=Math.max(v,3.6-d);}return v;};
  const w=G(()=>W,960),h=G(()=>H,540),ax=e.x-p.x,ay=e.y-p.y,al=Math.hypot(ax,ay)||1;
@@ -61,7 +61,7 @@ const wantOf=(e,f)=>e.r205Enraged||f<=RULE.at[1]?2:f<=RULE.at[0]?1:0;
 function spawn(t){const a=act,at=place(a.row,a.e);if(!at.length){/* 둘 자리가 없으면(좁은 구석) 보여 준 것이 없으니 곧 다시 찾는다 */const b=rec(a.e);stats.skipped++;if(++b.skips<RULE.skips){b.fired=a.stage-1;b.wait=t+RULE.skip;}act=null;return;}
  const [ox,oy]=off(a.row),art=artOf(a.row),need=a.row.verb!=='cut'?1:a.row.n===1?3:a.row.n<=3?2:1;
  a.spots=at.map((q,i)=>{const s={i,x:q.x,y:q.y,ox,oy,need,hits:0,born:t,hitAt:-9,broke:null,end:Infinity,room:a.room,row:a.row,flip:!!(art.flip&&i%2)};
-  s.prop={id:'r1640:'+a.room.id+':'+a.stage+':'+i,x:q.x+ox,y:q.y+oy,path:art.path,height:60,label:a.row.label,solid:false,visible:true,enabled:true,interactive:false,autoTargetEligible6:false,r80PresentationOnly:true,r1640:s};a.room.props.push(s.prop);return s;});
+  s.prop={id:'r1640:'+a.room.id+':'+a.stage+':'+i,x:q.x+ox,y:q.y+oy,path:art.path,height:60,name:a.row.label,label:a.row.label,solid:false,visible:true,enabled:true,interactive:false,autoTargetEligible6:false,r80PresentationOnly:true,r1640:s};a.room.props.push(s.prop);return s;});
  a.phase='live';a.left=a.spots.length;a.until=t+RULE.life;a.e.r1640Quiet=Math.max(+a.e.r1640Quiet||0,t+RULE.quiet);stats.started++;snd('swMetal');
  if(!cinema()&&a.stage===1)G(()=>toast(name(a.row)+' · 성공하면 빈틈이 열린다'));emit('start',{e:a.e,row:a.row,stage:a.stage,spots:a.spots.map(s=>({x:s.x,y:s.y}))});}
 function retry(a,t){const b=rec(a.e);if(++b.tries<RULE.tries){b.fired=a.stage-1;b.wait=t+RULE.retry;}}
@@ -121,7 +121,11 @@ function step(){const t=T(),dt=clamp(t-lastT,0,.1);if(t<lastT-.001)forget();last
 function cell(a,f,x,y,alpha,flip,k=1){const S=a.cell;return drawAssetFrame3(a.path,{path:a.path,assetFrame:{sourceRect:[f%a.cols*S,Math.floor(f/a.cols)*S,S,S],pivot:[a.px,a.py],visibleHeight:S},sourceAlphaCore:null,metricThreshold:16,sourcePixelsEdited:false},x,y,a.scale*k*Math.SQRT2*TILE*zoom,{angle:0,alpha,flip:!!flip});}
 function frameOf(s,t){if(s.broke!=null)return Math.min(23,14+Math.floor((t-s.broke)/RULE.leave*10));const a=t-s.born;if(a<RULE.emerge)return Math.max(0,Math.min(5,Math.floor(a/RULE.emerge*6)));return 6+Math.floor((a-RULE.emerge)*(calm()?RULE.fps/2:RULE.fps))%8;}
 /* 엔진은 보스 이름 한 줄(11px 글자)을 기준 키(영웅 키 × 2.05) 위 8px 에 쓴다. 이름표가 그 줄에 걸리면 바로 위로 비켜 선다 */
-function clear(x,y,w,k){const e=act?.e;if(!e?.boss||!alive(e))return y;const q=project(e.x,e.y),line=q.y-actorHeight()*2.05-8,half=String(e.name||'').length*5.6;if(Math.abs(x-q.x)>half+w/2+4||y+9*k<line-11||y-13*k>line+3)return y;return line-12-9*k;}
+/* 엔진이 보스 이름(11px 한 줄)을 쓰는 자리. 자세마다 몸 그림 크기를 맞추는 덧씌우기 때문에 줄이 오르내려서, 방금 그린 글자 명령에서 잰다(내려올 때는 초당 60px 까지만). 잰 것이 없으면 엔진 식(영웅 키 × spriteRect 높이 × defScale 위 6px). 이름은 boss 인 적에게만 쓴다 */
+const seen=new WeakMap();
+function noteName(e,C,n){for(let i=C.length-1;i>=n;i--){const c=C[i];if(c?.kind!=='text'||c.text!==e.name||!fin(c.point?.[1]))continue;const t=T(),b=seen.get(e),up=project(e.x,e.y).y-c.point[1];seen.set(e,{t,up:b&&t>=b.t&&t-b.t<.5?Math.max(up,b.up-(t-b.t)*60):up});return;}}
+function nameLine(e){if(!e?.boss)return null;const y=project(e.x,e.y).y,b=seen.get(e),t=T();if(b&&t>=b.t&&t-b.t<.5)return y-b.up;const h=G(()=>actorHeight(),66*zoom)*(+e.combatProfile?.spriteRect?.height||1.7)*(+e.defScale||1)*(e.r205Enraged?1.06:1);return y-clamp(+e.visualLiftPx||0,0,h*.65)-h-6;}
+function clear(x,y,w,k){const e=act?.e,line=alive(e)?nameLine(e):null;if(line===null)return y;const q=project(e.x,e.y),half=String(e.name||'').length*5.6;if(Math.abs(x-q.x)>half+w/2+4||y+9*k<line-11||y-13*k>line+3)return y;return line-12-9*k;}
 function text(s,x,y){const row=s.row,k=clamp(zoom,.8,1.3);ctx.save();try{ctx.font='800 '+Math.round(15*k)+'px "Nanum Myeongjo","Malgun Gothic",serif';ctx.textAlign='center';ctx.fillStyle='#f6dc98';ctx.shadowColor='#000';ctx.shadowBlur=5;y=clear(x,y,ctx.measureText(name(row)).width,k);ctx.fillText(name(row),x,y);ctx.shadowBlur=0;
   const v=row.verb==='stand'?(act?.held||0)/RULE.stand:s.hits/s.need;if(row.verb!=='step'&&v>0){const w=44*k,h=3*k;ctx.fillStyle='rgba(8,10,14,.8)';ctx.fillRect(x-w/2-1,y+5*k-1,w+2,h+2);ctx.fillStyle='#f3dfa8';ctx.fillRect(x-w/2,y+5*k,w*clamp(v,0,1),h);}}finally{ctx.restore();}}
 function paint(p){const s=p?.r1640;if(!s)return false;if(!prefs.on)return true;
@@ -142,9 +146,10 @@ function install(){if(installed)return;installed=true;
  {const base=hurt;hurt=like(function(d,src,...a){const inv=+player?.invincible||0,why=String(player?.invReason||''),r=base.call(this,d,src,...a);try{if(r==='parried')reward(src,false);else if(r==='invulnerable'&&why==='블링크 회피'&&inv>=RULE.blink-RULE.just)reward(src,true);}catch(e){fail(e);}return r;},base);}
  {const base=tickEnemies;tickEnemies=like(function(...a){if(!holds.size)return base.apply(this,a);const was=[];try{const t=T();for(const [e,h] of holds)if(h.until>t&&alive(e)){was.push([e,e.graceUntil,h]);halt(e);e.graceUntil=t+1;}}catch(e){fail(e);}
   try{return base.apply(this,a);}finally{for(const [e,g,h] of was){e.graceUntil=g;e.x=h.x;e.y=h.y;}}},base);}
+ if(typeof drawEnemy==='function'){const base=drawEnemy;drawEnemy=like(function(e,...a){const C=e?.boss&&Array.isArray(ctx?.commands)?ctx.commands:null,n=C?C.length:0,out=base.call(this,e,...a);if(C)try{noteName(e,C,n);}catch(x){fail(x);}return out;},base);}
  const R=window.__STORYWORLD_PERF_GROUPS_R266__;if(typeof R?.registerPropRenderer==='function')R.registerPropRenderer(paint);else{const base=drawProp;drawProp=like(function(p,...a){return paint(p)?undefined:base.call(this,p,...a);},base);}}
 if(typeof tick==='function'){const base=tick;tick=like(function(...a){const out=base.apply(this,a);try{if(!installed)install();step();}catch(e){fail(e);}return out;},base);}
-window.__STORYWORLD_BOSS_GIMMICK_R1640__=Object.freeze({revision:REV,RULE,on:f=>{if(typeof f==='function')heard.push(f);},open:e=>openOf(e,true),stagger:e=>openOf(e,false),
+window.__STORYWORLD_BOSS_GIMMICK_R1640__=Object.freeze({revision:REV,RULE,on:f=>{if(typeof f==='function')heard.push(f);},open:e=>openOf(e,true),stagger:e=>openOf(e,false),nameLine:e=>nameLine(e),
  active:()=>act&&act.phase==='live'?{stage:act.stage,zone:act.room.id,label:name(act.row),verb:act.row.verb,left:act.left,progress:act.held/RULE.stand,until:act.until,spots:act.spots.map(s=>({x:s.x,y:s.y,hits:s.hits,need:s.need,done:s.broke!=null}))}:null,
  finish:()=>solve(false),giveUp,set:v=>{prefs.on=typeof v==='boolean'?v:v?.on!==false;if(!prefs.on)forget();try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return {...prefs};},
  inspect:()=>({revision:REV,prefs:{...prefs},installed,phase:act?.phase||null,holds:holds.size,stats:{...stats},lastError})});

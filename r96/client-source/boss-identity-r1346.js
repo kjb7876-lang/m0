@@ -168,17 +168,18 @@ function start(e,s,now){const p=hero();if(!p)return;e.r1346CastT=now;/* R1464: �
  if(sh.keep>0&&sh.keep<1)pts=pts.filter((q,i)=>Math.floor((i+1)*sh.keep)>Math.floor(i*sh.keep));/* R1358b: 너무 많아 산만한 시트는 자리 수를 keep 비율로 솎음 */
  const C={e,id,shape,sh,t0:now,lead,dmg:Math.max(1,(Number(e.damage)||20)*TUNE.dmgK),cap:Math.max(1,(Number(e.damage)||20)*TUNE.cap),dealt:0,rows:[],chase:shape==='chase'?{left:4+(hash(id)%3)+(v&&v.repeat>1?2:0),next:now,gap:.5+(hash(id)%3)*.08}:null};
  for(const q of pts)C.rows.push({x:q.x,y:q.y,t0:now+q.d,hit:false});
+ C.rows.sort((a,b)=>a.x+a.y-b.x-b.y);/* R1642: 뒤에 있는 것부터 그린다(판정은 저마다의 시각이라 순서와 무관) */
  lastSpots=pts.map(q=>[+(q.x-p.x).toFixed(1),+(q.y-p.y).toFixed(1),+q.d.toFixed(2)]);if(shape==='chase')lastSpots=[id,'chase',C.chase.left,C.chase.gap];
  lastShape=shape;casts.push(C);if(casts.length>6)casts.shift();stats.casts++;stats.bursts+=C.rows.length;try{MIX()?.note?.('unique',e,'r1346-signature',now);}catch(err){fail(err);}}
 function hurtHero(C){const hf=G('hurt'),p=hero();if(typeof hf!=='function'||!p)return;if(C.dealt+C.dmg>C.cap+1e-9)return;let r;try{r=hf(C.dmg,{r1346:C.id,source:C.e,enemy:C.e,kind:'r1346-signature'});}catch(err){fail(err);return;}
  if(r==='ignored'||r==='invulnerable'||r==='parried'||r===false)return;C.dealt+=C.dmg;stats.hits++;}
 function step(){const now=T(),r=G('room'),p=hero();if(!prefs.on||!r||!p){casts=[];return;}
  casts=casts.filter(C=>C.e&&r.enemies&&r.enemies.includes(C.e)&&(C.rows.some(w=>now-w.t0<C.sh.n/C.sh.fps+.1)||C.chase&&C.chase.left>0));
- for(const C of casts){if(C.chase&&C.chase.left>0&&now>=C.chase.next&&liveBoss(C.e)){C.rows.push({x:p.x,y:p.y,t0:now,hit:false});C.chase.left--;C.chase.next=now+C.chase.gap;stats.bursts++;}
+ for(const C of casts){if(C.chase&&C.chase.left>0&&now>=C.chase.next&&liveBoss(C.e)){C.rows.push({x:p.x,y:p.y,t0:now,hit:false});C.rows.sort((a,b)=>a.x+a.y-b.x-b.y);C.chase.left--;C.chase.next=now+C.chase.gap;stats.bursts++;}
   for(const w of C.rows){if(w.hit||now<w.t0+C.lead)continue;w.hit=true;if(!liveBoss(C.e))continue;if(Math.hypot(p.x-w.x,p.y-w.y)<=TUNE.radius&&!(p.invincible>0))hurtHero(C);}}
  for(const e of r.enemies||[]){const s=spec(e);if(!s||!s.sig||!liveBoss(e))continue;const st=state.get(e)||{n:0};state.set(e,st);
   const d=Math.hypot(p.x-e.x,p.y-e.y);if(d>TUNE.range){if(st.next)st.next=Math.max(st.next,now+2);continue;}
-  if(!st.next){st.next=now+(MIX()?.first?.(e)??TUNE.first);continue;}
+  if(!st.next){st.next=now+(MIX()?.first?.(e)??TUNE.first);image(sheetOf(s.sig.sheet)?.path);/* R1642: 첫 시전이 그림 없이 터지지 않게 미리 부른다 */continue;}
   if(e.r1640Quiet>now)st.next=Math.max(st.next,e.r1640Quiet+.7);/* R1640: 기믹이 막 나왔거나 빈틈인 동안 큰 스킬을 새로 쓰지 않는다 */
   if(now>=st.next-.7)window.__STORYWORLD_BOSS_STAGE_R1641__?.announce?.(e,s.sig.label||s.sig.why,st.next);/* R1641: 쏘기 .7초 전에 스킬 이름 */
   if(now>=st.next&&!casts.some(C=>C.e===e&&(C.rows.some(w=>!w.hit)||C.chase&&C.chase.left>0))){st.next=now+(MIX()?.cd?.(e,TUNE.cd)??TUNE.cd)+(hash(idOf(e)+st.n)%100)/100*TUNE.jitter;start(e,s,now);}}
@@ -186,7 +187,7 @@ function step(){const now=T(),r=G('room'),p=hero();if(!prefs.on||!r||!p){casts=[
 function draw(){const c=G('ctx'),pr=G('project');if(!c||typeof pr!=='function')return;const now=T();
  for(const C of casts)for(const w of C.rows){const a=now-w.t0;if(a<0)continue;const f=Math.floor(a*C.sh.fps);if(f>=C.sh.n)continue;const q=pr(w.x,w.y),W=unit(w.x,w.y)*TUNE.size*(C.sh.scale>0?C.sh.scale:1);/* R1358: 칸 안 그림 크기가 다른 Dots 시트는 scale 로 맞춤 */
   let veil=1;if(C.sh.clear>0&&C.e&&Math.hypot(w.x-C.e.x,w.y-C.e.y)<C.sh.clear){const pe=pr(C.e.x,C.e.y),U=unit(C.e.x,C.e.y),hw=W*.3;if(q.x+hw>pe.x-U*.5&&q.x-hw<pe.x+U*.5&&q.y>pe.y-U*1.7&&q.y-W*.75<pe.y)veil=.3;}/* R1392e: 시전자 몸(화면 사각)과 겹치는 불길만 0.3 — 몸 위 겹침 ≤0.3(R1369, 효과는 배우 뒤 순서로 못 보냄), 판정·피해·자리는 그대로. QA 11-30 교단 04 방화벽 불길이 몸을 덮음 */
-  const fn=()=>cellDraw(C.sh,f,q.x,q.y,W,(f<3?.55+.15*f:1)*veil);
+  const fn=()=>{const k=(f<3?.55+.15*f:C.sh.tail>0&&f>C.sh.tail?Math.max(0,1-(f-C.sh.tail)*.13):1)*veil;if(cellDraw(C.sh,f,q.x,q.y,W,k)||!C.sh.alt)return;const o=sheetOf(C.sh.alt);if(o)cellDraw(o,Math.floor(a*o.fps),q.x,q.y,unit(w.x,w.y)*TUNE.size*(o.scale>0?o.scale:1),k);/* R1642: 새 그림을 못 받았으면 예전 그림. tail: 닿은 뒤 이 칸부터 빨리 걷혀 다음 자리의 예고를 가리지 않는다 */};
   if(typeof c.scope==='function')c.scope({id:'r1346:'+C.id+':'+C.t0+':'+w.x.toFixed(2),kind:'effect',x:w.x,y:w.y,groundAligned:false,enemy:true,ownerType:'enemy'},fn);else fn();}}
 const SENT={type:'r1346-fx',x:0,y:0,age:0,life:Infinity};
 function arm(){try{const fx=G('effects');if(Array.isArray(fx)&&!fx.includes(SENT)){SENT.age=0;fx.push(SENT);}}catch(_){}}
