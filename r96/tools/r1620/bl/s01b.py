@@ -34,6 +34,9 @@ def doll(kind,seed,turn,rot): return lambda:move(grp(lambda:stand_doll(kind,seed
 # 북쪽 벽(앞 = +y)·서쪽 벽(앞 = +x) 시종 인형: 모두 식탁 서쪽 끝의 젊은 여자 쪽으로 고개를 꺾는다
 for n,k,sd,tu in (('na','maid',1,-25),('nb','butler',2,-45),('nc','maid',3,-60),('nd','butler',4,-62)): JOBS['s01_doll_'+n]=(doll(k,sd,tu,90),{})
 for n,k,sd,tu in (('wa','maid',5,-46),('wb','butler',6,42),('wc','maid',7,58)): JOBS['s01_doll_'+n]=(doll(k,sd,tu,0),{})
+# 평소 자세: 고개를 들고 앞만 본다(여자가 떨 때만 위의 꺾인 자세로)
+def calm(kind,seed,rot): return lambda:move(grp(lambda:stand_doll(kind,seed,(0,0))),(0,0,0),rot)
+for n,k,sd,r in (('na','maid',1,90),('nb','butler',2,90),('nc','maid',3,90),('nd','butler',4,90),('wa','maid',5,0),('wb','butler',6,0),('wc','maid',7,0)): JOBS['s01_doll_'+n+'0']=(calm(k,sd,r),{'k':3})
 def grp(f):
     with group() as g: f()
     return g.objs

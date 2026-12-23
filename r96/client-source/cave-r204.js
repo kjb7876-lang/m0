@@ -159,15 +159,41 @@ function hash2(x,y,s){let h=(x*374761393+y*668265263+s*1442695041)|0;h=Math.imul
 function vnoise(x,y,s){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);
  const a=hash2(xi,yi,s),b=hash2(xi+1,yi,s),c=hash2(xi,yi+1,s),d=hash2(xi+1,yi+1,s);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v;}
 const fbm=(x,y,s,o=4)=>{let t=0,a=.5,f=1,n=0;for(let i=0;i<o;i++){t+=a*vnoise(x*f,y*f,s+i*101);n+=a;a*=.5;f*=2.03;}return t/n*2-1;};
+// R1709 지역에 들어설 때의 멈춤: 거리장 하나(464×480점)에 모서리 난수를 446만 번 뽑아, 첫 장면이 0.3~0.5초 섰다. 셈하는 순서를 그대로 두고 되풀이만 없앤다(값은 비트까지 같다).
+//  fbmRows: 격자 한 줄의 점들이 모서리 난수 두 줄을 나눠 쓴다. row(j)[i] === fbm(px*k+b, py*k, s, o), px=(i+.5)/R-M, py=(j+.5)/R-M. 돌려주는 줄은 다음 줄이 덮어쓴다.
+function fbmRows(n,k,b,s,o){const row=new Float64Array(n),oct=[];let a=.5,f=1,sum=0;
+ for(let q=0;q<o;q++){const cell=new Int32Array(n),u=new Float64Array(n);let lo=Infinity,hi=-Infinity;
+  for(let i=0;i<n;i++){const x=(((i+.5)/R-M)*k+b)*f,c=Math.floor(x),t=x-c;cell[i]=c;u[i]=t*t*(3-2*t);if(c<lo)lo=c;if(c>hi)hi=c;}
+  for(let i=0;i<n;i++)cell[i]-=lo;
+  oct.push({a,f,s:s+q*101,cell,u,lo,y:NaN,A:new Float64Array(hi-lo+2),B:new Float64Array(hi-lo+2)});sum+=a;a*=.5;f*=2.03;}
+ const pick=(line,O,y)=>{for(let c=0;c<line.length;c++)line[c]=hash2(O.lo+c,y,O.s);};
+ return j=>{row.fill(0);const py=((j+.5)/R-M)*k;
+  for(const O of oct){const y=py*O.f,yi=Math.floor(y),yf=y-yi,v=yf*yf*(3-2*yf);
+   if(yi!==O.y){if(yi===O.y+1){const t=O.A;O.A=O.B;O.B=t;}else pick(O.A,O,yi);pick(O.B,O,yi+1);O.y=yi;}
+   const {a,cell,u,A,B}=O;for(let i=0;i<n;i++){const c=cell[i],h0=A[c],h1=A[c+1],h2=B[c],h3=B[c+1],w=u[i];row[i]+=a*(h0+(h1-h0)*w+(h2-h0)*v+(h0-h1-h2+h3)*w*v);}}
+  for(let i=0;i<n;i++)row[i]=row[i]/sum*2-1;return row;};}
+//  hyp: 두 변의 빗변. 크롬의 Math.hypot 과 같은 셈이고, 부를 때마다 배열을 만들지 않는다(사거리 배율을 끼운 R571·R663 도 거치지 않는다).
+const hyp=(a,b)=>{a=Math.abs(a);b=Math.abs(b);const m=a>b?a:b;if(!(m>0))return m;a/=m;b/=m;return Math.sqrt(a*a+b*b)*m;};
 
 // ---- 거리장 ------------------------------------------------------------------------------------
 // 노드 (i,j) 의 월드 좌표 = ((i+.5)/R - M, (j+.5)/R - M) — 칸 경계에 걸치지 않는 점. 보행 칸 (cx,cy) 는 [cx,cx+1)×[cy,cy+1).
-function field(ex,cfg,protect){
+const INF=1e9;
+function chamfer(d,GW,GH){const a=1,b=Math.SQRT2;// 두 방향 챔퍼 거리(점 단위)
+ for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){const k=j*GW+i;let v=d[k];if(!v)continue;
+  if(i>0)v=Math.min(v,d[k-1]+a);if(j>0){v=Math.min(v,d[k-GW]+a);if(i>0)v=Math.min(v,d[k-GW-1]+b);if(i<GW-1)v=Math.min(v,d[k-GW+1]+b);}d[k]=v;}
+ for(let j=GH-1;j>=0;j--)for(let i=GW-1;i>=0;i--){const k=j*GW+i;let v=d[k];if(!v)continue;
+  if(i<GW-1)v=Math.min(v,d[k+1]+a);if(j<GH-1){v=Math.min(v,d[k+GW]+a);if(i<GW-1)v=Math.min(v,d[k+GW+1]+b);if(i>0)v=Math.min(v,d[k+GW-1]+b);}d[k]=v;}}
+function blur(src,GW,GH){const o=new Float32Array(GW*GH);// 둘레 3×3 평균
+ for(let j=0;j<GH;j++){const rim=j===0||j===GH-1;for(let i=0;i<GW;i++){const k=j*GW+i;
+  if(!rim&&i>0&&i<GW-1){const a=k-GW,b=k+GW;o[k]=(0+src[a-1]+src[a]+src[a+1]+src[k-1]+src[k]+src[k+1]+src[b-1]+src[b]+src[b+1])/9;continue;}
+  let s=0,n=0;for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){const ii=i+di,jj=j+dj;if(ii<0||jj<0||ii>=GW||jj>=GH)continue;s+=src[jj*GW+ii];n++;}o[k]=s/n;}}return o;}
+// 레이아웃만 보고 셀 수 있는 앞부분(칸 지도·벽까지 거리·통로 반폭). 지킬 자리(몹·조형물 위치)는 뒤의 field 가 본다 → 불러오는 화면 동안 미리 세어 둘 수 있다(R1709 warm).
+function fieldBase(ex,cfg){
  const W=ex.bounds[2],H=ex.bounds[3],GW=(W+2*M)*R,GH=(H+2*M)*R,N=GW*GH;
  const walk=new Uint8Array((W+2*M)*(H+2*M)),CW=W+2*M;
  for(const c of ex.floorCells||[]){const x=(c.x??c[0])+M,y=(c.y??c[1])+M;if(x>=0&&y>=0&&x<CW&&y<H+2*M)walk[y*CW+x]=1;}
  const inside=new Uint8Array(N);
- for(let j=0;j<GH;j++)for(let i=0;i<GW;i++)inside[j*GW+i]=walk[Math.floor(j/R)*CW+Math.floor(i/R)];
+ for(let j=0;j<GH;j++){const r=Math.floor(j/R)*CW;for(let i=0;i<GW;i++)inside[j*GW+i]=walk[r+Math.floor(i/R)];}
  // 바닥 칸 사이에 선 벽판(미로 칸막이 등)도 바위로 본다 — 원래 벽 그림을 숨기므로 보이지 않는 벽이 생기지 않게. 문 벽은 제외.
  // Authored sin furniture owns its silhouette; its AABB remains in native collision.
  for(const w of ex.walls||[]){if(w.sinFurniture||/door/i.test(String(w.id||'')))continue;
@@ -178,46 +204,46 @@ function field(ex,cfg,protect){
   const ux=(x1-x0)/len,uy=(y1-y0)/len,minx=Math.min(x0,x1)-.4,maxx=Math.max(x0,x1)+.4,miny=Math.min(y0,y1)-.4,maxy=Math.max(y0,y1)+.4;
   for(let j=Math.max(0,Math.floor((miny+M)*R));j<=Math.min(GH-1,Math.ceil((maxy+M)*R));j++)for(let i=Math.max(0,Math.floor((minx+M)*R));i<=Math.min(GW-1,Math.ceil((maxx+M)*R));i++){
    const px=(i+.5)/R-M-x0,py=(j+.5)/R-M-y0,t=px*ux+py*uy;if(t<-.05||t>len+.05)continue;if(Math.abs(px*uy-py*ux)<.3)inside[j*GW+i]=0;}}
- // 두 방향 챔퍼 거리(점 단위) — 안쪽은 바깥까지, 바깥은 안쪽까지
- const INF=1e9,dIn=new Float32Array(N).fill(INF),dOut=new Float32Array(N).fill(INF);
+ // 벽까지 거리 — 안쪽은 바깥까지, 바깥은 안쪽까지
+ const dIn=new Float32Array(N).fill(INF),dOut=new Float32Array(N).fill(INF);
  for(let k=0;k<N;k++){if(inside[k])dOut[k]=0;else dIn[k]=0;}
- const pass=d=>{const a=1,b=Math.SQRT2;
-  for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){const k=j*GW+i;let v=d[k];if(!v)continue;
-   if(i>0)v=Math.min(v,d[k-1]+a);if(j>0){v=Math.min(v,d[k-GW]+a);if(i>0)v=Math.min(v,d[k-GW-1]+b);if(i<GW-1)v=Math.min(v,d[k-GW+1]+b);}d[k]=v;}
-  for(let j=GH-1;j>=0;j--)for(let i=GW-1;i>=0;i--){const k=j*GW+i;let v=d[k];if(!v)continue;
-   if(i<GW-1)v=Math.min(v,d[k+1]+a);if(j<GH-1){v=Math.min(v,d[k+GW]+a);if(i<GW-1)v=Math.min(v,d[k+GW+1]+b);if(i>0)v=Math.min(v,d[k+GW-1]+b);}d[k]=v;}};
- pass(dIn);pass(dOut);
+ chamfer(dIn,GW,GH);chamfer(dOut,GW,GH);
  const raw=new Float32Array(N);for(let k=0;k<N;k++)raw[k]=(inside[k]?(dIn[k]-.5):-(dOut[k]-.5))/R;// 칸 단위 부호 거리(+ = 보행)
- const blur=src=>{const o=new Float32Array(N);for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){let s=0,n=0;for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){const ii=i+di,jj=j+dj;if(ii<0||jj<0||ii>=GW||jj>=GH)continue;s+=src[jj*GW+ii];n++;}o[j*GW+i]=s/n;}return o;};
- const sm=blur(blur(blur(raw))),f=new Float32Array(N),s=cfg.seed,prot=protect||[];
+ const sm=blur(blur(blur(raw,GW,GH),GW,GH),GW,GH);
  // 통로 반폭: 각 점에서 거리장 기울기(벽 → 안쪽) 방향으로 가운데선(값이 더 오르지 않는 곳)까지 걸어가 그 값을 쓴다.
  //  이웃 최댓값으로 재면 통로 입구에서 옆방 안쪽 값이 섞여 좁은 통로를 넓다고 보고 양쪽 절벽이 통로를 막을 수 있다.
- const hw=new Float32Array(N);const S=(x,y)=>{const i=Math.max(0,Math.min(GW-1,Math.round(x))),j=Math.max(0,Math.min(GH-1,Math.round(y)));return sm[j*GW+i];};
- for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){const k=j*GW+i;if(raw[k]<=0||raw[k]>cfg.bulge+1.4){hw[k]=raw[k]>0?9:0;continue;}let x=i,y=j,v=sm[k],best=raw[k];
-  for(let t=0;t<28;t++){const gx=S(x+1,y)-S(x-1,y),gy=S(x,y+1)-S(x,y-1),gl=Math.hypot(gx,gy);if(gl<1e-4)break;const nx=x+gx/gl*.75,ny=y+gy/gl*.75,nv=S(nx,ny);if(nv<=v+1e-4)break;x=nx;y=ny;v=nv;best=Math.max(best,nv);}
-  hw[k]=best;}
- for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){const k=j*GW+i,x=(i+.5)/R-M,y=(j+.5)/R-M;
-  // 절벽 불룩: 벽에서 보행 쪽으로만(최대 cfg.bulge 칸). 통로는 2.3칸 이상 남기고, 지켜야 할 자리(입구·문·조형물·몹) 둘레 2.6칸은 건드리지 않는다.
-  let allow=Math.min(cfg.bulge,Math.max(0,hw[k]-1.15));
-  if(allow>0)for(const q of prot){const dd=Math.hypot(q[0]-x,q[1]-y)-q[2];if(dd<1){allow*=Math.max(0,dd);if(allow<=0)break;}}
-  const n1=fbm(x*.2,y*.2,s,3)*.5+.5,n2=fbm(x*.62,y*.62,s+33,2)*.67;// 잔물결 ±0.2칸
-  const bulge=allow*Math.min(1,Math.max(0,(n1-.2)/.42));
-  f[k]=Math.min(sm[k]-bulge+.3*n2,raw[k]);}
+ //  (R1709: 불룩이 없는 실내 지역은 아래 '두껍게'가 묻는 점만 잰다.)
+ const S=(x,y)=>{const i=Math.max(0,Math.min(GW-1,Math.round(x))),j=Math.max(0,Math.min(GH-1,Math.round(y)));return sm[j*GW+i];};
+ const halfWidth=(i,j,k)=>{if(raw[k]<=0)return 0;if(raw[k]>cfg.bulge+1.4)return 9;let x=i,y=j,v=sm[k],best=raw[k];
+  for(let t=0;t<28;t++){const gx=S(x+1,y)-S(x-1,y),gy=S(x,y+1)-S(x,y-1),gl=hyp(gx,gy);if(gl<1e-4)break;const nx=x+gx/gl*.75,ny=y+gy/gl*.75,nv=S(nx,ny);if(nv<=v+1e-4)break;x=nx;y=ny;v=nv;if(nv>best)best=nv;}
+  return best;};
+ const hw=cfg.bulge>0?new Float32Array(N):null;if(hw)for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){const k=j*GW+i;hw[k]=halfWidth(i,j,k);}
+ return {W,H,GW,GH,N,CW,walk,inside,raw,sm,hw,halfWidth};}
+function field(ex,cfg,protect){
+ const {W,H,GW,GH,N,CW,walk,inside,raw,sm,hw,halfWidth}=takeBase(ex,cfg),f=new Float32Array(N),s=cfg.seed,prot=protect||[];
+ const swell=hw&&fbmRows(GW,.2,0,s,3),ripple=fbmRows(GW,.62,0,s+33,2);
+ for(let j=0;j<GH;j++){const y=(j+.5)/R-M,n2=ripple(j),n1=hw&&swell(j),near=hw?prot.filter(q=>Math.abs(q[1]-y)<q[2]+1.001):[];
+  for(let i=0;i<GW;i++){const k=j*GW+i;let bulge=0;
+   // 절벽 불룩: 벽에서 보행 쪽으로만(최대 cfg.bulge 칸). 통로는 2.3칸 이상 남기고, 지켜야 할 자리(입구·문·조형물·몹) 둘레 2.6칸은 건드리지 않는다.
+   if(hw){let allow=Math.min(cfg.bulge,Math.max(0,hw[k]-1.15));
+    if(allow>0){const x=(i+.5)/R-M;for(const q of near){if(!(Math.abs(q[0]-x)<q[2]+1.001))continue;const dd=hyp(q[0]-x,q[1]-y)-q[2];if(dd<1){allow*=Math.max(0,dd);if(allow<=0)break;}}
+     bulge=allow*Math.min(1,Math.max(0,(n1[i]*.5+.5-.2)/.42));}}
+   f[k]=Math.min(sm[k]-bulge+.3*(n2[i]*.67),raw[k]);}}// 잔물결 ±0.2칸
 
  // 얇게 튀어나온 바위 두껍게(사용자 "뜬금없이 얇게 튀어나온 건 일정 두께 이상"): 바위 쪽으로 기울기를 따라 걸어 바위 한가운데 깊이(r)를 재고,
  //  r<THICK/2 이면 둘레를 (THICK/2-r)만큼 바닥 쪽으로 키운다 → 바위 두께가 THICK(1.4칸) 이상. 키운 자리는 이동 판정도 막는다(f<raw).
  {const TH=(cfg.thick??1.4)/2,g=f.slice(),SF=(x,y)=>{const i=Math.max(0,Math.min(GW-1,Math.round(x))),j=Math.max(0,Math.min(GH-1,Math.round(y)));return g[j*GW+i];};
   for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){const k=j*GW+i,v=g[k];if(v>TH+.15||v<-TH)continue;let x=i,y=j,cur=v,deep=-v;
-   for(let t=0;t<16;t++){const gx=SF(x+1,y)-SF(x-1,y),gy=SF(x,y+1)-SF(x,y-1),gl=Math.hypot(gx,gy);if(gl<1e-4)break;const nx=x-gx/gl*.75,ny=y-gy/gl*.75,nv=SF(nx,ny);if(nv>=cur-1e-4)break;x=nx;y=ny;cur=nv;deep=Math.max(deep,-nv);}
+   for(let t=0;t<16;t++){const gx=SF(x+1,y)-SF(x-1,y),gy=SF(x,y+1)-SF(x,y-1),gl=hyp(gx,gy);if(gl<1e-4)break;const nx=x-gx/gl*.75,ny=y-gy/gl*.75,nv=SF(nx,ny);if(nv>=cur-1e-4)break;x=nx;y=ny;cur=nv;deep=Math.max(deep,-nv);}
    if(deep>0&&deep<TH){let add=(TH-deep)*Math.min(1,Math.max(0,(TH+.15-v)/(TH+.15)));
-    if(v>0)add=Math.min(add,Math.max(0,hw[k]-1.15-(raw[k]-v)));// 바닥 쪽으로 키울 땐 통로 반폭 1.15칸(폭 2.3칸)은 남긴다
+    if(v>0)add=Math.min(add,Math.max(0,Math.fround(hw?hw[k]:halfWidth(i,j,k))-1.15-(raw[k]-v)));// 바닥 쪽으로 키울 땐 통로 반폭 1.15칸(폭 2.3칸)은 남긴다
     f[k]=Math.min(f[k],v-add);}}}
  // R208 연결 보장(이지 모드 자연 진행에서 dist00 도착 포털 앞 목이 바위 언덕에 막혀 길잡이가 멈춤):
  //  원래 지형(raw)에서 입구로부터 영웅 몸(.27칸)으로 갈 수 있던 점이 바위 언덕(f) 때문에 끊기면, 원래 길(입구에서 그 점까지)을 따라 반경 .75칸만 바닥 깊이 .7까지 되돌린다(바위 모양은 거의 그대로).
  {const OK=.27,starts=[];const add=q=>{if(q&&Number.isFinite(q.x)&&Number.isFinite(q.y))starts.push(q);};add(ex.entry);(ex.starts||[]).forEach(add);for(const q of prot)starts.push({x:q[0],y:q[1]});
   const idx=(x,y)=>{const i=Math.floor((x+M)*R),j=Math.floor((y+M)*R);return i>=0&&j>=0&&i<GW&&j<GH?j*GW+i:-1;};
   const bfs=(arr,par)=>{const seen=new Uint8Array(N),q=new Int32Array(N);let h=0,t=0;for(const st of starts){const k=idx(st.x,st.y);if(k>=0&&arr[k]>=OK&&!seen[k]){seen[k]=1;q[t++]=k;if(par)par[k]=-1;}}
-   while(h<t){const k=q[h++],i=k%GW,j=(k-i)/GW;for(const [di,dj] of [[1,0],[-1,0],[0,1],[0,-1]]){const ii=i+di,jj=j+dj;if(ii<0||jj<0||ii>=GW||jj>=GH)continue;const kk=jj*GW+ii;if(seen[kk]||arr[kk]<OK)continue;seen[kk]=1;if(par)par[kk]=k;q[t++]=kk;}}return seen;};
+   while(h<t){const k=q[h++],i=k%GW;for(let d=0;d<4;d++){const kk=d===0?(i<GW-1?k+1:-1):d===1?(i>0?k-1:-1):d===2?k+GW:k-GW;if(kk<0||kk>=N||seen[kk]||arr[kk]<OK)continue;seen[kk]=1;if(par)par[kk]=k;q[t++]=kk;}}return seen;};
   const par=new Int32Array(N).fill(-1),nat=bfs(raw,par);let carved=0;
   for(let pass=0;pass<4;pass++){const got=bfs(f,null);let any=false;
    for(let k=0;k<N;k++){if(!nat[k]||got[k]||f[k]<OK)continue;any=true;/* 바위에 덮인 점은 의도된 것 — 아직 걸을 수 있는데 끊긴 주머니만 잇는다 */let c=k,steps=0;
@@ -226,9 +252,9 @@ function field(ex,cfg,protect){
    if(!any)break;}
   // 길찾기는 칸 중심만 .29(+.32 여유)로 묻는다 → 이웃한 두 칸 중심이 모두 길로 보이면 그 사이 직선 위 얇은 바위(잔물결)를 걷어 실제 이동(.27)과 맞춘다.
   const atF=(x,y)=>{const i=Math.max(0,Math.min(GW-1,Math.floor((x+M)*R))),j=Math.max(0,Math.min(GH-1,Math.floor((y+M)*R)));return j*GW+i;};
-  const PATH=.61,cells=new Set((ex.floorCells||[]).map(c=>(c.x??c[0])+','+(c.y??c[1])));let slivers=0;const stop=(k,need)=>f[k]<need&&raw[k]-f[k]>.02;/* 판정 감싸기와 같은 조건 */
-  for(const key of cells){const [cx,cy]=key.split(',').map(Number),ax=cx+.5,ay=cy+.5;if(stop(atF(ax,ay),PATH)||raw[atF(ax,ay)]<.29)continue;
-   for(const [dx,dy] of [[1,0],[0,1],[1,1],[1,-1]]){if(!cells.has((cx+dx)+','+(cy+dy)))continue;const bx=ax+dx,by=ay+dy;if(stop(atF(bx,by),PATH)||raw[atF(bx,by)]<.29)continue;
+  const PATH=.61,left=walk.slice();let slivers=0;const CH=H+2*M;const stop=(k,need)=>f[k]<need&&raw[k]-f[k]>.02;/* 판정 감싸기와 같은 조건 */
+  for(const c of ex.floorCells||[]){const cx=c.x??c[0],cy=c.y??c[1],gx=cx+M,gy=cy+M;if(!(gx>=0&&gy>=0&&gx<CW&&gy<CH&&left[gy*CW+gx]))continue;left[gy*CW+gx]=0;/* 같은 칸은 한 번만 */const ax=cx+.5,ay=cy+.5;if(stop(atF(ax,ay),PATH)||raw[atF(ax,ay)]<.29)continue;
+   for(let d=0;d<4;d++){const dx=d===1?0:1,dy=d===0?0:d===3?-1:1;if(gx+dx>=CW||gy+dy<0||gy+dy>=CH||!walk[(gy+dy)*CW+gx+dx])continue;const bx=ax+dx,by=ay+dy;if(stop(atF(bx,by),PATH)||raw[atF(bx,by)]<.29)continue;
     let bad=false;for(let t=.1;t<.95;t+=.1){const k=atF(ax+dx*t,ay+dy*t);if(stop(k,.34)&&raw[k]>=.3){bad=true;break;}}if(!bad)continue;
     for(let t=0;t<=1.0001;t+=.1){const ci=Math.floor((ax+dx*t+M)*R),cj=Math.floor((ay+dy*t+M)*R);for(let dj=-2;dj<=2;dj++)for(let di=-2;di<=2;di++){const ii=ci+di,jj=cj+dj;if(ii<0||jj<0||ii>=GW||jj>=GH||di*di+dj*dj>4)continue;const kk=jj*GW+ii,want=Math.min(raw[kk],.7);if(f[kk]<want){f[kk]=want;slivers++;}}}}}
   stats.carved=(stats.carved||0)+carved;stats.slivers=(stats.slivers||0)+slivers;}
@@ -236,40 +262,51 @@ function field(ex,cfg,protect){
  //  바위 안쪽 심(f<=-RO)에서 RO 칸 안에 들지 못하는 바위 점 = 반지름 RO 원이 들어가지 못하는 뾰족한 끝 → 그 점만 바위에서 뺀다(형태학 열림).
  //  곧은 가장자리·넓은 바위는 그대로, 심이 1.35칸 안에 없는 얇은 칸막이도 그대로(사라지지 않게). 실제 이동 칸(raw)보다 바닥을 넓게 보이게 하지는 않는다
  //  (보이는 바닥 ⊆ 걸을 수 있는 칸 — R204 약속): 불룩·잔물결·두껍게 하기로 생긴 뾰족한 끝만 깎이고, 칸 모서리 자체는 raw 까지만. 끄기 storyworld.r204.cave {round:false}.
- let rounded=0;if(prefs.round!==false){const RO=cfg.roundR??.6,dC=new Float32Array(N).fill(INF);for(let k=0;k<N;k++)if(f[k]<=-RO)dC[k]=0;pass(dC);
+ let rounded=0;if(prefs.round!==false){const RO=cfg.roundR??.6,dC=new Float32Array(N).fill(INF);for(let k=0;k<N;k++)if(f[k]<=-RO)dC[k]=0;chamfer(dC,GW,GH);
   for(let k=0;k<N;k++){const v=f[k];if(v>=0||v<-.6||!dC[k])continue;const d=dC[k]/R;if(d<=RO+.03||d>1.35)continue;const want=Math.min(.08,d-RO,raw[k]);if(want>v+.005){f[k]=want;rounded++;}}}
  stats.tipsRounded=(stats.tipsRounded||0)+rounded;
  // R1537 부스러기: 길을 도로 파낸 뒤(R208) 불룩한 바위 끝이 본바위에서 떨어져 통로에 막대처럼 섰다(하늘에 서려는 자 문 옆 .35칸×높이 1.7) → 실제 바위 칸(raw<=0)과 이어지지 않은 덩어리는 둘레 두 점까지 바닥으로.
  let crumbs=0;{const seen=new Uint8Array(N),q=new Int32Array(N);for(let k0=0;k0<N;k0++){if(f[k0]>=0||seen[k0])continue;let h=0,t=0,real=false;seen[k0]=1;q[t++]=k0;
-   while(h<t){const k=q[h++],i=k%GW;if(raw[k]<=0)real=true;for(const kk of [i>0?k-1:-1,i<GW-1?k+1:-1,k-GW,k+GW])if(kk>=0&&kk<N&&!seen[kk]&&f[kk]<0){seen[kk]=1;q[t++]=kk;}}
+   while(h<t){const k=q[h++],i=k%GW;if(raw[k]<=0)real=true;for(let d=0;d<4;d++){const kk=d===0?(i>0?k-1:-1):d===1?(i<GW-1?k+1:-1):d===2?k-GW:k+GW;if(kk>=0&&kk<N&&!seen[kk]&&f[kk]<0){seen[kk]=1;q[t++]=kk;}}}
    if(real)continue;crumbs++;for(let n=0;n<t;n++){const i=q[n]%GW,j=(q[n]-i)/GW;for(let dj=-2;dj<=2;dj++)for(let di=-2;di<=2;di++){const ii=i+di,jj=j+dj;if(ii<0||jj<0||ii>=GW||jj>=GH)continue;const kk=jj*GW+ii,want=Math.min(raw[kk],.7);if(raw[kk]>0&&f[kk]<want&&(f[kk]>=0||kk===q[n]))f[kk]=want;}}}}
  stats.crumbs=(stats.crumbs||0)+crumbs;
  let mod=0;for(let k=0;k<N;k++)if(raw[k]>0&&raw[k]-f[k]>.3)mod++;
- return {W,H,GW,GH,f,raw,inside,walk,CW,G:blur(blur(blur(blur(f)))),bulgedCells:Math.round(mod/(R*R)),protect:prot.length};
+ let G=f;for(let n=0;n<4;n++)G=blur(G,GW,GH);
+ return {W,H,GW,GH,f,raw,inside,walk,CW,G,bulgedCells:Math.round(mod/(R*R)),protect:prot.length};
 }
+// 불러오는 화면 동안 미리 센 것(warm). 한 칸만 두고, 한 번 쓰면 비운다(거리장이 그 배열을 그대로 가져간다). 그 사이 벽·바닥이 바뀌었으면 버리고 다시 센다.
+let early=null;
+const baseSig=(ex,cfg)=>{let h=2166136261;const mix=v=>{h=Math.imul(h^v,16777619);};for(const c of ex.floorCells||[]){mix(c.x??c[0]);mix(c.y??c[1]);}
+ return JSON.stringify([h,ex.bounds,cfg.bulge,(ex.walls||[]).map(w=>[w.id,w.sinFurniture,w.endpoints,w.x,w.y,w.width,w.depth,w.decorative])]);};
+function takeBase(ex,cfg){const e=early?.ex===ex&&early.base?early:null;if(e){const {base,sig}=e;e.base=null;if(sig===baseSig(ex,cfg)){stats.warmUsed=(stats.warmUsed||0)+1;return base;}}return fieldBase(ex,cfg);}
+function takeEarly(ex,cfg){const e=early;early=null;if(!e||e.ex===ex&&e.cfg===cfg)return e;e.atlas?.dispose?.();return null;}// 다른 지역 것이면 놓아 준다
 const at=(F,a,x,y)=>{const gx=(x+M)*R-.5,gy=(y+M)*R-.5,i=Math.max(0,Math.min(F.GW-2,Math.floor(gx))),j=Math.max(0,Math.min(F.GH-2,Math.floor(gy))),u=Math.min(1,Math.max(0,gx-i)),v=Math.min(1,Math.max(0,gy-j)),k=j*F.GW+i;
  return a[k]*(1-u)*(1-v)+a[k+1]*u*(1-v)+a[k+F.GW]*(1-u)*v+a[k+F.GW+1]*u*v;};
 // R443 문 둘레 비우기(사용자 2026-11-09 "보스방 문주변을 깔끔하게해 거슬리지 않게"): 문 둘레 4.5칸 + 문보다 카메라 쪽(+x+y)으로 13칸까지 화면에서 문과 겹치는 띠에는
 //  키 큰 장식(마른 나무·세운 돌 경계·종유석·바위 무더기)을 두지 않는다 — 문 앞 7칸 나무가 문을 덮어 가리던 것. 끄기 {round:false} 와 같이 묶음.
 function nearDoorR443(F,x,y,tall=false){if(prefs.round===false)return false;for(const d of F.doors||[]){const dx=x-d[0],dy=y-d[1];if(Math.hypot(dx,dy)<4.5)return true;
   if(tall){const fwd=dx+dy,side=Math.abs(dx-dy);if(fwd>0&&fwd<13&&side<(d[2]||3.5)+2)return true;}}return false;}
-function rawTop(F,cfg,x,y){const g=at(F,F.G,x,y),gx=at(F,F.G,x+.5,y)-at(F,F.G,x-.5,y),gy=at(F,F.G,x,y+.5)-at(F,F.G,x,y-.5),L=Math.hypot(gx,gy)||1;
+function rawTop(F,cfg,x,y){const g=at(F,F.G,x,y),gx=at(F,F.G,x+.5,y)-at(F,F.G,x-.5,y),gy=at(F,F.G,x,y+.5)-at(F,F.G,x,y-.5),L=hyp(gx,gy)||1;
  // 기울기는 보행 쪽을 가리킨다. 보행 쪽이 (-x,-y)(카메라에서 먼 쪽)이면 이 대지는 카메라와 통로 사이 → 낮게.
  const front=Math.max(0,(-gx-gy)/(L*Math.SQRT2)),deep=Math.min(1,Math.max(0,(-g-2.5)/2.5));
  const s=Math.max(1-Math.min(1,Math.max(0,(front-.15)/.55)),deep);
  // 윗선이 들쭉날쭉하게: 높이에 비례한 잔물결(대지 윗면과 절벽 윗선이 같은 함수를 써서 이어진다)
  let hh=cfg.loTop+(cfg.hiTop-cfg.loTop)*s;
  // 문 둘레: 문틀(약 2.6) 높이까지 절벽을 올려 문이 바위 사이에 박혀 보이게(1.6칸 안은 문틀 높이, 3.6칸까지 서서히)
- for(const d of F.doors||[]){const dd=Math.hypot(d[0]-x,d[1]-y);if(dd<3.6){const w=dd<1.6?1:1-(dd-1.6)/2;hh=Math.max(hh,hh+(2.55-hh)*w*w);}}
+ for(const d of F.doors||[]){const dd=hyp(d[0]-x,d[1]-y);if(dd<3.6){const w=dd<1.6?1:1-(dd-1.6)/2;hh=Math.max(hh,hh+(2.55-hh)*w*w);}}
  return hh*(1+.22*fbm(x*1.7,y*1.7,cfg.seed+71,2))+.06*fbm(x*4.1,y*4.1,cfg.seed+5,1);}
 // R1537: 카메라는 +x+y 쪽 30° 위에서 내려다본다. 윗면이 뒤(-x-y)로 30° 보다 가파르게 꺼지면 뒷면이라 안 그려져, 앞면만 떨어진 판처럼 서 보였다(하늘에 서려는 자 문 옆 2×2 바위).
 //  → 앞쪽 바위 높이에서 BACK_SLOPE(약 24°)로 내려오는 선 아래로는 꺼지지 않게 받친다. 30° 보다 완만해 앞 윗선보다 거의 더 가리지 않는다. 바위 밖(거리장 0 이상)에서 멈춘다.
 // 절벽 앞면 윗선: 윗면 판(1칸 격자 삼각형)이 실제로 그리는 높이. 앞면만 정확한 곡선 높이를 쓰면 잔물결이 격자 사이에서 어긋나 문 옆 바위에 검은 틈이 보였다(어느 약초꾼의 죽음).
-function rimTop(F,cfg,x,y){const i=Math.floor(x),j=Math.floor(y),u=x-i,v=y-j,b=topHeight(F,cfg,i+1,j),c=topHeight(F,cfg,i,j+1);
- if(u+v<=1){const a=topHeight(F,cfg,i,j);return a+(b-a)*u+(c-a)*v;}const d=topHeight(F,cfg,i+1,j+1);return d+(c-d)*(1-u)+(b-d)*(1-v);}
+function rimTop(F,cfg,x,y){const i=Math.floor(x),j=Math.floor(y),u=x-i,v=y-j,b=cornerTop(F,cfg,i+1,j),c=cornerTop(F,cfg,i,j+1);
+ if(u+v<=1){const a=cornerTop(F,cfg,i,j);return a+(b-a)*u+(c-a)*v;}const d=cornerTop(F,cfg,i+1,j+1);return d+(c-d)*(1-u)+(b-d)*(1-v);}
+// R1709: 칸 모서리 높이는 윗면 판이 한 번씩, 절벽 앞면이 조각마다 예닐곱 번씩 묻고, 그때마다 카메라 쪽 반 칸 자리들을 다시 잰다 → 처음 잰 값을 거리장에 적어 두고 다시 쓴다.
+function heights(F,cfg){let t=F.heights;if(!t||t.cfg!==cfg||t.doors!==F.doors){const w=2*(F.W+2*M)+1,h=2*(F.H+2*M)+1;t=F.heights={cfg,doors:F.doors,w,h,raw:new Float64Array(w*h).fill(NaN),top:new Float64Array(w*h).fill(NaN)};}return t;}
+function halfTop(F,cfg,x,y){const t=heights(F,cfg),a=(x+M)*2,b=(y+M)*2;if(!(a>=0&&b>=0&&a<t.w&&b<t.h))return rawTop(F,cfg,x,y);const k=b*t.w+a,v=t.raw[k];return v===v?v:(t.raw[k]=rawTop(F,cfg,x,y));}
+function cornerTop(F,cfg,x,y){const t=heights(F,cfg),a=(x+M)*2,b=(y+M)*2;if(!(a>=0&&b>=0&&a<t.w&&b<t.h))return topHeight(F,cfg,x,y);const k=b*t.w+a,v=t.top[k];return v===v?v:(t.top[k]=topHeight(F,cfg,x,y,halfTop));}
 const BACK_SLOPE=.45;
-function topHeight(F,cfg,x,y){let h=rawTop(F,cfg,x,y);const most=Math.max(cfg.hiTop,F.doors?.length?2.55:0)*1.2+.06;
- for(let i=1;i<=12;i++){const drop=BACK_SLOPE*i*.5*Math.SQRT2;if(most-drop<=h)break;const u=x+i*.5,v=y+i*.5;if(at(F,F.f,u,v)>=0)break;const q=rawTop(F,cfg,u,v)-drop;if(q>h)h=q;}
+function topHeight(F,cfg,x,y,raw=rawTop){let h=raw(F,cfg,x,y);const most=Math.max(cfg.hiTop,F.doors?.length?2.55:0)*1.2+.06;
+ for(let i=1;i<=12;i++){const drop=BACK_SLOPE*i*.5*Math.SQRT2;if(most-drop<=h)break;const u=x+i*.5,v=y+i*.5;if(at(F,F.f,u,v)>=0)break;const q=raw(F,cfg,u,v)-drop;if(q>h)h=q;}
  return h;}
 
 // ---- 통로 넓히기(사용자 "모든 맵 통로 지금보다 2~3배 넓게" — 이 시범 지역부터) -----------------------------------
@@ -452,7 +489,19 @@ function fieldFor(r,make=false){const ex=r?.exploration;if(!ex)return null;let F
 // 맵에 들어설 때(로딩 중) 거리장을 미리 계산하고, 게임 시작 뒤 한가할 때 지형 질감을 미리 받아 둔다 → 첫 화면에서 바로 새 지형
 /* R208 전환 안정: 지역에 들어간 뒤 2.5초 동안은 화면 흔들림(shake)을 0 으로 둔다 — 로딩 직후 끊긴 프레임 위에 피격·연출 흔들림이 겹치면 크게 흔들려 보였다. */
 let calmUntil=0;const calm=()=>{try{if(typeof shake==='number'&&shake>0)shake=0;}catch(_){}if(performance.now()<calmUntil&&typeof requestAnimationFrame==='function')requestAnimationFrame(calm);};
-if(typeof enterRegion==='function'){const en=enterRegion;enterRegion=async function(...a){calmUntil=performance.now()+1e5;calm();let out;try{out=await en.apply(this,a);}finally{calmUntil=performance.now()+2500;}return out;};}/* 지형장은 첫 렌더에서 만든다(전환 직후 미리 만들면 렌더 전 판정까지 바뀜 — 전수 검사 projectile) */
+/* R1709 불러오는 화면 동안 미리 세기: 첫 장면 하나가 0.7초 넘게 서던 일 가운데 레이아웃·지역 설정·그림만 보면 되는 것을 지역 그림을 기다리는 동안 해 둔다.
+   거리장은 여전히 첫 렌더에서 몹·조형물 자리를 보고 만든다 → 그 전에는 판정도 그림도 바뀌지 않는다. 늦거나 실패하면 build 가 예전처럼 그 자리에서 센다. */
+const pause=ms=>new Promise(done=>setTimeout(done,ms||0));
+async function warm(id,lay,trip){try{const cfg=ZONES[id];if(!cfg||lay!=='STORY'||!prefs.on||!solo())return;
+ while(!loading){if(trip.over)return;await pause(16);}/* 앞선 영상·창이 끝나 엔진이 지역 그림을 부르기 시작할 때까지. 레이아웃은 엔진이 그때 만들어 둔다(여기서 먼저 만들지 않는다) */
+ const ex=window.__STORYWORLD_EXPLORATION__?.layout?.(id,lay);if(!ex?.floorCells?.length)return;early?.atlas?.dispose?.();const e=early={ex,cfg,base:null,sig:null,blotches:null,atlas:null};
+ const r=window.__STORYWORLD_PHASE1__?.controller?.state?.three,T=r?.T;if(!cfg.decorOnly&&T)primeBake(T,r,cfg);
+ if(!cache.has(ex)){e.base=fieldBase(ex,cfg);e.sig=baseSig(ex,cfg);await pause();}
+ if(early!==e)return;if(!cfg.decorOnly){e.blotches=blotches((ex.bounds[2]+2*M)*R,(ex.bounds[3]+2*M)*R,cfg.seed);await pause();}
+ const {want}=pictures({zone:id},cfg,null),ims=Object.fromEntries(await Promise.all(Object.entries(want).map(async([k,p])=>[k,await p])));
+ for(const [n] of [...(cfg.patches||[]),...(cfg.uprights||[])]){if(early!==e)return;bboxOf(ims['org:'+n]);await pause();}
+ if(early!==e||!T)return;e.atlas=decalAtlas(T,{spatialResources:new Set()},ims,cfg);stats.warmed=(stats.warmed||0)+1;}catch(_){}}/* 미리 세기의 실패는 build 가 다시 겪고 알린다 */
+if(typeof enterRegion==='function'){const en=enterRegion;enterRegion=async function(...a){calmUntil=performance.now()+1e5;calm();let out;const trip={over:false};try{const busy=typeof loading!=='undefined'&&loading,entering=en.apply(this,a);if(!busy)warm(a[0],a[2]?.layer||(typeof layer!=='undefined'?layer:'STORY'),trip);out=await entering;}finally{trip.over=true;calmUntil=performance.now()+2500;}return out;};}/* 지형장은 첫 렌더에서 만든다(전환 직후 미리 만들면 렌더 전 판정까지 바뀜 — 전수 검사 projectile) */
 if(typeof setTimeout==='function')setTimeout(()=>{try{
  // On touch devices build() requests the active terrain set when the room is first rendered.
  if(window.__STORYWORLD_MOBILE_R63__?.isMobile?.()||window.matchMedia?.('(pointer:coarse)')?.matches)return;
@@ -480,9 +529,10 @@ function loadImg(p){
 function tileTex(T,r,im,half,size=512){const c=document.createElement('canvas');c.width=c.height=size;const g=c.getContext('2d');g.imageSmoothingQuality='high';
  const w=im.naturalWidth,h=im.naturalHeight,sx=half===1&&w>h?w/2:0,sw=half>=0&&w>h?w/2:w;/* R1537: 정사각 그림에는 '오른쪽 절반'이 없다 — 그림 밖을 읽어 절벽 절반이 새까맣게 나왔다(추락 dist06) */g.drawImage(im,sx,0,sw,h,0,0,size,size);
  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.anisotropy=Math.min(4,r.renderer?.capabilities?.getMaxAnisotropy?.()||1);r.spatialResources.add(t);return t;}
-function fieldTex(T,r,F){const w=F.GW,h=F.GH,data=new Uint8Array(w*h*4),s=ZONES_SEED(F);
- for(let j=0;j<h;j++)for(let i=0;i<w;i++){const k=j*w+i,x=(i+.5)/R-M,y=(j+.5)/R-M;data[k*4]=Math.max(0,Math.min(255,Math.round((.5+F.f[k]/6)*255)));
-  data[k*4+1]=Math.round((fbm(x*.11,y*.11,s+7,4)*.5+.5)*255);data[k*4+2]=Math.round((fbm(x*.31+9,y*.31,s+19,3)*.5+.5)*255);data[k*4+3]=255;}
+function blotches(w,h,s){const data=new Uint8Array(w*h*4),broad=fbmRows(w,.11,0,s+7,4),fine=fbmRows(w,.31,9,s+19,3);
+ for(let j=0;j<h;j++){const n1=broad(j),n2=fine(j);for(let i=0,k=j*w*4;i<w;i++,k+=4){data[k+1]=Math.round((n1[i]*.5+.5)*255);data[k+2]=Math.round((n2[i]*.5+.5)*255);data[k+3]=255;}}return data;}
+function fieldTex(T,r,F,made){const w=F.GW,h=F.GH,data=made||blotches(w,h,ZONES_SEED(F));
+ for(let k=0;k<w*h;k++)data[k*4]=Math.max(0,Math.min(255,Math.round((.5+F.f[k]/6)*255)));
  const t=new T.DataTexture(data,w,h,T.RGBAFormat);t.colorSpace=T.NoColorSpace;t.magFilter=t.minFilter=T.LinearFilter;t.generateMipmaps=false;t.wrapS=t.wrapT=T.ClampToEdgeWrapping;t.flipY=false;t.needsUpdate=true;r.spatialResources.add(t);return t;}
 let SEED=1;const ZONES_SEED=()=>SEED;
 
@@ -601,28 +651,35 @@ function bakeGround(T,r,F,bakeMat,detail,cfg,roof,field){const sw=F.W+2*M,sh=F.H
   sh2.fragmentShader='varying vec2 r204W;\nuniform sampler2D r204D;\n'+uniforms+sh2.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n'+mask+'float r204d=dot(texture2D(r204D,r204W*0.47).rgb,vec3(0.33));diffuseColor.rgb*=clamp(0.55+r204d*1.05,0.6,1.35);');};
  m.customProgramCacheKey=()=>'r204-ground-baked-v1'+(roof?JSON.stringify(roof):'');return m;}
 
+// 굽기 셰이더는 굽는 그 자리에서 다 만들어질 때까지 화면을 세운다 → 불러오는 화면에서 같은 셰이더를 만들기 시작해 두고 버리지 않는다(다음 지역도 이어 쓴다).
+function primeBake(T,r,cfg){const gl=r.renderer;if(r.__r204Prime||typeof gl?.compile!=='function')return;r.__r204Prime=true;
+ const px=new T.DataTexture(new Uint8Array(4),1,1),rt=new T.WebGLRenderTarget(1,1,{depthBuffer:false}),scene=new T.Scene();
+ scene.add(new T.Mesh(new T.PlaneGeometry(1,1),groundMaterial(T,r,{W:1,H:1},{field:px,floorA:px,floorB:px,rock:px},cfg)));
+ const prev=gl.getRenderTarget();gl.setRenderTarget(rt);try{gl.compile(scene,new T.OrthographicCamera());}finally{gl.setRenderTarget(prev);rt.dispose();}}
+
 // ---- 기하 ---------------------------------------------------------------------------------------
 function groundMesh(T,F){const g=new T.PlaneGeometry(F.W+2*M,F.H+2*M,1,1);g.rotateX(-Math.PI/2);g.translate(F.W/2,0,F.H/2);return g;}
 function topMesh(T,F,cfg,roof){// 칸당 1점 격자, 보행 쪽(f>0)은 셰이더가 버린다. 경계 근처는 거리장 0 근방이라 높이가 이어진다.
  const nx=F.W+2*M+1,ny=F.H+2*M+1,pos=new Float32Array(nx*ny*3),idx=[];
- for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const x=i-M,y=j-M,k=(j*nx+i)*3;pos[k]=x;pos[k+1]=topHeight(F,cfg,x,y);pos[k+2]=y;}
+ for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const x=i-M,y=j-M,k=(j*nx+i)*3;pos[k]=x;pos[k+1]=cornerTop(F,cfg,x,y);pos[k+2]=y;}
  for(let j=0;j<ny-1;j++)for(let i=0;i<nx-1;i++){if(keepVoid(roof,i-M+.5,j-M+.5))continue;const a=j*nx+i,b=a+1,c=a+nx,d=c+1;
   // 전부 보행 칸 한가운데면(네 점 모두 f>0.6) 삼각형을 만들지 않는다
   // 이 칸 안 거리장 점이 모두 보행 쪽으로 넉넉하면(>0.25) 삼각형을 만들지 않는다 — 작은 바위섬 윗면이 빠지지 않게 칸 안 모든 점을 본다
   let mn=1e9;for(let q=0;q<R&&mn>.25;q++)for(let w=0;w<R;w++){const v=F.f[(j*R+q)*F.GW+i*R+w];if(v<mn)mn=v;}if(mn>.25)continue;idx.push(a,c,b,b,c,d);}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));g.setIndex(idx);g.computeBoundingSphere();return g;}
+// 마칭 스퀘어 표: 네 모서리 부호 → 조각이 지나는 변(0 위·1 오른쪽·2 아래·3 왼쪽), 둘씩 한 조각
+const SEGS=[[],[3,0],[0,1],[3,1],[1,2],[3,0,1,2],[0,2],[3,2],[2,3],[2,0],[0,1,2,3],[2,1],[1,3],[1,0],[0,3],[]];
 function faceMesh(T,F,cfg,roof){// 마칭 스퀘어: 노드 값 f, 0 등고선 조각마다 세로 면. 법선은 보행 쪽(앞면) — 뒤쪽 면은 컬링.
  const pos=[],col=[],idx=[],tops=[];let n=0;const f=F.f,GW=F.GW,GH=F.GH;
  const P=(i,j)=>[(i+.5)/R-M,(j+.5)/R-M];const L=[-.55,.62,-.56];// 빛: 왼쪽 위 앞
  const edge=(i0,j0,i1,j1)=>{const v0=f[j0*GW+i0],v1=f[j1*GW+i1],t=v0/(v0-v1),a=P(i0,j0),b=P(i1,j1);return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];};
+ const side=(e,i,j)=>e===0?edge(i,j,i+1,j):e===1?edge(i+1,j,i+1,j+1):e===2?edge(i,j+1,i+1,j+1):edge(i,j,i,j+1);
  for(let j=0;j<GH-1;j++)for(let i=0;i<GW-1;i++){const a=f[j*GW+i],b=f[j*GW+i+1],c=f[(j+1)*GW+i+1],d=f[(j+1)*GW+i];
   const code=(a>0?1:0)|(b>0?2:0)|(c>0?4:0)|(d>0?8:0);if(code===0||code===15)continue;
-  const eT=()=>edge(i,j,i+1,j),eR=()=>edge(i+1,j,i+1,j+1),eB=()=>edge(i,j+1,i+1,j+1),eL=()=>edge(i,j,i,j+1);
-  const segs={1:[[eL,eT]],2:[[eT,eR]],3:[[eL,eR]],4:[[eR,eB]],5:[[eL,eT],[eR,eB]],6:[[eT,eB]],7:[[eL,eB]],8:[[eB,eL]],9:[[eB,eT]],10:[[eT,eR],[eB,eL]],11:[[eB,eR]],12:[[eR,eL]],13:[[eR,eT]],14:[[eT,eL]]}[code];
-  for(const [s0,s1] of segs){const p=s0(),q=s1();
+  const segs=SEGS[code];for(let g=0;g<segs.length;g+=2){const p=side(segs[g],i,j),q=side(segs[g+1],i,j);
    // 보행 쪽을 향하는 법선: 조각 가운데에서 f 의 기울기
    const mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2;if(keepVoid(roof,mx,my))continue;const gx=at(F,f,mx+.1,my)-at(F,f,mx-.1,my),gy=at(F,f,mx,my+.1)-at(F,f,mx,my-.1);
-   let nx=-(q[1]-p[1]),ny=q[0]-p[0];if(nx*gx+ny*gy<0){nx=-nx;ny=-ny;}const nl=Math.hypot(nx,ny)||1;nx/=nl;ny/=nl;
+   let nx=-(q[1]-p[1]),ny=q[0]-p[0];if(nx*gx+ny*gy<0){nx=-nx;ny=-ny;}const nl=hyp(nx,ny)||1;nx/=nl;ny/=nl;
    const h0=rimTop(F,cfg,p[0],p[1]),h1=rimTop(F,cfg,q[0],q[1]);
    const sh=.5+.5*Math.max(0,nx*L[0]+ny*L[2])+.12;const cA=Math.min(1.15,sh);
    pos.push(p[0],-.03,p[1], q[0],-.03,q[1], p[0],h0,p[1], q[0],h1,q[1]);for(let k=0;k<4;k++)col.push(cA,cA,cA);tops.push(h0,h1,h0,h1);
@@ -703,7 +760,9 @@ function treeSprites(T,r,F,cfg,ims){const rnd=rng(cfg.seed^0x7ee5),g=new T.Group
 const ISO_T=34;
 function isoQuad(cx,cy,box,s,yOff){const P=(px,py)=>{const dx=(px-box.cx)*s,dy=(py-box.cy)*s;return[cx+(dx/ISO_T+dy/(ISO_T/2))/2,yOff,cy+(dy/(ISO_T/2)-dx/ISO_T)/2];};
  return[P(box.x0,box.y0),P(box.x1,box.y0),P(box.x1,box.y1),P(box.x0,box.y1)];}
-function bboxOf(im){const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);const d=g.getImageData(0,0,c.width,c.height).data;
+const boxes=new WeakMap();
+function bboxOf(im){const had=boxes.get(im);if(had)return had;const box=measureBox(im);boxes.set(im,box);return box;}
+function measureBox(im){const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);const d=g.getImageData(0,0,c.width,c.height).data;
  let x0=c.width,y0=c.height,x1=0,y1=0;for(let y=0;y<c.height;y+=2)for(let x=0;x<c.width;x+=2)if(d[(y*c.width+x)*4+3]>24){if(x<x0)x0=x;if(y<y0)y0=y;if(x>x1)x1=x;if(y>y1)y1=y;}
  return{x0,y0,x1:x1+2,y1:y1+2,cx:(x0+x1)/2,cy:(y0+y1)/2,w:c.width,h:c.height};}
 // 바위 조각은 회보라 암석이라 지역 색(tint)으로 다시 칠한다(밝기만 살림) — 화풍·색 일관
@@ -969,17 +1028,13 @@ function eligible(r,frame){const rm=roomOf(frame);return !!(rm&&roomOn(rm)&&fram
 function build(r,frame){const t0=performance.now(),T=r.T,cfg=ZONES[frame.zone],ex=frame.exploration;SEED=cfg.seed;
  const gen=r.sceneGeneration,alternate=Boolean(roomOf(frame)?.egoVisitId151||window.__STORYWORLD_SURVIVAL_R600__?.here?.());
  const roof=keepRoof(frame,alternate);r.__r204={gen,pending:true,zone:frame.zone};
- const TX={...TEX,...(cfg.tex||{}),...((()=>{try{return window.__STORYWORLD_R204_TEX__?.(frame.zone)||{};}catch(_){return{};}})())},want=cfg.decorOnly?{crack:loadImg(TEX.crack[0]),bones:loadImg(TEX.bones[0]),root:loadImg(TEX.root[0])}/* R216: 디테일 전용은 장식판에 쓰는 그림만 */:Object.fromEntries(Object.entries(TX).map(([k,[p]])=>[k,loadImg(p)]));
- for(const [n] of [...(cfg.patches||[]),...(cfg.uprights||[])])want['org:'+n]=loadImg(orgPath(n));
- want.chain=loadImg('assets/r138/props/chain.webp').catch(()=>null);want.ripple=loadImg('assets/r138/props/ripple.webp').catch(()=>null);/* R212 */
- if(cfg.tufts)want.tuft=loadImg(cfg.tufts[0]).catch(()=>null);
- if(roof)want.keepSea=loadImg(KEEP_SEA).catch(()=>null);
- if(cfg.trees)for(let i=0;i<12;i++)want['tree'+i]=loadImg('assets/r99/outdoor/tree-'+cfg.trees+'-'+String(i).padStart(2,'0')+'.webp');
+ const {TX,want}=pictures(frame,cfg,roof);
  Promise.all(Object.values(want)).then(list=>{if(r.disposed||r.sceneGeneration!==gen)return;const ims={};Object.keys(want).forEach((k,i)=>ims[k]=list[i]);
   const F=fieldFor(roomOf(frame),true);if(!F)throw Error('no field');
+  const made=takeEarly(ex,cfg),atlas=made?.atlas;if(atlas)r.spatialResources.add(atlas);
   const roofView=ims.keepSea?roof:null;
   // R216(Codex #136): 디테일 전용은 바닥 굽기(전체 맵 렌더 타깃)·지형 재질을 만들지 않고 장식 재질만 만든다
-  if(cfg.decorOnly){const dm=new T.MeshBasicMaterial({map:decalAtlas(T,r,ims,cfg),transparent:true,depthWrite:false,toneMapped:false,color:new T.Color(cfg.tint[0]*.82,cfg.tint[1]*.82,cfg.tint[2]*.82),polygonOffset:true,polygonOffsetFactor:-2});
+  if(cfg.decorOnly){const dm=new T.MeshBasicMaterial({map:atlas||decalAtlas(T,r,ims,cfg),transparent:true,depthWrite:false,toneMapped:false,color:new T.Color(cfg.tint[0]*.82,cfg.tint[1]*.82,cfg.tint[2]*.82),polygonOffset:true,polygonOffsetFactor:-2});
    r.spatialResources.add(dm);if(r.sightState24&&A.attachSight24)A.attachSight24(dm,r.sightState24);const group=new T.Group();group.name='r204-cave';const own=window.__STORYWORLD_STORY_SET_R1740__?.rowsOf?.(roomOf(frame));/* R1740: 서사에 맞춰 꾸민 방은 제 바닥 그림에 금·얼룩이 들어 있다 — 거미처럼 읽히던 공통 균열은 얹지 않는다 */const geo=decalMesh(T,F,own?{...cfg,decalDensity:1e9}:cfg),mesh=new T.Mesh(geo,dm);
    mesh.name='r215-decals';mesh.layers.set(2);mesh.renderOrder=-19;mesh.userData.presentationOnly=true;mesh.userData.r204=true;r.spatialResources.add(geo);group.add(mesh);
    if(prefs.skeleton===true){const sg=skeletonMesh(T,ex,cfg);if(sg){let tex=null;r.spatialRoot.traverse(o=>{if(!tex&&/masonry-boundary-bevel-and-fascia/.test(o.name||'')&&o.material?.map)tex=o.material.map;});
@@ -992,10 +1047,10 @@ function build(r,frame){const t0=performance.now(),T=r.T,cfg=ZONES[frame.zone],e
    {const rg=roomFloorMesh(T,roomOf(frame),cfg,frame.zone);if(rg){const rmat=new T.MeshBasicMaterial({vertexColors:true,transparent:true,blending:T.MultiplyBlending,premultipliedAlpha:true,depthWrite:false,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-1});r.spatialResources.add(rmat);r.spatialResources.add(rg);if(r.sightState24&&A.attachSight24)A.attachSight24(rmat,r.sightState24);const rmesh=new T.Mesh(rg,rmat);rmesh.name='r228-room-floors';rmesh.layers.set(2);rmesh.renderOrder=-20;rmesh.userData.presentationOnly=true;rmesh.userData.r204=true;group.add(rmesh);}}
    r.spatialRoot.add(group);
    r.__r204={gen,pending:false,zone:frame.zone,group,F,sightState:r.sightState24,decorOnly:true};stats.builds++;stats.buildMs=Math.round(performance.now()-t0);return;}
-  const tx={field:fieldTex(T,r,F),floorA:tileTex(T,r,ims.floorA,0),floorB:tileTex(T,r,ims.floorB,0),rock:tileTex(T,r,ims.rock,TX.rock[1]),face:tileTex(T,r,ims.face,TX.face[1])};
+  const tx={field:fieldTex(T,r,F,made?.blotches),floorA:tileTex(T,r,ims.floorA,0),floorB:tileTex(T,r,ims.floorB,0),rock:tileTex(T,r,ims.rock,TX.rock[1]),face:tileTex(T,r,ims.face,TX.face[1])};
   const U=r.__r204U||(r.__r204U={r204Hero:{value:new T.Vector4(0,0,0,0)},r204Aspect:{value:1},r204Back:{value:new T.Vector2(-1e4,-1e4)}});
   const mats={ground:bakeGround(T,r,F,groundMaterial(T,r,F,tx,cfg,U,roofView),tx.floorA,cfg,roofView,tx.field),top:topMaterial(T,r,F,tx,cfg,U),face:faceMaterial(T,r,tx,cfg,true),pillar:faceMaterial(T,r,tx,cfg),
-   decal:new T.MeshBasicMaterial({map:decalAtlas(T,r,ims,cfg),transparent:true,depthWrite:false,toneMapped:false,color:new T.Color(cfg.tint[0]*.82,cfg.tint[1]*.82,cfg.tint[2]*.82),polygonOffset:true,polygonOffsetFactor:-2})};
+   decal:new T.MeshBasicMaterial({map:atlas||decalAtlas(T,r,ims,cfg),transparent:true,depthWrite:false,toneMapped:false,color:new T.Color(cfg.tint[0]*.82,cfg.tint[1]*.82,cfg.tint[2]*.82),polygonOffset:true,polygonOffsetFactor:-2})};
   for(const k of ['top','face','pillar']){const m=mats[k],before=m.onBeforeCompile;m.onBeforeCompile=function(sh,re){before.call(this,sh,re);cutaway(sh,U);};const key=m.customProgramCacheKey;m.customProgramCacheKey=()=>key()+'|cut';}
   for(const m of Object.values(mats)){r.spatialResources.add(m);if(r.sightState24&&A.attachSight24)A.attachSight24(m,r.sightState24);}
   const group=new T.Group();group.name='r204-cave';
@@ -1013,6 +1068,15 @@ function build(r,frame){const t0=performance.now(),T=r.T,cfg=ZONES[frame.zone],e
   if(cfg.patches||cfg.uprights){const og=organicDecor(T,r,F,cfg,ims,roomOf(frame));if(og){og.name='r207-organic';group.add(og);}}
   r.spatialRoot.add(group);r.__r204={gen,pending:false,zone:frame.zone,group,F,roof:roofView,sand,sightState:r.sightState24,shadowKey:shadowKey(roomOf(frame))};stats.builds++;stats.buildMs=Math.round(performance.now()-t0);
  }).catch(e=>{fail(e);if(r.__r204?.gen===gen)r.__r204.failed=true;});}
+// 이 지역 지형에 쓸 질감 표와 그림들(이름 → 약속)
+function pictures(frame,cfg,roof){
+ const TX={...TEX,...(cfg.tex||{}),...((()=>{try{return window.__STORYWORLD_R204_TEX__?.(frame.zone)||{};}catch(_){return{};}})())},want=cfg.decorOnly?{crack:loadImg(TEX.crack[0]),bones:loadImg(TEX.bones[0]),root:loadImg(TEX.root[0])}/* R216: 디테일 전용은 장식판에 쓰는 그림만 */:Object.fromEntries(Object.entries(TX).map(([k,[p]])=>[k,loadImg(p)]));
+ for(const [n] of [...(cfg.patches||[]),...(cfg.uprights||[])])want['org:'+n]=loadImg(orgPath(n));
+ want.chain=loadImg('assets/r138/props/chain.webp').catch(()=>null);want.ripple=loadImg('assets/r138/props/ripple.webp').catch(()=>null);/* R212 */
+ if(cfg.tufts)want.tuft=loadImg(cfg.tufts[0]).catch(()=>null);
+ if(roof)want.keepSea=loadImg(KEEP_SEA).catch(()=>null);
+ if(cfg.trees)for(let i=0;i<12;i++)want['tree'+i]=loadImg('assets/r99/outdoor/tree-'+cfg.trees+'-'+String(i).padStart(2,'0')+'.webp');
+ return {TX,want};}
 // R220 실내 일관성(사용자 2026-11-02 "보고바탕진행" — R220 측정: 실내 맵 바깥이 물·절벽 같은 야외 그림, 길거리 소품, 방마다 다른 밝기):
 //  ① 실내 지역에서는 야외용 바깥 덮개(r100-hedge-top: 이끼·절벽 그림)와 맵 밖 바닥판(r98-annex-ground-open: 물·절벽 그림)을 숨긴다 —
 //     바깥은 병원(ep1a08~)처럼 어두운 바탕이 되어 '건물 안'으로 읽힌다. 원래 레이어는 기억했다가 실내를 벗어나면 되돌린다(restoreNative).

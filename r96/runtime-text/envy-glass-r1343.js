@@ -78,6 +78,7 @@ function step(){if(!prefs.on){drop();return;}
  if(cast&&(cast.room!==room||!(cast.boss.hp>0)||cast.boss.spawnState!=='active')){drop();next=now+TUNE.cd;}
  const e=cast?cast.boss:boss();if(!e){seenAt=null;return;}
  if(!cast){if(dist(P(),e)>TUNE.engage)return;if(seenAt===null||seenAt>now){seenAt=now;next=Math.max(next,now+TUNE.first);}
+  next=window.__STORYWORLD_BOSS_STAGE_R1641__?.cue?.(e,'질투의 유리 파편',next)??next;/* R1640: 기믹·빈틈 동안 쉬고, 쏘기 .7초 전 이름 */
   if(now>=next&&!e.attack){start(e,now);stuckRoom=room;}else return;}
  try{stepCast(e,now,dt);}catch(err){fail(err);cast.done=true;}
  if(cast&&(cast.done||now-cast.t0>8)){drop();next=now+TUNE.cd;}}

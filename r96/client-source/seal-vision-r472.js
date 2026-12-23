@@ -40,6 +40,7 @@ function step(){
  const t=T();
  if(sealAt==null&&nextAt==null)nextAt=t; // 광폭화를 처음 보는 순간 첫 봉인(예고 없이 — 광폭화 알림·R450 박자가 예고 몫)
  if(sealAt!=null&&t-sealAt>=CLOSE+HOLD+OPEN){sealAt=null;}
+ if(sealAt==null)nextAt=window.__STORYWORLD_BOSS_STAGE_R1641__?.cue?.(e,null,nextAt)??nextAt;/* R1640: 기믹·빈틈 동안 화면을 가리지 않는다 */
  if(sealAt==null&&t>=nextAt){sealAt=t;nextAt=t+GAP;stats.seals++;stats.lastSealAt=t;}
  if(sealAt!=null){const u=t-sealAt;phase=u<CLOSE?'close':u<CLOSE+HOLD?'hold':'open';
   paint(PEAK*(u<CLOSE?u/CLOSE:u<CLOSE+HOLD?1:Math.max(0,1-(u-CLOSE-HOLD)/OPEN)));return;}

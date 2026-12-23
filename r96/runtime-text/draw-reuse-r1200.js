@@ -9,6 +9,7 @@
 //  둘째(새 열쇠 재활용): 먼지·잔상·재처럼 장면마다 번호가 새로 붙는 그림(예 r113:dust:41→42)은 열쇠가 매번 새로워 지우고 새로 만들었다(장면당 약 30개).
 //   이번 장면 명령에 열쇠가 없어 엔진이 render 끝에 지울 행을, 같은 종류(숫자만 다른 열쇠)·같은 모양·같은 주인 종류의 '새 열쇠' 명령에 넘겨 준다(열쇠만 옮기고 위처럼 그림을 바꿔 끼움).
 //   자리·UV·순서·층·투명도·필터는 엔진의 원래 '있는 행' 길이 새 명령 값으로 다시 맞춘다. 행 하나는 한 명령에만 준다.
+//  R1704: 지운 조각의 도형·재질을 다음 조각에 넘기는 엔진 쪽 재사용(dist/phase1.js rowPoolR1704)도 같은 스위치를 따른다.
 //  끄기: localStorage['storyworld.r1200.reuse']='0' 또는 __STORYWORLD_DRAW_REUSE_R1200__.set(false)
 (()=>{'use strict';
 if(window.__STORYWORLD_DRAW_REUSE_R1200__)return;
@@ -42,7 +43,7 @@ function rekey(S,commands){
   const k=a.pop(),row=S.rows.get(k);if(!row)continue;S.rows.delete(k);S.rows.set(c.key,row);retexture(S,row,c);stats.rekeys++;}}
 function wrap(){
  if(wrapped)return true;const CS=window.StoryPhase1?.CommandScene;const P=CS?.prototype;if(!P||typeof P.render!=='function'||typeof P.texture!=='function'||typeof P.release!=='function')return false;
- const base=P.render;
+ P.rowPoolR1704=on;const base=P.render;
  P.render=function(commands){
   if(on&&Array.isArray(commands)&&this.rows&&!this.disposed){stats.frames++;
    for(const c of commands){if(!c||c.kind!=='image')continue;try{swap(this,c);}catch(e){fail(e);}}
@@ -50,6 +51,6 @@ function wrap(){
   return base.apply(this,arguments);};
  wrapped=true;return true;}
 if(!wrap()){let n=0;const t=setInterval(()=>{if(wrap()||++n>600)clearInterval(t);},100);}
-function set(v){on=v!==false;try{if(on)localStorage.removeItem(KEY);else localStorage.setItem(KEY,'0');}catch(_){}return on;}
+function set(v){on=v!==false;const P=window.StoryPhase1?.CommandScene?.prototype;if(P)P.rowPoolR1704=on;try{if(on)localStorage.removeItem(KEY);else localStorage.setItem(KEY,'0');}catch(_){}return on;}
 window.__STORYWORLD_DRAW_REUSE_R1200__=Object.freeze({revision:REV,set,inspect:()=>({revision:REV,on,wrapped,stats:{...stats},lastError,presentationOnly:true,gameplayChanged:false,savesTouched:false})});
 })();

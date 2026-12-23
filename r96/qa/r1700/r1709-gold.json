@@ -1,0 +1,85 @@
+{
+ "야외 방과통로": {
+  "f": "10c279b8dcf39a30",
+  "raw": "d74496f25312e5ad",
+  "G": "86d1a22270c334b4",
+  "inside": "dcf9b0e631a16bf1",
+  "bulged": 272,
+  "tex": "3197caedfc3992fa",
+  "faceMesh": "f6334fb31f203c32",
+  "pillarMesh": "26f9195a3b5206d4",
+  "topMesh": "21a948c1cc94c228",
+  "decalMesh": "a6542589081cded9"
+ },
+ "야외 바닥없음": {
+  "f": "5e0ba6ccabb7ec15",
+  "raw": "5e0ba6ccabb7ec15",
+  "G": "5e0ba6ccabb7ec15",
+  "inside": "3dab159376fbc087",
+  "bulged": 0,
+  "tex": "8bdc56e2b07ad3e8",
+  "faceMesh": "c1936d1e0dad6cf0",
+  "pillarMesh": "18c046c6263d95a3",
+  "topMesh": "ac30e26f87c7ea43",
+  "decalMesh": "2fbc07fd8f4dd510"
+ },
+ "야외 가장자리": {
+  "f": "81f0827a3237d31f",
+  "raw": "bdab1ffa92361b7f",
+  "G": "99255b18d87b81e0",
+  "inside": "c08d2807fe744d8a",
+  "bulged": 79,
+  "tex": "76146b6dccf1af2f",
+  "faceMesh": "7153b918e28b7af7",
+  "pillarMesh": "43ab256ff0490fec",
+  "topMesh": "92f27424801afd8b",
+  "decalMesh": "f10057eb8bf79e4b"
+ },
+ "실내 방과통로": {
+  "f": "edd1b12dde056931",
+  "raw": "d74496f25312e5ad",
+  "G": "bb7eb822841a6dd0",
+  "inside": "dcf9b0e631a16bf1",
+  "bulged": 8,
+  "tex": "52e9363d34e58c1a",
+  "faceMesh": "555262f353b83869",
+  "pillarMesh": "e0cc8ca0602c871f",
+  "topMesh": "f2dc5017355119c9",
+  "decalMesh": "5d4798ecc6e82eea"
+ },
+ "실내 바닥없음": {
+  "f": "5e0ba6ccabb7ec15",
+  "raw": "5e0ba6ccabb7ec15",
+  "G": "5e0ba6ccabb7ec15",
+  "inside": "3dab159376fbc087",
+  "bulged": 0,
+  "tex": "4b7b9269a02748db",
+  "faceMesh": "c1936d1e0dad6cf0",
+  "pillarMesh": "5132eddc29515417",
+  "topMesh": "041ab705258fa871",
+  "decalMesh": "2fbc07fd8f4dd510"
+ },
+ "실내 가장자리": {
+  "f": "191300ac965a0345",
+  "raw": "bdab1ffa92361b7f",
+  "G": "c4fe837726ad0e33",
+  "inside": "c08d2807fe744d8a",
+  "bulged": 4,
+  "tex": "f46fc630cc32ef04",
+  "faceMesh": "da9e52a9f27e81db",
+  "pillarMesh": "1d7b88a12b94892b",
+  "topMesh": "cfd6ec288e16339f",
+  "decalMesh": "1f6866301c6e1c34"
+ },
+ "corners": 2396160,
+ "야외 지형": {
+  "pieces": 9,
+  "scene": "c071272286bcf048",
+  "pictures": "666e1040ce8a7743"
+ },
+ "실내 장식": {
+  "pieces": 2,
+  "scene": "80be9bd2935c928e",
+  "pictures": "358338a64f0ef623"
+ }
+}

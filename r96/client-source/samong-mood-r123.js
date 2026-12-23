@@ -457,8 +457,9 @@
 
  // ---- 그리기 연결 -------------------------------------------------------------------------------------------
  const scope=(o,fn)=>{if(typeof ctx!=='undefined'&&typeof ctx?.scope==='function')return ctx.scope(o,fn);return fn();};
+ //  R1620: 장면을 새로 꾸민 구역은 제 바닥 그림이 있다. 이 무늬는 화면 위 이펙트라 의자·손님 위에 겹쳐 보이므로 그리지 않는다(문 너머 그림자는 그대로).
  function ground(){if(!prefs.mood||!live()||!dream())return;const st=cur&&rooms.get(room)===cur?cur:null;if(!st)return;const before=ctx?.commands?.length||0;
-  scope({id:'r123:ground',kind:'effect',x:player.x,y:player.y},()=>{ctx.save();try{if(prefs.floor)drawDecals(st);if(st.ghosts.length)drawGhosts(st);}finally{ctx.restore();}});
+  scope({id:'r123:ground',kind:'effect',x:player.x,y:player.y},()=>{ctx.save();try{let own=false;try{own=!!window.__STORYWORLD_SAMONG_SET_R1620__?.lamps?.(room);}catch(_){}if(prefs.floor&&!own)drawDecals(st);if(st.ghosts.length)drawGhosts(st);}finally{ctx.restore();}});
   const used=(ctx?.commands?.length||0)-before;if(used>stats.cmdsMax)stats.cmdsMax=used;}
  function install(){
   if(typeof drawExits==='function'){const b=drawExits;drawExits=function(...a){const r=b.apply(this,a);try{ground();}catch(e){fail(e);}return r;};}

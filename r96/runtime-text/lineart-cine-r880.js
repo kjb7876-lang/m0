@@ -486,7 +486,7 @@ const OTHER=['r317Cinema','r368v','r369v','r372v','r617v','r568','r309','r309v']
 const busy=()=>{try{if((typeof storyScene!=='undefined'&&!!storyScene)||(typeof loading!=='undefined'&&!!loading)||(typeof started!=='undefined'&&!started)||(typeof modal!=='undefined'&&!!modal))return true;
  if(typeof player!=='undefined'&&player&&!(player.hp>0))return true;if(typeof document!=='undefined'){if(document.hidden)return true;for(const id of OTHER)if(document.getElementById(id))return true;}return false;}catch(_){return false;}};
 let fresh=null;/* R887: 쉼터는 들어서는 순간 '끝낸 지역'이 된다 — 들어서기 전에 안 끝난 곳이었으면 이번 도착에 한해 튼다 */
-function eligible(r){return !!(r&&SCENES.has(r.id)&&r.layer==='STORY'&&(typeof layer==='undefined'||layer==='STORY')&&!r.samongR103&&!r.samongR115&&!r.exploration?.samongR103&&!r.survivalR600&&solo()&&!prefs.seen.includes(r.id)&&(!finished(r.id)||fresh===r.id));}/* R890: 무한 생존 방(같은 id)에서는 틀지 않는다 — 생존 서사와 겹치고, 스토리용 '한 번 본 기록'을 생존이 써 버리던 것 */
+function eligible(r){return !!(r&&SCENES.has(r.id)&&r.layer==='STORY'&&(typeof layer==='undefined'||layer==='STORY')&&!r.samongR103&&!r.samongR115&&!r.exploration?.samongR103&&!r.survivalR600&&!r.towerR1431&&solo()&&!prefs.seen.includes(r.id)&&(!finished(r.id)||fresh===r.id));}/* R890: 무한 생존 방(같은 id)에서는 틀지 않는다 — 생존 서사와 겹치고, 스토리용 '한 번 본 기록'을 생존이 써 버리던 것 */
 const titleFor=z=>{let t='';try{t=(typeof regionById!=='undefined'&&regionById?.[z]?.title)||'';}catch(_){}return t?t+' · 기억':'기억';};
 // 섞기 방식(mix-blend-mode)은 쓰지 않는다 — 소프트웨어 렌더링에서 프레임이 30% 떨어졌다(실측 last303 43→32fps).
 // R889: 필름 결(작은 잡음 무늬 한 장을 만들어 깔고 자리만 바꾼다 — 필터가 아니라서 싸다)

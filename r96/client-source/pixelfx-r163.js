@@ -25,11 +25,12 @@ const tinted=new Map();
 // R980: 모바일은 픽셀 상한(__STORYWORLD_MOBILE_MEMORY_R980__.px)까지만 둔다 — 쓰면 맨 뒤로(LRU), 넘치면 오래된 것부터 버린다. 데스크톱은 40장 그대로.
 let tintedPx=0;const sheetPx=c=>c&&typeof c.getContext==='function'?(c.width|0)*(c.height|0):0;
 /* R1177c: 캐시 열쇠에 그 칸의 시트 파일도 넣는다 — 덧씌우기(R976·R1177)가 같은 이름 칸을 칠한 시트로 바꿔 끼운 뒤에도 본편에서 만든 물들인 도트 시트를 다시 내던 문제 */
-function tintedSheet(name,im,t){const q=c=>(c||[0,0,0]).map(v=>Math.max(0,Math.min(255,Math.round(v/16)*16))),A=q(t.a),B=q(t.b),key=name+'|'+(meta?.[name]?.file||'')+'|'+A+'|'+B;let c=tinted.get(key);if(c){tinted.delete(key);tinted.set(key,c);return c;}
+/* R1558: tint.veil(0~1) — 어두운 색으로 물들이면 결이 뭉개져 새까만 덩어리가 되므로, 원본의 밝은 결일수록 그만큼 비치게 한다(테두리는 그대로). 없으면 예전과 같다 */
+function tintedSheet(name,im,t){const V=t.veil>0?Math.min(1,t.veil):0;const q=c=>(c||[0,0,0]).map(v=>Math.max(0,Math.min(255,Math.round(v/16)*16))),A=q(t.a),B=q(t.b),key=name+'|'+(meta?.[name]?.file||'')+'|'+A+'|'+B+(V?'|v'+V:'');let c=tinted.get(key);if(c){tinted.delete(key);tinted.set(key,c);return c;}
  try{const w=im.naturalWidth||im.width,h=im.naturalHeight||im.height;c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);const d=g.getImageData(0,0,w,h),px=d.data,D=A.map(v=>v*.35);
   for(let i=0;i<px.length;i+=4){if(!px[i+3])continue;const l=(px[i]*.3+px[i+1]*.59+px[i+2]*.11)/255;let r,gg,b;
    if(l<.5){const k=l/.5;r=D[0]+(A[0]-D[0])*k;gg=D[1]+(A[1]-D[1])*k;b=D[2]+(A[2]-D[2])*k;}else if(l<.85){const k=(l-.5)/.35;r=A[0]+(B[0]-A[0])*k;gg=A[1]+(B[1]-A[1])*k;b=A[2]+(B[2]-A[2])*k;}else{const k=(l-.85)/.15;r=B[0]+(255-B[0])*k*.6;gg=B[1]+(255-B[1])*k*.6;b=B[2]+(255-B[2])*k*.6;}
-   px[i]=r;px[i+1]=gg;px[i+2]=b;}
+   px[i]=r;px[i+1]=gg;px[i+2]=b;if(V)px[i+3]*=1-V*Math.max(0,Math.min(1,(l-.17)/.28));}
   g.putImageData(d,0,0);c.__storyworldStaticTint=true;}catch(e){fail(e);c=im;}// 못 물들이면(오염된 캔버스 등) 원본을 캐시해 매 프레임 다시 시도하지 않는다
  tinted.set(key,c);tintedPx+=sheetPx(c);let cap=Infinity;try{cap=window.__STORYWORLD_MOBILE_MEMORY_R980__?.px('r163-tint',Infinity)??Infinity;}catch(_){}
  while(tinted.size>40||(tinted.size>1&&tintedPx>cap)){const k=tinted.keys().next().value;tintedPx-=sheetPx(tinted.get(k));tinted.delete(k);stats.tintEvicted=(stats.tintEvicted||0)+1;}stats.tinted=(stats.tinted||0)+1;return c;}

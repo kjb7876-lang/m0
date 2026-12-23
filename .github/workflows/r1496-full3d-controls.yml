@@ -15,6 +15,7 @@ on:
       - 'r96/qa/r1509/**'
       - 'r96/client-source/tower-herofx-r1511.js'
       - 'r96/qa/r1511/**'
+      - 'r96/client-source/hero-*-r1600.js'
   workflow_dispatch:
 permissions:
   contents: read

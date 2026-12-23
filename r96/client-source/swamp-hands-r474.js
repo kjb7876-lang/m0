@@ -32,6 +32,7 @@ function step(){
   if(!active.grabbed&&u>=WARN){active.grabbed=true;const hit=Math.hypot(player.x-active.x,player.y-active.y)<=REACH;active.hit=hit;
    if(hit){try{if(window.__STORYWORLD_FIELDS_R61__?.applyStatus?.('bind',e))stats.binds++;}catch(err){fail(err);}}else stats.dodged++;}
   if(u>=WARN+HOLD+SINK)active=null;return;}
+ if(nextAt!=null)nextAt=window.__STORYWORLD_BOSS_STAGE_R1641__?.cue?.(e,null,nextAt)??nextAt;/* R1640: 기믹·빈틈 동안 쉰다 */
  if(nextAt!=null&&t>=nextAt){active={x:player.x,y:player.y,t0:t,grabbed:false,hit:false,seed:(stats.rises*7919)%360};nextAt=t+GAP;stats.rises++;}
 }
 function draw(){if(!active||typeof project!=='function'||typeof drawImage!=='function')return;
