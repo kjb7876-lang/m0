@@ -1,7 +1,7 @@
 /* R1676 싸움 읽힘 — CPU 검사(화면 검증 아님, GPU·실기기 미검증).
  *  ① 겹겹이 쌓인 이펙트의 합이 적 몸을 덮는 비율에 상한이 있다(맞은 첫 순간 → 평소 → 공격 준비 순으로 낮다)
  *  ② 한 장짜리 이펙트, 위험 예고, 바닥에 깔린 그림, 몸 뒤 그림, 영웅 비침(R350)은 그대로다
- *  ③ 화면 위아래로 줄 서는 대형은 엇갈려 서서 몸이 서로 덜 가린다(판정·몹 수·대형 이름은 그대로) */
+ */
 const fs=require('fs'),path=require('path'),vm=require('vm'),crypto=require('crypto');
 const R=path.join(__dirname,'..','..'),C=f=>fs.readFileSync(path.join(R,'client-source',f),'utf8'),has=f=>fs.existsSync(path.join(R,'client-source',f));
 const rows=[],ok=(n,p,d)=>{rows.push(!!p);console.log((p?'PASS ':'FAIL ')+n+(p||d===undefined?'':' '+JSON.stringify(d)));};
@@ -10,7 +10,7 @@ ok('원본이 있다',has(F));if(!has(F)){console.log('R1676 0/'+rows.length);pr
 
 // ── 등록 ──
 const RT=f=>fs.readFileSync(path.join(R,'runtime-text',f)),man=new Map(JSON.parse(fs.readFileSync(path.join(R,'runtime-manifest.json'),'utf8')).files.map(f=>[f.path,f.sha256])),inp=JSON.stringify(JSON.parse(fs.readFileSync(path.join(R,'runtime-inputs.json'),'utf8')));
-for(const f of [F,'fx-alpha-rules-r1369.js','press-pattern-r1672.js']){const b=RT(f);ok(f+' 배포 사본·목록 해시가 원본과 같다',b.toString('utf8')===C(f)&&man.get(f)===crypto.createHash('sha256').update(b).digest('hex')&&!b.includes(13));}
+for(const f of [F,'fx-alpha-rules-r1369.js']){const b=RT(f);ok(f+' 배포 사본·목록 해시가 원본과 같다',b.toString('utf8')===C(f)&&man.get(f)===crypto.createHash('sha256').update(b).digest('hex')&&!b.includes(13));}
 ok('빌드 입력 목록에 있다',inp.includes(F));
 const html=RT('index.html').toString('utf8');ok('index.html 에 태그가 하나, 알파 규칙보다 앞에 있다',html.split(`src="./${F}"`).length===2&&html.indexOf(`src="./${F}"`)<html.indexOf('src="./fx-alpha-rules-r1369.js"'));
 ok('공개판 대조 목록에 있다',fs.readFileSync(path.join(R,'..','scripts','verify-r96-public.py'),'utf8').includes(F));
@@ -61,11 +61,4 @@ const near=(a,b,e=.02)=>Math.abs(a-b)<=e;
 
 // ── 연결 ──
 {const s=C('fx-alpha-rules-r1369.js');const i=s.indexOf('__STORYWORLD_FX_WHITEOUT_R1556__?.limit'),j=s.indexOf('__STORYWORLD_BODY_READ_R1676__?.limit');ok('R1369·R1556 이 한 장씩 다듬은 뒤에 돈다',i>0&&j>i);}
-// ③ 대형
-{const s=C('press-pattern-r1672.js');ok('③ 대형 파일이 화면 방향을 본다',/stagger\s*\(/.test(s));const m=/function stagger\([\s\S]*?\n\}/.exec(s)||/function stagger\(.*\n/.exec(s);let f=null;try{f=vm.runInNewContext('('+m[0].trim()+')');}catch(e){ok('③ stagger 를 따로 돌릴 수 있다',false,String(e));}
- if(f){const file=n=>Array.from({length:n},(_,i)=>({a:(i-(n-1)/2)*1.15,b:0})),scr=(l,t)=>l.map(p=>{const x=t.x*p.a-t.y*p.b,y=t.y*p.a+t.x*p.b;return{x:(x-y)*.7071,y:(x+y)*.3536};}),dx=l=>Math.min(...l.slice(1).map((p,i)=>Math.abs(p.x-l[i].x)));
-  const V={x:.7071,y:.7071},H={x:.7071,y:-.7071};
-  const a=file(6),b=f(a,V,3);ok('③ 화면 위아래로 선 줄은 좌우로 엇갈린다',dx(scr(b,V))>=.75&&dx(scr(a,V))<.01,dx(scr(b,V)));ok('③ 화면 좌우로 선 줄은 그대로',JSON.stringify(f(a,H,3))===JSON.stringify(a));
-  ok('③ 좁은 길(반폭 .3)에서는 엇갈림도 그 안에 든다',f(a,V,.3).every(p=>Math.abs(p.b)<=.3+1e-9));ok('③ 앞뒤 자리와 순서, 몸 표식은 그대로',b.every((p,i)=>p.a===a[i].a)&&f([{a:0,b:0,role:'post'},{a:1.2,b:0,role:'post'}],V,3).every(p=>p.role==='post'));
-  ok('③ 이미 옆으로 벌어진 대형은 그대로',(l=>JSON.stringify(f(l,V,4))===JSON.stringify(l))([{a:0,b:-2},{a:0,b:2},{a:1.2,b:-2},{a:1.2,b:2}]));ok('경계: 빈 줄·한 명',f([],V,3).length===0&&JSON.stringify(f([{a:0,b:0}],V,3))==='[{"a":0,"b":0}]');}}
 const n=rows.filter(Boolean).length;console.log(`R1676 ${n}/${rows.length} 통과`);process.exit(n===rows.length?0:1);
