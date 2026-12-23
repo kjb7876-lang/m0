@@ -57,7 +57,7 @@
   if(L){const c=L.css(T,sh,ms);part('rust').style.background=c.rust;part('vig').style.background=c.vig;}else if(beatOn){beatOn=false;part('vig').style.opacity='';}
   // R147: 안개는 배경 위치(background-position)를 움직이면 매 장면 화면을 다시 칠한다 → 안쪽 층을 transform 으로 옮겨 그래픽 카드가 합성만 하게.
   const f=part('fog'),fi=part('fogi')||f;if(prefs.fog&&!lowFx()){if(!fi.style.backgroundImage){const u=fogURL();if(u)fi.style.backgroundImage='url('+u+')';}f.style.opacity=String(T.fog/.09*.3);fi.style.animation=reduced()?'none':'darkR123Fog 90s linear infinite';}else{f.style.opacity='0';fi.style.animation='none';}}
- let beatOn=false,torchAt=0,torchCss='',embersClear=false,emberTick=0;
+ let beatOn=false,torchAt=0,torchCss='',embersClear=false,emberTick=0,moteWas=null;
  function frame(){if(!host||host.style.display==='none')return;const T=tone();if(!T)return;const t=performance.now()/1000,dt=clamp(t-(lastT||t),0,.1);lastT=t;
   // 영웅 횃불빛: 흔들리는 따뜻한 원(가까운 곳을 오히려 밝게)
   const tc=part('torch');if(typeof project==='function'&&!busy()){const q=project(player.x,player.y),L=storyLight(),P=L?.torch(t),c1=P?.c1||'255,150,70',c2=P?.c2||'255,110,40',fl=P?P.f:reduced()?1:.85+.1*Math.sin(t*9.1)+.05*Math.sin(t*23.7),r=Math.max(140,U()*5.2)*fl,a=(T.torch*fl).toFixed(3);
@@ -69,7 +69,9 @@
   const g=cv?.getContext?.('2d');if(!g)return;const b=host.getBoundingClientRect(),dp=Math.min(1.5,devicePixelRatio||1);if(cv.width!==Math.round(b.width*dp)||cv.height!==Math.round(b.height*dp)){cv.width=Math.round(b.width*dp);cv.height=Math.round(b.height*dp);}
   g.setTransform(dp,0,0,dp,0,0);g.clearRect(0,0,b.width,b.height);const want=prefs.embers&&!lowFx()&&!busy()?T.embers:0;
   const M=storyLight()?.mote;/* 부마다 떠다니는 것이 다르다: 불티·형광등 먼지·촛불 가루·쇳가루·물보라·모래·빗방울·한 점으로 모이는 것 */
-  while(embers.length<want)embers.push({x:Math.random()*b.width,y:b.height+Math.random()*b.height*.5,v:20+Math.random()*30,w:Math.random()*TAU,s:.8+Math.random()*1.4});if(embers.length>want)embers.length=want;
+  /* R1678: 불티는 화면 아래에서 올라오지만, 느리게 뜨는 먼지·재·모래는 거기서 화면까지 오지 못한다 → 종류가 바뀌면 화면 전체에 고르게 놓고 시작한다 */
+  if(M!==moteWas){moteWas=M;if(M)embers.length=0;}
+  while(embers.length<want)embers.push({x:Math.random()*b.width,y:M?(embers.length+Math.random())/want*b.height:b.height+Math.random()*b.height*.5,v:20+Math.random()*30,w:Math.random()*TAU,s:.8+Math.random()*1.4});if(embers.length>want)embers.length=want;
   for(const e of embers){if(!M)e.y-=e.v*dt;e.w+=dt*1.7;if(M){M.move(e,dt,b.width,b.height);const a=M.alpha(e,b.height);if(a>.01){g.fillStyle='rgba('+M.c+','+a.toFixed(3)+')';if(M.len)g.fillRect(e.x,e.y,1,M.len*e.s);else{g.beginPath();g.arc(e.x,e.y,e.s,0,TAU);g.fill();}}continue;}e.x+=Math.sin(e.w)*12*dt;if(e.y<-10){e.y=b.height+10;e.x=Math.random()*b.width;}const a=clamp(e.y/b.height,0,1)*.7;g.fillStyle='rgba(255,'+(90+((e.s*60)|0))+',40,'+a.toFixed(3)+')';g.beginPath();g.arc(e.x,e.y,e.s,0,TAU);g.fill();}}
  function loop(){try{stats.frames++;if(live()){applyLayer();frame();}else if(host)host.style.display='none';}catch(e){fail(e);}if(typeof requestAnimationFrame==='function')requestAnimationFrame(loop);}
 
