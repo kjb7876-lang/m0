@@ -26,7 +26,11 @@ const K=(x,y)=>x+':'+y,THIN=.7;
 function seg(w){if(!w||w.angle&&Math.abs(w.angle)>1e-6||!Number.isFinite(w.x+w.y+w.width+w.depth))return null;const hz=w.width>=w.depth,t=hz?w.depth:w.width,len=hz?w.width:w.depth;if(t>THIN||len<.5)return null;
  const fixed=hz?w.y:w.x,c=hz?w.x:w.y,a=c-len/2,b=c+len/2;if(Math.abs(fixed-Math.round(fixed))>.02||Math.abs(a-Math.round(a))>.02||Math.abs(b-Math.round(b))>.02)return null;return{hz,fixed:Math.round(fixed),a:Math.round(a),b:Math.round(b)};}
 const cellsOf=(s,side)=>{const out=[];for(let i=s.a;i<s.b;i++)out.push(s.hz?[i,s.fixed+(side<0?-1:0)]:[s.fixed+(side<0?-1:0),i]);return out;};
-function connected(S){const it=S.values().next();if(it.done)return true;const seen=new Set([it.value]),q=[it.value.split(':').map(Number)];for(let h=0;h<q.length;h++){const[x,y]=q[h];for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const k=K(x+dx,y+dy);if(S.has(k)&&!seen.has(k)){seen.add(k);q.push([x+dx,y+dy]);}}}return seen.size===S.size;}
+// R1711: 숫자 격자로 센다. 글자 열쇠를 칸마다 네 번 만들던 옛 계산과 답이 같다(qa/r1700/r1711). 둘레에 빈 줄을 둬서 줄 끝이 다음 줄로 새지 않는다.
+function connected(S){if(!S.size)return true;const xs=new Int32Array(S.size),ys=new Int32Array(S.size);let n=0,x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
+ for(const k of S){const c=k.indexOf(':'),x=+k.slice(0,c),y=+k.slice(c+1);xs[n]=x;ys[n++]=y;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
+ const w=x1-x0+3,open=new Uint8Array(w*(y1-y0+3)),q=new Int32Array(n);for(let i=0;i<n;i++)open[(ys[i]-y0+1)*w+xs[i]-x0+1]=1;
+ let t=1;q[0]=(ys[0]-y0+1)*w+xs[0]-x0+1;open[q[0]]=0;for(let h=0;h<t;h++){const p=q[h];if(open[p+1]){open[p+1]=0;q[t++]=p+1;}if(open[p-1]){open[p-1]=0;q[t++]=p-1;}if(open[p+w]){open[p+w]=0;q[t++]=p+w;}if(open[p-w]){open[p-w]=0;q[t++]=p-w;}}return t===n;}
 function keepOut(L){const out=[],pt=(q,r)=>{if(q&&Number.isFinite(q.x)&&Number.isFinite(q.y))out.push([q.x,q.y,r]);};
  for(const d of L.worldR74?.doors||[])pt(d,Math.max(2.5,(Number(d.width)||0)/2+1.5));for(const q of[L.entry,L.entrance,L.gate,L.objective,...(L.starts||[])])pt(q,2);for(const n of L.nodes||[])pt(n,.8);return out;}
 function solidify(L,pick,force){const why={};

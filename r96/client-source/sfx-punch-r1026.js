@@ -60,10 +60,14 @@
  // 꼬리 버스: 오디오 컨텍스트·마스터마다 하나(지연 3탭 → 저역통과 → 마스터). 사망음은 소리마다 GainNode 하나로만 보낸다
  //  (소리마다 지연망을 만들면 헤드리스 오프라인 렌더 측정에서 오디오 처리 시간이 4음 기준 약 +300%, 공유 버스는 약 +30%).
  const buses=new WeakMap();
+ // R1671: 부마다 처치 소리가 울리는 자리가 다르다(병동 복도·촛불 켠 방·쇠 벽·물가·모래…). 지연망은 그대로 두고 지연·크기·저역통과 값만 바꾼다. space(null) = 예전 울림.
+ let SPACE=TAIL,lastBus=null;
+ function tune(b){try{SPACE.taps.forEach(([dt,g],i)=>{const q=b.taps[i];if(q){q.d.delayTime.value=dt;q.g.gain.value=g;}});b.lp.frequency.value=SPACE.lp;}catch(_){stats.errors++;}}
+ function space(s){const good=s&&Array.isArray(s.taps)&&s.taps.length===TAIL.taps.length&&s.taps.every(q=>Array.isArray(q)&&q[0]>0&&q[0]<=.5&&q[1]>=0&&q[1]<=.4)&&s.lp>=300&&s.lp<=6000;if(s&&!good)return false;SPACE=s||TAIL;if(lastBus)tune(lastBus);return true;}
  function tailBus(ac,master){try{let b=buses.get(ac);if(b&&b.master===master)return b.input;
-   const input=ac.createGain();input.gain.value=1;const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=TAIL.lp;lp.Q.value=.7;lp.r1026Lp=true;
-   for(const [dt,g] of TAIL.taps){const d=ac.createDelay(.5);d.delayTime.value=dt;const tg=ac.createGain();tg.gain.value=g;tg.r1026Tap=true;input.connect(d);d.connect(tg);tg.connect(lp);}
-   lp.connect(master);buses.set(ac,{input,master});stats.buses++;return input;}catch(_){stats.errors++;return null;}}
+   const input=ac.createGain();input.gain.value=1;const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=TAIL.lp;lp.Q.value=.7;lp.r1026Lp=true;const taps=[];
+   for(const [dt,g] of TAIL.taps){const d=ac.createDelay(.5);d.delayTime.value=dt;const tg=ac.createGain();tg.gain.value=g;tg.r1026Tap=true;input.connect(d);d.connect(tg);tg.connect(lp);taps.push({d,g:tg});}
+   lp.connect(master);buses.set(ac,lastBus={input,master,lp,taps});if(SPACE!==TAIL)tune(lastBus);stats.buses++;return input;}catch(_){stats.errors++;return null;}}
  const lowFx=()=>{try{return typeof settings!=='undefined'&&!!settings&&!!settings.lowFx;}catch(_){return false;}};
  // EQ 가 올린 대역만큼 들리는 음량(K 가중)도 오른다 → 덧보정에서 EQ 몫(올린 dB 합의 1/4, 헤드리스 실측 약 +1dB)을 빼 목표 덧보정에 맞춘다.
  function eqCompDb(ln){const sp=ln==='death'?EQ.death:ln==='hit'?EQ.hit:null;if(!sp)return 0;const used=lowFx()?sp.slice(-1):sp;return Math.round(used.reduce((a,b)=>a+b[1],0)*.25*100)/100;}
@@ -99,6 +103,6 @@ let prev=src;const made=[];try{src.disconnect();}catch(_){}
  if(on){try{applyFiles();}catch(_){}
   try{if(typeof setupAudio==='function'){const base=setupAudio;setupAudio=function(){const r=base.apply(this,arguments);try{applyFiles();}catch(_){stats.errors++;}return r;};}}catch(_){}
   try{if(document.readyState==='complete')applyFiles();else window.addEventListener('load',()=>{applyFiles();try{setTimeout(applyFiles,1500);}catch(_){}},{once:true});}catch(_){}}
- window.__STORYWORLD_SFX_PUNCH_R1026__=Object.freeze({revision:REV,enabled:()=>on,lane,extraDb,eqCompDb,effectiveTarget,admit,onVoice,beforePlay,applyFiles,remap:REMAP,replace:REPLACE,pendingBoostDb:()=>S.boost,
+ window.__STORYWORLD_SFX_PUNCH_R1026__=Object.freeze({revision:REV,enabled:()=>on,space,lane,extraDb,eqCompDb,effectiveTarget,admit,onVoice,beforePlay,applyFiles,remap:REMAP,replace:REPLACE,pendingBoostDb:()=>S.boost,
   inspect:()=>({revision:REV,on,stats:{...stats},extraDb:{...EXTRA},death:{...DEATH},hit:{...HIT},eq:EQ,tail:TAIL,peakMax:PEAK_MAX,directListeningVerified:false})});
 })();

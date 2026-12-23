@@ -71,6 +71,7 @@ function step(){if(!prefs.on){cast=null;return;}if(paused())return;const now=T()
  if(!cast){if(!trig.has(e)){const at=beatAt(e,now);if(at===null)return;trig.set(e,at);next=at+(beatLine()||!r450On()?TUNE.beatDelay:0);/* 대사 뒤 .5초(읽을 틈), 7초 기다림 끝이면 바로 */beatFirst=true;}
   if(dist(p,e)>TUNE.engage)return;
   /* 대사 순간의 첫 시전은 R1263 이 '시전 중'일 때만 기다린다(곧 시전할 차례는 무시) */
+  next=window.__STORYWORLD_BOSS_STAGE_R1641__?.cue?.(e,'탐식 위장 꿈틀',next)??next;/* R1640: 기믹·빈틈 동안 쉬고, 쏘기 .7초 전 이름 */
   if(now<next||e.attack||r1263Busy(now,beatFirst))return;beatFirst=false;start(e,now);}
  const c=cast;try{if(now-c.t0<GW.chant){e.moving=false;e.nav=[];e.r230At=now;e.x=c.bx;e.y=c.by;}
   for(const f of c.folds){if(!f.hit&&now>=f.t0+HIT){f.hit=true;if(dist(f,p)<=GW.foldR)hit(e,f.x,f.y);}}

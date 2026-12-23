@@ -1,0 +1,24 @@
+PASS 첫 접속: 지역마다 한 번씩 만들어 명단을 채운다
+FAIL 같은 배포본에 다시 접속: 지역 방을 하나도 만들지 않고 명단이 같다 — Expected values to be strictly equal:
+FAIL 도중에 나갔다 오면 남은 지역만 만든다 — Expected values to be strictly equal:
+PASS 새로 배포되면 옛 명단을 버리고 다시 만든다
+PASS 배포 시각을 모르면 저장하지도 쓰지도 않는다
+FAIL 저장된 값이 깨졌거나 꼴이 다르면 무시한다 — 저장된 명단이 있어야 한다
+FAIL 만들다 실패한 지역은 저장하지 않아 다음 접속에서 다시 만든다 — Expected values to be strictly deep-equal:
+PASS 저장 공간이 꽉 차도 명단은 그대로 만든다
+FAIL 지역 목록에 없는 저장 줄은 쓰지 않는다 — "undefined" is not valid JSON
+PASS walls-solid-r830.js: 빈 바닥·한 칸·떨어진 두 칸·대각선으로만 닿은 두 칸
+PASS walls-solid-r830.js: 줄 끝과 다음 줄 처음은 이어진 것이 아니다
+PASS walls-solid-r830.js: 무작위 바닥 600장의 답이 옛 계산과 같다
+FAIL walls-solid-r830.js: 바닥 모음을 바꾸지 않고, 칸마다 글자 열쇠로 네 번씩 묻지 않는다 — 4760칸에 19040번 물음
+PASS passages-r838.js: 빈 바닥·한 칸·떨어진 두 칸·대각선으로만 닿은 두 칸
+PASS passages-r838.js: 줄 끝과 다음 줄 처음은 이어진 것이 아니다
+PASS passages-r838.js: 무작위 바닥 600장의 답이 옛 계산과 같다
+FAIL passages-r838.js: 바닥 모음을 바꾸지 않고, 칸마다 글자 열쇠로 네 번씩 묻지 않는다 — 4760칸에 19040번 물음
+PASS 두 겹으로 감싸도 값이 원래와 비트까지 같다(무작위 20만 쌍 + 0·아주 작은 값·아주 큰 값·무한·NaN)
+PASS 인수가 없거나 하나·셋이거나 숫자가 아니어도 원래와 같다
+PASS 사몽·스킬 성장 사거리 배율은 하나만 켜도, 둘 다 켜도 그대로 걸린다
+PASS 먼저 불리는 쪽이 바뀌어도 배율이 빠지지 않는다
+FAIL 게임에서 맨 안쪽인 R663 은 보통 숫자 둘을 원래 Math.hypot 없이 바로 센다 — 원래 함수를 1번 부름
+PASS 빌드용 사본이 원본과 같고 CI 에서 돈다
+R1711 지도 계산·탑 명단 CPU 검사: 15 통과, 8 실패

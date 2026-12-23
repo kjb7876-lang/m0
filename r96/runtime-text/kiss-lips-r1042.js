@@ -46,6 +46,7 @@ function step(){
  if(active){if(t-active.t0>=WARN){const a=active;active=null;burst={x:a.x,y:a.y,t0:t};
    if(Math.hypot(player.x-a.x,player.y-a.y)<=REACH){const r=strike(e);if(r==='hit')stats.hits++;else stats.blocked++;}else stats.dodged++;}
   return;}
+ if(nextAt!=null)nextAt=window.__STORYWORLD_BOSS_STAGE_R1641__?.cue?.(e,'색욕의 입맞춤',nextAt)??nextAt;/* R1640: 기믹·빈틈 동안 쉬고, 쏘기 .7초 전 이름 */
  if(nextAt!=null&&t>=nextAt){active={x:player.x,y:player.y,t0:t,bx:e.x,by:e.y};nextAt=t+GAP;stats.casts++;stats.lastCastAt=t;}
 }
 function img(p){try{const r=typeof readyImage==='function'?readyImage(p):null;if(r&&r.ready!==false&&r.image)return r.image;}catch(_){}try{if(typeof addImage==='function')addImage(p,'R1042 키스 입술 시트');}catch(_){}return null;}

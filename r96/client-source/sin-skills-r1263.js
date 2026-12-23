@@ -24,6 +24,7 @@ const TUNE=Object.freeze({first:4,cd:13,cap:1.4,engage:13});
 const SH=Object.freeze({pansplash:'assets/r1361/pan-splash24.webp',utensils:'assets/r1263/utensils8.webp',pan:'assets/r1263/pan8.webp',flesh:'assets/r1263/flesh12.webp',blade:'assets/r1263/charm-blade8.webp',breath:'assets/r1263/breath12.webp',gas:'assets/r1263/gas24.webp',orb:'assets/r1263/charm-orb8.webp',mark:'assets/r1263/charm-mark12.webp',bear:'assets/r1263/bear8.webp',wolf:'assets/r1263/wolf8.webp',dragon:'assets/r1263/dragon8.webp',fire:'assets/r1263/fire24.webp',wire:'assets/r1263/wire9.webp',phantom:'assets/r1263/phantom12.webp',bill:'assets/r1263/bill8.webp',coin:'assets/r1263/coin12.webp'});
 const IDS={'b04-boss':'gluttony','b05-boss':'lust','b06-boss':'greed','b07-boss':'wrath','b09-boss':'boot'};
 const NAMES=[[/베엘제붑|탐식의 귀/,'gluttony'],[/^회장에게 고용된 총지배인/,'greed'],[/분노의 귀|불을 지른 청소부/,'wrath'],[/생체 부트로더|사이보그 회장/,'boot']];
+const TITLE={gluttony:'탐식의 만찬',lust:'매혹의 빛',wrath:'분노의 변신',boot:'현세·몽세 합치기',greed:'탐욕의 장부'};// R1640 예고 이름(R1465 표와 같음)
 function which(e){if(!e||e.r61Clone)return null;const id=String(e.nativeId||'');if(IDS[id])return IDS[id];if(id&&/^(b0|mb-)/.test(id))return null;const n=String(e.name||'');for(const [r,k] of NAMES)if(r.test(n))return k;return null;}
 const P=()=>G('player');
 function paused(){return !G('started')||G('loading')||G('modal')||G('storyScene')||!P()||!(P().hp>0)||!G('room');}
@@ -120,7 +121,7 @@ function step(){if(!prefs.on){if(cast||charm)clear();return;}if(paused())return;
  const room=G('room'),p=P();
  if(cast&&(cast.room!==room||!(cast.boss.hp>0)||cast.boss.spawnState!=='active')){clear();next=now+TUNE.cd;}
  const e=cast?cast.boss:boss();if(!e){seenAt=null;return;}
- if(!cast){const near=dist(p,e)<=TUNE.engage;if(!near)return;if(seenAt===null||seenAt>now){seenAt=now;next=Math.max(next,now+TUNE.first);}if(now>=next&&!e.attack)start(e,which(e),now);else return;}
+ if(!cast){const near=dist(p,e)<=TUNE.engage;if(!near)return;if(seenAt===null||seenAt>now){seenAt=now;next=Math.max(next,now+TUNE.first);}next=window.__STORYWORLD_BOSS_STAGE_R1641__?.cue?.(e,TITLE[which(e)],next)??next;/* R1640: 기믹·빈틈 동안 쉬고, 쏘기 .7초 전 이름 */if(now>=next&&!e.attack)start(e,which(e),now);else return;}
  try{STEP[cast.k](e,now-cast.t0,now,p,dt);}catch(err){fail(err);cast.done=true;}
  if(cast&&(cast.done||now-cast.t0>9)){cast=null;charm=null;next=now+TUNE.cd;}}
 // ---- 그리기(시트만) ----
