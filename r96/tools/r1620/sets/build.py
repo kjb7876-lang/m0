@@ -1,0 +1,56 @@
+# 자료 만들기: python3 build.py [꾸러미…] → 꾸러미마다 자료 js 하나 + 묶음 그림(쓰는 조형물만 담는다)
+import sys,json,os,glob,re,importlib
+sys.path.insert(0,'/tmp/w/sets');sys.path.insert(0,'/tmp/w/bl')
+from setkit import *;from pack import pack,cordfade
+FIN='/tmp/w/bl/fin';OUT='/tmp/w/bl/atlas';URL='assets/r1620/atlas';DEV='/tmp/w/dev'
+def tab(name):
+    r=[]
+    for f in sorted(glob.glob(f'{FIN}/{name}_[0-9]*.json'),key=lambda p:int(re.findall(r'_(\d+)\.json',p)[0])):
+        m=json.load(open(f));r.append((m['name'],*m['at']))
+    return r
+lk=lambda f,fl=0xffffff,w=0xffffff,**k:{'file':f,'dir':'assets/r1620/tiles/','floor':fl,'wall':w,**k}
+#  꾸러미: 파일 이름 → (구역 만드는 모듈, 앞서 실린 꾸러미의 조형물은 다시 담지 않는다)
+BOOK=[('samong-set-r1620-data.js','z_first'),('samong-set-r1621-rg.js','z_rg'),('samong-set-r1622-rf.js','z_rf'),('samong-set-r1623-re.js','z_re')]
+#  천장에서 내려온 것은 줄이 어둠 속으로 옅어진다 / 벽·천장에 달린 것은 발밑 그늘이 없다
+ROUND=r're_band|re_spot|re_clock|re_huddled|re_bags|re_rubble|re_turret|re_cables|rf_scale|rf_guestchair|rf_trapchair|rf_paperkid|rf_easelcloth|rf_stool|rf_sixtubes|rf_tablepic|rf_sdesk_c|rg_survivor|rg_deadheart|rg_bookheap|rg_snowlamp|rg_brushbowl|rg_dishtable|rg_signpost|rg_twokids|rg_knight|rg_keeper|rg_trumpet|rg_springpillar|rg_beadtube|rg_lowtable|rg_smilemask|rg_papermask|rg_strawdoll|rg_brokencol|rg_tired|rg_clockhand|rg_powerpole'   # 네모가 아닌 것: 발밑 그늘을 몸 쪽으로 좁힌다
+HANG={r're_strap_':.24,r're_rig_|s01_clock|s01_hang|rf_hang_(?!brush)':.6};NOFOOT=r're_(banner|timetable|trainwin|rack|emlamp|smudge|rig|strap)_|rf_(blueprint|blackboard|canerack|swindow|paperchain)_|s01_clock|g_frame|rg_vinylwin|rg_brokenwin|rg_stained|rg_stump|rg_log_|.*_wall_|.*_hang_'
+def chests(h=(54,74)):
+    """보물상자 낱장 두 개(사몽 모든 구역): 게임이 투명한 둘레를 잘라 쓰므로 딱 맞게 자르고, 두 장의 몸통 크기가 같게 높이를 정한다"""
+    import numpy as np;from PIL import Image
+    os.makedirs('/tmp/w/bl/prop',exist_ok=True);o={};k=None
+    for n in('closed','open'):
+        im=Image.open(f'{FIN}/g_chest_{n}.png').convert('RGBA');im=im.crop(im.getchannel('A').point(lambda v:255 if v>8 else 0).getbbox());m=json.load(open(f'{FIN}/g_chest_{n}.json'));k=k or h[0]/im.size[1];p=f'/tmp/w/bl/prop/chest-{n}.webp';im.save(p,quality=92,method=6,alpha_quality=100);o[n]=[f'assets/r1620/prop/chest-{n}.webp',round(im.size[1]*k,1)]
+    return o
+def clues():
+    """단서 받침 네 가지(사몽 모든 구역): 딱 맞게 자르고, 그린 배율 그대로의 높이"""
+    from PIL import Image
+    o={}
+    for n in('wood','steel','stone','rock','back','next','lamp','save'):
+        im=Image.open(f'{FIN}/g_clue_{n}.png').convert('RGBA');im=im.crop(im.getchannel('A').point(lambda v:255 if v>8 else 0).getbbox());k=json.load(open(f'{FIN}/g_clue_{n}.json'))['k'];im.save(f'/tmp/w/bl/prop/clue-{n}.webp',quality=92,method=6,alpha_quality=100);o[n]=[f'assets/r1620/prop/clue-{n}.webp',round(im.size[1]/k,1)]
+    return o
+def small(k,q=.62):
+    m=json.load(open(f'{FIN}/{k}.json'));x0,x1,y0,y1=m['lo'][0],m['hi'][0],-m['hi'][1],-m['lo'][1];cx,cy,w,h=(x0+x1)/2,(y0+y1)/2,(x1-x0)/2*q,(y1-y0)/2*q
+    return [[round(v,2) for v in(cx-w,cy-h,cx+w,cy+h)]]
+def packof(k,name,rules):
+    for r,n in rules:
+        if re.match(r,k):return n
+    return None
+if __name__=='__main__':
+    want=sys.argv[1:];known={};books=[]   # 인자 = 만들 모듈 이름들(없으면 모두)
+    for i,(file,mod) in enumerate(BOOK):
+        if want and mod not in want:                              # 만들지 않는 꾸러미의 조형물도 이름은 안다(다른 꾸러미가 빌려 쓴다)
+            if os.path.exists(f'/tmp/w/sets/.pack-{mod}.json'):
+                for p in json.load(open(f'/tmp/w/sets/.pack-{mod}.json'))['pack'].values(): known.update({k:p for k in p['art']})
+            continue
+        if not os.path.exists(f'/tmp/w/sets/{mod}.py'):continue
+        M=importlib.import_module(mod);zones=M.zones(tab);rules=M.PACK;looks={z.look:(lk(*v[:3],**(v[3] if len(v)>3 else {}))) if isinstance(v,tuple) else lk(v) for z in zones for v in [M.LOOK[z.id]]}
+        used=sorted({k for z in zones for q in z.d['props'] for k in(q[0],*([q[3]['alt']] if len(q)>3 and 'alt' in q[3] else []))}-set(known));groups={}
+        for k in used:
+            n=packof(k,file,rules);assert n,(k,'묶음 규칙이 없다');groups.setdefault(n,[]).append(k)
+        cache=f'/tmp/w/sets/.pack-{mod}.json';sig={n:[(k,os.path.getmtime(f'{FIN}/{k}.png')) for k in ks] for n,ks in groups.items()};old=json.load(open(cache)) if os.path.exists(cache) else {};packs=[]
+        for n,ks in sorted(groups.items()):
+            if old.get('sig',{}).get(n)==json.loads(json.dumps(sig[n])) and os.path.exists(f'{OUT}/{n}.webp'):packs.append(old['pack'][n]);continue
+            packs.append(pack(n,ks,2,OUT,URL,q=90,post={k:cordfade(v) for k in ks for r,v in HANG.items() if re.match(r,k)},foot={k:[] for k in ks if re.match(NOFOOT,k)}|{k:small(k) for k in ks if re.match(ROUND,k)}))
+        json.dump({'sig':sig,'pack':{next(iter(p['atlas'])):p for p in packs}},open(cache,'w'))
+        for p in packs:known.update({k:p for k in p['art']})
+        dump(zones,packs,looks,f'{DEV}/{file}',shade={'a':.55,'soft':.26},filt='saturate(.86) brightness(.92)',base=i==0,known=known,chest=chests() if i==0 else None,clue=clues() if mod=='z_rg' else None)

@@ -972,6 +972,8 @@ jobs:
         run: node r96/qa/r1389/r1389-cpu-check.cjs
       - name: R1396 single 3D mob/boss setting (default 2D, user list only) CPU check
         run: node r96/qa/r1396/r1396-cpu-check.cjs
+      - name: R1780 one-tap 2D/3D mob switch button CPU check
+        run: node r96/qa/r1780/r1780-cpu-check.cjs
       - name: R1397 draw cache budgets for big sheets (PC outline 14M, idle textures 60s) + hero sheet pre-upload CPU check
         run: node r96/qa/r1397/r1397-cpu-check.cjs
       - name: R1474 screen-size texture copies (1/2 at x2, 1/4 at x4, mipmapped only, restore when drawn bigger) CPU check
@@ -1034,6 +1036,16 @@ jobs:
         run: node r96/qa/r1351/r1351-cpu-check.cjs
       - name: R1366 map props declutter, contact shadows under props, Yoon Haram road marks CPU check
         run: node r96/qa/r1366/r1366-cpu-check.cjs
+      - name: R1620 samong rooms dressed after the final script (placement on the real layouts, clues and exits stay open, main story untouched) CPU check
+        run: node r96/qa/r1620/r1620-cpu-check.cjs
+      - name: R1620 samong room art is clean (no cut edges, crumbs, white fringe, props sunk in walls)
+        run: python3 r96/qa/r1620/r1620-art-check.py
+      - name: R1621 last chapter of the reverse dream (ten areas) shows the scenes of the final text, clue stands and doors fit each era CPU check
+        run: node r96/qa/r1621/r1621-cpu-check.cjs
+      - name: R1622 sixth chapter of the reverse dream (classroom of hooks, paper children, quiet studio) shows the scenes of the final text CPU check
+        run: node r96/qa/r1622/r1622-cpu-check.cjs
+      - name: R1623 fourth trumpet of the reverse dream (train platform, broken stairs, victory ceremony, last carriage) shows the scenes of the final text CPU check
+        run: node r96/qa/r1623/r1623-cpu-check.cjs
       - name: R1441 odd-angle and floating props fixed on every map (wall art hugs the wall plane, mid-room wall art and buried props removed) CPU check
         run: node r96/qa/r1441/r1441-cpu-check.cjs
       - name: R1374 2D heroes attack left/right only and move only by blink (summons, towers, co-op mates, 2D-mode hero) CPU check
@@ -1244,6 +1256,10 @@ jobs:
         run: node r96/qa/r1537/r1537-cpu-check.cjs
       - name: R1556 visual census round 2 CPU check
         run: node r96/qa/r1556/r1556-cpu-check.cjs && python3 r96/qa/r1556/r1556-sheets-check.py
+      - name: R1785 hero clones keep their own place, fade and outline (survival skill 2D images) CPU check
+        run: node r96/qa/r1785/r1785-cpu-check.cjs
+      - name: R1725 target name placement always ends (page freeze) CPU check
+        run: node r96/qa/r1725/r1725-cpu-check.cjs
       - name: Check R1552 hits land with the 3D weapon, hit reactions, lunge and cinema zoom
         run: node r96/qa/r1552/r1552-cpu-check.cjs
       - name: Check R1559 weighted hit-stop, trauma shake, pooled shards and see-through door frames
@@ -1278,6 +1294,8 @@ jobs:
         run: node r96/qa/r1550/r1550-cpu-check.cjs
       - name: Check R1580 hwando 3D body keeps the skeleton and clips, bends cleanly, and is ragged on every side
         run: node r96/qa/r1580/r1580-cpu-check.cjs
+      - name: Check R1600 slayer 3D body, two-handed greatsword strokes, planted feet and coat
+        run: node r96/qa/r1600/r1600-cpu-check.cjs
       - name: Check R1580 hwando 3D body walks on its own ankles with the existing footwork (real GLB replay, no extra foot sliding)
         run: node r96/qa/r1580/r1580-walk-check.cjs
       - name: Check R1581 hwando body motion flows between idle, run, stop, turn, cuts and hits with the same damage timing
@@ -1288,6 +1306,8 @@ jobs:
         run: node r96/qa/r1583/r1583-cpu-check.cjs
       - name: Check R1581 hwando body motion again on the R1583 body
         run: HWANDO_BODY=r1583 node r96/qa/r1581/r1581-cpu-check.cjs
+      - name: Check R1590 fallen angel knight new 3D shows by default with the one 2D/3D key, keeps 2D while loading and on slow devices, and hits in sync
+        run: node r96/qa/r1590/r1590-cpu-check.cjs
       - name: R1452 mob name-mismatched new 2D art CPU check
         run: node r96/qa/r1452/r1452-cpu-check.cjs
       - name: R1452 batch-1 Dots dedicated 2D art by mob name (black pillar spellcaster, glass wraith, clockwork scavenger, samong bomb-memory hound) CPU check
@@ -1760,6 +1780,8 @@ jobs:
         run: node r96/qa/r1265/r1265-cpu-check.cjs
       - name: R1240 hero change window fit (all hero cells and the confirm button stay inside the window; stage portrait shrinks, then one-row strip) CPU check
         run: node r96/qa/r1240/r1240-cpu-check.cjs
+      - name: R1770 hero select gate (full-screen portrait, brush names, skill names equal to the source, assets and licences) CPU check
+        run: node r96/qa/r1770/r1770-cpu-check.cjs
       - name: R1174b persona cut-in Dots CX-0153PC art applied (bust, awake, orbs8, sigil12) CPU check
         run: node r96/qa/r1174/r1174b-dots-cpu-check.cjs
       - name: R1155 EGO and persona own sound effects (numpy-synthesised; basic, Q/W/E/R, ink passives, celestial branches and ticks remapped only in hidden-hero form) CPU check

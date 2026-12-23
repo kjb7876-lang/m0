@@ -55,6 +55,23 @@ const dance={anchor:null,cam:null,cloneAt:-9};
 // R767(사용자 2026-11-11 "영웅을 적에게 옮기는 스킬은 순간적으로 분신이 적에게 간 다음 스킬 적중시키고 분신은 사라지게"): 실검무 고정점을 근접 영웅에도 —
 //  영웅은 제자리에 그려지고 끝나면 제자리, 실제로 베는 자리에는 0.25초짜리 분신(엔진 ghost 잔상, 공격 자세)만 0.08초마다 남긴다. 피해·표적·시간은 그대로.
 const clones=[];let cloneBusy=false;
+// R1785(사용자 2026-12-23 "슬레이어영웅이 무한생존에서 공격및 스킬사용시 2디영웅이미지 이상하게나오는버그"): 분신은 아래 drawHero 감싸기 안에서 영웅 그리기를 한 번 더 부르는데,
+//  그 바깥 덧씌우기 20여 개(slayer-r351·hwando-r271·feet …)가 '이번 그리기에 쌓인 가장 큰 영웅 그림'을 몸으로 고르면서 분신 몸을 골라 영웅 자리로 끌어오거나 겹친 그림으로 지웠다.
+//  → 다 그린 분신 그림은 기록이 끝날 때(finish)까지 자리표로 가려 두고, 끝날 때 제자리·제 순서로 되돌린다.
+const cloneFrame={t:NaN,c:null};
+function shield(rec,st){const list=rec?.commands;if(!Array.isArray(list)||!(st>=0)||typeof rec.finish!=='function')return 0;
+ if(!rec.r1785){const finish=rec.finish;rec.r1785=true;rec.finish=function(...a){const now=this.commands;if(Array.isArray(now))for(let i=now.length-1;i>=0;i--){const c=now[i];if(c?.kind!=='r1785')continue;if(c.r1785){c.r1785.order=c.order;/* 가려 둔 사이 자리 순서대로 다시 매긴 번호(R1048 renumber)를 따른다 */now[i]=c.r1785;}else now.splice(i,1);}return finish.apply(this,a);};}
+ let n=0;for(let i=st;i<list.length;i++){const c=list[i];if(c?.kind!=='image'||c.owner?.kind!=='hero')continue;list[i]={kind:'r1785',key:c.key,order:c.order,owner:{id:c.owner.id,kind:'r1785'},style:c.style,clips:[],r1785:c};n++;}
+ return n;}
+// 분신 그림 마무리: 형상(EGO·페르소나) 몸 바꾸기는 렌더 단계에서 조종 영웅 한 장에만 돌므로 분신 것은 여기서 따로 돌리고(R720 formFx 와 같은 길),
+//  발밑 결계 원은 3D 영웅과 같게 뺀다(R1336). owner.r350 = 몸 가림(R350)·겹침(R448)·흰 테두리(R409)가 분신을 영웅 몸으로 보지 않게.
+const CLONE_FORMS=Object.freeze({egoSovereignR1046:['__STORYWORLD_EGO_DOTS_R1139B__','__STORYWORLD_EGO_POLISH_R1139__','__STORYWORLD_EGO_INK_R1099__'],personaHeroR1113:['__STORYWORLD_PERSONA_HERO_R1113__']});
+const CLONE_SIGIL=/(?:barrier-sigil|\/r1027\/barrier)\.(?:webp|png)/i;
+function settleClone(rec,st){const list=rec?.commands;if(!Array.isArray(list)||!(st>=0)||list.length<=st)return;let part=list.slice(st);
+ for(const flag of Object.keys(CLONE_FORMS))if(player?.[flag]===true)for(const k of CLONE_FORMS[flag])try{window[k]?.process?.(part);}catch(e){fail(e);}
+ part=part.map(c=>c?.kind==='image'&&c.owner?.kind==='hero'&&CLONE_SIGIL.test(String(c.sourcePath||''))?{kind:'r1785',key:c.key,order:c.order,owner:{id:c.owner.id,kind:'r1785'},style:c.style,clips:[],r1785:null}:c);/* 빈 자리표로 두어 뒤 명령의 순서 번호가 겹치지 않게 */
+ for(const c of part)if(c?.owner?.kind==='hero')c.owner={...c.owner,r350:true,r767Clone:true};
+ list.splice(st,list.length-st,...part);shield(rec,st);}
 function spawnClone(x,y,opt={}){if(!Number.isFinite(x)||!Number.isFinite(y))return false;if(clones.length>=6)clones.shift();clones.push({x,y,t0:now(),life:opt.life||.3,alpha:opt.alpha??.62,dir:opt.dir||null});return true;}
 /* R706(dance-free) 이 켜져 있으면 실검무 고정점을 쓰지 않는다 — 그쪽 모듈이 본체 자리를 따로 관리 */
 const anchorHero=p=>!!p&&!window.__STORYWORLD_DANCE_FREE_R706__?.on?.()&&(isRanged(p)||prefs.cloneDance!==false);
@@ -169,7 +186,7 @@ function propById(id){if(propRoom!==room){propRoom=room;propIndex=new Map();spot
 // 벽 간격: 벽에 걸린 장식(깃발·부조·액자·횃불 등)과 문·벽·상자·조명은 그대로, 그 밖에 벽에 걸쳐 선 조형물은 그릴 때만
 // 가까운 빈 바닥 쪽으로 옮긴다(충돌·저장 자료는 그대로). R111이 이미 옮긴 방 조형물(r111To)과 막는 조형물은 건드리지 않는다.
 const WALL_DECOR=/banner|flag|relief|plaque|sign|tapestr|torch|sconce|window|frame|poster|mural|curtain|mirror|clock|shelf|wall|깃발|부조|액자|횃불|창문|벽/i;
-const FIXED_ID=/^(ward-|r83|door|gate|portal|exit|r92:light|r103|chest|r71:point-drop)/;/* r71:point-drop = 떠 있는 +N 표지판(R1545): 조형물이 아니라 접지시키면 바탕이 테두리 밖으로 끌려간다 */
+const FIXED_ID=/^(ward-|r83|door|gate|portal|exit|r92:light|r103|chest|r71:point-drop|r1620:)/;/* r71:point-drop = 떠 있는 +N 표지판(R1545): 조형물이 아니라 접지시키면 바탕이 테두리 밖으로 끌려간다 */
 const spots=new Map();
 function wallClose(x,y,c,tall){if(blockedAt(x,y,c))return true;if(tall)for(const[dx,dy]of[[.8,.8],[.8,0],[0,.8]])if(blockedAt(x+dx,y+dy,.18))return true;return false;}
 function wallSpot(owner,bh,dpr){const id=String(owner.id||'');{const p0=propById(id);if(p0&&p0.r111To)return null;}/* R412 심사: R111·R412 가 나중에 r111To(그리는 자리)를 정하면 그 자리를 따른다 — 먼저 잡아 둔 자리로 몸만 옮겨 그림자와 떨어지던 것 */if(spots.has(id))return spots.get(id);let out=null;
@@ -235,9 +252,9 @@ function install(){
   const keep=e.direction;try{e.direction=enemyFace(e);stats.enemyFaced++;}catch(err){fail(err);return base.call(this,e,...a);}try{return base.call(this,e,...a);}finally{e.direction=keep;}};}
  const G113ally=()=>{try{return !!(player&&player.r720Ally);}catch(_){return false;}};
  // R767 분신: 진짜 영웅 그리기(가장 바깥 drawHero)를 분신 자리에서 한 번 더 — 반투명·짧게. 엔진 ghost(알파 .32·옛 그림)는 거의 안 보여 이걸 쓴다.
- if(typeof drawHero==='function'){const base=drawHero;drawHero=function(...a){const r=base.apply(this,a);if(cloneBusy||!clones.length||!live()||G113ally())return r;/* R1305: 분신은 조종 영웅 것 — 무한 생존 배치 영웅 몸(r720Ally)을 그릴 때 조종 영웅 분신 자리에 배치 영웅을 또 그리던 것 */cloneBusy=true;const t=now(),P=player,keep={x:P.x,y:P.y,direction:P.direction,attackAnim:P.attackAnim,invincible:P.invincible,moving:P.moving};
+ if(typeof drawHero==='function'){const base=drawHero;drawHero=function(...a){const r=base.apply(this,a);if(cloneBusy||!clones.length||!live()||G113ally())return r;const rec=typeof ctx==='object'?ctx:null;if(rec?.commands&&cloneFrame.t===now()&&cloneFrame.c===rec.commands)return r;/* R1785: 한 프레임에 한 번(R945 수묵 분신이 영웅을 또 그릴 때 겹쳐 그리지 않음) */cloneFrame.t=now();cloneFrame.c=rec?.commands||null;/* R1305: 분신은 조종 영웅 것 — 무한 생존 배치 영웅 몸(r720Ally)을 그릴 때 조종 영웅 분신 자리에 배치 영웅을 또 그리던 것 */cloneBusy=true;const t=now(),P=player,keep={x:P.x,y:P.y,direction:P.direction,attackAnim:P.attackAnim,invincible:P.invincible,moving:P.moving};
   try{for(const c of clones){const k=(t-c.t0)/c.life;if(k<0||k>=1)continue;P.x=c.x;P.y=c.y;if(c.dir)P.direction=c.dir;P.attackAnim=Math.max(.05,.24*(1-k));P.invincible=0;P.moving=false;
-   let sv=false;try{if(typeof ctx!=='undefined'&&ctx){ctx.save();sv=true;ctx.globalAlpha=(ctx.globalAlpha??1)*c.alpha*(1-k*k);}drawHero();stats.cloneDraws=(stats.cloneDraws||0)+1;}catch(e){fail(e);}finally{if(sv)ctx.restore();}}}
+   let sv=false;const st=Array.isArray(rec?.commands)?rec.commands.length:-1;try{if(typeof ctx!=='undefined'&&ctx){ctx.save();sv=true;ctx.globalAlpha=(ctx.globalAlpha??1)*c.alpha*(1-k*k);}drawHero();settleClone(rec,st);stats.cloneDraws=(stats.cloneDraws||0)+1;}catch(e){fail(e);}finally{if(sv)ctx.restore();}}}
   finally{Object.assign(P,keep);cloneBusy=false;for(let i=clones.length-1;i>=0;i--)if(t-clones[i].t0>=clones[i].life)clones.splice(i,1);}return r;};}
  if(typeof drawHero==='function'){const base=drawHero;drawHero=function(...a){if(!prefs.facing||!live()||player.hp<=0||G113ally())return base.apply(this,a);/* R1305: 배치 영웅 몸은 자기 방향(좌·우)을 쓴다 */let want=null;try{want=heroFace();}catch(err){fail(err);}
   if(!want)return base.apply(this,a);const keep=player.direction;player.direction=want;stats.heroFaced++;try{return base.apply(this,a);}finally{player.direction=keep;}};}
@@ -248,6 +265,6 @@ function install(){
  if(!installGround())setTimeout(()=>{try{installGround();}catch(e){fail(e);}},0);
 }
 try{install();}catch(e){fail(e);}
-window.__STORYWORLD_CLONE_R767__=Object.freeze({spawn:spawnClone,live:()=>clones.length,list:()=>clones.map(c=>({...c}))});
+window.__STORYWORLD_CLONE_R767__=Object.freeze({spawn:spawnClone,shield,busy:()=>cloneBusy,live:()=>clones.length,list:()=>clones.map(c=>({...c}))});
 window.__STORYWORLD_PLAY_R113__=Object.freeze({revision:REV,set,prefs:()=>({...prefs}),stats:()=>({...stats,parts:parts.length,failures,lastError}),dance:()=>({...dance}),particles:()=>parts.length,popAt,knock,sinkPlan});
 })();

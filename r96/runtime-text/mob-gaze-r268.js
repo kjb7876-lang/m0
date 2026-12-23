@@ -22,8 +22,8 @@ const fixed=e=>!!(e.stationary||e.r170Tower||e.turret||e.rooted||e.immobile);
 const busy=e=>!!(e.attack||e.tell>0||e.windup>0||e.rangedWindup>0||e.casting||e.cast||e.r268Dash||e.spawnState==='spawning');
 function bad(e){const {sx,sy}=scr(e.x,e.y,player.x,player.y);return Math.abs(sx)<Math.abs(sy)*.8&&Math.hypot(sx,sy)>.2;}
 function free(x,y,who){try{if(typeof blocked==='function'&&blocked(x,y,RAD,room))return false;if(typeof clearLine==='function'&&!clearLine({x,y},who))return false;return true;}catch(_){return false;}}
-function puff(x,y,o={}){try{const P=window.__STORYWORLD_PIXELFX_R163__;if(P?.has?.('pvfx-void-implosion'))P.play('pvfx-void-implosion',x,y,{k:o.k||.55,delay:o.delay||0,tint:o.tint||{a:[40,10,30],b:[150,90,170]}});}catch(_){}}
-const smoke=(x,y)=>puff(x,y,{k:.32,tint:{a:[30,12,22],b:[110,60,80]}});// 돌진 자국
+function puff(x,y,o={}){try{const P=window.__STORYWORLD_PIXELFX_R163__;if(P?.has?.('pvfx-void-implosion'))P.play('pvfx-void-implosion',x,y,{k:o.k||.55,delay:o.delay||0,tint:o.tint||{a:[40,10,30],b:[150,90,170],veil:.8}});}catch(_){}}
+const smoke=(x,y)=>puff(x,y,{k:.32,tint:{a:[30,12,22],b:[110,60,80],veil:.8}});// 돌진 자국
 const face=e=>{try{if(typeof facing==='function'){const d=facing(player.x-e.x,player.y-e.y);e.direction=d==='front'||d==='back'?((player.x-player.y)<(e.x-e.y)?'left':'right'):d;}}catch(_){}};
 // 영웅과 같은 화면 높이(화면 가로축 = 월드 (1,-1)/√2) 의 좌우 자리
 const nodashR1333=e=>{try{return window.__STORYWORLD_MOB_NODASH_R1333__?.blocks?.(e)===true;}catch(_){return false;}};// R1333 몹 돌진 없애기(사용자 2026-11-26 "모든몹돌진없애줘")
@@ -39,8 +39,8 @@ function relocate(e){if(e.r763)return false;const dist=Math.hypot(e.x-player.x,e
   e.r268Moves=(e.r268Moves||0)+1;stats.last={id:e.nativeId||e.id,kind:e.r268Dash?'dash':'blink',from,to:[+s.x.toFixed(2),+s.y.toFixed(2)]};return true;}
  if(B&&pref.summon!==false&&T()-(window.__r268SummonAt||-1e9)>SUMMON_GAP&&!(player.skillAnim>0)&&!(player.hp<=0)){
   for(const s of spots(e.x,e.y,Math.max(1.8,Math.min(4,dist)),-first)){if(Math.hypot(s.x-player.x,s.y-player.y)>7||!free(s.x,s.y,e))continue;
-   const from=[+player.x.toFixed(2),+player.y.toFixed(2)];puff(player.x,player.y,{tint:{a:[60,8,8],b:[190,40,40]}});player.x=s.x;player.y=s.y;
-   for(const k of ['nav','path','route'])if(Array.isArray(player[k]))player[k]=[];puff(s.x,s.y,{delay:.06,tint:{a:[60,8,8],b:[190,40,40]}});
+   const from=[+player.x.toFixed(2),+player.y.toFixed(2)];puff(player.x,player.y,{tint:{a:[60,8,8],b:[190,40,40],veil:.8}});player.x=s.x;player.y=s.y;
+   for(const k of ['nav','path','route'])if(Array.isArray(player[k]))player[k]=[];puff(s.x,s.y,{delay:.06,tint:{a:[60,8,8],b:[190,40,40],veil:.8}});
    window.__r268SummonAt=T();face(e);stats.summons++;stats.last={id:e.nativeId||e.id,kind:'summon',from,to:[+s.x.toFixed(2),+s.y.toFixed(2)]};return true;}}
  stats.blocked++;return false;}
 function dashStep(e){const D=e.r268Dash;if(!D)return;const u=Math.min(1,(T()-D.t0)/DASH),k=1-(1-u)*(1-u);const px=e.x,py=e.y;

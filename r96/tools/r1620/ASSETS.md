@@ -1,0 +1,89 @@
+# R1620 자산 적용표
+
+모두 이 저장소의 도구로 직접 만든 그림입니다. 모양은 블렌더로 모델링해 게임 각도(2:1)로 뽑고 붓결·먹선 마감을 했으며, 바닥·벽은 2D 높이그림으로 칠했습니다. 재질 사진은 아래 CC0 재질만 썼습니다. 미카엘라 모형은 게임의 자체 3D 영웅 모델(r1305)입니다.
+
+| 그림 | 종류 | 크기 | sha256 앞 16자 | 쓰는 구역 |
+|---|---|---|---|---|
+| assets/r1620/atlas/gdoor.webp | 조형물 묶음 13점 | 768×748, 75,718 B | e8ac9e3380af1c3a | RG-11 |
+| assets/r1620/atlas/gset.webp | 조형물 묶음 10점 | 256×260, 14,354 B | dabe886a90866b10 | RG-11, S01-3 |
+| assets/r1620/atlas/reset1.webp | 조형물 묶음 12점 | 1024×1196, 70,840 B | 4960491d71635978 | RE-1, RE-2 |
+| assets/r1620/atlas/reset2.webp | 조형물 묶음 18점 | 1216×1532, 111,740 B | 9291f671bf1fa7da | RE-1, RE-2 |
+| assets/r1620/atlas/reset3.webp | 조형물 묶음 20점 | 960×952, 115,576 B | a616e17629ede0ee | RE-1, RE-2, RE-3, RE-4 |
+| assets/r1620/atlas/reset4.webp | 조형물 묶음 28점 | 768×852, 106,582 B | 37c070885d605fb8 | RE-3, RE-4 |
+| assets/r1620/atlas/rfset1.webp | 조형물 묶음 13점 | 640×680, 55,366 B | 5bd64db6b10b9b9f | RE-1, RE-2, RE-3, RF-1, RF-2, RF-3 |
+| assets/r1620/atlas/rfset2.webp | 조형물 묶음 16점 | 640×636, 66,322 B | 7d921f9e1f71c5f7 | RF-1, RF-2, RF-3 |
+| assets/r1620/atlas/rfset3.webp | 조형물 묶음 15점 | 704×644, 63,330 B | 9051daa0a1befe0a | RF-3 |
+| assets/r1620/atlas/rg.webp | 조형물 묶음 5점 | 320×344, 15,534 B | 54bfa8c19dfdda62 | RG-11 |
+| assets/r1620/atlas/rgg.webp | 조형물 묶음 4점 | 384×476, 17,278 B | 980cbc6f28a46c32 | RG-11, RG-4, RG-7 |
+| assets/r1620/atlas/rgset.webp | 조형물 묶음 22점 | 1216×1460, 131,110 B | a3755df296769fbc | RG-10, RG-8 |
+| assets/r1620/atlas/rgset2.webp | 조형물 묶음 31점 | 896×852, 123,318 B | 6777d0090639d0a7 | RG-4, RG-6, RG-7, RG-9 |
+| assets/r1620/atlas/rgset3.webp | 조형물 묶음 29점 | 1024×1152, 150,490 B | 5529c1b553006eb8 | RG-1, RG-2 |
+| assets/r1620/atlas/rgset4.webp | 조형물 묶음 25점 | 960×916, 118,478 B | 63c4393fd10b5027 | RG-3, RG-4, RG-5, RG-6 |
+| assets/r1620/atlas/s01.webp | 조형물 묶음 48점 | 896×1036, 137,294 B | 831a3ee2bbcc0217 | S01-3 |
+| assets/r1620/decal/abyss.webp | 바닥 깔개 | 780×239, 33,712 B | b6eb3c5639e267aa | RE-2 |
+| assets/r1620/decal/blackwater.webp | 바닥 깔개 | 468×332, 5,700 B | ff739b521eb32553 | RG-5 |
+| assets/r1620/decal/cracks.webp | 바닥 깔개 | 312×260, 8,032 B | 52547465518d19c7 | RE-1, RE-2, RE-3 |
+| assets/r1620/decal/crosswalk.webp | 바닥 깔개 | 572×228, 25,182 B | b0ed07f40c02e49d | RG-5 |
+| assets/r1620/decal/drawpaper.webp | 바닥 깔개 | 600×600, 12,338 B | ec0789216f3aca8b | RG-1 |
+| assets/r1620/decal/dropcloth.webp | 바닥 깔개 | 468×280, 4,932 B | 2cd1882a07713eeb | RF-3 |
+| assets/r1620/decal/footplates.webp | 바닥 깔개 | 416×135, 9,708 B | 384951897bf6b5df | RE-2 |
+| assets/r1620/decal/footprints.webp | 바닥 깔개 | 624×135, 9,940 B | f53ff4d02b22af0e | RG-8 |
+| assets/r1620/decal/gardenpaths.webp | 바닥 깔개 | 1512×1116, 86,266 B | 11fb76a7fcb1542a | RG-10 |
+| assets/r1620/decal/logshade.webp | 바닥 깔개 | 600×240, 9,272 B | 660ed7a5a797cafd | RG-10 |
+| assets/r1620/decal/medals.webp | 바닥 깔개 | 208×156, 9,110 B | 59fe7ae3e6597d03 | RE-3 |
+| assets/r1620/decal/rails.webp | 바닥 깔개 | 416×156, 36,844 B | 2ccbf0d7acb2a106 | RE-1, RE-2 |
+| assets/r1620/decal/rootshade.webp | 바닥 깔개 | 400×400, 9,442 B | 5d2a29728441f46c | RG-10 |
+| assets/r1620/decal/rose-rug.webp | 바닥 깔개 | 936×322, 27,964 B | 363a805bff6fbbe0 | S01-3 |
+| assets/r1620/decal/rose-runner.webp | 바닥 깔개 | 600×156, 12,262 B | 85616209301577b9 | S01-3 |
+| assets/r1620/decal/runner.webp | 바닥 깔개 | 176×468, 5,744 B | adf57f9ae5d7791d | RE-3 |
+| assets/r1620/decal/scorch.webp | 바닥 깔개 | 260×208, 5,402 B | 4b5ec60987ce2051 | RE-1, RE-2 |
+| assets/r1620/decal/strips.webp | 바닥 깔개 | 280×187, 15,946 B | 220f8952e22180ad | RF-2 |
+| assets/r1620/decal/strips2.webp | 바닥 깔개 | 332×156, 12,240 B | f435fc9f9492d044 | RF-2 |
+| assets/r1620/decal/strips3.webp | 바닥 깔개 | 187×239, 11,020 B | d1edaacf8d116d73 | RF-2 |
+| assets/r1620/decal/tactile.webp | 바닥 깔개 | 416×26, 6,328 B | fcd518884b7c09d6 | RE-1 |
+| assets/r1620/decal/types.webp | 바닥 깔개 | 260×176, 7,096 B | 103ffe8fb74196cb | RF-2 |
+| assets/r1620/decal/types2.webp | 바닥 깔개 | 218×249, 8,252 B | aa58ec0f737e0e8e | RF-2 |
+| assets/r1620/decal/winlight.webp | 바닥 깔개 | 208×270, 5,018 B | db04e090fcc9c37c | RF-3 |
+| assets/r1620/prop/chest-closed.webp | 상자·단서 받침 낱장 | 227×214, 10,952 B | 1938c979ddb37d5b | 사몽 모든 구역(모서리 상자·성장 상자) |
+| assets/r1620/prop/chest-open.webp | 상자·단서 받침 낱장 | 269×300, 11,818 B | f36e9ab19b7f392f | 사몽 모든 구역(모서리 상자·성장 상자) |
+| assets/r1620/prop/clue-back.webp | 상자·단서 받침 낱장 | 210×383, 5,586 B | f18ccb225642a202 | R-07 단서 받침·길 표식(back) |
+| assets/r1620/prop/clue-lamp.webp | 상자·단서 받침 낱장 | 99×352, 4,256 B | c51ff703b4ad2f76 | R-07 단서 받침·길 표식(lamp) |
+| assets/r1620/prop/clue-next.webp | 상자·단서 받침 낱장 | 210×383, 6,056 B | 45ace31c601b6b9b | R-07 단서 받침·길 표식(next) |
+| assets/r1620/prop/clue-rock.webp | 상자·단서 받침 낱장 | 155×134, 5,204 B | 972945e752ce60a6 | R-07 단서 받침·길 표식(rock) |
+| assets/r1620/prop/clue-save.webp | 상자·단서 받침 낱장 | 199×280, 8,906 B | bff3ed1ed4bd7c44 | R-07 단서 받침·길 표식(save) |
+| assets/r1620/prop/clue-steel.webp | 상자·단서 받침 낱장 | 177×173, 5,846 B | 5205b8f0664e6707 | R-07 단서 받침·길 표식(steel) |
+| assets/r1620/prop/clue-stone.webp | 상자·단서 받침 낱장 | 191×189, 6,286 B | da711adde5ee0287 | R-07 단서 받침·길 표식(stone) |
+| assets/r1620/prop/clue-wood.webp | 상자·단서 받침 낱장 | 170×176, 4,996 B | 4a9b35769389f16a | R-07 단서 받침·길 표식(wood) |
+| assets/r1620/tiles/burntaltar.webp | 바닥·벽 | 2048×1024, 34,108 B | 064b82b556c900ef | RG-5 |
+| assets/r1620/tiles/clinic.webp | 바닥·벽 | 2048×1024, 21,600 B | 6696036ff28b980d | RG-11 |
+| assets/r1620/tiles/dogyeomstudio.webp | 바닥·벽 | 2048×1024, 36,298 B | 672f53d57ac6bab8 | RG-4 |
+| assets/r1620/tiles/emptyclass.webp | 바닥·벽 | 2048×1024, 33,860 B | 34723b5d541d7220 | RF-1 |
+| assets/r1620/tiles/kairocorridor.webp | 바닥·벽 | 2048×1024, 33,324 B | 1c097d595e021736 | RG-7 |
+| assets/r1620/tiles/lamp14ward.webp | 바닥·벽 | 2048×1024, 29,648 B | f023757285fc977a | RG-9 |
+| assets/r1620/tiles/lastline.webp | 바닥·벽 | 2048×1024, 38,540 B | 91ea1911556faf15 | RG-3 |
+| assets/r1620/tiles/nightfield.webp | 바닥·벽 | 2048×1024, 47,826 B | 17301e828c8128fe | RG-1 |
+| assets/r1620/tiles/oldplatform.webp | 바닥·벽 | 2048×1024, 42,956 B | e82f82592cff5a7b | RE-1 |
+| assets/r1620/tiles/palacegarden.webp | 바닥·벽 | 2048×1024, 62,356 B | defa3288d4207275 | RG-10 |
+| assets/r1620/tiles/paperhall.webp | 바닥·벽 | 2048×1024, 70,868 B | bd4d37a71010f78c | RF-2 |
+| assets/r1620/tiles/pillarring.webp | 바닥·벽 | 2048×1024, 38,906 B | 5442d4df44a9874c | RG-2 |
+| assets/r1620/tiles/quietstudio.webp | 바닥·벽 | 2048×1024, 30,936 B | 7407ac9d18f34af4 | RF-3 |
+| assets/r1620/tiles/railcar.webp | 바닥·벽 | 2048×1024, 42,658 B | baf0b97311d79221 | RE-4 |
+| assets/r1620/tiles/roseparlor.webp | 바닥·벽 | 2048×1024, 105,924 B | 5dc5ec2d2f6a3e19 | S01-3 |
+| assets/r1620/tiles/snowroad.webp | 바닥·벽 | 2048×1024, 42,060 B | 95c40a3c35e0a853 | RG-8 |
+| assets/r1620/tiles/triumph.webp | 바닥·벽 | 2048×1024, 42,884 B | 4563cc9a9d5d1a43 | RE-3 |
+| assets/r1620/tiles/twocastle.webp | 바닥·벽 | 2048×1024, 42,696 B | a34b44309767eb55 | RG-6 |
+| assets/r1620/tiles/wreckplat.webp | 바닥·벽 | 2048×1024, 32,648 B | 3b2c61ae4c9723eb | RE-2 |
+
+## 쓴 CC0 재질
+
+| 재질 | 출처 | 내려받은 파일(sha256 앞 16자, 바이트) |
+|---|---|---|
+| bark_brown_02 | https://polyhaven.com/a/bark_brown_02 | diff 920fa0bed0c9d78c, 659,592, nor 0d5e691e8ad8bcd0, 1,015,623 |
+| brown_leather | https://polyhaven.com/a/brown_leather | diff 7e9e1d6566d1fd91, 503,348, nor 506a0b7650c2dea2, 863,280 |
+| concrete_wall_001 | https://polyhaven.com/a/concrete_wall_001 | diff c3c936da86d57997, 79,320, nor 6f10711d123c8dff, 179,270 |
+| concrete_wall_008 | https://polyhaven.com/a/concrete_wall_008 | diff a203166d280d3cfc, 623,051, nor 83cd3fa2c7cbf4c8, 511,519 |
+| marble_01 | https://polyhaven.com/a/marble_01 | diff b10dabea976d68ba, 305,029, nor 77c2a9b549a6a408, 110,230 |
+| medieval_blocks_02 | https://polyhaven.com/a/medieval_blocks_02 | diff 91bc9f13dba69588, 698,880, nor aa5793843285dccc, 1,223,483 |
+| medieval_wood | https://polyhaven.com/a/medieval_wood | diff 66a36635dc3f2db6, 747,216, nor 90b0ce551282d558, 827,061 |
+| rosewood_veneer1 | https://polyhaven.com/a/rosewood_veneer1 | diff b4d36340d33b5bc8, 836,142, nor d5a37dd3cfeb5575, 327,517 |
+| rust_coarse_01 | https://polyhaven.com/a/rust_coarse_01 | diff 369f69eb86a7dcc4, 845,196, nor 08ae69576b453b09, 763,053 |
