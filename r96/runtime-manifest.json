@@ -34728,6 +34728,11 @@
       "sha256": "f90dea79836b88861eaae2df0a11c80b48b84031e02b119b15ef71ab02cf763c"
     },
     {
+      "path": "assets/r1590/l301-boss-fallen-knight.glb",
+      "bytes": 1416392,
+      "sha256": "1d0b40bb79d50e1c1c10d33282ed1c538ba1c53dff84ab895475b8f026eaa98b"
+    },
+    {
       "path": "assets/r1600/slayer-3d.glb",
       "bytes": 1532464,
       "sha256": "05958644bcf1dca12599b6acce131f515449c88d5423121416a2446b8e2cf3c6"
@@ -86353,6 +86358,11 @@
       "sha256": "b4cdcc61b8e2c9cb2fe94cd0aecc32e4f0a24fe3d881762943ccea0e5e696132"
     },
     {
+      "path": "boss3d-atelier-r1590.js",
+      "bytes": 69965,
+      "sha256": "be8e31732722d355ff1d69fc8c39cf4ae3ed58f83d199545b12d13b2a4d272c7"
+    },
+    {
       "path": "boss72-motion-r1342.js",
       "bytes": 7414,
       "sha256": "dcfac5f51685f728b79ef4c7757d915a23bd30d2d7a554ae5ec4f37273eae243"
@@ -88044,8 +88054,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6595352,
-      "sha256": "5b4690f9d5873b933c3fa8b81d38400a08983949e1f5e7d536a65bcaa4a50358"
+      "bytes": 6595402,
+      "sha256": "8da1296d32d267d71208bbc569121d7b1c675398b901b5e816fc5705563d81bf"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -88624,8 +88634,8 @@
     },
     {
       "path": "mob3d-master-r1396.js",
-      "bytes": 17592,
-      "sha256": "cbd57a020e42bf54fa536138742e5281d3272ee9dd9f4fa40b631abf95ecce4c"
+      "bytes": 17607,
+      "sha256": "98b080630bfaa48a708a7fe05227d05c2174b65f70780a01842abb093a119341"
     },
     {
       "path": "mobile-bonus-r286.js",
@@ -90143,9 +90153,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18028,
-  "totalBytes": 2450347193,
-  "webHTMLSha256": "5b4690f9d5873b933c3fa8b81d38400a08983949e1f5e7d536a65bcaa4a50358",
+  "fileCount": 18030,
+  "totalBytes": 2451833615,
+  "webHTMLSha256": "8da1296d32d267d71208bbc569121d7b1c675398b901b5e816fc5705563d81bf",
   "largest": [
     {
       "path": "index.html",
