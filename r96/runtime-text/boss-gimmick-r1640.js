@@ -49,7 +49,7 @@ function place(row,e){const p=player,r=room,st=row.verb==='stand',[ox,oy]=off(ro
   if(db<minBoss||db>11||blocked(x,y,.5)||(ox||oy)&&blocked(x+ox,y+oy,.4)||keep.some(k=>gap(k,q)<2.2)||things.some(k=>gap(k,q)<1.1))continue;
   let v=-Math.abs(R-3.2)*.5-Math.max(0,3.2-db)*1.2-Math.max(0,db-6)*.3;const u=clamp(((x-p.x)*ax+(y-p.y)*ay)/(al*al),0,1),side=Math.hypot(p.x+ax*u-e.x,p.y+ay*u-e.y);
   if(u>=1&&side<1||Math.hypot(x-(p.x+ax*u),y-(p.y+ay*u))<1&&R>al)v-=3;/* 보스 바로 뒤로 돌아가게 하지 않는다 */
-  v-=hide(x,y)*2.6;if(things.some(k=>{const u=k.x-x,n=k.y-y,f=u+n;return gap(k,q)<1.6||f>0&&f<Math.min(5,(+k.height||60)/17)&&Math.abs(u-n)<1.5;}))v-=4;/* 앞에 선 조형물에 가리거나 붙는 자리도 피한다(그림 키 17px 마다 한 칸 뒤까지 가린다) */
+  v-=hide(x,y)*2.6;if(things.some(k=>{const u=k.x-x,n=k.y-y,f=u+n,h=+k.height||60;return gap(k,q)<1.6||f>0&&f<Math.min(15,h/14)&&Math.abs(u-n)<.8+h*.0145;}))v-=4;/* 앞에 선 조형물에 가리거나 붙는 자리도 피한다. 바닥에서 앞으로 한 칸(dx+dy)은 화면 14px 이라 키 180 나무는 dx+dy 13 까지, 키만큼 넓은 잎으로 가린다 */
   const s=project(x,y);if(s.x<w*.1||s.x>w*.9||s.y<h*.24||s.y>h*.84)v-=4;for(let k=0;k<8;k++)if(!blocked(x+Math.cos(k*Math.PI/4)*.9,y+Math.sin(k*Math.PI/4)*.9,.2))v+=.12;if(G(()=>clearLine(p,q),false))v+=1;
   list.push({x,y,v});}
  list.sort((a,b)=>b.v-a.v);const out=[];let looked=0;
