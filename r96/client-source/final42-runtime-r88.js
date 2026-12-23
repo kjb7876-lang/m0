@@ -172,7 +172,7 @@
   const paintLayer=options.layer||frame.layer;
   const owner={id:'final42-r88:'+key,kind:options.geometry?'hazard':'effect',x,y,groundAligned:!!options.geometry||paintLayer==='ground',
    r88Final42:true,r88EffectID:frame.id,r88EffectSource:spec.effectId||spec.id,r88SourceIndex:spec.sourceIndex,r88Frame:frame.index,
-   r88Clip:frame.clip,r88Layer:paintLayer,r88Pivot:frame.pivot.slice(),nativeOwner:entity?.id||options.owner||null,r88AtlasPath:frame.path};
+   r88Clip:frame.clip,r88Layer:paintLayer,r88Pivot:frame.pivot.slice(),nativeOwner:entity?.id||options.owner||null,r88AtlasPath:frame.path,r720Hero:options.r720Hero};
   if(target.scope)target.scope(owner,draw);else draw();
   directKeys.add(key);row.used=row.lastDraw=t;metrics.draws++;return true;
  }
@@ -195,7 +195,7 @@
   if(slots.size>=(low()?8:MAX_INSTANCES)||!visible(x,y,200)){metrics.dropped++;return null;}
   if(!isReady(id)){ensure(id);return null;}
   const handle='final42-r88-slot-'+(++serial),slot={...options,spec,handle,key:admissionKey?String(admissionKey):null,entity,x,y,
-   start:now()-Math.max(0,finite(options.age)),clip:options.clip||null,layer:options.layer||spec.layer||'overlay',offscreenSince:null,attached,scene:nativeRoom()};
+   start:now()-Math.max(0,finite(options.age)),clip:options.clip||null,layer:options.layer||spec.layer||'overlay',offscreenSince:null,attached,scene:nativeRoom(),r720Hero:window.__STORYWORLD_ACTING_ALLY_R720__||undefined};
   slots.set(handle,slot);if(slot.key)keys.set(slot.key,handle);metrics[attached?'attached':'played']++;
   metrics.highWaterInstances=Math.max(metrics.highWaterInstances,slots.size);return handle;
  }

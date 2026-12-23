@@ -76,7 +76,7 @@ function heat(p,t=tierOf(p)){let k=HEAT_BASE[t]??.16;if(p.skillAnim>0)k+=.12+.03
 
 // ---- own effect store, drawn in the effect pass through a sentinel -----------------
 const list=[],MAX=48;let serial=0;
-function add(e){if(list.length>=MAX)list.shift();e.id='r101:'+(++serial);e.at=time;list.push(e);return e;}
+function add(e){if(list.length>=MAX)list.shift();e.id='r101:'+(++serial);e.r720Hero=window.__STORYWORLD_ACTING_ALLY_R720__||undefined;e.at=time;list.push(e);return e;}
 const age=e=>time-e.at;
 const SENTINEL={type:'r101-air',x:0,y:0,age:0,life:Infinity,r101Sentinel:true};
 const fadeOut=(t,from=.62)=>t<from?1:Math.max(0,1-(t-from)/(1-from));
@@ -312,7 +312,7 @@ function drawPowerUp(e,t){const q=project(e.x,e.y),h=actorHeight(),lift=clamp(fi
 function drawDust(e,t){const q=project(e.x,e.y),k=1-t,h=actorHeight();ctx.globalCompositeOperation='source-over';for(let i=0;i<3;i++){const a=e.seed+i*2.1,d=(3+9*t)*Z()*e.scale,r=(2.2+3.5*t)*Z()*e.scale;ctx.fillStyle=rgba([205,192,168],.3*k*k);ctx.beginPath();ctx.ellipse(q.x+Math.cos(a)*d,q.y+Math.sin(a)*d*.45-t*4*Z(),r,r*.6,0,0,TAU);ctx.fill();}void h;}
 const DRAW={heroHit:drawHeroHit,heroHurt:drawHeroHurt,powerUp:drawPowerUp,dust:drawDust};
 function drawOwn(){if(!list.length||typeof ctx==='undefined'||!ctx)return;for(const e of list){const fn=DRAW[e.kind];if(!fn)continue;const t=age(e)/e.life;if(t<0||t>1)continue;
- ctx.save();try{scope({id:e.id,kind:'effect',x:e.x,y:e.y,r101:true},()=>fn(e,t));}catch(err){fail(err);}finally{ctx.restore();}}}
+ ctx.save();try{scope({id:e.id,kind:'effect',x:e.x,y:e.y,r101:true,r720Hero:e.r720Hero},()=>fn(e,t));}catch(err){fail(err);}finally{ctx.restore();}}}
 const effectBase=drawEffect;drawEffect=function(e){if(e&&e.type==='r101-air'){try{drawOwn();}catch(err){fail(err);}return;}return effectBase.apply(this,arguments);};
 
 // ---- mob motion: bob, lean, squash and wing beats instead of shear -------------------

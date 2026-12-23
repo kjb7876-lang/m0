@@ -192,8 +192,20 @@ function mkBody(id,a){const p=realP||P();if(!p||p.r720Ally)return null;const b={
  b.hero=baseOf(id);for(const k in FORMS)b[FORMS[k].field]=k===id;/* R1148: 형상 표식은 이 몸의 것만(조종 영웅 표식이 사본으로 새지 않게) */b.x=a.x;b.y=a.y;b.direction='front';b.combo=0;for(const k of TIMERS)b[k]=0;b.attackCD=.4;b.resonance=0;b.shield=0;b.guard=false;b.pending=false;b.moving=false;b.visible=true;b.disabled=false;b.visualLiftPx=0;b.storyWER={ready:{},buffs:{}};
  return b;}
 function refresh(b,p){for(const k of SHARED)b[k]=p[k];b.level=p.level;b.hp=Math.max(1,+p.maxHp||0,+b.hp||0,100);b.ego=0;b.samong=0;b.resonance=0;b.pending=false;}
+// R1558c: 이펙트 주인 표시 — 배치 몸이 만든 이펙트·탄과 그린 명령에 r720Hero(영웅 이름)를 붙인다. 조종 영웅 것으로 보고 색을 바꾸는 파일(R1095 먹빛·R302 두 색)이 이것으로 가른다.
+//  도는 동안 window.__STORYWORLD_ACTING_ALLY_R720__ 에 그 영웅 이름이 있다(제 목록에 이펙트를 쌓는 파일이 읽어 간다). 그림 표시일 뿐 판정·피해는 그대로다.
+const ACTING='__STORYWORLD_ACTING_ALLY_R720__';
+function formOf(b){for(const k in FORMS)if(b[FORMS[k].field])return k;return b.hero;}
+const listOf=k=>G(()=>k==='fx'?effects:k==='shot'?projectiles:ctx.commands,null);
+function owning(id,fn){const prev=window[ACTING]||null,had={};for(const k of ['fx','shot','cmd']){const l=listOf(k);had[k]=[l,Array.isArray(l)?l.length:0];}
+ window[ACTING]=id;try{return fn();}finally{window[ACTING]=prev;
+  for(const k in had){const l=listOf(k),n=l===had[k][0]?had[k][1]:0;if(!Array.isArray(l)||l!==had[k][0])continue;for(let i=n;i<l.length;i++){const o=l[i];/* 여러 영웅이 함께 쓰는 자리표(life 무한·r720Shared)는 주인이 없다 */if(o&&typeof o==='object'&&!o.r720Hero&&o.life!==Infinity&&!o.r720Shared)try{o.r720Hero=id;}catch(_){}}}}}
+const ownedBy=(o,fn)=>o&&typeof o==='object'&&typeof o.r720Hero==='string'&&window[ACTING]!==o.r720Hero?owning(o.r720Hero,fn):fn();
+// 그릴 때는 그 배치 몸을 잠깐 끼운다 — 그리는 순간의 영웅 색을 고르는 파일(R302)이 배치 영웅의 두 색을 쓴다. 이미 치운 배치 영웅이면 표시만 남긴다
+function paintOwned(o,fn){const id=o&&typeof o==='object'?o.r720Hero:null;if(typeof id!=='string'||window[ACTING]===id)return fn();const a=here()?allies.find(v=>v&&v.body&&validAlly(v)&&formOf(v.body)===id):null;return a?as(a,fn):owning(id,fn);}
 // 몸 a.body 를 player 로 끼우고 fn 을 돈다. 끝나면(오류여도) 반드시 조종 영웅으로 되돌린다.
-function as(a,fn){const b=a&&a.body;if(!b)return undefined;if(cur.length){cur.push(a);const prev=player;player=b;try{return fn();}finally{player=prev;cur.pop();}}
+function as(a,fn){const b=a&&a.body;if(!b)return undefined;return owning(formOf(b),()=>as0(a,fn));}
+function as0(a,fn){const b=a.body;if(cur.length){cur.push(a);const prev=player;player=b;try{return fn();}finally{player=prev;cur.pop();}}
  const real=player;if(!real||real.r720Ally)return undefined;realP=real;refresh(b,real);
  /* 엔진의 겨눔·이동 명령(target·command·route)은 조종 영웅 것이다. 배치 영웅이 공격하며 이 값을 바꾸면 조종 영웅이 그 적에게 끌려간다(엔진 협동 R62 도 같은 값을 영웅마다 바꿔 끼운다). */
  let sT,sC,sR,sw=false;try{sT=target;sC=command;sR=route;target=b.targetR720||null;command=null;route=[];sw=true;}catch(_){}
@@ -472,6 +484,11 @@ function install(){
  // 배치 영웅 몸으로 도는 동안: 지연 작업은 같은 몸으로 다시 끼워 돌리고, 피해·투사체에 자리 위력 배수를 곱한다
  if(typeof delay==='function'){const base=delay;delay=function(sec,fn,...r){const a=curAlly();if(a&&typeof fn==='function'){const b=a.body,f=fn;fn=function(...x){if(!validAlly(a)||a.body!==b)return;return as(a,()=>f.apply(this,x));};}return base.call(this,sec,fn,...r);};}
  if(typeof hitEnemy==='function'){const base=hitEnemy;hitEnemy=function(e,dmg,...r){const a=curAlly();if(a&&fin(dmg)){dmg*=mulOf(a);const v=base.call(this,e,dmg,...r);if(v)stats.hits++;return v;}return base.call(this,e,dmg,...r);};}
+ if(typeof drawEffect==='function'){const base=drawEffect;drawEffect=function(e,...a){return paintOwned(e,()=>base.apply(this,[e,...a]));};}
+ if(typeof drawProjectile==='function'){const base=drawProjectile;drawProjectile=function(s,...a){return paintOwned(s,()=>base.apply(this,[s,...a]));};}
+ {const D=window.StoryPhase1?.DrawCommands?.prototype;if(D&&typeof D.scope==='function'){const base=D.scope;D.scope=function(owner,fn){return owner&&owner.r720Hero?paintOwned(owner,()=>base.call(this,owner,fn)):base.call(this,owner,fn);};}}
+ /* 배치 영웅의 탄은 몸 밖에서 맞는다 — 맞는 순간 이펙트를 쌓는 파일들보다 바깥에서 주인을 알려 준다(모든 파일이 올라온 뒤 감쌈) */
+ window.addEventListener('load',()=>{try{if(typeof hitEnemy!=='function')return;const base=hitEnemy,w=function(e,dmg,s,...r){return ownedBy(s,()=>base.call(this,e,dmg,s,...r));};for(const k of Object.keys(base))try{w[k]=base[k];}catch(_){}hitEnemy=w;}catch(err){fail(err);}},{once:true});
  if(typeof makeShot==='function'){const base=makeShot;makeShot=function(x,y,ang,spd,dmg,...r){const a=curAlly();if(a&&fin(dmg)){dmg*=mulOf(a);const v=base.call(this,x,y,ang,spd,dmg,...r);if(v)stats.hits++;/* 원거리는 쏜 것을 센다(맞는 순간은 몸 밖에서 일어난다) */return v;}return base.call(this,x,y,ang,spd,dmg,...r);};}
  // R720-4(사용자 2026-11-12 14:05Z "맵 바뀌면 배치한 영웅들 이미지 사라짐"): 엔진은 지역을 옮길 때 releaseImageMemory 로 조종 영웅 그림만 남기고 다 지운다
  //  (배치 영웅은 대기 정면 한 장만 남아 몸이 안 그려짐). 배치 영웅 몸이 실제로 읽은 그림 주소를 영웅별로 모아 두고, 지울 때 그 줄을 다시 넣는다(다시 받지 않음).
