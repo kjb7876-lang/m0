@@ -4,3 +4,9 @@ R1577 SW-0027 준비 기다림이 느린 CI 에서 90초를 넘기던 것 (헤�
   고치기 전(main 062522a6): FAIL page.waitForFunction: Timeout 90000ms exceeded. at quiet (browser.mjs:107) at hunterPlacement  ← CI 와 같은 자리
   고친 뒤: PASS, 공격 키를 누를 때 {"squads":0,"dance":false,"shots":0}
 회귀: stress drift·dance·squad (compact-96) 모두 PASS, 전체 browser.mjs(두 화면 크기) exit 0, basic-echo-off-cpu 16 ok
+
+두 번째 원인(CI 51225479705, compact-96 슬레이어, browser.mjs:652 'warp' 45초): 앞 공격에서 8% 로 나온 '성혈검우' 피 칼 7자루가 1초쯤 뒤까지 떨어지며,
+ 4.400초에 다음 사례의 표적(r74-patrol:0, 피해 785.3)을 먼저 죽였다. 준비 단계가 이 칼을 기다리지 않던 것은 R1576 때부터이고 #1520 이 새로 만든 것이 아니다.
+되풀이: BLOOD=swords SLOW=600 node r96/qa/r1576/stress.mjs blood
+  고치기 전(b970667b): FAIL compact-96 waitRow 'warp' 45000ms  ← CI 와 같은 자리
+  고친 뒤: swords·lattice 둘 다 두 화면 크기 PASS. 회귀: squad PASS, 전체 browser.mjs exit 0. 단언은 바꾸지 않았다.

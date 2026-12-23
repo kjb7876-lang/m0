@@ -109,7 +109,13 @@ async function hero(p,h,enabled){
 async function quiet(p){
  const q=await p.evaluate(async()=>{
   const D=window.__STORYWORLD_DANCES_R74__,S=window.__STORYWORLD_HUNTER_SQUAD_R952__;
-  const acting=()=>[loading&&'loading',D?.moving?.(player)&&'dance',D?.nativeActive?.(player)&&'native-dance',
+  // R1577: the Slayer's blood swords keep falling for about 1 game second after the swing that cast them (8 % of swings), and
+  // their splash killed the next case's scripted foe before its own swing landed (CI 51225479705, compact-96 slayer warp).
+  // Besides naming them, wait until no damage receipt of any earlier case is fresher than the .55 s sword fall.
+  const B=window.__STORYWORLD_SLAYER_BLOOD_PASSIVE_R947__,events=window.__STORYWORLD_PHASE1__.controller.bridge.events;
+  const blood=()=>{const b=B?.inspect?.();return !!b&&(b.needles.length>0||b.crosses.length>0||!!b.lattice||b.swords.some(w=>!w.landed));};
+  const receipt=()=>events.since(0).some(e=>e?.type==='confirmed-hit'&&e.at<=time&&time-e.at<.6);
+  const acting=()=>[loading&&'loading',blood()&&'slayer-blood',receipt()&&'recent-receipt',D?.moving?.(player)&&'dance',D?.nativeActive?.(player)&&'native-dance',
    S?.inspect?.().squads>0&&'hunter-squad',projectiles.some(b=>b.friendly&&!b.dead)&&'friendly-shot'].filter(Boolean);
   const from=time,wall=performance.now();
   while(acting().length&&time-from<20&&performance.now()-wall<90000){
