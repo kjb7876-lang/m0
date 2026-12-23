@@ -1,0 +1,110 @@
+// R1641 스토리 보스전 연출 — 사용자 2026-12-23 "보스전 진입 컷인, 페이즈 전환 연출, 시그니처 패턴의 읽기 쉬운 예고 … 해당 보스의 서사적 성격과 맞물리게"
+//  ① 진입 컷인: 싸움이 시작되면 보스 반대쪽 옆에 비스듬한 카드가 1.6초 들어왔다 나간다. 그 보스의 공격 시트가 움직이고 뒤에서 그 보스 고유 스킬 시트가 피어오른다. 이름만 적는다.
+//  ② 페이즈 전환: 체력 65% 와 30%(또는 광폭화)에서 .35초 느려지고, 화면 가장자리가 보스 색으로 번지고, 보스 발밑에서 그 보스 계열의 프레임 시트가 한 번 터진다.
+//  ③ 고유 스킬 예고: 쏘기 .7초 전부터 보스 머리 위에 스킬 이름과 차오르는 줄이 뜬다. 시전 시각은 각 스킬 파일이 announce(보스, 이름, 시각) 로 알린다.
+//  ④ 글: 등장·65%·30%·기믹을 푼 순간의 정본 문장을 R450 상자에 한 번씩 띄운다(새로 쓴 문장 없음, 한 싸움에서 같은 문장은 한 번).
+//  · 판정·피해·재사용 시간은 그대로다. 시간을 늦추는 것은 혼자 할 때만(협동은 시간이 어긋난다). 모션 줄이기와 성능 1~2단계는 멈춘 카드 1.1초이고 느려짐·흔들림이 없다.
+//  · 무한생존·무한의 탑·사몽 층·EGO 재방문은 하지 않는다. 영화 모드는 글과 스킬 이름을 띄우지 않는다(낭독과 겹침).
+//  끄기: localStorage['storyworld.r1641.stage']='{"on":false}'. 점검: window.__STORYWORLD_BOSS_STAGE_R1641__.inspect()
+// Canonical source; copied to runtime-text by scripts/sync-r99.py.
+(()=>{'use strict';
+if(typeof window==='undefined'||window.__STORYWORLD_BOSS_STAGE_R1641__)return;
+const REV='R1641-boss-stage-1',KEY='storyworld.r1641.stage';
+const RULE=Object.freeze({near:9,see:16,cut:1.6,still:1.1,rise:.17,fall:.24,wait:1.2,at:Object.freeze([.65,.3]),slow:.35,scale:.3,edge:.95,burst:1.5,lead:.7,late:.8});
+let prefs={on:true};try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(typeof s?.on==='boolean')prefs.on=s.on;}catch(_){}
+const stats={cutins:0,phases:0,captions:0,labels:0,draws:0,errors:0};let lastError=null;
+const fail=e=>{stats.errors++;lastError=String(e?.stack||e).slice(0,240);};
+const G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}},clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),ease=u=>{u=clamp(u,0,1);return 1-(1-u)**3;};
+const T=()=>G(()=>Number.isFinite(time)?time:0,0),DATA=()=>window.__STORYWORLD_BOSS_GIMMICK_DATA_R1640__,ID=()=>window.__STORYWORLD_BOSS_IDENTITY_R1346__,BEATS=()=>window.__STORYWORLD_BATTLE_BEATS_R450__;
+const solo=()=>{const m=G(()=>window.__STORYWORLD_COOP_SIM_R62__.mode(),null);return !m||m==='off';},cinema=()=>G(()=>window.__STORYWORLD_CINEMA_MODE_R370__.prefs().on===true,false);
+const calm=()=>G(()=>settings.reducedMotion===true,false)||G(()=>matchMedia('(prefers-reduced-motion: reduce)').matches,false),lite=()=>calm()||G(()=>JSON.parse(localStorage.getItem('storyworld.r1043.perf7')).step<=2,false);
+const waiting=()=>G(()=>!!(modal||loading||typeof storyScene!=='undefined'&&storyScene),false),alive=e=>!!e&&e.hp>0&&!e.deadRecorded&&(!e.spawnState||e.spawnState==='active');
+function allowed(){const r=G(()=>room,null);return !!(prefs.on&&DATA()&&G(()=>started,false)&&r&&r.layer==='STORY'&&!r.egoVisitId151&&!r.survivalR600&&!G(()=>window.__STORYWORLD_SURVIVAL_R600__.active(),false)&&!G(()=>window.__STORYWORLD_TOWER_R1431__.here(),false));}
+let book=new WeakMap(),lastT=-1,foe=null;/* foe = 지금 싸우는 보스 {e,row,room} */
+const rec=e=>{let b=book.get(e);if(!b)book.set(e,b={cut:false,wait:0,stage:0,plays:null});return b;};
+// ── 글 ── 정본 문장만. 창이 열렸거나 영화 모드·협동이면 R450 이 거절한다
+let cap=null;
+function say(e,row,i){const n=row.lines[i],B=BEATS();if(!n||!B?.say)return;const s=B.sentence(room.id,n);if(s&&B.say(s,e)){cap={text:s,until:T()+4.2};stats.captions++;}}
+// ── 그림 ──
+const asked=new Map();
+function ask(p){if(!p)return null;try{const r=typeof readyImage==='function'?readyImage(p):null;if(r?.image)return r.image;const n=G(()=>performance.now(),0);if(n-(asked.get(p)??-1e9)>1500){asked.set(p,n);if(typeof ensureImages==='function')Promise.resolve(ensureImages([p])).catch(()=>{});else if(typeof addImage==='function')addImage(p,'R1641 보스 연출');}}catch(e){fail(e);}return null;}
+/* 공격 자세 시트(512칸, 오른쪽을 봄). 시트가 없는 보스는 지금 그려지는 몸 그림 한 장 */
+function pose(e){const D=G(()=>window.__STORYWORLD_MOB_DIR_ART_R1377__.entryOf(e),null),S=D?.sheets?.atk_side;if(S&&S.n>0){const c=D.cell||512;return {path:S.path,n:S.n,cell:c,foot:D.foot||c*.95,vis:D.vis||c*.74,cx:D.cx||c/2};}
+ const f=G(()=>window.__STORYWORLD_STORY_COMBAT_R54__.frameFor(e,null),null),a=f?.assetFrame,r=a?.sourceRect;if(r)return {path:f.path,rect:r,n:1,foot:a.pivot?.[1]??r[3],vis:a.visibleHeight||r[3]*.9,cx:a.pivot?.[0]??r[2]/2};return null;}
+const signature=e=>{const s=G(()=>ID().spec(e),null);return s?G(()=>ID().sheetOf(s.sig?s.sig.sheet:s.burst),null):null;},family=e=>{const s=G(()=>ID().spec(e),null);return s?G(()=>ID().sheetOf(s.burst),null):null;};
+// ── 화면 위 한 겹 ── 게임 캔버스 위, HUD 아래. 누르기를 막지 않는다
+let card=null,edge=null;
+const CSS='#r1641Cut{position:absolute;top:28%;width:clamp(200px,28%,420px);height:clamp(140px,36%,340px);z-index:3;pointer-events:none;visibility:hidden}#r1641Cut.l{left:0}#r1641Cut.r{right:0}'
+ +'#r1641Cut i{position:absolute;inset:0;clip-path:polygon(0 0,100% 0,86% 100%,0 100%);background:linear-gradient(90deg,rgba(11,13,14,.94),rgba(11,13,14,.8) 55%,rgba(11,13,14,.5));overflow:hidden}#r1641Cut.r i{clip-path:polygon(14% 0,100% 0,100% 100%,0 100%);transform:none;background:linear-gradient(270deg,rgba(11,13,14,.94),rgba(11,13,14,.8) 55%,rgba(11,13,14,.5))}'
+ +'#r1641Cut canvas{position:absolute;inset:0;width:100%;height:100%}#r1641Cut b{position:absolute;bottom:7%;font:800 clamp(17px,2.5vw,32px)/1.15 "Nanum Myeongjo","Noto Serif KR",serif;color:#f0e6d2;white-space:nowrap;text-shadow:0 2px 3px #000,0 0 14px #000}'
+ +'#r1641Cut.l b{left:7%}#r1641Cut.r b{right:7%;text-align:right}#r1641Cut small{display:block;font-size:.5em;font-weight:600;letter-spacing:.06em;color:#cbbd9f;margin-bottom:.25em}'
+ +'#r1641Edge{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0}';
+function layerEl(id,tag){const s=document.getElementById('stage')||document.body;if(!document.getElementById('r1641Css')){const c=document.createElement('style');c.id='r1641Css';c.textContent=CSS;(document.head||s).appendChild(c);}const n=document.createElement(tag);n.id=id;n.style.pointerEvents='none';n.setAttribute('aria-hidden','true');s.appendChild(n);return n;}
+let cut=null;
+function cutIn(e,row){const still=lite(),q=project(e.x,e.y),left=q.x>G(()=>W,960)*.5,name=String(e.name||'').replace(/\s*\([^)]*\)\s*$/,''),i=name.lastIndexOf(' · ');
+ cut={e,room,id:e.nativeId,name,still,left,age:0,dur:still?RULE.still:RULE.cut,pose:pose(e),fx:signature(e),tone:row.tone,drawn:-1};stats.cutins++;
+ if(!card||!card.isConnected){card=layerEl('r1641Cut','div');const band=document.createElement('i');card.cv=document.createElement('canvas');band.appendChild(card.cv);card.nm=document.createElement('b');card.appendChild(band);card.appendChild(card.nm);}
+ card.className=left?'l':'r';card.nm.textContent='';if(i>0){const s=document.createElement('small');s.textContent=name.slice(0,i);card.nm.appendChild(s);}const t=document.createElement('span');t.textContent=i>0?name.slice(i+3):name;card.nm.appendChild(t);
+ card.style.visibility='visible';cutFrame();}
+function endCut(){cut=null;if(card)card.style.visibility='hidden';}
+function cutFrame(){const c=cut,a=c.age,out=c.dur-a,k=Math.min(ease(a/(c.still?.12:RULE.rise)),ease(out/(c.still?.12:RULE.fall)));card.style.opacity=c.still?k.toFixed(3):'1';card.style.transform=c.still?'none':'translateX('+((c.left?-1:1)*(1-k)*104).toFixed(1)+'%)';
+ const f=Math.floor(a*12);if(f===c.drawn)return;c.drawn=f;const cv=card.cv,b=G(()=>card.getBoundingClientRect(),null),dpr=clamp(G(()=>devicePixelRatio,1)||1,1,2),w=Math.round((b?.width||300)*dpr),h=Math.round((b?.height||220)*dpr);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}
+ const x=cv.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,w,h);const g=x.createRadialGradient(w*.5,h*.62,h*.05,w*.5,h*.62,h*.85);if(g?.addColorStop){g.addColorStop(0,c.tone);g.addColorStop(1,'rgba(11,13,14,0)');x.globalAlpha=.42;x.fillStyle=g;x.fillRect(0,0,w,h);}
+ const P=c.pose,pm=P&&ask(P.path),F=c.fx,fm=F&&ask(F.path);x.save();x.translate(w*.5,0);x.scale(c.left?1:-1,1);/* 그림은 오른쪽을 본다 → 화면 가운데 쪽을 보게 */
+ if(fm&&!c.still){const n=Math.min(F.n-1,Math.floor(a*F.fps)),s=h*1.5*(F.scale>0?Math.min(F.scale,1.35):1);x.globalAlpha=.7;x.drawImage(fm,(n%F.cols)*F.cell,Math.floor(n/F.cols)*F.cell,F.cell,F.cell,-s*.5-w*.1,h*1.02-s*F.py/F.cell,s,s);}
+ if(pm){const n=P.rect?0:c.still?Math.min(3,P.n-1):Math.min(P.n-1,a<.5?Math.floor(a*8):a<1.25?3:4+Math.floor((a-1.25)*8)),r=P.rect||[n*P.cell,0,P.cell,P.cell],s=h*1.22/P.vis;x.globalAlpha=1;x.drawImage(pm,r[0],r[1],r[2],r[3],-P.cx*s,h*.07-(P.foot-P.vis)*s,r[2]*s,r[3]*s);}
+ x.restore();x.globalAlpha=1;}
+// ── 페이즈 전환 ──
+let slow=0,wash=null,bursts=[];
+function phase(e,row,n){stats.phases++;const quiet=lite();wash={age:0,tone:row.tone,top:n>1?.62:.46,still:quiet};e.r1346CastT=T();
+ if(!quiet&&solo()&&!(G(()=>window.__STORYWORLD_CLUTCH_R1564B__.inspect().slow,0)>0))slow=RULE.slow;
+ const F=family(e);if(F){ask(F.path);bursts.push({e,room,F,t:T(),prop:{id:'r1641:'+room.id+':'+n,x:e.x-.01,y:e.y-.01,path:F.path,height:60,label:'보스 전환',solid:false,visible:true,enabled:true,interactive:false,autoTargetEligible6:false,r80PresentationOnly:true}});const b=bursts[bursts.length-1];b.prop.r1641=b;room.props.push(b.prop);}
+ if(!quiet)G(()=>{shake=Math.max(shake||0,.35);});G(()=>{const s=sound('boss');s?.catch?.(()=>{});});say(e,row,n);}
+function sweep(t,all){for(let i=bursts.length-1;i>=0;i--){const b=bursts[i];if(!all&&b.room===G(()=>room,null)&&t>=b.t&&t<b.t+b.F.n/b.F.fps)continue;const k=b.room.props.indexOf(b.prop);if(k>=0)b.room.props.splice(k,1);bursts.splice(i,1);}}
+function washFrame(dt){if(!wash)return;wash.age+=dt;if(!edge||!edge.isConnected)edge=layerEl('r1641Edge','div');if(!wash.set){wash.set=true;edge.style.background='radial-gradient(ellipse 64% 68% at 50% 50%,transparent 55%,'+wash.tone+' 135%)';}
+ const u=wash.age/RULE.edge;edge.style.opacity=(u>=1?0:wash.top*(wash.still?.5:1)*(u<.16?u/.16:1-(u-.16)/.84)).toFixed(3);if(u>=1)wash=null;}
+function slowed(dt){if(!(slow>0)||!(dt>0))return dt;if(waiting()||!solo()||!(G(()=>player.hp,0)>0)){slow=0;return dt;}const use=Math.min(dt,slow);slow=slow-use<1e-6?0:slow-use;return dt-use*(1-RULE.scale);}
+function paint(p){const b=p?.r1641;if(!b)return false;try{const F=b.F,n=Math.floor((T()-b.t)*F.fps);if(n<0||n>=F.n||!ask(F.path))return true;const q=project(p.x,p.y),s=TILE*zoom*5.2*(F.scale>0?F.scale:1);
+ const draw=()=>drawAssetFrame3(F.path,{path:F.path,assetFrame:{sourceRect:[(n%F.cols)*F.cell,Math.floor(n/F.cols)*F.cell,F.cell,F.cell],pivot:[F.cell/2,F.py],visibleHeight:F.cell},sourceAlphaCore:null,metricThreshold:16,sourcePixelsEdited:false},q.x,q.y,s,{angle:0,alpha:.85,flip:false});
+ if(typeof ctx.scope==='function')ctx.scope({id:'prop:'+p.id,kind:'prop',x:p.x,y:p.y,bodyPath:F.path,alive:true},draw);else draw();stats.draws++;}catch(e){fail(e);}return true;}
+// ── 고유 스킬 예고 ──
+let sign=null;const SENT={type:'r1641-sign',x:0,y:0,age:0,life:Infinity};
+const post=()=>G(()=>{if(!effects.includes(SENT)){SENT.age=0;effects.push(SENT);}});
+/* 스킬 파일이 매 틱 부른다: e 가 at(게임 시각)에 name 을 쏜다 */
+function announce(e,name,at){if(!prefs.on||!name||!alive(e)||!allowed()||cinema())return false;const t=T(),text=String(name).replace(/\s*\(.*\)$/,'').trim();if(!(at-t<=RULE.lead+1e-6)||t>at+RULE.late)return false;
+ if(sign&&sign.e===e&&sign.text!==text&&t<sign.until&&(at<=sign.at||t<=sign.at+.05))return false;/* 같은 보스의 두 스킬이 겹치면 먼저 쏘는 것부터 하나씩 */
+ if(!sign||sign.e!==e||sign.text!==text||t>sign.at+RULE.late||at>sign.at+1){stats.labels++;sign={e,text,at,from:t};}sign.until=Math.max(at,t)+.25;post();return true;}
+/* 제 파일에 있는 스킬이 매 틱 부른다: 쏠 시각 next 를 받아, 기믹이 막 나왔거나 빈틈이면 뒤로 미룬 시각을 돌려준다. 이름이 있으면 .7초 전부터 띄운다 */
+function cue(e,name,next){const q=+e?.r1640Quiet||0,n=q>T()?Math.max(next,q+RULE.lead):next;if(name)announce(e,name,n);return n;}
+/* 머리 위 글자와 줄 하나. u = 줄이 찬 정도 */
+/* 지금 그려진 몸 그림의 꼭대기까지 높이(px). 휘두를 때 키가 줄어도 글자가 따라 내려오지 않게 천천히 낮아진다 */
+function tall(e,q){const b=rec(e),t=T(),c=G(()=>window.__STORYWORLD_HIT_CENTER_R259__.centreOf(e),null),v=c&&Number.isFinite(c.top)?(q.y-c.top)/zoom:0,w=b.tall>0?b.tall-Math.max(0,t-b.tallT)*6:0;b.tallT=t;b.tall=Math.max(v,w)||TILE*4.4;return b.tall*zoom;}
+function plate(e,text,u,ink,bar){const q=project(e.x,e.y),k=clamp(zoom,.85,1.35),name=e.boss?G(()=>actorHeight(),66*zoom)*2.05+19:0,y=Math.max(46*k,q.y-Math.max(tall(e,q)+16*k+28,name+9*k+2));/* 엔진은 보스 이름 한 줄(11px 글자)을 기준 키(영웅 키 × 2.05) 위 8px 에 쓴다. 그려진 몸 꼭대기와 그 줄 가운데 높은 쪽 위로 비켜 선다 */
+ const put=()=>{ctx.save();try{ctx.font='800 '+Math.round(15*k)+'px "Nanum Myeongjo","Malgun Gothic",serif';ctx.textAlign='center';ctx.fillStyle=ink;ctx.shadowColor='#000';ctx.shadowBlur=5;ctx.fillText(text,q.x,y);ctx.shadowBlur=0;const w=Math.max(54,ctx.measureText(text).width)*1.02,b=3*k;ctx.fillStyle='rgba(11,13,14,.8)';ctx.fillRect(q.x-w/2-1,y+6*k-1,w+2,b+2);ctx.fillStyle=bar;ctx.fillRect(q.x-w/2,y+6*k,w*clamp(u,0,1),b);}finally{ctx.restore();}};
+ if(typeof ctx.scope==='function')ctx.scope({id:'r1641:sign',kind:'objective',x:e.x,y:e.y,enemy:true,ownerType:'enemy'},put);else put();stats.draws++;}
+const opened=()=>{const e=foe&&foe.room===G(()=>room,null)?foe.e:null;return e&&alive(e)&&e.r1640Open>T()?e:null;};
+/* 빈틈이 열린 동안은 줄어드는 금빛 줄, 고유 스킬 예고는 차오르는 붉은 줄 */
+function drawSign(){if(cinema())return;const o=opened();if(o){plate(o,'빈틈',(o.r1640Open-T())/Math.max(.1,+o.r1640Span||3),'#f6dc98','#f0b84a');return;}
+ const s=sign;if(s)plate(s.e,s.text,(T()-s.from)/Math.max(.05,s.at-s.from),'#f3d9cf','#D12835');}
+/* 지역 보스 앞을 지키는 중간보스: 이름 카드만 한 번(글·전환 없음). 기둥처럼 서 있기만 하는 것은 뺀다 */
+function minor(row,boss,dt){for(const q of room.enemies)if(q&&q.midboss&&q!==boss&&!q.stationary&&!q.r61Clone&&!q.r61Summoned&&alive(q)&&q.hp<+q.maxHp&&Math.hypot(q.x-player.x,q.y-player.y)<RULE.near){const b=rec(q);if(b.cut)continue;const P=pose(q);b.wait+=dt;if(!P||ask(P.path)||b.wait>=RULE.wait){b.cut=true;cutIn(q,row);}return;}}
+// ── 한 틱 ──
+function step(dt){const t=T();if(t<lastT-.001){book=new WeakMap();sign=cap=null;endCut();sweep(t,true);}lastT=t;washFrame(dt);sweep(t);if(cap&&t>=cap.until)cap=null;if(sign&&(t>=sign.until||!alive(sign.e)))sign=null;
+ if(cut){if(cut.room!==G(()=>room,null)||!alive(cut.e)||waiting())endCut();else{cut.age+=dt;if(cut.age>=cut.dur)endCut();else cutFrame();}}
+ if(foe&&!alive(foe.e)){const q=foe;foe=null;if(q.room===G(()=>room,null)&&q.row.late&&!(q.e.hp>0))say(q.e,q.row,3);}
+ if(!allowed()||waiting()||!(player?.hp>0))return;const row=DATA().rowOf(room.id),e=row&&DATA().bossOf(room);if(row&&!cut)minor(row,e,dt);if(!e||!alive(e))return;const b=rec(e),f=e.hp/Math.max(1,+e.maxHp||1),d=Math.hypot(e.x-player.x,e.y-player.y),fight=!!room.engaged||f<.999;if(fight)foe={e,row,room};
+ if(f>.95&&b.stage)b.stage=0;if(b.plays===null)b.plays=G(()=>window.__STORYWORLD_BOSS_CINEMATIC_R568__.inspect().stats.plays,0)||0;
+ if(!b.cut&&fight&&d<RULE.see){ask(pose(e)?.path);ask(signature(e)?.path);ask(family(e)?.path);}
+ if(!b.cut&&fight&&d<RULE.near){if((G(()=>window.__STORYWORLD_BOSS_CINEMATIC_R568__.inspect().stats.plays,0)||0)>b.plays){b.cut=true;say(e,row,0);}/* R568 마주침 컷신이 이미 보여 줬다 */
+  else{b.wait+=dt;const P=pose(e);if(!P||ask(P.path)||b.wait>=RULE.wait){b.cut=true;cutIn(e,row);say(e,row,0);}}}
+ const n=e.r205Enraged||f<=RULE.at[1]?2:f<=RULE.at[0]?1:0;if(n>b.stage){b.stage=n;phase(e,row,n);}if(e.r1640Open>t)post();}
+let installed=false;
+const like=(w,b)=>{for(const k of Object.keys(b))try{w[k]=b[k];}catch(_){}return w;};
+function install(){if(installed)return;installed=true;const R=window.__STORYWORLD_PERF_GROUPS_R266__;if(typeof R?.registerPropRenderer==='function')R.registerPropRenderer(paint);else{const base=drawProp;drawProp=like(function(p,...a){return paint(p)?undefined:base.call(this,p,...a);},base);}
+ {const base=drawEffect;drawEffect=like(function(q,...a){if(q===SENT){try{drawSign();}catch(e){fail(e);}return;}return base.call(this,q,...a);},base);}
+ window.__STORYWORLD_BOSS_GIMMICK_R1640__?.on?.(q=>{if(q.type==='solve'&&!q.row.late)say(q.e,q.row,3);});}
+if(typeof tick==='function'){const base=tick;tick=like(function(dt,...a){let d=dt;try{d=slowed(dt);}catch(e){fail(e);slow=0;}const out=base.call(this,d,...a);try{if(!installed)install();if(prefs.on)step(dt>0?Math.min(dt,.1):0);}catch(e){fail(e);}return out;},base);}
+window.__STORYWORLD_BOSS_STAGE_R1641__=Object.freeze({revision:REV,RULE,announce,cue,
+ set:v=>{prefs.on=typeof v==='boolean'?v:v?.on!==false;if(!prefs.on){endCut();sweep(0,true);sign=cap=wash=null;slow=0;if(edge)edge.style.opacity='0';}try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return {...prefs};},
+ inspect:()=>({revision:REV,prefs:{...prefs},installed,cut:cut?{id:cut.id,name:cut.name,still:cut.still,side:cut.left?'left':'right',age:cut.age}:null,caption:cap?.text||null,label:sign&&T()<sign.until?{text:sign.text,at:sign.at}:null,slow,stats:{...stats},lastError})});
+})();

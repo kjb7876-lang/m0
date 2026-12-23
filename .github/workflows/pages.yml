@@ -1254,6 +1254,8 @@ jobs:
         run: node r96/qa/r1563/r1563-cpu-check.cjs
       - name: Check R1564b just-dodge slow motion, cinema boss camera and boss wind-up glow
         run: node r96/qa/r1564b/r1564b-cpu-check.cjs
+      - name: Check R1640 boss gimmicks, entry cut-in, phase staging and signature call-outs
+        run: node r96/qa/r1640/r1640-cpu-check.cjs
       - name: Check R1527 approaching packs keep a readable gap
         run: node r96/qa/r1527/r1527-cpu-check.cjs
       - name: Check R1531 screen grade is right from the first frame

@@ -51,7 +51,7 @@ const ROWS={
  'u203-boss':['shock',[B+'lightning-strike',B+'gravity-well'],false,{shape:'cross',sheet:B+'lightning-strike',why:'도시 0번지 소거'}],
  'l301-boss':['blackburst',[B+'bone-spikes',B+'gravity-well'],false,{shape:'ring',sheet:'black-flare',why:'여섯 형상 동시 검'}],
  'l303-boss':['void',[B+'gravity-well',B+'tentacle-bind'],false,{shape:'chase',sheet:B+'gravity-well',why:'잠들 수 없는 시선'}],
- 'l305-boss':['earth',[B+'ground-fissure',B+'corpse-explosion'],false,{shape:'rain',sheet:B+'ground-fissure',why:'불면귀와 같던 패턴 세트를 땅울림으로 구분'}],
+ 'l305-boss':['earth',[B+'ground-fissure',B+'corpse-explosion'],false,{shape:'rain',sheet:B+'ground-fissure',why:'불면귀와 같던 패턴 세트를 땅울림으로 구분',label:'땅울림'}],
  'kair-great-01':['bone',[B+'bone-spikes',B+'ground-fissure'],false,{shape:'rain',sheet:B+'bone-spikes',why:'시간조형 — 뼈 가시'}],
  'kair-great-02':['earth',[B+'ground-fissure',B+'lightning-strike'],false,{shape:'wall',sheet:B+'ground-fissure',why:'최초명령 교차식 — 갈라진 벽'}],
  'kair-great-03':['curse',[B+'gravity-well',B+'infection-mark'],false,{shape:'ring',sheet:'enemy-curse-brand',why:'유예의 열린 시간방'}],
@@ -179,6 +179,8 @@ function step(){const now=T(),r=G('room'),p=hero();if(!prefs.on||!r||!p){casts=[
  for(const e of r.enemies||[]){const s=spec(e);if(!s||!s.sig||!liveBoss(e))continue;const st=state.get(e)||{n:0};state.set(e,st);
   const d=Math.hypot(p.x-e.x,p.y-e.y);if(d>TUNE.range){if(st.next)st.next=Math.max(st.next,now+2);continue;}
   if(!st.next){st.next=now+(MIX()?.first?.(e)??TUNE.first);continue;}
+  if(e.r1640Quiet>now)st.next=Math.max(st.next,e.r1640Quiet+.7);/* R1640: 기믹이 막 나왔거나 빈틈인 동안 큰 스킬을 새로 쓰지 않는다 */
+  if(now>=st.next-.7)window.__STORYWORLD_BOSS_STAGE_R1641__?.announce?.(e,s.sig.label||s.sig.why,st.next);/* R1641: 쏘기 .7초 전에 스킬 이름 */
   if(now>=st.next&&!casts.some(C=>C.e===e&&(C.rows.some(w=>!w.hit)||C.chase&&C.chase.left>0))){st.next=now+(MIX()?.cd?.(e,TUNE.cd)??TUNE.cd)+(hash(idOf(e)+st.n)%100)/100*TUNE.jitter;start(e,s,now);}}
  if(casts.length)arm();}
 function draw(){const c=G('ctx'),pr=G('project');if(!c||typeof pr!=='function')return;const now=T();
