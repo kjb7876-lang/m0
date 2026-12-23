@@ -7,7 +7,7 @@
 """
 import sys
 from pathlib import Path
-from PIL import Image
+from PIL import Image, ImageFilter
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / 'r96/hospital-three-pc/site/assets/props/v290'
@@ -90,6 +90,12 @@ def rejoin(above, name):
 
 
 def save(im, name):
+    keep = Image.new('L', im.size, 0)  # 본 그림에서 떨어진 점(40픽셀 미만)과 옅은 찌꺼기는 버린다
+    px = keep.load()
+    for n, _, _, cells in parts(im):
+        for i in cells if n >= 40 else ():
+            px[i % im.width, i // im.width] = 255
+    im = Image.composite(im, Image.new('RGBA', im.size, (0, 0, 0, 0)), keep.filter(ImageFilter.MaxFilter(3)))
     b = im.getbbox()
     im = im.crop((max(0, b[0] - 2), max(0, b[1] - 2), min(im.width, b[2] + 2), min(im.height, b[3] + 2)))
     OUT.mkdir(parents=True, exist_ok=True)

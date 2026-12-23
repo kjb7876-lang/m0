@@ -19,9 +19,9 @@ const fin=Number.isFinite,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),hyp=(a,b)=>Ma
 const hash=s=>{let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return h>>>0;};
 
 // ── 대형(순수) ── a: 영웅이 걸어오는 쪽으로의 깊이(음수 = 영웅 쪽), b: 옆. half: 몸 가운데가 설 수 있는 길의 반폭. role: rear 숨었다 뒤에서 · post 자리 지킴 · orbit 도는 몫
-const STEP=1.15,ROW=1.12,TIGHT=1.35;
+const STEP=1.15,ROW=1.12,WIDE=1.26,TIGHT=1.35;/* WIDE: 방진·문지기·한쪽 대형의 간격. 좁으면 그냥 뭉친 무리로 보인다(심사 12-23) */
 const line=(n,step)=>Array.from({length:n},(_,i)=>(i-(n-1)/2)*step);
-function rowsOf(n,half,step,cap){const w=Math.max(1,Math.min(cap,Math.floor(2*half/.95)+1)),out=[];for(let r=0,left=n;left>0;r++){const k=Math.min(w,left);const s=k>1?Math.min(step,2*half/(k-1)):0,b=line(k,s).sort((x,y)=>Math.abs(x)-Math.abs(y));for(const v of b)out.push({a:r*ROW,b:v});left-=k;}return out;}
+function rowsOf(n,half,step,cap,row=ROW){const w=Math.max(1,Math.min(cap,Math.floor(2*half/.95)+1)),out=[];for(let r=0,left=n;left>0;r++){const k=Math.min(w,left);const s=k>1?Math.min(step,2*half/(k-1)):0,b=line(k,s).sort((x,y)=>Math.abs(x)-Math.abs(y));for(const v of b)out.push({a:r*row,b:v});left-=k;}return out;}
 function column(n,half){const two=n>7&&half>=.5,k=two?2:1;return Array.from({length:n},(_,i)=>({a:(Math.floor(i/k)-(Math.ceil(n/k)-1)/2)*STEP,b:two?(i%2?.5:-.5):0}));}
 function arcs(n,R,half,open,role){const out=[];for(let r=R,left=n;left>0;r+=STEP){const Rb=Math.min(r,half),span=TAU-open*D,cap=Math.max(2,Math.floor(span*Math.min(r,(r+Rb)/2)*.92/1.05)+(open?1:0)),k=Math.min(cap,left);
   for(let i=0;i<k;i++){const f=open?-span/2+(k>1?span*i/(k-1):span/2):TAU*(i+.5)/k;out.push({a:r*Math.cos(f),b:Rb*Math.sin(f),...(role?{role}:{})});}left-=k;if(out.length>60)break;}
@@ -34,10 +34,10 @@ function slots(form,n,o={}){const half=Math.max(0,fin(o.half)?o.half:8),big=!!o.
   case'swirl':s=half<TIGHT?null:arcs(n,big?4.8:2.7,half,0,'orbit');break;
   case'pincer':{if(half<TIGHT)break;const B=Math.min(big?4:3,half),l=Math.ceil(n/2);s=Array.from({length:n},(_,i)=>{const side=i%2?1:-1,k=Math.floor(i/2),m=side<0?l:n-l,per=5,c=Math.floor(k/per),in_=Math.min(per,m-c*per);return{a:((k%per)-(in_-1)/2)*STEP,b:side*(half-B>=c*ROW?B+c*ROW:Math.max(.5,B-c*ROW))};});break;}
   case'front':s=rowsOf(n,half,1.3,big?12:7);break;
-  case'ahead':s=rowsOf(n,half,1.1,big?4:3);{const m=ROW/2;s=s.map(p=>({...p,a:p.a-m}));}break;
-  case'wind':{if(half<2.1)break;const per=big?5:3,c=Math.ceil(n/per),far=Math.min(half,(big?4:2)+Math.max(0,c-1)*ROW);s=Array.from({length:n},(_,i)=>{const k=Math.floor(i/per),m=Math.min(per,n-k*per);return{a:((i%per)-(m-1)/2)*1.25,b:far-k*ROW};});if(s.some(p=>p.b<1.9&&!big))s=null;break;}
+  case'ahead':s=rowsOf(n,half,WIDE,big?4:3,WIDE);{const m=WIDE/2;s=s.map(p=>({...p,a:p.a-m}));}break;
+  case'wind':{if(half<2.1)break;const per=big?5:3,c=Math.ceil(n/per),far=Math.min(half,(big?4:2)+Math.max(0,c-1)*WIDE);s=Array.from({length:n},(_,i)=>{const k=Math.floor(i/per),m=Math.min(per,n-k*per);return{a:((i%per)-(m-1)/2)*1.4,b:far-k*WIDE};});if(s.some(p=>p.b<1.9&&!big))s=null;break;}
   case'rear':{const f=Math.ceil(n/2),h=rowsOf(f,Math.min(half,1.6),1.1,3),b=rowsOf(n-f,Math.min(half,1.8),1.2,3);s=[...h,...b.map(p=>({a:p.a+1.4+ROW*Math.ceil(f/3),b:p.b,role:'rear'}))];break;}
-  case'guard':{const p=Math.min(3,Math.ceil(n/2)),k=big?Math.ceil(n/2):p,post=rowsOf(k,half,1.15,big?5:3),out=rowsOf(n-k,half,1.9,big?5:3);s=[...post.map(q=>({a:q.a+2.2,b:q.b,role:'post'})),...out.map(q=>({a:-1.2-q.a,b:q.b}))];break;}
+  case'guard':{const p=Math.min(3,Math.ceil(n/2)),k=big?Math.ceil(n/2):p,post=rowsOf(k,half,1.3,big?5:3,WIDE),out=rowsOf(n-k,half,1.9,big?5:3,WIDE);s=[...post.map(q=>({a:q.a+2.2,b:q.b,role:'post'})),...out.map(q=>({a:-1.2-q.a,b:q.b}))];break;}
   case'file':s=column(n,half);break;
   default:return null;}
  if(!s||s.some(p=>Math.abs(p.b)>half+1e-9)||tight(s.filter(p=>p.role!=='rear')))s=column(n,half);

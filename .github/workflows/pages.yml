@@ -1265,7 +1265,7 @@ jobs:
       - name: Check R1672 formations in the built game (real engine in Node)
         run: node r96/qa/r1672/r1672-play-check.cjs
       - name: Check R1674 route devices, arrow and three effects
-        run: node r96/qa/r1674/r1674-cpu-check.cjs
+        run: node r96/qa/r1674/r1674-cpu-check.cjs && python3 r96/qa/r1674/r1674-art-check.py
       - name: Check R1674 route devices in the built game (real engine in Node)
         run: node r96/qa/r1674/r1674-play-check.cjs
       - name: Check R1676 stacked effects never bury a living body
