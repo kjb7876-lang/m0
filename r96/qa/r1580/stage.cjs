@@ -13,7 +13,8 @@ async function modules(){if(mods)return mods;const url=pathToFileURL(SITE).href+
  const T=await import(url+'vendor/three/build/three.module.js'),{GLTFLoader}=await import(url+'vendor/three/examples/jsm/loaders/GLTFLoader.js'),{MeshoptDecoder}=await import(url+'vendor/three/examples/jsm/libs/meshopt_decoder.module.js');await MeshoptDecoder.ready;
  return mods={T,GLTFLoader,MeshoptDecoder};}
 const FILES=['hero-walk-3d-r1310.js','hwando-body-r1580.js','face-3d-r1314.js','slayer-blade-3d-r1309.js','hero-stance-3d-r1320.js','hero-sword-combo-3d-r1347.js'];
-// opt: {glb, files(덧씌우기 순서), storage(저장값), sword(칼 붙이기), src(파일 이름 → 바꿔 끼울 글자), lunge(R1553 의 내딛기: 영웅을 그리는 동안만 자리를 옮긴다), interval(공격 간격 초, R1552 가 닿는 때를 정하는 값)}
+// opt: {glb, files(덧씌우기 순서), storage(저장값), sword(칼 붙이기), src(파일 이름 → 바꿔 끼울 글자), lunge(R1553 의 내딛기: 영웅을 그리는 동안만 자리를 옮긴다), interval(공격 간격 초, R1552 가 닿는 때를 정하는 값),
+//  passes(게임처럼 한 화면을 세 번에 나눠 그림: 바닥 → 영웅이 든 층 → 맨 앞 층. 영웅은 둘째에만 보이고, R1347 의 칼 시계는 첫째에서 아직 앞 장면 값이다)}
 async function stage(opt={}){
  const M0=await modules(),{GLTFLoader,MeshoptDecoder}=M0,store={...(opt.storage||{})};
  // R1310 은 섞기 함수를 한 번만 감싼다 → 무대마다 따로 감싸게 섞기 클래스만 새로 만든다
@@ -42,6 +43,7 @@ async function stage(opt={}){
  const mixer=new T.AnimationMixer(model),actions={};for(const key of ['Idle','Walk','Attack']){const clip=animations.find(c=>c.name.startsWith(key));actions[key.toLowerCase()]={clip,act:mixer.clipAction(clip).play()};}
  if(opt.sword!==false){// 칼: R1313 이 놓는 것과 같은 묶음(이름·회전·크기)과 칼끝 표시만
   const m=new T.Group(),roll=new T.Group(),tip=new T.Object3D();m.name='r1313-hwando-weapon';m.quaternion.set(-.1027,-.5314,-.1042,.8344).normalize();m.scale.setScalar(.8755);tip.name='BladeTip';tip.position.fromArray(TIP);roll.add(tip);m.add(roll);model.getObjectByName('Weapon_Socket').add(m);}
+ if(opt.passes)group.traverse(o=>o.layers.set(2));// R1302 의 HOST_LAYER
  scene.add(group);
  const drv=fs.readFileSync(SRC('hwando-3d-r1302.js'),'utf8'),a=drv.indexOf('function updateModel('),main=drv.slice(a,drv.indexOf('const opacity=',a))+'}',b=drv.indexOf('function action(){'),action=drv.slice(b,drv.indexOf('\n',b));
  const st=vm.runInContext(`(player,group,mixer,actions,YAW_CAMERA)=>{const attach=()=>true,MODEL_H=1.75,SCALE=1.06,ATK_SEC=.5,FADE_SEC=.12,ATK_FADE_IN=.05,WALK_REF=4,YAW_RATE=9,DIR={front:0,down:0,right:Math.PI/2,back:Math.PI,up:Math.PI,left:-Math.PI/2};
@@ -57,7 +59,7 @@ async function stage(opt={}){
     const e=W.room.enemies[0]||null;if(opt.lunge)swing={hero:'hwando',at:W.time,lead:W.__STORYWORLD_HIT_SYNC_R1552__.pure.leadFor('hwando',opt.interval??.48),angle:e?Math.atan2(e.y-player.y,e.x-player.x):0,target:e};}
    if(inp.hurt)W.hurt(inp.hurt.damage??10,{x:player.x+inp.hurt.x,y:player.y+inp.hurt.y,result:inp.hurt.result});
    if(S.frame%6===0||S.frame<8)pump();else{const q=rafs;rafs=[];for(const f of q)f(W.time*1000);}
-   for(let k=0;k<(inp.draws||1);k++){W.drawHero();st.drive(screen,owner,1,{time:W.time});scene.updateMatrixWorld(true);scene.onBeforeRender(null,scene,camera,null);scene.updateMatrixWorld(true);if(look)look(S,k);scene.onAfterRender(null,scene,camera,null);}
+   for(let k=0;k<(inp.draws||1);k++){W.drawHero();st.drive(screen,owner,1,{time:W.time});for(const m of opt.passes?[2,4,8]:[0]){if(m)camera.layers.mask=m;scene.updateMatrixWorld(true);scene.onBeforeRender(null,scene,camera,null);scene.updateMatrixWorld(true);if(look&&(!m||m===4))look(S,k);scene.onAfterRender(null,scene,camera,null);}}
    S.frame++;return S;},
   // 그려지는 순간의 밑창 꼭짓점(세계, 모델 m)
   soles(){const o={L:[],R:[]};for(const k of 'LR')for(const i of sole[k]){mesh.getVertexPosition(i,v).applyMatrix4(mesh.matrixWorld);o[k].push([v.x/SCALE,(v.y-group.position.y)/SCALE,v.z/SCALE]);}return o;},
