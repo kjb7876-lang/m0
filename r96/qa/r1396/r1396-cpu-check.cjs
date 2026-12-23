@@ -50,9 +50,10 @@ function legacy(opt){const win={};const store=Object.assign({},opt.ls||{});const
 for(const z of ['u204','u205','last302','last303']){const {D}=load({zone:z,ls:{'storyworld.r1396.mob3d':'on'}});
  ok(D.use('r1316','trash',true)===false&&D.use('r1330','mammon',true)===false,'2D 지역 '+z);for(const t of TAGS)ok(D.active(t,true)===false,'2D 지역 비활성 '+z+' '+t);}
 {const {D}=load({zone:'u203',ls:{'storyworld.r1396.mob3d':'on'}});ok(D.use('r1316','trash',false)===true,'경계: 이웃 지역 u203 은 3D');}
-// 4) 이야기 층 밖(사몽·무한생존)은 켜도 2D(지정은 이야기 지역 기준)
+// 4) 사몽 층은 켜도 2D. 무한생존은 이 키를 따른다(R1781, 사용자 2026-12-23 "무한생존모드에서도 3d하면 몹다 3d나오게")
 {const {D}=load({layer:'SAMONG',ls:{'storyworld.r1396.mob3d':'on'}});ok(D.use('r1316','trash',true)===false,'사몽 층 2D');}
-{const {D}=load({extra:{survivalR600:true},ls:{'storyworld.r1396.mob3d':'on'}});ok(D.use('r1316','trash',true)===false,'무한생존 2D');}
+{const {D}=load({extra:{survivalR600:true},ls:{'storyworld.r1396.mob3d':'on'}});ok(D.use('r1316','trash',false)===true,'무한생존 켬 3D');}
+{const {D}=load({extra:{survivalR600:true}});ok(D.use('r1316','trash',true)===false,'무한생존 기본 2D');}
 // 5) 예전 개별 키는 무시(합쳐짐)
 {const {D}=load({ls:{'storyworld.r1338.balrog3d':'on','storyworld.r1316.mob3d':'on','storyworld.r1389.scope':'off','storyworld.r1385.dimrule':'off'}});
  ok(D.use('r1338','balrog',true)===false&&D.use('r1316','trash',true)===false,'끔: 예전 개별 키가 켜져 있어도 2D');}

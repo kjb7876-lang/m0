@@ -89009,8 +89009,8 @@
     },
     {
       "path": "lineart-cine-r880.js",
-      "bytes": 59624,
-      "sha256": "04a308d24e47520f2e446d1cf5f955c2efe38437f0e984c476da8d8c416e3a6c"
+      "bytes": 59639,
+      "sha256": "4f8d5cd193a9e7ec6d6a2c3f3787ccca1668346aa8b3e7a4c0aab105e603201e"
     },
     {
       "path": "lineart-ink-r1081.js",
@@ -89179,8 +89179,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 55970,
-      "sha256": "9ac734ecc2b472018d26cab66d7428b20fb4199e303846d524e140b9e82bda7c"
+      "bytes": 57089,
+      "sha256": "1b96dcd7e66ca573d00f4fe58c15b52dce35289fae8f6437e03de64ae98f4a28"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -89189,58 +89189,58 @@
     },
     {
       "path": "mob-3d-r1312.js",
-      "bytes": 23316,
-      "sha256": "ba30034568c685a8545a08bb0195706ca233c9022197a109e3e264e4e0e908a6"
+      "bytes": 23808,
+      "sha256": "c765e13fa28405257f8ffe8d3c5602fe783e06a5035cdd23b202e9109b3f8468"
     },
     {
       "path": "mob-3d-r1315.js",
-      "bytes": 23922,
-      "sha256": "f41a68d5783ccbc08d11c4ad6b3915da84b94aeac1a8221d9d90fe89912a7894"
+      "bytes": 24413,
+      "sha256": "d77c9fd734121191a6abfad0e061b563bf235a934d13df65faebb25f8a9da2fd"
     },
     {
       "path": "mob-3d-r1316.js",
-      "bytes": 30937,
-      "sha256": "fc8156fca16ebaefe54c575a0cde8d4d18829568ad7196f0e48bd5c4aca580af"
+      "bytes": 31646,
+      "sha256": "7ab2331ab0964b09cccc8cb27f963737343a59876a873ecaf47f29812adc5d8d"
     },
     {
       "path": "mob-3d-r1317.js",
-      "bytes": 32269,
-      "sha256": "cbb1816e8b7f96ccbd1d6eef86c85376fdbf4ab53d17601a6a92d50778422bc8"
+      "bytes": 32978,
+      "sha256": "1c86670a01d9ea8524fe03baf469b4359f6e483742ef2c4fec74a49cd07264cf"
     },
     {
       "path": "mob-3d-r1322.js",
-      "bytes": 34596,
-      "sha256": "9a068f4f1fb30cc1bd0746ada9b8b5674c542ed6ae1e88d938b48fb0ec2329f4"
+      "bytes": 35305,
+      "sha256": "d8599b91453da030fe79196edb225b8bc357b14c7a60c9bb09757d7f2e650f56"
     },
     {
       "path": "mob-3d-r1322c.js",
-      "bytes": 34880,
-      "sha256": "737af78557dd7b27e1aad0c432143c7f17789af5107955269af184cf05843338"
+      "bytes": 35629,
+      "sha256": "1d85c912bf66f45a46ea1ca5cb62502e78daec3dc99d5842b05b959777900dd1"
     },
     {
       "path": "mob-3d-r1329.js",
-      "bytes": 42913,
-      "sha256": "23a40628fe43330f272eb023abb900d81e4d076ecba73f74d85dd08126023b0d"
+      "bytes": 43622,
+      "sha256": "d2ca806f23c6d47d8a1308db4e6095a617af19ad1e460d3588a9d9d6da812252"
     },
     {
       "path": "mob-3d-r1330.js",
-      "bytes": 37625,
-      "sha256": "8e9b87d53e93fc9e65ef1613fdbda1fe6caa68154a095cf544ab6752f47b7224"
+      "bytes": 38371,
+      "sha256": "b7fe35a41a76c318eef80fa909c0689fc37b570184c78fb3251764b9490f65f8"
     },
     {
       "path": "mob-3d-r1338.js",
-      "bytes": 27858,
-      "sha256": "89857914747427174bbd70c5a8c15b1a2c333fa3f2971db303d8d32f2781dde0"
+      "bytes": 28567,
+      "sha256": "eef08a442a684b71ca54391f0ca0a86b42c1faf44abfaa1bb179c6b054957226"
     },
     {
       "path": "mob-3d-r1343.js",
-      "bytes": 30066,
-      "sha256": "b97c62ebeb26804f79cf3cfca562118293b477d407734bc2719f6c8a8e866b49"
+      "bytes": 30812,
+      "sha256": "5288375b731e81b0af08a87f13245ade30c92c35652fcf9f198ce4b11f85deb4"
     },
     {
       "path": "mob-3d-r1382.js",
-      "bytes": 31403,
-      "sha256": "6664ead48df6d92ff8e1f7e32ef72d7e69da0bf8a55d88073d4c56374f54c2e2"
+      "bytes": 32149,
+      "sha256": "e1bc830ad9cb485c47feb697a504580f3346927b7b073611212eede4d8d4eb06"
     },
     {
       "path": "mob-3d-style-r1325.js",
@@ -89499,8 +89499,8 @@
     },
     {
       "path": "mob3d-master-r1396.js",
-      "bytes": 17607,
-      "sha256": "98b080630bfaa48a708a7fe05227d05c2174b65f70780a01842abb093a119341"
+      "bytes": 22375,
+      "sha256": "06326bda3db054f3feb77a305ead0f7c1e381123d3cb2eb8a8c74d7dc79cd6ef"
     },
     {
       "path": "mobile-bonus-r286.js",
@@ -90604,8 +90604,8 @@
     },
     {
       "path": "survival-r600.js",
-      "bytes": 112510,
-      "sha256": "f6d7264c9f4822a1fd3dbf3f8e26fff8ba48d8aef3f837d0c9ad38d77509a046"
+      "bytes": 112709,
+      "sha256": "d50066d95d1403f6869e402d1336a9158a8e4f9a60758c7da77a24bb692c1ee4"
     },
     {
       "path": "survival-relic-r1482.js",
@@ -90624,8 +90624,8 @@
     },
     {
       "path": "survival-wings-r1430.js",
-      "bytes": 69838,
-      "sha256": "2a828473fbf536b4dc92fc851b19245d127ea735f33b9bfe7170f3ae9dad5f61"
+      "bytes": 69883,
+      "sha256": "007f7a1de11fdcd9917a45d637305f9e777a353c0ebeff0acfe03cc324afffab"
     },
     {
       "path": "swamp-hands-r474.js",
@@ -90719,8 +90719,8 @@
     },
     {
       "path": "tower-3d-r1431.js",
-      "bytes": 173149,
-      "sha256": "595d32d2f7a337d77c88bb1e67e1ae22a802b7f47722d1520c811a90d0576e82"
+      "bytes": 173266,
+      "sha256": "7d98fddab7c02b7da200c876fd98150a85312a2d0ee3ead510984e2151f2ed38"
     },
     {
       "path": "tower-full3d-r1487.js",
@@ -91024,7 +91024,7 @@
     }
   ],
   "fileCount": 18204,
-  "totalBytes": 2482331606,
+  "totalBytes": 2482345384,
   "webHTMLSha256": "7a84c3a1a946d17bfd70cae9bfd7498a0b11ca6bd37de6139aeb8ff5481fcc67",
   "largest": [
     {

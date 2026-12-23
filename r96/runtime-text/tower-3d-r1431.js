@@ -12,7 +12,7 @@
 //  · 충돌: 엔진과 같은 길(__STORYWORLD_EXPLORATION__.layout → explorationBlocked)로, floorCells·floorRects·walls 를 한곳(buildLayout)에서 같이 만든다.
 //    문이 열리면 새 지형 객체로 바꿔 끼운다(엔진 색인이 객체별 캐시). 결투 공간(가운데 16×16 m)에는 충돌 물체가 없다.
 //  · 보스: 방에 room.towerR1431=true(무한생존 표시는 붙이지 않음) → R1396 이 지정표의 3D 보스를 설정과 상관없이 3D 로 그린다.
-//    GPU 문맥을 잃었거나 저사양 단계(R1023 낮음·보통)면 room.tower2dR1431=true 로 2D 로 바꾸고 화면에 알린다. 한 층에 보스 1명, 층을 넘기면 이전 보스 GLB 의 GPU 자원을 푼다.
+//    GPU 문맥을 잃었을 때만(R1781: 사용자 "무한의탑은 항상 3d" — 낮은 성능 단계는 더는 2D 로 바꾸지 않음) room.tower2dR1431=true 로 2D 로 바꾸고 화면에 알린다. 한 층에 보스 1명, 층을 넘기면 이전 보스 GLB 의 GPU 자원을 푼다.
 //    층 f 보스 = 명단[(f−1) mod N], 주기 k=⌊(f−1)/N⌋, 체력 ×1.35^k(k≥20 부터 ×1.15)·피해 ×1.18^k. 명단 = 이야기 지역 보스·중간보스 중 R1396 표가 3D 인 것(서사 순서).
 //  · 이펙트·투사체를 시점에 맞는 3D 판으로(그림 시트는 엔진 것을 그대로):
 //      공중 이펙트(주인 effect·hazard 의 그림) → 카메라를 향하는 빌보드 판   바닥 이펙트(groundAligned 그림) → 바닥에 눕힌 판
@@ -812,14 +812,13 @@ const wrapFn=fn=>{if(typeof fn!=='function'||fn.__r1431)return fn;const w=functi
 try{const C=window.StoryPhase1&&window.StoryPhase1.ThreeRenderer&&window.StoryPhase1.ThreeRenderer.prototype;if(C&&typeof C.render==='function')C.render=wrapFn(C.render);}catch(e){fail(e);}
 function wrapInst(){try{const r=host();if(!r)return;if(Object.prototype.hasOwnProperty.call(r,'render')&&!wrappedInst.has(r)){wrappedInst.add(r);r.render=wrapFn(r.render);}}catch(e){fail(e);}}
 
-// ───────── 2D 대체(문맥 잃음·저사양) 알림 ─────────
+// ───────── 2D 대체(문맥 잃음) 알림 ─────────
 let force2d=false,noticeTimer=0;
 function notice(text){try{let d=document.getElementById('towerNoticeR1431');const st=document.getElementById('stage')||document.body;if(!st)return;if(!d){d=document.createElement('div');d.id='towerNoticeR1431';d.setAttribute('role','status');
    Object.assign(d.style,{position:'absolute',left:'50%',top:'16%',transform:'translateX(-50%)',zIndex:'5',padding:'8px 14px',background:'rgba(12,12,16,.86)',border:'1px solid rgba(150,156,170,.45)',borderRadius:'6px',color:'#dfe2ea',font:'13px/1.5 system-ui,sans-serif',pointerEvents:'none',maxWidth:'86%',textAlign:'center'});st.appendChild(d);}
   d.textContent=text;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>{try{d.remove();}catch(_){}},7000);}catch(e){fail(e);}}
-function lowTier(){const M=window.__STORYWORLD_MOBILE_TIER_R1023__;return !!G(()=>M.active()&&M.tier()<=1,false);}
-function evalMode(){if(!S||!stage)return;const r=host();if(!r&&S.seenThree)S.lost=true;if(r)S.seenThree=true;const want=!!(S.lost||force2d||lowTier());
- if(want!==(stage.tower2dR1431===true)){stage.tower2dR1431=want;if(want){stats.fallbacks++;notice(S.lost?'무한의 탑 · 그래픽 연결이 끊겨 이번 도전은 보스를 2D 로 보여 줍니다.':'무한의 탑 · 저사양 그래픽 단계라 보스를 2D 로 보여 줍니다(설정 › 그래픽 단계를 올리면 3D).');}}}
+function evalMode(){if(!S||!stage)return;const r=host();if(!r&&S.seenThree)S.lost=true;if(r)S.seenThree=true;const want=!!(S.lost||force2d);
+ if(want!==(stage.tower2dR1431===true)){stage.tower2dR1431=want;if(want){stats.fallbacks++;notice('무한의 탑 · 그래픽 연결이 끊겨 이번 도전은 보스를 2D 로 보여 줍니다.');}}}
 
 // ───────── 방·층 ─────────
 function assetBoxes(id){id=id||roomOf(S?S.floor:1).id;return assetState&&assetState.layout?structBoxes(id,collisionFromLayout(assetState.layout)):collisionOf(modules({room:id}));}
@@ -844,7 +843,7 @@ function spawnBoss(){const info=stage.towerInfoR1431,src=info.src,def=G(()=>regi
  stage.enemies.push(e);S.boss=e;return e;}
 async function go(floor){const list=roster();if(!list.length||!S)return false;const N=list.length;floor=Math.max(1,Math.floor(+floor)||1);const entry=list[bossIndexOf(floor,N)],id=entry.zone,def=G(()=>regionById[id],null);if(!def)return false;
  await probeAssets(assetsOf(roomOf(floor)));const prev=stage,prevFloor=S.floor,prevCycle=S.cycle,prevPhase=S.phase,prevBoss=S.boss;S.floor=floor;S.cycle=cycleOf(floor,N);S.phase='loading';S.boss=null;S.big=false;S.bigDone=false;BIG.top=BIG.bar=BIG.top1=null;BIG.shift=0;BIG.n=0;BIG.next=0;BIG.calls=0;
- queueRelease();stage=buildStage(entry,floor);if(S.lost||force2d||lowTier())stage.tower2dR1431=true;
+ queueRelease();stage=buildStage(entry,floor);if(S.lost||force2d)stage.tower2dR1431=true;
  const old=def.paths;def.paths=[...new Set([...(old||[]),...srcPaths(stage.towerInfoR1431.src)])];
  const vis=G(()=>visited,null),vkey=G(()=>layerKey(id,'STORY'),null),hadVisit=!!(vis&&vkey!=null&&vis.has(vkey));
  const CO=window.__STORYWORLD_COOP_SIM_R62__,lift=!!CO;if(lift){try{window.__STORYWORLD_COOP_SIM_R62__={...CO,authoritativeRegionLoad:(rid,l)=>(rid===id&&l==='STORY')||!!(CO.authoritativeRegionLoad&&CO.authoritativeRegionLoad(rid,l))};}catch(e){fail(e);}}
@@ -931,7 +930,7 @@ async function exit(){if(busy||entering||!S)return false;busy=true;const o=S.ori
 // ───────── 엔진 연결(무한생존 R600 과 같은 자리들 — 그 파일은 건드리지 않는다) ─────────
 function install(){if(installed)return true;if(typeof makeRoom!=='function'||typeof enterRegion!=='function'||typeof getRoom!=='function'||typeof tick!=='function')return false;installed=true;makeNative=makeRoom;
  const EX=window.__STORYWORLD_EXPLORATION__;if(EX&&typeof EX.layout==='function'){const own={};for(const k of Object.keys(EX))own[k]=EX[k];own.layout=function(id,...a){if(stage&&S&&S.active&&id===stage.id&&!returningWing(id,G(()=>layer,''))&&G(()=>layer,'')==='STORY'&&(entering||G(()=>room,null)===stage))return stage.exploration;return EX.layout.call(EX,id,...a);};own.towerR1431=true;try{window.__STORYWORLD_EXPLORATION__=Object.freeze(own);}catch(e){fail(e);}}
- const getBase=getRoom;getRoom=function(id=zone,l=layer){if(stage&&S&&S.active&&id===stage.id&&!returningWing(id,l)&&l==='STORY'&&(entering||G(()=>room,null)===stage))return stage;return getBase.apply(this,arguments);};
+ const getBase=getRoom;getRoom=function(id=zone,l=layer){if(ownsRoom(id,l))return stage;return getBase.apply(this,arguments);};
  const enterBase=enterRegion;enterRegion=async function(...a){if(!entering&&S&&S.active&&!(returningWing(a[0],a[2]?.layer)&&a[2]?.restore===true&&a[2]?.noStory===true)){/* 메뉴 등 다른 길로 탑을 떠남: 탑 그림을 치우고 그대로 보낸다 */deactivate();S=null;}return enterBase.apply(this,a);};
  if(typeof cameraTick==='function'){const base=cameraTick;cameraTick=function(...a){unzoom();const r=base.apply(this,a);try{if((here()||loadingNext())&&typeof zoom==='number'&&fin(zoom)&&zoom>0){Z.raw=zoom;const big=!!(S&&S.big);Z.f=big?1:TOWER_ZOOM;zoom=Z.set=zoomIn(zoom,true,big);}}catch(e){fail(e);}return r;};}
  const tickBase=tick;tick=function(dt){const r=tickBase.apply(this,arguments);try{step();}catch(e){fail(e);}return r;};
@@ -1023,6 +1022,8 @@ function ownsWingTransition(id,options){
  return !!(S?.active&&entering>0&&stage?.towerR1431===true&&stage.id===id&&
   x.layer==='STORY'&&x.restore===true&&x.noStory===true);
 }
+// R1782: 본진과 탑 층이 같은 지역(예: 거미동굴 본진 · 1층 보라검천사도 거미동굴)이면 무한생존의 방 찾기가 먼저 본진 방을 돌려줘 탑에 못 들어갔다 → 무한생존이 '지금 이 지역은 탑 방인가'를 묻는다.
+function ownsRoom(id,l){return !!(stage&&S&&S.active&&id===stage.id&&!returningWing(id,l)&&l==='STORY'&&(entering||G(()=>room,null)===stage));}
 async function wingEnter(api){let sus=false;try{if(api&&typeof api.suspend==='function'){await api.suspend();sus=true;}}catch(e){fail(e);}
  let ok=false;try{ok=await enter({floor:1});}catch(e){fail(e);}
  if(ok)wingApi=api||null;else{
@@ -1062,7 +1063,7 @@ function state(){return {active:!!(S&&S.active),floor:S?S.floor:0,cycle:S?S.cycl
  room:roomOf(S?S.floor:1).id,skin:SK.id,roomTemp:roomOf(S?S.floor:1).temp||R.source!=='glb',wing:!!wingApi,doorOpen:!!(stage&&stage.exploration.towerR1431.doorOpen),mode:stage&&stage.tower2dR1431===true?'2d':'3d',atlas:atlasAt(S?S.floor:1),family:roomOf(S?S.floor:1).family,variant:roomOf(S?S.floor:1).variant,n:rosterCache?rosterCache.length:0,best:S?S.best:0,here:here()};}
 function inspect(){return {revision:REV,stats:{...stats},roster:{rev:'R1502-rows-1',ready:rowsReady(),rows:ROWS.size,total:rowIds().length,steps:RS.steps,syncRows:RS.syncRows,saved:RS.saved,lastMs:Math.round(RS.lastMs),maxMs:Math.round(RS.maxMs),list:rosterCache?rosterCache.length:0},errors:stats.errors,lastError,room:{source:R.source,meshes:R.meshes,struct:{id:R.source==='glb'?R.structId:R.theme,pillars:structOf(R.theme).pillars.length,dais:structOf(R.theme).dais.sides+'/'+structOf(R.theme).dais.rim,meshes:R.structMeshes.length,hidden:R.structHidden.length,features:R.featN},steleText:R.steleText,doorAngle:R.doorAngle,atlas:R.atlas,theme:R.theme,viewHidden:R.viewHidden,swapped:R.swapped,temp:R.source!=='glb'||roomOf(S?S.floor:1).temp,skin:{id:SK.id,pending:SK.pending,failed:SK.failed,want:skinOf(roomOf(S?S.floor:1))?roomOf(S?S.floor:1).id:null},decor:{count:R.decorN,kinds:[...R.decorKinds],theme:R.theme,temp:true},doorFx:{present:!!R.doorFx,visible:!!(R.doorFx&&R.doorFx.visible),glow:R.glow},light:{pool:!!R.extra,gain:R.source==='glb'?GLB_GAIN[R.atlas]:PH_GAIN[R.atlas]}},fx:{...FX.st,on:FX.on},sfx:sfxInspect(),
  released:{...released,pending:pending.length},boss3d:bossGroups().some(g=>g.visible),cam:{...CAM,zoom:{factor:S&&S.big?1:TOWER_ZOOM,big:!!(S&&S.big),top:BIG.top,bar:BIG.bar,top1:BIG.top1,shift:BIG.shift||0,measures:BIG.n,applied:Z.raw!==null,raw:Z.raw}},installed,assets:assetState?{glb:assetState.glb,layout:!!assetState.layout}:null};}
-window.__STORYWORLD_TOWER_R1431__=Object.freeze({revision:REV,qaRoster:()=>roster(),enter,advance,exit,state,inspect,ownsWingTransition,qaBossTop:()=>{try{return measureBig(true);}catch(e){return null;}},unlocked,wing:()=>({registered:wingReg,inside:!!wingApi}),rooms:()=>ALL_ROOMS.map(r=>({id:r.id,family:r.family,variant:r.variant,floors:[...r.floors],name:r.name,note:r.note||null,temp:r.temp,skin:!!r.skin})),roster:()=>roster().map(r=>({...r})),here,qaProbe,qaClear,qaSfx,
+window.__STORYWORLD_TOWER_R1431__=Object.freeze({revision:REV,qaRoster:()=>roster(),enter,advance,exit,state,inspect,ownsWingTransition,ownsRoom,qaBossTop:()=>{try{return measureBig(true);}catch(e){return null;}},unlocked,wing:()=>({registered:wingReg,inside:!!wingApi}),rooms:()=>ALL_ROOMS.map(r=>({id:r.id,family:r.family,variant:r.variant,floors:[...r.floors],name:r.name,note:r.note||null,temp:r.temp,skin:!!r.skin})),roster:()=>roster().map(r=>({...r})),here,qaProbe,qaClear,qaSfx,
  qaForce2d:v=>{force2d=!!v;evalMode();return force2d;},setCamera:o=>{if(o&&typeof o==='object'){if('distance'in o)CAM.distance=o.distance==null?null:+o.distance;if(fin(+o.near))CAM.near=+o.near;if(fin(+o.span)&&+o.span>0)CAM.span=+o.span;}return {...CAM};},setFx:v=>{FX.on=!!v;if(!FX.on)clearFx();return FX.on;},
  pure:Object.freeze({SFX_DEF,SFX_SHOT,SFX_TRAIL,SFX_BODY,SFX_HOLE,sfxFrame,sfxUV,sfxAlpha,sfxShotOf,SFX_URL,bigShift,BIG_SHIFT_MAX,STRUCT,structOf,featuresOf,structBoxes,bigBoss,phTone,ROOMS,VARIANTS,ALL_ROOMS,LAP,variantOf,famOf,atlasAt,VAR_GAIN,STRUCT_VAR,VARIANT_SLOTS,roomOf,assetsOf,skinOf,skinSlot,skinUV,skinColor,SKIN_GAIN,SKIN_CYCLE,SKIN_SLOTS,viewRole,GLB_GAIN,PH_GAIN,GRADE,LIGHT,TOWER_ZOOM,TRANSITION,zoomIn,poolAt,doorGlow,decorOf,DECOR_KINDS,SPEC,NEAR,FADE_SPAN,TRAIL_N,TRAIL_ALPHA,ATLAS_TINT,modules,collisionOf,collisionFromLayout,buildLayout,doorTrigger,nearFade,camDistance,heroFxOffset,classify,uvOf,planeOf,groundQuad,velAngle,projectileRoll,cycleOf,bossIndexOf,scaleOf,atlasOf,rosterOf,releaseTree,dropCommand,exactName,baseName})});
 })();

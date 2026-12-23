@@ -41,7 +41,9 @@ let T=null,hostRenderer=null,mods=null;
 const kinds={};// id → {state:'idle'|'loading'|'ready'|'failed',scene,animations,mats,inkMat}
 const inst=new Map();// enemyId → instance
 const currentHost=()=>{const r=window.__STORYWORLD_PHASE1__?.controller?.state?.three;return r?.scene&&r?.T&&r?.projection?r:null;};
-const inZone=()=>{try{return typeof room==='object'&&room&&room.id===ZONE;}catch(_){return false;}};
+const sv3=()=>window.__STORYWORLD_MOB_DIM_R1385__?.survival3d?.()===true;// R1781 무한생존(이야기의 문 일기토 방 빼고)에서 3D 를 켠 때
+const inZone=()=>sv3()||inHome();
+const inHome=()=>{try{return typeof room==='object'&&room&&room.id===ZONE;}catch(_){return false;}};
 const active=()=>on&&inZone()||(window.__STORYWORLD_MOB_DIM_R1385__?.active?.('r1312',false)??false)&&inZone();
 const enemyById=id=>{try{return (room?.enemies||[]).find(e=>String(e.id)===id)||null;}catch(_){return null;}};
 const kindOf=path=>{const s=String(path||'');for(const k in KINDS)if(KINDS[k].test.test(s))return k;return null;};
@@ -155,14 +157,15 @@ function consume(r,commands){
  // 가까운 순서로 상한
  const px=Number(player?.x)||0,py=Number(player?.y)||0;
  const order=[...bodies.entries()].filter(([,b])=>kinds[b.kid]?.state==='ready').sort((a,b)=>Math.hypot(a[1].owner.x-px,a[1].owner.y-py)-Math.hypot(b[1].owner.x-px,b[1].owner.y-py));
- if(order.length>MAX_LIVE)stats.capped+=order.length-MAX_LIVE;
- const take=order.slice(0,MAX_LIVE),drop=new Set();
+ const cap=window.__STORYWORLD_MOB_DIM_R1385__?.liveCap?.(MAX_LIVE)??MAX_LIVE;if(order.length>cap)stats.capped+=order.length-cap;
+ const take=order.slice(0,cap),drop=new Set();
  for(const [oid,b] of take){const eid=oid.slice(6);let i=inst.get(eid);if(i&&i.kind!==b.kid){dispose(i);i=null;}
+  if(!i&&window.__STORYWORLD_MOB_DIM_R1385__?.mayCreate?.('r1312',b.kid,stats.frames)===false)continue;// R1783 무한생존: 여러 장면에 나눠 만든다(그동안 2D 그림)
   if(!i){try{i=create(eid,b.kid);inst.set(eid,i);}catch(e){fail(e);continue;}}
   try{const e=enemyById(eid),dead=!!(e&&(e.hp<=0))||b.owner.alive===false;if(dead&&i.deadAt==null)i.deadAt=Number.isFinite(Number(e?.deadAt))?Number(e.deadAt):t;if(!dead)i.deadAt=null;
    // 사망 연출이 끝난 뒤에도 2D 몸을 오래 그리는 덧씌우기가 있으면 3D 는 숨기고 2D 몸도 계속 뺀다(죽은 몸이 2D 로 다시 나타나지 않게)
    if(dead&&t-i.deadAt>=(window.__STORYWORLD_BOSS_LIFE_R1484__?.deathHold?.(i,DEATH_HOLD)??DEATH_HOLD)){hide(i);i.seen=t;for(const c of b.rows)drop.add(c);continue;}
-   attach(r,i);place(i,r,Number(b.owner.x),Number(b.owner.y),Number(b.owner.renderHeight)||0);animate(i,e,dead,t,dead?1:b.alpha);window.__STORYWORLD_BOSS_LIFE_R1484__?.apply?.(i,e,dead,t);i.seen=t;
+   window.__STORYWORLD_MOB_DIM_R1385__?.trimInk?.(i);attach(r,i);place(i,r,Number(b.owner.x),Number(b.owner.y),Number(b.owner.renderHeight)||0);animate(i,e,dead,t,dead?1:b.alpha);window.__STORYWORLD_BOSS_LIFE_R1484__?.apply?.(i,e,dead,t);i.seen=t;
    for(const c of b.rows)drop.add(c);}catch(e){fail(e);hide(i);}}
  // 이번 프레임에 몸 명령이 없는 3D: 사망 연출 중이면 계속, 아니면 숨김
  for(const i of [...inst.values()]){if(i.seen===t)continue;const e=enemyById(i.id);
@@ -182,7 +185,7 @@ const wrapFn=fn=>{if(fn.__r1312)return fn;const w=function(frame){if(depth===0){
 try{const C=window.StoryPhase1?.ThreeRenderer?.prototype;if(C&&typeof C.render==='function')C.render=wrapFn(C.render);}catch(e){fail(e);}
 function wrapInst(){try{const r=currentHost();if(!r)return;if(Object.prototype.hasOwnProperty.call(r,'render')&&!wrapped.has(r)){wrapped.add(r);r.render=wrapFn(r.render);}wrapCommands(r);if(!T)T=r.T;
  if(hostRenderer&&hostRenderer!==r){for(const i of [...inst.values()])dispose(i);}hostRenderer=r;
- if(active())for(const id of Object.keys(KINDS))if(id!=='boss'&&(!kinds[id]||kinds[id].state==='idle'))load(id);}catch(e){fail(e);}}
+ if(active()&&inHome())for(const id of Object.keys(KINDS))if(id!=='boss'&&(!kinds[id]||kinds[id].state==='idle'))load(id);}catch(e){fail(e);}}
 (function tick(){wrapInst();if(!active())hideAll();requestAnimationFrame(tick);})();
 
 function row(){const doc=document;if(doc.getElementById('mob3dR1312Row'))return;const host=doc.getElementById('combatScreenR1021')||doc.getElementById('quickSettingsR114');if(!host)return;const d=doc.createElement('div');d.id='mob3dR1312Row';d.className='r1021-row';

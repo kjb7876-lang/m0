@@ -53,7 +53,7 @@ const knight={zone:'last301',name:'타락천사 기사',replaces:'r1410:fallenKn
 {const t=load({room:{id:'last301',layer:'DREAM'}});t.M.prefer3d(knight);t.tick();eq(shown(t.btn()),'2D','같은 id 라도 이야기 층이 아니면 등록 보스 없음');}
 {const {M}=load();eq(M.prefer3d(null),false,'빈 등록 거절');eq(M.prefer3d({}),false,'지역 없는 등록 거절');}
 // 5) 2D 로만 나오는 곳에서 3D 를 누르면 왜 안 바뀌는지 알려 준다
-for(const room of [{id:'last302',layer:'STORY'},{id:'u204',layer:'STORY'},{id:'ep1b03',layer:'STORY',survivalR600:true}]){const t=load({room});t.btn().fire('click');ok(/2D로만/.test(t.tip()),'안내 '+room.id+(room.survivalR600?' 무한생존':''));eq(t.D.use('r1316','trash',true),false,'그래도 2D');eq(t.M.on(),true,'선택은 기억');}
+for(const room of [{id:'last302',layer:'STORY'},{id:'u204',layer:'STORY'}]){const t=load({room});t.btn().fire('click');ok(/2D로만/.test(t.tip()),'안내 '+room.id+(room.survivalR600?' 무한생존':''));eq(t.D.use('r1316','trash',true),false,'그래도 2D');eq(t.M.on(),true,'선택은 기억');}
 {const t=load();t.btn().fire('click');ok(!/2D로만/.test(t.tip()),'보통 지역은 2D 전용 안내 없음');}
 // 6) 자리: PC 는 위쪽 메뉴 왼쪽, 휴대폰은 전투 화면 위. 자리가 바뀌어도 버튼은 하나
 {const t=load();eq(t.btn().parentNode,t.doc.nav,'PC 자리');ok(t.doc.nav.children.indexOf(t.btn())<t.doc.nav.children.indexOf(t.doc.menu),'메뉴 왼쪽');
