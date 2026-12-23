@@ -41,13 +41,16 @@ function trail(points){const out=[];let s=0;for(let i=1;i<points.length;i++){con
 /* free(x,y): 설 수 있는가 · open(a,b): 길에서 보이는가 · foes 잠든 적 · keep [{x,y,min}] 비켜 설 것 · draw 앞쪽 분대가 이 칸 안이면 좋다(멎음·꾐은 곧 만날 적이 있어야 쓸모가 있다. 지나온 분대는 이미 쓰러졌을 테니 세지 않는다) */
 /* 화면에서 큰 조형물·등불(tall [{x,y,h}])의 바로 앞이면 이름표와 그림이 한 덩어리로 겹치고, 바로 뒤면 가려진다. 2 = 가려짐, 1 = 겹침. half 는 장치 그림의 반폭 */
 function veil(x,y,tall,half=44){let v=0;for(const q of tall){const w=half+Math.max(24,Math.min(q.h*.56,q.h*.45+8)),dx=Math.abs((q.x-x)-(q.y-y))*32,dy=((q.x-x)+(q.y-y))*16;if(dx>=w)continue;const side=Math.min(1,(w-dx)/16);if(dy>0?dy<q.h*.92:dy>-104)v+=side*(dy>0?2:1);}return v;}
-function pick(way,goal,{free,open,foes=[],keep=[],tall=[],half=44,draw=99,ahead=0,deep=0}){const L=way.length?way[way.length-1].s:0;if(L<6)return null;const lo=Math.min(12,L*.45),hi=Math.max(lo,L-8.5),want=Math.max(lo,Math.min(hi,ahead||L*.4)),front=foes.map(e=>{let b=1e9,s=0;for(let i=0;i<way.length;i+=2){const d=Math.hypot(way[i].x-e.x,way[i].y-e.y);if(d<b){b=d;s=way[i].s;}}return s;});let best=null,score=-1e9;
+/* 3D 화면은 그림을 카메라 쪽으로 세운 판으로 그려 윗부분이 뒤(-x-y)로 눕는다. 발밑이 비어 있어도 뒷벽이 가까우면 몸이 벽에 묻힌다. sunk(x,y) = 그림 넓이 가운데 벽 속에 든 비율, 3%를 넘는 자리는 다른 자리가 없을 때만 쓴다 */
+const SUNK=.03,PLATE=.42;
+function plate(cells,half=PLATE){const q=Math.SQRT1_2,out=[];for(let j=0;j<14;j++)for(let i=0;i<10;i++){const s=((i+.5)/5-1)*half*cells,h=(j+.5)/14*cells;out.push([s*q-.5*q*h,-s*q-.5*q*h,Math.sqrt(3)/2*h]);}return out;}
+function pick(way,goal,{free,open,sunk=()=>0,foes=[],keep=[],tall=[],half=44,draw=99,ahead=0,deep=0}){const L=way.length?way[way.length-1].s:0;if(L<6)return null;const lo=Math.min(12,L*.45),hi=Math.max(lo,L-8.5),want=Math.max(lo,Math.min(hi,ahead||L*.4)),front=foes.map(e=>{let b=1e9,s=0;for(let i=0;i<way.length;i+=2){const d=Math.hypot(way[i].x-e.x,way[i].y-e.y);if(d<b){b=d;s=way[i].s;}}return s;});let best=null,score=-1e9,spare=null;
  for(const need of [[12,8],[8,6],[0,3]]){for(let i=0;i<way.length;i+=2){const w=way[i];if(w.s<Math.min(need[0],lo)||w.s>L-3)continue;
    for(const off of [1.2,-1.2,1.5,-1.5,.9,-.9]){const x=w.x-w.ty*off,y=w.y+w.tx*off;if(Math.hypot(x-goal.x,y-goal.y)<need[1]||!free(x,y)||!open(w,{x,y}))continue;if(keep.some(k=>Math.hypot(k.x-x,k.y-y)<k.min*(need[0]?1:.7)))continue;
     let near=99,next=99;for(let k=0;k<foes.length;k++){const d=Math.hypot(foes[k].x-x,foes[k].y-y);if(d<near)near=d;if(d<next&&front[k]>w.s)next=d;}
-    const v=Math.min(0,near-7.4)*4-Math.max(0,next-draw)*.5-(next<99?Math.max(0,next-draw-3)*4:0)/* 그 너머는 앞쪽 분대가 못 듣는다 */-Math.abs(w.s-want)*.12-Math.abs(Math.abs(off)-1.2)*.3-(free(x+1.1,y+1.1)?0:.8)-(deep&&![.8,1.6,2.3].every(k=>free(x+k,y+k))?deep:0)-veil(x,y,tall,half)*3;/* 화면 아래쪽(+x+y)이 벽이면 벽에 가린다 */if(v>score){score=v;best={x,y,s:w.s,near};}}}
-  if(best)return best;}
- return null;}
+    const v=Math.min(0,near-7.4)*4-Math.max(0,next-draw)*.5-(next<99?Math.max(0,next-draw-3)*4:0)/* 그 너머는 앞쪽 분대가 못 듣는다 */-Math.abs(w.s-want)*.12-Math.abs(Math.abs(off)-1.2)*.3-(free(x+1.1,y+1.1)?0:.8)-(deep&&![.8,1.6,2.3].every(k=>free(x+k,y+k))?deep:0)-veil(x,y,tall,half)*3;/* 화면 아래쪽(+x+y)이 벽이면 벽에 가린다 */if(v>score){const k=sunk(x,y),u=k>SUNK?v-40-40*k:v;if(u>score){score=u;best={x,y,s:w.s,near,sunk:k};}}}}
+  if(best&&best.sunk<=SUNK)return best;if(best&&(!spare||best.sunk<spare.sunk))spare=best;best=null;score=-1e9;}
+ return spare;}
 
 // ── 방에 놓기 ──
 /* 서 있는 것 모두: 보이는 방 조형물 + 방 목록 밖에서 그려지는 지역 장식·서사 맵 조형물(R1620)·방 가구(R523 은 화면 밖이면 visible=false 라 그 값은 보지 않는다). 크기는 적힌 값이 아니라 실제로 그리는 값(R102) */
@@ -60,16 +63,19 @@ function place(st){const r=st.r,L=r.exploration,en=L?.entry||r.r72Entry||st.from
  let p=null;try{p=typeof findPath==='function'?findPath({x:en.x,y:en.y},{x:g.x,y:g.y},r,.31):null;}catch(_){}if(!Array.isArray(p)||!p.length)return;st.way=trail([{x:en.x,y:en.y},...p.filter(v=>v&&fin(v.x+v.y))]);
  const foes=dr?[]:/* 꿈의 몹은 끝없이 다시 나오므로 선 자리를 재지 않는다 */(r.enemies||[]).filter(e=>e&&e.hp>0&&fin(e.x+e.y));
  const isFree=(x,y,k=.45)=>G(()=>blocked(x,y,k,r)!==true,false),open=(a,b)=>G(()=>typeof clearLine!=='function'||clearLine(a,b,r),false);
+ const cells=tallNess/((typeof TILE==='number'?TILE:34)*Math.SQRT2),body=plate(cells),wall=window.__STORYWORLD_PROPS_TIDY_R412__,sunk=(x,y)=>G(()=>wall.embedded(L,x,y,body,Infinity,true)/body.length,0);
  const set=dr?null:G(()=>window.__STORYWORLD_STORY_SET_R1740__?.device?.(r.id),null),given=set&&typeof set.before==='string'?set:null;let at=null;
  if(given&&fin(given.x+given.y)&&isFree(given.x,given.y,.3)){let s=0,b=1e9;for(const w of st.way){const d=hyp(w,given);if(d<b){b=d;s=w.s;}}at={x:given.x,y:given.y,s};}
  if(!at){const near=standing(r),keep=near.map(q=>({x:q.x,y:q.y,min:Math.max(roomy||1.95,(Number(q.radius)||0)+1.4)}));for(const d of L?.worldR74?.doors||[])if(d&&fin(d.x+d.y))keep.push({x:d.x,y:d.y,min:3.4});for(const e of foes)if(e.spawnState!=='active')keep.push({x:e.x,y:e.y,min:4});/* 숨어 있다가 나타나는 적 */
   const tall=near.filter(q=>q.visible!==false||!r.props.includes(q)).map(q=>({x:q.x,y:q.y,h:drawnHeight(q)})).filter(q=>q.h>=60);
   for(const k of ['__STORYWORLD_VISUAL_R92__','__STORYWORLD_VISUAL_R91__'])for(const v of G(()=>window[k]?.lightPoints?.(),null)||[])if(v&&fin(v.x+v.y)){keep.push({x:v.x,y:v.y,min:1.6});tall.push({x:v.x,y:v.y,h:LAMP});}
   for(const e of dr?statues(r):[])tall.push({x:e.x,y:e.y,h:Number(e.r170Tower.h)||170});
-  for(const far of dr&&statues(r).length?[STATUE,3.2,0]:[0]){at=pick(st.way,g,{free:isFree,open,keep:far?[...keep,...statues(r).map(e=>({x:e.x,y:e.y,min:far}))]:keep,tall,half:Math.min(66,tallNess*(roomy?1:.46)),draw:DRAW[st.node.effect],ahead:dr?14:0,deep:dr?4:0,/* 꿈의 벽은 높아 두 칸 앞의 벽도 장치를 가린다 */foes:foes.filter(e=>e.spawnState==='active')});if(at)break;}}
+  for(const far of dr&&statues(r).length?[STATUE,3.2,0]:[0]){at=pick(st.way,g,{free:isFree,open,sunk,keep:far?[...keep,...statues(r).map(e=>({x:e.x,y:e.y,min:far}))]:keep,tall,half:Math.min(66,tallNess*(roomy?1:.46)),draw:DRAW[st.node.effect],ahead:dr?14:0,deep:dr?4:0,/* 꿈의 벽은 높아 두 칸 앞의 벽도 장치를 가린다 */foes:foes.filter(e=>e.spawnState==='active')});if(at)break;}}
  if(!at)return;
  st.s=at.s;st.before=given?given.before:st.node.before||'assets/'+st.node.art+'.webp';st.after=given?typeof given.after==='string'?given.after:null:st.node.after||(AFTER[r.id]&&!dr?pathOf(AFTER[r.id]):null);for(const f of [st.before,st.after])if(f)image(f);
- st.prop={id:'r1674:node:'+idOf(r),x:at.x,y:at.y,height:Number(given?.h)>0?Number(given.h):tallNess,solid:false,visible:true,autoTargetEligible6:false,r1674Node:true};r.props.push(st.prop);st.state='up';stats.placed++;}
+ st.prop={id:'r1674:node:'+idOf(r),x:at.x,y:at.y,height:Number(given?.h)>0?Number(given.h):tallNess,solid:false,visible:true,autoTargetEligible6:false,r1674Node:true,r412Wall:1,r412Face:1};pin(st.prop);r.props.push(st.prop);st.state='up';stats.placed++;}
+/* 벽 정리(R113·R412)는 벽 가까운 조형물의 그림만 따로 옮긴다. 장치는 이름표·화살표·맞는 자리가 그림과 같아야 하므로 '그림의 자리'를 늘 제 자리로 못박는다(흔들릴 때도 함께 움직인다) */
+function pin(p){const at={get x(){return p.x;},get y(){return p.y;}};Object.defineProperty(p,'r111To',{value:at,configurable:true});}
 function image(p){try{const v=typeof readyImage==='function'?readyImage(p):null;if(v&&v.ready!==false&&v.image)return true;}catch(_){}try{if(typeof addImage==='function')addImage(p,'R1674 길 위의 장치');}catch(_){}return false;}
 function unplace(st){if(st.arrow){nav()?.clear?.(OWNER);st.arrow=false;}if(st.prop&&Array.isArray(st.r.props))st.r.props=st.r.props.filter(p=>p!==st.prop);}
 
@@ -116,6 +122,6 @@ if(typeof drawProp==='function'){const base=drawProp;drawProp=function(p,...a){i
 
 function set(v){prefs.on=(v&&typeof v==='object'?v.on:v)!==false;try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}if(!prefs.on&&cur){try{unplace(cur);}catch(e){fail(e);}states.delete(cur.r);cur=null;}return{...prefs};}
 try{window.__STORYWORLD_STORY_TONE_R1671__?.addToggle?.('nodeR1674','길 위의 장치(화살표가 가리키는 물건 하나)',()=>prefs.on,v=>set({on:v}));}catch(e){fail(e);}
-window.__STORYWORLD_MAP_NODE_R1674__=Object.freeze({revision:REV,KEY,set,pure:Object.freeze({trail,pick,veil}),
+window.__STORYWORLD_MAP_NODE_R1674__=Object.freeze({revision:REV,KEY,set,pure:Object.freeze({trail,pick,veil,plate}),
  inspect:()=>{const st=cur;return{revision:REV,on:prefs.on,zone:st?idOf(st.r):null,state:st?.state||null,x:st?.prop?.x??null,y:st?.prop?.y??null,s:st?.s??null,length:st?.way.length?st.way[st.way.length-1].s:null,hits:st?.hits||0,act:st?.node.act||null,effect:st?.node.effect||null,art:st?.before||null,passed:!!st?.passed,arrow:!!st?.arrow,waiting:!!st?.waiting,stats:{...stats},lastError};}});
 })();

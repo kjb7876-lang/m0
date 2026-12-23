@@ -107,6 +107,13 @@ if(src){const S=W().w.window.__STORYWORLD_REGION_SCORE_R1670__,NODES=Object.entr
  {const g=enter('dist03');g.run('window.__old=room;room=window.__other');g.go(.3);ok('지역을 떠나면 화살표가 사라진다',!g.nav.goal());g.run('room=window.__old');g.go(.5);ok('돌아오면 장치는 하나 그대로다(둘로 늘지 않는다)',g.dev().length===1&&!!g.nav.goal());}
  {const g=W({zone:'dist03'});let threw=null;try{g.run('time=NaN');g.go(.2);g.run('time=0');g.go(.5);g.run('room.props=null');g.go(.3);g.run('room.props=[]');g.go(.5);g.run('player.x=NaN');g.go(.2);g.run('player.x=80;fx=undefined;sound=undefined;toast=undefined');const p=g.dev()[0];if(p){g.hero(p.x+.8,p.y);g.hit(3);}g.run('tick(0);tick(NaN);room=null');g.N.inspect();g.run('basicAttack(true);drawProp({id:"x",r1674Node:true});room=window.__other');g.go(.2);}catch(e){threw=String(e.stack).slice(0,200);}ok('이상한 값에도 게임이 멈추지 않는다',!threw,threw);}
  {const g=W({zone:'dist03',scripts:[PRESS,FILE]});g.go(1);const p=g.dev()[0];ok('화살표 창구가 없어도 손으로는 쓸 수 있다',p&&(g.hero(p.x+.8,p.y),g.hit(3),g.N.inspect().state==='spent')&&!g.N.inspect().stats.errors,g.N.inspect().lastError);const h=W({zone:'dist03',scripts:[NAV,FILE]});h.go(1);ok('적의 접근 방식 파일이 없으면 아무것도 놓지 않는다',!h.dev().length);}
+ {const {trail,pick,plate}=W({zone:'dist03',scripts:[PRESS,FILE]}).N.pure,way=trail([{x:0,y:0},{x:60,y:0}]),o={free:()=>true,open:()=>true},goal={x:60,y:0},base=pick(way,goal,o),go=f=>pick(way,goal,{...o,sunk:f});
+  ok('벽: 그림이 벽에 묻히는 쪽은 비켜 반대쪽에 선다',base.y>0&&go((x,y)=>y>0?.3:0).y<0&&go((x,y)=>y>0?0:.3).y>0,[base,go((x,y)=>y>0?.3:0)]);
+  {const v=go(()=>.03);ok('벽: 3%까지는 예전 자리 그대로',v.x===base.x&&v.y===base.y,[base,v]);}
+  ok('벽: 3%를 조금 넘으면 옮긴다',go((x,y)=>x===base.x&&y===base.y?.031:0).x!==base.x||go((x,y)=>x===base.x&&y===base.y?.031:0).y!==base.y);
+  {const far=go(x=>x<45?.3:0);ok('벽: 앞쪽이 모두 벽이면 더 가서라도 빈 자리를 찾는다',far.x>=45&&far.sunk===0,far);}
+  {const v=go((x,y)=>y>0?.4:.1);ok('벽: 어디나 벽이면 가장 덜 묻히는 쪽에라도 선다',!!v&&v.y<0&&v.sunk===.1,v);}
+  const S=plate(3);ok('벽: 그림 판은 키가 클수록 뒤(-x-y)로 눕고 높이는 키의 0.87배를 넘지 않는다',S.length===140&&S.every(([a,b,z])=>z>0&&z<=3*.87&&Math.abs(a+b+z/Math.sqrt(3)*Math.SQRT2)<1e-9),S.slice(0,2));}
  {const g=enter('dist00',{squads:[[50,30],[30,30],[30,20],[40,44],[60,12]]});const p0=g.calls().path;g.hero(75,30);g.go(20);ok('성능: 놓은 뒤에는 길 찾기를 하지 않는다',g.calls().path-p0===0,g.calls().path-p0);ok('조형물에 순환 참조를 달지 않는다',JSON.stringify(g.run('room.props')).length>20);}
  ok('설정 창에 끄는 칸을 단다',/addToggle/.test(src)&&/길 위의 장치/.test(src));ok('새 키를 만들지 않는다',!/addEventListener\(\s*['"]key/.test(src));}
 {let fail=0;for(const c of checks){if(!c.p)fail++;console.log((c.p?'PASS ':'FAIL ')+c.n+(c.p||c.d===undefined?'':' '+JSON.stringify(c.d).slice(0,420)));}
