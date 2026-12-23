@@ -5,7 +5,9 @@ import hashlib,json,re,subprocess
 from pathlib import Path
 from PIL import Image
 ROOT=Path('/home/user/m0') if Path('/home/user/m0').exists() else Path(__file__).resolve().parents[3];RT=ROOT/'r96/runtime-text';TOOLS=ROOT/'r96/tools/r1620';TEX=Path('/tmp/w/tex')
-D=json.loads(subprocess.run(['node','-e',"global.window={};require('%s/r96/client-source/samong-set-r1620-data.js');console.log(JSON.stringify(window.__STORYWORLD_SAMONG_SET_DATA_R1620__))"%ROOT],capture_output=True,text=True).stdout)
+JS="""global.window={};const fs=require('fs'),d='%s/r96/client-source/';require(d+'samong-set-r1620-data.js');for(const f of fs.readdirSync(d).sort())if(/^samong-set-r16\\d\\d-/.test(f)&&f!=='samong-set-r1620-data.js')require(d+f);
+const D=window.__STORYWORLD_SAMONG_SET_DATA_R1620__;for(const P of window.__STORYWORLD_SET_PACKS_R1620__||[])for(const k of ['atlas','art','look','zone','clue'])D[k]={...D[k],...P[k]};console.log(JSON.stringify(D))"""%ROOT
+D=json.loads(subprocess.run(['node','-e',JS],capture_output=True,text=True).stdout)
 sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
 use={}
 for z,q in D['zone'].items():
@@ -14,9 +16,10 @@ for z,q in D['zone'].items():
     l=D['look'].get(q.get('look'))
     if l: use.setdefault(l['dir']+l['file']+'.webp',set()).add(z.split('-',1)[1])
 for p in (D.get('chest') or {}).values(): use.setdefault(p[0],set()).add('사몽 모든 구역(모서리 상자·성장 상자)')
+for k,p in (D.get('clue') or {}).items(): use.setdefault(p[0],set()).add('R-07 단서 받침·길 표식('+k+')')
 rows=[]
 for p in sorted((RT/'assets/r1620').rglob('*.webp')):
-    r=p.relative_to(RT).as_posix();im=Image.open(p);kind={'atlas':'조형물 묶음','decal':'바닥 깔개','tiles':'바닥·벽','prop':'보물상자 낱장'}[p.parent.name];n=sum(1 for a in D['art'].values() if D['atlas'][a[0]][0]==r)
+    r=p.relative_to(RT).as_posix();im=Image.open(p);kind={'atlas':'조형물 묶음','decal':'바닥 깔개','tiles':'바닥·벽','prop':'상자·단서 받침 낱장'}[p.parent.name];n=sum(1 for a in D['art'].values() if D['atlas'][a[0]][0]==r)
     rows.append(f"| {r} | {kind}{f' {n}점' if n else ''} | {im.width}×{im.height}, {p.stat().st_size:,} B | {sha(p)[:16]} | {', '.join(sorted(use.get(r,[]))) or '-'} |")
 code='\n'.join(f.read_text(encoding='utf8') for f in sorted(TOOLS.rglob('*.py')) if f.name!='texsheet.py');mats=[]
 for j in sorted(TEX.glob('*/*.json')):
