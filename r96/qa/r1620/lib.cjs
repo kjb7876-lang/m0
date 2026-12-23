@@ -30,14 +30,14 @@ function world(){
 
 // ---- 꾸밈 엔진 모래상자(실제 게임 전역의 최소 흉내) -------------------------------------------------
 function engine({pref=null,data=true,base={},ready=p=>/chest/.test(p)}={}){
- const log={props:[],drawn:[],frames:[],strokes:0,asked:[],draws:0,seen:null};
+ const log={props:[],raw:[],ground:[],drawn:[],frames:[],strokes:0,asked:[],draws:0,seen:null};
  const sb={console,Math,JSON,Date,Set,Map,WeakMap,WeakSet,Object,Array,Number,String,Boolean,Symbol,Error,Promise,isFinite,W:1280,H:720,zoom:1,time:0,cam:{x:15,y:15},player:{x:15,y:22,hp:10},room:null,
   localStorage:{getItem:k=>k==='storyworld.r1620.set'?pref:null,setItem(){}},document:{readyState:'complete',addEventListener(){}},Image:class{},
   project(x,y){return{x:640+(x-sb.cam.x-(y-sb.cam.y))*34*sb.zoom,y:360+(x-sb.cam.x+y-sb.cam.y)*17*sb.zoom};},
-  ctx:{save(){},restore(){},beginPath(){},moveTo(){},lineTo(){},quadraticCurveTo(){},stroke(){log.strokes++;},scope(o,f){log.owner=o;const r=f();log.owner=null;return r;}},
+  ctx:{save(){},restore(){this.moved=false;},beginPath(){},moveTo(){},lineTo(){},quadraticCurveTo(){},stroke(){log.strokes++;},translate(){this.moved=true;},scale(){},rotate(){},arc(){},ellipse(){},createRadialGradient(){const g={moved:!!this.moved,n:0,last:1,addColorStop(u,c){g.n++;if(u===1)g.last=Number((/,\s*([\d.]+)\)$/.exec(c)||[,1])[1]);}};return g;},fill(){/* 실제 기록기는 번지는 빛을 호(arc) 칠로 받지 않는다(2026-12-23 실측) → 네모 칠만 센다 */},fillRect(){const g=this.fillStyle;if(g&&g.addColorStop)log.ground.push({owner:log.owner,placed:g.moved,stops:g.n,last:g.last,drawnBefore:log.drawn.length});},scope(o,f){log.owner=o;const r=f();log.owner=null;return r;}},
   drawAssetFrame3(p,f,x,y,h,o){log.frames.push({path:p,rect:f.assetFrame.sourceRect.slice(),x,y,h,o,owner:log.owner});},
   readyImage:p=>ready(p)?{image:{}}:null,ensureImages(l){log.asked.push(...l);return Promise.resolve();},
-  drawProp(p){log.props.push(p.id);log.drawn.push({id:p.id,path:p.path,height:p.height});},
+  drawProp(p){log.props.push(p.id);log.raw.push(p);log.drawn.push({id:p.id,path:p.path,height:p.height});},
   draw(){log.draws++;log.seen=sb.room.props.map(p=>p.id||p.r1620);log.stains=(sb.room.r299Decals||[]).length;for(const p of sb.room.props)sb.drawProp(p);return'drawn';},
   blocked:(x,y,r,w)=>x<0||y<0,tick(){sb.time+=.5;return'tick';},
   __STORYWORLD_TILES_R118__:{regions:{}},...base};
