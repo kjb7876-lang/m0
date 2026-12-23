@@ -100,7 +100,9 @@ const BOSS3D=[['r1410','fallenKnight'],['r1410','greatGatekeeper02'],['r1338','b
 {const {D}=loadDim({extra:{towerR1431:true,tower2dR1431:true},ls:{'storyworld.r1396.mob3d':'on'}});ok(D.use('r1410','fallenKnight',false)===false,'GPU 대체는 설정이 켜져 있어도 2D');}
 // 회귀: 탑이 아닌 방은 예전 그대로
 {const {D}=loadDim();for(const [t,k] of BOSS3D)ok(D.use(t,k,true)===false,'회귀: 보통 방 기본 2D '+t+':'+k);}
-{const {D}=loadDim({extra:{survivalR600:true},ls:{'storyworld.r1396.mob3d':'on'}});for(const [t,k] of BOSS3D)ok(D.use(t,k,true)===false&&D.active(t,true)===false,'회귀: 무한생존 방은 켜도 2D '+t+':'+k);}
+// R1781(사용자 2026-12-23 "무한생존모드에서도 3d하면 몹다 3d나오게"): 무한생존 방은 설정을 따른다
+{const {D}=loadDim({extra:{survivalR600:true},ls:{'storyworld.r1396.mob3d':'on'}});for(const [t,k] of BOSS3D)ok(D.use(t,k,false)===true&&D.active(t,false)===true,'무한생존 방: 켜면 3D '+t+':'+k);}
+{const {D}=loadDim({extra:{survivalR600:true}});for(const [t,k] of BOSS3D)ok(D.use(t,k,true)===false&&D.active(t,true)===false,'회귀: 무한생존 방은 끄면 2D '+t+':'+k);}
 {const {D}=loadDim({extra:{survivalR600:true,towerR1431:true}});ok(D.use('r1410','fallenKnight',true)===false,'경계: 무한생존 표시가 같이 있으면 2D(탑 방은 survivalR600 을 붙이지 않는다)');}
 {const {D}=loadDim({layer:'SAMONG',extra:{towerR1431:true}});ok(D.use('r1410','fallenKnight',true)===false,'경계: 이야기 층 밖 2D');}
 {const {D}=loadDim({extra:{towerR1431:1}});ok(D.use('r1410','fallenKnight',true)===false,'경계: towerR1431 은 정확히 true 일 때만');}

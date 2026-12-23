@@ -17131,19 +17131,17 @@
     "hwando-body-r1580.js",
     "assets/r1580/hwando-3d.glb",
     "assets/r1580/hwando-hood.bin",
-    "samong-set-r1620-data.js",
-    "samong-set-r1620.js",
+    "reduced-motion-r1720.js",
     "assets/r1620/atlas/gdoor.webp",
     "assets/r1620/atlas/gset.webp",
     "assets/r1620/atlas/rg.webp",
     "assets/r1620/atlas/s01.webp",
     "assets/r1620/decal/rose-rug.webp",
     "assets/r1620/decal/rose-runner.webp",
-    "assets/r1620/tiles/clinic.webp",
-    "assets/r1620/tiles/roseparlor.webp",
     "assets/r1620/prop/chest-closed.webp",
     "assets/r1620/prop/chest-open.webp",
-    "reduced-motion-r1720.js",
+    "assets/r1620/tiles/clinic.webp",
+    "assets/r1620/tiles/roseparlor.webp",
     "assets/r1770/OFL.txt",
     "assets/r1770/art-ego.webp",
     "assets/r1770/art-ego3d.webp",
@@ -17171,6 +17169,8 @@
     "assets/r1770/gate.woff2",
     "assets/r1770/index.json",
     "hero-gate-r1770.js",
+    "samong-set-r1620-data.js",
+    "samong-set-r1620.js",
     "assets/r1600/slayer-3d.glb",
     "assets/r1600/slayer-motion.bin",
     "hero-look-r1600.js",
@@ -18315,5 +18315,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "77fe7d526ed7c98efeceae652b1a4e0f81d309ad8252baf94f9e0cf19eeb7fd9"
+  "runtimeManifestSHA256": "afe59a9de6b985ea956bbe29f370f9a5c1db086c0cdba4479c489340b2f56992"
 }
