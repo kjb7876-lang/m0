@@ -33,7 +33,7 @@ def head(at,skin,hair,style='bun',tilt=(0,0),smile=True,doll=False,hat=None,seed
             solid(h,(-.2,-.13,-.06),(.13,.13,.28),.0085,hm,'hair',1)
         if hat=='maid':
             w=M('mw',(.42,.39,.35),.8,noise=.2);grid(lambda u,v:( -.005+.012*math.sin(u*44)*v-.02*v, math.cos(math.pi*u)*(.093+.004*v), .150+math.sin(math.pi*u)*(.095+.045*v)),60,5,w,.006,'cap')
-    R=Matrix.Rotation(math.radians(tilt[1]),4,'Z')@Matrix.Rotation(math.radians(tilt[0]),4,'X')
+    R=Matrix.Rotation(math.radians(tilt[1]),4,'Z')@Matrix.Rotation(math.radians(tilt[0]),4,'X')@Matrix.Rotation(math.radians(tilt[2] if len(tilt)>2 else 0),4,'Y')   # 셋째 값 = 앞으로 숙이기
     T=Matrix.Translation((at[0],-at[1],at[2]))@R@Matrix.Scale(big,4)
     for o in g.objs:o.matrix_world=T@o.matrix_world
     return g.objs
