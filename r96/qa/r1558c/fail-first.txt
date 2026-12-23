@@ -19,3 +19,8 @@ FAIL 연결: persona-skill-fx-r1119.js 배포 사본·목록 해시 같음
 FAIL 연결: hero-defense-r720.js 배포 사본·목록 해시 같음
 FAIL 연결: fx-ink-r1095.js 배포 사본·목록 해시 같음
 R1558c CPU: 29/49 통과
+
+--- 12-23 18:4xZ CI(SW-0027)에서 polish-r101.js 바이트 고정이 깨진 뒤 추가한 항목, 고치기 전
+FAIL ② R101 적중 섬광 / 다음 장면 / 같은 자리 / 도중 함께 맞음
+FAIL 연결: polish-r101.js 는 SW-0027 이 정한 바이트 그대로 :: 60940ddf…
+R1558c CPU: 52/57 통과

@@ -36,7 +36,9 @@ const HEROES={hwando:{name:'환도',type:'blade',power:36,interval:.48,range:3.1
  const seen={acting:[],hitActing:[]};let boom=false;
  C.drawHero=()=>{put('aura:'+C.player.hero);};C.drawProp=()=>{put('prop','prop');};C.drawEffect=e=>{put('fx:'+e.type);};C.drawProjectile=s=>{put('proj');};
  C.StoryPhase1={DrawCommands:class{scope(o,f){const p=this.owner;this.owner=o;try{return f();}finally{this.owner=p;}}}};
- C.fx=o=>{C.effects.push({type:'slash',age:0,life:1,...o});};C.makeShot=()=>{const s={x:0,y:0};C.projectiles.push(s);return s;};C.hitEnemy=()=>{seen.hitActing.push(C[TAG]??null);return true;};
+ C.fx=o=>{C.effects.push({type:'slash',age:0,life:1,...o});};C.makeShot=()=>{const s={x:0,y:0};C.projectiles.push(s);return s;};C.hitEnemy=e=>{if(e?.onHit)e.onHit();if(e?.imp)C.effects.push({type:'e568HeroImpact',age:0,targetIdE568:String(e.id),...e.imp});if(e?.r101){r101.hits++;r101.list.push({id:'r101:'+(++r101.serial),x:e.imp?.x??e.x,y:e.imp?.y??e.y});}seen.hitActing.push(C[TAG]??null);return true;};
+ // R101(polish-r101.js) 흉내: 적중 섬광을 제 목록에 r101:번호 로 쌓고, 밖에는 inspect().stats.hits 만 보인다. 이 파일은 바이트가 고정돼 있어 주인을 스스로 적지 못한다
+ const r101={hits:0,serial:0,list:[]};C.__STORYWORLD_POLISH_R101__=Object.freeze({inspect:()=>({stats:{hits:r101.hits},effects:r101.list.length})});
  C.basicAttack=()=>{seen.acting.push([C.player.hero,C[TAG]??null]);C.player.attackCD=.5;C.fx({who:C.player.hero});C.makeShot();if(boom)throw Error('boom');};C.tick=dt=>{C.time+=dt;};
  C.__STORYWORLD_SURVIVAL_R600__=Object.freeze({here:()=>true,active:()=>true,state:()=>({ready:true,phase:'fight',i:0,loop:0,over:false,core:{hp:900,stats:{range:9,max:900}}}),inspect:()=>({stats:{starts:1}})});
  vm.createContext(C);run(C,'hero-defense-r720.js');for(const f of load)f();const A=C.__STORYWORLD_HERO_DEFENSE_R720__;A.qaGive(9999);const pl=A.buy('slayer');ok('② 준비: 슬레이어를 사서 배치함',pl.ok===true&&pl.placed===true,pl);
@@ -55,6 +57,15 @@ const HEROES={hwando:{name:'환도',type:'blade',power:36,interval:.48,range:3.1
  ok('② 배치 슬레이어가 쌓아 둔 이펙트를 나중에 그릴 때는 슬레이어 차례(두 색을 고르는 R302 가 크림슨을 씀)',at({id:'r101:1',r720Hero:'slayer'}).join()==='slayer,false,slayer');
  ok('② 회귀 — 조종 영웅 이펙트는 조종 영웅 차례, 그린 뒤 조종 영웅으로 되돌아옴',at({id:'r101:2'}).join()==='hwando,true,'&&at(null).join()==='hwando,true,'&&C.player===me&&(C[TAG]??null)===null);
  ok('② 경계 — 이미 없는 배치 영웅 이름이면 표시만 남고 그대로 그림',at({id:'r101:3',r720Hero:'neon'}).join()==='hwando,true,neon');
+ {const shot=C.projectiles[0],who=()=>r101.list.map(q=>{const o={id:q.id,kind:'effect',x:q.x,y:q.y,r101:true},v=at(o);return v[0]+':'+(o.r720Hero??'');}),foe=(id,x,y,o)=>({id,hp:1,x,y,r101:true,...o});
+  C.hitEnemy(foe('a',50,52),1,shot);C.hitEnemy(foe('b',51,52),1,{});C.hitEnemy(foe('c',50,53,{imp:{x:50.4,y:52.6}}),1,shot);
+  ok('② R101 적중 섬광: 배치 슬레이어 탄이면 슬레이어 것, 조종 영웅 탄이면 그대로',who().join()==='slayer:slayer,hwando:,slayer:slayer',who());
+  ok('② R101: 다음 장면에 다시 그려도 같은 주인',who().join()==='slayer:slayer,hwando:,slayer:slayer');r101.list.length=0;
+  C.hitEnemy(foe('d',60,60),1,{});C.hitEnemy(foe('e',60,60),1,shot);C.hitEnemy(foe('f',60,60),1,{});ok('② R101 경계: 같은 자리에서 번갈아 맞아도 섞이지 않음',who().join()==='hwando:,slayer:slayer,hwando:',who());r101.list.length=0;
+  C.hitEnemy(foe('g',61,60,{onHit:()=>C.hitEnemy(foe('h',62,60),1,{})}),1,shot);ok('② R101 경계: 맞는 도중 다른 적이 함께 맞아도(퍼지는 피해) 둘 다 표시가 남음',who().length===2&&r101.list.length===2&&who()[1]==='slayer:slayer',who());r101.list.length=0;
+  C.hitEnemy({id:'i',hp:1,x:63,y:60},1,shot);r101.list.push({id:'r101:'+(++r101.serial),x:63,y:60});ok('② R101 경계: 섬광이 안 쌓인 타격은 다른 연출에 주인을 붙이지 않음',who().join()==='hwando:',who());r101.list.length=0;
+  const e=foe('j',64,60);C.hitEnemy(e,1,shot);C.time+=5;r101.list[0].id='r101:'+(++r101.serial);ok('② R101 경계: 오래 안 그려진 기록은 버림',who().join()==='hwando:',who());r101.list.length=0;
+  const g=C.__STORYWORLD_POLISH_R101__;delete C.__STORYWORLD_POLISH_R101__;let er=null;try{C.hitEnemy(foe('k',65,60),1,shot);}catch(x){er=x;}C.__STORYWORLD_POLISH_R101__=g;r101.list.length=0;ok('② R101 경계: R101 이 없어도 오류 없음',!er&&A.inspect().stats.errors===0,[String(er),A.inspect().lastError]);}
  const hp=me.hp,cmd=C.command;at({id:'x',r720Hero:'slayer'});ok('② 경계 — 그리기만으로 체력·겨눔이 바뀌지 않음',me.hp===hp&&C.command===cmd);
  let err=null;boom=true;try{A.asHero('slayer',()=>{throw Error('x');});}catch(e){err=e;}ok('② 경계 — 그리다 오류가 나도 표시가 남지 않음',!!err&&(C[TAG]??null)===null);
  ok('② 경계 — 엔진 효과가 빈 값이어도 오류 없음',(()=>{try{C.drawEffect({type:'x',r720Hero:null});return rec.commands.at(-1).r720Hero===undefined;}catch(_){return false;}})());}
@@ -73,5 +84,6 @@ const HEROES={hwando:{name:'환도',type:'blade',power:36,interval:.48,range:3.1
 // ── 연결 ──
 {const m=JSON.parse(rd('runtime-manifest.json')).files,sha=f=>require('crypto').createHash('sha256').update(fs.readFileSync(path.join(R,'runtime-text',f))).digest('hex');
  for(const f of ['persona-skill-fx-r1119.js','hero-defense-r720.js','fx-ink-r1095.js'])ok('연결: '+f+' 배포 사본·목록 해시 같음',src(f)===rd('runtime-text/'+f)&&m.find(r=>r.path===f)?.sha256===sha(f));
+ {const want=fs.readFileSync(path.join(R,'qa/hero-summon-v1/browser.mjs'),'utf8').match(/polish-r101\.js[\s\S]{0,200}?'([0-9a-f]{64})'/)[1];ok('연결: polish-r101.js 는 SW-0027 이 정한 바이트 그대로',sha('polish-r101.js')===want&&src('polish-r101.js')===rd('runtime-text/polish-r101.js'),sha('polish-r101.js'));}
  ok('연결: pages.yml 에 이 검사 줄',fs.readFileSync(path.join(ROOT,'.github/workflows/pages.yml'),'utf8').includes('node r96/qa/r1558c/r1558c-cpu-check.cjs'));}
 console.log(`R1558c CPU: ${n-bad}/${n} 통과`);process.exit(bad?1:0);

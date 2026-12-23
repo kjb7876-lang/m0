@@ -87644,8 +87644,8 @@
     },
     {
       "path": "hero-defense-r720.js",
-      "bytes": 82640,
-      "sha256": "2fca8ab2ebb7b21162cbc2cebe3c45aa2ea3fa7481da41cdea169e68874850b6"
+      "bytes": 84331,
+      "sha256": "dee489782327c1c98f48387e5c9ec0bd32bec2833086f6f69136efe835f2aaf5"
     },
     {
       "path": "hero-dots-fx-r1041.js",
@@ -89009,8 +89009,8 @@
     },
     {
       "path": "polish-r101.js",
-      "bytes": 72323,
-      "sha256": "60940ddfb5af27253065b79e9d913fe1d1917c3610f813b93de96f91917fa898"
+      "bytes": 72242,
+      "sha256": "1308d97a3ab3926a1e5a562e35b79c65747dd4b2a7ad9579dc268c3c53eccf4e"
     },
     {
       "path": "portal-interaction-r83.js",
@@ -90114,7 +90114,7 @@
     }
   ],
   "fileCount": 18022,
-  "totalBytes": 2448468873,
+  "totalBytes": 2448470483,
   "webHTMLSha256": "6dab56795c20594561bde19508cbe9953c3684a2caf64ba671db6608b2267a46",
   "largest": [
     {
