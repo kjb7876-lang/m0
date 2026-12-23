@@ -43,9 +43,13 @@ const LIFE=6,burst=f=>{const list=[];for(let born=Math.max(0,f-LIFE+1);born<=f;b
 }
 {// 한 열쇠의 모양이 장면마다 바뀐다: 그림 ↔ 칠 ↔ 선, 섞는 방식
  const on=world(),off=world({pool:false}),bad=[],turns=[{what:'image',image:images[1]},{what:'tri',paint:'#ff0000'},{what:'line',paint:'#00ff00'},{what:'tri',paint:'#0000ff',blend:'lighter'},{what:'image',image:images[2],blend:'screen'},{what:'circle',paint:'rgba(9,9,9,.4)'}];
- const list=f=>[0,1,2].map(i=>({id:'hero:'+i,kind:'hero',px:500+i*60+f,...turns[(f+i*2)%6]}));let start=0;
- for(let f=0;f<48;f++){if(f===24)start=on.scene.stats.created;for(const w of [on,off])w.scene.render(frame(w.pen,list(f)));for(const [key,row] of on.scene.rows)if(look(row)!==look(off.scene.rows.get(key)))bad.push([f,key]);}
- ok('같은 자리에서 그림·칠·선이 번갈아 나와도 새로 만든 것과 같다',!bad.length,bad.slice(0,3));ok('일의 양: 번갈아 나오는 조각도 다시 쓴다',on.scene.stats.created-start===0,on.scene.stats.created-start);
+ const list=f=>[0,1,2].map(i=>({id:'hero:'+i,kind:'hero',px:500+i*60+f,...turns[(f+i*2)%6]}));
+ for(let f=0;f<48;f++){for(const w of [on,off])w.scene.render(frame(w.pen,list(f)));for(const [key,row] of on.scene.rows)if(look(row)!==look(off.scene.rows.get(key)))bad.push([f,key]);}
+ ok('같은 자리에서 그림·칠·선이 번갈아 나와도 새로 만든 것과 같다',!bad.length,bad.slice(0,3));
+ // R83 의 약속(render-compat-check): 같은 자리의 칠·섞는 방식이 바뀌면 옛 재질을 그 장면에서 버린다. 모아 두는 것은 끝나서 사라진 조각뿐이다
+ const w=world(),paint=(blend,what='tri')=>w.scene.render(frame(w.pen,[{id:'fire',what,paint:'#ff8800',blend}])),mat=()=>w.scene.rows.get('fire:0').mesh.material,seen=[];paint('lighter');
+ for(const [blend,what] of [['source-over'],['lighter'],['source-over'],['source-over','image'],['screen','image'],['lighter','line']]){const old=mat(),gone=w.dropped.material;paint(blend,what);seen.push(mat()!==old&&w.dropped.material===gone+1&&w.scene.parkedCountR1704===0);}
+ ok('같은 자리에서 섞는 방식·종류가 바뀌면 옛 재질을 그 장면에서 바로 버린다',seen.length===6&&seen.every(Boolean),seen);
 }
 {// 오버레이가 손댄 조각이 그대로 새 조각에 넘어가면 안 된다
  const w=world(),clean=world({pool:false}),first=[{id:'a:1',what:'image'},{id:'b:1',what:'tri',paint:'#336699'}],next=[{id:'a:2',what:'image',image:images[3],px:300},{id:'b:2',what:'tri',paint:'#336699',px:300}];

@@ -205,6 +205,10 @@ const crowd=(pen,frame)=>{pen.reset(1.25);for(let i=0;i<60;i++)pen.scope({kind:'
  try{cut=paint(new alone.D({canvas:{},makeCanvas:()=>({})}));}catch(e){error=String(e);}
  ok('기록기 클래스만 떼어 내도 원·저장·되돌리기가 같은 명령을 만든다',cut!==null&&cut===paint(world().pen),error);
 }
+{// R83 문 덧대기 도구(qa/r83/door-patch.cjs)는 문 면 계산·기하 비교·기하 기억 세 곳의 문장을 찾는다. 이미 들어 있으면 한 글자도 바꾸지 않아야 한다
+ const source=fs.readFileSync(PHASE,'utf8');let same=false,error;try{same=require('../r83/door-patch.cjs').patchRenderer(source)===source;}catch(e){error=String(e.message);}
+ ok('R83 문 덧대기 도구가 찾는 문장이 그대로 있다',same,error);
+}
 const failed=checks.filter(c=>!c.pass);for(const c of checks)console.log((c.pass?'ok   ':'FAIL ')+c.name+(c.pass||c.detail===undefined?'':' '+JSON.stringify(c.detail)));
 console.log('R1703 CPU '+(checks.length-failed.length)+'/'+checks.length);process.exitCode=failed.length?1:0;
 })().catch(error=>{console.error(error);process.exitCode=1;});

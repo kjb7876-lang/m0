@@ -86669,8 +86669,8 @@
     },
     {
       "path": "dist/phase1.js",
-      "bytes": 679708,
-      "sha256": "ae436056ddfbfebe44b3759753b89ce6ffb641b2b7043ec0fd76d1d5d620c428"
+      "bytes": 679703,
+      "sha256": "a1bf00b70bb9ae42551f82a1c0c143a4c7a0c4634b92920bd47d489d6510d988"
     },
     {
       "path": "door-see-r1562.js",
@@ -87534,8 +87534,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6594831,
-      "sha256": "2687b15fec5e3198dc7ad253a5db51887b56dc6b9cbfe7d63b3f0f0e9dedc83e"
+      "bytes": 6595456,
+      "sha256": "6fc271bcdad993f0b8244cc5b8b617de8e26db9e408ba488662df5c84f8ae5a0"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -87969,8 +87969,8 @@
     },
     {
       "path": "mob-fix-r275.js",
-      "bytes": 6002,
-      "sha256": "60d89420b125e418312415d33292d1a46251aab6807a6fa81419f0c077e53a98"
+      "bytes": 7305,
+      "sha256": "a7670a11936bf5fae0220bba3f9b8985c0c8362abcf99fc84ee159d7e7497e1f"
     },
     {
       "path": "mob-flank-r230.js",
@@ -88359,8 +88359,8 @@
     },
     {
       "path": "perf-groups-r266.js",
-      "bytes": 5845,
-      "sha256": "57d6d534bbb9295843fe96861804ffa401bd1f46955c2f551f4aaa0e4f959152"
+      "bytes": 7114,
+      "sha256": "f251142337290b172c401fc1cd6b1dee2ee39d7be3901fda846f3524d7b9d887"
     },
     {
       "path": "perf-r119.js",
@@ -88389,8 +88389,8 @@
     },
     {
       "path": "perf-r180.js",
-      "bytes": 6057,
-      "sha256": "dd02ffbdc3fe3c773bf797333d0d4a0dcdbc77bc24ff7f230950b7dd46630dd1"
+      "bytes": 6093,
+      "sha256": "bdbf1e4d9df61d2ebcc4aa7fc1170282744fa36472f570e19a4eba8da839283f"
     },
     {
       "path": "perf-r272.js",
@@ -89604,8 +89604,8 @@
     }
   ],
   "fileCount": 17920,
-  "totalBytes": 2443317025,
-  "webHTMLSha256": "2687b15fec5e3198dc7ad253a5db51887b56dc6b9cbfe7d63b3f0f0e9dedc83e",
+  "totalBytes": 2443320253,
+  "webHTMLSha256": "6fc271bcdad993f0b8244cc5b8b617de8e26db9e408ba488662df5c84f8ae5a0",
   "largest": [
     {
       "path": "index.html",

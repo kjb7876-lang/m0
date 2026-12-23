@@ -1516,7 +1516,7 @@ function sameStructuredValue24(a,b){
  if(Object.is(a,b))return true;
  if(a===null||b===null||typeof a!=='object'||typeof b!=='object')return false;
  const aa=Array.isArray(a),ba=Array.isArray(b);if(aa!==ba)return false;
- if(aa){if(a.length!==b.length)return false;for(let i=0;i<a.length;i++)if(!sameStructuredValue24(a[i],b[i]))return false;return true;}
+ if(aa){if(a.length!==b.length)return false;for(let i=0;i<a.length;i++)if(!Object.is(a[i],b[i])&&!sameStructuredValue24(a[i],b[i]))return false;return true;}
  let count=0;for(const key in a)if(Object.prototype.hasOwnProperty.call(a,key)){if(!Object.prototype.hasOwnProperty.call(b,key)||!sameStructuredValue24(a[key],b[key]))return false;count++;}
  let other=0;for(const key in b)if(Object.prototype.hasOwnProperty.call(b,key))other++;
  return count===other;
@@ -1554,10 +1554,6 @@ function copyPathsR1703(value,kept){
  return out;
 }
 const copyFourR1703=value=>Array.isArray(value)&&value.length===4&&typeof value[0]==='number'&&typeof value[1]==='number'&&typeof value[2]==='number'&&typeof value[3]==='number'?[value[0],value[1],value[2],value[3]]:snapshotStructuredValue24(value);
-function sameFourR1703(a,b){
- if(Array.isArray(a)&&Array.isArray(b)&&a.length===b.length&&a.length<=4){for(let i=0;i<a.length;i++)if(!Object.is(a[i],b[i])&&!sameStructuredValue24(a[i],b[i]))return false;return true;}
- return sameStructuredValue24(a,b);
-}
 function snapshotStructuredValue24(value){
  if(Array.isArray(value))return value.map(snapshotStructuredValue24);
  if(value&&typeof value==='object'&&(Object.getPrototypeOf(value)===Object.prototype||Object.getPrototypeOf(value)===null)){const out={};for(const key of Object.keys(value))out[key]=snapshotStructuredValue24(value[key]);return out;}
@@ -1690,6 +1686,7 @@ function vertexBasisR1703(scene){
 // R1704: dust, shards and slash strokes live for a few frames, and each one used to build and dispose its own geometry, material and mesh.
 // A removed plain row is parked without its picture and handed to a later command of the same kind: same command kind, id family (digits
 // ignored), owner kind, blend mode and path size. Anything with a special material or clip is still created and disposed as before.
+// A drawing that is still on screen but changes its paint drops its old material at once, as R83 requires; only finished drawings are parked.
 const PARK_LIMIT_R1704=256,PARK_FRAMES_R1704=240,familiesR1704=new Map();
 function familyR1704(key){
   let family=familiesR1704.get(key);
@@ -1844,16 +1841,16 @@ class CommandScene {
     return true;
   }
   /* R86_PATH_BUFFER_END */
-  geometryChanged(row,c){this.stats.geometryComparisons++;if(!row)return true;const p=row.projection,q=this.projection,a=row.geometryState,o=a?.owner,n=c.owner;if(!p||p.width!==q.width||p.height!==q.height||p.zoom!==q.zoom||p.camX!==q.camX||p.camY!==q.camY||p.tile!==q.tile)return true;return !a||a.kind!==c.kind||a.lineWidth!==c.lineWidth||a.rule!==c.rule||o.kind!==n.kind||o.groundAligned!==n.groundAligned||o.x!==n.x||o.y!==n.y||o.renderHeight!==n.renderHeight||o.visualHospitalFrame!==n.visualHospitalFrame||!sameStructuredValue24(o.r83DoorPlane,n.r83DoorPlane)||!sameFourR1703(a.sourceRect,c.sourceRect)||!sameFourR1703(a.imageSize,c.imageSize)||!samePointsR1703(a.points,c.points)||!samePathsR1703(a.paths,c.paths)||!sameStructuredValue24(a.clips,c.clips);}
-  cameraTranslation24(row,c){const p=row.projection,q=this.projection,a=row.geometryState,o=a?.owner,n=c.owner;if(!p||!a||p.width!==q.width||p.height!==q.height||p.zoom!==q.zoom||p.tile!==q.tile)return null;const cx=q.camX-p.camX,cy=q.camY-p.camY;if(Math.abs(cx)+Math.abs(cy)<1e-10)return null;const dx=(-cx+cy)*q.tile*q.zoom,dy=(-cx-cy)*q.tile*.5*q.zoom;this.stats.cameraTranslationComparisons++;if(a.kind!==c.kind||a.lineWidth!==c.lineWidth||a.rule!==c.rule||o.kind!==n.kind||o.groundAligned!==n.groundAligned||o.x!==n.x||o.y!==n.y||o.renderHeight!==n.renderHeight||o.visualHospitalFrame!==n.visualHospitalFrame||!sameStructuredValue24(o.r83DoorPlane,n.r83DoorPlane)||!sameFourR1703(a.sourceRect,c.sourceRect)||!sameFourR1703(a.imageSize,c.imageSize)||!sameTranslatedScreenValue24(a.points,c.points,dx,dy)||!sameTranslatedScreenValue24(a.paths,c.paths,dx,dy)||!sameTranslatedScreenValue24(a.clips,c.clips,dx,dy))return null;return{dx,dy};}
+  geometryChanged(row,c){this.stats.geometryComparisons++;if(!row)return true;const p=row.projection,q=this.projection,a=row.geometryState,o=a?.owner,n=c.owner;if(!p||p.width!==q.width||p.height!==q.height||p.zoom!==q.zoom||p.camX!==q.camX||p.camY!==q.camY||p.tile!==q.tile)return true;return !a||a.kind!==c.kind||a.lineWidth!==c.lineWidth||a.rule!==c.rule||o.kind!==n.kind||o.groundAligned!==n.groundAligned||o.x!==n.x||o.y!==n.y||o.renderHeight!==n.renderHeight||o.visualHospitalFrame!==n.visualHospitalFrame||!sameStructuredValue24(o.r83DoorPlane,n.r83DoorPlane)||!sameStructuredValue24(a.sourceRect,c.sourceRect)||!sameStructuredValue24(a.imageSize,c.imageSize)||!samePointsR1703(a.points,c.points)||!samePathsR1703(a.paths,c.paths)||!sameStructuredValue24(a.clips,c.clips);}
+  cameraTranslation24(row,c){const p=row.projection,q=this.projection,a=row.geometryState,o=a?.owner,n=c.owner;if(!p||!a||p.width!==q.width||p.height!==q.height||p.zoom!==q.zoom||p.tile!==q.tile)return null;const cx=q.camX-p.camX,cy=q.camY-p.camY;if(Math.abs(cx)+Math.abs(cy)<1e-10)return null;const dx=(-cx+cy)*q.tile*q.zoom,dy=(-cx-cy)*q.tile*.5*q.zoom;this.stats.cameraTranslationComparisons++;if(a.kind!==c.kind||a.lineWidth!==c.lineWidth||a.rule!==c.rule||o.kind!==n.kind||o.groundAligned!==n.groundAligned||o.x!==n.x||o.y!==n.y||o.renderHeight!==n.renderHeight||o.visualHospitalFrame!==n.visualHospitalFrame||!sameStructuredValue24(o.r83DoorPlane,n.r83DoorPlane)||!sameStructuredValue24(a.sourceRect,c.sourceRect)||!sameStructuredValue24(a.imageSize,c.imageSize)||!sameTranslatedScreenValue24(a.points,c.points,dx,dy)||!sameTranslatedScreenValue24(a.paths,c.paths,dx,dy)||!sameTranslatedScreenValue24(a.clips,c.clips,dx,dy))return null;return{dx,dy};}
   applyCameraTranslation24(row,c,delta){const {dx,dy}=delta;if(row.mesh.material?.isShaderMaterial){const attribute=row.mesh.geometry.getAttribute('screenPosition');if(attribute){const values=attribute.array;let base=row.screenPositionBase;if(!base||base.length!==values.length){base=values.slice();row.screenPositionBase=base;row.screenPositionBaseCamX=row.projection.camX;row.screenPositionBaseCamY=row.projection.camY;}const q=this.projection,cx=q.camX-row.screenPositionBaseCamX,cy=q.camY-row.screenPositionBaseCamY,offsetX=(-cx+cy)*q.tile*q.zoom,offsetY=(-cx-cy)*q.tile*.5*q.zoom;for(let i=0;i<values.length;i+=2){values[i]=base[i]+offsetX;values[i+1]=base[i+1]+offsetY;}attribute.needsUpdate=true;this.stats.screenPositionUpdates++;}}const state=row.geometryState;translateScreenValueInPlace24(state.points,dx,dy);translateScreenValueInPlace24(state.paths,dx,dy);translateScreenValueInPlace24(state.clips,dx,dy);row.projection.camX=this.projection.camX;row.projection.camY=this.projection.camY;this.stats.cameraTranslationSkips++;}
   visibleCommand24(c){const api=window.__STORYWORLD_SIGHT24__;if(!api?.enabled)return true;const owner=c.owner,kind=owner?.kind;if(kind!=='enemy'&&kind!=='contact'&&!(kind==='prop'&&c.spatialRole==='body'))return true;const id=owner?.id;if(id==null)return sightCommand24(c);const key=kind+':'+id,cache=this.sightOwnerCache;if(cache.has(key)){this.stats.sightCacheHits++;return cache.get(key);}const admitted=sightCommand24(c);cache.set(key,admitted);return admitted;}
   keepCommand(row,c){
-    const p=this.projection,o=c.owner,kept=row.geometryState,view=row.projection??={};
-    row.geometryState={kind:c.kind,lineWidth:c.lineWidth,rule:c.rule,sourceRect:copyFourR1703(c.sourceRect),imageSize:pairR1703(c.imageSize)?[c.imageSize[0],c.imageSize[1]]:snapshotStructuredValue24(c.imageSize),points:copyPointsR1703(c.points,kept?.points),paths:copyPathsR1703(c.paths,kept?.paths),clips:c.clips?.length===0?[]:snapshotStructuredValue24(c.clips),owner:{kind:o.kind,groundAligned:o.groundAligned,x:o.x,y:o.y,renderHeight:o.renderHeight,visualHospitalFrame:o.visualHospitalFrame,r83DoorPlane:snapshotStructuredValue24(o.r83DoorPlane)}};
-    view.width=p.width;view.height=p.height;view.zoom=p.zoom;view.camX=p.camX;view.camY=p.camY;view.tile=p.tile;
+    const p=this.projection,o=c.owner,kept=row.geometryState;
+    row.geometryState={kind:c.kind,lineWidth:c.lineWidth,rule:c.rule,sourceRect:copyFourR1703(c.sourceRect),imageSize:pairR1703(c.imageSize)?[c.imageSize[0],c.imageSize[1]]:snapshotStructuredValue24(c.imageSize),points:copyPointsR1703(c.points,kept?.points),paths:copyPathsR1703(c.paths,kept?.paths),clips:c.clips?.length===0?[]:snapshotStructuredValue24(c.clips),owner:{kind:o.kind,groundAligned:o.groundAligned,x:o.x,y:o.y,renderHeight:o.renderHeight,visualHospitalFrame:o.visualHospitalFrame,r83DoorPlane:snapshotStructuredValue24(o.r83DoorPlane)}};row.projection??={};
+    const view=row.projection;view.width=p.width;view.height=p.height;view.zoom=p.zoom;view.camX=p.camX;view.camY=p.camY;view.tile=p.tile;
   }
-  remove(key){const row=this.rows.get(key);if(!row)return;this.scene.remove(row.mesh);if(!this.parkR1704(key,row))this.disposeRowR1704(row);if(row.image)this.release(row.image);row.image=null;this.rows.delete(key);this.stats.removed++;}
+  remove(key,finished=true){const row=this.rows.get(key);if(!row)return;this.scene.remove(row.mesh);if(!finished||!this.parkR1704(key,row))this.disposeRowR1704(row);if(row.image)this.release(row.image);row.image=null;this.rows.delete(key);this.stats.removed++;}
   disposeRowR1704(row){row.mesh.geometry.dispose();row.mesh.material.dispose();row.mesh.customDepthMaterial?.dispose();}
   parkR1704(key,row){
     const mesh=row.mesh,m=mesh.material,state=row.geometryState,image=row.styleState?.kind==='image',born=row.bornR1704;
@@ -1953,7 +1950,7 @@ class CommandScene {
         // R1703: sameStyleKey24 only reads, so an unchanged style is compared once.
         const sameImage=row.image===(c.kind==='image'?c.image:null);let same=sameImage&&sameStyleKey24(row.styleState,c);
         if(sameImage&&!same){if(!this.updatePaintR70(row,c))this.updateGradientR69(row,c);same=sameStyleKey24(row.styleState,c);}
-        if(!same){this.stats.styleReplacements++;this.remove(c.key);row=null;}
+        if(!same){this.stats.styleReplacements++;this.remove(c.key,false);row=null;}
       }
       row??=this.adoptR1704(c);
       if(!row){
