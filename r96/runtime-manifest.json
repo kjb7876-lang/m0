@@ -87384,8 +87384,8 @@
     },
     {
       "path": "hero-gate-r1770.js",
-      "bytes": 40946,
-      "sha256": "c76627bd3fcab17de0ef94863bc827491d08931b8476ca847e47c99e8b38e06c"
+      "bytes": 41030,
+      "sha256": "0067139782f76def2c57af2ab62f5818f83cc676c1d22232cd6f9ee7fbf55d14"
     },
     {
       "path": "hero-ground-r821.js",
@@ -89804,7 +89804,7 @@
     }
   ],
   "fileCount": 17960,
-  "totalBytes": 2446177212,
+  "totalBytes": 2446177296,
   "webHTMLSha256": "d0cd2d21388cc4b68d37442abdaed1f5d2e766350861d9cabead657490976771",
   "largest": [
     {
