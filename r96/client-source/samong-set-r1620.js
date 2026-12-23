@@ -39,7 +39,7 @@ function rowsOf(r){const z=specOf(r);if(!z)return null;const L=r.exploration;let
  let rows=(z.props||[]).map((q,i)=>{const a=D.art[q[0]];if(!a)return null;const o=q[3]||{},k=D.atlas[a[0]][3],drop=(a[4]-a[6])/k/34;
   return{id:'r1620:'+keyOf(r)+':'+i,r1620:q[0],path:D.atlas[a[0]][0],x:q[1]+(o.s||0),y:q[2],gx:q[1],gy:q[2],bx:q[1]+drop,by:q[2]+drop,up:o.up||0,flip:!!o.flip,tint:o.f||null,wall:o.w||null,height:a[4]/k,k,
    frame:{path:D.atlas[a[0]][0],assetFrame:{sourceRect:[a[1],a[2],a[3],a[4]],pivot:[a[5],a[4]],visibleHeight:a[4]}},left:a[5]/k,right:(a[3]-a[5])/k,top:a[6]/k,base:(a[4]-a[6])/k,
-   solid:false,visible:true,autoTargetEligible6:false,r80PresentationOnly:true,r1620Group:o.g||null};});
+   solid:false,visible:true,autoTargetEligible6:false,r80PresentationOnly:true,r1620Group:o.g||null,lit:!!z.hand?.length&&/pendant|lamp/.test(q[0])};});
  for(const[i,q]of(z.props||[]).entries()){const a=rows[i]&&q[3]?.alt&&D.art[q[3].alt];if(!a)continue;const p=rows[i],g=D.atlas[a[0]],k=g[3];p.calm={...p,path:g[0],height:a[4]/k,k,left:a[5]/k,right:(a[3]-a[5])/k,top:a[6]/k,base:(a[4]-a[6])/k,frame:{path:g[0],assetFrame:{sourceRect:[a[1],a[2],a[3],a[4]],pivot:[a[5],a[4]],visibleHeight:a[4]}}};}
  rows=rows.filter(Boolean);
  //  공중에 매인 줄(손끝 → 문): 한 묶음이 한 번의 선 그리기. 깊이는 매인 자리(q[0],q[1])를 따른다
@@ -52,8 +52,8 @@ function prime(m){try{const want=[...new Set(m.rows.flatMap(p=>[p.path,p.calm?.p
 const BEAT=19,HOLD=17,SEG=28,still=()=>!!(typeof settings!=='undefined'&&settings?.reducedMotion);
 const ease=u=>{u=Math.max(0,Math.min(1,u));return u*u*(3-2*u);};
 const hard=t=>{const c=t%BEAT;return c<HOLD?0:Math.sin((c-HOLD)/(BEAT-HOLD)*Math.PI);};
-//  떠는 동안(시계가 멎은 동안) 등불의 밝기: 1 → .45 → 1
-const dimAt=t=>{if(t==null||still())return 1;const c=t%BEAT;return 1-.55*ease((c-HOLD)/.4)*(c<HOLD?0:ease((BEAT-c)/.5));};
+//  떠는 동안(시계가 멎은 동안) 등불의 밝기: 1 → .28 → 1
+const dimAt=t=>{if(t==null||still())return 1;const c=t%BEAT;return 1-.72*ease((c-HOLD)/.4)*(c<HOLD?0:ease((BEAT-c)/.5));};
 const tremble=t=>still()||t%BEAT>=HOLD;
 const sway=(t,seed,amp)=>t==null||still()?0:amp*(.32+.68*hard(t))*(.6*Math.sin(t*9.7+seed*1.7)+.4*Math.sin(t*15.1+seed*2.9));
 //  끈 [x0,y0,z0, x1,y1,z1, 폭, 꼬임(반 바퀴 수), 처짐, 씨앗, 진하기=1, 사라짐=0] → 가운데 줄의 점들
@@ -91,7 +91,8 @@ function paint(p){if(p.wire)return wire(p);if(p.calm&&!tremble(typeof time==='nu
  if(x+p.right*z<-8||x-p.left*z>W+8||y<-8||y-p.height*z>H+8)return;
  const s=window.__STORYWORLD_SIGHT24__;if(s?.enabled&&typeof s.pointVisible==='function'&&!s.pointVisible(p.gx,p.gy))return;
  const h=project(player.x,player.y),front=p.gx+p.gy>player.x+player.y+.2,tall=p.height-p.base>40,over=front&&tall&&h.x>x-p.left*z-6&&h.x<x+p.right*z+6&&h.y-20*z>y-p.height*z&&h.y-52*z<y;
- const go=()=>drawAssetFrame3(p.path,p.frame,x,y,p.height*z,{alpha:over?.42:1,filter:p.tint||FILTER,flip:p.flip});stats.drawn++;
+ /* 시계가 있는 방의 등은 바닥 빛과 함께 가라앉는다(밝기는 다섯 단계로만 — 필터 가짓수를 늘리지 않게) */const k=p.lit?Math.round(dimAt(typeof time==='number'?time:0)*5)/5:1,f=p.tint||FILTER;
+ const go=()=>drawAssetFrame3(p.path,p.frame,x,y,p.height*z,{alpha:over?.42:1,filter:k<1?(f==='none'?'':f+' ')+'brightness('+(.45+.55*k).toFixed(2)+')':f,flip:p.flip});stats.drawn++;
  /* 벽에 거는 것은 문(R83)·벽걸이(R1441)와 같은 '세로 월드 평면'에 싣는다: 벽 면과 깊이가 맞아 묻히지 않는다 */
  const plane=p.wall==='n'?{ax:p.gx-1,ay:p.gy+.02,bx:p.gx+1,by:p.gy+.02}:p.wall==='w'?{ax:p.gx+.02,ay:p.gy-1,bx:p.gx+.02,by:p.gy+1}:null;
  return ctx.scope?ctx.scope(plane?{id:p.id,kind:'prop',x:p.gx,y:p.gy,bodyPath:p.path,alive:true,presentationOnly:true,r83DoorPlane:plane}:{id:p.id,kind:'prop',x:p.bx,y:p.by,bodyPath:p.path,groundAligned:false,alive:false,presentationOnly:true},go):go();}
@@ -158,7 +159,8 @@ function flat(r,m){const T=r.T,G=new T.Group();G.name='r1620-floor';G.userData.r
   const mat=new T.MeshBasicMaterial({...base,color:new T.Color(o.color??0xffffff),opacity:0,polygonOffsetFactor:-2-(o.z||0)}),me=add(g,mat,.012+.004*(o.z||0),-24+(o.z||0),'r1620-decal');const q=pic(path),set=im=>{if(r.disposed)return;const t=new T.Texture(im);t.colorSpace=T.SRGBColorSpace;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=Math.min(8,r.renderer?.capabilities?.getMaxAnisotropy?.()||1);t.needsUpdate=true;own(t);mat.map=t;mat.opacity=o.a??1;mat.needsUpdate=true;};q.ready?set(q.im):q.wait.push(set);}
  if((m.z.line||[]).length)add(strips(T,m.z.line),new T.MeshBasicMaterial({...base,vertexColors:true,polygonOffsetFactor:-8}),.034,-15,'r1620-line');
  const solid={side:T.DoubleSide,toneMapped:false},live=[];if(m.z.vig?.length)add(vignette(T,m.z.vig,m.z.dark??0x050304),new T.MeshBasicMaterial({...base,vertexColors:true,polygonOffsetFactor:-1}),.006,-26,'r1620-vig');
- if(m.z.glow?.length){const me=add(pools(T,m.z.glow),new T.MeshBasicMaterial({...base,vertexColors:true,blending:T.AdditiveBlending,polygonOffsetFactor:-9}),.036,-14,'r1620-glow');/* 시계가 있는 방만: 멎는 동안 가라앉는다 */if(m.z.hand?.length){let at=1;live.push(t=>{const k=dimAt(t);if(k===at)return;at=k;me.material.color.setScalar(k);});}}
+ if(m.z.glow?.length){const me=add(pools(T,m.z.glow),new T.MeshBasicMaterial({...base,vertexColors:true,blending:T.AdditiveBlending,polygonOffsetFactor:-9}),.036,-14,'r1620-glow');/* 시계가 있는 방만: 멎는 동안 가라앉는다 */if(m.z.hand?.length){const v=m.z.vig?.[0],g=v&&new T.BufferGeometry();let hush=null;if(g){g.setAttribute('position',new T.Float32BufferAttribute([v[0],0,v[1],v[2],0,v[1],v[2],0,v[3],v[0],0,v[3]],3));g.setIndex([0,2,1,0,3,2]);g.computeBoundingSphere();hush=add(g,new T.MeshBasicMaterial({...base,color:new T.Color(m.z.dark??0x050304),opacity:0,polygonOffsetFactor:-1}),.007,-25,'r1620-hush');hush.visible=false;}
+  let at=1;live.push(t=>{const k=dimAt(t);if(k===at)return;at=k;me.material.color.setScalar(k);if(hush){hush.visible=k<1;hush.material.opacity=(1-k)*.38;}});}}
  if(m.z.ribbon?.length){const q=satin(T,m.z.ribbon,m.z.satin),me=add(q.g,new T.MeshBasicMaterial({...solid,vertexColors:true,transparent:true,depthWrite:false}),0,-13,'r1620-ribbon');let at=-1;live.push(t=>{if(Math.abs(t-at)<1/40)return;at=t;q.put(t,typeof player!=='undefined'?player:null);me.geometry.attributes.position.needsUpdate=true;me.geometry.attributes.color.needsUpdate=true;});}
  if(m.z.hand?.length){const q=needles(T,m.z.hand),me=add(q.g,new T.MeshBasicMaterial({...solid,color:new T.Color(0x9c2026)}),0,-12,'r1620-hand');let at=-1;live.push(t=>{const n=beats(t);if(n===at)return;at=n;q.put(t);me.geometry.attributes.position.needsUpdate=true;});}
  m.live=live;
