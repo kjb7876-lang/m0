@@ -42,9 +42,9 @@ const BEATS={fire:t=>.92+.1*Math.sin(t*9.1)+.05*Math.sin(t*23.7),// 횃불(예�
  signal:(t,p)=>{const u=t%p;return u<1.4?.95+.17*Math.sin(Math.PI*u/1.4):.95;},// 신호가 바뀌는 순간만 환해짐
  heart:(t,p)=>{const u=(t%p)/p;return .92+.17*bump(u,.12,.1)+.11*bump(u,.36,.1);}};
 function pulse(kind,t,p){const f=BEATS[kind];if(!f||!fin(t)||!(p>0))return 1;const v=f(t,p);return fin(v)?clamp(v,.78,1.2):1;}
-// ── 떠다니는 것 ── R123 불티 자리(화면 안 6~14점)에 부마다 다른 것. rise 오름 · drift 떠돎 · blow 바람 · fall 떨어짐 · gather 한 점으로
+// ── 떠다니는 것 ── R123 불티 자리(화면 안 6~14점)에 부(와 마지막 꿈의 고비)마다 다른 것. rise 오름 · drift 떠돎 · blow 바람 · fall 떨어짐 · gather 한 점으로
 const mote=(c,mode,v,a,len=0)=>({c,mode,v,a,len}),MOTES={guard:null,ward:mote('206,226,212','drift',.3,.34),sins:mote('255,196,118','rise',.55,.6),control:mote('206,214,232','fall',.75,.42,3),moon:mote('186,200,246','rise',.35,.5),
- sand:mote('236,198,116','blow',1.6,.6),castle:mote('226,214,196','fall',.4,.45),blue:mote('150,214,212','fall',4.2,.4,9),cult:mote('232,160,226','gather',.8,.62),rest:mote('255,210,146','rise',.35,.4)};
+ sand:mote('236,198,116','blow',1.6,.6),castle:mote('226,214,196','fall',.4,.45),blue:mote('150,214,212','fall',4.2,.4,9),cult:mote('232,160,226','gather',.8,.62),'finale:trial':mote('226,208,186','fall',.3,.4),'finale:bond':mote('232,160,226','gather',.9,.6),'finale:mirror':mote('214,220,236','rise',.22,.42),rest:mote('255,210,146','rise',.35,.4)};
 function moteOf(m){if(!m)return null;const wrap=(e,w,h)=>{if(e.y<-12){e.y=h+10;e.x=Math.random()*w;}else if(e.y>h+12){e.y=-10;e.x=Math.random()*w;}if(e.x>w+12)e.x=-10;else if(e.x<-12)e.x=w+10;};
  return{c:m.c,len:m.len,alpha:(e,h)=>m.a*(m.mode==='gather'?clamp(e.r1671??1,0,1):.45+.55*Math.abs(Math.sin(e.w*.6))),
   move(e,dt,w,h){const v=e.v*m.v,s=Math.sin(e.w);if(m.mode==='rise'){e.y-=v*dt;e.x+=s*10*dt;}else if(m.mode==='drift'){e.y+=s*v*dt;e.x+=Math.cos(e.w*.7)*v*dt;}else if(m.mode==='blow'){e.x+=(v+18*s)*dt*2;e.y+=(6+10*s)*dt;}else if(m.mode==='fall'){e.y+=v*dt;e.x+=m.len?0:s*8*dt;}
@@ -52,14 +52,14 @@ function moteOf(m){if(!m)return null;const wrap=(e,w,h)=>{if(e.y<-12){e.y=h+10;e
    wrap(e,w,h);}};}
 // ── 처치 울림: 지연(초)·크기 셋, 저역통과(Hz) ──
 const echo=(a,b,c,lp)=>({taps:[a,b,c],lp}),SPACE={guard:echo([.06,.32],[.13,.2],[.22,.11],1500)/* 예전 울림과 같은 값 */,ward:echo([.035,.34],[.07,.24],[.11,.15],2600),sins:echo([.09,.3],[.19,.22],[.32,.14],1300),control:echo([.045,.3],[.09,.26],[.135,.2],3400),moon:echo([.12,.26],[.25,.18],[.42,.12],950),
- sand:echo([.05,.2],[.1,.1],[.16,.05],1900),castle:echo([.12,.34],[.26,.24],[.43,.15],1700),blue:echo([.08,.26],[.17,.18],[.3,.11],760),cult:echo([.1,.34],[.2,.27],[.36,.12],1150),rest:null};
+ sand:echo([.05,.2],[.1,.1],[.16,.05],1900),castle:echo([.12,.34],[.26,.24],[.43,.15],1700),blue:echo([.08,.26],[.17,.18],[.3,.11],760),cult:echo([.1,.34],[.2,.27],[.36,.12],1150),mirror:echo([.055,.36],[.11,.3],[.22,.2],4600)/* 유리에 부딪혀 밝게 되돌아온다 */,rest:null};
 // ── 지금 상태 ──
 const now={vig:1,open:1,lx:0,ly:0,music:1,zoom:1},cur={room:null,part:null,seg:null,rest:false,depth:.5,x0:0,y0:0,walked:0,phase:null,since:0,poll:0,door:null,gather:null,flinch:0,life:0};
 const ORDER={};if(S)for(const [id,z] of Object.entries(S.zones))(ORDER[z.part]||=[]).push(id);
 const depthOf=id=>{const l=S&&ORDER[S.zoneOf(id)?.part];return l?.length>1?l.indexOf(id)/(l.length-1):.5;};
 /* 꿈의 결: 에피소드 하나에 한 벌(같은 객체여야 바뀐 것으로 보지 않는다) */
 const dreams={},dreamPart=r=>{const P=window.__STORYWORLD_DREAM_PRESS_R1677__,D=window.__STORYWORLD_DREAM_SCORE_R1677__;if(!P||!D||!P.owns(r))return null;const c=D.chapterOf(r.samongR103.zone),f=D.episodes[c]?.feel;return f?dreams[c]||=Object.freeze({id:'dream:'+c,dream:true,space:f.space,hit:f.hit,music:f.music,cam:f.cam,tone:Object.freeze({vig:1})}):null;};
-const partHere=()=>{const r=G(()=>room,null);if(!S||!prefs.on||!r||!r.id)return null;if(r.samongR103)return G(()=>dreamPart(r),null);if(G(()=>layer,'')!=='STORY'||r.samongR103||r.survivalR600||r.towerR193||r.exploration?.samongR103||r.exploration?.samongR115)return null;return S.partOf(r.id);};
+const partHere=()=>{const r=G(()=>room,null);if(!S||!prefs.on||!r||!r.id)return null;if(r.samongR103)return G(()=>dreamPart(r),null);if(r.id==='cult04'&&!r.survivalR600&&G(()=>layer,'')==='DREAM')return G(()=>window.__STORYWORLD_DREAM_SCORE_R1677__.finaleOf(r),null);/* 마지막 꿈: 시련·지배 연결·거울 */if(G(()=>layer,'')!=='STORY'||r.samongR103||r.survivalR600||r.towerR193||r.exploration?.samongR103||r.exploration?.samongR115)return null;return S.partOf(r.id);};
 const R78=()=>window.__STORYWORLD_WORLD_COMBAT_R78__;
 function enter(r,part){const fresh=r!==cur.room;cur.room=r;cur.part=part;cur.seg=null;cur.poll=0;cur.flinch=0;cur.door=cur.gather=null;if(fresh){cur.phase=null;cur.since=0;cur.walked=0;cur.x0=player?.x||0;cur.y0=player?.y||0;}/* 껐다 켜도 걸어온 길은 기억한다 */if(!part){sendSpace(null);return;}
  cur.rest=part.id==='rest';cur.depth=depthOf(r.id);cur.life=player?.hp||0;const L=r.exploration,w=L?.worldWardR81;cur.gather=Array.isArray(w?.gatherBounds)?w.gatherBounds:w?.gatherAnchor?[w.gatherAnchor.x-4,w.gatherAnchor.y-4,w.gatherAnchor.x+4,w.gatherAnchor.y+4]:null;cur.door=L?.worldR74?.doors?.find(d=>d.id===L.bossDoorId)||null;sendSpace(on('space')?SPACE[part.space||part.id]:null);}
@@ -67,6 +67,7 @@ let sent;function sendSpace(s){if(sent===s)return;sent=s;stats.spaces++;try{wind
 function poll(){const r=cur.room,p=player,c=R78(),phase=G(()=>c.controlled(r)?c.state(r)?.phase??null:null,null);if(phase!==cur.phase){cur.phase=phase;cur.since=0;}
  cur.walked=Math.max(cur.walked,Math.hypot(p.x-cur.x0,p.y-cur.y0));const g=cur.gather,toGather=g?Math.hypot(Math.max(g[0]-p.x,0,p.x-g[2]),Math.max(g[1]-p.y,0,p.y-g[3])):Infinity,toDoor=cur.door?Math.hypot(cur.door.x-p.x,cur.door.y-p.y):Infinity;
  const boss=!!r.engaged&&(r.enemies||[]).some(e=>(e.boss||e.persona)&&e.hp>0&&e.spawnState!=='hidden'&&e.spawnState!=='dead');
+ if(cur.part.id.startsWith('finale:')){const s=String(r.encounterStage||''),seg=r.persona?.phase==='complete'?'exit':r.engaged||s==='active'?'boss':/Ready$/.test(s)?'gate':'road';if(seg!==cur.seg){cur.seg=seg;stats.segments++;}return;}
  if(cur.part.dream){const seg=boss?'boss':window.__STORYWORLD_DREAM_PRESS_R1677__.segment(r)||'road';if(seg!==cur.seg){cur.seg=seg;stats.segments++;}return;}
  const seg=segmentOf({rest:cur.rest,phase,engaged:!!r.engaged,boss,cleared:!!r.cleared,walked:cur.walked,toGather,toDoor,since:cur.since},cur.seg);if(seg!==cur.seg){cur.seg=seg;stats.segments++;}}
 const TAU_LIGHT=.9,TAU_MUSIC=1.1,TAU_CAM=1.15;

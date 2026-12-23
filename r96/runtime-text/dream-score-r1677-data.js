@@ -130,5 +130,17 @@ const nodes=Object.freeze({
 const chapterOf=id=>{const m=/^sz(?:115|162|173)-(S-?0\d|R[A-G]|P|M)/.exec(String(id||''));return m?m[1].replace(/^S-?0/,'S-0'):null;};
 const zoneOf=id=>{const c=chapterOf(id);if(!c||!episodes[c])return null;return zones[String(id).replace(/^sz115-/,'')]||episodes[c].base;};
 const nodeOf=id=>nodes[String(id||'').replace(/^sz115-/,'')]||null;
-window.__STORYWORLD_DREAM_SCORE_R1677__=Object.freeze({revision:REV,episodes,zones,nodes,chapterOf,zoneOf,nodeOf});
+// ── 마지막 꿈 ── 제8부 몽령경(cult04)의 꿈 층: 시련 여섯 → 교주의 지배 연결 여섯 → 거울의 제단에서 깨어나는 페르소나(히든 결전).
+//  에필로그는 진료기록과 글만 나오고 싸움이 없어 표가 없다. 보스의 기믹·그림은 보스전 쪽(R1640)이 맡고, 여기는 빛·소리·타격 결만 정한다.
+const hold=o=>{for(const v of Object.values(o))if(v&&typeof v==='object')hold(v);return Object.freeze(o);};
+const finale=hold({
+ /* 시련 여섯: 지나온 부의 보스가 한꺼번에 선다. 새벽빛 없는 바랜 방 */
+ trial:{id:'finale:trial',space:'sins',tone:{edge:[30,24,34],key:[232,222,206],air:[70,62,74],filter:' saturate(.84) contrast(1.08)'},pulse:{kind:'candle',period:3.4},hit:{stop:1.06,push:.96,shake:1.06,fade:.92},cam:{rally:.95,door:1.03},music:{rally:1.1,calm:.6}},
+ /* 지배 연결: 신경선 여섯 갈래가 한 심장으로 뛴다 */
+ bond:{id:'finale:bond',space:'cult',tone:{edge:[34,4,58],key:[230,186,250],air:[92,40,116],filter:' hue-rotate(-20deg) saturate(.96) contrast(1.1)'},pulse:{kind:'heart',period:1.15},hit:{stop:1.08,push:.9,shake:1.1,fade:.94},cam:{rally:.955,door:1.04},music:{rally:1.13,calm:.5}},
+ /* 히든 결전: 거울의 이쪽과 저쪽. 왼쪽은 식은 은빛, 오른쪽은 욕망의 붉은빛 */
+ mirror:{id:'finale:mirror',space:'mirror',tone:{vig:.92,edge:[26,42,84],edge2:[116,10,34],key:[222,226,240],air:[64,58,76],filter:' saturate(.78) contrast(1.12)'},pulse:{kind:'heart',period:2.3},hit:{stop:1.14,push:.86,shake:.92,fade:.86},cam:{rally:.96,door:1.05},music:{rally:1.06,calm:.45}}});
+const finaleOf=r=>{if(!r||typeof r!=='object')return null;const s=r.encounterStage,a=s==='active'?r.activeEncounter:null,p=r.persona?.phase;
+ if(p==='ready'||p==='fight'||p==='complete'||s==='personaReady'||a==='persona')return finale.mirror;return s==='cosmicReady'||s==='bossReady'||a==='cosmic'||a==='finalBoss'||a==='boss'?finale.bond:finale.trial;};
+window.__STORYWORLD_DREAM_SCORE_R1677__=Object.freeze({revision:REV,episodes,zones,nodes,finale,chapterOf,zoneOf,nodeOf,finaleOf});
 })();
