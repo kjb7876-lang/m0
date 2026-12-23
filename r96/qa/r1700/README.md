@@ -25,7 +25,7 @@ SW_URL=http://127.0.0.1:4411/m0/ SCN=story:dist06 node entry.mjs      # 지역�
 
 ## CPU 검사
 
-`r1702`~`r1714-*-cpu-check.cjs` 는 CI 에서 돕니다. `fail-first-*.txt` 는 고치기 전 코드에서 실패한 기록입니다.
+`r1702`~`r1716-*-cpu-check.cjs` 는 CI 에서 돕니다. `fail-first-*.txt` 는 고치기 전 코드에서 실패한 기록입니다.
 
 ## 그림 미리 풀기(R1714)
 

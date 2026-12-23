@@ -2212,6 +2212,10 @@ jobs:
         run: node r96/qa/r1700/r1713-shader-reuse-cpu-check.cjs
       - name: Verify R1714 soon-needed pictures are decoded off the main thread
         run: node r96/qa/r1700/r1714-decode-ahead-cpu-check.cjs
+      - name: Verify R1715 effect overlap trimming gives the same picture with less work
+        run: node r96/qa/r1700/r1715-overlap-pass-cpu-check.cjs
+      - name: Verify R1716 per-draw lookups are not repeated
+        run: node r96/qa/r1700/r1716-repeat-work-cpu-check.cjs
       - name: R986 Seoha passive Dots sheets (summon gate SE-07, time-room dial SE-06; falls back to R949 drawings; NaN-safe) CPU check
         run: node r96/qa/r986/r986-cpu-check.cjs
       - name: R995 Seoha passive Dots r2 sheets (time-room wave SE-06 r2, rewind burst SE-05 r2; falls back; NaN-safe) CPU check
