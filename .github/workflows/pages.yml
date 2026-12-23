@@ -974,6 +974,8 @@ jobs:
         run: node r96/qa/r1396/r1396-cpu-check.cjs
       - name: R1780 one-tap 2D/3D mob switch button CPU check
         run: node r96/qa/r1780/r1780-cpu-check.cjs
+      - name: R1781 survival mode follows the 2D/3D button CPU check
+        run: node r96/qa/r1781/r1781-cpu-check.cjs
       - name: R1397 draw cache budgets for big sheets (PC outline 14M, idle textures 60s) + hero sheet pre-upload CPU check
         run: node r96/qa/r1397/r1397-cpu-check.cjs
       - name: R1474 screen-size texture copies (1/2 at x2, 1/4 at x4, mipmapped only, restore when drawn bigger) CPU check
@@ -1046,6 +1048,8 @@ jobs:
         run: node r96/qa/r1622/r1622-cpu-check.cjs
       - name: R1623 fourth trumpet of the reverse dream (train platform, broken stairs, victory ceremony, last carriage) shows the scenes of the final text CPU check
         run: node r96/qa/r1623/r1623-cpu-check.cjs
+      - name: R1624 fifth trumpet of the reverse dream (red bridge, swamp of doors, leaning houses, the lesson, hanging things, city that eats endings, Balrog altar) shows the scenes of the final text CPU check
+        run: node r96/qa/r1624/r1624-cpu-check.cjs
       - name: R1441 odd-angle and floating props fixed on every map (wall art hugs the wall plane, mid-room wall art and buried props removed) CPU check
         run: node r96/qa/r1441/r1441-cpu-check.cjs
       - name: R1374 2D heroes attack left/right only and move only by blink (summons, towers, co-op mates, 2D-mode hero) CPU check
@@ -1272,6 +1276,24 @@ jobs:
         run: node r96/qa/r1563/r1563-cpu-check.cjs
       - name: Check R1564b just-dodge slow motion, cinema boss camera and boss wind-up glow
         run: node r96/qa/r1564b/r1564b-cpu-check.cjs
+      - name: Check R1640 boss gimmicks, entry cut-in, phase staging and signature call-outs
+        run: node r96/qa/r1640/r1640-cpu-check.cjs && python3 r96/qa/r1640/sheet-check.py
+      - name: Check R1643 dream confrontation steps solved by cutting or standing, and their boss staging
+        run: node r96/qa/r1640/r1643-cpu-check.cjs
+      - name: Check R1670 region score table and the road-device compass goal
+        run: node r96/qa/r1670/r1670-cpu-check.cjs
+      - name: Check R1671 per-part light, music, camera breathing and hit feel by segment
+        run: node r96/qa/r1671/r1671-cpu-check.cjs
+      - name: Check R1672 region formations, waking, walking tempo and rally shapes
+        run: node r96/qa/r1672/r1672-cpu-check.cjs
+      - name: Check R1672 formations in the built game (real engine in Node)
+        run: node r96/qa/r1672/r1672-play-check.cjs
+      - name: Check R1674 route devices, arrow and three effects
+        run: node r96/qa/r1674/r1674-cpu-check.cjs && python3 r96/qa/r1674/r1674-art-check.py
+      - name: Check R1674 route devices in the built game (real engine in Node)
+        run: node r96/qa/r1674/r1674-play-check.cjs
+      - name: Check R1676 stacked effects never bury a living body
+        run: node r96/qa/r1676/r1676-cpu-check.cjs
       - name: Check R1720 reduced motion, coop and off gates, and low frame rate attack start
         run: node r96/qa/r1720/r1720-cpu-check.cjs
       - name: Check R1721 guide crosses the portal it walked to when planning was skipped
@@ -2166,6 +2188,26 @@ jobs:
         run: node r96/qa/r1573/r1573-cpu-check.cjs
       - name: R1574 앞질러 맞은 기본 공격에도 잔상이 나오기(CPU)
         run: node r96/qa/r1574/r1574-cpu-check.cjs
+      - name: R1702 렉 — 사몽 몹 이름표를 매번 다시 찾지 않기(CPU)
+        run: node r96/qa/r1700/r1702-name-table-cpu-check.cjs
+      - name: R1703 렉 — 3D 장면 변환기가 같은 그림을 더 적은 계산으로(CPU)
+        run: node r96/qa/r1700/r1703-scene-cpu-check.cjs
+      - name: R1704 렉 — 이펙트 조각을 새로 만들지 않고 다시 쓰기(CPU)
+        run: node r96/qa/r1700/r1704-row-pool-cpu-check.cjs
+      - name: R1705 렉 — 한 장면을 세 번 그릴 때 행렬·빛 계산을 되풀이하지 않기(CPU)
+        run: node r96/qa/r1700/r1705-frame-passes-cpu-check.cjs
+      - name: R1706 렉 — 캐릭터 테두리를 정수 셈으로 굽기, 그림은 그대로(CPU)
+        run: node r96/qa/r1700/r1706-outline-bake-cpu-check.cjs
+      - name: R1707 화면 밖 몹 쉬기 CPU 검사
+        run: node r96/qa/r1700/r1707-offscreen-rest-cpu-check.cjs
+      - name: R1708 조형물 한 번만 훑기 CPU 검사
+        run: node r96/qa/r1700/r1708-props-once-cpu-check.cjs
+      - name: R1709 지역에 들어설 때의 지형 멈춤 CPU 검사
+        run: node r96/qa/r1700/r1709-terrain-entry-cpu-check.cjs
+      - name: R1710 그림을 헛되이 푸는 일 빼기 CPU 검사
+        run: node r96/qa/r1700/r1710-image-decode-cpu-check.cjs
+      - name: Verify R1711 region building and saved tower roster (CPU)
+        run: node r96/qa/r1700/r1711-region-build-cpu-check.cjs
       - name: R986 Seoha passive Dots sheets (summon gate SE-07, time-room dial SE-06; falls back to R949 drawings; NaN-safe) CPU check
         run: node r96/qa/r986/r986-cpu-check.cjs
       - name: R995 Seoha passive Dots r2 sheets (time-room wave SE-06 r2, rewind burst SE-05 r2; falls back; NaN-safe) CPU check
