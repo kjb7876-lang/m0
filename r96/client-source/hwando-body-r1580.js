@@ -4,6 +4,7 @@
 //  · 붙이는 법: 예전 몸(r1302)·예전 두건(r1550)을 받으러 갈 때 주소만 새 파일로 바꾼다(R1320c 칼과 같은 방식). 예전 파일은 그대로 있다.
 //    새 몸을 못 받으면 예전 몸 + 예전 두건으로 돌아간다(꼭짓점 순서가 다른 두 파일이 섞이지 않게).
 //  · 망토: 움직이는 반대쪽으로 자락이 날리고 멈추면 가라앉는다(망토 관절 8개만 돌림). 판정·피해·저장·속도는 안 건드린다.
+//  · 걷기: R1310 이 장화를 자기 발목 뼈로 옮겨 묶어 이름이 같은 새 몸 발목과 갈리던 것을 막는다(발목이 안 굽고 발이 더 미끄러졌음). 구운 무게를 지키고 새 몸 발목을 걷기가 움직이게 한다.
 //  · 탑 완전 3D: 발치 그늘과 붉은 바닥에서 튄 빛을 밑단·장화에만 약하게 넣는다.
 //  · 끄기: localStorage storyworld.r1580.body=off 또는 주소 ?body80=0 뒤 새로고침 → 예전 몸.
 (()=>{'use strict';
@@ -11,7 +12,7 @@ if(typeof window==='undefined'||window.__STORYWORLD_HWANDO_BODY_R1580__)return;
 const REV='R1580-hwando-body-1',KEY='storyworld.r1580.body',GLB='assets/r1580/hwando-3d.glb',HOOD='assets/r1580/hwando-hood.bin';
 const SWAP=Object.freeze([[/^((?:.*\/)?)assets\/r1302\/hwando-3d\.glb([?#].*)?$/,GLB],[/^((?:.*\/)?)assets\/r1550\/hwando-hood\.bin([?#].*)?$/,HOOD]]);
 const G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}},fin=Number.isFinite,clamp=(v,a,b)=>v<a?a:v>b?b:v;
-const stats={routed:0,fellBack:0,attached:0,frames:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e&&e.stack||e).slice(0,300);};
+const stats={routed:0,fellBack:0,attached:0,kept:0,frames:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e&&e.stack||e).slice(0,300);};
 // 켬·끔은 새로고침 때 한 번 정한다(도중에 바꾸면 몸과 두건의 짝이 어긋난다)
 let active=G(()=>localStorage.getItem(KEY),null)!=='off';{const m=/[?&]body80=([01])\b/.exec(G(()=>location.search,'')||'');if(m)active=m[1]==='1';}
 function route(u,on){if(!on||typeof u!=='string')return u;for(const [re,to] of SWAP){const m=re.exec(u);if(m)return m[1]+to+(m[2]||'');}return u;}
@@ -24,6 +25,17 @@ function servedApi(api,on){if(!api||api.__r1580||typeof api.inspect!=='function'
  return Object.freeze({...api,__r1580:true,inspect:()=>{const i=api.inspect();return i&&typeof i.glbPath==='string'?{...i,glbPath:route(i.glbPath,on())}:i;}});}
 // 자리에 놓이는 순간 한 번만 감싼다. 뒤에 덧붙이는 R561 은 감싼 것을 이어받으므로 서로 다시 감싸지 않는다
 function wrapApi(){const K='__STORYWORLD_HWANDO3D_R1302__';let cur=servedApi(window[K],()=>active);Object.defineProperty(window,K,{configurable:true,enumerable:true,get:()=>cur,set:v=>{cur=servedApi(v,()=>active);}});}
+// ── 걷기(R1310)와 발목 ── R1310 은 걷기 클립을 받을 때 장화 꼭짓점을 자기가 더한 발목 뼈(Sole_*, 정강이와 같은 방향)로 옮겨 묶는다.
+//  새 몸에는 같은 이름의 발목이 이미 있어 걷기는 내 발목을 돌리고 장화는 R1310 뼈에 묶였다. → 걷기가 가정하는 방향으로 내 발목의 기본 방향만 맞추고(모양 그대로), 옮겨 묶은 무게는 구운 값으로 되돌린다.
+function squareAnkle(T,sk,b){const i=sk.bones.indexOf(b),j=sk.bones.indexOf(b.parent);if(i<0||j<0)return;
+ const m=new T.Matrix4().makeTranslation(-b.position.x,-b.position.y,-b.position.z).multiply(sk.boneInverses[j]);sk.boneInverses=sk.boneInverses.slice();sk.boneInverses[i]=m;b.quaternion.identity();}
+const kept=new WeakSet();
+function keepRig(T,clip,root){if(!clip||clip.name!=='Walk'||!root||root.name!=='r1305-hwando-3d-model'||kept.has(root))return null;let body=null;root.traverse(o=>{if(!body&&o.isSkinnedMesh&&!o.material?.userData?.r1305Ink)body=o;});
+ const sk=body?.skeleton,g=body?.geometry?.attributes,B=n=>sk.bones.find(b=>b.name===n);if(!sk||!g||!g.skinIndex||!g.skinWeight||!B('Cloak_0')||!B('Sole_L')||!B('Sole_R'))return null;
+ kept.add(root);squareAnkle(T,sk,B('Sole_L'));squareAnkle(T,sk,B('Sole_R'));root.updateMatrixWorld(true);const I=g.skinIndex.array.slice(),W=g.skinWeight.array.slice();
+ return()=>{g.skinIndex.array.set(I);g.skinWeight.array.set(W);g.skinIndex.needsUpdate=g.skinWeight.needsUpdate=true;stats.kept++;};}
+function wrapMixer(){const T=G(()=>window.__STORYWORLD_PHASE1__.controller.state.three.T,null),P=T&&T.AnimationMixer&&T.AnimationMixer.prototype;if(!P||!P.__r1310||P.__r1580)return;const base=P.clipAction;
+ P.clipAction=function(clip,root,...a){let back=null;try{back=keepRig(T,clip,root||this.getRoot?.());}catch(e){fail(e);}try{return base.call(this,clip,root,...a);}finally{if(back)back();}};Object.defineProperty(P,'__r1580',{value:true});}
 // ── 망토 흔들림 ── 상태 {x,z}: 자락 끝이 기우는 방향·크기(라디안, 몸 기준 x 왼쪽 z 앞). 용수철(감쇠비 .75)이라 멈추면 한 번 되돌아 흔들리고 가라앉는다.
 const MAX=.42,GAIN=.055,WN=9,ZETA=.75;
 function sway(s,o){const dt=fin(o&&o.dt)&&o.dt>0?Math.min(o.dt,.05):0,V=v=>fin(v)?clamp(v,-9,9):0;let x=fin(s.x)?s.x:0,z=fin(s.z)?s.z:0,vx=fin(s.vx)?s.vx:0,vz=fin(s.vz)?s.vz:0;
@@ -77,7 +89,7 @@ function wrapMO(){const M=window.__STORYWORLD_TOWER_MOTION_R1503__;if(!M||M===mo
  const W=Object.freeze({...M,__r1580:true,prep(T,a,role,opt){const r=M.prep(T,a,role,opt);if(role==='hero'&&a)tower={a,T};return r;},
   place(a,s,now){const r=M.place(a,s,now);try{if(tower&&tower.a===a){const x=attach(tower.T,a.inner||a.obj);if(x){last=x;step(x,now);ground(tower.T,x);const o=a.obj,gy=o.position.y;x.lit.value.set(gy,Math.max(1e-6,x.k.y),roomFade(o.position.x,o.position.z));spots(tower.T,x,o.parent,gy,o.rotation.y,now);if(standing&&standing!==x)dropSpots(standing);standing=x;}}}catch(e){fail(e);}return r;}});window.__STORYWORLD_TOWER_MOTION_R1503__=W;mo=W;}
 try{wrap();if(active)wrapApi();}catch(e){fail(e);}
-(function loop(ms){if(active)try{wrapMO();hostStep((fin(ms)?ms:0)/1000);}catch(e){fail(e);}requestAnimationFrame(loop);})();
+(function loop(ms){if(active)try{wrapMixer();wrapMO();hostStep((fin(ms)?ms:0)/1000);}catch(e){fail(e);}requestAnimationFrame(loop);})();
 window.__STORYWORLD_HWANDO_BODY_R1580__=Object.freeze({revision:REV,glb:GLB,hood:HOOD,on:()=>active,set:v=>{G(()=>localStorage.setItem(KEY,v?'on':'off'));return !!v;},pure:Object.freeze({route,servedApi,sway,lean,MAX,groundLight,groundPatch,lightPixel,roomFade,contact,footSpot,SPOT}),
  inspect:()=>({revision:REV,on:active,...stats,sway:last?{x:+last.s.x.toFixed(3),z:+last.s.z.toFixed(3)}:null,lastError})});
 })();
