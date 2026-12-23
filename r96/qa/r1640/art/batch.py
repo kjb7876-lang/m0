@@ -1,5 +1,5 @@
 # 한 물건의 숨쉬기 8칸을 그린다(이미 그린 칸은 건너뜀)
-import sys, os, time; sys.path.insert(0,__import__('os').path.dirname(__import__('os').path.abspath(__file__)))
+import sys, os, time; sys.path.insert(0,'/tmp/r1640/art')
 import importlib
 from lib import reset,camera,rig,render
 mod=importlib.import_module(sys.argv[1]); names=sys.argv[2].split(','); N=int(sys.argv[3]) if len(sys.argv)>3 else 8; res=int(os.environ.get('RES','448')); sm=int(os.environ.get('SM','36'))

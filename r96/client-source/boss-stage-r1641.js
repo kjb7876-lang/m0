@@ -41,11 +41,15 @@ const CSS='#r1641Cut{position:absolute;top:28%;width:clamp(200px,28%,420px);heig
  +'#r1641Edge{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0}';
 function layerEl(id,tag){const s=document.getElementById('stage')||document.body;if(!document.getElementById('r1641Css')){const c=document.createElement('style');c.id='r1641Css';c.textContent=CSS;(document.head||s).appendChild(c);}const n=document.createElement(tag);n.id=id;n.style.pointerEvents='none';n.setAttribute('aria-hidden','true');s.appendChild(n);return n;}
 let cut=null;
+/* 휴대폰에서는 오른쪽 아래 회피·영웅 단추가 이름 줄(카드 아래 절반)을 가린다 → 이름을 단추 바깥에서 끝낸다. 미끄러져 들어오는 중이라 가로는 카드가 아니라 화면 테두리로 잰다 */
+function clearName(left){const nm=card.nm;nm.style.left=nm.style.right='';G(()=>{const s=(card.parentElement||document.body).getBoundingClientRect(),c=card.getBoundingClientRect(),top=c.top+c.height*.5;let gap=0;
+ for(const el of document.querySelectorAll('button')){const b=el.getBoundingClientRect();if(!(b.width>0&&b.height>0)||b.bottom<=top||b.top>=c.bottom)continue;const d=left?b.right-s.left:s.right-b.left;if(d>0&&d<c.width*.6)gap=Math.max(gap,d);}
+ if(gap)nm.style[left?'left':'right']=Math.round(gap+8)+'px';});}
 function cutIn(e,row){const still=lite(),q=project(e.x,e.y),left=q.x>G(()=>W,960)*.5,name=String(e.name||'').replace(/\s*\([^)]*\)\s*$/,''),i=name.lastIndexOf(' · ');
  cut={e,room,id:e.nativeId,name,still,left,age:0,dur:still?RULE.still:RULE.cut,pose:pose(e),fx:signature(e),tone:row.tone,drawn:-1};stats.cutins++;
  if(!card||!card.isConnected){card=layerEl('r1641Cut','div');const band=document.createElement('i');card.cv=document.createElement('canvas');band.appendChild(card.cv);card.nm=document.createElement('b');card.appendChild(band);card.appendChild(card.nm);}
  card.className=left?'l':'r';card.nm.textContent='';if(i>0){const s=document.createElement('small');s.textContent=name.slice(0,i);card.nm.appendChild(s);}const t=document.createElement('span');t.textContent=i>0?name.slice(i+3):name;card.nm.appendChild(t);
- card.style.visibility='visible';cutFrame();}
+ card.style.visibility='visible';clearName(left);cutFrame();}
 function endCut(){cut=null;if(card)card.style.visibility='hidden';}
 function cutFrame(){const c=cut,a=c.age,out=c.dur-a,k=Math.min(ease(a/(c.still?.12:RULE.rise)),ease(out/(c.still?.12:RULE.fall)));card.style.opacity=c.still?k.toFixed(3):'1';card.style.transform=c.still?'none':'translateX('+((c.left?-1:1)*(1-k)*104).toFixed(1)+'%)';
  const f=Math.floor(a*12);if(f===c.drawn)return;c.drawn=f;const cv=card.cv,b=G(()=>card.getBoundingClientRect(),null),dpr=clamp(G(()=>devicePixelRatio,1)||1,1,2),w=Math.round((b?.width||300)*dpr),h=Math.round((b?.height||220)*dpr);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}

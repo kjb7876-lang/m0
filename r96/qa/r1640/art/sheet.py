@@ -1,6 +1,6 @@
 # 기믹 물건 시트 만들기: 가만히 8장 → 24칸(솟기 6 · 가만히 8 · 부서지기 10), 6열 4행. 칸 크기 C.
 import sys, json, os
-sys.path.insert(0,__import__('os').path.dirname(__import__('os').path.abspath(__file__)))
+sys.path.insert(0,'/tmp/r1640/art')
 import numpy as np
 from PIL import Image
 from scipy.ndimage import gaussian_filter, map_coordinates, zoom as nzoom, label
@@ -11,8 +11,39 @@ SPEC={'root':(2.55,.03,.80,28,'cut','#D8461E'),'spiderleg':(2.75,-.02,.80,28,'cu
  'vial':(2.05,0,.78,28,'glass','#C7B84E'),'glasssnake':(2.35,0,.80,28,'glass','#58D0B0'),'plates':(1.75,0,.44,28,'glass','#C8C060'),'threads':(2.62,.03,1.10,28,'cut','#F06A86'),'coin':(1.85,0,.86,28,'glass','#F0B84A'),
  'cable':(2.5,0,.72,28,'cut','#E0404A'),'clawgap':(2.72,.04,.10,30,'warm','#F0B878'),'firstself':(2.66,0,.10,30,'warm','#BCD6EE'),'blade':(2.35,0,.86,30,'warm','#F0DEB0'),'darkwater':(2.45,0,.98,30,'warm','#8FE0D0'),
  'ampoule':(2.2,.05,.24,30,'glass','#E09A4A'),'safetile':(2.6,0,.08,30,'warm','#F0D070'),'brokenpillar':(2.45,.14,.66,30,'warm','#F0B878'),'lightpillar':(2.8,0,1.08,30,'warm','#BFE6F0'),'fluor':(2.55,0,.98,30,'warm','#D6F4E8'),
- 'brazier':(2.2,0,.84,30,'warm','#F0A050'),'coolslab':(2.72,0,.08,30,'warm','#C8D8DC')}
-FLOOR={'clawgap','firstself','safetile','coolslab'}; ABOVE={'threads'}
+ 'brazier':(2.2,0,.84,30,'warm','#F0A050'),'coolslab':(2.72,0,.08,30,'warm','#C8D8DC'),
+ 'leakcircuit':(2.6,0,0.78,28,'cut','#C96A3A'),
+ 'rewindreel':(2.5,0,0.82,28,'cut','#7C8FC0'),
+ 'doorlink':(2.6,0,0.64,28,'cut','#D8604E'),
+ 'darkcore':(2.5,0,0.76,28,'cut','#8E8AD0'),
+ 'powercoupling':(2.6,0,0.72,28,'cut','#E0964A'),
+ 'pipejoint':(2.5,0,0.76,28,'cut','#F0743A'),
+ 'boundshard':(2.7,0.02,0.78,28,'cut','#B48AF0'),
+ 'commandring':(2.3,0,0.8,28,'cut','#E8AE4E'),
+ 'orderthread':(2.3,0,0.78,28,'cut','#F07C9A'),
+ 'leashpost':(2.5,0,0.74,28,'cut','#E08AB4'),
+ 'bindchain':(2.6,0,0.8,28,'cut','#A67AE0'),
+ 'loopring':(2.6,0,0.88,28,'cut','#62A8F0'),
+ 'circuitslab':(2.6,0,0.82,28,'cut','#6AE0B0'),
+ 'unioncircuit':(2.4,0,0.74,28,'cut','#F0705C'),
+ 'goldcircuit':(2.3,0,0.86,28,'cut','#F0CC6A'),
+ 'spaceknot':(2.6,0,0.86,28,'cut','#F04A5C'),
+ 'shellgap':(2.72,0,0.12,30,'warm','#F0B878'),
+ 'ranksgap':(2.75,0,0.58,30,'warm','#BFDCE4'),
+ 'threshold':(2.6,0,0.8,30,'warm','#F0D09A'),
+ 'blankdial':(2.66,0,0.08,30,'warm','#E0CCF0'),
+ 'blindnook':(2.7,0,0.74,30,'warm','#C8D4E4'),
+ 'citygate':(2.75,0,0.72,30,'warm','#F0CC8A'),
+ 'sidewalk':(2.7,0,0.82,30,'warm','#A6F0CC'),
+ 'flute':(2.35,0,0.24,30,'glass','#D8DC8A'),
+ 'emptypath':(2.72,0,0.08,30,'warm','#DCD4F0'),
+ 'sandpath':(2.75,0,0.08,30,'warm','#F0CC8A'),
+ 'ordergap':(2.6,0,0.08,30,'warm','#8AF0DC'),
+ 'recordcopy':(2.2,0.06,0.16,30,'warm','#E8D8B0'),
+ 'statement':(2.4,0,0.24,30,'warm','#F0D8A6'),
+ 'nameplates':(2.45,0,0.6,30,'warm','#F0D09A'),
+ 'memoryshards':(2.72,0,0.08,30,'warm','#A6D8F0')}
+FLOOR={'clawgap','firstself','safetile','coolslab','shellgap','blankdial','emptypath','sandpath','ordergap','memoryshards'}; ABOVE={'threads'}
 hexc=lambda h:np.array([int(h[i:i+2],16)/255 for i in (1,3,5)],np.float32)
 def noise(seed,s1=17,s2=4.5,n=C):
     r=np.random.default_rng(seed); a=gaussian_filter(r.random((n,n)),s1*n/448,mode='wrap'); b=gaussian_filter(r.random((n,n)),s2*n/448,mode='wrap')
@@ -90,6 +121,7 @@ def glassbreak(base,i,nz,tone,seed,pv):# 조각나 튀어 흩어진다
     flecks(out,base,0,0,nz,t,tone,seed,30,40); return out
 def warmbreak(base,i,nz,tone,seed,pv,floor=False):# 할 일을 마친 자리: 한 번 밝아졌다가 빛가루를 남기고 땅으로 가라앉는다(바닥 자국은 가장자리부터 옅어진다)
     n=C; t=(i+1)/10; b=base.copy(); f=float(np.exp(-((t-.26)/.16)**2)); y,x=np.mgrid[0:n,0:n].astype(np.float32); ys,xs=np.where(base[...,3]>.4); h=ys.max()-ys.min()+1
+    f*=float(np.clip(1.5-1.6*base[...,:3].max(-1)[base[...,3]>.4].mean(),.3,1))# 밝은 몸은 하얗게 날아가지 않을 만큼만 밝힌다
     b[...,:3]=np.clip(b[...,:3]*(1+f*.45)+tone*f*.4,0,1); u=np.clip((t-.3)/.7,0,1); e=u*u*(3-2*u)
     if floor:
         d=(((x-xs.mean())/(xs.max()-xs.min()+1)*2)**2+((y-ys.mean())/h*2)**2)**.5; b[...,3]*=np.clip((1.12-1.2*e-d*.95+(nz-.5)*.18)/.16,0,1); out=np.zeros((n,n,4),np.float32); over(out,b[...,:3],b[...,3]); v=1-np.clip(d,0,1)
@@ -127,7 +159,7 @@ def build(name,save=True):
     k,gl=(.80,.50) if kind in ('cut','glass') and name not in ('darkwater',) else (.50,.20)
     if name in ('threads','cable'): k,gl=.34,.62# 가는 줄은 제 색을 남기고 번지는 빛으로만 알린다
     if name in FLOOR: k,gl=.40,0
-    if name in ('lightpillar','fluor','brazier'): k,gl=.30,.10# 스스로 빛나는 물건
+    if name in ('lightpillar','fluor','brazier','sidewalk','citygate','threshold','ranksgap','blindnook'): k,gl=.30,.10# 스스로 빛나는 물건
     cells=[c if i<3 else lit(c,.25,k*(i-2)/3,gl*(i-2)/3) for i,c in enumerate(cells)]; cells+=[lit(a,.25+i/8,k,gl) for i,a in enumerate(idle)]; fn={'cut':cutbreak,'glass':glassbreak,'warm':warmbreak}[kind]; cells+=[fn(base,i,nz,tone,seed,py,name in FLOOR) if kind=='warm' else fn(base,i,nz,tone,seed,py) for i in range(10)]
     # 칸 밖으로 잘리지 않게 가장자리 6px 는 옅게, 마지막 칸은 비움에 가깝게
     e=np.ones((C,C),np.float32); g=np.clip(np.minimum(np.arange(C),C-1-np.arange(C))/6,0,1); e*=g[None,:]*g[:,None]; sheet=np.zeros((4*C,6*C,4),np.uint8); cut=[]
