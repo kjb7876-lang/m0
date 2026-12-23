@@ -1,5 +1,5 @@
 // R1780 브라우저 확인: 화면 버튼을 실제로 눌러 2D → 3D → 2D → 3D 로 몹 그림이 바뀌는지, 버튼이 다른 화면 요소를 가리지 않는지.
-// 사용: SW_URL=http://127.0.0.1:4410/m0/ node r96/qa/r1780/r1780-browser.mjs <out> pc|phone|portrait <zone>
+// 사용: SW_URL=http://127.0.0.1:4410/m0/ node r96/qa/r1780/r1780-browser.mjs <out> pc|phone|portrait <zone>  (EXPECT=none: 고른 몹 5종에 3D 모델이 없는 방, 예 dist06)
 import {chromium,boot,go,skip} from '../r444/lib.mjs';import fs from 'node:fs';
 const [,,OUT,KIND='pc',ZONE='ep1b03']=process.argv;fs.mkdirSync(OUT,{recursive:true});
 const phone=KIND!=='pc',vp={pc:{width:1280,height:720},phone:{width:844,height:390},portrait:{width:390,height:844}}[KIND];
@@ -21,9 +21,14 @@ try{const nc=b.newContext.bind(b);
   const o=[...document.querySelectorAll('header button,header #regionName,#r313Bgm,#bossbar,#stage button,#navCompassR100,#touchActionsR100,#heroCard,#minipanel,#mobileMapR74,#r1141Narr')].filter(e=>{if(e.id==='mob3dSwitchR1780')return false;const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width&&s.visibility!=='hidden'&&r.left<b.right-1&&r.right>b.left+1&&r.top<b.bottom-1&&r.bottom>b.top+1;}).map(e=>e.id||e.textContent);
   return {hit:!!hit?.closest('#mob3dSwitchR1780'),o,box:[b.left,b.top,b.right,b.bottom].map(Math.round)};});
  ck(over.hit,'버튼 가운데가 눌림 '+over.box);ck(!over.o.length,'다른 요소와 안 겹침 '+over.o);
- ck(await n3d()===0,'처음 3D 몹 0');await p.screenshot({path:`${OUT}/${KIND}-1-2d.png`});
+ ck(await n3d()===0,'처음 3D 몹 0');if(!phone)await p.mouse.move(400,300);await p.waitForTimeout(500);await p.screenshot({path:`${OUT}/${KIND}-1-2d.png`});
  const press=()=>phone?B.tap():B.click();
- await press();let [v,ms]=await until(x=>x>0,60000);ck(ms>=0,`한 번 → 3D 몹 ${v} (${ms}ms, 첫 내려받기 포함)`);await p.waitForTimeout(5000);await p.screenshot({path:`${OUT}/${KIND}-2-3d.png`});const full=await n3d();
+ const tip=()=>p.evaluate(()=>{const e=document.getElementById('mob3dTipR1780');return e&&!e.hidden?e.textContent:'';}),busy=()=>B.getAttribute('aria-busy');
+ // 느린 연결 흉내: 모델 파일을 3초 늦게 보낸다
+ await p.route(/\.glb/,async r=>{await new Promise(f=>setTimeout(f,3000));await r.continue();});
+ await press();if(!phone)await p.mouse.move(400,300);await p.waitForTimeout(1200);ck((await busy())==='true'&&/불러오는 중/.test(await tip()),'받는 동안 표시: '+await tip());await p.screenshot({path:`${OUT}/${KIND}-2a-loading.png`});
+ if(process.env.EXPECT==='none'){await p.waitForFunction(()=>document.getElementById('mob3dSwitchR1780').getAttribute('aria-busy')==='false',null,{timeout:20000});ck(await n3d()===0&&/모델이 없어요/.test(await tip()),'근처에 3D 모델이 없는 방 안내: '+await tip());await p.screenshot({path:`${OUT}/${KIND}-none.png`});await b.close();console.log(bad?'R1780 BROWSER none FAIL':'R1780 BROWSER none OK');process.exit(bad?1:0);}
+ let [v,ms]=await until(x=>x>0,60000);ck(ms>=0,`한 번 → 3D 몹 ${v} (${ms}ms, 첫 내려받기 포함)`);await p.waitForFunction(()=>document.getElementById('mob3dSwitchR1780').getAttribute('aria-busy')==='false',null,{timeout:70000});ck(/3D로 바꿨/.test(await tip()),'다 뜬 뒤 안내: '+await tip());await p.screenshot({path:`${OUT}/${KIND}-2-3d.png`});await p.waitForTimeout(2500);const full=await n3d();
  await press();[v,ms]=await until(x=>x===0,8000);ck(ms>=0,`두 번 → 2D (${ms}ms)`);await p.waitForTimeout(800);await p.screenshot({path:`${OUT}/${KIND}-3-2d.png`});
  await press();[v,ms]=await until(x=>x>=full,8000);ck(ms>=0,`세 번 → 다시 3D ${v}/${full} (${ms}ms)`);
  for(let i=0;i<6;i++)await press();ck((await B.getAttribute('aria-pressed'))==='true','연타 6번 뒤 표시 3D');[v,ms]=await until(x=>x>=full,8000);ck(ms>=0,'연타 뒤 화면도 3D');

@@ -22,19 +22,21 @@ function dom({mobile=false}={}){
  const attached=e=>{for(let p=e;p;p=p.parentNode)if(p===body||p===head)return true;return false;};
  return {body,head,documentElement:body,createElement:t=>mk(t),getElementById:id=>all.find(e=>e.id===id&&attached(e))||null,querySelector:s=>s==='nav.topnav'?nav:null,nav,menu,stage};}
 
-function load({webdriver=false,search='',room={id:'ep1b03',layer:'STORY'},ls={},mobile=false,brokenStore=false,noDom=false}={}){
- const win={},store={...ls},timers=[],toasts=[];const doc=noDom?undefined:dom({mobile});
- const ctx={window:win,navigator:{webdriver},location:{search},room,started:true,console,document:doc,toast:t=>toasts.push(String(t)),setInterval:f=>{timers.push(f);return {unref(){unrefs++;}};},
+function load({webdriver=false,search='',room={id:'ep1b03',layer:'STORY'},ls={},modal=false,mobile=false,brokenStore=false,noDom=false}={}){
+ const win={},store={...ls},timers=[],mods={},clock={t:1000};const doc=noDom?undefined:dom({mobile});
+ const ctx={window:win,navigator:{webdriver},location:{search},room,modal,storyScene:null,started:true,console,document:doc,performance:{now:()=>clock.t},setInterval:f=>{timers.push(f);return {unref(){unrefs++;}};},
   localStorage:{getItem:k=>{if(brokenStore)throw Error('no store');return k in store?store[k]:null;},setItem:(k,v)=>{if(brokenStore)throw Error('no store');store[k]=String(v);}}};
  for(const f of ['mob-3d-zone-r1326.js','mob-dim-rule-r1385.js','mob-scope-r1389.js','mob3d-master-r1396.js'])vm.runInNewContext(fs.readFileSync(CS+f,'utf8'),ctx);
- const tick=()=>timers.forEach(f=>f());tick();
- return {M:win.__STORYWORLD_MOB3D_MASTER_R1396__,D:win.__STORYWORLD_MOB_DIM_R1385__,store,room,doc,toasts,tick,btn:()=>doc.getElementById('mob3dSwitchR1780')};}
+ const tick=(ms=0)=>{clock.t+=ms;timers.forEach(f=>f());};tick();
+ // 3D 몹 오버레이 흉내: loads=받기 시작한 수, loaded/failed=끝난 종류, shown=화면에 보이는 수
+ const mob=v=>{win.__STORYWORLD_MOB3D_R1316__={inspect:()=>({loaded:[],failed:[],shown:0,...v,stats:{loads:v.loads||0}})};};
+ return {ctx,M:win.__STORYWORLD_MOB3D_MASTER_R1396__,D:win.__STORYWORLD_MOB_DIM_R1385__,store,room,doc,tick,mob,tip:()=>{const e=doc.getElementById('mob3dTipR1780');return e&&!e.hidden?e.textContent:'';},btn:()=>doc.getElementById('mob3dSwitchR1780')};}
 const shown=b=>b.getAttribute('aria-pressed')==='true'?'3D':'2D';
 
 // 1) 버튼 한 번 = 바로 3D, 한 번 더 = 바로 2D (다시 읽기·재시작 없이)
-{const {M,D,store,btn,toasts}=load();ok(btn(),'버튼 있음');eq(shown(btn()),'2D','처음 2D 표시');eq(D.use('r1316','trash',false),false,'처음 2D');
- btn().fire('click');eq(D.use('r1316','trash',false),true,'한 번 → 즉시 3D');eq(store[KEY],'on','저장 on');eq(shown(btn()),'3D','표시 3D');ok(/3D/.test(toasts.at(-1)),'안내 글 3D');
- btn().fire('click');eq(D.use('r1316','trash',true),false,'두 번 → 즉시 2D');eq(store[KEY],'off','저장 off');eq(shown(btn()),'2D','표시 2D');ok(/2D/.test(toasts.at(-1)),'안내 글 2D');
+{const {M,D,store,btn,tip}=load();ok(btn(),'버튼 있음');eq(shown(btn()),'2D','처음 2D 표시');eq(D.use('r1316','trash',false),false,'처음 2D');
+ btn().fire('click');eq(D.use('r1316','trash',false),true,'한 번 → 즉시 3D');eq(store[KEY],'on','저장 on');eq(shown(btn()),'3D','표시 3D');ok(/3D/.test(tip()),'안내 글 3D');
+ btn().fire('click');eq(D.use('r1316','trash',true),false,'두 번 → 즉시 2D');eq(store[KEY],'off','저장 off');eq(shown(btn()),'2D','표시 2D');ok(/2D/.test(tip()),'안내 글 2D');
  for(let i=0;i<21;i++)btn().fire('click');eq(M.on(),true,'빠른 연타 21번 뒤 홀수 = 3D');eq(shown(btn()),'3D','연타 뒤에도 표시 일치');}
 // 2) 다시 열어도 고른 쪽 그대로
 eq(shown(load({ls:{[KEY]:'on'}}).btn()),'3D','저장 on → 3D');eq(shown(load({ls:{[KEY]:'off'}}).btn()),'2D','저장 off → 2D');
@@ -51,8 +53,8 @@ const knight={zone:'last301',name:'타락천사 기사',replaces:'r1410:fallenKn
 {const t=load({room:{id:'last301',layer:'DREAM'}});t.M.prefer3d(knight);t.tick();eq(shown(t.btn()),'2D','같은 id 라도 이야기 층이 아니면 등록 보스 없음');}
 {const {M}=load();eq(M.prefer3d(null),false,'빈 등록 거절');eq(M.prefer3d({}),false,'지역 없는 등록 거절');}
 // 5) 2D 로만 나오는 곳에서 3D 를 누르면 왜 안 바뀌는지 알려 준다
-for(const room of [{id:'last302',layer:'STORY'},{id:'u204',layer:'STORY'},{id:'ep1b03',layer:'STORY',survivalR600:true}]){const t=load({room});t.btn().fire('click');ok(/2D로만/.test(t.toasts.at(-1)),'안내 '+room.id+(room.survivalR600?' 무한생존':''));eq(t.D.use('r1316','trash',true),false,'그래도 2D');eq(t.M.on(),true,'선택은 기억');}
-{const t=load();t.btn().fire('click');ok(!/2D로만/.test(t.toasts.at(-1)),'보통 지역은 2D 전용 안내 없음');}
+for(const room of [{id:'last302',layer:'STORY'},{id:'u204',layer:'STORY'},{id:'ep1b03',layer:'STORY',survivalR600:true}]){const t=load({room});t.btn().fire('click');ok(/2D로만/.test(t.tip()),'안내 '+room.id+(room.survivalR600?' 무한생존':''));eq(t.D.use('r1316','trash',true),false,'그래도 2D');eq(t.M.on(),true,'선택은 기억');}
+{const t=load();t.btn().fire('click');ok(!/2D로만/.test(t.tip()),'보통 지역은 2D 전용 안내 없음');}
 // 6) 자리: PC 는 위쪽 메뉴 왼쪽, 휴대폰은 전투 화면 위. 자리가 바뀌어도 버튼은 하나
 {const t=load();eq(t.btn().parentNode,t.doc.nav,'PC 자리');ok(t.doc.nav.children.indexOf(t.btn())<t.doc.nav.children.indexOf(t.doc.menu),'메뉴 왼쪽');
  t.doc.body.classList.add('mobile-live-r63');t.tick();eq(t.btn().parentNode,t.doc.stage,'휴대폰 자리');eq(t.doc.nav.children.length,1,'하나만');t.doc.body.classList.remove('mobile-live-r63');t.tick();eq(t.btn().parentNode,t.doc.nav,'되돌아옴');}
@@ -68,6 +70,20 @@ eq(load({noDom:true}).M.on(),false,'DOM 없이 읽기');
 {const u=unrefs;load();ok(unrefs>u,'되풀이 확인이 node 검사를 붙잡지 않음(unref)');}
 // 10) 설정 칸도 같은 값
 {const {M}=load();eq(M.toggle(),true,'toggle() 3D');eq(M.toggle(),false,'toggle() 2D');}
+// 11) 심사 반영: 모델을 받는 동안은 '바꿨어요'라고 하지 않고 3D 칸이 깜빡이다가, 다 뜨면 멈춘다
+{const t=load();const busy=()=>t.btn().getAttribute('aria-busy')==='true';t.mob({loads:0});t.btn().fire('click');eq(busy(),true,'누르면 불러오는 중');ok(/불러오는 중/.test(t.tip())&&!/바꿨/.test(t.tip()),'아직 바꿨다고 하지 않음');
+ t.mob({loads:3,loaded:['a']});t.tick(9000);eq(busy(),true,'9초 걸려도 계속 불러오는 중');ok(/불러오는 중/.test(t.tip()),'안내도 남아 있음');
+ t.mob({loads:3,loaded:['a','b'],shown:1});t.tick(300);eq(busy(),true,'일부만 뜨면 아직');
+ t.mob({loads:3,loaded:['a','b','c'],shown:3});t.tick(300);eq(busy(),false,'다 뜨면 멈춤');ok(/3D로 바꿨/.test(t.tip()),'이제 바꿨다고 함');t.tick(6000);eq(t.tip(),'','안내는 스스로 사라짐');}
+{const t=load();t.mob({loads:0});t.btn().fire('click');t.tick(1000);ok(/불러오는 중/.test(t.tip()),'1초는 기다림');t.tick(2500);ok(/모델이 없어/.test(t.tip()),'근처에 3D 모델이 없으면 그렇게 알림');eq(t.btn().getAttribute('aria-busy'),'false','깜빡임 멈춤');}
+{const t=load();t.mob({loads:2});t.btn().fire('click');t.tick(300);t.mob({loads:2,failed:['a','b']});t.tick(3000);ok(/받지 못/.test(t.tip()),'받기 실패를 알림');}
+{const t=load();t.mob({loads:2});t.btn().fire('click');t.tick(300);t.btn().fire('click');eq(t.btn().getAttribute('aria-busy'),'false','받는 중에 다시 누르면 취소');ok(/2D로 바꿨/.test(t.tip()),'2D 안내');t.mob({loads:2,loaded:['a','b'],shown:2});t.tick(300);ok(!/3D로 바꿨/.test(t.tip()),'늦게 온 모델이 안내를 덮지 않음');}
+{const t=load();t.mob({loads:2});t.btn().fire('click');t.tick(61000);eq(t.btn().getAttribute('aria-busy'),'false','60초 넘으면 깜빡임 멈춤(끝없이 돌지 않음)');}
+{const t=load({room:{id:'last302',layer:'STORY'}});t.btn().fire('click');eq(t.btn().getAttribute('aria-busy'),'false','2D 전용 지역은 기다리지 않음');}
+// 12) 처음 한 번만 무엇을 바꾸는 버튼인지 알려 준다
+{const t=load();ok(/몹·보스/.test(t.tip()),'첫 안내');t.tick(7000);eq(t.tip(),'','첫 안내 사라짐');const u=load({ls:{...t.store}});eq(u.tip(),'','두 번째부터는 없음');}
+{const t=load({modal:true});eq(t.tip(),'','서사·창이 덮은 동안은 첫 안내를 쓰지 않음');t.ctx.modal=false;t.tick();ok(/2D와 3D/.test(t.tip()),'창이 닫힌 뒤 첫 안내');}
+eq(load({room:null}).tip(),'','버튼이 감춰진 동안은 첫 안내 없음');
 ok(fs.readFileSync(ROOT+'/.github/workflows/pages.yml','utf8').includes('node r96/qa/r1780/r1780-cpu-check.cjs'),'CI 검사 줄');
 eq(fs.readFileSync(ROOT+'/r96/runtime-text/mob3d-master-r1396.js','utf8'),fs.readFileSync(CS+'mob3d-master-r1396.js','utf8'),'runtime-text 사본 같음');
 console.log('R1780 CPU check OK',n,'assertions');

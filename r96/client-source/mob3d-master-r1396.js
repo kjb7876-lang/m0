@@ -54,7 +54,20 @@ function set(v){mode=v?'on':'off';explicit=true;try{localStorage.setItem(KEY,mod
 // R1780 지금 화면이 어느 쪽인가: 고른 적 있으면 그 값, 없으면 이 방에 기본 3D 보스가 있을 때만 3D
 const showing=()=>explicit?mode==='on':mode!=='legacy'&&preferHere().length>0;
 const only2d=()=>{try{return LOCK2D.has(zone())||!!room.survivalR600;}catch(_){return false;}};
-function toggle(){const v=set(!showing());try{toast(!v?'몹·보스를 2D로 바꿨어요.':only2d()?'3D로 골랐지만 이 지역은 2D로만 나와요. 다른 지역에서 3D로 바뀌어요.':'몹·보스를 3D로 바꿨어요. 3D 모델이 있는 몹만 바뀌어요.',3);}catch(_){}return v;}
+// 누른 뒤 반응: 모델을 받는 동안 3D 칸이 깜빡이고, 다 뜨거나 받을 것이 없으면 멈춘다. 알림은 버튼 곁 말풍선(#mob3dTipR1780).
+const MODS=['MOB3D_R1312','MOB3D_R1315','MOB3D_R1316','MOB3D_R1317','MOB3D_R1322','BOSS3D_R1322C','MOB3D_R1329','MOB3D_R1330','BALROG3D_R1338','MOB3D_R1343','MOB3D_R1382','MOB3D_R1410'];
+const now=()=>{try{return performance.now();}catch(_){return Date.now();}};
+function models(){const o={pending:0,failed:0,shown:0};for(const k of MODS)try{const m=window['__STORYWORLD_'+k+'__']?.inspect?.();if(!m)continue;const bad=(m.failed||[]).length;o.failed+=bad;o.shown+=Number(m.shown)||0;o.pending+=Math.max(0,(Number(m.stats?.loads)||0)-(m.loaded||[]).length-bad);}catch(_){}return o;}
+let busySince=null,tipText='',tipUntil=0;
+const say=(text,sec)=>{tipText=text;tipUntil=now()+sec*1000;};
+function toggle(){const v=set(!showing());busySince=null;
+ if(!v)say('몹·보스를 2D로 바꿨어요',3);else if(only2d())say('이 지역은 2D로만 나와요. 다른 지역에서 3D로 바뀌어요',5);else{busySince=now();say('3D를 불러오는 중이에요',60);}
+ sync();return v;}
+function waitModels(){if(busySince==null)return;const t=now()-busySince,m=models();
+ if(m.pending&&t<60000)return;
+ if(m.shown){busySince=null;say('몹·보스를 3D로 바꿨어요',3);}
+ else if(m.pending||m.failed&&t>2500){busySince=null;say('3D 모델을 받지 못해 2D로 보여요',5);}
+ else if(t>2500){busySince=null;say('근처 몹은 아직 3D 모델이 없어요. 모델이 있는 몹만 바뀌어요',5);}}
 // 설정 화면: 체크 하나, 예전 3D 몹 줄은 숨김(검사가 id 로 찾을 수 있게 지우지는 않음)
 const HIDE='#mob3dHqR1339Row,#mob3dR1312Row,#mob3dR1315Row,#mob3dR1316Row,#mob3dR1317Row,#mob3dR1322Row,#boss3dR1322cRow,#mob3dR1329Row,#boss3dR1330Row,#balrog3dR1338Row,#envy3dR1343Row,#boss3dR1382Row,#mobStyleR1325Row';
 function css(){try{if(document.getElementById('r1396Css'))return;const s=document.createElement('style');s.id='r1396Css';s.textContent=HIDE+'{display:none!important}';(document.head||document.documentElement).appendChild(s);}catch(_){}}
@@ -63,19 +76,26 @@ function row(){const doc=document;if(doc.getElementById('mob3dMasterR1396Row'))r
  d.innerHTML='<label style="white-space:nowrap"><input type="checkbox" id="mob3dMasterR1396Toggle"> 3D 몹·보스</label><p class="small muted">화면의 2D·3D 버튼과 같은 설정입니다. 끄면 모든 몹·보스를 2D 원화로 그립니다. 켜면 지정한 3D 몹·보스(2~7부·7대죄·주사실 등)만 입체 모델로 그리고, 시스템의 거부권·관리자의 권한·잠들지 못하는 마을·한약과 불면귀는 2D 그대로입니다. 영웅 3D 는 따로입니다.</p>';
  host.appendChild(d);const el=d.querySelector('#mob3dMasterR1396Toggle');if(el){el.checked=showing();el.onchange=()=>set(!!el.checked);}}
 // R1780 화면 버튼 하나. 자리만 옮긴다: PC = 위쪽 메뉴 왼쪽, 휴대폰(머리줄이 숨음) = 톱니 아래.
-const BTN='mob3dSwitchR1780',BCSS='#'+BTN+'{display:inline-flex;align-items:center;gap:6px;touch-action:manipulation}#'+BTN+'[hidden],body.r376cine #'+BTN+'{display:none!important}#'+BTN+' b{padding:1px 6px;border-radius:2px;font-weight:600;opacity:.62}#'+BTN+' b.on{opacity:1;background:#d8c08a;color:#17120c;text-shadow:none}'
- +'#stage>#'+BTN+'{position:absolute;z-index:25;right:calc(env(safe-area-inset-right,0px) + 8px);top:calc(env(safe-area-inset-top,0px) + 58px);width:44px;height:48px;padding:0;flex-direction:column;justify-content:center;gap:1px;font-size:13px;line-height:20px;background:#1a1f27;border:1px solid #343a43;border-radius:2px;color:#d8d3c0;text-shadow:none}#stage>#'+BTN+' span{display:none}#stage>#'+BTN+' b{width:34px;padding:0;text-align:center}';
-let btn=null;
+const BTN='mob3dSwitchR1780',TIP='mob3dTipR1780',SEEN='storyworld.r1780.seen',BCSS='#'+BTN+'{display:inline-flex;align-items:center;gap:6px;touch-action:manipulation}#'+BTN+'[hidden],body.r376cine #'+BTN+'{display:none!important}#'+BTN+' b{padding:1px 6px;border-radius:2px;font-weight:600;opacity:.62}#'+BTN+' b.on{opacity:1;background:#d8c08a;color:#17120c;text-shadow:none}'
+ +'#stage>#'+BTN+'{position:absolute;z-index:25;right:calc(env(safe-area-inset-right,0px) + 8px);top:calc(env(safe-area-inset-top,0px) + 58px);width:44px;height:48px;padding:0;flex-direction:column;justify-content:center;gap:1px;font-size:13px;line-height:20px;background:#1a1f27;border:1px solid #343a43;border-radius:2px;color:#d8d3c0;text-shadow:none}#stage>#'+BTN+' span{display:none}#stage>#'+BTN+' b{width:34px;padding:0;text-align:center}'
+ +'@keyframes r1780wait{from{opacity:1}to{opacity:.35}}#'+BTN+'[aria-busy="true"] b.on{animation:r1780wait .7s ease-in-out infinite alternate}@media(prefers-reduced-motion:reduce){#'+BTN+'[aria-busy="true"] b.on{animation:none;opacity:.6}}'
+ +'#'+TIP+'{position:absolute;z-index:26;right:12px;top:8px;max-width:min(300px,60vw);padding:7px 11px;border:1px solid #8a7a52;border-radius:2px;background:#12161c;color:#f0e8d2;font:13px/1.45 "Malgun Gothic",sans-serif;word-break:keep-all;pointer-events:none}#'+TIP+'[hidden],body.r376cine #'+TIP+'{display:none!important}'
+ +'body.mobile-live-r63 #'+TIP+'{right:calc(env(safe-area-inset-right,0px) + 60px);top:calc(env(safe-area-inset-top,0px) + 62px)}';
+let btn=null,tip=null,greeted=false;
 function button(){const d=document;const b=d.createElement('button');b.id=BTN;b.type='button';
  const part=(tag,text)=>{const e=d.createElement(tag);e.textContent=text;b.appendChild(e);return e;};part('span','몹·보스');b.two=part('b','2D');b.three=part('b','3D');
  // 누름이 전투 화면(이동·공격)으로 새지 않게 하고, 초점을 떼어 스페이스(반자동)가 다시 누르지 않게 한다
  b.addEventListener('pointerdown',e=>e.stopPropagation());b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();toggle();b.blur();});
  const s=d.createElement('style');s.id='r1780Css';s.textContent=BCSS;(d.head||d.documentElement).appendChild(s);return b;}
-function sync(){try{if(mode==='legacy')return;const d=document,phone=d.body.classList.contains('mobile-live-r63'),nav=d.querySelector('nav.topnav'),home=phone?d.getElementById('stage'):nav;if(!home)return;
+function bubble(d,off){if(!tip){tip=d.createElement('div');tip.id=TIP;tip.setAttribute('role','status');tip.hidden=true;const st=d.getElementById('stage');if(!st){tip=null;return;}st.appendChild(tip);}
+ const covered=typeof modal!=='undefined'&&!!modal||typeof storyScene!=='undefined'&&!!storyScene;/* 첫 안내는 서사·창이 걷힌 뒤에 */if(!off&&!greeted&&!covered){greeted=true;let seen=false;try{seen=localStorage.getItem(SEEN)==='1';}catch(_){}if(!seen&&!tipText){try{localStorage.setItem(SEEN,'1');}catch(_){}say('누르면 몹·보스 그림이 2D와 3D로 바뀌어요',6);}}
+ const hide=off||now()>=tipUntil;if(tip.hidden!==hide)tip.hidden=hide;if(!hide&&tip.textContent!==tipText)tip.textContent=tipText;}
+function sync(){try{if(mode==='legacy')return;waitModels();const d=document,phone=d.body.classList.contains('mobile-live-r63'),nav=d.querySelector('nav.topnav'),home=phone?d.getElementById('stage'):nav;if(!home)return;
  if(!btn)btn=button();if(btn.parentNode!==home)home.insertBefore(btn,phone?null:d.getElementById('menuBtn'));
  const v=showing(),hide=!(typeof started!=='undefined'&&started&&typeof room==='object'&&room)||tower();if(btn.hidden!==hide)btn.hidden=hide;
  if(btn.getAttribute('aria-pressed')!==String(v)){btn.setAttribute('aria-pressed',String(v));btn.two.classList.toggle('on',!v);btn.three.classList.toggle('on',v);
   btn.title='몹·보스 그림: 지금 '+(v?'3D, 누르면 2D':'2D, 누르면 3D');btn.setAttribute('aria-label',btn.title);}
+ const busy=String(busySince!=null);if(btn.getAttribute('aria-busy')!==busy)btn.setAttribute('aria-busy',busy);bubble(d,hide);
  const el=d.getElementById('mob3dMasterR1396Toggle');if(el&&el.checked!==v)el.checked=v;}catch(_){}}
 sync();try{setInterval(sync,300)?.unref?.();}catch(_){}
 try{css();}catch(_){}
