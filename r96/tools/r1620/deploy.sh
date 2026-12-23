@@ -1,13 +1,14 @@
 #!/bin/bash
 # 시험판에 넣기: 저장소의 원본(client-source)을 쓰고, 하드링크를 끊어 새 파일만 바꾼다. 자료·그림은 공방(/tmp/w/bl, /tmp/w/dev)에서 저장소로 먼저 옮긴다
 C=/home/user/m0/r96/client-source; A=/home/user/m0/r96/runtime-text/assets/r1620; S=/tmp/w/site-dev
-cp /tmp/w/dev/samong-set-r16*.js $C/
+# 가지마다 넣을 자료만: ONLY=r1620 이면 첫 묶음만
+cp /tmp/w/dev/samong-set-${ONLY:-r16}*.js $C/
 mkdir -p $A/atlas $A/decal $A/tiles $A/prop
 python3 - <<'P'
 import json,re,os,shutil,subprocess,glob
 A='/home/user/m0/r96/runtime-text/assets/r1620';C='/home/user/m0/r96/client-source'
 fs=[C+'/samong-set-r1620-data.js']+sorted(f for f in glob.glob(C+'/samong-set-r16*-*.js') if not f.endswith('r1620-data.js'))
-js="global.window={};for(const f of %s)require(f);const P=[window.__STORYWORLD_SAMONG_SET_DATA_R1620__,...(window.__STORYWORLD_SET_PACKS_R1620__||[])];console.log(JSON.stringify(P.flatMap(D=>[...Object.values(D.atlas||{}).map(a=>a[0]),...Object.values(D.look||{}).map(l=>l.dir+l.file+'.webp'),...Object.values(D.zone).flatMap(z=>(z.decal||[]).map(d=>d[0])),...Object.values(D.chest||{}).map(c=>c[0])])))"%json.dumps(fs)
+js="global.window={};for(const f of %s)require(f);const P=[window.__STORYWORLD_SAMONG_SET_DATA_R1620__,...(window.__STORYWORLD_SET_PACKS_R1620__||[])];console.log(JSON.stringify(P.flatMap(D=>[...Object.values(D.atlas||{}).map(a=>a[0]),...Object.values(D.look||{}).map(l=>l.dir+l.file+'.webp'),...Object.values(D.zone).flatMap(z=>(z.decal||[]).map(d=>d[0])),...Object.values(D.chest||{}).map(c=>c[0]),...Object.values(D.clue||{}).map(c=>c[0])])))"%json.dumps(fs)
 want=set(json.loads(subprocess.run(['node','-e',js],capture_output=True,text=True).stdout));have={os.path.relpath(os.path.join(r,f),A+'/../..') for r,_,ff in os.walk(A) for f in ff}
 for w in sorted(want):
     s='/tmp/w/bl/'+w.split('assets/r1620/')[1];d=A+'/../../'+w
