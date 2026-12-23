@@ -73,6 +73,7 @@ for q,nm in enumerate(names):
         w=smooth(sel,26,knn(leg<.3,sel,14));f=[ix[b] for b in BN if 'Fore' in b or 'Hand' in b]
         for k in'LR': w[:,ix['Arm_'+k]]+=w[:,ix['Forearm_'+k]]+w[:,ix['Weapon_SocketHand_'+k]]
         q=np.maximum(ss(.195,.265,np.abs(p[:,0])),ss(1.30,1.36,z))[:,None]   # cloth hanging between arm and ribs stays with the ribs
+        q=q*(1-.55*ss(.03,-.07,p[:,1])*ss(.27,.17,np.abs(p[:,0])))[:,None]   # chest panels stay on the chest when the arm crosses the body
         for k in'LR': w[:,ix['Spine_Chest']]+=(w[:,[ix['Arm_'+k]]]*(1-q))[:,0];w[:,[ix['Arm_'+k]]]*=q
         w[:,f]=0;w=smooth(sel,6,w);w[:,ix['Spine_Chest']]+=w[:,ix['Pelvis']]+w[:,ix['Head_Hood']];w[:,ix['Pelvis']]=w[:,ix['Head_Hood']]=0
     elif nm in('skirt1','skirt2','mid1'):

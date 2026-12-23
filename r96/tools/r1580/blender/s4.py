@@ -77,19 +77,27 @@ def noise(scale,det=4,vec=None,rough=.55):
 def mapv(v,s,off=None):
     n=nd('ShaderNodeVectorMath',operation='MULTIPLY');LK(v,n.inputs[0]);n.inputs[1].default_value=s;return n.outputs[0]
 # long brush streaks that run down the cloth
-streak=noise(40,2,mapv(P,(1,1,.03)));streak2=noise(95,2,mapv(P,(1,1,.018)));blot=noise(9,4);fine=noise(420,2);cross=noise(300,2,mapv(P,(.15,.15,1)))
-ao=nd('ShaderNodeAmbientOcclusion',samples=16,only_local=False);ao.inputs['Distance'].default_value=.12;aow=rng_(ao.outputs['AO'],.18,.92)
-ao2=nd('ShaderNodeAmbientOcclusion',samples=12);ao2.inputs['Distance'].default_value=.018;aos=rng_(ao2.outputs['AO'],.25,.95)
+def fmix(f,a,b):
+    n=nd('ShaderNodeMix',data_type='FLOAT');LK(f,n.inputs[0]);LK(a,n.inputs[2]);LK(b,n.inputs[3]);return n.outputs[0]
+_w=nd('ShaderNodeTexNoise');_w.inputs['Scale'].default_value=5.5;_w.inputs['Detail'].default_value=3;LK(P,_w.inputs['Vector'])
+_v=nd('ShaderNodeVectorMath',operation='MULTIPLY_ADD');LK(_w.outputs['Color'],_v.inputs[0]);_v.inputs[1].default_value=(.085,.085,.30);LK(P,_v.inputs[2]);WP=_v.outputs[0]
+pa_=rng_(noise(6,3),.40,.60);pb_=rng_(noise(9,3,mapv(P,(1.3,.8,1))),.42,.58)
+streak=fmix(pa_,noise(17,4,mapv(WP,(1,1,.10))),noise(52,3,mapv(WP,(1,1,.05))));streak2=fmix(pb_,noise(120,3,mapv(WP,(1,1,.03))),noise(30,5,mapv(WP,(1,1,.22))))
+crease=rng_(mth('ABSOLUTE',mth('SUBTRACT',noise(11,3,mapv(WP,(.55,.55,1.9))),.5)),.022,.0);worn=rng_(noise(13,5,mapv(P,(1,1,.8))),.60,.70)
+blot=noise(9,4);fine=noise(420,2);cross=noise(300,2,mapv(P,(.15,.15,1)))
+ao=nd('ShaderNodeAmbientOcclusion',samples=16,only_local=False);ao.inputs['Distance'].default_value=.16;aow=rng_(ao.outputs['AO'],.26,.97)
+ao2=nd('ShaderNodeAmbientOcclusion',samples=12);ao2.inputs['Distance'].default_value=.030;aos=rng_(ao2.outputs['AO'],.34,.98)
 hoodF=mth('COMPARE',PID,names.index('hood')/64,.004)
-_m=nd('ShaderNodeMix',data_type='FLOAT');LK(hoodF,_m.inputs[0]);LK(streak,_m.inputs[2]);LK(noise(16,3,mapv(P,(1,1,.22))),_m.inputs[3]);streak=_m.outputs[0]
-_m=nd('ShaderNodeMix',data_type='FLOAT');LK(hoodF,_m.inputs[0]);LK(streak2,_m.inputs[2]);LK(noise(30,3,mapv(P,(1,1,.10))),_m.inputs[3]);streak2=_m.outputs[0]
+_m=nd('ShaderNodeMix',data_type='FLOAT');LK(hoodF,_m.inputs[0]);LK(streak,_m.inputs[2]);LK(mth('ADD',.57,mth('MULTIPLY',mth('SUBTRACT',noise(26,3,mapv(WP,(1,1,.35))),.5),.45)),_m.inputs[3]);streak=_m.outputs[0]
+_m=nd('ShaderNodeMix',data_type='FLOAT');LK(hoodF,_m.inputs[0]);LK(streak2,_m.inputs[2]);LK(mth('ADD',.47,mth('MULTIPLY',mth('SUBTRACT',noise(80,3,mapv(WP,(1,1,.12))),.5),.35)),_m.inputs[3]);streak2=_m.outputs[0]
 strip=noise(1.,0,mapv(info.outputs[0],(0,26,900)));edge=rng_(U,.80,1.,0,1);edge2=mth('MULTIPLY',edge,rng_(streak2,.42,.62))
 def cloth(light,mid,dark,ink,e=1.):
-    c=mix(rng_(streak,.34,.66),mid,light);c=mix(mth('MULTIPLY',rng_(streak2,.50,.66),.60),c,dark);c=mix(mth('MULTIPLY',rng_(blot,.55,.78),.22),c,dark);c=mix(mth('MULTIPLY',rng_(strip,.42,.60),.72),c,dark)
-    c=mix(mth('MULTIPLY',mth('SUBTRACT',1,aow),.86),c,ink);c=mix(mth('MULTIPLY',mth('SUBTRACT',1,aos),.62),c,ink)
+    c=mix(rng_(streak,.34,.66),mid,light);c=mix(mth('MULTIPLY',rng_(streak2,.50,.66),.60),c,dark);c=mix(mth('MULTIPLY',rng_(blot,.55,.78),.16),c,dark);c=mix(mth('MULTIPLY',rng_(strip,.42,.60),.40),c,dark)
+    c=mix(mth('MULTIPLY',mth('SUBTRACT',1,aow),.94),c,ink);c=mix(mth('MULTIPLY',mth('SUBTRACT',1,aos),.78),c,ink)
+    c=mix(mth('MULTIPLY',crease,.42),c,dark);c=mix(mth('MULTIPLY',worn,.30*e),c,light)
     c=mix(mth('MULTIPLY',edge2,.75*e),c,(.80,.74,.62,1) if e==1. else mid);w=mth('ADD',mth('MULTIPLY',fine,.5),mth('MULTIPLY',cross,.5));c=mix(.30,c,mix(rng_(w,.38,.62),hx('8f8470'),hx('fff8ea')),'SOFT_LIGHT')
     return c
-hemp=cloth(hx('dcd3c0'),hx('b3a994'),hx('6d6152'),hx('1c1714'));lin=cloth(hx('453f39'),hx('322d29'),hx('1f1b19'),hx('120f0d'),.6);wrap=cloth(hx('564e45'),hx('3c362f'),hx('27221e'),hx('14110e'),.6)
+hemp=cloth(hx('d3c9b5'),hx('a89d88'),hx('635748'),hx('1c1714'));lin=cloth(hx('453f39'),hx('322d29'),hx('1f1b19'),hx('120f0d'),.6);wrap=cloth(hx('564e45'),hx('3c362f'),hx('27221e'),hx('14110e'),.6)
 grime=mth('MULTIPLY',rng_(Z,.62,.12),mth('ADD',.25,mth('MULTIPLY',blot,.55)))
 def lea(a,b,ink):
     c=mix(rng_(noise(34,5),.36,.66),b,a);c=mix(mth('MULTIPLY',mth('SUBTRACT',1,aow),.8),c,ink);c=mix(mth('MULTIPLY',mth('SUBTRACT',1,aos),.6),c,ink);sc_=rng_(noise(220,4,mapv(P,(1,.3,.5))),.60,.72);return mix(mth('MULTIPLY',sc_,.35),c,hx('b98a5c'))
@@ -101,11 +109,12 @@ deep=mth('MULTIPLY',mth('FRACT',mth('ADD',MID,.001)),2.6);isC=mth('LESS_THAN',MI
 top=mth('MULTIPLY',rng_(U,.80,.30),isC);c=mix(mth('MULTIPLY',top,.94),c,hx('2b231e'))   # every tier sinks into shadow under the one above
 hem=mth('MULTIPLY',mth('MULTIPLY',rng_(U,.55,.98),isC),mth('SUBTRACT',1,mth('MULTIPLY',deep,1.4,cl=True)));c=mix(mth('MULTIPLY',mth('MULTIPLY',hem,rng_(streak2,.62,.42)),.34),c,hx('fff6e4'));c=mix(mth('MULTIPLY',mth('MULTIPLY',grime,isC),.75),c,hx('6b553c'))
 # ink-dipped hems: wash climbs unevenly from the hem, plus a few big blots on the hood
-wash=noise(7,4,mapv(P,(1,1,.55)));isH=mth('LESS_THAN',MID,.95);ihem=mth('MULTIPLY',rng_(mth('ADD',U,mth('ADD',mth('MULTIPLY',mth('SUBTRACT',wash,.5),.75),mth('MULTIPLY',mth('SUBTRACT',streak,.5),.45))),.60,.90),mth('MULTIPLY',isH,rng_(Z,1.36,1.0,.35,1.)))
+wash=noise(7,4,mapv(P,(1,1,.55)));isH=mth('LESS_THAN',MID,.95);ihem=mth('MULTIPLY',rng_(mth('ADD',U,mth('ADD',mth('MULTIPLY',mth('SUBTRACT',wash,.5),.75),mth('MULTIPLY',mth('SUBTRACT',streak,.5),.45))),.53,.86),mth('MULTIPLY',isH,rng_(Z,1.36,1.0,.35,1.)))
 ihem=mth('MULTIPLY',ihem,mth('SUBTRACT',1,hoodF));c=mix(mth('MULTIPLY',ihem,.93),c,mix(rng_(streak2,.4,.65),hx('110f0e'),hx('221e1c')))
-def ball(x,y,z,r_):
-    n=nd('ShaderNodeVectorMath',operation='DISTANCE');LK(P,n.inputs[0]);n.inputs[1].default_value=(x,y,z);return rng_(mth('ADD',n.outputs['Value'],mth('MULTIPLY',mth('SUBTRACT',noise(26,5),.5),.075)),r_,r_*.55)
-bl=mth('MAXIMUM',mth('MAXIMUM',ball(.10,.03,1.66,.062),ball(-.075,.13,1.58,.075)),ball(-.115,-.045,1.52,.050));c=mix(mth('MULTIPLY',mth('MULTIPLY',bl,hoodF),.80),c,hx('2b2624'))
+# hood: one soaked side, ink creeping up from the back hem and running down in feathered trails (no round spots)
+side=mth('ADD',mth('MULTIPLY',zz.outputs[0],2.6),mth('MULTIPLY',zz.outputs[1],1.9));low=rng_(Z,1.70,1.45);fe=noise(20,6,mapv(WP,(1,1,.28)),.68);fe2=noise(64,4,mapv(WP,(1,1,.10)),.6)
+hk=mth('ADD',mth('ADD',side,mth('MULTIPLY',low,.42)),mth('ADD',mth('MULTIPLY',mth('SUBTRACT',fe,.5),1.25),mth('MULTIPLY',mth('SUBTRACT',fe2,.5),.45)));c=mix(mth('MULTIPLY',mth('MULTIPLY',rng_(hk,.12,.44),hoodF),.92),c,hx('1a1615'))
+cowF=mth('COMPARE',PID,names.index('cowl')/64,.004);c=mix(mth('MULTIPLY',cowF,.80),c,hx('6f665c'),'MULTIPLY')
 # soft top light painted in, so the hood and shoulders read first
 nz=nd('ShaderNodeSeparateXYZ');LK(geo.outputs['Normal'],nz.inputs[0]);c=mix(mth('MULTIPLY',mth('MULTIPLY',rng_(nz.outputs[2],.1,1.),.12),mth('MULTIPLY',isC,mth('SUBTRACT',1,ihem))),c,(1,.96,.88,1),'SCREEN')
 em=nd('ShaderNodeEmission');LK(c,em.inputs[0]);out=nd('ShaderNodeOutputMaterial');LK(em.outputs[0],out.inputs[0])

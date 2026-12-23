@@ -34719,8 +34719,8 @@
     },
     {
       "path": "assets/r1580/hwando-3d.glb",
-      "bytes": 1653488,
-      "sha256": "06f9d32ec533155aa481733e54e22d2c5b9814e499bbd12ee1727b1b1751ecf6"
+      "bytes": 1607348,
+      "sha256": "33545b13ae0d2723704a19c9a44dad5c89c5bab8c8ccd5d41973be0c22072285"
     },
     {
       "path": "assets/r1580/hwando-hood.bin",
@@ -89604,7 +89604,7 @@
     }
   ],
   "fileCount": 17920,
-  "totalBytes": 2443307237,
+  "totalBytes": 2443261097,
   "webHTMLSha256": "2687b15fec5e3198dc7ad253a5db51887b56dc6b9cbfe7d63b3f0f0e9dedc83e",
   "largest": [
     {
