@@ -1,13 +1,14 @@
 // R1672 지역마다 다른 적의 접근 방식 — 진짜 게임(빌드된 site)을 Node 안에서 켜서 도는 검사. 그림·GPU·손맛 검증은 아니다.
 //  · 정상 입장(777 지역 이동)으로 들어가 대형이 실제 지도에서 서는지, 다가가면 깨어나 때리는지, 뒤에서 나타나는지, 집결이 그 지역 모양인지 본다.
 //  · 회귀: 분대가 흩어지지 않는다(R170), 끄면 R373 분대 그대로, 맘몬의 금고(표에 없음)는 손대지 않는다.
-const {createHarness}=require('../harness.cjs');
+const fs=require('fs'),path=require('path'),{createHarness}=require('../harness.cjs');
 const checks=[],ok=(n,p,d)=>{checks.push({n,p:!!p});console.log((p?'PASS ':'FAIL ')+n+(p||d===undefined?'':' '+JSON.stringify(d).slice(0,500)));};
 const hyp=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),KEY='storyworld.r1672.press';
 (async()=>{
  const h=createHarness({timeoutMs:900000}),run=s=>h.run(s);
- // 하네스의 가짜 그림은 1024×1024 라, 그보다 큰 원화 시트를 쓰는 적은 자세 칸이 그림 밖으로 나가 '공격 그림 없음'으로 막힌다 → 진짜 시트보다 크게 둔다
- {const I=h.context.Image;h.context.Image=class extends I{constructor(){super();this.naturalWidth=this.width=this.naturalHeight=this.height=16384;}};}
+ // 하네스의 가짜 그림은 모두 1024×1024 라, 그보다 큰 원화 시트를 쓰는 적은 자세 칸이 그림 밖으로 나가 '공격 그림 없음'으로 막힌다 → 진짜 파일 머리에서 크기를 읽어 준다
+ const sizeOf=file=>{let fd;try{fd=fs.openSync(file,'r');const b=Buffer.alloc(64);fs.readSync(fd,b,0,64,0);const k=b.toString('latin1',12,16);if(b.toString('latin1',1,4)==='PNG')return[b.readUInt32BE(16),b.readUInt32BE(20)];if(k==='VP8X')return[1+b.readUIntLE(24,3),1+b.readUIntLE(27,3)];if(k==='VP8 ')return[b.readUInt16LE(26)&16383,b.readUInt16LE(28)&16383];if(k==='VP8L'){const v=b.readUInt32LE(21);return[1+(v&16383),1+((v>>>14)&16383)];}}catch(_){}finally{if(fd!==undefined)fs.closeSync(fd);}return null;};
+ {const I=h.context.Image,seen=new Map();h.context.Image=class extends I{get src(){return super.src;}set src(s){const f=decodeURIComponent(String(s).replace(/^https?:\/\/[^/]+\//,'').replace(/^\.\//,'').split(/[?#]/)[0]);if(!seen.has(f))seen.set(f,/^(data|blob):/.test(f)?null:sizeOf(path.join(h.site,f)));const d=seen.get(f);if(d){this.naturalWidth=this.width=d[0];this.naturalHeight=this.height=d[1];}super.src=s;}};}
  const boot=await h.boot();if(!boot.booted)throw Error('boot '+JSON.stringify(boot.errors));
  // 브라우저처럼 모두 실린 뒤 load 를 알린다(하네스는 알리지 않는다). 늦게 감싸는 파일 50여 개가 이때 선다
  h.context.document.readyState='complete';for(const f of [...(h.context._events?.load||[])])f({type:'load'});

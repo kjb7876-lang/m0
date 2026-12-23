@@ -86,6 +86,7 @@ const alive=e=>!!e&&e.hp>0&&!e.deadRecorded&&e.spawnState!=='dead';
 const ordinary=e=>!!e&&!(e.boss||e.midboss||e.wardChampionR81||e.persona||e.trial||e.cosmic||e.r61Summoned||e.r61Clone||e.r170Tower||e.r446Pillar||e.r251Circle||e.towerR193||e.r193Tower||e.prop||e.object);
 const shown=e=>alive(e)&&e.spawnState==='active'&&fin(e.x+e.y);
 const body=e=>Math.max(.28,Number(e?.combatProfile?.bodyBlock?.r)||Number(e?.radius)||.28);
+const roomy=e=>body(e)+.15;/* 엔진 R54 reconcile 이 벽에 가까운 몸을 다른 자리로 옮기는 잣대(몸+.14)보다 조금 넉넉하게 */
 const isBlocked=(x,y,rad,r)=>G(()=>typeof blocked==='function'&&blocked(x,y,rad,r)===true,true);
 const sees=(a,b,r)=>G(()=>typeof clearLine!=='function'||clearLine(a,b,r),false);
 const held=e=>G(()=>window.__STORYWORLD_RALLY_WAVES_R905__?.held?.(e)===true,false);
@@ -126,10 +127,11 @@ function place(st,q){const r=st.r,h=hero();q.placed=true;const rows=q.members.fi
  let wl=ray(r,q.x,q.y,-nx,-ny,8),wr=ray(r,q.x,q.y,nx,ny,8);const sh=clamp((wr-wl)/2,-2.5,2.5);if(Math.abs(sh)>.1&&!isBlocked(q.x+nx*sh,q.y+ny*sh,.3,r)){q.x+=nx*sh;q.y+=ny*sh;wl+=sh;wr-=sh;}q.half=Math.min(wl,wr);
  const a=rows[0].r373Anchor,moved=a&&fin(a.x+a.y)?hyp(q,a):0,s=slots(q.form,rows.length,{half:q.half})||(moved>1?cluster(rows.length):null);for(const e of rows){const m=st.by.get(e);m.x=e.x;m.y=e.y;}if(!s){stats.placed++;return;}
  if(q.form==='wind'){const w=windOf(st,0);if(nx*w.x+ny*w.y<0)for(const p of s)p.b=-p.b;}
- const mine=new Set(rows),used=r.enemies.filter(e=>!mine.has(e)&&alive(e)&&fin(e.x+e.y)&&hyp(e,q)<12).map(e=>({x:e.x,y:e.y})),spots=[];
- rows.forEach((e,i)=>{const p=s[i],w=settle(r,q,q.x+t.x*p.a+nx*p.b,q.y+t.y*p.a+ny*p.b,body(e)+.04,used);spots.push(w);if(w)used.push(w);});
- if(spots.filter(Boolean).length<rows.length){/* 설 자리가 모자라면 뭉친 분대 그대로 */stats.kept++;q.form=q.form==='rear'?'near':q.form;return;}
- rows.forEach((e,i)=>{const m=st.by.get(e),p=s[i],w=spots[i];put(e,w);m.x=w.x;m.y=w.y;m.b=p.b;m.role=p.role||null;if(p.role==='rear'){e.spawnState='hidden';st.hidden.add(e);}if(h)look(e,h);});
+ const mine=new Set(rows),others=r.enemies.filter(e=>!mine.has(e)&&alive(e)&&fin(e.x+e.y)&&hyp(e,q)<12).map(e=>({x:e.x,y:e.y}));
+ const fit=list=>{const used=others.slice(),out=[];for(let i=0;i<rows.length;i++){const p=list[i],w=settle(r,q,q.x+t.x*p.a+nx*p.b,q.y+t.y*p.a+ny*p.b,roomy(rows[i]),used);if(!w)return null;out.push(w);used.push(w);}return out;};
+ let use=s,spots=fit(s);if(!spots&&q.form!=='file'){use=column(rows.length,q.half);spots=fit(use);}if(!spots&&moved>1){use=cluster(rows.length);spots=fit(use);}
+ if(!spots){/* 설 자리가 모자라면 뭉친 분대 그대로 */stats.kept++;q.form='near';q.x=rows.reduce((v,e)=>v+e.x,0)/rows.length;q.y=rows.reduce((v,e)=>v+e.y,0)/rows.length;return;}
+ rows.forEach((e,i)=>{const m=st.by.get(e),p=use[i],w=spots[i];put(e,w);m.x=m.hx=w.x;m.y=m.hy=w.y;m.b=p.b;m.role=p.role||null;if(p.role==='rear'){e.spawnState='hidden';st.hidden.add(e);}if(h)look(e,h);});
  stats.placed++;}
 function windOf(st,t){const turn=Number(st.z.opt?.turn)||0,f=(st.wind+(turn>0?Math.floor(t/turn)*90:0))*D;return{x:Math.cos(f),y:Math.sin(f)};}
 function show(e,t,p){if(p)put(e,p);if(e.spawnState==='hidden'){e.spawnState='active';e.graceUntil=t+.9;e.cd=Math.max(.8,Number(e.cd)||0);e.state='idle';e.attack=null;}}
@@ -137,7 +139,7 @@ function show(e,t,p){if(p)put(e,p);if(e.spawnState==='hidden'){e.spawnState='act
 function reveal(st,q,back){const r=st.r,h=hero(),t=T(),rows=q.members.filter(e=>st.hidden.has(e));if(!rows.length)return;for(const e of rows)st.hidden.delete(e);const wait=rows.filter(e=>alive(e)&&e.spawnState==='hidden');
  let u={x:-q.tx,y:-q.ty};if(h&&hyp(h,q)>.8){const d=hyp(h,q);if((h.x-q.x)*u.x+(h.y-q.y)*u.y>-.3*d)u={x:(h.x-q.x)/d,y:(h.y-q.y)/d};}
  const used=r.enemies.filter(e=>shown(e)&&h&&hyp(e,h)<9).map(e=>({x:e.x,y:e.y}));
- wait.forEach((e,i)=>{let p=null;if(back&&h)for(const turn of [0,35,-35,70,-70,110,-110,150]){const f=Math.atan2(u.y,u.x)+turn*D+(i-(wait.length-1)/2)*.3,R=3.9+(i%2)*.4,rad=body(e)+.04;
+ wait.forEach((e,i)=>{let p=null;if(back&&h)for(const turn of [0,35,-35,70,-70,110,-110,150]){const f=Math.atan2(u.y,u.x)+turn*D+(i-(wait.length-1)/2)*.3,R=3.9+(i%2)*.4,rad=roomy(e);
    p=settle(r,h,h.x+Math.cos(f)*R,h.y+Math.sin(f)*R,rad,used,(x,y)=>{const d=Math.hypot(x-h.x,y-h.y);return d>=2.8&&d<=5.6&&(turn>75||((x-h.x)*u.x+(y-h.y)*u.y)>.4*d);});if(p)break;}
   show(e,t,p);const m=st.by.get(e);if(m){m.x=e.x;m.y=e.y;m.role=null;}used.push({x:e.x,y:e.y});if(h)look(e,h);
   if(p){stats.rears++;try{const P=window.__STORYWORLD_PIXELFX_R163__;if(P?.has?.('pvfx-void-implosion'))P.play('pvfx-void-implosion',e.x,e.y,{k:.55,tint:{a:[40,10,30],b:[150,90,170]}});}catch(_){}}});}
@@ -163,7 +165,7 @@ function wave(st,rows){const r=st.r,h=hero(),t=T(),R=st.rally,form=formFor(st.id
  if(form==='file'){const lo=Math.min(...s.map(p=>p.a));for(const p of s)p.a+=-lo-1.2;}
  if(form==='wind'){const w=windOf(st,t),side=(nx*w.x+ny*w.y>=0?1:-1),room_=side>0?wr:wl,other=side>0?wl:wr,use=room_>=3.4||room_>=other?side:-side;if(use<0)for(const p of s)p.b=-p.b;}
  const mine=new Set(go),used=r.enemies.filter(e=>!mine.has(e)&&shown(e)).map(e=>({x:e.x,y:e.y}));
- go.forEach((e,i)=>{const p=s[i],m=st.by.get(e),rad=body(e)+.06;let x=c.x+ux*p.a+nx*p.b,y=c.y+uy*p.a+ny*p.b,from=c,want=(px,py)=>Math.hypot(px-h.x,py-h.y)>=3&&inside(px,py);
+ go.forEach((e,i)=>{const p=s[i],m=st.by.get(e),rad=roomy(e);let x=c.x+ux*p.a+nx*p.b,y=c.y+uy*p.a+ny*p.b,from=c,want=(px,py)=>Math.hypot(px-h.x,py-h.y)>=3&&inside(px,py);
   if(p.role==='rear'){from=h;x=h.x-ux*(3.9+(i%2)*.5)+nx*p.b*1.2;y=h.y-uy*(3.9+(i%2)*.5)+ny*p.b*1.2;want=(px,py)=>{const d=Math.hypot(px-h.x,py-h.y);return d>=3&&d<=7&&((px-h.x)*ux+(py-h.y)*uy)<-.3*d;};}
   let w=settle(r,from,x,y,rad,used,want);if(!w&&from!==h&&!sees(from,h,r))w=settle(r,h,x,y,rad,used,want);if(w)put(e,w);m.x=e.x;m.y=e.y;m.b=p.b;m.role=p.role==='rear'?null:p.role||null;used.push({x:e.x,y:e.y});look(e,h);});}
 function rallyStep(st){if(!st.rally){st.rally={n:0,at:T()};const t=T();for(const e of st.hidden)if(alive(e)&&e.spawnState==='hidden'&&!held(e))show(e,t,null);st.hidden.clear();for(const q of st.squads)q.awake=true;st.squads=st.squads.filter(q=>q.rally);}
@@ -203,7 +205,8 @@ function install(){if(installed||typeof tick!=='function')return;installed=true;
  pursue();arm();}
 function plan(st,m,e,goal,dt,h){const q=m.q,t=T(),d=hyp(e,h);
  if(!q.awake||posted(st,m,h,t)){/* 잠든 대형·지키는 자리: 선 자리에서 바라본다. 도는 원만 천천히 돈다 */
-  if(!q.placed)return{stay:true};if(m.role==='orbit'&&!q.awake&&d<=13&&e.speed>0){const f=Math.atan2(m.y-q.y,m.x-q.x)+st.spin*.55,R=Math.hypot(m.x-q.x,m.y-q.y),p={x:q.x+Math.cos(f)*R,y:q.y+Math.sin(f)*R};if(hyp(e,{x:m.x,y:m.y})<.5&&!isBlocked(p.x,p.y,body(e),st.r)){m.x=p.x;m.y=p.y;}if(hyp(e,m)>.12)return{goal:{x:m.x,y:m.y},k:.7};}
+  if(!q.placed)return{stay:true};if(m.hx!==undefined&&(e.homeX!==m.hx||e.homeY!==m.hy)&&fin(e.homeX+e.homeY)){m.x=m.hx=e.homeX;m.y=m.hy=e.homeY;}/* 엔진이 제자리를 옮겼으면(벽 겹침 등) 그 자리를 받아들인다 */
+  if(m.role==='orbit'&&!q.awake&&d<=13&&e.speed>0){const f=Math.atan2(m.y-q.y,m.x-q.x)+st.spin*.55,R=Math.hypot(m.x-q.x,m.y-q.y),p={x:q.x+Math.cos(f)*R,y:q.y+Math.sin(f)*R};if(hyp(e,{x:m.x,y:m.y})<.5&&!isBlocked(p.x,p.y,body(e),st.r)){m.x=p.x;m.y=p.y;}if(hyp(e,m)>.12)return{goal:{x:m.x,y:m.y},k:.7};}
   else if(hyp(e,m)>.3&&e.speed>0)return{goal:{x:m.x,y:m.y},k:1};
   if(d<=14)look(e,h);return{stay:true};}
  const range=Number(e.combatProfile?.attackShape?.range)||1.35;if(d<=range+.7)return null;/* 붙어서 자리 잡는 걸음은 엔진·R425 그대로 */
