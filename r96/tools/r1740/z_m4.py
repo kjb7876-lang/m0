@@ -1,7 +1,7 @@
 # M-4 종장 병실: 낮 병동. 병실(6..20,4..15) 상담실(23..38,28..37) 간호사실(40..54,3..15) 복도(3..62,17..25)
 from dress import *
 def m4():
-    G=json.load(open('/tmp/w/geo/M.json'))['sz115-M-4'];z=Zone('sz115-M-4',G['cells'],look='m4ward',cap=0xc9c6ba,seed=4,day=1,mood='ward',pools=0,awake=1,yard=0,air={'fog':{'k':0},'motes':False},swap={'back':['h_sign',{}]},tone={'floor':[1.74,1.66,1.5],'wall':[1.62,1.57,1.44],'cap':[1.2,1.16,1.06]})
+    G=json.load(open('/tmp/w/geo/M.json'))['sz115-M-4'];z=Zone('sz115-M-4',G['cells'],look='m4ward',cap=0xc9c6ba,seed=4,day=1,mood='ward',pools=0,awake=1,yard=0,air={'fog':{'k':0},'motes':False},swap={'back':['h_sign',{}]},tone={'floor':[1.62,1.62,1.52],'wall':[1.62,1.57,1.44],'cap':[1.2,1.16,1.06]})
     A='assets/r1740/decal/'
     # ── 병실: 창가 침상 하나, 곁에 의자 둘(태블릿을 든 주치의, 가운을 걸어 둔 동료), 머리맡 장
     z.put('h_bed',12.4,5.35);z.put('h_iv',11.45,4.75);z.put('h_cabinet',13.55,4.62)

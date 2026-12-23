@@ -33,6 +33,10 @@
 | painted_plaster_wall | https://polyhaven.com/a/painted_plaster_wall | CC0-1.0 | diff | 686726 | `440310f05af089f2c93353167573403cbc3f805948203237b5d26431eeb9e19c` |
 | painted_plaster_wall | https://polyhaven.com/a/painted_plaster_wall | CC0-1.0 | nor | 900461 | `8eb01647d126eb5341e2c325821ad48c8ca11349dbef53447c95422c5d91cc9d` |
 | painted_plaster_wall | https://polyhaven.com/a/painted_plaster_wall | CC0-1.0 | disp | 467406 | `5cccd078f36dfcfeefb75d8070a37a3948cf2e23013a6df61fb63547b15f6684` |
+| red_brick_03 | https://polyhaven.com/a/red_brick_03 | CC0-1.0 | diff | 694500 | `9c58254c099b2d211478f50a427fcdde622af24249ff2e94da41fb836f8c857f` |
+| red_brick_03 | https://polyhaven.com/a/red_brick_03 | CC0-1.0 | nor | 955430 | `9bfd45e24720d851017c1e1678b70219c72239b2ac6b25e11d57d458bdab8503` |
+| red_brick_03 | https://polyhaven.com/a/red_brick_03 | CC0-1.0 | rough | 286623 | `cd865623c1422926848024e877103e9dfe857b2ca8221fce49264b74c9ff48b1` |
+| red_brick_03 | https://polyhaven.com/a/red_brick_03 | CC0-1.0 | disp | 191137 | `f9b3d914eadabd2bd519d20f73e7e26ca4fdaeb10a52e0b5af22d81d2ecb2b23` |
 | rock_wall_10 | https://polyhaven.com/a/rock_wall_10 | CC0-1.0 | diff | 788124 | `ac06de98dd57005c73e02c676a32c7a7fe71d1889d6b00df9393acfa91c6139d` |
 | rock_wall_10 | https://polyhaven.com/a/rock_wall_10 | CC0-1.0 | nor | 1319118 | `dbc31136e47d8a136c44cc18b0a5b0f92774956a043298b130902ee6f0675cae` |
 | rock_wall_10 | https://polyhaven.com/a/rock_wall_10 | CC0-1.0 | rough | 543794 | `e5f53f778eba163b9471ef29b996119a0f51b12612fa1e01c639950b1704c591` |

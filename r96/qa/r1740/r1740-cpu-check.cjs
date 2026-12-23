@@ -80,4 +80,33 @@ for(const[id,want]of Object.entries(WANT)){const z=D.zone[id],q=SM.layout(id);if
   if(set)sb.__STORYWORLD_STORY_SET_R1740__=set;vm.runInContext(src('samong-mood-r123.js'),sb,{filename:'samong-mood-r123.js'});return sb.__STORYWORLD_MOOD_R123__;},a=mood(null),b=mood(E.A),t=(m,k)=>JSON.stringify(m.themeOf(k));
  ok('엔딩 장의 기본 분위기 표는 그대로(R123 만화풍)',a&&b&&['sz115-M-1','sz115-M-4'].every(k=>t(a,k)===t(b,k)));}
  {const o=src('samong-mood-r123.js'),g=o.match(/function stateFor\(r\)\{[^\n]*/)[0];ok('구역이 고른 분위기는 상태를 만들 때만 덮는다(자료가 없거나 꺼지면 원래 분위기)',/const own=moodR1740\(zid\),T=own\?\{\.\.\.B,key:own\}:B/.test(g)&&E.A.mood('sz115-M-4')==='ward'&&E.A.mood('sz115-S01-1')===null);}
+// ---- ⑦ 심사(2026-12-23) 지적: 방마다 벽 한 가지 · 부드러운 빛길 · 병실 명암 ----
+{const z=D.zone['sz115-M-2']||{},L=z.walls||[],q=SM.layout('sz115-M-2'),C=cellSet(q.L),rooms=[];for(let j=0;j<7;j++)for(let i=0;i<8;i++)if(C.has((3+9*i)+':'+(5+9*j)))rooms.push([3+9*i,3+9*j]);
+ const of=([x,y])=>L.filter(w=>w[1]<=x&&w[2]<=y&&w[3]>=x+6&&w[4]>=y+6),kinds=new Set(L.map(w=>w[0]));
+ ok('남의 밤의 방들: 방마다 벽 그림이 꼭 한 가지, 넷이 섞인다',rooms.length>=54&&rooms.every(r=>of(r).length===1)&&kinds.size===4,{rooms:rooms.length,rects:L.length,kinds:[...kinds]});
+ ok('이웃한 방끼리 벽 네모가 겹치지 않는다(벽이 방 가운데에서 바뀌지 않음)',L.length>0&&L.every((a,i)=>L.every((b,k)=>k<=i||a[3]<=b[1]||b[3]<=a[1]||a[4]<=b[2]||b[4]<=a[2])));
+ ok('벽 그림 파일이 배포 목록에 있다',kinds.size===4&&[...kinds].every(f=>hash.has(f)&&fs.existsSync(path.join(ROOT,RT+f))),[...kinds]);
+ const M=E.A.rowsOf({id:'kair05',layer:'DREAM',samongR103:{zone:'sz115-M-2'},exploration:q.L,props:[]}),near=r=>new Set(M.rows.filter(p=>p.gx>=r[0]-.3&&p.gx<=r[0]+6.3&&p.gy>=r[1]-.3&&p.gy<=r[1]+6.3).map(p=>p.r1740)),by={};for(const r of rooms){const k=of(r)[0]?.[0];if(k)(by[k]=by[k]||new Set()).add([...near(r)].sort().join('+'));}
+ ok('같은 갈래 방도 물건 차림이 서너 가지로 다르다',Object.keys(by).length===4&&Object.values(by).every(s=>s.size>=4),Object.fromEntries(Object.entries(by).map(([k,s])=>[k,s.size])));}
+{// 벽 갈아입히기: 가짜 렌더러
+ const zone={props:[],walls:[['a.webp',0,0,6,6],['b.webp',9,0,15,6]]},pk={atlas:{},art:{},look:{},zone:{ZW:zone},device:{}},mk=()=>{const e=engine({packs:[pk]}),{sb}=e,ims=[];sb.Image=class{constructor(){ims.push(this);}};
+  class Mat{constructor(o={}){Object.assign(this,{color:{v:1,copy(c){this.v=c.v;return this;},getHex(){return this.v;}},userData:{}},o);}clone(){return new Mat({map:this.map,color:{...this.color}});}}
+  const T={Texture:class{constructor(i){this.image=i;}},SRGBColorSpace:'srgb',LinearMipmapLinearFilter:1,ClampToEdgeWrapping:2},W=new Mat({map:{id:'base'}}),cap=new Mat({map:{id:'cap'}}),wall=(id,x,y,o)=>[id,{mesh:{material:[W,W,cap,cap,W,W],userData:{originalWall:{x,y},...o}}}];
+  const fade=[new Mat({map:W.map}),new Mat({map:W.map}),cap,cap,new Mat({map:W.map}),new Mat({map:W.map})],r3={T,wallMaterial:W,spatialResources:new Set(),wallRows:new Map([wall('in',3,0),wall('edge',6,3),wall('b',12,6),wall('out',7.5,3),wall('faded',0,3,{occlusion54:{materials:fade}})])};r3.wallRows.get('faded').mesh.material=fade;return{e,sb,ims,r3,W,cap,fade};};
+ const k=mk(),A=k.e.A;sb0(k);function sb0(k){k.sb.room=room('ZW');}
+ const R=k.r3.wallRows,mats=id=>R.get(id).mesh.material;
+ if(typeof A.walls!=='function')ok('벽 갈아입히기 함수가 있다',false);else{A.walls(k.r3);ok('벽 그림이 오기 전에는 원래 벽 그대로',mats('in').every((m,i)=>m===((i===2||i===3)?k.cap:k.W))&&k.ims.length===2,k.ims.length);
+ for(const i of k.ims)i.onload();A.walls(k.r3);const s=mats('in');ok('그림이 오면 그 방의 네 옆면만 바뀌고 윗면은 그대로',[0,1,4,5].every(i=>s[i]!==k.W&&s[i].map.image===k.ims[0])&&s[2]===k.cap&&s[3]===k.cap&&k.W.map.id==='base');
+ ok('네모 끝에 선 벽도 그 방 벽, 방 사이 통로 벽은 원래 벽',mats('edge')[0]===s[0]&&mats('out')[0]===k.W&&mats('b')[0].map.image===k.ims[1]);
+ ok('이미 비쳐 보이는 벽(따로 뜬 재질)은 재질을 갈지 않고 그림만 바꾼다',mats('faded')===k.fade&&k.fade[0].map.image===k.ims[0]&&k.fade[2]===k.cap&&k.cap.map.id==='cap');
+ R.set('late',{mesh:{material:[k.W,k.W,k.cap,k.cap,k.W,k.W],userData:{originalWall:{x:3,y:6}}}});A.walls(k.r3);ok('나중에 들어온 벽도 입히고, 재질은 그림마다 하나만 만든다',mats('late')[0]===s[0]&&[...k.r3.spatialResources].length===4,[...k.r3.spatialResources].length);
+ k.W.color.v=7;A.walls(k.r3);ok('바탕 벽 색이 바뀌면 따라간다',s[0].color.v===7);
+ const o=mk();o.sb.room=room('Z9');o.e.A.walls(o.r3);const f=mk();f.sb.room=room('ZW');f.e.A.set({on:false});f.e.A.walls(f.r3);ok('다른 구역·끔이면 아무 벽도 건드리지 않는다',o.ims.length===0&&f.ims.length===0&&o.r3.wallRows.get('in').mesh.material[0]===o.W&&f.r3.wallRows.get('in').mesh.material[0]===f.W);
+ ok('벽 갈아입히기 오류 없음',A.inspect().stats.errors===0,A.inspect().lastError);}}
+{const z=D.zone['sz115-M-3']||{},F=z.flow||[],A=E.A;ok('돌아갈 사람의 문: 빛길은 가장자리가 풀리는 흐르는 띠 한 줄, 딱딱한 넓은 띠는 없다',F.length===1&&(z.beam||[]).every(b=>b[1]<.3)&&F.every(f=>fs.existsSync(path.join(ROOT,RT+f[0]))&&f[4].length>=8),{flow:F.length,wide:(z.beam||[]).filter(b=>b[1]>=.3).length});
+ if(typeof A.ribbon!=='function')ok('띠 펴기 함수가 있다',false);else{const g=A.ribbon(2,[0,0,3,0,6,0,6,4],2),d=i=>Math.hypot(g.pos[6*i]-g.pos[6*i+3],g.pos[6*i+2]-g.pos[6*i+5]);ok('띠: 폭이 일정하고(꺾인 곳 제외) 무늬 좌표가 길이를 따라 고르게 는다',g.pos.length===24&&g.uv.length===16&&g.idx.length===18&&Math.abs(d(0)-2)<1e-6&&Math.abs(d(3)-2)<1e-6&&g.uv[0]===0&&Math.abs(g.uv[4]-1.5)<1e-6&&Math.abs(g.uv[12]-5)<1e-6&&[1,5,9,13].every(i=>g.uv[i]===0)&&[3,7,11,15].every(i=>g.uv[i]===1),g);
+  ok('띠: 점이 하나뿐이면 아무것도 만들지 않는다',A.ribbon(2,[0,0],2).pos.length===0);}
+ const a=A.flowAt;if(typeof a!=='function')ok('흐름 함수가 있다',false);else ok('흐름은 아주 느리고(1초에 0.2칸 이하) 움직임 줄이기에서는 멈춘다',Math.abs(a(10,.05,false)-a(9,.05,false))<=.2&&a(10,.05,true)===a(3,.05,true)&&a(1e6,.05,false)>=0&&a(1e6,.05,false)<1);}
+{const m=JSON.parse(cp.execFileSync('python3',[path.join(__dirname,'tile-check.py'),...['m4ward','m2maze'].map(n=>path.join(ROOT,A+'tiles/'+n+'.webp'))]).toString()),t=D.zone['sz115-M-4'].tone,L=(p,c)=>p.reduce((s,v,i)=>s+v*c[i]*[.3,.59,.11][i],0),f=L(m[0].floor,t.floor),w=L(m[0].wall,t.wall);
+ ok('종장 병실: 바닥이 벽보다 12~32% 어둡고 조금 더 서늘하다(벽과 바닥이 같은 크림색으로 붙지 않음)',f/w<=.88&&f/w>=.68&&(m[0].floor[2]*t.floor[2])/(m[0].floor[0]*t.floor[0])>(m[0].wall[2]*t.wall[2])/(m[0].wall[0]*t.wall[0]),{ratio:+(f/w).toFixed(3)});}
 const n=rows.length,bad=rows.filter(p=>!p).length;console.log('\nR1740 cpu: '+(n-bad)+'/'+n+(bad?' FAILED':' passed'));process.exit(bad?1:0);
