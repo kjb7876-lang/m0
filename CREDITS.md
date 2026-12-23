@@ -35,6 +35,9 @@
 | 재질 | 만든 곳 | 라이선스 | 원본(sha256 앞 16자, 바이트) |
 |---|---|---|---|
 | bark_brown_02 | Poly Haven (https://polyhaven.com/a/bark_brown_02) | CC0-1.0 | diff 920fa0bed0c9d78c, 659,592, nor 0d5e691e8ad8bcd0, 1,015,623 |
+| brown_leather | Poly Haven (https://polyhaven.com/a/brown_leather) | CC0-1.0 | diff 7e9e1d6566d1fd91, 503,348, nor 506a0b7650c2dea2, 863,280 |
+| concrete_wall_001 | Poly Haven (https://polyhaven.com/a/concrete_wall_001) | CC0-1.0 | diff c3c936da86d57997, 79,320, nor 6f10711d123c8dff, 179,270 |
+| concrete_wall_008 | Poly Haven (https://polyhaven.com/a/concrete_wall_008) | CC0-1.0 | diff a203166d280d3cfc, 623,051, nor 83cd3fa2c7cbf4c8, 511,519 |
 | marble_01 | Poly Haven (https://polyhaven.com/a/marble_01) | CC0-1.0 | diff b10dabea976d68ba, 305,029, nor 77c2a9b549a6a408, 110,230 |
 | medieval_blocks_02 | Poly Haven (https://polyhaven.com/a/medieval_blocks_02) | CC0-1.0 | diff 91bc9f13dba69588, 698,880, nor aa5793843285dccc, 1,223,483 |
 | medieval_wood | Poly Haven (https://polyhaven.com/a/medieval_wood) | CC0-1.0 | diff 66a36635dc3f2db6, 747,216, nor 90b0ce551282d558, 827,061 |
