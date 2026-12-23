@@ -972,6 +972,8 @@ jobs:
         run: node r96/qa/r1389/r1389-cpu-check.cjs
       - name: R1396 single 3D mob/boss setting (default 2D, user list only) CPU check
         run: node r96/qa/r1396/r1396-cpu-check.cjs
+      - name: R1780 one-tap 2D/3D mob switch button CPU check
+        run: node r96/qa/r1780/r1780-cpu-check.cjs
       - name: R1397 draw cache budgets for big sheets (PC outline 14M, idle textures 60s) + hero sheet pre-upload CPU check
         run: node r96/qa/r1397/r1397-cpu-check.cjs
       - name: R1474 screen-size texture copies (1/2 at x2, 1/4 at x4, mipmapped only, restore when drawn bigger) CPU check
@@ -1254,6 +1256,12 @@ jobs:
         run: node r96/qa/r1563/r1563-cpu-check.cjs
       - name: Check R1564b just-dodge slow motion, cinema boss camera and boss wind-up glow
         run: node r96/qa/r1564b/r1564b-cpu-check.cjs
+      - name: Check R1720 reduced motion, coop and off gates, and low frame rate attack start
+        run: node r96/qa/r1720/r1720-cpu-check.cjs
+      - name: Check R1721 guide crosses the portal it walked to when planning was skipped
+        run: node r96/qa/r1721/r1721-cpu-check.cjs
+      - name: Check R1722 foes still see and attack a hero standing flush against a wall
+        run: node r96/qa/r1722/r1722-cpu-check.cjs
       - name: Check R1527 approaching packs keep a readable gap
         run: node r96/qa/r1527/r1527-cpu-check.cjs
       - name: Check R1531 screen grade is right from the first frame

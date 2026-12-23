@@ -48,7 +48,7 @@ def pic(name,path,e=1.6,w=1,h=1,at=(0,0,0),flip=False):
     return ob
 def frame(w,h,t=.12,d=.16,mat=None,z=0,b=.012,y=0):
     """문틀: 안쪽 폭 w, 높이 h"""
-    for s in(-1,1):box(t,d,h+t,(s*(w/2+t/2),y,z),mat,b)
+    for s in(-1,1):box(t,d,h+.02,(s*(w/2+t/2),y,z),mat,b)     # 기둥 윗면이 인방 윗면과 겹치면 검은 구멍이 생긴다
     box(w+2*t+.06,d+.03,t,(0,y,z+h),mat,b)
 def leaf(w,h,mat,at=(0,0,0),rot=0,style='panel',knob=None,t=.05,pm=None):
     """문짝(왼쪽 끝이 경첩). style: panel(양판문) plank(널문) flat(민문) glass"""

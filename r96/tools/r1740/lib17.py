@@ -42,7 +42,7 @@ def sheet(names,out,bg=(58,56,60),cols=6,cell=None,scale=1.0):
     for n in names:
         p=f'{FIN}/{n}.png'
         if not os.path.exists(p):continue
-        im=cv2.imread(p,-1);m=json.load(open(f'{FIN}/{n}.json'));I.append((n,im,m))
+        im=cv2.imread(p,-1);m=json.load(open(f'{FIN}/{n}.json'));im=im[:,:im.shape[1]//m['anim']] if m.get('anim') else im;I.append((n,im,m))
     rows=[];row=[];w=0;W=1900
     for it in I:
         ww=it[1].shape[1]+24
@@ -94,5 +94,5 @@ def caster(x,y,m,r=.045): cyl(r,.03,(x-.015,y,r),m,14,axis='x')
 def frame(w,h,t,d,at,m,rot=0,axis='y'):
     """네모 틀: 폭 w, 높이 h, 살 두께 t, 깊이 d. axis 'y' = 벽이 x 를 따라감"""
     with group() as g:
-        box(w,d,t,(0,0,0),m,.006);box(w,d,t,(0,0,h-t),m,.006);box(t,d,h,(-w/2+t/2,0,0),m,.006);box(t,d,h,(w/2-t/2,0,0),m,.006)
+        box(w,d,t,(0,0,0),m,.006);box(w,d,t,(0,0,h-t),m,.006);box(t-.002,d-.004,h-2*t+.02,(-w/2+t/2,0,t-.01),m,.006);box(t-.002,d-.004,h-2*t+.02,(w/2-t/2,0,t-.01),m,.006)
     return move(g.objs,at,rot if axis=='y' else rot+90)

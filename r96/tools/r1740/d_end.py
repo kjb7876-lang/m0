@@ -70,6 +70,31 @@ def core():
     for i in range(6):
         a=i*np.pi/3+.26;q=[(c+c*.80*np.cos(a),c+c*.80*np.sin(a))];cv2.circle(k,(int(q[0][0]),int(q[0][1])),16,255,3,cv2.LINE_AA);cv2.circle(k,(int(q[0][0]),int(q[0][1])),5,255,-1,cv2.LINE_AA)
     np.maximum(m,k.astype(np.float32)/255*.7,out=m);g=cv2.GaussianBlur(m,(0,0),9)*.55;a=np.clip(np.maximum(m,g),0,1);save('m3-core',np.ones((w,w,3),np.float32)*np.float32((255,206,120)),a)
+def path_():
+    """흐르는 빛길: 가로 = 길 방향(되풀이), 세로 = 폭. 가장자리는 풀리고 가운데도 바닥결이 비친다"""
+    w,h=768,256;x=np.arange(w);y=(np.arange(h)+.5)/h*2-1
+    def per(cell_x,cell_y,seed,o=4):
+        r=np.random.RandomState(seed);a=np.zeros((h,w),np.float32);t=0;k=1.
+        for i in range(o):
+            nx=max(2,int(round(w/cell_x*2**i)));ny=max(2,int(round(h/cell_y*2**i)));g=r.rand(ny+2,nx).astype(np.float32);g=np.concatenate([g[:,-2:],g,g[:,:2]],1);q=cv2.resize(g,(int(w*(nx+4)/nx),h),interpolation=cv2.INTER_CUBIC);o0=int(w*2/nx);a+=k*q[:,o0:o0+w];t+=k;k*=.55
+        return a/t
+    n=per(256,30,3);m=per(128,12,9);edge=np.clip(1-np.abs(y[:,None]+(per(192,120,5,2)-.5)*.30),0,1);soft=edge**1.7
+    a=soft*(.34+.62*np.clip((n-.36)*2.2,0,1))+.30*np.exp(-(y[:,None]*7)**2)*(.55+.9*np.clip(m-.35,0,1))
+    r=np.random.RandomState(4)
+    for _ in range(46):                                         # 빛 알갱이
+        X,Y=r.randint(0,w),int(h/2+r.normal(0,h*.17));R=r.uniform(1.2,3.0);d=np.exp(-(((x[None]-X+w/2)%w-w/2)**2+(np.arange(h)[:,None]-Y)**2)/(2*R*R));a=np.maximum(a,d*r.uniform(.5,1)*np.clip(1-abs(Y/h*2-1)*1.2,0,1))
+    a*=np.clip((1-np.abs(y[:,None]))*7,0,1);save('m3-path',np.ones((h,w,3),np.float32)*np.float32((255,244,220)),np.clip(a,0,1),90)
+def crackfloor():
+    """들머리 방 바닥: 벽 쪽에서 뻗어 온 금과 회 가루"""
+    w=h=768;rs=np.random.RandomState(12);dark=np.zeros((h,w),np.uint8);dust=np.zeros((h,w),np.float32);lite=np.zeros((h,w),np.uint8)
+    def run(x,y,a,l,t,d=0):
+        n=int(l/16)
+        for i in range(n):
+            a+=rs.normal(0,.30);nx=x+16*np.cos(a);ny=y+16*np.sin(a);k=max(1,int(round(t*(1-i/n)+.6)));cv2.line(dark,(int(x*8),int(y*8)),(int(nx*8),int(ny*8)),255,k,cv2.LINE_AA,3);cv2.line(lite,(int(x*8+10),int(y*8+12)),(int(nx*8+10),int(ny*8+12)),255,max(1,k-1),cv2.LINE_AA,3);x,y=nx,ny
+            if d<2 and rs.rand()<.20:run(x,y,a+rs.choice((-1,1))*rs.uniform(.5,1.1),l*rs.uniform(.25,.5)*(1-i/n*.5),t*.6,d+1)
+    for x,a,l,t in((370,1.45,520,7),(470,1.05,380,5),(250,2.0,340,5)):run(x,14,a,l,t)
+    yy,xx=np.mgrid[0:h,0:w].astype(np.float32);g=cv2.resize(rs.rand(24,24).astype(np.float32),(w,h),interpolation=cv2.INTER_CUBIC);g2=cv2.resize(rs.rand(120,120).astype(np.float32),(w,h),interpolation=cv2.INTER_CUBIC);dust=np.clip(1-np.hypot((xx-370)/300,(yy-10)/230),0,1)*np.clip((g*.6+g2*.5-.35)*2.2,0,1)*.55
+    D=dark.astype(np.float32)/255;Lt=lite.astype(np.float32)/255*.35;a=np.maximum(np.maximum(D*.92,dust),Lt*(1-D));c=np.ones((h,w,3),np.float32)*np.float32((198,182,156));c=c*(1-D[...,None])+np.float32((26,20,18))*D[...,None];save('m1-crack',c,a)
 if __name__=='__main__':
-    J={'one':lambda:tostamp('m2-one',one(),edge()),'kw':lambda:tostamp('m2-kw',gyeong(),edge()),'ft':lambda:tostamp('m2-ft',future(),edge()),'wd':lambda:tostamp('m2-wd',ward(),edge()),'h1':lambda:hole('m1-hole-a',3),'h2':lambda:hole('m1-hole-b',8),'core':core}
+    J={'one':lambda:tostamp('m2-one',one(),edge()),'kw':lambda:tostamp('m2-kw',gyeong(),edge()),'ft':lambda:tostamp('m2-ft',future(),edge()),'wd':lambda:tostamp('m2-wd',ward(),edge()),'h1':lambda:hole('m1-hole-a',3),'h2':lambda:hole('m1-hole-b',8),'core':core,'path':path_,'crack':crackfloor}
     for k in(sys.argv[1:] or J):J[k]()

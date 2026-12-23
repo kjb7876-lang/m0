@@ -37,7 +37,7 @@ def emit(name,groups,looks,devices=None,post=None,q=88,note=''):
             if z.look:D['look'][z.id]={'file':z.look,'dir':f'{URL}/tiles/','floor':0xffffff,'wall':0xffffff,**looks.get(z.look,{})}
             for t in {z.look} if z.look else ():
                 shutil.copyfile(f'{TILES}/{t}.webp',f'{AD}/tiles/{t}.webp');tot+=os.path.getsize(f'{AD}/tiles/{t}.webp')
-            for d in {d[0] for d in z.d['decal']}:
+            for d in {d[0] for k_ in('decal','flow','walls') for d in z.d.get(k_,[])}:
                 b=os.path.basename(d);src=f'{DEC}/{b}'
                 if os.path.exists(src):shutil.copyfile(src,f'{AD}/decal/{b}')
     J=lambda o:json.dumps(o,ensure_ascii=False,separators=(',',':'))
