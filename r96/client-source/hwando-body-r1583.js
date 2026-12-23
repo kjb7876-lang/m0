@@ -60,7 +60,7 @@ const VERT=`#include <common>
 #include <skinning_pars_vertex>
 varying vec3 vN83;varying vec3 vV83;varying float vY83;
 #ifdef BLADE83
-varying vec3 vB83;varying float vE83;
+varying vec3 vB83;varying vec3 vF83;varying float vE83;
 ${KEEN}
 #endif
 void main() {
@@ -74,12 +74,12 @@ void main() {
 #include <project_vertex>
 vN83=normalize(transformedNormal);vV83=-mvPosition.xyz;vY83=(modelMatrix*vec4(transformed,1.)).y;
 #ifdef BLADE83
-vB83=position;vE83=normal.x;keen(gl_Position,position);
+vB83=position;vE83=normal.x;vF83=normalMatrix*vec3(0.,0.,1.);keen(gl_Position,position);
 #endif
 }`;
 const FRAG=`uniform vec3 diffuse,emissive;uniform float opacity;uniform vec3 uLit,uShade,uFoot,uRim;uniform vec3 uBody;
 #ifdef BLADE83
-uniform vec2 uEdge;uniform vec3 uEdgeC;varying vec3 vB83;varying float vE83;
+uniform vec2 uEdge;uniform vec3 uEdgeC;uniform float uFar;varying vec3 vB83;varying vec3 vF83;varying float vE83;
 #endif
 #include <common>
 #include <uv_pars_fragment>
@@ -100,7 +100,9 @@ void main() {
  // 쇠: 하늘(위)과 땅(아래) 사이에 어두운 띠가 있는 반사. 손잡이·코등이(칼날 뿌리 아래)는 그림 그대로
  float steel=smoothstep(.030,.060,vB83.y);vec3 r=reflect(-v,n);float sky=smoothstep(-.10,.80,r.y)-.45*smoothstep(-.45,-.05,r.y)*smoothstep(.35,.0,r.y);
  c=mix(c,own*(.80+.80*sky)+vec3(.050,.055,.065),steel);c+=steel*pow(max(dot(n,normalize(L+v)),0.),48.)*.30;
- float lead=steel*smoothstep(.05,.40,vE83*uEdge.x)*(1.-.6*smoothstep(.80,1.05,vB83.y));c=mix(c,uEdgeC,clamp(lead*uEdge.y,0.,1.)*.9);
+ // 화면에서 두세 화소 굵기밖에 안 되는 칼날에 면마다 다른 명암을 찍으면 끊긴 점선처럼 보인다 → 작을수록(uFar) 칼날 전체를 넓은 면 하나의 밝기로 고르게 칠한다
+ vec3 f=normalize(vF83);if(dot(f,v)<0.)f=-f;c=mix(c,vec3(.74,.775,.81)*(.86+.30*smoothstep(-.10,.80,reflect(-v,f).y)),steel*uFar);
+ float lead=steel*mix(smoothstep(.05,.40,vE83*uEdge.x)*(1.-.6*smoothstep(.80,1.05,vB83.y)),.8,uFar);c=mix(c,uEdgeC,clamp(lead*uEdge.y,0.,1.)*.9);
 #else
  c+=uRim*pow(edge,2.6)*side;
  c*=mix(uFoot,vec3(1.),smoothstep(0.,.34,(vY83-uBody.x)/uBody.z));
@@ -111,7 +113,7 @@ void main() {
 #include <colorspace_fragment>
 }`;
 const V3=(T,a)=>new T.Vector3(a[0],a[1],a[2]);
-const makeUniforms=(T,L)=>({uLit:{value:V3(T,L.lit)},uShade:{value:V3(T,L.shade)},uFoot:{value:V3(T,L.foot)},uRim:{value:V3(T,L.rim)},uBody:{value:new T.Vector3(0,L.back,1)},uEdge:{value:new T.Vector2(1,0)},uEdgeC:{value:V3(T,L.edge)},uPx:{value:new T.Vector2(.002,.002)},uMid:{value:new T.Vector4(0,0,0,0)},uThin:{value:new T.Vector4(.02,.0036,1,0)}});
+const makeUniforms=(T,L)=>({uLit:{value:V3(T,L.lit)},uShade:{value:V3(T,L.shade)},uFoot:{value:V3(T,L.foot)},uRim:{value:V3(T,L.rim)},uBody:{value:new T.Vector3(0,L.back,1)},uEdge:{value:new T.Vector2(1,0)},uEdgeC:{value:V3(T,L.edge)},uPx:{value:new T.Vector2(.002,.002)},uMid:{value:new T.Vector4(0,0,0,0)},uThin:{value:new T.Vector4(.02,.0036,1,0)},uFar:{value:0}});
 const mark=o=>{const u=o.userData||(o.userData={});u.r1055Skip=true;u.r451=true;};// 맵 수묵(R1055)·국지 조명(R451)은 지형용이다
 // 받은 표준 재질의 복사본에 셰이더 글만 바꿔 끼운다. 원본에는 공용 3D 영웅이 장면마다 투명도를 적고, 여기서 그 값을 따른다. emissive 는 성장 단계 빛(R1510)의 자리
 function paint(T,src,U,blade){const m=src.clone();m.side=T.DoubleSide;m.forceSinglePass=true;m.alphaTest=0;m.emissive?.setRGB?.(0,0,0);m.vertexColors=false;if(m.map)m.map.anisotropy=4;
@@ -127,9 +129,9 @@ function outward(T,g){const w=weld(g),v=version(g);if(w.version===v)return;w.ver
  for(let i=0;i<n;i++){const j=w.id[i]*3,b=i*q.s+q.o;sum[j]+=q.a[b];sum[j+1]+=q.a[b+1];sum[j+2]+=q.a[b+2];}
  for(let i=0;i<n;i++){const j=w.id[i]*3,f=127/(Math.hypot(sum[j],sum[j+1],sum[j+2])||1);for(let c=0;c<3;c++)o.array[i*4+c]=Math.round(sum[j+c]*f);}o.needsUpdate=true;}
 function outline(T,mesh,U,rgb,px,name,blade){outward(T,mesh.geometry);
- const m=new T.ShaderMaterial({side:T.BackSide,transparent:true,uniforms:{uPx:U.uPx,uMid:U.uMid,uThin:U.uThin,uW:{value:px},uC:{value:V3(T,rgb)},uA:{value:1}},vertexShader:`#include <common>
+ const m=new T.ShaderMaterial({side:T.BackSide,transparent:true,uniforms:{uPx:U.uPx,uMid:U.uMid,uThin:U.uThin,uFar:U.uFar,uW:{value:px},uC:{value:V3(T,rgb)},uA:{value:1}},vertexShader:`#include <common>
 #include <skinning_pars_vertex>
-attribute vec3 r1583Out;${blade?KEEN:'uniform vec2 uPx;'}uniform float uW;
+attribute vec3 r1583Out;${blade?KEEN+'uniform float uFar;varying float vI83;':'uniform vec2 uPx;'}uniform float uW;
 void main() {
 vec3 objectNormal=r1583Out;
 #include <skinbase_vertex>
@@ -138,13 +140,13 @@ vec3 objectNormal=r1583Out;
 #include <begin_vertex>
 #include <skinning_vertex>
 #include <project_vertex>
-${blade?'keen(gl_Position,position);':''}
+${blade?'keen(gl_Position,position);vI83=uFar*smoothstep(.030,.060,position.y);':''}
 vec2 q=(projectionMatrix*vec4(transformedNormal,0.)).xy/uPx;float len=length(q);
-gl_Position.xy+=(len>1e-5?q/len*min(1.,len*1e3):vec2(0.))*uPx*uW*gl_Position.w;gl_Position.z+=.0004*gl_Position.w;
-}`,fragmentShader:`uniform vec3 uC;uniform float uA;
+gl_Position.xy+=(len>1e-5?q/len*min(1.,len*1e3):vec2(0.))*uPx*uW${blade?'*(1.+.32*vI83)':''}*gl_Position.w;gl_Position.z+=.0004*gl_Position.w;
+}`,fragmentShader:`uniform vec3 uC;uniform float uA;${blade?'varying float vI83;':''}
 ${COMMON}
 void main() {
-gl_FragColor=vec4(dec(uC),uA);
+gl_FragColor=vec4(dec(uC),uA${blade?'*(1.-.45*vI83)':''});
 #include <colorspace_fragment>
 }`});
  m.userData.r1305Ink=true;m.userData[PAINT]=true;const s=mesh.isSkinnedMesh?new T.SkinnedMesh(mesh.geometry,m):new T.Mesh(mesh.geometry,m);s.name=name;if(mesh.isSkinnedMesh){s.bind(mesh.skeleton,mesh.bindMatrix);s.bindMode=mesh.bindMode;}
@@ -169,8 +171,10 @@ function arm(k){if(k.sword&&k.sword.parent)return;const w=k.model.getObjectByNam
  k.tip=w.getObjectByName('BladeTip')||null;const main=list.reduce((a,b)=>b.geometry.attributes.position.count>a.geometry.attributes.position.count?b:a),m=k.tip&&measure(main.geometry.attributes.position);if(m){k.U.uMid.value.set(...m.mid);k.U.uThin.value.set(m.wide,m.thick,m.top,0);}k.thin=!!m;
  for(const o of list)wear(k,o,true);k.sword=w;k.rec.length=0;if(k.tip){if(k.smear)k.smear.removeFromParent();k.smear=smear(k,main);const was=main.onBeforeRender;main.onBeforeRender=function(...a){was?.apply(this,a);try{pose(k);}catch(e){fail(e);}};}stats.armed++;}
 const lineScale=px=>fin(px)?clamp(px/LINE.at,LINE.small,LINE.large):1;
-// 옆으로 선 날이라도 화면에서 지킬 반폭(px). 키 62px(1280×720)에서 .55
-const keenPx=px=>fin(px)?clamp(px*.0055,.55,2.2):0;
+// 어느 쪽으로 서도 화면에서 지킬 칼날 반폭(px). 키 62px(1280×720)에서 .8, 탑 가까이에서 2.2
+const keenPx=px=>fin(px)?clamp(.5+px*.0048,.75,2.2):0;
+// 칼날이 너무 가늘어 면을 나눠 칠할 수 없는 만큼(1 = 한 줄). px: 화면 장치의 화소로 잰 영웅 키
+const farness=px=>fin(px)?1-smooth(110,240,px):0;
 // 나아가는 쪽 날 빛: 몸이 움직인 몫을 뺀 칼끝 빠르기(모델 m/초)로 켠다. 달릴 때는 칼끝이 느려 안 빛난다
 const EDGE=Object.freeze({from:9,to:17,up:45,down:20});
 const edgePower=v=>fin(v)?smooth(EDGE.from,EDGE.to,v):0;
@@ -209,7 +213,7 @@ function pose(k){const now=k.now,R=k.rec,e=k.U.uEdge.value;if(!k.root||!k.tip||!
  const s=k.smear;if(!s)return;const t=trail(R,now),u=s.material.uniforms;s.geometry.setDrawRange(0,Math.max(0,t.length-1)*SMEAR.cols*6);if(!t.length)return;stats.smears++;for(let i=0;i<SMEAR.poses;i++){const c=R[Math.min(i,t.length-1)],o=t[Math.min(i,t.length-1)];u.uH.value[i].set(...c.h,o.q);u.uD.value[i].set(...c.d,o.a);}
  u.uL.value=l;u.uRoot.value.set(k.root.position.x,k.root.position.y,k.root.position.z,size);u.uA.value=k.src.opacity;}
 // 장면마다: 투명도·먹선 굵기·땅 높이. px = 화면에 선 키
-function tend(k,now,root,w,h,px,ground,size){arm(k);outward(k.T,k.body.geometry);k.now=now;k.root=root;k.size=Math.max(1e-6,Math.abs(size)||1);const f=lineScale(px);k.U.uThin.value.w=k.thin?keenPx(px)/f:0;k.U.uPx.value.set(2*f/Math.max(1,w),2*f/Math.max(1,h));k.U.uBody.value.x=ground;k.U.uBody.value.z=Math.max(1e-6,size);
+function tend(k,now,root,w,h,px,ground,size){arm(k);outward(k.T,k.body.geometry);k.now=now;k.root=root;k.size=Math.max(1e-6,Math.abs(size)||1);const f=lineScale(px);k.U.uThin.value.w=k.thin?keenPx(px)/f:0;k.U.uFar.value=k.thin?farness(px*(G(()=>host().renderer.getPixelRatio(),1)||1)):0;k.U.uPx.value.set(2*f/Math.max(1,w),2*f/Math.max(1,h));k.U.uBody.value.x=ground;k.U.uBody.value.z=Math.max(1e-6,size);
  for(const {m,src} of k.mats){m.opacity=src.opacity;m.depthWrite=src.opacity>=.98;}const a=k.src.opacity;for(const s of k.lines){s.material.uniforms.uA.value=a;s.material.depthWrite=a>=.98;s.visible=a>.25;}stats.frames++;}
 
 // ── 본편 ──
@@ -229,6 +233,6 @@ function wrapTower(){const B=window[TOWER];if(!B||B.__r1583||typeof B.dress!=='f
 try{if(active){wrapFetch();wrapApi();}}catch(e){fail(e);}
 if(active)(function loop(){try{hook();wrapTower();}catch(e){fail(e);}requestAnimationFrame(loop);})();
 window.__STORYWORLD_HWANDO_BODY_R1583__=Object.freeze({revision:REV,glb:GLB,hood:HOOD,on:()=>active,own,sword:()=>active?SWORD:null,set:v=>{G(()=>localStorage.setItem(KEY,v?'on':'off'));return !!v;},look:()=>last,
- pure:Object.freeze({route,servedApi,edgePower,lineScale,keenPx,measure,trail,LOOK,EDGE,SMEAR,VERT,FRAG}),
+ pure:Object.freeze({route,servedApi,edgePower,lineScale,keenPx,farness,measure,trail,LOOK,EDGE,SMEAR,VERT,FRAG}),
  inspect:()=>({revision:REV,on:active,...stats,where:last?last.where:null,sword:!!(last&&last.sword),edge:last?+last.U.uEdge.value.y.toFixed(3):0,lastError})});
 })();
