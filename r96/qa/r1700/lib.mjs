@@ -2,7 +2,7 @@
 //  가상 시계(vclock.js)와 같은 씨앗으로 처음부터 끝까지 같은 장면을 똑같이 되풀이한다 → 고치기 전·후를 같은 싸움으로 견준다.
 //  장면 이름(SCN): story:<지역> | samong:<구역, 예 S-04-1·RD-1> | survival:<단계 차례> | tower:<층> | tower3d:<층>(QUERY=?tower3d87=1) | cinema:<지역> | title
 //  환경: SW_URL(기본 http://127.0.0.1:4410/m0/), VIEW=1280x720, SEED, MOB3D=on|off(기본 off = 게임 기본값), HERO, TOUCH=1,
-//        SWAP=이름.js=경로(오버레이 바꿔 끼우기, 여러 개는 쉼표. 경로 자리에 empty 면 빈 파일), LS='{"키":"값"}', QUERY, NULLGL=0(그리기도 진짜로)
+//        SWAP=이름.js=경로(오버레이 바꿔 끼우기, 여러 개는 쉼표. 경로 자리에 empty 면 빈 파일), LS='{"키":"값"}', QUERY, NULLGL=0(그리기도 진짜로), LIVE=1(그림을 기다리는 동안 타이머가 진짜로 흐름)
 import fs from 'node:fs';import path from 'node:path';import {fileURLToPath} from 'node:url';import {launch} from './cdp.mjs';
 const HERE=path.dirname(fileURLToPath(import.meta.url));
 export async function open(o={}){
@@ -12,11 +12,11 @@ export async function open(o={}){
  await init(q=>{window.__pfCfg=q;window.__errs=[];addEventListener('error',e=>__errs.push(String(e.error?.stack||e.message).slice(0,300)));addEventListener('unhandledrejection',e=>__errs.push('약속 '+String(e.reason?.stack||e.reason).slice(0,300)));
   Object.defineProperty(Navigator.prototype,'webdriver',{configurable:true,get:()=>!q.real});},{nullgl:E.NULLGL!=='0',src:E.SRC==='1',real:E.REAL==='1'});
  for(const f of ['vclock.js','probe.js'])await init(fs.readFileSync(path.join(HERE,f),'utf8'));
- await init(([o,seed])=>{try{for(const[k,v]of Object.entries(o))if(localStorage.getItem(k)==null)localStorage.setItem(k,v);}catch(_){}
-  const V=window.__vt;V.enter(seed,true);
+ await init(([o,seed,live])=>{try{for(const[k,v]of Object.entries(o))if(localStorage.getItem(k)==null)localStorage.setItem(k,v);}catch(_){}
+  const V=window.__vt;V.enter(seed,true);V.live=live;
   // n 장면 진행(한 장면마다 불러오기가 잠잠해질 때까지 기다림). cond 가 참이 되면 멈춘다. rec 를 주면 장면마다 [타이머·화면·쉬는 틈·본편 ms, 새로 쓴 메모리, 청소 여부]
   V.run=async(n,cond=null,rec=null,quiet=25)=>{for(let i=0;i<n;i++){const h0=performance.memory?.usedJSHeapSize||0,s=V.step(),h1=performance.memory?.usedJSHeapSize||0;if(rec)rec.push([...s,Math.max(0,h1-h0),h1<h0?1:0]);await V.settle(8000,rec?1:quiet);if(cond){let ok=false;try{ok=(0,eval)(cond);}catch(_){}if(ok)return i+1;}}return cond?-1:n;};
- },[{'storyworld.r1396.mob3d':E.MOB3D||'off',...JSON.parse(E.LS||'{}')},SEED]);
+ },[{'storyworld.r1396.mob3d':E.MOB3D||'off',...JSON.parse(E.LS||'{}')},SEED,E.LIVE==='1']);
  if(E.RUNTIME==='1')await p.send('Runtime.enable');// 비교용: 개발자 도구를 연 것과 같은 상태
  const map={};for(const s of (E.SWAP||'').split(',').filter(Boolean)){const i=s.indexOf('=');map[s.slice(0,i)]=s.slice(i+1)==='empty'?'/* empty */':fs.readFileSync(s.slice(i+1),'utf8');}await p.swap(map);
  const until=async(cond,max=6000)=>{for(let k=0;k<max;k+=20){const r=await A(c=>window.__vt.run(20,c),cond);if(r>0)return;}throw Error('기다리다 못 봄: '+cond+' / '+JSON.stringify(await A(()=>({errs:__errs.slice(-3),vt:__vt.stats.errors.slice(-3)}))));};

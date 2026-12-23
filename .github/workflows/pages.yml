@@ -2150,6 +2150,8 @@ jobs:
         run: node r96/qa/r1700/r1707-offscreen-rest-cpu-check.cjs
       - name: R1708 조형물 한 번만 훑기 CPU 검사
         run: node r96/qa/r1700/r1708-props-once-cpu-check.cjs
+      - name: R1709 지역에 들어설 때의 지형 멈춤 CPU 검사
+        run: node r96/qa/r1700/r1709-terrain-entry-cpu-check.cjs
       - name: R986 Seoha passive Dots sheets (summon gate SE-07, time-room dial SE-06; falls back to R949 drawings; NaN-safe) CPU check
         run: node r96/qa/r986/r986-cpu-check.cjs
       - name: R995 Seoha passive Dots r2 sheets (time-room wave SE-06 r2, rewind burst SE-05 r2; falls back; NaN-safe) CPU check

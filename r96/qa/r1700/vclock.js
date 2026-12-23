@@ -39,17 +39,19 @@ const track=q=>{nets++;const d=()=>{nets--;};try{q.then(d,d);}catch(_){nets--;}r
 const trk=(o,ks)=>{if(!o)return;for(const k of ks){const f=o[k];if(typeof f!=='function')continue;o[k]=function(...a){const r=f.apply(this,a);return r&&typeof r.then==='function'?track(r):r;};}};
 trk(window.Response?.prototype,['json','text','arrayBuffer','blob','formData']);trk(window.Blob?.prototype,['text','arrayBuffer']);trk(window.HTMLImageElement?.prototype,['decode']);trk(window,['createImageBitmap']);
 trk((window.BaseAudioContext||window.AudioContext)?.prototype,['decodeAudioData']);trk(window.FontFace?.prototype,['load']);trk(window.WebAssembly,['instantiate','compile','instantiateStreaming','compileStreaming']);trk(window.crypto?.subtle&&Object.getPrototypeOf(crypto.subtle),['digest']);
+// 때가 된 타이머를 순서대로 돌리며 시계를 to 까지 보낸다
+const flow=to=>{let guard=0;for(;;){let best=null;for(const t of timers.values())if(t.due<=to&&(!best||t.due<best.due||t.due===best.due&&t.seq<best.seq))best=t;if(!best||guard++>4000)break;if(best.due>V.now)V.now=best.due;fire(best);if(best.every!=null)best.seq=++id;}V.now=to;};
 // 셰이더가 다 됐는지 묻는 값(COMPLETION_STATUS_KHR)은 기계 사정에 따라 달라진다 → 가상 시계 아래서는 늘 '다 됐음'(쓸 때 드라이버가 기다린다)
 const G2=window.WebGL2RenderingContext?.prototype;if(G2){const g=G2.getProgramParameter;G2.getProgramParameter=function(p,n){return V.on&&n===0x91B1?true:g.call(this,p,n);};}
 const macro=()=>new Promise(k=>R.st(k,0));
-V.settle=async(ms=4000,quiet=1)=>{const t0=R.pn();await macro();let q=0;for(;;){for(const im of [...pend])if(im.complete)pend.delete(im);const busy=pend.size||nets>0,need=typeof loading!=='undefined'&&loading?Math.max(quiet,20):quiet;if(busy)q=0;else if(++q>=need)break;if(R.pn()-t0>ms){V.stats.settleTimeouts=(V.stats.settleTimeouts||0)+1;break;}await new Promise(k=>R.st(k,2));}await macro();};
+// V.live: 그림을 기다리는 동안 타이머가 진짜 시간만큼 흐른다(불러오는 화면에서 하는 일을 재려면 켠다). 끄면 기다림은 시간 0 이라 두 판의 싸움이 똑같다.
+V.live=false;
+V.settle=async(ms=4000,quiet=1)=>{const t0=R.pn();let last=t0;await macro();let q=0;for(;;){if(V.live){const n=R.pn();flow(V.now+n-last);last=n;}for(const im of [...pend])if(im.complete)pend.delete(im);const busy=pend.size||nets>0,need=typeof loading!=='undefined'&&loading?Math.max(quiet,20):quiet;if(busy)q=0;else if(++q>=need)break;if(R.pn()-t0>ms){V.stats.settleTimeouts=(V.stats.settleTimeouts||0)+1;break;}await new Promise(k=>R.st(k,2));}await macro();};
 // fixed: 처음부터 가상 시계로 갈 때 — 시계와 날짜도 늘 같은 값에서 시작한다(판마다 달라지면 같은 장면이 안 된다)
 V.enter=(seed=1,fixed=false)=>{if(V.on)return;if(fixed){V.now=1000;epoch=Date.UTC(2026,11,23);}else V.now=vnow();V.on=true;for(const t of timers.values())if(t.h){R.ct(t.h);t.h=0;}const rnd=mul(seed);Math.random=()=>{V.calls++;return rnd();};};
 V.leave=()=>{if(!V.on)return;skew=R.pn()-V.now;V.on=false;Math.random=R.rnd;for(const t of timers.values())arm(t);for(const [n,cb] of [...rafs]){rafs.delete(n);window.requestAnimationFrame(cb);}for(const [n,cb] of [...idles]){idles.delete(n);window.requestIdleCallback(cb);}};
 // 한 걸음: 시계를 ms 만큼 → 때가 된 타이머를 순서대로 → 화면 갱신 → 쉬는 틈. 돌려주는 값 = 진짜로 걸린 ms(타이머 / 화면 갱신 / 쉬는 틈)
-V.step=(ms=1000/60)=>{const to=V.now+ms,t0=R.pn();let guard=0;
- for(;;){let best=null;for(const t of timers.values())if(t.due<=to&&(!best||t.due<best.due||t.due===best.due&&t.seq<best.seq))best=t;if(!best||guard++>4000)break;if(best.due>V.now)V.now=best.due;fire(best);if(best.every!=null)best.seq=++id;}
- V.now=to;const t1=R.pn();const L=[...later.splice(0)];for(const [n,cb] of [...rafs]){if(!rafs.has(n))continue;rafs.delete(n);L.push(cb);}
+V.step=(ms=1000/60)=>{const to=V.now+ms,t0=R.pn();flow(to);const t1=R.pn();const L=[...later.splice(0)];for(const [n,cb] of [...rafs]){if(!rafs.has(n))continue;rafs.delete(n);L.push(cb);}
  let main=0;for(const cb of L){const s=R.pn();V.stats.rafs++;try{cb(to);}catch(e){err(e);}if(cb.name==='frame')main+=R.pn()-s;}
  const t2=R.pn();for(const [n,cb] of [...idles]){idles.delete(n);let left=8;V.stats.idles++;try{cb({didTimeout:false,timeRemaining:()=>Math.max(0,left--)});}catch(e){err(e);}}
  const t3=R.pn();return [t1-t0,t2-t1,t3-t2,main];};
