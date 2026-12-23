@@ -72,10 +72,31 @@ if(H){const p1=Q.slice(),n1=NR.slice();ok(FA.pure.applyHood(H,p1,n1,V)===true,'�
  st=S0();for(let i=0;i<60;i++)st=sway(st,{vx:0,vz:6,dt:1/60});ok(st.z<-.08&&Math.abs(st.x)<.03,'앞으로 달리면 자락이 뒤로 날림',[st.x,st.z]);for(let i=0;i<180;i++)st=sway(st,{vx:0,vz:0,dt:1/60});ok(len([st.x,st.z])<.02,'멈추면 다시 가라앉음');
  st=S0();for(let i=0;i<400;i++){st=sway(st,{vx:900*Math.sin(i),vz:-900,dt:i%7?1/60:.4});if(!(len([st.x,st.z])<=P.MAX+1e-9)){ok(false,'한도 넘음',st);break;}}ok(len([st.x,st.z])<=P.MAX+1e-9,'순간이동·끊김에도 한도 안');
  for(const z of [NaN,undefined,Infinity,-1,0]){const r=sway({x:.1,z:0,vx:0,vz:0},{vx:z,vz:z,dt:z});ok([r.x,r.z,r.vx,r.vz].every(Number.isFinite),'이상한 값 '+z+' 에도 유한');}}
+// ── 탑 바닥빛: 발치는 그늘지고 밑단은 바닥 붉은빛을 조금(15% 안쪽) 받는다. 허리 위는 그대로
+{const gl=P.groundLight,gp=P.groundPatch;ok(typeof gl==='function'&&typeof gp==='function','바닥빛 함수 있음');if(gl&&gp){const f=gl(0),k=gl(.45),w1=gl(1.05);ok(f.shade<=.7&&f.shade>=.4,'발바닥 그늘',f);ok(k.bounce>=.04&&k.bounce<=.15&&k.shade>.98,'밑단은 붉은빛만 조금',k);ok(w1.bounce===0&&w1.shade===1,'허리 위 그대로',w1);
+ let up=true,o=gl(-.2);for(let h=-.2;h<2;h+=.01){const q=gl(h);if(q.shade<o.shade-1e-9||q.bounce>.15||q.shade>1)up=false;o=q;}ok(up,'높이에 따라 끊김·역전 없음');for(const h of [NaN,undefined,Infinity,-Infinity]){const q=gl(h);ok(q.bounce===0&&q.shade===1,'이상한 높이 '+h+' 는 무변화');}
+ const mk1=()=>({uniforms:{},vertexShader:'void main(){\n#include <begin_vertex>\n#include <skinning_vertex>\n#include <project_vertex>\n}',fragmentShader:'void main(){\nvec3 outgoingLight=vec3(1.);\n#include <opaque_fragment>\n#include <colorspace_fragment>\n}'}),u={value:1},a=mk1();ok(gp(a,u)===true&&a.uniforms.uR1580===u&&/vR1580y=/.test(a.vertexShader)&&a.vertexShader.indexOf('vR1580y=')>a.vertexShader.indexOf('<project_vertex>')&&a.fragmentShader.indexOf('outgoingLight*=')>0&&a.fragmentShader.indexOf('outgoingLight*=')<a.fragmentShader.indexOf('<opaque_fragment>'),'셰이더에 끼움');
+ const once=a.vertexShader+a.fragmentShader;gp(a,u);ok(a.vertexShader+a.fragmentShader===once,'두 번 끼우지 않음');const b=mk1();b.fragmentShader='void main(){}';const was=b.vertexShader;ok(gp(b,u)===false&&b.vertexShader===was&&!b.uniforms.uR1580,'자리가 없는 셰이더는 손대지 않음');}}
+// ── 심사 5차: 바닥빛은 곱하기(먹의 최저값은 그대로)이고 붉은 바닥에서 멀면 0. 장화 밑에 작은 접촉 그늘
+{const lp=P.lightPixel,rf=P.roomFade,cs=P.contact;ok(typeof lp==='function'&&typeof rf==='function'&&typeof cs==='function','먹 보존·거리·접촉 그늘 함수 있음');if(lp&&rf&&cs){
+ const z=lp([0,0,0],.45,1);ok(z.every(v=>v===0),'검정은 검정 그대로',z);const ink=[.012,.011,.010],k=lp(ink,.45,1);ok(k.every((v,j)=>v<=ink[j]*1.02+1e-9),'먹색은 밝아지지 않음',k);
+ const c=[.5,.47,.42],lit=lp(c,.45,1);ok(lit[0]>c[0]&&lit[0]<=c[0]*1.15&&lit[2]<=c[2],'밝은 천만 붉은 기운 조금',lit);ok(lp(c,.45,0).every((v,j)=>Math.abs(v-c[j])<1e-12),'붉은 바닥에서 멀면 그대로');ok(lp(c,1.2,1).every((v,j)=>v===c[j]),'허리 위 그대로');
+ ok(rf(0,0)===1&&rf(20,0)===0&&rf(0,-20)===0,'가운데 1, 먼 자리 0');let up=true,o=1;for(let d=0;d<16;d+=.1){const v=rf(d*.6,d*.8);if(v>o+1e-9||v<0)up=false;o=v;}ok(up,'거리에 따라 줄기만 함');ok(rf(NaN,0)===0&&rf(0,Infinity)===0,'이상한 자리는 0');
+ const a=cs(0),b=cs(.12),d=cs(.6);ok(a.r>=.1&&a.r<=.2&&a.a>=.5&&a.a<=.9,'서 있을 때 발바닥 크기의 진한 그늘',a);ok(b.a<a.a&&b.r>a.r,'발을 들면 옅고 넓게',b);ok(d.a===0,'높이 뜨면 사라짐',d);ok(cs(-.05).a===a.a&&cs(NaN).a===0,'경계·이상한 값');
+ const sh={uniforms:{},vertexShader:'#include <project_vertex>',fragmentShader:'#include <opaque_fragment>'};P.groundPatch(sh,{value:1});ok(!/mix\(outgoingLight,vec3/.test(sh.fragmentShader),'셰이더가 빛을 더하지 않음');}}
 // ── 상태 정보가 실제로 받은 파일을 말한다(R1305 화면 검사가 inspect().glbPath 로 요청을 센다)
 {const sp=P.servedApi;ok(typeof sp==='function','실제 파일 이름 함수 있음');if(sp){let g='assets/r1302/hwando-3d.glb';const api=Object.freeze({revision:'R1305x',set:v=>v,inspect:()=>({glbPath:g,errors:0})}),a=sp(api,()=>true),b=sp(api,()=>false);
  ok(a.inspect().glbPath==='assets/r1580/hwando-3d.glb'&&a.inspect().errors===0,'켬: 새 몸 경로');ok(b.inspect().glbPath===g,'끔·되돌아감: 예전 경로');g='assets/r1305/gunner-3d.glb';ok(a.inspect().glbPath===g,'다른 영웅은 그대로');
  ok(a.revision==='R1305x'&&a.set(3)===3&&Object.keys(api).every(k=>k in a),'나머지 API 그대로');ok(sp(a,()=>true)===a,'두 번 감싸지 않음');ok(sp(null,()=>true)===null,'없으면 그대로');
  const w=mk(),K='__STORYWORLD_HWANDO3D_R1302__';w[K]=api;g='assets/r1302/hwando-3d.glb';const one=w[K];ok(one.inspect().glbPath==='assets/r1580/hwando-3d.glb','게임이 놓은 API 도 새 몸 경로');const next=Object.freeze({...one,inspect:()=>one.inspect()});w[K]=next;ok(w[K]===next,'뒤에 덧붙인 것(R561)은 다시 감싸지 않음');
  const off=mk({'storyworld.r1580.body':'off'});off[K]=api;ok(off[K]===api,'끔: API 손대지 않음');}}
+// ── 접촉 그늘은 장화 바닥 한가운데 아래(발목 관절에서 앞 .08·바깥 .028m, 바닥 실측 길이 .286·너비 .159)
+{const fs2=P.footSpot;ok(typeof fs2==='function','장화 중심 함수 있음');if(fs2){const near=(a,b)=>Math.abs(a-b)<1e-9,L=fs2(0,0,0,'L',1),R=fs2(0,0,0,'R',1);ok(near(L.z,.08)&&near(L.x,.028)&&near(R.x,-.028)&&near(R.z,.08),'앞·바깥',[L,R]);
+ const q=fs2(2,3,Math.PI/2,'L',1);ok(near(q.x,2.08)&&near(q.z,3-.028),'몸이 돌면 같이 돎',q);const h=fs2(0,0,0,'L',.5);ok(near(h.z,.04)&&near(h.x,.014),'크기 따라감');
+ const c=P.contact(0),hl=c.r*P.SPOT.long,hw=c.r*P.SPOT.wide;ok(hl>=.143&&hl<=.2&&hw>=.08&&hw<=.125,'장화보다 조금만 큼',[hl,hw]);}}
+// ── 탑 완전 3D: 바닥 먹 번짐·금 무늬가 영웅·보스 다리 위로 비치지 않는다(깊이 검사 켬, 실제 바닥 바로 위로 내림)
+{const src=rd('client-source/tower-full3d-r1487.js').toString(),m=/const FLOOR_OVER=[\s\S]*?\nfunction floorOver[^\n]*\n/.exec(src);ok(!!m,'바닥 무늬 손질 함수 있음');if(m){const fo=vm.runInNewContext('(()=>{'+m[0]+'return floorOver;})()');
+ const mat=()=>({depthTest:false,depthWrite:false,transparent:true,opacity:.3,clone(){return {...this};}}),a=mat(),l=fo('r1431:floor_lines',a),k=fo('r1431:floor_ink',a);ok(l&&l.m!==a&&l.m.depthTest===true&&l.m.depthWrite===false&&l.m.opacity===.3,'금 무늬: 새 재질에 깊이 검사',l&&l.m);ok(a.depthTest===false,'쿼터뷰가 같이 쓰는 원래 재질은 그대로');
+ ok(l.y>k.y&&k.y>0&&l.y<.03,'바닥(0) 바로 위, 먹 번짐보다 금 무늬가 위',[k.y,l.y]);for(const n of ['r1431:light_pool','r1431:brazier','r1431:floor_lines_x','',null,undefined])ok(fo(n,a)===null,'다른 것은 그대로 '+n);
+ ok(/floorOver\(o\.name/.test(src),'방 꾸밈에서 쓰임');}}
 console.log(JSON.stringify({n,fail}));process.exitCode=fail?1:0;})().catch(e=>{console.log('FAIL',e);process.exitCode=1;});

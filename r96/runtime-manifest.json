@@ -34719,8 +34719,8 @@
     },
     {
       "path": "assets/r1580/hwando-3d.glb",
-      "bytes": 1607348,
-      "sha256": "33545b13ae0d2723704a19c9a44dad5c89c5bab8c8ccd5d41973be0c22072285"
+      "bytes": 1630712,
+      "sha256": "524952bfebfc85410a2d3b43e3838a600be77b2f5ab724a24c963286d0dbc3aa"
     },
     {
       "path": "assets/r1580/hwando-hood.bin",
@@ -87474,8 +87474,8 @@
     },
     {
       "path": "hwando-body-r1580.js",
-      "bytes": 7326,
-      "sha256": "5769543f6b99d5ef7877765e6d959acfac569fd3b12b10c89eeb8302deeb57e6"
+      "bytes": 14655,
+      "sha256": "5b6f48021caec3d07449ebace447ab84c391d358cb520c52698139f0d5da19b4"
     },
     {
       "path": "hwando-chain-r590.js",
@@ -89304,8 +89304,8 @@
     },
     {
       "path": "tower-full3d-r1487.js",
-      "bytes": 133077,
-      "sha256": "2d15fd38377d03c40dccccf958071a4d1f55bd4d72b5f500a666027a6aceced9"
+      "bytes": 133819,
+      "sha256": "9c6f34602f5e4ff68c6a13974d0043590424a6ed685ee9d2a86b63927395fbba"
     },
     {
       "path": "tower-hero-model-r1509.js",
@@ -89604,7 +89604,7 @@
     }
   ],
   "fileCount": 17920,
-  "totalBytes": 2443261869,
+  "totalBytes": 2443293304,
   "webHTMLSha256": "2687b15fec5e3198dc7ad253a5db51887b56dc6b9cbfe7d63b3f0f0e9dedc83e",
   "largest": [
     {
