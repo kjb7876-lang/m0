@@ -11,9 +11,9 @@
 //  끄기: localStorage['storyworld.r1620.set']='{"on":false}' 뒤 새로고침.
 (()=>{'use strict';
 if(window.__STORYWORLD_SAMONG_SET_R1620__)return;
-const REV='R1620-samong-set-2',KEY='storyworld.r1620.set',D=window.__STORYWORLD_SAMONG_SET_DATA_R1620__;if(!D)return;
+const REV='R1620-samong-set-5',KEY='storyworld.r1620.set',D=window.__STORYWORLD_SAMONG_SET_DATA_R1620__;if(!D)return;
 //  다른 자료 묶음(같은 모양)도 받는다: window.__STORYWORLD_SET_PACKS_R1620__=[…] 에 넣어 두거나 register(pack). 열쇠는 사몽 구역 id 또는 본편 지역 id.
-function merge(k){for(const n of['atlas','art','look','zone'])for(const[a,b]of Object.entries(k?.[n]||{}))if(!(a in(D[n]||(D[n]={}))))D[n][a]=b;}
+function merge(k){for(const n of['atlas','art','look','zone','clue'])for(const[a,b]of Object.entries(k?.[n]||{}))if(!(a in(D[n]||(D[n]={}))))D[n][a]=b;}
 for(const k of window.__STORYWORLD_SET_PACKS_R1620__||[])merge(k);
 let prefs={on:true};try{prefs={...prefs,...JSON.parse(localStorage.getItem(KEY)||'{}')};}catch(_){}
 const stats={rooms:0,hidden:0,drawn:0,ejected:0,meshes:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.stack||e).slice(0,400);};
@@ -36,25 +36,36 @@ function hideOf(p,z){if(!p||p.r1620||KEEP(p))return false;const id=String(p.id||
 // ---- 놓기 -------------------------------------------------------------------------------------
 const memo=new WeakMap();
 function rowsOf(r){const z=specOf(r);if(!z)return null;const L=r.exploration;let m=memo.get(L);if(m)return m;
- const rows=(z.props||[]).map((q,i)=>{const a=D.art[q[0]];if(!a)return null;const o=q[3]||{},k=D.atlas[a[0]][3],drop=(a[4]-a[6])/k/34;
+ let rows=(z.props||[]).map((q,i)=>{const a=D.art[q[0]];if(!a)return null;const o=q[3]||{},k=D.atlas[a[0]][3],drop=(a[4]-a[6])/k/34;
   return{id:'r1620:'+keyOf(r)+':'+i,r1620:q[0],path:D.atlas[a[0]][0],x:q[1]+(o.s||0),y:q[2],gx:q[1],gy:q[2],bx:q[1]+drop,by:q[2]+drop,up:o.up||0,flip:!!o.flip,tint:o.f||null,wall:o.w||null,height:a[4]/k,k,
    frame:{path:D.atlas[a[0]][0],assetFrame:{sourceRect:[a[1],a[2],a[3],a[4]],pivot:[a[5],a[4]],visibleHeight:a[4]}},left:a[5]/k,right:(a[3]-a[5])/k,top:a[6]/k,base:(a[4]-a[6])/k,
-   solid:false,visible:true,autoTargetEligible6:false,r80PresentationOnly:true,r1620Group:o.g||null};}).filter(Boolean);
+   solid:false,visible:true,autoTargetEligible6:false,r80PresentationOnly:true,r1620Group:o.g||null,lit:!!z.hand?.length&&/pendant|lamp/.test(q[0])};});
+ for(const[i,q]of(z.props||[]).entries()){const a=rows[i]&&q[3]?.alt&&D.art[q[3].alt];if(!a)continue;const p=rows[i],g=D.atlas[a[0]],k=g[3];p.calm={...p,path:g[0],height:a[4]/k,k,left:a[5]/k,right:(a[3]-a[5])/k,top:a[6]/k,base:(a[4]-a[6])/k,frame:{path:g[0],assetFrame:{sourceRect:[a[1],a[2],a[3],a[4]],pivot:[a[5],a[4]],visibleHeight:a[4]}}};}
+ rows=rows.filter(Boolean);
  //  공중에 매인 줄(손끝 → 문): 한 묶음이 한 번의 선 그리기. 깊이는 매인 자리(q[0],q[1])를 따른다
  for(const[i,q]of(z.wire||[]).entries())rows.push({id:'r1620:'+keyOf(r)+':w'+i,r1620:'wire',wire:q,x:q[0],y:q[1],gx:q[0],gy:q[1],solid:false,visible:true,autoTargetEligible6:false,r80PresentationOnly:true});
- m={z,rows,boxes:(z.solid||[]).map(b=>b.slice())};memo.set(L,m);stats.rooms++;return m;}
-function prime(m){try{const want=[...new Set(m.rows.map(p=>p.path))].filter(p=>p&&!readyImage(p));if(!want.length)return;const t=Date.now();if(t-(m.asked||0)<1500)return;m.asked=t;if(typeof ensureImages==='function')Promise.resolve(ensureImages(want)).catch(()=>{});}catch(e){fail(e);}}
+ m={z,L,rows,boxes:(z.solid||[]).map(b=>b.slice())};memo.set(L,m);stats.rooms++;return m;}
+function prime(m){try{const want=[...new Set(m.rows.flatMap(p=>[p.path,p.calm?.path]))].filter(p=>p&&!readyImage(p));if(!want.length)return;const t=Date.now();if(t-(m.asked||0)<1500)return;m.asked=t;if(typeof ensureImages==='function')Promise.resolve(ensureImages(want)).catch(()=>{});}catch(e){fail(e);}}
 
 // ---- 움직임 -----------------------------------------------------------------------------------
-//  19초마다 2초 동안 여자가 떤다(정본 S-01): 천장의 시계가 다 같이 멎고, 팽팽한 끈이 크게 떨린다. t=null 이면 쉬는 모양. 양 끝은 늘 매인 채다.
-const BEAT=19,HOLD=17,SEG=16,still=()=>!!(typeof settings!=='undefined'&&settings?.reducedMotion);
+//  19초마다 2초 동안 여자가 떤다(정본 S-01): 천장의 시계가 다 같이 멎고, 시종 인형이 고개를 꺾고, 등불이 가라앉고, 팽팽한 끈이 크게 떨린다. t=null 이면 쉬는 모양. 양 끝은 늘 매인 채다.
+const BEAT=19,HOLD=17,SEG=28,still=()=>!!(typeof settings!=='undefined'&&settings?.reducedMotion);
+const ease=u=>{u=Math.max(0,Math.min(1,u));return u*u*(3-2*u);};
 const hard=t=>{const c=t%BEAT;return c<HOLD?0:Math.sin((c-HOLD)/(BEAT-HOLD)*Math.PI);};
+//  떠는 동안(시계가 멎은 동안) 등불의 밝기: 1 → .28 → 1
+const dimAt=t=>{if(t==null||still())return 1;const c=t%BEAT;return 1-.72*ease((c-HOLD)/.4)*(c<HOLD?0:ease((BEAT-c)/.5));};
+const tremble=t=>still()||t%BEAT>=HOLD;
 const sway=(t,seed,amp)=>t==null||still()?0:amp*(.32+.68*hard(t))*(.6*Math.sin(t*9.7+seed*1.7)+.4*Math.sin(t*15.1+seed*2.9));
-//  끈 [x0,y0,z0, x1,y1,z1, 폭, 꼬임(반 바퀴 수), 처짐, 씨앗] → 가운데 줄의 점들
-function ribbonAt(q,t){const[x0,y0,z0,x1,y1,z1,,,sag=0,seed=0]=q,L=Math.hypot(x1-x0,y1-y0)||1,nx=(y0-y1)/L,ny=(x1-x0)/L,a=sway(t,seed,.05),b=sway(t==null?null:t+.7,seed+3.1,.03),o=[];
+//  끈 [x0,y0,z0, x1,y1,z1, 폭, 꼬임(반 바퀴 수), 처짐, 씨앗, 진하기=1, 사라짐=0] → 가운데 줄의 점들
+function ribbonAt(q,t){const[x0,y0,z0,x1,y1,z1,,,sag=0,seed=0]=q,L=Math.hypot(x1-x0,y1-y0)||1,nx=(y0-y1)/L,ny=(x1-x0)/L,a=sway(t,seed,.13),b=sway(t==null?null:t+.7,seed+3.1,.06),o=[];
  for(let i=0;i<=SEG;i++){const u=i/SEG,s=i===SEG?0:Math.sin(Math.PI*u);o.push([x0+(x1-x0)*u+nx*b*s,y0+(y1-y0)*u+ny*b*s,z0+(z1-z0)*u-4*sag*u*(1-u)+a*s]);}return o;}
+//  납작한 띠의 폭과 진하기: 꼬인 자리에서 좁아졌다가 다시 펴진다. 사라짐(fade)이 있으면 그 비율까지 가는 동안 어둠에 묻힌다. 영웅 몸 앞을 지나는 곳만 옅어진다(화면 거리, 칸 단위)
+function sashAt(q,hero,t){const P=ribbonAt(q,t??null),n=q[7]||0,seed=q[9]||0,dim=q[10]??1,fade=q[11]||0,hx=hero?hero.x-hero.y:0,hy=hero?(hero.x+hero.y)/2-.9*1.2247:0;
+ return P.map((p,i)=>{const u=i/SEG,c=Math.cos(Math.PI*(n*u+.13+.07*Math.sin(seed*2.3)));let a=dim*(fade?1-ease((u-.12)/(fade-.12)):1);
+  if(hero&&p[0]+p[1]>hero.x+hero.y-.4){const d=Math.hypot(p[0]-p[1]-hx,(p[0]+p[1])/2-p[2]*1.2247-hy);a*=.22+.78*ease((d-.7)/1.1);}
+  return{w:q[6]*(.2+.8*Math.abs(c)),a,face:c};});}
 //  실: 양 끝과 휘는 점(늘어짐만큼 아래)
-function wireAt(q,i,t){const[x0,y0,z0,x1,y1,z1,sag=0]=q[5][i],v=sway(t,i*1.31+q[0],.05);return[[x0,y0,z0],[(x0+x1)/2,(y0+y1)/2,(z0+z1)/2-sag+v],[x1,y1,z1]];}
+function wireAt(q,i,t){const[x0,y0,z0,x1,y1,z1,sag=0]=q[5][i],v=sway(t,i*1.31+q[0],.12);return[[x0,y0,z0],[(x0+x1)/2,(y0+y1)/2,(z0+z1)/2-sag+v],[x1,y1,z1]];}
 //  초침: 한 초에 한 칸(6도), 여자가 떨 때 다 같이 멎는다
 const beats=t=>Math.floor(t/BEAT)*HOLD+Math.min(HOLD,Math.floor(t%BEAT)),handAt=(q,t)=>(beats(t)%60)*Math.PI/30;
 
@@ -62,8 +73,23 @@ const beats=t=>Math.floor(t/BEAT)*HOLD+Math.min(HOLD,Math.floor(t%BEAT)),handAt=
 //  원래 물건을 등에 업은 그림자 물건(path·height 만 다르다): 금빛 고리·이름표·여는 판정은 그대로 붙는다. 그림이 아직이면 원래 그림을 그대로 둔다.
 const boxes=new WeakMap();
 function chestOf(p){const m=p&&(p.chestR103||p.cornerChestR1282)&&/assets\/r712\/chest-(open|closed)\.png$/.exec(p.path||''),w=m&&D.chest?.[m[1]];if(!w)return p;
- if(!readyImage(w[0])){askChest();return p;}let q=boxes.get(p);if(!q){q=Object.create(p);boxes.set(p,q);}q.path=w[0];q.height=w[1];return q;}
-let chestAt=0;function askChest(){const t=Date.now();if(t-chestAt<1500)return;chestAt=t;try{Promise.resolve(ensureImages(Object.values(D.chest).map(c=>c[0]))).catch(()=>{});}catch(e){fail(e);}}
+ if(!readyImage(w[0])){askChest();return p;}let q=boxes.get(p);if(!q){q=Object.create(p);boxes.set(p,q);}q.path=w[0];q.height=w[1];q.r1620Chest=m[1];return q;}
+//  닫힌 상자의 빛: 옛 덧씌우기(R103·R1282)는 상자 앞면 위에 테두리가 또렷한 노란 타원을 겹쳤다 → 그리는 순간에만 그 표식을 떼고, 바닥에 눕는 흐린 빛 하나로 바꾼다.
+function chestGlow(p){const q=project(p.x,p.y),z=typeof zoom==='number'&&zoom>0?zoom:1,r=36*z,go=()=>{ctx.save();try{ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.78+.22*Math.sin((typeof time==='number'&&!still()?time:0)*2.2+p.x);ctx.translate(q.x,q.y);ctx.scale(r/30,r/60);/* 기록기는 빛을 만드는 순간의 자리를 쓴다 → 옮긴 다음에 만든다 */const g=ctx.createRadialGradient(0,0,0,0,0,30);g.addColorStop(0,'rgba(255,196,96,.52)');g.addColorStop(.45,'rgba(255,190,92,.22)');g.addColorStop(1,'rgba(255,186,90,0)');ctx.fillStyle=g;ctx.fillRect(-30,-30,60,60);/* 기록기는 번지는 빛을 네모 칠로만 옮긴다(호로 칠하면 안 나옴) */}finally{ctx.restore();}};
+ return ctx.scope?ctx.scope({id:'r1620:chest-glow:'+p.id,kind:'effect',x:p.x,y:p.y,groundAligned:true},go):go();}
+const bare=new WeakMap();let frameNo=0;
+function chestDraw(p){let q=bare.get(p);if(!q){q=Object.create(p,{growthR103:{value:undefined},cornerChestR1282:{value:undefined}});bare.set(p,q);}if(p.r1620Chest==='closed'&&p.r1620Lit!==frameNo){/* 한 그림에 물건을 두 번 그리는 층이 있다 → 빛은 한 번만 */p.r1620Lit=frameNo;chestGlow(p);}return q;}
+let chestAt=0;function askChest(){const t=Date.now();if(t-chestAt<1500)return;chestAt=t;try{Promise.resolve(ensureImages([...Object.values(D.chest||{}),...Object.values(D.clue||{})].map(c=>c[0]))).catch(()=>{});}catch(e){fail(e);}}
+//  단서 받침: 단서는 시대와 상관없이 나무 궤짝·부서진 조각상·그루터기로 서 있었다 → 그 구역에 맞는 받침(나무·쇠·돌·바위) 위에 펼친 기억 한 쪽.
+//  자료 zone.clue 로 구역마다 고르고, 없으면 원래 물건 종류를 따른다. 읽는 판정·표시·이름표는 원래 물건의 것이다. 이름 있는 물건(빈 침상)과 맘몬 지역은 그대로 둔다.
+const CLUE={workbench:'wood',cabinet:'wood',crate:'stone',statue:'stone',stump:'rock'};
+//  길 표식: 돌아가는 자리(부서진 비석 더미) → 반쯤 열린 문, 다음 자리(비석) → 빛이 드는 문, 저장·길목 등(맨 불꽃 화로) → 유리 등.
+const MARK={back:['obelisk','back'],portal:['obelisk','next'],save:['brazier','save'],lamp:['brazier','lamp']};
+function clueOf(p,r){if(!p||!D.clue)return p;const k=Object.prototype.hasOwnProperty.call(MARK,p.samongR103)?MARK[p.samongR103]:null,mark=k&&k[0]===p.r74Prop?k[1]:null,own=!mark&&(p.r115Clue||p.r115Stmt!==undefined||p.r115Book)?CLUE[p.r74Prop]:null;if(!mark&&!own)return p;
+ const id=zoneOf(r);if(/-RB-/.test(id||''))return p;const w=D.clue[mark||D.zone[id]?.clue||own];if(!w)return p;
+ if(!readyImage(w[0])){askChest();return p;}let q=boxes.get(p);if(!q){q={};boxes.set(p,q);}Object.assign(q,p,{path:w[0],height:w[1]});
+ /* 있기만 해도 옛 그림을 다시 고르는 덧씌우기가 있어 아예 뺀다: r74Prop·r81NativeSkin(R81), 길 표식의 samongR103(R303 이 무너진 계단·포탈로 갈아 끼움). 판정·이름표는 원래 물건을 본다 */
+ delete q.r74Prop;delete q.r81NativeSkin;if(mark)delete q.samongR103;return q;}
 
 // ---- 그리기 -----------------------------------------------------------------------------------
 const FILTER=D.filter||'none';
@@ -71,17 +97,19 @@ const FILTER=D.filter||'none';
 function wire(p){const[ax,ay,color,w,a,L]=p.wire,t=typeof time==='number'?time:0,z=typeof zoom==='number'&&zoom>0?zoom:1,s=window.__STORYWORLD_SIGHT24__;if(s?.enabled&&typeof s.pointVisible==='function'&&!s.pointVisible(ax,ay))return;
  const at=(x,y,h)=>{const q=project(x,y);return[q.x,q.y-h*41.64*z];},go=()=>{ctx.save();ctx.globalAlpha=a;ctx.strokeStyle=color;ctx.lineWidth=Math.max(.6,w*z);ctx.lineCap='round';ctx.beginPath();for(let i=0;i<L.length;i++){const[A,C,B]=wireAt(p.wire,i,t).map(v=>at(...v));ctx.moveTo(A[0],A[1]);ctx.quadraticCurveTo(C[0],C[1],B[0],B[1]);}ctx.stroke();ctx.restore();};stats.drawn++;
  return ctx.scope?ctx.scope({id:p.id,kind:'prop',x:ax,y:ay,groundAligned:false,alive:false,presentationOnly:true},go):go();}
-function paint(p){if(p.wire)return wire(p);const z=typeof zoom==='number'&&zoom>0?zoom:1,q=project(p.gx,p.gy),x=q.x,y=q.y+(p.base-p.up)*z;
+function paint(p){if(p.wire)return wire(p);if(p.calm&&!tremble(typeof time==='number'?time:0)&&readyImage(p.calm.path))p=p.calm;const z=typeof zoom==='number'&&zoom>0?zoom:1,q=project(p.gx,p.gy),x=q.x,y=q.y+(p.base-p.up)*z;
  if(x+p.right*z<-8||x-p.left*z>W+8||y<-8||y-p.height*z>H+8)return;
  const s=window.__STORYWORLD_SIGHT24__;if(s?.enabled&&typeof s.pointVisible==='function'&&!s.pointVisible(p.gx,p.gy))return;
  const h=project(player.x,player.y),front=p.gx+p.gy>player.x+player.y+.2,tall=p.height-p.base>40,over=front&&tall&&h.x>x-p.left*z-6&&h.x<x+p.right*z+6&&h.y-20*z>y-p.height*z&&h.y-52*z<y;
- const go=()=>drawAssetFrame3(p.path,p.frame,x,y,p.height*z,{alpha:over?.42:1,filter:p.tint||FILTER,flip:p.flip});stats.drawn++;
+ /* 시계가 있는 방의 등은 바닥 빛과 함께 가라앉는다(밝기는 다섯 단계로만 — 필터 가짓수를 늘리지 않게) */const k=p.lit?Math.round(dimAt(typeof time==='number'?time:0)*5)/5:1,f=p.tint||FILTER;
+ const go=()=>drawAssetFrame3(p.path,p.frame,x,y,p.height*z,{alpha:over?.42:1,filter:k<1?(f==='none'?'':f+' ')+'brightness('+(.45+.55*k).toFixed(2)+')':f,flip:p.flip});stats.drawn++;
  /* 벽에 거는 것은 문(R83)·벽걸이(R1441)와 같은 '세로 월드 평면'에 싣는다: 벽 면과 깊이가 맞아 묻히지 않는다 */
  const plane=p.wall==='n'?{ax:p.gx-1,ay:p.gy+.02,bx:p.gx+1,by:p.gy+.02}:p.wall==='w'?{ax:p.gx+.02,ay:p.gy-1,bx:p.gx+.02,by:p.gy+1}:null;
  return ctx.scope?ctx.scope(plane?{id:p.id,kind:'prop',x:p.gx,y:p.gy,bodyPath:p.path,alive:true,presentationOnly:true,r83DoorPlane:plane}:{id:p.id,kind:'prop',x:p.bx,y:p.by,bodyPath:p.path,groundAligned:false,alive:false,presentationOnly:true},go):go();}
 /* 이 구역에서 그리지 않는 것: R523 이 방 이름만 보고 붙인 일반 가구(장면 가구와 겹친다), 빌려 온 본편 지역의 공통 장식(regionalDecoration — 은 봉인 기둥·돌탑). 판정 없는 그림이라 길은 그대로다 */
 const swap=p=>{try{const z=specOf(typeof room!=='undefined'?room:null);return !z||!!z.furniture;}catch(e){fail(e);return true;}};
 function wrapProp(){if(typeof drawProp!=='function')return;const base=drawProp;drawProp=function(p,...a){if(p&&p.r1620){try{paint(p);}catch(e){fail(e);}return;}
+ if(p&&p.r1620Chest){try{p=chestDraw(p);}catch(e){fail(e);}}
  if(p&&(p.r523Room||p.regionalDecoration)&&!swap(p))return;return base.apply(this,[p,...a]);};}
 function looks(){try{const R=window.__STORYWORLD_TILES_R118__?.regions;if(R&&prefs.on)for(const[k,v]of Object.entries(D.look||{}))R[k]=v;}catch(e){fail(e);}}
 //  재질 손질(지역에 들어와 R118 이 그림을 입힌 뒤 한 번씩):
@@ -90,8 +118,8 @@ function looks(){try{const R=window.__STORYWORLD_TILES_R118__?.regions;if(R&&pre
 function wallScale(r,z){try{const R=window.__STORYWORLD_PHASE1__?.controller?.state?.three;if(!R)return;const t=R.wallMaterial?.map,q=r.exploration?.surface?.art?.wallRect,b=R.backgroundMaterial;
  if(t?.userData?.r118Tile&&!t.userData.r1620&&q){t.userData.r1620=true;const k=q[3]/q[2];if(k>1.05||k<.95){t.repeat.y*=k;stats.wallTex=(stats.wallTex||0)+1;}}
  if(b?.map?.userData?.r118Tile&&!b.map.userData.r1620out){b.map.userData.r1620out=true;b.color?.setHex?.(z.outside??0x3a383c);}}catch(e){fail(e);}}
-function wrapDraw(){if(typeof draw!=='function')return;const base=draw;draw=function(...a){let r=null,m=null;try{r=typeof room!=='undefined'?room:null;m=r?rowsOf(r):null;if(m)prime(m);}catch(e){fail(e);m=null;}
- let list=null;try{list=m?r.props.filter(p=>!hideOf(p,m.z)):null;if(prefs.on&&D.chest&&samong(r)){const src=list||r.props,q=src.map(chestOf);if(q.some((p,i)=>p!==src[i]))list=q;}}catch(e){fail(e);list=m?r.props.slice():null;}
+function wrapDraw(){if(typeof draw!=='function')return;const base=draw;draw=function(...a){frameNo++;let r=null,m=null;try{r=typeof room!=='undefined'?room:null;m=r?rowsOf(r):null;if(m)prime(m);}catch(e){fail(e);m=null;}
+ let list=null;try{list=m?r.props.filter(p=>!hideOf(p,m.z)):null;if(prefs.on&&(D.chest||D.clue)&&samong(r)){const src=list||r.props,q=src.map(p=>{const c=chestOf(p);return c===p?clueOf(p,r):c;});if(q.some((p,i)=>p!==src[i]))list=q;}}catch(e){fail(e);list=m?r.props.slice():null;}
  if(!list)return base.apply(this,a);if(m?.z.look)wallScale(r,m.z);
  const original=r.props,stains=r.r299Decals;r.props=m?list.concat(m.rows):list;if(m&&stains?.length&&!m.z.stain)r.r299Decals=[];/* R299 가 아무 데나 까는 핏자국 — 장면에 피가 있는 구역만 stain:true */
  try{return base.apply(this,a);}finally{r.props=original;if(stains)r.r299Decals=stains;}};}
@@ -117,18 +145,28 @@ function strips(T,lines){const pos=[],col=[],idx=[];let n=0;const c=new T.Color(
 function vignette(T,rows,hex){const pos=[],col=[],idx=[],K=[0,.12,.28,.5,.75,1],c=new T.Color(hex);let n=0;for(const[x0,y0,x1,y1,w,a]of rows){const ax=(p,q)=>[...K.map(k=>p+k*w),...K.map(k=>q-k*w).reverse()],X=ax(x0,x1),Y=ax(y0,y1),e=(v,p,q)=>{const d=Math.max(0,Math.min(1,Math.min(v-p,q-v)/w)),s=1-d;return s*s*(3-2*s);},N=X.length;
   for(const y of Y)for(const x of X){pos.push(x,0,y);col.push(c.r,c.g,c.b,a*(1-(1-e(x,x0,x1))*(1-e(y,y0,y1))));}for(let j=0;j<N-1;j++)for(let i=0;i<N-1;i++){const q=n+j*N+i;idx.push(q,q+N,q+1,q+1,q+N,q+N+1);}n+=N*N;}
  return shell(T,pos,col,4,idx);}
+//  바닥 모양대로 번지는 어둠 edge = [너비, 벽에서의 진하기]: 바닥 칸이 아닌 곳까지의 거리로 잰다. 둥근 마당·미로·이어진 방에서도 네모 띠가 생기지 않는다
+function edgeOf(L,[w,a]){const C=L?.floorCells||[],R=Math.ceil(w)+1;let x0=1/0,y0=1/0,x1=-1/0,y1=-1/0;for(const[x,y]of C){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);}
+ if(!C.length)return{cells:0,list:C,at:()=>0};x0-=R;y0-=R;const W=x1-x0+R+1,H=y1-y0+R+1,on=new Uint8Array(W*H);for(const[x,y]of C)on[(y-y0)*W+x-x0]=1;
+ const at=(x,y)=>{let d=w*w;const i0=Math.floor(x-w),i1=Math.floor(x+w),j0=Math.floor(y-w),j1=Math.floor(y+w);for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const p=i-x0,q=j-y0;if(p>=0&&q>=0&&p<W&&q<H&&on[q*W+p])continue;const dx=Math.max(i-x,0,x-i-1),dy=Math.max(j-y,0,y-j-1),e=dx*dx+dy*dy;if(e<d)d=e;}const s=1-Math.sqrt(d)/w;return a*s*s*(3-2*s);};
+ return{cells:C.length,list:C,at};}
+function edgeMesh(T,L,q,hex){const E=edgeOf(L,q),k=q[0]<3?2:1,pos=[],col=[],idx=[],seen=new Map(),c=new T.Color(hex),v=(x,y)=>{const n=x*4096+y;let i=seen.get(n);if(i===undefined){i=pos.length/3;seen.set(n,i);pos.push(x/k,0,y/k);col.push(c.r,c.g,c.b,E.at(x/k,y/k));}return i;};
+ for(const[x,y]of E.list)for(let i=0;i<k;i++)for(let j=0;j<k;j++){const X=x*k+i,Y=y*k+j,p=v(X,Y),r=v(X+1,Y),s=v(X,Y+1),t=v(X+1,Y+1);if(col[4*p+3]+col[4*r+3]+col[4*s+3]+col[4*t+3]<=.004)continue;/* 대각선은 밝기가 비슷한 두 모서리를 잇는다 */if(Math.abs(col[4*p+3]-col[4*t+3])<Math.abs(col[4*r+3]-col[4*s+3]))idx.push(p,s,t,p,t,r);else idx.push(p,s,r,r,s,t);}
+ return shell(T,pos,col,4,idx);}
 //  모이는 빛: [x, y, 반지름 x, 반지름 y, 색, 세기] — 화면에 더하는 빛이라 세기는 화면 밝기 기준. 가운데에서 가장자리로 부드럽게 사라진다
 function pools(T,rows){const pos=[],col=[],idx=[],R=10,S=36,c=new T.Color(),h=new T.Color();let n=0;for(const[x,y,rx,ry,hex,a]of rows){h.set(hex);const q=h.getRGB({r:0,g:0,b:0},T.SRGBColorSpace);for(let j=0;j<=R;j++){const u=j/R,f=a*(1-u*u)**2;c.setRGB(q.r*f,q.g*f,q.b*f,T.SRGBColorSpace);for(let i=0;i<S;i++){const g=i/S*Math.PI*2;pos.push(x+Math.cos(g)*rx*u,0,y+Math.sin(g)*ry*u);col.push(c.r,c.g,c.b);}}
   for(let j=0;j<R;j++)for(let i=0;i<S;i++){const p=n+j*S+i,k=n+j*S+(i+1)%S;idx.push(p,p+S,k,k,p+S,k+S);}n+=(R+1)*S;}return shell(T,pos,col,3,idx);}
 function shell(T,pos,col,k,idx){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(col,k));g.setIndex(idx);g.computeBoundingSphere();return g;}
-//  비단 끈: 한 줄에 세 점(위 가장자리·가운데·아래 가장자리)이고 늘 보는 쪽을 향한다. 위 가장자리는 빛을 받고 아래는 어두워 바닥 줄이 아니라 떠 있는 끈으로 읽힌다.
-//  꼬임은 넓이(절반 넘게)와 번들거림만 물결치게 해, 어느 방향으로 뻗어도 실금처럼 끊기지 않는다
-const EYE=[1,1,.8165];
-function satin(T,rows,tone){const N=SEG+1,pos=new Float32Array(rows.length*N*9),col=[],idx=[],c=new T.Color(),rgb=h=>new T.Color(h).getRGB({r:0,g:0,b:0},T.SRGBColorSpace),lo=rgb(tone?.[0]??'#17111a'),hi=rgb(tone?.[1]??'#8d7585'),wide=[];
- const ink=u=>{c.setRGB(...['r','g','b'].map(n=>lo[n]+(hi[n]-lo[n])*Math.max(0,Math.min(1,u))),T.SRGBColorSpace);col.push(c.r,c.g,c.b);};
- rows.forEach((q,k)=>{const t=[q[3]-q[0],q[4]-q[1],q[5]-q[2]];let d=[t[1]*EYE[2]-t[2]*EYE[1],t[2]*EYE[0]-t[0]*EYE[2],t[0]*EYE[1]-t[1]*EYE[0]];const l=Math.hypot(...d)||1,up=d[2]*41.64-(d[0]+d[1])*17<0?-1:1;d=d.map(v=>v/l*up*q[6]/2);
-  for(let i=0;i<N;i++){const w=Math.sin((q[7]||0)*Math.PI*2*i/SEG+(q[9]||0)*1.7),g=.74+.26*w,f=(.5+.5*w)**2;wide.push(d.map(v=>v*g));ink(.27+.55*f);ink(.09+.30*f);ink(.06*f);if(i){const b=3*(k*N+i);idx.push(b-3,b-2,b,b-2,b+1,b,b-2,b-1,b+1,b-1,b+2,b+1);}}});
- const put=t=>{let w=0,k=0;for(const q of rows)for(const p of ribbonAt(q,t)){const d=wide[k++];for(const s of[1,0,-1]){pos[w++]=p[0]+s*d[0];pos[w++]=p[2]+s*d[2];pos[w++]=p[1]+s*d[1];}}};put(null);const g=shell(T,[],col,3,idx);g.setAttribute('position',new T.BufferAttribute(pos,3).setUsage(T.DynamicDrawUsage));g.computeBoundingSphere();return{g,put};}
+//  비단 끈: 폭을 따라 다섯 점(가장자리·결·가운데·결·가장자리)이고 늘 보는 쪽을 향한 납작한 검은 띠. 꼬인 자리는 좁아지고, 뒤집힌 면은 조금 더 어둡고,
+//  결을 따라 가는 윤기 한 줄이 흐른다. 진하기는 꼭짓점마다 다르다(사라지는 끝, 영웅 앞).
+const EYE=[1,1,.8165],ACROSS=[1,.42,0,-.42,-1],SHEEN=[.10,.62,.20,.44,0];
+function satin(T,rows,tone){const N=SEG+1,K=ACROSS.length,n=rows.length*N*K,pos=new Float32Array(n*3),col=new Float32Array(n*4),idx=[],c=new T.Color(),rgb=h=>new T.Color(h).getRGB({r:0,g:0,b:0},T.SRGBColorSpace),lo=rgb(tone?.[0]??'#0c080c'),hi=rgb(tone?.[1]??'#5b4652'),dir=[],base=new Float32Array(n*3);
+ rows.forEach((q,k)=>{const t=[q[3]-q[0],q[4]-q[1],q[5]-q[2]];let d=[t[1]*EYE[2]-t[2]*EYE[1],t[2]*EYE[0]-t[0]*EYE[2],t[0]*EYE[1]-t[1]*EYE[0]];const l=Math.hypot(...d)||1,up=d[2]*41.64-(d[0]+d[1])*17<0?-1:1;dir.push(d.map(v=>v/l*up/2));
+  sashAt(q,null,null).forEach((s,i)=>{const lit=s.face>0?.55+.45*Math.abs(s.face):.30,g=(s.face>0?1:.55)*(.86+.14*Math.sin(i*2.7+k));
+   for(let j=0;j<K;j++){const u=Math.max(0,Math.min(1,SHEEN[s.face>0?j:K-1-j]*lit*g+(j===2?.06:0))),o=((k*N+i)*K+j)*3;c.setRGB(lo.r+(hi.r-lo.r)*u,lo.g+(hi.g-lo.g)*u,lo.b+(hi.b-lo.b)*u,T.SRGBColorSpace);base[o]=c.r;base[o+1]=c.g;base[o+2]=c.b;
+    if(i&&j){const b=(k*N+i)*K+j,a=b-K;idx.push(a-1,a,b-1,a,b,b-1);}}});});
+ const put=(t,hero)=>{let w=0,v=0,o=0;rows.forEach((q,k)=>{const P=ribbonAt(q,t),S=sashAt(q,hero,t),d=dir[k];for(let i=0;i<N;i++)for(let j=0;j<K;j++){const p=P[i],m=ACROSS[j]*S[i].w;pos[w++]=p[0]+m*d[0];pos[w++]=p[2]+m*d[2];pos[w++]=p[1]+m*d[1];col[v++]=base[o++];col[v++]=base[o++];col[v++]=base[o++];col[v++]=S[i].a;}});};put(null,null);
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3).setUsage(T.DynamicDrawUsage));g.setAttribute('color',new T.BufferAttribute(col,4).setUsage(T.DynamicDrawUsage));g.setIndex(idx);g.computeBoundingSphere();return{g,put};}
 //  초침 [x, y, 가운데 높이, 길이, 벽(n|w)]: 시계 얼굴 바로 앞의 가는 바늘
 function needles(T,rows){const pos=new Float32Array(rows.length*12),idx=rows.flatMap((_,k)=>[4*k,4*k+1,4*k+2,4*k,4*k+2,4*k+3]),put=t=>{let w=0;for(const q of rows){const a=handAt(q,t),s=Math.sin(a),c=Math.cos(a);for(const[l,h]of[[-.24,-.011],[-.24,.011],[.84,.006],[.84,-.006]]){const u=s*l*q[3]+c*h,v=c*l*q[3]-s*h;pos[w++]=q[0]+(q[4]==='w'?0:u);pos[w++]=q[2]+v;pos[w++]=q[1]-(q[4]==='w'?u:0);}}};put(0);
  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3).setUsage(T.DynamicDrawUsage));g.setIndex(idx);g.computeBoundingSphere();return{g,put};}
@@ -139,19 +177,21 @@ function flat(r,m){const T=r.T,G=new T.Group();G.name='r1620-floor';G.userData.r
   const mat=new T.MeshBasicMaterial({...base,color:new T.Color(o.color??0xffffff),opacity:0,polygonOffsetFactor:-2-(o.z||0)}),me=add(g,mat,.012+.004*(o.z||0),-24+(o.z||0),'r1620-decal');const q=pic(path),set=im=>{if(r.disposed)return;const t=new T.Texture(im);t.colorSpace=T.SRGBColorSpace;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=Math.min(8,r.renderer?.capabilities?.getMaxAnisotropy?.()||1);t.needsUpdate=true;own(t);mat.map=t;mat.opacity=o.a??1;mat.needsUpdate=true;};q.ready?set(q.im):q.wait.push(set);}
  if((m.z.line||[]).length)add(strips(T,m.z.line),new T.MeshBasicMaterial({...base,vertexColors:true,polygonOffsetFactor:-8}),.034,-15,'r1620-line');
  const solid={side:T.DoubleSide,toneMapped:false},live=[];if(m.z.vig?.length)add(vignette(T,m.z.vig,m.z.dark??0x050304),new T.MeshBasicMaterial({...base,vertexColors:true,polygonOffsetFactor:-1}),.006,-26,'r1620-vig');
- if(m.z.glow?.length)add(pools(T,m.z.glow),new T.MeshBasicMaterial({...base,vertexColors:true,blending:T.AdditiveBlending,polygonOffsetFactor:-9}),.036,-14,'r1620-glow');
- if(m.z.ribbon?.length){const q=satin(T,m.z.ribbon,m.z.satin),me=add(q.g,new T.MeshBasicMaterial({...solid,vertexColors:true}),0,-13,'r1620-ribbon');let at=-1;live.push(t=>{if(Math.abs(t-at)<1/40)return;at=t;q.put(t);me.geometry.attributes.position.needsUpdate=true;});}
+ if(m.z.edge)add(edgeMesh(T,m.L,m.z.edge,m.z.dark??0x050304),new T.MeshBasicMaterial({...base,vertexColors:true,polygonOffsetFactor:-1}),.006,-26,'r1620-vig');
+ if(m.z.glow?.length){const me=add(pools(T,m.z.glow),new T.MeshBasicMaterial({...base,vertexColors:true,blending:T.AdditiveBlending,polygonOffsetFactor:-9}),.036,-14,'r1620-glow');/* 시계가 있는 방만: 멎는 동안 가라앉는다 */if(m.z.hand?.length){const v=m.z.vig?.[0],g=v&&new T.BufferGeometry();let hush=null;if(g){g.setAttribute('position',new T.Float32BufferAttribute([v[0],0,v[1],v[2],0,v[1],v[2],0,v[3],v[0],0,v[3]],3));g.setIndex([0,2,1,0,3,2]);g.computeBoundingSphere();hush=add(g,new T.MeshBasicMaterial({...base,color:new T.Color(m.z.dark??0x050304),opacity:0,polygonOffsetFactor:-1}),.007,-25,'r1620-hush');hush.visible=false;}
+  let at=1;live.push(t=>{const k=dimAt(t);if(k===at)return;at=k;me.material.color.setScalar(k);if(hush){hush.visible=k<1;hush.material.opacity=(1-k)*.38;}});}}
+ if(m.z.ribbon?.length){const q=satin(T,m.z.ribbon,m.z.satin),me=add(q.g,new T.MeshBasicMaterial({...solid,vertexColors:true,transparent:true,depthWrite:false}),0,-13,'r1620-ribbon');let at=-1;live.push(t=>{if(Math.abs(t-at)<1/40)return;at=t;q.put(t,typeof player!=='undefined'?player:null);me.geometry.attributes.position.needsUpdate=true;me.geometry.attributes.color.needsUpdate=true;});}
  if(m.z.hand?.length){const q=needles(T,m.z.hand),me=add(q.g,new T.MeshBasicMaterial({...solid,color:new T.Color(0x9c2026)}),0,-12,'r1620-hand');let at=-1;live.push(t=>{const n=beats(t);if(n===at)return;at=n;q.put(t);me.geometry.attributes.position.needsUpdate=true;});}
  m.live=live;
  const feet=[];for(const p of m.rows){const a=D.art[p.r1620];for(const f of a?.[7]||[])feet.push(p.flip?[p.gx+f[1],p.gy+f[0],p.gx+f[3],p.gy+f[2],f[4]]:[p.gx+f[0],p.gy+f[1],p.gx+f[2],p.gy+f[3],f[4]]);}for(const f of m.z.shade||[])feet.push(f);
  if(feet.length)add(shade(T,feet,D.shade?.a??.5,D.shade?.soft??.28),new T.MeshBasicMaterial({...base,vertexColors:true,polygonOffsetFactor:-6}),.03,-16,'r1620-shade');
  return G.children.length?G:null;}
 function cap(r,z){const c=z.cap,m=r.wallCapMaterial61;if(!c||!m)return;if(c.color!=null)m.color?.setHex?.(c.color);if(c.plain)m.map=null;m.needsUpdate=true;}
-function wrapSpatial(){const C=window.StoryPhase1?.ThreeRenderer?.prototype;if(!C?.createSpatial)return;const base=C.createSpatial;C.createSpatial=function(asset,art,...a){const out=base.call(this,asset,art,...a);try{const r=typeof room!=='undefined'?room:null,m=r&&r.exploration?.surface?.art?.path===art?.path?rowsOf(r):null;if(m)prime(m);/* 불러오는 동안 묶음 그림을 먼저 부른다 */if(m&&this.spatialRoot){const g=flat(this,m);if(g)this.spatialRoot.add(g);cap(this,m.z);}}catch(e){fail(e);}return out;};}
+function wrapSpatial(){const C=window.StoryPhase1?.ThreeRenderer?.prototype;if(!C?.createSpatial)return;const base=C.createSpatial;C.createSpatial=function(asset,art,...a){const out=base.call(this,asset,art,...a);try{const r=typeof room!=='undefined'?room:null,m=r&&r.exploration?.surface?.art?.path===art?.path?rowsOf(r):null;if(m)prime(m);/* 불러오는 동안 묶음 그림을 먼저 부른다 */if(samong(r)&&prefs.on)askChest();if(m&&this.spatialRoot){const g=flat(this,m);if(g)this.spatialRoot.add(g);cap(this,m.z);}}catch(e){fail(e);}return out;};}
 //  다른 덧씌우기가 모두 읽히고 자리 잡은 뒤(화면 준비 다음 순서)에 맨 바깥으로 감싼다 — 태그 순서에 기대지 않는다. 덧씌운 그림자·좌우 뒤집기가 이 조형물에 붙지 않는다.
 let installed=false;function install(){if(installed)return;installed=true;for(const f of[looks,wrapProp,wrapDraw,wrapBlocked,wrapTick,wrapSpatial])try{f();}catch(e){fail(e);}}
 if(typeof document!=='undefined'&&document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(install,0),{once:true});else install();
 function set(o){if(o&&typeof o.on==='boolean')prefs.on=o.on;try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return{...prefs};}
-window.__STORYWORLD_SAMONG_SET_R1620__=Object.freeze({revision:REV,data:D,specOf,rowsOf,hideOf,keyOf,lamps,set,motion:Object.freeze({ribbon:ribbonAt,wire:wireAt,hand:handAt}),register:k=>{merge(k);looks();},
+window.__STORYWORLD_SAMONG_SET_R1620__=Object.freeze({revision:REV,data:D,specOf,rowsOf,hideOf,keyOf,lamps,set,motion:Object.freeze({ribbon:ribbonAt,sash:sashAt,wire:wireAt,hand:handAt,dim:dimAt}),register:k=>{merge(k);looks();},edge:edgeOf,
  inspect:()=>{const r=typeof room!=='undefined'?room:null,m=r?rowsOf(r):null;return{revision:REV,prefs:{...prefs},stats:{...stats},lastError,zone:keyOf(r),placed:m?m.rows.length:0,boxes:m?m.boxes.length:0};}});
 })();
