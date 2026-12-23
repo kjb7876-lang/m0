@@ -4,14 +4,16 @@
 
 | 그림 | 종류 | 크기 | sha256 앞 16자 | 쓰는 구역 |
 |---|---|---|---|---|
-| assets/r1620/atlas/gdoor.webp | 조형물 묶음 19점 | 832×936, 104,598 B | c67befacb6b08b00 | RG-11 |
+| assets/r1620/atlas/gdoor.webp | 조형물 묶음 15점 | 768×748, 75,718 B | e8ac9e3380af1c3a | RG-11 |
 | assets/r1620/atlas/gset.webp | 조형물 묶음 10점 | 256×260, 14,354 B | dabe886a90866b10 | RG-11, S01-3 |
 | assets/r1620/atlas/rg.webp | 조형물 묶음 5점 | 320×344, 15,534 B | 54bfa8c19dfdda62 | RG-11 |
-| assets/r1620/atlas/s01.webp | 조형물 묶음 38점 | 896×892, 125,032 B | f9fc17f9574fdfee | S01-3 |
+| assets/r1620/atlas/s01.webp | 조형물 묶음 41점 | 896×908, 121,564 B | 6b3debfe44d08229 | S01-3 |
 | assets/r1620/decal/rose-rug.webp | 바닥 깔개 | 936×322, 27,964 B | 363a805bff6fbbe0 | S01-3 |
 | assets/r1620/decal/rose-runner.webp | 바닥 깔개 | 600×156, 12,262 B | 85616209301577b9 | S01-3 |
-| assets/r1620/tiles/clinic.webp | 바닥·벽 | 2048×1024, 27,030 B | 76d42deedd43f463 | RG-11 |
-| assets/r1620/tiles/roseparlor.webp | 바닥·벽 | 2048×1024, 113,170 B | 2576a9646fc9a447 | S01-3 |
+| assets/r1620/prop/chest-closed.webp | 보물상자 낱장 | 227×214, 10,952 B | 1938c979ddb37d5b | 사몽 모든 구역(모서리 상자·성장 상자) |
+| assets/r1620/prop/chest-open.webp | 보물상자 낱장 | 269×300, 11,818 B | f36e9ab19b7f392f | 사몽 모든 구역(모서리 상자·성장 상자) |
+| assets/r1620/tiles/clinic.webp | 바닥·벽 | 2048×1024, 21,600 B | 6696036ff28b980d | RG-11 |
+| assets/r1620/tiles/roseparlor.webp | 바닥·벽 | 2048×1024, 105,924 B | 5dc5ec2d2f6a3e19 | S01-3 |
 
 ## 쓴 CC0 재질
 

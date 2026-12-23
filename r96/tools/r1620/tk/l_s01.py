@@ -1,15 +1,16 @@
 from tilekit import *
 import time
-def parlor_floor(pal=(0xb27c56,0xa9744f,0xba845c,0xa06d4a),seed=3):
-    """쪽마루: 1.125칸 네모 틀 안에 널 두 장씩, 방향을 번갈아. 이음은 굵고 옅게(화면이 가는 줄을 점선으로 깨므로)"""
-    s=Surf(0x6a4634,seed);q=T/4;g=.022
+def parlor_floor(pal=(0xb07c58,0xa67350,0xb6825e,0x9c6a4a,0xad7654),seed=3):
+    """쪽마루: 1.125칸 네모 틀 안에 널 세 장씩, 방향을 번갈아. 널마다 밝기가 다르고 이음은 굵고 옅게(화면이 가는 줄을 점선으로 깨므로).
+    1차 심사: 격자가 너무 고르게 되풀이 → 틀을 널과 비슷한 빛으로 낮추고, 널마다 빛을 다르게, 큰 얼룩은 뺐다"""
+    s=Surf(0x74503c,seed);q=T/4;g=.018
     for j in range(4):
         for i in range(4):
-            x,y=i*q,j*q;f=.17
+            x,y=i*q,j*q;f=.15;sq=1+s.rs.uniform(-.022,.022)
             for k in range(3):
-                w=(q-2*f)/3;r=s.rect(x+f+g,y+f+k*w+g,x+q-f-g,y+f+(k+1)*w-g) if (i+j)%2 else s.rect(x+f+k*w+g,y+f+g,x+f+(k+1)*w-g,y+q-f-g);s.add(s.mask(r),rgb(int(s.rs.choice(pal)))*(1+s.rs.uniform(-.05,.05)),.012,.02)
-            for r in ((x+g,y+g,x+q-g,y+f-g),(x+g,y+q-f+g,x+q-g,y+q-g),(x+g,y+f+g,x+f-g,y+q-f-g),(x+q-f+g,y+f+g,x+q-g,y+q-f-g)): s.add(s.mask(s.rect(*r)),rgb(0x8a5c40)*(1+s.rs.uniform(-.06,.06)),.012,.02)
-    s.tone(.92+.16*fbm(7,5,4));s.dirt(.28,2.5,1,lo=.45,hi=.9);return s.finish(sat=1.05,mean=106,con=1.0,ao=.6)
+                w=(q-2*f)/3;r=s.rect(x+f+g,y+f+k*w+g,x+q-f-g,y+f+(k+1)*w-g) if (i+j)%2 else s.rect(x+f+k*w+g,y+f+g,x+f+(k+1)*w-g,y+q-f-g);s.add(s.mask(r),rgb(int(s.rs.choice(pal)))*sq*(1+s.rs.uniform(-.074,.074)),.009,.02)
+            for r in ((x+g,y+g,x+q-g,y+f-g),(x+g,y+q-f+g,x+q-g,y+q-g),(x+g,y+f+g,x+f-g,y+q-f-g),(x+q-f+g,y+f+g,x+q-g,y+q-f-g)): s.add(s.mask(s.rect(*r)),rgb(0x9a6a4b)*sq*(1+s.rs.uniform(-.07,.07)),.009,.02)
+    s.tone(.965+.07*fbm(9,5,4));gx=fbm(5,8,4,(9,1));gy=fbm(5,9,4,(1,9));yy,xx=np.mgrid[0:S,0:S];par=(((xx/U/q).astype(int)+(yy/U/q).astype(int))%2).astype(np.float32);s.tone(.955+.09*(gx*par+gy*(1-par)));s.dirt(.08,5,1,lo=.55,hi=.95);return s.finish(sat=1.02,mean=102,con=1.0,ao=.5)
 def rose(s,x,y,r,c0,c1,leaf,mix=.85):
     """벽지 장미 한 송이: 겹꽃잎 + 잎 둘"""
     for a in(2.5,.65,4.6): 
@@ -36,4 +37,4 @@ def parlor_wall(seed=4):
         for z in np.arange(1.2,T,.15): s.line([(x-.075+.03*math.sin(z*2.1),z-.03),(x+.075+.03*math.sin(z*2.1),z+.03)],.022,0x1a1418)
     g=1-.30*np.clip((np.linspace(1,0,S,dtype=np.float32)*T-0)/.35,0,1)[:,None];return s.finish(sat=1.0,mean=176,con=1.06)
 if __name__=='__main__':
-    t=time.time();look('roseparlor',parlor_floor(),parlor_wall());print(time.time()-t);sheet(['roseparlor','rosehouse' if False else 'roseparlor'],'/tmp/w/out/tk.jpg',cols=1,w=1000,h=560,z=1.25)
+    t=time.time();look('roseparlor',parlor_floor(),parlor_wall());print(time.time()-t);sheet(['roseparlor','roseparlor'],'/tmp/w/out/tk.jpg',cols=1,w=1000,h=560,z=1.25)

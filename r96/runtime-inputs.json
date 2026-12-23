@@ -17140,7 +17140,9 @@
     "assets/r1620/decal/rose-rug.webp",
     "assets/r1620/decal/rose-runner.webp",
     "assets/r1620/tiles/clinic.webp",
-    "assets/r1620/tiles/roseparlor.webp"
+    "assets/r1620/tiles/roseparlor.webp",
+    "assets/r1620/prop/chest-closed.webp",
+    "assets/r1620/prop/chest-open.webp"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -18215,5 +18217,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "3b46a40fb4d6c088b3fba81795f84c8d57d062459f15408de93cc410ee40ce81"
+  "runtimeManifestSHA256": "a1ecb7310c39ff67bc870ff34bbe69c7e6320e42a64dee691b1cbd14b49f8c52"
 }

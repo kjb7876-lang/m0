@@ -253,5 +253,65 @@ for f in sorted({(q['dir'], q['file']) for q in D['look'].values()}):
         if name == '바닥':
             ok(f'{f[1]} {name}: 되풀이가 드러나는 얼룩 없음(네 조각 밝기 차 22 이하)', max(lum) - min(lum) <= 22, [round(v) for v in lum])
 
+# ---- 7분야 심사 1차(평균 8.24)에서 지적된 그림 ----------------------------------------------------------
+
+
+def lean(key):
+    """좌우 외곽선이 세로에서 얼마나 기울었나(dx/dy). 벽에 선 문은 화면에서 옆선이 곧아야 한다."""
+    w, h, al = info[key]
+    out = []
+    for side in (0, -1):
+        pts = []
+        for y in range(int(h * .38), int(h * .66)):
+            r = runs(al[y * w:(y + 1) * w], 150)
+            if r:
+                pts.append((y, r[side][0 if side == 0 else 1]))
+        m = len(pts)
+        my, mx = sum(p[0] for p in pts) / m, sum(p[1] for p in pts) / m
+        out.append(sum((p[0] - my) * (p[1] - mx) for p in pts) / sum((p[0] - my) ** 2 for p in pts))
+    return out
+
+
+doors = [k for k in info if k.startswith('g_door_')]
+for k in doors:
+    ok(f'{k}: 문이 벽과 나란히 바로 서 있다(옆선 기울기 .045 이하)', max(map(abs, lean(k))) <= .045, [round(v, 3) for v in lean(k)])
+ok('문 그림이 10가지 이상', len(doors) >= 10, doors)
+
+
+def spread(im, n):
+    p = im.resize((n, n), Image.BOX).tobytes()
+    m = sum(p) / len(p)
+    return (sum((v - m) ** 2 for v in p) / len(p)) ** .5 / m
+
+
+for zid, q in D['look'].items():
+    if q.get('bright'):      # 눈밭·야외처럼 밝아야 하는 곳은 자료에 까닭과 함께 적는다
+        continue
+    im = Image.open(RT / (q['dir'] + q['file'] + '.webp')).convert('L').crop((0, 0, 1024, 1024))
+    tint = sum(((q['floor'] >> s) & 255) * k for s, k in ((16, .3), (8, .59), (0, .11))) / 255
+    mean = sum(im.resize((64, 64), Image.BOX).tobytes()) / 4096 * tint
+    ok(f'{zid}: 바닥 바탕이 어둡다(물들임까지 40~84, 1차 심사 때 111·120 에서 25% 넘게 낮춤)', 40 <= mean <= 84, round(mean, 1))
+    ok(f'{zid}: 바닥에 구름 같은 큰 얼룩이 없다(8칸 나눔 밝기 차 6% 이하)', spread(im, 8) <= .06, round(spread(im, 8), 3))
+
+for k, c in (D.get('chest') or {}).items():
+    im = Image.open(RT / c[0]).convert('RGBA')
+    r = clean(im)
+    ok(f'보물상자 {k}: 외곽이 깨끗하다', not r, r)
+    lu = im.convert('RGB').convert('L').tobytes()
+    al = im.getchannel('A').tobytes()
+    burnt = sum(1 for a, v in zip(al, lu) if a > 200 and v > 238)
+    ok(f'보물상자 {k}: 하얗게 탄 덩어리가 없다', burnt <= .004 * sum(a > 200 for a in al), burnt)
+ok('보물상자 두 장(닫힘·열림)이 있다', set(D.get('chest') or {}) == {'closed', 'open'}, D.get('chest'))
+if D.get('chest'):
+    W2 = []
+    for k in ('closed', 'open'):
+        im = Image.open(RT / D['chest'][k][0]).convert('RGBA')
+        al, w, h = im.getchannel('A').tobytes(), *im.size
+        r = runs(al[int(h * .90) * w:(int(h * .90) + 1) * w], 150)
+        px = h / D['chest'][k][1]   # 화면 1px = 그림 몇 줄. 두 장 모두 바닥에서 화면 24px 안(몸통)만 잰다 — 그 위는 열린 뚜껑이 뒤로 넘어와 몸통이 아니다
+        low = [runs(al[y * w:(y + 1) * w], 150) for y in range(int(h - 24 * px), h)]
+        W2.append(max(q[-1][1] - q[0][0] for q in low if q) * D['chest'][k][1] / h)
+    ok('열어도 몸통 크기가 그대로다(화면 폭 차 6% 이하)', abs(W2[0] / W2[1] - 1) <= .06, [round(v, 1) for v in W2])
+
 print(f'R1620 그림 {n - len(bad)}/{n} 통과')
 sys.exit(1 if bad else 0)

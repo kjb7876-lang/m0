@@ -5,9 +5,11 @@ import paint
 def fin(n,**k):
     img,m,P=paint.finish(n,**k);print('FIN',n,m['w'],m['h'],flush=True);return img,m,P
 JOBS={}
-K=('castle','school','ward','hotel','tavern','steel','rose','studio','kairo','dojo');LEAN={'castle':(0,0),'school':(-5,3),'ward':(0,0),'hotel':(4,-4),'tavern':(-4,-3),'steel':(-7,0),'rose':(3,4),'studio':(0,0),'kairo':(0,0),'dojo':(5,3)}
-for k in K:
-    JOBS['g_door_%s_n'%k]=(lambda k=k:leaned(k,0,*LEAN[k]),{});JOBS['g_door_%s_w'%k]=(lambda k=k:leaned(k,-90,LEAN[k][0],-LEAN[k][1]),{})
+#  문은 모두 바로 선다(1차 심사: 기울어진 문이 그림이 틀어진 것처럼 읽혔다)
+from lib2 import *
+from lib3 import *
+K=('castle','school','ward','hotel','tavern','steel','rose','studio','kairo','dojo','lift','train')
+for k in K: JOBS['g_door_%s_n'%k]=(lambda k=k:leaned(k,0),{});JOBS['g_door_%s_w'%k]=(lambda k=k:leaned(k,-90),{})
 for i in range(6):
     ins={1:None,3:'button',4:'glass'}.get(i)
     JOBS['g_frame%d_n'%i]=(lambda i=i,ins=ins:grp(eframe,i,ins),{});JOBS['g_frame%d_w'%i]=(lambda i=i,ins=ins:move(grp(eframe,i,ins),(0,0,0),-90),{})
@@ -22,6 +24,10 @@ for i in range(3): JOBS['g_root%d_n'%i]=(lambda i=i:grp(roots,i),{});JOBS['g_roo
 JOBS['g_rootdoor_n']=(lambda:grp(rootdoor),{});JOBS['g_rootdoor_w']=(lambda:move(grp(rootdoor),(0,0,0),-90),{})
 JOBS['g_opendoor_n']=(lambda:grp(opendoor),{});JOBS['g_opendoor_w']=(lambda:move(grp(opendoor),(0,0,0),-90),{})
 JOBS['g_floorlamp']=(floorlamp,{});JOBS['g_roselamp']=(roselamp,{})
+#  보물상자(사몽 모든 구역 공용): 닫힘·열림
+JOBS['g_chest_closed']=(lambda:grp(chest),{'k':4});JOBS['g_chest_open']=(lambda:grp(chest,True),{'k':4})
+JOBS['s01_wall_slit_n']=(lambda:grp(slit),{'k':4});JOBS['s01_wall_slit_w']=(lambda:move(grp(slit),(0,0,0),-90),{'k':4})
+JOBS['s01_hang_pendant']=(lambda:grp(pendant),{'k':3})
 if __name__=='__main__':
     for n in sys.argv[1:]:
         f,kw=JOBS[n];kw=dict(kw);reset();light();f();m=shoot(n,k=kw.pop('k',2),ss=2,samples=kw.pop('samples',28));fin(n,**kw)

@@ -13,9 +13,10 @@ for z,q in D['zone'].items():
     for p in q.get('decal',[]): use.setdefault(p[0],set()).add(z.split('-',1)[1])
     l=D['look'].get(q.get('look'))
     if l: use.setdefault(l['dir']+l['file']+'.webp',set()).add(z.split('-',1)[1])
+for p in (D.get('chest') or {}).values(): use.setdefault(p[0],set()).add('사몽 모든 구역(모서리 상자·성장 상자)')
 rows=[]
 for p in sorted((RT/'assets/r1620').rglob('*.webp')):
-    r=p.relative_to(RT).as_posix();im=Image.open(p);kind={'atlas':'조형물 묶음','decal':'바닥 깔개','tiles':'바닥·벽'}[p.parent.name];n=sum(1 for a in D['art'].values() if D['atlas'][a[0]][0]==r)
+    r=p.relative_to(RT).as_posix();im=Image.open(p);kind={'atlas':'조형물 묶음','decal':'바닥 깔개','tiles':'바닥·벽','prop':'보물상자 낱장'}[p.parent.name];n=sum(1 for a in D['art'].values() if D['atlas'][a[0]][0]==r)
     rows.append(f"| {r} | {kind}{f' {n}점' if n else ''} | {im.width}×{im.height}, {p.stat().st_size:,} B | {sha(p)[:16]} | {', '.join(sorted(use.get(r,[]))) or '-'} |")
 code='\n'.join(f.read_text(encoding='utf8') for f in sorted(TOOLS.rglob('*.py')) if f.name!='texsheet.py');mats=[]
 for j in sorted(TEX.glob('*/*.json')):

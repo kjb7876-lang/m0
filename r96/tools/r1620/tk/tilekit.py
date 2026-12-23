@@ -84,7 +84,7 @@ class Surf:
             p=np.round(s.P(pts)*16).astype(np.int32);cv2.polylines(m,[p],False,255,max(1,int(wd*U)),cv2.LINE_AA,4)
         for _ in range(n):
             a=area or(0,0,T,T);walk(rs.uniform(a[0],a[2]),rs.uniform(a[1],a[3]),rs.uniform(0,6.3),len_*rs.uniform(.6,1.2),w)
-        k=m.astype(np.float32)/255;s.h-=.03*k;s.c=s.c*(1-(k*(1-dark))[...,None]) if color is None else s.c*(1-k[...,None])+rgb(color)*k[...,None];return s
+        k=blur(m.astype(np.float32)/255,.006);s.h-=.006*k;s.c=s.c*(1-(k*(1-dark))[...,None]) if color is None else s.c*(1-k[...,None])+rgb(color)*k[...,None];return s
     def stain(s,x,y,r,color,a=.6,seed=0,drip=0):
         n=fbm(8,s.seed*17+seed,4);yy,xx=np.mgrid[0:S,0:S].astype(np.float32);p=s.P([(x,y)])[0];d=np.hypot(xx-p[0],yy-p[1])/U/r+(n-.5)*.9;m=np.clip((1-d)/.12,0,1)*a;s.c=s.c*(1-m[...,None])+rgb(color)*m[...,None];return s
     def finish(s,ao=1.0,edge=.5,top=.55,sat=1.0,gain=1.0,con=1.0,brush=5,hi=.5,mean=None):

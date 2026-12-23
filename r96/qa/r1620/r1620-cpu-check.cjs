@@ -31,7 +31,7 @@ const size={};for(const[k,a]of Object.entries(D.atlas)){const s=webp(path.join(R
  const idle=Object.keys(D.art).filter(k=>!used.has(k));ok('쓰지 않는 그림이 묶음에 남아 있지 않다(군더더기 없음)',!idle.length,idle);}
 {const w=[];for(const[id,l]of Object.entries(D.look)){const s=webp(path.join(RT,l.dir+l.file+'.webp'));if(!s||s[0]!==2048||s[1]!==1024||!man.has(l.dir+l.file+'.webp')||!Number.isInteger(l.floor)||!Number.isInteger(l.wall)||!W.zones.has(id))w.push([id,l.file,s]);}ok('바닥·벽 그림: 2048×1024, 목록에 있음, 구역 id 맞음',!w.length,w);
  ok('꾸민 구역은 저마다 바닥·벽 그림이 있다',ids.every(id=>D.look[id]),ids.filter(id=>!D.look[id]));}
-{const want=new Set([...Object.values(D.atlas).map(a=>a[0]),...Object.values(D.look).map(l=>l.dir+l.file+'.webp'),...ids.flatMap(id=>(D.zone[id].decal||[]).map(d=>d[0]))]),have=[];const walk=d=>{for(const f of fs.existsSync(path.join(RT,d))?fs.readdirSync(path.join(RT,d),{withFileTypes:true}):[])f.isDirectory()?walk(d+'/'+f.name):have.push(d+'/'+f.name);};walk('assets/r1620');
+{const want=new Set([...Object.values(D.atlas).map(a=>a[0]),...Object.values(D.look).map(l=>l.dir+l.file+'.webp'),...ids.flatMap(id=>(D.zone[id].decal||[]).map(d=>d[0])),...Object.values(D.chest||{}).map(c=>c[0])]),have=[];const walk=d=>{for(const f of fs.existsSync(path.join(RT,d))?fs.readdirSync(path.join(RT,d),{withFileTypes:true}):[])f.isDirectory()?walk(d+'/'+f.name):have.push(d+'/'+f.name);};walk('assets/r1620');
  ok('assets/r1620 의 파일은 모두 쓰이고, 쓰는 파일은 모두 있다',have.every(f=>want.has(f))&&[...want].every(f=>man.has(f)&&fs.existsSync(path.join(RT,f))),{안쓰임:have.filter(f=>!want.has(f)),없음:[...want].filter(f=>!man.has(f))});}
 //  같은 맵 되풀이: 꾸민 두 구역이 바닥·벽도 같고 조형물 구성까지 거의 같으면 안 된다
 {const bag=id=>{const m=new Map();for(const p of D.zone[id].props||[]){const k=p[0].replace(/_(n|s|w|e)$/,'');m.set(k,(m.get(k)||0)+1);}return m;},same=(a,b)=>{let i=0,u=0;for(const k of new Set([...a.keys(),...b.keys()])){i+=Math.min(a.get(k)||0,b.get(k)||0);u+=Math.max(a.get(k)||0,b.get(k)||0);}return u?i/u:1;},w=[];
@@ -53,7 +53,7 @@ for(const id of ids){const L=W.layoutOf(id),z=D.zone[id],box=z.solid||[],wall=(x
  w=(z.lamp||[]).filter(l=>!on(l[0],l[1])||!(l[2]>0&&l[2]<=8)||(l[3]&&!(l[3].length===3&&l[3].every(v=>v>=0&&v<=1.2))));ok(N+'빛 웅덩이는 바닥 위, 반지름 8 이하',!w.length,w);
  w=(z.decal||[]).filter(d=>!(d[3]>d[1]&&d[4]>d[2])||!on((d[1]+d[3])/2,(d[2]+d[4])/2));ok(N+'깔개는 바닥 위',!w.length,w);
  dump[id]={title:t,rows:rows.filter(p=>p.r1620!=='wire').map(p=>({k:p.r1620,x:p.gx,y:p.gy,bx:p.bx,by:p.by,up:p.up,flip:p.flip,wall:p.wall})),walls:L.walls.filter(q=>!q.decorative).map(q=>[q.x,q.y,q.width,q.depth,q.height]),cells:L.floorCells};}
-if(DUMP){fs.writeSync(1,JSON.stringify({atlas:D.atlas,art:D.art,look:D.look,zone:dump}));process.exit(0);}
+if(DUMP){fs.writeSync(1,JSON.stringify({atlas:D.atlas,art:D.art,look:D.look,chest:D.chest,zone:dump}));process.exit(0);}
 
 // ---- ④ 동작 ----------------------------------------------------------------------------------
 const T1=ids[0],mk=(id,extra={})=>({id:'dist04',layer:'DREAM',samongR103:{zone:id},samongR115:{zone:id},enemies:[],exploration:{...W.layoutOf(id),surface:{art:{path:'a.png',wallRect:[0,0,85,291]}}},props:[],...extra});
@@ -84,6 +84,44 @@ const generic=[{id:'r115:x:s:crate:0',r115Prop:true},{id:'r123:x:tree:0',r123Dec
  ok('다른 묶음(본편 지역 id)도 같은 길로 놓인다 — 나머지 스토리 맵 스레드가 자료만 더해 쓴다',e.log.seen.length===1&&e.sb.blocked(5,5,.27,r)&&e.sb.__STORYWORLD_TILES_R118__.regions.last302?.file==='f'&&e.A.lamps(r).length===1);
  e.A.register({zone:{[T1]:{props:[]}}});ok('다른 묶음이 이미 있는 구역을 덮어쓰지 못한다',e.A.data.zone[T1].props?.length===(D.zone[T1].props||[]).length);}
 {const code=src.replace(/\/\/.*$/mg,'').replace(/\/\*[\s\S]*?\*\//g,'');ok('무작위 없음(같은 구역은 늘 같은 모습), 저장·체력·지형 쓰기 없음',!/Math\.random|saveGame|\.hp\s*=[^=]|floorCells\s*=[^=]|\.walls\s*=[^=]/.test(code));ok('둥근 그림자 없음(사용자 규칙)',!/ellipse|createRadialGradient|CircleGeometry/.test(code));}
+
+// ---- ⑥ 7분야 심사 1차(2026-12-23, 평균 8.24)에서 지적된 것 ------------------------------------------
+//  ③ 보물상자: 뭉개진 도트 그림(R712) → 같은 그림체로 새로 그린 상자. 사몽 모든 구역에서, 그리는 동안만 바뀌고 원래 물건·저장·여는 판정은 그대로다.
+{const OLD=o=>({path:'assets/r712/chest-'+(o?'open.png':'closed.png'),height:o?74:54}),run=(room,pref)=>{const e=engine(pref?{pref}:{});e.sb.room=room;const got=[];const b=e.sb.drawProp;e.sb.draw();return{e,seen:e.log.drawn.filter(p=>/chest/.test(p.id))};};
+ const box=(o,k)=>k==='corner'?{id:'r1282chest:D:1',cornerChestR1282:{id:'1',open:o},...OLD(o),x:15,y:21}:{id:'r103chest:a',chestR103:'a',growthR103:'chest',...OLD(o),x:15,y:21},C=D.chest||{},plain=[...W.zones.keys()].find(id=>!D.zone[id]&&!/-RB-/.test(id));
+ for(const[name,id]of[['꾸민 구역',T1],['아직 꾸미지 않은 사몽 구역',plain]])for(const k of['growth','corner'])for(const o of[false,true]){const p=box(o,k),r=mk(id,{props:[p]}),q=run(r).seen[0],w=C[o?'open':'closed'];
+  ok(`상자(${name}·${k}·${o?'열림':'닫힘'}): 새 그림, 크기는 원래와 비슷, 원래 물건은 그대로`,!!w&&q?.path===w[0]&&q.height===w[1]&&Math.abs(w[1]/(o?74:54)-1)<=.35&&p.path===OLD(o).path&&p.height===OLD(o).height&&r.props[0]===p,{q,w});}
+ {const p=box(false),r=mk(plain,{props:[p]}),e=engine();e.sb.room=r;e.sb.draw();Object.assign(p,OLD(true));e.sb.draw();const l=e.log.drawn.filter(q=>/chest/.test(q.id));ok('상자를 열면 바로 다음 그림부터 열린 상자',!!C.open&&l.length===2&&l[0].path===C.closed[0]&&l[1].path===C.open[0],l);}
+ {const p={...box(false),path:'assets/other/box.png',height:40},r=mk(plain,{props:[p]});ok('경계: 다른 그림을 쓰는 상자는 바꾸지 않는다',run(r).seen[0]?.path==='assets/other/box.png');}
+ {const p=box(false),r=mk(plain,{props:[p]}),e=engine({ready:()=>false});e.sb.room=r;e.sb.draw();ok('경계: 새 상자 그림을 아직 못 읽었으면 원래 상자를 그린다(빈자리 없음), 그림은 미리 부른다',e.log.drawn[0]?.path===OLD(false).path&&!!C.closed&&e.log.asked.includes(C.closed[0]),e.log.drawn);}
+ {const p=box(false),r={id:'dist04',layer:'STORY',exploration:{floorCells:[[0,0]]},props:[p],enemies:[]};ok('회귀: 본편 지역의 상자는 그대로',run(r).seen[0]?.path===OLD(false).path);const r2=mk(T1,{props:[box(false)]});ok('회귀: 끄면 원래 상자',run(r2,'{"on":false}').seen[0]?.path===OLD(false).path);}
+ for(const k of['closed','open']){const f=C[k]?.[0],s=f&&webp(path.join(RT,f));ok('상자 그림 '+k+': 파일·목록 해시, 화면 크기의 3배 이상으로 또렷함',!!s&&s[1]>=C[k][1]*3&&man.get(f)===sha(fs.readFileSync(path.join(RT,f))),{f,s});}}
+//  ② S-01 검은 리본: 바닥에 그은 줄(금·오류로 읽힘)이 아니라 의자 등받이에서 벽 속으로 팽팽히 당겨진 비단 끈
+{const id='sz115-S01-3',z=D.zone[id],R=z.ribbon||[],long=(z.line||[]).filter(l=>{let s=0;for(let i=2;i<l[3].length;i+=2)s+=Math.hypot(l[3][i]-l[3][i-2],l[3][i+1]-l[3][i-1]);return s>3;});ok('S-01 바닥을 가로지르는 긴 검은 줄이 없다',!long.length,long.length);
+ const seat=(z.props||[]).filter(p=>/^s01_(chair|[mw]\d)_[ns]$|^s01_host$/.test(p[0])).map(p=>({k:p[0],x:p[1],y:p[2],side:p[0]==='s01_host'?'w':p[0].slice(-1)})),back=q=>q.side==='n'?[q.x,q.y-.55]:q.side==='s'?[q.x,q.y+.55]:[q.x-.55,q.y],rm=W.zones.get(id).z.rooms[0],wall={n:rm.y+.12,w:rm.x+.12,s:rm.y+rm.h-.12};
+ const own=seat.map(q=>{const b=back(q);return R.filter(l=>Math.hypot(l[0]-b[0],l[1]-b[1])<.45&&l[2]>.5&&l[2]<1.15);});ok('자리마다 리본 한 가닥이 등받이 매듭에서 시작한다(사람·빈 의자·주인 모두)',seat.length>=20&&own.every(l=>l.length===1)&&R.length===seat.length,own.map((l,i)=>l.length===1?'':seat[i].k+'@'+seat[i].x).filter(Boolean));
+ const end=seat.map((q,i)=>{const l=own[i][0];if(!l)return false;const f=wall[q.side],v=q.side==='w'?l[3]:l[4];return Math.abs(v-f)<=.12&&l[5]>.3&&l[5]<1.6;});ok('리본은 뒤쪽 벽면 속으로 들어간다',seat.length>0&&end.every(Boolean),end.map((v,i)=>v?'':seat[i].k).filter(Boolean));
+ const slit=(z.props||[]).filter(p=>/^s01_wall_slit_/.test(p[0]));ok('벽에 들어가는 자리마다 꿰맨 벽지의 틈이 있다(보이는 북·서쪽 벽)',slit.length>=4&&seat.every((q,i)=>q.side==='s'||(own[i][0]&&slit.some(s=>Math.hypot(s[1]-own[i][0][3],s[2]-own[i][0][4])<.35))),slit.length);
+ ok('제 두께의 끈(폭 .06~.16칸)이고 살짝만 처진다',R.length>0&&R.every(l=>l[6]>=.06&&l[6]<=.16&&Math.abs(l[8]||0)<=.25),R[0]);}
+//  ⑧ 움직임: 게임 시간으로만 움직이고(멈추면 멈춤), 끝은 매인 채 가운데만 떨리고, '움직임 줄이기'면 선다. 시계는 한 초에 한 칸, 여자가 떨 때 다 같이 멎는다
+{const none=()=>[[NaN,NaN,NaN],[NaN,NaN,NaN]],e=engine(),M={ribbon:none,wire:none,hand:()=>NaN,...(e.A.motion||{})},z1=D.zone['sz115-S01-3'],z2=D.zone['sz115-RG-11'],far=(a,b)=>Math.max(...a.map((p,i)=>Math.hypot(p[0]-b[i][0],p[1]-b[i][1],p[2]-b[i][2]))),ends=(a,b)=>Math.max(far([a[0]],[b[0]]),far([a.at(-1)],[b.at(-1)]));
+ const T=[...Array(60)].map((_,i)=>i*.37);
+ {let mx=0,ed=0,same=true,mv=0;for(const q of z1.ribbon||[]){const at=t=>M.ribbon(q,t),r0=M.ribbon(q,null);for(const t of T){const a=at(t),b=at(t+.11);mx=Math.max(mx,far(a,r0));ed=Math.max(ed,ends(a,r0));mv=Math.max(mv,far(a,b));same=same&&far(a,at(t))===0;}}ok('S-01 리본이 떨린다: 가운데 .004~.08칸, 양 끝은 그대로, 같은 시각이면 같은 모양',mv>.004&&mx<=.08&&ed<1e-6&&same,{mx,ed,mv});}
+ {let mx=0,ed=0,mv=0;for(const w of z2.wire||[])for(let i=0;i<w[5].length;i++){const r0=M.wire(w,i,null);for(const t of T){const a=M.wire(w,i,t),b=M.wire(w,i,t+.11);mx=Math.max(mx,far(a,r0));mv=Math.max(mv,far(a,b));ed=Math.max(ed,ends(a,r0));}}ok('R-07 손가락의 실이 떨린다: 가운데 .004~.08칸, 양 끝은 그대로',mv>.004&&mx<=.08&&ed<1e-6,{mx,ed,mv});}
+ {const h=z1.hand||[],clocks=z1.props.filter(p=>/^s01_clock/.test(p[0]));ok('천장에서 내려온 시계마다 초침이 있다',clocks.length>=4&&h.length===clocks.length&&clocks.every(c=>h.some(q=>Math.abs(q[0]-c[1])<.05)),h.length);
+  let step=[],stop=0,all=true;const a=(q,t)=>M.hand(q,t);for(let t=0;t<60;t+=.25){const d=h.map(q=>((a(q,t+1)-a(q,t))*180/Math.PI+720)%360);all=all&&d.every(v=>Math.abs(v-d[0])<1e-6);if(d.length)step.push(+d[0].toFixed(3));}stop=step.filter(v=>v===0).length;
+  ok('초침은 한 초에 6도씩 뛰고, 다 같이 멎었다가 다시 간다(여자가 떨 때)',h.length>0&&all&&step.every(v=>v===6||v===0)&&stop>=4&&stop<=step.length*.3,{stop,n:step.length});
+  let q=h[0],hold=0;for(let i=0;i<20;i++)hold+=q&&a(q,3+i/20*.9)===a(q,3)?1:0;ok('한 초 동안은 가만히 있다가 뛴다(미끄러지지 않음)',hold>=17,hold);}
+ {const s={ribbon:none,wire:none,...(engine({base:{settings:{reducedMotion:true}}}).A.motion||{})},q=(z1.ribbon||[])[0],w=(z2.wire||[])[0];ok("'움직임 줄이기'를 켜면 리본·실이 서 있다",!!q&&!!w&&far(s.ribbon(q,1.3),s.ribbon(q,4.9))===0&&far(s.wire(w,0,1.3),s.wire(w,0,4.9))===0);}}
+//  ① 바닥: 벽 가까이는 어둡게, 빛은 장면의 가운데(식탁·미카엘라)로 모은다
+for(const id of ids){const z=D.zone[id],w=[];for(const R of W.zones.get(id).z.rooms){const v=(z.vig||[]).find(v=>Math.abs(v[0]-R.x)<=.5&&Math.abs(v[1]-R.y)<=.5&&Math.abs(v[2]-R.x-R.w)<=.5&&Math.abs(v[3]-R.y-R.h)<=.5);if(!v)w.push(R.name+' 없음');else if(!(v[5]>=.3&&v[5]<=.8&&v[4]>=1.5&&v[4]<=Math.min(R.w,R.h)*.48))w.push([R.name,v]);}
+ ok(id.replace('sz115-','')+' 방마다 벽 쪽 바닥이 어두워지고 가운데는 남는다',!w.length,w);
+ const g=z.glow||[];ok(id.replace('sz115-','')+' 장면의 가운데에 빛이 모인다(바닥 위, 세기 .5 이하)',g.length>=1&&g.length<=16&&g.every(q=>q[2]>0&&q[2]<=8&&q[3]>0&&q[3]<=8&&q[5]>0&&q[5]<=.5),g.slice(0,3));}
+{const on=(id,x,y)=>(D.zone[id].glow||[]).some(q=>((x-q[0])/q[2])**2+((y-q[1])/q[3])**2<.5),t=D.zone['sz115-S01-3'].props.filter(p=>/^s01_table/.test(p[0])),m=D.zone['sz115-RG-11'].props.find(p=>p[0]==='rg_michaela');ok('빛은 식탁 위와 미카엘라 자리에 모인다',t.length>5&&t.every(p=>on('sz115-S01-3',p[1],p[2]))&&on('sz115-RG-11',m[1],m[2]));}
+//  ⑤ 문: 같은 문을 두 번 쓰지 않는다
+{const l=D.zone['sz115-RG-11'].props.filter(p=>/^g_door_/.test(p[0])).map(p=>p[0].replace(/^g_door_|_[nw]$/g,''));ok('R-07 상담실의 세계의 문은 모두 다르다(10가지 이상)',l.length>=10&&new Set(l).size===l.length,l);const w=D.zone['sz115-RG-11'].wire.flatMap(q=>q[5]).length;ok('문마다 손가락에서 이어진 실이 있다',w===l.length,[w,l.length]);}
+//  ⑤ 솟는 손 네 개가 같은 순간 같은 모습이 아니다(크기·때·방향)
+{const s=rd(path.join(SRC,'samong-r103.js')),m=s.match(/play\?\.\('hands-blood',px,py,(\{[^}]*\})\)/),o=m?[0,1,2,3].map(i=>vm.runInNewContext('('+m[1]+')',{i})):[];ok('물결 때 솟는 손: 넷의 크기·때가 서로 다르고 좌우도 섞인다',o.length===4&&new Set(o.map(q=>q.k)).size===4&&Math.max(...o.map(q=>q.k))-Math.min(...o.map(q=>q.k))>=.2&&Math.max(...o.map(q=>q.k))<=1&&new Set(o.map(q=>q.delay)).size===4&&Math.max(...o.map(q=>q.delay))<=.6&&new Set(o.map(q=>!!q.flip)).size===2,o);}
 
 // ---- ⑤ 함께 고친 덧씌우기 ------------------------------------------------------------------------
 {const m=rd(path.join(SRC,'play-r113.js')).match(/const FIXED_ID=(\/.*?\/);/),re=m&&vm.runInNewContext(m[1]);ok('R113 접지: r1620: 은 옮기지 않고, 원래 목록·일반 조형물 판정은 그대로',re&&re.test('r1620:sz115-RG-11:3')&&['ward-1','r83x','door-1','gate','portal','exit','r92:light','r103:back','chest','r71:point-drop'].every(s=>re.test(s))&&!re.test('r115:x')&&!re.test('xr1620:1'));}
