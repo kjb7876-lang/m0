@@ -17130,7 +17130,8 @@
     "step-clock-r1563.js",
     "hwando-body-r1580.js",
     "assets/r1580/hwando-3d.glb",
-    "assets/r1580/hwando-hood.bin"
+    "assets/r1580/hwando-hood.bin",
+    "reduced-motion-r1720.js"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -18205,5 +18206,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "da06d7909bd1ccd637789df94205ea0f29308621458f9dad517482e5b5b3b7e1"
+  "runtimeManifestSHA256": "091689ec95f67e412bb3939f3c2b19006ff368e3d73b049e8184d376c64c02a7"
 }
