@@ -68,6 +68,13 @@ for(const [tag,kid,e,src] of CASES)for(const [label,mode,x,duel,want] of [['켬'
 // 8) 한 화면의 3D 수: 무한생존 물결 상한(PC 60)까지, 이야기는 예전 값 그대로
 {const S=room0('dist01',{survivalR600:surv()});eq(world({room:S}).D().liveCap(16),60,'무한생존 PC 60');eq(world({room:room0('dist01')}).D().liveCap(16),16,'이야기 16 그대로');eq(world({room:room0('dist01')}).D().liveCap(6),6,'이야기 6 그대로');eq(world({mode:'off',room:S}).D().liveCap(24),24,'끔이면 그대로');
  for(const f of Object.values(OVER)){const s=fs.readFileSync(CS+f,'utf8');ok(!/order\.slice\(0,MAX_LIVE\)/.test(s)&&/liveCap/.test(s),'상한을 물어봄 '+f);}}
+// 8a) R1783: 무한생존에서는 3D 몸을 한 장면에 3구·새 종류 1가지까지만 만든다(단계에 들어갈 때 몰려서 길게 멈추지 않게). 이야기·탑은 예전 그대로
+{const D=world({room:room0('kair04',{survivalR600:surv()})}).D(),fr=(f,L)=>L.map(([t,k])=>D.mayCreate(t,k,f));
+ eq(fr(1,[['a','x'],['a','x'],['a','x'],['a','x']]).join(),'true,true,true,false','한 장면 3구');
+ eq(fr(2,[['a','x'],['a','y'],['a','z']]).join(),'true,true,false','새 종류는 한 장면 1가지');eq(fr(3,[['a','z']]).join(),'true','미룬 종류는 다음 장면');
+ let left=60,f=10,n0=0;while(left&&f<200){let k=0;for(let i=0;i<left&&i<60;i++)if(D.mayCreate(i%2?'a':'b','x',f))k++;ok(k<=3,'장면마다 3구 이하');left-=k;f++;n0++;}ok(left===0&&n0<=24,'60마리도 끝까지 다 만들어짐 '+n0+'장면');
+ const E=world({room:room0('dist01')}).D();ok([1,2,3,4,5,6].every(()=>E.mayCreate('a','x',1)),'회귀: 이야기는 제한 없음');const U=world({room:room0('dist01',{towerR1431:true})}).D();ok([1,2,3,4,5].every(i=>U.mayCreate('a','k'+i,1)),'회귀: 탑은 제한 없음');
+ for(const f2 of Object.values(OVER))ok(/if\(!i&&window\.__STORYWORLD_MOB_DIM_R1385__\?\.mayCreate\?\.\(/.test(fs.readFileSync(CS+f2,'utf8')),'나눠 만들기를 물어봄 '+f2);}
 // 8b) R1782: 본진과 탑 층이 같은 지역이어도 방 찾기·지형 찾기가 탑 방을 돌려준다(두 파일의 실제 줄을 떼어, 무한생존 감싸기가 바깥일 때·안쪽일 때 모두)
 {const vm2=require('vm'),SV=fs.readFileSync(CS+'survival-r600.js','utf8'),TW=fs.readFileSync(CS+'tower-3d-r1431.js','utf8');
  const cut=(src,a,b)=>{const i=src.indexOf(a),j=src.indexOf(b,i);ok(i>=0&&j>i,'조각 '+a.slice(0,30));return src.slice(i,j);};

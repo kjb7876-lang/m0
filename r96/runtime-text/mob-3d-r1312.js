@@ -160,6 +160,7 @@ function consume(r,commands){
  const cap=window.__STORYWORLD_MOB_DIM_R1385__?.liveCap?.(MAX_LIVE)??MAX_LIVE;if(order.length>cap)stats.capped+=order.length-cap;
  const take=order.slice(0,cap),drop=new Set();
  for(const [oid,b] of take){const eid=oid.slice(6);let i=inst.get(eid);if(i&&i.kind!==b.kid){dispose(i);i=null;}
+  if(!i&&window.__STORYWORLD_MOB_DIM_R1385__?.mayCreate?.('r1312',b.kid,stats.frames)===false)continue;// R1783 무한생존: 여러 장면에 나눠 만든다(그동안 2D 그림)
   if(!i){try{i=create(eid,b.kid);inst.set(eid,i);}catch(e){fail(e);continue;}}
   try{const e=enemyById(eid),dead=!!(e&&(e.hp<=0))||b.owner.alive===false;if(dead&&i.deadAt==null)i.deadAt=Number.isFinite(Number(e?.deadAt))?Number(e.deadAt):t;if(!dead)i.deadAt=null;
    // 사망 연출이 끝난 뒤에도 2D 몸을 오래 그리는 덧씌우기가 있으면 3D 는 숨기고 2D 몸도 계속 뺀다(죽은 몸이 2D 로 다시 나타나지 않게)
