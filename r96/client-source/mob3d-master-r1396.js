@@ -48,6 +48,16 @@ const liveCap=n=>survival3d()?Math.max(n,60):n;// 무한생존 물결 상한(R15
 // R1783: 오버레이는 새 몹마다 30장면쯤 지나야 2D 그림에서 몸 크기를 재어, 계속 새로 나오는 무한생존에서는 그때마다 잠깐 작게 보였다 → 같은 종류(정예·중간보스는 따로)가 이미 잰 크기를 바로 쓴다.
 const SIZE=new Map();
 function bodySize(tag,i,e){const u=i?.targetU;if(!survival3d())return u;const k=tag+':'+i.kind+(/· 짙은 형상/.test(String(e?.name||''))?':e':'')+(/출현 둥지/.test(String(e?.name||''))?':n':'')+(e?.midboss?':m':'');if(Number.isFinite(u)){SIZE.set(k,u);return u;}return SIZE.has(k)?SIZE.get(k):NaN;}
+// 먹선 껍질(몸을 살짝 부풀린 뒷면)은 화면에서 작을 때 살을 뚫고 나와 검은 점무늬가 된다(재 나방 날개·보라검천사) → 무한생존과 탑 쿼터뷰에서 130px 보다 작으면 끈다. 그리기 호출도 준다.
+const SHELLS=new WeakMap();
+const inTowerQuarter=()=>{try{return room?.towerR1431===true&&window.__STORYWORLD_TOWER_FULL3D_R1487__?.state?.().active!==true;}catch(_){return false;}};
+function trimInk(i){let L=SHELLS.get(i);if(!L){L=[];i.g?.traverse?.(o=>{if(/-ink-shell$/.test(o.name||''))L.push(o);});SHELLS.set(i,L);}
+ const show=!(survival3d()||inTowerQuarter())||Number(i.target)>=130;for(const o of L)if(o.visible!==show)o.visible=show;}
+// 몸통이 가늘고 다리가 넓은 모델은 폭이 같아도 2D 보다 작아 보인다
+const GROW={'r1329:eggkeeper':1.3};
+const grow=(tag,i)=>survival3d()&&Number.isFinite(i?.targetU)?GROW[tag+':'+i.kind]||1:1;
+// 오버레이가 몸을 세우기 직전에 묻는다. false = 아직 크기를 못 쟀으니 이번 장면은 2D 그대로(못 재는 그림이면 60장면 뒤 3D)
+function prep(tag,i,e,dead,frame){trimInk(i);if(!survival3d())return true;const u=bodySize(tag,i,e);if(Number.isFinite(u))i.targetU=u;return dead||Number.isFinite(i.targetU)||frame-(i.born||0)>=60;}
 // R1783: 단계에 들어가 모델이 한꺼번에 준비되면 수십 구를 한 장면에 만들고 텍스처를 올리느라 길게 멈췄다 → 무한생존에서는 한 장면에 3구, 처음 나오는 종류는 1가지까지만.
 //  frame = 묻는 오버레이의 장면 번호. 같은 오버레이가 다른 번호로 물으면 다음 장면이다.
 const MAKE={asked:new Map(),kinds:new Set(),room:null,n:0,fresh:0};
@@ -67,7 +77,7 @@ const want3d=()=>mode==='legacy'?false:survival()?survival3d():explicit?mode==='
 function decide(tag,kid){if(mode!=='legacy'&&preferHere().some(p=>p.replaces===tag+':'+kid))return '2d';if(mode==='legacy'&&!tower())return base.decide(tag,kid);return allowed()&&(TABLE[tag+':'+kid]==='3d'||(tower()||survival3d())&&TOWER3D[tag+':'+kid]==='3d'||survival3d()&&SURVIVAL_EXTRA[tag+':'+kid]==='3d')?'3d':'2d';}
 function use(tag,kid,b){if(mode==='legacy'&&!tower())return base.use(tag,kid,b);return decide(tag,kid)==='3d';}
 function active(tag,b){if(mode==='legacy'&&!tower())return base.active(tag,b);return allowed()&&HAS3D.has(tag);}
-window.__STORYWORLD_MOB_DIM_R1385__=Object.freeze(Object.assign({},base,{revision96:REV,use,active,decide,survival3d,liveCap,mayCreate,bodySize,fullName,base96:base}));
+window.__STORYWORLD_MOB_DIM_R1385__=Object.freeze(Object.assign({},base,{revision96:REV,use,active,decide,survival3d,liveCap,mayCreate,bodySize,prep,grow,trimInk,fullName,base96:base}));
 if(zoneApi){const pick0=zoneApi.pick;window.__STORYWORLD_MOB3D_ZONE_R1326__=Object.freeze(Object.assign({},zoneApi,{pick:on=>mode==='legacy'?pick0(on):false}));}
 function set(v){mode=v?'on':'off';explicit=true;try{localStorage.setItem(KEY,mode);}catch(_){}sync();return mode==='on';}
 // R1780 지금 화면이 어느 쪽인가: 고른 적 있으면 그 값, 없으면 이 방에 기본 3D 보스가 있을 때만 3D

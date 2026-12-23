@@ -165,7 +165,7 @@ function consume(r,commands){
   try{const e=enemyById(eid),dead=!!(e&&(e.hp<=0))||b.owner.alive===false;if(dead&&i.deadAt==null)i.deadAt=Number.isFinite(Number(e?.deadAt))?Number(e.deadAt):t;if(!dead)i.deadAt=null;
    // 사망 연출이 끝난 뒤에도 2D 몸을 오래 그리는 덧씌우기가 있으면 3D 는 숨기고 2D 몸도 계속 뺀다(죽은 몸이 2D 로 다시 나타나지 않게)
    if(dead&&t-i.deadAt>=(window.__STORYWORLD_BOSS_LIFE_R1484__?.deathHold?.(i,DEATH_HOLD)??DEATH_HOLD)){hide(i);i.seen=t;for(const c of b.rows)drop.add(c);continue;}
-   attach(r,i);place(i,r,Number(b.owner.x),Number(b.owner.y),Number(b.owner.renderHeight)||0);animate(i,e,dead,t,dead?1:b.alpha);window.__STORYWORLD_BOSS_LIFE_R1484__?.apply?.(i,e,dead,t);i.seen=t;
+   window.__STORYWORLD_MOB_DIM_R1385__?.trimInk?.(i);attach(r,i);place(i,r,Number(b.owner.x),Number(b.owner.y),Number(b.owner.renderHeight)||0);animate(i,e,dead,t,dead?1:b.alpha);window.__STORYWORLD_BOSS_LIFE_R1484__?.apply?.(i,e,dead,t);i.seen=t;
    for(const c of b.rows)drop.add(c);}catch(e){fail(e);hide(i);}}
  // 이번 프레임에 몸 명령이 없는 3D: 사망 연출 중이면 계속, 아니면 숨김
  for(const i of [...inst.values()]){if(i.seen===t)continue;const e=enemyById(i.id);
