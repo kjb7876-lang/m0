@@ -39,7 +39,8 @@
  // R412(사용자 2026-11-08 "전등 등이 너무 남발되어 부산스럽지 않도록"): 가구 충돌 상자(보스방 책상·서랍장 등, 높이 .01)는 벽이 아니다 —
  //  그 둘레를 벽으로 읽어 방 한가운데 가구 앞에 등불이 줄지어 섰다. 등불·얼룩 자리를 고를 때만 빼고(충돌은 그대로), 등불은 수를 줄이고 서로 7칸 띄운다.
  const FURNITURE_WALL=w=>!!w&&(w.sinFurniture||w.sinArtFurniture||w.mammonFurniture||w.r412Furniture||(Number.isFinite(w.height)&&w.height<.2));
- function build(r){const L0=r?.exploration,L=L0&&{...L0,walls:(L0.walls||[]).filter(w=>!FURNITURE_WALL(w))};if(!L?.floorCells?.length||!L.walls?.length||!index)return{decals:[],lights:[]};
+ function build(r){/* R1740: 서사에 맞춰 꾸민 지역은 제 등(자리·종류)을 쓰고 공통 등·핏자국은 놓지 않는다 */try{const own=window.__STORYWORLD_STORY_SET_R1740__?.lamps?.(r);if(own)return{decals:[],lights:own};}catch(e){fail(e);}
+  const L0=r?.exploration,L=L0&&{...L0,walls:(L0.walls||[]).filter(w=>!FURNITURE_WALL(w))};if(!L?.floorCells?.length||!L.walls?.length||!index)return{decals:[],lights:[]};
   const reg=region(r),g=guards(r),floors=index.items.filter(i=>i.kind==='floor'&&i.region===reg);let lamps=index.items.filter(i=>i.kind==='light'&&i.region===reg);
   // R102: the lamp kinds follow the region's story (Eastern lamps only in Eastern scenes).
   try{const pick=window.__STORYWORLD_PROPS_R102__?.lamps?.(zone,reg,index.items,lamps,family(r));if(Array.isArray(pick)&&pick.length)lamps=pick;}catch(e){fail(e);}

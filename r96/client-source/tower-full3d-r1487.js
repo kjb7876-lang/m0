@@ -441,13 +441,16 @@ let BGU=null;const bgu=()=>BGU||(BGU=import('./vendor/three/examples/jsm/utils/B
 // R1580: 쿼터뷰용 바닥 무늬(먹 번짐·금)는 깊이 검사 없이 발판(.15)보다 높이 떠 있어 3인칭에서 영웅·보스 다리 위로 비쳤다 → 완전 3D 판만 새 재질로 바닥 바로 위에 눕힌다
 const FLOOR_OVER={'r1431:floor_ink':.010,'r1431:floor_lines':.014};
 function floorOver(name,mat){const y=Object.prototype.hasOwnProperty.call(FLOOR_OVER,String(name))?FLOOR_OVER[name]:null;if(y===null)return null;const m=mat.clone();m.depthTest=true;m.depthWrite=false;m.polygonOffset=true;m.polygonOffsetFactor=-2;m.polygonOffsetUnits=-2;return {m,y};}
+// R1601: 가운데 빛·화로 빛 웅덩이(곱해 더하는 그림)도 깊이 검사가 없어, 바닥이 뒤에 깔리는 영웅·보스의 아랫몸만 환하게 떴다(외투가 허리띠 위아래로 두 벌처럼 보임) → 깊이만 재게 한다. 가운데 발판(.15)과 바닥을 함께 비춰야 하므로 원래 높이(발판 바로 위)는 그대로 둔다
+const POOL_OVER=/^r1431:(?:light|[a-z]+)_pool$/;
+function poolOver(name,mat){if(!POOL_OVER.test(String(name)))return null;const m=mat.clone();m.depthTest=true;m.depthWrite=false;m.polygonOffset=true;m.polygonOffsetFactor=-2;m.polygonOffsetUnits=-2;return {m,y:null};}
 async function dressRoom(T,scene){const host3=host();let ex=null;G(()=>host3.scene.traverse(o=>{if(!ex&&o.name==='r1431-tower-extra')ex=o;}),null);if(!ex)return {n:0,src:0};
  const U=await bgu();ex.updateMatrixWorld(true);const inv=new T.Matrix4().copy(ex.matrixWorld).invert(),groups=new Map(),flames=[],lays=[];let src=0;
  ex.traverse(o=>{if(!o.isMesh||Array.isArray(o.material)||!o.geometry||!dressKeep(o.name)||!o.visible)return;src++;
   const at=dressSide(o.getWorldPosition(new T.Vector3()).applyMatrix4(inv)),fire=dressDim(o.material,o.name,T.AdditiveBlending);
   const g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();for(const k of Object.keys(g.attributes))if(!['position','normal','uv'].includes(k))g.deleteAttribute(k);
   if(!g.attributes.normal)g.computeVertexNormals();if(!g.attributes.uv)g.setAttribute('uv',new T.BufferAttribute(new Float32Array(g.attributes.position.count*2),2));
-  g.applyMatrix4(new T.Matrix4().multiplyMatrices(inv,o.matrixWorld));const lay=floorOver(o.name,o.material);if(lay){g.computeBoundingBox();g.translate(0,lay.y-g.boundingBox.min.y,0);lays.push(lay.m);}
+  g.applyMatrix4(new T.Matrix4().multiplyMatrices(inv,o.matrixWorld));const lay=floorOver(o.name,o.material)||poolOver(o.name,o.material);if(lay){if(lay.y!==null){g.computeBoundingBox();g.translate(0,lay.y-g.boundingBox.min.y,0);}lays.push(lay.m);}
   const mat=lay?lay.m:o.material,key=mat.uuid+at+fire;if(!groups.has(key))groups.set(key,{m:mat,g:[],ro:o.renderOrder,at,fire});groups.get(key).g.push(g);
   if(/brazier_flame/.test(o.name)){const w=new T.Vector3();o.getWorldPosition(w).applyMatrix4(inv);flames.push(w);}});
  const root=new T.Group();root.name='r1487-dress';let n=0;
