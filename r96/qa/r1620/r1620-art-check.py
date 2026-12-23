@@ -33,7 +33,7 @@ except ValueError:
     sys.exit(1)
 
 SHEET = {k: Image.open(RT / a[0]).convert('RGBA') for k, a in D['atlas'].items()}
-SLICE = '_table_'   # 긴 식탁처럼 세로로 썰어 이어 붙이는 그림(깊이 정렬용) — 옆면이 맞닿는 것이 맞다
+SLICE = ('_table_', 'rg_log_', 're_car0_', 're_car1_', 're_car2_', 're_car3_', 're_guncar_')   # 긴 식탁·쓰러진 나무처럼 세로로 썰어 이어 붙이는 그림(깊이 정렬용) — 옆면이 맞닿는 것이 맞다. 이어 붙인 전체는 아래에서 따로 본다
 
 
 def runs(row, t):
@@ -88,7 +88,7 @@ def cut_sides(al, w, h, sliced=False):
     """테두리에 완전히 불투명한 점이 길게 이어지면 잘린 그림이다. 온전한 외곽은 옅은 경계점을 지나 끝난다."""
     out = []
     for side, line in (('왼쪽', al[0::w]), ('오른쪽', al[w - 1::w]), ('위', al[:w]), ('아래', al[-w:])):
-        if sliced and side in ('왼쪽', '오른쪽'):
+        if sliced and side != '아래':
             continue
         m = max((sum(v >= 250 for v in line[c:d]) for c, d in runs(line, 150)), default=0)
         if m > 6:
@@ -152,10 +152,28 @@ for key, a in D['art'].items():
     sx, sy, w, h = a[1:5]
     im = SHEET[a[0]].crop((sx, sy, sx + w, sy + h))
     info[key] = (w, h, im.getchannel('A').tobytes())
-    r = clean(im, SLICE in key)
+    r = clean(im, any(q in key for q in SLICE))
     ok(f'{key}: 외곽이 깨끗하다(잘림·떠 있는 조각·흰 테·뭉개짐 없음)', not r, r)
     if probe is None and w > 60 and h > 60 and not r:
         probe = im
+# 썰어 놓은 그림은 놓인 자리대로 이어 붙인 전체가 온전해야 한다(잘림·떠 있는 조각·틈)
+for name, zid in ((n_, z_) for n_ in SLICE for z_ in D['zone']):
+    row = [p for p in D['zone'][zid]['rows'] if name in p['k']]
+    if not row:
+        continue
+    at = []
+    for p in row:
+        a = D['art'][p['k']]
+        k = D['atlas'][a[0]][3]
+        w, h, _ = info[p['k']]
+        at.append((p['k'], round((p['bx'] - p['by']) * 34 * k - a[5]), round((p['bx'] + p['by']) * 17 * k - h - p['up'] * k), w, h))
+    x0, y0 = min(q[1] for q in at), min(q[2] for q in at)
+    whole = Image.new('RGBA', (max(q[1] + q[3] for q in at) - x0, max(q[2] + q[4] for q in at) - y0), (0, 0, 0, 0))
+    for key, x, y, w, h in at:
+        a = D['art'][key]
+        whole.alpha_composite(SHEET[a[0]].crop((a[1], a[2], a[1] + w, a[2] + h)), (x - x0, y - y0))
+    r = clean(whole)
+    ok(f'{name} {zid} {len(at)}조각: 이어 붙인 전체가 온전하다', len(at) >= 5 and not r, r)
 # 이 검사가 실제로 잡아내는지: 온전한 그림을 일부러 망가뜨리면 걸려야 한다
 if probe:
     w, h = probe.size
@@ -291,6 +309,14 @@ for zid, q in D['look'].items():
     tint = sum(((q['floor'] >> s) & 255) * k for s, k in ((16, .3), (8, .59), (0, .11))) / 255
     mean = sum(im.resize((64, 64), Image.BOX).tobytes()) / 4096 * tint
     ok(f'{zid}: 바닥 바탕이 어둡다(물들임까지 40~84, 1차 심사 때 111·120 에서 25% 넘게 낮춤)', 40 <= mean <= 84, round(mean, 1))
+    if q.get('check'):       # 두 색 체스판 대리석: 무늬 자체가 밝고 어두우니 같은 색 칸끼리 견준다. 칸 수가 짝수여야 이어 붙인 자리에서 무늬가 안 끊긴다
+        c = q['check']
+        v = [im.crop((i * 1024 // c + 24, j * 1024 // c + 24, (i + 1) * 1024 // c - 24, (j + 1) * 1024 // c - 24)).resize((2, 2), Image.BOX).tobytes() for j in range(c) for i in range(c)]
+        part = [[t for n_, u in enumerate(v) if (n_ % c + n_ // c) % 2 == o for t in u] for o in (0, 1)]
+        m = [sum(u) / len(u) for u in part]
+        dev = [(sum((t - e) ** 2 for t in u) / len(u)) ** .5 / e for u, e in zip(part, m)]
+        ok(f'{zid}: 체스판 바닥은 짝수 칸이고, 같은 색 칸끼리 얼룩이 없다(6% 이하)', c % 2 == 0 and max(dev) <= .06 and max(m) > 1.2 * min(m), [round(t, 3) for t in dev + m])
+        continue
     ok(f'{zid}: 바닥에 구름 같은 큰 얼룩이 없다(8칸 나눔 밝기 차 6% 이하)', spread(im, 8) <= .06, round(spread(im, 8), 3))
 
 for k, c in (D.get('chest') or {}).items():
@@ -312,6 +338,31 @@ if D.get('chest'):
         low = [runs(al[y * w:(y + 1) * w], 150) for y in range(int(h - 24 * px), h)]
         W2.append(max(q[-1][1] - q[0][0] for q in low if q) * D['chest'][k][1] / h)
     ok('열어도 몸통 크기가 그대로다(화면 폭 차 6% 이하)', abs(W2[0] / W2[1] - 1) <= .06, [round(v, 1) for v in W2])
+
+# 오솔길: 문지방 앞에서 출발해 길(알파 90 이상)만 밟고 가운데 밑동에 닿아야 한다
+GZ = D['raw'].get('sz115-RG-10') or {}
+way = next((d for d in GZ.get('decal', []) if 'gardenpaths' in d[0]), None)
+if GZ:
+    ok('처음의 정원: 오솔길 그림이 있다', way is not None, way)
+if way:
+    im = Image.open(RT / way[0]).convert('RGBA').getchannel('A')
+    im = im.resize((im.width // 6, im.height // 6), Image.BOX)
+    (w, h), al = im.size, im.tobytes()
+    kx, ky = w / (way[3] - way[1]), h / (way[4] - way[2])
+    st = next(p for p in GZ['props'] if p[0] == 'rg_stump')
+    sx, sy = (st[1] - way[1]) * kx, (st[2] - way[2]) * ky
+    for g in (p for p in GZ['props'] if p[0].startswith('rg_gate_')):
+        gx, gy = (g[1] - way[1]) * kx, (g[2] - way[2]) * ky
+        seen = {(x, y) for y in range(h) for x in range(w) if al[y * w + x] >= 90 and ((x - gx) / kx) ** 2 + ((y - gy) / ky) ** 2 < 2.2 ** 2}
+        todo, best = list(seen), 99.
+        while todo:
+            x, y = todo.pop()
+            best = min(best, (((x - sx) / kx) ** 2 + ((y - sy) / ky) ** 2) ** .5)
+            for q in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                if 0 <= q[0] < w and 0 <= q[1] < h and q not in seen and al[q[1] * w + q[0]] >= 90:
+                    seen.add(q)
+                    todo.append(q)
+        ok(f'처음의 정원: {g[0]} 앞에서 밑동까지 길이 끊기지 않는다', best < 5.5, round(best, 1))
 
 print(f'R1620 그림 {n - len(bad)}/{n} 통과')
 sys.exit(1 if bad else 0)
