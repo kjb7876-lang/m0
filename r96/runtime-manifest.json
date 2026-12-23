@@ -35189,8 +35189,8 @@
     },
     {
       "path": "assets/r1642/fog-hands.webp",
-      "bytes": 106418,
-      "sha256": "0834e19bfa913ca9c13c2b6f9e2966135b858e2b242db6d17eb8bf4df3462a88"
+      "bytes": 129504,
+      "sha256": "e911054a30cdd068b134e3193e502bf26d5303056d17041235c86c92d85e402e"
     },
     {
       "path": "assets/r1642/frost-thorns.webp",
@@ -86294,8 +86294,8 @@
     },
     {
       "path": "boss-identity-r1346.js",
-      "bytes": 25886,
-      "sha256": "3105eee4402a1884e040c6a893bef6fbf2f491fdec3413361617d11f1b9bbeb6"
+      "bytes": 26686,
+      "sha256": "93a3154d6561eeb8da3cc32e4b93a3eedcaf2c170c186dc2819579e60a7a7775"
     },
     {
       "path": "boss-life-r1484.js",
@@ -86334,8 +86334,8 @@
     },
     {
       "path": "boss-signature-r1642.js",
-      "bytes": 7415,
-      "sha256": "cb8a9b289b79f4cec75b8d73faab0864c4e4bfaf49332d2a9930f6104bd2b4ac"
+      "bytes": 8286,
+      "sha256": "ab9c9fe20200e0da6eb5366c5c757110bf4c569abbc15c9af644192e9c788fa6"
     },
     {
       "path": "boss-skill-mix-r1465.js",
@@ -90099,7 +90099,7 @@
     }
   ],
   "fileCount": 18019,
-  "totalBytes": 2459490833,
+  "totalBytes": 2459515590,
   "webHTMLSha256": "d77af961ed5e899c1b0938af44d84973e405c60ce49feec5c31603d65a220cab",
   "largest": [
     {

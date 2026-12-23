@@ -156,6 +156,12 @@ function layout(shape,e,p,id,n){const h=hash(id),rot=(h%360)*Math.PI/180,R=rng(h
  else if(shape==='zigzag'){const step=1.2,cnt=Math.ceil((L+2)/step),amp=.9+(h%3)*.15;for(let i=1;i<=cnt;i++){const s=i*step,o=(i%2?1:-1)*amp;add(e.x+ux*s-uy*o,e.y+uy*s+ux*o,i*.1);}}/* R1358: 보스→영웅 지그재그 */
  else if(shape==='rain'){add(p.x,p.y,0);const k=7+(h%3);for(let i=0;i<k;i++){const a=R()*TAU,r=1.3+R()*2.2;add(p.x+Math.cos(a)*r,p.y+Math.sin(a)*r,.15+i*.14);}}
  return out;}
+// R1642: 한 줄로 서는 모양(벽·직선·지그재그)이 화면 세로로 놓이면 키 큰 그림이 포개져 탑 하나로 보인다. 함께 솟는 그림이 같은 세로줄에서 키의 절반보다 가까우면 뒤엣것을 뺀다(영웅에게 가까운 자리부터 남긴다).
+const FILE=new Set(['wall','line','zigzag']);
+function unstack(pts,p,tall){const pr=G('project');if(typeof pr!=='function')return pts;const U=unit(p.x,p.y),kept=[];
+ for(const q of pts.map((o,i)=>({o,i,s:pr(o.x,o.y),r:Math.hypot(o.x-p.x,o.y-p.y)})).sort((a,b)=>a.r-b.r||a.i-b.i))
+  if(!kept.some(k=>Math.abs(k.o.d-q.o.d)<.5&&Math.abs(k.s.x-q.s.x)<U*.9&&Math.abs(k.s.y-q.s.y)<U*tall*.5))kept.push(q);
+ return kept.sort((a,b)=>a.i-b.i).map(k=>k.o);}
 let casts=[];const state=new WeakMap();
 function hero(){return G('player');}
 function liveBoss(e){return !!e&&e.hp>0&&!e.deadRecorded&&(!e.spawnState||e.spawnState==='active')&&e.visible!==false&&!e.disabled;}
@@ -166,6 +172,7 @@ function start(e,s,now){const p=hero();if(!p)return;e.r1346CastT=now;/* R1464: �
  const shape=v&&ARCH.includes(v.shape)?v.shape:s.sig.shape,sh=sheetOf(s.sig.sheet),lead=Math.floor(sh.n*TUNE.impact)/sh.fps;
  let pts=shape==='chase'?[]:layout(shape,e,p,id+(v&&v.salt?':'+v.salt:''),st.n);if(v&&shape!=='chase'){try{pts=MIX().shapeSpots(pts,v,e,p)||pts;}catch(err){fail(err);}}pts=pts.filter(q=>!blockedAt(q.x,q.y));
  if(sh.keep>0&&sh.keep<1)pts=pts.filter((q,i)=>Math.floor((i+1)*sh.keep)>Math.floor(i*sh.keep));/* R1358b: 너무 많아 산만한 시트는 자리 수를 keep 비율로 솎음 */
+ if(sh.tall>0&&FILE.has(shape))pts=unstack(pts,p,sh.tall);
  const C={e,id,shape,sh,t0:now,lead,dmg:Math.max(1,(Number(e.damage)||20)*TUNE.dmgK),cap:Math.max(1,(Number(e.damage)||20)*TUNE.cap),dealt:0,rows:[],chase:shape==='chase'?{left:4+(hash(id)%3)+(v&&v.repeat>1?2:0),next:now,gap:.5+(hash(id)%3)*.08}:null};
  for(const q of pts)C.rows.push({x:q.x,y:q.y,t0:now+q.d,hit:false});
  C.rows.sort((a,b)=>a.x+a.y-b.x-b.y);/* R1642: 뒤에 있는 것부터 그린다(판정은 저마다의 시각이라 순서와 무관) */

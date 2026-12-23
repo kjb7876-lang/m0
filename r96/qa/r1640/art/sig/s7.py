@@ -135,9 +135,10 @@ def pendulum(f): # 59 핏빛 진자: 추 끝에 초승달 날이 달린 진자�
     if 9.5<=f<=17:
         t=(f-9.8)/16
         for i in range(12): r=random.Random(i); v=-r.uniform(.6,2.2); z,l=fall_at(.12,r.uniform(1.0,2.6),max(0,t)); s=r.uniform(.022,.050)*(1-ramp(f,14,17)); q=prim('sph',bl,radius=s,location=(v*min(max(t,0),.5),r.uniform(-.2,.2),max(.03,z)),segments=10,ring_count=8); q.scale=(1.5,.8,.8)
-def foghands(f): # 60 안개 시곗바늘: 두 바늘이 가위처럼 벌어졌다 한가운데서 맞물린다
-    st=m_steel('#14181c','#5c6a72','#dfe8ec',rust=0,rough=.25); em=m_emit('#c8e4ee',.4+2.6*ramp(f,8,10)*(1-ramp(f,12,17)),'#26343a'); br=BR(); up=eo(ramp(f,1,5.5),2); op=.10+.92*eo(ramp(f,4,7.6),2)-1.56*ei(ramp(f,7.8,10),2.2)-.10*math.exp(-abs(f-11.2)*.9)*(f>10)+.40*eo(ramp(f,13,17),2); fall=ei(ramp(f,17.5,23))
+def foghands(f): # 60 안개 시곗바늘: 커다란 두 시곗바늘이 안개 속에 떠올랐다가 내리꽂혀 가위처럼 엇갈린다
+    st=m_steel('#14181c','#5c6a72','#dfe8ec',rust=0,rough=.25); em=m_emit('#c8e4ee',.4+2.6*ramp(f,8,10)*(1-ramp(f,12,17)),'#26343a'); br=BR(); up=eo(ramp(f,1,5.5),2); hv=eo(ramp(f,3,7.4),2)*(1-ei(ramp(f,7.8,10),2.2)); jolt=.07*math.exp(-abs(f-10.6)*.8)*(f>=10); fall=ei(ramp(f,17.5,23))
     for s,L,w in ((-1,1.36,.120),(1,1.24,.150)):
-        P=[(-w*.45,-.26),(-w*.55,.10),(-w*1.1,L*.52),(-w*.35,L*.66),(-w*.80,L*.76),(0,L),(w*.80,L*.76),(w*.35,L*.66),(w*1.1,L*.52),(w*.55,.10),(w*.45,-.26),(0,-.34)]; o=[extr('h',P,.060,st,bev=.016),extr('ln',[(-.012,.04),(-.012,L*.60),(.012,L*.60),(.012,.04)],.078,em,bev=0)]; g=group(o,(0,s*.045,0),(0,0,0),1.10); e=node(g); put(e,(0,0,.34-1.7*(1-up)-1.75*fall),(0,s*op,.14),1)
-    q=prim('cyl',br,vertices=30,radius=.12,depth=.22,location=(0,0,.34-1.7*(1-up)-1.75*fall)); q.rotation_euler=(math.pi/2,0,.14)
+        P=[(-w*.45,-.10),(-w*.55,.10),(-w*1.1,L*.52),(-w*.35,L*.66),(-w*.80,L*.76),(0,L),(w*.80,L*.76),(w*.35,L*.66),(w*1.1,L*.52),(w*.55,.10),(w*.45,-.10)]; o=[extr('h',P,.060,st,bev=.016),extr('ln',[(-.012,.04),(-.012,L*.60),(.012,L*.60),(.012,.04)],.078,em,bev=0)]
+        q=prim('tor',br,major_radius=.135,minor_radius=.036,location=(0,0,-.22),major_segments=36,minor_segments=12); q.rotation_euler=(math.pi/2,0,0); o.append(q); q=prim('cyl',br,vertices=24,radius=.085,depth=.10,location=(0,0,-.04)); q.rotation_euler=(math.pi/2,0,0); o.append(q)
+        a=.60-.16*hv+s*jolt; e=node(group(o,(0,s*.05,0),(0,0,0),1.12)); put(e,(-s*(.60+.10*hv),0,(1.22 if s<0 else 1.12)+.44*hv-1.5*fall),(0,math.pi-s*a,.12),max(.02,up))
 OBJ={k:globals()[k] for k in ('gear','hourglass','bell','secondhand','spring','crackdial','sundial','redhour','numerals','clocktower','pendulum','foghands')}

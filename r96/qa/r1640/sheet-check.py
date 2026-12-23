@@ -92,6 +92,24 @@ def check(path):
     return bad, dict(form=round(form, 2), move=round(min(move), 3), edge=edge, cover=round(max(cov), 3), rim=round(r - q))
 
 
+def tall_row():
+    # 표의 tall(닿는 순간 바닥 위로 솟은 키, 화면 한 칸 단위)이 실제 그림과 맞는지: 한 줄로 서는 스킬의 간격이 이 값으로 정해진다
+    src = open(os.path.join(R96, 'client-source', 'boss-signature-r1642.js'), encoding='utf-8').read()
+    out = []
+    rows = re.findall(r"art:'([a-z0-9-]+)',scale:([\d.]+)(?:,tall:([\d.]+))?", src)
+    for art, scale, tall in rows:
+        top = 200
+        for f in cells(os.path.join(R96, 'runtime-text', 'assets', 'r1642', art + '.webp'))[1][8:13]:
+            box = solid(f.getchannel('A')).crop((0, 0, CELL, 200)).filter(ImageFilter.MinFilter(3)).getbbox()
+            if box:
+                top = min(top, box[1])
+        real = (200 - top) / CELL * 1.9 * float(scale)
+        if not tall or abs(real - float(tall)) > .25:
+            out.append('%s 표 %s 실제 %.1f' % (art, tall or '없음', real))
+    print('FAIL 키가 표와 다름 ' + '; '.join(out) if out or not rows else 'PASS 키 %d장이 표와 맞음' % len(rows))
+    return bool(out) or not rows
+
+
 def main():
     files = sys.argv[1:]
     if not files:
@@ -109,8 +127,9 @@ def main():
         bad, m = check(p)
         n += bool(bad)
         print('FAIL' if bad else 'PASS', os.path.basename(p), m, '; '.join(bad))
+    late = not sys.argv[1:] and tall_row()
     print('%d / %d 통과' % (len(files) - n, len(files)))
-    sys.exit(1 if n else 0)
+    sys.exit(1 if n or late else 0)
 
 
 main()
