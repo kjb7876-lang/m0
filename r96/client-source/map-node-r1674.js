@@ -50,9 +50,9 @@ function pick(way,goal,{free,open,foes=[],keep=[],tall=[],half=44,draw=99,ahead=
  return null;}
 
 // ── 방에 놓기 ──
-/* 서 있는 것 모두: 보이는 방 조형물 + 방 목록 밖에서 그려지는 지역 장식·방 가구(R523 은 화면 밖이면 visible=false 라 그 값은 보지 않는다). 크기는 적힌 값이 아니라 실제로 그리는 값(R102) */
+/* 서 있는 것 모두: 보이는 방 조형물 + 방 목록 밖에서 그려지는 지역 장식·서사 맵 조형물(R1620)·방 가구(R523 은 화면 밖이면 visible=false 라 그 값은 보지 않는다). 크기는 적힌 값이 아니라 실제로 그리는 값(R102) */
 function standing(r){const extra=(k,f)=>{const v=G(()=>window[k]?.[f]?.(r),null);return Array.isArray(v)?v:[];},seen=new Set();
- return[...r.props,...extra('__STORYWORLD_REGIONAL_DETAIL__','decoration'),...extra('__STORYWORLD_ROOMS_R523__','list')].filter(q=>q&&!q.r1674Node&&fin(q.x+q.y)&&!seen.has(q)&&seen.add(q));}
+ return[...r.props,...extra('__STORYWORLD_REGIONAL_DETAIL__','decoration'),...extra('__STORYWORLD_ROOMS_R523__','list'),...(G(()=>window.__STORYWORLD_SAMONG_SET_R1620__?.rowsOf?.(r)?.rows,null)||[]).filter(q=>q?.height>=60)].filter(q=>q&&!q.r1674Node&&fin(q.x+q.y)&&!seen.has(q)&&seen.add(q));}
 const drawnHeight=q=>{const h=G(()=>window.__STORYWORLD_PROPS_R102__?.heightOf?.(q),null);return fin(h)&&h>0?h:Number(q.height)||0;};
 /* 꿈의 석상 적(R170 '세뇌당한 기억의 조각'): 움직이지 않고 크다. 곁에 놓으면 장치가 가리고, 장치를 치다 석상을 때린다. 첫 몹이 나온 뒤에야 서므로 그때까지(길어도 3초) 놓기를 미룬다 */
 const STATUE=5,LATE=3,statues=r=>(r.enemies||[]).filter(e=>e&&e.r170Tower&&fin(e.x+e.y)),settled=(r,st)=>!dream(r)||r.samongR103?.r173PlacedKey!==undefined||T()-st.bornAt>=LATE;
