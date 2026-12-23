@@ -71,7 +71,7 @@ def n_floor():
                 t+=math.pi/4;c,d=math.cos(t),math.sin(t);R2=lambda u,v:(x+u*c-v*d,y+u*d+v*c);s.add(s.mask([R2(.10,-.11),R2(.27,-.09),R2(.35,0),R2(.27,.09),R2(.10,.11)]),L[1],.002,.012,.85)
             s.disc(x,y,.125,L[1],.003,.014);s.disc(x,y,.060,L[2],.003,.012)
     for x,y in((0,0),(T,0),(0,T),(T,T),(T/2,T/2),(T/2,0),(0,T/2),(T/2,T),(T,T/2)):s.disc(x,y,.20,L[1],.002,.016);s.disc(x,y,.105,L[0],.002,.012)
-    s.dirt(.30,2.4,4,color=0x1c1614);s.tone(.93+.13*fbm(1.1,6,4));return s.finish(sat=.90,mean=68,con=1.0)  # 탄 자국은 깔개(p7-burn)로만: 타일에 넣으면 거울로 이어져 같은 얼룩이 되풀이된다
+    s.dirt(.12,5,4,color=0x2c1614);s.tone(.96+.07*fbm(3.1,6,4));return s.finish(sat=1.02,mean=66,con=.96)  # 탄 자국은 깔개(p7-burn)로만: 타일에 넣으면 거울로 이어져 같은 얼룩이 되풀이된다
 def soot(s,k=.8,seed=3,y0=1.1,y1=2.7,c=0x15110f):
     """그을음: 연기가 고인 위쪽일수록 짙다"""
     y=np.linspace(1,0,S,dtype=np.float32)[:,None]*T;n=fbm(1.6,seed,5,(1.6,.7));f=np.clip((y-y0+ (n-.5)*1.5)/(y1-y0),0,1)*k;s.c=s.c*(1-f[...,None])+rgb(c)*f[...,None];return s
