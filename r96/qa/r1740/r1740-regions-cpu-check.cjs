@@ -1,0 +1,39 @@
+// R1740 본편 지역 꾸밈 — CPU 검사(화면 검증 아님, GPU·실기기 미검증).
+//  사용자 2026-12-23 "모든맵 … 서사와안맞는 맵시대상과상황에 안맞는조형물및 맵 그리고 맵중복사용등 이미지부분 퀄리티업", "자산들마다 각 객체는 깔끔해야함".
+//  지역마다: ① 제 바닥·벽(다른 지역과 같은 그림 없음) ② 그 장면의 물건 ③ 물건이 바닥 위·뒷벽에 ④ 문·입구·집결·보스·싸움 자리를 비우고 ⑤ 모든 자리에 폭 2.4칸 길이 이어짐 ⑥ 남발하지도 비지도 않음 ⑦ 옛 일반 소품은 쓰지 않는다
+'use strict';
+const fs=require('fs'),path=require('path');
+const {R,ROOT,src,packs,engine,cellSet,walk}=require('./lib.cjs');
+const rows=[];const ok=(n,p,d)=>{rows.push(!!p);console.log((p?'ok   ':'FAIL ')+n+(p||d===undefined?'':' :: '+JSON.stringify(d).slice(0,600)));};
+const read=f=>{try{return fs.readFileSync(path.join(ROOT,f),'utf8');}catch(_){return '';}};
+//  지역 → 서사 최종본 그 장면에 있어야 할 물건
+const WANT={
+ cult01:[['p_sleeper','잠든 신도'],['p_loom','신경을 짜는 틀'],['p_nervespire','신경 기둥']],cult02:[['p_tank','배양조'],['p_flesh','배양된 살'],['p_names','지워진 이름표'],['p_giant','구덩이의 거인']],
+ cult05:[['p_win_day','노을 창'],['p_win_night','눈 내리는 밤 창'],['p_seam','두 현실의 이음매'],['p_council','회의 탁자']],cult06:[['p_circuit','사이비 회로'],['p_cocoon','풀려나는 사람'],['p_plan','두 갈래 작전판'],['p_faces','구해야 할 얼굴들']],
+ cult03:[['p_triad','삼중자아 수확기'],['p_barrier','금빛 장벽'],['p_harvester','수확 장치']],cult04:[['p_altarflip','뒤집힌 제단'],['p_link','이어진 두 사람'],['p_unioncore','합일 코어'],['p_nervespire','신경 기둥']],
+ village:[['p_clearcore','맑아진 코어'],['p_islet_sea','바다의 몽세'],['p_islet_snow','눈의 몽세'],['p_islet_garden','꽃의 몽세'],['p_islet_town','도시의 몽세'],['p_ownsign','빈 표지판'],['p_namepost','이름을 되찾은 문패']],
+};
+(async()=>{const{createHarness}=require(path.join(R,'qa','harness.cjs')),h=createHarness({timeoutMs:300000});await h.boot();await h.start();const IDS=Object.keys(WANT);
+ const LAY=JSON.parse(await h.run(`(async()=>{const out={};closePanel(true);for(let i=0;i<80&&storyScene;i++)advanceScene();for(const k of Object.keys(regionById))if(k!=='hub')progress.STORY[k]=true;
+  for(const id of ${JSON.stringify(IDS)}){const r=getRoom(id,'STORY'),L=r.exploration,W=L.worldWardR81||{},P=p=>p&&{x:p.x,y:p.y};out[id]={planR1740:L.planR1740||null,type:L.type,floorCells:L.floorCells,entry:P(L.entry),nodes:(L.nodes||[]).map(P),doors:(L.worldR74?.doors||[]).map(d=>({id:d.id,x:d.x,y:d.y})),gather:P(W.gatherAnchor)||null,boss:P(W.bossPoints?.[0])||null,spots:[...(W.routeSpawns?.['1']||[]),...(W.routeSpawns?.['2']||[])].map(P),npc:(r.props||[]).filter(p=>p.npc||p.r75NPC||p.interactive||/chest|npc/.test(String(p.id||''))).map(p=>({id:p.id,x:p.x,y:p.y})).filter(p=>Number.isFinite(p.x+p.y))};}return JSON.stringify(out);})()`));
+ const E=engine(),D=E.A.data,seen=new Map();
+ for(const id of IDS){const z=D.zone[id],L=LAY[id];if(!z||!L){ok(id+' 꾸밈 자료',false);continue;}
+  const m=E.A.rowsOf({id,layer:'STORY',exploration:L,props:[]});if(!m){ok(id+' 꾸밈이 제 지형에서 켜진다',false,{plan:L.planR1740});continue;}
+  const cells=cellSet(L),names=m.rows.map(p=>p.r1740.split('/')[1]),has=k=>names.some(n=>n===k||n.startsWith(k+'_')),on=(x,y,d)=>{for(let j=-d;j<=d;j+=.5)for(let i=-d;i<=d;i+=.5)if(cells.has(Math.floor(x+i)+':'+Math.floor(y+j)))return true;return false;};
+  const look=D.look[id];ok(id+' 제 바닥·벽 그림이 있고 다른 지역과 겹치지 않는다',look&&!seen.has(look.file)&&fs.existsSync(path.join(ROOT,'r96/runtime-text/assets/r1740/tiles/'+look.file+'.webp')),{look,same:look&&seen.get(look.file)});if(look)seen.set(look.file,id);
+  ok(id+' 장면의 물건: '+WANT[id].map(w=>w[1]).join('·'),WANT[id].every(w=>has(w[0])),WANT[id].filter(w=>!has(w[0])).map(w=>w[1]));
+  const pit=/p_(giant|unioncore)$/;ok(id+' 물건이 바닥 위나 바로 뒤 벽에 있다(구덩이 속 큰 것은 빼고)',m.rows.every(p=>pit.test(p.r1740)||on(p.gx,p.gy,1.5)),m.rows.filter(p=>!pit.test(p.r1740)&&!on(p.gx,p.gy,1.5)).map(p=>[p.r1740,p.gx,p.gy]).slice(0,6));
+  ok(id+' 막히는 자리가 벽 밖으로 비어져 나가지 않는다',m.boxes.every(b=>[[b[0]+.05,b[1]+.05],[b[2]-.05,b[1]+.05],[b[0]+.05,b[3]-.05],[b[2]-.05,b[3]-.05]].every(([x,y])=>cells.has(Math.floor(x)+':'+Math.floor(y)))),m.boxes.filter(b=>![[b[0]+.05,b[1]+.05],[b[2]-.05,b[1]+.05],[b[0]+.05,b[3]-.05],[b[2]-.05,b[3]-.05]].every(([x,y])=>cells.has(Math.floor(x)+':'+Math.floor(y)))).slice(0,4));
+  const n=m.rows.length;ok(id+' 남발하지도 비지도 않는다(바닥 150칸에 하나 이상, 18칸에 하나 이하)',n>=cells.size/150&&n<=cells.size/18,{n,cells:cells.size});
+  const c={};for(const k of names)c[k]=(c[k]||0)+1;const top=Math.max(...Object.values(c));ok(id+' 한 가지만 되풀이하지 않는다(한 그림이 전체의 40% 이하, 다섯 가지 이상)',top<=n*.4&&Object.keys(c).length>=5,{top:Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,3),n});
+  const far=(p,b)=>Math.hypot(Math.max(b[0]-p.x,0,p.x-b[2]),Math.max(b[1]-p.y,0,p.y-b[3])),bad=(ps,r)=>ps.filter(p=>p&&m.boxes.some(b=>far(p,b)<r)).map(p=>[p.id||'',p.x,p.y]);
+  ok(id+' 문 앞 4칸, 입구 3.5칸, 집결 4칸, 보스 4.5칸을 비운다',!bad(L.doors,4).length&&!bad([L.entry],3.5).length&&!bad([L.gather],4).length&&!bad([L.boss],4.5).length,{door:bad(L.doors,4),entry:bad([L.entry],3.5),gather:bad([L.gather],4),boss:bad([L.boss],4.5)});
+  ok(id+' 싸움이 시작되는 자리 1.5칸을 비운다('+L.spots.length+'곳)',!bad(L.spots,1.5).length,bad(L.spots,1.5));
+  ok(id+' 동료·상자·누를 것 1.2칸을 비운다('+L.npc.length+')',!bad(L.npc,1.2).length,bad(L.npc,1.2));
+  const base=walk(cells,[],L.entry,1.2),W=walk(cells,m.boxes,L.entry,1.2),P=[...L.nodes,...L.spots,L.gather,L.boss].filter(Boolean),lost=P.filter(p=>base.at(p,2)&&!W.at(p,2));ok(id+' 물건을 놓아도 원래 닿던 '+P.length+'곳에 폭 2.4칸 길로 모두 닿는다',base.n>200&&!lost.length,{n:base.n,lost:lost.slice(0,5)});
+  const T=[];for(let i=0;i<m.boxes.length;i++)for(let j=i+1;j<m.boxes.length;j++){const a=m.boxes[i],b=m.boxes[j];if(a[0]<b[2]-.02&&b[0]<a[2]-.02&&a[1]<b[3]-.02&&b[1]<a[3]-.02)T.push([a,b]);}ok(id+' 물건끼리 겹쳐 서지 않는다',!T.length,T.slice(0,2));
+  ok(id+' 바닥 그림·선이 지도 안에 있다',(z.decal||[]).every(d=>d[1]<d[3]&&d[2]<d[4])&&(z.line||[]).every(l=>{for(let i=0;i<l[3].length;i+=2)if(!on(l[3][i],l[3][i+1],1))return false;return true;}));
+  ok(id+' 등불은 60개 이하(그림자·빛 계산이 무거워지지 않게)',m.lamps.length<=60,m.lamps.length);}
+ const all=IDS.filter(i=>D.zone[i]);ok('지역마다 물건 짜임이 다르다(가장 많은 세 가지가 같은 두 지역이 없다)',(()=>{const s=new Set();for(const id of all){const c={};for(const q of D.zone[id].props){const k=q[0].split('/')[1];c[k]=(c[k]||0)+1;}const k=Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,3).map(e=>e[0]).sort().join();if(s.has(k))return false;s.add(k);}return all.length===IDS.length;})());
+ ok('꾸밈 틀 오류 없음',E.A.inspect().stats.errors===0,E.A.inspect().lastError);ok('배포 연결: CI 줄',read('.github/workflows/pages.yml').includes('r96/qa/r1740/r1740-regions-cpu-check.cjs'));
+ const f=rows.filter(x=>!x).length;console.log(`R1740 regions cpu: ${rows.length-f}/${rows.length} passed`);process.exit(f?1:0);})().catch(e=>{console.log('FAIL',e.stack);process.exit(1);});
