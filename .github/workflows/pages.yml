@@ -1258,6 +1258,8 @@ jobs:
         run: node r96/qa/r1564b/r1564b-cpu-check.cjs
       - name: Check R1640 boss gimmicks, entry cut-in, phase staging and signature call-outs
         run: node r96/qa/r1640/r1640-cpu-check.cjs && python3 r96/qa/r1640/sheet-check.py
+      - name: Check R1643 dream confrontation steps solved by cutting or standing, and their boss staging
+        run: node r96/qa/r1640/r1643-cpu-check.cjs
       - name: Check R1720 reduced motion, coop and off gates, and low frame rate attack start
         run: node r96/qa/r1720/r1720-cpu-check.cjs
       - name: Check R1721 guide crosses the portal it walked to when planning was skipped

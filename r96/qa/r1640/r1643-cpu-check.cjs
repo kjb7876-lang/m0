@@ -1,0 +1,92 @@
+// R1643 사몽·역행·엔딩 대면 기믹과 보스전 연출 — 실제 구역 자료(samong-zones-r115)와 진행 코드를 가짜 게임(world.cjs)에 올려 확인한다. 화면 검증 아님.
+const {world,C,CORE}=require('./world.cjs');
+let pass=0,bad=0;const only=process.argv[2]?new RegExp(process.argv[2]):null;
+const ok=(n,v,x)=>{if(v)pass++;else bad++;console.log((v?'ok   ':'FAIL ')+n+(v||x===undefined?'':'  → '+(typeof x==='string'?x:JSON.stringify(x))));};
+const T=(n,f)=>{if(only&&!only.test(n))return;try{f();}catch(e){ok(n+' (예외)',false,String(e.stack||e.message).slice(0,300));}};
+const ZF=['samong-zones-r115-data.js','samong-zones-r115.js'],OWN=['samong-boss-dots-r1464-data.js','samong-boss-own-r1464.js'];
+/* 사몽 대면 구역 하나를 세운다. use 는 실제 R115 use, 기록 열기(record)만 흉내 */
+function dream(id,o={}){
+ const S={zone:id,zoneRead:[],zoneDone:[],zoneSolve:o.solve?{[id]:o.solve}:{},kills:0},log={rec:[],clear:0,use:0};let x;
+ const SM={state:()=>S,episodes:[{title:'시험',host:'ep1b05'}],zones:{}};
+ const zapi={boss:()=>x.E.room.enemies.find(e=>e.id===x.E.room.samongR103.boss)||null,record:p=>{log.rec.push(p.r115Stmt??p.id);if(o.scene)x.E.modal=true;return true;},addProp:p=>x.E.room.props.push(p),removeProp:p=>{x.E.room.props=x.E.room.props.filter(q=>q!==p);},clear:()=>{log.clear++;x.E.room.samongR103.portal={x:15,y:15};}};
+ if(!o.noUse)SM.useProp=p=>{log.use++;if(o.refuse)return false;return x.w.__STORYWORLD_SAMONG_ZONES_R115__.use(p,zapi)===true;};
+ x=world({layer:'DREAM',zone:'ep1b05',files:[...ZF,...CORE,...(o.own?OWN:[])],...o,win:{__STORYWORLD_SAMONG_R103__:SM,...(o.win||{})}});
+ const Z=x.w.__STORYWORLD_SAMONG_ZONES_R115__,z=Z.zone(id),r=x.E.room;r.samongR103={ep:0,zone:id,stage:'ascent',bossUp:o.up!==false,boss:null,portal:null};r.engaged=o.up!==false;r.objective={x:3,y:27};
+ r.exploration={samongR103:{dais:{x:15,y:15},exit:{x:3,y:3}},entry:{x:2,y:27},floorCells:[]};
+ if(z.solve)Z.dress(r,{...z,rooms:[],clues:[],props:null},{});for(const p of r.props)p.path=p.path||'assets/x/workbench.webp';
+ const e=x.E.mk('donor-boss',15,15,{name:z.boss?.name||z.lead?.name||o.name||'대면 보스',cd:99,samongBoss:true,samongR103:true});e.id='sm103:b';if(z.lead)r.samongR103.leadId=e.id;else r.samongR103.boss=e.id;
+ const prev=x.w.__STORYWORLD_NAV_GOAL_R103__;void prev;x.E.player.x=o.px??15;x.E.player.y=o.py??18;x.E.player.maxHp=x.E.player.hp=1e6;
+ const mk=i=>x.E.room.props.find(p=>p.r115Stmt===i),near=(p,d=1)=>{const a=Math.atan2(15-p.y,15-p.x);x.E.player.x=p.x+Math.cos(a)*d;x.E.player.y=p.y+Math.sin(a)*d;};
+ const cut=(p,n=1)=>{near(p);for(let k=0;k<n;k++){x.E.player.attackCD=0;x.c.basicAttack?.(true);x.E.attack(true);x.run(.3);}};
+ return {x,S,log,Z,z,r:()=>x.E.room,e,mk,near,cut,st:()=>Z.solveOf(z),solved:()=>Z.solveOf(z).stmt};}
+const D0=world().data,ROWS=D0.DREAM||{};
+const zones=()=>{const x=world({files:ZF,win:{__STORYWORLD_SAMONG_R103__:{state:()=>null}}}),Z=x.w.__STORYWORLD_SAMONG_ZONES_R115__;return Object.values(Z.chapters).flat().filter(z=>z.solve||z.lead);};
+T('표',()=>{const all=zones(),ids=all.map(z=>z.id),miss=ids.filter(i=>!ROWS[i]),extra=Object.keys(ROWS).filter(i=>!ids.includes(i));
+ ok('보스가 나오는 사몽 구역 '+ids.length+'곳이 모두 표에 있다',ids.length===19&&!miss.length,miss);ok('없는 구역을 적지 않았다',Object.keys(ROWS).length>0&&!extra.length,extra);
+ const R=Object.entries(ROWS),act=R.filter(([,r])=>!r.hold);
+ ok('동작은 베기·밟기·서기 셋뿐이다',act.length>0&&act.every(([,r])=>D0.VERBS[r.verb]&&(!r.book||r.book.every(b=>D0.VERBS[b.verb]))));
+ ok('이름은 짧다(이름+동작 9자 안쪽)',act.length>0&&act.every(([,r])=>[r,...(r.book||[])].every(q=>(q.label+D0.VERBS[q.verb]).replace(/ /g,'').length<=9)),act.filter(([,r])=>[r,...(r.book||[])].some(q=>(q.label+D0.VERBS[q.verb]).replace(/ /g,'').length>9)).map(([i])=>i));
+ ok('그림이 모두 있다',act.length>0&&act.every(([,r])=>[r,...(r.book||[])].every(q=>D0.ART[q.art])),act.filter(([,r])=>[r,...(r.book||[])].some(q=>!D0.ART[q.art])).map(([i])=>i));
+ ok('글은 넣지 않는다(정본 글은 이미 단계마다 나온다)',R.length>0&&R.every(([,r])=>r.lines.every(l=>l===null)));
+ ok('단계가 있는 구역은 steps, 버티기는 hold, 앞잡이 보스는 둘 다 아님',R.length>0&&all.every(z=>{const r=ROWS[z.id];return r&&(!!r.steps===!!(z.solve?.statements||[]).length)&&(!!r.hold===!!z.solve?.hold);}));
+ ok('출석부가 있는 구역만 book 두 단계(펼치기 → 선 베기)',R.length>0&&all.every(z=>!!ROWS[z.id]?.book===!!z.solve?.book));
+ ok('이야기 표는 그대로 52줄',Object.keys(D0.ROWS).length===52);
+ const arts=act.filter(([,r])=>r.steps).map(([,r])=>r.art);ok('대면마다 물건이 다르다',arts.length>=15&&new Set(arts).size===arts.length,arts);});
+T('보스를 만나기 전',()=>{const d=dream('sz115-S01-5',{up:false});const at=d.r().props.map(p=>[p.x,p.y]);d.x.run(1);const P=d.r().props.filter(p=>p.r115Stmt!=null);
+ ok('표식 셋이 새 물건이 된다',P.length===3&&P.every(p=>p.r1640));ok('자리·차례·원문 열쇠는 그대로다',P.every((p,i)=>p.x===at[i][0]&&p.y===at[i][1]&&p.r115Stmt===i&&p.samongR103==='record'&&p.r105Record));
+ ok('화살표를 걸지 않는다',!d.x.nav.goal());d.x.E.draw();const w=d.x.E.drawn;ok('새 그림이 흐리게 놓여 있고 이름은 없다',w.filter(q=>/teapot/.test(q.art||'')).length===3&&w.filter(q=>/teapot/.test(q.art||'')).every(q=>q.alpha<.7)&&!w.some(q=>/베기/.test(q.text||'')),w.slice(0,4));});
+T('베기 단계',()=>{const d=dream('sz115-S01-5'),x=d.x;x.run(.5);const g=x.nav.goal(),m=d.mk(0);
+ ok('화살표가 첫 표식을 짧은 이름으로 가리킨다',g&&Math.hypot(g.x-m.x,g.y-m.y)<.01&&/베기$/.test(g.label)&&g.label.length<=11,g);
+ x.E.draw();const a=x.E.drawn.filter(q=>/teapot/.test(q.art||''));ok('지금 것만 또렷하다',a.filter(q=>q.alpha>=.95).length===1&&a.filter(q=>q.alpha<.7).length===2,a.map(q=>q.alpha));
+ d.cut(d.mk(2),4);ok('차례가 아닌 표식은 베어지지 않는다',d.solved()===0&&d.mk(2)&&!d.log.use);
+ d.cut(m,1);ok('한 번 베고는 풀리지 않는다',d.solved()===0);d.cut(m,1);const t0=x.E.time;ok('두 번 베면 보스가 멈추고 빈틈이 열린다',x.g.open(d.e)&&d.e.r1640Open>x.E.time+1);
+ x.run(1.2);ok('물건이 부서지고 나서 원문 단계가 넘어간다',d.solved()===1&&d.log.rec.join()==='0'&&d.log.use===1,{s:d.solved(),rec:d.log.rec,use:d.log.use});
+ ok('원문을 읽고 돌아와도 빈틈이 3초 남아 있다',d.e.r1640Open-x.E.time>2);x.E.player.x=15;x.E.player.y=18;const h=d.e.hp;x.E.hit(d.e,100);ok('빈틈 동안 피해가 1.25배다',Math.abs(h-d.e.hp-125)<1e-6,h-d.e.hp);
+ x.run(1);ok('푼 물건은 치워진다',!d.mk(0)&&!!d.mk(1)&&!!d.mk(2));const g2=x.nav.goal();ok('화살표가 다음 표식으로 넘어간다',g2&&Math.hypot(g2.x-d.mk(1).x,g2.y-d.mk(1).y)<.01,g2);
+ d.cut(d.mk(1),2);x.run(1.2);d.cut(d.mk(2),2);x.run(1.2);ok('셋을 모두 베면 한 번만 끝난다',d.log.clear===1&&d.e.hp===0&&d.log.rec.join()==='0,1,2',{c:d.log.clear,rec:d.log.rec});x.run(3);ok('끝난 뒤 화살표와 물건이 남지 않는다',!x.nav.goal()&&!d.r().props.some(p=>p.r1640)&&x.g.inspect().stats.errors===0,x.g.inspect());void t0;});
+T('서기 단계',()=>{const d=dream('sz115-S04-14'),x=d.x;x.run(.5);const m=d.mk(0);d.near(m,.3);x.run(.8);ok('잠깐 선 것으로는 풀리지 않는다',d.solved()===0);x.run(.8);x.run(1);ok('1.2초 서면 풀린다',d.solved()===1,d.solved());
+ ok('네 곳을 차례로 서면 끝난다',(()=>{for(let i=1;i<4;i++){d.near(d.mk(i),.3);x.run(2.6);}return d.log.clear===1;})(),d.solved());});
+T('푼 직후 화살표',()=>{const d=dream('sz115-S01-5'),x=d.x;x.run(.5);const m=d.mk(0);d.cut(m,2);x.run(.25);const g=x.nav.goal();ok('부서지는 0.7초 동안 화살표가 옛 표식 이름으로 되돌아가지 않는다',d.solved()===0&&g&&/베기$/.test(g.label||'')&&Math.hypot(g.x-m.x,g.y-m.y)<.01,[d.solved(),g]);
+ x.run(1);const h=x.nav.goal(),n=d.mk(1);ok('알린 뒤에는 바로 다음 표식',d.solved()===1&&h&&Math.hypot(h.x-n.x,h.y-n.y)<.01,h);});
+T('시트 크기',()=>{const fs=require('fs'),path=require('path'),D=dream('sz115-S01-5').x.w.__STORYWORLD_BOSS_GIMMICK_DATA_R1640__,bad=[];let n=0;for(const [k,a] of Object.entries(D.ART)){const b=fs.readFileSync(path.join(__dirname,'../../runtime-text',a.path)),t=b.toString('latin1',12,16);
+  const [w,h]=t==='VP8X'?[1+b.readUIntLE(24,3),1+b.readUIntLE(27,3)]:t==='VP8L'?[1+(b.readUInt32LE(21)&0x3fff),1+(b.readUInt32LE(21)>>>14&0x3fff)]:[b.readUInt16LE(26)&0x3fff,b.readUInt16LE(28)&0x3fff];n++;if(w!==a.cell*a.cols||h!==a.cell*4)bad.push([k,w,h,a.cell]);}
+ ok('물건 시트가 모두 표의 칸 크기 × 6칸 × 4줄이다(잘려 보이지 않는다)',n>=46&&!bad.length,[n,bad]);});
+T('시간 제한 없음',()=>{const d=dream('sz115-RC-3'),x=d.x;x.run(60);ok('1분을 그냥 두어도 물건이 그대로 있고 벌이 없다',d.solved()===0&&!!d.mk(0)?.r1640&&!!d.mk(1)?.r1640&&!!x.nav.goal()&&x.g.inspect().stats.missed===0);
+ d.e.hp=520;x.run(2);d.e.hp=400;x.run(2);ok('체력이 깎여도 다른 기믹이 끼어들지 않는다',d.r().props.filter(p=>p.r1640).length===2);});
+T('C 키로 해도 된다',()=>{const d=dream('sz115-RC-3'),x=d.x;x.run(.5);x.w.__STORYWORLD_SAMONG_R103__.useProp(d.mk(0));ok('손으로 연 단계도 인정된다',d.solved()===1);x.run(.2);ok('그때도 물건이 부서지고 빈틈이 열린다',x.g.open(d.e)&&d.r().props.some(p=>p.r115Stmt===0&&p.r1640?.broke!=null));x.run(1.5);
+ ok('두 번 넘어가지 않는다',d.solved()===1&&d.log.use===1&&!d.mk(0),{s:d.solved(),u:d.log.use});
+ const q=dream('sz115-RC-3'),y=q.x;y.run(.5);q.cut(q.mk(0),2);y.w.__STORYWORLD_SAMONG_R103__.useProp(q.mk(0));y.run(1.5);ok('부서지는 사이에 C 를 눌러도 한 단계만 넘어간다',q.solved()===1,q.solved());});
+T('이어 하기',()=>{const d=dream('sz115-M-1',{solve:{stmt:2,book:0,cut:0}}),x=d.x;x.run(.5);ok('이미 푼 표식은 조용히 치워진다',!d.mk(0)&&!d.mk(1)&&!!d.mk(2)?.r1640&&!!d.mk(3)?.r1640);const g=x.nav.goal(),m=d.mk(2);ok('화살표는 남은 첫 표식을 가리킨다',g&&Math.hypot(g.x-m.x,g.y-m.y)<.01,g);
+ x.run(4);ok('지난 단계의 전환 연출과 빈틈을 다시 보여 주지 않는다',x.st.inspect().stats.phases===0&&!x.g.open(d.e),x.st.inspect().stats);});
+T('끄기',()=>{const d=dream('sz115-S01-5'),x=d.x;x.run(.5);d.cut(d.mk(0),1);x.g.set(false);x.run(.3);const P=d.r().props.filter(p=>p.r115Stmt!=null);ok('끄면 원래 표식 셋으로 돌아온다',P.length===3&&P.every(p=>!p.r1640));ok('끈 동안 C 로 끝까지 갈 수 있다',(()=>{for(let i=0;i<3;i++)x.w.__STORYWORLD_SAMONG_R103__.useProp(d.mk(i));return d.log.clear===1;})());
+ const q=dream('sz115-S01-5'),y=q.x;y.run(.5);q.cut(q.mk(0),2);ok('베자마자(원문이 열리기 전)',q.solved()===0);y.g.set(false);y.run(1.5);ok('그 순간 꺼도 표식이 사라져 막히지 않는다',!!q.mk(0)&&!q.mk(0).r1640,q.solved());
+ y.g.set(true);y.run(.5);ok('다시 켜면 이어서 할 수 있다',!!q.mk(0)?.r1640&&!!y.nav.goal());
+ const n=dream('sz115-S01-5',{noUse:true});n.x.run(1);ok('진행 문이 없는 옛 엔진에서는 손대지 않는다',n.r().props.every(p=>!p.r1640)&&n.x.g.inspect().stats.errors===0);});
+T('거절',()=>{const d=dream('sz115-S01-5',{refuse:true}),x=d.x;x.run(.5);d.cut(d.mk(0),2);x.run(6);ok('진행이 거절돼도 표식이 남아 C 로 할 수 있다',!!d.mk(0)&&d.log.use<=4,d.log.use);ok('오류 없음',x.g.inspect().stats.errors===0,x.g.inspect().lastError);});
+T('읽는 창',()=>{const d=dream('sz115-S01-5',{scene:true}),x=d.x;x.run(.5);d.cut(d.mk(0),2);x.E.modal=true;x.run(3);ok('다른 창이 열려 있으면 기다린다',d.solved()===0);x.E.modal=false;x.run(1.2);ok('닫히면 이어진다',d.solved()===1&&x.E.modal===true);x.E.modal=false;x.run(.1);ok('원문을 닫으면 빈틈이 남아 있다',d.e.r1640Open-x.E.time>2);});
+T('출석부',()=>{const d=dream('sz115-S02-8'),x=d.x;x.run(.5);for(let i=0;i<3;i++){d.near(d.mk(i),.3);x.run(2.6);}ok('세 책상에 서면 얼굴이 갈라진다',d.solved()===3&&d.e.hp===0&&d.log.clear===0,d.solved());const b=()=>d.r().props.find(p=>p.r115Book);x.run(.3);
+ ok('가운데 출석부가 새 그림으로 놓이고 화살표가 가리킨다',!!b()?.r1640&&!!x.nav.goal()&&Math.abs(x.nav.goal().x-15)<.01,x.nav.goal());d.near(b(),.3);x.run(2.4);ok('앞에 서면 펼쳐진다(출석부는 남는다)',d.st().book===1&&d.st().cut===0&&!!b(),d.st());x.run(.5);
+ const g=x.nav.goal();ok('이제 검은 선을 벤다',/선 베기$/.test(g?.label||''),g);d.cut(b(),2);x.run(1.4);ok('선을 끊으면 끝난다',d.st().cut===1&&d.log.clear===1&&!b(),d.st());ok('오류 없음',x.g.inspect().stats.errors===0,x.g.inspect().lastError);});
+T('버티기(13층 후원자)',()=>{const d=dream('sz115-S04-11',{solve:{stmt:0,book:0,cut:0,holdT:0}}),x=d.x;x.run(8);ok('물건도 화살표도 없다',!d.r().props.some(p=>p.r1640)&&!x.nav.goal());const n0=x.st.inspect().stats.phases;d.st().holdT=22.5;x.run(1);const n1=x.st.inspect().stats.phases;d.st().holdT=44.5;x.run(1);const n2=x.st.inspect().stats.phases;ok('22초와 44초에 전환 연출이 한 번씩',n0===0&&n1===1&&n2===2,[n0,n1,n2]);ok('체력이 깎여도 전환이 늘지 않는다',(()=>{d.e.hp=100;x.run(1);return x.st.inspect().stats.phases===2;})());});
+T('앞잡이 보스',()=>{for(const [id,re] of [['sz115-P-2',/뿌리 베기/],['sz115-S06-3',/케이블 베기/],['sz115-S06-18',/동력/]]){const d=dream(id),x=d.x;d.r().samongR103.stage='survival';x.E.hit(d.e,1);x.run(1);ok(id+' 싸움이 막 시작했을 때는 없다',!x.g.active());d.e.hp=640;x.run(1.4);const a=x.g.active();ok(id+' 체력 65%에서 나온다',!!a&&re.test(a.label),a);x.g.finish();ok(id+' 풀면 빈틈',x.g.open(d.e));}
+ const m=dream('sz115-P-2'),y=m.x;for(let i=0;i<6;i++){const q=y.E.mk('mid'+i,15.5+i*.3,17,{boss:false,midboss:true,cd:99});q.hp=900;}y.run(4);ok('물결에 섞인 중간보스마다 이름 카드를 띄우지 않는다',y.st.inspect().stats.cutins<=1,y.st.inspect().stats.cutins);});
+T('길잡이',()=>{for(const id of ['sz115-S01-5','sz115-S04-14','sz115-M-1','sz115-RE-3']){const d=dream(id,{guide:true}),x=d.x,n=d.z.solve.statements.length;x.E.guide=true;x.run(60,()=>{d.e.hp=Math.max(d.e.hp,d.log.clear?0:600);return !d.log.clear;});ok(id+' 길잡이가 스스로 '+n+'단계를 끝낸다',d.log.clear===1&&d.log.use===n,{s:d.solved(),u:d.log.use});}
+ const c=dream('sz115-S02-8',{guide:true,cinema:true});c.x.E.guide=true;c.x.run(80,()=>!c.log.clear);ok('영화 모드로도 출석부까지 끝낸다',c.log.clear===1,c.st());
+ const w=dream('sz115-S01-5',{guide:true,wall:[6,6,24,11.5],sealed:true});w.x.E.guide=true;w.x.run(30);ok('갈 수 없으면 억지로 풀지 않고 원래 길잡이에 맡긴다',w.log.use===0&&!!w.mk(0)&&w.x.g.inspect().stats.errors===0,{u:w.log.use});});
+T('패링·저스트 회피',()=>{const d=dream('sz115-S01-5'),x=d.x;x.run(.5);const p=x.E.player;p.guard=true;p.parry=1;x.E.hurt(10,d.e);p.parry=1;x.E.hurt(10,d.e);x.run(1.2);ok('패링 두 번이면 첫 매듭이 풀린다',d.solved()===1,d.solved());});
+T('연출',()=>{const d=dream('sz115-S01-5',{own:true,name:'봉합부인'}),x=d.x;x.E.hit(d.e,1);x.run(1.4);/* 몸이 한 번도 그려지지 않은 모의 화면이라 1.2초 기다린 뒤 뜬다 */const c=x.st.inspect();ok('만나면 이름 카드가 한 번 뜬다',c.stats.cutins===1&&c.cut?.name==='봉합부인',c.cut);x.run(3);d.cut(d.mk(0),2);x.run(1.5);ok('단계를 풀 때마다 전환 연출이 한 번',x.st.inspect().stats.phases===1);
+ ok('글 상자는 쓰지 않는다',x.st.inspect().stats.captions===0);const I=x.w.__STORYWORLD_BOSS_IDENTITY_R1346__,s=I.spec(d.e);ok('그 보스의 스킬 시트를 쓴다',/r1464/.test(I.sheetOf(s?.sig?.sheet)?.path||''),s);
+ const N=Object.keys(x.w.__STORYWORLD_SAMONG_BOSS_OWN_R1464__.SKILL);ok('고유 스킬 예고 이름은 짧은 이름이다(설명글이 아니다)',N.length>=18&&N.every(n=>{const l=I.spec({r1346Id:'sm1464:'+n,name:n})?.sig?.label;return l&&l.length<=9&&!/—|S-0/.test(l);}),N.map(n=>I.spec({r1346Id:'sm1464:'+n,name:n})?.sig?.label));
+ const r=dream('sz115-S01-5',{reduced:true});r.x.E.hit(r.e,1);r.x.run(1.4);ok('모션 줄이기면 멈춘 카드',r.x.st.inspect().cut?.still===true);});
+T('컷인 그림',()=>{const vm=require('vm');const go=(entry,o={})=>{const d=dream('sz115-S01-5',{px:o.left?18:12,py:15,win:{__STORYWORLD_MOB_DIR_ART_R1377__:{entryOf:()=>entry}}}),x=d.x;d.e.hp=999;x.E.modal=true;
+  vm.runInContext(`{const b=drawEnemy;drawEnemy=e=>{b(e);if(!e.boss)return;const q=project(e.x,e.y),m=${!!o.mirror};ctx.commands.push({kind:'image',owner:{kind:'enemy'},image:{id:'fx'},sourcePath:'assets/fx.webp',sourceRect:[0,0,64,64],points:[[q.x-5,q.y-20],[q.x+5,q.y-20],[q.x+5,q.y],[q.x-5,q.y]]},{kind:'image',owner:{kind:'enemy'},image:{id:'real'},sourcePath:'assets/real.webp',sourceRect:[512,0,512,512],points:m?[[q.x+90,q.y-180],[q.x-90,q.y-180],[q.x-90,q.y+10],[q.x+90,q.y+10]]:[[q.x-90,q.y-180],[q.x+90,q.y-180],[q.x+90,q.y+10],[q.x-90,q.y+10]]});};}`,x.c);
+  x.run(.1);x.E.modal=false;x.run(.1);x.E.draw();x.run(.2,()=>{x.E.draw();return !x.st.inspect().cut;});return x.st.inspect().cut;};
+ const own={cell:512,foot:488,sheets:{atk_side:{path:'assets/donor-atk.webp',n:6},idle_side:{path:'assets/donor-idle.webp',n:4}}};
+ ok('빌린 몸 틀이 아니라 화면에 실제로 그려진 그림을 쓴다',go(own)?.art==='assets/real.webp',go(own));ok('제 공격 시트로 그리는 보스는 그 시트를 쓴다',go({...own,sheets:{...own.sheets,walk_side:{path:'assets/real.webp',n:6}}})?.art==='assets/donor-atk.webp');
+ /* 보스가 영웅 오른쪽이면 화면에서 왼쪽을 본다: 뒤집어 그린 것이면 원화는 오른쪽, 그대로면 왼쪽 */
+ const a=go(own,{mirror:true}),b=go(own,{mirror:false}),c=go(own,{left:true,mirror:false});ok('카드 안에서 늘 화면 가운데를 본다(원화 방향을 맞춘다)',a?.back===false&&b?.back===true&&c?.back===false,[a,b,c]);});
+T('이야기 지역에는 영향 없음',()=>{const x=world({zone:'ep1b05'});const e=x.E.mk('b05-boss',17,15,{cd:99});x.E.hit(e,1);x.run(.5);e.hp=640;x.run(1.4);ok('이야기 층은 전과 같이 65%에서 나온다',!!x.g.active()&&x.g.active().zone==='ep1b05');
+ const y=world({layer:'DREAM',zone:'ep1b05'});const q=y.E.mk('b05-boss',17,15,{cd:99});y.E.hit(q,1);q.hp=640;y.run(3);ok('표에 없는 사몽 방은 손대지 않는다',!y.g.active()&&y.st.inspect().stats.cutins===0);});
+T('배선',()=>{const src=C('samong-r103.js');ok('R103 이 진행 문(useProp)을 연다',/useProp:/.test(src));const fs=require('fs'),path=require('path');ok('CI 가 이 검사를 돌린다',/r1643-cpu-check\.cjs/.test(fs.readFileSync(path.join(__dirname,'..','..','..','.github','workflows','pages.yml'),'utf8')));
+ const RT=path.join(__dirname,'..','..','runtime-text');for(const f of ['boss-gimmick-data-r1640.js','boss-gimmick-r1640.js','boss-stage-r1641.js','samong-r103.js','samong-boss-own-r1464.js'])ok('배포 사본이 같다 '+f,(()=>{try{return fs.readFileSync(path.join(RT,f),'utf8')===C(f);}catch(_){return false;}})());});
+console.log(pass+'/'+(pass+bad)+' 통과');process.exitCode=bad?1:0;

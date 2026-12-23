@@ -4,7 +4,8 @@
 //  ③ 고유 스킬 예고: 쏘기 .7초 전부터 보스 머리 위에 스킬 이름과 차오르는 줄이 뜬다. 시전 시각은 각 스킬 파일이 announce(보스, 이름, 시각) 로 알린다.
 //  ④ 글: 등장·65%·30%·기믹을 푼 순간의 정본 문장을 R450 상자에 한 번씩 띄운다(새로 쓴 문장 없음, 한 싸움에서 같은 문장은 한 번).
 //  · 판정·피해·재사용 시간은 그대로다. 시간을 늦추는 것은 혼자 할 때만(협동은 시간이 어긋난다). 모션 줄이기와 성능 1~2단계는 멈춘 카드 1.1초이고 느려짐·흔들림이 없다.
-//  · 무한생존·무한의 탑·사몽 층·EGO 재방문은 하지 않는다. 영화 모드는 글과 스킬 이름을 띄우지 않는다(낭독과 겹침).
+//  · 사몽·역행·엔딩(R1643): 보스가 있는 구역에서 컷인·전환·예고를 한다. 전환은 대면 단계를 하나 풀 때마다(13층 후원자는 22초·44초). 글은 R115 가 창으로 보여 주므로 띄우지 않는다.
+//  · 무한생존·무한의 탑·표에 없는 사몽 방·EGO 재방문은 하지 않는다. 영화 모드는 글과 스킬 이름을 띄우지 않는다(낭독과 겹침).
 //  끄기: localStorage['storyworld.r1641.stage']='{"on":false}'. 점검: window.__STORYWORLD_BOSS_STAGE_R1641__.inspect()
 // Canonical source; copied to runtime-text by scripts/sync-r99.py.
 (()=>{'use strict';
@@ -19,7 +20,7 @@ const T=()=>G(()=>Number.isFinite(time)?time:0,0),DATA=()=>window.__STORYWORLD_B
 const solo=()=>{const m=G(()=>window.__STORYWORLD_COOP_SIM_R62__.mode(),null);return !m||m==='off';},cinema=()=>G(()=>window.__STORYWORLD_CINEMA_MODE_R370__.prefs().on===true,false);
 const calm=()=>G(()=>settings.reducedMotion===true,false)||G(()=>matchMedia('(prefers-reduced-motion: reduce)').matches,false),lite=()=>calm()||G(()=>JSON.parse(localStorage.getItem('storyworld.r1043.perf7')).step<=2,false);
 const waiting=()=>G(()=>!!(modal||loading||typeof storyScene!=='undefined'&&storyScene),false),alive=e=>!!e&&e.hp>0&&!e.deadRecorded&&(!e.spawnState||e.spawnState==='active');
-function allowed(){const r=G(()=>room,null);return !!(prefs.on&&DATA()&&G(()=>started,false)&&r&&r.layer==='STORY'&&!r.egoVisitId151&&!r.survivalR600&&!G(()=>window.__STORYWORLD_SURVIVAL_R600__.active(),false)&&!G(()=>window.__STORYWORLD_TOWER_R1431__.here(),false));}
+function allowed(){const r=G(()=>room,null);return !!(prefs.on&&DATA()&&G(()=>started,false)&&r&&(r.layer==='STORY'||DATA().rowOf(r)?.dream)&&!r.egoVisitId151&&!r.survivalR600&&!G(()=>window.__STORYWORLD_SURVIVAL_R600__.active(),false)&&!G(()=>window.__STORYWORLD_TOWER_R1431__.here(),false));}
 let book=new WeakMap(),lastT=-1,foe=null;/* foe = 지금 싸우는 보스 {e,row,room} */
 const rec=e=>{let b=book.get(e);if(!b)book.set(e,b={cut:false,wait:0,stage:0,plays:null});return b;};
 // ── 글 ── 정본 문장만. 창이 열렸거나 영화 모드·협동이면 R450 이 거절한다
@@ -29,8 +30,13 @@ function say(e,row,i){const n=row.lines[i],B=BEATS();if(!n||!B?.say)return;const
 const asked=new Map();
 function ask(p){if(!p)return null;try{const r=typeof readyImage==='function'?readyImage(p):null;if(r?.image)return r.image;const n=G(()=>performance.now(),0);if(n-(asked.get(p)??-1e9)>1500){asked.set(p,n);if(typeof ensureImages==='function')Promise.resolve(ensureImages([p])).catch(()=>{});else if(typeof addImage==='function')addImage(p,'R1641 보스 연출');}}catch(e){fail(e);}return null;}
 /* 공격 자세 시트(512칸, 오른쪽을 봄). 시트가 없는 보스는 지금 그려지는 몸 그림 한 장 */
-function pose(e){const D=G(()=>window.__STORYWORLD_MOB_DIR_ART_R1377__.entryOf(e),null),S=D?.sheets?.atk_side;if(S&&S.n>0){const c=D.cell||512;return {path:S.path,n:S.n,cell:c,foot:D.foot||c*.95,vis:D.vis||c*.74,cx:D.cx||c/2};}
+function pose(e){const D=G(()=>window.__STORYWORLD_MOB_DIR_ART_R1377__.entryOf(e),null),S=D?.sheets?.atk_side,B=body.get(e);if(B&&!(D&&Object.values(D.sheets||{}).some(s=>s?.path===B.path)))return B;if(S&&S.n>0){const c=D.cell||512;return {path:S.path,n:S.n,cell:c,foot:D.foot||c*.95,vis:D.vis||c*.74,cx:D.cx||c/2};}
  const f=G(()=>window.__STORYWORLD_STORY_COMBAT_R54__.frameFor(e,null),null),a=f?.assetFrame,r=a?.sourceRect;if(r)return {path:f.path,rect:r,n:1,foot:a.pivot?.[1]??r[3],vis:a.visibleHeight||r[3]*.9,cx:a.pivot?.[0]??r[2]/2};return null;}
+/* 사몽 보스는 이야기 몹 틀을 빌려 그 위에 제 그림을 그린다(R161·R380·R1098) → 표를 물으면 남의 그림이 나온다. 카드를 띄우기 전까지 화면에 실제로 그려진 가장 큰 몸 그림을 적어 두고 그것을 쓴다 */
+const body=new WeakMap();
+function noteBody(e,C,n){let c=null,bh=0;for(let i=n;i<C.length;i++){const k=C[i],P=k?.points;if(k?.kind!=='image'||!k.image||!k.sourceRect||!Array.isArray(P)||P.length<4)continue;const h=Math.abs(P[3][1]-P[0][1]);if(h>bh){bh=h;c=k;}}if(!c)return;
+ const q=project(e.x,e.y),[a,b,,d]=c.points,r=c.sourceRect,hh=d[1]-a[1],ww=b[0]-a[0];if(!(hh>0)||!ww)return;/* 싸우는 보스는 영웅 쪽을 본다: 뒤집혀 그려졌으면 원화는 그 반대쪽을 본다 */
+ body.set(e,{path:c.sourcePath||'',image:c.image,rect:[...r],n:1,foot:(q.y-a[1])/hh*r[3],vis:clamp(tall(e,q)/hh*r[3],r[3]*.3,r[3]),cx:(q.x-a[0])/ww*r[2],back:(project(player.x,player.y).x>q.x)===(ww<0)});}
 const signature=e=>{const s=G(()=>ID().spec(e),null);return s?G(()=>ID().sheetOf(s.sig?s.sig.sheet:s.burst),null):null;},family=e=>{const s=G(()=>ID().spec(e),null);return s?G(()=>ID().sheetOf(s.burst),null):null;};
 // ── 화면 위 한 겹 ── 게임 캔버스 위, HUD 아래. 누르기를 막지 않는다
 let card=null,edge=null;
@@ -54,15 +60,15 @@ function endCut(){cut=null;if(card)card.style.visibility='hidden';}
 function cutFrame(){const c=cut,a=c.age,out=c.dur-a,k=Math.min(ease(a/(c.still?.12:RULE.rise)),ease(out/(c.still?.12:RULE.fall)));card.style.opacity=c.still?k.toFixed(3):'1';card.style.transform=c.still?'none':'translateX('+((c.left?-1:1)*(1-k)*104).toFixed(1)+'%)';
  const f=Math.floor(a*12);if(f===c.drawn)return;c.drawn=f;const cv=card.cv,b=G(()=>card.getBoundingClientRect(),null),dpr=clamp(G(()=>devicePixelRatio,1)||1,1,2),w=Math.round((b?.width||300)*dpr),h=Math.round((b?.height||220)*dpr);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}
  const x=cv.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,w,h);const g=x.createRadialGradient(w*.5,h*.62,h*.05,w*.5,h*.62,h*.85);if(g?.addColorStop){g.addColorStop(0,c.tone);g.addColorStop(1,'rgba(11,13,14,0)');x.globalAlpha=.42;x.fillStyle=g;x.fillRect(0,0,w,h);}
- const P=c.pose,pm=P&&ask(P.path),F=c.fx,fm=F&&ask(F.path);x.save();x.translate(w*.5,0);x.scale(c.left?1:-1,1);/* 그림은 오른쪽을 본다 → 화면 가운데 쪽을 보게 */
+ const P=c.pose,pm=P&&(P.image||ask(P.path)),F=c.fx,fm=F&&ask(F.path);x.save();x.translate(w*.5,0);x.scale(c.left?1:-1,1);/* 그림은 오른쪽을 본다 → 화면 가운데 쪽을 보게 */
  if(fm&&!c.still){const n=Math.min(F.n-1,Math.floor(a*F.fps)),s=h*1.5*(F.scale>0?Math.min(F.scale,1.35):1);x.globalAlpha=.7;x.drawImage(fm,(n%F.cols)*F.cell,Math.floor(n/F.cols)*F.cell,F.cell,F.cell,-s*.5-w*.1,h*1.02-s*F.py/F.cell,s,s);}
- if(pm){const n=P.rect?0:c.still?Math.min(3,P.n-1):Math.min(P.n-1,a<.5?Math.floor(a*8):a<1.25?3:4+Math.floor((a-1.25)*8)),r=P.rect||[n*P.cell,0,P.cell,P.cell],s=h*1.22/P.vis;x.globalAlpha=1;x.drawImage(pm,r[0],r[1],r[2],r[3],-P.cx*s,h*.07-(P.foot-P.vis)*s,r[2]*s,r[3]*s);}
+ if(pm){const n=P.rect?0:c.still?Math.min(3,P.n-1):Math.min(P.n-1,a<.5?Math.floor(a*8):a<1.25?3:4+Math.floor((a-1.25)*8)),r=P.rect||[n*P.cell,0,P.cell,P.cell],s=h*1.22/P.vis;x.globalAlpha=1;if(P.back)x.scale(-1,1);x.drawImage(pm,r[0],r[1],r[2],r[3],-P.cx*s,h*.07-(P.foot-P.vis)*s,r[2]*s,r[3]*s);}
  x.restore();x.globalAlpha=1;}
 // ── 페이즈 전환 ──
 let slow=0,wash=null,bursts=[];
 function phase(e,row,n){stats.phases++;const quiet=lite();wash={age:0,tone:row.tone,top:n>1?.62:.46,still:quiet};e.r1346CastT=T();
  if(!quiet&&solo()&&!(G(()=>window.__STORYWORLD_CLUTCH_R1564B__.inspect().slow,0)>0))slow=RULE.slow;
- const F=family(e);if(F){ask(F.path);bursts.push({e,room,F,t:T(),prop:{id:'r1641:'+room.id+':'+n,x:e.x-.01,y:e.y-.01,path:F.path,height:60,label:'보스 전환',solid:false,visible:true,enabled:true,interactive:false,autoTargetEligible6:false,r80PresentationOnly:true}});const b=bursts[bursts.length-1];b.prop.r1641=b;room.props.push(b.prop);}
+ const F=row.dream?signature(e):family(e);if(F){ask(F.path);bursts.push({e,room,F,t:T(),prop:{id:'r1641:'+room.id+':'+n,x:e.x-.01,y:e.y-.01,path:F.path,height:60,label:'보스 전환',solid:false,visible:true,enabled:true,interactive:false,autoTargetEligible6:false,r80PresentationOnly:true}});const b=bursts[bursts.length-1];b.prop.r1641=b;room.props.push(b.prop);}
  if(!quiet)G(()=>{shake=Math.max(shake||0,.35);});G(()=>{const s=sound('boss');s?.catch?.(()=>{});});say(e,row,n);}
 function sweep(t,all){for(let i=bursts.length-1;i>=0;i--){const b=bursts[i];if(!all&&b.room===G(()=>room,null)&&t>=b.t&&t<b.t+b.F.n/b.F.fps)continue;const k=b.room.props.indexOf(b.prop);if(k>=0)b.room.props.splice(k,1);bursts.splice(i,1);}}
 function washFrame(dt){if(!wash)return;wash.age+=dt;if(!edge||!edge.isConnected)edge=layerEl('r1641Edge','div');if(!wash.set){wash.set=true;edge.style.background='radial-gradient(ellipse 64% 68% at 50% 50%,transparent 55%,'+wash.tone+' 135%)';}
@@ -96,19 +102,19 @@ function minor(row,boss,dt){for(const q of room.enemies)if(q&&q.midboss&&q!==bos
 function step(dt){const t=T();if(t<lastT-RULE.back){/* 예전 기록을 불러옴. 멀티 친구 화면은 방장 기록이 올 때마다 시계가 최대 .2초 되감기므로 그 정도는 이어서 본다 */book=new WeakMap();sign=cap=null;endCut();sweep(t,true);}lastT=t;washFrame(dt);sweep(t);if(cap&&t>=cap.until)cap=null;if(sign&&(t>=sign.until||!alive(sign.e)))sign=null;
  if(cut){if(cut.room!==G(()=>room,null)||!alive(cut.e)||waiting())endCut();else{cut.age+=dt;if(cut.age>=cut.dur)endCut();else cutFrame();}}
  if(foe&&!alive(foe.e)){const q=foe;foe=null;if(q.room===G(()=>room,null)&&q.row.late&&!(q.e.hp>0))say(q.e,q.row,3);}
- if(!allowed()||waiting()||!(player?.hp>0))return;const row=DATA().rowOf(room.id),e=row&&DATA().bossOf(room);if(row&&!cut)minor(row,e,dt);if(!e||!alive(e))return;const b=rec(e),f=e.hp/Math.max(1,+e.maxHp||1),d=Math.hypot(e.x-player.x,e.y-player.y),fight=!!room.engaged||f<.999;if(fight)foe={e,row,room};
- const n=DATA().stageOf(row,e,f,!!room.engaged,t);if(b.stage&&DATA().isFresh(row,e,f))b.stage=0;if(b.plays===null)b.plays=G(()=>window.__STORYWORLD_BOSS_CINEMATIC_R568__.inspect().stats.plays,0)||0;
+ if(!allowed()||waiting()||!(player?.hp>0))return;const row=DATA().rowOf(room),e=row&&DATA().bossOf(room);if(row&&!row.dream&&!cut)minor(row,e,dt);if(!e||!alive(e))return;const b=rec(e),f=e.hp/Math.max(1,+e.maxHp||1),d=Math.hypot(e.x-player.x,e.y-player.y),fight=!!room.engaged||f<.999;if(fight)foe={e,row,room};
+ const n=DATA().stageOf(row,e,f,!!room.engaged,t);if(b.stage&&DATA().isFresh(row,e,f))b.stage=0;if(!b.cut&&(row.steps||row.hold))b.stage=n;/* 이어 하기: 이미 푼 단계의 전환은 다시 보여 주지 않는다 */if(b.plays===null)b.plays=G(()=>window.__STORYWORLD_BOSS_CINEMATIC_R568__.inspect().stats.plays,0)||0;
  if(!b.cut&&fight&&d<RULE.see){ask(pose(e)?.path);ask(signature(e)?.path);ask(family(e)?.path);}
  if(!b.cut&&fight&&d<RULE.near){if((G(()=>window.__STORYWORLD_BOSS_CINEMATIC_R568__.inspect().stats.plays,0)||0)>b.plays){b.cut=true;say(e,row,0);}/* R568 마주침 컷신이 이미 보여 줬다 */
-  else{b.wait+=dt;const P=pose(e);if(!P||ask(P.path)||b.wait>=RULE.wait){b.cut=true;cutIn(e,row);say(e,row,0);}}}
+  else{b.wait+=dt;const P=pose(e);if(row.dream&&!body.has(e)&&b.wait<RULE.wait);/* 한 번 그려질 때까지 기다린다 */else if(!P||P.image||ask(P.path)||b.wait>=RULE.wait){b.cut=true;cutIn(e,row);say(e,row,0);}}}
  if(n>b.stage){b.stage=n;phase(e,row,n);}if(e.r1640Open>t)post();}
 let installed=false;
 const like=(w,b)=>{for(const k of Object.keys(b))try{w[k]=b[k];}catch(_){}return w;};
-function install(){if(installed)return;installed=true;const R=window.__STORYWORLD_PERF_GROUPS_R266__;if(typeof R?.registerPropRenderer==='function')R.registerPropRenderer(paint);else{const base=drawProp;drawProp=like(function(p,...a){return paint(p)?undefined:base.call(this,p,...a);},base);}
+function install(){if(installed)return;installed=true;if(typeof drawEnemy==='function'){const base=drawEnemy;drawEnemy=like(function(e,...a){const C=foe&&foe.e===e&&foe.row.dream&&!rec(e).cut&&Array.isArray(ctx?.commands)?ctx.commands:null,n=C?C.length:0,out=base.call(this,e,...a);if(C)try{noteBody(e,C,n);}catch(x){fail(x);}return out;},base);}const R=window.__STORYWORLD_PERF_GROUPS_R266__;if(typeof R?.registerPropRenderer==='function')R.registerPropRenderer(paint);else{const base=drawProp;drawProp=like(function(p,...a){return paint(p)?undefined:base.call(this,p,...a);},base);}
  {const base=drawEffect;drawEffect=like(function(q,...a){if(q===SENT){try{drawSign();}catch(e){fail(e);}return;}return base.call(this,q,...a);},base);}
  window.__STORYWORLD_BOSS_GIMMICK_R1640__?.on?.(q=>{if(q.type==='solve'&&!q.row.late)say(q.e,q.row,3);});}
 if(typeof tick==='function'){const base=tick;tick=like(function(dt,...a){let d=dt;try{d=slowed(dt);}catch(e){fail(e);slow=0;}const out=base.call(this,d,...a);try{if(!installed)install();if(prefs.on)step(dt>0?Math.min(dt,.1):0);}catch(e){fail(e);}return out;},base);}
 window.__STORYWORLD_BOSS_STAGE_R1641__=Object.freeze({revision:REV,RULE,announce,cue,
  set:v=>{prefs.on=typeof v==='boolean'?v:v?.on!==false;if(!prefs.on){endCut();sweep(0,true);sign=cap=wash=null;slow=0;if(edge)edge.style.opacity='0';}try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return {...prefs};},
- inspect:()=>({revision:REV,prefs:{...prefs},installed,cut:cut?{id:cut.id,name:cut.name,still:cut.still,side:cut.left?'left':'right',age:cut.age}:null,caption:cap?.text||null,label:sign&&T()<sign.until?{text:sign.text,at:sign.at}:null,slow,stats:{...stats},lastError})});
+ inspect:()=>({revision:REV,prefs:{...prefs},installed,cut:cut?{id:cut.id,name:cut.name,art:cut.pose?.path||null,back:!!cut.pose?.back,still:cut.still,side:cut.left?'left':'right',age:cut.age}:null,caption:cap?.text||null,label:sign&&T()<sign.until?{text:sign.text,at:sign.at}:null,slow,stats:{...stats},lastError})});
 })();

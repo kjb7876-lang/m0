@@ -12,7 +12,7 @@
 // Canonical source; copied to runtime-text by scripts/sync-r99.py.
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_BOSS_GIMMICK_DATA_R1640__)return;
-const REV='R1640-data-1';
+const REV='R1643-data-1';
 const VERBS=Object.freeze({cut:'베기',step:'밟기',stand:'서기'});
 const AT=Object.freeze([.65,.3]),since=new WeakMap();
 const row=(ids,verb,label,tone,lines,more)=>Object.freeze({ids:Object.freeze([].concat(ids)),verb,label,tone,lines:Object.freeze(lines),n:1,...more});
@@ -135,15 +135,58 @@ const ART=Object.freeze({
  citygate:A('citygate',2.75,192.0,279.1,1.58,[-.75,-.75]),
  sidewalk:A('sidewalk',2.7,192.0,293.0,1.7,[-.6,-.6]),
  memoryshards:A('memoryshards',2.72,192.0,201.8,0.69),
+ teapot:A('teapot',2.55,192.0,274.4,1.34),
+ ringgap:A('ringgap',2.3,192.0,309.9,1.53),
+ roundchair:A('roundchair',2.3,192.0,301.1,1.56,[-.5,-.5]),
+ sealpaper:A('sealpaper',2.3,192.0,307.0,1.5),
+ turret:A('turret',2.4,192.0,279.6,1.33,[-.6,-.6]),
+ cmdpanel:A('cmdpanel',2.6,206.8,280.7,1.51),
+ saintmask:A('saintmask',2.35,192.0,324.7,1.63,[-.55,-.55]),
+ ledgercloth:A('ledgercloth',2.5,192.0,262.5,1.01),
+ scalebeam:A('scalebeam',2.6,192.0,304.1,1.53),
+ contract:A('contract',2.3,192.0,318.8,1.4),
+ floorwire:A('floorwire',2.7,192.0,247.3,0.98),
+ needlechair:A('needlechair',2.2,192.0,299.9,1.42),
+ redstroke:A('redstroke',2.5,185.9,297.8,1.45),
+ doorknot:A('doorknot',2.35,192.0,313.2,1.6),
+ wetledger:A('wetledger',2.2,192.0,272.1,0.94,[-.5,-.5]),
  pool:Object.freeze({path:'assets/r1640/pool.webp',cell:192,cols:6,scale:3.2,px:96,py:96})});
-window.__STORYWORLD_BOSS_GIMMICK_DATA_R1640__=Object.freeze({revision:REV,VERBS,ROWS,ART,
- rowOf:zone=>Object.prototype.hasOwnProperty.call(ROWS,zone)?ROWS[zone]:null,
+/* R1643 사몽·역행·엔딩: 열쇠는 R115 구역 id. 보스는 그 방이 세운 보스(samongR103.boss, 앞잡이 보스는 leadId) 하나다.
+ *  steps = 대면 구역. 둘레의 단계 표식(진술·매듭…)이 그대로 기믹 물건이 된다: 자리·차례·원문은 R115 그대로, 체력과 시간 제한은 보지 않는다.
+ *  book = 마지막에 놓이는 젖은 출석부(펼치기 → 검은 선 베기). hold = 버티기만 하는 구역(전환 연출만). 나머지는 이야기 보스처럼 65%·30%.
+ *  정본 글은 단계마다 이미 창으로 나오므로 여기에는 넣지 않는다. */
+const dream=(verb,label,tone,art,more)=>row([],verb,label,tone,[null,null,null,null],{dream:true,art,...more}),STEPS={steps:true};
+const DREAM=Object.freeze({
+ 'sz115-P-2':dream('cut','검은 뿌리','#B0202C','root'),
+ 'sz115-S01-5':dream('cut','검은 매듭','#C24A5A','teapot',STEPS),
+ 'sz115-S02-8':dream('stand','책상 앞','#7FA39A','statement',{...STEPS,book:Object.freeze([dream('stand','출석부 앞','#7FA39A','wetledger',{keep:true}),dream('cut','검은 선','#7FA39A','wetledger')])}),
+ 'sz115-S03-7':dream('cut','고리 틈','#7C8FB8','ringgap',STEPS),
+ 'sz115-S04-11':dream('stand','버티기','#9A6A4A',null,{hold:Object.freeze([22,44])}),
+ 'sz115-S04-14':dream('stand','빈 의자 곁','#D89A5A','roundchair',STEPS),
+ 'sz115-S05-6':dream('cut','밀랍 인장','#B8232E','sealpaper',STEPS),
+ 'sz115-S06-3':dream('cut','굵은 케이블','#6E8C94','cable'),
+ 'sz115-S06-5':dream('stand','포탑 곁','#4FB8B0','turret',STEPS),
+ 'sz115-S06-18':dream('cut','동력 연결부','#7AA8C8','powercoupling'),
+ 'sz115-S06-23':dream('cut','검은 명령선','#C8303A','cmdpanel',STEPS),
+ 'sz115-S07-3':dream('stand','가면 앞','#CDBFA6','saintmask',STEPS),
+ 'sz115-RB-6':dream('cut','장부 식탁보','#C9A25A','ledgercloth',STEPS),
+ 'sz115-RC-3':dream('cut','기운 저울','#B8923A','scalebeam',STEPS),
+ 'sz115-RC-6':dream('cut','재주문 도장','#A83A2C','contract',STEPS),
+ 'sz115-RE-3':dream('cut','조준 명령선','#C4483A','floorwire',STEPS),
+ 'sz115-RF-1':dream('cut','바늘 의자','#B83A4C','needlechair',STEPS),
+ 'sz115-RG-3':dream('cut','붉은 획','#D12835','redstroke',STEPS),
+ 'sz115-M-1':dream('cut','문 매듭','#C8405A','doorknot',STEPS)});
+/* 대면이 어디까지 왔는지(R115 저장): {stmt 푼 단계 수, holdT 버틴 초, book, cut} */
+const progress=()=>{try{const s=window.__STORYWORLD_SAMONG_R103__.state();return s.zoneSolve?.[s.zone]||{};}catch(_){return {};}};
+window.__STORYWORLD_BOSS_GIMMICK_DATA_R1640__=Object.freeze({revision:REV,VERBS,ROWS,DREAM,ART,progress,
+ /* 방(room)을 주면 이야기 층은 지역 id, 사몽 층은 구역 id 로 찾는다. 글자를 주면 이야기 지역 */
+ rowOf:q=>{const d=q&&typeof q==='object',T=d&&q.layer==='DREAM'?DREAM:ROWS,k=!d?q:T===DREAM?q.samongR103?.zone:q.id;return Object.prototype.hasOwnProperty.call(T,k)?T[k]:null;},
  /* 지금 보여 줄 단계(0 없음 · 1 첫 번째 · 2 두 번째). 기믹과 전환 연출이 같은 순간에 나오도록 둘 다 여기에 묻는다. since 는 after 를 쓰는 보스의 싸움이 시작된 시각 */
- stageOf(row,e,f,on,t){const at=row.at||AT;if(row.after){const s=since.get(e);if(!on)since.delete(e);else if(s===undefined||t<s-.5)since.set(e,t);}
+ stageOf(row,e,f,on,t){if(row.steps)return +progress().stmt||0;if(row.hold){const h=+progress().holdT||0;return row.hold.filter(v=>h>=v).length;}const at=row.at||AT;if(row.after){const s=since.get(e);if(!on)since.delete(e);else if(s===undefined||t<s-.5)since.set(e,t);}
   if((e.r205Enraged&&at[1]>0)||f<=at[1])return 2;return f<=at[0]||(row.after&&since.has(e)&&t-since.get(e)>=row.after)?1:0;},
  /* 체력이 다시 가득 차면 처음부터. 시간으로 나오는 보스는 싸움에서 물러나야 처음부터 */
- isFresh:(row,e,f)=>f>.95&&!(row.after&&since.has(e)),
+ isFresh:(row,e,f)=>f>.95&&!row.steps&&!row.hold&&!(row.after&&since.has(e)),
  /* 그 지역 싸움의 주인공. 분신·불러낸 몹은 빼고, 표의 앞 순서대로 살아 있는 것 */
  /* 이름표(nativeId)가 겹치는 지역이 있어(병원 심부: 백의 안정화 감독과 집도의) 지역 보스를 먼저 고른다 */
- bossOf(room){const r=room&&this.rowOf(room.id);let mid=null;if(r)for(const id of r.ids)for(const q of room.enemies||[]){if(!q||q.nativeId!==id||q.r61Clone||q.r61Summoned||!(q.hp>0)||q.deadRecorded||q.spawnState==='dead')continue;if(q.boss)return q;mid=mid||q;}return mid;}});
+ bossOf(room){const r=room&&this.rowOf(room);let mid=null;if(r?.dream){const x=room.samongR103,id=x.boss??x.leadId;return id!=null&&(room.enemies||[]).find(q=>q&&q.id===id&&q.hp>0&&!q.deadRecorded&&q.spawnState!=='dead')||null;}if(r)for(const id of r.ids)for(const q of room.enemies||[]){if(!q||q.nativeId!==id||q.r61Clone||q.r61Summoned||!(q.hp>0)||q.deadRecorded||q.spawnState==='dead')continue;if(q.boss)return q;mid=mid||q;}return mid;}});
 })();
