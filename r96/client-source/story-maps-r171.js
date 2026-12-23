@@ -176,14 +176,19 @@
   return{rooms,links,cuts:[],first,last,main:[first,last]};}
 
  // ---- 지역 하나의 배치 ---------------------------------------------------------------------------
- function plan(id,profile){const P0=choice(profile),r=rng(hash('r171:'+id)),P={...P0,purposes:profile?.purposes||[]};
-  const rooms=[{...CORE,kind:'hall',shape:null,name:'보스 전투실'},{...ALCOVE,kind:'room',name:'다음 구역 문'},{...GATHER,kind:'hall',name:'중앙 전투실'},{...ENTRY,kind:'yard',name:'입구'}];
-  const links=[],cuts=[];
-  /* 보스 전투실 모양. pillars: 기둥 홀(2×2 기둥 넷). disc: 앞뜰(북서)·문(남쪽 가운데 오른편)을 빼고 모서리를 둥글게 깎고 가운데를 도는 기둥 고리(1칸 기둥 여섯). */
-  if(P.core==='pillars')for(const x of[10,20])for(const y of[9,15])cuts.push({x,y,w:2,h:2});
-  if(P.core==='disc'){const R=5,corner=(cx,cy,sx,sy)=>{for(let dy=0;dy<R;dy++)for(let dx=0;dx<R;dx++)if(Math.hypot(R-dx-.5,R-dy-.5)>R)cuts.push({x:cx+sx*dx,y:cy+sy*dy,w:1,h:1});};
+ /* 보스 전투실 모양. pillars: 기둥 홀(2×2 기둥 넷). disc: 앞뜰(북서)·문(남쪽 가운데 오른편)을 빼고 모서리를 둥글게 깎고 가운데를 도는 기둥 고리(1칸 기둥 여섯). */
+ function coreCuts(core){const cuts=[];
+  if(core==='pillars')for(const x of[10,20])for(const y of[9,15])cuts.push({x,y,w:2,h:2});
+  if(core==='disc'){const R=5,corner=(cx,cy,sx,sy)=>{for(let dy=0;dy<R;dy++)for(let dx=0;dx<R;dx++)if(Math.hypot(R-dx-.5,R-dy-.5)>R)cuts.push({x:cx+sx*dx,y:cy+sy*dy,w:1,h:1});};
    corner(CORE.x+CORE.w-1,CORE.y,-1,1);corner(CORE.x,CORE.y+CORE.h-1,1,-1);
    for(let k=0;k<6;k++){const a=k*Math.PI/3;cuts.push({x:Math.floor(16+5*Math.cos(a)),y:Math.floor(13+5*Math.sin(a)),w:1,h:1});}}
+  return cuts;}
+ // R1740: 서로 거의 같던 지역은 손으로 그린 배치(story-plans-r1740.js)를 먼저 쓴다. 고정 골격·문·진행 좌표는 여기 것을 넘겨준다.
+ const drawn=(id,profile)=>{try{return WIDE?window.__STORYWORLD_STORY_PLANS_R1740__?.plan?.(id,profile,{W,H,CORE,ALCOVE,GATHER,ENTRY,VEST,BOSSLINK,CLOSET,CLOSET_LINK,choice,coreCuts}):null;}catch(e){fail(e);return null;}};
+ function plan(id,profile){const D=drawn(id,profile);if(D)return D;const P0=choice(profile),r=rng(hash('r171:'+id)),P={...P0,purposes:profile?.purposes||[]};
+  const rooms=[{...CORE,kind:'hall',shape:null,name:'보스 전투실'},{...ALCOVE,kind:'room',name:'다음 구역 문'},{...GATHER,kind:'hall',name:'중앙 전투실'},{...ENTRY,kind:'yard',name:'입구'}];
+  const links=[],cuts=[];
+  cuts.push(...coreCuts(P.core));
   const branch={};
   for(const key of['S','E']){const band=BAND[key],part=T[P.template](band,r,P),base=rooms.length;
    part.rooms.forEach(R=>rooms.push({...R,band:key}));for(const[a,b,w,via]of part.links)links.push([a+base,b+base,w,via]);cuts.push(...part.cuts);
@@ -210,7 +215,7 @@
 
  // ---- 병동 미로 자리에 놓을 배치 ----------------------------------------------------------------
  function build(id,base,profile){const p=plan(id,profile),{floorCells,floorRects,walls}=geometry(p.cells),art=base?.surface?.art;
-  const nodes=p.rooms.map((R,i)=>{const c=centre(R),f=p.cells.has(K(Math.floor(c.x),Math.floor(c.y)))?c:floorNear(p.cells,c,6)||c;
+  const nodes=p.rooms.map((R,i)=>{const c=centre(R),f=p.cells.has(K(Math.floor(c.x),Math.floor(c.y)))?c:floorNear(p.cells,c,6)||floorNear(p.cells,c,14)||c;/* R1740: 가운데가 큰 못·배양조로 파인 방(반지름 6 넘음)은 그 가장자리 바닥 */
    return{id:i,name:R.name,x:f.x,y:f.y,width:R.w,depth:R.h,radius:Math.min(R.w,R.h)/2,shape:R.shape==='disc'?'round':'square',storyMapR171:R.kind,
     ...(i===0?{bossCoreR78:true}:{}),...(R.closet?{closetR179:true}:{}),...(i>=2&&i!==3?{box:[R.x,R.y,R.x+R.w,R.y+R.h]}:{})};}).filter((n,i)=>!p.rooms[i].aux);
   const closetId=p.rooms.findIndex(R=>R.closet);
@@ -255,6 +260,7 @@
    worldWardR81:{...(base?.worldWardR81||{}),revision:'story-r171',source:'r171-'+p.template,bossBounds:[CORE.x,CORE.y,CORE.x+CORE.w,CORE.y+CORE.h],bossAnchor:boss,gatherAnchor:gather,gatherBounds,rallyTriggers,arrivalAnchor:gather,portalNext,portalPrevious:{x:entry.x,y:entry.y},
     fieldAnchors,physicalDoorIds:doors.map(d=>d.id),routeSpawns,rallySpots,bossPoints,routeSplit:{x:ENTRY.x,y:ENTRY.y}},
    spawnExclude:[[CLOSET.x-1,CLOSET_LINK.y,CLOSET.x+CLOSET.w+1,CLOSET.y+CLOSET.h+1]],
+   ...(p.planR1740?{planR1740:p.planR1740,buildingR1740:!!p.buildingR1740,r1740Rooms:p.rectsR1740}:{}),
    storyMapR171:{revision:REV,wideR379:WIDE?{rooms:RS,links:2,frame:[W,H]}:null,template:p.template,core:p.core,source:p.source,topology:p.topology,mode,cells:floorCells.length,walls:walls.length,rooms:p.rooms.filter(R=>!R.aux).length,closet:closetId,waypoints:nodes.length-p.rooms.filter(R=>!R.aux).length}};
   for(const key of['hospitalCoreB2','hospitalDoorsB3','hospitalAnalytic12','hospitalBoundary12','hospitalVisualWalls12','hospitalPreviousWalls12','hospitalWalkPolygons12','hospitalWalkArea12','hospitalLayoutRevision','hospitalPrototypeB1','doorUV','gate','walkableCellCount'])delete L[key];
   return L;}

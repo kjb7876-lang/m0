@@ -85999,8 +85999,8 @@
     },
     {
       "path": "cave-r204.js",
-      "bytes": 149572,
-      "sha256": "2653aa2a5dec08c0fef2ad6b8547407a617a8d39462bbab31171c6050be88861"
+      "bytes": 149911,
+      "sha256": "efed98e46696d3018de2063dcbcc2588a725c3cddbf00ae3437a0ce7fdb9abc7"
     },
     {
       "path": "cemetery-r1298.js",
@@ -87619,8 +87619,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6594923,
-      "sha256": "cb898c068a1920f2047a49d19b2a0c940fcfb6fd2db21d2bf24ce8b037fa9649"
+      "bytes": 6594969,
+      "sha256": "ec8ca70823737765d7251ae1bca74321f8017325a982e9905056d7fe59ccc9bc"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -88424,8 +88424,8 @@
     },
     {
       "path": "passages-r838.js",
-      "bytes": 21828,
-      "sha256": "a8dcd2b222d1bb00a02006b652f1666ea9a9b7f25bf7573a0245e8b52b1c9401"
+      "bytes": 21906,
+      "sha256": "ba3907d28988a13ca200b2a4b04fbebffb1dd30311649c6f3bc1da8c2e87d05c"
     },
     {
       "path": "passive-cutin-r1033.js",
@@ -89199,8 +89199,8 @@
     },
     {
       "path": "story-maps-r171.js",
-      "bytes": 42835,
-      "sha256": "e8a4cf6ef74c533ec4e0a4846a558490a6144cbb72b173f38f805d86f4eecb22"
+      "bytes": 43588,
+      "sha256": "f24600c169288cd01262f1bc0c2f3217dbd9a0d02895aa6de8262da63e59c5ee"
     },
     {
       "path": "story-mobs-r208.js",
@@ -89211,6 +89211,11 @@
       "path": "story-order-r853.js",
       "bytes": 4576,
       "sha256": "bab257f9a94affaca4cf7f4a1be6f4bba093855716d60ad1a02038fdaf9a82f4"
+    },
+    {
+      "path": "story-plans-r1740.js",
+      "bytes": 31108,
+      "sha256": "576abec16447916e87bc01a76813bd404364b2fdfd671f9d3ce9ff7aefd68c16"
     },
     {
       "path": "story-reader-r122.js",
@@ -89698,9 +89703,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 17939,
-  "totalBytes": 2444601979,
-  "webHTMLSha256": "cb898c068a1920f2047a49d19b2a0c940fcfb6fd2db21d2bf24ce8b037fa9649",
+  "fileCount": 17940,
+  "totalBytes": 2444634303,
+  "webHTMLSha256": "ec8ca70823737765d7251ae1bca74321f8017325a982e9905056d7fe59ccc9bc",
   "largest": [
     {
       "path": "index.html",

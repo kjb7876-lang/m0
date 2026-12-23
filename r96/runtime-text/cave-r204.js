@@ -375,15 +375,16 @@ function inflate(ex,opt={}){const D=opt.depth||8,MARGIN=opt.margin??1;const [bx0
  //  · 문·입구 둘레(nearDoor)와 외벽 여백은 넘지 않고, 원래 바닥은 그 방에서 길로 가까운 것만 먹는다(닫힌 문 우회 방지 — R219 와 같은 기준).
  let roomRects=null;
  if(opt.rooms){const RM=(ex.worldR74?.rooms||[]).filter(r=>Number.isFinite(r.x)&&Number.isFinite(r.y)&&Number(r.width)>=3&&Number(r.depth)>=3).map(r=>{const x0=Math.floor(r.x-r.width/2),y0=Math.floor(r.y-r.depth/2);return {x0,y0,x1:x0+Math.round(r.width),y1:y0+Math.round(r.depth),c:key(Math.floor(r.x),Math.floor(r.y)),id:r.id};}).filter(r=>S.has(r.c));
-  const G=opt.grow||10,gap=1;const free=(x,y,me)=>x>=MARGIN&&y>=MARGIN&&x<=W-1-MARGIN&&y<=H-1-MARGIN&&!nearDoor(x,y)&&RM.every(o=>o===me||x<o.x0-gap||x>=o.x1+gap||y<o.y0-gap||y>=o.y1+gap)&&(!S.has(key(x,y))||close(me.c,key(x,y)));
+  const G=opt.exact?0:opt.grow||10,gap=1;const free=(x,y,me)=>x>=MARGIN&&y>=MARGIN&&x<=W-1-MARGIN&&y<=H-1-MARGIN&&!nearDoor(x,y)&&RM.every(o=>o===me||x<o.x0-gap||x>=o.x1+gap||y<o.y0-gap||y>=o.y1+gap)&&(!S.has(key(x,y))||close(me.c,key(x,y)));
   for(let it=0;it<G;it++){let grew=false;for(const r of RM){
    const tryStrip=(cells,apply)=>{if(cells.every(([x,y])=>free(x,y,r))){apply();grew=true;}};
    tryStrip(Array.from({length:r.x1-r.x0},(_,i)=>[r.x0+i,r.y0-1]),()=>r.y0--);
    tryStrip(Array.from({length:r.x1-r.x0},(_,i)=>[r.x0+i,r.y1]),()=>r.y1++);
    tryStrip(Array.from({length:r.y1-r.y0},(_,i)=>[r.x0-1,r.y0+i]),()=>r.x0--);
    tryStrip(Array.from({length:r.y1-r.y0},(_,i)=>[r.x1,r.y0+i]),()=>r.x1++);}if(!grew)break;}
-  for(const r of RM)for(let y=r.y0;y<r.y1;y++)for(let x=r.x0;x<r.x1;x++){const k=key(x,y);if(!S.has(k))add.add(k);}
-  roomRects=RM.map(r=>({id:r.id,x0:r.x0,y0:r.y0,x1:r.x1,y1:r.y1}));stats.roomsR224=(stats.roomsR224||0)+1;}
+  if(opt.exact)roomRects=opt.exact.map(r=>({...r}));/* R1740: 손으로 그린 평면도는 방을 키우거나 채우지 않고 낮은 벽만 세운다 */
+  else{for(const r of RM)for(let y=r.y0;y<r.y1;y++)for(let x=r.x0;x<r.x1;x++){const k=key(x,y);if(!S.has(k))add.add(k);}
+  roomRects=RM.map(r=>({id:r.id,x0:r.x0,y0:r.y0,x1:r.x1,y1:r.y1}));}stats.roomsR224=(stats.roomsR224||0)+1;}
  else for(const [k,d] of dep){if(d===0)continue;const [x,y]=k.split(',').map(Number),s=src.get(k);let seam=false;
   for(let dy=-1;dy<=1&&!seam;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const nk=key(x+dx,y+dy),t=src.get(nk);if(t&&!close(s,t)){seam=true;break;}}
   if(!seam)add.add(k);}
@@ -418,6 +419,7 @@ const layoutDoorPoints=L=>{const out=[],pt=(q,rad)=>{if(q&&Number.isFinite(q.x)&
 // R171 지도 레이아웃이 처음 방에 붙을 때(꾸미기 전에) 부른다 — 같은 원본 레이아웃에는 늘 같은 결과 객체를 돌려준다(꾸미기·색인이 한 번만).
 const widened=new WeakMap();
 window.__STORYWORLD_LAYOUT_HOOK_R204__=(id,L)=>{try{if(!prefs.on||!solo()||!L?.floorCells?.length||L.r204Widened||L.r219)return null;if(widened.has(L))return widened.get(L);
+ if(L.buildingR1740&&L.r1740Rooms){const nx=inflate(L,{depth:1,rooms:true,exact:L.r1740Rooms,wallH:window.__R224_WALLH||1.3});widened.set(L,nx);return nx;}
  if(ZONES[id]?.decorOnly){if(!prefs.inflate)return null;const nx=inflate(L,{depth:ZONES[id].inflateDepth||3,rooms:prefs.rooms!==false,wallH:prefs.rooms!==false?(window.__R224_WALLH||1.3):0});widened.set(L,nx);return nx;}/* R219 */
  /* R256(사용자 2026-11-03 "맵통로 전반적으로 더 넓혀주고"): 넓히기를 켠 시범 지역(dist00·dist01)만이 아니라, 유기 지형으로 다시 그린 모든 지역
     (현대·실내 디테일 전용과 첫 거점 hub 은 빼고)에 같은 넓히기를 쓴다. 안전 규칙(문 둘레·가장자리·긴 벽·두 통로 사이 얇은 벽·새 지름길 금지)은 그대로. */
@@ -1084,7 +1086,7 @@ const strHash=t=>{let h=2166136261;for(const ch of String(t)){h^=ch.charCodeAt(0
 function roomFloorMesh(T,rm,cfg,zid){if(prefs.rooms===false||prefs.roomFloors===false||NATURAL_FLOOR_R435.has(zid))return null;const R=rm?.exploration?.r224Rooms;if(!R?.length)return null;
  const pal=(/^cult/.test(zid||'')?RFLOOR.cult:RFLOOR[cfg?.kind])||RFLOOR.urban;const pos=[],col=[],idx=[];let n=0,k=0;
  const quad=(x0,y0,x1,y1,c,a,y)=>{pos.push(x0,y,y0, x1,y,y0, x1,y,y1, x0,y,y1);for(let i=0;i<4;i++)col.push(c[0],c[1],c[2]);idx.push(n,n+2,n+1,n,n+3,n+2);n+=4;};
- for(const q of R){if(!(q.x1-q.x0>=2&&q.y1-q.y0>=2))continue;const h=strHash(zid+':'+q.id),c=pal[Math.abs(h)%pal.length],e=.35,y=.0102+(k++)*1e-5;
+ for(const q of R){if(q.plain||!(q.x1-q.x0>=2&&q.y1-q.y0>=2))continue;const h=strHash(zid+':'+q.id),c=pal[Math.abs(h)%pal.length],e=.35,y=.0102+(k++)*1e-5;
   const m=Math.max(...c),t=(a,d)=>c.map(v=>(1-a+a*v/m)*d);/* 곱하기 혼합: 바닥 무늬는 그대로, 색조만(1=그대로) */
   const a0=q.x0+.08,b0=q.y0+.08,a1=q.x1-.08,b1=q.y1-.08,ce=t(.6,.58);/* 가장자리 띠 네 줄(겹치지 않게) + 안쪽 */
   quad(a0,b0,a1,b0+e,ce,1,y);quad(a0,b1-e,a1,b1,ce,1,y);quad(a0,b0+e,a0+e,b1-e,ce,1,y);quad(a1-e,b0+e,a1,b1-e,ce,1,y);quad(a0+e,b0+e,a1-e,b1-e,t(.55,.97),1,y);}
