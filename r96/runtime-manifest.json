@@ -35599,8 +35599,8 @@
     },
     {
       "path": "assets/r1640/sickbed.webp",
-      "bytes": 369214,
-      "sha256": "1b6a372d86acae8627324b139cd008f805593e980687b7e62bf10e21ffe1241f"
+      "bytes": 368798,
+      "sha256": "09a16a26ba38c907b217bc8a6251c2adc07ee518f8e4b8dedf4460b28334b842"
     },
     {
       "path": "assets/r1640/sidewalk.webp",
@@ -90889,7 +90889,7 @@
     }
   ],
   "fileCount": 18177,
-  "totalBytes": 2481804564,
+  "totalBytes": 2481804148,
   "webHTMLSha256": "9dfb2aa13706df4c7d0af47fcaf4df580e733b4a708063c6af595defd202915a",
   "largest": [
     {

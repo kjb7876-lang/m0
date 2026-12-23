@@ -125,15 +125,15 @@ def glassbreak(base,i,nz,tone,seed,pv):# 조각나 튀어 흩어진다
         if b+dy>floor: dy=floor-b
         life=np.clip((1.0-t)/.35,0,1); pc=base2.copy(); pc[...,3]*=(who==k); m=int(n*.17); xa,xb,ya,yb=int(max(0,a-m)),int(min(n,a+m)),int(max(0,b-m)),int(min(n,b+m)); sub=np.zeros((n,n,4),np.float32); sub[ya:yb,xa:xb]=pc[ya:yb,xa:xb]; o=move(sub,dx,dy,r.uniform(-2.2,2.2)*g,a,b,1-.25*g); over(out,o[...,:3],o[...,3]*life)
     flecks(out,base,0,0,nz,t,tone,seed,30,40); return out
-def warmbreak(base,i,nz,tone,seed,pv,floor=False):# 할 일을 마친 자리: 한 번 밝아졌다가 빛가루를 남기고 땅으로 가라앉는다(바닥 자국은 가장자리부터 옅어진다)
+def warmbreak(base,i,nz,tone,seed,pv,floor=False,glow=1):# 할 일을 마친 자리: 한 번 밝아졌다가 빛가루를 남기고 땅으로 가라앉는다(바닥 자국은 가장자리부터 옅어진다)
     n=C; t=(i+1)/10; b=base.copy(); f=float(np.exp(-((t-.26)/.16)**2)); y,x=np.mgrid[0:n,0:n].astype(np.float32); ys,xs=np.where(base[...,3]>.4); h=ys.max()-ys.min()+1
-    f*=float(np.clip(1.5-1.6*base[...,:3].max(-1)[base[...,3]>.4].mean(),.3,1))# 밝은 몸은 하얗게 날아가지 않을 만큼만 밝힌다
+    f*=float(np.clip(1.5-1.6*base[...,:3].max(-1)[base[...,3]>.4].mean(),.3,1))*glow# 밝은 몸은 하얗게 날아가지 않을 만큼만 밝힌다
     b[...,:3]=np.clip(b[...,:3]*(1+f*.45)+tone*f*.4,0,1); u=np.clip((t-.3)/.7,0,1); e=u*u*(3-2*u)
     if floor:
         d=(((x-xs.mean())/(xs.max()-xs.min()+1)*2)**2+((y-ys.mean())/h*2)**2)**.5; b[...,3]*=np.clip((1.12-1.2*e-d*.95+(nz-.5)*.18)/.16,0,1); out=np.zeros((n,n,4),np.float32); over(out,b[...,:3],b[...,3]); v=1-np.clip(d,0,1)
     else:# 바닥선에 곧게 잘리며 가라앉지 않게(R1645), 위에서부터 얼룩얼룩 삭아 빛가루가 된다
         m=base[...,3]>.4; v=.50*np.clip((y-ys.min())/h,0,1)+.50*nz; q=np.sort(v[m]); v=np.interp(v,q[::max(1,len(q)//256)],np.linspace(0,1,len(q[::max(1,len(q)//256)]))).astype(np.float32)
-        p=1.04*np.clip((t-.28)/.58,0,1)**.9; b=dissolve(b,p,v,tone,.055) if p>0 else b; b[...,:3]=np.clip(b[...,:3]*(1+.35*p)*(1-.42*p)+tone*.42*p,0,1); out=np.zeros((n,n,4),np.float32); over(out,b[...,:3],b[...,3]); flecks(out,base,0,0,v,p*1.05,tone,seed,40,80)
+        p=1.04*np.clip((t-.28)/.58,0,1)**.9; b=dissolve(b,p,v,tone,.055) if p>0 else b; b[...,:3]=np.clip(b[...,:3]*(1+.35*p*glow)*(1-.42*p)+tone*.42*p,0,1); out=np.zeros((n,n,4),np.float32); over(out,b[...,:3],b[...,3]); flecks(out,base,0,0,v,p*1.05,tone,seed,40,80)
     r=np.random.default_rng(seed+7); al=np.zeros((n,n),np.float32)
     for k in range(34):# 떠오르는 빛가루
         j=r.integers(0,len(ys)); b0=.18+.42*r.random(); g=(t-b0)/.38
@@ -143,7 +143,7 @@ def warmbreak(base,i,nz,tone,seed,pv,floor=False):# 할 일을 마친 자리: �
 def strapbreak(base,i,nz,tone,seed,pv):# 묶은 붉은 줄만 비스듬히 베여 양쪽 고리에 매달려 떨어지고, 풀려난 물건은 뒤따라 빛으로 삭는다
     n=C; t=(i+1)/10; y,x=np.mgrid[0:n,0:n].astype(np.float32); rel=(base[...,0]-base[...,1])/np.maximum(base[...,0],.06); hot=np.clip((gaussian_filter(np.where((rel>.42)&(base[...,3]>.2)&(np.abs(base[...,1]-base[...,2])<.16*np.maximum(base[...,0],.3)),1.,0.),1.6)-.12)/.2,0,1).astype(np.float32); ys,xs=np.where((base[...,3]>.4)&(hot>.6)); x0,x1=xs.min(),xs.max(); mid=(x0+x1)/2; at=lambda a,b:np.sort(ys[(xs>=a)&(xs<=b)])[-1]; cy,L,R=at(mid-8,mid+8)-9,at(x0,x0+22)-11,at(x1-22,x1)-11
     hot=hot*np.clip((y-(L+(R-L)*(x-x0)/(x1-x0))+15+90*np.clip(np.minimum(x-x0-24,x1-24-x)/20,0,1))/2,0,1)# 침대 다리에 감긴 용수철은 침대에 남는다
-    line=base.copy(); line[...,3]*=hot; free=base.copy(); free[...,3]*=1-hot; out=warmbreak(free,i-1,nz,tone,seed,pv) if i else free.copy(); side=(x-mid)+.55*(y-cy); q=max(0,t-.1); red=np.array([1,.42,.36],np.float32)
+    line=base.copy(); line[...,3]*=hot; free=base.copy(); free[...,3]*=1-hot; out=warmbreak(free,i-1,nz,tone,seed,pv,glow=.15) if i else free.copy(); side=(x-mid)+.55*(y-cy); q=max(0,t-.1); red=np.array([1,.42,.36],np.float32)
     for sg,px,py in ((-1,x0+7,L),(1,x1-7,R)):
         a=line.copy(); a[...,3]*=np.clip((sg*side-1.2)/1.5,0,1); f=(np.clip(1-np.abs(sg*side-1.2)/9,0,1)*(1-t)**1.2)[...,None]; a[...,:3]=a[...,:3]*(1-f)+red*f; a=move(a,0,0,-sg*.72*min(1,q/.3)**.8,px,py); a=dissolve(a,max(0,(t-.30)*2.4),nz,red); over(out,a[...,:3],a[...,3])
     if i<2:# 베인 순간의 가는 빛 한 줄
