@@ -1040,6 +1040,8 @@ jobs:
         run: node r96/qa/r1620/r1620-cpu-check.cjs
       - name: R1620 samong room art is clean (no cut edges, crumbs, white fringe, props sunk in walls)
         run: python3 r96/qa/r1620/r1620-art-check.py
+      - name: R1621 last chapter of the reverse dream (ten areas) shows the scenes of the final text, clue stands and doors fit each era CPU check
+        run: node r96/qa/r1621/r1621-cpu-check.cjs
       - name: R1441 odd-angle and floating props fixed on every map (wall art hugs the wall plane, mid-room wall art and buried props removed) CPU check
         run: node r96/qa/r1441/r1441-cpu-check.cjs
       - name: R1374 2D heroes attack left/right only and move only by blink (summons, towers, co-op mates, 2D-mode hero) CPU check

@@ -4,16 +4,45 @@
 
 | 그림 | 종류 | 크기 | sha256 앞 16자 | 쓰는 구역 |
 |---|---|---|---|---|
-| assets/r1620/atlas/gdoor.webp | 조형물 묶음 15점 | 768×748, 75,718 B | e8ac9e3380af1c3a | RG-11 |
+| assets/r1620/atlas/gdoor.webp | 조형물 묶음 13점 | 768×748, 75,718 B | e8ac9e3380af1c3a | RG-11 |
 | assets/r1620/atlas/gset.webp | 조형물 묶음 10점 | 256×260, 14,354 B | dabe886a90866b10 | RG-11, S01-3 |
 | assets/r1620/atlas/rg.webp | 조형물 묶음 5점 | 320×344, 15,534 B | 54bfa8c19dfdda62 | RG-11 |
-| assets/r1620/atlas/s01.webp | 조형물 묶음 41점 | 896×908, 121,564 B | 6b3debfe44d08229 | S01-3 |
+| assets/r1620/atlas/rgg.webp | 조형물 묶음 4점 | 384×476, 17,278 B | 980cbc6f28a46c32 | RG-11, RG-4, RG-7 |
+| assets/r1620/atlas/rgset.webp | 조형물 묶음 22점 | 1216×1460, 131,110 B | a3755df296769fbc | RG-10, RG-8 |
+| assets/r1620/atlas/rgset2.webp | 조형물 묶음 31점 | 896×852, 123,318 B | 6777d0090639d0a7 | RG-4, RG-6, RG-7, RG-9 |
+| assets/r1620/atlas/rgset3.webp | 조형물 묶음 29점 | 1024×1152, 150,490 B | 5529c1b553006eb8 | RG-1, RG-2 |
+| assets/r1620/atlas/rgset4.webp | 조형물 묶음 25점 | 960×916, 118,478 B | 63c4393fd10b5027 | RG-3, RG-4, RG-5, RG-6 |
+| assets/r1620/atlas/s01.webp | 조형물 묶음 48점 | 896×1036, 137,294 B | 831a3ee2bbcc0217 | S01-3 |
+| assets/r1620/decal/blackwater.webp | 바닥 깔개 | 468×332, 5,700 B | ff739b521eb32553 | RG-5 |
+| assets/r1620/decal/crosswalk.webp | 바닥 깔개 | 572×228, 25,182 B | b0ed07f40c02e49d | RG-5 |
+| assets/r1620/decal/drawpaper.webp | 바닥 깔개 | 600×600, 12,338 B | ec0789216f3aca8b | RG-1 |
+| assets/r1620/decal/footprints.webp | 바닥 깔개 | 624×135, 9,940 B | f53ff4d02b22af0e | RG-8 |
+| assets/r1620/decal/logshade.webp | 바닥 깔개 | 600×240, 9,272 B | 660ed7a5a797cafd | RG-10 |
+| assets/r1620/decal/rootshade.webp | 바닥 깔개 | 400×400, 9,442 B | 5d2a29728441f46c | RG-10 |
 | assets/r1620/decal/rose-rug.webp | 바닥 깔개 | 936×322, 27,964 B | 363a805bff6fbbe0 | S01-3 |
 | assets/r1620/decal/rose-runner.webp | 바닥 깔개 | 600×156, 12,262 B | 85616209301577b9 | S01-3 |
-| assets/r1620/prop/chest-closed.webp | 보물상자 낱장 | 227×214, 10,952 B | 1938c979ddb37d5b | 사몽 모든 구역(모서리 상자·성장 상자) |
-| assets/r1620/prop/chest-open.webp | 보물상자 낱장 | 269×300, 11,818 B | f36e9ab19b7f392f | 사몽 모든 구역(모서리 상자·성장 상자) |
+| assets/r1620/prop/chest-closed.webp | 상자·단서 받침 낱장 | 227×214, 10,952 B | 1938c979ddb37d5b | 사몽 모든 구역(모서리 상자·성장 상자) |
+| assets/r1620/prop/chest-open.webp | 상자·단서 받침 낱장 | 269×300, 11,818 B | f36e9ab19b7f392f | 사몽 모든 구역(모서리 상자·성장 상자) |
+| assets/r1620/prop/clue-back.webp | 상자·단서 받침 낱장 | 210×383, 5,586 B | f18ccb225642a202 | R-07 단서 받침·길 표식(back) |
+| assets/r1620/prop/clue-lamp.webp | 상자·단서 받침 낱장 | 99×352, 4,256 B | c51ff703b4ad2f76 | R-07 단서 받침·길 표식(lamp) |
+| assets/r1620/prop/clue-next.webp | 상자·단서 받침 낱장 | 210×383, 6,056 B | 45ace31c601b6b9b | R-07 단서 받침·길 표식(next) |
+| assets/r1620/prop/clue-rock.webp | 상자·단서 받침 낱장 | 155×134, 5,204 B | 972945e752ce60a6 | R-07 단서 받침·길 표식(rock) |
+| assets/r1620/prop/clue-save.webp | 상자·단서 받침 낱장 | 199×280, 8,906 B | bff3ed1ed4bd7c44 | R-07 단서 받침·길 표식(save) |
+| assets/r1620/prop/clue-steel.webp | 상자·단서 받침 낱장 | 177×173, 5,846 B | 5205b8f0664e6707 | R-07 단서 받침·길 표식(steel) |
+| assets/r1620/prop/clue-stone.webp | 상자·단서 받침 낱장 | 191×189, 6,286 B | da711adde5ee0287 | R-07 단서 받침·길 표식(stone) |
+| assets/r1620/prop/clue-wood.webp | 상자·단서 받침 낱장 | 170×176, 4,996 B | 4a9b35769389f16a | R-07 단서 받침·길 표식(wood) |
+| assets/r1620/tiles/burntaltar.webp | 바닥·벽 | 2048×1024, 34,108 B | 064b82b556c900ef | RG-5 |
 | assets/r1620/tiles/clinic.webp | 바닥·벽 | 2048×1024, 21,600 B | 6696036ff28b980d | RG-11 |
+| assets/r1620/tiles/dogyeomstudio.webp | 바닥·벽 | 2048×1024, 36,298 B | 672f53d57ac6bab8 | RG-4 |
+| assets/r1620/tiles/kairocorridor.webp | 바닥·벽 | 2048×1024, 33,324 B | 1c097d595e021736 | RG-7 |
+| assets/r1620/tiles/lamp14ward.webp | 바닥·벽 | 2048×1024, 29,648 B | f023757285fc977a | RG-9 |
+| assets/r1620/tiles/lastline.webp | 바닥·벽 | 2048×1024, 38,540 B | 91ea1911556faf15 | RG-3 |
+| assets/r1620/tiles/nightfield.webp | 바닥·벽 | 2048×1024, 47,826 B | 17301e828c8128fe | RG-1 |
+| assets/r1620/tiles/palacegarden.webp | 바닥·벽 | 2048×1024, 62,356 B | defa3288d4207275 | RG-10 |
+| assets/r1620/tiles/pillarring.webp | 바닥·벽 | 2048×1024, 38,906 B | 5442d4df44a9874c | RG-2 |
 | assets/r1620/tiles/roseparlor.webp | 바닥·벽 | 2048×1024, 105,924 B | 5dc5ec2d2f6a3e19 | S01-3 |
+| assets/r1620/tiles/snowroad.webp | 바닥·벽 | 2048×1024, 42,060 B | 95c40a3c35e0a853 | RG-8 |
+| assets/r1620/tiles/twocastle.webp | 바닥·벽 | 2048×1024, 42,696 B | a34b44309767eb55 | RG-6 |
 
 ## 쓴 CC0 재질
 
