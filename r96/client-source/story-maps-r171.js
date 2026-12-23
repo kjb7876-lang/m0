@@ -288,14 +288,20 @@
   // R219: 지역별 지형 손질(R204 통로 넓히기·R219 실내 넓히기)을 여기서 바로 입힌다 — 엔진 바닥·벽 덩어리(loadDescriptor 가 이 layout 을 읽음)와 판정이 같은 지도를 보게.
   if(L)try{const H=window.__STORYWORLD_LAYOUT_HOOK_R204__?.(id,L);if(H)L=H;}catch(e){fail(e);}
   cache.set(id,L);while(cache.size>12)cache.delete(cache.keys().next().value);return L;}
+ // R1740: 쉼터 일곱 곳은 story-plans-r1740.js 의 작은 지도(적·문 없음)를 쓴다. STORY·DREAM 층이 같은 장소다. 끄면(storyworld.r1740.plans) 예전 배치.
+ const rests=new Map();
+ function restFor(id,l){const P=window.__STORYWORLD_STORY_PLANS_R1740__;if(!prefs.on||!WIDE||!SAFE.has(id)||!P?.restIds?.includes(id)||!P.has(id)||!(l==='STORY'||l==='DREAM')||coop()!=='off'||window.__STORYWORLD_R81_EGO_BUILD__)return null;
+  if(rests.has(id))return rests.get(id);let L=null;
+  try{L=P.rest(id,EX0?.layout?.(id,'STORY'),geometry);if(L){L.worldWardR81={};window.__STORYWORLD_ENVIRONMENT_R81__?.surface?.(L,id);L.worldWardR81=null;const H=window.__STORYWORLD_LAYOUT_HOOK_R204__?.(id,L);if(H)L=H;stats.built++;}}catch(e){fail(e);L=null;}
+  if(EX0)rests.set(id,L);return L;}
  function installExploration(){const EX=window.__STORYWORLD_EXPLORATION__;if(!EX||EX.storyMapR171||typeof EX.layout!=='function')return!!EX?.storyMapR171;EX0=EX;
   const own={};for(const k of Object.keys(EX))own[k]=EX[k];
   // R1117: 사몽 에피소드 방(r103-samong 지도)은 지역 id(dist04 등)·DREAM 층을 쓰므로, R1098b 가 DREAM 도 R171 지도로 바꾼 뒤 그림은 새 지도·충돌은 에피소드 지도로 어긋났다 → 지금 방이 그 에피소드 방이면 건드리지 않는다.
  const episodeRoom=id=>{try{const r=typeof room!=='undefined'?room:null;return!!(r&&r.id===id&&(r.samongR103||r.samongR115||r.exploration?.type==='r103-samong'||r.exploration?.samongR103));}catch(_){return false;}};
-  own.layout=function(id,l=(typeof layer!=='undefined'?layer:'STORY'),...a){if(l==='DREAM'&&episodeRoom(id))return EX.layout.call(EX,id,l,...a);if(eligible(id,l)){const L=layoutFor(id);if(L){stats.used++;return L;}}return EX.layout.call(EX,id,l,...a);};own.storyMapR171=true;
+  own.layout=function(id,l=(typeof layer!=='undefined'?layer:'STORY'),...a){if(l==='DREAM'&&episodeRoom(id))return EX.layout.call(EX,id,l,...a);if(eligible(id,l)){const L=layoutFor(id);if(L){stats.used++;return L;}}const Q=restFor(id,l);if(Q){stats.used++;return Q;}return EX.layout.call(EX,id,l,...a);};own.storyMapR171=true;
   try{window.__STORYWORLD_EXPLORATION__=Object.freeze(own);}catch(e){fail(e);return false;}return true;}
  // makeRoom 을 병동 미로 붙이기(phase1-original-adapter) 보다 먼저 감싼다: 방이 처음부터 이 지도를 가지면 그 붙이기는 건너뛴다.
- if(typeof makeRoom==='function'){const base=makeRoom;makeRoom=function(id,l,...a){const r=base.call(this,id,l,...a);try{if(r&&!r.exploration&&eligible(r.id,r.layer||l)){installExploration();const L0=layoutFor(r.id),L=(L0&&window.__STORYWORLD_LAYOUT_HOOK_R204__?.(r.id,L0))||L0;/* R204: 지역별 지형 손질(통로 넓히기)은 꾸미기(R80·R81) 전에 */if(L){r.exploration=L;stats.rooms++;}}}catch(e){fail(e);}return r;};}
+ if(typeof makeRoom==='function'){const base=makeRoom;makeRoom=function(id,l,...a){const r=base.call(this,id,l,...a);try{if(r&&!r.exploration&&SAFE.has(r.id)&&!(r.samongR103||r.samongR115)){installExploration();const Q=restFor(r.id,r.layer||l);if(Q){r.exploration=Q;window.__STORYWORLD_STORY_PLANS_R1740__.settle(r);stats.rooms++;return r;}}if(r&&!r.exploration&&eligible(r.id,r.layer||l)){installExploration();const L0=layoutFor(r.id),L=(L0&&window.__STORYWORLD_LAYOUT_HOOK_R204__?.(r.id,L0))||L0;/* R204: 지역별 지형 손질(통로 넓히기)은 꾸미기(R80·R81) 전에 */if(L){r.exploration=L;stats.rooms++;}}}catch(e){fail(e);}return r;};}
  // 예전(병동 미로) 저장의 위치가 이 지도에서 벽 속이면 원래 복원 코드는 (15,19)로 옮긴다 — 그 자리는 여기서 보스 전투실 안이라
  // 보스 구역 문이 열리기 전이면 갇힌다. 그 경우에만 입구로 옮긴다(보스 단계 이후·정리된 지역은 그대로).
  function rescue(){try{const L=typeof room!=='undefined'?room?.exploration:null;if(!L?.storyMapR171||typeof player==='undefined'||!player)return false;

@@ -85999,8 +85999,8 @@
     },
     {
       "path": "cave-r204.js",
-      "bytes": 149911,
-      "sha256": "efed98e46696d3018de2063dcbcc2588a725c3cddbf00ae3437a0ce7fdb9abc7"
+      "bytes": 151494,
+      "sha256": "aa075851120586d0c7763454656e70ffb1b023f0ac4c011de9b11ec3aaffa08d"
     },
     {
       "path": "cemetery-r1298.js",
@@ -89199,8 +89199,8 @@
     },
     {
       "path": "story-maps-r171.js",
-      "bytes": 43588,
-      "sha256": "f24600c169288cd01262f1bc0c2f3217dbd9a0d02895aa6de8262da63e59c5ee"
+      "bytes": 44654,
+      "sha256": "c43b845fe02dc7c3419b74cd9afdb6d7913666362616547f412ab8c981f61296"
     },
     {
       "path": "story-mobs-r208.js",
@@ -89214,8 +89214,8 @@
     },
     {
       "path": "story-plans-r1740.js",
-      "bytes": 31108,
-      "sha256": "576abec16447916e87bc01a76813bd404364b2fdfd671f9d3ce9ff7aefd68c16"
+      "bytes": 39306,
+      "sha256": "462f6eebd51f000d64a6c1f821cf68d98c4f9e024dad6a293d6e851ddfcc4f4b"
     },
     {
       "path": "story-reader-r122.js",
@@ -89704,7 +89704,7 @@
     }
   ],
   "fileCount": 17940,
-  "totalBytes": 2444634303,
+  "totalBytes": 2444645150,
   "webHTMLSha256": "ec8ca70823737765d7251ae1bca74321f8017325a982e9905056d7fe59ccc9bc",
   "largest": [
     {

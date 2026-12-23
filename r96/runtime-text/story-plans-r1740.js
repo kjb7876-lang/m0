@@ -197,20 +197,43 @@
    E:{r:[[80,24,15,14],[80,4,15,11],[56,4,14,9],[33,3,14,11],[56,16,14,8],[56,28,14,9],[33,25,13,13]],
     l:[[0,1,7,'vh'],[1,2,6,'hv'],[2,3,6,'hv'],[3,6,7,'vh'],[1,4,5,'vh'],[4,3,5,'hv'],[0,5,5,'hv'],[5,6,5,'hv']],i:0,o:6,w:9}}
  };
+ // ---- 쉼터 일곱 곳 ----
+ // 예전 쉼터는 바닥 그림 한 장을 새까만 데 깔고 어디나 같은 빈 미로를 붙인 것이었다(시작 자리에 벽도 바닥도 없었다). 작은 장소 하나씩으로 다시 깐다.
+ // 엔진이 쓰는 자리 — 표식 (15,13), 영웅이 서는 곳 (15,19), 미카엘라 (17.4,14) — 는 늘 첫 방(번호 0) 안이다. 적·문은 없다.
+ // {W,H, b, r, l, f: 위와 같음, next: 다음 구역 문 자리, p: {엔진 조형물 번호: [x,y]}}
+ const RESTS={
+  // 남겨진 몽세: 서로 다른 빛깔의 몽세가 저마다 윤곽을 펴고, 윤곽이 맞닿은 자리에 작은 오솔길이 났다.
+  village:{W:56,H:56,r:[[4,4,23,23,'o'],[29,3,13,13],[44,6,11,11,'d'],[30,19,17,14,'8'],[3,30,13,12,'d'],[18,30,16,16,'o'],[37,37,14,14],[4,44,14,10,'8']],
+   l:[[0,1,3],[1,2,3],[2,3,3,'vh'],[0,3,3],[0,4,3],[0,5,3],[4,5,3],[3,6,3],[5,6,3],[4,7,3],[7,5,3]],next:[44,44],p:{1:[7.5,8.5],2:[38.5,6.5],3:[25,38],4:[46.5,41.5]}},
+  // 잘못 이어진 기록: 기록을 꽂아 둔 긴 서가 사이 통로 넷. 둘째 통로는 중간이 끊겨 셋째 통로로 잘못 이어진다. 안쪽은 모니터 방.
+  restHando:{W:62,H:42,b:1,r:[[7,5,16,22,'','기록 보관실'],[25,5,26,4,'','복도'],[25,11,26,4,'','복도'],[25,17,26,4,'','복도'],[25,23,26,4,'','복도'],[52,5,7,24,'','복도'],[7,29,21,10,'','기억 보관실'],[30,29,29,10,'','앞방']],
+   l:[[0,1,4],[0,2,4],[0,3,4],[0,4,4],[1,5,4],[2,5,4],[3,5,4],[4,5,4],[0,6,4],[6,7,4],[7,5,5]],f:[['-',36,11,3,4],['+',41,15,4,2],['-',47,17,4,4]],next:[52,34.5],p:{1:[9,7],2:[21,7],3:[9,25],4:[55.5,8]}},
+  // 최초명령 재작성: 다시 움직이기 시작한 시계마다 바늘이 가는 속도가 다르다 → 크기가 다른 둥근 시계판 뜰 넷과 그 사이를 흐르는 금빛 모랫길.
+  restKairo:{W:56,H:54,r:[[5,5,21,21,'o'],[30,4,15,15,'o'],[31,25,21,21,'o'],[7,31,18,18,'o']],
+   l:[[0,1,4,'hv'],[1,2,4,'vh'],[0,3,4,'vh'],[3,2,4,'hv']],f:[['+',14,3,3,3],['+',25,14,3,3],['+',14,25,3,3],['+',3,14,3,3],['-',35,9,5,5,'o'],['-',38,32,7,7,'o'],['-',13,37,6,6,'o']],next:[48.5,35.5],p:{1:[8.5,10],2:[41.5,7.5],3:[10,43],4:[35,41]}},
+  // 끼어든 시간: 예배당 한가운데 다른 시간이 끼어들어 방 한 토막이 옆으로 밀려났다. 문은 예정된 다음 구역과 이어지지 않고 균열 앞에서 끊긴다.
+  restLast3:{W:62,H:42,b:1,r:[[8,6,15,20,'','예배당'],[29,6,16,10,'','관찰실'],[29,17,16,6,'','복도'],[29,24,16,14,'','앞방'],[47,11,12,17,'8','앞방'],[8,28,19,10,'','대기실']],
+   l:[[0,1,4,-2],[1,2,4],[2,3,4],[2,4,5],[0,5,4],[5,3,4]],f:[['-',8,11,4,6],['+',23,11,4,6]],next:[54.5,19.5],p:{1:[9.5,8],2:[42.5,8],3:[10,35.5],4:[42,35]}},
+  // 환도 자아의 탄생: 둘째의 유럽 골목 속으로 셋째의 동양 마당이 억지로 밀려들었다. 길을 걷다 보면 다른 시대의 담벼락이 솟는다.
+  restU2:{W:62,H:50,b:1,r:[[7,7,17,16,'','작은 마당'],[26,5,7,18,'','복도'],[26,24,23,7,'','복도'],[42,5,7,18,'','복도'],[50,8,9,15,'8','작은 마당'],[7,25,17,21,'','작은 마당'],[26,33,22,13,'','작은 마당'],[50,25,9,21,'','복도']],
+   l:[[0,1,4],[1,2,5],[2,3,5],[3,4,4],[0,5,5],[5,6,4],[6,7,4],[2,6,4,-5],[4,7,4]],f:[['-',12,31,7,6],['-',26,12,3,2],['-',46,14,3,2],['-',35,27,2,4],['-',36,39,5,2]],next:[54.5,41],p:{1:[9,9],2:[53,11],3:[9,43],4:[45,43]}},
+  // 사라진 귀환자: 귀환 캡슐이 줄지어 선 구획. 열린 캡슐 하나가 비어 있다.
+  restEp1b:{W:58,H:40,b:1,r:[[8,8,15,14,'','접속 관찰실'],[24,12,31,6,'','캡슐 구획'],[8,23,15,13,'','경보실'],[24,25,15,11,'','예배당 통로'],[40,25,15,11,'','접속 관찰실']],
+   l:[[0,1,4],[0,2,4],[2,3,4],[3,4,4],[1,4,4,4]],f:[['+',25,7,4,5],['+',31,7,4,5],['+',37,7,4,5],['+',43,7,4,5],['+',49,7,4,5],['+',25,18,4,5],['+',31,18,4,5],['+',37,18,4,5],['+',43,18,3,5]],next:[51.5,31],p:{1:[9.5,10],2:[53,15],3:[9.5,33],4:[41.5,33.5]}},
+  // 기억하지 못하는 사람: 상담실처럼 꾸민 쉼터. 복도 끝에서 지하 예배당으로 내려간다.
+  dreamRest:{W:54,H:48,b:1,r:[[8,8,15,14,'','상담실'],[24,8,12,10,'','관찰실'],[37,8,12,10,'','대기실'],[24,19,25,5,'','진료 복도'],[8,23,15,9,'','상담실'],[42,25,7,19,'','복도'],[12,34,29,10,'','예배당 통로']],
+   l:[[0,1,3],[1,2,3],[0,3,3],[3,1,4],[3,2,4],[0,4,4],[3,5,4],[5,6,5]],f:[['-',19,36,2,2],['-',19,40,2,2],['-',27,36,2,2],['-',27,40,2,2],['-',35,36,2,2],['-',35,40,2,2]],next:[15,39],p:{1:[9.5,10],2:[46.5,10],3:[10,29.5],4:[45.5,41]}}
+ };
  const hit=(s,x,y,X,Y,w,h)=>{const px=x+.5-X-w/2,py=y+.5-Y-h/2;if(s==='o')return(px/(w/2))**2+(py/(h/2))**2<=1;if(s==='d')return Math.abs(px)/(w/2)+Math.abs(py)/(h/2)<=1.02;if(s==='8')return w/2-Math.abs(px)+h/2-Math.abs(py)>=Math.min(w,h)*.3;return true;};
  const KIND={ward:'corridor',street:'street',grove:'yard',bridge:'yard',switchback:'room',nave:'hall',lanes:'corridor',radial:'hall',grid:'corridor','grid-wide':'yard'};
  const SIDE={ward:'앞방',street:'작은 마당',grove:'작은 마당',bridge:'작은 마당',switchback:'앞방',nave:'앞방',lanes:'복도',radial:'앞방',grid:'복도','grid-wide':'작은 마당'};
  // 네모 R 안에서 free 인 칸만으로 된 가장 큰 네모(세 칸 이상). 없으면 null
  function widest(R,free){const h=new Array(R.w).fill(0);let best=null,area=8;for(let j=0;j<R.h;j++){for(let i=0;i<R.w;i++)h[i]=free(R.x+i,R.y+j)?h[i]+1:0;
    for(let i=0;i<R.w;i++){let m=h[i];for(let k=i;k<R.w&&m>=3;k++){m=Math.min(m,h[k]);const w=k-i+1;if(w>=3&&m>=3&&w*m>area){area=w*m;best={x0:R.x+i,y0:R.y+j-m+1,x1:R.x+k+1,y1:R.y+j+1};}}}}return best;}
- // A: 고정 골격(R171 이 넘겨줌) {W,H,CORE,ALCOVE,GATHER,ENTRY,VEST,BOSSLINK,CLOSET,CLOSET_LINK}, choice: 그 지역의 원래 배치 틀 이름
- function plan(id,profile,A){const D=PLANS[id];if(!prefs.on||!D||A.W!==100)return null;
-  const{W,H}=A,cells=new Set(),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),put=(x,y,add=true)=>{if(x>=1&&y>=1&&x<W-1&&y<H-1){if(add)cells.add(x+':'+y);else cells.delete(x+':'+y);}};
+ // 붓: 칸을 깔고 깎고 방 사이에 길을 낸다. rooms 는 부르는 쪽이 채운다.
+ function pen(W,H,rooms){const cells=new Set(),links=[],clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),put=(x,y,add=true)=>{if(x>=1&&y>=1&&x<W-1&&y<H-1){if(add)cells.add(x+':'+y);else cells.delete(x+':'+y);}};
   const shape=(s,X,Y,w,h,add)=>{for(let y=Y;y<Y+h;y++)for(let x=X;x<X+w;x++)if(hit(s,x,y,X,Y,w,h))put(x,y,add);};
-  const P=A.choice(profile),rooms=[{...A.CORE,kind:'hall',shape:null,name:'보스 전투실'},{...A.ALCOVE,kind:'room',name:'다음 구역 문'},{...A.GATHER,kind:'hall',name:'중앙 전투실'},{...A.ENTRY,kind:'yard',name:'입구'}];
-  for(const R of rooms)shape('',R.x,R.y,R.w,R.h,true);
-  const links=[],branch={},purposes=profile?.purposes?.length?profile.purposes:['전투 구역'],mid=R=>[Math.floor(R.x+R.w/2),Math.floor(R.y+R.h/2)];
-  const on=(x,y)=>cells.has(x+':'+y),mark=(a,b,w)=>links.push([a,b,w]);
+  const mid=R=>[Math.floor(R.x+R.w/2),Math.floor(R.y+R.h/2)],on=(x,y)=>cells.has(x+':'+y),mark=(a,b,w)=>links.push([a,b,w]);
   // 꺾은 길: 방 가운데에서 가운데로
   const bend=(a,b,w,via)=>{const[ax,ay]=mid(rooms[a]),[bx,by]=mid(rooms[b]),lo=Math.floor((w-1)/2),box=(x0,y0,x1,y1)=>shape('',Math.min(x0,x1)-lo,Math.min(y0,y1)-lo,Math.abs(x1-x0)+w,Math.abs(y1-y0)+w,true);
    if(via==='vh'){box(ax,ay,ax,by);box(ax,by,bx,by);}else{box(ax,ay,bx,ay);box(bx,ay,bx,by);}};
@@ -220,6 +243,12 @@
    if(flat?A.x>B.x:A.y>B.y)[A,B]=[B,A];const p=flat?A.x+A.w:A.y+A.h,q=flat?B.x:B.y,floor=(i,k)=>flat?on(i,k):on(k,i);
    for(let k=s;k<s+W0;k++){let l=p-1,r=q;while(l>p-14&&!floor(l,k))l--;while(r<q+14&&!floor(r,k))r++;for(let i=l;i<=r;i++)flat?put(i,k):put(k,i);}};
   const road=(a,b,w,via)=>{if(via==='hv'||via==='vh')bend(a,b,w,via);else if(via!=='-')door(a,b,w,via);mark(a,b,w);};
+  return{cells,links,shape,on,mark,bend,door,road,mid};}
+ // A: 고정 골격(R171 이 넘겨줌) {W,H,CORE,ALCOVE,GATHER,ENTRY,VEST,BOSSLINK,CLOSET,CLOSET_LINK}, choice: 그 지역의 원래 배치 틀 이름
+ function plan(id,profile,A){const D=PLANS[id];if(!prefs.on||!D||A.W!==100)return null;
+  const P=A.choice(profile),rooms=[{...A.CORE,kind:'hall',shape:null,name:'보스 전투실'},{...A.ALCOVE,kind:'room',name:'다음 구역 문'},{...A.GATHER,kind:'hall',name:'중앙 전투실'},{...A.ENTRY,kind:'yard',name:'입구'}];
+  const{cells,links,shape,on,mark,bend,door,road}=pen(A.W,A.H,rooms),branch={},purposes=profile?.purposes?.length?profile.purposes:['전투 구역'];
+  for(const R of rooms)shape('',R.x,R.y,R.w,R.h,true);
   // 입구·집결실로 드나드는 길: 마주 보면 곧게, 아니면 꺾어서
   const gate=(a,b,w,via,flat)=>{const A=rooms[a],B=rooms[b],lo=flat?Math.max(A.y,B.y):Math.max(A.x,B.x),hi=flat?Math.min(A.y+A.h,B.y+B.h):Math.min(A.x+A.w,B.x+B.w);if(hi-lo>=w)door(a,b,w);else bend(a,b,w,via);mark(a,b,w);};
   for(const key of['S','E']){const B=D[key],base=rooms.length,n=B.r.length,near=Array.from({length:n},()=>[]);
@@ -237,6 +266,23 @@
   const cuts=A.coreCuts(D.c||P.core);for(const c of cuts)shape('',c.x,c.y,c.w,c.h,false);
   const taken=new Set(),rects=[];rooms.forEach((R,k)=>{if(R.aux)return;const q=widest(R,(x,y)=>on(x,y)&&!taken.has(x+':'+y));if(!q)return;let n=0;for(let y=R.y;y<R.y+R.h;y++)for(let x=R.x;x<R.x+R.w;x++)if(on(x,y))n++;/* 둥근 방·고리처럼 네모가 방의 한 조각일 뿐이면 네모난 바닥 색을 깔지 않는다(plain) */rects.push({id:k,...q,name:R.name,...((q.x1-q.x0)*(q.y1-q.y0)<n*.8?{plain:true}:{})});for(let y=q.y0;y<q.y1;y++)for(let x=q.x0;x<q.x1;x++)taken.add(x+':'+y);});
   return{id,template:P.template,core:D.c||P.core,source:'r1740',topology:profile?.sourceTopology||null,rooms,links,cuts,cells,branch,planR1740:id,buildingR1740:!!D.b,rectsR1740:rects};}
+ // 쉼터 지도. base: 그 지역의 엔진 배치(그림·판 번호를 물려받는다), geometry: R171 의 칸 → 바닥·벽
+ function rest(id,base,geometry){const D=RESTS[id];if(!prefs.on||!D||!base||typeof geometry!=='function')return null;
+  const{W,H}=D,rooms=D.r.map(([x,y,w,h,s='',name=''])=>({x,y,w,h,shape:s,name:name||'작은 마당'})),{cells,links,shape,on,road}=pen(W,H,rooms);
+  for(const R of rooms)shape(R.shape,R.x,R.y,R.w,R.h,true);
+  for(const[a,b,w,via]of D.l)road(a,b,w,via);for(const[op,x,y,w,h,s='']of D.f||[])shape(s,x,y,w,h,op==='+');
+  const{floorCells,floorRects,walls}=geometry(cells),taken=new Set(),rects=[];
+  rooms.forEach((R,k)=>{const q=widest(R,(x,y)=>on(x,y)&&!taken.has(x+':'+y));if(!q)return;let n=0;for(let y=R.y;y<R.y+R.h;y++)for(let x=R.x;x<R.x+R.w;x++)if(on(x,y))n++;rects.push({id:k,...q,name:R.name,...((q.x1-q.x0)*(q.y1-q.y0)<n*.8?{plain:true}:{})});for(let y=q.y0;y<q.y1;y++)for(let x=q.x0;x<q.x1;x++)taken.add(x+':'+y);});
+  const nodes=rooms.map((R,k)=>{let c={x:R.x+R.w/2,y:R.y+R.h/2};if(!on(Math.floor(c.x),Math.floor(c.y))){let best=1e9;for(const[x,y]of floorCells){const d=Math.hypot(x+.5-c.x,y+.5-c.y);if(x>=R.x&&x<R.x+R.w&&y>=R.y&&y<R.y+R.h&&d<best){best=d;c={x:x+.5,y:y+.5};}}}return{id:k,name:R.name,x:c.x,y:c.y,width:R.w,depth:R.h,radius:Math.min(R.w,R.h)/2,shape:R.shape==='o'?'round':'square'};});
+  const next={x:D.next[0],y:D.next[1]},wallsOut=walls.map((w,k)=>{const o={...w,id:'rest-r1740-wall:'+k,refugeR1740:true};delete o.worldWardR81;delete o.storyMapR171;return o;});
+  return{...base,id,type:'r1740-rest',expanded:true,rotation:0,mirrored:false,bounds:[0,0,W,H],floorCells,floorRects,walls:wallsOut,nodes,edges:links.map(e=>[...e]),centralArena:null,branches:[],
+   coreFloorRects:[],coreReshaped:true,connectorFloorRects:[],backdropRects:[],fogRects:[],surface:{...base.surface,art:base.surface?.art?{...base.surface.art}:base.surface?.art},
+   chunkMinX:0,chunkMinY:0,chunkSize:10,chunkColumns:Math.ceil(W/10),chunkRows:Math.ceil(H/10),entry:{x:15,y:19,node:0},entrance:{x:15,y:19},renderEnvelope:{u0:-H-4,u1:W+4,v0:-8,v1:W+H+8},
+   regional55:null,regional59:null,scenery59:null,mazeR73:null,visitRoute:null,combatRoomNodeIds:null,worldR75:null,worldR78:null,worldWardR81:null,voidCover:{...(base.voidCover||{}),opacity:1},
+   /* village 는 R74 지역 프로필이 없다 → 이 표를 붙이면 R74 enterRegion 이 없는 프로필을 찾다 멈춘다. */worldR74:!base.worldR74?null:{version:1,mode:D.b?'indoor':'outdoor',style:base.worldR74.style||'stone-garden',rooms:rooms.map((R,k)=>({id:k,x:R.x+R.w/2,y:R.y+R.h/2,width:R.w,depth:R.h,name:R.name,purpose:R.name,storyZone:id})),doors:[],corridorWidth:4,seed:0,nativeCorePreserved:true,wallCount:walls.length,floorCount:floorCells.length},
+   refugeR82:{version:1,safe:true,portalNext:next,source:'r1740-rest',rooms:rooms.map(R=>R.name)},restR1740:id,planR1740:id,...(D.b?{buildingR1740:true,r1740Rooms:rects}:{})};}
+ // 엔진이 네 귀퉁이에 두는 조형물(<지역>-prop-1…4)을 새 방 안의 자리로 옮긴다(막지 않는 장식).
+ function settle(r){const D=RESTS[r?.id];if(!D||r.exploration?.restR1740!==r.id)return 0;let n=0;for(const p of r.props||[]){const m=/^(\w+)-prop-(\d)$/.exec(String(p?.id||''));if(m&&m[1]===r.id&&D.p[m[2]]&&!p.settledR1740){[p.x,p.y]=D.p[m[2]];p.settledR1740=true;n++;}}return n;}
  /* 길 옆 바위턱(R839) 표는 예전 지도의 칸 번호라, 지형을 새로 깐 네 지역은 턱이 길 한가운데 홀로 떴다(R1300 "뜬금없는 맵타일"과 같은 모양).
     outcrops-r839.js 의 plan() 을 새 지도에 돌려 길가에 붙은 자리만 골라 바꿔 적는다. 예전 배치(끔)에서는 원래 표 그대로다. */
  const LEDGES={
@@ -246,5 +292,5 @@
   kair08:[[44,57,4,3],[43,82,3,2]]
  };
  const ledges=window.__STORYWORLD_OUTCROPS_R839__?.TABLE;if(prefs.on&&ledges)for(const id of Object.keys(LEDGES))if(ledges[id])ledges[id]=LEDGES[id];
- window.__STORYWORLD_STORY_PLANS_R1740__=Object.freeze({revision:REV,ids:Object.freeze(Object.keys(PLANS)),plan,prefs:()=>({...prefs}),has:id=>prefs.on&&!!PLANS[id]});
+ window.__STORYWORLD_STORY_PLANS_R1740__=Object.freeze({revision:REV,ids:Object.freeze(Object.keys(PLANS)),restIds:Object.freeze(Object.keys(RESTS)),plan,rest,settle,prefs:()=>({...prefs}),has:id=>prefs.on&&!!(PLANS[id]||RESTS[id])});
 })();

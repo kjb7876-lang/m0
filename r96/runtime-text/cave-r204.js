@@ -137,6 +137,16 @@ Object.assign(ZONES,{
  u201:DECO(0x5e2201,'machine'),u202:DECO(0x5e2202,'machine'),u203:DECO(0x5e2203,'machine'),u204:DECO(0x5e2204,'machine'),u205:DECO(0x5e2205,'machine'),u206:DECO(0x5e2206,'machine'),
  hando03:DECO(0x5e6030,'machine'),murder01:DECO(0x5e7001,'urban'),murder02:DECO(0x5e7002,'home'),murder03:DECO(0x5e7003,'urban'),murder04:DECO(0x5e7004,'home'),
  cult01:DECO(0x5e8001,'machine'),cult02:DECO(0x5e8002,'machine'),cult03:DECO(0x5e8003,'machine'),cult04:DECO(0x5e8004,'machine'),cult05:DECO(0x5e8005,'urban'),cult06:DECO(0x5e8006,'machine')});
+/* R1740: 새 쉼터(story-plans-r1740.js 의 작은 지도)를 쓸 때만 쉼터 일곱 곳도 여기서 꾸민다. 끄면 예전 쉼터 그림 그대로. */
+if(window.__STORYWORLD_STORY_PLANS_R1740__?.prefs?.().on)Object.assign(ZONES,{
+ /* 실내 다섯 */dreamRest:DECO(0x5e1a12,'clinic'),restEp1b:DECO(0x5e1b10,'clinic'),restLast3:DECO(0x5e3060,'urban'),restU2:DECO(0x5e2207,'urban'),restHando:DECO(0x5e6040,'home'),
+ /* 바깥 둘. 최초명령 재작성 — 검은 모래가 금빛으로 물드는 시계판 뜰. 남겨진 몽세 — 저마다 윤곽을 편 몽세의 풀밭 섬. */
+ restKairo:{seed:0x5d5099,tint:[1,.93,.78],floorBGain:.9,topK:1.8,floorK:1.05,hiTop:1.15,loTop:.4,bulge:.5,widen:false,web:false,pillars:false,boulders:1/260,
+  decalMix:{near:[[5,2],[6,2]],open:[[5,1],[6,1]]},decalDensity:26,
+  tex:{floorA:['assets/r118/tiles/sandgold.webp',0],floorB:['assets/r118/tiles/sandblack.webp',0],rock:['assets/r99/outdoor/surround-cliff.webp',-1],face:['assets/r99/outdoor/ground-cliff.webp',1]}},
+ village:{seed:0x5d8099,tint:[.9,.94,.98],topK:1.8,floorK:1.05,hiTop:1.05,loTop:.35,bulge:.45,widen:false,web:false,pillars:false,trees:'living',boulders:1/300,
+  decalMix:{near:[[2,3],[11,2]],open:[[11,2],[2,1]]},decalDensity:20,tufts:['assets/r138/props/weed.webp',.11,1/36],
+  tex:{floorA:['assets/r118/tiles/meadow.webp',0],floorB:['assets/r118/tiles/garden.webp',0],rock:['assets/r99/outdoor/surround-moss.webp',-1],face:['assets/r99/outdoor/ground-moss.webp',1]}}});
                        // 칸당 거리장 점 수, 맵 바깥 여백(칸)
 const TEX={floorA:['assets/r118/tiles/cave.webp',0],floorB:['assets/r118/tiles/sandblack.webp',0],rock:['assets/r99/outdoor/ground-cliff.webp',0],
  face:['assets/r99/outdoor/ground-moss.webp',1],crack:['assets/r106/fx/crack.webp',-1],bones:['assets/r138/props/bones.webp',-1],root:['assets/r138/props/root.webp',-1]};
@@ -421,6 +431,7 @@ const widened=new WeakMap();
 window.__STORYWORLD_LAYOUT_HOOK_R204__=(id,L)=>{try{if(!prefs.on||!solo()||!L?.floorCells?.length||L.r204Widened||L.r219)return null;if(widened.has(L))return widened.get(L);
  if(L.buildingR1740&&L.r1740Rooms){const nx=inflate(L,{depth:1,rooms:true,exact:L.r1740Rooms,wallH:window.__R224_WALLH||1.3});widened.set(L,nx);return nx;}
  if(ZONES[id]?.decorOnly){if(!prefs.inflate)return null;const nx=inflate(L,{depth:ZONES[id].inflateDepth||3,rooms:prefs.rooms!==false,wallH:prefs.rooms!==false?(window.__R224_WALLH||1.3):0});widened.set(L,nx);return nx;}/* R219 */
+ if(L.restR1740)return null;/* R1740: 쉼터의 오솔길(세 칸)은 그린 폭 그대로 */
  /* R256(사용자 2026-11-03 "맵통로 전반적으로 더 넓혀주고"): 넓히기를 켠 시범 지역(dist00·dist01)만이 아니라, 유기 지형으로 다시 그린 모든 지역
     (현대·실내 디테일 전용과 첫 거점 hub 은 빼고)에 같은 넓히기를 쓴다. 안전 규칙(문 둘레·가장자리·긴 벽·두 통로 사이 얇은 벽·새 지름길 금지)은 그대로. */
  const allOn=prefs.widenAll!==false&&ZONES[id]&&!ZONES[id].decorOnly&&id!=='hub';
