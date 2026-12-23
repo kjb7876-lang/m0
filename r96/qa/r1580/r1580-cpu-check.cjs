@@ -72,4 +72,10 @@ if(H){const p1=Q.slice(),n1=NR.slice();ok(FA.pure.applyHood(H,p1,n1,V)===true,'�
  st=S0();for(let i=0;i<60;i++)st=sway(st,{vx:0,vz:6,dt:1/60});ok(st.z<-.08&&Math.abs(st.x)<.03,'앞으로 달리면 자락이 뒤로 날림',[st.x,st.z]);for(let i=0;i<180;i++)st=sway(st,{vx:0,vz:0,dt:1/60});ok(len([st.x,st.z])<.02,'멈추면 다시 가라앉음');
  st=S0();for(let i=0;i<400;i++){st=sway(st,{vx:900*Math.sin(i),vz:-900,dt:i%7?1/60:.4});if(!(len([st.x,st.z])<=P.MAX+1e-9)){ok(false,'한도 넘음',st);break;}}ok(len([st.x,st.z])<=P.MAX+1e-9,'순간이동·끊김에도 한도 안');
  for(const z of [NaN,undefined,Infinity,-1,0]){const r=sway({x:.1,z:0,vx:0,vz:0},{vx:z,vz:z,dt:z});ok([r.x,r.z,r.vx,r.vz].every(Number.isFinite),'이상한 값 '+z+' 에도 유한');}}
+// ── 상태 정보가 실제로 받은 파일을 말한다(R1305 화면 검사가 inspect().glbPath 로 요청을 센다)
+{const sp=P.servedApi;ok(typeof sp==='function','실제 파일 이름 함수 있음');if(sp){let g='assets/r1302/hwando-3d.glb';const api=Object.freeze({revision:'R1305x',set:v=>v,inspect:()=>({glbPath:g,errors:0})}),a=sp(api,()=>true),b=sp(api,()=>false);
+ ok(a.inspect().glbPath==='assets/r1580/hwando-3d.glb'&&a.inspect().errors===0,'켬: 새 몸 경로');ok(b.inspect().glbPath===g,'끔·되돌아감: 예전 경로');g='assets/r1305/gunner-3d.glb';ok(a.inspect().glbPath===g,'다른 영웅은 그대로');
+ ok(a.revision==='R1305x'&&a.set(3)===3&&Object.keys(api).every(k=>k in a),'나머지 API 그대로');ok(sp(a,()=>true)===a,'두 번 감싸지 않음');ok(sp(null,()=>true)===null,'없으면 그대로');
+ const w=mk(),K='__STORYWORLD_HWANDO3D_R1302__';w[K]=api;g='assets/r1302/hwando-3d.glb';const one=w[K];ok(one.inspect().glbPath==='assets/r1580/hwando-3d.glb','게임이 놓은 API 도 새 몸 경로');const next=Object.freeze({...one,inspect:()=>one.inspect()});w[K]=next;ok(w[K]===next,'뒤에 덧붙인 것(R561)은 다시 감싸지 않음');
+ const off=mk({'storyworld.r1580.body':'off'});off[K]=api;ok(off[K]===api,'끔: API 손대지 않음');}}
 console.log(JSON.stringify({n,fail}));process.exitCode=fail?1:0;})().catch(e=>{console.log('FAIL',e);process.exitCode=1;});

@@ -18,6 +18,11 @@ function wrap(){const prev=window.fetch;if(typeof prev!=='function'||prev.__r158
  const f=function(u,...a){const v=route(u,active);if(v===u)return prev.call(this,u,...a);stats.routed++;const back=()=>{active=false;stats.fellBack++;return prev.call(this,u,...a);};
   return Promise.resolve(prev.call(this,v,...a)).then(r=>r&&r.ok?r:back(),back);};
  f.__r1580=true;window.fetch=f;}
+// 본체(R1302)의 상태 정보는 예전 경로를 말한다 → 실제로 받은 파일 이름으로 바로잡는다
+function servedApi(api,on){if(!api||api.__r1580||typeof api.inspect!=='function')return api;
+ return Object.freeze({...api,__r1580:true,inspect:()=>{const i=api.inspect();return i&&typeof i.glbPath==='string'?{...i,glbPath:route(i.glbPath,on())}:i;}});}
+// 자리에 놓이는 순간 한 번만 감싼다. 뒤에 덧붙이는 R561 은 감싼 것을 이어받으므로 서로 다시 감싸지 않는다
+function wrapApi(){const K='__STORYWORLD_HWANDO3D_R1302__';let cur=servedApi(window[K],()=>active);Object.defineProperty(window,K,{configurable:true,enumerable:true,get:()=>cur,set:v=>{cur=servedApi(v,()=>active);}});}
 // ── 망토 흔들림 ── 상태 {x,z}: 자락 끝이 기우는 방향·크기(라디안, 몸 기준 x 왼쪽 z 앞). 용수철(감쇠비 .75)이라 멈추면 한 번 되돌아 흔들리고 가라앉는다.
 const MAX=.42,GAIN=.055,WN=9,ZETA=.75;
 function sway(s,o){const dt=fin(o&&o.dt)&&o.dt>0?Math.min(o.dt,.05):0,V=v=>fin(v)?clamp(v,-9,9):0;let x=fin(s.x)?s.x:0,z=fin(s.z)?s.z:0,vx=fin(s.vx)?s.vx:0,vz=fin(s.vz)?s.vz:0;
@@ -43,8 +48,8 @@ let mo=null,tower=null;
 function wrapMO(){const M=window.__STORYWORLD_TOWER_MOTION_R1503__;if(!M||M===mo||M.__r1580)return;
  const W=Object.freeze({...M,__r1580:true,prep(T,a,role,opt){const r=M.prep(T,a,role,opt);if(role==='hero'&&a)tower={a,T};return r;},
   place(a,s,now){const r=M.place(a,s,now);try{if(tower&&tower.a===a){const x=attach(tower.T,a.inner||a.obj);if(x){last=x;step(x,now);}}}catch(e){fail(e);}return r;}});window.__STORYWORLD_TOWER_MOTION_R1503__=W;mo=W;}
-try{wrap();}catch(e){fail(e);}
+try{wrap();if(active)wrapApi();}catch(e){fail(e);}
 (function loop(ms){if(active)try{wrapMO();hostStep((fin(ms)?ms:0)/1000);}catch(e){fail(e);}requestAnimationFrame(loop);})();
-window.__STORYWORLD_HWANDO_BODY_R1580__=Object.freeze({revision:REV,glb:GLB,hood:HOOD,on:()=>active,set:v=>{G(()=>localStorage.setItem(KEY,v?'on':'off'));return !!v;},pure:Object.freeze({route,sway,lean,MAX}),
+window.__STORYWORLD_HWANDO_BODY_R1580__=Object.freeze({revision:REV,glb:GLB,hood:HOOD,on:()=>active,set:v=>{G(()=>localStorage.setItem(KEY,v?'on':'off'));return !!v;},pure:Object.freeze({route,servedApi,sway,lean,MAX}),
  inspect:()=>({revision:REV,on:active,...stats,sway:last?{x:+last.s.x.toFixed(3),z:+last.s.z.toFixed(3)}:null,lastError})});
 })();
