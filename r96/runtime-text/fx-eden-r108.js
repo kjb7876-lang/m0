@@ -112,7 +112,7 @@ function enemies(){try{return typeof liveEnemies==='function'?liveEnemies():[];}
 // ---- own effect list: skill hit sparks, guard dome, blink vortex, EGO ring ---------------------------------------
 const list=[];let serial=0,frozen=false;
 const SENTINEL={type:'r108-eden',x:0,y:0,age:0,life:Infinity,r108Sentinel:true};
-function add(e){if(list.length>=MAX_OWN){const i=list.findIndex(v=>v.kind==='spark');list.splice(i>=0?i:0,1);}e.id='r108eden:'+(++serial);e.t=0;list.push(e);return e;}
+function add(e){if(list.length>=MAX_OWN){const i=list.findIndex(v=>v.kind==='spark');list.splice(i>=0?i:0,1);}e.id='r108eden:'+(++serial);e.r720Hero=window.__STORYWORLD_ACTING_ALLY_R720__||undefined;e.t=0;list.push(e);return e;}
 function sparkCount(){let n=0;for(const e of list)if(e.kind==='spark')n++;return n;}
 const SPARK_KIND={gold:{clip:'hit.gold',size:1.25},blood:{clip:'hit.blood',size:1.35},small:{clip:'hit.gold',size:.8},slash:{clip:'slash.gold',size:1.6}};
 // Painted skill hit: kind gold | blood | small | slash; x,y world, z lift in actor heights. Returns true when queued.
@@ -155,7 +155,7 @@ function drawOwn(e,h){
   if(!reduced()&&u<.35){const f=SP();if(f){f.draw('flare',pb(F||{a:[255,255,255],b:[255,255,255]}),q.x,q.y-h*.55,h*(2.2+2.4*u),h*(2.2+2.4*u),{alpha:(1-u/.35)*.8,angle:u*3,overHero:false});}}return;}
 }
 function drawAllOwn(){if(!list.length||typeof ctx==='undefined'||!ctx)return;const h=Hh();
- for(const e of list){ctx.save();try{const run=()=>drawOwn(e,h);if(typeof ctx.scope==='function')ctx.scope({id:e.id,kind:'effect',x:e.x,y:e.y,r108:true},run);else run();}catch(err){fail(err);}finally{ctx.restore();}}}
+ for(const e of list){ctx.save();try{const run=()=>drawOwn(e,h);if(typeof ctx.scope==='function')ctx.scope({id:e.id,kind:'effect',x:e.x,y:e.y,r108:true,r720Hero:e.r720Hero},run);else run();}catch(err){fail(err);}finally{ctx.restore();}}}
 
 // ---- hero archetypes (called by fx-d2s-r106.js) --------------------------------------------------------------------
 // pre(e,u,h,dt): paints the whole archetype -> true, or false when the atlas is not decoded yet (legacy drawing runs).

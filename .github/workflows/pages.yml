@@ -1260,6 +1260,8 @@ jobs:
         run: node r96/qa/r1537/r1537-cpu-check.cjs
       - name: R1556 visual census round 2 CPU check
         run: node r96/qa/r1556/r1556-cpu-check.cjs && python3 r96/qa/r1556/r1556-sheets-check.py
+      - name: R1558c EGO small shot size and allied hero effect colours CPU check
+        run: node r96/qa/r1558c/r1558c-cpu-check.cjs
       - name: R1785 hero clones keep their own place, fade and outline (survival skill 2D images) CPU check
         run: node r96/qa/r1785/r1785-cpu-check.cjs
       - name: R1725 target name placement always ends (page freeze) CPU check
@@ -1318,6 +1320,10 @@ jobs:
         run: node r96/qa/r1580/r1580-cpu-check.cjs
       - name: Check R1600 slayer 3D body, two-handed greatsword strokes, planted feet and coat
         run: node r96/qa/r1600/r1600-cpu-check.cjs
+      - name: Check R1601 seoha 3D body, palm casts, long hair chain and floating clock halo
+        run: node r96/qa/r1601/r1601-cpu-check.cjs
+      - name: Check R1602 neon 3D body, spear sliding through both hands, front tabard and belt lamp
+        run: node r96/qa/r1602/r1602-cpu-check.cjs
       - name: Check R1580 hwando 3D body walks on its own ankles with the existing footwork (real GLB replay, no extra foot sliding)
         run: node r96/qa/r1580/r1580-walk-check.cjs
       - name: Check R1590 fallen angel knight new 3D shows by default with the one 2D/3D key, keeps 2D while loading and on slow devices, and hits in sync
@@ -2182,6 +2188,8 @@ jobs:
         run: node r96/qa/r1571/r1571-cpu-check.cjs
       - name: R1572 누른 기본 공격이 군무·출혈에 헛스윙으로 사라지지 않기(CPU)
         run: node r96/qa/r1572/r1572-cpu-check.cjs
+      - name: R1740 이야기 맵 꾸밈(엔딩부터 거꾸로) — 자료·그림·길·끄기(CPU)
+        run: node r96/qa/r1740/r1740-cpu-check.cjs
       - name: R1573 제단 옆 동료 때문에 길잡이가 멈추지 않기(CPU)
         run: node r96/qa/r1573/r1573-cpu-check.cjs
       - name: R1574 앞질러 맞은 기본 공격에도 잔상이 나오기(CPU)
