@@ -34,9 +34,16 @@ function pose(e){const D=G(()=>window.__STORYWORLD_MOB_DIR_ART_R1377__.entryOf(e
  const f=G(()=>window.__STORYWORLD_STORY_COMBAT_R54__.frameFor(e,null),null),a=f?.assetFrame,r=a?.sourceRect;if(r)return {path:f.path,rect:r,n:1,foot:a.pivot?.[1]??r[3],vis:a.visibleHeight||r[3]*.9,cx:a.pivot?.[0]??r[2]/2};return null;}
 /* 사몽 보스는 이야기 몹 틀을 빌려 그 위에 제 그림을 그린다(R161·R380·R1098) → 표를 물으면 남의 그림이 나온다. 카드를 띄우기 전까지 화면에 실제로 그려진 가장 큰 몸 그림을 적어 두고 그것을 쓴다 */
 const body=new WeakMap();
-function noteBody(e,C,n){let c=null,bh=0;for(let i=n;i<C.length;i++){const k=C[i],P=k?.points;if(k?.kind!=='image'||!k.image||!k.sourceRect||!Array.isArray(P)||P.length<4)continue;const h=Math.abs(P[3][1]-P[0][1]);if(h>bh){bh=h;c=k;}}if(!c)return;
+function noteBody(e,C,n){const ID=window.__STORYWORLD_BOSS_IDENTITY_R1346__;let c=null,bh=0;for(let i=n;i<C.length;i++){const k=C[i],P=k?.points;if(k?.kind!=='image'||k.owner&&k.owner.kind!=='enemy'||k.r620Ghost||k.r760Ghost||!k.image||!k.sourceRect||!Array.isArray(P)||P.length<4||ID?.sheetByPath?.(k.sourcePath||''))continue;/* 스킬 그림·잔상은 몸이 아니다 */const h=Math.abs(P[3][1]-P[0][1]);if(h>bh){bh=h;c=k;}}if(!c)return;
  const q=project(e.x,e.y),[a,b,,d]=c.points,r=c.sourceRect,hh=d[1]-a[1],ww=b[0]-a[0];if(!(hh>0)||!ww)return;/* 싸우는 보스는 영웅 쪽을 본다: 뒤집혀 그려졌으면 원화는 그 반대쪽을 본다 */
  body.set(e,{path:c.sourcePath||'',image:c.image,rect:[...r],n:1,foot:(q.y-a[1])/hh*r[3],vis:clamp(tall(e,q)/hh*r[3],r[3]*.3,r[3]),cx:(q.x-a[0])/ww*r[2],back:(project(player.x,player.y).x>q.x)===(ww<0)});}
+/* 그림 칸에서 실제로 칠해진 몸을 잰다(N×N 알파). 머리 끝은 발 기준점 둘레의 세로 띠에서만 찾는다: 옆으로 뻗은 칼·불길이 더 높을 수 있다 */
+function fit(A,N,cx){const on=(i,j)=>A[j*N+i]>70,lo=Math.max(0,Math.floor((cx-.14)*N)),hi=Math.min(N-1,Math.ceil((cx+.14)*N)),need=Math.max(2,(hi-lo)*.14);let top=-1,bot=-1,l=N,r=-1;
+ for(let j=0;j<N;j++){let n=0;for(let i=lo;i<=hi;i++)if(on(i,j))n++;if(n>=need){if(top<0)top=j;bot=j;}}if(top<0||bot-top<N*.06)return null;for(let j=top;j<=bot;j++)for(let i=0;i<N;i++)if(on(i,j)){l=Math.min(l,i);r=Math.max(r,i);}return {top:top/N,bottom:(bot+1)/N,left:l/N,right:(r+1)/N};}
+function measure(P){if(!P?.image||!P.rect)return P;return G(()=>{const N=64,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d',{willReadFrequently:true}),r=P.rect;x.drawImage(P.image,r[0],r[1],r[2],r[3],0,0,N,N);const d=x.getImageData(0,0,N,N).data,A=[];for(let i=3;i<d.length;i+=4)A.push(d[i]);
+ const b=fit(A,N,P.cx/r[2]);return b?{...P,foot:b.bottom*r[3],vis:(b.bottom-b.top)*r[3],span:(b.right-b.left)*r[2],mid:(b.left+b.right)/2*r[2]}:P;},P);}/* 다른 서버에서 온 그림이라 읽을 수 없으면 엔진 키를 그대로 쓴다 */
+/* 카드 안의 자리: 선 몸은 가슴 위로 크게, 낮고 넓은 몸(전선 똬리)은 통째로 들어오게 */
+function place(P,w,h){const wide=P.span>P.vis*1.5,s=Math.min(h*1.22/P.vis,wide?w*.8/P.span:Infinity);return {s,cx:wide?P.mid:P.cx,y:Math.max(h*.07,h*.84-P.vis*s)-(P.foot-P.vis)*s};}
 const signature=e=>{const s=G(()=>ID().spec(e),null);return s?G(()=>ID().sheetOf(s.sig?s.sig.sheet:s.burst),null):null;},family=e=>{const s=G(()=>ID().spec(e),null);return s?G(()=>ID().sheetOf(s.burst),null):null;};
 // ── 화면 위 한 겹 ── 게임 캔버스 위, HUD 아래. 누르기를 막지 않는다
 let card=null,edge=null;
@@ -52,7 +59,7 @@ function clearName(left){const nm=card.nm;nm.style.left=nm.style.right='';G(()=>
  for(const el of document.querySelectorAll('button')){const b=el.getBoundingClientRect();if(!(b.width>0&&b.height>0)||b.bottom<=top||b.top>=c.bottom)continue;const d=left?b.right-s.left:s.right-b.left;if(d>0&&d<c.width*.6)gap=Math.max(gap,d);}
  if(gap)nm.style[left?'left':'right']=Math.round(gap+8)+'px';});}
 function cutIn(e,row){const still=lite(),q=project(e.x,e.y),left=q.x>G(()=>W,960)*.5,name=String(e.name||'').replace(/\s*\([^)]*\)\s*$/,''),i=name.lastIndexOf(' · ');
- cut={e,room,id:e.nativeId,name,still,left,age:0,dur:still?RULE.still:RULE.cut,pose:pose(e),fx:signature(e),tone:row.tone,drawn:-1};stats.cutins++;
+ cut={e,room,id:e.nativeId,name,still,left,age:0,dur:still?RULE.still:RULE.cut,pose:measure(pose(e)),fx:signature(e),tone:row.tone,drawn:-1};stats.cutins++;
  if(!card||!card.isConnected){card=layerEl('r1641Cut','div');const band=document.createElement('i');card.cv=document.createElement('canvas');band.appendChild(card.cv);card.nm=document.createElement('b');card.appendChild(band);card.appendChild(card.nm);}
  card.className=left?'l':'r';card.nm.textContent='';if(i>0){const s=document.createElement('small');s.textContent=name.slice(0,i);card.nm.appendChild(s);}const t=document.createElement('span');t.textContent=i>0?name.slice(i+3):name;card.nm.appendChild(t);
  card.style.visibility='visible';clearName(left);cutFrame();}
@@ -62,7 +69,7 @@ function cutFrame(){const c=cut,a=c.age,out=c.dur-a,k=Math.min(ease(a/(c.still?.
  const x=cv.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,w,h);const g=x.createRadialGradient(w*.5,h*.62,h*.05,w*.5,h*.62,h*.85);if(g?.addColorStop){g.addColorStop(0,c.tone);g.addColorStop(1,'rgba(11,13,14,0)');x.globalAlpha=.42;x.fillStyle=g;x.fillRect(0,0,w,h);}
  const P=c.pose,pm=P&&(P.image||ask(P.path)),F=c.fx,fm=F&&ask(F.path);x.save();x.translate(w*.5,0);x.scale(c.left?1:-1,1);/* 그림은 오른쪽을 본다 → 화면 가운데 쪽을 보게 */
  if(fm&&!c.still){const n=Math.min(F.n-1,Math.floor(a*F.fps)),s=h*1.5*(F.scale>0?Math.min(F.scale,1.35):1);x.globalAlpha=.7;x.drawImage(fm,(n%F.cols)*F.cell,Math.floor(n/F.cols)*F.cell,F.cell,F.cell,-s*.5-w*.1,h*1.02-s*F.py/F.cell,s,s);}
- if(pm){const n=P.rect?0:c.still?Math.min(3,P.n-1):Math.min(P.n-1,a<.5?Math.floor(a*8):a<1.25?3:4+Math.floor((a-1.25)*8)),r=P.rect||[n*P.cell,0,P.cell,P.cell],s=h*1.22/P.vis;x.globalAlpha=1;if(P.back)x.scale(-1,1);x.drawImage(pm,r[0],r[1],r[2],r[3],-P.cx*s,h*.07-(P.foot-P.vis)*s,r[2]*s,r[3]*s);}
+ if(pm){const n=P.rect?0:c.still?Math.min(3,P.n-1):Math.min(P.n-1,a<.5?Math.floor(a*8):a<1.25?3:4+Math.floor((a-1.25)*8)),r=P.rect||[n*P.cell,0,P.cell,P.cell],{s,cx,y}=place(P,w,h);x.globalAlpha=1;if(P.back)x.scale(-1,1);x.drawImage(pm,r[0],r[1],r[2],r[3],-cx*s,y,r[2]*s,r[3]*s);}
  x.restore();x.globalAlpha=1;}
 // ── 페이즈 전환 ──
 let slow=0,wash=null,bursts=[];
@@ -102,7 +109,7 @@ function minor(row,boss,dt){for(const q of room.enemies)if(q&&q.midboss&&q!==bos
 function step(dt){const t=T();if(t<lastT-RULE.back){/* 예전 기록을 불러옴. 멀티 친구 화면은 방장 기록이 올 때마다 시계가 최대 .2초 되감기므로 그 정도는 이어서 본다 */book=new WeakMap();sign=cap=null;endCut();sweep(t,true);}lastT=t;washFrame(dt);sweep(t);if(cap&&t>=cap.until)cap=null;if(sign&&(t>=sign.until||!alive(sign.e)))sign=null;
  if(cut){if(cut.room!==G(()=>room,null)||!alive(cut.e)||waiting())endCut();else{cut.age+=dt;if(cut.age>=cut.dur)endCut();else cutFrame();}}
  if(foe&&!alive(foe.e)){const q=foe;foe=null;if(q.room===G(()=>room,null)&&q.row.late&&!(q.e.hp>0))say(q.e,q.row,3);}
- if(!allowed()||waiting()||!(player?.hp>0))return;const row=DATA().rowOf(room),e=row&&DATA().bossOf(room);if(row&&!row.dream&&!cut)minor(row,e,dt);if(!e||!alive(e))return;const b=rec(e),f=e.hp/Math.max(1,+e.maxHp||1),d=Math.hypot(e.x-player.x,e.y-player.y),fight=!!room.engaged||f<.999;if(fight)foe={e,row,room};
+ if(!allowed()||waiting()||!(player?.hp>0))return;const row=DATA().rowOf(room);if(row?.crowd)return;/* 보스가 없는 고비 */const e=row&&DATA().bossOf(room);if(row&&!row.dream&&!cut)minor(row,e,dt);if(!e||!alive(e))return;const b=rec(e),f=e.hp/Math.max(1,+e.maxHp||1),d=Math.hypot(e.x-player.x,e.y-player.y),fight=!!room.engaged||f<.999;if(fight)foe={e,row,room};
  const n=DATA().stageOf(row,e,f,!!room.engaged,t);if(b.stage&&DATA().isFresh(row,e,f))b.stage=0;if(!b.cut&&(row.steps||row.hold))b.stage=n;/* 이어 하기: 이미 푼 단계의 전환은 다시 보여 주지 않는다 */if(b.plays===null)b.plays=G(()=>window.__STORYWORLD_BOSS_CINEMATIC_R568__.inspect().stats.plays,0)||0;
  if(!b.cut&&fight&&d<RULE.see){ask(pose(e)?.path);ask(signature(e)?.path);ask(family(e)?.path);}
  if(!b.cut&&fight&&d<RULE.near){if((G(()=>window.__STORYWORLD_BOSS_CINEMATIC_R568__.inspect().stats.plays,0)||0)>b.plays){b.cut=true;say(e,row,0);}/* R568 마주침 컷신이 이미 보여 줬다 */
@@ -112,9 +119,9 @@ let installed=false;
 const like=(w,b)=>{for(const k of Object.keys(b))try{w[k]=b[k];}catch(_){}return w;};
 function install(){if(installed)return;installed=true;if(typeof drawEnemy==='function'){const base=drawEnemy;drawEnemy=like(function(e,...a){const C=foe&&foe.e===e&&foe.row.dream&&!rec(e).cut&&Array.isArray(ctx?.commands)?ctx.commands:null,n=C?C.length:0,out=base.call(this,e,...a);if(C)try{noteBody(e,C,n);}catch(x){fail(x);}return out;},base);}const R=window.__STORYWORLD_PERF_GROUPS_R266__;if(typeof R?.registerPropRenderer==='function')R.registerPropRenderer(paint);else{const base=drawProp;drawProp=like(function(p,...a){return paint(p)?undefined:base.call(this,p,...a);},base);}
  {const base=drawEffect;drawEffect=like(function(q,...a){if(q===SENT){try{drawSign();}catch(e){fail(e);}return;}return base.call(this,q,...a);},base);}
- window.__STORYWORLD_BOSS_GIMMICK_R1640__?.on?.(q=>{if(q.type==='solve'&&!q.row.late)say(q.e,q.row,3);});}
+ window.__STORYWORLD_BOSS_GIMMICK_R1640__?.on?.(q=>{if(q.type==='solve'&&!q.row.late&&!q.row.crowd)say(q.e,q.row,3);});}
 if(typeof tick==='function'){const base=tick;tick=like(function(dt,...a){let d=dt;try{d=slowed(dt);}catch(e){fail(e);slow=0;}const out=base.call(this,d,...a);try{if(!installed)install();if(prefs.on)step(dt>0?Math.min(dt,.1):0);}catch(e){fail(e);}return out;},base);}
-window.__STORYWORLD_BOSS_STAGE_R1641__=Object.freeze({revision:REV,RULE,announce,cue,
+window.__STORYWORLD_BOSS_STAGE_R1641__=Object.freeze({revision:REV,RULE,announce,cue,fit,place,
  set:v=>{prefs.on=typeof v==='boolean'?v:v?.on!==false;if(!prefs.on){endCut();sweep(0,true);sign=cap=wash=null;slow=0;if(edge)edge.style.opacity='0';}try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return {...prefs};},
  inspect:()=>({revision:REV,prefs:{...prefs},installed,cut:cut?{id:cut.id,name:cut.name,art:cut.pose?.path||null,back:!!cut.pose?.back,still:cut.still,side:cut.left?'left':'right',age:cut.age}:null,caption:cap?.text||null,label:sign&&T()<sign.until?{text:sign.text,at:sign.at}:null,slow,stats:{...stats},lastError})});
 })();

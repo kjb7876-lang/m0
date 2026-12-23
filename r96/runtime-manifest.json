@@ -34973,6 +34973,11 @@
       "sha256": "0921299c8a3b98189abd13e44e8b46c390555e38c4ed7ba8f4260e9935e1867d"
     },
     {
+      "path": "assets/r1640/bookcity.webp",
+      "bytes": 295708,
+      "sha256": "4dc3972ff83a6ed3395f8aef780398cbc0d6ecae9702a1ad24ea5abefbee4f34"
+    },
+    {
       "path": "assets/r1640/boundshard.webp",
       "bytes": 278106,
       "sha256": "e72b4ea409f51c30aaba2fc2ddfb77b8bf28df3d5d4682c24a264bb84e13dc25"
@@ -35226,6 +35231,11 @@
       "path": "assets/r1640/shellgap.webp",
       "bytes": 136670,
       "sha256": "b0fb6a975d088af90ba80f466a7632798fa872a75e2d1dd0401a5a46569dd6df"
+    },
+    {
+      "path": "assets/r1640/sickbed.webp",
+      "bytes": 327216,
+      "sha256": "a1b19e6e09d8ceed6a4ac5f69bad6483c8009b6c64591fd191497ce6efc029b6"
     },
     {
       "path": "assets/r1640/sidewalk.webp",
@@ -86514,13 +86524,13 @@
     },
     {
       "path": "boss-gimmick-data-r1640.js",
-      "bytes": 24079,
-      "sha256": "99bcb47114eb732f8a2c21dbe700f4001313eebec235d579414499ee5be64f65"
+      "bytes": 25120,
+      "sha256": "61e33a6506bfd38a693581152d1d19749a733b05f401503b69156b0d363f23f6"
     },
     {
       "path": "boss-gimmick-r1640.js",
-      "bytes": 29470,
-      "sha256": "b1a9c706bf705af8c861789a6061e89f5dd696d366c398510f07b73c600b878b"
+      "bytes": 29808,
+      "sha256": "c7965ccafed35d6c444f83c19c5fd32e589ee8ec7efa9c28102eb3eb61d3967f"
     },
     {
       "path": "boss-identity-r1346.js",
@@ -86574,8 +86584,8 @@
     },
     {
       "path": "boss-stage-r1641.js",
-      "bytes": 21196,
-      "sha256": "6d330b8162a3caa981297aac05c210fea4826e709cf5b04a76d5c1404ca6336b"
+      "bytes": 23004,
+      "sha256": "dfa5ec9ab1c7e38b04e97c1a52bd39245a2fc5eb03482ba531b562b2134d9bb3"
     },
     {
       "path": "boss-unique-r1358.js",
@@ -90328,8 +90338,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18065,
-  "totalBytes": 2471353864,
+  "fileCount": 18067,
+  "totalBytes": 2471979975,
   "webHTMLSha256": "d77af961ed5e899c1b0938af44d84973e405c60ce49feec5c31603d65a220cab",
   "largest": [
     {

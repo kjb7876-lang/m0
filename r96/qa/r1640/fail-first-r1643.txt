@@ -90,3 +90,17 @@ ok   배포 사본이 같다 boss-stage-r1641.js
 ok   배포 사본이 같다 samong-r103.js
 ok   배포 사본이 같다 samong-boss-own-r1464.js
 33/87 통과
+
+## 보스가 없는 두 에피소드(RA-4, RD-6) — 구현 전 실행
+FAIL 사몽·역행·엔딩의 모든 에피소드에 기믹이 하나 이상 있다  → ["RA","RD"]
+ok   sz115-RA-4 목표는 처치 수다
+ok   sz115-RA-4 처음에는 없다
+ok   sz115-RA-4 30% 때도 아직 없다
+FAIL sz115-RA-4 3분의 1을 넘기면 물건 하나가 나오고 화살표가 가리킨다  → [null,null]
+ok   sz115-RA-4 이름 카드와 전환 연출은 없다
+FAIL 보스 없는 고비 (예외)  → TypeError: Cannot read properties of null (reading 'spots')
+    at /home/user/m0/r96/qa/r1640/r1643-cpu-check.cjs:76:126
+    at T (/home/user/m0/r96/qa/r1640/r1643-cpu-check.cjs:5:51)
+    at Object.<anonymous> (/home/user/m0/r96/qa/r1640/r1643-cpu-check.cjs:73:1)
+    at Module._compile (node:interna
+4/7 통과

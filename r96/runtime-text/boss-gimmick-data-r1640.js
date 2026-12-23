@@ -150,10 +150,13 @@ const ART=Object.freeze({
  redstroke:A('redstroke',2.5,185.9,297.8,1.45),
  doorknot:A('doorknot',2.35,192.0,313.2,1.6),
  wetledger:A('wetledger',2.2,192.0,272.1,0.94,[-.5,-.5]),
+ sickbed:A('sickbed',2.7,192.0,264.8,1.25),
+ bookcity:A('bookcity',2.6,192.0,288.5,1.39),
  pool:Object.freeze({path:'assets/r1640/pool.webp',cell:192,cols:6,scale:3.2,px:96,py:96})});
 /* R1643 사몽·역행·엔딩: 열쇠는 R115 구역 id. 보스는 그 방이 세운 보스(samongR103.boss, 앞잡이 보스는 leadId) 하나다.
  *  steps = 대면 구역. 둘레의 단계 표식(진술·매듭…)이 그대로 기믹 물건이 된다: 자리·차례·원문은 R115 그대로, 체력과 시간 제한은 보지 않는다.
  *  book = 마지막에 놓이는 젖은 출석부(펼치기 → 검은 선 베기). hold = 버티기만 하는 구역(전환 연출만). 나머지는 이야기 보스처럼 65%·30%.
+ *  crowd = 보스가 없는 두 에피소드의 고비. 처치 목표를 보스 체력처럼 읽어 목표의 35%·70%에 물건 하나가 나오고, 풀면 가까운 적들이 3초 멈춘다(처치 수는 그대로).
  *  정본 글은 단계마다 이미 창으로 나오므로 여기에는 넣지 않는다. */
 const dream=(verb,label,tone,art,more)=>row([],verb,label,tone,[null,null,null,null],{dream:true,art,...more}),STEPS={steps:true};
 const DREAM=Object.freeze({
@@ -169,15 +172,20 @@ const DREAM=Object.freeze({
  'sz115-S06-18':dream('cut','동력 연결부','#7AA8C8','powercoupling'),
  'sz115-S06-23':dream('cut','검은 명령선','#C8303A','cmdpanel',STEPS),
  'sz115-S07-3':dream('stand','가면 앞','#CDBFA6','saintmask',STEPS),
+ 'sz115-RA-4':dream('cut','바퀴의 교정선','#C8303A','sickbed',{crowd:true}),
  'sz115-RB-6':dream('cut','장부 식탁보','#C9A25A','ledgercloth',STEPS),
  'sz115-RC-3':dream('cut','기운 저울','#B8923A','scalebeam',STEPS),
  'sz115-RC-6':dream('cut','재주문 도장','#A83A2C','contract',STEPS),
+ 'sz115-RD-6':dream('cut','이음매 명령문','#D12835','bookcity',{crowd:true}),
  'sz115-RE-3':dream('cut','조준 명령선','#C4483A','floorwire',STEPS),
  'sz115-RF-1':dream('cut','바늘 의자','#B83A4C','needlechair',STEPS),
  'sz115-RG-3':dream('cut','붉은 획','#D12835','redstroke',STEPS),
  'sz115-M-1':dream('cut','문 매듭','#C8405A','doorknot',STEPS)});
 /* 대면이 어디까지 왔는지(R115 저장): {stmt 푼 단계 수, holdT 버틴 초, book, cut} */
 const progress=()=>{try{const s=window.__STORYWORLD_SAMONG_R103__.state();return s.zoneSolve?.[s.zone]||{};}catch(_){return {};}};
+/* crowd: 몰려오는 적 전체를 체력(남은 처치 수) 하나짜리 상대로 본다. 방의 적 목록에는 넣지 않는다 */
+const packs=new WeakMap();
+function pack(r){try{const n=+window.__STORYWORLD_SAMONG_ZONES_R115__.zone(r.samongR103.zone).goal.kills||0,left=n-(+window.__STORYWORLD_SAMONG_R103__.state().kills||0);if(!(n>0&&left>0)||r.samongR103.portal)return null;let e=packs.get(r);if(!e)packs.set(r,e={id:'r1643:crowd',crowd:true});e.x=player.x;e.y=player.y;e.maxHp=n;e.hp=left;return e;}catch(_){return null;}}
 window.__STORYWORLD_BOSS_GIMMICK_DATA_R1640__=Object.freeze({revision:REV,VERBS,ROWS,DREAM,ART,progress,
  /* 방(room)을 주면 이야기 층은 지역 id, 사몽 층은 구역 id 로 찾는다. 글자를 주면 이야기 지역 */
  rowOf:q=>{const d=q&&typeof q==='object',T=d&&q.layer==='DREAM'?DREAM:ROWS,k=!d?q:T===DREAM?q.samongR103?.zone:q.id;return Object.prototype.hasOwnProperty.call(T,k)?T[k]:null;},
@@ -188,5 +196,5 @@ window.__STORYWORLD_BOSS_GIMMICK_DATA_R1640__=Object.freeze({revision:REV,VERBS,
  isFresh:(row,e,f)=>f>.95&&!row.steps&&!row.hold&&!(row.after&&since.has(e)),
  /* 그 지역 싸움의 주인공. 분신·불러낸 몹은 빼고, 표의 앞 순서대로 살아 있는 것 */
  /* 이름표(nativeId)가 겹치는 지역이 있어(병원 심부: 백의 안정화 감독과 집도의) 지역 보스를 먼저 고른다 */
- bossOf(room){const r=room&&this.rowOf(room);let mid=null;if(r?.dream){const x=room.samongR103,id=x.boss??x.leadId;return id!=null&&(room.enemies||[]).find(q=>q&&q.id===id&&q.hp>0&&!q.deadRecorded&&q.spawnState!=='dead')||null;}if(r)for(const id of r.ids)for(const q of room.enemies||[]){if(!q||q.nativeId!==id||q.r61Clone||q.r61Summoned||!(q.hp>0)||q.deadRecorded||q.spawnState==='dead')continue;if(q.boss)return q;mid=mid||q;}return mid;}});
+ bossOf(room){const r=room&&this.rowOf(room);let mid=null;if(r?.crowd)return pack(room);if(r?.dream){const x=room.samongR103,id=x.boss??x.leadId;return id!=null&&(room.enemies||[]).find(q=>q&&q.id===id&&q.hp>0&&!q.deadRecorded&&q.spawnState!=='dead')||null;}if(r)for(const id of r.ids)for(const q of room.enemies||[]){if(!q||q.nativeId!==id||q.r61Clone||q.r61Summoned||!(q.hp>0)||q.deadRecorded||q.spawnState==='dead')continue;if(q.boss)return q;mid=mid||q;}return mid;}});
 })();
