@@ -80,7 +80,11 @@ function pattern(style,n,g,id){if(n<5)return[];const h=hash(id+':'+g.key),keep=n
 function guards(L){const out=[],pt=(q,r)=>{if(q&&Number.isFinite(q.x)&&Number.isFinite(q.y))out.push([q.x,q.y,r]);};for(const d of L.worldR74?.doors||[])pt(d,Math.max(4,(Number(d.width)||0)/2+3));for(const q of[L.entry,L.entrance,L.gate,L.objective,...(L.starts||[])])pt(q,4);for(const n of L.nodes||[])pt(n,1.5);return out;}
 // 두 칸 사이 걸음 수(4방향, 상한 max). 못 가거나 넘으면 Infinity
 function steps(S,a,b,max){const ka=K(a[0],a[1]),kb=K(b[0],b[1]);if(!S.has(ka)||!S.has(kb))return Infinity;let cur=[a],d=0;const seen=new Set([ka]);while(cur.length&&d<max){const nx=[];d++;for(const[x,y]of cur)for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const k=K(x+dx,y+dy);if(!S.has(k)||seen.has(k))continue;if(k===kb)return d;seen.add(k);nx.push([x+dx,y+dy]);}cur=nx;}return Infinity;}
-function connected(S){const it=S.values().next();if(it.done)return true;const seen=new Set([it.value]),q=[it.value.split(':').map(Number)];for(let h=0;h<q.length;h++){const[x,y]=q[h];for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const k=K(x+dx,y+dy);if(S.has(k)&&!seen.has(k)){seen.add(k);q.push([x+dx,y+dy]);}}}return seen.size===S.size;}
+// R1711: 숫자 격자로 센다. 글자 열쇠를 칸마다 네 번 만들던 옛 계산과 답이 같다(qa/r1700/r1711). 둘레에 빈 줄을 둬서 줄 끝이 다음 줄로 새지 않는다.
+function connected(S){if(!S.size)return true;const xs=new Int32Array(S.size),ys=new Int32Array(S.size);let n=0,x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
+ for(const k of S){const c=k.indexOf(':'),x=+k.slice(0,c),y=+k.slice(c+1);xs[n]=x;ys[n++]=y;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
+ const w=x1-x0+3,open=new Uint8Array(w*(y1-y0+3)),q=new Int32Array(n);for(let i=0;i<n;i++)open[(ys[i]-y0+1)*w+xs[i]-x0+1]=1;
+ let t=1;q[0]=(ys[0]-y0+1)*w+xs[0]-x0+1;open[q[0]]=0;for(let h=0;h<t;h++){const p=q[h];if(open[p+1]){open[p+1]=0;q[t++]=p+1;}if(open[p-1]){open[p-1]=0;q[t++]=p-1;}if(open[p+w]){open[p+w]=0;q[t++]=p+w;}if(open[p-w]){open[p-w]=0;q[t++]=p-w;}}return t===n;}
 const cellAt=(g,i,off=0)=>g.hz?[g.a+i,g.fixed+off]:[g.fixed+off,g.a+i];
 function plan(id,L,opt){const style=opt?.style||STYLE[id];if(!style)return{cells:[],gaps:[]};const G=guards(L),keepOpen=new Set(opt?.keepOpen||KEEP_OPEN[id]||[]),cells=[],rows=[],S=new Set(L.floorCells.map(c=>K(c[0],c[1]))),cand=[];
  for(const g of gaps(L)){if(g.n<5)continue;stats.gaps++;if(keepOpen.has(g.key)){rows.push({key:g.key,n:g.n,fill:0,why:'keep-open'});continue;}

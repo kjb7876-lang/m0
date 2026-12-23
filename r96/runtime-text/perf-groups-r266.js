@@ -39,7 +39,17 @@ let passing=false;/* 먼저 그릴 때는 지금의 drawProp 전체(뒤에 실�
 const drawPropNow=q=>{passing=true;try{drawProp(q);}catch(e){fail(e);}finally{passing=false;}};
 if(typeof drawProp==='function'){const baseProp=drawProp;
  drawProp=function(q,...a){if(!passing&&preFrame&&q&&pre.has(q)){pre.delete(q);return;}for(const paint of propRenderers)if(paint(q,...a)===true)return;return baseProp.apply(this,[q,...a]);};}
+// ---- R1708 원래 차례의 두 번째 부름 거르기 ----
+//  엔진은 원래 차례에도 조형물을 모두 다시 부른다. 그 부름은 이 파일 바깥 17겹을 지나 위의 pre 에서 돌아올 뿐이라, 부르기 전에 거른다(엔진 draw 가 물어본다).
+//  원래 차례에도 그리는 여섯 종류(문 윗대 R413·R1562, 매듭 R1010, 정화 구슬 R600, 조각 R511, 교만의 방 그림, 오르골 R378)는 늘 부른다.
+//  앞으로 실릴 겹을 위해 조형물마다 EVERY 장면에 한 번은 불러 보고, 그때 무언가 그렸으면 그 뒤로는 늘 부른다. 그린 것을 셀 수 없는 2D 화면에서는 거르지 않는다.
+const EVERY=32,turns=new WeakMap();let turnSeq=0;
+const paintsAgain=q=>!!(q.r74Door||q.r1010Knot!=null||q.r600CoreProp||q.r511Shard||q.sinPrideArt||q.r378Orgel);
+function mainTurn(q){const list=typeof ctx==='object'?ctx?.commands:null;if(!preFrame||!q||!pre.has(q)||!Array.isArray(list)||paintsAgain(q))return false;
+ let s=turns.get(q);if(!s)turns.set(q,s={n:turnSeq++%EVERY,paints:false});if(s.paints)return false;
+ if(s.n++%EVERY){pre.delete(q);stats.turnsSkipped=(stats.turnsSkipped||0)+1;return true;}
+ const had=list.length;drawProp(q);s.paints=list.length!==had;return true;}
 function set(v){on=v!==false;try{localStorage.setItem(KEY,JSON.stringify({on}));}catch(_){}return on;}
 /* R1181: 지금 '배우 먼저' 미리 그리기 중인지 — 이 파일 뒤에 drawProp 을 감싸 직접 그리고 돌아가는 오버레이(R600 정화 구슬)가 두 번 그리지 않게 */
-window.__STORYWORLD_PERF_GROUPS_R266__=Object.freeze({revision:REV,set,scan,registerPropRenderer,prePassing:()=>passing,actorsOnTop:v=>{actorsOnTop=v!==false;try{localStorage.setItem('storyworld.r266.actorsOnTop',JSON.stringify({on:actorsOnTop}));}catch(_){}return actorsOnTop;},inspect:()=>({revision:REV,on,stats:{...stats},lastError})});
+window.__STORYWORLD_PERF_GROUPS_R266__=Object.freeze({revision:REV,set,scan,registerPropRenderer,mainTurn,prePassing:()=>passing,actorsOnTop:v=>{actorsOnTop=v!==false;try{localStorage.setItem('storyworld.r266.actorsOnTop',JSON.stringify({on:actorsOnTop}));}catch(_){}return actorsOnTop;},inspect:()=>({revision:REV,on,stats:{...stats},lastError})});
 })();

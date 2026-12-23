@@ -66,8 +66,12 @@ function show(text){const b=box();b.textContent=text;b.style.opacity='1';cur={un
 function pump(){const t=T();if(cur&&t>=cur.until){if(el)el.style.opacity='0';cur=null;return;}
  while(queue.length&&t-queue[0].at>QMAX)queue.shift();if(!cur&&queue.length&&!blockedNow())show(queue.shift().text);}
 const seen=new WeakMap();
+/* R1641: 한 싸움에서 같은 문장은 한 번만. 보스전 연출(boss-stage-r1641)이 say 로 같은 상자에 정본 문장을 띄운다 → 이미 띄운 문장이면 false */
+const told=new WeakMap();
+function once(e,text){let s=told.get(e);if(!s)told.set(e,s=new Set());if(s.has(text))return false;s.add(text);return true;}
+function say(text,e){if(!on||!text||!e||queue.length>=2||blockedNow()||!once(e,text))return false;queue.push({text,at:T()});return true;}
 function fire(e,beat){let s=seen.get(e);if(!s){s=new Set();seen.set(e,s);}if(s.has(beat[2]))return;s.add(beat[2]);
- if(blockedNow()){stats.skipped++;return;}const text=sentence(beat[0],beat[3]);if(!text)return;if(queue.length<2)queue.push({text,at:T()});}
+ if(blockedNow()){stats.skipped++;return;}const text=sentence(beat[0],beat[3]);if(!text||!once(e,text))return;if(queue.length<2)queue.push({text,at:T()});}
 const live=e=>e&&e.hp>0&&!e.deadRecorded&&e.spawnState==='active';
 function scan(){if(!on||typeof room==='undefined'||!room||typeof player==='undefined'||!player)return;const rows=[];
  for(const e of room.enemies||[]){if(!e||!(e.boss||e.midboss)||e.r61Clone||e.r61Summoned)continue;const list=byKey.get(room.id+'|'+e.nativeId);if(!list)continue;
@@ -87,7 +91,7 @@ let lastRoom=null;
 if(typeof tick==='function'){const base=tick;tick=function(...a){const r=base.apply(this,a);
  try{if(typeof started!=='undefined'&&started&&!(typeof loading!=='undefined'&&loading)){if(typeof room!=='undefined'&&room!==lastRoom){lastRoom=room;queue.length=0;fought.length=0;cur=null;if(el)el.style.opacity='0';}scan();pump();}}catch(e){fail(e);}return r;};}
 function set(o){if(o&&typeof o.on==='boolean'){on=o.on;try{localStorage.setItem(KEY,JSON.stringify({on}));}catch(_){}if(!on){queue.length=0;cur=null;if(el)el.style.opacity='0';}}return{on};}
-window.__STORYWORLD_BATTLE_BEATS_R450__=Object.freeze({revision:REV,BEATS,sentence,set,
+window.__STORYWORLD_BATTLE_BEATS_R450__=Object.freeze({revision:REV,BEATS,sentence,say,set,
  resolveAll:()=>BEATS.map(b=>({zone:b[0],enemy:b[1],beat:b[2],text:sentence(b[0],b[3])})),
  inspect:()=>({revision:REV,on,queue:queue.length,showing:!!cur,stats:{...stats},lastError})});
 })();

@@ -56,6 +56,7 @@ function step(){const r=curRoom(),P=pl(),t=T();
  if(!prefs.on||blocked()||!r||!r.engaged||!P||!(P.hp>0)){if(st&&(!r||r.id!==ZONE))st=null;return;}
  const B=bossOf(r);if(!B){st=null;return;}
  if(!st||st.boss!==B)st={boss:B,next:t+FIRST,step:0};
+ st.next=window.__STORYWORLD_BOSS_STAGE_R1641__?.cue?.(B,'나태의 던지기',st.next)??st.next;/* R1640: 기믹·빈틈 동안 쉬고, 쏘기 .7초 전 이름 */
  if(t<st.next)return;
  if(![P.x,P.y,B.x,B.y].every(fin)){stats.refused++;st.next=t+1;return;}
  const d=Math.hypot(P.x-B.x,P.y-B.y);if(d>12||d<.6){st.next=t+.8;return;}
