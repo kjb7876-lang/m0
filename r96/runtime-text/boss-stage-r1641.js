@@ -40,7 +40,7 @@ function noteBody(e,C,n){const ID=window.__STORYWORLD_BOSS_IDENTITY_R1346__;let 
 /* 그림 칸에서 실제로 칠해진 몸을 잰다(N×N 알파). 머리 끝은 발 기준점 둘레의 세로 띠에서만 찾는다: 옆으로 뻗은 칼·불길이 더 높을 수 있다 */
 function fit(A,N,cx){const on=(i,j)=>A[j*N+i]>70,lo=Math.max(0,Math.floor((cx-.14)*N)),hi=Math.min(N-1,Math.ceil((cx+.14)*N)),need=Math.max(2,(hi-lo)*.14);let top=-1,bot=-1,l=N,r=-1;
  for(let j=0;j<N;j++){let n=0;for(let i=lo;i<=hi;i++)if(on(i,j))n++;if(n>=need){if(top<0)top=j;bot=j;}}if(top<0||bot-top<N*.06)return null;for(let j=top;j<=bot;j++)for(let i=0;i<N;i++)if(on(i,j)){l=Math.min(l,i);r=Math.max(r,i);}return {top:top/N,bottom:(bot+1)/N,left:l/N,right:(r+1)/N};}
-function measure(P){if(!P?.image||!P.rect)return P;return G(()=>{const N=64,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d',{willReadFrequently:true}),r=P.rect;x.drawImage(P.image,r[0],r[1],r[2],r[3],0,0,N,N);const d=x.getImageData(0,0,N,N).data,A=[];for(let i=3;i<d.length;i+=4)A.push(d[i]);
+function measure(P,im){if(!im||!P.rect)return P;return G(()=>{const N=64,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d',{willReadFrequently:true}),r=P.rect;x.drawImage(im,r[0],r[1],r[2],r[3],0,0,N,N);const d=x.getImageData(0,0,N,N).data,A=[];for(let i=3;i<d.length;i+=4)A.push(d[i]);
  const b=fit(A,N,P.cx/r[2]);return b?{...P,foot:b.bottom*r[3],vis:(b.bottom-b.top)*r[3],span:(b.right-b.left)*r[2],mid:(b.left+b.right)/2*r[2]}:P;},P);}/* 다른 서버에서 온 그림이라 읽을 수 없으면 엔진 키를 그대로 쓴다 */
 /* 카드 안의 자리: 선 몸은 가슴 위로 크게, 낮고 넓은 몸(전선 똬리)은 통째로 들어오게 */
 function place(P,w,h){const wide=P.span>P.vis*1.5,s=Math.min(h*1.22/P.vis,wide?w*.8/P.span:Infinity);return {s,cx:wide?P.mid:P.cx,y:Math.max(h*.07,h*.84-P.vis*s)-(P.foot-P.vis)*s};}
@@ -59,7 +59,7 @@ function clearName(left){const nm=card.nm;nm.style.left=nm.style.right='';G(()=>
  for(const el of document.querySelectorAll('button')){const b=el.getBoundingClientRect();if(!(b.width>0&&b.height>0)||b.bottom<=top||b.top>=c.bottom)continue;const d=left?b.right-s.left:s.right-b.left;if(d>0&&d<c.width*.6)gap=Math.max(gap,d);}
  if(gap)nm.style[left?'left':'right']=Math.round(gap+8)+'px';});}
 function cutIn(e,row){const still=lite(),q=project(e.x,e.y),left=q.x>G(()=>W,960)*.5,name=String(e.name||'').replace(/\s*\([^)]*\)\s*$/,''),i=name.lastIndexOf(' · ');
- cut={e,room,id:e.nativeId,name,still,left,age:0,dur:still?RULE.still:RULE.cut,pose:measure(pose(e)),fx:signature(e),tone:row.tone,drawn:-1};stats.cutins++;
+ cut={e,room,id:e.nativeId,name,still,left,age:0,dur:still?RULE.still:RULE.cut,pose:pose(e),fx:signature(e),tone:row.tone,drawn:-1};stats.cutins++;
  if(!card||!card.isConnected){card=layerEl('r1641Cut','div');const band=document.createElement('i');card.cv=document.createElement('canvas');band.appendChild(card.cv);card.nm=document.createElement('b');card.appendChild(band);card.appendChild(card.nm);}
  card.className=left?'l':'r';card.nm.textContent='';if(i>0){const s=document.createElement('small');s.textContent=name.slice(0,i);card.nm.appendChild(s);}const t=document.createElement('span');t.textContent=i>0?name.slice(i+3):name;card.nm.appendChild(t);
  card.style.visibility='visible';clearName(left);cutFrame();}
@@ -67,7 +67,7 @@ function endCut(){cut=null;if(card)card.style.visibility='hidden';}
 function cutFrame(){const c=cut,a=c.age,out=c.dur-a,k=Math.min(ease(a/(c.still?.12:RULE.rise)),ease(out/(c.still?.12:RULE.fall)));card.style.opacity=c.still?k.toFixed(3):'1';card.style.transform=c.still?'none':'translateX('+((c.left?-1:1)*(1-k)*104).toFixed(1)+'%)';
  const f=Math.floor(a*12);if(f===c.drawn)return;c.drawn=f;const cv=card.cv,b=G(()=>card.getBoundingClientRect(),null),dpr=clamp(G(()=>devicePixelRatio,1)||1,1,2),w=Math.round((b?.width||300)*dpr),h=Math.round((b?.height||220)*dpr);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}
  const x=cv.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,w,h);const g=x.createRadialGradient(w*.5,h*.62,h*.05,w*.5,h*.62,h*.85);if(g?.addColorStop){g.addColorStop(0,c.tone);g.addColorStop(1,'rgba(11,13,14,0)');x.globalAlpha=.42;x.fillStyle=g;x.fillRect(0,0,w,h);}
- const P=c.pose,pm=P&&(P.image||ask(P.path)),F=c.fx,fm=F&&ask(F.path);x.save();x.translate(w*.5,0);x.scale(c.left?1:-1,1);/* 그림은 오른쪽을 본다 → 화면 가운데 쪽을 보게 */
+ let P=c.pose;const pm=P&&(P.image||ask(P.path));if(pm&&P.rect&&!P.fit)P=c.pose={...measure(P,pm),fit:true};/* 표에서 온 칸도, 늦게 온 그림도 그릴 때 한 번 잰다 */const F=c.fx,fm=F&&ask(F.path);x.save();x.translate(w*.5,0);x.scale(c.left?1:-1,1);/* 그림은 오른쪽을 본다 → 화면 가운데 쪽을 보게 */
  if(fm&&!c.still){const n=Math.min(F.n-1,Math.floor(a*F.fps)),s=h*1.5*(F.scale>0?Math.min(F.scale,1.35):1);x.globalAlpha=.7;x.drawImage(fm,(n%F.cols)*F.cell,Math.floor(n/F.cols)*F.cell,F.cell,F.cell,-s*.5-w*.1,h*1.02-s*F.py/F.cell,s,s);}
  if(pm){const n=P.rect?0:c.still?Math.min(3,P.n-1):Math.min(P.n-1,a<.5?Math.floor(a*8):a<1.25?3:4+Math.floor((a-1.25)*8)),r=P.rect||[n*P.cell,0,P.cell,P.cell],{s,cx,y}=place(P,w,h);x.globalAlpha=1;if(P.back)x.scale(-1,1);x.drawImage(pm,r[0],r[1],r[2],r[3],-cx*s,y,r[2]*s,r[3]*s);}
  x.restore();x.globalAlpha=1;}
