@@ -17240,7 +17240,34 @@
     "samong-set-r1622-rf.js",
     "samong-set-r1623-re.js",
     "assets/r1590/l301-boss-fallen-knight.glb",
-    "boss3d-atelier-r1590.js"
+    "boss3d-atelier-r1590.js",
+    "assets/r1620/atlas/reset10.webp",
+    "assets/r1620/atlas/reset11.webp",
+    "assets/r1620/atlas/reset12.webp",
+    "assets/r1620/atlas/reset13.webp",
+    "assets/r1620/atlas/reset9.webp",
+    "assets/r1620/decal/blackflow-end.webp",
+    "assets/r1620/decal/blackflow.webp",
+    "assets/r1620/decal/blackwater-seep.webp",
+    "assets/r1620/decal/caneshadow.webp",
+    "assets/r1620/decal/ember.webp",
+    "assets/r1620/decal/lilypads.webp",
+    "assets/r1620/decal/manuscript.webp",
+    "assets/r1620/decal/nametags.webp",
+    "assets/r1620/decal/orderseam.webp",
+    "assets/r1620/decal/plankx.webp",
+    "assets/r1620/decal/plankxe.webp",
+    "assets/r1620/decal/planky.webp",
+    "assets/r1620/decal/plankye.webp",
+    "assets/r1620/decal/wardtile.webp",
+    "assets/r1620/tiles/balrogcath.webp",
+    "assets/r1620/tiles/hangcorridor.webp",
+    "assets/r1620/tiles/leanvillage.webp",
+    "assets/r1620/tiles/lessonroom.webp",
+    "assets/r1620/tiles/popupstreet.webp",
+    "assets/r1620/tiles/redbridge.webp",
+    "assets/r1620/tiles/swampdoor.webp",
+    "samong-set-r1624-rd.js"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -18315,5 +18342,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "aca86a459f18f9d13b94dd11364909ad4b1f0c58ad5e09b3ddae23e1b863b6ac"
+  "runtimeManifestSHA256": "ba8664c9a97df1aa815d63700516a603da4434ba6460d159d2d23c1139acabed"
 }
