@@ -14,7 +14,7 @@ const cam=new T.OrthographicCamera(-2,2,2,-2,.01,80),K=.96;let A=null,I=null,sc=
 {const m=new T.Mesh(new T.CircleGeometry(.36,32).rotateX(-Math.PI/2),new T.ShaderMaterial({transparent:true,depthWrite:false,vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 u;void main(){float d=length(u-.5)*2.;gl_FragColor=vec4(.03,.02,.02,.42*(1.-smoothstep(.1,1.,d)));}'}));m.position.y=.004;shadow=m;S.add(m);}
 window.api={
  async load(hero,opt={}){const [g,b]=await Promise.all([new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('./out/'+hero+'-3d.glb'),fetch('./out/'+hero+'-motion.bin').then(r=>r.arrayBuffer())]);G.clear();G.add(g.scene);A=window.__STORYWORLD_HERO_LOOK_R1600__.mount(T,g.scene,b,hero,opt);S.add(A.trail.mesh);if(A.shade){A.shade.mesh.position.y=.004;S.add(A.shade.mesh);shadow.visible=false;}window.A=A;return A.bones.length;},
- look:()=>A,
+ look:()=>A,dbg:()=>({T,S,G,cam}),
  scenario(list,o={}){sc=list.slice().sort((a,b)=>a[0]-b[0]);k=0;t=0;yawT=(o.yaw??0);dt=1/(o.fps||60);I={x:0,y:0,z:0,yaw:yawT,moving:false,vel:[0,0]};A.rig.reset();focus=[0,0,0];api.adv(0);},
  adv(to){while(t<to-1e-9||to===0){while(k<sc.length&&sc[k][0]<=t+1e-9){const c=sc[k++][1];if(c.yaw!==undefined)yawT=c.yaw;if(c.snap)I.yaw=yawT;if(c.jump){I.x+=c.jump[0];I.z+=c.jump[1];}for(const n of ['moving','vel','attack','skill','guard','dead','hurt'])if(n in c)I[n]=c[n];}
    let d=yawT-I.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));I.yaw+=d*Math.min(1,dt*9);if(I.moving){I.x+=I.vel[0]*dt;I.z+=I.vel[1]*dt;}A.update(to===0?0:dt,I);if(to===0)break;t+=dt;}},

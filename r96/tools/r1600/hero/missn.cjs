@@ -1,0 +1,7 @@
+const fs=require('fs'),vm=require('vm');const w={console,Math,Map,WeakMap,Float64Array,Float32Array,Int16Array,Int8Array,Uint8Array,Uint16Array,Uint32Array,DataView,ArrayBuffer,TextDecoder,JSON,Object,Array,Number,String,Set,WeakSet,Symbol,Error};w.window=w;
+vm.runInNewContext(fs.readFileSync('/home/user/m0/r96/client-source/hero-rig-r1600.js','utf8'),w);const RIG=w.__STORYWORLD_HERO_RIG_R1600__;
+const b=fs.readFileSync('/tmp/w/out/neon-motion.bin'),m=RIG.readMotion(b.buffer.slice(b.byteOffset,b.byteOffset+b.length));
+for(const fps of [60,20]){const r=RIG.create(m.def,m,{}),I={x:0,y:0,z:0,yaw:0,moving:false,vel:[0,0]};let id=0;const out=[];for(let i=0;i<fps*.5;i++)r.step(1/fps,I);
+for(let f=0;f<2.8*fps;f++){const k=Math.floor(f/fps/m.stroke+1e-6);if(k<5&&k+1!==id){id=k+1;I.attack={id,lead:m.hit,cd:m.stroke};}r.step(1/fps,I);if(r.arms[0].miss>.004)out.push([+(f/fps).toFixed(2),r.state.kind,+r.arms[0].miss.toFixed(3)]);}console.log(fps,JSON.stringify(out));}
+// thrust path
+{const r=RIG.create(m.def,m,{}),I={x:0,y:0,z:0,yaw:0,moving:false,vel:[0,0]};for(let i=0;i<30;i++)r.step(1/120,I);I.attack={id:1,lead:m.hit,cd:m.stroke};let p=null;for(let f=0;f<34;f++){r.step(1/120,I);const a=[0,0,0],c=[0,0,0];r.blade(a,1.17);r.blade(c,0);const u=a.map((v,i)=>v-c[i]),n=Math.hypot(...u);if(p){const d=a.map((v,i)=>v-p[i]),l=Math.hypot(...d);console.log(((f+1)/120).toFixed(3),'v',(l*120).toFixed(1),'along',(d.reduce((s,x,i)=>s+x*u[i],0)/l/n).toFixed(2),'tip',a.map(v=>v.toFixed(2)).join(' '));}p=a.slice();}}

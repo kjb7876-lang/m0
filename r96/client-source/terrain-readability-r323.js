@@ -29,7 +29,7 @@ function roleMaterials(r){
  add(r.wallCapMaterial61,'cap');
  return roles;
 }
-function installMaterial(m,role,enabled=on){
+function installMaterial(m,role,enabled=on,own=null){
  if(!m||!ROLES[role]||m.isShaderMaterial||m.isRawShaderMaterial)return;
  let state=states.get(m);
  if(!state&&!enabled)return;
@@ -57,14 +57,16 @@ function installMaterial(m,role,enabled=on){
   m.needsUpdate=true;
  }
  if(state.enabled!==enabled){state.enabled=enabled;m.needsUpdate=true;}
- state.role=role;const v=ROLES[role];
+ state.role=role;const v=own?.[role]||ROLES[role];
  state.gain.value[0]=enabled?v[0]:1;state.gain.value[1]=enabled?v[1]:1;state.gain.value[2]=enabled?v[2]:1;
 }
 function sync(r){try{stats.frames++;
  // The rose-house checkerboard already has strong inverse value separation.
  // Preserve its black tiles and pale walls instead of lifting a healthy theme.
  const preserve=r.r118TileLook==='rosehouse'||r.terrainArt?.r118Tiles?.file==='rosehouse';preservedTheme=preserve?'rosehouse':null;
- for(const[m,role]of roleMaterials(r))installMaterial(m,role,on&&!preserve);
+ // R1740: a dressed story map may ask for its own floor/wall/cap value step (sunlit ward, bleached desert, soot-black shrine).
+ const own=window.__STORYWORLD_STORY_SET_R1740__?.tone?.(r)||null;
+ for(const[m,role]of roleMaterials(r))installMaterial(m,role,on&&!preserve,own);
  }catch(e){fail(e);}}
 function attach(){
  const r=window.__STORYWORLD_PHASE1__?.controller?.state?.three,gl=r?.renderer;
