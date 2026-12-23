@@ -19,16 +19,19 @@ function world(opt={}){
  sb.actorHeight=()=>66;sb.maxHP=()=>100;
  sb.project=(x,y)=>({x:500+(x-y)*24,y:(x+y)*12});sb.facing=(dx,dy)=>(dx-dy)<0?'left':'right';
  sb.moveActor=(a,dx,dy)=>{a.x+=dx;a.y+=dy;};sb.blink=()=>{};sb.tick=dt=>{sb.time+=dt;};sb.draw=()=>{};sb.fx=()=>null;sb.heroArt={};sb.HEROES={slayer:{},hwando:{},lauren:{}};
- sb.drawEnemy=()=>{};sb.hitEnemy=()=>true;sb.drawEffect=()=>{};sb.drawExits=()=>{};sb.basicAttack=()=>{};sb.special=()=>{};
+ sb.drawEnemy=()=>{};sb.hitEnemy=()=>true;sb.drawEffect=()=>{};sb.drawExits=()=>{};sb.basicAttack=()=>{sb.player.attackCD=.4;};sb.liveEnemies=()=>sb.room.enemies.filter(e=>e.hp>0);sb.special=()=>{};
  sb.window=sb;sb.globalThis=sb;vm.createContext(sb);
  vm.runInContext(fs.readFileSync(path.join(R,'runtime-text','dist','phase1.js'),'utf8'),sb);
  const D=new sb.StoryPhase1.DrawCommands({canvas:{width:960,height:540},makeCanvas:()=>({getContext:()=>({setTransform(){},drawImage(){}})}),measureText:()=>({width:1})});
  sb.ctx=D;sb.calls=[];
  // 엔진 영웅 그리기 모양: 결계 원 + 옛 몸 그림(발 = project(player))
  sb.drawHero=function(){const p=sb.player,q=sb.project(p.x,p.y);sb.calls.push({x:p.x,y:p.y,a:sb.ctx.globalAlpha});
-  sb.ctx.scope({id:'hero:'+p.id,kind:'hero',x:p.x,y:p.y,bodyPath:'assets/none.webp'},()=>{if(opt.barrier!==false)sb.ctx.drawImage(ART.barrier,q.x-33,q.y-58,66,66);sb.ctx.drawImage(ART.old,q.x-14,q.y-66,28,66);});};
+  sb.ctx.scope({id:'hero:'+p.id,kind:'hero',x:p.x,y:p.y,bodyPath:'assets/none.webp'},()=>{if(opt.barrier!==false)sb.ctx.drawImage(ART.barrier,q.x-33,q.y-58,66,66);sb.ctx.drawImage(ART.old,q.x-14,q.y-66,28,66);if(opt.floor)sb.shadow(q.x,q.y,18,{});});};
  vm.runInContext(C('play-r113.js'),sb);
  if(opt.ink)vm.runInContext(C('hwando-ink-r945.js'),sb);
+ // 발밑 표시·테두리 빛은 게임과 같은 차례(분신 덧씌우기들보다 바깥)로 싣는다
+ if(opt.floor){const g=new Proxy({},{get:(_,k)=>k==='createRadialGradient'||k==='createLinearGradient'?()=>({addColorStop(){}}):()=>{},set:()=>true});sb.document.createElement=()=>({style:{},width:0,height:0,getContext:()=>g});sb.shadow=()=>{};
+  for(const f of ['feet-r143.js','light-atmos-r300.js'])vm.runInContext(C(f),sb);}
  // 바깥 덧씌우기: slayer-r351.js draw()/pickBody() 와 같은 규칙(가장 큰 몸 → 새 시트로 바꿔 영웅 자리에, 같은 옛 그림은 겹침으로 지움)
  sb.ART=ART;vm.runInContext(`{const base=drawHero;drawHero=function(...a){const rec=ctx,st=rec.commands.length;const r=base.apply(this,a);
   let best=null,bh=0;for(let i=st;i<rec.commands.length;i++){const c=rec.commands[i];if(c.kind!=='image'||c.owner?.kind!=='hero'||!c.points)continue;if(/barrier/.test(c.sourcePath))continue;const hh=Math.abs(c.points[3][1]-c.points[0][1]);if(hh>bh){bh=hh;best=c;}}
@@ -120,4 +123,15 @@ function egoRig(){const w={},cmds=[];vm.runInNewContext(C('ego-motion-r1048-shee
  ok('영웅 몸은 테두리 대상',count([c('assets/r1139/ego/slash-right.webp'),c('http://x/m0/assets/r389/slayer/attack-e.webp')])[0]===2);
  ok('영웅 오라·소용돌이 그림은 테두리 대상이 아니다',count([c('assets/r100/sig-aura-red.webp'),c('http://x/m0/assets/r100/sig-gather-red.webp'),c('http://x/m0/assets/r100/sig-aura-blue.webp?v=2')])[0]===0,count([c('assets/r100/sig-aura-red.webp')]));
  ok('적 몸 판정은 그대로',count([c('assets/r380/mobs/a.webp','enemy:9','enemy')])[1]===1);}
+// ⑪ 분신 발밑: '내 위치' 흰 타원(R143)은 조종 영웅 발밑에만, 등 뒤 테두리 빛(R300)은 분신 몸과 같이 옅어진다
+{const sb=world({floor:true}),rings=f=>f.filter(c=>c.kind==='stroke'&&c.style.strokeStyle==='#c4e3db'),rim=(f,x)=>f.filter(c=>c.kind==='image'&&c.owner?.kind==='contact'&&Math.abs(c.points[3][1]-c.points[0][1])>40&&Math.abs(mid(c)-sb.project(x[0],x[1]).x)<2);
+ const f0=sb.frame();ok('분신 없음: 내 위치 타원 하나, 영웅 빛 하나(.55)',rings(f0).length===1&&rim(f0,[10,10]).length===1&&Math.abs(rim(f0,[10,10])[0].style.globalAlpha-.55)<1e-6,[rings(f0).length,rim(f0,[10,10]).map(c=>c.style.globalAlpha)]);
+ cl(sb).spawn(13,8,{life:.4,alpha:.3});cl(sb).spawn(6,13,{life:.4,alpha:.65});sb.time+=.05;const f=sb.frame();
+ ok('분신 둘: 내 위치 타원은 여전히 하나, 영웅 발밑',rings(f).length===1&&Math.abs(rings(f)[0].paths[0].points.reduce((a,p)=>a+p[0],0)/rings(f)[0].paths[0].points.length-sb.project(10,10).x)<2,rings(f).length);
+ const r1=rim(f,[13,8]),r2=rim(f,[6,13]);ok('분신 빛은 그 분신 몸의 투명도를 따른다',r1.length===1&&r2.length===1&&r1[0].style.globalAlpha<=.3*.55+1e-6&&r2[0].style.globalAlpha<=.65*.55+1e-6&&r2[0].style.globalAlpha>r1[0].style.globalAlpha,[r1,r2].map(l=>l.map(c=>c.style.globalAlpha)));
+ ok('영웅 빛은 그대로',Math.abs(rim(f,[10,10])[0]?.style.globalAlpha-.55)<1e-6,rim(f,[10,10]).map(c=>c.style.globalAlpha));
+ sb.time+=1;sb.frame();ok('분신이 사라진 뒤 타원 하나, 오류 없음',rings(sb.frame()).length===1&&sb.__STORYWORLD_FEET_R143__.inspect().stats.errors===0,sb.__STORYWORLD_FEET_R143__.inspect());}
+{const sb=world({floor:true,ink:true,hero:'hwando'}),I=sb.__STORYWORLD_HWANDO_INK_R945__;Object.assign(sb.room.enemies[0],{x:11.2,y:9.4});I.force('clones');sb.basicAttack();sb.time+=.5;
+ const f=sb.frame(),s0=I.inspect(),ink=f.filter(c=>c.owner?.r945Clone&&c.kind==='image');ok('수묵 분신 7체가 그려진다(검사 준비)',s0.clones.length===7&&ink.length>=7&&s0.errors===0,[s0.clones.length,ink.length,s0.lastError]);
+ ok('수묵 분신 7체 옆에서도 내 위치 타원은 하나, 영웅 발밑',f.filter(c=>c.kind==='stroke'&&c.style.strokeStyle==='#c4e3db').length===1,f.filter(c=>c.kind==='stroke'&&c.style.strokeStyle==='#c4e3db').length);}
 console.log(`R1785 clone bodies: ${n-bad}/${n}`);if(bad)process.exitCode=1;

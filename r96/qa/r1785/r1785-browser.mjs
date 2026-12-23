@@ -17,21 +17,22 @@ const calm=()=>p.evaluate(()=>{const Z=window.__STORYWORLD_SURVIVAL_R600__;try{Z
 await calm();await p.evaluate(()=>window.__STORYWORLD_CHEAT777__?.activate?.('777'));await p.waitForFunction(()=>!loading,null,{timeout:100000});await calm();
 await p.waitForFunction(()=>window.__STORYWORLD_HWANDO3D_R1302__.inspect().shown===true,null,{timeout:90000});
 await p.evaluate(()=>{auto=false;const T=window.__STORYWORLD_PHASE1__.controller.state.three,sc=T.commands,cur=sc.render,K=window.__K={rows:[]};
- const w=function(cmds){const r=cur.apply(this,arguments);try{K.rows=[];K.kinds=[...new Set(cmds.map(c=>c?.kind))];const h=actorHeight(),t0=project(player.x,player.y),t1=project(player.x+1,player.y),tile=Math.hypot(t1.x-t0.x,t1.y-t0.y);
+ const w=function(cmds){const r=cur.apply(this,arguments);try{K.rows=[];K.kinds=[...new Set(cmds.map(c=>c?.kind))];K.rings=cmds.filter(c=>c?.kind==='stroke'&&c.style?.strokeStyle==='#c4e3db').length;const h=actorHeight(),t0=project(player.x,player.y),t1=project(player.x+1,player.y),tile=Math.hypot(t1.x-t0.x,t1.y-t0.y);
   for(const c of cmds){const o=c?.owner||{};if(c?.kind!=='image'||!Array.isArray(c.points)||!(o.kind==='hero'||/^r(350|448):(ghost|over):hero/.test(String(o.id))))continue;const xs=c.points.slice(0,4).map(q=>q[0]),ys=c.points.slice(0,4).map(q=>q[1]),H=Math.max(...ys)-Math.min(...ys),s=String(c.sourcePath||''),q=project(o.x,o.y),mx=(Math.min(...xs)+Math.max(...xs))/2;
    const sigil=/barrier/.test(s),body=!sigil&&!/sigil|aura|glow|shield|effect|\/fx|thread|r100\/sig-|r1139\/ego\//.test(s)&&H>h*.55&&H<h*3.2;K.rows.push({sigil,body,ghost:o.kind!=='hero',ink:!!o.r945Clone,out:c.r409Outlined||null,s:s.slice(-90),x:o.x,y:o.y,off:(mx-q.x)/tile,offP:(mx-t0.x)/tile,a:c.style?.globalAlpha??1});}}catch(e){K.err=String(e);}return r;};
  for(const k of Object.keys(cur))w[k]=cur[k];w.__r1304=true;sc.render=w;
  const base=tick;tick=function(){const r=base.apply(this,arguments);for(const e of room.enemies){if(K.pin&&e===K.pin.e){e.x=K.pin.x;e.y=K.pin.y;e.hp=e.maxHp=1e8;e.speed=0;e.attack=null;e.rangedWindup=0;e.visible=true;}else if(e.hp>0){e.x=player.x+300;e.y=player.y+300;e.visible=false;e.speed=0;}}return r;};
  K.place=(dx,dy)=>{const e=room.enemies.find(v=>v.hp>0&&!v.boss&&!/둥지/.test(v.name))||room.enemies.find(v=>v.hp>0);K.pin={e,x:player.x+dx,y:player.y+dy};};
  K.ready=()=>{player.attackCD=player.specialCD=player.ultimateCD=player.blinkCD=0;try{window.__STORYWORLD_SKILLS_R181__?.resetCooldowns?.();}catch(_){}};
- K.look=()=>{const i=window.__STORYWORLD_HWANDO3D_R1302__.inspect();return {shown:i.shown,op:i.opacity,P:[player.x,player.y],clones:window.__STORYWORLD_CLONE_R767__.list().map(c=>[c.x,c.y,c.alpha]),rows:K.rows,kinds:K.kinds,err:K.err};};window.__Q.man=true;});
+ K.look=()=>{const i=window.__STORYWORLD_HWANDO3D_R1302__.inspect();return {shown:i.shown,op:i.opacity,P:[player.x,player.y],clones:window.__STORYWORLD_CLONE_R767__.list().map(c=>[c.x,c.y,c.alpha]),rows:K.rows,kinds:K.kinds,rings:K.rings,err:K.err};};window.__Q.man=true;});
 // 그림은 그 걸음과 같은 순간에 떠야 한다(WebGL 버퍼는 다음 순간 비워진다)
 const step=async(ms=66,name='')=>{const [v,img]=await p.evaluate(([ms,pic])=>{player.hp=maxHP();window.__Q.step(ms);const v=window.__K.look();return [v,pic?window.__STORYWORLD_PHASE1__.controller.state.three.renderer.domElement.toDataURL('image/jpeg',.92):null];},[ms,!!(OUT&&name)]);if(img)fs.writeFileSync(path.join(OUT,name+'.jpg'),Buffer.from(img.split(',')[1],'base64'));return v;};
-// 한 장면의 흠: 분신 자리 밖 몸 · 영웅 자리에 겹친 2D 몸 · 몸 없는 분신 · 불투명한 분신 · 분신의 흰 테두리·유령 · 결계 원 찌꺼기 · 남은 자리표
+// 한 장면의 흠: 분신 자리 밖 몸 · 영웅 자리에 겹친 2D 몸 · 몸 없는 분신 · 불투명한 분신 · 분신의 흰 테두리·유령 · 결계 원 찌꺼기 · 분신 발밑의 '내 위치' 타원 · 남은 자리표
 function flaws(v){const f=[],B=v.rows.filter(r=>r.body);
  for(const r of B){const d=Math.hypot(r.x-v.P[0],r.y-v.P[1]);if(Math.abs(r.off)>1.1)f.push('자리 밖 '+r.off.toFixed(1)+'칸 '+r.s);else if(v.shown&&d<.3&&!r.ink&&!v.clones.some(c=>Math.hypot(c[0]-r.x,c[1]-r.y)<.06))f.push((r.ghost?'영웅 위 2D 유령 ':'영웅 위 2D 몸 ')+r.s);if(d>.3&&!r.ink&&r.ghost)f.push('분신 유령 '+r.s);}
  for(const c of v.clones){const own=B.filter(r=>!r.ghost&&!r.ink&&Math.hypot(r.x-c[0],r.y-c[1])<.06&&Math.abs(r.off)<=1.1);if(c[2]>0&&own.length!==1&&!v.clones.some(q=>q!==c&&Math.hypot(q[0]-c[0],q[1]-c[1])<.06))f.push('분신 몸 '+own.length+'장');if(own.some(r=>r.a>c[2]+.01))f.push('분신이 불투명 '+own[0].a);if(own.some(r=>r.out))f.push('분신 흰 테두리');if(own.some(r=>/-(front|back)\.|directions-[a-z-]*(front|back)/.test(r.s)))f.push('분신이 앞·뒤 그림 '+own[0].s);}
  if(v.shown&&v.rows.some(r=>r.sigil&&(r.ghost||Math.hypot(r.x-v.P[0],r.y-v.P[1])>.3)&&!r.ink))f.push('결계 원 찌꺼기');
+ if(v.rings>1)f.push('내 위치 타원 '+v.rings+'개');
  if(v.kinds?.includes('r1785'))f.push('자리표 남음');if(v.err)f.push(v.err);return f;}
 for(const h of HEROES){await calm();
  await p.evaluate(async([h,base])=>{try{await ensureImages(heroPaths(base));}catch(_){}player.personaHeroR1113=h==='persona';player.egoSovereignR1046=h==='ego';player.hero=base;player.moving=false;player.attackAnim=0;for(let i=0;i<8;i++){window.__Q.step(66);await new Promise(r=>setTimeout(r,60));}},[h,baseOf(h)]);
