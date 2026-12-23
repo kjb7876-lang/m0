@@ -1,0 +1,7 @@
+import fs from 'node:fs';import {pathToFileURL} from 'node:url';
+const {MeshoptDecoder}=await import(pathToFileURL('/home/user/m0/r96/runtime-text/vendor/three/examples/jsm/libs/meshopt_decoder.module.js').href);await MeshoptDecoder.ready;
+for(const h of process.argv.slice(2)){const glb=fs.readFileSync(`/tmp/w/out/${h}-3d.glb`),jl=glb.readUInt32LE(12),j=JSON.parse(glb.subarray(20,20+jl)),body=glb.subarray(28+jl);
+const pr=j.meshes[0].primitives[0],a=j.accessors[pr.attributes.POSITION],v=j.bufferViews[a.bufferView],e=v.extensions.EXT_meshopt_compression,q=new Uint8Array(e.count*e.byteStride);MeshoptDecoder.decodeGltfBuffer(q,e.count,e.byteStride,body.subarray(e.byteOffset||0,(e.byteOffset||0)+e.byteLength),e.mode,e.filter);
+const S=e.byteStride,dv=new DataView(q.buffer),jo=j.accessors[pr.attributes.JOINTS_0].byteOffset,wo=j.accessors[pr.attributes.WEIGHTS_0].byteOffset;const M=new Map();let dup=0,bad=0,worst=0,hist=[0,0,0,0];
+for(let i=0;i<e.count;i++){const k=[0,2,4].map(o=>dv.getInt16(i*S+o,true)).join();const w={};for(let t=0;t<4;t++){const x=q[i*S+wo+t];if(x)w[q[i*S+jo+t]]=(w[q[i*S+jo+t]]||0)+x;}if(!M.has(k)){M.set(k,w);continue;}dup++;const o=M.get(k);let d=0;for(const b of new Set([...Object.keys(w),...Object.keys(o)]))d+=Math.abs((w[b]||0)-(o[b]||0));if(d>0)bad++;hist[d<=2?0:d<=8?1:d<=40?2:3]+=d>0?1:0;worst=Math.max(worst,d);}
+console.log(h,'verts',e.count,'dups',dup,'weights differ',bad,'worst/510',worst,'hist(<=2,<=8,<=40,>40)',hist);}

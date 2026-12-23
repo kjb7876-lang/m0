@@ -29,19 +29,20 @@ def prim(V,CN,UV,F,o,w,name,rigid=False):
     J=np.array(o)[vi].astype(int);J=np.where(W8>0,J,0)
     n=len(U_);rec=np.zeros(n,dtype=[('p','<i2',4),('n','i1',4),('uv','<u2',2),('j','u1',4),('w','u1',4)]);rec['p'][:,:3]=p[vi];rec['n'][:,:3]=U_[:,1:4];rec['uv']=U_[:,4:6];rec['j']=J;rec['w']=W8
     rec.tofile(f'/tmp/w/out/{name}.vtx');ix.astype('<u4').tofile(f'/tmp/w/out/{name}.idx');return dict(name=name,verts=n,tris=len(ix),min=[int(x) for x in rec['p'][:,:3].min(0)],max=[int(x) for x in rec['p'][:,:3].max(0)])
+ARMS=dict(slayer=('sword-closed','sword',None),neon=('neon-spear','spear','neon_cfg'))     # hero -> mesh file, primitive name, module with the grip numbers
 def quat(R):
     from scipy.spatial.transform import Rotation as Q;return Q.from_matrix(R).as_quat()
 if __name__=='__main__':
     hero=sys.argv[1] if len(sys.argv)>1 else 'slayer'
-    d=np.load(f'/tmp/w/rig/{hero}-clean.npz');V,F=d['V'],d['F'];UV=np.load(f'/tmp/w/tex/{hero}-uv.npy');names=[str(n) for n in d['names']];par=[int(x) for x in d['par']];pos=d['pos'];R=d['R']
-    s=np.load('/tmp/w/tex/sword-closed.npz')
-    # the sword hangs on its own bone below the right hand (rest: closed fist round the handle)
-    from ctrl import Ctrl,Rig
-    rig=Rig(f'/tmp/w/rig/{hero}-clean.npz');c=Ctrl(rig);i=rig.ix['Weapon_Socket_R'];palm=np.array(c.w['palm'])*[-1,1,1];Wr=np.stack([[0,0,1.],[0,-1.,0],[1.,0,0]],1)
-    names.append('Weapon');par.append(i);P2=np.r_[pos,(palm-Wr[:,1]*c.w['gR'])[None]];R2=np.r_[R,Wr[None]];wi=len(names)-1
-    prims=[prim(V,smooth(V,F),UV,F,d['o'],d['w'],'body')]
-    # the sword is steel: a plain mesh hanging on its bone, no skinning
-    prims.append(prim(s['V'],s['CN'],s['UV'],s['F'],None,None,'sword',rigid=True))
+    d=np.load(f'/tmp/w/rig/{hero}-clean.npz');V,F=d['V'],d['F'];UV=np.load(f'/tmp/w/tex/{hero}-uv-final.npy' if hero!='slayer' else f'/tmp/w/tex/{hero}-uv.npy');names=[str(n) for n in d['names']];par=[int(x) for x in d['par']];pos=d['pos'];R=d['R']
+    P2,R2=pos,R;prims=[prim(V,smooth(V,F),UV,F,d['o'],d['w'],'body')]
+    if hero in ARMS:
+        # the sword hangs on its own bone below the right hand (rest: closed fist round the handle). it is steel: a plain mesh, no skinning
+        file,part,cfg=ARMS[hero];s=np.load(f'/tmp/w/tex/{file}.npz')
+        from ctrl import Ctrl,Rig
+        sys.path.insert(0,'/tmp/w/h');rig=Rig(f'/tmp/w/rig/{hero}-clean.npz');c=Ctrl(rig,__import__(cfg).WEAPON if cfg else None);i=rig.ix['Weapon_Socket_R'];palm=np.array(c.w['palm'])*[-1,1,1];Wr=np.stack([[0,0,1.],[0,-1.,0],[1.,0,0]],1)
+        names.append('Weapon');par.append(i);P2=np.r_[pos,(palm-Wr[:,1]*c.w['gR'])[None]];R2=np.r_[R,Wr[None]]
+        prims.append(prim(s['V'],s['CN'],s['UV'],s['F'],None,None,part,rigid=True))
     nodes=[]
     for k,n in enumerate(names):
         p=par[k];t=P2[k] if p<0 else R2[p].T@(P2[k]-P2[p]);q=quat(R2[k] if p<0 else R2[p].T@R2[k]);nodes.append(dict(name=n,parent=p,t=[float(x) for x in t],q=[float(x) for x in q],ibm=[float(x) for x in np.r_[np.c_[R2[k].T/S,-R2[k].T@P2[k]],[[0,0,0,1]]].T.reshape(-1)]))

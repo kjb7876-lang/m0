@@ -17490,7 +17490,11 @@
     "assets/r1740/tiles/m3door.webp",
     "assets/r1740/tiles/m4ward.webp",
     "story-set-r1740-m.js",
-    "story-set-r1740.js"
+    "story-set-r1740.js",
+    "assets/r1600/neon-3d.glb",
+    "assets/r1600/neon-motion.bin",
+    "assets/r1600/seoha-3d.glb",
+    "assets/r1600/seoha-motion.bin"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -18565,5 +18569,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "f7fc4f1997552db9185f995a1a0daa81f9d8cf6275580215bfa2b414125cd7a3"
+  "runtimeManifestSHA256": "6fdec3b83aff19944fb8fa0f97d270fedbb6f47f0711d310496a7aa941829b8e"
 }
