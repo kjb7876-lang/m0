@@ -21,9 +21,9 @@
  const U=()=>(typeof TILE==='number'?TILE:34)*(typeof zoom==='number'?zoom:1);
  // 세기별 값: filter 는 R114 필터 뒤에 붙는다(녹·피 쪽 색), vig 피빛 가장자리, torch 영웅 횃불빛, fog 안개, light 화로 불빛
  const TONE={off:null,
-  low:{filter:' sepia(.06) hue-rotate(-5deg) contrast(1.04)',rust:.08,shade:.08,vig:.24,torch:.10,fog:.06,light:.14,embers:6},
-  mid:{filter:' sepia(.1) hue-rotate(-8deg) saturate(.9) contrast(1.08)',rust:.12,shade:.14,vig:.36,torch:.14,fog:.09,light:.20,embers:10},
-  high:{filter:' sepia(.16) hue-rotate(-10deg) saturate(.82) contrast(1.12)',rust:.18,shade:.2,vig:.46,torch:.18,fog:.12,light:.26,embers:14}};
+  low:{filter:' sepia(.06) hue-rotate(-5deg) contrast(1.04)',rust:.08,shade:.04,vig:.24,torch:.20,fog:.06,light:.14,embers:6},
+  mid:{filter:' sepia(.1) hue-rotate(-8deg) saturate(.9) contrast(1.08)',rust:.12,shade:.06,vig:.36,torch:.28,fog:.09,light:.20,embers:10},
+  high:{filter:' sepia(.16) hue-rotate(-10deg) saturate(.82) contrast(1.12)',rust:.18,shade:.1,vig:.46,torch:.34,fog:.12,light:.26,embers:14}};
  const tone=()=>TONE[prefs.tone]||null;
  // R810 불면귀 밤: 두 구역은 녹·피 쪽 세피아·붉은 색조 돌림을 빼고 대비만 — 세피아가 남색 달빛을 누런 모래빛으로 덮었다(헤드리스 실측 파랑-빨강 -0.03~-0.04).
  //  세기 끔(off)이면 그대로 끔. 다른 지역은 그대로.
@@ -38,10 +38,11 @@
   for(let i=0;i<60;i++){const x=r()*256,y=r()*256,rr=24+r()*60;for(const[dx,dy]of[[0,0],[256,0],[-256,0],[0,256],[0,-256]]){const gr=g.createRadialGradient(x+dx,y+dy,0,x+dx,y+dy,rr);gr.addColorStop(0,'rgba(120,118,128,.16)');gr.addColorStop(1,'rgba(120,118,128,0)');g.fillStyle=gr;g.fillRect(x+dx-rr,y+dy-rr,rr*2,rr*2);}}
   return c.toDataURL('image/png');}
  function ensureHost(){if(host?.isConnected)return host;const s=stageEl();if(!s)return null;host=document.createElement('div');host.id='darkR123';host.setAttribute('aria-hidden','true');
-  host.style.cssText='position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden';
-  host.innerHTML='<div data-d="rust" style="position:absolute;inset:0;mix-blend-mode:soft-light"></div><div data-d="vig" style="position:absolute;inset:0;mix-blend-mode:multiply"></div><div data-d="torch" style="position:absolute;inset:0;mix-blend-mode:soft-light"></div>'
-   +'<div data-d="fog" style="position:absolute;left:0;right:0;bottom:0;height:62%;overflow:hidden;mask-image:linear-gradient(to top,#000 0,#000 30%,transparent 100%);-webkit-mask-image:linear-gradient(to top,#000 0,#000 30%,transparent 100%)"><div data-d="fogi" style="position:absolute;left:-768px;top:-96px;width:calc(100% + 1536px);height:calc(100% + 192px);background-repeat:repeat;background-size:768px 768px;will-change:transform"></div></div>'
-   +'<canvas data-d="cv" style="position:absolute;inset:0;width:100%;height:100%"></canvas>';
+  // R1790: 묶음에 z-index 를 주면 안쪽 곱하기·부드러운 빛 겹이 묶음 안에 갇혀 장면과 못 섞이고 반투명 물감처럼 덮는다(검정이 떠서 뿌예짐). 높이는 겹마다 준다.
+  host.style.cssText='position:absolute;inset:0;pointer-events:none;overflow:hidden';
+  host.innerHTML='<div data-d="rust" style="z-index:2;position:absolute;inset:0;mix-blend-mode:soft-light"></div><div data-d="vig" style="z-index:2;position:absolute;inset:0;mix-blend-mode:multiply"></div><div data-d="torch" style="z-index:2;position:absolute;inset:0;mix-blend-mode:soft-light"></div>'
+   +'<div data-d="fog" style="z-index:2;position:absolute;left:0;right:0;bottom:0;height:62%;overflow:hidden;mask-image:linear-gradient(to top,#000 0,#000 30%,transparent 100%);-webkit-mask-image:linear-gradient(to top,#000 0,#000 30%,transparent 100%)"><div data-d="fogi" style="position:absolute;left:-768px;top:-96px;width:calc(100% + 1536px);height:calc(100% + 192px);background-repeat:repeat;background-size:768px 768px;will-change:transform"></div></div>'
+   +'<canvas data-d="cv" style="z-index:2;position:absolute;inset:0;width:100%;height:100%"></canvas>';
   if(getComputedStyle(s).position==='static')s.style.position='relative';s.appendChild(host);cv=host.querySelector('canvas');
   if(!document.getElementById('darkR123Style')){const st=document.createElement('style');st.id='darkR123Style';st.textContent='@keyframes darkR123Fog{from{transform:translate3d(0,0,0)}to{transform:translate3d(768px,96px,0)}}';document.head.appendChild(st);}
   return host;}

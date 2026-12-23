@@ -350,8 +350,9 @@
  let host=null,cv=null,parts=[],last=null,cur=null,banner=null,pendingBanner=null,pendingFx=null,fx=null,lastEra=null,lastYear=null,lastFloor=null,lastFloorZone=null,ac=null,tilted=null;
  function stageEl(){return typeof document!=='undefined'?document.getElementById('stage'):null;}
  function ensureHost(){if(host?.isConnected)return host;const s=stageEl();if(!s)return null;host=document.createElement('div');host.id='moodR123';host.setAttribute('aria-hidden','true');
-  host.style.cssText='position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden;display:none';
-  host.innerHTML='<div data-m="shade" style="position:absolute;inset:0;mix-blend-mode:multiply"></div><div data-m="tint" style="position:absolute;inset:0"></div><div data-m="fog" style="position:absolute;inset:0"></div><div data-m="narrow" style="position:absolute;inset:0"></div><canvas data-m="cv" style="position:absolute;inset:0;width:100%;height:100%"></canvas>';
+  // R1790: 묶음에 z-index 를 주면 안쪽 곱하기·부드러운 빛 겹이 묶음 안에 갇혀 장면과 못 섞이고 반투명 물감처럼 덮는다(검정이 떠서 뿌예짐). 높이는 겹마다 준다.
+  host.style.cssText='position:absolute;inset:0;pointer-events:none;overflow:hidden;display:none';
+  host.innerHTML='<div data-m="shade" style="z-index:2;position:absolute;inset:0;mix-blend-mode:multiply"></div><div data-m="tint" style="z-index:2;position:absolute;inset:0"></div><div data-m="fog" style="z-index:2;position:absolute;inset:0"></div><div data-m="narrow" style="z-index:2;position:absolute;inset:0"></div><canvas data-m="cv" style="z-index:2;position:absolute;inset:0;width:100%;height:100%"></canvas>';
   if(getComputedStyle(s).position==='static')s.style.position='relative';s.appendChild(host);cv=host.querySelector('canvas');return host;}
  const part=n=>host?.querySelector('[data-m="'+n+'"]');
  // R124: 화면 색을 통째로 바꾸는 분위기(흑과 백의 흑백)는 투명한 바깥까지 물들지 않게 R114 필터 사슬에 붙인다(cinema-r114 가 읽음).

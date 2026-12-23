@@ -1260,6 +1260,8 @@ jobs:
         run: node r96/qa/r1556/r1556-cpu-check.cjs && python3 r96/qa/r1556/r1556-sheets-check.py
       - name: R1785 hero clones keep their own place, fade and outline (survival skill 2D images) CPU check
         run: node r96/qa/r1785/r1785-cpu-check.cjs
+      - name: R1790 mood overlays blend with the scene instead of veiling it CPU check
+        run: node r96/qa/r1790/r1790-cpu-check.cjs
       - name: R1725 target name placement always ends (page freeze) CPU check
         run: node r96/qa/r1725/r1725-cpu-check.cjs
       - name: Check R1552 hits land with the 3D weapon, hit reactions, lunge and cinema zoom
