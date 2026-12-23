@@ -21,9 +21,9 @@
  const U=()=>(typeof TILE==='number'?TILE:34)*(typeof zoom==='number'?zoom:1);
  // 세기별 값: filter 는 R114 필터 뒤에 붙는다(녹·피 쪽 색), vig 피빛 가장자리, torch 영웅 횃불빛, fog 안개, light 화로 불빛
  const TONE={off:null,
-  low:{filter:' sepia(.06) hue-rotate(-5deg) contrast(1.04)',rust:.08,shade:.04,vig:.24,torch:.20,fog:.06,light:.14,embers:6},
-  mid:{filter:' sepia(.1) hue-rotate(-8deg) saturate(.9) contrast(1.08)',rust:.12,shade:.06,vig:.36,torch:.28,fog:.09,light:.20,embers:10},
-  high:{filter:' sepia(.16) hue-rotate(-10deg) saturate(.82) contrast(1.12)',rust:.18,shade:.1,vig:.46,torch:.34,fog:.12,light:.26,embers:14}};
+  low:{filter:' sepia(.06) hue-rotate(-5deg) contrast(1.04)',rust:.08,shade:.08,vig:.24,torch:.10,fog:.06,light:.14,embers:6},
+  mid:{filter:' sepia(.1) hue-rotate(-8deg) saturate(.9) contrast(1.08)',rust:.12,shade:.14,vig:.36,torch:.14,fog:.09,light:.20,embers:10},
+  high:{filter:' sepia(.16) hue-rotate(-10deg) saturate(.82) contrast(1.12)',rust:.18,shade:.2,vig:.46,torch:.18,fog:.12,light:.26,embers:14}};
  const tone=()=>TONE[prefs.tone]||null;
  // R810 불면귀 밤: 두 구역은 녹·피 쪽 세피아·붉은 색조 돌림을 빼고 대비만 — 세피아가 남색 달빛을 누런 모래빛으로 덮었다(헤드리스 실측 파랑-빨강 -0.03~-0.04).
  //  세기 끔(off)이면 그대로 끔. 다른 지역은 그대로.
@@ -43,7 +43,7 @@
  function ensureHost(){if(host?.isConnected)return host;const s=stageEl();if(!s)return null;host=document.createElement('div');host.id='darkR123';host.setAttribute('aria-hidden','true');
   // R1790: 묶음에 z-index 를 주면 안쪽 곱하기·부드러운 빛 겹이 묶음 안에 갇혀 장면과 못 섞이고 반투명 물감처럼 덮는다(검정이 떠서 뿌예짐). 높이는 겹마다 준다.
   host.style.cssText='position:absolute;inset:0;pointer-events:none;overflow:hidden';
-  host.innerHTML='<div data-d="rust" style="z-index:2;position:absolute;inset:0;mix-blend-mode:soft-light"></div><div data-d="vig" style="z-index:2;position:absolute;inset:0;mix-blend-mode:multiply"></div><div data-d="torch" style="z-index:2;position:absolute;inset:0;mix-blend-mode:soft-light"></div>'
+  host.innerHTML='<div data-d="rust" style="z-index:2;position:absolute;inset:0;mix-blend-mode:soft-light"></div><div data-d="vig" style="z-index:2;position:absolute;inset:0;mix-blend-mode:multiply"></div><div data-d="torch" style="z-index:2;position:absolute;inset:0;mix-blend-mode:soft-light"><div data-d="lift" style="position:absolute;inset:0"></div></div>'
    +'<div data-d="fog" style="z-index:2;position:absolute;left:0;right:0;bottom:0;height:62%;overflow:hidden;mask-image:linear-gradient(to top,#000 0,#000 30%,transparent 100%);-webkit-mask-image:linear-gradient(to top,#000 0,#000 30%,transparent 100%)"><div data-d="fogi" style="position:absolute;left:-768px;top:-96px;width:calc(100% + 1536px);height:calc(100% + 192px);background-repeat:repeat;background-size:768px 768px;will-change:transform"></div></div>'
    +'<canvas data-d="cv" style="z-index:2;position:absolute;inset:0;width:100%;height:100%"></canvas>';
   if(getComputedStyle(s).position==='static')s.style.position='relative';s.appendChild(host);cv=host.querySelector('canvas');
@@ -55,6 +55,7 @@
   // 사몽 구역 분위기(R123 mood)가 이미 화면을 어둡게 하면 겹쳐 너무 어두워지지 않게 절반만
   const sh=ms?T.shade*.5:T.shade;part('rust').style.background='rgba(130,40,20,'+(ms?T.rust*.6:T.rust).toFixed(3)+')';
   part('vig').style.background='radial-gradient(ellipse 80% 75% at 50% 48%,rgba(70,58,58,'+sh+') 0,rgba(70,58,58,'+sh+') 40%,rgba(60,8,6,'+T.vig+') 100%)';
+  part('rust').style.mixBlendMode=L?'color':'soft-light';/* R1790: 부마다 다른 공기 색은 밝기를 그대로 두고 색만 입힌다(검정이 뜨지 않음) */
   if(L){const c=L.css(T,sh,ms);part('rust').style.background=c.rust;part('vig').style.background=c.vig;}else if(beatOn){beatOn=false;part('vig').style.opacity='';}
   // R147: 안개는 배경 위치(background-position)를 움직이면 매 장면 화면을 다시 칠한다 → 안쪽 층을 transform 으로 옮겨 그래픽 카드가 합성만 하게.
   const f=part('fog'),fi=part('fogi')||f;if(prefs.fog&&!lowFx()){if(!fi.style.backgroundImage){const u=fogURL();if(u)fi.style.backgroundImage='url('+u+')';}f.style.opacity=String(T.fog/.09*.3);fi.style.animation=reduced()?'none':'darkR123Fog 90s linear infinite';}else{f.style.opacity='0';fi.style.animation='none';}}
@@ -63,7 +64,7 @@
   // 영웅 횃불빛: 흔들리는 따뜻한 원(가까운 곳을 오히려 밝게)
   const tc=part('torch');if(typeof project==='function'&&!busy()){const q=project(player.x,player.y),L=storyLight(),P=L?.torch(t),c1=P?.c1||'255,150,70',c2=P?.c2||'255,110,40',fl=P?P.f:reduced()?1:.85+.1*Math.sin(t*9.1)+.05*Math.sin(t*23.7),r=Math.max(140,U()*5.2)*fl,a=(T.torch*fl).toFixed(3);
    // R147: 화면 전체 크기 그라데이션을 매 장면 새로 칠하면 기기에서 화면 전체를 다시 그린다 — 흔들림은 초당 15번, 자리는 4px 단위로 바뀔 때만 칠한다.
-   if(t-torchAt>=1/15){torchAt=t;if(L){beatOn=true;const b=String(L.beat(t)),v=part('vig');if(v.style.opacity!==b)v.style.opacity=b;}/* 투명도만 바꿔 다시 칠하지 않는다 */const css='radial-gradient(circle '+(Math.round(r/4)*4)+'px at '+(Math.round(q.x/4)*4)+'px '+(Math.round((q.y-U()*.8)/4)*4)+'px,rgba('+c1+','+a+') 0,rgba('+c2+','+(a*.5).toFixed(3)+') 45%,rgba(0,0,0,0) 100%)';if(css!==torchCss){torchCss=css;tc.style.background=css;stats.torchPaints=(stats.torchPaints||0)+1;}}}else if(torchCss!=='none'){torchCss='none';tc.style.background='none';}
+   if(t-torchAt>=1/15){torchAt=t;if(L){beatOn=true;const b=String(L.beat(t)),v=part('vig');if(v.style.opacity!==b)v.style.opacity=b;}/* 투명도만 바꿔 다시 칠하지 않는다 */const css='radial-gradient(circle '+(Math.round(r/4)*4)+'px at '+(Math.round(q.x/4)*4)+'px '+(Math.round((q.y-U()*.8)/4)*4)+'px,rgba('+c1+','+a+') 0,rgba('+c2+','+(a*.5).toFixed(3)+') 45%,rgba(0,0,0,0) 100%)';if(css!==torchCss){torchCss=css;tc.style.background=css;/* R1790: 겹이 제대로 섞이면 그늘은 짙고 횃불은 약해진다 → 같은 겹 안에서 횃불을 한 번 더, 그늘은 절반쯤 되돌린다(검정은 그대로) */const li=part('lift');if(li)li.style.background=css+',rgba(255,255,255,'+(T.shade*(moodShade()?.5:1)*.45).toFixed(3)+')';stats.torchPaints=(stats.torchPaints||0)+1;}}}else if(torchCss!=='none'){torchCss='none';tc.style.background='none';const li=part('lift');if(li)li.style.background='none';}
   // 불티
   // R147: 불티는 30번/초면 충분하고, 불티가 없으면 빈 캔버스를 매 장면 지우고 다시 올리지 않는다.
   const wantE=prefs.embers&&!lowFx()&&!busy()?T.embers:0;if(!wantE&&!embers.length){if(!embersClear){const g0=cv?.getContext?.('2d');if(g0){g0.setTransform(1,0,0,1,0,0);g0.clearRect(0,0,cv.width,cv.height);}embersClear=true;}return;}embersClear=false;if((emberTick=(emberTick+1)%2)===1)return;

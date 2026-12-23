@@ -19,4 +19,12 @@ ok('어둡게 하는 겹은 그대로 일함: 중간 밝기(128) 옆이 어두�
 ok('횃불빛은 그대로 일함: 영웅 둘레가 옆보다 밝고 붉음',lum(out[128].hero)>lum(out[128].side)&&out[128].hero[0]>out[128].hero[2]+4,out[128].hero);
 ok('명암 폭(24→128)이 영웅 둘레에서 원본의 .85배 이상',(lum(out[128].hero)-lum(out[24].hero))/104>=.85,((lum(out[128].hero)-lum(out[24].hero))/104).toFixed(2));
 ok('회귀 — 글자·HUD 층에는 닿지 않음',out[0].hud.every(v=>v===200),out[0].hud);
+// 부별 빛(R1671)이 색을 줄 때: 뿌옇지 않으면서 그 부의 색은 보여야 한다(붉은 공기로 잼). 값이 사라지면 원래 섞기로.
+const sat=a=>Math.max(...a)-Math.min(...a);await p.evaluate(()=>{window.__L={key:'t',filter:null,css:(T,sh)=>({rust:'rgba(128,44,66,'+(T.rust*1.7).toFixed(3)+')',vig:'radial-gradient(rgba(62,60,62,'+sh+') 40%,rgba(52,6,34,.36) 100%)'}),torch:()=>({f:1,c1:'255,188,150',c2:'255,188,150'}),beat:()=>1,mote:null};window.__STORYWORLD_STORY_TONE_R1671__={light:()=>window.__L};});await p.waitForTimeout(400);
+await paint(0);await p.waitForTimeout(150);const l0=await px();await paint(64);await p.waitForTimeout(150);const l64=await px();
+ok('부별 색: 검정은 여전히 검정',lum(l0.hero)<=2&&lum(l0.side)<=2,[l0.hero,l0.side]);
+ok('부별 색: 회색 바닥(64)에 그 부의 색이 보임(채널 차이 8 이상, 24 이하)',sat(l64.side)>=8&&sat(l64.side)<=24&&l64.side[0]>l64.side[1],l64.side);
+ok('부별 색: 색을 입혀도 밝기는 그대로(±6)',Math.abs(lum(l64.side)-lum(out[64].side))<=6,[l64.side,out[64].side]);
+await p.evaluate(()=>{window.__L=null;});await p.waitForTimeout(400);const back=await px();
+ok('경계: 부별 빛이 사라지면 원래 모습으로',back.side.every((v,i)=>Math.abs(v-out[64].side[i])<=1),[back.side,out[64].side]);
 ok('오류 없음',!E.length,E);await b.close();console.log(`R1790 화소: ${n-bad}/${n} 통과`);process.exit(bad?1:0);
