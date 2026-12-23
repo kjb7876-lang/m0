@@ -24,7 +24,9 @@
   low:{filter:' sepia(.06) hue-rotate(-5deg) contrast(1.04)',rust:.08,shade:.08,vig:.24,torch:.10,fog:.06,light:.14,embers:6},
   mid:{filter:' sepia(.1) hue-rotate(-8deg) saturate(.9) contrast(1.08)',rust:.12,shade:.14,vig:.36,torch:.14,fog:.09,light:.20,embers:10},
   high:{filter:' sepia(.16) hue-rotate(-10deg) saturate(.82) contrast(1.12)',rust:.18,shade:.2,vig:.46,torch:.18,fog:.12,light:.26,embers:14}};
- const tone=()=>TONE[prefs.tone]||null;
+ // R1740: 꿈에서 깬 낮의 자리(종장 병실)는 붉은 횃불·피빛 가장자리·안개를 끈다. 지역이 정한 것이라 설정값은 그대로다.
+ const dayR1740=()=>{try{return window.__STORYWORLD_STORY_SET_R1740__?.day?.()===true;}catch(_){return false;}};
+ const tone=()=>dayR1740()?null:TONE[prefs.tone]||null;
  // R810 불면귀 밤: 두 구역은 녹·피 쪽 세피아·붉은 색조 돌림을 빼고 대비만 — 세피아가 남색 달빛을 누런 모래빛으로 덮었다(헤드리스 실측 파랑-빨강 -0.03~-0.04).
  //  세기 끔(off)이면 그대로 끔. 다른 지역은 그대로.
  const NIGHT_R810={last302:' saturate(.96) contrast(1.1)',last303:' saturate(.96) contrast(1.05)'};
@@ -51,7 +53,7 @@
   return host;}
  const part=n=>host?.querySelector('[data-d="'+n+'"]');
  const moodShade=()=>{try{const m=window.__STORYWORLD_MOOD_R123__?.inspect?.();return!!(m?.theme&&window.__STORYWORLD_MOOD_R123__.themes[m.theme]?.shade);}catch(_){return false;}};
- function applyLayer(){const T=tone(),ms=moodShade(),L=T?storyLight():null,k=prefs.tone+'|'+prefs.fog+'|'+lowFx()+'|'+reduced()+'|'+ms+(L?'|'+L.key:'');if(k===key)return;key=k;if(!ensureHost())return;host.style.display=T?'block':'none';if(!T)return;
+ function applyLayer(){const T=tone(),ms=moodShade(),L=T?storyLight():null,k=prefs.tone+'|'+prefs.fog+'|'+lowFx()+'|'+reduced()+'|'+ms+'|'+!!T+(L?'|'+L.key:'');if(k===key)return;key=k;if(!ensureHost())return;host.style.display=T?'block':'none';if(!T)return;
   // 사몽 구역 분위기(R123 mood)가 이미 화면을 어둡게 하면 겹쳐 너무 어두워지지 않게 절반만
   const sh=ms?T.shade*.5:T.shade;part('rust').style.background='rgba(130,40,20,'+(ms?T.rust*.6:T.rust).toFixed(3)+')';
   part('vig').style.background='radial-gradient(ellipse 80% 75% at 50% 48%,rgba(70,58,58,'+sh+') 0,rgba(70,58,58,'+sh+') 40%,rgba(60,8,6,'+T.vig+') 100%)';

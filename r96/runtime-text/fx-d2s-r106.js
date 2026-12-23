@@ -40,7 +40,7 @@ function nearestTo(x,y,max,skip){let best=null,bd=max;for(const e of enemies()){
 // ---- effect store (world coordinates; drawn in the effect pass through a sentinel) -----------
 const list=[],MAX=40;let serial=0;
 const SENTINEL={type:'r106-d2s',x:0,y:0,age:0,life:Infinity,r106Sentinel:true};
-function add(e){if(list.length>=MAX)list.shift();e.id='r106d2s:'+(++serial);e.t=0;list.push(e);stats.spawned++;return e;}
+function add(e){if(list.length>=MAX)list.shift();e.id='r106d2s:'+(++serial);e.r720Hero=window.__STORYWORLD_ACTING_ALLY_R720__||undefined;e.t=0;list.push(e);stats.spawned++;return e;}
 
 // ---- launching -----------------------------------------------------------------------------------
 function launch(hero,slot,angle,target){if(!on()||!live())return;if(window.__STORYWORLD_HWANDO_W_CROSS_R348__?.owns?.(hero,slot))return;/* R348: 환도 W 의 회전 초승달 칼날(hammer) 대신 십자 베기·분신 */if(window.__STORYWORLD_SLAYER_R_TORNADO_R366__?.owns?.(hero,slot))return;if(window.__STORYWORLD_NEON_LAUREN_R437__?.owns?.(hero,slot))return;/* R437: 네온 Q 의 파란 연쇄 대신 민트 체인 라이트닝 *//* R366: 슬레이어 R 의 '.)' 칼날·빛점(hammer) 대신 피의 회오리 */const F=R102()?.PALETTE?.[hero];const kind=SLOT_KIND[hero]?.[slot]||ARCH[hero];if(!F||!kind)return;
@@ -175,7 +175,7 @@ const DRAW={
 // ---- loop ------------------------------------------------------------------------------------------
 let frozen=false;
 function drawAll(){if(!list.length||typeof ctx==='undefined'||!ctx)return;const h=H();
- for(const e of list){const u=e.t/e.life;if(u<0||u>1)continue;ctx.save();try{const run=()=>{const ed=EDEN(),dt=e.dt||0;if(!(ed&&ed.pre(e,u,h,dt)))DRAW[e.kind]?.(e,u,h,dt);if(ed)ed.post(e,u,h,dt);};if(typeof ctx.scope==='function')ctx.scope({id:e.id,kind:'effect',x:e.x,y:e.y,r106:true},run);else run();}catch(err){fail(err);}finally{ctx.restore();}e.dt=0;}}
+ for(const e of list){const u=e.t/e.life;if(u<0||u>1)continue;ctx.save();try{const run=()=>{const ed=EDEN(),dt=e.dt||0;if(!(ed&&ed.pre(e,u,h,dt)))DRAW[e.kind]?.(e,u,h,dt);if(ed)ed.post(e,u,h,dt);};if(typeof ctx.scope==='function')ctx.scope({id:e.id,kind:'effect',x:e.x,y:e.y,r106:true,r720Hero:e.r720Hero},run);else run();}catch(err){fail(err);}finally{ctx.restore();}e.dt=0;}}
 const effectBase=drawEffect;drawEffect=function(e){if(e&&e.type==='r106-d2s'){try{drawAll();}catch(err){fail(err);}return;}return effectBase.apply(this,arguments);};
 const tickBase=tick;tick=function(dt){const r=tickBase.call(this,dt);try{if(live()&&!(typeof loading!=='undefined'&&loading)){const d=frozen?0:Number.isFinite(dt)?clamp(dt,0,.1):0;for(const e of list){e.t+=d;e.dt=(e.dt||0)+d;}
  for(let i=list.length-1;i>=0;i--)if(list[i].t>list[i].life)list.splice(i,1);

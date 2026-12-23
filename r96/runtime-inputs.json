@@ -17465,7 +17465,36 @@
     "map-node-r1674.js",
     "press-pattern-r1672.js",
     "region-score-r1670-data.js",
-    "story-tone-r1671.js"
+    "story-tone-r1671.js",
+    "assets/r1740/atlas/end.webp",
+    "assets/r1740/atlas/m4.webp",
+    "assets/r1740/decal/m1-crack.webp",
+    "assets/r1740/decal/m1-hole-a.webp",
+    "assets/r1740/decal/m1-hole-b.webp",
+    "assets/r1740/decal/m1-rug.webp",
+    "assets/r1740/decal/m2-ft.webp",
+    "assets/r1740/decal/m2-kw.webp",
+    "assets/r1740/decal/m2-one.webp",
+    "assets/r1740/decal/m2-w-ft.webp",
+    "assets/r1740/decal/m2-w-kw.webp",
+    "assets/r1740/decal/m2-w-one.webp",
+    "assets/r1740/decal/m2-w-wd.webp",
+    "assets/r1740/decal/m2-wd.webp",
+    "assets/r1740/decal/m3-core.webp",
+    "assets/r1740/decal/m3-path.webp",
+    "assets/r1740/decal/m4-rug.webp",
+    "assets/r1740/decal/m4-sun.webp",
+    "assets/r1740/decal/white-glow.webp",
+    "assets/r1740/tiles/m1room.webp",
+    "assets/r1740/tiles/m2maze.webp",
+    "assets/r1740/tiles/m3door.webp",
+    "assets/r1740/tiles/m4ward.webp",
+    "story-set-r1740-m.js",
+    "story-set-r1740.js",
+    "assets/r1600/neon-3d.glb",
+    "assets/r1600/neon-motion.bin",
+    "assets/r1600/seoha-3d.glb",
+    "assets/r1600/seoha-motion.bin"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -18540,5 +18569,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "a78e4eafc4322849f8ba8ceca3f336190ea6d704e86aae3475dad40a06f75526"
+  "runtimeManifestSHA256": "1f8ab581741a245ee8730fcf472ccb152a875038868cc44991cd4b0c1fcad41d"
 }

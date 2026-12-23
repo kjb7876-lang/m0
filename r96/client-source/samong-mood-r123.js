@@ -80,6 +80,9 @@
   forest:{tint:['rgba(255,190,110,.15)','soft-light'],shade:null,fog:'radial-gradient(ellipse 80% 60% at 50% -10%,rgba(255,210,140,.22),rgba(0,0,0,0) 65%)',
    parts:[['mote',26]],floor:['sunpool','leaf','roots'],deco:[['tree',3]]},
   school:{tint:['rgba(130,180,170,.12)','soft-light'],shade:'rgba(8,16,26,.24)',fog:null,parts:[['dust',12]],floor:['lamps','spiral','chalk'],deco:[['locker',2,'wall'],['noticeboard',2,'wall'],['badge',1]],ghosts:true,cone:true},
+  // R1740: 구역 꾸밈 자료(story-set-r1740)가 고르는 분위기. ward = 꿈에서 깬 낮의 병실, memory = 미카엘라의 기억 속(먼지만 떠 있고 바닥 소용돌이 없음)
+  ward:{tint:null,filter:'saturate(1.18) brightness(1.1)',shade:null,fog:null,parts:[],floor:[],deco:[]},
+  memory:{tint:null,filter:'saturate(1.14) brightness(1.04)',shade:'rgba(12,10,18,.10)',fog:null,parts:[['dust',10]],floor:[],deco:[]},
   manga:{tint:['rgba(255,255,255,.05)','soft-light'],shade:'rgba(16,10,16,.20)',fog:null,parts:[['dust',10]],floor:['lamps','spiral'],deco:[],ghosts:true},
   ink:{tint:null,filter:'grayscale(.78) contrast(1.12)',shade:'rgba(10,10,12,.10)',fog:null,parts:[['dust',10]],floor:['lamps','ring','splat','spiral'],deco:[['inkpost',2]],ghosts:true},
   gyeong:{tint:['rgba(220,170,110,.12)','soft-light'],shade:'rgba(14,12,22,.20)',fog:'linear-gradient(to bottom,rgba(200,210,230,.10),rgba(0,0,0,0) 45%)',parts:[['snow',34]],floor:['lamps','spiral'],deco:[['lantern',3]],ghosts:true},
@@ -434,7 +437,8 @@
  function floorName(T,f){if(f==='G')return'탑 밖 공터';const names=T.z?.p?.names;if(T.z?.tpl==='tower'&&Array.isArray(names)){const i=T.floors.list.indexOf(f);if(i>=0&&names[i])return names[i];}return T.z?.title||f+'층';}
 
  // ---- 들어섬·매 프레임 -------------------------------------------------------------------------------------
- function stateFor(r){const zid=zoneIdOf(r);if(!zid)return null;let st=rooms.get(r);if(st&&st.zone===zid)return st;const T=themeOf(zid);if(!T)return null;st=build(r,T);rooms.set(r,st);return st;}
+ const moodR1740=zid=>{try{const k=window.__STORYWORLD_STORY_SET_R1740__?.mood?.(zid);return k&&THEMES[k]?k:null;}catch(_){return null;}};
+ function stateFor(r){const zid=zoneIdOf(r);if(!zid)return null;let st=rooms.get(r);if(st&&st.zone===zid)return st;const B=themeOf(zid);if(!B)return null;const own=moodR1740(zid),T=own?{...B,key:own}:B;st=build(r,T);rooms.set(r,st);return st;}
  function enter(st){cur=st;applyLayer(st);decoProps(room,st);regrade();const T=st.theme;
   if(T.key==='tower'){const f=floorAt(T,player.x,player.y);pendingBanner={kind:'tower',floor:f,from:lastFloor,sub:floorName(T,f)};if(lastFloor!=null&&lastFloor!==f){pendingFx={kind:'lift',dur:1.3,up:heightOf(f)>=heightOf(lastFloor)};stats.lifts++;}lastFloor=f;lastFloorZone=T.zone;}
   else lastFloor=null;
