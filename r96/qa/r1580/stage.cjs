@@ -7,6 +7,8 @@ const ROOT=path.resolve(__dirname,'../../..'),SITE=path.join(ROOT,'r96/hospital-
 // 게임 배율(칸/모델 m), 쿼터뷰 카메라 방향, 조선 환도 07 의 칼끝(R1313 칼 묶음 안 자리) — 1280×720 게임 화면에서 잰 값
 const SCALE=.96,CAM=[-.6124,-.5,-.6124],TIP=[.1078,1.1352,0];
 const facing=(dx,dy)=>{const sx=dx-dy,sy=(dx+dy)/2;return Math.abs(sx)>Math.abs(sy)?(sx>0?'right':'left'):(sy>0?'front':'back');};
+// 어느 몸으로 돌리나: 기본은 예전 몸(R1580), HWANDO_BODY=r1583 이면 새 몸과 새 칼. 같은 검사를 두 몸에 그대로 쓴다
+const BODY=process.env.HWANDO_BODY||'r1580',SWORD=BODY==='r1583'?path.join(RT,'assets/r1583/hwando-sword.glb'):null;
 let mods=null;
 async function modules(){if(mods)return mods;const url=pathToFileURL(SITE).href+'/';if(!fs.existsSync(path.join(SITE,'vendor/three/build/three.module.js')))throw Error('먼저 python3 scripts/build-r96.py 로 site 를 만든다');
  globalThis.self=globalThis;globalThis.createImageBitmap=async()=>({width:1,height:1,close(){}});
@@ -14,6 +16,7 @@ async function modules(){if(mods)return mods;const url=pathToFileURL(SITE).href+
  return mods={T,GLTFLoader,MeshoptDecoder};}
 const FILES=['hero-walk-3d-r1310.js','hwando-body-r1580.js','face-3d-r1314.js','slayer-blade-3d-r1309.js','hero-stance-3d-r1320.js','hero-sword-combo-3d-r1347.js'];
 // opt: {glb, files(덧씌우기 순서), storage(저장값), sword(칼 붙이기), src(파일 이름 → 바꿔 끼울 글자), lunge(R1553 의 내딛기: 영웅을 그리는 동안만 자리를 옮긴다), interval(공격 간격 초, R1552 가 닿는 때를 정하는 값),
+//  swordGlb(칼 GLB 를 실제로 붙인다: 칼끝 BladeTip·술 TasselPivot),
 //  passes(게임처럼 한 화면을 세 번에 나눠 그림: 바닥 → 영웅이 든 층 → 맨 앞 층. 영웅은 둘째에만 보이고, R1347 의 칼 시계는 첫째에서 아직 앞 장면 값이다)}
 async function stage(opt={}){
  const M0=await modules(),{GLTFLoader,MeshoptDecoder}=M0,store={...(opt.storage||{})};
@@ -34,7 +37,7 @@ async function stage(opt={}){
  if(opt.lunge){Object.assign(W,{TILE:34,zoom:opt.zoom||.8,started:true,loading:false,modal:false,hitEnemy:()=>true,tick:()=>{}});run('hit-sync-r1552.js');W.__STORYWORLD_HIT_SYNC_R1552__={...W.__STORYWORLD_HIT_SYNC_R1552__,swing:()=>swing&&{...swing}};run('hit-impact-r1553.js');W.__STORYWORLD_HIT_IMPACT_R1553__.install();}
  const pump=()=>{const q=rafs;rafs=[];for(const f of q)f(W.time*1000);for(const f of ivs)f();};pump();// R1310 이 섞기 함수에 붙는다 → 그다음 덧씌우기
  pump();
- const buf=fs.readFileSync(opt.glb||path.join(RT,'assets/r1580/hwando-3d.glb')),bytes=buf.buffer.slice(buf.byteOffset,buf.byteOffset+buf.length);
+ const buf=fs.readFileSync(opt.glb||path.join(RT,'assets/'+BODY+'/hwando-3d.glb')),bytes=buf.buffer.slice(buf.byteOffset,buf.byteOffset+buf.length);
  const {scene:model,animations}=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(bytes,'');
  model.name='r1305-hwando-3d-model';group.name='r1305-hwando-3d-shared';group.add(model);model.updateMatrixWorld(true);model.position.y-=new T.Box3().setFromObject(model,true).min.y;
  const mesh=model.getObjectByProperty('isSkinnedMesh',true),g0=mesh.geometry.attributes,baked={I:g0.skinIndex.array.slice(),W:g0.skinWeight.array.slice()};
@@ -42,7 +45,8 @@ async function stage(opt={}){
  const v=new T.Vector3(),sole={L:[],R:[]},basis=new T.Matrix4().copy(model.matrixWorld).invert().multiply(mesh.matrixWorld),P=g0.position;for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i).applyMatrix4(basis);if(v.y<.025)sole[v.x>0?'L':'R'].push(i);}
  const mixer=new T.AnimationMixer(model),actions={};for(const key of ['Idle','Walk','Attack']){const clip=animations.find(c=>c.name.startsWith(key));actions[key.toLowerCase()]={clip,act:mixer.clipAction(clip).play()};}
  if(opt.sword!==false){// 칼: R1313 이 놓는 것과 같은 묶음(이름·회전·크기)과 칼끝 표시만
-  const m=new T.Group(),roll=new T.Group(),tip=new T.Object3D();m.name='r1313-hwando-weapon';m.quaternion.set(-.1027,-.5314,-.1042,.8344).normalize();m.scale.setScalar(.8755);tip.name='BladeTip';tip.position.fromArray(TIP);roll.add(tip);m.add(roll);model.getObjectByName('Weapon_Socket').add(m);}
+  const m=new T.Group(),roll=new T.Group(),tip=new T.Object3D();m.name='r1313-hwando-weapon';m.quaternion.set(-.1027,-.5314,-.1042,.8344).normalize();m.scale.setScalar(.8755);tip.name='BladeTip';tip.position.fromArray(TIP);roll.add(tip);m.add(roll);model.getObjectByName('Weapon_Socket').add(m);
+  const own=opt.swordGlb??(opt.glb?null:SWORD);if(own){const sb=fs.readFileSync(own),sw=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(sb.buffer.slice(sb.byteOffset,sb.byteOffset+sb.length),'');roll.remove(tip);roll.add(sw.scene);}}
  if(opt.passes)group.traverse(o=>o.layers.set(2));// R1302 의 HOST_LAYER
  scene.add(group);
  const drv=fs.readFileSync(SRC('hwando-3d-r1302.js'),'utf8'),a=drv.indexOf('function updateModel('),main=drv.slice(a,drv.indexOf('const opacity=',a))+'}',b=drv.indexOf('function action(){'),action=drv.slice(b,drv.indexOf('\n',b));
@@ -68,4 +72,4 @@ async function stage(opt={}){
 // 바닥에 1.5cm 안으로 닿아 있는 밑창 꼭짓점이 세계에서 움직인 빠르기(m/초). 닿은 장면이 이어진 길이도 센다.
 function skate(F,dt){const R={};for(const k of 'LR'){const sl=[],runs=[];let c=0;for(let i=1;i<F.length;i++){const A=F[i-1][k],B=F[i][k],V=[];for(let j=0;j<A.length;j++)if(A[j][1]<.015&&B[j][1]<.015)V.push(Math.hypot(B[j][0]-A[j][0],B[j][2]-A[j][2])/dt);
   if(V.length>=3){V.sort((x,y)=>x-y);sl.push(V[V.length>>1]);c++;}else if(c){runs.push(c);c=0;}}if(c)runs.push(c);R[k]={contact:sl.length,mean:sl.length?sl.reduce((x,y)=>x+y,0)/sl.length:Infinity,max:sl.length?Math.max(...sl):Infinity,runs};}return R;}
-module.exports={stage,skate,FILES,ROOT,SITE,SRC,SCALE,CAM};
+module.exports={stage,skate,FILES,BODY,ROOT,SITE,SRC,SCALE,CAM};

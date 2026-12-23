@@ -1284,6 +1284,10 @@ jobs:
         run: node r96/qa/r1581/r1581-cpu-check.cjs
       - name: Check R1582 hero feet stay visible above the ground shadow and position ring
         run: node r96/qa/r1582/r1582-cpu-check.cjs
+      - name: Check R1583 hwando wanderer body and joseon hwando sword (clean sculpt, joints, hood, sword smear, fallbacks)
+        run: node r96/qa/r1583/r1583-cpu-check.cjs
+      - name: Check R1581 hwando body motion again on the R1583 body
+        run: HWANDO_BODY=r1583 node r96/qa/r1581/r1581-cpu-check.cjs
       - name: R1452 mob name-mismatched new 2D art CPU check
         run: node r96/qa/r1452/r1452-cpu-check.cjs
       - name: R1452 batch-1 Dots dedicated 2D art by mob name (black pillar spellcaster, glass wraith, clockwork scavenger, samong bomb-memory hound) CPU check

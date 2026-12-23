@@ -18,7 +18,7 @@ const REV='R1313-hero-weapons',LAYER=2,DIR='assets/r1313/';
 const RETRY=[5000,15000,30000,60000];
 // socket: 쥐는 손 뼈, q: 손 뼈 좌표에서 무기 회전(x,y,z,w), scale: 무기 크기. size·roll·flip 은 검사·체험용 덧조정.
 const WEAPONS={
- hwando:{glb:DIR+'joseon-hwando.glb',tip:/^BladeTip/,socket:'Weapon_Socket',q:[-.1027,-.5314,-.1042,.8344],scale:.8755,size:1,roll:0,flip:false},
+ hwando:{get glb(){return globalThis.__STORYWORLD_HWANDO_BODY_R1583__?.sword?.()||DIR+'joseon-hwando.glb';}/* 새 몸(R1583)은 새 칼을 쥔다 */,tip:/^BladeTip/,socket:'Weapon_Socket',q:[-.1027,-.5314,-.1042,.8344],scale:.8755,size:1,roll:0,flip:false},
  ego:{glb:DIR+'joseon-hwando.glb',tip:/^BladeTip/,socket:'Weapon_Socket_R',q:[0,0,0,1],scale:.8503,size:1,roll:0,flip:false},
  michaela:{glb:DIR+'michaela-heart-wand.glb',tip:/^HeartFX/,socket:'Weapon_Socket_R',q:[.2946,.6386,.6669,.2462],scale:1.2646,size:1,roll:0,flip:false},
  hunter:{glb:DIR+'hunter-oxblood-bow.glb',tip:/^UpperTip/,socket:'Weapon_Socket_L',q:[.5,-.5,.5,-.5],scale:.6821,size:1,roll:0,flip:false},

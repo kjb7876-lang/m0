@@ -1,7 +1,7 @@
 // R1581 환도 온몸 동작 — 완료 조건 검사(Node, GPU 없음). 실제 GLB·실제 덧씌우기를 게임 순서로 돌리고(qa/r1580/stage.cjs) 그려지는 뼈·장화 꼭짓점으로 잰다.
 //  고치기 전(덧씌우기 파일이 없으면 지금 게임 그대로)에도 돌아가서, 실패 값이 곧 고치기 전 실측이다.
 //  단위: 모델 m(키 약 1.75), 초, 도. 한 장면 = 1/60초.
-const path=require('path'),fs=require('fs'),{stage,FILES,SRC,ROOT,SCALE,CAM}=require('../r1580/stage.cjs');
+const path=require('path'),fs=require('fs'),{stage,FILES,SRC,ROOT,SCALE,CAM,BODY}=require('../r1580/stage.cjs'),NEWBODY=BODY==='r1583';// HWANDO_BODY=r1583 이면 같은 검사를 새 몸(R1583)으로 돌린다
 const NEW='hwando-motion-r1581.js',HAS=fs.existsSync(SRC(NEW)),ALL=HAS?[...FILES,NEW]:FILES,API='__STORYWORLD_HWANDO_MOTION_R1581__';
 const OLD=path.join(__dirname,'../../runtime-text/assets/r1302/hwando-3d.glb'),D=180/Math.PI,HZ=60,TILE=1/SCALE;
 let fail=0,n=0;const only=process.argv[2];const ok=(c,m,x)=>{n++;console.log((c?'ok  ':'FAIL')+' '+m+(x===undefined?'':' '+JSON.stringify(x)));if(!c)fail++;};
@@ -36,7 +36,7 @@ async function main(){
   say(ST.length===8&&starts(B).every((x,i)=>x===ST[i]),'여덟 번 모두 베기가 시작됨',ST);if(ST.length!==8)continue;
   const inCut=i=>{let k=-1;while(k<7&&ST[k+1]<=i)k++;const u=k<0?-1:(i-ST[k])/60;return u>=.165&&u<=.285;};
   const step=(j,flt)=>{let m=0,w=0;for(let i=1;i<F.length;i++)if(flt(i)){const d=move(F[i-1],F[i],j);if(d>m){m=d;w=i;}}return [r3(m),w];};
-  const LIM={Pelvis:[.035,.06],Spine_Chest:[.05,.09],Head_Hood:[.065,.11],Weapon_SocketHand_L:[.15,.2],Forearm_R:[.12,.2],grip:[.16,.3],Sole_L:[.17,.17],Sole_R:[.17,.17],Shin_L:[.11,.13],Shin_R:[.11,.13]};
+  const LIM={/* 새 몸은 내려찍기에서 왼손도 칼자루를 쥔다 → 베는 동안은 칼 쥔 손(grip)과 같은 한도 */...(NEWBODY?{Weapon_SocketHand_L:[.15,.3]}:{Weapon_SocketHand_L:[.15,.2]}),Pelvis:[.035,.06],Spine_Chest:[.05,.09],Head_Hood:[.065,.11],Forearm_R:[.12,.2],grip:[.16,.3],Sole_L:[.17,.17],Sole_R:[.17,.17],Shin_L:[.11,.13],Shin_R:[.11,.13]};
   for(const j in LIM){const o=step(j,i=>!inCut(i)),c=step(j,inCut);say(o[0]<=LIM[j][0]&&c[0]<=LIM[j][1],'이어 베기 한 장면 튐 '+j+' [베기 밖, 베기 안] 한도 '+LIM[j].join('/'),[o,c]);}
   // 새 공격이 시작되는 바로 그 장면(직전 자세에서 이어져야 한다)
   {let g=0,p=0,h=0;for(let k=1;k<8;k++)for(let i=at(k);i<at(k)+2;i++){g=Math.max(g,move(F[i-1],F[i],'grip'));p=Math.max(p,move(F[i-1],F[i],'Pelvis'));h=Math.max(h,move(F[i-1],F[i],'Head_Hood'));}say(g<.12&&p<.03&&h<.05,'새 베기 첫 장면: 직전 자세에서 이어짐 [칼 쥔 손, 골반, 머리]',[r3(g),r3(p),r3(h)]);}
@@ -163,13 +163,14 @@ async function main(){
  const fist=S=>{const {T,mesh,model}=S,sk=mesh.skeleton,g=mesh.geometry.attributes,b=sk.bones.findIndex(x=>x.name==='Weapon_SocketHand_R'),fr=S.bone('Forearm_R'),hd=S.bone('Weapon_SocketHand_R'),ids=[],v=new T.Vector3(),q=new T.Quaternion();if(b<0)return null;for(let i=0;i<g.position.count;i++){let w=0;for(let j=0;j<4;j++)if(g.skinIndex.getComponent(i,j)===b)w+=g.skinWeight.getComponent(i,j);if(w>.6)ids.push(i);}
   const mt=model.getObjectByName('r1313-hwando-weapon'),rq=hd.quaternion.clone(),cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],M=new T.Matrix4();
   return ()=>{const c=mt.getWorldPosition(v).toArray(),d=unit(v.set(0,1,0).applyQuaternion(mt.getWorldQuaternion(q)).toArray()),u=unit(cr(d,Math.abs(d[0])<.8?[1,0,0]:[0,1,0])),w=cr(d,u),sec=new Array(24).fill(9),face=new Array(24).fill(0);let near=9;M.multiplyMatrices(sk.bones[b].matrixWorld,sk.boneInverses[b]).multiply(mesh.bindMatrix);
-   for(const i of ids){const p=sub(mesh.getVertexPosition(i,v).applyMatrix4(mesh.matrixWorld).toArray(),c).map(x=>x/SCALE);if(Math.abs(dot(p,d))>.032)continue;const x=dot(p,u),y=dot(p,w),r=Math.hypot(x,y),s=Math.floor((Math.atan2(y,x)/Math.PI+1)*12)%24;if(r<near)near=r;if(r<sec[s]){sec[s]=r;const n=v.fromBufferAttribute(g.normal,i).transformDirection(M).toArray();face[s]=-(dot(n,u)*x+dot(n,w)*y)/r;}}
+   for(const i of ids){const p=sub(mesh.getVertexPosition(i,v).applyMatrix4(mesh.matrixWorld).toArray(),c).map(x=>x/SCALE);if(Math.abs(dot(p,d))>.032)continue;const x=dot(p,u),y=dot(p,w),r=Math.hypot(x,y),s=Math.floor((Math.atan2(y,x)/Math.PI+1)*12)%24;if(NEWBODY){if(r>.011&&r<sec[s]){sec[s]=r;face[s]=1;}continue;}if(r<near)near=r;if(r<sec[s]){sec[s]=r;const n=v.fromBufferAttribute(g.normal,i).transformDirection(M).toArray();face[s]=-(dot(n,u)*x+dot(n,w)*y)/r;}}
    // 손목: 아래팔에 대해 쉬는 자세에서 돌아간 각(굽힘과 비틀림으로 나눔)
    const rel=hd.quaternion.clone().multiply(rq.clone().invert()),ax=hd.position.clone().normalize(),k=ax.x*rel.x+ax.y*rel.y+ax.z*rel.z,tw=Math.abs(2*Math.atan2(k,rel.w)*D),tws=tw>180?360-tw:tw,tq=new T.Quaternion(ax.x*k,ax.y*k,ax.z*k,rel.w).normalize(),sw=rel.multiply(tq.invert());
-   return {cover:sec.filter((r,i)=>r<.045&&face[i]>0).length/24,gap:near,bend:2*Math.acos(Math.min(1,Math.abs(sw.w)))*D,twist:tws,q:hd.getWorldQuaternion(new T.Quaternion()).premultiply(fr.getWorldQuaternion(new T.Quaternion()).invert())};};};
+   const kn=S.bone('Grip_R');let off=0,lean=0;if(kn){off=len(sub(kn.getWorldPosition(v).toArray(),c))/SCALE;lean=ang(v.set(0,1,0).applyQuaternion(kn.getWorldQuaternion(q)).toArray(),d);}
+   return {off,lean,cover:sec.filter((r,i)=>r<.045&&face[i]>0).length/24,gap:near,bend:2*Math.acos(Math.min(1,Math.abs(sw.w)))*D,twist:tws,q:hd.getWorldQuaternion(new T.Quaternion()).premultiply(fr.getWorldQuaternion(new T.Quaternion()).invert())};};};
  const hold=async(sec,fn)=>{const S=await stage({files:ALL}),look=fist(S),F=[];for(let i=0;i<Math.round(sec*HZ);i++)S.step(1/HZ,fn(i/HZ,i)||{},s=>{const f=look();f.cut=s.W.__STORYWORLD_SWORD_COMBO_R1347__.current('hwando')?.at??null;F.push(f);});return F;};
  if(!only||only==='H'){
-  const say=(nm,A)=>{ok(min(A.map(f=>f.cover))>=.7&&min(A.map(f=>f.gap))>=.009,nm+': 칼자루가 주먹 안을 지나감 [감싼 몫 가장 작은 값, 살까지 거리 m]',[r3(min(A.map(f=>f.cover))),r3(min(A.map(f=>f.gap)))]);};
+  const say=(nm,A)=>{if(NEWBODY)return ok(min(A.map(f=>f.cover))>=.85&&max(A.map(f=>f.off))<=.004&&max(A.map(f=>f.lean))<=12.5,nm+': 칼자루가 주먹 구멍을 지나감 [살이 두른 몫, 벌어진 자리 m, 기운 각 도]',[r3(min(A.map(f=>f.cover))),r3(max(A.map(f=>f.off))),r1(max(A.map(f=>f.lean)))]);ok(min(A.map(f=>f.cover))>=.7&&min(A.map(f=>f.gap))>=.009,nm+': 칼자루가 주먹 안을 지나감 [감싼 몫 가장 작은 값, 살까지 거리 m]',[r3(min(A.map(f=>f.cover))),r3(min(A.map(f=>f.gap)))]);};
   say('대기',(await hold(1.6,()=>({}))).slice(60));say('달리기',(await hold(2,t=>t>.3?{move:[6.47,0]}:{})).slice(60));
   let bend=0,twist=0,jl=0,jc=0;for(const [pace,gap] of PACE){const F=await hold(40/60+8*gap/60+.8,chain(8,gap)),ST=starts(F);ok(ST.length===8,pace+' 여덟 번 모두 베기가 시작됨',ST.length);
    say(pace+' 움츠림(.12초)',ST.map(a=>F[a+7]));say(pace+' 베는 중(.2초)',ST.map(a=>F[a+12]));say(pace+' 타격~멈춤(.25~.28초)',ST.flatMap(a=>[F[a+15],F[a+17]]));say(pace+' 다음 베기로 이어지는 중',ST.slice(0,7).flatMap(a=>[F[a+20],F[a+gap-1]]));
@@ -187,7 +188,10 @@ async function main(){
  if(!only||only==='N'){
   // 화면에 나온 그 장면의 몸이 그 장면의 칼 시계와 맞음: 장면 수가 적어도 늦지 않는다
   for(const [hz,g] of [[60,29],[30,15],[20,9]]){const at=Math.round(.7*hz),go=(t,i)=>({foe:FOE,attack:i>=at&&(i-at)%g===0&&(i-at)/g<8}),sec=(at+8*g+.5*hz)/hz,[F,B]=await Promise.all([watch(sec,go,{hz}),watch(sec,go,{hz,files:FILES})]);let w=0,k0='',n=0;
-   for(let i=0;i<F.length;i++){const c=B[i].c;if(!c?.move||!(c.w>.9)||i<at)continue;const u=c.t*.5;if(u<.215||u>.3)continue;n++;const a=ang(F[i].blade,B[i].blade);if(a>w){w=a;k0=c.move+'@'+c.t;}}
+   for(let i=0;i<F.length;i++){const c=B[i].c;if(!c?.move||!(c.w>.9)||i<at)continue;const u=c.t*.5;if(u<.215||u>.3)continue;n++;let a=ang(F[i].blade,B[i].blade);
+    // 멈춤(타격 뒤 자세가 서 있는 동안)에도 새 몸에서는 예전 규칙이 칼날을 한 장면에 36도 옮긴다(찌르기) → 멈춤은 타격 순간의 예전 칼날과도 견준다
+    if(NEWBODY&&u>.251){let j=i;while(j>at&&B[j-1].c?.move===c.move&&B[j-1].c.t*.5>=.2499)j--;a=Math.min(a,ang(F[i].blade,B[j].blade));}
+    if(a>w){w=a;k0=c.move+'@'+c.t;}}
    ok(n>=8&&w<=12,'초당 '+hz+'장면: 화면에 나온 장면마다 베기~멈춤의 칼날이 지금 칼길과 같음(도)',[r1(w),k0,n]);}
   // 여덟 방향의 적에게 이어 베기: 칼날이 아래팔과 한 줄로 붙거나 점으로 보이거나 땅을 뚫지 않는다
   for(const [hz,g,nm] of [[60,29,'기본 간격'],[60,22,'빠른 간격'],[20,9,'초당 20장면']]){const A=[];for(let q=0;q<8;q++){const a=q*Math.PI/4,at=Math.round(.5*hz);A.push(watch((at+17*g)/hz,(t,i)=>({foe:[1.5*Math.cos(a),1.5*Math.sin(a)],attack:i>=at&&(i-at)%g===0}),{hz}));}const L=await Promise.all(A),W=L.map(worst),j=L.map(F=>{let m=0;for(let i=1;i<F.length;i++)if(F[i].c?.w>.05&&!F[i].fast&&!F[i-1].fast)m=Math.max(m,ang(F[i].blade,F[i-1].blade)*hz/60);return r1(m);});
@@ -302,6 +306,45 @@ async function main(){
   // 베는 중·달리는 중에는 하던 동작을 잇는다(발을 새로 떼지 않는다)
   {const run=h=>play(2.4,(t,i)=>{const o={foe:FOE,attack:i===60};if(h&&i===66)o.hurt={x:1.2,y:0,damage:26};return o;},{soles:true}),A=await run(false),B=await run(true),st=75,tip=len(sub(sub(A[st].J.tip,A[st].J.Pelvis),sub(B[st].J.tip,B[st].J.Pelvis))),ft=max(A.slice(60,120).flatMap((f,i)=>['Sole_L','Sole_R'].map(b=>len(sub(f.J[b],B[60+i].J[b])))));ok(HAS&&tip<=.25&&ft<=.05,'베는 중 큰 타격: 칼이 닿는 자세와 발은 그대로 [칼끝, 발](m)',[r3(tip),r3(ft)]);}
   {const G=await play(2.6,(t,i)=>i===90?{move:[6,0],hurt:{x:1.2,y:0,damage:26}}:{move:[6,0]},{soles:true}),W=G.slice(88,150),sl=[...slip(W,'L'),...slip(W,'R')].map(x=>x.v);ok(sl.length>6&&mean(sl)<=.6,'달리는 중 큰 타격: 디딘 발이 미끄러지지 않음(m/초)',r3(mean(sl)));}
+ }
+ // ── O 왼손·소맷부리·칼 술 ── 심사(8.56) 지적 "베는 동안 왼손이 갈고리처럼 허공에 뜨고 어깨가 혹처럼 솟음" + 새 몸(R1583)의 넓은 소매와 칼 술
+ if(!only||only==='O'){
+  // 빈 왼팔: 위팔이 가슴 아래쪽에서 벌어진 각, 손이 어깨에서 내려온 높이. 두 손 내려찍기(chop, 새 몸)의 든 팔은 뺀다
+  for(const [pace,gap] of PACE){const S=await stage({files:ALL}),C=S.W.__STORYWORLD_SWORD_COMBO_R1347__,F=[],c=chain(9,gap);for(let i=0;i<40+gap*9+10;i++)S.step(1/60,c(i/60,i),s=>{const f=snap(s,false),k=C.current('hwando');f.mv=k?C.pure.MOVES[k.idx].id:'';f.age=k?s.W.time-k.at:9;F.push(f);});
+   const A=F.filter(f=>f.age>=.1&&f.age<=.32&&!(NEWBODY&&f.mv==='chop')),up=A.map(f=>ang(sub(f.L(f.J.Forearm_L),f.L(f.J.Arm_L)),f.R.Spine_Chest.up.map(x=>-x))),dn=A.map(f=>f.J.Arm_L[1]-f.J.Weapon_SocketHand_L[1]),w=up.indexOf(max(up)),h=dn.indexOf(min(dn));
+   ok(A.length>=90&&max(up)<=58,pace+' 베는 동안 왼위팔이 들려 혹처럼 솟지 않음(가슴 아래쪽에서 58도 안)',[r1(max(up)),A[w].mv]);ok(min(dn)>=.2,pace+' 베는 동안 빈 왼손이 어깨보다 20cm 넘게 아래(m)',[r3(min(dn)),A[h].mv]);}
+  // 숨결: 겨눈 칼끝과 손이 눈에 보이게 살아 있되 흔들리지는 않는다
+  // 적이 앞에 있어 둘러보지 않을 때만 잰다(둘러보기가 섞이면 숨결인지 알 수 없다)
+  {const F=(await play(9,()=>({foe:FOE}))).slice(90),R=F.map(f=>f.J.tip),wd=A=>Math.hypot(...[0,1,2].map(k=>span(A.map(x=>x[k])))),c=span(F.map(pitch));ok(wd(R)>=.17&&wd(R)<=.27&&c>=3.8&&c<=7,'대기: 숨결에 칼끝과 가슴이 살아 움직임 [칼끝 17~27cm(m), 가슴 3.8~7도]',[r3(wd(R)),r1(c)]);const v=max(F.slice(1).map((f,i)=>len(sub(f.J.tip,F[i].J.tip))*60));ok(v<=.24,'대기: 칼끝이 떨지 않음(m/초)',r3(v));}
+  if(NEWBODY){
+   // 칼집: 꼭짓점 1,302개로 잰 입구 둘레의 가운데 줄(골반 기준 m). 먼저 GLB 에 정말 그 자리에 칼집이 있는지 확인한다
+   const MOUTH=[.212,.126,.105],BACK=[.219,.083,.02];
+   const grip=S=>{const {T,mesh}=S,sk=mesh.skeleton,g=mesh.geometry.attributes,b=sk.bones.findIndex(x=>x.name==='Weapon_SocketHand_L'),v=new T.Vector3(),ids=[];for(let i=0;i<g.position.count;i++){let w=0;for(let j=0;j<4;j++)if(g.skinIndex.getComponent(i,j)===b)w+=g.skinWeight.getComponent(i,j);if(w>.95)ids.push(i);}
+    // 축(점 a, 방향 d) 둘레 4.5cm 토막에서 손 살이 1.2~5.2cm 안에 있는 칸(24칸), 축에서 1.2cm 안으로 파고든 꼭짓점의 몫
+    return (a,d)=>{const c=[d[1]*0-d[2]*1,d[2]*0-d[0]*0,d[0]*1-d[1]*0],u=unit(len(c)>.1?c:[1,0,0]),w=[d[1]*u[2]-d[2]*u[1],d[2]*u[0]-d[0]*u[2],d[0]*u[1]-d[1]*u[0]],sec=new Set();let bad=0,n=0;for(const i of ids){const p=sub(mesh.getVertexPosition(i,v).applyMatrix4(mesh.matrixWorld).toArray(),a).map(x=>x/SCALE);if(Math.abs(dot(p,d))>.045)continue;n++;const x=dot(p,u),y=dot(p,w),r=Math.hypot(x,y);if(r<.012)bad++;else if(r<.052)sec.add(Math.floor((Math.atan2(y,x)/Math.PI+1)*12)%24);}return {cover:sec.size/24,bad:n?bad/n:1,n};};};
+   const scab=S=>{const {T}=S,p=S.bone('Pelvis'),m=new T.Vector3(...MOUTH).applyMatrix4(p.matrixWorld).toArray(),b=new T.Vector3(...BACK).applyMatrix4(p.matrixWorld).toArray();return {at:m.map((x,i)=>x+(b[i]-x)*.65),d:unit(sub(m,b))};};
+   {const S=await stage({files:FILES}),{T,mesh}=S,v=new T.Vector3(),pb=S.bone('Pelvis').getWorldPosition(new T.Vector3()).toArray();const a=scab(S);let k=0;for(let i=0;i<mesh.geometry.attributes.position.count;i++){const p=sub(mesh.getVertexPosition(i,v).applyMatrix4(mesh.matrixWorld).toArray(),a.at).map(x=>x/SCALE),l=dot(p,a.d);if(Math.abs(l)<.05){const r=Math.sqrt(Math.max(0,dot(p,p)-l*l));if(r>.012&&r<.031)k++;}}ok(k>=60&&pb[1]>0,'칼집이 잰 자리에 있음(입구 둘레 꼭짓점)',k);}
+   const S=await stage({files:ALL}),look=grip(S),C=S.W.__STORYWORLD_SWORD_COMBO_R1347__,idle=[],cut=[],pair=[];const c=chain(9,29,90);for(let i=0;i<90+29*9+60;i++)S.step(1/60,c(i/60,i),s=>{const k=C.current('hwando'),age=k?s.W.time-k.at:9,mv=k?C.pure.MOVES[k.idx].id:'';
+     if(i>50&&i<88&&i%6===0||i===90+29*9+58){const a=scab(s);idle.push(look(a.at,a.d));}
+     if(age>=.1&&age<=.3&&i%2===0&&!['chop','thrust','lunge'].includes(mv)){const a=scab(s);cut.push({mv,...look(a.at,a.d)});}
+     if(age>=.13&&age<=.28&&mv==='chop'){const m=s.model.getObjectByName('r1313-hwando-weapon'),d=new s.T.Vector3(0,1,0).applyQuaternion(m.getWorldQuaternion(new s.T.Quaternion())).toArray(),g=m.getWorldPosition(new s.T.Vector3()).toArray();pair.push(look(g.map((x,j)=>x-d[j]*.102*SCALE),d));}});
+   ok(idle.length>=6&&min(idle.map(x=>x.cover))>=.6&&max(idle.map(x=>x.bad))<=.02,'대기: 왼손이 칼집 입구를 감싸 쥠 [감싼 몫, 파고든 몫]',[r3(min(idle.map(x=>x.cover))),r3(max(idle.map(x=>x.bad)))]);
+   ok(cut.length>=30&&min(cut.map(x=>x.cover))>=.55&&max(cut.map(x=>x.bad))<=.04,'한 손으로 베는 동안에도 왼손이 칼집을 쥠 [감싼 몫, 파고든 몫, 장면]',[r3(min(cut.map(x=>x.cover))),r3(max(cut.map(x=>x.bad))),cut.length]);
+   ok(pair.length>=8&&min(pair.map(x=>x.cover))>=.55&&max(pair.map(x=>x.bad))<=.06,'내려찍기는 두 손으로 칼자루를 쥠 [감싼 몫, 파고든 몫, 장면]',pair.length?[r3(min(pair.map(x=>x.cover))),r3(max(pair.map(x=>x.bad))),pair.length]:null);
+   // 소맷부리·술: 매달린 방향(세계)과 아래쪽·붙은 쪽 사이 각
+   const hang=S=>{const {T}=S,q=new T.Quaternion(),v=new T.Vector3(),B=['L','R'].map(k=>{const b=S.bone('Cuff_'+k);return {b,q0:b.quaternion.clone(),up:1};}),t=S.model.getObjectByName('TasselPivot');if(t)B.push({b:t,q0:t.quaternion.clone(),up:-1});
+    const dir=(o,rest)=>{o.b.parent.getWorldQuaternion(q).multiply(rest?o.q0:o.b.quaternion);return v.set(0,o.up,0).applyQuaternion(q).toArray();};return {B,read:()=>B.map(o=>{const d=dir(o,false),r=dir(o,true);return {d,r,down:ang(d,[0,-1,0]),off:ang(d,r),free:ang(r,[0,-1,0])};}),back:()=>max(B.map(o=>o.b.quaternion.angleTo(o.q0)))};};
+   const film=async(sec,fn,hz=60)=>{const S=await stage({files:ALL}),H=hang(S),F=[];let back=0;for(let i=0;i<Math.round(sec*hz);i++){S.step(1/hz,fn(i/hz,i)||{},()=>F.push(H.read()));back=Math.max(back,H.back());}F.back=back;F.n=H.B.length;F.err=S.W[API]?.inspect().errors;return F;};
+   {const F=await film(40/60+8*29/60+1.6,chain(8,29)),CUT=F.slice(44,40+8*29),E=F[F.length-1],I=F[36];ok(F.n===3,'소맷부리 두 개와 칼 술 관절이 있음',F.n);
+    const sag=x=>x.down-Math.max(0,x.free-40);ok(max(I.slice(0,2).map(sag))<=6&&I[2]&&I[2].down<=8,'대기: 소맷부리와 술이 제 무게로 아래로 늘어짐(소맷부리는 팔에서 40도까지, 남은 각 도)',[...I.slice(0,2).map(x=>r1(sag(x))),I[2]&&r1(I[2].down)]);
+    ok(max(CUT.map(f=>Math.max(f[0].off,f[1].off)))<=41&&max(CUT.map(f=>f[2]?.off??999))<=121,'소맷부리는 팔에서 41도, 술은 자루 끝에서 121도 안',[r1(max(CUT.map(f=>Math.max(f[0].off,f[1].off)))),r1(max(CUT.map(f=>f[2]?.off??999)))]);
+    const late=f=>ang(f.d,f.r)-Math.max(0,f.free-40),swing=max(CUT.map(f=>f[1].down)),ts=max(CUT.map(f=>f[2]?.down??0));ok(max(CUT.map(f=>f[1].off))>=25&&ts>=45,'베는 동안 소맷부리와 술이 뒤처져 흔들림(도)',[r1(max(CUT.map(f=>f[1].off))),r1(ts)]);
+    const P=F[F.length-2],sp=max(E.map((x,i)=>ang(x.d,P[i].d)*60));ok(max(E.slice(0,2).map(sag))<=6&&(E[2]?.down??99)<=9&&sp<=25,'베기를 마치면 1.4초 안에 가라앉음 [기운 각, 빠르기 도/초]',[E.map(x=>r1(x.down)),r1(sp)]);ok(F.back<1e-4&&F.err===0,'그린 뒤에는 관절이 제자리로 돌아옴, 오류 0',[F.back,F.err]);}
+   {const c=hz=>(t,i)=>{const o={foe:FOE},k=i-Math.round(.5*hz),g=Math.round(.5*hz);if(k>=0&&k%g===0&&k/g<3)o.attack=true;if(t>2.2&&t<2.8)o.move=[6.47,0];return o;};const W={};for(const hz of [30,60,120])W[hz]=await film(3.6,c(hz),hz);// 술은 칼이 거꾸로 설 때 어느 쪽으로 넘어갈지가 아주 작은 차이로 갈린다 → 베는 동안은 기운 정도(평균)로, 가라앉은 뒤는 방향으로 견준다
+   const w=[];for(const hz of [30,120])for(const k of [0,1]){const d=[];for(let tm=.45;tm<3.5;tm+=.05){const a=W[60][Math.round(tm*60)-1][k],b=W[hz][Math.round(tm*hz)-1][k];d.push(Math.max(0,ang(a.d,b.d)-ang(a.r,b.r)));/* 팔 자체가 다른 만큼은 뺀다 */}w.push(mean(d));}for(const hz of [30,120])w.push(ang(W[60][209][2]?.d??[1,0,0],W[hz][Math.round(3.5*hz)-1][2]?.d??[-1,0,0]));
+   const tilt=[30,60,120].map(hz=>mean(W[hz].slice(Math.round(.5*hz)).map(f=>f[2]?.down??999)));ok(HAS&&max(w)<=9&&max(tilt)/min(tilt)<=1.25,'초당 30·60·120장면에서 매달린 방향이 비슷함 [소맷부리 평균 차이 넷, 가라앉은 술 차이 둘(도)], 술이 기운 평균(도)',[w.map(r1),tilt.map(r1)]);}
+   {const F=await film(2.6,t=>t>.4&&t<1.6?{move:[8.74,0]}:t>=1.6&&t<2?{move:[-8.74,0]}:{});ok(F.flat().every(x=>x.d.every(Number.isFinite))&&max(F.map(f=>Math.max(f[0].off,f[1].off)))<=41,'달리기·뒤로 돌기에도 소맷부리가 팔에서 41도 안',r1(max(F.map(f=>Math.max(f[0].off,f[1].off)))));}
+  }
  }
  console.log(JSON.stringify({n,fail}));process.exitCode=fail?1:0;
 }
