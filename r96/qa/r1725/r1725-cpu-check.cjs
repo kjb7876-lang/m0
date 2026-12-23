@@ -13,7 +13,7 @@ function run(headY,plates,opt={}){// headY = 이름을 쓰고 싶은 줄(top-5),
 const clear=(y,plates)=>plates.every(p=>Math.abs(p.y-y)>=15-1e-5);
 {let hang=0,over=0,n=0;for(let i=0;i<400;i++){const p={y:4+i*.0571373};const r=run(p.y+1.3,[p]);n++;if(r.hang){hang++;if(hang>5)break;}else if(!clear(r.y,[p]))over++;}
  ok('화면 맨 위 이름표 한 개: 어느 소수 자리에서도 끝난다',hang===0,'멈춤 '+hang+'/'+n);ok('  끝난 자리는 이름표와 겹치지 않는다',over===0,'겹침 '+over);}
-{let p=3.7;while(!(Math.abs(p-(p+15))<15))p+=.0137;const r=run(p+2,[{y:p}]);ok('반올림으로 14.999…가 되는 자리(y='+p.toFixed(4)+')',!r.hang&&Math.abs(r.y-p-15)<1e-9,JSON.stringify(r));}
+{let p=3.7;while(p<20&&!(Math.abs(p-(p+15))<15))p+=.00137;ok('  그런 자리가 화면 맨 위에 있다',p<20);const r=run(p+2,[{y:p}]);ok('반올림으로 14.999…가 되는 자리(y='+p.toFixed(4)+')',!r.hang&&Math.abs(r.y-p-15)<1e-9,JSON.stringify(r));}
 {let bad=0;for(let i=0;i<120;i++){const a=5+i*.0713,P=[{y:a},{y:a+13.37},{y:a+29.9},{y:a+44.1}];const r=run(a+2,P);if(r.hang||!clear(r.y,P)){bad++;if(bad>3)break;}}ok('이름표 네 개가 줄지어 있어도 끝나고 안 겹친다',bad===0,'나쁨 '+bad);}
 {const r=run(200,[]);ok('겹칠 이름표가 없으면 머리 위 그대로',r.y===200,JSON.stringify(r));}
 {const r=run(200,[{y:195}]);ok('위에 자리가 있으면 이름표 위 15px',r.y===180,JSON.stringify(r));}
