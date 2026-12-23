@@ -57,7 +57,8 @@ function trimInk(i){let L=SHELLS.get(i);if(!L){L=[];i.g?.traverse?.(o=>{if(/-ink
 const GROW={'r1329:eggkeeper':1.3};
 const grow=(tag,i)=>survival3d()&&Number.isFinite(i?.targetU)?GROW[tag+':'+i.kind]||1:1;
 // 오버레이가 몸을 세우기 직전에 묻는다. false = 아직 크기를 못 쟀으니 이번 장면은 2D 그대로(못 재는 그림이면 60장면 뒤 3D)
-function prep(tag,i,e,dead,frame){trimInk(i);if(!survival3d())return true;const u=bodySize(tag,i,e);if(Number.isFinite(u))i.targetU=u;return dead||Number.isFinite(i.targetU)||frame-(i.born||0)>=60;}
+const BLIND=new Set();// 60장면 동안 못 잰 종류 — 새로 나올 때마다 다시 기다리지 않는다
+function prep(tag,i,e,dead,frame){trimInk(i);if(!survival3d())return true;const u=bodySize(tag,i,e);if(Number.isFinite(u))i.targetU=u;if(dead||Number.isFinite(i.targetU))return true;const k=tag+':'+i.kind;if(frame-(i.born||0)>=60)BLIND.add(k);return BLIND.has(k);}
 // R1783: 단계에 들어가 모델이 한꺼번에 준비되면 수십 구를 한 장면에 만들고 텍스처를 올리느라 길게 멈췄다 → 무한생존에서는 한 장면에 3구, 처음 나오는 종류는 1가지까지만.
 //  frame = 묻는 오버레이의 장면 번호. 같은 오버레이가 다른 번호로 물으면 다음 장면이다.
 const MAKE={asked:new Map(),kinds:new Set(),room:null,n:0,fresh:0};

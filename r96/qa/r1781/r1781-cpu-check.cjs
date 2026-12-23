@@ -83,7 +83,7 @@ for(const [tag,kid,e,src] of CASES)for(const [label,mode,x,duel,want] of [['켬'
  let k=0;for(const f of Object.values(OVER))if(/prep\?\.\(/.test(fs.readFileSync(CS+f,'utf8')))k++;eq(k,10,'크기를 재는 오버레이 10개가 물어봄');}
 // 8a-2b) 심사 1차: 크기를 다 재기 전에는 2D 로 두고(최대 60장면), 작은 크기에서 점무늬가 되는 먹선 껍질을 끄고, 몸통이 작은 거미는 키운다
 {const D=world({room:room0('dist01',{survivalR600:surv()})}).D(),e={name:'재 나방'},mk=x=>{const shell={name:'r1316-ink-shell',visible:true},body={name:'body',visible:true};return {kind:'moth',born:10,g:{traverse:f=>[shell,body].forEach(f)},shell,body,...x};};
- let i=mk();eq(D.prep('r1316',i,e,false,11),false,'재는 동안 2D');eq(D.prep('r1316',i,e,false,71),true,'경계: 60장면 넘으면 못 재도 3D');eq(D.prep('r1316',mk(),e,true,11),true,'경계: 죽는 몹은 기다리지 않음');
+ let i=mk();eq(D.prep('r1316',i,e,false,11),false,'재는 동안 2D');eq(D.prep('r1316',i,e,false,71),true,'경계: 60장면 넘으면 못 재도 3D');eq(D.prep('r1316',mk(),e,true,11),true,'경계: 죽는 몹은 기다리지 않음');eq(D.prep('r1316',mk({born:80}),e,false,81),true,'한 번 못 잰 종류는 다음 몹부터 기다리지 않음');eq(D.prep('r1316',mk({kind:'cable'}),e,false,11),false,'경계: 다른 종류는 따로 기다림');
  i=mk({targetU:1.2,target:60});eq(D.prep('r1316',i,e,false,11),true,'잰 뒤 3D');eq(i.shell.visible,false,'작으면 먹선 끔');eq(i.body.visible,true,'몸은 그대로');i.target=200;D.prep('r1316',i,e,false,12);eq(i.shell.visible,true,'크면 먹선 켬');
  const j=mk();eq(D.prep('r1316',j,e,false,11),true,'같은 종류 새 몹은 바로 3D');eq(j.targetU,1.2,'잰 크기를 물려받음');
  const s1={kind:'eggkeeper',targetU:1};ok(D.grow('r1329',s1)>1.1&&D.grow('r1329',s1)<1.5,'거미 몸통 키움');eq(D.grow('r1316',{kind:'moth',targetU:1}),1,'다른 몹은 그대로');eq(D.grow('r1329',{kind:'eggkeeper'}),1,'경계: 못 쟀으면 곱하지 않음');
