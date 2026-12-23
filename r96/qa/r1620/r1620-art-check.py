@@ -339,5 +339,30 @@ if D.get('chest'):
         W2.append(max(q[-1][1] - q[0][0] for q in low if q) * D['chest'][k][1] / h)
     ok('열어도 몸통 크기가 그대로다(화면 폭 차 6% 이하)', abs(W2[0] / W2[1] - 1) <= .06, [round(v, 1) for v in W2])
 
+# 오솔길: 문지방 앞에서 출발해 길(알파 90 이상)만 밟고 가운데 밑동에 닿아야 한다
+GZ = D['raw'].get('sz115-RG-10') or {}
+way = next((d for d in GZ.get('decal', []) if 'gardenpaths' in d[0]), None)
+if GZ:
+    ok('처음의 정원: 오솔길 그림이 있다', way is not None, way)
+if way:
+    im = Image.open(RT / way[0]).convert('RGBA').getchannel('A')
+    im = im.resize((im.width // 6, im.height // 6), Image.BOX)
+    (w, h), al = im.size, im.tobytes()
+    kx, ky = w / (way[3] - way[1]), h / (way[4] - way[2])
+    st = next(p for p in GZ['props'] if p[0] == 'rg_stump')
+    sx, sy = (st[1] - way[1]) * kx, (st[2] - way[2]) * ky
+    for g in (p for p in GZ['props'] if p[0].startswith('rg_gate_')):
+        gx, gy = (g[1] - way[1]) * kx, (g[2] - way[2]) * ky
+        seen = {(x, y) for y in range(h) for x in range(w) if al[y * w + x] >= 90 and ((x - gx) / kx) ** 2 + ((y - gy) / ky) ** 2 < 2.2 ** 2}
+        todo, best = list(seen), 99.
+        while todo:
+            x, y = todo.pop()
+            best = min(best, (((x - sx) / kx) ** 2 + ((y - sy) / ky) ** 2) ** .5)
+            for q in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                if 0 <= q[0] < w and 0 <= q[1] < h and q not in seen and al[q[1] * w + q[0]] >= 90:
+                    seen.add(q)
+                    todo.append(q)
+        ok(f'처음의 정원: {g[0]} 앞에서 밑동까지 길이 끊기지 않는다', best < 5.5, round(best, 1))
+
 print(f'R1620 그림 {n - len(bad)}/{n} 통과')
 sys.exit(1 if bad else 0)

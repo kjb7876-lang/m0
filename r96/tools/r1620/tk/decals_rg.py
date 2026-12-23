@@ -32,7 +32,7 @@ def paper(W=15,H=15,n=5):
     L=118+16*(f-.5)+7*(g-.5);c=w/n
     for i in range(1,n): L-=16*np.exp(-((x-i*c+4*np.sin(y/60+i))/1.6)**2)+16*np.exp(-((y-i*c+4*np.sin(x/70+i))/1.6)**2)
     rim=np.clip(1-(R-d)/.05,0,1)*t;L-=26*rim;rgb=np.dstack([L*1.0,L*.985,L*.93]);save(rgb,t*.80,'drawpaper')
-footprints();crosswalk();puddle('blackwater',9,6.4,1.3,(10,12,17),(46,56,72));puddle('blacksap',5.2,3.4,4.1,(24,9,12),(70,34,36));paper()
+if __name__=='__main__': footprints();crosswalk();puddle('blackwater',9,6.4,1.3,(10,12,17),(46,56,72));puddle('blacksap',5.2,3.4,4.1,(24,9,12),(70,34,36));paper()
 def shade(name,W,H,polys,blur=.22,a=.62,k=40):
     """뿌리·줄기 모양대로 진 그늘(네모·둥근 그림자 없이)"""
     im=Image.new('L',(int(W*k),int(H*k)),0);d=ImageDraw.Draw(im)
@@ -41,6 +41,7 @@ def shade(name,W,H,polys,blur=.22,a=.62,k=40):
         for i in range(n+1):
             t=i/n*(len(P)-1);j=min(int(t),len(P)-2);u=t-j;x=P[j][0]+(P[j+1][0]-P[j][0])*u+W/2;y=P[j][1]+(P[j+1][1]-P[j][1])*u+H/2;r=(w0+(w1-w0)*i/n);d.ellipse(((x-r)*k,(y-r)*k,(x+r)*k,(y+r)*k),fill=255)
     m=np.asarray(im.filter(ImageFilter.GaussianBlur(blur*k))).astype('f4')/255;save(np.zeros(m.shape+(3,))+np.array((5,5,7)),m*a,name)
-ang=[-172,-140,-108,-66,-34,-6,88,120,152];L=(3.6,3.1,3.7,3.2,3.5,3.9,3.3,3.6,3.4)
-shade('rootshade',10,10,[([(0,0),(.01,0)],2.15,2.15)]+[([(1.2*math.cos(math.radians(a)),1.2*math.sin(math.radians(a))),(l*.95*math.cos(math.radians(a)),l*.95*math.sin(math.radians(a)))],.75,.14) for a,l in zip(ang,L)])
-shade('logshade',15,6,[([(5.4,.25),(2,.3),(-1.3,.2),(-5.5,.1)],1.35,.55)]+[([(x,y*.6),(x+dx,y+dy)],.30,.10) for x,y,dx,dy in((-.8,.75,-1.0,1.3),(-3.4,.5,-1.5,1.3),(-4.4,-.35,-1.5,-1.0))])
+if __name__=="__main__":
+  ang=[-172,-140,-108,-66,-34,-6,88,120,152];L=(3.6,3.1,3.7,3.2,3.5,3.9,3.3,3.6,3.4)
+  shade('rootshade',10,10,[([(0,0),(.01,0)],2.15,2.15)]+[([(1.2*math.cos(math.radians(a)),1.2*math.sin(math.radians(a))),(l*.95*math.cos(math.radians(a)),l*.95*math.sin(math.radians(a)))],.75,.14) for a,l in zip(ang,L)])
+  shade('logshade',15,6,[([(5.4,.25),(2,.3),(-1.3,.2),(-5.5,.1)],1.35,.55)]+[([(x,y*.6),(x+dx,y+dy)],.30,.10) for x,y,dx,dy in((-.8,.75,-1.0,1.3),(-3.4,.5,-1.5,1.3),(-4.4,-.35,-1.5,-1.0))])

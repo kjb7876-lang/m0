@@ -34808,6 +34808,11 @@
       "sha256": "f53ff4d02b22af0e9a7c1d2afb1f0a5d8a186a9a0f0320978937d983ea588804"
     },
     {
+      "path": "assets/r1620/decal/gardenpaths.webp",
+      "bytes": 86266,
+      "sha256": "11fb76a7fcb1542a722b34e0ba6395f673f370649ee21f64daa00abb1b02f2c9"
+    },
+    {
       "path": "assets/r1620/decal/logshade.webp",
       "bytes": 9272,
       "sha256": "660ed7a5a797cafdbed4cdedd7fa49da8a62432ae7db523b4972b4f6688630a1"
@@ -88979,8 +88984,8 @@
     },
     {
       "path": "samong-set-r1621-rg.js",
-      "bytes": 36134,
-      "sha256": "de606dc49a0d937ac9549348678d2c4e2658fc67244cba639d9c781a11839282"
+      "bytes": 29135,
+      "sha256": "16ebd81bd4d090aa25f6095681ec43423ae654cff70a7d27447c449c162b11b5"
     },
     {
       "path": "samong-shades-r200.js",
@@ -89818,8 +89823,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 17963,
-  "totalBytes": 2444880781,
+  "fileCount": 17964,
+  "totalBytes": 2444960048,
   "webHTMLSha256": "4e8efa8f7fb22fac0b10514e632c6e9e034ac42a04618f789125149c88ee44ef",
   "largest": [
     {

@@ -53,7 +53,7 @@ for(const id of ids){const L=W.layoutOf(id),z=D.zone[id],box=z.solid||[],wall=(x
  w=(z.lamp||[]).filter(l=>!on(l[0],l[1])||!(l[2]>0&&l[2]<=8)||(l[3]&&!(l[3].length===3&&l[3].every(v=>v>=0&&v<=1.2))));ok(N+'빛 웅덩이는 바닥 위, 반지름 8 이하',!w.length,w);
  w=(z.decal||[]).filter(d=>!(d[3]>d[1]&&d[4]>d[2])||!on((d[1]+d[3])/2,(d[2]+d[4])/2));ok(N+'깔개는 바닥 위',!w.length,w);
  dump[id]={title:t,rows:rows.filter(p=>p.r1620!=='wire').map(p=>({k:p.r1620,x:p.gx,y:p.gy,bx:p.bx,by:p.by,up:p.up,flip:p.flip,wall:p.wall})),walls:L.walls.filter(q=>!q.decorative).map(q=>[q.x,q.y,q.width,q.depth,q.height]),cells:L.floorCells};}
-if(DUMP){fs.writeSync(1,JSON.stringify({atlas:D.atlas,art:D.art,look:D.look,chest:D.chest,zone:dump}));process.exit(0);}
+if(DUMP){fs.writeSync(1,JSON.stringify({atlas:D.atlas,art:D.art,look:D.look,chest:D.chest,zone:dump,raw:D.zone}));process.exit(0);}
 
 // ---- ④ 동작 ----------------------------------------------------------------------------------
 const T1=ids[0],mk=(id,extra={})=>({id:'dist04',layer:'DREAM',samongR103:{zone:id},samongR115:{zone:id},enemies:[],exploration:{...W.layoutOf(id),surface:{art:{path:'a.png',wallRect:[0,0,85,291]}}},props:[],...extra});

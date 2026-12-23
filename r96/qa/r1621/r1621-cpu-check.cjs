@@ -21,7 +21,7 @@ ok('끝 장의 열한 구역이 모두 꾸며졌다',[1,2,3,4,5,6,7,8,9,10,11].e
 //  RG-10 처음의 정원: 베인 나무 밑동에 여섯 길이 모이고, 길 끝마다 서로 다른 문지방
 {const s=P(10,/^rg_stump$/),g=P(10,/^rg_gate_/),logs=P(10,/^rg_log_/);ok('처음의 정원: 밑동은 하나, 쓰러진 나무가 그 곁에서 이어진다',s.length===1&&logs.length>=5&&logs.every(l=>far(l,s[0])<22),[s.length,logs.length]);
  ok('처음의 정원: 문지방 여섯, 모두 다른 세계',g.length===6&&new Set(g.map(q=>q.k.split('_')[2])).size===6,g.map(q=>q.k));
- const L=(Z(10).line||[]).map(l=>l[3]);ok('처음의 정원: 문지방마다 밑동으로 오는 길이 있다',s.length===1&&g.length===6&&g.every(q=>L.some(l=>{const a={x:l[0],y:l[1]},b={x:l.at(-2),y:l.at(-1)};return(far(a,q)<2&&far(b,s[0])<5.5)||(far(b,q)<2&&far(a,s[0])<5.5);})),L.length);}
+ const W=(Z(10).decal||[]).find(d=>/gardenpaths/.test(d[0]));ok('처음의 정원: 오솔길 그림이 밑동과 문지방 여섯을 모두 덮는다(길이 끊기지 않는지는 그림 검사)',!!W&&[...s,...g].every(q=>q.x>W[1]&&q.x<W[3]&&q.y>W[2]&&q.y<W[4]),W);}
 //  RG-9 열네 등 병동: 형광등은 정확히 열넷, 빈 캡슐·두 파형·두꺼운 차트 책상, 부름단추 달린 빈 침상과 작은 등
 {const l=P(9,/^rg_tube_wall/),off=clueAt(9,/빈 캡슐/),last=clueAt(9,/열네 번째/);ok('열네 등 병동: 켜진 형광등이 정확히 열네 개, 방마다 하나',l.length===14&&new Set(l.map(q=>roomOf(9,q))).size===14&&!l.some(q=>roomOf(9,q)<0),l.length);
  const R=W.zones.get('sz115-RG-9').z.clues,rc=R.findIndex(c=>/빈 캡슐/.test(c.label)),room=rc<0?-1:R[rc].room;ok('빈 캡슐 방: 캡슐·두 파형 기계·차트 책상이 한 방에',off&&P(9,/^rg_capsule/).length===1&&[/^rg_capsule/,/^rg_wave/,/^rg_wdesk/].every(re=>P(9,re).some(q=>roomOf(9,q)===room)),room);
