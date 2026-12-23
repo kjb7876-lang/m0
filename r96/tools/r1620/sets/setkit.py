@@ -67,6 +67,14 @@ def dump(zones,packs,looks,path,shade=None,filt=None,base=True,known=None,chest=
                     if q[0]==k:
                         if len(q)<4:q.append({})
                         q[3]['up']=round(q[3].get('up',0)+lift,1)
+    # 다른 꾸러미에서 빌린 천장 물건도 같은 만큼 띄운다(그 꾸러미의 기준점은 이미 옮겨졌다)
+    for z in zones:
+        for q in z.d['props']:
+            if q[0] not in D['art'] and q[0] in (known or {}):
+                p=known[q[0]];v=p['art'][q[0]]
+                if v[6]>v[4]+1:
+                    if len(q)<4:q.append({})
+                    q[3]['up']=round(q[3].get('up',0)+(v[6]-v[4])/p['atlas'][v[0]][3],1)
     for z in zones:D['zone'][z.id]=z.out()|({'look':z.look} if z.look else {})
     J=lambda o:json.dumps(o,ensure_ascii=False,separators=(',',':'))
     note='// R1620 사몽·사몽역행 방 꾸밈 자료(자동 생성: r96/tools/r1620/sets/build.py). atlas = [경로, 가로, 세로, 게임 1px 당 그림 px], art = [묶음, x, y, 폭, 높이, 원점x, 원점y, 바닥 자리들], zone = 구역마다 놓는 것.'

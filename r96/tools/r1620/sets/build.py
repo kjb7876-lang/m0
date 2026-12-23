@@ -10,10 +10,10 @@ def tab(name):
     return r
 lk=lambda f,fl=0xffffff,w=0xffffff,**k:{'file':f,'dir':'assets/r1620/tiles/','floor':fl,'wall':w,**k}
 #  꾸러미: 파일 이름 → (구역 만드는 모듈, 앞서 실린 꾸러미의 조형물은 다시 담지 않는다)
-BOOK=[('samong-set-r1620-data.js','z_first'),('samong-set-r1621-rg.js','z_rg'),('samong-set-r1622-rf.js','z_rf')]
+BOOK=[('samong-set-r1620-data.js','z_first'),('samong-set-r1621-rg.js','z_rg'),('samong-set-r1622-rf.js','z_rf'),('samong-set-r1623-re.js','z_re')]
 #  천장에서 내려온 것은 줄이 어둠 속으로 옅어진다 / 벽·천장에 달린 것은 발밑 그늘이 없다
-ROUND=r'rf_scale|rf_guestchair|rf_trapchair|rf_paperkid|rf_easelcloth|rf_stool|rf_sixtubes|rf_tablepic|rf_sdesk_c|rg_survivor|rg_deadheart|rg_bookheap|rg_snowlamp|rg_brushbowl|rg_dishtable|rg_signpost|rg_twokids|rg_knight|rg_keeper|rg_trumpet|rg_springpillar|rg_beadtube|rg_lowtable|rg_smilemask|rg_papermask|rg_strawdoll|rg_brokencol|rg_tired|rg_clockhand|rg_powerpole'   # 네모가 아닌 것: 발밑 그늘을 몸 쪽으로 좁힌다
-HANG={r's01_clock|s01_hang|rf_hang_(?!brush)':.6};NOFOOT=r'rf_(blueprint|blackboard|canerack|swindow|paperchain)_|s01_clock|g_frame|rg_vinylwin|rg_brokenwin|rg_stained|rg_stump|rg_log_|.*_wall_|.*_hang_'
+ROUND=r're_band|re_spot|re_clock|re_huddled|re_bags|re_rubble|re_turret|re_cables|rf_scale|rf_guestchair|rf_trapchair|rf_paperkid|rf_easelcloth|rf_stool|rf_sixtubes|rf_tablepic|rf_sdesk_c|rg_survivor|rg_deadheart|rg_bookheap|rg_snowlamp|rg_brushbowl|rg_dishtable|rg_signpost|rg_twokids|rg_knight|rg_keeper|rg_trumpet|rg_springpillar|rg_beadtube|rg_lowtable|rg_smilemask|rg_papermask|rg_strawdoll|rg_brokencol|rg_tired|rg_clockhand|rg_powerpole'   # 네모가 아닌 것: 발밑 그늘을 몸 쪽으로 좁힌다
+HANG={r're_strap_':.24,r're_rig_|s01_clock|s01_hang|rf_hang_(?!brush)':.6};NOFOOT=r're_(banner|timetable|trainwin|rack|emlamp|smudge|rig|strap)_|rf_(blueprint|blackboard|canerack|swindow|paperchain)_|s01_clock|g_frame|rg_vinylwin|rg_brokenwin|rg_stained|rg_stump|rg_log_|.*_wall_|.*_hang_'
 def chests(h=(54,74)):
     """보물상자 낱장 두 개(사몽 모든 구역): 게임이 투명한 둘레를 잘라 쓰므로 딱 맞게 자르고, 두 장의 몸통 크기가 같게 높이를 정한다"""
     import numpy as np;from PIL import Image
@@ -38,7 +38,10 @@ def packof(k,name,rules):
 if __name__=='__main__':
     want=sys.argv[1:];known={};books=[]   # 인자 = 만들 모듈 이름들(없으면 모두)
     for i,(file,mod) in enumerate(BOOK):
-        if want and mod not in want:continue
+        if want and mod not in want:                              # 만들지 않는 꾸러미의 조형물도 이름은 안다(다른 꾸러미가 빌려 쓴다)
+            if os.path.exists(f'/tmp/w/sets/.pack-{mod}.json'):
+                for p in json.load(open(f'/tmp/w/sets/.pack-{mod}.json'))['pack'].values(): known.update({k:p for k in p['art']})
+            continue
         if not os.path.exists(f'/tmp/w/sets/{mod}.py'):continue
         M=importlib.import_module(mod);zones=M.zones(tab);rules=M.PACK;looks={z.look:(lk(*v[:3],**(v[3] if len(v)>3 else {}))) if isinstance(v,tuple) else lk(v) for z in zones for v in [M.LOOK[z.id]]}
         used=sorted({k for z in zones for q in z.d['props'] for k in(q[0],*([q[3]['alt']] if len(q)>3 and 'alt' in q[3] else []))}-set(known));groups={}

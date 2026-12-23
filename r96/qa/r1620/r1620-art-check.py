@@ -33,7 +33,7 @@ except ValueError:
     sys.exit(1)
 
 SHEET = {k: Image.open(RT / a[0]).convert('RGBA') for k, a in D['atlas'].items()}
-SLICE = ('_table_', 'rg_log_')   # 긴 식탁·쓰러진 나무처럼 세로로 썰어 이어 붙이는 그림(깊이 정렬용) — 옆면이 맞닿는 것이 맞다. 이어 붙인 전체는 아래에서 따로 본다
+SLICE = ('_table_', 'rg_log_', 're_car0_', 're_car1_', 're_car2_', 're_car3_', 're_guncar_')   # 긴 식탁·쓰러진 나무처럼 세로로 썰어 이어 붙이는 그림(깊이 정렬용) — 옆면이 맞닿는 것이 맞다. 이어 붙인 전체는 아래에서 따로 본다
 
 
 def runs(row, t):
@@ -157,8 +157,8 @@ for key, a in D['art'].items():
     if probe is None and w > 60 and h > 60 and not r:
         probe = im
 # 썰어 놓은 그림은 놓인 자리대로 이어 붙인 전체가 온전해야 한다(잘림·떠 있는 조각·틈)
-for name in SLICE:
-    row = [p for z in D['zone'].values() for p in z['rows'] if name in p['k']]
+for name, zid in ((n_, z_) for n_ in SLICE for z_ in D['zone']):
+    row = [p for p in D['zone'][zid]['rows'] if name in p['k']]
     if not row:
         continue
     at = []
@@ -173,7 +173,7 @@ for name in SLICE:
         a = D['art'][key]
         whole.alpha_composite(SHEET[a[0]].crop((a[1], a[2], a[1] + w, a[2] + h)), (x - x0, y - y0))
     r = clean(whole)
-    ok(f'{name} {len(at)}조각: 이어 붙인 전체가 온전하다', len(at) >= 5 and not r, r)
+    ok(f'{name} {zid} {len(at)}조각: 이어 붙인 전체가 온전하다', len(at) >= 5 and not r, r)
 # 이 검사가 실제로 잡아내는지: 온전한 그림을 일부러 망가뜨리면 걸려야 한다
 if probe:
     w, h = probe.size
