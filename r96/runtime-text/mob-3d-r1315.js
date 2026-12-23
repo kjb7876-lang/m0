@@ -38,15 +38,17 @@ let T=null,hostRenderer=null,mods=null;
 const kinds={};
 const inst=new Map();
 const currentHost=()=>{const r=window.__STORYWORLD_PHASE1__?.controller?.state?.three;return r?.scene&&r?.T&&r?.projection?r:null;};
+const sv3=()=>window.__STORYWORLD_MOB_DIM_R1385__?.survival3d?.()===true;// R1781 무한생존(이야기의 문 일기토 방 빼고)에서 3D 를 켠 때
 const zoneId=()=>{try{return typeof room==='object'&&room?String(room.id||''):'';}catch(_){return '';}};
 // R1326: 7대죄 지역은 늘 3D, 불면귀 마을은 늘 2D(사용자 11-26).
-const active=()=>(window.__STORYWORLD_MOB3D_ZONE_R1326__?.pick?.(on)??on)&&ZONES.has(zoneId())||(window.__STORYWORLD_MOB_DIM_R1385__?.active?.('r1315',false)??false)&&ZONES.has(zoneId());
+const inZone=()=>sv3()||ZONES.has(zoneId());
+const active=()=>(window.__STORYWORLD_MOB3D_ZONE_R1326__?.pick?.(on)??on)&&inZone()||(window.__STORYWORLD_MOB_DIM_R1385__?.active?.('r1315',false)??false)&&inZone();
 const enemyById=id=>{try{return (room?.enemies||[]).find(e=>String(e.id)===id)||null;}catch(_){return null;}};
 // 종류 판별: 지금 지역의 종류만. 보스 종류는 보스 몸만, 몹 종류는 보스가 아닌 몸만.
 function kindFor(c,e){const z=zoneId(),p=String(c.sourcePath||''),r409=c.r409Outlined==='enemy'||/^r409/.test(p);
- for(const k in KINDS){const K=KINDS[k];if(K.zone!==z)continue;const isBoss=!!(e?.boss||c.owner?.boss);if(!!K.boss!==isBoss)continue;
+ for(const k in KINDS){const K=KINDS[k];if(K.zone!==z&&!sv3())continue;const isBoss=!!(e?.boss||c.owner?.boss);if(!!K.boss!==isBoss)continue;
   if(K.test.test(p))return k;
-  if(r409||!p){if(K.boss&&isBoss)return k;if(K.name&&K.name.test(String(e?.name||'')))return k;}}
+  if(r409||!p){if(K.boss&&isBoss&&K.zone===z)return k;if(K.name&&K.name.test(String(e?.name||'')))return k;}}
  return null;}
 const seenKind=new Map();
 function bodyKind(c){const id=String(c.owner.id).slice(6),e=enemyById(id);const k=kindFor(c,e);if(k){seenKind.set(id,k);return k;}return null;}
@@ -164,8 +166,8 @@ function consume(r,commands){
  for(const b of bodies.values()){const k=kinds[b.kid];if(!k||k.state==='idle')load(b.kid);}
  const px=Number(player?.x)||0,py=Number(player?.y)||0;
  const order=[...bodies.entries()].filter(([,b])=>kinds[b.kid]?.state==='ready').sort((a,b)=>(KINDS[b[1].kid].boss?1:0)-(KINDS[a[1].kid].boss?1:0)||Math.hypot(a[1].owner.x-px,a[1].owner.y-py)-Math.hypot(b[1].owner.x-px,b[1].owner.y-py));
- if(order.length>MAX_LIVE)stats.capped+=order.length-MAX_LIVE;
- const take=order.slice(0,MAX_LIVE),drop=new Set();
+ const cap=window.__STORYWORLD_MOB_DIM_R1385__?.liveCap?.(MAX_LIVE)??MAX_LIVE;if(order.length>cap)stats.capped+=order.length-cap;
+ const take=order.slice(0,cap),drop=new Set();
  for(const [oid,b] of take){const eid=oid.slice(6);let i=inst.get(eid);if(i&&i.kind!==b.kid){dispose(i);i=null;}
   if(!i){try{i=create(eid,b.kid);inst.set(eid,i);}catch(e){fail(e);continue;}}
   try{const e=enemyById(eid),dead=!!(e&&(e.hp<=0))||b.owner.alive===false;if(dead&&i.deadAt==null)i.deadAt=Number.isFinite(Number(e?.deadAt))?Number(e.deadAt):t;if(!dead)i.deadAt=null;
