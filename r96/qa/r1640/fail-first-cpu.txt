@@ -1,0 +1,48 @@
+실패 gimmick-nav-r1670.js 배포 사본·목록 해시가 원본과 같다
+실패 gimmick-nav-r1670.js 스크립트 태그 하나
+실패 gimmick-nav-r1670.js 공개 확인 목록
+실패 boss-gimmick-data-r1640.js 배포 사본·목록 해시가 원본과 같다
+실패 boss-gimmick-data-r1640.js 스크립트 태그 하나
+실패 boss-gimmick-data-r1640.js 공개 확인 목록
+실패 boss-gimmick-r1640.js 배포 사본·목록 해시가 원본과 같다
+실패 boss-gimmick-r1640.js 스크립트 태그 하나
+실패 boss-gimmick-r1640.js 공개 확인 목록
+실패 boss-stage-r1641.js 배포 사본·목록 해시가 원본과 같다
+실패 boss-stage-r1641.js 스크립트 태그 하나
+실패 boss-stage-r1641.js 공개 확인 목록
+실패 실리는 순서: 화살표 → 표 → 기믹 → 연출
+실패 pages.yml 이 이 검사를 돌린다
+실패 1~2부 스물한 곳에 그림이 있다  → 21
+실패 그림 파일이 실제로 있다  → [["dist00","root"],["dist01","spiderleg"],["dist02","hornface"],["dist03","clawgap"],["dist04","armor"]]
+실패 표의 보스 이름표가 고유 스킬 표(R1346·R1465)에 있다  → ["mb-ep1a08s","b03-boss","b04-boss","b06-boss","kair-elite-49","kair-elite-50","kair-elite-56","kair-elite-57"]
+실패 R450 이 이미 띄우는 문장은 겹쳐 띄우지 않는다고 답한다
+실패 체력 65% 가 되면 나온다
+실패 경계 65%·30% (예외)  → "TypeError: Cannot read properties of undefined (reading 'finish')\n    at /home/user/m0/r96/qa/r1640/r1640-cpu-check.cjs:40:34\n    at T (/home/user/m0/r96/qa/r1640/r1640-cpu-check.cjs:6:21)\n    at Object.<anonymous> (/home/user/m0/r96/qa/r1640/r1640-cpu-check.c"
+실패 물건은 막히지 않은 곳에, 보스·영웅과 떨어져 놓인다  → [["dist00",0,"없음"],["dist00",1,"없음"],["dist00",2,"없음"],["dist00",3,"없음"],["dist00",4,"없음"]]
+실패 자리 (예외)  → "evalmachine.<anonymous>:7\n const wall=1,1,13.2,29;\n              ^\n\nSyntaxError: Unexpected number\n    at new Script (node:vm:117:7)\n    at createScript (node:vm:269:10)\n    at Object.runInContext (node:vm:300:10)\n    at world (/home/user/m0/r96/qa/r1640/world"
+실패 나오면 화살표가 그 자리를 가리킨다  → null
+실패 화살표 이름 = 물건 이름 + 동작
+실패 화살표 (예외)  → "TypeError: Cannot read properties of undefined (reading 'finish')\n    at /home/user/m0/r96/qa/r1640/r1640-cpu-check.cjs:49:243\n    at T (/home/user/m0/r96/qa/r1640/r1640-cpu-check.cjs:6:21)\n    at Object.<anonymous> (/home/user/m0/r96/qa/r1640/r1640-cpu-check."
+실패 베기 (예외)  → "TypeError: Cannot read properties of undefined (reading 'spots')\n    at /home/user/m0/r96/qa/r1640/r1640-cpu-check.cjs:51:53\n    at T (/home/user/m0/r96/qa/r1640/r1640-cpu-check.cjs:6:21)\n    at Object.<anonymous> (/home/user/m0/r96/qa/r1640/r1640-cpu-check.cj"
+실패 원거리·헛스윙 (예외)  → "TypeError: Cannot read properties of undefined (reading 'spots')\n    at /home/user/m0/r96/qa/r1640/r1640-cpu-check.cjs:59:80\n    at T (/home/user/m0/r96/qa/r1640/r1640-cpu-check.cjs:6:21)\n    at Object.<anonymous> (/home/user/m0/r96/qa/r1640/r1640-cpu-check.cj"
+실패 밟기 (예외)  → "TypeError: Cannot read properties of undefined (reading 'spots')\n    at /home/user/m0/r96/qa/r1640/r1640-cpu-check.cjs:62:59\n    at T (/home/user/m0/r96/qa/r1640/r1640-cpu-check.cjs:6:21)\n    at Object.<anonymous> (/home/user/m0/r96/qa/r1640/r1640-cpu-check.cj"
+실패 서기 (예외)  → "TypeError: Cannot read properties of undefined (reading 'spots')\n    at /home/user/m0/r96/qa/r1640/r1640-cpu-check.cjs:63:60\n    at T (/home/user/m0/r96/qa/r1640/r1640-cpu-check.cjs:6:21)\n    at Object.<anonymous> (/home/user/m0/r96/qa/r1640/r1640-cpu-check.cj"
+실패 빈틈 (예외)  → "TypeError: Cannot read properties of undefined (reading 'finish')\n    at /home/user/m0/r96/qa/r1640/r1640-cpu-check.cjs:66:130\n    at T (/home/user/m0/r96/qa/r1640/r1640-cpu-check.cjs:6:21)\n    at Object.<anonymous> (/home/user/m0/r96/qa/r1640/r1640-cpu-check."
+실패 못 풀어도 벌 없음 (예외)  → "TypeError: Cannot read properties of undefined (reading 'active')\n    at /home/user/m0/r96/qa/r1640/r1640-cpu-check.cjs:68:123\n    at T (/home/user/m0/r96/qa/r1640/r1640-cpu-check.cjs:6:21)\n    at Object.<anonymous> (/home/user/m0/r96/qa/r1640/r1640-cpu-check."
+실패 정리 (예외)  → "TypeError: Cannot read properties of undefined (reading 'active')\n    at /home/user/m0/r96/qa/r1640/r1640-cpu-check.cjs:69:101\n    at T (/home/user/m0/r96/qa/r1640/r1640-cpu-check.cjs:6:21)\n    at Object.<anonymous> (/home/user/m0/r96/qa/r1640/r1640-cpu-check."
+실패 다른 방식 (예외)  → "TypeError: Cannot read properties of undefined (reading 'active')\n    at /home/user/m0/r96/qa/r1640/r1640-cpu-check.cjs:74:199\n    at T (/home/user/m0/r96/qa/r1640/r1640-cpu-check.cjs:6:21)\n    at Object.<anonymous> (/home/user/m0/r96/qa/r1640/r1640-cpu-check."
+실패 길잡이 (예외)  → "TypeError: Cannot read properties of undefined (reading 'inspect')\n    at /home/user/m0/r96/qa/r1640/r1640-cpu-check.cjs:77:152\n    at Object.run (/home/user/m0/r96/qa/r1640/world.cjs:55:85)\n    at /home/user/m0/r96/qa/r1640/r1640-cpu-check.cjs:77:136\n    at T"
+실패 큰 스킬 쉬기 (예외)  → "TypeError: Cannot read properties of undefined (reading 'finish')\n    at /home/user/m0/r96/qa/r1640/r1640-cpu-check.cjs:79:117\n    at T (/home/user/m0/r96/qa/r1640/r1640-cpu-check.cjs:6:21)\n    at Object.<anonymous> (/home/user/m0/r96/qa/r1640/r1640-cpu-check."
+실패 끄기 (예외)  → "TypeError: Cannot read properties of undefined (reading 'set')\n    at /home/user/m0/r96/qa/r1640/r1640-cpu-check.cjs:82:34\n    at T (/home/user/m0/r96/qa/r1640/r1640-cpu-check.cjs:6:21)\n    at Object.<anonymous> (/home/user/m0/r96/qa/r1640/r1640-cpu-check.cjs:"
+실패 저스트 회피·패링 (예외)  → "TypeError: Cannot read properties of undefined (reading 'active')\n    at /home/user/m0/r96/qa/r1640/r1640-cpu-check.cjs:83:166\n    at T (/home/user/m0/r96/qa/r1640/r1640-cpu-check.cjs:6:21)\n    at Object.<anonymous> (/home/user/m0/r96/qa/r1640/r1640-cpu-check."
+실패 물건은 프레임 시트로 그린다
+실패 그림에 위험·가림 규칙 이름표가 있다
+실패 가만히 있어도 여러 칸이 돈다  → 0
+실패 그리기 (예외)  → "TypeError: Cannot read properties of undefined (reading 'finish')\n    at /home/user/m0/r96/qa/r1640/r1640-cpu-check.cjs:89:474\n    at T (/home/user/m0/r96/qa/r1640/r1640-cpu-check.cjs:6:21)\n    at Object.<anonymous> (/home/user/m0/r96/qa/r1640/r1640-cpu-check."
+실패 멀리 있을 때는 컷인이 없다
+실패 진입 컷인 (예외)  → "TypeError: Cannot read properties of undefined (reading 'inspect')\n    at /home/user/m0/r96/qa/r1640/r1640-cpu-check.cjs:94:219\n    at T (/home/user/m0/r96/qa/r1640/r1640-cpu-check.cjs:6:21)\n    at Object.<anonymous> (/home/user/m0/r96/qa/r1640/r1640-cpu-check"
+실패 65%가 되는 순간 짧게 느려진다  → [0.5000000000000249,0.49999999999999556]
+실패 페이즈 전환 (예외)  → "TypeError: Cannot read properties of undefined (reading 'inspect')\n    at /home/user/m0/r96/qa/r1640/r1640-cpu-check.cjs:100:309\n    at T (/home/user/m0/r96/qa/r1640/r1640-cpu-check.cjs:6:21)\n    at Object.<anonymous> (/home/user/m0/r96/qa/r1640/r1640-cpu-chec"
+실패 고유 스킬 예고 (예외)  → "TypeError: Cannot read properties of undefined (reading 'inspect')\n    at /home/user/m0/r96/qa/r1640/r1640-cpu-check.cjs:105:212\n    at Object.run (/home/user/m0/r96/qa/r1640/world.cjs:55:85)\n    at /home/user/m0/r96/qa/r1640/r1640-cpu-check.cjs:105:188\n    at"
+실패 오류 없음 (예외)  → "TypeError: Cannot read properties of undefined (reading 'inspect')\n    at /home/user/m0/r96/qa/r1640/r1640-cpu-check.cjs:107:305\n    at T (/home/user/m0/r96/qa/r1640/r1640-cpu-check.cjs:6:21)\n    at Object.<anonymous> (/home/user/m0/r96/qa/r1640/r1640-cpu-chec"
+R1640 CPU 11/58 통과

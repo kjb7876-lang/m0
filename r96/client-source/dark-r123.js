@@ -29,7 +29,10 @@
  //  세기 끔(off)이면 그대로 끔. 다른 지역은 그대로.
  const NIGHT_R810={last302:' saturate(.96) contrast(1.1)',last303:' saturate(.96) contrast(1.05)'};
  const nightR810=()=>{try{return typeof room!=='undefined'&&room&&(!room.layer||room.layer==='STORY')&&Object.prototype.hasOwnProperty.call(NIGHT_R810,room.id)?NIGHT_R810[room.id]:null;}catch(_){return null;}};
+ // R1671 부별 빛: story-tone-r1671.js 가 지금 부의 색과 박자를 준다(가장자리·공기·횃불·티끌·색 필터). 값이 없으면(꺼짐·꿈 층·표에 없는 지역) 아래가 모두 예전 그대로 돈다.
+ const storyLight=()=>{try{return window.__STORYWORLD_STORY_TONE_R1671__?.light?.()||null;}catch(_){return null;}};
  function filter(){const T=tone();if(!T)return'';return nightR810()||T.filter;}
+ const storyFilter=()=>{const f=filter();return f&&!nightR810()&&storyLight()?.filter||f;};
 
  // ---- ② 화면 층 --------------------------------------------------------------------------------------
  let host=null,cv=null,key='',embers=[],lastT=0;
@@ -48,25 +51,27 @@
   return host;}
  const part=n=>host?.querySelector('[data-d="'+n+'"]');
  const moodShade=()=>{try{const m=window.__STORYWORLD_MOOD_R123__?.inspect?.();return!!(m?.theme&&window.__STORYWORLD_MOOD_R123__.themes[m.theme]?.shade);}catch(_){return false;}};
- function applyLayer(){const T=tone(),ms=moodShade(),k=prefs.tone+'|'+prefs.fog+'|'+lowFx()+'|'+reduced()+'|'+ms;if(k===key)return;key=k;if(!ensureHost())return;host.style.display=T?'block':'none';if(!T)return;
+ function applyLayer(){const T=tone(),ms=moodShade(),L=T?storyLight():null,k=prefs.tone+'|'+prefs.fog+'|'+lowFx()+'|'+reduced()+'|'+ms+(L?'|'+L.key:'');if(k===key)return;key=k;if(!ensureHost())return;host.style.display=T?'block':'none';if(!T)return;
   // 사몽 구역 분위기(R123 mood)가 이미 화면을 어둡게 하면 겹쳐 너무 어두워지지 않게 절반만
   const sh=ms?T.shade*.5:T.shade;part('rust').style.background='rgba(130,40,20,'+(ms?T.rust*.6:T.rust).toFixed(3)+')';
   part('vig').style.background='radial-gradient(ellipse 80% 75% at 50% 48%,rgba(70,58,58,'+sh+') 0,rgba(70,58,58,'+sh+') 40%,rgba(60,8,6,'+T.vig+') 100%)';
+  if(L){const c=L.css(T,sh,ms);part('rust').style.background=c.rust;part('vig').style.background=c.vig;}else if(beatOn){beatOn=false;part('vig').style.opacity='';}
   // R147: 안개는 배경 위치(background-position)를 움직이면 매 장면 화면을 다시 칠한다 → 안쪽 층을 transform 으로 옮겨 그래픽 카드가 합성만 하게.
   const f=part('fog'),fi=part('fogi')||f;if(prefs.fog&&!lowFx()){if(!fi.style.backgroundImage){const u=fogURL();if(u)fi.style.backgroundImage='url('+u+')';}f.style.opacity=String(T.fog/.09*.3);fi.style.animation=reduced()?'none':'darkR123Fog 90s linear infinite';}else{f.style.opacity='0';fi.style.animation='none';}}
- let torchAt=0,torchCss='',embersClear=false,emberTick=0;
+ let beatOn=false,torchAt=0,torchCss='',embersClear=false,emberTick=0;
  function frame(){if(!host||host.style.display==='none')return;const T=tone();if(!T)return;const t=performance.now()/1000,dt=clamp(t-(lastT||t),0,.1);lastT=t;
   // 영웅 횃불빛: 흔들리는 따뜻한 원(가까운 곳을 오히려 밝게)
-  const tc=part('torch');if(typeof project==='function'&&!busy()){const q=project(player.x,player.y),fl=reduced()?1:.85+.1*Math.sin(t*9.1)+.05*Math.sin(t*23.7),r=Math.max(140,U()*5.2)*fl,a=(T.torch*fl).toFixed(3);
+  const tc=part('torch');if(typeof project==='function'&&!busy()){const q=project(player.x,player.y),L=storyLight(),P=L?.torch(t),c1=P?.c1||'255,150,70',c2=P?.c2||'255,110,40',fl=P?P.f:reduced()?1:.85+.1*Math.sin(t*9.1)+.05*Math.sin(t*23.7),r=Math.max(140,U()*5.2)*fl,a=(T.torch*fl).toFixed(3);
    // R147: 화면 전체 크기 그라데이션을 매 장면 새로 칠하면 기기에서 화면 전체를 다시 그린다 — 흔들림은 초당 15번, 자리는 4px 단위로 바뀔 때만 칠한다.
-   if(t-torchAt>=1/15){torchAt=t;const css='radial-gradient(circle '+(Math.round(r/4)*4)+'px at '+(Math.round(q.x/4)*4)+'px '+(Math.round((q.y-U()*.8)/4)*4)+'px,rgba(255,150,70,'+a+') 0,rgba(255,110,40,'+(a*.5).toFixed(3)+') 45%,rgba(0,0,0,0) 100%)';if(css!==torchCss){torchCss=css;tc.style.background=css;stats.torchPaints=(stats.torchPaints||0)+1;}}}else if(torchCss!=='none'){torchCss='none';tc.style.background='none';}
+   if(t-torchAt>=1/15){torchAt=t;if(L){beatOn=true;const b=String(L.beat(t)),v=part('vig');if(v.style.opacity!==b)v.style.opacity=b;}/* 투명도만 바꿔 다시 칠하지 않는다 */const css='radial-gradient(circle '+(Math.round(r/4)*4)+'px at '+(Math.round(q.x/4)*4)+'px '+(Math.round((q.y-U()*.8)/4)*4)+'px,rgba('+c1+','+a+') 0,rgba('+c2+','+(a*.5).toFixed(3)+') 45%,rgba(0,0,0,0) 100%)';if(css!==torchCss){torchCss=css;tc.style.background=css;stats.torchPaints=(stats.torchPaints||0)+1;}}}else if(torchCss!=='none'){torchCss='none';tc.style.background='none';}
   // 불티
   // R147: 불티는 30번/초면 충분하고, 불티가 없으면 빈 캔버스를 매 장면 지우고 다시 올리지 않는다.
   const wantE=prefs.embers&&!lowFx()&&!busy()?T.embers:0;if(!wantE&&!embers.length){if(!embersClear){const g0=cv?.getContext?.('2d');if(g0){g0.setTransform(1,0,0,1,0,0);g0.clearRect(0,0,cv.width,cv.height);}embersClear=true;}return;}embersClear=false;if((emberTick=(emberTick+1)%2)===1)return;
   const g=cv?.getContext?.('2d');if(!g)return;const b=host.getBoundingClientRect(),dp=Math.min(1.5,devicePixelRatio||1);if(cv.width!==Math.round(b.width*dp)||cv.height!==Math.round(b.height*dp)){cv.width=Math.round(b.width*dp);cv.height=Math.round(b.height*dp);}
   g.setTransform(dp,0,0,dp,0,0);g.clearRect(0,0,b.width,b.height);const want=prefs.embers&&!lowFx()&&!busy()?T.embers:0;
+  const M=storyLight()?.mote;/* 부마다 떠다니는 것이 다르다: 불티·형광등 먼지·촛불 가루·쇳가루·물보라·모래·빗방울·한 점으로 모이는 것 */
   while(embers.length<want)embers.push({x:Math.random()*b.width,y:b.height+Math.random()*b.height*.5,v:20+Math.random()*30,w:Math.random()*TAU,s:.8+Math.random()*1.4});if(embers.length>want)embers.length=want;
-  for(const e of embers){e.y-=e.v*dt;e.w+=dt*1.7;e.x+=Math.sin(e.w)*12*dt;if(e.y<-10){e.y=b.height+10;e.x=Math.random()*b.width;}const a=clamp(e.y/b.height,0,1)*.7;g.fillStyle='rgba(255,'+(90+((e.s*60)|0))+',40,'+a.toFixed(3)+')';g.beginPath();g.arc(e.x,e.y,e.s,0,TAU);g.fill();}}
+  for(const e of embers){if(!M)e.y-=e.v*dt;e.w+=dt*1.7;if(M){M.move(e,dt,b.width,b.height);const a=M.alpha(e,b.height);if(a>.01){g.fillStyle='rgba('+M.c+','+a.toFixed(3)+')';if(M.len)g.fillRect(e.x,e.y,1,M.len*e.s);else{g.beginPath();g.arc(e.x,e.y,e.s,0,TAU);g.fill();}}continue;}e.x+=Math.sin(e.w)*12*dt;if(e.y<-10){e.y=b.height+10;e.x=Math.random()*b.width;}const a=clamp(e.y/b.height,0,1)*.7;g.fillStyle='rgba(255,'+(90+((e.s*60)|0))+',40,'+a.toFixed(3)+')';g.beginPath();g.arc(e.x,e.y,e.s,0,TAU);g.fill();}}
  function loop(){try{stats.frames++;if(live()){applyLayer();frame();}else if(host)host.style.display='none';}catch(e){fail(e);}if(typeof requestAnimationFrame==='function')requestAnimationFrame(loop);}
 
  // ---- ③ 세계 불빛(화로·횃불·등불 소품 둘레) ------------------------------------------------------------------
@@ -107,6 +112,6 @@
   if(typeof requestAnimationFrame==='function')requestAnimationFrame(loop);
   try{window.__STORYWORLD_CINEMA_R114__?.applyGrade?.(true);}catch(e){fail(e);}}
  try{install();}catch(e){fail(e);}
- window.__STORYWORLD_DARK_R123__=Object.freeze({revision:REV,levels:LEVELS,tones:TONE,prefs:()=>({...prefs}),set,filter,isLight,drawLights,
-  inspect:()=>({revision:REV,prefs:{...prefs},stats:{...stats},failures,lastError,filter:filter(),layer:!!host&&host.style.display!=='none'})});
+ window.__STORYWORLD_DARK_R123__=Object.freeze({revision:REV,levels:LEVELS,tones:TONE,prefs:()=>({...prefs}),set,filter:storyFilter,isLight,drawLights,
+  inspect:()=>({revision:REV,prefs:{...prefs},stats:{...stats},failures,lastError,filter:storyFilter(),layer:!!host&&host.style.display!=='none'})});
 })();
