@@ -27,17 +27,16 @@ def carry(p_,C,a,secs,half=34,keep=1.,shift=0.):
     glow[k]=np.maximum(glow[k],best*keep*(1-ss(.35,.7,w[k])))
 for p_,sx in((PL,1),(PR,-1)):carry(p_,(.200*sx,1.33,-.020),(0,1,0),[82*sx,160*sx])
 for p_,sx in((GL,1),(GR,-1)):carry(p_,(.362*sx,1.065,.018),(-.70*sx,.70,-.15),[75*sx*-1,75*sx,150*sx*-1])
-for p_,sx in((TL,1),(TR,-1)):carry(p_,(.170*sx,.90,.02),(0,1,0),[60*sx],half=40)
 # ---- skirt -----------------------------------------------------------------
 kc=part==SKIRT;rad=np.stack([x,0*x,z],1);rad/=np.linalg.norm(rad,axis=1)[:,None]+1e-6;outer=(N*rad).sum(1);ang=np.degrees(np.arctan2(ax,z));sg=np.where(x>=0,1,-1);rr0=np.hypot(x,z)
 front=np.interp(y,[.17,.42,.585,.745,.92],[53.5,52.8,47.5,41.8,35.]);arc=np.radians(np.clip(ang-front,0,180))*rr0;tot=np.radians(180-front)*rr0
 lining=kc&(outer<.03);out_=kc&~lining
 q=out_&cov&(lum(paint)<.16)&(gr(paint)<.05);CL=np.median(paint[q],0);HEM=np.array([.150,.105,.062]);LIN=np.array([.125,.090,.058]);print('cloth',CL.round(3),q.sum())
 fold=noise3(np.stack([ang*sg/8.,y*1.1,0*x],1),1.,3)*.6+noise3(np.stack([ang*sg/3.6,y*1.8,0*x],1),1.,4)*.45;grain=noise3(P,70.,12)*.4+soft
-key=1.05+.26*fold+.07*grain+.30*np.clip(N[:,1],-.2,1);cl=(np.array([.085,.082,.076])[None]*key[:,None])
+gul=ss(.10,-.55,fold);key=1.09+.40*fold+.07*grain+.30*np.clip(N[:,1],-.2,1)-.26*gul;cl=(np.array([.085,.082,.076])[None]*key[:,None])
 hm=ss(.34,.16,y+.05*noise3(np.stack([ang*sg/5.,y*3,0*x],1),1.,9))[:,None]*.80;cl=cl*(1-hm)+HEM[None]*(key*(.92+.25*grain))[:,None]*hm
 li=LIN[None]*(.80+.16*fold+.06*grain+.25*ss(.9,.3,y))[:,None];cl=np.where(lining[:,None],li,cl)
-rim=s.rim(SKIRT,lambda c:np.stack([c[:,0],0*c[:,0],c[:,2]],1)/(np.hypot(c[:,0],c[:,2])[:,None]+1e-6),out=.05,box=lambda c:c[:,1]<.90);de,_=rim.query(P,distance_upper_bound=.05,workers=4);de=np.where(np.isfinite(de),de,.05)
+rim=s.rim(SKIRT,lambda c:np.stack([c[:,0],0*c[:,0],c[:,2]],1)/(np.hypot(c[:,0],c[:,2])[:,None]+1e-6),out=.05,box=lambda c:c[:,1]<.78);de,_=rim.query(P,distance_upper_bound=.05,workers=4);de=np.where(np.isfinite(de),de,.05)
 line=lambda d,wd:np.exp(-(d/wd)**2)
 on=out_*1.;cl=cl*(1-.55*ss(.005,.0,de)*on)[:,None];cl+=(line(de-.0085,.0020)*on*.050)[:,None]*np.array([1.25,1.0,.70])      # worn hem, one row of stitches
 # centre back seam and two shaped panels
@@ -73,7 +72,14 @@ slm=np.zeros(len(P));slm[k]=ss(.35,.60,v);cb=np.array([.150,.128,.088])[None]*(1
 # lantern: dark frame, lit glass
 kl=part==LAMP;og=gr(old);glass=kl&(og>.10);k=np.flatnonzero(kl);tr=cKDTree(P[k]);_,j=tr.query(P[k],10,workers=4);v=glass[k].astype(float)
 for _ in range(2):v=v[j].mean(1)
-gm=np.zeros(len(P));gm[k]=ss(.4,.6,v);yy=(y-.918)/.085;fl_=noise3(P*[1,.45,1],60.,33);gc=ramp(np.clip(.72-.30*yy*yy+.14*fl_+.10*soft,0,1),[0,.35,.7,1],[[.02,.24,.14],[.06,.62,.38],[.30,.95,.66],[.80,1.,.90]])
+gm=np.zeros(len(P));gm[k]=ss(.4,.6,v);fl_=noise3(P*[1,.45,1],60.,33)
+# six square tubes stand in a ring: each one is painted round, a bright core between dark edges, dim where it enters its cap
+ga=np.array([.29,-.91,-.30]);ga/=np.linalg.norm(ga);g1=np.cross(ga,[0,0,1.]);g1/=np.linalg.norm(g1);g2=np.cross(ga,g1);k=np.flatnonzero(gm>.5);q2=np.stack([P[k]@g1,P[k]@g2],1);md=np.abs(P[k]@ga-np.median(P[k]@ga))<.030
+c0=q2[md].mean(0);an=np.arctan2(*(q2[md]-c0).T);best=min((np.abs((an-a0+np.pi/6)%(np.pi/3)-np.pi/6).mean(),a0) for a0 in np.arange(0,np.pi/3,.02))[1];rm=np.linalg.norm(q2[md]-c0,axis=1).mean();ct=c0+rm*np.array([[np.sin(best+i*np.pi/3),np.cos(best+i*np.pi/3)] for i in range(6)])
+for _ in range(8):
+    jn=np.linalg.norm(q2[md][:,None]-ct[None],axis=2).argmin(1);ct=np.array([.5*(q2[md][jn==i].max(0)+q2[md][jn==i].min(0)) if (jn==i).any() else ct[i] for i in range(6)])
+qa=np.stack([P@g1,P@g2],1);kg=np.flatnonzero(gm>.02);dc=np.linalg.norm(qa[kg][:,None]-ct[None],axis=2).min(1);h_=P[kg]@ga;h_=(h_-np.percentile(h_,50))/(np.ptp(np.percentile(h_,[1,99]))/2);print('tubes',ct.round(3).tolist(),np.percentile(dc,[2,25,50,75,98]).round(4))
+lo,hi=np.percentile(dc,[4,88]);core=1-ss(lo,hi,dc);gv=np.zeros(len(P));gv[kg]=np.clip(.12+.80*core-.34*ss(.45,1.0,np.abs(h_))+.10*fl_[kg],0,1);gc=ramp(gv,[0,.30,.62,1],[[.008,.085,.060],[.030,.36,.24],[.20,.86,.58],[.82,1.,.92]])
 o=o*(1-gm[:,None])+gc*gm[:,None];w[kl]*=(1-gm[kl]);print('glass',glass.sum())
 # jewel
 t=np.clip(.45+.35*up+.22*N[:,2]+.4*ed-.4*dk,0,1);jc=ramp(t,[0,.4,.75,1],[[.02,.22,.18],[.06,.55,.42],[.35,.92,.74],[.85,1.,.95]]);k=np.flatnonzero(np.isin(part,[HEAD,TAIL])&(y>1.55)&(z>-.12));tr=cKDTree(P[k]);_,j=tr.query(P[k],8,workers=4);v=gem[k].astype(float)
@@ -94,6 +100,7 @@ tmp=1-ss(.050,.057,ax)*(skin&(y>1.46)&(x>0))*ss(.52,.38,lum(s.at()));fc=(ss(.26,
 s.w=w.astype(np.float32);c=o*(1-w[:,None])+paint*w[:,None]
 # runes: one clear colour, brightest in the middle of the stroke, with a soft halo in the glow picture
 g=np.clip(glow,0,1)*(1-ss(.35,.75,w));c=c*(1-g[:,None])+(TEAL*(.72+.28*g[:,None]))*g[:,None]
+kt_=np.flatnonzero((part==TL)&(gr(c)>.115));kn=np.flatnonzero(part==TL);nr=cKDTree(P[kt_]).query(P[kn],distance_upper_bound=.012,workers=4)[0];bd=kn[np.isfinite(nr)&(nr<.005)];gd=kn[~np.isfinite(nr)|(nr>=.005)];_,j=cKDTree(P[gd]).query(P[bd],24,workers=4);c[bd]=c[gd][j].mean(1)      # a smear of rune light on the plain hip plate
 pr=ss(.20,.40,gr(c))*ss(.30,.55,c[:,1])*(~np.isin(part,[LAMP,TAIL,HEAD]));em=np.maximum(pr,g);G_=(np.maximum(c,TEAL*.8*em[:,None])*em[:,None])*.95+(c*gm[:,None])*1.05+(c*gj_[:,None])*.35
 # ---- surface ---------------------------------------------------------------------
 rough=np.full(len(P),.92);metal=np.zeros(len(P))

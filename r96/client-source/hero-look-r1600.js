@@ -17,7 +17,7 @@ const HEROES=Object.freeze({
  // 윤서하: 크림색 긴 외투, 푸른 시계 후광(#78CEFF). 밝은 천이 허옇게 뜨지 않게 밝은 쪽을 눌러 둔다
  seoha:Object.freeze({rim:[.62,.80,.98],ink:[.040,.036,.060],pale:[.34,.47,.62],glow:[.47,.81,1.],cool:[.12,.20,.30],lit:[1.04,1.02,1.00],shade:[.56,.56,.68],lift:.20,sat:1.06,rimK:.36,crown:.34,air:.75/* 긴 머리·후광이 등에 드리운 붙박이 그늘은 머리가 움직이면 어긋난다 → 밝은 외투에서는 거의 뺀다 */,trail:null,tower:Object.freeze({crown:0,rim:[.45,.72,1.],lit:[.76,.72,.67],shade:[.32,.30,.37]})}),
  // 네온: 검은 찢긴 옷과 창날의 청록 번개(#34E6C4). 창은 손안에서 미끄러지므로 궤적은 창날 길이만큼만
- neon:Object.freeze({rim:[.50,.96,.84],ink:[.030,.044,.046],pale:[.40,.64,.58],glow:[.14,1.04,.66],gem:.8,edge:[.80,1.,.94],blade:[.76,.86,1.02,1.18],cool:[.10,.20,.22],lit:[1.10,1.08,1.05],shade:[.55,.60,.64],lift:.30,sat:1.06,rimK:.42,crown:.30,
+ neon:Object.freeze({rim:[.50,.96,.84],ink:[.030,.044,.046],pale:[.40,.64,.58],glow:[.14,1.04,.66],gem:.8,edge:[.80,1.,.94],blade:[.76,.86,1.02,1.18],cool:[.10,.20,.22],lit:[1.10,1.08,1.05],shade:[.55,.60,.64],lift:.30,sat:1.06,rimK:.50,crown:.30,
   trail:Object.freeze({r0:.64,r1:1.16,dark:[.01,.15,.13],main:[.08,.88,.68],hot:[.80,1.,.94],life:.12,a:.60}),tower:Object.freeze({crown:0,lift:.20,rim:[.30,.95,.75],lit:[1.02,1.,.96],shade:[.44,.49,.52]})})});
 // 본편 카메라 쪽(세계 축): 위로 30도, 대각선 45도
 const ISO=Object.freeze([Math.cos(PI/6)*Math.SQRT1_2,.5,Math.cos(PI/6)*Math.SQRT1_2]);
