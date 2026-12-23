@@ -1,5 +1,6 @@
 /* R1676 싸움 읽힘 — CPU 검사(화면 검증 아님, GPU·실기기 미검증).
  *  ① 겹겹이 쌓인 이펙트의 합이 적 몸을 덮는 비율에 상한이 있다(맞은 첫 순간 → 평소 → 공격 준비 순으로 낮다)
+ *  ③ 종이·흰옷처럼 옅은 몸은 맞는 순간 새하얗게 타지 않는다(어두운 몸의 번쩍임은 그대로)
  *  ② 한 장짜리 이펙트, 위험 예고, 바닥에 깔린 그림, 몸 뒤 그림, 영웅 비침(R350)은 그대로다
  */
 const fs=require('fs'),path=require('path'),vm=require('vm'),crypto=require('crypto');
@@ -61,4 +62,17 @@ const near=(a,b,e=.02)=>Math.abs(a-b)<=e;
 
 // ── 연결 ──
 {const s=C('fx-alpha-rules-r1369.js');const i=s.indexOf('__STORYWORLD_FX_WHITEOUT_R1556__?.limit'),j=s.indexOf('__STORYWORLD_BODY_READ_R1676__?.limit');ok('R1369·R1556 이 한 장씩 다듬은 뒤에 돈다',i>0&&j>i);}
+// ── ③ 옅은 몸(종이·흰옷): 엔진의 1.8배 번쩍임이 걸리면 글씨와 먹선이 타서 사라진다 → 그리는 동안만 그 번쩍임을 뺀다 ──
+{const {world:W1559}=require('../r1559/world.cjs'),files=['hit-sync-r1552.js','hit-impact-r1553.js','hit-juice-r1560.js','door-see-r1562.js',F];
+ const go=(e2,o={})=>{const q=W1559({files:o.files||files,store:o.store||{}}),e=q.E.mk('m',2,0,e2);q.E.draw();e.flash=.12;q.E.draw();return{flash:q.E.drawn.find(d=>d.id==='m')?.flash,after:e.flash,q,e};};
+ const API=world().__STORYWORLD_BODY_READ_R1676__,pale=n=>API.pale?.({name:n});
+ ok('③ 이름표: 종이·흰옷 적과 그 우두머리·증원은 옅은 몸이다',['제출되지 못한 문장','제출되지 못한 문장 우두머리','제출되지 못한 문장 증원','백의 구속자','종이 형상','중립초원 슬라임'].every(n=>pale(n)===true));
+ ok('③ 이름표: 어두운 적·이름 없는 적은 아니다',['기억사슬 집행자','','제출',undefined].every(n=>pale(n)===false)&&API.pale?.(null)===false);
+ for(const [what,o] of [['맞은 기록이 없는 번쩍임(동료·지속 피해)',{}],['쓰러지는 순간',{hp:0}]]){const r=go({name:'제출되지 못한 문장 증원',...o});ok('③ '+what+'에도 옅은 몸은 엔진 번쩍임 없이 그린다',r.flash===0,r.flash);ok('③ '+what+' 뒤 값은 되돌린다',r.after===.12,r.after);
+  const d=go({name:'기억사슬 집행자',...o});ok('③ '+what+'의 어두운 몸은 예전 그대로 번쩍인다',d.flash===.12,d.flash);}
+ {const r=go({name:'제출되지 못한 문장'},{store:{'storyworld.r1676.bodyRead':'off'}});ok('③ 싸움 읽힘을 끄면 예전 그대로',r.flash===.12,r.flash);}
+ {const r=go({name:'제출되지 못한 문장'},{files:files.slice(0,4)});ok('③ 싸움 읽힘 파일이 없어도 예전 그대로 그린다',r.flash===.12&&r.after===.12,[r.flash,r.after]);}
+ {const q=W1559({files}),e=q.E.mk('m',2,0,{name:'종이 형상'});q.E.hit(e,5);q.E.draw();const f=q.E.drawn.find(d=>d.id==='m')?.flash;ok('③ 때린 순간에도 옅은 몸은 엔진 번쩍임이 없고, 맞은 기록(밀림·멈칫)은 남는다',f===0&&!!q.imp.state(e)&&e.flash>0,[f,!!q.imp.state(e),e.flash]);}
+ /* 이름표는 실제 그림 밝기에서 뽑은 것: 표의 이름이 지금도 자료에 있어야 한다 */
+ {const all=fs.readdirSync(path.join(R,'client-source')).filter(f=>/data/.test(f)).map(C).join('');const miss=(API.paleNames||[]).filter(n=>!all.includes('"'+n+'"'));ok('③ 이름표 '+(API.paleNames||[]).length+'개가 모두 몹 자료에 있는 이름이다',(API.paleNames||[]).length>=12&&!miss.length,miss);}}
 const n=rows.filter(Boolean).length;console.log(`R1676 ${n}/${rows.length} 통과`);process.exit(n===rows.length?0:1);

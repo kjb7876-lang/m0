@@ -7,6 +7,7 @@
  *      연타가 번쩍임을 계속 열어 두지 않게, 한 번 번쩍인 뒤 .35초 안의 다음 타격은 평소 상한을 쓴다.
  *  · 고르게 옅게 하면 뿌연 안개가 되므로, 가장 새 이펙트부터 상한까지 살리고 먼저 나온 것을 크게 낮춘다(타격 한 방은 또렷하다).
  *  · 보스·중간보스의 위험 예고, 바닥에 붙은 그림, 몸 뒤 그림, 영웅 비침(R350), 글자, 몸은 손대지 않는다. 알파를 낮추기만 하고 자리·크기·칸·판정·피해는 그대로.
+ *  · 종이·흰옷처럼 옅은 몸 14종은 엔진의 번쩍임(밝기 1.8배)에 새하얗게 타 버린다 → 그 번쩍임만 뺀다(밀림·멈칫·떨림은 그대로).
  *  R1369 가 그리기 직전에 부른다. 끄기: localStorage['storyworld.r1676.bodyRead']='off'. 점검: window.__STORYWORLD_BODY_READ_R1676__.inspect() */
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_BODY_READ_R1676__)return;
@@ -51,5 +52,8 @@ function limit(cmds,o={}){if(!on||!Array.isArray(cmds)||!cmds.length)return 0;co
    for(const r of rows){let q0=0,q1=0;for(let n=0;n<N;n++){const q=Q[n]/(1-r.A[n]*low);q0+=q;q1+=q*r.A[n];}const k=q1>0?(cap-1+q0/N)/(q1/N):1;r.k=Math.max(low,Math.min(1,k));if(k<1)break;for(let n=0;n<N;n++)Q[n]*=(1-r.A[n])/(1-r.A[n]*low);}
    for(const r of rows)r.f.k=Math.min(r.f.k,r.k);}
   let n=0;for(const f of F)if(f.k<.995){f.c.style={...f.c.style,globalAlpha:f.a*f.k};n++;}stats.softened+=n;return n;}catch(e){fail(e);return 0;}}
-window.__STORYWORLD_BODY_READ_R1676__=Object.freeze({revision:REV,limit,set:v=>{on=!!v;try{localStorage.setItem(KEY,on?'on':'off');}catch(_){}return on;},inspect:()=>({on,stats:{...stats},lastError})});
+// 옅은 몸: 몸 그림의 평균 밝기가 .5 를 넘는 몹(옆걸음 시트 355장을 재어 고름, 보통은 .29). 엔진의 1.8배 번쩍임이 걸리면 새하얗게 타서 글씨·먹선이 사라지므로 hit-impact-r1553 이 그리는 동안만 그 번쩍임을 뺀다
+const PALE=['백의 구속자','제출되지 못한 문장','아르벨리아를 묶은 변조 명령','중립초원 슬라임','칠판을 벗어난 글씨','종이 형상','격리실 감염 의료인','장미이슬 슬라임','백색 정장의 호텔 그룹 회장','종이 왕','병원 심부의 집도의','SUPER EGO 절개결정','눈보라 속 여우 악마','보라검천사'],known=new Map();
+function pale(e){const n=e?.name;if(!on||typeof n!=='string'||!n)return false;let v=known.get(n);if(v===undefined){if(known.size>500)known.clear();known.set(n,v=PALE.some(p=>n===p||n.startsWith(p+' ')));}return v;}/* 우두머리·증원은 이름 뒤에 붙는다 */
+window.__STORYWORLD_BODY_READ_R1676__=Object.freeze({revision:REV,limit,pale,paleNames:Object.freeze([...PALE]),set:v=>{on=!!v;try{localStorage.setItem(KEY,on?'on':'off');}catch(_){}return on;},inspect:()=>({on,stats:{...stats},lastError})});
 })();

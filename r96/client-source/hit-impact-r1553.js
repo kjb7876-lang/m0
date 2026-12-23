@@ -91,7 +91,10 @@ const outer=()=>!!G(()=>window.__STORYWORLD_MOVE_DIR_R974__.nested(),false);
 function edgeOf(e){const s=e&&S.get(e),age=s?now()-s.at:9;return s&&e.hp>0&&s.room===room&&age>=0&&age<RIM.T&&large(e)&&on('white')&&!structure(e)?[s,age]:null;}
 function edge(e,cm,st0){const q=edgeOf(e);if(q&&Array.isArray(cm)&&st0>=0)try{edgeLight(e,q[0],q[1],cm,st0);}catch(err){fail(err);}}
 // ── 몹 그리기: 떨림 ──
-function wrapEnemy(base){const w=function(e,...a){const s=e&&S.get(e),age=s?now()-s.at:9;
+// R1676: 종이·흰옷처럼 옅은 몸은 엔진의 1.8배 번쩍임에 새하얗게 타므로 그리는 동안만 뺀다(맞은 기록이 없는 피해·쓰러지는 순간까지)
+const PALE=e=>e?.flash>0&&G(()=>window.__STORYWORLD_BODY_READ_R1676__.pale(e),false)===true;
+function wrapEnemy(plain){const base=function(e,...a){if(!PALE(e))return plain.call(this,e,...a);const v=e.flash;e.flash=0;try{return plain.call(this,e,...a);}finally{if(e.flash===0)e.flash=v;}};
+ const w=function(e,...a){const s=e&&S.get(e),age=s?now()-s.at:9;
   if(!s||!(e.hp>0)||s.room!==room||!(age>=0&&age<.16)||structure(e))return base.call(this,e,...a);
   if(!on('white'))return shown.call(this,e,s,age,a);hookR7();const c0=calm,cm=G(()=>ctx.commands,null),st0=Array.isArray(cm)?cm.length:-1;calm=e;try{return lit.call(this,e,s,age,a);}finally{calm=c0;if(st0>=0&&!outer())try{edgeLight(e,s,age,cm,st0);}catch(err){fail(err);}}};
  function lit(e,s,age,a){
@@ -104,7 +107,7 @@ function wrapEnemy(base){const w=function(e,...a){const s=e&&S.get(e),age=s?now(
   try{const big=major(e),v=screenDir(s.dx,s.dy),r=big?recoilAt(age):0,o=ground(shakeAt(age,big?RULE.majorPx:RULE.shakePx)+v[0]*r,v[1]*r);if(fin(o[0])&&fin(o[1])){nx=x+o[0];ny=y+o[1];}}catch(err){fail(err);}
   e.x=nx;e.y=ny;e.knockTimer=Math.max(+k||0,.01);/* R1234 자리 고르기가 떨림을 지우지 않게 */stats.shakes++;
   try{return base.call(this,e,...a);}finally{if(e.x===nx)e.x=x;if(e.y===ny)e.y=y;if(k===undefined)delete e.knockTimer;else e.knockTimer=k;}}
- for(const k of Object.keys(base))try{w[k]=base[k];}catch(_){}return w;}
+ for(const k of Object.keys(plain))try{w[k]=plain[k];}catch(_){}return w;}
 // ── 흰 번쩍임: 엔진 몸 재질의 색 필터(R1030 과 같은 자리)에 흰색을 섞고 그린 뒤 되돌린다 ──
 const MARK={};
 const CLUTCH=()=>window.__STORYWORLD_CLUTCH_R1564B__,WHITE=[1,1,.96],EMBER=[.95,.24,.1];// R1564b: 보스 준비 동작 예고빛(붉음)은 맞은 흰빛이 없을 때만
