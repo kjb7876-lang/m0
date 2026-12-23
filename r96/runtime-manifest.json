@@ -34743,6 +34743,46 @@
       "sha256": "73b535b974f01e42fb9dee3ec9e49a81f4d05d3d685f6553977255584d731e84"
     },
     {
+      "path": "assets/r1620/atlas/gdoor.webp",
+      "bytes": 104598,
+      "sha256": "c67befacb6b08b002f404c42400787522cd10143bdd0530718485806852913af"
+    },
+    {
+      "path": "assets/r1620/atlas/gset.webp",
+      "bytes": 14354,
+      "sha256": "dabe886a90866b10d21d7e54ee9337e7aa346750af820ec70f46d5d1961f8538"
+    },
+    {
+      "path": "assets/r1620/atlas/rg.webp",
+      "bytes": 15534,
+      "sha256": "54bfa8c19dfdda622e1905f8fb9c1c68ce61faf4f9ceab3b4b66d83df36045ce"
+    },
+    {
+      "path": "assets/r1620/atlas/s01.webp",
+      "bytes": 125032,
+      "sha256": "f9fc17f9574fdfeee63e3ff016168a7a64040cbf7e283cd70d8af9934fa1344c"
+    },
+    {
+      "path": "assets/r1620/decal/rose-rug.webp",
+      "bytes": 27964,
+      "sha256": "363a805bff6fbbe0402749d914e0730651e0915753fdbc9a03adf3c8049f516f"
+    },
+    {
+      "path": "assets/r1620/decal/rose-runner.webp",
+      "bytes": 12262,
+      "sha256": "85616209301577b98395136e3a7236bbc9dd86d92f97e20de45c28210875b21f"
+    },
+    {
+      "path": "assets/r1620/tiles/clinic.webp",
+      "bytes": 27030,
+      "sha256": "76d42deedd43f463373d311557b174eac89f5089fd6fccd670806848a064639d"
+    },
+    {
+      "path": "assets/r1620/tiles/roseparlor.webp",
+      "bytes": 113170,
+      "sha256": "2576a9646fc9a447d445d8b2a4fe7fdfd5f075a3d5c7ce5bb94a8a1f9ac26131"
+    },
+    {
       "path": "assets/r163/pixelfx/collect-burst.webp",
       "bytes": 38626,
       "sha256": "9e9acacbb829823e9744d69bbf271e8989b935ff7c6c156936e750afab5d7dc3"
@@ -86589,8 +86629,8 @@
     },
     {
       "path": "dark-r123.js",
-      "bytes": 15900,
-      "sha256": "91f363c1bdad56c5433658de099caedb6bf4445112754c7fc25c32ae25f6add4"
+      "bytes": 16273,
+      "sha256": "fbd185900cba62c34a9d93f7e604640e4d5c7e664045d981794f7c53c6b3f433"
     },
     {
       "path": "data/actor-canvas-map-v31224.js",
@@ -87534,8 +87574,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6594831,
-      "sha256": "2687b15fec5e3198dc7ad253a5db51887b56dc6b9cbfe7d63b3f0f0e9dedc83e"
+      "bytes": 6594928,
+      "sha256": "3c5f5f8e0efc9915b7dbe0d00cf9cfb1cf1e5dd2df80aee3917caff9fc382ea9"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -87614,8 +87654,8 @@
     },
     {
       "path": "light-atmos-r300.js",
-      "bytes": 21398,
-      "sha256": "7f6968d86021a18afe1f492e69a509a4f2934de0e0531b621abfee6cbb1a3890"
+      "bytes": 21626,
+      "sha256": "65f346569efee69a6fab0f8424d09b15c10fc49bf6f312d26e102fffef24a1db"
     },
     {
       "path": "light-r182.js",
@@ -88499,8 +88539,8 @@
     },
     {
       "path": "play-r113.js",
-      "bytes": 34411,
-      "sha256": "803e44e109f83b2d46234ce8fde93aa875e73d0c1a7e24e94b77c364f943557b"
+      "bytes": 34418,
+      "sha256": "8ee28855c2f0d3bc28040d0bd6783bdb71956914c47a0f24b0d11e6fa9bc8c5f"
     },
     {
       "path": "play-r115.js",
@@ -88766,6 +88806,16 @@
       "path": "samong-rooms-r511.js",
       "bytes": 13216,
       "sha256": "16305721e9a59ba6efce354ac44e836ad24b30257156bed65c095e50271c4cc0"
+    },
+    {
+      "path": "samong-set-r1620-data.js",
+      "bytes": 38667,
+      "sha256": "58dcdade1c7afe303dcafcb547141d54e3447dcb2dda5533588a2ec3891f3486"
+    },
+    {
+      "path": "samong-set-r1620.js",
+      "bytes": 17444,
+      "sha256": "e1075ce0fa14204df7095a986bbfedd411ba52db1b84c53ece60a265fdf88c37"
     },
     {
       "path": "samong-shades-r200.js",
@@ -89603,9 +89653,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 17920,
-  "totalBytes": 2443293304,
-  "webHTMLSha256": "2687b15fec5e3198dc7ad253a5db51887b56dc6b9cbfe7d63b3f0f0e9dedc83e",
+  "fileCount": 17930,
+  "totalBytes": 2443790064,
+  "webHTMLSha256": "3c5f5f8e0efc9915b7dbe0d00cf9cfb1cf1e5dd2df80aee3917caff9fc382ea9",
   "largest": [
     {
       "path": "index.html",

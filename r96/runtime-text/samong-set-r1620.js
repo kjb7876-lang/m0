@@ -1,0 +1,109 @@
+// R1620 사몽·사몽역행 방 꾸밈 — 사용자 2026-12-23 "사몽에피소드랑 사몽역행쪽맵및 조형물도 고품질화해줘 서사에맞게", "자산들마다 각 객체는 깔끔해야함 품질높고 군더더기없고".
+//  구역마다 최종본 장면의 자리(식탁·의자·저울·교탁…)를 자료(samong-set-r1620-data.js)로 정해 두고, 이 파일은 그 자료를 놓기만 한다.
+//  · 바닥·벽 그림: 자료 looks → world-tiles-r118 의 지역 표에 더해진다(같은 길, 새 재질 없음). 벽 윗면 색은 여기서 맞춘다.
+//  · 조형물: 그리는 동안만 room.props 에 덧붙인다(R521·R523 과 같은 길) — 저장·다른 정리 덧씌우기가 건드리지 않는다. 한 장 묶음 그림(atlas)에서 자른다.
+//  · 원래의 아무 데나 놓이던 소품(나무 상자·작업대·오벨리스크 등)은 그 구역에서만 숨긴다. 단서·기록·저장 등불·보물상자·기억 조각·출입 장치는 그대로다.
+//  · 바닥에 붙는 것(깔개·리본·발밑 그늘)은 3D 바닥 바로 위의 얇은 판으로 그린다. 둥근 그림자는 쓰지 않는다.
+//  · 큰 물건(긴 식탁 등)은 자료의 네모 자리로 막힌다. 길찾기는 원래처럼 blocked 를 물으므로 몹도 돌아간다.
+//  끄기: localStorage['storyworld.r1620.set']='{"on":false}' 뒤 새로고침.
+(()=>{'use strict';
+if(window.__STORYWORLD_SAMONG_SET_R1620__)return;
+const REV='R1620-samong-set-1',KEY='storyworld.r1620.set',D=window.__STORYWORLD_SAMONG_SET_DATA_R1620__;if(!D)return;
+//  다른 자료 묶음(같은 모양)도 받는다: window.__STORYWORLD_SET_PACKS_R1620__=[…] 에 넣어 두거나 register(pack). 열쇠는 사몽 구역 id 또는 본편 지역 id.
+function merge(k){for(const n of['atlas','art','look','zone'])for(const[a,b]of Object.entries(k?.[n]||{}))if(!(a in(D[n]||(D[n]={}))))D[n][a]=b;}
+for(const k of window.__STORYWORLD_SET_PACKS_R1620__||[])merge(k);
+let prefs={on:true};try{prefs={...prefs,...JSON.parse(localStorage.getItem(KEY)||'{}')};}catch(_){}
+const stats={rooms:0,hidden:0,drawn:0,ejected:0,meshes:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.stack||e).slice(0,400);};
+const zoneOf=r=>r?.exploration?.samongR115?.zone||r?.samongR115?.zone||r?.exploration?.samongR103?.zone||r?.samongR103?.zone||null;
+const samong=r=>!!(r?.exploration?.samongR103||r?.samongR103);
+const keyOf=r=>samong(r)?zoneOf(r):(r?.layer==='STORY'?r.id:null);
+const specOf=r=>{if(!prefs.on||!r?.exploration)return null;const k=keyOf(r);return k?D.zone[k]||null:null;};
+
+// ---- 등불 -------------------------------------------------------------------------------------
+//  바닥 빛 웅덩이(R300·R123)는 이 구역에 실제로 서 있는 등 자리에서만. 자료 lamp = [[x, y, 반지름, [r,g,b]]…]
+const lampMemo=new WeakMap();
+function lamps(r){const z=specOf(r);if(!z)return null;let a=lampMemo.get(z);if(!a){a=(z.lamp||[]).map((q,i)=>({x:q[0],y:q[1],r:q[2]||3,prop:true,id:'r1620:lamp'+i,c:q[3]||null}));lampMemo.set(z,a);}return a;}
+
+// ---- 숨길 것 ----------------------------------------------------------------------------------
+//  다른 덧씌우기가 놓은 장식만. 판정·읽기·저장·보상·출입에 쓰이는 것은 건드리지 않는다.
+const KEEP=p=>!!(p.r115Clue||p.r115Stmt!=null||p.r105Record||p.r115Book||p.r511Shard||p.chestR103||p.growthR103||p.r162Frag||p.r169Note||p.interactive||p.npc||p.r75NPC||p.r75NarrativeNPC||p.r74Door||p.solid||String(p.id||'').startsWith('r1282chest')||String(p.id||'').startsWith('r103'));
+const GENERIC=p=>!!(p.r115Prop||p.r123Deco||p.r299||p.r161Sculpture||p.r80Dressing||p.r138||p.r406Boss||p.r355);
+function hideOf(p,z){if(!p||p.r1620||KEEP(p))return false;const id=String(p.id||'');if((z.keep||[]).some(k=>id.includes(k)))return false;return GENERIC(p)||(z.hide||[]).some(k=>id.includes(k));}
+
+// ---- 놓기 -------------------------------------------------------------------------------------
+const memo=new WeakMap();
+function rowsOf(r){const z=specOf(r);if(!z)return null;const L=r.exploration;let m=memo.get(L);if(m)return m;
+ const rows=(z.props||[]).map((q,i)=>{const a=D.art[q[0]];if(!a)return null;const o=q[3]||{},k=D.atlas[a[0]][3],drop=(a[4]-a[6])/k/34;
+  return{id:'r1620:'+keyOf(r)+':'+i,r1620:q[0],path:D.atlas[a[0]][0],x:q[1]+(o.s||0),y:q[2],gx:q[1],gy:q[2],bx:q[1]+drop,by:q[2]+drop,up:o.up||0,flip:!!o.flip,tint:o.f||null,wall:o.w||null,height:a[4]/k,k,
+   frame:{path:D.atlas[a[0]][0],assetFrame:{sourceRect:[a[1],a[2],a[3],a[4]],pivot:[a[5],a[4]],visibleHeight:a[4]}},left:a[5]/k,right:(a[3]-a[5])/k,top:a[6]/k,base:(a[4]-a[6])/k,
+   solid:false,visible:true,autoTargetEligible6:false,r80PresentationOnly:true,r1620Group:o.g||null};}).filter(Boolean);
+ //  공중에 매인 줄(손끝 → 문): 한 묶음이 한 번의 선 그리기. 깊이는 매인 자리(q[0],q[1])를 따른다
+ for(const[i,q]of(z.wire||[]).entries())rows.push({id:'r1620:'+keyOf(r)+':w'+i,r1620:'wire',wire:q,x:q[0],y:q[1],gx:q[0],gy:q[1],solid:false,visible:true,autoTargetEligible6:false,r80PresentationOnly:true});
+ m={z,rows,boxes:(z.solid||[]).map(b=>b.slice())};memo.set(L,m);stats.rooms++;return m;}
+function prime(m){try{const want=[...new Set(m.rows.map(p=>p.path))].filter(p=>p&&!readyImage(p));if(!want.length)return;const t=Date.now();if(t-(m.asked||0)<1500)return;m.asked=t;if(typeof ensureImages==='function')Promise.resolve(ensureImages(want)).catch(()=>{});}catch(e){fail(e);}}
+
+// ---- 그리기 -----------------------------------------------------------------------------------
+const FILTER=D.filter||'none';
+//  줄: [매인 x, 매인 y, 색, 폭(zoom 1 의 px), 진하기, [[x0,y0,z0,x1,y1,z1,늘어짐]…]] — 높이 z 는 칸 단위
+function wire(p){const[ax,ay,color,w,a,L]=p.wire,z=typeof zoom==='number'&&zoom>0?zoom:1,s=window.__STORYWORLD_SIGHT24__;if(s?.enabled&&typeof s.pointVisible==='function'&&!s.pointVisible(ax,ay))return;
+ const at=(x,y,h)=>{const q=project(x,y);return[q.x,q.y-h*41.64*z];},go=()=>{ctx.save();ctx.globalAlpha=a;ctx.strokeStyle=color;ctx.lineWidth=Math.max(.6,w*z);ctx.lineCap='round';ctx.beginPath();for(const[x0,y0,z0,x1,y1,z1,sag=0]of L){const A=at(x0,y0,z0),B=at(x1,y1,z1);ctx.moveTo(A[0],A[1]);if(sag)ctx.quadraticCurveTo((A[0]+B[0])/2,(A[1]+B[1])/2+sag*41.64*z,B[0],B[1]);else ctx.lineTo(B[0],B[1]);}ctx.stroke();ctx.restore();};stats.drawn++;
+ return ctx.scope?ctx.scope({id:p.id,kind:'prop',x:ax,y:ay,groundAligned:false,alive:false,presentationOnly:true},go):go();}
+function paint(p){if(p.wire)return wire(p);const z=typeof zoom==='number'&&zoom>0?zoom:1,q=project(p.gx,p.gy),x=q.x,y=q.y+(p.base-p.up)*z;
+ if(x+p.right*z<-8||x-p.left*z>W+8||y<-8||y-p.height*z>H+8)return;
+ const s=window.__STORYWORLD_SIGHT24__;if(s?.enabled&&typeof s.pointVisible==='function'&&!s.pointVisible(p.gx,p.gy))return;
+ const h=project(player.x,player.y),front=p.gx+p.gy>player.x+player.y+.2,tall=p.height-p.base>40,over=front&&tall&&h.x>x-p.left*z-6&&h.x<x+p.right*z+6&&h.y-20*z>y-p.height*z&&h.y-52*z<y;
+ const go=()=>drawAssetFrame3(p.path,p.frame,x,y,p.height*z,{alpha:over?.42:1,filter:p.tint||FILTER,flip:p.flip});stats.drawn++;
+ /* 벽에 거는 것은 문(R83)·벽걸이(R1441)와 같은 '세로 월드 평면'에 싣는다: 벽 면과 깊이가 맞아 묻히지 않는다 */
+ const plane=p.wall==='n'?{ax:p.gx-1,ay:p.gy+.02,bx:p.gx+1,by:p.gy+.02}:p.wall==='w'?{ax:p.gx+.02,ay:p.gy-1,bx:p.gx+.02,by:p.gy+1}:null;
+ return ctx.scope?ctx.scope(plane?{id:p.id,kind:'prop',x:p.gx,y:p.gy,bodyPath:p.path,alive:true,presentationOnly:true,r83DoorPlane:plane}:{id:p.id,kind:'prop',x:p.bx,y:p.by,bodyPath:p.path,groundAligned:false,alive:false,presentationOnly:true},go):go();}
+/* 이 구역에서 그리지 않는 것: R523 이 방 이름만 보고 붙인 일반 가구(장면 가구와 겹친다), 빌려 온 본편 지역의 공통 장식(regionalDecoration — 은 봉인 기둥·돌탑). 판정 없는 그림이라 길은 그대로다 */
+const swap=p=>{try{const z=specOf(typeof room!=='undefined'?room:null);return !z||!!z.furniture;}catch(e){fail(e);return true;}};
+function wrapProp(){if(typeof drawProp!=='function')return;const base=drawProp;drawProp=function(p,...a){if(p&&p.r1620){try{paint(p);}catch(e){fail(e);}return;}
+ if(p&&(p.r523Room||p.regionalDecoration)&&!swap(p))return;return base.apply(this,[p,...a]);};}
+function looks(){try{const R=window.__STORYWORLD_TILES_R118__?.regions;if(R&&prefs.on)for(const[k,v]of Object.entries(D.look||{}))R[k]=v;}catch(e){fail(e);}}
+//  재질 손질(지역에 들어와 R118 이 그림을 입힌 뒤 한 번씩):
+//  · 벽 그림 높이 — 벽 조각이 길쭉한 지역 묶음(forge, wallRect 85x291)은 벽 그림이 위아래로 3.4배 늘어나 아래 20% 만 보였다 → 바닥과 같은 크기(4.5칸)로 되돌린다.
+//  · 방 밖 바닥 — 같은 바닥 그림이 벽 너머까지 이어져 방 모양이 흐려졌다 → 어둡게 가라앉힌다.
+function wallScale(r,z){try{const R=window.__STORYWORLD_PHASE1__?.controller?.state?.three;if(!R)return;const t=R.wallMaterial?.map,q=r.exploration?.surface?.art?.wallRect,b=R.backgroundMaterial;
+ if(t?.userData?.r118Tile&&!t.userData.r1620&&q){t.userData.r1620=true;const k=q[3]/q[2];if(k>1.05||k<.95){t.repeat.y*=k;stats.wallTex=(stats.wallTex||0)+1;}}
+ if(b?.map?.userData?.r118Tile&&!b.map.userData.r1620out){b.map.userData.r1620out=true;b.color?.setHex?.(z.outside??0x3a383c);}}catch(e){fail(e);}}
+function wrapDraw(){if(typeof draw!=='function')return;const base=draw;draw=function(...a){let r=null,m=null;try{r=typeof room!=='undefined'?room:null;m=r?rowsOf(r):null;if(m)prime(m);}catch(e){fail(e);m=null;}
+ if(!m)return base.apply(this,a);if(m.z.look)wallScale(r,m.z);
+ const original=r.props,stains=r.r299Decals;r.props=original.filter(p=>!hideOf(p,m.z)).concat(m.rows);if(stains?.length&&!m.z.stain)r.r299Decals=[];/* R299 가 아무 데나 까는 핏자국 — 장면에 피가 있는 구역만 stain:true */
+ try{return base.apply(this,a);}finally{r.props=original;if(stains)r.r299Decals=stains;}};}
+
+// ---- 막힘 -------------------------------------------------------------------------------------
+const inBox=(b,x,y,r)=>x>b[0]-r&&x<b[2]+r&&y>b[1]-r&&y<b[3]+r;
+function wrapBlocked(){if(typeof blocked!=='function')return;const base=blocked;blocked=function(x,y,r=.27,where=(typeof room!=='undefined'?room:null)){if(base.call(this,x,y,r,where))return true;try{const m=where?rowsOf(where):null;if(m)for(const b of m.boxes)if(inBox(b,x,y,r))return true;}catch(e){fail(e);}return false;};}
+function eject(r,m){const all=[player,...(r.enemies||[]).filter(e=>e&&e.hp>0)];for(const e of all)for(const b of m.boxes){if(!inBox(b,e.x,e.y,.2))continue;const c=[[b[0]-.45,e.y],[b[2]+.45,e.y],[e.x,b[1]-.45],[e.x,b[3]+.45]].filter(([x,y])=>!blocked(x,y,.3,r)).sort((p,q)=>Math.hypot(p[0]-e.x,p[1]-e.y)-Math.hypot(q[0]-e.x,q[1]-e.y))[0];if(c){e.x=c[0];e.y=c[1];if(e.homeX!=null&&inBox(b,e.homeX,e.homeY,.2)){e.homeX=c[0];e.homeY=c[1];}stats.ejected++;}}}
+let clock=0;function wrapTick(){if(typeof tick!=='function')return;const base=tick;tick=function(...a){const out=base.apply(this,a);try{const t=typeof time==='number'?time:0;if(t-clock>.4||t<clock){clock=t;const r=typeof room!=='undefined'?room:null,m=r?rowsOf(r):null;if(m&&m.boxes.length)eject(r,m);if(m&&!m.hid){for(const p of r.props)if(hideOf(p,m.z)&&!p.r303Hide){p.r303Hide='r1620';stats.hidden++;}}}}catch(e){fail(e);}return out;};}
+
+// ---- 바닥에 붙는 것(깔개·발밑 그늘) + 벽 윗면 ------------------------------------------------------
+const pics=new Map();
+function pic(path){let q=pics.get(path);if(!q){q={im:new Image(),ready:false,wait:[]};q.im.decoding='async';q.im.onload=()=>{q.ready=true;for(const f of q.wait.splice(0))try{f(q.im);}catch(e){fail(e);}};q.im.onerror=()=>fail(Error('r1620 '+path));q.im.src=path;pics.set(path,q);}return q;}
+function shade(T,rects,A,soft){const pos=[],col=[],idx=[];let n=0;// 네모 발밑 그늘: 안쪽은 어둡고 바깥으로 풀리는 9칸 판
+ for(const [x0,y0,x1,y1,a=1] of rects){const sx=Math.min(soft,(x1-x0)/2),sy=Math.min(soft,(y1-y0)/2),X=[x0-soft,x0+sx*.5,x1-sx*.5,x1+soft],Y=[y0-soft,y0+sy*.5,y1-sy*.5,y1+soft];
+  for(let j=0;j<4;j++)for(let i=0;i<4;i++){pos.push(X[i],0,Y[j]);const e=(i===0||i===3||j===0||j===3)?0:A*a;col.push(0,0,0,e);}
+  for(let j=0;j<3;j++)for(let i=0;i<3;i++){const c=n+j*4+i;const flip=(i===0&&j===0)||(i===2&&j===2);if(flip)idx.push(c,c+4,c+5,c,c+5,c+1);else idx.push(c,c+4,c+1,c+1,c+4,c+5);}n+=16;}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(col,4));g.setIndex(idx);g.computeBoundingSphere();return g;}
+function strips(T,lines){const pos=[],col=[],idx=[];let n=0;const c=new T.Color();// 리본·전선·금: 점들을 잇는 납작한 띠. [색, 폭, 진하기, [x,y,x,y…], 끝에서 가늘어지는 정도]
+ for(const [hex,w,a,P,tip=0] of lines){const k=P.length/2;if(k<2)continue;c.setHex(hex);for(let i=0;i<k;i++){const x=P[2*i],y=P[2*i+1],i0=Math.max(0,i-1),i1=Math.min(k-1,i+1);let dx=P[2*i1]-P[2*i0],dy=P[2*i1+1]-P[2*i0+1];const l=Math.hypot(dx,dy)||1;dx/=l;dy/=l;const h=w/2*(1-tip*i/(k-1));pos.push(x-dy*h,0,y+dx*h,x+dy*h,0,y-dx*h);col.push(c.r,c.g,c.b,a,c.r,c.g,c.b,a);if(i)idx.push(n+2*i-2,n+2*i-1,n+2*i,n+2*i-1,n+2*i+1,n+2*i);}n+=2*k;}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(col,4));g.setIndex(idx);g.computeBoundingSphere();return g;}
+function flat(r,m){const T=r.T,G=new T.Group();G.name='r1620-floor';G.userData.r1620=true;const own=o=>{r.spatialResources?.add(o);return o;};
+ const add=(g,mat,y,order,name)=>{try{if(r.sightState24)window.StoryPhase1?.attachSight24?.(mat,r.sightState24);}catch(_){}const me=new T.Mesh(own(g),own(mat));me.name=name;me.position.y=y;me.layers.set(2);me.renderOrder=order;me.userData.presentationOnly=true;me.userData.r1620=true;G.add(me);stats.meshes++;return me;};
+ const base={transparent:true,depthWrite:false,toneMapped:false,side:T.DoubleSide,polygonOffset:true};
+ for(const d of m.z.decal||[]){const [path,x0,y0,x1,y1]=d,o=d[5]||{},u=o.turn?[[0,1],[0,0],[1,0],[1,1]]:[[0,1],[1,1],[1,0],[0,0]],g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([x0,0,y0,x1,0,y0,x1,0,y1,x0,0,y1],3));g.setAttribute('uv',new T.Float32BufferAttribute(u.flat(),2));g.setIndex([0,2,1,0,3,2]);g.computeBoundingSphere();
+  const mat=new T.MeshBasicMaterial({...base,color:new T.Color(o.color??0xffffff),opacity:0,polygonOffsetFactor:-2-(o.z||0)}),me=add(g,mat,.012+.004*(o.z||0),-24+(o.z||0),'r1620-decal');const q=pic(path),set=im=>{if(r.disposed)return;const t=new T.Texture(im);t.colorSpace=T.SRGBColorSpace;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=Math.min(8,r.renderer?.capabilities?.getMaxAnisotropy?.()||1);t.needsUpdate=true;own(t);mat.map=t;mat.opacity=o.a??1;mat.needsUpdate=true;};q.ready?set(q.im):q.wait.push(set);}
+ if((m.z.line||[]).length)add(strips(T,m.z.line),new T.MeshBasicMaterial({...base,vertexColors:true,polygonOffsetFactor:-8}),.034,-15,'r1620-line');
+ const feet=[];for(const p of m.rows){const a=D.art[p.r1620];for(const f of a?.[7]||[])feet.push(p.flip?[p.gx+f[1],p.gy+f[0],p.gx+f[3],p.gy+f[2],f[4]]:[p.gx+f[0],p.gy+f[1],p.gx+f[2],p.gy+f[3],f[4]]);}for(const f of m.z.shade||[])feet.push(f);
+ if(feet.length)add(shade(T,feet,D.shade?.a??.5,D.shade?.soft??.28),new T.MeshBasicMaterial({...base,vertexColors:true,polygonOffsetFactor:-6}),.03,-16,'r1620-shade');
+ return G.children.length?G:null;}
+function cap(r,z){const c=z.cap,m=r.wallCapMaterial61;if(!c||!m)return;if(c.color!=null)m.color?.setHex?.(c.color);if(c.plain)m.map=null;m.needsUpdate=true;}
+function wrapSpatial(){const C=window.StoryPhase1?.ThreeRenderer?.prototype;if(!C?.createSpatial)return;const base=C.createSpatial;C.createSpatial=function(asset,art,...a){const out=base.call(this,asset,art,...a);try{const r=typeof room!=='undefined'?room:null,m=r&&r.exploration?.surface?.art?.path===art?.path?rowsOf(r):null;if(m)prime(m);/* 불러오는 동안 묶음 그림을 먼저 부른다 */if(m&&this.spatialRoot){const g=flat(this,m);if(g)this.spatialRoot.add(g);cap(this,m.z);}}catch(e){fail(e);}return out;};}
+//  다른 덧씌우기가 모두 읽히고 자리 잡은 뒤(화면 준비 다음 순서)에 맨 바깥으로 감싼다 — 태그 순서에 기대지 않는다. 덧씌운 그림자·좌우 뒤집기가 이 조형물에 붙지 않는다.
+let installed=false;function install(){if(installed)return;installed=true;for(const f of[looks,wrapProp,wrapDraw,wrapBlocked,wrapTick,wrapSpatial])try{f();}catch(e){fail(e);}}
+if(typeof document!=='undefined'&&document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(install,0),{once:true});else install();
+function set(o){if(o&&typeof o.on==='boolean')prefs.on=o.on;try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return{...prefs};}
+window.__STORYWORLD_SAMONG_SET_R1620__=Object.freeze({revision:REV,data:D,specOf,rowsOf,hideOf,keyOf,lamps,set,register:k=>{merge(k);looks();},
+ inspect:()=>{const r=typeof room!=='undefined'?room:null,m=r?rowsOf(r):null;return{revision:REV,prefs:{...prefs},stats:{...stats},lastError,zone:keyOf(r),placed:m?m.rows.length:0,boxes:m?m.boxes.length:0};}});
+})();

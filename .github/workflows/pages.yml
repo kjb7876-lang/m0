@@ -1034,6 +1034,10 @@ jobs:
         run: node r96/qa/r1351/r1351-cpu-check.cjs
       - name: R1366 map props declutter, contact shadows under props, Yoon Haram road marks CPU check
         run: node r96/qa/r1366/r1366-cpu-check.cjs
+      - name: R1620 samong rooms dressed after the final script (placement on the real layouts, clues and exits stay open, main story untouched) CPU check
+        run: node r96/qa/r1620/r1620-cpu-check.cjs
+      - name: R1620 samong room art is clean (no cut edges, crumbs, white fringe, props sunk in walls)
+        run: python3 r96/qa/r1620/r1620-art-check.py
       - name: R1441 odd-angle and floating props fixed on every map (wall art hugs the wall plane, mid-room wall art and buried props removed) CPU check
         run: node r96/qa/r1441/r1441-cpu-check.cjs
       - name: R1374 2D heroes attack left/right only and move only by blink (summons, towers, co-op mates, 2D-mode hero) CPU check

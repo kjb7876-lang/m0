@@ -102,6 +102,8 @@ for v in rows:
   expected[v['path']]=v['sha256']
  if v['path'] in ['hit-sync-r1552.js','hit-impact-r1553.js','hit-juice-r1560.js','hit-splash-r1561b.js','step-clock-r1563.js','fx-height-r1564.js','clutch-r1564b.js','door-see-r1562.js','slayer-r351.js']:
   expected[v['path']]=v['sha256']
+ if v['path'] in ['samong-set-r1620-data.js','samong-set-r1620.js'] or v['path'].startswith('assets/r1620/'):
+  expected[v['path']]=v['sha256']
  if v['path'] in ['hp-band-damage-r1440.js']:
   expected[v['path']]=v['sha256']
  if v['path'] in ['survival-wings-r1430.js','survival-r600.js','hero-defense-r720.js','survival-coop-r1149.js','assets/r1430/portal-gold.webp']:

@@ -1,0 +1,6 @@
+FAIL client-source 에 samong-set-r1620.js·samong-set-r1620-data.js 가 없다
+R1620 CPU 0/1 통과
+FAIL 꾸밈 자료를 읽을 수 없다 :: FAIL client-source 에 samong-set-r1620.js·samong-set-r1620-data.js 가 없다
+R1620 CPU 0/1 통과
+
+R1620 그림 0/1 통과
