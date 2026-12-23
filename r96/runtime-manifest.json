@@ -34728,6 +34728,11 @@
       "sha256": "f90dea79836b88861eaae2df0a11c80b48b84031e02b119b15ef71ab02cf763c"
     },
     {
+      "path": "assets/r1590/l301-boss-fallen-knight.glb",
+      "bytes": 1416392,
+      "sha256": "1d0b40bb79d50e1c1c10d33282ed1c538ba1c53dff84ab895475b8f026eaa98b"
+    },
+    {
       "path": "assets/r161/puppet/puppet-ego-walk-right-8.webp",
       "bytes": 93566,
       "sha256": "5182b89dcf3431ad59f6d3b7eae98aeab8726fe5b5669b59049a81ac7c33b4af"
@@ -85868,6 +85873,11 @@
       "sha256": "b4cdcc61b8e2c9cb2fe94cd0aecc32e4f0a24fe3d881762943ccea0e5e696132"
     },
     {
+      "path": "boss3d-atelier-r1590.js",
+      "bytes": 69028,
+      "sha256": "3938cc942d87bc0d2daf6244a0429519253a25db804c05cd55ed53ccc85dcca1"
+    },
+    {
       "path": "boss72-motion-r1342.js",
       "bytes": 7414,
       "sha256": "dcfac5f51685f728b79ef4c7757d915a23bd30d2d7a554ae5ec4f37273eae243"
@@ -87534,8 +87544,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6594881,
-      "sha256": "a05cdc881ef9756ccf1c7d44c3e9a5e5b0ab44573a8c67f65c3f8873820ad23f"
+      "bytes": 6594931,
+      "sha256": "94125bbe8a634e35fa20bee6da369478fa4b5f21a88cfeada1590d10734648e8"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -89608,9 +89618,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 17921,
-  "totalBytes": 2443297840,
-  "webHTMLSha256": "a05cdc881ef9756ccf1c7d44c3e9a5e5b0ab44573a8c67f65c3f8873820ad23f",
+  "fileCount": 17923,
+  "totalBytes": 2444783310,
+  "webHTMLSha256": "94125bbe8a634e35fa20bee6da369478fa4b5f21a88cfeada1590d10734648e8",
   "largest": [
     {
       "path": "index.html",
