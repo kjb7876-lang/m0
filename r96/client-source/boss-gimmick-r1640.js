@@ -88,7 +88,7 @@ function swing(self,base,s,rest){aim={s,until:T()+RULE.aim,n:landed(),sync:false
  if(waitingSwing())aim.sync=true;else{const hit=player.attackCD>0;aim=null;if(hit)arrive(s);}return out;}
 // ── 멈춘 보스 ──
 function halt(e){if(e.attack)e.attack=null;if(e.rangedWindup>0)e.rangedWindup=0;const a=e.r61Action;if(a&&!a.cancelled){a.cancelled=true;e.r61BusyUntil=0;}if(e.r1210?.mode)e.r1210.mode=null;}
-function hold(e,sec,mul){const t=T(),h=holds.get(e);holds.set(e,{until:t+sec,mul,x:h?h.x:e.x,y:h?h.y:e.y});e.r1640Open=t+sec;e.r1640Span=sec;e.r1640Quiet=Math.max(+e.r1640Quiet||0,t+sec);halt(e);}
+function hold(e,sec,mul){const t=T(),h=holds.get(e);holds.set(e,{until:t+sec,mul,x:h?h.x:e.x,y:h?h.y:e.y});e.r1640Open=t+sec;e.r1640Span=sec;e.r1640Quiet=Math.max(+e.r1640Quiet||0,t+sec);}/* 여기서 바로 끊지 않는다: 엔진은 타격(strike3 → hurt) 뒤 같은 줄에서 e.attack 을 다시 읽으므로, 패링 순간 비우면 게임이 멈춘다. 끊기는 다음 틱 앞(tickEnemies 감싸기)에서 한다 */
 function pin(t){for(const [e,h] of holds){if(!(h.until>t)||!alive(e)||!G(()=>room.enemies.includes(e),false)){holds.delete(e);continue;}halt(e);e.x=h.x;e.y=h.y;e.hitTimer=Math.max(+e.hitTimer||0,.05);}}
 const openOf=(e,big)=>{const h=holds.get(e);return !!h&&h.until>T()&&(h.mul>1)===big;};
 // ── 패링·저스트 회피 ──
