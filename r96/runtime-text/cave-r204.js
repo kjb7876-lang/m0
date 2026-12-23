@@ -140,6 +140,7 @@ Object.assign(ZONES,{
 /* R1740: 새 쉼터(story-plans-r1740.js 의 작은 지도)를 쓸 때만 쉼터 일곱 곳도 여기서 꾸민다. 끄면 예전 쉼터 그림 그대로. */
 if(window.__STORYWORLD_STORY_PLANS_R1740__?.prefs?.().on)Object.assign(ZONES,{
  /* 실내 다섯 */dreamRest:DECO(0x5e1a12,'clinic'),restEp1b:DECO(0x5e1b10,'clinic'),restLast3:DECO(0x5e3060,'urban'),restU2:DECO(0x5e2207,'urban'),restHando:DECO(0x5e6040,'home'),
+ /* 두 사람의 성(정본 48·49 "문양이 다른 동서양의 벽돌들이 위태롭게 이음새를 맞대고 있었다"): 진흙 절벽이 아니라 벽돌로 쌓은 성안이다 → 셋째 지역(hando03)과 같이 제 벽·바닥을 그대로 보인다 */hando01:DECO(0x5d6010,'machine'),hando02:DECO(0x5d6020,'machine'),
  /* 바깥 둘. 최초명령 재작성 — 검은 모래가 금빛으로 물드는 시계판 뜰. 남겨진 몽세 — 저마다 윤곽을 편 몽세의 풀밭 섬. */
  restKairo:{seed:0x5d5099,tint:[1,.93,.78],floorBGain:.9,topK:1.8,floorK:1.05,hiTop:1.15,loTop:.4,bulge:.5,widen:false,web:false,pillars:false,boulders:1/260,
   decalMix:{near:[[5,2],[6,2]],open:[[5,1],[6,1]]},decalDensity:26,

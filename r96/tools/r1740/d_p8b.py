@@ -7,7 +7,9 @@ class Pad:
     """1024 점 투명 판. 좌표는 −1..1, 폭도 같은 눈금. 두 배로 그려 줄인다"""
     def __init__(s,N=1024,seed=1): s.N=N;s.K=N*2;s.c=np.zeros((s.K,s.K,3),np.float32);s.a=np.zeros((s.K,s.K),np.float32);s.rs=np.random.RandomState(seed)
     def lay(s,m,col,al=1.0):
-        m=m*al;c=rgb(col);s.c=s.c*(1-m[...,None])+c*m[...,None];s.a=np.maximum(s.a,m)
+        x,y,w,h=cv2.boundingRect((m>0).astype(np.uint8))   # 칠해지는 네모만 계산(결과는 같다)
+        if not w:return
+        q=(slice(y,y+h),slice(x,x+w));m=m[q]*al;s.c[q]=s.c[q]*(1-m[...,None])+rgb(col)*m[...,None];s.a[q]=np.maximum(s.a[q],m)
     def px(s,P): return np.round((np.float32(P)*.5+.5)*s.K*16).astype(np.int32)
     def line(s,P,w,col,al=1.0,taper=0,closed=False):
         m=np.zeros((s.K,s.K),np.uint8);q=s.px(P)
