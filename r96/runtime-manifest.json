@@ -36429,8 +36429,8 @@
     },
     {
       "path": "assets/r1740/atlas/murder01.webp",
-      "bytes": 61024,
-      "sha256": "abe155aa71d37f067b7aca5527277595a6d7f24af37c8d98682c0cd7d3592069"
+      "bytes": 66190,
+      "sha256": "a73dfbaa277576ebe609bcbc3f3180e39740994c529eee37573787205e0b0fe7"
     },
     {
       "path": "assets/r1740/atlas/murder02.webp",
@@ -36439,13 +36439,13 @@
     },
     {
       "path": "assets/r1740/atlas/murder03.webp",
-      "bytes": 187084,
-      "sha256": "7da8aa87a49a18f2257c657fcb35043d2f6b1161549b2e3f4ed77ed154481dca"
+      "bytes": 192110,
+      "sha256": "aed3268bc1e78695e5c684175a4ef3114cde93c127729506b28db08f3e34ab9a"
     },
     {
       "path": "assets/r1740/atlas/murder04.webp",
-      "bytes": 70394,
-      "sha256": "845fec84b87135b043191adaf5ca7b6c61cbaf7d724f45faa96e833d02188760"
+      "bytes": 75624,
+      "sha256": "61b8f7131bc2122d0a87d03e5e259cbbfe23b7e5541e97d5fdd50d885523d84c"
     },
     {
       "path": "assets/r1740/atlas/restHando.webp",
@@ -36584,8 +36584,8 @@
     },
     {
       "path": "assets/r1740/decal/p6-jeon.webp",
-      "bytes": 50156,
-      "sha256": "45c67441e85e20d9c7d9328441fbe903072556bac21add43125238369ab267ef"
+      "bytes": 65812,
+      "sha256": "2d540cb1976e66442d6bf8c04375b2b9c39be9fa3e2afdd24029717e19b10619"
     },
     {
       "path": "assets/r1740/decal/p6-mat.webp",
@@ -36649,8 +36649,8 @@
     },
     {
       "path": "assets/r1740/decal/p7-below.webp",
-      "bytes": 42698,
-      "sha256": "5d5e2c696832e539ab0b94355c0400a865b338360a011d1af163ee7d83374926"
+      "bytes": 41610,
+      "sha256": "a6ffe43b5a6a4fb460d4b64b6d2507a9f25c162ed1f60b66f930c18b1e40a40e"
     },
     {
       "path": "assets/r1740/decal/p7-burn-a.webp",
@@ -36709,13 +36709,13 @@
     },
     {
       "path": "assets/r1740/decal/p7-puddle-a.webp",
-      "bytes": 14116,
-      "sha256": "fbd8c66cfe8e0d2ddb8151e27fedd85036ec4b250a7fcb279ad8d2f3e0c5a85f"
+      "bytes": 33516,
+      "sha256": "2a63060e491187cacfb2802ac94af8b01bbd09d8d6c9b8fa578ea283a4c4c127"
     },
     {
       "path": "assets/r1740/decal/p7-puddle-b.webp",
-      "bytes": 12526,
-      "sha256": "79a637aa4eb52e1ce83908841554269377b297692031e6c4ebaced1903efac93"
+      "bytes": 35582,
+      "sha256": "7edafdf4b36a7b3745a5ee3e5988bd190f1733753beb89ce6848a28e806bbd16"
     },
     {
       "path": "assets/r1740/decal/p7-rug.webp",
@@ -36924,8 +36924,8 @@
     },
     {
       "path": "assets/r1740/tiles/p7hotel.webp",
-      "bytes": 138670,
-      "sha256": "aaf63e311b75becda4b44d69ea3c99bf5da85b2c2b18894573cadca0f16a70fb"
+      "bytes": 81888,
+      "sha256": "7d1d548801b1885f9e53bbc4ef08fbd086273258596a59f69c9c2c46d834d84b"
     },
     {
       "path": "assets/r1740/tiles/p7road.webp",
@@ -89104,8 +89104,8 @@
     },
     {
       "path": "enemy-rules-r1053.js",
-      "bytes": 10364,
-      "sha256": "409fc00564fddafd3b83eb2b5a60b6f790b6b29e06648374106e0fe8e698cb6d"
+      "bytes": 10589,
+      "sha256": "02e486cd2515c8a2da7353da563561a352ef8cbdb9a19d93c49a4a4372ec901e"
     },
     {
       "path": "enemy-skill-pose-r442.js",
@@ -90774,8 +90774,8 @@
     },
     {
       "path": "press-pattern-r1672.js",
-      "bytes": 38423,
-      "sha256": "ff6163a451f263aff439ac5a4a69836ba21be26e72633c151c47db9a41ed5839"
+      "bytes": 38933,
+      "sha256": "0983c9616bdc3edf252ff09fa5b9ca90e5d2a2979388b6dbc5319153a2163e3f"
     },
     {
       "path": "projectile-sheets-r912.js",
@@ -91419,23 +91419,23 @@
     },
     {
       "path": "story-set-r1740-p6.js",
-      "bytes": 55781,
-      "sha256": "1b9de1bd97ec8afdf30b887217df8272d794ff1c7b2e63822c125dfb1f87c211"
+      "bytes": 55969,
+      "sha256": "811fb602a5571113db335e162631e839985316bf8eb9920c60df0026107a5ddd"
     },
     {
       "path": "story-set-r1740-p7.js",
-      "bytes": 64269,
-      "sha256": "afc8b1dfd733d2e8dc4027627ee63ba049086cb12da61e18991a0f5a0251ea82"
+      "bytes": 73322,
+      "sha256": "5178f9be4949fa9bdb32f4f4498fa3fc22e515898159ade0d4363123a67e78bd"
     },
     {
       "path": "story-set-r1740-p8.js",
-      "bytes": 134186,
-      "sha256": "68475fbaba9b29ea5692f73c078fd52ab5b74f1e5a8709f7a8e640446c49c70b"
+      "bytes": 133327,
+      "sha256": "75589c4b851cf7422e1be3bbeed10ef53821352d59e9ca5fc1aa75bc891bffb7"
     },
     {
       "path": "story-set-r1740.js",
-      "bytes": 28497,
-      "sha256": "00874a39ed2a77cf2bddb5de10b2cacab4d8f08cc8126fbee991b1e36fe38602"
+      "bytes": 28498,
+      "sha256": "8fee8224109c67db52fadc02cbfe39e07b5faa741141481ef7f857754c077690"
     },
     {
       "path": "story-tone-r1671.js",
@@ -91914,7 +91914,7 @@
     }
   ],
   "fileCount": 18382,
-  "totalBytes": 2497985217,
+  "totalBytes": 2498009999,
   "webHTMLSha256": "69137874b2578c18278fe41663ca298deb6bd5924fa062cafd760b7867556d36",
   "largest": [
     {

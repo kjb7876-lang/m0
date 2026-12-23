@@ -78,11 +78,11 @@ def sides(s,W,K,x,cover_=.58,skip=()):
 def hando01():
     s=Auto('hando01','p6a',31,most={**MOSTW,**MOSTK,'c_gate':1,'c_seats':1,'c_plan':1,'c_core':1},cap=0x3c4048,**HAN,tone={'floor':[1.50,1.48,1.50],'wall':[1.46,1.42,1.42],'cap':[1,1,1.05]});z=s.z
     for x,y in((45,110),(46.5,110),(45,111),(47.6,111)):s.keep.append((x,y,1.4))
-    cover(s,'p6-jeon',lambda x,y:x>=XS,color=0xe8ddcc);seam(s,XS);z.wall(A+'p6-w-seam.webp',41.9,0,46.7,111.6);z.wall(A+'p6-w-han.webp',XS,0,99,120)
+    cover(s,'p6-jeon',lambda x,y:x>=XS,color=0xfff0dc);seam(s,XS);z.wall(A+'p6-w-seam.webp',41.9,0,46.7,111.6);z.wall(A+'p6-w-han.webp',XS,0,99,120)
     # 두 창문 너머의 하늘이 서로 전혀 달랐다
     sky(s,32.5,92.5,'p6-sky-w',CW);sky(s,63.5,69.5,'p6-sky-k',CK);sky(s,71.5,13.5,'p6-sky-k',CK)
     # 알현실: 나란한 두 자리, 서쪽은 융단 동쪽은 멍석
-    back(s,'c_seats',43.0,3.0,[glow_pt(3.4,.34,GD)]);strip(s,'p6-carpet',39.7,5.4,41.9,17.0,3.0);z.decal(A+'p6-mat.webp',44.2,6.2,49.0,9.8,z=2,a=.96);z.decal(A+'p6-mat.webp',44.2,11.4,49.0,15.0,z=2,a=.96)
+    back(s,'c_seats',40.9,3.0,[glow_pt(3.4,.34,GD)]);strip(s,'p6-carpet',39.7,5.4,41.9,17.0,3.0);z.decal(A+'p6-mat.webp',44.2,6.2,49.0,9.8,z=2,a=.96);z.decal(A+'p6-mat.webp',44.2,11.4,49.0,15.0,z=2,a=.96)
     # 두 성을 꿰맨 성문, 그 앞의 작전판과 공동 코어
     back(s,'c_gate',43.0,30.0,[glow_pt(3.4,.26,GD)]);s.near(39.4,39.6,[('c_plan',0,0),glow_pt(2.4,.36,GD)],2.6);assert s.near(50.6,52.6,[('c_core',0,0),glow_pt(4.2,.50,GD)],3)
     emb(s,'p6-west',28.5,71.6,4.6,CW);emb(s,'p6-west',14,93.6,4.6,CW);emb(s,'p6-west',20,36.2,4.6,CW);emb(s,'p6-east',73,94,4.6,CK);emb(s,'p6-east',75.6,52,4.6,CK)

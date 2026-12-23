@@ -104,7 +104,7 @@ function strips(T,lines){const pos=[],col=[],idx=[],c=new T.Color();let n=0;// �
  return geo(T,pos,col,idx);}
 //  지붕 테 apron [x0,y0,x1,y1, 풀리기 시작하는 거리, 온전히 어두운 거리]: 건물 바깥으로 몇 칸 나온 지붕 판(hospital-r2-solid-roof-caps)이 어둠 위에서 자로 자른 듯 끊기지 않게, 벽에서 멀어질수록 바깥 어둠으로 풀리는 테.
 const APRON=0x0d0b0b;/* 바깥 바닥 판(r82-brain-nonwalkable-backing)과 같은 먹빛 */
-function apron(T,[x0,y0,x1,y1,d0=1,d1=5]){const pos=[],col=[],idx=[],c=new T.Color(APRON),D=[[d0,0],[d1,1],[d1+5,1]];
+function apron(T,[x0,y0,x1,y1,d0=1,d1=5]){const pos=[],col=[],idx=[],c=new T.Color(APRON),D=[[d0,0],[d1,1],[d1+16,1]];
  for(const[d,a]of D)for(const[x,y]of[[x0-d,y0-d],[x1+d,y0-d],[x1+d,y1+d],[x0-d,y1+d]]){pos.push(x,0,y);col.push(c.r,c.g,c.b,a);}
  for(let j=0;j<D.length-1;j++)for(let i=0;i<4;i++){const p=4*j+i,q=4*j+(i+1)%4;idx.push(p,p+4,q,q,p+4,q+4);}return geo(T,pos,col,idx);}
 //  흐르는 빛길 [그림, 색, 폭, 진하기, [x,y…], 1초에 흐르는 무늬 수]: 폭이 일정한 한 장의 띠. 그림의 세로가 길의 폭이라 가장자리가 풀려 있고, 가로는 길이를 따라 되풀이된다.

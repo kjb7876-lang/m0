@@ -52,7 +52,7 @@ def k_floor():
         for j in range(-14,18):
             x,y=(i-j)*d/2,(i+j)*d/2
             if -d<x<T+d and -d<y<T+d:q=d/2-.014;c=np.clip(rgb(int(rs.choice((0x8d8271,0x7f7565,0x998d7a,0x877a68))))*rs.uniform(.93,1.07),0,1);s.add(s.mask([(x,y-q),(x+q,y),(x,y+q),(x-q,y)]),c,.018*rs.uniform(.6,1.3),.025,.92)
-    g=fbm(60,4,3);s.tone(.92+.16*g);n=fbm(2.4,8,5);k=np.clip((n-.68)/.08,0,1)[...,None]*.45;s.c=s.c*(1-k)+rgb(0x5a6044)*k;s.dirt(.24,2.6,3);s.tone(.86+.28*fbm(1.6,6,4));return s.finish(sat=1.0,mean=96,con=1.14)
+    g=fbm(60,4,3);s.tone(.92+.16*g);n=fbm(2.4,8,5);k=np.clip((n-.68)/.08,0,1)[...,None]*.45;s.c=s.c*(1-k)+rgb(0x5a6044)*k;s.dirt(.24,2.6,3);s.tone(.86+.28*fbm(1.6,6,4));return s.finish(sat=1.16,mean=128,con=1.16)
 def lattice(s,x0,y0,x1,y1,wood=0x6d2f22,pap=0xd9c9a2,lit=1.0,nx=5,bands=((0,3),(.42,4),(1,3))):
     """세살 창호: 한지 위에 촘촘한 세로 살과 띠살"""
     s.box(x0-.05,y0-.05,x1+.05,y1+.05,wood,.035,.012);s.add(s.mask(s.rect(x0,y0,x1,y1)),np.clip(rgb(pap)*lit,0,1),-.03,.008)

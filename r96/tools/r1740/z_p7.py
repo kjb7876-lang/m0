@@ -66,6 +66,13 @@ def murder02():
     for n in lob:floor(s,room(s,n),'p7-lobby')
     for n in sec+mac:wall(s,room(s,n),'p7-w-serv');floor(s,room(s,n),'p7-serv')
     z.decal(A+'p7-rug.webp',83.6,46.4,93.4,56.2,z=2,a=.96)
+    # 양탄자 가장자리 띠: 짙은 단과 가는 금실 두 줄
+    for r in s.rooms:
+        x0,y0,x1,y1=r[1:];w,h=x1-x0,y1-y0
+        if r[0] in lob+sec+mac or min(w,h)<6 or max(w,h)>30:continue
+        for q,c,k,a in((.46,0x2c0f10,.62,.72),(.92,0xa87a46,.085,.62),(1.16,0x8a4a34,.085,.55)):
+            P=[(x0+q,y0+q),(x1-q,y0+q),(x1-q,y1-q),(x0+q,y1-q)]
+            for i in range(4):u,v=P[i],P[(i+1)%4];z.line(c,k,a,[u,v],n=1)
     # 1층 로비: 열쇠 걸린 프런트와 '공실' 장부
     s.near(86,46.6,[('n_desk',0,0),glow_pt(2.6,.40,0xffcf90)],5)
     al=('alarm',1.4,2,lambda p,h:[h('n_alarm',.7,.95)],lamp_post(1.6,.40,RED,.7,.8));sg=('sign',1.8,2,lambda p,h:[h('n_sign',.9,1.15)],lamp_post(1.7,.40,G,.9,.8))
@@ -134,7 +141,8 @@ def murder03():
     def teal(x,y,k=4,t=0):
         o={'turn':1} if t else {};z.decal(A+'p7-cross-b.webp',x-k,y-k,x+k,y+k,z=2,a=.95,**o);z.decal(A+'p7-cross-b.webp',x-k,y-k,x+k,y+k,z=4,a=.34,glow=1,color=0x8ff4f4,**o)
     teal(61.5,34.5,4.4,1);teal(66,69,4.2);teal(11,69,4.2);teal(38.5,47,3.8,1);teal(68,7.5,3.8,1)
-    z.decal(A+'p7-walkman.webp',11.6,28.6,20.4,37.4,z=2,a=.95);z.decal(A+'p7-walkman.webp',11.6,28.6,20.4,37.4,z=4,a=.40,glow=1,color=0x8ff4f4)
+    WX,WY=18.4,30.6  # 싸움이 끝나면 (16,33)에 상자가 솟는다 → 사람 그림은 그 위쪽에
+    for o in(dict(z=2,a=.95),dict(z=4,a=.40,glow=1,color=0x8ff4f4)):z.decal(A+'p7-walkman.webp',WX-4.2,WY-4.2,WX+4.2,WY+4.2,**o)
     z.decal(A+'p7-loop.webp',9.4,5.4,22.6,18.6,z=2,a=.85);z.decal(A+'p7-loop.webp',9.4,5.4,22.6,18.6,z=4,a=.34,glow=1,color=0x8ff4f4)
     rail=('rail',2.7,2,lambda p,h:[p('r_rail',1.3,.35)]);rail2=('rail2',5.1,2,lambda p,h:[p('r_rail',1.3,.35),p('r_rail',3.7,.35)]);ac=('ac',1.8,2,lambda p,h:[p('r_ac',.8)]);ac2=('ac2',3.2,2,lambda p,h:[p('r_ac',.8),p('r_ac',2.3)]);vent=('vent',1.2,2,lambda p,h:[p('r_vent',.6)]);pots=('pots',2.0,2,lambda p,h:[p('r_pots',.95)])
     tank=('tank',2.0,3,lambda p,h:[p('r_tank',1.0)]);line=('line',3.2,3,lambda p,h:[p('r_line',1.6,1.2)]);head=('head',3.2,4,lambda p,h:[p('r_head',1.5)],lamp_post(2.4,.42,0xffcf90,1.3,2.0));jar=('jar',1.6,2,lambda p,h:[p('v_jars',.8)])

@@ -57,16 +57,21 @@ def burn(s,seed,lo=.60,ash=0x16110f,edge=0x6e4a34,under=None,k0=.05):
     if under is not None:s.c=s.c*(1-k)+rgb(under)*(.7+.6*fbm(6,seed+4,4)[...,None])*k
     s.c=s.c*(1-k*.75)+rgb(ash)*k*.75;s.h-=k[...,0]*.020;return s
 def n_floor():
-    s=Surf(0x6a2c2a,111);g=0xa77a48;d=0x4a1d1e;s.tone(.9+.2*fbm(26,3,3))
-    for i in range(3):
-        for j in range(3):
-            x,y=i*1.5+.75,j*1.5+.75
-            for q,c,w in((.70,g,.030),(.60,d,.10)):s.line([(x,y-q),(x+q,y),(x,y+q),(x-q,y),(x,y-q)],w,c,.003,.9)
-            for a in range(8):
-                t=a*math.pi/4;s.add(s.mask([(x+.10*math.cos(t-.3),y+.10*math.sin(t-.3)),(x+.33*math.cos(t),y+.33*math.sin(t)),(x+.10*math.cos(t+.3),y+.10*math.sin(t+.3))]),g if a%2 else 0x8a4a34,.003,.01,.9)
-            s.disc(x,y,.085,d,.003,.01);s.disc(x,y,.045,g,.003,.01)
-            s.disc(x-.75,y-.75,.10,g,.003,.01,.9);s.disc(x-.75,y-.75,.055,d,.002,.01)
-    s.dirt(.34,2.4,4,color=0x1c1614);s.tone(.80+.38*fbm(1.1,6,4));return s.finish(sat=1.04,mean=70,con=1.16)  # 탄 자국은 깔개(p7-burn)로만: 타일에 넣으면 거울로 이어져 같은 얼룩이 되풀이된다
+    """호텔 양탄자: 짙은 붉은 바탕에 덩굴과 꽃송이. 바탕과 무늬의 밝기를 가깝게 두어 타일 줄눈처럼 읽히지 않는다"""
+    s=Surf(0x74322d,111);L=(0x451817,0x35110f,0x5c3a2a);s.tone(.97+.06*fbm(26,3,3))
+    for i in range(2):
+        for j in range(2):
+            x,y=i*2.25+1.125,j*2.25+1.125;q=1 if (i+j)%2 else -1
+            for a in range(4):   # 꽃송이에서 다음 꽃송이로 굽이치는 덩굴
+                t=a*math.pi/2;c,d=math.cos(t),math.sin(t);R=lambda u,v:(x+u*c-v*d,y+u*d+v*c);P=[R(.34+.80*k,.30*q*math.sin(k*math.pi*1.0)*(1-.35*k)) for k in np.linspace(.06,.74,16)];s.line(P,.070,L[0],.002,.85)
+                for k in(.30,.62):
+                    u,v=.34+.80*k,.30*q*math.sin(k*math.pi)*(1-.35*k)
+                    for g in(-1,1):s.add(s.mask([R(u,v),R(u+.10,v+g*.16),R(u+.27,v+g*.21),R(u+.17,v+g*.07)]),L[0],.002,.012,.85)
+                s.add(s.mask([R(.10,-.17),R(.30,-.13),R(.40,0),R(.30,.13),R(.10,.17)]),L[0] if a%2 else L[2],.003,.014,.8)
+                t+=math.pi/4;c,d=math.cos(t),math.sin(t);R2=lambda u,v:(x+u*c-v*d,y+u*d+v*c);s.add(s.mask([R2(.10,-.11),R2(.27,-.09),R2(.35,0),R2(.27,.09),R2(.10,.11)]),L[1],.002,.012,.85)
+            s.disc(x,y,.125,L[1],.003,.014);s.disc(x,y,.060,L[2],.003,.012)
+    for x,y in((0,0),(T,0),(0,T),(T,T),(T/2,T/2),(T/2,0),(0,T/2),(T/2,T),(T,T/2)):s.disc(x,y,.20,L[1],.002,.016);s.disc(x,y,.105,L[0],.002,.012)
+    s.dirt(.30,2.4,4,color=0x1c1614);s.tone(.93+.13*fbm(1.1,6,4));return s.finish(sat=.90,mean=68,con=1.0)  # 탄 자국은 깔개(p7-burn)로만: 타일에 넣으면 거울로 이어져 같은 얼룩이 되풀이된다
 def soot(s,k=.8,seed=3,y0=1.1,y1=2.7,c=0x15110f):
     """그을음: 연기가 고인 위쪽일수록 짙다"""
     y=np.linspace(1,0,S,dtype=np.float32)[:,None]*T;n=fbm(1.6,seed,5,(1.6,.7));f=np.clip((y-y0+ (n-.5)*1.5)/(y1-y0),0,1)*k;s.c=s.c*(1-f[...,None])+rgb(c)*f[...,None];return s

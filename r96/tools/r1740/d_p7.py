@@ -18,12 +18,18 @@ def blob(rs,r,k=5,n=80,amp=.16,sy=1):
     ph=[(rs.uniform(0,6.28),rs.uniform(.4,1)) for _ in range(k)];return [(r*(1+sum(amp/(j+1)*a*math.sin((j+2)*t+b) for j,(b,a) in enumerate(ph)))*math.cos(t),sy*r*(1+sum(amp/(j+1)*a*math.sin((j+2)*t+b) for j,(b,a) in enumerate(ph)))*math.sin(t)) for t in np.linspace(0,2*math.pi,n,endpoint=False)]
 def puddle(name,seed,streaks,r=.78,sy=.8):
     """얇게 고인 빗물: 하늘빛이 어린 가장자리, 거꾸로 비친 불빛 줄기(화면 세로 = 바닥 대각선)"""
-    p=Pad(N=768,seed=seed);rs=p.rs;P=blob(rs,r,6,120,.30,sy);p.fill(P,0x222b36,.82);q=np.zeros((p.K,p.K),np.uint8);cv2.fillPoly(q,[p.px(P)],255,cv2.LINE_AA,4);inn=q.astype(np.float32)/255
-    g=np.linspace(-1,1,p.K,dtype=np.float32);x,y=np.meshgrid(g,g);n=cv2.resize(fbm(3,seed+2,4),(p.K,p.K));sky=np.clip((n-.42)/.25,0,1)*inn;p.c=p.c*(1-sky[...,None]*.6)+rgb(0x76879a)*sky[...,None]*.6
-    d=cv2.distanceTransform(q,cv2.DIST_L2,5)/p.K;e=np.exp(-((d-.006)/.006)**2)*inn;p.c=p.c*(1-e[...,None]*.85)+rgb(0xb4c0c8)*e[...,None]*.85;p.a=np.maximum(p.a,e*.8)
-    u,v=(x+y)/1.4142,(x-y)/1.4142  # u = 화면 아래쪽, v = 화면 가로
+    p=Pad(N=768,seed=seed);rs=p.rs;P=blob(rs,r,6,120,.30,sy);q=np.zeros((p.K,p.K),np.uint8);cv2.fillPoly(q,[p.px(P)],255,cv2.LINE_AA,4)
+    for a,b,c_ in((.62,.50,.13),(-.66,.30,.09),(.16,-.74,.08)):cv2.fillPoly(q,[p.px([(a+x_*c_*1.6,b+y_*c_*1.5) for x_,y_ in blob(rs,.9,5,40,.25,.8)])],255,cv2.LINE_AA,4)  # 곁에 고인 작은 물
+    q=cv2.GaussianBlur(q,(0,0),p.K*.010);q=np.uint8(np.clip((q.astype(np.float32)-96)/64,0,1)*255);inn=cv2.GaussianBlur(q,(0,0),p.K*.0035).astype(np.float32)/255
+    g=np.linspace(-1,1,p.K,dtype=np.float32);x,y=np.meshgrid(g,g);n=cv2.resize(fbm(3,seed+2,4),(p.K,p.K));u,v=(x+y)/1.4142,(x-y)/1.4142  # u = 화면 아래쪽, v = 화면 가로
+    d=cv2.distanceTransform((q>127).astype(np.uint8)*255,cv2.DIST_L2,5)/p.K
+    # 물낯: 가까운 쪽은 검게 비치고 먼 쪽은 하늘빛이 든다. 구름결이 화면 가로로 눕는다
+    sky=np.clip((.56-u)/1.05,0,1)*(.62+.76*np.clip(cv2.resize(fbm(4,seed+7,4),(p.K,p.K))-.18,0,1));p.c=np.zeros_like(p.c)+rgb(0x12181f);k=np.clip(sky,0,1)[...,None]*.80;p.c=p.c*(1-k)+rgb(0xa9b9c0)*k
     for v0,w,u0,u1,c,a in streaks:
-        rip=.012*np.sin(u*46+n*9);s_=np.exp(-((v-v0+rip)/w)**2)*np.clip((u-u0)/.10,0,1)*np.clip((u1-u)/.35,0,1)*(.65+.35*np.sin(u*62+n*14))*inn*a;p.c=p.c*(1-s_[...,None])+rgb(c)*s_[...,None]
+        rip=.012*np.sin(u*46+n*9);s_=np.exp(-((v-v0+rip)/w)**2)*np.clip((u-u0)/.10,0,1)*np.clip((u1-u)/.35,0,1)*(.65+.35*np.sin(u*62+n*14))*a;p.c=p.c*(1-s_[...,None])+rgb(c)*s_[...,None]
+    # 물가: 먼 쪽 가장자리에 가는 빛, 가까운 쪽은 어두운 턱. 둘레 한 뼘은 젖어 짙다
+    rim=np.exp(-((d-.006)/.0055)**2)*inn;hi=(rim*np.clip(.25-u*1.4,0,1)*.80)[...,None];p.c=p.c*(1-hi)+rgb(0xd3dde0)*hi;lo=(rim*np.clip(u*1.4-.05,0,1)*.70)[...,None];p.c=p.c*(1-lo)+rgb(0x06080b)*lo
+    wet=np.clip(cv2.GaussianBlur(q,(0,0),p.K*.022).astype(np.float32)/255*1.5,0,1)*(.7+.5*n);p.c=np.where((inn<.5)[...,None],rgb(0x141a20),p.c);p.a=np.maximum(inn*.90,np.clip(wet,0,1)*.42*(1-inn))
     p.save(name,.92,84)
 def sheets(p,L,ink=0x3a3c44,red=0xb03a30,paper=0xe6e0cf,lines=7,hand=False):
     """흩어진 종이들: (x,y,돌림,크기)"""
@@ -133,6 +139,8 @@ def below(im,W,H,rs):
         for i in range(8):
             l=np.zeros((H,W),np.uint8);cv2.line(l,(int(x*W*16),int(y*H*16)),(int(P[i][0]*16),int(P[i][1]*16)),255,2,cv2.LINE_AA,4);put(im,l,tuple(min(1,q*1.9+.08) for q in k),.7)
         P2=[(x*W+(a-x*W)*.5-3,y*H+(b-y*H)*.5-3) for a,b in P];shp(im,P2,tuple(min(1,q*1.35+.03) for q in k),.6)
+    # 까마득한 아래: 옥상과 같은 높이로 보이지 않게 벽 밑을 어둡게 하고 저녁 안개를 깐다
+    y,x=np.mgrid[0:H,0:W].astype(np.float32);v,u=y/H,x/W;f=cv2.resize(fbm(3.2,9,5),(W,H));m=np.clip(.20+.34*(f-.35),.06,.46)[...,None];im[:]=im*(1-m)+np.float32((.20,.25,.31))*m;im*=(1-.62*np.clip((.34-v)/.34,0,1)**1.3)[...,None]*(1-.50*np.clip((.16-u)/.16,0,1)**1.3)[...,None]
 def emblem():
     """현관 바닥의 인조석 무늬: 황동 테, 청록 물결, 건물 이름"""
     p=Pad(N=768,seed=37);T=0x3f8a80;p.fill([(.95*math.cos(a),.95*math.sin(a)) for a in np.linspace(0,2*math.pi,90)],0xa9a694);p.fill([(.88*math.cos(a),.88*math.sin(a)) for a in np.linspace(0,2*math.pi,90)],T)

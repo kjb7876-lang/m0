@@ -3,6 +3,7 @@
 import json,re,math,random,os
 import numpy as np,cv2
 from dress import *
+CHEST=json.load(open('/tmp/w/geo/chest.json')) if os.path.exists('/tmp/w/geo/chest.json') else {}
 S=json.load(open('/tmp/w/geo/S.json'));LIVE=json.load(open('/tmp/w/geo/L.json')) if os.path.exists('/tmp/w/geo/L.json') else {}
 Q=4
 class Wall:
@@ -23,13 +24,17 @@ class Auto:
         if g.get('rest'):K((17.4,14,2.2));K((15,13,2.0))  # 쉼터: 표식과 미카엘라가 서는 자리
         for x,y in g['spots']:K((x,y,1.7))
         for n in g['nodes']:K((n[1],n[2],1.7))  # 순찰 무리가 서는 자리(엔진이 노드 둘레 1.5칸에 세 마리를 세운다)
-        s.pts=[(n[1],n[2]) for n in g['nodes']]+[tuple(p) for p in g['spots']]+[(d[1],d[2]+t) for d in g['doors'] for t in(-2,2)]
+        s.pts=[(n[1],n[2]) for n in g['nodes']]+[tuple(p) for p in g['spots']]+[(d[1],d[2]+t) for d in g['doors'] for t in(-2,2)]+[(c[2],c[3]) for c in CHEST.get(id,[])]
         if g.get('entry'):s.pts.append((g['entry']['x'],g['entry']['y']))
         for p in LIVE.get(id,{}).get('keep',[]):K((p[2],p[3],1.5 if 'chest' in p[0] else 1.3))
+        for _,_,x,y in CHEST.get(id,[]):K((x,y,2.05));K((x+1.6,y+1.6,1.7))  # 막다른 방의 보물상자(R1282)는 가구와 떨어져야 읽힌다
         for p in g['props']:
             if not p[5] and ':door-' not in p[0]:K((p[2],p[3],1.8 if 'npc' in p[0] else 1.4))
         s.rooms=s._rooms();s.walls=s._walls();s.base=s._lab(s.free);s.count=0;s.solos=[]
     # ── 땅 ──
+    def apron(s,d0=.6,d1=5):
+        """건물 지붕 판의 바깥 끝을 어둠으로 푼다(바닥 네모에서 d0~d1 칸)"""
+        xs=[c[0] for c in s.C];ys=[c[1] for c in s.C];s.z.d['apron']=[min(xs),min(ys),max(xs)+1,max(ys)+1,d0,d1];return s
     def _rooms(s):
         R=[]
         for n in s.g['nodes']:

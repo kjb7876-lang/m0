@@ -19,7 +19,7 @@ const WANT={
 };
 (async()=>{const{createHarness}=require(path.join(R,'qa','harness.cjs')),h=createHarness({timeoutMs:300000});await h.boot();await h.start();const IDS=Object.keys(WANT);
  const LAY=JSON.parse(await h.run(`(async()=>{const out={};closePanel(true);for(let i=0;i<80&&storyScene;i++)advanceScene();for(const k of Object.keys(regionById))if(k!=='hub')progress.STORY[k]=true;
-  for(const id of ${JSON.stringify(IDS)}){const r=getRoom(id,'STORY'),L=r.exploration,W=L.worldWardR81||{},P=p=>p&&{x:p.x,y:p.y};out[id]={planR1740:L.planR1740||null,type:L.type,floorCells:L.floorCells,entry:P(L.entry),nodes:(L.nodes||[]).map(P),doors:(L.worldR74?.doors||[]).map(d=>({id:d.id,x:d.x,y:d.y})),gather:P(W.gatherAnchor)||null,boss:P(W.bossPoints?.[0])||null,spots:[...(W.routeSpawns?.['1']||[]),...(W.routeSpawns?.['2']||[])].map(P),npc:(r.props||[]).filter(p=>p.npc||p.r75NPC||p.interactive||/chest|npc/.test(String(p.id||''))).map(p=>({id:p.id,x:p.x,y:p.y})).filter(p=>Number.isFinite(p.x+p.y))};}return JSON.stringify(out);})()`));
+  for(const id of ${JSON.stringify(IDS)}){const r=getRoom(id,'STORY'),L=r.exploration,W=L.worldWardR81||{},P=p=>p&&{x:p.x,y:p.y};out[id]={planR1740:L.planR1740||null,type:L.type,floorCells:L.floorCells,entry:P(L.entry),nodes:(L.nodes||[]).map(P),doors:(L.worldR74?.doors||[]).map(d=>({id:d.id,x:d.x,y:d.y})),gather:P(W.gatherAnchor)||null,boss:P(W.bossPoints?.[0])||null,spots:[...(W.routeSpawns?.['1']||[]),...(W.routeSpawns?.['2']||[])].map(P),chests:(()=>{const q={...r,props:[...(r.props||[])],r1282Placed:null},C=window.__STORYWORLD_CORNER_CHESTS_R1282__;C.place(q);return q.props.filter(p=>p.cornerChestR1282).map(p=>({id:p.id,x:p.x,y:p.y}));})(),npc:(r.props||[]).filter(p=>p.npc||p.r75NPC||p.interactive||/chest|npc/.test(String(p.id||''))).map(p=>({id:p.id,x:p.x,y:p.y})).filter(p=>Number.isFinite(p.x+p.y))};}return JSON.stringify(out);})()`));
  const E=engine(),D=E.A.data,seen=new Map();
  for(const id of IDS){const z=D.zone[id],L=LAY[id];if(!z||!L){ok(id+' 꾸밈 자료',false);continue;}
   const m=E.A.rowsOf({id,layer:'STORY',exploration:L,props:[]});if(!m){ok(id+' 꾸밈이 제 지형에서 켜진다',false,{plan:L.planR1740});continue;}
@@ -31,6 +31,8 @@ const WANT={
   const n=m.rows.length;ok(id+' 남발하지도 비지도 않는다(바닥 150칸에 하나 이상, 18칸에 하나 이하)',n>=cells.size/150&&n<=cells.size/18,{n,cells:cells.size});
   const c={};for(const k of names)c[k]=(c[k]||0)+1;const top=Math.max(...Object.values(c));ok(id+' 한 가지만 되풀이하지 않는다(한 그림이 전체의 40% 이하, 다섯 가지 이상)',top<=n*.4&&Object.keys(c).length>=5,{top:Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,3),n});
   const far=(p,b)=>Math.hypot(Math.max(b[0]-p.x,0,p.x-b[2]),Math.max(b[1]-p.y,0,p.y-b[3])),bad=(ps,r)=>ps.filter(p=>p&&m.boxes.some(b=>far(p,b)<r)).map(p=>[p.id||'',p.x,p.y]);
+  if(/^(murder|hando|restHando|cult|village)/.test(id)){const near=[];for(const q of L.chests)for(const p of m.rows)if(!p.up)for(const f of p.foot){const d=far(q,[p.gx+f[0],p.gy+f[1],p.gx+f[2],p.gy+f[3]]);if(d<1.7)near.push([q.id.split(':').pop(),p.r1740,+d.toFixed(2)]);}
+   ok(id+' 막다른 방의 보물상자가 가구에 겹치거나 가려지지 않는다(1.7칸)',!near.length,near.slice(0,9));}
   ok(id+' 문 앞 4칸, 입구 3.5칸, 집결 4칸, 보스 4.5칸을 비운다',!bad(L.doors,4).length&&!bad([L.entry],3.5).length&&!bad([L.gather],4).length&&!bad([L.boss],4.5).length,{door:bad(L.doors,4),entry:bad([L.entry],3.5),gather:bad([L.gather],4),boss:bad([L.boss],4.5)});
   ok(id+' 싸움이 시작되는 자리 1.5칸을 비운다('+L.spots.length+'곳)',!bad(L.spots,1.5).length,bad(L.spots,1.5));
   ok(id+' 동료·상자·누를 것 1.2칸을 비운다('+L.npc.length+')',!bad(L.npc,1.2).length,bad(L.npc,1.2));
