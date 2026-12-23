@@ -48,5 +48,5 @@ try{
    try{return base.apply(this,[w,...a]);}finally{if(own)C.stroke=prev;else delete C.stroke;}};}
 }catch(e){fail(e);}
 function set(p){prefs={...prefs,...p};try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}}
-window.__STORYWORLD_PERF_R180__=Object.freeze({revision:REV,gridMerge,set,inspect:()=>({revision:REV,prefs:{...prefs},stats:{...stats},lastError})});
+window.__STORYWORLD_PERF_R180__=Object.freeze({revision:REV,gridMerge,set,hairlines:()=>!!prefs.wallHairlines,inspect:()=>({revision:REV,prefs:{...prefs},stats:{...stats},lastError})});
 })();
