@@ -17,8 +17,9 @@ async function walk(run,dt,secs){for(let i=0;i<secs/dt;i++){run(`tick(${dt})`);a
  check('pages.yml 이 이 검사를 돌림',/r96\/qa\/r1721\/r1721-cpu-check\.cjs/.test(fs.readFileSync(path.join(root,'../.github/workflows/pages.yml'),'utf8')));
  for(const dt of [1/60,.05,.1]){const run=await hub();run(skip);check(`① 걷는 동안 guideStep 이 안 불려도 도착하면 건넌다(한 장면 ${dt.toFixed(3)}초)`,await walk(run,dt,40),run('({zone,x:player.x,y:player.y})'));}
  {const run=await hub();check('② 늘 불릴 때도 건넌다',await walk(run,.1,40),run('zone'));}
- {const run=await hub();run(skip+'const p=__STORYWORLD_ROUTES_R72__.points().next;player.x=p.x;player.y=p.y;for(let i=0;i<300;i++)tick(.1);');await flush();check('③ 포탈 위에 놓였을 뿐이면 예전처럼 C 를 기다린다',run("zone==='hub'")&&run(crosses)===0,run(crosses));}
- {const run=await hub();run(skip+'for(let i=0;i<4;i++)tick(.1);const p=__STORYWORLD_ROUTES_R72__.points().next;player.x=p.x;player.y=p.y;for(let i=0;i<300;i++)tick(.1);');await flush();check('④ 걷다가 포탈 위로 옮겨져도 C 를 기다린다',run("zone==='hub'")&&run(crosses)===0,run(crosses));}
+ // 5초만 본다: 6초부터는 R222 끼임 풀기가 영웅을 실제로 걸어 나갔다 오게 하므로 그 뒤에 건너는 것은 '걸어서 온' 것이다.
+ {const run=await hub();run(skip+'const p=__STORYWORLD_ROUTES_R72__.points().next;player.x=p.x;player.y=p.y;for(let i=0;i<50;i++)tick(.1);');await flush();check('③ 포탈 위에 놓였을 뿐이면 예전처럼 C 를 기다린다',run("zone==='hub'")&&run(crosses)===0,run(crosses));}
+ {const run=await hub();run(skip+'for(let i=0;i<4;i++)tick(.1);const p=__STORYWORLD_ROUTES_R72__.points().next;player.x=p.x;player.y=p.y;for(let i=0;i<50;i++)tick(.1);');await flush();check('④ 걷다가 포탈 위로 옮겨져도 C 를 기다린다',run("zone==='hub'")&&run(crosses)===0,run(crosses));}
  {const run=await hub();run('guide=false;const p=__STORYWORLD_ROUTES_R72__.points().next;route=findPath(player,p);for(let i=0;i<100;i++)tick(.1);');await flush();check('⑤ 손으로 걸어온 뒤에는 저절로 건너지 않는다',run("zone==='hub'")&&run(crosses)===0,run(crosses));}
  console.log(JSON.stringify({passed,failed}));process.exitCode=failed?1:0;
 })().catch(e=>{console.error(e.stack);process.exitCode=1;});
