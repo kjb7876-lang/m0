@@ -73,6 +73,8 @@ function fixDash(rec,st){const d=dash();if(!d||!d.side)return;let best=null,bh=0
  best.points=best.points.map(([x,y])=>[2*ax-x,y]);best.r895DashFlip=true;stats.dashFlips++;}
 if(typeof drawHero==='function'){const base=drawHero;drawHero=function(...a){const rec=typeof ctx==='object'?ctx:null,st=Array.isArray(rec?.commands)?rec.commands.length:-1;try{sample();}catch(e){fail(e);}const r=base.apply(this,a);
  try{if(st>=0&&on()&&P()?.hp>0)fixDash(rec,st);}catch(e){fail(e);}return r;};}
+// R1720: 그릴 때만 읽으면 초당 10~15장일 때 공격 시작이 최대 .083초 늦게 적혀, 실제 적중 시각과 견주는 덧씌우기(R1302 잔상 등)가 어긋났다 → 엔진 틱마다 조종 영웅을 한 번 읽는다.
+if(typeof tick==='function'){const base=tick;const w=function(...a){const r=base.apply(this,a);try{const p=P();if(p&&p.r720Ally!==true)sample();}catch(e){fail(e);}return r;};for(const k of Object.keys(base))try{w[k]=base[k];}catch(_){}tick=w;}
 function set(k,v){prefs[k]=!!v;try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return prefs[k];}
 window.__STORYWORLD_HERO_MOTION_R895__=Object.freeze({revision:REV,RULES,moveCancel,hurtFirst,hurtFresh,attackOverTail,dash,castStart,sample:()=>({...sample(),dash:S.dash&&{...S.dash}}),faceOf,set,
  inspect:()=>({revision:REV,prefs:{...prefs},stats:{...stats,moveCancels:{...stats.moveCancels}},lastError,browser:false,GPU:false})});
