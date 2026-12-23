@@ -159,63 +159,77 @@ function distanceField(A,sw,sh,W,H,pad){const D=new Float32Array(W*H);edtSize(Ma
   last=1e9;for(let y=H-1,i=y*W+x;y>=0;y--,i-=W){const ay=y-pad;if(ay>=0&&ay<sh&&A[ay*sw+ax])last=y;const g=Math.min(f[y],last-y);D[i]=g>=1e8?INF:g*g;}}
  for(let y=0;y<H;y++){const o=y*W;let any=false;for(let x=0;x<W;x++){const v=D[o+x];f[x]=v;if(v<INF)any=true;}if(!any)continue;edt1(W);const d=edtD;for(let x=0;x<W;x++)D[o+x]=Math.sqrt(d[x]);}
  return D;}
-// No output beyond the mask bounding box plus radius can affect the rim.
-function rimField(mask, sw, sh, width, height, pad, radius) {
- const margin = radius + 1;
- if (!Number.isInteger(radius) || radius < 1 || !Number.isInteger(pad) || pad < margin) {
-  return distanceField(mask, sw, sh, width, height, pad);
- }
- let x0 = sw, x1 = -1, y0 = sh, y1 = -1;
- for (let y = 0; y < sh; y++) {
-  const row = y * sw;
-  let left = 0, right = sw - 1;
-  while (left < sw && !mask[row + left]) left++;
-  if (left === sw) continue;
-  while (right > left && !mask[row + right]) right--;
-  x0 = Math.min(x0, left);
-  x1 = Math.max(x1, right);
-  y0 = Math.min(y0, y);
-  y1 = y;
- }
- const cropWidth = x1 - x0 + 1, cropHeight = y1 - y0 + 1;
- const w = cropWidth + margin * 2, h = cropHeight + margin * 2;
- // A nearly full cell costs less to process directly than to allocate and copy a crop.
- if (x1 >= 0 && w * h > width * height * .8) return distanceField(mask, sw, sh, width, height, pad);
- const result = new Float32Array(width * height);
- result.fill(margin);
- if (x1 < 0) return result;
- const crop = new Uint8Array(cropWidth * cropHeight);
- for (let y = 0; y < cropHeight; y++) {
-  const start = (y0 + y) * sw + x0;
-  crop.set(mask.subarray(start, start + cropWidth), y * cropWidth);
- }
- const local = distanceField(crop, cropWidth, cropHeight, w, h, margin);
- const start = (y0 + pad - margin) * width + x0 + pad - margin;
- for (let y = 0; y < h; y++) result.set(local.subarray(y * w, (y + 1) * w), start + y * width);
- return result;
-}
+// R1706 렉: 테에 드는 것은 몸에서 반지름 안의 점뿐이고, 그 거리의 제곱은 늘 정수(r²+r 이하)다. 칸 전체에 실수 거리 변환을 돌리는 대신
+//  몸을 두르는 상자 안에서 정수로만 센다: 세로 거리(r 까지)를 두 번 훑고, 줄마다 옆으로 r 칸까지 적는다. 옆 칸의 세로 거리가 더 짧거나 같으면
+//  그 칸이 적는 값이 늘 더 작으므로 적지 않는다(몸 속은 거의 다 건너뛴다). 값은 거리 변환의 제곱과 같고, 넘는 곳은 FAR 다.
+const FAR=65535,roomFor=(a,n)=>a.length<n?new a.constructor(Math.max(n,Math.ceil(a.length*1.5))):a;/* 다시 쓰는 자리: 모자랄 때만 넉넉히 새로 */
+let reach=new Uint8Array(0);const nearPool=[new Uint16Array(0),new Uint16Array(0)];
+function boundsOf(mask,sw,sh){let x0=sw,x1=-1,y0=sh,y1=-1;
+ for(let y=0;y<sh;y++){const row=y*sw,end=row+sw;let left=row;while(left<end&&!mask[left])left++;if(left===end)continue;
+  let right=end-1;while(!mask[right])right--;if(left-row<x0)x0=left-row;if(right-row>x1)x1=right-row;if(y<y0)y0=y;y1=y;}
+ return x1<0?null:{x0,y0,x1,y1};}
+// 되돌려 주는 상자는 가림판 좌표(몸 상자 + 사방 r). near 는 다음 부를 때 다시 쓰이는 자리다.
+function nearSquares(mask,sw,sh,r,slot=0,b=boundsOf(mask,sw,sh)){if(!b)return null;
+ const cols=b.x1-b.x0+1,w=cols+r*2,h=b.y1-b.y0+1+r*2,size=w*h,far=r+1,max=r*r+r;
+ reach=roomFor(reach,cols*h);nearPool[slot]=roomFor(nearPool[slot],size);
+ const g=reach,near=nearPool[slot];near.fill(FAR,0,size);g.fill(far,0,cols*r);
+ for(let y=b.y0,o=cols*r;y<=b.y1;y++,o+=cols){const from=y*sw+b.x0;for(let x=0;x<cols;x++){const v=g[o+x-cols];g[o+x]=mask[from+x]?0:v<far?v+1:far;}}
+ for(let i=cols*(h-r);i<cols*h;i++){const v=g[i-cols];g[i]=v<far?v+1:far;}
+ for(let i=cols*(h-1)-1;i>=0;i--){const v=g[i+cols]+1;if(v<g[i])g[i]=v;}
+ for(let y=0,o=0,n=r;y<h;y++,o+=cols,n+=w)for(let x=0,left=far;x<cols;x++){const v=g[o+x],right=x+1<cols?g[o+x+1]:far;
+  if(v<far){const base=v*v,at=n+x;if(base<near[at])near[at]=base;
+   if(right>v)for(let d=1,t=base+1;t<=max;d++,t=base+d*d)if(t<near[at+d])near[at+d]=t;
+   if(left>v)for(let d=1,t=base+1;t<=max;d++,t=base+d*d)if(t<near[at-d])near[at-d]=t;}
+  left=v;}
+ return{x:b.x0-r,y:b.y0-r,w,h,near};}
+// 같은 값을 칸 전체 크기의 거리로(칼날 선이 쓴다). 반지름 밖은 r+1.
+let rimPool=new Float32Array(0);
+function rimField(mask,sw,sh,width,height,pad,radius){
+ if(!Number.isInteger(radius)||radius<1||!Number.isInteger(pad)||pad<radius+1)return distanceField(mask,sw,sh,width,height,pad);
+ rimPool=roomFor(rimPool,width*height);const field=rimPool.subarray(0,width*height);field.fill(radius+1);
+ const q=nearSquares(mask,sw,sh,radius,1);if(!q)return field;
+ for(let y=0,i=0;y<q.h;y++){const row=(q.y+pad+y)*width+q.x+pad;for(let x=0;x<q.w;x++,i++)if(q.near[i]!==FAR)field[row+x]=Math.sqrt(q.near[i]);}
+ return field;}
 const rgbaMemo=new Map();
 function rgbaOf(css){let v=rgbaMemo.get(css);if(v)return v;const m=/^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*(?:,\s*([\d.]+)\s*)?\)$/.exec(String(css));
  v=m?[+m[1],+m[2],+m[3],m[4]===undefined?1:+m[4]]:[0,0,0,1];if(rgbaMemo.size>64)rgbaMemo.clear();rgbaMemo.set(css,v);return v;}
 // mask() 와 같은 규칙(알파>115 = 몸, R440 칼날 빼기)을 캔버스 없이 배열로
 function maskBits(src,sx,sy,sw,sh,side){const m=makeCanvas(sw,sh),g=m.getContext('2d',{willReadFrequently:true});g.drawImage(src,sx,sy,sw,sh,0,0,sw,sh);
- const a=g.getImageData(0,0,sw,sh).data;m.width=m.height=0;const N=sw*sh,S=new Uint8Array(N);let B=null;for(let i=0,j=0;j<N;i+=4,j++)S[j]=a[i+3]>115?1:0;
- if(side==='hero'&&bladeCut()){try{const R=Math.max(2,Math.round(sh*.022)),thick=morph(morph(S,sw,sh,R,false),sw,sh,R,true),steel=new Uint8Array(N);let n=0;
-  for(let i=0,j=0;j<N;i+=4,j++)if(S[j]&&!thick[j]&&Math.max(a[i],a[i+1],a[i+2])-Math.min(a[i],a[i+1],a[i+2])<26){steel[j]=1;n++;}
-  if(n){const near=morph(steel,sw,sh,1,true);for(let j=0;j<N;j++)if(near[j]&&!thick[j]){S[j]=0;if(a[j*4+3]>40){B=B||new Uint8Array(N);B[j]=1;}}stats.bladeCut=(stats.bladeCut||0)+1;}}catch(e){fail(e);}}
- let solid=0;for(let j=0;j<N;j++)solid+=S[j];return solid<=12?null:{S,B};}
+ const a=g.getImageData(0,0,sw,sh).data;m.width=m.height=0;const S=new Uint8Array(sw*sh);let B=null,solid=0,x0=sw,x1=-1,y0=sh,y1=-1;
+ for(let y=0,j=0,i=3;y<sh;y++){let first=-1,last=-1;for(let x=0;x<sw;x++,j++,i+=4)if(a[i]>115){S[j]=1;solid++;last=x;if(first<0)first=x;}
+  if(last<0)continue;if(first<x0)x0=first;if(last>x1)x1=last;if(y<y0)y0=y;y1=y;}
+ let box=x1<0?null:{x0,y0,x1,y1};
+ if(box&&side==='hero'&&bladeCut()){try{B=cutBlade(S,a,sw,sh,box);}catch(e){fail(e);}solid=0;for(let j=0;j<S.length;j++)solid+=S[j];box=boundsOf(S,sw,sh);}
+ return solid<=12?null:{S,B,box};}
+// 몸 상자 밖에는 가를 칼날이 없으므로(둘레 1px 까지) 그 상자만 셈한다. S 에서 칼날을 지우고, 칼날 선을 그을 자리를 돌려준다.
+function cutBlade(S,a,sw,sh,b){
+ const x0=Math.max(0,b.x0-1),y0=Math.max(0,b.y0-1),w=Math.min(sw,b.x1+2)-x0,h=Math.min(sh,b.y1+2)-y0,body=new Uint8Array(w*h);
+ for(let y=0;y<h;y++){const from=(y0+y)*sw+x0;body.set(S.subarray(from,from+w),y*w);}
+ const R=Math.max(2,Math.round(sh*.022)),thick=morph(morph(body,w,h,R,false),w,h,R,true),steel=new Uint8Array(w*h);let n=0,B=null;
+ for(let y=0,k=0;y<h;y++)for(let x=0,i=((y0+y)*sw+x0)*4;x<w;x++,k++,i+=4)if(body[k]&&!thick[k]&&Math.max(a[i],a[i+1],a[i+2])-Math.min(a[i],a[i+1],a[i+2])<26){steel[k]=1;n++;}
+ if(!n)return null;const near=morph(steel,w,h,1,true);
+ for(let y=0,k=0;y<h;y++)for(let x=0,j=(y0+y)*sw+x0;x<w;x++,k++,j++)if(near[k]&&!thick[k]){S[j]=0;if(a[j*4+3]>40){B=B||new Uint8Array(sw*sh);B[j]=1;}}
+ stats.bladeCut=(stats.bladeCut||0)+1;return B;}
+// 테의 색은 몸까지의 거리만으로 정해진다: 바깥 테 → 안쪽 선 → 칼날 선(R440) 순으로 겹친 색
+function rimColour(d,db,look,px,i){const {r,ri,rb,O,I}=look;let a=clamp(r+.5-d)*O[3],cr=O[0],cg=O[1],cb=O[2];
+ const ai=clamp(ri+.5-d)*I[3];if(ai>0){const A=ai+a*(1-ai);cr=(I[0]*ai+cr*a*(1-ai))/A;cg=(I[1]*ai+cg*a*(1-ai))/A;cb=(I[2]*ai+cb*a*(1-ai))/A;a=A;}
+ const ab=clamp(rb+.5-db)*I[3]*.75;if(ab>0){const A=ab+a*(1-ab);cr=(I[0]*ab+cr*a*(1-ab))/A;cg=(I[1]*ab+cg*a*(1-ab))/A;cb=(I[2]*ab+cb*a*(1-ab))/A;a=A;}
+ if(a<=0)return;px[i]=cr;px[i+1]=cg;px[i+2]=cb;px[i+3]=Math.round(a*255);}
+// 거리 제곱 0..r²+r 의 색표(네 바이트를 한 수로). 색·두께가 같으면 다시 쓴다.
+const rimTables=new Map();
+function rimTable(look,key){let t=rimTables.get(key);if(t)return t;const n=look.r*look.r+look.r+1,px=new Uint8ClampedArray(n*4);for(let q=0;q<n;q++)rimColour(Math.fround(Math.sqrt(q)),Infinity,look,px,q*4);
+ t=new Uint32Array(px.buffer);if(rimTables.size>=64)rimTables.clear();rimTables.set(key,t);return t;}
 function bakeFast(src,sx,sy,sw,sh,r,side,key,pad,W,H){
  const M=maskBits(src,sx,sy,sw,sh,side);if(!M){stats.bakeSkipped++;return null;}
  const L=lookOf(side),O=rgbaOf(L.outer),I=rgbaOf(L.inner),ri=Math.max(1,Math.round(r*.45));
  const rb=Math.max(1,Math.round(r*.3));
- const D=rimField(M.S,sw,sh,W,H,pad,r),DB=M.B?rimField(M.B,sw,sh,W,H,pad,rb):null;
- const out=makeCanvas(W,H),g=out.getContext('2d'),img=g.createImageData(W,H),px=img.data;
- for(let j=0,i=0;j<D.length;j++,i+=4){const d=D[j];if(d>r+.5&&!(DB&&DB[j]<=rb+.5))continue;
-  let a=clamp(r+.5-d)*O[3],cr=O[0],cg=O[1],cb=O[2];
-  const ai=clamp(ri+.5-d)*I[3];if(ai>0){const A=ai+a*(1-ai);cr=(I[0]*ai+cr*a*(1-ai))/A;cg=(I[1]*ai+cg*a*(1-ai))/A;cb=(I[2]*ai+cb*a*(1-ai))/A;a=A;}
-  if(DB){const ab=clamp(rb+.5-DB[j])*I[3]*.75;if(ab>0){const A=ab+a*(1-ab);cr=(I[0]*ab+cr*a*(1-ab))/A;cg=(I[1]*ab+cg*a*(1-ab))/A;cb=(I[2]*ab+cb*a*(1-ab))/A;a=A;}}
-  if(a<=0)continue;px[i]=cr;px[i+1]=cg;px[i+2]=cb;px[i+3]=Math.round(a*255);}
- g.putImageData(img,0,0);if(bakeGray)g.filter=bakeGray;g.drawImage(src,sx,sy,sw,sh,pad,pad,sw,sh);g.filter='none';
+ const look={r,ri,rb,O,I},table=rimTable(look,r+L.outer+L.inner),q=nearSquares(M.S,sw,sh,r,0,M.box),DB=M.B?rimField(M.B,sw,sh,W,H,pad,rb):null;
+ const out=makeCanvas(W,H),g=out.getContext('2d');
+ // 칼날 선이 있으면 몸 상자 밖에도 그릴 수 있어 칸 전체를, 없으면 몸 상자만 채워 붙인다.
+ const box=DB?{x:0,y:0,w:W,h:H}:{x:q.x+pad,y:q.y+pad,w:q.w,h:q.h},img=g.createImageData(box.w,box.h),px=img.data,px32=new Uint32Array(px.buffer),left=q.x+pad-box.x,top=q.y+pad-box.y;
+ for(let y=0,i=0;y<q.h;y++)for(let x=0,o=(top+y)*box.w+left;x<q.w;x++,i++,o++){const n=q.near[i];if(n!==FAR)px32[o]=table[n];}
+ if(DB)for(let j=0;j<DB.length;j++)if(DB[j]<=rb+.5){const x=j%W-left,y=(j-j%W)/W-top,n=x>=0&&y>=0&&x<q.w&&y<q.h?q.near[y*q.w+x]:FAR;rimColour(n===FAR?r+1:Math.fround(Math.sqrt(n)),DB[j],look,px,j*4);}
+ g.putImageData(img,box.x,box.y);if(bakeGray)g.filter=bakeGray;g.drawImage(src,sx,sy,sw,sh,pad,pad,sw,sh);g.filter='none';
  const row={canvas:out,pad,sw,sh};out.__storyworldStaticSource={path:'r409:outline:'+side+':'+key};
  cache.set(key,row);stats.baked++;stats.fastBaked=(stats.fastBaked||0)+1;cachePx+=out.width*out.height;
  while(cache.size>CACHE_MAX||cachePx>CACHE_PX*capScale()||cachePx>capPx()){const k=cache.keys().next().value,old=cache.get(k);cache.delete(k);cachePx-=old.canvas.width*old.canvas.height;bury(old.canvas);/* R1449 */stats.cacheEvicted++;}

@@ -1218,22 +1218,41 @@ class DrawCommands {
   }
   reset(dpr=1){if(this.disposed)throw Error('Disposed draw recorder');this.dpr=dpr;this.commands=[];this.stack=[];this.paths=[];this.current=null;this.clips=[];this.matrix=[1,0,0,1,0,0];this.owner={id:'scene',kind:'scene'};this.counts=new Map();this.snapshotPixels=0;this.used=new Set();Object.assign(this,{globalAlpha:1,globalCompositeOperation:'source-over',fillStyle:'#000',strokeStyle:'#000',filter:'none',font:'10px sans-serif',textAlign:'start',textBaseline:'alphabetic',lineWidth:1,lineCap:'butt',lineJoin:'miter',shadowBlur:0,shadowColor:'rgba(0,0,0,0)'});}
   scope(owner,fn){const prior=this.owner;this.owner=owner;try{return fn();}finally{this.owner=prior;}}
-  save(){this.stack.push({matrix:this.matrix.slice(),clips:this.clips.slice(),style:this.style()});}
-  restore(){const s=this.stack.pop();if(s){this.matrix=s.matrix;this.clips=s.clips;Object.assign(this,s.style);}}
+  save(){this.stack.push({matrix:this.matrix.slice(),clips:this.clips.slice(),style:this.style(),plainR1703:this.style===DrawCommands.stockStyleR1703});}
+  // R1703: a state saved by the stock style() always holds exactly these thirteen paints, so they are assigned by name
+  // (setters an overlay put on the recorder still run) instead of through the generic Object.assign path.
+  restore(){
+    const s=this.stack.pop();if(!s)return;
+    this.matrix=s.matrix;this.clips=s.clips;const t=s.style;
+    if(!s.plainR1703){Object.assign(this,t);return;}
+    this.globalAlpha=t.globalAlpha;this.globalCompositeOperation=t.globalCompositeOperation;this.fillStyle=t.fillStyle;this.strokeStyle=t.strokeStyle;this.filter=t.filter;this.font=t.font;this.textAlign=t.textAlign;this.textBaseline=t.textBaseline;this.lineWidth=t.lineWidth;this.lineCap=t.lineCap;this.lineJoin=t.lineJoin;this.shadowBlur=t.shadowBlur;this.shadowColor=t.shadowColor;
+  }
   setTransform(...m){if(m.length===1){const q=m[0];m=[q.a,q.b,q.c,q.d,q.e,q.f];}if(m.length!==6||!m.every(Number.isFinite))throw Error('Invalid draw transform');this.matrix=m.slice();}
   resetTransform(){this.matrix=[1,0,0,1,0,0];}
-  transform(...m){this.matrix=affineMultiply(this.matrix,m);}
+  transform(a,b,c,d,e,f){const m=this.matrix;this.matrix=[m[0]*a+m[2]*b,m[1]*a+m[3]*b,m[0]*c+m[2]*d,m[1]*c+m[3]*d,m[0]*e+m[2]*f+m[4],m[1]*e+m[3]*f+m[5]];}
   translate(x,y){this.transform(1,0,0,1,x,y);}
   rotate(a){const c=Math.cos(a),s=Math.sin(a);this.transform(c,s,-s,c,0,0);}
   scale(x,y){this.transform(x,0,0,y,0,0);}
   getTransform(){const [a,b,c,d,e,f]=this.matrix;return{a,b,c,d,e,f};}
-  point(x,y){return affinePoint(this.matrix,x,y).map(v=>v/this.dpr);}
+  point(x,y){const m=this.matrix,d=this.dpr;return[(m[0]*x+m[2]*y+m[4])/d,(m[1]*x+m[3]*y+m[5])/d];}
   beginPath(){this.paths=[];this.current=null;}
   moveTo(x,y){this.current={points:[this.point(x,y)],closed:false};this.paths.push(this.current);}
   lineTo(x,y){if(!this.current)this.moveTo(x,y);else this.current.points.push(this.point(x,y));}
   closePath(){if(this.current)this.current.closed=true;}
   rect(x,y,w,h){this.moveTo(x,y);this.lineTo(x+w,y);this.lineTo(x+w,y+h);this.lineTo(x,y+h);this.closePath();}
-  ellipse(x,y,rx,ry,rotation,start,end,anticlockwise=false){if(rx<0||ry<0)throw Error('Negative ellipse radius');let delta=end-start;if(!anticlockwise&&delta<0)delta=delta%(Math.PI*2)+Math.PI*2;if(anticlockwise&&delta>0)delta=delta%(Math.PI*2)-Math.PI*2;if(Math.abs(end-start)>=Math.PI*2)delta=(anticlockwise?-1:1)*Math.PI*2;const steps=Math.max(4,Math.ceil(Math.abs(delta)/(Math.PI*2)*64));for(let i=0;i<=steps;i++){const a=start+delta*i/steps,px=x+Math.cos(rotation)*rx*Math.cos(a)-Math.sin(rotation)*ry*Math.sin(a),py=y+Math.sin(rotation)*rx*Math.cos(a)+Math.cos(rotation)*ry*Math.sin(a);if(!this.current||(i===0&&this.current.closed))this.moveTo(px,py);else this.lineTo(px,py);}if(Math.abs(delta)>=Math.PI*2-1e-8)this.closePath();}
+  // cos/sin of 0+delta*i/64, i=0..64, for the two full turns (computed by the same expression as the general case).
+  unitCircleR1703(delta){
+    if(delta!==Math.PI*2&&delta!==-Math.PI*2)return null;
+    const tables=this.unitCirclesR1703??=new Map();let table=tables.get(delta);
+    if(!table){table=new Float64Array(130);for(let i=0;i<=64;i++){const a=0+delta*i/64;table[i*2]=Math.cos(a);table[i*2+1]=Math.sin(a);}tables.set(delta,table);}
+    return table;
+  }
+  ellipse(x,y,rx,ry,rotation,start,end,anticlockwise=false){if(rx<0||ry<0)throw Error('Negative ellipse radius');let delta=end-start;if(!anticlockwise&&delta<0)delta=delta%(Math.PI*2)+Math.PI*2;if(anticlockwise&&delta>0)delta=delta%(Math.PI*2)-Math.PI*2;if(Math.abs(end-start)>=Math.PI*2)delta=(anticlockwise?-1:1)*Math.PI*2;const steps=Math.max(4,Math.ceil(Math.abs(delta)/(Math.PI*2)*64));
+    // R1703: the rotation is one value for the whole curve, and a full circle from angle 0 always visits the same 65 angles.
+    const cr=Math.cos(rotation),sr=Math.sin(rotation),ax=cr*rx,bx=sr*ry,ay=sr*rx,by=cr*ry,unit=Object.is(start,0)?this.unitCircleR1703(delta):null;
+    for(let i=0;i<=steps;i++){let c,s;if(unit){c=unit[i*2];s=unit[i*2+1];}else{const a=start+delta*i/steps;c=Math.cos(a);s=Math.sin(a);}
+      const px=x+ax*c-bx*s,py=y+ay*c+by*s;if(!this.current||(i===0&&this.current.closed))this.moveTo(px,py);else this.lineTo(px,py);}
+    if(Math.abs(delta)>=Math.PI*2-1e-8)this.closePath();}
   arc(x,y,r,start,end,anticlockwise=false){this.ellipse(x,y,r,r,0,start,end,anticlockwise);}
   quadraticCurveTo(cx,cy,x,y){if(!this.current)this.moveTo(cx,cy);const p=this.current.points.at(-1),c=this.point(cx,cy),q=this.point(x,y);for(let i=1;i<=12;i++){const t=i/12;this.current.points.push([(1-t)**2*p[0]+2*(1-t)*t*c[0]+t*t*q[0],(1-t)**2*p[1]+2*(1-t)*t*c[1]+t*t*q[1]]);}}
   // Canvas-compatible cubic curves, flattened in screen space. This does not
@@ -1268,7 +1287,7 @@ class DrawCommands {
     this.current.points[this.current.points.length-1]=q;stats.segments+=offsets.length;
   }
   roundRect(x,y,w,h,r=0){r=Math.min(Math.abs(w)/2,Math.abs(h)/2,Array.isArray(r)?r[0]:Number(r));this.moveTo(x+r,y);this.lineTo(x+w-r,y);this.quadraticCurveTo(x+w,y,x+w,y+r);this.lineTo(x+w,y+h-r);this.quadraticCurveTo(x+w,y+h,x+w-r,y+h);this.lineTo(x+r,y+h);this.quadraticCurveTo(x,y+h,x,y+h-r);this.lineTo(x,y+r);this.quadraticCurveTo(x,y,x+r,y);this.closePath();}
-  copyPaths(){return this.paths.map(p=>({points:p.points.map(q=>q.slice()),closed:p.closed}));}
+  copyPaths(){const out=[];for(const p of this.paths){const from=p.points,points=new Array(from.length);for(let i=0;i<from.length;i++){const q=from[i];points[i]=q.length===2?[q[0],q[1]]:q.slice();}out.push({points,closed:p.closed});}return out;}
   clip(rule='nonzero'){if(typeof rule!=='string')throw Error('Path2D unsupported in representative recorder');this.clips.push({paths:this.copyPaths(),rule});}
   style(){return{globalAlpha:this.globalAlpha,globalCompositeOperation:this.globalCompositeOperation,fillStyle:this.fillStyle,strokeStyle:this.strokeStyle,filter:this.filter,font:this.font,textAlign:this.textAlign,textBaseline:this.textBaseline,lineWidth:this.lineWidth,lineCap:this.lineCap,lineJoin:this.lineJoin,shadowBlur:this.shadowBlur,shadowColor:this.shadowColor};}
   push(kind,data){if(this.commands.length>=this.maxCommands)throw Error('Original draw exceeds representative command budget; Legacy required (no truncation)');if(this.globalAlpha<=0)return;const owner={...this.owner},n=this.counts.get(owner.id)||0;this.counts.set(owner.id,n+1);this.commands.push({kind,key:owner.id+':'+n,owner,order:this.commands.length,...data,clips:this.clips.slice(),style:this.style()});}
@@ -1276,11 +1295,11 @@ class DrawCommands {
   stroke(){this.push('stroke',{paths:this.copyPaths(),lineWidth:this.lineWidth*Math.hypot(this.matrix[0],this.matrix[1])/this.dpr});}
   fillRect(x,y,w,h){const saved=this.paths,current=this.current;this.beginPath();this.rect(x,y,w,h);this.fill();this.paths=saved;this.current=current;}
   clearRect(){throw Error('Partial world clear unsupported; Legacy required');}
-  drawImage(image,...args){const iw=image.naturalWidth||image.width,ih=image.naturalHeight||image.height;if(!iw||!ih)return;let sx=0,sy=0,sw=iw,sh=ih,dx,dy,dw,dh;if(args.length===2){[dx,dy]=args;dw=iw;dh=ih;}else if(args.length===4)[dx,dy,dw,dh]=args;else if(args.length===8)[sx,sy,sw,sh,dx,dy,dw,dh]=args;else throw Error('Unsupported drawImage overload');if(![sx,sy,sw,sh,dx,dy,dw,dh].every(Number.isFinite)||sw<=0||sh<=0||dw===0||dh===0)return;
+  drawImage(image,...args){const iw=image.naturalWidth||image.width,ih=image.naturalHeight||image.height;if(!iw||!ih)return;let sx=0,sy=0,sw=iw,sh=ih,dx,dy,dw,dh;if(args.length===2){[dx,dy]=args;dw=iw;dh=ih;}else if(args.length===4)[dx,dy,dw,dh]=args;else if(args.length===8)[sx,sy,sw,sh,dx,dy,dw,dh]=args;else throw Error('Unsupported drawImage overload');if(!(Number.isFinite(sx)&&Number.isFinite(sy)&&Number.isFinite(sw)&&Number.isFinite(sh)&&Number.isFinite(dx)&&Number.isFinite(dy)&&Number.isFinite(dw)&&Number.isFinite(dh))||sw<=0||sh<=0||dw===0||dh===0)return;
     const key=this.owner.id+':'+(this.counts.get(this.owner.id)||0),tint=image.__storyworldStaticTint||image.__storyworldStaticSource;let source=image,mutable=typeof image.getContext==='function'&&!tint;
     if(image===this.canvas)throw Error('World framebuffer upload prohibited');
     if(mutable){if(image===this.canvas)throw Error('World framebuffer upload prohibited');this.snapshotPixels+=iw*ih;if(this.snapshotPixels>this.maxSnapshotPixels)throw Error('Actor snapshot budget exceeded; Legacy required (no truncation)');let row=this.pool.get(key);if(!row){row={canvas:this.makeCanvas()};this.pool.set(key,row);}const c=row.canvas;if(c.width!==iw||c.height!==ih){c.width=iw;c.height=ih;}const sc=c.getContext('2d');if(!sc)throw Error('Actor snapshot context unavailable');sc.setTransform(1,0,0,1,0,0);sc.globalAlpha=1;sc.globalCompositeOperation='copy';sc.filter='none';sc.drawImage(image,0,0);source=c;this.used.add(key);}
-    this.push('image',{image:source,mutable,sourcePath:mutable?'original-actor-canvas':String(tint?.path||image.src||image.path||''),immutableTint:tint||null,sourceRect:[sx,sy,sw,sh],imageSize:[iw,ih],points:[[dx,dy],[dx+dw,dy],[dx+dw,dy+dh],[dx,dy+dh]].map(p=>this.point(...p))});
+    this.push('image',{image:source,mutable,sourcePath:mutable?'original-actor-canvas':String(tint?.path||image.src||image.path||''),immutableTint:tint||null,sourceRect:[sx,sy,sw,sh],imageSize:[iw,ih],points:[this.point(dx,dy),this.point(dx+dw,dy),this.point(dx+dw,dy+dh),this.point(dx,dy+dh)]});
   }
   fillText(text,x,y,maxWidth){if(maxWidth!=null)throw Error('Scaled text unsupported');this.push('text',{text:String(text),point:this.point(x,y),matrix:this.matrix.map(v=>v/this.dpr)});}
   measureText(text){return this.measureOriginal?.(text,this.font)||{width:String(text).length*parseFloat(this.font)*.6};}
@@ -1290,13 +1309,57 @@ class DrawCommands {
   finish(){if(this.stack.length)throw Error('Unbalanced original draw state');for(const [key,row] of this.pool)if(!this.used.has(key)){row.canvas.width=row.canvas.height=0;this.pool.delete(key);}return this.commands;}
   dispose(){if(this.disposed)return;this.disposed=true;for(const row of this.pool.values())row.canvas.width=row.canvas.height=0;this.pool.clear();this.curveCacheR69?.clear();this.commands=[];}
 }
+DrawCommands.stockStyleR1703=DrawCommands.prototype.style;// kept before overlays may wrap it
 
 /* Real Three objects, independently testable without constructing WebGLRenderer.
  * CPU geometry/disposal evidence is NOT shader, raster or GPU acceptance. */
-const polygonArea=p=>p.reduce((a,v,i)=>a+v[0]*p[(i+1)%p.length][1]-p[(i+1)%p.length][0]*v[1],0)/2;
-function cleanPolygon(points){const p=[];for(const q of points)if(!p.length||Math.hypot(q[0]-p.at(-1)[0],q[1]-p.at(-1)[1])>1e-7)p.push(q.slice());if(p.length>1&&Math.hypot(p[0][0]-p.at(-1)[0],p[0][1]-p.at(-1)[1])<1e-7)p.pop();return p;}
+function polygonArea(p){let a=0;const n=p.length;for(let i=0;i<n;i++){const v=p[i],w=p[i+1===n?0:i+1];a=a+v[0]*w[1]-w[0]*v[1];}return a/2;}
+// R1703: hypot(dx,dy) is never below max(|dx|,|dy|), so only points that nearly coincide need the real length.
+const apartR1703=(a,b)=>{const dx=Math.abs(a[0]-b[0]),dy=Math.abs(a[1]-b[1]);return dx>1e-7||dy>1e-7||Math.hypot(dx,dy)>1e-7;};
+function cleanPolygon(points){const p=[];for(const q of points)if(!p.length||apartR1703(q,p[p.length-1]))p.push(q);if(p.length>1){const a=p[0],b=p[p.length-1],dx=Math.abs(a[0]-b[0]),dy=Math.abs(a[1]-b[1]);if(!(dx>=1e-7||dy>=1e-7)&&Math.hypot(dx,dy)<1e-7)p.pop();}return p;}
 function polygonContains(p,q){let inside=false;for(let i=0,j=p.length-1;i<p.length;j=i++)if((p[i][1]>q[1])!==(p[j][1]>q[1])&&q[0]<(p[j][0]-p[i][0])*(q[1]-p[i][1])/(p[j][1]-p[i][1])+p[i][0])inside=!inside;return inside;}
+// R1703: ear clipping visits a strictly convex outline in one fixed order that depends only on its vertex count and winding, so that
+// index list is kept. The outline must turn the same way at every vertex by a clear margin and go round exactly once; any other outline
+// (concave, touching, nearly flat) returns null and is triangulated as before.
+const convexFansR1703=new Map();
+function convexFanR1703(T,p){
+  const n=p.length;if(n<3||n>256)return null;
+  let a=p[n-2],b=p[n-1],ax=b[0]-a[0],ay=b[1]-a[1],upper=ay>0||ay===0&&ax>0,turn=0,flips=0;
+  for(let i=0;i<n;i++){
+    const c=p[i],bx=c[0]-b[0],by=c[1]-b[1],cross=ax*by-ay*bx,up=by>0||by===0&&bx>0;
+    if(cross>1e-5){if(turn<0)return null;turn=1;}else if(cross<-1e-5){if(turn>0)return null;turn=-1;}else return null;
+    if(up!==upper)flips++;
+    b=c;ax=bx;ay=by;upper=up;
+  }
+  if(flips!==2)return null;
+  const key=n*2+(turn>0?1:0);let index=convexFansR1703.get(key);
+  if(!index){const ring=[];for(let i=0;i<n;i++){const t=turn*i/n*Math.PI*2;ring.push(new T.Vector2(Math.cos(t)*100,Math.sin(t)*100));}index=T.ShapeUtils.triangulateShape(ring,[]).flat();convexFansR1703.set(key,index);}
+  return index;
+}
+// Triangles of a filled path as { points, index }: every point appears once, index holds three entries per triangle.
+function pathMeshR1703(T,paths,rule='nonzero'){
+  if(paths.length===1){
+    const ring=cleanPolygon(paths[0].points);if(ring.length<3||!(Math.abs(polygonArea(ring))>1e-7))return{points:[],index:[]};
+    return{points:ring,index:convexFanR1703(T,ring)||T.ShapeUtils.triangulateShape(ring.map(p=>new T.Vector2(p[0],p[1])),[]).flat()};
+  }
+  const points=[],index=[];
+  for(const triangle of pathTriangles(T,paths,rule))for(const p of triangle){index.push(points.length);points.push(p);}
+  return{points,index};
+}
+// Same quads as the original stroke expansion: [q0,q1,q2],[q0,q2,q3] for every segment longer than 1e-7.
+function strokeMeshR1703(paths,lineWidth){
+  const points=[],index=[],w=lineWidth/2;
+  for(const path of paths){const p=path.points,n=path.closed?p.length:p.length-1;
+    for(let i=0;i<n;i++){const a=p[i],b=p[(i+1)%p.length],d=Math.hypot(b[0]-a[0],b[1]-a[1]);if(d<1e-7)continue;
+      const dx=-(b[1]-a[1])/d*w,dy=(b[0]-a[0])/d*w,k=points.length;
+      points.push([a[0]+dx,a[1]+dy],[b[0]+dx,b[1]+dy],[b[0]-dx,b[1]-dy],[a[0]-dx,a[1]-dy]);index.push(k,k+1,k+2,k,k+2,k+3);
+    }
+  }
+  return{points,index};
+}
+const IMAGE_INDEX_R1703=[0,1,2,0,2,3];
 function pathTriangles(T,paths,rule='nonzero'){
+  if(paths.length===1){const {points:p,index:k}=pathMeshR1703(T,paths,rule),out=[];for(let i=0;i<k.length;i+=3)out.push([p[k[i]],p[k[i+1]],p[k[i+2]]]);return out;}
   const rings=paths.map(p=>cleanPolygon(p.points)).filter(p=>p.length>=3&&Math.abs(polygonArea(p))>1e-7),parents=rings.map((p,i)=>{let parent=-1,size=Infinity;for(let j=0;j<rings.length;j++)if(j!==i&&Math.abs(polygonArea(rings[j]))>Math.abs(polygonArea(p))&&polygonContains(rings[j],p[0])&&Math.abs(polygonArea(rings[j]))<size){parent=j;size=Math.abs(polygonArea(rings[j]));}return parent;});
   const depth=i=>parents[i]<0?0:1+depth(parents[i]),triangles=[];
   for(let i=0;i<rings.length;i++){
@@ -1312,6 +1375,13 @@ function cssColor(T,value){if(typeof value!=='string')throw Error('Unsupported o
 function filterMatrix(T,filter='none'){
   let m=new T.Matrix3(),offset=new T.Vector3();if(filter==='none'||!filter)return{m,offset};const pieces=[...filter.matchAll(/([a-z-]+)\(([^)]+)\)/gi)];if(pieces.map(p=>p[0]).join('').replace(/\s/g,'')!==filter.replace(/\s/g,''))throw Error('Unsupported original CSS filter: '+filter);
   for(const [,kind,arg]of pieces){let n=parseFloat(arg);if(arg.trim().endsWith('%'))n/=100;let a=new T.Matrix3(),o=new T.Vector3();if(kind==='brightness')a.set(n,0,0,0,n,0,0,0,n);else if(kind==='contrast'){a.set(n,0,0,0,n,0,0,0,n);o.setScalar(.5*(1-n));}else if(kind==='saturate'||kind==='grayscale'){const s=kind==='grayscale'?1-n:n,l=[.213,.715,.072];a.set(l[0]+(1-l[0])*s,l[1]*(1-s),l[2]*(1-s),l[0]*(1-s),l[1]+(1-l[1])*s,l[2]*(1-s),l[0]*(1-s),l[1]*(1-s),l[2]+(1-l[2])*s);}else if(kind==='hue-rotate'){const t=n*(arg.includes('rad')?1:Math.PI/180),c=Math.cos(t),s=Math.sin(t);a.set(.213+.787*c-.213*s,.715-.715*c-.715*s,.072-.072*c+.928*s,.213-.213*c+.143*s,.715+.285*c+.140*s,.072-.072*c-.283*s,.213-.213*c-.787*s,.715-.715*c+.715*s,.072+.928*c+.072*s);}else throw Error('Unsupported original CSS filter: '+kind);offset.applyMatrix3(a).add(o);m.premultiply(a);}return{m,offset};
+}
+// R1703: parsed once per filter text, for callers that only copy the numbers out. Never hand this pair to a material.
+const filterMatricesR1703=new Map();
+function sharedFilterMatrixR1703(T,filter='none'){
+  let pair=filterMatricesR1703.get(filter);
+  if(!pair){pair=filterMatrix(T,filter);if(filterMatricesR1703.size>=512)filterMatricesR1703.clear();filterMatricesR1703.set(filter,pair);}
+  return pair;
 }
 
 // R23: high-frequency relief from the unchanged approved original PNG only.
@@ -1451,6 +1521,43 @@ function sameStructuredValue24(a,b){
  let other=0;for(const key in b)if(Object.prototype.hasOwnProperty.call(b,key))other++;
  return count===other;
 }
+// R1703: almost every value kept per row is a flat list of numbers or of [x,y] pairs. They are compared and copied directly;
+// anything else goes through the structured versions, with the same result.
+function samePointsR1703(a,b){
+ if(!Array.isArray(a)||!Array.isArray(b))return sameStructuredValue24(a,b);
+ const n=a.length;if(n!==b.length)return false;
+ for(let i=0;i<n;i++){const p=a[i],q=b[i];
+  if(Array.isArray(p)&&Array.isArray(q)&&p.length===2&&q.length===2&&typeof p[0]==='number'&&typeof p[1]==='number'){if(!Object.is(p[0],q[0])||!Object.is(p[1],q[1]))return false;}
+  else if(!sameStructuredValue24(p,q))return false;}
+ return true;
+}
+// A recorded path is exactly { points, closed }.
+const plainPathR1703=p=>{if(!p||typeof p!=='object'||!Array.isArray(p.points)||typeof p.closed!=='boolean')return false;let n=0;for(const key in p)n++;return n===2;};
+function samePathsR1703(a,b){
+ if(!Array.isArray(a)||!Array.isArray(b))return sameStructuredValue24(a,b);
+ const n=a.length;if(n!==b.length)return false;
+ for(let i=0;i<n;i++){const p=a[i],q=b[i];if(plainPathR1703(p)&&plainPathR1703(q)?p.closed!==q.closed||!samePointsR1703(p.points,q.points):!sameStructuredValue24(p,q))return false;}
+ return true;
+}
+// `kept` is the row's own previous copy: a command that only moved refills it instead of allocating one small array per point.
+const pairR1703=p=>Array.isArray(p)&&p.length===2&&typeof p[0]==='number'&&typeof p[1]==='number';
+function copyPointsR1703(value,kept){
+ if(!Array.isArray(value))return snapshotStructuredValue24(value);
+ const n=value.length,out=Array.isArray(kept)&&kept.length===n?kept:new Array(n);
+ for(let i=0;i<n;i++){const p=value[i],q=out[i];if(!pairR1703(p))out[i]=snapshotStructuredValue24(p);else if(pairR1703(q)){q[0]=p[0];q[1]=p[1];}else out[i]=[p[0],p[1]];}
+ return out;
+}
+function copyPathsR1703(value,kept){
+ if(!Array.isArray(value))return snapshotStructuredValue24(value);
+ const n=value.length,out=Array.isArray(kept)&&kept.length===n?kept:new Array(n);
+ for(let i=0;i<n;i++){const p=value[i],q=out[i];if(!plainPathR1703(p))out[i]=snapshotStructuredValue24(p);else if(q&&plainPathR1703(q)){q.points=copyPointsR1703(p.points,q.points);q.closed=p.closed;}else out[i]={points:copyPointsR1703(p.points),closed:p.closed};}
+ return out;
+}
+const copyFourR1703=value=>Array.isArray(value)&&value.length===4&&typeof value[0]==='number'&&typeof value[1]==='number'&&typeof value[2]==='number'&&typeof value[3]==='number'?[value[0],value[1],value[2],value[3]]:snapshotStructuredValue24(value);
+function sameFourR1703(a,b){
+ if(Array.isArray(a)&&Array.isArray(b)&&a.length===b.length&&a.length<=4){for(let i=0;i<a.length;i++)if(!Object.is(a[i],b[i])&&!sameStructuredValue24(a[i],b[i]))return false;return true;}
+ return sameStructuredValue24(a,b);
+}
 function snapshotStructuredValue24(value){
  if(Array.isArray(value))return value.map(snapshotStructuredValue24);
  if(value&&typeof value==='object'&&(Object.getPrototypeOf(value)===Object.prototype||Object.getPrototypeOf(value)===null)){const out={};for(const key of Object.keys(value))out[key]=snapshotStructuredValue24(value[key]);return out;}
@@ -1474,14 +1581,27 @@ function translateScreenValueInPlace24(value,dx,dy){
 }
 function commandWithinViewport24(command,width,height){
  let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity,count=0;
- const visit=points=>{for(const p of points){if(!p||!p.every(Number.isFinite))throw Error('Nonfinite original draw command');const x=p[0],y=p[1];minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y);count++;}};
- const points=command.points;if(points)visit(points);else for(const path of command.paths)visit(path.points);
+ const single=command.points,paths=command.paths,lists=single?1:paths.length;
+ for(let k=0;k<lists;k++){const points=single||paths[k].points;
+  for(let i=0;i<points.length;i++){const p=points[i];
+   if(!p||!(p.length===2?Number.isFinite(p[0])&&Number.isFinite(p[1]):p.every(Number.isFinite)))throw Error('Nonfinite original draw command');
+   const x=p[0],y=p[1];if(x<minX)minX=x;if(y<minY)minY=y;if(x>maxX)maxX=x;if(y>maxY)maxY=y;count++;}}
  return !count||!(maxX<0||minX>width||maxY<0||minY>height);
 }
-function styleState24(c){const style={};for(const key in c.style)if(Object.prototype.hasOwnProperty.call(c.style,key)&&key!=='globalAlpha'&&key!=='filter')style[key]=snapshotStructuredValue24(c.style[key]);return{kind:c.kind,propFrame:c.owner.kind==='prop'?c.owner.visualHospitalFrame:null,style};}
+// R1703: a command normally carries exactly the thirteen recorder paints in recorder order. Such a style is compared by name;
+// a style with another key, a missing key or another order still takes the general comparison below.
+const STYLE_KEYS_R1703=['globalAlpha','globalCompositeOperation','fillStyle','strokeStyle','filter','font','textAlign','textBaseline','lineWidth','lineCap','lineJoin','shadowBlur','shadowColor'];
+function plainStyleR1703(style){let n=0;for(const key in style)if(key!==STYLE_KEYS_R1703[n++])return false;return n===STYLE_KEYS_R1703.length;}
+const samePaintR1703=(a,b)=>Object.is(a,b)||typeof a==='object'&&sameStructuredValue24(a,b);
+function styleState24(c){
+ const s=c.style;
+ if(plainStyleR1703(s))return{kind:c.kind,propFrame:c.owner.kind==='prop'?c.owner.visualHospitalFrame:null,style:{globalCompositeOperation:s.globalCompositeOperation,fillStyle:snapshotStructuredValue24(s.fillStyle),strokeStyle:snapshotStructuredValue24(s.strokeStyle),font:s.font,textAlign:s.textAlign,textBaseline:s.textBaseline,lineWidth:s.lineWidth,lineCap:s.lineCap,lineJoin:s.lineJoin,shadowBlur:s.shadowBlur,shadowColor:s.shadowColor},plainR1703:true};
+ const style={};for(const key in c.style)if(Object.prototype.hasOwnProperty.call(c.style,key)&&key!=='globalAlpha'&&key!=='filter')style[key]=snapshotStructuredValue24(c.style[key]);return{kind:c.kind,propFrame:c.owner.kind==='prop'?c.owner.visualHospitalFrame:null,style};}
 function sameStyleKey24(previous,current){
  if(!previous||previous.kind!==current.kind||previous.propFrame!==(current.owner.kind==='prop'?current.owner.visualHospitalFrame:null))return false;
- const a=previous.style,b=current.style;let countA=0,countB=0;
+ const a=previous.style,b=current.style;
+ if(previous.plainR1703&&plainStyleR1703(b))return Object.is(a.globalCompositeOperation,b.globalCompositeOperation)&&samePaintR1703(a.fillStyle,b.fillStyle)&&samePaintR1703(a.strokeStyle,b.strokeStyle)&&Object.is(a.font,b.font)&&Object.is(a.textAlign,b.textAlign)&&Object.is(a.textBaseline,b.textBaseline)&&Object.is(a.lineWidth,b.lineWidth)&&Object.is(a.lineCap,b.lineCap)&&Object.is(a.lineJoin,b.lineJoin)&&Object.is(a.shadowBlur,b.shadowBlur)&&Object.is(a.shadowColor,b.shadowColor);
+ let countA=0,countB=0;
  for(const key in a)if(Object.prototype.hasOwnProperty.call(a,key)&&key!=='globalAlpha'&&key!=='filter'){
   countA++;if(!Object.prototype.hasOwnProperty.call(b,key)||key==='globalAlpha'||key==='filter'||!sameStructuredValue24(a[key],b[key]))return false;
  }
@@ -1537,13 +1657,83 @@ function applyOriginalBlendR83(T, material, operation) {
 }
 
 /* R83_RENDER_COMPAT_END */
+// R1703: Float32 positions of a command's unique points. Every point of one command shares the owner, so the anchor, its screen position
+// and the camera basis are looked up once; the arithmetic and its order are those of worldPoint(). An overlay that wraps worldPoint is
+// still asked point by point, unless it marks the wrapper with plainOwnerR1703 = {fn: wrapper, base: wrapped, test(owner)} and test()
+// says that the wrapper leaves this owner's points unchanged. (fn keeps a copied mark from vouching for another wrapper.)
+let worldScratchR1703=new Float32Array(768);
+function untouchedWorldPointR1703(hook,owner){
+  while(hook!==WORLD_POINT_R1703){const mark=hook?.plainOwnerR1703;if(mark?.fn!==hook||mark.test(owner)!==true)return false;hook=mark.base;}
+  return true;
+}
+function worldPointsR1703(scene,points,owner){
+  const n=points.length;if(worldScratchR1703.length<n*3)worldScratchR1703=new Float32Array(n*3+768);
+  const out=worldScratchR1703;
+  if(owner?.r83DoorPlane||owner?.groundAligned||!untouchedWorldPointR1703(scene.worldPoint,owner)){
+    for(let i=0,at=0;i<n;i++,at+=3){const v=scene.worldPoint(points[i],owner);out[at]=v.x;out[at+1]=v.y;out[at+2]=v.z;}
+    return out;
+  }
+  const projection=scene.projection,placed=Number.isFinite(owner?.x)&&Number.isFinite(owner?.y),anchor=placed?owner:projection.screenToWorld(projection.width/2,projection.height*.52);
+  const x=anchor.x,y=finite(owner?.renderHeight),z=anchor.y,screen=projection.worldToScreen(x,z),{right,up}=vertexBasisR1703(scene);
+  const sx=screen.x,sy=screen.y,rx=right.x,ry=right.y,rz=right.z,ux=up.x,uy=up.y,uz=up.z;
+  for(let i=0,at=0;i<n;i++,at+=3){
+    const p=points[i],r=(p[0]-sx)/projection.pixelsPerUnit,u=(sy-p[1])/projection.pixelsPerUnit;
+    out[at]=x+rx*r+ux*u;out[at+1]=y+ry*r+uy*u;out[at+2]=z+rz*r+uz*u;
+  }
+  return out;
+}
+function vertexBasisR1703(scene){
+  const T=scene.T,q=scene.camera.quaternion;let basis=scene.vertexBasisR66;
+  if(!basis||basis.x!==q.x||basis.y!==q.y||basis.z!==q.z||basis.w!==q.w){basis={x:q.x,y:q.y,z:q.z,w:q.w,right:new T.Vector3(1,0,0).applyQuaternion(q),up:new T.Vector3(0,1,0).applyQuaternion(q)};scene.vertexBasisR66=basis;}
+  return basis;
+}
+// R1704: dust, shards and slash strokes live for a few frames, and each one used to build and dispose its own geometry, material and mesh.
+// A removed plain row is parked without its picture and handed to a later command of the same kind: same command kind, id family (digits
+// ignored), owner kind, blend mode and path size. Anything with a special material or clip is still created and disposed as before.
+const PARK_LIMIT_R1704=256,PARK_FRAMES_R1704=240,familiesR1704=new Map();
+function familyR1704(key){
+  let family=familiesR1704.get(key);
+  if(family===undefined){family=String(key).replace(/-?\d+(?:\.\d+)?/g,'#');if(familiesR1704.size>=4096)familiesR1704.clear();familiesR1704.set(key,family);}
+  return family;
+}
+// `c` is a command, or a row's own record of the command it last drew.
+function parkKeyR1704(key,kind,ownerKind,style,c){
+  if(ownerKind==='prop'||c.clips.length)return null;
+  let size='';
+  if(kind!=='image'){if(typeof(kind==='stroke'?style.strokeStyle:style.fillStyle)!=='string')return null;let points=0,closed=0;for(const path of c.paths){points+=path.points.length;if(path.closed)closed++;}size=c.paths.length+'/'+points+'/'+closed;}
+  return kind+'|'+familyR1704(key)+'|'+ownerKind+'|'+style.globalCompositeOperation+'|'+size;
+}
+const float32R1703=a=>a instanceof Float32Array||Object.prototype.toString.call(a)==='[object Float32Array]';
+// BufferGeometry.computeBoundingSphere() for plain Float32 positions: same box, centre and farthest vertex, read from the array.
+function boundingSphereR1703(T,g){
+  const p=g.getAttribute('position'),a=p?.array;
+  if(!a||!float32R1703(a)||p.itemSize!==3||p.normalized||p.isInterleavedBufferAttribute||g.morphAttributes?.position||g.computeBoundingSphere!==T.BufferGeometry.prototype.computeBoundingSphere){g.computeBoundingSphere();return;}
+  let x0=Infinity,y0=Infinity,z0=Infinity,x1=-Infinity,y1=-Infinity,z1=-Infinity;const n=p.count*3;
+  for(let i=0;i<n;i+=3){const x=a[i],y=a[i+1],z=a[i+2];x0=Math.min(x0,x);y0=Math.min(y0,y);z0=Math.min(z0,z);x1=Math.max(x1,x);y1=Math.max(y1,y);z1=Math.max(z1,z);}
+  const empty=x1<x0||y1<y0||z1<z0,cx=empty?0:(x0+x1)*.5,cy=empty?0:(y0+y1)*.5,cz=empty?0:(z0+z1)*.5;let far=0;
+  for(let i=0;i<n;i+=3){const dx=cx-a[i],dy=cy-a[i+1],dz=cz-a[i+2];far=Math.max(far,dx*dx+dy*dy+dz*dz);}
+  if(Number.isNaN(far)){g.computeBoundingSphere();return;}// Three reports non-finite vertices itself
+  g.boundingSphere??=new T.Sphere();g.boundingSphere.center.set(cx,cy,cz);g.boundingSphere.radius=Math.sqrt(far);
+}
 class CommandScene {
-  constructor(T,{projection,scene=new T.Scene(),camera=new T.OrthographicCamera(),makeCanvas,createLabelRoot,spatial=false}={}){Object.assign(this,{T,projection,scene,camera,makeCanvas,createLabelRoot,spatial});this.rows=new Map();this.textures=new Map();this.labels=[];this.seenKeys=new Set();this.sightOwnerCache=new Map();this.disposed=false;this.stats={created:0,removed:0,texturesCreated:0,texturesDisposed:0,geometryComparisons:0,cameraTranslationComparisons:0,geometryUpdates:0,cameraTranslationSkips:0,screenPositionUpdates:0,sightCacheHits:0,styleReplacements:0,filterUpdates:0};}
+  constructor(T,{projection,scene=new T.Scene(),camera=new T.OrthographicCamera(),makeCanvas,createLabelRoot,spatial=false}={}){Object.assign(this,{T,projection,scene,camera,makeCanvas,createLabelRoot,spatial});this.rows=new Map();this.textures=new Map();this.labels=[];this.seenKeys=new Set();this.sightOwnerCache=new Map();this.parkedR1704=new Map();this.parkedCountR1704=0;this.frameR1704=0;this.disposed=false;this.stats={created:0,removed:0,texturesCreated:0,texturesDisposed:0,geometryComparisons:0,cameraTranslationComparisons:0,geometryUpdates:0,cameraTranslationSkips:0,screenPositionUpdates:0,sightCacheHits:0,styleReplacements:0,filterUpdates:0};}
   texture(image,mutable){let r=this.textures.get(image);if(!r){const texture=new this.T.Texture(image);texture.colorSpace=this.T.SRGBColorSpace;texture.needsUpdate=true;r={texture,refs:0};this.textures.set(image,r);this.stats.texturesCreated++;}r.refs++;if(mutable)r.texture.needsUpdate=true;return r.texture;}
   release(image){const r=this.textures.get(image);if(!r)return;if(--r.refs===0){r.texture.dispose();this.textures.delete(image);this.stats.texturesDisposed++;}}
   worldPoint(p,owner){/* R83_DOOR_PLANE_BEGIN */if(owner?.r83DoorPlane){const d=owner.r83DoorPlane,a=this.projection.worldToScreen(d.ax,d.ay),b=this.projection.worldToScreen(d.bx,d.by),den=b.x-a.x;if(!Number.isFinite(den)||Math.abs(den)<1e-8)throw Error('Degenerate R83 door world plane');const t=(p[0]-a.x)/den,z=(a.y+(b.y-a.y)*t-p[1])/(this.projection.tile*this.projection.zoom*Math.sqrt(1.5));return new this.T.Vector3(d.ax+(d.bx-d.ax)*t,z,d.ay+(d.by-d.ay)*t);}/* R83_DOOR_PLANE_END */if(owner?.groundAligned){const q=this.projection.screenToWorld(p[0],p[1]);return new this.T.Vector3(q.x,.012,q.y);}const T=this.T,anchor=Number.isFinite(owner?.x)&&Number.isFinite(owner?.y)?{x:owner.x,y:owner.y}:this.projection.screenToWorld(this.projection.width/2,this.projection.height*.52),screen=this.projection.worldToScreen(anchor.x,anchor.y),q=this.camera.quaternion;let basis=this.vertexBasisR66;if(!basis||basis.x!==q.x||basis.y!==q.y||basis.z!==q.z||basis.w!==q.w){basis={x:q.x,y:q.y,z:q.z,w:q.w,right:new T.Vector3(1,0,0).applyQuaternion(q),up:new T.Vector3(0,1,0).applyQuaternion(q)};this.vertexBasisR66=basis;}return new T.Vector3(anchor.x,finite(owner?.renderHeight),anchor.y).addScaledVector(basis.right,(p[0]-screen.x)/this.projection.pixelsPerUnit).addScaledVector(basis.up,(screen.y-p[1])/this.projection.pixelsPerUnit);}
-  geometry(command){const T=this.T;let triangles;if(command.kind==='image')triangles=[[command.points[0],command.points[1],command.points[2]],[command.points[0],command.points[2],command.points[3]]];else if(command.kind==='fill')triangles=pathTriangles(T,command.paths,command.rule);else{triangles=[];for(const path of command.paths){const p=path.points,n=path.closed?p.length:p.length-1;for(let i=0;i<n;i++){const a=p[i],b=p[(i+1)%p.length],d=Math.hypot(b[0]-a[0],b[1]-a[1]);if(d<1e-7)continue;const w=command.lineWidth/2,dx=-(b[1]-a[1])/d*w,dy=(b[0]-a[0])/d*w,q=[[a[0]+dx,a[1]+dy],[b[0]+dx,b[1]+dy],[b[0]-dx,b[1]-dy],[a[0]-dx,a[1]-dy]];triangles.push([q[0],q[1],q[2]],[q[0],q[2],q[3]]);}}}
-    triangles=clipTriangles(T,triangles,command.clips);if(!triangles.length)return null;const vertices=triangles.flat(),g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(vertices.flatMap(p=>this.worldPoint(p,command.owner).toArray()),3));g.setAttribute('uv',new T.Float32BufferAttribute(vertices.flatMap(p=>command.kind==='image'?imageUV(command,p):[0,0]),2));if(needsScreenPosition24(command))g.setAttribute('screenPosition',new T.Float32BufferAttribute(vertices.flat(),2));g.computeBoundingSphere();if(command.owner.kind==='prop'&&['gurney','wheelchair'].includes(command.owner.visualHospitalFrame))g.computeVertexNormals();return g;
+  // Non-indexed triangle buffers, as before. Without clips every triangle corner is one of a few unique points, so each point is
+  // projected once and copied to its corners.
+  geometry(command){const T=this.T,image=command.kind==='image',clipped=command.clips.length>0;let points,index;
+    if(image){points=command.points;index=IMAGE_INDEX_R1703;}
+    else({points,index}=command.kind==='fill'?pathMeshR1703(T,command.paths,command.rule):strokeMeshR1703(command.paths,command.lineWidth));
+    if(clipped){let triangles=[];for(let i=0;i<index.length;i+=3)triangles.push([points[index[i]],points[index[i+1]],points[index[i+2]]]);
+      triangles=clipTriangles(T,triangles,command.clips);points=triangles.flat();index=points.map((p,i)=>i);}
+    const n=index.length;if(!n)return null;
+    const world=worldPointsR1703(this,points,command.owner),position=new Float32Array(n*3),uv=new Float32Array(n*2),screen=needsScreenPosition24(command)?new Float32Array(n*2):null;
+    const corners=image?points.map(p=>imageUV(command,p)):null;
+    for(let i=0;i<n;i++){const k=index[i],at=i*3,from=k*3;position[at]=world[from];position[at+1]=world[from+1];position[at+2]=world[from+2];
+      if(corners){uv[i*2]=corners[k][0];uv[i*2+1]=corners[k][1];}if(screen){screen[i*2]=points[k][0];screen[i*2+1]=points[k][1];}}
+    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(position,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));if(screen)g.setAttribute('screenPosition',new T.Float32BufferAttribute(screen,2));
+    boundingSphereR1703(T,g);if(command.owner.kind==='prop'&&['gurney','wheelchair'].includes(command.owner.visualHospitalFrame))g.computeVertexNormals();return g;
   }
   material(command){const T=this.T,s=command.style;let material;
     if(command.kind==='image'){const map=this.texture(command.image,command.mutable);const metal=this.spatial&&command.owner.kind==='prop'&&['gurney','wheelchair'].includes(command.owner.visualHospitalFrame)&&String(command.sourcePath||'').includes('hospital-prop-atlas-oriented.png');if(metal){this.normalCache23??=new WeakMap();this.normalTextures23??=new Set();material=hospitalSurfaceMaterial23(T,map,0xffffff,'metal',this.normalCache23,this.normalTextures23,{transparent:true,alphaTest:1/255,depthWrite:false,depthTest:false,side:T.DoubleSide});}else material=new T.MeshBasicMaterial({map,transparent:true,alphaTest:1/255,depthWrite:false,depthTest:false,side:T.DoubleSide,toneMapped:false});const f=filterMatrix(T,s.filter);material.onBeforeCompile=shader=>{shader.uniforms.sourceFilterMatrix={value:f.m};shader.uniforms.sourceFilterOffset={value:f.offset};shader.fragmentShader='uniform mat3 sourceFilterMatrix;\nuniform vec3 sourceFilterOffset;\n'+shader.fragmentShader;shader.fragmentShader=shader.fragmentShader.replace('#include <colorspace_fragment>','#include <colorspace_fragment>\ngl_FragColor.rgb = clamp(sourceFilterMatrix * gl_FragColor.rgb + sourceFilterOffset, 0.0, 1.0);');};material.customProgramCacheKey=()=>'original-css-color-filter-v1';material.userData.filter=f;}
@@ -1603,6 +1793,8 @@ class CommandScene {
     this.stats.solidPaintReuseR70=(this.stats.solidPaintReuseR70||0)+1;
     return true;
   }
+  // R1705: a command's vertices are already in world space. Its mesh never moves, so its matrices stay identity and need no upkeep.
+  meshR1705(geometry,material){const mesh=new this.T.Mesh(geometry,material);mesh.matrixAutoUpdate=false;return mesh;}
   // The unclipped six-vertex image quad has fixed topology. Do not construct a
   // disposable BufferGeometry/typed arrays merely to copy them into this one.
   updateImageGeometryR70(row,c){
@@ -1612,17 +1804,17 @@ class CommandScene {
     if(c.owner.kind==='prop'&&['gurney','wheelchair'].includes(c.owner.visualHospitalFrame))return false;
     const a=c.points[0],b=c.points[1],d=c.points[3],ux=b[0]-a[0],uy=b[1]-a[1],vx=d[0]-a[0],vy=d[1]-a[1],det=ux*vy-uy*vx;
     const [sx,sy,sw,sh]=c.sourceRect,[iw,ih]=c.imageSize;
-    let positionChanged=false,uvChanged=false;
+    let positionChanged=false,uvChanged=false;const world=worldPointsR1703(this,c.points,c.owner);
     // Exact original triangle order [0,1,2],[0,2,3], including mirrored quads.
     for(let i=0;i<6;i++){
-      const index=i<3?i:i===3?0:i===4?2:3,q=c.points[index],v=this.worldPoint(q,c.owner),at=i*3;
-      const px=Math.fround(v.x),py=Math.fround(v.y),pz=Math.fround(v.z);
+      const index=IMAGE_INDEX_R1703[i],q=c.points[index],from=index*3,at=i*3;
+      const px=world[from],py=world[from+1],pz=world[from+2];
       if(p.array[at]!==px||p.array[at+1]!==py||p.array[at+2]!==pz){p.array[at]=px;p.array[at+1]=py;p.array[at+2]=pz;positionChanged=true;}
       let u=0,w=0;
       if(Math.abs(det)>=1e-9){const x=q[0]-a[0],y=q[1]-a[1],s=(x*vy-y*vx)/det,t=(ux*y-uy*x)/det;u=Math.fround((sx+s*sw)/iw);w=Math.fround(1-(sy+t*sh)/ih);}
       const j=i*2;if(uv.array[j]!==u||uv.array[j+1]!==w){uv.array[j]=u;uv.array[j+1]=w;uvChanged=true;}
     }
-    if(positionChanged){p.needsUpdate=true;g.computeBoundingSphere();}
+    if(positionChanged){p.needsUpdate=true;boundingSphereR1703(this.T,g);}
     if(uvChanged)uv.needsUpdate=true;
     this.stats.imageBufferReuseR70=(this.stats.imageBufferReuseR70||0)+1;
     if(!uvChanged)this.stats.unchangedUVUploadsSkippedR70=(this.stats.unchangedUVUploadsSkippedR70||0)+1;
@@ -1638,38 +1830,57 @@ class CommandScene {
     if(g.index||!p||!uv||p.itemSize!==3||uv.itemSize!==2||!!screen!==needsScreen||screen&&screen.itemSize!==2||Object.keys(g.attributes).length!==(needsScreen?3:2))return false;
     const float32=a=>Object.prototype.toString.call(a)==='[object Float32Array]';
     if(!float32(p.array)||!float32(uv.array)||screen&&!float32(screen.array))return false;
-    let triangles;
-    if(c.kind==='fill')triangles=pathTriangles(this.T,c.paths,c.rule);
-    else{
-      triangles=[];
-      for(const path of c.paths){const points=path.points,n=path.closed?points.length:points.length-1;
-        for(let i=0;i<n;i++){const a=points[i],b=points[(i+1)%points.length],d=Math.hypot(b[0]-a[0],b[1]-a[1]);if(d<1e-7)continue;
-          const w=c.lineWidth/2,dx=-(b[1]-a[1])/d*w,dy=(b[0]-a[0])/d*w,q=[[a[0]+dx,a[1]+dy],[b[0]+dx,b[1]+dy],[b[0]-dx,b[1]-dy],[a[0]-dx,a[1]-dy]];
-          triangles.push([q[0],q[1],q[2]],[q[0],q[2],q[3]]);
-        }
-      }
-    }
-    const count=triangles.length*3;
+    const {points,index}=c.kind==='fill'?pathMeshR1703(this.T,c.paths,c.rule):strokeMeshR1703(c.paths,c.lineWidth),count=index.length;
     if(!count||p.count!==count||uv.count!==count||screen&&screen.count!==count)return false;
-    let i=0,positionChanged=false,screenChanged=false;
-    for(const triangle of triangles)for(const q of triangle){const v=this.worldPoint(q,c.owner),at=i*3,j=i*2,x=Math.fround(v.x),y=Math.fround(v.y),z=Math.fround(v.z);
+    const world=worldPointsR1703(this,points,c.owner);let positionChanged=false,screenChanged=false;
+    for(let i=0;i<count;i++){const from=index[i]*3,at=i*3,x=world[from],y=world[from+1],z=world[from+2];
       if(p.array[at]!==x||p.array[at+1]!==y||p.array[at+2]!==z){p.array[at]=x;p.array[at+1]=y;p.array[at+2]=z;positionChanged=true;}
-      if(screen){const sx=Math.fround(q[0]),sy=Math.fround(q[1]);if(screen.array[j]!==sx||screen.array[j+1]!==sy){screen.array[j]=sx;screen.array[j+1]=sy;screenChanged=true;}}
-      i++;
+      if(screen){const q=points[index[i]],j=i*2,sx=Math.fround(q[0]),sy=Math.fround(q[1]);if(screen.array[j]!==sx||screen.array[j+1]!==sy){screen.array[j]=sx;screen.array[j+1]=sy;screenChanged=true;}}
     }
-    if(positionChanged){p.needsUpdate=true;g.computeBoundingSphere();}
+    if(positionChanged){p.needsUpdate=true;boundingSphereR1703(this.T,g);}
     if(screenChanged)screen.needsUpdate=true;
     this.stats.pathBufferReuseR86=(this.stats.pathBufferReuseR86||0)+1;
     this.stats.pathTypedArrayBytesAvoidedR86=(this.stats.pathTypedArrayBytesAvoidedR86||0)+p.array.byteLength+uv.array.byteLength+(screen?.array.byteLength||0);
     return true;
   }
   /* R86_PATH_BUFFER_END */
-  geometryChanged(row,c){this.stats.geometryComparisons++;if(!row)return true;const p=row.projection,q=this.projection,a=row.geometryState,o=a?.owner,n=c.owner;if(!p||p.width!==q.width||p.height!==q.height||p.zoom!==q.zoom||p.camX!==q.camX||p.camY!==q.camY||p.tile!==q.tile)return true;return !a||a.kind!==c.kind||a.lineWidth!==c.lineWidth||a.rule!==c.rule||o.kind!==n.kind||o.groundAligned!==n.groundAligned||o.x!==n.x||o.y!==n.y||o.renderHeight!==n.renderHeight||o.visualHospitalFrame!==n.visualHospitalFrame||!sameStructuredValue24(o.r83DoorPlane,n.r83DoorPlane)||!sameStructuredValue24(a.sourceRect,c.sourceRect)||!sameStructuredValue24(a.imageSize,c.imageSize)||!sameStructuredValue24(a.points,c.points)||!sameStructuredValue24(a.paths,c.paths)||!sameStructuredValue24(a.clips,c.clips);}
-  cameraTranslation24(row,c){const p=row.projection,q=this.projection,a=row.geometryState,o=a?.owner,n=c.owner;if(!p||!a||p.width!==q.width||p.height!==q.height||p.zoom!==q.zoom||p.tile!==q.tile)return null;const cx=q.camX-p.camX,cy=q.camY-p.camY;if(Math.abs(cx)+Math.abs(cy)<1e-10)return null;const dx=(-cx+cy)*q.tile*q.zoom,dy=(-cx-cy)*q.tile*.5*q.zoom;this.stats.cameraTranslationComparisons++;if(a.kind!==c.kind||a.lineWidth!==c.lineWidth||a.rule!==c.rule||o.kind!==n.kind||o.groundAligned!==n.groundAligned||o.x!==n.x||o.y!==n.y||o.renderHeight!==n.renderHeight||o.visualHospitalFrame!==n.visualHospitalFrame||!sameStructuredValue24(o.r83DoorPlane,n.r83DoorPlane)||!sameStructuredValue24(a.sourceRect,c.sourceRect)||!sameStructuredValue24(a.imageSize,c.imageSize)||!sameTranslatedScreenValue24(a.points,c.points,dx,dy)||!sameTranslatedScreenValue24(a.paths,c.paths,dx,dy)||!sameTranslatedScreenValue24(a.clips,c.clips,dx,dy))return null;return{dx,dy};}
+  geometryChanged(row,c){this.stats.geometryComparisons++;if(!row)return true;const p=row.projection,q=this.projection,a=row.geometryState,o=a?.owner,n=c.owner;if(!p||p.width!==q.width||p.height!==q.height||p.zoom!==q.zoom||p.camX!==q.camX||p.camY!==q.camY||p.tile!==q.tile)return true;return !a||a.kind!==c.kind||a.lineWidth!==c.lineWidth||a.rule!==c.rule||o.kind!==n.kind||o.groundAligned!==n.groundAligned||o.x!==n.x||o.y!==n.y||o.renderHeight!==n.renderHeight||o.visualHospitalFrame!==n.visualHospitalFrame||!sameStructuredValue24(o.r83DoorPlane,n.r83DoorPlane)||!sameFourR1703(a.sourceRect,c.sourceRect)||!sameFourR1703(a.imageSize,c.imageSize)||!samePointsR1703(a.points,c.points)||!samePathsR1703(a.paths,c.paths)||!sameStructuredValue24(a.clips,c.clips);}
+  cameraTranslation24(row,c){const p=row.projection,q=this.projection,a=row.geometryState,o=a?.owner,n=c.owner;if(!p||!a||p.width!==q.width||p.height!==q.height||p.zoom!==q.zoom||p.tile!==q.tile)return null;const cx=q.camX-p.camX,cy=q.camY-p.camY;if(Math.abs(cx)+Math.abs(cy)<1e-10)return null;const dx=(-cx+cy)*q.tile*q.zoom,dy=(-cx-cy)*q.tile*.5*q.zoom;this.stats.cameraTranslationComparisons++;if(a.kind!==c.kind||a.lineWidth!==c.lineWidth||a.rule!==c.rule||o.kind!==n.kind||o.groundAligned!==n.groundAligned||o.x!==n.x||o.y!==n.y||o.renderHeight!==n.renderHeight||o.visualHospitalFrame!==n.visualHospitalFrame||!sameStructuredValue24(o.r83DoorPlane,n.r83DoorPlane)||!sameFourR1703(a.sourceRect,c.sourceRect)||!sameFourR1703(a.imageSize,c.imageSize)||!sameTranslatedScreenValue24(a.points,c.points,dx,dy)||!sameTranslatedScreenValue24(a.paths,c.paths,dx,dy)||!sameTranslatedScreenValue24(a.clips,c.clips,dx,dy))return null;return{dx,dy};}
   applyCameraTranslation24(row,c,delta){const {dx,dy}=delta;if(row.mesh.material?.isShaderMaterial){const attribute=row.mesh.geometry.getAttribute('screenPosition');if(attribute){const values=attribute.array;let base=row.screenPositionBase;if(!base||base.length!==values.length){base=values.slice();row.screenPositionBase=base;row.screenPositionBaseCamX=row.projection.camX;row.screenPositionBaseCamY=row.projection.camY;}const q=this.projection,cx=q.camX-row.screenPositionBaseCamX,cy=q.camY-row.screenPositionBaseCamY,offsetX=(-cx+cy)*q.tile*q.zoom,offsetY=(-cx-cy)*q.tile*.5*q.zoom;for(let i=0;i<values.length;i+=2){values[i]=base[i]+offsetX;values[i+1]=base[i+1]+offsetY;}attribute.needsUpdate=true;this.stats.screenPositionUpdates++;}}const state=row.geometryState;translateScreenValueInPlace24(state.points,dx,dy);translateScreenValueInPlace24(state.paths,dx,dy);translateScreenValueInPlace24(state.clips,dx,dy);row.projection.camX=this.projection.camX;row.projection.camY=this.projection.camY;this.stats.cameraTranslationSkips++;}
   visibleCommand24(c){const api=window.__STORYWORLD_SIGHT24__;if(!api?.enabled)return true;const owner=c.owner,kind=owner?.kind;if(kind!=='enemy'&&kind!=='contact'&&!(kind==='prop'&&c.spatialRole==='body'))return true;const id=owner?.id;if(id==null)return sightCommand24(c);const key=kind+':'+id,cache=this.sightOwnerCache;if(cache.has(key)){this.stats.sightCacheHits++;return cache.get(key);}const admitted=sightCommand24(c);cache.set(key,admitted);return admitted;}
-  keepCommand(row,c){const p=this.projection,o=c.owner;row.geometryState={kind:c.kind,lineWidth:c.lineWidth,rule:c.rule,sourceRect:snapshotStructuredValue24(c.sourceRect),imageSize:snapshotStructuredValue24(c.imageSize),points:snapshotStructuredValue24(c.points),paths:snapshotStructuredValue24(c.paths),clips:snapshotStructuredValue24(c.clips),owner:{kind:o.kind,groundAligned:o.groundAligned,x:o.x,y:o.y,renderHeight:o.renderHeight,visualHospitalFrame:o.visualHospitalFrame,r83DoorPlane:snapshotStructuredValue24(o.r83DoorPlane)}};row.projection={width:p.width,height:p.height,zoom:p.zoom,camX:p.camX,camY:p.camY,tile:p.tile};}
-  remove(key){const row=this.rows.get(key);if(!row)return;this.scene.remove(row.mesh);row.mesh.geometry.dispose();row.mesh.material.dispose();row.mesh.customDepthMaterial?.dispose();if(row.image)this.release(row.image);this.rows.delete(key);this.stats.removed++;}
+  keepCommand(row,c){
+    const p=this.projection,o=c.owner,kept=row.geometryState,view=row.projection??={};
+    row.geometryState={kind:c.kind,lineWidth:c.lineWidth,rule:c.rule,sourceRect:copyFourR1703(c.sourceRect),imageSize:pairR1703(c.imageSize)?[c.imageSize[0],c.imageSize[1]]:snapshotStructuredValue24(c.imageSize),points:copyPointsR1703(c.points,kept?.points),paths:copyPathsR1703(c.paths,kept?.paths),clips:c.clips?.length===0?[]:snapshotStructuredValue24(c.clips),owner:{kind:o.kind,groundAligned:o.groundAligned,x:o.x,y:o.y,renderHeight:o.renderHeight,visualHospitalFrame:o.visualHospitalFrame,r83DoorPlane:snapshotStructuredValue24(o.r83DoorPlane)}};
+    view.width=p.width;view.height=p.height;view.zoom=p.zoom;view.camX=p.camX;view.camY=p.camY;view.tile=p.tile;
+  }
+  remove(key){const row=this.rows.get(key);if(!row)return;this.scene.remove(row.mesh);if(!this.parkR1704(key,row))this.disposeRowR1704(row);if(row.image)this.release(row.image);row.image=null;this.rows.delete(key);this.stats.removed++;}
+  disposeRowR1704(row){row.mesh.geometry.dispose();row.mesh.material.dispose();row.mesh.customDepthMaterial?.dispose();}
+  parkR1704(key,row){
+    const mesh=row.mesh,m=mesh.material,state=row.geometryState,image=row.styleState?.kind==='image',born=row.bornR1704;
+    if(this.rowPoolR1704===false||this.parkedCountR1704>=PARK_LIMIT_R1704||!m.isMeshBasicMaterial||mesh.customDepthMaterial||(image?!m.map||!m.userData.filter:m.map))return false;
+    // A material whose shader or alpha threshold was changed for its owner (R453, R89) is not handed on.
+    if(!born||m.onBeforeCompile!==born[0]||m.customProgramCacheKey!==born[1]||m.alphaTest!==born[2])return false;
+    const pool=parkKeyR1704(key,row.styleState.kind,state.owner.kind,row.styleState.style,state);if(pool===null)return false;
+    if(image)m.map=this.blankTextureR1704??=new this.T.Texture();// keeps the material's program, not the picture
+    row.parkedAtR1704=this.frameR1704;const list=this.parkedR1704.get(pool);if(list)list.push(row);else this.parkedR1704.set(pool,[row]);
+    this.parkedCountR1704++;this.stats.rowsParkedR1704=(this.stats.rowsParkedR1704||0)+1;return true;
+  }
+  // Gives the buffers and material of a parked row to a command that has none. The mesh itself is new: Three.js draws meshes of equal
+  // depth in the order they were created, and a new mesh carries nothing an overlay left on the old one. The material goes back to what a
+  // new one would have; geometry, filter, layer and order are then brought up to date by the same code that updates any existing row.
+  adoptR1704(c){
+    if(!this.parkedCountR1704||this.rowPoolR1704===false)return null;
+    const pool=parkKeyR1704(c.key,c.kind,c.owner.kind,c.style,c),list=pool===null?undefined:this.parkedR1704.get(pool);if(!list?.length)return null;
+    const row=list.pop(),m=row.mesh.material;this.parkedCountR1704--;
+    if(c.kind==='image'){m.map=this.texture(c.image,c.mutable);row.image=c.image;m.color.setRGB(1,1,1);row.baseOpacity=1;}
+    else{const paint=cssColor(this.T,c.kind==='stroke'?c.style.strokeStyle:c.style.fillStyle);m.color.copy(paint.color);row.baseOpacity=paint.alpha;row.filterSource=snapshotStructuredValue24(c.style.filter);}
+    m.userData.originalOpacity=row.baseOpacity;m.visible=true;m.polygonOffset=false;m.polygonOffsetFactor=m.polygonOffsetUnits=0;
+    row.mesh=this.meshR1705(row.mesh.geometry,m);row.styleState=styleState24(c);row.projection=null;row.screenPositionBase=null;
+    this.rows.set(c.key,row);this.scene.add(row.mesh);this.stats.rowsReusedR1704=(this.stats.rowsReusedR1704||0)+1;return row;
+  }
+  trimParkedR1704(oldest){
+    for(const [pool,list] of this.parkedR1704){let n=0;while(n<list.length&&list[n].parkedAtR1704<oldest)this.disposeRowR1704(list[n++]);this.parkedCountR1704-=n;if(n===list.length)this.parkedR1704.delete(pool);else if(n)list.splice(0,n);}
+  }
   configurePathPassR68(row,c){
     const material=row.mesh.material;
     if((c.kind!=='fill'&&c.kind!=='stroke')||!material.isMeshBasicMaterial)return;
@@ -1706,9 +1917,9 @@ class CommandScene {
   applySpatialPolicy(row,c,firstBody){
     if(!this.spatial)return;
     const mesh=row.mesh,body=c.spatialRole==='body',groundFX=c.owner.groundAligned===true,contact=c.owner.kind==='contact';
-    const background=contact||['ground','exits','objective'].includes(c.owner.kind)||(c.owner.kind==='scene'&&c.order<firstBody);
+    const kind=c.owner.kind,background=contact||kind==='ground'||kind==='exits'||kind==='objective'||(kind==='scene'&&c.order<firstBody);
     mesh.layers.set(body||groundFX?2:background?1:3);mesh.userData.spatialRole=body?'body':contact?'contact':'original-effect-or-background';
-    mesh.userData.owner={...c.owner};mesh.userData.sourcePath=c.sourcePath;mesh.material.depthTest=body||groundFX;mesh.material.depthWrite=body&&mesh.material.opacity>=.98;
+    mesh.userData.owner=c.owner;mesh.userData.sourcePath=c.sourcePath;mesh.material.depthTest=body||groundFX;mesh.material.depthWrite=body&&mesh.material.opacity>=.98;
     // Alpha-tested original art, not a solid substitute for a missing body.
     // A fading/dead body reads depth but never leaves a light-cast shadow.
     mesh.castShadow=false; // Small original foot contacts replace dynamic shadow maps.
@@ -1738,13 +1949,18 @@ class CommandScene {
       if(c.kind==='text'){this.label(c);continue;}
       if(!commandWithinViewport24(c,this.projection.width,this.projection.height))continue;
       let row=this.rows.get(c.key);
-      if(row&&row.image===(c.kind==='image'?c.image:null)&&!sameStyleKey24(row.styleState,c)){if(!this.updatePaintR70(row,c))this.updateGradientR69(row,c);}
-      if(row&&(!sameStyleKey24(row.styleState,c)||row.image!==(c.kind==='image'?c.image:null))){this.stats.styleReplacements++;this.remove(c.key);row=null;}
+      if(row){
+        // R1703: sameStyleKey24 only reads, so an unchanged style is compared once.
+        const sameImage=row.image===(c.kind==='image'?c.image:null);let same=sameImage&&sameStyleKey24(row.styleState,c);
+        if(sameImage&&!same){if(!this.updatePaintR70(row,c))this.updateGradientR69(row,c);same=sameStyleKey24(row.styleState,c);}
+        if(!same){this.stats.styleReplacements++;this.remove(c.key);row=null;}
+      }
+      row??=this.adoptR1704(c);
       if(!row){
         const geometry=this.geometry(c);if(!geometry)continue;let material;
         try{material=this.material(c);}catch(e){geometry.dispose();if(c.kind==='image')this.release(c.image);throw e;}
         if(material.uniforms?.alpha)material.uniforms.alpha.value=c.style.globalAlpha;
-        const mesh=new this.T.Mesh(geometry,material);row={mesh,baseOpacity:material.userData.originalOpacity,image:c.kind==='image'?c.image:null,filterSource:snapshotStructuredValue24(c.style.filter),styleState:styleState24(c)};this.keepCommand(row,c);this.rows.set(c.key,row);this.scene.add(mesh);this.stats.created++;
+        const mesh=this.meshR1705(geometry,material);row={mesh,baseOpacity:material.userData.originalOpacity,image:c.kind==='image'?c.image:null,filterSource:snapshotStructuredValue24(c.style.filter),styleState:styleState24(c),bornR1704:[material.onBeforeCompile,material.customProgramCacheKey,material.alphaTest]};this.keepCommand(row,c);this.rows.set(c.key,row);this.scene.add(mesh);this.stats.created++;
       }else{
         const translation=this.cameraTranslation24(row,c);if(translation)this.applyCameraTranslation24(row,c,translation);else if(this.geometryChanged(row,c)){
           if(!this.updateImageGeometryR70(row,c)&&!this.updatePathGeometryR86(row,c)){
@@ -1755,16 +1971,19 @@ class CommandScene {
           row.screenPositionBase=null;delete row.screenPositionBaseCamX;delete row.screenPositionBaseCamY;this.keepCommand(row,c);this.stats.geometryUpdates++;
         }
       }
-      if(c.kind==='image'&&!sameStructuredValue24(row.filterSource,c.style.filter)){const f=filterMatrix(this.T,c.style.filter),live=row.mesh.material.userData.filter;live.m.copy(f.m);live.offset.copy(f.offset);row.filterSource=snapshotStructuredValue24(c.style.filter);this.stats.filterUpdates++;}if(row.mesh.material.uniforms?.alpha)row.mesh.material.uniforms.alpha.value=c.style.globalAlpha*(admitted?1:0);else row.mesh.material.opacity=row.baseOpacity*c.style.globalAlpha*(admitted?1:0);if(c.mutable)row.mesh.material.map.needsUpdate=true;row.mesh.renderOrder=c.order;this.applySpatialPolicy(row,c,firstBody);this.configurePathPassR68(row,c);seen.add(c.key);
+      if(c.kind==='image'&&!sameStructuredValue24(row.filterSource,c.style.filter)){const f=sharedFilterMatrixR1703(this.T,c.style.filter),live=row.mesh.material.userData.filter;live.m.copy(f.m);live.offset.copy(f.offset);row.filterSource=snapshotStructuredValue24(c.style.filter);this.stats.filterUpdates++;}if(row.mesh.material.uniforms?.alpha)row.mesh.material.uniforms.alpha.value=c.style.globalAlpha*(admitted?1:0);else row.mesh.material.opacity=row.baseOpacity*c.style.globalAlpha*(admitted?1:0);if(c.mutable)row.mesh.material.map.needsUpdate=true;row.mesh.renderOrder=c.order;this.applySpatialPolicy(row,c,firstBody);this.configurePathPassR68(row,c);seen.add(c.key);
     }
     while(this.labels.length>this.labelCursorR67)this.labels.pop().remove();
     for(const key of this.rows.keys())if(!seen.has(key))this.remove(key);
+    if(++this.frameR1704%60===0)this.trimParkedR1704(this.frameR1704-PARK_FRAMES_R1704);
   }
   clearLabels(){for(const n of this.labels)n.remove();this.labels=[];this.labelCursorR67=0;}
-  clear(){this.clearLabels();for(const key of [...this.rows.keys()])this.remove(key);for(const t of this.normalTextures23||[])t.dispose();this.normalTextures23?.clear();this.normalCache23=null;}
+  clear(){this.clearLabels();for(const key of [...this.rows.keys()])this.remove(key);this.trimParkedR1704(Infinity);for(const t of this.normalTextures23||[])t.dispose();this.normalTextures23?.clear();this.normalCache23=null;}
   dispose(){if(this.disposed)return;this.disposed=true;this.clear();this.labelRoot?.remove();this.labelRoot=null;}
   inspect(){return{...this.stats,screenPositionBaselineBytes:[...this.rows.values()].reduce((sum,row)=>sum+(row.screenPositionBase?.byteLength||0),0),screenPositionAttributeBytes:[...this.rows.values()].reduce((sum,row)=>sum+(row.mesh.geometry.getAttribute('screenPosition')?.array.byteLength||0),0),uvAttributeBytes:[...this.rows.values()].reduce((sum,row)=>sum+(row.mesh.geometry.getAttribute('uv')?.array.byteLength||0),0),meshes:this.rows.size,textures:this.textures.size,labels:this.labels.length,execution:'real Three CPU scene; GPU unverified',ordering:this.spatial?'Background/world/effect passes; original body art reads depth, small original contact ellipses; dynamic shadow maps disabled':'original final draw painter order',depthBodies:[...this.rows.values()].filter(r=>r.mesh.material.depthTest).length,lightCasters:[...this.rows.values()].filter(r=>r.mesh.castShadow).length};}
 }
+
+const WORLD_POINT_R1703=CommandScene.prototype.worldPoint;
 
 /* All compiled regions depth/shadow path. GPU acceptance is pending.
  * The baked map stays a background; structures are original stone-textured
@@ -2089,33 +2308,46 @@ function coalesceMaterialGroupsR73(mesh){
 function cloneSpatialMaterialR73(source){
  const value=source.clone();value.onBeforeCompile=source.onBeforeCompile;value.customProgramCacheKey=source.customProgramCacheKey;return value;
 }
+const ACTOR_HEIGHTS_R1703=[.30,.58,.82],ACTOR_SIDES_R1703=[-.13,0,.13];
+// True when an actor standing behind the wall has at least one body point inside the wall's projected outline.
+function wallCoversR1703(wall,origin,depth,actors){
+ const b=wall.bounds,ox=origin.x,oy=origin.y;
+ for(const e of actors){
+  if(!(depth>e.depth+.04)||!(e.right-ox>=b[0]&&e.left-ox<=b[2]&&e.bottom-oy>=b[1]&&e.top-oy<=b[3]))continue;
+  for(let i=0;i<e.points.length;i+=2){const x=e.points[i]-ox,y=e.points[i+1]-oy;if(x>=b[0]&&x<=b[2]&&y>=b[1]&&y<=b[3]&&polygonContains(wall.hull,[x,y]))return true;}
+ }
+ return false;
+}
 function contextualWallOcclusion54(renderer,frame){
  if(frame.zone==='ep1a08')return;
  const sight=window.__STORYWORLD_SIGHT24__,projection=renderer.projection,zoom=frame.viewport?.zoom||1;
- const actors=(frame.entities||[]).filter(e=>e.alive&&(e.hero||e.enemy&&(!sight?.enabled||sight.pointVisible(e.x,e.y)))).map(e=>{
-  const p=projection.worldToScreen(e.x,e.y),height=(e.height||66)*zoom;
-  return{depth:(e.x+e.y)/2,points:[.30,.58,.82].flatMap(t=>[-.13,0,.13].map(x=>[p.x+height*x,p.y-height*t]))};
- });
+ // R1703: nine body points per actor as flat x,y pairs with their box, so a wall away from an actor is dismissed by four comparisons.
+ const actors=[];
+ for(const e of frame.entities||[]){
+  if(!e.alive||!(e.hero||e.enemy&&(!sight?.enabled||sight.pointVisible(e.x,e.y))))continue;
+  const p=projection.worldToScreen(e.x,e.y),height=(e.height||66)*zoom,points=[];
+  for(const t of ACTOR_HEIGHTS_R1703)for(const x of ACTOR_SIDES_R1703)points.push(p.x+height*x,p.y-height*t);
+  actors.push({depth:(e.x+e.y)/2,points,left:points[0],top:points[13],right:points[4],bottom:points[1]});
+ }
  const dt=Math.max(0,Math.min(.1,frame.time-(renderer.occlusionTime54??frame.time)));renderer.occlusionTime54=frame.time;let faded=0,built=0;
  for(const entry of renderer.wallRows.values()){
   const mesh=entry.mesh,w=mesh.userData.originalWall;if(!w||!mesh.visible)continue;
-  const key=[w.width,w.depth,w.height,w.angle||0,projection.zoom,projection.tile].join(':'),origin=projection.worldToScreen(w.x,w.y);
+  const origin=projection.worldToScreen(w.x,w.y);
   let cached=mesh.userData.wallHullR73;
-  if(cached?.key!==key){
+  if(!cached||cached.width!==w.width||cached.depth!==w.depth||cached.height!==w.height||cached.angle!==w.angle||cached.zoom!==projection.zoom||cached.tile!==projection.tile){
    const a=w.angle||0,ca=Math.cos(a),sa=Math.sin(a),corners=[];
    for(const h of [0,w.height||0])for(const[x,y]of[[-w.width/2,-w.depth/2],[w.width/2,-w.depth/2],[w.width/2,w.depth/2],[-w.width/2,w.depth/2]]){const p=projection.worldToScreen(w.x+x*ca+y*sa,w.y-x*sa+y*ca,h);corners.push([p.x-origin.x,p.y-origin.y]);}
    corners.sort((p,q)=>p[0]-q[0]||p[1]-q[1]);const cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]),half=points=>{const h=[];for(const p of points){while(h.length>1&&cross(h.at(-2),h.at(-1),p)<=0)h.pop();h.push(p);}return h;};
-   const hull=half(corners).slice(0,-1).concat(half(corners.slice().reverse()).slice(0,-1));cached={key,hull,bounds:[Math.min(...hull.map(p=>p[0])),Math.min(...hull.map(p=>p[1])),Math.max(...hull.map(p=>p[0])),Math.max(...hull.map(p=>p[1]))]};mesh.userData.wallHullR73=cached;built++;
+   const hull=half(corners).slice(0,-1).concat(half(corners.slice().reverse()).slice(0,-1));cached={width:w.width,depth:w.depth,height:w.height,angle:w.angle,zoom:projection.zoom,tile:projection.tile,hull,bounds:[Math.min(...hull.map(p=>p[0])),Math.min(...hull.map(p=>p[1])),Math.max(...hull.map(p=>p[0])),Math.max(...hull.map(p=>p[1]))]};mesh.userData.wallHullR73=cached;built++;
   }
-  const b=cached.bounds,depth=(w.x+w.y)/2;
-  const obscures=actors.some(e=>depth>e.depth+.04&&e.points.some(p=>{const q=[p[0]-origin.x,p[1]-origin.y];return q[0]>=b[0]&&q[0]<=b[2]&&q[1]>=b[1]&&q[1]<=b[3]&&polygonContains(cached.hull,q);})),target=obscures?.42:1;
+  const target=wallCoversR1703(cached,origin,(w.x+w.y)/2,actors)?.42:1;
   let state=mesh.userData.occlusion54;if(!state&&target===1)continue;
   if(!state){
    const original=Array.isArray(mesh.material)?mesh.material:[mesh.material],unique=new Map(),materials=original.map(m=>{if(!unique.has(m)){const c=cloneSpatialMaterialR73(m);c.transparent=true;renderer.spatialResources.add(c);unique.set(m,c);}return unique.get(m);});
    state={alpha:1,materials,baseOpacity:original.map(m=>m.opacity??1),baseDepth:original.map(m=>m.depthWrite)};mesh.material=Array.isArray(mesh.material)?materials:materials[0];mesh.userData.occlusion54=state;
   }
   state.alpha+=(target-state.alpha)*(1-Math.exp(-dt*(target<state.alpha?14:5)));if(Math.abs(state.alpha-target)<.002)state.alpha=target;
-  state.materials.forEach((m,i)=>{m.opacity=state.baseOpacity[i]*state.alpha;m.depthWrite=state.alpha>=.995&&state.baseDepth[i];});if(state.alpha<.995)faded++;
+  for(let i=0;i<state.materials.length;i++){const m=state.materials[i];m.opacity=state.baseOpacity[i]*state.alpha;m.depthWrite=state.alpha>=.995&&state.baseDepth[i];}if(state.alpha<.995)faded++;
  }
  renderer.occlusionStats54={revision:'r73-cached-masked-walls',fadedWalls:faded,admittedActors:actors.length,minimumAlpha:.42,hullsBuilt:built,localMaterials:true,collisionChanged:false,GPUVerified:false};
 }
@@ -2192,14 +2424,17 @@ class ThreeRenderer {
     Object.assign(this,{T,canvas,projection,fixture});
     this.renderer=new T.WebGLRenderer({canvas,context,antialias:true});this.renderer.outputColorSpace=T.SRGBColorSpace;this.renderer.toneMapping=T.NoToneMapping;this.renderer.setClearColor(0x080e16,1);this.renderer.autoClear=false;
     this.renderer.shadowMap.enabled=false;this.renderer.shadowMap.type=T.PCFShadowMap;this.renderer.shadowMap.autoUpdate=false;
-    this.scene=new T.Scene();this.camera=new T.OrthographicCamera();this.serial=0;this.sceneGeneration=0;this.disposed=false;this.failure=null;this.lastZone=null;this.metrics=new FrameMetrics();
+    // R1705: the root scene never moves. With its own update off, each pass only multiplies the matrices of objects that manage their own.
+    this.scene=new T.Scene();this.scene.matrixAutoUpdate=false;this.camera=new T.OrthographicCamera();this.serial=0;this.sceneGeneration=0;this.disposed=false;this.failure=null;this.lastZone=null;this.metrics=new FrameMetrics();
     this.commands=new CommandScene(T,{projection,scene:this.scene,camera:this.camera,createLabelRoot,spatial:true});
     this.assets=new AssetCache(async path=>{const image=await loadImage(path);const texture=this.commands.texture(image,false);return{image,texture};},value=>this.commands.release(value.image));
     this.wallRows=new Map();this.floorRows=new Map();this.backdropRows=new Map();this.fogRows=new Map();this.bridgeRows=new Map();this.idleGeometry=new Map();this.geometryReuse={built:0,reused:0,evicted:0};this.idleGeometryLimit=256;this.idleGeometryBytes=0;this.idleGeometryByteLimit=2*1024*1024;
     this.chunks=new ChunkManager({loadDescriptor,assets:this.assets,readState:readChunkState,onActive:r=>this.activateTerrain(r),onRelease:r=>this.releaseTerrain(r),onError:(row,error)=>{this.failure='Chunk '+row.zone+'/'+row.key+': '+String(error);}});
     this.light=new T.DirectionalLight(0xffe4bd,1.7);this.light.position.set(10,16,9);this.light.castShadow=false;this.light.shadow.mapSize.set(512,512);this.light.shadow.camera.left=-9;this.light.shadow.camera.right=9;this.light.shadow.camera.top=9;this.light.shadow.camera.bottom=-9;this.light.shadow.camera.near=.5;this.light.shadow.camera.far=42;this.light.shadow.bias=-.0005;
     this.ambient=new T.AmbientLight(0xffffff,.9);this.light.layers.enableAll();this.ambient.layers.enableAll();this.scene.add(this.light,this.light.target,this.ambient);
-    this.glows=Array.from({length:2},()=>{const light=new T.PointLight(0xffffff,0,3,2);light.layers.set(2);this.scene.add(light);return{light,until:0,serial:0};});this.spatialRoot=new T.Group();this.scene.add(this.spatialRoot);this.lastShadowAt=-Infinity;this.lastSightEnabled24=null;this.spatialResources=new Set();
+    // R1705: these two have had intensity 0 since R35. Left visible, they changed the light count between the three passes of a frame, which
+    // made every lit material (the 3D heroes) look up its shader program again each frame, and cost two empty lights per lit pixel.
+    this.glows=Array.from({length:2},()=>{const light=new T.PointLight(0xffffff,0,3,2);light.layers.set(2);light.visible=false;this.scene.add(light);return{light,until:0,serial:0};});this.spatialRoot=new T.Group();this.scene.add(this.spatialRoot);this.lastShadowAt=-Infinity;this.lastSightEnabled24=null;this.spatialResources=new Set();
     this.onLost=event=>{event.preventDefault();this.failure='WebGL context lost; return to Legacy and restart safely';};canvas.addEventListener('webglcontextlost',this.onLost);
   }
   supported(frame){return frame.ready&&!!frame.map&&['STORY','DREAM'].includes(frame.layer)&&['hwando','gunner','seoha','neon','michaela','lauren','hunter','slayer'].includes(frame.hero);}
@@ -2339,7 +2574,7 @@ class ThreeRenderer {
     const hero=frame.entities.find(e=>e.hero);if(hero){if(this.terrainViewSource!==frame.exploration){this.terrainViewSource=frame.exploration;this.terrainViewHeight=Math.max(0,...(frame.exploration?.walls||[]).map(w=>finite(w.height,0)));}const corners=[0,this.terrainViewHeight].flatMap(h=>[[0,0],[frame.viewport.width,0],[0,frame.viewport.height],[frame.viewport.width,frame.viewport.height]].map(p=>this.projection.screenToWorld(...p,h))),pad=2,visibleBounds=[Math.min(...corners.map(p=>p.x))-pad,Math.min(...corners.map(p=>p.y))-pad,Math.max(...corners.map(p=>p.x))+pad,Math.max(...corners.map(p=>p.y))+pad],key=[Math.floor(hero.x*2),Math.floor(hero.y*2),...visibleBounds.map(v=>Math.floor(v/this.chunks.size)),frame.exploration?.chunkColumns,frame.exploration?.chunkRows].join(':');this.visibleTerrainBounds=visibleBounds;if(key!==this.lastChunkPosition){this.lastChunkPosition=key;this.chunks.update(hero.x,hero.y,worldKey,{columns:frame.exploration?.chunkColumns,rows:frame.exploration?.chunkRows,minX:frame.exploration?.chunkMinX,minY:frame.exploration?.chunkMinY,visibleBounds}).catch(error=>this.failure=String(error));}}
     this.sightState24=updateSight24(this.T,this.sightState24,this.spatialResources,this.projection);this.commands.sightState24=this.sightState24;this.ensureHospitalVisual(frame);if(!Array.isArray(frame.commands))throw Error('Original final draw commands required; Legacy continues');this.commands.render(frame.commands);this.ensureHospitalRooms(frame);this.ensureHospitalRoofsR2(frame);applyHospitalVisualB1(this,frame);
     if(!this.spatialLease){const generation=this.sceneGeneration,lease=this.assets.lease(this.terrainArt?.path||'assets/props/v290/moss_boulders.webp');this.spatialLease=lease;(this.terrainArt?.r59Backdrop?(this.sceneryLease59=this.assets.lease(this.terrainArt.r59Backdrop.path),Promise.all([lease.promise,this.sceneryLease59.promise]).then(([a])=>a)):lease.promise).then(asset=>{if(!this.disposed&&generation===this.sceneGeneration&&this.spatialLease===lease)this.createSpatial(asset,this.terrainArt);}).catch(error=>{if(!this.disposed&&generation===this.sceneGeneration)this.failure=String(error);});}
-    if(this.bridgeMaterial){attachSight24(this.bridgeMaterial,this.sightState24);const grade=filterMatrix(this.T,this.groundFilter(frame));this.bridgeMaterial.userData.sourceFilter.m.copy(grade.m);this.bridgeMaterial.userData.sourceFilter.offset.copy(grade.offset);}
+    if(this.bridgeMaterial){attachSight24(this.bridgeMaterial,this.sightState24);const grade=sharedFilterMatrixR1703(this.T,this.groundFilter(frame));this.bridgeMaterial.userData.sourceFilter.m.copy(grade.m);this.bridgeMaterial.userData.sourceFilter.offset.copy(grade.offset);}
     if(hero)this.selectCasters(frame,hero);contextualWallOcclusion54(this,frame);ensureRegionalDetails55(this,frame);this.updateGlows(frame);
     // Background is not a depth occluder. Update the shadow map only during the
     // world pass, whose view-camera layer also includes the alpha body casters.

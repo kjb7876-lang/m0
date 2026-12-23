@@ -1,0 +1,24 @@
+// R1700 모드별 렉 재기(헤드리스). 초당 60장면으로 돌 때 '한 장면에 드는 계산(ms)'과, 지역에 들어갈 때의 '가장 긴 한 장면'을 따로 잰다.
+//  그리기 호출은 비워 두고(NULLGL) 자료 올리기·셰이더 만들기는 그대로 둔다 → 그래픽 카드 없는 기계에서도 자바스크립트 쪽 비용을 견줄 수 있다. 실제 그래픽 비용은 여기서 알 수 없다.
+//  쓰기: SCN=story:kair03,story:dist06 node bench.mjs   (장면마다 브라우저를 새로 연다)
+//  환경: WARM=180(들어간 뒤 몸 풀기 장면 수) N=300(재는 장면 수) OUT=줄기록.jsonl PROF=폴더(시간을 다 잰 뒤 PN=180 장면을 더 돌며 CPU 표본을 뜬다) SHOT=폴더. 나머지는 lib.mjs
+import fs from 'node:fs';import path from 'node:path';import {open,quant,mean} from './lib.mjs';
+const E=process.env,WARM=+(E.WARM||180),N=+(E.N||300),PN=+(E.PN||180);
+for(const scn of (E.SCN||'story:kair03').split(',')){const S=await open();const {A,cdp}=S,kind=scn.split(':')[0];
+ await A(()=>{const V=window.__vt,r0=V.run;V.entry=[];V.run=(n,c,rec,q)=>r0(n,c,rec||V.entry,q);});// 진입 구간도 장면마다 시간을 적는다
+ if(!['survival','title'].includes(kind))await S.boot(kind==='cinema');await A(()=>{window.__vt.entry.length=0;__pf.reset();});
+ await S.go(scn);if(kind!=='title')await S.pilot();
+ const entry=await A(async W=>{const V=window.__vt;await V.run(W,null,V.entry,1);const L=V.entry.map(e=>e[0]+e[1]+e[2]);return {ms:L,c:{...__pf.c},t:{...__pf.t},dup:Object.entries(__pf.img).filter(e=>e[1]>1).length,imgs:Object.keys(__pf.img).length,fetchDup:Object.entries(__pf.fetch).filter(e=>e[1]>1).length};},WARM);
+ const r=await A(async N=>{const V=window.__vt,P=window.__pf;P.reset();const g0=time,L=[],cs=window.__STORYWORLD_PHASE1__?.controller?.state?.three?.commands,s0={...cs?.stats};let rows=0,en=0;for(let i=0;i<N;i+=10){await V.run(10,null,L,1);rows+=cs?.rows?.size||0;en+=(room?.enemies||[]).filter(e=>e.hp>0).length;}
+  const d={};for(const k in cs?.stats||{})if(typeof cs.stats[k]==='number')d[k]=+((cs.stats[k]-(s0[k]||0))/N).toFixed(2);
+  return {L,c:{...P.c},t:{...P.t},game:+(time-g0).toFixed(2),rows:+(rows/(N/10)).toFixed(0),en:+(en/(N/10)).toFixed(0),cs:d,at:{room:room?.id,zone:room?.samongR103?.zone||null,lv:player?.level,hero:player?.hero,time:+time.toFixed(3),x:+(player?.x||0).toFixed(5),y:+(player?.y||0).toFixed(5)},rnd:V.calls,vt:{to:V.stats.settleTimeouts||0},ap:window.__ap,gidBy:P.gidBy,cvBy:P.cvBy,info:(({render,memory,programs})=>({tris:render.triangles,geo:memory.geometries,tex:memory.textures,prog:programs?.length}))(window.__STORYWORLD_PHASE1__?.controller?.state?.three?.renderer?.info||{render:{},memory:{}})};},N);
+ if(E.PROF){await cdp.send('Profiler.enable');await cdp.send('Profiler.setSamplingInterval',{interval:+(E.IV||250)});await cdp.send('Profiler.start');await A(async n=>{await window.__vt.run(n,null,[],1);},PN);const {profile}=await cdp.send('Profiler.stop');fs.mkdirSync(E.PROF,{recursive:true});fs.writeFileSync(path.join(E.PROF,scn.replace(/\W+/g,'-')+'.cpuprofile'),JSON.stringify(profile));}
+ const errs=await S.errs(),js=r.L.map(e=>e[0]+e[1]+e[2]),per={};for(const k in r.c)per[k]=+(r.c[k]/N).toFixed(2);const ems=entry.ms.map(v=>+v.toFixed(1));
+ const row={scn,view:S.view.join('x'),frames:N,js:{mean:mean(js),p50:quant(js,.5),p90:quant(js,.9),p99:quant(js,.99),max:quant(js,1),over16:js.filter(x=>x>16.7).length,over33:js.filter(x=>x>33.4).length,over50:js.filter(x=>x>50).length},
+  timer:mean(r.L.map(e=>e[0])),idle:mean(r.L.map(e=>e[2])),allocKB:Math.round(mean(r.L.filter(e=>!e[5]).map(e=>e[4]/1024))),gcs:r.L.filter(e=>e[5]).length,per,msPer:Object.fromEntries(Object.entries(r.t).map(([k,v])=>[k,+(v/N).toFixed(2)])),scene:r.cs,rows:r.rows,enemies:r.en,info:r.info,
+  entry:{frames:ems.length,max:quant(ems,1),over50:ems.filter(x=>x>50).length,over50sum:Math.round(ems.filter(x=>x>50).reduce((a,b)=>a+b,0)),top:ems.slice().sort((a,b)=>b-a).slice(0,5),compile:entry.c.compile||0,texMpx:+((entry.c.texPx||0)/1e6).toFixed(1),gid:entry.c.gid||0,gidMpx:+((entry.c.gidPx||0)/1e6).toFixed(1),ms:Object.fromEntries(Object.entries(entry.t).map(([k,v])=>[k,Math.round(v)])),imgs:entry.imgs,imgDup:entry.dup,fetchDup:entry.fetchDup},
+  at:r.at,game:r.game,rnd:r.rnd,vt:r.vt,ap:r.ap,errs:errs.slice(0,5),...(E.SRC==='1'?{gidBy:r.gidBy,cvBy:r.cvBy}:{})};
+ if(E.OUT)fs.appendFileSync(E.OUT,JSON.stringify(row)+'\n');
+ console.log(scn.padEnd(18),'| 한 장면 평균',String(row.js.mean).padStart(6),'p50',String(row.js.p50).padStart(6),'p90',String(row.js.p90).padStart(6),'p99',String(row.js.p99).padStart(6),'최대',String(row.js.max).padStart(6),'| >33ms',String(row.js.over33).padStart(3)+'/'+N,'| 진입 최대',row.entry.max,'50ms 넘은 합',row.entry.over50sum,'| 그리기',per.draw||0,'줄',row.rows,'새 메시',row.scene.created||0,'할당KB',row.allocKB,'되읽기',per.gid||0,'올리기Kpx',Math.round((per.texPx||0)/1000),'| 몹',row.enemies,'오류',errs.length,errs[0]?errs[0].slice(0,140):'');
+ if(E.SHOT){await A(()=>{__pfCfg.nullgl=false;window.__vt.step();});await S.shot(path.join(E.SHOT,scn.replace(/\W+/g,'-')+'.jpg')).catch(e=>console.log('사진 실패',String(e).slice(0,100)));}
+ await S.b.close();}

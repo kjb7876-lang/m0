@@ -86509,8 +86509,8 @@
     },
     {
       "path": "combat-read-r409.js",
-      "bytes": 32708,
-      "sha256": "c2c02afb01b9b3c0d0a5b572d5bb2f58b56f29a679c4d57af6dd98c23b977782"
+      "bytes": 36122,
+      "sha256": "e895dc75b549b7de95c2287f5a7b54ac4014235c2a15b3cd93504c40e9ea9b2e"
     },
     {
       "path": "combat-sfx-r785.js",
@@ -86669,8 +86669,8 @@
     },
     {
       "path": "dist/phase1.js",
-      "bytes": 660281,
-      "sha256": "64495ba0969c0c85b548f75539f904197f90643ea82a07f29287de1bf7f4d105"
+      "bytes": 679708,
+      "sha256": "ae436056ddfbfebe44b3759753b89ce6ffb641b2b7043ec0fd76d1d5d620c428"
     },
     {
       "path": "door-see-r1562.js",
@@ -86714,8 +86714,8 @@
     },
     {
       "path": "draw-reuse-r1200.js",
-      "bytes": 6029,
-      "sha256": "361f80b5a54aa4cb57ffc599765b4a5b22d94151e91aaf5d6fa48dc16a425452"
+      "bytes": 6279,
+      "sha256": "dcdd6e31bd3396538872f51fdb897a15cbcc5c6a9343abfbe747e7b47ff0d96f"
     },
     {
       "path": "dream-camera-r1245.js",
@@ -86984,8 +86984,8 @@
     },
     {
       "path": "final42-runtime-r88.js",
-      "bytes": 21699,
-      "sha256": "d2f05566ae1a242f6f277a3959526e6502d1d93d2f3ec0dd64215f8ff263be11"
+      "bytes": 21948,
+      "sha256": "c36f368a4e430d141b19ef84b6a82bf48d24eda7e61160e778af4d4ebd5917a8"
     },
     {
       "path": "finale-fx-r1002.js",
@@ -87934,8 +87934,8 @@
     },
     {
       "path": "mob-dir-art-r1377.js",
-      "bytes": 53456,
-      "sha256": "4f9b0b68d2187406dbc2db959552294820ccd3ec247769948183e74681e15a53"
+      "bytes": 53837,
+      "sha256": "56fa279e1de932a9927b9fc0e719e40de28ff0e04539e231c73ad6ffa5c8bddb"
     },
     {
       "path": "mob-dots-motion-r1349.js",
@@ -89604,7 +89604,7 @@
     }
   ],
   "fileCount": 17920,
-  "totalBytes": 2443293304,
+  "totalBytes": 2443317025,
   "webHTMLSha256": "2687b15fec5e3198dc7ad253a5db51887b56dc6b9cbfe7d63b3f0f0e9dedc83e",
   "largest": [
     {
