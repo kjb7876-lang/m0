@@ -1,0 +1,101 @@
+// R1590 타락천사 기사 새 3D(2D 원화 조각으로 지은 모델)를 공개판 기본으로 켜는 덧씌우기 검사(Node, GPU 없음).
+//  사용자 2026-12-23 결정: 기본으로 켜기, 설정에서 2D 로 되돌리기(설정 키는 R1396 하나). 맵·전투 판정·서사는 그대로.
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),{stage,ROOT,RT,SRC}=require('./stage.cjs');
+let n=0,fail=0;const ok=(c,m,x)=>{n++;if(!c)fail++;console.log((c?'ok  ':'FAIL')+' '+m+(x===undefined?'':' '+JSON.stringify(x)));};
+const F='boss3d-atelier-r1590.js',GLB='assets/r1590/l301-boss-fallen-knight.glb',SHA='1d0b40bb79d50e1c1c10d33282ed1c538ba1c53dff84ab895475b8f026eaa98b',KEY='storyworld.r1396.mob3d',dt=1/60;
+const has=(l,k)=>l.includes(k),BODY='body:b1',OVER='r448:over:body:b1';
+const visible=S=>!!S.card()?.visible;
+(async()=>{
+ // ① 파일과 연결
+ const src=fs.existsSync(SRC)?fs.readFileSync(SRC,'utf8'):'';ok(!!src,'덧씌우기 파일이 있음');
+ if(src){const rt=path.join(RT,F),html=fs.readFileSync(path.join(RT,'index.html'),'utf8'),at=s=>html.indexOf('"./'+s+'"');
+  ok(fs.existsSync(rt)&&fs.readFileSync(rt,'utf8')===src,'runtime-text 사본 같음');ok(html.split('<script src="./'+F+'"></script>').length===2,'index.html 태그 1개');
+  ok(at('mob3d-master-r1396.js')>0&&at(F)>at('mob3d-master-r1396.js')&&at(F)>at('mob-3d-hf-r1410.js'),'3D 몹 설정(R1396)과 예전 3D(R1410) 뒤에 실림');
+  ok(fs.readFileSync(path.join(ROOT,'scripts/verify-r96-public.py'),'utf8').includes("'"+F+"'"),'공개 확인 목록');
+  const y=fs.readFileSync(path.join(ROOT,'.github/workflows/pages.yml'),'utf8');ok(y.includes('qa/r1590/r1590-cpu-check.cjs'),'배포 검사 목록');
+  for(const j of ['runtime-inputs.json','runtime-manifest.json']){const t=fs.readFileSync(path.join(ROOT,'r96',j),'utf8');ok(t.includes(F)&&t.includes(GLB),j+' 에 코드와 모델');}
+  const b=fs.existsSync(path.join(RT,GLB))?fs.readFileSync(path.join(RT,GLB)):Buffer.alloc(0);ok(crypto.createHash('sha256').update(b).digest('hex')===SHA&&b.length<2e6,'심사받은 모델 그대로, 2MB 아래',b.length);}
+ else{console.log(JSON.stringify({n,fail}));process.exitCode=1;return;}
+ // ② 켜짐 규칙: 2D·3D 설정 키는 R1396 하나. 정한 적이 있으면 그 값, 없으면 3D
+ const onOf=async o=>{const S=await stage(o);return S.api.on();};
+ ok(await onOf({})===true,'정한 적이 없으면 켜짐(사용자 결정: 기본으로 켜기)');
+ ok(await onOf({storage:{[KEY]:'off'}})===false,'2D 로 정했으면 꺼짐');ok(await onOf({storage:{[KEY]:'on'}})===true,'3D 로 정했으면 켜짐');
+ ok(await onOf({storage:{[KEY]:'이상한 값'}})===true,'알 수 없는 저장값은 기본값');ok(await onOf({noStore:true})===true,'저장소가 막혀도 켜짐');
+ ok(await onOf({search:'?mob3d96=0'})===false&&await onOf({search:'?a=1&mob3d96=1',storage:{[KEY]:'off'}})===true,'주소로 켜고 끔');ok(await onOf({search:'?mob3d96=2',storage:{[KEY]:'off'}})===false,'주소 값이 이상하면 저장값');
+ ok(await onOf({webdriver:true})===false&&await onOf({webdriver:true,storage:{[KEY]:'on'}})===true,'자동 검사 브라우저는 저장값이 있을 때만(예전 장면 검사 그대로)');
+ ok(await onOf({master:false})===true&&await onOf({master:false,webdriver:true})===false,'설정 덧씌우기가 없어도 기본값은 같음');
+ ok(!/localStorage|storyworld\.r1590/.test(src.replace(/\/\/.*$/gm,'')),'따로 저장하는 키가 없음(단추 하나)');
+ // 2D·3D 단추(R1780)의 등록 함수가 있으면 한 번 등록하고, 그릴 때마다 단추에 묻는다
+ {const reg=[];let want=true,asked=0;const S=await stage({master:W=>{W.__STORYWORLD_MOB3D_MASTER_R1396__={explicit:()=>false,on:()=>false,prefer3d:p=>{reg.push(p);return true;},want3d:()=>{asked++;return want;}};}}),e=S.boss();
+  ok(reg.length===1&&reg[0].zone==='last301'&&reg[0].name==='타락천사 기사'&&reg[0].replaces==='r1410:fallenKnight','기본 3D 보스로 한 번 등록',reg);
+  await S.ready(e);ok(!has(S.draw(dt,e),BODY),'단추가 3D 면 3D');const n0=asked;want=false;ok(has(S.draw(dt,e),BODY)&&!visible(S)&&asked>n0,'단추를 누른 바로 다음 장면부터 2D');}
+ // ③ 보스가 2D 대신 새 3D 로 나옴
+ {const S=await stage({}),e=S.boss();const first=S.draw(dt,e);ok(has(first,BODY)&&has(first,OVER)&&!visible(S),'모델을 받는 동안은 2D 그대로');
+  {const R=await stage({master:false,old3d:true}),q=R.boss(),U=()=>R.W.__STORYWORLD_MOB_DIM_R1385__;R.draw(dt,q);ok(U().use('r1410','fallenKnight',true)===true&&R.log.asked.at(-1)==='r1410:fallenKnight','받는 동안 예전 3D 물음은 원래 규칙에 넘김');}
+  ok(await S.ready(e),'모델 준비됨');const l=S.draw(dt,e);ok(!has(l,BODY)&&!has(l,OVER)&&visible(S),'2D 몸과 복사본이 빠지고 3D 카드가 보임');ok(['floor','fx1','hero','body:other'].every(k=>has(l,k)),'바닥·이펙트·영웅·다른 몹은 그대로');
+  ok(S.log.compiled>0,'처음 나타나기 전에 셰이더를 미리 만듦');ok(S.finite()&&S.api.inspect().stats.errors===0,'뼈 자리가 모두 정상, 오류 0',S.api.inspect().lastError);
+  // 크기: 2D 그림 키 190px 과 맞음(엔진 1칸 높이 60px, 모델 기준 키 2.70)
+  ok(Math.abs(S.live().scale-190/60/2.70)<.02,'크기는 2D 그림 키에 맞춤',+S.live().scale.toFixed(3));
+  // 끄면 바로 2D, 켜면 다시 3D
+  S.master.set(false);const off=S.draw(dt,e);ok(has(off,BODY)&&has(off,OVER)&&!visible(S),'설정을 끄면 바로 다음 장면부터 2D');S.master.set(true);const on=S.draw(dt,e);ok(!has(on,BODY)&&visible(S),'켜면 바로 3D');
+  // 그림판이 여러 개로 늘지 않음
+  for(let i=0;i<30;i++)S.draw(dt,e);let k=0;S.r.scene.traverse(o=>{if(o.name==='r1590-boss3d-card')k++;});ok(k===1,'카드는 하나만',k);}
+ // 3D 로 정한 사람: 예전 3D(R1410)와 두 겹이 되지 않게
+ {const S=await stage({storage:{[KEY]:'on'}}),e=S.boss(),U=()=>S.W.__STORYWORLD_MOB_DIM_R1385__;S.draw(dt,e);const newBtn=typeof S.master.prefer3d==='function';ok(U().use('r1410','fallenKnight',true)===!newBtn,'새 모델이 아직이면 예전 규칙 그대로(새 단추 R1780 이 있으면 처음부터 쉼)',{newBtn});await S.ready(e);S.draw(dt,e);
+  ok(U().use('r1410','fallenKnight',true)===false,'새 모델이 나오면 예전 3D 는 쉼(두 겹 방지)');ok(U().use('r1410','hanLian',true)===true&&U().active('r1410')===true&&/^R1396/.test(U().revision96),'다른 3D 몹과 나머지 규칙은 그대로');S.master.set(false);ok(U().use('r1410','fallenKnight',true)===false&&U().use('r1410','hanLian',true)===false,'2D 로 정하면 모두 2D');}
+ // ④ 나오지 않아야 하는 곳
+ const twoD=async(m,o,b={})=>{const S=await stage(o),e=S.boss(b);for(let i=0;i<40;i++){S.draw(dt,e);await new Promise(r=>setImmediate(r));}const l=S.draw(dt,e);ok(has(l,BODY)&&!visible(S)&&S.log.fetch===0,m,{fetch:S.log.fetch});};
+ await twoD('다른 지역에서는 2D, 모델도 받지 않음',{room:{id:'last302',layer:'STORY',enemies:[]}});await twoD('사몽에서는 2D',{room:{id:'last301',layer:'STORY',samongR103:{},enemies:[]}});await twoD('무한생존에서는 2D',{room:{id:'last301',layer:'STORY',survivalR600:{},enemies:[]}});
+ await twoD('무한의 탑에서는 탑 3D 규칙 그대로',{room:{id:'last301',layer:'STORY',towerR1431:true,enemies:[]}});await twoD('성능 가장 낮은 단계에서는 2D',{tier:0});await twoD('성능 둘째로 낮은 단계에서도 2D',{tier:1});
+ {const S=await stage({}),e=S.boss({name:'타락천사 기사단원'});for(let i=0;i<20;i++){S.draw(dt,e);await new Promise(r=>setImmediate(r));}ok(has(S.draw(dt,e),BODY),'이름이 비슷한 다른 몹은 2D');}
+ {const S=await stage({tier:2}),e=S.boss();ok(await S.ready(e)&&!has(S.draw(dt,e),BODY),'셋째 성능 단계부터 3D');S.W.tier90=1;ok(has(S.draw(dt,e),BODY)&&!visible(S),'싸우다 성능 단계가 떨어지면 2D 로 가벼워짐');S.W.tier90=3;ok(has(S.draw(dt,e),BODY),'같은 싸움에서 다시 3D 로 왔다 갔다 하지 않음');
+  S.W.room.enemies.length=0;const e2=S.boss({id:'b2'});ok(!S.draw(dt,e2).includes('body:b2'),'다음 싸움에서는 다시 3D');}
+ {const S=await stage({tier:0,storage:{[KEY]:'on'}}),e=S.boss();ok(await S.ready(e)&&!has(S.draw(dt,e),BODY),'직접 켠 사람은 성능 단계와 상관없이 3D');}
+ // ⑤ 받기 실패
+ {const S=await stage({fetchFail:99}),e=S.boss();for(let i=0;i<60;i++){S.W.time+=1;S.draw(dt,e);await new Promise(r=>setImmediate(r));}const l=S.draw(dt,e);ok(has(l,BODY)&&has(l,OVER)&&!visible(S),'모델을 못 받으면 2D 그대로');ok(S.log.fetch>=2&&S.log.fetch<=3,'받기는 세 번까지만',S.log.fetch);}
+ {const S=await stage({fetchFail:1}),e=S.boss();let good=false;for(let i=0;i<60&&!good;i++){S.W.time+=1;S.draw(dt,e);await new Promise(r=>setImmediate(r));good=S.live()?.state==='ready';}ok(good&&!has(S.draw(dt,e),BODY),'한 번 실패해도 다시 받아 3D 가 나옴');}
+ // ⑥ 공격: 엔진이 때리는 순간 = 칼이 닿는 순간
+ {const S=await stage({}),e=S.boss();const at=S.W.__STORYWORLD_BOSS3D_R1590__;await S.ready(e);const C=S.live().A.clips;
+  for(const c of ['atk1','atk2','atk3','cast'])for(const W of [.3,.6,.92,1.4,2.2]){const m=C[c].m;let last=-1,mono=true;for(let t=0;t<=W+.5;t+=.01){const v=at.warp(m,t,W);if(!(v>=last-1e-9))mono=false;last=v;}if(!mono||Math.abs(at.warp(m,W,W)-m.hit)>.012){ok(false,'동작 시간 맞춤 '+c+' 준비 '+W+'초',+at.warp(m,W,W).toFixed(3));}}
+  ok(true,'준비 시간이 0.3~2.2초로 달라도 맞는 순간이 같음');
+  const swing=(W,rec=.35)=>{const a={elapsed:0,angle:Math.PI/4,shape154:{windup:W}};e.attack=a;const seen=[];let hit=null;for(let i=0;i<Math.round((W+rec)/dt);i++){a.elapsed+=dt;S.draw(dt,e);seen.push(S.live().pose);if(hit===null&&a.elapsed>=W)hit=S.live().A.t;}e.attack=null;return {clip:S.live().act?.clip||seen.at(-1),hit,seen};};
+  const a=swing(.7);for(let i=0;i<150;i++)S.draw(dt,e);const b=swing(.7);for(let i=0;i<150;i++)S.draw(dt,e);ok(a.seen.includes('atk1')&&b.seen.includes('atk2'),'두 가지 베기를 번갈아 씀');
+  ok(Math.abs(a.hit-C.atk1.m.hit)<.05&&Math.abs(b.hit-C.atk2.m.hit)<.05,'엔진이 때리는 순간 동작도 맞는 순간',[+a.hit.toFixed(3),C.atk1.m.hit]);ok(S.live().pose==='idle','베기가 끝나면 선 자세로 돌아옴',S.live().pose);
+  // 화면 왼쪽으로 벨 때는 칼이 몸에 가리지 않는 되돌려 베기를 섞는다
+  const left=()=>{const a={elapsed:0,angle:Math.PI*3/4,shape154:{windup:.7}};e.attack=a;const seen=new Set();for(let i=0;i<63;i++){a.elapsed+=dt;S.draw(dt,e);seen.add(S.live().pose);}e.attack=null;for(let i=0;i<150;i++)S.draw(dt,e);return seen;};const l1=left(),l2=left();ok([l1,l2].some(x=>x.has('atk3'))&&[l1,l2].some(x=>x.has('atk1'))&&!l1.has('atk2')&&!l2.has('atk2'),'왼쪽으로 벨 때는 내려베기와 되돌려 베기');
+  // 끝난 공격 기록이 엔진에 남아 있어도 다시 휘두르지 않음
+  const stale={elapsed:.7,angle:0,shape154:{windup:.7}};e.attack=stale;let starts=0,prev=null;for(let i=0;i<240;i++){stale.elapsed+=dt;S.draw(dt,e);if(S.live().act&&S.live().act!==prev)starts++;prev=S.live().act;}ok(starts<=1,'한 번의 공격은 한 번만 휘두름',starts);e.attack=null;
+  // 모델 교체는 공격 도중에 하지 않음
+  const S2=await stage({}),e2=S2.boss();e2.attack={elapsed:0,angle:0,shape154:{windup:3}};S2.draw(dt,e2);for(let i=0;i<60;i++){e2.attack.elapsed+=dt;S2.draw(dt,e2);await new Promise(r=>setImmediate(r));}ok(S2.live().state==='ready'&&has(S2.draw(dt,e2),BODY),'휘두르는 도중에는 2D 에서 3D 로 바꾸지 않음');e2.attack=null;ok(!has(S2.draw(dt,e2),BODY),'공격이 끝나면 3D 로 바뀜');}
+ // ⑦ 걷기: 디딘 발이 미끄러지지 않음 (진짜 모델, 게임 속도)
+ {const S=await stage({}),e=S.boss();await S.ready(e);const v=1.5,F=[];e.moving=true;e.state='chase';S.W.player.x=60;S.W.player.y=60;
+  for(let i=0;i<260;i++){const s=v*dt/Math.SQRT2;e.x+=s;e.y+=s;e.moveDX=s;e.moveDY=s;S.draw(dt,e);if(i>90)F.push(['L','R'].map(k=>S.bone('foot'+k)||null));}
+  ok(S.live().pose==='walk','움직이면 걷기');let slide=[];for(let k=0;k<2;k++){const lo=Math.min(...F.map(f=>f[k].y));for(let i=1;i<F.length;i++)if(F[i][k].y<lo+.03*S.live().scale)slide.push(Math.hypot(F[i][k].x-F[i-1][k].x,F[i][k].z-F[i-1][k].z)/dt);}const mean=slide.reduce((a,b)=>a+b,0)/slide.length;ok(mean<v*.30,'디딘 발의 평균 미끄러짐이 걷는 속도의 30% 아래',+(mean/v).toFixed(3));
+  e.moving=false;e.moveDX=e.moveDY=0;e.state='idle';for(let i=0;i<90;i++)S.draw(dt,e);ok(['idle','turn'].includes(S.live().pose),'멈추면 선 자세');}
+ // ⑧ 피격·죽음·이상한 값
+ {const S=await stage({}),e=S.boss();await S.ready(e);for(let i=0;i<30;i++)S.draw(dt,e);e.hp=900;e.flash=.14;S.draw(dt,e);e.flash=.12;ok(S.live().pose==='hit','센 한 방에 휘청');for(let i=0;i<120;i++)S.draw(dt,e);ok(S.live().pose==='idle','휘청인 뒤 선 자세');
+  S.draw(5,e);S.draw(0,e);e.x=NaN;S.draw(dt,e);e.x=0;S.draw(dt,e);ok(S.finite(),'오래 멈췄다 돌아오거나 자리 값이 깨져도 뼈가 정상');
+  e.hp=0;e.deadAt=S.W.time;S.draw(dt,e);ok(S.live().pose==='death'&&visible(S),'죽으면 쓰러지는 동작');for(let i=0;i<120;i++)S.draw(dt,e);ok(S.live().pose==='death','쓰러진 뒤 다시 일어나지 않음');for(let i=0;i<90;i++)S.draw(dt,e);ok(!visible(S)&&!has(S.draw(dt,e),BODY),'3초 뒤 사라지고 2D 시체가 다시 나오지 않음');}
+ // ⑨ 지역을 떠나면 그래픽 메모리를 돌려줌, 다시 오면 또 나옴
+ {const S=await stage({}),e=S.boss();await S.ready(e);S.draw(dt,e);const L=S.live();let gone=0;L.mesh.geometry.addEventListener('dispose',()=>gone++);L.mat.map.addEventListener('dispose',()=>gone++);L.rt.addEventListener('dispose',()=>gone++);
+  S.W.room={id:'restLast2',layer:'STORY',enemies:[]};for(let i=0;i<5;i++){S.W.time+=1;S.pump();}ok(gone===0&&!visible(S),'떠난 직후에는 숨기기만');for(let i=0;i<40;i++){S.W.time+=1;S.pump();}ok(gone===3&&!S.live(),'얼마 뒤 모양·그림·그림판을 모두 돌려줌',gone);
+  S.W.room={id:'last301',layer:'STORY',enemies:[]};const e2=S.boss();ok(await S.ready(e2)&&!has(S.draw(dt,e2),BODY),'다시 들어오면 3D 로 나옴');}
+ // 그래픽 장치가 끊겼다 새로 만들어져도 다시 나옴
+ {const S=await stage({}),e=S.boss();await S.ready(e);S.draw(dt,e);S.newRenderer();ok(await S.ready(e)&&!has(S.draw(dt,e),BODY)&&visible(S),'그래픽 장치가 새로 만들어져도 다시 3D');}
+ // ⑩ 설정 창: 3D 단추는 하나뿐이고, 누르면 바로 바뀐다
+ {const S=await stage({}),e=S.boss();await S.ready(e);const host=S.settings(),ids=host.children.map(c=>c.id);ok(ids.length===1&&ids[0]==='mob3dMasterR1396Row','설정 줄은 R1396 하나',ids);
+  const box=host.children[0].querySelector('#mob3dMasterR1396Toggle');box.checked=false;box.onchange();ok(has(S.draw(dt,e),BODY)&&!visible(S),'체크를 풀면 2D 로');box.checked=true;box.onchange();ok(!has(S.draw(dt,e),BODY)&&visible(S),'체크하면 3D 로');}
+ // ⑪ 화면의 2D·3D 단추(R1780): 이 보스 방에서 누르면 안내말이 실제 화면과 맞다
+ {const S=await stage({dom:true}),e=S.boss();S.draw(dt,e);ok(S.button()?.getAttribute('aria-pressed')==='true','단추가 처음부터 3D 로 보임');await S.ready(e);S.draw(dt,e);
+  S.button().click();S.draw(dt,e);ok(/2D로 바꿨/.test(S.tip())&&has(S.draw(dt,e),BODY)&&!visible(S),'한 번 누르면 2D',S.tip());S.button().click();for(let i=0;i<3;i++)S.draw(dt,e);ok(/3D로 바꿨/.test(S.tip())&&!S.busy()&&visible(S),'다시 누르면 3D, 안내도 바꿨다고 함',S.tip());}
+ {const S=await stage({dom:true,storage:{[KEY]:'off'}}),e=S.boss();for(let i=0;i<5;i++)S.draw(dt,e);S.button().click();S.draw(dt,e);ok(S.busy()&&/불러오는 중/.test(S.tip()),'모델을 받는 동안은 불러오는 중',S.tip());
+  S.W.time+=4;S.draw(dt,e);ok(S.live().state==='ready'||S.busy(),'받는 데 오래 걸려도 모델이 없다고 하지 않음',S.tip());await S.ready(e);for(let i=0;i<3;i++)S.draw(dt,e);ok(!S.busy()&&/3D로 바꿨/.test(S.tip())&&visible(S),'다 받아 나오면 바꿨다고 함',S.tip());}
+ {const S=await stage({dom:true,storage:{[KEY]:'off'}}),e=S.boss();S.draw(dt,e);e.attack={elapsed:0,angle:0,shape154:{windup:3}};S.button().click();for(let i=0;i<200;i++){e.attack.elapsed+=dt;S.draw(dt,e);await new Promise(r=>setImmediate(r));}
+  ok(S.live().state==='ready'&&!visible(S)&&S.busy()&&!/없어요/.test(S.tip()),'휘두르던 공격이 끝나기를 기다리는 동안은 계속 바꾸는 중',S.tip());e.attack=null;for(let i=0;i<3;i++)S.draw(dt,e);ok(visible(S)&&!S.busy()&&/3D로 바꿨/.test(S.tip()),'끝나면 3D',S.tip());}
+ {const S=await stage({dom:true,storage:{[KEY]:'off'},fetchFail:99}),e=S.boss();S.draw(dt,e);S.button().click();for(let i=0;i<60;i++){S.W.time+=.5;S.draw(dt,e);await new Promise(r=>setImmediate(r));if(!S.busy())break;}ok(/받지 못해/.test(S.tip())&&!S.busy()&&has(S.draw(dt,e),BODY),'끝내 못 받으면 그렇게 알리고 2D',S.tip());}
+ {const S=await stage({dom:true,room:{id:'last300',layer:'STORY',enemies:[]}}),e=S.boss({name:'다른 몹'});S.draw(dt,e);S.button().click();S.W.time+=3;S.draw(dt,e);ok(!S.busy()&&/모델이 없어/.test(S.tip()),'다른 방의 안내는 그대로',S.tip());
+  // 드나든 뒤에도 '불러오는 중'이 끝없이 남지 않음
+  S.button().click();S.W.room={id:'last301',layer:'STORY',enemies:[]};S.button().click();let q=S.boss();await S.ready(q);S.W.room={id:'restLast2',layer:'STORY',enemies:[]};for(let i=0;i<40;i++){S.W.time+=1;S.pump();}S.W.room={id:'last301',layer:'STORY',enemies:[]};q=S.boss();await S.ready(q);S.draw(dt,q);
+  S.button().click();S.draw(dt,q);S.button().click();for(let i=0;i<3;i++)S.draw(dt,q);ok(!S.busy()&&/3D로 바꿨/.test(S.tip()),'방을 드나든 뒤에도 바로 바꿨다고 함',S.tip());}
+ console.log(JSON.stringify({n,fail}));process.exitCode=fail?1:0;})().catch(e=>{console.log('FAIL',e);process.exitCode=1;});

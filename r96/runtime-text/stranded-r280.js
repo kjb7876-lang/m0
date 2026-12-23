@@ -21,7 +21,7 @@ function judge(count,reachable){const c=reachable?0:count+1;return {count:c,resc
 function pathLen(a,b){try{if(Math.hypot(a.x-b.x,a.y-b.y)<1.2)return 1;return findPath(a,b,room,.31)?.length||0;}catch(_){return 0;}}
 function spot(){const p=player;for(const r of [3,4,2.5,5])for(let k=0;k<16;k++){const a=k/16*Math.PI*2+r,x=p.x+Math.cos(a)*r,y=p.y+Math.sin(a)*r;
   try{if(blocked(x,y,RAD,room))continue;}catch(_){continue;}if(pathLen(p,{x,y})>0)return {x,y};}return null;}
-function puff(x,y,o={}){try{const P=window.__STORYWORLD_PIXELFX_R163__;if(P?.has?.('pvfx-void-implosion'))P.play('pvfx-void-implosion',x,y,{k:o.k||.6,delay:o.delay||0,tint:{a:[40,10,30],b:[150,90,170]}});}catch(_){}}
+function puff(x,y,o={}){try{const P=window.__STORYWORLD_PIXELFX_R163__;if(P?.has?.('pvfx-void-implosion'))P.play('pvfx-void-implosion',x,y,{k:o.k||.6,delay:o.delay||0,tint:{a:[40,10,30],b:[150,90,170],veil:.8}});}catch(_){}}
 function paused(){return !G('started')||G('loading')||G('modal')||G('storyScene')||typeof player!=='object'||!player||!(player.hp>0)||typeof room!=='object'||!room;}
 let lastT=-1e9,watch=null;
 function tick(){if(!on||paused())return;const now=T();if(now-lastT<EVERY&&now>=lastT)return;lastT=now;

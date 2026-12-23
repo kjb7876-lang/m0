@@ -1,0 +1,41 @@
+R1600 검사가 처음에 실패한 기록(고치기 전). 각 묶음은 그 부분을 만들기 전에 쓴 검사의 첫 실행이다.
+== fail-first-cpu.txt
+FAIL 원본과 배포 사본이 같음 hero-rig-r1600.js
+FAIL index.html 에 태그 한 번 hero-rig-r1600.js
+FAIL 공개 확인 목록에 있음 hero-rig-r1600.js
+FAIL 원본과 배포 사본이 같음 hero-look-r1600.js
+FAIL index.html 에 태그 한 번 hero-look-r1600.js
+FAIL 공개 확인 목록에 있음 hero-look-r1600.js
+FAIL 원본과 배포 사본이 같음 hero-motion-r1600.js
+FAIL index.html 에 태그 한 번 hero-motion-r1600.js
+FAIL 공개 확인 목록에 있음 hero-motion-r1600.js
+FAIL 태그 순서: 계산기 → 모습 → 연결 → 공용 3D 영웅(늦으면 예전 모델이 먼저 옴)
+FAIL 목록 해시 일치 hero-rig-r1600.js
+FAIL 목록 해시 일치 hero-look-r1600.js
+FAIL 목록 해시 일치 hero-motion-r1600.js
+FAIL 목록 해시 일치 assets/r1600/slayer-3d.glb
+FAIL 목록 해시 일치 assets/r1600/slayer-motion.bin
+FAIL 공개 확인 목록에 새 모델 폴더
+FAIL 배포 검사 목록에 있음
+{"n":18,"fail":17}
+== cpu-t1.txt
+FAIL 원본과 배포 사본이 같음 hero-rig-r1600.js
+FAIL 원본과 배포 사본이 같음 hero-look-r1600.js
+FAIL 탑 연결 파일: 사본·목록 해시·공개 확인 목록 hero-tower-r1600.js
+ok   동작이 바뀌는 첫 장면에 하던 움직임을 이어 감(온몸과 대검, 어긋남·동작·뼈·앞 장면 빠르기, 도/장면) {"n":200,"worst":[[17,"skill:Q > skill:Q","Weapon",41],[6,"run:run > idle:idle","Weapon",24],[
+{"n":133,"fail":3}
+== fail-first-cpu3.txt
+FAIL 동작이 바뀌는 첫 장면에 하던 움직임을 이어 감(온몸과 대검, 어긋남·동작·뼈·앞 장면 빠르기, 도/장면) {"n":200,"worst":[[45.8,"run:run > skill:W","Weapon",0],[34.4,"skill:Q > skill:Q","Weapon",41]
+== fail-first-cpu9.txt
+ok   동작이 바뀌는 첫 장면에 하던 움직임을 이어 감(온몸과 대검, 어긋남·동작·뼈·앞 장면 빠르기, 도/장면) {"n":200,"worst":[[17,"skill:Q > skill:Q","Weapon",41],[6,"run:run > idle:idle","Weapon",24],[
+FAIL 외투에 떠 있는 작은 구멍이 없음(트임은 밑단까지 이어짐) [칸 수, 높이] [[3,0.31],[11,0.36],[11,0.36],[88,0.48],[61,0.54],[9,0.53],[80,0.59],[74,0.59],[36,0.59],[74,0.59],[209,0.61],[65,0.6],[31,0.62],[18,0.63]
+FAIL 이어 베기: 어느 쪽을 봐도 대검이 몸에 가려 안 보이는 시간이 한 번에 .2초를 안 넘음(16방향) {"sum":2.24,"worst":[[0.47,225,"4번 +0.25"],[0.2,90,"1번 +0.65"],[0.2,202.5,"4번 +0.25"],[0.18,112.5,"1번 
+FAIL 1·4·5번의 마무리 자세가 칼 방향(38도 이상)과 몸 높이(4번이 10cm 넘게 낮음)로 구분됨 {"ang":[87,21,95],"y":[0.6,0.56,0.55]}
+FAIL 4번은 땅에 박은 채 .2초 넘게, 다른 베기의 1.6배 넘게 머무름 [0,0,0,0.1,0.12,0]
+FAIL 대검 전용 빛과 칼 면 돌리기가 있음
+{"n":139,"fail":5}
+== fail-first-cpu8.txt
+ok   동작이 바뀌는 첫 장면에 하던 움직임을 이어 감(온몸과 대검, 어긋남·동작·뼈·앞 장면 빠르기, 도/장면) {"n":200,"worst":[[17,"skill:Q > skill:Q","Weapon",41],[6,"run:run > idle:idle","Weapon",24],[
+FAIL 베기 이펙트 각도를 알려 주는 길이 있고, 보스·예전 영웅에는 null
+FAIL 탑의 기본 공격 이펙트가 그 각도를 씀
+FAIL 검사 오류 TypeError: HM(...).cut is not a function

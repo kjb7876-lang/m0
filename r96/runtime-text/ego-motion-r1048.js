@@ -123,7 +123,7 @@ const FX=Object.freeze({slash:Object.freeze({path:'assets/r1048/fx/ego_slash.web
 function haloFrame(t){const F=FX.halo;if(!fin(t))return 0;return ((Math.floor(t*F.fps)%F.frames)+F.frames)%F.frames;}
 // 깃 버스트 칸: 시작 시각 t0 에서 fps 로 8칸, 그 뒤엔 없음(-1)
 function burstFrame(t0,t){const F=FX.feathers;if(!fin(t0)||!fin(t)||t<t0)return -1;const k=Math.floor((t-t0)*F.fps);return k<F.frames?k:-1;}
-let burstT0=NaN,burstDiscard=false,wasEgo=false;
+let burstT0=NaN,burstDiscard=false,wasEgo=false,allyAt=NaN;
 function slashFrame(clip,frame,basic){if(clip!=='attack'||!basic)return -1;const k=FX.slash.map[frame|0];return Number.isInteger(k)?k:-1;}
 function placeFx(spec,frame,cx,cy,flip){const im=img(spec.path);if(!im)return null;const c=spec.cell,h=(typeof actorHeight==='function'?actorHeight():66)*spec.size;
  if(!fin(cx)||!fin(cy)||!fin(h)||h<=0)return null;const L=cx-h/2,R=cx+h/2,T=cy-h/2,B=cy+h/2;
@@ -144,6 +144,10 @@ function paint(rec,st){const sh=sheets(),p=typeof player==='object'?player:null;
  const nested=depth>1&&lastR;
  let r;if(nested){r={...lastR,ghosts:[]};stats.nested++;}
  else{const M=window.__STORYWORLD_HERO_MOTION_R895__,S=M?.sample?.()||{};const t=now(),o=input(p,t,S,M);r=player1.step(o.dt,o.inp);lastInp={dt:o.dt,...o.inp};lastR=r;}
+ /* R1785: 짧은 분신(R767)과 배치·소환한 EGO(r720Ally)는 2D 영웅 규칙(R1374)대로 좌우 그림만. 분신은 섞는 옛 칸도 빼서 한 장만(한 분신에 몸이 둘로 보이고 앞모습으로 섰다) */
+ const clone=window.__STORYWORLD_CLONE_R767__?.busy?.()===true,side=p.direction==='left'?'w':p.direction==='right'?'e':null;
+ if(clone)r={...r,fade:null};
+ if(side&&(clone||p.r720Ally===true))r={...r,dir:side,fade:r.fade?{...r.fade,dir:side}:null,ghosts:r.ghosts.map(g=>({...g,dir:side}))};
  const q=project(p.x,p.y),lift=clamp(+p.visualLiftPx||0,0,60),fx=q.x,fy=q.y-lift;
  let main=place(sh,r.clip,r.dir,r.frame,fx,fy);
  if(!main){/* 시트를 아직 못 받음 → 같은 방향 대기 → 받아 둔 아무 EGO 칸(환도 몸을 남기지 않는다) */main=place(sh,'idle',r.dir,0,fx,fy);
@@ -172,7 +176,11 @@ function paint(rec,st){const sh=sheets(),p=typeof player==='object'?player:null;
  stats.frames++;}
 function renumber(rec,st){const C=rec.commands;for(let i=Math.max(0,st);i<C.length;i++){const c=C[i];if(c&&typeof c==='object')c.order=i;}}
 if(typeof drawHero==='function'){const base=drawHero;drawHero=function(...a){const rec=typeof ctx==='object'?ctx:null,st=Array.isArray(rec?.commands)?rec.commands.length:-1;depth++;let r;try{r=base.apply(this,a);}finally{depth--;}
- depth++;try{const eg=egoOn();if(eg&&!wasEgo){burstT0=now();stats.bursts++;egoSince=now();}if(!eg)egoSince=null;wasEgo=eg;if(on&&st>=0&&eg&&sheets())paint(rec,st);}catch(e){stats.errors++;lastError=String(e?.message||e);}finally{depth--;}return r;};}
+ depth++;try{const eg=egoOn(),t=now(),seen=t>=allyAt&&t-allyAt<.5;
+  /* R1785: 무한생존은 한 프레임에 조종 영웅과 배치·소환 영웅(r720Ally)을 번갈아 그린다 → '막 EGO 가 됐다'를 매 프레임 다시 읽어 깃 터짐 첫 칸이 몸 위에 계속 붙었다. 배치 EGO 는 따로 기억한다. */
+  if(player?.r720Ally===true){if(eg){if(!seen){burstT0=t;stats.bursts++;egoSince=t;}allyAt=t;}}
+  else{if(eg&&!wasEgo){burstT0=t;stats.bursts++;egoSince=t;}if(!eg&&!seen)egoSince=null;wasEgo=eg;}
+  if(on&&st>=0&&eg&&sheets())paint(rec,st);}catch(e){stats.errors++;lastError=String(e?.message||e);}finally{depth--;}return r;};}
 window.__STORYWORLD_EGO_MOTION_R1048__=Object.freeze({revision:REV,RULES,FX,bodyArt,slashFrame,burstFrame,haloFrame,DIR8,dir8,pickState,clipOf,attackFrame,strideRate,createPlayer,
  ready:()=>!!sheets(),set:v=>{on=v!==false;try{localStorage.setItem('storyworld.r1048.motion',JSON.stringify({on}));}catch(_){}return on;},
  inspect:()=>({revision:REV,on,ready:!!sheets(),ego:egoOn(),stats:{...stats},lastError,lastSrc,input:lastInp,state:player1?.state||null})});

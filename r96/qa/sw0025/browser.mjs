@@ -51,7 +51,9 @@ const browser=await chromium.launch({headless:true,chromiumSandbox:true,args:['-
 const page=await browser.newPage({viewport:{width:1280,height:800}});
 const assets=[];
 page.on('pageerror',e=>report.errors.push(String(e.message).slice(0,300)));
-page.on('request',req=>{const p=new URL(req.url()).pathname;if(/assets\/r(?:1302|1305|1306)\//.test(p))assets.push(p);});
+page.on('request',req=>{const p=new URL(req.url()).pathname;if(/assets\/r(?:1302|1305|1306|1600)\//.test(p))assets.push(p);});
+// R1600(사용자 12-23 "영웅들도맥스로개선"): 몸과 동작을 새로 만든 영웅은 R1306 공격 조각 대신 r1600 모델과 동작 파일을 받는다.
+const REBUILT=new Set(['slayer']),variantOf=hero=>REBUILT.has(hero)?'r1600':'r1306';
 try{
  // R1327(사용자 11-26 "영웅은 3d를 기본으로"): 3D 영웅이 기본 켜짐이 됐다 → 이 검사의 '꺼짐이면 미리 받지 않음' 전제를 3D 를 끈 사용자로 명시한다.
   // R1374d(사용자 11-27 "모든 경우 3D, 2D 는 소환·배치만"): 조종 영웅 3D 끄기는 개발 검사 키(storyworld.r1374d.qa2d)로만 된다 → 이 검사의 '꺼짐' 전제를 그 키로 연다.
@@ -107,21 +109,22 @@ try{
   },hero);
   await page.waitForFunction(hero=>window.__STORYWORLD_HWANDO3D_R1302__.inspect().hero===hero,hero,{timeout:30000});
   await page.evaluate(()=>window.__STORYWORLD_HWANDO3D_R1302__.set(true));
-  await page.waitForFunction(hero=>{const m=window.__STORYWORLD_HWANDO3D_R1302__,v=m.inspect();return v.hero===hero&&v.ready&&v.shown&&v.sharedScene&&v.lastBodies>0&&v.attackVariant==='r1306'&&m.measure()?.ink>100;},hero,{timeout:90000});
+  await page.waitForFunction(([hero,variant])=>{const m=window.__STORYWORLD_HWANDO3D_R1302__,v=m.inspect();return v.hero===hero&&v.ready&&v.shown&&v.sharedScene&&v.lastBodies>0&&v.attackVariant===variant&&m.measure()?.ink>100;},[hero,variantOf(hero)],{timeout:90000});
   await waitForIdle(page,hero);
   await attackOnLiveFrames(page,hero,hero);
   await page.screenshot({path:'r96/sw0025-attack-'+hero+'.png'});
   await waitForIdle(page,hero);
   const state=await page.evaluate(()=>window.__STORYWORLD_HWANDO3D_R1302__.inspect());
-  assert.equal(state.hero,hero);assert.equal(state.attackVariant,'r1306');
-  assert.ok(assets.some(p=>p.endsWith('/r1306/'+hero+'-attack.json')),'exact runtime patch fetched');
+  assert.equal(state.hero,hero);assert.equal(state.attackVariant,variantOf(hero));
+  if(REBUILT.has(hero))assert.ok(['-3d.glb','-motion.bin'].every(f=>assets.some(p=>p.endsWith('/r1600/'+hero+f))),'rebuilt model and motion fetched');
+  else assert.ok(assets.some(p=>p.endsWith('/r1306/'+hero+'-attack.json')),'exact runtime patch fetched');
   label('Actual rendered patched avatar and attack→idle: '+hero);
  }
  // Same camera via portrait/dark-mobile emulation (not a phone). At least one
  // full R1306 avatar transition and the contact-shadow on/off pair is retained.
  await page.setViewportSize({width:390,height:730});
  await page.evaluate(async()=>{await ensureImages(heroPaths('slayer'));player.hero='slayer';window.__STORYWORLD_PERSONA_HERO_R1113__.setForm(false);window.__STORYWORLD_EGO_SOVEREIGN_R1046__.setForm(false);player.attackAnim=0;});
- await page.waitForFunction(()=>{const s=window.__STORYWORLD_HWANDO3D_R1302__.inspect();return s.hero==='slayer'&&s.shown&&s.attackVariant==='r1306';},null,{timeout:15000});
+ await page.waitForFunction(()=>{const s=window.__STORYWORLD_HWANDO3D_R1302__.inspect();return s.hero==='slayer'&&s.shown&&s.attackVariant==='r1600';},null,{timeout:15000});
  await page.screenshot({path:'r96/sw0025-mobile-idle.png'});
  await waitForIdle(page,'slayer');
  await attackOnLiveFrames(page,'slayer','portrait-slayer');
