@@ -43,9 +43,13 @@ function preload(row){ask(artOf(row).path);if(row.verb!=='cut'&&DATA().ART.pool)
 const off=row=>artOf(row)?.off||[0,0];
 /* 화면 위에 떠 있는 것들(보스 체력 막대·단추·길잡이·체력 상자)의 자리를 그림 좌표로. 휴대폰은 화면이 낮아 물건과 이름이 그 뒤로 들어가기 쉽다. 크기를 재는 일은 1초에 한 번 */
 const PANELS=['bossbar','mobileMapR74','navCompassR100','touchActionsR100','mobileSettingsR63','heroCard'];let panels=[],panelsAt=-1e9;
-function screen(){const n=G(()=>performance.now(),0);if(n-panelsAt<1000&&n>=panelsAt)return panels;panelsAt=n;panels=G(()=>{const g=document.getElementById('stage'),b=g&&g.getBoundingClientRect();if(!b||!(b.width>0&&b.height>0))return [];const kx=W/b.width,ky=H/b.height;
-  return PANELS.map(id=>document.getElementById(id)?.getBoundingClientRect()).filter(r=>r&&r.width>0&&r.height>0&&r.bottom>b.top&&r.top<b.bottom).map(r=>[(r.left-b.left)*kx,(r.top-b.top)*ky,(r.right-b.left)*kx,(r.bottom-b.top)*ky]);},[]);return panels;}
+const boxes=els=>G(()=>{const g=document.getElementById('stage'),b=g&&g.getBoundingClientRect();if(!b||!(b.width>0&&b.height>0))return [];const kx=W/b.width,ky=H/b.height;
+  return els.map(el=>el?.getBoundingClientRect()).filter(r=>r&&r.width>0&&r.height>0&&r.bottom>b.top&&r.top<b.bottom).map(r=>[(r.left-b.left)*kx,(r.top-b.top)*ky,(r.right-b.left)*kx,(r.bottom-b.top)*ky]);},[]);
+function screen(){const n=G(()=>performance.now(),0);if(n-panelsAt<1000&&n>=panelsAt)return panels;panelsAt=n;return panels=boxes(PANELS.map(id=>G(()=>document.getElementById(id),null)));}
 const covered=(l,t,r,b)=>screen().some(q=>l<q[2]+4&&r>q[0]-4&&t<q[3]+4&&b>q[1]-4);
+/* 층 이름이 크게 떠 있는 3.6초 동안 그 자리에 놓인 물건 이름은 쉰다. 둘이 겹치면 둘 다 읽기 어렵다 */
+let title=null,titleAt=-1e9;
+function titled(x,y,w,k){const el=G(()=>document.getElementById('moodBannerR123'),null);if(!el||el.style?.opacity!=='1'){titleAt=-1e9;return false;}const n=G(()=>performance.now(),0);if(!(n-titleAt<500&&n>=titleAt)){titleAt=n;title=boxes([el])[0]||null;}return !!title&&x-w/2<title[2]&&x+w/2>title[0]&&y-13*k<title[3]&&y+9*k>title[1];}
 /* 글자 한 줄(가운데 x, 밑줄 y, 너비 w)이 위쪽 막대 뒤로 들어가면 막대 바로 아래로 내린다 */
 function under(x,y,w,k){for(const q of screen())if(q[1]<H*.2&&q[2]-q[0]>W*.25&&x-w/2<q[2]&&x+w/2>q[0]&&y-13*k<q[3]+10)y=q[3]+10+13*k;return y;}
 function place(row,e){const p=player,r=room,st=row.verb==='stand',[ox,oy]=off(row),need=row.n,minBoss=st?3:2.2,space=need>3?1.9:2.6,list=[];
@@ -156,19 +160,20 @@ function frameOf(s,t){if(s.broke!=null)return Math.min(23,14+Math.floor((t-s.bro
 const seen=new WeakMap();
 function noteName(e,C,n){for(let i=C.length-1;i>=n;i--){const c=C[i];if(c?.kind!=='text'||c.text!==e.name||!fin(c.point?.[1]))continue;const t=T(),b=seen.get(e),up=project(e.x,e.y).y-c.point[1];seen.set(e,{t,up:b&&t>=b.t&&t-b.t<.5?Math.max(up,b.up-(t-b.t)*60):up});
   /* 휴대폰처럼 낮은 화면에서는 이 줄이 보스 체력 막대 뒤로 반쯤 들어간다. 막대에 같은 이름이 있으니 겹치는 동안은 쓰지 않는다 */const [x,y]=c.point,half=String(e.name||'').length*5.6;if(prefs.on&&covered(x-half,y-11,x+half,y+3))c.style={...c.style,globalAlpha:0};return;}}
-/* 지금 풀 물건을 앞에서 덮는 몹은 그림만 옅게 한다(때리려는 몹은 공격이 읽히게 덜). 여럿이 한자리에 겹치면 겹친 수만큼 더 옅게 해야 물건이 비친다. 보스·중간보스와 체력 막대는 그대로. 툭 바뀌지 않게 1초에 VEIL.speed 만큼씩 옮긴다 */
-const VEIL={over:[.42,.29,.25],swing:[.75,.68,.55],speed:3},veils=new WeakMap(),bodies=new WeakMap();let pile={t:-1,n:0};
+/* 지금 풀 물건을 앞에서 덮는 몹은 그림만 옅게 한다(때리려는 몹은 공격이 읽히게 덜). 여럿이 한자리에 겹치면 뒤에 겹친 몹을 겹친 수만큼 더 옅게 해야 물건이 비친다. 맨 앞 하나는 혼자일 때만큼 남겨 적이 있는 줄 알게 한다(앞이던 몹은 뒤집힐 만큼 앞서야 바뀐다). 보스·중간보스와 체력 막대는 그대로. 툭 바뀌지 않게 1초에 VEIL.speed 만큼씩 옮긴다 */
+const VEIL={over:[.42,.29,.25],swing:[.75,.68,.55],speed:3},veils=new WeakMap(),bodies=new WeakMap();let pile={t:-1,n:0,front:null};
 /* 몹이 지난번에 실제로 그려진 키와 반폭(발 자리 기준, 화면 배율로 나눔). 키가 영웅의 두 배 가까운 몹은 발이 한참 아래여도 몸으로 물건을 덮는다. 칸의 빈 여백만큼 줄여 잡는다 */
 function measure(e,C,n){let up=0,half=0;const q=project(e.x,e.y);for(let i=n;i<C.length;i++){const c=C[i],P=c?.points;if(c?.kind!=='image'||c.owner?.kind!=='enemy'||!Array.isArray(P)||P.length<4)continue;for(const p of P){up=Math.max(up,q.y-p[1]);half=Math.max(half,Math.abs(p[0]-q.x));}}if(fin(up)&&fin(half)&&up>0)bodies.set(e,{up:up*.85/zoom,half:half*.6/zoom});}
 function covers(e){if(e===act.e||e.boss||e.midboss||!alive(e))return false;const a=artOf(act.row);if(!a)return false;const u=Math.SQRT2*TILE*zoom,b=bodies.get(e),h=G(()=>actorHeight(),66*zoom),up=b?b.up*zoom:h,half=Math.max(h*.2,b?Math.min(b.half*zoom,h):0),q=project(e.x,e.y);
  return act.spots.some(s=>{if(s.broke!=null)return false;const o=project(s.x+s.ox,s.y+s.oy);return q.y>o.y-2&&q.y-up<o.y-(a.top||1)*u*.2&&Math.abs(q.x-o.x)<a.scale*.3*u+half;});}
+function heap(t){const list=(G(()=>room.enemies,[])||[]).filter(covers),deep=q=>q.x+q.y+(q===pile.front?.2:0);return {t,n:list.length,front:list.reduce((a,b)=>!a||deep(b)>deep(a)?b:a,null)};}
 function veil(e){const t=T(),b=veils.get(e),live=act?.phase==='live'&&prefs.on;if(!live&&!b)return 1;let to=1;
- if(live&&covers(e)){if(pile.t!==t)pile={t,n:(G(()=>room.enemies,[])||[]).filter(covers).length};to=(e.attack||e.rangedWindup>0||e.r1210?.mode?VEIL.swing:VEIL.over)[clamp(pile.n-1,0,2)];}
+ if(live&&covers(e)){if(pile.t!==t)pile=heap(t);to=(e.attack||e.rangedWindup>0||e.r1210?.mode?VEIL.swing:VEIL.over)[e===pile.front?0:clamp(pile.n-1,0,2)];}
  const was=b?b.k:1,d=VEIL.speed*clamp(b?t-b.t:0,0,.1),k=to<was?Math.max(to,was-d):Math.min(to,was+d);if(k>=1&&to===1)veils.delete(e);else veils.set(e,{t,k});return k;}
 function thin(C,n,k){for(let i=n;i<C.length;i++){const c=C[i];if(c?.kind==='image')c.style={...c.style,globalAlpha:(c.style?.globalAlpha??1)*k};}}
 function nameLine(e){if(!e?.boss)return null;const y=project(e.x,e.y).y,b=seen.get(e),t=T();if(b&&t>=b.t&&t-b.t<.5)return y-b.up;const h=G(()=>actorHeight(),66*zoom)*(+e.combatProfile?.spriteRect?.height||1.7)*(+e.defScale||1)*(e.r205Enraged?1.06:1);return y-clamp(+e.visualLiftPx||0,0,h*.65)-h-6;}
 function clear(x,y,w,k){const e=act?.e,line=alive(e)?nameLine(e):null;if(line===null)return y;const q=project(e.x,e.y),half=String(e.name||'').length*5.6;if(Math.abs(x-q.x)>half+w/2+4||y+9*k<line-11||y-13*k>line+3)return y;return line-12-9*k;}
-function text(s,x,y){const row=s.row,k=clamp(zoom,.8,1.3);ctx.save();try{ctx.font='800 '+Math.round(15*k)+'px "Nanum Myeongjo","Malgun Gothic",serif';ctx.textAlign='center';ctx.fillStyle='#f6dc98';ctx.shadowColor='#000';ctx.shadowBlur=5;{const w=ctx.measureText(name(row)).width;y=under(x,clear(x,y,w,k),w,k);}ctx.fillText(name(row),x,y);ctx.shadowBlur=0;
+function text(s,x,y){const row=s.row,k=clamp(zoom,.8,1.3);ctx.save();try{ctx.font='800 '+Math.round(15*k)+'px "Nanum Myeongjo","Malgun Gothic",serif';ctx.textAlign='center';ctx.fillStyle='#f6dc98';ctx.shadowColor='#000';ctx.shadowBlur=5;const wide=ctx.measureText(name(row)).width;y=under(x,clear(x,y,wide,k),wide,k);if(!titled(x,y,wide,k))ctx.fillText(name(row),x,y);ctx.shadowBlur=0;
   const v=row.verb==='stand'?(act?.held||0)/RULE.stand:s.hits/s.need;if(row.verb!=='step'&&v>0){const w=44*k,h=3*k;ctx.fillStyle='rgba(8,10,14,.8)';ctx.fillRect(x-w/2-1,y+5*k-1,w+2,h+2);ctx.fillStyle='#f3dfa8';ctx.fillRect(x-w/2,y+5*k,w*clamp(v,0,1),h);}}finally{ctx.restore();}}
 function paint(p){const s=p?.r1640;if(!s)return false;if(!prefs.on)return !s.mark;
  try{const t=T(),a=artOf(s.row);if(!a)return true;if(s.mark&&!ask(a.path))return false;/* 그림이 오기 전에는 원래 표식을 그린다 */const wait=s.mark&&s.broke==null&&act?.spots[0]!==s;const f=frameOf(s,t),al=s.fade!=null?clamp(1-(t-s.fade)/RULE.fade,0,1):wait?RULE.dim:1,q=project(s.x,s.y),o=project(s.x+s.ox,s.y+s.oy),z=zoom,pool=DATA().ART.pool,ready=ask(a.path);

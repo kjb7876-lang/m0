@@ -35599,8 +35599,8 @@
     },
     {
       "path": "assets/r1640/sickbed.webp",
-      "bytes": 352050,
-      "sha256": "d276760cfa3d9f312229fdd0e5d312a0ef3c1b17791780ecba218fb26996e0f0"
+      "bytes": 369214,
+      "sha256": "1b6a372d86acae8627324b139cd008f805593e980687b7e62bf10e21ffe1241f"
     },
     {
       "path": "assets/r1640/sidewalk.webp",
@@ -87019,13 +87019,13 @@
     },
     {
       "path": "boss-gimmick-data-r1640.js",
-      "bytes": 27130,
-      "sha256": "044823a3fe4b60ca6964ec2d502fad07794ca2c30c66f23b3c0179735577daba"
+      "bytes": 27188,
+      "sha256": "a5bdefa2f7e510101383e1a4f8477e98d2250d67df2cb0d6287e0892acb91ccd"
     },
     {
       "path": "boss-gimmick-r1640.js",
-      "bytes": 33353,
-      "sha256": "08af3b884ae18fc7ec307d37a2bb9e8bccd067eb29d24b617b9f8e68c0030d34"
+      "bytes": 34259,
+      "sha256": "6f92d4effb3530576db9cfc8819838436a5a133462a53e57b9cf7beb593c4c1f"
     },
     {
       "path": "boss-identity-r1346.js",
@@ -90889,7 +90889,7 @@
     }
   ],
   "fileCount": 18177,
-  "totalBytes": 2481785906,
+  "totalBytes": 2481804034,
   "webHTMLSha256": "9dfb2aa13706df4c7d0af47fcaf4df580e733b4a708063c6af595defd202915a",
   "largest": [
     {
