@@ -37,6 +37,7 @@ body.r93-orbs #heroStats>#hpText,body.r93-orbs #heroStats>#resText,body.r93-orbs
 .r93-orb b{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font:600 10px/1.1 "Malgun Gothic",sans-serif;color:#f1e6d6;text-shadow:0 0 3px #000,0 1px 2px #000;pointer-events:none}
 .r93-orb.low .fill i{animation:r93pulse .9s ease-in-out infinite alternate}
 @keyframes r93pulse{from{filter:brightness(.8)}to{filter:brightness(1.35)}}
+@media(prefers-reduced-motion: reduce){.r93-orb.low .fill i{animation:none}}
 body.r93-dock header{z-index:6}
 body.r93-dock header .region{position:relative;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:6px;row-gap:1px;min-width:0}
 body.r93-dock header .region #regionSub{flex-basis:100%;font-size:10px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

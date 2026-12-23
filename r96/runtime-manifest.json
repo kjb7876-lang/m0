@@ -86589,8 +86589,8 @@
     },
     {
       "path": "clutch-r1564b.js",
-      "bytes": 9504,
-      "sha256": "253fdc3b7650c92c8345e3bf1cda6349ca27f176afc852ca67ffa9a481910328"
+      "bytes": 9859,
+      "sha256": "49132b8983902e201b9d47493213e19ce307b724d77d917f256fcc5226f432de"
     },
     {
       "path": "combat-flow-r425.js",
@@ -87479,8 +87479,8 @@
     },
     {
       "path": "hit-juice-r1560.js",
-      "bytes": 11660,
-      "sha256": "6b82f65c3b47c4e8252740bc82e530e803b029403204218f747591d52c25ca9b"
+      "bytes": 11774,
+      "sha256": "c8b5d19ba523acdc0d5ad4a20c0b2cfa8286d8500471e278622cdfa38fed478f"
     },
     {
       "path": "hit-splash-r1561b.js",
@@ -87669,8 +87669,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6594876,
-      "sha256": "152e9fb789d050a304e91154a6f49d54acebfa651a3c86289c6343609a2b315a"
+      "bytes": 6594926,
+      "sha256": "740fa68b99d91f858729decd78807fcf4a78e2320961e6613c12c854b238773a"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -88509,8 +88509,8 @@
     },
     {
       "path": "perf-r141.js",
-      "bytes": 3147,
-      "sha256": "6df7c74d5c22e575caeac2c57f9e53285f9da8b10bb1f97831759372c51ac97c"
+      "bytes": 4243,
+      "sha256": "1021ccb6c7b665226b31411d1a45cc9570b75b28162d331baca72963777228fb"
     },
     {
       "path": "perf-r150.js",
@@ -88669,8 +88669,8 @@
     },
     {
       "path": "portal-interaction-r83.js",
-      "bytes": 7154,
-      "sha256": "0b4ec899d76e34009307bb3d471c26edf211fce3d90273fc5bbb4e77b19deb1c"
+      "bytes": 7506,
+      "sha256": "33cd4c305e31188a31adce2bf84154ed15dd62ceb66a42e77a78496557991e58"
     },
     {
       "path": "pos-steady-r1234.js",
@@ -88781,6 +88781,11 @@
       "path": "real-mode-r376.js",
       "bytes": 14838,
       "sha256": "2e27e8a1a4b80242ed6238d276c405b8b97f95a3ec5b56034602632cdb160407"
+    },
+    {
+      "path": "reduced-motion-r1720.js",
+      "bytes": 2492,
+      "sha256": "8ec318504bea05ca02dbc907ed18a9b9be40d3db90ab5182b1dae7ae4c43e426"
     },
     {
       "path": "refuge-walls-r713.js",
@@ -89614,8 +89619,8 @@
     },
     {
       "path": "visual-r93-ui.js",
-      "bytes": 17491,
-      "sha256": "34f2fbb1725e3904d0709fc93dd5b7452b4659407ddd7dfa123737f0a9effe3c"
+      "bytes": 17568,
+      "sha256": "ded4e210077e62a8c2f741a1e0204b5428ec7068a6e5c31a0c5b1a271b1e74f6"
     },
     {
       "path": "visual-r93.js",
@@ -89738,9 +89743,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 17947,
-  "totalBytes": 2445688159,
-  "webHTMLSha256": "152e9fb789d050a304e91154a6f49d54acebfa651a3c86289c6343609a2b315a",
+  "fileCount": 17948,
+  "totalBytes": 2445692695,
+  "webHTMLSha256": "740fa68b99d91f858729decd78807fcf4a78e2320961e6613c12c854b238773a",
   "largest": [
     {
       "path": "index.html",
