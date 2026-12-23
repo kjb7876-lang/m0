@@ -623,9 +623,10 @@ function publicState(){if(!S||!S.active||S.guest)return null;const t=G(()=>time,
 // 방장: 손님이 고른 영웅 강화를 그 손님 영웅(협동이 player 자리에 끼운 몸)에 적용한다. 정화 코어 강화는 받지 않는다.
 function coopPick(uid){try{if(!mpHost()||S.over)return false;if(uid==='mend'){player.hp=Math.min(maxHP(),player.hp+maxHP()*.4);return true;}
  const u=UPGRADES.find(x=>x&&x.id===uid&&!x.dream);if(!u)return false;const k=typeof upgradeKey==='function'?upgradeKey(u):u.id;if(+(player.upgrades?.[k]||0)>=u.max)return false;apply({id:'u:'+u.id,key:k,kind:'hero'});return true;}catch(e){fail(e);return false;}}
+const towerRoom=id=>G(()=>window.__STORYWORLD_TOWER_R1431__?.ownsRoom?.(id,'STORY')===true,false);// R1782: 같은 지역에 선 무한의 탑 방은 탑이 답한다
 function install(){makeNative=makeRoom;
- const EX=window.__STORYWORLD_EXPLORATION__;if(EX&&typeof EX.layout==='function'){if(!EX.survivalR600)nativeEX=EX;const own={};for(const k of Object.keys(EX))own[k]=EX[k];own.layout=function(id,...a){if(stageRoom&&S?.active&&id===stageRoom.id&&G(()=>layer,'')==='STORY')return stageRoom.exploration;return EX.layout.call(EX,id,...a);};own.survivalR600=true;try{window.__STORYWORLD_EXPLORATION__=Object.freeze(own);}catch(e){fail(e);}}
- const getBase=getRoom;getRoom=function(id=zone,l=layer){if(stageRoom&&S?.active&&id===stageRoom.id&&l==='STORY')return stageRoom;return getBase.apply(this,arguments);};
+ const EX=window.__STORYWORLD_EXPLORATION__;if(EX&&typeof EX.layout==='function'){if(!EX.survivalR600)nativeEX=EX;const own={};for(const k of Object.keys(EX))own[k]=EX[k];own.layout=function(id,...a){if(stageRoom&&S?.active&&id===stageRoom.id&&G(()=>layer,'')==='STORY'&&!towerRoom(id))return stageRoom.exploration;return EX.layout.call(EX,id,...a);};own.survivalR600=true;try{window.__STORYWORLD_EXPLORATION__=Object.freeze(own);}catch(e){fail(e);}}
+ const getBase=getRoom;getRoom=function(id=zone,l=layer){if(stageRoom&&S?.active&&id===stageRoom.id&&l==='STORY'&&!towerRoom(id))return stageRoom;return getBase.apply(this,arguments);};
  const enterBase=enterRegion;enterRegion=async function(...a){
   const towerEntry=G(()=>window.__STORYWORLD_TOWER_R1431__?.ownsWingTransition?.(a[0],a[2])===true,false);
   if(!entering&&S?.active&&!towerEntry){/* 메뉴 '쉼터로' 등 생존 밖으로 나가는 길은 타이틀로(엔진 진행이 생존용 새 게임이라 그대로 들어가면 자동 저장이 스토리 슬롯을 덮는다) */deactivate();try{showTitle();}catch(e){fail(e);}setTimeout(()=>{try{if(!S?.active&&!document.getElementById('survivalStartR600'))showTitle();}catch(e){fail(e);}},120);/* 바깥 감싸기가 창을 닫아도 타이틀이 남게 */return false;}return enterBase.apply(this,a);};
