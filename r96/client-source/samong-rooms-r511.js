@@ -22,7 +22,7 @@ const living=e=>e&&e.hp>0&&!e.deadRecorded&&e.spawnState!=='dead';
 let done=new Set();
 
 // ---- 어떤 구역·어떤 방 ------------------------------------------------------------------------
-function zoneOk(z){if(!z||typeof z!=='object')return false;if(z.kind==='confront')return false;if(z.mode==='B'||z.mode==='D'||z.mode==='G')return false;if(z.stealth)return false;return z.kind==='explore'||z.kind==='maze'||z.kind==='combat';}
+function zoneOk(z){if(!z||typeof z!=='object')return false;if(z.kind==='confront')return false;if(z.peaceR1740)return false;/* R1740 종장 병실: 지키는 형상 없이 걷는 장면 */if(z.mode==='B'||z.mode==='D'||z.mode==='G')return false;if(z.stealth)return false;return z.kind==='explore'||z.kind==='maze'||z.kind==='combat';}
 const inRect=(R,p,m=0)=>!!p&&Number.isFinite(p.x+p.y)&&p.x>=R.x-m&&p.x<=R.x+R.w+m&&p.y>=R.y-m&&p.y<=R.y+R.h+m;
 // info = {rooms:[{x,y,w,h,kind,name}], marks:[{x,y}], entry, exit}
 function pick(info){if(!info||!Array.isArray(info.rooms))return[];const e=info.entry||{x:0,y:0},marks=(info.marks||[]).filter(p=>p&&Number.isFinite(p.x+p.y));const out=[];

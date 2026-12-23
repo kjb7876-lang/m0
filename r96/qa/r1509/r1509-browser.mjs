@@ -35,7 +35,7 @@ const MO=()=>p.evaluate(()=>{const M=window.__STORYWORLD_TOWER_MOTION_R1503__;re
 const HM=()=>p.evaluate(()=>{const H=window.__STORYWORLD_TOWER_HERO_R1509__;return H?H.inspect():null;});
 const ATTACK={hwando:'Attack_DiagonalSlash',michaela:'Attack_HealPulse',slayer:'Attack_DownCleave',hunter:'Attack_BowShot',gunner:'Attack_AimFire',persona:'Attack_EgoCast',ego:'Attack_AwakenedBurst',seoha:'Attack_EgoCast',neon:'Attack_EgoCast',lauren:'Attack_LanceThrust'};
 // R1600(사용자 12-23 "영웅들도맥스로개선"): 몸과 동작을 새로 만든 영웅 = 새 모델(r1600). 공격은 R1306 조각이 아니라 새 동작 파일(r1600)로 한다. 옛 손 무기는 새 모델 안에 아예 없어야 하고(숨긴 것도 0), 몸·칼 재질은 모두 r1600-look 이어야 한다. 다른 영웅의 기대값은 예전 그대로다.
-const REBUILT=new Set(['slayer']);
+const REBUILT=new Set(['slayer','seoha','neon']);
 const loadMs={};
 for(let i=0;i<HEROES.length;i++){const id=HEROES[i];
  if(i>0){await p.evaluate(A+'.leave3d("quarter")');await p.waitForFunction(()=>!window.__STORYWORLD_TOWER_FULL3D_R1487__.state().active,null,{timeout:30000});await setHero(id);

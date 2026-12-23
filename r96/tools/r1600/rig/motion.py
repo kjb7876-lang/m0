@@ -54,7 +54,7 @@ class Foot:
             pit+=float(s._h(t)[0])
         r=np.radians(y);c,sn=np.cos(r),np.sin(r);bx=x-(c*s.d[0]+sn*s.d[1]);bz=z-(-sn*s.d[0]+c*s.d[1])
         return bx,bz,y,lift,pit
-BODY=('pel','pr','sp','hd','g','eR','eL','shR','shL','kL','kR','shrug','bL','bR','fpL','fpR','ftL','ftR','fistL','fistR','swL','swR')
+BODY=('pel','pr','sp','hd','g','eR','eL','shR','shL','kL','kR','shrug','bL','bR','fpL','fpR','ftL','ftR','fistL','fistR','swL','swR','slL','slR')
 class Motion:
     def __init__(s,ctrl,T,cyc=False,lead=None):
         s.c=ctrl;s.T=T;s.cyc=T if cyc else None;s.K={k:[] for k in BODY};s.B=[];s.E=[];s.feet={};s.lead=dict(pel=0.,pr=0.,sp=0.,hd=0.,g=0.);s.lead.update(lead or {});s.freehand={};s.extra=[];s.wrap=0.;s.smooth=False
@@ -77,7 +77,7 @@ class Motion:
         return q
     def centre(s,q):
         r=s.c.r;pel=ypr(*q['pr']);sy,sp,sr=q['sp'];lo=pel@ypr(sy*.42,sp*.45,sr*.5);ch=pel@ypr(sy,sp,sr);p=lambda n:r.pos[r.ix[n]]
-        P=p('Pelvis')+np.array(q['pel']);L=P+pel@(p('Spine_Low')-p('Pelvis'));C=L+lo@(p('Spine_Chest')-p('Spine_Low'));return C+ch@np.array([0,.215,0]),ch
+        P=p('Pelvis')+np.array(q['pel']);L=P+pel@(p('Spine_Low')-p('Pelvis'));C=L+lo@(p('Spine_Chest')-p('Spine_Low'));return C+ch@np.array([0,s.c.w.get('top',.215),0]),ch
     def _roll(s):
         """edge follows the cut: angle of the tip velocity around the blade, mod 180, smoothed where the sword is slow"""
         n1=int(round(s.T*240));H=n1/s.T if s.cyc else 240.;t=(np.arange(-n1,2*n1+1) if s.cyc else np.arange(n1+1))/H;b=s.path(t);g=[]   # a loop is solved three times over and the middle one is kept: its ends meet
@@ -104,9 +104,10 @@ class Motion:
         if s.cyc:q=slice(n1,2*n1+1);t,al,X,Y,sp=t[q],al[q],X[q],Y[q],sp[q]
         s.rH=H;s.rt,s.ra,s.rX,s.rY,s.tipspeed=t,al,X,Y,sp
     def W(s,t):
-        b=U(s.path(t));i=np.clip(t*s.rH,0,len(s.rt)-1);j=int(i);k=min(j+1,len(s.rt)-1);f=i-j;a=s.ra[j]*(1-f)+s.ra[k]*f;X=U(s.rX[j]*(1-f)+s.rX[k]*f);X=U(X-b*(X@b));Y=np.cross(b,X);e=X*np.cos(a)+Y*np.sin(a);return np.stack([e,b,np.cross(e,b)],1)
+        b=U(s.path(t));i=np.clip(t*s.rH,0,len(s.rt)-1);j=int(i);k=min(j+1,len(s.rt)-1);f=i-j;a=s.ra[j]*(1-f)+s.ra[k]*f+sum(np.radians(d)*float(ease((t-t0)/(t1-t0))) for t0,t1,d in getattr(s,'drill',()));X=U(s.rX[j]*(1-f)+s.rX[k]*f);X=U(X-b*(X@b));Y=np.cross(b,X);e=X*np.cos(a)+Y*np.sin(a);return np.stack([e,b,np.cross(e,b)],1)
     def sample(s,t):
         q=s.body(t)
+        if hasattr(s,'give'):q['slL']=q.get('slL',0.)+s.give(t)      # the front hand gives way along a shaft it cannot reach
         for k,f in s.feet.items():x,z,y,l,p=f(t);q['f'+k]=(x,z,y);q['y'+k]=l;q['h'+k+'l']=p
         if s.path is not None:
             C,ch=s.centre(q);q['W']=s.W(t)

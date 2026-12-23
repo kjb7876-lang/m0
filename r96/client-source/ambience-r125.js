@@ -14,7 +14,7 @@
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
  // 분위기 → 깔리는 소리(bed)와 가끔 소리(events)
  const PLAN={tower:{bed:'wind',ev:['gust','ding']},machine:{bed:'hum',ev:['clank','boom']},data:{bed:'room',ev:['chirp','chirp','glitch']},forest:{bed:'leaves',ev:['chime']},
-  rose:{bed:'drone',ev:['music','tick']},school:{bed:'room',ev:['steps','bell','steps']},manga:{bed:'drone',ev:['steps','drip']},ink:{bed:'drone',ev:['drip','brush']},
+  rose:{bed:'drone',ev:['music','tick']},school:{bed:'room',ev:['steps','bell','steps']},manga:{bed:'drone',ev:['steps','drip']},/* R1740 엔딩: 깨어난 병실은 방 울림과 먼 발소리만, 지나온 기억의 방들은 만화풍과 같은 소리 */ward:{bed:'room',ev:['steps']},memory:{bed:'drone',ev:['steps','drip']},ink:{bed:'drone',ev:['drip','brush']},
   gyeong:{bed:'wind',ev:['tram','steps']},root:{bed:'drone',ev:['heart']},persona:{bed:'drone',ev:['tick','whisper']},
   gallery:{bed:'room',ev:['brush','drip']},lesson:{bed:'room',ev:['brush','tick']},gogh:{bed:'leaves',ev:['brush']},dali:{bed:'wind',ev:['tick','tick']},manet:{bed:'room',ev:['glass']},
   picasso:{bed:'room',ev:['brush','glass']},klimt:{bed:'room',ev:['chime']},monet:{bed:'leaves',ev:['drip','chime']},surreal:{bed:'drone',ev:['tick','brush']},blank:{bed:'room',ev:['brush']},garden:{bed:'leaves',ev:['chime']}};
