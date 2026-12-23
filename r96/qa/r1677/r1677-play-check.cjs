@@ -15,6 +15,9 @@ const I=J(`${D}.inspect()`);ok('무리가 선다: 모양·방향·박자가 표 
 ok('자리는 영웅에게서 7.5~15칸, 벽 속이 아니다',seen.length>=12&&seen.every(q=>q[1]>=7.4&&q[1]<=15&&!q[2]),seen.filter(q=>!(q[1]>=7.4&&q[1]<=15)||q[2]).slice(0,6));
 {const t=seen.map(q=>q[3]),span=Math.max(...t)-Math.min(...t);ok('예전보다 빨리 불어나지 않는다(초당 넷씩 두 번 남짓)',seen.length/Math.max(1,span)<=4/.45*1.35,[seen.length,span]);}
 ok('무리는 나온 자리에서 잠깐 서 있다가 다가온다',await (async()=>{const before=J(`(()=>{const l=room.enemies.filter(e=>e.samongSurvival&&e.hp>0);return l.reduce((s,e)=>s+Math.hypot(e.x-player.x,e.y-player.y),0)/l.length;})()`);await step(3);return J(`(()=>{const l=room.enemies.filter(e=>e.samongSurvival&&e.hp>0);return l.reduce((s,e)=>s+Math.hypot(e.x-player.x,e.y-player.y),0)/l.length;})()`)<before;})());
+// ── 무리와 무리 사이 ── 앞 무리가 선 자리에 겹쳐 세우면 모양이 한 덩어리가 된다. 새 무리는 서 있는 몹에게서 한 칸 넘게 떨어진 자리를 먼저 고른다
+{const rows=[];for(const z of ['sz115-RB-2','sz115-S04-3','sz162-S-05-B']){let in_=false;for(let i=0;i<4&&!in_;i++)in_=await go(z);if(!in_){rows.push([z+' 들어가지 못함',0,9]);continue;}run('window.__seen=new WeakSet(room.enemies)');let all=0,on=0;await step(5,()=>{const r=J(`(()=>{const l=room.enemies.filter(e=>e.samongSurvival&&e.hp>0),f=l.filter(e=>!__seen.has(e)),o=l.filter(e=>__seen.has(e));for(const e of f)__seen.add(e);return[f.length,f.filter(e=>o.some(q=>Math.hypot(q.x-e.x,q.y-e.y)<1.1)).length];})()`);all+=r[0];on+=r[1];});rows.push([z,all,on]);}
+ ok('새로 서는 몹 넷 가운데 셋은 이미 선 몹과 1.1칸 넘게 떨어진다',rows.every(([,a,b])=>a>=16&&b<=a*.25),rows);await go('sz115-S01-2');await step(2);}
 // ── 결 ──
 {const E=J(`__STORYWORLD_DREAM_SCORE_R1677__.episodes['S-01'].feel`),T=J(`${TONE}.inspect()`),h=J(`${TONE}.hit()`);
  ok('에피소드마다 타격 결이 바뀐다',JSON.stringify(h)===JSON.stringify(E.hit),[h,E.hit]);ok('구간이 꿈의 진행을 따른다',T.part==='dream:S-01'&&['intro','road','rally'].includes(T.segment),[T.part,T.segment]);ok('빛은 건드리지 않는다(꿈의 빛은 R123)',run(`${TONE}.light()`)===null);}

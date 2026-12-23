@@ -85,17 +85,19 @@ function sense(st,dt){const h=hero(),t=T();if(!h)return;const l=st.trail[st.trai
 const wayOf=(r,h)=>{const e=r.exploration?.samongR103?.exit;return e&&fin(e.x+e.y)&&hyp(e,h)>1?Math.atan2(e.y-h.y,e.x-h.x):-Math.PI*.75;};
 const FIT=[[1,1.15],[.8,1.15],[.55,1.15],[1.25,1.15],[.3,1.15],[.72,.85],[.4,.85],[.15,.85]];/* 폭과 이웃 사이: 벌려 세우는 것을 먼저, 좁은 길에서만 붙인다 */
 const TURNS=[0,.45,-.45,.9,-.9,1.57,-1.57,Math.PI];
+/* 이미 서 있는 몹(방금 나와 아직 자리를 못 받은 것은 뺀다). 그 위에 겹쳐 세우면 두 무리가 한 덩어리로 보인다 */
+const APART=1.2;function crowd(st){const l=st.r.enemies.filter(e=>alive(e)&&(st.by.has(e)||!st.fresh?.has(e))&&fin(e.x+e.y));return(x,y)=>l.some(e=>{const a=e.x-x,b=e.y-y;return a*a+b*b<APART*APART;});}
 /* 무리 하나의 자리를 정한다. 벽에 막히면 옆으로 돌려 보고, 폭을 줄여 본다. 그래도 없으면 null(예전 그 자리) */
-function layout(st,h,n){const r=st.r,near=st.mode==='H',r0=near?6.5:8.5,lo=near?6:8,hi=near?12:14.5,rel=wave(st.z.form,n,{k:st.k,r0}),t=T(),base=axis(st.z.from,st.k,{way:wayOf(r,h),move:st.move,t,step:st.z.opt.step||60});let best=null;
+function layout(st,h,n){const r=st.r,near=st.mode==='H',r0=near?6.5:8.5,lo=near?6:8,hi=near?12:14.5,rel=wave(st.z.form,n,{k:st.k,r0}),t=T(),base=axis(st.z.from,st.k,{way:wayOf(r,h),move:st.move,t,step:st.z.opt.step||60}),near_=crowd(st);let best=null;
  for(const turn of TURNS){const f=base+turn,ux=Math.cos(f),uy=Math.sin(f),spots=[],used=[];let score=-Math.abs(turn)*1.2;
-  for(const q of rel){let p=null;for(const [kb,gap] of FIT){for(const da of [0,-.6,.7]){const a=q.a+(Math.abs(q.a)>4?Math.sign(q.a)*da:0),b=q.b*kb,d=Math.hypot(a,b),x=h.x+ux*a-uy*b,y=h.y+uy*a+ux*b;if(d<lo||d>hi||!free(x,y,r)||used.some(u=>Math.hypot(u.x-x,u.y-y)<gap))continue;p={x,y,a,b,tight:gap<1||kb<.5};break;}if(p)break;}
-   if(p){used.push(p);score+=1+(sees(h,p,r)?.6:0)-(p.tight?.5:0);}spots.push(p);}
+  for(const q of rel){let p=null;for(const over of [false,true]){for(const [kb,gap] of FIT){for(const da of [0,-.6,.7]){const a=q.a+(Math.abs(q.a)>4?Math.sign(q.a)*da:0),b=q.b*kb,d=Math.hypot(a,b),x=h.x+ux*a-uy*b,y=h.y+uy*a+ux*b;if(d<lo||d>hi||!free(x,y,r)||used.some(u=>Math.hypot(u.x-x,u.y-y)<gap)||!over&&near_(x,y))continue;p={x,y,a,b,over,tight:gap<1||kb<.5};break;}if(p)break;}if(p)break;}
+   if(p){used.push(p);score+=1+(sees(h,p,r)?.6:0)-(p.tight?.5:0)-(p.over?.8:0);}spots.push(p);}
   if(!best||score>best.score)best={score,spots,ux,uy};if(score>=n*1.45)break;}
  return best;}
 /* 정화의 코어·호위: 위쪽 끝 칸들 가운데서 모양에 맞는 칸을 고른다. 옆 = 화면 가로(x−y), 뒤 = 화면 위 */
 function lanes(st,n){const top=st.r.samongR103.r162Top;if(!st.cells&&Array.isArray(top)&&top.length)st.cells=top.filter(c=>free(c.x,c.y,st.r));const cells=st.cells;if(!cells||cells.length<n)return null;const v=cells.map(c=>c.x-c.y),d=cells.map(c=>c.x+c.y),v0=Math.min(...v),v1=Math.max(...v),d0=Math.min(...d),d1=Math.max(...d),w=Math.max(1,(v1-v0)/2),m=(v0+v1)/2,shift={sides:st.k%2?-.45:.45,gust:Math.floor(T()/GUST)%2?-.5:.5,turn:[-.6,-.2,.2,.6,.2,-.2][st.k%6]}[st.z.from]||0;
- const rel=wave(st.z.form,n,{k:st.k,r0:8.5}),wide=Math.max(4.6,...rel.map(q=>Math.abs(q.b))),used=new Set(),spots=[];
- for(const q of rel){const tv=m+clamp(q.b/wide+shift*(wide>6?.3:1),-1,1)*w,td=d1-clamp((Math.abs(q.a)-3)/11.5,0,1)*(d1-d0);let b=-1,s=1e9;for(let i=0;i<cells.length;i++){if(used.has(i))continue;const e=Math.abs(v[i]-tv)+Math.abs(d[i]-td)*.5;if(e<s){s=e;b=i;}}used.add(b);spots.push({x:cells[b].x,y:cells[b].y,a:q.a,b:q.b});}
+ const rel=wave(st.z.form,n,{k:st.k,r0:8.5}),wide=Math.max(4.6,...rel.map(q=>Math.abs(q.b))),used=new Set(),spots=[],near_=crowd(st),over=cells.map(c=>near_(c.x,c.y)?4:0);
+ for(const q of rel){const tv=m+clamp(q.b/wide+shift*(wide>6?.3:1),-1,1)*w,td=d1-clamp((Math.abs(q.a)-3)/11.5,0,1)*(d1-d0);let b=-1,s=1e9;for(let i=0;i<cells.length;i++){if(used.has(i))continue;const e=Math.abs(v[i]-tv)+Math.abs(d[i]-td)*.5+over[i];if(e<s){s=e;b=i;}}used.add(b);spots.push({x:cells[b].x,y:cells[b].y,a:q.a,b:q.b});for(let i=0;i<cells.length;i++)if(Math.hypot(cells[i].x-cells[b].x,cells[i].y-cells[b].y)<APART)over[i]+=2;/* 바로 옆 칸은 몸이 겹친다. 자리가 넉넉하면 비워 둔다 */}
  return{spots,ux:0,uy:0,lane:true};}
 function open(st,h){const want=st.mode==='H'?11:size(st.mode,progressOf(st.r),st.z.opt),n=st.limit>0?Math.min(want,st.limit):want,lane=st.mode==='D'||st.mode==='G',L=(lane?lanes(st,n):layout(st,h,n))||{spots:[],ux:1,uy:0,lane};
  st.g={k:st.k,n,count:0,spots:L.spots,ux:L.ux,uy:L.uy,lane:!!L.lane,form:st.z.form==='mix'?MIX[st.k%MIX.length]:st.z.form,bornAt:T(),readyAt:T()+.9};st.k++;st.limit=0;stats.waves++;}
@@ -103,7 +105,7 @@ const shut=st=>{if(st.g){st.g.readyAt=Math.min(st.g.readyAt,T()+.3);if(st.primed
 function join(st,e,h){if(!st.g)open(st,h);const g=st.g,i=g.count++,p=g.spots[i];if(p){e.x=e.homeX=p.x;e.y=e.homeY=p.y;e.nav=[];e.stuck=0;stats.placed++;}else stats.kept++;
  g.readyAt=T()+.9;st.by.set(e,{g,i,a:p?p.a:0,b:p?p.b:0,at:-9,o:null});if(!g.lane)look(e,h);if(g.count<g.n)return 0;shut(st);return g.n;}
 /* 새로 나온 몹을 무리에 넣고, 무리가 덜 찼으면 다음 묶음을 바로, 다 찼으면 그만큼 쉬었다가 부른다(평균 빠르기는 그대로) */
-function gather(st){const r=st.r,h=hero(),x=r.samongR103,t=T();if(!h)return;const fresh=[];let done=0;for(let i=r.enemies.length-1;i>=0;i--){const e=r.enemies[i];if(st.seen.has(e))break;st.seen.add(e);if(swarmed(e))fresh.push(e);}
+function gather(st){const r=st.r,h=hero(),x=r.samongR103,t=T();if(!h)return;const fresh=[];let done=0;for(let i=r.enemies.length-1;i>=0;i--){const e=r.enemies[i];if(st.seen.has(e))break;st.seen.add(e);if(swarmed(e))fresh.push(e);}st.fresh=new Set(fresh);
  for(let i=fresh.length-1;i>=0;i--)done=join(st,fresh[i],h)||done;
  if(st.mode==='H'){if(!fresh.length&&st.g&&t-st.g.bornAt>.5)shut(st);return;}
  if(!fin(x.spawnAt))return;const count=()=>r.enemies.filter(alive).length;if(fresh.length){/* 엔진은 넷(여섯)씩 내보낸다. 무리가 차고 남은 몹은 다음 무리의 앞자리에 서서 나머지를 기다린다 */if(done)st.calledAt=t;x.spawnAt=done?t+period(st.mode,done):t;return;}
