@@ -29,30 +29,30 @@ def book(at,w=.24,d=.32,h=.06,c=(.20,.08,.06),rot=0,open_=False,tilt=0):
         for o in g.objs:o.matrix_world=R@o.matrix_world
     return move(g.objs,at,rot)
 # ---- 베어진 악마화 나무 --------------------------------------------------------------------------
-def cutface(r,m1,m2,at,axis='z',seed=0,n=7):
+def cutface(r,m1,m2,at,axis='z',seed=0,n=7,crack=5):
     """잘린 나이테 면"""
     rs=np.random.RandomState(seed)
     with group() as g:
         for i in range(n):
             q=r*(1-i/n);a=np.linspace(0,2*math.pi,44,endpoint=False);w=[q*(1+.05*math.sin(3*t+i*.7)+.03*math.sin(7*t+i)) for t in a];prism([(k*math.cos(t),k*math.sin(t)) for k,t in zip(w,a)],.012+.010*i,(0,0,0),m1 if i%2 else m2,.0)
-        for k in range(5): a=rs.uniform(0,6.28);tube([(0,0,.095),(r*.55*math.cos(a),r*.55*math.sin(a),.07),(r*.96*math.cos(a+.1),r*.96*math.sin(a+.1),.03)],.016,C('crk',(.05,.03,.03)),5)
+        for k in range(crack): a=rs.uniform(0,6.28);tube([(0,0,.095),(r*.55*math.cos(a),r*.55*math.sin(a),.07),(r*.96*math.cos(a+.1),r*.96*math.sin(a+.1),.03)],.016,C('crk',(.05,.03,.03)),5)
     if axis=='x': M=Matrix.Rotation(math.radians(90),4,'Y')
     elif axis=='-x': M=Matrix.Rotation(math.radians(-90),4,'Y')
     else: M=Matrix.Identity(4)
     for o in g.objs:o.matrix_world=Matrix.Translation((at[0],-at[1],at[2]))@M@o.matrix_world
 def stump():
     """성벽보다 높던 나무의 밑동: 나이테가 드러난 잘린 면, 사방으로 뻗은 굵은 뿌리, 앞쪽 뿌리 틈에 맞춘 식탁 그림"""
-    m=BARK();w1=C('ring1',(.33,.17,.13),.85,nscale=12);w2=C('ring2',(.22,.10,.085),.85,nscale=12);sap=mat('sap',color=(.045,.012,.016),rough=.25,noise=.2)
-    root([(0,0,-.05),(0,0,.35),(.03,0,.75),(.05,.02,1.18)],[2.15,1.82,1.66,1.62],m,5,seg=56,ridge=.10)
-    cutface(1.60,w1,w2,(.05,.02,1.17),seed=2,n=8)
-    ang=[-172,-140,-108,-66,-30,8,72,112,150];
+    m=BARK();w1=C('ring1',(.155,.090,.066),.9,nscale=12);w2=C('ring2',(.110,.060,.046),.9,nscale=12);sap=mat('sap',color=(.045,.012,.016),rough=.25,noise=.2)
+    root([(0,0,-.05),(0,0,.35),(0,0,.75),(0,0,1.16)],[2.15,1.82,1.66,1.62],m,5,seg=56,ridge=.10)
+    cutface(1.52,w1,w2,(0,0,1.165),seed=2,n=13,crack=0)
+    ang=[-172,-140,-108,-66,-34,-6,88,120,152];
     for k,a in enumerate(ang):
         a=math.radians(a);L=(3.6,3.1,3.7,3.2,3.5,3.9,3.3,3.6,3.4)[k];c,s=math.cos(a),math.sin(a);n=(-s,c);w=.35*(1 if k%2 else -1)
         root([(1.25*c,1.25*s,.62),(1.95*c+n[0]*w*.3,1.95*s+n[1]*w*.3,.36),(2.6*c+n[0]*w,2.6*s+n[1]*w,.20),(L*.88*c+n[0]*w*1.6,L*.88*s+n[1]*w*1.6,.10),(L*c+n[0]*w*2.4,L*s+n[1]*w*2.4,.015)],[.62,.46,.30,.17,.03],m,30+k,seg=22,n=8)
     for a,r in((20,1.72),(100,1.75),(-60,1.72),(60,1.78)):
         a=math.radians(a);tube([(r*.93*math.cos(a),r*.93*math.sin(a),1.14),(r*1.02*math.cos(a),r*1.02*math.sin(a),.85),(r*1.10*math.cos(a),r*1.10*math.sin(a),.45)],.05,sap,8,5,r_end=.02)
     # 뿌리 틈(앞 = 화면 아래, +x+y): 어둠 속 문 모양 틈과 그 위에 맞춘 그림
-    f=(1/math.sqrt(2),1/math.sqrt(2));pg=C('draw',(.80,.77,.68),.95,noise=.15,grime=.2);ln=C('dl',(.16,.13,.12),.9,noise=0,grime=0);th=mat('wthr',color=(.92,.90,.84),rough=.9)
+    f=(1/math.sqrt(2),1/math.sqrt(2));pg=C('draw',(.47,.44,.37),.95,noise=.18,grime=.3);ln=C('dl',(.16,.13,.12),.9,noise=0,grime=0);th=mat('wthr',color=(.80,.78,.72),rough=.9)
     with group() as g:
         paperq(1.30,1.02,(0,0,0),pg)
         for q in ([(-.46,.03,.30),(.46,.03,.30)],[(-.40,.03,.30),(-.40,.03,.12)],[(.40,.03,.30),(.40,.03,.12)]): tube(q,.013,ln,6)      # 낮은 식탁
@@ -60,10 +60,10 @@ def stump():
         d=[(.06,.036,.32),(.06,.036,.90),(.44,.036,.90),(.44,.036,.32)];tube(d,.017,th,6);solid(ell((.38,.045,.60),(.026,.02,.026)),(.33,.0,.55),(.43,.09,.65),.007,th,'dk',0)
         for z in np.arange(.38,.88,.10): tube([(.035,.040,z),(.085,.044,z+.02)],.010,th,5)
     for o in g.objs:o.matrix_world=Matrix.Rotation(math.radians(16),4,'X')@o.matrix_world
-    move(g.objs,(2.18*f[0],2.18*f[1],.06),-45)
+    move(g.objs,(2.42*f[0],2.42*f[1],.05),-45)
 def fallenlog(L=11.0):
     """쓰러진 줄기: 잘린 면이 +x 끝, 가지가 갈라진 쪽이 -x 끝. x 방향으로 눕는다"""
-    m=BARK();w1=C('ring1',(.33,.17,.13),.85,nscale=12);w2=C('ring2',(.22,.10,.085),.85,nscale=12)
+    m=BARK();w1=C('ring1',(.155,.090,.066),.9,nscale=12);w2=C('ring2',(.110,.060,.046),.9,nscale=12)
     root([(L/2,0,1.42),(L/2-1.2,.03,1.36),(L*.18,.10,1.24),(-L*.12,-.05,1.06),(-L*.36,.08,.84),(-L/2,-.05,.60)],[1.58,1.52,1.36,1.18,.92,.60],m,9,seg=48,ridge=.09,n=10);cutface(1.52,w1,w2,(L/2-.02,0,1.42),'x',4,8)
     for k,(x,y,z,dx,dy,dz,r) in enumerate(((-.8,.75,1.5,-1.0,1.3,.5,.30),(-2.3,-.55,1.55,-1.2,-1.1,.9,.28),(-3.4,.5,1.15,-1.5,1.3,.1,.26),(-4.4,-.35,1.0,-1.5,-1.0,.35,.24),(1.4,.9,1.9,-.6,.9,1.0,.24),(-1.6,.1,1.9,-1.0,.2,1.3,.22))):
         e=(x+dx,y+dy,max(.10,z+dz));root([(x,y,z),((x+e[0])/2,(y+e[1])/2+.1,(z+e[2])/2+.15),e,(e[0]-.7,e[1]+dy*.35,max(.03,e[2]-.25))],[r,r*.72,r*.45,.02],m,60+k,seg=16,n=8)
@@ -155,7 +155,7 @@ def capsule():
     solid(rbox((0,0,.30),(L/2,.56,.26),.14),(-1.4,-.7,0),(1.4,.7,.62),.018,b,'base',1);box(L+.10,1.02,.10,(0,0,0),d,.03);solid(rbox((0,0,.56),(L/2-.10,.44,.085),.07).cut(rbox((0,0,.68),(L/2-.18,.35,.13),.06),.02),(-1.35,-.6,.4),(1.35,.6,.75),.014,s,'tray',1);solid(rbox((.05,0,.575),(L/2-.24,.32,.035),.03),(-1.3,-.5,.5),(1.3,.5,.65),.014,pad,'pad',1)
     solid(rbox((-L/2+.36,0,.645),(.15,.22,.05),.045),(-1.3,-.4,.55),(-.6,.4,.75),.012,C('padh',(.52,.55,.57),.9),'hp',1)
     for x in(-L/2+.16,L/2-.16): tube([(x,.47*math.cos(a),.60+.55*math.sin(a)) for a in np.linspace(0,math.pi,17)],.036,s,8)
-    gl=mat('dome',color=(.52,.68,.74),rough=.08,alpha=.42)
+    gl=mat('dome',color=(.30,.40,.45),rough=.10,alpha=.93)
     # 남은 유리: 뒤쪽 반과 삐죽한 조각
     rs=np.random.RandomState(5)
     for x0,x1,a0,a1 in((-1.06,1.06,math.pi*.52,math.pi*.98),):
@@ -165,7 +165,7 @@ def capsule():
             for k in range(6):
                 f0=k/6;f1=(k+1)/6;A=lambda e,f:e+(a1-e)*f
                 _mesh('gl',[(x,.47*math.cos(A(edge[i],f0)),.60+.55*math.sin(A(edge[i],f0))),(y,.47*math.cos(A(edge[i+1],f0)),.60+.55*math.sin(A(edge[i+1],f0))),(y,.47*math.cos(A(edge[i+1],f1)),.60+.55*math.sin(A(edge[i+1],f1))),(x,.47*math.cos(A(edge[i],f1)),.60+.55*math.sin(A(edge[i],f1)))],[(0,1,2,3)],gl)
-    for k in range(9): x=rs.uniform(-1.2,1.2);y=.66+rs.uniform(0,.30);prism([(x,y),(x+rs.uniform(.06,.14),y+rs.uniform(-.03,.05)),(x+rs.uniform(.0,.08),y+rs.uniform(.06,.13))],.012,(0,0,0),mat('shd',color=(.62,.76,.80),rough=.1),.0)
+    box(1.10,.03,.17,(.30,.565,.26),d,.01);[cyl(.022,.02,(-.12+k*.10,.585,.345),mat('ld%d'%k,color=c,rough=.3),12,axis='y') for k,c in enumerate(((.42,.06,.05),(.10,.12,.13),(.10,.12,.13),(.10,.12,.13)))];box(.36,.02,.11,(.58,.580,.29),mat('scr2',color=(.05,.10,.12),rough=.15),.004);box(.22,.025,.10,(-.72,.572,.30),C('tg',(.55,.53,.47),.8),.003)
     tube([(-L/2-.02,.2,.35),(-L/2-.22,.34,.12),(-L/2-.10,.62,.03),(-L/2+.4,.78,.025)],.030,d,8,8);tube([(-L/2-.02,-.1,.40),(-L/2-.30,.10,.20),(-L/2-.34,.55,.03)],.024,d,8,8)
 def wavescreen():
     """캡슐 옆 모니터: 나란히 물결치는 두 줄기 파형"""

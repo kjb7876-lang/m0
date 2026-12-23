@@ -34769,18 +34769,18 @@
     },
     {
       "path": "assets/r1620/atlas/rgset2.webp",
-      "bytes": 124502,
-      "sha256": "ce66b519b89885b953f99c656527a371c6fe1c7387c2bf25c42f38fd2d621155"
+      "bytes": 123318,
+      "sha256": "6777d0090639d0a79cc9883e7307d14c6cffd8a391a8601663dc9855b586de1c"
     },
     {
       "path": "assets/r1620/atlas/rgset3.webp",
-      "bytes": 123828,
-      "sha256": "fc93f8776ed6a926672401fd462f568c213b7337e20ba138e9922aac576f737f"
+      "bytes": 150490,
+      "sha256": "5529c1b553006eb8b8479f73ff57cd98e4a390b2473f2dd4306e12e416911fa7"
     },
     {
       "path": "assets/r1620/atlas/rgset4.webp",
-      "bytes": 118400,
-      "sha256": "4f31c64383161ce99af62b810daf21b4b77be4e283b13f7ef5ab883bcda276f1"
+      "bytes": 118478,
+      "sha256": "63c4393fd10b50276030dddbee740e4bb5d79f0e36a00ffade013e9d346dbba9"
     },
     {
       "path": "assets/r1620/atlas/s01.webp",
@@ -34879,8 +34879,8 @@
     },
     {
       "path": "assets/r1620/tiles/burntaltar.webp",
-      "bytes": 27124,
-      "sha256": "c3d477c0a18f1dfeba3a09819cbc51f0c3a8e5073d3b8e597dd24b12b2ebb687"
+      "bytes": 34108,
+      "sha256": "064b82b556c900efd0515ac89e7308697e3984b4d76bb6d7680c97a719a039b5"
     },
     {
       "path": "assets/r1620/tiles/clinic.webp",
@@ -34889,23 +34889,23 @@
     },
     {
       "path": "assets/r1620/tiles/dogyeomstudio.webp",
-      "bytes": 32390,
-      "sha256": "2db11545ca7c319fb6ba1c12e6b9c14ee6762ee4dcb2d98ef1ccec2dd5a047e4"
+      "bytes": 36298,
+      "sha256": "672f53d57ac6bab872699d9e31e40277ec3a744ff0d97370c8ad5443a0d4632c"
     },
     {
       "path": "assets/r1620/tiles/kairocorridor.webp",
-      "bytes": 24044,
-      "sha256": "3022d36fdc6ae8dc6a6a4bec597e0183b0647d744f96b3e178185f14e04d1b5e"
+      "bytes": 33324,
+      "sha256": "1c097d595e0217366935b34e6013def338520798f0c017e5c25a56f0f106c8cb"
     },
     {
       "path": "assets/r1620/tiles/lamp14ward.webp",
-      "bytes": 24870,
-      "sha256": "add2bb62c2be979189e19c3f05814d50a6ede55edce0c7c03a6cb0105b125707"
+      "bytes": 29648,
+      "sha256": "f023757285fc977aedb44cc2c00829d7403163ddd9d6bc5dcbd95c7c399f0fb7"
     },
     {
       "path": "assets/r1620/tiles/lastline.webp",
-      "bytes": 32056,
-      "sha256": "00902157603176c07907562b90b5d69b4e7f9f5594e9198920d4094014c67504"
+      "bytes": 38540,
+      "sha256": "91ea1911556faf15cd39d505cc11b7a1adff925e076d84aa7bcc1e3d0e9bd5d4"
     },
     {
       "path": "assets/r1620/tiles/nightfield.webp",
@@ -34914,8 +34914,8 @@
     },
     {
       "path": "assets/r1620/tiles/palacegarden.webp",
-      "bytes": 60618,
-      "sha256": "595aa3335b8072b3e5fd74305768310a99ea41bc03ece1ffdb0730b5605fb3b5"
+      "bytes": 62356,
+      "sha256": "defa3288d420727548a82cd91d662a00b9ac9e740c9126e321d8a9dff85feeb1"
     },
     {
       "path": "assets/r1620/tiles/pillarring.webp",
@@ -34934,8 +34934,8 @@
     },
     {
       "path": "assets/r1620/tiles/twocastle.webp",
-      "bytes": 35328,
-      "sha256": "21aaea4b3ff315793c4b6cb13720f34c2d5a100b10dbe862209933b45f15ac2c"
+      "bytes": 42696,
+      "sha256": "a34b44309767eb55d513a065ae84d455c080a29f14e5850081059e8e139cbd5d"
     },
     {
       "path": "assets/r163/pixelfx/collect-burst.webp",
@@ -88929,8 +88929,8 @@
     },
     {
       "path": "samong-mood-r123.js",
-      "bytes": 81230,
-      "sha256": "04e8f50827d9a057d710c24a4379ab6936adfc5d8522189073dd919813c2da30"
+      "bytes": 81536,
+      "sha256": "824a46a561336c37220b3a5827691c04f75b336c3e2eb0398f3f05a71a3e2b57"
     },
     {
       "path": "samong-p-art-r976.js",
@@ -88969,8 +88969,8 @@
     },
     {
       "path": "samong-set-r1620-data.js",
-      "bytes": 12724,
-      "sha256": "a1cdfb8591220218dce5a257a7acb731bd33abe1487c98bbc64a51addc61c907"
+      "bytes": 12749,
+      "sha256": "3dc63d1192ca78a52be3d68657a60ba6edd13d7b7c30ddbb7694b0387d80f489"
     },
     {
       "path": "samong-set-r1620.js",
@@ -88979,8 +88979,8 @@
     },
     {
       "path": "samong-set-r1621-rg.js",
-      "bytes": 30598,
-      "sha256": "e06dedc0bd823cacbfe69604da09bfe58cddeeeb79d9f9196df8509b76f53b32"
+      "bytes": 36134,
+      "sha256": "de606dc49a0d937ac9549348678d2c4e2658fc67244cba639d9c781a11839282"
     },
     {
       "path": "samong-shades-r200.js",
@@ -89819,7 +89819,7 @@
     }
   ],
   "fileCount": 17963,
-  "totalBytes": 2444808818,
+  "totalBytes": 2444880781,
   "webHTMLSha256": "4e8efa8f7fb22fac0b10514e632c6e9e034ac42a04618f789125149c88ee44ef",
   "largest": [
     {

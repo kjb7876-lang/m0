@@ -39,11 +39,12 @@ def chest(open_=False):
 def slit():
     """꿰맨 벽지가 벌어진 틈. 리본이 이 속으로 들어간다. 원점 = 틈 아래 끝, 벽 y=0"""
     dk=C('sld',(.012,.008,.010),1,noise=0,grime=0);th=mat('slt',color=(.020,.016,.018),rough=.7);pp=C('slp',(.27,.215,.20),.95,nscale=10)
-    H=.50;f=lambda t:.052*math.sin(math.pi*t)**.8*(1+.10*math.sin(8*t))
+    H=.62;f=lambda t:.074*math.sin(math.pi*t)**.8*(1+.10*math.sin(8*t))
+    hl=C('slh',(.105,.080,.078),1,noise=.2,grime=0);hs=[(f(t)*1.75+.016,H*(1.10*t-.05)) for t in np.linspace(0,1,19)];prism(hs+[(-x,z) for x,z in hs[::-1][1:-1]],.004,(0,.001,0),hl,.0,axis='y')   # 틈 둘레의 짧은 그늘
     lens=[(f(t),H*t) for t in np.linspace(0,1,19)];prism(lens+[(-x,z) for x,z in lens[::-1][1:-1]],.010,(0,.002,0),dk,.0,axis='y')
     for s in(-1,1):   # 말려 일어난 벽지 가장자리(고르게)
         P=[(s*(f(t)+.012),.012+.020*math.sin(math.pi*t),H*t) for t in np.linspace(.03,.97,14)];tube(P,.013,pp,8,3,r_end=.013)
-    for z in(.030,.085,H-.085,H-.030): tube([(-.062,.020,z-.010),(0,.034,z),(.062,.020,z+.010)],.0075,th,6,3)
+    for z in(.034,.095,H-.095,H-.034): tube([(-.062,.020,z-.010),(0,.034,z),(.062,.020,z+.010)],.0075,th,6,3)
 def pendant():
     """식탁 위 천장에서 내려온 장미빛 갓 등. 원점 = 갓 아래 끝"""
     b=BRASS();s=mat('pshade',color=(.50,.17,.17),rough=.9,noise=.22,nscale=8,emit=(1,.40,.22,.42));w=GLOW('pb',(1.0,.74,.44),.9);bk=mat('pcord',color=(.018,.014,.016),rough=.6)
