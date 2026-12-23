@@ -97,8 +97,8 @@ void main() {
  vec3 c=own*mix(uShade,uLit,band);
  float edge=1.-clamp(abs(dot(n,v)),0.,1.),side=smoothstep(-.35,.6,dot(normalize(n.xy+vec2(1e-5)),normalize(vec2(-.62,.78))));
 #ifdef BLADE83
- // 쇠: 하늘(위)과 땅(아래) 사이에 어두운 띠가 있는 반사. 손잡이·코등이(칼날 뿌리 아래)는 그림 그대로
- float steel=smoothstep(.030,.060,vB83.y);vec3 r=reflect(-v,n);float sky=smoothstep(-.10,.80,r.y)-.45*smoothstep(-.45,-.05,r.y)*smoothstep(.35,.0,r.y);
+ // 쇠: 하늘(위)과 땅(아래) 사이에 어두운 띠가 있는 반사. 손잡이·코등이·동호인(칼날 뿌리 아래)은 그림 그대로
+ float steel=smoothstep(.100,.108,vB83.y);vec3 r=reflect(-v,n);float sky=smoothstep(-.10,.80,r.y)-.45*smoothstep(-.45,-.05,r.y)*smoothstep(.35,.0,r.y);
  c=mix(c,own*(.80+.80*sky)+vec3(.050,.055,.065),steel);c+=steel*pow(max(dot(n,normalize(L+v)),0.),48.)*.30;
  // 화면에서 두세 화소 굵기밖에 안 되는 칼날에 면마다 다른 명암을 찍으면 끊긴 점선처럼 보인다 → 작을수록(uFar) 칼날 전체를 넓은 면 하나의 밝기로 고르게 칠한다
  vec3 f=normalize(vF83);if(dot(f,v)<0.)f=-f;c=mix(c,vec3(.74,.775,.81)*(.86+.30*smoothstep(-.10,.80,reflect(-v,f).y)),steel*uFar);
@@ -140,7 +140,7 @@ vec3 objectNormal=r1583Out;
 #include <begin_vertex>
 #include <skinning_vertex>
 #include <project_vertex>
-${blade?'keen(gl_Position,position);vI83=uFar*smoothstep(.030,.060,position.y);':''}
+${blade?'keen(gl_Position,position);vI83=uFar*smoothstep(.100,.108,position.y);':''}
 vec2 q=(projectionMatrix*vec4(transformedNormal,0.)).xy/uPx;float len=length(q);
 gl_Position.xy+=(len>1e-5?q/len*min(1.,len*1e3):vec2(0.))*uPx*uW${blade?'*(1.+.32*vI83)':''}*gl_Position.w;gl_Position.z+=.0004*gl_Position.w;
 }`,fragmentShader:`uniform vec3 uC;uniform float uA;${blade?'varying float vI83;':''}
@@ -220,7 +220,7 @@ function tend(k,now,root,w,h,px,ground,size){arm(k);outward(k.T,k.body.geometry)
 const NAME='r1305-hwando-3d-shared',TALL=1.75;let hooked=null,last=null;
 const host=()=>{const r=G(()=>window.__STORYWORLD_PHASE1__.controller.state.three,null);return r&&r.scene&&r.T?r:null;};
 function hostStep(r){let g=null;for(const o of r.scene.children)if(o.visible&&o.name===NAME){g=o;break;}if(!g||!own(g))return;const model=g.children.find(o=>/-3d-model$/.test(o.name||''));if(!model)return;const k=dress(r.T,model,'host');if(!k)return;last=k;
- for(const o of g.children)if(o!==model&&!o.userData.r1055Skip)o.traverse(mark);const q=r.projection||{},s=g.scale.y||1;tend(k,G(()=>time,performance.now()/1000),g,q.width||1280,q.height||720,s*TALL*(q.tile||34)*(q.zoom||1)*Math.sqrt(1.5),g.position.y,s);}
+ for(const o of g.children)if(o!==model&&!o.userData.r1055Skip)o.traverse(mark);const q=r.projection||{},s=g.scale.y||1,c=r.camera?.view,near=c&&c.enabled&&c.height>0&&c.fullHeight>0?c.fullHeight/c.height:1;/* 화면 일부만 크게 비출 때 */tend(k,G(()=>time,performance.now()/1000),g,q.width||1280,q.height||720,s*TALL*(q.tile||34)*(q.zoom||1)*Math.sqrt(1.5)*near,g.position.y,s);}
 function hook(){const r=host();if(!r||r.scene===hooked)return;const scene=r.scene,prev=scene.onBeforeRender;scene.onBeforeRender=function(...a){try{prev?.apply(this,a);}finally{try{hostStep(host()||r);}catch(e){fail(e);}}};hooked=scene;}
 // ── 탑 완전 3D ── 탑은 영웅 모델을 R1509 의 dress·arm·frame 으로 다룬다. 그 바깥에서 이 몸일 때만 겉칠을 바꾼다
 let cam=null,towerLook=null;

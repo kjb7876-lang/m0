@@ -16,29 +16,43 @@ async function open(q,viaEgo){const b=await chromium.launch({args:['--disable-de
   await p.waitForFunction(h=>{if(modal)closePanel(true);const g=window.__STORYWORLD_PHASE1__.controller.state.three.scene.children.find(o=>o.visible&&/^r1305-\w+-3d-shared$/.test(o.name||''));return g&&g.name==='r1305-'+h+'-3d-shared'&&!!g.getObjectByName('r1313-'+h+'-weapon');},id,{timeout:120000,polling:200});await p.waitForTimeout(1500);};
  await be('hwando');if(viaEgo){await be('ego');await be('hwando');}
  // 가상 시계. 같은 순간을 영웅(또는 칼)만 뺀 채 한 번 더 그려, 달라진 화소만 그 물건으로 본다
- await p.evaluate(()=>{const Q=[],V={ms:performance.now()};performance.now=()=>V.ms;window.requestAnimationFrame=cb=>{Q.push(cb);return Q.length;};
+ await p.evaluate(()=>{const Q=window.__queue=[],V={ms:performance.now()};performance.now=()=>V.ms;window.requestAnimationFrame=cb=>{Q.push(cb);return Q.length;};
   window.__step=(ms=1000/60)=>{V.ms+=ms;if(modal)closePanel(true);auto=false;player.hp=player.maxHp=99999;player.x=14.5;player.y=14.5;player.direction='right';const q=Q.splice(0);for(const cb of q)cb(V.ms);};
   Math.random=()=>.9973;const foe=room.enemies.find(e=>e.hp>0&&!e.boss&&!e.midboss);room.enemies.length=0;route.length=0;
   window.__foe=()=>{if(!room.enemies.includes(foe))room.enemies.push(foe);Object.assign(foe,{hp:1e7,maxHp:1e7,damage:0,speed:0,attack:null,x:player.x+1.45,y:player.y-1.45});target=foe.id;};
   const th=window.__STORYWORLD_PHASE1__.controller.state.three,cv=th.renderer.domElement,pad=document.createElement('canvas'),x=pad.getContext('2d',{willReadFrequently:true}),v=new th.T.Vector3();
   window.__hero=()=>th.scene.children.find(o=>o.visible&&/^r1305-\w+-3d-shared$/.test(o.name||''));window.__sword=o=>{for(let q=o;q;q=q.parent)if(/-weapon$/.test(q.name||''))return true;return false;};
-  const grab=()=>{const g=__hero();v.set(player.x,g.scale.y*.8,player.y).project(th.camera);const w=Math.round(cv.width*.3),h=Math.round(cv.height*.46);pad.width=w;pad.height=h;x.drawImage(cv,Math.round((v.x+1)/2*cv.width-w/2),Math.round((1-v.y)/2*cv.height-h/2),w,h,0,0,w,h);return x.getImageData(0,0,w,h).data;};
-  window.__mask=pick=>{__step(0);const a=grab(),was=[];__hero().traverse(o=>{if(o.isMesh&&o.visible&&pick(o))for(const m of [].concat(o.material))if(m.colorWrite&&!was.includes(m))was.push(m);});for(const m of was)m.colorWrite=false;/* 겹 번호와 visible 은 본체가 장면마다 다시 넣는다 */__step(0);const b=grab();for(const m of was)m.colorWrite=true;let n=0,hot=0,sum=0;for(let i=0;i<a.length;i+=4){if(Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2])<48)continue;const L=.2126*a[i]+.7152*a[i+1]+.0722*a[i+2];n++;sum+=L;if(L>238)hot++;}return {n,hot:n?+(hot/n).toFixed(4):0,mean:n?Math.round(sum/n):0};};
-  for(let i=0;i<120;i++){player.attackCD=9;__step();}});
+  const lum=(d,i)=>.2126*d[i]+.7152*d[i+1]+.0722*d[i+2],grab=(box=[])=>{const g=__hero();v.set(player.x,g.scale.y*.8,player.y).project(th.camera);const w=Math.round(cv.width*.3),h=Math.round(cv.height*.46);box[0]=Math.round((v.x+1)/2*cv.width-w/2);box[1]=Math.round((1-v.y)/2*cv.height-h/2);pad.width=w;pad.height=h;x.drawImage(cv,box[0],box[1],w,h,0,0,w,h);return x.getImageData(0,0,w,h).data;};
+  window.__mask=pick=>{__step(0);const a=grab(),was=[];__hero().traverse(o=>{if(o.isMesh&&o.visible&&pick(o))for(const m of [].concat(o.material))if(m.colorWrite&&!was.includes(m))was.push(m);});for(const m of was)m.colorWrite=false;/* 겹 번호와 visible 은 본체가 장면마다 다시 넣는다 */__step(0);const b=grab();for(const m of was)m.colorWrite=true;let n=0,hot=0,sum=0;for(let i=0;i<a.length;i+=4){if(Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2])<48)continue;const L=lum(a,i);n++;sum+=L;if(L>215)hot++;}return {n,hot:n?+(hot/n).toFixed(4):0,mean:n?Math.round(sum/n):0};};
+  // 칼날의 이어짐: 날 뿌리에서 칼끝까지 한 화소씩 가며, 줄에 직각으로만 ±2.5px 를 살펴 칼을 뺀 화면보다 25 넘게 밝은 화소가 있는 걸음의 비율(1 = 끊긴 데 없는 밝은 한 줄).
+  //  칼을 빼도 화면이 그대로인 걸음(밝기 차 4 아래)은 몸이나 이펙트에 가린 자리라 세지 않는다. 보이는 걸음이 5 아래면 재지 않는다
+  //  칼 자리는 칼을 그리는 바로 그때 읽는다(그린 뒤에는 내딛은 만큼이 되돌려져 있다)
+  const w=__hero().getObjectByName('r1313-hwando-weapon'),tip=w.getObjectByName('BladeTip');let main=null,ends=null;w.traverse(o=>{if(o.isMesh&&!o.material.userData?.r1305Ink&&o.geometry.attributes.position.count>(main?main.geometry.attributes.position.count:0))main=o;});
+  {const was=main.onBeforeRender;main.onBeforeRender=function(r,s,c,...z){was?.call(this,r,s,c,...z);tip.updateWorldMatrix(true,false);ends=[.2,.96].map(y=>{tip.parent.localToWorld(v.set(tip.position.x*y*y,tip.position.y*y,0)).project(c);return [(v.x+1)/2*cv.width,(1-v.y)/2*cv.height];});};}
+  window.__solid=()=>{const g=__hero(),box=[];
+   const on=grab(box),was=[];g.traverse(o=>{if(o.isMesh&&o.visible&&__sword(o))for(const m of [].concat(o.material))if(m.colorWrite&&!was.includes(m))was.push(m);});for(const m of was)m.colorWrite=false;__step(0);const off=grab(box);for(const m of was)m.colorWrite=true;
+   const [a,b]=ends.map(e=>[e[0]-box[0],e[1]-box[1]]),len=Math.hypot(b[0]-a[0],b[1]-a[1]);if(len<14)return null;const n=Math.ceil(len),nx=-(b[1]-a[1])/len,ny=(b[0]-a[0])/len;let good=0,seen=0;
+   for(let i=0;i<=n;i++){let best=-999,any=0;for(let s=-2.5;s<=2.5;s+=.5){const px=Math.round(a[0]+(b[0]-a[0])*i/n+nx*s),py=Math.round(a[1]+(b[1]-a[1])*i/n+ny*s),k=(py*pad.width+px)*4;if(px<0||py<0||px>=pad.width||py>=pad.height)continue;const d=lum(on,k)-lum(off,k);best=Math.max(best,d);any=Math.max(any,Math.abs(d));}if(any<4)continue;seen++;if(best>=25)good++;}
+   return seen<5?null:+(good/seen).toFixed(2);};
+  });
+ // 시계를 바꾸기 전에 걸린 진짜 장면이 한 번 지나가야 그다음부터 손으로 넘길 수 있다(안 기다리면 아무것도 안 그린 채 재게 된다)
+ await p.waitForFunction(()=>window.__queue.length>0,null,{timeout:60000,polling:50});await p.evaluate(()=>{for(let i=0;i<120;i++){player.attackCD=9;__step();}});
  return {b,p,errs,got,bad};}
 const shot=async(p,n)=>{if(OUT){fs.mkdirSync(OUT,{recursive:true});fs.writeFileSync(`${OUT}/${n}.png`,Buffer.from((await p.evaluate(()=>{__step(0);return window.__STORYWORLD_PHASE1__.controller.state.three.renderer.domElement.toDataURL('image/png');})).split(',')[1],'base64'));}};
 const body=p=>p.evaluate(()=>__mask(o=>!__sword(o)));
+// 이어 베기 한 바퀴를 여섯 장면마다. 칼날이 카메라 쪽을 봐 14화소보다 짧게 비치는 장면은 뺀다
+const cuts=p=>p.evaluate(()=>{const A=window.__STORYWORLD_HWANDO_BODY_R1583__,S=[];let m=A.inspect().smears;for(let i=0;i<40;i++){player.attackCD=9;__step();}const idle=A.inspect().smears-m;m=A.inspect().smears;player.attackCD=0;
+ for(let i=0;i<232;i++){__foe();if(!(player.attackCD>0))basicAttack(true);__step();if(i%6===3){const s=__solid();if(s!==null)S.push([s,i]);}}
+ S.sort((a,b)=>a[0]-b[0]);return {idle,sm:A.inspect().smears-m,n:S.length,low:S.slice(0,8).map(q=>q.join('@')),broken:S.filter(q=>q[0]<.85).length,mean:+(S.reduce((a,q)=>a+q[0],0)/S.length).toFixed(3)};});
 {const {b,p,errs,got,bad}=await open('',true);
  ok('① 새 몸·두건·칼을 받고 예전 몸과 두건은 안 받음',['r1583/hwando-3d.glb','r1583/hwando-hood.bin','r1313/hwando-r1583.glb'].every(f=>got.some(u=>u.startsWith('assets/'+f)))&&!got.some(u=>/r1302\/hwando-3d|r1580\/hwando|r1550\/hwando/.test(u))&&!bad.length,got);
  const i=await p.evaluate(()=>window.__STORYWORLD_HWANDO_BODY_R1583__.inspect());ok('② 겉칠을 입고 칼도 새 칼, 물러난 적 없음',i.on&&i.dressed>=1&&i.armed===i.dressed&&i.outlines===3*i.dressed&&i.where==='host'&&i.sword===true&&i.fellBack===0&&i.swordFellBack===0,i);
  const s=await p.evaluate(()=>{const g=__hero(),e=g.getObjectByName('BladeTip').parent.matrixWorld.elements;return Math.hypot(e[0],e[1],e[2])/g.scale.x;});ok('③ EGO 를 거쳐 와도 칼 크기는 한 번만 1.1배(.8755×1.1)',Math.abs(s-.8755*1.1)<.004,+s.toFixed(4));
  const a=await body(p);await shot(p,'new');
- const c=await p.evaluate(()=>{const A=window.__STORYWORLD_HWANDO_BODY_R1583__,k=A.look(),px=[],bare=[],edge=o=>__sword(o)&&o.name!=='r1583-sword-smear';let m=A.inspect().smears;for(let i=0;i<40;i++){player.attackCD=9;__step();}const idle=A.inspect().smears-m;m=A.inspect().smears;player.attackCD=0;
-  for(let i=0;i<232;i++){__foe();if(!(player.attackCD>0))basicAttack(true);__step();if(i%6===3){px.push(__mask(edge).n);const f=k.U.uThin.value;k.thin=false;f.w=0;bare.push(__mask(edge).n);k.thin=true;}}
-  const q=v=>[...v].sort((a,b)=>a-b);return {idle,sm:A.inspect().smears-m,keep:q(px).slice(0,5),bare:q(bare).slice(0,5),n:px.length};});
- ok('⑤ 이어 베는 내내 칼날이 보임(칼이 차지한 화소, 적은 순서 다섯: 지킴 / 안 지킴)',c.keep[0]>=20&&c.keep[0]>c.bare[0],c);ok('⑥ 칼의 흐림은 서 있을 때 0, 벨 때 나옴',c.idle===0&&c.sm>=12,[c.idle,c.sm]);
+ const c=await cuts(p);ok('⑥ 칼의 흐림은 서 있을 때 0, 벨 때 나옴',c.idle===0&&c.sm>=12,[c.idle,c.sm]);
  const mo=await p.evaluate(()=>[window.__STORYWORLD_HWANDO_MOTION_R1581__,window.__STORYWORLD_HWANDO_BODY_R1583__,window.__STORYWORLD_HERO_FEET_R1582__].map(x=>x.inspect()).map(i=>[i.errors,i.lastError]));ok('⑦ 오류 0',!errs.length&&mo.every(e=>!e[0]),[errs,mo]);await b.close();
- const O=await open('?body83=0'),o=await body(O.p);await shot(O.p,'old');
- ok('④ 하얗게 날아간 화소 2% 아래이고 예전 몸의 절반 아래',a.n>400&&a.hot<=.02&&a.hot<=o.hot*.5&&a.mean>70&&a.mean<190,{새:a,예전:o});
+ const O=await open('?body83=0'),o=await body(O.p);await shot(O.p,'old');const d=await cuts(O.p);
+ ok('⑤ 이어 베는 동안 칼날이 끊기지 않는 밝은 한 줄(8할 5푼 아래인 장면이 1할 5푼 이하, 평균 .92 위), 끊긴 장면이 예전 칼의 절반 아래',c.n>=30&&c.broken<=c.n*.15&&c.mean>=.92&&c.broken/c.n<.5*d.broken/d.n,{새:c,예전:d});
+ ok('④ 하얗게 날아간 화소(밝기 215 위) 1% 아래, 예전 몸은 2% 위',a.n>400&&a.hot<=.01&&o.hot>.02&&a.mean>70&&a.mean<190,{새:a,예전:o});
  ok('⑧ 끄면 R1580 몸, 새 겉칠 없음, 오류 0',O.got.some(u=>u.startsWith('assets/r1580/hwando-3d.glb'))&&!O.got.some(u=>/r1583/.test(u))&&await O.p.evaluate(()=>window.__STORYWORLD_HWANDO_BODY_R1583__.look()===null)&&!O.errs.length,[O.got,O.errs]);await O.b.close();}
 console.log(fail?'R1583 BROWSER FAIL '+fail:'R1583 BROWSER PASS');process.exit(fail?1:0);
