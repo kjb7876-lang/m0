@@ -53,9 +53,9 @@ const CSS='#r1641Cut{position:absolute;top:28%;width:clamp(200px,28%,420px);heig
  +'#r1641Edge{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0}';
 function layerEl(id,tag){const s=document.getElementById('stage')||document.body;if(!document.getElementById('r1641Css')){const c=document.createElement('style');c.id='r1641Css';c.textContent=CSS;(document.head||s).appendChild(c);}const n=document.createElement(tag);n.id=id;n.style.pointerEvents='none';n.setAttribute('aria-hidden','true');s.appendChild(n);return n;}
 let cut=null;
-/* 휴대폰에서는 화면 가장자리의 회피·영웅 단추(왼쪽은 나침반)가 카드를 덮는다 → 카드가 통째로 단추 안쪽에 선다. 가로는 카드가 아니라 화면 테두리로 잰다 */
+/* 휴대폰에서는 화면 가장자리의 회피·영웅 단추와 왼쪽 나침반(단추가 아니라 div)이 카드를 덮는다 → 카드가 통째로 단추 안쪽에 선다. 가로는 카드가 아니라 화면 테두리로 잰다 */
 function clearCard(left){const S=card.style;S.left=S.right='';S.transform='none';card.gap=0;G(()=>{const s=(card.parentElement||document.body).getBoundingClientRect(),c=card.getBoundingClientRect();let gap=0;
- for(const el of document.querySelectorAll('button')){const b=el.getBoundingClientRect();if(!(b.width>0&&b.height>0)||b.bottom<=c.top+6||b.top>=c.bottom-6)continue;const d=left?b.right-s.left:s.right-b.left;if(d>0&&d<c.width*.6)gap=Math.max(gap,d);}
+ for(const el of document.querySelectorAll('button,#navCompassR100')){const b=el.getBoundingClientRect();if(!(b.width>0&&b.height>0)||b.bottom<=c.top+6||b.top>=c.bottom-6)continue;const d=left?b.right-s.left:s.right-b.left;if(d>0&&d<c.width*.6)gap=Math.max(gap,d);}
  if(gap){card.gap=Math.round(gap+12);S[left?'left':'right']=card.gap+'px';card.className+=' f';}});}
 /* 머리 장식·치켜든 무기의 꼭대기(칸 안 px). 표의 키(vis)는 몸만 잰 값이라 그대로 두면 장식이 카드 위로 잘린다. 여섯 자세 가운데 가장 높은 줄, 못 재면 NaN */
 function crest(P,im){if(P.rect||!(P.n>0))return NaN;return G(()=>{const N=32,n=Math.min(6,P.n),c=document.createElement('canvas');c.width=n*N;c.height=N;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,n*P.cell,P.cell,0,0,n*N,N);const d=x.getImageData(0,0,n*N,N).data;if(d.length!==n*N*N*4)return NaN;
