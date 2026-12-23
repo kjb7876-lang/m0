@@ -4,7 +4,7 @@
 //  ④ 동작(숨김·보존·되돌림·막힘·등불·벽 그림 크기·끄기·본편 영향 없음)  ⑤ 함께 고친 덧씌우기(R113 접지·R300/R123 빛 웅덩이)
 //  node r1620-cpu-check.cjs --dump → 놓인 자리를 JSON 으로(그림 검사 r1620-art-check.py 가 읽는다)
 'use strict';
-const crypto=require('crypto'),{fs,path,vm,R96,ROOT,SRC,RT,rd,NAMES,world,engine,webp}=require('./lib.cjs');
+const crypto=require('crypto'),{fs,path,vm,R96,ROOT,SRC,RT,rd,NAMES,PACKS,world,engine,webp}=require('./lib.cjs');
 const DUMP=process.argv.includes('--dump');let bad=0,n=0;const ok=(m,c,d)=>{n++;if(!c)bad++;if(!DUMP&&(!c||process.env.VERBOSE))console.log((c?'PASS ':'FAIL ')+m+(c||d===undefined?'':' :: '+(typeof d==='string'?d:JSON.stringify(d)).slice(0,400)));};
 const src=rd(path.join(SRC,NAMES.engine)),dataSrc=rd(path.join(SRC,NAMES.data));
 if(!src||!dataSrc){console.log('FAIL client-source 에 '+NAMES.engine+'·'+NAMES.data+' 가 없다');console.log('R1620 CPU 0/1 통과');process.exit(1);}
@@ -13,7 +13,7 @@ if(!src||!dataSrc){console.log('FAIL client-source 에 '+NAMES.engine+'·'+NAMES
 const sha=b=>crypto.createHash('sha256').update(b).digest('hex'),man=new Map(JSON.parse(rd(path.join(R96,'runtime-manifest.json'))).files.map(f=>[f.path,f.sha256])),inputs=new Set(JSON.parse(rd(path.join(R96,'runtime-inputs.json'))).textPaths);
 for(const f of[NAMES.engine,NAMES.data,'play-r113.js','light-atmos-r300.js','dark-r123.js']){const a=rd(path.join(SRC,f)),b=rd(path.join(RT,f));ok(f+' 배포 사본·목록 해시가 원본과 같다',a&&a===b&&man.get(f)===sha(b)&&inputs.has(f));}
 const html=rd(path.join(RT,'index.html')),tag=f=>'<script src="./'+f+'"></script>';
-ok('태그: 자료 바로 다음 줄에 엔진, 한 번씩',html.split(tag(NAMES.data)+'\n'+tag(NAMES.engine)).length===2&&html.split(NAMES.engine+'"').length===2&&html.split(NAMES.data+'"').length===2);
+ok('태그: 바탕 자료, 장마다의 자료 묶음, 엔진이 이어진 줄에 한 번씩',html.split([NAMES.data,...PACKS,NAMES.engine].map(tag).join('\n')).length===2&&PACKS.every(f=>html.split(f+'"').length===2)&&html.split(NAMES.engine+'"').length===2&&html.split(NAMES.data+'"').length===2);
 {const hooks=[],timers=[],e=engine({base:{document:{readyState:'loading',addEventListener:(k,f)=>hooks.push([k,f])},setTimeout:f=>timers.push(f)}}),b0=e.sb.drawProp,late=[];ok('읽는 동안에는 아무것도 감싸지 않는다(다른 덧씌우기가 나중에 읽혀도 순서가 뒤집히지 않게)',hooks.length===1&&hooks[0][0]==='DOMContentLoaded'&&Object.keys(e.sb.__STORYWORLD_TILES_R118__.regions).length===0);
  e.sb.drawProp=function(p){late.push(p.id);return b0.call(this,p);};hooks[0][1]();ok('화면 준비 뒤 다음 순서까지 미룬다',timers.length===1&&Object.keys(e.sb.__STORYWORLD_TILES_R118__.regions).length===0);timers[0]();
  e.sb.drawProp({id:'r1620:x',r1620:'none'});e.sb.drawProp({id:'plain'});ok('맨 바깥에서 감싼다: 나중에 읽힌 덧씌우기(그림자·뒤집기)가 이 조형물에는 붙지 않고, 다른 조형물에는 그대로 붙는다',late.join()==='plain'&&Object.keys(e.sb.__STORYWORLD_TILES_R118__.regions).length>0,late);}
@@ -31,7 +31,7 @@ const size={};for(const[k,a]of Object.entries(D.atlas)){const s=webp(path.join(R
  for(const id of ids)for(const p of D.zone[id].props||[])if(p[3]?.alt)used.add(p[3].alt);const idle=Object.keys(D.art).filter(k=>!used.has(k));ok('쓰지 않는 그림이 묶음에 남아 있지 않다(군더더기 없음)',!idle.length,idle);}
 {const w=[];for(const[id,l]of Object.entries(D.look)){const s=webp(path.join(RT,l.dir+l.file+'.webp'));if(!s||s[0]!==2048||s[1]!==1024||!man.has(l.dir+l.file+'.webp')||!Number.isInteger(l.floor)||!Number.isInteger(l.wall)||!W.zones.has(id))w.push([id,l.file,s]);}ok('바닥·벽 그림: 2048×1024, 목록에 있음, 구역 id 맞음',!w.length,w);
  ok('꾸민 구역은 저마다 바닥·벽 그림이 있다',ids.every(id=>D.look[id]),ids.filter(id=>!D.look[id]));}
-{const want=new Set([...Object.values(D.atlas).map(a=>a[0]),...Object.values(D.look).map(l=>l.dir+l.file+'.webp'),...ids.flatMap(id=>(D.zone[id].decal||[]).map(d=>d[0])),...Object.values(D.chest||{}).map(c=>c[0])]),have=[];const walk=d=>{for(const f of fs.existsSync(path.join(RT,d))?fs.readdirSync(path.join(RT,d),{withFileTypes:true}):[])f.isDirectory()?walk(d+'/'+f.name):have.push(d+'/'+f.name);};walk('assets/r1620');
+{const want=new Set([...Object.values(D.atlas).map(a=>a[0]),...Object.values(D.look).map(l=>l.dir+l.file+'.webp'),...ids.flatMap(id=>(D.zone[id].decal||[]).map(d=>d[0])),...Object.values(D.chest||{}).map(c=>c[0]),...Object.values(D.clue||{}).map(c=>c[0])]),have=[];const walk=d=>{for(const f of fs.existsSync(path.join(RT,d))?fs.readdirSync(path.join(RT,d),{withFileTypes:true}):[])f.isDirectory()?walk(d+'/'+f.name):have.push(d+'/'+f.name);};walk('assets/r1620');
  ok('assets/r1620 의 파일은 모두 쓰이고, 쓰는 파일은 모두 있다',have.every(f=>want.has(f))&&[...want].every(f=>man.has(f)&&fs.existsSync(path.join(RT,f))),{안쓰임:have.filter(f=>!want.has(f)),없음:[...want].filter(f=>!man.has(f))});}
 //  같은 맵 되풀이: 꾸민 두 구역이 바닥·벽도 같고 조형물 구성까지 거의 같으면 안 된다
 {const bag=id=>{const m=new Map();for(const p of D.zone[id].props||[]){const k=p[0].replace(/_(n|s|w|e)$/,'');m.set(k,(m.get(k)||0)+1);}return m;},same=(a,b)=>{let i=0,u=0;for(const k of new Set([...a.keys(),...b.keys()])){i+=Math.min(a.get(k)||0,b.get(k)||0);u+=Math.max(a.get(k)||0,b.get(k)||0);}return u?i/u:1;},w=[];
@@ -53,7 +53,7 @@ for(const id of ids){const L=W.layoutOf(id),z=D.zone[id],box=z.solid||[],wall=(x
  w=(z.lamp||[]).filter(l=>!on(l[0],l[1])||!(l[2]>0&&l[2]<=8)||(l[3]&&!(l[3].length===3&&l[3].every(v=>v>=0&&v<=1.2))));ok(N+'빛 웅덩이는 바닥 위, 반지름 8 이하',!w.length,w);
  w=(z.decal||[]).filter(d=>!(d[3]>d[1]&&d[4]>d[2])||!on((d[1]+d[3])/2,(d[2]+d[4])/2));ok(N+'깔개는 바닥 위',!w.length,w);
  dump[id]={title:t,rows:rows.filter(p=>p.r1620!=='wire').map(p=>({k:p.r1620,x:p.gx,y:p.gy,bx:p.bx,by:p.by,up:p.up,flip:p.flip,wall:p.wall})),walls:L.walls.filter(q=>!q.decorative).map(q=>[q.x,q.y,q.width,q.depth,q.height]),cells:L.floorCells};}
-if(DUMP){fs.writeSync(1,JSON.stringify({atlas:D.atlas,art:D.art,look:D.look,chest:D.chest,zone:dump}));process.exit(0);}
+if(DUMP){fs.writeSync(1,JSON.stringify({atlas:D.atlas,art:D.art,look:D.look,chest:D.chest,zone:dump,raw:D.zone}));process.exit(0);}
 
 // ---- ④ 동작 ----------------------------------------------------------------------------------
 const T1=ids[0],mk=(id,extra={})=>({id:'dist04',layer:'DREAM',samongR103:{zone:id},samongR115:{zone:id},enemies:[],exploration:{...W.layoutOf(id),surface:{art:{path:'a.png',wallRect:[0,0,85,291]}}},props:[],...extra});
@@ -114,7 +114,8 @@ const generic=[{id:'r115:x:s:crate:0',r115Prop:true},{id:'r123:x:tree:0',r123Dec
   let q=h[0],hold=0;for(let i=0;i<20;i++)hold+=q&&a(q,3+i/20*.9)===a(q,3)?1:0;ok('한 초 동안은 가만히 있다가 뛴다(미끄러지지 않음)',hold>=17,hold);}
  {const s={ribbon:none,wire:none,...(engine({base:{settings:{reducedMotion:true}}}).A.motion||{})},q=(z1.ribbon||[])[0],w=(z2.wire||[])[0];ok("'움직임 줄이기'를 켜면 리본·실이 서 있다",!!q&&!!w&&far(s.ribbon(q,1.3),s.ribbon(q,4.9))===0&&far(s.wire(w,0,1.3),s.wire(w,0,4.9))===0);}}
 //  ① 바닥: 벽 가까이는 어둡게, 빛은 장면의 가운데(식탁·미카엘라)로 모은다
-for(const id of ids){const z=D.zone[id],w=[];for(const R of W.zones.get(id).z.rooms){const v=(z.vig||[]).find(v=>Math.abs(v[0]-R.x)<=.5&&Math.abs(v[1]-R.y)<=.5&&Math.abs(v[2]-R.x-R.w)<=.5&&Math.abs(v[3]-R.y-R.h)<=.5);if(!v)w.push(R.name+' 없음');else if(!(v[5]>=.3&&v[5]<=.8&&v[4]>=1.5&&v[4]<=Math.min(R.w,R.h)*.48))w.push([R.name,v]);}
+//    (둥근 마당·미로·여러 방이 이어진 구역은 방 네모(vig) 대신 바닥 모양대로 어두워지는 edge 를 쓴다)
+for(const id of ids){const z=D.zone[id],w=[];if(z.edge&&!(z.edge[0]>=1.2&&z.edge[1]>=.25&&z.edge[1]<=.8))w.push(['edge',z.edge]);for(const R of z.edge?[]:W.zones.get(id).z.rooms){const v=(z.vig||[]).find(v=>Math.abs(v[0]-R.x)<=.5&&Math.abs(v[1]-R.y)<=.5&&Math.abs(v[2]-R.x-R.w)<=.5&&Math.abs(v[3]-R.y-R.h)<=.5);if(!v)w.push(R.name+' 없음');else if(!(v[5]>=.3&&v[5]<=.8&&v[4]>=1.5&&v[4]<=Math.min(R.w,R.h)*.48))w.push([R.name,v]);}
  ok(id.replace('sz115-','')+' 방마다 벽 쪽 바닥이 어두워지고 가운데는 남는다',!w.length,w);
  const g=z.glow||[];ok(id.replace('sz115-','')+' 장면의 가운데에 빛이 모인다(바닥 위, 세기 .5 이하)',g.length>=1&&g.length<=16&&g.every(q=>q[2]>0&&q[2]<=8&&q[3]>0&&q[3]<=8&&q[5]>0&&q[5]<=.5),g.slice(0,3));}
 {const on=(id,x,y)=>(D.zone[id].glow||[]).some(q=>((x-q[0])/q[2])**2+((y-q[1])/q[3])**2<.5),t=D.zone['sz115-S01-3'].props.filter(p=>/^s01_table/.test(p[0])),m=D.zone['sz115-RG-11'].props.find(p=>p[0]==='rg_michaela');ok('빛은 식탁 위와 미카엘라 자리에 모인다',t.length>5&&t.every(p=>on('sz115-S01-3',p[1],p[2]))&&on('sz115-RG-11',m[1],m[2]));}
@@ -154,4 +155,10 @@ for(const id of ids){const z=D.zone[id],w=[];for(const R of W.zones.get(id).z.ro
 {const m=rd(path.join(SRC,'play-r113.js')).match(/const FIXED_ID=(\/.*?\/);/),re=m&&vm.runInNewContext(m[1]);ok('R113 접지: r1620: 은 옮기지 않고, 원래 목록·일반 조형물 판정은 그대로',re&&re.test('r1620:sz115-RG-11:3')&&['ward-1','r83x','door-1','gate','portal','exit','r92:light','r103:back','chest','r71:point-drop'].every(s=>re.test(s))&&!re.test('r115:x')&&!re.test('xr1620:1'));}
 for(const f of['light-atmos-r300.js','dark-r123.js']){const s=rd(path.join(SRC,f)),i=s.indexOf('function lightsOf(r){');let d=0,j=i;for(;j<s.length;j++){if(s[j]==='{')d++;if(s[j]==='}'&&--d===0)break;}const fn=s.slice(i,j+1),own=[{x:1,y:2,r:3,c:[1,1,1]}],run=set=>{const c={window:set?{__STORYWORLD_SAMONG_SET_R1620__:{lamps:r=>r.dressed?own:null}}:{},lightCache:new WeakMap(),cache:new WeakMap(),isLight:p=>p.light,Math,Number,Object,Array,rowsOf:()=>[],LIGHT:/x/,MAX:9};vm.createContext(c);return vm.runInContext('('+fn+')',c);};
  let a,b,c;try{a=run(true)({dressed:true,props:[{light:true,x:9,y:9}]});}catch(e){a=String(e);}ok(f+' 꾸민 구역은 실제로 선 등만 빛난다',a===own,a);ok(f+' 등 색을 받는다',/l\.c\|\|warm|p\.c\?/.test(s));}
+//  3차 심사: 옛 바닥 무늬(R123 의 바늘땀·꽃잎·체커)는 화면 위 이펙트라 새로 꾸민 구역의 의자·손님 위에 겹쳤다 → 꾸민 구역에서는 그리지 않는다. 문 너머 그림자는 그대로
+{const s=rd(path.join(SRC,'samong-mood-r123.js')),i=s.indexOf('function ground(){');let d=0,j=i;for(;j<s.length;j++){if(s[j]==='{')d++;if(s[j]==='}'&&--d===0)break;}const fn=s.slice(i,j+1);
+ const run=(own,floor=true,api=true)=>{const room={},st={decals:[1],ghosts:[1]},log=[],c={prefs:{mood:true,floor},live:()=>true,dream:()=>true,cur:st,rooms:new Map([[room,st]]),room,ctx:{commands:[],save(){},restore(){}},player:{x:0,y:0},stats:{cmdsMax:0},scope:(o,f)=>f(),drawDecals:()=>log.push('무늬'),drawGhosts:()=>log.push('그림자'),window:{}};
+  if(api)c.window.__STORYWORLD_SAMONG_SET_R1620__={lamps:r=>{if(own==='오류')throw new Error('x');return r===room&&own?[]:null;}};vm.createContext(c);try{vm.runInContext('('+fn+')()',c);}catch(e){return String(e);}return log.join('·');};
+ ok('꾸민 구역: 옛 바닥 무늬를 그리지 않는다',run(true)==='그림자',run(true));ok('다른 구역: 옛 바닥 무늬 그대로',run(false)==='무늬·그림자',run(false));
+ ok('꾸밈 자료가 없거나 오류여도 옛 바닥 무늬 그대로',run(false,true,false)==='무늬·그림자'&&run('오류')==='무늬·그림자',[run(false,true,false),run('오류')]);ok('바닥 무늬 설정을 끄면 어디서나 없다',run(false,false)==='그림자',run(false,false));}
 console.log('R1620 CPU '+(n-bad)+'/'+n+' 통과');process.exit(bad?1:0);
