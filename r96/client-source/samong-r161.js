@@ -135,13 +135,14 @@ function dress(){if(!prefs.sculpture||!solo()||!samongRoom())return;const r=room
  const avoid=[L.entry,r.objective,L.samongR103?.exit,L.samongR103?.dais,L.samongR103?.centre].filter(p=>p&&Number.isFinite(p.x)),props=r.props||(r.props=[]);
  // R169(사용자 "서사와 관련된 조형물만, 너무 남발하지 않아 길을 막지 않도록 미적 감각 동원"): 방마다 하나만, 입구→목표·출구 길에서 2.5칸 넘게 떨어진
  //  사방이 트인 자리에 두고, 단서 기록(record·단서)이 있으면 그 곁(약 2.4칸)에 세워 기록을 지키는 것처럼 보이게 한다.
- const path=window.__STORYWORLD_PLAY_R169__?.pathCells?.(r)||null,marks=props.filter(p=>p.samongR103==='record'||p.r115Clue),open=(x,y)=>typeof blocked!=='function'||!blocked(x,y,.3,r);
+ const path=window.__STORYWORLD_PLAY_R169__?.pathCells?.(r)||null,marks=props.filter(p=>p.samongR103==='record'||p.r115Clue),gimmicks=props.filter(p=>p.r115Stmt!=null),open=(x,y)=>typeof blocked!=='function'||!blocked(x,y,.3,r);
  const offPath=(x,y)=>{if(!path)return true;for(let dx=-3;dx<=3;dx++)for(let dy=-3;dy<=3;dy++)if(path.has((Math.floor(x)+dx)+','+(Math.floor(y)+dy))&&Math.hypot(Math.floor(x)+dx+.5-x,Math.floor(y)+dy+.5-y)<2.5)return false;return true;};
  let h=hash(key),n=0,best=null,bs=1e9;
  for(let t=0;t<260;t++){h=Math.imul(h^(h>>>13),0x5bd1e995)>>>0;const c=cells[h%cells.length],x=c[0]+.5,y=c[1]+.5;
   if(avoid.some(p=>Math.hypot(p.x-x,p.y-y)<4.5))continue;if(props.some(p=>Math.hypot(p.x-x,p.y-y)<2.2))continue;
   if([[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]].some(([a,b])=>!open(x+a,y+b)))continue;// 좁은 곳·벽에 붙은 곳은 피한다
   if(!offPath(x,y))continue;
+  if(gimmicks.some(p=>{const u=x-p.x,n=y-p.y;return u+n>0&&u+n<9&&Math.abs(u-n)<2.6;}))continue;// R1643: 화면에서 대면 물건 바로 앞(키 126px 석상이 가리는 자리)은 피한다
   const d=marks.length?Math.min(...marks.map(m=>Math.hypot(m.x-x,m.y-y))):0,score=marks.length?Math.abs(d-2.4):t;if(score<bs){bs=score;best={x,y};}if(!marks.length)break;}
  if(best){props.push({id:'r161:sculpt:'+key+':0',path:SCULPT,x:best.x,y:best.y,height:118+(h%17),solid:false,autoTargetEligible6:false,visible:true,r80PresentationOnly:true,r161Sculpture:true,flip:!!(h&1)});n=1;stats.sculptures++;}
  if(n)image(SCULPT);}

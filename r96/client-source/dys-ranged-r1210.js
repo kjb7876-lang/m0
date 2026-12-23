@@ -272,7 +272,7 @@ function step(){
    else if(s.mode==='fire'){if(age>=FIRE_HOLD)s.mode=null;else{e.moving=false;e.r230At=now;}}
    continue;}
   if(solo()&&bossEligible(e,room)&&!e.attack&&!(e.rangedWindup>0)&&!(e.rest>0)){const st=e.r1210||(e.r1210={boss:true,kinds:mapKinds(room),mode:null,t0:0,count:0,next:now+FIRST[1]+hash(e.id||e.name)*1.5,windup:0});st.boss=true;st.kinds=mapKinds(room);st.kind=st.kinds[0];warm();
-   const d=Math.hypot(p.x-e.x,p.y-e.y);if(now>=st.next&&d>=BOSS.min&&d<=BOSS.max&&sees(e))startWindup(e,st,now);continue;}
+   const d=Math.hypot(p.x-e.x,p.y-e.y);if(now>=st.next&&!(e.r1640Quiet>now)/* R1640: 기믹이 막 나왔거나 빈틈인 동안에는 발밑 예고로 물건을 덮지 않는다 */&&d>=BOSS.min&&d<=BOSS.max&&sees(e))startWindup(e,st,now);continue;}
   if(!solo()||!eligible(e)||e.ai==='hybrid'||e.ai==='ranged'||e.attack||e.rangedWindup>0||e.r286?.mode||e.rest>0)continue;
   const st=S(e);if(!st.kind)continue;warm();if(now<st.next||n>=MAXLIVE)continue;const u=TUNE[st.kind],d=Math.hypot(p.x-e.x,p.y-e.y);
   /* 벽에 몰려 더 못 물러나는 원거리 몹은 1칸 거리까지 쏜다 */

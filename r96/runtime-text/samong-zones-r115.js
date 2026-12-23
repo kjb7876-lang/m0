@@ -304,14 +304,16 @@ const keyText=t=>String(t).replace(/(^|[^A-Za-z0-9])E(?![A-Za-z0-9])/g,'$1'+(typ
  // R1479: 대면 보스가 체력 절반에서 멈추는 까닭을 분명히 알린다(사용자 "스토리텔러 보스 안 죽는 이유").
  //  풀이 안내(hint)가 '쓰러지지 않는다'를 말하지 않는 구역(RF-1·RG-3 스토리텔러 등)은 앞에 그 말을 붙이고, 표식 진행(k/N)을 뒤에 붙인다.
  const josa=n=>{const c=String(n||'').trim().slice(-1).charCodeAt(0);return c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28?'은':'는';};
- function floorHint(z,b){const N=(z.solve.statements||[]).length,s=solveOf(z),h=String(z.solve.hint||'');let t=keyText(h);
+ // R1644: 표식이 물건으로 바뀐 방(보스 기믹이 켜져 있을 때)은 '표식에서 C' 대신 물건 이름표와 같은 말로 안내한다.
+ const how=z=>window.__STORYWORLD_BOSS_GIMMICK_R1640__?.how?.(z.id)||'';
+ function floorHint(z,b){const N=(z.solve.statements||[]).length,s=solveOf(z),h=how(z)||String(z.solve.hint||'');let t=keyText(h);
   if(N&&!/쓰러|처치|끝나지|끝내지|HP/.test(h)){const nm=b?.name||'상대';t=nm+josa(nm)+' 체력으로 쓰러지지 않습니다 · '+t;}
   if(N)t+=' ('+Math.min(s.stmt||0,N)+'/'+N+')';return t;}
  function tick(r,z,dt,api){try{if(z.stealth)patrolTick(r,z,dt,api);if(z.lead)leadTick(r,z,api);
    if(z.wander&&(z.wander.afterClue==null||read(clueId(z,z.wander.afterClue))))api.wander(z.wander);
    if(z.hazards&&r.samongR103&&!r.samongR103.portal)hazardTick(r,z,dt);
    if(z.solve?.hold&&r.samongR103?.bossUp){const s=solveOf(z);if(!s.held){s.holdT=(s.holdT||0)+dt;if(s.holdT>=z.solve.hold){s.held=1;if(!(z.solve.statements||[]).length)crack(z,api);else say('이제 둘레의 표식에서 '+(typeof KR291!=='undefined'&&KR291?KR291.i:'C'),3);}}}
-   if(z.solve&&!solveOf(z).cut){const b=api.boss();if(b&&b.hp>0&&!b.r115Released&&(solveOf(z).stmt<(z.solve.statements||[]).length||z.solve.hold&&!solveOf(z).held)){const f=b.maxHp*z.solve.floor;if(b.hp<f){b.hp=f;if(time-(r.r115FloorAt||-9)>6){r.r115FloorAt=time;say(z.solve.hint?floorHint(z,b):(z.solve.book?'순찰자는 쓰러지지 않습니다 · 둘레의 책상에서 확인서 대신 사실을 적으세요('+(typeof KR291!=='undefined'&&KR291?KR291.i:'C')+').':(b.name||'상대')+'는 쓰러뜨려 끝나지 않습니다 · 둘레의 표식에서 '+(typeof KR291!=='undefined'&&KR291?KR291.i:'C')),4);}}}}
+   if(z.solve&&!solveOf(z).cut){const b=api.boss();if(b&&b.hp>0&&!b.r115Released&&(solveOf(z).stmt<(z.solve.statements||[]).length||z.solve.hold&&!solveOf(z).held)){const f=b.maxHp*z.solve.floor;if(b.hp<f){b.hp=f;if(time-(r.r115FloorAt||-9)>6){r.r115FloorAt=time;say(z.solve.hint?floorHint(z,b):how(z)?floorHint(z,b):(z.solve.book?'순찰자는 쓰러지지 않습니다 · 둘레의 책상에서 확인서 대신 사실을 적으세요('+(typeof KR291!=='undefined'&&KR291?KR291.i:'C')+').':(b.name||'상대')+'는 쓰러뜨려 끝나지 않습니다 · 둘레의 표식에서 '+(typeof KR291!=='undefined'&&KR291?KR291.i:'C')),4);}}}}
   }catch(e){fail(e);}}
  function navGoal(r,z){const x=r.samongR103,pt=(p,label,kind)=>p?{x:p.x,y:p.y,label,kind}:null;if(x.portal)return null;
   if(z.solve&&x.bossUp){const s=solveOf(z),i=s.stmt;if(i<(z.solve.statements||[]).length){const p=r.props.find(q=>q.r115Stmt===i);return pt(p,z.solve.statements[i].label,'objective');}const b=r.props.find(q=>q.r115Book);if(b)return pt(b,b.label,'objective');}

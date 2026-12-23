@@ -342,8 +342,9 @@ for k in range(6): face('rf_easelcloth%d'%k,lambda k=k:easelcloth(k),(-8,-24,-38
 face('rf_guestchair',guestchair,-45);face('rf_sixtubes',sixtubes,-20);face('rf_hang_brush',floatbrush,-45);both('rf_canvasstack',canvasstack);both('rf_paintshelf',paintshelf);both('rf_swindow',studiowindow);face('rf_stool',stool,-30)
 def hanglamp():
     """갓등: 어두운 천장에서 내려온 줄 끝의 법랑 갓과 전구"""
-    e=C('en',(.10,.135,.12),.4,noise=.2,grime=.35);i=C('eni',(.62,.56,.42),.5,noise=.1,grime=.1);b=BRASS('hlb',(.42,.30,.13));c=C('ln',(.030,.030,.036),.6,noise=.1);g=GLOW('hlg',(1.0,.72,.40),1.6)
-    tube([(0,0,2.92),(0,0,4.7)],.012,c,6);lathe([(.0,2.98),(.045,2.98),(.050,2.90),(.050,2.84),(.0,2.84)],mat=b,seg=18);lathe([(.050,2.86),(.075,2.83),(.20,2.70),(.294,2.563),(.299,2.547),(.289,2.545),(.19,2.68),(.060,2.80)],mat=e,seg=34);lathe([(.055,2.80),(.185,2.675),(.283,2.549)],mat=i,seg=34)
-    solid(ell((0,0,2.60),(.070,.070,.085)),(-.09,-.09,2.50),(.09,.09,2.70),.008,g,'bulb',1)
+    e=C('en',(.10,.135,.12),.4,noise=.2,grime=.35);i=mat('enl',color=(.62,.46,.28),rough=.45,noise=.15,grime=.15,emit=(1.0,.50,.18,.62));b=BRASS('hlb',(.42,.30,.13));c=C('ln',(.030,.030,.036),.6,noise=.1);g=GLOW('hlg',(1.0,.70,.36),1.5)
+    tube([(0,0,2.92),(0,0,6.1)],.012,c,6);lathe([(.0,2.99),(.045,2.99),(.052,2.90),(.052,2.84),(.0,2.84)],mat=b,seg=18);lathe([(.050,2.87),(.085,2.84),(.150,2.775),(.146,2.755),(.060,2.83)],mat=e,seg=34)
+    lathe([(.148,2.770),(.215,2.690),(.278,2.590),(.268,2.588),(.205,2.680),(.140,2.758)],mat=i,seg=34);ring(.277,2.585,.011,e)
+    solid(ell((0,0,2.575),(.078,.078,.095)),(-.1,-.1,2.46),(.1,.1,2.69),.008,g,'bulb',1)
 def scale_c(): scale()
 face('rf_hang_lamp',hanglamp);face('rf_scale_c',scale_c)
