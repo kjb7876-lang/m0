@@ -17378,7 +17378,8 @@
     "assets/r1620/tiles/wreckplat.webp",
     "samong-set-r1621-rg.js",
     "samong-set-r1622-rf.js",
-    "samong-set-r1623-re.js"
+    "samong-set-r1623-re.js",
+    "assets/r1640/factdesk.webp"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -18453,5 +18454,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "5275721c9933d650e3c404d77ca6d1585c893a799612672ddd9e65b252c0c7dc"
+  "runtimeManifestSHA256": "5f24e2c965c1dc0e22dcfb17353c71478b81413ff967d94030ad5f0ec9e2269a"
 }

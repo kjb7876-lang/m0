@@ -7,7 +7,9 @@ from scipy.ndimage import gaussian_filter, map_coordinates, zoom as nzoom, label
 from post import finish
 C=384; R=448
 # 이름: (정사영 크기, 바라본 점 x, 바라본 점 z, 카메라 각, 부서지는 방식, 가장자리 빛 색)
-SPEC={'root':(2.55,.03,.80,28,'cut','#D8461E'),'spiderleg':(2.75,-.02,.80,28,'cut','#A06AD0'),'hornface':(2.55,.10,.80,28,'cut','#B9C24A'),'armor':(2.35,0,.92,28,'cut','#B9C8D6'),
+SPEC={'sickbed':(2.7,0,.58,28,'warm','#F0C070'),'bookcity':(2.6,0,.74,28,'cut','#E0384A'),
+ 'teapot':(2.55, 0, 0.62, 28, 'cut', '#E0566A'),'ringgap':(2.3, 0, 0.8, 28, 'cut', '#A8C4F0'),'roundchair':(2.3, 0, 0.74, 28, 'warm', '#F0B878'),'sealpaper':(2.3, 0, 0.78, 28, 'cut', '#E0402E'),'turret':(2.4, 0, 0.62, 28, 'warm', '#7AF0E0'),'cmdpanel':(2.6, -0.1, 0.68, 28, 'cut', '#F04A4A'),'saintmask':(2.35, 0, 0.92, 28, 'warm', '#F0DEB0'),'ledgercloth':(2.75, 0, 0.46, 28, 'cut', '#E8C070'),'scalebeam':(2.6, 0, 0.86, 28, 'cut', '#E8B44A'),'contract':(2.3, 0, 0.86, 28, 'cut', '#E0543A'),'floorwire':(2.7, 0, 0.44, 28, 'cut', '#F05A3A'),'needlechair':(2.2, 0, 0.7, 28, 'cut', '#E85068'),'redstroke':(2.5, 0.04, 0.78, 28, 'cut', '#F04030'),'doorknot':(2.55, 0, 0.84, 28, 'cut', '#F0B070'),'wetledger':(2.2, 0, 0.52, 28, 'cut', '#8ED0C8'),
+ 'root':(2.55,.03,.80,28,'cut','#D8461E'),'spiderleg':(2.75,-.02,.80,28,'cut','#A06AD0'),'hornface':(2.55,.10,.80,28,'cut','#B9C24A'),'armor':(2.35,0,.92,28,'cut','#B9C8D6'),
  'vial':(2.05,0,.78,28,'glass','#C7B84E'),'glasssnake':(2.35,0,.80,28,'glass','#58D0B0'),'plates':(1.75,0,.44,28,'glass','#C8C060'),'threads':(2.62,.03,1.10,28,'cut','#F06A86'),'coin':(1.85,0,.86,28,'glass','#F0B84A'),
  'cable':(2.5,0,.72,28,'cut','#E0404A'),'clawgap':(2.72,.04,.10,30,'warm','#F0B878'),'firstself':(2.66,0,.10,30,'warm','#BCD6EE'),'blade':(2.35,0,.86,30,'warm','#F0DEB0'),'darkwater':(2.45,0,.98,30,'warm','#8FE0D0'),
  'ampoule':(2.2,.05,.24,30,'glass','#E09A4A'),'safetile':(2.6,0,.08,30,'warm','#F0D070'),'brokenpillar':(2.45,.14,.66,30,'warm','#F0B878'),'lightpillar':(2.8,0,1.08,30,'warm','#BFE6F0'),'fluor':(2.55,0,.98,30,'warm','#D6F4E8'),
@@ -41,6 +43,7 @@ SPEC={'root':(2.55,.03,.80,28,'cut','#D8461E'),'spiderleg':(2.75,-.02,.80,28,'cu
  'ordergap':(2.6,0,0.08,30,'warm','#8AF0DC'),
  'recordcopy':(2.2,0.06,0.16,30,'warm','#E8D8B0'),
  'statement':(2.4,0,0.24,30,'warm','#F0D8A6'),
+ 'factdesk':(2.3,0,0.44,28,'warm','#F0D8A6'),
  'nameplates':(2.45,0,0.6,30,'warm','#F0D09A'),
  'memoryshards':(2.72,0,0.08,30,'warm','#A6D8F0')}
 FLOOR={'clawgap','firstself','safetile','coolslab','shellgap','blankdial','emptypath','sandpath','ordergap','memoryshards'}; ABOVE={'threads'}
@@ -140,6 +143,22 @@ def flame():# 화로 불꽃 8장: 공용 불 시트(r430/fire-loop)의 기운 �
         o=np.stack([map_coordinates(pm[...,q],[sy,sx],order=1,mode='constant') for q in range(4)],-1); al=o[...,3]; o[...,:3]=np.where(al[...,None]>.004,o[...,:3]/np.maximum(al[...,None],.004),0)
         low=cy+b*np.sqrt(np.clip(1-((x-cx)/a)**2,0,1)); al=al*np.clip((low-3-y)/12,0,1)*(np.abs(x-cx)<a*1.02); out.append((np.clip(o[...,:3],0,1),al))
     return out
+# 바닥에 닿는 자리의 짙은 그늘(R1644): 받침이나 다리 모양 그대로의 네모, 둥근 그림자가 아니다. (가운데 x, y, 가로, 세로, 진하기)
+YAW=np.radians(-26); LEG=lambda x,y,w:[(a*x,b*y,w,w,.9) for a in (-1,1) for b in (-1,1)]
+CONTACT={'doorknot':[(0,.02,1.42,.86,.9)],'ledgercloth':[(0,0,1.72,.96,.42)]+LEG(.76,.38,.19),'factdesk':[(0,0,1.44,.84,.36)]+LEG(.66,.36,.19)}
+def contact(name):
+    if name not in CONTACT: return None
+    W,tx,tz,el=SPEC[name][:4]; k=C/W*3; n=C*3; A=np.zeros((C,C),np.float32); c,s=np.cos(YAW),np.sin(YAW); from PIL import ImageDraw
+    for grow,soft,pw in ((1.10,3.2,.80),(1.26,8,.42)):# 바짝 붙은 짙은 그늘 + 조금 넓게 풀리는 그늘
+        for x,y,w,d,al in CONTACT[name]:
+            g=.5*(w*(grow-1)) if w>.5 else .035*(grow-1)*10; P=[]
+            for a,b in ((-1,-1),(1,-1),(1,1),(-1,1)):
+                X,Y=x+a*(w/2+g*.6),y+b*(d/2+g*.6); u,v=X*c-Y*s-tx,X*s+Y*c; P.append((n/2+u*k,n/2+(tz*np.cos(np.radians(el))-v*np.sin(np.radians(el)))*k))
+            im=Image.new('L',(n,n),0); ImageDraw.Draw(im).polygon(P,fill=255); q=gaussian_filter(np.asarray(im.resize((C,C),Image.LANCZOS),np.float32)/255,soft)*al*pw; A=1-(1-A)*(1-q)
+    return A
+def under(a,sh,k):# 물건 밑에 그늘을 깐다
+    if sh is None or k<=0: return a
+    out=np.zeros_like(a); out[...,:3]=np.array([.020,.018,.022],np.float32); out[...,3]=sh*k; return over(out,a[...,:3],a[...,3])
 GOLD=hexc('#FFBE57')
 def lit(a,ph,k,glow):# 할 일이 있는 물건 신호: 화살표와 같은 금빛 테두리 빛. 안쪽 윗선이 가장 밝고 바깥은 부드럽게 번진다(ph 0..1 숨쉬기, k 세기)
     A=a[...,3]; n=A.shape[0]; w=(.5-.5*np.cos(2*np.pi*ph))*.45+.55; solid=np.clip((A-.15)/.6,0,1)
@@ -159,8 +178,9 @@ def build(name,save=True):
     k,gl=(.80,.50) if kind in ('cut','glass') and name not in ('darkwater',) else (.50,.20)
     if name in ('threads','cable'): k,gl=.34,.62# 가는 줄은 제 색을 남기고 번지는 빛으로만 알린다
     if name in FLOOR: k,gl=.40,0
-    if name in ('lightpillar','fluor','brazier','sidewalk','citygate','threshold','ranksgap','blindnook'): k,gl=.30,.10# 스스로 빛나는 물건
+    if name in ('lightpillar','fluor','brazier','sidewalk','citygate','threshold','ranksgap','blindnook','turret','saintmask'): k,gl=.30,.10# 스스로 빛나는 물건
     cells=[c if i<3 else lit(c,.25,k*(i-2)/3,gl*(i-2)/3) for i,c in enumerate(cells)]; cells+=[lit(a,.25+i/8,k,gl) for i,a in enumerate(idle)]; fn={'cut':cutbreak,'glass':glassbreak,'warm':warmbreak}[kind]; cells+=[fn(base,i,nz,tone,seed,py,name in FLOOR) if kind=='warm' else fn(base,i,nz,tone,seed,py) for i in range(10)]
+    sh=contact(name); cells=[under(c,sh,((i+1)/6 if i<6 else 1 if i<14 else max(0,1-(i-13)/6.5))**1.2) for i,c in enumerate(cells)]
     # 칸 밖으로 잘리지 않게 가장자리 6px 는 옅게, 마지막 칸은 비움에 가깝게
     e=np.ones((C,C),np.float32); g=np.clip(np.minimum(np.arange(C),C-1-np.arange(C))/6,0,1); e*=g[None,:]*g[:,None]; sheet=np.zeros((4*C,6*C,4),np.uint8); cut=[]
     for k,c in enumerate(cells):

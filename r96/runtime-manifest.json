@@ -35394,8 +35394,8 @@
     },
     {
       "path": "assets/r1640/doorknot.webp",
-      "bytes": 267190,
-      "sha256": "feffd2993de2b689984d0a85c75736d9be4177898136542ffbcefa93d10875fa"
+      "bytes": 312884,
+      "sha256": "68394788de4edb019499090b22816f6a99fc8e44c84b540689fa1bf003279121"
     },
     {
       "path": "assets/r1640/doorlink.webp",
@@ -35406,6 +35406,11 @@
       "path": "assets/r1640/emptypath.webp",
       "bytes": 143286,
       "sha256": "788b8d05a56e9996cf448fd79a7ab245df9e9a6bb7d86a136b5a76c53ef8f0de"
+    },
+    {
+      "path": "assets/r1640/factdesk.webp",
+      "bytes": 246074,
+      "sha256": "fa61018b78206b0711eb3452c51b3fe3f916b290ba791f689f545175c62e28d0"
     },
     {
       "path": "assets/r1640/firstself.webp",
@@ -35454,8 +35459,8 @@
     },
     {
       "path": "assets/r1640/ledgercloth.webp",
-      "bytes": 245674,
-      "sha256": "f772f6cae8bcb63fade570bb9df0c61a26d447f6041de6aea60ee6d949e51d9a"
+      "bytes": 298832,
+      "sha256": "ba4550268b0a59188c596991f19873f5cd5ae3e7b750a6609e373aea1ec560a7"
     },
     {
       "path": "assets/r1640/lightpillar.webp",
@@ -86999,13 +87004,13 @@
     },
     {
       "path": "boss-gimmick-data-r1640.js",
-      "bytes": 25120,
-      "sha256": "61e33a6506bfd38a693581152d1d19749a733b05f401503b69156b0d363f23f6"
+      "bytes": 27129,
+      "sha256": "9759c88b2f516e959b288562b8c8ba9dcc6a83c073c43bf861cea30bf79ef17c"
     },
     {
       "path": "boss-gimmick-r1640.js",
-      "bytes": 30150,
-      "sha256": "0a372e945c6f35e5010601290c25e6875de409a4f130611462bb4e2e3d23ff6e"
+      "bytes": 32588,
+      "sha256": "2050494eb31f93fcee53edd51a81092773259355d60417b0025a3e8308f31e9d"
     },
     {
       "path": "boss-identity-r1346.js",
@@ -90064,8 +90069,8 @@
     },
     {
       "path": "samong-zones-r115.js",
-      "bytes": 51376,
-      "sha256": "e195f8774b0749da76567b60ae20c3cd60c311e3ce5cb645a552abd2076ac66d"
+      "bytes": 51635,
+      "sha256": "3d2aed2599d818314d00378b0f6427f2895f84f54432fb2229233d492bc0675b"
     },
     {
       "path": "save-guard-r1248.js",
@@ -90843,8 +90848,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18168,
-  "totalBytes": 2477395034,
+  "fileCount": 18169,
+  "totalBytes": 2477744666,
   "webHTMLSha256": "497f342038276bfefe44b2df918a842c3153c80c7977f59b0ba413bd336031ea",
   "largest": [
     {

@@ -107,7 +107,10 @@ function reward(src,dodge){if(!allowed())return;const e=DATA().bossOf(room);if(!
  if(t<b.next||holds.has(e))return;b.next=t+RULE.staggerGap;stats.staggers++;hold(e,RULE.stagger,1);}
 // ── 사몽 대면(R1643) ── 표식 하나가 물건 하나. 차례와 저장은 R115(solveOf) 가 쥐고, 여기서는 '무엇을 하면 그 단계가 넘어가는가'만 바꾼다
 const SM=()=>window.__STORYWORLD_SAMONG_R103__;
-function mark(p,row,t){const [ox,oy]=off(row);p.r1640={mark:true,prop:p,i:p.r115Stmt??-1,x:p.x,y:p.y,ox,oy,need:row.verb==='cut'?RULE.mark:1,hits:0,born:t-9,hitAt:-9,broke:null,end:Infinity,room,row};}
+/* 서는 물건은 단상 반대쪽 옆·뒤로 비켜 놓는다. 영웅은 단상 쪽에서 와서 표식 자리에 서므로 물건이 몸에 덮이지 않는다(심사 8.41 권고 2). 그쪽이 벽이면 반대쪽 */
+const SIDE=[[-.95,-.15],[-.15,-.95]];
+function aside(p,row){const o=off(row);if(row.verb!=='stand'&&!o[0]&&!o[1])return o;const d=room.exploration?.samongR103?.dais||p,L=p.x-p.y<d.x-d.y,q=L?SIDE:[SIDE[1],SIDE[0]];return q.find(v=>!blocked(p.x+v[0],p.y+v[1],.3))||o;}
+function mark(p,row,t){const [ox,oy]=aside(p,row);p.r1640={mark:true,prop:p,i:p.r115Stmt??-1,x:p.x,y:p.y,ox,oy,need:row.verb==='cut'?RULE.mark:1,hits:0,born:t-9,hitAt:-9,broke:null,end:Infinity,room,row};}
 function undress(r){for(const p of r?.props||[])if(p?.r1640?.mark)delete p.r1640;}
 /* 단계 하나를 풀었다. mine = 베거나 서서(R115 에 알려야 한다), 아니면 C 키로 이미 넘어간 것 */
 function cleared(a,t,mine){const s=a.spots[0],e=a.e;stats.solved++;act=null;aim=null;shots.length=0;NAV()?.clear?.(OWNER);if(a.row.keep){s.hits=0;s.broke=null;}else{s.broke=t;s.used=!mine;s.end=mine?Infinity:t+RULE.leave;gone.push(s);}if(mine)todo={s,at:t+RULE.after,n:0};
@@ -151,7 +154,16 @@ function frameOf(s,t){if(s.broke!=null)return Math.min(23,14+Math.floor((t-s.bro
 /* 엔진은 보스 이름 한 줄(11px 글자)을 기준 키(영웅 키 × 2.05) 위 8px 에 쓴다. 이름표가 그 줄에 걸리면 바로 위로 비켜 선다 */
 /* 엔진이 보스 이름(11px 한 줄)을 쓰는 자리. 자세마다 몸 그림 크기를 맞추는 덧씌우기 때문에 줄이 오르내려서, 방금 그린 글자 명령에서 잰다(내려올 때는 초당 60px 까지만). 잰 것이 없으면 엔진 식(영웅 키 × spriteRect 높이 × defScale 위 6px). 이름은 boss 인 적에게만 쓴다 */
 const seen=new WeakMap();
-function noteName(e,C,n){for(let i=C.length-1;i>=n;i--){const c=C[i];if(c?.kind!=='text'||c.text!==e.name||!fin(c.point?.[1]))continue;const t=T(),b=seen.get(e),up=project(e.x,e.y).y-c.point[1];seen.set(e,{t,up:b&&t>=b.t&&t-b.t<.5?Math.max(up,b.up-(t-b.t)*60):up});return;}}
+function noteName(e,C,n){for(let i=C.length-1;i>=n;i--){const c=C[i];if(c?.kind!=='text'||c.text!==e.name||!fin(c.point?.[1]))continue;const t=T(),b=seen.get(e),up=project(e.x,e.y).y-c.point[1];seen.set(e,{t,up:b&&t>=b.t&&t-b.t<.5?Math.max(up,b.up-(t-b.t)*60):up});
+  /* 휴대폰처럼 낮은 화면에서는 이 줄이 보스 체력 막대 뒤로 반쯤 들어간다. 막대에 같은 이름이 있으니 겹치는 동안은 쓰지 않는다 */const [x,y]=c.point,half=String(e.name||'').length*5.6;if(prefs.on&&covered(x-half,y-11,x+half,y+3))c.style={...c.style,globalAlpha:0};return;}}
+/* 지금 풀 물건을 앞에서 덮는 몹은 그림만 옅게 한다(때리려는 몹은 공격이 읽히게 덜). 여럿이 한자리에 겹치면 겹친 수만큼 더 옅게 해야 물건이 비친다. 보스·중간보스와 체력 막대는 그대로. 툭 바뀌지 않게 1초에 VEIL.speed 만큼씩 옮긴다 */
+const VEIL={over:[.42,.26,.2],swing:[.75,.68,.55],speed:3},veils=new WeakMap();let pile={t:-1,n:0};
+function covers(e){if(e===act.e||e.boss||e.midboss||!alive(e))return false;const a=artOf(act.row);if(!a)return false;const u=Math.SQRT2*TILE*zoom,h=G(()=>actorHeight(),66*zoom),q=project(e.x,e.y);
+ return act.spots.some(s=>{if(s.broke!=null)return false;const o=project(s.x+s.ox,s.y+s.oy);return q.y>o.y-2&&q.y-h<o.y-(a.top||1)*u*.2&&Math.abs(q.x-o.x)<a.scale*.3*u+h*.2;});}
+function veil(e){const t=T(),b=veils.get(e),live=act?.phase==='live'&&prefs.on;if(!live&&!b)return 1;let to=1;
+ if(live&&covers(e)){if(pile.t!==t)pile={t,n:(G(()=>room.enemies,[])||[]).filter(covers).length};to=(e.attack||e.rangedWindup>0||e.r1210?.mode?VEIL.swing:VEIL.over)[clamp(pile.n-1,0,2)];}
+ const was=b?b.k:1,d=VEIL.speed*clamp(b?t-b.t:0,0,.1),k=to<was?Math.max(to,was-d):Math.min(to,was+d);if(k>=1&&to===1)veils.delete(e);else veils.set(e,{t,k});return k;}
+function thin(C,n,k){for(let i=n;i<C.length;i++){const c=C[i];if(c?.kind==='image')c.style={...c.style,globalAlpha:(c.style?.globalAlpha??1)*k};}}
 function nameLine(e){if(!e?.boss)return null;const y=project(e.x,e.y).y,b=seen.get(e),t=T();if(b&&t>=b.t&&t-b.t<.5)return y-b.up;const h=G(()=>actorHeight(),66*zoom)*(+e.combatProfile?.spriteRect?.height||1.7)*(+e.defScale||1)*(e.r205Enraged?1.06:1);return y-clamp(+e.visualLiftPx||0,0,h*.65)-h-6;}
 function clear(x,y,w,k){const e=act?.e,line=alive(e)?nameLine(e):null;if(line===null)return y;const q=project(e.x,e.y),half=String(e.name||'').length*5.6;if(Math.abs(x-q.x)>half+w/2+4||y+9*k<line-11||y-13*k>line+3)return y;return line-12-9*k;}
 function text(s,x,y){const row=s.row,k=clamp(zoom,.8,1.3);ctx.save();try{ctx.font='800 '+Math.round(15*k)+'px "Nanum Myeongjo","Malgun Gothic",serif';ctx.textAlign='center';ctx.fillStyle='#f6dc98';ctx.shadowColor='#000';ctx.shadowBlur=5;{const w=ctx.measureText(name(row)).width;y=under(x,clear(x,y,w,k),w,k);}ctx.fillText(name(row),x,y);ctx.shadowBlur=0;
@@ -174,10 +186,11 @@ function install(){if(installed)return;installed=true;
  {const base=hurt;hurt=like(function(d,src,...a){const inv=+player?.invincible||0,why=String(player?.invReason||''),r=base.call(this,d,src,...a);try{if(r==='parried')reward(src,false);else if(r==='invulnerable'&&why==='블링크 회피'&&inv>=RULE.blink-RULE.just)reward(src,true);}catch(e){fail(e);}return r;},base);}
  {const base=tickEnemies;tickEnemies=like(function(...a){if(!holds.size)return base.apply(this,a);const was=[];try{const t=T();for(const [e,h] of holds)if(h.until>t&&alive(e)){was.push([e,e.graceUntil,h]);halt(e);e.graceUntil=t+1;}}catch(e){fail(e);}
   try{return base.apply(this,a);}finally{for(const [e,g,h] of was){e.graceUntil=g;e.x=h.x;e.y=h.y;}}},base);}
- if(typeof drawEnemy==='function'){const base=drawEnemy;drawEnemy=like(function(e,...a){const C=e?.boss&&Array.isArray(ctx?.commands)?ctx.commands:null,n=C?C.length:0,out=base.call(this,e,...a);if(C)try{noteName(e,C,n);}catch(x){fail(x);}return out;},base);}
+ if(typeof drawEnemy==='function'){const base=drawEnemy;drawEnemy=like(function(e,...a){const C=e&&Array.isArray(ctx?.commands)?ctx.commands:null,n=C?C.length:0,out=base.call(this,e,...a);if(C)try{if(e.boss)noteName(e,C,n);else{const k=veil(e);if(k<1)thin(C,n,k);}}catch(x){fail(x);}return out;},base);}
  const R=window.__STORYWORLD_PERF_GROUPS_R266__;if(typeof R?.registerPropRenderer==='function')R.registerPropRenderer(paint);else{const base=drawProp;drawProp=like(function(p,...a){return paint(p)?undefined:base.call(this,p,...a);},base);}}
 if(typeof tick==='function'){const base=tick;tick=like(function(...a){const out=base.apply(this,a);try{if(!installed)install();step();}catch(e){fail(e);}return out;},base);}
 window.__STORYWORLD_BOSS_GIMMICK_R1640__=Object.freeze({revision:REV,RULE,on:f=>{if(typeof f==='function')heard.push(f);},open:e=>openOf(e,true),stagger:e=>openOf(e,false),nameLine:e=>nameLine(e),under,
+ /* 이 구역의 조작 안내(물건 이름표와 같은 말). 기믹을 쓰지 않는 방이면 null */how:id=>allowed()&&artOf(DATA().rowOf(room))&&DATA().HOW[id]||null,
  active:()=>act&&act.phase==='live'?{stage:act.stage,zone:act.room.id,label:name(act.row),verb:act.row.verb,left:act.left,progress:act.held/RULE.stand,until:act.until,spots:act.spots.map(s=>({x:s.x,y:s.y,hits:s.hits,need:s.need,done:s.broke!=null}))}:null,
  finish:()=>solve(false),giveUp,set:v=>{prefs.on=typeof v==='boolean'?v:v?.on!==false;if(!prefs.on)forget();try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return {...prefs};},
  inspect:()=>({revision:REV,prefs:{...prefs},installed,phase:act?.phase||null,holds:holds.size,stats:{...stats},lastError})});

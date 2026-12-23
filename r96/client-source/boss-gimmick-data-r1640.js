@@ -142,13 +142,14 @@ const ART=Object.freeze({
  turret:A('turret',2.4,192.0,279.6,1.33,[-.6,-.6]),
  cmdpanel:A('cmdpanel',2.6,206.8,280.7,1.51),
  saintmask:A('saintmask',2.35,192.0,324.7,1.63,[-.55,-.55]),
- ledgercloth:A('ledgercloth',2.5,192.0,262.5,1.01),
+ ledgercloth:A('ledgercloth',2.75,192.0,248.7,1.12),
  scalebeam:A('scalebeam',2.6,192.0,304.1,1.53),
  contract:A('contract',2.3,192.0,318.8,1.4),
  floorwire:A('floorwire',2.7,192.0,247.3,0.98),
  needlechair:A('needlechair',2.2,192.0,299.9,1.42),
  redstroke:A('redstroke',2.5,185.9,297.8,1.45),
- doorknot:A('doorknot',2.35,192.0,313.2,1.6),
+ doorknot:A('doorknot',2.55,192.0,303.7,1.76),
+ factdesk:A('factdesk',2.3,192.0,256.9,1.0),
  wetledger:A('wetledger',2.2,192.0,272.1,0.94,[-.5,-.5]),
  sickbed:A('sickbed',2.7,192.0,264.8,1.25),
  bookcity:A('bookcity',2.6,192.0,288.5,1.39),
@@ -162,7 +163,7 @@ const dream=(verb,label,tone,art,more)=>row([],verb,label,tone,[null,null,null,n
 const DREAM=Object.freeze({
  'sz115-P-2':dream('cut','검은 뿌리','#B0202C','root'),
  'sz115-S01-5':dream('cut','검은 매듭','#C24A5A','teapot',STEPS),
- 'sz115-S02-8':dream('stand','책상 앞','#7FA39A','statement',{...STEPS,book:Object.freeze([dream('stand','출석부 앞','#7FA39A','wetledger',{keep:true}),dream('cut','검은 선','#7FA39A','wetledger')])}),
+ 'sz115-S02-8':dream('stand','책상 앞','#7FA39A','factdesk',{...STEPS,book:Object.freeze([dream('stand','출석부 앞','#7FA39A','wetledger',{keep:true}),dream('cut','검은 선','#7FA39A','wetledger')])}),
  'sz115-S03-7':dream('cut','고리 틈','#7C8FB8','ringgap',STEPS),
  'sz115-S04-11':dream('stand','버티기','#9A6A4A',null,{hold:Object.freeze([22,44])}),
  'sz115-S04-14':dream('stand','빈 의자 곁','#D89A5A','roundchair',STEPS),
@@ -181,12 +182,29 @@ const DREAM=Object.freeze({
  'sz115-RF-1':dream('cut','바늘 의자','#B83A4C','needlechair',STEPS),
  'sz115-RG-3':dream('cut','붉은 획','#D12835','redstroke',STEPS),
  'sz115-M-1':dream('cut','문 매듭','#C8405A','doorknot',STEPS)});
+/* 대면 보스의 체력이 멈출 때 뜨는 조작 안내. 앞 문장은 R115 의 안내 그대로, 푸는 방법만 물건 이름표와 같은 말로(심사 8.41 권고 1). 기믹이 꺼져 있으면 R115 안내를 쓴다 */
+const HOW=Object.freeze({
+ 'sz115-S01-5':'봉합부인은 HP만으로 끝나지 않습니다 · 검은 매듭을 베어 얼굴을 돌려주세요.',
+ 'sz115-S02-8':'순찰자는 쓰러지지 않습니다 · 책상 앞에 서서 확인서 대신 사실을 적으세요.',
+ 'sz115-S03-7':'검은 고리는 되돌아갈 때만 약해집니다 · 고리 틈을 베세요.',
+ 'sz115-S04-14':'강재헌은 쓰러뜨려 끝내지 않습니다 · 빈 의자 곁에 서서 원을 만드세요.',
+ 'sz115-S05-6':'인장만 지웁니다 · 밀랍 인장을 베세요.',
+ 'sz115-S06-5':'상대 초인은 통제실 기계의 절반을 쥐고 있습니다 · 포탑 곁에 서서 장악하세요.',
+ 'sz115-S06-23':'사내의 기록은 건드리지 않고 뒤끝에 들러붙은 검은 명령선만 끊습니다 · 검은 명령선을 베세요.',
+ 'sz115-S07-3':'페르소나는 벨수록 더 깨끗해집니다 · 가면 앞에 서서 가면을 탁자에 놓으세요.',
+ 'sz115-RB-6':'식탁보만 찢습니다 · 식탁 다리는 자르지 않습니다 · 장부 식탁보를 베세요.',
+ 'sz115-RC-3':'단상에 오르지 않고 저울을 부숩니다 · 기운 저울을 베세요.',
+ 'sz115-RC-6':'재배치 도장을 막고 서명칸은 비워 둡니다 · 재주문 도장을 베세요.',
+ 'sz115-RE-3':'천장의 빛을 먼저 끊고 바닥의 자동 조준 명령선을 자릅니다 · 조준 명령선을 베세요.',
+ 'sz115-RF-1':'바늘과 의자의 함정을 먼저 풉니다 · 바늘 의자를 베세요.',
+ 'sz115-RG-3':'붉은 획만 자르고 일곱 번째 서명은 거부합니다 · 붉은 획을 베세요.',
+ 'sz115-M-1':'미카엘라는 처치하지 않습니다 · 문 매듭을 베어 문을 돌려주세요.'});
 /* 대면이 어디까지 왔는지(R115 저장): {stmt 푼 단계 수, holdT 버틴 초, book, cut} */
 const progress=()=>{try{const s=window.__STORYWORLD_SAMONG_R103__.state();return s.zoneSolve?.[s.zone]||{};}catch(_){return {};}};
 /* crowd: 몰려오는 적 전체를 체력(남은 처치 수) 하나짜리 상대로 본다. 방의 적 목록에는 넣지 않는다 */
 const packs=new WeakMap();
 function pack(r){try{const n=+window.__STORYWORLD_SAMONG_ZONES_R115__.zone(r.samongR103.zone).goal.kills||0,left=n-(+window.__STORYWORLD_SAMONG_R103__.state().kills||0);if(!(n>0&&left>0)||r.samongR103.portal)return null;let e=packs.get(r);if(!e)packs.set(r,e={id:'r1643:crowd',crowd:true});e.x=player.x;e.y=player.y;e.maxHp=n;e.hp=left;return e;}catch(_){return null;}}
-window.__STORYWORLD_BOSS_GIMMICK_DATA_R1640__=Object.freeze({revision:REV,VERBS,ROWS,DREAM,ART,progress,
+window.__STORYWORLD_BOSS_GIMMICK_DATA_R1640__=Object.freeze({revision:REV,VERBS,ROWS,DREAM,HOW,ART,progress,
  /* 방(room)을 주면 이야기 층은 지역 id, 사몽 층은 구역 id 로 찾는다. 글자를 주면 이야기 지역 */
  rowOf:q=>{const d=q&&typeof q==='object',T=d&&q.layer==='DREAM'?DREAM:ROWS,k=!d?q:T===DREAM?q.samongR103?.zone:q.id;return Object.prototype.hasOwnProperty.call(T,k)?T[k]:null;},
  /* 지금 보여 줄 단계(0 없음 · 1 첫 번째 · 2 두 번째). 기믹과 전환 연출이 같은 순간에 나오도록 둘 다 여기에 묻는다. since 는 after 를 쓰는 보스의 싸움이 시작된 시각 */
