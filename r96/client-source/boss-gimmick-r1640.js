@@ -40,17 +40,24 @@ const artOf=row=>row&&row.art?DATA().ART?.[row.art]||null:null;
 function preload(row){ask(artOf(row).path);if(row.verb!=='cut'&&DATA().ART.pool)ask(DATA().ART.pool.path);}
 // ── 자리 ── 영웅 둘레에서 보스·문·제단·소품과 떨어진 빈 바닥을 고른다. 화면 안, 걸어갈 수 있는 곳 먼저. 두 번째부터는 서로 떨어뜨린다.
 const off=row=>artOf(row)?.off||[0,0];
+/* 화면 위에 떠 있는 것들(보스 체력 막대·단추·길잡이·체력 상자)의 자리를 그림 좌표로. 휴대폰은 화면이 낮아 물건과 이름이 그 뒤로 들어가기 쉽다. 크기를 재는 일은 1초에 한 번 */
+const PANELS=['bossbar','mobileMapR74','navCompassR100','touchActionsR100','mobileSettingsR63','heroCard'];let panels=[],panelsAt=-1e9;
+function screen(){const n=G(()=>performance.now(),0);if(n-panelsAt<1000&&n>=panelsAt)return panels;panelsAt=n;panels=G(()=>{const g=document.getElementById('stage'),b=g&&g.getBoundingClientRect();if(!b||!(b.width>0&&b.height>0))return [];const kx=W/b.width,ky=H/b.height;
+  return PANELS.map(id=>document.getElementById(id)?.getBoundingClientRect()).filter(r=>r&&r.width>0&&r.height>0&&r.bottom>b.top&&r.top<b.bottom).map(r=>[(r.left-b.left)*kx,(r.top-b.top)*ky,(r.right-b.left)*kx,(r.bottom-b.top)*ky]);},[]);return panels;}
+const covered=(l,t,r,b)=>screen().some(q=>l<q[2]+4&&r>q[0]-4&&t<q[3]+4&&b>q[1]-4);
+/* 글자 한 줄(가운데 x, 밑줄 y, 너비 w)이 위쪽 막대 뒤로 들어가면 막대 바로 아래로 내린다 */
+function under(x,y,w,k){for(const q of screen())if(q[1]<H*.2&&q[2]-q[0]>W*.25&&x-w/2<q[2]&&x+w/2>q[0]&&y-13*k<q[3]+3)y=q[3]+3+13*k;return y;}
 function place(row,e){const p=player,r=room,st=row.verb==='stand',[ox,oy]=off(row),need=row.n,minBoss=st?3:2.2,space=need>3?1.9:2.6,list=[];
  const keep=[r.objective,r.altar,...(r.exploration?.worldR74?.doors||[])].filter(q=>q&&fin(q.x)&&fin(q.y)),things=(r.props||[]).filter(q=>q&&!q.r1640&&q.visible!==false&&!q.terrainWall&&!q.r303Hide&&(q.solid||q.height>40)&&fin(q.x)&&fin(q.y)).concat((r.enemies||[]).filter(q=>q&&q!==e&&q.stationary&&alive(q)&&fin(q.x)&&fin(q.y)).map(q=>({x:q.x,y:q.y,height:90})));/* 제자리에 서 있는 적(소환진 검은기둥)도 조형물처럼 물건을 가린다 */
  const doors=(r.exploration?.worldR74?.doors||[]).filter(q=>q&&fin(q.x)&&fin(q.y));/* 화면에서 바로 아래쪽 3.4칸 안에 선 벽·문은 키가 커서 물건을 가린다. 가까울수록 많이 */
  const hide=(x,y)=>{let v=0;for(let d=.3;d<3.4;d+=.15)if(blocked(x+d,y+d,.07)){v=3.6-d;break;}for(const o of doors){const d=o.axis==='x'?o.x-x:o.y-y,side=o.axis==='x'?y+d-o.y:x+d-o.x;if(d>0&&d<3.4&&Math.abs(side)<2.6)v=Math.max(v,3.6-d);}return v;};
- const w=G(()=>W,960),h=G(()=>H,540),ax=e.x-p.x,ay=e.y-p.y,al=Math.hypot(ax,ay)||1;
+ const w=G(()=>W,960),h=G(()=>H,540),half=Math.max(30*zoom,name(row).length*7.5*clamp(zoom,.8,1.3)),ax=e.x-p.x,ay=e.y-p.y,al=Math.hypot(ax,ay)||1;
  for(const R of [2.2,2.8,3.4,4,4.8,5.6,6.6,7.8])for(let i=0;i<16;i++){const a=i*Math.PI/8+R*.7,x=p.x+Math.cos(a)*R,y=p.y+Math.sin(a)*R,q={x,y},db=gap(q,e);
   if(db<minBoss||db>11||blocked(x,y,.5)||(ox||oy)&&blocked(x+ox,y+oy,.4)||keep.some(k=>gap(k,q)<2.2)||things.some(k=>gap(k,q)<1.1))continue;
   let v=-Math.abs(R-3.2)*.5-Math.max(0,3.2-db)*1.2-Math.max(0,db-6)*.3;const u=clamp(((x-p.x)*ax+(y-p.y)*ay)/(al*al),0,1),side=Math.hypot(p.x+ax*u-e.x,p.y+ay*u-e.y);
   if(u>=1&&side<1||Math.hypot(x-(p.x+ax*u),y-(p.y+ay*u))<1&&R>al)v-=3;/* 보스 바로 뒤로 돌아가게 하지 않는다 */
   v-=hide(x,y)*2.6;if(things.some(k=>{const u=k.x-x,n=k.y-y,f=u+n,h=+k.height||60;return gap(k,q)<1.6||f>0&&f<Math.min(15,h/14)&&Math.abs(u-n)<.8+h*.0145;}))v-=4;/* 앞에 선 조형물에 가리거나 붙는 자리도 피한다. 바닥에서 앞으로 한 칸(dx+dy)은 화면 14px 이라 키 180 나무는 dx+dy 13 까지, 키만큼 넓은 잎으로 가린다 */
-  const s=project(x,y);if(s.x<w*.1||s.x>w*.9||s.y<h*.24||s.y>h*.84)v-=4;for(let k=0;k<8;k++)if(!blocked(x+Math.cos(k*Math.PI/4)*.9,y+Math.sin(k*Math.PI/4)*.9,.2))v+=.12;if(G(()=>clearLine(p,q),false))v+=1;
+  const s=project(x,y);if(s.x<w*.1||s.x>w*.9||s.y<h*.24||s.y>h*.84)v-=4;const o=project(x+ox,y+oy),up=(artOf(row)?.top||1)*Math.SQRT2*TILE*zoom+8*zoom;if(covered(o.x-half,o.y-up-15*zoom,o.x+half,o.y+6))v-=3;for(let k=0;k<8;k++)if(!blocked(x+Math.cos(k*Math.PI/4)*.9,y+Math.sin(k*Math.PI/4)*.9,.2))v+=.12;if(G(()=>clearLine(p,q),false))v+=1;
   list.push({x,y,v});}
  list.sort((a,b)=>b.v-a.v);const out=[];let looked=0;
  for(const q of list){if(out.length>=need||looked>=24)break;if(out.some(o=>gap(o,q)<space))continue;looked++;const path=G(()=>findPath(p,{x:q.x,y:q.y},r,.29),[]);if(!path?.length||gap(path[path.length-1],q)>.6)continue;
@@ -125,7 +132,7 @@ const seen=new WeakMap();
 function noteName(e,C,n){for(let i=C.length-1;i>=n;i--){const c=C[i];if(c?.kind!=='text'||c.text!==e.name||!fin(c.point?.[1]))continue;const t=T(),b=seen.get(e),up=project(e.x,e.y).y-c.point[1];seen.set(e,{t,up:b&&t>=b.t&&t-b.t<.5?Math.max(up,b.up-(t-b.t)*60):up});return;}}
 function nameLine(e){if(!e?.boss)return null;const y=project(e.x,e.y).y,b=seen.get(e),t=T();if(b&&t>=b.t&&t-b.t<.5)return y-b.up;const h=G(()=>actorHeight(),66*zoom)*(+e.combatProfile?.spriteRect?.height||1.7)*(+e.defScale||1)*(e.r205Enraged?1.06:1);return y-clamp(+e.visualLiftPx||0,0,h*.65)-h-6;}
 function clear(x,y,w,k){const e=act?.e,line=alive(e)?nameLine(e):null;if(line===null)return y;const q=project(e.x,e.y),half=String(e.name||'').length*5.6;if(Math.abs(x-q.x)>half+w/2+4||y+9*k<line-11||y-13*k>line+3)return y;return line-12-9*k;}
-function text(s,x,y){const row=s.row,k=clamp(zoom,.8,1.3);ctx.save();try{ctx.font='800 '+Math.round(15*k)+'px "Nanum Myeongjo","Malgun Gothic",serif';ctx.textAlign='center';ctx.fillStyle='#f6dc98';ctx.shadowColor='#000';ctx.shadowBlur=5;y=clear(x,y,ctx.measureText(name(row)).width,k);ctx.fillText(name(row),x,y);ctx.shadowBlur=0;
+function text(s,x,y){const row=s.row,k=clamp(zoom,.8,1.3);ctx.save();try{ctx.font='800 '+Math.round(15*k)+'px "Nanum Myeongjo","Malgun Gothic",serif';ctx.textAlign='center';ctx.fillStyle='#f6dc98';ctx.shadowColor='#000';ctx.shadowBlur=5;{const w=ctx.measureText(name(row)).width;y=under(x,clear(x,y,w,k),w,k);}ctx.fillText(name(row),x,y);ctx.shadowBlur=0;
   const v=row.verb==='stand'?(act?.held||0)/RULE.stand:s.hits/s.need;if(row.verb!=='step'&&v>0){const w=44*k,h=3*k;ctx.fillStyle='rgba(8,10,14,.8)';ctx.fillRect(x-w/2-1,y+5*k-1,w+2,h+2);ctx.fillStyle='#f3dfa8';ctx.fillRect(x-w/2,y+5*k,w*clamp(v,0,1),h);}}finally{ctx.restore();}}
 function paint(p){const s=p?.r1640;if(!s)return false;if(!prefs.on)return true;
  try{const t=T(),a=artOf(s.row);if(!a)return true;const f=frameOf(s,t),al=s.fade!=null?clamp(1-(t-s.fade)/RULE.fade,0,1):1,q=project(s.x,s.y),o=project(s.x+s.ox,s.y+s.oy),z=zoom,pool=DATA().ART.pool,ready=ask(a.path);
@@ -148,7 +155,7 @@ function install(){if(installed)return;installed=true;
  if(typeof drawEnemy==='function'){const base=drawEnemy;drawEnemy=like(function(e,...a){const C=e?.boss&&Array.isArray(ctx?.commands)?ctx.commands:null,n=C?C.length:0,out=base.call(this,e,...a);if(C)try{noteName(e,C,n);}catch(x){fail(x);}return out;},base);}
  const R=window.__STORYWORLD_PERF_GROUPS_R266__;if(typeof R?.registerPropRenderer==='function')R.registerPropRenderer(paint);else{const base=drawProp;drawProp=like(function(p,...a){return paint(p)?undefined:base.call(this,p,...a);},base);}}
 if(typeof tick==='function'){const base=tick;tick=like(function(...a){const out=base.apply(this,a);try{if(!installed)install();step();}catch(e){fail(e);}return out;},base);}
-window.__STORYWORLD_BOSS_GIMMICK_R1640__=Object.freeze({revision:REV,RULE,on:f=>{if(typeof f==='function')heard.push(f);},open:e=>openOf(e,true),stagger:e=>openOf(e,false),nameLine:e=>nameLine(e),
+window.__STORYWORLD_BOSS_GIMMICK_R1640__=Object.freeze({revision:REV,RULE,on:f=>{if(typeof f==='function')heard.push(f);},open:e=>openOf(e,true),stagger:e=>openOf(e,false),nameLine:e=>nameLine(e),under,
  active:()=>act&&act.phase==='live'?{stage:act.stage,zone:act.room.id,label:name(act.row),verb:act.row.verb,left:act.left,progress:act.held/RULE.stand,until:act.until,spots:act.spots.map(s=>({x:s.x,y:s.y,hits:s.hits,need:s.need,done:s.broke!=null}))}:null,
  finish:()=>solve(false),giveUp,set:v=>{prefs.on=typeof v==='boolean'?v:v?.on!==false;if(!prefs.on)forget();try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return {...prefs};},
  inspect:()=>({revision:REV,prefs:{...prefs},installed,phase:act?.phase||null,holds:holds.size,stats:{...stats},lastError})});
