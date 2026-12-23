@@ -200,8 +200,8 @@
   return{id,template:P.template,core:P.core,source:P0.source,topology:profile?.sourceTopology||null,rooms,links,cuts,cells,branch};}
 
  // 바닥 칸 → 바닥 사각형·경계 벽(사몽 build 와 같은 방식).
- function geometry(cells,height=2.7){const has=(x,y)=>cells.has(K(x,y)),floorCells=[...cells].map(k=>k.split(':').map(Number)).sort((a,b)=>a[1]-b[1]||a[0]-b[0]);
-  const floorRects=[];{let active=new Map();for(let y=0;y<H;y++){const row=new Map();let x=0;while(x<W){if(!has(x,y)){x++;continue;}const s=x;while(has(x,y))x++;const k=s+':'+x,old=active.get(k);if(old&&old.y+old.depth===y){old.depth++;row.set(k,old);}else{const R={x:s,y,width:x-s,depth:1};floorRects.push(R);row.set(k,R);}}active=row;}}
+ function geometry(cells,height=2.7,w=W,h=H){const has=(x,y)=>cells.has(K(x,y)),floorCells=[...cells].map(k=>k.split(':').map(Number)).sort((a,b)=>a[1]-b[1]||a[0]-b[0]);
+  const floorRects=[];{let active=new Map();for(let y=0;y<h;y++){const row=new Map();let x=0;while(x<w){if(!has(x,y)){x++;continue;}const s=x;while(has(x,y))x++;const k=s+':'+x,old=active.get(k);if(old&&old.y+old.depth===y){old.depth++;row.set(k,old);}else{const R={x:s,y,width:x-s,depth:1};floorRects.push(R);row.set(k,R);}}active=row;}}
   const seg=new Map(),edge=(axis,fixed,at)=>{const k=axis+':'+fixed;if(!seg.has(k))seg.set(k,[]);seg.get(k).push(at);};
   for(const[x,y]of floorCells){if(!has(x,y-1))edge('h',y,x);if(!has(x,y+1))edge('h',y+1,x);if(!has(x-1,y))edge('v',x,y);if(!has(x+1,y))edge('v',x+1,y);}
   const walls=[];for(const[k,list]of seg){const[axis,n]=k.split(':'),fixed=Number(n),a=[...new Set(list)].sort((p,q)=>p-q);for(let i=0;i<a.length;){const s=a[i++];let e=s+1;while(a[i]===e){e++;i++;}const h=axis==='h',endpoints=h?[[s,fixed],[e,fixed]]:[[fixed,s],[fixed,e]];
@@ -294,14 +294,18 @@
   if(rests.has(id))return rests.get(id);let L=null;
   try{L=P.rest(id,EX0?.layout?.(id,'STORY'),geometry);if(L){L.worldWardR81={};window.__STORYWORLD_ENVIRONMENT_R81__?.surface?.(L,id);L.worldWardR81=null;const H=window.__STORYWORLD_LAYOUT_HOOK_R204__?.(id,L);if(H)L=H;stats.built++;}}catch(e){fail(e);L=null;}
   if(EX0)rests.set(id,L);return L;}
+ // R1740: 특별 진행 지역(NATIVE) 일곱 곳의 STORY 층은 병동 틀의 진행 자리를 지킨 제 지도를 쓴다(type·문·방 번호 그대로).
+ const wards=new WeakMap();
+ function wardFor(id,l,L){const P=window.__STORYWORLD_STORY_PLANS_R1740__;if(!prefs.on||!WIDE||!L||!NATIVE.has(id)||l!=='STORY'||!P?.ward||!P.wardIds.includes(id)||coop()!=='off'||window.__STORYWORLD_R81_EGO_BUILD__)return null;
+  if(L.wardR1740)return L;if(wards.has(L))return wards.get(L);let Q=null;try{Q=P.ward(id,L,geometry);if(Q)stats.built++;}catch(e){fail(e);Q=null;}wards.set(L,Q);return Q;}
  function installExploration(){const EX=window.__STORYWORLD_EXPLORATION__;if(!EX||EX.storyMapR171||typeof EX.layout!=='function')return!!EX?.storyMapR171;EX0=EX;
   const own={};for(const k of Object.keys(EX))own[k]=EX[k];
   // R1117: 사몽 에피소드 방(r103-samong 지도)은 지역 id(dist04 등)·DREAM 층을 쓰므로, R1098b 가 DREAM 도 R171 지도로 바꾼 뒤 그림은 새 지도·충돌은 에피소드 지도로 어긋났다 → 지금 방이 그 에피소드 방이면 건드리지 않는다.
  const episodeRoom=id=>{try{const r=typeof room!=='undefined'?room:null;return!!(r&&r.id===id&&(r.samongR103||r.samongR115||r.exploration?.type==='r103-samong'||r.exploration?.samongR103));}catch(_){return false;}};
-  own.layout=function(id,l=(typeof layer!=='undefined'?layer:'STORY'),...a){if(l==='DREAM'&&episodeRoom(id))return EX.layout.call(EX,id,l,...a);if(eligible(id,l)){const L=layoutFor(id);if(L){stats.used++;return L;}}const Q=restFor(id,l);if(Q){stats.used++;return Q;}return EX.layout.call(EX,id,l,...a);};own.storyMapR171=true;
+  own.layout=function(id,l=(typeof layer!=='undefined'?layer:'STORY'),...a){if(l==='DREAM'&&episodeRoom(id))return EX.layout.call(EX,id,l,...a);if(eligible(id,l)){const L=layoutFor(id);if(L){stats.used++;return L;}}const Q=restFor(id,l);if(Q){stats.used++;return Q;}const L=EX.layout.call(EX,id,l,...a),N=wardFor(id,l,L);if(N)stats.used++;return N||L;};own.storyMapR171=true;
   try{window.__STORYWORLD_EXPLORATION__=Object.freeze(own);}catch(e){fail(e);return false;}return true;}
  // makeRoom 을 병동 미로 붙이기(phase1-original-adapter) 보다 먼저 감싼다: 방이 처음부터 이 지도를 가지면 그 붙이기는 건너뛴다.
- if(typeof makeRoom==='function'){const base=makeRoom;makeRoom=function(id,l,...a){const r=base.call(this,id,l,...a);try{if(r&&!r.exploration&&SAFE.has(r.id)&&!(r.samongR103||r.samongR115)){installExploration();const Q=restFor(r.id,r.layer||l);if(Q){r.exploration=Q;window.__STORYWORLD_STORY_PLANS_R1740__.settle(r);stats.rooms++;return r;}}if(r&&!r.exploration&&eligible(r.id,r.layer||l)){installExploration();const L0=layoutFor(r.id),L=(L0&&window.__STORYWORLD_LAYOUT_HOOK_R204__?.(r.id,L0))||L0;/* R204: 지역별 지형 손질(통로 넓히기)은 꾸미기(R80·R81) 전에 */if(L){r.exploration=L;stats.rooms++;}}}catch(e){fail(e);}return r;};}
+ if(typeof makeRoom==='function'){const base=makeRoom;makeRoom=function(id,l,...a){const r=base.call(this,id,l,...a);try{if(r&&!r.exploration&&SAFE.has(r.id)&&!(r.samongR103||r.samongR115)){installExploration();const Q=restFor(r.id,r.layer||l);if(Q){r.exploration=Q;window.__STORYWORLD_STORY_PLANS_R1740__.settle(r);stats.rooms++;return r;}}if(r&&!r.exploration&&NATIVE.has(r.id)&&!(r.samongR103||r.samongR115)){installExploration();const L=r.egoVisitId151?null:EX0?.layout?.(r.id,r.layer||l),Q=wardFor(r.id,r.layer||l,L);if(Q){r.exploration=Q;stats.rooms++;return r;}}if(r&&!r.exploration&&eligible(r.id,r.layer||l)){installExploration();const L0=layoutFor(r.id),L=(L0&&window.__STORYWORLD_LAYOUT_HOOK_R204__?.(r.id,L0))||L0;/* R204: 지역별 지형 손질(통로 넓히기)은 꾸미기(R80·R81) 전에 */if(L){r.exploration=L;stats.rooms++;}}}catch(e){fail(e);}return r;};}
  // 예전(병동 미로) 저장의 위치가 이 지도에서 벽 속이면 원래 복원 코드는 (15,19)로 옮긴다 — 그 자리는 여기서 보스 전투실 안이라
  // 보스 구역 문이 열리기 전이면 갇힌다. 그 경우에만 입구로 옮긴다(보스 단계 이후·정리된 지역은 그대로).
  function rescue(){try{const L=typeof room!=='undefined'?room?.exploration:null;if(!L?.storyMapR171||typeof player==='undefined'||!player)return false;
