@@ -42,6 +42,8 @@ const SKILL=Object.freeze({
  '스토리텔러':{shape:'rain',sheet:'enemy-poison-mist',why:'RF·RG-3 빈 얼굴의 선생님 — 원고 잉크 안개가 흩뿌려짐'},
  '일곱 번째 나팔':{shape:'spiral',sheet:B+'gravity-well',why:'RG 여백의 전쟁 — 나팔 주둥이가 본명을 빨아들임'},
  '미카엘라':{shape:'spiral'/* QA 10차(12-11): 보스 둘레 orbit 은 판석이 벽 위에 겹쳐 영웅을 노리는 게 안 읽힘 → 영웅 둘레를 조여 오는 나선 */,sheet:B+'tentacle-bind',why:'M 마지막에 남은 사람 — 상담실로 밀려온 성벽이 영웅 둘레를 돌며 조여 옴'}});
+// R1643: 보스전 연출(boss-stage-r1641)이 쏘기 .7초 전에 머리 위에 띄우는 짧은 이름. why 는 설명글이라 화면에 내지 않는다.
+const LABEL=Object.freeze({'코어 아래의 검은 뿌리':'솟는 뿌리','봉합부인':'꿰매는 바늘','순찰자':'뒤따르는 발소리','검은 고리':'되감는 고리','강재헌':'되밀리는 감정','교주의 인장':'덧찍는 도장','상대 초인':'진동 블레이드','검은 명령선':'꺾이는 명령선','페르소나':'거울 분신','총지배인':'선택지의 벽','백색 손님':'얼어붙은 박수','재판관':'의사봉','종이 왕':'종이 성벽','첫 번째 나팔':'겹친 나팔 소리','백색 사수':'철갑 저격탄','스토리텔러':'잉크 안개','일곱 번째 나팔':'이름을 빠는 나팔','미카엘라':'조여 오는 성벽'});
 // Dots 전용 스킬 시트(SW-FX-R1464)가 오면 이름 → {path,cell,n,fps,py,scale} 를 넣는다. 들어온 보스만 정식 시트로 바뀐다.
 const DOTS=new Proxy({},{get:(_,n)=>{const X=window.__STORYWORLD_SAMONG_BOSS_DOTS_R1464__;return X&&X.fx?X.fx[n]:undefined;}});// Dots SW-R1464 전용 스킬 fx24(samong-boss-dots-r1464-data.js, 12-10 10:16Z 1차 4종)
 const PENDING=Object.freeze([]);// 전용 2D 몸 그림 Dots 대기(SW-2D-R1464) — 12-10 10:16Z 4종 모두 도착
@@ -92,7 +94,7 @@ let registered=false;
 function registerAll(){const I=window.__STORYWORLD_BOSS_IDENTITY_R1346__;if(!I||typeof I.register!=='function'||registered)return registered;
  for(const [k,v] of Object.entries(SH))try{I.addSheet?.(k,v);}catch(e){fail(e);}
  for(const [n,s] of Object.entries(SKILL)){let sheet=s.sheet;const d=DOTS[n];if(d&&d.path){const k=V+'dots-'+n;try{I.addSheet?.(k,d);sheet=k;}catch(e){fail(e);}}
-  I.register('sm1464:'+n,{own:false,sig:{shape:s.shape,sheet,why:s.why}});}
+  I.register('sm1464:'+n,{own:false,sig:{shape:s.shape,sheet,why:s.why,label:LABEL[n]}});}
  registered=true;return true;}
 // ---- ③ 상대 초인 동력관 단검 마무리 ----
 const FIN={stab:{path:'assets/r100/sig-slash-pale.webp',cell:160,n:12,fps:18},spark:{path:'assets/r100/sig-hit-gold.webp',cell:160,n:12,fps:14,delay:.22}/* QA 12-10: D05 작은 불꽃은 화면에서 안 읽힘 → 금빛 방전 터짐(동력관 단락) */};

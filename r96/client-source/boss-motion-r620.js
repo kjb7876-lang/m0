@@ -98,9 +98,11 @@ function target(e,s,c,t,dt){
     준비가 사라진 때가 끝날 시각 0.1초 전 이후(0.35초 안)면 쏜 것, 그보다 이르면 끊긴 것으로 본다. 그리기 빈도와 상관없다. */
  if(N){const rw=+e.rangedWindup||0;if(rw>0){if(!(s.rwLast>0)||rw>s.rwLast+.02){s.rwT=rw;stats.casts++;}s.rwLast=rw;s.rwEnd=t+rw;const d=aimDir(e.rangedAim);s.rwDir=d||dirToHero(e);}
   else{if(s.rwLast>0&&Number.isFinite(s.rwEnd)&&t>=s.rwEnd-.1&&t-s.rwEnd<.35){s.relAt=t;s.relDir=s.rwDir||dirToHero(e);stats.releases++;}s.rwLast=0;s.rwEnd=NaN;}}
- if(e.hitTimer>0&&t-s.hitAt>.25){s.hitAt=t;s.hitDir=dirToHero(e);stats.hits++;}
+ const open=e.r1640Open>t;/* R1640: 기믹을 풀어 빈틈이 열린 동안. 멈춰 두려고 hitTimer 가 늘 차 있으므로 실제로 맞은 번쩍임(flash)만 피격으로 본다 */
+ if((open?e.flash>0:e.hitTimer>0)&&t-s.hitAt>.25){s.hitAt=t;s.hitDir=dirToHero(e);stats.hits++;}
  let sx=1,sy=1,sh=0,ox=0,oy=0,gest=false;const hitAge=t-s.hitAt;
- if(hitAge>=0&&hitAge<.24){const k=Math.pow(1-hitAge/.24,2),d=s.hitDir||1;ox=-d*H*.05*k;sh=-d*.07*k;sy=1-.035*k;sx=1+.02*k;}
+ if(open){const d=s.hitDir||dirToHero(e),k=hitAge>=0&&hitAge<.2?1-hitAge/.2:0;sy=.925+.012*Math.sin(t*4.2)-.012*k;sx=1.035;sh=-d*(.05+.02*k);}/* 무릎이 꺾인 채 숨을 몰아쉰다. 발은 제자리 */
+ else if(hitAge>=0&&hitAge<.24){const k=Math.pow(1-hitAge/.24,2),d=s.hitDir||1;ox=-d*H*.05*k;sh=-d*.07*k;sy=1-.035*k;sx=1+.02*k;}
  else if(e.attack){const A=e.attack,w=windupOf(A,e),el=Number(A.elapsed)||0,d=Number.isFinite(A.angle)?(Math.cos(A.angle)-Math.sin(A.angle)>=0?1:-1):dirToHero(e);
   if(el<w){const u=Math.min(1,el/w),k=Math.sin(u*Math.PI/2);sy=1-.045*k;sx=1+.025*k;sh=-d*.035*k;ox=-d*H*.012*k;}
   else{const a=el-w,k=a<.1?a/.1:Math.max(0,1-(a-.1)/.35);sy=1+.025*k;sx=1-.012*k;sh=d*.05*k;ox=d*H*.06*k;}}
