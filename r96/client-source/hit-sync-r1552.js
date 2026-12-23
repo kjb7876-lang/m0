@@ -52,7 +52,7 @@ function begin(self,args){const p=player,key=heroKey(p);
 function release(early){const c=pend;pend=null;if(!c)return;const p=player,combo=p.combo,moving=p.moving,anim=p.attackAnim;
  p.attackCD=0;p.moving=false;depth++;
  try{current.apply(c.self,[true]);}catch(e){fail(e);}finally{depth--;p.moving=moving;}
- if(p.combo!==combo||p.attackCD>0){const cd=p.attackCD;if(cd>0){cds[c.key]=cd;p.attackCD=restOf(cd,now()-c.at);}p.attackAnim=Math.max(+anim||0,early?(p.moving||busy(p)||dancing(p)?0:Math.min(ANIM,Math.max(.12,(+anim||0)+RISE))):.12);G(()=>window.__STORYWORLD_HERO_MOTION_R895__.struck(),false);stats.released++;if(early)stats.early++;if(last)last.hitAt=now();}
+ if(p.combo!==combo||p.attackCD>0){const cd=p.attackCD;if(cd>0){cds[c.key]=cd;p.attackCD=restOf(cd,now()-c.at);}p.attackAnim=Math.max(+anim||0,early?(p.moving||busy(p)||dancing(p)?0:Math.min(ANIM,Math.max(.12,(+anim||0)+RISE))):.12);stats.released++;if(early)stats.early++;if(last)last.hitAt=now();}
  else stats.rejected++;}
 // 겨눈 적이 다음 틱에 사거리를 벗어날 참인가(물러나거나 밀리는 적)
 function leaving(c,p){const e=c.e;if(!e||!(e.hp>0))return false;const d=distance(e,p),v=d-(c.d??d);c.d=d;return v>1e-6&&d+v>=HEROES[p.hero].range;}
