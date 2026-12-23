@@ -17,7 +17,7 @@
 if(typeof window==='undefined'||window.__STORYWORLD_MAP_NODE_R1674__)return;
 const REV='R1674-node-1',KEY='storyworld.r1674.node',OWNER='r1674:node',S=window.__STORYWORLD_REGION_SCORE_R1670__,HITS=3,GAP=.2,MELEE=2.3,RANGED=4.6;
 /* 화면에서의 키(px, 배율 1). 적히지 않은 것은 100 */
-const ROOMY={dist00:2.3,dist03:2.3,ep1b09:2.8,kair07:2.6};/* 옆으로 넓은 그림은 이웃 조형물과 더 띄운다 */
+const ROOMY={dist00:2.3,dist03:2.3,ep1b09:2.8,kair07:2.6},LAMP=100;/* 옆으로 넓은 그림은 이웃 조형물과 더 띄운다 */
 const HEIGHT=Object.freeze({dist00:62,dist01:118,dist02:84,dist03:54,dist04:74,dist05:138,dist06:92,ep1a09b:88,ep1a11:84,ep1b01:62,ep1b02:92,ep1b03:126,ep1b04:86,ep1b05:130,ep1b06b:150,ep1b07:92,ep1b08:84,ep1b09:52,u201:140,u202:96,u204:104,u205:98,u203:118,kair01:112,kair04:138,kair05:108,kair06:106,kair07:108,kair08:106,kair09:122,kair10:116,murder01:140,murder04:86,murder03:92,cult02:86,cult03:118});
 /* 쓴 뒤 그림: 할 일의 결과가 보인다(닫힌 관, 끊긴 전선, 갈라진 인장, 꺼진 불, 켜진 화면 — scripts/r1674-after-art.py). '/'가 있으면 원래 조형물이 쓴 뒤 모습이다 */
 const AFTER=Object.freeze({dist00:'root-cut',dist01:'bones-fallen',dist02:'hands-sunk',dist03:'chain-gone',dist04:'coffin-shut',dist05:'pillar-out',dist06:'circle-broken',ep1a09b:'reliquary-open',ep1a11:'mask-split',ep1b01:'seal-broken',ep1b02:'trash-fallen',ep1b03:'mirror-empty',ep1b04:'counter-dent',ep1b05:'rack-cut',ep1b06b:'tree-bare',ep1b07:'brazier-out',ep1b08:'tomb-broken',ep1b09:'cable-cut',u201:'spire-cut',u202:'console-out',u204:'hoses-cut',u205:'world-r80/r80-075',u206:'cradle-broken',u203:'anchor-out',kair01:'world-r80/r80-035',kair04:'obelisk-out',kair05:'tree-freed',kair06:'rings-out',kair07:'furnace-out',kair08:'gate-out',kair09:'seal-cut',kair10:'command-out',murder01:'signal-red',murder02:'monitor-on',murder04:'bell-on',murder03:'vent-torn',cult01:'bed-out',cult02:'node-broken',cult05:'slab-broken',cult06:'circuit-cut',cult03:'command-broken'});
@@ -37,13 +37,13 @@ const states=new WeakMap();
 function trail(points){const out=[];let s=0;for(let i=1;i<points.length;i++){const a=points[i-1],b=points[i],d=hyp(a,b);if(!(d>1e-6))continue;const tx=(b.x-a.x)/d,ty=(b.y-a.y)/d,n=Math.max(1,Math.round(d/.5));for(let k=0;k<n;k++)out.push({x:a.x+(b.x-a.x)*k/n,y:a.y+(b.y-a.y)*k/n,s:s+d*k/n,tx,ty});s+=d;}
  const z=points[points.length-1],l=out[out.length-1];if(l&&z)out.push({x:z.x,y:z.y,s,tx:l.tx,ty:l.ty});return out;}
 /* free(x,y): 설 수 있는가 · open(a,b): 길에서 보이는가 · foes 잠든 적 · keep [{x,y,min}] 비켜 설 것 · draw 앞쪽 분대가 이 칸 안이면 좋다(멎음·꾐은 곧 만날 적이 있어야 쓸모가 있다. 지나온 분대는 이미 쓰러졌을 테니 세지 않는다) */
-/* 화면에서 큰 조형물(tall [{x,y,h}])의 바로 앞이면 이름표와 그림이 한 덩어리로 겹치고, 바로 뒤면 가려진다. 2 = 가려짐, 1 = 겹침 */
-function veil(x,y,tall){let v=0;for(const q of tall){const dx=Math.abs((q.x-x)-(q.y-y))*32,dy=((q.x-x)+(q.y-y))*16;if(dx>=58)continue;const side=dx<44?1:(58-dx)/14;if(dy>0?dy<q.h*.92:dy>-104)v+=side*(dy>0?2:1);}return v;}
-function pick(way,goal,{free,open,foes=[],keep=[],tall=[],draw=99}){const L=way.length?way[way.length-1].s:0;if(L<6)return null;const lo=Math.min(12,L*.45),hi=Math.max(lo,L-8.5),want=Math.max(lo,Math.min(hi,L*.4)),front=foes.map(e=>{let b=1e9,s=0;for(let i=0;i<way.length;i+=2){const d=Math.hypot(way[i].x-e.x,way[i].y-e.y);if(d<b){b=d;s=way[i].s;}}return s;});let best=null,score=-1e9;
+/* 화면에서 큰 조형물·등불(tall [{x,y,h}])의 바로 앞이면 이름표와 그림이 한 덩어리로 겹치고, 바로 뒤면 가려진다. 2 = 가려짐, 1 = 겹침. half 는 장치 그림의 반폭 */
+function veil(x,y,tall,half=44){let v=0;for(const q of tall){const w=half+Math.max(24,q.h*.56),dx=Math.abs((q.x-x)-(q.y-y))*32,dy=((q.x-x)+(q.y-y))*16;if(dx>=w)continue;const side=Math.min(1,(w-dx)/16);if(dy>0?dy<q.h*.92:dy>-104)v+=side*(dy>0?2:1);}return v;}
+function pick(way,goal,{free,open,foes=[],keep=[],tall=[],half=44,draw=99}){const L=way.length?way[way.length-1].s:0;if(L<6)return null;const lo=Math.min(12,L*.45),hi=Math.max(lo,L-8.5),want=Math.max(lo,Math.min(hi,L*.4)),front=foes.map(e=>{let b=1e9,s=0;for(let i=0;i<way.length;i+=2){const d=Math.hypot(way[i].x-e.x,way[i].y-e.y);if(d<b){b=d;s=way[i].s;}}return s;});let best=null,score=-1e9;
  for(const need of [[12,8],[8,6],[0,3]]){for(let i=0;i<way.length;i+=2){const w=way[i];if(w.s<Math.min(need[0],lo)||w.s>L-3)continue;
    for(const off of [1.2,-1.2,1.5,-1.5,.9,-.9]){const x=w.x-w.ty*off,y=w.y+w.tx*off;if(Math.hypot(x-goal.x,y-goal.y)<need[1]||!free(x,y)||!open(w,{x,y}))continue;if(keep.some(k=>Math.hypot(k.x-x,k.y-y)<k.min*(need[0]?1:.7)))continue;
     let near=99,next=99;for(let k=0;k<foes.length;k++){const d=Math.hypot(foes[k].x-x,foes[k].y-y);if(d<near)near=d;if(d<next&&front[k]>w.s)next=d;}
-    const v=Math.min(0,near-7.4)*4-Math.max(0,next-draw)*.5-Math.abs(w.s-want)*.12-Math.abs(Math.abs(off)-1.2)*.3-(free(x+1.1,y+1.1)?0:.8)-veil(x,y,tall)*3;/* 화면 아래쪽(+x+y)이 벽이면 벽에 가린다 */if(v>score){score=v;best={x,y,s:w.s,near};}}}
+    const v=Math.min(0,near-7.4)*4-Math.max(0,next-draw)*.5-Math.abs(w.s-want)*.12-Math.abs(Math.abs(off)-1.2)*.3-(free(x+1.1,y+1.1)?0:.8)-veil(x,y,tall,half)*3;/* 화면 아래쪽(+x+y)이 벽이면 벽에 가린다 */if(v>score){score=v;best={x,y,s:w.s,near};}}}
   if(best)return best;}
  return null;}
 
@@ -55,9 +55,9 @@ function place(st){const r=st.r,L=r.exploration,en=L?.entry||r.r72Entry||st.from
  const set=G(()=>window.__STORYWORLD_STORY_SET_R1740__?.device?.(r.id),null),given=set&&typeof set.before==='string'?set:null;let at=null;
  if(given&&fin(given.x+given.y)&&isFree(given.x,given.y,.3)){let s=0,b=1e9;for(const w of st.way){const d=hyp(w,given);if(d<b){b=d;s=w.s;}}at={x:given.x,y:given.y,s};}
  if(!at){const keep=r.props.filter(q=>q&&!q.r1674Node&&fin(q.x+q.y)).map(q=>({x:q.x,y:q.y,min:Math.max(ROOMY[r.id]||1.95,(Number(q.radius)||0)+1.4)}));for(const d of L?.worldR74?.doors||[])if(d&&fin(d.x+d.y))keep.push({x:d.x,y:d.y,min:3.4});for(const e of foes)if(e.spawnState!=='active')keep.push({x:e.x,y:e.y,min:4});/* 숨어 있다가 나타나는 적 */
-  for(const k of ['__STORYWORLD_VISUAL_R92__','__STORYWORLD_VISUAL_R91__'])for(const v of G(()=>window[k]?.lightPoints?.(),null)||[])if(v&&fin(v.x+v.y))keep.push({x:v.x,y:v.y,min:1.6});
-  const tall=r.props.filter(q=>q&&!q.r1674Node&&q.visible!==false&&fin(q.x+q.y)&&Number(q.height)>=70).map(q=>({x:q.x,y:q.y,h:Number(q.height)}));
-  at=pick(st.way,g,{free:isFree,open,keep,tall,draw:DRAW[st.node.effect],foes:foes.filter(e=>e.spawnState==='active')});}
+  const tall=r.props.filter(q=>q&&!q.r1674Node&&q.visible!==false&&fin(q.x+q.y)&&Number(q.height)>=60).map(q=>({x:q.x,y:q.y,h:Number(q.height)}));
+  for(const k of ['__STORYWORLD_VISUAL_R92__','__STORYWORLD_VISUAL_R91__'])for(const v of G(()=>window[k]?.lightPoints?.(),null)||[])if(v&&fin(v.x+v.y)){keep.push({x:v.x,y:v.y,min:1.6});tall.push({x:v.x,y:v.y,h:LAMP});}
+  at=pick(st.way,g,{free:isFree,open,keep,tall,half:Math.min(66,(HEIGHT[r.id]||100)*(ROOMY[r.id]?1:.46)),draw:DRAW[st.node.effect],foes:foes.filter(e=>e.spawnState==='active')});}
  if(!at)return;
  st.s=at.s;st.before=given?given.before:'assets/'+st.node.art+'.webp';st.after=given?typeof given.after==='string'?given.after:null:AFTER[r.id]?pathOf(AFTER[r.id]):null;for(const f of [st.before,st.after])if(f)image(f);
  st.prop={id:'r1674:node:'+r.id,x:at.x,y:at.y,height:Number(given?.h)>0?Number(given.h):HEIGHT[r.id]||100,solid:false,visible:true,autoTargetEligible6:false,r1674Node:true};r.props.push(st.prop);st.state='up';stats.placed++;}
