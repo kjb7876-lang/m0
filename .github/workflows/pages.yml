@@ -1260,6 +1260,8 @@ jobs:
         run: node r96/qa/r1537/r1537-cpu-check.cjs
       - name: R1556 visual census round 2 CPU check
         run: node r96/qa/r1556/r1556-cpu-check.cjs && python3 r96/qa/r1556/r1556-sheets-check.py
+      - name: R1558c EGO small shot size and allied hero effect colours CPU check
+        run: node r96/qa/r1558c/r1558c-cpu-check.cjs
       - name: R1785 hero clones keep their own place, fade and outline (survival skill 2D images) CPU check
         run: node r96/qa/r1785/r1785-cpu-check.cjs
       - name: R1725 target name placement always ends (page freeze) CPU check

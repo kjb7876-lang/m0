@@ -20,12 +20,12 @@ function image(f){const p=DIR+f;try{const row=typeof readyImage==='function'?rea
 const T=()=>performance.now()/1000,H=()=>typeof actorHeight==='function'?actorHeight():60;
 const list=[],last=new WeakMap(),SENT={type:'r190-blood',x:0,y:0,age:0,life:Infinity,r190Sentinel:true};
 function arm(){try{if(typeof effects!=='undefined'&&Array.isArray(effects)&&!effects.includes(SENT)){SENT.age=0;effects.push(SENT);}}catch(e){fail(e);}}
-function play(name,x,y,o={}){if(!prefs.on||!meta?.[name]||!Number.isFinite(x+y))return null;if(list.length>=MAX){stats.skipped++;return null;}const e={name,x,y,t0:T(),k:o.k||1,z:o.z||0,flip:!!o.flip,rot:o.rot||0,alpha:o.alpha??1,rate:o.rate||1,filter:o.filter||''};list.push(e);arm();return e;}
+function play(name,x,y,o={}){if(!prefs.on||!meta?.[name]||!Number.isFinite(x+y))return null;if(list.length>=MAX){stats.skipped++;return null;}const e={name,x,y,t0:T(),k:o.k||1,z:o.z||0,flip:!!o.flip,rot:o.rot||0,alpha:o.alpha??1,rate:o.rate||1,filter:o.filter||'',r720Hero:window.__STORYWORLD_ACTING_ALLY_R720__||undefined};list.push(e);arm();return e;}
 function drawAll(){if(typeof ctx==='undefined'||!ctx||typeof project!=='function')return;const t=T();
  for(let i=list.length-1;i>=0;i--){const e=list[i],m=meta?.[e.name];if(!m){list.splice(i,1);continue;}const fps=24*e.rate,f=Math.floor((t-e.t0)*fps);if(f>=m.frames){list.splice(i,1);continue;}
   const im=image(m.file);if(!im)continue;const q=project(e.x,e.y),[fw,fh]=m.frame,s=H()*e.k/fh,sx=(f%m.columns)*fw,sy=Math.floor(f/m.columns)*fh,fade=f>m.frames*.7?1-(f-m.frames*.7)/(m.frames*.3):1;
   ctx.save();try{const run=()=>{ctx.globalAlpha*=e.alpha*fade;if(e.filter)ctx.filter=e.filter;ctx.translate(q.x,q.y-e.z);if(e.rot)ctx.rotate(e.rot);ctx.scale(e.flip?-s:s,s);ctx.drawImage(im,sx,sy,fw,fh,-m.pivot[0],-m.pivot[1],fw,fh);};
-   /* R163 과 같이 three 기록기 범위(scope)로 묶어야 그려진다 */if(typeof ctx.scope==='function')ctx.scope({id:'r190:'+e.name+':'+e.t0,kind:'effect',x:e.x,y:e.y,r190:true},run);else run();stats.draws++;}catch(err){fail(err);}finally{ctx.restore();}}
+   /* R163 과 같이 three 기록기 범위(scope)로 묶어야 그려진다 */if(typeof ctx.scope==='function')ctx.scope({id:'r190:'+e.name+':'+e.t0,kind:'effect',x:e.x,y:e.y,r190:true,r720Hero:e.r720Hero},run);else run();stats.draws++;}catch(err){fail(err);}finally{ctx.restore();}}
  if(!list.length){try{const k=effects.indexOf(SENT);if(k>=0)effects.splice(k,1);}catch(_){}}}
 try{if(typeof drawEffect==='function'){const base=drawEffect;drawEffect=function(e,...a){if(e===SENT){try{drawAll();}catch(err){fail(err);}return;}return base.apply(this,[e,...a]);};}}catch(e){fail(e);}
 /* 효과 정리기가 SENT 를 지워도 틱마다 다시 넣는다(R163 과 같음), 지역을 옮기면 비운다 */
