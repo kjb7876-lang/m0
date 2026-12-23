@@ -4,9 +4,10 @@
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),{stage,ROOT,RT,SRC}=require('../r1590/stage.cjs');
 let n=0,fail=0;const ok=(c,m,x)=>{n++;if(!c)fail++;console.log((c?'ok  ':'FAIL')+' '+m+(x===undefined?'':' '+JSON.stringify(x)));};
 const KEY='storyworld.r1396.mob3d',dt=1/60,BODY='body:b1',OVER='r448:over:body:b1',has=(l,k)=>l.includes(k),ON={[KEY]:'on'},OFF={[KEY]:'off'};
-/** 보스 표: zones 나오는 지역, def 정한 적이 없을 때 3D 인가(사용자 결정), feet 디딤발이 있는 몸, low 쓰러진 뒤 남아 있는 시간 */
+/** 보스 표: zones 나오는 지역, def 정한 적이 없을 때 3D 인가(사용자 결정), feet 디딤발이 있는 몸, hold 쓰러진 뒤 남아 있는 시간, hover 늘 떠 있는 높이(m), dark 단계가 넘어가면 검게 물드는 몸 */
 const B={
- balrog:{name:'발록 · 지옥의 문지기',zones:['dist06','ep1a09b'],glb:'assets/r1590/dist06-boss-balrog.glb',sha:'d4dfdede1788eef4b4ead56f865d140bd044e4be84ece9813b4f69002126437e',max:1.2e6,art:'assets/r1454/balrog/walk_down4.webp',old:['r1338','balrog'],def:false,feet:true,melee:['atk1','atk2'],hold:4.4}
+ balrog:{name:'발록 · 지옥의 문지기',zones:['dist06','ep1a09b'],glb:'assets/r1590/dist06-boss-balrog.glb',sha:'d4dfdede1788eef4b4ead56f865d140bd044e4be84ece9813b4f69002126437e',max:1.2e6,art:'assets/r1454/balrog/walk_down4.webp',old:['r1338','balrog'],def:false,feet:true,melee:['atk1','atk2'],hold:4.4},
+ lucifer:{name:'루시퍼 · 가면 벗은 초천사',zones:['ep1a11'],glb:'assets/r1590/ep1a11-boss-lucifer.glb',sha:'446bc2361f58eab33d1a130e9a8d76f750cd26ef028545dd830a6382360d779a',max:1.1e6,art:'assets/r1395/003-lucifer-unmasked-first-angel/walk_down4.webp',old:['r1382','lucifer'],def:false,feet:false,melee:['atk1','atk2'],hold:3.7,hover:.22,dark:true}
 };
 const room=z=>({id:z,layer:'STORY',enemies:[]});
 (async()=>{
@@ -41,6 +42,16 @@ const room=z=>({id:z,layer:'STORY',enemies:[]});
    e.hp=0;e.deadAt=S.W.time;S.draw(dt,e);ok(S.live().pose==='death'&&vis(),t('죽으면 쓰러지는 동작'));for(let i=0;i<Math.round((k.hold-.4)/dt);i++)S.draw(dt,e);ok(S.live().pose==='death'&&vis(),t('다 사라질 때까지 쓰러진 모습'));for(let i=0;i<50;i++)S.draw(dt,e);ok(!vis()&&!has(S.draw(dt,e),BODY),t('사라진 뒤 2D 시체가 다시 나오지 않음'));}
   // ⑥ 색만 바꾼 두 번째 등장(결전의 날)과 거르개
   {const {S,e}=await open();await S.ready(e);const u=()=>S.card().material.uniforms;S.draw(dt,e);ok(u().uHue.value.x===1&&u().uHue.value.y===0,t('색조를 돌리지 않으면 그대로'));S.draw(dt,e,{filter:'hue-rotate(-45deg) saturate(1.35) brightness(1.08)'});ok(Math.abs(u().uHue.value.x-Math.SQRT1_2)<1e-6&&Math.abs(u().uHue.value.y+Math.SQRT1_2)<1e-6&&Math.abs(u().uF.value.x-1.08)<1e-6,t('엔진이 색조를 돌리면 새 3D 도 같은 색으로'),[u().uHue.value.x,u().uHue.value.y]);S.draw(dt,e,{filter:'hue-rotate(abc)'});ok(u().uHue.value.x===1,t('깨진 거르개는 무시'));}
+  // ⑧ 카드 인형(원화 여러 장을 한 뼈대에 단 몸): 보기 고르기, 좌우, 그림 묶음, 뜬 높이, 검게 물들기
+  {const {S,e}=await open();await S.ready(e);for(let i=0;i<5;i++)S.draw(dt,e);const L=()=>S.live();if(L().card){const C=L().A.clips,V3=['S','F','B'],all=['idle','walk',...k.melee,'cast','hit','death'].flatMap(c=>V3.map(v=>c+v)),sig=c=>C[c].tr.map(q=>q.n+(q.q?' 돌기':' 자리')).sort().join();
+    ok(all.every(c=>C[c]),t('일곱 동작이 앞·옆·뒤 모두에 있음'),all.filter(c=>!C[c]));ok(all.every(c=>sig(c)===sig('idleS')),t('모든 동작이 같은 뼈를 모두 정함(공격이 끊겨도 날개가 어긋난 채 남지 않음)'),all.filter(c=>sig(c)!==sig('idleS')));
+    // 화면에서 가는 쪽(도): 0 = 보는 사람 쪽, 90 = 오른쪽, 180 = 멀어지는 쪽
+    const walk=(deg,n=100)=>{const a=(45-deg)*Math.PI/180,dx=Math.cos(a),dy=Math.sin(a),s=1.2*dt;e.moving=true;e.state='chase';let sw=0,was=L().A.cur.name;for(let i=0;i<n;i++){e.x+=dx*s;e.y+=dy*s;e.moveDX=dx*s;e.moveDY=dy*s;S.W.player.x=e.x+dx*30;S.W.player.y=e.y+dy*30;S.draw(dt,e);if(L().A.cur.name!==was){sw++;was=L().A.cur.name;}}return [was,L().A.mirror,sw];};
+    const w=Object.fromEntries([90,-90,0,180,45,-45,135].map(d=>[d,walk(d)]));ok(w[90][0]==='walkS'&&w[90][1]===1&&w[-90][0]==='walkS'&&w[-90][1]===-1&&L().mat.userData.u9.uMir9.value===L().A.mirror,t('오른쪽·왼쪽으로 가면 옆 그림을 그쪽으로'),w);ok(w[0][0]==='walkF'&&w[180][0]==='walkB'&&w[45][0]==='walkS'&&w[-45][1]===-1&&w[135][0]==='walkB',t('다가오면 앞 그림, 멀어지면 뒤 그림'));
+    walk(90);let sw=0;for(let i=0;i<12;i++)sw+=walk(i%2?13:19,10)[2];ok(sw<=2,t('방향이 경계에서 떨려도 그림이 깜빡이지 않음'),sw);walk(90);e.moving=false;e.state='idle';e.moveDX=e.moveDY=0;for(let i=0;i<120;i++)S.draw(dt,e);
+    const vis=()=>[...L().A.vis].map((v,i)=>v>.5?i:-1).filter(i=>i>=0).join(),std=vis(),a={elapsed:0,angle:-Math.PI/4,shape154:{windup:.7}},seen=new Set();e.attack=a;for(let i=0;i<70;i++){a.elapsed+=dt;S.draw(dt,e);seen.add(vis());}e.attack=null;for(let i=0;i<200;i++)S.draw(dt,e);ok(seen.size>1&&vis()===std,t('공격하는 순간 공격 원화로 바뀌었다가 제 그림으로 돌아옴'),[...seen]);
+    ok(Math.abs(L().hv-k.hover*L().scale)<1e-6&&L().scale>.2,t('늘 바닥에서 떠 있음'),+(L().hv/L().scale).toFixed(3));
+    if(k.dark){const dk=()=>L().mat.userData.u9.uDark9.value,run=n=>{for(let i=0;i<n;i++)S.draw(dt,e);return dk();};ok(run(5)===0,t('첫 단계에서는 제 색'));e.phase=1;const mid=run(12),full=run(40);ok(mid>.1&&mid<.9&&full===1,t('단계가 넘어가면 차츰 검게 물듦'),[mid,full].map(x=>+x.toFixed(2)));e.phase=0;ok(run(50)===0,t('첫 단계로 돌아오면 다시 제 색'));e.phase=NaN;ok(run(5)===0,t('깨진 단계 값은 제 색'));e.phase=2;run(50);e.hp=0;e.deadAt=S.W.time;e.phase=0;ok(run(30)===1,t('검게 물든 채 쓰러지면 끝까지 검은 몸'),dk());}}}
   // ⑦ 지역을 떠나면 그래픽 메모리를 모두 돌려줌
   {const {S,e,vis}=await open();await S.ready(e);S.draw(dt,e);const L=S.live(),own=[L.mesh.geometry,L.mat.map,L.mat,L.rt,...['sm','fe','gr','fi','li'].map(q=>L[q]?.mesh?.geometry).filter(Boolean)];let gone=0;for(const o of own)o.addEventListener('dispose',()=>gone++);S.W.room=room('restLast2');for(let i=0;i<45;i++){S.W.time+=1;S.pump();}ok(gone===own.length&&!S.live(),t('떠나고 얼마 뒤 모두 돌려줌'),[gone,own.length]);S.W.room=room(k.zones[0]);const e2=S.boss({name:k.name});ok(await S.ready(e2)&&!has(S.draw(dt,e2),BODY)&&vis(),t('다시 들어오면 또 3D'));}
   {const {S,e}=await open({fetchFail:99});for(let i=0;i<60;i++){S.W.time+=1;S.draw(dt,e);await new Promise(r=>setImmediate(r));}ok(has(S.draw(dt,e),BODY)&&S.log.fetch<=4,t('모델을 끝내 못 받으면 2D 그대로'),S.log.fetch);}
