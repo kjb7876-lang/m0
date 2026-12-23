@@ -29,6 +29,13 @@ const M=w=>w.__STORYWORLD_HERO_MOTION_R895__.sample();
 ok('초당 60·15·10장 모두 공격 시작 시각이 실제 누른 때와 한 틱 안',()=>{for(const sub of [1,4,6]){const w=W(['hero-motion-r895.js']);for(let i=0;i<30;i++){w.tick(1/60);if(i%sub===0)w.drawHero();}
   const at=w.time;w.player.attackAnim=.24;for(let i=0;i<sub;i++)w.tick(1/60);w.drawHero();const lag=M(w).atkT0-at;if(!(lag>=-1e-9&&lag<=1/60+1e-6))return [sub,lag];}return true;});
 ok('두 그림 사이에 끝났다 다시 시작한 공격도 새 공격으로 읽는다',()=>{const w=W(['hero-motion-r895.js']);w.player.attackAnim=.24;w.tick(1/60);w.drawHero();const a=M(w).atkT0;w.player.attackAnim=.05;w.tick(1/60);w.tick(1/60);w.tick(1/60);w.tick(1/60);w.player.attackAnim=.04;w.tick(1/60);w.tick(1/60);w.drawHero();return M(w).atkT0>a||[a,M(w).atkT0];});
+// 실제 타격 맞춤(R1552)과 함께: 적중 순간 자세 값이 다시 오르면 공격 시작도 그 순간이어야 R1302 잔상이 적중과 짝지어진다(PR 1522 첫 CI 의 SW-0027 실패)
+const swing=(dt,sub)=>{const w=W([]);Object.assign(w,{HEROES:{hwando:{type:'blade',interval:.48,range:3}},target:null,storyAim22:()=>0,facing:()=>'right',distance:(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),clearLine:()=>true,hitAt:null});Object.assign(w.player,{combo:0,attackCD:0});
+ const e={id:'e',x:11.5,y:10,hp:1e4};w.room.enemies=[e];w.liveEnemies=()=>[e];w.nearestEnemy=()=>e;w.__STORYWORLD_HWANDO3D_R1302__={inspect:()=>({shown:true,hero:'hwando'})};
+ w.hitEnemy=()=>{w.hitAt=w.time;};w.basicAttack=()=>{w.player.combo++;w.player.attackCD=.48;w.player.attackAnim=.24;w.hitEnemy(e,10);};w.inTick=()=>{w.player.attackCD=Math.max(0,w.player.attackCD-w.dt);};w.dt=dt;
+ for(const f of ['hero-motion-r895.js','hit-sync-r1552.js'])vm.runInContext(read(f),w);for(let i=0;i<4;i++){w.tick(dt);w.drawHero();}w.basicAttack(true);const seen=[];
+ for(let i=1;i<=Math.ceil(.45/dt);i++){w.tick(dt);if(i%sub===0){w.drawHero();if(w.hitAt!=null)seen.push(M(w).atkT0-w.hitAt);}}return {hit:w.hitAt,seen};};
+ok('맞춘 타격이 들어간 틱에 공격 시작 시각 = 적중 시각(초당 60·20·15·10장)',()=>{for(const [dt,sub] of [[1/60,1],[.05,1],[1/60,4],[.05,2]]){const r=swing(dt,sub);if(r.hit==null||!r.seen.length||r.seen.some(d=>Math.abs(d)>1e-6))return [dt,sub,r];}return true;});
 ok('그리는 동안만 바꿔 보이는 공격 값은 새 공격이 아니다(R440, 회귀)',()=>{const w=W(['hero-motion-r895.js']);w.tick(1/60);w.drawHero();const a=M(w).atkT0;w.player.attackAnim=.2;M(w);w.player.attackAnim=0;w.tick(1/60);w.drawHero();return M(w).atkT0===a;});
 // ④ 게임 설정 '움직임 줄이기'와 CSS·matchMedia
 const RM='(prefers-reduced-motion: reduce)';
