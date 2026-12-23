@@ -195,6 +195,8 @@ const keyText=t=>String(t).replace(/(^|[^A-Za-z0-9])E(?![A-Za-z0-9])/g,'$1'+(typ
  const R173=(()=>{let on=true;try{on=JSON.parse(localStorage.getItem('storyworld.r173.modes')||'{}').on!==false;}catch(_){}return on;})();
  function reshapeR162(key,list){let keptExplore=false,hasB=false;const out=[];
   for(const z0 of list){let z=z0;
+   /* R1740(사용자 2026-12-23 카드 '종장 병실에서 몬스터를 뺄까요?' → '몬스터 없이 걷는 장면'): 잠에서 깬 현실의 병실이다. 원래 자료(탐색·noMobs)대로 적 없이 기록 네 개를 읽고 나간다. */
+   if(z.id==='sz115-M-4'){out.push({...z,peaceR1740:true});continue;}
    if(z.kind==='explore'){if(!keptExplore){keptExplore=true;out.push(z);continue;}z={...z,kind:'combat',r162From:'explore',goal:{kills:66,...((z.clues||[]).length?{clues:true}:{})}};delete z.wander;}
    if(z.kind==='combat'){const g=z.goal||{},ng={kills:g.kills===666?666:66};if(g.clues)ng.clues=true;if(g.reach)ng.reach=true;
     z={...z,goal:ng,r162Hold:g.hold||undefined};delete z.hazards;delete z.noMobs;if((z.clues||[]).length)z.r162Frag=true;

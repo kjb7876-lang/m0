@@ -1,0 +1,83 @@
+// R1740 이야기 맵 꾸밈 — CPU 검사(화면 검증 아님, GPU·실기기 미검증).
+//  사용자 2026-12-23 "모든맵 미카엘라엔딩부터 시작해서 … 서사와안맞는 맵시대상과상황에 안맞는조형물및 맵 그리고 맵중복사용등 이미지부분 퀄리티업", "자산들마다 각 객체는 깔끔해야함 품질높고 군더더기없고".
+//  ① 배포 연결  ② 그림 파일·한 점마다 깔끔함(잘림·찌꺼기·흰 테)  ③ 꾸밈 틀 규칙(끄기·숨길 것·막힘·그리기 되돌리기)
+//  ④ 구역마다: 조형물이 제자리(바닥·벽), 길·문·상자·기록을 막지 않음, 장면의 물건이 있음  ⑤ 종장 병실은 적 없이 걷는다(사용자 12-23 카드)  ⑥ 다른 파일에 단 고리는 끄면 예전 그대로
+'use strict';
+const fs=require('fs'),path=require('path'),vm=require('vm'),crypto=require('crypto'),cp=require('child_process');
+const {R,ROOT,src,packs,samong,corner,engine,cellSet,walk}=require('./lib.cjs');
+const rows=[];const ok=(n,p,d)=>{rows.push(!!p);console.log((p?'ok   ':'FAIL ')+n+(p||d===undefined?'':' :: '+JSON.stringify(d).slice(0,700)));};
+const read=f=>{try{return fs.readFileSync(path.join(ROOT,f),'utf8');}catch(_){return '';}};
+const FILES=['story-set-r1740.js',...packs()],RT='r96/runtime-text/',A='r96/runtime-text/assets/r1740/';
+
+// ---- ① 배포 연결 ----
+const html=read(RT+'index.html'),man=JSON.parse(read('r96/runtime-manifest.json')),inp=JSON.parse(read('r96/runtime-inputs.json')),hash=new Map(man.files.map(f=>[f.path,f.sha256])),sha=b=>crypto.createHash('sha256').update(b).digest('hex');
+ok('자료 묶음이 있다(엔딩 M)',FILES.includes('story-set-r1740-m.js'),FILES);
+for(const f of FILES){const s=read('r96/client-source/'+f);ok(f+': 배포 사본·목록 해시·index 태그',s&&read(RT+f)===s&&hash.get(f)===sha(Buffer.from(s))&&html.includes('<script src="./'+f+'"></script>'));}
+{const at=f=>html.indexOf('<script src="./'+f+'"></script>');ok('자료 묶음이 꾸밈 틀보다 먼저, 둘 다 타일·벽 장식 파일이 다 붙기 전에 자료를 올려 둔다',packs().every(f=>at(f)>0&&at(f)<at('story-set-r1740.js'))&&at('story-set-r1740.js')>at('shader-batch-r1534.js'));}
+{const walkDir=d=>fs.existsSync(path.join(ROOT,d))?fs.readdirSync(path.join(ROOT,d),{withFileTypes:true}).flatMap(e=>e.isDirectory()?walkDir(d+e.name+'/'):[d+e.name]):[],L=walkDir(A),bytes=L.reduce((n,f)=>n+fs.statSync(path.join(ROOT,f)).size,0);
+ ok('새 그림은 모두 배포 목록에 있고 해시가 같다('+L.length+'장)',L.length>12&&L.every(f=>hash.get(f.slice(RT.length))===sha(fs.readFileSync(path.join(ROOT,f)))),L.filter(f=>hash.get(f.slice(RT.length))!==sha(fs.readFileSync(path.join(ROOT,f)))).slice(0,5));
+ ok('그림 한 장 700KB 이하, 모두 합쳐 60MB 이하',L.every(f=>fs.statSync(path.join(ROOT,f)).size<=700*1024)&&bytes<60*1048576,{bytes,big:L.filter(f=>fs.statSync(path.join(ROOT,f)).size>700*1024)});
+ ok('쓰지 않는 그림이 남아 있지 않다',(()=>{const all=packs().map(src).join('\n');return L.filter(f=>!all.includes(path.basename(f,path.extname(f))));})().length===0,L.filter(f=>!packs().map(src).join('\n').includes(path.basename(f,path.extname(f)))));}
+ok('공개 검증 기대 목록·CI 검사 줄',/story-set-r1740/.test(read('scripts/verify-r96-public.py'))&&/assets\/r1740\//.test(read('scripts/verify-r96-public.py'))&&read('.github/workflows/pages.yml').includes('r96/qa/r1740/r1740-cpu-check.cjs'));
+ok('CC0 원본 출처·해시 기록이 있다',/polyhaven/i.test(read('r96/tools/r1740/CREDITS.md')));
+
+// ---- ② 그림 ----
+const E=engine(),D=E.A?.data||{art:{},atlas:{},zone:{},look:{}};
+{const q={};for(const[k,a]of Object.entries(D.art)){const at=D.atlas[a[0]];if(at)q[k]=[at[0],a[1],a[2],a[3],a[4],a[9]?a[9][0]:1];}
+ ok('조형물마다 묶음 그림이 있다',Object.keys(D.art).length>40&&Object.keys(q).length===Object.keys(D.art).length);
+ const r=JSON.parse(cp.execFileSync('python3',[path.join(__dirname,'art-check.py'),path.join(ROOT,RT)],{input:JSON.stringify(q),maxBuffer:1<<26}).toString()),bad=f=>Object.entries(r).filter(([,v])=>f(v)).map(([k,v])=>[k,v]);
+ ok('묶음 안에 온전히 들어 있다',!bad(v=>!v.fit).length,bad(v=>!v.fit));ok('위아래가 잘린 그림이 없다(맨 윗줄·아랫줄의 평평한 줄이 폭의 25% 이하)',!bad(v=>v.cut>.25).length,bad(v=>v.cut>.25));
+ ok('떠 있는 찌꺼기가 없다(작은 조각 2개 이하)',!bad(v=>v.bits>2).length,bad(v=>v.bits>2));ok('흰 테가 없다(바깥 줄의 흰 점이 몸통보다 12% 넘게 많지 않다)',!bad(v=>v.halo>.12).length,bad(v=>v.halo>.12));}
+{const T=Object.entries(D.look).map(([k,v])=>[k,A+'tiles/'+v.file+'.webp']);ok('구역마다 바닥·벽 그림 파일이 있다',T.length&&T.every(([,f])=>fs.existsSync(path.join(ROOT,f))),T.filter(([,f])=>!fs.existsSync(path.join(ROOT,f))));
+ ok('깔개 그림 파일이 있다',Object.values(D.zone).flatMap(z=>z.decal||[]).every(d=>fs.existsSync(path.join(ROOT,RT+d[0]))));}
+
+// ---- ③ 꾸밈 틀 규칙 ----
+const kit={atlas:{t:['assets/x.webp',200,200,2]},art:{'t/box':['t',0,0,80,120,40,100,[[-.5,-.5,.5,.5,1]],1,0,0,[.5,.5]],'t/pic':['t',80,0,40,60,20,60,[],0],'t/lamp':['t',120,0,40,60,20,50,[[-.1,-.1,.1,.1,1]],0,0,[0,.2,'lamp',[255,220,180]],[.1,.1]]},look:{},zone:{Z1:{props:[['t/box',10,10],['t/pic',5,3,{up:40}],['t/lamp',14,10]],solid:[[20,20,21,24]],skin:['t/box',null],pools:0,mood:'ward',day:1,air:{fog:{k:0}},tone:{floor:[1,1,1]}},Z2:{props:[['t/box',4,4]]},murder01:{props:[['t/box',4,4]]},hub:{props:[['t/box',4,4]],any:true}},device:{murder01:{x:1,y:2,before:'a',after:'b',h:40}}};
+const ex=(zone,o={})=>({floorCells:[],walls:[],type:'r103-samong',samongR115:{zone},...o}),room=(zone,props=[],o={})=>({id:'kair05',layer:'DREAM',samongR103:{zone},exploration:ex(zone),props,enemies:[],...o});
+const story=(id,plan,o={})=>({id,layer:'STORY',props:[],enemies:[],exploration:{floorCells:[],walls:[],planR1740:plan,...o}});
+{const e=engine({packs:[kit]}),{A:S,sb,calls}=e;
+ ok('자료가 있는 구역만 꾸민다',!!S.specOf(room('Z1'))&&!S.specOf(room('Z9'))&&!S.specOf(null)&&!S.specOf({}));
+ ok('본편 지역은 새 지형(planR1740)일 때만, any 지역은 이야기 층에서만',!!S.specOf(story('murder01','murder01'))&&!S.specOf(story('murder01'))&&!S.specOf(story('murder01','dist01'))&&!!S.specOf(story('hub'))&&!S.specOf({...story('hub'),layer:'COOP'}));
+ const keep=['r1282chest:STORY:x:4_5','r103chest','r74:dist01:door-0','r511:shard:1','waypoint-3','x:portal','r162:frag','clue-1','record-2','r1740:own'].map(id=>({id,r80PresentationOnly:true})).concat([{id:'a',r80PresentationOnly:true,interactive:true},{id:'b',r299:1,npc:true},{id:'c',r123Deco:{},solid:true},{id:'d',r161Sculpture:1,name:'천사의 조각'},{id:'e',r115Prop:1,r115Clue:'k0'},{id:'f',r115Prop:1,r115Stmt:0},{id:'g',r80Dressing:1,r75NPC:1},{id:'h',r80Dressing:1,altar:1},{id:'i'}]),
+  drop=[{id:'r299:1',r299:1},{id:'r123:x',r123Deco:{kind:'crate'}},{id:'r80:scene:x:1',r80PresentationOnly:true},{id:'murder01-prop-3',r80Dressing:true},{id:'r161:sculpt:1',r161Sculpture:{}},{id:'r224:furn:1',r224Furniture:1}],z=S.specOf(room('Z1'));
+ ok('문·상자·기록·단서·NPC·누를 것·이름 있는 조각은 절대 숨기지 않는다',keep.every(p=>!S.hideOf(p,z)),keep.filter(p=>S.hideOf(p,z)).map(p=>p.id));ok('시대가 다른 일반 소품은 숨긴다',drop.every(p=>S.hideOf(p,z)),drop.filter(p=>!S.hideOf(p,z)).map(p=>p.id));
+ const r=room('Z1',[...drop,{id:'chest-1',x:3,y:3},{id:'q',x:7,y:7,r115Prop:1,r115Clue:'Z1:0'},{id:'q2',x:9,y:7,r115Prop:1,r115Clue:'Z1:1'}]),before=r.props;sb.room=r;sb.draw();
+ ok('그리는 동안만 바뀐다: 일반 소품은 빠지고 장면 물건이 들어가며, 끝나면 room.props 는 그대로',r.props===before&&before.length===9&&!calls.props.includes('r299:1')&&calls.props.includes('chest-1')&&calls.props.filter(i=>String(i).startsWith('r1740:')).length===3,calls.props);
+ const m=S.rowsOf(r);ok('단서 자리: 그림만 장면의 물건으로, 자리·읽기는 그대로(자료가 비면 원래 그림)',(()=>{const q=[];const o=sb.drawProp;sb.room=r;const d=S.rowsOf(r);return d.z.skin[0]==='t/box'&&before[7].x===7&&!before[7].r1740;})());
+ ok('막힘: 상자 안은 막히고 둘레는 비며, 벽에 건 그림·등은 안 막는다',S.hit(m,10,10,.27)&&!S.hit(m,11.2,10,.27)&&!S.hit(m,5,3,.27)&&!S.hit(m,14,10,.1)&&S.hit(m,20.5,22,.27)&&!S.hit(m,22,22,.27));
+ ok('막힘: 빠른 길(칸 표)과 하나씩 재기가 같다',(()=>{for(let i=0;i<4000;i++){const x=8+(i*37%160)/10,y=8+(i*53%180)/10,q=[.1,.27,.5,.99,1.4][i%5],slow=m.boxes.some(b=>x>b[0]-q&&x<b[2]+q&&y>b[1]-q&&y<b[3]+q);if(slow!==S.hit(m,x,y,q))return false;}return true;})());
+ sb.room=r;ok('blocked: 다른 방을 물으면 그 방 기준, 방이 없으면 원래 값',sb.blocked(10,10,.27,r)===true&&sb.blocked(10,10,.27,room('Z9'))===false&&sb.blocked(4,4,.27,room('Z2'))===true&&(sb.room=null,sb.blocked(10,10,.27)===false));sb.room=r;
+ ok('다른 파일이 묻는 값: 등·불빛 끔·분위기·낮·공기·밝기·장치',S.lamps(r).length===1&&S.pools(r).length===0&&S.mood('Z1')==='ward'&&S.mood('Z9')===null&&S.day(r)===true&&S.day(room('Z2'))===false&&S.air(r).fog.k===0&&S.bare(r)===true&&S.bare(room('Z9'))===false&&S.device('murder01').h===40&&S.device('dist01')===null&&S.pools(room('Z9'))===null&&S.lamps(room('Z9'))===null);
+ sb.player={x:10,y:10,hp:1};sb.time=5;sb.tick();ok('들어설 때 물건 속에 선 영웅은 바로 옆 빈자리로 옮긴다',!S.hit(m,sb.player.x,sb.player.y,.2)&&Math.hypot(sb.player.x-10,sb.player.y-10)<2.2,sb.player);
+ ok('오류 없음',S.inspect().stats.errors===0,S.inspect().lastError);}
+{const e=engine({packs:[kit],throwDraw:true}),r=room('Z1',[{id:'chest-1',x:3,y:3}]),b=r.props;e.sb.room=r;try{e.sb.draw();}catch(_){}ok('그리다 오류가 나도 room.props 를 되돌린다',r.props===b);}
+{const e=engine({packs:[kit],off:true}),S=e.A,r=room('Z1',[{id:'r299:1',r299:1}]);e.sb.room=r;e.sb.draw();ok('끄기 설정이면 아무것도 바꾸지 않는다',S.specOf(r)===null&&e.calls.props.join()==='r299:1'&&e.sb.blocked(10,10,.27,r)===false&&S.lamps(r)===null&&S.pools(r)===null&&S.air(r)===null&&S.mood('Z1')===null&&S.day(r)===false&&S.bare(r)===false&&S.device('murder01')===null&&S.tone({floorRows:new Map(),wallRows:new Map()})===null&&Object.keys(e.sb.__STORYWORLD_TILES_R118__.regions).length===0);}
+
+// ---- ④ 구역 ----
+const SM=samong(),CC=corner(),WANT={// 서사 최종본 장면의 물건(하나라도 없으면 그 장면이 아니다)
+ 'sz115-M-4':[['h_bed','병상'],['h_window','창'],['h_chair','곁의 의자'],['h_armchair','상담 의자'],['h_counter','접수대'],['h_door','병동 문']],
+ 'sz115-M-3':[['e_lastdoor','마지막 문'],...['garden','hospital','school','castle','oneroom','aurora','overpass'].map(k=>['e_md_'+k,'지나온 세계의 문 '+k])],
+ 'sz115-M-2':[['e2_bed','침상의 미카엘라'],['e2_gown','가운 걸린 의자'],['e2_mat','단칸방 이부자리'],['e2_rick','경성 인력거'],['e2_holo','미래 도시'],['h_bed','병원 침상']],
+ 'sz115-M-1':[['e_castle_a','성벽'],['e_roots','뿌리'],['e_clockhand','시계 분침'],['e_hull','생체기계 골격'],['e_drone','감시 기계']]};
+for(const[id,want]of Object.entries(WANT)){const z=D.zone[id],q=SM.layout(id);if(!z||!q){ok(id+' 꾸밈 자료',false);continue;}
+ const L=q.L,cells=cellSet(L),m=E.A.rowsOf({id:'kair05',layer:'DREAM',samongR103:{zone:id},exploration:L,props:[]});if(!m){ok(id+' 꾸밈 자료',false);continue;}
+ const names=m.rows.map(p=>p.r1740.split('/')[1]),art={has:k=>names.some(n=>n===k||n.startsWith(k+'_')&&/^\d+$/.test(n.slice(k.length+1))||n.startsWith(k+'.'))},S=L.samongR103,on=(x,y,d)=>{for(let j=-d;j<=d;j+=.5)for(let i=-d;i<=d;i+=.5)if(cells.has(Math.floor(x+i)+':'+Math.floor(y+j)))return true;return false;};
+ ok(id+' 장면의 물건: '+want.map(w=>w[1]).join('·'),want.every(w=>art.has(w[0])),want.filter(w=>!art.has(w[0])));
+ ok(id+' 조형물이 모두 바닥 위나 바로 뒤 벽에 있다',m.rows.every(p=>on(p.gx,p.gy,1.5)),m.rows.filter(p=>!on(p.gx,p.gy,1.5)).map(p=>[p.r1740,p.gx,p.gy]).slice(0,5));
+ ok(id+' 남발하지 않는다(바닥 14칸에 하나 이하)',m.rows.length<=cells.size/14,{n:m.rows.length,cells:cells.size});
+ const pts=[['들머리',L.entry],['나가는 문',S.exit],['단상',S.dais],['저장 등불',S.save],...(S.chests||[]).map((p,i)=>['상자'+i,p]),...(q.z.clues||[]).map((c,i)=>['단서'+i,{x:q.z.rooms[c.room].x+c.at[0],y:q.z.rooms[c.room].y+c.at[1]}]),...(CC.deadEnds(L.floorCells,{avoid:[L.entry,S.exit,S.dais].filter(Boolean),entry:L.entry,nodes:L.nodes,edges:L.edges})||[]).slice(0,CC.MAX_PER_MAP).map((p,i)=>['구석 상자'+i,p])].filter(p=>p[1]);
+ const hit=pts.filter(([,p])=>m.boxes.some(b=>p.x>b[0]-.35&&p.x<b[2]+.35&&p.y>b[1]-.35&&p.y<b[3]+.35));ok(id+' 문·상자·단서·등불 자리를 막지 않는다('+pts.length+'곳)',!hit.length,hit);
+ const W=walk(cells,m.boxes,L.entry),lost=pts.filter(([,p])=>!W.at(p,1.6));ok(id+' 들머리에서 모든 자리에 걸어 닿는다',W.n>200&&!lost.length,lost);
+ ok(id+' 깔개·빛이 지도 안에 있다',(z.decal||[]).every(d=>d[1]<d[3]&&d[2]<d[4]&&on((d[1]+d[3])/2,(d[2]+d[4])/2,3)));}
+
+// ---- ⑤ 종장 병실 ----
+{const q=SM.layout('sz115-M-4').z;ok('종장 병실: 적 없이 걷는 장면(몬스터·처치 목표·조각 찾기 없음, 기록 네 개)',q.kind==='explore'&&q.noMobs===true&&!q.goal.kills&&q.goal.clues===true&&!q.mode&&!q.r162Frag&&(q.clues||[]).length===4,{kind:q.kind,goal:q.goal,mode:q.mode});
+ const g=read('r96/client-source/samong-rooms-r511.js').match(/function zoneOk\(z\)\{[^\n]*\}/),f=g&&vm.runInNewContext('('+g[0]+')');ok('종장 병실에는 기억 조각을 지키는 형상도 나오지 않는다(다른 탐색 구역은 그대로)',f&&f(q)===false&&f({kind:'explore',id:'sz115-M-3'})===true&&f({kind:'explore',noMobs:true})===true);
+ ok('회귀: 돌아갈 사람의 문(M-3)은 그대로 탐색, 남의 밤의 방들(M-2)은 그대로 미로',SM.layout('sz115-M-3').z.kind==='explore'&&SM.layout('sz115-M-2').z.kind==='maze');}
+
+// ---- ⑥ 다른 파일에 단 고리 ----
+{const mood=set=>{const{sb}=samong();Object.assign(sb,{ctx:{},TILE:34,zoom:1,W:1280,H:720,time:0,started:true,layer:'DREAM',modal:false,storyScene:null,loading:false,settings:{},project:()=>({x:0,y:0}),cam:{x:0,y:0},player:{x:0,y:0},room:null,shadow(){},drawProp(){},drawExits(){},showSettings(){}});
+  if(set)sb.__STORYWORLD_STORY_SET_R1740__=set;vm.runInContext(src('samong-mood-r123.js'),sb,{filename:'samong-mood-r123.js'});return sb.__STORYWORLD_MOOD_R123__;},a=mood(null),b=mood(E.A),t=(m,k)=>JSON.stringify(m.themeOf(k));
+ ok('엔딩 장의 기본 분위기 표는 그대로(R123 만화풍)',a&&b&&['sz115-M-1','sz115-M-4'].every(k=>t(a,k)===t(b,k)));}
+ {const o=src('samong-mood-r123.js'),g=o.match(/function stateFor\(r\)\{[^\n]*/)[0];ok('구역이 고른 분위기는 상태를 만들 때만 덮는다(자료가 없거나 꺼지면 원래 분위기)',/const own=moodR1740\(zid\),T=own\?\{\.\.\.B,key:own\}:B/.test(g)&&E.A.mood('sz115-M-4')==='ward'&&E.A.mood('sz115-S01-1')===null);}
+const n=rows.length,bad=rows.filter(p=>!p).length;console.log('\nR1740 cpu: '+(n-bad)+'/'+n+(bad?' FAILED':' passed'));process.exit(bad?1:0);

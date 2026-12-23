@@ -43,7 +43,7 @@ const lightCache=new WeakMap(),wallCache=new WeakMap();
 const FIRE=/brazier|torch|candle|lantern|sconce|campfire|bonfire|altar|shrine/i,NOT=/door|beast|ailment|vfx/i;
 function isLight(p){try{const f=window.__STORYWORLD_DARK_R123__?.isLight;if(typeof f==='function')return !!f(p);}catch(_){}
  return !!p&&p.visible!==false&&(['brazier','torch','candle','lantern'].includes(p.r74Prop||p.r105Prop||p.r115Prop)||(typeof p.path==='string'&&FIRE.test(p.path)&&!NOT.test(p.path)));}
-function lightsOf(r){if(!r)return[];const n=r.props?.length||0,T=window.__STORYWORLD_PROPS_TIDY_R412__,v=T?.ver?.()||0;let c=lightCache.get(r);if(c&&c.n===n&&c.v===v)return c.list;
+function lightsOf(r){if(!r)return[];/* R1740: 서사에 맞춰 꾸민 지역은 제 등 둘레만 밝힌다(벽을 따라 놓던 벽 횃불 자리는 쓰지 않는다) */try{const own=window.__STORYWORLD_STORY_SET_R1740__?.pools?.(r);if(own)return own;}catch(e){fail(e);}const n=r.props?.length||0,T=window.__STORYWORLD_PROPS_TIDY_R412__,v=T?.ver?.()||0;let c=lightCache.get(r);if(c&&c.n===n&&c.v===v)return c.list;
  /* R412 심사: R412 가 옮긴 등불은 보이는 발 자리(footOf)에서 빛나고, 옮기거나 등불을 뺄 때마다(ver) 목록을 새로 읽는다 */
  const list=(r.props||[]).filter(isLight).filter(p=>Number.isFinite(p.x+p.y)).map(p=>{let f=p;try{f=T?.footOf?.(p)||p;}catch(_){}return{x:f.x,y:f.y,r:3,prop:true};});
  const L=r.exploration,cells=L?.floorCells;let wall=L&&wallCache.get(L);
@@ -125,7 +125,7 @@ function update(r,frame){const o=r.__r300;if(!o)return;
  else o.npick=null;
  o.pools.count=n;o.pools.visible=n>0;if(n){o.pools.instanceMatrix.needsUpdate=true;o.pools.instanceColor.needsUpdate=true;}stats.pools=n;stats.poolsMax=Math.max(stats.poolsMax,n);
  // R450 날씨: 지역 성격에 맞춰 떠도는 입자 색·양과 안개 세기를 받는다(병원 불티 → 끔(빛 둘레 먼지가 대신), 늪 → 황록 포자, 눈 지역 → 끔, 정본 안개 지역 → 짙게).
- let wx=null;try{wx=window.__STORYWORLD_WEATHER_R450__?.r300?.(room,samong)||null;}catch(_){wx=null;}
+ let wx=null;try{wx=window.__STORYWORLD_STORY_SET_R1740__?.air?.(room)||window.__STORYWORLD_WEATHER_R450__?.r300?.(room,samong)||null;}catch(_){wx=null;}
  // 안개 띠
  const bands=want('fog')?B.fogBands:0;loadFog(o,r.T,samong);
  const fogK=Number.isFinite(wx?.fog?.k)?wx.fog.k:1,fogCol=wx?.fog?.color||(samong?[.34,.12,.11]:[.42,.39,.36]),cx=Math.round(player.x),cy=Math.round(player.y);

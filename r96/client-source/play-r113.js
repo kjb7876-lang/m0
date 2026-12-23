@@ -169,7 +169,7 @@ function propById(id){if(propRoom!==room){propRoom=room;propIndex=new Map();spot
 // 벽 간격: 벽에 걸린 장식(깃발·부조·액자·횃불 등)과 문·벽·상자·조명은 그대로, 그 밖에 벽에 걸쳐 선 조형물은 그릴 때만
 // 가까운 빈 바닥 쪽으로 옮긴다(충돌·저장 자료는 그대로). R111이 이미 옮긴 방 조형물(r111To)과 막는 조형물은 건드리지 않는다.
 const WALL_DECOR=/banner|flag|relief|plaque|sign|tapestr|torch|sconce|window|frame|poster|mural|curtain|mirror|clock|shelf|wall|깃발|부조|액자|횃불|창문|벽/i;
-const FIXED_ID=/^(ward-|r83|door|gate|portal|exit|r92:light|r103|chest|r71:point-drop)/;/* r71:point-drop = 떠 있는 +N 표지판(R1545): 조형물이 아니라 접지시키면 바탕이 테두리 밖으로 끌려간다 */
+const FIXED_ID=/^(ward-|r83|door|gate|portal|exit|r92:light|r103|chest|r71:point-drop|r1740:)/;/* r1740: = 서사에 맞춰 놓은 조형물: 자리·발밑을 자료가 정한다 *//* r71:point-drop = 떠 있는 +N 표지판(R1545): 조형물이 아니라 접지시키면 바탕이 테두리 밖으로 끌려간다 */
 const spots=new Map();
 function wallClose(x,y,c,tall){if(blockedAt(x,y,c))return true;if(tall)for(const[dx,dy]of[[.8,.8],[.8,0],[0,.8]])if(blockedAt(x+dx,y+dy,.18))return true;return false;}
 function wallSpot(owner,bh,dpr){const id=String(owner.id||'');{const p0=propById(id);if(p0&&p0.r111To)return null;}/* R412 심사: R111·R412 가 나중에 r111To(그리는 자리)를 정하면 그 자리를 따른다 — 먼저 잡아 둔 자리로 몸만 옮겨 그림자와 떨어지던 것 */if(spots.has(id))return spots.get(id);let out=null;
