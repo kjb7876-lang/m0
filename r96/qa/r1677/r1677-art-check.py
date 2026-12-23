@@ -5,7 +5,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageChops, ImageStat
+from PIL import Image, ImageChops, ImageFilter, ImageStat
 
 ROOT = Path(__file__).resolve().parents[3]
 TEXT, SITE = ROOT / 'r96/runtime-text/assets', ROOT / 'r96/hospital-three-pc/site/assets'
@@ -65,7 +65,7 @@ def onto(im, size):
     return out
 
 
-ok('장치 25곳', len(rows) == 25, len(rows))
+ok('장치 24곳', len(rows) == 24, len(rows))
 for zone, n in rows:
     src, dst = find(n['before']), find(n['after'])
     ok(f'{zone} {n["act"]}: 앞뒤 그림 파일', bool(src and dst) and src != dst, (n['before'], n['after']))
@@ -80,6 +80,45 @@ for zone, n in rows:
     diff = ImageChops.difference(Image.alpha_composite(base, p).convert('RGB'), Image.alpha_composite(base, q).convert('RGB')).convert('L')
     share = sum(ImageChops.multiply(diff, seen).histogram()[24:]) / max(1, ImageStat.Stat(seen).sum[0] / 255)
     ok(f'{zone} {n["act"]}: 앞뒤가 눈에 띄게 다르다(6% 이상)', share >= .06, f'{share:.3f}')
+
+# ── 7분야 심사 권고(12-23): 혼자 뜨는 밝기, 바닥에 안 붙은 물건, 바닥에 묻히는 윤곽 ──
+node = dict(rows)
+
+
+def stat(im, mask=None):
+    """불투명한 곳의 평균 밝기와 채도(0~255)."""
+    m = (mask or im.getchannel('A')).point(lambda v: 255 if v > 128 else 0)
+    hsv = im.convert('RGB').convert('HSV')
+    return ImageStat.Stat(hsv.getchannel('V'), m).mean[0], ImageStat.Stat(hsv.getchannel('S'), m).mean[0]
+
+
+def rim_of(im):
+    """몸 바깥 테두리 4픽셀 띠."""
+    a = im.getchannel('A').point(lambda v: 255 if v > 128 else 0)
+    return ImageChops.subtract(a, a.filter(ImageFilter.MinFilter(9)))
+
+
+def stands(im, need):
+    """맨 아래 14%에서 물건이 차지하는 너비가 전체 너비의 need 배를 넘는다(받침이나 물 자국이 바닥에 닿는다)."""
+    a = im.getchannel('A').point(lambda v: 255 if v > 60 else 0)
+    low = a.crop((0, round(im.height * .86), im.width, im.height)).getbbox()
+    full = a.getbbox()
+    return bool(low) and (low[2] - low[0]) / (full[2] - full[0]) >= need
+
+
+def was(p):
+    return Image.open(find('assets/' + p + '.webp')).convert('RGBA')
+
+
+for k in ('before', 'after'):
+    im = Image.open(find(node['S04-3'][k])).convert('RGBA')
+    (v, s), (v0, s0) = stat(im), stat(was('r106/drive/mannequin-eating-1'))
+    ok(f'S04-3 의자 인형({k}): 밝기와 채도가 원래보다 20~32% 낮다', .68 <= v / v0 <= .8 and .68 <= s / s0 <= .82, (round(v / v0, 2), round(s / s0, 2)))
+    ok(f'RF-2 이름 적는 책({k}): 받침이 바닥에 선다', stands(Image.open(find(node['RF-2'][k])).convert('RGBA'), .6))
+    ok(f'RD-3 수련({k}): 물 자국이 바닥에 깔린다', stands(Image.open(find(node['RD-3'][k])).convert('RGBA'), .6))
+p0, p1 = was('r129/props/pylon'), Image.open(find(node['S06-8']['before'])).convert('RGBA')
+r0, r1 = stat(p0, rim_of(p0))[0], stat(p1, rim_of(p1))[0]
+ok('S06-8 중계기(쓰기 전): 윤곽이 원래보다 1.4배 넘게 밝고 하얗게 타지는 않는다', 1.4 <= r1 / r0 <= 2.4 and r1 <= 190, (round(r0), round(r1)))
 
 files = sorted((TEXT / 'r1677').glob('*.webp'))
 used = {Path(p).name for _, n in rows for p in (n['before'], n['after']) if '/r1677/' in p}

@@ -9,10 +9,10 @@ from importlib.machinery import SourceFileLoader
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 K = SourceFileLoader('r1674art', str(Path(__file__).with_name('r1674-after-art.py'))).load_module()
-from r1674art import (FIRE, COLD, RED, arr, both, bulb, blur, cut, dent, face, glow, hsv, lines, move, over, pad, path, pic, poly, quench, ramp, rough, tidy, tone, warp, without)  # noqa: E402
+from r1674art import (FIRE, COLD, RED, arr, both, bulb, blur, cut, dent, face, glow, hsv, lines, move, over, pad, path, pic, poly, quench, ramp, rim, rough, tidy, tone, warp, without)  # noqa: E402
 
 OUT = K.SRC / 'r1677'
 MAKE = {}
@@ -176,14 +176,19 @@ def _():  # 가로등 두드리기: 유리가 깨지고 불이 꺼진 머리가 
 
 
 # ── S-04 ──
+@make('diner')
+def diner():  # 식탁의 마네킹(쓰기 전): 어두운 식당에서 혼자 밝던 나무 몸을 방의 빛에 맞춘다
+    return tone(load('r106/drive/mannequin-eating-1'), .76, .76)
+
+
 @make('diner-down')
 def _():  # 의자 넘어뜨리기: 마네킹이 의자째 옆으로 쓰러지고 접시가 구른다
-    im = load('r106/drive/mannequin-eating-1')
+    im = diner()
     w, h = im.size
     big = Image.new('RGBA', (520, 520), (0, 0, 0, 0))
     big.paste(im, (160, 70))
     down = move(big, 0, 0, 78, (260, 260))
-    return fit(tone(down, .93), 400, h)
+    return fit(tone(down, .95), 400, h)
 
 
 @make('monitor-alarm')
@@ -306,9 +311,17 @@ def _():  # 기둥 무너뜨리기: 기둥이 꺾여 차양이 좌판 위로 주
     return tidy(over(base, tone(move(base, 0, 0), 1), move(roof, 6, 74, 9, (270, 260))), 80)
 
 
+@make('pylon')
+def pylon():  # 통신 중계기(쓰기 전): 어두운 바닥에 묻히던 철골의 윤곽에 찬빛을 걸친다
+    im = load('r129/props/pylon')
+    a = im.getchannel('A').point(lambda v: 255 if v > 128 else 0)
+    edge = ImageChops.subtract(a, a.filter(ImageFilter.MinFilter(5)))
+    return tone(rim(im, edge, 2.2, .8), 1.16, 1, (.98, 1, 1.05))
+
+
 @make('pylon-cut')
 def _():  # 중계기 끊기: 철탑의 머리가 꺾여 옆으로 고꾸라진다
-    im = pad(load('r129/props/pylon'), 130)
+    im = pad(pylon(), 130)
     o = 130
     line = rough((o + 20, 232), (o + 190, 214), 12, 7, 12)
     top = poly(im.size, [(-4, -4), (im.width, -4), (im.width, 214)] + line[::-1] + [(-4, 232)], .5)
@@ -459,32 +472,40 @@ def _():  # 사슬 베기: 감겨 있던 사슬이 끊겨 기둥 발치에 쏟�
     return over(body, pin((22, 418)), pin((470, 440)), front)
 
 
-@make('gold-cut')
-def _():  # 금기둥 베기: 비스듬히 잘린 윗동이 미끄러져 바닥에 기댄다
-    im = pad(load('r1206/props/goldpillar'), 112)
-    o = 112
-    a, b, c = (o + 4, 196), (o + 44, 176), (o + 84, 128)
-    side = poly(im.size, [(-4, -4), (im.width, -4), (im.width, 110), c, b, a, (-4, 200)], .4)
-    top, base = cut(im, side), without(im, side)
-    cutface = [(o + 6, 197), (o + 44, 178), (o + 80, 132), (o + 42, 150)]
-    f = face(im.size, [cutface[0], cutface[3]], (38, -19), (.93, .73, .30), 5, .06)
-    shine = cut(flat(im.size, (255, 232, 160)), lines(im.size, cutface + cutface[:1], 1.3))
-    plate = cut(over(flat(im.size, (232, 184, 78)), f), poly(im.size, cutface, .4))
-    return tidy(over(base, plate, shine, move(top, 62, 140, 27, (o + 44, 100))), 60)
-
-
 # ── R-D ──
+POND, STILL = (420, 372), (206, 326, 168, 40)  # 수련이 뜬 물: 판 크기, 수면(가운데 x·y, 반지름 둘)
+
+
+def afloat(im, level=318):
+    """수면 아래로 내려간 줄기를 물빛 속으로 지운다."""
+    a = arr(im)
+    y, x = np.mgrid[0:im.height, 0:im.width].astype(np.float32)
+    a[..., 3] *= ramp(level + 3 * np.sin(x * .13) - y, -3, 9)
+    return pic(a)
+
+
+def pond(size=POND):
+    return K.ripple(size, [STILL])
+
+
+@make('lotus')
+def _():  # 수련(쓰기 전): 뿌리가 허공에 뜨지 않게 검은 물 위에 띄운다
+    im = Image.new('RGBA', POND, (0, 0, 0, 0))
+    im.paste(load('r106/drive/lotus').crop((0, 0, 321, 372)), (62, 4))
+    return over(pond(), afloat(im))
+
+
 @make('lotus-cut')
-def _():  # 수련 베기: 꽃이 줄기에서 떨어져 빛을 잃고 눕는다
-    im = pad(load('r106/drive/lotus'), 40)
+def _():  # 수련 베기: 꽃이 줄기에서 떨어져 빛을 잃고 물 위에 눕는다
     o = 40
+    im = pad(load('r106/drive/lotus'), o)
     line = rough((o + 100, 176), (o + 160, 192), 6, 2, 7)
     stem_zone = poly(im.size, [(o + 84, 226), (o + 100, 200), (o + 100, 172)] + line + [(o + 176, 214), (o + 214, 236), (o + 240, 424), (o + 40, 424)], .5)
     stem, flower = cut(im, stem_zone), without(im, stem_zone)
     pale = tone(quench(flower, (-.02, .2), .10, .62, .62, .5, (1, .96, 1.02)), .74, .62, (1, .97, 1.04))
     end = cut(tone(K.wood_end(im.size, (o + 133, 186), 24, 8, 12, 4), 1, .6, (.86, 1.02, .84)), poly(im.size, ell((o + 133, 186), 24, 8, 12)))
-    root = move(tone(over(stem, end), .8, .7), -52, 6, -10, (o + 130, 200))
-    return tidy(over(root, move(pale, 46, 186, 16, (o + 170, 130), .86)), 400)
+    root = move(tone(over(stem, end), .8, .7), -66, 26, -10, (o + 130, 200), size=POND)
+    return over(pond(), afloat(root), move(pale, 40, 166, 16, (o + 170, 130), .8, size=POND))
 
 
 @make('locker-dent')
@@ -515,31 +536,48 @@ def _():  # 신호 바꾸기: 푸른 등이 붉은 등으로 바뀌고 신호 �
     return tidy(over(base, move(a, -4, 4, 34, (194, 256), 1.25)), 60)
 
 
-@make('record-named')
-def _():  # 이름 적기: 비어 있던 칸마다 이름이 적히고 붉은 지장이 찍힌다
-    im = load('r106/drive/care-record')
-    rng = np.random.default_rng(17)
-    ink = Image.new('RGBA', im.size, (0, 0, 0, 0))
+def names(size, cols, rows, box, rng, ink=(58, 44, 44), w=3.2):
+    """읽을 수 없는 이름 글씨: box 안을 cols×rows 칸으로 나눠 칸마다 붓 자국 몇 획."""
+    x0, y0, x1, y1 = box
+    out = Image.new('RGBA', size, (0, 0, 0, 0))
+    dx, dy = (x1 - x0) / cols, (y1 - y0) / rows
+    for r in range(rows):
+        for c in range(cols):
+            o = np.array([x0 + dx * (c + .5), y0 + dy * (r + .5)])
+            for _ in range(5):
+                a = o + rng.uniform(-.36, .16, 2) * (dx, dy)
+                b = a + (np.array([rng.uniform(.3, .56) * dx, rng.uniform(-.05, .08) * dy]) if rng.random() < .5 else np.array([rng.uniform(-.12, .1) * dx, rng.uniform(.3, .56) * dy]))
+                out = over(out, cut(flat(size, ink), lines(size, [tuple(a), tuple((a + b) / 2 + rng.uniform(-1, 1, 2)), tuple(b)], rng.uniform(w * .55, w))))
+    return out
 
-    def row(p, d, n, w):
-        nonlocal ink
-        d = np.array(d, float) / np.hypot(*d)
-        v = np.array([.12, 1.])
-        for i in range(n):
-            c = np.array(p, float) + d * i * 23
-            for _ in range(6):
-                a = c + d * rng.uniform(-8, 6) + v * rng.uniform(-8, 6)
-                b = a + (d * rng.uniform(7, 13) if rng.random() < .5 else v * rng.uniform(7, 13) + d * rng.uniform(-4, 4))
-                ink = over(ink, cut(flat(im.size, (62, 52, 56)), lines(im.size, [tuple(a), tuple((a + b) / 2 + rng.uniform(-1.6, 1.6, 2)), tuple(b)], rng.uniform(w * .5, w))))
-    for r in range(5):
-        row((44 + r * 9, 92 + r * 40), (1, -.16), 4 if r % 2 else 5, 2.6)
-        row((232 + r * 10, 78 + r * 40), (1, -.22), 5 if r % 2 else 4, 2.6)
-    for c in ((170, 236), (404, 178)):
-        print_ = cut(flat(im.size, (166, 40, 34)), poly(im.size, ell(c, 11, 14, 16), 1.2))
-        for k in (.35, .62, .86):
-            print_ = over(print_, cut(flat(im.size, (214, 150, 132)), lines(im.size, ell(c, 11 * k, 14 * k, 16, 200, 520), 1)))
-        ink = over(ink, cut(print_, poly(im.size, ell(c, 11, 14, 16), 1.2)))
-    return over(im, cut(ink, im.getchannel('A')))
+
+def seal(im, c, r):
+    """붉은 지장 하나."""
+    mark = cut(flat(im.size, (150, 38, 32)), poly(im.size, ell(c, r * .8, r, 12), .8))
+    for k in (.4, .74):
+        mark = over(mark, cut(flat(im.size, (206, 132, 112)), lines(im.size, ell(c, r * .8 * k, r * k, 12, 200, 520), .9)))
+    return over(im, cut(mark, poly(im.size, ell(c, r * .8, r, 12), .8)))
+
+
+@make('record-named')
+def _():  # 이름 적기: 비어 있던 장마다 이름이 적히고, 이름을 옮겨 적은 종이띠가 교탁 앞으로 드리워진다
+    im = load('r406/props/lectern')
+    rng = np.random.default_rng(17)
+    for quad in ([(188, 46), (266, 56), (238, 146), (146, 138)], [(98, 40), (174, 50), (136, 136), (56, 120)]):
+        page = names((200, 240), 5, 5, (8, 8, 192, 226), rng, w=7)
+        im = over(im, cut(warp(page, [(0, 0), (200, 0), (200, 240), (0, 240)], quad, im.size), im.getchannel('A')))
+    strips = Image.new('RGBA', im.size, (0, 0, 0, 0))
+    for x, long, sway in ((46, 86, -3), (88, 118, 2), (160, 126, -2), (202, 100, 3), (242, 78, 2)):
+        slip = over(flat((52, 260), (206, 190, 158)), cut(flat((52, 260), (150, 128, 98)), lines((52, 260), [(1, 0), (1, 260)], 3)))
+        slip = seal(over(slip, names((52, 260), 1, 4, (8, 18, 46, 206), rng, w=6)), (27, 232), 12)
+        y = 141 + (x - 25) * .14
+        quad = [(x, y), (x + 25, y + 3.5), (x + 25 + sway, y + 3.5 + long), (x + sway, y + long + rng.uniform(-4, 4))]
+        slip = warp(slip, [(0, 0), (52, 0), (52, 260), (0, 260)], quad, im.size)
+        slip = cut(slip, poly(im.size, quad, .6))
+        dark = cut(flat(im.size, (12, 8, 8)), both(move(slip, 4, 3).getchannel('A').filter(ImageFilter.GaussianBlur(2)).point(lambda v: round(v * .6)), im.getchannel('A')))
+        fold = cut(flat(im.size, (60, 46, 36)), both(lines(im.size, [(x - 1, y + 31), (x + 26, y + 35)], 5).filter(ImageFilter.GaussianBlur(1.6)).point(lambda v: round(v * .5)), slip.getchannel('A')))
+        strips = over(strips, dark, slip, fold)
+    return over(im, strips)
 
 
 @make('gear-wedged')

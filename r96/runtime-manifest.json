@@ -35564,8 +35564,13 @@
     },
     {
       "path": "assets/r1677/diner-down.webp",
-      "bytes": 28318,
-      "sha256": "c78e2357d47559a1860863b5fcee771c5f45dfad24d9656b17682a8352dc6a67"
+      "bytes": 25444,
+      "sha256": "3416437adb9d850a23eb231ccc738a032d85a3966708f38635bd0622c8f0ec53"
+    },
+    {
+      "path": "assets/r1677/diner.webp",
+      "bytes": 24800,
+      "sha256": "8b73038da5e29f275b11ad16d31012881ae1d997640fe501300cdaf4709fd7ae"
     },
     {
       "path": "assets/r1677/gate-barred.webp",
@@ -35581,11 +35586,6 @@
       "path": "assets/r1677/gear-wedged.webp",
       "bytes": 22978,
       "sha256": "3badc9c015c55c93cc3b2c3de9922dbce8a4d1e65acc74ee8976efb2d25007bf"
-    },
-    {
-      "path": "assets/r1677/gold-cut.webp",
-      "bytes": 15016,
-      "sha256": "18d15b257618448eb2a99a70e6dd5c046a73e26e5164962436a34cb875ef4e87"
     },
     {
       "path": "assets/r1677/lamp-out.webp",
@@ -35614,8 +35614,13 @@
     },
     {
       "path": "assets/r1677/lotus-cut.webp",
-      "bytes": 28094,
-      "sha256": "710fcbdebe689da7e32422aaf5d77955aeb42506f6e48466a2d19be744b3b1fa"
+      "bytes": 24208,
+      "sha256": "94c6678f8ce35a8c6f09d2652fa06366030f0d726d95c6146675911b88cddb91"
+    },
+    {
+      "path": "assets/r1677/lotus.webp",
+      "bytes": 44142,
+      "sha256": "30c269d77172533ac663a38d250d02e2fe8c846eb509941fa0c22742676fe3f5"
     },
     {
       "path": "assets/r1677/market-down.webp",
@@ -35649,8 +35654,13 @@
     },
     {
       "path": "assets/r1677/pylon-cut.webp",
-      "bytes": 38764,
-      "sha256": "dab7f1a4896901fa3e091b12d586e8078a478d6b252f5fdcb3be2bd441bd6630"
+      "bytes": 44138,
+      "sha256": "86f3e5e863361755d3c196ed2b2ca7af8d571a68d7094b17b3258bd9121844fb"
+    },
+    {
+      "path": "assets/r1677/pylon.webp",
+      "bytes": 42852,
+      "sha256": "3b9110d721dc664663a0cb87f3dae02ca4b4a93864a61fa704cce8be7ea592a9"
     },
     {
       "path": "assets/r1677/rail-red.webp",
@@ -35664,8 +35674,8 @@
     },
     {
       "path": "assets/r1677/record-named.webp",
-      "bytes": 34638,
-      "sha256": "49b7c331b159ca607ec6d42d7b5da0fe0c19b80b7cca7f2fddbf9506449bdd54"
+      "bytes": 42794,
+      "sha256": "88965bc16fb732454b6d21790711a0137debaf8d50b750e4c6c91dd8812138d4"
     },
     {
       "path": "assets/r1677/shrine-out.webp",
@@ -87629,13 +87639,13 @@
     },
     {
       "path": "dream-press-r1677.js",
-      "bytes": 20352,
-      "sha256": "a49a595b122e4c62f14a099a5acb551bcca1bd8b302729f277f1697302472936"
+      "bytes": 20362,
+      "sha256": "ffe635cbb528f80b131679766f6ce2c50a34115f7946e6496f2a8bd5ef3ed3a1"
     },
     {
       "path": "dream-score-r1677-data.js",
-      "bytes": 22297,
-      "sha256": "f095e7f73a70e506c9de6dad3d5c83fa6837eef93bb6275c977db4488d01a7be"
+      "bytes": 22210,
+      "sha256": "bfea57f1176b90bccff3d85b6fdf86665b6bf4f33fb04a38e524121ac1e6ad1b"
     },
     {
       "path": "drive-buildings-r414.js",
@@ -88645,7 +88655,7 @@
     {
       "path": "map-node-r1674.js",
       "bytes": 21721,
-      "sha256": "7da4d598f74c97f23a179af4ba59e588b94706a65c6cc7ec6d6c0013172ad3b3"
+      "sha256": "af0b40d365224816669c6ff734010e1b0eeccef4a8f2fa96967ec2dba9094e92"
     },
     {
       "path": "maps-palace-slum-r317.js",
@@ -90593,8 +90603,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18118,
-  "totalBytes": 2455372966,
+  "fileCount": 18120,
+  "totalBytes": 2455476437,
   "webHTMLSha256": "247d7593c6b1bed5ea06f58cd1f9dd452d5293a84b1e173322b9fd1ab85c41d2",
   "largest": [
     {

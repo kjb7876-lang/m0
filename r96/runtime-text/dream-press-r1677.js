@@ -21,7 +21,7 @@ const mid=(j,m,step)=>(j-(m-1)/2)*step,MIX=['row','ring','file','face','wedge','
 function wave(form,n,{k=0,r0=8.5}={}){const f=form==='mix'?MIX[((k%MIX.length)+MIX.length)%MIX.length]:form;
  const A=r0-.4,deep=6,line=(m,want)=>m>1?Math.min(want,deep/(m-1)):0;/* 몹 그림이 가로 1.2칸쯤이라 그보다 붙이지 않는다. 앞뒤 깊이는 6칸 안, 줄은 r0 보다 조금 앞에서 시작한다 */
  const at={
-  row:i=>{const l=Math.floor(i/6);return{a:A+l*1.8,b:mid(i%6,Math.min(6,n-l*6),1.75)+(l%2?.6:0)};},
+  row:i=>{const c=n<8?7:6,l=Math.floor(i/c);return{a:A+l*1.8,b:mid(i%c,Math.min(c,n-l*c),1.75)+(l%2?.6:0)};},
   file:i=>{const c=n<=6?1:Math.ceil(n/5),per=Math.ceil(n/c),k=Math.floor(i/per);return{a:A+(i%per)*line(per,1.5),b:mid(k,c,2)};},
   ring:i=>{const f=TAU*(i+.5)/n;return{a:Math.cos(f)*(r0+1),b:Math.sin(f)*(r0+1)};},
   face:i=>{const s=i%2?-1:1,m=s>0?Math.ceil(n/2):Math.floor(n/2);return{a:mid(i>>1,m,1.7),b:s*(r0+.4)};},
