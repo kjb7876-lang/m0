@@ -122,7 +122,7 @@ function steps(dt,t,r,row,e){if(typeof SM()?.useProp!=='function'||!artOf(row))r
   if(!s||s.row!==b&&s.broke==null){if(todo?.s===s&&s)continue;mark(p,b,t);s=p.r1640;}
   if(s.broke==null&&(p.r115Book||p.r115Stmt===n))cur=s;}
  if(!cur||!up||todo||waiting()||!(player.hp>0))return;
- if(!act||act.spots[0]!==cur){if(!act&&!stats.started&&!cinema())G(()=>toast(name(cur.row)+' · 성공하면 빈틈이 열린다'));stats.started++;act={room:r,e,row:cur.row,stage:n+1,phase:'live',dream:true,spots:[cur],left:1,held:0,until:Infinity,rest:0};emit('start',{e,row:cur.row,stage:n+1,spots:[{x:cur.x,y:cur.y}]});}
+ if(!act||act.spots[0]!==cur){if(!act&&!stats.started&&!cinema())G(()=>toast(name(cur.row)+' · 성공하면 빈틈이 열린다'));stats.started++;act={room:r,e,row:cur.row,stage:n+1,phase:'live',dream:true,spots:[cur],left:1,held:0,until:Infinity,rest:0};if(e&&!cur.hushed){cur.hushed=true;e.r1640Quiet=Math.max(+e.r1640Quiet||0,t+RULE.quiet);}/* 물건마다 한 번만. 출석부처럼 보스 없이 남는 물건도 있다 */emit('start',{e,row:cur.row,stage:n+1,spots:[{x:cur.x,y:cur.y}]});}
  act.e=e;live(dt);}
 // ── 한 틱 ──
 let edge={skill:0,ult:0};

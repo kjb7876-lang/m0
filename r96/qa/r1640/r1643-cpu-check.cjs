@@ -117,6 +117,11 @@ T('사몽 큰 패턴도 쉰다',()=>{const src=C('samong-r103.js'),m=src.match(/
  const quiet=run({id:'b',x:0,y:0,patternsR103:['ground'],r1640Quiet:8},14);ok('물건이 막 나온 동안(8초까지)에는 시작하지 않고, 끝나고 조금 뒤 다시 나온다',quiet.length>=1&&quiet[0]>8&&quiet[0]<9.2,quiet);
  const past=run({id:'b',x:0,y:0,patternsR103:['ground'],r1640Quiet:8},14,20);ok('지나간 표시는 박자를 바꾸지 않는다',past.length===3&&Math.abs(past[0]-23)<.2,past);
  const none=run({id:'b',x:0,y:0,patternsR103:[],r1640Quiet:8},14);ok('패턴이 없는 보스는 그대로 조용하다',none.length===0,none);});
+T('물건이 나오면 큰 스킬이 쉰다',()=>{const d=dream('sz115-S01-5'),x=d.x;x.run(.5);const t0=x.E.time,q=+d.e.r1640Quiet||0;ok('첫 물건이 나오면 5초쯤 쉬라고 보스에게 적는다',q-t0>4&&q-t0<=5.01,+(q-t0).toFixed(2));
+ x.run(6);ok('물건을 두고 기다려도 계속 쉬게 하지는 않는다',!(d.e.r1640Quiet>x.E.time),[d.e.r1640Quiet,x.E.time]);
+ d.cut(d.mk(0),2);x.run(5);ok('다음 물건으로 넘어가면 다시 쉰다',d.e.r1640Quiet>q+5,[q,d.e.r1640Quiet]);
+ const b=dream('sz115-S01-5'),y=b.x;y.run(.5);const q1=b.e.r1640Quiet;for(let k=0;k<4;k++){y.E.player.hp=0;y.run(.3);y.E.player.hp=1e6;y.run(1);}ok('같은 물건이 다시 잡혀도 쉬는 시간이 늘지 않는다(끝없이 미룰 수 없다)',b.e.r1640Quiet===q1,[q1,b.e.r1640Quiet]);
+ const h=dream('sz115-S04-11');h.x.run(.5);ok('버티기 구역은 보스가 그대로 싸운다',!(h.e.r1640Quiet>h.x.E.time),h.e.r1640Quiet);});
 T('배선',()=>{const src=C('samong-r103.js');ok('R103 이 진행 문(useProp)을 연다',/useProp:/.test(src));const fs=require('fs'),path=require('path');ok('CI 가 이 검사를 돌린다',/r1643-cpu-check\.cjs/.test(fs.readFileSync(path.join(__dirname,'..','..','..','.github','workflows','pages.yml'),'utf8')));
  const RT=path.join(__dirname,'..','..','runtime-text');for(const f of ['boss-gimmick-data-r1640.js','boss-gimmick-r1640.js','boss-stage-r1641.js','samong-r103.js','samong-boss-own-r1464.js'])ok('배포 사본이 같다 '+f,(()=>{try{return fs.readFileSync(path.join(RT,f),'utf8')===C(f);}catch(_){return false;}})());});
 console.log(pass+'/'+(pass+bad)+' 통과');process.exitCode=bad?1:0;
