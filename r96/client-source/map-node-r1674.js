@@ -7,7 +7,7 @@
  *      lure 꾐  — 가까운 분대가 8초 동안 영웅 대신 장치로 몰린다.
  *      calm 풀림 — 집결 전까지 남은 분대가 등을 돌리고 먼저 덤비지 않는다.
  *    체력·피해·속도·쿨다운은 바꾸지 않는다. 보스·중간보스에게는 듣지 않는다.
- *  · 자리: 입구 → 집결실 길의 곁(1.6칸 안). 입구 12칸·집결실 8칸·잠든 분대 7칸·다른 조형물 1.3칸 밖. 길을 막지 않는다(solid 아님).
+ *  · 자리: 입구 → 집결실 길의 곁(1.6칸 안). 입구 12칸·집결실 8칸·잠든 분대 7칸·다른 조형물 1.9칸 밖. 길을 막지 않는다(solid 아님).
  *    맵 스레드의 window.__STORYWORLD_STORY_SET_R1740__.device(지역) → {before, after, x, y, h} 가 있으면 그 그림과 자리를 먼저 쓴다.
  *  · 화살표: 장치 창구 R1670(나침반 + 길잡이). 곁에 적이 있으면 싸움이 먼저, 지나쳐 가거나 다른 길로 가면 되돌리지 않는다. 집결이 시작되면 끝난다.
  *  · 건너뛰어도 된다. 진행(문·보스·저장)을 막지 않고, 다시 들어오면 다시 선다(저장하지 않는다).
@@ -15,9 +15,12 @@
  *  끄기: 설정 '길 위의 장치', localStorage['storyworld.r1674.node']='{"on":false}'. 점검: window.__STORYWORLD_MAP_NODE_R1674__.inspect() */
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_MAP_NODE_R1674__)return;
-const REV='R1674-node-1',KEY='storyworld.r1674.node',OWNER='r1674:node',S=window.__STORYWORLD_REGION_SCORE_R1670__,HITS=3,GAP=.2,MELEE=1.9,RANGED=4.6;
+const REV='R1674-node-1',KEY='storyworld.r1674.node',OWNER='r1674:node',S=window.__STORYWORLD_REGION_SCORE_R1670__,HITS=3,GAP=.2,MELEE=2.3,RANGED=4.6;
 /* 화면에서의 키(px, 배율 1). 적히지 않은 것은 100 */
+const ROOMY={dist00:2.3,dist03:2.3,ep1b09:2.8};/* 옆으로 넓은 그림은 이웃 조형물과 더 띄운다 */
 const HEIGHT=Object.freeze({dist00:62,dist01:118,dist02:84,dist03:54,dist04:74,dist05:138,dist06:92,ep1a09b:88,ep1a11:84,ep1b01:62,ep1b02:92,ep1b03:126,ep1b04:86,ep1b05:130,ep1b06b:150,ep1b07:92,ep1b08:84,ep1b09:52,u201:140,u202:96,u204:104,u205:98,u203:118,kair01:112,kair04:138,kair05:108,kair06:106,kair07:108,kair08:106,kair09:122,kair10:116,murder01:140,murder04:86,murder03:92,cult02:86,cult03:118});
+/* 푼 뒤 그림: 불·수정·화면의 빛이 꺼진 파생본(scripts/r1674-lights-out.py). 적히지 않은 것은 어둡고 바랜 모습이 된다 */
+const AFTER=Object.freeze({dist05:'pillar-out',ep1b07:'brazier-out',u202:'console-out',u203:'anchor-out',kair01:'turret-out',kair04:'obelisk-out',kair07:'furnace-out',murder01:'signal-out'});
 const SAY=Object.freeze({hold:'가까운 적들이 잠깐 멎었습니다. 지금 치세요.',wait:'다음에 만날 적들이 잠깐 멎습니다.',lure:'적들이 이쪽 소리에 몰려옵니다. 비켜서서 치세요.',calm:'이 길의 적들이 등을 돌렸습니다.'});
 let prefs={on:true};try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(typeof v?.on==='boolean')prefs.on=v.on;}catch(_){}
 const DRAW=Object.freeze({hold:12,lure:10.5});
@@ -35,7 +38,7 @@ function trail(points){const out=[];let s=0;for(let i=1;i<points.length;i++){con
 /* free(x,y): 설 수 있는가 · open(a,b): 길에서 보이는가 · foes 잠든 적 · keep [{x,y,min}] 비켜 설 것 · draw 앞쪽 분대가 이 칸 안이면 좋다(멎음·꾐은 곧 만날 적이 있어야 쓸모가 있다. 지나온 분대는 이미 쓰러졌을 테니 세지 않는다) */
 function pick(way,goal,{free,open,foes=[],keep=[],draw=99}){const L=way.length?way[way.length-1].s:0;if(L<6)return null;const lo=Math.min(12,L*.45),hi=Math.max(lo,L-8.5),want=Math.max(lo,Math.min(hi,L*.4)),front=foes.map(e=>{let b=1e9,s=0;for(let i=0;i<way.length;i+=2){const d=Math.hypot(way[i].x-e.x,way[i].y-e.y);if(d<b){b=d;s=way[i].s;}}return s;});let best=null,score=-1e9;
  for(const need of [[12,8],[8,6],[0,3]]){for(let i=0;i<way.length;i+=2){const w=way[i];if(w.s<Math.min(need[0],lo)||w.s>L-3)continue;
-   for(const off of [1.2,-1.2,1.5,-1.5,.9,-.9]){const x=w.x-w.ty*off,y=w.y+w.tx*off;if(Math.hypot(x-goal.x,y-goal.y)<need[1]||!free(x,y)||!open(w,{x,y}))continue;if(keep.some(k=>Math.hypot(k.x-x,k.y-y)<k.min))continue;
+   for(const off of [1.2,-1.2,1.5,-1.5,.9,-.9]){const x=w.x-w.ty*off,y=w.y+w.tx*off;if(Math.hypot(x-goal.x,y-goal.y)<need[1]||!free(x,y)||!open(w,{x,y}))continue;if(keep.some(k=>Math.hypot(k.x-x,k.y-y)<k.min*(need[0]?1:.7)))continue;
     let near=99,next=99;for(let k=0;k<foes.length;k++){const d=Math.hypot(foes[k].x-x,foes[k].y-y);if(d<near)near=d;if(d<next&&front[k]>w.s)next=d;}
     const v=Math.min(0,near-7.4)*4-Math.max(0,next-draw)*.5-Math.abs(w.s-want)*.12-Math.abs(Math.abs(off)-1.2)*.3-(free(x+1.1,y+1.1)?0:.8);/* 화면 아래쪽(+x+y)이 벽이면 벽에 가린다 */if(v>score){score=v;best={x,y,s:w.s,near};}}}
   if(best)return best;}
@@ -48,11 +51,11 @@ function place(st){const r=st.r,L=r.exploration,en=L?.entry||r.r72Entry||st.from
  const isFree=(x,y,k=.45)=>G(()=>blocked(x,y,k,r)!==true,false),open=(a,b)=>G(()=>typeof clearLine!=='function'||clearLine(a,b,r),false);
  const set=G(()=>window.__STORYWORLD_STORY_SET_R1740__?.device?.(r.id),null),given=set&&typeof set.before==='string'?set:null;let at=null;
  if(given&&fin(given.x+given.y)&&isFree(given.x,given.y,.3)){let s=0,b=1e9;for(const w of st.way){const d=hyp(w,given);if(d<b){b=d;s=w.s;}}at={x:given.x,y:given.y,s};}
- if(!at){const keep=r.props.filter(q=>q&&!q.r1674Node&&fin(q.x+q.y)).map(q=>({x:q.x,y:q.y,min:Math.max(1.35,(Number(q.radius)||0)+1)}));for(const d of L?.worldR74?.doors||[])if(d&&fin(d.x+d.y))keep.push({x:d.x,y:d.y,min:3.4});for(const e of foes)if(e.spawnState!=='active')keep.push({x:e.x,y:e.y,min:4});/* 숨어 있다가 나타나는 적 */
+ if(!at){const keep=r.props.filter(q=>q&&!q.r1674Node&&fin(q.x+q.y)).map(q=>({x:q.x,y:q.y,min:Math.max(ROOMY[r.id]||1.95,(Number(q.radius)||0)+1.4)}));for(const d of L?.worldR74?.doors||[])if(d&&fin(d.x+d.y))keep.push({x:d.x,y:d.y,min:3.4});for(const e of foes)if(e.spawnState!=='active')keep.push({x:e.x,y:e.y,min:4});/* 숨어 있다가 나타나는 적 */
   for(const k of ['__STORYWORLD_VISUAL_R92__','__STORYWORLD_VISUAL_R91__'])for(const v of G(()=>window[k]?.lightPoints?.(),null)||[])if(v&&fin(v.x+v.y))keep.push({x:v.x,y:v.y,min:1.6});
   at=pick(st.way,g,{free:isFree,open,keep,draw:DRAW[st.node.effect],foes:foes.filter(e=>e.spawnState==='active')});}
  if(!at)return;
- st.s=at.s;st.before=given?given.before:'assets/'+st.node.art+'.webp';st.after=given&&typeof given.after==='string'?given.after:null;for(const f of [st.before,st.after])if(f)image(f);
+ st.s=at.s;st.before=given?given.before:'assets/'+st.node.art+'.webp';st.after=given?typeof given.after==='string'?given.after:null:AFTER[r.id]?'assets/r1674/'+AFTER[r.id]+'.webp':null;for(const f of [st.before,st.after])if(f)image(f);
  st.prop={id:'r1674:node:'+r.id,x:at.x,y:at.y,height:Number(given?.h)>0?Number(given.h):HEIGHT[r.id]||100,solid:false,visible:true,autoTargetEligible6:false,r1674Node:true};r.props.push(st.prop);st.state='up';stats.placed++;}
 function image(p){try{const v=typeof readyImage==='function'?readyImage(p):null;if(v&&v.ready!==false&&v.image)return true;}catch(_){}try{if(typeof addImage==='function')addImage(p,'R1674 길 위의 장치');}catch(_){}return false;}
 function unplace(st){if(st.arrow){nav()?.clear?.(OWNER);st.arrow=false;}if(st.prop&&Array.isArray(st.r.props))st.r.props=st.r.props.filter(p=>p!==st.prop);}
@@ -84,16 +87,16 @@ function step(){const r=here(),n=nodeOf(r);if(cur&&(cur.r!==r||!n)){if(cur.r===r
  let st=states.get(r);if(!st){const h=hero();st={r,node:n,state:'wait',bornAt:T(),from:h&&{x:h.x,y:h.y},hits:0,lastHit:-9,guideAt:null,guideSeen:-9,nextSwing:0,lookAt:0,away:0,passed:false,quit:false,arrow:false,waiting:false,way:[],s:0,prop:null,before:null,after:null};states.set(r,st);}cur=st;
  const ph=phaseOf(r),t=T();if(ph!==null&&ph!=='route'){if(st.state==='up'||st.state==='wait'){st.state='closed';stats.skipped++;}if(st.arrow){nav()?.clear?.(OWNER);st.arrow=false;}st.waiting=false;return;}
  if(st.state==='wait'){if(st.bornAt>t)st.bornAt=t;if(t-st.bornAt>=.3&&press().ready?.()!==false&&!busy())place(st);return;}
- if(!st.prop)return;if(!Array.isArray(r.props))return;if(st.checkAt===undefined||t>=st.checkAt||st.checkAt>t+1){st.checkAt=t+.5;if(!r.props.includes(st.prop))r.props.push(st.prop);if(st.waiting)st.waiting=!!press().inspect?.()?.waiting;}
+ if(!st.prop)return;if(!Array.isArray(r.props))return;if(st.checkAt===undefined||t>=st.checkAt||st.checkAt>t+1){st.checkAt=t+.5;if(!r.props.includes(st.prop))r.props.push(st.prop);for(const f of [st.before,st.after])if(f)image(f);/* 지역을 옮기면 엔진(releaseImageMemory)이 그림 기억을 비운다. 다시 들어왔을 때 다시 청한다 */if(st.waiting)st.waiting=!!press().inspect?.()?.waiting;}
  if(st.state==='up')arrow(st);}
 if(typeof tick==='function'){const base=tick;tick=function(...a){const out=base.apply(this,a);try{step();}catch(e){fail(e);}return out;};}
 
 // ── 그리기 ── 그림 경로는 그리는 동안만 준다(평소에 있으면 불빛·가구 정리 계통이 제 것으로 본다)
 function label(text,x,y){try{if(typeof ctx?.fillText!=='function')return;ctx.save?.();ctx.font='11px "Malgun Gothic",sans-serif';ctx.textAlign='center';ctx.fillStyle='#f1cf9a';ctx.shadowColor='#000';ctx.shadowBlur=4;ctx.fillText(text,x,y);ctx.shadowBlur=0;ctx.restore?.();}catch(e){fail(e);}}
 if(typeof drawProp==='function'){const base=drawProp;drawProp=function(p,...a){if(!p||!p.r1674Node)return base.apply(this,[p,...a]);const st=cur&&cur.prop===p?cur:states.get(here());if(!st)return;const t=T(),x=p.x,y=p.y,f=typeof ctx!=='undefined'&&ctx&&typeof ctx.filter==='string'?ctx.filter:null,still=G(()=>!!settings.reducedMotion,false),k=1-(t-st.lastHit)/.24;let out;stats.draws++;
-  try{p.path=st.state==='spent'&&st.after?st.after:st.before;if(!still&&k>0&&k<=1){const w=Math.sin((1-k)*22)*.07*k;p.x+=w;p.y-=w;}
-   if(f!==null)ctx.filter=st.state==='spent'&&!st.after?'brightness(0.62) saturate(0.55)':st.state==='up'?`brightness(${(1.16+(still?0:.06*Math.sin(t*2.4))+Math.max(0,Math.min(1,k))*.35).toFixed(3)})`:'none';out=base.apply(this,[p,...a]);}
-  finally{delete p.path;p.x=x;p.y=y;if(f!==null)ctx.filter=f;}
+  const doused=st.state==='spent'&&!!st.after&&image(st.after);/* 꺼진 그림이 아직 준비되지 않았으면 원래 그림을 어둡게 */try{p.path=doused?st.after:st.before;if(!still&&k>0&&k<=1){const w=Math.sin((1-k)*22)*.07*k;p.x+=w;p.y-=w;}
+   const look=st.state==='spent'&&!doused?'brightness(0.5) saturate(0.4)':st.state==='up'?`brightness(${(1.16+(still?0:.06*Math.sin(t*2.4))+Math.max(0,Math.min(1,k))*.35).toFixed(3)})`:'none';p.revisitFilterSix=look;/* 엔진 drawProp 은 ctx.filter 를 덮어쓰고 이 값만 그림에 넘긴다 */if(f!==null)ctx.filter=look;out=base.apply(this,[p,...a]);}
+  finally{delete p.path;delete p.revisitFilterSix;p.x=x;p.y=y;if(f!==null)ctx.filter=f;}
   try{const h=hero();if(st.state==='up'&&h&&hyp(h,p)<=6.5){const q=project(x,y),z=typeof zoom==='number'?zoom:1;label(st.node.act+' '+st.hits+'/'+HITS,q.x,q.y-p.height*z-7);}}catch(e){fail(e);}return out;};}
 
 function set(v){prefs.on=(v&&typeof v==='object'?v.on:v)!==false;try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}if(!prefs.on&&cur){try{unplace(cur);}catch(e){fail(e);}states.delete(cur.r);cur=null;}return{...prefs};}

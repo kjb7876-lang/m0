@@ -252,7 +252,7 @@ function before(dt){const r=here(),z=zoneOf(r);if(cur&&(cur.r!==r||!z)){releaseA
 function after(dt,pin){if(!cur){const r=here(),z=zoneOf(r);if(z&&!r.r373MovePending)cur=states.get(r)||begin(r,z);}const st=cur;if(!st||st.r!==here())return;const t=T();if(!(dt>0))dt=0;if(typeof loading!=='undefined'&&loading)return;const ph=phaseOf(st.r);
  if(ph==='rally')st.queue.length=0;
  if(st.queue.length)place(st,st.queue.shift());
- if(pin&&dt>0)for(let i=0;i<pin.length;i+=4){const e=pin[i],m=pin[i+3];if(!m){/* 멎음: 영웅 쪽으로 다가온 만큼만 되돌린다(맞아서 밀리는 것은 그대로) */const h=hero();if(h&&shown(e)&&hyp(e,h)<Math.hypot(pin[i+1]-h.x,pin[i+2]-h.y)-1e-4){e.x=pin[i+1];e.y=pin[i+2];}continue;}if(m.q.awake||!shown(e)||e.hitTimer>0)continue;if(hyp(e,m)>Math.hypot(pin[i+1]-m.x,pin[i+2]-m.y)+1e-4&&hyp(e,m)>.02&&!st.queue.includes(m.q)){e.x=pin[i+1];e.y=pin[i+2];}hush(e,t);}
+ if(pin&&dt>0)for(let i=0;i<pin.length;i+=4){const e=pin[i],m=pin[i+3];if(!m){/* 멎음: 스스로 움직인 만큼은 되돌린다(맞아서 밀리는 것은 그대로) */if(shown(e)&&!(e.hitTimer>0)){e.x=pin[i+1];e.y=pin[i+2];}continue;}if(m.q.awake||!shown(e)||e.hitTimer>0)continue;if(hyp(e,m)>Math.hypot(pin[i+1]-m.x,pin[i+2]-m.y)+1e-4&&hyp(e,m)>.02&&!st.queue.includes(m.q)){e.x=pin[i+1];e.y=pin[i+2];}hush(e,t);}
  if(st.spell){for(const e of st.spell.set)if(shown(e))hush(e,t);if(t>=st.spell.until)st.spell=null;}
  sense(st,dt);if(ph==='rally')rallyStep(st);else if(ph===null||ph==='route')rouse(st,dt);else if(st.hidden.size)releaseAll(st);
  for(const e of st.hidden)if(e.spawnState!=='hidden'||!alive(e))st.hidden.delete(e);}

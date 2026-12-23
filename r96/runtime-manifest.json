@@ -34943,6 +34943,36 @@
       "sha256": "4d6848eaa7a9ee0c973e5c2aa075a48aa87c099d9d892c2aa4f1bdaf77cbfcbb"
     },
     {
+      "path": "assets/r1674/anchor-out.webp",
+      "bytes": 53292,
+      "sha256": "4be717394b2f4a5049c98f8c5a4d79482d52ed87f6316c2b74696225db89ac88"
+    },
+    {
+      "path": "assets/r1674/brazier-out.webp",
+      "bytes": 61208,
+      "sha256": "64271820fd906fb213e0b1ebcc3d2151b96972a3a11d34373c9e92c809243dc4"
+    },
+    {
+      "path": "assets/r1674/console-out.webp",
+      "bytes": 32134,
+      "sha256": "dfb96191818aa25896156cbe752bbb7614db7b61686cb55ff31cd8e0ff7042ed"
+    },
+    {
+      "path": "assets/r1674/furnace-out.webp",
+      "bytes": 93112,
+      "sha256": "4c0e343e01ac3a5af9dd80b6ab43a91ddb7365b23a3d8f6a67d7e7d5ebe86e0f"
+    },
+    {
+      "path": "assets/r1674/obelisk-out.webp",
+      "bytes": 23138,
+      "sha256": "750b9c6aa333db185e951a31b21a70e75420b01ef832549c5167c196c81e8b05"
+    },
+    {
+      "path": "assets/r1674/pillar-out.webp",
+      "bytes": 35590,
+      "sha256": "2203b754b1faa56b5d5aa765f235e7075bad195da2af2755e94476e25c612de3"
+    },
+    {
       "path": "assets/r1674/sand-obelisk.webp",
       "bytes": 28778,
       "sha256": "9c63a5ea8681eaa43d503dedc9655d8d28cd8e069aea85df2e657ee3fe21bf2d"
@@ -34951,6 +34981,16 @@
       "path": "assets/r1674/seal-pillar.webp",
       "bytes": 27780,
       "sha256": "6ec4063b08bc677daec75f968b6562088c58f1cdc1d843e3497c9c0c7fd719d8"
+    },
+    {
+      "path": "assets/r1674/signal-out.webp",
+      "bytes": 21082,
+      "sha256": "c687a19138b0a377b0c97a56cdd98433f60e6fcad16b44eb9e9a4d192ae99aa5"
+    },
+    {
+      "path": "assets/r1674/turret-out.webp",
+      "bytes": 69376,
+      "sha256": "3f73f434f6c539f395e0a06d6f691d3c20f376d267798265e5d58faf8b8293e9"
     },
     {
       "path": "assets/r1674/wall-console.webp",
@@ -87724,8 +87764,8 @@
     },
     {
       "path": "map-node-r1674.js",
-      "bytes": 15896,
-      "sha256": "7b101352887a651ef70bb512f7eebcd3bc1d2dfcda92366b260c96b54132a57d"
+      "bytes": 16882,
+      "sha256": "8eb3de9f64a4b8bbe0e898b49361e55a53f1f38f0983d8d9a4b8cfc9f63abee7"
     },
     {
       "path": "maps-palace-slum-r317.js",
@@ -88569,8 +88609,8 @@
     },
     {
       "path": "press-pattern-r1672.js",
-      "bytes": 38336,
-      "sha256": "3873b34523b609f85c63973db7162f84cd1391a7c1f8ef2092e91d69d61da983"
+      "bytes": 38275,
+      "sha256": "0b1e8cc60cb99cc992485c297c94ebf565341ba39bc47308cc41e285c75eda80"
     },
     {
       "path": "projectile-sheets-r912.js",
@@ -89643,8 +89683,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 17928,
-  "totalBytes": 2443489651,
+  "fileCount": 17936,
+  "totalBytes": 2443879508,
   "webHTMLSha256": "a7591039b314e8a8b0bb7c1e1b6df1bb80577b15a717d7b0c8472bf72440ed97",
   "largest": [
     {

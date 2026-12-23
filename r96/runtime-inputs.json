@@ -17138,7 +17138,15 @@
     "map-node-r1674.js",
     "assets/r1674/wall-console.webp",
     "assets/r1674/sand-obelisk.webp",
-    "assets/r1674/seal-pillar.webp"
+    "assets/r1674/seal-pillar.webp",
+    "assets/r1674/anchor-out.webp",
+    "assets/r1674/brazier-out.webp",
+    "assets/r1674/console-out.webp",
+    "assets/r1674/furnace-out.webp",
+    "assets/r1674/obelisk-out.webp",
+    "assets/r1674/pillar-out.webp",
+    "assets/r1674/signal-out.webp",
+    "assets/r1674/turret-out.webp"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -18213,5 +18221,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "22a27453630ac2401e90b5e6157d0179495b00d2c73d93a1308eab9f188088e0"
+  "runtimeManifestSHA256": "2b1549ce81ea7848ae325ae8aff52e9ac7837d5bee1f32ceb1252938c84c7d69"
 }

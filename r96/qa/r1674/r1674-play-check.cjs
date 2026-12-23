@@ -48,6 +48,10 @@ const r1=v=>v==null?v:+(+v).toFixed(1);
  // ④ 회귀
  for(const z of ['ep1b06','last302','ep1a08']){await go(z);await step(1);ok(`④ ${z}: 장치를 놓지 않는다`,!dev().length&&N().inspect().zone===null,N().inspect());}
  {await go('kair05');await step(1);const a=dev().length;N().set({on:false});await step(.3);const b=dev().length,c=A().goal();N().set({on:true});await step(1);ok('④ 끄면 사라지고 다시 켜면 돌아온다',a===1&&b===0&&!c&&dev().length===1,[a,b,c]);await go('kair06');await step(.5);await go('kair05');await step(1);ok('④ 나갔다 와도 장치는 하나다',dev().length===1);}
+ // ⑥ 그림: 엔진 drawProp 이 실제로 그림에 넘기는 값(경로·필터)이 치기 전과 푼 뒤에 다르다
+ run('if(!window.__sp){window.__sp=[];const b=sprite;sprite=function(p,x,y,h,o){window.__sp.push([p,o&&o.filter]);return b.apply(this,arguments);};}');
+ for(const [z,after] of [['dist04',null],['ep1b07','assets/r1674/brazier-out.webp']]){await go(z);await step(1);const p=dev()[0],see=()=>{run('for(let i=0;i<90;i++)cameraTick(1/15);__sp.length=0;for(const p of room.props)if(p.r1674Node)drawProp(p)');return (run('__sp')||[])[0]||[];};await warp(p.x+1,p.y);await step(.5);const a=see();await swing(3,p);await step(.5);await warp(p.x+1,p.y);/* 군무가 영웅을 데려갔으면 화면 밖이라 그리지 않는다 */const b=see(),v=f=>+(/brightness\(([\d.]+)\)/.exec(f||'')||[0,1])[1];
+  ok(`⑥ ${z}: 치기 전엔 밝고, 푼 뒤에는 ${after?'불이 꺼진 그림으로 바뀐다':'어두워진 것이 그림에 닿는다'}`,N().inspect().state==='spent'&&v(a[1])>1.05&&(after?b[0]===after:b[0]===a[0]&&v(b[1])<=.6)&&!dev()[0].path&&!dev()[0].revisitFilterSix,[a,b]);}
  const I=N().inspect();ok('⑤ 도는 동안 모듈 오류 0',I.stats.errors===0&&P().inspect().stats.errors===0,[I.lastError,P().inspect().lastError]);
  const log=h.logs.filter(l=>/map-node-r1674|MAP_NODE_R1674/.test(JSON.stringify(l)));ok('⑤ 게임 기록에도 이 파일의 오류가 없다',!log.length,log.slice(0,2));
  const f=checks.filter(c=>!c.p).length;console.log(`R1674 play ${checks.length-f}/${checks.length} 통과`);process.exit(f?1:0);
