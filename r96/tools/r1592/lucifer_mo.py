@@ -5,7 +5,7 @@ from paths import OUT,ART,HERE
 from cmo import *
 S_,C_=math.sin,math.cos;PI2=2*math.pi
 W6=['w1R','w2R','w3R','w1L','w2L','w3L'];HIT=.86;REL=.98
-VIS=dict(S=[1],P=[2],F=[3,7,9],FP=[3,7,8],B=[4,5],BR=[4,6])
+VIS=dict(S=[1],P=[2],F=[3,7,9],FP=[8,10],B=[4,5],BR=[4,6])
 # 원화마다 날개가 붙은 자리: (들기, 끝, 쓸기, dx, dy)
 WB=dict(S={w:(0,0,0,0,0) for w in W6},
  F=dict(w1R=(-5,0,0,.12,0),w2R=(-8,0,0,.13,0),w3R=(-8,0,0,.11,0),w1L=(-7,0,0,0,0),w2L=(-6,0,0,0,0),w3L=(0,0,0,0,0)),
@@ -80,7 +80,7 @@ def atk1(v):
     elif v=='F':
         segs=[(0,'F',VIS['F']),(.72,'FP',VIS['FP']),(1.31,'F',VIS['F'])]
         a=[(0,Z0),(.14,dict(y=-.03,head=1,armR=3,foreR=-3)),(.44,dict(x=-.03,y=.09,hips=2,chest=2,head=-3,clavR=-5,armR=-15,foreR=12,handR=8,clavL=3,armL=10,foreL=14,handL=8,sk=2,halo=3)),(.64,dict(x=-.04,y=.13,hips=3,chest=3,head=-4,clavR=-7,armR=-21,foreR=17,handR=13,clavL=4,armL=14,foreL=20,handL=12,sk=3,halo=4)),(.72,dict(x=0,y=.04,hips=0,chest=0,head=0,clavR=0,armR=-6,foreR=2,handR=0,clavL=0,armL=2,foreL=4,handL=0,sk=0,halo=0))]
-        b=[(.72,dict(x=0,y=.03,hips=2,chest=2,head=-3,armL=8,foreL=12,handL=6,sk=2,halo=2)),(.80,dict(x=.02,y=-.08,hips=-2,chest=-2,head=2,armL=-3,foreL=-4,handL=-4,sk=-1,halo=-2)),(.86,dict(x=.02,y=-.115,hips=-2.5,chest=-2.5,head=3,armL=-6,foreL=-6,handL=-8,sk=-2,halo=-3)),(1.02,dict(x=.02,y=-.10,hips=-1.5,chest=-1.5,head=2,armL=-3,foreL=-3,handL=-3,sk=0,halo=0)),(1.32,dict(x=0,y=-.02,hips=0,chest=0,head=0,armL=3,foreL=3,handL=3,sk=1,halo=2))]
+        b=[(.72,dict(hal=(0,.13),x=0,y=.03,hips=2,chest=2,head=-3,armL=8,foreL=12,handL=6,sk=2,halo=2)),(.80,dict(x=.02,y=-.08,hips=-2,chest=-2,head=2,armL=-3,foreL=-4,handL=-4,sk=-1,halo=-2)),(.86,dict(x=.02,y=-.115,hips=-2.5,chest=-2.5,head=3,armL=-6,foreL=-6,handL=-8,sk=-2,halo=-3)),(1.02,dict(x=.02,y=-.10,hips=-1.5,chest=-1.5,head=2,armL=-3,foreL=-3,handL=-3,sk=0,halo=0)),(1.32,dict(hal=(0,.13),x=0,y=-.02,hips=0,chest=0,head=0,armL=3,foreL=3,handL=3,sk=1,halo=2))]
         c=[(1.31,dict(y=-.01,hips=-1,chest=-1,head=1,clavR=2,armR=8,foreR=-10,handR=-8,armL=-4,foreL=-5,handL=-4,halo=-2)),(1.52,dict(y=.045,hips=0,chest=1,head=-1,clavR=-1,armR=-4,foreR=5,handR=5,armL=2,foreL=4,handL=4,halo=1)),(1.80,Z0)]
     else:
         segs=[(0,'B',VIS['B']),(.72,'BR',VIS['BR']),(1.31,'B',VIS['B'])]
@@ -127,24 +127,30 @@ def hit(v):
        (.38,dict(x=-.05*kx,y=.02,hips=-2*k,spine=-1*k,chest=-1.5*k,chest2=-1*k,neck=-1,head=-2*k,clavR=1,armR=3,foreR=3,handR=4,clavL=-1,armL=-3,foreL=-2,handL=3,sk=2*k,halo=-3,hal=(.01,0))),(.66,{**Z0,'hal':(0,0)})]
     segs=[(0,v,VIS[v])];return .66,segs,clip(segs,w,[a]),{}
 # ================= 쓰러짐: 젖혀졌다가 무릎부터 내려앉고, 날개가 땅에 늘어진다 =================
+KN=dict(c0=(-7,-10,-15,-10),c1=(-5,-11,-18,-17),c2=(20,-15,-53,-25),c3=(42,-17,-10,10),c4=(45,-11,-54,28),lgL=(80.7,-62.7,-18.2),lgR=(44,-52,-46))   # 한쪽 무릎을 꿇은 다리와 치마: 앞자락은 앞 무릎에 걸리고 뒷자락은 바닥에 눕는다
+def kneel(t0):return {n:[[t0,*[.28*x for x in q]],[t0+.15,*q],[t0+.26,*[1.03*x for x in q]],[2.9,*q]] for n,q in KN.items()}
 def death(v):
-    k=1. if v=='S' else .25
+    """젖혀졌다가, 어느 쪽을 보고 있었든 몸을 틀며 한쪽 무릎을 꿇는다"""
+    k=1. if v=='S' else .25;SW=.98
     w=[(0,W()),(.10,W((18,22,26),14,-4)),(.46,W((26,32,38),-4,-6)),(.84,W((12,16,20),14,2)),(1.10,W((-24,-14,-4),22,8)),(1.34,W((-52,-36,-20),4,14)),(1.62,W((-62,-41,-22),-10,16)),(2.0,W((-60,-40,-21),-6,16)),(2.9,W((-61,-41,-22),-7,16))]
     a=[(0,{**Z0,'hal':(0,0)}),(.09,dict(x=-.10*k,y=.03,hips=9*k,spine=3*k,chest=6*k,chest2=5*k,neck=6*k,head=10*k+1,clavR=-5,armR=-17,foreR=-16,handR=-16,clavL=5,armL=26,foreL=16,handL=-8,sk=4*k,halo=-14,hal=(.02,.02))),
        (.44,dict(x=-.12*k,y=.10,hips=10*k,spine=4*k,chest=8*k,chest2=6*k,neck=8*k,head=14*k+2,clavR=-7,armR=-24,foreR=-10,handR=10,clavL=7,armL=36,foreL=24,handL=14,sk=7*k,halo=9,hal=(-.02,.04))),
        (.78,dict(x=-.10*k,y=.05,hips=7*k,spine=3*k,chest=5*k,chest2=4*k,neck=4*k,head=6*k,clavR=-4,armR=-12,foreR=14,handR=20,clavL=4,armL=22,foreL=12,handL=6,sk=5*k,halo=4,hal=(-.02,.02))),
-       (1.08,dict(x=-.02*k,y=-.56,hips=-1*k,spine=-1*k,chest=-1*k,chest2=-1*k,neck=2*k,head=4*k,clavR=3,armR=6,foreR=40,handR=26,clavL=-3,armL=-4,foreL=-4,handL=10,sk=0,halo=-6,hal=(0,.07))),
-       (1.22,dict(x=.02*k,y=-.62,hips=-7*k,spine=-4*k,chest=-6*k,chest2=-5*k,neck=-7*k,head=-12*k-2,clavR=6,armR=14,foreR=56,handR=30,clavL=-5,armL=-12,foreL=-10,handL=-8,sk=2*k,halo=16,hal=(-.02,-.02))),
-       (1.60,dict(x=.04*k,y=-.66,hips=-11*k,spine=-6*k,chest=-9*k,chest2=-7*k,neck=-10*k,head=-19*k-4,clavR=8,armR=17,foreR=66,handR=26,clavL=-7,armL=-15,foreL=-12,handL=-12,sk=5*k,halo=38,hal=(-.10,-.34))),
-       (2.0,dict(x=.04*k,y=-.665,hips=-11*k,spine=-6*k,chest=-9*k,chest2=-7*k,neck=-11*k,head=-21*k-4,clavR=8,armR=16,foreR=68,handR=24,clavL=-7,armL=-14,foreL=-12,handL=-10,sk=5*k,halo=52,hal=(-.17,-.72))),
-       (2.9,dict(x=.04*k,y=-.67,hips=-11.5*k,spine=-6*k,chest=-9.5*k,chest2=-7*k,neck=-11*k,head=-22*k-4,clavR=8,armR=16,foreR=68,handR=24,clavL=-7,armL=-14,foreL=-12,handL=-10,sk=5*k,halo=56,hal=(-.18,-.76)))]
+       (SW,dict(x=-.06*k,y=-.20,hips=2*k,spine=1*k,chest=1*k,chest2=1*k,neck=2*k,head=3*k,clavR=0,armR=0,foreR=22,handR=22,clavL=0,armL=6,foreL=2,handL=6,sk=2*k,halo=-2,hal=(-.01,.04)))]
     if v=='B':a=[(t,{**d,'foreR':0,'foreL':0}) for t,d in a]
-    segs=[(0,v,VIS[v])];return 2.9,segs,clip(segs,w,[a]),{}
+    b=[(SW,dict(x=-.10,y=-.30,hips=10,spine=3,chest=4,chest2=3,neck=-2,head=-3,clavR=-4,armR=-24,foreR=34,handR=-10,sk=-10,halo=-2,hal=(0,.03))),
+       (1.13,dict(x=-.14,y=-.93,hips=-1,spine=0,chest=1,chest2=1,neck=-3,head=-6,clavR=-2,armR=-32,foreR=-4,handR=-6,sk=1,halo=-6,hal=(0,.06))),
+       (1.24,dict(x=-.14,y=-.96,hips=-9,spine=-4,chest=-6,chest2=-5,neck=-7,head=-13,clavR=0,armR=-26,foreR=-10,handR=-16,sk=9,halo=14,hal=(-.02,-.02))),
+       (1.42,dict(x=-.14,y=-.935,hips=-7,spine=-3,chest=-5,chest2=-4,neck=-6,head=-10,clavR=0,armR=-28,foreR=-8,handR=-14,sk=7,halo=22,hal=(-.05,-.10))),
+       (1.84,dict(x=-.13,y=-.955,hips=-12,spine=-5,chest=-8,chest2=-6,neck=-10,head=-19,clavR=2,armR=-20,foreR=-6,handR=-14,sk=12,halo=40,hal=(-.12,-.40))),
+       (2.2,dict(x=-.13,y=-.965,hips=-13,spine=-5.5,chest=-8.5,chest2=-6.5,neck=-11,head=-23,clavR=2,armR=-19,foreR=-6,handR=-14,sk=13,halo=52,hal=(-.17,-.72))),
+       (2.9,dict(x=-.13,y=-.97,hips=-13.5,spine=-5.5,chest=-9,chest2=-7,neck=-12,head=-24,clavR=2,armR=-18.5,foreR=-6,handR=-14,sk=13.5,halo=56,hal=(-.18,-.76)))]
+    segs=[(0,v,VIS[v]),(SW,'P',VIS['P'])];return 2.9,segs,clip(segs,w,[a,b]),dict(bend=kneel(SW))
 def all_clips(K):
     out={};meta={}
     for v in 'SFB':
         for n,(dur,fn,m) in dict(idle=(TI,idle(v),{}),walk=(TW,walk(v),dict(speed=VW))).items():
             c,x=bake(K,dur,[(0,v,VIS[v])],fn,loop=True,fps=20 if n=='idle' else 30,lag=False);out[n+v]=c;meta[n+v]=dict(loop=True,vis=x['vis'],**m)
         for n,g in dict(atk1=atk1,atk2=atk2,cast=cast,hit=hit,death=death).items():
-            dur,segs,fn,m=g(v);c,x=bake(K,dur,segs,fn);out[n+v]=c;meta[n+v]=dict(**m,**x)
+            dur,segs,fn,m=g(v);c,x=bake(K,dur,segs,fn,base=WB);out[n+v]=c;meta[n+v]=dict(**m,**x)
     return out,meta

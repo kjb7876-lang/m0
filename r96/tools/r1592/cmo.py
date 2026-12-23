@@ -33,18 +33,20 @@ class Kin:
             Lq[n]=l;Lp[n]=o;W[n]=W[pa]@l;P[n]=P[pa]+W[pa]@o
         return Lq,Lp,W,P
 LAG={'0':4.6,'1':3.6,'2':9.}
-def bake(K,dur,segs,fn,loop=False,fps=30,lag=True):
+def bake(K,dur,segs,fn,loop=False,fps=30,lag=True,base=None):
     """segs: [(시작, 원화, [보일 묶음])]. fn(t,i) → 조종값. 원화를 바꾸는 순간은 두 장 사이에서 끊는다"""
     N=int(round(dur*fps))+1;T=np.arange(N)/fps;ix=[max(i for i,g in enumerate(segs) if t>=g[0]-1e-6) for t in T];ov=4
     fine=np.arange((N-1)*ov+1)/(fps*ov);si=[max(i for i,g in enumerate(segs) if t>=g[0]-1e-6) for t in fine];CC=[{k:np.atleast_1d(np.asarray(v,float)).copy() for k,v in fn(t,i).items()} for t,i in zip(fine,si)];dt=1/(fps*ov)
     if lag:
         for w in K.wings:   # 날개는 용수철로 한 박자 늦게, 끝은 더 늦게
             a=np.array([np.r_[c.get(w,np.zeros(5)),np.zeros(5)][:5] for c in CC])
+            b9=np.array([np.r_[base[segs[i][1]].get(w,np.zeros(5)),np.zeros(5)][:5] for i in si]) if base else 0.   # 원화마다 다른 날개 자리는 늦추지 않는다: 원화를 바꾸는 순간 바로 제자리에 있어야 칼날처럼 서는 장면이 없다
+            a=a-b9
             for j in range(5):
                 f=LAG[str(min(j,2))];col=a[:,j:j+1]
                 if loop:y=spring(col[:-1],dt,f,.75,0,True)[:,0];a[:,j]=np.r_[y,y[0]]
                 else:a[:,j]=spring(col,dt,f,.75)[:,0]
-            for c,q in zip(CC,a):c[w]=q
+            for c,q in zip(CC,a+b9):c[w]=q
     out={n:([],[]) for n in K.bn if K.R.P[n] is not None};cut=[i for i in range(N-1) if ix[i]!=ix[i+1]]
     for k in range(N):
         Lq,Lp,W,P=K.solve(segs[ix[k]][1],CC[k*ov])
