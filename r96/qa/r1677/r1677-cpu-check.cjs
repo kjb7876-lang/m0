@@ -27,11 +27,18 @@ ok('표의 구역 id 가 모두 게임에 있다',Object.keys(D.zones).every(k=>
 ok('광장·정화의 코어·호위 구역은 에피소드 바탕을 쓴다',D.zoneOf('sz162-S-05-B')===D.episodes['S-05'].base&&D.zoneOf('sz162-RG-D')===D.episodes.RG.base&&D.zoneOf('sz173-M-G')===D.episodes.M.base&&D.zoneOf('sz162-P-D')===D.episodes.P.base);
 ok('자기 표가 있는 구역은 그 표를, 꿈이 아닌 이름은 아무것도 얻지 않는다',D.zoneOf('sz115-S06-19')===D.zones['S06-19']&&D.zoneOf('dist00')===null&&D.zoneOf('')===null&&D.zoneOf(null)===null&&D.zoneOf('sz115-X9')===null);
 const F=Object.values(D.episodes).map(e=>e.feel);ok('타격 결·음량·카메라는 안전한 폭 안이다(결 .85~1.15, 카메라 .95~1.05)',F.every(f=>Object.values(f.hit).every(v=>v>=.85&&v<=1.15)&&f.music.rally>=1&&f.music.rally<=1.15&&f.music.calm>=.45&&f.music.calm<=1&&f.cam.rally>=.95&&f.cam.rally<=1));
+// ── 길 위의 장치 ── 보스 구역(보스전 스레드가 기믹을 두는 곳)에는 두지 않는다
+const MINE='S01-2 S03-2 S03-3 S03-5 S04-3 S04-7 S04-10 S04-13 S05-2 S05-5 S06-1 S06-8 S06-9 S06-12 S06-19 RB-2 RB-4 RC-1 RC-5 RD-3 RD-5 RE-1 RE-2 RF-2 RG-1'.split(' '),NODES=D.nodes||{};
+ok('장치는 맡은 25곳에 하나씩, 다른 구역에는 없다',MINE.every(k=>NODES[k])&&Object.keys(NODES).length===25&&D.nodeOf('sz115-RE-2')===NODES['RE-2']&&D.nodeOf('sz115-P-2')===null&&D.nodeOf('sz162-S-05-B')===null&&D.nodeOf(null)===null,MINE.filter(k=>!NODES[k]));
+const nodeBad=[];for(const [k,q] of Object.entries(NODES)){const c=D.chapterOf('sz115-'+k);if(!KEYS[c].some(s=>bodyOf(s).includes(q.why)))nodeBad.push(k+' 근거 '+q.why);if(!['hold','lure'].includes(q.effect))nodeBad.push(k+' '+q.effect);if(!(q.act.length>=4&&q.act.length<=9&&/기$/.test(q.act)))nodeBad.push(k+' '+q.act);if(!(q.h>=44&&q.h<=160))nodeBad.push(k+' 키 '+q.h);if(q.before===q.after)nodeBad.push(k+' 같은 그림');}
+ok('장치마다 근거가 정본 글자 그대로이고 할 일·일어나는 일·키가 맞다',!nodeBad.length,nodeBad);
+{const M=new Set(JSON.parse(fs.readFileSync(path.join(SRC,'..','runtime-manifest.json'),'utf8')).files.map(f=>f.path)),lost=Object.entries(NODES).flatMap(([k,q])=>[q.before,q.after].filter(f=>!M.has(f)).map(f=>k+' '+f));ok('쓰기 전·쓴 뒤 그림이 모두 배포 목록에 있다',Object.keys(NODES).length===25&&!lost.length,lost);}
+ok('할 일과 그림이 구역마다 다르다',new Set(Object.values(NODES).map(q=>q.act)).size>=24&&new Set(Object.values(NODES).map(q=>q.before)).size===25);
 // ── 자리(순수) ── a 영웅에게서 앞으로, b 옆. 예전 자리(영웅에서 8~14칸, 물결은 6~11칸)를 벗어나지 않는다
 const dist=q=>Math.hypot(q.a,q.b);
 for(const f of FORMS){const errs=[];for(const N of [1,2,3,4,6,8,10,12,14])for(const r0 of [8.5,6.5]){const s=p.wave(f,N,{k:3,r0});if(s.length!==N){errs.push([N,r0,'n',s.length]);continue;}
   const lo=Math.min(...s.map(dist)),hi=Math.max(...s.map(dist));if(!(lo>=r0-.55&&hi<=r0+6))errs.push([N,r0,lo.toFixed(2),hi.toFixed(2)]);
-  let g=9;for(let i=0;i<s.length;i++)for(let j=i+1;j<s.length;j++)g=Math.min(g,Math.hypot(s[i].a-s[j].a,s[i].b-s[j].b));if(N>1&&g<.84)errs.push([N,r0,'gap',g.toFixed(2)]);}
+  let g=9;for(let i=0;i<s.length;i++)for(let j=i+1;j<s.length;j++)g=Math.min(g,Math.hypot(s[i].a-s[j].a,s[i].b-s[j].b));if(N>1&&g<1.19)errs.push([N,r0,'gap',g.toFixed(2)]);}/* 몹 그림 하나가 가로 1.2칸쯤이다. 이보다 붙으면 한 덩어리로 보인다 */
  ok('모양 '+f+': 마릿수·거리·간격이 맞다',!errs.length,errs);}
 const sig=f=>p.wave(f,12,{k:0,r0:8.5}).map(q=>q.a.toFixed(1)+','+q.b.toFixed(1)).sort().join(' ');ok('모양마다 실제 자리가 다르다',new Set(FORMS.filter(f=>f!=='mix').map(sig)).size===FORMS.length-1);
 ok('번갈아(mix)는 무리마다 다른 모양이다',new Set([0,1,2,3].map(k=>JSON.stringify(p.wave('mix',12,{k,r0:8.5})))).size===4);
@@ -39,6 +46,7 @@ const S=(f,N=12)=>p.wave(f,N,{k:0,r0:8.5});
 ok('가로줄은 옆으로 넓고, 한 줄은 앞뒤로 길다',(()=>{const w_=l=>Math.max(...l.map(q=>q.b))-Math.min(...l.map(q=>q.b)),d=l=>Math.max(...l.map(q=>q.a))-Math.min(...l.map(q=>q.a));return w_(S('row',8))>d(S('row',8))*3&&d(S('file',6))>w_(S('file',6))*3;})());
 ok('마주 선 두 줄은 양쪽에 반반이다',S('face').filter(q=>q.b>5).length===6&&S('face').filter(q=>q.b<-5).length===6);
 ok('둘레는 네 사분면에 모두 있다',new Set(S('ring').map(q=>(q.a>0?1:0)+(q.b>0?2:0))).size===4);
+ok('칸칸이는 칸 사이가 칸 안보다 넓게 벌어져 있다',(()=>{const b=[...new Set(S('cars').map(q=>q.b.toFixed(2)))].map(Number).sort((x,y)=>x-y),gaps=b.slice(1).map((v,i)=>v-b[i]);return b.length===6&&Math.min(gaps[1],gaps[3])>Math.max(gaps[0],gaps[2],gaps[4])*1.4;})());
 ok('여섯 갈래는 여섯 방향이다',new Set(S('rays').map(q=>Math.round(Math.atan2(q.b,q.a)/(Math.PI/3)))).size>=6);
 // ── 오는 쪽(순수) ──
 const deg=(from,k,o={})=>p.axis(from,k,{way:0,move:null,t:0,...o})*180/Math.PI,norm=d=>((d%360)+540)%360-180;

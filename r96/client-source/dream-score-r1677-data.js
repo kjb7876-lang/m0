@@ -97,8 +97,38 @@ const zones=Object.freeze({
  'RG-10':Z('rays','all','even','좁은 오솔길 여섯 갈래가, 정원의 잘린 나무 밑동 앞으로 조용히 모여들고 있었다.'),
  'RG-11':Z('ring','all','gaze','사방에 걸린 그 어느 액자의 틀 안에도 사람의 온전한 ‘얼굴’은 들어 있지 않았다.'),
  'M-4':Z('row','gust','hush','오른쪽 창가로는 나른하고 따뜻한 오후의 햇살이 비스듬히 스며들고 있었다.')});
+/* 길 위의 장치(map-node-r1674 가 놓는다): 그 장면 속 물건 하나. [쓰기 전 그림, 쓴 뒤 그림, 이름, 할 일, 일어나는 일, 화면 키, 근거]
+ *  hold 곁의 무리가 3.5초 멎음 · lure 가까운 무리가 8초 동안 그쪽으로 몰림. 보스가 서는 구역(보스 기믹 R1640)에는 두지 않는다. */
+const N=(before,after,name,act,effect,h,why)=>Object.freeze({art:before,before:'assets/'+before+'.webp',after:'assets/'+(after.includes('/')?after:'r1677/'+after)+'.webp',name,act,effect,h,why});
+const nodes=Object.freeze({
+ 'S01-2':N('r1020/x1020-wheel-n','wheel-cut','물레','실 끊기','hold',104,'곧장 그 앞으로 걸어가 바늘과 실로 꽃잎을 꿰매 버리곤 하였다.'),
+ 'S03-2':N('r1677/memorial-notice','memorial-torn','시험 공고','공고문 찢기','lure',120,'그러나 이 거대한 살육의 장이 내건 조건은 단 하나였다.'),
+ 'S03-3':N('r129/props/clock-k1','r129/props/clock-k4','시계','시간 늘이기','hold',84,'찰나의 가속으로 이동과 이동 사이의 시간을 우격다짐으로 압축해 지워 버린 것이다.'),
+ 'S03-5':N('r1677/lamp','lamp-out','가로등','가로등 두드리기','lure',150,'어둠 속 사방에서 터져 나오던 단말마의 비명들이 하나둘 차례로 멎어 갔다.'),
+ 'S04-3':N('r106/drive/mannequin-eating-1','diner-down','식탁의 마네킹','의자 넘어뜨리기','hold',82,'이제는 산 자들을 영원히 식탁에 묶어 두는 족쇄로 변질되어 있었다.'),
+ 'S04-7':N('r1677/monitor-alarm','monitor-flat','심박 모니터','경보 끄기','hold',92,'성호는 단 일 초라도 걸음을 멈추면 즉사할 것이라는 강박에 사로잡혀'),
+ 'S04-10':N('r129/props/vase','vase-empty','장례의 꽃','꽃 거두기','hold',74,'아직 도래하지도 않은 동료들의 장례식 곡소리를 환청으로 들으며 귀를 막고 있었다.'),
+ 'S04-13':N('r1677/shrine','shrine-out','감정을 태우는 불','불 끄기','hold',132,'인간이 품은 가장 소중한 감정과 기억을 땔감 삼아 타오르고 있었다.'),
+ 'S05-2':N('r1206/props/lantern','lantern-out','거리의 등','등불 끄기','hold',112,'나는 말없이 몸을 틀어 군복의 계급장이 불빛에 번뜩이도록 내보였다.'),
+ 'S05-5':N('r1020/x1020-clock-n','clock-stopped','벽시계','시계 멈추기','hold',122,'벽시계의 바늘이 얼마나 돌아갔는지는 굳이 확인하지 않았다.'),
+ 'S06-1':N('r1677/market','market-down','상가','기둥 무너뜨리기','lure',138,'나는 반쯤 무너져 내린 상가 기둥의 그늘 뒤로 바짝 등줄기를 밀착시키고'),
+ 'S06-8':N('r129/props/pylon','pylon-cut','통신 중계기','중계기 끊기','hold',150,'인간 지휘소와 독립 통신 중계기를 물리적으로 철저히 박살 내어 버렸다.'),
+ 'S06-9':N('r1677/barricade','barricade-out','바리케이드','경고등 끄기','hold',118,'폐차들로 엉성한 바리케이드를 쌓아 올리고 필사적으로 버티고 있었다.'),
+ 'S06-12':N('r1677/wall','wall-down','통로 벽','통로 무너뜨리기','hold',128,'최심부 시설 바깥의 위쪽 통로에서 육중한 폭발음이 울리며 천장의 먼지가 쏟아져 내렸다.'),
+ 'S06-19':N('r1677/beacon-lock','beacon-open','벙커 잠금장치','잠금 풀기','hold',92,'안에서 밖으로 문을 열 수 있는 해제 권한을 주지 않았으니'),
+ 'RB-2':N('r1677/gate','gate-barred','성문','빗장 지르기','hold',140,'중세 성채의 거대한 성문이 끼익 소리를 내며 열리고 있었다.'),
+ 'RB-4':N('r1206/props/spool','spool-cut','붉은 끈','붉은 끈 끊기','hold',70,'어둠 속에서 뻗어 나온 ‘봉합부인’의 붉은 리본 끈이'),
+ 'RC-1':N('r1677/chain-bound','link-cut','사슬 기둥','사슬 베기','hold',118,'백태강의 ‘사몽’이 빚어낸 검은 사슬에 묶여 정지해 있던'),
+ 'RC-5':N('r1206/props/goldpillar','gold-cut','금기둥','금기둥 베기','hold',122,'탐욕의 마신 ‘맘몬’의 거대한 황금 금고 문이'),
+ 'RD-3':N('r106/drive/lotus','lotus-cut','수련','수련 베기','hold',88,'거대한 수련 꽃봉오리들이 일제히 폭탄처럼 벌어지며'),
+ 'RD-5':N('r126/props/locker','locker-dent','사물함','사물함 두드리기','lure',112,'문틀 위에 매달려 있던 가학적인 장치들이 약속이나 한 듯 일제히 발작하며 쇳소리를 냈다.'),
+ 'RE-1':N('r1677/rail','rail-red','선로 신호기','신호 바꾸기','hold',140,'녹슨 철로를 쇳덩이로 사정없이 긁어 대는 듯한 굉음이'),
+ 'RE-2':N('world-r80/r80-035','r1674/turret-asleep','기관포탑','포탑 재우기','hold',108,'탈선한 객차 지붕 위에 달려 있던 무인 기관포탑들이 일제히 축을 돌려 나를 겨누었다.'),
+ 'RF-2':N('r106/drive/care-record','record-named','이름 적는 책','이름 적기','hold',50,'이름의 맨 마지막 글자 칸만은 모두 하얗게 비어 있었다.'),
+ 'RG-1':N('r1206/props/gear','gear-wedged','톱니바퀴','톱니 멈추기','hold',88,'거대한 톱니와 톱니 사이에 쐐기처럼 걸렸고')});
 /* 구역 id(sz115-… 자기 표 → 없으면 에피소드 바탕) */
 const chapterOf=id=>{const m=/^sz(?:115|162|173)-(S-?0\d|R[A-G]|P|M)/.exec(String(id||''));return m?m[1].replace(/^S-?0/,'S-0'):null;};
 const zoneOf=id=>{const c=chapterOf(id);if(!c||!episodes[c])return null;return zones[String(id).replace(/^sz115-/,'')]||episodes[c].base;};
-window.__STORYWORLD_DREAM_SCORE_R1677__=Object.freeze({revision:REV,episodes,zones,chapterOf,zoneOf});
+const nodeOf=id=>nodes[String(id||'').replace(/^sz115-/,'')]||null;
+window.__STORYWORLD_DREAM_SCORE_R1677__=Object.freeze({revision:REV,episodes,zones,nodes,chapterOf,zoneOf,nodeOf});
 })();

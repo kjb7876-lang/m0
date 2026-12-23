@@ -1276,6 +1276,10 @@ jobs:
         run: node r96/qa/r1674/r1674-play-check.cjs
       - name: Check R1676 stacked effects never bury a living body
         run: node r96/qa/r1676/r1676-cpu-check.cjs
+      - name: Check R1677 dream episode groups, feel and device table
+        run: node r96/qa/r1677/r1677-cpu-check.cjs && python3 r96/qa/r1677/r1677-art-check.py
+      - name: Check R1677 dream groups, feel and devices in the built game (real engine in Node)
+        run: node r96/qa/r1677/r1677-play-check.cjs
       - name: Check R1720 reduced motion, coop and off gates, and low frame rate attack start
         run: node r96/qa/r1720/r1720-cpu-check.cjs
       - name: Check R1721 guide crosses the portal it walked to when planning was skipped

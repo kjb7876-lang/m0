@@ -19,19 +19,20 @@ const fin=Number.isFinite,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),hyp=(a,b)=>Ma
 // ── 모양(순수) ── a: 영웅에게서 앞으로 몇 칸, b: 옆으로 몇 칸. r0: 가장 앞줄까지의 거리
 const mid=(j,m,step)=>(j-(m-1)/2)*step,MIX=['row','ring','file','face','wedge','rays'];
 function wave(form,n,{k=0,r0=8.5}={}){const f=form==='mix'?MIX[((k%MIX.length)+MIX.length)%MIX.length]:form;
+ const A=r0-.4,deep=6,line=(m,want)=>m>1?Math.min(want,deep/(m-1)):0;/* 몹 그림이 가로 1.2칸쯤이라 그보다 붙이지 않는다. 앞뒤 깊이는 6칸 안, 줄은 r0 보다 조금 앞에서 시작한다 */
  const at={
-  row:i=>{const per=8,l=Math.floor(i/per);return{a:r0+l*1.26,b:mid(i%per,Math.min(per,n-l*per),1.3)};},
-  file:i=>{const per=7,c=Math.floor(i/per);return{a:r0+(i%per)*.95,b:mid(c,Math.ceil(n/per),1.2)};},
+  row:i=>{const l=Math.floor(i/6);return{a:A+l*1.8,b:mid(i%6,Math.min(6,n-l*6),1.75)+(l%2?.6:0)};},
+  file:i=>{const c=n<=6?1:Math.ceil(n/5),per=Math.ceil(n/c),k=Math.floor(i/per);return{a:A+(i%per)*line(per,1.5),b:mid(k,c,2)};},
   ring:i=>{const f=TAU*(i+.5)/n;return{a:Math.cos(f)*(r0+1),b:Math.sin(f)*(r0+1)};},
-  face:i=>{const s=i%2?-1:1,m=s>0?Math.ceil(n/2):Math.floor(n/2);return{a:mid(i>>1,m,1.3),b:s*(r0+.4)};},
-  stitch:i=>{const per=6,c=Math.floor(i/per);return{a:r0+(i%per)*.95,b:mid(c,Math.ceil(n/per),2.6)+(i%2?.7:-.7)};},
-  desks:i=>{const per=4,l=Math.floor(i/per);return{a:r0+l*1.6,b:mid(i%per,Math.min(per,n-l*per),1.8)};},
-  rank:i=>{const per=3,l=Math.floor(i/per);return{a:r0+l*1.15,b:mid(i%per,Math.min(per,n-l*per),1.15)};},
-  steps:i=>{let l=0,j=i;while(j>=l+2){j-=l+2;l++;}const before=i-j;return{a:r0+l*1.5,b:mid(j,Math.min(l+2,n-before),1.3)};},
-  wedge:i=>{const v=Math.floor(i/7),q=i%7,r=Math.ceil(q/2);return{a:r0+r*.95+v*1.7,b:(q%2?1:-1)*r*1.1};},
-  twin:i=>({a:r0+(i>>1)*.95,b:i%2?1.5:-1.5}),
-  cars:i=>{const c=Math.floor(i/4),j=i%4;return{a:r0+(c%3)*2.5+(j>>1)*.9,b:Math.floor(c/3)*3+(j%2?.5:-.5)};},
-  rays:i=>{const m=n===7?7:6,f=TAU*(i%m)/m,r=r0+Math.floor(i/m)*1.3;return{a:Math.cos(f)*r,b:Math.sin(f)*r};},
+  face:i=>{const s=i%2?-1:1,m=s>0?Math.ceil(n/2):Math.floor(n/2);return{a:mid(i>>1,m,1.7),b:s*(r0+.4)};},
+  stitch:i=>{const c=Math.ceil(n/6),per=Math.ceil(n/c),k=Math.floor(i/per);return{a:A+(i%per)*line(per,1.1),b:mid(k,c,3.9)+(i%2?.95:-.95)};},
+  desks:i=>{const l=Math.floor(i/4);return{a:A+l*1.9,b:mid(i%4,Math.min(4,n-l*4),2.2)};},
+  rank:i=>{const l=Math.floor(i/3),m=Math.ceil(n/3);return{a:A+l*line(m,1.6),b:mid(i%3,Math.min(3,n-l*3),1.6)};},
+  steps:i=>{let l=0,j=i;while(j>=l+2){j-=l+2;l++;}const before=i-j;return{a:A+l*1.85,b:mid(j,Math.min(l+2,n-before),1.7)};},
+  wedge:i=>{const v=Math.floor(i/7),q=i%7,r=Math.ceil(q/2);return{a:A+r*1.15+v*2,b:(q%2?1:-1)*r*1.45};},
+  twin:i=>{const q=i>>1,m=Math.min(6,Math.ceil(n/2));return{a:A+(q%6)*line(m,1.5),b:(i%2?1:-1)*(q>5?3.4:1.7)};},
+  cars:i=>{const c=Math.floor(i/4),j=i%4,m=Math.ceil(n/4);return{a:A+(j>>1)*1.35,b:mid(c,m,3.7)+(j%2?.65:-.65)};},
+  rays:i=>{const m=n===7?7:6,f=TAU*(i%m)/m,r=r0+Math.floor(i/m)*1.6;return{a:Math.cos(f)*r,b:Math.sin(f)*r};},
   spiral:i=>{const f=i*.38,r=r0+i*.4;return{a:Math.cos(f)*r,b:Math.sin(f)*r};}}[f];
  return at?Array.from({length:Math.max(0,n)},(_,i)=>at(i)):[];}
 /* 오는 쪽(순수): 앞쪽이 될 각. way 갈 길 쪽, move 영웅이 걷는 쪽(서 있으면 null), k 몇째 무리, t 초 */
@@ -77,17 +78,18 @@ let zoneMap=null;const zoneRow=id=>{if(!zoneMap){const Z=window.__STORYWORLD_SAM
 function progressOf(r){const x=r.samongR103,g=zoneRow(x.zone)?.goal||{},k=Number(G(()=>window.__STORYWORLD_SAMONG_R103__.state().kills,0))||0;if(g.kills>0)return clamp(k/g.kills,0,1);if(g.hold>0)return clamp((x.holdT||0)/g.hold,0,1);if(x.r173Light)return clamp(Number(x.r173Light.prog)||0,0,1);return .5;}
 const states=new WeakMap();let cur=null;
 /* 방마다 한 벌. by: 적 → {g 무리, i 차례, a·b 모양 안의 자리}. 적 객체에는 아무것도 달지 않는다 */
-function begin(r,z){const st={r,z,id:r.samongR103.zone,mode:zoneRow(r.samongR103.zone)?.mode||'',seen:new WeakSet(r.enemies),by:new Map(),k:0,g:null,last:8,trail:[],move:null,still:0,face:null,spell:null,primed:false,wanted:false,cells:null,cap:0,calledAt:T(),limit:0};states.set(r,st);return st;}
+function begin(r,z){const st={r,z,id:r.samongR103.zone,mode:zoneRow(r.samongR103.zone)?.mode||'',seen:new WeakSet(r.enemies),by:new Map(),k:0,g:null,trail:[],move:null,still:0,face:null,spell:null,primed:false,wanted:false,cells:null,cap:0,calledAt:T(),limit:0};states.set(r,st);return st;}
 const SCREEN={right:[.7071,-.7071],left:[-.7071,.7071],front:[.7071,.7071],back:[-.7071,-.7071]};
 function sense(st,dt){const h=hero(),t=T();if(!h)return;const l=st.trail[st.trail.length-1];if(l&&(t<l.t||hyp(l,h)>6))st.trail.length=0;if(!l||t-l.t>=.1){st.trail.push({x:h.x,y:h.y,t});if(st.trail.length>6)st.trail.shift();}
  const a=st.trail[0],span=a?t-a.t:0,dx=a?h.x-a.x:0,dy=a?h.y-a.y:0,v=span>.05?Math.hypot(dx,dy)/span:0;st.move=v>.6?Math.atan2(dy,dx):null;st.still=v<.3?st.still+dt:0;st.face=SCREEN[h.direction]||null;}
 const wayOf=(r,h)=>{const e=r.exploration?.samongR103?.exit;return e&&fin(e.x+e.y)&&hyp(e,h)>1?Math.atan2(e.y-h.y,e.x-h.x):-Math.PI*.75;};
+const FIT=[[1,1.15],[.8,1.15],[.55,1.15],[1.25,1.15],[.3,1.15],[.72,.85],[.4,.85],[.15,.85]];/* 폭과 이웃 사이: 벌려 세우는 것을 먼저, 좁은 길에서만 붙인다 */
 const TURNS=[0,.45,-.45,.9,-.9,1.57,-1.57,Math.PI];
 /* 무리 하나의 자리를 정한다. 벽에 막히면 옆으로 돌려 보고, 폭을 줄여 본다. 그래도 없으면 null(예전 그 자리) */
 function layout(st,h,n){const r=st.r,near=st.mode==='H',r0=near?6.5:8.5,lo=near?6:8,hi=near?12:14.5,rel=wave(st.z.form,n,{k:st.k,r0}),t=T(),base=axis(st.z.from,st.k,{way:wayOf(r,h),move:st.move,t,step:st.z.opt.step||60});let best=null;
- for(const turn of TURNS){const f=base+turn,ux=Math.cos(f),uy=Math.sin(f),spots=[],used=[];let score=-Math.abs(turn)*.35;
-  for(const q of rel){let p=null;for(const kb of [1,.72,.45,.2]){for(const da of [0,-.6,.7]){const a=q.a+(Math.abs(q.a)>4?Math.sign(q.a)*da:0),b=q.b*kb,d=Math.hypot(a,b),x=h.x+ux*a-uy*b,y=h.y+uy*a+ux*b;if(d<lo||d>hi||!free(x,y,r)||used.some(u=>Math.hypot(u.x-x,u.y-y)<.82))continue;p={x,y,a,b};break;}if(p)break;}
-   if(p){used.push(p);score+=1+(sees(h,p,r)?.6:0);}spots.push(p);}
+ for(const turn of TURNS){const f=base+turn,ux=Math.cos(f),uy=Math.sin(f),spots=[],used=[];let score=-Math.abs(turn)*1.2;
+  for(const q of rel){let p=null;for(const [kb,gap] of FIT){for(const da of [0,-.6,.7]){const a=q.a+(Math.abs(q.a)>4?Math.sign(q.a)*da:0),b=q.b*kb,d=Math.hypot(a,b),x=h.x+ux*a-uy*b,y=h.y+uy*a+ux*b;if(d<lo||d>hi||!free(x,y,r)||used.some(u=>Math.hypot(u.x-x,u.y-y)<gap))continue;p={x,y,a,b,tight:gap<1||kb<.5};break;}if(p)break;}
+   if(p){used.push(p);score+=1+(sees(h,p,r)?.6:0)-(p.tight?.5:0);}spots.push(p);}
   if(!best||score>best.score)best={score,spots,ux,uy};if(score>=n*1.45)break;}
  return best;}
 /* 정화의 코어·호위: 위쪽 끝 칸들 가운데서 모양에 맞는 칸을 고른다. 옆 = 화면 가로(x−y), 뒤 = 화면 위 */
@@ -96,15 +98,15 @@ function lanes(st,n){const top=st.r.samongR103.r162Top;if(!st.cells&&Array.isArr
  for(const q of rel){const tv=m+clamp(q.b/wide+shift*(wide>6?.3:1),-1,1)*w,td=d1-clamp((Math.abs(q.a)-3)/11.5,0,1)*(d1-d0);let b=-1,s=1e9;for(let i=0;i<cells.length;i++){if(used.has(i))continue;const e=Math.abs(v[i]-tv)+Math.abs(d[i]-td)*.5;if(e<s){s=e;b=i;}}used.add(b);spots.push({x:cells[b].x,y:cells[b].y,a:q.a,b:q.b});}
  return{spots,ux:0,uy:0,lane:true};}
 function open(st,h){const want=st.mode==='H'?11:size(st.mode,progressOf(st.r),st.z.opt),n=st.limit>0?Math.min(want,st.limit):want,lane=st.mode==='D'||st.mode==='G',L=(lane?lanes(st,n):layout(st,h,n))||{spots:[],ux:1,uy:0,lane};
- st.g={k:st.k,n,count:0,spots:L.spots,ux:L.ux,uy:L.uy,lane:!!L.lane,form:st.z.form==='mix'?MIX[st.k%MIX.length]:st.z.form,bornAt:T(),readyAt:T()+.9};st.k++;st.limit=0;st.calledAt=T();stats.waves++;}
+ st.g={k:st.k,n,count:0,spots:L.spots,ux:L.ux,uy:L.uy,lane:!!L.lane,form:st.z.form==='mix'?MIX[st.k%MIX.length]:st.z.form,bornAt:T(),readyAt:T()+.9};st.k++;st.limit=0;stats.waves++;}
 const shut=st=>{if(st.g){st.g.readyAt=Math.min(st.g.readyAt,T()+.3);if(st.primed&&!st.g.lane){st.primed=false;st.spell={kind:'hold',until:st.g.readyAt+SPELL.hold,x:0,y:0,set:new Set([...st.by].filter(([e,m])=>m.g===st.g&&alive(e)).map(([e])=>e))};}}st.g=null;};
 function join(st,e,h){if(!st.g)open(st,h);const g=st.g,i=g.count++,p=g.spots[i];if(p){e.x=e.homeX=p.x;e.y=e.homeY=p.y;e.nav=[];e.stuck=0;stats.placed++;}else stats.kept++;
- st.by.set(e,{g,i,a:p?p.a:0,b:p?p.b:0,at:-9,o:null});if(!g.lane)look(e,h);if(g.count>=g.n){st.last=g.n;shut(st);}}
+ g.readyAt=T()+.9;st.by.set(e,{g,i,a:p?p.a:0,b:p?p.b:0,at:-9,o:null});if(!g.lane)look(e,h);if(g.count<g.n)return 0;shut(st);return g.n;}
 /* 새로 나온 몹을 무리에 넣고, 무리가 덜 찼으면 다음 묶음을 바로, 다 찼으면 그만큼 쉬었다가 부른다(평균 빠르기는 그대로) */
-function gather(st){const r=st.r,h=hero(),x=r.samongR103,t=T();if(!h)return;const fresh=[];for(let i=r.enemies.length-1;i>=0;i--){const e=r.enemies[i];if(st.seen.has(e))break;st.seen.add(e);if(swarmed(e))fresh.push(e);}
- for(let i=fresh.length-1;i>=0;i--)join(st,fresh[i],h);
+function gather(st){const r=st.r,h=hero(),x=r.samongR103,t=T();if(!h)return;const fresh=[];let done=0;for(let i=r.enemies.length-1;i>=0;i--){const e=r.enemies[i];if(st.seen.has(e))break;st.seen.add(e);if(swarmed(e))fresh.push(e);}
+ for(let i=fresh.length-1;i>=0;i--)done=join(st,fresh[i],h)||done;
  if(st.mode==='H'){if(!fresh.length&&st.g&&t-st.g.bornAt>.5)shut(st);return;}
- if(!fin(x.spawnAt))return;const count=()=>r.enemies.filter(alive).length;if(fresh.length){if(st.g)x.spawnAt=t;else x.spawnAt=Math.max(t,st.calledAt+period(st.mode,st.last||8));return;}
+ if(!fin(x.spawnAt))return;const count=()=>r.enemies.filter(alive).length;if(fresh.length){/* 엔진은 넷(여섯)씩 내보낸다. 무리가 차고 남은 몹은 다음 무리의 앞자리에 서서 나머지를 기다린다 */if(done)st.calledAt=t;x.spawnAt=done?t+period(st.mode,done):t;return;}
  if(st.wanted&&x.spawnAt<=t){/* 자리가 다 찼다(상한은 엔진이 정한다). 한 마리씩 채우면 모양이 사라지므로 한 무리 몫이 빌 때까지 모은다 */if(st.g)shut(st);st.cap=count();}
  if(st.cap>0&&!st.g){const n=refill(size(st.mode,progressOf(r),st.z.opt),st.cap-count(),t-st.calledAt);if(n){st.limit=n;st.cap=0;x.spawnAt=Math.max(t,st.calledAt+GAP(st.mode));}else x.spawnAt=t+.1;}}
 

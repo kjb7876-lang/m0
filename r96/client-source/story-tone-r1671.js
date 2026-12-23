@@ -7,7 +7,8 @@
  *  · 갈등 고조: 같은 부 안에서 뒤 지역일수록 가장자리가 조금씩 조여들고 박자가 빨라진다.
  *  · 카메라는 거리만 바뀐다(기울지 않음, 혼자일 때만). 곡은 맵당 하나 그대로이고 음량만 바뀐다(R308 규칙).
  *  · 타격 결은 .85~1.15 배(R1553·R1560 이 읽음). 체력·피해·쿨다운은 건드리지 않는다.
- *  · 움직임 줄이기: 색만 남고 박자·움츠림·카메라가 멈춘다. 꿈 층(사몽)·무한생존·탑·표에 없는 지역(맘몬의 금고)은 예전 그대로.
+ *  · 꿈(사몽·역행·미카엘라 장, R1677): 에피소드마다 타격 결·처치 울림·음량·카메라가 바뀐다(dream-score-r1677-data.js 의 feel). 구간은 꿈의 진행(처치·버티기)에서 읽고, 빛은 samong-mood-r123 이 이미 에피소드마다 다르게 하므로 건드리지 않는다.
+ *  · 움직임 줄이기: 색만 남고 박자·움츠림·카메라가 멈춘다. 무한생존·탑·표에 없는 지역(맘몬의 금고)은 예전 그대로.
  *  끄기: 설정 '부별 빛과 구간 리듬', localStorage['storyworld.r1671.tone']='{"on":false}' (부분: light·music·camera·hit·space). 점검: window.__STORYWORLD_STORY_TONE_R1671__.inspect() */
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_STORY_TONE_R1671__)return;
@@ -56,14 +57,17 @@ const echo=(a,b,c,lp)=>({taps:[a,b,c],lp}),SPACE={guard:echo([.06,.32],[.13,.2],
 const now={vig:1,open:1,lx:0,ly:0,music:1,zoom:1},cur={room:null,part:null,seg:null,rest:false,depth:.5,x0:0,y0:0,walked:0,phase:null,since:0,poll:0,door:null,gather:null,flinch:0,life:0};
 const ORDER={};if(S)for(const [id,z] of Object.entries(S.zones))(ORDER[z.part]||=[]).push(id);
 const depthOf=id=>{const l=S&&ORDER[S.zoneOf(id)?.part];return l?.length>1?l.indexOf(id)/(l.length-1):.5;};
-const partHere=()=>{const r=G(()=>room,null);if(!S||!prefs.on||!r||!r.id||G(()=>layer,'')!=='STORY'||r.samongR103||r.survivalR600||r.towerR193||r.exploration?.samongR103||r.exploration?.samongR115)return null;return S.partOf(r.id);};
+/* 꿈의 결: 에피소드 하나에 한 벌(같은 객체여야 바뀐 것으로 보지 않는다) */
+const dreams={},dreamPart=r=>{const P=window.__STORYWORLD_DREAM_PRESS_R1677__,D=window.__STORYWORLD_DREAM_SCORE_R1677__;if(!P||!D||!P.owns(r))return null;const c=D.chapterOf(r.samongR103.zone),f=D.episodes[c]?.feel;return f?dreams[c]||=Object.freeze({id:'dream:'+c,dream:true,space:f.space,hit:f.hit,music:f.music,cam:f.cam,tone:Object.freeze({vig:1})}):null;};
+const partHere=()=>{const r=G(()=>room,null);if(!S||!prefs.on||!r||!r.id)return null;if(r.samongR103)return G(()=>dreamPart(r),null);if(G(()=>layer,'')!=='STORY'||r.samongR103||r.survivalR600||r.towerR193||r.exploration?.samongR103||r.exploration?.samongR115)return null;return S.partOf(r.id);};
 const R78=()=>window.__STORYWORLD_WORLD_COMBAT_R78__;
 function enter(r,part){const fresh=r!==cur.room;cur.room=r;cur.part=part;cur.seg=null;cur.poll=0;cur.flinch=0;cur.door=cur.gather=null;if(fresh){cur.phase=null;cur.since=0;cur.walked=0;cur.x0=player?.x||0;cur.y0=player?.y||0;}/* 껐다 켜도 걸어온 길은 기억한다 */if(!part){sendSpace(null);return;}
- cur.rest=part.id==='rest';cur.depth=depthOf(r.id);cur.life=player?.hp||0;const L=r.exploration,w=L?.worldWardR81;cur.gather=Array.isArray(w?.gatherBounds)?w.gatherBounds:w?.gatherAnchor?[w.gatherAnchor.x-4,w.gatherAnchor.y-4,w.gatherAnchor.x+4,w.gatherAnchor.y+4]:null;cur.door=L?.worldR74?.doors?.find(d=>d.id===L.bossDoorId)||null;sendSpace(on('space')?SPACE[part.id]:null);}
+ cur.rest=part.id==='rest';cur.depth=depthOf(r.id);cur.life=player?.hp||0;const L=r.exploration,w=L?.worldWardR81;cur.gather=Array.isArray(w?.gatherBounds)?w.gatherBounds:w?.gatherAnchor?[w.gatherAnchor.x-4,w.gatherAnchor.y-4,w.gatherAnchor.x+4,w.gatherAnchor.y+4]:null;cur.door=L?.worldR74?.doors?.find(d=>d.id===L.bossDoorId)||null;sendSpace(on('space')?SPACE[part.space||part.id]:null);}
 let sent;function sendSpace(s){if(sent===s)return;sent=s;stats.spaces++;try{window.__STORYWORLD_SFX_PUNCH_R1026__?.space?.(s);}catch(e){fail(e);}}
 function poll(){const r=cur.room,p=player,c=R78(),phase=G(()=>c.controlled(r)?c.state(r)?.phase??null:null,null);if(phase!==cur.phase){cur.phase=phase;cur.since=0;}
  cur.walked=Math.max(cur.walked,Math.hypot(p.x-cur.x0,p.y-cur.y0));const g=cur.gather,toGather=g?Math.hypot(Math.max(g[0]-p.x,0,p.x-g[2]),Math.max(g[1]-p.y,0,p.y-g[3])):Infinity,toDoor=cur.door?Math.hypot(cur.door.x-p.x,cur.door.y-p.y):Infinity;
  const boss=!!r.engaged&&(r.enemies||[]).some(e=>(e.boss||e.persona)&&e.hp>0&&e.spawnState!=='hidden'&&e.spawnState!=='dead');
+ if(cur.part.dream){const seg=boss?'boss':window.__STORYWORLD_DREAM_PRESS_R1677__.segment(r)||'road';if(seg!==cur.seg){cur.seg=seg;stats.segments++;}return;}
  const seg=segmentOf({rest:cur.rest,phase,engaged:!!r.engaged,boss,cleared:!!r.cleared,walked:cur.walked,toGather,toDoor,since:cur.since},cur.seg);if(seg!==cur.seg){cur.seg=seg;stats.segments++;}}
 const TAU_LIGHT=.9,TAU_MUSIC=1.1,TAU_CAM=1.15;
 const ease=(a,b,dt,tau,snap)=>{const v=a+(b-a)*(1-Math.exp(-dt/tau));return Math.abs(b-v)<snap?b:v;};
@@ -80,7 +84,7 @@ function vignette(part,o,T,sh){const e=part.tone.edge,e2=part.tone.edge2,a=clamp
  const round=c=>'radial-gradient(ellipse '+w+'% '+h+'% at '+x+'% '+y+'%,rgba('+mid+','+sh+') 0,rgba('+mid+','+sh+') 40%,rgba('+c+','+a+') 100%)';
  if(!e2)return round(e.join(','));const s=clamp(a*1.15,0,.7).toFixed(3),in1=Math.round(36*o.open);/* 두 하늘: 왼쪽과 오른쪽이 다른 색으로 가라앉는다 */
  return 'linear-gradient(90deg,rgba('+e.join(',')+','+s+') 0%,rgba('+e.join(',')+',0) '+in1+'%,rgba('+e2.join(',')+',0) '+(100-in1)+'%,rgba('+e2.join(',')+','+s+') 100%),'+round(mix(e,e2,.5).join(','));}
-function light(){const part=cur.part;if(!part||!on('light')||partHere()!==part)return null;const o={vig:q(now.vig,.03),open:q(now.open,.02),lx:q(now.lx,2),ly:q(now.ly,2)},key=part.id+':'+o.vig.toFixed(2)+':'+o.open.toFixed(2)+':'+o.lx+':'+o.ly;
+function light(){const part=cur.part;if(!part||part.dream||!on('light')||partHere()!==part)return null;const o={vig:q(now.vig,.03),open:q(now.open,.02),lx:q(now.lx,2),ly:q(now.ly,2)},key=part.id+':'+o.vig.toFixed(2)+':'+o.open.toFixed(2)+':'+o.lx+':'+o.ly;
  if(view&&viewKey===key)return view;viewKey=key;const period=part.pulse.period*(1.08-.16*cur.depth),k=part.tone.key,c1=k.join(','),c2=mix(k,part.tone.edge,.3).join(','),kind=part.pulse.kind,m=view?.id===part.id?view.mote:moteOf(MOTES[part.id]);
  return view={id:part.id,key,filter:part.tone.filter,mote:m,css:(T,sh,soft)=>({rust:'rgba('+part.tone.air.join(',')+','+(T.rust*1.35*(soft?.6:1)).toFixed(3)+')',vig:vignette(part,o,T,sh)}),
   torch:t=>({f:reduced()?1:pulse(kind,t,period)*(1-.16*cur.flinch*cur.flinch),c1,c2}),
