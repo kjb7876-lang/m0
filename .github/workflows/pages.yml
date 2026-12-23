@@ -972,6 +972,8 @@ jobs:
         run: node r96/qa/r1389/r1389-cpu-check.cjs
       - name: R1396 single 3D mob/boss setting (default 2D, user list only) CPU check
         run: node r96/qa/r1396/r1396-cpu-check.cjs
+      - name: R1780 one-tap 2D/3D mob switch button CPU check
+        run: node r96/qa/r1780/r1780-cpu-check.cjs
       - name: R1397 draw cache budgets for big sheets (PC outline 14M, idle textures 60s) + hero sheet pre-upload CPU check
         run: node r96/qa/r1397/r1397-cpu-check.cjs
       - name: R1474 screen-size texture copies (1/2 at x2, 1/4 at x4, mipmapped only, restore when drawn bigger) CPU check
