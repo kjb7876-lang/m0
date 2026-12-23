@@ -52,7 +52,7 @@
   return host;}
  const part=n=>host?.querySelector('[data-d="'+n+'"]');
  const moodShade=()=>{try{const m=window.__STORYWORLD_MOOD_R123__?.inspect?.();return!!(m?.theme&&window.__STORYWORLD_MOOD_R123__.themes[m.theme]?.shade);}catch(_){return false;}};
- function applyLayer(){const T=tone(),ms=moodShade(),L=T?storyLight():null,k=prefs.tone+'|'+prefs.fog+'|'+lowFx()+'|'+reduced()+'|'+ms+(L?'|'+L.key:'')+'|'+!!T;if(k===key)return;key=k;if(!ensureHost())return;host.style.display=T?'block':'none';if(!T)return;
+ function applyLayer(){const T=tone(),ms=moodShade(),L=T?storyLight():null,k=prefs.tone+'|'+prefs.fog+'|'+lowFx()+'|'+reduced()+'|'+ms+'|'+!!T+(L?'|'+L.key:'');if(k===key)return;key=k;if(!ensureHost())return;host.style.display=T?'block':'none';if(!T)return;
   // 사몽 구역 분위기(R123 mood)가 이미 화면을 어둡게 하면 겹쳐 너무 어두워지지 않게 절반만
   const sh=ms?T.shade*.5:T.shade;part('rust').style.background='rgba(130,40,20,'+(ms?T.rust*.6:T.rust).toFixed(3)+')';
   part('vig').style.background='radial-gradient(ellipse 80% 75% at 50% 48%,rgba(70,58,58,'+sh+') 0,rgba(70,58,58,'+sh+') 40%,rgba(60,8,6,'+T.vig+') 100%)';

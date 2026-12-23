@@ -17592,7 +17592,11 @@
     "assets/r1674/vent-torn.webp",
     "assets/r1674/wall-console.webp",
     "assets/r1674/watch-on.webp",
-    "assets/r1674/water-hands.webp"
+    "assets/r1674/water-hands.webp",
+    "assets/r1600/neon-3d.glb",
+    "assets/r1600/neon-motion.bin",
+    "assets/r1600/seoha-3d.glb",
+    "assets/r1600/seoha-motion.bin"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -18667,5 +18671,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "5468bf6a5e4f8c22264f2a5650c694f6924fc30bd2c64bd855a298a98a585e99"
+  "runtimeManifestSHA256": "e89b5f686e080e9c502974a08ab5c988fc56b0788f0fa4430aa0c94118f05062"
 }
