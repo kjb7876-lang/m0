@@ -6,6 +6,9 @@
 |---|---|---|---|---|
 | assets/r1620/atlas/gdoor.webp | 조형물 묶음 13점 | 768×748, 75,718 B | e8ac9e3380af1c3a | RG-11 |
 | assets/r1620/atlas/gset.webp | 조형물 묶음 10점 | 256×260, 14,354 B | dabe886a90866b10 | RG-11, S01-3 |
+| assets/r1620/atlas/rfset1.webp | 조형물 묶음 13점 | 640×680, 55,366 B | 5bd64db6b10b9b9f | RF-1, RF-2, RF-3 |
+| assets/r1620/atlas/rfset2.webp | 조형물 묶음 16점 | 640×636, 66,322 B | 7d921f9e1f71c5f7 | RF-1, RF-2, RF-3 |
+| assets/r1620/atlas/rfset3.webp | 조형물 묶음 15점 | 704×644, 63,330 B | 9051daa0a1befe0a | RF-3 |
 | assets/r1620/atlas/rg.webp | 조형물 묶음 5점 | 320×344, 15,534 B | 54bfa8c19dfdda62 | RG-11 |
 | assets/r1620/atlas/rgg.webp | 조형물 묶음 4점 | 384×476, 17,278 B | 980cbc6f28a46c32 | RG-11, RG-4, RG-7 |
 | assets/r1620/atlas/rgset.webp | 조형물 묶음 22점 | 1216×1460, 131,110 B | a3755df296769fbc | RG-10, RG-8 |
@@ -16,11 +19,19 @@
 | assets/r1620/decal/blackwater.webp | 바닥 깔개 | 468×332, 5,700 B | ff739b521eb32553 | RG-5 |
 | assets/r1620/decal/crosswalk.webp | 바닥 깔개 | 572×228, 25,182 B | b0ed07f40c02e49d | RG-5 |
 | assets/r1620/decal/drawpaper.webp | 바닥 깔개 | 600×600, 12,338 B | ec0789216f3aca8b | RG-1 |
+| assets/r1620/decal/dropcloth.webp | 바닥 깔개 | 468×280, 4,932 B | 2cd1882a07713eeb | RF-3 |
 | assets/r1620/decal/footprints.webp | 바닥 깔개 | 624×135, 9,940 B | f53ff4d02b22af0e | RG-8 |
+| assets/r1620/decal/gardenpaths.webp | 바닥 깔개 | 1512×1116, 86,266 B | 11fb76a7fcb1542a | RG-10 |
 | assets/r1620/decal/logshade.webp | 바닥 깔개 | 600×240, 9,272 B | 660ed7a5a797cafd | RG-10 |
 | assets/r1620/decal/rootshade.webp | 바닥 깔개 | 400×400, 9,442 B | 5d2a29728441f46c | RG-10 |
 | assets/r1620/decal/rose-rug.webp | 바닥 깔개 | 936×322, 27,964 B | 363a805bff6fbbe0 | S01-3 |
 | assets/r1620/decal/rose-runner.webp | 바닥 깔개 | 600×156, 12,262 B | 85616209301577b9 | S01-3 |
+| assets/r1620/decal/strips.webp | 바닥 깔개 | 280×187, 15,946 B | 220f8952e22180ad | RF-2 |
+| assets/r1620/decal/strips2.webp | 바닥 깔개 | 332×156, 12,240 B | f435fc9f9492d044 | RF-2 |
+| assets/r1620/decal/strips3.webp | 바닥 깔개 | 187×239, 11,020 B | d1edaacf8d116d73 | RF-2 |
+| assets/r1620/decal/types.webp | 바닥 깔개 | 260×176, 7,096 B | 103ffe8fb74196cb | RF-2 |
+| assets/r1620/decal/types2.webp | 바닥 깔개 | 218×249, 8,252 B | aa58ec0f737e0e8e | RF-2 |
+| assets/r1620/decal/winlight.webp | 바닥 깔개 | 208×270, 5,018 B | db04e090fcc9c37c | RF-3 |
 | assets/r1620/prop/chest-closed.webp | 상자·단서 받침 낱장 | 227×214, 10,952 B | 1938c979ddb37d5b | 사몽 모든 구역(모서리 상자·성장 상자) |
 | assets/r1620/prop/chest-open.webp | 상자·단서 받침 낱장 | 269×300, 11,818 B | f36e9ab19b7f392f | 사몽 모든 구역(모서리 상자·성장 상자) |
 | assets/r1620/prop/clue-back.webp | 상자·단서 받침 낱장 | 210×383, 5,586 B | f18ccb225642a202 | R-07 단서 받침·길 표식(back) |
@@ -34,12 +45,15 @@
 | assets/r1620/tiles/burntaltar.webp | 바닥·벽 | 2048×1024, 34,108 B | 064b82b556c900ef | RG-5 |
 | assets/r1620/tiles/clinic.webp | 바닥·벽 | 2048×1024, 21,600 B | 6696036ff28b980d | RG-11 |
 | assets/r1620/tiles/dogyeomstudio.webp | 바닥·벽 | 2048×1024, 36,298 B | 672f53d57ac6bab8 | RG-4 |
+| assets/r1620/tiles/emptyclass.webp | 바닥·벽 | 2048×1024, 33,860 B | 34723b5d541d7220 | RF-1 |
 | assets/r1620/tiles/kairocorridor.webp | 바닥·벽 | 2048×1024, 33,324 B | 1c097d595e021736 | RG-7 |
 | assets/r1620/tiles/lamp14ward.webp | 바닥·벽 | 2048×1024, 29,648 B | f023757285fc977a | RG-9 |
 | assets/r1620/tiles/lastline.webp | 바닥·벽 | 2048×1024, 38,540 B | 91ea1911556faf15 | RG-3 |
 | assets/r1620/tiles/nightfield.webp | 바닥·벽 | 2048×1024, 47,826 B | 17301e828c8128fe | RG-1 |
 | assets/r1620/tiles/palacegarden.webp | 바닥·벽 | 2048×1024, 62,356 B | defa3288d4207275 | RG-10 |
+| assets/r1620/tiles/paperhall.webp | 바닥·벽 | 2048×1024, 70,868 B | bd4d37a71010f78c | RF-2 |
 | assets/r1620/tiles/pillarring.webp | 바닥·벽 | 2048×1024, 38,906 B | 5442d4df44a9874c | RG-2 |
+| assets/r1620/tiles/quietstudio.webp | 바닥·벽 | 2048×1024, 30,936 B | 7407ac9d18f34af4 | RF-3 |
 | assets/r1620/tiles/roseparlor.webp | 바닥·벽 | 2048×1024, 105,924 B | 5dc5ec2d2f6a3e19 | S01-3 |
 | assets/r1620/tiles/snowroad.webp | 바닥·벽 | 2048×1024, 42,060 B | 95c40a3c35e0a853 | RG-8 |
 | assets/r1620/tiles/twocastle.webp | 바닥·벽 | 2048×1024, 42,696 B | a34b44309767eb55 | RG-6 |
@@ -49,6 +63,7 @@
 | 재질 | 출처 | 내려받은 파일(sha256 앞 16자, 바이트) |
 |---|---|---|
 | bark_brown_02 | https://polyhaven.com/a/bark_brown_02 | diff 920fa0bed0c9d78c, 659,592, nor 0d5e691e8ad8bcd0, 1,015,623 |
+| concrete_wall_008 | https://polyhaven.com/a/concrete_wall_008 | diff a203166d280d3cfc, 623,051, nor 83cd3fa2c7cbf4c8, 511,519 |
 | marble_01 | https://polyhaven.com/a/marble_01 | diff b10dabea976d68ba, 305,029, nor 77c2a9b549a6a408, 110,230 |
 | medieval_blocks_02 | https://polyhaven.com/a/medieval_blocks_02 | diff 91bc9f13dba69588, 698,880, nor aa5793843285dccc, 1,223,483 |
 | medieval_wood | https://polyhaven.com/a/medieval_wood | diff 66a36635dc3f2db6, 747,216, nor 90b0ce551282d558, 827,061 |

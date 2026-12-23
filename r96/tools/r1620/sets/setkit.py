@@ -58,6 +58,15 @@ def dump(zones,packs,looks,path,shade=None,filt=None,base=True,known=None,chest=
     if chest:D['chest']=chest
     used={k for z in zones for q in z.d['props'] for k in(q[0],*([q[3]['alt']] if len(q)>3 and 'alt' in q[3] else []))};miss=used-set(D['art'])-set(known or {});assert not miss,miss
     D['art']={k:v for k,v in D['art'].items() if k in used}
+    # 천장에서 내려온 것은 바닥 점이 그림 밖 한참 아래다 → 기준점을 그림 바닥에 두고 그만큼 띄운다(up). 자리마다 준 up 은 그대로 더한다
+    for k,v in D['art'].items():
+        if v[6]>v[4]+1:
+            r=D['atlas'][v[0]][3];lift=(v[6]-v[4])/r;v=D['art'][k]=[*v[:6],v[4],*v[7:]]
+            for z in zones:
+                for q in z.d['props']:
+                    if q[0]==k:
+                        if len(q)<4:q.append({})
+                        q[3]['up']=round(q[3].get('up',0)+lift,1)
     for z in zones:D['zone'][z.id]=z.out()|({'look':z.look} if z.look else {})
     J=lambda o:json.dumps(o,ensure_ascii=False,separators=(',',':'))
     note='// R1620 사몽·사몽역행 방 꾸밈 자료(자동 생성: r96/tools/r1620/sets/build.py). atlas = [경로, 가로, 세로, 게임 1px 당 그림 px], art = [묶음, x, y, 폭, 높이, 원점x, 원점y, 바닥 자리들], zone = 구역마다 놓는 것.'

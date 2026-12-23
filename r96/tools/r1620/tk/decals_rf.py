@@ -1,10 +1,11 @@
+import math
 # R-06 바닥 깔개: 흩어진 활자, 이름표 조각, 물감 깔개 천, 창빛
 from decals_rg import *
 from PIL import ImageDraw,ImageFilter
 import sys;sys.path.insert(0,'/tmp/w/bl')
 GL={'가':[((.08,.92),(.50,.92),(.16,.30)),((.76,1.0),(.76,.05)),((.76,.55),(.96,.55))],'너':[((.12,.95),(.12,.35),(.56,.40)),((.84,1.0),(.84,.05)),((.60,.66),(.84,.66))],'때':[((.10,.90),(.10,.25),(.44,.25)),((.10,.90),(.44,.90)),((.66,1.0),(.66,.05)),((.88,1.0),(.88,.05)),((.66,.55),(.88,.55))],
  '문':[((.20,.98),(.80,.98),(.80,.62),(.20,.62),(.20,.98)),((.04,.48),(.96,.48)),((.50,.48),(.50,.28)),((.20,.28),(.20,.02),(.84,.02))],'에':[((.26,.80),(.10,.55),(.26,.30),(.42,.55),(.26,.80)),((.44,.55),(.62,.55)),((.62,1.0),(.62,.05)),((.86,1.0),(.86,.05))],'은':[((.50,.98),(.26,.80),(.50,.62),(.74,.80),(.50,.98)),((.04,.46),(.96,.46)),((.22,.30),(.22,.02),(.84,.02))],'다':[((.52,.88),(.10,.88),(.10,.30),(.56,.34)),((.78,1.0),(.78,.05)),((.78,.55),(.97,.55))]}
-def types(W=5,H=3.4,n=34,seed=4):
+def types(W=5,H=3.4,n=34,seed=4,name='types',turn=0):
     """핏방울이 굳은 활자: 붉은 자국이 검은 글자로 바뀌어 간다"""
     S=3;k=K*S;im=Image.new('L',(int(W*k),int(H*k)),0);bl=Image.new('L',im.size,0);d=ImageDraw.Draw(im);b=ImageDraw.Draw(bl);r=np.random.RandomState(seed);P=[]
     while len(P)<n:
@@ -16,8 +17,8 @@ def types(W=5,H=3.4,n=34,seed=4):
         for L in g:
             p=[((x+(u-.5)*s*math.cos(a)+(v-.5)*s*math.sin(a))*k,(y+(u-.5)*s*math.sin(a)-(v-.5)*s*math.cos(a))*k) for u,v in L];d.line(p,fill=255,width=int(.040*k),joint='curve')
     m=np.asarray(im.filter(ImageFilter.GaussianBlur(1.5)).resize((int(W*K),int(H*K)),1)).astype('f4')/255;q=np.asarray(bl.filter(ImageFilter.GaussianBlur(2)).resize((int(W*K),int(H*K)),1)).astype('f4')/255
-    rgb=np.zeros(m.shape+(3,));rgb[...]=(20,17,20);rgb+=q[...,None]*np.array((58,2,4));save(rgb,np.maximum(m*.82,q*.70),'types')
-def strips(W=5.4,H=3.6,n=30,seed=9):
+    rgb=np.zeros(m.shape+(3,));rgb[...]=(20,17,20);rgb+=(q*(1-m))[...,None]*np.array((165,6,2));al=np.maximum(m*.82,q*.78);rgb,al=(np.rot90(rgb,turn),np.rot90(al,turn)) if turn else (rgb,al);save(rgb.copy(),al.copy(),name)
+def strips(W=5.4,H=3.6,n=30,seed=9,name='strips'):
     """떨어진 종이 조각과 이름표: 마지막 칸이 비었다"""
     S=3;k=K*S;im=Image.new('RGBA',(int(W*k),int(H*k)),(0,0,0,0));r=np.random.RandomState(seed);P=[]
     for i in range(n*6):
@@ -34,15 +35,28 @@ def strips(W=5.4,H=3.6,n=30,seed=9):
                 for L in list(GL.values())[r.randint(len(GL))]: d.line([R(u0+(p-.5)*.10,-(q-.5)*.11) for p,q in L],fill=(34,30,34,255),width=int(.020*k))
         elif w>.24:
             for v in(-.03,.03): d.line([R(-w*.34,v),R(w*.30,v)],fill=(120,112,104,255),width=int(.024*k))
-    o=np.asarray(im.resize((int(W*K),int(H*K)),1)).astype('f4');save(o[...,:3],o[...,3]/255*.94,'strips')
+    o=np.asarray(im.resize((int(W*K),int(H*K)),1)).astype('f4');save(o[...,:3],o[...,3]/255*.94,name)
 def dropcloth(W=9,H=5.4):
-    """물감 받이 천: 구겨진 광목 위에 여섯 빛깔 방울"""
-    w,h=int(W*K),int(H*K);y,x=np.mgrid[0:h,0:w]/float(K);n=noise(w,h,70,3);f=noise(w,h,26,8);edge=.18+.10*np.sin(x*1.9+1)+.06*np.sin(x*4.3)+.0;ex=.20+.10*np.sin(y*2.3)+.05*np.sin(y*5.1)
-    al=np.clip(np.minimum(np.minimum(y-edge,H-edge-y),np.minimum(x-ex,W-ex-x))/.05,0,1);gy,gx=np.gradient(np.asarray(Image.fromarray((n*255).astype('u1')).filter(ImageFilter.GaussianBlur(6))).astype('f4'))
-    L=1+np.clip(-(gx+gy)*.10,-.16,.16)+(f-.5)*.06;rgb=np.array((158,151,136))*L[...,None];r=np.random.RandomState(12);S=2;im=Image.new('RGBA',(w*S,h*S),(0,0,0,0));d=ImageDraw.Draw(im);C=[(150,104,30),(112,38,32),(44,66,112),(140,112,52),(48,92,70),(78,50,92),(34,33,40)]
-    for i in range(70):
-        cx,cy=r.uniform(.7,W-.7),r.uniform(.6,H-.6);q=.03+.10*r.rand()**2.2;c=C[r.randint(7)];d.ellipse(((cx-q)*K*S,(cy-q*r.uniform(.8,1.1))*K*S,(cx+q)*K*S,(cy+q)*K*S),fill=c+(215,))
-    o=np.asarray(im.resize((w,h),1)).astype('f4');a=o[...,3:]/255;rgb=rgb*(1-a)+o[...,:3]*a;save(rgb,al*.88,'dropcloth')
+    """물감 받이 광목: 접었던 자국이 남은 네모난 천. 가장자리 박음질, 말린 귀퉁이, 여섯 빛깔 방울 몇 점"""
+    w,h=int(W*K),int(H*K);y,x=np.mgrid[0:h,0:w].astype('f4')/K;f=noise(w,h,26,8)
+    # 네모난 천: 변은 아주 조금만 굽고, 한 귀퉁이는 접혀 넘어갔다
+    e0=.22+.045*np.sin(x*1.1+.6);e1=.24+.04*np.sin(x*.9+2.0);s0=.24+.045*np.sin(y*1.3+.4);s1=.22+.05*np.sin(y*1.2+2.4)
+    d=np.minimum(np.minimum(y-e0,H-e1-y),np.minimum(x-s0,W-s1-x));fold=(W-x)+(H-y)*1.0-1.42;d=np.minimum(d,fold*.7071);al=np.clip(d/.035,0,1)
+    L=1+(f-.5)*.05
+    for c in(W/3,2*W/3): u=x-c-.02*np.sin(y*3);L+=-.13*np.exp(-(u/.030)**2)+.075*np.exp(-((u-.075)/.055)**2)          # 접은 자국: 그늘과 그 옆의 볕
+    for c in(H/2,): u=y-c-.02*np.sin(x*2);L+=-.13*np.exp(-(u/.030)**2)+.075*np.exp(-((u-.075)/.055)**2)
+    for (ax,ay,bx,by,q) in((.6,1.2,2.5,1.9,.05),(3.6,3.9,5.4,4.5,.06),(6.6,.9,8.2,1.7,.05),(4.0,1.0,5.3,.7,.04),(.9,4.3,2.2,3.6,.05)):      # 몇 줄뿐인 구김
+        l=math.hypot(bx-ax,by-ay);t=np.clip(((x-ax)*(bx-ax)+(y-ay)*(by-ay))/l**2,0,1);v=((x-ax)*(by-ay)-(y-ay)*(bx-ax))/l;z=np.sin(np.pi*t);L+=z*(-.10*np.exp(-(v/q)**2)+.07*np.exp(-((v-q*1.7)/q)**2))
+    L-=.10*np.exp(-((d-.10)/.014)**2);rgb=np.array((150,142,125))*L[...,None]                                              # 박음질 줄
+    # 접혀 넘어온 귀퉁이(안쪽 면): 조금 어둡고, 접힌 모서리에 그늘
+    g=np.clip((1.0-np.abs(fold*.7071-.36)/.36)*9,0,1)*(np.abs((W-x)-(H-y))<np.clip(1.42-.0-fold,.0,1.42)*.92);rgb=rgb*(1-g[...,None])+np.array((118,111,98))*(1+(f-.5)*.05)[...,None]*g[...,None]
+    r=np.random.RandomState(12);S=3;im=Image.new('RGBA',(w*S,h*S),(0,0,0,0));dr=ImageDraw.Draw(im);C=[(214,150,40),(176,48,40),(56,96,176),(200,170,92),(56,138,100),(124,72,150)]
+    for i in range(34):
+        cx,cy=(r.normal(3.2,1.1),r.normal(1.9,.8)) if i%3 else (r.normal(6.1,1.2),r.normal(3.4,.7));q=.022+.055*r.rand()**2;c=C[i%6]
+        if not(.6<cx<W-1.2 and .6<cy<H-.9):continue
+        dr.ellipse(((cx-q)*K*S,(cy-q)*K*S,(cx+q)*K*S,(cy+q)*K*S),fill=c+(235,))
+        if i%5==0: a=r.uniform(0,6.28);dr.line([(cx*K*S,cy*K*S),((cx+.24*math.cos(a))*K*S,(cy+.24*math.sin(a))*K*S)],fill=c+(235,),width=int(.024*K*S))
+    o=np.asarray(im.resize((w,h),1)).astype('f4');a=o[...,3:]/255;rgb=rgb*(1-a)+o[...,:3]*a;save(rgb,al*.96,'dropcloth')
 def winlight(W=4,H=5.2):
     """북창으로 든 밤빛: 창살 그림자가 진 엷은 빛 칸"""
     S=2;im=Image.new('L',(int(W*K*S),int(H*K*S)),0);d=ImageDraw.Draw(im);k=K*S;sh=.26
@@ -72,4 +86,7 @@ def gardenpaths(k=36):
                 d.polygon([(u+.05*q,v+.06*q) for u,v in o],fill=(38,32,26,200));d.polygon(o,fill=(c,c,c-8,255));m=[(cx-X0)*q,(cy-Y0)*q];d.polygon([(m[0]+(u-m[0])*.80-.02*q,m[1]+(v-m[1])*.80-.03*q) for u,v in o],fill=(c+13,c+13,c+3,255));nx+=r.uniform(.82,1.02);i+=1
             s+=L
     o=np.asarray(im.filter(ImageFilter.GaussianBlur(1.2)).resize((w,h),1)).astype('f4');b=o[...,3:]/255;st=o[...,:3]*(.90+.18*g)[...,None];al=a*.74;out=al*(1-b[...,0])+b[...,0]*.96;c=(rgb*(al*(1-b[...,0]))[...,None]+st*(b[...,0]*.96)[...,None])/np.maximum(out,1e-3)[...,None];save(c,out,'gardenpaths')
-if __name__=='__main__': [globals()[n]() for n in (sys.argv[1:] or ('types','strips','dropcloth','winlight','gardenpaths'))]
+types2=lambda:types(4.2,4.8,40,11,'types2')
+strips2=lambda:strips(6.4,3.0,24,21,'strips2')
+strips3=lambda:strips(3.6,4.6,22,33,'strips3')
+if __name__=='__main__': [globals()[n]() for n in (sys.argv[1:] or ('types','types2','strips','strips2','strips3','dropcloth','winlight','gardenpaths'))]
