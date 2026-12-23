@@ -85769,8 +85769,8 @@
     },
     {
       "path": "bgm-map-r308.js",
-      "bytes": 14131,
-      "sha256": "2f70ee0a0b596b5e438f8c6bb3369ba039a5cca67213d7f569888a89cc3da3fa"
+      "bytes": 14235,
+      "sha256": "114d55e8bef9512eff5a5a5f14cc99c5a14237162a98d99c7db6dcf9a93b2512"
     },
     {
       "path": "bgm-pick-r353.js",
@@ -86589,8 +86589,8 @@
     },
     {
       "path": "dark-r123.js",
-      "bytes": 15900,
-      "sha256": "91f363c1bdad56c5433658de099caedb6bf4445112754c7fc25c32ae25f6add4"
+      "bytes": 17216,
+      "sha256": "4794f0aad8770376c378010dfdfc30be0d125acf5a825dd33feb31a3adc72f21"
     },
     {
       "path": "data/actor-canvas-map-v31224.js",
@@ -87073,6 +87073,11 @@
       "sha256": "ff8ce0e77bf94daf5f53ea9b7371ce57a5ec1fd3bb6e9e6debb8d576a5660a37"
     },
     {
+      "path": "gimmick-nav-r1670.js",
+      "bytes": 7048,
+      "sha256": "010a729fbe503c088d1bc4bbac649c9768f65636fcc9cff4f359e54e0f72a17a"
+    },
+    {
       "path": "ground-fringe-r452.js",
       "bytes": 18728,
       "sha256": "41ebde57452b4316a70f302eaacb1be810beae1252551ce659faa8a0e3d549a2"
@@ -87339,13 +87344,13 @@
     },
     {
       "path": "hit-impact-r1553.js",
-      "bytes": 23763,
-      "sha256": "0f0e2ceb1359c86d0875139b6781402ae241e0d90e9a3be23d7908c26b501ba2"
+      "bytes": 24021,
+      "sha256": "d9081373d26b467f191ddf76d3da330d506db27c581dc4f76839def3628bace5"
     },
     {
       "path": "hit-juice-r1560.js",
-      "bytes": 11660,
-      "sha256": "6b82f65c3b47c4e8252740bc82e530e803b029403204218f747591d52c25ca9b"
+      "bytes": 11903,
+      "sha256": "7e4860203f9862349a66c9e4e2bcf8ad96db8dc9287c65dcc94a60db117fdc14"
     },
     {
       "path": "hit-splash-r1561b.js",
@@ -87534,8 +87539,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6594831,
-      "sha256": "2687b15fec5e3198dc7ad253a5db51887b56dc6b9cbfe7d63b3f0f0e9dedc83e"
+      "bytes": 6594977,
+      "sha256": "7087346421572180dd90079c12cba80ae2f8df7fab0f8aa61587d41178991790"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -88653,6 +88658,11 @@
       "sha256": "257cdb6676def50eef606ddecc80172b484a584a540922a300dfd5a84adcbd47"
     },
     {
+      "path": "region-score-r1670-data.js",
+      "bytes": 17567,
+      "sha256": "035c83aaee7a98837f9ca25210fecf1360104486dd5dc9d56351982ce0fa1be5"
+    },
+    {
       "path": "render-compat-r83.js",
       "bytes": 2345,
       "sha256": "aecbc8b4d4bbea8462118768d8108d86ca2eb76c867e6dbef934735918e809a9"
@@ -88914,8 +88924,8 @@
     },
     {
       "path": "sfx-punch-r1026.js",
-      "bytes": 16509,
-      "sha256": "dd7b2d0270dc183549e035e19de26ca1678fe819e9f3cb7004cd499fedec84d6"
+      "bytes": 17301,
+      "sha256": "fe7380dc748f1682afe194b91b77aee65b982ae3816f6f12a37ee9e3cc78ee90"
     },
     {
       "path": "sfx-r541.js",
@@ -89131,6 +89141,11 @@
       "path": "story-reader-r122.js",
       "bytes": 5020,
       "sha256": "8ae5c12368141823034fd67f6215c32613d7ba059257e1ff4b69252e7f18a6ed"
+    },
+    {
+      "path": "story-tone-r1671.js",
+      "bytes": 16004,
+      "sha256": "099fa981d5d5ae02a59f22f13d159068007c7bd1b24f7c427afd6d5f0bd2a9eb"
     },
     {
       "path": "stranded-r280.js",
@@ -89603,9 +89618,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 17920,
-  "totalBytes": 2443261869,
-  "webHTMLSha256": "2687b15fec5e3198dc7ad253a5db51887b56dc6b9cbfe7d63b3f0f0e9dedc83e",
+  "fileCount": 17923,
+  "totalBytes": 2443305347,
+  "webHTMLSha256": "7087346421572180dd90079c12cba80ae2f8df7fab0f8aa61587d41178991790",
   "largest": [
     {
       "path": "index.html",

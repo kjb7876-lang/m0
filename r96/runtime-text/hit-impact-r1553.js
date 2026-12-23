@@ -51,6 +51,8 @@ let cam={at:-9,amp:0};
 function shakeCamera(amp){const t=now();if(!on('camera')||reduced()||!solo()||t>=cam.at&&t-cam.at<RULE.camGap)return;cam={at:t,amp};stats.cams++;}
 const JUICE=()=>window.__STORYWORLD_HIT_JUICE_R1560__;
 const large=e=>major(e)||(+e.combatProfile?.spriteRect?.height||1)*(+e.defScale||1)>1.35||G(()=>window.__STORYWORLD_HIT_CENTER_R259__.centreOf(e).w>actorHeight()*1.15,false);// 옆으로 긴 네 발 몹도 큰 몹
+// R1671: 부마다 멈칫·밀림의 결이 조금 다르다(.85~1.15). 값이 없으면 1 = 예전 그대로
+const FEEL=k=>{const v=G(()=>window.__STORYWORLD_STORY_TONE_R1671__.hit()[k],1);return fin(v)?clamp(v,.85,1.15):1;};
 let usual=0;// 영웅의 평소 한 방(느리게 따라가는 평균)
 function onHit(e,killed,source,dealt){const t=now(),p=player;stats.hits++;
  const own=!source||!source.r1157Summon&&source.friendly!==false,crit=own&&usual>0&&dealt>=usual*RULE.crit,basic=G(()=>window.__STORYWORLD_HIT_SYNC_R1552__.releasing(),false),heavy=own&&(!basic&&(p.skillAnim>0||p.ultimateAnim>0)||crit)||killed&&!!e.boss;
@@ -63,7 +65,7 @@ function onHit(e,killed,source,dealt){const t=now(),p=player;stats.hits++;
  if(!aim)return;
  // 연타로 영웅 사거리 밖까지 밀려 때리던 적을 놓치지 않게: 사거리 끝 1칸 앞부터 밀림이 줄어 .4칸 앞에서 0
  const reach=G(()=>+HEROES[p.hero].range,3.15)||3.15,power=clamp((reach-.4-d)/.6,0,1);
- S.set(e,{at:t,dx,dy,power,x:e.x,y:e.y,gone:0,room,heavy,stop:heavy||major(e)?RULE.stopHeavy:RULE.stop,push:heavy?RULE.pushHeavy:RULE.push,move:movable(e)&&!attacking(e),white:e.flash>0});live.add(e);}
+ S.set(e,{at:t,dx,dy,power,x:e.x,y:e.y,gone:0,room,heavy,stop:(heavy||major(e)?RULE.stopHeavy:RULE.stop)*FEEL('stop'),push:(heavy?RULE.pushHeavy:RULE.push)*FEEL('push'),move:movable(e)&&!attacking(e),white:e.flash>0});live.add(e);}
 // 틱 뒤: 멈칫(자리 묶기) → 밀림
 function step(){const t=now();for(const e of [...live]){const s=S.get(e),age=s?t-s.at:9;if(!s||s.room!==room||!(e.hp>0)||age<0||age>s.stop+RULE.pushTime+.03){live.delete(e);continue;}
   if(!s.move||attacking(e))continue;

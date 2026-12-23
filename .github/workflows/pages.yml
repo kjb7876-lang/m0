@@ -1254,6 +1254,10 @@ jobs:
         run: node r96/qa/r1563/r1563-cpu-check.cjs
       - name: Check R1564b just-dodge slow motion, cinema boss camera and boss wind-up glow
         run: node r96/qa/r1564b/r1564b-cpu-check.cjs
+      - name: Check R1670 region score table and the road-device compass goal
+        run: node r96/qa/r1670/r1670-cpu-check.cjs
+      - name: Check R1671 per-part light, music, camera breathing and hit feel by segment
+        run: node r96/qa/r1671/r1671-cpu-check.cjs
       - name: Check R1527 approaching packs keep a readable gap
         run: node r96/qa/r1527/r1527-cpu-check.cjs
       - name: Check R1531 screen grade is right from the first frame
