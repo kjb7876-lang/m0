@@ -193,12 +193,12 @@
   },
   {
    "file": "face-ego3d.webp",
-   "use": "얼굴 카드",
+   "use": "카드(온몸)",
    "source": "assets/r1176/ego3d-portrait.webp",
    "sourceSha256": "be3e445c80d0c2a59f1f743a5b94a96ca6210a8f4ed7b98fa0917f874bc64913",
-   "how": "Real-ESRGAN x4plus(BSD-3) 4배 확대 뒤 줄임·얼굴 자르기",
-   "bytes": 30354,
-   "sha256": "ad3a317046d160adda633a5ba99a792f892084099c3fdb9417e9e0ae11b4aa77"
+   "how": "Real-ESRGAN x4plus(BSD-3) 4배 확대 뒤 줄임·온몸이 보이게 자르기",
+   "bytes": 21940,
+   "sha256": "40aa4be2fd9463bc5853ac2a10cf55628c434d1e77438ce330be0e05bfc46311"
   },
   {
    "file": "brush.woff2",

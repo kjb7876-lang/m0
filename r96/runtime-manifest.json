@@ -35014,8 +35014,8 @@
     },
     {
       "path": "assets/r1770/face-ego3d.webp",
-      "bytes": 30354,
-      "sha256": "ad3a317046d160adda633a5ba99a792f892084099c3fdb9417e9e0ae11b4aa77"
+      "bytes": 21940,
+      "sha256": "40aa4be2fd9463bc5853ac2a10cf55628c434d1e77438ce330be0e05bfc46311"
     },
     {
       "path": "assets/r1770/face-gunner.webp",
@@ -35069,8 +35069,8 @@
     },
     {
       "path": "assets/r1770/index.json",
-      "bytes": 8955,
-      "sha256": "5faf1285e36c9eab5af122217c331f5d4c73ecfb18561bf55c103ece76eb3521"
+      "bytes": 8969,
+      "sha256": "e8748997b22db3582c4d5940a851947dfa704746dc0383e32b05a1d9f77429cb"
     },
     {
       "path": "assets/r184/s06/index.json",
@@ -87334,8 +87334,8 @@
     },
     {
       "path": "hero-gate-r1770.js",
-      "bytes": 39722,
-      "sha256": "ccd75f4f6ba27b030afe2db38b059e9522eb8b8a9bafc25b0f2a6787ee92b986"
+      "bytes": 40946,
+      "sha256": "c76627bd3fcab17de0ef94863bc827491d08931b8476ca847e47c99e8b38e06c"
     },
     {
       "path": "hero-ground-r821.js",
@@ -89739,7 +89739,7 @@
     }
   ],
   "fileCount": 17947,
-  "totalBytes": 2445695335,
+  "totalBytes": 2445688159,
   "webHTMLSha256": "152e9fb789d050a304e91154a6f49d54acebfa651a3c86289c6343609a2b315a",
   "largest": [
     {
