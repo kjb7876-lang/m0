@@ -1278,6 +1278,20 @@ jobs:
         run: node r96/qa/r1640/r1640-cpu-check.cjs && python3 r96/qa/r1640/sheet-check.py
       - name: Check R1643 dream confrontation steps solved by cutting or standing, and their boss staging
         run: node r96/qa/r1640/r1643-cpu-check.cjs
+      - name: Check R1670 region score table and the road-device compass goal
+        run: node r96/qa/r1670/r1670-cpu-check.cjs
+      - name: Check R1671 per-part light, music, camera breathing and hit feel by segment
+        run: node r96/qa/r1671/r1671-cpu-check.cjs
+      - name: Check R1672 region formations, waking, walking tempo and rally shapes
+        run: node r96/qa/r1672/r1672-cpu-check.cjs
+      - name: Check R1672 formations in the built game (real engine in Node)
+        run: node r96/qa/r1672/r1672-play-check.cjs
+      - name: Check R1674 route devices, arrow and three effects
+        run: node r96/qa/r1674/r1674-cpu-check.cjs && python3 r96/qa/r1674/r1674-art-check.py
+      - name: Check R1674 route devices in the built game (real engine in Node)
+        run: node r96/qa/r1674/r1674-play-check.cjs
+      - name: Check R1676 stacked effects never bury a living body
+        run: node r96/qa/r1676/r1676-cpu-check.cjs
       - name: Check R1720 reduced motion, coop and off gates, and low frame rate attack start
         run: node r96/qa/r1720/r1720-cpu-check.cjs
       - name: Check R1721 guide crosses the portal it walked to when planning was skipped
