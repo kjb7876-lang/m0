@@ -114,6 +114,7 @@ function onClick(ev){try{if(ev.target?.closest?.('#panel'))setTimeout(()=>ui(tru
 function install(){try{wrapHero();warm();if(hasDoc()&&!done.click){done.click=true;document.addEventListener('click',onClick,true);}ui();}catch(e){fail(e);}}
 install();try{setInterval(install,250);}catch(_){}
 window.__STORYWORLD_EGO_FORM_R1176__=Object.freeze({revision:REV,storageKey:KEY,LOOKS,LIFT,D2,D2_ALL,look:()=>look,set,toggle,shape,target2d,quad2d,cellLabel,
+ refresh:()=>ui(true), // R1770: 영웅 창을 다시 그린 즉시 2D·3D 칸을 끼움
  enable(v){on=v!==false;return on;},
  inspect:()=>({revision:REV,on,look,installed:{...done},basicWas,stats:{...stats},lastError})});
 })();
