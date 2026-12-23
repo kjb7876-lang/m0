@@ -18,7 +18,7 @@ ok('협동 중에는 느려지지 않는다(시간이 어긋남)',()=>{const w=W
 ok('방이 바뀌거나 창이 열리면 즉시 풀린다',()=>{let w=W();w.base='parried';w.hurt(1,{});w.room={id:'b',enemies:[]};const a=w.go(.1);w=W();w.base='parried';w.hurt(1,{});w.modal=true;const b=w.go(.1);return near(a,.1)&&near(b,.1)||[a,b];});
 ok('죽은 뒤에는 걸리지 않는다',()=>{const w=W();w.player.hp=0;w.base='parried';w.hurt(1,{});return near(w.go(.1),.1);});
 ok('화면 당김: 최대 6%, 0.35초 안에 정확히 0',()=>{const w=W();w.base='parried';w.hurt(1,{});let m=0;for(let i=0;i<30;i++){w.tick(1/60);m=Math.max(m,w.C.kick());}return m>.03&&m<=.06&&w.C.kick()===0||[m,w.C.kick()];});
-ok('움직임 줄이기면 당김 없음, 느린 화면은 유지',()=>{const w=W({reduced:true});w.base='parried';w.hurt(1,{});const g=w.go(.05);return w.C.kick()===0&&g<.03;});
+ok('움직임 줄이기면 당김도 느린 화면도 없음(사용자 2026-12-23 카드 "느린 화면도 끄기")',()=>{const w=W({reduced:true});w.base='parried';w.hurt(1,{});const g=w.go(.05);return w.C.kick()===0&&Math.abs(g-.05)<1e-6||[w.C.kick(),g];});
 ok('패링한 적에게서 파편이 튄다(적이 없으면 조용히 넘어감)',()=>{const w=W(),e={id:'m',x:11,y:10,hp:5};w.room.enemies.push(e);w.base='parried';w.hurt(1,e);const a=w.shards.length;const v=W();v.base='parried';v.hurt(1,null);return a===1&&w.shards[0][1].heavy===true&&w.shards[0][1].dx>0&&v.shards.length===0||[a,v.shards];});
 // 카메라
 const boss=(o={})=>({id:'b',boss:true,x:15,y:10,hp:9,spawnState:'active',...o});
