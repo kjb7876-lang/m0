@@ -1258,6 +1258,10 @@ jobs:
         run: node r96/qa/r1670/r1670-cpu-check.cjs
       - name: Check R1671 per-part light, music, camera breathing and hit feel by segment
         run: node r96/qa/r1671/r1671-cpu-check.cjs
+      - name: Check R1672 region formations, waking, walking tempo and rally shapes
+        run: node r96/qa/r1672/r1672-cpu-check.cjs
+      - name: Check R1672 formations in the built game (real engine in Node)
+        run: node r96/qa/r1672/r1672-play-check.cjs
       - name: Check R1527 approaching packs keep a readable gap
         run: node r96/qa/r1527/r1527-cpu-check.cjs
       - name: Check R1531 screen grade is right from the first frame
