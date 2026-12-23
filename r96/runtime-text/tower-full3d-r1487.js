@@ -438,16 +438,20 @@ async function texture(T,url,tint){const res=await fetch(url,{credentials:'same-
 // 방 꾸밈(심사 3): 쿼터뷰 탑이 이미 만든 꾸밈(r1431-tower-extra: 화로·벽등·석상·문장·바닥 먹문양)을 재질별로 합쳐 들여온다 → 그리기 호출 수십 개 대신 재질 수만큼.
 //  재질·텍스처는 탑 것을 같이 쓰므로(userData.r87Shared) 우리 쪽에서 버리지 않고, 합친 기하만 우리 것이라 버린다.
 let BGU=null;const bgu=()=>BGU||(BGU=import('./vendor/three/examples/jsm/utils/BufferGeometryUtils.js').catch(e=>{BGU=null;throw e;}));
+// R1580: 쿼터뷰용 바닥 무늬(먹 번짐·금)는 깊이 검사 없이 발판(.15)보다 높이 떠 있어 3인칭에서 영웅·보스 다리 위로 비쳤다 → 완전 3D 판만 새 재질로 바닥 바로 위에 눕힌다
+const FLOOR_OVER={'r1431:floor_ink':.010,'r1431:floor_lines':.014};
+function floorOver(name,mat){const y=Object.prototype.hasOwnProperty.call(FLOOR_OVER,String(name))?FLOOR_OVER[name]:null;if(y===null)return null;const m=mat.clone();m.depthTest=true;m.depthWrite=false;m.polygonOffset=true;m.polygonOffsetFactor=-2;m.polygonOffsetUnits=-2;return {m,y};}
 async function dressRoom(T,scene){const host3=host();let ex=null;G(()=>host3.scene.traverse(o=>{if(!ex&&o.name==='r1431-tower-extra')ex=o;}),null);if(!ex)return {n:0,src:0};
- const U=await bgu();ex.updateMatrixWorld(true);const inv=new T.Matrix4().copy(ex.matrixWorld).invert(),groups=new Map(),flames=[];let src=0;
+ const U=await bgu();ex.updateMatrixWorld(true);const inv=new T.Matrix4().copy(ex.matrixWorld).invert(),groups=new Map(),flames=[],lays=[];let src=0;
  ex.traverse(o=>{if(!o.isMesh||Array.isArray(o.material)||!o.geometry||!dressKeep(o.name)||!o.visible)return;src++;
   const at=dressSide(o.getWorldPosition(new T.Vector3()).applyMatrix4(inv)),fire=dressDim(o.material,o.name,T.AdditiveBlending);
   const g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();for(const k of Object.keys(g.attributes))if(!['position','normal','uv'].includes(k))g.deleteAttribute(k);
   if(!g.attributes.normal)g.computeVertexNormals();if(!g.attributes.uv)g.setAttribute('uv',new T.BufferAttribute(new Float32Array(g.attributes.position.count*2),2));
-  g.applyMatrix4(new T.Matrix4().multiplyMatrices(inv,o.matrixWorld));const key=o.material.uuid+at+fire;if(!groups.has(key))groups.set(key,{m:o.material,g:[],ro:o.renderOrder,at,fire});groups.get(key).g.push(g);
+  g.applyMatrix4(new T.Matrix4().multiplyMatrices(inv,o.matrixWorld));const lay=floorOver(o.name,o.material);if(lay){g.computeBoundingBox();g.translate(0,lay.y-g.boundingBox.min.y,0);lays.push(lay.m);}
+  const mat=lay?lay.m:o.material,key=mat.uuid+at+fire;if(!groups.has(key))groups.set(key,{m:mat,g:[],ro:o.renderOrder,at,fire});groups.get(key).g.push(g);
   if(/brazier_flame/.test(o.name)){const w=new T.Vector3();o.getWorldPosition(w).applyMatrix4(inv);flames.push(w);}});
  const root=new T.Group();root.name='r1487-dress';let n=0;
- const dim=new Map();R.dressMats=[];for(const {m:m0,g,ro,at,fire} of groups.values()){let m=m0;if(fire<1){m=dim.get(m0);if(!m){m=m0.clone();m.color.multiplyScalar(fire);dim.set(m0,m);R.dressMats.push(m);}}let geo=null;try{geo=g.length>1?U.mergeGeometries(g,false):g[0];}catch(_){geo=null;}if(g.length>1)for(const x of g)if(x!==geo)x.dispose();if(!geo)continue;
+ const dim=new Map();R.dressMats=lays;for(const {m:m0,g,ro,at,fire} of groups.values()){let m=m0;if(fire<1){m=dim.get(m0);if(!m){m=m0.clone();m.color.multiplyScalar(fire);dim.set(m0,m);R.dressMats.push(m);}}let geo=null;try{geo=g.length>1?U.mergeGeometries(g,false):g[0];}catch(_){geo=null;}if(g.length>1)for(const x of g)if(x!==geo)x.dispose();if(!geo)continue;
   const mesh=new T.Mesh(geo,m);mesh.userData.r87Shared=true;if(at){mesh.name=at+'_dress';mesh.userData.r1487=true;}mesh.renderOrder=ro;mesh.frustumCulled=true;root.add(mesh);n++;}
  // 화로 불빛 2개(가장 멀리 떨어진 둘) — 빛 수는 늘리지 않게 둘만
  if(flames.length){flames.sort((a,b)=>a.z-b.z);for(const w of [flames[0],flames[flames.length-1]].filter((v,i,a)=>a.indexOf(v)===i)){const L=new T.PointLight(0xff9a4a,9*FIRE_DIM,8,1.8);L.position.set(w.x,w.y+.3,w.z);root.add(L);}}

@@ -1,3 +1,4 @@
+import os
 # stage5: skeleton (game bones untouched + ankles, hands, cloak), skin weights, export raw glb
 import bpy,math,numpy as np,sys
 from mathutils import Vector as V
@@ -56,7 +57,13 @@ for q,nm in enumerate(names):
     elif nm=='head': w=blend(sel,'Spine_Chest','Head_Hood',ss(1.41,1.49,z))
     elif nm=='cowl': w=blend(sel,'Spine_Chest','Head_Hood',.40*ss(1.42,1.50,z)); 
     elif nm in('pouch','flap','scabbard','belt','belt2') or nm.startswith('buckle'): w=one(sel,'Pelvis')
-    elif nm.startswith('strap'): w=blend(sel,'Pelvis','Spine_Chest',ss(.98,1.14,z))
+    elif nm.startswith('strap'):   # rides on the cloth right under it, so it never sinks in when the chest turns
+        ids=np.where(np.isin(pid,[names.index(x) for x in('cape1','cape2','mid1','belt')]))[0];t_=KDTree(len(ids))
+        for a_,i_ in enumerate(ids): t_.insert(P[i_],a_)
+        t_.balance();w=np.stack([W[ids[[h[1] for h in t_.find_n(V(P[i_]),12)]]].mean(0) for i_ in sel])
+        for b_ in BN:
+            if b_ not in('Pelvis','Spine_Chest'): w[:,ix['Spine_Chest' if 'Arm' in b_ or 'Fore' in b_ else 'Pelvis']]+=w[:,ix[b_]];w[:,ix[b_]]=0
+        w=smooth(sel,14,w)
     elif nm=='sash': w=blend(sel,'Pelvis','Spine_Chest',.5*ss(1.0,1.07,z))
     elif nm.startswith('sole'): w=one(sel,'Sole_'+side)
     elif nm.startswith('boot'): w=blend(sel,'Shin_'+side,'Sole_'+side,ss(.165,.095,z))
@@ -73,12 +80,13 @@ for q,nm in enumerate(names):
         w=smooth(sel,26,knn(leg<.3,sel,14));f=[ix[b] for b in BN if 'Fore' in b or 'Hand' in b]
         for k in'LR': w[:,ix['Arm_'+k]]+=w[:,ix['Forearm_'+k]]+w[:,ix['Weapon_SocketHand_'+k]]
         q=np.maximum(ss(.195,.265,np.abs(p[:,0])),ss(1.30,1.36,z))[:,None]   # cloth hanging between arm and ribs stays with the ribs
-        q=q*(1-.55*ss(.03,-.07,p[:,1])*ss(.27,.17,np.abs(p[:,0])))[:,None]   # chest panels stay on the chest when the arm crosses the body
-        for k in'LR': w[:,ix['Spine_Chest']]+=(w[:,[ix['Arm_'+k]]]*(1-q))[:,0];w[:,[ix['Arm_'+k]]]*=q
-        w[:,f]=0;w=smooth(sel,6,w);w[:,ix['Spine_Chest']]+=w[:,ix['Pelvis']]+w[:,ix['Head_Hood']];w[:,ix['Pelvis']]=w[:,ix['Head_Hood']]=0
+        q=q*(1-.62*ss(.05,-.06,p[:,1])*ss(.31,.19,np.abs(p[:,0])))[:,None]   # chest panels stay on the chest when the arm crosses the body
+        for k in'LR': w[:,ix['Spine_Chest']]+=(w[:,[ix['Arm_'+k]]]*(1-q*.76))[:,0];w[:,[ix['Arm_'+k]]]*=q*.76
+        w[:,f]=0;w=smooth(sel,16,w);w[:,ix['Spine_Chest']]+=w[:,ix['Pelvis']]+w[:,ix['Head_Hood']];w[:,ix['Pelvis']]=w[:,ix['Head_Hood']]=0
+        lo=1-ss(.95,1.22,z);w[:,ix['Pelvis']]+=w[:,ix['Spine_Chest']]*lo;w[:,ix['Spine_Chest']]*=1-lo   # same waist-to-chest twist as the layer below
     elif nm in('skirt1','skirt2','mid1'):
         w=np.zeros((len(sel),len(BN)));th=np.arctan2(p[:,0],-p[:,1])%(2*np.pi)/(2*np.pi)*ND-.5;i0=np.floor(th).astype(int);f=th-i0;f=ss(0,1,f)
-        if nm=='mid1': sp=ss(.96,1.16,z);T=.42*ss(.98,.72,z);C=.55*ss(1.05,.75,z)
+        if nm=='mid1': sp=ss(.95,1.22,z);T=.42*ss(.98,.72,z);C=.55*ss(1.05,.75,z)
         else: sp=0*z;T=.80*ss(.93,.60,z);C=.75*ss(.97,.62,z)
         L=ss(-.115,.115,p[:,0]);w[:,ix['Thigh_L']]=T*L;w[:,ix['Thigh_R']]=T*(1-L);r_=(1-T)
         for k_,g in((i0,1-f),(i0+1,f)): np.add.at(w,(np.arange(len(sel)),[ix[f'Cloak_{a%ND}'] for a in k_]),r_*C*g)

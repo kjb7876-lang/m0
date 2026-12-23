@@ -1278,6 +1278,8 @@ jobs:
         run: node r96/qa/r1550/r1550-cpu-check.cjs
       - name: Check R1580 hwando 3D body keeps the skeleton and clips, bends cleanly, and is ragged on every side
         run: node r96/qa/r1580/r1580-cpu-check.cjs
+      - name: Check R1580 hwando 3D body walks on its own ankles with the existing footwork (real GLB replay, no extra foot sliding)
+        run: node r96/qa/r1580/r1580-walk-check.cjs
       - name: R1452 mob name-mismatched new 2D art CPU check
         run: node r96/qa/r1452/r1452-cpu-check.cjs
       - name: R1452 batch-1 Dots dedicated 2D art by mob name (black pillar spellcaster, glass wraith, clockwork scavenger, samong bomb-memory hound) CPU check
