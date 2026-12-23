@@ -87,7 +87,7 @@ function hook(){
 setInterval(()=>{try{hook();}catch(e){fail(e);}},400);
 window.__STORYWORLD_HERO_WEAPONS_R1313__=Object.freeze({revision:REV,heroes:()=>Object.keys(WEAPONS),
  // 검사용: 표 값 확인·임시 조정(새로고침하면 원래 값)
- fit:id=>WEAPONS[id]?{...WEAPONS[id],tip:String(WEAPONS[id].tip)}:null,
+ fit:id=>WEAPONS[id]?{...WEAPONS[id],glb:glbOf(id),tip:String(WEAPONS[id].tip)}:null,
  tune:(id,patch)=>{const W=WEAPONS[id];if(!W||!patch)return false;for(const k of ['size','roll','flip','q','scale'])if(k in patch)W[k]=patch[k];if(cur[id])place(cur[id]);return true;},
  inspect:()=>({...stats,lastError,active:Object.fromEntries(Object.entries(cur).map(([k,s])=>[k,{visible:!!s.group.visible,scale:+s.mount.scale.x.toFixed(4),parent:s.sock.name,flip:!!s.W.flip,roll:+s.W.roll.toFixed(3)}]))})});
 })();

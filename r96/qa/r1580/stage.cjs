@@ -8,7 +8,7 @@ const ROOT=path.resolve(__dirname,'../../..'),SITE=path.join(ROOT,'r96/hospital-
 const SCALE=.96,CAM=[-.6124,-.5,-.6124],TIP=[.1078,1.1352,0];
 const facing=(dx,dy)=>{const sx=dx-dy,sy=(dx+dy)/2;return Math.abs(sx)>Math.abs(sy)?(sx>0?'right':'left'):(sy>0?'front':'back');};
 // 어느 몸으로 돌리나: 기본은 예전 몸(R1580), HWANDO_BODY=r1583 이면 새 몸과 새 칼. 같은 검사를 두 몸에 그대로 쓴다
-const BODY=process.env.HWANDO_BODY||'r1580',SWORD=BODY==='r1583'?path.join(RT,'assets/r1583/hwando-sword.glb'):null;
+const BODY=process.env.HWANDO_BODY||'r1580',SWORD=BODY==='r1583'?path.join(RT,'assets/r1313/hwando-r1583.glb'):null;
 let mods=null;
 async function modules(){if(mods)return mods;const url=pathToFileURL(SITE).href+'/';if(!fs.existsSync(path.join(SITE,'vendor/three/build/three.module.js')))throw Error('먼저 python3 scripts/build-r96.py 로 site 를 만든다');
  globalThis.self=globalThis;globalThis.createImageBitmap=async()=>({width:1,height:1,close(){}});

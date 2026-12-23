@@ -17137,7 +17137,7 @@
     "hwando-body-r1583.js",
     "assets/r1583/hwando-3d.glb",
     "assets/r1583/hwando-hood.bin",
-    "assets/r1583/hwando-sword.glb",
+    "assets/r1313/hwando-r1583.glb",
     "boss3d-atelier-r1590.js",
     "hero-gate-r1770.js",
     "hero-look-r1600.js",
@@ -18321,5 +18321,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "70814bcd160dfc1e6d1e50e5d7235a0efa5b6e7537398e7e34433b39e5a66ce3"
+  "runtimeManifestSHA256": "40fe3b1d1f61fd8713d2b3df6c9d73e0e41881d123f7731d19810ab3825acb80"
 }

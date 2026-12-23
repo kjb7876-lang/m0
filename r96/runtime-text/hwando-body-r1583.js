@@ -1,7 +1,7 @@
 // R1583 환도 3D 새 몸 + 조선 환도 — 사용자 2026-12-23 "이거모델자체를 다른쓰레드 슬레이어급 퀄리티로 만든다음해야하는거아님?" · "복장을 고려조선방랑자느낌있고 검은 조선환도같게".
 //  · 몸(assets/r1583/hwando-3d.glb): 정교한 원본 조각을 옷 조각별로 나눠 다시 짠 떠돌이 무사. 먹색 깃과 흰 동정, 고름, 천 허리띠, 행전, 버선과 짚신, 봇짐. 만든 스크립트는 r96/tools/r1583.
 //    원래 뼈·쉬는 자세·동작 3개는 그대로 두고 R1580 이 더한 관절에 소매 끝(Cuff_*)과 칼자루를 쥔 자리(Grip_R)만 더했다.
-//  · 칼(assets/r1583/hwando-sword.glb): 가늘고 살짝 휜 외날, 꽃잎 코등이, 가죽끈 자루, 붉은 술. 환도만 쓴다(EGO 는 원래 칼). 자리표는 hero-weapons-3d-r1313.js 가 sword() 를 묻는다.
+//  · 칼(assets/r1313/hwando-r1583.glb): 가늘고 살짝 휜 외날, 꽃잎 코등이, 가죽끈 자루, 붉은 술. 환도만 쓴다(EGO 는 원래 칼). 자리표는 hero-weapons-3d-r1313.js 가 sword() 를 묻는다.
 //  · 붙이는 법: R1580 과 같이 받으러 가는 주소만 바꾼다. 새 몸을 못 받으면 R1580 몸으로, 새 칼을 못 받으면 원래 칼로 돌아간다. 두건 파일은 언제나 받은 몸의 짝만 준다.
 //  · 겉칠: 공용 덧칠(R1320)은 그림을 꼭짓점 색으로 줄이고 흰 옷을 하얗게 날린다 → 이 몸은 그림 색을 그대로 쓰고 왼쪽 위 빛 명암만 얹는다(슬레이어 R1600 과 같은 말투).
 //    먹선은 화면 픽셀 두께. 칼에는 흰 테를 두르지 않고, 빠르게 벨 때 나아가는 쪽 날만 짧게 빛난다.
@@ -9,7 +9,7 @@
 //  · 끄기: localStorage storyworld.r1583.body=off 또는 주소 ?body83=0 뒤 새로고침 → R1580 몸. R1580 을 끄면 이것도 꺼진다. 점검: window.__STORYWORLD_HWANDO_BODY_R1583__.inspect()
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_HWANDO_BODY_R1583__)return;
-const REV='R1583-hwando-body-1',KEY='storyworld.r1583.body',DIR='assets/r1583/',GLB=DIR+'hwando-3d.glb',HOOD=DIR+'hwando-hood.bin',SWORD=DIR+'hwando-sword.glb',OLD_SWORD='assets/r1313/joseon-hwando.glb';
+const REV='R1583-hwando-body-1',KEY='storyworld.r1583.body',DIR='assets/r1583/',GLB=DIR+'hwando-3d.glb',HOOD=DIR+'hwando-hood.bin',SWORD='assets/r1313/hwando-r1583.glb',OLD_SWORD='assets/r1313/joseon-hwando.glb';
 const HOST='__STORYWORLD_HWANDO3D_R1302__',TOWER='__STORYWORLD_TOWER_HERO_R1509__',PAINT='r1583';
 const SWAP=Object.freeze([[/^((?:.*\/)?)assets\/r1302\/hwando-3d\.glb([?#].*)?$/,GLB],[/^((?:.*\/)?)assets\/r1550\/hwando-hood\.bin([?#].*)?$/,HOOD]]);
 const G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}},fin=Number.isFinite,clamp=(v,a,b)=>v<a?a:v>b?b:v,smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);};

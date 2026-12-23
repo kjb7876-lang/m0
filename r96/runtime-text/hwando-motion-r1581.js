@@ -143,7 +143,7 @@ const SHEATH_POLE=[.55,-.1,-1];
 const B80={hole:{at:[0,.065,.009],ax:unit([.019,.347,-.938]),arm:unit([.024,.306,-.026])},foot:{ball:[.03,-.096,.125],toe:.083,heel:.197},sheath:[.285,.115,.045]};// 장화는 목 천이 바닥에 묻히지 않게 6mm 띄운다
 const B83={arm:unit([0,.264,.014]),foot:{ball:[.014,-.1,.095],toe:.07,heel:.186},sheath:[.249,.19,.022],scab:{at:[.2165,.098,.05],ax:unit([-.073,.45,.89])},palm:{at:[-.0205,.1,-.0095],ax:unit([-.29,-.44,-.85])}};
 const CLASP=52*D,WRING=88*D,PAIR=.102;// 왼손목이 칼집·칼자루에 맞춰 굽는 한도, 칼자루를 쥘 때 왼아래팔이 제 축으로 도는 한도, 두 손으로 쥘 때 두 주먹 사이(m)
-const WRIST={twist:96*D,share:.62,slack:12*D,rate:2400*D};// 아래팔까지 합친 비틀기 한도, 그 가운데 아래팔이 맡는 몫, 손목이 많이 굽을 때 칼자루가 주먹 안에서 비스듬히 눕는 각, 비틀기 빠르기 한도(초)
+const WRIST={twist:96*D,share:.62,slack:12*D,rate:2400*D,keep:14*D};// 아래팔까지 합친 비틀기 한도, 그 가운데 아래팔이 맡는 몫, 손목이 많이 굽을 때 칼자루가 주먹 안에서 비스듬히 눕는 각, 비틀기 빠르기 한도(초)
 // 옷자락: l 추의 길이 m, w 흔들림 빠르기, z 감쇠비, drag 맞바람에 밀리는 몫(초), rise 위아래로 부푸는 몫, flap 빠르기 1m/초마다 펄럭이는 각, gain 관절 각으로 옮기는 배수(천 무게가 .15~.29 라 크게), max 각 한도, move 관절 자리째 옮기는 몫(각만으로는 60° 를 넘으면 더 안 휘날린다), in 안쪽(다리 쪽)으로 받는 몫, top 추의 빠르기 한도 m/초
 // 칼날이 벌어져 있어야 하는 각: 보는 축(가까우면 화면에서 점이 된다)·아래팔(가까우면 팔 끝에 붙은 막대로 보인다), 칼끝이 땅에서 뜨는 높이 m, 칼 길이 m, 벌리는 쪽으로 돌아가는 빠르기 한도(초)
 const VIEW={cam:30.4*D,arm:30.4*D,tip:.045,len:.998,rate:480*D,top:1140*D},TIPWAY=[Math.sin(CURVE),Math.cos(CURVE),0];
@@ -158,7 +158,7 @@ function makeBody(rig){
  // 발볼 자리·발 방향·뒤꿈치 들림 → 발목 자리, 코끝 자리, 발볼이 뜨는 높이
  const ankleOf=(b,yaw,r,s)=>add(b,qv(qm(qe([0,yaw,0]),qe([r,0,0])),[-s*BALL[0],-BALL[1],-BALL[2]])),noseOf=(b,yaw,r)=>add(b,qv(qm(qe([0,yaw,0]),qe([r,0,0])),[0,0,TOE])),above=r=>r>0?TOE*Math.sin(r):HEEL*Math.sin(-r);
  const armAt=(mv,f)=>{const [o,e,b]=ARMS_OF[mv]||ARMS_OF.down;return {o:knot(o,.005,f),e:unit(knot(e,.01,f)),tilt:qe([0,1,2].map(i=>mix(b[i],b[i+3],f)*.1*D))};};
- let t=null,root=null,yaw=0,spin=0,vel=[0,0],vf=[0,0],still=9,phi=0,mode='stand',since=0,lead='R',cut=null,last=null,prev=null,hits=0,look=0,delta=0,aim=0,wrist=null,roll=null,held=null,after=false,shuffle=false,pushed=[0,0],later=null,weight={x:[0,0],v:[0,0]},gaze=[0,0],calmFor=0,brace=null,picked=null,seenB=null,grabs=[1,0],pairs=[0,0],wrung=null,out=null;
+ let t=null,root=null,yaw=0,spin=0,vel=[0,0],vf=[0,0],still=9,phi=0,mode='stand',since=0,lead='R',cut=null,last=null,prev=null,hits=0,look=0,delta=0,aim=0,wrist=null,roll=null,ease=null,held=null,after=false,shuffle=false,pushed=[0,0],later=null,weight={x:[0,0],v:[0,0]},gaze=[0,0],calmFor=0,brace=null,picked=null,seenB=null,grabs=[1,0],pairs=[0,0],wrung=null,out=null;
  const off=spring(),lag=spring(),tilt=spring(),I={pel:spring()},W={pel:15},hit={pel:spring(),chest:spring(),head:spring(),arm:spring(),push:[]},limp=spring(),bend=spring(),hem=(rig.skirt||[]).map(()=>({x:[0,0,0],v:[0,0,0],p:null,u:null}));for(const k of QUATS){I[k]=spring();W[k]=15;}
  const feet={};for(const k of ['R','L'])feet[k]={k,s:k==='L'?1:-1,m:'plant',w:[0,0],wy:0,b:[0,0,0],y:0,r:0,yaw:0};
  const F=()=>[feet.R,feet.L],rot=(x,z,a)=>{const c=Math.cos(a),s=Math.sin(a);return [x*c+z*s,z*c-x*s];};
@@ -168,7 +168,7 @@ function makeBody(rig){
  // 디딤: 코끝이 닿은 세계 자리(w)를 기억한다. 발볼(b)은 거기서 거꾸로 구한다
  const plant=(f,x,z,ya)=>{const n=noseOf([x,0,z],ya,Math.max(0,f.r));f.m='plant';f.w=toWorld(n[0],n[2]);f.wy=yaw+ya;},rest=(f,r)=>{const w=toModel(f.w),d=qv(qm(qe([0,f.yaw,0]),qe([r,0,0])),[0,0,TOE]);return [w[0]-d[0],f.y-d[1],w[1]-d[2]];};
  function reset(){for(const o of [off,lag,tilt,...Object.values(I),hit.pel,hit.chest,hit.head,hit.arm,limp,bend,...hem])calm(o);hit.push=[];for(const h of hem)h.p=h.u=null;
-  spin=0;vel=[0,0];vf=[0,0];still=9;mode='stand';since=9;lead='R';cut=null;last=prev=wrist=roll=held=brace=seenB=null;look=delta=calmFor=0;gaze=[0,0];for(const f of F()){const g=guard(f.k,lead);f.y=f.r=0;f.yaw=g[2]*D;plant(f,g[0],g[1],f.yaw);f.b=rest(f,0);}}
+  spin=0;vel=[0,0];vf=[0,0];still=9;mode='stand';since=9;lead='R';cut=null;last=prev=wrist=roll=ease=held=brace=seenB=null;look=delta=calmFor=0;gaze=[0,0];for(const f of F()){const g=guard(f.k,lead);f.y=f.r=0;f.yaw=g[2]*D;plant(f,g[0],g[1],f.yaw);f.b=rest(f,0);}}
  // 오른팔꿈치가 어깨에서 보아 어느 쪽에 있나 — 두 자세 사이는 이 방향을 가장 짧은 호로 잇는다(극을 바로 섞으면 팔꿈치가 한 번에 뒤집힌다)
  const elbow=x=>unit(reach(ZERO,x.at,rig.ur,rig.gr,x.pole,GIVE).e);
  // ── 겨눔: 숨결·무게 옮기기 ── 골반은 두 발 사이에 둔다(베고 난 넓은 발자리에서도)
@@ -239,7 +239,8 @@ function makeBody(rig){
  //  칼자루가 아래팔과 한 줄에 가까우면 비틀 각이 정해지지 않는다 → 바로 앞 장면의 각(roll)을 지킨다. 한도를 넘어 반대로 도는 편이 가까워도 갑자기 넘어가지 않는다
  function rolled(fr,ax,dt){const m=WRIST.twist,fd=qv(fr,rig.fist.arm),a0=qv(qm(fr,rig.fist.q),HOLE.ax),flat=v=>sub(v,mul(fd,dot(v,fd))),p=flat(a0),q=flat(ax),raw=Math.atan2(dot(cross(p,q),fd),dot(p,q)),sure=smooth(.1,.4,len(q));
   if(roll===null)return clamp(raw*sure*(1-smooth(130*D,178*D,Math.abs(raw))),-m,m);const pick=r=>{const c=clamp(r,-m,m);return [c,Math.abs(r-c)+.35*Math.abs(c-roll)];},a=pick(raw),b=pick(raw>0?raw-2*PI:raw+2*PI);
-  return roll+clamp(((a[1]<=b[1]?a:b)[0]-roll)*sure,-WRIST.rate*dt,WRIST.rate*dt);}
+  const d=((a[1]<=b[1]?a:b)[0]-roll)*sure,m1=WRIST.rate*dt;if(ease===null)return roll+clamp(d,-m1,m1);
+  const e=clamp(d,-WRIST.rate*ease,WRIST.rate*ease),over=Math.max(0,Math.abs(d-e)-WRIST.keep);/* 타격을 넘는 장면: 남은 시간만큼만 돌고, 그래도 많이 어긋나면 어긋남이 keep 이 될 때까지만 더 */return roll+clamp(e+Math.sign(d-e)*over,-m1,m1);}
  function grasp(fr,ax,tw){const fd=qv(fr,rig.fist.arm),h=qm(qe(mul(fd,tw)),qm(fr,rig.fist.q)),b=ql(qto(qv(h,HOLE.ax),ax)),n=len(b);return {fr:qm(qe(mul(fd,tw*WRIST.share)),fr),hr:qm(qe(mul(b,n>1e-6?1-WRIST.slack*smooth(38*D,72*D,n)/n:1)),h)};}
  // 칼 든 팔: 칼자루가 at(어깨에서 본 자리)에 오게 푼다. 손목이 있는 새 몸은 주먹이 칼자루를 쥔 채로 손목 자리를 되짚는다(비틀기와 팔이 서로 물려 있어 반씩 다가간다)
  const armTo=(at,l,pole)=>{const r=reach(ZERO,at,rig.ur,l,pole,GIVE),fd=unit(sub(r.h,r.e));return {e:r.e,h:r.h,fd,ar:hinge(rig.bind.ar,r.n,unit(r.e)),fr:hinge(rig.bind.fr,r.n,fd)};};
@@ -337,7 +338,7 @@ function makeBody(rig){
   if(changed)roll=null;
   // 시각이 멈춘 채 고른 자세(점검·사진용): 움츠림부터 그때까지 훑어 아래팔이 실제로 돌아온 만큼 비튼다
   if(dt===0&&a&&a.tau!==picked){roll=null;const t0=Math.min(a.tau,a.start-.07);for(let i=0;i<15;i++){const u=Math.min(1,i/12),tau=mix(t0,a.tau,u);arms(slash(u<1?{...a,tau,blade:a.blade&&a.at(Math.max(tau,a.start)).dir}:a),pel,qp,qc,n.clear,1/60);}}
-  const left=freeze&&!fresh&&picked!==null?clamp(a.strike-picked,0,dt):dt;/* 손목도 타격 순간까지만 돈다: 멈춤에 들어간 몸에서 손만 마저 돌지 않게 */picked=a?a.tau:null;const sw=qe(add(mul(lt,.5),H.arm.x)),A=arms(T,pel,qp,qc,n.clear,left);if(!last.ar){for(const k of ARMS)last[k]=A[k];last.wr=A.wr;}if(changed){carryOver(ARMS,A,a?(flowing?chase:22):mode==='run'?20:from==='attack'?chase:13);if(a)W.w=flowing?chase:22;}
+  const left=freeze&&!fresh&&picked!==null?a.strike-picked:dt;ease=dt<.025&&left>1e-4&&left<dt*.3?left:null;/* 타격이 장면 앞쪽에 있으면 손목은 타격까지 남은 시간만큼만 돈다: 멈춰 선 몸에서 손만 마저 돌지 않게. 장면이 드문드문하면(초당 40장 아래) 한 장면에 다 돌아 둔다 */picked=a?a.tau:null;const sw=qe(add(mul(lt,.5),H.arm.x)),A=arms(T,pel,qp,qc,n.clear,dt);if(!last.ar){for(const k of ARMS)last[k]=A[k];last.wr=A.wr;}if(changed){carryOver(ARMS,A,a?(flowing?chase:22):mode==='run'?20:from==='attack'?chase:13);if(a)W.w=flowing?chase:22;}
   // 베는 동안 이음의 남은 차이를 마저 지운다 → 몇 바퀴째든 타격 자세의 팔이 같다
   const over=a?1-smooth(a.start-.05,a.strike-.02,a.tau):1;
   for(const k of ARMS){fade(I[k],W[k]*(k==='al'||k==='fl'?.85:1),di);if(k!=='w')N[k]=qn(qm(qe(mul(I[k].x,k==='ar'||k==='fr'?over:1)),A[k]));else if(!rig.fist)N.w=qn(qm(N.fr,qm(qe(I.w.x),seen(A,k))));else{fade(bend,W.w,di);const x=mul(I.w.x,over);N.wr={tw:A.wr.tw+x[0],b:add(A.wr.b,mul(bend.x,over)),s:A.wr.s+x[1]};N.w=qn(bladeOf(N.fr,N.wr));}}

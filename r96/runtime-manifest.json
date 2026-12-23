@@ -16703,6 +16703,11 @@
       "sha256": "6a0e75a2a8cb219b2f4c2a2f3c62741e7b1b580415cacb8b377c21c15137f8fa"
     },
     {
+      "path": "assets/r1313/hwando-r1583.glb",
+      "bytes": 246972,
+      "sha256": "668560df6dae3243554df8f1511cf99991ed4ba9c01dfe457c84f260a720f04c"
+    },
+    {
       "path": "assets/r1313/joseon-hwando-07.glb",
       "bytes": 1326232,
       "sha256": "8a6de242cec2921a3b4f9eef1befd00d21c698a2c32642f839c95adbf87018fe"
@@ -34736,11 +34741,6 @@
       "path": "assets/r1583/hwando-hood.bin",
       "bytes": 115419,
       "sha256": "fd88cd4d3e60a4da050c45cfcb5c35d255aff835b99e1e06e831f17a529ee9ee"
-    },
-    {
-      "path": "assets/r1583/hwando-sword.glb",
-      "bytes": 246972,
-      "sha256": "668560df6dae3243554df8f1511cf99991ed4ba9c01dfe457c84f260a720f04c"
     },
     {
       "path": "assets/r1590/l301-boss-fallen-knight.glb",
@@ -87844,8 +87844,8 @@
     },
     {
       "path": "hero-weapons-3d-r1313.js",
-      "bytes": 9381,
-      "sha256": "c5711116f5f1918eb3b4bb5a4b486d1b1e2070b4d04edea5f9c1a78e1fa2668c"
+      "bytes": 9395,
+      "sha256": "0f20ea61f39129b82ec3554d7d83a9971ba48cc956fe10bf83e90c43abf9ce2e"
     },
     {
       "path": "hero2d-rules-r1374.js",
@@ -88019,8 +88019,8 @@
     },
     {
       "path": "hwando-body-r1583.js",
-      "bytes": 26023,
-      "sha256": "7007aa9044985c3e9cc52942b19c96053a2883347db2d48e81b4c632dfa36954"
+      "bytes": 26032,
+      "sha256": "5b6f7e1b286f1461b31b32bbe13ae85860525f1b80f5c80fe3f93919d1563f52"
     },
     {
       "path": "hwando-chain-r590.js",
@@ -88049,8 +88049,8 @@
     },
     {
       "path": "hwando-motion-r1581.js",
-      "bytes": 77056,
-      "sha256": "7b0a6994254541ca33fcee75514552d6e88b8358808399b97be5f83b3e1e52cc"
+      "bytes": 77534,
+      "sha256": "8e1b7e93c17bb9850a0d98c2e87e6d7ed5a5dc55772fbf5d9ba72b5fc5a5c309"
     },
     {
       "path": "hwando-r242.js",
@@ -90184,7 +90184,7 @@
     }
   ],
   "fileCount": 18036,
-  "totalBytes": 2454501937,
+  "totalBytes": 2454502438,
   "webHTMLSha256": "d9e6353e0d2b524aafe1134b53afb591e5d5b39dc3a300629f066a19e08dc681",
   "largest": [
     {
