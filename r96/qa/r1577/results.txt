@@ -1,0 +1,6 @@
+R1577 SW-0027 준비 기다림이 느린 CI 에서 90초를 넘기던 것 (헤드리스, 클라우드)
+원인 근거: CI 51195309558·51216236622 의 report.json — 헌터 무리(기러기진 7초)가 발동한 뒤 실제 90초 동안 게임은 5.9초·5.4초만 흘렀고, 멈춘 순간에도 무리가 쏘고 있었다(끝나지 않는 상태가 아님).
+되풀이: SLOW=1400 VP=desktop-64 node r96/qa/r1576/stress.mjs squad
+  고치기 전(main 062522a6): FAIL page.waitForFunction: Timeout 90000ms exceeded. at quiet (browser.mjs:107) at hunterPlacement  ← CI 와 같은 자리
+  고친 뒤: PASS, 공격 키를 누를 때 {"squads":0,"dance":false,"shots":0}
+회귀: stress drift·dance·squad (compact-96) 모두 PASS, 전체 browser.mjs(두 화면 크기) exit 0, basic-echo-off-cpu 16 ok

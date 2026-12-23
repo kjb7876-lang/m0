@@ -103,12 +103,22 @@ async function hero(p,h,enabled){
 // earlier case is still acting. A running dance puts the hero back on its own path after placement (CI :649), and
 // the Hunter squad passive (up to 7 s) or a leftover arrow lands a second receipt on the scripted foe (CI :624).
 // Nothing is cancelled or switched off and every assertion is unchanged.
+// R1577: software rendering on CI runs about 15 real seconds per game second, so a 7 s squad outlived a 90 s wall
+// wait (runs 51195309558, 51216236622). Advance the engine's own 1/60 s step without drawing between slices, bound
+// the wait by game time, and name whatever is still acting if it never ends.
 async function quiet(p){
- await p.waitForFunction(()=>{
+ const q=await p.evaluate(async()=>{
   const D=window.__STORYWORLD_DANCES_R74__,S=window.__STORYWORLD_HUNTER_SQUAD_R952__;
-  return !loading&&!D?.moving?.(player)&&!D?.nativeActive?.(player)&&!(S?.inspect?.().squads>0)&&
-   !projectiles.some(b=>b.friendly&&!b.dead);
- },null,{timeout:90000});
+  const acting=()=>[loading&&'loading',D?.moving?.(player)&&'dance',D?.nativeActive?.(player)&&'native-dance',
+   S?.inspect?.().squads>0&&'hunter-squad',projectiles.some(b=>b.friendly&&!b.dead)&&'friendly-shot'].filter(Boolean);
+  const from=time,wall=performance.now();
+  while(acting().length&&time-from<20&&performance.now()-wall<90000){
+   if(!loading)for(let i=0;i<15&&acting().length;i++)tick(1/60);
+   await new Promise(r=>setTimeout(r,loading?50:0));
+  }
+  return {acting:acting(),game:time-from,wall:performance.now()-wall};
+ });
+ assert(!q.acting.length,'fixture never settled before placement: '+JSON.stringify(q));
 }
 async function placement(p,h,{requireDamageable=false}={}){
  await quiet(p);
