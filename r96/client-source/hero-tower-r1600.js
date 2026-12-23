@@ -7,7 +7,7 @@
 //  · 끄기는 본편과 같다(storyworld.r1600.heroes=off). 점검: window.__STORYWORLD_HERO_TOWER_R1600__.inspect()
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_HERO_TOWER_R1600__)return;
-const REV='R1600-tower-2',HM='__STORYWORLD_TOWER_HERO_R1509__',MO='__STORYWORLD_TOWER_MOTION_R1503__';
+const REV='R1600-tower-3',HM='__STORYWORLD_TOWER_HERO_R1509__',MO='__STORYWORLD_TOWER_MOTION_R1503__';
 const {hypot,max,min,PI}=Math,fin=Number.isFinite,clamp=(v,a,b)=>v<a?a:v>b?b:v,G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}};
 const HERO=()=>window.__STORYWORLD_HERO_R1600__,LOOK=()=>window.__STORYWORLD_HERO_LOOK_R1600__,active=G(()=>HERO().on(),false);
 // 키: 모델 1 = 맨발 키 1.80 m 짜리 몸. 탑의 영웅 키(1.75)에 본편과 같은 비율로 맞춘다
@@ -23,7 +23,7 @@ const memory=()=>({n:0,attack:null,skill:null,hurt:null});
 
 // ── 칼끝이 지나는 길 ── 획마다 닿는 순간 앞뒤(-.07 ~ +.05초)의 칼끝 자리. 몸을 기준으로 한 방향
 const CUT=Object.freeze([-.07,-.06,-.05,-.04,-.03,-.02,-.01,0,.01,.02,.03,.04,.05]),paths=new Map();
-function cutPaths(rig,id){if(paths.has(id))return paths.get(id);const m=rig.motion,R=G(()=>window.__STORYWORLD_HERO_RIG_R1600__.create(m.def,m,{}),null),out=[];if(R){const I={x:0,y:0,z:0,yaw:0,moving:false,vel:[0,0]},o=[0,0,0],lead=LEAD,cd=GAP,dt=.01;for(let i=0;i<10;i++)R.step(dt,I);
+function cutPaths(rig,id){if(paths.has(id))return paths.get(id);if(rig.ix.Weapon===undefined){/* 맨손 영웅은 칼 길이 없다: 탑이 제 시전 이펙트를 그대로 그린다 */paths.set(id,[]);return paths.get(id);}const m=rig.motion,R=G(()=>window.__STORYWORLD_HERO_RIG_R1600__.create(m.def,m,{}),null),out=[];if(R){const I={x:0,y:0,z:0,yaw:0,moving:false,vel:[0,0]},o=[0,0,0],lead=LEAD,cd=GAP,dt=.01;for(let i=0;i<10;i++)R.step(dt,I);
   /* 첫 획은 마지막 획에서 이어지는 모습으로 잰다 */for(let k=0;k<=m.strokes;k++){I.attack={id:k+1,lead,cd};const p=[];let j=0;for(let i=0;i<Math.round(cd/dt);i++){R.step(dt,I);if(j<CUT.length&&R.state.t-lead>=CUT[j]-dt*.5){R.blade(o,1.2);p.push([...o]);j++;}}out[k%m.strokes]=p;}}
  paths.set(id,out);return out;}
 // 화면에서 칼끝 길의 각도와 배가 나온 쪽 → 탑 초승달(왼→오른쪽, 배가 아래)의 기울기와 뒤집기. 탑은 '영웅 오른쪽'이 화면에서 기운 각에 tilt 를 더한다
@@ -34,7 +34,7 @@ function cut(a){const A=actors.get(a);if(!A||!cam)return null;const S=A.look.rig
 
 // ── 모델 ──
 function dress(T,model,id){const buf=G(()=>HERO().motion(id),null);if(!buf||!isMine(model))return null;const half=G(()=>matchMedia('(pointer:coarse)').matches,false)||G(()=>!!settings.lowFx,false);
- const look=LOOK().mount(T,model,buf,id,{half,light:LIGHT,tune:TUNE,pale:false});model.userData.r1600Look=look;stats.dressed++;return look;}
+ const look=LOOK().mount(T,model,buf,id,{half,light:LIGHT,tune:{...TUNE,...(LOOK().HEROES[id]?.tower||{})},pale:false});model.userData.r1600Look=look;stats.dressed++;return look;}
 // 대검은 이미 손에 든 채로 온다. 탑의 무기 이름표만 붙인다(칼 메시를 이름표 묶음 아래로)
 function label(T,model,id){const w=[];model.traverse(o=>{if(o.isMesh&&!o.isSkinnedMesh&&/-r1600$/.test(o.name||''))w.push(o);});if(!w.length)return null;const g=new T.Group();g.name='r1509-'+id+'-weapon';const par=w[0].parent;par.add(g);for(const o of [...par.children])if(o!==g&&o.isMesh)g.add(o);return g;}
 
@@ -55,7 +55,7 @@ function draw(A){const {a,look,k,I,M}=A,o=a.obj,s=A.s||{},t=+a.mixer?.time||0,fi
  tm.scale.setScalar(k);tm.position.set(0,0,0);tm.updateMatrixWorld(true);fm.visible=true;fm.scale.setScalar(k);fm.position.set(o.position.x,o.position.y-A.hop+.016,o.position.z);fm.renderOrder=1;fm.updateMatrixWorld(true);
  // 먹선: 화면에 선 키(픽셀)에 맞춘 두께
  const st=G(()=>window.__STORYWORLD_PHASE1__.controller.state.three,null),w=st?.renderer?.domElement,r=st?.renderer?.getPixelRatio?.()||1,W=w?w.width/r:window.innerWidth||1280,H=w?w.height/r:window.innerHeight||720;
- let px=300;if(cam){const d=max(.5,hypot(cam.position.x-o.position.x,cam.position.y-o.position.y-1,cam.position.z-o.position.z));px=BODY*k/(2*d*Math.tan(cam.fov*PI/360))*H;}look.screen(W,H,clamp(px/300,.55,1.5));
+ let px=300;if(cam){const d=max(.5,hypot(cam.position.x-o.position.x,cam.position.y-o.position.y-1,cam.position.z-o.position.z));px=BODY*k/(2*d*Math.tan(cam.fov*PI/360))*H;}look.screen(W,H,clamp(px/300,.80,1.5));/* 한 픽셀보다 가늘면 점선처럼 끊긴다 */
  look.fade(look.mats[0].opacity??1);look.uniforms.uTone.value.w=o.position.y-A.hop;A.grip=look.rig.hold?.()??0;A.gap=(look.rig.arms[0]?.miss||0)*k;}
 // 탑 카메라: 그리는 순간에 넘어오는 것을 기억한다(탑이 밖으로 내보내지 않는다)
 function watch(A){const tm=A.look.trail.mesh,fm=A.look.shade.mesh;fm.onBeforeRender=(r,s,c)=>{if(c&&c.isPerspectiveCamera)cam=c;};tm.onBeforeRender=fm.onBeforeRender;}

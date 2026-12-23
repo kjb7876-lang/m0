@@ -37,7 +37,7 @@ const isBasic=s=>(inBasic>0&&(s==null||typeof s!=='object'||(!s.kind&&!s.ability
 function onBasicHit(e){const t=T();if(t-lastHitT>CHAIN_GAP)chain=0;if(t-lastStepT>.12){chain++;lastStepT=t;}lastHitT=t;stats.basicHits++;if(chain>stats.chainMax)stats.chainMax=chain;
  if(frameT!==t){frameT=t;frameHits=0;}if(++frameHits>(lowFx()?2:4))return;// 한 번에 여러 적을 베어도 이펙트는 몇 개만
  if(list.length>=MAX)list.shift();const burst=chain>=5&&chain%5===0&&frameHits===1;if(burst){stats.bursts++;try{window.__STORYWORLD_PIXELFX_R163__?.play?.('crit-hit',e.x,e.y,{k:.7,z:H()*.45});}catch(_){}}
- list.push({id:'r160:'+(++serial),x:e.x,y:e.y,t:0,life:burst?.85:.5,n:chain,burst,F:palOf(player.hero),seed:Math.random()*100,side:chain%2?1:-1});
+ list.push({r720Hero:window.__STORYWORLD_ACTING_ALLY_R720__||undefined,id:'r160:'+(++serial),x:e.x,y:e.y,t:0,life:burst?.85:.5,n:chain,burst,F:palOf(player.hero),seed:Math.random()*100,side:chain%2?1:-1});
  if(typeof effects!=='undefined'&&Array.isArray(effects)&&!effects.includes(SENT)){SENT.age=0;effects.push(SENT);}}
 function drawHit(e,h){const S=SPR(),F=e.F,u=e.t/e.life,lo=lowFx(),k=1+Math.min(4,e.n-1)*.12,c=P(e.x,e.y,h*.45),g=P(e.x,e.y);
  if(!S){const a=1-u;ctx.globalCompositeOperation='lighter';ctx.strokeStyle=rgb(F.a,a);ctx.lineWidth=2;ctx.beginPath();ctx.arc(c.x,c.y,h*(.15+.35*u)*k,0,TAU);ctx.stroke();return;}
@@ -50,7 +50,7 @@ function drawHit(e,h){const S=SPR(),F=e.F,u=e.t/e.life,lo=lowFx(),k=1+Math.min(4
   const n=lo?5:10;for(let i=0;i<n;i++){const ang=i*TAU/n+e.seed,d=h*(.2+1.4*smooth(v));S.draw('spark',F,c.x+Math.cos(ang)*d,c.y+Math.sin(ang)*d*.55,h*.5,h*.1,{angle:ang,alpha:1-v});}
   if(v<.8){ctx.globalAlpha=1-smooth((v-.4)/.4);ctx.font='700 '+Math.round(h*.32)+'px Georgia,serif';ctx.textAlign='center';ctx.shadowColor='#000';ctx.shadowBlur=4;ctx.fillStyle=rgb(F.b);ctx.fillText(e.n+' 연타',c.x,c.y-h*(.7+.4*v));ctx.shadowBlur=0;}}}
 function drawCombo(){if(!list.length||typeof ctx==='undefined'||!ctx)return;const h=H();
- for(const e of list){if(e.t>e.life)continue;ctx.save();try{scope({id:e.id,kind:'effect',x:e.x,y:e.y,r160:true},()=>drawHit(e,h));stats.drawn++;}catch(err){fail(err);}finally{ctx.restore();}}}
+ for(const e of list){if(e.t>e.life)continue;ctx.save();try{scope({id:e.id,kind:'effect',x:e.x,y:e.y,r160:true,r720Hero:e.r720Hero},()=>drawHit(e,h));stats.drawn++;}catch(err){fail(err);}finally{ctx.restore();}}}
 
 // ---- ② 사몽 선: 영웅 색 얇은 레이저 ------------------------------------------------------------
 function laser(eff){const ray=eff.r75Storm;if(!ray||!Array.isArray(ray.runs)||!live())return false;const F=palOf(player.hero),S=SPR(),age=T()-ray.start,active=age>=.18&&age<=.34,

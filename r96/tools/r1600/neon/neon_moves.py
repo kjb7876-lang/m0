@@ -1,0 +1,219 @@
+# Neon: circuit breaker with the abyss spear. quick, low, the hips drive the shaft and the hands slide along it.
+from spear import *
+H=Hero('neon','/tmp/w/rig/neon-clean.npz').armed('/tmp/w/tex/neon-spear.npz');c=H.c;rig=H.rig
+T=.42;HIT=.16;F=360
+FL,FR=(.115,.330,8),(-.150,-.235,-46)
+# ready: side on, the point at the enemy's throat, rear hand at the hip
+GY=-40
+G=dict(pel=(-.010,-.120,-.035),pr=(-34,3,-2),sp=(-6,6,-2),hd=(2,4,0),g=loc(GY,-.165,-.365,-.075),b=(.10,.235,.965),e=(1,0,-.1,1.),eR=(.70,-.35,-.80),eL=(.55,-.85,.05),slL=0,slR=0,shrug=0,kL=6,kR=8)
+def g_(m,t,yaw=0,**o):
+    q={k:np.array(v,float) for k,v in G.items() if k!='e'};q['pr']=q['pr']+[yaw,0,0];q['hd']=q['hd']+[yaw,0,0];pose(m,t,q,**o);m.key(t,e=world_e(yaw))
+def world_e(yaw):return tuple(np.array([np.cos(np.radians(yaw)),0,-np.sin(np.radians(yaw))]))+(1.,)
+def feet(m):return m.foot('L',*FL),m.foot('R',*FR)
+def idle(T_=2.8):
+    m=newa(c,T_,cyc=True);N=10;d=lambda *a:np.array(a,float);P={k:np.array(v,float) for k,v in G.items() if k!='e'};z=lambda f,o:np.sin(f-o)+np.sin(o)
+    for i in range(N):
+        w=2*np.pi*i/N;s1=np.sin(w);br=.5-.5*np.cos(w)
+        pose(m,i*T_/N,P,pel=P['pel']+d(.010*s1,-.013*br,.010*s1),pr=P['pr']+d(1.6*s1,.6*br,.7*s1),sp=P['sp']+d(-1.6*z(w,.4),-2.2*br,.6*s1),hd=P['hd']+d(1.4*z(w,.7),.7*br,0),g=P['g']+d(.003*s1,.010*br,.008*z(w,.6)),b=P['b']+d(.018*z(w,.8),.020*z(w,.5),0),shrug=1.*br);m.key(i*T_/N,e=world_e(0))
+    feet(m);return m
+CALM=dict(pel=(-.022,-.016,.0),pr=(-12,0,-3),sp=(3,-2,3),hd=(0,4,1),g=(-.245,-.815,.093),b=(-.075,.992,.095),eR=(.8,-.45,-.45),fpL=(.235,-.400,.045),ftL=(6,0,0,0),fistL=(18,28,12,14),eL=(.6,-.3,-.8),slR=.60,shrug=0,kL=5,kR=5)
+def calm(T_=4.8):
+    """the spear stands on its butt beside her, the free arm hangs, a slow look around"""
+    m=newa(c,T_,cyc=True);m.freehand['L']=1;N=16;P={k:np.array(v,float) for k,v in CALM.items()};d=lambda *a:np.array(a,float)
+    for i in range(N):
+        w=2*np.pi*i/N;s1=np.sin(w);b2=.5-.5*np.cos(2*w);look=np.sin(w-.35)+.32*np.sin(2*w+.4)
+        pose(m,i*T_/N,P,pel=P['pel']+d(.007*s1,-.005*b2,.003*np.sin(w-.5)),pr=P['pr']+d(1.4*s1,0,.5*s1),sp=P['sp']+d(-1.2*np.sin(w-.5),-1.6*b2,-.5*s1),hd=P['hd']+d(10*look,-1.2*b2,1.2*np.sin(w-.6)),shrug=1.2*b2,fpL=P['fpL']+d(.004*np.sin(w-.8),.007*b2,.010*np.sin(w-1.)),fistL=P['fistL']+d(4*b2,6*b2,2*b2,2*b2));m.key(i*T_/N,e=(1,0,.35,1.))
+    m.foot('L',.115,.110,14);m.foot('R',-.095,-.015,-14);return m
+def key_(m):
+    """K(t, gw=...): the rear hand is given in the hero's frame; the chest yaw of the same key (or Y=) turns it into the chest frame"""
+    st=dict(Y=GY)
+    def K(t,gw=None,Y=None,rh=None,**k):
+        if 'pr' in k and 'sp' in k:st['Y']=k['pr'][0]+k['sp'][0]
+        y=st['Y'] if Y is None else Y
+        if rh is not None:gw=np.array(rh)-k['slR']*U(np.array(k['b'],float))      # the hand itself is given, further up the shaft
+        if gw is not None:k['g']=loc(y-360*round(y/360),*gw)
+        m.key(t,**k)
+    return K
+def chain():
+    m=newa(c,T*5,cyc=True);m.smooth=False;m.lead=dict(pel=.020,pr=.024,sp=.012,g=.003,hd=0.);m.wrap=F;K=key_(m);g_(m,0)
+    UP=(.85,-.35,-.40);SI=(.70,-.35,-.80);FW=(.60,-.75,-.25);LA=(.75,-.65,.05)
+    # 1  lunge: the rear hand drives the shaft through the front hand
+    K(.062,pel=(-.030,-.150,-.120),pr=(-44,1,-4),sp=(-16,3,-4),hd=(2,5,0),gw=(-.150,-.290,-.215),b=(.060,.075,1.),slL=.05,eR=SI,eL=LA)
+    K(.112,b=(.075,.075,1.))
+    K(.160,pel=(.022,-.215,.215),pr=(-6,11,1),sp=(12,11,2),hd=(0,7,0),gw=(-.045,-.170,.300),b=(.010,.085,1.),slL=-.290,eR=FW,eL=(.8,-.6,0))
+    K(.205,pel=(.024,-.222,.240),pr=(-2,12,1),sp=(16,12,2),gw=(-.040,-.165,.312),b=(.005,.085,1.),slL=-.300)
+    K(.285,pel=(.018,-.185,.160),pr=(-16,8,0),sp=(4,8,0),hd=(0,5,0),gw=(-.095,-.195,.150),b=(-.03,.24,.97),slL=-.21)
+    # 2  the point climbs over the right shoulder and falls to the left
+    K(T-.045,b=(-.20,.90,.38),gw=(-.150,-.085,.170))
+    K(T+.045,pel=(-.030,-.105,-.010),pr=(-36,-3,-5),sp=(-24,-6,-6),hd=(4,2,-2),gw=(-.215,.030,.045),b=(-.34,.74,-.58),slL=-.20,eR=UP,eL=(.8,-.4,.35))
+    K(T+.112,gw=(-.110,.060,.300),b=(-.26,.86,.44))
+    K(T+.160,pel=(.022,-.185,.130),pr=(4,10,4),sp=(9,15,5),hd=(0,10,0),gw=(-.020,-.185,.265),b=(.02,-.02,1.),slL=-.25,eR=FW,eL=(.75,-.65,-.05))
+    K(T+.198,gw=(.020,-.250,.270),b=(.42,-.40,.82))
+    K(T+.255,pel=(.050,-.235,.130),pr=(30,11,7),sp=(24,18,8),hd=(2,10,2),gw=(.060,-.300,.215),b=(.84,-.42,.34),eR=(.35,-.9,.1),eL=(.85,-.4,-.3))
+    # 3  and rips back up from the left hip
+    K(2*T-.060,pel=(.055,-.245,.085),pr=(40,10,7),sp=(28,16,8),hd=(0,8,1),gw=(.075,-.290,.175),b=(.93,-.32,-.18))
+    K(2*T+.045,pel=(.058,-.250,.045),pr=(46,9,7),sp=(32,15,8),hd=(-3,7,0),gw=(.085,-.275,.160),b=(.80,-.30,-.52))
+    K(2*T+.112,gw=(.060,-.235,.250),b=(.84,-.26,.48))
+    K(2*T+.160,pel=(.0,-.130,.120),pr=(0,2,0),sp=(-2,0,-1),hd=(0,3,0),gw=(-.020,-.110,.295),b=(.0,.08,1.),eR=(.65,-.7,-.15),eL=(.7,-.7,.0))
+    K(2*T+.198,gw=(-.080,.020,.265),b=(-.52,.46,.72))
+    K(2*T+.255,pel=(-.040,-.055,.085),pr=(-28,-5,-6),sp=(-24,-9,-8),hd=(4,-2,-2),gw=(-.150,.075,.180),b=(-.88,.46,.08),eR=UP,eL=(.7,-.45,.4))
+    # 4  level cut from the far right; the turn does not stop at the enemy
+    K(3*T-.050,pel=(-.058,-.110,.030),pr=(-46,2,-5),sp=(-34,0,-5),hd=(6,4,0),gw=(-.215,-.020,.090),b=(-.84,.16,-.52))
+    K(3*T+.050,pel=(-.060,-.175,-.010),pr=(-50,6,-4),sp=(-38,6,-3),hd=(6,6,0),gw=(-.205,-.110,.060),b=(-.70,.05,-.71),eR=(.9,-.35,-.25))
+    K(3*T+.115,gw=(-.110,-.150,.270),b=(-.90,.0,.44))
+    K(3*T+.160,pel=(.020,-.195,.130),pr=(8,8,4),sp=(10,9,4),hd=(8,8,0),gw=(-.010,-.165,.255),b=(-.02,.0,1.),eR=(.6,-.75,-.1),eL=(.7,-.7,-.1))
+    K(3*T+.200,Y=70,gw=(.110,-.160,.200),b=(.88,.0,.47))
+    K(3*T+.235,pel=(.050,-.150,.165),pr=(112,6,4),sp=(22,7,3),hd=(150,4,0),b=(.93,.03,-.37),g=(-.02,-.150,.255))
+    K(3*T+.285,b=(-.05,.06,-1.));K(3*T+.310,pel=(.050,-.110,.165),pr=(232,3,2),sp=(8,3,1),hd=(292,2,0),g=(-.05,-.140,.265))
+    m.key(3*T-.05,slL=-.26);m.key(3*T+.16,slL=-.25);m.key(3*T+.33,slL=-.25);K(3*T+.335,b=(-.96,.10,-.26));K(3*T+.380,b=(-.58,.18,.79))
+    # 5  out of the turn: gathered in the air, the whole body lands behind the point
+    K(4*T-.005,pel=(.010,-.035,.040),pr=(306,2,-2),sp=(-8,3,-2),hd=(F-4,3,0),gw=(-.170,-.170,.020),b=(-.04,.20,.98),slL=-.06,eR=SI,eL=LA)
+    K(4*T+.070,pel=(-.005,.030,.020),pr=(F-50,2,-4),sp=(-20,2,-4),hd=(F+2,6,0),gw=(-.165,-.170,-.205),b=(.045,.115,.99),slL=.04)
+    K(4*T+.160,pel=(.022,-.285,.285),pr=(F-2,15,2),sp=(14,15,2),hd=(F,10,0),gw=(-.040,-.140,.305),b=(.005,-.055,1.),slL=-.295,eR=FW,eL=(.8,-.6,0))
+    K(4*T+.205,pel=(.024,-.300,.305),pr=(F+1,16,2),sp=(17,16,2),gw=(-.036,-.136,.318),b=(.0,-.060,1.),slL=-.305)
+    K(4*T+.300,pel=(.010,-.215,.170),pr=(F-14,9,0),sp=(4,10,0),hd=(F+1,6,0),gw=(-.095,-.215,.150),b=(.02,.10,.99),slL=-.19)
+    m.drill=[(4*T+.085,4*T+.215,180)]      # the last thrust bores: half a turn of the shaft in the hands
+    for t,e in((0,world_e(0)),(.06,(1,0,0,1.)),(.16,(1,0,0,1.)),(.21,(1,0,0,1.)),(4*T+.07,(1,0,0,1.)),(4*T+.16,(1,0,0,1.)),(4*T+.21,(1,0,0,1.)),(4*T+.30,(1,0,0,.8))):m.key(t,e=e)
+    yaw=lambda t:float(m.ch['pr'](t+m.lead['pr'])[0]);L,R=feet(m)
+    L.step(.030,.150,.120,.560,4,h=.06,heel=14);R.pivot(.06,.20,-26);R.step(T-.090,T+.055,-.150,.045,-40,h=.045);L.step(T+.030,T+.140,.125,.500,10,h=.035,heel=8);R.pivot(T+.09,T+.24,-8)
+    R.step(2*T-.02,2*T+.09,-.140,.020,-14,h=.03);L.pivot(2*T+.08,2*T+.24,-6);R.pivot(2*T+.10,2*T+.26,-44);L.step(3*T-.02,3*T+.115,.120,.420,12,h=.04,heel=10)
+    a,b=3*T+.150,4*T-.010;L.spin(a,b,yaw,h=.0,heel=16);R.spin(a-.005,b+.005,yaw,about=(.10,.26),h=.13,heel=34)
+    L.step(4*T+.000,4*T+.155,.125,.660,F+4,h=.17,heel=22,land=6);R.step(4*T-.005,4*T+.150,-.135,-.250,F-30,h=.15,heel=36,land=0)
+    R.heel((0,0),(.07,0),(.160,34),(.285,20),(T-.09,16),(T+.02,0),(T+.10,6),(T+.20,34),(2*T-.05,28),(2*T+.05,0),(2*T+.30,0),(3*T+.12,24),(3*T+.18,0),(4*T,0),(4*T+.155,0),(4*T+.20,34),(4*T+.30,24),(4*T+.35,8),(4*T+.42,0))
+    L.heel((0,0),(2*T+.10,0),(2*T+.22,22),(2*T+.32,16),(3*T-.02,4),(3*T+.05,0),(5*T,0))
+    L.step(4*T+.265,4*T+.385,FL[0],FL[1],F+FL[2],h=.05);R.step(4*T+.330,5*T,FR[0],FR[1],F+FR[2],h=.035)
+    return m
+def run(T_=.56):
+    """the spear is couched low at the right hip, point first; the left arm pumps"""
+    m=newa(c,T_,cyc=True);PT=[-4,0,0,9,40,72,62,38,18,2,-13,-9,-4];SW=[(.33,.0,.360,-.594),(.45,.0,.495,-.396),(.55,.0,.500,-.108),(.65,.0,.450,.165),(.76,.0,.372,.400),(.87,.0,.243,.498),(.945,.0,.150,.476)];m.extra.append(legs_of(RunLeg(c,'R',T_,V,0.,z0=.395,x=.062,yaw=2,swing=SW,pit=PT),RunLeg(c,'L',T_,V,.5,z0=.395,x=.062,yaw=2,swing=SW,pit=PT)));m.freehand['L']=1;N=12
+    for i in range(N):
+        p=i/N;w=2*np.pi*p;w2=2*w;a=np.cos(w-.18);r=np.cos(w-.18+np.pi)
+        m.key(p*T_,pel=(.010*np.sin(w),-.100-.032*np.cos(w2-2*2*np.pi*.10),-.030),pr=(9*np.cos(w-.25),15+1.5*np.cos(w2-1.2),3.2*np.sin(w-.1)),sp=(-15*np.cos(w-.42)-7,11+2.0*np.cos(w2-1.9),-3.4*np.sin(w-.2)),hd=(-2*np.cos(w-.5),0+1.5*np.cos(w2-2.4),1.5*np.sin(w-.3)),
+          g=(-.255+.012*r,-.560+.022*r+.010*np.cos(w2-2.6),-.115+.085*r),b=(.055,.105+.030*np.cos(w2-3.0),.99),e=(1,0,0,1.),slR=.30,eR=(.55,-.25,-.85),
+          fpL=(.235-.085*(.5+.5*a),-.275+.105*a+.035*np.cos(2*(w-.18)),.06+.25*a),ftL=(12+10*a,0,-6,0),fistL=(40,52,22,28),eL=(.42,-.35,-.9),kL=2.,kR=2.)
+    return m
+def Guard():
+    """the shaft is thrown across the body, both arms braced, the lantern hip turned away"""
+    T_=1.6;m=newa(c,T_,cyc=True)
+    for i in range(6):
+        w=2*np.pi*i/6;b=.5-.5*np.cos(w);m.key(i*T_/6,pel=(-.008+.004*np.sin(w),-.170-.007*b,-.050),pr=(-26,7,0),sp=(-4,8-1.5*b,0),hd=(0,8,0),g=loc(-30,-.235,-.200+.005*b,.235),b=(.62,.76,.20),e=(-.62,.40,.68,.9),slL=-.02,slR=0,eR=(.75,-.60,-.25),eL=(.85,-.45,.05),shrug=1.5,kL=8,kR=10)
+    m.foot('L',.130,.350,8);m.foot('R',-.180,-.230,-44);return m
+def Q():
+    """the spear whirls once in front of her, gathers the charge and the point throws it: .26"""
+    T_=.90;m=newa(c,T_);m.free_w=(.045,.090,.160,.205);K=key_(m);g_(m,0);m.key(0,fpL=(.05,-.17,.27),fistL=(24,34,18,22));m.key(T_,fpL=(.05,-.17,.27),fistL=(35,62,34,40));UP=(.85,-.35,-.40);SI=(.70,-.35,-.80);FW=(.60,-.75,-.25)
+    K(.050,pel=(-.030,-.110,-.070),pr=(-42,1,-4),sp=(-20,0,-4),hd=(3,4,0),gw=(-.185,-.070,.120),b=(-.30,.86,.42),slL=-.24,eR=UP,eL=(.75,-.5,.2))
+    K(.095,gw=(-.130,.000,.200),b=(-.62,.42,-.66));K(.135,gw=(-.090,-.080,.240),b=(-.72,-.64,-.27),pr=(-34,2,-3),sp=(-14,3,-3),pel=(-.020,-.090,-.050))
+    K(.172,gw=(-.050,-.150,.260),b=(-.10,-.70,.71))
+    K(.205,pel=(-.020,-.140,-.050),pr=(-42,4,-4),sp=(-18,5,-4),hd=(2,5,0),gw=(-.150,-.200,-.040),b=(.05,-.10,.99),slL=-.06,eR=SI)
+    K(.262,pel=(.024,-.225,.225),pr=(-3,12,2),sp=(13,12,2),hd=(0,7,0),gw=(-.045,-.150,.300),b=(.008,.040,1.),slL=-.290,eR=FW,eL=(.8,-.6,0))
+    K(.300,pel=(.010,-.200,.150),pr=(-14,5,0),sp=(0,2,0),hd=(0,2,0),gw=(-.080,-.140,.190),b=(.01,.16,.99),slL=-.24)      # the charge kicks back into the shoulder
+    K(.360,pel=(.022,-.222,.205),pr=(-6,11,1),sp=(10,10,1),hd=(0,6,0),gw=(-.050,-.155,.285),b=(.008,.045,1.),slL=-.285)
+    K(.560,pel=(.020,-.205,.180),pr=(-8,10,1),sp=(8,9,1),hd=(0,5,0),gw=(-.055,-.160,.270),b=(.0,.060,1.),slL=-.275)
+    K(.730,pel=(.004,-.150,.060),pr=(-24,5,-1),sp=(-2,6,-1),hd=(1,4,0),gw=(-.130,-.290,.080),b=(.06,.19,.98),slL=-.10,eR=SI,eL=(.55,-.85,.05))
+    g_(m,T_)
+    for t in(.0,.205,.262,.36,.56,T_):m.key(t,e=world_e(0))
+    L,R=feet(m);L.step(.175,.258,.120,.580,4,h=.05,heel=12);R.pivot(.19,.28,-24);R.heel((0,0),(.18,0),(.262,34),(.56,30),(.68,10),(.74,0),(T_,0));L.step(.60,.76,*FL,h=.05);R.step(.74,.86,*FR,h=.03);return m
+def W_():
+    """the butt strikes the floor and the seal is raised with the open hand: .25"""
+    T_=1.0;m=newa(c,T_);m.free_w=(.09,.17,.74,.90);K=key_(m);g_(m,0);UP=(.85,-.35,-.40)
+    K(.080,pel=(-.020,-.090,-.030),pr=(-34,0,-2),sp=(-8,-3,-2),hd=(1,0,0),gw=(-.215,-.140,.170),b=(-.10,.80,.59),slL=-.16,eR=(.8,-.5,-.3))
+    K(.165,pel=(-.010,-.030,.0),pr=(-22,-3,-1),sp=(-6,-8,-1),hd=(0,-6,0),rh=(-.255,.060,.215),b=(-.05,.995,.05),slR=.44,eR=(.85,-.45,-.2),fpL=(.13,-.20,.26),ftL=(-60,0,0,0),fistL=(16,24,10,12),eL=(.8,-.5,-.2),shrug=1.5)
+    K(.250,pel=(.0,-.190,.020),pr=(-14,9,0),sp=(-2,11,0),hd=(0,8,0),rh=(-.265,-.130,.235),b=(-.03,.998,.04),slR=.52,fpL=(.10,-.19,.31),fistL=(8,14,4,6),shrug=0)
+    K(.300,pel=(.0,-.196,.020),pr=(-14,10,0),sp=(-2,12,0),hd=(0,9,0),rh=(-.265,-.126,.232),b=(-.03,.998,.04),slR=.52,fpL=(.11,-.19,.31))
+    K(.430,pel=(.0,-.090,.015),pr=(-12,-1,0),sp=(0,-9,0),hd=(0,-9,0),rh=(-.275,-.318,.220),b=(-.03,.998,.04),slR=.52,fpL=(.275,.130,.290),ftL=(-80,0,-34,0),fistL=(-4,4,-4,0),eL=(.8,-.6,-.1),shrug=1)
+    K(.660,pel=(.0,-.085,.012),pr=(-13,-1,0),sp=(0,-8,0),hd=(0,-8,0),rh=(-.275,-.322,.220),b=(-.03,.998,.04),slR=.52,fpL=(.280,.145,.285),ftL=(-80,0,-34,0),fistL=(-4,4,-4,0),shrug=1)
+    K(.840,pel=(-.006,-.105,-.012),pr=(-24,2,-1),sp=(-4,3,-1),hd=(1,2,0),rh=(-.200,-.200,.140),b=(-.02,.72,.69),slR=.12,slL=-.12,fpL=(.12,-.16,.30),ftL=(-30,0,0,0),fistL=(20,30,14,16),eL=(.6,-.8,0),shrug=0)
+    g_(m,T_);
+    for t in(.0,.25,.45,.66,T_):m.key(t,e=world_e(0))
+    L,R=feet(m);R.step(.07,.19,-.150,-.090,-34,h=.05);L.step(.10,.235,.130,.200,12,h=.05);L.heel((0,0),(.43,0),(.5,4),(T_,0));R.step(.74,.87,*FR,h=.035);L.step(.80,.93,*FL,h=.035);return m
+def E():
+    """breakthrough: couched low, the ground goes by, then the point goes through"""
+    T_=.66;m=newa(c,T_);K=key_(m);g_(m,0);SI=(.70,-.35,-.80);FW=(.60,-.75,-.25)
+    K(.050,pel=(-.010,-.215,.030),pr=(-46,18,-3),sp=(-16,12,-3),hd=(2,-4,0),gw=(-.185,-.330,-.180),b=(.05,.02,1.),slL=-.02,eR=SI)
+    K(.120,pel=(.0,-.270,.150),pr=(-44,30,-3),sp=(-16,16,-3),hd=(1,-18,0),gw=(-.190,-.310,-.200),b=(.045,-.03,1.),slL=-.02);K(.185,pel=(.0,-.260,.140),pr=(-40,26,-3),sp=(-14,14,-3),hd=(1,-14,0),gw=(-.180,-.290,-.190))
+    K(.265,pel=(.022,-.290,.270),pr=(0,17,2),sp=(15,14,2),hd=(0,8,0),gw=(-.040,-.130,.305),b=(.0,-.010,1.),slL=-.295,eR=FW,eL=(.8,-.6,0),shrug=1)
+    K(.320,pel=(.024,-.300,.290),pr=(3,18,2),sp=(17,15,2),gw=(-.036,-.128,.318),slL=-.305);K(.440,pel=(.018,-.250,.215),pr=(-6,13,1),sp=(9,12,1),hd=(0,7,0),gw=(-.060,-.160,.250),b=(.0,.05,1.),slL=-.26,shrug=0)
+    K(.550,pel=(.004,-.170,.070),pr=(-24,6,-1),sp=(-2,7,-1),gw=(-.130,-.290,.060),b=(.07,.18,.98),slL=-.08,eR=SI,eL=(.55,-.85,.05))
+    g_(m,T_)
+    for t in(0,.12,.265,.32,T_):m.key(t,e=world_e(0))
+    L,R=feet(m);L.step(.015,.11,.120,.540,4,h=.07,heel=16);R.step(.02,.12,-.135,-.345,-20,h=.05,heel=40);R.heel((0,0),(.02,0),(.12,48),(.32,44),(.44,30),(.50,14),(.54,0),(T_,0));L.step(.17,.258,.120,.660,4,h=.05,heel=10);L.step(.43,.56,*FL,h=.05);R.step(.53,.645,*FR,h=.03);return m
+def R_():
+    """the brand: a leap with the spear over the head, then the point is driven into the floor"""
+    T_=1.40;m=newa(c,T_);K=key_(m);g_(m,0);HI=(.95,-.05,.05)
+    K(.110,pel=(-.010,-.230,-.020),pr=(-34,14,-2),sp=(-10,16,-2),hd=(1,-2,0),gw=(-.200,-.330,.020),b=(-.10,.52,.85),slL=-.10)
+    K(.200,pel=(-.005,-.080,.0),pr=(-26,2,-1),sp=(-8,-2,-1),hd=(0,-6,0),gw=(-.180,-.060,.180),b=(-.12,.90,.42),slL=-.14,eR=(.85,-.4,-.2),eL=(.8,-.5,.1))
+    K(.300,pel=(.0,.110,.010),pr=(-20,-6,0),sp=(-6,-14,0),hd=(0,-2,0),gw=(-.140,.230,.170),b=(-.06,.60,-.80),slL=-.16,eR=HI,eL=HI)
+    K(.415,pel=(.0,.190,.030),pr=(-20,-9,0),sp=(-6,-18,0),hd=(0,6,0),gw=(-.120,.330,.060),b=(-.02,.28,-.96),slL=-.18)
+    K(.470,pel=(.0,.185,.045),pr=(-19,-6,0),sp=(-5,-12,0),hd=(0,10,0),gw=(-.110,.340,.110),b=(.0,.62,-.78))
+    K(.512,gw=(-.070,.260,.260),b=(.02,.86,.51));K(.538,gw=(-.050,.020,.300),b=(.02,.30,.95))
+    K(.570,pel=(.010,-.250,.130),pr=(-8,17,1),sp=(2,24,1),hd=(0,20,0),gw=(-.050,-.200,.285),b=(.015,-.52,.85),slL=-.24,eR=(.7,-.7,-.1),eL=(.75,-.65,.0))
+    K(.625,pel=(.012,-.350,.120),pr=(-6,19,1),sp=(3,29,1),hd=(0,20,0),gw=(-.050,-.215,.270),b=(.015,-.60,.80));K(.900,pel=(.012,-.340,.110),pr=(-6,18,1),sp=(3,27,1),hd=(0,12,0),gw=(-.050,-.215,.265),b=(.015,-.595,.80),slL=-.24)
+    K(1.080,pel=(.002,-.210,.040),pr=(-20,9,0),sp=(-2,12,0),hd=(0,5,0),gw=(-.110,-.270,.140),b=(.04,-.12,.99),slL=-.12,eR=(.7,-.4,-.7),eL=(.55,-.85,.05))
+    g_(m,T_)
+    for t in(0,.57,.625,.90,T_):m.key(t,e=world_e(0))
+    L,R=feet(m);L.step(.205,.560,.130,.400,6,h=.33,heel=34,land=6);R.step(.190,.572,-.150,-.250,-34,h=.33,heel=40,land=0);R.heel((0,0),(.10,0),(.19,24),(.22,0),(.572,0),(.625,44),(.90,42),(1.05,14),(1.12,0),(T_,0));L.heel((0,0),(.11,0),(.20,20),(.23,0),(T_,0));L.step(1.02,1.16,*FL,h=.045);R.step(1.15,1.29,*FR,h=.035);return m
+def Dash():
+    T_=.46;m=newa(c,T_);K=key_(m);g_(m,0)
+    K(.050,pel=(.0,-.200,.040),pr=(-42,16,-3),sp=(-12,11,-3),hd=(1,-4,0),gw=(-.175,-.320,-.130),b=(.04,.10,.99),slL=-.04);K(.140,pel=(.0,-.225,.085),pr=(-40,22,-3),sp=(-12,14,-3),hd=(1,-10,0),gw=(-.180,-.300,-.150),b=(.04,.04,1.),slL=-.04)
+    K(.270,pel=(-.005,-.150,.0),pr=(-36,6,-2),sp=(-8,6,-2),hd=(2,3,0),gw=(-.170,-.350,-.090),b=(.09,.20,.975),slL=0);g_(m,T_)
+    L,R=feet(m);L.step(.02,.115,.120,.440,8,h=.06);R.step(.03,.14,-.140,-.340,-30,h=.045,heel=30);R.step(.22,.33,*FR,h=.04);L.step(.30,.42,*FL,h=.04);return m
+def Death():
+    """struck, she plants the spear to stay up; the knees go, both hands slide down the shaft and the head sinks against it"""
+    T_=2.2;m=newa(c,T_);K=key_(m);g_(m,0)
+    K(.110,pel=(.0,-.080,-.110),pr=(-26,-8,3),sp=(-2,-16,4),hd=(8,-18,4),gw=(-.180,-.200,.130),b=(-.18,.62,.76),slL=-.10,shrug=2)
+    K(.300,pel=(.0,-.150,-.050),pr=(-18,8,-2),sp=(-2,12,-3),hd=(2,12,-2),gw=(-.080,-.140,.300),b=(-.05,.96,.27),slL=-.20,eR=(.75,-.6,-.2),eL=(.7,-.7,-.1),shrug=1)
+    K(.400,gw=(-.050,-.180,.320),b=(-.03,.995,.09));K(.620,pel=(.0,-.430,-.010),pr=(-10,9,2),sp=(0,16,2),hd=(0,20,3),gw=(-.030,-.030,.320),b=(-.02,.998,-.02));K(.720,pel=(.0,-.475,.0),pr=(-8,12,2),sp=(0,21,2),hd=(0,28,4),gw=(-.020,-.020,.315),shrug=0)
+    K(1.000,pel=(.0,-.500,.010),pr=(-6,14,2),sp=(0,27,3),hd=(0,38,7),gw=(-.015,-.045,.310),b=(-.02,.998,-.05));K(1.500,pel=(.0,-.515,.010),pr=(-5,15,2),sp=(0,32,4),hd=(0,50,10),gw=(-.010,-.075,.300),b=(-.03,.995,-.07),slL=-.21);K(T_,pel=(.0,-.518,.010),pr=(-5,15.5,2),sp=(0,33,4),hd=(0,54,11),gw=(-.010,-.080,.298),b=(-.03,.995,-.075))
+    for t in(0,.62,1.,T_):m.key(t,e=world_e(0))
+    L,R=feet(m);L.step(.30,.55,.115,-.090,8,h=.05,heel=40);R.step(.40,.66,-.115,-.120,-8,h=.05,heel=40);L.heel((0,0),(.3,0),(.62,58),(T_,60));R.heel((0,0),(.4,0),(.72,58),(T_,60));m.key(.6,kL=12,kR=12);return m
+def ball_state(m,k,t):
+    """ball position, yaw, lift and pitch of a foot of a built motion"""
+    f=m.feet[k];bx,bz,y,l,p=f(t);r=np.radians(y);c_,s_=np.cos(r),np.sin(r);return bx+c_*f.d[0]+s_*f.d[1],bz-s_*f.d[0]+c_*f.d[1],y,l,p
+# way back to the ready stance when the chain stops after stroke 1..5: (length, middle direction of the spear, hand and body on the way, steps)
+REC=[(.38,.17,dict(b=(-.06,.80,.60),gw=(-.130,-.180,.120),pel=(-.010,-.110,-.020),pr=(-34,2,-3),sp=(-10,3,-3)),[('R',.02,.16),('L',.17,.31)]),
+     (.46,.20,dict(b=(.52,.10,.85),gw=(.000,-.270,.150),pel=(.020,-.190,.040),pr=(4,8,2),sp=(6,10,2),hd=(0,7,0),eR=(.6,-.6,-.4),eL=(.7,-.75,0)),[('R',.04,.19),('L',.22,.38)]),
+     (.44,.17,dict(b=(-.48,.70,.53),gw=(-.170,-.110,.120),pel=(-.030,-.120,.010),pr=(-40,2,-4),sp=(-20,2,-3)),[('L',.04,.18),('R',.20,.36)]),
+     (.40,None,None,[('L',.04,.17),('R',.18,.33)]),(.34,None,None,[])]
+def rec(i):
+    ch=ready('chain');te=(i+1)*T;TT,tm,mid,steps=REC[i];q={k:np.array(ch.ch[k](te+ch.lead.get(k,0.)),float) for k in('pel','pr','sp','hd','g','eR','eL','slL','slR')};w=360*np.round(q['pr'][0]/360)
+    for k in('pr','hd'):q[k]=q[k]-[w,0,0]
+    q['hd'][0]=(q['hd'][0]+180)%360-180
+    m=newa(c,TT);m.key(0,b=ch.path(te),**q);m.key(0,e=tuple(ch.W(te)[:,0])+(1.,));K=key_(m)
+    if mid:K(tm,**mid)
+    g_(m,TT)
+    for k in'LR':
+        x,z,y,l,p=ball_state(ch,k,te);y-=360*np.round(y/360);f=m.foot(k,x,z,y);E_=FL if k=='L' else FR
+        for s_,a,b in steps:
+            if s_==k:f.step(a,b,*E_,h=.05,heel=14);f.heel((0,p),(max(.03,a),p*.6),(a+.05,0),(TT,0))
+        if not any(s_==k for s_,_,_ in steps):f.step(.03,.20,*E_,h=.02,heel=6);f.heel((0,p),(.12,0),(TT,0))
+    m.from_chain=te;return m
+ALL=dict(idle=idle,calm=calm,chain=chain,run=run,Guard=Guard,Q=Q,W=W_,E=E,R=R_,Dash=Dash,Death=Death,**{f'Rec{i+1}':(lambda i=i:rec(i)) for i in range(5)})
+PLAN=[('chain',60),('run',60),('idle',15),('calm',12),('Guard',15),('Q',60),('W',60),('E',60),('R',60),('Dash',60),('Death',45)]+[(f'Rec{i}',50) for i in range(1,6)]
+META=dict(stroke=T,hit=HIT,strokes=5)
+LEGACY=dict(attack='Attack_EgoCast')
+_g=None
+def guard0():
+    """the ready loop solved alone: every other clip leaves from this grip and comes back to it"""
+    global _g
+    if _g is None:_g=built(idle());_g.swivel(fps=30)
+    return _g
+def fin(m,n,fps=30):
+    if n=='idle':return guard0()
+    te=getattr(m,'from_chain',None)
+    if te is None:built(m)
+    else:
+        ch=ready('chain');built(m,ch.W(te)[:,0]);d=float(angle_about(m.W(m.T)[:,1],m.W(m.T)[:,0],np.array([1.,0,0])))      # leaves on the chain's edge, arrives on the ready one
+        m.drill=list(getattr(m,'drill',()))+[(.04,m.T-.03,d)] if abs(d)>1 else getattr(m,'drill',[])
+    if n not in('calm','run','Guard'):m.grip0=grip(ready('chain'),te) if te else grip(guard0(),0.);m.grip1=grip(guard0(),0.)
+    m.swivel(fps=40 if n in('run','chain') else fps);return m
+_R={}
+def ready(n):
+    if n not in _R:_R[n]=fin(ALL[n](),n)
+    return _R[n]
+if __name__=='__main__':
+    n=sys.argv[1];m=ready(n) if '-s' in sys.argv or n[:3]=='Rec' else built(ALL[n]());ts=[float(x) for x in sys.argv[2].split(',')] if len(sys.argv)>2 else np.arange(8)*m.T/8
+    print(n,m.T,checkw(m),'parity %.2f'%parity(m))
+    vs=[(45,30),(-50,12)] if len(sys.argv)<4 or sys.argv[3][0]=='-s' else [tuple(float(y) for y in v.split(':')) for v in sys.argv[3].split(',')]
+    strip(H,m,ts,vs,'/tmp/w/s/a.jpg',W=int(2000/len(ts)),H=int(2000/len(ts)*1.25),h=2.3,c=(0,.86,.15))
+    if '-n' in sys.argv:
+        for t in ts:i=m.solve(t%m.T)[2];print('%.3f'%t,'butt',(i['Wp']-i['W'][:,1]*.61).round(2),'tip',(i['Wp']+i['W'][:,1]*1.17).round(2),' '.join('%s %.2f/%4d/%4d/%3d'%(k,i['miss'+k],i['twist'+k],i['wrist'+k],i['elbow'+k]) for k in'LR'))

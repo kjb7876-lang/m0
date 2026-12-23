@@ -1,0 +1,1 @@
+cd /tmp/w/h; python3 neon_bind.py | tail -${1:-3}; cp ../rig/neon-rig.npz ../rig/neon-clean.npz; (python3 uv_h.py neon 2048 && python3 align_h.py neon && python3 bake_h.py neon 2048 && python3 neon_paint.py $2) 2>&1 | tail -2
