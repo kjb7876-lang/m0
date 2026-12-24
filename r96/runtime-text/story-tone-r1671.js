@@ -87,7 +87,7 @@ function vignette(part,o,T,sh){const e=part.tone.edge,e2=part.tone.edge2,a=clamp
  return 'linear-gradient(90deg,rgba('+e.join(',')+','+s+') 0%,rgba('+e.join(',')+',0) '+in1+'%,rgba('+e2.join(',')+',0) '+(100-in1)+'%,rgba('+e2.join(',')+','+s+') 100%),'+round(mix(e,e2,.5).join(','));}
 function light(){const part=cur.part;if(!part||part.dream||!on('light')||partHere()!==part)return null;const o={vig:q(now.vig,.03),open:q(now.open,.02),lx:q(now.lx,2),ly:q(now.ly,2)},key=part.id+':'+o.vig.toFixed(2)+':'+o.open.toFixed(2)+':'+o.lx+':'+o.ly;
  if(view&&viewKey===key)return view;viewKey=key;const period=part.pulse.period*(1.08-.16*cur.depth),k=part.tone.key,c1=k.join(','),c2=mix(k,part.tone.edge,.3).join(','),kind=part.pulse.kind,m=view?.id===part.id?view.mote:moteOf(MOTES[part.id]);
- return view={id:part.id,key,filter:part.tone.filter,mote:m,css:(T,sh,soft)=>({rust:'rgba('+part.tone.air.join(',')+','+(T.rust*1.35*(soft?.6:1)).toFixed(3)+')',vig:vignette(part,o,T,sh)}),
+ return view={id:part.id,key,filter:part.tone.filter,mote:m,css:(T,sh,soft)=>({rust:'rgba('+part.tone.air.join(',')+','+(T.rust*1.7*(soft?.6:1)).toFixed(3)+')',vig:vignette(part,o,T,sh)}),
   torch:t=>({f:reduced()?1:pulse(kind,t,period)*(1-.16*cur.flinch*cur.flinch),c1,c2}),
   beat:t=>reduced()?1:Math.round((1-(cur.seg==='rally'||cur.seg==='gate'?.9:.45)*Math.max(0,1-pulse(kind,t,period)))*50)/50};}// 집결·문 앞에서는 가장자리도 박자를 탄다
 const ONE=Object.freeze({stop:1,push:1,shake:1,fade:1}),hit=()=>on('hit')&&cur.part&&partHere()===cur.part?cur.part.hit:ONE;
