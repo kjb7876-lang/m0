@@ -5,6 +5,7 @@ R=sys.argv[1];C=R+'/r96/client-source/';T=R+'/r96/runtime-text/'
 S={int(r[0]):r for r in list(csv.reader(open('/mnt/project-files/r1590/순서표/몹-순서표.csv',encoding='utf-8-sig')))[1:]};X=eval(open('/tmp/w/mwire-x.txt').read())
 LATE=sorted(n for n in O if 150<=n<1000);RN={**{n:1988+n-119 for n in range(119,132)},**{n:2198+n-132 for n in range(132,150)},**{n:2216+i for i,n in enumerate(LATE)}}
 G=[('R1988',range(119,132)),('R2198',range(132,150)),('R2216',[n for n in LATE if n<=175]),('R2234',[n for n in LATE if n>175])]
+ONLY={int(q) for q in os.environ.get('ONLY','').split(',') if q}# 순서표 번호: 통과한 몹만 옮길 때
 isg=lambda n:120<=n<=149;kind=lambda n:'gate%d'%(n-101) if isg(n) else 'relief%d'%n
 def ed(p,f):
     s=open(p,encoding='utf8').read();n=f(s)
@@ -16,7 +17,7 @@ for r in range(1988,1996):shutil.rmtree(T+'assets/r%d'%r,ignore_errors=True);shu
 for rd,N in G:
     L=[]
     for n in N:
-        if not isg(n) and n not in X:continue
+        if not isg(n) and n not in X or ONLY and n not in ONLY:continue
         q=S[n];art=q[7].split('/')[1];slug=re.sub(r'^\d+-','',art);z=re.search(r'kair\d+',art).group(0) if isg(n) else X[n]['zone'];k=kind(n);g='assets/r%d/%s.glb'%(RN[n],slug);os.makedirs(T+os.path.dirname(g),exist_ok=True);shutil.copy('/tmp/w/g3/gate%d.glb'%(n-101 if isg(n) else n),T+g)
         subprocess.check_call([sys.executable,'/tmp/w/wire.py',R,'R%d'%RN[n],k,g,q[3],art,'12','0',z,*X.get(n,{}).get('old',[])],stdout=subprocess.DEVNULL)
         for f in (C,T):ed(f+'mob-3d-hf-r1410.js',lambda s:re.sub(r'^( '+k+r':\{glb.*?),eye:12\}',r'\1,eye:12,card:true'+(',samong:true' if X.get(n,{}).get('samong') else '')+'}',s,flags=re.M))
@@ -33,9 +34,11 @@ for f in ('mob-3d-hf-r1410.js','mob3d-master-r1396.js'):shutil.copy(C+f,T+f)
 
 # 이름이 같은데 원화가 다른 몹(시간핵의 명령 파동 1·3)과, 같은 원화를 쓰는 다른 이름(순서표 151·160)
 for n,k,g,nm,art in((1501,'relief150a','assets/r2216/kair03-timecore-order-wave-1.glb','시간핵의 명령 파동 1','105-kair03-timecore-order-wave-1'),(1502,'relief150b','assets/r2216/kair03-timecore-order-wave-3.glb','시간핵의 명령 파동 3','106-kair03-timecore-order-wave-3')):
+    if ONLY and 150 not in ONLY:break
     shutil.copy('/tmp/w/g3/gate%d.glb'%n,T+g);subprocess.check_call([sys.executable,'/tmp/w/wire.py',R,'R2216',k,g,nm,art,'12','0','kair03'],stdout=subprocess.DEVNULL)
     for f in (C,T):ed(f+'mob-3d-hf-r1410.js',lambda s:re.sub(r'^( '+k+r':\{glb.*?),eye:12\}',r'\1,eye:12,card:true}',s,flags=re.M))
     ed(R+'/r96/qa/r2216/r2216-cpu-check.cjs',lambda s:s.replace("\n]);\n",f"\n {{kind:'{k}',name:'{nm}',zone:'kair03',glb:'{g}',art:'assets/r1395/{art}/',twin:'relief150'}},// R2216 순서표 150 의 다른 원화\n]);\n"))
 for k,extra,q in(('relief150',",twins:{'105-kair03-timecore':'relief150a','106-kair03-timecore':'relief150b'},also:['시간핵의 명령 잔류']",",also:['시간핵의 명령 잔류']"),('relief159',",also:['끊어진 통화의 인과 잔향']",",also:['끊어진 통화의 인과 잔향']")):
+    if ONLY and int(k[6:]) not in ONLY:continue
     for f in (C,T):ed(f+'mob-3d-hf-r1410.js',lambda s:re.sub(r'^( '+k+r':\{glb.*?,card:true)\}',lambda m:m[1]+extra+'}',s,flags=re.M))
     ed(R+'/r96/qa/r2216/r2216-cpu-check.cjs',lambda s:re.sub(r"^( \{kind:'"+k+r"',.*?)\}(,//)",lambda m:m[1]+q+'}'+m[2],s,flags=re.M))
