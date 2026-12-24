@@ -12,7 +12,7 @@ def z1():
     z.hang('rf_blackboard_n','n',17.5,.98,face=3.12);z.hang('rf_blueprint_n','n',12.5,.62,face=4.12);z.hang('rf_blueprint_n','n',22.5,.62,face=4.12);z.hang('rf_blueprint_w','w',17.5,.62,face=3.12)
     obj(z,'rf_scale_c',8.9,8.9)
     obj(z,'rf_trapchair',11.9,22.4);z.glow(12.0,22.7,2.2,1.8,'#ffd09a',.30);z.lamp(None,12.0,22.7,2.2)
-    for x,y in((25.8,15.4),(15.6,28.2),(24.7,21.4),(21.6,26.6),(26.2,18.5),(18.7,28.2)): obj(z,'rf_sdesk_c',x,y)
+    for k,x,y in(('a',25.8,15.4),('b',15.6,28.2),('a',24.7,21.4),('a',21.6,26.6),('a',26.2,18.5),('b',18.7,28.2)): obj(z,'rf_sdesk_'+k,x,y)      # 모두 칠판을 향해 앉는 쪽
     for a,x,y in(('shoe',7.6,14.8),('photo',15.2,7.6),('hook',12.0,6.9),('hook',5.9,20.0),('hook',25.4,10.2),('hook',36.6,31.8)): z.put('rf_hang_'+a,x,y)
     for x,y in((20.6,7.4),(8.5,24.6)): z.put('rf_hang_hook',x,y,up=26).put('rf_hang_hook',x+.75,y+.12)      # 높낮이가 다른 쌍바늘
     z.hang('rf_canerack_n','n',34.4,.60,face=27.12)
@@ -45,7 +45,7 @@ def z2():
 def z3():
     """그림을 그리지 않을 권리: 큰 도화지 앞에 손님의 빈 의자 하나. 천을 씌운 여섯 이젤이 둥글게 물러서 있다"""
     z=Z(3);S=Slots(z,[(6.75,6.75,2.2),(49.5,23.25,2.0),(50.14,21.06,1.4),(49.4,20.58,1.4),(19.16,14.98,1.5),(22.2,15.32,1.5)]);H=Slots(z)
-    z.decal(D+'dropcloth.webp',16.6,5.2,25.6,10.6);obj(z,'rf_bigsheet_n',21.0,4.4);z.put('rf_hang_brush',22.9,6.1,up=46)
+    z.decal(D+'dropcloth.webp',16.6,5.2,25.6,10.6);obj(z,'rf_bigsheet_n',21.0,4.4);z.put('rf_hang_brush',21.15,6.6,up=46)
     obj(z,'rf_guestchair',21.0,9.4);z.glow(21.1,9.6,3.0,2.5,'#ffe2b0',.46)
     for k,x,y in((3,14.6,7.0),(4,12.0,10.0),(5,10.9,13.7),(2,27.6,7.0),(1,30.4,10.0),(0,31.8,13.7)): obj(z,'rf_easelcloth%d'%k,x,y)
     for x in(8.6,33.6): z.hang('rf_swindow_n','n',x,.72);z.decal(D+'winlight.webp',x-1.4,3.7,x+2.6,8.9);z.lamp(None,x+.5,6.2,2.6,(.70,.82,1.0))
