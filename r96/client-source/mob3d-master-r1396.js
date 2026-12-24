@@ -62,6 +62,14 @@ EXTRA['r1410:trenchEcho']='3d';// R2033 참호 공명기사 새 3D
 EXTRA['r1410:mercyJar']='3d';// R2037 가짜 자비 수집가 새 3D
 EXTRA['r1410:mechWatchSpider']='3d';// R2040 기계화 문턱 관측거미 새 3D
 OPEN2D['r1410:mechWatchSpider']='u204';// R2040
+EXTRA['r1410:gate19']='3d';// R1989 시간수문장 19 새 3D
+EXTRA['r1410:gate21']='3d';// R1991 시간수문장 21 새 3D
+EXTRA['r1410:gate23']='3d';// R1993 시간수문장 23 새 3D
+EXTRA['r1410:gate24']='3d';// R1994 시간수문장 24 새 3D
+EXTRA['r1410:gate26']='3d';// R1996 시간수문장 26 새 3D
+EXTRA['r1410:gate27']='3d';// R1997 시간수문장 27 새 3D
+EXTRA['r1410:gate29']='3d';// R1999 시간수문장 29 새 3D
+EXTRA['r1410:gate30']='3d';// R2000 시간수문장 30 새 3D
 const TABLE=Object.assign({},EXTRA,typeof base.table89==='function'?base.table89():{},SUPERSEDE);
 const HAS3D=new Set(Object.keys(TABLE).filter(k=>TABLE[k]==='3d').map(k=>k.split(':')[0]));
 const zone=()=>{try{return typeof room==='object'&&room?String(room.id||''):'';}catch(_){return '';}};
