@@ -29,7 +29,7 @@ class Mob:
     def paint(s,name,i0=None,parts=None,T='fit',q=1,g=1.,ao=.5,top=.35,pw=3.,fn=None,vs=None,bias={},tint=(1,1,1)):
         """i0 부터 지금까지 지은 조각을 한 묶음으로 원화의 name 자리에 맞춰 비춘다"""
         P=parts or s.M.parts[(len(s.M.parts)-1 if i0 is None else i0):];VW={v:s.VW[v] for v in (vs or s.VW) if name in s.VW[v].L}
-        T=fit(P,VW,name,q) if T=='fit' else {v:s.PX[v] for v in VW} if T=='px' else T
+        T=fit(P,VW,name,q) if T=='fit' else {v:s.PX[v] for v in VW} if T=='px' else {v:t for v,t in T.items() if v in VW}
         for p in P:p['paint']=orth(p,VW,name,T,g=g,ao=ao,top=top,pw=pw,fn=fn,bias=bias,tint=tint)
         return T
     def strip(s,name,art,pts,size=(64,256),lo=.75,hi=1.4,edge=True):

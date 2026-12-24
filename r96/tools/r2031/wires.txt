@@ -23,3 +23,6 @@ R2052|roseDewNew|last304-rose-dew-slime|장미이슬 슬라임|101-last304-rose-
 R2053|forestGoblinNew|last305-forest-goblin|숲 고블린|102-last305-forest-goblin|12|34|last305|
 R2054|fluteGoblinNew|last305-flute-goblin|피리 고블린|103-last305-flute-goblin|12|34|last305|
 R2058|insomniaFog|last303-insomnia-fog-remnant|불면귀의 안개 잔영|10-insomnia-fog-remnant|12|40|last303|
+R2055|herbWifeNew|last302-herb-wife|잠식된 약방 아낙|herbwife|12|40|last302|1317:herbwife
+R2056|fisherNew|last302-fisher|잠식된 어부|fisher|12|40|last302|1317:fisher
+R2057|sobokNew|last302-white-maiden|잠식된 소복 처녀|sobok|12|40|last302|

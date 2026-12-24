@@ -105,6 +105,12 @@ EXTRA['r1410:forestGoblinNew']='3d';// R2053 숲 고블린 새 3D
 EXTRA['r1410:fluteGoblinNew']='3d';// R2054 피리 고블린 새 3D
 EXTRA['r1410:insomniaFog']='3d';// R2058 불면귀의 안개 잔영 새 3D
 OPEN2D['r1410:insomniaFog']='last303';// R2058
+EXTRA['r1410:herbWifeNew']='3d';// R2055 잠식된 약방 아낙 새 3D
+OPEN2D['r1410:herbWifeNew']='last302';// R2055
+EXTRA['r1410:fisherNew']='3d';// R2056 잠식된 어부 새 3D
+OPEN2D['r1410:fisherNew']='last302';// R2056
+EXTRA['r1410:sobokNew']='3d';// R2057 잠식된 소복 처녀 새 3D
+OPEN2D['r1410:sobokNew']='last302';// R2057
 const TABLE=Object.assign({},EXTRA,typeof base.table89==='function'?base.table89():{},SUPERSEDE);
 const HAS3D=new Set(Object.keys(TABLE).filter(k=>TABLE[k]==='3d').map(k=>k.split(':')[0]));
 const zone=()=>{try{return typeof room==='object'&&room?String(room.id||''):'';}catch(_){return '';}};

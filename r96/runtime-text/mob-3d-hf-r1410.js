@@ -240,6 +240,9 @@ const NEW3D={
  forestGoblinNew:{glb:'assets/r2053/last305-forest-goblin.glb',name:'숲 고블린',size:/102-last305-forest-goblin/,eye:12,turn:34,rim:true},// R2053 last305
  fluteGoblinNew:{glb:'assets/r2054/last305-flute-goblin.glb',name:'피리 고블린',size:/103-last305-flute-goblin/,eye:12,turn:34,rim:true},// R2054 last305
  insomniaFog:{glb:'assets/r2058/last303-insomnia-fog-remnant.glb',name:'불면귀의 안개 잔영',size:/10-insomnia-fog-remnant/,eye:12,turn:40,rim:true,mirror:true},// R2058 last303
+ herbWifeNew:{glb:'assets/r2055/last302-herb-wife.glb',name:'잠식된 약방 아낙',size:/villagers\/herbwife-/,eye:12,turn:40,rim:true,mirror:true},// R2055 last302
+ fisherNew:{glb:'assets/r2056/last302-fisher.glb',name:'잠식된 어부',size:/villagers\/fisher-/,eye:12,turn:40,rim:true,mirror:true},// R2056 last302
+ sobokNew:{glb:'assets/r2057/last302-white-maiden.glb',name:'잠식된 소복 처녀',size:/villagers\/sobok-/,eye:12,turn:40,rim:true,mirror:true},// R2057 last302
 };// NEW3D 끝
 for(const [id,v] of Object.entries(NEW3D))TABLE[id]=[v.glb,/(?!)/,v.name,false];
 // R1450l(12-17): 보스 3D 품질 1·2단계 — 몸 구조별 동작 라이브러리(걸음 성격·고유 공격·예비동작·정점 멈춤·무기 1.3~1.5배) 5종.
