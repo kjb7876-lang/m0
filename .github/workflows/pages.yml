@@ -1448,7 +1448,7 @@ jobs:
       - name: R1431 infinite tower full-3D boss room (24x24 m layout + engine collision, tower rooms force 3D bosses while survival stays 2D, view-correct effect planes, near fade, cycle scaling, GPU release on floor advance) CPU check
         run: node r96/qa/r1431/r1431-cpu-check.cjs
       - name: R1487 infinite tower full-3D trial (choose quarter view or third-person full 3D on entry; one room + Balrog; camera/wall collision, move/slide collision, hit arcs, boss patterns, enrage, 30% hit cap, view switch sync, FX alpha caps, kill switch) CPU check
-        run: node r96/qa/r1487/r1487-cpu-check.cjs
+        run: node r96/qa/r1487/r1487-cpu-check.cjs && node r96/qa/r1738/r1738-cpu-check.cjs
       - name: R1501 tower full-3D easier (EASE3D boss x.5 hero x2.5 on real damage; tables, normal x1, 6%/s cap, difficulty order and enrage kept) CPU check
         run: node r96/qa/r1501/r1501-cpu-check.cjs
       - name: R1503 tower full-3D motion (hero combo/skill/roll/hurt poses, boss strike sync, slam lift, walk rate) CPU check
