@@ -80,7 +80,8 @@ function cloneStrike(p,e,d){const v={x:(e.x-p.x)/d,y:(e.y-p.y)/d},gx=e.x-v.x*.7,
  /* R1814: W 7초 동안에는 영웅도 같은 적 쪽으로 휘둘러 피의 검기를 낸다 */window.__STORYWORLD_SLAYER_WAVES_R1812__?.echo?.(p,Math.atan2(v.y,v.x));}
 function chase(){const p=player,t=T();const dt=Math.min(.05,Math.max(0,t-lastChase));lastChase=t;if(manualInput()||(typeof modal!=='undefined'&&modal))return;
  let best=null,bd=9;for(const e of live()){const d=dist(e,p);if(d<bd&&dmgOK(e)&&seeLine(p,e)){bd=d;best=e;}}if(!best)return;
- const h=typeof HEROES==='object'?HEROES[p.hero]:null,range=(h?.range||3.3)*.8;
+ /* R1814: 근접 판정(R1815)이 켜져 있으면 칼이 실제로 닿는 거리(칼끝 + 적 몸)까지는 영웅이 직접 벤다. 줄어든 사거리에 .8 을 또 곱하면 코앞의 적에게도 분신만 간다 */
+ const h=typeof HEROES==='object'?HEROES[p.hero]:null,M=window.__STORYWORLD_MELEE_REACH_R1815__,range=M?.on?.()?M.reach(HERO)+(+best.radius||0):(h?.range||3.3)*.8;
  try{if(typeof target!=='undefined')target=best.id;}catch(_){}
  /* R767(사용자 2026-11-11 "영웅을 적에게 옮기는 스킬은 순간적으로 분신이 적에게 간 다음 스킬 적중시키고 분신은 사라지게"): 영웅은 걸어가지 않고,
     기본 공격 박자마다 분신(엔진 ghost 잔상, 슬레이어 공격 자세)이 적 바로 앞에 나타나 한 번 베고 0.3초 뒤 사라진다. 피해 = 공격력 ×1(기본 공격과 같은 규모). */
