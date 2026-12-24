@@ -1270,7 +1270,7 @@ jobs:
       - name: R1461 Gemini midbosses picked only for their own mob (same-name grunt h103-s1 keeps 114, old R981-off name and last303 not given puppet art) CPU check
         run: node r96/qa/r1461/r1461-cpu-check.cjs
       - name: R1462 story-character malicious thoughtform midbosses (second midboss after the zone midboss, own Dots sheets incl. skill cast, unique sheet skill hits once per cast, off without art) CPU check
-        run: node r96/qa/r1462/r1462-cpu-check.cjs
+        run: node r96/qa/r1462/r1462-cpu-check.cjs && node r96/qa/r1734/r1734-cpu-check.cjs
       - name: R1463 감정의 탑 악성 사념체(류찬·지연) CPU check
         run: node r96/qa/r1463/r1463-tower-cpu-check.cjs
       - name: R1463d 아린 사념체 시전 시트 허공 사각 선 없음 CPU check

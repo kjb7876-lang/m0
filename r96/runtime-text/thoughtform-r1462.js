@@ -152,21 +152,40 @@ const saveDef=()=>{try{localStorage.setItem(DKEY,JSON.stringify(defeated));}catc
 const layerNow=()=>String(G('layer')||'STORY');
 function doneZone(id){try{const f=G('completed');return typeof f==='function'?!!f(id):false;}catch(_){return false;}}
 // 방마다 한 번: 원래 중간보스가 쓰러졌고(체력 0) 사념체가 아직 없고 지역이 끝나지 않았으면 붙인다
+const rootOf=s=>{let b=s;for(let i=0;i<8&&String(b.base||'').startsWith('r1462-')&&BY_NID.has(b.base);i++)b=BY_NID.get(b.base);return b;};
+const slain=(r,nid)=>!!(r.defeatedActorIds&&typeof r.defeatedActorIds.has==='function'&&r.defeatedActorIds.has(String(r.id)+':'+nid));/* 저장본에 함께 남는 쓰러짐 기록 — 기억(localStorage)이 없는 기기에서도 */
 const TPL=new WeakMap();/* 방마다 원래 중간보스 본(엔진이 쓰러진 적을 목록에서 빼도 남게) — 한 방 여러 사념체라 base 마다 */
 function template(r,s){let M=TPL.get(r);if(!M){M=new Map();TPL.set(r,M);}const b=r.enemies.find(e=>e&&e.midboss&&e.nativeId===s.base);if(b){if(b.hp>0||!M.has(s.base))M.set(s.base,copyActor(b));return {b,t:M.get(s.base)};}
  if(!M.has(s.base)&&!String(s.base).startsWith('r1462-')){try{const mk=G('makeRoom');const f=typeof mk==='function'?mk(String(r.id)):null;const o=f&&f.enemies&&f.enemies.find(e=>e&&e.midboss&&e.nativeId===s.base);if(o)M.set(s.base,copyActor(o));}catch(err){fail(err);}}
+ /* R1734: 앞 사념체(SN-05)를 쓰러뜨린 저장을 불러오면 본이 없어 뒤 사념체(SN-17)가 안 나왔다 → 뿌리 중간보스 본으로 */if(!M.has(s.base)&&String(s.base).startsWith('r1462-')&&slain(r,s.base)){const o=template(r,rootOf(s)).t;if(o)M.set(s.base,copyActor(o));}
  return {b:null,t:M.get(s.base)||null};}
 // 원래 중간보스가 쓰러졌거나(체력 0) 목록에서 빠졌고, 사념체가 아직 없고, 쓰러뜨린 적 없고, 지역이 끝나지 않았으면 붙인다
 // 구역의 첫 사념체는 예전 쓰러짐 키(층:구역) 그대로, 뒤 사념체는 층:구역:SN
-const dkey=(s,id)=>layerNow()+':'+id+((BY_ZONE.get(id)||[])[0]===s?'':':'+s.sn);
+const dkey=(s,id,l)=>(l||layerNow())+':'+id+((BY_ZONE.get(id)||[])[0]===s?'':':'+s.sn);
 function ensureSpawn(r){const id=String(r&&r.id||''),L=BY_ZONE.get(id);if(!prefs.on||!L||!Array.isArray(r.enemies)||r.samongR103||r.survivalR600||r.towerR1431)return null;/* R1462t: 무한의 탑 층(R1431)도 이야기 지역 id 를 빌림(survivalR600 없음) → 빼기 *//* 사몽 방 id 는 에피소드 host(ep1a10·u202 등 이야기 지역)·무한생존 방도 지역 id 를 빌림 → 이야기 사념체가 새지 않게(R1462i) */
  for(const s of L){const c=s.pre?spawnPre(r,id,s):spawnAfter(r,id,s);if(c)return c;}return null;}
 function spawnAfter(r,id,s){const dk=dkey(s,id);const {b,t}=template(r,s);
  if(b&&b.hp>0){if(defeated[dk]){delete defeated[dk];saveDef();}return null;}/* 새 도전(원래 중간보스가 살아 있음) */
- if(!t||r.enemies.some(e=>e&&e.nativeId===s.nid)||defeated[dk]||doneZone(id))return null;return addTo(r,id,t,s,dk);}
+ if(!t||r.enemies.some(e=>e&&e.nativeId===s.nid)||defeated[dk]||slain(r,s.nid)||doneZone(id))return null;return addTo(r,id,t,s,dk);}
 // pre(R1462l): 원래 중간보스가 없는 구역 — 들어선 방에서 보스가 숨은 채(보스전 전)일 때 방마다 한 번 보스 앞 중간보스로. 새 방 = 새 도전이라 쓰러짐 기억은 안 본다.
 function spawnPre(r,id,s){const P=r.r1462Pre||(r.r1462Pre={});if(P[s.nid])return null;const B=r.enemies.find(e=>e&&e.boss&&e.nativeId===s.pre);
- if(!B||!(B.hp>0)||B.spawnState!=='hidden'||r.engaged||r.enemies.some(e=>e&&e.nativeId===s.nid)||doneZone(id))return null;P[s.nid]=1;return addTo(r,id,copyActor(B),s,dkey(s,id));}
+ if(!B||!(B.hp>0)||B.spawnState!=='hidden'||r.engaged||r.enemies.some(e=>e&&e.nativeId===s.nid)||slain(r,s.nid)||doneZone(id))return null;P[s.nid]=1;return addTo(r,id,copyActor(B),s,dkey(s,id));}
+// ── 저장·불러오기(R1734) ── 엔진 복원은 makeRoom 이 만든 적에서 같은 id 를 찾아 저장된 체력·자리·싸움 상태를 덮어쓴다. 사념체는 tick 에서 붙는 추가 적이라 짝이 없어 줄이 버려졌다
+//  (싸우던 사념체가 체력이 가득 찬 채 숨어서 다시 나오고, 둘째 사념체는 사라짐). 복원하는 동안만, 저장에 살아 있던 사념체를 새 방에 미리 붙여 다른 우두머리와 같은 길로 잇는다.
+let restoreRooms=null;const isRow=v=>!!v&&typeof v.id==='string'&&v.id.includes(':r1462-');
+const roomKey=(id,l)=>{const f=G('layerKey');return typeof f==='function'?f(id,l):l+':'+id;};
+function seedRestored(r){const id=String(r&&r.id||''),L=BY_ZONE.get(id);if(!restoreRooms||!prefs.on||!L||!Array.isArray(r.enemies)||r.samongR103||r.survivalR600||r.towerR1431)return null;const l=String(r.layer||layerNow());
+ const saved=restoreRooms[roomKey(id,l)],row=(saved&&Array.isArray(saved.enemies)?saved.enemies:[]).find(v=>isRow(v)&&Number(v.hp)>0);if(!row)return null;const s=L.find(q=>id+':'+q.nid===row.id);
+ if(!s||r.enemies.some(e=>e&&e.nativeId===s.nid))return null;const b=s.pre?r.enemies.find(e=>e&&e.boss&&e.nativeId===s.pre):template(r,rootOf(s)).t;if(!b)return null;
+ if(s.pre)(r.r1462Pre||(r.r1462Pre={}))[s.nid]=1;const dk=dkey(s,id,l);if(defeated[dk]){delete defeated[dk];saveDef();}stats.restored=(stats.restored||0)+1;return addTo(r,id,copyActor(b),s,dk);}
+// 엔진은 저장된 적 40줄·쓰러짐 80개까지만 읽는다 → 사념체 줄을 맨 앞으로(원본 저장은 그대로 두고 사본에서)
+function frontRows(raw){if(!raw||typeof raw!=='object'||!raw.rooms||typeof raw.rooms!=='object')return raw;let rooms=null;const front=(a,f)=>Array.isArray(a)&&a.some(f)?[...a.filter(f),...a.filter(v=>!f(v))]:a;
+ for(const [k,v] of Object.entries(raw.rooms)){if(!v||typeof v!=='object')continue;const e=front(v.enemies,isRow),d=front(v.defeatedActorIds,x=>typeof x==='string'&&x.includes(':r1462-'));if(e!==v.enemies||d!==v.defeatedActorIds)(rooms||(rooms={...raw.rooms}))[k]={...v,enemies:e,defeatedActorIds:d};}
+ return rooms?{...raw,rooms}:raw;}
+let restoreHooked=false;function installRestore(){const MR=G('makeRoom'),RS=G('restoreSave');if(restoreHooked||typeof MR!=='function'||typeof RS!=='function')return;restoreHooked=true;
+ const mk=function(...a){const r=MR.apply(this,a);if(restoreRooms)try{seedRestored(r);}catch(err){fail(err);}return r;};
+ const rs=async function(input,...a){const raw=frontRows(input),prior=restoreRooms;restoreRooms=raw&&raw.rooms&&typeof raw.rooms==='object'?raw.rooms:null;try{return await RS.call(this,raw,...a);}finally{restoreRooms=prior;}};
+ try{Function('f','makeRoom=f')(mk);Function('f','restoreSave=f')(rs);}catch(err){fail(err);}}
 // ── 사몽 구역(R1462i) ── 원래 중간보스가 없어 정한 때에 사몽 생성 길(spawnMob)로 깨어 있는 중간보스를 낸다.
 //  전투 구역: samongBossR170 표지로 ZN.done() 이 막고 HUD 가 '…를 쓰러뜨려야 문'. 미로: 끝의 문이 처음부터 열려 있어 살아 있는 동안 문 그림을 걷어 둔다(쓰러뜨리면 하나 돌려놓음).
 function smAtk(){let v=40;try{const ap=G('attackPower');v=Number(typeof ap==='function'?ap():0)||40;const p=hero()||{};const rk=G('rank');if(p.samong>0)v/=7+.4*(typeof rk==='function'?Number(rk('samongPower'))||0:0);else if(p.ego>0){const n=Math.max(1,p.egoStackR169||1);v/=1.55*(1+.07*(n-1));}}catch(_){}return Math.max(1,v);}
@@ -246,8 +265,8 @@ function arm(){try{const fx=G('effects');if(Array.isArray(fx)&&!fx.includes(SENT
 function installLoop(){const DE=G('drawEffect');if(typeof DE==='function'&&!DE.__r1462){const base=DE;const w=function(fx,...a){if(fx&&fx.type==='r1462-fx'){try{if(prefs.on)draw();}catch(err){fail(err);}return;}return base.apply(this,[fx,...a]);};w.__r1462=true;try{Function('f','drawEffect=f')(w);}catch(err){fail(err);}}
  const UH=G('updateHUD');if(typeof UH==='function'&&!UH.__r1462){const base=UH;const w=function(...a){const r=base.apply(this,a);try{smHud();}catch(err){fail(err);}try{barHud();}catch(err){fail(err);}return r;};w.__r1462=true;try{Function('f','updateHUD=f')(w);}catch(err){fail(err);}}
  const TK=G('tick');if(typeof TK==='function'&&!TK.__r1462){const base=TK;const w=function(...a){const r=base.apply(this,a);try{step();}catch(err){fail(err);}return r;};w.__r1462=true;try{Function('f','tick=f')(w);}catch(err){fail(err);}}}
-registerArt();installLoop();
-if(typeof G('tick')!=='function'){let n=0;const again=()=>{registerArt();installLoop();if(typeof G('tick')!=='function'&&++n<40)setTimeout(again,250);};setTimeout(again,0);}
+registerArt();installLoop();installRestore();
+if(typeof G('tick')!=='function'){let n=0;const again=()=>{registerArt();installLoop();installRestore();if(typeof G('tick')!=='function'&&++n<40)setTimeout(again,250);};setTimeout(again,0);}
 function set(v){prefs={...prefs,...(v&&typeof v==='object'?v:{on:v!==false})};try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}if(!prefs.on){for(const C of casts)endCast(C.e);casts=[];}return {...prefs};}
 // R1463 감정의 탑 등 다른 오버레이가 같은 고유 스킬·그리기 틀을 쓰게: add(entry) — TABLE 항목 모양(sn·zone·nid·name·dir·skill, feet·vis 선택).
 //  BY_NID·R1377 그림 표·R1346 등록. BY_ZONE(이야기)에는 안 넣고, samong 이 있으면 BY_SZ(사몽 경로)에 넣어 등장까지 맡고, 없으면 소환은 부르는 쪽이 한다. 이미 있는 nid·모르는 layout·모자란 항목은 false.
