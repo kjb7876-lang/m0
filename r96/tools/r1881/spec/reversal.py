@@ -61,3 +61,4 @@ MOVE=dict(CAST='raise',armW=.45,TW=1.36,VW=.95,sway=.7,lean=4.,liftS=.11,liftF=.
   RAISE=dict(S=((-150,-125,-70),(116,86,92),(-80,-62,-88)),F=((-150,-152,-150),(162,112,92),(-112,-100,-92)),B=((-22,-8,0),(34,78,90),(-34,-58,-64))))
 CLOTH=dict(c=dict(w=15.,c=9.,wind=.08,max=4))
 GAMEROW=dict(kid='reversal',file='u205-boss-reversal-admin',size='217-stage14-reversal-admin|u205-mid',art='assets/r1395/217-stage14-reversal-admin/walk_side6.webp',old='r1322:reversal')
+SHEET=dict(a1='칼 내려찍기',a2='크게 젖혀 내려찍기',c='칼 세워 부르기')

@@ -54,7 +54,7 @@ def walker(o={}):
             s2,f=M.play([(0,v),(ts,A_),(out,v)],land(v,K9,out),tremble(.46,.74,1.2 if big else .8));return T,s2,f,dict(snap=.72,hit=HIT)
         def atk(v,big):
             if not has(v+'P') and v in o.get('WIND',{}):return wind(v,big)
-            P_,A_=v+'P',v+'A';S=v=='S';R_='SR' if S and has('SR') else None;k=1.25 if big else 1.;t1=.29 if big else .25;ts=.785;q=1. if S else .45
+            P_,A_=v+'P',v+'A';S=v=='S';R_='SR' if S and has('SR') and not o.get('NOREC') else None;k=1.25 if big else 1.;t1=.29 if big else .25;ts=.785;q=1. if S else .45
             out=(1.46 if big else 1.32);T=(2.05 if big else 1.82);A2=(o.get('A2',{}).get(v) or (R_ if big and R_ else A_))
             K9=[(0,{v:1},{}),(.10,{v:1.12,P_:-.12},N(y=-.045*k,chest=-2*q,head=2*q)),(t1,{v:.42,P_:.58},N(y=.0)),(.43 if big else .40,{P_:1.10,v:-.10},N(y=.045*k if big else .02,chest=3*q*k,head=-3*q)),(.56,{P_:1},N(y=.012*k,chest=1*q)),(.70,{P_:1.06,A2:-.06},N(y=-.03*k,x=-.035*k*q,hips=2*q*k,chest=3*q*k,armR=2*k)),(.745,{P_:1.02,A2:-.02},N(y=-.025*k,x=-.03*k*q,hips=1*q*k,chest=2*q*k)),
                 (ts,{P_:.45,A2:.55},N(y=(.07 if big else .02),hips=1*q)),(.86,{A2:1.02,P_:-.02},N(y=(-.02 if big else -.005))),(.93,{A2:1.07,P_:-.07},N(y=-.028*k,x=.02*q,chest=-3*q*k,head=2*q))]
@@ -72,9 +72,15 @@ def walker(o={}):
             s2,f=M.play([(0,v)],K9,x);m9=dict(snap=.90,hit=REL)
             if not LEGS:k9=o.get('fan',26);m9['bend']=hems(lambda u:[[0,0,0,0,0],[.16,-5*u,-3*u,0,0],[.60,k9*u,k9*.6*u,k9*.3*u,0],[.90,k9*1.1*u,k9*.7*u,k9*.3*u,0],[1.02,-8*u,-10*u,-5*u,0],[1.45,8*u,5*u,0,0],[T,0,0,0,0]])
             return T,s2,f,m9
+        def slam(v,Q):   # 두 팔을 치켜들었다가 땅을 내리찍는 시전. UPARM={보기: ((오른팔, 오른 아래팔, 왼팔, 왼 아래팔) 지나가는 방향, (…) 치켜든 방향)}, PAD={보기: (어깨 덮개 오른쪽, 왼쪽이 젖혀지는 각도)}
+            S=v=='S';q=1. if S else .5;U=o['UPARM'][v];pr,pl=o.get('PAD',{}).get(v,(0,0));s1=.925;out=1.62;T=2.35;D=lambda i,w,**k9:dict(dir=dict(zip(('armR','foreR','armL','foreL'),U[i])),padR=pr*w,padL=pl*w,**k9)
+            K9=[(0,{v:1},{}),(.14,{v:1},N(y=-.075,hips=-5*q,chest=-7*q,head=-6*q)),(.34,{v:1},D(0,.35,y=-.04,hips=-1*q,chest=1*q)),(.56,{v:1},D(1,1.,y=.045,x=-.05*q,hips=5*q,spine=4*q,chest=9*q,neck=2*q,head=8*q)),(.82,{v:1},D(1,1.06,y=.06,x=-.065*q,hips=6*q,spine=4*q,chest=11*q,neck=2*q,head=10*q)),(.89,{v:1},D(1,.9,y=.075,x=-.02*q,hips=1*q,chest=2*q,head=2*q)),
+                (s1,{v:.5,Q:.5},N(y=.03)),(REL,{Q:1.02,v:-.02},N(y=-.045,chest=-2*q)),(1.06,{Q:1.07,v:-.07},N(y=-.07,chest=-4*q,head=-4*q)),(1.36,{Q:1.},N(y=-.045,chest=-1*q)),(out,{Q:.58,v:.42},N(y=-.05,chest=-2*q)),(out+.28,{v:1.05,Q:-.05},N(y=-.05,chest=2*q,head=-1*q)),(T,{v:1},{})]
+            x=lambda t,v9:tremble(.58,.86,1.4)(t,v9) if t<.95 else tremble(1.0,1.36,1.2)(t,v9);s2,f=M.play([(0,v),(s1,Q),(out,v)],K9,x);return T,s2,f,dict(snap=.90,hit=REL)
         def cast(v):
             q9=o.get('CAST');q9=q9.get(v) if isinstance(q9,dict) else q9
             if q9=='raise':return raise_(v)
+            if v in o.get('UPARM',{}):return slam(v,q9 or v+'P')
             Q=q9 or v+'P';S=v=='S';q=1. if S else .45;s1=.925;out=1.60;T=2.25;g=-1. if v=='B' else 1.
             K9=[(0,{v:1},{}),(.18,{v:1},N(y=-.045,hips=-3*q,chest=-5*q,head=-5*q,armR=4*g,armL=-5*g)),(.46,{v:1},N(y=-.125,hips=-7*q,spine=-5*q,chest=-11*q,neck=-4*q,head=-11*q,armR=8*g,foreR=8*g,armL=-12*g,foreL=26*g*q,handL=12*g*q)),(.84,{v:1},N(y=-.145,hips=-8*q,spine=-6*q,chest=-13*q,neck=-5*q,head=-14*q,armR=9*g,foreR=9*g,armL=-13*g,foreL=30*g*q,handL=14*g*q)),
                 (s1,{v:.52,Q:.48},N(y=-.05,chest=-3*q)),(REL,{Q:1.02,v:-.02},N(y=.03,chest=2*q,armL=8*g)),(1.08,{Q:1.10,v:-.10},N(y=.05,chest=4*q,head=4*q,armL=12*g,handL=8*g)),(1.36,{Q:1.03,v:-.03},N(y=.02,chest=2*q,head=2*q,armL=8*g,handL=5*g)),(out,{Q:.58,v:.42},N(y=-.045,chest=-3*q)),(out+.26,{v:1.05,Q:-.05},N(y=-.045,chest=2*q,head=-1*q)),(T,{v:1},{})]

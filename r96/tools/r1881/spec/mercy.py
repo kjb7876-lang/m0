@@ -26,4 +26,4 @@ MOVE=dict(SWING=dict(S=(-14,-24,-20),F=(236,292,286)),HITX=dict(S=dict(hips=-7,c
 HANDDIR=0
 SLIVER=0
 GAMEROW=dict(kid='mercy',file='u202-boss-mercy-corrector',size='024-stage8-mercy-corrector|u202-mid',art='assets/r1395/024-stage8-mercy-corrector/walk_side6.webp',fit=2.16)
-SHEET=dict(a1='지팡이 찌르기',a2='크게 젖혀 찌르기',c='지팡이 들어 부르기',mspan=3.9,mcy=1.12)
+SHEET=dict(a1='지팡이 찌르기',a2='크게 젖혀 찌르기',c='지팡이 들어 부르기')

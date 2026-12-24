@@ -41,3 +41,4 @@ MOVE=dict(lean=12.,PV='F',R=.80,armA=dict(B=.35),gap=.17,roll=34.,limp=dict(S=(3
 HOVER=dict(r=.5,a=.4,y=.6)
 DROP=tuple(f'{p}_{v}' for v in('SP','BP') for p in('body','armR','armL'))
 GAMEROW=dict(kid='core',file='u206-boss-migration-core',size='025-stage17-central-migration-core|u206-mid',art='assets/r1395/025-stage17-central-migration-core/walk_side6.webp',old='r1322:core',fall=('0,5','0,8'))
+SHEET=dict(a1='굴러 내리찍기',a2='크게 떠올라 내리찍기',c='떠올라 터뜨리기')

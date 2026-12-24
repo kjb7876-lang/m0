@@ -32,4 +32,4 @@ HANDDIR=0
 SLIVER=0
 GAME='기계화 제12단계 기억 검열기'
 GAMEROW=dict(kid='memcensor',file='u204-boss-memory-censor',size=r'r1377\/u204-mid|u204-mid',art='assets/r1377/u204-mid-u204/walk_side4.webp',old='r1322:censor',fit=2.32)
-SHEET=dict(a1='망치 내려찍기',a2='크게 젖혀 내려찍기',c='망치 세워 부르기',mspan=3.9,mcy=1.12)
+SHEET=dict(a1='망치 내려찍기',a2='크게 젖혀 내려찍기',c='망치 세워 부르기')

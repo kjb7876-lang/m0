@@ -34779,8 +34779,8 @@
     },
     {
       "path": "assets/r1590/u201-boss-war-manager.glb",
-      "bytes": 962164,
-      "sha256": "3e9924dff1939df2c4a8c08b241408a48ea665c0c1e9003a48a435e52a20fd98"
+      "bytes": 962212,
+      "sha256": "e7d71c178b7f129feaa1a04745d59bc00382b4634d1b91d41af90d1c2a98f8da"
     },
     {
       "path": "assets/r1590/u202-boss-mercy-corrector.glb",
@@ -93194,7 +93194,7 @@
     }
   ],
   "fileCount": 18638,
-  "totalBytes": 2532367193,
+  "totalBytes": 2532367241,
   "webHTMLSha256": "6e3dea910d707968883cba7259e91cab08a8d78eb5e7e640879f7ac5059a2a35",
   "largest": [
     {

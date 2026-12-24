@@ -39,7 +39,7 @@ def moments():
      [(A(13.5,'atk1',.64),'앞에서 본 '+a1+' 준비'),(A(13.5,'atk1',.87),'앞에서 본 닿는 순간'),(A(16.1,'atk1',.64),'뒤에서 본 '+a1+' 준비'),(A(16.1,'atk1',.87),'뒤에서 본 닿는 순간'),(A(16.1,'atk1',1.08),'뒤에서 본 '+a1+' 뒤')],
      [(e(18.7+.3),'앞에서 본 쓰러짐 0.3초'),(e(18.7+.8),'0.8초'),(e(18.7+1.3),'1.3초'),(e(18.7+1.7),'1.7초'),(e(18.7+2.1),'2.1초')]]
 if 'cells' in parts:
-    C9=math.cos(bk.EL);yaw=dict(S=90,F=0,B=180);H=M.H;ms=SH.get('mspan',2.0*H);cy=SH.get('mcy',.56*H);dsp=SH.get('dspan',1.42*H)
+    C9=math.cos(bk.EL);yaw=dict(S=90,F=0,B=180);H=M.H;ms=SH.get('mspan',1.72*H);cy=SH.get('mcy',.62*H);dsp=SH.get('dspan',1.25*H)
     def pos(v,x,y):j=B.J[v];return (j['gy']-y)/(j['PX']*C9),(x-j['cx'])/j['PX']
     jobs=dict(dir=[[str(i),'idle'+g,y,[0],1000,dsp,SH.get('dcy',.53*H),0] for i,(g,y) in enumerate((('F',0),('S',90),('S',-90),('B',180)))],cl=[],mo=[])
     CL=SH.get('close') or []
@@ -50,7 +50,7 @@ if 'cells' in parts:
         c,x9=pos(v,x,y);jobs['cl'].append([str(i),'idle'+v,yaw[v],[0],640,w/B.J[v]['PX'],c,x9])
     TW=[0,.15,.29,.44,.58,.73,.87,1.02];TA=[.14,.30,.50,.66,.78,.87,1.10,1.60];TC=[.2,.4,.7,.9,.98,1.2,1.5,2.0];TH=[.03,.07,.12,.17,.25,.36,.48,.58];TD=[.1,.35,.65,.95,1.36,1.7,2.1,2.75]
     R=[('걷기','옆을 볼 때','walkS',90,TW),('걷기','앞을 볼 때','walkF',0,TW),('걷기','뒤를 볼 때','walkB',180,TW),(a1,'옆을 볼 때','atk1S',90,TA),(a2,'옆을 볼 때','atk2S',90,TA),(a1,'앞을 볼 때','atk1F',0,TA),(a1,'뒤를 볼 때','atk1B',180,TA),(cn,'모으고 터뜨림','castS',90,TC),('피격','움찔하고 되돌아옴','hitS',90,TH),('쓰러짐','옆을 볼 때','deathS',90,TD),('쓰러짐','앞을 볼 때','deathF',0,TD)]
-    jobs['mo']=[[f'row{k}',c,y,T,400,ms,cy,0] for k,(_,_,c,y,T) in enumerate(R)];json.dump([[n,d,T] for n,d,_,_,T in R],open(D+'/rows.json','w'));json.dump([q[0] for q in CL],open(D+'/close.json','w'))
+    jobs['mo']=[[f'row{k}',c,y,T,400,ms,cy+(SH.get('ccy',.25) if c[:4]=='cast' else 0),0] for k,(_,_,c,y,T) in enumerate(R)];json.dump([[n,d,T] for n,d,_,_,T in R],open(D+'/rows.json','w'));json.dump([q[0] for q in CL],open(D+'/close.json','w'))
     halves=[('dir_',jobs['dir']),('cl_',jobs['cl']),('mo_',jobs['mo'][:6]),('mo_',jobs['mo'][6:])]
     P=[subprocess.Popen(['nice','-n','5','node','cells.mjs',f'{D}/{p}',json.dumps(j)],cwd='/tmp/gt',env={**os.environ,'GLB':f'/{sp}/k0.glb'},stdout=subprocess.PIPE,stderr=subprocess.STDOUT) for p,j in halves]
     for q in P:

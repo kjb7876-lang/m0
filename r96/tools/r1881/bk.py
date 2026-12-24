@@ -98,7 +98,7 @@ class Boss:
         if v in s.lab:return s.lab[v]
         cut=s.cut(v);a=s.art(v)
         if not cut:s.lab[v]=(['all'],np.where(a[...,3]>8,0,-1));return s.lab[v]
-        P=s.seeds(v);key=hashlib.md5(repr((v,s.m.ART[v],P,s.J[v].get('geo'),s.J[v].get('gc'),s.J[v].get('keep'),s.J[v].get('poly'),s.J[v].get('only'),s.J[v].get('wipe'),s.o('SLIVER',1),'g4')).encode()+(a.tobytes() if getattr(s.m,'FIX',{}).get(v) else b'')).hexdigest()[:12];f=f'{s.out}/cache/lab_{v}_{key}.npz'
+        P=s.seeds(v);key=hashlib.md5(repr((v,s.m.ART[v],P,s.J[v].get('geo'),s.J[v].get('gc'),s.J[v].get('keep'),s.J[v].get('poly'),s.J[v].get('only'),s.J[v].get('wipe'),s.o('SLIVER',1),'g4')+((('peel',s.J[v]['peel']),) if s.J[v].get('peel') else ())).encode()+(a.tobytes() if getattr(s.m,'FIX',{}).get(v) else b'')).hexdigest()[:12];f=f'{s.out}/cache/lab_{v}_{key}.npz'
         if os.path.exists(f):z=np.load(f);s.lab[v]=([str(x) for x in z['n']],z['l']);return s.lab[v]
         if s.J[v].get('only'):n=['body']+[q for q in P if q!='body'];l=np.where(a[...,3]>8,0,-1)   # 조각만 빌려 쓰는 원화: 다각형으로 적은 곳만 떼고 나머지는 버린다
         else:n,l=GC.split(a,P,**s.J[v].get('gc',{}));l=GC.tidy(l,len(n))
@@ -122,6 +122,12 @@ class Boss:
                 if st9[u,4]<big*.02:
                     x0,y0,w0,h0=st9[u,:4];q9=(slice(max(y0-3,0),y0+h0+3),slice(max(x0-3,0),x0+w0+3));m=(L9[q9]==u).astype(np.uint8);r=cv2.dilate(m,np.ones((5,5),np.uint8))-m;t=l[q9][(r>0)&(l[q9]>=0)]
                     if len(t):l[q9][m>0]=np.bincount(t).argmax()
+        pl=s.J[v].get('peel')
+        if pl and 'body' in n:   # 다각형으로 뗀 조각 둘레에 몸 쪽으로 남은 가는 테두리(굵기 2*peel 안쪽)는 닿은 조각에 돌려준다. 먹선이 제 조각에 붙어 다닌다
+            i=n.index('body');m=(l==i).astype(np.uint8);z9=cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(2*pl+1,2*pl+1));t=m&(1-cv2.dilate(cv2.morphologyEx(m,cv2.MORPH_OPEN,z9),np.ones((3,3),np.uint8)));c9,L9,st9,_=cv2.connectedComponentsWithStats(t,connectivity=8)
+            for u in range(1,c9):
+                x0,y0,w0,h0=st9[u,:4];q9=(slice(max(y0-3,0),y0+h0+3),slice(max(x0-3,0),x0+w0+3));m9=(L9[q9]==u).astype(np.uint8);e9=l[q9][(cv2.dilate(m9,np.ones((5,5),np.uint8))-m9)>0];o9=e9[(e9>=0)&(e9!=i)]
+                if len(o9)>=4:l[q9][m9>0]=np.bincount(o9).argmax()
         # 가는 부스러기: 굵기 8 이 안 되면서 다른 조각에 길게 붙은 몸·팔·다리의 실오라기는 붙어 있는 조각으로 넘긴다(손 둘레에 남은 치마 색 같은 것)
         if s.o('SLIVER',1) and not s.J[v].get('only'):
             z9=cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(9,9))
