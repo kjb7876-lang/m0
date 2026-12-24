@@ -77,6 +77,14 @@ for(const [nm,B,D] of [['테두리가 나중인 판',lastBody,lastDome],['테두
  const c=roles([S('수묵 분신',4.4,4.4,{r945Clone:true}),S('가림 유령',4,4,{r350:true}),own('seoha',{spatialRole:null})]);ok('회귀: 자기 분신·가림 유령은 그대로다',c['수묵 분신']==='-'&&c['가림 유령']==='-',c);
  const f=roles([S('뒤',4,4),own('seoha',{spatialRole:null})],'seoha',{fxOn:false}),z=world(null,{player:ME}),L=[S('뒤',4,4),own('seoha',{spatialRole:null})];z.run(L,HINT);ok('회귀: 끄거나 조종 영웅이 3D 가 아니면 그대로다',f['뒤']==='-'&&!L[0].spatialRole,[f,L[0].spatialRole]);
  const q=roles([S('뒤',4,4),own('seoha',{spatialRole:null})],'seoha',{player:{...ME,x:NaN}});ok('경계: 조종 영웅 자리를 모르면 그대로다',q['뒤']==='-',q);
+ {/* 재심사 지적: 몸은 뒤로 갔는데 발밑 고리는 내 영웅 정강이 위에, 지팡이 빛은 정수리 위에 그려졌다 → 그 영웅에 붙은 이펙트도 함께 뒤로 */
+  const F=(tag,x,y,o={},w={})=>cmd(tag,60,20,{sourcePath:'assets/r1041/fx-c4-ground-ring.webp',spatialRole:null,...o},{kind:'effect',id:'r101:aura-back:hero',x,y,...w});
+  const L=[F('고리',4,4),F('선',4,4,{kind:'stroke',sourcePath:null}),S('뒤',4,4,{r720Ally:true}),F('지팡이 빛',4,4,{},{id:'r425:spear-tip'}),F('이름표 막대',4,4,{kind:'fill'},{id:'r1157:tag:1'}),F('글자',4,4,{kind:'text'}),F('날아간 탄',4.6,4.2),F('내 이펙트',5,5),F('앞 고리',6,6),S('앞',6,6),own('seoha',{spatialRole:null})],before=JSON.stringify(L.map(c=>c.owner));
+  const keep=L.map(c=>c.owner);world('seoha',{player:ME}).run(L,HINT);const g=t=>L.find(c=>c.tag===t),deep=t=>g(t).spatialRole==='body'||g(t).owner.groundAligned===true;
+  ok('정상: 뒤에 선 영웅의 발밑 고리는 바닥에, 지팡이 빛은 그 몸과 같은 깊이로 함께 뒤로 간다',g('고리').owner.groundAligned===true&&g('선').owner.groundAligned===true&&g('지팡이 빛').spatialRole==='body'&&g('뒤').spatialRole==='body',L.map(c=>[c.tag,c.spatialRole,c.owner.groundAligned]));
+  ok('정상: 몸 앞에 그리던 빛은 제 몸보다 아주 조금 앞이고 내 영웅보다는 뒤다',(()=>{const o=g('지팡이 빛').owner,d=o.x+o.y;return d>8&&d<8.1;})(),g('지팡이 빛').owner);
+  ok('경계: 이름표·글자·날아간 탄·내 이펙트·앞에 선 영웅의 고리는 그대로다',!['이름표 막대','글자','날아간 탄','내 이펙트','앞 고리'].some(deep),L.filter(c=>deep(c.tag)).map(c=>c.tag));
+  ok('회귀: 함께 쓰는 주인 기록을 제자리에서 바꾸지 않는다',JSON.stringify(keep)===before);}
  const B=[S('뒤',4,4),dome('seoha'),own('seoha',{spatialRole:null})],w=world('seoha',{player:ME}).run(B,HINT);ok('회귀: 층을 옮겨도 3D 는 조종 영웅 몸을 고르고 뒤에 선 영웅은 남는다',w.main==='몸'&&w.alpha===1&&w.left==='뒤',w);}
 // 원인 4 와 같은 뿌리(렌더러 감싸기 순서가 켤 때마다 다름): R350 이 가림 유령을 만든 뒤에 R1139 가 EGO 보호막 그림을 바꾸면, 유령만 옛 결계 원으로 남는다(헤드리스에서 적은 이름·열쇠).
 {const G=(tag,key,al)=>cmd(tag,90,90,{key,sourcePath:'r409:outline:hero:u:'+U+'assets/r1027/barrier.webp:160,160,160,160:11:hero:hwando:b',r409Outlined:'hero',style:{globalAlpha:al}},{kind:'effect',id:'r350:ghost:hero:2',r350:true});

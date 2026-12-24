@@ -69,6 +69,13 @@ const SEVEN=IDS.filter(k=>k!=='seoha'),heroOf=p=>String(p).split('/')[0];
 {const g=env('seoha','seoha-epoch-r949.js');let first=null;S(g).qaRandom(()=>.99);const one=[];for(let i=0;i<8;i++){const n=g.run('asked.length');g.run(`hitEnemy(room.enemies[0],0.1,{kind:'basic',sourceHero:'seoha'})`);one.push(new Set(g.run(`asked.slice(${n})`).map(heroOf).filter(h=>IDS.includes(h))).size);g.step(8);}
  ok('윤서하: 한 번 때릴 때 영웅 한 명치만 부탁한다(전투 중 한꺼번에 받다 멈칫하지 않게)',Math.max(...one)===1,one);}
 
+// 재심사 지적: 한가운데 뒤에 선 영웅이 윤서하와 같은 세로줄에 서서 얼굴·상체가 섞였다 → 어느 쪽을 겨눠도, 몇 명을 불러도 윤서하의 바로 앞·바로 뒤를 비운다.
+{const badF=[],badB=[],all=[];for(let n=1;n<=7;n++)for(let k=0;k<12;k++){const g=env('seoha','seoha-epoch-r949.js',{list:SEVEN.slice(0,n)});g.run(`for(const id of IDS)for(const p of heroPaths(id))arrived.add(p);room.enemies[0].x=10+3*Math.cos(${k}*Math.PI/6);room.enemies[0].y=10+3*Math.sin(${k}*Math.PI/6)`);call(g);
+  const P=S(g).inspect().summons.map(s=>[(s.x-10)-(s.y-10),(s.x-10+s.y-10)/2]);/* 화면 가로·세로(칸) */if(P.length!==n){badF.push(['인원',n,P.length]);continue;}
+  for(const [sx,sy] of P){all.push(Math.hypot(sx/2,sy));if(sy>.3&&Math.abs(sx)<.7)badF.push([n,k,+sx.toFixed(2),+sy.toFixed(2)]);if(sy<-.3&&sy>-1.7&&Math.abs(sx)<.7)badB.push([n,k,+sx.toFixed(2),+sy.toFixed(2)]);}}
+ ok('윤서하: 부른 영웅이 바로 앞에 서서 윤서하를 가리지 않는다(1~7명, 12방향)',!badF.length,[badF.length,badF.slice(0,5)]);
+ ok('윤서하: 바로 뒤에 붙어 서서 얼굴·상체와 섞이지 않는다(1~7명, 12방향)',!badB.length,[badB.length,badB.slice(0,5)]);}
+
 // ── EGO R ──
 {const g=env('hwando','ego-summon-r1157.js',{ego:true}),E=g.__STORYWORLD_EGO_SUMMON_R1157__;E.qaRandom(()=>.5);E.qaSummon();g.step(8);let L=g.look();
  ok('EGO: 부른 영웅의 몸 그림이 아직이면 고리·이름표를 먼저 세우지 않는다',L.length===1&&empty(L.map(v=>({...v,marks:v.names.some(n=>/sig-aura/.test(n))?1:0}))).length===0,L);
@@ -103,4 +110,16 @@ const SEVEN=IDS.filter(k=>k!=='seoha'),heroOf=p=>String(p).split('/')[0];
  const at=()=>{const v=R.stand?.(g.pb);return v?[+v.x.toFixed(2),+v.y.toFixed(2)].join():null;},a0=at();g.run('time+=.05;pb.x=6;pb.moving=true');const a1=at();g.run('time+=.05;pb.x=7.2');const a2=at();g.run('time+=.05;pb.x=7.5');const a3=at();g.run('time+=.2');const a4=at();
  ok('규칙: 걷는 동안은 떠난 자리, 2칸 넘게 벌어지거나 멈추면 새 자리를 답한다',a0==='5,5'&&a1==='5,5'&&a2==='7.2,5'&&a3==='7.2,5'&&a4==='7.5,5',[a0,a1,a2,a3,a4]);
  ok('규칙: 3D 로 그리는 조종 영웅·빈 값에는 제자리를 답하고 몸을 바꾸지 않는다',(()=>{g.run(`window.__STORYWORLD_HWANDO3D_R1302__={on:()=>true,heroes:()=>IDS}`);const v=R.stand?.(g.run('me')),k=g.run('JSON.stringify([pb.x,pb.y,pb.moving,pb.direction])');R.stand?.(g.pb);return v&&v.x===10&&v.y===10&&k===g.run('JSON.stringify([pb.x,pb.y,pb.moving,pb.direction])')&&R.stand(null)===null;})());}
+// ── 배치 영웅(R720): 재심사 지적 — 라우렌이 조종 영웅 뒤에 서면 발밑 보라 고리가 조종 영웅 정강이 위로 그려졌다. 고리는 바닥에 눕고, 실제로 그려진 몸 자리를 따라야 한다 ──
+{const src=C('hero-defense-r720.js'),at=src.indexOf('function drawAlly(p)'),fn=src.slice(at,src.indexOf('\n// R1148',at));
+ const mk=({scope=true,stand=null}={})=>{const rec=[],g={Math,Array,window:{},rec};vm.createContext(g);vm.runInContext(`var own=null,at=null,RING_SECS=4,zoom=1,TILE=34,stats={draws:0,heroDraws:0},fail=e=>{throw e;},fin=Number.isFinite,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),G=(f,d)=>{try{return f();}catch(_){return d;}};
+  var st={slots:[{hero:'lauren'}]},allies=[{x:6,y:5,ringAt:-9,face:null,loadAt:0,prop:null,body:{x:6,y:5}}],P={r720Slot:0};allies[0].prop=P;var heroArt={lauren:{idle:{front:'lauren/idle-front'}}};
+  var slotStats=()=>({lv:2,radius:3}),stage=()=>({centre:0,arena:0}),now=()=>9,actorHeight=()=>66,project=(x,y)=>({x:(x-y)*34+480,y:(x+y)*17}),anchorOf=()=>({x:6,y:5}),info=()=>({color:'#b98cff'}),X1153=()=>({deploy:(x,y)=>rec.push({k:'deploy',x,y,own})}),baseOf=h=>h,readyImage=()=>({}),load=()=>{},as=(a,f)=>f(),drawHero=()=>rec.push({k:'body',x:allies[0].body.x,y:allies[0].body.y,own}),formFx=()=>{},allyMark=()=>{},sideOf=()=>null,sideHold=()=>false;
+  var ctx={save(){},restore(){},beginPath(){},setLineDash(){},ellipse(x,y){at=[x,y];},fill(){rec.push({k:'ring',x:at[0],y:at[1],own});},stroke(){rec.push({k:'ring',x:at[0],y:at[1],own});},fillRect(){rec.push({k:'level',own});}};`,g);
+  if(scope)vm.runInContext('ctx.scope=(o,f)=>{const p=own;own=o;try{return f();}finally{own=p;}}',g);if(stand)g.window.__STORYWORLD_HERO2D_RULES_R1374__={stand:()=>stand};
+  vm.runInContext(fn+'\ndrawAlly(P);',g);return {rec,of:k=>rec.filter(r=>r.k===k)};};
+ const a=mk(),R=[...a.of('ring'),...a.of('deploy')];ok('배치: 발밑 고리는 바닥에 눕고 배치 영웅 자리에 묶인다(앞에 선 조종 영웅 정강이를 덮지 않게)',R.length===3&&R.every(r=>r.own&&r.own.groundAligned===true&&r.own.kind==='contact'&&r.own.x===6&&r.own.y===5),R);
+ ok('배치: 몸과 레벨 눈금은 바닥에 눕히지 않고, 고리가 몸보다 먼저다',a.of('body').length===1&&!a.of('body')[0].own&&a.of('level').length===4&&a.of('level').every(r=>!r.own)&&a.rec.findIndex(r=>r.k==='body')>=3,a.rec);
+ const m=mk({stand:{x:5,y:5}}),q=[...m.of('ring'),...m.of('deploy')];ok('배치: 몸이 떠난 자리에 서 있으면 고리도 그 자리에 있다',q.length===3&&q.every(r=>r.x===480&&r.y===170&&r.own&&r.own.x===5&&r.own.y===5),q);
+ const n=mk({scope:false});ok('배치: 묶음 기능이 없는 옛 그리기에서도 고리와 몸이 그대로 나온다',n.of('ring').length===2&&n.of('deploy').length===1&&n.of('body').length===1,n.rec);}
 console.log(`${pass}/${pass+fail}`);process.exit(fail?1:0);

@@ -122,10 +122,14 @@ function startCollapse(base){return {...base,kind:'collapse',pulses:0,marks:[],s
 function startArbelia(base,d){const o=base.owner;if(realArbelia())return null;if(!Object.values(ARB_ART).every(ready)){ask([...Object.values(ARB_ART),ARB_ORB],'arb');return null;}
  const p=freeSpot(o,d.a-Math.PI/2,ARB_OFF),ent={id:'r949:arbelia',name:ARB_NAME,x:p.x,y:p.y,flip:false,pose:'idle',poseUntil:-1e9};
  const x={...base,kind:'arbelia',ent,casts:[],next:0};x.props=[mkProp('arbelia',ent,0)];addProp(x,x.props[0]);blinkAt(ent.x,ent.y,1.7);return x;}
+// R1787: 둘러선 자리를 조금 돌려 윤서하의 바로 앞(화면 아래)을 비우고, 바로 뒤에 오는 한 명은 한 칸 더 물린다 — 같은 세로줄에 붙어 서면 윤서하의 얼굴·상체를 가리거나 섞였다.
+const HERO_CLEAR=.4,HERO_BACK=2.6,signed=a=>Math.atan2(Math.sin(a),Math.cos(a));
+function heroSlots(a,n){const step=Math.min(2,2*Math.PI/n),L=Array.from({length:n},(_,i)=>a+Math.PI+(i-(n-1)/2)*step),near=L.map(v=>signed(v-Math.PI/4)).reduce((m,v)=>Math.abs(v)<Math.abs(m)?v:m),c=Math.min(step/2,HERO_CLEAR),turn=Math.abs(near)<c?(near<0?-1:1)*(c-Math.abs(near)):0;
+ return L.map(v=>({ang:v+turn,r:Math.abs(signed(v+turn+Math.PI*3/4))<HERO_CLEAR?HERO_BACK:HERO_OFF}));}
 function startHeroes(base,d){if(typeof basicAttack!=='function'||typeof drawHero!=='function')return null;const real=P();if(!real||real.r720Ally)return null;/* 조종 중인 서하만 영웅을 부른다(배치된 서하 몸은 시간 붕괴로) */
  const LS=L1025(real);let pool,cap;if(LS){pool=LS;cap=LS.length;}else{if(!trio||!trio.length)trio=pickTrio();pool=[...trio.filter(k=>O1025(k)),...others().filter(k=>!trio.includes(k))];cap=HERO_N;}const pickd=[];for(const id of pool){if(pickd.length>=cap)break;if(heroReady(id))pickd.push(id);else heroLoad(id);}
- if(!pickd.length)return null;const o=base.owner,x={...base,kind:'heroes',summons:[]};x.props=[];
- pickd.forEach((id,i)=>{const ang=d.a+Math.PI+(i-(pickd.length-1)/2)*Math.min(2.0,2*Math.PI/pickd.length),ox=Math.cos(ang)*HERO_OFF,oy=Math.sin(ang)*HERO_OFF,p=freeSpot(o,ang,HERO_OFF),s={hero:id,x:p.x,y:p.y,ox,oy,beat:base.t0+.8+i*.35,body:null,idx:i};
+ if(!pickd.length)return null;const o=base.owner,x={...base,kind:'heroes',summons:[]};x.props=[];const slots=heroSlots(d.a,pickd.length);
+ pickd.forEach((id,i)=>{const {ang,r}=slots[i],ox=Math.cos(ang)*r,oy=Math.sin(ang)*r,p=freeSpot(o,ang,r),s={hero:id,x:p.x,y:p.y,ox,oy,beat:base.t0+.8+i*.35,body:null,idx:i};
   s.body=mkBody(id,s);if(!s.body)return;x.summons.push(s);const pr=mkProp('hero',s,i);x.props.push(pr);addProp(x,pr);blinkAt(s.x,s.y,1);});
  if(!x.summons.length){dropProps(x);return null;}trio=null;return x;}
 function fire(kind,o,tg){const t=T(),d=dirTo(o,tg),base={owner:o,t0:t,until:t+DUR,power:ap(),room:curRoom(),props:[],seed:(stats.procTotal*7919)%360};let x=null;
