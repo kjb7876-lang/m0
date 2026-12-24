@@ -18545,7 +18545,10 @@
     "first-hud-r2069.js",
     "first-sound-r2073.js",
     "first-tale-r2067.js",
-    "story-note-r2068.js"
+    "story-note-r2068.js",
+    "assets/r2001/ep1b01-nameless-dread.glb",
+    "assets/r2002/ep1b02-mold-waste-sack.glb",
+    "assets/r2008/ep1b04-living-stomach.glb"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -19620,5 +19623,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "b20bef5e664033dd22e883639ace7107699f23fb01f57ea5c6956b126e74268d"
+  "runtimeManifestSHA256": "e743648464079a1562e6cb9fd6dc2eda4208823629dafa7794e966ab891728ea"
 }

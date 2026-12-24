@@ -23,7 +23,7 @@ async function run(o,e,src){const w=world(o),asked=spy(w);w.draw({id:'t1',hp:9,.
 // 지금 저장소에 있는 새 몹(R1791~)의 표: 종류 → [파일, 이름]
 function siblings(){const s=read(CS+'mob-3d-hf-r1410.js'),o={};for(const m of s.matchAll(/^TABLE\.(\w+)=\['(assets\/r(?:179|180)\d\/[^']+)',\/\(\?!\)\/,'([^']+)',false\]/gm))o[m[1]]=[m[2],m[3]];
  const t=s.match(/const NEW3D=\{([\s\S]*?)\n\};/);if(t)for(const m of t[1].matchAll(/^\s*(\w+):\{glb:'([^']+)',name:'([^']+)'/gm))o[m[1]]=[m[2],m[3]];return o;}
-/* spec: {round,kind,name,zone,glb,art(원화 폴더),src?(2D 가 쓰는 예전 그림들),old?(['r1317:extSignal']),oldGlb?,others?(다른 이름들),mid?:같은 이름의 중간보스가 따로 쓰는 종류,eye:[lo,hi],turn:도, turnMax?,H:[lo,hi],tri?:[lo,hi],float?:떠 있는 몹이면 바닥에서 띄운 최소 높이, low?:바닥 허용, deathLow?} */
+/* spec: {round,kind,name,zone,glb,art(원화 폴더),src?(2D 가 쓰는 예전 그림들),old?(['r1317:extSignal']),oldGlb?,others?(다른 이름들),mid?:같은 이름의 중간보스가 따로 쓰는 종류,eye:[lo,hi],turn:도, turnMax?,H:[lo,hi],tri?:[lo,hi],float?:떠 있는 몹이면 바닥에서 띄운 최소 높이, low?:바닥 허용, deathLow?, reach?:[lo,hi] 공격이 닿는 순간 몸 앞끝(m, 영웅은 약 .75 앞), hitY?:[lo,hi] 그 끝의 높이} */
 async function suite(S,shape){
  const home=x=>room0(S.zone,x),ART=S.art+(S.artFile||'walk_side6.webp'),SRC=[ART,...(S.src||[]),'r409:o:1'],OLD=S.old||[],oldAsked=q=>q.asked.filter(x=>OLD.includes(x)).length;
  // ① 판정
@@ -52,6 +52,7 @@ async function suite(S,shape){
  for(const c of ['Idle','Walk','Attack','Hit'])for(const lo of range(c,P=>mm(P,1)[0])){ok(lo>-(S.low??.04),'바닥을 뚫지 않음 '+c+' '+lo.toFixed(3));if(S.float!=null&&c!=='Hit'&&c!=='Attack')ok(lo>=S.float,'떠 있음 '+c+' '+lo.toFixed(3));if(S.float==null&&(c==='Idle'||c==='Walk'))ok(lo<.05,'발이 땅에 닿음 '+c+' '+lo.toFixed(3));}
  {const lo=range('Death',P=>mm(P,1)[0]);ok(Math.min(...lo)>-(S.deathLow??.09),'죽을 때 바닥을 뚫지 않음 '+Math.min(...lo).toFixed(3));const E=M.pose('Death',dur.Death*.99);ok(mm(E,1)[0]<.04,'쓰러진 몸이 바닥에 닿음 '+mm(E,1)[0].toFixed(3));ok(mm(E,1)[1]<(S.flat??.62)*mm(rest,1)[1],'낮게 쓰러짐 '+mm(E,1)[1].toFixed(2));}
  {const a=M.pose('Walk',0),z=M.pose('Walk',dur.Walk);let d=0;for(let i=0;i<a.length;i++)d=Math.max(d,Math.hypot(a[i][0]-z[i][0],a[i][1]-z[i][1],a[i][2]-z[i][2]));ok(d<.02,'걷기 이음 '+d.toFixed(3));}
+ if(S.reach){const P=M.pose('Attack',.5),z=mm(P,2)[1],tip=P.filter(p=>p[2]>z-.12),y=tip.reduce((a,p)=>a+p[1],0)/tip.length;ok(z>=S.reach[0]&&z<=S.reach[1],'닿는 순간 끝이 영웅 자리에 닿고 지나치지 않음 '+z.toFixed(2));if(S.hitY)ok(y>=S.hitY[0]&&y<=S.hitY[1],'닿는 높이 '+y.toFixed(2));}
  if(shape)await shape({M,dur,rest,range,mm,span,ok,eq,near});
  {const out=cp.execFileSync(process.execPath,[ROOT+'/r96/qa/r1339/stretch-check.mjs',RT+S.glb],{encoding:'utf8'}),g=k=>Number(out.match(new RegExp(k.replace('.','\\.')+'=\\s*([\\d.]+)'))[1]);ok(g('slab%')<=.6&&g('p99.9')<=.05&&g('gap')<=.02,'늘어남 '+out.trim());}
 }
