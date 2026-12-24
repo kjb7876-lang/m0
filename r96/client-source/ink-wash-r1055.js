@@ -14,7 +14,7 @@
 //  · 기본 켜짐이 낮은 사양을 느리게 하지 않게 성능 1·2단계(휴대폰 자동의 가장 낮은 단계 포함)는 아예 계산하지 않는다(K=0, 재질도 건드리지 않음). 3·4단계는 종이 결만, 5단계부터 전체.
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_INK_WASH_R1055__)return;
-const REV='R1055-ink-wash-4',KEY='storyworld.r1055.inkWash';
+const REV='R1055-ink-wash-5',KEY='storyworld.r1055.inkWash';
 const MODES=Object.freeze(['off','east','all']),ZONES=Object.freeze(['last302','last303']);
 // 화풍(사용자 2026-11-15 12:36Z "눈조금덜아프고 퀄리티높아보이게 여러 유명화풍참고"): 낱알 그레인·끊기는 농담 단계·거친 먹선을 없애고 대비를 눌렀다.
 //  값은 '먹·중간·종이 3점 농담 + 원래 색 조금' 으로만 다르다(이름은 참고한 화풍의 느낌일 뿐, 특정 그림을 베끼지 않는다).
@@ -57,7 +57,7 @@ function tone(rgb,lv,k=1,pp=.5,style){const S=styleOf(style===undefined?prefs.st
 function uniformsFor(style){const S=styleOf(style),f=v=>num(+v,0);return {ink:S.ink.map(f),mid:S.mid.map(f),pap:S.pap.map(f),tint:S.tint.map(f),a:[S.gamma,S.keep,S.floor,S.ceil].map(f),b:[S.line,S.grain,S.haze,S.border].map(f),c:[S.accent,S.ref].map(f)};}
 
 const GLSL=`uniform float r1055K;uniform float r1055Lv;uniform vec2 r1055Res;
-uniform vec3 r1055SI;uniform vec3 r1055SM;uniform vec3 r1055SP;uniform vec3 r1055ST;uniform vec4 r1055SA;uniform vec4 r1055SB;uniform vec2 r1055SC;
+uniform vec3 r1055SH;uniform vec3 r1055SI;uniform vec3 r1055SM;uniform vec3 r1055SP;uniform vec3 r1055ST;uniform vec4 r1055SA;uniform vec4 r1055SB;uniform vec2 r1055SC;
 float r1055H(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float r1055N(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(r1055H(i),r1055H(i+vec2(1.,0.)),f.x),mix(r1055H(i+vec2(0.,1.)),r1055H(i+vec2(1.,1.)),f.x),f.y);}
 vec3 r1055Wash(vec3 r1055c){
@@ -81,13 +81,16 @@ vec3 r1055Wash(vec3 r1055c){
   float lg=log(L+.02);float e=length(vec2(dFdx(lg),dFdy(lg)));e=smoothstep(.3,1.1,e);
   o=mix(o,ink,clamp(e*r1055SB.x,0.,.6)*(1.-warm));
   o=mix(o,ink,bm);}
- return clamp(mix(c,o,k),0.,1.);}
+ return clamp(mix(c,o,k)*mix(vec3(1.),r1055SH,k),0.,1.);}
 `;
 const CALL='\n#define r1055Ink(c) r1055Wash(c)\ngl_FragColor.rgb=r1055Ink(gl_FragColor.rgb);\n',A_LIGHT='gl_FragColor.rgb*=r451Light();',A_CS='#include <colorspace_fragment>';
+// 지역 빛깔(R1740): 꾸민 지역이 고른 옅은 물감 한 겹. 먹빛 계산이 끝난 뒤에 곱해야 색이 남는다(앞에 곱하면 먹빛이 회갈색으로 되돌린다). 표에 없는 지역은 1.
+const HUE1=Object.freeze([1,1,1]);
+function hue(){let h=null;try{h=window.__STORYWORLD_STORY_SET_R1740__?.hue?.();}catch(e){fail(e);}return Array.isArray(h)&&h.length===3?h.map(v=>clamp(num(v,1),.5,1.7)):HUE1;}
 let U=null;
 const vec=(T,n,a)=>{const C=n===2?T?.Vector2:n===3?T?.Vector3:T?.Vector4;if(C)return new C(...a);const o={x:a[0],y:a[1],z:a[2],w:a[3],set(...v){this.x=v[0];this.y=v[1];this.z=v[2];this.w=v[3];return this;}};return o;};
 function uniforms(T){if(U)return U;const u=uniformsFor(prefs.style);
- U={r1055K:{value:0},r1055Lv:{value:1},r1055Res:{value:vec(T,2,[1280,720])},r1055SI:{value:vec(T,3,u.ink)},r1055SM:{value:vec(T,3,u.mid)},r1055SP:{value:vec(T,3,u.pap)},r1055ST:{value:vec(T,3,u.tint)},
+ U={r1055K:{value:0},r1055Lv:{value:1},r1055SH:{value:vec(T,3,[1,1,1])},r1055Res:{value:vec(T,2,[1280,720])},r1055SI:{value:vec(T,3,u.ink)},r1055SM:{value:vec(T,3,u.mid)},r1055SP:{value:vec(T,3,u.pap)},r1055ST:{value:vec(T,3,u.tint)},
   r1055SA:{value:vec(T,4,u.a)},r1055SB:{value:vec(T,4,u.b)},r1055SC:{value:vec(T,2,u.c)}};return U;}
 function applyStyle(){try{if(!U)return;const u=uniformsFor(prefs.style);U.r1055SI.value.set(...u.ink);U.r1055SM.value.set(...u.mid);U.r1055SP.value.set(...u.pap);U.r1055ST.value.set(...u.tint);U.r1055SA.value.set(...u.a);U.r1055SB.value.set(...u.b);U.r1055SC.value.set(...u.c);}catch(e){fail(e);}}
 // 셰이더에 먹빛 계산을 한 번만 끼운다. R451 빛 곱이 있으면 그 뒤, 없으면 색공간 변환 뒤. 자리가 없으면 그대로 둔다.
@@ -127,7 +130,7 @@ function patchNow(r){if(disposed||!(K>0)||!r?.T||!r.scene)return false;const ss=
 function update(r,frame){const zone=typeof room!=='undefined'&&room?room.id:null,lv=level(stepNow()),want=lv!=='off'&&wants(zone,frame?.layer),u=uniforms(r.T),t=performance.now();
  const dt=clamp(num((t-lastT)/1000,0),0,.25);lastT=t;K=clamp(num(K+((want?1:0)-K)*clamp(dt*4,0,1)),0,1);if(!want&&K<.004)K=0;
  u.r1055K.value=K;if(K<=0)return;stats.onFrames++;
- u.r1055Lv.value=lv==='full'?1:0;
+ u.r1055Lv.value=lv==='full'?1:0;u.r1055SH.value.set(...hue());
  const cv=r.renderer?.domElement,w=num(cv?.width,1280),h=num(cv?.height,720);u.r1055Res.value.set(clamp(w,1,16384),clamp(h,1,16384));
  const ss=sceneSig(r);if(ss!==scanSig||t>=nextScan){scanSig=ss;nextScan=t+500;stats.scans++;patchScene(r);}}
 
@@ -157,6 +160,6 @@ function settingsLater(){settingsRow();try{queueMicrotask(settingsRow);}catch(_)
 try{if(typeof showSettings==='function'){const base=showSettings;showSettings=function(...a){const r=base.apply(this,a);try{settingsLater();}catch(e){fail(e);}return r;};}}catch(e){fail(e);}
 
 function dispose(){disposed=true;try{clearInterval(timer);}catch(_){}try{if(U)U.r1055K.value=0;}catch(_){}K=0;}
-window.__STORYWORLD_INK_WASH_R1055__=Object.freeze({revision:REV,storageKey:KEY,modes:MODES,zones:ZONES,styles:STYLES,GLSL,uniformsFor,prefs:()=>({...prefs}),defaultStyle:DEF_STYLE,set,wants,level,tone,inject,patchNow,settingsRow,
+window.__STORYWORLD_INK_WASH_R1055__=Object.freeze({revision:REV,storageKey:KEY,modes:MODES,zones:ZONES,styles:STYLES,GLSL,uniformsFor,prefs:()=>({...prefs}),defaultStyle:DEF_STYLE,set,wants,level,tone,hue,inject,patchNow,settingsRow,
  inspect:()=>({revision:REV,prefs:{...prefs},k:K,level:U?(U.r1055Lv.value>.5?'full':'paper'):null,stats:{...stats},lastError}),dispose});
 })();

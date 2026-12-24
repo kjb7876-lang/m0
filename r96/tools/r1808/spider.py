@@ -1,4 +1,5 @@
 """R1808 진흙등 거미 — 2D 원화(R1452 02) 그대로의 입체. 앞 +Z, 석등 꼭대기까지 약 1.25m, 가장 낮은 발끝 y=0"""
+import os,sys;sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../r1806'))   # 조각·물감·굽기 도구는 r1806 것을 같이 쓴다
 from lib import *
 from sw import SW
 from mo import Rx,Ry,Rz
@@ -9,8 +10,8 @@ R.add('root',V(0,0,0),V(0,.1,0));R.add('body',V(0,.52,0),V(0,.52,.2),'root');R.a
 R.add('head',V(0,.60,.34),V(0,.56,.58),'body')
 for s,q in (('L',1),('R',-1)):R.add('fang'+s,V(.080*q,.54,.585),V(.03*q,.25,.70),'head')
 # 다리: 뿌리(몸)·무릎·마디·발끝. 넷씩 번갈아 딛도록 이름은 앞에서 뒤로 1~4
-LEG={1:(V(.22,.50,.27),V(.400,.675,.47),V(.475,.35,.615),V(.470,0,.685),.084),2:(V(.28,.52,.10),V(.545,.69,.24),V(.695,.35,.31),V(.725,0,.35),.076),
-     3:(V(.28,.53,-.10),V(.57,.71,-.21),V(.735,.36,-.31),V(.765,0,-.37),.074),4:(V(.21,.52,-.30),V(.42,.69,-.56),V(.52,.35,-.74),V(.54,0,-.84),.078)}
+LEG={1:(V(.22,.50,.27),V(.440,.690,.49),V(.590,.37,.690),V(.655,0,.845),.084),2:(V(.28,.52,.10),V(.590,.715,.25),V(.815,.38,.355),V(.935,0,.43),.076),
+     3:(V(.28,.53,-.10),V(.61,.735,-.23),V(.850,.39,-.36),V(.975,0,-.45),.074),4:(V(.21,.52,-.30),V(.45,.71,-.58),V(.61,.38,-.82),V(.69,0,-.985),.078)}
 def leg(s,i):q=1 if s=='L' else -1;a,b,c,d,r=LEG[i];m=V(q,1,1);return a*m,b*m,c*m,d*m,r
 for s in 'LR':
     for i in (1,2,3,4):
@@ -44,14 +45,14 @@ def chips(o,H,W,hm,wm,r):
     m=np.zeros((H,W),np.uint8);sh=np.zeros((H,W),np.uint8)
     for _ in range(max(2,int(hm*wm/.012))):
         y,x=r.uniform(.12,.72)*H,r.rand()*W;n=8;a=np.sort(r.rand(n))*6.283;q=np.stack([x+np.cos(a)*r.uniform(.009,.020,n)*W/wm,y+np.sin(a)*r.uniform(.011,.026,n)*H/hm],1).astype(np.int32);cv2.fillPoly(m,[q],255,cv2.LINE_AA);cv2.fillPoly(sh,[q+[0,int(.004*H/hm)+1]],255,cv2.LINE_AA)
-    a=(m/255.)[...,None];s_=(sh/255.)[...,None]*(1-a);l=(o@np.array([.3,.59,.11]))[...,None];return (o*(1-.55*s_))*(1-a)+np.array([186,128,88.])*(l/np.median(l))**.6*a
+    a=(m/255.)[...,None];s_=(sh/255.)[...,None]*(1-a);l=(o@np.array([.3,.59,.11]))[...,None];return (o*(1-.55*s_))*(1-a)+np.array([182,140,108.])*(l/np.median(l))**.6*a
 def scr(o,H,W,hm,wm,r):
     """집게: 세로 결과 밝은 긁힘"""
     m=np.zeros((H,W),np.float32)
     for _ in range(46):
         y,x=r.rand()*H*.8,r.rand()*W;L=r.uniform(.02,.06)*H/hm;cv2.line(m,(int(x),int(y)),(int(x+r.uniform(-.006,.006)*W/wm),int(y+L)),float(r.choice([-1.,-1.,1.])),1,cv2.LINE_AA)
     return o*(1+.30*np.clip(m,-1,1))[...,None]
-WH=(214,196,180);DK=(66,46,40)
+WH=(240,226,208);DK=(66,46,40)
 def flakes(o,H,W,hm,wm,r):
     """갈라진 흙: 굵은 금과 조각마다 다른 밝기, 금 아래쪽 밝은 턱"""
     n=max(6,int(hm*wm/.0052));p=r.rand(n,2)*[hm,wm];yy,xx=np.mgrid[0:H,0:W];yy=yy*hm/H;xx=xx*wm/W;ph=r.rand(8)*6.3
@@ -59,8 +60,8 @@ def flakes(o,H,W,hm,wm,r):
     d=np.stack([np.hypot(yy-a,xx-b) for a,b in p],-1);i=np.argsort(d,-1)[...,:2];e=np.take_along_axis(d,i,-1);w=e[...,1]-e[...,0];k=.90+.20*r.rand(n)[i[...,0]]
     md=np.median(o.reshape(-1,3),0);o=o*.42+md*.58
     line=np.clip(1-w/.0050,0,1);lip=np.clip(1-np.abs(w-.011)/.006,0,1)*.12;return o*(k*(1-.70*line)+lip)[...,None]
-P_mud=lambda g=1.,rim=.35:Paint(['mud1','mud3'],len_=.40,wid=.17,grain=.05,gain=g*.86,rim=rim,rimw=.010,fn=flakes)
-P_wall=lambda g=1.:Paint(['wall1','wall2','wall1'],tint=(1.08,.98,.88),sat=1.1,len_=.20,wid=.16,grain=.07,line=.35,gain=g,rim=.35,rimw=.008)
+P_mud=lambda g=1.,rim=.35:Paint(['mud1','mud3'],len_=.40,wid=.17,grain=.05,sat=.80,gain=g*.90,rim=rim,rimw=.010,fn=flakes)
+P_wall=lambda g=1.:Paint(['wall1','wall2','wall1'],tint=(1.02,.98,.93),sat=.72,len_=.20,wid=.16,grain=.07,line=.35,gain=g,rim=.35,rimw=.008)
 P_str=lambda g=1.:Paint(['strH1','strH2'],len_=.26,wid=.46,grain=.05,gain=g,rim=.30,rimw=.008)
 P_belly=lambda g=1.:Paint('belly',len_=.30,wid=.14,grain=.08,line=.3,gain=g)
 P_fur=lambda g=1.:Paint(['fur2','crown'],len_=.17,wid=.09,grain=.08,line=.5,gain=g)
@@ -76,18 +77,18 @@ nu=36;tl=.20
 # 배 밑
 skin([ring(.33,0,-.04,.02,.02,nu,1),ring(.335,0,-.04,.17,.22,nu,1),ring(.40,0,-.03,.30,.36,nu,2),ring(.50,0,-.02,.365,.42,nu,3),ring(.60,0,-.02,.375,.43,nu,4)][::-1],Wm,P_belly(.82),(0,.55,0),'belly')
 # 지층: 층마다 아래로 조금 벌어지는 띠, 사이에 어두운 턱
-LAY=[(.455,.560,.375,.430,.375,.430),(.535,.635,.405,.460,.395,.448),(.610,.700,.412,.464,.392,.440),(.675,.765,.402,.448,.375,.420),(.740,.830,.385,.428,.350,.396),(.805,.900,.358,.402,.318,.362)]
-SC=[((150,112,92),.95),((214,160,122),1.06),((168,152,146),1.0),((196,120,82),1.0),((176,160,152),1.04),((214,160,122),1.0)]
+LAY=[(.455,.560,.375,.430,.375,.430),(.535,.635,.405,.460,.395,.448),(.610,.700,.412,.464,.392,.440),(.675,.765,.402,.448,.375,.420),(.740,.830,.385,.428,.350,.396),(.800,.890,.362,.404,.325,.366),(.860,.940,.334,.372,.292,.328),(.910,.985,.300,.334,.252,.282),(.955,1.022,.258,.288,.205,.230),(.995,1.050,.208,.232,.150,.168)]
+SC=[((150,112,92),.95),((214,160,122),1.06),((168,152,146),1.0),((196,120,82),1.0),((176,160,152),1.04),((206,160,128),1.0),((172,150,138),1.02),((198,136,102),1.0),((180,162,150),1.04),((208,166,134),1.04)]
 def wash(col):
     c=np.array(col,np.float32)
     def f(o,H,W,hm,wm,r):
         l=(o@np.array([.3,.59,.11]))[...,None];m=float(np.median(l));o=o*.45+c*(l/m)*(m/float(c@np.array([.3,.59,.11])))*.55
         yy,xx=np.mgrid[0:H,0:W];yy=yy*hm/H;xx=xx*wm/W;ph=r.rand(4)*6.3;q=yy+.007*np.sin(xx*31+ph[0])+.004*np.sin(xx*73+ph[1])+.002*np.sin(xx*160+ph[2]);t=q/.021+ph[3];b=(np.floor(t)*.618+ph[0])%1;e=t%1
-        return o*(.84+.30*b+.16*np.clip(1-e/.16,0,1)-.42*np.clip((e-.84)/.16,0,1))[...,None]
+        return o*(.90+.19*b+.14*np.clip(1-e/.16,0,1)-.62*np.clip((e-.78)/.22,0,1))[...,None]
     return f
 for n_,(y0,y1,a0,b0,a1,b1) in enumerate(LAY):
-    cz=-.03-.012*n_;col,gg=SC[n_];pt=Paint(['strH1','strH2'],len_=.13,wid=.50,grain=.06,gain=gg*1.06,sat=1.12,rim=.45,rimw=.010,line=.10,fn=wash(col))
-    skin([ring(y1+.012,.0,cz,a1*.82,b1*.82,nu,30+n_,.03,tl),ring(y1,.0,cz,a1,b1,nu,30+n_,.04,tl),ring(lerp(y0,y1,.5),0,cz,(a0+a1)/2*1.03,(b0+b1)/2*1.03,nu,30+n_,.05,tl),ring(y0+.004,0,cz,a0*1.02,b0*1.02,nu,40+n_,.13,tl),ring(y0+.018,0,cz,a0*.86,b0*.86,nu,40+n_,.06,tl)],Wm,pt,(0,.50+.055*n_,-.03),'strata')
+    cz=-.03-.012*n_;col,gg=SC[n_];pt=Paint(['strH1','strH2'],len_=.13,wid=.50,grain=.06,gain=gg*1.06,sat=.74,rim=.55,rimw=.012,line=.10,fn=wash(col))
+    skin([ring(y1+.012,.0,cz,a1*.82,b1*.82,nu,30+n_,.03,tl),ring(y1,.0,cz,a1,b1,nu,30+n_,.05,tl),ring(lerp(y0,y1,.5),0,cz,(a0+a1)/2*1.03,(b0+b1)/2*1.03,nu,30+n_,.05,tl),ring(y0+.004,0,cz,a0*1.045,b0*1.045,nu,40+n_,.17,tl),ring(y0+.018,0,cz,a0*.86,b0*.86,nu,40+n_,.06,tl)],Wm,pt,(0,.50+.055*n_,-.03),'strata')
 def terrace(cx,cz,a,b,y,h,sd,nu=28,tilt=0.,dome=.012,arc=None,drop=.55,g=1.):
     """갈라진 흙 윗면 + 무너진 절벽 + 처마처럼 나온 들쭉날쭉한 끝"""
     r=np.random.RandomState(sd);j=1+.20*(r.rand(nu+1)-.5);j[1::2]-=.05;j[-1]=j[0];th=np.linspace(-np.pi,np.pi,nu+1);wob=1+.13*np.sin(2*th+sd)+.12*np.sin(3*th+2.1*sd)+.07*np.sin(5*th+sd*.7);k=j*wob
@@ -106,14 +107,9 @@ def terrace(cx,cz,a,b,y,h,sd,nu=28,tilt=0.,dome=.012,arc=None,drop=.55,g=1.):
     fl=np.where(np.arange(nu+1)%2==0,.045,-.055)*(.6+.8*r.rand(nu+1));fl[-1]=fl[0]
     def ff(f,dy,q,jit=0.):p=rr(f,dy,jit);c_=np.array([cx,0,cz]);d=(p-c_)*[1,0,1];p=p+d*(fl*q)[:,None];p[-1]=p[0];return p
     skin([rr(1.03,0),rr(1.05,-.018),ff(.965,-.034,.6),ff(1.02,-h*.42,1.),ff(1.15,-h*.76,1.2),ff(1.34,-h,1.5,h*drop)],Wt,P_wall(.95*g),c,'cliff')
-terrace(-.055,-.120,.270,.215,1.055,.30,3,nu=36,tilt=-.05,g=1.0)
-terrace(.050,.110,.235,.150,.950,.22,5,nu=30,tilt=.10,g=.97)
-terrace(-.240,.085,.110,.115,.880,.17,11,nu=20,tilt=.16,g=.95)
-terrace(.050,-.375,.170,.080,.935,.22,17,nu=22,tilt=-.10,g=.94)
-terrace(-.290,-.17,.075,.110,.965,.24,21,nu=16,tilt=.20,g=.93)
-terrace(.325,.050,.070,.090,.905,.20,14,nu=16,tilt=-.22,dome=.004,g=.92)
-# 침식되고 남은 작은 봉우리들: 납작한 접시로 보이지 않게 윤곽을 세운다
-for x,z,a_,b_,y,h,sd,t in ((.225,-.175,.080,.095,1.105,.34,8,-.18),(.290,-.065,.055,.070,1.035,.28,31,-.25),(.165,-.285,.060,.055,1.050,.28,33,-.10),(.360,-.13,.045,.060,.945,.22,35,-.3),(-.250,-.255,.060,.055,1.045,.28,37,.25),(-.330,-.02,.040,.060,.900,.18,39,.3),(-.09,.165,.050,.040,.925,.16,43,.1)):terrace(x,z,a_,b_,y,h,sd,nu=12,tilt=t,dome=.008,g=.93,drop=.35)
+# 꼭대기는 갈라진 흙 한 장만 낮게, 둘레에는 층 사이로 삐져나온 낮은 턱 몇 개만 둔다(세로로 깎인 벽이 보이지 않게)
+terrace(-.030,-.130,.165,.140,1.058,.055,3,nu=26,tilt=.06,dome=.020,drop=.35,g=1.0)
+for x,z,a_,b_,y,h,sd,t in ((.165,.150,.120,.085,.955,.055,5,.05),(-.215,.090,.095,.090,.930,.055,11,.24),(.060,-.370,.130,.070,.930,.055,17,.12),(-.285,-.180,.070,.100,.925,.055,21,.28),(.285,-.090,.070,.090,.965,.055,14,-.08),(-.050,.235,.080,.055,.890,.045,43,.16)):terrace(x,z,a_,b_,y,h,sd,nu=16,tilt=t,dome=.014,g=.97,drop=.35)
 # ================= 석등 =================
 lc=V(-.03,0,-.14);WL={'lamp':1.}
 def rnd(y,r,n=16):th=np.linspace(-np.pi,np.pi,n+1);p=np.stack([lc[0]+np.sin(th)*r,np.full(n+1,y),lc[2]+np.cos(th)*r],1);p[-1]=p[0];return p

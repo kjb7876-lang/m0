@@ -184,10 +184,10 @@ def gardenbed(W=11,H=7.6,name='gardenbed',seed=47):
     p=np.asarray(im.resize((w,h),1)).astype('f4');a=p[...,3:]/255;rgb=rgb*(1-.62*g[...,None])+np.array((58,88,46))*.62*g[...,None];rgb=rgb*(1-a)+p[...,:3]*a;rgb+=path[...,None]*np.array((26,21,17));save(rgb*.98,al,name)
 def snowridge(W=9.6,H=3.4,name='snowridge',seed=59):
     """바람이 밀어 놓은 눈 이랑: 위쪽 등은 희고, 등 너머 아래로 푸른 그늘이 길게 진다. 둘레는 바닥 눈에 스민다"""
-    w,h,x,y=_grid(W,H);n=noise(w,h,60,seed);n2=noise(w,h,14,seed+1);n3=noise(w,h,5,seed+2);rgb=np.zeros((h,w,3),'f4')+np.array((206,218,236));al=np.zeros((h,w),'f4')
+    w,h,x,y=_grid(W,H);n=noise(w,h,60,seed);n2=noise(w,h,14,seed+1);n3=noise(w,h,5,seed+2);rgb=np.zeros((h,w,3),'f4')+np.array((206,222,246));al=np.zeros((h,w),'f4')
     for cx,cy,L,D,b in((2.9,.95,2.5,.62,.22),(6.6,1.25,2.7,.72,-.18),(4.5,2.25,3.0,.66,.14)):
-        t=np.clip((x-cx)/L,-1,1);e=np.clip(1-t*t,0,1)**1.3;v=y-cy-b*np.sin(t*2.4)-(n-.5)*.26;lit=np.clip(1+v/(.26+D*.5*e),0,1)*(v<0);sd=np.clip(1-v/(D*(.35+.85*e)),0,1)*(v>=0)
-        A=lit**1.2*.92*e;S=sd**1.5*.40*e;k=S>al;rgb=np.where((S>A)[...,None]&k[...,None],np.array((44,66,118)),rgb);rgb=np.where(((A>=S)&(A>al))[...,None],np.array((236,244,255))*(.93+.14*n3)[...,None],rgb);al=np.maximum(al,np.maximum(A,S))
+        t=np.clip((x-cx)/L,-1,1);e=np.clip(1-t*t,0,1)**1.3;v=y-cy-b*np.sin(t*2.4)-(n-.5)*.09;lit=np.clip(1+v/(.26+D*.5*e),0,1)*(v<0);sd=np.clip(1-v/(D*(.35+.85*e)),0,1)*(v>=0)
+        A=np.clip(1+v/(.42+D*.7*e),0,1)**1.7*(v<.05)*np.clip((.05-v)/.10,0,1)*.80*e;S=sd**1.3*np.clip((v+.02)/.10,0,1)*.34*e;k=S>al;rgb=np.where((S>A)[...,None]&k[...,None],np.array((44,66,118)),rgb);rgb=np.where(((A>=S)&(A>al))[...,None],np.array((212,230,255))*(.95+.08*n3)[...,None],rgb);al=np.maximum(al,np.maximum(A,S))
     ed=np.clip(np.minimum(np.minimum(x,W-x)/1.1,np.minimum(y,H-y)/.45),0,1);save(rgb*(.95+.10*n2)[...,None],al*ed,name)
 def yellowpool(W=4.6,H=3.6,name='yellowpool',seed=53):
     """검은 태양에서 흘러나온 노란 물감: 두껍게 고여 번지고, 녹아 처진 숫자가 떠 있다"""
