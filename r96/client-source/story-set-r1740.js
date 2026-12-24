@@ -102,9 +102,9 @@ function strips(T,lines){const pos=[],col=[],idx=[],c=new T.Color();let n=0;// �
  for(const[hex,w,a,P,tip=0]of lines){const k=P.length/2;if(k<2)continue;c.setHex(hex);for(let i=0;i<k;i++){const x=P[2*i],y=P[2*i+1],i0=Math.max(0,i-1),i1=Math.min(k-1,i+1);let dx=P[2*i1]-P[2*i0],dy=P[2*i1+1]-P[2*i0+1];const l=Math.hypot(dx,dy)||1;dx/=l;dy/=l;
    const h=w/2*(1-tip*i/(k-1));pos.push(x-dy*h,0,y+dx*h,x+dy*h,0,y-dx*h);col.push(c.r,c.g,c.b,a,c.r,c.g,c.b,a);if(i)idx.push(n+2*i-2,n+2*i-1,n+2*i,n+2*i-1,n+2*i+1,n+2*i);}n+=2*k;}
  return geo(T,pos,col,idx);}
-//  지붕 테 apron [x0,y0,x1,y1, 풀리기 시작하는 거리, 온전히 어두운 거리]: 건물 바깥으로 몇 칸 나온 지붕 판(hospital-r2-solid-roof-caps)이 어둠 위에서 자로 자른 듯 끊기지 않게, 벽에서 멀어질수록 바깥 어둠으로 풀리는 테.
+//  지붕 테 apron [x0,y0,x1,y1, 풀리기 시작하는 거리, 온전히 어두운 거리, (높이)]: 건물 바깥으로 몇 칸 나온 지붕 판(hospital-r2-solid-roof-caps)이 어둠 위에서 자로 자른 듯 끊기지 않게, 벽에서 멀어질수록 바깥 어둠으로 풀리는 테.
 const APRON=0x0d0b0b;/* 바깥 바닥 판(r82-brain-nonwalkable-backing)과 같은 먹빛 */
-function apron(T,[x0,y0,x1,y1,d0=1,d1=5]){const pos=[],col=[],idx=[],c=new T.Color(APRON),D=[[d0,0],[d1,1],[d1+16,1]];
+function apron(T,[x0,y0,x1,y1,d0=1,d1=5]){const pos=[],col=[],idx=[],c=new T.Color(APRON),D=[[d0,0],[d1,1],[d1+30,1]];
  for(const[d,a]of D)for(const[x,y]of[[x0-d,y0-d],[x1+d,y0-d],[x1+d,y1+d],[x0-d,y1+d]]){pos.push(x,0,y);col.push(c.r,c.g,c.b,a);}
  for(let j=0;j<D.length-1;j++)for(let i=0;i<4;i++){const p=4*j+i,q=4*j+(i+1)%4;idx.push(p,p+4,q,q,p+4,q+4);}return geo(T,pos,col,idx);}
 //  흐르는 빛길 [그림, 색, 폭, 진하기, [x,y…], 1초에 흐르는 무늬 수]: 폭이 일정한 한 장의 띠. 그림의 세로가 길의 폭이라 가장자리가 풀려 있고, 가로는 길이를 따라 되풀이된다.
@@ -122,13 +122,18 @@ function flat(r,m){const T=r.T,G=new T.Group();G.name='r1740-floor';G.userData.r
   /* 빛(창에서 든 햇빛·문틈의 빛)은 더하기로 섞는다 — 이름의 glow 는 등불 빛(R451)·수묵(R1055)이 건너뛰는 표시 */const mat=new T.MeshBasicMaterial({...base,color:new T.Color(o.color??0xffffff),opacity:0,polygonOffsetFactor:-2-(o.z||0),...(o.glow?{blending:T.AdditiveBlending}:{})}),me=add(g,mat,.012+.004*(o.z||0),-24+(o.z||0),o.glow?'r1740-glow':o.raw?'r1740-decal-noglow':'r1740-decal');me.visible=false;const q=pic(s.d[0]),put=im=>{if(r.disposed)return;const t=new T.Texture(im);t.colorSpace=T.SRGBColorSpace;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;if(o.rep||o.grid)t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=Math.min(8,r.renderer?.capabilities?.getMaxAnisotropy?.()||1);t.needsUpdate=true;own(t);mat.map=t;mat.opacity=o.a??1;mat.needsUpdate=true;me.visible=true;};q.ready?put(q.im):q.wait.push(put);}
  if((m.z.line||[]).length)add(strips(T,m.z.line),new T.MeshBasicMaterial({...base,vertexColors:true,polygonOffsetFactor:-8}),.034,-15,'r1740-line');
  if((m.z.beam||[]).length)add(strips(T,m.z.beam),new T.MeshBasicMaterial({...base,vertexColors:true,polygonOffsetFactor:-9,blending:T.AdditiveBlending}),.036,-14,'r1740-beam-glow');/* 빛의 길·빛나는 결: 더하기로 섞는다 */
- for(const[path,color,w,a,P,speed=0]of m.z.flow||[]){const q=ribbon(w,P,w*2),g=new T.BufferGeometry();if(!q.idx.length)continue;g.setAttribute('position',new T.Float32BufferAttribute(q.pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(q.uv,2));g.setIndex(q.idx);g.computeBoundingSphere();
-  const mat=new T.MeshBasicMaterial({...base,color:new T.Color(color),opacity:0,polygonOffsetFactor:-7,blending:T.AdditiveBlending}),me=add(g,mat,.032,-17,'r1740-flow-glow'),im=pic(path),put=i=>{if(r.disposed)return;const t=new T.Texture(i);t.colorSpace=T.SRGBColorSpace;t.wrapS=T.RepeatWrapping;t.wrapT=T.ClampToEdgeWrapping;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.needsUpdate=true;own(t);mat.map=t;mat.opacity=a;mat.needsUpdate=true;me.visible=true;me.userData.r1740Flow=speed;};me.visible=false;im.ready?put(im.im):im.wait.push(put);}
+ /* 흐르는 띠 [그림, 색, 폭, 짙기, 점들, 빠르기, 1=덮어 그리기(검은 모래처럼 바닥보다 어두운 것, 없으면 빛으로 더하기)] */for(const[path,color,w,a,P,speed=0,solid=0]of m.z.flow||[]){const q=ribbon(w,P,w*2),g=new T.BufferGeometry();if(!q.idx.length)continue;g.setAttribute('position',new T.Float32BufferAttribute(q.pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(q.uv,2));g.setIndex(q.idx);g.computeBoundingSphere();
+  const mat=new T.MeshBasicMaterial({...base,color:new T.Color(color),opacity:0,polygonOffsetFactor:-7,...(solid?{}:{blending:T.AdditiveBlending})}),me=add(g,mat,solid?.031:.032,solid?-18:-17,solid?'r1740-flow':'r1740-flow-glow'),im=pic(path),put=i=>{if(r.disposed)return;const t=new T.Texture(i);t.colorSpace=T.SRGBColorSpace;t.wrapS=T.RepeatWrapping;t.wrapT=T.ClampToEdgeWrapping;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.needsUpdate=true;own(t);mat.map=t;mat.opacity=a;mat.needsUpdate=true;me.visible=true;me.userData.r1740Flow=speed;};me.visible=false;im.ready?put(im.im):im.wait.push(put);}
  const feet=[...(m.z.shade||[])];for(const p of m.rows)if(!p.up)for(const f of p.foot)feet.push([p.gx+f[0],p.gy+f[1],p.gx+f[2],p.gy+f[3],f[4]??1,f[5]]);
  if(feet.length)add(shade(T,feet,m.z.shadeA??.5,.26),new T.MeshBasicMaterial({...base,vertexColors:true,polygonOffsetFactor:-6}),.03,-16,'r1740-shade');
- if(m.z.apron)add(apron(T,m.z.apron),new T.MeshBasicMaterial({...base,vertexColors:true,polygonOffsetFactor:-2}),2.76,-13,'r1740-apron-noglow');
+ if(m.z.apron)add(apron(T,m.z.apron),new T.MeshBasicMaterial({...base,vertexColors:true,polygonOffsetFactor:-2}),m.z.apron[6]??2.845,-13,'r1740-apron-noglow');
  return G.children.length?G:null;}
 const C=window.StoryPhase1?.ThreeRenderer?.prototype;
+//  안뜰 open [[x0,y0,x1,y1],…]: 건물 안에 하늘이 트인 자리. 바닥 아닌 칸을 모두 덮는 지붕(hospital-r2-solid-roof-caps)에서 이 네모 안에 온전히 든 판만 걷는다(벽·길·판정은 그대로).
+function unroof(r3,z){if(z?.open?.length)for(const o of r3.spatialRoot?.children||[])if(/^r188-/.test(o.name||'')&&o.renderOrder>-30)o.renderOrder=-30;/* 맵 가장자리 어둠은 안뜰 바닥 그림보다 먼저 */const g=r3.hospitalRoofMeshR2?.geometry,ix=g?.index;if(!z?.open?.length||!ix||g.userData.r1740Open)return;g.userData.r1740Open=true;const p=g.attributes.position,L=z.open,keep=[];
+ for(let i=0;i+2<ix.count;i+=3){const t=[ix.getX(i),ix.getX(i+1),ix.getX(i+2)];if(!L.some(([x0,y0,x1,y1])=>t.every(j=>{const x=p.getX(j),y=p.getZ(j);return x>=x0-.01&&x<=x1+.01&&y>=y0-.01&&y<=y1+.01;})))keep.push(...t);}
+ if(keep.length<ix.count){g.setIndex(keep);stats.unroofed=(stats.unroofed||0)+(ix.count-keep.length)/3;}}
+if(C?.ensureHospitalRoofsR2){const base=C.ensureHospitalRoofsR2;C.ensureHospitalRoofsR2=function(...a){const out=base.apply(this,a);try{const r=now();if(r)unroof(this,specOf(r));}catch(e){fail(e);}return out;};}
 //  방마다 다른 벽 [그림, x0,y0,x1,y1]: 이 네모 안에 선 벽 토막의 네 옆면만 그 그림으로 입힌다(윗면·길·판정은 그대로).
 //   그림마다 바탕 벽 재질을 하나씩 떠서 쓰고, 영웅을 가려 비쳐 보이는 벽(엔진이 따로 뜬 재질)은 그림만 바꾼다.
 const SIDE=i=>i===0||i===1||i===4||i===5;
@@ -149,7 +154,7 @@ if(typeof addEventListener==='function')addEventListener('load',()=>{try{wrapPro
 //  visual-r92: 이 지역의 등(자리·빛 색). 그림은 조형물이 맡으므로 R92 의 일반 등불·바닥 얼룩은 쉰다. visual-r91: 일반 벽 장식을 쉰다(벽 그림에 이미 들어 있다).
 const lamps=r=>{try{const m=r?rowsOf(r):null;if(!m)return null;stats.lamps=m.lamps.length;return m.lamps;}catch(e){fail(e);return null;}};
 const bare=r=>{try{const z=specOf(r||now());return!!z&&!z.wallDecor;}catch(e){fail(e);return false;}};
-//  terrain-readability-r323(바닥·벽 밝기 단계)이 세계를 그리기 직전에 묻는다 → 이 지역의 바닥·벽·벽 윗면 밝기·색온도(수묵 R1055 뒤에 곱해지는 값).
+//  terrain-readability-r323(바닥·벽 밝기 단계)이 세계를 그리기 직전에 묻는다 → 이 지역의 바닥·벽·벽 윗면 밝기·색온도(R1537 뒤로는 수묵 R1055 보다 앞에 곱해진다 → 밝기와 진한 노랑·주황만 남고 다른 색은 먹빛에 지워진다. 색은 hue 로).
 //   같은 때에: 꿈에서 깬 자리(awake)는 사몽 회색(R75)을 걷고, 바깥 바닥(yard)은 가라앉히고, 살빛 바깥 무늬(R186·R188)는 먹빛으로 둔다.
 const seen=new WeakMap(),off=new Map();
 function yard(r3,z){const L=new Set();/* 엔진이 보임(visible)을 매 장면 되돌리므로 층(layers)으로 숨긴다. yard:0 = 바깥 바닥 판, road:0 = 옛 도로 표시(R1366 횡단보도·물웅덩이·고리: 이 지역의 새 바닥 그림이 대신한다) */
@@ -162,6 +167,8 @@ function tone(r3){try{const r=now(),m=r?rowsOf(r):null;yard(r3,m?.z);if(!m)retur
  if(z.yard!=null){const b=r3.backgroundMaterial;if(z.yard&&b?.color&&seen.get(b)!==b.map){seen.set(b,b.map);b.color.setScalar(z.yard);}
   for(const o of r3.spatialRoot?.children||[])if(/^r18[68]-/.test(o.name||'')&&o.material?.map){o.material.color.setRGB(.05,.05,.06);}}
  return z.tone||null;}catch(e){fail(e);return null;}}
+//  ink-wash-r1055 가 묻는다: 이 지역의 옅은 물감 [r,g,b](밝기 가중 합 약 1). 위의 tone 은 수묵보다 앞이라 색이 지워지고, 이 값은 수묵 뒤에 곱해진다.
+const hue=()=>{try{const r=now(),z=r&&rowsOf(r)?specOf(r):null;return z?.hue||null;}catch(e){fail(e);return null;}};
 //  dark-r123(붉은 횃불·피빛 가장자리)·samong-mood-r123 이 묻는다: 이 자리가 낮의 현실인가.
 const day=r=>{try{const z=specOf(r||now());return!!z?.day;}catch(e){fail(e);return false;}};
 //  samong-mood-r123: 이 구역이 고른 분위기(없으면 그 장의 분위기).
@@ -173,6 +180,6 @@ const air=r=>{try{const z=specOf(r||now());return z?.air||null;}catch(e){fail(e)
 const door=r=>{try{return prefs.on&&r?.id&&D.zone[r.id]?.door||null;}catch(e){fail(e);return null;}};
 const device=id=>{const d=prefs.on?D.device[id]:null;return d?{...d}:null;};
 function set(o){if(o&&typeof o.on==='boolean')prefs.on=o.on;try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return{...prefs};}
-window.__STORYWORLD_STORY_SET_R1740__=Object.freeze({revision:REV,data:D,specOf,rowsOf,hideOf,keyOf,hit,lamps,bare,tone,walls,ribbon,flowAt,shadeOf:(R,A,soft)=>shade(null,R,A,soft),day,mood,pools,air,device,door,set,prefs:()=>({...prefs}),register:k=>{merge(k);memo=new WeakMap();looks();},
+window.__STORYWORLD_STORY_SET_R1740__=Object.freeze({revision:REV,data:D,specOf,rowsOf,hideOf,keyOf,hit,lamps,bare,tone,hue,walls,ribbon,flowAt,shadeOf:(R,A,soft)=>shade(null,R,A,soft),day,mood,pools,air,device,door,set,prefs:()=>({...prefs}),register:k=>{merge(k);memo=new WeakMap();looks();},
  inspect:()=>{const r=now(),m=r?rowsOf(r):null;return{revision:REV,prefs:{...prefs},stats:{...stats},lastError,zone:keyOf(r),placed:m?m.rows.length:0,boxes:m?m.boxes.length:0,lamps:m?m.lamps.length:0};}});
 })();
