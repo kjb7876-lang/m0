@@ -39368,6 +39368,36 @@
       "sha256": "4891202430ee27b8547850cb06d4802755ea273b99f8596ad28879bd5a44dfa5"
     },
     {
+      "path": "assets/r1814/slayer-bloodwave-a.webp",
+      "bytes": 209886,
+      "sha256": "2448a478dfc33af53f97aeb05178b067fec28d3eaaabd66d129b0b60c8b33ca8"
+    },
+    {
+      "path": "assets/r1814/slayer-bloodwave-b.webp",
+      "bytes": 229272,
+      "sha256": "6ff35cc50fa46839fa1bf2853bd8b82364c4eefdf61c1df0eefa3229f80ece9a"
+    },
+    {
+      "path": "assets/r1814/slayer-bloodwave-c.webp",
+      "bytes": 341136,
+      "sha256": "43f1ffc7c2b3d4dfb53cc8c7c02ac1766da8d4acf3f50d8fa38ed648088c9497"
+    },
+    {
+      "path": "assets/r1814/slayer-w-ignite-back.webp",
+      "bytes": 254062,
+      "sha256": "b880196476635594baf17e799a857f7656736ec5cfab3f1b9da0ca1b898cbd65"
+    },
+    {
+      "path": "assets/r1814/slayer-w-ignite-front.webp",
+      "bytes": 118430,
+      "sha256": "f6581190db36e4e7adb49f78d3712dd371e231234b2c395165585f8124fd89d5"
+    },
+    {
+      "path": "assets/r1814/slayer-w-pool.webp",
+      "bytes": 201274,
+      "sha256": "c19493a5622e73653110f17abf521982522b2a7b2dbf71f23558adef914ac114"
+    },
+    {
       "path": "assets/r184/s06/index.json",
       "bytes": 1505,
       "sha256": "988094b1920595ccde0273028fed3fe60ba5dd8430fb06fcdc944bfd41c4fe53"
@@ -92284,8 +92314,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6599134,
-      "sha256": "1e6c496870a96613bd944c7b825d34ffdf65b7b37994df7e79140da0e935d396"
+      "bytes": 6599277,
+      "sha256": "8e701c509f5387d4608f44fa0355b97528114ab192163328400a79c1fdc273ec"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -93854,8 +93884,8 @@
     },
     {
       "path": "slayer-blood-r425.js",
-      "bytes": 28665,
-      "sha256": "052532cc5e81acf9fceaf1e868fc186518ef95af7272c73eb95d975f23b93e82"
+      "bytes": 29180,
+      "sha256": "7d8c2b57fc5def5b8e08b61bf494acc8d65eb9bff6622f32add886a0e58b8fd9"
     },
     {
       "path": "slayer-dots-r1379.js",
@@ -93864,8 +93894,8 @@
     },
     {
       "path": "slayer-r-tornado-r366.js",
-      "bytes": 7945,
-      "sha256": "a75d3a3fe3059cc57f5df20f8176cf47fdcb0f93c8053bd1bcc87e5f3c601b9e"
+      "bytes": 8112,
+      "sha256": "e87ac782db1fa7bfba16ec42f9aaa293e10dd0ecc7c6ccec7522e8b0eac76522"
     },
     {
       "path": "slayer-r351.js",
@@ -93874,13 +93904,13 @@
     },
     {
       "path": "slayer-sheets-r585.js",
-      "bytes": 19633,
-      "sha256": "ed2b0e649239770cd49db598dc0c0d6656e8e8a3a4c8f670734241083a438396"
+      "bytes": 19764,
+      "sha256": "fbdfc4d84bb49f7148faf2c311b5ee76ee53dfc2acc8617306265960c8004dbc"
     },
     {
       "path": "slayer-waves-r1812.js",
-      "bytes": 20119,
-      "sha256": "53ef4a9856f94d995777805d26f171357d68fe0372658769d490ae2dfe40fce8"
+      "bytes": 27786,
+      "sha256": "2071e58651f75d2e9db0e6d7083637724b6ab6f7f14911efa9e674a92d90dd86"
     },
     {
       "path": "sloth-throw-r1258.js",
@@ -94199,8 +94229,8 @@
     },
     {
       "path": "tower-full3d-r1487.js",
-      "bytes": 136596,
-      "sha256": "9e06be877baab73bf310671f87dc36d607a04de034d3cf27f25534370a459d0c"
+      "bytes": 136801,
+      "sha256": "e5d67e2d3a193ba00dd328a522e883fe18730caa98b3684125bec6103a31a69f"
     },
     {
       "path": "tower-hero-model-r1509.js",
@@ -94219,8 +94249,8 @@
     },
     {
       "path": "tower-slayer-r1813.js",
-      "bytes": 17558,
-      "sha256": "a1b6e7f98b51ab4bd049fdfac3413c289d1e1ef105f8df7e8ee043f331ac85c5"
+      "bytes": 18505,
+      "sha256": "f96a5a8e795ea2cd969592299c18bae4e93086222d406bf08c6b18e766f2fc9c"
     },
     {
       "path": "tower-summon-r1489.js",
@@ -94503,9 +94533,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18900,
-  "totalBytes": 2557576595,
-  "webHTMLSha256": "1e6c496870a96613bd944c7b825d34ffdf65b7b37994df7e79140da0e935d396",
+  "fileCount": 18906,
+  "totalBytes": 2558940430,
+  "webHTMLSha256": "8e701c509f5387d4608f44fa0355b97528114ab192163328400a79c1fdc273ec",
   "largest": [
     {
       "path": "index.html",
