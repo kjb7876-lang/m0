@@ -34778,6 +34778,11 @@
       "sha256": "d4dfdede1788eef4b4ead56f865d140bd044e4be84ece9813b4f69002126437e"
     },
     {
+      "path": "assets/r1590/ep1a08-boss-deep-surgeon.glb",
+      "bytes": 1447992,
+      "sha256": "04d33b76c5f9b37fdc4a0c3389c6044cb4e5bf5f2c9363f8563636d58532950e"
+    },
+    {
       "path": "assets/r1590/ep1a08-boss-stabilizer.glb",
       "bytes": 1020500,
       "sha256": "b5a33833a001e9e2278469026674c0165c8c9dec6e4d79dc176dbab78119102a"
@@ -89264,8 +89269,8 @@
     },
     {
       "path": "boss3d-kinds-a.js",
-      "bytes": 2557,
-      "sha256": "f3fcae26931c45d3fce41c49991405e343815cb3f24ae3038fba125fd46ac355"
+      "bytes": 3036,
+      "sha256": "1a9a9d05c38abfd5b9a9ff06719145f5af5f800e47f8e7b9b9c2fdcfbd0bd47d"
     },
     {
       "path": "boss3d-kinds-b.js",
@@ -93188,8 +93193,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18637,
-  "totalBytes": 2533369876,
+  "fileCount": 18638,
+  "totalBytes": 2534818347,
   "webHTMLSha256": "6e3dea910d707968883cba7259e91cab08a8d78eb5e7e640879f7ac5059a2a35",
   "largest": [
     {

@@ -17847,7 +17847,8 @@
     "assets/r1590/ep1a11-boss-smiling-mask.glb",
     "assets/r1590/ep1a08-boss-stabilizer.glb",
     "assets/r1590/dist04-boss-fallen-comrade.glb",
-    "assets/r1590/dist05-boss-messenger.glb"
+    "assets/r1590/dist05-boss-messenger.glb",
+    "assets/r1590/ep1a08-boss-deep-surgeon.glb"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -18922,5 +18923,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "916d3f89283443d45bb3931915230c4693285d3e9311b04df7e760d2ed3dba80"
+  "runtimeManifestSHA256": "71560052cf659f8e28a4cf9742d881f3b6b7243cb4b26ef76326640f97d28f75"
 }
