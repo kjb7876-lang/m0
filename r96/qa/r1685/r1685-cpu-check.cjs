@@ -57,6 +57,19 @@ const still=(w,e)=>{const q=w.run('project(__e.x,__e.y)'),b=(W,H)=>[[q.x-W,q.y-H
 {const w=open();w.go(1);w.go(.5,0.0001);w.go(2,.25);w.run('player.hp=0');w.go(1);w.run('player.hp=100;room.enemies.length=0');w.go(1);w.run('room=null');let threw=false;try{w.run('window.__STORYWORLD_DUEL_R1685__.inspect()');}catch(_){threw=true;}ok('아주 짧은·긴 장면, 쓰러진 영웅, 빈 방에도 오류가 없다',!threw&&w.D.inspect().stats.errors===0,w.D.inspect());}
 {const w=open();w.go(2);w.D.set({on:false});ok('끄면 곧바로 쉰다',w.st().every(v=>v===null)&&JSON.parse(w.store.get('storyworld.r1685.duel')).on===false);w.D.set({on:true});w.go(1);ok('다시 켜면 이어진다',cnt(w.st(),'lead')>=1);}
 
+/* 기다리는 적은 한 단 어둡다 */
+{const lum=f=>+(/brightness\(([\d.]+)\)/.exec(f||'')?.[1]||1);
+ const w=open(),shot=()=>w.run(`(()=>{const o=[];for(const e of room.enemies){ctx.commands=[];drawEnemy(e);o.push([window.__STORYWORLD_DUEL_R1685__.state(e),ctx.commands.map(c=>[c.sourcePath||c.kind,c.style?.filter||''])]);}return o;})()`);
+ const go=n=>{let L;for(let i=0;i<n;i++){w.go(1/30);L=shot();}return L;};go(60);let L=[],W=[],K=[];for(let i=0;i<90;i++){const l=go(1);for(const [s,c] of l){if(s==='wait')W.push(lum(c[0][1]));if(s==='lead')K.push(lum(c[0][1]));L.push(c);}}
+ const avg=l=>l.reduce((a,b)=>a+b,0)/Math.max(1,l.length);
+ ok('기다리는 적의 몸은 어둡고 나선 적은 제 밝기다',W.length>50&&K.length>20&&avg(W)<.85&&avg(K)>.96,[W.length,avg(W),K.length,avg(K)]);
+ ok('너무 어둡지 않다(0.7 이상, 몸이 사라지지 않게)',Math.min(...W)>=.7,Math.min(...W));
+ ok('이펙트·배지·이름표·체력 줄은 어두워지지 않는다',L.every(c=>c.slice(1).every(v=>!v[1])),L[0]);
+ ok('동작 줄이기에서도 어둡기는 남는다(움직임이 아니라 읽힘이다)',/if\(f\)for[\s\S]*if\(calm\(\)\)return/.test(read(SRC)));
+ w.D.set({on:false});w.go(.1);ok('끄면 밝기를 건드리지 않는다',shot().every(([,c])=>c.every(v=>!v[1])));
+ const v=open({before:"{const b=drawEnemy;drawEnemy=function(e){b(e);const c=ctx.commands.find(c=>c.sourcePath==='assets/monsters/a.webp');if(c)c.style={filter:'contrast(1.2)',globalAlpha:.9};};}"});for(let i=0;i<60;i++){v.go(1/30);v.run('for(const e of room.enemies){ctx.commands=[];drawEnemy(e);}');}
+ const f=v.run("(()=>{const e=room.enemies.find(e=>window.__STORYWORLD_DUEL_R1685__.state(e)==='wait');ctx.commands=[];drawEnemy(e);return ctx.commands[0].style;})()");ok('원래 있던 필터와 투명도를 지키고 뒤에 덧댄다',/^contrast\(1\.2\) brightness/.test(f.filter)&&f.globalAlpha===.9,f);}
+
 /* 연결 */
 {const H=read(path.join(R,'runtime-text','index.html')),at=f=>H.indexOf(`<script src="./${f}"></script>`);ok('게임에 실리고 R1672 뒤에 선다',at('duel-r1685.js')>at('press-pattern-r1672.js')&&at('press-pattern-r1672.js')>0);
  ok('공개판 확인 목록과 자동 검사에 있다',read(path.join(R,'..','scripts','verify-r96-public.py')).includes("'duel-r1685.js'")&&/r1685-cpu-check\.cjs/.test(read(path.join(R,'..','.github','workflows','pages.yml')))&&/r1685-play-check\.cjs/.test(read(path.join(R,'..','.github','workflows','pages.yml'))));}
