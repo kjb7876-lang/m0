@@ -9,8 +9,8 @@
     },
     {
       "path": "access-r420.js",
-      "bytes": 19043,
-      "sha256": "237aa0883c1bc33dd8006f03b439957c978d23673980436bfcacd7695eb6741d"
+      "bytes": 19152,
+      "sha256": "753cc2269e7d372ac6f51c057ca6f135a4935418a5f27d2ea8dc5562a96e9190"
     },
     {
       "path": "actor-tone-r453.js",
@@ -93024,8 +93024,8 @@
     },
     {
       "path": "world-combat-r78.js",
-      "bytes": 24760,
-      "sha256": "a49bf91d08622aaf31d97c0f07996ba4c0415fa311f1d331be166c43b5b6aa04"
+      "bytes": 25105,
+      "sha256": "448d9b3689cdb9648487695687ba3e2197f14fa2f496c712a3a068ddefa8dbb4"
     },
     {
       "path": "world-combat-v4-compat.js",
@@ -93084,7 +93084,7 @@
     }
   ],
   "fileCount": 18616,
-  "totalBytes": 2521507985,
+  "totalBytes": 2521508439,
   "webHTMLSha256": "d51cda31a22c95a1ff7e0a875e7225d7f52d0e254cfd4615d42f43b3ccd632a2",
   "largest": [
     {
