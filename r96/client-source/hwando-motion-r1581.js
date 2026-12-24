@@ -81,7 +81,7 @@ function cyc(k,p){const a=CYC[k],x=frac(p)*32,i=Math.floor(x),u=x-i,g=n=>a[(i+n+
 function gait(v){v=clamp(fin(v)?v:0,0,14);const f=.97+.157*v,c=.34+.5*(1-Math.exp(-v/3.4));return {f,c,d:clamp(c*f/Math.max(v,.3),.14,.5),k:smooth(.5,4.5,v)};}
 // 우리 걸음의 때 p → 기록의 때(디딘 몫을 맞춤)
 function capture(p,d){p=frac(p);const h=p<.5?0:.5,q=p-h;return h+(q<d?CAP_DUTY*q/d:CAP_DUTY+(q-d)*(.5-CAP_DUTY)/(.5-d));}
-const LEG=.75,HIPS=1.092;
+const CATCH=14,TRAILING=.5,SPLIT=.56,LEG=.75,HIPS=1.092;
 // 발볼이 몸에 대해 가는 길(오른발, 때 p): 앞뒤 z, 높이 y, 옆 x, 뒤꿈치 들림 r(라디안)
 function footPath(p,g){const m=capture(p,g.d),A=g.c/.93;return {x:-.082+LEG*.45*(cyc('toex',m)+.03),y:LEG*1.3*mix(.45,1,g.k)*Math.max(0,cyc('toey',m)-.05),z:.43*g.c+.01+(cyc('toez',m)-.29)*A,r:(cyc('pit',m)-FLAT)*mix(.5,1,g.k)};}
 
@@ -164,9 +164,9 @@ function makeBody(rig){
  // 발볼 자리·발 방향·뒤꿈치 들림 → 발목 자리, 코끝 자리, 발볼이 뜨는 높이
  const ankleOf=(b,yaw,r,s)=>add(b,qv(qm(qe([0,yaw,0]),qe([r,0,0])),[-s*BALL[0],-BALL[1],-BALL[2]])),noseOf=(b,yaw,r)=>add(b,qv(qm(qe([0,yaw,0]),qe([r,0,0])),[0,0,TOE])),above=r=>r>0?TOE*Math.sin(r):HEEL*Math.sin(-r);
  const armAt=(mv,f)=>{const [o,e,b,l]=ARMS_OF[mv]||ARMS_OF.down;return {o:knot(o,.005,f),e:unit(knot(e,.01,f)),tilt:qe([0,1,2].map(i=>mix(b[i],b[i+3],f)*.1*D)),l:l?{pole:unit([0,1,2].map(i=>mix(l[i],l[i+3],f))),tw:mix(l[6],l[7],f)*D}:null};};
- let t=null,root=null,yaw=0,spin=0,vel=[0,0],vf=[0,0],still=9,phi=0,mode='stand',since=0,lead='R',cut=null,last=null,prev=null,hits=0,look=0,delta=0,aim=0,wrist=null,roll=null,ease=null,held=null,after=false,shuffle=false,pushed=[0,0],later=null,weight={x:[0,0],v:[0,0]},gaze=[0,0],calmFor=0,brace=null,picked=null,seenB=null,grabs=[1,0],pairs=[0,0],wrung=null,pairL=null,out=null;
+ let t=null,root=null,yaw=0,spin=0,vel=[0,0],vf=[0,0],fleet=0,was=[0,0],still=9,phi=0,mode='stand',since=0,lead='R',cut=null,last=null,prev=null,hits=0,look=0,delta=0,aim=0,wrist=null,roll=null,ease=null,held=null,after=false,shuffle=false,pushed=[0,0],later=null,weight={x:[0,0],v:[0,0]},gaze=[0,0],calmFor=0,brace=null,picked=null,seenB=null,grabs=[1,0],pairs=[0,0],wrung=null,pairL=null,out=null;
  const off=spring(),lag=spring(),tilt=spring(),I={pel:spring()},W={pel:15},hit={pel:spring(),chest:spring(),head:spring(),arm:spring(),push:[]},limp=spring(),bend=spring(),hem=(rig.skirt||[]).map(()=>({x:[0,0,0],v:[0,0,0],p:null,u:null}));for(const k of QUATS){I[k]=spring();W[k]=15;}
- const feet={};for(const k of ['R','L'])feet[k]={k,s:k==='L'?1:-1,m:'plant',w:[0,0],wy:0,b:[0,0,0],y:0,r:0,yaw:0};
+ const feet={};for(const k of ['R','L'])feet[k]={k,s:k==='L'?1:-1,m:'plant',w:[0,0],wy:0,b:[0,0,0],y:0,r:0,yaw:0,d:spring()};
  const F=()=>[feet.R,feet.L],rot=(x,z,a)=>{const c=Math.cos(a),s=Math.sin(a);return [x*c+z*s,z*c-x*s];};
  // 앞으로 s 초 동안 내딛기가 몸을 더 옮길 거리(몸 기준 [왼쪽, 앞]) → 발은 몸이 가 있을 자리에 디딘다
  const ahead=s=>{const d=later?later(s):null;return d?rot(d[0],d[1],-yaw):[0,0];};
@@ -174,7 +174,7 @@ function makeBody(rig){
  // 디딤: 코끝이 닿은 세계 자리(w)를 기억한다. 발볼(b)은 거기서 거꾸로 구한다
  const plant=(f,x,z,ya)=>{const n=noseOf([x,0,z],ya,Math.max(0,f.r));f.m='plant';f.w=toWorld(n[0],n[2]);f.wy=yaw+ya;},rest=(f,r)=>{const w=toModel(f.w),d=qv(qm(qe([0,f.yaw,0]),qe([r,0,0])),[0,0,TOE]);return [w[0]-d[0],f.y-d[1],w[1]-d[2]];};
  function reset(){for(const o of [off,lag,tilt,...Object.values(I),hit.pel,hit.chest,hit.head,hit.arm,limp,bend,...hem])calm(o);hit.push=[];for(const h of hem)h.p=h.u=null;
-  spin=0;vel=[0,0];vf=[0,0];still=9;mode='stand';since=9;lead='R';cut=null;last=prev=wrist=roll=ease=held=brace=seenB=null;look=delta=calmFor=0;gaze=[0,0];for(const f of F()){const g=guard(f.k,lead);f.y=f.r=0;f.yaw=g[2]*D;plant(f,g[0],g[1],f.yaw);f.b=rest(f,0);}}
+  spin=0;vel=[0,0];vf=[0,0];fleet=0;still=9;mode='stand';since=9;lead='R';cut=null;last=prev=wrist=roll=ease=held=brace=seenB=null;look=delta=calmFor=0;gaze=[0,0];for(const f of F()){const g=guard(f.k,lead);calm(f.d);f.y=f.r=0;f.yaw=g[2]*D;plant(f,g[0],g[1],f.yaw);f.b=rest(f,0);}}
  // 오른팔꿈치가 어깨에서 보아 어느 쪽에 있나 — 두 자세 사이는 이 방향을 가장 짧은 호로 잇는다(극을 바로 섞으면 팔꿈치가 한 번에 뒤집힌다)
  const elbow=x=>unit(reach(ZERO,x.at,rig.ur,rig.gr,x.pole,GIVE).e);
  // ── 겨눔: 숨결·무게 옮기기 ── 골반은 두 발 사이에 둔다(베고 난 넓은 발자리에서도)
@@ -207,28 +207,38 @@ function makeBody(rig){
   return {pel:[mix(A.pel[0],B.pel[0],up),.86-mix(A.pel[1],B.pel[1],up),mix(A.pel[2],B.pel[2],up)],qp:turnA(lerp(A.p,B.p,uh)),qc:turnA(lerp(A.c,B.c,uc)),qh:turnA(lerp(A.h,B.h,uc)),
    at:add(T.at,M.o),pole:M.e,dir:qv(M.tilt,k>0?slerpV(slerpV(W0,a.at(Math.max(ta,S0)).dir,smooth(S0-.01,S0+.01,ta)),aim,k):W0),spine:qv(M.tilt,a.spine(clamp(ta,S0+.006,E-.004))),free:0,hand:lerp(A.hand,B.hand,ul),grab:mix(A.grab??0,B.grab??0,ul),pair:mix(A.pair||0,B.pair||0,ul),pairL:M.l,poleL:lerp(A.grab?SHEATH_POLE:POLE_L,B.grab?SHEATH_POLE:B.pole||POLE_L,ul)};}
  // ── 발 ──
- function air(f){if(f.m==='plant'){f.yaw=wrap(f.wy-yaw);f.b=rest(f,f.r);}f.r0=f.b.slice();f.p0=f.r;f.y0=f.yaw;f.o=toWorld(f.b[0],f.b[2]);f.oy=yaw+f.yaw;}
- function runFoot(f,g,dt){const p=frac(phi+(f.s>0?.5:0)),c=Math.cos(delta),s=Math.sin(delta),at=j=>[f.s*-j.x+j.z*s,j.y,j.z*c],down=p<g.d&&f.m!=='run'||p<g.d&&f.s0>=g.d;
-  if(down){// 디딤: 닿을 자리(가는 길 위)에 박힌다
-   if(f.m!=='plant'){const P=at(footPath(p,g)),k=f.m==='run'?1-smooth(0,.62,1):1;f.r=Math.max(0,f.r*.4);f.yaw=wrap(delta)*.6;plant(f,f.m==='run'?P[0]:mix(P[0],f.b[0],k),f.m==='run'?P[2]:mix(P[2],f.b[2],k),f.yaw);}
+ function air(f){if(f.m==='plant'){f.yaw=wrap(f.wy-yaw);f.r=Math.max(f.r,f.shown||0);/* 다리가 모자라 뒤꿈치를 더 들고 있었으면 그 모습 그대로 뗀다 */f.b=rest(f,f.r);}f.r0=f.b.slice();f.p0=f.r;f.y0=f.yaw;f.o=toWorld(f.b[0],f.b[2]);f.oy=yaw+f.yaw;}
+ // SPLIT = 뜬 발이 골반에서 이보다 멀어지면 부드럽게 붙든다(다리를 일자로 찢지 않게)
+ // 허공에 뜬 발이 갈 길(모델 기준). 뗀 자리(r0)와 달리기 길의 차이는 걸음이 나아가며 지운다(gap = 다음 디딤까지의 몫). 발이 멀리 처져 있었으면(far) 떼자마자 무릎을 접어 초당 7m 쯤으로 끌어온다. 제때보다 일찍 뗀 발은 걸음에서 떼는 자리(g.d)부터 남은 길을 고르게 간다
+ function flight(f,p,g,dl){const c=Math.cos(dl),s=Math.sin(dl),at=j=>[f.s*-j.x+j.z*s,j.y,j.z*c],u=((p-f.from+1)%1)/((1-f.from+1)%1||1),e=Math.max(f.from,g.d),q=footPath(f.from<g.d?mix(g.d,1,u):p,g),o=footPath(e,g),P=at(q),O=at(o),k=mix(1-smooth(0,f.gap,u),Math.pow(Math.max(0,1-u/f.gap),2),f.far);return {q,o,k,at:P,b:P.map((x,i)=>x+(f.r0[i]-O[i])*k),yaw:wrap(dl)*.6*(1-k)+f.y0*k};}
+ // 돌아설 때: 몸은 한순간에 휙 돌지만 허공의 발은 세계에서 가던 길을 이어 간다. 몸이 돌고 뻗는 방향이 바뀐 만큼을 d(세계)에 담아 두고 지운다. 골반의 관성(off)도 함께 탄다 — 발만 앞서가 다리가 찢어지지 않게
+ const trail=f=>{const b=rest(f,f.r),o=dirModel(off.x[0],off.x[2]);return Math.hypot(b[0]-o[0],b[2]-o[1]);};// 디딘 발이 골반에서 떨어진 거리(달리기 .40~.46m). 몸이 돌아서 달아나 다리가 안 닿을 만큼(TRAILING) 멀어지면 디딤을 일찍 끝낸다
+ function runFoot(f,g,dt){const p=frac(phi+(f.s>0?.5:0)),down=p<g.d&&(f.m==='run'?p<f.from:f.m!=='plant'||trail(f)<TRAILING);// 뗀 자리(from)보다 앞으로 돌아왔으면 한 바퀴 돈 것. 돌아서느라 느려져 디딤 구간(g.d)이 길어져도 다음 디딤을 놓치지 않는다(놓치면 한 바퀴 더 돌다 뗀 자리로 튀었다)
+  let q=null;if(f.m==='run'){if(dt>0){const a=flight(f,p,g,was[1]),b=flight(f,p,g,delta),u=rot(a.b[0],a.b[2],was[0]),v=rot(b.b[0],b.b[2],yaw);f.d.x[0]+=u[0]-v[0];f.d.x[1]=wrap(f.d.x[1]+was[0]+a.yaw-yaw-b.yaw);f.d.x[2]+=u[1]-v[1];fade(f.d,CATCH,dt);}}
+  else if(!down){air(f);f.m='run';f.from=p;f.gap=.62;f.far=0;f.d.x=[-off.x[0],0,-off.x[2]];f.d.v=[0,0,0];const O=flight(f,p,g,delta),e=Math.hypot(O.b[0]-O.at[0],O.b[2]-O.at[2]);f.far=smooth(.25,.5,e);f.gap=mix(.62,clamp((.03+.28*e)*g.f/((1-p)%1||1),.3,.97),f.far);}
+  if(f.m==='run'){q=flight(f,p,g,delta);const e=dirModel(off.x[0]+f.d.x[0],off.x[2]+f.d.x[2]);q.b[0]+=e[0];q.b[2]+=e[1];const o=dirModel(off.x[0],off.x[2]),l=Math.hypot(q.b[0]-o[0],q.b[2]-o[1]);if(l>SPLIT){const m=(SPLIT+.08*Math.tanh((l-SPLIT)/.08))/l;q.b[0]=o[0]+(q.b[0]-o[0])*m;q.b[2]=o[1]+(q.b[2]-o[1])*m;}q.yaw=wrap(q.yaw+f.d.x[1]);}
+  if(down){// 디딤: 닿은 자리에 박힌다
+   if(f.m!=='plant'){f.r=Math.max(0,f.r*.4);f.yaw=wrap(delta)*.6;if(q){f.b=q.b;f.yaw=q.yaw;}plant(f,f.b[0],f.b[2],f.yaw);}
    f.y*=Math.exp(-45*dt);f.yaw=wrap(f.wy-yaw);f.r+=(Math.max(0,footPath(p,g).r)-f.r)*(1-Math.exp(-50*dt));f.b=rest(f,f.r);return;}
-  if(f.m!=='run'){air(f);f.m='run';f.s0=p<g.d?0:p;f.from=p;}
-  const q=footPath(p,g),o=footPath(f.from,g),n=(p-f.from+1)%1,all=(1-f.from+1)%1||1,k=1-smooth(0,.62,n/all),P=at(q),O=at(o);
-  f.b=P.map((x,i)=>x+(f.r0[i]-O[i])*k);f.b[1]+=.046*smooth(g.d,g.d+.14,p)*(1-smooth(.972,1,p));f.r=q.r+(f.p0-o.r)*k;f.b[1]=Math.max(above(f.r),f.b[1]);f.y=f.b[1]-above(f.r);f.yaw=wrap(delta)*.6*(1-k)+f.y0*k;if(p<g.d)f.s0=0;}
+  f.b=q.b;f.b[1]+=.046*smooth(g.d,g.d+.14,p)*(1-smooth(.972,1,p))+.16*f.far*q.k*smooth(0,.12,(p-f.from+1)%1);f.r=q.q.r+(f.p0-q.o.r)*q.k;f.b[1]=Math.max(above(f.r),f.b[1]);f.y=f.b[1]-above(f.r);f.yaw=q.yaw;}
  // 들어서 옮기기: 뗀 세계 자리에서 디딜 자리까지, 0→1 진행 u, 높이 h. 들린 다음에 나아가고 다 간 다음에 내려딛는다 → 장화 바닥(가장 낮은 곳)이 땅을 끌지 않는다
  function carry(f,to,u,h){const e=flow((u-.06)/.86,.25,.22),o=toModel(f.o),y0=wrap(f.oy-yaw);f.r=f.p0*(1-smooth(0,.6,u))+20*D*Math.sin(2*PI*u)*Math.min(1,h/.06);f.y=Math.max(0,f.r0[1]-above(f.p0))*(1-smooth(0,.8,u))+h*smooth(0,.42,u)*(1-Math.pow(clamp((u-.6)/.4,0,1),2.2));f.b=[mix(o[0],to[0],e),f.y+above(f.r),mix(o[1],to[1],e)];f.yaw=y0+wrap(to[2]*D-y0)*e;}
  function hold(f,dt,heel){f.y*=Math.exp(-45*dt);f.yaw=wrap(f.wy-yaw);f.r+=((heel||0)-f.r)*(1-Math.exp(-(heel?60:22)*dt));f.b=rest(f,f.r);}
  function standFeet(dt){const other=k=>feet[k==='L'?'R':'L'];if(brace&&(brace.t-=dt)<=0)brace=null;
   if(lead==='L'&&since>(after?.24:1.1)&&feet.L.m==='plant'&&feet.R.m==='plant'){lead='R';shuffle=true;}
   for(const f of F()){const g=guard(f.k,lead),near=ahead(f.m==='step'?f.dur*(1-f.u)+.15:.35),hard=!!brace&&brace.k===f.k,b=hard?dirModel(brace.w[0],brace.w[1]):[0,0],to=[g[0]+near[0]+b[0],g[1]+near[1]+b[1],g[2]];
-   if(f.m!=='plant'&&f.m!=='step'){air(f);f.m='step';f.u=0;f.dur=.15;f.h=Math.max(.02,.05-f.b[1]*.3);f.to=null;}
+   // 베기가 끝나도록 못 디딘 발은 딛던 자리에 마저 디딘다
+   if(f.m==='hop'){f.u=Math.min(1,f.u+dt/f.dur);const m=toModel(f.end),q=[m[0],m[1],wrap(f.end[2]-yaw)/D];carry(f,q,f.u,f.h);if(f.u>=1)plant(f,q[0],q[1],q[2]*D);continue;}
+   if(f.m!=='plant'&&f.m!=='step'){air(f);f.m='step';f.u=0;f.dur=Math.max(.15,Math.hypot(f.b[0]-to[0],f.b[2]-to[1])/FOOT);f.h=Math.max(.02,.05-f.b[1]*.3);f.to=null;}
    if(f.m==='step'){f.u=Math.min(1,f.u+dt/f.dur);const w=toWorld(to[0],to[1]),k=1-Math.exp(-22*dt);f.to=f.to?[mix(f.to[0],w[0],k),mix(f.to[1],w[1],k)]:w;const m=toModel(f.to),q=[m[0],m[1],to[2]];carry(f,q,f.u,f.h);if(f.u>=1)plant(f,q[0],q[1],q[2]*D);continue;}
    hold(f,dt);if(after&&since<.24)continue;const e=Math.hypot(f.b[0]-to[0],f.b[2]-to[1]),y=Math.abs(wrap(f.yaw-to[2]*D)),o=other(f.k),og=guard(o.k,lead),oe=o.m==='plant'?Math.hypot(o.b[0]-og[0]-near[0],o.b[2]-og[1]-near[1]):0;
    if((e>.09||y>32*D)&&o.m==='plant'&&e+y*.2>=oe-1e-6){air(f);f.m='step';f.to=null;f.u=0;f.dur=hard?.17:clamp(.15+.22*e,.16,.3)*(since>1?1.35:1);f.h=Math.min(.06,.03+.1*e);}}}
+ // 옮기는 발의 평균 빠르기 한도(m/초). 베는 도중에 달리기를 멈추면 디딜 때가 이미 지났을 수 있다 → 순간이동하지 않고 이 빠르기로 마저 디딘다.
+ const FOOT=6;
  // 베기 발: 몸이 아직 도는 중이면 다 돌았을 때의 자리(aim)에 디딘다
  function cutFeet(a,dt){const q=MOVES[a.move]||MOVES.down,da=clamp(wrap(aim-yaw),-60*D,60*D);for(const f of F()){const front=f.k===q.lead,win=f.win||(f.win=front?(cut.change?(cut.far?PASS:STEP):cut.far?LUNGE:STAMP):cut.far?GATHER:BACK),ta=a.tau,g=q[f.k],xz=rot(g[0],g[1]-(cut.far&&!front?TRAIL:0),da),go=ahead(Math.max(.03,.25-ta)),to=[xz[0]+go[0],xz[1]+go[1],g[2]+da/D];
-   if(!f.go&&f.m==='plant'&&ta>=win[0]&&ta<win[1]&&(front||Math.hypot(f.b[0]-to[0],f.b[2]-to[1])>.06||Math.abs(wrap(f.yaw-to[2]*D))>20*D)||f.m!=='plant'&&f.m!=='hop'){air(f);f.m='hop';f.go=true;f.t0=Math.min(ta-dt,win[1]-.03);f.h=front?(cut.change?.10:.13):.055;}
-   if(f.m==='hop'){const u=clamp((ta-f.t0)/(win[1]-f.t0),0,1);carry(f,to,u,f.h);if(u>=1)plant(f,to[0],to[1],to[2]*D);continue;}
+   if(!f.go&&f.m==='plant'&&ta>=win[0]&&ta<win[1]&&(front||Math.hypot(f.b[0]-to[0],f.b[2]-to[1])>.06||Math.abs(wrap(f.yaw-to[2]*D))>20*D)||f.m!=='plant'&&f.m!=='hop'){air(f);f.m='hop';f.go=true;f.t0=ta-dt;f.dur=Math.max(.11,win[1]-f.t0,Math.hypot(f.b[0]-to[0],f.b[2]-to[1])/FOOT);f.h=front?(cut.change?.10:.13):.055;}
+   if(f.m==='hop'){const w=toWorld(to[0],to[1]);f.u=clamp((ta-f.t0)/f.dur,0,1);f.end=[...w,yaw+to[2]*D];carry(f,to,f.u,f.h);if(f.u>=1)plant(f,to[0],to[1],to[2]*D);continue;}
    hold(f,dt,front||ta<.14?0:26*D*smooth(.16,.25,ta));}}
  // 뒤꿈치를 얼마나 들어야 다리가 닿나(코끝은 그대로). 몸 앞에 있는 발은 들어도 안 가까워지므로 그대로 둔다
  const LONG=()=>(rig.th+rig.sh)*.985,span=(f,hip,r)=>len(sub(ankleOf(rest(f,r),f.yaw,r,f.s),hip));
@@ -316,17 +326,17 @@ function makeBody(rig){
   const dt=first||raw<0||raw>.3||n.still?0:raw;t=n.now;const dr=[n.root[0]-root[0],n.root[1]-root[1]],far=Math.hypot(...dr)>Math.max(.9,15*dt),dy=wrap(n.yaw-yaw);
   if(far)for(const f of F())f.w=[f.w[0]+dr[0],f.w[1]+dr[1]];root=n.root.slice();yaw=n.yaw;aim=n.aim===null?yaw:n.aim;later=n.later||null;const go=n.push||[0,0],dg=dt>0?[go[0]-pushed[0],go[1]-pushed[1]]:[0,0];pushed=[go[0],go[1]];
   // 빠르기와 관성: 영웅 자리·방향의 빠르기가 바뀐 만큼 골반은 처음에 뒤처졌다가 따라붙는다
-  if(dt>0){const v=far?vel:[(dr[0]-dg[0])/dt,(dr[1]-dg[1])/dt];off.v[0]-=(v[0]-vel[0])*.94;off.v[2]-=(v[1]-vel[1])*.94;vel=v;const e=1-Math.exp(-38*dt);vf=[vf[0]+(v[0]-vf[0])*e,vf[1]+(v[1]-vf[1])*e];still=Math.hypot(...v)>.6?0:still+dt;
+  if(dt>0){const v=far?vel:[(dr[0]-dg[0])/dt,(dr[1]-dg[1])/dt];off.v[0]-=(v[0]-vel[0])*.94;off.v[2]-=(v[1]-vel[1])*.94;vel=v;const e=1-Math.exp(-38*dt);vf=[vf[0]+(v[0]-vf[0])*e,vf[1]+(v[1]-vf[1])*e];fleet+=(Math.hypot(...v)-fleet)*e;still=Math.hypot(...v)>.6?0:still+dt;
    fade(off,15,dt);const ol=Math.hypot(off.x[0],off.x[2]);if(ol>.24)off.x=mul(off.x,.24/ol);
    const sp=clamp(dy/dt,-30,30);lag.v[1]-=(sp-spin)*.9;spin=sp;fade(lag,20,dt);lag.x[1]=clamp(lag.x[1],-.7,.7);}
-  const speed=Math.hypot(...vf),moving=still<.03&&(still===0||mode==='run'),g=gait(Math.max(speed,moving?1:0)),a=n.cut&&n.cut.tau<=n.cut.strike+n.cut.stay+1e-4?n.cut:null,fresh=!!a&&(!cut||cut.id!==a.id),want=moving?'run':a?'attack':'stand';
+  const speed=fleet,moving=still<=Math.max(.03,dt+1e-6)&&(still===0||mode==='run'),g=gait(Math.max(speed,moving?1:0)),a=n.cut&&n.cut.tau<=n.cut.strike+n.cut.stay+1e-4?n.cut:null,fresh=!!a&&(!cut||cut.id!==a.id),want=moving?'run':a?'attack':'stand';
   const dirW=Math.atan2(vf[0],vf[1]);if(moving){const d=wrap(dirW-yaw);delta=wrap(delta+wrap(d-delta)*(mode==='run'?1-Math.exp(-25*dt):1));}
   // 동작이 바뀌는 순간
   const from=mode,since0=since,changed=want!==mode||fresh||!!cut!==!!a||shuffle;shuffle=false;
   if(want!==mode||fresh&&want==='attack'){since=0;if(want==='run'){const d=dirModel(vf[0],vf[1]),al=f=>f.b[0]*d[0]+f.b[2]*d[1],st=al(feet.R)>=al(feet.L)?'R':'L';phi=st==='R'?.03:.53;for(const f of F())if(f.k===st&&f.m!=='plant')plant(f,f.b[0],f.b[2],f.yaw);}
    if(want==='stand'){after=from==='attack';if(from==='run')lead=frac(phi)<.5?'L':'R';}// 다음에 디딜 발이 앞발(멈추는 발)이 된다
    mode=want;}
-  if(fresh){const q=MOVES[a.move]||MOVES.down;cut={id:a.id,change:feet[q.lead].b[2]<feet[q.lead==='R'?'L':'R'].b[2]-.05,far:Math.hypot(...ahead(.3))>.12};if(mode==='attack'){lead=q.lead;for(const f of F()){f.win=null;f.go=false;}}}
+  if(fresh){const q=MOVES[a.move]||MOVES.down;cut={id:a.id,change:feet[q.lead].b[2]<feet[q.lead==='R'?'L':'R'].b[2]-.05,far:Math.hypot(...ahead(.3))>.12};if(mode==='attack'){lead=q.lead;for(const f of F()){f.win=null;f.go=false;if(f.m==='hop')f.m='step';}}}
   if(!a)cut=null;since+=dt;if(moving)phi=frac(phi+g.f*dt);
   if(mode==='stand')balance(dt,from!=='stand'||first||dt===0&&n.still);else brace=null;if(dt>0)watch(dt,n.calm);
   let T=mode==='run'?run(g,speed):a?slash(a):linger(stand(),n.next);
@@ -340,7 +350,7 @@ function makeBody(rig){
    if(!freeze){shove(dt);ring(hit.pel,13,.72,dt);ring(hit.chest,12.5,.5,dt);ring(hit.head,11.5,.5,dt);ring(hit.arm,10,.5,dt);}
    const see=clamp(wrap((moving?dirW:aim)-yaw)*.7,-48*D,48*D);look+=(see-look)*(1-Math.exp(-24*dt));}
   // 발을 먼저 놓고 몸을 그 위에 얹는다
-  if(mode==='run')for(const f of F())runFoot(f,g,dt);else if(mode==='attack')cutFeet(a,dt);else standFeet(dt);
+  if(mode==='run')for(const f of F())runFoot(f,g,dt);else if(mode==='attack')cutFeet(a,dt);else standFeet(dt);was=[yaw,delta];
   const o=dirModel(off.x[0],off.x[2]),lt=tilt.x,H=hit,ly=lag.x[1],want0=add(add(N.pel,[o[0],0,o[1]]),H.pel.x),qp=qm(qe(add(mul(lt,.4),mul(H.chest.x,.35))),qm(qe([0,ly,0]),N.qp)),qc=qm(qe(add(lt,H.chest.x)),qm(qe([0,ly*.5+look*.3,0]),N.qc)),qh=qm(qe(add(mul(lt,.45),H.head.x)),qm(qe([0,look,0]),N.qh)),pel=mode==='run'?want0:settle(want0,qp);
   // 팔·칼: 다 정해진 몸통 위에서 풀고, 이음의 차이를 얹는다
   if(changed)roll=null;
