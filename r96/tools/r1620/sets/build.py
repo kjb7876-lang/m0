@@ -1,5 +1,6 @@
 # 자료 만들기: python3 build.py [꾸러미…] → 꾸러미마다 자료 js 하나 + 묶음 그림(쓰는 조형물만 담는다)
 import sys,json,os,glob,re,importlib
+import numpy as np
 sys.path.insert(0,'/tmp/w/sets');sys.path.insert(0,'/tmp/w/bl')
 from setkit import *;from pack import pack,cordfade
 FIN='/tmp/w/bl/fin';OUT='/tmp/w/bl/atlas';URL='assets/r1620/atlas';DEV='/tmp/w/dev'
@@ -10,10 +11,10 @@ def tab(name):
     return r
 lk=lambda f,fl=0xffffff,w=0xffffff,**k:{'file':f,'dir':'assets/r1620/tiles/','floor':fl,'wall':w,**k}
 #  꾸러미: 파일 이름 → (구역 만드는 모듈, 앞서 실린 꾸러미의 조형물은 다시 담지 않는다)
-BOOK=[('samong-set-r1620-data.js','z_first'),('samong-set-r1621-rg.js','z_rg'),('samong-set-r1622-rf.js','z_rf'),('samong-set-r1623-re.js','z_re'),('samong-set-r1624-rd.js','z_rd')]
+BOOK=[('samong-set-r1620-data.js','z_first'),('samong-set-r1621-rg.js','z_rg'),('samong-set-r1622-rf.js','z_rf'),('samong-set-r1623-re.js','z_re'),('samong-set-r1624-rd.js','z_rd'),('samong-set-r1625-rc.js','z_rc')]
 #  천장에서 내려온 것은 줄이 어둠 속으로 옅어진다 / 벽·천장에 달린 것은 발밑 그늘이 없다
-ROUND=r'rd_(tallchair|watch|crawl|bal|lily|mooring|cleaver|alarm|order|helmets|inkhand|lamp_|rafter|furnace)|re_band|re_spot|re_clock|re_huddled|re_bags|re_rubble|re_turret|re_cables|rf_scale|rf_guestchair|rf_trapchair|rf_paperkid|rf_easelcloth|rf_stool|rf_sixtubes|rf_tablepic|rf_sdesk_c|rg_survivor|rg_deadheart|rg_bookheap|rg_snowlamp|rg_brushbowl|rg_dishtable|rg_signpost|rg_twokids|rg_knight|rg_keeper|rg_trumpet|rg_springpillar|rg_beadtube|rg_lowtable|rg_smilemask|rg_papermask|rg_strawdoll|rg_brokencol|rg_tired|rg_clockhand|rg_powerpole'   # 네모가 아닌 것: 발밑 그늘을 몸 쪽으로 좁힌다
-HANG={r'rd_eyebeam_|rd_hangmass_':.45,r're_strap_':.24,r're_rig_|s01_clock|s01_hang|rf_hang_(?!brush)':.6};NOFOOT=r'rd_(swing|keyboard|springwin|eyebeam|hangmass|torch|brush|scraps|seam)|re_(banner|timetable|trainwin|rack|emlamp|smudge|rig|strap)_|rf_(blueprint|blackboard|canerack|swindow|paperchain)_|s01_clock|g_frame|rg_vinylwin|rg_brokenwin|rg_stained|rg_stump|rg_log_|.*_wall_|.*_hang_'
+ROUND=r'rc_(dobok|bluejar|umbrella|glasses|upole|nails|knives|fallchair|waxhands|goldchair|gild|raincoat|breakfast|emptychairs|papercrown|verdict|stretcher|gavel|briquette|mirror)|rd_(tallchair|watch|crawl|bal|lily|mooring|cleaver|alarm|order|helmets|inkhand|lamp_|rafter|furnace)|re_band|re_spot|re_clock|re_huddled|re_bags|re_rubble|re_turret|re_cables|rf_scale|rf_guestchair|rf_trapchair|rf_paperkid|rf_easelcloth|rf_stool|rf_sixtubes|rf_tablepic|rf_sdesk_c|rg_survivor|rg_deadheart|rg_bookheap|rg_snowlamp|rg_brushbowl|rg_dishtable|rg_signpost|rg_twokids|rg_knight|rg_keeper|rg_trumpet|rg_springpillar|rg_beadtube|rg_lowtable|rg_smilemask|rg_papermask|rg_strawdoll|rg_brokencol|rg_tired|rg_clockhand|rg_powerpole'   # 네모가 아닌 것: 발밑 그늘을 몸 쪽으로 좁힌다
+HANG={r'rc_chainstone|rc_chandelier|rc_stamp':.14,r'rc_hangtower_':.10,r'rc_hanggallery_|rc_tuberig_':.10,r'rd_eyebeam_|rd_hangmass_':.45,r're_strap_':.24,r're_rig_|s01_clock|s01_hang|rf_hang_(?!brush)':.6};NOFOOT=r'rc_(vaultcap|chainstone|chandelier|stamp|hangtower|hanggallery|tuberig|portrait|glasses)|rd_(swing|keyboard|springwin|eyebeam|hangmass|torch|brush|scraps|seam)|re_(banner|timetable|trainwin|rack|emlamp|smudge|rig|strap)_|rf_(blueprint|blackboard|canerack|swindow|paperchain)_|s01_clock|g_frame|rg_vinylwin|rg_brokenwin|rg_stained|rg_stump|rg_log_|.*_wall_|.*_hang_'
 def chests(h=(54,74)):
     """보물상자 낱장 두 개(사몽 모든 구역): 게임이 투명한 둘레를 잘라 쓰므로 딱 맞게 자르고, 두 장의 몸통 크기가 같게 높이를 정한다"""
     import numpy as np;from PIL import Image
@@ -31,6 +32,31 @@ def clues():
 def small(k,q=.62):
     m=json.load(open(f'{FIN}/{k}.json'));x0,x1,y0,y1=m['lo'][0],m['hi'][0],-m['hi'][1],-m['lo'][1];cx,cy,w,h=(x0+x1)/2,(y0+y1)/2,(x1-x0)/2*q,(y1-y0)/2*q
     return [[round(v,2) for v in(cx-w,cy-h,cx+w,cy+h)]]
+def darkfade(part=.62,lo=.30):
+    """천장에서 거꾸로 내려온 덩치: 위로 갈수록 어둠에 묻힌다(비치지 않고 색만 어두워진다)"""
+    def f(im):
+        h=im.shape[0];r_=np.clip(np.arange(h)/(h*part),0,1);r_=(lo+(1-lo)*r_*r_*(3-2*r_))[:,None,None];o=im.copy();o[...,:3]=(o[...,:3]*r_).astype(np.uint8);return cordfade(.10)(o)
+    return f
+def goldup(k=2.15):
+    """게임의 어두운 물들임에 바래는 금빛만 미리 짙게(주황~노랑 색조의 채도)"""
+    def f(im):
+        import cv2
+        o=im.copy();h=cv2.cvtColor(o[...,:3][...,::-1].copy(),cv2.COLOR_BGR2HSV).astype('f4');m=np.clip(1-np.abs(h[...,0]-20)/12,0,1)*np.clip((h[...,1]-40)/40,0,1);h[...,1]=np.clip(h[...,1]*(1+(k-1)*m),0,205);h[...,2]=np.clip(h[...,2]*(1+.10*m),0,250);o[...,:3]=cv2.cvtColor(h.astype(np.uint8),cv2.COLOR_HSV2BGR)[...,::-1];return o
+    return f
+def chain_(fs):
+    def f(im):
+        for q in fs: im=q(im)
+        return im
+    return f
+GOLDUP=r'rc_(gild|gold|vaultdoor|vaultcap|chandelier|portrait|raincoat|papercrown|fallchair|mirror|judgebench|emptychairs)'
+def posts(ks):
+    d={}
+    for k in ks:
+        fs=[goldup()] if re.match(GOLDUP,k) else []
+        fs+=[cordfade(v) for r,v in HANG.items() if re.match(r,k) and not re.match('|'.join(DARK),k)]+[darkfade(v) for r,v in DARK.items() if re.match(r,k)]
+        if fs: d[k]=chain_(fs)
+    return d
+DARK={r'rc_hangtower_':.66}
 def packof(k,name,rules):
     for r,n in rules:
         if re.match(r,k):return n
@@ -50,7 +76,7 @@ if __name__=='__main__':
         cache=f'/tmp/w/sets/.pack-{mod}.json';sig={n:[(k,os.path.getmtime(f'{FIN}/{k}.png')) for k in ks] for n,ks in groups.items()};old=json.load(open(cache)) if os.path.exists(cache) else {};packs=[]
         for n,ks in sorted(groups.items()):
             if old.get('sig',{}).get(n)==json.loads(json.dumps(sig[n])) and os.path.exists(f'{OUT}/{n}.webp'):packs.append(old['pack'][n]);continue
-            packs.append(pack(n,ks,2,OUT,URL,q=90,post={k:cordfade(v) for k in ks for r,v in HANG.items() if re.match(r,k)},foot={k:[] for k in ks if re.match(NOFOOT,k)}|{k:small(k) for k in ks if re.match(ROUND,k)}))
+            packs.append(pack(n,ks,2,OUT,URL,q=90,post=posts(ks),foot={k:[] for k in ks if re.match(NOFOOT,k)}|{k:small(k) for k in ks if re.match(ROUND,k)}))
         json.dump({'sig':sig,'pack':{next(iter(p['atlas'])):p for p in packs}},open(cache,'w'))
         for p in packs:known.update({k:p for k in p['art']})
         dump(zones,packs,looks,f'{DEV}/{file}',shade={'a':.55,'soft':.26},filt='saturate(.86) brightness(.92)',base=i==0,known=known,chest=chests() if i==0 else None,clue=clues() if mod=='z_rg' else None)
