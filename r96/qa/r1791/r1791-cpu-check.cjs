@@ -15,7 +15,7 @@ function world({mode='on',room,webdriver=false}){
  const ctx={window:win,navigator:{webdriver},location:{search:''},room,player:{x:0,y:0},time:1,settings:{lowFx:false},matchMedia:()=>({matches:false}),console,performance:{now:()=>1},requestAnimationFrame:f=>{raf.push(f);return 1;},setInterval:()=>({unref(){}}),setTimeout,
   localStorage:{getItem:k=>k in store?store[k]:null,setItem:(k,v)=>{store[k]=String(v);}},fetch:()=>new Promise(()=>{}),URL,WeakSet,WeakMap};
  vm.createContext(ctx);for(const f of ['mob-3d-zone-r1326.js','mob-dim-rule-r1385.js','mob-scope-r1389.js','mob3d-master-r1396.js',...OVER])vm.runInContext(fs.readFileSync(CS+f,'utf8'),ctx,{filename:f});
- return {win,draw(e,src){room.enemies.push(e);raf.splice(0).forEach(g=>g());three.commands.render([{kind:'image',key:'k'+e.id,sourcePath:src,owner:{kind:'enemy',id:'enemy:'+e.id,x:0,y:0,boss:!!e.boss,alive:true},style:{globalAlpha:1},order:1}]);}};}
+ return {win,draw(e,src){room.enemies.push(e);raf.splice(0).forEach(g=>g());three.commands.render([{kind:'image',key:'k'+e.id,sourcePath:src,owner:{kind:'enemy',id:'enemy:'+e.id,x:0,y:0,boss:!!e.boss,alive:true},style:{globalAlpha:1},order:1}]);},gone(e,src){room.enemies.splice(room.enemies.indexOf(e),1);three.commands.render([{kind:'image',key:'k'+e.id,sourcePath:src,owner:{kind:'enemy',id:'enemy:'+e.id,x:0,y:0,boss:!!e.boss,alive:false},style:{globalAlpha:1},order:1}]);}};}
 // 오버레이가 '이 몸은 내 것'이라며 지정표에 묻는 순간을 적는다
 async function run(o,e,src){const w=world(o),D=w.win.__STORYWORLD_MOB_DIM_R1385__,asked=[];w.win.__STORYWORLD_MOB_DIM_R1385__={...D,use:(t,k,b)=>{const v=D.use(t,k,b);if(v)asked.push(t+':'+k);return v;}};asked.length=0;w.draw({id:'t1',hp:9,...e},src);await settle();
  const N=w.win.__STORYWORLD_MOB3D_R1410__;return {old:asked.filter(x=>x==='r1312:stalker').length,guard:asked.filter(x=>x==='r1312:guard').length,swamp:asked.filter(x=>x==='r1329:swampStalker').length,neu:N.inspect().stats.loads,kind:N.kindOf('t1'),api:N};}
@@ -30,6 +30,9 @@ for(const [label,name,src] of [['새 원화',NAME,ART],['옛 한 장 그림',NAM
 {const q=await run({mode:null,webdriver:true,room:home()},{name:NAME},R74);eq(q.neu,0,'자동 검사 기준 화면은 새 모델 없음');}
 {const q=await run({room:home()},{name:NAME,boss:true},ART);eq(q.neu,0,'경계 보스 표시');}
 {const q=await run({room:room0('dist01',{survivalR600:surv()})},{name:NAME},ART);eq(q.neu,1,'무한생존 켬');eq(q.old,0,'무한생존 겹침 없음');}
+// ①-2 쓰러지는 동안: 몹이 방 목록에서 빠져 이름을 못 찾아도 옛 모델로 바뀌지 않는다
+for(const src of [ART,'r409:o:1']){const w=world({room:home()}),D=w.win.__STORYWORLD_MOB_DIM_R1385__,asked=[],e={id:'t1',hp:9,name:NAME};w.win.__STORYWORLD_MOB_DIM_R1385__={...D,use:(t,k,b)=>{const v=D.use(t,k,b);if(v)asked.push(t+':'+k);return v;}};w.draw(e,src);await settle();asked.length=0;w.gone(e,src);
+ eq(asked.filter(x=>x==='r1312:stalker').length,0,'쓰러질 때 옛 모델로 바뀌지 않음 '+src);ok(asked.includes('r1410:rootTracker'),'쓰러질 때도 새 모델 '+src);}
 // ② 때리는 순간
 {const S=(await run({room:home()},{name:NAME},ART)).api.strikeTime;eq(typeof S,'function','strikeTime 공개');const d=1,s=.5,mk=(el,x={})=>({state:'attack',attack:{elapsed:el,castWindup150:.8,shape154:{windup:.45,active:.15,recovery:.35},...x}});
  const at=(el,x)=>S({poseT:0},mk(el,x),d,s,0);
@@ -69,4 +72,9 @@ for(const [label,name,src] of [['새 원화',NAME,ART],['옛 한 장 그림',NAM
  const tri=j.meshes.flatMap(m=>m.primitives).reduce((s,p)=>s+j.accessors[p.indices].count/3,0);ok(tri<=30000,'삼각형 '+tri);ok(j.materials.every(m=>(m.alphaMode||'OPAQUE')==='OPAQUE'),'투명 조각 없음');
  const nodes=j.skins[0].joints.length;for(const a of j.animations)ok(new Set(a.channels.filter(c=>c.target.path==='rotation').map(c=>c.target.node)).size>=nodes-1,'모든 뼈에 값 '+a.name);
  const out=cp.execFileSync(process.execPath,[ROOT+'/r96/qa/r1339/stretch-check.mjs',RT+GLB],{encoding:'utf8'}),g=k=>Number(out.match(new RegExp(k.replace('.','\\.')+'=\\s*([\\d.]+)'))[1]);ok(g('slab%')<=.6&&g('p99.9')<=.05&&g('gap')<=.02,'늘어남 '+out.trim());}
+// ④ 2차 심사 지적: 한 손을 가슴 높이로 내밀고, 주둥이가 길고, 앞발이 뒤에서도 보이게 바깥에 있고, 칠 때 얼굴은 뒤에 두고 팔만 뻗는다
+{const {pathToFileURL}=require('url'),{MeshoptDecoder}=await import(pathToFileURL(RT+'vendor/three/examples/jsm/libs/meshopt_decoder.module.js').href);await MeshoptDecoder.ready;const M=await require('../r1792/skin.cjs').open(fs.readFileSync(RT+GLB),MeshoptDecoder),P=M.pose('Idle',0),A=M.pose('Attack',.5);
+ const hi=(Q,a,g)=>Math.max(...Q.filter(g).map(p=>p[a])),snout=Q=>hi(Q,2,p=>Math.abs(p[0])<.13&&p[1]>.45),H=hi(P,1,()=>true);
+ const hand=hi(P,2,p=>p[0]>.42&&p[1]>H*.33);ok(hand>.88,'가슴 높이로 내민 손 '+hand.toFixed(2));ok(snout(P)>.72,'긴 주둥이 '+snout(P).toFixed(2));const foot=Math.min(...P.filter(p=>p[1]<.06&&p[2]>.2).map(p=>p[0]));ok(foot>.14,'앞발이 바깥에 '+foot.toFixed(2));
+ const claw=hi(A,2,p=>p[0]<-.05);ok(claw>1.1,'집게가 닿음 '+claw.toFixed(2));ok(snout(A)<.58,'칠 때 얼굴은 뒤에 '+snout(A).toFixed(2));ok(claw-snout(A)>.6,'팔이 얼굴보다 멀리 '+(claw-snout(A)).toFixed(2));}
 console.log('R1791 cpu-check PASS',n);})().catch(e=>{console.error('FAIL after',n,e.message);process.exit(1);});
