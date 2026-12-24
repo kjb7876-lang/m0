@@ -66,6 +66,14 @@ const story=(id,plan,o={})=>({id,layer:'STORY',props:[],enemies:[],exploration:{
   e.sb.room=room('Z2');e.A.tone(s.r3);ok('다른 지역으로 가면 숨긴 표시를 원래 층 값으로 되돌린다',m(s)==='1,4,4,4,4,1,1',m(s));e.sb.room=room('Z1');e.A.tone(s.r3);e.A.set({on:false});e.A.tone(s.r3);ok('꾸밈을 끄면 옛 표시가 돌아온다',m(s)==='1,4,4,4,4,1,1',m(s));ok('옛 표시 숨기기: 오류 없음',e.A.inspect().stats.errors===0,e.A.inspect().lastError);}
  {const e=engine({packs:[pk()]}),s=scene();e.sb.room=room('Z1');e.A.tone(s.r3);ok('road 를 안 적은 지역은 옛 표시를 건드리지 않는다',m(s).startsWith('1,4,4,4,4,1'),m(s));}
  {const z={...pk(0)};z.zone.Z1.yard=0;const e=engine({packs:[z]}),s=scene();e.sb.room=room('Z1');e.A.tone(s.r3);const a=m(s);e.sb.room=null;e.A.tone(s.r3);ok('바깥 판 숨기기(yard:0)와 함께 써도 둘 다 숨고 둘 다 돌아온다',a==='0,0,0,0,4,1,0'&&m(s)==='1,4,4,4,4,1,1',[a,m(s)]);}
+ {// 옛 '밟아 다져진 길'(R482): 새 길 그림(flow)이 깔린 지역에서는 두 길이 어긋나 겹쳐 검은 띠로 보인다 → road:0 이면 함께 숨긴다. R204 묶음은 늦게 생기고 지역마다 새로 만들어진다
+  const trail=()=>mk('r482-trail',4),deco=()=>mk('r204-ground',1),wire=(s,kids)=>{s.r3.__r204={group:{children:kids}};return s;};
+  {const e=engine({packs:[pk(0)]}),t=trail(),g=deco(),s=wire(scene(),[g,t]);e.sb.room=room('Z1');e.A.tone(s.r3);e.A.tone(s.r3);ok('road:0 지역: 옛 다져진 길 띠(R482)도 숨기고 같은 묶음의 땅 그림은 그대로',t.layers.mask===0&&g.layers.mask===1,[t.layers.mask,g.layers.mask]);
+   e.sb.room=room('Z2');e.A.tone(s.r3);ok('다른 지역으로 가면 옛 길 띠를 되돌린다',t.layers.mask===4,t.layers.mask);
+   e.sb.room=room('Z1');e.A.tone(s.r3);const t2=trail();s.r3.__r204={group:{children:[deco(),t2]}};e.A.tone(s.r3);ok('땅 묶음이 새로 만들어져도 새 띠를 숨긴다',t2.layers.mask===0,t2.layers.mask);
+   e.A.set({on:false});e.A.tone(s.r3);ok('꾸밈을 끄면 옛 길 띠가 돌아온다',t2.layers.mask===4,t2.layers.mask);}
+  {const e=engine({packs:[pk()]}),t=trail(),s=wire(scene(),[t]);e.sb.room=room('Z1');e.A.tone(s.r3);ok('road 를 안 적은 지역은 옛 길 띠를 건드리지 않는다',t.layers.mask===4,t.layers.mask);}
+  {const e=engine({packs:[pk(0)]}),s=scene();e.sb.room=room('Z1');let r='ok';try{for(const v of[null,{},{group:null},{group:{}}]){s.r3.__r204=v;e.A.tone(s.r3);}}catch(x){r=String(x);}ok('땅 묶음이 아직 없을 때도 멈추지 않는다',r==='ok'&&e.A.inspect().stats.errors===0,[r,e.A.inspect().lastError]);}}
  {const e=engine({packs:[pk(0)]});e.sb.room=room('Z1');let r;try{r=e.A.tone({floorRows:new Map(),wallRows:new Map()});}catch(x){r=String(x);}ok('바닥 뿌리가 아직 없을 때도 멈추지 않는다',e.A.inspect().stats.errors===0,[r,e.A.inspect().lastError]);}}
 {// 바닥 그림 판: 실제 createSpatial 갈고리로 만든 판의 이름·섞기·자리(가짜 Three)
  class V{constructor(){this.children=[];this.userData={};this.position={y:0};this.layers={mask:1,set(n){this.mask=1<<n;}};}add(o){this.children.push(o);}}

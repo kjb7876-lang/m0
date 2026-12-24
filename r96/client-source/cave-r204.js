@@ -154,9 +154,9 @@ const KEEP=(seed,kind)=>({...DECO(seed,kind),keepRooms:true,widen:true,widenHW:2
 if(window.__STORYWORLD_STORY_PLANS_R1740__?.prefs?.().on)Object.assign(ZONES,{kair01:KEEP(0x5d5010,'machine'),kair04:KEEP(0x5d5040,'machine'),kair05:KEEP(0x5d5050,'machine'),restKairo:DECO(0x5d5099,'machine')});
 // R1740 4부 — 땅과 언덕 그림만 새로(언덕 모양·통로·씨앗은 예전 그대로): 젖은 풀밭과 흙둑(정본 31 "젖은 풀잎이 붙어 있었다"), 숲길(32), 젖은 모래와 돌담(34 "젖은 모래 해안"), 약초 마당과 담(35).
 //  성벽(33 "성의 잔해 뒤편으로 시꺼먼 바다")은 들판이 아니라 쌓은 성벽 위다 → 제 벽·바닥을 그대로 보인다.
-if(window.__STORYWORLD_STORY_PLANS_R1740__?.prefs?.().on){const T4=k=>{const q=(n,h)=>['assets/r1740/tiles/'+n+'.webp',h];return{floorA:q(k,0),floorB:q(k+'2',0),rock:q(k+'2',1),face:q(k,1)};},G4=(id,k,o)=>({...ZONES[id],bulge:.45,patches:[],uprights:[],tex:T4(k),...o});
- Object.assign(ZONES,{last304:G4('last304','p4n',{tint:[1.02,1.05,.98],hue:.6,topK:2.4,floorK:1.7}),last305:G4('last305','p4o',{tint:[1.04,1.02,.92],hue:.6,topK:2.4,floorK:1.7}),
-  last302:G4('last302','p4j',{tint:[1,1.02,1.08],hue:.6,topK:2.4,floorK:1.7}),last303:G4('last303','p4i',{tint:[1.02,1.03,1],hue:.6,topK:2.4,floorK:1.7}),last301:KEEP(0x5d3010,'machine')});}
+if(window.__STORYWORLD_STORY_PLANS_R1740__?.prefs?.().on){const T4=k=>{const q=(n,h)=>['assets/r1740/tiles/'+n+'.webp',h];return{floorA:q(k,0),floorB:q(k+'2',0),rock:q(k+'2',1),face:q(k,1)};},MIX=m=>({near:m.near.filter(q=>q[0]),open:m.open.filter(q=>q[0])}),/* 거미처럼 읽히는 균열(0번)은 뺀다(R810 과 같은 까닭) */G4=(id,k,o)=>({...ZONES[id],bulge:.45,patches:[],uprights:[],tex:T4(k),decalMix:MIX(ZONES[id].decalMix),...o});
+ Object.assign(ZONES,{last304:G4('last304','p4n',{tint:[1.02,1.05,.98],hue:.6,topK:2.6,floorK:1.7}),last305:G4('last305','p4o',{tint:[1.04,1.02,.92],hue:.6,topK:2.6,floorK:1.7}),
+  last302:G4('last302','p4j',{tint:[1,1.02,1.08],hue:.6,topK:3,floorK:1.7}),last303:G4('last303','p4i',{tint:[1.02,1.03,1],hue:.6,topK:2.9,floorK:1.7}),last301:KEEP(0x5d3010,'machine')});}
                        // 칸당 거리장 점 수, 맵 바깥 여백(칸)
 const TEX={floorA:['assets/r118/tiles/cave.webp',0],floorB:['assets/r118/tiles/sandblack.webp',0],rock:['assets/r99/outdoor/ground-cliff.webp',0],
  face:['assets/r99/outdoor/ground-moss.webp',1],crack:['assets/r106/fx/crack.webp',-1],bones:['assets/r138/props/bones.webp',-1],root:['assets/r138/props/root.webp',-1]};

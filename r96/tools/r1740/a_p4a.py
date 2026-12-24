@@ -68,17 +68,24 @@ def l_sign():
         for ob in g.objs:ob.matrix_world=Matrix.Translation((0,0,z))@Matrix.Rotation(-math.radians(rot),4,'Z')@Matrix.Rotation(math.radians(q),4,'Y')@ob.matrix_world
     arm(1.72,18,o,.72,4);arm(1.38,196,d,.66,-7,None);arm(1.02,-22,wood((.45,.33,.21),'w3'),.50,6,'東')
     [leaf((.0,.05,.25+.1*i),(math.cos(i*2),math.sin(i*2),.4),.16,.10,leafm(),.3) for i in range(5)]
+def birch(T,seed,n,sp,lv):
+    """흰 줄기에 검은 눈금, 노랗게 물든 잎이 가지마다 달린 자작나무. T=줄기, n=가지 수, sp=가지 길이, lv=가지마다 잎 수"""
+    w=M('bi',(.70,.68,.62),.85,0,.25,6,.7,.3);k=ink('bk2',(.07,.065,.065));t=bark((.30,.24,.20),'tw');limb(T,.110,.034,w,12);B=bez(T,14);rs=random.Random(seed);H=T[-1][2];L=[leafm(c,'by%d'%i) for i,c in enumerate(((.62,.50,.18),(.50,.46,.18),(.70,.56,.24)))]
+    for i in range(int(6.5*H)):
+        q=B[rs.randrange(2,int(len(B)*.8))];a=rs.uniform(.2,2.9);r=.100*(1-q[2]/(H*1.3));tube([(q[0]+r*math.cos(a+d),q[1]+r*math.sin(a+d),q[2]) for d in(-.45,0,.45)],.011,k,4)
+    for i in range(n):
+        f=.42+.56*i/(n-1);q=B[min(len(B)-1,int(len(B)*f))];a=i*2.4+seed;l=sp*(1.12-.62*f)*rs.uniform(.9,1.1);c,s=math.cos(a),math.sin(a);P=[tuple(q),(q[0]+c*l*.5,q[1]+s*l*.5,q[2]+.26),(q[0]+c*l,q[1]+s*l,q[2]+.22)];limb(P,.030,.012,w if i<3 else t,6);C=bez(P,8)
+        for j in range(lv):
+            g=C[min(len(C)-1,int(len(C)*(.35+.65*(j+rs.random())/lv)))];d=a+rs.uniform(-1.3,1.3);r=rs.uniform(.02,.17);leaf((g[0]+r*math.cos(d),g[1]+r*math.sin(d),g[2]+rs.uniform(-.13,.10)),(math.cos(d),math.sin(d),-.55),rs.uniform(.13,.18),.095,rs.choice(L),rs.uniform(-1,1))
+    tussock(.0,.0,.30,.26,16,[leafm(),leafm((.36,.40,.18),'lf3')],3)
 @art('l_birch',foot=[[-.26,-.26,.26,.26]])
 def l_birch():
-    """잎 진 자작나무: 흰 줄기에 검은 눈금"""
-    w=M('bi',(.70,.68,.62),.85,0,.25,6,.7,.3);k=ink('bk2',(.07,.065,.065));t=bark((.24,.18,.15),'tw');T=[(0,0,0),(.05,.0,.9),(-.03,.0,1.9),(.08,.0,2.9),(.05,0,3.5)];limb(T,.105,.030,w,12);B=bez(T,14);rs=random.Random(5)
-    for i in range(24):
-        q=B[rs.randrange(2,len(B)-10)];a=rs.uniform(.2,2.9);r=.100*(1-q[2]/4.6);tube([(q[0]+r*math.cos(a+d),q[1]+r*math.sin(a+d),q[2]) for d in(-.45,0,.45)],.011,k,4)
-    for i in range(12):
-        q=B[int(len(B)*(.36+.05*i))] if int(len(B)*(.36+.05*i))<len(B) else B[-1];a=i*2.4;l=.85-.045*i;c,s=math.cos(a),math.sin(a);P=[tuple(q),(q[0]+c*l*.5,q[1]+s*l*.5,q[2]+.30),(q[0]+c*l,q[1]+s*l,q[2]+.46)];limb(P,.026,.006,w if i<3 else t,6)
-        for j in range(3):p=bez(P,5)[3+3*j];d=a+(.7 if j%2 else -.7);limb([p,(p[0]+math.cos(d)*.2,p[1]+math.sin(d)*.2,p[2]+.10),(p[0]+math.cos(d)*.36,p[1]+math.sin(d)*.36,p[2]+.05)],.011,.003,t,5)
-    for i in range(18):q=B[rs.randrange(len(B)//2,len(B))];a=rs.uniform(0,6.28);r=rs.uniform(.3,.8);leaf((q[0]+r*math.cos(a),q[1]+r*math.sin(a),q[2]+rs.uniform(.1,.5)),(math.cos(a),math.sin(a),-.5),.10,.065,leafm((.62,.50,.20),'lfy'),rs.uniform(-1,1))
-    tussock(.0,.0,.30,.26,16,[leafm(),leafm((.36,.40,.18),'lf3')],3)
+    """노랗게 물든 자작나무(곧은 것)"""
+    birch([(0,0,0),(.05,.0,.9),(-.03,.0,1.9),(.08,.0,2.9),(.05,0,3.5)],5,17,1.05,16)
+@art('l_birchb',foot=[[-.26,-.26,.26,.26]])
+def l_birchb():
+    """노랗게 물든 자작나무(기울어 자란 작은 것)"""
+    birch([(0,0,0),(.10,-.06,.7),(.26,-.14,1.5),(.34,-.20,2.2),(.52,-.26,2.7)],11,14,.95,15)
 def spruce(H,R,seed,c=(.060,.115,.075)):
     m=[leafm(c,'np0'),leafm(tuple(v*1.28 for v in c),'np1'),leafm(tuple(v*.78 for v in c),'np2')];b=bark();limb([(0,0,0),(.02,0,H*.5),(0,0,H*.97)],.11*H/3.4,.02,b,10);rs=random.Random(seed);z=.42
     while z<H*.97:
@@ -128,7 +135,7 @@ def l_fence():
 @art('l_grass',foot=[])
 def l_grass():
     """키 자란 풀포기: 이삭이 고개를 숙였다"""
-    m=[leafm(),leafm((.32,.40,.17),'lf3'),leafm((.46,.44,.20),'lf4')];tussock(0,0,.42,.62,30,m,4,.020);tussock(.38,.20,.26,.40,18,m,5,.017);tussock(-.36,.24,.22,.34,14,m,6,.016);rs=random.Random(2)
+    m=[leafm((.38,.48,.20),'lg0'),leafm((.48,.54,.24),'lg3'),leafm((.60,.56,.28),'lg4')];tussock(0,0,.42,.62,30,m,4,.020);tussock(.38,.20,.26,.40,18,m,5,.017);tussock(-.36,.24,.22,.34,14,m,6,.016);rs=random.Random(2)
     for i in range(7):
         a=i*.9;x,y=.34*math.cos(a),.30*math.sin(a);P=[(x*.2,y*.2,0),(x*.6,y*.6,.55),(x,y,.80),(x*1.35,y*1.35,.78)];tube(P,.007,m[2],4,5);tube([P[2],P[3]],.022,straw((.56,.47,.25)),6,3,r_end=.008)
 @art('l_rock',foot=[[-.52,-.40,.52,.40]])

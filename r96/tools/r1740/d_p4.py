@@ -72,7 +72,7 @@ def rift():
     p.save('p4-rift',.96)
 def twins():
     """두 꿈의 문장(지름 12칸): 왼쪽 반은 별과 성, 오른쪽 반은 구름과 단청. 가운데 칼 한 자루가 둘을 잇고 고리 셋이 번진다"""
-    p=Pad(seed=100);A_,B_,GO=0x46587e,0x7e4a3e,0xc2a462;p.ring(.95,.030,INK,.9);p.ring(.95,.014,GO)
+    p=Pad(seed=100);A_,B_,GO=0x46587e,0x8a6c3c,0xc2a462;p.ring(.95,.030,INK,.9);p.ring(.95,.014,GO)
     h=lambda r,s_,n=60:[pol(r,t) for t in (np.linspace(math.pi*.25,math.pi*1.25,n) if s_<0 else np.linspace(-math.pi*.75,math.pi*.25,n))]
     p.fill(h(.90,-1),A_,.90);p.fill(h(.90,1),B_,.90)
     q=lambda u,v_:((u-v_)*.70711,(u+v_)*.70711)   # u = 칼날 방향(화면 세로), v = 가로

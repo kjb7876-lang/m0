@@ -67,14 +67,18 @@ def apic(name,path,P,at=(0,0,0),e=.95):
     for lp in ob.data.loops:
         x,z=P[lp.vertex_index];uv.data[lp.index].uv=((x-min(xs))/w,(z-min(zs))/h)
     return ob
-def dust(names,share=.02):
-    """완성된 그림에서 떠 있는 작은 조각(전체의 share 보다 작은 덩어리)을 지운다"""
-    import cv2,numpy as np
+def dust(names,share=.012,firm=1.9):
+    """가는 가지·풀잎: 반투명한 선을 또렷하게 세워 줄기에 이어 붙이고, 그래도 떨어져 떠 있는 작은 조각은 지운다(그림 검사와 같은 잣대)"""
+    import cv2,hashlib,numpy as np
     from PIL import Image
     for n in names:
-        f=f'/tmp/w/bl/fin/{n}.png';a=np.array(Image.open(f));k=max(1,max(a.shape[:2])//110)
-        m=cv2.dilate((a[...,3]>70).astype(np.uint8),np.ones((k,k),np.uint8)) if k>1 else (a[...,3]>70).astype(np.uint8)
-        c,L,S,_=cv2.connectedComponentsWithStats(m,connectivity=8);T=S[1:,4].sum();keep=[i for i in range(1,c) if S[i,4]>=share*T]
-        gone=~np.isin(cv2.dilate(L.astype(np.uint16),np.ones((3,3),np.uint8)),keep) if keep else np.zeros(L.shape,bool)
-        bad=np.isin(L,[i for i in range(1,c) if i not in keep])|gone
-        if bad.any() and len(keep)<c-1:a[bad]=0;Image.fromarray(a).save(f);print('먼지',n,c-1-len(keep))
+        f=f'/tmp/w/bl/fin/{n}.png';tag=f'/tmp/w/bl/fin/{n}.dust';h=lambda:hashlib.md5(open(f,'rb').read()).hexdigest()
+        try:
+            if open(tag).read()==h():continue
+        except OSError:pass
+        a=np.array(Image.open(f).convert('RGBA'));al=a[...,3].astype(np.float32);a[...,3]=np.clip(al*firm,0,255).astype(np.uint8);H,W=al.shape;k=max(1,max(W,H)//110)
+        for _ in range(4):
+            m=(np.array(Image.fromarray(a[...,3]).resize((max(1,W//k),max(1,H//k)),Image.BOX))>90).astype(np.uint8);c,L,S,_c=cv2.connectedComponentsWithStats(m,connectivity=8);T=S[1:,4].sum();bad=[i for i in range(1,c) if S[i,4]<share*T]
+            if not bad:break
+            big=cv2.dilate(np.isin(L,bad).astype(np.uint8),np.ones((3,3),np.uint8))&(1-cv2.dilate(np.isin(L,[i for i in range(1,c) if i not in bad]).astype(np.uint8),np.ones((1,1),np.uint8)));z=cv2.resize(big,(W,H),interpolation=cv2.INTER_NEAREST)>0;a[z]=0
+        Image.fromarray(a).save(f);open(tag,'w').write(h());print('먼지',n,'남은 조각',len(bad))

@@ -159,9 +159,10 @@ const bare=r=>{try{const z=specOf(r||now());return!!z&&!z.wallDecor;}catch(e){fa
 //  terrain-readability-r323(바닥·벽 밝기 단계)이 세계를 그리기 직전에 묻는다 → 이 지역의 바닥·벽·벽 윗면 밝기·색온도(R1537 뒤로는 수묵 R1055 보다 앞에 곱해진다 → 밝기와 진한 노랑·주황만 남고 다른 색은 먹빛에 지워진다. 색은 hue 로).
 //   같은 때에: 꿈에서 깬 자리(awake)는 사몽 회색(R75)을 걷고, 바깥 바닥(yard)은 가라앉히고, 살빛 바깥 무늬(R186·R188)는 먹빛으로 둔다.
 const seen=new WeakMap(),off=new Map();
-function yard(r3,z){const L=new Set();/* 엔진이 보임(visible)을 매 장면 되돌리므로 층(layers)으로 숨긴다. yard:0 = 바깥 바닥 판, road:0 = 옛 도로 표시(R1366 횡단보도·물웅덩이·고리: 이 지역의 새 바닥 그림이 대신한다) */
+function yard(r3,z){const L=new Set();/* 엔진이 보임(visible)을 매 장면 되돌리므로 층(layers)으로 숨긴다. yard:0 = 바깥 바닥 판, road:0 = 옛 도로 표시(R1366 횡단보도·물웅덩이·고리, R482 다져진 길: 이 지역의 새 바닥 그림이 대신한다) */
  if(z?.yard===0)for(const e of r3.backdropRows?.values?.()||[])L.add(e.mesh||e);
  if(z?.road===0)for(const o of r3.spatialRoot?.children||[])if(/^r1366-/.test(o.name||''))o.traverse(c=>L.add(c));
+ if(z?.road===0)for(const o of r3.__r204?.group?.children||[])if(o.name==='r482-trail')L.add(o);/* 옛 '다져진 길' 띠(R482): 새 길 그림과 어긋나 옆에 검은 띠로 겹쳤다 */
  for(const[o,v]of off)if(!L.has(o)||!o.parent){o.layers.mask=v;off.delete(o);}
  for(const o of L)if(o?.layers?.mask){off.set(o,o.layers.mask);o.layers.mask=0;}}
 function tone(r3){try{const r=now(),m=r?rowsOf(r):null;yard(r3,m?.z);if(!m)return null;const z=m.z;if(z.walls)walls(r3,z);if(z.flow)flows(r3);
