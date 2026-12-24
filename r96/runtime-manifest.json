@@ -38124,8 +38124,8 @@
     },
     {
       "path": "assets/r1804/dist04-revived-buckler-comrade.glb",
-      "bytes": 366220,
-      "sha256": "27fafeff3cf947aa9629ee1c68221c31924190f929a7f6391b49ac9cba550b16"
+      "bytes": 371440,
+      "sha256": "8a6751c8d02a67d2f2574fc928e5ede77f8d3a8840f91610a93f503d180e3172"
     },
     {
       "path": "assets/r1805/dist04-nameless-comrade.glb",
@@ -93269,7 +93269,7 @@
     }
   ],
   "fileCount": 18653,
-  "totalBytes": 2536836615,
+  "totalBytes": 2536841835,
   "webHTMLSha256": "8277ebb5fb8a7a0e22caad6475dea0bff37fbd8b5834b89fec2c4384585028e5",
   "largest": [
     {
