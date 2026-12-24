@@ -275,7 +275,7 @@ function drawDyingAsh(fx,base){const R=fx.r462,look=R.look,age=+fx.age;if(!fin(a
  /* R1065c: Dots 죽음 시트(CX-0115MD)가 있는 몹은 검은 실루엣 대신 자기 그림 6칸으로 휘청 → 무너짐 → 재·빛 조각으로 흩어짐(피·시체 없음, 15세). 연기·재 조각은 그대로 위에. */
  let DF=null;/* R1416: 새 그림 몹에는 옛 디자인 Dots 죽음 시트를 이름으로 고르지 않는다 */if(!look.r1416)try{DF=window.__STORYWORLD_MOB_ATTACK_DOTS_R1065__?.deathFrame?.(look,age)||null;}catch(_){DF=null;}
  /* R1454: 새 그림 몹이라도 제 표에 죽음 시트(death_side)가 있으면(발록 Gemini 6칸) 그 칸으로 무너진다 */else if(look.death)try{DF=deathOwn(look,age);}catch(_){DF=null;}
- if(DF){const b=(age<.06?1.45:1)*(1-.35*dark),fadeD=1-clamp01((age-.95)/.25);if(fadeD>.01){R.dots=DF.id;stats.dotsDeath=(stats.dotsDeath||0)+1;
+ if(DF){const b=(age<.06?1.45:1)*(1-.35*dark),fadeD=1-clamp01((age-.95)/.25);if(fadeD>.01){R.dots=DF.id;R.deathPath=DF.path;stats.dotsDeath=(stats.dotsDeath||0)+1;
    body({...look,path:DF.path,frame:DF.frame},q.x,q.y,dotsH(look,DF,hPx),{alpha:fadeD,filter:`brightness(${b.toFixed(3)}) saturate(${(1-.3*dark).toFixed(3)})`});}}
  else if(fade>.01){const b=(age<.06?1.5:1)*(1-dark)+.07*dark;
   body(look,q.x,q.y-hPx*.05*rise,hPx,{alpha:fade,filter:`brightness(${b.toFixed(3)}) saturate(${(1-dark).toFixed(3)}) contrast(${(1+dark*.25).toFixed(3)})`});}
@@ -312,8 +312,16 @@ function noFlame(base,self,args,keepEmbers){const fx=args[0];let F=null;try{F=VF
  texture=function(p){if(p===F){stats.flamesHidden=(stats.flamesHidden||0)+1;return;}return tx.apply(this,arguments);};try{return base.apply(self,args);}finally{texture=tx;}}
 // R777: R462 가 맡은 불 죽음 — 엔진에서는 불티만(몸 그림·납작한 불꽃 한 장 빼고)
 function embersOnly(base,fx){const keep=fx.bodyPath;fx.bodyPath=null;try{noFlame(base,null,[fx],true);}finally{fx.bodyPath=keep;}}
+// R2275: 새 그림 없는 보스·중간보스의 엔진 죽음 몸을 살아 있을 때 마지막으로 보이던 그림·칸·높이·발 자리·좌우에 맞춘다(전엔 죽는 순간 몸이 작아졌다). 불면귀 죽음 시트(R764)는 제 것을 쓴다.
+function fitEngineBody(fx){if(!prefs.on||!(fx.boss||fx.midboss)||fx.r764||fx.r763)return;
+ if(fx.r2275===undefined){const L=window.__STORYWORLD_MOB_DIR_ART_R1377__?.engineLook?.(fx.sourceId);fx.r2275=L?L.h:0;if(L){fx.bodyPath=L.path;fx.bodyFrame=L.frame;fx.bakedFacing='right';fx.bodyDirection=L.flip?'left':'right';fx.bodyOptions={...(fx.bodyOptions||{}),flip:L.flip};fx.rc150AshCacheKey=L.path+'|'+JSON.stringify(L.frame.assetFrame)+'|'+L.flip;}}
+ if(fx.r2275>0)fx.bodyHeight=fx.r2275*(typeof zoom==='number'&&zoom>0?zoom:1);}
+// R2275: 재가 되는 몸은 영웅을 가리는 이펙트가 아니라 몸이다. R350 이 '영웅 앞 이펙트'로 보고 절반 넘게 옅게 해서 죽는 순간 유령처럼 비쳤다 → 몸 그림 명령만 뺀다(불꽃·연기는 그대로).
+function markBody(fx,from){const C=ctx.commands;if(!Array.isArray(C))return;const R=fx?.r462;
+ for(let i=from;i<C.length;i++){const c=C[i];if(c?.kind==='image'&&c.owner&&(c.sourcePath==='original-actor-canvas'||(R&&(c.sourcePath===R.look?.path||c.sourcePath===R.deathPath))))c.owner={...c.owner,r350:true};}}
 function wrapBurn(){if(typeof drawBurnDeath3!=='function'||drawBurnDeath3.__r462)return typeof drawBurnDeath3==='function';const base=drawBurnDeath3;
- const w=function(fx,...a){try{if(fx&&adopt(fx)){drawDying(fx,base);return;}}catch(err){fail(err);}if(fx&&fx.r777Fire===undefined){let nm='';try{const L=looks.get(fx.sourceId);nm=L?.name||fx.name||'';}catch(_){}fx.r777Fire=fireDeath(fx.sourceId,nm);if(fx.r777Fire)stats.fireDeaths++;}
+ const w=function(fx,...a){const from=ctx.commands?.length||0;try{return paint.call(this,fx,a);}finally{try{markBody(fx,from);}catch(err){fail(err);}}};
+ const paint=function(fx,a){try{if(fx&&adopt(fx)){drawDying(fx,base);return;}if(fx)fitEngineBody(fx);}catch(err){fail(err);}if(fx&&fx.r777Fire===undefined){let nm='';try{const L=looks.get(fx.sourceId);nm=L?.name||fx.name||'';}catch(_){}fx.r777Fire=fireDeath(fx.sourceId,nm);if(fx.r777Fire)stats.fireDeaths++;}
    return fx&&fx.r777Fire?base.apply(this,[fx,...a]):noFlame(base,this,[fx,...a]);};w.__r462=true;try{drawBurnDeath3=w;}catch(_){}return true;}
 // ---- 시체 ----------------------------------------------------------------------------------------------
 let corpses=[],corpseRoom=null,corpseSerial=0;

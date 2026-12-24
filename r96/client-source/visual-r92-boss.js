@@ -16,7 +16,9 @@
  function load(){if(state!=='idle')return;state='loading';
   fetch(INDEX,{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('R92 boss index '+r.status);return r.json();}).then(j=>{index=j;state='ready';}).catch(e=>{state='failed';fail(e);});}
  // Hanrian / Baekion need the second switch: the source QA does not confirm their narrative death.
- const art=e=>{const b=index?.bosses?.[e?.nativeId];return b&&prefs.bossDeath&&(b.defaultOn||prefs.narrativeUnconfirmed)?b:null;};
+ // R2275: 사몽 보스는 다른 보스의 번호(nativeId)를 빌린다. 이름이 다르면 그 번호 주인의 그림이 아니다(검은 뿌리를 처치하면 뿌리의 문지기가 나타났음).
+ const sameBoss=(e,b)=>!b.name||!e.name||String(e.name).includes(b.name);
+ const art=e=>{const b=index?.bosses?.[e?.nativeId];return b&&sameBoss(e,b)&&prefs.bossDeath&&(b.defaultOn||prefs.narrativeUnconfirmed)?b:null;};
  const duration=b=>b.sequence.length*STEP+HOLD+FADE;
  function frame(id,b,i){const k=id+':'+i;let f=cache.get(k);if(f)return f;const[cw,ch]=b.cell;
   f=Object.freeze({path:b.path,r92BossDeath:true,assetFrame:Object.freeze({sourceRect:[i*cw,0,cw,ch],pivot:[...b.pivot],visibleHeight:b.visibleHeight})});cache.set(k,f);return f;}

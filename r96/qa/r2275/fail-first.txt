@@ -1,0 +1,87 @@
+FAIL ① boss 60px 오른쪽: 마지막 그림 assets/r380/mobs/old-death-engine.webp
+FAIL ① boss 60px 오른쪽: 화면 높이 null ↔ 60
+FAIL ① boss 60px 오른쪽: 머리 자리 null ↔ 143
+FAIL ① boss 60px 오른쪽: 좌우
+FAIL ① boss 60px 오른쪽: 옆 자리
+FAIL ① boss 60px 왼쪽: 마지막 그림 assets/r380/mobs/old-death-engine.webp
+FAIL ① boss 60px 왼쪽: 화면 높이 null ↔ 60
+FAIL ① boss 60px 왼쪽: 머리 자리 null ↔ 143
+FAIL ① boss 60px 왼쪽: 좌우
+FAIL ① boss 60px 왼쪽: 옆 자리
+FAIL ① boss 100px 오른쪽: 마지막 그림 assets/r380/mobs/old-death-engine.webp
+FAIL ① boss 100px 오른쪽: 화면 높이 null ↔ 100
+FAIL ① boss 100px 오른쪽: 머리 자리 null ↔ 105
+FAIL ① boss 100px 오른쪽: 좌우
+FAIL ① boss 100px 오른쪽: 옆 자리
+FAIL ① boss 100px 왼쪽: 마지막 그림 assets/r380/mobs/old-death-engine.webp
+FAIL ① boss 100px 왼쪽: 화면 높이 null ↔ 100
+FAIL ① boss 100px 왼쪽: 머리 자리 null ↔ 105
+FAIL ① boss 100px 왼쪽: 좌우
+FAIL ① boss 100px 왼쪽: 옆 자리
+FAIL ① boss 190px 오른쪽: 마지막 그림 assets/r380/mobs/old-death-engine.webp
+FAIL ① boss 190px 오른쪽: 화면 높이 null ↔ 190
+FAIL ① boss 190px 오른쪽: 머리 자리 null ↔ 19.5
+FAIL ① boss 190px 오른쪽: 좌우
+FAIL ① boss 190px 오른쪽: 옆 자리
+FAIL ① boss 190px 왼쪽: 마지막 그림 assets/r380/mobs/old-death-engine.webp
+FAIL ① boss 190px 왼쪽: 화면 높이 null ↔ 190
+FAIL ① boss 190px 왼쪽: 머리 자리 null ↔ 19.5
+FAIL ① boss 190px 왼쪽: 좌우
+FAIL ① boss 190px 왼쪽: 옆 자리
+FAIL ① boss 331px 오른쪽: 마지막 그림 assets/r380/mobs/old-death-engine.webp
+FAIL ① boss 331px 오른쪽: 화면 높이 null ↔ 331
+FAIL ① boss 331px 오른쪽: 머리 자리 null ↔ -114.44999999999999
+FAIL ① boss 331px 오른쪽: 좌우
+FAIL ① boss 331px 오른쪽: 옆 자리
+FAIL ① boss 331px 왼쪽: 마지막 그림 assets/r380/mobs/old-death-engine.webp
+FAIL ① boss 331px 왼쪽: 화면 높이 null ↔ 331
+FAIL ① boss 331px 왼쪽: 머리 자리 null ↔ -114.44999999999999
+FAIL ① boss 331px 왼쪽: 좌우
+FAIL ① boss 331px 왼쪽: 옆 자리
+FAIL ① midboss 60px 오른쪽: 마지막 그림 assets/r380/mobs/old-death-engine.webp
+FAIL ① midboss 60px 오른쪽: 화면 높이 null ↔ 60
+FAIL ① midboss 60px 오른쪽: 머리 자리 null ↔ 143
+FAIL ① midboss 60px 오른쪽: 좌우
+FAIL ① midboss 60px 오른쪽: 옆 자리
+FAIL ① midboss 60px 왼쪽: 마지막 그림 assets/r380/mobs/old-death-engine.webp
+FAIL ① midboss 60px 왼쪽: 화면 높이 null ↔ 60
+FAIL ① midboss 60px 왼쪽: 머리 자리 null ↔ 143
+FAIL ① midboss 60px 왼쪽: 좌우
+FAIL ① midboss 60px 왼쪽: 옆 자리
+FAIL ① midboss 100px 오른쪽: 마지막 그림 assets/r380/mobs/old-death-engine.webp
+FAIL ① midboss 100px 오른쪽: 화면 높이 null ↔ 100
+FAIL ① midboss 100px 오른쪽: 머리 자리 null ↔ 105
+FAIL ① midboss 100px 오른쪽: 좌우
+FAIL ① midboss 100px 오른쪽: 옆 자리
+FAIL ① midboss 100px 왼쪽: 마지막 그림 assets/r380/mobs/old-death-engine.webp
+FAIL ① midboss 100px 왼쪽: 화면 높이 null ↔ 100
+FAIL ① midboss 100px 왼쪽: 머리 자리 null ↔ 105
+FAIL ① midboss 100px 왼쪽: 좌우
+FAIL ① midboss 100px 왼쪽: 옆 자리
+FAIL ① midboss 190px 오른쪽: 마지막 그림 assets/r380/mobs/old-death-engine.webp
+FAIL ① midboss 190px 오른쪽: 화면 높이 null ↔ 190
+FAIL ① midboss 190px 오른쪽: 머리 자리 null ↔ 19.5
+FAIL ① midboss 190px 오른쪽: 좌우
+FAIL ① midboss 190px 오른쪽: 옆 자리
+FAIL ① midboss 190px 왼쪽: 마지막 그림 assets/r380/mobs/old-death-engine.webp
+FAIL ① midboss 190px 왼쪽: 화면 높이 null ↔ 190
+FAIL ① midboss 190px 왼쪽: 머리 자리 null ↔ 19.5
+FAIL ① midboss 190px 왼쪽: 좌우
+FAIL ① midboss 190px 왼쪽: 옆 자리
+FAIL ① midboss 331px 오른쪽: 마지막 그림 assets/r380/mobs/old-death-engine.webp
+FAIL ① midboss 331px 오른쪽: 화면 높이 null ↔ 331
+FAIL ① midboss 331px 오른쪽: 머리 자리 null ↔ -114.44999999999999
+FAIL ① midboss 331px 오른쪽: 좌우
+FAIL ① midboss 331px 오른쪽: 옆 자리
+FAIL ① midboss 331px 왼쪽: 마지막 그림 assets/r380/mobs/old-death-engine.webp
+FAIL ① midboss 331px 왼쪽: 화면 높이 null ↔ 331
+FAIL ① midboss 331px 왼쪽: 머리 자리 null ↔ -114.44999999999999
+FAIL ① midboss 331px 왼쪽: 좌우
+FAIL ① midboss 331px 왼쪽: 옆 자리
+FAIL ③ 배율 2→3 이면 몸도 1.5배 120,120
+FAIL ⑤ 산 그림 기억 유지 assets/r380/mobs/old-death-engine.webp
+{"n":104,"fail":82}
+
+## 2차: 옅어짐·다른 인물 (고치기 전)
+r2275-cpu-check: {"n":112,"fail":4}
+r2275-borrowed-body: {"n":23,"fail":4}
