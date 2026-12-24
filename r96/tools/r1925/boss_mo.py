@@ -50,10 +50,13 @@ def atk1(H,v):
     T=1.92;t1=.27;c1=.785;out=1.36
     if v=='S':
         segs=[(0,'S',VIS['S']),(t1,'SP',VIS['SP']),(c1,'SA',VIS['SA']),(out,'S',VIS['S'])]
-        a=[(0,E()),(.07,E(rt=6,y=-.01)),(.15,E(rt=7,x=.02,y=-.05,hips=-2,spine=-2,chest=-3,head=3,armL=-6,foreL=10,armR=-4)),(t1,E(rt=4,x=-.03,y=-.10,hips=-1,spine=-1,chest=2,head=1,armL=-24,foreL=34,handL=10,armR=-8,foreR=6))]
-        b=[(t1,E(rt=4,x=-.05,y=-.0,armL=-5,foreL=6)),(.44,E(rt=1.5,x=-.14,y=-.04,hips=4,spine=3,chest=8,head=-7,armL=-14,foreL=18,handL=8,armR=-18,foreR=12,handR=4,footL=(-.05,0,0,0))),(.62,E(rt=0,x=-.185,y=-.06,hips=6,spine=4,chest=10,head=-10,armL=-19,foreL=25,handL=11,armR=-25,foreR=18,handR=5,footL=(-.06,0,0,0))),(c1,E(rt=0,x=-.20,y=-.065,hips=6.5,spine=4,chest=11,head=-11,armL=-20,foreL=27,handL=12,armR=-26,foreR=19,handR=5,footL=(-.06,0,0,0)))]
-        c=[(c1,E(x=.05,y=-.03,hips=-3,spine=-3,chest=-4,head=5,armL=2,foreL=2,handL=4)),(HIT,E(x=.07,y=-.05,hips=-3,spine=-3,chest=-4,head=5,armL=1,foreL=1,handL=3,rt=5)),(.95,E(x=.10,y=-.075,hips=-4,spine=-4,chest=-6,head=6,armL=2,foreL=0,handL=-3,rt=6)),(1.10,E(x=.08,y=-.055,hips=-3,spine=-3,chest=-4,head=5,armL=1,foreL=0,handL=2,rt=1)),(1.24,E(x=.075,y=-.055,hips=-3,spine=-3,chest=-4,head=4,armL=0,foreL=0,handL=3)),(out,E(x=-.10,y=-.0,hips=2,spine=1,chest=2,head=-1,armL=-14,foreL=16,handL=-6))]
-        d=[(out,E(x=.10,y=-.10,hips=-5,spine=-3,chest=-5,head=3,armL=14,foreL=8,footL=(.10,0,0,0))),(out+.20,E(x=.02,y=-.05,hips=1,spine=1,chest=2,head=-2,armL=3,foreL=2,handL=3,footL=(.0,0,0,0),rt=4)),(out+.36,E(y=-.02,chest=-1,head=1,rt=1.5)),(T,E())]
+        # 발 자리(세상): 가까운 발(R)은 한 걸음 물러나 -.86 에 버티고, 먼 발(L)만 내디딘다. 손바닥은 영웅(.97 m) 얼굴 앞에서 멈춘다
+        R9=-.60;F=lambda dx=0.,dy=0.,r=0.:(dx,dy,r,0.)
+        a=[(0,E()),(.06,E(rt=6,y=-.02,x=-.02,footR=F(-.02,.02,-6))),(.14,E(rt=7,x=-.15,y=-.10,hips=-2,spine=-2,chest=-3,head=3,armL=-6,foreL=10,armR=-4,footR=F(-.28,.12,-14))),(.22,E(rt=6,x=-.29,y=-.165,hips=-1,spine=-1,chest=0,head=2,armL=-16,foreL=24,handL=6,armR=-6,foreR=3,footR=F(R9,0,0))),(t1,E(rt=4,x=-.33,y=-.16,hips=-1,spine=-1,chest=2,head=1,armL=-24,foreL=34,handL=10,armR=-8,foreR=6,footR=F(R9)))]
+        b=[(t1,E(rt=4,x=-.37,y=-.0,armL=-5,foreL=6,footR=F(-.43),footL=F(-.15))),(.36,E(rt=2,x=-.45,y=-.02,hips=2,spine=2,chest=5,head=-4,armL=-11,foreL=14,handL=5,armR=-13,foreR=8,handR=2,footR=F(-.43),footL=F(-.27,.07,8))),(.44,E(rt=1.5,x=-.52,y=-.04,hips=4,spine=3,chest=8,head=-7,armL=-14,foreL=18,handL=8,armR=-18,foreR=12,handR=4,footR=F(-.43),footL=F(-.36))),(.62,E(rt=0,x=-.56,y=-.06,hips=6,spine=4,chest=10,head=-10,armL=-19,foreL=25,handL=11,armR=-36,foreR=24,handR=5,footR=F(-.43),footL=F(-.36))),(c1,E(rt=0,x=-.58,y=-.065,hips=6.5,spine=4,chest=11,head=-11,armL=-20,foreL=27,handL=12,armR=-38,foreR=25,handR=5,footR=F(-.43),footL=F(-.34,.05,10)))]
+        G=dict(footR=F(-.466),footL=F(-.60))
+        c=[(c1,E(x=-0.660,y=.0,hips=-3,spine=-3,chest=-4,head=5,armL=-1,foreL=2,handL=4,footR=F(-.466),footL=F(-.60,.05,8))),(HIT,E(x=-0.640,y=-.02,hips=-3,spine=-3,chest=-4,head=5,armL=-9,foreL=1,handL=3,rt=5,**G)),(.95,E(x=-0.610,y=-.045,hips=-4,spine=-4,chest=-6,head=6,armL=-7,foreL=0,handL=-3,rt=6,**G)),(1.10,E(x=-0.630,y=-.025,hips=-3,spine=-3,chest=-4,head=5,armL=-5,foreL=0,handL=2,rt=1,**G)),(1.24,E(x=-0.635,y=-.025,hips=-3,spine=-3,chest=-4,head=4,armL=-9,foreL=0,handL=3,**G)),(out,E(x=-0.700,y=-.0,hips=2,spine=1,chest=2,head=-1,armL=-14,foreL=16,handL=-6,footR=F(-.466),footL=F(-.76,.06,6)))]
+        d=[(out,E(x=-.27,y=-.15,hips=-5,spine=-3,chest=-5,head=3,armL=14,foreL=8,footR=F(R9),footL=F(.10,.06,6))),(out+.10,E(x=-.22,y=-.12,hips=-2,spine=-1,chest=-1,head=0,armL=7,foreL=5,rt=3,footR=F(R9,.01,-6))),(out+.20,E(x=-.09,y=-.06,hips=1,spine=1,chest=2,head=-2,armL=3,foreL=2,handL=3,rt=4,footR=F(-.26,.11,-12))),(out+.31,E(x=-.01,y=-.045,chest=1,head=-1,rt=3)),(out+.40,E(y=-.02,chest=-1,head=1,rt=1.5)),(T,E())]
         return T,Play(H,segs,[a,b,c,d],T,tau=(.075,.08)),dict(snap=.72,hit=HIT,grow=GR())
     if v=='F':
         segs=[(0,'F',VIS['F']),(t1,'FP',VIS['FP']),(c1,'FA',VIS['FA']),(out,'F',VIS['F'])]
@@ -75,24 +78,31 @@ def atk2(H,v):
     if v=='S':
         A,B9=.47,1.66
         segs=[(0,'S',VIS['S']),(c1,'SA',VIS['SA']),(out,'S',VIS['S'])];gr=lambda w,r=0,l=0,gx=-.33:dict(kR=(w,gx,-.14,r),kL=(w,.20,-.30,l),eR=1);gs=lambda w,r=0,l=0:dict(kR=(w,-.13,-.24,r),kL=(1,-.25,-.10,l))
-        a=[(0,E(pw=(0,.0,1.84,0))),(.10,E(rt=6,y=-.05,x=.01,hips=-2,spine=-2,chest=-3,head=3,pw=(0,.0,1.84,0),**gr(.35,-70,20,-.50))),
-           (.22,E(rt=7,y=-.09,x=.02,hips=-3,spine=-3,chest=-4,head=4,pw=(.6,.02,1.80,0),**gr(1,-150,60,-.50))),
-           (.36,E(rt=3,y=.0,x=-.04,hips=2,spine=3,chest=4,head=-3,pw=(1,-.06,2.14,10),**gr(1,-190,60,-.40))),
-           (.50,E(rt=1,y=.035,x=-.10,hips=5,spine=6,chest=8,head=-8,pw=(1,-.12,2.45,20),**gr(1,-205,60))),
-           (.70,E(rt=2,y=.045,x=-.14,hips=6,spine=7,chest=10,head=-10,pw=(1,-.20,2.47,28),**gr(1,-205,60))),
-           (c1,E(y=.02,x=-.02,hips=1,spine=1,chest=1,head=0,pw=(1,.42,2.42,-22),**gr(1,-205,60)))]
-        b=[(c1,E(y=.10,x=-.10,hips=4,spine=3,chest=4,head=0,pw=(1,.74,2.12,-46),footL=(-.30,0,0,0),armR=10,**gs(.7,60,0))),
-           (.82,E(y=.03,x=-.06,hips=-2,spine=-3,chest=-4,head=8,pw=(1,1.18,1.45,-82),footL=(-.30,0,0,0),armR=-2,**gs(0,60,-20))),
-           (HIT,E(y=-.04,x=-.02,hips=-6,spine=-6,chest=-8,head=14,pw=(1,1.27,.66,-106),footL=(-.30,0,0,0),armR=-14,foreR=-6,**gs(0,10,-50))),
-           (.93,E(y=-.07,x=.0,hips=-8,spine=-7,chest=-10,head=16,pw=(1,1.29,.58,-113),rt=7,footL=(-.30,0,0,0),armR=-20,foreR=-10,**gs(0,10,-50))),
-           (1.03,E(y=-.045,x=-.01,hips=-7,spine=-6,chest=-8,head=15,pw=(1,1.28,.65,-102),rt=5,footL=(-.30,0,0,0),armR=-14,foreR=-6,**gs(0,10,-50))),
-           (1.22,E(y=-.055,x=-.01,hips=-7,spine=-6,chest=-8,head=14,pw=(1,1.28,.60,-108),rt=1,footL=(-.30,0,0,0),armR=-12,foreR=-4,**gs(0,10,-50))),
-           (out,E(y=.0,x=-.10,hips=-2,spine=-2,chest=-3,head=6,pw=(1,.98,1.20,-82),footL=(-.30,0,0,0),armR=0,**gs(0,30,-30)))]
-        c=[(out,E(y=-.06,x=.06,hips=-6,spine=-6,chest=-7,head=8,pw=(1,.80,1.40,-70),armR=8,foreR=14,**gr(0,-120,30))),
-           (1.55,E(y=-.0,x=-.03,hips=1,spine=1,chest=2,head=-1,pw=(1,.30,2.22,-24),**gr(1,-205,60))),
-           (1.68,E(y=.0,x=-.04,hips=2,spine=2,chest=4,head=-3,pw=(1,-.02,2.18,4),**gr(1,-205,60))),
-           (1.84,E(y=-.075,x=.01,hips=-2,spine=-2,chest=-3,head=4,pw=(.9,.0,1.80,0),rt=6,**gr(.8,-190,40))),
-           (1.98,E(y=-.025,hips=0,spine=0,chest=1,head=-1,pw=(0,.0,1.84,0),rt=3,**gr(.2,-60,0))),(T,E(pw=(0,.0,1.84,0),**gr(0)))]
+        # 치켜들며 한 걸음 물러섰다가(R -.86), 제자리에서 앞발을 구르며 짐을 영웅(.97 m) 코앞 바닥에 메어친다. 짐이 영웅을 덮지 않게 짐 가운데는 .5 m
+        F=lambda dx=0.,dy=0.,r=0.:(dx,dy,r,0.);R9=-.60;L9=-.17
+        a=[(0,E(pw=(0,.0,1.84,0))),(.10,E(rt=6,y=-.06,x=-.05,hips=-2,spine=-2,chest=-3,head=3,pw=(0,.0,1.84,0),footR=F(-.10,.06,-10),**gr(.35,-70,20,-.50))),
+           (.17,E(rt=7,y=-.11,x=-.17,hips=-3,spine=-3,chest=-4,head=4,pw=(.3,-.12,1.80,0),footR=F(-.40,.11,-12),**gr(.8,-120,45,-.50))),
+           (.24,E(rt=7,y=-.145,x=-.28,hips=-3,spine=-3,chest=-4,head=4,pw=(.65,-.27,1.78,0),footR=F(R9),**gr(1,-155,60,-.50))),
+           (.32,E(rt=4,y=-.085,x=-.36,hips=1,spine=1,chest=1,head=0,pw=(1,-.37,2.0,6),footR=F(R9),footL=F(-.05,.07,6),**gr(1,-180,60,-.44))),
+           (.40,E(rt=2,y=-.06,x=-.41,hips=3,spine=4,chest=5,head=-4,pw=(1,-.43,2.25,14),footR=F(R9),footL=F(L9),**gr(1,-195,60,-.37))),
+           (.50,E(rt=1,y=-.07,x=-.44,hips=5,spine=6,chest=8,head=-8,pw=(1,-.47,2.39,20),footR=F(R9),footL=F(L9),**gr(1,-205,60))),
+           (.68,E(rt=2,y=-.075,x=-.48,hips=6,spine=7,chest=10,head=-10,pw=(1,-.56,2.40,28),footR=F(R9),footL=F(L9),**gr(1,-205,60))),
+           (c1,E(y=-.05,x=-.41,hips=1,spine=1,chest=1,head=0,pw=(1,.02,2.42,-22),footR=F(R9),footL=F(-.12,.12,12),**gr(1,-205,60)))]
+        G=dict(footR=F(-.466),footL=F(-.94))
+        b=[(c1,E(y=.10,x=-.72,hips=4,spine=3,chest=4,head=0,pw=(1,.12,2.12,-46),footR=F(-.466),footL=F(-.94,.12,12),armR=10,**gs(.7,60,0))),
+           (.82,E(y=.03,x=-.70,hips=-2,spine=-3,chest=-4,head=8,pw=(1,.46,1.45,-82),footR=F(-.466),footL=F(-.94,.05,6),armR=-2,**gs(0,60,-20))),
+           (HIT,E(y=-.02,x=-.67,hips=-6,spine=-6,chest=-8,head=14,pw=(1,.51,.66,-106),armR=-14,foreR=-6,**G,**gs(0,10,-50))),
+           (.93,E(y=-.05,x=-.65,hips=-8,spine=-7,chest=-10,head=16,pw=(1,.53,.58,-113),rt=7,armR=-20,foreR=-10,**G,**gs(0,10,-50))),
+           (1.03,E(y=-.025,x=-.66,hips=-7,spine=-6,chest=-8,head=15,pw=(1,.52,.65,-102),rt=5,armR=-14,foreR=-6,**G,**gs(0,10,-50))),
+           (1.22,E(y=-.035,x=-.66,hips=-7,spine=-6,chest=-8,head=14,pw=(1,.52,.60,-108),rt=1,armR=-12,foreR=-4,**G,**gs(0,10,-50))),
+           (out,E(y=.0,x=-.70,hips=-2,spine=-2,chest=-3,head=6,pw=(1,.26,1.20,-82),armR=0,**G,**gs(0,30,-30)))]
+        c=[(out,E(y=-.13,x=-.30,hips=-6,spine=-6,chest=-7,head=8,pw=(1,.12,1.40,-70),footR=F(R9),footL=F(-.08),**gr(.75,-120,30))),
+           (1.47,E(y=-.10,x=-.32,hips=-2,spine=-2,chest=-2,head=3,pw=(1,.10,1.86,-48),footR=F(R9),footL=F(-.08),**gr(1,-165,45))),
+           (1.55,E(y=-.075,x=-.30,hips=1,spine=1,chest=2,head=-1,pw=(1,.04,2.18,-24),footR=F(R9,.01,-4),footL=F(-.08),**gr(1,-205,60))),
+           (1.66,E(y=-.03,x=-.19,hips=2,spine=2,chest=4,head=-3,pw=(1,-.14,2.18,4),footR=F(-.30,.11,-10),footL=F(-.08),**gr(1,-205,60))),
+           (1.78,E(y=-.06,x=-.05,hips=-1,spine=-1,chest=-1,head=2,pw=(1,-.04,1.90,2),rt=5,footL=F(-.08),**gr(.9,-195,48))),
+           (1.86,E(y=-.075,x=.0,hips=-2,spine=-2,chest=-3,head=4,pw=(.85,.0,1.80,0),rt=6,footL=F(-.03,.04,4),**gr(.75,-180,40))),
+           (1.99,E(y=-.025,hips=0,spine=0,chest=1,head=-1,pw=(0,.0,1.84,0),rt=3,**gr(.2,-60,0))),(T,E(pw=(0,.0,1.84,0),**gr(0)))]
         return T,Play(H,segs,[a,b,c],T,tau=(.07,.075)),dict(snap=.72,hit=HIT,grow=GR(**swap(A,B9)))
     m=1. if v=='F' else -1.;A,B9=.47,1.66;NR,FR=('R','L') if m>0 else ('L','R');P0=H.base(v)[1];r0={x:P0['hand'+x][:2]-P0['halo'][:2] for x in 'RL'}
     g9=lambda gx,gy,r:dict(kR=(1,-gx,gy,-r),kL=(1,gx,gy,r));g0=dict(kR=(1,*r0['R'],0),kL=(1,*r0['L'],0))   # 두 손이 옆으로 돌아 올라가 짐 밧줄을 잡는 길(가슴 신호를 가로지르지 않게)

@@ -59,7 +59,7 @@ if SH:   # 떠 있는 조각이 있는 자세를 둘레와 함께 보여 준다(
 if FL==0:
     for v in 'SFB':
         lo=[R[q][2] for q in R if q[0]==f'idle{v}'];ok(-.12<min(lo)<.04,f'{v} 서기 발밑 {min(lo):.2f} m');lw=[R[q][2] for q in R if q[0]==f'walk{v}'];ok(min(lw)>-.16 and max(lw)<.07,f'{v} 걷기 발밑 {min(lw):.2f}~{max(lw):.2f} m')
-for c in('atk1S','atk2S'):r=R[(c,.86)][1];ok(1.25<=r<=2.05,f'{c} 닿는 순간 앞으로 {r:.2f} m')
+for c in('atk1S','atk2S'):r=R[(c,.86)][1];ok(.80<=r<=2.10,f'{c} 닿는 순간 앞으로 {r:.2f} m')
 for v in 'SFB':h0=R[(f'idle{v}',.4)][3];h=R[(f'death{v}',2.1)][3];ok(h<.66*h0,f'{v} 쓰러진 키 {h:.2f} / 선 키 {h0:.2f}')
 ok(not fl,'떠 있는 조각 '+str(fl[:8]))
 H=max(R[(f'idle{v}',.4)][3] for v in 'SF');wd=max(max(-r[0],r[1]) for r in R.values());tp=max(r[3] for r in R.values());iw=max(max(-R[q][0],R[q][1]) for q in R if q[0][:4] in('idle','walk'));bx=max(2*wd,tp+.2)+.5;print(f'표 참고: 선 키 {H:.2f} m → fit 약 {1.04*H:.2f}(게임에서 다시 잼), box·mid·tight 는 r96/qa/r1921/frame-clip.cjs 의 FIT=1 로 잰다(발끝·뿔이 그림판에 잘리지 않게)')

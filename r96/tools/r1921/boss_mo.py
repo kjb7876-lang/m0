@@ -5,6 +5,23 @@ HIT=.86;REL=.98
 Z0={k:0 for k in ['x','y','hips','spine','chest','head','hrR','hrL','armR','foreR','handR','armL','foreL','handL','clT','clO','clS']}
 F0=dict(footR=(0,0,0,0),footL=(0,0,0,0));N0=dict(pinR=(0,0,0,0),pinL=(0,0,0,0));O0={**Z0,**F0};PR=(1,0,0,0)
 VIS={}
+class KinM(Kin):
+    """팔 마디의 자리도 조금 옮길 수 있다(세상 기준 m): mU 어깨, mF 팔꿈치, mH 손목. 겹친 껍질판 밑으로 이어 그린 몫(.1 m) 안에서만 쓴다"""
+    MV=dict(armL='mU',foreL='mF',handL='mH')
+    def solve(s,v,c):
+        Lq,Lp,W,P=super().solve(v,c)
+        for n,k in s.MV.items():
+            if k in c:Lp[n]=Lp[n]+W[s.R.P[n]].T@np.r_[np.ravel(c[k])[:2],0.]
+        for n in s.bn:
+            pa=s.R.P[n]
+            if pa is not None:P[n]=P[pa]+W[pa]@Lp[n]
+        return Lq,Lp,W,P
+def aim(H,v,up,fo,cl,**d):
+    """집게 팔을 바라는 방향으로: up 위팔, fo 아래팔, cl 집게(손목→끝)의 세상 각도(도, 0 = 앞, -90 = 아래)"""
+    K=H.K;R=K.R;c={**{k:x for k,x in d.items()},'armL':0,'foreL':0,'handL':0};_,_,W,_=K.solve(v,c);p=zang(W['chest'])
+    for n,a in(('armL',up),('foreL',fo),('handL',cl)):
+        e=(R.T[n]-R.J[n])[:2];t=rad(a)-math.atan2(e[1],e[0]);d[n]=deg(wrap(t-p-K.base[v][n][0]));p=t
+    return d
 def play(H,segs,parts,extra=None):return clip(H,segs,None,parts,{},extra)
 def E(**k):q=dict(O0);q.update(k);return q
 def twitch(t,at,w=.05,T=None):
@@ -51,18 +68,20 @@ def atk1(H,v):
         r=[(t1,dict(x=.03,y=-.02,hips=-2,spine=-1,chest=-3,head=2,hrR=4,hrL=-4,armL=-30,foreL=-4,handL=4,clT=4,clO=-4,**Rp)),
            (.46,dict(x=-.10,y=-.05,hips=3,spine=2,chest=5,head=-4,hrR=-4,hrL=4,armL=-60,foreL=34,handL=40,clT=-12,clO=14,clS=-8,pinR=(1,0,0,0),footL=(-.05,.0,0,0))),
            (.64,dict(x=-.20,y=-.085,hips=5,spine=4,chest=8,head=-8,hrR=-8,hrL=7,armL=-72,foreL=44,handL=52,clT=-20,clO=22,clS=-12,pinR=(1,0,0,0),footL=(-.07,.0,0,0))),
-           (.72,dict(x=-.215,y=-.09,hips=5,spine=4,chest=8,head=-8,hrR=-8,hrL=7,armL=-74,foreL=46,handL=54,clT=-22,clO=24,clS=-14,pinR=(1,0,0,0),footL=(-.07,.0,0,0))),
-           (c1,dict(x=.06,y=-.03,hips=-3,spine=-2,chest=-4,head=2,hrR=4,hrL=-4,armL=-24,foreL=16,handL=30,clT=-14,clO=14,pinR=(1,0,0,0),footL=(.05,.04,4,0)))]
-        b=[(c1,dict(x=-.24,y=.03,hips=6,spine=4,chest=8,head=-6,hrR=-8,hrL=8,armL=22,foreL=20,handL=12,clT=-16,clO=18,clS=-10,pinR=(0,0,0,0),footL=(-.10,.05,6,0),footR=(-.02,0,0,0))),
-           (.825,dict(x=-.15,y=-.02,hips=1,spine=1,chest=1,head=-1,hrR=-5,hrL=5,armL=6,foreL=5,handL=4,clT=-14,clO=16,clS=-8,footL=(-.02,.01,2,0))),
-           (HIT,dict(x=-.16,y=-.06,hips=-3,spine=-2,chest=-4,head=4,hrR=5,hrL=-5,armL=22,foreL=11,handL=4,clT=-4,clO=5,clS=0,footL=(0,0,0,0),footR=(0,0,0,0))),
-           (.94,dict(x=-.12,y=-.07,hips=-4,spine=-3,chest=-5,head=5,hrR=8,hrL=-7,armL=24,foreL=11,handL=2,clT=3,clO=-2,clS=4)),
-           (1.14,dict(x=-.13,y=-.06,hips=-3,spine=-2,chest=-4,head=3,hrR=-2,hrL=2,armL=20,foreL=10,handL=2,clT=2,clO=-1,clS=3)),
-           (out,dict(x=-.07,y=-.0,hips=3,spine=2,chest=4,head=-2,hrR=0,hrL=0,armL=10,foreL=6,handL=4,clT=4,clO=-4,footL=(-.08,.04,4,0)))]
-        c=[(out,dict(x=.12,y=-.06,hips=-4,spine=-3,chest=-5,head=3,armL=18,foreL=-14,handL=-10,clT=8,clO=-8,pinR=(1,.06,0,0),footL=(.08,.02,0,0),**L0)),
-           (out+.17,dict(x=.05,y=-.05,hips=1,spine=1,chest=2,head=-2,hrR=2,hrL=-2,armL=12,foreL=2,handL=4,clT=-4,clO=4,pinR=(1,.02,.02,0),footL=(.04,.03,4,0),pinL=(0,.04,.06,0))),
+           (.72,dict(x=-.215,y=-.09,hips=5,spine=4,chest=8,head=-8,hrR=-8,hrL=7,armL=-74,foreL=46,handL=54,clT=-22,clO=24,clS=-14,pinR=(1,0,0,0),footL=(-.07,.0,0,0),mH=(0,0))),
+           (c1,aim(H,'SP',2,4,-14,x=.03,y=.0,hips=1,spine=1,chest=1,head=-2,hrR=2,hrL=-2,clT=8,clO=10,clS=30,mH=(-.05,-.01),pinR=(.6,.02,.03,0),footL=(.05,.05,4,0)))]
+        M=lambda **k:aim(H,'SA',**k)
+        b=[(c1,M(up=38,fo=28,cl=16,x=-.04,y=.08,hips=11,spine=7,chest=13,head=-10,hrR=-8,hrL=8,clT=-16,clO=18,clS=-10,pinR=(0,0,0,0),footL=(.08,.10,6,0),footR=(.28,0,0,0),mU=(0,.05),mF=(0,0),mH=(0,0))),
+           (.825,M(up=40,fo=-4,cl=-32,x=.16,y=.12,hips=11,spine=8,chest=15,head=-16,hrR=-5,hrL=5,clT=-10,clO=24,clS=-8,footL=(.22,.05,3,0),footR=(.33,0,0,0),pinR=(.6,.22,.06,0),mU=(.03,.09),mF=(.05,.02),mH=(.02,-.04))),
+           (HIT,M(up=25,fo=-68,cl=-90,x=.27,y=.085,hips=9,spine=7,chest=14,head=-23,hrR=5,hrL=-5,clT=22,clO=6,clS=12,footL=(.30,0,0,0),footR=(.36,0,0,0),pinR=(1,.28,.03,0),mU=(.04,.13),mF=(.11,-.03),mH=(.01,-.05))),
+           (.94,M(up=23,fo=-70,cl=-93,x=.28,y=.07,hips=8,spine=7,chest=13,head=-25,hrR=8,hrL=-7,clT=26,clO=2,clS=16,footL=(.30,0,0,0),footR=(.36,0,0,0),pinR=(1,.28,.02,0),mU=(.04,.13),mF=(.11,-.03),mH=(.01,-.05))),
+           (1.14,M(up=24,fo=-69,cl=-91,x=.28,y=.08,hips=9,spine=7,chest=13,head=-23,hrR=-2,hrL=2,clT=24,clO=4,clS=14,footL=(.30,0,0,0),footR=(.36,0,0,0),pinR=(1,.28,.03,0),mU=(.04,.13),mF=(.11,-.03),mH=(.01,-.05))),
+           (out,M(up=-4,fo=-46,cl=-76,x=.14,y=.03,hips=4,spine=3,chest=6,head=-8,hrR=-3,hrL=3,clT=6,clO=6,clS=6,footL=(.26,.05,4,0),footR=(.36,0,0,0),pinR=(1,.26,.04,0),mU=(0,.04),mF=(.02,0),mH=(0,-.02)))]
+        N=lambda **k:aim(H,'S',**k)
+        c=[(out,N(up=-20,fo=-40,cl=-72,x=.12,y=-.03,hips=-1,spine=-1,chest=-1,head=2,clT=2,clO=-2,pinR=(1,.0,0,0),footL=(-.16,.05,4,0),**L0)),
+           (out+.17,N(up=-24,fo=-34,cl=-62,x=.03,y=-.04,hips=1,spine=1,chest=1,head=-1,hrR=2,hrL=-2,clT=-4,clO=4,pinR=(1,.0,.0,0),footL=(-.04,.03,2,0),pinL=(0,.02,.04,0))),
            (out+.32,dict(x=.0,y=-.05,hips=0,spine=0,chest=-1,head=2,armL=0,foreL=0,handL=0,clT=4,clO=-4,pinR=PR,footL=(0,0,0,0),pinL=(1,0,0,0))),(T,E(**Rp,**L1))]
-        return T,segs,play(H,segs,[a,r,b,c]),dict(snap=.72,hit=HIT)
+        return T,segs,play(H,segs,[a,r,b,c]),dict(snap=.72,hit=HIT,sink=.2,grow=dict(foreL=[[0,1],[.785,1],[HIT,1.34],[1.14,1.34],[1.34,1.],[T,1]],handL=[[0,1],[.785,1.],[HIT,1.03],[1.14,1.03],[1.34,1.],[T,1]]))
     if v=='F':
         segs=[(0,'F',VIS['F']),(t1,'FP',VIS['FP']),(c1,'FA',VIS['FA']),(out,'F',VIS['F'])]
         a=[(0,E(**Rp,**L1)),(.12,dict(y=-.05,chest=-1.5,head=2,hrR=4,hrL=-4,**Rp,**L1,clT=5,clO=-5)),(t1,dict(x=-.03,y=-.02,hips=2,chest=4,head=-4,hrR=-5,hrL=5,armL=26,foreL=16,handL=8,**Rp,pinL=(0,0,.1,0)))]
@@ -89,21 +108,24 @@ def atk2(H,v):
     if v=='S':
         segs=[(0,'S',VIS['S']),(c1,'SA',VIS['SA']),(out,'S',VIS['S'])]
         a=[(0,E(**Rp,**L1)),(.13,dict(x=-.04,y=-.07,hips=-4,spine=-3,chest=-6,head=6,hrR=5,hrL=-5,**Rp,pinL=(1,0,0,0),clT=8,clO=-8)),
-           (.34,dict(x=-.10,y=.03,hips=9,spine=6,chest=11,head=-10,hrR=-8,hrL=7,armR=-10,foreR=-14,handR=-10,armL=62,foreL=18,handL=-6,clT=-6,clO=8,pinR=(0,0,.1,0),pinL=(0,0,.2,0))),
-           (.52,dict(x=-.15,y=.08,hips=13,spine=8,chest=15,head=-13,hrR=-10,hrL=9,armR=-14,foreR=-22,handR=-16,armL=104,foreL=34,handL=-4,clT=-16,clO=20,clS=-12,**N0)),
-           (.70,dict(x=-.17,y=.09,hips=14,spine=9,chest=16,head=-14,hrR=-11,hrL=10,armR=-15,foreR=-25,handR=-18,armL=114,foreL=38,handL=0,clT=-20,clO=24,clS=-14,**N0)),
-           (c1,dict(x=-.03,y=.06,hips=5,spine=3,chest=5,head=-3,hrR=-4,hrL=4,armR=-10,foreR=-14,handR=-10,armL=88,foreL=14,handL=-14,clT=-10,clO=12,**N0))]
-        b=[(c1,dict(x=-.16,y=.13,hips=12,spine=8,chest=14,head=-12,hrR=-9,hrL=9,armL=78,foreL=30,handL=14,clT=-14,clO=16,clS=-10,footL=(-.06,.07,8,0),footR=(0,0,0,0))),
-           (.82,dict(x=-.10,y=.06,hips=5,spine=3,chest=6,head=-5,hrR=-6,hrL=6,armL=44,foreL=16,handL=10,clT=-12,clO=14,clS=-8,footL=(-.02,.03,4,0))),
-           (HIT,dict(x=-.16,y=-.075,hips=-4,spine=-3,chest=-5,head=5,hrR=7,hrL=-7,armL=27,foreL=10,handL=2,clT=-3,clO=4,footL=(0,0,0,0))),
-           (.94,dict(x=-.12,y=-.095,hips=-5,spine=-4,chest=-6,head=7,hrR=10,hrL=-9,armL=32,foreL=11,handL=0,clT=3,clO=-2,clS=4)),
-           (1.04,dict(x=-.12,y=-.075,hips=-4,spine=-3,chest=-5,head=4,hrR=-5,hrL=5,armL=30,foreL=10,handL=0,clT=3,clO=-1,clS=4)),
-           (1.24,dict(x=-.12,y=-.08,hips=-4,spine=-3,chest=-5,head=3,hrR=2,hrL=-2,armL=25,foreL=9,handL=1,clT=2,clO=-1,clS=3)),
-           (out,dict(x=-.08,y=.0,hips=3,spine=2,chest=4,head=-2,hrR=0,hrL=0,armL=12,foreL=8,handL=4,clT=4,clO=-4,footL=(-.08,.04,4,0)))]
-        c=[(out,dict(x=.12,y=-.06,hips=-4,spine=-3,chest=-5,head=3,armL=18,foreL=-14,handL=-10,clT=8,clO=-8,pinR=(1,.06,0,0),footL=(.08,.02,0,0),**L0)),
-           (out+.18,dict(x=.05,y=-.05,hips=1,spine=1,chest=2,head=-2,hrR=2,hrL=-2,armL=12,foreL=2,handL=4,clT=-4,clO=4,pinR=(1,.02,.02,0),footL=(.04,.03,4,0),pinL=(0,.04,.06,0))),
-           (out+.34,dict(y=-.05,chest=-1,head=2,armL=0,foreL=0,handL=0,clT=4,clO=-4,pinR=PR,footL=(0,0,0,0),pinL=(1,0,0,0))),(T,E(**Rp,**L1))]
-        return T,segs,play(H,segs,[a,b,c]),dict(snap=.72,hit=HIT)
+           (.24,dict(x=-.09,y=-.02,hips=3,spine=2,chest=4,head=-3,hrR=-3,hrL=2,armR=-4,foreR=-6,handR=-4,armL=26,foreL=6,handL=-4,clT=0,clO=2,pinR=(0,0,.05,0),pinL=(0,0,.1,0),footL=(-.10,.11,8,0))),
+           (.34,dict(x=-.17,y=.03,hips=9,spine=6,chest=11,head=-10,hrR=-8,hrL=7,armR=-10,foreR=-14,handR=-10,armL=62,foreL=18,handL=-6,clT=-6,clO=8,pinR=(0,0,.1,0),pinL=(0,0,.2,0),footL=(-.28,.03,2,0))),
+           (.52,dict(x=-.24,y=.08,hips=13,spine=8,chest=15,head=-13,hrR=-10,hrL=9,armR=-14,foreR=-22,handR=-16,armL=104,foreL=34,handL=-4,clT=-16,clO=20,clS=-12,footL=(-.32,0,0,0),**N0)),
+           (.70,dict(x=-.26,y=.09,hips=14,spine=9,chest=16,head=-14,hrR=-11,hrL=10,armR=-15,foreR=-25,handR=-18,armL=114,foreL=38,handL=0,clT=-20,clO=24,clS=-14,footL=(-.32,0,0,0),**N0)),
+           (c1,dict(x=-.20,y=.08,hips=7,spine=4,chest=7,head=-4,hrR=-4,hrL=4,armR=-10,foreR=-14,handR=-10,armL=90,foreL=18,handL=-10,clT=-10,clO=12,footL=(-.34,.03,4,0),**N0))]
+        M=lambda **k:aim(H,'SA',**k)
+        b=[(c1,M(up=92,fo=64,cl=26,x=-.52,y=.12,hips=9,spine=6,chest=10,head=-10,hrR=-9,hrL=9,clT=-14,clO=16,clS=-10,footL=(-.26,.05,6,0),footR=(0,0,0,0),pinR=(0,0,0,0),mU=(0,0),mF=(0,0),mH=(0,0))),
+           (.82,M(up=88,fo=24,cl=-26,x=-.56,y=.04,hips=2,spine=1,chest=1,head=-4,hrR=-6,hrL=6,clT=-22,clO=20,clS=-8,footL=(-.28,.02,3,0),pinR=(.6,-.18,.06,0),mU=(.03,.08),mF=(0,0),mH=(0,0))),
+           (HIT,M(up=75,fo=-67,cl=-98,x=-.56,y=-.065,hips=-6,spine=-5,chest=-9,head=2,hrR=7,hrL=-7,clT=-20,clO=18,footL=(-.28,0,0,0),pinR=(1,-.20,.03,0),mU=(.05,.15),mF=(.02,.02),mH=(.02,-.02))),
+           (.94,M(up=73,fo=-70,cl=-100,x=-.53,y=-.085,hips=-7,spine=-6,chest=-11,head=3,hrR=10,hrL=-9,clT=-18,clO=14,clS=4,footL=(-.28,0,0,0),pinR=(1,-.20,.02,0),mU=(.05,.15),mF=(.02,.02),mH=(.02,-.02))),
+           (1.04,M(up=75,fo=-68,cl=-99,x=-.54,y=-.075,hips=-6,spine=-5,chest=-9,head=2,hrR=-5,hrL=5,clT=-19,clO=16,clS=4,footL=(-.28,0,0,0),pinR=(1,-.20,.03,0),mU=(.05,.15),mF=(.02,.02),mH=(.02,-.02))),
+           (1.26,M(up=74,fo=-69,cl=-99,x=-.54,y=-.08,hips=-6,spine=-5,chest=-10,head=2,hrR=2,hrL=-2,clT=-18,clO=15,clS=3,footL=(-.28,0,0,0),pinR=(1,-.20,.03,0),mU=(.05,.15),mF=(.02,.02),mH=(.02,-.02))),
+           (out,M(up=10,fo=-42,cl=-74,x=-.34,y=.02,hips=3,spine=2,chest=4,head=-3,hrR=0,hrL=0,clT=-8,clO=8,clS=0,footL=(-.18,.04,4,0),pinR=(1,-.10,.05,0),mU=(0,.02),mF=(0,0),mH=(0,0)))]
+        N=lambda **k:aim(H,'S',**k)
+        c=[(out,N(up=-12,fo=-38,cl=-70,x=-.14,y=.0,hips=3,spine=2,chest=3,head=-1,clT=2,clO=-2,pinR=(1,-.06,.02,0),footL=(-.24,.05,4,0),**L0)),
+           (out+.18,N(up=-22,fo=-34,cl=-62,x=-.03,y=-.04,hips=1,spine=1,chest=2,head=-2,hrR=2,hrL=-2,clT=-4,clO=4,pinR=(1,.0,.0,0),footL=(-.06,.04,2,0),pinL=(0,.02,.05,0))),
+           (out+.34,dict(x=0,y=-.05,chest=-1,head=2,armL=0,foreL=0,handL=0,clT=4,clO=-4,pinR=PR,footL=(0,0,0,0),pinL=(1,0,0,0))),(T,E(**Rp,**L1))]
+        return T,segs,play(H,segs,[a,b,c]),dict(snap=.72,hit=HIT,sink=.42,grow=dict(foreL=[[0,1],[.78,1],[HIT,1.28],[1.26,1.28],[1.5,1.],[T,1]],handL=[[0,1],[.78,1.],[HIT,.98],[1.26,.98],[1.5,1.],[T,1]]))
     if v=='F':
         segs=[(0,'F',VIS['F']),(.34,'FP',VIS['FP']),(c1,'FA',VIS['FA']),(out,'F',VIS['F'])]
         a=[(0,E(**Rp,**L1)),(.13,dict(y=-.07,chest=-2,head=3,hrR=5,hrL=-5,**Rp,**L1,clT=8,clO=-8)),(.34,dict(x=-.04,y=.03,hips=3,spine=2,chest=6,head=-6,hrR=-7,hrL=6,armL=44,foreL=20,handL=8,clT=-6,clO=6,armR=-8,foreR=-6,pinR=(0,0,.1,0),pinL=(0,0,.1,0)))]
@@ -149,31 +171,31 @@ def death(H,v,mode=None):
         a=[(0,E(**P())),(.07,dict(x=-.09,y=.01,hips=8,spine=6,chest=12,head=18,hrR=-16,hrL=-18,armL=14,foreL=12,handL=10,clT=-14,clO=16,**P(1,.0))),
            (.26,dict(x=-.13,y=-.03,hips=7,spine=5,chest=8,head=-8,hrR=14,hrL=16,armL=26,foreL=16,handL=6,clT=6,clO=-6,**P(1,.0))),
            (.46,dict(x=-.06,y=.02,hips=8,spine=6,chest=11,head=10,hrR=-12,hrL=-13,armL=40,foreL=22,handL=10,clT=-16,clO=18,**P(.6,.0))),
-           (.62,dict(x=.0,y=.0,hips=2,spine=1,chest=2,head=-4,hrR=8,hrL=9,armL=22,foreL=6,handL=-6,clT=-6,clO=6,**P(0,.0))),
-           (.84,dict(x=.13,y=-.30,hips=-8,spine=-7,chest=-14,head=-12,hrR=12,hrL=10,armL=3,foreL=18,handL=26,clT=14,clO=-10,pinR=(1,-.16,0,24),pinL=(0,0,0,0),footL=(.02,0,0,0))),
-           (.98,dict(x=.13,y=-.27,hips=-7,spine=-6,chest=-12,head=-6,hrR=-9,hrL=-8,armL=6,foreL=19,handL=24,clT=8,clO=-6,pinR=(1,-.16,0,24),pinL=(0,0,0,0),footL=(.02,0,0,0))),
-           (1.18,dict(x=.14,y=-.315,hips=-9,spine=-8,chest=-16,head=-14,hrR=6,hrL=5,armL=2,foreL=22,handL=30,clT=16,clO=-12,pinR=(1,-.16,0,24),pinL=(0,0,0,0),footL=(.02,0,0,0))),
-           (1.55,dict(x=.14,y=-.31,hips=-9,spine=-8,chest=-15,head=-10,hrR=-5,hrL=-6,armL=3,foreL=21,handL=28,clT=10,clO=-8,pinR=(1,-.16,0,24),pinL=(0,0,0,0),footL=(.02,0,0,0))),
-           (2.05,dict(x=.15,y=-.345,hips=-10,spine=-9,chest=-19,head=-24,hrR=-14,hrL=-17,armL=1,foreL=25,handL=33,clT=20,clO=-16,pinR=(1,-.16,0,24),pinL=(0,0,0,0),footL=(.02,0,0,0))),
-           (2.4,dict(x=.15,y=-.355,hips=-10,spine=-9,chest=-20,head=-28,hrR=-18,hrL=-22,armL=1,foreL=26,handL=34,clT=22,clO=-18,pinR=(1,-.16,0,24),pinL=(0,0,0,0),footL=(.02,0,0,0))),
-           (T,dict(x=.15,y=-.356,hips=-10,spine=-9,chest=-20,head=-29,hrR=-19,hrL=-23,armL=1,foreL=26,handL=34,clT=22,clO=-18,pinR=(1,-.16,0,24),pinL=(0,0,0,0),footL=(.02,0,0,0)))]
+           (.62,dict(x=.0,y=.0,hips=2,spine=1,chest=2,head=-4,hrR=8,hrL=9,mU=(0,0),armL=22,foreL=6,handL=-6,clT=-6,clO=6,**P(0,.0))),
+           (.84,aim(H,'S',-13,7,3,x=.13,y=-.30,hips=-8,spine=-7,chest=-14,head=-12,hrR=12,hrL=10,clT=-22,clO=10,clS=6,mU=(-.10,.02),pinR=(1,-.16,0,24),pinL=(0,0,0,0),footL=(.02,0,0,0))),
+           (.98,aim(H,'S',-16,6,8,x=.13,y=-.27,hips=-7,spine=-6,chest=-12,head=-6,hrR=-9,hrL=-8,clT=-32,clO=18,clS=10,mU=(-.10,.02),pinR=(1,-.16,0,24),pinL=(0,0,0,0),footL=(.02,0,0,0))),
+           (1.18,aim(H,'S',-9,10,3,x=.14,y=-.315,hips=-9,spine=-8,chest=-16,head=-14,hrR=6,hrL=5,clT=-20,clO=8,clS=6,mU=(-.10,.02),pinR=(1,-.16,0,24),pinL=(0,0,0,0),footL=(.02,0,0,0))),
+           (1.55,aim(H,'S',-9,10,5,x=.14,y=-.31,hips=-9,spine=-8,chest=-15,head=-10,hrR=-5,hrL=-6,clT=-24,clO=12,clS=8,mU=(-.10,.02),pinR=(1,-.16,0,24),pinL=(0,0,0,0),footL=(.02,0,0,0))),
+           (2.05,aim(H,'S',-4,13,4,x=.15,y=-.345,hips=-10,spine=-9,chest=-19,head=-24,hrR=-14,hrL=-17,clT=-18,clO=10,clS=6,mU=(-.10,.02),pinR=(1,-.16,0,24),pinL=(0,0,0,0),footL=(.02,0,0,0))),
+           (2.4,aim(H,'S',-3,14,4,x=.15,y=-.355,hips=-10,spine=-9,chest=-20,head=-28,hrR=-18,hrL=-22,clT=-16,clO=10,clS=6,mU=(-.10,.02),pinR=(1,-.16,0,24),pinL=(0,0,0,0),footL=(.02,0,0,0))),
+           (T,aim(H,'S',-3,14,4,x=.15,y=-.356,hips=-10,spine=-9,chest=-20,head=-29,hrR=-19,hrL=-23,clT=-16,clO=10,clS=6,mU=(-.10,.02),pinR=(1,-.16,0,24),pinL=(0,0,0,0),footL=(.02,0,0,0)))]
         if mode=='keys':return a
     else:
         m=-1 if v=='B' else 1
         a=[(0,E(**Rp,**L1)),(.07,dict(x=-.03*m,y=.02,hips=3,chest=7,head=10*m,hrR=-16,hrL=-18,armL=10,foreL=10,handL=8,clT=-14,clO=16,**Rp,**L0)),(.26,dict(x=-.05*m,y=-.03,hips=2,chest=4,head=-8*m,hrR=14,hrL=16,armL=18,foreL=12,handL=6,clT=6,clO=-6,**Rp,**L0)),
            (.46,dict(x=.03*m,y=.02,hips=-3,chest=-7,head=9*m,hrR=-12,hrL=-13,armL=24,foreL=14,handL=8,clT=-14,clO=16,pinR=(.6,0,0,0),**L0)),(.62,dict(x=.02*m,y=.0,hips=-1,chest=-2,head=-4*m,hrR=8,hrL=9,armL=10,foreL=4,handL=0,clT=-6,clO=6,pinR=(0,0,0,0),**L0)),
-           (.84,dict(x=-.10,y=-.46,hips=9,spine=8,chest=15,head=18,hrR=14,hrL=9,clT=16,clO=-10,armR=-14,foreR=-10,pinL=(1,-.04,0,12))),(.98,dict(x=-.10,y=-.41,hips=8,spine=7,chest=13,head=13,hrR=-8,hrL=-9,clT=10,clO=-6,armR=-10,foreR=-8,pinL=(1,-.04,0,12))),
-           (1.18,dict(x=-.12,y=-.48,hips=10,spine=9,chest=17,head=20,hrR=5,hrL=5,clT=18,clO=-12,armR=-15,foreR=-12,pinL=(1,-.04,0,12))),(1.55,dict(x=-.12,y=-.47,hips=10,spine=9,chest=16,head=17,hrR=-5,hrL=-6,clT=12,clO=-8,armR=-13,foreR=-10,pinL=(1,-.04,0,12))),
-           (2.05,dict(x=-.15,y=-.50,hips=12,spine=11,chest=20,head=27,hrR=11,hrL=16,clT=22,clO=-16,armR=-18,foreR=-16,pinL=(1,-.04,0,12))),(2.4,dict(x=-.155,y=-.51,hips=12,spine=11,chest=21,head=30,hrR=14,hrL=20,clT=24,clO=-18,armR=-19,foreR=-17,pinL=(1,-.04,0,12))),(T,dict(x=-.155,y=-.51,hips=12,spine=11,chest=21,head=30,hrR=15,hrL=21,clT=24,clO=-18,armR=-19,foreR=-17,pinL=(1,-.04,0,12)))]
+           (.84,dict(x=-.10,y=-.46,hips=9,spine=8,chest=15,head=18,hrR=14,hrL=9,clT=16,clO=-10,armR=-14,foreR=-10,pinL=(1,-.04,0,12),pinR=(1,.10,.02,-8))),(.98,dict(x=-.10,y=-.41,hips=8,spine=7,chest=13,head=13,hrR=-8,hrL=-9,clT=10,clO=-6,armR=-10,foreR=-8,pinL=(1,-.04,0,12),pinR=(1,.10,.02,-8))),
+           (1.18,dict(x=-.12,y=-.48,hips=10,spine=9,chest=17,head=20,hrR=5,hrL=5,clT=18,clO=-12,armR=-15,foreR=-12,pinL=(1,-.04,0,12),pinR=(1,.10,.02,-8))),(1.55,dict(x=-.12,y=-.47,hips=10,spine=9,chest=16,head=17,hrR=-5,hrL=-6,clT=12,clO=-8,armR=-13,foreR=-10,pinL=(1,-.04,0,12),pinR=(1,.10,.02,-8))),
+           (2.05,dict(x=-.15,y=-.50,hips=12,spine=11,chest=20,head=27,hrR=11,hrL=16,clT=22,clO=-16,armR=-18,foreR=-16,pinL=(1,-.04,0,12),pinR=(1,.10,.02,-8))),(2.4,dict(x=-.155,y=-.51,hips=12,spine=11,chest=21,head=30,hrR=14,hrL=20,clT=24,clO=-18,armR=-19,foreR=-17,pinL=(1,-.04,0,12),pinR=(1,.10,.02,-8))),(T,dict(x=-.155,y=-.51,hips=12,spine=11,chest=21,head=30,hrR=15,hrL=21,clT=24,clO=-18,armR=-19,foreR=-17,pinL=(1,-.04,0,12),pinR=(1,.10,.02,-8)))]
     def ex(t,i):
         q=(1-smooth((t-.75)/.15))*smooth(t/.1);r=smooth((t-1.35)/.05)*(1-smooth((t-1.7)/.1));return dict(hrR=np.array([(4.5*q+2.4*r)*S_(t*71)]),hrL=np.array([(4.5*q+2.4*r)*S_(t*77+1)]))
     if v=='F':   # 앞을 보다 쓰러질 때는 몸이 비스듬히 돌며 옆 원화로 무너진다: 서서 버티면 쓰러진 것으로 안 읽힌다
         SW=.66;qa=[q for q in a if q[0]<SW]+[(SW,dict(x=.02,y=-.20,hips=2,chest=6,head=12,hrR=12,hrL=9,armL=10,foreL=8,handL=10,clT=10,clO=-6,pinR=(1,-.02,0,0),**L0))]
-        qs=death(H,'S','keys');b=[(SW,dict(x=-.02,y=-.06,hips=4,spine=2,chest=4,head=4,hrR=4,hrL=5,armL=14,foreL=8,handL=4,clT=2,clO=2,pinR=(1,-.05,0,8),pinL=(0,0,0,0)))]+[q for q in qs if q[0]>SW]
+        qs=death(H,'S','keys');b=[(SW,dict(x=-.02,y=-.06,hips=4,spine=2,chest=4,head=4,hrR=4,hrL=5,mU=(0,0),armL=14,foreL=8,handL=4,clT=2,clO=2,pinR=(1,-.05,0,8),pinL=(0,0,0,0)))]+[q for q in qs if q[0]>SW]
         segs=[(0,'F',VIS['F']),(SW,'S',VIS['S'])];return T,segs,play(H,segs,[qa,b],ex),{}
     segs=[(0,v,VIS[v])];return T,segs,play(H,segs,[a],ex),{}
 def all_clips(K,vis):
-    VIS.update(vis);H=Hum(K,{});out={};meta={}
+    K.__class__=KinM;VIS.update(vis);H=Hum(K,{});out={};meta={}
     H.sag.update(dict(F=1,FP=1,FA=1,B=-1,BA=-1))
     for v in 'SFB':
         for n,(dur,fn,m) in dict(idle=(TI,idle(H,v),{}),walk=(TW,walk9(H,v),dict(speed=VW))).items():

@@ -23,17 +23,17 @@ def film(a,b):
         for q in L:
             if isinstance(q[1],str) or not t0<=q[0]<=t0+1.9:continue
             i=round(q[0]*120);f=f'{a}/{i:05d}.jpg'
-            if os.path.exists(f):v=np.asarray(Image.open(f).resize((250,200))).astype(int);o.append((q[0],int(((v[...,0]-v[...,2])>25).sum())))
+            if os.path.exists(f):v=np.asarray(Image.open(f).crop(BF if a[-1]=='f' else BX).resize((330,248))).astype(int);o.append((q[0],int(((v[...,0]-v[...,2])>25).sum())))
         lo=min(n for _,n in o);hi=max(n for _,n in o);red=[k for k,(_,n) in enumerate(o) if n>lo+.6*(hi-lo)]
-        return o[min(red[-1]+1,len(o)-1)][0] if hi-lo>400 else t0+.77
+        return o[min(red[-1]+1,len(o)-1)][0] if hi-lo>300 else t0+.77
     H9={}
     def at(t0,x):   # x = 때리는 순간에서 떨어진 초
         if t0 not in H9:H9[t0]=hit(t0);print(b[-3:],'공격',t0,'때리는 순간',H9[t0])
         return near(H9[t0]+x)
     return near,at
+BX=SP.get('box',[195,142,645,480]);BF=SP.get('boxf',[345,365,785,695])
 fr=lambda d,i:Image.open(f'{d}/{i:05d}.jpg').convert('RGB')
 def crop(d,i,box,w=620):im=fr(d,i).crop(box);return im.resize((w,round(w*im.height/im.width)),Image.LANCZOS)
-BX=SP.get('box',[195,142,645,480]);BF=SP.get('boxf',[345,365,785,695])
 if set(parts)&{'sheet','pairs','size'}:
     ns,as_=film(S2,S3)
     M=[[(ns(.4),'서 있기',-85),(ns(1.8),'걷기',-60),(as_(3.5,-.12),a1+' 준비'),(as_(3.5,.03),a1+' 닿는 순간'),(as_(3.5,.25),a1+' 뒤')],
@@ -74,7 +74,7 @@ if 'sheet' in parts:
     cell=lambda s,t,c='':f"<div class='c {c}'><img src='{s}'><div class=l>{t}</div></div>";op=lambda f:Image.open(f'{D}/{f}.png').convert('RGB')
     h=[f"<h1>{NAME}</h1><p class=sub>3D 검수 시트. 2D 원화 {SP['n']}장에서 뜬 조각을 한 뼈대에 달아 직접 지었습니다. 외부 생성기는 쓰지 않았습니다.</p>"]
     h.append("<h2>네 방향</h2><div class=g style='grid-template-columns:repeat(4,1fr)'>"+''.join(cell(uri(op(f'dir_{i}')),f'<b>{n}</b>') for i,n in enumerate(('앞','앞 비스듬히(오른쪽)','앞 비스듬히(왼쪽)','뒤')))+'</div>')
-    con=Image.open(f"{ART}/{SP.get('con','S')}.png").convert('RGBA');bg=Image.new('RGBA',con.size,(74,71,79,255));bg.alpha_composite(con);bb=con.getbbox();s=max((bb[2]-bb[0])*1.12,(bb[3]-bb[1])*1.12*4/3);x=(bb[0]+bb[2])/2;y=(bb[1]+bb[3])/2;con=bg.convert('RGB').crop((round(x-s/2),round(y-s*3/8),round(x+s/2),round(y+s*3/8))).resize((1000,750),Image.LANCZOS)
+    con=Image.open(f"{ART}/{SP.get('con','S')}.png").convert('RGBA');bg=Image.new('RGBA',con.size,(74,71,79,255));bg.alpha_composite(con);bb=con.getbbox();s=max((bb[2]-bb[0])*1.12,(bb[3]-bb[1])*1.12*4/3);x=(bb[0]+bb[2])/2;y=(bb[1]+bb[3])/2;p9=round(s);b9=Image.new('RGB',(con.width+2*p9,con.height+2*p9),(74,71,79));b9.paste(bg.convert('RGB'),(p9,p9));con=b9.crop((round(x-s/2)+p9,round(y-s*3/8)+p9,round(x+s/2)+p9,round(y+s*3/8)+p9)).resize((1000,750),Image.LANCZOS)
     b=SP.get('boxs',[215,150,615,450]);g=lambda d,i:uri(crop(d,i,b,1000));R3=[M[0][1],M[0][3],M[1][1]]
     left=[cell(uri(con),'<b>기준 원화</b>'),cell(g(S3,M[0][2][0]),f'<b>영웅과 크기 비교</b> <i>새 3D, {a1} 준비</i>'),cell(g(S3,M[2][4][0]),'<b>새 3D의 쓰러짐</b> <i>2초 뒤</i>')]
     rows=''.join(left[k]+cell(g(S2,i),f'<b>지금 2D</b> <i>{t}</i>')+cell(g(S3,i),f'<b>새 3D</b> <i>{t}</i>','new') for k,(i,t,*_) in enumerate(R3))

@@ -56,15 +56,17 @@ def atk1(H,v):
            (.62,E(x=-.14,y=-.085,hips=4,spine=2,chest=4,head=-7,clR=-7,cor=(-.135,.030,9),footR=(-.12,.0,0),footL=(-.09,.0,0))),
            (.72,E(x=-.155,y=-.10,hips=5,spine=2,chest=4,head=-8,clR=-8,cor=(-.150,.025,11),footR=(-.12,.0,0),footL=(-.09,.0,0))),
            (c1,E(x=.02,y=-.05,hips=-13,spine=-4,chest=-6,head=3,clR=4,cor=(.17,-.01,-6),footR=(-.12,.0,0),footL=(.05,.05,6)))]
-        b=[(c1,E(x=-.26,y=.03,hips=14,spine=4,chest=7,head=-5,clR=6,cor=(-.50,.05,10),footL=(-.40,.07,9),footR=(.17,0,0))),
-           (.825,E(x=-.08,y=-.02,hips=4,spine=1,chest=2,head=-1,clR=2,cor=(-.14,.02,3),footL=(-.08,.03,4),footR=(.06,0,0))),
-           (HIT,E(x=.07,y=-.065,hips=-4,spine=-2,chest=-4,head=6,clR=-6,cor=(.12,-.01,-4))),
-           (.95,E(x=.10,y=-.09,hips=-5,spine=-3,chest=-5,head=7,clR=-8,cor=(.155,-.025,-6))),
-           (1.06,E(x=.065,y=-.07,hips=-3,spine=-2,chest=-3,head=4,clR=-3,cor=(.085,-.045,-2))),
-           (1.16,E(x=.06,y=-.075,hips=-3,spine=-2,chest=-4,head=3,clR=2,cor=(.06,-.07,-4))),
-           (out,E(x=-.20,y=-.01,hips=6,spine=2,chest=3,head=-1,clR=6,cor=(-.40,-.16,4),footL=(-.36,.05,6),footR=(.12,0,0)))]
-        c=[(out,E(x=.09,y=-.07,hips=-9,spine=-3,chest=-5,head=5,clR=2,clL=2,cor=(.24,.05,-3),footL=(.10,.02,2),footR=(-.02,.0,0))),
-           (out+.20,E(x=.02,y=-.06,hips=-3,spine=-2,chest=-3,head=2,clR=8,clL=8,cor=(.05,-.065,-5),footL=(.02,.0,0),footR=(.0,.04,5))),
+        # 앞발을 .18 m 덜 내딛고 상체를 더 숙여 코어만 영웅 머리에 닿게 한다. 닿은 뒤에는 코어가 위로 튕기고 몸은 그 자리에서 뒤로 물러난다(영웅을 가리지 않게)
+        FL=-.18;q=(0,0,-9)
+        b=[(c1,E(x=-.27,y=.03,hips=14,spine=4,chest=7,head=-5,clR=6,cor=(-.50,.05,10),footL=(-.42,.07,9),footR=(.17,0,0))),
+           (.825,E(x=-.13,y=-.02,hips=3,spine=0,chest=1,head=0,clR=2,cor=(-.17,.04,3),footL=(-.24,.03,4),footR=(.10,0,0),qs=(0,0,-4))),
+           (HIT,E(x=-.05,y=-.075,hips=-8,spine=-4,chest=-6,head=10,clR=-6,cor=(.03,-.12,-8),footL=(FL,0,0),footR=(.10,0,0),qs=q)),
+           (.95,E(x=-.035,y=-.095,hips=-9,spine=-4,chest=-7,head=9,clR=-9,cor=(.055,-.075,-5),footL=(FL,0,0),footR=(.10,0,0),qs=(0,0,-13))),
+           (1.06,E(x=-.07,y=-.075,hips=-6,spine=-3,chest=-4,head=6,clR=-5,cor=(-.01,-.01,1),footL=(FL,0,0),footR=(.10,0,0),qs=(0,0,-13))),
+           (1.18,E(x=-.12,y=-.07,hips=-2,spine=-1,chest=-1,head=2,clR=2,cor=(-.19,.0,3),footL=(FL-.02,.01,2),footR=(.10,0,0),qs=(0,0,-9))),
+           (out,E(x=-.28,y=-.015,hips=6,spine=2,chest=3,head=-1,clR=6,cor=(-.51,-.15,4),footL=(-.48,.04,6),footR=(.12,0,0)))]
+        c=[(out,E(x=.02,y=-.07,hips=-9,spine=-3,chest=-5,head=5,clR=2,clL=2,cor=(.17,.05,-3),footL=(.10,.03,3),footR=(-.10,.0,0))),
+           (out+.20,E(x=.01,y=-.06,hips=-3,spine=-2,chest=-3,head=2,clR=8,clL=8,cor=(.04,-.065,-5),footL=(.0,.0,0),footR=(-.03,.05,6))),
            (out+.40,E(x=.0,y=-.01,hips=2,spine=1,chest=1.5,head=-1,clR=-2,clL=-2,cor=(-.01,.022,2))),(T,E())]
         return T,segs,play(H,segs,[a,r,b,c],None,'atk1S'),dict(snap=.72,hit=HIT)
     P,A=('FP','FA') if v=='F' else ('BP','BA');g=1. if v=='F' else -1.
@@ -81,28 +83,31 @@ def atk1(H,v):
     return T,segs,play(H,segs,[a,r,b,c],None,'atk1'+v),dict(snap=.72,hit=HIT)
 # ================= ② 코어 내리찍기: 무릎까지 굽혔다가 코어를 머리 위로 치켜들고 버티다가, 온 무게를 실어 땅에 내리꽂는다 =================
 def atk2(H,v):
-    out=1.52;T=2.16;c1=.78
+    out=1.52;T=2.24 if v=='S' else 2.16;c1=.78
     if v=='S':
         segs=[(0,'S',VIS['S']),(c1,'SA',VIS['SA']),(out,'S',VIS['S'])]
         up=dict(rR=8,hR=100,rL=-62,hL=118,flR=1,flL=.35,zR=.20)
+        # 옆에서 칠 때 영웅은 앞 .87 m 에 선다. 코어를 치켜들며 뒷발을 한 걸음 물리고(BK), 앞발을 구르며 영웅 발 앞 땅에 꽂은 뒤, 뒷발을 끌어당겨 제자리로 돌아온다
+        BK=-.52;br=(BK,0,0);sr=(-.80+.4935,0,0);sl=lambda x,y=0.,r=0.:(x-.766,y,r)
         a=[(0,E()),(.12,E(x=.03,y=-.13,hips=-10,spine=-5,chest=-7,head=5,clR=8,clL=8,cor=at('S',.41,.92,-8))),
-           (.25,E(x=.02,y=-.035,hips=-1,spine=1,chest=0,head=0,clR=-8,clL=-8,cor=at('S',.52,1.62,5),rR=4,hR=26,rL=-20,hL=34,flL=0,eR=.8)),
-           (.335,E(x=.03,y=.0,hips=1,spine=1,chest=1,head=6,clR=-14,clL=-14,cor=at('S',.53,2.28,8),rR=8,hR=70,rL=-50,hL=98,flL=.0,eR=.8)),
-           (.42,E(x=.02,y=.02,hips=3,spine=2,chest=3,head=1,clR=-28,clL=-24,cor=at('S',.24,2.82,16),**up)),
-           (.56,E(x=.01,y=-.055,hips=4,spine=3,chest=4,head=1,clR=-28,clL=-24,cor=at('S',.12,2.81,24),footL=(.03,.0,0),**up)),
-           (.69,E(x=-.01,y=-.03,hips=6,spine=4,chest=5,head=0,clR=-32,clL=-27,cor=at('S',.04,2.84,30),footL=(.05,.035,7),**up)),
-           (c1,E(x=.05,y=.0,hips=-6,spine=-3,chest=-5,head=2,clR=-24,clL=-20,cor=at('S',.60,2.60,2),footL=(.14,.07,8),rR=8,hR=76,rL=-45,hL=84,flR=0))]
-        b=[(c1,E(x=-.29,y=.02,hips=-4,spine=-2,chest=-4,head=1,clR=-20,cor=at('SA',.64,2.33,4),footL=(-.50,.09,9),footR=(.24,0,0),rR=10,hR=66,rL=-50,hL=80)),
-           (.815,E(x=-.12,y=-.10,hips=-12,spine=-6,chest=-9,head=8,clR=-10,cor=at('SA',.98,1.55,-6),footL=(-.18,.05,4),footR=(.22,0,0),rR=3,hR=18,rL=-8,hL=16)),
-           (HIT,E(x=.03,y=-.50,footR=(.21,0,0),hips=-34,spine=-14,chest=-18,head=33,clR=6,cor=at('SA',1.10,.33,-28),qs=(0,0,11),t_thR=(0,.09,0))),
-           (.92,E(x=.045,y=-.54,footR=(.21,0,0),hips=-37,spine=-16,chest=-20,head=36,clR=9,cor=at('SA',1.115,.31,-33),qs=(0,0,12),t_thR=(0,.09,0))),
-           (1.02,E(x=.03,y=-.50,footR=(.21,0,0),hips=-34,spine=-14,chest=-18,head=30,clR=6,cor=at('SA',1.105,.33,-30),qs=(0,0,11),t_thR=(0,.09,0))),
-           (1.18,E(x=.035,y=-.52,footR=(.21,0,0),hips=-35,spine=-15,chest=-19,head=26,clR=8,cor=at('SA',1.11,.32,-32),qs=(0,0,11),t_thR=(0,.09,0))),
-           (1.36,E(x=-.02,y=-.32,hips=-20,spine=-9,chest=-12,head=18,clR=8,cor=at('SA',.96,.48,-20),footL=(-.03,0,0),footR=(.20,0,0),qs=(0,0,6),t_thR=(0,.03,0))),
-           (out,E(x=-.20,y=-.13,hips=-13,spine=-5,chest=-8,head=11,clR=8,cor=at('SA',.66,.88,-11),footL=(-.42,.05,6),footR=(.19,0,0)))]
-        c=[(out,E(x=.10,y=-.16,hips=-14,spine=-5,chest=-8,head=11,clR=9,clL=9,cor=at('S',.60,.92,-11),footL=(.14,.02,2),footR=(-.03,0,0))),
-           (out+.22,E(x=.03,y=-.09,hips=-6,spine=-3,chest=-5,head=5,clR=9,clL=9,cor=(.07,-.09,-7),footL=(.03,.0,0),footR=(0,.03,4))),
-           (out+.44,E(x=-.01,y=.0,hips=2,spine=1,chest=2,head=-2,clR=-3,clL=-3,cor=(-.015,.03,3))),(T,E())]
+           (.23,E(x=-.06,y=-.06,hips=-2,spine=0,chest=-1,head=1,clR=-8,clL=-8,cor=at('S',.42,1.52,4),footR=(-.22,.11,10),rR=4,hR=26,rL=-20,hL=34,flL=0,eR=.8)),
+           (.335,E(x=-.20,y=-.03,hips=2,spine=1,chest=2,head=5,clR=-14,clL=-14,cor=at('S',.32,2.26,9),qk=.6,qs=(0,5,-5),footR=(BK,.015,-3),footL=(-.01,.0,0),rR=8,hR=70,rL=-50,hL=98,flL=.0,eR=.8)),
+           (.43,E(x=-.30,y=-.03,hips=4,spine=2,chest=3,head=1,clR=-28,clL=-24,cor=at('S',-.06,2.78,16),qk=.6,qs=(5,6,1),footR=br,footL=(-.07,.05,8),**up)),
+           (.56,E(x=-.34,y=-.095,hips=7,spine=4,chest=5,head=-1,clR=-28,clL=-24,cor=at('S',-.27,2.75,28),qk=.7,qs=(2,4,7),footR=br,footL=(-.17,.0,0),**up)),
+           (.69,E(x=-.36,y=-.07,hips=10,spine=6,chest=7,head=-4,clR=-32,clL=-27,cor=at('S',-.44,2.76,37),qk=.8,qs=(1,3,5),footR=br,footL=(-.16,.045,9),**up)),
+           (c1,E(x=-.26,y=-.05,hips=-6,spine=-3,chest=-5,head=2,clR=-24,clL=-20,cor=at('S',.30,2.55,2),qk=.8,qs=(0,2,-6),footR=br,footL=(-.06,.09,9),rR=8,hR=76,rL=-45,hL=84,flR=0))]
+        b=[(c1,E(x=-.60,y=-.02,hips=-4,spine=-2,chest=-4,head=1,clR=-20,cor=at('SA',.34,2.28,4),qs=(0,2,-10),footL=sl(.02,.09,9),footR=sr,rR=10,hR=66,rL=-50,hL=80)),
+           (.815,E(x=-.57,y=-.15,hips=-10,spine=-5,chest=-8,head=7,clR=-10,cor=at('SA',.64,1.50,-6),qs=(0,0,-2),footL=sl(.06,.05,4),footR=sr,rR=3,hR=18,rL=-8,hL=16)),
+           (HIT,E(x=-.545,y=-.51,footR=sr,footL=sl(.08),hips=-22,spine=-9,chest=-12,head=18,clR=6,cor=at('SA',.60,.285,-24),qs=(4,-4,11),t_thR=(0,.09,0))),
+           (.92,E(x=-.535,y=-.53,footR=sr,footL=sl(.08),hips=-25,spine=-11,chest=-14,head=22,clR=9,cor=at('SA',.60,.285,-29),qs=(4,-4,12),t_thR=(0,.09,0))),
+           (1.02,E(x=-.545,y=-.49,footR=sr,footL=sl(.08),hips=-22,spine=-9,chest=-12,head=16,clR=6,cor=at('SA',.60,.32,-26),qs=(4,-4,11),t_thR=(0,.09,0))),
+           (1.18,E(x=-.54,y=-.505,footR=sr,footL=sl(.08),hips=-23,spine=-10,chest=-13,head=13,clR=8,cor=at('SA',.60,.30,-28),qs=(4,-4,11),t_thR=(0,.09,0))),
+           (1.36,E(x=-.52,y=-.33,hips=-17,spine=-7,chest=-10,head=12,clR=8,cor=at('SA',.57,.50,-19),footL=sl(.08),footR=sr,qs=(3,-2,6),t_thR=(0,.03,0))),
+           (out,E(x=-.44,y=-.15,hips=-13,spine=-5,chest=-8,head=11,clR=8,cor=at('SA',.44,.88,-11),footL=sl(.08),footR=(-.80+.4935,.02,8)))]
+        c=[(out,E(x=-.13,y=-.17,hips=-14,spine=-5,chest=-8,head=11,clR=9,clL=9,cor=at('S',.38,.92,-11),footL=(.015,0,0),footR=(BK+.02,.03,8),qk=.45,qs=(2,9,-3))),
+           (out+.16,E(x=-.03,y=-.11,hips=-10,spine=-4,chest=-6,head=7,clR=9,clL=9,cor=(.03,-.10,-8),footL=(.012,0,0),footR=(-.24,.11,12),qk=.5,qs=(1,7,-3))),
+           (out+.32,E(x=.01,y=-.06,hips=-4,spine=-2,chest=-3,head=2,clR=6,clL=6,cor=(.03,-.05,-3),footL=(.005,0,0),footR=(.0,.0,0))),
+           (out+.48,E(x=-.01,y=.0,hips=2,spine=1,chest=2,head=-2,clR=-3,clL=-3,cor=(-.015,.03,3))),(T,E())]
         return T,segs,play(H,segs,[a,b,c],None,'atk2S'),dict(snap=.72,hit=HIT)
     F=v=='F';g=1. if F else -1.;U,A=('FU','FS') if F else ('BU','BA');t1=.27
     segs=[(0,v,VIS[v]),(t1,U,VIS[U]),(c1,A,VIS[A]),(out,v,VIS[v])]

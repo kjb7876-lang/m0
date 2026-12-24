@@ -23,9 +23,13 @@ const TWIN=[{kid:'signaldevourer',zone:'hando01',name:'의존 신호 포식자',
   // ④ 경계: nativeId 가 없거나 깨진 값이면 지금처럼 이름으로 본다(오류 없이)
   for(const v of [undefined,null,'',NaN,7]){const S=await stage({kid:q.kid,room:room(q.zone),storage:ON}),e=S.boss({id:'b1',nativeId:v,name:q.name}),l=await spin(S,[e]);ok(!l.includes('body:b1')&&S.api.inspect().stats.errors===0,t('nativeId '+String(v)+' 이면 이름으로'),S.api.inspect().lastError||undefined);}}
  // 앞으로 내지른 집게는 화면에서 발밑보다 아래로 내려온다. 동작에 sink 를 적으면 그동안만 바닥을 낮춰, 집게 끝이 바닥에 눕혀져 일자로 눌리지 않게 한다.
- for(const [이름,angle,want] of [['앞을 보고 칠 때',Math.PI/4,.5],['옆을 보고 칠 때',-Math.PI/4,0]]){const S=await stage({kid:'signaldevourer',room:room('hando01'),storage:ON}),e=S.boss({id:'hando01:mb-hando01',nativeId:'mb-hando01',name:'의존 신호 포식자'});await S.ready(e);const L=S.live(),fl=()=>-L.mat.userData.u9.uFloor9.value/L.scale;for(let i=0;i<30;i++)S.draw(dt,e);const before=fl();
+ for(const [kid,zone,mid,보스,이름,angle,want] of [
+  ['signaldevourer','hando01','mb-hando01','의존 신호 포식자','앞을 보고 칠 때',Math.PI/4,.5],['signaldevourer','hando01','mb-hando01','의존 신호 포식자','옆을 보고 칠 때',-Math.PI/4,.2],
+  ['chipfirewall','cult01','c101-mid','칩 제단 방화벽','앞을 보고 칠 때',Math.PI/4,.6],
+  // 경계: sink 를 적지 않은 동작(코어 운반 집행자의 옆 공격)은 바닥이 그대로
+  ['corecarrier','hando02','mb-hando02','코어 운반 집행자','옆을 보고 칠 때',-Math.PI/4,0]]){const S=await stage({kid,room:room(zone),storage:ON}),e=S.boss({id:zone+':'+mid,nativeId:mid,name:보스});await S.ready(e);const L=S.live(),fl=()=>-L.mat.userData.u9.uFloor9.value/L.scale;for(let i=0;i<30;i++)S.draw(dt,e);const before=fl();
   const a=e.attack={elapsed:0,angle,shape154:{windup:.7}};let top=-9,clip='';for(let i=0;i<54;i++){a.elapsed+=dt;S.draw(dt,e);if(fl()>top){top=fl();clip=L.A.cur.name;}}e.attack=null;for(let i=0;i<200;i++)S.draw(dt,e);
-  ok(Math.abs(top-want)<.02&&Math.abs(before)<.02&&Math.abs(fl())<.02,'의존 신호 포식자: '+이름+' 바닥 '+want+' m 낮추고 끝나면 제자리',{전:+before.toFixed(3),치는동안:+top.toFixed(3),뒤:+fl().toFixed(3),clip});}
+  ok(Math.abs(top-want)<.02&&Math.abs(before)<.02&&Math.abs(fl())<.02,보스+': '+이름+' 바닥 '+want+' m 낮추고 끝나면 제자리',{전:+before.toFixed(3),치는동안:+top.toFixed(3),뒤:+fl().toFixed(3),clip});}
  // 회귀: who 를 적지 않은 보스는 nativeId 가 무엇이든 이름만 본다
  {const S=await stage({storage:ON}),e=S.boss({nativeId:'l301-any'});ok(await S.ready(e)&&S.api.takes(e)===true,'who 가 없는 보스(타락천사 기사)는 예전 그대로');}
  console.log(JSON.stringify({n,fail}));process.exitCode=fail?1:0;})().catch(e=>{console.log('FAIL',e);process.exitCode=1;});
