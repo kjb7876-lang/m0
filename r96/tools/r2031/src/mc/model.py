@@ -79,6 +79,9 @@ STL=lambda q,u,v:np.clip(cv2.GaussianBlur(q.astype(np.float32),(0,0),1.6)*.55+np
 m.seg('hose',[(-.17,1.22,.03),SH+V(-.02,.02,0),(-.41,1.045,-.03),EL],lambda t:ramp(t,[(.05,'body'),(.35,'armR')]),nz(V(-.6,.5,.6)),nv=13,nu=10,rk=.92,tag='arm',gain=1.2,ao=.55,top=.85,fn=STL,rmin=.050,vd=(.45,.75,1.,1.05,1.05))
 i0=m.mark();m.ball(EL,(.078,.082,.078),{'armR':.5,'foreR':.5},nv=8,nu=14,tag='knob',disp=lambda d:.007*math.sin(9*d[1]));m.paint('knob',i0,g=1.18,ao=.35)
 o=nz(V(-.5,0,1));m.seg('fa',[EL+V(0,-.02,0),EL*.5+WR*.5+V(-.012,0,-.01),WR],{'foreR':1.},o,nv=11,nu=10,rk=1.12,tag='arm',gain=1.25,ao=.5,top=.85,fn=STL);i0=m.mark();m.ball(WR+V(0,-.015,0),(.066,.060,.056),{'clR':1.},nv=7,nu=12,tag='knob');m.paint('knob',i0,g=1.12,ao=.35)
+# 팔을 뻗을 때 마디 속에서 밀려 나오는 쇠 대롱(평소에는 팔 속에 숨음)
+for a_,b_,w_,r_ in ((EL,SH,'foreR',.040),(WR,EL,'clR',.036)):
+    d_=nz(b_-a_);m.tube([a_-d_*.03,a_+d_*.07,a_+d_*.17],lambda t,r_=r_:r_,{w_:1.},nu=9,nv=5,tag='rod',paint=flat_col((150,142,124),ao=.2,top=.6,noise=.08))
 m.seg('cl1',[WR+V(-.028,-.03,0),WR+V(-.130,-.120,.018),WR+V(-.140,-.240,.045),WR+V(-.055,-.345,.075)],{'c1':1.},V(0,.1,1),nv=12,nu=8,rk=1.65,flat=.8,tag='claw',gain=1.3,ao=.4,top=.85,fn=STL,rmin=.008,end=.004)
 m.seg('cl2',[WR+V(.028,-.03,0),WR+V(.120,-.110,.018),WR+V(.126,-.220,.045),WR+V(.045,-.315,.070)],{'c2':1.},V(0,.1,1),nv=12,nu=8,rk=1.65,flat=.8,tag='claw',gain=1.3,ao=.4,top=.85,fn=STL,rmin=.008,end=.004)
 hose([SH+V(-.05,-.05,-.05),(-.40,.90,-.14),EL+V(.02,-.14,-.09),EL+V(.0,-.22,-.02)],.017,lambda t:ramp(t,[(.1,'armR'),(.7,'foreR')]),nu=6,g=1.1,up=V(-1,0,.2))

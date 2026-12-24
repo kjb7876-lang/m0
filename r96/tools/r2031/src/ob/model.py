@@ -68,4 +68,7 @@ for n,q in LG.items():
         m.lathe(t+nz(c-t)*.125,nz(t-c),[(0,.030),(.03,.024),(.08,.013),(.127,.0015)],{p_:1.},nu=8,tag='tip',paint=flat_col((54,46,42),ao=.1,top=.4,noise=.1))
 for s in 'RL':
     k=SX[s];p=[mir(v,s) for v in ((.055,.455,.33),(.095,.410,.440),(.090,.345,.520),(.045,.275,.565))];m.seg('jaw',p,{'jw'+s:1.},nz(V(k,.2,.4)),nv=11,nu=8,rk=1.35,tag='jaw',end=.004,back=.85,gain=1.1)
+# 원화보다 몸통이 작아 보여 몸통·경통·턱만 가운데를 두고 키운다(다리 뿌리는 그대로라 몸속으로 들어간다)
+for p in m.M.parts:
+    if all(set(w)<={'body','lens','jwR','jwL'} for r in p['W'] for w in r):c=V(0,.62,0);p['P']=c+(p['P']-c)*V(1.16,1.18,1.14)
 if __name__=='__main__':print(m.M.tris(),len(m.M.parts))
