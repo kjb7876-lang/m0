@@ -108,7 +108,7 @@ function drawMark(e){const n=markOf(e);if(!n)return;const q=project(e.x,e.y),h=H
   if(n>=RULE.stackMax&&!lowFx()){ctx.globalAlpha*=.5+.5*Math.abs(Math.sin(t*5));ctx.beginPath();ctx.arc(q.x,cy-1,2,0,Math.PI*2);ctx.fillStyle='#e2e8f2';ctx.fill();}
  }finally{ctx.restore();}});}
 if(typeof drawEffect==='function'){const base=drawEffect;drawEffect=function(f,...a){
- if(f&&f.type==='r586-exec'){try{if(on)drawExec(f);}catch(err){fail(err);}return;}
+ if(f&&f.type==='r586-exec'){try{if(on&&!window.__STORYWORLD_SLAYER_WAVES_R1812__?.drawExec?.(f)/* R1812: 새 검기 그림 */)drawExec(f);}catch(err){fail(err);}return;}
  if(f&&f.type==='r586-chain'){try{if(on)drawChain(f);}catch(err){fail(err);}return;}
  return base.call(this,f,...a);};}
 if(typeof drawEnemy==='function'){const base=drawEnemy;drawEnemy=function(e,...a){const r=base.call(this,e,...a);try{if(on&&isHero()&&e&&e.hp>0)drawMark(e);}catch(err){fail(err);}return r;};}
