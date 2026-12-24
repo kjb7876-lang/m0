@@ -34744,8 +34744,8 @@
     },
     {
       "path": "assets/r1590/cult01-boss-chip-firewall.glb",
-      "bytes": 977996,
-      "sha256": "aa118e0c4bff7a8fa44256d09be8c9e4034c0dd60950c7264d5ef9960b07516c"
+      "bytes": 977800,
+      "sha256": "422ffab72dc58760f0f53c4f9bd2d9f7020bbc88e548aaf3f495b71e6109555f"
     },
     {
       "path": "assets/r1590/dist00-boss-rootkeeper.glb",
@@ -34809,13 +34809,13 @@
     },
     {
       "path": "assets/r1590/murder01-boss-wrong-way-witness.glb",
-      "bytes": 1543816,
-      "sha256": "54a8516c11e77882bc8171f46a8be3c2ceba2612b99aa1b44ea95b90a05a96ca"
+      "bytes": 1543656,
+      "sha256": "778a4deba6ee9b16d2120f308de07977923ea6d891e315aeb4f0826ef13d0dbf"
     },
     {
       "path": "assets/r1590/murder03-boss-rooftop-custodian.glb",
-      "bytes": 1393144,
-      "sha256": "44535f853e70799ece1eeb4d762288fb3c2aeec48a9a8e3a48fc3c7cdd6e5622"
+      "bytes": 1392964,
+      "sha256": "c92d73b4504757ac0edc8d392e83ca089e0988a12e974057716546cf5a393585"
     },
     {
       "path": "assets/r1600/hunter-3d.glb",
@@ -94569,7 +94569,7 @@
     }
   ],
   "fileCount": 18913,
-  "totalBytes": 2568085568,
+  "totalBytes": 2568085032,
   "webHTMLSha256": "8e701c509f5387d4608f44fa0355b97528114ab192163328400a79c1fdc273ec",
   "largest": [
     {

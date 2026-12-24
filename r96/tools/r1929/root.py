@@ -123,5 +123,5 @@ C.plate('dark_FA','FA',B.SLOT['FA'],-.16,{'core':1.},gs=60,name='dark_FA')
 if __name__=='__main__':
     import boss_mo as MO
     A=[0,1,2];X=dict(card=dict(rest={v:{} for v in B.VIS},keep='^(hips)',aim=.30,wind=dict(idle=.6,walk=1.1,death=.15,burst=1.7),grow=['hips','eye','pup','core',*PET,*ST]),hover=dict(r=.46,a=.36,y=1.2),suns=dict(uv=[0,0,0,0],clips={}),
-        shed=dict(atk1=[[.87,3,['pUR','pLR'],1,.7,A]],atk2=[[.87,6,['st1','st2','st3'],0,1.1,A]],cast=[[.99,4,['pUR','pUL'],0,1.1,A]],hit=[[.03,3,['pT','pUR'],-1,.7,A]],death=[[.05,3,['pT'],-1,.7,A],[.95,5,['st1','st3'],0,.9,A]]))
+        shed=dict(cast=[[.99,4,['pUR','pUL'],0,1.1,A]],hit=[[.03,3,['pT','pUR'],-1,.7,A]],death=[[.05,3,['pT'],-1,.7,A],[.95,5,['st1','st3'],0,.9,A]]))
     B.save(MO,[],X,reach=(),kick=[('chest',-.4,14,.30)])

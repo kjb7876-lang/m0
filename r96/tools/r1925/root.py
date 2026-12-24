@@ -71,6 +71,6 @@ if __name__=='__main__':
     MO=importlib.import_module(os.environ.get('MO','boss_mo'))
     pl=dict(w=8.6,c=4.8,g=0,wind=.7,gm=.25,max=13,up=.8,taper=.92,fl=.012)
     CH=[('tA',pl),('tC',pl),('tB',pl),('tD',{**pl,'max':15}),('sk',{**pl,'max':9}),('st',{**pl,'max':12}),('fl',{**pl,'max':8}),('cA',{**pl,'w':10,'c':5.6,'max':10}),('cB',{**pl,'w':10,'c':5.6,'max':10}),('hem',{**pl,'max':9}),('rp',{**pl,'w':8,'c':3.6,'max':16}),('rt',{**pl,'w':7.4,'c':2.6,'max':24}),('ru',{**pl,'w':7.4,'c':2.6,'max':30})]
-    A=[0,1,2];X=dict(foot=dict(p=[.03,-.10,.02],y=.12,l=.20,w=.13),names=dict(footL='ftL',footR='ftR'),shed=dict(atk1=[[.87,3,['handL'],1,.7,A]],atk2=[[.87,6,['halo'],1,1.,A]],cast=[[.99,5,['chest','head'],0,1.1,A]],hit=[[.03,3,['chest'],-1,.7,A]],death=[[.05,3,['chest'],-1,.7,A],[.95,5,['chest','hips'],0,.9,A]]))
+    A=[0,1,2];X=dict(foot=dict(p=[.03,-.10,.02],y=.12,l=.20,w=.13),names=dict(footL='ftL',footR='ftR'),shed=dict(cast=[[.99,5,['chest','head'],0,1.1,A]],hit=[[.03,3,['chest'],-1,.7,A]],death=[[.05,3,['chest'],-1,.7,A],[.95,5,['chest','hips'],0,.9,A]]))
     B.save(MO,CH,X,reach=('handL','handR','halo'),kick=(('spine',.08,15,.36),('chest',.12,15,.34),('head',-.20,16,.28),('halo',-.10,11,.22),('vent',-.16,13,.16),('tri',-.30,15,.13),('lamp',.30,14,.12),('armR',.12,11,.28),('armL',.12,11,.28)),
         grow=('pkB','veB','trB','laB','pkF','veF','trF','laF','soff','sig','handR','handL','halo','head','tD0','dim'))
