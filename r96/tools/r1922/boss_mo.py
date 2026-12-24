@@ -68,6 +68,16 @@ def atk1(H,v):
         c=[(out,E(x=.02,y=-.07,hips=-9,spine=-3,chest=-5,head=5,clR=2,clL=2,cor=(.17,.05,-3),footL=(.10,.03,3),footR=(-.10,.0,0))),
            (out+.20,E(x=.01,y=-.06,hips=-3,spine=-2,chest=-3,head=2,clR=8,clL=8,cor=(.04,-.065,-5),footL=(.0,.0,0),footR=(-.03,.05,6))),
            (out+.40,E(x=.0,y=-.01,hips=2,spine=1,chest=1.5,head=-1,clR=-2,clL=-2,cor=(-.01,.022,2))),(T,E())]
+        # 심사 뒤 다듬기: 들이받기 앞에 두 발을 차례로 한 걸음(.43 m) 더 물리고, 코어를 가슴 높이로 낮춰 영웅의 얼굴이 가려지지 않게 한다
+        BB=-.43;ss=lambda t,p,q:smooth(min(1,max(0,(t-p)/(q-p))))
+        def back(t,k):
+            k={n:np.array(x,float) for n,x in k.items()};d=BB*ss(t,t1,.60)*(1-ss(t,out,out+.40));fr=BB*ss(t,t1,.44)*(1-ss(t,out+.20,out+.40));fl=BB*ss(t,.44,.60)*(1-ss(t,out,out+.20))
+            k['x']=k['x']+d;k['cor'][0]+=d;k['footR'][0]+=fr;k['footL'][0]+=fl
+            w=ss(t,.80,HIT)*(1-ss(t,1.18,out));k['cor'][1]-=.41*w;k['y']=k['y']-.11*w;k['hips']=k['hips']-9*w;k['chest']=k['chest']-8*w;k['head']=k['head']+13*w;k['cor'][0]-=.05*w
+            return k
+        r[1:1]=[(.36,E(x=.0,y=.005,hips=-7,spine=1.5,chest=2,head=0,clR=1,cor=(-.005,-.06,-5),footR=(-.03,.07,6),footL=(.0,.0,0)))]
+        r[3:3]=[(.52,E(x=-.105,y=-.055,hips=2,spine=1.5,chest=3,head=-4,clR=-5,cor=(-.105,.02,6),footR=(-.12,.0,0),footL=(-.055,.07,7)))]
+        r,b,c=[[(t,back(t,k)) for t,k in L] for L in(r,b,c)]
         return T,segs,play(H,segs,[a,r,b,c],None,'atk1S'),dict(snap=.72,hit=HIT)
     P,A=('FP','FA') if v=='F' else ('BP','BA');g=1. if v=='F' else -1.
     segs=[(0,v,VIS[v]),(t1,P,VIS[P]),(c1,A,VIS[A]),(out,v,VIS[v])]

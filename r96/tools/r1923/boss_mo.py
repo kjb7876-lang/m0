@@ -18,6 +18,9 @@ def mono(T,Y):
 # 뼈마다 늦는 만큼(초): 실에 매달린 인형처럼 손끝으로 갈수록 늦다
 LAG=dict(hips=0,spine=.012,chest=.024,neck=.036,head=.052,halo=.07,sk=.05,pdR=.05,pdL=.055,armR=.02,foreR=.038,handR=.052,wpn=.062,armL=.03,foreL=.045,handL=.06,
          uaR=.0,ufR=.02,uhR=.04,uaL=.012,ufL=.032,uhL=.052,maR=.045,mfR=.07,mhR=.095,maL=.05,mfL=.075,mhL=.09)
+# 위의 두 팔을 2D 만큼 옆으로 벌린다(원화 자세에 늘 더하는 각도)
+WIDE=dict(S=dict(uaR=7,ufR=3,uaL=-9),F=dict(uaR=6,ufR=2,uaL=-6,ufL=-2))
+BIG=1.16      # 위 두 팔의 길이(2D 만큼)
 WCH=('hips','spine','chest','armR','foreR','handR','wpn')
 LIMB=[a+b for a in('fore','hand','uf','uh','mf','mh') for b in 'RL']
 class Eng:
@@ -209,9 +212,9 @@ def atk1(E,v):
            (.72,'SP',add(up2(-21,f=.75,h=.35),mid2(-16),bd(-.155,.125,6,3,9.5,-2,-12),dict(armR=-9,foreR=-10,w_wpn=68,halo=8))),
            (.772,'SP',add(up2(18),mid2(11),bd(-.09,.07,2,0,2,0,2),dict(w_armR=140,w_foreR=70,w_handR=64,w_wpn=138,halo=0))),
            (.825,'SA',add(up2(24,4),mid2(16),bd(-.02,.02,-2,-1,0,0,3),dict(w_armR=24,w_foreR=24,w_handR=12,w_wpn=58,halo=-5))),
-           (HIT,'SA',add(up2(20,-2),mid2(13),bd(-.01,-.03,-4,-2,-3,1,5),dict(armR=4,foreR=2,w_wpn=-18,halo=-8))),
-           (.95,'SA',add(up2(10,-4),mid2(7),bd(.05,-.065,-6,-3,-5,1,8),dict(armR=0,foreR=-4,handR=-3,w_wpn=-37,halo=-10))),
-           (1.14,'SA',add(up2(3,-3),mid2(2),bd(.045,-.055,-5,-3,-4,0,6),dict(armR=0,foreR=-3,handR=-2,w_wpn=-34,halo=-6))),
+           (HIT,'SA',add(up2(20,-2),mid2(13),bd(-.03,-.10,-5,-3,-5,1,8),dict(armR=-8,foreR=-6,handR=-3,w_wpn=-20,halo=-8))),
+           (.95,'SA',add(up2(10,-4),mid2(7),bd(.02,-.165,-8,-5,-8,1,12),dict(armR=-14,foreR=-12,handR=-6,w_wpn=-30,halo=-10))),
+           (1.14,'SA',add(up2(3,-3),mid2(2),bd(.02,-.15,-7,-5,-7,0,10),dict(armR=-13,foreR=-11,handR=-5,w_wpn=-28,halo=-6))),
            (1.36,'S',add(up2(6),mid2(4),bd(.03,-.02,-3,-2,-4,0,4),dict(armR=20,foreR=16,handR=4,wpn=2,halo=-2))),
            (1.54,'S',add(up2(-5),mid2(-4),bd(-.012,.02,1,1,1.6,0,-3.5),dict(armR=-3,foreR=-5,handR=-2,wpn=-5,halo=2))),(T,'S',{})]
         return E.bake(T,[(0,'S'),(.205,'SP'),(.805,'SA'),(1.30,'S')],K,alive(T,jolt=.7),window(T),[orb('S',[(0,.94,0,0,0),(.13,.9,0,-.01,0),(.36,.9,-.05,.02,3),(.72,.9,-.06,.03,4),(HIT,.92,-.03,.10,2),(1.0,.9,-.02,.09,1),(1.36,.9,.03,0,-2),(T,.94,0,0,0)])],
@@ -226,13 +229,13 @@ def atk1(E,v):
            (.72,'FP',add(up2(-22,f=.75,h=.35),mid2(-16),bd(.03,.135,-1.5,0,3.5,0,-10),bow(-1.),dict(armR=-9,foreR=-10,w_wpn=68,halo=8))),
            (.778,'FP',add(up2(18),mid2(11),bd(.0,.07,0,0,0,0,0),bow(.2),dict(w_armR=176,w_foreR=122,w_handR=112,w_wpn=112,halo=0))),
            (.825,'FA',add(up2(25,12),mid2(17),bd(-.02,-.02,0,0,2,0,2),bow(1.),dict(w_armR=-154,w_foreR=-178,w_handR=-168,w_wpn=166,halo=-4))),
-           (HIT,'FA',add(up2(20,6),mid2(13),bd(-.03,-.10,0,0,2,0,5),bow(1.6),dict(wpn=2,halo=-7))),
-           (.95,'FA',add(up2(11,3),mid2(8),bd(-.045,-.125,1,0,3,0,8),bow(2.),dict(armR=4,foreR=5,handR=3,w_wpn=-126,halo=-9))),
-           (1.14,'FA',add(up2(3),mid2(2),bd(-.04,-.10,1,0,2.5,0,6),bow(1.5),dict(armR=4,foreR=5,handR=3,w_wpn=-124,halo=-5))),
+           (HIT,'FA',add(up2(20,6),mid2(13),bd(-.02,-.09,0,0,2,0,5),bow(1.6),dict(armR=6,foreR=14,handR=20,w_wpn=-84,halo=-7))),
+           (.95,'FA',add(up2(11,3),mid2(8),bd(-.02,-.115,1,0,4,0,8),bow(2.),dict(armR=12,foreR=26,handR=34,w_wpn=-52,halo=-9))),
+           (1.14,'FA',add(up2(3),mid2(2),bd(-.02,-.095,1,0,3.5,0,6),bow(1.5),dict(armR=12,foreR=25,handR=33,w_wpn=-54,halo=-5))),
            (1.36,'F',add(up2(6),mid2(4),bd(-.01,-.02,0,0,1,0,2),bow(.4),dict(armR=-7,foreR=-12,handR=-4,wpn=-40,halo=-2))),
            (1.54,'F',add(up2(-5),mid2(-4),bd(.004,.02,0,0,-.6,0,-2),dict(armR=2,foreR=4,handR=2,wpn=6,halo=2))),(T,'F',{})]
         return E.bake(T,[(0,'F'),(.205,'FP'),(.805,'FA'),(1.27,'F')],K,alive(T,jolt=.7),window(T),[orb('F',[(0,.94,0,0,0),(.36,.9,0,.02,2),(.72,.9,0,.03,3),(HIT,.86,0,-.03,-3),(1.0,.84,0,-.04,-4),(1.36,.9,0,0,-1),(T,.94,0,0,0)])],
-            meta=dict(m,grow=dict(wpn=[[0,1],[.22,.92],[1.12,.92],[1.30,.74],[1.48,.95],[1.6,1],[T,1]],head=[[0,1],[.36,.97],[.76,.97],[HIT,1.06],[1.14,1.06],[1.4,1],[T,1]])))
+            meta=dict(m,grow=dict(wpn=[[0,1],[.22,.92],[.80,.92],[HIT,.86],[.95,.80],[1.14,.80],[1.30,.74],[1.48,.95],[1.6,1],[T,1]],head=[[0,1],[.36,.97],[.76,.97],[HIT,1.06],[1.14,1.06],[1.4,1],[T,1]])))
     K=[(0,'B',{}),(.13,'B',add(M_(up2(13),mid2(6)),bd(-.01,-.05,0,0,2,0,-4),bow(.6),dict(armR=6,foreR=8,wpn=-7,halo=3))),
        (.25,'BP',add(M_(up2(-6),mid2(-5)),bd(0,.03,0,0,-1,0,3),dict(armR=-22,foreR=-46,handR=-8,wpn=26,halo=-2))),
        (.36,'BP',add(M_(up2(-15,f=.75,h=.35),mid2(-10)),bd(-.02,.09,1,0,-2,0,7),bow(-.7),dict(armR=3,foreR=5,w_wpn=147,halo=-5))),
@@ -381,13 +384,17 @@ def glow(C):
         if tag[:6]!='handL_':continue
         q=UV[i0:i1];c=A[np.clip((q[:,1]*H).astype(int),0,H-1),np.clip((q[:,0]*W).astype(int),0,W-1)];M.GLOW[i0:i1]=.42*np.clip((c[:,0]-c[:,1]*1.0-55)/60,0,1)
 def all_clips(K,VIS):
-    E=Eng(K);E.VIS=VIS;out={};meta={};glow(K.C)
+    E=Eng(K);E.VIS=VIS
+    for v,d in WIDE.items():
+        for b,a in d.items():E.A[v][b]+=a
+    out={};meta={};glow(K.C)
     for v in 'SFB':
         for n,f in dict(idle=idle,walk=walk,atk1=atk1,atk2=atk2,cast=cast,hit=hit,death=death).items():
             c,x=f(E,v);out[n+v]=c;meta[n+v]=x
             if v=='B':q=x.setdefault('grow',{});q['wpn']=[[t,round(a*.84,3)] for t,a in q.get('wpn',[[0,1.],[.70,1.],[.80,1.08],[1.10,1.08],[1.45,1.],[9,1.]] if n[:3]=='atk' else [[0,1.],[9,1.]])]
             if n[:3]=='atk':x.setdefault('grow',{})['halo']=[[0,1.],[.16,.98],[.40,1.05],[.56,1.04],[.72,1.085],[.80,1.06],[HIT,.97],[1.0,.985],[1.4,1.],[9,1.]]      # 힘을 모으는 동안 고리가 부풀었다가 치는 순간 오므라든다
-            q=x.setdefault('grow',{});q['orbC']=q['orbD']=[[0,.001],[9,.001]]      # 금 간 구슬은 늘 접어 둔다
+            q=x.setdefault('grow',{});q['uaR']=q['uaL']=[[0,BIG],[.05,BIG],[.40,1.],[9,1.]] if n=='death' else [[0,BIG],[9,BIG]]
+            q['orbC']=q['orbD']=[[0,.001],[9,.001]]      # 금 간 구슬은 늘 접어 둔다
             if n=='death':h=q.get('handL',[[0,1.],[9,1.]]);w=lambda t:float(np.interp(t,[a[0] for a in h],[a[1] for a in h]));t9=x['vis'][1][0];q['handL']=[[0,1.],[CRK,1.],[CRK+1e-4,.001],[t9-1e-4,.001],[t9,1.],[9,1.]];q['orbD' if v=='B' else 'orbC']=[[0,.001],[CRK,.001],[CRK+1e-4,1.],[t9-1e-4,1.],[t9,.001],[9,.001]]      # 금 간 구슬은 원화가 바뀌는 바로 그때까지
             if n[:3]=='atk':print(n+v,'칼끝',*[f'{q}:{E.tip(q,.92)[0]:.2f},{E.tip(q,.92)[1]:.2f}' for q in(.70,.77,.80,.83,.86,.95,1.2)])
     return out,meta
@@ -395,7 +402,7 @@ def build(B):
     C=B.C;H=dict(w=6.4,c=2.2,g=0,wind=.25,gm=.2,max=48,up=1.,taper=1.);SK=lambda **k:dict(dict(w=8.6,c=4.4,g=0,wind=.9,gm=.25,max=18,up=.7,taper=.93,fl=.015),**k);TS=dict(w=11.,c=2.6,g=0,wind=.12,gm=.3,max=16,up=.55,fl=.0)
     CH=[('c0',SK()),('c1',SK()),('c2',SK()),('c3',SK()),('cUR',H),('cMR',H),('cUL',H),('cOL',H),('cML',H),('tR',TS),('tC',TS),('tL',TS)]+[(n,dict(w=15.,c=4.5,g=0,wind=.08,gm=.2,max=20,up=1.,taper=1.)) for n in('aUR','aMR','aUL','aML')]
     import re;ch=[dict(b=C.pc[n],**q) for n,q in CH]
-    X=dict(rings=[dict(c=[0,1,2,3],k=.4,max=1.3,min=.5,open=1)],card=dict(rest={v:C.rests(v,ch) for v in B.VIS},keep='^(hips|spine|chest)',aim=.30,wind=dict(idle=.6,walk=1.15,death=.15,burst=1.7),spin=dict(b='halo',v=.16,atk1=1.6,atk2=1.2,cast=3.4),grow=['halo','handL','wpn','head','orbC','orbD']))
+    X=dict(rings=[dict(c=[0,1,2,3],k=.4,max=1.3,min=.5,open=1)],card=dict(rest={v:C.rests(v,ch) for v in B.VIS},keep='^(hips|spine|chest)',aim=.30,wind=dict(idle=.6,walk=1.15,death=.15,burst=1.7),spin=dict(b='halo',v=.16,atk1=1.6,atk2=1.2,cast=3.4),grow=['halo','handL','wpn','head','orbC','orbD','uaR','uaL']))
     import master as MA
     # 게임이 읽는 덧붙임: 뜬 몸의 바닥 그늘, 때마다 튀는 조각(0·1 옷자락, 2·3 구슬, 4 고리), 공격에 맞춰 밝아지는 구슬과 고리, 치는 순간의 칼 자취(원화의 초승달 붓자국)
     t9=C.R.T['wpn']-C.R.J['wpn'];t9=t9/np.linalg.norm(t9)*(1933-MA.GRIP[0])/MA.PXW*.905;A,O_,H_=[0,1],[2,3],[4]

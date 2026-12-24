@@ -91,5 +91,5 @@ if __name__=='__main__':
     else:import boss_mo as MO
     pl=dict(w=11,c=6.5,g=0,wind=.35,gm=.12,max=7,up=.0,taper=.95,fl=.012);sk=dict(w=8.4,c=4.6,g=0,wind=.6,gm=.2,max=10,up=.5,taper=.92,fl=.014)
     CH=[('m1',pl),('m2',pl),('m3',pl),('m4',pl),('m6',{**pl,'max':9}),('m7',pl),('m8',pl),('s1',sk),('s2',{**sk,'max':9}),('s3',{**sk,'max':9})]
-    A=[0,1,2];X=dict(foot=dict(p=[.02,-.10,.02],y=.12,l=.16,w=.14),names=dict(footL='toL',footR='toR'),shed=dict(atk1=[[.87,3,['q2'],1,.7,A]],atk2=[[.87,5,['handL','handR'],1,1.,A]],cast=[[.99,6,['q1','q2','q3'],0,1.1,A]],hit=[[.03,3,['chest','q2'],-1,.7,A]],death=[[.05,3,['chest'],-1,.7,A],[.86,5,['chest','hips'],0,.9,A]]))
+    A=[0,1,2];X=dict(foot=dict(p=[.02,-.10,.02],y=.12,l=.16,w=.14),names=dict(footL='toL',footR='toR'),shed=dict(cast=[[.99,6,['q1','q2','q3'],0,1.1,A]],hit=[[.03,3,['chest','q2'],-1,.7,A]],death=[[.05,3,['chest'],-1,.7,A],[.86,5,['chest','hips'],0,.9,A]]))
     B.save(MO,CH,X,reach=('handL','handR'),kick=(('spine',.08,15,.34),('chest',.12,15,.32),('head',-.18,16,.28),('q1',-.20,20,.14),('q2',-.22,18,.16),('q3',-.24,16,.18),('armR',.16,11,.26),('armL',.14,11,.26),('foreL',.10,10,.24)))

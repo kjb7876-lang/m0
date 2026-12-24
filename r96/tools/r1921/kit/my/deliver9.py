@@ -19,13 +19,18 @@ have=lambda a,b:np.array(sorted(int(f[:5]) for f in os.listdir(b) if f.endswith(
 def film(a,b):
     A=have(a,b);L=json.load(open(b+'/log.json'))['log'];near=lambda t:int(A[np.abs(A-t*120).argmin()])
     def hit(t0):   # 공격 준비의 붉은 물이 빠지는 순간 = 엔진이 때리는 순간(공격마다 준비 길이가 다르다)
-        o=[]
+        # 몸이 어두운 보스는 붉은 기가 옅다 → 문턱을 25 → 18 → 12 로 낮춰 가며 뚜렷이 갈리는 첫 문턱을 쓴다
+        o={25:[],18:[],12:[]}
         for q in L:
             if isinstance(q[1],str) or not t0<=q[0]<=t0+1.9:continue
             i=round(q[0]*120);f=f'{a}/{i:05d}.jpg'
-            if os.path.exists(f):v=np.asarray(Image.open(f).crop(BF if a[-1]=='f' else BX).resize((330,248))).astype(int);o.append((q[0],int(((v[...,0]-v[...,2])>25).sum())))
-        lo=min(n for _,n in o);hi=max(n for _,n in o);red=[k for k,(_,n) in enumerate(o) if n>lo+.6*(hi-lo)]
-        return o[min(red[-1]+1,len(o)-1)][0] if hi-lo>300 else t0+.77
+            if os.path.exists(f):
+                v=np.asarray(Image.open(f).crop(BF if a[-1]=='f' else BX).resize((330,248))).astype(int);d=v[...,0]-v[...,2]
+                for k in o:o[k].append((q[0],int((d>k).sum())))
+        for z in o.values():
+            lo=min(n for _,n in z);hi=max(n for _,n in z);red=[k for k,(_,n) in enumerate(z) if n>lo+.6*(hi-lo)]
+            if hi-lo>300:return z[min(red[-1]+1,len(z)-1)][0]
+        return t0+.77
     H9={}
     def at(t0,x):   # x = 때리는 순간에서 떨어진 초
         if t0 not in H9:H9[t0]=hit(t0);print(b[-3:],'공격',t0,'때리는 순간',H9[t0])

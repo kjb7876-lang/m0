@@ -65,14 +65,14 @@ def walkS():
     return TW,[(0,'S',VIS['S'])],f,dict(loop=True,speed=VW)
 # ================= ① 낫 수평 베기(옆) =================
 def atk1S():
-    t1,c1,out,T=.30,.785,1.34,1.86;x0=.42
+    t1,c1,out,T=.30,.785,1.34,1.86;x0=.17
     body=Z('S',0)+K('S',(.10,dict(x=-.012,y=-.03,hips=-1.5,spine=-1,chest=-3,hw=0)))+K('SP',(t1,dict(x=-.03,y=.05,hips=1,spine=1,chest=2,hw=1)),(.44,dict(x=-.10,y=-.01,hips=2,spine=2,chest=5,hw=0)),(.66,dict(x=-.16,y=-.045,hips=4,spine=3,chest=8,hw=-1)),(.725,dict(x=-.165,y=-.05,hips=4,spine=3,chest=8.5,hw=-1)))
-    body+=K('SA',(c1,dict(x=.16,y=.0,hips=5,spine=3,chest=7,hw=-1)),(HIT,dict(x=x0,y=-.025,hips=-2,spine=-2,chest=-3,hw=0)),(.94,dict(x=x0+.045,y=-.045,hips=-3.5,spine=-2.5,chest=-5,hw=-1)),(1.14,dict(x=x0+.04,y=-.035,hips=-3,spine=-2,chest=-4,hw=0)),(out,dict(x=x0-.06,y=.01,hips=1,spine=1,chest=1,hw=0)))
+    body+=K('SA',(c1,dict(x=.16,y=.0,hips=5,spine=3,chest=7,hw=-1)),(HIT,dict(x=x0,y=-.17,hips=-8,spine=-4,chest=-5,hw=3)),(.94,dict(x=x0+.045,y=-.20,hips=-9.5,spine=-4.5,chest=-7,hw=3)),(1.14,dict(x=x0+.04,y=-.18,hips=-9,spine=-4,chest=-6,hw=3)),(out,dict(x=x0-.06,y=.01,hips=1,spine=1,chest=1,hw=0)))
     body+=K('S',(1.56,dict(x=.06,y=-.07,hips=-1.5,spine=-1,chest=-2,hw=0)))+Z('S',T)
     qs=K('S',(.07,dict(q1=-13,q2=-11,q3=-7,q4=-8,q5=8)),(.16,dict(q1=-10,q2=-9,q3=-6,q4=-6,q5=6)))+K('SP',(.40,dict(q1=2,q2=3,q3=2,q4=0,q5=0)),(.62,dict(q1=-9,q2=-10,q3=-6,q4=-8,q5=8)),(.76,dict(q1=-12,q2=-13,q3=-8,q4=-10,q5=8)))
     qs+=K('SA',(.845,dict(q1=-9,q2=-10,q3=-8,q4=0,q5=0)),(.93,dict(q1=13,q2=14,q3=12,q4=8,q5=-6)),(1.08,dict(q1=-7,q2=-7,q3=-5,q4=-4,q5=3)),(1.24,dict(q1=1,q2=2,q3=1,q4=0,q5=0)))+K('S',(1.5,dict(q1=6,q2=6,q3=5,q4=3,q5=0)),(1.7,dict(q1=-3,q2=-3,q3=-2,q4=0,q5=0)))
     arm=K('S',(.12,dict(armR=0,foreR=0,handR=0,armL=0,foreL=0,handL=0)))+K('SP',(.32,dict(armR=10,foreR=8,handR=6,armL=6,foreL=6,handL=4)),(.52,dict(armR=-15,foreR=-10,handR=-6,armL=-48,foreL=-42,handL=-20)),(.70,dict(armR=-22,foreR=-15,handR=-14,armL=-60,foreL=-60,handL=-32)),(.75,dict(armR=-22,foreR=-15,handR=-15,armL=-61,foreL=-61,handL=-34)))
-    arm+=K('SA',(c1,dict(armR=2,foreR=4,handR=2,armL=-78,foreL=-60,handL=-34)),(.83,dict(armR=8,foreR=12,handR=10,armL=-24,foreL=-26,handL=-30)),(HIT,dict(armR=4,foreR=8,handR=12,armL=0,foreL=-3,handL=-8)),(.93,dict(armR=-6,foreR=-6,handR=-4,armL=7,foreL=7,handL=7)),(1.14,dict(armR=-2,foreR=-3,handR=-4,armL=6,foreL=8,handL=11)),(out,dict(armR=4,foreR=2,handR=0,armL=-6,foreL=-4,handL=2)))
+    arm+=K('SA',(c1,dict(armR=2,foreR=4,handR=2,armL=-78,foreL=-60,handL=-34)),(.83,dict(armR=8,foreR=12,handR=10,armL=-24,foreL=-26,handL=-30)),(HIT,dict(armR=4,foreR=8,handR=12,armL=-9,foreL=-14,handL=-20)),(.93,dict(armR=-6,foreR=-6,handR=-4,armL=-5,foreL=-8,handL=-12)),(1.14,dict(armR=-2,foreR=-3,handR=-4,armL=-6,foreL=-8,handL=-10)),(out,dict(armR=4,foreR=2,handR=0,armL=-10,foreL=-8,handL=-6)))
     arm+=K('S',(1.52,dict(armR=4,foreR=4,handR=5,armL=22,foreL=10,handL=16)),(1.68,dict(armR=1,foreR=1,handR=2,armL=4,foreL=5,handL=9)))+Z('S',T)
     ft=K('S',(.30,dict(fR=(0,0,0,0),fL=(0,0,0,0))),(.42,dict(fL=(-.05,.05,-14,-10))),(.54,dict(fL=(-.09,0,0,0))),(.74,dict(fL=(-.09,0,0,0),fR=(0,0,0,0))),(.80,dict(fL=(.12,.075,8,8))))+K('SA',(.85,dict(fL=(x0+.03,0,0,0),FR=(-.62,0,-4,-10))),(out,dict(fL=(x0+.03,0,0,0),FR=(-.62,0,-4,-10))))
     ft+=K('S',(1.46,dict(fL=(.16,.10,-22,-26),fR=(-.02,0,0,0))),(1.60,dict(fL=(0,0,0,0),fR=(0,0,0,0))),(T,dict(fL=(0,0,0,0),fR=(0,0,0,0))))
@@ -80,15 +80,15 @@ def atk1S():
     return go(T,[(0,'S',0),(t1,'SP',0),(c1,'SA',0),(out,'S',0)],[body+qs+arm+ft],ex,snap=.72,hit=HIT)
 # ================= ② 두 낫 엇갈려 치켜들었다가 X 자로 내려찍기(옆) =================
 def atk2S():
-    c1,out,T=.785,1.50,2.06;x0=.36
+    c1,out,T=.785,1.50,2.06;x0=-.06
     body=Z('S',0)+K('S',(.11,dict(x=-.01,y=-.06,hips=-3,spine=-2,chest=-5,hw=0)),(.36,dict(x=-.015,y=.045,hips=4,spine=4,chest=6,hw=1)),(.54,dict(x=-.04,y=.085,hips=6,spine=5,chest=9,hw=0)),(.73,dict(x=-.055,y=.10,hips=7,spine=6,chest=10,hw=-1)))
-    body+=K('SX',(c1,dict(x=.02,y=.22,hips=20,spine=8,chest=14,hw=2)),(HIT,dict(x=x0,y=-.09,hips=-6,spine=-4,chest=-6,hw=-2)),(.93,dict(x=x0+.03,y=-.135,hips=-8,spine=-5,chest=-9,hw=-4)),(1.05,dict(x=x0+.03,y=-.10,hips=-6,spine=-4,chest=-7,hw=-2)),(1.28,dict(x=x0+.03,y=-.115,hips=-7,spine=-4,chest=-7,hw=-2)),(out,dict(x=x0-.06,y=.0,hips=0,spine=0,chest=0,hw=0)))
+    body+=K('SX',(c1,dict(x=.02,y=.22,hips=20,spine=8,chest=14,hw=2)),(HIT,dict(x=x0,y=-.19,hips=-10,spine=-6,chest=-8,hw=2)),(.93,dict(x=x0+.03,y=-.235,hips=-12,spine=-7,chest=-11,hw=1)),(1.05,dict(x=x0+.03,y=-.20,hips=-10,spine=-6,chest=-9,hw=2)),(1.28,dict(x=x0+.03,y=-.215,hips=-11,spine=-6,chest=-9,hw=2)),(out,dict(x=x0-.06,y=.0,hips=0,spine=0,chest=0,hw=0)))
     body+=K('S',(1.72,dict(x=.05,y=-.07,hips=-1.5,spine=-1,chest=-2,hw=0)))+Z('S',T)
     qs=K('S',(.08,dict(q1=-8,q2=-14,q3=-14,q4=-10,q5=8)),(.30,dict(q1=-10,q2=-20,q3=-24,q4=-10,q5=8)),(.70,dict(q1=-14,q2=-26,q3=-32,q4=-14,q5=10)),(.76,dict(q1=-14,q2=-26,q3=-32,q4=-14,q5=10)))+K('SX',(.85,dict(q1=-26,q2=-30,q3=-26,q4=-10,q5=6)),(.94,dict(q1=10,q2=12,q3=10,q4=8,q5=-6)),(1.08,dict(q1=-8,q2=-9,q3=-7,q4=-4,q5=3)),(1.26,dict(q1=1,q2=1,q3=1,q4=0,q5=0)),(out,dict(q1=0,q2=0,q3=0,q4=0,q5=0)))+K('S',(1.7,dict(q1=5,q2=5,q3=4,q4=3,q5=0)),(1.88,dict(q1=-2,q2=-3,q3=-2,q4=0,q5=0)))
     arm=K('S',(.13,dict(armR=6,foreR=4,handR=4,armL=-6,foreL=-5,handL=-5)),(.42,dict(armR=-78,foreR=-52,handR=-24,armL=60,foreL=34,handL=6)),(.60,dict(armR=-88,foreR=-90,handR=-50,armL=91,foreL=20,handL=43)),(.75,dict(armR=-93,foreR=-97,handR=-55,armL=97,foreL=21,handL=48)))
-    arm+=K('SX',(c1,dict(armR=110,foreR=-35,handR=27,armL=37,foreL=5,handL=46)),(HIT,dict(armR=15,foreR=30,handR=38,armL=20,foreL=-30,handL=-34)),(.93,dict(armR=10,foreR=25,handR=30,armL=16,foreL=-38,handL=-44)),(1.05,dict(armR=13,foreR=28,handR=33,armL=18,foreL=-36,handL=-42)),(1.28,dict(armR=12,foreR=27,handR=32,armL=17,foreL=-37,handL=-43)),(out,dict(armR=20,foreR=30,handR=30,armL=12,foreL=-18,handL=-20)))
+    arm+=K('SX',(c1,dict(armR=110,foreR=-35,handR=27,armL=37,foreL=5,handL=46)),(HIT,dict(armR=36,foreR=44,handR=-16,armL=0,foreL=-46,handL=-46)),(.93,dict(armR=33,foreR=41,handR=-30,armL=-3,foreL=-52,handL=-54)),(1.05,dict(armR=35,foreR=43,handR=-24,armL=-1,foreL=-50,handL=-52)),(1.28,dict(armR=34,foreR=42,handR=-27,armL=-2,foreL=-51,handL=-53)),(out,dict(armR=30,foreR=36,handR=0,armL=4,foreL=-26,handL=-26)))
     arm+=K('S',(1.62,dict(armR=-297,foreR=-70,handR=-69,armL=12,foreL=2,handL=4)),(1.78,dict(armR=-342,foreR=-26,handR=-30,armL=6,foreL=5,handL=9)),(1.92,dict(armR=-358,foreR=0,handR=-2,armL=1,foreL=2,handL=3)))+[(T,U.zero('S',armR=-360))]
-    ft=K('S',(.12,dict(fR=(0,0,0,0),fL=(0,0,0,0))),(.36,dict(fR=(0,0,0,0),fL=(0,0,0,0))),(.74,dict(fR=(0,0,0,0),fL=(0,0,0,0))),(.80,dict(fL=(.12,.10,10,8))))+K('SX',(.855,dict(fL=(x0+.05,0,0,0),FR=(-.62,0,-4,-10))),(out,dict(fL=(x0+.05,0,0,0),FR=(-.62,0,-4,-10))))
+    ft=K('S',(.12,dict(fR=(0,0,0,0),fL=(0,0,0,0))),(.36,dict(fR=(0,0,0,0),fL=(0,0,0,0))),(.74,dict(fR=(0,0,0,0),fL=(0,0,0,0))),(.80,dict(fL=(.12,.10,10,8))))+K('SX',(.855,dict(fL=(x0+.05,0,0,0),FR=(-.78,0,-4,-10))),(out,dict(fL=(x0+.05,0,0,0),FR=(-.78,0,-4,-10))))
     ft+=K('S',(1.62,dict(fL=(.16,.10,-22,-26),fR=(-.02,0,0,0))),(1.78,dict(fL=(0,0,0,0),fR=(0,0,0,0))),(T,dict(fL=(0,0,0,0),fR=(0,0,0,0))))
     def ex(t,i):q=bump(t,.44,.58,.74,.79);return dict(q1=1.*q*S_(t*70),q2=1.*q*S_(t*64+1),q3=1.*q*S_(t*75+2),handR=.9*q*S_(t*66),handL=.9*q*S_(t*61+1))
     return go(T,[(0,'S',0),(c1,'SX',0),(out,'S',0)],[body+qs+arm+ft],ex,snap=.72,hit=HIT)
