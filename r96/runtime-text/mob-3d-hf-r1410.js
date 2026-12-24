@@ -188,12 +188,12 @@ const NEW3D={
  moldSack:{glb:'assets/r2002/ep1b02-mold-waste-sack.glb',name:'곰팡이와 오물 봉투',size:/062-ep1b02-mold-waste-sack/,eye:12,turn:25},// R2002 ep1b02
  kilnStomach:{glb:'assets/r2008/ep1b04-living-stomach.glb',name:'살아 있는 거대한 위장',size:/066-ep1b04-living-stomach/,eye:12,turn:45,px:176},// R2008 ep1b04
  scoutDrone:{glb:'assets/r2031/u201-war-memory-scout-drone.glb',name:'전쟁기억 정찰드론',size:/087-u201-war-memory-scout-drone/,eye:12,turn:40,px:216},// R2031 u201
- warHoundNew:{glb:'assets/r2032/u201-war-machine-hound.glb',name:'전쟁기계사냥개',size:/088-u201-war-machine-hound/,eye:12,turn:28,px:200,rim:true},// R2032 u201
+ warHoundNew:{glb:'assets/r2032/u201-war-machine-hound.glb',name:'전쟁기계사냥개',size:/088-u201-war-machine-hound/,eye:12,turn:28,px:216,rim:true},// R2032 u201
  trenchEcho:{glb:'assets/r2033/u201-trench-echo-knight.glb',name:'참호 공명기사',size:/089-u201-trench-echo-knight/,eye:12,turn:34,px:200,rim:true},// R2033 u201
  mechSpiderNew:{glb:'assets/r2034/u202-mechanized-oblivion-spider.glb',name:'기계화 망각거미',size:/090-u202-mechanized-oblivion-spider-1/,eye:12,turn:28,px:180},// R2034 u202
  sealLock:{glb:'assets/r2035/u202-obedience-seal-lock.glb',name:'복종 봉인구',size:/091-u202-obedience-seal-orb/,eye:12,turn:40,px:200,rim:true},// R2035 u202
  prisonEcho:{glb:'assets/r2036/u202-prison-echo-knight.glb',name:'감옥 공명기사',size:/092-u202-prison-echo-knight/,eye:12,turn:16,px:215,rim:true},// R2036 u202
- mercyJar:{glb:'assets/r2037/u202-false-mercy-collector.glb',name:'가짜 자비 수집가',size:/u2-false-mercy-collector-walk-d1/,eye:14,turn:36,px:200,rim:true},// R2037 u202
+ mercyJar:{glb:'assets/r2037/u202-false-mercy-collector.glb',name:'가짜 자비 수집가',size:/u2-false-mercy-collector-walk-d1/,eye:14,turn:36,px:222,rim:true},// R2037 u202
  mechBlueEcho:{glb:'assets/r2038/u204-mech-first-blue-remnant.glb',name:'기계화 첫 기억 청람잔영',size:/u204-mech-01-v1/,eye:12,turn:36,px:200,rim:true},// R2038 u204
  mechVoidShell:{glb:'assets/r2039/u204-mech-memory-void-shell.glb',name:'기계화 기억 공백 망령',size:/b92-mech-void-wraith/,eye:12,turn:50,px:200,rim:true},// R2039 u204
  mechWatchSpider:{glb:'assets/r2040/u204-mech-threshold-watch-spider.glb',name:'기계화 문턱 관측거미',size:/218-threshold-observer-spider/,eye:12,turn:28,px:200,rim:true},// R2040 u204

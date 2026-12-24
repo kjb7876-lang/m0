@@ -3,7 +3,7 @@ def clips(m):
     ik={n+s:dict(b=(n+'U'+s,n+'L'+s,n+'P'+s),sp='world',body=.3) for n in 'fh' for s in 'RL'}
     e=Engine(m.R,m.M.parts,ik=ik,chains={'tail':dict(b=['t0','t1','t2'],f=3.2,z=.22,hang=.0,wk=.15,mx=40,r=.05)});IT=2.8;WT=.60
     # 몸 전체를 .17m 뒤에 세운다: 덮칠 때 턱이 영웅 가슴 앞에서 멈추고 머리가 영웅 뒤로 묻히지 않게
-    SB=.17;mv=('body.t','fR','fL','hR','hL');ex=e.exp
+    SB=.22;mv=('body.t','fR','fL','hR','hL');ex=e.exp
     def exp(k,v):
         o=[]
         for n,q in ex(k,v):
