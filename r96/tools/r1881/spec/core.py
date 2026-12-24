@@ -37,7 +37,7 @@ Z=dict(S=dict(armR=.17,armL=.15),F=dict(armR=.16,armL=.16),B=dict(armR=.12,armL=
 FAR=1.
 LIM={**dict(hips=60.,head=8.,neck=8.),**{(v,a):12. for v in J for a in('armR','armL')}}
 FRAME='ball'
-MOVE=dict(lean=12.,PV='F',R=.80,armA=dict(B=.35),gap=.17,roll=34.,limp=dict(S=(38,16),F=(16,30),B=(30,16)))
+MOVE=dict(lean=12.,PV='F',R=.80,armA=dict(B=.35),gap=.17,roll=66.,dip=.065,limp=dict(S=(0,16),F=(16,0),B=(0,16)))
 HOVER=dict(r=.5,a=.4,y=.6)
 DROP=tuple(f'{p}_{v}' for v in('SP','BP') for p in('body','armR','armL'))
 GAMEROW=dict(kid='core',file='u206-boss-migration-core',size='025-stage17-central-migration-core|u206-mid',art='assets/r1395/025-stage17-central-migration-core/walk_side6.webp',old='r1322:core',fall=('0,5','0,8'))

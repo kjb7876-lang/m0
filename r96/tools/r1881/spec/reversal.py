@@ -48,12 +48,20 @@ J['K']=dict(slot=1,only=1,gy=970,cx=640,hip=(600,632),waist=(560,490),chest=(560
 CUT={**{v:['legL','legR','armL','armR','foreR','wpn','padR'] for v in 'SFB'},'K':['legR']}
 BORROW={'legR_S':'legR_K','legL_S':'legR_K'};DROP=('body_K','legR_K')
 J['F']['holes']=dict(legR=[UF([(285,728),(420,760),(420,980),(250,975),(238,950),(253,880),(238,790)])]);J['F']['lw']=(42,50);J['B']['lw']=(40,46);J['F']['lup']=J['B']['lup']=-.55
+for v9 in ('SA','FA','BA'):   # 온몸 원화의 발은 정강이를 따라 비틀리지 않게 발목 아래를 통째로 발 뼈에 준다
+    for x9 in 'RL':
+        a9,t9=J[v9]['L'+x9][2:4];x0,x1=min(a9[0],t9[0])-85,max(a9[0],t9[0])+(125 if v9!='SA' else 110);y0=a9[1]+22
+        J[v9].setdefault('zone',[]).append(([(x0,y0),(x1,y0),(x1,1010),(x0,1010)],('ft'+x9,)))
+# 위팔 조각 끝에 붙어 남은 뿔 모양 부스러기: 팔을 들면 팔꿈치 밑에 납작한 조각으로 보인다 → 아래팔과 몸으로 돌려준다
+J['F']['poly']['foreR'].append([(222,418),(283,416),(283,452),(222,466)]);J['F']['poly']['body']=[[(398,392),(426,392),(426,470),(394,470),(396,436)]];J['B']['poly']['body']=[[(592,362),(612,368),(640,402),(612,412),(596,392)]];J['S']['poly']['foreR'].append([(286,422),(336,420),(330,452),(286,466)])
 J['F']['zone']=[(UF([(686,310),(850,310),(850,412),(772,436),(686,446)]),('armL',))];J['B']['zone']=[(UB([(150,220),(340,220),(338,330),(300,398),(150,336)]),('armL',))]   # 어깨 갑옷은 휘지 않고 팔과 함께 통째로 돈다
 def armR(B,v,p,own,o):   # 돌쇠 팔은 마디마다 통째로 돈다: 어깨판 밑과 팔꿈치 속에 가려진 자리만 이어 둔다
     b=B.bones(v);k=B.J[v]['PX']/400;sh,el=b['armR'];wr=b['foreR'][1]
     if p=='armR':return dict(under=[bk.quad(bk.mid(sh,el,-.15),bk.mid(sh,el,1.12),40*k,34*k)],dark=.7)
     if p=='foreR':return dict(under=[bk.quad(bk.mid(el,wr,-.12),bk.mid(el,wr,.3),34*k,38*k)],dark=.7)
 PIECE={(v,p):armR for v in 'SFB' for p in ('armR','foreR')}
+PIECE[('F','legR')]=bk.mirror('legL')   # 칼에 반쯤 가려진 다리는 온전한 왼다리를 뒤집어 쓴다
+LIM={(v,b):x for v in ('SA','FA','BA') for b,x in (('armR',5.),('foreR',4.),('handR',3.),('wpn',3.))}
 WT={'armR':{'armR':1.}}
 Z={'S':dict(padR=.21,foreR=.17,armR=.15,wpn=.19),'F':dict(padR=.21,foreR=.17,armR=.15,wpn=.19),'B':dict(padR=.14,foreR=.12,armR=.10,wpn=.09)}
 MOVE=dict(CAST='raise',armW=.45,TW=1.36,VW=.95,sway=.7,lean=4.,liftS=.11,liftF=.17,stride=.03,

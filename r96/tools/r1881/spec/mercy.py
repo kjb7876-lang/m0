@@ -23,7 +23,7 @@ BA=dict(gy=1000,hip=(530,590),waist=(538,500),chest=(545,410),neck=(545,335),top
 CUT=dict(S=['armR'],F=['armR'],B=[],SA=['wpn'],FA=['wpn'])
 Z=dict(SA=dict(wpn=-.06),FA=dict(wpn=.10))
 MOVE=dict(SWING=dict(S=(-14,-24,-20),F=(236,292,286)),HITX=dict(S=dict(hips=-7,chest=-7,y=-.05)),CAST=dict(S='raise',F='raise',B='BP'),RAISE=dict(S=((-172,168,96),(132,106,93),(4,12,24)),F=((-150,-215,100),(140,108,95),(-150,-215,122))))
-HANDDIR=0
+
 SLIVER=0
 GAMEROW=dict(kid='mercy',file='u202-boss-mercy-corrector',size='024-stage8-mercy-corrector|u202-mid',art='assets/r1395/024-stage8-mercy-corrector/walk_side6.webp',fit=2.16)
 SHEET=dict(a1='지팡이 찌르기',a2='크게 젖혀 찌르기',c='지팡이 들어 부르기')

@@ -67,7 +67,10 @@ class Mo:
         q=n[:4].rstrip('RL')
         if v in s.cutv and f"arm{n[-1]}" in s.B.split(v)[0] or v in s.cutv and q=='wpn':return 175.
         if v in s.cutv:return dict(neck=30.,head=34.,hips=40.,arm=16.,fore=20.,hand=24.).get(q,24.)
-        return dict(arm=17.,fore=24.,hand=28.,wpn=30.,head=16.,neck=10.,hips=11.,spine=9.,ches=11.).get(q,14.)
+        return dict(arm=10.,fore=10.,hand=10.,wpn=10.,head=16.,neck=10.,hips=11.,spine=9.,ches=11.).get(q,14.)   # 팔·손·무기가 같은 한도에서 멈춰 한 덩어리로 돈다(무기가 손목에서 휘지 않게)
+    def rigid(s,v,w):
+        """무기가 팔이나 온몸 조각에 붙어 그려진 원화인가(따로 자른 무기는 쥔 자리에서 통째로 돈다)"""
+        return w not in s.B.split(v)[0] and ('W' if w=='wpn' else 'W2') in s.B.J[v] and not s.B.o('LOOSE',0)
     def base(s,v):
         if v not in s.rest:_,_,W,P=s.K.solve(v,{});s.rest[v]=(W,P)
         return s.rest[v]
@@ -92,10 +95,10 @@ class Mo:
                 else:s.chain(v,c,x,f[:2],f[2],1.-w,W,P)
         if 'wpn' in s.K.bn and s.B.o('TIPY',.03) is not None and not ('aimW' in c and np.ravel(c['aimW'])[0]>.5):   # 무기 끝이 땅속으로 들어가면 가까운 쪽으로 들어 올린다
             _,_,W,P=s.K.solve(v,c);r=s.K.R.T['wpn'][:2]-s.K.R.J['wpn'][:2];L=float(np.hypot(*r));a9=zang(W['wpn'])+math.atan2(r[1],r[0]);h=P['wpn'][1];m9=s.B.o('TIPY',.03)
-            if h+L*S_(a9)<m9 and h>m9-L:b9=math.asin(max(-1,min(1,(m9-h)/L)));b9=b9 if C_(a9)>=0 else math.pi-b9;c['wpn']=np.r_[c.get('wpn',np.zeros(1))[0]+deg(wrap(b9-a9))]
+            if h+L*S_(a9)<m9 and h>m9-L:b9=math.asin(max(-1,min(1,(m9-h)/L)));b9=b9 if C_(a9)>=0 else math.pi-b9;k9='handR' if s.rigid(v,'wpn') and 'handR' in s.K.bn else 'wpn';c[k9]=np.r_[c.get(k9,np.zeros(1))[0]+deg(wrap(b9-a9))]
         if 'aimW' in c and 'wpn' in s.K.bn:
             q=np.r_[c['aimW'],0][:2]
-            if q[0]>1e-3:_,_,W,P=s.K.solve(v,c);r=s.K.R.T['wpn'][:2]-s.K.R.J['wpn'][:2];cur=zang(W['wpn'])+math.atan2(r[1],r[0]);c['wpn']=np.r_[c.get('wpn',np.zeros(1))[0]+q[0]*deg(wrap(rad(q[1])-cur))]
+            if q[0]>1e-3:_,_,W,P=s.K.solve(v,c);r=s.K.R.T['wpn'][:2]-s.K.R.J['wpn'][:2];cur=zang(W['wpn'])+math.atan2(r[1],r[0]);k9='handR' if s.rigid(v,'wpn') and 'handR' in s.K.bn else 'wpn';c[k9]=np.r_[c.get(k9,np.zeros(1))[0]+q[0]*deg(wrap(rad(q[1])-cur))]
         return c
     # ---- 자세 섞기
     def tl(s,keys,segs):
@@ -132,6 +135,10 @@ class Mo:
         for n in s.K.bn:
             if n not in s.pa:continue
             p=s.pa[n];dv=float(G[n][0])-A[n];dv-=360*round(dv/360);arm=n[:3] in('arm','for','han','wpn');b='chest' if arm else p;r=dv-D.get(b,0.);r-=360*round(r/360);D[n]=D.get(b,0.)+soft(r,s.limit(v,n));e=E.get(n,np.zeros(1));x=D[n]-D.get(p,0.)+float(e[0]);c[n]=np.r_[x,e[1:]] if len(e)>1 else np.array([x])
+        for w9,h9,f9 in (('wpn','handR','foreR'),('wpn2','handL','foreL')):   # 쥔 손과 무기는 한 덩어리: 따로 자른 무기가 아니면 손이 무기만큼 돌고 손목에서만 굽는다
+            if w9 in D and h9 in D and s.rigid(v,w9):
+                L=s.B.o('WRIST',62.);r=D[w9]-D[f9];r-=360*round(r/360);t=D[f9]+soft(r,L if v in s.cutv else 9.);dh=t-D[h9]
+                e=E.get(h9,np.zeros(1));c[h9]=np.r_[t-D[f9]+float(e[0]),e[1:]];e=E.get(w9,np.zeros(1));c[w9]=np.r_[float(e[0]),e[1:]];D[h9]=D[w9]=t
         q=.30 if v in s.cutv else .20;ex=E.get('x',np.zeros(1))[0];ey=E.get('y',np.zeros(1))[0];c['x']=np.array([soft(float(G['x'][0])-s.P[v][0],q)+ex]);c['y']=np.array([soft(float(G['y'][0])-s.P[v][1],q)+ey])
         for x in 'RL':
             if x in s.F[v]:
