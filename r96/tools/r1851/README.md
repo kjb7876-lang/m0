@@ -8,6 +8,8 @@
 | R1852 | 나태의 껍데기 파수 | `slothShell` | `ep1b02-sloth-shell/` |
 | R1853 | 나태에 잠식된 남자 | `slothMan` | `ep1b02-sloth-man/` |
 | R1854 | 금이 간 비교잔영 | `crackedEcho` | `ep1b03-cracked-echo/` |
+| R1855 | 호텔 부매니저 · 레비아탄 | `leviathan` | `ep1b03-leviathan/` |
+| R1858 | 심장빛 무대감독 | `stageDirector` | `ep1b05-stage-director/` |
 | R1860 | 금고 장부감시자 | `ledgerWatcher` | `ep1b06-ledger-watcher/` |
 
 ## 쓰는 법
