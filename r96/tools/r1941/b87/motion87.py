@@ -184,6 +184,6 @@ def build(R,M):
     s=Body(R,M);clips={};meta={}
     for n,f,T,fps,m in (('idle',idle,TI,30,{}),('walk',walk,TW,30,dict(speed=VW)),('turn',turn,TT,30,{})):clips[n]=bake(s,f,T,True,fps,(VW,TW/2,ST) if n=='walk' else None);meta[n]=dict(loop=1,**m)
     for n,g in (('atk1',lambda:trap(1)),('atk1m',lambda:trap(-1)),('atk2',lambda:hammer(1)),('atk2m',lambda:hammer(-1)),('cast',cast),('castm',lambda:cast(-1)),('hit',hit),('death',death)):T,f,m=g();clips[n]=bake(s,f,T);meta[n]=dict(loop=0,**m)
-    rc={f'sg{i}':[round(float(v),4) for v in P2(.17,MID[i])] for i in range(8)};rc['ck0']=[.16,.21,0];rc['ck1']=[-.16,.21,0]
+    rc={f'sg{i}':[round(float(v),4) for v in P2(.17,MID[i])] for i in range(8)};rc.update({f'pl{i}':[0,0,0] for i in range(4)});rc['ck0']=[.16,.21,0];rc['ck1']=[-.16,.21,0]
     X=dict(clips=meta,chains=[],tails={},cols=[],kick={'ring':[.07,.05,.07,11,.24],'pl0':[.4,.3,.3,12,.2],'pl1':[.4,.3,.3,12,.2],'pl2':[.4,.3,.3,12,.2],'pl3':[.4,.3,.3,12,.2]},reach=rc,turn=dict(b=[["ring",1]],max=1.02,atk=0),hover=dict(r=.62,a=.42))
     return clips,X
