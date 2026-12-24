@@ -1317,7 +1317,7 @@ jobs:
       - name: Check R1563 step clock and effect heights
         run: node r96/qa/r1563/r1563-cpu-check.cjs
       - name: Check R1564b just-dodge slow motion, cinema boss camera and boss wind-up glow
-        run: node r96/qa/r1564b/r1564b-cpu-check.cjs
+        run: node r96/qa/r1564b/r1564b-cpu-check.cjs && node r96/qa/r1739/r1739-cpu-check.cjs
       - name: Check R1640 boss gimmicks, entry cut-in, phase staging and signature call-outs
         run: node r96/qa/r1640/r1640-cpu-check.cjs && python3 r96/qa/r1640/sheet-check.py
       - name: Check R1643 dream confrontation steps solved by cutting or standing, and their boss staging
