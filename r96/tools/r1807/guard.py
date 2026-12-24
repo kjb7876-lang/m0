@@ -28,9 +28,9 @@ def moss(k=.3,c=(1.0,1.03,.80)):
 def calm(k=.62,m=.20):
     def f(o,H,W,hm,wm,r):
         md=np.median(o.reshape(-1,3),0);l=(o@np.array([.3,.59,.11],np.float32))[...,None];o=o*(1-k)+md*k*(.55+.45*l/max(20.,np.median(l)))
-        u=((np.arange(W)+.5)/W)[None]*6.283;v=((np.arange(H)+.5)/H*hm)[:,None];ph=r.rand()*6;q=np.sin(u*2+v*7+ph)*.6+np.sin(u*5-v*4+ph*2)*.4;q=1+.34*q-.30*np.exp(-((np.sin((u+v*5+ph)*.5))/.16)**2);o=o*q[...,None];return moss(m)(o,H,W,hm,wm,r)
+        u=((np.arange(W)+.5)/W)[None]*6.283;v=((np.arange(H)+.5)/H*hm)[:,None];ph=r.rand()*6;q=np.sin(u*2+v*7+ph)*.6+np.sin(u*5-v*4+ph*2)*.4;q=1+.16*q-.16*np.exp(-((np.sin((u+v*5+ph)*.5))/.16)**2);o=o*q[...,None];return moss(m)(o,H,W,hm,wm,r)
     return f
-def P_root(g=1.,k=.10,**a):return Paint(RT,**{**dict(len_=.46,wid=.14,around=1,grain=.015,line=.34,gain=g*1.20,sat=.86,tint=(1.0,.99,.93),fn=calm(.42,k+.12)),**a})
+def P_root(g=1.,k=.10,**a):return Paint(RT,**{**dict(len_=.46,wid=.14,around=1,grain=.01,line=.16,gain=g*1.30,sat=.86,top=3.2,tint=(1.0,.99,.93),fn=calm(.80,k)),**a})
 def P_str(g=1.):return Paint(['str1','str2','str3'],len_=.36,wid=.13,grain=.07,line=.65,gain=g*.92,sat=.8,fn=moss(.10))
 def P_plate(g=1.,rim=.45):return Paint(['plate1','plate2','plate3','plate2'],len_=.26,wid=.12,grain=.08,line=.30,crack=.28,cell=.11,gain=g*1.05,sat=.86,rim=rim,rimw=.007,side=1.2,fn=moss(.18,(1.0,1.04,.86)))
 def P_spk(g=1.):return Paint(['str2','str3','root6','plate3'],len_=.26,wid=.09,grain=.10,line=.42,gain=g,rim=.30,rimw=.006,side=1.,fn=moss(.3))
@@ -162,7 +162,7 @@ def twin(q,LP,BS,Wf,seed,tw,g=1.,nf=9,nb=7):
     for i in range(9):       # 처마 위에 겹친 껍질
         x=.08+.84*(i%5)/4+.05*r.normal();sd_=1 if i<5 else -1;j=int(round(np.clip(x,0,1)*(n-1)));p=P[6+sd_*1,j];d=nz(P[6+sd_*5,j]-P[6+sd_*1,j])+T[j]*.25;nr=nz(O[6+sd_*3,j]);spike(p+nr*.014,d,nr,tw*(.80+.35*r.rand())*tp[j]+.03,.15,Wf(1.05),seed*20+i,P_cap((1.02+.18*r.rand())*g,.8),nv=6,curl=-.30,tag='scale')
 WA=lambda v:ramp(v,[(.10,'chest'),(.40,'cwA0'),(.72,'cwA0'),(1.0,'cwA1')]);WB=lambda v:ramp(v,[(.10,'chest'),(.40,'cwB0'),(.72,'cwB0'),(1.0,'cwB1')])
-def P_cap(g=1.,rim=.7):return Paint(['plate1','plate2','plate3','plate2'],len_=.15,wid=.11,grain=.06,line=.22,crack=.42,cell=.085,side=1.1,gain=g*1.06,sat=.90,rim=rim,rimw=.010,fn=moss(.26,(1.0,1.05,.80)))
+def P_cap(g=1.,rim=.7):return Paint(['plate1','plate2','plate3','plate2'],len_=.24,wid=.17,grain=.03,line=.12,crack=.07,cell=.12,side=1.1,gain=g*1.20,top=2.6,sat=.90,rim=rim,rimw=.012,fn=moss(.18,(1.0,1.05,.80)))
 twin( 1,[(.050,1.945,-.085),(.180,1.945,-.165),(.365,1.810,-.250),(.560,1.550,-.290)],[(.015,1.400,-.040),(.050,1.380,-.105),(.105,1.340,-.130),(.150,1.290,-.120)],WA,41,.265)
 twin(-1,[(.105,1.790,-.100),(.200,1.790,-.160),(.330,1.690,-.215),(.460,1.450,-.240)],[(.020,1.370,-.050),(.060,1.350,-.105),(.110,1.320,-.120),(.140,1.270,-.110)],WB,57,.195,.96,7,6)
 # 구부정한 등: 갓과 목 사이를 메우는 굵은 뿌리 뭉치

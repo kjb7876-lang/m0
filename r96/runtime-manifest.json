@@ -39314,8 +39314,8 @@
     },
     {
       "path": "assets/r1807/dist00-erosion-sentry.glb",
-      "bytes": 725892,
-      "sha256": "e9e24f523ea6aa7b1729fe71651c636080db3f0dff6000dfcdbca55c3d51e417"
+      "bytes": 673072,
+      "sha256": "e8d41dfa7124c44d856f038ad90d30f0b092eeba7f12d8d5c1d6d65e8b64b96d"
     },
     {
       "path": "assets/r1812/slayer-bloodwave-a.webp",
@@ -92584,8 +92584,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 63762,
-      "sha256": "c08bfffb1bdcf8400bc2fc13a9809dd7d25f298682c92f08d74386d4ee8d2def"
+      "bytes": 63892,
+      "sha256": "6a56552b60b526ffa3d2fc11eb28fe659b03ef1dfefabf6820a01f1105e74283"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -94534,7 +94534,7 @@
     }
   ],
   "fileCount": 18906,
-  "totalBytes": 2558955068,
+  "totalBytes": 2558902378,
   "webHTMLSha256": "8e701c509f5387d4608f44fa0355b97528114ab192163328400a79c1fdc273ec",
   "largest": [
     {
