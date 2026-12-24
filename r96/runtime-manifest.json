@@ -37579,8 +37579,8 @@
     },
     {
       "path": "assets/r1793/dist01-violet-eggkeeper.glb",
-      "bytes": 325128,
-      "sha256": "875c1df31aa392a2fb26d2c9d635581bcda3b5b22b4142f49ec1e82ecbacdee2"
+      "bytes": 317020,
+      "sha256": "c0843ea600154396c33113ecded60a5302601a900fa3dc5c881ea4a0d1c16318"
     },
     {
       "path": "assets/r184/s06/index.json",
@@ -92414,7 +92414,7 @@
     }
   ],
   "fileCount": 18482,
-  "totalBytes": 2508719780,
+  "totalBytes": 2508711672,
   "webHTMLSha256": "fd90f7afb4da46819bfdda978338d8ea6f6f0a81c5bcd832dbf3b8b62d2540a7",
   "largest": [
     {
