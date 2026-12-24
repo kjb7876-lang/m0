@@ -34804,8 +34804,8 @@
     },
     {
       "path": "assets/r1590/ep1b02-boss-sloth-shell.glb",
-      "bytes": 1435308,
-      "sha256": "b23da181df8bb94aec75beba4fc974ef4165cac95ab349b189232cc0eacce521"
+      "bytes": 1435256,
+      "sha256": "2ef5d3e36848153440b6cdd1da3ceae2ee481940225b8d452e967d45049fa39e"
     },
     {
       "path": "assets/r1590/ep1b03-boss-cracked-echo.glb",
@@ -96764,7 +96764,7 @@
     }
   ],
   "fileCount": 19352,
-  "totalBytes": 2634638395,
+  "totalBytes": 2634638343,
   "webHTMLSha256": "7e1c465dec636a1a7457bd61a1b77d8b62e476ac1787c32b7a39163fc52a27e8",
   "largest": [
     {
