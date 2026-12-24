@@ -63,7 +63,10 @@ const BY_NAME=new Map(Object.entries(KINDS).map(([id,k])=>[k.name,id]));
 // 그림 경로 줄기가 먼저, 아니면 이름('우두머리' 는 기본 몹 모델). 모델(glb)이 아직 없는 종류는 2D 그대로.
 // R1793: '보랏빛 알집지기'는 자기 3D(r1410:eggKeeper)가 켜져 있으면 넘겨준다. 쓰러지며 방 목록에서 빠진 뒤에는 살아 있을 때의 판정(kindOf)을 이어받는다. 자동 검사 legacy 길은 예전 그대로.
 const ownEgg=id=>{if(window.__STORYWORLD_MOB_DIM_R1385__?.use?.('r1410','eggKeeper',false)!==true)return false;const N=window.__STORYWORLD_MOB3D_R1410__;return N?.takes?.(enemyById(id))===true||N?.kindOf?.(id)==='eggKeeper';};
-function enemyKind(id,rows){if(memo.has(id))return memo.get(id);const e=enemyById(id);if(!e)return null;
+// R1809: 수렁 주문사는 새 3D(r1410:bogMage)가 켜져 있으면 넘겨준다. 켜짐은 지역마다 달라 기억하지 않고, 쓰러져 목록에서 빠지면 살아 있을 때의 종류를 r1410 에 묻는다.
+const handed=id=>{const e=enemyById(id);return (e?!e.boss&&baseName(e.name).replace(/\s+우두머리$/,'')==='수렁 주문사':window.__STORYWORLD_MOB3D_R1410__?.kindOf?.(id)==='bogMage')&&window.__STORYWORLD_MOB_DIM_R1385__?.use?.('r1410','bogMage',false)===true;};
+function enemyKind(id,rows){const k=enemyKind0(id,rows);return k==='swampMage'&&handed(id)?null:k;}
+function enemyKind0(id,rows){if(memo.has(id))return memo.get(id);const e=enemyById(id);if(!e)return null;
  let k=null;for(const c of rows){k=kindOfPath(c.sourcePath);if(k)break;}
  if(!k){const n=baseName(e.name);k=BY_NAME.get(n)||BY_NAME.get(n.replace(/\s+우두머리$/,''))||null;}
  if(k&&!KINDS[k].glb)k=null;

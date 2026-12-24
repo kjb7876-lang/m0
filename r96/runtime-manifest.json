@@ -39318,6 +39318,16 @@
       "sha256": "ee1d24ef6280968be63fab0636cbd585e68200a764e2f8c085f615c0b8103de9"
     },
     {
+      "path": "assets/r1808/mudback-spider.glb",
+      "bytes": 763624,
+      "sha256": "e6a6114135f87328ef346a52501247bd0918f1f23ac0ee2ab9f4d5fa3e869814"
+    },
+    {
+      "path": "assets/r1809/bog-spellbinder.glb",
+      "bytes": 552624,
+      "sha256": "a3801e0ccc170cf7a97ac7a3db32091b622b15be54aaa02ab190fdef8f8af6e4"
+    },
+    {
       "path": "assets/r1812/slayer-bloodwave-a.webp",
       "bytes": 209960,
       "sha256": "e5b4360a590ef442787be3254c860e8d43c8c32627eec1c5907a6a8651cb94b2"
@@ -92584,8 +92594,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 63762,
-      "sha256": "c08bfffb1bdcf8400bc2fc13a9809dd7d25f298682c92f08d74386d4ee8d2def"
+      "bytes": 64772,
+      "sha256": "0e36da286bf40eada3bd326f93d7183bd5bc501049ea0914eed4dfd494bd7112"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -92604,8 +92614,8 @@
     },
     {
       "path": "mob-3d-r1316.js",
-      "bytes": 31988,
-      "sha256": "482ea0ee248c5d9eb0e94bfdad7911f193e5db5d42c9299b549f94b6e7102054"
+      "bytes": 32644,
+      "sha256": "2a932c350057ec89163bbc4d4af56e87a3259ca1348bc840d166d8c407d85639"
     },
     {
       "path": "mob-3d-r1317.js",
@@ -92624,8 +92634,8 @@
     },
     {
       "path": "mob-3d-r1329.js",
-      "bytes": 44138,
-      "sha256": "30b72d1582e956e1493956f50c6bb7c5c6e020a6d0e8aaec26bed71ba6927bfa"
+      "bytes": 44729,
+      "sha256": "3b9aff2326f4f62af59ddf3964352993330a3718de49c1c37a809f3af22a1d39"
     },
     {
       "path": "mob-3d-r1330.js",
@@ -92904,8 +92914,8 @@
     },
     {
       "path": "mob3d-master-r1396.js",
-      "bytes": 22617,
-      "sha256": "fa89ead298035a86d50f3153a067b1ed5263fa0ed5cefa47523ef62d165c5c6a"
+      "bytes": 22661,
+      "sha256": "a4e0e7f35019c6316cefe245703104db16421d815e850cc0312aa322065c294c"
     },
     {
       "path": "mobile-bonus-r286.js",
@@ -94533,8 +94543,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18906,
-  "totalBytes": 2558940736,
+  "fileCount": 18908,
+  "totalBytes": 2560259285,
   "webHTMLSha256": "8e701c509f5387d4608f44fa0355b97528114ab192163328400a79c1fdc273ec",
   "largest": [
     {
