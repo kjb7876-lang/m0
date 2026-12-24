@@ -27,8 +27,10 @@ const ZONE={
 // 검수(7분야 평균 7.77 초과)를 통과해 assets/r832/doors 에 들어온 묶음만. 파일: <묶음>-a.webp, <묶음>-b.webp
 const READY=new Set(['A']);// A: 11-12 Dots 조선 판문 r1a·r1b(미리보기에서 1024x704 로 잘라 불투명·밝기 1.3·대비 1.45·채도 1.35 — 밤 화면에서 쇠 띠·문고리가 읽히게, qa/r832)
 const stats={leaves:0,pending:0,fallback:0};
-function leaf(r){if(!on||!r||r.layer!=='STORY')return null;const fam=ZONE[r.id];if(!fam||!READY.has(fam)){stats.fallback++;return null;}
- const paths=[DIR+fam+'-a.webp',DIR+fam+'-b.webp'],ims=[];
+// R1740: 서사에 맞춰 꾸민 지역은 그 장면에서 온 제 문짝(꾸밈 자료 zone.door)을 먼저 쓴다. 묶음 표(ZONE)는 제 문이 없는 지역만 본다.
+function leaf(r){if(!on||!r||r.layer!=='STORY')return null;let own=null;try{own=window.__STORYWORLD_STORY_SET_R1740__?.door?.(r)||null;}catch(_){}
+ const fam=own?'r1740:'+r.id:ZONE[r.id];if(!own&&(!fam||!READY.has(fam))){stats.fallback++;return null;}
+ const paths=own?[own]:[DIR+fam+'-a.webp',DIR+fam+'-b.webp'],ims=[];
  for(const p of paths){const row=typeof readyImage==='function'?readyImage(p):null;if(row?.image)ims.push(row.image);else{try{addImage(p,'R832 door '+fam);}catch(_){}}}
  if(!ims.length){stats.pending++;return null;}const im=ims[0],w=im.naturalWidth||im.width,h=im.naturalHeight||im.height;if(!(w>0&&h>0))return null;
  stats.leaves++;return{family:fam,images:ims,aspect:(w/h)/Z_PER_U};}

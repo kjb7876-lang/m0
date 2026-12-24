@@ -127,7 +127,7 @@ function build(id,src,opt){const p=plan(id,src,opt);if(!p.cells.length)return nu
  out.passagesR838={revision:REV,style:p.style,gaps:p.gaps,cells:p.cells.length,before:src.floorCells.length,after:out.floorCells.length};Object.defineProperty(out,'r838Source',{value:src});
  /* 다른 지도 손질과 같은 약속: 손질 전 원본을 r219Source·r204Source 로 이어 준다(없으면 지금 받은 지도가 원본). */
  if(src.r219Source)Object.defineProperty(out,'r219Source',{value:src.r219Source});if(src.r204Source||!src.r219Source)Object.defineProperty(out,'r204Source',{value:src.r204Source||src});byId.set(id,src);return out;}
-function shape(id,L){try{if(!L?.r224Rooms?.length||!STYLE[id])return L;const src=sourceOf(id,L)||L;
+function shape(id,L){try{if(!L?.r224Rooms?.length||!STYLE[id]||L.planR1740/* 손으로 그린 평면도는 문간까지 그려져 있다 */)return L;const src=sourceOf(id,L)||L;
  if(qa)return qa[id]?build(id,src,qa[id])||src:src;
  if(!prefs.on)return src;if(L.passagesR838)return L;if(cache.has(L))return cache.get(L);
  const out=build(id,L)||L;if(out!==L){stats.layouts++;stats.shaped+=out.passagesR838.gaps.filter(g=>g.fill).length;stats.blocked+=out.passagesR838.gaps.filter(g=>g.blocked).length;stats.cells+=out.passagesR838.cells;}

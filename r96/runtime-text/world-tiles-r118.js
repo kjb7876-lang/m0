@@ -79,12 +79,16 @@
  function cell(r,image,x,spec){const T=r.T,zoom=spec?.zoom||1,S=zoom>1?1024:512,c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d');g.imageSmoothingEnabled=true;if('imageSmoothingQuality'in g)g.imageSmoothingQuality='high';g.drawImage(image,x,0,1024,1024,0,0,S,S);
   if(spec?.calm){const m=document.createElement('canvas');m.width=m.height=1;const q=m.getContext('2d');q.drawImage(c,0,0,S,S,0,0,1,1);const d=q.getImageData(0,0,1,1).data;g.globalAlpha=spec.calm;g.fillStyle='rgb('+d[0]+','+d[1]+','+d[2]+')';g.fillRect(0,0,S,S);g.globalAlpha=1;}
   const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.wrapS=t.wrapT=T.RepeatWrapping;if(zoom>1)t.repeat.set(1/zoom,1/zoom);t.anisotropy=Math.min(8,r.renderer?.capabilities?.getMaxAnisotropy?.()||1);t.userData.r118Tile=true;r.spatialResources?.add(t);return t;}
+ // R1740 벽 그림 비율: 엔진은 벽의 세로를 옛 r74 벽 조각의 가로세로 비율로 편다. 대장간풍 조각은 85×291 이라 정사각형 벽 그림이 위아래로 3.4배 늘어나 아래 29% 만 보였다
+ //  → 그 비율만큼 되돌린다. ep1b06(맘몬 금고)은 사용자 승인 없이 바꾸지 않는 지역이라 예전 그대로 둔다.
+ const WALL_AS_IS=new Set(['ep1b06']);
+ const wallRepeat=art=>{const q=art?.wallRect,k=q&&q[2]>0&&q[3]>0?q[3]/q[2]:1;return[1,WALL_AS_IS.has(art?.r118Tiles?.id)||!Number.isFinite(k)||Math.abs(k-1)<.02?1:k];};
  function paint(r,art){const spec=art?.r118Tiles;if(!spec||!prefs.tiles)return;const stone=r.stoneMaterial,wall=r.wallMaterial,back=art.r59Backdrop?null:r.backgroundMaterial;let tries=0;
   const apply=image=>{if(r.disposed||r.stoneMaterial!==stone)return;
    // R99 paints its own ground asynchronously for open regions; let it finish so this look is the last word.
    if(art.r99Ground&&r.r99GroundKind!==art.r99Ground.kind&&++tries<240){stats.waits++;requestAnimationFrame(()=>apply(image));return;}
    if(spec.floor!=null){const t=cell(r,image,0,spec);for(const m of[stone,back])if(m){m.map=t;m.color?.setHex?.(spec.floor);m.needsUpdate=true;}stats.floors++;}
-   if(spec.wall!=null&&wall){wall.map=cell(r,image,1024);wall.color?.setHex?.(spec.wall);wall.needsUpdate=true;stats.walls++;}
+   if(spec.wall!=null&&wall){wall.map=cell(r,image,1024);wall.map.repeat?.set?.(...wallRepeat(art));wall.color?.setHex?.(spec.wall);wall.needsUpdate=true;stats.walls++;}
    r.r118TileLook=spec.file;stats.paints++;};
   const row=lookImage(spec.file,spec.dir||DIR);row.ready?apply(row.image):row.waiters.push(apply);}
  const spatialBase=C.createSpatial;
@@ -100,9 +104,9 @@
  function frameArt(r){const spec=r?.exploration?.surface?.art?.r118Tiles||(eligible(r)?rowOf(keyOf(r)):null);if(!prefs.tiles||!spec||spec.wall==null||!eligible(r))return null;
   const st=window.__STORYWORLD_PHASE1__?.controller?.state?.three?.__r204;if(st&&st.zone===r.id&&!st.decorOnly&&!st.failed)return null;
   const path=(spec.dir||DIR)+spec.file+'.webp',row=lookImage(spec.file,spec.dir||DIR);if(!row.ready)return null;
-  const image=row.frame||(row.frame=bakeFrame(row.image,path));return{path,rect:[0,0,image.width,image.height],tint:0xeef2f6,image};}
+  const image=row.frame||(row.frame=bakeFrame(row.image,path,spec.frame));return{path,rect:[0,0,image.width,image.height],tint:0xeef2f6,image};}
  // 화면의 벽은 지역 색 보정으로 채도가 빠져 회색으로 보이는데 문(2D 그림)은 어두운 색이 더 눌린다 → 벽 그림 윗부분(아래 징두리판·굽도리 제외)을 무채색으로, 평균 밝기를 화면의 벽에 맞춰 한 번 굽는다.
- function bakeFrame(image,path){const c=document.createElement('canvas');c.width=512;c.height=220;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(image,1024,40,1024,440,0,0,512,220);
+ function bakeFrame(image,path,cut=[1024,40,1024,440]/* R1740: 반반으로 갈린 벽 그림은 한쪽만 쓴다 */){const c=document.createElement('canvas');c.width=512;c.height=220;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(image,...cut,0,0,512,220);
   const id=g.getImageData(0,0,512,220),d=id.data,n=d.length/4,lum=i=>d[i]*.3+d[i+1]*.59+d[i+2]*.11;let m=0;for(let i=0;i<d.length;i+=4)m+=lum(i)/n;const mid=100+.00075*m*m;/* R1557: 밝은 벽 지역 문틀이 화면의 벽보다 1.4~1.8배 밝던 것 */
   for(let i=0;i<d.length;i+=4){const v=Math.max(0,Math.min(255,Math.round(mid+(lum(i)-m)*.8)));d[i]=d[i+1]=d[i+2]=v;d[i+3]=255;}g.putImageData(id,0,0);
   c.__storyworldStaticSource=Object.freeze({path:path+'#r1537-door-frame',immutable:true});return c;}
@@ -113,7 +117,7 @@
   host.appendChild(l);const el=l.querySelector('#r118-tiles');el.checked=prefs.tiles;el.onchange=()=>set({tiles:el.checked});}
  if(typeof showSettings==='function'){const sb=showSettings;showSettings=function(...args){const result=sb.apply(this,args);try{settingsSection();}catch(e){fail(e);}return result;};}
 
- window.__STORYWORLD_TILES_R118__=Object.freeze({revision:'R118-tiles-1',prefs:()=>({...prefs}),set,regions:REGIONS,rowOf,
+ window.__STORYWORLD_TILES_R118__=Object.freeze({revision:'R118-tiles-1',wallRepeat,prefs:()=>({...prefs}),set,regions:REGIONS,rowOf,
   inspect:()=>({prefs:{...prefs},stats:{...stats},current:typeof room!=='undefined'?room?.exploration?.surface?.art?.r118Tiles||null:null,lastError,collisionChanged:false,layoutRouteChanged:false,savesTouched:false})});
  for(const r of new Set([...Object.values(typeof world==='object'&&world||{}),typeof room==='object'?room:null]))try{dress(r);}catch(e){fail(e);}
 })();
