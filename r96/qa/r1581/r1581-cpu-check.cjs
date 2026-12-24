@@ -372,6 +372,20 @@ async function main(){
    {const F=await film(2.6,t=>t>.4&&t<1.6?{move:[8.74,0]}:t>=1.6&&t<2?{move:[-8.74,0]}:{});ok(F.flat().every(x=>x.d.every(Number.isFinite))&&max(F.map(f=>Math.max(f[0].off,f[1].off)))<=41,'달리기·뒤로 돌기에도 소맷부리가 팔에서 41도 안',r1(max(F.map(f=>Math.max(f[0].off,f[1].off)))));}
   }
  }
+ // ── Q 갑자기 멈추고 돌아서도 발이 순간이동하지 않음 ── 달리며 베다가 베기가 끝나기 전에 멈출 때, 달리다 135도 넘게 돌아설 때(12-24 #1600 과 함께 돌려 보다 찾음: 발이 골반에서 한 장면에 48cm·58cm 건너뛰었다).
+ //  한 장면에 발이 골반에서 옮겨 간 거리와 다리뼈가 돈 각을 60fps 로 환산한다(영웅 자리가 아니라 골반: 돌아설 때 몸이 관성으로 더 가는 것은 C 가 따로 본다). 멀쩡한 동작은 달리기 12~14cm·23도, 멈춤 12~14cm·27도, 제자리 베기 12cm·18도
+ if(!only||only==='Q'){const V=6.47,FAR=.2,TURN=45,LEG=['Thigh_L','Shin_L','Thigh_R','Shin_R'],turn=(a,b)=>2*Math.acos(Math.min(1,Math.abs(a.reduce((s,v,i)=>s+v*b[i],0))))*D,to=a=>[V*Math.cos(a/D),V*Math.sin(a/D)];
+  const film=async(sec,hz,fn)=>{const S=await stage({files:ALL}),F=[];for(let i=0;i<40;i++)S.step(1/60,{});for(let i=0;i<Math.round(sec*hz);i++)S.step(1/hz,fn(i,i/hz)||{},s=>{const c=s.pos('Pelvis'),q=new s.T.Quaternion();F.push({P:['Sole_L','Sole_R'].map(b=>sub(s.pos(b),c)),K:LEG.map(b=>s.bone(b).getWorldQuaternion(q).toArray())});});return F;};
+  const hop=(F,hz)=>{const o={far:0,turn:0};for(let i=1;i<F.length;i++){for(const k of [0,1])o.far=Math.max(o.far,len(sub(F[i].P[k],F[i-1].P[k]))*hz/60);for(let k=0;k<4;k++)o.turn=Math.max(o.turn,turn(F[i].K[k],F[i-1].K[k])*hz/60);}return {far:r3(o.far),turn:r1(o.turn)};};
+  const worst=async(m,list)=>{let w={far:0,turn:0},a='',b='';for(const [nm,sec,hz,fn] of list){const r=hop(await film(sec,hz,fn),hz);if(r.far>w.far){w.far=r.far;a=nm;}if(r.turn>w.turn){w.turn=r.turn;b=nm;}}ok(w.far<=FAR,m+': 발이 한 장면에 건너뛰지 않음(m)',[w.far,a]);ok(w.turn<=TURN,m+': 다리가 한 장면에 확 꺾이지 않음(도)',[w.turn,b]);};
+  for(const hz of [60,30,20]){const fr=t=>Math.round(t*hz),at=fr(.7),go=[V,0],each=[...Array(fr(.42)+1).keys()].filter(k=>hz<60||k%2===0||k<16);
+   await worst(hz+'fps 달리며 베다가 멈춤',each.map(k=>[k+'장면 뒤',.7+k/hz+.6,hz,i=>({attack:i===at,move:i>=fr(.1)&&i<at+k?go:null})]));
+   await worst(hz+'fps 옆·뒤의 적을 베며 멈춤',[0,.1,.2,.3].flatMap(d=>[[0,1.5],[-1.5,0]].map(foe=>[foe+' '+d,1.4+d,hz,i=>({foe,attack:i===at,move:i>=fr(.1)&&i<at+fr(d)?go:null})])));
+   await worst(hz+'fps 달리다 돌아섬',[45,90,135,180,-135].flatMap(a=>[0,.06,.12,.18,.24,.3].map(d=>[a+'도 '+d,1.4+d,hz,(i,t)=>({move:t<.1?null:i<at+fr(d)?go:to(a)})])));
+   await worst(hz+'fps 베며 돌아섬',[90,180].flatMap(a=>[0,.1,.2,.3].map(d=>[a+'도 '+d,1.5+d,hz,i=>({attack:i===at,move:i<fr(.1)?null:i<at+fr(d)?go:to(a)})])));
+   await worst(hz+'fps 톡톡 끊어 걷기',[.05,.1,.17,.25,.35].map(d=>[d+'초씩',2.2,hz,i=>({move:Math.floor(i/Math.max(1,fr(d)))%2?go:null})]));
+   await worst(hz+'fps 멈췄다 바로 이어 베기',[.05,.12,.2,.3].map(d=>[d+'초',2.4,hz,i=>({foe:FOE,attack:i===at||i===at+fr(.48)||i===at+2*fr(.48),move:i>=fr(.1)&&i<at+fr(d)?go:null})]));}
+ }
  console.log(JSON.stringify({n,fail}));process.exitCode=fail?1:0;
 }
 main().catch(e=>{console.log('FAIL',e);process.exitCode=1;});

@@ -66,7 +66,8 @@ function bodyR(e){return e.combatProfile?.bodyBlock?.r||e.radius||.27;}
 function surge(kind,v){try{const g=window.__STORYWORLD_SAMONG_SURGE_R571__;if(g&&typeof g[kind]==='function'&&(!g.active||g.active())){const r=Number(g[kind](v));if(Number.isFinite(r)&&r>0)return r;}}catch(_){}return v;}
 function play(k){try{if(typeof sound==='function')sound(k);}catch(_){}}
 function shakeBy(v){try{if(typeof shake==='number')shake=Math.max(shake,v);}catch(_){}}
-function deal(e,v,kind){if(!e||hiddenActor(e)||!canHit(e)||!(v>0))return false;inner++;try{const r=hitEnemy(e,v,{kind:'r946-'+kind,friendly:true,owner:'hero',sourceHero:HERO,r946:true});if(r!==false)stats.hits++;return r;}catch(err){fail(err);return false;}finally{inner--;}}
+let who=null;/* R1788: 지금 돌리거나 그리는 것의 주인(배치 라우렌·페르소나, 조종 영웅이면 null) */const whoOf=o=>{try{return window.__STORYWORLD_HERO_DEFENSE_R720__?.heroOf?.(o)||null;}catch(_){return null;}};
+function deal(e,v,kind){if(!e||hiddenActor(e)||!canHit(e)||!(v>0))return false;inner++;try{const r=hitEnemy(e,v,{kind:'r946-'+kind,friendly:true,owner:'hero',sourceHero:HERO,r946:true,...(who?{r720Hero:who}:null)});if(r!==false)stats.hits++;return r;}catch(err){fail(err);return false;}finally{inner--;}}
 function stateOf(o){let s=owners.get(o);if(!s){s={lastRoll:-1e9,readyAt:-1e9,redAt:-1e9,blueAt:-1e9};owners.set(o,s);ownerCount++;}return s;}
 const comboOf=(s,t)=>s.redAt>-1e8&&s.blueAt>-1e8&&t-Math.min(s.redAt,s.blueAt)<=COMBO_WINDOW;
 // ---- 밀기·끌기(엔진 moveActor, 벽 존중) ------------------------------------------------------------
@@ -91,8 +92,8 @@ function dirTo(o,tg){let ux,uy;if(tg){ux=tg.x-o.x;uy=tg.y-o.y;}const L=Math.hypo
 function fire(kind,o,tg,extra){const t=T(),power=ap()*(extra&&Number.isFinite(extra.powerScale)&&extra.powerScale>0?extra.powerScale:1),hl=HL_KINDS.includes(kind)&&!egoOwner(o)&&personaOwner(o),rk=hl?HL.range:1,k=Math.min(2,Math.max(1,surge('range',1)))*rk,{ux,uy}=dirTo(o,tg),base={kind,owner:o,t0:t,power,k,rk,vs:hl?HL.vis:1,hl,ux,uy,seed:(stats.procTotal*7919)%360,ego:egoOwner(o),...(extra&&extra.egoTint?{egoTint:extra.egoTint}:{})};
  if(base.ego){stats.procTotal+=1;stats.procs[kind]+=1;}/* R1094: EGO 판은 라우렌 컷인을 띄우지 않음 */else{stats.procTotal++;stats.procs[kind]++;C1033(HERO,kind,o);}
  if(kind==='repulse'){const c={x:o.x,y:o.y};stats.repulseCentres.push(c.x+','+c.y);if(stats.repulseCentres.length>20)stats.repulseCentres.shift();
-  for(const e of enemiesNow()){if(hiddenActor(e))continue;const d=dist(e,c);if(d>REP_R*k||!lineOk(c,e))continue;deal(e,power*REP_K,'repulse');
-   if(!major(e)&&e.hp>0){const L=d>1e-6?d:1,vx=d>1e-6?(e.x-c.x)/L:ux,vy=d>1e-6?(e.y-c.y)/L:uy;push(e,vx,vy,REP_PUSH,REP_PUSH_T);e.cd=Math.max(Number(e.cd)||0,REP_STUN);}}
+  who=whoOf(o);try{for(const e of enemiesNow()){if(hiddenActor(e))continue;const d=dist(e,c);if(d>REP_R*k||!lineOk(c,e))continue;deal(e,power*REP_K,'repulse');
+   if(!major(e)&&e.hp>0){const L=d>1e-6?d:1,vx=d>1e-6?(e.x-c.x)/L:ux,vy=d>1e-6?(e.y-c.y)/L:uy;push(e,vx,vy,REP_PUSH,REP_PUSH_T);e.cd=Math.max(Number(e.cd)||0,REP_STUN);}}}finally{who=null;}
   acts.push({...base,x:c.x,y:c.y});play('r546Atk_lauren');shakeBy(3);return;}
  if(kind==='red'){acts.push({...base,x:o.x+ux*.5,y:o.y+uy*.5,sx:o.x+ux*.5,sy:o.y+uy*.5,ox:o.x,oy:o.y,hit:new Set(),trail:[]});play('r546Atk_lauren');if(base.hl)shakeBy(HL.shake.red);return;}
  if(kind==='blue'){const p=tg?{x:tg.x,y:tg.y}:{x:o.x+ux*3.4,y:o.y+uy*3.4};acts.push({...base,x:o.x,y:o.y,sx:o.x,sy:o.y,tx:p.x,ty:p.y,ticks:0});play('r546Atk_lauren');return;}
@@ -141,7 +142,7 @@ if(typeof hitEnemy==='function'){const base=hitEnemy;hitEnemy=function(e,value,s
  try{if(!inner&&r!==false&&e&&on()&&mine(source))roll(e);}catch(err){fail(err);}return r;};}
 // ---- 매 틱 ------------------------------------------------------------------------------------------
 function ownerOk(o){return o&&!(o.hp<=0);}
-function boom(x,y,power,k){booms.push({x,y,t0:T(),k});if(booms.length>8)booms.shift();const c={x,y};
+function boom(x,y,power,k){booms.push({x,y,t0:T(),k,who});if(booms.length>8)booms.shift();const c={x,y};
  for(const e of enemiesNow()){if(hiddenActor(e))continue;if(dist(e,c)>MET_R*k+(e.radius||0)||!lineOk(c,e))continue;deal(e,power*MET_K,'meteor');}
  pullers.push({c,until:T()+MET_PULL_T,r:MET_R*k*1.3});shakeBy(3);}
 function stepAct(x,t,dt){const u=t-x.t0;
@@ -175,7 +176,7 @@ function step(){const t=T(),rm=curRoom();if(rm!==lastRoom){if(lastRoom!==null)ca
  const dt=lastT==null||t<lastT?0:Math.min(.1,t-lastT);lastT=t;
  if(!on()||blockedNow()){cancel();return;}
  {const o=P();if(o&&(o.hero===HERO||egoOwner(o)))askSheets();}
- acts=acts.filter(x=>{try{if(x.kind!=='meteor'&&x.kind!=='repulse'&&!ownerOk(x.owner)&&x.kind!=='red'){return false;}const keep=stepAct(x,t,dt);if(!keep)restoreAct(x);return keep;}catch(err){fail(err);restoreAct(x);return false;}});
+ acts=acts.filter(x=>{who=whoOf(x.owner);try{if(x.kind!=='meteor'&&x.kind!=='repulse'&&!ownerOk(x.owner)&&x.kind!=='red'){return false;}const keep=stepAct(x,t,dt);if(!keep)restoreAct(x);return keep;}catch(err){fail(err);restoreAct(x);return false;}finally{who=null;}});
  runPushers(dt);pullers=pullers.filter(p=>{if(t>p.until)return false;pull(p.c,p.r,MET_PULL_V,.4,dt);return true;});booms=booms.filter(b=>t-b.t0<Math.max(.75,BOOM_LIFE));}
 if(typeof tick==='function'){const base=tick;tick=function(...a){const r=base.apply(this,a);
  try{if(typeof started==='undefined'||started)step();}catch(err){fail(err);cancel();}sentinel(acts.length>0||booms.length>0);return r;};}
@@ -208,7 +209,7 @@ function sheet(k,age,x,y,d,o={}){if(!sheetsOn)return false;const im=simg(k);if(!
 // 진행 방향(화면) → 오른쪽 그림을 뒤집을지·기울일지(광원 왼쪽 위가 크게 돌지 않게 ±0.6 rad 까지)
 function heading(x){const a=project(x.x,x.y),b=project(x.x+(x.ux||1),x.y+(x.uy||0)),dx=b.x-a.x,dy=b.y-a.y;return {flip:dx<0,angle:Math.max(-.6,Math.min(.6,Math.atan2(dy,Math.abs(dx)||1e-6)))};}
 function sc(o,f){if(egoPaint){const g=f,pl=P(),d=pl&&o&&Number.isFinite(o.x)&&Number.isFinite(o.y)?Math.hypot(o.x-pl.x,o.y-pl.y):NaN,a=egoAlpha(d);f=()=>{ctx.save();try{ctx.filter=egoFilterNow;ctx.globalAlpha*=a;stats.egoDraws=(stats.egoDraws||0)+1;return g();}finally{ctx.restore();}};}
- if(typeof ctx!=='undefined'&&ctx&&typeof ctx.scope==='function')ctx.scope(o,f);else f();}
+ if(typeof ctx!=='undefined'&&ctx&&typeof ctx.scope==='function')ctx.scope(who?{...o,r720Hero:who}:o,f);else f();}
 function scale(){const z=typeof zoom==='number'&&zoom>0?zoom:1,TL=typeof TILE==='number'?TILE:34;return {z,T1:TL*z*Math.SQRT2,AH:typeof actorHeight==='function'?actorHeight():66*z};}
 function glowOrb(x,y,r,core,mid,alpha){ctx.save();try{ctx.globalAlpha*=alpha;const prev=ctx.globalCompositeOperation;ctx.globalCompositeOperation='lighter';
  // 중심이 같은 원형 그라데이션만 쓴다(3D 기록기가 두 원 중심이 다른 그라데이션을 만나면 게임이 멈춤 — R946 실측).
@@ -291,8 +292,8 @@ function drawBoom(b,t){const {z,T1,AH}=scale(),u0=t-b.t0,v=Math.min(1,u0/.75),q=
  let sh=false;if(u0<BOOM_LIFE)sc({id:id+':sheet',kind:'effect',pxfSide:'hero',x:b.x,y:b.y+.01},()=>{sh=sheet('boom',BOOM_AT+u0,q.x,q.y-AH*.3,MET_R*b.k*T1*1.05);});
  if(!sh&&v<.35)sc({id:id+':flash',kind:'effect',pxfSide:'hero',x:b.x,y:b.y+.01},()=>glowOrb(q.x,q.y-AH*.3,AH*.45*(1-v/.35)+AH*.1,VIO_HOT,VIO,1-v/.35));}
 function draw(){if(typeof project!=='function'||typeof ctx==='undefined'||!ctx)return;const t=T();
- for(const x of acts){try{if(x.kind==='repulse'){if(x.ego&&x.egoTint==='wr'){egoPaint=true;egoFilterNow=egoFilterOf(x);try{drawRepulse(x,t);}finally{egoPaint=false;egoFilterNow=EGO_FILTER;}}else drawRepulse(x,t);}else if(x.ego){egoPaint=true;egoFilterNow=egoFilterOf(x);try{if(x.kind==='red')drawRed(x,t);else if(x.kind==='blue')drawBlue(x,t);else if(x.kind==='violet')drawViolet(x,t);}finally{egoPaint=false;egoFilterNow=EGO_FILTER;}}else if(x.kind==='red')drawRed(x,t);else if(x.kind==='blue')drawBlue(x,t);else if(x.kind==='violet')drawViolet(x,t);else if(x.kind==='meteor')drawMeteor(x,t);}catch(err){fail(err);}}
- for(const b of booms){try{drawBoom(b,t);}catch(err){fail(err);}}stats.draws++;}
+ for(const x of acts){who=whoOf(x.owner);try{if(x.kind==='repulse'){if(x.ego&&x.egoTint==='wr'){egoPaint=true;egoFilterNow=egoFilterOf(x);try{drawRepulse(x,t);}finally{egoPaint=false;egoFilterNow=EGO_FILTER;}}else drawRepulse(x,t);}else if(x.ego){egoPaint=true;egoFilterNow=egoFilterOf(x);try{if(x.kind==='red')drawRed(x,t);else if(x.kind==='blue')drawBlue(x,t);else if(x.kind==='violet')drawViolet(x,t);}finally{egoPaint=false;egoFilterNow=EGO_FILTER;}}else if(x.kind==='red')drawRed(x,t);else if(x.kind==='blue')drawBlue(x,t);else if(x.kind==='violet')drawViolet(x,t);else if(x.kind==='meteor')drawMeteor(x,t);}catch(err){fail(err);}finally{who=null;}}
+ for(const b of booms){who=b.who;try{drawBoom(b,t);}catch(err){fail(err);}finally{who=null;}}stats.draws++;}
 const SENT={type:'r946-celestial',x:0,y:0,age:0,life:Infinity,r946Sentinel:true};
 function sentinel(want){try{if(typeof effects==='undefined'||!Array.isArray(effects))return;const i=effects.indexOf(SENT);if(want&&i<0)effects.push(SENT);else if(!want&&i>=0)effects.splice(i,1);SENT.age=0;
  const a=acts[0];if(want&&a){SENT.x=a.x;SENT.y=a.y;}}catch(_){}}

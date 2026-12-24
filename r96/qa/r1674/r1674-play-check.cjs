@@ -13,8 +13,8 @@ const r1=v=>v==null?v:+(+v).toFixed(1);
  const S=run('window.__STORYWORLD_REGION_SCORE_R1670__'),NODES=Object.keys(S.zones).filter(id=>S.zones[id].node);
  const dev=()=>run('room.props.filter(p=>p.r1674Node)');
  // ① 자리
- const {BURIED,APART,BEHIND}=require('./wall-model.cjs'),J=e=>JSON.parse(run(`JSON.stringify(${e}??null)`));
- const bad={none:[],wall:[],far:[],near:[],rest:[],lane:[],path:[],arrow:[],veil:[],sunk:[],apart:[],behind:[]},table=[];
+ const {BURIED,APART,BEHIND,HIDDEN,SETS}=require('./wall-model.cjs'),J=e=>JSON.parse(run(`JSON.stringify(${e}??null)`));
+ const bad={none:[],wall:[],far:[],near:[],rest:[],lane:[],path:[],arrow:[],veil:[],sunk:[],apart:[],behind:[],hidden:[],sets:[]},table=[];
  const draw1=()=>run('__drawn.length=0;draw()');/* 진짜 게임은 매 프레임 그린다: 등불 자리(R92)는 첫 그림에서 정해지고, 그때 방의 장식·가구가 모두 넘어온다 */
  run('(()=>{window.__drawn=[];const b=drawProp;drawProp=function(p,...a){if(p)__drawn.push(p);return b.call(this,p,...a);};})()');
  for(const z of NODES){const got=await go(z);draw1();await step(1);const i=N().inspect(),d=dev(),p=d[0];if(got!==z||i.state!=='up'||d.length!==1){bad.none.push([z,got,i.state,d.length,i.lastError]);continue;}
@@ -24,13 +24,14 @@ const r1=v=>v==null?v:+(+v).toFixed(1);
   const row={z,s:r1(i.s),ahead:r1(ahead),L:r1(i.length),foe:r1(Math.min(99,...foes)),prop:r1(Math.min(99,...props)),door:r1(Math.min(99,...wide)),gather:r1(hyp(p,g)),entry:r1(hyp(p,en)),fx:run('__STORYWORLD_REGION_SCORE_R1670__').zones[z].node.effect};table.push(row);
   /* 엔진이 실제로 그리는 것을 받아 본다: 방 조형물 + 지역 장식·가구 층. 벽 덩어리는 뺀다 */const lap=run(`(()=>{const d=room.props.find(q=>q.r1674Node);const H=window.__STORYWORLD_PROPS_R102__.heightOf,t=[...new Set([...room.props,...__drawn])].filter(q=>q!==d&&!q.r1674Node&&q.visible!==false&&Number.isFinite(q.x+q.y)&&!/\\/(materials|outdoor)\\.png$/.test(q.path||'')).map(q=>({n:String(q.path||q.id).split('/').pop(),x:q.x,y:q.y,h:H(q)??q.height??0})).filter(q=>q.h>=60);for(const k of ['__STORYWORLD_VISUAL_R92__','__STORYWORLD_VISUAL_R91__'])for(const v of window[k]?.lightPoints?.()||[])t.push({n:'lamp',x:v.x,y:v.y,h:100});const out=[__drawn.length];for(const q of t){const dx=Math.abs((q.x-d.x)-(q.y-d.y))*32,dy=((q.x-d.x)+(q.y-d.y))*16;if(dx<34+q.h*.45&&dy>-90&&dy<q.h*.85)out.push([q.n,Math.round(dx),Math.round(dy)]);}return out;})()`);if(lap[0]<20||lap.length>1)bad.veil.push([z,lap]);
   {const v=J(BEHIND);if(!v||v.length)bad.behind.push([z,v]);}
+  {const v=J(HIDDEN);if(!(v<=.25))bad.hidden.push([z,v&&+v.toFixed(2)]);const o=J(SETS);if(!o||o.front[0]>.25||o.back[0]>.25)bad.sets.push([z,o]);}
   {const v=J(BURIED);if(!(v<=.03))bad.sunk.push([z,v]);const d=J(APART);if(!d||d.gap>.01||d.hide||!d.pinned)bad.apart.push([z,d]);}
   if(!free(p.x,p.y,.3))bad.wall.push(row);if(!reach(p))bad.far.push(row);if(row.foe<4)bad.near.push(row);if(row.prop<1.2||row.door<3||row.gather<4)bad.rest.push(row);
   const way=[en,...run(`findPath({x:${en.x},y:${en.y}},{x:${g.x},y:${g.y}},room,.31)`)];let off=99;for(let k=1;k<way.length;k++){const a=way[k-1],b=way[k],l=hyp(a,b)||1e-9,t=Math.max(0,Math.min(1,((p.x-a.x)*(b.x-a.x)+(p.y-a.y)*(b.y-a.y))/(l*l)));off=Math.min(off,Math.hypot(a.x+(b.x-a.x)*t-p.x,a.y+(b.y-a.y)*t-p.y));}if(off>1.9||off<.3)bad.lane.push([z,r1(off)]);
   if(!run(`(()=>{const p=findPath({x:${en.x},y:${en.y}},{x:${g.x},y:${g.y}},room,.31);return !!(p&&p.length);})()`))bad.path.push(z);const q=A().goal();if(!q||hyp(q,p)>.1||q.label!==i.act)bad.arrow.push([z,q&&q.label]);}
  ok('① 41곳 모두 장치가 하나씩 선다',NODES.length===41&&!bad.none.length,bad.none);ok('① 벽에 박히지 않는다',!bad.wall.length,bad.wall);ok('① 입구에서 걸어서 닿는다',!bad.far.length,bad.far);
  ok('① 잠든 적 코앞(4칸)에 놓이지 않는다',!bad.near.length,bad.near);ok('① 막는 조형물(1.2칸)·문(3칸)·집결실(4칸)과 겹치지 않는다',!bad.rest.length,bad.rest);ok('① 집결실로 가는 길 곁(1.9칸 안)이다',!bad.lane.length,bad.lane);ok('① 장치가 있어도 집결실까지 길이 이어진다',!bad.path.length,bad.path);ok('① 화면에서 큰 조형물·등불의 바로 앞뒤에 겹치지 않는다(41곳)',!bad.veil.length,bad.veil);ok('① 화살표가 장치를 가리키고 할 일을 적는다',!bad.arrow.length,bad.arrow);
- ok('① 장치 그림이 뒷벽에 묻히지 않는다(벽 속에 든 넓이 3% 안, 41곳)',!bad.sunk.length,bad.sunk);ok('① 장치 그림과 이름표가 뒤에 선 물건을 덮지 않는다(장치 키 + 20px 안, 41곳)',!bad.behind.length,bad.behind);ok('① 벽 정리(R412)가 손대도 그림은 이름표·맞는 자리에서 떨어지지 않는다(41곳)',!bad.apart.length,bad.apart);
+ ok('① 장치 그림이 뒷벽에 묻히지 않는다(벽 속에 든 넓이 3% 안, 41곳)',!bad.sunk.length,bad.sunk);ok('① 다가가는 길에서 장치가 보인다(앞벽에 가리는 넓이 1/4 안, 41곳)',!bad.hidden.length,bad.hidden);ok('① 새로 꾸민 맵의 물건(R1740)과 서로 1/4 넘게 가리지 않는다(41곳)',!bad.sets.length,bad.sets);ok('① 장치 그림과 이름표가 뒤에 선 물건을 덮지 않는다(장치 키 + 20px 안, 41곳)',!bad.behind.length,bad.behind);ok('① 벽 정리(R412)가 손대도 그림은 이름표·맞는 자리에서 떨어지지 않는다(41곳)',!bad.apart.length,bad.apart);
  const calmFoe=table.filter(r=>r.foe>=6.5).length;console.log('   자리 표: 길이 '+table.map(r=>`${r.z} ${r.s}/${r.L} 적${r.foe} 앞${r.ahead}`).join(' · '));ok('① 열에 여덟은 분대를 깨우지 않고 칠 수 있다(6.5칸 밖)',calmFoe>=33,[calmFoe,table.filter(r=>r.foe<6.5)]);
  const need=table.filter(r=>r.fx!=='calm'),use=need.filter(r=>r.ahead<=15);ok('① 멎음·꾐은 앞쪽 분대가 듣는 거리(15칸) 안에 있는 자리다(열에 아홉, 꾐은 모두 14칸 안)',use.length>=need.length*.9&&need.filter(r=>r.fx==='lure').every(r=>r.ahead<=14),need.filter(r=>r.ahead>14));
  // ② 손으로 치기: 진짜 기본 공격. 닿는 순간에 맞춰 늦게 들어오므로 한 번 누를 때마다 0.7초를 준다
