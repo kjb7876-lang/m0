@@ -167,6 +167,10 @@ const TABLE={
 const TOWER_ONLY=new Set(['twB02','twB03','twB05','twB09','twB11','twB12','twB22','twB01','twB04','twB06','twB07','twB08','twB10','twB13','twB14','twB15','twB17','twB18','twB19','twB20','twB21']),inTower=()=>{try{return typeof room==='object'&&!!room&&room.towerR1431===true;}catch(_){return false;}};
 // R1791(12-24): 뿌리 추적자(dist00 일반 몹) — 원화 R1395/047 에 맞춘 새 몸. 옛 3D(r1312:stalker)는 다른 생물이라 이름이 '늪 뿌리 추적자'인 늪(r1329)에만 남는다.
 TABLE.rootTracker=['assets/r1791/dist00-root-tracker.glb',/(?!)/,'뿌리 추적자',false];
+// R1792(12-24): 재 나방(dist01 일반 몹) — 원화 R1395/048 의 날개 윤곽을 그대로 세운 새 몸. 옛 3D(r1316:moth)는 지우지 않고 이 모델이 켜져 있으면 비켜 준다.
+TABLE.ashMoth=['assets/r1792/dist01-ash-moth.glb',/(?!)/,'재 나방',false];
+// R1793 보랏빛 알집지기(dist01): 2D 원화와 같은 알집 거미. 옛 r1329:eggkeeper 대신.
+TABLE.eggKeeper=['assets/r1793/dist01-violet-eggkeeper.glb',/(?!)/,'보랏빛 알집지기',false];
 // R1450l(12-17): 보스 3D 품질 1·2단계 — 몸 구조별 동작 라이브러리(걸음 성격·고유 공격·예비동작·정점 멈춤·무기 1.3~1.5배) 5종.
 //  옛 GLB(r1410·r1428·r1443)는 그대로 두고 새 파일을 가리킨다. 7분야 3D 심사(같은 심사자·같은 시트, 문턱 7.0):
 //  망각 묘지기 6.50→7.29 · 호텔 화염기사 6.07→7.29 · 소환진 검은기둥 6.14→7.14 · 공실장부 당직감사 6.21→7.00 · 제72문 6.00→7.00.
@@ -187,7 +191,7 @@ const SIZE={bogMage:/051-dist02-bog-spellbinder/,mudSpider:/02-mudback-spider/,r
 //  · 루시퍼: 가면 벗은 초천사 몸이 모든 단계(R1239: 2·3단계도 같은 몸) → 제한 없음.
 const FRONT={networkChorus:.7},CAM_YAW=Math.PI/4;// R1414: 정면 끌어당김 비율(옆모습이 얇은 보스만)
 const FORM={};
-SIZE.rootTracker=/047-dist00-root-tracker/;
+SIZE.rootTracker=/047-dist00-root-tracker/;SIZE.ashMoth=/048-dist01-ash-moth/;SIZE.eggKeeper=/049-dist01-violet-eggnest-keeper|purple-eggkeeper/;
 for(const [id,re] of Object.entries(SIZE))if(KINDS[id])KINDS[id].size=re;
 for(const [id,re] of Object.entries(FORM))if(KINDS[id])KINDS[id].form=re;
 const BOSS_KINDS=new Set(Object.keys(KINDS).filter(id=>KINDS[id].boss));
@@ -202,7 +206,11 @@ const LOOP=new Set(['idle','walk']);
 const INK=[{color:0x0e0406,width:.008,slot:0}];
 // R1791: 2D 몹의 한지빛 바깥 테(R1393 look().outer)를 3D 에도. 먹선 밖 한 겹, 표에 적은 몹만. 어두운 바닥에서만 윤곽이 서고 밝은 바닥에서는 묻힌다.
 const RIM={rootTracker:{color:0xfff0dc,width:.024,opacity:.6,slot:1,pale:true}};
-RIM.bogMage=RIM.mudSpider=RIM.rootRetainer=RIM.erosionSentry=RIM.rootTracker;// R1806~R1809
+// R1806·R1807: 뿌리 가닥과 해진 천은 윤곽이 잘게 끊겨 같은 두께의 테가 점점이 보인다 → 한 겹만 넓고 또렷하게, 색은 2D 테의 황갈색으로
+RIM.rootRetainer=RIM.erosionSentry={...RIM.rootTracker,color:0xf0d2a4,width:.040,opacity:.70};
+ RIM.bogMage=RIM.rootTracker;// R1809
+ RIM.mudSpider=RIM.rootTracker;// R1808
+RIM.ashMoth=RIM.eggKeeper=RIM.rootTracker;
 const shells=id=>Object.hasOwn(RIM,id)?[...INK,RIM[id]]:INK.slice();
 const GHOST_PREFIX=['r350:ghost:','r448:ghost:','r448:over:'];
 // 몹이 가진 그림 중 몸이 아닌 것(이펙트·표식) — 빼지 않는다.
@@ -357,7 +365,11 @@ function atkYaw(e){try{const a=e.attack;let g=null;if(a&&!a.storyWorldPose5&&Num
  else{const r=e.r61Action;if(r&&Number.isFinite(r.angle)&&typeof time==='number'&&time<Number(r.endAt))g=r.angle;}return g==null?NaN:Math.atan2(Math.cos(g),Math.sin(g));}catch(_){return NaN;}}
 // R1791: 공격 동작의 닿는 순간(동작 길이의 비율)을 게임 판정 순간에 맞춘다. 표에 적은 몹만 — 나머지는 예전처럼 상태가 바뀐 뒤 흐른 시간으로 재생.
 const STRIKE={rootTracker:.5};
-STRIKE.bogMage=STRIKE.mudSpider=STRIKE.rootRetainer=STRIKE.erosionSentry=.5;// R1806~R1809
+STRIKE.rootRetainer=STRIKE.erosionSentry=.5;// R1806·R1807
+ STRIKE.bogMage=.5;// R1809
+ STRIKE.mudSpider=.5;// R1808
+STRIKE.ashMoth=.5;
+STRIKE.eggKeeper=.5;
 function strikeTime(i,e,d,s,dt){const hit=d*s,num=v=>typeof v==='number'&&Number.isFinite(v),A=e?.attack,a=A&&!A.storyWorldPose5&&num(A.elapsed)?A:null,rw=Number(e?.rangedWindup)||0;let t;
  if(a){const sh=a.shape154||e.combatProfile?.attackShape||{},W=Math.max(.05,num(a.castWindup150)?a.castWindup150:num(sh.windup)?sh.windup:.45),rest=Math.max(.05,(num(sh.active)?sh.active:.15)+(num(sh.recovery)?sh.recovery:.35)),el=Math.max(0,a.elapsed);
   t=el<W?hit*el/W:hit+(el-W)*Math.max(1,(d-hit)/rest);}
@@ -367,7 +379,14 @@ function strikeTime(i,e,d,s,dt){const hit=d*s,num=v=>typeof v==='number'&&Number
 // R1791: 2D 원화는 눈높이(약 18도)로 그려졌는데 게임 카메라는 35도 위라, 덩치 낮은 몹은 등만 보이고 다리·얼굴이 숨는다.
 //  표에 적은 몹은 세로를 cos(눈)/cos(카메라)배, 카메라 쪽 깊이를 sin(눈)/sin(카메라)배로 바꿔 낮은 눈높이로 본 모습이 되게 한다(발은 땅에, 화면 가로 그대로).
 const EYE={rootTracker:18};
-EYE.bogMage=EYE.mudSpider=EYE.rootRetainer=EYE.erosionSentry=18;// R1806~R1809
+EYE.rootRetainer=EYE.erosionSentry=18;// R1806·R1807
+ EYE.bogMage=18;// R1809
+ EYE.mudSpider=18;// R1808
+EYE.ashMoth=12;// 떠 있는 몸이라 원화가 더 낮은 눈높이로 그려졌다
+EYE.eggKeeper=12;
+// R1793: 원화의 옆 그림은 똑바른 옆모습이 아니라 머리를 우리 쪽으로 튼 비스듬한 그림이다 → 옆을 볼수록 카메라 쪽으로 돌려세운다(앞·뒤에서는 0, 사이는 이어짐).
+const TURN={eggKeeper:28,bogMage:24};
+const turn=(kind,yaw)=>{const deg=TURN[kind];return deg&&Number.isFinite(yaw)?deg*Math.PI/180*Math.sin(CAM_YAW-yaw):0;};
 function eyeMatrix(yaw,el,deg){const a=Number(deg)*Math.PI/180;if(!Number.isFinite(yaw)||!(a>0)||!(el>.05&&el<1.5)||Math.abs(el-a)<1e-6)return null;
  const sy=Math.cos(a)/Math.cos(el),sz=Math.sin(a)/Math.sin(el),f=CAM_YAW-yaw,x=Math.sin(f),z=Math.cos(f),k=sz-1;// (x,z) = 몸 좌표에서 본 카메라 쪽
  return [1+k*x*x,0,k*x*z,0, 0,sy,0,0, k*x*z,0,1+k*z*z,0, 0,0,0,1];}
@@ -381,7 +400,7 @@ function animate(i,e,dead,t,alpha){
  // R1414: 앞면이 넓고 옆이 얇은 보스(오르간 합창체)는 2D 처럼 늘 정면에 가깝게 — 걷지 않을 때 화면 아래(카메라 쪽, yaw π/4)로 FRONT 비율만큼 끌어당긴다.
  const fw=FRONT[i.kind]||0;if(fw>0&&pose!=='walk'&&Number.isFinite(tx)){let d=CAM_YAW-tx;while(d>Math.PI)d-=Math.PI*2;while(d<-Math.PI)d+=Math.PI*2;tx+=d*fw;}
  if(Number.isFinite(tx)){if(!Number.isFinite(i.yaw))i.yaw=tx;let df=tx-i.yaw;while(df>Math.PI)df-=Math.PI*2;while(df<-Math.PI)df+=Math.PI*2;i.yaw+=df*Math.min(1,dt*YAW_RATE);}
- i.g.rotation.y=Number.isFinite(i.yaw)?i.yaw:0;
+ i.g.rotation.y=Number.isFinite(i.yaw)?i.yaw+turn(i.kind,i.yaw):0;
  for(const k in i.actions){const target=k===pose?1:0,cur=i.w[k]||0;i.w[k]=dt>0?Math.max(0,Math.min(1,cur+(target?1:-1)*dt/FADE)):target;}
  let total=0;for(const k in i.w)total+=i.w[k];total=total||1;
  const speed=e?Math.max(.6,Math.min(1.8,(Number(e.speed)||1)/1.04)):1;
@@ -466,7 +485,7 @@ function inspect(){const list=[...inst.values()];return {revision:REV,on,active:
  shown:list.filter(i=>i.visible).length,instances:list.map(i=>({id:i.id,kind:i.kind,pose:i.pose,visible:i.visible,target:Number.isFinite(i.target)?Math.round(i.target):null,yaw:Number.isFinite(i.yaw)?+i.yaw.toFixed(3):null})),stats:{...stats},lastError,paths:JSON.parse(JSON.stringify(seenPaths))};}
 // 검사용: 표의 종류를 모두 미리 읽는다(실제 플레이에서는 그 몹이 처음 보일 때 읽음).
 function preload(){if(!T){const r=currentHost();if(r)T=r.T;}for(const id of Object.keys(KINDS))load(id);return Object.keys(KINDS).length;}
-window.__STORYWORLD_MOB3D_R1410__=Object.freeze({revision:REV,kinds:Object.freeze(Object.fromEntries(Object.entries(KINDS).map(([k,v])=>[k,v.glb]))),names:Object.freeze(Object.fromEntries(Object.entries(KINDS).map(([k,v])=>[k,v.name]))),on:()=>on,set,inspect,measure,preload,eyeMatrix,shells,warm:id=>{try{if(!T){const r=currentHost();if(r)T=r.T;}if(!KINDS[id]||!KINDS[id].glb)return false;load(id);return true;}catch(_){return false;}},kindOf:id=>memo.get(String(id))||null,strikeTime,
+window.__STORYWORLD_MOB3D_R1410__=Object.freeze({revision:REV,kinds:Object.freeze(Object.fromEntries(Object.entries(KINDS).map(([k,v])=>[k,v.glb]))),names:Object.freeze(Object.fromEntries(Object.entries(KINDS).map(([k,v])=>[k,v.name]))),on:()=>on,set,inspect,measure,preload,eyeMatrix,turn,shells,warm:id=>{try{if(!T){const r=currentHost();if(r)T=r.T;}if(!KINDS[id]||!KINDS[id].glb)return false;load(id);return true;}catch(_){return false;}},kindOf:id=>memo.get(String(id))||null,strikeTime,
  /* R1316 등 다른 오버레이가 같은 몹을 겹쳐 그리지 않게: 이 오버레이가 켜져 있고 이름이 표에 있으면 true(이 세 종류는 모두 보스 표시라 false) */
  takes:e=>{try{if(!e||!active())return false;const n=baseName(e.name);return !e.boss&&(BY_NAME.has(n)||BY_NAME.has(n.replace(/\s+우두머리$/,'')));}catch(_){return false;}}});
 })();

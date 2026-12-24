@@ -50,7 +50,8 @@ const kindOf=path=>{const s=String(path||'');for(const k in KINDS)if(KINDS[k].te
 // R409(전투 가독 외곽선)는 몸 그림을 외곽선 구운 캔버스로 바꾸며 sourcePath 를 'r409…' 로 덮는다 → 그 몸은 몹 이름·보스 여부로 종류를 정한다.
 const kindByEnemy=e=>{if(!e)return null;if(e.boss)return null;const n=String(e.name||'');if(/침식 근위|뿌리에 묶인 근위/.test(n))return 'guard';if(/^뿌리 추적자/.test(n))return 'stalker';return null;};
 // R1791: '뿌리 추적자'는 자기 3D(r1410:rootTracker)가 켜져 있으면 넘겨준다. 자동 검사 legacy 길·이야기 밖은 예전 그대로.
-const ownTracker=id=>window.__STORYWORLD_MOB_DIM_R1385__?.use?.('r1410','rootTracker',false)===true&&window.__STORYWORLD_MOB3D_R1410__?.takes?.(enemyById(String(id).replace(/^enemy:/,'')))===true;
+const ownTracker=id=>{if(window.__STORYWORLD_MOB_DIM_R1385__?.use?.('r1410','rootTracker',false)!==true)return false;const N=window.__STORYWORLD_MOB3D_R1410__,k=String(id).replace(/^enemy:/,'');
+ return N?.takes?.(enemyById(k))===true||N?.kindOf?.(k)==='rootTracker';};// 쓰러지며 방 목록에서 빠진 뒤에는 이름을 못 찾으므로 살아 있을 때의 판정(kindOf)을 이어받는다
 const seenKind=new Map();
 // R1806·R1807: 첫 맵의 두 근위는 자기 3D(r1410:rootRetainer · r1410:erosionSentry)가 켜져 있으면 넘겨준다 — 안 그러면 둘 다 옛 근위 모델로 그린다. 자동 검사 legacy 길은 예전 그대로.
 //  쓰러지면 몹이 room.enemies 에서 빠져 이름이 비므로, 그때는 살아 있을 때 r1410 이 정한 종류(kindOf)를 따른다 — 안 그러면 쓰러지는 순간 옛 모델로 바뀐다.

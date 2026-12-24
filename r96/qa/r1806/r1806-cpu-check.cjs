@@ -24,8 +24,8 @@ function world({mode='on',room,duel=null,webdriver=false,overlays=false,coarse=f
   // 쓰러져 목록에서 빠진 뒤의 한 장면
   gone(e,src){room.enemies.splice(room.enemies.indexOf(e),1);raf.splice(0).forEach(g=>g());three.commands.render([{kind:'image',key:'k'+e.id,sourcePath:src,owner:{kind:'enemy',id:'enemy:'+e.id,x:0,y:0,boss:false,alive:false},style:{globalAlpha:1},order:1}]);}};}
 
-const GLB='assets/r1806/dist00-root-retainer.glb',OLD='assets/r1312/mob-root-bound-guard-3d.glb',SHA='4c02c98b0b7a34d2977ccb897d526ed564e0fbd4ebb08736459b121e48d2565c';
-const GLB2='assets/r1807/dist00-erosion-sentry.glb',NAME2='악마화 나무의 침식 근위',ART2='assets/r1395/046-dist00-demon-tree-erosion-sentry/walk_side6.webp',FILES=[[GLB,SHA],[GLB2,'c2ffd4bebfcb77974c9533a27fe0769ccbe368e7dadcd8782ec0e2777136c2bb']];
+const GLB='assets/r1806/dist00-root-retainer.glb',OLD='assets/r1312/mob-root-bound-guard-3d.glb',SHA='169a2f6cacf188db10d3dad1d73bdabb9fe65c1d9e1650845589f07110f4dcb7';
+const GLB2='assets/r1807/dist00-erosion-sentry.glb',NAME2='악마화 나무의 침식 근위',ART2='assets/r1395/046-dist00-demon-tree-erosion-sentry/walk_side6.webp',FILES=[[GLB,SHA],[GLB2,'ee1d24ef6280968be63fab0636cbd585e68200a764e2f8c085f615c0b8103de9']];
 const ART='assets/r1452/01-rootbound-retainer-memory/walk_side6.webp',GHOUL='assets/m/root-bound-ghoul-1.webp',NAME='뿌리에 묶인 근위의 기억';
 (async()=>{
 // ① 파일(두 근위 모두)

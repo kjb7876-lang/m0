@@ -24,7 +24,7 @@ function world({mode='on',room,duel=null,webdriver=false,overlays=false,coarse=f
   // 쓰러져 목록에서 빠진 뒤의 한 장면
   gone(e,src){room.enemies.splice(room.enemies.indexOf(e),1);raf.splice(0).forEach(g=>g());three.commands.render([{kind:'image',key:'k'+e.id,sourcePath:src,owner:{kind:'enemy',id:'enemy:'+e.id,x:0,y:0,boss:false,alive:false},style:{globalAlpha:1},order:1}]);}};}
 
-const GLB='assets/r1809/bog-spellbinder.glb',OLD='assets/r1329/SW-R1329-03_swamp_mage.glb',SHA='2b1f13a0c1c9eba817bcc45a6e8d189e8daa187573cb25e951b85e2ee7ff706d',ART='assets/r1395/051-dist02-bog-spellbinder/walk_side6.webp',OLDART='assets/r380/mobs/swamp-mage-darkgreen-v1.webp',NAME='수렁 주문사';
+const GLB='assets/r1809/bog-spellbinder.glb',OLD='assets/r1329/SW-R1329-03_swamp_mage.glb',SHA='a3801e0ccc170cf7a97ac7a3db32091b622b15be54aaa02ab190fdef8f8af6e4',ART='assets/r1395/051-dist02-bog-spellbinder/walk_side6.webp',OLDART='assets/r380/mobs/swamp-mage-darkgreen-v1.webp',NAME='수렁 주문사';
 (async()=>{
 {const b=fs.readFileSync(RT+GLB);eq(crypto.createHash('sha256').update(b).digest('hex'),SHA,'해시');ok(b.length<=1.8e6,'1.8MB 이하 '+b.length);const j=JSON.parse(b.slice(20,20+b.readUInt32LE(12)).toString('utf8'));
  eq(j.skins.length,1,'뼈대 하나');eq((j.animations||[]).map(a=>a.name).sort().join(),'Attack,Death,Hit,Idle,Walk','동작 다섯');

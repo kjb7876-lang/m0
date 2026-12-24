@@ -11,10 +11,10 @@ def tab(name):
     return r
 lk=lambda f,fl=0xffffff,w=0xffffff,**k:{'file':f,'dir':'assets/r1620/tiles/','floor':fl,'wall':w,**k}
 #  꾸러미: 파일 이름 → (구역 만드는 모듈, 앞서 실린 꾸러미의 조형물은 다시 담지 않는다)
-BOOK=[('samong-set-r1620-data.js','z_first'),('samong-set-r1621-rg.js','z_rg'),('samong-set-r1622-rf.js','z_rf'),('samong-set-r1623-re.js','z_re'),('samong-set-r1624-rd.js','z_rd'),('samong-set-r1625-rc.js','z_rc'),('samong-set-r1626-ra.js','z_ra')]
+BOOK=[('samong-set-r1620-data.js','z_first'),('samong-set-r1621-rg.js','z_rg'),('samong-set-r1622-rf.js','z_rf'),('samong-set-r1623-re.js','z_re'),('samong-set-r1624-rd.js','z_rd'),('samong-set-r1625-rc.js','z_rc'),('samong-set-r1626-ra.js','z_ra'),('samong-set-r1627-s07.js','z_s07')]
 #  천장에서 내려온 것은 줄이 어둠 속으로 옅어진다 / 벽·천장에 달린 것은 발밑 그늘이 없다
-ROUND=r'ra_(ped|pillarclock|gatebox|dogyeom|fallenbell|castlesteps|halfwreath|viewer|rope|readchair|mealtray|paintbox|vgchair|cdesk|desk31|frozensun|gianteasel|twocanvas|podium|schoolgate|door)|rc_(dobok|bluejar|umbrella|glasses|upole|nails|knives|fallchair|waxhands|goldchair|gild|raincoat|breakfast|emptychairs|papercrown|verdict|stretcher|gavel|briquette|mirror)|rd_(tallchair|watch|crawl|bal|lily|mooring|cleaver|alarm|order|helmets|inkhand|lamp_|rafter|furnace)|re_band|re_spot|re_clock|re_huddled|re_bags|re_rubble|re_turret|re_cables|rf_scale|rf_guestchair|rf_trapchair|rf_paperkid|rf_easelcloth|rf_stool|rf_sixtubes|rf_tablepic|rf_sdesk_c|rg_survivor|rg_deadheart|rg_bookheap|rg_snowlamp|rg_brushbowl|rg_dishtable|rg_signpost|rg_twokids|rg_knight|rg_keeper|rg_trumpet|rg_springpillar|rg_beadtube|rg_lowtable|rg_smilemask|rg_papermask|rg_strawdoll|rg_brokencol|rg_tired|rg_clockhand|rg_powerpole'   # 네모가 아닌 것: 발밑 그늘을 몸 쪽으로 좁힌다
-HANG={r'r[ac]_hang_':.6,r'rc_chainstone|rc_chandelier|rc_stamp':.14,r'rc_hangtower_':.10,r'rc_hanggallery_|rc_tuberig_':.10,r'rd_eyebeam_|rd_hangmass_':.45,r're_strap_':.24,r're_rig_|s01_clock|s01_hang|rf_hang_(?!brush)':.6};NOFOOT=r'ra_(saucer|blacksun|board|pic_|starwin|repro|meltclock|sunpatch|gatebox)|rc_(vaultcap|chainstone|chandelier|stamp|hangtower|hanggallery|tuberig|portrait|glasses)|rd_(swing|keyboard|springwin|eyebeam|hangmass|torch|brush|scraps|seam)|re_(banner|timetable|trainwin|rack|emlamp|smudge|rig|strap)_|rf_(blueprint|blackboard|canerack|swindow|paperchain)_|s01_clock|g_frame|rg_vinylwin|rg_brokenwin|rg_stained|rg_stump|rg_log_|.*_wall_|.*_hang_'
+ROUND=r's7_(guest|empty|host|big(doll|dobok|glass|vial|receipt|napkin)|trace|heap|split|echo|speaker|seatplan|mirror)|ra_(ped|pillarclock|gatebox|dogyeom|fallenbell|castlesteps|halfwreath|viewer|rope|readchair|mealtray|paintbox|vgchair|cdesk|desk31|frozensun|gianteasel|twocanvas|podium|schoolgate|door)|rc_(dobok|bluejar|umbrella|glasses|upole|nails|knives|fallchair|waxhands|goldchair|gild|raincoat|breakfast|emptychairs|papercrown|verdict|stretcher|gavel|briquette|mirror)|rd_(tallchair|watch|crawl|bal|lily|mooring|cleaver|alarm|order|helmets|inkhand|lamp_|rafter|furnace)|re_band|re_spot|re_clock|re_huddled|re_bags|re_rubble|re_turret|re_cables|rf_scale|rf_guestchair|rf_trapchair|rf_paperkid|rf_easelcloth|rf_stool|rf_sixtubes|rf_tablepic|rf_sdesk_c|rg_survivor|rg_deadheart|rg_bookheap|rg_snowlamp|rg_brushbowl|rg_dishtable|rg_signpost|rg_twokids|rg_knight|rg_keeper|rg_trumpet|rg_springpillar|rg_beadtube|rg_lowtable|rg_smilemask|rg_papermask|rg_strawdoll|rg_brokencol|rg_tired|rg_clockhand|rg_powerpole'   # 네모가 아닌 것: 발밑 그늘을 몸 쪽으로 좁힌다
+HANG={r'(r[ac]|s7)_hang_':.6,r'rc_chainstone|rc_chandelier|rc_stamp':.14,r'rc_hangtower_':.10,r'rc_hanggallery_|rc_tuberig_':.10,r'rd_eyebeam_|rd_hangmass_':.45,r're_strap_':.24,r're_rig_|s01_clock|s01_hang|rf_hang_(?!brush)':.6};NOFOOT=r's7_(maskrow|curtain)|ra_(saucer|blacksun|board|pic_|starwin|repro|meltclock|sunpatch|gatebox)|rc_(vaultcap|chainstone|chandelier|stamp|hangtower|hanggallery|tuberig|portrait|glasses)|rd_(swing|keyboard|springwin|eyebeam|hangmass|torch|brush|scraps|seam)|re_(banner|timetable|trainwin|rack|emlamp|smudge|rig|strap)_|rf_(blueprint|blackboard|canerack|swindow|paperchain)_|s01_clock|g_frame|rg_vinylwin|rg_brokenwin|rg_stained|rg_stump|rg_log_|.*_wall_|.*_hang_'
 def chests(h=(54,74)):
     """보물상자 낱장 두 개(사몽 모든 구역): 게임이 투명한 둘레를 잘라 쓰므로 딱 맞게 자르고, 두 장의 몸통 크기가 같게 높이를 정한다"""
     import numpy as np;from PIL import Image
@@ -43,17 +43,35 @@ def goldup(k=2.15):
         import cv2
         o=im.copy();h=cv2.cvtColor(o[...,:3][...,::-1].copy(),cv2.COLOR_BGR2HSV).astype('f4');m=np.clip(1-np.abs(h[...,0]-20)/12,0,1)*np.clip((h[...,1]-40)/40,0,1);h[...,1]=np.clip(h[...,1]*(1+(k-1)*m),0,205);h[...,2]=np.clip(h[...,2]*(1+.10*m),0,250);o[...,:3]=cv2.cvtColor(h.astype(np.uint8),cv2.COLOR_HSV2BGR)[...,::-1];return o
     return f
+def gain(k=1.2,lift=0):
+    """어두운 방에서 주인공이 되는 물건만 조금 밝게"""
+    def f(im):
+        o=im.copy();v=im[...,:3].astype('f4');o[...,:3]=np.clip(v*k+lift*(v.max(-1,keepdims=True)>6),0,250).astype(np.uint8);return o
+    return f
+GAIN={r'rg_(stump|log)':(1.22,2),r'rf_(blackboard|blueprint)_':(1.32,4),r'rf_hang_hook':(1.45,6),r's7_host':(1.42,6),r's7_table_[017]':(1.34,3),r's7_table_':(1.24,2),r's7_(masktable|empty|guest)':(1.22,2),r's7_echo':(1.12,0),r's7_bigdobok':(1.75,8),r's7_bigdoll':(1.18,2),r's7_heap':(1.55,5),r's7_trace_belt':(1.35,4)}
+def pool(name,L,a=.75,rx=1.55,z=.74,tint=(1.0,.86,.62)):
+    """탁자 위에 떨어진 등불 웅덩이: 등 자리 L(탁자 가운데에서 잰 칸)을 조각 그림 자리로 옮겨 그만큼만 밝힌다"""
+    m=json.load(open(f'{FIN}/{name}.json'));s_=m['k'];at=m.get('at',[0,0])
+    def f(im):
+        h,w=im.shape[:2];yy,xx=np.mgrid[0:h,0:w].astype('f4');r=w/m['w'];g=np.zeros((h,w),'f4')
+        for lx,ly in L:
+            dx,dy=lx-at[0],ly-at[1];px=(m['ox']+(dx-dy)*34*s_)*r;py=(m['oy']+((dx+dy)*17-z*41.64)*s_)*r;g+=np.exp(-(((xx-px)/(rx*48*s_*r))**2+((yy-py)/(rx*24*s_*r))**2)*1.3)
+        o=im.copy();v=im[...,:3].astype('f4');o[...,:3]=np.clip(v*(1+a*.62*g[...,None])+g[...,None]*np.minimum(1,v.max(-1,keepdims=True)/60)*np.array((40,21,-6),'f4'),0,246).astype(np.uint8);return o
+    return f
+POOL=[(-7.9,.05),(-.2,.1),(7.6,.05)]
 def chain_(fs):
     def f(im):
         for q in fs: im=q(im)
         return im
     return f
-GOLDUP=r'ra_(pic_|podium|rope|emptythrone|vgchair|sunbed|sunpatch|frozensun|blacksun|starwin|repro)|rc_(gild|gold|vaultdoor|vaultcap|chandelier|portrait|raincoat|papercrown|fallchair|mirror|judgebench|emptychairs)'
+GOLDUP=r's7_(mirror|maskrow|echo|curtain|big(plate|vial|roll)|sideboard|table_|trace_(lip|pencil))|ra_(pic_|podium|rope|emptythrone|vgchair|sunbed|sunpatch|frozensun|blacksun|starwin|repro)|rc_(gild|gold|vaultdoor|vaultcap|chandelier|portrait|raincoat|papercrown|fallchair|mirror|judgebench|emptychairs)'
 def posts(ks):
     d={}
     for k in ks:
         fs=[goldup()] if re.match(GOLDUP,k) else []
         fs+=[cordfade(v) for r,v in HANG.items() if re.match(r,k) and not re.match('|'.join(DARK),k)]+[darkfade(v) for r,v in DARK.items() if re.match(r,k)]
+        fs+=next(([gain(*v)] for r,v in GAIN.items() if re.match(r,k)),[])
+        if re.match(r's7_table_\d+$',k): fs.append(pool(k,POOL))
         if fs: d[k]=chain_(fs)
     return d
 DARK={r'rc_hangtower_':.66}
