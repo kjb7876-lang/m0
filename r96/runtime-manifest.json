@@ -37574,13 +37574,13 @@
     },
     {
       "path": "assets/r1806/dist00-root-retainer.glb",
-      "bytes": 799364,
-      "sha256": "a0c044ae0f416c49227d9de92c54181e78a6625e019287ac23ddb8f915590e5c"
+      "bytes": 790840,
+      "sha256": "4c02c98b0b7a34d2977ccb897d526ed564e0fbd4ebb08736459b121e48d2565c"
     },
     {
       "path": "assets/r1807/dist00-erosion-sentry.glb",
-      "bytes": 724928,
-      "sha256": "b7d609edd2776981fff1bf3d57a13da06ab677c9a06a37e738df111fcf105c77"
+      "bytes": 676688,
+      "sha256": "c2ffd4bebfcb77974c9533a27fe0769ccbe368e7dadcd8782ec0e2777136c2bb"
     },
     {
       "path": "assets/r184/s06/index.json",
@@ -92414,7 +92414,7 @@
     }
   ],
   "fileCount": 18482,
-  "totalBytes": 2509740817,
+  "totalBytes": 2509684053,
   "webHTMLSha256": "fd90f7afb4da46819bfdda978338d8ea6f6f0a81c5bcd832dbf3b8b62d2540a7",
   "largest": [
     {

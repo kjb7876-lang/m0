@@ -17,6 +17,7 @@ FG={ # 뿌리 손가락: 뿌리, 마디, 끝, 반지름
  'c':(V(.60,.61,.18),V(.625,.42,.225),V(.60,.215,.185),.053),
  'd':(V(.665,.63,.12),V(.745,.48,.13),V(.725,.315,.095),.045),
  'e':(V(.62,.64,.045),V(.66,.48,-.005),V(.625,.33,-.005),.042)}
+_w=V(.555,.72,.10);FG={k:(_w+(a-_w)*1.12,_w+(b-_w)*1.20,_w+(c-_w)*1.22,r*1.20) for k,(a,b,c,r) in FG.items()}   # 원화처럼 몸통만 한 뿌리 손
 for k,(a,b,c,r) in FG.items():R.add('f'+k+'0',a,b,'handL');R.add('f'+k+'1',b,c,'f'+k+'0')
 for s,q in (('R',-1),('L',1)):
     R.add('thigh'+s,V(.10*q,.93,-.02),V(.145*q,.53,.055),'hips');R.add('shin'+s,V(.145*q,.53,.055),V(.165*q,.115,-.02),'thigh'+s);R.add('foot'+s,V(.165*q,.115,-.02),V(.175*q,.03,.10),'shin'+s);R.add('toe'+s,V(.175*q,.03,.10),V(.18*q,.02,.17),'foot'+s)
@@ -32,9 +33,9 @@ def moss(o,H,W,hm,wm,r):   # 뿌리 이끼빛: 위쪽 얼룩
     n=cv2.GaussianBlur(r.normal(size=(H,W)).astype(np.float32),(0,0),9);n=np.clip(n/(n.std()+1e-6)-.4,0,1)[...,None]*.34;return o*(1-n)+o*np.array([.96,1.03,.74])*n
 P_bark=lambda **k:Paint(BARK,len_=.34,wid=.09,around=1,grain=.10,line=.62,fn=moss,**k)
 P_barkB=lambda **k:Paint(BARK+['barkB'],len_=.34,wid=.08,around=1,grain=.10,line=.62,gain=1.0,fn=moss,**k)
-P_cloth=lambda g=1.,**k:Paint(['cloth1','cloth3','cloth5','cloth1','cloth2'],len_=.30,wid=.085,grain=.10,gain=g,sat=1.04,rim=.10,rimw=.006,side=1.,**k)
+P_cloth=lambda g=1.,**k:Paint(['cloth1','cloth3','cloth5','cloth1','cloth2'],len_=.30,wid=.085,grain=.10,gain=g*.80,sat=1.12,rim=.10,rimw=.006,side=1.,**k)
 P_clothB=lambda g=.86,**k:Paint(['cloth4','cloth1','cloth3'],len_=.30,wid=.085,grain=.10,gain=g,rim=.06,rimw=.006,side=1.,**k)
-P_iron=lambda g=1.,**k:Paint(['iron1','iron2','iron3','iron4','iron6'],len_=.15,wid=.13,grain=.06,gain=g*.86,crack=1.,**{**dict(rim=.80,rimw=.0065,side=1.3),**k})
+P_iron=lambda g=1.,**k:Paint(['iron1','iron2','iron3','iron4','iron6'],len_=.15,wid=.13,grain=.06,gain=g*.99,sat=.75,line=.18,crack=.75,cell=.09,**{**dict(rim=.95,rimw=.0065,side=1.3),**k})
 P_dark=lambda g=.8:Paint('dark',len_=.12,wid=.08,grain=.10,gain=g)
 P_rimc=Paint('iron5',len_=.25,wid=.06,around=1,grain=.06,gain=1.05)
 # ================= 몸통 속 =================
@@ -89,8 +90,8 @@ from mo import Rx,Ry,Rz
 WS=lambda p,i,j:ramp(-p[0],[(.14,'chest'),(.24,'clavR'),(.34,'armR')])
 SHc=V(-.262,1.365,.012)
 A_=Rz(-16)
-shell(SHc+V(.01,.02,0),V(.155,.150,.175),-178,2,88,6,WS,P_iron(1.05),jag=.30,nu=12,nv=7,seed=3,flare=.08,ax=A_,tag='pauld1')
-shell(SHc+V(-.012,-.035,0),V(.150,.150,.168),-168,-12,46,-26,WS,P_iron(.98),jag=.34,nu=10,nv=5,seed=5,flare=.10,ax=A_,tag='pauld2')
+shell(SHc+V(.01,.02,0),V(.178,.170,.200),-178,2,88,2,WS,P_iron(1.05),jag=.30,nu=12,nv=7,seed=3,flare=.08,ax=A_,tag='pauld1')
+shell(SHc+V(-.012,-.035,0),V(.170,.168,.190),-168,-12,46,-30,WS,P_iron(.98),jag=.34,nu=10,nv=5,seed=5,flare=.10,ax=A_,tag='pauld2')
 shell(SHc+V(.03,-.075,.012),V(.135,.150,.170),-62,14,30,-38,lambda p,i,j:ramp(-p[0],[(.16,'chest'),(.26,'clavR'),(.38,'armR')]),P_iron(.92),jag=.30,nu=6,nv=5,seed=8,flare=.06,tag='pauld3')
 shell(SHc+V(.03,-.075,-.012),V(.135,.150,.170),166,232,30,-34,lambda p,i,j:ramp(-p[0],[(.16,'chest'),(.26,'clavR'),(.38,'armR')]),P_iron(.80),jag=.30,nu=6,nv=5,seed=9,flare=.06,tag='pauld4')
 # ================= 투구 =================
@@ -328,7 +329,7 @@ for i,(f,(a,b,c,r)) in enumerate(FG.items()):
     g=[md+out*.018+np.cross(out,Y)*.03,a+out*.012,lerp(a,b,.55)+out*.026+V(0,0,.02),b+V(0,0,.034)];root(g,[r*.34,r*.46,r*.42,r*.20],lambda t,f=f:ramp(t,[(.15,'handL'),(.45,'f'+f+'0')]),450+i,nu=5,nv=12,wob=.004,tag='fingerroot')
 P=np.zeros((7,11,3));O=np.zeros_like(P);pc=V(.585,.665,.125)
 for i,e in enumerate(np.linspace(1.5,-1.5,7)):
-    for j,az in enumerate(np.linspace(-np.pi,np.pi,11)):d=V(math.cos(e)*math.sin(az),math.sin(e),math.cos(e)*math.cos(az));P[i,j]=pc+d*V(.105,.095,.080);O[i,j]=d
+    for j,az in enumerate(np.linspace(-np.pi,np.pi,11)):d=V(math.cos(e)*math.sin(az),math.sin(e),math.cos(e)*math.cos(az));P[i,j]=pc+d*V(.126,.112,.094);O[i,j]=d
 M.add(P,{'handL':1.},P_barkB(),O,True,tag='palm')
 for i,(f,(a,b,c,r)) in enumerate(FG.items()):   # 손가락을 감는 잔뿌리
     d1,d2=nz(b-a),nz(c-b);u=nz(np.cross(d1,V(.2,.3,1.)));w=np.cross(d1,u)
@@ -348,10 +349,10 @@ def armplate(t0,t1,b0,b1,rad,W,g,seed,jag=.3,nu=9,nv=5,flare=.10,curve=0.,p=sL,q
         for j in range(nu):
             u=j/(nu-1);b=D_(b0+(b1-b0)*u);o=xx*math.sin(b)+ff*math.cos(b);t=t0+(t1-t0)*(jk[j]*(1-v)+v*(1-jj[j]*v*v))+curve*(2*u-1)**2;P[i,j]=lerp(p,q,t)+off+o*rad*(1+flare*v**2);O[i,j]=o
     M.add(P,W,P_iron(g,rim=.75),O,tag='armplate')
-armplate(.20,.66,-70,118,.192,lambda p,i,j:{'armL':1.},.96,61,jag=.25,nu=12,nv=6,flare=.13,curve=-.18)
-armplate(.12,.52,130,232,.190,lambda p,i,j:{'armL':1.},.80,62,jag=.4,nu=7,nv=5,flare=.10)
-armplate(.92,1.42,-48,70,.172,lambda p,i,j:{'foreL':1.},1.06,63,jag=.45,nu=7,nv=5,flare=.05)
-armplate(.42,.80,-110,-22,.162,lambda p,i,j:{'foreL':1.},.98,64,jag=.35,nu=7,nv=5,flare=.12,p=eL,q=wL,off=V(0,0,0))
+armplate(.10,.68,-80,125,.222,lambda p,i,j:{'armL':1.},1.06,61,jag=.25,nu=12,nv=6,flare=.13,curve=-.18)
+armplate(.08,.55,130,236,.218,lambda p,i,j:{'armL':1.},.95,62,jag=.4,nu=7,nv=5,flare=.10)
+armplate(.84,1.44,-60,95,.200,lambda p,i,j:{'foreL':1.},1.06,63,jag=.45,nu=7,nv=5,flare=.05)
+armplate(.25,.85,-125,-10,.190,lambda p,i,j:{'foreL':1.},.98,64,jag=.35,nu=7,nv=5,flare=.12,p=eL,q=wL,off=V(0,0,0))
 # ================= 잎과 꽃 =================
 def leafp(o,H,W,hm,wm,r):
     y,x=np.mgrid[0:H,0:W];u=np.abs((x+.5)/W*2-1);v=(y+.5)/H;c=np.array([98,97,66.])*(1+.09*r.normal())+np.array([3,0,-2.])*r.normal();sh=.80+.30*u-.10*v;vein=np.exp(-(u/.07)**2)*.45+(np.abs(((v*5.2-u*1.1)%1)-.5)<.07)*.20*(u<.85);edge=np.clip((u-.78)/.2,0,1)*.30;n=cv2.GaussianBlur(r.normal(size=(H,W)).astype(np.float32),(0,0),2.2);n/=n.std()+1e-6;return c[None,None]*(sh+vein-edge+.07*n)[...,None]
