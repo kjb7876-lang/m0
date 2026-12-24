@@ -1,5 +1,5 @@
 // R1591 실제 빌드에서 새 3D 보스 확인(헤드리스 Chromium): SW_URL=http://127.0.0.1:4411/m0/ node r1591-browser.mjs [그림 폴더]
-//  ① 3D 를 고른 사람: 추락(dist06)과 결전의 날(ep1a09b) 발록, 천사의 가면(ep1a11) 루시퍼 모두 새 3D  ② 정한 적이 없는 사람: 발록과 루시퍼는 2D, 타락천사 기사는 3D  ③ 걷기·공격까지 오류 없이
+//  ① 3D 를 고른 사람: 추락(dist06)과 결전의 날(ep1a09b) 발록, 천사의 가면(ep1a11) 루시퍼, 악마화 나무의 정원(dist00) 뿌리의 문지기 모두 새 3D  ② 정한 적이 없는 사람: 이 보스들은 2D, 타락천사 기사는 3D  ③ 걷기·공격까지 오류 없이
 import {chromium,boot,skip,go} from '../r444/lib.mjs';
 const out=process.argv[2]||'',KEY='storyworld.r1396.mob3d';let n=0,fail=0;const ok=(c,m,x)=>{n++;if(!c)fail++;console.log((c?'ok  ':'FAIL')+' '+m+(x===undefined?'':' '+JSON.stringify(x)));};
 const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
@@ -13,13 +13,13 @@ const scenes=p=>p.evaluate(async()=>{for(let i=0,calm=0;i<100&&calm<14;i++){cons
 const look=(p,kid)=>p.evaluate(kid=>{const I=window.__STORYWORLD_BOSS3D_R1590__.inspect(),l=I.live[kid];return {state:l?.state||null,visible:!!l?.visible,near:+Math.hypot(player.x-B9.x,player.y-B9.y).toFixed(1),pose:l?.pose,errors:I.stats?.errors||0,last:I.lastError||null};},kid);
 const shot=async(p,f)=>{if(out)await p.screenshot({path:`${out}/${f}.png`});};
 {const {ctx,p}=await boot(b,{init:{[KEY]:'on'}});const errs=[];p.on('pageerror',e=>errs.push(String(e).slice(0,160)));
- for(const [z,name,kid] of [['dist06','발록','balrog'],['ep1a09b','발록','balrog'],['ep1a11','루시퍼','lucifer']]){await go(p,z);const e=await meet(p,name);ok(!!e,`${z}: ${name} 있음`,e);if(!e)continue;const s=await look(p,kid);ok(s.visible&&s.errors===0&&s.near<5,`${z}: 3D 를 고르면 새 3D ${name} 영웅 곁에 보임`,s);await shot(p,z+'-3d');
+ for(const [z,name,kid] of [['dist06','발록','balrog'],['ep1a09b','발록','balrog'],['ep1a11','루시퍼','lucifer'],['dist00','뿌리의 문지기','rootkeeper']]){await go(p,z);const e=await meet(p,name);ok(!!e,`${z}: ${name} 있음`,e);if(!e)continue;const s=await look(p,kid);ok(s.visible&&s.errors===0&&s.near<5,`${z}: 3D 를 고르면 새 3D ${name} 영웅 곁에 보임`,s);await shot(p,z+'-3d');
   const poses=await p.evaluate(async kid=>{const S=new Set();for(let i=0;i<420;i++){step9(2,i%4===0);S.add(window.__STORYWORLD_BOSS3D_R1590__.inspect().live[kid]?.pose);}return [...S];},kid);ok(poses.some(q=>/atk/.test(q))||poses.includes('cast'),z+': 실제 AI 로 싸우며 공격 동작이 나옴',poses);
   await p.evaluate(()=>{window.__STORYWORLD_MOB3D_MASTER_R1396__.set(false);step9(1);});const t=await look(p,kid);ok(!t.visible,z+': 설정을 끄면 바로 2D',t);await shot(p,z+'-2d');await p.evaluate(()=>{window.__STORYWORLD_MOB3D_MASTER_R1396__.set(true);step9(2);});}
  ok(!errs.length,'오류 없음(3D 를 고른 사람)',errs);await ctx.close();}
 {const c0=b.newContext.bind(b);b.newContext=async o=>{const c=await c0(o);await c.addInitScript(()=>Object.defineProperty(navigator,'webdriver',{get:()=>false}));return c;};
  // 최후의 날의 강림·추락 영상(R617)은 끄고 본다: 게임 시계를 우리가 돌리므로 영상 시계가 흐르지 않는다
  const {ctx,p}=await boot(b,{init:{'storyworld.r617.hwandofall':'{"on":false}'}});await scenes(p);const errs=[];p.on('pageerror',e=>errs.push(String(e).slice(0,160)));
- let s;for(const [z,name,kid] of [['dist06','발록','balrog'],['ep1a11','루시퍼','lucifer']]){await go(p,z);await meet(p,name);s=await look(p,kid);ok(!s.visible&&!s.state,`정한 적이 없으면 ${name}은(는) 지금처럼 2D, 모델도 받지 않음`,s);}
+ let s;for(const [z,name,kid] of [['dist06','발록','balrog'],['ep1a11','루시퍼','lucifer'],['dist00','뿌리의 문지기','rootkeeper']]){await go(p,z);await meet(p,name);s=await look(p,kid);ok(!s.visible&&!s.state,`정한 적이 없으면 ${name}은(는) 지금처럼 2D, 모델도 받지 않음`,s);}
  await go(p,'last301');const e=await meet(p,'타락천사 기사');s=await look(p,'fallenKnight');ok(!!e&&s.visible,'정한 적이 없어도 타락천사 기사는 새 3D(사용자 결정)',s);await shot(p,'last301-default');ok(!errs.length,'오류 없음(정한 적이 없는 사람)',errs);await ctx.close();}
 await b.close();console.log(JSON.stringify({n,fail}));process.exit(fail?1:0);
