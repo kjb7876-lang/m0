@@ -1910,6 +1910,7 @@ jobs:
           node r96/qa/r1054/age15-cpu-check.cjs
           node r96/qa/r2120/r2120-cpu-check.cjs
           python3 r96/qa/r2120/r2120-tone-check.py
+          node r96/qa/r2121/r2121-cpu-check.cjs
       - name: R1091 eyes open on game entry, close on death (horizontal lid line) CPU check
         run: node r96/qa/r1091/r1091-cpu-check.cjs
       - name: R1038 defer hidden boot self-tests until diagnostics open CPU check

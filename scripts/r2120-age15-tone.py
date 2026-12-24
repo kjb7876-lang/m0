@@ -44,9 +44,14 @@ def tone(im, kind, alpha):
         c = mix(c * .9, ramp(val, (7, 4, 6), (86, 44, 52), 175), red)
     else:
         bone = np.clip((lum - 120) / 60, 0, 1)[..., None] * (1 - red)
-        hot = np.clip((val - 130) / 110, 0, 1)[..., None]    # 뜨거운 속만 불씨로 남긴다(밝을수록 옅은 주황)
-        ember = ramp(np.maximum(lum - 40, 0), (138, 88, 50), (244, 196, 134), 130)
-        c = mix(c, mix(ramp(val, (12, 9, 9), (66, 45, 40), 170), ember, hot), red)
+        # 불씨: 속은 노랑, 둘레는 채도 높은 주황(#d8692c 둘레, 심사 지적), 가장자리는 식은 붉은 재. 11번째 칸부터 식는다(시트 6×4칸, 256px)
+        yy, xx = np.indices(val.shape)
+        heat = np.interp(yy // 256 * 6 + xx // 256, [0, 10, 13, 16, 23], [1, 1, .5, .25, .1])
+        t = np.clip((val - 108) / 118, 0, 1) * heat + np.clip((lum - 100) / 90, 0, 1) * .3 * heat
+        stops = [0, .2, .36, .9, 1.22]
+        cols = [(12, 9, 9), (58, 30, 24), (198, 84, 26), (238, 116, 18), (255, 206, 70)]
+        ember = np.dstack([np.interp(t, stops, [q[k] for q in cols]) for k in range(3)])
+        c = mix(c, ember, red)
         c = mix(c, (lum * .62)[..., None] * np.array([1.0, .97, .94]), bone)
     out = np.dstack([np.clip(c, 0, 255), np.clip(a * alpha, 0, 255)])
     return Image.fromarray(np.rint(out).astype(np.uint8), 'RGBA')
