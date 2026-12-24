@@ -1673,6 +1673,8 @@ drawImage=function(path,x,y,width,height,opt={}){const filter=opt.filter;if(!fil
     $('questDestination').textContent = destination;
     $('questUnlock').textContent = condition;
     const conciseGoal = (zone === 'cult04' && layer === 'DREAM' && room.persona.phase === 'fight') ? '히든 페르소나 · 순수악의' : goal;
+    const nowGoal = window.__STORYWORLD_FIRST_HUD_R2069__?.goal?.(); /* R2076: 지금 지도의 단계에 맞는 할 일 */
+    if (nowGoal) { if ($('questInlineSummary').textContent !== nowGoal) $('questInlineSummary').textContent = nowGoal; } else
     $('questInlineSummary').textContent = conciseGoal + (destination.startsWith('현재 지역') || conciseGoal.includes(destination) ? '' : ' · 가는 곳 ' + destination); /* R2069: 화살표와 '현재 지역 · 같은 이름' 되풀이를 뺌 */
     const nearbyFight = (room.enemies || []).some(enemy => visible3(enemy) && distance(player, enemy) < 4.25);
     const combat = !!(room.engaged || room.finalizing || room.encounterStage === 'summoning' || nearbyFight);
