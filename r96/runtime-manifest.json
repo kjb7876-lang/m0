@@ -38104,8 +38104,8 @@
     },
     {
       "path": "assets/r1647/iron-numerals.webp",
-      "bytes": 167980,
-      "sha256": "810bd52ba54d5788d84d15bf59e54af9993e56aace3fb912cf57a4b031fb38e1"
+      "bytes": 167212,
+      "sha256": "59077d1a35f27533abed7af820c649ee59af3a82b4d8521e7536e0b0c1e2cc33"
     },
     {
       "path": "assets/r1647/kitchen-pot.webp",
@@ -38204,8 +38204,8 @@
     },
     {
       "path": "assets/r1647/sand-scythe.webp",
-      "bytes": 135548,
-      "sha256": "6e4a4a2547a2c81fd45bf5146f199230a957b5c7afbb9b6c03c4fdd5629f43f1"
+      "bytes": 138920,
+      "sha256": "d3d633310f84fb57a08f8d88a1cbd313ff229836a2cbf7a783e0e345c6282f0f"
     },
     {
       "path": "assets/r1647/sealed-ledger.webp",
@@ -96374,7 +96374,7 @@
     }
   ],
   "fileCount": 19274,
-  "totalBytes": 2607129153,
+  "totalBytes": 2607131757,
   "webHTMLSha256": "181bf4e434d3da11c5ca82835485eef5c4513b780cc7e1377b27167f7a7149ee",
   "largest": [
     {
