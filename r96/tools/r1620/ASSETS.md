@@ -65,6 +65,16 @@
 | assets/r1620/atlas/reset62.webp | 조형물 묶음 14점 | 704×748, 63,436 B | 6bc454c810a8aac7 | S04-11 |
 | assets/r1620/atlas/reset63.webp | 조형물 묶음 47점 | 1088×1088, 190,728 B | 6cc99647060aa808 | S04-12, S04-13, S04-14 |
 | assets/r1620/atlas/reset64.webp | 조형물 묶음 18점 | 576×668, 55,636 B | ea7807fafa3646c4 | S04-14 |
+| assets/r1620/atlas/reset75.webp | 조형물 묶음 14점 | 960×1016, 174,878 B | 787ff8fb496c5452 | S02-1 |
+| assets/r1620/atlas/reset76.webp | 조형물 묶음 13점 | 960×908, 126,724 B | 6e08a431cc3cf9fb | S02-1, S02-2, S02-3, S02-4, S02-6, S02-7, S02-8 |
+| assets/r1620/atlas/reset77.webp | 조형물 묶음 28점 | 960×892, 92,764 B | f46fba14222a9577 | S02-1, S02-2, S02-3, S02-4, S02-5, S02-6, S02-7, S02-8 |
+| assets/r1620/atlas/reset78.webp | 조형물 묶음 31점 | 1024×1116, 183,214 B | 2f5e0fe79b36bdc0 | S02-2, S02-3, S02-5, S02-7 |
+| assets/r1620/atlas/reset79.webp | 조형물 묶음 23점 | 832×936, 124,852 B | 26d3d5bc26ae05a6 | S02-4 |
+| assets/r1620/atlas/reset80.webp | 조형물 묶음 22점 | 1024×1068, 199,734 B | 420db17d22013917 | S02-4, S02-5 |
+| assets/r1620/atlas/reset81.webp | 조형물 묶음 26점 | 832×764, 107,226 B | 5818d55ccec628f6 | S02-2, S02-6 |
+| assets/r1620/atlas/reset82.webp | 조형물 묶음 6점 | 512×860, 44,658 B | d159460f0d95d906 | S02-7 |
+| assets/r1620/atlas/reset83.webp | 조형물 묶음 9점 | 576×636, 47,438 B | 4805b87e8680d940 | S02-7 |
+| assets/r1620/atlas/reset84.webp | 조형물 묶음 24점 | 896×892, 130,316 B | 74933a496b12d549 | S02-8 |
 | assets/r1620/atlas/reset9.webp | 조형물 묶음 11점 | 640×736, 60,816 B | 79e8c199b7aec0ef | RD-1, RD-3 |
 | assets/r1620/atlas/rfset1.webp | 조형물 묶음 14점 | 640×832, 64,910 B | 1459a130914f1a6f | RC-5, RC-6, RD-4, RD-5, RE-1, RE-2, RE-3, RF-1, RF-2, RF-3 |
 | assets/r1620/atlas/rfset2.webp | 조형물 묶음 16점 | 640×636, 67,000 B | a5bbc1419dbaa253 | RD-4, RF-1, RF-2, RF-3 |
@@ -171,6 +181,22 @@
 | assets/r1620/decal/rose-runner.webp | 바닥 깔개 | 600×156, 12,262 B | 85616209301577b9 | S01-3 |
 | assets/r1620/decal/runner.webp | 바닥 깔개 | 176×468, 5,744 B | adf57f9ae5d7791d | RE-3 |
 | assets/r1620/decal/runsteps.webp | 바닥 깔개 | 468×93, 3,636 B | 83c939de4be0685c | S04-7 |
+| assets/r1620/decal/s2_bigsteps.webp | 바닥 깔개 | 364×98, 5,624 B | d24558e41f47a2c2 | S02-7 |
+| assets/r1620/decal/s2_chairscrape.webp | 바닥 깔개 | 260×176, 4,988 B | c8137d76f284f8fe | S02-7 |
+| assets/r1620/decal/s2_chalkdust.webp | 바닥 깔개 | 260×197, 14,812 B | e3b98ae22552eef3 | S02-5 |
+| assets/r1620/decal/s2_chalkfloor.webp | 바닥 깔개 | 364×208, 36,730 B | 6cc73f42ec81e926 | S02-4, S02-5 |
+| assets/r1620/decal/s2_chalkfloor2.webp | 바닥 깔개 | 312×260, 43,716 B | b11617927013ebbc | S02-4, S02-5 |
+| assets/r1620/decal/s2_confession.webp | 바닥 깔개 | 676×676, 51,792 B | 3dcc1a6c2a552559 | S02-8 |
+| assets/r1620/decal/s2_deskghost.webp | 바닥 깔개 | 156×135, 3,108 B | 9a8cfa922de3a7c8 | S02-3 |
+| assets/r1620/decal/s2_doormat.webp | 바닥 깔개 | 280×114, 2,360 B | 552e93404e8476b0 | S02-1 |
+| assets/r1620/decal/s2_drip.webp | 바닥 깔개 | 135×104, 1,896 B | c6c0a8b62592b3e8 | S02-6 |
+| assets/r1620/decal/s2_keepright.webp | 바닥 깔개 | 260×93, 4,862 B | 13425b938c450847 | S02-2 |
+| assets/r1620/decal/s2_moonpatch.webp | 바닥 깔개 | 187×239, 8,102 B | f1ec083fee4b2f25 | S02-1, S02-2, S02-3, S02-4, S02-6, S02-7, S02-8 |
+| assets/r1620/decal/s2_papers.webp | 바닥 깔개 | 135×104, 5,080 B | 22be489107c25979 | S02-2, S02-5, S02-6 |
+| assets/r1620/decal/s2_rug.webp | 바닥 깔개 | 728×468, 24,708 B | 8d35c39dda5d99da | S02-6 |
+| assets/r1620/decal/s2_slips.webp | 바닥 깔개 | 187×145, 6,160 B | df227ddd5cdf3037 | S02-6 |
+| assets/r1620/decal/s2_smallsteps.webp | 바닥 깔개 | 312×72, 6,056 B | eccaa712a7bd47bb | S02-1, S02-7 |
+| assets/r1620/decal/s2_yard.webp | 바닥 깔개 | 468×520, 17,448 B | 9a5ee256d185875f | S02-1 |
 | assets/r1620/decal/sawdust.webp | 바닥 깔개 | 208×156, 10,096 B | cd67fd9bf4d022eb | S04-8 |
 | assets/r1620/decal/scorch.webp | 바닥 깔개 | 260×208, 5,402 B | 4b5ec60987ce2051 | RE-1, RE-2, S06-1, S06-10, S06-12, S06-8, S06-9 |
 | assets/r1620/decal/shoemat.webp | 바닥 깔개 | 88×54, 738 B | df0eca7eda0e05c8 | S06-22 |
@@ -274,6 +300,14 @@
 | assets/r1620/tiles/redbridge.webp | 바닥·벽 | 2048×1024, 73,618 B | f83e876044ce6ab7 | RD-1 |
 | assets/r1620/tiles/refuge3.webp | 바닥·벽 | 2048×1024, 58,130 B | 21ac5a58900d2248 | S06-15 |
 | assets/r1620/tiles/roseparlor.webp | 바닥·벽 | 2048×1024, 105,924 B | 5dc5ec2d2f6a3e19 | S01-3 |
+| assets/r1620/tiles/s2_chalk.webp | 바닥·벽 | 2048×1024, 55,768 B | a11b6fa0fd75aa4c | S02-5 |
+| assets/r1620/tiles/s2_class.webp | 바닥·벽 | 2048×1024, 51,350 B | cc7d6b15e450d617 | S02-3 |
+| assets/r1620/tiles/s2_dark.webp | 바닥·벽 | 2048×1024, 54,346 B | 42970803ba82249a | S02-7 |
+| assets/r1620/tiles/s2_entry.webp | 바닥·벽 | 2048×1024, 139,650 B | 63ed31683c7067f8 | S02-1 |
+| assets/r1620/tiles/s2_music.webp | 바닥·벽 | 2048×1024, 180,392 B | 99a589c71aeac2c1 | S02-6 |
+| assets/r1620/tiles/s2_onair.webp | 바닥·벽 | 2048×1024, 141,008 B | 41a8f7a4bbb91760 | S02-8 |
+| assets/r1620/tiles/s2_patrol.webp | 바닥·벽 | 2048×1024, 58,192 B | 3590fb55e45a7388 | S02-2 |
+| assets/r1620/tiles/s2_staff.webp | 바닥·벽 | 2048×1024, 76,914 B | 2bfc1536a6f970ec | S02-4 |
 | assets/r1620/tiles/sealvault.webp | 바닥·벽 | 2048×1024, 79,280 B | e85ba24689e9391e | S06-6 |
 | assets/r1620/tiles/selfmask.webp | 바닥·벽 | 2048×1024, 261,498 B | 4ab7296a0eff6691 | S07-3 |
 | assets/r1620/tiles/sixmirrors.webp | 바닥·벽 | 2048×1024, 324,800 B | d63a99f8a8f2be40 | S07-2 |
