@@ -4,15 +4,15 @@
 //  three 와 읽는 도구는 빌드된 site 것을 쓴다(먼저 python3 scripts/build-r96.py). 실제 그리기만 흉내이고 뼈대·동작·읽기는 진짜다.
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),{pathToFileURL}=require('node:url');
-const ROOT=path.resolve(__dirname,'../../..'),SITE=path.join(ROOT,'r96/hospital-three-pc/site'),RT=path.join(ROOT,'r96/runtime-text'),SRC=path.join(ROOT,'r96/client-source/boss3d-atelier-r1590.js'),MASTER=path.join(ROOT,'r96/client-source/mob3d-master-r1396.js');
+const ROOT=path.resolve(__dirname,'../../..'),SITE=path.join(ROOT,'r96/hospital-three-pc/site'),RT=path.join(ROOT,'r96/runtime-text'),SRC=path.join(ROOT,'r96/client-source/boss3d-atelier-r1590.js'),MASTER=path.join(ROOT,'r96/client-source/mob3d-master-r1396.js'),KINDS=['a','b','c','d','e'].map(x=>path.join(ROOT,`r96/client-source/boss3d-kinds-${x}.js`)).filter(f=>fs.existsSync(f));
 let mods=null;
 async function modules(){if(mods)return mods;if(!fs.existsSync(path.join(SITE,'vendor/three/build/three.module.js')))throw Error('먼저 python3 scripts/build-r96.py 로 site 를 만든다');
  globalThis.self=globalThis;globalThis.createImageBitmap=async()=>({width:4,height:4,close(){}});const u=pathToFileURL(SITE).href+'/';
  const T=await import(u+'vendor/three/build/three.module.js'),{GLTFLoader}=await import(u+'vendor/three/examples/jsm/loaders/GLTFLoader.js'),{MeshoptDecoder}=await import(u+'vendor/three/examples/jsm/libs/meshopt_decoder.module.js');await MeshoptDecoder.ready;return mods={T,GLTFLoader,MeshoptDecoder};}
 const PX=60,ART='assets/r1395/029-fallen-angel-knight/walk_down.webp';
-/** opt: storage 저장값, search 주소 뒤, webdriver, tier 성능 단계(없으면 R1023 없음), room 방 값, fetchFail 받기 실패 횟수, kid 볼 보스(표 이름, 없으면 타락천사 기사), noStore 저장소 막힘, master 설정 키 덧씌우기(false 면 없음, 함수면 대신 쓸 것), dom 2D·3D 단추가 붙는 작은 화면 */
+/** opt: storage 저장값, search 주소 뒤, webdriver, tier 성능 단계(없으면 R1023 없음), room 방 값, fetchFail 받기 실패 횟수, kid 볼 보스(표 이름, 없으면 타락천사 기사), noStore 저장소 막힘, kinds 부별 표에 더 얹을 줄, master 설정 키 덧씌우기(false 면 없음, 함수면 대신 쓸 것), dom 2D·3D 단추가 붙는 작은 화면 */
 async function stage(opt={}){
- const {T,GLTFLoader,MeshoptDecoder}=await modules(),store={...(opt.storage||{})},log={fetch:0,compiled:0,renders:0,disposed:0,asked:[]};
+ const {T,GLTFLoader,MeshoptDecoder}=await modules(),store={...(opt.storage||{})},log={fetch:0,got:{},compiled:0,renders:0,disposed:0,asked:[]};
  const W={console:{...console,warn(){},error(){}},Math,Date,JSON,Object,Number,String,Array,Map,Set,WeakMap,WeakSet,Promise,Float32Array,Float64Array,Uint16Array,Uint8Array,Int32Array,Int16Array,Int8Array,Uint32Array,Symbol,Error,Reflect,RegExp,URL,isFinite,parseFloat,Infinity,NaN,queueMicrotask};
  let raf=[],ivs=[];W.window=W.self=W.globalThis=W;
  W.localStorage=opt.noStore?{getItem(){throw Error('막힘');},setItem(){throw Error('막힘');}}:{getItem:k=>store[k]??null,setItem:(k,v)=>{store[k]=String(v);},removeItem:k=>{delete store[k];}};
@@ -28,7 +28,7 @@ async function stage(opt={}){
   const mk=(t,id)=>Object.assign(new El(t),{id:id||''}),body=mk('body'),head=mk('head'),nav=mk('nav');nav.appendChild(mk('button','menuBtn'));body.appendChild(nav);body.appendChild(mk('div','stage'));
   const inside=e=>{for(let p=e;p;p=p.parentNode)if(p===body||p===head)return true;return false;};W.started=true;W.modal=false;W.storyScene=null;
   Object.assign(W.document,{body,head,documentElement:body,createElement:t=>mk(t),getElementById:id=>all.find(e=>e.id===id&&inside(e))||null,querySelector:q=>q==='nav.topnav'?nav:null});}
- let bad=opt.fetchFail||0;W.fetch=async u=>{log.fetch++;if(bad>0){bad--;return {ok:false,status:404};}const b=fs.readFileSync(path.join(RT,String(u).replace(/^\.\//,'').replace(/\?.*$/,'')));return {ok:true,status:200,arrayBuffer:async()=>b.buffer.slice(b.byteOffset,b.byteOffset+b.length)};};
+ let bad=opt.fetchFail||0;W.fetch=async u=>{log.fetch++;log.got[u]=(log.got[u]||0)+1;if(bad>0){bad--;return {ok:false,status:404};}const b=fs.readFileSync(path.join(RT,String(u).replace(/^\.\//,'').replace(/\?.*$/,'')));return {ok:true,status:200,arrayBuffer:async()=>b.buffer.slice(b.byteOffset,b.byteOffset+b.length)};};
  W.__imp=async p=>/GLTFLoader/.test(p)?{GLTFLoader}:{MeshoptDecoder};
  if(opt.tier!=null)W.__STORYWORLD_MOBILE_TIER_R1023__={active:()=>true,tier:()=>W.tier90,pcGrade:()=>W.tier90>=3};W.tier90=opt.tier;
  const dim0=Object.freeze({use:(tag,kid,b)=>{log.asked.push(tag+':'+kid);return opt.old3d?true:false;},active:()=>!!opt.old3d,decide:()=>opt.old3d?'3d':'2d',revision96:'base'});W.__STORYWORLD_MOB_DIM_R1385__=dim0;
@@ -39,7 +39,7 @@ async function stage(opt={}){
   const r=new W.StoryPhase1.ThreeRenderer();Object.assign(r,{T,camera,scene:new T.Scene(),renderer:R,projection:{tile:PX/Math.sqrt(1.5),zoom:1,height:720},commands:{drawn:null,render(c){this.drawn=c;return c.length;}}});return r;};
  W.StoryPhase1={ThreeRenderer:class{render(f){return this.commands.render(f.commands);}}};
  W.layer='STORY';W.loading=false;W.time=100;W.player={x:4,y:4,hp:100,maxHp:100};W.room=opt.room||{id:'last301',layer:'STORY',enemies:[]};W.dispatchEvent=()=>{};W.addEventListener=()=>{};
- vm.createContext(W);if(opt.master!==false){if(typeof opt.master==='function')opt.master(W);else vm.runInContext(fs.readFileSync(MASTER,'utf8'),W,{filename:'mob3d-master-r1396.js'});}const code=(opt.src||fs.readFileSync(SRC,'utf8')).replace(/\bimport\(/g,'__imp(');vm.runInContext(code,W,{filename:'boss3d-atelier-r1590.js'});
+ vm.createContext(W);if(opt.master!==false){if(typeof opt.master==='function')opt.master(W);else vm.runInContext(fs.readFileSync(MASTER,'utf8'),W,{filename:'mob3d-master-r1396.js'});}if(opt.kinds)W.__STORYWORLD_BOSS3D_KINDS__=opt.kinds;for(const f of KINDS)vm.runInContext(fs.readFileSync(f,'utf8'),W,{filename:path.basename(f)});const code=(opt.src||fs.readFileSync(SRC,'utf8')).replace(/\bimport\(/g,'__imp(');vm.runInContext(code,W,{filename:'boss3d-atelier-r1590.js'});
  const S={T,W,store,log,byId,dim0,r:null,frame:0,get api(){return W.__STORYWORLD_BOSS3D_R1590__;},get master(){return W.__STORYWORLD_MOB3D_MASTER_R1396__;},settings:()=>{W.showSettings();S.pump();return byId.combatScreenR1021;},settingsOpened:()=>settingsOpened,
   setRenderer(r){S.r=r;W.__STORYWORLD_PHASE1__={controller:{state:{three:r}}};},
   pump(){const q=raf;raf=[];for(const f of q)f(W.time*1000);for(const f of ivs)f();},
@@ -47,6 +47,7 @@ async function stage(opt={}){
   // 엔진이 그 몹을 위해 만드는 2D 명령: 몸 1장 + 되비침 복사 1장, 그리고 다른 것들(영웅·이펙트·다른 몹)
   cmds(e,x={}){const h=x.h||190,w=150,px=640,py=420,q=[[px-w/2,py-h],[px+w/2,py-h],[px+w/2,py],[px-w/2,py]],img=W.img90||(W.img90={});
    const body={kind:'image',key:'body:'+e.id,image:img,sourceRect:[0,0,256,256],sourcePath:x.path||ART,points:q,order:10,style:{globalAlpha:x.alpha??1,filter:x.filter},owner:{kind:'enemy',id:'enemy:'+e.id,x:e.x,y:e.y,renderHeight:0,alive:e.hp>0}};
+   if(x.ref)Object.assign(body,{r1377:true,r1377Vis:x.ref,r1435H:x.h0||h});/* R1377 이 몸 그림에 남기는 기준 키(자세가 달라도 같은 값)와 그때의 그림 키 */
    return [{kind:'image',key:'floor',owner:{kind:'floor',id:'f'},order:0},body,{...body,key:'r448:over:body:'+e.id,owner:{...body.owner,kind:'effect',r350:true}},{kind:'image',key:'fx1',sourcePath:'assets/fx/slash.webp',owner:{kind:'effect',id:'fx1'},order:11},{kind:'image',key:'hero',owner:{kind:'player',id:'p'},order:12},
     {kind:'image',key:'body:other',sourcePath:'assets/x/other.webp',points:q,order:9,style:{},owner:{kind:'enemy',id:'enemy:other',x:3,y:3,alive:true}}];},
   draw(dt,e,x){W.time+=dt;S.pump();const c=S.cmds(e,x);S.r.render({time:W.time,commands:c});S.frame++;return S.r.commands.drawn.map(k=>k.key);},
@@ -56,4 +57,4 @@ async function stage(opt={}){
   finite(){let ok=true;S.live().scene.updateMatrixWorld(true);S.live().scene.traverse(o=>{if(!o.matrixWorld.elements.every(Number.isFinite))ok=false;});return ok;},
   bone(n){const b=S.live().A.bones[n],v=new T.Vector3();b.updateWorldMatrix(true,false);return v.setFromMatrixPosition(b.matrixWorld);}};
  S.setRenderer(mkRenderer());S.newRenderer=()=>S.setRenderer(mkRenderer());return S;}
-module.exports={stage,modules,ROOT,SITE,RT,SRC,MASTER,ART};
+module.exports={stage,modules,ROOT,SITE,RT,SRC,MASTER,ART,KINDS};

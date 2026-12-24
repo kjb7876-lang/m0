@@ -157,7 +157,8 @@
  if(typeof hitEnemy==='function'){const base=hitEnemy;hitEnemy=function(e,value,source,...a){const r=base.call(this,e,value,source,...a);
   if(!r||splashing||!prefs.splash||!solo()||!playing()||!e||!Number.isFinite(value)||value<=0)return r;
   try{const kind=heroHit(source);if(!kind)return r;const {radius,fraction}=splashShape(kind),t=now();let n=0;const cap=kind==='skill'?10:6;
-   splashing=true;try{for(const o of (room?.enemies||[]).slice()){if(o===e||!liveFoe(o))continue;if(Math.hypot(o.x-e.x,o.y-e.y)>radius+finite(o.radius)*.5)continue;if(t-finite(o.r118SplashAt)<.12)continue;
+   const blade=source==null?window.__STORYWORLD_MELEE_REACH_R1815__:null;/* R1815: 근접 영웅이 칼로 때린 피해는 칼이 닿는 적까지만 번진다(스킬은 그대로) */
+   splashing=true;try{for(const o of (room?.enemies||[]).slice()){if(o===e||!liveFoe(o))continue;if(blade?.outOfBlade(o))continue;if(Math.hypot(o.x-e.x,o.y-e.y)>radius+finite(o.radius)*.5)continue;if(t-finite(o.r118SplashAt)<.12)continue;
      o.r118SplashAt=t;const dmg=value*fraction;if(base.call(this,o,dmg,{r118Splash:true,friendly:true,kind:'hero-splash-r118',x:e.x,y:e.y})){stats.splashHits++;stats.splashDamage+=dmg;}if(++n>=cap)break;}}finally{splashing=false;}
   }catch(err){splashing=false;fail(err);}return r;};}
 
