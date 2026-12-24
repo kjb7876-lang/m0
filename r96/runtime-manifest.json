@@ -85383,6 +85383,206 @@
       "sha256": "755fc7b780728505ed66aac3c2430d88102132593839ae0c34931f5bef1fe05f"
     },
     {
+      "path": "assets/sw38/ego-hit-1.mp3",
+      "bytes": 12332,
+      "sha256": "26e9cdd6093cf170325e5e2d4a3fad75792bde1ba0a0e3a6f26d62d52f5718d4"
+    },
+    {
+      "path": "assets/sw38/ego-hit-2.mp3",
+      "bytes": 12332,
+      "sha256": "cdaf01e2ec91e054f7964a72cdc720914b5d1c29e548f7e333725f88ece7c962"
+    },
+    {
+      "path": "assets/sw38/ego-launch-1.mp3",
+      "bytes": 4268,
+      "sha256": "d5a64f948e06489cda022f810279e2bd5eae5b3da2b1c514955f114341e87ef8"
+    },
+    {
+      "path": "assets/sw38/ego-launch-2.mp3",
+      "bytes": 8492,
+      "sha256": "ef56332999ce9d9ba4549ed4445e1e75a51ad8155aecc40395c298c0c59d8cd7"
+    },
+    {
+      "path": "assets/sw38/gunner-hit-1.mp3",
+      "bytes": 5420,
+      "sha256": "ccfbc55ed4756635687635f703da9c8dbd2211f32f05a30d3896bff726e8a8af"
+    },
+    {
+      "path": "assets/sw38/gunner-hit-2.mp3",
+      "bytes": 5804,
+      "sha256": "60a3120293b57f1fef6da694c219e90ab927b1bf43c40d5c996e21b9a3318a83"
+    },
+    {
+      "path": "assets/sw38/gunner-launch-1.mp3",
+      "bytes": 5420,
+      "sha256": "060406741e095117f402fad23a31152bfe917f39c8465f9773df18e438753618"
+    },
+    {
+      "path": "assets/sw38/gunner-launch-2.mp3",
+      "bytes": 5420,
+      "sha256": "3e7b8a02031b92fe14624846325a2fdfee0b5c696b490489fed37ceafd35dd22"
+    },
+    {
+      "path": "assets/sw38/hunter-hit-1.mp3",
+      "bytes": 12332,
+      "sha256": "847052c22016f8b9cda6cc16e819447ab14ddcdb5cd58f4e735720da6d5d8b2d"
+    },
+    {
+      "path": "assets/sw38/hunter-hit-2.mp3",
+      "bytes": 10796,
+      "sha256": "3fa53c5b6c35fa26c68945ea857da3150e299b103e19b2c6b8b1a6e0a7db49f1"
+    },
+    {
+      "path": "assets/sw38/hunter-launch-1.mp3",
+      "bytes": 8492,
+      "sha256": "fb1400b5bc75ed4e1a775b81375d253cc90321f6550f1be95397ef764ee24da0"
+    },
+    {
+      "path": "assets/sw38/hunter-launch-2.mp3",
+      "bytes": 7340,
+      "sha256": "5fb6b5eb9d52ea9669221d8ce910ce8969b52c9efdfef8cc36a1311ac46c3fee"
+    },
+    {
+      "path": "assets/sw38/hwando-hit-1.mp3",
+      "bytes": 9260,
+      "sha256": "077e2b8344cc467168361dedae15b20d02801f035bbe2e48fc63bc837cda92b2"
+    },
+    {
+      "path": "assets/sw38/hwando-hit-2.mp3",
+      "bytes": 9644,
+      "sha256": "64bbadee3fcc75aba1bcc8b51047647cc650d813691741f2ba03b15dbc185e01"
+    },
+    {
+      "path": "assets/sw38/hwando-launch-1.mp3",
+      "bytes": 8492,
+      "sha256": "e77956f8308bbcbb398fddfa9c9972e465d505bcb345c8f678f0ba8a3dcd4b7d"
+    },
+    {
+      "path": "assets/sw38/hwando-launch-2.mp3",
+      "bytes": 8492,
+      "sha256": "67b80fc999c1d1be65d46ce05c4b4aa005ebb9c37188bc5e7226c894b1bfa578"
+    },
+    {
+      "path": "assets/sw38/lauren-hit-1.mp3",
+      "bytes": 12332,
+      "sha256": "02865fa9eebddeb97393edc91435c0262bcce260d5239a92a7ed0bbc15e52366"
+    },
+    {
+      "path": "assets/sw38/lauren-hit-2.mp3",
+      "bytes": 12332,
+      "sha256": "c4bc9ad84c67d212ce7eb2c4f701e48ea58405ea9687d47be6eedc303e53ed2e"
+    },
+    {
+      "path": "assets/sw38/lauren-launch-1.mp3",
+      "bytes": 8492,
+      "sha256": "8957291ce4348d4a2cc21f632a2127169cce9ecd371bc9cad4fb9f7d77323e9f"
+    },
+    {
+      "path": "assets/sw38/lauren-launch-2.mp3",
+      "bytes": 8492,
+      "sha256": "7608c935412dcff0dab0dbe11fc4e13a5b08288ccd4e4ab13bff5ccddfea49fe"
+    },
+    {
+      "path": "assets/sw38/michaela-hit-1.mp3",
+      "bytes": 12332,
+      "sha256": "d4c27e36fca814de3a01fbf9f5cd5d3877ad9f6efccb85b52d48e3e163cb6afb"
+    },
+    {
+      "path": "assets/sw38/michaela-hit-2.mp3",
+      "bytes": 12332,
+      "sha256": "54fe8c6e5088a8fcbaa9f28fad8ab6b3479e03563f810d6007d8e6f5056823fb"
+    },
+    {
+      "path": "assets/sw38/michaela-launch-1.mp3",
+      "bytes": 6188,
+      "sha256": "01114a1e65dbd663b8a7553380e97a48c8f0638761e17cb10bc7b775c36ed84b"
+    },
+    {
+      "path": "assets/sw38/michaela-launch-2.mp3",
+      "bytes": 8492,
+      "sha256": "466a46888cd55ae3cc8c3e0e7bcf423d03f0702f25df36d77fd21a0fb462fcdd"
+    },
+    {
+      "path": "assets/sw38/neon-hit-1.mp3",
+      "bytes": 4268,
+      "sha256": "e59e725803e2258a62f604a1ab3ca93bec421fb28ba7b5e8fcbec48329fb45de"
+    },
+    {
+      "path": "assets/sw38/neon-hit-2.mp3",
+      "bytes": 4268,
+      "sha256": "e491c7446356f554e2ba4cf087cf0ffc6ef75e21ed98e957dc8e7ca6be5e697d"
+    },
+    {
+      "path": "assets/sw38/neon-launch-1.mp3",
+      "bytes": 3500,
+      "sha256": "123d6ea7e68b95d8f999f539d53270e549c80450f4c97372c18e6ff04d043947"
+    },
+    {
+      "path": "assets/sw38/neon-launch-2.mp3",
+      "bytes": 3500,
+      "sha256": "ac92884bbc8c6c8e843b7692984bc093fd802d2e9c33513f7036b37d55c7d5c5"
+    },
+    {
+      "path": "assets/sw38/persona-hit-1.mp3",
+      "bytes": 9644,
+      "sha256": "82616aa84b6309fa83f63a4b5392408979bdab740a1010b5ac57dee76d804f2b"
+    },
+    {
+      "path": "assets/sw38/persona-hit-2.mp3",
+      "bytes": 12332,
+      "sha256": "02fabbe98656b212300a5c93229af0c28e4c242aa28cb0549174dec99f8d0070"
+    },
+    {
+      "path": "assets/sw38/persona-launch-1.mp3",
+      "bytes": 8492,
+      "sha256": "5c7971b514ebeb01ebeafa6998e84b23e06334aaebc3a8596f1db2aa2fe2afef"
+    },
+    {
+      "path": "assets/sw38/persona-launch-2.mp3",
+      "bytes": 6956,
+      "sha256": "52088f2fd6232bd361d0a8dbb21c4467e8e51cfd405964aab9228b6326fde0a7"
+    },
+    {
+      "path": "assets/sw38/seoha-hit-1.mp3",
+      "bytes": 4268,
+      "sha256": "da605ae81491ab35c079b2e5a31e4636f0118e74e4acbf81bb57048a316967b9"
+    },
+    {
+      "path": "assets/sw38/seoha-hit-2.mp3",
+      "bytes": 8492,
+      "sha256": "0956f79c4ec77dd380133ba69850b2504812695cceda12205470960b9b058e16"
+    },
+    {
+      "path": "assets/sw38/seoha-launch-1.mp3",
+      "bytes": 6956,
+      "sha256": "d18f59c43e05c4f1ea6094119eff401e3e09b6e3424dd6a26ef71fb9311c5050"
+    },
+    {
+      "path": "assets/sw38/seoha-launch-2.mp3",
+      "bytes": 8492,
+      "sha256": "6ba8196ff951884e331d7618e2dbf719e495bb2a11dbf4069d0cedd057080e83"
+    },
+    {
+      "path": "assets/sw38/slayer-hit-1.mp3",
+      "bytes": 12332,
+      "sha256": "e8ce795c4b91857f6796133c79b413c0dda24ced13f04ac3ced7d25882003712"
+    },
+    {
+      "path": "assets/sw38/slayer-hit-2.mp3",
+      "bytes": 12332,
+      "sha256": "ddfc2e2fb7c6249f86cc391c17f0b664541f6896cebf6b2bbc9a581ff990bc1f"
+    },
+    {
+      "path": "assets/sw38/slayer-launch-1.mp3",
+      "bytes": 8492,
+      "sha256": "af8aae8cf1cf2552a4f6607daaa9ee00c7162b9fe96c76c7724b56ef31f04b27"
+    },
+    {
+      "path": "assets/sw38/slayer-launch-2.mp3",
+      "bytes": 8492,
+      "sha256": "aaa8d8c346a0615136ed02b73e7c5ebb136913c209d9529da4e4e1078cc92531"
+    },
+    {
       "path": "assets/u2/drone_laser.png",
       "bytes": 152874,
       "sha256": "4eee900ae6c356f8814c3108016949922003fafc36378621926d387d8ac6e120"
@@ -91684,8 +91884,8 @@
     },
     {
       "path": "sfx-mix-r993.js",
-      "bytes": 15631,
-      "sha256": "e665ebd99416e258f458a50f88b3012c40480e7b91b61a551efcd7034b071cca"
+      "bytes": 15815,
+      "sha256": "be00400ad51ca35a26417436a78292c2711fd8fdecb934c9210d6c027238564b"
     },
     {
       "path": "sfx-punch-r1026.js",
@@ -91824,8 +92024,8 @@
     },
     {
       "path": "spirit-beast-passive.js",
-      "bytes": 18074,
-      "sha256": "7e3984f64bd197de338d3adc066e5c4f8e2c61df267fb47e7ab59d3157fe81bc"
+      "bytes": 19907,
+      "sha256": "8698e0fdf5e255080fe42b6e3928622112ee9fca82c4c0372bdf25835426ff27"
     },
     {
       "path": "spirit-beast-render.js",
@@ -92413,8 +92613,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18482,
-  "totalBytes": 2508711672,
+  "fileCount": 18522,
+  "totalBytes": 2509051833,
   "webHTMLSha256": "fd90f7afb4da46819bfdda978338d8ea6f6f0a81c5bcd832dbf3b8b62d2540a7",
   "largest": [
     {

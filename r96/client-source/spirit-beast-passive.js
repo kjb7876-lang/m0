@@ -24,6 +24,43 @@
     ego: beast('thunderbird', '적뢰 천둥새', '번개를 두르고 활강해 광역 충격', 'swoop', 2.55, 1.28, 1.28, 12, 2.1)
   });
 
+  // Keep the two events on separate cooldowns. The game's sound() owns
+  // variant rotation, mixing, voice limits and cancellation on scene change.
+  let warmContext, warmHero;
+  function canHear() {
+    return typeof settings === 'object' && settings?.sound && settings.volume > 0 &&
+      typeof audioUnlocked !== 'undefined' && audioUnlocked &&
+      typeof audioContext !== 'undefined' && audioContext?.state === 'running' &&
+      typeof soundProfiles === 'object' && soundProfiles && !paused();
+  }
+  function profiles(hero, phase) {
+    const kind = 'sw38_' + hero + '_' + phase;
+    if (!soundProfiles[kind]?.length) {
+      soundProfiles[kind] = [1, 2].map(n => ({
+        key: kind + '_' + n, path: 'assets/sw38/' + hero + '-' + phase + '-' + n + '.mp3',
+        gain: phase === 'launch' ? .72 : .9, r541: true
+      }));
+    }
+    return kind;
+  }
+  function warmSounds(hero) {
+    if (!canHear() || typeof audioBuffer !== 'function' ||
+        (warmHero === hero && warmContext === audioContext)) return;
+    warmContext = audioContext;
+    warmHero = hero;
+    // Only the unlocked local form. Failed preloads can retry at playback.
+    for (const phase of ['launch', 'hit']) {
+      for (const row of soundProfiles[profiles(hero, phase)]) {
+        try { audioBuffer(row.path)?.catch?.(() => {}); } catch (_) { /* optional audio */ }
+      }
+    }
+  }
+  function cue(hero, phase) {
+    if (!canHear() || typeof sound !== 'function') return;
+    try { sound(profiles(hero, phase))?.catch?.(() => {}); }
+    catch (_) { /* Audio failure must never interrupt the volley or damage. */ }
+  }
+
   const live = [], seen = new Set();
   const stats = {rolls: 0, spawns: 0, launches: 0, impacts: 0, damagingHits: 0, misses: 0};
   let companion, owner, arena, region, plane, identity, readyAt = -Infinity, lastTime, warmed;
@@ -189,6 +226,7 @@
       shot: ++c.sent, progress: 0, x, y, sx: x, sy: y, dx, dy, lift: c.lift, startLift: c.lift, radius: spec.radius,
       target, range, age: 0, distance: 0, damage: c.damage / VOLLEY.length, owner: c.owner, scene: c.scene, spec});
     stats.launches++;
+    cue(c.hero, 'launch');
   }
   function summon(p, target, h) {
     const attack = typeof attackPower === 'function' ? attackPower() : 0;
@@ -262,6 +300,8 @@
         if (Number.isFinite(max) && max > v.owner.hp) v.owner.hp = Math.min(max, v.owner.hp + Math.min(max * .025 / VOLLEY.length, v.damage * .16));
       }
     } finally { dealing = false; }
+    // A single audible contact even when all eight targets take damage.
+    if (hits && scene() === v.scene && current() === v.owner && v.owner.hp > 0) cue(v.hero, 'hit');
   }
   function advance(v, dt) {
     v.age += dt;
@@ -308,6 +348,7 @@
     if (paused()) return;
     if (warmed === undefined || t >= warmAt) {
       const id = eligibleId();
+      if (id) warmSounds(h);
       const renderer = window.SpiritBeastRender;
       if (id && renderer?.preload && (id !== warmed || renderer.needsPreload?.(id))) renderer.preload(id);
       warmed = renderer ? id : null; warmAt = t + .5;

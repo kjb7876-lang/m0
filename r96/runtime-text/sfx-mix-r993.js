@@ -33,6 +33,8 @@
   ['투사체','shot',/^(swEnemy|r546EnemyShot$)/,-43,.05,1.2,2,'mid'],
   ['타격','atk',/^(attack$|rc141TreeWeapon5$|sw(Metal|Heavy|Ranged|Lightning|Holy|Space)$|r546Atk_|r787Atk_|r542Bow$)/,-38,.035,1,5,'high'],
   ['스킬','tick',/^(r972_|r975Ilseom)/,-43,.05,1.2,3,'mid'],
+  // 영물은 7초에 3발만 쏜다. 일반 피격음과 동시 발생해도 별도로 받고 재생 우선순위는 유지한다.
+  ['스킬','tick',/^sw38_/,-43,.05,1.2,3,'high'],
   ['스킬','awake',/^(awake$|r546Awake$|rc141TimeAwakening5$)/,-36,.01,.5,10,'impact'],
   ['스킬','cast',/^(special$|r546Sp_|r787Sk_|sw(Dark|Energy|LightningSkill|HolySkill)$|blink$|dodge$|parry$|ego$|r546(Blink|Dodge|Parry|Ego)$|rc141(KairoTick5|ResonanceEnergy5)$)/,-37.5,.02,.8,6,'high'],
   ['패시브·회복','heal',/^swHeal$/,-42,.02,.5,5,'high'],
