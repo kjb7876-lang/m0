@@ -38103,14 +38103,34 @@
       "sha256": "4891202430ee27b8547850cb06d4802755ea273b99f8596ad28879bd5a44dfa5"
     },
     {
-      "path": "assets/r1814/slayer-w-slash-a.webp",
-      "bytes": 299678,
-      "sha256": "5bf0290cde2883ab725ba4c0871ad098ec5cd76febe7ad9d6906cb58d60ceafa"
+      "path": "assets/r1814/slayer-bloodwave-a.webp",
+      "bytes": 209886,
+      "sha256": "2448a478dfc33af53f97aeb05178b067fec28d3eaaabd66d129b0b60c8b33ca8"
     },
     {
-      "path": "assets/r1814/slayer-w-slash-b.webp",
-      "bytes": 309830,
-      "sha256": "7a118b1f6b8432bdd6a61ac802ac2f07b038864bd43100fa008500a626a55134"
+      "path": "assets/r1814/slayer-bloodwave-b.webp",
+      "bytes": 229272,
+      "sha256": "6ff35cc50fa46839fa1bf2853bd8b82364c4eefdf61c1df0eefa3229f80ece9a"
+    },
+    {
+      "path": "assets/r1814/slayer-bloodwave-c.webp",
+      "bytes": 341136,
+      "sha256": "43f1ffc7c2b3d4dfb53cc8c7c02ac1766da8d4acf3f50d8fa38ed648088c9497"
+    },
+    {
+      "path": "assets/r1814/slayer-w-ignite-back.webp",
+      "bytes": 254062,
+      "sha256": "b880196476635594baf17e799a857f7656736ec5cfab3f1b9da0ca1b898cbd65"
+    },
+    {
+      "path": "assets/r1814/slayer-w-ignite-front.webp",
+      "bytes": 118430,
+      "sha256": "f6581190db36e4e7adb49f78d3712dd371e231234b2c395165585f8124fd89d5"
+    },
+    {
+      "path": "assets/r1814/slayer-w-pool.webp",
+      "bytes": 201274,
+      "sha256": "c19493a5622e73653110f17abf521982522b2a7b2dbf71f23558adef914ac114"
     },
     {
       "path": "assets/r184/s06/index.json",
@@ -92549,8 +92569,8 @@
     },
     {
       "path": "slayer-waves-r1812.js",
-      "bytes": 25386,
-      "sha256": "efc943995a93c057e93668932c747f25983d3edd9f8d5c5953f479828c81c2ac"
+      "bytes": 25997,
+      "sha256": "ee4f4edd8d38308234b4795e51ba27f4db2af73416f1232e811d274811704959"
     },
     {
       "path": "sloth-throw-r1258.js",
@@ -92879,8 +92899,8 @@
     },
     {
       "path": "tower-slayer-r1813.js",
-      "bytes": 17957,
-      "sha256": "266061037758d881951a80828a5f0b9c863c4527eea839c9249a41698aa4a916"
+      "bytes": 18514,
+      "sha256": "3379b92fdb616ac599ec156b9d97a9898ef205798b8526c83caa3ec88831efa4"
     },
     {
       "path": "tower-summon-r1489.js",
@@ -93163,8 +93183,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18632,
-  "totalBytes": 2525351947,
+  "fileCount": 18636,
+  "totalBytes": 2526097667,
   "webHTMLSha256": "34f191a91d44f39fc92b6dc5d1cdf5641c21228ac6a42a3ce97a3d5fb2677ecc",
   "largest": [
     {

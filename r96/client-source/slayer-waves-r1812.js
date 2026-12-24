@@ -13,22 +13,24 @@
 //  이 파일이 주는 피해는 R425 와 같은 출처(kind r425)라 오라 연쇄 폭발을 새로 일으키지 않는다.
 //  협동(R62, R1814): 피해는 방장만 계산한다. 방장은 파동·검기를 숫자만 든 기록(effects)으로, 몸에 붙은 기술의 때는 몸의 공개 칸(storyWER.buffs.r1814)으로 남기고
 //   친구는 받은 기록과 방장 시각으로 같은 그림을 그린다. 협동의 옛 R 은 3.3칸 안을 공격력 1배씩 일곱 번 베었으므로 그 안의 총량(7배)은 지키고, 그 밖은 혼자 할 때와 같다.
-//  그림: assets/r1812(자체 제작 프레임 시트, scripts/r1812-blood-sheets.py). 회오리·회전 고리는 R585·R587 Dots 시트를 그대로 쓴다.
+//  그림: 검기·W 시전 앞뒤·발밑 고리는 모두 Dots 가 그린 assets/r1814(SW-2D-R1812 A~E). 회오리·회전 고리는 R585·R587 Dots 시트를 그대로 쓴다.
 //  끄기: localStorage['storyworld.r1812.slayerWaves']='{"on":false}' (옛 십자가 R·옛 W 그림으로 돌아감). 점검: window.__STORYWORLD_SLAYER_WAVES_R1812__.inspect()
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_SLAYER_WAVES_R1812__)return;
-const REV='R1812-slayer-waves-1',KEY='storyworld.r1812.slayerWaves',HERO='slayer',TAU=Math.PI*2,DIR='assets/r1812/';
+const REV='R1812-slayer-waves-1',KEY='storyworld.r1812.slayerWaves',HERO='slayer',TAU=Math.PI*2;
 const RULE=Object.freeze({
  r:Object.freeze({at:Object.freeze([.32,.66,1.02]),reach:Object.freeze([8.5,8.5,9.2]),grow:Object.freeze([1,1,1.18]),dirs:8,life:.78,pad:.35,mult:.6,tornado:.15,tornadoLife:.95,tornadoReach:7.6,tornadoR:.9,bleed:.06,aura:1.15,shake:Object.freeze([2.5,3,5.5]),coop:Object.freeze({near:3.3,mult:2.07})/* 세 번 × (2.07+회오리 .15) + 출혈 .3 = 6.96배. 옛 일곱 번(7배)을 넘지 않는다 */}),
  w:Object.freeze({time:7,reach:6.5,life:.46,tail:.12,mult:.45,half:.75,gap:.12,cap:12})});
 const sheetOf=(p,cw,ch,cols,frames,px,py,o={})=>Object.freeze({p,cw,ch,cols,frames,px,py,...o});
 const S=Object.freeze({
- // 검기: 칸의 +x 가 날아가는 쪽, y 가 칼이 지나간 쪽. (px,py) = 날 끝이 가장 앞선 자리
- a:sheetOf(DIR+'slayer-bloodwave-a.webp',192,288,6,24,.74,.5),b:sheetOf(DIR+'slayer-bloodwave-b.webp',192,288,6,24,.74,.5),
- // R 의 고리용: 활이 얕은(bow = 날 끝이 뒤로 처진 만큼, 칸 폭 기준) '끊어진 호'. R1813: 안쪽 톱니가 고르게 커 날개처럼 보이던 것을 얇은 날·들쭉날쭉한 가닥·핏방울로 새로 구움(심사 권고)
- ra:sheetOf('assets/r1813/slayer-r-bloodwave-a.webp',256,384,6,24,.74,.5,{bow:.281}),rb:sheetOf('assets/r1813/slayer-r-bloodwave-b.webp',256,384,6,24,.74,.5,{bow:.257}),
- ib:sheetOf(DIR+'slayer-w-ignite-back.webp',224,256,6,24,.5,.82,{fps:30}),if:sheetOf(DIR+'slayer-w-ignite-front.webp',224,256,6,24,.5,.82,{fps:30}),
- pool:sheetOf(DIR+'slayer-w-pool.webp',256,128,4,16,.5,.5,{fps:12}),
+ // 검기: Dots 가 그린 수묵 피 검기(SW-2D-R1812 A·B·F). a·b = W 와 R 첫째·둘째 파동, c = 가장 넓은 R 셋째 파동. 앞날의 모서리만 둥근 활로 폈다(scripts/r1814-dots-sheets.py)
+ //  칸의 +x 가 날아가는 쪽, y 가 칼이 지나간 쪽. (px,py) = 앞날이 가장 앞선 자리, tip = 날 끝까지(칸 높이 기준), bow = 날 끝이 뒤로 처진 만큼(칸 폭 기준)
+ a:sheetOf('assets/r1814/slayer-bloodwave-a.webp',192,288,6,24,.74,.5,{bow:.18,tip:.34}),b:sheetOf('assets/r1814/slayer-bloodwave-b.webp',192,288,6,24,.74,.5,{bow:.19,tip:.34}),
+ c:sheetOf('assets/r1814/slayer-bloodwave-c.webp',256,384,6,24,.74,.5,{bow:.19,tip:.34}),
+ // W 를 켤 때 발밑에서 솟아 몸을 감는 피(Dots C·D, 몸 뒤와 앞)
+ ib:sheetOf('assets/r1814/slayer-w-ignite-back.webp',224,256,6,24,.5,.82,{fps:30}),if:sheetOf('assets/r1814/slayer-w-ignite-front.webp',224,256,6,24,.5,.82,{fps:30}),
+ // 7초 동안 발밑에서 숨 쉬듯 커졌다 작아지는 피의 고리(Dots E)
+ pool:sheetOf('assets/r1814/slayer-w-pool.webp',256,128,4,16,.5,.5,{fps:12}),
  tb:sheetOf('assets/r585/slayer-q-tornado-back.webp',192,192,6,20,.5,232/256,{fps:24}),tf:sheetOf('assets/r585/slayer-q-tornado-front.webp',192,192,6,20,.5,232/256,{fps:24}),
  sb:sheetOf('assets/r587/slayer-q-thorn-back.webp',192,192,6,24,.5,150/256,{fps:40}),sf:sheetOf('assets/r587/slayer-q-thorn-front.webp',192,192,6,24,.5,150/256,{fps:40}),
  hit:sheetOf('assets/r587/slayer-hit.webp',192,192,6,24,132/256,158/256,{fps:34})});
@@ -110,8 +112,11 @@ function cell(s,f,paint,own,al,gloss=0){const im=img(s.p);if(!im||f<0||f>=s.fram
 function plane(angle,tilt,u){const f=scr(Math.cos(angle),Math.sin(angle),u),s=scr(-Math.sin(angle),Math.cos(angle),u),at=k=>[s[0]*Math.cos(k),s[1]*Math.cos(k)-Math.sin(k)*UP*u],face=k=>{const q=at(k);return Math.abs(f[0]*q[1]-f[1]*q[0])/(Math.hypot(...f)*Math.hypot(...q)||1)*Math.min(1,Math.hypot(...q)/(u*.62));};
  let k=tilt;for(let i=1;face(k)<.5&&i<24;i++)k=tilt+(i&1?1:-1)*Math.ceil(i/2)*.1;return{f,s:at(k),k};}
 const MAX=.66;/* 시전·날아가는 이펙트의 상한(R1475 기본 .666). 날아가는 검기·회오리는 kind 'projectile'(R1369 가 '투사체'로 보아 적중 이펙트처럼 .16초 만에 옅어지지 않는다) */
-function drawWave(o){const u=o.u,q=project(o.x,o.y),L=plane(o.angle,o.tilt,U()),s=o.sheet||(o.v?S.b:S.a),half=o.wide/s.ch,len=o.long/s.cw,lift=Math.max(o.lift,Math.abs(Math.sin(L.k))*o.wide*.5*UP*U()*.86),m=o.flip?-1:1;
- return cell(s,Math.min(s.frames-1,Math.floor(u*s.frames)),c=>c.transform(L.f[0]*len,L.f[1]*len,L.s[0]*half*m,L.s[1]*half*m,q.x,q.y-lift),{kind:'projectile',id:'r1812:'+o.name+':'+o.id%256,x:o.x,y:o.y},MAX*o.al,o.gloss??.34);}
+const SPAN=1.22;/* 이 그림은 날이 칸 높이의 4분의 3만 차지한다 → wide 가 화면의 날 길이가 되게 */
+/* 24칸 가운데 앞 5칸은 모이고 15칸부터 흩어진다 → 태어날 때와 닿는 거리 끝에서만 그 칸들을 쓰고, 날아가는 동안은 가득 펼친 칸으로 */
+const phase=u=>u<.12?u/.12*.21:u<.76?.21+(u-.12)/.64*.42:.63+(u-.76)/.24*.37;
+function drawWave(o){const u=o.u,q=project(o.x,o.y),L=plane(o.angle,o.tilt,U()),s=[S.a,S.b,S.c][o.v],half=o.wide*SPAN/s.ch,len=o.long/s.cw,lift=Math.max(o.lift,Math.abs(Math.sin(L.k))*o.wide*.5*UP*U()*.86),m=o.flip?-1:1;
+ return cell(s,Math.min(s.frames-1,Math.floor(phase(u)*s.frames)),c=>c.transform(L.f[0]*len,L.f[1]*len,L.s[0]*half*m,L.s[1]*half*m,q.x,q.y-lift),{kind:'projectile',id:'r1812:'+o.name+':'+o.id%256,x:o.x,y:o.y},MAX*o.al,o.gloss??.34);}
 // 친구 쪽 기록은 최대 .27초 늦게 온다. 몸에서 떨어진 자리에 불쑥 나타나지 않게, 처음 본 순간부터 몸에서 떠나 .25초 안에 제자리를 따라잡는다
 const late=new Map();
 function shown(d){const t=T()-d.t0;if(!away())return t;let s=late.get(d.id);if(!s||t+.05<s.d){s={at:T(),d:clamp(t,0,.3)};late.set(d.id,s);if(late.size>64)late.delete(late.keys().next().value);}const k=clamp((T()-s.at)/.25,0,1);return t-s.d*(1-k)*(1-k);}
@@ -120,13 +125,13 @@ const birth=d=>d<1.8?.34*clamp((d-.4)/.5,0,1):lerp(.34,1,clamp((d-1.8)/.9,0,1)),
 function drawVolley(v){const t=shown(v),H=AH(),g=RULE.r.grow[v.i];if(t<0||t>RULE.r.tornadoLife)return;
  for(const s of shotsOf(v)){const wave=s.kind==='wave',c=Math.cos(s.angle),n=Math.sin(s.angle),d=Math.min(wave?reachAt(v,t):spinAt(t),s.stop?s.stop[1]:99),x=v.x+c*d,y=v.y+n*d,end=s.stop?clamp(1-(t-s.stop[0])/.16,0,1):1;
   /* 폭은 이웃과 날 길이의 4분의 1 넘게 떨어지게 거리로 막고, 길이는 폭에 묶어 어느 거리에서나 같은 납작한 호로 둔다(손그림의 끊어진 초승달) */
-  if(wave){const u=t/RULE.r.life,wide=Math.min((.9+d*.35)*g,d*.6);if(u<1)drawWave({id:s.id,name:'wave',x,y,angle:s.angle,tilt:0,u,v:s.v,flip:s.flip,sheet:s.v?S.rb:S.ra,gloss:.14,wide,long:wide*.8,lift:H*.34,al:end*birth(d)});}
+  if(wave){const u=t/RULE.r.life,wide=Math.min((.9+d*.35)*g,d*.6);if(u<1)drawWave({id:s.id,name:'wave',x,y,angle:s.angle,tilt:0,u,v:v.i===2?2:s.v,flip:s.flip,gloss:.14,wide,long:wide*.8,lift:H*.34,al:end*birth(d)});}
   else{const a=clamp((RULE.r.tornadoLife-t)*4,0,1)*end*Math.min(birth(d),.62),/* 여덟이 용수철처럼 줄지어 보이지 않게 크기·칸·좌우를 저마다 달리한다. 초승달이 주인공이라 옅게 */z=(s.id*.618034)%1,mir=s.id&2?-1:1,w=(.81+.38*z)*H*(.98+.1*v.i)*2.05*256/211*.62*Math.min(1,.45+t*4)/192,q=project(x,y),own={kind:'projectile',id:'r1812:whirl:'+s.id%256,x,y};for(const k of low()?[S.tf]:[S.tb,S.tf])cell(k,(Math.floor(t*k.fps)+Math.floor(z*k.frames))%k.frames,c=>c.transform(w*mir,0,0,w,q.x,q.y),own,MAX*a,k===S.tf?.2:0);}}}
 function drawBlade(s){const t=shown(s),u=t/(RULE.w.life+RULE.w.tail),d=bladeNow(s,t);if(u>=0&&u<1)drawWave({id:s.id,name:'blade',x:s.ox+Math.cos(s.angle)*d,y:s.oy+Math.sin(s.angle)*d,angle:s.angle,tilt:s.tilt,u,v:s.v,flip:s.flip,wide:4.4,long:3.5,lift:AH()*.42,al:s.stop?clamp(1-(t-s.stop[0])/.14,0,1):1});}
 function drawMark(f){const s=S.hit,d=AH()*1.15/s.cw,q=project(f.x,f.y);cell(s,Math.floor(f.age*s.fps),c=>c.transform(f.flip?-d:d,0,0,d,q.x,q.y-AH()*.45),{id:'r1812:hit',x:f.x,y:f.y},MAX*(f.k??1));}
 // W 의 처형 일격: 코드로 그은 기둥·흰 줄 대신 같은 검기가 머리 위에서 내려꽂히고, 닿으면 피가 튄다. R586 이 그리기만 물어보고 피해·때는 그대로다
 const EXEC={fall:.2,rest:.34};
-function drawExec(f){if(!on||!img(S.b.p))return false;const t=f.age||0,H=AH(),q=project(f.x,f.y),u=clamp(t/EXEC.fall,0,1),own={kind:'projectile',id:'r1812:exec',x:f.x,y:f.y},s=S.b,w=H*1.5/s.ch,l=H*2.1/s.cw,y=q.y-H*2.5*(1-u*u)-H*.06,k=t<EXEC.fall?u*.42:.42+(t-EXEC.fall)/EXEC.rest*.58;
+function drawExec(f){if(!on||!img(S.b.p))return false;const t=f.age||0,H=AH(),q=project(f.x,f.y),u=clamp(t/EXEC.fall,0,1),own={kind:'projectile',id:'r1812:exec',x:f.x,y:f.y},s=S.b,w=H*1.5*SPAN/s.ch,l=H*2.1/s.cw,y=q.y-H*2.5*(1-u*u)-H*.06,k=t<EXEC.fall?u*.42:.42+(t-EXEC.fall)/EXEC.rest*.58;
  if(k<1)cell(s,Math.floor(k*s.frames),c=>c.transform(0,l,w,0,q.x,y),own,MAX*clamp(t/.05,0,1),.34);
  if(t>=EXEC.fall){const h=S.hit,d=H*1.5/h.cw;cell(h,Math.floor((t-EXEC.fall)*h.fps),c=>c.transform(d,0,0,d,q.x,q.y-H*.4),{id:'r1812:exec-hit',x:f.x,y:f.y},MAX);}return true;}
 /* W 가 끝나기 1초 전부터 발밑 고리가 세 번 깜빡여 끝을 알린다(움직임 줄이기면 그대로) */
@@ -139,7 +144,7 @@ function worn(p){const t=T();if(away()){const o=p.hp>0&&p.storyWER?.buffs?.r1814
 function around(p,front){const t=T(),{a,w:b}=worn(p),{x,y,H}=foot(p),own=id=>({id:'r1812:'+id,x:p.x,y:p.y});
  const end=RULE.r.at[2]+.18;if(a>=0&&a<end){const s=front?S.sf:S.sb,i=RULE.r.at.filter(x=>a>=x-1e-6).length,k=H*256/150*(1.2+.16*Math.min(i,2))*(.75+.25*Math.min(1,a/.12))/192;cell(s,Math.floor(a*s.fps)%s.frames,z=>z.transform(k,0,0,k,x,y),own(front?'spin-front':'spin-back'),(front?.42:MAX)*clamp((end-a)/.16,0,1),front?.12:.3);}
  if(!b)return;const w=t-b.t0,left=b.until-t;
- if(!front){const s=S.pool,k=H*2.5/s.cw*Math.min(1,.5+w*2);cell(s,Math.floor(w*s.fps)%s.frames,z=>z.transform(k,0,0,k,x,y),{...own('pool'),groundAligned:true},.5*Math.min(1,w*4,left*3+.02)*ebb(left));}
+ if(!front){const s=S.pool,k=H*2.5/s.cw*Math.min(1,.5+w*2);cell(s,Math.floor(w*s.fps)%s.frames,z=>z.transform(k,0,0,k,x,y),{...own('pool'),groundAligned:true},.6*Math.min(1,w*4,left*3+.02)*ebb(left));}
  const s=front?S.if:S.ib,k=H*2.35/s.ch;cell(s,Math.floor(w*s.fps),z=>z.transform(k,0,0,k,x,y),{...own(front?'ignite-front':'ignite-back'),kind:front?'effect':'scene'},MAX,.3);}
 
 // ── 연결 ──
