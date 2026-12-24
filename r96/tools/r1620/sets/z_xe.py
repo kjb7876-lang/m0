@@ -41,14 +41,13 @@ def end(z,e,dark,w=3.4,clue='wood'): z.d['clue']=clue;z.edge(w,e);z.d['dark']=da
 def s5b():
     """막차가 끊긴 눈 네거리: 전차 한 량이 엇갈린 선로 위에서 눈에 묻혔다. 가로등 하나 아래를 누가 밤새 맴돌았다"""
     z=Z('S-05-B');K=keepof(z);S=Slots(z,K);H=Slots(z)
-    snow(z,[(*pol(a,q),w,h) for a,q,w,h in((20,17,14,11),(66,16,12,10),(112,19,13,11),(158,16,14,10),(206,17,13,11),(250,17,14,11),(296,17,13,12),(338,16,12,10),(45,24,12,10),(90,9,10,8),(0,8,9,8),(225,8,10,8))]);mat_(z,'xe_railcross',C,C,30,30,raw=1,a=.95);obj(z,'xe_snowtram',C-.4,C,pad=-.25);light(z,30.2,33.4,4.6,.15,TRAM);light(z,34.8,31.2,3.6,.13,TRAM)
+    snow(z,[(*pol(a,q),w,h) for a,q,w,h in((20,17,14,11),(66,16,12,10),(112,19,13,11),(158,16,14,10),(206,17,13,11),(250,17,14,11),(296,17,13,12),(338,16,12,10),(45,24,12,10),(90,9,10,8),(0,8,9,8),(225,8,10,8))]);mat_(z,'xe_railcross',C,C,30,30,raw=1,a=.95);obj(z,'xe_snowtram',C-.4,C,pad=-.25);light(z,31.4,33.6,5.0,.14,TRAM)
     x,y=pol(128,11.4);mat_(z,'xe_waitring',x,y,6.4,6.4,raw=1);obj(z,'s5_lamppost',x,y,pad=-.06);light(z,x+.3,y+.5,5.0,.34,WIND)
     for k,p,s in((1,(25.4,3),'n'),(0,(35.0,3),'n'),(3,(3,26.0),'w'),(1,(3,35.2),'w'),(2,(58.4,52),'n')): W_(S,z,'s5_shop%d'%k,p,s,maxd=3.6)
     light(z,25.6,6.2,4.0,.36,WIND);light(z,35.2,6.2,4.0,.38,WIND);light(z,6.2,35.6,4.0,.32,WIND)
     for a,r,n in((312,19.8,'xe_streetclock'),(204,18.6,'xe_snowrick0'),(338,20.4,'xe_snowrick1'),(236,20.8,'s5_epole0'),(160,20.8,'s5_epole0'),(12,20.6,'s5_epole1'),(100,20.8,'s5_snowheap0'),(262,20.0,'s5_snowheap1'),(182,20.8,'s5_snowheap0'),(76,20.4,'s5_policebox')): x,y=pol(a,r);obj(z,n,x,y,pad=-.08)
     x,y=pol(312,19.8);light(z,x+.6,y+.8,3.2,.26,SNOWL);x,y=pol(76,20.4);light(z,x+.6,y+1.0,3.2,.28,WIND)
-    for x,y,t in((44.4,40.2,0),(18.4,20.0,0),(41.6,18.0,1),(20.4,45.4,1),(60.0,58.6,0)): mat_(z,'snowdrift',x,y,6,4,a=.85)
-    for x,y,r,a in((C,C,8.0,.18),(44.0,43.0,7.8,.18),(20.0,20.0,7.8,.18),(43.6,18.4,7.6,.17),(18.4,43.6,7.6,.17),(60.2,59.4,6.0,.22)): light(z,x,y,r,a,SNOWL)
+    for x,y,r,a in((44.0,43.0,7.8,.18),(20.0,20.0,7.8,.18),(43.6,18.4,7.6,.17),(18.4,43.6,7.6,.17),(60.2,59.4,6.0,.22)): light(z,x,y,r,a,SNOWL)
     return end(z,.42,0x0a0e17,3.6,'steel')
 def s5d():
     """불탄 전찻길: 양쪽 집이 다 타고 전찻줄은 엿가락이 되었다. 재 속에서 신문지 몇 장만 멀쩡하다"""
@@ -76,7 +75,6 @@ def s5g():
     W_(S,z,'snowwall',(3,13.6),'w',maxd=3.4);W_(S,z,'darkresid',(3,19.4),'w',maxd=3.6);obj(z,'xe_sentrybox',*lane(20.8,10.8),pad=-.08);obj(z,'s5_snowheap0',*lane(18.0,-9.2),pad=-.12)
     W_(S,z,'darkresid',(30.6,11),'n',maxd=3.8);W_(S,z,'snowwall',(11,31.0),'w',maxd=3.6);W_(S,z,'snowwall',(42,22),'n',maxd=3.8);W_(S,z,'s5_woodpile',(18,38.6),'w',maxd=3.8);obj(z,'s5_epole0',*lane(33.4,-10.8),pad=-.05);obj(z,'s5_jars',*lane(41.8,-11.4),pad=-.08);obj(z,'s5_snowheap1',*lane(35.4,11.0),pad=-.12)
     W_(S,z,'snowwall',(26,46.4),'w',maxd=3.8);W_(S,z,'snowwall',(57.4,37),'n',maxd=4.4);W_(S,z,'darkresid',(37,57.4),'w',maxd=4.2);obj(z,'s5_epole0',*lane(48.4,11.0),pad=-.05);obj(z,'s5_snowheap0',*lane(53.6,-10.4),pad=-.12);obj(z,'xe_sentrybox',*lane(58.0,10.8),pad=-.08)
-    for t,d in((16.6,6.6),(30.2,-7.4),(44.6,7.6),(51.4,-6.8),(39.2,-7.8)): mat_(z,'snowdrift',*lane(t,d),6,4,a=.8)
     for t,a in((60,.14),(48,.17),(36,.20),(24.6,.24)): light(z,t,t,8.0,a,MOONB)
     x,y=lane(20.8,10.8);light(z,x+.4,y+1.2,3.2,.24,SNOWM);light(z,*lane(41,-10.2),4.4,.18,MOONB)
     return end(z,.38,0x070b16,3.2,'wood')
