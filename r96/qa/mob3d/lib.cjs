@@ -7,7 +7,7 @@ const fs=require('fs'),vm=require('vm'),path=require('path'),assert=require('ass
 const ROOT=path.resolve(__dirname,'../../..'),CS=ROOT+'/r96/client-source/',RT=ROOT+'/r96/runtime-text/',KEY='storyworld.r1396.mob3d',D=Math.PI/180;
 const OVER=['mob-3d-r1312.js','mob-3d-r1315.js','mob-3d-r1316.js','mob-3d-r1317.js','mob-3d-r1322.js','mob-3d-r1322c.js','mob-3d-r1329.js','mob-3d-r1330.js','mob-3d-r1338.js','mob-3d-r1343.js','mob-3d-r1382.js','mob-3d-hf-r1410.js'];
 let n=0;const ok=(c,m)=>{assert.ok(c,m);n++;},eq=(a,b,m)=>{assert.strictEqual(a,b,m);n++;},near=(a,b,m,e=1e-6)=>ok(Math.abs(a-b)<=e,m+' '+a+' ≈ '+b);
-const settle=()=>new Promise(r=>setTimeout(r,0)),room0=(id,x={})=>({id,layer:'STORY',enemies:[],...x}),read=f=>fs.readFileSync(f,'utf8');
+const C0=Math.PI/4,settle=()=>new Promise(r=>setTimeout(r,0)),room0=(id,x={})=>({id,layer:'STORY',enemies:[],...x}),read=f=>fs.readFileSync(f,'utf8');
 function world({mode='on',room,webdriver=false}){
  const store=mode?{[KEY]:mode}:{},raf=[],win={__STORYWORLD_SURVIVAL_WINGS_R1430__:{duelSide:()=>null}};
  const three={scene:{add(){}},T:{Vector3:class{}},projection:{height:720},camera:null,commands:{render(){}}};
@@ -23,7 +23,7 @@ async function run(o,e,src){const w=world(o),asked=spy(w);w.draw({id:'t1',hp:9,.
 // 지금 저장소에 있는 새 몹(R1791~)의 표: 종류 → [파일, 이름]
 function siblings(){const s=read(CS+'mob-3d-hf-r1410.js'),o={};for(const m of s.matchAll(/^TABLE\.(\w+)=\['(assets\/r(?:179|180)\d\/[^']+)',\/\(\?!\)\/,'([^']+)',false\]/gm))o[m[1]]=[m[2],m[3]];
  const t=s.match(/const NEW3D=\{([\s\S]*?)\n\};/);if(t)for(const m of t[1].matchAll(/^\s*(\w+):\{glb:'([^']+)',name:'([^']+)'/gm))o[m[1]]=[m[2],m[3]];return o;}
-/* spec: {round,kind,name,zone,glb,art(원화 폴더),src?(2D 가 쓰는 예전 그림들),old?(['r1317:extSignal']),oldGlb?,others?(다른 이름들),mid?:같은 이름의 중간보스가 따로 쓰는 종류,eye:[lo,hi],turn:도, turnMax?,H:[lo,hi],tri?:[lo,hi],float?:떠 있는 몹이면 바닥에서 띄운 최소 높이, low?:바닥 허용, deathLow?, reach?:[lo,hi] 공격이 닿는 순간 몸 앞끝(m, 영웅은 약 .75 앞), hitY?:[lo,hi] 그 끝의 높이} */
+/* spec: {round,kind,name,zone,glb,rim?:부드러운 테(표의 rim:true),mirror?:왼쪽을 볼 때 좌우 뒤집기(표의 mirror:true),art(원화 폴더),src?(2D 가 쓰는 예전 그림들),old?(['r1317:extSignal']),oldGlb?,others?(다른 이름들),mid?:같은 이름의 중간보스가 따로 쓰는 종류,eye:[lo,hi],turn:도, turnMax?,H:[lo,hi],tri?:[lo,hi],float?:떠 있는 몹이면 바닥에서 띄운 최소 높이, low?:바닥 허용, deathLow?, reach?:[lo,hi] 공격이 닿는 순간 몸 앞끝(m, 영웅은 약 .75 앞), hitY?:[lo,hi] 그 끝의 높이} */
 async function suite(S,shape){
  const home=x=>room0(S.zone,x),ART=S.art+(S.artFile||'walk_side6.webp'),SRC=[ART,...(S.src||[]),'r409:o:1'],OLD=S.old||[],oldAsked=q=>q.asked.filter(x=>OLD.includes(x)).length;
  // ① 판정
@@ -37,7 +37,9 @@ async function suite(S,shape){
  for(const src of SRC){const w=world({room:home()}),asked=spy(w),e={id:'t1',hp:9,name:S.name};w.draw(e,src);await settle();asked.length=0;w.gone(e,src);eq(asked.filter(x=>OLD.includes(x)).length,0,'쓰러질 때 옛 모델로 바뀌지 않음 '+src);ok(asked.includes('r1410:'+S.kind),'쓰러질 때도 새 모델 '+src);}
  const sib=siblings();ok(Object.keys(sib).length>=9,'새 몹 표 '+Object.keys(sib).length);for(const [k,[g,nm]] of Object.entries(sib)){ok(fs.existsSync(RT+g),'파일 있음 '+g);if(k!==S.kind){const q=await run({room:home()},{name:nm},'assets/m/other.webp');eq(q.kind,k,'회귀 '+nm);eq(q.neu,1,'회귀 하나만 '+nm);}}
  // ② 표
- {const A=(await run({room:home()},{name:S.name},ART)).api;eq(JSON.stringify(A.shells(S.kind)),JSON.stringify(A.shells('rootTracker')),'바깥 테');eq(sib[S.kind]?.[0],S.glb,'표의 파일');eq(sib[S.kind]?.[1],S.name,'표의 이름');
+ {const A=(await run({room:home()},{name:S.name},ART)).api;if(S.rim){/* 부드러운 테(R2032~): 게임 화면에서 한 점 두께라 흰 점선으로 끊기던 테를 끊기지 않게 넓고 옅게. 먹선과 색은 그대로, 다른 몹의 테도 그대로 */const a=A.shells(S.kind),b=A.shells('rootTracker');eq(JSON.stringify(a[0]),JSON.stringify(b[0]),'먹선 그대로');eq(a.length,b.length,'테 한 겹');eq(a[1].color,b[1].color,'테 색');ok(a[1].width-a[0].width>=.030,'한 점 반보다 넓은 테 '+a[1].width);ok(a[1].opacity>=.35&&a[1].opacity<=.5,'옅은 테 '+a[1].opacity);eq(b[1].width,.024,'다른 몹의 테 그대로');eq(b[1].opacity,.6,'다른 몹의 테 그대로');}
+  else eq(JSON.stringify(A.shells(S.kind)),JSON.stringify(A.shells('rootTracker')),'바깥 테');
+  {/* 왼쪽을 볼 때 거울로(한 손만 내민 몹): 2D 처럼 화면 왼쪽을 보면 좌우를 뒤집고, 앞뒤 경계(±10도)에서는 하던 대로 */const F=A.flipped,R=C0+Math.PI/2,L=C0-Math.PI/2;for(const prev of [false,true]){eq(F(S.kind,L,prev),!!S.mirror,'왼쪽을 볼 때 거울');eq(F(S.kind,R,prev),false,'오른쪽은 그대로');for(const a of [C0,C0+Math.PI,C0+.12,C0-.12])eq(F(S.kind,a,prev),S.mirror?prev:false,'앞뒤 경계에서 튀지 않음');}eq(F(S.kind,L+Math.PI*4,false),!!S.mirror,'몇 바퀴 돌아도 같음');eq(F(S.kind,NaN,true),!!S.mirror,'깨진 방향은 하던 대로');eq(F('rootTracker',L,false),false,'다른 몹은 거울 없음');eq(F('없는몹',L,true),false,'모르는 종류');}eq(sib[S.kind]?.[0],S.glb,'표의 파일');eq(sib[S.kind]?.[1],S.name,'표의 이름');
   const row=read(CS+'mob-3d-hf-r1410.js').match(new RegExp('^\\s*'+S.kind+':\\{.*$','m'))[0],num=k=>{const m=row.match(new RegExp('\\b'+k+':([\\d.]+)'));return m?Number(m[1]):null;};const re=new RegExp(row.match(/size:\/(.+?)\/[,}]/)[1].replace(/\\\//g,'/'));ok(re.test(ART),'크기를 재는 원화 '+re);ok(num('eye')>=S.eye[0]&&num('eye')<=S.eye[1],'눈높이 '+num('eye'));eq(num('strike')??.5,.5,'닿는 순간');
   const T=A.turn,C=Math.PI/4;near(T(S.kind,C),0,'앞에서 그대로');near(T(S.kind,C+Math.PI),0,'뒤에서 그대로');const a=T(S.kind,C+Math.PI/2),b=T(S.kind,C-Math.PI/2);near(a,-b,'왼오른 대칭');near(a,-(S.turn||0)*D,'옆에서 카메라 쪽으로 돌려세움');near(T(S.kind,C+Math.PI/2+Math.PI*4),a,'몇 바퀴 돌아도 같음');eq(T(S.kind,NaN),0,'깨진 방향');ok((S.turn||0)<=(S.turnMax||50),'너무 돌리지 않음');for(let y=-7;y<7;y+=.1)ok(Math.abs(T(S.kind,y+.1)-T(S.kind,y))<.095,'뚝 끊기지 않음 '+y.toFixed(1));eq(T('없는것',1.9),0,'다른 몹은 돌리지 않음');}
  // ③ 파일
