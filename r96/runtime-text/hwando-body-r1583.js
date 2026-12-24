@@ -84,7 +84,7 @@ vB83=position;vE83=normal.x;vF83=normalMatrix*vec3(0.,0.,1.);keen(gl_Position,po
 }`;
 const FRAG=`uniform vec3 diffuse,emissive;uniform float opacity;uniform vec3 uLit,uShade,uFoot,uRim;uniform vec3 uBody;
 #ifdef BLADE83
-uniform vec2 uEdge;uniform vec3 uEdgeC;uniform float uFar;varying vec3 vB83;varying vec3 vF83;varying float vE83;
+uniform vec2 uEdge;uniform vec3 uEdgeC;uniform float uFar,uCut;varying vec3 vB83;varying vec3 vF83;varying float vE83;
 #endif
 #include <common>
 #include <uv_pars_fragment>
@@ -92,6 +92,9 @@ uniform vec2 uEdge;uniform vec3 uEdgeC;uniform float uFar;varying vec3 vB83;vary
 varying vec3 vN83;varying vec3 vV83;varying float vY83;
 ${COMMON}
 void main() {
+#ifdef BLADE83
+ if(vB83.y>uCut)discard;/* 칼집 안 */
+#endif
  vec3 own=enc(diffuse);
 #ifdef USE_MAP
  own*=enc(texture2D(map,vMapUv).rgb);
@@ -118,11 +121,11 @@ void main() {
 #include <colorspace_fragment>
 }`;
 const V3=(T,a)=>new T.Vector3(a[0],a[1],a[2]);
-const makeUniforms=(T,L)=>({uLit:{value:V3(T,L.lit)},uShade:{value:V3(T,L.shade)},uFoot:{value:V3(T,L.foot)},uRim:{value:V3(T,L.rim)},uBody:{value:new T.Vector3(0,L.back,1)},uEdge:{value:new T.Vector2(1,0)},uEdgeC:{value:V3(T,L.edge)},uPx:{value:new T.Vector2(.002,.002)},uMid:{value:new T.Vector4(0,0,0,0)},uThin:{value:new T.Vector4(.02,.0036,1,0)},uFar:{value:0},uGap:{value:.01}});
+const makeUniforms=(T,L)=>({uLit:{value:V3(T,L.lit)},uShade:{value:V3(T,L.shade)},uFoot:{value:V3(T,L.foot)},uRim:{value:V3(T,L.rim)},uBody:{value:new T.Vector3(0,L.back,1)},uEdge:{value:new T.Vector2(1,0)},uEdgeC:{value:V3(T,L.edge)},uPx:{value:new T.Vector2(.002,.002)},uMid:{value:new T.Vector4(0,0,0,0)},uThin:{value:new T.Vector4(.02,.0036,1,0)},uFar:{value:0},uGap:{value:.01},uCut:{value:99}});
 const mark=o=>{const u=o.userData||(o.userData={});u.r1055Skip=true;u.r451=true;};// 맵 수묵(R1055)·국지 조명(R451)은 지형용이다
 // 받은 표준 재질의 복사본에 셰이더 글만 바꿔 끼운다. 원본에는 공용 3D 영웅이 장면마다 투명도를 적고, 여기서 그 값을 따른다. emissive 는 성장 단계 빛(R1510)의 자리
 function paint(T,src,U,blade){const m=src.clone();m.side=T.DoubleSide;m.forceSinglePass=true;m.alphaTest=0;m.emissive?.setRGB?.(0,0,0);m.vertexColors=false;if(m.map)m.map.anisotropy=4;
- m.defines={...m.defines};if(blade)m.defines.BLADE83='';m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.vertexShader=VERT;s.fragmentShader=FRAG;};m.customProgramCacheKey=()=>'r1583-look-2'+(blade?'-blade':'');m.userData={...src.userData,[PAINT]:true};m.needsUpdate=true;return m;}
+ m.defines={...m.defines};if(blade)m.defines.BLADE83='';m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.vertexShader=VERT;s.fragmentShader=FRAG;};m.customProgramCacheKey=()=>'r1583-look-3'+(blade?'-blade':'');m.userData={...src.userData,[PAINT]:true};m.needsUpdate=true;return m;}
 
 // ── 먹선 ── 화면에서 px 만큼 부풀린 뒷면. 갈라진 꼭짓점은 같은 자리끼리 법선을 합쳐 틈이 없다
 const raw=A=>A.isInterleavedBufferAttribute?{a:A.data.array,s:A.data.stride,o:A.offset}:{a:A.array,s:A.itemSize,o:0};
@@ -135,9 +138,9 @@ function outward(T,g){const w=weld(g),v=version(g);if(w.version===v)return;w.ver
  for(let i=0;i<n;i++){const j=w.id[i]*3,f=127/(Math.hypot(sum[j],sum[j+1],sum[j+2])||1);for(let c=0;c<3;c++)o.array[i*4+c]=Math.round(sum[j+c]*f);}o.needsUpdate=true;}
 // three 는 뒷면 재질(FLIP_SIDED)에서 면 방향을 한 번 뒤집는다. 되돌리지 않으면 선이 몸 안쪽으로 밀려 얼굴 둘레를 덮고 바깥 둘레는 끊긴다
 function outline(T,mesh,U,rgb,px,name,blade){outward(T,mesh.geometry);
- const m=new T.ShaderMaterial({side:T.BackSide,transparent:true,uniforms:{uPx:U.uPx,uGap:U.uGap,uMid:U.uMid,uThin:U.uThin,uFar:U.uFar,uW:{value:px},uC:{value:V3(T,rgb)},uA:{value:1}},vertexShader:`#include <common>
+ const m=new T.ShaderMaterial({side:T.BackSide,transparent:true,uniforms:{uPx:U.uPx,uGap:U.uGap,uMid:U.uMid,uThin:U.uThin,uFar:U.uFar,uCut:U.uCut,uW:{value:px},uC:{value:V3(T,rgb)},uA:{value:1}},vertexShader:`#include <common>
 #include <skinning_pars_vertex>
-attribute vec3 r1583Out;${blade?KEEN+'uniform float uFar;varying float vI83;':'uniform vec2 uPx;'}uniform float uW,uGap;
+attribute vec3 r1583Out;${blade?KEEN+'uniform float uFar;varying float vI83,vC83;':'uniform vec2 uPx;'}uniform float uW,uGap;
 void main() {
 vec3 objectNormal=r1583Out;
 #include <skinbase_vertex>
@@ -146,16 +149,16 @@ vec3 objectNormal=r1583Out;
 #include <begin_vertex>
 #include <skinning_vertex>
 #include <project_vertex>
-${blade?'keen(gl_Position,position);vI83=uFar*smoothstep(.100,.108,position.y);':''}
+${blade?'keen(gl_Position,position);vI83=uFar*smoothstep(.100,.108,position.y);vC83=position.y;':''}
 #ifdef FLIP_SIDED
 transformedNormal=-transformedNormal;
 #endif
 vec2 q=(projectionMatrix*vec4(transformedNormal,0.)).xy/uPx;float len=length(q);
 gl_Position.xy+=(len>1e-5?q/len*min(1.,len*1e3):vec2(0.))*uPx*uW*gl_Position.w;
 vec4 deep=projectionMatrix*vec4(mvPosition.xyz+(isOrthographic?vec3(0.,0.,-1.):normalize(mvPosition.xyz))*uGap,1.);gl_Position.z=deep.z/deep.w*gl_Position.w;
-}`,fragmentShader:`uniform vec3 uC;uniform float uA;${blade?'varying float vI83;':''}
+}`,fragmentShader:`uniform vec3 uC;uniform float uA;${blade?'uniform float uCut;varying float vI83,vC83;':''}
 ${COMMON}
-void main() {
+void main() {${blade?'if(vC83>uCut)discard;':''}
 gl_FragColor=vec4(dec(uC),uA${blade?`*(1.-${LINE.faint.toFixed(2)}*vI83)`:''});
 #include <colorspace_fragment>
 }`});
@@ -188,8 +191,7 @@ function dress(T,model,where){let k=looks.get(model);if(k)return k;let body=null
  for(const o of old){o.removeFromParent();o.material.dispose();}
  const L=LOOK[where],U=makeUniforms(T,L);k={T,model,where,L,U,body,src:body.material,mats:[],lines:[],sword:null,tip:null,smear:null,thin:false,rec:[],root:null,size:1,now:NaN,p:new T.Vector3(),q:new T.Vector3(),r:new T.Vector3(),s:new T.Vector3()};
  bendy(T,body.skeleton);wear(k,body,false);model.traverse(o=>{if(o.isMesh)mark(o);});looks.set(model,k);stats.dressed++;return k;}
-function wear(k,mesh,blade){const {T,U,L}=k,src=mesh.material,m=paint(T,src,U,blade);m.transparent=true;m.depthWrite=true;mesh.material=m;mesh.renderOrder=ORDER;mark(mesh);k.mats.push({m,src});const n=blade?'r1583-sword-ink':'r1305-ink-shell';
- k.lines.push(outline(T,mesh,U,L.ink,blade?LINE.sword:LINE.body,n,blade));}
+function wear(k,mesh,blade){const {T,U,L}=k,src=mesh.material,m=paint(T,src,U,blade);m.transparent=true;m.depthWrite=true;mesh.material=m;mesh.renderOrder=ORDER;mark(mesh);k.mats.push({m,src});const n=blade?'r1583-sword-ink':'r1305-ink-shell',line=outline(T,mesh,U,L.ink,blade?LINE.sword:LINE.body,n,blade);if(blade)line.onBeforeRender=()=>sheathe(k);/* 먹선이 칼보다 먼저 그려진다 */k.lines.push(line);}
 // 받은 칼에서 날의 가운뎃줄(3차식)·반폭·반두께·칼끝 높이를 잰다. 모양이 다른 칼(예비 칼)이면 null → 벌리지 않는다
 function measure(P){const n=P.count,Y=[],X=[];let top=-9;for(let i=0;i<n;i++)top=Math.max(top,P.getY(i));if(!(top>.9&&top<1.2))return null;for(let i=0;i<n;i++){const y=P.getY(i);if(y>.12&&y<top-.05){Y.push(y);X.push(P.getX(i));}}if(Y.length<40)return null;
  const A=Array.from({length:4},()=>new Float64Array(5));for(let i=0;i<Y.length;i++){const p=[1,Y[i],Y[i]**2,Y[i]**3];for(let a=0;a<4;a++){for(let b=0;b<4;b++)A[a][b]+=p[a]*p[b];A[a][4]+=p[a]*X[i];}}
@@ -239,9 +241,11 @@ void main() {
  for(const [n,v] of [['transparent',true],['depthWrite',false]])Object.defineProperty(m,n,{get:()=>v,set(){},enumerable:true,configurable:true});
  m.customProgramCacheKey=()=>'r1583-look-smear';m.userData[PAINT]=true;const o=new T.Mesh(g,m);o.name='r1583-sword-smear';o.frustumCulled=false;o.castShadow=o.receiveShadow=false;o.renderOrder=ORDER+.5;o.layers.mask=main.layers.mask;mark(o);k.sword.add(o);return o;}
 // 칼을 그리는 바로 그 순간(동작 덧씌우기들이 자세를 다 정한 뒤) 칼 자리를 읽는다. 장면마다 한 번
-function pose(k){const now=k.now,R=k.rec,e=k.U.uEdge.value;if(!k.root||!k.tip||!fin(now))return;if(R.length&&!(now>=R[0].t&&now-R[0].t<.25))R.length=0;if(R.length&&R[0].t===now)return;
+// 칼집에 든 만큼 칼날을 가린다: 동작(R1581)이 적어 둔 '손잡이에서 칼집 입구까지'(모델 m)를 칼 좌표 높이로 바꾼다. 칼집 밖이면 null
+const CUT=.963,sheathe=k=>{const c=k.sword?.userData?.r1585Cut,cut=fin(c)?c:null;k.U.uCut.value=cut===null?99:cut/CUT;return cut;};
+function pose(k){const now=k.now,R=k.rec,e=k.U.uEdge.value,cut=sheathe(k);if(!k.root||!k.tip||!fin(now))return;if(R.length&&!(now>=R[0].t&&now-R[0].t<.25))R.length=0;if(R.length&&R[0].t===now)return;
  const size=k.size;k.p.setFromMatrixPosition(k.tip.matrixWorld).sub(k.root.position).divideScalar(size);k.q.set(0,.10,0).applyMatrix4(k.tip.parent.matrixWorld).sub(k.root.position).divideScalar(size);const h=k.q.toArray();k.q.subVectors(k.p,k.q);const l=k.q.length()||1,p=k.p.toArray(),was=R[0],dt=was?now-was.t:0;
- const r={t:now,h,d:[k.q.x/l,k.q.y/l,k.q.z/l],l,p,v:0};let want=0;if(was&&dt<.1){k.q.set(p[0]-was.p[0],p[1]-was.p[1],p[2]-was.p[2]).divideScalar(dt);r.v=k.q.length();k.r.setFromMatrixColumn(k.tip.matrixWorld,0).normalize();const along=k.q.dot(k.r);want=edgePower(Math.abs(along));if(Math.abs(along)>1)e.x=along<0?-1:1;}
+ const r={t:now,h,d:[k.q.x/l,k.q.y/l,k.q.z/l],l,p,v:0};let want=0;if(was&&dt<.1&&cut===null){k.q.set(p[0]-was.p[0],p[1]-was.p[1],p[2]-was.p[2]).divideScalar(dt);r.v=k.q.length();k.r.setFromMatrixColumn(k.tip.matrixWorld,0).normalize();const along=k.q.dot(k.r);want=edgePower(Math.abs(along));if(Math.abs(along)>1)e.x=along<0?-1:1;}
  if(dt>0){e.y+=(want-e.y)*(1-Math.exp(-dt*(want>e.y?EDGE.up:EDGE.down)));if(e.y<.004)e.y=0;}R.unshift(r);if(R.length>SMEAR.poses)R.length=SMEAR.poses;
  const s=k.smear;if(!s)return;const t=trail(R,now),u=s.material.uniforms;s.geometry.setDrawRange(0,Math.max(0,t.length-1)*SMEAR.cols*6);if(!t.length)return;stats.smears++;for(let i=0;i<SMEAR.poses;i++){const c=R[Math.min(i,t.length-1)],o=t[Math.min(i,t.length-1)];u.uH.value[i].set(...c.h,o.q);u.uD.value[i].set(...c.d,o.a);}
  u.uL.value=l;u.uRoot.value.set(k.root.position.x,k.root.position.y,k.root.position.z,size);u.uA.value=alphaOf(k);}

@@ -512,7 +512,7 @@ async function ensureScene(r){const want={r,room:G(()=>room,null),hero:G(()=>her
   for(const m of warm){scene.remove(m);m.material.dispose();}}catch(e){fail(e);}
  if(R.scene!==scene)return false;loadStep('준비 끝',1);return true;}
 // R1813: 슬레이어 R·W 에 탑의 자리·판정·피해를 넘긴다. 피해는 늘 hurtBoss(난이도·쉽게 배율·초당 상한)를 거친다
-function mountSlayer(T,scene){const S0=SKILLS.melee.r,M=SLR();return G(()=>M.mount({T,scene,tex:u=>{const e=R.tex.get('s:'+u);return e&&e.tex||null;},low:()=>!!G(()=>settings.lowFx,false),
+function mountSlayer(T,scene){const S0=SKILLS.melee.r,M=SLR();return G(()=>M.mount({T,scene,tex:u=>{const e=R.tex.get('s:'+u);return e&&e.tex||null;},low:()=>!!G(()=>settings.lowFx,false),calm:()=>!!G(()=>settings.reducedMotion,false),
  hero:()=>R.H,boss:()=>R.B?{x:R.B.x,z:R.B.z,dead:R.B.dead,r:SIZE.bossR*R.B.scale}:null,ray:(x,z,a,len)=>camCollide({x,y:1,z},{x:x-Math.sin(a)*len,y:1,z:z-Math.cos(a)*len},R.boxes,{margin:0,min:0,ceil:9,bound:11.9}).t*len,shake:v=>{R.shake=Math.max(R.shake,v);},
  hurt:(kind,i,last,arg)=>{if(kind==='r')hurtBoss(M.pure.share(S0.dmg,bossTake(1,diffNow()),BOSS_DPS.cap),last?.09:.05,last);else hurtBoss(arg,.02);}}),null);}
 function loadStep(t,k){try{const a=q('.r87-loadstep'),b=q('.r87-loadbar i');if(a)a.textContent=t;if(b)b.style.width=Math.round(clamp(k,0,1)*100)+'%';}catch(_){}}
@@ -536,7 +536,7 @@ function hfx(act,o){const P=hfPlanNow(),L=P&&P[act];if(!L)return 0;o=o||{};const
  for(const p of L){const key='x:'+p.sheet,e=R.tex.get(key);if(!e||!e.tex)continue;const d=e.def,sz=p.size*(o.k||1),ax=d.ax||1;let x=fin(o.x)?o.x:H.x,z=fin(o.z)?o.z:H.z;const y=fin(o.y)?o.y:p.y;const ya=yaw+(p.yawOff||0)*D2R,dx=-Math.sin(ya),dz=-Math.cos(ya);
   if(p.tgt&&!fin(o.x)){const B=R.B;if(B&&!B.dead&&Math.hypot(B.x-H.x,B.z-H.z)<14){const k=Math.max(0,Math.hypot(B.x-H.x,B.z-H.z)-SIZE.bossR*B.scale*.6),L2=Math.hypot(B.x-H.x,B.z-H.z)||1;x=H.x+(B.x-H.x)/L2*k;z=H.z+(B.z-H.z)/L2*k;}else{x+=fx*2.6;z+=fz2*2.6;}/* 목표 자리 = 보스 몸 앞(영웅 쪽) */}else 
   if(p.aim&&!fin(o.x)){const t=aimPoint();x=t.x;z=t.z;}else if(p.use==='axial'){const off=p.at+sz*ax*.36;/* 띠 왼쪽 14% 가 기준점(R292 origin 48~60/384) */x+=dx*off;z+=dz*off;if(p.side){x+=dz*p.side;z-=dx*p.side;}/* 옆 비낌: 보스가 카메라 줄 위에 있어도 앞으로 뻗는 띠가 납작해지지 않게 */}else if(p.at){x+=dx*p.at;z+=dz*p.at;}
-  const q={use:p.use,role:p.role,base:p.base,size:sz,ax,x,y,z,dur:d.dur,grow:p.grow||0,color:p.color,add:p.add,dx,dz,mirror:!!o.mirror,tilt:o.tilt||0,roll:o.roll||0,loop:!!p.loop,st:p.start,spin:p.use==='ground'?-yaw:0};
+  const q={use:p.use,role:p.role,base:p.base,size:sz,ax,x,y,z,dur:d.dur,grow:p.grow||0,color:p.color,add:p.add,dx,dz,mirror:!!o.mirror,tilt:o.tilt||0,roll:o.roll||0,loop:!!p.loop,st:p.start,spin:p.use==='ground'?-yaw:0,alphaMul:o.alphaMul};
   /* 먹 그림자: 같은 칸을 먹색·일반 합성으로 조금 크게 밑에 — 밝은 바닥·가산 합성에서도 흰 획이 읽히게(환도 먹+흰) */if(p.ink){const g=spawnFx(key,Object.assign({},q,{color:0x15111c,add:false,base:p.base*.55,size:sz*1.05}));if(g)g.mesh.renderOrder=p.use==='ground'?1:4;}
   const f=spawnFx(key,q);if(f){n++;if(p.use!=='ground')f.mesh.renderOrder=5;}}
  if(n){stats.hfx=stats.hfx||{};stats.hfx[act]=(stats.hfx[act]||0)+1;}return n;}
@@ -727,7 +727,7 @@ function heroStep(dt){const H=R.H,B=R.B,I=R.input,L=R.look;if(H.dead)return;for(
 const turn=(a,b,k)=>{const d=wrapAng(b-a);return a+clamp(d,-k,k);};
 function aimDir(){const f=forward(R.look.yaw,R.look.pitch),B=R.B,H=R.H;/* 어깨 너머로 비킨 카메라와 같은 조준선 */return R.aimF=R.shoNow>.56&&lockOn()&&B&&H&&!B.dead?turnIn(f,rightOf(R.look.yaw),R.shoNow,Math.max(2,Math.hypot(B.x-H.x,B.z-H.z)),R.camD||4.2):f;}
 function heroStrike(){const H=R.H,B=R.B,fx=Math.sin(H.yaw),fz2=Math.cos(H.yaw);
- if(H.kind==='melee'){const cut=G(()=>HM().cut(R.hero3d),null);/* R1600: 새 몸이면 실제 칼끝이 지나는 길의 각도, 아니면 예전 세 각도 */if(!hfx('a',{mirror:H.combo===2,tilt:H.combo===1?.38:H.combo===2?-.38:.08,...cut,k:H.combo===3?1.2:1}))spawnFx('ha',{use:'air',role:'air',x:H.x-fx*1.3,y:1.15,z:H.z-fz2*1.3,size:2.3,dur:.32,grow:.25,fade:true,roll:H.combo===2?Math.PI:0,base:.9});
+ if(H.kind==='melee'){const cut=G(()=>HM().cut(R.hero3d),null);/* R1600: 새 몸이면 실제 칼끝이 지나는 길의 각도, 아니면 예전 세 각도 */if(!hfx('a',{mirror:H.combo===2,tilt:H.combo===1?.38:H.combo===2?-.38:.08,...cut,k:H.combo===3?1.2:1,alphaMul:R.sl&&R.sl.left()>0?.5:null/* R1814: W 의 검기가 나가는 동안은 제 궤적을 옅게(둘이 겹쳐 읽히지 않게) */}))spawnFx('ha',{use:'air',role:'air',x:H.x-fx*1.3,y:1.15,z:H.z-fz2*1.3,size:2.3,dur:.32,grow:.25,fade:true,roll:H.combo===2?Math.PI:0,base:.9});
   const dmg=HERO_DMG.melee*(H.combo===3?1.6:1);if(!B.dead&&inArc(H.x,H.z,H.yaw,2.7,110,B.x,B.z,SIZE.bossR*B.scale))hurtBoss(dmg,.045);
   R.sl&&R.sl.swing({yaw:H.yaw,...(cut||{tilt:H.combo===1?.38:H.combo===2?Math.PI-.38:.08}),arg:dmg*R.sl.mult});}
  else{shoot(HERO_DMG.shot,0);hfx('a',{mirror:H.combo===2});}}

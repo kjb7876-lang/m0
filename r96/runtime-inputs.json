@@ -18108,7 +18108,15 @@
     "story-set-r1740-p3.js",
     "story-set-r1740-p4.js",
     "tower-slayer-r1813.js",
-    "device-way-r1681.js",
+    "assets/r1600/persona-3d.glb",
+    "assets/r1600/persona-motion.bin",
+    "hwando-acts-r1585.js",
+    "assets/r1814/slayer-bloodwave-a.webp",
+    "assets/r1814/slayer-bloodwave-b.webp",
+    "assets/r1814/slayer-bloodwave-c.webp",
+    "assets/r1814/slayer-w-ignite-back.webp",
+    "assets/r1814/slayer-w-ignite-front.webp",
+    "assets/r1814/slayer-w-pool.webp",
     "assets/r1681/device-shards.webp",
     "assets/r1682/ground-ash.webp",
     "assets/r1682/ground-clay.webp",
@@ -18119,6 +18127,7 @@
     "assets/r1682/ground-soil.webp",
     "assets/r1682/ground-tile.webp",
     "assets/r1682/ground-wood.webp",
+    "device-way-r1681.js",
     "ground-answer-r1682.js",
     "assets/r1683/scale-spilled.webp",
     "assets/r1683/scale-tilted.webp",
@@ -19215,5 +19224,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "968335d8499bf7e2d700f8775937db7669e64790908f47a3b3ecce8da9bc2dc9"
+  "runtimeManifestSHA256": "6a1ffd23a0c22f2d68b023b2038b87f4b5784ff01f54c08e1cb730585ca5c53e"
 }
