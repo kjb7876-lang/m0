@@ -110,7 +110,8 @@ def walker(o={}):
         def hit(v):
             S=v=='S';q=1. if S else .6;g=-1. if v=='B' else 1.;d=1. if S else -.5;hk=o.get('HITK',1.45)
             K9=[(0,{v:1},{}),(.05,{v:1},N(x=-.06*d,y=-.02,hips=5*q,spine=4*q,chest=9*q,neck=3*q,head=12*q,armR=-11*g,foreR=-8*g,handR=-5*g,wpn=5*g,armL=15*g,foreL=9*g,handL=-10*g,sk=-3)),(.16,{v:1},N(x=-.09*d,y=-.075,hips=4*q,spine=3*q,chest=5*q,head=1,armR=-6*g,foreR=5*g,handR=4*g,wpn=6*g,armL=8*g,foreL=12*g,handL=8*g,sk=3)),(.36,{v:1},N(x=-.03*d,y=-.045,hips=-1.5*q,spine=-1*q,chest=-3*q,neck=-1,head=-5*q,armR=3*g,foreR=4*g,wpn=-3*g,armL=-2*g,foreL=3*g,sk=1)),(.62,{v:1},{})]
-            K9=[(t,w,{k:x*(hk if k[:2]!='sk' else 1.) for k,x in e.items()}) for t,w,e in K9];s2,f=M.play([(0,v)],K9,lambda t,v9:{k:np.array([x]) for k,x in HO.get(v9,{}).items()});return .62,s2,f,{}
+            hm=o.get('HITM',{})   # HITM {뼈: 곱}: 허리를 꺾는 대신 몸 전체가 밀려나게 뼈마다 세기를 바꾼다
+            K9=[(t,w,{k:x*(hk if k[:2]!='sk' else 1.)*hm.get(k,1.) for k,x in e.items()}) for t,w,e in K9];s2,f=M.play([(0,v)],K9,lambda t,v9:{k:np.array([x]) for k,x in HO.get(v9,{}).items()});return .62,s2,f,{}
         def sink(v):
             D=o.get('DEATH',{});SW=.62;T=3.0;hh=M.P['S'][1];kn=D.get('kneel',-.36*hh);ly=D.get('lie',.20)-hh;xw=D.get('aimW',180.);S=v=='S';g=-1. if v=='B' else 1.;q=1. if S else .5
             a=[(0,{v:1},{}),(.08,{v:1},N(x=-.07*q,y=.05,hips=7*q,spine=5*q,chest=11*q,neck=4*q,head=15*q,armR=-14*g,foreR=-9*g,wpn=5*g,armL=20*g,foreL=12*g,handL=-8*g,sk=-3)),(.34,{v:1},N(x=-.10*q,y=.09,hips=8*q,spine=4*q,chest=6*q,neck=0,head=-2*q,armR=-10*g,foreR=8*g,wpn=6*g,armL=14*g,foreL=18*g,handL=10*g,sk=3)),(SW-.02,{v:1},N(x=-.05*q,y=-.10,hips=1*q,spine=-2*q,chest=-6*q,neck=-3*q,head=-12*q,armR=-4*g,foreR=8*g,armL=8*g,foreL=14*g,sk=0))]
