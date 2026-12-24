@@ -18,16 +18,17 @@ def mask(W=256,H=320):
     """웃는 성자 가면: 흰 옻칠, 초승달로 감은 눈, 잔잔한 미소, 뺨의 옅은 금"""
     S=4;im=np.zeros((H*S//2,W*S//2,3),np.float32);h,w=im.shape[:2];yy,xx=np.mgrid[0:h,0:w].astype(np.float32);u=(xx/w-.5)*2;v=yy/h;base=np.array([238,232,222],np.float32);im[:]=base
     sh=.10*np.clip(np.abs(u)-.55,0,1)/.45+.10*np.exp(-((v-.38)/.05)**2-((np.abs(u)-.34)/.2)**2)+.10*np.exp(-((v-.70)/.03)**2-(u/.10)**2)+.08*np.clip(v-.88,0,1)/.12;im*=(1-sh)[...,None]
+    sk=.46*np.exp(-((v-.445)/.050)**2-((np.abs(u)-.42)/.24)**2)+.34*np.exp(-((v-.795+.17*u*u)/.032)**2-(u/.52)**4);im=im*(1-sk[...,None])+np.array([74,52,54],np.float32)*sk[...,None]   # 눈두덩과 입가의 먹 번짐: 게임 크기에서도 웃는 얼굴로 읽히게
     im+=np.array([10,2,0],np.float32)*np.exp(-((v-.60)/.07)**2-((np.abs(u)-.42)/.14)**2)[...,None]
     L=np.zeros((h,w),np.float32);P=lambda pts:np.array([[(a+1)/2*w,b*h] for a,b in pts],np.int32)
     def cur(f,a,b,th):
         t=np.linspace(a,b,60)
         for i in range(59):cv2.line(L,tuple(P([f(t[i])])[0].tolist()),tuple(P([f(t[i+1])])[0].tolist()),1.,max(1,int(th(( i+.5)/59)*h)),cv2.LINE_AA)
     for sg in (-1,1):
-        cur(lambda t:(sg*(.36+.20*t),.455-.030*(1-t*t)),-1,1,lambda q:.006+.016*np.sin(q*np.pi))      # 감은 눈(웃는 초승달)
-        cur(lambda t:(sg*(.38+.20*t),.335-.022*(1-t*t)+.006*t),-1,1,lambda q:.004+.008*np.sin(q*np.pi))    # 눈썹
+        cur(lambda t:(sg*(.40+.27*t),.466-.050*(1-t*t)),-1,1,lambda q:.007+.030*np.sin(q*np.pi)**1.3)      # 감은 눈(웃는 초승달)
+        cur(lambda t:(sg*(.44+.20*t),.300-.020*(1-t*t)+.022*t),-1,1,lambda q:.004+.010*np.sin(q*np.pi))    # 눈썹
         cur(lambda t:(sg*(.075-.03*t),.605+.012*t),0,1,lambda q:.007)
-    cur(lambda t:(.40*t,.755+.030*(1-t*t)-.012),-1,1,lambda q:.004+.011*np.sin(q*np.pi))                # 미소
+    cur(lambda t:(.62*t,.720+.078*(1-t*t)-.016*abs(t)**6),-1,1,lambda q:.006+.026*max(np.sin(q*np.pi),0)**.8)                # 미소
     L=cv2.GaussianBlur(L,(0,0),.8)[...,None];im=im*(1-L)+np.array([34,26,28],np.float32)*L
-    C=np.zeros((h,w),np.float32);pt=[(.52,.02),(.46,.10),(.50,.17),(.41,.25),(.45,.31)];cv2.polylines(C,[P(pt)],False,1.,2,cv2.LINE_AA);cv2.polylines(C,[P([(.46,.10),(.36,.14)])],False,1.,1,cv2.LINE_AA);C=C[...,None]*.75;im=im*(1-C)+np.array([150,118,70],np.float32)*C
+    C=np.zeros((h,w),np.float32);pt=[(.52,.02),(.46,.10),(.50,.17),(.41,.25),(.45,.31)];cv2.polylines(C,[P(pt)],False,1.,7,cv2.LINE_AA);cv2.polylines(C,[P([(.46,.10),(.36,.14)])],False,1.,4,cv2.LINE_AA);C=C[...,None]*.85;im=im*(1-C)+np.array([150,118,70],np.float32)*C
     return cv2.resize(np.clip(im,0,255).astype(np.uint8),(W,H),interpolation=cv2.INTER_AREA)
