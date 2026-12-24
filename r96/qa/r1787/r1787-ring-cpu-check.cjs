@@ -1,0 +1,88 @@
+// R1787 원인 4 CPU 검사: 부른 영웅의 몸 없이 발밑 고리만 나오지 않는다(윤서하 R949, EGO R1157, 헌터 R952).
+//  영웅 칸 얼굴(idle.front)은 시작 화면이 늘 받아 둔다. 세 파일은 그 그림만 보고 '몸 그림이 왔다'고 읽어, 정작 그리는 좌·우 그림은 부탁하지도 않은 채 불렀다
+//  → 고리·이름표만 7초 동안 서 있었다(2D 몸은 좌·우로만 선다, R1374). 공개판에서 배치하지 않은 영웅은 늘 그랬다.
+//  여기서는 진짜 R1374 + 진짜 소환 파일을 가짜 엔진에 싣고, 그림이 '도착한 것만' 그려지게 해서 고리와 몸을 센다.
+const fs=require('fs'),path=require('path'),vm=require('vm');const R=path.join(__dirname,'..','..'),C=f=>fs.readFileSync(path.join(R,'client-source',f),'utf8');
+let pass=0,fail=0;const ok=(n,c,d)=>{if(c){pass++;console.log('PASS',n);}else{fail++;console.log('FAIL',n+(d===undefined?'':' :: '+JSON.stringify(d).slice(0,400)));}};
+const IDS=['hwando','seoha','neon','michaela','lauren','hunter','slayer','gunner'],RULES='hero2d-rules-r1374.js';
+function env(hero,file,{list=null,ego=false}={}){const g={console,structuredClone:v=>JSON.parse(JSON.stringify(v)),localStorage:{getItem:()=>null,setItem(){}},Promise};g.window=g;vm.createContext(g);
+ vm.runInContext(`var time=1,started=true,loading=false,modal=null,storyScene=null,zoom=1,TILE=34,shake=0,target=null,command=null,route=[],settings={},zone='z1',N=60;
+ var IDS=${JSON.stringify(IDS)},HEROES={},heroArt={};for(const k of IDS){HEROES[k]={name:k,range:6,interval:.5,power:5,color:'#fff'};heroArt[k]={idle:{},attack:{},skill:{},guard:{},dash:{},awakening:'aw/'+k};
+  for(const a of ['idle','attack','skill','guard','dash'])for(const d of ['front','back','left','right'])heroArt[k][a][d]=k+'/'+a+'-'+d;}
+ /* 환도·슬레이어는 한 장짜리 묶음 그림을 쓴다(heroArt 경로와 다름) */
+ function heroPose(){const k=player.hero;if(k==='hwando'||k==='slayer')return k+'/atlas';const a=player.skillAnim>0?'skill':player.attackAnim>0?'attack':'idle';return heroArt[k][a][player.direction]||heroArt[k][a].front;}
+ function heroPaths(id){if(id==='hwando'||id==='slayer')return [id+'/idle-front',id+'/atlas'];const h=heroArt[id];return [...['idle','attack','skill','guard','dash'].flatMap(k=>Object.values(h[k])),h.awakening];}
+ var arrived=new Set(IDS.map(k=>k+'/idle-front')),asked=[];/* 시작 화면이 받아 둔 얼굴 8장 */
+ const HERO=/^(${IDS.join('|')})\\//;
+ function readyImage(p){return HERO.test(p)&&!arrived.has(p)?null:{image:{src:p,naturalWidth:1536,naturalHeight:1024,width:1536,height:1024}};}
+ function ensureImages(l){asked.push(...l);return Promise.resolve(l.length);}
+ function arrive(){for(const p of asked)if(HERO.test(p))arrived.add(p);}
+ var player={id:'P',hero:${JSON.stringify(hero)},x:10,y:10,hp:100,maxHp:100,ap:10,level:30,upgrades:{},progressionR62:{},combo:0,direction:'front',moving:false,attackCD:0,attackAnim:0,skillAnim:0,ultimateAnim:0,specialCD:0,storyWER:{ready:{},buffs:{}},egoSovereignR1046:${ego}},me=player;
+ var room={id:'z1',engaged:true,enemies:[{id:'a',x:12,y:10,hp:1e9,maxHp:1e9,radius:.3,spawnState:'active'}],props:[]},effects=[],delayed=[];
+ function distance(a,b){return Math.hypot(a.x-b.x,a.y-b.y);}function liveEnemies(){return room.enemies.filter(e=>e.hp>0);}function nearestEnemy(r=1e9){return liveEnemies().find(e=>distance(e,player)<r)||null;}
+ function blocked(){return false;}function wallAt(){return false;}function moveActor(a,dx,dy){a.x+=dx;a.y+=dy;}function damageable3(){return true;}function clearLine(){return true;}function majorActor3(){return false;}
+ function attackPower(){return 10;}function storyAim22(){return 0;}function facing(x,y){const sx=x-y,sy=(x+y)*.5;return Math.abs(sx)>Math.abs(sy)*1.35?(sx>0?'right':'left'):sy>0?'front':'back';}
+ function hitEnemy(e,v){e.hp-=v;return true;}function basicAttack(){if(player.attackCD>0)return;player.attackCD=.5;player.attackAnim=.24;const e=nearestEnemy(9);if(e)hitEnemy(e,1,{kind:'basic',sourceHero:player.hero});}
+ function makeShot(){return {};}function delay(s,fn){delayed.push({at:time+s,fn});}function gainXP(){}function sound(){}function toast(){}function floatText(){}function fx(){}function tick(dt){for(const q of delayed.splice(0))if(q.at<=time)q.fn();else delayed.push(q);}
+ function project(x,y){return {x:(x-y)*34+480,y:(x+y)*17};}function actorHeight(){return 66;}function shadow(){}function sprite(){return true;}function drawEffect(){}function drawProp(){}
+ var bodies=[],marks=0,upright=0,ground=false,texts=[],names=[];
+ function drawHero(){const p=heroPose();if(readyImage(p))bodies.push({hero:player.hero,x:player.x,y:player.y,pose:p});}
+ const M=()=>{marks++;if(!ground)upright++;},Z=()=>{},grad={addColorStop:Z};
+ var ctx={globalAlpha:1,globalCompositeOperation:'source-over',filter:'none',save:Z,restore:Z,translate:Z,rotate:Z,scale:Z,setLineDash:Z,beginPath:Z,closePath:Z,moveTo:Z,lineTo:Z,quadraticCurveTo:Z,bezierCurveTo:Z,ellipse:Z,arc:Z,clip:Z,rect:Z,
+  fill:M,stroke:M,drawImage(im){marks++;names.push(im.src);},fillRect:M,strokeText:Z,fillText(t){texts.push(t);},measureText:()=>({width:10}),createRadialGradient:()=>grad,createLinearGradient:()=>grad,scope(o,f){const g=ground;if(o&&o.groundAligned)ground=true;try{return f();}finally{ground=g;}}};
+ window.StoryPhase1={CURRENT_PUBLIC_HERO_DATA:{heroActions:{}}};
+ var hooks={};window.__STORYWORLD_POST_HOOKS__={register(m,h){hooks[m]=h;}};
+ window.__STORYWORLD_EGO_KIT_R1094__={active:()=>player===me&&me.egoSovereignR1046===true};
+ window.__STORYWORLD_HERO_DEFENSE_R720__={has:()=>false,bodies:()=>[]};
+ ${list?`window.__STORYWORLD_PASSIVE_UNLOCK_R1025__={summonList:()=>${JSON.stringify(list)},mask:(h,a)=>a,share:()=>1,weights:(h,w)=>w,summonOpen:()=>true};`:''}`,g);
+ vm.runInContext('Date.now=()=>1e12+time*1000;',g);/* 실제 게임처럼 벽시계가 게임 시간과 함께 간다(다시 부탁하기 1.5초 간격) */
+ vm.runInContext(C(file),g,{filename:file});vm.runInContext(C(RULES),g,{filename:RULES});
+ g.run=s=>vm.runInContext(s,g);g.step=(n=1)=>{for(let i=0;i<n;i++)g.run(`time+=.05;for(const k of ['attackCD','attackAnim','skillAnim'])player[k]=Math.max(0,player[k]-.05);tick(.05);for(const h of Object.values(hooks))h.tick&&h.tick(.05);`);};
+ /* 방 소품을 하나씩 그려 '고리(표시)가 있는데 몸이 없는 자리'와 '몸이 선 자리'를 센다 */
+ g.look=()=>JSON.parse(g.run(`(()=>{const o=[];for(const p of room.props.slice()){if(p.r952Form||p.r952Fx)continue;bodies.length=0;marks=0;upright=0;texts.length=0;names.length=0;drawProp(p);o.push({kind:p.r949Kind||'',marks,upright,body:new Set(bodies.map(b=>b.hero)).size,hero:bodies[0]?.hero||null,texts:texts.length,names:names.slice(0,4)});}return JSON.stringify(o);})()`));
+ return g;}
+const empty=L=>L.filter(v=>v.body===0&&(v.marks>0||v.texts>0));
+const S=g=>g.__STORYWORLD_SEOHA_EPOCH_R949__,call=g=>{S(g).qaReset();S(g).qaForce('heroes');g.run(`hitEnemy(room.enemies[0],1,{kind:'basic',sourceHero:'seoha'})`);return S(g).inspect().active?.kind||null;};
+const SEVEN=IDS.filter(k=>k!=='seoha'),heroOf=p=>String(p).split('/')[0];
+
+// ── 규칙 파일이 답하는 '몸 그림이 왔나' ──
+{const g=env('seoha','seoha-epoch-r949.js'),B=id=>g.__STORYWORLD_HERO2D_RULES_R1374__.bodyReady?.(id);
+ ok('얼굴(idle.front)만 와 있으면 몸 그림이 온 것이 아니다(8명 모두)',IDS.every(id=>B(id)===false),IDS.map(B));
+ const before=g.run('JSON.stringify([player===me,player.hero,player.direction,player.attackAnim,Object.keys(player).length])');g.run('time+=1');B('lauren');
+ ok('물어봐도 조종 영웅은 그대로다',before===g.run('JSON.stringify([player===me,player.hero,player.direction,player.attackAnim,Object.keys(player).length])'));
+ g.run(`for(const p of heroPaths('lauren'))arrived.add(p);arrived.add('slayer/atlas');time+=1`);ok('자기 그림이 다 오면 온 것이다(라우렌, 묶음 그림을 쓰는 슬레이어)',B('lauren')===true&&B('slayer')===true&&B('neon')===false,[B('lauren'),B('slayer'),B('neon')]);
+ g.run(`arrived.delete('lauren/idle-left');time+=1`);ok('왼쪽 한 장만 없어도(지역을 옮겨 기억에서 비워짐) 온 것이 아니다',B('lauren')===false,B('lauren'));
+ g.run(`arrived.add('lauren/idle-left');arrived.delete('lauren/attack-right');time+=1`);ok('서기만 오고 공격 그림이 없으면 온 것이 아니다(공격할 때 몸이 꺼지므로)',B('lauren')===false,B('lauren'));
+ ok('모르는 영웅은 온 것이 아니고 오류도 없다',B('nobody')===false&&B(undefined)===false&&g.run('player===me'));}
+
+// ── 윤서하 ──
+{const g=env('seoha','seoha-epoch-r949.js',{list:SEVEN});let k=call(g);
+ ok('윤서하: 몸 그림이 하나도 없으면 빈 고리를 세우지 않는다(시간 붕괴로 대신)',k!=='heroes'&&empty(g.look()).length===0,[k,g.look()]);
+ for(let i=0;i<40;i++){g.run(`hitEnemy(room.enemies[0],0.1,{kind:'basic',sourceHero:'seoha'})`);S(g).qaRandom(()=>.99);g.step(4);g.run('arrive()');}
+ const asked=new Set(g.run('asked.filter(p=>/idle-(left|right)|atlas/.test(p))').map(heroOf));ok('윤서하: 싸우는 동안 부를 일곱 명의 좌·우 그림을 미리 부탁한다',SEVEN.every(id=>asked.has(id)),[...asked]);
+ k=call(g);g.step(2);let L=g.look();ok('윤서하: 그림이 오면 일곱 명이 모두 고리 위에 선다',k==='heroes'&&L.length===7&&L.every(v=>v.body===1&&v.marks>0)&&new Set(L.map(v=>v.hero)).size===7,L);
+ ok('윤서하: 발밑 시계 고리는 바닥에 눕는다(뒤에 선 영웅의 고리가 윤서하 몸 앞에 그려지지 않게)',L.length===7&&L.every(v=>v.marks>0&&v.upright===0),L);
+ g.run(`arrived.clear();for(const id of IDS)arrived.add(id+'/idle-front');asked.length=0`);g.step(12);L=g.look();ok('윤서하: 도중에 그림이 비워지면 고리도 함께 숨기고 다시 부탁한다',empty(L).length===0&&g.run('asked.length')>0,[empty(L).length,g.run('asked.length')]);
+ g.run('arrive()');g.step(40);L=g.look();ok('윤서하: 다시 오면 고리와 몸이 함께 돌아온다',L.length===7&&L.every(v=>v.body===1&&v.marks>0),L);
+ ok('윤서하: 오류 없음',!S(g).inspect().stats.errors,S(g).inspect().stats);}
+{const g=env('seoha','seoha-epoch-r949.js',{list:SEVEN});g.run(`for(const p of heroPaths('neon'))arrived.add(p)`);const k=call(g);g.step(2);const L=g.look();ok('윤서하: 한 명만 준비됐으면 그 한 명만 부른다',k==='heroes'&&L.length===1&&L[0].hero==='neon'&&L[0].body===1,[k,L]);}
+{const g=env('seoha','seoha-epoch-r949.js');let first=null;S(g).qaRandom(()=>.99);const one=[];for(let i=0;i<8;i++){const n=g.run('asked.length');g.run(`hitEnemy(room.enemies[0],0.1,{kind:'basic',sourceHero:'seoha'})`);one.push(new Set(g.run(`asked.slice(${n})`).map(heroOf).filter(h=>IDS.includes(h))).size);g.step(8);}
+ ok('윤서하: 한 번 때릴 때 영웅 한 명치만 부탁한다(전투 중 한꺼번에 받다 멈칫하지 않게)',Math.max(...one)===1,one);}
+
+// ── EGO R ──
+{const g=env('hwando','ego-summon-r1157.js',{ego:true}),E=g.__STORYWORLD_EGO_SUMMON_R1157__;E.qaRandom(()=>.5);E.qaSummon();g.step(8);let L=g.look();
+ ok('EGO: 부른 영웅의 몸 그림이 아직이면 고리·이름표를 먼저 세우지 않는다',L.length===1&&empty(L.map(v=>({...v,marks:v.names.some(n=>/sig-aura/.test(n))?1:0}))).length===0,L);
+ g.run('arrive()');g.step(8);L=g.look();ok('EGO: 그림이 오면 몸과 고리·이름표가 함께 선다',L.length===1&&L[0].body===1&&L[0].texts>0&&L[0].names.length>0,L);}
+{const g=env('hwando','ego-summon-r1157.js',{ego:true}),E=g.__STORYWORLD_EGO_SUMMON_R1157__;g.step(10);const n1=new Set(g.run('asked.filter(p=>/idle-(left|right)|atlas/.test(p))').map(heroOf)).size;for(let i=0;i<60;i++){g.step(20);g.run('arrive()');}
+ const a=new Set(g.run('asked.filter(p=>/idle-(left|right)|atlas/.test(p))').map(heroOf));ok('EGO: 싸우기 전부터 후보를 한 명씩 미리 받는다',n1===1&&IDS.filter(k=>k!=='hwando').every(k=>a.has(k)),[n1,[...a]]);
+ E.qaRandom(()=>.5);E.qaSummon();g.step(1);const L=g.look();ok('EGO: 미리 받았으면 부르자마자 몸이 선다',L.length===1&&L[0].body===1,L);}
+{const g=env('hwando','ego-summon-r1157.js',{ego:true}),E=g.__STORYWORLD_EGO_SUMMON_R1157__;g.run(`for(const p of heroPaths('gunner'))arrived.add(p)`);const got=[];for(const r of [0,.2,.4,.6,.8,.99]){E.qaRandom(()=>r);E.qaSummon();got.push(E.inspect().summons.at(-1)?.hero);E.set(false);g.step(1);E.set(true);}
+ ok('EGO: 준비된 영웅이 있으면 그중에서 부른다',got.every(h=>h==='gunner'),got);}
+
+// ── 헌터 분대의 슬레이어 ──
+{const g=env('hunter','hunter-squad-r952.js'),H=g.__STORYWORLD_HUNTER_SQUAD_R952__;g.run(`for(const p of heroPaths('hunter'))arrived.add(p)`);const force=H.qaForce||H.force;
+ const go=()=>{if(typeof force==='function')force('call');g.run('player.attackCD=0;basicAttack()');g.step(6);};go();let L=g.look();
+ ok('헌터: 슬레이어를 불렀다(검사 준비)',L.length>=1,Object.keys(H));
+ ok('헌터: 슬레이어 그림이 아직이면 고리만 세우지 않는다',empty(L).length===0,L);g.run('arrive()');g.step(10);L=g.look();ok('헌터: 그림이 오면 슬레이어와 고리가 함께 선다',L.some(v=>v.hero==='slayer'&&v.marks>0),L);
+ g.run(`arrived.delete('slayer/atlas');asked.length=0`);g.step(70);g.look();g.run('arrive()');g.step(10);L=g.look();ok('헌터: 지역을 옮겨 그림이 비워져도 다시 받아 선다',g.run('asked.length')>0&&(L.length===0||L.some(v=>v.hero==='slayer')),L);}
+console.log(`${pass}/${pass+fail}`);process.exit(fail?1:0);

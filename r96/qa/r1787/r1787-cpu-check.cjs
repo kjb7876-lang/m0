@@ -67,6 +67,24 @@ for(const [nm,B,D] of [['테두리가 나중인 판',lastBody,lastDome],['테두
  ok(`정상: ${nm} — 소환된 라우렌이 있어도(${first?'먼저':'나중에'} 그린 때) 3D 는 조종 영웅 자리에 서고 소환 영웅은 남는다`,r.main==='몸'&&r.alpha===1&&r.left==='소환 라우렌',r);}
 {const r=world('persona',{player:{...ME,x:NaN}}).run([lastDome(),lastBody()]),q=world('seoha',{player:{...ME,x:8,y:8}}).run([dome('seoha'),own('seoha')],HINT);
  ok('경계: 자리를 모르거나 맞는 자리가 없으면 예전처럼 모두를 본다',r.main==='몸'&&r.left===''&&q.main==='몸'&&q.left==='',[r,q]);}
+// 원인 5: 2D 영웅 그림은 깊이 없는 층(3번 패스)에 그려져, 조종 영웅 뒤에 선 소환·배치 영웅이 3D 몸을 덮었다 → 뒤에 선 몸만 몹과 같은 깊이 층('body')으로 보낸다.
+{const S=(tag,x,y,w={},o={})=>cmd(tag,60,90,{sourcePath:U+'assets/r130/lauren/idle-e.webp:576,0,192,256:15:hero:seoha',spatialRole:null,...o},{id:'hero:'+tag,x,y,...w});
+ const roles=(L,h='seoha',opt={})=>{world(h,{player:ME,...opt}).run(L,HINT);return Object.fromEntries(L.map(c=>[c.tag,c.spatialRole||'-']));};
+ const r=roles([S('뒤',4,4),S('앞',6,6),S('배치 뒤',4.5,3.8,{r720Ally:true,r945Clone:true}),own('seoha',{spatialRole:null})]);
+ ok('정상: 뒤에 선 소환·배치 영웅은 3D 몸 뒤로 가고, 앞에 선 영웅과 조종 영웅은 그대로다',r['뒤']==='body'&&r['배치 뒤']==='body'&&r['앞']==='-'&&r['몸']==='-',r);
+ const e=roles([S('옆',4,6),S('바로 뒤',4.99,4.99),own('seoha',{spatialRole:null})]);ok('경계: 옆줄(깊이 같음)과 거의 같은 자리는 그대로다(앞뒤로 깜빡이지 않게)',e['옆']==='-'&&e['바로 뒤']==='-',e);
+ const d=roles([S('뒤',4,4),cmd('뒤 돔',95,95,{sourcePath:U+'assets/r1027/barrier.webp:640,160,160,160:11:hero:lauren',spatialRole:null},{id:'hero:뒤',x:4,y:4}),own('seoha',{spatialRole:null})]);ok('경계: 뒤에 선 영웅의 보호막 돔은 몸으로 읽지 않는다',d['뒤']==='body'&&d['뒤 돔']!=='body',d);
+ const c=roles([S('수묵 분신',4.4,4.4,{r945Clone:true}),S('가림 유령',4,4,{r350:true}),own('seoha',{spatialRole:null})]);ok('회귀: 자기 분신·가림 유령은 그대로다',c['수묵 분신']==='-'&&c['가림 유령']==='-',c);
+ const f=roles([S('뒤',4,4),own('seoha',{spatialRole:null})],'seoha',{fxOn:false}),z=world(null,{player:ME}),L=[S('뒤',4,4),own('seoha',{spatialRole:null})];z.run(L,HINT);ok('회귀: 끄거나 조종 영웅이 3D 가 아니면 그대로다',f['뒤']==='-'&&!L[0].spatialRole,[f,L[0].spatialRole]);
+ const q=roles([S('뒤',4,4),own('seoha',{spatialRole:null})],'seoha',{player:{...ME,x:NaN}});ok('경계: 조종 영웅 자리를 모르면 그대로다',q['뒤']==='-',q);
+ const B=[S('뒤',4,4),dome('seoha'),own('seoha',{spatialRole:null})],w=world('seoha',{player:ME}).run(B,HINT);ok('회귀: 층을 옮겨도 3D 는 조종 영웅 몸을 고르고 뒤에 선 영웅은 남는다',w.main==='몸'&&w.alpha===1&&w.left==='뒤',w);}
+// 원인 4 와 같은 뿌리(렌더러 감싸기 순서가 켤 때마다 다름): R350 이 가림 유령을 만든 뒤에 R1139 가 EGO 보호막 그림을 바꾸면, 유령만 옛 결계 원으로 남는다(헤드리스에서 적은 이름·열쇠).
+{const G=(tag,key,al)=>cmd(tag,90,90,{key,sourcePath:'r409:outline:hero:u:'+U+'assets/r1027/barrier.webp:160,160,160,160:11:hero:hwando:b',r409Outlined:'hero',style:{globalAlpha:al}},{kind:'effect',id:'r350:ghost:hero:2',r350:true});
+ const L=()=>[cmd('방패',90,90,{key:'hero:2:12',sourcePath:'assets/r1139/ego/shield.webp',style:{globalAlpha:.2}},{bodyPath:'assets/hero-authored-v314rc5/hwando-action-atlas.png'}),cmd('몸',50,77,{key:'hero:2:14',sourcePath:'assets/r1176/ego2d/cast-front.webp'},{bodyPath:'assets/hero-authored-v314rc5/hwando-action-atlas.png'}),G('유령 원','r350:ghost:hero:2:12',.2),G('유령 원 2','r448:ghost:hero:2:13',.1),cmd('몸 유령',50,77,{key:'r350:ghost:hero:2:14',sourcePath:'assets/r1176/ego2d/cast-front.webp',style:{globalAlpha:.3}},{kind:'effect',id:'r350:ghost:hero:2',r350:true})];
+ const r=world('ego',{player:{...ME,hero:'hwando'}}).run(L(),HINT);ok('정상: EGO 보호막 그림이 유령보다 늦게 바뀌어도 옛 결계 원의 유령은 남지 않는다',r.gone.includes('유령 원')&&!/유령 원/.test(r.left)&&r.main==='몸',r);
+ const ex=L();ex[1].sourcePath='assets/hero-authored-v314rc5/hwando-action-atlas.png';const e=world('ego',{player:{...ME,hero:'hwando'}}).run(ex,HINT);ok('경계: 엔진 자세를 그려 다른 것은 손대지 않는 순간에도 옛 결계 원의 유령은 뺀다',!/유령 원/.test(e.left)&&e.main==='몸',e);
+ const o=world('ego',{fxOn:false,player:{...ME,hero:'hwando'}}).run(L(),HINT),z=world('slayer',{player:{...ME,hero:'slayer'}}).run([cmd('적 방패',90,90,{key:'e1',sourcePath:U+'assets/r1027/barrier.webp:1,2,3,4:5'},{kind:'enemy',id:'e'}),own('slayer')],HINT);ok('회귀: 끄면 그대로, 영웅 유령이 아닌 결계 그림은 지우지 않는다',/유령 원/.test(o.left)&&z.left==='적 방패',[o.left,z.left]);}
+{const r=world('ego',{player:{...ME,hero:'hwando'}}).run([cmd('방패',90,90,{sourcePath:'assets/r1139/ego/shield.webp'}),cmd('이름 없는 몸',50,77,{sourcePath:'data:image/png;base64,AA'})],HINT);ok('경계: 이름을 알 수 있는 EGO 몸이 없는 순간에는 방패를 빼지 않는다(3D 가 꺼지지 않게)',r.main==='방패'&&r.left==='이름 없는 몸',r);}
 ok('실행본이 원본과 같다: hero-fx-3d-r1336.js',fs.readFileSync(path.join(R,'runtime-text','hero-fx-3d-r1336.js'),'utf8')===FX);
 ok('배포 검사에 들어 있다',fs.readFileSync(path.join(R,'..','.github','workflows','pages.yml'),'utf8').includes('r96/qa/r1787/r1787-cpu-check.cjs'));
 console.log(`R1787 cpu: ${n-bad}/${n}`);process.exit(bad?1:0);

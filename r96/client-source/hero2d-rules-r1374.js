@@ -110,7 +110,17 @@ function wrap(){if(typeof drawHero!=='function'||drawHero.__r1374)return false;c
 let tries=0;const install=()=>{try{wrap();}catch(e){fail(e);}};
 try{if(typeof document!=='undefined'&&document.readyState!=='complete'&&typeof window.addEventListener==='function')window.addEventListener('load',install,{once:true});else install();}catch(e){fail(e);}
 if(typeof setTimeout==='function'){const again=()=>{if(++tries>8)return;try{if(typeof drawHero==='function'&&!drawHero.__r1374)install();}catch(_){}setTimeout(again,1500);};setTimeout(again,1500);}
-window.__STORYWORLD_HERO2D_RULES_R1374__=Object.freeze({revision:REV,CFG,is2D,depth:()=>depth,sideOnly,qaProbe:v=>{probe=v&&typeof v==='object'?v:null;return !!probe;},snaps:()=>snapLog.slice(),
+// R1787 부른 영웅의 몸 그림이 다 왔는가. 영웅 칸 얼굴(idle.front)은 시작 화면이 늘 받아 두므로 그것만 보면 '왔다'로 읽혀, 몸 없이 발밑 고리만 섰다
+//  (2D 몸은 좌·우로 서고 환도·슬레이어는 묶음 그림을 쓴다). 그래서 엔진이 실제로 그릴 그림(heroPose)을 방향·동작마다 물어본다.
+//  소환 몸마다 매 프레임 묻기 때문에 답은 게임 시간 0.25초 동안 다시 쓴다.
+const READY_FOR=.25,DIRS=['left','right','front','back'],ACTS=[{},{attackAnim:.2},{skillAnim:.2}],readyAt=new Map();
+function bodyReady(id){const now=T(),c=readyAt.get(id);if(c&&now>=c.t&&now-c.t<READY_FOR)return c.v;let v=false,real=null;
+ try{if(HEROES[id]&&player&&typeof heroPose==='function'){real=player;const b=Object.create(real);
+   Object.defineProperty(b,'r720Ally',{value:true});Object.assign(b,{hero:id,moving:false,dashAnim:0,hurtAnim:0,ultimateAnim:0,guard:false});
+   player=b;v=DIRS.every(d=>ACTS.every(a=>{Object.assign(b,{direction:d,attackAnim:0,skillAnim:0},a);return !!readyImage(heroPose());}));}}
+ catch(e){fail(e);v=false;}finally{if(real)player=real;}
+ readyAt.set(id,{t:now,v});return v;}
+window.__STORYWORLD_HERO2D_RULES_R1374__=Object.freeze({revision:REV,CFG,is2D,bodyReady,depth:()=>depth,sideOnly,qaProbe:v=>{probe=v&&typeof v==='object'?v:null;return !!probe;},snaps:()=>snapLog.slice(),
  set(v={}){if(typeof v.on==='boolean')prefs.on=v.on;if(typeof v.player==='boolean')prefs.player=v.player;if(typeof v.gunner8==='boolean')prefs.gunner8=v.gunner8;try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return {...prefs};},
  inspect:()=>({revision:REV,prefs:{...prefs},wrapped:!!(typeof drawHero==='function'&&drawHero.__r1374),stats:{...stats},lastError})});
 })();

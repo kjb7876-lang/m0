@@ -64,7 +64,7 @@ function say(s){try{if(typeof toast==='function')toast(s,1.8);}catch(_){}}
 function shakeBy(v){try{if(typeof shake==='number')shake=Math.max(shake,v);}catch(_){}}
 function walk(a,dx,dy){try{if(typeof moveActor==='function')moveActor(a,dx,dy,.27);else{a.x+=dx;a.y+=dy;}}catch(err){fail(err);}}
 function ready(p){try{return typeof readyImage==='function'&&!!readyImage(p);}catch(_){return false;}}
-function ask(paths,key){const n=Date.now();if(n-(asked[key]||-1e9)<1500)return;asked[key]=n;try{if(typeof ensureImages==='function')Promise.resolve(ensureImages(paths)).catch(()=>{});}catch(err){fail(err);}}
+function ask(paths,key){const n=Date.now();if(n-(asked[key]||-1e9)<1500)return false;asked[key]=n;try{if(typeof ensureImages==='function')Promise.resolve(ensureImages(paths)).catch(()=>{});}catch(err){fail(err);}return true;}
 function img(p){try{const g=typeof readyImage==='function'?readyImage(p):null;if(g&&g.image)return g.image;ask([p],p);}catch(err){fail(err);}return null;}
 // 이 패시브가 직접 주는 피해(시간 폭발·아르벨리아): 엔진 hitEnemy 한 길. 다시 굴리지 않게 inner 로 표시한다.
 function deal(e,v,kind){if(!e||hiddenActor(e)||!canHit(e)||!(v>0))return false;inner++;try{const r=hitEnemy(e,v*M1207(HERO),{kind:'r949-'+kind,friendly:true,owner:'hero',sourceHero:HERO,r949:true});if(r!==false)stats.hits++;return r;}catch(err){fail(err);return false;}finally{inner--;}}
@@ -76,8 +76,9 @@ const SHARED=['upgrades','progressionR62'],TIMERS=['attackCD','attackAnim','skil
 const cur=[];let realP=null;
 const curS=()=>cur.length?cur[cur.length-1]:null;
 function heroIds(){try{return Object.keys(HEROES);}catch(_){return [];}}
-function heroReady(id){try{return ready(heroArt[id].idle.front);}catch(_){return false;}}
-function heroLoad(id){try{ask(heroPaths(id),'hero:'+id);}catch(err){fail(err);}}
+// R1787: 얼굴 그림(idle.front)이 아니라 실제로 그릴 몸 그림이 왔는지 본다(R1374). 얼굴은 늘 와 있어서 몸 그림을 부탁하지 않은 채 고리만 세웠다.
+function heroReady(id){try{const R=window.__STORYWORLD_HERO2D_RULES_R1374__;return R&&R.bodyReady?R.bodyReady(id):ready(heroArt[id].idle.front);}catch(_){return false;}}
+function heroLoad(id){try{return ask(heroPaths(id),'hero:'+id);}catch(err){fail(err);return false;}}
 function mkBody(id,s){const p=P();if(!p||p.r720Ally)return null;const b={};
  for(const k of Object.keys(p)){const v=p[k];if(v&&typeof v==='object'&&!SHARED.includes(k)){try{b[k]=structuredClone(v);}catch(_){b[k]=Array.isArray(v)?[]:{};}}else b[k]=v;}
  Object.defineProperty(b,'r720Ally',{value:true,enumerable:false});Object.defineProperty(b,'r949Summon',{value:true,enumerable:false});
@@ -113,7 +114,7 @@ function freeSpot(o,ang,r){for(const d of [0,.6,-.6,1.2,-1.2,2.2,-2.2,Math.PI]){
 // ── 발동 ──
 function others(){const real=P(),skip=new Set([HERO,real&&!real.r720Ally?real.hero:null]);return heroIds().filter(k=>!skip.has(k)&&O1025(k));}/* R1025: 스토리는 서사 지역에 들어선 영웅만 */
 function pickTrio(){const ids=others();for(let i=ids.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]];}return ids.slice(0,HERO_N);}
-function preload(){try{ask([...Object.values(ARB_ART),ARB_ORB],'arb');if(!trio||!trio.length)trio=pickTrio();for(const id of trio)if(!heroReady(id))heroLoad(id);const L=L1025(P());if(L)for(const id of L)if(!heroReady(id))heroLoad(id);}catch(err){fail(err);}}
+function preload(){try{ask([...Object.values(ARB_ART),ARB_ORB],'arb');if(!trio||!trio.length)trio=pickTrio();for(const id of L1025(P())||trio)if(!heroReady(id)&&heroLoad(id))break;/* 한 번에 한 명씩: 전투 중 일곱 명치를 한꺼번에 받지 않는다 */}catch(err){fail(err);}}
 function realArbelia(){try{const r=curRoom();return !!(r&&Array.isArray(r.enemies)&&r.enemies.some(e=>e&&e.hp>0&&(e.nativeId===ARB_ID||String(e.id||'').endsWith(ARB_ID))));}catch(_){return false;}}
 function dirTo(o,tg){let ux=0,uy=0;if(tg){ux=tg.x-o.x;uy=tg.y-o.y;}const L=Math.hypot(ux,uy);if(!(L>1e-6)){const a=aim();return {ux:Math.cos(a),uy:Math.sin(a),a};}return {ux:ux/L,uy:uy/L,a:Math.atan2(uy,ux)};}
 function ap(){try{return typeof attackPower==='function'?Number(attackPower())||0:0;}catch(_){return 0;}}
@@ -303,14 +304,14 @@ function draw(){if(typeof project!=='function'||typeof ctx==='undefined'||!ctx)r
  for(const x of acts){try{if(x.kind==='collapse')drawCollapse(x,t);else if(x.kind==='arbelia')drawArbFx(x,t);}catch(err){fail(err);}}
  try{drawBlinks(t);}catch(err){fail(err);}stats.draws++;}
 // 소환수 몸(방 소품 자리에서 깊이 순서대로): 발밑 고리 + 영웅은 엔진 영웅 그리기, 아르벨리아는 보스 그림
-function footRing(x,y,t,z,k,alpha){const q=project(x,y),AH=typeof actorHeight==='function'?actorHeight():66*z,R=AH*.42*k;ctx.save();try{ctx.globalAlpha*=alpha;ctx.fillStyle=`rgba(${ICE},.16)`;ctx.beginPath();ctx.ellipse(q.x,q.y,R*1.25,R*.62,0,0,Math.PI*2);ctx.fill();}finally{ctx.restore();}
- dial(q.x,q.y,R,t,alpha*.9,z,[[5,.55],[.9,.8]]);return q;}
+function footRing(x,y,t,z,k,alpha){const q=project(x,y),AH=typeof actorHeight==='function'?actorHeight():66*z,R=AH*.42*k;/* R1787: 바닥에 눕힌다(groundAligned) — 뒤에 선 영웅의 고리가 윤서하 몸 앞에 그려졌다 */sc({id:'r949:foot:'+x.toFixed(2)+':'+y.toFixed(2),kind:'effect',pxfSide:'hero',x,y,groundAligned:true},()=>{ctx.save();try{ctx.globalAlpha*=alpha;ctx.fillStyle=`rgba(${ICE},.16)`;ctx.beginPath();ctx.ellipse(q.x,q.y,R*1.25,R*.62,0,0,Math.PI*2);ctx.fill();}finally{ctx.restore();}
+ dial(q.x,q.y,R,t,alpha*.9,z,[[5,.55],[.9,.8]]);});return q;}
 function drawSummon(p){const x=acts.find(a=>a.props.includes(p));if(!x||typeof project!=='function'||typeof ctx==='undefined'||!ctx)return;const t=T(),{z,AH}=scale(),fade=Math.min(1,(t-x.t0)/.3)*Math.min(1,Math.max(0,x.until-t)/.3);
  if(x.kind==='arbelia'){const e=x.ent,q=footRing(e.x,e.y,t,z,1.7,fade),path=ARB_ART[e.pose]||ARB_ART.idle,size=AH*ARB_SIZE,bob=Math.sin(t*2.2)*2.5*z;
   try{if(typeof shadow==='function')shadow(q.x,q.y,size*.2,{alpha:fade});}catch(_){}
   if(typeof sprite==='function')sprite(ready(path)?path:ARB_ART.idle,q.x,q.y-AH*.06+bob,size,{alpha:.96*fade,flip:!!e.flip});stats.bodyDraws++;return;}
- const s=p.r949Ref;if(!s||!s.body)return;footRing(s.x,s.y,t+s.idx,z,1,fade);
- const pose=G(()=>heroArt[s.hero].idle.front,null);if(!pose||!ready(pose))return;s.body.x=s.x;s.body.y=s.y;
+ const s=p.r949Ref;if(!s||!s.body)return;if(!heroReady(s.hero)){heroLoad(s.hero);return;}/* 몸 없이 고리만 세우지 않는다 */footRing(s.x,s.y,t+s.idx,z,1,fade);
+ s.body.x=s.x;s.body.y=s.y;
  ctx.save();try{ctx.globalAlpha*=fade;as(s,()=>drawHero());}finally{ctx.restore();}stats.bodyDraws++;}
 if(typeof drawProp==='function'){const base=drawProp;drawProp=function(p,...a){if(p&&p.r949Prop){try{drawSummon(p);}catch(e){fail(e);}return;}return base.apply(this,[p,...a]);};}
 const SENT={type:'r949-epoch',x:0,y:0,age:0,life:Infinity,r949Sentinel:true};

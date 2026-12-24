@@ -26,7 +26,8 @@ const look=()=>p.evaluate(()=>{const R=window.__STORYWORLD_HWANDO3D_R1302__.insp
 const step=async(ms,shot)=>{await p.evaluate(ms=>{player.hp=maxHP();window.__Q.step(ms);},ms);await p.waitForTimeout(15);if(OUT&&shot)await p.screenshot({path:`${OUT}/${shot}.jpg`,type:'jpeg',quality:92});return look();};
 const become=async h=>{await p.evaluate(async([h,base])=>{for(const v of [base,'lauren','slayer','neon'])try{await ensureImages(heroPaths(v));}catch(_){}player.personaHeroR1113=h==='persona';player.egoSovereignR1046=h==='ego';player.hero=base;player.moving=false;player.attackAnim=0;for(let i=0;i<8;i++){window.__Q.step(66);await new Promise(r=>setTimeout(r,60));}},[h,baseOf(h)]);
  let v;for(let i=0;i<80;i++){v=await step(66);if(v.shown&&v.hero===h)break;await p.waitForTimeout(250);}return v;};
-const egoCalls=hero=>p.evaluate(async hero=>{const E=window.__STORYWORLD_EGO_SUMMON_R1157__;let got=null;for(let i=0;i<40&&!got;i++){E.qaRandom(()=>i/40);if(E.qaSummon()){const s=E.inspect().summons.at(-1);if(s.hero===hero||!hero){got=s.hero;break;}E.set(false);E.set(true);}}E.qaRandom(null);return got;},hero);
+// EGO 는 몸 그림이 온 영웅부터 부른다(원인 4) → 부르려는 영웅의 그림을 먼저 받고, 준비됐는지 다시 묻는 0.25초를 지나게 한다.
+const egoCalls=hero=>p.evaluate(async hero=>{const E=window.__STORYWORLD_EGO_SUMMON_R1157__;let got=null;if(hero){await ensureImages(heroPaths(hero));for(let i=0;i<8;i++)window.__Q.step(66);}for(let i=0;i<40&&!got;i++){E.qaRandom(()=>i/40);if(E.qaSummon()){const s=E.inspect().summons.at(-1);if(s.hero===hero||!hero){got=s.hero;break;}E.set(false);E.set(true);}}E.qaRandom(null);return got;},hero);
 for(const h of LIST){await calm();const v0=await become(h==='persona'?'ego':h);ok(h+': 3D 영웅이 보인다',v0?.shown,v0);
  let called;
  if(h==='seoha')called=await p.evaluate(()=>{const S=window.__STORYWORLD_SEOHA_EPOCH_R949__;S.qaReset();S.qaTrio(['lauren','slayer','neon']);/* 무한생존 1레벨이라 잠긴 소환을 검사 동안 연다 */window.__STORYWORLD_PASSIVE_UNLOCK_R1025__.set(false);return true;});

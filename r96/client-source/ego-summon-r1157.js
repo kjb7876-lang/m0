@@ -54,7 +54,9 @@ const asked={};function ask(paths,key){const t=Date.now();if(t-(asked[key]||-1e9
 function img(p){const g=G(()=>readyImage(p),null);if(g&&g.image)return g.image;ask([p],p);return null;}
 // 엔진 W·E·R cast 는 그 칸의 시전 그림(heroActions)이 받아져 있어야 나간다 → 후보 영웅 몸 그림과 함께 미리 받는다
 const actPaths=id=>{const a=G(()=>window.StoryPhase1.CURRENT_PUBLIC_HERO_DATA.heroActions[id],null);return a?['w','e','r'].map(k=>a[k]).filter(x=>typeof x==='string'&&x):[];};
-function preload(o){for(const id of pool(o)){if(!ready(G(()=>heroArt[id].idle.front,'')))ask(G(()=>heroPaths(id),[]),'hero:'+id);const ap=actPaths(id).filter(x=>!ready(x));if(ap.length)ask(ap,'act:'+id);}ask([SH.ring.path,SH.gate.path],'sheets');}
+// R1787: 얼굴 그림(idle.front)이 아니라 실제로 그릴 몸 그림이 왔는지 본다(R1374). 얼굴은 늘 와 있어서 미리 받지 않았고, 부른 뒤 한참 고리·이름표만 섰다.
+const bodyReady=id=>{const R=window.__STORYWORLD_HERO2D_RULES_R1374__;return R&&R.bodyReady?R.bodyReady(id):ready(G(()=>heroArt[id].idle.front,''));};
+function preload(o){let one=false;for(const id of pool(o)){if(!one&&!bodyReady(id)){one=true;ask(G(()=>heroPaths(id),[]),'hero:'+id);}/* 한 번에 한 명씩 */const ap=actPaths(id).filter(x=>!ready(x));if(ap.length)ask(ap,'act:'+id);}ask([SH.ring.path,SH.gate.path],'sheets');}
 
 // ── 몸 ──
 function mkBody(o,id,x,y){const b={};
@@ -81,7 +83,7 @@ function clampCD(b,t){if(!b)return;for(const k of ['specialCD','blinkCD'])if(fin
 
 // ── 부르기·끝내기 ──
 function spot(o,ang){for(const d of [0,.7,-.7,1.4,-1.4,Math.PI]){for(const r of [OFF,OFF*.6]){const x=o.x+Math.cos(ang+d)*r,y=o.y+Math.sin(ang+d)*r;if(!G(()=>wallAt(x,y,.3),false))return {x,y};}}return {x:o.x,y:o.y};}
-function summon(o){const t=T();if(live.length>=MAX_LIVE){stats.refused++;return null;}const ids=pool(o);if(!ids.length){stats.refused++;return null;}
+function summon(o){const t=T();if(live.length>=MAX_LIVE){stats.refused++;return null;}const all=pool(o);if(!all.length){stats.refused++;return null;}const drawn=all.filter(bodyReady),ids=drawn.length?drawn:all;/* 몸 그림이 온 영웅부터 */
  const id=ids[Math.floor(rnd()*ids.length)%ids.length],ang=Math.PI*.75+live.length*1.4+(rnd()-.5)*.8,p=spot(o,ang);
  const s={owner:o,hero:id,x:p.x,y:p.y,ox:p.x-o.x,oy:p.y-o.y,t0:t,until:t+DUR,ext:0,links:[],room:room0(),body:null,prop:null,next:t+.25,idx:serial,cd:{},rot:0};
  s.body=mkBody(o,id,p.x,p.y);s.prop={id:'r1157:'+s.body.id,r1157Prop:true,x:p.x,y:p.y,solid:false,visible:true,autoTargetEligible6:false,label:'소환 영웅',height:66};
@@ -157,12 +159,11 @@ function sc(o,f){if(typeof ctx!=='undefined'&&ctx&&typeof ctx.scope==='function'
 function drawSummon(p){const s=p.r1157Ref;if(!s||!s.body||typeof project!=='function'||typeof ctx==='undefined'||!ctx)return;
  const t=T(),z=G(()=>zoom>0?zoom:1,1),AH=G(()=>actorHeight(),66*z)||66,q=project(s.x,s.y);if(!q||!fin(q.x)||!fin(q.y))return;
  const age=t-s.t0,left=s.until-t,fade=clamp(Math.min(age/FADE,left/FADE),0,1);
- sc({id:'r1157:ring:'+s.body.id,kind:'effect',pxfSide:'hero',x:s.x,y:s.y-.01},()=>cell(SH.ring,Math.floor(t*SH.ring.fps+s.idx*3),q.x,q.y-AH*.12,AH*1.25,'lighter',.62*fade));
- const pose=G(()=>heroArt[s.hero].idle.front,null);
- if(pose&&ready(pose)){s.body.x=s.x;s.body.y=s.y;ctx.save();try{ctx.globalAlpha*=clamp(.25+.75*fade,0,1);as(s,()=>drawHero());}finally{ctx.restore();}}
- else ask(G(()=>heroPaths(s.hero),[]),'hero:'+s.hero);
+ const shown=bodyReady(s.hero);if(!shown)ask(G(()=>heroPaths(s.hero),[]),'hero:'+s.hero);/* 몸 없이 고리·이름표만 세우지 않는다 */
+ if(shown)sc({id:'r1157:ring:'+s.body.id,kind:'effect',pxfSide:'hero',x:s.x,y:s.y-.01},()=>cell(SH.ring,Math.floor(t*SH.ring.fps+s.idx*3),q.x,q.y-AH*.12,AH*1.25,'lighter',.62*fade));
+ if(shown){s.body.x=s.x;s.body.y=s.y;ctx.save();try{ctx.globalAlpha*=clamp(.25+.75*fade,0,1);as(s,()=>drawHero());}finally{ctx.restore();}}
  // 아군 표시(UX): 머리 위 영웅 이름 + 남은 시간 막대(흰→언주 붉은빛). 적 체력 막대와 헷갈리지 않게 가늘고 이름과 붙여 둔다.
- sc({id:'r1157:tag:'+s.body.id,kind:'effect',pxfSide:'hero',x:s.x,y:s.y+.02},()=>{ctx.save();try{const y=q.y-AH*1.18,w=AH*.62,k=clamp(left/Math.max(.01,s.until-s.t0),0,1);ctx.globalAlpha=fade;ctx.globalCompositeOperation='source-over';
+ if(shown)sc({id:'r1157:tag:'+s.body.id,kind:'effect',pxfSide:'hero',x:s.x,y:s.y+.02},()=>{ctx.save();try{const y=q.y-AH*1.18,w=AH*.62,k=clamp(left/Math.max(.01,s.until-s.t0),0,1);ctx.globalAlpha=fade;ctx.globalCompositeOperation='source-over';
   ctx.font='600 '+Math.round(clamp(11*z,9,14))+'px sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='rgba(18,12,14,.85)';const name='환수 · '+G(()=>HEROES[s.hero].name,s.hero);
   if(typeof ctx.strokeText==='function')ctx.strokeText(name,q.x,y);ctx.fillStyle='rgba(255,236,232,.95)';ctx.fillText(name,q.x,y);
   ctx.fillStyle='rgba(18,12,14,.75)';ctx.fillRect(q.x-w/2-1,y+4,w+2,4);ctx.fillStyle=k>.3?'rgba(255,226,220,.95)':'rgba(214,64,72,.95)';ctx.fillRect(q.x-w/2,y+5,w*k,2);}finally{ctx.restore();}});
