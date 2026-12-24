@@ -80,7 +80,19 @@ const story=(id,plan,o={})=>({id,layer:'STORY',props:[],enemies:[],exploration:{
   const A=mk([10,20,40,50,1,5]),g=A[0]?.geometry,P=g?.at?.position?.array||[],C4=g?.at?.color?.array||[],at=[];for(let i=0;i<P.length/3;i++){const x=P[3*i],y=P[3*i+2];at.push([Math.max(10-x,x-40,20-y,y-50),C4[4*i+3]]);}
   ok('지붕 테 apron: 건물에 붙은 쪽은 비치고 바깥은 온전히 어둡다, 바닥과 벽 위에는 얹지 않는다',A.length===1&&at.length>=12&&at.every(([d,a])=>d>=1-1e-6&&(d<1.01?a===0:d>=5-1e-6?a===1:true))&&at.some(([d])=>d>=8),at);
   ok('지붕 테 apron: 지붕(2.7)보다 조금 위, 벽 윗테(2.9)보다 아래',A.length===1&&A[0].position.y>2.7&&A[0].position.y<2.85,A[0]?.position?.y);
+  ok('지붕 테 apron: 바깥 뚜껑이 지붕보다 낮은 지역은 일곱째 값으로 높이를 맞춘다(낮은 뚜껑이 테 밑으로 한 줄 삐져나오지 않게)',mk([10,20,40,50,0,1.2,1.7])[0]?.position.y===1.7);
   ok('지붕 테 apron: 적지 않은 지역에는 없다',mk(null).length===0);}
+ // 안뜰 open: 지붕 덮개에서 그 네모 안의 판만 걷는다(둘레 벽·다른 지붕은 그대로). 지붕에 묻혀 분수 꼭대기만 삐져나오던 일
+ {const run=(open,noIndex)=>{const R3=mkR3();let calls=0;R3.prototype.ensureHospitalRoofsR2=function(){calls++;return'base';};const e=engine({packs:[{atlas:kit.atlas,art:kit.art,zone:{Z1:{...kit.zone.Z1,...(open?{open}:{})}}}],pre:sb=>{sb.StoryPhase1={ThreeRenderer:R3};}}),r=room('Z1');e.sb.room=r;
+   // 판 셋: 안뜰 [10,10,14,14], 안뜰에 걸친 것 [13,10,20,14], 바깥 [30,30,34,34]
+   const P=[],I=[];for(const[x0,y0,x1,y1]of[[10,10,14,14],[13,10,20,14],[30,30,34,34]]){const n=P.length/3;P.push(x0,2.7,y0,x1,2.7,y0,x1,2.7,y1,x0,2.7,y1);I.push(n,n+2,n+1,n,n+3,n+2);}
+   const g={userData:{},attributes:{position:{getX:i=>P[3*i],getZ:i=>P[3*i+2]}},index:noIndex?null:{count:I.length,getX:i=>I[i]},sets:0,setIndex(a){this.sets++;const b=Array.from(a);this.index={count:b.length,getX:i=>b[i],list:b};}};
+   const q=new R3();q.hospitalRoofMeshR2={geometry:g};const edge={name:'r188-edge',renderOrder:1},other={name:'r90-air',renderOrder:5};q.spatialRoot={children:[edge,other]};const out=[q.ensureHospitalRoofsR2({}),q.ensureHospitalRoofsR2({})];return{g,out,calls,edge,other,left:g.index?[...Array(g.index.count).keys()].map(i=>g.index.getX(i)):null};};
+  const o=run([[10,10,14,14]]);ok('안뜰 open: 네모 안의 지붕 판만 걷고 걸친 판·바깥 판은 남긴다',o.left&&o.left.length===12&&o.left.every(i=>i>=4),o.left);
+  ok('안뜰 open: 한 지붕에 한 번만 손대고 원래 함수의 답을 그대로 돌려준다',o.g.sets===1&&o.calls===2&&o.out.join()==='base,base',[o.g.sets,o.calls,o.out]);
+  const n=run(null);ok('안뜰 open: 적지 않은 지역의 지붕은 그대로',n.g.sets===0&&n.left.length===18,[n.g.sets,n.left.length]);
+  const o2=run([[10,10,14,14]]),n2=run(null);ok('안뜰 open: 지붕이 걷힌 바닥 그림 위로 맵 가장자리 어둠(r188)이 번지지 않는다(그림보다 먼저 그린다), 다른 지역은 그대로',o2.edge.renderOrder<-24&&o2.other.renderOrder===5&&n2.edge.renderOrder===1,[o2.edge.renderOrder,o2.other.renderOrder,n2.edge.renderOrder]);
+  const z=run([[10,10,14,14]],true);ok('안뜰 open: 색인 없는 지붕에도 넘어지지 않는다',z.out[0]==='base'&&z.g.sets===0);}
  {const R3=mkR3();// 구덩이 모양이 네모가 아니면(십자) 한 장짜리 하늘 그림이 둘레 바닥으로 넘친다 → 그림의 자리(win)는 하나, 판은 구덩이 칸만큼만
   const w=[2,2,8,8],g1=(x0,y0,x1,y1,o)=>['assets/x/s.webp',x0,y0,x1,y1,o],e3=engine({packs:[{atlas:kit.atlas,art:kit.art,zone:{Z1:{...kit.zone.Z1,decal:[g1(4,2,6,8,{win:w,raw:1}),g1(2,4,4,6,{win:w,raw:1}),g1(6,4,8,6,{win:w,raw:1})]}}}],pre:sb=>{sb.StoryPhase1={ThreeRenderer:R3};}}),r3=room('Z1');r3.exploration={...r3.exploration,surface:{art:{path:'p'}}};e3.sb.room=r3;const q=new R3();q.createSpatial({}, {path:'p'});
   const S=(q.spatialRoot.children.find(c=>c.name==='r1740-floor')?.children||[]).filter(m=>m.name==='r1740-decal-noglow'),G=S[0]?.geometry.at,P=G?[...Array(G.position.array.length/3).keys()].map(i=>[G.position.array[3*i],G.position.array[3*i+2],G.uv.array[2*i],G.uv.array[2*i+1]]):[];
