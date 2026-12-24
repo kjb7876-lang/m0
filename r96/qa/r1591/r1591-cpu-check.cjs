@@ -8,7 +8,7 @@ const KEY='storyworld.r1396.mob3d',dt=1/60,BODY='body:b1',OVER='r448:over:body:b
 const B={
  balrog:{name:'발록 · 지옥의 문지기',zones:['dist06','ep1a09b'],glb:'assets/r1590/dist06-boss-balrog.glb',sha:'d4dfdede1788eef4b4ead56f865d140bd044e4be84ece9813b4f69002126437e',max:1.2e6,art:'assets/r1454/balrog/walk_down4.webp',old:['r1338','balrog'],def:false,feet:true,melee:['atk1','atk2'],hold:4.4},
  lucifer:{name:'루시퍼 · 가면 벗은 초천사',zones:['ep1a11'],glb:'assets/r1590/ep1a11-boss-lucifer.glb',sha:'90db364f87c6f94ca69d8268388b09ab9924459c44432fb64038a1a4a3c0f30e',max:1.1e6,art:'assets/r1395/003-lucifer-unmasked-first-angel/walk_down4.webp',old:['r1382','lucifer'],def:false,feet:false,melee:['atk1','atk2'],hold:3.7,hover:.22,dark:true,strike:{S:'0,2',F:'0,8,10'},kneel:'0,2',turnF:'0,3,7,9|0,1|0,2'},
- rootkeeper:{name:'뿌리의 문지기',zones:['dist00'],glb:'assets/r1590/dist00-boss-rootkeeper.glb',sha:'250ce1ac7aac9838c4a3886ffcfcc4c7093d7177210d340d850e478ffece850a',max:1.25e6,art:'assets/r1395/455-root-gatekeeper/walk_down4.webp',def:false,feet:true,foot:'ft',side:true,melee:['atk1','atk2'],hold:3.8,strike:{S:'0,2,10',F:'0,5,10'},fall:{'옆':'0,3,10','앞':'0,5,10','뒤':'0,8,11'},roots:true}
+ rootkeeper:{name:'뿌리의 문지기',zones:['dist00'],glb:'assets/r1590/dist00-boss-rootkeeper.glb',sha:'673fbcdfca7a3928130954fa564216ef3d97594b915ce0f9332fd396d47c4041',max:1.25e6,art:'assets/r1395/455-root-gatekeeper/walk_down4.webp',def:false,feet:true,foot:'ft',side:true,melee:['atk1','atk2'],hold:3.8,strike:{S:'0,2,10',F:'0,5,10'},fall:{'옆':'0,3,10','앞':'0,5,10','뒤':'0,8,11'},roots:true}
 };
 const room=z=>({id:z,layer:'STORY',enemies:[]});
 (async()=>{

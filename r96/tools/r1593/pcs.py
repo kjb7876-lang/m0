@@ -2,6 +2,7 @@
 import sys,os;sys.path[:0]=[os.path.join(os.path.dirname(os.path.abspath(__file__)),q) for q in ('','../r1592','../r1590')]
 from paths93 import OUT,ART,HERE
 import seg as SG
+import cv2;cv2.setNumThreads(1)   # 갈래치기 전에 여러 줄로 돌면 멈춘다
 from piece import *
 from joints import V as JV
 PIC={};LAB={}
@@ -53,15 +54,22 @@ def table(v):
         if sh in names:put(sh,[sh],clean=wood,R=r(40),D=.075,under=[quad(mid(J['kn'+s],J['an'+s],.9),mid(J['kn'+s],J['an'+s],1.08),r(28),r(26))],dark=.6)
         if ft in names:put(ft,[ft],clean=wood,R=r(30),D=.055,caps=[(*mid(J['an'+s],J['to'+s],.12),r(24))],dark=.6)
         if 'rt'+s in names:put('rt'+s,['rt'+s],R=r(10),D=.0005,open=0,q=0)
+    for s in 'RL':
+        o=('L' if s=='R' else 'R') if v[0]=='B' else s;bk='hand' if v=='BR' and s=='L' else 'fore'
+        if bk+s in T and 'hand'+o in names and 'fore'+o in names:T[bk+s][1]['wr9']=wrist(v,o,bk)
     if 'skB' in names:put('skB',['skB'],R=r(60),D=.05,open=0,dark=.8,under=[[mid(J['hip'],J['c0'][0]),mid(J['hip'],J['c2'][0]),mid(J['c2'][0],J['c2'][-1],.70),mid(J['c1'][0],J['c1'][-1],.80),mid(J['c0'][0],J['c0'][-1],.66)]])
-    if v in 'SB':put('wing',['wing'],clean=feather,R=r(60),D=.035,dark=.85,maxl=220.,rimw=.3)
+    if v in 'SB':put('wing',['wing','far'] if v=='S' else ['wing'],clean=feather,R=r(60),D=.035,dark=.85,maxl=220.,rimw=.3)
     if v=='S':put('halo',['halo'],R=r(14),D=.03,open=0,q=0)
     if 'gnd' in names:put('gnd',['gnd'],R=r(16),D=.0005,open=0,q=0)
     return T
+def wrist(v,s,back,d=20):
+    """손목 이음: 뒤에 깔린 쪽(아래팔, 때로 손)을 앞 조각 속으로 d 칸 이어 둔다. 손목이 꺾여도 틈으로 바닥이 비치지 않는다"""
+    f,h=('fore'+s,'hand'+s) if back=='fore' else ('hand'+s,'fore'+s);A,B=lab(v,f),lab(v,h);z=B&(edt(~A)<=d*JV[v]['PX']/400+4)&(edt(B)>2.5);z=cv2.morphologyEx(z.astype(np.uint8),cv2.MORPH_OPEN,np.ones((5,5),np.uint8));c,_=cv2.findContours(z,cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_NONE)
+    return [[tuple(map(float,q[0])) for q in k[::6]] for k in c if len(k)>40]
 EDIT={}   # {(원화, 조각): 덧붙일 설정}
 exec(open(os.path.join(HERE,'edit.py')).read()) if __import__('os').path.exists(os.path.join(HERE,'edit.py')) else None
 def get(v,n):
-    L,k=table(v)[n];k=dict(k);k.update(EDIT.get((v,n),{}));own=np.zeros(pic(v).shape[:2],bool)
+    L,k=table(v)[n];k=dict(k);k.update(EDIT.get((v,n),{}));k['under']=list(k.get('under',()))+k.pop('wr9',[]);own=np.zeros(pic(v).shape[:2],bool)
     for q in L:own|=lab(v,q)
     a=pic(v);g=k.pop('gain',None);k.setdefault('sat0',1.);k.setdefault('desat',.06)
     lk=k.pop('like',None)

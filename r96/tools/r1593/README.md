@@ -9,7 +9,7 @@ export R1593_ART=<배경을 지운 원화 폴더>   # S F B SA SG FA FR BA BR .p
 export R1593_OUT=<결과 폴더>
 python3 seg.py S F B SA SG FA FR BA BR     # 원화를 부위 번호 그림으로 나누기
 python3 root.py                            # 조각 다듬기(처음 한 번 1~2분, 다음부터는 바뀐 조각만) + 모델 10초, 결과 $R1593_OUT/out/root.glb
-npx gltf-transform webp    $R1593_OUT/out/root.glb $R1593_OUT/k1.glb --quality 86
+npx gltf-transform webp    $R1593_OUT/out/root.glb $R1593_OUT/k1.glb --quality 88
 npx gltf-transform meshopt $R1593_OUT/k1.glb       $R1593_OUT/dist00-boss-rootkeeper.glb
 ```
 
