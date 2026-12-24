@@ -1,0 +1,18 @@
+// node dsig.mjs PORT OUT 구역... — 사몽·역행·엔딩 보스가 고유 스킬을 쓰는 순간들을 실제 게임 화면으로 찍는다(qa/r1640/dev.mjs 가 띄운 페이지에 물어본다).
+//  구역은 sz115- 뒤의 이름(P-2, S01-5 …). OFF 판은 페이지를 열 때 localStorage storyworld.r1647.signature 를 {"on":false} 로 준다.
+import fs from 'node:fs';const [,,PORT,OUT,...zones]=process.argv,B='http://127.0.0.1:'+PORT;fs.mkdirSync(OUT,{recursive:true});
+const get=async(u,b)=>{const r=await fetch(B+u,b!==undefined?{method:'POST',body:b}:{});const v=await r.json();if(v&&v.error)throw new Error(v.error);return v;},ev=s=>get('/eval',s),st=(s,ms=40,tail=0)=>get(`/step?s=${s}&ms=${ms}&tail=${tail}`),wait=ms=>new Promise(r=>setTimeout(r,ms));
+// 예고를 보고 비켜서는 사람처럼 .4초에 옆으로 두 칸 옮긴다(DODGE=0 이면 그대로 서 있는다). 선 자리 위의 그림은 게임이 옅게 하므로 서 있기만 하면 그림을 볼 수 없다
+const DODGE=process.env.DODGE!=='0',STEP=`(()=>{const e=window.__e,a=Math.atan2(player.y-e.y,player.x-e.x);let best=null,bv=-1e9;for(let k=0;k<24;k++)for(const r of [1.9,2.3,2.7]){const b=k*Math.PI/12,x=player.x+Math.cos(b)*r,y=player.y+Math.sin(b)*r;if(blocked(x,y,.4))continue;const v=Math.abs(Math.sin(b-a))*2+Math.cos(b-a)*.4+(x+y-player.x-player.y)*.12;if(v>bv){bv=v;best=[x,y];}}if(best){player.x=best[0];player.y=best[1];}return best;})()`;
+const TIMES=(process.env.T||'.36,.62,.80,1.02,1.30').split(',').map(Number);
+const FACE=`(()=>{const A=window.__STORYWORLD_BOSS_IDENTITY_R1346__,e=room.enemies.filter(q=>/^sm1464:/.test(A.spec(q)?.id||'')).sort((a,b)=>b.maxHp-a.maxHp)[0];if(!e)return null;for(const m of room.enemies)if(m!==e){m.hp=0;m.deadRecorded=true;m.spawnState='dead';}
+ player.maxHp=1e6;player.hp=1e6;guide=false;auto=false;room.engaged=true;e.spawnState='active';e.deadRecorded=false;e.hidden=false;let best=null,bv=-1e9;
+ for(let r=3;r<6;r+=.5)for(let i=0;i<24;i++){const a=i*Math.PI/12,x=e.x+Math.cos(a)*r,y=e.y+Math.sin(a)*r;if(blocked(x,y,.5)||!clearLine({x,y},e))continue;let open=0;for(let k=0;k<8;k++)if(!blocked(x+Math.cos(k*Math.PI/4)*2,y+Math.sin(k*Math.PI/4)*2,.3))open++;const v=open*.5+(x+y-e.x-e.y)*.3-Math.abs(x-y-(e.x-e.y))*.15;if(v>bv){bv=v;best=[x,y];}}
+ if(best){player.x=best[0];player.y=best[1];cam.x=player.x;cam.y=player.y;}e.maxHp=e.hp=1e9;window.__e=e;return A.spec(e).id+' '+(A.spec(e).sig?.sheet||'')})()`;
+for(const z of zones){const t0=Date.now(),row={z};try{await ev(`(async()=>{window.__V.set(false);await window.__STORYWORLD_SAMONG_R103__.goZone("sz115-${z}");for(let i=0;i<200&&loading;i++)await new Promise(r=>setTimeout(r,200));window.__V.set(true);return 1})()`);await st(.8,40);await wait(700);
+ await ev('for(let i=0;i<160&&storyScene;i++)advanceScene();if(modal)closePanel(true);1');row.boss=await ev(FACE);
+ for(let i=0;i<14&&!row.boss;i++){await ev(`(()=>{const d=room.exploration?.samongR103?.dais;if(d){player.x=d.x+3;player.y=d.y+3.2;}return 1})()`);await st(.5,40);row.boss=await ev(FACE);}
+ if(!row.boss){console.log(JSON.stringify({...row,none:1}));continue;}
+ await ev('window.__each=()=>{player.maxHp=1e6;player.hp=1e6;if(modal)closePanel(true);};1');await st(3.2,50);await wait(900);await ev(FACE);await st(.2,40);
+ row.cast=await ev('window.__STORYWORLD_BOSS_IDENTITY_R1346__.cast(__e)');let at=0,k=0;let gone=!DODGE;for(const t of TIMES){k++;if(!gone&&t>.4){await st(+(.4-at).toFixed(3),20);at=.4;await ev(STEP);gone=true;}await st(+(t-at-.034).toFixed(3),20);await st(.034,17,2);at=t;await get(`/shot?f=${OUT}/${z}-${k}.jpg`);}
+ row.i=await ev('(()=>{const i=window.__STORYWORLD_BOSS_IDENTITY_R1346__.inspect(),n=window.__STORYWORLD_BOSS_SIGNATURE_R1647__?.inspect();return [i.casts,i.bursts,i.draws,i.lastError,n&&[n.on,n.drawn,n.missing.length,n.lastError]]})()');row.errs=(await get('/errs')).slice(0,2);}catch(e){row.fail=String(e.message).slice(0,300);}row.sec=((Date.now()-t0)/1000).toFixed(1);console.log(JSON.stringify(row));}

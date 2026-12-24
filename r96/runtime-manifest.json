@@ -36553,6 +36553,96 @@
       "sha256": "3a04002c790b1e3a6835afde66128942a1220b6e56d688b37f865f3795d02b19"
     },
     {
+      "path": "assets/r1647/choice-shutter.webp",
+      "bytes": 194062,
+      "sha256": "e682ee01a9c4a8b46f43699bd97d0cb2f9252067a71ac88ca019a54576be7932"
+    },
+    {
+      "path": "assets/r1647/closing-rampart.webp",
+      "bytes": 212046,
+      "sha256": "5c0cfb96120132e1239f412ee664b6cc485fc8c1478f288f3d284e8fcd4d045a"
+    },
+    {
+      "path": "assets/r1647/command-wire.webp",
+      "bytes": 215558,
+      "sha256": "cfdba1f6e5a9c716c9524d2140f0004cab2e933bc465cadbc6fdf03a0c7565b3"
+    },
+    {
+      "path": "assets/r1647/core-root.webp",
+      "bytes": 277948,
+      "sha256": "fa8b24c1067873f3babdcf7aba42d11c94ad0da4969fbeed2847df1c3480a405"
+    },
+    {
+      "path": "assets/r1647/first-horn.webp",
+      "bytes": 248258,
+      "sha256": "a9e66b776a2e8e84230a2f26fde4bf71521c9ef46f9717ed31f8dd776b431f09"
+    },
+    {
+      "path": "assets/r1647/frozen-clap.webp",
+      "bytes": 203508,
+      "sha256": "9cce1c42f8235385fcad2c0ccd99740c36aec91b36ac69222e7dc6837b2064a3"
+    },
+    {
+      "path": "assets/r1647/ink-hook.webp",
+      "bytes": 163468,
+      "sha256": "375d2288198d3afdc0d0968a6f9d75ec845a2c95b37e5d1fab85d0c71900f171"
+    },
+    {
+      "path": "assets/r1647/mirror-twins.webp",
+      "bytes": 212372,
+      "sha256": "ef3454f4c43434c123d7bc7c01c3e18546dbe201eff46f5b730c47e8a3f2262d"
+    },
+    {
+      "path": "assets/r1647/name-sleeve.webp",
+      "bytes": 232422,
+      "sha256": "831bce3f7f053b570ec1a4187567134943824f87ad623c00f17af64c3442f25f"
+    },
+    {
+      "path": "assets/r1647/paper-castle.webp",
+      "bytes": 210814,
+      "sha256": "01de68faeb7ae675fe62e95a8e24a7a3b6edbf76bea3cbd5710cb0426bc58cb0"
+    },
+    {
+      "path": "assets/r1647/phase-blade.webp",
+      "bytes": 141720,
+      "sha256": "9bfc9efc0e0d6b3c22c4dce98b2a357bb622a7d0aa1bed61b770f427e4fc05e1"
+    },
+    {
+      "path": "assets/r1647/returning-tide.webp",
+      "bytes": 170054,
+      "sha256": "db2030b130f207aa93460db83a71ae910f96bb95c9fde0517004fd5c357c79c0"
+    },
+    {
+      "path": "assets/r1647/rewind-gear.webp",
+      "bytes": 313062,
+      "sha256": "df360e81407aa0d1842b8df9518b6f02e22346eb84c54db0e174b0aac79427d0"
+    },
+    {
+      "path": "assets/r1647/rose-seal.webp",
+      "bytes": 205842,
+      "sha256": "879cee498d26a0db046489543ed23a468cda465619ed594512e8bc2c254b429c"
+    },
+    {
+      "path": "assets/r1647/ruler-gavel.webp",
+      "bytes": 173444,
+      "sha256": "bdd7158848b024d3cc4aff627b903844df54b701e9192c5d07448f25000b39f5"
+    },
+    {
+      "path": "assets/r1647/stitched-bouquet.webp",
+      "bytes": 130100,
+      "sha256": "a427ff189a13bb8255ab503aae06ef7f6d887e0384166aa59d8c8315199f1d5c"
+    },
+    {
+      "path": "assets/r1647/watchman-step.webp",
+      "bytes": 157846,
+      "sha256": "36b66add411f648909cac12e49157f1ad4aa564b42e506f9e7099180204c9aa9"
+    },
+    {
+      "path": "assets/r1647/white-shell.webp",
+      "bytes": 262172,
+      "sha256": "9e89f02a5d875a420681523c2d2f756325edee70727683c461f9ae5aa6bffc30"
+    },
+    {
       "path": "assets/r1674/anchor-out.webp",
       "bytes": 52642,
       "sha256": "ea9e4a2ac3490742a8dc1d9519c3d02a88d58f4bbd9d07d5d7e738dcac36f982"
@@ -89178,6 +89268,11 @@
       "sha256": "46ce2d6106afde1ee852fe3d0acab6cf4a863652d594deeed0b892e866568ba3"
     },
     {
+      "path": "boss-signature-r1647.js",
+      "bytes": 4350,
+      "sha256": "75a0f78ff461124ef7f9eedf809fcb34da82f6fccc4dce15aba7f6adc2c415b2"
+    },
+    {
       "path": "boss-skill-mix-r1465.js",
       "bytes": 16015,
       "sha256": "5d9efad7ea76235a17efd47f6aa2c42882b4d8b96510e65bb6383e4966d3b5d6"
@@ -90909,8 +91004,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6597598,
-      "sha256": "d51cda31a22c95a1ff7e0a875e7225d7f52d0e254cfd4615d42f43b3ccd632a2"
+      "bytes": 6597648,
+      "sha256": "405743d4bc8caf400dbf38694d3aaef89db6c7b90359cc1bc5238bcd6c9a9cab"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -93083,9 +93178,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18616,
-  "totalBytes": 2521507985,
-  "webHTMLSha256": "d51cda31a22c95a1ff7e0a875e7225d7f52d0e254cfd4615d42f43b3ccd632a2",
+  "fileCount": 18635,
+  "totalBytes": 2525237081,
+  "webHTMLSha256": "405743d4bc8caf400dbf38694d3aaef89db6c7b90359cc1bc5238bcd6c9a9cab",
   "largest": [
     {
       "path": "index.html",

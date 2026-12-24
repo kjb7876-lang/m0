@@ -17826,7 +17826,26 @@
     "assets/sw38/slayer-hit-1.mp3",
     "assets/sw38/slayer-hit-2.mp3",
     "assets/sw38/slayer-launch-1.mp3",
-    "assets/sw38/slayer-launch-2.mp3"
+    "assets/sw38/slayer-launch-2.mp3",
+    "boss-signature-r1647.js",
+    "assets/r1647/choice-shutter.webp",
+    "assets/r1647/closing-rampart.webp",
+    "assets/r1647/command-wire.webp",
+    "assets/r1647/core-root.webp",
+    "assets/r1647/first-horn.webp",
+    "assets/r1647/frozen-clap.webp",
+    "assets/r1647/ink-hook.webp",
+    "assets/r1647/mirror-twins.webp",
+    "assets/r1647/name-sleeve.webp",
+    "assets/r1647/paper-castle.webp",
+    "assets/r1647/phase-blade.webp",
+    "assets/r1647/returning-tide.webp",
+    "assets/r1647/rewind-gear.webp",
+    "assets/r1647/rose-seal.webp",
+    "assets/r1647/ruler-gavel.webp",
+    "assets/r1647/stitched-bouquet.webp",
+    "assets/r1647/watchman-step.webp",
+    "assets/r1647/white-shell.webp"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -18901,5 +18920,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "cf3ea5ebe957112b2c5ff7c485d881c13dae6d9fb955e75aa1e07cd5c4340219"
+  "runtimeManifestSHA256": "4cb8a7abfae5eb045f3458c6491d34e9063c4d09e55ecaa7d80e247268935fa7"
 }
