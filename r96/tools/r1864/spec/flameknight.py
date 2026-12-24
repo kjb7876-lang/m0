@@ -74,8 +74,9 @@ def _post(M,c,v,T,segs,f):
     def g(t,i):
         o=f(t,i);a,x=th(t,i);q=[th(t-d,i) if lp or t-d>=segs[i][0] else (a,x) for d in (.05,.10,.15,.20,.25)];m=sum(k[0] for k in q)/5;n=sum(k[1] for k in q)/5;r=-.62*(a-m)+70*(x-n);o['tank']=np.array([9*math.tanh(r/9)]);return o
     return g
+_sh=lambda x:__import__("numpy").array((x,0.,0.,0.))   # 두 발을 함께 뒤로: 디딘 앞발이 영웅 자리를 덮지 않게
 MOVE=dict(TW=1.10,VW=.98,TI=5.0,lean=5.,armW=.45,POST=_post,P1=dict(F='D'),P2=dict(S='G'),CAST=dict(F='FP',S='FP',B='BP'),NOREC=1,
-  HITX=dict(S=dict(armR=-25,foreR=-4,chest=-3),F=dict(armR=-7)),HITX2=dict(S=dict(armR=9,foreR=5,x=.07),F=dict(armR=-7)),A2=dict(S='SR'),A2END=1,
+  HITX=dict(S=dict(armR=-40,foreR=-8,chest=-6,x=-.10,footL=_sh(-.22),footR=_sh(-.22)),F=dict(armR=-7)),HITX2=dict(S=dict(armR=-6,foreR=0,chest=-4,x=-.12,footL=_sh(-.20),footR=_sh(-.20)),F=dict(armR=-7)),A2=dict(S='SR'),A2END=1,
   WIND2=dict(F=((-20,20,30),(58,86,100)),B=((-20,20,30),(58,86,100))),DEATH=dict(hem=-14,head=22,neck=6))
 LIM={(v,n):5. for v in ('FA','FP') for n in ('armR','foreR','handR','wpn')}
 CLOTH=dict(c=dict(w=11.,c=6.6,wind=.3,max=9))

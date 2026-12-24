@@ -34779,33 +34779,33 @@
     },
     {
       "path": "assets/r1590/ep1b07-boss-flame-knight.glb",
-      "bytes": 1224516,
-      "sha256": "0332812182b6d3615e5082ce10c208e6338c68433872de8f8d5743751fe8d45d"
+      "bytes": 1224496,
+      "sha256": "42fd1fe01512219c5a67af0b72680affa8d2e7437313ac063603aa16b8d7af01"
     },
     {
       "path": "assets/r1590/ep1b07-boss-wrath-ear.glb",
-      "bytes": 735460,
-      "sha256": "f8c8df5914c12ab1558f628671e05bdc6c80bfb8c153428cc11356cf8eb7d49f"
+      "bytes": 734056,
+      "sha256": "a36c20f133ccf128e0ccef0124fdfe4ad5f9499c1ec40da33ad4cf7172e1994c"
     },
     {
       "path": "assets/r1590/ep1b08-boss-corpse-bodyguard.glb",
-      "bytes": 1134716,
-      "sha256": "eefb3c2056ab710dc4e5a8fe13ed7524f580bdc82fd72004af93feb824f5a2e0"
+      "bytes": 1134700,
+      "sha256": "70e79109c5397ca5e97eae6596658ab40af9ec0d0e9ed3e853d8196a636e2871"
     },
     {
       "path": "assets/r1590/ep1b08-boss-hotel-chairman.glb",
-      "bytes": 683820,
-      "sha256": "08fe20b947b669c9d936b0e3948daa9863465d95be35bef4e86af4e9e187c267"
+      "bytes": 720612,
+      "sha256": "892bc6945f4151c9b2fd3dd73d5cb5be4e3c05b87e51c3a70c29804377aafc4b"
     },
     {
       "path": "assets/r1590/ep1b09-boss-compute-core.glb",
-      "bytes": 563028,
-      "sha256": "e2b060118e83a1a58ac75fa809c7c6c9687b9846e114c3f06d3b6d9e280fc976"
+      "bytes": 563020,
+      "sha256": "ddf1fc76aecfbf43d196de753a809934645e8ebb53fbe0a67ce9a79bc7a2777d"
     },
     {
       "path": "assets/r1590/ep1b09-boss-cyborg-chairman.glb",
-      "bytes": 809448,
-      "sha256": "ea407ad699bad1379b8d36fc1ad83e39d25fffedf646cc20d8c7ad5afd9daf8b"
+      "bytes": 810296,
+      "sha256": "40443a1c579eee77bb224fe0cb3b2366b03b2dfcc7a9bacecb2c957667be77d7"
     },
     {
       "path": "assets/r1590/l301-boss-fallen-knight.glb",
@@ -94564,7 +94564,7 @@
     }
   ],
   "fileCount": 18912,
-  "totalBytes": 2564093729,
+  "totalBytes": 2564129921,
   "webHTMLSha256": "8e701c509f5387d4608f44fa0355b97528114ab192163328400a79c1fdc273ec",
   "largest": [
     {

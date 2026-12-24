@@ -90,7 +90,8 @@ if 'sheet' in parts:
         im=op(f'mo_row{k}');s=im.height;h.append(f"<div class=r><div class=n>{n}<i>{d}</i></div>"+''.join(f"<div class=c><img src='{uri(im.crop((i*s,6,i*s+s,s-24)).resize((400,379),Image.LANCZOS))}'><span>{t}초</span></div>" for i,t in enumerate(T))+'</div>')
     import struct
     q=open(f'/home/user/m0/r96/runtime-text/assets/r1590/{M.GAMEROW["file"]}.glb','rb').read();n=struct.unpack('<I',q[12:16])[0];G=json.loads(q[20:20+n]);tri=sum(G['accessors'][p['indices']]['count']//3 for m in G['meshes'] for p in m['primitives']);jn=len(G['skins'][0]['joints'])
-    fl=SH.get('float') or open(f'{D}/float.txt').read().strip() if os.path.exists(f'{D}/float.txt') or SH.get('float') else '0/39';ck=open(f'/tmp/bk/ck/{kid}.log').read().strip().split('\n')[-1];cn9=json.loads(ck)['n'] if ck.startswith('{') else 0
+    # 떠 있는 조각 수는 float.sh 로 잰 값을 그대로 적는다(기록이 없으면 멈춘다)
+    fq=re.findall(r'자세 (\d+) 덩어리 있는 자세 (\d+)',open(f'/tmp/bk/ck/f_{sys.argv[1]}.log').read())[-1];fl=f'{fq[1]}/{fq[0]}';ck=open(f'/tmp/bk/ck/{kid}.log').read().strip().split('\n')[-1];cn9=json.loads(ck)['n'] if ck.startswith('{') else 0
     facts=[(fl.split('/')[0]+'개',f"떠 있는 조각({fl.split('/')[1]}자세 가운데)"),(f'{cn9}개','통과한 자동 검사'),(f"{len(G['animations'])}가지",'동작 (방향 셋 × 7)'),(f'{jn}개','뼈'),(f'{tri:,}개','면(삼각형)'),(f'{len(q)/1e6:.2f}MB','내려받는 크기')]
     h.append("<h2>만듦새 검사</h2><div class=f>"+''.join(f"<div><b>{a}</b>{b}</div>" for a,b in facts)+"</div><p class=note>왼쪽은 오른쪽 그림을 뒤집은 것입니다(지금 2D도 같은 방식). 그림은 모두 실제 모델과 헤드리스 게임 화면에서 뽑았고, 실제 그래픽카드와 휴대폰에서는 아직 확인하지 않았습니다.</p>")
     shot(f"<!doctype html><meta charset=utf-8><style>{CSS}</style><body>"+''.join(h),OUT+'검수시트.jpg')

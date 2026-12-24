@@ -49,9 +49,10 @@ Z=dict(S=dict(armR=.17,armL=-.05,legR=-.07,legL=-.09),F=dict(armR=.15,armL=.14,l
 rd=lambda a,f,b=None,g=None:{k:x for k,x in dict(armR=a,foreR=f,armL=b,foreL=g).items() if x is not None}
 UP=dict(S=(rd(-10,70,0,70),rd(62,124,42,102)),F=(rd(-160,150,-20,30),rd(118,94,62,86)),B=(rd(-20,30,-160,150),rd(62,86,118,94)))
 RG=dict(S=(rd(-150,-80,-40,20),rd(170,192,28,66)),F=(rd(-150,-130,-30,-50),rd(170,156,10,24)),B=(rd(-30,-50,-150,-130),rd(10,24,170,156)))
+_sh=lambda x:__import__("numpy").array((x,0.,0.,0.))   # 두 발을 함께 뒤로: 디딘 앞발이 영웅 자리를 덮지 않게
 MOVE=dict(TW=1.24,VW=.92,TI=5.2,lean=3.,armW=.30,NOREC=1,
-  HITX=dict(S=dict(armR=-20,foreR=-8,chest=-6,y=-.05),F=dict(chest=-2)),
-  ACT={**{('cast',v):acts.burst(v,*RG[v],arch=1.3) for v in 'SFB'},('atk2','S'):acts.smash('S','S','SR',*UP['S'],X=dict(armR=-18,foreR=-6,chest=-5)),('atk2','F'):acts.smash('F','F','D',*UP['F']),('atk2','B'):acts.smash('B','B','BP',*UP['B'])},
+  HITX=dict(S=dict(armR=-47,foreR=-12,handR=14,chest=-10,x=-.04,y=-.07,footL=_sh(-.24),footR=_sh(-.24)),F=dict(chest=-2)),
+  ACT={**{('cast',v):acts.burst(v,*RG[v],arch=1.3) for v in 'SFB'},('atk2','S'):acts.smash('S','S','SR',*UP['S'],X=dict(armR=-27,foreR=-5,chest=-6,x=-.04,footL=_sh(-.26),footR=_sh(-.26))),('atk2','F'):acts.smash('F','F','D',*UP['F']),('atk2','B'):acts.smash('B','B','BP',*UP['B'])},
   DEATH=dict(hem=-10,head=14))
 CLOTH=dict(c=dict(w=9.,c=5.6,wind=.45,max=14))
 GAMEROW=dict(kid='corpseBodyguard',file='ep1b08-boss-corpse-bodyguard',size='020-black-mage-corpse-warden|mb-ep1b08',art='assets/r1395/020-black-mage-corpse-warden/walk_side6.webp',old='r1330:corpseBodyguard')

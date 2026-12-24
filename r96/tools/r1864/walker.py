@@ -49,7 +49,10 @@ def walker(o={}):
             for t,w,e in K9:
                 if isinstance(X,list):   # [(때, {뼈: 각도})] 로 적으면 그 사이를 이어 준다: 내리찍는 무기가 위에서 영웅을 지나 아래로 흐르게
                     if .78<t<=out+1e-6:
-                        e=dict(e);n9=sorted({n for _,q9 in X for n in q9});e.update({n:e.get(n,0.)+float(np.interp(t,[q9[0] for q9 in X],[q9[1].get(n,0.) for q9 in X])) for n in n9})
+                        e=dict(e);n9=sorted({n for _,q9 in X for n in q9});iv=lambda n:[np.atleast_1d(np.asarray(q9[1].get(n,0.),float)) for q9 in X]
+                        def ip(n):   # 발(네 값)도 각도(한 값)도 때 사이를 잇는다
+                            V=iv(n);m9=max(len(a) for a in V);V=[a if len(a)==m9 else np.zeros(m9)+a for a in V];r9=np.array([np.interp(t,[q9[0] for q9 in X],[a[i] for a in V]) for i in range(m9)]);return float(r9[0]) if m9==1 else r9
+                        e.update({n:e.get(n,0.)+ip(n) for n in n9})
                     R.append((t,w,e));continue
                 if (G or X) and .80<t<=out+1e-6:
                     e=dict(e);k=1. if t<out-1e-6 else .4
