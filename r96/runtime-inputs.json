@@ -17827,6 +17827,17 @@
     "assets/sw38/slayer-hit-2.mp3",
     "assets/sw38/slayer-launch-1.mp3",
     "assets/sw38/slayer-launch-2.mp3",
+    "assets/r1313/hwando-r1583.glb",
+    "assets/r1583/hwando-3d.glb",
+    "assets/r1583/hwando-hood.bin",
+    "hero-feet-r1582.js",
+    "hwando-body-r1583.js",
+    "hwando-motion-r1581.js",
+    "assets/r1791/dist00-root-tracker.glb",
+    "assets/r1792/dist01-ash-moth.glb",
+    "assets/r1793/dist01-violet-eggkeeper.glb",
+    "assets/r1806/dist00-root-retainer.glb",
+    "assets/r1807/dist00-erosion-sentry.glb",
     "assets/r1590/dist03-boss-bloodhunter.glb"
   ],
   "mediaPaths": [
@@ -18902,5 +18913,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "9ca8454a6be9e16abfb97601966698e7a4b4e05524eb44f9fdd11a3c05e8ed19"
+  "runtimeManifestSHA256": "961dae910c27c8a6193d6a05ab3339ea1d5036cbbf600464ef886d20929d7909"
 }

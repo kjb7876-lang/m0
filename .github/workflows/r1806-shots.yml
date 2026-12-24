@@ -1,0 +1,66 @@
+name: R1806 root retainer and R1807 erosion sentry 2D and 3D game shots (headless evidence, not a gate)
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'r96/qa/r1806/**'
+      - 'r96/runtime-text/assets/r1806/**'
+      - 'r96/runtime-text/assets/r1807/**'
+      - '.github/workflows/r1806-shots.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: r1806-shots-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  shots:
+    strategy:
+      fail-fast: false
+      matrix:
+        who: [retainer, sentry]
+        mode: [2d, 3d]
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          show-progress: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Build site
+        run: python scripts/build-r96.py
+      - name: R1806 CPU check
+        run: node r96/qa/r1806/r1806-cpu-check.cjs
+      - name: Install pinned test browser
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.56.0
+          ok=0; if timeout 240 npx playwright install --with-deps chromium; then ok=1; fi
+          if [ "$ok" != 1 ]; then npx playwright install chromium; fi
+      - name: Take the scenes (960x540, retry at 640x360)
+        env:
+          SW_URL: http://127.0.0.1:4398/m0/
+          WHO: ${{ matrix.who }}
+          MODE: ${{ matrix.mode }}
+        run: |
+          mkdir -p out r96/qa/r1806/evidence
+          [ -e out/m0 ] || ln -s "$PWD/r96/hospital-three-pc/site" out/m0
+          python -m http.server 4398 --bind 127.0.0.1 --directory out > /tmp/r1806-http.log 2>&1 &
+          sleep 2
+          OUT="$PWD/r96/qa/r1806/evidence" timeout 2700 node r96/qa/r1806/r1806-shots.mjs 2>&1 | tee r96/qa/r1806/evidence/r1806-shots.txt || true
+          grep -E '^FAIL|^STOP|shots (PASS|FAIL)|^자세|^크기|^늦음|^[23]d \{' r96/qa/r1806/evidence/r1806-shots.txt | cut -c1-600 | head -12 | sed "s/^/::notice title=$WHO $MODE::/" || true
+      - name: Keep evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: r1806-shots-${{ matrix.who }}-${{ matrix.mode }}
+          path: r96/qa/r1806/evidence
+          if-no-files-found: warn
+      - name: Fail when the scenes were not taken
+        run: grep -q 'shots PASS' r96/qa/r1806/evidence/r1806-shots.txt
