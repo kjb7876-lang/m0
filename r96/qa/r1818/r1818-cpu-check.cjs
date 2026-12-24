@@ -4,13 +4,23 @@
 //  먼저 python3 scripts/build-r96.py 로 site 를 만든 뒤: node r96/qa/r1818/r1818-cpu-check.cjs   (R1818_SRC=<예전 파일 폴더> 로 실패를 다시 볼 수 있다)
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),{run,measure,snap,turned,interval,lead,ALL,NEW,OLD,V,pick,ROOT}=require('./sim.cjs');
+// 영웅 하나씩 따로 띄워 코어 수만큼 한꺼번에 돈다(한 줄로 이으면 5분 넘게 걸린다). 하나만: R1818_PART=slayer node …  (영웅 이름들 또는 game, 쉼표로)
+const PARTS=['slayer','hunter','seoha','neon','michaela','lauren','hwando','old:hwando','ego','gunner','persona','old:lauren','old:michaela','old:hunter','game'],PART=(process.env.R1818_PART||'').split(',').filter(Boolean),has=id=>PART.includes(id);
+if(!PART.length){const {spawn}=require('node:child_process'),os=require('node:os'),out=[];let next=0,shown=0,n=0,bad=0;
+ for(const id of ALL)if(!PARTS.includes(id))throw Error('빠진 영웅 '+id);
+ const show=()=>{while(shown<PARTS.length&&out[shown]!==undefined){const t=out[shown],L=t.trim().split('\n');let r=null;try{r=JSON.parse(L[L.length-1]);}catch(_){}
+  if(r&&r.n>0){console.log(L.slice(0,-1).join('\n'));n+=r.n;bad+=r.fail;}else{console.log(t+'\nFAIL '+PARTS[shown]+' 끝까지 돌지 못함');n++;bad++;}shown++;}
+  if(shown===PARTS.length){console.log(JSON.stringify({n,fail:bad}));process.exitCode=bad?1:0;}};
+ const go=()=>{if(next>=PARTS.length)return;const i=next++,c=spawn(process.execPath,[__filename],{env:{...process.env,R1818_PART:PARTS[i]}});let t='';c.stdout.on('data',d=>{t+=d;});c.stderr.on('data',d=>{t+=d;});c.on('close',()=>{out[i]=t;show();go();});};
+ for(let k=0;k<Math.max(1,Math.min(4,os.availableParallelism()));k++)go();
+ return;}
 let fail=0,n=0;const ok=(c,m,x)=>{n++;console.log((c?'ok  ':'FAIL')+' '+m+(x===undefined?'':' '+JSON.stringify(x)));if(!c)fail++;};
 const T=.5,GO=[V,0],fr=(t,fps)=>Math.round(t*fps),GLIDE=200,SNAP=45;
 // 굳음 허용: 60fps 에서 3장면, 느린 화면에서는 2장면까지(잰 값이 장면 단위라서)
 const STUCK=fps=>Math.max(50,Math.ceil(2e3/fps));
 const judge=(rows,fps,SN=SNAP)=>{const m=measure(rows,fps),s=snap(rows,fps);return {bad:m.stuck>STUCK(fps)||m.glide>GLIDE||s.max>SN,굳음:m.stuck,활주:m.glide,꺾임:s.max};};
 (async()=>{
- for(const id of ALL){
+ for(const id of ALL.filter(has)){
   for(const fps of [60,30,20]){
    const walk=judge(await run(id,fps,t=>t>=T?{move:GO}:{},1.5),fps);ok(!walk.bad,`${id} ${fps}fps 그냥 달리기(기준)`,walk);
    for(const d of [0,.05,.15,.26,.4]){const r=judge(await run(id,fps,(t,i)=>({attack:i===fr(T,fps),move:i>=fr(T+d,fps)?GO:null}),1.8),fps);ok(!r.bad,`${id} ${fps}fps 때리고 ${d*1e3}ms 뒤 이동: 다리가 바로 달림`,r);}
@@ -27,7 +37,7 @@ const judge=(rows,fps,SN=SNAP)=>{const m=measure(rows,fps),s=snap(rows,fps);retu
  }
   // 슬레이어 Q(한 바퀴)·R(세 바퀴, R1608)은 몸째 도는 기술이다: 걸어도 풀리지 않고, 다리는 돌면서 딛는다
  const spins=(id,s)=>id==='slayer'&&(s==='Q'||s==='R');
- for(const id of NEW){
+ for(const id of NEW.filter(has)){
   for(const fps of [60,30,20])for(const s of ['Q','W','E','R'])for(const d of id==='slayer'&&s==='R'&&fps===60?[0,.1,.25,.5,.8]:[0,.1,.25]){const r=judge(await run(id,fps,(t,i)=>({skill:i===fr(T,fps)?s:null,move:i>=fr(T+d,fps)?GO:null}),d>.3?2.4:1.8),fps,spins(id,s)?60/* 제자리에서 돌기만 해도 43~46도: 다리가 몸과 함께 초당 900도 넘게 돈다 */:SNAP);ok(!r.bad,`${id} ${fps}fps ${s} 쓰고 ${d*1e3}ms 뒤 이동: 다리가 바로 달림`,r);}
   for(const s of ['Q','W','E','R']){const r=await run(id,60,(t,i)=>({skill:i===fr(T,60)?s:null,move:t>=T?GO:null}),1.2),k=r.filter(q=>q.t>=T+.03&&q.t<T+.3).map(q=>q.kind);const body=spins(id,s);ok(k.length>10&&k.every(q=>q===`skill:${s}`+(body?'':'+run')),`${id} 걸으며 ${s}: ${body?'온몸이 끝까지 돈다':'상체는 기술을 그대로 끝까지, 다리는 달리기'}`,[...new Set(k)]);
    const z=await run(id,60,(t,i)=>({skill:i===fr(T,60)?s:null}),1.0);ok(z.filter(q=>q.t>T+.03&&q.t<T+.3).every(q=>q.kind===`skill:${s}`),`${id} 제자리 ${s} 는 예전처럼 온몸으로`);}
@@ -52,6 +62,7 @@ const judge=(rows,fps,SN=SNAP)=>{const m=measure(rows,fps),s=snap(rows,fps);retu
   {const r=await run(id,60,(t,i)=>({guard:t>=T,move:t>=.8&&t<1.3?GO:null}),2),at=t=>r[fr(t,60)].kind;ok(at(.7)==='guard:Guard'&&at(1.1)==='guard:Guard+run'&&at(1.8)==='guard:Guard',`${id} 막는 자세는 걷는 동안에도, 멈춘 뒤에도 그대로`,[at(.7),at(1.1),at(1.8)]);}
   const dance=judge(await run(id,60,(t,i)=>({dance:t>=T&&t<1.7,attack:t>=T&&t<1.7&&(i-fr(T,60))%14===0,cd:.24,move:t>=T?GO:null}),2.2),60);ok(!dance.bad,`${id} 군무 중에 걸어도 다리가 달림`,dance);
  }
+ if(has('game')){
  // 게임 값 읽기(R1600 연결): 군무 걸음, 길 꺾임
  {const g={console,Math,Date,Map,WeakMap,WeakSet,Set,Object,Number,String,JSON,Promise,Error,Array,Symbol,RegExp,Float32Array,Float64Array,requestAnimationFrame:()=>0,setInterval:()=>0,performance:{now:()=>0},localStorage:{getItem:()=>null,setItem(){}},location:{search:''},fetch:async()=>({ok:false})};g.window=g;
   for(const f of ['hero-rig-r1600.js','hero-look-r1600.js','hero-motion-r1600.js'])vm.runInNewContext(fs.readFileSync(pick(f),'utf8'),g);const P=g.__STORYWORLD_HERO_R1600__.pure;
@@ -76,5 +87,6 @@ const judge=(rows,fps,SN=SNAP)=>{const m=measure(rows,fps),s=snap(rows,fps);retu
  // 연결
  for(const f of ['hero-walk-3d-r1310.js','hero-rig-r1600.js','hero-motion-r1600.js','still-attack-r1268.js']){const a=fs.readFileSync(path.join(ROOT,'r96/client-source',f));ok(a.equals(fs.readFileSync(path.join(ROOT,'r96/runtime-text',f))),'배포 사본 같음 '+f);}
  ok(/qa\/r1818\/r1818-cpu-check\.cjs/.test(fs.readFileSync(path.join(ROOT,'.github/workflows/pages.yml'),'utf8')),'배포 검사 목록에 있음');
+ }
  console.log(JSON.stringify({n,fail}));process.exitCode=fail?1:0;
 })().catch(e=>{console.log('FAIL',e);process.exitCode=1;});
