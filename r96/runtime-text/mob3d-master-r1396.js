@@ -31,6 +31,7 @@ const SUPERSEDE={'r1322c:judicialCore':'2d','r1329:violetAngel':'2d','r1322c:gre
 const TOWER3D={'r1410:twB02':'3d','r1410:twB03':'3d','r1410:twB05':'3d','r1410:twB09':'2d','r1410:twB11':'3d','r1410:twB12':'3d','r1410:twB22':'2d',
  // R1431c: 가중치 손질 뒤 늘어남 검사를 통과하고 탑 결투 검사도 넘은 14종(고블린 추장 … 옥상 인과보관인) — 역시 탑 보스방에서만
  'r1410:twB01':'3d','r1410:twB04':'3d','r1410:twB06':'3d','r1410:twB07':'3d','r1410:twB08':'3d','r1410:twB10':'2d','r1410:twB13':'3d','r1410:twB14':'3d','r1410:twB15':'3d','r1410:twB17':'3d','r1410:twB18':'2d','r1410:twB19':'3d','r1410:twB20':'3d','r1410:twB21':'3d'};
+EXTRA['r1410:rootTracker']='3d';// R1791 뿌리 추적자 새 3D
 const TABLE=Object.assign({},EXTRA,typeof base.table89==='function'?base.table89():{},SUPERSEDE);
 const HAS3D=new Set(Object.keys(TABLE).filter(k=>TABLE[k]==='3d').map(k=>k.split(':')[0]));
 const zone=()=>{try{return typeof room==='object'&&room?String(room.id||''):'';}catch(_){return '';}};
