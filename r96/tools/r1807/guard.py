@@ -26,7 +26,7 @@ def moss(k=.3,c=(1.0,1.03,.80)):
     def f(o,H,W,hm,wm,r):
         n=cv2.GaussianBlur(r.normal(size=(H,W)).astype(np.float32),(0,0),8);n=np.clip(n/(n.std()+1e-6)-.2,0,1)[...,None]*k;return o*(1-n)+o*np.array(c)*1.12*n
     return f
-def P_root(g=1.,k=.10,**a):return Paint(RT,**{**dict(len_=.42,wid=.11,around=1,grain=.03,line=.46,gain=g*1.45,sat=.80,tint=(1.0,.985,.97),fn=moss(k)),**a})
+def P_root(g=1.,k=.10,**a):return Paint(RT,**{**dict(len_=.42,wid=.11,around=1,grain=.03,line=.40,gain=g*1.16,sat=.80,tint=(1.0,.985,.97),fn=moss(k)),**a})
 def P_str(g=1.):return Paint(['str1','str2','str3'],len_=.36,wid=.13,grain=.07,line=.65,gain=g*.92,sat=.8,fn=moss(.10))
 def P_plate(g=1.,rim=.45):return Paint(['plate1','plate2','plate3','plate2'],len_=.26,wid=.12,grain=.08,line=.30,crack=.28,cell=.11,gain=g*1.05,sat=.86,rim=rim,rimw=.007,side=1.2,fn=moss(.18,(1.0,1.04,.86)))
 def P_spk(g=1.):return Paint(['str2','str3','root6','plate3'],len_=.26,wid=.09,grain=.10,line=.42,gain=g,rim=.30,rimw=.006,side=1.,fn=moss(.3))
@@ -141,7 +141,7 @@ def capring(r0,r1,nu,nv,seed,paint,tag,jag=.26,off=0.,sg=1,rib=.010):
         for j in range(nu+1):
             a=2*math.pi*j/nu;q=r0+(r1*(jj[j]*v**3+1-v**3)-r0)*v;Rr[i,j]=q;e=.02;t1=capp(a+e,q)-capp(a-e,q) if q>.02 else X;t2=capp(a,q+e)-capp(a,q-e) if q>.02 else Z;n=nz(np.cross(t1,t2));n=n if n@(CR@Y)>0 else -n;P[i,j]=capp(a,q)+n*(off+rib*math.sin(j*1.9+seed)*min(1,q*2));O[i,j]=n*sg
     P[:,-1]=P[:,0];M.add(P,lambda p,i,j:CW(P[i,j],Rr[i,j]),paint,O,True,tag=tag);return P
-def P_cap(g=1.,rim=.7):return Paint(['plate1','plate2','plate3','str2','plate2'],len_=.30,wid=.13,grain=.08,line=.50,gain=g*1.20,sat=.88,rim=rim,rimw=.010,fn=moss(.22,(1.0,1.04,.84)))
+def P_cap(g=1.,rim=.7):return Paint(['plate1','plate2','plate3','str2','plate2'],len_=.30,wid=.13,grain=.08,line=.50,gain=g*1.08,sat=.88,rim=rim,rimw=.010,fn=moss(.22,(1.0,1.04,.84)))
 capring(.0,1.,30,9,41,P_cap(1.0),'cap');capring(.10,.97,24,7,43,P_str(.95),'capin',off=-.022,sg=-1)
 # 갓 위에 겹친 껍질 결: 가운데에서 테두리로 뻗는 납작한 조각
 for i in range(13):
@@ -201,9 +201,9 @@ def headp(o,H,W,hm,wm,r):
     a=(np.arange(W)+.5)/W*2*np.pi-np.pi;v=np.linspace(0,nv-1,H);y=np.interp(v,range(nv),q[:,0]);cx=np.interp(v,range(nv),q[:,1]);rx=np.interp(v,range(nv),q[:,2])
     eh=np.exp(-((np.abs(a)[None]-.92)/.24)**2-((y[:,None]-193)/5.)**2)[...,None];gr=np.sin(a[None]*9+.05*(y[:,None]-190)+1.2*np.sin(y[:,None]*.11))+.5*np.sin(a[None]*17-y[:,None]*.09);out=o*1.12*(1+.26*gr[...,None])*(1-.90*eh)
     # 입: 세로로 길게 갈라진 붉은 구멍. 멀리서도 얼굴로 읽히게 또렷이
-    A_=a[None];Y_=y[:,None];d=np.sqrt((A_/(1.02*np.clip(1.22-np.abs(Y_-209)/34,.22,1)))**2+((Y_-212)/25.)**2);k=np.clip((1-d)/.10,0,1)[...,None];rim=np.exp(-((d-1.06)/.10)**2)[...,None];inn=np.clip((.80-d)/.35,0,1)[...,None];teeth=(np.sin(Y_*1.55)>.45)[...,None]*np.clip(1-np.abs(d-.86)/.12,0,1)[...,None]
-    hole=np.array([168,40,24.])*(1-inn)+np.array([26,7,6.])*inn;hole=hole*(1-.55*teeth);return (out*(1+.35*rim))*(1-k)+hole*k
-M.add(P,{'head':1.},Paint(RT,len_=.30,wid=.09,around=3,grain=.05,line=.45,gain=2.05,sat=.76,fn=headp,ao=.5),O,True,2.6,'head')
+    A_=a[None];Y_=y[:,None];d=np.sqrt((A_/(.74*np.clip(1.15-np.abs(Y_-211)/40,.30,1)))**2+((Y_-212)/25.)**2);k=np.clip((1-d)/.10,0,1)[...,None];rim=np.exp(-((d-1.06)/.10)**2)[...,None];inn=np.clip((.80-d)/.35,0,1)[...,None];teeth=(np.sin(Y_*1.55)>.45)[...,None]*np.clip(1-np.abs(d-.86)/.12,0,1)[...,None]
+    hole=np.array([112,30,20.])*(1-inn)+np.array([26,7,6.])*inn;hole=hole*(1-.55*teeth);return (out*(1+.35*rim))*(1-k)+hole*k
+M.add(P,{'head':1.},Paint(RT,len_=.30,wid=.09,around=3,grain=.05,line=.45,gain=1.16,sat=.80,fn=headp,ao=.55),O,True,2.6,'head')
 hc=(pf(302,188,.20)-HC)*HK_+HC+HO
 for i,g in enumerate((-150,-96,-62,-34,34,62,96,150)):   # 얼굴을 감싸 턱으로 모이는 뿌리 가닥
     a=D_(g);jx=[int(round((a+np.pi)/(2*np.pi)*nu))%nu]*1;c=[P[k,jx[0]]+O[k,jx[0]]*.012 for k in (1,4,7,10,13,15)];root(c,[.010,.017,.016,.015,.012,.004],lambda t:{'head':1.},860+i,nu=5,nv=14,tag='facelace',wob=.004,paint=P_root(1.18))

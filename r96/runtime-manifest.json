@@ -38079,8 +38079,8 @@
     },
     {
       "path": "assets/r1807/dist00-erosion-sentry.glb",
-      "bytes": 766236,
-      "sha256": "60a97ea04a84b38de6d72d6cffb0761c27436b0166f8e320ba05921ddb2c702a"
+      "bytes": 711560,
+      "sha256": "ee1d24ef6280968be63fab0636cbd585e68200a764e2f8c085f615c0b8103de9"
     },
     {
       "path": "assets/r184/s06/index.json",
@@ -93139,7 +93139,7 @@
     }
   ],
   "fileCount": 18627,
-  "totalBytes": 2526988932,
+  "totalBytes": 2526934256,
   "webHTMLSha256": "8277ebb5fb8a7a0e22caad6475dea0bff37fbd8b5834b89fec2c4384585028e5",
   "largest": [
     {

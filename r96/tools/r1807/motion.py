@@ -35,8 +35,8 @@ def rotv(ax,a):
     from kit import rot
     return rot(ax,a*D2)
 KEYS=('hip','hipR','spn','look','wR','elR','hR','wL','elL','hL','st','cl','fL','fR','kn')
-FL0,FR0=V(.300,.33,12,0,0),V(-.290,-.29,-24,16,0)
-BASE=dict(hip=V(.0,-.115,-.0),hipR=V(5,-8,-1),spn=V(13,3,-2),look=V(-9,4,2),wR=V(-.42,.90,.34),elR=V(-.8,-.1,-.7),hR=V(-8,0,0),wL=V(.46,.90,.58),elL=V(.8,-.1,-.6),hL=V(-16,0,0),st=V(1.,),cl=V(4,4,6),fL=FL0,fR=FR0,kn=V(10,))
+FL0,FR0=V(.265,.23,12,0,0),V(-.260,-.20,-22,8,0)
+BASE=dict(hip=V(.0,-.075,-.02),hipR=V(5,-8,-1),spn=V(13,3,-2),look=V(-9,4,2),wR=V(-.42,.90,.34),elR=V(-.8,-.1,-.7),hR=V(-8,0,0),wL=V(.50,.86,.40),elL=V(.8,-.1,-.6),hL=V(-16,0,0),st=V(1.,),cl=V(4,4,6),fL=FL0,fR=FR0,kn=V(10,))
 def mk(**k):o={a:v.copy() for a,v in BASE.items()};o.update({a:np.atleast_1d(np.array(v,float)) for a,v in k.items()});return o
 def keyed(K):
     """[(시각,{바뀌는 값})] 값마다 적힌 시각끼리만 잇는다"""
