@@ -33,7 +33,7 @@ function caveState(frames){try{const C=window.__STORYWORLD_CAVE_R204__;if(!C||ty
 function snapshot(){const m=document.getElementById('modal');if(!m||m.classList.contains('hidden'))return null;const fill=m.querySelector('#loadFill');if(!fill)return null;const status=m.querySelector('#loadStatus');
  const c=m.cloneNode(true),src=[m,...m.querySelectorAll('*')],dst=[c,...c.querySelectorAll('*')];if(src.length!==dst.length||src.length>40)return null;let css='';
  for(let i=0;i<src.length;i++){const cs=getComputedStyle(src[i]);let t='';for(let j=0;j<cs.length;j++){const p=cs[j];t+=p+':'+cs.getPropertyValue(p)+';';}
-  const d=dst[i];d.removeAttribute('id');d.removeAttribute('class');d.style.cssText=t;d.style.transition='none';d.style.animation='none';
+  const d=dst[i];d.removeAttribute('id');d.removeAttribute('class');d.style.cssText=t;d.style.transition='none';d.style.animation='none';d.style.pointerEvents='none';/* 계산된 스타일에 pointer-events:auto 가 들어 있어 안쪽 글·막대가 최대 4초 터치를 가로챘다(휴대폰 화질 검사 SW-0013 이 가끔 '누를 곳이 없음'으로 실패한 까닭) */
   if(src[i]===fill)d.style.width='100%';if(src[i]===status)d.textContent=TEXT;
   /* ::before·::after 로 그린 장식(제목 옆 낙관 등)도 같은 모습으로 — 인라인으로는 못 옮기므로 가림막 안 <style> 한 장에 */
   for(const pe of ['::before','::after']){const ps=getComputedStyle(src[i],pe),ct=ps&&ps.getPropertyValue('content');if(!ct||ct==='none'||ct==='normal')continue;

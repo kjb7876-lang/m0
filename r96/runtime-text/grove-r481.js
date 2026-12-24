@@ -13,7 +13,9 @@ const REV='R481-grove-5',CROWN_V0=.45,KEY='storyworld.r481.grove';
 let prefs={on:true};try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(typeof s?.on==='boolean')prefs.on=s.on;}catch(e){}
 // R204 가 나무를 심는 실외 지역(cave-r204 ZONES 의 trees). 맘몬 ep1b06 은 Codex 몫이라 늘 뺀다(ep1b06b 눈보라 숲은 다른 지역).
 const ZONES=new Set(['dist00','dist02','dist04','last304','last305','kair05','last303','ep1b06b']),NEVER=new Set(['ep1b06']);
-const zoneOk=z=>typeof z==='string'&&ZONES.has(z)&&!NEVER.has(z);
+/* R1740: 제 벽을 보이는 실내로 다시 그린 지역(kair05 모래시계 홀)에는 덤불을 두르지 않는다 */
+const hall=z=>{try{return !!window.__STORYWORLD_CAVE_R204__?.zoneKind?.(z);}catch(_){return false;}};
+const zoneOk=z=>typeof z==='string'&&ZONES.has(z)&&!NEVER.has(z)&&!hall(z);
 const lowFx=()=>{try{return !!(typeof settings!=='undefined'&&settings&&settings.lowFx);}catch(e){return false;}};
 const stats={builds:0,spots:0,meshes:0,ms:0,errors:0,zone:null};let lastError=null;
 function rng(seed){let h=(seed>>>0)||1;return()=>{h^=h<<13;h>>>=0;h^=h>>>17;h^=h<<5;h>>>=0;return h/4294967296;};}

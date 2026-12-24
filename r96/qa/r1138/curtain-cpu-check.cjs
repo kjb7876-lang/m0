@@ -81,6 +81,7 @@ const settle=()=>new Promise(r=>setImmediate(r));
   const r=await p;await settle();ok(r===true,'결과값 true 그대로');
   ok(seen&&seen.curtain&&seen.loading===false&&seen.modal===false&&seen.hidden,'로딩 창이 닫히는 그 흐름에서 가림막이 올라와 있다(loading·modal 은 false, #modal 은 숨김)',seen);
   const c=w.curtain();ok(c&&c.style.pointerEvents==='none'&&c.attrs['aria-hidden']==='true','가림막은 입력을 막지 않는다(pointer-events:none)');
+  {const kids=c.all().filter(e=>e.tag!=='style');ok(kids.length>=5&&kids.every(e=>e.style.pointerEvents==='none'),'가림막 안의 글·막대도 입력을 막지 않는다(계산된 스타일을 옮기면 pointer-events:auto 가 따라와 터치를 가로챈다)',kids.map(e=>e.tag+':'+e.style.pointerEvents));}
   ok(![c,...c.all()].some(e=>e.id&&e.id!=='r1138Curtain')&&w.body.all().filter(e=>e.id==='loadFill').length===1,'본뜬 창에 id 중복 없음(loadFill·loadStatus·modal·panel)');
   ok(c.all().some(e=>e.style.width==='100%')&&c.all().some(e=>/지형을 준비/.test(e.textContent)),'막대 100%·"지형을 준비하는 중" 문구');
   {const st=c.all().find(e=>e.tag==='style'),h=c.all().find(e=>e.tag==='h2');ok(st&&h&&h.attrs['data-r1138k']&&st.textContent==='#r1138Curtain [data-r1138k="'+h.attrs['data-r1138k']+'"]::after{content:"合";color:rgb(160,40,30);transition:none;animation:none;}','제목 옆 낙관(::after 장식)도 같은 모습으로 옮긴다',st&&st.textContent);}

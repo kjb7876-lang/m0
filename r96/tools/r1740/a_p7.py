@@ -48,10 +48,10 @@ def _car(col,hit):
         x=p[:,0];z=p[:,2];side=np.abs(p[:,1])>.40;zz=np.maximum(.80-z,z-1.115);pil=np.minimum(np.abs(x+.30),np.abs(x+1.02))-.035
         s=np.maximum.reduce([zz,x-.62+.95*(z-.80),-1.12-x+.55*(z-.80),-pil]);f=np.maximum.reduce([zz-.02,np.abs(p[:,1])-.56+.18*(z-.78)]);return np.where(side,s,f)
     solid(cab(.012).cut(F(lambda p:-band(p))),(-1.5,-.8,.74),(1.1,.8,1.20),.016,gl,smooth=2)
-    # 유리에 비스듬히 어린 하늘빛 두 줄(옆창·앞창)
-    sk=M('skr',(.34,.43,.50),.25,.1,.05,4,0,0)
-    def ray(c0,w):return F(lambda p:np.where(np.abs(p[:,1])>.40,np.abs(p[:,0]-.55*(p[:,2]-.80)-c0)-w,np.abs(p[:,1]-.45*(p[:,2]-.80)-c0*.55)-w))
-    for c0,w in((.02,.055),(.16,.022),(-.72,.050),(-.58,.020)):solid(cab(.016).cut(F(lambda p:-band(p))).cut(F(lambda p,r=ray(c0,w):-r.f(p) if hasattr(r,'f') else -r(p))),(-1.5,-.8,.78),(1.1,.8,1.14),.009,sk,smooth=2)
+    # 유리에 비스듬히 어린 하늘빛 한 줄씩(옆창·앞창): 줄이 여럿이거나 밝으면 창이 환기구처럼 읽힌다
+    sk=M('skr',(.17,.215,.25),.25,.1,.03,4,0,0)
+    def ray(c0,w):return F(lambda p:np.where(np.abs(p[:,1])>.40,np.abs(p[:,0]-.55*(p[:,2]-.80)-c0)-w,np.abs(p[:,1]-.45*(p[:,2]-.80)-c0*.55)-(w if c0>0 else -9)))
+    for c0,w in((.10,.034),(-.66,.032)):solid(cab(.016).cut(F(lambda p:-band(p))).cut(F(lambda p,r=ray(c0,w):-r.f(p) if hasattr(r,'f') else -r(p))),(-1.5,-.8,.78),(1.1,.8,1.14),.009,sk,smooth=2)
     # 지붕 물받이와 창 아래 몰딩
     tr2=steel((.62,.64,.68),.25);tube([(-1.10,.655,.795),(-.30,.668,.795),(.64,.655,.795)],.010,tr2,5);tube([(-.92,.560,1.150),(-.40,.572,1.176),(.14,.556,1.160)],.009,tr2,5)
     for x,z in W:

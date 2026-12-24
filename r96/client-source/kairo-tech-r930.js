@@ -23,11 +23,13 @@ const WALL_ONLY=Object.freeze({kair03:'kc-deck',kair05:'kc-deck',kair09:'kc-deck
 // 순수(QA): 지역 id → {floor,wall} 룩 이름, 해당 없으면 null
 function plan(id){id=String(id||'');if(FULL[id])return{floor:FULL[id],wall:FULL[id]};if(WALL_ONLY[id])return{floor:null,wall:WALL_ONLY[id]};return null;}
 // ---------- 1) R118 표 채우기 ----------
+// R1740: 제 바닥·벽을 새로 그린 지역은 그 줄을 덮지 않고 벽도 다시 칠하지 않는다. 예전엔 표를 기다리는 50ms 주기와 그림 도착 순서에 따라 새 벽이 회로 벽으로 덮였다(처음 들어간 지역에서 특히).
+const redrawn=id=>{const q=window.__STORYWORLD_TILES_R118__?.regions?.[id];return !!q&&q.wall!=null&&String(q.dir||'').includes('/r1740/');};
 let registered=false;
 function register(){const T=window.__STORYWORLD_TILES_R118__;if(registered||!T||!T.regions)return registered;const RG=T.regions;
- for(const[id,file]of Object.entries(FULL)){RG[id]={file,dir:DIR,floor:0xf4f2f0,wall:0xf0eeec,r930:true};stats.registered++;}
+ for(const[id,file]of Object.entries(FULL)){if(redrawn(id))continue;RG[id]={file,dir:DIR,floor:0xf4f2f0,wall:0xf0eeec,r930:true};stats.registered++;}
  // 묘지 흙길은 바닥만 남기고 벽은 R930 이 칠한다(같은 그림 한 장에서 바닥·벽을 함께 고르는 R118 표의 한계).
- for(const id of Object.keys(WALL_ONLY))if(RG[id]&&RG[id].wall!=null){RG[id]={...RG[id]};delete RG[id].wall;RG[id].r930WallOnly=true;}
+ for(const id of Object.keys(WALL_ONLY))if(RG[id]&&RG[id].wall!=null&&!redrawn(id)){RG[id]={...RG[id]};delete RG[id].wall;RG[id].r930WallOnly=true;}
  return registered=true;}
 if(on){let tries=0;const poll=setInterval(()=>{try{if(register()||++tries>400){clearInterval(poll);tryWrap();}else stats.waits++;}catch(e){fail(e);clearInterval(poll);}},50);try{register();}catch(e){fail(e);}}
 // ---------- 1b) 벽만 바꾸는 지역의 벽 칠하기 ----------
@@ -43,7 +45,7 @@ const storyId=r=>r&&r.layer==='STORY'&&!r.samongR103&&!r.samongR115&&!r.explorat
 let wrapped=false,R3=null;
 function tryWrap(){if(wrapped)return;const C=window.StoryPhase1?.ThreeRenderer?.prototype;if(!C||!C.createSpatial)return;const base=C.createSpatial;wrapped=true;
  C.createSpatial=function(...a){const out=base.apply(this,a);R3=this;try{const r=typeof room==='object'?room:null,id=storyId(r),p=plan(id);
-  if(on&&p&&!p.floor){const self=this,mat=this.stoneMaterial;look(p.wall,img=>{if(self.disposed||self.stoneMaterial!==mat)return;paintWall(self,id,img);});}}catch(e){fail(e);}return out;};}
+  if(on&&p&&!p.floor){const self=this,mat=this.stoneMaterial;look(p.wall,img=>{if(self.disposed||self.stoneMaterial!==mat||redrawn(id))return;paintWall(self,id,img);});}}catch(e){fail(e);}return out;};}
 try{tryWrap();}catch(e){fail(e);}
 // ---------- 1c) R204 실외 유기 지형(kair01·kair04 의 절벽면): cave-r204 가 텍스처를 고를 때 묻는 훅 ----------
 const R204=Object.freeze({kair01:'kc-deck',kair04:'kc-deck'});
