@@ -38778,6 +38778,11 @@
       "sha256": "ed47ea67edfa4059fb9a6324093612ecd6cb2e38712617750f88fdaffc8b3941"
     },
     {
+      "path": "assets/r1681/device-shards.webp",
+      "bytes": 366456,
+      "sha256": "73c488b0163d55ab0f56acb33cb772402ee01d19a339f057aa456635d32e840f"
+    },
+    {
       "path": "assets/r1740/atlas/cult01.webp",
       "bytes": 76330,
       "sha256": "2410dcd00237e9b406febb349c1624c57aa5e90992b947081ef47e20c063de15"
@@ -93304,8 +93309,8 @@
     },
     {
       "path": "combat-flow-r425.js",
-      "bytes": 90640,
-      "sha256": "670d6d539c237477f6a01e3cadd0d3333e91da8eb1c16d50bef621b51c471bf8"
+      "bytes": 90778,
+      "sha256": "c3e3bf0dd512e6d44d0e58780d04a0462e91b1ba30e7f8018fd7c5d3e2cad4ac"
     },
     {
       "path": "combat-guide-r1249.js",
@@ -93508,6 +93513,11 @@
       "sha256": "1aa0bdf2d3011bf80f5a6f9f7f4d109ed865e210b7e79e77e22a5583c3a328ec"
     },
     {
+      "path": "device-way-r1681.js",
+      "bytes": 25118,
+      "sha256": "7fc88247aa03fbcaeb8aaa6f9a7a644e30561010f1a81cca2e94ca21e5b22c5e"
+    },
+    {
       "path": "disaster-r330.js",
       "bytes": 140129,
       "sha256": "bc86506b9bdf16bce3edd5b9e913614d6ec3e27d8533837dc35ba730cbca7ac7"
@@ -93574,8 +93584,8 @@
     },
     {
       "path": "dream-press-r1677.js",
-      "bytes": 20496,
-      "sha256": "9d4e6b6fc8a64d1f43b406ee2b338d2b53be5419fa17c5fcbd9205abdf92d4fb"
+      "bytes": 20933,
+      "sha256": "c8f691aaef68146889c000ce5826f063d47e479b40207f5b85d05d0598d0d353"
     },
     {
       "path": "dream-score-r1677-data.js",
@@ -94469,8 +94479,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6603980,
-      "sha256": "7e1c465dec636a1a7457bd61a1b77d8b62e476ac1787c32b7a39163fc52a27e8"
+      "bytes": 6604026,
+      "sha256": "f0a2ea9291cefa3ed93948e76564b8a8140e30eff40422e39bd8b87144d0b2a9"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -94639,8 +94649,8 @@
     },
     {
       "path": "map-node-r1674.js",
-      "bytes": 27991,
-      "sha256": "72289eb7ed505b37ff51d74e425dafa4c4c02f57cff1f81d58d87a2db60fe532"
+      "bytes": 28935,
+      "sha256": "95fd39ce8b9416240fd142bb478d6015b7808f6472a0f7d11291152ba7d4d9b0"
     },
     {
       "path": "maps-palace-slum-r317.js",
@@ -95494,8 +95504,8 @@
     },
     {
       "path": "press-pattern-r1672.js",
-      "bytes": 40589,
-      "sha256": "f0c6512eaf1ef27f4176b11ab44fd7cf320945ab55e1961cbb5616d5116094f6"
+      "bytes": 42147,
+      "sha256": "53f17b267f70f930f24004d7027b40c9013ead2d1f18d357ca1a82c806d72491"
     },
     {
       "path": "projectile-sheets-r912.js",
@@ -96723,9 +96733,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 19344,
-  "totalBytes": 2624352570,
-  "webHTMLSha256": "7e1c465dec636a1a7457bd61a1b77d8b62e476ac1787c32b7a39163fc52a27e8",
+  "fileCount": 19346,
+  "totalBytes": 2624747267,
+  "webHTMLSha256": "f0a2ea9291cefa3ed93948e76564b8a8140e30eff40422e39bd8b87144d0b2a9",
   "largest": [
     {
       "path": "index.html",

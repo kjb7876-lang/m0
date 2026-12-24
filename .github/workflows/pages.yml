@@ -1378,9 +1378,13 @@ jobs:
       - name: Check R1676 stacked effects never bury a living body
         run: node r96/qa/r1676/r1676-cpu-check.cjs
       - name: Check R1677 dream episode groups, feel and device table
-        run: node r96/qa/r1677/r1677-cpu-check.cjs && python3 r96/qa/r1677/r1677-art-check.py
+        run: node r96/qa/r1677/r1677-cpu-check.cjs && python3 r96/qa/r1677/r1677-art-check.py && node r96/qa/r1681/r1681-cpu-check.cjs && python3 r96/qa/r1681/r1681-art-check.py
       - name: Check R1677 dream groups, feel and devices in the built game (real engine in Node)
-        run: node r96/qa/r1677/r1677-play-check.cjs
+        run: |
+          node r96/qa/r1677/r1677-play-check.cjs
+          # R1681: 장치 66곳을 네 갈래로 나눠 함께 돌린다. 하나라도 실패하면 이 단계가 실패한다
+          pids=(); for part in "story 0/3" "story 1/3" "story 2/3" "dream 0/1"; do node r96/qa/r1681/r1681-play-check.cjs $part & pids+=($!); done
+          bad=0; for pid in "${pids[@]}"; do wait "$pid" || bad=1; done; exit $bad
       - name: Check R1720 reduced motion, coop and off gates, and low frame rate attack start
         run: node r96/qa/r1720/r1720-cpu-check.cjs
       - name: Check R1721 guide crosses the portal it walked to when planning was skipped

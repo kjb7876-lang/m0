@@ -264,7 +264,7 @@ function ahead(e,x0,y0,sx,sy,L,extra,p,t){let f=1;Q_BLK=null;const re=hurtR(e),r
 function standStill(e,x0,y0,q,t,key){e.x=x0;e.y=y0;e.moving=false;e.moveDX=0;e.moveDY=0;if(e.state==='move')e.state='idle';
  const p=typeof player==='object'?player:null;if(p&&typeof facing==='function'&&Math.hypot(p.x-x0,p.y-y0)<4.5){const f=facing(p.x-x0,p.y-y0);if(f==='left'||f==='right')e.direction=f;}
  if(!q.held){q.held=true;q.since=t;if(t-q.heldAt>1.5)q.first=t;stats[key]=(stats[key]||0)+1;}q.heldAt=t;const o=OWN.get(e);if(o)o.sp=0;return true;}
-const queued=(e,t)=>{const q=Q.get(e);return !!(q&&q.held&&t-q.last<.1);};/* 줄 서 있는 동안은 거미 X자 자리 기어가기(R441)도 쉰다: 밀릴 때마다 끊겨 떨려 보였다 */
+const queued=(e,t)=>{const q=Q.get(e);return !!(q&&q.held&&t-q.last<.1&&!window.__STORYWORLD_DEVICE_WAY_R1681__?.moves?.(e)/* 길 위의 장치에 밀려나거나 물러서는 동안은 붙잡지 않는다 */);};/* 줄 서 있는 동안은 거미 X자 자리 기어가기(R441)도 쉰다: 밀릴 때마다 끊겨 떨려 보였다 */
 /* R425-flow-10: 앞 몹이 '싸우는 줄'에 있는가 — 영웅 곁(2.6칸 안)에서 치는 중이거나 다음 공격을 기다리는(쿨다운·쉼) 근접 몹, 또는 그런 몹 뒤에 줄 선 몹(0.5초 안에 확인된 것).
    이런 줄에서는 6초가 지나도 밀고 들어가지 않는다: 밀고 들어가면 앞 몹 간격 안에 걸렸다가 되밀려 나와 작은 고리를 그렸다(dist01 서 있는 싸움, 난수 7, 6.5~8초).
    공격도 쿨다운도 없이 서 있기만 하는 앞 몹(굳은 몹)은 싸우는 줄이 아니다 → 예전처럼 6초 뒤 밀고 들어간다(쫓다 굳는 일 없게). */
