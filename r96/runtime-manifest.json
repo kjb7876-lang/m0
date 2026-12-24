@@ -36553,14 +36553,19 @@
       "sha256": "3a04002c790b1e3a6835afde66128942a1220b6e56d688b37f865f3795d02b19"
     },
     {
+      "path": "assets/r1647/black-sundial.webp",
+      "bytes": 159092,
+      "sha256": "bebb24512b26e8c79b898fd6e79d3c28f0c5e6a7d13be7e7e08dcaa563786922"
+    },
+    {
       "path": "assets/r1647/choice-shutter.webp",
       "bytes": 194062,
       "sha256": "e682ee01a9c4a8b46f43699bd97d0cb2f9252067a71ac88ca019a54576be7932"
     },
     {
       "path": "assets/r1647/closing-rampart.webp",
-      "bytes": 212046,
-      "sha256": "5c0cfb96120132e1239f412ee664b6cc485fc8c1478f288f3d284e8fcd4d045a"
+      "bytes": 200514,
+      "sha256": "8e1fd7b8c670b4dfd09b8f83a653accf06d5cef8f04d678442a4754cee252c50"
     },
     {
       "path": "assets/r1647/command-wire.webp",
@@ -36584,8 +36589,8 @@
     },
     {
       "path": "assets/r1647/ink-hook.webp",
-      "bytes": 163468,
-      "sha256": "375d2288198d3afdc0d0968a6f9d75ec845a2c95b37e5d1fab85d0c71900f171"
+      "bytes": 186460,
+      "sha256": "dbb4da39f2da6f134053553b9b6d82cfb3c5f0956d3d6fc3363f927fa5aceb5f"
     },
     {
       "path": "assets/r1647/mirror-twins.webp",
@@ -36604,13 +36609,8 @@
     },
     {
       "path": "assets/r1647/phase-blade.webp",
-      "bytes": 141720,
-      "sha256": "9bfc9efc0e0d6b3c22c4dce98b2a357bb622a7d0aa1bed61b770f427e4fc05e1"
-    },
-    {
-      "path": "assets/r1647/returning-tide.webp",
-      "bytes": 170054,
-      "sha256": "db2030b130f207aa93460db83a71ae910f96bb95c9fde0517004fd5c357c79c0"
+      "bytes": 150016,
+      "sha256": "26a0672c8fc1c10a2859bc5d6a7efe06c92b599879cc29c5c77a74ea039926ad"
     },
     {
       "path": "assets/r1647/rewind-gear.webp",
@@ -36628,6 +36628,11 @@
       "sha256": "bdd7158848b024d3cc4aff627b903844df54b701e9192c5d07448f25000b39f5"
     },
     {
+      "path": "assets/r1647/sleepless-eye.webp",
+      "bytes": 206916,
+      "sha256": "4df1afd71b17059655770409052bc800b468e515785e566d795f17e4ad07ead1"
+    },
+    {
       "path": "assets/r1647/stitched-bouquet.webp",
       "bytes": 130100,
       "sha256": "a427ff189a13bb8255ab503aae06ef7f6d887e0384166aa59d8c8315199f1d5c"
@@ -36636,6 +36641,11 @@
       "path": "assets/r1647/watchman-step.webp",
       "bytes": 157846,
       "sha256": "36b66add411f648909cac12e49157f1ad4aa564b42e506f9e7099180204c9aa9"
+    },
+    {
+      "path": "assets/r1647/white-gate.webp",
+      "bytes": 163428,
+      "sha256": "41e33b0d564a86cc8660a7de238d0d164fac03d0a4539302f52f67b0f7f814f6"
     },
     {
       "path": "assets/r1647/white-shell.webp",
@@ -89269,8 +89279,8 @@
     },
     {
       "path": "boss-signature-r1647.js",
-      "bytes": 4350,
-      "sha256": "75a0f78ff461124ef7f9eedf809fcb34da82f6fccc4dce15aba7f6adc2c415b2"
+      "bytes": 4623,
+      "sha256": "967d36ee44a2ae21c7b0f4d5422cc10d3392b59e503109c304bd602fe689a297"
     },
     {
       "path": "boss-skill-mix-r1465.js",
@@ -93178,8 +93188,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18635,
-  "totalBytes": 2525237081,
+  "fileCount": 18637,
+  "totalBytes": 2525616492,
   "webHTMLSha256": "405743d4bc8caf400dbf38694d3aaef89db6c7b90359cc1bc5238bcd6c9a9cab",
   "largest": [
     {

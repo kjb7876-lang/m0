@@ -17828,6 +17828,7 @@
     "assets/sw38/slayer-launch-1.mp3",
     "assets/sw38/slayer-launch-2.mp3",
     "boss-signature-r1647.js",
+    "assets/r1647/black-sundial.webp",
     "assets/r1647/choice-shutter.webp",
     "assets/r1647/closing-rampart.webp",
     "assets/r1647/command-wire.webp",
@@ -17839,12 +17840,13 @@
     "assets/r1647/name-sleeve.webp",
     "assets/r1647/paper-castle.webp",
     "assets/r1647/phase-blade.webp",
-    "assets/r1647/returning-tide.webp",
     "assets/r1647/rewind-gear.webp",
     "assets/r1647/rose-seal.webp",
     "assets/r1647/ruler-gavel.webp",
+    "assets/r1647/sleepless-eye.webp",
     "assets/r1647/stitched-bouquet.webp",
     "assets/r1647/watchman-step.webp",
+    "assets/r1647/white-gate.webp",
     "assets/r1647/white-shell.webp"
   ],
   "mediaPaths": [
@@ -18920,5 +18922,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "4cb8a7abfae5eb045f3458c6491d34e9063c4d09e55ecaa7d80e247268935fa7"
+  "runtimeManifestSHA256": "d9f9a81b8effaae08cd922ca6071d5bee57954d399014eba9643f06e85b5c838"
 }

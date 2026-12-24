@@ -112,8 +112,8 @@ def main():
             print('FAIL 표가 없음: ' + os.path.relpath(SRC, R96))
             return 1
         rows = [(os.path.join(R96, 'runtime-text', 'assets', 'r1647', a + '.webp'), sc, t) for a, sc, t in table()]
-        if len(rows) < 18:
-            print('FAIL 표에 시트가 %d장뿐(18장 이상이어야 함)' % len(rows))
+        if len(rows) < 20:
+            print('FAIL 표에 시트가 %d장뿐(20장 이상이어야 함)' % len(rows))
             return 1
     fail = 0
     for p, sc, t in rows:
