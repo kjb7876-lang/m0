@@ -40,7 +40,8 @@ function trail(points){const out=[];let s=0;for(let i=1;i<points.length;i++){con
  const z=points[points.length-1],l=out[out.length-1];if(l&&z)out.push({x:z.x,y:z.y,s,tx:l.tx,ty:l.ty});return out;}
 /* free(x,y): 설 수 있는가 · open(a,b): 길에서 보이는가 · foes 잠든 적 · keep [{x,y,min}] 비켜 설 것 · draw 앞쪽 분대가 이 칸 안이면 좋다(멎음·꾐은 곧 만날 적이 있어야 쓸모가 있다. 지나온 분대는 이미 쓰러졌을 테니 세지 않는다) */
 /* 화면에서 큰 조형물·등불(tall [{x,y,h,up}])의 바로 앞이면 이름표와 그림이 한 덩어리로 겹치고, 바로 뒤면 가려진다. 2 = 가려짐, 1 = 겹침. half 는 장치 그림의 반폭, reach 는 뒤쪽을 살피는 거리(장치 키 + 이름표: 키 큰 장치는 그만큼 멀리 선 낮은 물건까지 덮는다) */
-function veil(x,y,tall,half=44,reach=104){let v=0;for(const q of tall){const w=half+Math.max(24,Math.min(q.h*.56,q.h*.45+8)),dx=Math.abs((q.x-x)-(q.y-y))*32,dy=((q.x-x)+(q.y-y))*16,foot=dy-(q.up||0)/* 매달린 것은 그만큼 위에 그려진다 */;if(dx>=w)continue;const side=Math.min(1,(w-dx)/16);if(foot>-reach&&(dy<=0||foot<q.h*.92))v+=side*(dy>0?2:1);}return v;}
+const COLUMN=30;
+function veil(x,y,tall,half=44,reach=104){let v=0;for(const q of tall){const w=half+Math.max(24,Math.min(q.h*.56,q.h*.45+8)),dx=Math.abs((q.x-x)-(q.y-y))*32,dy=((q.x-x)+(q.y-y))*16,foot=dy-(dx<COLUMN?0:q.up||0)/* 매달린 것은 그만큼 위에 그려진다. 매달린 바로 그 줄이면 이름표와 포개져 보이므로 발밑으로 본다 */;if(dx>=w)continue;const side=Math.min(1,(w-dx)/16);if(foot>-reach&&(dy<=0||foot<q.h*.92))v+=side*(dy>0?2:1);}return v;}
 /* 3D 화면은 그림을 카메라 쪽으로 세운 판으로 그려 윗부분이 뒤(-x-y)로 눕는다. 발밑이 비어 있어도 뒷벽이 가까우면 몸이 벽에 묻힌다. sunk(x,y) = 그림 넓이 가운데 벽 속에 든 비율, 3%를 넘는 자리는 다른 자리가 없을 때만 쓴다 */
 const SUNK=.03,PLATE=.42;
 function plate(cells,half=PLATE){const q=Math.SQRT1_2,out=[];for(let j=0;j<14;j++)for(let i=0;i<10;i++){const s=((i+.5)/5-1)*half*cells,h=(j+.5)/14*cells;out.push([s*q-.5*q*h,-s*q-.5*q*h,Math.sqrt(3)/2*h]);}return out;}
