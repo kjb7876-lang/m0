@@ -92324,8 +92324,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6599277,
-      "sha256": "8e701c509f5387d4608f44fa0355b97528114ab192163328400a79c1fdc273ec"
+      "bytes": 6599323,
+      "sha256": "80d6a736aebf81e108f8621eac69c822ecb05b3cd4088a99a18c63ff84449e6d"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -93156,6 +93156,11 @@
       "path": "passive-unlock-r1025.js",
       "bytes": 9185,
       "sha256": "2034efe32ec563c9a56b208aed88e475331b33123724e7e06e6593c172a1fa65"
+    },
+    {
+      "path": "path-reuse-r1729.js",
+      "bytes": 3719,
+      "sha256": "738c6a3a6aa492e625dc0e38187e612681082d32b0ce9d506d0106f3a27b22e0"
     },
     {
       "path": "perf-groups-r266.js",
@@ -94543,9 +94548,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18908,
-  "totalBytes": 2560263280,
-  "webHTMLSha256": "8e701c509f5387d4608f44fa0355b97528114ab192163328400a79c1fdc273ec",
+  "fileCount": 18909,
+  "totalBytes": 2560267045,
+  "webHTMLSha256": "80d6a736aebf81e108f8621eac69c822ecb05b3cd4088a99a18c63ff84449e6d",
   "largest": [
     {
       "path": "index.html",

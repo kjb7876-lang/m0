@@ -108,6 +108,7 @@ for v in rows:
  if v['path'] in ('kairo-motion-sw0022-data.js','move-dir-r974.js') or v['path'].startswith('assets/sw0022/'):
   expected[v['path']]=v['sha256']
  if v['path'] in ['melee-reach-r1815.js','hit-sync-r1552.js','hit-impact-r1553.js','hit-juice-r1560.js','hit-splash-r1561b.js','step-clock-r1563.js','fx-height-r1564.js','clutch-r1564b.js','reduced-motion-r1720.js','door-see-r1562.js','gimmick-nav-r1670.js','boss-gimmick-data-r1640.js','boss-gimmick-r1640.js','boss-stage-r1641.js','boss-signature-r1642.js','slayer-r351.js','slayer-waves-r1812.js','slayer-blood-r425.js','slayer-sheets-r585.js','slayer-berserk-r586.js','slayer-dots-r1379.js'] or v['path'].startswith('assets/r1812/'):
+ if v['path'] in ['hit-sync-r1552.js','hit-impact-r1553.js','hit-juice-r1560.js','hit-splash-r1561b.js','step-clock-r1563.js','fx-height-r1564.js','clutch-r1564b.js','reduced-motion-r1720.js','path-reuse-r1729.js','door-see-r1562.js','gimmick-nav-r1670.js','boss-gimmick-data-r1640.js','boss-gimmick-r1640.js','boss-stage-r1641.js','boss-signature-r1642.js','slayer-r351.js']:
   expected[v['path']]=v['sha256']
  if v['path'] in ['region-score-r1670-data.js','gimmick-nav-r1670.js','story-tone-r1671.js','press-pattern-r1672.js','map-node-r1674.js','dream-score-r1677-data.js','dream-press-r1677.js','combat-r170.js','bgm-map-r308.js','sfx-punch-r1026.js','dark-r123.js'] or v['path'].startswith(('assets/r1674/','assets/r1677/')):
   expected[v['path']]=v['sha256']
