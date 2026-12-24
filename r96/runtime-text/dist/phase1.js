@@ -2582,18 +2582,34 @@ class ThreeRenderer {
     this.renderer.shadowMap.needsUpdate=updateShadow;this.camera.layers.set(2);this.renderer.render(this.scene,this.camera);this.renderer.shadowMap.needsUpdate=false;
     this.camera.layers.set(3);this.renderer.render(this.scene,this.camera);this.camera.layers.enableAll();
     }finally{if(liveR2091)this.restoreR2091();}
+    if(this.keepR2091)this.lookR2091=this.lookingR2091();
     this.metrics.record(performance.now()-start,{drawCalls:this.renderer.info.render.calls,geometries:this.renderer.info.memory.geometries,textures:this.renderer.info.memory.textures,resourceUnits:'counts, not VRAM bytes'});
+  }
+  // R2091: overlays wrapped around render() change the scene only while it is drawn (distant walls taken out of their layer, the
+  // plan of the wall fade kept on this renderer) and undo it right after. Both display frames of one picture have to look alike, so
+  // what was undone is remembered here and put back while the same scene is shown again.
+  lookingR2091(){const things=[];this.scene.traverse(o=>{things.push(o,o.layers.mask,o.visible);});return{things,fields:{...this}};}
+  keepLookR2091(frame,commands){
+    const seen=this.lookR2091;this.lookR2091=null;if(!seen){this.undoneR2091=null;return;}
+    const things=[],fields=[],{things:all}=seen;for(let i=0;i<all.length;i+=3){const o=all[i];if(o.layers.mask!==all[i+1]||o.visible!==all[i+2])things.push(o,all[i+1],all[i+2]);}
+    for(const key in seen.fields){const value=seen.fields[key];if(value&&typeof value==='object'&&this[key]==null)fields.push([key,value]);}
+    this.undoneR2091={things,fields,frame,commands};
   }
   // R2091: shows the scene already built once more, from the live camera and with every body at its live place.
   showR2091(live){
     if(this.failure)throw Error(this.failure);
+    const again=this.undoneR2091,back=[];
+    if(again){again.frame.commands=again.commands;for(const [key,value] of again.fields)this[key]=value;for(let i=0;i<again.things.length;i+=3){const o=again.things[i];back.push(o,o.layers.mask,o.visible);o.layers.mask=again.things[i+1];o.visible=again.things[i+2];}}
     this.aimR2091(live);
     try{
       this.renderer.clear(true,true,true);this.renderer.shadowMap.needsUpdate=false;
       this.camera.layers.set(1);this.renderer.render(this.scene,this.camera);this.renderer.clearDepth();
       this.camera.layers.set(2);this.renderer.render(this.scene,this.camera);
       this.camera.layers.set(3);this.renderer.render(this.scene,this.camera);
-    }finally{this.camera.layers.enableAll();this.restoreR2091();}
+    }finally{
+      this.camera.layers.enableAll();this.restoreR2091();
+      if(again){delete again.frame.commands;for(const [key] of again.fields)this[key]=null;for(let i=0;i<back.length;i+=3){back[i].layers.mask=back[i+1];back[i].visible=back[i+2];}}
+    }
   }
   // Where every moving thing stood while the commands were gathered. An owner is recognised by standing exactly there. A lunge or
   // a recoil draws the body a little away from where it stands; the owner then names its body and that place counts as well.
@@ -2673,6 +2689,7 @@ function createController(hooks,{requested='legacy',fixture=false,requiredThree=
   async function initialize(){if(requested!=='three'||state.pending||state.failed||state.three||state.disposed)return;state.pending=true;try{const T=await hooks.loadThree();if(state.disposed)return;state.three=new ThreeRenderer(T,{canvas:hooks.webglCanvas(),projection,loadImage:hooks.loadImage,loadDescriptor:hooks.loadDescriptor,readChunkState:hooks.readChunkState,createLabelRoot:hooks.createLabelRoot,fixture});state.reason='Full compiled region path / eight heroes and preserved EGO; GPU unverified';}catch(error){if(!state.disposed)fallback(error);}finally{state.pending=false;}}
   // How far the page layers over the scene (labels, health bars) must move to stay with what the live camera shows.
   function slideR2091(){const live=state.three.liveProjectionR2091;if(!live)return[0,0];const a=projection.worldToScreen(live.camX,live.camY),b=live.worldToScreen(live.camX,live.camY);return[b.x-a.x,b.y-a.y];}
+  function renderR2091(snapshot,commands,keep){const three=state.three;three.keepR2091=keep;three.render(snapshot);three.keepLookR2091?.(snapshot,commands);}
   function drawThreeR2091(snapshot){
     const outer=split.outer,view=outer&&split.mode!=='off'?viewR2091():null,start=performance.now();split.held=null;
     snapshot.commands=hooks.captureVisual();const gathered=performance.now();split.note('gather',gathered-start);
@@ -2681,14 +2698,14 @@ function createController(hooks,{requested='legacy',fixture=false,requiredThree=
     if(steady&&split.wanted()&&split.shown&&state.active==='three'&&split.near(split.shown.view,view)){
       split.held={snapshot,commands:snapshot.commands,marks,view};state.three.showR2091({marks:split.shown.marks,view});split.stats.first++;const slide=slideR2091();hooks.slideR2091?.(slide[0],slide[1],0,0);return;
     }
-    state.three.render(snapshot);split.note('build',performance.now()-gathered);split.shown=marks?{marks,view}:null;split.stats.whole++;hooks.slideR2091?.(0,0,0,0);
+    renderR2091(snapshot,snapshot.commands,!!marks);split.note('build',performance.now()-gathered);split.shown=marks?{marks,view}:null;split.stats.whole++;hooks.slideR2091?.(0,0,0,0);
   }
   // Second display frame: false when the place changed meanwhile, so that the caller draws a whole picture instead.
   function finishR2091(){
     const held=split.held;split.held=null;if(!held||state.disposed||!state.three||state.failed)return false;
     const view=viewR2091();if(!split.near(held.view,view)){split.stats.dropped++;split.shown=null;return false;}
     const start=performance.now();held.snapshot.commands=held.commands;
-    try{state.three.liveR2091={marks:held.marks,view};state.three.render(held.snapshot);split.note('build',performance.now()-start);split.shown={marks:held.marks,view:held.view};split.stats.second++;
+    try{state.three.liveR2091={marks:held.marks,view};renderR2091(held.snapshot,held.commands,true);split.note('build',performance.now()-start);split.shown={marks:held.marks,view:held.view};split.stats.second++;
       const slide=slideR2091();hooks.slideR2091?.(slide[0],slide[1],slide[0],slide[1]);
     }catch(error){fallback(error);}finally{delete held.snapshot.commands;}
     return true;

@@ -75,6 +75,14 @@ await (async()=>{const g=await start();guard('내딛기',()=>{g.lunge=.26;g.clon
  g.frame();g.frame();let worst=0,stay=0,solid=0;for(let i=0;i<10;i++){g.player.x+=.09;g.cam.x+=.05;for(const row of r.commands.rows.values()){const o=row.geometryState.owner;if(o.kind==='hero')row.mesh.name=o.x===18?'clone':'hero';}const s=g.frame(),q=g.at(g.player.x+.26,g.player.y),c=g.at(18,13);if(i<2)continue;worst=Math.max(worst,Math.hypot(s.hero[0]-(q.x-20),s.hero[1]-(q.y-60)));solid=Math.max(solid,Math.hypot(s.body3d[0]-q.x,s.body3d[1]-q.y));stay=Math.max(stay,Math.hypot(s.clone[0]-(c.x-20),s.clone[1]-(c.y-60)));}
  ok('공격하며 내디딘 자리에 그린 몸도 영웅이 움직인 만큼 함께 간다',worst<.05,worst);ok('그 자리에 선 3D 몸도 같다',solid<.05,solid);ok('멀리 세운 분신은 영웅을 따라가지 않는다',stay<.05,stay);});})();
 
+await (async()=>{const g=await start();guard('그리는 동안만',()=>{const r=g.c.state.three,wall=new T.Group();wall.name='wall';r.scene.add(wall);const seen=[];
+ // 실제 덧씌우기 둘의 모양: R287(먼 벽을 그리는 동안만 레이어에서 뺌, 첫 그리기에서 뺀다) · R89(벽 비침 계획을 그리는 동안만 렌더러에 둠, 명령 목록도 읽음)
+ let pending=false;const base=r.render,gl=r.renderer,paint=gl.render;gl.render=function(...a){if(pending){pending=false;wall.layers.mask=0;}seen.push([wall.layers.mask,wall.visible,r.r89Plan?.id||0,r.r90Frame?.commands?.length||0]);return paint.apply(this,a);};
+ r.render=function(f){pending=true;wall.visible=false;this.r89Plan={id:7};this.r90Frame=f;try{return base.call(this,f);}finally{this.r89Plan=null;this.r90Frame=null;wall.layers.mask=4;wall.visible=true;}};
+ g.frame();g.frame();g.frame();seen.length=0;const s0={...g.c.splitR2091.inspect()};for(let i=0;i<8;i++){step(g,i);g.frame();if(wall.layers.mask!==4||wall.visible!==true||r.r89Plan||r.r90Frame)seen.push('그린 뒤 되돌리지 않음');}const s1=g.c.splitR2091.inspect();
+ ok('그리는 동안만 숨기는 벽과 비침 계획이 두 화면에서 똑같다(번갈아 깜빡이지 않음)',s1.first-s0.first===4&&s1.second-s0.second===4&&seen.length===24&&seen.every(q=>q[0]===0&&q[1]===false&&q[2]===7&&q[3]>5),seen.slice(0,8));});})();
+await (async()=>{const g=await start();guard('그리다 실패',()=>{const r=g.c.state.three,wall=new T.Group();r.scene.add(wall);const base=r.render;r.render=function(f){wall.visible=false;try{return base.call(this,f);}finally{wall.visible=true;}};g.frame();g.frame();while(g.c.splitR2091.inspect().held)g.frame();throwAt=1;g.frame();throwAt=0;ok('다시 보여 주다 실패해도 잠깐 숨긴 것은 되돌린다',wall.visible===true&&g.c.state.failed===true,[wall.visible,g.c.state.failed]);});})();
+
 // ---- 예전 그대로여야 하는 때 ----
 await (async()=>{const g=await start({heavy:3}),c0=g.captures;for(let i=0;i<20;i++){step(g,i);g.frame();}ok('가벼운 장면(모으기 3ms)은 나누지 않는다: 화면마다 새로 모은다',g.captures-c0===20,[g.captures-c0]);
  g.heavy=20;for(let i=0;i<40;i++)g.frame();const c1=g.captures;for(let i=0;i<20;i++)g.frame();ok('무거워지면 나누고',g.captures-c1===10,[g.captures-c1]);g.heavy=2;for(let i=0;i<80;i++)g.frame();const c2=g.captures;for(let i=0;i<20;i++)g.frame();ok('가벼워지면 되돌아온다',g.captures-c2===20,[g.captures-c2]);})();

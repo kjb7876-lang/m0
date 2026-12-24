@@ -29,3 +29,7 @@ FAIL 나눠 그리기가 없으면 draw() 를 그대로 부른다 undefined
 FAIL 저장 키로 끌 수 있다(storyworld.r2091.split) undefined
 FAIL 검사용 브라우저에서는 저장 키로 켤 때만 나눈다 undefined
 R2091 15/30
+
+== 뒤에 더한 두 사례(그리는 동안만 바뀌는 것), 고치기 전 코드
+FAIL 그리는 동안만 숨기는 벽과 비침 계획이 두 화면에서 똑같다(번갈아 깜빡이지 않음) [[0,false,7,8],[0,false,7,8],[0,false,7,8],[4,true,0,0],[4,true,0,0],[4,true,0,0],[0,false,7,8],[0,false,7,8]]
+R2091 37/38
