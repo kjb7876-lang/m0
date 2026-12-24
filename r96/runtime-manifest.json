@@ -34823,6 +34823,16 @@
       "sha256": "6dcc9e084f075f68b8c9c05ee7d14a8f7f73f7c7747ca298b6234e6cc6cd5c76"
     },
     {
+      "path": "assets/r1600/persona-3d.glb",
+      "bytes": 1135720,
+      "sha256": "1758e903860322d80306749f7b208842a4e4e254eba00b842ae16d5c04e67049"
+    },
+    {
+      "path": "assets/r1600/persona-motion.bin",
+      "bytes": 178724,
+      "sha256": "c8b7e96c65639a5a9b57909ee95f3f344231065a85c57331599c558c3bc5dff8"
+    },
+    {
       "path": "assets/r1600/seoha-3d.glb",
       "bytes": 1249860,
       "sha256": "f504fb1720728a378c5667a13caf3c9e243b4a52ffe1c4cf2cb8e29ee7ae6984"
@@ -91894,8 +91904,8 @@
     },
     {
       "path": "hero-fx-3d-r1336.js",
-      "bytes": 13951,
-      "sha256": "7740219a6410d2529f80c0c9288e63d3926d210b8c00ee728edd5d05fa56f671"
+      "bytes": 14087,
+      "sha256": "c4c9ac4c11e9223d389b71fc54c67088c5979251b396d84d5ef83417d978ed3b"
     },
     {
       "path": "hero-fx-r102.js",
@@ -91924,13 +91934,13 @@
     },
     {
       "path": "hero-look-r1600.js",
-      "bytes": 35422,
-      "sha256": "fcf190281fc84abd1c416a8afe21cbbb69a79e5de89db6c284acb560a228cb09"
+      "bytes": 43768,
+      "sha256": "67d01291d31953374f50c5cbf0aa5ce86b42ddf8147a2100d3c0c92e52190ea3"
     },
     {
       "path": "hero-motion-r1600.js",
-      "bytes": 22970,
-      "sha256": "1022ec360ab7906a5a8a60f1009edf0375537110015d1a96c2dd348fd7033282"
+      "bytes": 23822,
+      "sha256": "7c98563f30edfd66230e524f823c7d78b9ab7d9f722e9183add859fb24f254c5"
     },
     {
       "path": "hero-motion-r895.js",
@@ -91959,8 +91969,8 @@
     },
     {
       "path": "hero-rig-r1600.js",
-      "bytes": 87212,
-      "sha256": "922e2292a326fa0626ef91271acf1c685eb0b7ad2c04bf259f90688d59b61f3f"
+      "bytes": 88140,
+      "sha256": "2e8b158e6440f82a154a1efb28831d7aa242819e20a72c3093b644679ce7ce65"
     },
     {
       "path": "hero-row-r1106.js",
@@ -93189,8 +93199,8 @@
     },
     {
       "path": "persona-hero-r1113.js",
-      "bytes": 53359,
-      "sha256": "6cca6630e6eff4396c5a9dd70bced622f59cd42d34281adbc41a7cc3ba878896"
+      "bytes": 55786,
+      "sha256": "4ed1fd7333b291b949fa2b8e32d2c772f6c6c020604eef4fdedda768795d0fc7"
     },
     {
       "path": "persona-hud-clear-r1285.js",
@@ -94488,8 +94498,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18897,
-  "totalBytes": 2556213979,
+  "fileCount": 18899,
+  "totalBytes": 2557541112,
   "webHTMLSha256": "98938c5a27bb698e86b49bd3122aeac4327814df10fc7ed9bbe776de44ddabce",
   "largest": [
     {

@@ -213,7 +213,7 @@ function create(def,m,opt={}){
     else for(let i=0;i<=M.n;i++){M.p[i*3]+=dx;M.p[i*3+1]+=dy;M.p[i*3+2]+=dz;const f=3.5*i/M.n;M.v[i*3]=-dx/n*f;M.v[i*3+1]=0;M.v[i*3+2]=-dz/n*f;}}
    C.first=false;C.cold=true;C.snap=true;C.A=cur;}
   if(dt>0&&!R.jump){/* 갑자기 방향을 바꿀 때 자락이 느끼는 관성은 일부만 */const k=1-((opt.coat||{}).inertia??.5),dx=(R.ix-(C.rx??R.ix))*k,dz=(R.iz-(C.rz??R.iz))*k;if(dx||dz){for(const s of C.st)for(let i=1;i<=s.b.length;i++){s.v[i*3]+=dx;s.v[i*3+2]+=dz;}for(const w of C.wire){w.v[0]+=dx;w.v[2]+=dz;}if(mane)for(let i=1;i<=mane.n;i++){mane.v[i*3]+=dx;mane.v[i*3+2]+=dz;}}}C.rx=R.ix;C.rz=R.iz;
-  const prev=C.A;C.acc+=dt;const H=1/240,n=min(24,Math.floor(C.acc/H+1e-6));if(C.acc>24*H)C.acc=0;else C.acc-=n*H;
+  const cast=S.kind==='attack'||S.kind==='skill'&&S.clip!=='Dash';C.tame=(C.tame||0)+((cast?1:0)-(C.tame||0))*(1-exp(-dt*(cast?30:6)));const prev=C.A;C.acc+=dt;const H=1/240,n=min(24,Math.floor(C.acc/H+1e-6));if(C.acc>24*H)C.acc=0;else C.acc-=n*H;
   for(let s=1;s<=n;s++){const cold=C.cold;clothSub(C,prev,cur,s/n,H,n*H);if(mane)maneSub(C,mane,prev.mane,cur.mane,s/n,H,cold);}
   if(n>0)C.A=cur;
   if(!n)return;}
@@ -223,12 +223,14 @@ function create(def,m,opt={}){
  const WEB=[[.5,0],[.25,0],[.75,0],[.5,.5]];
  function clothSub(C,A,B,u,h,span){const mix=(a,b)=>a+(b-a)*u;let s=0;for(let k=0;k<4;k++)s+=A.q[k]*B.q[k];for(let k=0;k<4;k++)qa[k]=A.q[k]*(1-u)+(s<0?-B.q[k]:B.q[k])*u;qnorm(qa,0);
   for(let c=0;c<caps.length;c++)for(let j=0;j<6;j++){cp[c*6+j]=mix(A.caps[c][j],B.caps[c][j]);cv[c*6+j]=(B.caps[c][j]-A.caps[c][j])/span;}
-  const T=opt.coat||{},cd=T.drag??1.55,g=T.g??9.4,K=T.stiff||[70,22,10,7],cr=T.rel??4.5,vm=T.vmax??5.5,cone=T.cone||[80,44,40,40];C.clock=(C.clock||0)+h;
-  const wind=clamp(R.speed/m.speed,0,1.4),fl=(T.flutter??9)*wind;
-  for(let k=0;k<C.st.length;k++){const t=C.st[k],p=t.p,v=t.v,y=t.y,g0=t.g;for(let j=0;j<3;j++){const n=mix(A.roots[k*3+j],B.roots[k*3+j]);v[j]=C.cold?0:(n-p[j])/h;p[j]=y[j]=n;}
+  const T=opt.coat||{},cd=T.drag??1.55,g=T.g??9.4,K=T.stiff||[70,22,10,7],cr0=T.rel??4.5,vm=T.vmax??5.5,cone=T.cone||[80,44,40,40];C.clock=(C.clock||0)+h;
+  const wind=clamp(R.speed/m.speed,0,1.4),fl=(T.flutter??9)*wind,cold0=C.cold;
+  /* 앞자락 고삐(fore 를 적은 영웅만): 도는 박자에 맨 앞 갈래(0, 옆 갈래 1 은 반)가 몸 앞으로 휙 넘어와 손과 얼굴을 가르지 않게, 시전하는 동안 가슴을 바싹 따라 돌고, 걸린 자리에서 fore 넘게 나오면 뒤로 당긴다. 자리를 밀지 않고 힘으로만 하므로 천이 꺾이지 않는다 */const rein=T.fore;if(rein){tv[6]=tv[7]=0;tv[8]=1;rot(tv,9,qa,0,tv,6);}
+  for(let k=0;k<C.st.length;k++){const t=C.st[k],p=t.p,v=t.v,y=t.y,g0=t.g,near=!rein?0:t.id[1]==='0'?1:t.id[1]==='1'?.5:0;for(let j=0;j<3;j++){const n=mix(A.roots[k*3+j],B.roots[k*3+j]);v[j]=C.cold?0:(n-p[j])/h;p[j]=y[j]=n;}
    let gx=p[0],gy=p[1],gz=p[2];for(let i=1;i<=t.b.length;i++){const a=i*3;rot(tv,0,qa,0,t.r,a-3);gx+=tv[0];gy+=tv[1];gz+=tv[2];const bx=C.cold?0:(gx-g0[a])/h,by=C.cold?0:(gy-g0[a+1])/h,bz=C.cold?0:(gz-g0[a+2])/h;g0[a]=gx;g0[a+1]=gy;g0[a+2]=gz;t.q[i]=C.cold?9:h*hypot(bx-v[0],by-v[1],bz-v[2]);
-    const q=K[min(i-1,K.length-1)],w=fl*i*.5,ph=C.clock*10.5-i*1.15+k*1.7;
+    const q=K[min(i-1,K.length-1)],cr=cr0+16*near*C.tame,w=fl*i*.5,ph=C.clock*10.5-i*1.15+k*1.7;
     v[a]+=h*(q*(y[a-3]+tv[0]-p[a])-cd*v[a]+cr*(bx-v[a])+w*sin(ph)*.7);v[a+1]+=h*(q*(y[a-2]+tv[1]-p[a+1])-cd*v[a+1]+cr*(by-v[a+1])-g+w*sin(ph*1.31+1.2)*.6);v[a+2]+=h*(q*(y[a-1]+tv[2]-p[a+2])-cd*v[a+2]+cr*(bz-v[a+2])+w*sin(ph*.83+2.1)*.7);
+    if(near){const X=tv[9],Y=tv[10],Z=tv[11],f=(p[a]-p[0])*X+(p[a+1]-p[1])*Y+(p[a+2]-p[2])*Z-(t.m0[a+2]-t.m0[2])-rein[min(i-1,rein.length-1)]/near;if(f>0&&!cold0){const q=(700*f+16*max(0,(v[a]-v[0])*X+(v[a+1]-v[1])*Y+(v[a+2]-v[2])*Z))*near*h;v[a]-=X*q;v[a+1]-=Y*q;v[a+2]-=Z*q;}}
     y[a]=p[a]+v[a]*h;y[a+1]=p[a+1]+v[a+1]*h;y[a+2]=p[a+2]+v[a+2]*h;}}
   C.cold=false;
   for(let k=0;k<C.st.length;k++){const L=C.lat[k];if(!L)continue;const a=C.st[k].y,b=C.st[(k+1)%C.st.length].y;for(let i=0;i<L.length;i++){const e=i*3+3,dx=b[e]-a[e],dy=b[e+1]-a[e+1],dz=b[e+2]-a[e+2],d=hypot(dx,dy,dz)||1e-6,lo=L[i]*.6,hi=L[i]*(1.12+.10*i),w=d<lo?lo:d>hi?hi:d;if(w!==d){const f=(d-w)/d*.22;a[e]+=dx*f;a[e+1]+=dy*f;a[e+2]+=dz*f;b[e]-=dx*f;b[e+1]-=dy*f;b[e+2]-=dz*f;}
