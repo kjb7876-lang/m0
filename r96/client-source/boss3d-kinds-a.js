@@ -3,4 +3,6 @@
 (window.__STORYWORLD_BOSS3D_KINDS__=window.__STORYWORLD_BOSS3D_KINDS__||[]).push({
  // 초천사의 웃는 가면(R1598): 무기 대신 여섯 개의 가는 팔. 땅에 닿지 않고 늘 떠 있다(발 없음). 앞으로 찌르기와 여섯 팔 펴기, 날개로 몸을 감싸는 버티기, 우는 가면으로 스러지는 끝
  smilingmask:{name:'초천사의 웃는 가면',zone:'ep1a11',glb:'assets/r1590/ep1a11-boss-smiling-mask.glb',fit:2.62,pace:.9,size:/461-archangel-smiling-mask|mb-ep1a11/,melee:['atk1','atk2'],cast:'cast',box:6.4,mid:1.45,tight:4.2,max:1536,ash:[2.35,1.05],hold:3.8,gone:'saturate(.92) contrast(1.03)'},
+ // 백의 안정화 감독(R1822): 유리관 곤봉 한 자루. 절도 있게 걷다가 온몸을 실어 길게 내지르기, 발을 구르며 감아 내려치기, 곤봉을 세웠다 땅 찍기, 곤봉에 기대 버티다 접히는 끝
+ stabilizer:{name:'백의 안정화 감독',zone:'ep1a08',glb:'assets/r1590/ep1a08-boss-stabilizer.glb',fit:2.58,pace:.9,size:/215-stabilization-supervisor/,melee:['atk1','atk2'],cast:'cast',box:5.8,mid:1.3,tight:3.5,max:1536,ash:[2.35,1.05],hold:3.8,gone:'saturate(.95) contrast(1.03)'},
 });
