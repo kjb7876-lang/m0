@@ -195,7 +195,7 @@ if(typeof drawHero==='function'){const base=drawHero;drawHero=function(...a){con
  try{if(on&&Q&&!Q.launched&&st>=0&&isHero())flip(rec,st);}catch(e){fail(e);}
  if(spin)try{scope({id:'r425:spin-front',kind:'effect',x:player.x,y:player.y,groundAligned:false},()=>{ctx.save();try{spinHero(1);}finally{ctx.restore();}});}catch(e){fail(e);}
  if(aura)try{scope({id:'r425:aura-front',kind:'effect',x:player.x,y:player.y,groundAligned:false},()=>{ctx.save();try{auraFront();}finally{ctx.restore();}});}catch(e){fail(e);}
- if(on&&R&&!R.waves)try{scope({id:'r425:crosses',kind:'effect',x:R.x,y:R.y,groundAligned:false},()=>{ctx.save();try{drawCrosses();}finally{ctx.restore();}});}catch(e){fail(e);}
+ /* R1789: 배치·소환 영웅과 분신을 그릴 때도 불린다 → 쓴 사람의 몸을 그릴 때만(전에는 영웅 수만큼 겹쳤다) */if(on&&R&&!R.waves&&R.caster===player&&!window.__STORYWORLD_CLONE_R767__?.busy?.())try{scope({id:'r425:crosses',kind:'effect',x:R.x,y:R.y,groundAligned:false},()=>{ctx.save();try{drawCrosses();}finally{ctx.restore();}});}catch(e){fail(e);}
  return r;};}
 window.__STORYWORLD_SLAYER_BLOOD_R425__=Object.freeze({revision:REV,on:()=>on,auraOn:()=>auraOn(),
  strike:(e,amount,tag,cast)=>deal(e,amount,tag,cast),cool,bleed:(e,amt,who)=>{const b=bleeds.get(e);if(!b||b.amt*b.left<=amt*5)bleeds.set(e,{next:T()+.8,left:5,amt,who,room:typeof room==='object'?room:null});},
