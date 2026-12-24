@@ -120,24 +120,23 @@ def stationdoor(L=0):
     prism([((W+.20)*math.cos(a),H+.22+.46*math.sin(a)) for a in np.linspace(0,math.pi,24)],.16,(0,.02,0),s_,.02,axis='y');prism([((W-.02)*math.cos(a),H+.27+.31*math.sin(a)) for a in np.linspace(0,math.pi,24)],.02,(0,.115,0),d,.0,axis='y');solid(ell((0,.15,H+.40),(.12,.05,.12)),(-.14,.08,H+.26),(.14,.22,H+.54),.012,s_,'j',1);[tube([(s*.16,.14,H+.35),(s*.44,.15,H+.46),(s*.76,.14,H+.31)],.024,s_,7,6) for s in(-1,1)]
     with group() as q: box(.09,.05,2.62,(.045,0,.12),s_,.015);box(.09,.05,2.62,(.955,0,.12),s_,.015);box(1.0,.05,.10,(.5,0,.12),s_,.015);box(1.0,.05,.10,(.5,0,2.64),s_,.015);uvgrid(lambda u,v:(.09+.82*u,.0,2.64-2.42*v),2,2,'xemirror5',.45,.25);tube([(.86,.03,1.2),(.86,.10,1.24),(.86,.10,1.50),(.86,.03,1.54)],.016,GLD(),7,4)
     move(q.objs,(W+.10,.20,0),62) if not L else move(q.objs,(-W-.10,.20,0),118)
-one('xe_roundtable',roundtable,0);one('xe_onechair',onechair,135)
-[one('xe_maskpole%d'%k,lambda k=k:maskpole(k)) for k in range(6)];[one('xe_relic%d'%k,lambda k=k:relic(k)) for k in range(6)];[one('xe_shade%d'%k,lambda k=k:shade(k)) for k in range(3)];[both('xe_mirror%d'%k,lambda k=k:mirror(k)) for k in range(6)];both('xe_stationdoor',stationdoor);J['xe_stationdoor_n']=(lambda:move(grp(lambda:stationdoor(1)),(0,0,0),0,1),{})
+one('xe_roundtable',roundtable,0,1.40);one('xe_onechair',onechair,135)
+[one('xe_maskpole%d'%k,lambda k=k:maskpole(k)) for k in range(6)];[one('xe_relic%d'%k,lambda k=k:relic(k),-45,1.28) for k in range(6)];[both('xe_shade%d'%k,lambda k=k:shade(k),1.08) for k in range(3)];[both('xe_mirror%d'%k,lambda k=k:mirror(k)) for k in range(6)];both('xe_stationdoor',stationdoor);J['xe_stationdoor_n']=(lambda:move(grp(lambda:stationdoor(1)),(0,0,0),0,1),{})
 
 def veilmirror():
     """흰 천을 덮어 둔 거울: 비치는 것이 두려워 가린 자리. 둥근 윗머리와 틀이 천 밑으로 드러난다"""
     s_=SLV('xe7sf',(.30,.33,.37));c=C('xe7vl',(.36,.39,.44),.9,nscale=12,noise=.28,grime=.40,edge=.35);W=.62;H=2.62
     box(2*W+.44,.34,.14,(0,.0,0),s_,.025);[box(.14,.16,.30,(s*(W+.06),.03,.12),s_,.03) for s in(-1,1)];box(2*W+.1,.06,.30,(0,0,.12),C('xe7bb',(.030,.034,.044),.9),.0)
     def f(u,v):
-        t=u*2*math.pi;r=min(1,(v/.16))**.55;w=max(0,(v-.16)/.84);rp=1+w*(.16*math.sin(t*9+.6)+.10*math.sin(t*5+2));sg=lambda q:math.copysign(abs(q)**.55,q);x=(W+.18)*r*sg(math.cos(t))*(1+.05*w);y=.03+.17*r*sg(math.sin(t))*rp+.05*w*math.sin(x*7+1);zt=H+.10+.36*math.sqrt(max(0,1-(x/(W+.24))**2));return(x,y,zt*(1-w)+(.20+.09*math.sin(t*3+.8)+.05*math.sin(t*9))*w-.05*math.sin(w*math.pi)*math.sin(t*5+2))
+        t=u*2*math.pi;r=min(1,(v/.16))**.55;w=max(0,(v-.16)/.84);rp=1+w*(.16*math.sin(t*9+.6)+.10*math.sin(t*5+2));sg=lambda q:math.copysign(abs(q)**.55,q);x=(W+.18)*r*sg(math.cos(t))*(1+.05*w);y=.03+.17*r*sg(math.sin(t))*rp+(.085*w**.6*math.sin(x*13+1.2*math.sin(v*3.2)+.5)+.04*w*math.sin(x*29+2))*(1 if math.sin(t)>0 else .2);zt=H+.10+.36*math.sqrt(max(0,1-(x/(W+.24))**2));return(x,y,zt*(1-w)+(.20+.09*math.sin(t*3+.8)+.05*math.sin(t*9))*w-.05*math.sin(w*math.pi)*math.sin(t*5+2))
     grid(f,150,60,c,.012,'veil',True)
-    tube([(x,.03+.215+.012*math.sin(x*9),1.02+.05*math.cos(x*3)) for x in np.linspace(-W-.20,W+.20,14)],.020,ROP() if 'ROP' in globals() else C('xe7rp',(.22,.17,.11),.9),7,6)
 def clothtable():
     """검은 식탁보가 시작되는 끝자리: 긴 상 하나, 꺼진 초 둘과 켜진 초 하나. 앞자락이 길로 흘러내린다"""
     c=CLO();g=GLD();W=1.30;D_=.46;H=.86
     def f(u,v):
         t=u*2*math.pi;sg=lambda q:math.copysign(abs(q)**.30,q);w=v**1.2;k=1+w*(.10*math.sin(t*11)+.05*math.sin(t*7+1))*.8;return((W+.02+.10*w)*sg(math.cos(t))*(1+.03*w*math.sin(t*11)),(D_+.02+.12*w)*sg(math.sin(t))*k,H-.01-(H-.02)*v)
     grid(f,200,16,c,.012,'cl',True);box(2*W,2*D_,.03,(0,0,H-.02),c,.012);box(2*W-.12,.02,.004,(0,D_-.08,H+.011),g,.0);box(2*W-.12,.02,.004,(0,-D_+.08,H+.011),g,.0)
-    grid(lambda u,v:((-.42+.84*u)*(1+.35*v)+.05*math.sin(v*7),D_+.05+1.05*max(0,v-.35)/.65,max(.018,(H+.012)*(1-min(1,v/.35)**.8))+.016*(1+math.sin(u*17+v*5))),26,34,c,.010,'run')
+    grid(lambda u,v:((-.42+.84*u)*(1+.35*v)+.05*math.sin(v*7),D_+.03+.20*min(1,v/.35)+1.0*max(0,v-.35)/.65,max(.018,(H+.012)*(1-min(1,v/.35)**.8))+.016*(1+math.sin(u*17+v*5))),26,34,c,.010,'run')
     for x,h,on in((-.70,.34,0),(0,.46,1),(.70,.30,0)):
         lathe([(.0,0),(.10,0),(.085,.025),(.022,.05),(.018,.20),(.050,.23),(.0,.23)],(x,-.04,H+.012),g,20);cyl(.028,h-.14,(x,-.04,H+.24),C('xe7wx',(.60,.55,.45),.5),12)
         if on: z=H+.24+h-.14;solid(ell((x,-.04,z+.07),(.024,.024,.060)),(x-.05,-.1,z-.02),(x+.05,.02,z+.16),.008,FLM(),'f',1)
