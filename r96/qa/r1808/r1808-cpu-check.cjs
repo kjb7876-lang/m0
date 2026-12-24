@@ -47,4 +47,6 @@ for(const [label,name,src] of [['새 원화',NAME,ART],['외곽선 구운 그림
 {const q=await run({room:cave()},{name:NAME,boss:true},ART);eq(q.neu,0,'경계: 보스 표시가 있으면 쓰지 않음');}
 {const s=fs.readFileSync(CS+'mob-3d-hf-r1410.js','utf8');ok(s.includes("mudSpider:['"+GLB+"',/(?!)/,'"+NAME+"',false]")&&s.includes('mudSpider:/02-mudback-spider/'),'표와 크기 재기');ok(fs.existsSync(RT+OLD),'옛 GLB 보존');ok(fs.existsSync(RT+ART),'2D 원화 보존');}
 for(const f of ['mob-3d-hf-r1410.js','mob3d-master-r1396.js','mob-3d-r1316.js'])eq(fs.readFileSync(CS+f,'utf8'),fs.readFileSync(RT+f,'utf8'),'사본 같음 '+f);
+// 배포본에 실릴 목록(runtime-manifest)에 r1410 표의 모델이 모두 있고 해시가 같아야 한다. 가지를 합치며 목록에서 빠지면 게임에서 404 가 난다
+{const rows=new Map(JSON.parse(fs.readFileSync(path.join(RT,'../runtime-manifest.json'),'utf8')).files.map(r=>[r.path,r])),src=fs.readFileSync(path.join(RT,'mob-3d-hf-r1410.js'),'utf8'),all=[...new Set(src.match(/assets\/[\w\/.-]+\.glb/g))],miss=all.filter(a=>!rows.has(a)||fs.existsSync(path.join(RT,a))&&rows.get(a).sha256!==crypto.createHash('sha256').update(fs.readFileSync(path.join(RT,a))).digest('hex'));ok(all.length>50&&!miss.length,'배포 목록에 없는 모델 '+miss.join());}
 console.log('R1808 cpu-check PASS',n);})().catch(e=>{console.error(e);process.exit(1);});
