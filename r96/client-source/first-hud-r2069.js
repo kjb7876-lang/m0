@@ -80,6 +80,7 @@ const css=[
  // 보스 등장 그림(R1641): 잘린 네모 대신 가장자리가 어둠으로 번지고, 이름은 지역 이름과 같은 붓글씨
  [H+'#r1641Cut i','clip-path:none!important;-webkit-mask-image:linear-gradient(90deg,#000 58%,transparent 98%),linear-gradient(transparent,#000 20%,#000 84%,transparent)!important;mask-image:linear-gradient(90deg,#000 58%,transparent 98%),linear-gradient(transparent,#000 20%,#000 84%,transparent)!important;-webkit-mask-composite:source-in!important;mask-composite:intersect!important'],
  [H+'#r1641Cut.r i','-webkit-mask-image:linear-gradient(270deg,#000 58%,transparent 98%),linear-gradient(transparent,#000 20%,#000 84%,transparent)!important;mask-image:linear-gradient(270deg,#000 58%,transparent 98%),linear-gradient(transparent,#000 20%,#000 84%,transparent)!important'],
+ [MO+'#r1641Cut i,'+MO+'#r1641Cut.r i','-webkit-mask-image:linear-gradient(90deg,transparent,#000 24%,#000 62%,transparent 98%),linear-gradient(transparent,#000 20%,#000 84%,transparent)!important;mask-image:linear-gradient(90deg,transparent,#000 24%,#000 62%,transparent 98%),linear-gradient(transparent,#000 20%,#000 84%,transparent)!important'],
  [H+'#r1641Cut b.x-ink',`font-family:${INK}!important;font-weight:400!important;font-size:clamp(26px,3.7vw,56px)!important;line-height:1!important`],
  // 보스 체력 띠: 푸른 상자와 분홍 막대 대신 위 띠와 같은 어둠, 핏빛 막대, 명조 이름
  [H+'#bossbar',`background:linear-gradient(90deg,rgba(${WARM},0),rgba(${WARM},.62) 12%,rgba(${WARM},.62) 88%,rgba(${WARM},0))!important;border:0!important;box-shadow:none!important`],
