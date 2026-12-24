@@ -17837,7 +17837,32 @@
     "assets/r1792/dist01-ash-moth.glb",
     "assets/r1793/dist01-violet-eggkeeper.glb",
     "assets/r1806/dist00-root-retainer.glb",
-    "assets/r1807/dist00-erosion-sentry.glb"
+    "assets/r1807/dist00-erosion-sentry.glb",
+    "assets/r1794/dist01-memory-carrier.glb",
+    "assets/r1795/dist02-ram-demon.glb",
+    "assets/r1796/dist03-scent-tracker.glb",
+    "assets/r1797/ep1a09-injection-watcher.glb",
+    "assets/r1798/ep1a09-vial-carrier.glb",
+    "assets/r1799/ep1a10-addiction-ruin-core.glb",
+    "assets/r1800/ep1a11-false-heaven-sentry.glb",
+    "assets/r1801/ep1b01-signet-remnant.glb",
+    "assets/r1802/ep1b01-black-thread-signal.glb",
+    "assets/r1803/dist03-violet-pursuer-angel.glb",
+    "assets/r1804/dist04-revived-buckler-comrade.glb",
+    "assets/r1805/dist04-nameless-comrade.glb",
+    "assets/r1961/dist04-revived-warden-knight.glb",
+    "assets/r1962/dist05-black-pillar-spellcaster.glb",
+    "assets/r1963/ep1a08-white-coat-restrainer.glb",
+    "assets/r1964/ep1a08-quarantine-infected-medic.glb",
+    "assets/r1965/ep1a08-corridor-scream.glb",
+    "assets/r1966/ep1a08-disinfection-lamp-angel.glb",
+    "assets/r1967/dist05-summoning-pilgrim-demon.glb",
+    "assets/r1968/dist03-fallen-sentinel.glb",
+    "assets/r1969/ep1a10-denial-remnant.glb",
+    "assets/r1970/ep1a10-white-mask-of-pride.glb",
+    "assets/r1971/ep1a09-glass-wraith.glb",
+    "assets/r1972/ep1a11-superego-eroded.glb",
+    "assets/r1973/dist06-summoning-fallen-angel.glb"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -18912,5 +18937,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "8e01da3aa947509b782f7706759998ebf39a69a5529bcb0cc0eba39b825cb2c7"
+  "runtimeManifestSHA256": "a473c0f40513c05bfdc62e4c4c4b6c0eb5d5c7f6d0bc4d11cac7e7396bf3f8cc"
 }
