@@ -89064,8 +89064,8 @@
     },
     {
       "path": "hero-weapons-3d-r1313.js",
-      "bytes": 9225,
-      "sha256": "54c17c22da26a5ff006ea2b4e57e7f80b062babb240ff00d0c1c68f3576a3263"
+      "bytes": 9443,
+      "sha256": "ea0cb58e1d5d88b78c765d54ba9f7edccfde3e524ed5ad62036bf8e6dc706852"
     },
     {
       "path": "hero2d-rules-r1374.js",
@@ -90814,8 +90814,8 @@
     },
     {
       "path": "slayer-blade-3d-r1309.js",
-      "bytes": 13145,
-      "sha256": "3a73b5a04ffb997d0703aee57d56c2ab527a0aadd340111595cc06326dc213d3"
+      "bytes": 13248,
+      "sha256": "cae71d9a8f4d96440f0f50757edbc6b2eea1e0c7b4bcbe1aaa6c94494e5ac7fa"
     },
     {
       "path": "slayer-blood-passive-r947.js",
@@ -91429,7 +91429,7 @@
     }
   ],
   "fileCount": 18285,
-  "totalBytes": 2489896471,
+  "totalBytes": 2489896792,
   "webHTMLSha256": "ebc87d012ed8a220dba4aadd5cb0b813df0c8bfc7f85b0e62d824b7f47857623",
   "largest": [
     {

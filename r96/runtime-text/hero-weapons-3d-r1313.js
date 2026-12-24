@@ -66,9 +66,10 @@ function build(id,group){
 
 function find(scene){
  for(const id of Object.keys(cur))if(cur[id].group.parent!==scene||!cur[id].mount.parent){cur[id].mount.removeFromParent();delete cur[id];}
- if(scanWait-->0)return;scanWait=20;
- for(const c of scene.children){const m=/^r1305-(\w+)-3d-shared$/.exec(c.name||'');const id=m&&m[1];if(!id||!WEAPONS[id]||cur[id]?.group===c||!c.visible||globalThis.__STORYWORLD_HERO_R1600__?.own?.(c)/* 새 몸(R1600)은 제 무기가 있다 */)continue;
-  if(!templates[WEAPONS[id].glb]){load(id);scanWait=0;continue;}const s=build(id,c);if(s)cur[id]=s;}
+ // R1717: 그릴 때마다 찾는다(장면 자식 100여 개에 0.002ms). 20번마다 찾던 때는 영웅을 바꾸면 최대 7장면 동안 맨손이었다. 붙일 뼈가 없던 몸만 20번 쉰다.
+ if(scanWait>0){scanWait--;return;}
+ for(const c of scene.children){if(!c.name||!c.visible)continue;const m=/^r1305-(\w+)-3d-shared$/.exec(c.name),id=m&&m[1];if(!id||!WEAPONS[id]||cur[id]?.group===c||globalThis.__STORYWORLD_HERO_R1600__?.own?.(c)/* 새 몸(R1600)은 제 무기가 있다 */)continue;
+  if(!templates[WEAPONS[id].glb]){load(id);continue;}const s=build(id,c);if(s)cur[id]=s;else scanWait=20;}
 }
 function step(scene){
  find(scene);
