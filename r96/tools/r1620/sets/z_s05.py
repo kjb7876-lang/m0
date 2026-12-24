@@ -7,8 +7,8 @@ from maze import info,path
 FIRE='#ff8a34';A.LC[FIRE]=(1,.50,.20);MILK='#ffd9a4';A.LC[MILK]=(1,.80,.54);SPARK='#9cc4ff';A.LC[SPARK]=(.58,.76,1.0)
 def mat_(z,name,cx,cy,w,h,**k): z.decal(D+name+'.webp',cx-w/2,cy-h/2,cx+w/2,cy+h/2,**k)
 PACK=[(r's5_(bar\d|backbar|stool|bentchair|coatchair|btable|gramo|piano|coatrack|bardoor|hang_milk|tramwin|beerframe)','reset47'),(r's5_(tram_|burntram_|epole|lamppost|policebox)','reset48'),(r's5_(shop[01]|rickshaw|bicycle|handcart)','reset49'),(r's5_(shop[23]|snowheap|jars|laundry|pump|woodpile|noticeboard|dustbin)','reset50'),
- (r's5_(residgate|residwall|eaves)','reset51'),(r's5_(desk|swivel|tracemap|filecab|walltel|docshelf|docladder|docbox|mirror|uniform|ironbed|wardrobe|washstand|stove|wallclock)','reset52'),(r's5_(burnbeam|burnpost|banquet|fallchair|oilcan|fire|burnwin|burnscreen|orderframe|rubwall)','reset53'),(r's5_','reset54')]
-CAP={6:0x2a2523,5:0x2b1c16,4:0x3b414a,3:0x2c2a26,2:0x3a4048,1:0x2e2019}
+ (r's5_(residgate|residwall|eaves)','reset51'),(r's5_(desk|swivel|tracemap|filecab|walltel|docshelf|docladder|docbox|mirror|uniform|ironbed|wardrobe|washstand|stove|wallclock)','reset52'),(r's5_(burnbeam|burnpost|banquet|fallchair|oilcan|fire|tear|burnwin|burnscreen|orderframe|rubwall)','reset53'),(r's5_','reset54')]
+CAP={6:0x2a2523,5:0x2b1c16,4:0xb4c2d4,3:0x2c2a26,2:0x3a4048,1:0x2e2019}
 NAME={6:'cinderstreet',5:'burnhouse',4:'snowalley',3:'govoffice',2:'tramstreet',1:'trambar'}
 LOOK={'sz115-S05-%d'%i:f for i,f in NAME.items()}
 def Z(n,**k):
@@ -38,13 +38,15 @@ def links(C,R):
             if (dx,dy) in((9,0),(0,9)) and all(((a['x']+7+t,a['y']+3) if dx else (a['x']+3,a['y']+7+t)) in C for t in(0,1)): L[i].add(j);L[j].add(i)
     return L
 def fire(z,k,x,y,r=3.0,a=.40):
-    flame(z,k,x,y);A_=meta('s5_fire%da'%k);z.solid(x+A_[0],y+A_[2],x+A_[1],y+A_[3]);light(z,x+.1,y+.3,r,a,FIRE)
+    mat_(z,'embers',x,y+.1,3.6,3.0,**({'flip':1} if k==1 else {'turn':1} if k==2 else {}));flame(z,k,x,y);A_=meta('s5_fire%da'%k);z.solid(x+A_[0],y+A_[2],x+A_[1],y+A_[3]);light(z,x+.1,y+.3,r,a,FIRE)
+WIN=(((3,.0,.14),(4,-.60,.42)),((4,.58,.10),(5,-.56,.55)),((3,.05,.14),(6,.05,1.42)),((5,.56,.12),(4,-.58,.30)),((4,-.60,.10),(6,.30,1.40)))   # (불 모양, 창 가운데에서, 창 아래 끝에서) 창마다 다른 짜임
 def firewin(z,S,near,side,maxd=2.6,h=.80):
     """불붙은 창: 말려 오르는 휘장 끝마다 불길"""
     p=S.wall('s5_burnwin',near,side,maxd=maxd,hang=h)
     if p:
-        for s,u,k in((-1,.62,1),(1,1.14,2)):
-            d=s*.72;L=['s5_fire%d%s'%(k,c) for c in 'abcdef'];z.hang(L[0],side,(p[0] if side=='n' else p[1])+d,h+u,face=(p[1] if side=='n' else p[0])+.10);z.d['props'][-1][3]['seq']=L
+        n=z.__dict__.setdefault('nwin',0);z.nwin+=1;face=(p[1] if side=='n' else p[0]);at=(p[0] if side=='n' else p[1])
+        for j,(k,d,u) in enumerate(WIN[n%len(WIN)]): L=['s5_fire%d_%s%s'%(k,side,c) for c in 'abcdef'];q=(n*2+j*3)%6;L=L[q:]+L[:q];z.hang(L[0],side,at+d,h+u,face=face+.12);z.d['props'][-1][3]['seq']=L
+        x,y=(at,face+1.0) if side=='n' else (face+1.0,at);mat_(z,'embers',x,y,2.6,2.2,**({'turn':1} if side=='w' else {}))
     return p
 def z6():
     """불탄 거리: 가게는 벽돌 굴뚝만, 전차는 뼈대만 남았다. 재 위에 흩날려 내려앉은 호외만이 타지 않았고, 그 한가운데 인장이 도려내진 기록대가 서 있다"""
@@ -60,7 +62,7 @@ def z6():
     for k,x,y in((0,7.2,14.8),(1,26.6,17.4),(0,13.4,24.0)): obj(z,'s5_ashpile%d'%k,x,y,pad=-.16)
     for x,y in((25.8,7.4),(6.6,21.0)): obj(z,'s5_charlamp',x,y,pad=.0)
     # 계단 밑 앞방: 무너진 관사 문과 식지 않은 불씨
-    must(S.wall('s5_gateruin',(48,49.6),'w',maxd=2.6),'무너진 문');light(z,50.6,50.0,3.0,.26,FIRE);S.wall('s5_brickstand0',(56.6,45),'n',maxd=2.6);mat_(z,'burnfloor_ash',59.0,49.4,4.6,4.6);mat_(z,'ashdrift',52.8,54.4,6.0,4.4);obj(z,'s5_ashpile1',58.8,47.6,pad=-.16)
+    must(S.wall('s5_gateruin',(48,49.6),'w',maxd=2.6),'무너진 문');light(z,50.6,50.0,3.0,.26,FIRE);out_(z,must(S.wall('s5_ruinshop2',(48,55.2),'w',maxd=2.6),'앞방 가게'));obj(z,'s5_charlamp',50.0,46.6,pad=.0);obj(z,'s5_burnbeam0',54.2,47.4,pad=-.14);obj(z,'s5_fallchair',58.6,51.6,pad=-.12);obj(z,'s5_ashpile0',51.2,52.8,pad=-.16);obj(z,'s5_burnpost',56.8,48.8,pad=-.06);mat_(z,'newsfall',54.4,51.4,4.2,3.2,flip=1);obj(z,'s5_brickstand1',54.4,54.0,pad=-.12);mat_(z,'burnfloor_ash',59.0,49.4,4.6,4.6);mat_(z,'ashdrift',52.8,54.4,6.0,4.4);obj(z,'s5_ashpile1',58.8,47.6,pad=-.16)
     for x,y,a in((41.6,41.6,.16),(36.4,33.4,.16),(13.0,14.2,.06),(22.0,20.8,.06),(58.8,49.4,.08)): light(z,x,y,3.0,a,FIRE)
     light(z,8.6,8.8,3.2,.16,COLD);light(z,26.4,9.4,3.0,.14,COLD);z.d['clue']='stone';z.edge(3.2,.40);z.d['dark']=0x0c0807;return z
 def z5():
@@ -84,6 +86,8 @@ def z5():
     for k,x in((1,46.6),(0,72.6),(1,84.8)): obj(z,'s5_rubwall%d'%k,x,21.3,pad=-.14)
     obj(z,'s5_burnbeam1',24.6,23.4,pad=-.14);flame(z,1,24.6,23.45,up=.34,sort=.1);obj(z,'s5_burnbeam0',66.6,23.6,pad=-.14);obj(z,'s5_fallchair',47.6,24.2,pad=-.12);obj(z,'s5_oilcan1',41.4,24.0,pad=-.08);fire(z,2,26.6,22.6,3.2,.38);fire(z,1,68.8,22.8,3.2,.38)
     for x,y in((46.4,22.6),(88.4,24.4)): light(z,x,y,3.2,.22,FIRE)
+    # 뜯긴 벽지: 세 모양을 창과 가구 사이 빈 벽에 띄엄띄엄
+    for k,side,near in((0,'n',(16.2,6)),(1,'w',(7,11.4)),(0,'n',(38.6,34)),(2,'w',(26,41.6)),(1,'n',(47.8,3)),(2,'n',(58.2,3)),(0,'n',(76.4,33)),(1,'w',(70,38.0)),(2,'n',(22.8,20)),(0,'n',(42.6,20)),(1,'n',(66.2,20)),(2,'n',(92.0,20))): S.wall('s5_tear%d'%k,near,side,maxd=2.4,hang=(1.55,1.35,1.75)[k])
     z.d['clue']='wood';z.edge(3.0,.42);z.d['dark']=0x0d0604;return z
 def z4():
     """눈 내리는 골목: 등불 아래 그녀가 서 있던 자리만 눈이 녹아 있고, 구두 발자국은 갈수록 눈에 지워진다. 골목 끝에 2층 창이 환한 관사"""
@@ -114,6 +118,12 @@ def z4():
         if j%4==1: mat_(z,'snowdrift',x+3.8,y+4.4,3.6,2.4,**({'flip':1} if j%8>3 else {}))
         if k=='gate' and g and lit<12: light(z,x+3,y+2.4,2.4,.20,MILK);lit+=1
     assert n>=28,n
+    # 담 밑에 바람이 몰아 쌓은 눈: 방마다 뒷벽 두 면, 통로 쪽은 비운다. 가운데 밟힌 길만 어둡다
+    for i,q in enumerate(R):
+        x,y=q['x'],q['y'];C_=z.cells
+        if (x+3,y-1) not in C_: z.decal(D+'wallsnow.webp',x-.05,y,x+6.05,y+2.3+.3*(i%3),raw=1,**({'flip':1} if i%2 else {}))
+        if (x-1,y+3) not in C_: z.decal(D+'wallsnow.webp',x,y-.05,x+2.2+.3*((i+1)%3),y+6.05,turn=1,raw=1,**({'flip':1} if i%3==1 else {}))
+        if i%2==0 or ((x+3,y-1) in C_ and (x-1,y+3) in C_): mat_(z,'snowbank',x+(4.7 if i%4 else 1.3),y+(4.9 if i%4 else 1.2),3.0,2.5,raw=1,**({'flip':1} if i%3 else {}))
     for i in(en,r(42,15)): light(z,R[i]['x']+3,R[i]['y']+3,2.8,.16,COLD)
     z.d['clue']='wood';z.edge(2.2,.33);z.d['dark']=0x090c12;return z
 def z3():
@@ -171,7 +181,7 @@ def z1():
     # 문간: 종 달린 문, 눈 녹은 발자국
     must(S.wall('s5_bardoor',(44.4,19),'n',maxd=2.4),'문');light(z,44.4,21.4,2.8,.32,COLD);obj(z,'s5_coatrack',40.2,20.8,pad=-.04);obj(z,'s5_coatrack',46.6,20.7,pad=-.04);mat_(z,'wetboots',39.4,25.0,9.0,2.0,flip=1);lamp(z,41.6,24.4,2.8,.22)
     mat_(z,'inkspill',26.8,22.4,2.2,1.7);z.d['clue']='wood';z.edge(3.0,.42);z.d['dark']=0x0b0605;return z
-TONE={6:(66,(1.04,.99,.96),(214,206,200)),5:(68,(1.10,.97,.88),(224,200,184)),4:(83,(.94,1.0,1.10),(200,210,226)),3:(64,(1.05,1.0,.92),(216,208,194)),2:(84,(.95,1.0,1.08),(204,212,226)),1:(62,(1.08,.98,.90),(222,204,188))}
+TONE={6:(66,(1.04,.99,.96),(214,206,200)),5:(68,(1.10,.97,.88),(224,200,184)),4:(84,(.86,1.0,1.24),(196,208,228)),3:(64,(1.05,1.0,.92),(216,208,194)),2:(84,(.95,1.0,1.08),(204,212,226)),1:(62,(1.08,.98,.90),(222,204,188))}
 def zones(tab):
     import setkit as K
     for k,(L,h,w) in TONE.items(): i='sz115-S05-%d'%k;LOOK[i]=K.tint(NAME[k],L,h,w)

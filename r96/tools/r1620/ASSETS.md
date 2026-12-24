@@ -29,14 +29,14 @@
 | assets/r1620/atlas/reset28.webp | 조형물 묶음 18점 | 704×740, 87,282 B | ab22158d5603ad91 | S07-2 |
 | assets/r1620/atlas/reset29.webp | 조형물 묶음 14점 | 704×772, 78,278 B | 2504c21bf3660a19 | S07-3 |
 | assets/r1620/atlas/reset3.webp | 조형물 묶음 20점 | 960×952, 115,576 B | a616e17629ede0ee | RD-6, RE-1, RE-2, RE-3, RE-4, S06-12 |
-| assets/r1620/atlas/reset30.webp | 조형물 묶음 16점 | 896×1020, 123,332 B | 175d4405c0fcfe63 | S06-12, S06-14, S06-16, S06-18, S06-19, S06-20, S06-21, S06-23, S06-5 |
+| assets/r1620/atlas/reset30.webp | 조형물 묶음 16점 | 896×964, 117,252 B | 7c59aea528ac9477 | S06-12, S06-14, S06-16, S06-18, S06-19, S06-20, S06-21, S06-23, S06-5 |
 | assets/r1620/atlas/reset31.webp | 조형물 묶음 30점 | 832×816, 121,442 B | 5644f8fe5a965094 | S06-11, S06-12, S06-14, S06-16, S06-17, S06-19, S06-2, S06-20, S06-21, S06-22, S06-23, S06-4, S06-5, S06-6, S06-7 |
 | assets/r1620/atlas/reset32.webp | 조형물 묶음 23점 | 896×876, 124,070 B | 38f5e03518f5de59 | S06-1, S06-14, S06-15, S06-16, S06-17, S06-18, S06-19, S06-20, S06-22, S06-3, S06-8 |
 | assets/r1620/atlas/reset33.webp | 조형물 묶음 20점 | 768×808, 87,438 B | 209408cfd423f851 | S06-14, S06-15, S06-17, S06-19, S06-2, S06-20, S06-5, S06-9 |
 | assets/r1620/atlas/reset34.webp | 조형물 묶음 21점 | 768×732, 94,284 B | 0b47b373cf2bf9dd | S06-11, S06-12, S06-13, S06-14, S06-15, S06-16, S06-17, S06-18, S06-19, S06-2, S06-20, S06-21, S06-22, S06-23, S06-3, S06-5, S06-6, S06-8 |
-| assets/r1620/atlas/reset35.webp | 조형물 묶음 14점 | 768×728, 97,660 B | 309ea06a394092e4 | RC-5 |
-| assets/r1620/atlas/reset36.webp | 조형물 묶음 9점 | 640×748, 64,254 B | 1a61799e094cd85a | S06-11 |
-| assets/r1620/atlas/reset37.webp | 조형물 묶음 9점 | 832×792, 70,230 B | b03baddb2411689d | S06-10, S06-3, S06-9 |
+| assets/r1620/atlas/reset35.webp | 조형물 묶음 13점 | 640×800, 84,366 B | ed9baabdbadfd1d0 | RC-5 |
+| assets/r1620/atlas/reset36.webp | 조형물 묶음 8점 | 576×560, 49,462 B | 0ecd13877e381831 | S06-11 |
+| assets/r1620/atlas/reset37.webp | 조형물 묶음 9점 | 896×1012, 82,728 B | 52929fb699024806 | S06-10, S06-3, S06-9 |
 | assets/r1620/atlas/reset38.webp | 조형물 묶음 6점 | 640×656, 38,632 B | 226a3fd1b8895f1e | S06-1, S06-10, S06-3, S06-9 |
 | assets/r1620/atlas/reset39.webp | 조형물 묶음 7점 | 576×764, 52,246 B | 34d8c7ddbe7fcfaf | S06-1, S06-10, S06-3, S06-9 |
 | assets/r1620/atlas/reset4.webp | 조형물 묶음 28점 | 768×852, 106,582 B | 37c070885d605fb8 | RD-5, RE-3, RE-4 |
@@ -45,15 +45,15 @@
 | assets/r1620/atlas/reset42.webp | 조형물 묶음 14점 | 704×828, 77,928 B | 3b6b4b2518d69bf9 | S06-5, S06-6 |
 | assets/r1620/atlas/reset43.webp | 조형물 묶음 12점 | 768×728, 78,586 B | 7a2d0caf9d388774 | S06-4, S06-5 |
 | assets/r1620/atlas/reset44.webp | 조형물 묶음 9점 | 704×848, 53,362 B | 3b0cf176975f0d93 | S06-1, S06-3, S06-5 |
-| assets/r1620/atlas/reset45.webp | 조형물 묶음 10점 | 576×536, 47,114 B | 53fc211842d7abb5 | S06-1, S06-2 |
-| assets/r1620/atlas/reset46.webp | 조형물 묶음 5점 | 704×740, 69,780 B | 7c49f99529c475df | S06-1 |
+| assets/r1620/atlas/reset45.webp | 조형물 묶음 12점 | 896×788, 94,260 B | 4f06f55c5547f919 | S06-1, S06-2 |
+| assets/r1620/atlas/reset46.webp | 조형물 묶음 8점 | 960×1112, 123,050 B | c6222efabbc7678f | S06-1 |
 | assets/r1620/atlas/reset47.webp | 조형물 묶음 23점 | 704×816, 92,622 B | 67e3909473932abf | S05-1, S05-3 |
-| assets/r1620/atlas/reset48.webp | 조형물 묶음 17점 | 1024×1112, 104,702 B | 4b25163f0bdd70fa | S05-2, S05-4, S05-6 |
+| assets/r1620/atlas/reset48.webp | 조형물 묶음 17점 | 1024×1112, 102,156 B | f94ab4fa727a49f4 | S05-2, S05-4, S05-6 |
 | assets/r1620/atlas/reset49.webp | 조형물 묶음 6점 | 704×752, 67,288 B | 17ac0b50d54cddd9 | S05-2, S05-4 |
 | assets/r1620/atlas/reset50.webp | 조형물 묶음 12점 | 832×1004, 92,304 B | df7309f90177d6c7 | S05-2, S05-4 |
 | assets/r1620/atlas/reset51.webp | 조형물 묶음 5점 | 768×952, 83,382 B | 0cbb615a80ef0a2c | S05-4 |
 | assets/r1620/atlas/reset52.webp | 조형물 묶음 23점 | 832×824, 119,912 B | ed6d61e78b747a9f | S05-3, S05-5 |
-| assets/r1620/atlas/reset53.webp | 조형물 묶음 33점 | 768×840, 115,286 B | df913e70e433c117 | S05-5 |
+| assets/r1620/atlas/reset53.webp | 조형물 묶음 86점 | 1024×984, 238,014 B | 8c88c34c7144b153 | S05-5, S05-6 |
 | assets/r1620/atlas/reset54.webp | 조형물 묶음 13점 | 960×968, 142,526 B | 1446631a98efb689 | S05-6 |
 | assets/r1620/atlas/reset9.webp | 조형물 묶음 11점 | 640×736, 60,816 B | 79e8c199b7aec0ef | RD-1, RD-3 |
 | assets/r1620/atlas/rfset1.webp | 조형물 묶음 14점 | 640×832, 64,910 B | 1459a130914f1a6f | RC-5, RC-6, RD-4, RD-5, RE-1, RE-2, RE-3, RF-1, RF-2, RF-3 |
@@ -86,8 +86,12 @@
 | assets/r1620/decal/cmdlines.webp | 바닥 깔개 | 572×416, 100,906 B | 38d35ee4cd3e0daa | S06-21, S06-23 |
 | assets/r1620/decal/coilring.webp | 바닥 깔개 | 312×312, 27,744 B | 30011e56c37f1cf1 | S06-13 |
 | assets/r1620/decal/contract.webp | 바닥 깔개 | 187×239, 6,822 B | 0eb8ba89ec2e896e | RC-6 |
+| assets/r1620/decal/coreside.webp | 바닥 깔개 | 512×586, 12,984 B | 4c99e99df3b586ed | - |
+| assets/r1620/decal/coretop.webp | 바닥 깔개 | 512×512, 15,792 B | 80e860fb812ef1e2 | - |
 | assets/r1620/decal/cracks.webp | 바닥 깔개 | 312×260, 8,032 B | 52547465518d19c7 | RD-1, RD-5, RD-7, RE-1, RE-2, RE-3 |
-| assets/r1620/decal/crater.webp | 바닥 깔개 | 228×228, 13,156 B | 1692df6715ace09d | S06-10, S06-3, S06-8, S06-9 |
+| assets/r1620/decal/crater.webp | 바닥 깔개 | 249×249, 23,184 B | f5d960f15cf39e6f | S06-10, S06-3, S06-8, S06-9 |
+| assets/r1620/decal/crater2.webp | 바닥 깔개 | 291×228, 20,496 B | 5d7487586684eebf | S06-3 |
+| assets/r1620/decal/crater3.webp | 바닥 깔개 | 218×239, 19,646 B | fcf1d008388f2ba2 | S06-3 |
 | assets/r1620/decal/crosswalk.webp | 바닥 깔개 | 572×228, 25,182 B | b0ed07f40c02e49d | RG-5 |
 | assets/r1620/decal/ctrlarrow.webp | 바닥 깔개 | 332×83, 7,330 B | 433a1fa3b136ba43 | S06-8 |
 | assets/r1620/decal/discshadow.webp | 바닥 깔개 | 374×224, 11,572 B | 4732f5062401e332 | S06-1 |
@@ -97,6 +101,7 @@
 | assets/r1620/decal/dropcloth.webp | 바닥 깔개 | 468×280, 4,932 B | 2cd1882a07713eeb | RF-3 |
 | assets/r1620/decal/duelring.webp | 바닥 깔개 | 572×572, 49,786 B | 6fecd43daa49dc86 | S06-5 |
 | assets/r1620/decal/ember.webp | 바닥 깔개 | 187×187, 8,116 B | d9b29ba2a22b6fd1 | RD-7 |
+| assets/r1620/decal/embers.webp | 바닥 깔개 | 176×156, 6,676 B | d5c2e17c33ee551d | S05-5 |
 | assets/r1620/decal/evacarrow.webp | 바닥 깔개 | 312×67, 4,382 B | 68144e7d68f1ba77 | S06-15 |
 | assets/r1620/decal/exitdoor-open.webp | 바닥 깔개 | 78×109, 1,238 B | d96d3360ca777782 | RC-6 |
 | assets/r1620/decal/exitdoor.webp | 바닥 깔개 | 78×109, 1,102 B | 73389e76c0c32a16 | RC-6 |
@@ -146,9 +151,11 @@
 | assets/r1620/decal/runner.webp | 바닥 깔개 | 176×468, 5,744 B | adf57f9ae5d7791d | RE-3 |
 | assets/r1620/decal/scorch.webp | 바닥 깔개 | 260×208, 5,402 B | 4b5ec60987ce2051 | RE-1, RE-2, S06-1, S06-10, S06-12, S06-8, S06-9 |
 | assets/r1620/decal/shoemat.webp | 바닥 깔개 | 88×54, 738 B | df0eca7eda0e05c8 | S06-22 |
+| assets/r1620/decal/snowbank.webp | 바닥 깔개 | 208×176, 5,392 B | aca3524eb10bc817 | S05-4, S06-18 |
 | assets/r1620/decal/snowdrag.webp | 바닥 깔개 | 416×114, 8,464 B | b3c9f3be41aa4224 | S06-18 |
 | assets/r1620/decal/snowdrift.webp | 바닥 깔개 | 312×208, 18,922 B | 577c8a5c6a98e925 | S05-2, S05-4 |
-| assets/r1620/decal/snowridge.webp | 바닥 깔개 | 499×176, 10,134 B | 455d8981277ecb3b | RA-4, S06-18 |
+| assets/r1620/decal/snowdune.webp | 바닥 깔개 | 468×228, 8,456 B | 89f5dc5651f0f507 | S06-18 |
+| assets/r1620/decal/snowridge.webp | 바닥 깔개 | 499×176, 10,134 B | 455d8981277ecb3b | RA-4 |
 | assets/r1620/decal/sonicring.webp | 바닥 깔개 | 364×364, 30,620 B | 8a932f0698c1306a | S06-1, S06-3 |
 | assets/r1620/decal/startrail.webp | 바닥 깔개 | 332×93, 10,118 B | 24f5569ef1226ab3 | S07-2 |
 | assets/r1620/decal/stitchcanvas.webp | 바닥 깔개 | 416×239, 25,682 B | 63b0251a3c51008e | RA-2, RA-3 |
@@ -171,8 +178,11 @@
 | assets/r1620/decal/twotrails.webp | 바닥 깔개 | 468×260, 17,600 B | 14e53ab16e4278ec | S05-3 |
 | assets/r1620/decal/types.webp | 바닥 깔개 | 260×176, 7,002 B | 39ec133a9b84be93 | RF-2 |
 | assets/r1620/decal/types2.webp | 바닥 깔개 | 218×249, 8,042 B | 9546c0a6019db2c7 | RF-2 |
+| assets/r1620/decal/vaultside.webp | 바닥 깔개 | 512×586, 28,766 B | b33291321cd0d410 | - |
+| assets/r1620/decal/vaulttop.webp | 바닥 깔개 | 512×512, 10,422 B | bbba5a2d12610b97 | - |
 | assets/r1620/decal/verdicts.webp | 바닥 깔개 | 239×187, 17,178 B | e4c5f824ec45e6d7 | RC-1 |
 | assets/r1620/decal/wallcrater.webp | 바닥 깔개 | 270×239, 12,904 B | 60ab531bd2ab26a4 | RC-1 |
+| assets/r1620/decal/wallsnow.webp | 바닥 깔개 | 312×135, 4,460 B | ce1152b5d4afe25e | S05-4 |
 | assets/r1620/decal/wardtile.webp | 바닥 깔개 | 676×676, 35,018 B | a8cec6841e9af8ea | RD-1 |
 | assets/r1620/decal/waterway.webp | 바닥 깔개 | 104×364, 5,784 B | 9eccb2e70f5e7c0d | S06-10 |
 | assets/r1620/decal/wetboots.webp | 바닥 깔개 | 312×72, 2,384 B | 879b655ffcb06308 | S05-1, S05-3 |
@@ -192,7 +202,7 @@
 | assets/r1620/prop/clue-wood.webp | 상자·단서 받침 낱장 | 170×176, 4,996 B | 4a9b35769389f16a | R-07 단서 받침·길 표식(wood) |
 | assets/r1620/tiles/ammostore.webp | 바닥·벽 | 2048×1024, 64,832 B | 9309f0e5f65b5645 | S06-13 |
 | assets/r1620/tiles/balrogcath.webp | 바닥·벽 | 2048×1024, 54,500 B | 3997a85eb6331297 | RD-7 |
-| assets/r1620/tiles/burnhouse.webp | 바닥·벽 | 2048×1024, 123,766 B | 0afff7d75fa98ccf | S05-5 |
+| assets/r1620/tiles/burnhouse.webp | 바닥·벽 | 2048×1024, 56,490 B | 29ea08c136a7e087 | S05-5 |
 | assets/r1620/tiles/burntaltar.webp | 바닥·벽 | 2048×1024, 34,108 B | 064b82b556c900ef | RG-5 |
 | assets/r1620/tiles/chandstair.webp | 바닥·벽 | 2048×1024, 35,566 B | 5e3183ba92320676 | RC-4 |
 | assets/r1620/tiles/cinderstreet.webp | 바닥·벽 | 2048×1024, 140,540 B | 967263c43cc201b1 | S05-6 |
@@ -207,15 +217,15 @@
 | assets/r1620/tiles/dogyeomstudio.webp | 바닥·벽 | 2048×1024, 36,298 B | 672f53d57ac6bab8 | RG-4 |
 | assets/r1620/tiles/dojowall.webp | 바닥·벽 | 2048×1024, 39,462 B | 23d11a9028966996 | RC-1 |
 | assets/r1620/tiles/emptyclass.webp | 바닥·벽 | 2048×1024, 33,860 B | 34723b5d541d7220 | RF-1 |
-| assets/r1620/tiles/fleshplant.webp | 바닥·벽 | 2048×1024, 103,714 B | 8b49e32378ddb019 | S06-4 |
+| assets/r1620/tiles/fleshplant.webp | 바닥·벽 | 2048×1024, 106,674 B | e326526bd25d04d6 | S06-4 |
 | assets/r1620/tiles/gardenward.webp | 바닥·벽 | 2048×1024, 44,686 B | 480b8cc1e72612e6 | RA-5 |
 | assets/r1620/tiles/glassjail.webp | 바닥·벽 | 2048×1024, 67,966 B | 2dda2db69b8d50a7 | S06-7 |
 | assets/r1620/tiles/goldvault.webp | 바닥·벽 | 2048×1024, 73,272 B | 8ba73203b3a50c21 | RC-5 |
 | assets/r1620/tiles/govoffice.webp | 바닥·벽 | 2048×1024, 49,400 B | 559d47e0c31488d0 | S05-3 |
-| assets/r1620/tiles/greensnow.webp | 바닥·벽 | 2048×1024, 131,032 B | 21b07d0ba11a42f4 | S06-18 |
+| assets/r1620/tiles/greensnow.webp | 바닥·벽 | 2048×1024, 124,540 B | 268e69ce1e60b100 | S06-18 |
 | assets/r1620/tiles/hangcorridor.webp | 바닥·벽 | 2048×1024, 38,870 B | 5f7c583b9f6b7287 | RD-5 |
 | assets/r1620/tiles/icebunker.webp | 바닥·벽 | 2048×1024, 92,464 B | 4f21221ed88e0fea | S06-17 |
-| assets/r1620/tiles/islandbunker.webp | 바닥·벽 | 2048×1024, 47,458 B | 2d41fbb23df8ad4b | S06-19 |
+| assets/r1620/tiles/islandbunker.webp | 바닥·벽 | 2048×1024, 48,878 B | 182d9ef143425842 | S06-19 |
 | assets/r1620/tiles/kairocorridor.webp | 바닥·벽 | 2048×1024, 33,324 B | 1c097d595e021736 | RG-7 |
 | assets/r1620/tiles/lamp14ward.webp | 바닥·벽 | 2048×1024, 29,648 B | f023757285fc977a | RG-9 |
 | assets/r1620/tiles/lastline.webp | 바닥·벽 | 2048×1024, 38,540 B | 91ea1911556faf15 | RG-3 |
@@ -243,12 +253,12 @@
 | assets/r1620/tiles/sealvault.webp | 바닥·벽 | 2048×1024, 79,280 B | e85ba24689e9391e | S06-6 |
 | assets/r1620/tiles/selfmask.webp | 바닥·벽 | 2048×1024, 261,498 B | 4ab7296a0eff6691 | S07-3 |
 | assets/r1620/tiles/sixmirrors.webp | 바닥·벽 | 2048×1024, 324,800 B | d63a99f8a8f2be40 | S07-2 |
-| assets/r1620/tiles/snowalley.webp | 바닥·벽 | 2048×1024, 108,790 B | 543dabb81c2f8f67 | S05-4 |
+| assets/r1620/tiles/snowalley.webp | 바닥·벽 | 2048×1024, 85,502 B | 55c51753b23af693 | S05-4 |
 | assets/r1620/tiles/snowroad.webp | 바닥·벽 | 2048×1024, 42,060 B | 95c40a3c35e0a853 | RG-8 |
 | assets/r1620/tiles/stitchedland.webp | 바닥·벽 | 2048×1024, 113,748 B | 1f4f03b129f7f504 | RA-2 |
 | assets/r1620/tiles/sunlesssnow.webp | 바닥·벽 | 2048×1024, 60,288 B | 5e7cafa05e188fbf | RA-4 |
 | assets/r1620/tiles/swampdoor.webp | 바닥·벽 | 2048×1024, 66,606 B | 1c55a4c2c897daf8 | RD-2 |
-| assets/r1620/tiles/threedays.webp | 바닥·벽 | 2048×1024, 67,286 B | bc10bce7bcd6fe73 | S06-16 |
+| assets/r1620/tiles/threedays.webp | 바닥·벽 | 2048×1024, 67,672 B | 143a735e2a1f42cb | S06-16 |
 | assets/r1620/tiles/timerotunda.webp | 바닥·벽 | 2048×1024, 201,146 B | 7e427a67dc1a7eb4 | S06-11 |
 | assets/r1620/tiles/trambar.webp | 바닥·벽 | 2048×1024, 80,390 B | debb097dde01800a | S05-1 |
 | assets/r1620/tiles/tramstreet.webp | 바닥·벽 | 2048×1024, 194,062 B | e8e9369f7a1114fb | S05-2 |
@@ -256,7 +266,7 @@
 | assets/r1620/tiles/twincontrol.webp | 바닥·벽 | 2048×1024, 78,242 B | 2f1acb1a99ca4d5e | S06-5 |
 | assets/r1620/tiles/twocastle.webp | 바닥·벽 | 2048×1024, 42,696 B | a34b44309767eb55 | RG-6 |
 | assets/r1620/tiles/underpass.webp | 바닥·벽 | 2048×1024, 113,930 B | 361813891a4fe559 | S06-10 |
-| assets/r1620/tiles/upperpass.webp | 바닥·벽 | 2048×1024, 103,022 B | 8a8a0258726b2b64 | S06-12 |
+| assets/r1620/tiles/upperpass.webp | 바닥·벽 | 2048×1024, 100,412 B | b9e812ed3f6ed13a | S06-12 |
 | assets/r1620/tiles/wreckplat.webp | 바닥·벽 | 2048×1024, 32,648 B | 3b2c61ae4c9723eb | RE-2 |
 | assets/r1620/tiles/yesterdaystation.webp | 바닥·벽 | 2048×1024, 171,504 B | b1c1c1221657b64c | RA-1 |
 

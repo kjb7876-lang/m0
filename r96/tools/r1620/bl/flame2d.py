@@ -20,8 +20,8 @@ def frame(kind,i):
     W,H,T=SHAPE[kind];w,h=int(W*34*math.sqrt(2)*K/1.0),int((H+.16)*U);w=int(W*U);X,Y=np.meshgrid((np.arange(w*SS)+.5)/SS/U-W/2,H+.02-(np.arange(h*SS)+.5)/SS/U);t=i/NF;n=tile(3,2,40+kind);n2=tile(6,3,60+kind)
     F=np.full(X.shape,-9.0);S=np.zeros_like(X);ph=2*math.pi*t
     R=max(abs(b)+w*.8 for b,_,w,_,_ in T);Y0=Y
-    for j,(bx,hh,ww,p,lean) in enumerate([*T,(0,.34+.10*H,R*.92,.7,0)]):   # 마지막은 밑을 하나로 잇는 낮고 넓은 불
-        Y=Y0-.13*(bx/R)**2-(.10*(X/R)**2 if j==len(T) else 0);hj=hh*(1+.09*math.sin(ph+p)+.05*math.sin(2*ph+p*2.3));s=np.clip(Y/hj,-.4,1.2);sv=np.clip(s,0,1)
+    for j,(bx,hh,ww,p,lean) in enumerate([*T,(0,.34+.10*H if kind<3 else .17,R*.92,.7,0)]):   # 마지막은 밑을 하나로 잇는 낮고 넓은 불
+        Y=Y0 if kind>2 else Y0-.13*(bx/R)**2-(.10*(X/R)**2 if j==len(T) else 0);hj=hh*(1+.09*math.sin(ph+p)+.05*math.sin(2*ph+p*2.3));s=np.clip(Y/hj,-.4,1.2);sv=np.clip(s,0,1)
         cx=bx*(1-.32*sv)+lean*sv**1.6+(.050+.03*hh)*np.sin(2*math.pi*(sv*1.15-t)+p)*sv**1.15+(n(X/W*.5+.13*j,Y/H*.9-t)-.5)*.30*sv
         half=ww*(np.sin(np.clip(sv*2.2+.80,0,math.pi/2)))*np.clip(1-sv,0,1)**.78*(1-.30*np.clip(sv-.35,0,1));half=np.where(Y<0,ww*.71*np.sqrt(np.clip(1-(Y/.085)**2,0,1)),half)
         f=(half-np.abs(X-cx))/np.maximum(ww,.05);f=np.where((s>1)|(Y<-.085),-1,f);k=.10;m=np.maximum(F,f);F=np.where(np.abs(F-f)<k,m+(k-np.abs(F-f))**2/(4*k),m);S=np.maximum(S,(1-sv)*(f>0))

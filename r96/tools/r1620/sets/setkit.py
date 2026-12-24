@@ -28,6 +28,9 @@ class Zone:
     def line(s,color,w,a,pts,tip=0,n=6): s.d['line'].append([int(color[1:],16) if isinstance(color,str) else color,round(w,3),a,[round(v,2) for p in cr(pts,n) for v in p]]+([tip] if tip else []));return s
     def wire(s,x,y,color,w,a,L): s.d['wire'].append([round(x,2),round(y,2),color,w,a,[[round(v,2) for v in q] for q in L]]);return s
     def decal(s,path,x0,y0,x1,y1,**o): s.d['decal'].append([path,round(x0,2),round(y0,2),round(x1,2),round(y1,2)]+([o] if o else []));return s
+    def block(s,side,top,x,y,w=3,h=3.78,m=.16):
+        """벽 조각 넷으로 선 속 빈 기둥(왼쪽 위 칸 x,y · 바깥 너비 w)을 옆면·윗면이 있는 상자로 감싼다. 바닥에 닿는 그늘도 같이"""
+        q=[round(v,2) for v in(x-m,y-m,x+w+m,y+w+m)];s.d.setdefault('block',[]).append(['assets/r1620/decal/%s.webp'%side,'assets/r1620/decal/%s.webp'%top,*q,h]);s.shade(*q);return s
     def shade(s,x0,y0,x1,y1,a=1): s.d['shade'].append([round(v,2) for v in(x0,y0,x1,y1)]+([a] if a!=1 else []));return s
     def vig(s,w=4.5,a=.62,rooms=None,**k):
         """방마다 벽 쪽 바닥을 어둡게. w = 번지는 너비(짧은 변의 45% 까지), k = {방 번호: (w, a)}"""

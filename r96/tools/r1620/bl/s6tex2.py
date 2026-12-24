@@ -58,7 +58,7 @@ def live(k):
     for i in range(4): x=62+i*98;d.ellipse((x-36,54,x+36,126),outline=c,width=5);d.line([(x,90),(x+28*math.cos(i*1.9+k),90+28*math.sin(i*1.9+k))],fill=c,width=6)
     wave(d,14,W-14,206,34,c,k+2,5);scan(glowed(im,6,.8)).save(OUT+'s6live%d.png'%k)
 def shopsign(k):
-    W,H=900,240;bg,fg,t=(((122,52,42),(226,206,172),'행복분식'),((54,92,84),(222,222,204),'희망약국'),((64,72,104),(224,212,184),'새날사진관'))[k];im=Image.new('RGB',(W,H),bg);d=ImageDraw.Draw(im);d.rectangle((14,14,W-14,H-14),outline=fg,width=7);d.text((W//2,H//2),t,font=F(140 if len(t)<5 else 124),fill=fg,anchor='mm')
+    W,H=900,240;bg,fg,t=(((122,52,42),(226,206,172),'행복분식'),((54,92,84),(222,222,204),'희망약국'),((64,72,104),(224,212,184),'새날사진관'),((40,40,40),(90,90,90),''),((36,66,92),(228,222,204),'소리전파사'),((206,200,184),(118,34,30),'은하이발관'))[k];im=Image.new('RGB',(W,H),bg);d=ImageDraw.Draw(im);d.rectangle((14,14,W-14,H-14),outline=fg,width=7);d.text((W//2,H//2),t,font=F(140 if len(t)<5 else 124),fill=fg,anchor='mm')
     n=R(k).rand(10,38);a=np.asarray(Image.fromarray((n*255).astype('u1')).resize((W,H),3)).astype('f4')/255;q=np.asarray(im).astype('f4');q=q*(.72+.36*a[...,None]);m=np.clip((a-.93)/.04,0,1)[...,None]*.7;q=q*(1-m)+np.array((120,112,102))*m;Image.fromarray(np.clip(q,0,255).astype('u1')).save(OUT+'s6shop%d.png'%k)
 def road():
     W,H=1000,420;im=Image.new('RGB',(W,H),(30,84,66));d=ImageDraw.Draw(im);d.rounded_rectangle((16,16,W-16,H-16),26,outline=(220,224,214),width=9);d.text((60,60),'제3 대피소',font=F(116),fill=(224,228,218));d.text((60,230),'고가도로 끊김',font=F(88),fill=(224,228,218));d.line([(850,350),(850,120)],fill=(224,228,218),width=22);d.polygon([(800,140),(850,60),(900,140)],fill=(224,228,218));im.save(OUT+'s6road.png')
