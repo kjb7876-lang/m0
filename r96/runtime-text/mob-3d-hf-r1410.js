@@ -206,6 +206,7 @@ const NEW3D={
  pillarGargoyle:{glb:'assets/r1974/dist05-black-pillar-gargoyle.glb',name:'검은기둥 가고일 수호자',size:/20[23]-black-pillar-gargoyle/,eye:12,turn:28},// R1974 dist05
  hellgateSentry:{glb:'assets/r1975/dist06-hellgate-sentry-demon.glb',name:'지옥문 파수악마',size:/205-hellgate-sentry-demon/,eye:12,turn:45},// R1975 dist06
  stabilizer:{glb:'assets/r1976/ep1a08-stabilization-enforcer.glb',name:'안정화 집행체',size:/210-stabilization-enforcer/,eye:12,turn:45},// R1976 ep1a08
+ swampTracker:{glb:'assets/r1977/dist02-swamp-root-stalker.glb',name:'늪 뿌리 추적자',size:/swamp-root-stalker/,eye:12,turn:28},// R1977 dist02
 };// NEW3D 끝
 for(const [id,v] of Object.entries(NEW3D))TABLE[id]=[v.glb,/(?!)/,v.name,false];
 // R1450l(12-17): 보스 3D 품질 1·2단계 — 몸 구조별 동작 라이브러리(걸음 성격·고유 공격·예비동작·정점 멈춤·무기 1.3~1.5배) 5종.

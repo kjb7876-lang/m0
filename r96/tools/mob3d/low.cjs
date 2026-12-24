@@ -1,0 +1,3 @@
+// node low.cjs <glb> [clip] : 순간마다 가장 낮은 점(동작 자리, 쉬는 자리)
+const fs=require('fs'),{pathToFileURL}=require('url'),Q='/tmp/w/wt/r96/';(async()=>{const {MeshoptDecoder}=await import(pathToFileURL(Q+'runtime-text/vendor/three/examples/jsm/libs/meshopt_decoder.module.js').href);await MeshoptDecoder.ready;const M=await require(Q+'qa/r1792/skin.cjs').open(fs.readFileSync(process.argv[2]),MeshoptDecoder),R=M.pose('Idle',0),c=process.argv[3]||'Attack',d=+(process.argv[4]||1);
+for(let i=0;i<=20;i++){const P=M.pose(c,d*i/20);let b=0;P.forEach((p,k)=>{if(p[1]<P[b][1])b=k;});console.log((d*i/20).toFixed(2),P[b].map(v=>v.toFixed(3)).join(),'<-',R[b].map(v=>v.toFixed(3)).join());}})();
