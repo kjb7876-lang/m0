@@ -7,7 +7,7 @@
 //  · 끄기는 본편과 같다(storyworld.r1600.heroes=off). 점검: window.__STORYWORLD_HERO_TOWER_R1600__.inspect()
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_HERO_TOWER_R1600__)return;
-const REV='R1600-tower-3',HM='__STORYWORLD_TOWER_HERO_R1509__',MO='__STORYWORLD_TOWER_MOTION_R1503__';
+const REV='R1600-tower-4',HM='__STORYWORLD_TOWER_HERO_R1509__',MO='__STORYWORLD_TOWER_MOTION_R1503__';
 const {hypot,max,min,PI}=Math,fin=Number.isFinite,clamp=(v,a,b)=>v<a?a:v>b?b:v,G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}};
 const HERO=()=>window.__STORYWORLD_HERO_R1600__,LOOK=()=>window.__STORYWORLD_HERO_LOOK_R1600__,active=G(()=>HERO().on(),false);
 // 키: 모델 1 = 맨발 키 1.80 m 짜리 몸. 탑의 영웅 키(1.75)에 본편과 같은 비율로 맞춘다
@@ -17,7 +17,7 @@ const stats={dressed:0,frames:0,events:{},errors:0};let lastError=null,now3=null
 let cam=null;const isMine=m=>{let y=false;m?.traverse?.(o=>{if(o.isMesh&&/-r1600$/.test(o.name||''))y=true;});return y;};
 // 탑의 사건 이름 → 새 몸의 동작. 순수 계산(Node 검사)
 //  연타는 이어 베기로, 구르기는 점멸 동작으로, 돌진은 E, 회전 베기와 고유기는 Q, 지면 파동은 땅을 찌르는 W, EGO 해방은 뛰어 내려찍는 R
-const EVENT=Object.freeze({combo1:'attack',combo2:'attack',combo3:'attack',dodge:'Dash',q:'Q',spin:'Q',fan:'Q',dash:'E',wave:'W',rain:'W',pierce:'E',ego:'R',hurt:'hurt'});
+const EVENT=Object.freeze({combo1:'attack',combo2:'attack',combo3:'attack',dodge:'Dash',q:'Q',spin:'Q',fan:'Q',dash:'E',wave:'W',rain:'W',pierce:'E',ego:'R',whirl:'R',hurt:'hurt'});/* R1813: whirl = 슬레이어 R(제자리 세 바퀴) */
 function signal(M,name,o={}){const e=EVENT[name];if(!e)return null;const id=++M.n;if(e==='attack')return M.attack={id,lead:fin(o.lead)?o.lead:LEAD,cd:fin(o.cd)?o.cd:GAP};if(e==='hurt')return M.hurt={id,dx:0,dz:-1,k:1};return M.skill={id,name:e};}
 const memory=()=>({n:0,attack:null,skill:null,hurt:null});
 
@@ -35,15 +35,25 @@ function cut(a){const A=actors.get(a);if(!A||!cam)return null;const S=A.look.rig
 // ── 모델 ──
 function dress(T,model,id){const buf=G(()=>HERO().motion(id),null);if(!buf||!isMine(model))return null;const half=G(()=>matchMedia('(pointer:coarse)').matches,false)||G(()=>!!settings.lowFx,false);
  const look=LOOK().mount(T,model,buf,id,{half,light:LIGHT,tune:{...TUNE,...(LOOK().HEROES[id]?.tower||{})},pale:false});model.userData.r1600Look=look;stats.dressed++;return look;}
-// 대검은 이미 손에 든 채로 온다. 탑의 무기 이름표만 붙인다(칼 메시를 이름표 묶음 아래로)
-function label(T,model,id){const w=[];model.traverse(o=>{if(o.isMesh&&!o.isSkinnedMesh&&/-r1600$/.test(o.name||''))w.push(o);});if(!w.length)return null;const g=new T.Group();g.name='r1509-'+id+'-weapon';const par=w[0].parent;par.add(g);for(const o of [...par.children])if(o!==g&&o.isMesh)g.add(o);return g;}
+// 무기는 이미 손에 든 채로 온다. 탑의 무기 이름표만 붙인다(칼 메시를 이름표 묶음 아래로)
+function label(T,model,id){const w=[];model.traverse(o=>{if(o.isMesh&&!o.isSkinnedMesh&&/-r1600$/.test(o.name||''))w.push(o);});if(!w.length)return bend(T,model,id);const g=new T.Group();g.name='r1509-'+id+'-weapon';const par=w[0].parent;par.add(g);for(const o of [...par.children])if(o!==g&&o.isMesh)g.add(o);return g;}
+
+// 휘는 활은 뼈에 매인 메시라 뼈가 자리를 정한다 → 활을 쥔 손 뼈 아래로 옮겨도 그려지는 자리는 같다. 시위는 따로 떼어, 어두운 방과 몸 위에서도 상아색 한 줄로 보이게 스스로 빛나게 한다(예전 활 R1364·R1509 와 같은 약속)
+const STRING=Object.freeze([.70,.50,.33]),LACQUER=Object.freeze([.030,.004,.005]);
+function bend(T,model,id){const L=model.userData.r1600Look,o=L?.meshes.find(m=>m.isSkinnedMesh&&!/-body-r1600$/.test(m.name)),hand=L?.bones[L.rig.ix.Weapon];if(!o||!hand)return null;const was=hand.children.find(c=>c.name==='r1509-'+id+'-weapon');if(was)return was;
+ const g=new T.Group();g.name='r1509-'+id+'-weapon';hand.add(g);g.add(o);const thin=o.geometry.attributes.r16Out,ix=o.geometry.index,limb=[],cord=[];o.material.emissive.setRGB(...LACQUER);if(!thin||!ix)return g;
+ for(let i=0;i<ix.count;i+=3){const a=ix.getX(i);(thin.getW(a)>.9?cord:limb).push(a,ix.getX(i+1),ix.getX(i+2));}if(!cord.length)return g;
+ const part=list=>{const q=new T.BufferGeometry();for(const [k,v] of Object.entries(o.geometry.attributes))q.setAttribute(k,v);q.setIndex(list);return q;},m=o.material.clone(),src=o.material,s=new T.SkinnedMesh(part(cord),m);
+ /* three 의 clone 은 셰이더 갈아 끼우기와 defines 를 옮기지 않는다 */m.defines={...src.defines};m.onBeforeCompile=src.onBeforeCompile;m.customProgramCacheKey=src.customProgramCacheKey;m.emissive.setRGB(...STRING);
+ s.name='r1600-bowstring';s.bind(o.skeleton,o.bindMatrix);s.bindMode=o.bindMode;s.position.copy(o.position);s.quaternion.copy(o.quaternion);s.scale.copy(o.scale);s.renderOrder=o.renderOrder;s.layers.mask=o.layers.mask;s.frustumCulled=s.castShadow=s.receiveShadow=false;Object.assign(s.userData,o.userData);
+ o.geometry=part(limb);g.add(s);L.string=s;return g;}
 
 // ── 배우 ──
 const actors=new WeakMap();
 function prepare(T,a,opt){const look=a&&a.inner&&a.inner.userData.r1600Look;if(!look)return null;const h=fin(opt&&opt.h)?opt.h:1.75,k=h/BODY;
  // 탑은 칼까지 넣은 상자로 키를 맞춘다 → 몸 키로 다시 맞추고 두 발 가운데를 제자리로
  a.inner.scale.setScalar(k);a.inner.position.set(0,0,0);a.inner.quaternion.identity();a.obj.updateMatrixWorld(true);
- const A={T,a,look,k,M:memory(),t:NaN,s:null,I:{x:0,y:0,z:0,yaw:0,moving:false,calm:false,guard:false,dead:false},v:new T.Vector3(),grip:0,gap:null,back:-1,hop:0};actors.set(a,A);now3=A;return A;}
+ const A={T,a,look,k,M:memory(),t:NaN,s:null,I:{x:0,y:0,z:0,yaw:0,moving:false,calm:false,guard:false,dead:false},v:new T.Vector3(),grip:0,gap:null,back:-1,hop:0,bow:look.rig.bow?{frames:0,pull:0,pullMax:0}:null/* 시위를 당긴 길이(m, 탑 크기) */};actors.set(a,A);now3=A;return A;}
 // 멈춘 채 회피(백스텝)는 새 동작이 없다: 싸울 자세 그대로 탑의 몸짓(뒤로 젖히며 작게 뜀)을 얹는다
 function place(A,s,now,hop){const o=A.a.obj,yaw=o.rotation.y,h=A.back>=0&&hop?hop(now-A.back):null;o.rotation.order='YXZ';o.rotation.set(h?h.pitch:0,yaw,0);A.hop=h?h.y:0;o.position.y+=A.hop;A.s=s||{};}
 function draw(A){const {a,look,k,I,M}=A,o=a.obj,s=A.s||{},t=+a.mixer?.time||0,first=!fin(A.t);let dt=first?0:t-A.t;if(dt<0||dt>.5){look.rig.reset();look.trail.clear();dt=0;}A.t=t;dt=min(dt,.1);
@@ -56,7 +66,8 @@ function draw(A){const {a,look,k,I,M}=A,o=a.obj,s=A.s||{},t=+a.mixer?.time||0,fi
  // 먹선: 화면에 선 키(픽셀)에 맞춘 두께
  const st=G(()=>window.__STORYWORLD_PHASE1__.controller.state.three,null),w=st?.renderer?.domElement,r=st?.renderer?.getPixelRatio?.()||1,W=w?w.width/r:window.innerWidth||1280,H=w?w.height/r:window.innerHeight||720;
  let px=300;if(cam){const d=max(.5,hypot(cam.position.x-o.position.x,cam.position.y-o.position.y-1,cam.position.z-o.position.z));px=BODY*k/(2*d*Math.tan(cam.fov*PI/360))*H;}look.screen(W,H,clamp(px/300,.80,1.5));/* 한 픽셀보다 가늘면 점선처럼 끊긴다 */
- look.fade(look.mats[0].opacity??1);look.uniforms.uTone.value.w=o.position.y-A.hop;A.grip=look.rig.hold?.()??0;A.gap=(look.rig.arms[0]?.miss||0)*k;}
+ look.fade(look.mats[0].opacity??1);look.uniforms.uTone.value.w=o.position.y-A.hop;A.grip=look.rig.hold?.()??0;A.gap=(look.rig.arms[0]?.miss||0)*k;
+ if(A.bow){A.bow.pull=max(0,look.rig.bow.draw)*k;if(A.bow.pull>.001)A.bow.frames++;A.bow.pullMax=max(A.bow.pullMax,A.bow.pull);}}
 // 탑 카메라: 그리는 순간에 넘어오는 것을 기억한다(탑이 밖으로 내보내지 않는다)
 function watch(A){const tm=A.look.trail.mesh,fm=A.look.shade.mesh;fm.onBeforeRender=(r,s,c)=>{if(c&&c.isPerspectiveCamera)cam=c;};tm.onBeforeRender=fm.onBeforeRender;}
 
@@ -67,7 +78,7 @@ function wrapHero(){const B=window[HM];if(!B||B.__r1600)return !!B;
   arm(T,model,id){const l=model?.userData?.r1600Look;if(!l)return B.arm(T,model,id);try{return Promise.resolve(label(T,model,id));}catch(e){fail(e);return Promise.resolve(null);}},
   frame(a,st){const A=actors.get(a);if(!A)return B.frame(a,st);try{draw(A);}catch(e){fail(e);}},
   cut(a){return G(()=>cut(a),null);},
-  inspect(){const i=B.inspect(),A=now3;if(!A)return i;const mine=i.last&&i.last.id===A.look.id;return mine?{...i,last:{...i.last,variant:'r1600',weapon:'r1600'},slayer:A.look.id==='slayer'?{frames:stats.frames,weight:+A.grip.toFixed(3),err:0,gap:+(A.gap??0).toFixed(4)}:i.slayer}:i;}});return true;}
+  inspect(){const i=B.inspect(),A=now3;if(!A)return i;const mine=i.last&&i.last.id===A.look.id;return mine?{...i,last:{...i.last,variant:'r1600',weapon:'r1600'},slayer:A.look.id==='slayer'?{frames:stats.frames,weight:+A.grip.toFixed(3),err:0,gap:+(A.gap??0).toFixed(4)}:i.slayer,bow:A.bow?{frames:A.bow.frames,pull:+A.bow.pull.toFixed(3),pullMax:+A.bow.pullMax.toFixed(3),string:!!A.look.string}:i.bow}:i;}});return true;}
 function wrapMotion(){const B=window[MO];if(!B||B.__r1600)return !!B;
  window[MO]=Object.freeze({...B,__r1600:true,
   prep(T,a,role,opt){const r=B.prep(T,a,role,opt);if(role==='hero'){try{const A=prepare(T,a,opt);if(A)watch(A);else now3=null;}catch(e){fail(e);}}return r;},
