@@ -87,12 +87,17 @@ def spot():
     p=Pad(N=512,seed=216);x,y,r,t,R=rad(p,216);n=R(3,0);p.c=(rgb(0xffc9a0)*np.ones((p.K,p.K,1),np.float32)).astype(np.float32);p.a=(np.clip((.94-r)/.05,0,1)*(.34+.30*np.clip(r/.94,0,1)**4+.10*(n-.5))).astype(np.float32);p.save('p2-spot',.9,84)
 # ── ep1b04
 def gut(name,seed):
-    """위장이 된 바닥: 타일을 밀어 올린 살빛 주름과 젖은 윤기, 둘레에 들려 깨진 타일(피는 없다)"""
-    p=Pad(N=768,seed=seed);rs=np.random.RandomState(seed);x,y,r,t,R=rad(p,seed);n,n2,n3,f=R(2.1,0),R(6,2,4),R(2.6,7,4),R(60,4,2);d=r+(n-.5)*.60+(n2-.5)*.12;m=np.clip((.74-d)/.04,0,1);w=np.sin((x*.62+y*.40+1.9*(n3-.5)+.30*(n2-.5))*26);k=np.clip(w*.5+.5,0,1)
-    c=rgb(0x64453d)+(rgb(0xb48e80)-rgb(0x64453d))*(k**1.1)[...,None];gl=np.clip((w-.80)/.20,0,1)*np.clip((n2-.42)*4,0,1);c=c+(rgb(0xecd6c8)-c)*(gl*.60)[...,None];ed=np.clip(1-np.abs(d-.74)/.05,0,1);c=c*(1-(ed*.80)[...,None])+rgb(0x231b18)*(ed*.80)[...,None]
-    p.c=(c*(.88+.24*f[...,None])).astype(np.float32);p.a=np.clip(np.maximum(m,np.clip((.82-d)/.10,0,1)*.70)*np.clip((.985-r)/.08,0,1),0,1).astype(np.float32)
-    for i in range(46):
-        a=i*2*math.pi/46+rs.uniform(-.05,.05);T_=[q for q in np.linspace(.2,.95,60) if d[min(p.K-1,int((q*math.sin(a)+1)*p.K/2)),min(p.K-1,int((q*math.cos(a)+1)*p.K/2))]<.76];q=min(.93,(max(T_) if T_ else .6)+rs.uniform(-.02,.05));u,v=q*math.cos(a),q*math.sin(a);s_=rs.uniform(.026,.052);b=rs.uniform(0,1.57);P=[(u+s_*rs.uniform(.75,1.1)*math.cos(b+z*1.571),v+s_*rs.uniform(.75,1.1)*math.sin(b+z*1.571)) for z in range(4)];p.fill([(e+.010,g+.014) for e,g in P],INK,.7);p.fill(P,(0xa3947c,0x8d7f69,0xb7a88f)[i%3]);p.line([P[0],P[1]],.006,0xd6cab2,.7)
+    """위장이 된 바닥: 굵은 위 주름 몇 줄이 나란히 굽이치고 한가운데 묽은 위액이 고였다. 젖은 윤기는 세 군데만. 둘레에는 들려 깨진 타일(피는 없다)"""
+    p=Pad(N=768,seed=seed);rs=np.random.RandomState(seed);x,y,r,t,R=rad(p,seed);n,n2,n3,f=R(2.1,0),R(6,2,4),R(1.7,7,3),R(60,4,2);d=r+(n-.5)*.60+(n2-.5)*.10;m=np.clip((.74-d)/.05,0,1)
+    a=.9+seed*.21;u=x*math.cos(a)+y*math.sin(a);v=-x*math.sin(a)+y*math.cos(a);q=(v/(.62+.38*np.clip(np.abs(u),0,1))+.17*np.sin(3.1*u+seed)+.42*(n3-.5))*4.3;k=np.abs(np.cos(q*math.pi/2*1.0))**.55;cr=np.clip(1-k/.40,0,1)**1.3;sd=np.sign(np.sin(q*math.pi))
+    c=rgb(0x52342f)+(rgb(0x8f6a5f)-rgb(0x52342f))*(k**1.4)[...,None];c=c*(1-.50*cr+.07*sd*(1-cr))[...,None]
+    P=np.hypot(u/.46,v/.27)+(n-.5)*.75+(n2-.5)*.22;pl=np.clip((.72-P)/.05,0,1);rim_=np.clip(1-np.abs(P-.78)/.10,0,1);c=c*(1-.42*rim_)[...,None];c=c+(rgb(0x77724a)*(.78+.34*n2)[...,None]-c)*(pl*.90)[...,None];lt=np.clip(1-np.abs(P-.64)/.045,0,1)*np.clip((n3-.40)*5,0,1);c=c+(rgb(0xd2cd9c)-c)*(lt*.65)[...,None]
+    for bx,by,br in((-.10,.03,.036),(.08,-.05,.026),(.16,.05,.020)):w_=np.hypot(u-bx,v-by);c=c+(rgb(0xcac493)-c)*(np.clip(1-np.abs(w_-br)/.009,0,1)*.75*pl)[...,None]
+    for u0,v0 in((-.42,-.34),(.38,-.42),(.10,.50)):g=np.clip(1-np.sqrt(((u-u0)/.19)**2+((v-v0)/.16)**2),0,1)*np.clip((k-.86)/.12,0,1);c=c+(rgb(0xeedccf)-c)*(g**.7*.72)[...,None]
+    ed=np.clip(1-np.abs(d-.74)/.06,0,1);c=c*(1-(ed*.80)[...,None])+rgb(0x231b18)*(ed*.80)[...,None]
+    p.c=(c*(.92+.16*f[...,None])).astype(np.float32);p.a=np.clip(np.maximum(m,np.clip((.82-d)/.10,0,1)*.70)*np.clip((.985-r)/.08,0,1),0,1).astype(np.float32)
+    for i in range(34):
+        a=i*2*math.pi/34+rs.uniform(-.05,.05);T_=[q for q in np.linspace(.2,.95,60) if d[min(p.K-1,int((q*math.sin(a)+1)*p.K/2)),min(p.K-1,int((q*math.cos(a)+1)*p.K/2))]<.76];q=min(.93,(max(T_) if T_ else .6)+rs.uniform(-.02,.05));u,v=q*math.cos(a),q*math.sin(a);s_=rs.uniform(.026,.052);b=rs.uniform(0,1.57);P=[(u+s_*rs.uniform(.75,1.1)*math.cos(b+z*1.571),v+s_*rs.uniform(.75,1.1)*math.sin(b+z*1.571)) for z in range(4)];p.fill([(e+.010,g+.014) for e,g in P],INK,.7);p.fill(P,(0xa3947c,0x8d7f69,0xb7a88f)[i%3]);p.line([P[0],P[1]],.006,0xd6cab2,.7)
     p.save(name,.96,84)
 def plates():
     """쏟아 버린 음식: 엎어진 국물, 작은 접시와 깨진 조각"""

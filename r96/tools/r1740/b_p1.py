@@ -13,7 +13,7 @@ def one(k): s=z_p1.ALL[k]();return k,s.report()
 def go():
     import multiprocessing as mp
     with mp.get_context('fork').Pool(4) as P:Z=[(k,[z]) for k,z in P.map(one,list(z_p1.ALL),chunksize=1)]
-    emit('p1',Z,{},q=86);lift()
+    emit('p1',Z,{'p1l':{'frame':[1040,420,440,420]},'p1j':{'frame':[1040,520,440,400]},'p1h':{'frame':[1044,505,330,290]}},q=86);lift()
     for k in'hjklm':
         f=f'p1{k}2.webp'
         if os.path.exists(f'{TILES}/{f}'):shutil.copyfile(f'{TILES}/{f}',f'{AD}/tiles/{f}')   # 언덕 윗면·길(R204 표가 읽는다)

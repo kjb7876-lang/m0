@@ -22,6 +22,10 @@ def ep1b06():
     # 바닥 문양은 황동 길이 가로지르지 않는 가장 가까운 자리에
     for n,x,y,r in(('mm-seal',16.0,12.6,5.0),('mm-fork',38.6,72.0,6.0),('mm-seal',88.0,54.0,5.0),('mm-fork',16.0,33.4,4.6)):
         t=off(s,'mm-rail',x,y,r,1.05);print(s.id,n,t);emb(s,n,*t,GD,.14)
+    # 황동 길 갈림목: 겹쳐 찍히던 화살표 대신 둥근 판 하나로 덮는다
+    EM=[((d[1]+d[3])/2,(d[2]+d[4])/2,(d[3]-d[1])/2) for d in z.d['decal'] if 'mm-seal' in d[0] or 'mm-fork' in d[0]];EN=[tuple(f[4][-2:]) for f in z.d['flow'] if 'mm-rail' in f[0]][1:]
+    for x,y in EN:
+        if all(math.hypot(x-a,y-b)>r+1.6 for a,b,r in EM):rim(s,'mm-rail',x,y,1.25);z.decal(A+'mm-gem.webp',x-1.55,y-1.55,x+1.55,y+1.55,z=3,a=.97)
     for x,y in((83.0,49.0),(12.0,44.6),(56.0,22.0)):put_(s,'mv_fox',x,y,4,2.4,.44,FI)
     for x,y in((58.4,60.6),(30.6,86.6),(80.6,18.6)):put_(s,'mv_fork',x,y,4,2.2,.40,BR)
     for x,y in((47.6,74.6),(68.6,20.6),(20.6,52.6)):put_(s,'mv_three',x,y,4)
@@ -43,7 +47,8 @@ def ep1b06b():
     ground(s,'mm-g-snow',.92);road(s,'mm-steps',(38.8,72.0),[(88.0,57.5),(38.5,95.0),(9.5,78.0)],w=1.7,a=.9);road(s,'mm-steps',s.gate(),[(38.8,72.0),(88.5,8.0),(38.0,8.5)],w=1.7,a=.9)
     for f in s.z.d['flow']:
         if len(f)==7 and 'mm-steps' in f[0]:f.append(1.6)   # 발자국은 눈에 묻히며 사라진다
-    for y in(9.6,12.0,14.4,16.8):path(s,'mm-lodge',[(8.0,y),(15.6,y),(23.4,y)],2.42,a=.96,fade=1.2,n=1)   # 보스 방은 산장 안: 눈이 든 마룻바닥
+    z.decal(A+'mm-planks.webp',7.8,8.6,23.6,18.0,z=3,a=.94,raw=1)   # 보스 방은 산장 안: 눈이 덩이져 든 갈색 마룻바닥(수묵을 건너뛰어 산장 그림과 같은 나무 빛)
+    for k in(3,7,11):y=round(8.6+9.4/14*k,2);path(s,'mm-lodge',[(8.6,y),(15.6,y),(23.0,y)],2.69,a=.94,fade=1.6,n=1)   # 널 틈에 낀 눈(널 이음선에 맞춘다)
     emb(s,'mm-hands',38.6,73.0,4.8,ICE,.16);emb(s,'mm-hands',88.0,54.0,3.8,ICE,.12)
     pick(s,38.6,66.4,[('mc_lodge',0,0),glow_pt(3.8,.50,LAN,.6)],5)
     for a,x,y,l in(('mc_tie',30.6,31.6,(2.2,.40,LAN)),('mc_tie',60.6,20.6,(2.2,.40,LAN)),('mc_safe',12.6,30.6,(1.9,.32,ICE)),('mc_safe',86.6,33.6,(1.9,.32,ICE)),('mc_file',22.6,36.0,()),('mc_file',40.6,20.6,()),('mc_file',74.0,12.6,()),('mc_stove',34.6,77.0,(2.0,.42,EMB)),('mc_table',45.0,71.0,()),('mc_sled',83.0,58.6,()),('mc_wood',48.0,63.6,())):put_(s,a,x,y,4,*l)

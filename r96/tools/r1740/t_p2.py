@@ -149,9 +149,9 @@ def t_wall():
 # ── ep1b01 ──
 def b_floor():
     """검은 바다: 유리처럼 굳은 물결, 길게 이어진 물마루와 가는 금"""
-    s=Surf(0x26323c,671);x=np.linspace(0,1,S,dtype=np.float32)[None]*T;y=np.linspace(0,1,S,dtype=np.float32)[:,None]*T;d=fbm(.9,71,4);e=fbm(2.6,73,4);p=(y+x*.12)*6.2+7.5*d+1.6*e;w=np.sin(p);k=np.clip(w*.5+.5,0,1);s.c*=(.58+.62*k**1.3)[...,None];s.h+=(k*.02).astype(np.float32)
-    amp=np.clip((fbm(1.6,75,4)-.34)*2.6,0,1);c=np.clip((w-.90)/.10,0,1)*amp;s.c+=(rgb(0x8fb0c0)-s.c)*(c*.44)[...,None];c2=np.clip((np.sin(p*2+1.2+2*e)-.93)/.07,0,1)*amp;s.c+=(rgb(0x5d7a8a)-s.c)*(c2*.38)[...,None]
-    s.tone(.88+.24*fbm(1.6,6,4));return s.finish(sat=1.08,mean=86,con=1.18)
+    s=Surf(0x26323c,671);x=np.linspace(0,1,S,dtype=np.float32)[None]*T;y=np.linspace(0,1,S,dtype=np.float32)[:,None]*T;d=fbm(.9,71,4);e=fbm(2.6,73,4);p=(y+x*.12)*6.2+7.5*d+1.6*e;w=np.sin(p);k=np.clip(w*.5+.5,0,1);s.c*=(.685+.45*k**1.3)[...,None];s.h+=(k*.02).astype(np.float32)
+    amp=np.clip((fbm(1.6,75,4)-.34)*2.6,0,1);c=np.clip((w-.90)/.10,0,1)*amp;s.c+=(rgb(0x8fb0c0)-s.c)*(c*.31)[...,None];c2=np.clip((np.sin(p*2+1.2+2*e)-.93)/.07,0,1)*amp;s.c+=(rgb(0x5d7a8a)-s.c)*(c2*.27)[...,None]
+    s.tone(.90+.20*fbm(1.6,6,4));return s.finish(sat=1.08,mean=86,con=.92)
 def b_wall():
     """봉인의 방파벽: 검은 돌마다 금속 인장이 줄지어 박혔고 물마루가 발치를 핥는다"""
     s=Surf(0x1b2027,672,wall=True);rs=np.random.RandomState(35);y=0

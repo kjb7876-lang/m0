@@ -10,18 +10,18 @@ def boss(s,*ids):
     s.z.d['keep']=list(ids)
     for p in B2[s.id]:
         if any(i in p[0] for i in ids):s.keep.append((p[2],p[3],1.5))
-def path(s,f,P,w,a=.96,fade=3,speed=0,glow=None,gc=0xffffff,keep=0,n=4):
+def path(s,f,P,w,a=.96,fade=3,speed=0,glow=None,gc=0xffffff,keep=0,n=4,tip=0):
     """휘는 띠: 양 끝이 스르르 사라진다"""
-    s.z.flow(A+f+'.webp',0xffffff,w,a,P,speed=speed,n=n,solid=1,fade=fade)
+    s.z.flow(A+f+'.webp',0xffffff,w,a,P,speed=speed,n=n,solid=1,fade=fade,tip=tip)
     if glow:s.z.flow(A+glow+'.webp',gc,w,.9,P,speed=.10,n=n,fade=fade)
     if keep:s.keep+=[(x,y,keep) for x,y in P]
-def roots(s,f,root,targets,w,a=.96,glow=None,gc=0xffffff,fade=2.5,wig=.3,near=2.2,cap_=None):
+def roots(s,f,root,targets,w,a=.96,glow=None,gc=0xffffff,fade=2.5,wig=.3,near=2.2,cap_=None,tip=0):
     """root 로 모이는 띠: 칸 길을 되짚는다"""
     n0=len(s.z.d['line']);s.tree(root,targets,0,w,1,wig=wig,near=near,n=4);L=list(s.z.d['line'])[n0:];del s.z.d['line'][n0:]
     for l in L:
         P=np.array(l[3]).reshape(-1,2).tolist()
         if len(P)<4:continue
-        path(s,f,P,w,a,fade,glow=glow,gc=gc,n=1)
+        path(s,f,P,w,a,fade,glow=glow,gc=gc,n=1,tip=tip)
 def bundle(s,P,starts,w=.95,gap=.74):
     """나란한 신호선 묶음: 가닥마다 시작 자리가 다르고, 끝에서 한 점으로 모인다"""
     Q=np.float64(P)
@@ -30,8 +30,32 @@ def bundle(s,P,starts,w=.95,gap=.74):
     for k,f in enumerate(starts):
         o=(k-(m-1)/2)*gap;i0=int(f*(len(C)-6));j=np.arange(i0,len(C));g=np.clip((L-t[j])/7,0,1);g=g*g*(3-2*g);b=np.clip(1-(t[j]-t[i0])/5,0,1)**2*(2.2 if f else 0)*(1 if o>=0 else -1);W=C[j]+N[j]*((o+b)*(.16+.84*g)+.10*np.sin(t[j]*.55+k*1.9))[:,None]
         path(s,'p2-sig',[tuple(np.round(q,2).tolist()) for q in W],w,fade=2.2,n=1,glow='p2-sig-glow',gc=0xb4c8ff)
-    s.keep+=[(float(x),float(y),m*gap/2+.35) for x,y in C[::2]]
+    s.keep+=[(float(x),float(y),m*gap/2+.95) for x,y in C[::2]]
 def done(s,I,small,n=8,sep=5.4,limit=6.2): mend(s,I,limit);s.solo(s.all(),small,n,sep=sep,lim=0);last(s,small,limit);return s
+def soft(P,k=3):
+    """모서리를 깎아 둥글게 이은 길"""
+    Q=np.float64(P)
+    for _ in range(k):Q=np.vstack([Q[:1]]+[np.vstack([Q[i]*.75+Q[i+1]*.25,Q[i]*.25+Q[i+1]*.75]) for i in range(len(Q)-1)]+[Q[-1:]])
+    d=np.r_[0,np.cumsum(np.hypot(*np.diff(Q,axis=0).T))];t=np.linspace(0,d[-1],max(4,int(d[-1]/.8)));return [(round(float(np.interp(v,d,Q[:,0])),2),round(float(np.interp(v,d,Q[:,1])),2)) for v in t]
+def banks(s,L,off_,w,avoid):
+    """길 양옆으로 이어진 둔덕: 벽 밖이거나 다른 길을 가로지르는 데서는 끊긴다"""
+    n=0
+    for i,P in enumerate(L):
+        Q=np.float64(P);T=np.gradient(Q,axis=0);T/=np.maximum(1e-6,np.hypot(T[:,0],T[:,1]))[:,None];O=np.vstack([np.float64(q) for j,q in enumerate(L) if j!=i]+[np.float64(avoid)]) if len(L)>1 else np.float64(avoid)
+        for sd in(-1,1):
+            run=[];R=[]
+            for q,t in zip(Q,T):
+                x,y=q[0]-t[1]*off_*sd,q[1]+t[0]*off_*sd;own=np.hypot(Q[:,0]-x,Q[:,1]-y).min()
+                ok=own>off_*.86 and np.hypot(O[:,0]-x,O[:,1]-y).min()>off_*.92 and all(s.cell[int(y+b),int(x+a)] for a in(-.5,.5) for b in(-.5,.5) if 0<=int(y+b)<s.H and 0<=int(x+a)<s.W)
+                if ok:run.append((round(float(x),2),round(float(y),2)))
+                else:
+                    if len(run)>3:R.append(run)
+                    run=[]
+            if len(run)>3:R.append(run)
+            for r in R:s.z.flow(A+'p2-bank.webp',0xffffff,w,.98,r,speed=0,n=1,solid=1,fade=1.5,tip=1.4);n+=1
+    return n
+def drop_in(s,art,x0,y0,x1,y1): P=s.z.d['props'];n=len(P);P[:]=[p for p in P if not(p[0]==art and x0<=p[1]<=x1 and y0<=p[2]<=y1)];return n-len(P)
+BR_=(6,5,27,20)   # 보스 방
 def m1(name,art,half,*post,dep=2): return (name,half*2,dep,lambda p,h:[p(art,half)],*post)
 # ── 생체 부트로더: 검은 태양 아래, 발 디딘 얼음마다 갈라지는 설원 ────────────────────────────
 def ep1b09():
@@ -55,8 +79,8 @@ def ep1b08():
     for x,y,r in((16.0,33.0,5.4),(87.6,54.0,6.2),(57.6,58.4,3.3),(31.0,85.0,3.5),(72.4,21.6,3.6),(51.0,31.6,3.5)):emb(s,'p2-hexa',x,y,r,GD,.11)
     c=s.near(38.5,28.2,[('a_core',0,0),glow_pt(4.0,.48,BL,0)],4);c2=s.near(86.0,9.0,[('a_core',0,0),glow_pt(4.0,.48,BL,0)],4)
     # 일곱 신호선: 저마다 다른 데서 시작해 복도를 나란히 돌아 뇌 모양 코어로 모인다
-    e=(c[0],c[1]+1.3);bundle(s,[(88,56),(80,55),(72,54.4),(68,60),(66,69),(58,71),(44,71),(28,71),(16,69),(13.4,60),(13.4,48),(14.4,39),(20,33.4),(30,33),e],[.30,.10,.52,0,.18,.42,.62])
-    e=(c2[0],c2[1]+1.3);bundle(s,[(39,24),(41,14),(49,8.6),(62,8.6),(75,8.8),(82,9.8),e],[0,.14,.05,.30]);bundle(s,[(87.6,44),(86.6,34),(86.2,22),e],[0,.18,.08])
+    e=(c[0],c[1]+1.15);bundle(s,[(88,56),(80,55),(72,54.4),(68,60),(66,69),(58,71),(44,71),(28,71),(16,69),(13.4,60),(13.4,48),(14.4,39),(20,33.4),(30,33),e],[.30,.10,.52,0,.18,.42,.62])
+    e=(c2[0],c2[1]+1.15);bundle(s,[(39,24),(41,14),(49,8.6),(62,8.6),(75,8.8),(82,9.8),e],[0,.14,.05,.30]);bundle(s,[(87.6,44),(86.6,34),(86.2,22),e],[0,.18,.08])
     G=lamp_post(2.0,.40,GD,.45,.9)
     wl=('wall',4.4,2,lambda p,h:[p('a_wall',1.1),p('a_wall',3.2)],lamp_post(2.4,.36,BL,2.1,1.0));cs=('case',3.0,2,lambda p,h:[p('a_case',.7),p('a_glamp',1.8),p('a_elec',2.5)],lamp_post(2.0,.40,GD,1.8,.9));ch=('chair',2.8,2,lambda p,h:[p('a_chair',.85),p('a_elec',2.2)],lamp_post(2.0,.34,BL,2.2,.9));sg=('sig',1.0,2,lambda p,h:[p('a_sig',.5)],lamp_post(1.8,.34,BL,.5,.9));gl=('gl',.9,2,lambda p,h:[p('a_glamp',.45)],G);el=('elec',2.2,2,lambda p,h:[p('a_elec',.5),p('a_glamp',1.6)],lamp_post(2.0,.40,GD,1.6,.9))
     halls(s,[wl,cs,ch,sg,el],[sg,gl,el,cs],cov=.56,cap=6,skip=(0,));fill(s,(9,64,76,79),[wl,cs,ch,sg,el],.44,6);fill(s,(31,2,93,40),[wl,cs,ch,sg,el],.44,10)
@@ -80,7 +104,7 @@ def ep1b07():
 # ── 붉은 하이힐: 문을 열어도 다시 무대. 실은 모두 거인의 손으로 이어진다 ────────────────────────
 def ep1b05():
     s=wide('ep1b05','p2r',94,dict(a_seats=30,a_mask=9,a_hand=2,a_spot=26,a_vanity=9,a_rail=9,a_shoe=6,a_curt=20),0x2c1416,[1.40,.90,.66],1.85,1.50,any=1,far={'a_mask':9,'a_shoe':9,'a_vanity':7,'a_rail':7,'a_curt':3.4});z=s.z;boss(s,'sin-art:ep1b05:','r406:ep1b05:')
-    for P in([(90,60),(86,54),(78,56),(70,57),(57,56),(44,57),(32,57)],[(80,72.6),(66,72.6),(50,72.6),(34,72.6),(18,72.6),(8,76)],[(14,68),(14,58),(14,47),(15,38)],[(30,33),(38,31),(41,22),(42,12)],[(38,9.6),(54,9.6),(70,9.6),(84,9.6),(94,7)],[(87,14),(87,26),(87,38),(87,47)]):path(s,'p2-carpet',P,2.8,fade=2.5)
+    for P in([(90,60),(86,54),(78,56),(70,57),(57,56),(44,57),(32,57)],[(80,72.6),(66,72.6),(50,72.6),(34,72.6),(18,72.6),(8,76)],[(14,68),(14,58),(14,47),(15,38)],[(30,33),(38,31),(41,22),(42,12)],[(38,9.6),(54,9.6),(70,9.6),(84,9.6),(94,7)],[(87,14),(87,26),(87,38),(87,47)]):path(s,'p2-carpet',soft(P),2.8,fade=2.5,n=1)
     for x,y,r in((16.0,33.0,5.6),(69.6,51.4,4.4),(12.6,80.6,5.0),(87.6,5.8,4.6),(74.0,81.0,4.6)):emb(s,'p2-stage',x,y,r,GD,.10)
     for x,y in((57,52),(44,52),(28,70),(43,69.4),(58,69),(74,35),(33,8.6),(56,16),(71,18),(28,47),(6,47),(6,61),(90,71),(90,22),(47,40),(79,20)):patch(s,'p2-spot',[(x,y,2.6)],z=3,a=.8)
     s.near(72.6,47.4,[('a_hand',0,0),glow_pt(3.6,.46,LR,0)],3);s.near(8.0,76.4,[('a_hand',0,0),glow_pt(3.6,.46,LR,0)],3.4)
@@ -95,7 +119,8 @@ def ep1b04():
     # 위장은 입구에 없다. 안쪽으로 갈수록 넓게 번진다
     c0=s.commit;s.commit=lambda L:not any(q[0]=='d_fold' and q[1]>68 for q in L) and c0(L)
     patch(s,'p2-gut-a',[(16,33,6.2),(19,57,6.4),(52,58,4.6),(43,91,3.8),(40,32,4.8),(64,16,3.6),(64.6,82,2.8)],raw=1,color=0xdcd8d0);patch(s,'p2-gut-b',[(8,64,5.0),(30,48,5.0),(41,10,4.6),(10,93,4.4),(27,94,3.8),(44,79,3.4),(66,95,2.6),(66,65,3.2),(88,31,2.4)],raw=1,color=0xdcd8d0)
-    patch(s,'p2-plates',[(49,48,3.0),(27,64,2.8),(71,50,2.6),(12,76,2.8),(57,91,2.8),(88,56,3.0),(66,33,2.8),(88,10,2.8),(33,20,2.4)]);patch(s,'p2-drain',[(42,65,1.3),(8,49,1.3),(33,57,1.3),(70,73.6,1.3),(24,77.6,1.2),(82,50,1.3),(93,59,1.2),(49,32,1.2),(84,25,1.2),(47,14,1.2),(82,14,1.2),(8,31,1.2)],z=3)
+    patch(s,'p2-plates',[(49,48,3.0),(27,64,2.8),(12,76,2.8),(57,91,2.8),(66,33,2.8),(88,10,2.8),(33,20,2.4)]);patch(s,'p2-drain',[(42,65,1.3),(8,49,1.3),(33,57,1.3),(70,73.6,1.3),(24,77.6,1.2),(82,50,1.3),(93,59,1.2),(49,32,1.2),(84,25,1.2),(47,14,1.2),(82,14,1.2),(8,31,1.2)],z=3)
+    glow_at(z,88.0,53.6,9.0,.34,0xf2ead6);glow_at(z,81.0,56.0,6.0,.24,0xf2ead6)   # 입구만은 아직 깨끗한 주방이다
     for x,y in((52,60),(23,60),(60,55),(14,52),(47,88),(66,78),(8,90),(64,12)):s.near(x,y,[('d_fold',0,0)],3.6)
     for x,y in((66,48),(30,46),(38,76),(86,8),(84,50)):s.near(x,y,[('d_notes',0,0),glow_pt(1.9,.34,WM)],3)
     # 넓은 두 주방 한가운데: 배식대와 접시 더미가 섬처럼
@@ -103,7 +128,7 @@ def ep1b04():
     rg=('range',4.8,2,lambda p,h:[p('d_range',1.15),p('d_pass',3.5)],lamp_post(2.2,.40,FI,1.15,1.1),lamp_post(2.0,.36,WM,3.5,1.1));pl=('plates',2.9,2,lambda p,h:[p('d_plates',.8),p('d_cart',2.1)]);co=('cold',3.0,2,lambda p,h:[p('d_cold',.8),p('d_bin',2.4)],lamp_post(1.9,.32,IC,.9,1.1));bn=('bin',2.4,2,lambda p,h:[p('d_bin',.55),p('d_cart',1.7)]);p1=m1('pl1','d_plates',.75);fo=m1('fold','d_fold',1.1);ct=m1('cart','d_cart',.7)
     halls(s,[rg,pl,co,bn,fo],[p1,ct,bn,pl],cov=.54,cap=5,skip=(0,));fill(s,(2,42,38,71),[rg,pl,co,bn,fo],.44,7);fill(s,(40,42,75,72),[rg,pl,co,bn,fo],.44,7)
     I=[[('d_cart',0,0)],[('d_plates',0,0)],[('d_bin',0,0)],[('d_fold',0,0)],[('d_pass',0,0),glow_pt(1.9,.34,WM)]]
-    return done(s,I,[[('d_cart',0,0)],[('d_bin',0,0)],[('d_plates',0,0)]])
+    done(s,I,[[('d_cart',0,0)],[('d_bin',0,0)],[('d_plates',0,0)]]);drop_in(s,'d_plates',*BR_);return s   # 보스 방의 큰 옛 진열장 곁에 작은 선반이 홀로 서지 않게
 # ── 금이 간 안경: 줄 하나 어긋나지 않는 집. 사진 하나만 긁혀 있다 ─────────────────────────────
 def ep1b03():
     s=wide('ep1b03','p2h',96,dict(d_photo=5,d_mirror=20,d_snake=7,d_sofaw=16,d_dine=16,d_shard=12,d_wlamp=46,d_vitr=20,d_specs=3),0x565a5e,[.90,1.05,1.03],1.34,1.42,any=1,far={'d_photo':18,'d_mirror':6,'d_snake':12,'d_specs':20,'d_sofaw':6,'d_dine':6,'d_vitr':5});z=s.z;boss(s,'sin-art:ep1b03:')
@@ -119,11 +144,13 @@ def ep1b03():
     so=('sofa',3.4,2,lambda p,h:[p('d_sofaw',1.1),p('d_wlamp',2.8)],L_(2.8));vi=('vitr',2.3,2,lambda p,h:[p('d_vitr',.75),p('d_wlamp',1.8)],L_(1.8));mi=('mirror',2.2,2,lambda p,h:[p('d_mirror',.7),p('d_wlamp',1.7)],L_(1.7));di=('dine',2.0,2,lambda p,h:[p('d_dine',1.0)],lamp_post(1.9,.34,SK,1.0,1.0));ph=('photo',1.6,2,lambda p,h:[p('d_photo',.8)],lamp_post(2.0,.42,SK,.8,.9));wl=('wl',.7,2,lambda p,h:[p('d_wlamp',.35)],L_(.35))
     halls(s,[so,vi,mi,di,ph],[wl,vi,mi,di],cov=.46,cap=2,skip=(0,))
     I=[[('d_wlamp',0,0),glow_pt(2.0,.40,SK)],[('d_vitr',0,0)],[('d_shard',0,0)],[('d_mirror',0,0)],[('d_dine',0,0)]]
-    return done(s,I,[[('d_wlamp',0,0),glow_pt(2.0,.40,SK)],[('d_vitr',0,0)],[('d_shard',0,0)]])
+    done(s,I,[[('d_wlamp',0,0),glow_pt(2.0,.40,SK)],[('d_vitr',0,0)],[('d_shard',0,0)]]);drop_in(s,'d_vitr',*BR_);return s
 # ── 나태의 집: 쓰레기 더미 사이로 난 외길, 비닐 틈의 아침 ────────────────────────────────
 def ep1b02():
     s=wide('ep1b02','p2t',97,dict(d_heap=40,d_fridge=8,d_slump=9,d_rbed=5,d_vinyl=15,d_mail=14,d_tele=8),0x37301f,[1.13,1.01,.60],1.55,1.50,any=1,far={'d_fridge':9,'d_slump':7,'d_rbed':15,'d_tele':9,'d_vinyl':5});z=s.z;boss(s,'sin-art:ep1b02:')
-    for P in([(92,56),(84,55),(74,58),(62,60),(54,60)],[(50,60),(38,60),(28,60),(16,59),(6,59)],[(74,70),(60,72),(47,72),(36,72),(25,72),(10,71)],[(15,41),(22,46),(32,48),(42,48)],[(87,44),(87,34),(89,24),(89,14)],[(72,36),(72,26),(73,20)],[(40,10),(52,9.6),(64,9.4),(74,10)],[(27,83),(24,90),(18,95)],[(32,33),(42,33),(56,33)]):path(s,'p2-path',P,3.2,fade=2.5)
+    # 입구에서 집결지까지 한 줄로 이어진 길을 먼저 놓고, 그 양옆에 더미를 이어 쌓는다
+    n0=len(z.d['line']);s.tree(s.gate(),[(88.0,57.0)],0,3.2,1,wig=.10,near=3.2,n=4);MAIN=[np.array(l[3]).reshape(-1,2)[::4].tolist() for l in z.d['line'][n0:]][0];del z.d['line'][n0:];WAY=[soft(MAIN,2)];path(s,'p2-path',WAY[0],3.2,fade=2.5,n=1)
+    for P in([(15,41),(22,46),(32,48),(42,48)],[(87,44),(87,34),(89,24),(89,14)],[(72,36),(72,26),(73,20)],[(40,10),(52,9.6),(64,9.4),(74,10)],[(27,83),(24,90),(18,95)],[(32,33),(42,33),(56,33)]):WAY.append(soft(P));path(s,'p2-path',WAY[-1],3.2,fade=2.5,n=1)
     patch(s,'p2-papers',[(34,87,3.4),(48,84,3.0),(16,33,3.8),(38,21,3.0),(66,72.6,2.6),(92,8,3.0),(58,20,2.8),(76,79,2.8),(93,73,2.8),(8,48,2.8)],z=3);patch(s,'p2-grime-a',[(20,86,3.6),(9,68,3.0),(75,32,3.4),(47,20,3.0),(94,24,2.8),(58,56.6,2.6),(23.4,15,2.4)]);patch(s,'p2-grime-b',[(32,95,3.2),(45,62,3.2),(68,22,3.0),(33,9,2.8),(86,4.6,2.8),(12,56.6,2.8),(20,31,2.8),(89,52,3.2)])
     # 쓰레기 바닥: 길만 비워 두고 방의 가장자리마다 두껍게 깔렸다
     for i,(x,y,r) in enumerate(((94,50.6,4.0),(79,63,4.4),(69,52,3.8),(56,54,4.4),(44,64,4.6),(33,55,4.0),(20,64,4.4),(9,53,3.8),(66,66,4.2),(54,78,4.4),(41,78,4.2),(30,67,4.0),(17,78,4.4),(5,66,3.4),(27,41,4.0),(38,43,4.2),(48,53,3.4),(92,38,3.8),(83,28,4.0),(94,18,3.8),(77,31,4.0),(67,25,3.8),(46,5,3.8),(58,14.6,4.0),(70,5,3.8),(81,14,3.8),(21,88,4.2),(30,96,4.2),(12,92,3.8),(37,28,4.0),(50,38,4.0),(62,29,4.0),(22,30,3.6),(10,36,3.6),(20,16,3.0),(10,17,2.8))):patch(s,'p2-litter-'+'ab'[i%2],[(x,y,r)],z=2,a=.95,raw=1,color=0xd8d0c2,**({'turn':1} if i%3==0 else {}))
@@ -131,7 +158,14 @@ def ep1b02():
     vi=('vinyl',1.9,3,lambda p,h:[p('d_vinyl',.95)],lamp_post(2.0,.40,GD,1.0,1.4));he=('heap',4.4,2,lambda p,h:[p('d_heap',1.1),p('d_heap',3.15)]);fr=('fridge',2.9,2,lambda p,h:[p('d_fridge',.75),p('d_mail',2.1)],lamp_post(1.9,.34,IC,.75,1.0));sl=('slump',3.3,2,lambda p,h:[p('d_slump',1.1),p('d_tele',2.7)],lamp_post(2.0,.42,TE,2.7,1.0));be=('bed',2.2,2,lambda p,h:[p('d_rbed',1.1)]);h1=m1('heap1','d_heap',1.15);ma=m1('mail','d_mail',.65)
     halls(s,[vi,he,fr,sl,be,vi],[vi,h1,ma],cov=.56,cap=4,skip=(0,))
     I=[[('d_heap',0,0)],[('d_mail',0,0)],[('d_slump',0,0)],[('d_tele',0,0),glow_pt(2.0,.40,TE)]]
-    return done(s,I,[[('d_mail',0,0)],[('d_heap',0,0)]])
+    done(s,I,[[('d_mail',0,0)],[('d_heap',0,0)]]);print('더미 줄',banks(s,WAY[:1],2.35,2.5,[p for w in WAY[1:] for p in w]))
+    # 둔덕 위로 도시락·영수증·봉지가 솟은 더미를 잇따라 얹는다(길 한가운데 1칸은 비운다)
+    k=0;HP=[]
+    for f in [f for f in z.d['flow'] if 'p2-bank' in f[0]]:
+        for x,y in list(zip(f[4][::2],f[4][1::2])):
+            if all(math.hypot(x-a,y-b)>=2.5 for a,b,_ in HP) and min(math.hypot(x-a,y-b) for a,b in WAY[0])>2.0:HP.append((x,y,1.72+.30*(k*7%5)/4));k+=1
+    for i,(x,y,r) in enumerate(HP):patch(s,'p2-litter-'+'ab'[i%2],[(x,y,r)],z=2,a=.95,raw=1,color=0xe6ded0,**({'turn':1} if i%3==1 else {}))
+    print('둔덕 더미',len(HP));return s
 # ── 솔로몬의 봉인식: 검은 바다 위에 뜬 일흔두 인장 ─────────────────────────────────────
 def ep1b01():
     s=wide('ep1b01','p2b',98,dict(d_link=2,d_seal=20,d_sealb=26,d_shade=5,d_shadeb=5,d_wave=16,d_vial=6,d_buoy=20,d_chain=16),0x2c3a46,[.66,1.04,1.36],1.78,1.55,any=1,far={'d_shade':11,'d_shadeb':11,'d_vial':10,'d_wave':5});z=s.z

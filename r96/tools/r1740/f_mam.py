@@ -12,13 +12,11 @@ def wind():
     """칼바람: 가늘고 긴 흰 줄기들과 날리는 눈"""
     n=wrapn(3,34,711,4);n2=wrapn(2,3,712,4);n3=wrapn(90,46,713,2);e=np.clip((n-.60)/.16,0,1)**1.4*np.clip((n2-.30)/.3,0,1)*np.clip((.96-np.abs(v))/.40,0,1)*.70;e=np.maximum(e,np.clip((n3-.80)/.08,0,1)*np.clip((n2-.42)/.2,0,1)*np.clip((.92-np.abs(v))/.3,0,1)*.75);save('mm-wind',np.zeros((h,w,3),np.float32)+rgb(0xcfe2f6),e)
 def lodge():
-    """산장 널길: 눈에 반쯤 덮인 마룻널, 드러난 못"""
-    rs=np.random.RandomState(16);a=np.zeros((h,w),np.float32);c=np.zeros((h,w,3),np.float32)+rgb(0x2a1e16);bar(c,a,-4,w+4,h*.09,h*.92,0x231912,.70);F=wrapn(6,130,721,3);N=20
-    for i in range(N):
-        X=i*w/N;o0,o1=rs.uniform(-.040,.040,2);q=(0x8a6c50,0x775b43,0x9a7a5c,0x684f3a)[rs.randint(4)]
-        if i in(5,13):poly(c,a,[(X+3,h*(.12+o0)),(X+w/N-4,h*(.12+o0)),(X+w/N-7,h*.44),(X+w/N*.5,h*.52),(X+5,h*.42)],q,1);continue
-        poly(c,a,[(X+3,h*(.12+o0)),(X+w/N-4,h*(.12+o0+.01)),(X+w/N-4,h*(.88+o1)),(X+3,h*(.88+o1-.01))],q,1);poly(c,a,[(X+6,h*(.14+o0)),(X+12,h*(.14+o0)),(X+12,h*(.86+o1)),(X+6,h*(.86+o1))],min(0xffffff,q+0x1e1b17),.6);[poly(c,a,[(X+w/N*.5+6*math.cos(t),h*y_+6*math.sin(t)) for t in np.linspace(0,6.28,10)],0x2c241c,1) for y_ in(.20,.80)]
-    c*=(.80+.36*F)[...,None];n=wrapn(6,4,722,5);n2=wrapn(30,16,723,3);d=np.abs(v);m=np.clip((n+.34*np.clip(d-.45,0,1)*2-.60+(n2-.5)*.08)/.07,0,1);sh=np.clip((n+.34*np.clip(d-.45,0,1)*2-.53)/.07,0,1)*(1-m);c*=(1-.35*sh)[...,None];s_=rgb(0xc4d2e2)*(.84+.22*n2[...,None]);c=c*(1-m[...,None])+s_*m[...,None];A=np.maximum(a*(1-0*m),m*np.clip((.97-d-(n2-.5)*.10)/.10,0,1));save('mm-lodge',c,A*.97)
+    """산장 마룻바닥 널 틈에 낀 눈: 널은 밑의 마룻바닥 그림(mm-planks)이 그대로 비치고, 이음선 세 줄을 따라 들이친 눈이 가늘게 쌓였다(폭 = 널 네 장)"""
+    m=np.zeros((h,w),np.float32);yy=(np.arange(h,dtype=np.float32)+.5)[:,None]/h
+    for i,y_ in enumerate((.25,.5,.75)):
+        n=wrapn(5,3,741+i,2)[h//2][None,:];f=wrapn(40,5,751+i,2);t=np.clip((n-.46)/.22,0,1)*.040+(f-.5)*.022;m=np.maximum(m,np.clip((t-np.abs(yy-y_+.006))/.010,0,1)*(t>.004))
+    f=wrapn(90,40,761,2);c=rgb(0xb8cadd)*(.86+.28*f[...,None]);save('mm-lodge',c,m*.92)
 def steps():
     """작은 발자국: 산장까지 오가던 아이의 걸음"""
     a=np.zeros((h,w),np.float32);c=np.zeros((h,w,3),np.float32)+rgb(0x56708f);yy,xx=np.mgrid[0:h,0:w].astype(np.float32)

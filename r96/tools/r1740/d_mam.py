@@ -12,7 +12,7 @@ def seal():
     """금고의 문장: 커다란 동전. 둘레의 작은 동전 스물넷도 모두 같은 면이다"""
     p=Pad(N=1280,seed=441);circ(p,0,0,.965,0x0c0d10,.72);p.ring(.950,.030,GO3);p.ring(.950,.013,GO2);p.ring(.735,.026,GO3);p.ring(.735,.011,GO2)
     for i in range(24):a=i*math.pi/12;cn(p,*pol(.842,a),.074)
-    circ(p,0,0,.700,0x2a2d33,.95);circ(p,0,0,.560,GO3);circ(p,0,0,.540,0x8d6c34);circ(p,0,0,.470,0x4c3a1e);[p.line([pol(.480,k*math.pi/36),pol(.532,k*math.pi/36)],.010,GO1,.9) for k in range(72)]
+    circ(p,0,0,.700,0x2a2d33,.95);circ(p,0,0,.560,GO3);circ(p,0,0,.540,0x6f5a36);circ(p,0,0,.470,0x4c3a1e);[p.line([pol(.480,k*math.pi/36),pol(.532,k*math.pi/36)],.009,0x9a8358,.75) for k in range(72)]
     for k in range(8):a=k*math.pi/4+math.pi/8;p.line([pol(.570,a),pol(.692,a)],.020,GO3);p.line([pol(.570,a),pol(.692,a)],.008,GO2)
     fox(p,0,0,.400,0x15120d);fox(p,0,0,.365,GO1);fox(p,0,0,.300,0x9a7638);[p.fill([F(q*.040,.034),F(q*.115,-.026),F(q*.132,.006),F(q*.062,.054)],0x120e0a) for q in(-1,1)];p.line([F(0,.08),F(0,.205)],.010,GO3);p.fill([F(-.030,.205),F(.030,.205),F(0,.250)],0x120e0a);p.wear(.12,.20,9,.02);p.save('mm-seal',.96)
 def fork():
@@ -70,6 +70,26 @@ def quilt():
     for i in range(-5,5):
         for j in range(-4,4):c=(0x7a4038,0x8a7458,0x4e5866,0x66503f,0x8c5a48,0x6d7266)[(i*5+j*3)%6];q=[(i*.15,j*.17),((i+1)*.15,j*.17),((i+1)*.15,(j+1)*.17),(i*.15,(j+1)*.17)];q=[F(u+.03*math.sin(v*5),v+.03*math.sin(u*6)) for u,v in q];p.fill(q,c);p.line(q+[q[0]],.007,0xcabfa4,.7)
     p.c*=(.78+.34*n2)[...,None];m=np.clip((r+(n-.5)*.75-.36)/.10,0,1);k=m[...,None];p.c=(p.c*(1-k)+rgb(0xc2d0e2)*(.86+.2*n2[...,None])*k).astype(np.float32);p.a=(np.maximum(p.a,m)*np.clip((.90-r-(n2-.5)*.12)/.16,0,1)).astype(np.float32);p.save('mm-quilt',.95,84)
-ALL=dict(seal=seal,fork=fork,na=lambda:notes('mm-notes-a',443,13),nb=lambda:notes('mm-notes-b',444,7),ca=lambda:coins('mm-coins',445,30),cs=lambda:coins('mm-coinsnow',446,20,True),fa=lambda:frost('mm-frost-a',450),fb=lambda:frost('mm-frost-b',451),cuts=cuts,hands=hands,quilt=quilt)
+def planks():
+    """산장 마룻바닥(보스 방 15.8×9.4칸): 갈색 널과 진한 이음선. 눈은 몇 덩이로 크게 뭉쳐 널을 덮는다(눈 자리는 비워 밑의 눈밭이 그대로 보인다)"""
+    PX=84;WX,WY=15.8,9.4;w,h=int(WX*PX),int(WY*PX);rs=np.random.RandomState(61);X,Y=np.meshgrid((np.arange(w)+.5)/PX,(np.arange(h)+.5)/PX);X=X.astype(np.float32);Y=Y.astype(np.float32)
+    N=lambda k,s_,o=4:cv2.resize(fbm(k,s_,o),(w,h),interpolation=cv2.INTER_CUBIC);bw=WY/14;j=np.clip((Y/bw).astype(int),0,13);c=np.zeros((h,w,3),np.float32);dk=np.zeros((h,w),np.float32);PAL=(0x826a48,0x735c3e,0x8d7552,0x675339)
+    gr=cv2.resize(fbm(5,162,5),(w*3,h))[:,:w];fine=cv2.resize(np.random.RandomState(7).rand(h,w//24+2).astype(np.float32),(w,h),interpolation=cv2.INTER_LINEAR)
+    for k in range(14):
+        cuts_=np.r_[0,np.cumsum(rs.uniform(2.6,4.6,8))-rs.uniform(0,2.4)];b=j==k
+        for q in range(len(cuts_)-1):
+            m=b&(X>=cuts_[q])&(X<cuts_[q+1])
+            if not m.any():continue
+            c[m]=np.array(rgb(PAL[rs.randint(4)]),np.float32)*rs.uniform(.86,1.10);dk=np.maximum(dk,np.where(b,np.clip(1-np.abs(X-cuts_[q])/.050,0,1),0))
+            for sx in(.16,-.16):
+                x0=cuts_[q] + sx if sx>0 else cuts_[q+1]+sx
+                for fy in(.28,.72):dk=np.maximum(dk,np.where(b,np.clip(1.4-np.hypot(X-x0,Y-(k+fy)*bw)/.040,0,1)*.9,0))
+    e=np.minimum(Y/bw-j,1-(Y/bw-j))*bw;c*=(.80+.26*gr+.20*fine)[...,None];c*=(1+.10*np.clip(1-np.abs(Y/bw-j-.16)/.10,0,1))[...,None];dk=np.maximum(dk,np.clip(1-e/.060,0,1));c=c*(1-.88*dk[...,None])
+    ed=np.minimum(np.minimum(X,WX-X),np.minimum(Y,WY-Y));n=N(3,167,3);n2=N(9,164,3);f=n+(n2-.5)*.10+np.clip(1-ed/2.2,0,1)*.34;t=float(np.quantile(f,.74));sn=np.clip((f-t)/.030,0,1);sh=np.clip((f-t+.09)/.09,0,1)*(1-sn);c*=(1-.45*sh)[...,None]
+    a_=np.clip(1-sn,0,1)*np.clip(ed/.30,0,1);out=np.dstack([np.clip(c,0,1)*255,a_*255*.97]).astype(np.uint8);Image.fromarray(out).save('/tmp/w/bl/decal/mm-planks.webp',quality=86,method=6);print('mm-planks',w,h,'널',round(float((a_>.5).mean()),2))
+def gem():
+    """황동 길 갈림목: 두 갈래가 겹쳐 찍히던 자리를 덮는 둥근 판. 여우 발자국 하나"""
+    p=Pad(N=512,seed=452);circ(p,0,0,.96,0x0a0b0d,.75);circ(p,0,0,.90,GO3);circ(p,0,0,.84,0x8d6c34);circ(p,0,0,.70,0x2a2419);p.ring(.77,.018,GO2);[p.line([pol(.72,k*math.pi/12),pol(.82,k*math.pi/12)],.018,GO3) for k in range(24)];circ(p,*F(0,-.12),.27,GO1);[circ(p,*F(u,v),.115,GO1) for u,v in((-.36,.14),(-.13,.34),(.13,.34),(.36,.14))];p.wear(.12,.20,5,.02);p.save('mm-gem',.96)
+ALL=dict(seal=seal,fork=fork,na=lambda:notes('mm-notes-a',443,13),nb=lambda:notes('mm-notes-b',444,7),ca=lambda:coins('mm-coins',445,30),cs=lambda:coins('mm-coinsnow',446,20,True),fa=lambda:frost('mm-frost-a',450),fb=lambda:frost('mm-frost-b',451),cuts=cuts,hands=hands,quilt=quilt,planks=planks,gem=gem)
 if __name__=='__main__':
     for n in(sys.argv[1:] or ALL):ALL[n]()
