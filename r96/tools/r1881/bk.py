@@ -7,6 +7,7 @@ os.environ.setdefault('R1592_OUT','/tmp/bk/tmp')
 import numpy as np,cv2
 cv2.setNumThreads(1)
 from PIL import Image
+from scipy import ndimage as nd
 from card import *
 from kit import normals
 from cmo import *
@@ -31,6 +32,10 @@ class Boss:
             fx=getattr(s.m,'FIX',{}).get(v)
             if fx:im=fx(im)
             for P in s.m.J.get(v,{}).get('wipe',()):im[...,3]*=PC.poly(P,im.shape[:2])<.5   # 원화에 남은 배경 찌꺼기(네모·다각형)를 지운다
+            q=getattr(s.m,'SPECK',0)   # 몸에서 떨어진 작은 부스러기(이 넓이 아래)를 지운다
+            if q:
+                l9,n9=nd.label(im[...,3]>40,np.ones((3,3)));w9=np.r_[1e9,nd.sum(np.ones_like(l9),l9,range(1,n9+1))]<q
+                if w9.any():im[...,3]*=~nd.binary_dilation(w9[l9],iterations=3)|(l9>0)&~w9[l9]
             s.pic[v]=GC.bleed(im)
         return s.pic[v]
     def scale_views(s):
@@ -241,8 +246,13 @@ class Card9(Card):
             if rel:
                 e=np.vstack([F[:,[0,1]],F[:,[1,2]],F[:,[2,0]]]);e=np.unique(np.vstack([e,e[:,::-1]]),axis=0);dg=np.maximum(np.bincount(e[:,0],minlength=len(P)),1)
                 for _ in range(rel):S=np.zeros_like(w9.T);np.add.at(S,e[:,0],w9.T[e[:,1]]);w9=(.45*w9.T+.55*S/dg[:,None]).T
+                z0=w9
+                for poly,only in zone:   # 고르게 편 뒤에도 무기 머리와 자루는 무기 뼈에만 물린다(손·머리 뼈가 섞이면 크게 돌 때 망치 머리가 휜다)
+                    m=cv2.GaussianBlur(PC.poly(poly,(1200,1200)).astype(np.float32),(0,0),6.);m=cv2.remap(m,X[:,0].astype(np.float32)[None],X[:,1].astype(np.float32)[None],cv2.INTER_LINEAR)[0];m=np.clip(m*1.6,0,1)
+                    w9=w9*(1-m)+(np.array([[1. if x==only[0] else 0.] for x in L])*np.ones((1,len(P))) if len(only)==1 and only[0] in('wpn','wpn2') else z0)*m
             if len(L)>4:lim=np.sort(w9,0)[-4];w9=np.where(w9>=lim,w9,0)
             w9=np.where(w9<.01,0,w9);w9/=w9.sum(0);w=[{L[j]:float(c[j]) for j in np.nonzero(c)[0]} for c in w9.T];w=sane(w,{b:s.mat(v,b)[0] for b in L})
+            if os.environ.get('WDBG')==(name or n):pickle.dump((X,w,F),open('/tmp/bk/out/wdbg.pkl','wb'))   # 무게 살피기용
         m={b:s.mat(v,b) for b in {k for x in w for k in x}};O=np.zeros_like(P);P=P+np.c_[np.zeros(len(P)),(z_ if lift or zs is None else z_-zs(X))*math.tan(EL)]
         N=normals(np.c_[P,z_],F)
         for i,x in enumerate(w):

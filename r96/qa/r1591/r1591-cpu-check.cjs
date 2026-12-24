@@ -2,7 +2,7 @@
 //  사용자 2026-12-23 "타락천사 새 3d퀄리티 좋네 저런식으로하면됨" → 같은 방식의 다음 보스. 기본으로 켤지는 보스마다 사용자가 정한다(정하기 전에는 설정에서 3D 를 고른 사람에게만).
 //  발록·루시퍼는 사용자 2026-12-24 결정("발록·루시퍼만 켜기")으로 정한 적이 없으면 새 3D 로 나온다.
 'use strict';
-const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),{stage,ROOT,RT,SRC,KINDS}=require('../r1590/stage.cjs');
+const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),{stage,ROOT,RT,SRC,KINDS,OTHER}=require('../r1590/stage.cjs');
 let n=0,fail=0;const ok=(c,m,x)=>{n++;if(!c)fail++;console.log((c?'ok  ':'FAIL')+' '+m+(x===undefined?'':' '+JSON.stringify(x)));};
 const KEY='storyworld.r1396.mob3d',dt=1/60,BODY='body:b1',OVER='r448:over:body:b1',has=(l,k)=>l.includes(k),ON={[KEY]:'on'},OFF={[KEY]:'off'};
 /** 보스 표: zones 나오는 지역, def 정한 적이 없을 때 3D 인가(사용자 결정), feet 디딤발이 있는 몸, hold 쓰러진 뒤 남아 있는 시간, hover 늘 떠 있는 높이(m), dark 단계가 넘어가면 검게 물드는 몸, drop 쓰러질 때 몸보다 먼저 땅에 떨어지는 뼈 */
@@ -30,7 +30,7 @@ const room=z=>({id:z,layer:'STORY',enemies:[]});
   {const {S,e,vis}=await open({storage:{}});for(let i=0;i<40;i++){S.draw(dt,e);await new Promise(r=>setImmediate(r));}const l=S.draw(dt,e);ok(k.def?!has(l,BODY)&&vis():has(l,BODY)&&has(l,OVER)&&!vis()&&S.log.fetch===0,t(k.def?'정한 적이 없으면 3D(사용자 결정)':'정한 적이 없으면 지금처럼 2D, 모델도 받지 않음'),{fetch:S.log.fetch});}
   {const reg=[];await stage({kid,room:room(k.zones[0]),master:W=>{W.__STORYWORLD_MOB3D_MASTER_R1396__={explicit:()=>false,on:()=>false,want3d:()=>true,prefer3d:p=>{reg.push(p);return true;}};}});const q=reg.filter(p=>p.name===k.name).map(p=>p.zone);ok(k.def?k.zones.every(z=>q.includes(z)):q.length===0,t(k.def?'나오는 지역마다 기본 3D 로 등록':'기본 3D 로 등록하지 않음(단추가 처음에 2D 로 보임)'),q);}
   const flatIn=async(m,o)=>{const {S,e,vis}=await open(o);for(let i=0;i<30;i++){S.draw(dt,e);await new Promise(r=>setImmediate(r));}ok(has(S.draw(dt,e),BODY)&&!vis()&&S.log.fetch===0,t(m));};
-  await flatIn('2D 를 고르면 2D',{storage:OFF});await flatIn('다른 지역에서는 2D',{zone:'last302'});await flatIn('사몽에서는 2D',{room:{...room(k.zones[0]),samongR103:{}}});await flatIn('자동 검사 브라우저는 저장값이 없으면 예전 그대로',{storage:{},webdriver:true});
+  await flatIn('2D 를 고르면 2D',{storage:OFF});await flatIn('다른 지역에서는 2D',{zone:OTHER});await flatIn('사몽에서는 2D',{room:{...room(k.zones[0]),samongR103:{}}});await flatIn('자동 검사 브라우저는 저장값이 없으면 예전 그대로',{storage:{},webdriver:true});
   {const {S,e,vis}=await open();await S.ready(e);S.draw(dt,e);S.master.set(false);ok(has(S.draw(dt,e),BODY)&&!vis(),t('끄면 바로 다음 장면부터 2D'));S.master.set(true);ok(!has(S.draw(dt,e),BODY)&&vis(),t('켜면 바로 3D'));
    const U=S.W.__STORYWORLD_MOB_DIM_R1385__;if(k.old)ok(U.use(...k.old,true)===false,t('예전 3D 와 두 겹이 되지 않음'));ok(S.finite()&&S.api.inspect().stats.errors===0,t('뼈 자리 정상, 오류 0'),S.api.inspect().lastError);}
   // ③ 엔진이 때리는 순간 = 닿는 순간

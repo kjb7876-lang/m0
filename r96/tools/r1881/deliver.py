@@ -21,7 +21,7 @@ a1,a2,cn=SH.get('a1','공격 1'),SH.get('a2','공격 2'),SH.get('c','기술 쓰�
 if set(parts)&{'sheet','pairs','video','size'}:
     ST=sorted(int(f[:5]) for f in os.listdir(D3) if f.endswith('.jpg') and os.path.exists(f'{D2}/{f}'));SA=np.array(ST)
     LG=[q for q in json.load(open(D3+'/log.json'))['log'] if len(q)==7]
-    near=lambda t:int(SA[np.abs(SA-t*120).argmin()])
+    SF=SH.get('shift',0);sh=lambda t:t+SF if t>=4.29 else t;near=lambda t:int(SA[np.abs(SA-t*120).argmin()])   # shift: 공격이 긴 보스는 둘째 공격부터 촬영 시각을 그만큼 늦춘다(film5 의 shift 와 같은 값)
     def at(t0,clip,ct):
         """t0 뒤에 새 3D 의 동작 clip 이 ct 초에 이른 첫 장"""
         for t,_,_,_,_,c,q in LG:
@@ -31,7 +31,7 @@ if set(parts)&{'sheet','pairs','video','size'}:
 def cellimg(d,i,box=(110,95,550,425),k=2):
     im=fr(d,i).crop(box);return im.resize((im.width*k,im.height*k),Image.LANCZOS)
 def moments():
-    e=lambda t:near(t);A=lambda t,c,q:at(t,c,q)
+    e=lambda t:near(sh(t));A=lambda t,c,q:at(sh(t),c,q)
     return [
      [(e(.1),'서 있기'),(e(1.0),'걷기'),(A(2.3,'atk1',.64),a1+' 준비'),(A(2.3,'atk1',.87),a1+' 닿는 순간'),(A(2.3,'atk1',1.08),a1+' 뒤')],
      [(A(4.3,'atk2',.64),a2+' 준비'),(A(4.3,'atk2',.87),a2+' 닿는 순간'),(e(6.4+.10),'피격'),(A(7.0,'cast',.78),cn+' 모으기'),(A(7.0,'cast',1.02),cn+' 터뜨리는 순간')],
@@ -93,10 +93,10 @@ if 'sheet' in parts:
     h.append("<h2>만듦새 검사</h2><div class=f>"+''.join(f"<div><b>{a}</b>{b}</div>" for a,b in facts)+"</div><p class=note>왼쪽은 오른쪽 그림을 뒤집은 것입니다(지금 2D도 같은 방식). 그림은 모두 실제 모델과 헤드리스 게임 화면에서 뽑았고, 실제 그래픽카드와 휴대폰에서는 아직 확인하지 않았습니다.</p>")
     shot(f"<!doctype html><meta charset=utf-8><style>{CSS}</style><body>"+''.join(h),OUT+'검수시트.jpg')
 if 'video' in parts:
-    CAP=[(0,'서 있기'),(.2,'걷기'),(2.3,a1),(4.3,a2),(6.4,'피격'),(7.0,cn),(9.1,'돌아서기'),(9.9,'쓰러짐'),(13.0,'앞에서 본 '+a1),(15.6,'뒤에서 본 '+a1),(18.2,'앞에서 본 쓰러짐')];SL=[(2.55,3.55,a1),(4.75,5.75,a2),(6.4,6.9,'피격'),(7.5,8.5,cn),(9.9,11.7,'쓰러짐')]
+    CAP=[(0,'서 있기'),(.2,'걷기'),(2.3,a1),(4.3,a2),(6.4,'피격'),(7.0,cn),(9.1,'돌아서기'),(9.9,'쓰러짐'),(13.0,'앞에서 본 '+a1),(15.6,'뒤에서 본 '+a1),(18.2,'앞에서 본 쓰러짐')];SL=[(2.55,3.55,a1),(4.75,5.75,a2),(6.4,6.9,'피격'),(7.5,8.5,cn),(9.9,11.7,'쓰러짐')];CAP=[(sh(a),n) for a,n in CAP];SL=[(sh(a),sh(b),n) for a,b,n in SL]
     caps=[[n,''] for _,n in CAP]+[[n,'2.5배 느리게'] for _,_,n in SL];subprocess.run(['node','/tmp/w/vid/lab.mjs',json.dumps(['지금 2D','새 3D']),json.dumps(caps)],check=True,cwd=D,capture_output=True)
     top=Image.open(D+'/top.png').convert('RGB');cp=[Image.open(f'{D}/cap{i}.png').convert('RGB') for i in range(len(caps))];seq=[]
-    for n in range(int(21.2*24)+1):t=n/24;seq.append((near(t),max(k for k,(a,_) in enumerate(CAP) if t>=a-1e-6)))
+    for n in range(int(sh(21.2)*24)+1):t=n/24;seq.append((near(t),max(k for k,(a,_) in enumerate(CAP) if t>=a-1e-6)))
     for j,(a,b,_) in enumerate(SL):seq+=[(i,len(CAP)+j) for i in range(round(a*120),round(b*120)+1,2)]
     W,HH=960,786;h9=72+HH+60;wx=SH.get('vwin',(30,33,600,491));out=D+'/v.mp4'
     f=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'1920x{h9}','-r','24','-i','-','-c:v','libx264','-preset','medium','-crf','21','-pix_fmt','yuv420p','-movflags','+faststart',out],stdin=subprocess.PIPE)

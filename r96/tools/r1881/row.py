@@ -12,7 +12,7 @@ def put(p,line,head):
     open(p,'w').write('\n'.join(L))
 old=g.get('old');fl=g.get('fall',('0,1','0,1'));glb=f"assets/r1590/{g['file']}.glb"
 q=R+'qa/r1591/kinds/c.cjs';s=open(q).read();m=re.search(re.escape(glb)+r"',sha:'([^']*)'",s);sha=m.group(1) if m else ''
-put(q,f" {kid}:{{name:'{name}',zones:['{M.ZONE}'],glb:'{glb}',sha:'{sha}',max:{g.get('mb','1.6e6')},art:'{g['art']}',"+(f"old:['{old.split(':')[0]}','{old.split(':')[1]}']," if old else '')+"def:true,"+("feet:true,foot:'ft',side:true," if leg else 'feet:false,')+"melee:['atk1','atk2'],hold:3.8,"+(f"hover:{g['hover']}," if g.get('hover') else '')+"strike:{S:'0,3',F:'0,7'},fall:{'옆':'0,1','앞':'"+fl[0]+"','뒤':'"+fl[1]+"'}},",'')
+put(q,f" {kid}:{{name:'{name}',zones:['{M.ZONE}'],glb:'{glb}',sha:'{sha}',max:{g.get('mb','1.6e6')},art:'{g['art']}',"+(f"old:['{old.split(':')[0]}','{old.split(':')[1]}']," if old else '')+"def:true,"+("feet:true,foot:'ft',side:true," if leg else 'feet:false,')+"melee:['atk1','atk2'],hold:3.8,"+(f"hover:{g['hover']}," if g.get('hover') else '')+"strike:{S:'0,3',F:'0,7'},fall:{'옆':'"+(fl[2] if len(fl)>2 else '0,1')+"','앞':'"+fl[0]+"','뒤':'"+fl[1]+"'}},",'')
 if 'check' not in sys.argv:
     put(R+'client-source/boss3d-kinds-c.js',f"{kid}:{{name:'{name}',zone:'{M.ZONE}',"+(f"old:'{old}'," if old else '')+(f"who:{g['who']}," if g.get('who') else '')+f"glb:'{glb}',fit:{fit:.2f},pace:.9,size:/{g['size']}/,"+(f"hover:{g['hover']}," if g.get('hover') else '')+f"melee:['atk1','atk2'],cast:'cast',box:{g.get('box',6)},mid:1.35,tight:{g.get('tight',3.5)},max:1536,ash:[2.35,1.05],hold:3.8,gone:'{g.get('gone','saturate(.95) contrast(1.03)')}'}},",'')
 print(kid,name,M.ZONE,'fit',fit,'다리' if leg else '떠다님','old',old)

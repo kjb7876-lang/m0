@@ -34778,6 +34778,16 @@
       "sha256": "1d0b40bb79d50e1c1c10d33282ed1c538ba1c53dff84ab895475b8f026eaa98b"
     },
     {
+      "path": "assets/r1590/last302-puppet-mist.glb",
+      "bytes": 944052,
+      "sha256": "3c94b5edd0663119fce309bcc4250338e38bac1a31234518deda44425fbcdf94"
+    },
+    {
+      "path": "assets/r1590/last305-goblin-chieftain.glb",
+      "bytes": 1017032,
+      "sha256": "c68bc3dd0424d51b9c364d5a9921293e0130e26d4fd2759b46c75b0cbfabac5d"
+    },
+    {
       "path": "assets/r1590/u201-boss-war-manager.glb",
       "bytes": 961804,
       "sha256": "199b41f3d297d313d382c4fe862513002827039f3e63c896791fcad7105e7081"
@@ -34786,6 +34796,16 @@
       "path": "assets/r1590/u202-boss-mercy-corrector.glb",
       "bytes": 810580,
       "sha256": "90ef05037fc4de521fbef37fe731141cfad407e2531cb6c93b2b162b4e7e4a59"
+    },
+    {
+      "path": "assets/r1590/u203-boss-controller.glb",
+      "bytes": 970204,
+      "sha256": "a8058a45e9bab54179b8b309474c387f68ff79148acbc7354a6ff0dabcfbdfb1"
+    },
+    {
+      "path": "assets/r1590/u203-boss-gate-frame.glb",
+      "bytes": 1147080,
+      "sha256": "7f19692da5feedd7ec458184349fa1aa1d8df2b3b08abe25d478845a3d683441"
     },
     {
       "path": "assets/r1590/u204-boss-memory-censor.glb",
@@ -89279,8 +89299,8 @@
     },
     {
       "path": "boss3d-kinds-c.js",
-      "bytes": 1951,
-      "sha256": "cec8983b4f43024e1f5c1a77be8b7c9c1434e93acd6031478da64fae973ec12d"
+      "bytes": 3162,
+      "sha256": "9506b348a24f48fb4667d1d3480c27c0b6021556b8436788a51adc3bb85f73cd"
     },
     {
       "path": "boss3d-kinds-d.js",
@@ -93193,8 +93213,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18638,
-  "totalBytes": 2532355517,
+  "fileCount": 18642,
+  "totalBytes": 2536435096,
   "webHTMLSha256": "6e3dea910d707968883cba7259e91cab08a8d78eb5e7e640879f7ac5059a2a35",
   "largest": [
     {
