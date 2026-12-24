@@ -1,0 +1,70 @@
+{
+ "schema": "storyworld-derived/v1",
+ "round": "R2120",
+ "note": "15세 겨냥 낮춘 판. 원본은 그대로 둔다.",
+ "files": [
+  {
+   "from": "assets/r299/blood-dragged.webp",
+   "file": "assets/r2120/blood-dragged.webp",
+   "way": "ink",
+   "alpha": 0.74,
+   "fromSha256": "8ea1f9dc7c0305daa447b6af121d0c9b63f4eee4d2ac2a5b05e12aee597d886e",
+   "sha256": "af757f08c4040f5045ecea398560cbdb8c517b866c3b82bc4f69ed9b0a297bf7",
+   "bytes": 13672
+  },
+  {
+   "from": "assets/r299/blood-dried.webp",
+   "file": "assets/r2120/blood-dried.webp",
+   "way": "ink",
+   "alpha": 0.84,
+   "fromSha256": "7743427646cfbad1becbfac84016cc797762756c358a89b7f7647d5796b722dc",
+   "sha256": "412cce6e799455c86c27b05752d079316eeab4d0c6d572cdb180cab1e1b0f667",
+   "bytes": 13602
+  },
+  {
+   "from": "assets/r1642/blood-footprint.webp",
+   "file": "assets/r2120/blood-footprint.webp",
+   "way": "ink",
+   "alpha": 0.86,
+   "fromSha256": "382def7531dcf1078ce0fbfc8328820bc65bc10ea232817025c7e7af4f7042cc",
+   "sha256": "049311e50847210ad6aff74202c4ced6a1739b97fb0d7a9a319fb8325b147d53",
+   "bytes": 60382
+  },
+  {
+   "from": "assets/r1642/surgeon-scalpel.webp",
+   "file": "assets/r2120/surgeon-scalpel.webp",
+   "way": "wound",
+   "alpha": 1,
+   "fromSha256": "72fc3ee9b72419435be4d11edc51eaaab0b565fe473146b5c72dd507467b271f",
+   "sha256": "d966c41edce689e3220539ce6de5f05e09618926958ed747eda5f0334ac7e0ec",
+   "bytes": 56220
+  },
+  {
+   "from": "assets/r1345/gut-fold12.webp",
+   "file": "assets/r2120/gut-fold12.webp",
+   "way": "gut",
+   "alpha": 1,
+   "fromSha256": "8925cd7804a4baa504aef2ff1a311caa0cc2d183a3aacbc77a99ddd3eef2fa5b",
+   "sha256": "54f2e2dad7847edc8379fe1d2eda9e554a3537127020b2ff3697a0958655522b",
+   "bytes": 22758
+  },
+  {
+   "from": "assets/r1345/gut-wall12.webp",
+   "file": "assets/r2120/gut-wall12.webp",
+   "way": "gut",
+   "alpha": 1,
+   "fromSha256": "6aeb1c4c085fd38b7f887971e95adf1edb4c52e471b2adc7f0203a1ecb45ed06",
+   "sha256": "4ab0ba2d728f6ac7daa96dda68e13e7af2ff310846327928a9a251f374e317ad",
+   "bytes": 25502
+  },
+  {
+   "from": "assets/r411/fx/boss-corpse-explosion.webp",
+   "file": "assets/r2120/boss-corpse-explosion.webp",
+   "way": "burst",
+   "alpha": 0.82,
+   "fromSha256": "f4fa4318d814f63e2435a2469ceb799b7827772254608ef73aaa4ebb0bb4571b",
+   "sha256": "b7ee3adc40089aa83b6bf8ec6dcf2931e5eb55189ea58b98cedfe11709b9c2c2",
+   "bytes": 321698
+  }
+ ]
+}
