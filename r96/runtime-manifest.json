@@ -74,8 +74,8 @@
     },
     {
       "path": "asset-route-r1308.js",
-      "bytes": 7836,
-      "sha256": "4779dac399afbd2c862be15c850eb2dcf6a1eb0f0df3ab38fee4358cefe6a82a"
+      "bytes": 7868,
+      "sha256": "3b67258fdd13c1f414a71ba884d6a086a24091eda081688eb23f9444b0755a9f"
     },
     {
       "path": "assets-clean-r99.js",
@@ -94719,8 +94719,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6615561,
-      "sha256": "5a32df6030382cf17f0781ae8104ca49934e2c65ec5bd19c76b66e28396ecca3"
+      "bytes": 6615566,
+      "sha256": "3b3d3c6575c62f92d0aebe5cdbd636efa785e96757dc18461448b411bffc47af"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -96994,8 +96994,8 @@
     }
   ],
   "fileCount": 19398,
-  "totalBytes": 2645159660,
-  "webHTMLSha256": "5a32df6030382cf17f0781ae8104ca49934e2c65ec5bd19c76b66e28396ecca3",
+  "totalBytes": 2645159697,
+  "webHTMLSha256": "3b3d3c6575c62f92d0aebe5cdbd636efa785e96757dc18461448b411bffc47af",
   "largest": [
     {
       "path": "index.html",
