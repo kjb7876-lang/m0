@@ -11,7 +11,7 @@ img,D,box=build_atlas(t.M,t.SW,size=(2048,1024),ao=ao,aok=(.34,1.22,1.05),gain=1
 Image.fromarray(img).save('atlas.png');img=untone(img)
 # 게임 화면에서 2D 원화와 잰 색을 맞춘다(2D 는 게임 거르개가 채도를 낮추고 명암을 세움): 채도 .66, 명암 1.52
 SAT,CON=float(os.environ.get('SAT',1.0)),float(os.environ.get('CON',1.0));GAIN=float(os.environ.get('GAIN',1.0))
-g=img.astype(np.float32)*GAIN;l=(g@np.array([.3,.59,.11],np.float32))[...,None];g=l+(g-l)*SAT;l=g.mean(2,keepdims=True);g=g*((np.clip((l-88)*CON+88,3,250))/(l+1e-3));raw=img.astype(np.float32);hot=np.clip((raw[...,2]-raw[...,1]*1.6-50)/60,0,1)[...,None];img=np.clip(g*(1-hot)+raw*hot,0,255).astype(np.uint8)
+g=img.astype(np.float32)*GAIN*np.array([float(q) for q in os.environ.get('TINT','1,1,1').split(',')],np.float32);l=(g@np.array([.3,.59,.11],np.float32))[...,None];g=l+(g-l)*SAT;l=g.mean(2,keepdims=True);g=g*((np.clip((l-88)*CON+88,3,250))/(l+1e-3));raw=img.astype(np.float32);hot=np.clip((raw[...,2]-raw[...,1]*1.6-50)/60,0,1)[...,None];img=np.clip(g*(1-hot)+raw*hot,0,255).astype(np.uint8)
 clips=None
 if '--anim' in sys.argv:
     import motion as kmotion;clips=kmotion.author(t.R,False)

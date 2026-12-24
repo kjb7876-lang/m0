@@ -50,6 +50,11 @@ EXTRA['r1410:envyHusk']='3d';// R2004 질투로 얼룩진 망령 새 3D
 EXTRA['r1410:serpentUmbra']='3d';// R2005 긴 뱀의 그림자 새 3D
 EXTRA['r1410:lamentShroud']='3d';// R2006 추녀의 한탄 새 3D
 EXTRA['r1410:gourmetScrap']='3d';// R2007 버려진 최고급 식재료 새 3D
+EXTRA['r1410:kilnStomach']='3d';// R2008 살아 있는 거대한 위장 새 3D
+EXTRA['r1410:bileCrescent']='3d';// R2009 끓어오르는 검은 소화액 새 3D
+EXTRA['r1410:facelessClapper']='3d';// R2010 얼굴 없는 남자의 박수 새 3D
+EXTRA['r1410:heelBlade']='3d';// R2011 붉은 하이힐 칼날 새 3D
+EXTRA['r1410:lipstickSlug']='3d';// R2012 공중을 가르는 립스틱 탄환 새 3D
 const TABLE=Object.assign({},EXTRA,typeof base.table89==='function'?base.table89():{},SUPERSEDE);
 const HAS3D=new Set(Object.keys(TABLE).filter(k=>TABLE[k]==='3d').map(k=>k.split(':')[0]));
 const zone=()=>{try{return typeof room==='object'&&room?String(room.id||''):'';}catch(_){return '';}};

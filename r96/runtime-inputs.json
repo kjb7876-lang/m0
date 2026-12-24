@@ -17853,7 +17853,12 @@
     "assets/r2004/ep1b03-envy-wraith.glb",
     "assets/r2005/ep1b03-long-snake-shadow.glb",
     "assets/r2006/ep1b03-lament-phantom.glb",
-    "assets/r2007/ep1b04-discarded-ingredients.glb"
+    "assets/r2007/ep1b04-discarded-ingredients.glb",
+    "assets/r2008/ep1b04-living-stomach.glb",
+    "assets/r2009/ep1b04-black-digestive-fluid.glb",
+    "assets/r2010/ep1b05-faceless-applause.glb",
+    "assets/r2011/ep1b05-crimson-heel-blade.glb",
+    "assets/r2012/ep1b05-lipstick-bullet.glb"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -18928,5 +18933,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "d0e3da8aa5ffe1393e19bc09810edd2ff37aeb7697f983e0d07a87d1d251271e"
+  "runtimeManifestSHA256": "7f68b1be6f05204b3f67f0d2665d774da132b328a20b62f885f8bfe665b0dc57"
 }

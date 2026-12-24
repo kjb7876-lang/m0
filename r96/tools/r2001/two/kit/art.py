@@ -82,7 +82,7 @@ def limb(M,C,views,W,front=Z,nu=16,nv=12,px=200.,g=1.,ao=.5,top=.35,tag='limb',d
     if 'F' in Bd and 'B' not in Bd:   # 뒷그림이 없으면 앞그림을 뒤에도 쓴다(어두운 가장자리가 늘어나지 않게)
         q=next(l for l,k in zip(L,Bd) if k=='F');L.append((q[0],q[1],q[2],np.tile(np.clip(-c,0,1)[None],(len(ix),1))))
     if len(L)==1:L=[(L[0][0],L[0][1],L[0][2],np.ones_like(L[0][3]))]
-    Wl=W if callable(W) and W.__code__.co_argcount==3 else (lambda p,i,j:W(tv[int(np.clip(i-n0,0,nv-1))])) if callable(W) else W
+    Wl=W if callable(W) and W.__code__.co_argcount>=3 else (lambda p,i,j:W(tv[int(np.clip(i-n0,0,nv-1))])) if callable(W) else W
     return M.add(P,Wl,art(L,g,ao,top,pw,fn,tint),O,arc is None,dens,tag)
 def quad(M,G,P,W,A,name,out,g=1.,ao=.4,top=.35,thick=.0,tag='quad',dens=1.3,back=None,gb=.8,fn=None,tint=(1,1,1)):
     """펼친 면: G(nv,nu,2) 원화 화소, P(nv,nu,3) 자리. thick>0 이면 뒷면도 만들어 두께를 준다. back=(그림,층,G) 뒷면 그림"""
