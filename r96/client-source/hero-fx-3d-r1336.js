@@ -9,13 +9,16 @@
 //  새 시트와 겹쳐 그린다. R1302 는 이름으로 고른 몸 후보 중 가장 큰 한 장의 알파를 3D 몸 불투명도로 쓰므로, 사라지는 앞 시트가
 //  더 크면 3D 몸이 1 → .5 → 0 → 1 로 깜빡였다(헤드리스 실측, 환도는 시트가 하나라 그대로 1). 몸 후보로 뽑힌 명령은 모두 2D 에서
 //  빠지므로(R1302) 그 후보들의 알파를 후보 중 가장 큰 값으로 맞춰 넘긴다 — 2D 그림은 그대로, 3D 몸만 겹쳐 그린 몸 전체의 불투명도를 따른다.
+// R1787(사용자 12-23 "모든영웅전수조사"): 렌더러를 감싸는 차례는 켤 때마다 다르다. R409 테두리가 R1113 몸 바꾸기보다 나중에 돌면 페르소나의 몸·보호막 경로가
+//  둘 다 'r409:outline:…:hero:lauren' 으로 덮여 여기서도 R1302 에서도 못 가렸다 → R1302 가 '테두리 친 것 중 가장 큰 그림'인 보호막을 몸으로 골라
+//  2D 몸이 3D 위에 남고 3D 는 보호막의 투명도(.26)로 옅어졌다. 바꿔 끼운 몸은 r1113, 물들인 이펙트는 r1113tint 표지로 가린다(차례와 상관없음).
 // 끄기: localStorage storyworld.r1336.heroFx3d = off. API __STORYWORLD_HERO_FX3D_R1336__.
 (()=>{'use strict';
 if(window.__STORYWORLD_HERO_FX3D_R1336__)return;
 const REV='r1363-hero-fx-3d-2',KEY='storyworld.r1336.heroFx3d';
 let on=true;try{on=localStorage.getItem(KEY)!=='off';}catch(_){}
 const SIGIL_BEHIND=/(?:barrier-sigil|\/r1027\/barrier)\.(?:webp|png)$/i;
-const stats={frames:0,steadied:0,lastSteady:0,removed:0,removedSigil:0,lastRemoved:0,lastHero:null,errors:0,lastError:null};
+const stats={frames:0,named:0,steadied:0,lastSteady:0,removed:0,removedSigil:0,lastRemoved:0,lastHero:null,errors:0,lastError:null};
 const imagePath=c=>{const s=String(c?.sourcePath||'');const m=s.match(/^.*?\.(?:webp|png|jpe?g|avif|gif)(?=$|[:?#])/i);return m?m[0]:s.replace(/:hero:[^:]*$/,'');};
 // R1302 assetKey 와 같은 식.
 const assetKey=value=>{try{return decodeURIComponent(new URL(String(value||''),document.baseURI).pathname).replace(/^\//,'');}catch(_){return String(value||'').replace(/^\.\//,'');}};
@@ -29,6 +32,8 @@ function steady(commands,hero){
  const named=all.filter(c=>c.mutable||String(c.sourcePath||'').includes(hero));if(named.length<2)return 0;
  const top=Math.max(...named.map(c=>Math.max(0,Math.min(1,c.style?.globalAlpha??1))));let n=0;
  for(const c of named)if((c.style?.globalAlpha??1)<top){c.style={...(c.style||{}),globalAlpha:top};n++;}if(n)stats.steadied++;return n;}
+// R1787: 테두리에 덮인 페르소나 몸(R1113 이 바꿔 끼운 그림)에 이름을 되찾아 준다. 그림(image·immutableTint)은 그대로다.
+function nameSwapped(heroImgs){for(const c of heroImgs)if(c.r1113&&!c.r1113tint&&!String(c.sourcePath||'').includes('persona')){c.sourcePath='r1113:persona:'+c.sourcePath;stats.named++;}}
 // commands 를 제자리에서 고친다(R1302 와 같은 방식). 뺀 수를 돌려준다.
 function filter(commands,hero){
  if(!hero||!Array.isArray(commands))return 0;
@@ -38,11 +43,12 @@ function filter(commands,hero){
  //  알파가 맞고 이펙트도 2D 로 남는다 → 아무것도 안 뺀다. 이름(named) 고르기로 갈 때만 이펙트가 몸 후보로 섞인다.
  if(heroImgs.some(c=>c.owner.bodyPath&&assetKey(c.sourcePath)===assetKey(c.owner.bodyPath)))return 0;
  if(heroImgs.some(c=>(c.spatialRole==='body'||c.r350Lifted)&&(c.mutable||String(c.sourcePath||'').includes(hero))))return 0;
+ const persona=hero==='persona';if(persona)nameSwapped(heroImgs);
  // 진짜 몸이 이 프레임에 있어야 R1302 가 3D 를 그린다 — 없으면 2D 그대로(아무것도 빼지 않음).
- if(!heroImgs.some(c=>c.mutable||imagePath(c).includes(hero)))return 0;
+ if(!heroImgs.some(c=>c.mutable||imagePath(c).includes(hero)||persona&&c.r409Outlined==='hero'&&!c.r1113tint))return 0;
  const drop=new Set();
  for(const c of heroImgs){if(c.mutable)continue;const p=imagePath(c),full=String(c.sourcePath||'');
-  if(SIGIL_BEHIND.test(p)){drop.add(c);stats.removedSigil++;continue;}
+  if(SIGIL_BEHIND.test(p)||persona&&c.r409Outlined==='hero'&&c.r1113tint){drop.add(c);stats.removedSigil++;continue;}
   // 출처 표지로만 영웅 이름을 품은 이펙트(그림 경로에는 영웅 이름 없음) = R1302 가 몸 후보로 뽑아 숨기던 것.
   if(!p.includes(hero)&&full.includes(hero))drop.add(c);}
  if(!drop.size)return 0;

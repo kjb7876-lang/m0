@@ -41,5 +41,8 @@ for(const order of ORDERS){const first=order==='outline-last'?'O':'P';
  L=[];for(let i=0;i<5;i++)L.push(await step(66,i===1?'clones':''));judge('분신 셋',L);for(let i=0;i<8;i++)await step();
  for(const act of ['A','q','w','e','r']){await calm();await p.evaluate(()=>{for(let i=0;i<16;i++)tick(.066);window.__Q.step(66);window.__K.place();player.attackCD=player.specialCD=player.ultimateCD=player.blinkCD=0;try{window.__STORYWORLD_SKILLS_R181__?.resetCooldowns?.();}catch(_){}});
   await p.evaluate(a=>{if(a==='A')basicAttack(true);else if(a==='q')special();else window.__STORYWORLD_WER__.cast(a,false);},act);L=[];for(let i=0;i<(act==='r'?14:10);i++)L.push(await step(80,i%3===1?act+'-'+i:''));judge(act.toUpperCase(),L);}
+ for(const act of ['A','q','e']){await calm();await p.evaluate(()=>{player.ego=0;for(let i=0;i<16;i++)tick(.066);window.__Q.step(66);window.__K.place();player.attackCD=player.specialCD=player.ultimateCD=player.blinkCD=0;try{window.__STORYWORLD_SKILLS_R181__?.resetCooldowns?.();}catch(_){}});
+  await p.evaluate(a=>{player.ego=5;if(a==='A')basicAttack(true);else if(a==='q')special();else window.__STORYWORLD_WER__.cast(a,false);},act);L=[];for(let i=0;i<9;i++){await p.evaluate(()=>{player.ego=5;});L.push(await step(66,i===3?'EGO-'+act:''));}
+  ok(`${order}: EGO 중 ${act.toUpperCase()} — 2D 몸·돔이 남지 않고 3D 가 옅어지지 않는다`,L.every(v=>v.shown&&!v.left.length&&!v.dome&&v.op>.9),L.map(v=>[v.left.length,v.dome,+v.op.toFixed(2)]));}
  ok(order+': 페이지 오류 0',!errs.length,errs.slice(0,3));await cx.close();}
 await b.close();console.log(`R1787 browser: ${n-bad}/${n}`);process.exit(bad?1:0);
