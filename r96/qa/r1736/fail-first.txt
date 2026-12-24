@@ -1,0 +1,12 @@
+FAIL ① 일반 몹 흐려지는 동안 새 그림 0/24 (assets/test/walk-fa.webp)
+FAIL ① 일반 몹 크기 그대로
+FAIL ① 일반 몹 발 자리 그대로
+FAIL ① 중간보스 흐려지는 동안 새 그림 0/24 (assets/test/walk-fa.webp)
+FAIL ① 중간보스 크기 그대로
+FAIL ① 중간보스 발 자리 그대로
+FAIL ① 보스 흐려지는 동안 새 그림 0/24 (assets/test/walk-fa.webp)
+FAIL ① 보스 크기 그대로
+FAIL ① 보스 발 자리 그대로
+FAIL ② 왼쪽으로 걷던 적도 그대로
+FAIL ⑥ 사몽 몹이 코어에 닿아 사라질 때도 새 그림 0/24
+FAIL 14/25

@@ -76,7 +76,10 @@ const core1452=(s,keep)=>{let t=String(s||'').replace(/^(중간보스|출현 둥
 /* '기계화 감옥 공명기사'(kair07)처럼 '기계화' 가 붙은 이름은 그 이름 표를 먼저 — 기계화 아닌 '감옥 공명기사'(u202)는 제 그림 */
 const named1452=(D,nm)=>{const k1=core1452(nm,1),k=core1452(nm);return (k1.length>=2&&D['@name:'+k1])||(k.length>=2&&D['@name:'+k])||null;};
 function foreign1452(R,e,nm){if(R.game||!R.name)return false;const a=core1452(nm),b=core1452(R.name);return a.length>=2&&b.length>=2&&!a.includes(b)&&!b.includes(a);}
-function entry(e){if(!prefs.on||!e||!(e.hp>0)||e.persona||e.disabled)return null;const D=DATA(),n=smName(e);if(n&&e.boss&&D['@samongboss:'+n])return D['@samongboss:'+n];/* R1464 사몽 보스 전용 몸(같은 이름 일반 몹과 따로) */if(n&&D['@samong:'+n])return D['@samong:'+n];const id=String(e.nativeId||''),z=typeof room!=='undefined'&&room?.id?String(room.id):'',nm=String(e.name||'');
+/* R1736: 말없이 사라지는 적(사몽 코어에 닿음·구역 정리 — killEnemy·R462 재 소멸을 안 거치고 hp 0·deadAt 만 적힘)은 엔진 drawEnemy 가 0.8초 동안 흐려지게 그린다.
+   그때 '죽은 적'이라고 손을 떼면 옛 그림(다른 몹 모습)으로 바뀌어 보였다 → 방금(1초 안)까지 새 그림으로 그린 적은 흐려지는 동안에도 같은 표로 그린다 */
+function falling(e){const L=LOOKS.get(e.id);return !!(L&&L.path&&T()-L.t>=0&&T()-L.t<1);}
+function entry(e){if(!prefs.on||!e||!(e.hp>0)&&!falling(e)||e.persona||e.disabled)return null;const D=DATA(),n=smName(e);if(n&&e.boss&&D['@samongboss:'+n])return D['@samongboss:'+n];/* R1464 사몽 보스 전용 몸(같은 이름 일반 몹과 따로) */if(n&&D['@samong:'+n])return D['@samong:'+n];const id=String(e.nativeId||''),z=typeof room!=='undefined'&&room?.id?String(room.id):'',nm=String(e.name||'');
  /* R1392 교단: 같은 엔진 id 를 다른 몹(기계화 복종 봉인구·자비 교정관·태엽 수집자·설원 아래의 기계 다리 등)이 같이 쓴다 → 표 game(게임 이름 줄기)이 이름에 있을 때만 */
  const fit=R=>R&&!(R.game&&!nm.includes(R.game))&&!foreign1452(R,e,nm)?R:null;
  const Z=z?D[id+'@'+z]:null;if(Z)return fit(Z)||byName(D,z,nm)||named1452(D,nm);/* 지역 표가 다른 몹 것이면 지역 없는 옛 id 표로 내려가지 않는다(R1392 ③) */return byName(D,z,nm)||named1452(D,nm)||fit(D[id])||null;}
@@ -258,6 +261,7 @@ function post35(e,cmds,st0){if(!u35||!e||e.persona||e.disabled)return;const D=en
 function post(e,cmds,st0){const D=entry(e);if(!D)return;stats.posts++;const s=stOf(e),t=T();track(e,s);
  /* 처음 본 몹이면 시트를 모두 미리 불러 둔다(첫 위 공격이 엔진 그림으로 새지 않게) */if(!s.pre){s.pre=1;for(const S of Object.values(D.sheets||{})){img(S.path);if(D.phaseDark)img(D.phaseDark+String(S.path).slice(String(S.path).lastIndexOf('/')+1));}}
  const c=bodyCmd(cmds,st0);if(!c)return;
+ if(!(e.hp>0)){/* R1736 흐려지는 동안은 마지막 자세·좌우 그대로 */if(s.fin&&s.ref&&place(e,s,D,c,...s.fin,cmds,st0))stats.falling=(stats.falling||0)+1;return;}
  // 엔진이 e.attack 없이 공격 그림만 바꾸는 몹(표 atkArt) — 그 그림이 보이는 동안을 한 번의 공격으로 읽는다
  const src=srcOf(c),aa=Array.isArray(D.atkArt)&&D.atkArt.some(b=>src.includes(b));if(aa&&!s.artAtk)s.artT0=t;s.artAtk=aa;
  const a=attackOf(e,s,t),hurt=!a&&e.hitTimer>0&&!(!D.sheets.hit_side&&s.move>.5&&!(e.stunned>0||e.frozen>0)&&D.sheets['walk_'+s.dir]);/* R1439 피격 시트 없는 몹이 걷는 중 맞으면 대기 시트로 미끄러지지 않고 걷기 유지 */if(u35&&s.ref&&s.ref.prov)adopt35(e,s,D);
@@ -281,7 +285,7 @@ function post(e,cmds,st0){const D=entry(e);if(!D)return;stats.posts++;const s=st
  /* 대기 시트가 없는 보스가 서 있는데 엔진이 대기 그림이 아닌 그림(패턴 연출 그림 — 분노의 귀 p2 연기 손 같은 다른 형체)을 몸으로 그리면 마지막 대기 그림 유지(R1377b QA) */
  const odd=!D.anyRef&&!a&&!hurt&&k==='idle_side'&&!idleOf(D,c);
  if(!S){if((odd||blocked(D,c))&&holdIdle(e,s,c,cmds,st0,k.split('_')[0],a)){last={id:e.nativeId,k,hold:true};return;}const fit=!idleOf(D,c)&&fitEngine(e,s,c);last={id:e.nativeId,why:'no-sheet',k,fit};return;}
- if(place(e,s,D,c,S,f,sg,cmds,st0)){if(D.full)juice(e,s,c,a,hurt,k,sg,t);/* R1472 맞는 순간 멈칫(몸만 90ms 떪) */try{const M=M72();if(M)M.after(e,c,k.startsWith('atk')?a:null,k.startsWith('hit')&&hurt,t);}catch(_){}stats[k.split('_')[0]]++;last={id:e.nativeId,k,f,flip:sg<0};}}
+ if(place(e,s,D,c,S,f,sg,cmds,st0)){s.fin=[S,f,sg];if(D.full)juice(e,s,c,a,hurt,k,sg,t);/* R1472 맞는 순간 멈칫(몸만 90ms 떪) */try{const M=M72();if(M)M.after(e,c,k.startsWith('atk')?a:null,k.startsWith('hit')&&hurt,t);}catch(_){}stats[k.split('_')[0]]++;last={id:e.nativeId,k,f,flip:sg<0};}}
 /* R1395 7분야 QA(#1145): full 몹은 칸 위에 몸짓을 더한다(발 줄 고정) — 대기 숨쉬기(키 ±1.2%), 피격 뒤로 젖힘(7°·키 4% 밀림, 0.15초에 걸쳐 풀림),
    공격 앞으로 들이밂(준비 때 살짝 물러났다가 때리는 순간 키 6% 영웅 쪽, 위·아래는 4%). 시트 칸만으로는 0.3·0.7 이 비슷해 보이던 것 */
 function juice(e,s,c,a,hurt,k,sg,t){const V=c.r1377Vis,F=c.r1377Foot;if(!(V>0)||!F)return;const fx=F[0],fy=F[1];let ang=0,dx=0,dy=0,sy=1,sx=1;
