@@ -1,0 +1,1 @@
+ slothMan:{name:'나태에 잠식된 남자',zone:'ep1b02',old:'r1382:slothMan',glb:'assets/r1590/ep1b02-boss-sloth-man.glb',fit:2.76,size:/005-man-consumed-by-sloth|b02-boss/,melee:['atk1','atk2'],cast:'cast',box:6.0,mid:1.3,tight:3.6,max:1536,ash:[2.35,1.05],hold:3.8,gone:'saturate(.95) contrast(1.03)'},
