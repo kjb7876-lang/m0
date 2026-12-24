@@ -20,7 +20,7 @@ def Z(k,**o):
 def wall_(S,z,a,near,side,**k): return must(S.wall('rb_'+a,near,side,**{'maxd':2.6,**k}),a,near)
 face=lambda dx,dy:('w' if dx>0 else 'e') if abs(dx)>abs(dy) else ('n' if dy>0 else 's')   # (dx,dy) 쪽을 보는 그림
 def ob(z,a,x,y,pad=-.06,**k): obj(z,'rb_'+a,x,y,pad=pad,**k)
-RAW={'rb_plazaclock':0xf4f0ea,'rb_scraps':0xb0a8a0,'rb_snowblown':0xb4bcc8,'rb_snowpatch':0xb0b8c4,'rb_addressfall':0xc0b8ac,'rb_names':0xc4b4b0,'rb_names2':0xc4b4b0,'rb_clothtorn':0xaaa6a4,'rb_redcarpet':0xb0a6a6,'rb_snowfield':0xa4acb8,'rb_unpainted':0xf0e8dc,'rb_unpainted2':0xf0e8dc}   # 빛깔이 뜻을 갖는 깔개: 잉크 물들임 없이 제 빛깔로
+RAW={'rb_plazaclock':0xf4f0ea,'rb_scraps':0xb0a8a0,'rb_snowblown':0xf0ece6,'rb_snowpatch':0xf4f0ea,'rb_addressfall':0xc0b8ac,'rb_names':0xc4b4b0,'rb_names2':0xc4b4b0,'rb_clothtorn':0xaaa6a4,'rb_redcarpet':0xb0a6a6,'rb_snowfield':0xfff6ea,'rb_unpainted':0xf0e8dc,'rb_unpainted2':0xf0e8dc}   # 빛깔이 뜻을 갖는 깔개: 잉크 물들임 없이 제 빛깔로
 def mat_(z,n,*a,**k):
     if n in RAW and 'raw' not in k: k=dict(k,raw=1,color=RAW[n])
     _mat(z,n,*a,**k)
@@ -31,7 +31,7 @@ def r1():
     # 북쪽 벽: 물감으로 그린 성문 · 선로와 녹은 시계
     wall_(H,z,'paintgate',(7.2,3),'n',maxd=2.2);light(z,7.2,5.4,3.6,.40,GOLD)
     p=must(H.wall('rb_meltschool',(17.6,3),'n',maxd=1.6,hang=.0),'시계');light(z,17.6,5.0,3.0,.34,BONE)
-    for i,x in enumerate((12.4,14.4,16.4,18.4,20.4,22.4,24.4,26.4)): ob(z,'railhand_n' if i==3 else 'rail_n',x,5.7,pad=-.02)
+    for i,x in enumerate((12.4,14.4,16.4,18.4,20.4,22.4,24.4)): ob(z,'railhand_n' if i==3 else 'rail_n',x,5.7,pad=-.02)
     must(H.wall('rb_stnsign',(23.4,3),'n',maxd=1.6,hang=1.0),'역 이름');must(H.wall('rb_routemap',(27.2,3),'n',maxd=1.6,hang=.75),'노선도')
     mat_(z,'rb_veins',17.4,8.7,7,4.6,raw=1);mat_(z,'rb_veins2',22.8,8.4,5.4,4.0,flip=1,raw=1)
     # 두 의자와 세 컵, 그 곁의 거치대
@@ -41,9 +41,9 @@ def r1():
     for x,y in((9.4,10.6),(9.4,19.4),(25.6,10.6),(25.6,19.4)): ob(z,'tilecol',x,y,pad=-.02)
     ob(z,'hallbench1_n',13.4,22.2);ob(z,'hallbench0_n',21.4,22.2);ob(z,'lostcase',5.0,22.9,pad=-.10);ob(z,'lostcase',23.8,23.4,pad=-.10)
     for x,y,t in((8.6,15.6,0),(21.6,16.9,0),(12.2,18.4,1),(27.6,14.2,1)): (turned(z,'rb_wetfeet',x,y,6.4,1.3) if t else mat_(z,'rb_wetfeet',x,y,6.4,1.3))
-    for x,y in((9.6,14.6),(22.8,14.6),(16.6,20.4)): z.put('rb_hang_fluor',x,y);light(z,x,y+.2,4.4,.15,MIST)
+    for x,y in((9.6,14.6),(23.4,17.8),(16.6,20.4)): z.put('rb_hang_fluor',x,y,up=34);light(z,x,y+.2,4.4,.15,MIST)
     # 매표소
-    wall_(S,z,'ticketwin',(38.6,16),'n',maxd=3);light(z,38.8,18.6,3.0,.40,WARM);must(H.wall('rb_routemap',(43.6,16),'n',maxd=2.4,hang=.75),'매표소 노선도');ob(z,'tilecol',36.6,17.6,pad=-.02);ob(z,'lostcase',45.2,20.8,pad=-.10);z.put('rb_hang_fluor',40.8,21.6);light(z,40.8,21.8,4.4,.16,MIST);ob(z,'hallbench0_w',36.0,25.0) if 0 else None
+    wall_(S,z,'ticketwin',(38.6,16),'n',maxd=3);light(z,38.8,18.6,3.0,.40,WARM);must(H.wall('rb_routemap',(43.6,16),'n',maxd=2.4,hang=.75),'매표소 노선도');ob(z,'tilecol',36.6,17.6,pad=-.02);ob(z,'lostcase',45.2,20.8,pad=-.10);z.put('rb_hang_fluor',40.8,21.6,up=34);light(z,40.8,21.8,4.4,.16,MIST);ob(z,'hallbench0_w',36.0,25.0) if 0 else None
     z.d['clue']='stone';z.edge(3.0,.34);z.d['dark']=0x07090a;return z
 def r2():
     """성문과 군단: 유화로 덧칠한 성 앞마당. 내성 문 하나가 북쪽에 열리고, 얼굴 없는 기계 군단은 멀찍이 떨어진 두 의자 앞에서 멈춰 섰다"""
@@ -79,7 +79,7 @@ def r3():
     # 구급함 거치대의 방
     ob(z,'cradlemed_w',22.6,31.4);light(z,23.2,31.6,2.8,.40,COLD);ob(z,'paintcan',34.4,28.6,pad=-.10);mat_(z,'rb_unpainted2',30.4,33.0,6.4,5.0,flip=1,raw=1,color=0xa8a298);mat_(z,'rb_wetfeet',16.4,21.6,6.4,1.3);mat_(z,'rb_wetfeet',38.6,21.2,6.4,1.3);S.wall('rb_pipes',(21,28.6),'w',maxd=2);S.wall('rb_radiator',(21,34.2),'w',maxd=2);S.wall('rb_radiator',(34.6,27),'n',maxd=1.8)
     # 모퉁이의 눈 쌓인 잔
-    ob(z,'snowglass',60.2,17.8,pad=-.06);light(z,60.2,18.2,2.8,.46,BLUE);mat_(z,'rb_snowpatch',59.4,18.6,3.0,2.4);mat_(z,'rb_snowpatch',55.6,22.4,3.0,2.4,flip=1)
+    ob(z,'snowglass',60.2,17.8,pad=-.06);light(z,60.2,18.2,2.8,.36,BLUE);mat_(z,'rb_snowpatch',59.4,18.6,3.0,2.4);mat_(z,'rb_snowpatch',55.6,22.4,3.0,2.4,flip=1)
     for x,y in((13.0,20.6),(26.0,20.4),(46.0,19.8),(28.6,31.4)): z.put('rb_hang_work',x,y,up=30);light(z,x,y+.2,3.8,.15,BONE)
     z.d['clue']='stone';z.edge(2.8,.36);z.d['dark']=0x07080a;return z
 def r4():
@@ -91,14 +91,14 @@ def r4():
     ob(z,'fallcleaver_n',X[-1]+2.75,Y+.1,pad=-.06);light(z,X[-1]+2.7,Y+.9,3.0,.30,BONE)
     for x in(15.6,21.4,29.6): z.put('rb_hang_shade',x,Y+.1,up=30);light(z,x,Y+.5,3.6,.40,WARM)
     # 눈보라가 드는 술집 문
-    p=wall_(H,z,'snowdoor',(24.2,3),'n');mat_(z,'rb_snowblown',p[0],p[1]+2.4,8,5);light(z,p[0],p[1]+1.4,3.8,.46,BLUE);mat_(z,'rb_scraps',p[0]+3.6,p[1]+4.2,5,3.4);mat_(z,'rb_scraps',20.6,14.6,5,3.4,flip=1);turned(z,'rb_scraps',30.4,15.4,5,3.4)
-    for k,x,y in((0,20.0,5.6),(1,28.6,5.0),(0,33.8,8.0),(1,12.2,15.2),(0,26.4,15.6),(1,18.4,19.8)): ob(z,'blueflake%d'%k,x,y,pad=-.10);light(z,x,y+.2,1.8,.34,BLUE)
+    p=wall_(H,z,'snowdoor',(24.2,3),'n');mat_(z,'rb_snowblown',p[0],p[1]+2.4,8,5);light(z,p[0],p[1]+1.4,3.8,.38,BLUE);mat_(z,'rb_scraps',p[0]+3.6,p[1]+4.2,5,3.4);mat_(z,'rb_scraps',20.6,14.6,5,3.4,flip=1);turned(z,'rb_scraps',30.4,15.4,5,3.4)
+    for k,x,y in((0,20.0,5.6),(1,28.6,5.0),(0,33.8,8.0),(1,12.2,15.2),(0,26.4,15.6),(1,18.4,19.8)): ob(z,'blueflake%d'%k,x,y,pad=-.10);light(z,x,y+.2,1.9,.22,BLUE)
     # 술집 쪽 남쪽 홀
     many(z,(('rb_tavtable0',8.4,17.4),('rb_tavtable1',14.2,24.2),('rb_tavtable0',22.6,26.0),('rb_tavtable1',30.8,22.4),('rb_tavtable0',36.6,28.0)),pad=-.08)
     wall_(S,z,'barrel',(3,24.4),'w') if 0 else ob(z,'barrel',5.4,27.4);ob(z,'barrel',5.2,13.6);ob(z,'barrel',37.6,5.2)
     ob(z,'chefshade_n',35.0,5.2);ob(z,'chefshade_w',5.0,20.6);ob(z,'chefshade_n',52.3,21.4);wall_(H,z,'potrack',(12.6,3),'n',hang=1.25);wall_(H,z,'potrack',(3,10.4),'w',hang=1.25);z.put('rb_hang_shade',14.4,24.2,up=30);light(z,14.4,24.4,3.2,.30,WARM);z.put('rb_hang_shade',30.8,22.4,up=30);light(z,30.8,22.6,3.2,.30,WARM)
     # 호텔 주방
-    p=wall_(S,z,'range',(50.0,18),'n');light(z,p[0],p[1]+1.4,3.0,.34,BLUE);wall_(S,z,'passshelf',(54.6,18),'n');wall_(S,z,'sink',(58.6,18),'n');wall_(S,z,'cleancart',(47,20.2),'w',maxd=2.2);ob(z,'barrel',59.6,30.0) if 0 else None;ob(z,'cleancart_n',60.6,23.4);z.put('rb_hang_shade',56.4,24.4,up=30);light(z,56.4,24.7,3.8,.18,BONE)
+    p=wall_(S,z,'range',(50.0,18),'n');light(z,p[0],p[1]+1.4,3.0,.30,BLUE);wall_(S,z,'passshelf',(54.6,18),'n');wall_(S,z,'sink',(58.6,18),'n');wall_(S,z,'cleancart',(47,20.2),'w',maxd=2.2);ob(z,'barrel',59.6,30.0) if 0 else None;ob(z,'cleancart_n',60.6,23.4);z.put('rb_hang_shade',56.4,24.4,up=30);light(z,56.4,24.7,3.8,.18,BONE)
     z.d['clue']='stone';z.edge(3.4,.40);z.d['dark']=0x0a0605;return z
 def r5():
     """방화문 두 화재: 새빛호텔 7층 복도. 한 방화문 너머는 불타는 경성의 관사, 다른 문 너머는 검은 연기. 마네의 병실과 술집의 큰 거울이 한 복도에 이어진다"""
@@ -109,7 +109,7 @@ def r5():
     wall_(H,z,'extcab',(36.4,17),'n',maxd=1.6,hang=.55);wall_(H,z,'extcab',(60.8,17),'n',maxd=1.6,hang=.55);wall_(S,z,'linen',(26.3,17),'n',maxd=1.4)
     # 불타는 관사의 방
     wall_(S,z,'burnsofa',(11.4,3),'n');wall_(S,z,'burnscreen',(17.2,3),'n');wall_(S,z,'burndesk',(6,8.6),'w');ob(z,'fallbeam',17.6,12.6,pad=-.08)
-    for k,x,y in((0,14.2,5.4),(1,8.4,5.6),(2,18.4,7.6)): mat_(z,'embers',x,y+.1,3.6,3.0);flame(z,k,x,y);a=meta('s5_fire%da'%k);z.solid(x+a[0],y+a[2],x+a[1],y+a[3]);light(z,x+.1,y+.3,3.2,.42,EMBER)
+    for k,x,y in((0,14.8,7.2),(1,8.4,5.6),(2,10.6,12.2)): mat_(z,'embers',x,y+.1,3.6,3.0);flame(z,k,x,y);a=meta('s5_fire%da'%k);z.solid(x+a[0],y+a[2],x+a[1],y+a[3]);light(z,x+.1,y+.3,3.2,.42,EMBER)
     # 마네의 병실
     ob(z,'sickbed_w',25.2,31.2);ob(z,'bedchair_n',25.8,29.4) if 0 else ob(z,'bedchair_e',27.4,31.6);ob(z,'lilac',24.2,33.2,pad=-.04);light(z,24.4,33.4,2.6,.46,BONE);ob(z,'easel_n',33.8,29.6)
     # 술집의 큰 거울
@@ -125,7 +125,7 @@ def r6():
     p=wall_(S,z,'jamdoor',(3,16.6),'w',maxd=2.6);light(z,p[0]+1.4,p[1],3.6,.48,EMBER)
     # 박수 치는 손님들: 둘레에서 가운데를 본다
     for i,(k,q,r) in enumerate(((0,-10,11.4),(1,16,11.6),(2,66,11.4),(0,90,11.0),(1,114,11.6),(2,158,11.4),(1,202,11.6))): x,y=cx+r*math.cos(math.radians(q)),cy+r*math.sin(math.radians(q));ob(z,'clapper%d_%s'%(k,face(cx-x,cy-y)),x,y,pad=-.08)
-    for k,x,y in((0,8.8,9.6),(1,26.6,10.4),(0,5.6,24.4)): z.put('rb_hang_tier%d_n'%k,x,y,up=64)
+    for k,x,y in((0,8.8,9.6),(1,26.6,10.4),(0,7.2,24.0)): z.put('rb_hang_tier%d_n'%k,x,y,up=64)
     for k,x,y,f in((0,10.4,18.6,0),(1,24.4,16.4,1),(0,17.0,25.0,2)): z.put('rb_hang_knives%d'%k,x,y);mat_(z,('rb_names2','rb_names','rb_scraps')[f],x,y+.2,*((5.6,4.2),(6.6,4.6),(4.6,3.4))[f],**({'flip':1} if f==2 else {}));light(z,x,y+.3,2.8,.26,RED)
     ob(z,'tornchair',12.0,8.4,pad=-.10);ob(z,'tornchair',22.6,12.6,pad=-.10)
     # 같은 집의 앞방과 층계참
@@ -162,16 +162,16 @@ def rG():
     z=Z('G');K=keepof(z,[(59.06,59.06,3.6),(56.81,53.81,2.0),(14.06,14.06,3.6)]+[(c,c,3.0) for c in range(16,58,3)]);S=Slots(z,K)
     for k,c,d in((0,19.4,7.0),(1,27.4,6.5),(2,34.0,7.4),(0,41.0,6.7),(1,49.6,7.2)): ob(z,'wallfrag%d_w'%k,*P(c,d),pad=-.02)
     for k,c,d in((1,21.2,-7.2),(2,28.0,-6.8),(0,36.0,-7.4),(1,42.6,-6.8),(2,50.4,-7.2)): ob(z,'shopfrag%d_n'%k,*P(c,d),pad=-.02)
-    for a,c,d in(('gaslamp',24.4,-5.4),('gaslamp',39.2,-5.4),('gaslamp',54.0,-6.6),('bellcart',30.6,5.6),('bellcart',52.8,6.0),('deskbell_w',45.4,6.2),('snowbank0',14.4,-7.0),('snowbank1',32.0,-3.9),('snowbank0',46.4,-3.9),('snowbank1',38.2,4.5),('snowbank0',14.0,6.6),('snowbank1',56.6,7.2)): ob(z,a,*P(c,d),pad=-.08)
+    for a,c,d in(('gaslamp',24.4,-5.4),('gaslamp',39.2,-5.4),('gaslamp',54.6,-5.0),('bellcart',30.6,5.6),('bellcart',52.8,6.0),('deskbell_w',45.4,4.8),('snowbank0',14.4,-7.0),('snowbank1',32.0,-3.9),('snowbank0',46.4,-3.9),('snowbank1',38.2,4.5),('snowbank0',14.0,6.6),('snowbank1',56.6,7.2)): ob(z,a,*P(c,d),pad=-.08)
     for c in(24.4,39.2): x,y=P(c,-5.4);light(z,x+.1,y+.3,3.6,.40,WARM)
-    x,y=P(54.0,-6.6);light(z,x+.1,y+.3,3.4,.38,WARM)
+    x,y=P(54.6,-5.0);light(z,x+.1,y+.3,3.4,.38,WARM)
     for c,d in((19.4,7.0),(41.0,6.7)): x,y=P(c,d);light(z,x+1.0,y,3.2,.36,GOLD)
     for c,d in((21.2,-7.2),(42.6,-6.8)): x,y=P(c,d);light(z,x,y+1.2,3.2,.36,WARM)
     for c,d,t in((18.6,-1.6,0),(23.1,.5,1),(31.2,1.5,1),(35.7,-.6,0),(40.2,1.5,1),(47.6,-1.4,0),(52.1,.7,1)): x,y=P(c,d);(turned if t else mat_)(z,'rb_redcarpet',x,y,9,4.2,**({'flip':1} if d>1 or c>47 else {}))   # 꺾인 복도처럼 이어지다 두 번 끊긴다
     for c,d,t,f in((15.6,-4.6,0,0),(23.6,4.4,1,0),(30.0,-4.6,0,1),(37.0,4.6,1,1),(44.4,-4.8,0,0),(51.6,4.4,1,0),(57.0,-3.6,0,1)): x,y=P(c,d);(turned(z,'rb_snowfield',x,y,11,7,**({'flip':1} if f else {})) if t else mat_(z,'rb_snowfield',x,y,11,7,**({'flip':1} if f else {})))
     light(z,59.0,59.2,4.4,.32,MIST);light(z,14.0,14.2,4.0,.30,GOLD);light(z,30.0,30.0,6.4,.07,NIGHT);light(z,47.0,47.0,6.4,.07,NIGHT)
     z.d['clue']='stone';z.edge(3.6,.38);z.d['dark']=0x08070c;return z
-TONE={'1':(82,(.95,1.02,.98),(222,234,226)),'2':(76,(1.05,.99,.95),(240,226,212)),'3':(80,(.98,1.0,1.02),(226,230,234)),'4':(74,(1.08,.97,.90),(244,218,198)),'5':(76,(1.08,.95,.94),(246,220,212)),'6':(74,(1.07,.96,.97),(240,214,214)),'B':(94,(.97,1.0,1.04),(232,238,246)),'D':(84,(1.04,1.0,.90),(246,236,210)),'G':(78,(.98,.98,1.06),(230,226,242))}
+TONE={'1':(82,(.95,1.02,.98),(222,234,226)),'2':(76,(1.05,.99,.95),(240,226,212)),'3':(80,(.98,1.0,1.02),(226,230,234)),'4':(74,(1.08,.97,.90),(244,218,198)),'5':(76,(1.08,.95,.94),(246,220,212)),'6':(74,(1.07,.96,.97),(240,214,214)),'B':(83,(.97,1.0,1.04),(232,238,246)),'D':(82,(1.04,1.0,.90),(246,236,210)),'G':(78,(.98,.98,1.06),(230,226,242))}
 EXTRA={'2':[(32.5,32.5,7.4)]+[(31.3,q,1.3) for q in range(7,26,2)],'6':[(17.25,17.25,4.3)],'B':[(30.5,30.5,8.2)],'D':[(59.06,59.06,3.3),(54.19,54.19,2.3)],'G':[(59.06,59.06,3.3),(14.06,14.06,3.3)]}
 FIX={'1':('paintgate','oldchair','cuptable','rail','meltschool','tilecol','ticketwin'),'2':('keepgate','oldchair','knight','castletable'),'3':('darkwin','litwin','goldpaint','drapery','oldchair'),'4':('feast','officer','fallcleaver','snowdoor'),'5':('burndoor','smokedoor','roomdoor','barmirror','sickbed','bedchair','_fire'),'6':('mirror','thicktable','chopboard','jamdoor'),'B':('stnfront','plazalamp'),'D':('framegate',),'G':('wallfrag','shopfrag')}
 def zones(tab):
