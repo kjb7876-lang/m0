@@ -34779,8 +34779,8 @@
     },
     {
       "path": "assets/r1590/ep1b06-boss-general-manager.glb",
-      "bytes": 934456,
-      "sha256": "f41608f23936de7d5a1427fa6bf643ff61219534923ce6008917eeaae2e1b7c2"
+      "bytes": 934452,
+      "sha256": "bded965671c502ecc5812f1036df28ea192781608a6b947e94efb9d8d0a05230"
     },
     {
       "path": "assets/r1590/ep1b06-boss-white-guest.glb",
@@ -94559,7 +94559,7 @@
     }
   ],
   "fileCount": 18911,
-  "totalBytes": 2563406033,
+  "totalBytes": 2563406029,
   "webHTMLSha256": "8e701c509f5387d4608f44fa0355b97528114ab192163328400a79c1fdc273ec",
   "largest": [
     {
