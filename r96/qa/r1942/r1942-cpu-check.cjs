@@ -25,8 +25,8 @@ const B={
   hide:{},at:{atk2:.86},hit:{atk1:{re:/^ndt$/,near:1.2,far:2.0,low:.75,high:1.45},atk2:{re:/^hand[RL]$|^(ix|md|rg|pk)\d[RL]$/,near:.75,far:1.6,low:.3,high:1.2}},
   held:{re:/^hand[RL]$/,clips:['idle','walk','turn'],y:1.22,free:'death',low:.75},grow:{re:/^ndt$/,root:/^ndl$/,clip:'atk1',out:.25,shut:.05},kneel:{top:1.15,ratio:.70,head:1.05},head:/^head$/},
  // 검은 고리: 여덟 조각으로 갈라지는 태엽 고리. 덫처럼 엎어질 때 구멍 자리가 비어 영웅이 갇히고, 망치 공격은 죔쇠가 앞 바닥에 닿고, 되감는 기술은 돌던 조각이 닿는 순간 제자리로 돌아온다. 도는 톱니는 이 수만큼 돌아간 채 이어져도 같은 모습이다
- '검은 고리':{glb:'assets/r1590/samong-s03-boss-black-loop.glb',clips:['idle','walk','turn','atk1','atk1m','atk2','atk2m','cast','hit','death'],loops:['idle','walk','turn'],
-  hide:{},at:{atk2:.86,atk2m:.86},spin:{gear:30,jaw:2,jawB:2,g0:11,g1:12,g2:11,g3:10,g4:11,g5:12,eg:13},
+ '검은 고리':{glb:'assets/r1590/samong-s03-boss-black-loop.glb',clips:['idle','walk','turn','atk1','atk1m','atk2','atk2m','cast','castm','hit','death'],loops:['idle','walk','turn'],
+  show:{b:'ring',clips:{cast:-1,castm:1},at:[.50,.74,.98],deg:[22,42]},rise:{b:'hips',clips:['atk1','atk1m'],at:.62,up:.18},hide:{},at:{atk2:.86,atk2m:.86},spin:{gear:30,jaw:2,jawB:2,g0:11,g1:12,g2:11,g3:10,g4:11,g5:12,eg:13},
   hit:{atk2:{re:/^ck0$/,near:1.3,far:2.1,low:.2,high:.65},atk2m:{re:/^ck1$/,near:1.3,far:2.1,low:.2,high:.65}},
   trap:{clips:['atk1','atk1m'],at:.86,z:[1.0,1.6],hole:.40,top:.95,open:[.62,.10]},rewind:{clip:'cast',far:[.74,80],home:.98},plant:{clip:'walk',st:[.08,.50],slip:.30},head:/^gear$/,fall:{top:1.05,head:.50}},
 };
@@ -61,6 +61,8 @@ const B={
   /* 엎어지는 덫: 닿는 순간 납작하고, 가운데 구멍(영웅 자리)에 꼭짓점이 하나도 없고, 그 앞에는 조각이 벌어져 있다 */
   const rim=P=>{const g=pick(P,/^gear$/),c=[0,1,2].map(j=>g.reduce((a,p)=>a+p[j],0)/g.length);return [c,pick(P,/^sg\d$/).reduce((a,p)=>a+Math.hypot(p[0]-c[0],p[1]-c[1],p[2]-c[2]),0)/own.filter(n=>/^sg\d$/.test(n)).length];};
   if(k.trap){const q=k.trap,r0=rim(all.idle[0])[1];for(const c of q.clips){const P=pose(c,q.at),[m,r1]=rim(P),hole=P.filter(p=>Math.hypot(p[0]-m[0],p[2]-m[2])<q.hole).length,r9=rim(pose(c,q.open[0]))[1];ok(m[2]>=q.z[0]&&m[2]<=q.z[1]&&Math.abs(m[0])<.15,t(c+' 이 닿는 순간 구멍 가운데가 영웅 자리 앞 '+q.z.join('~')+' m'),m.map(r2));ok(hole===0&&max(P,p=>p[1])<q.top,t(c+' 이 닿는 순간 납작하게 엎어지고 구멍 안이 비어 있음'),[hole,r2(max(P,p=>p[1]))]);ok(r9-r0>=q.open[1]&&r1-r0<.03,t(c+' 전에 여덟 조각이 벌어졌다가 닿는 순간 닫힘'),[r2(r0),r2(r9),r2(r1)]);}}
+  if(k.show){const q=k.show,b=X[0].skeleton.bones.find(b=>b.name===q.b);for(const [c,sg] of Object.entries(q.clips)){const a=q.at.map(t9=>{pose(c,t9);const v=new T.Vector3(0,0,1).applyQuaternion(b.getWorldQuaternion(new T.Quaternion()));return Math.atan2(v.x,v.z)*180/Math.PI*sg;});ok(a.every(d=>d>=q.deg[0]&&d<=q.deg[1]),t(c+' 은 떠오를 때부터 꽂힐 때까지 거울이 보이게 화면 쪽으로 '+q.deg.join('~')+'도'),a.map(r2));}}
+  if(k.rise){const q=k.rise,b=X[0].skeleton.bones.find(b=>b.name===q.b),lo=(c,t9)=>-max(pose(c,t9),p=>-p[1]);for(const c of q.clips){const h=lo(c,q.at);ok(h>=q.up,t(c+' 은 덮치기 전에 바닥에서 '+q.up+' m 넘게 떠올라 엎어진 모습과 구별됨'),r2(h));}}
   if(k.rewind){const q=k.rewind,bn=X[0].skeleton.bones,ring=bn.find(b=>b.name==='ring'),seg=bn.filter(b=>/^sg\d$/.test(b.name)),home=seg.map(b=>b.position.clone()),at9=t9=>{pose(q.clip,t9);return seg.map((b,i)=>[Math.abs(Math.atan2(b.position.y,b.position.x)-Math.atan2(home[i].y,home[i].x)),b.position.length(),b.position.distanceTo(home[i])]);};pose('idle',0);seg.forEach((b,i)=>home[i].copy(b.position));
    const a=at9(q.far[0]).map(x=>{let d=x[0]*180/Math.PI;return Math.min(d,360-d);}),b=at9(q.home).map(x=>x[2]);ok(ring&&seg.length===8&&a.every(x=>x>=q.far[1]),t(q.clip+' 에서 여덟 조각이 거꾸로 돌아가 있다가(도)'),a.map(Math.round));ok(b.every(x=>x<.03),t(q.clip+' 이 닿는 순간 모두 처음 자리로 돌아옴(m)'),b.map(r2));}
   /* 무거운 것이 미끄러져 다니면 떠 보인다: 땅에 닿아 있는 꼭짓점은 그 순간 땅에 대해 멈춰 있어야 한다(구르는 것은 괜찮다) */
