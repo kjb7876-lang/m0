@@ -48,6 +48,17 @@ for(const hero of ['hwando','slayer']){const ko=hero==='hwando'?'환도(EGO 포�
   {const x=world({hero});x.E.mk('a',1.2);x.E.mk('b',1.5,.5);x.E.mk('c',1.5,-.6);swing(x,1);ok(`${ko}: 칼 앞의 여러 적은 함께 맞는다`,['a','b','c'].every(k=>count(x,k)===1));}
   {const x=world({hero});x.E.mk('far',3);x.E.mk('near',1.3,.3);x.E.setTarget('far');swing(x,1);ok(`${ko}: 멀리 있는 적을 골라 두어도 칼이 닿는 적을 친다`,count(x,'near')===1&&count(x,'far')===0,x.E.hits);}
   {const x=world({hero});x.E.mk('a',2.6);x.E.attack(false);ok(`${ko}: 자동 공격은 칼이 안 닿으면 허공을 베지 않는다`,x.E.player.combo===0);}
+  /* 칼끝이 몸에만 닿는 자리(가운데까지 1.9~2.21칸): 반자동은 스스로 걷지 않으므로(R705) 그 자리에서 쳐야 한다 */
+  for(const [d,ang] of [[1.95,0],[2.0,1.9],[2.2,-2.4]]){const x=world({hero});x.E.mk('a',d,ang);x.E.attack(false);ok(`${ko}: 자동 공격도 몸이 칼끝에 닿는 ${d}칸 적은 친다`,x.E.player.combo===1&&count(x,'a')===1,[x.E.player.combo,x.E.hits]);}
+  {const x=world({hero});x.E.mk('a',REACH+RAD+.02);x.E.attack(false);ok(`${ko}: 경계 바로 밖 2.23칸은 자동 공격이 나가지 않는다`,x.E.player.combo===0&&!x.E.hits.length);}
+  {const x=world({hero}),y=world({hero});x.E.mk('big',2.44,0,{radius:.55});x.E.attack(false);y.E.mk('big',2.47,0,{radius:.55});y.E.attack(false);ok(`${ko}: 큰 적(반지름 .55)은 2.44칸까지 맞고 2.47칸은 안 맞는다`,count(x,'big')===1&&!y.E.hits.length&&y.E.player.combo===0,[x.E.hits,y.E.hits]);}
+  {const x=world({hero});x.E.mk('a',2.15);x.E.mk('b',2.4,.3);x.E.mk('c',2.3,-.3);for(let i=0;i<12;i++)x.E.attack(false);ok(`${ko}: 2.15칸 적을 치는 동안(강타 포함) 옆의 2.3·2.4칸 적은 안 맞는다`,count(x,'a')>=12&&!count(x,'b')&&!count(x,'c'),x.E.hits.filter(h=>h.id!=='a'));}
+  {const x=world({hero});x.E.mk('big',2.4,0,{radius:.55});x.E.mk('small',2.3,2.2);for(let i=0;i<3;i++)x.E.attack(false);ok(`${ko}: 큰 적 때문에 늘어난 사거리로 칼이 안 닿는 작은 적(2.3칸)에게 헛칼질하지 않는다`,x.E.player.combo===count(x,'big')&&!count(x,'small'),[x.E.player.combo,x.E.hits]);}
+  {const x=world({hero});x.E.mk('big',2.3,0,{radius:.55});x.E.mk('small',2.4,2.2);x.E.setTarget('small');for(let i=0;i<3;i++)x.E.attack(false);ok(`${ko}: 칼이 안 닿는 적(2.4칸)을 골라 두어도 칼이 닿는 큰 적을 친다`,count(x,'big')>=3&&!count(x,'small'),[x.E.player.combo,x.E.hits]);}
+  {const x=world({hero});x.E.mk('a',2.15);x.E.mk('b',1.5,2);x.E.setTarget('a');x.E.attack(false);ok(`${ko}: 골라 둔 적이 칼끝에 닿으면 더 가까운 적보다 먼저 친다`,count(x,'a')===1,x.E.hits);}
+  {const x=world({hero,wall:true});x.E.mk('a',2.0);x.E.attack(false);ok(`${ko}: 벽 뒤 적에게는 늘어나지 않는다`,x.E.player.combo===0&&!x.E.hits.length);}
+  {const x=world({hero});x.E.mk('a',2.15);x.E.attack(false);ok(`${ko}: 치고 나면 사거리는 다시 ${REACH}칸`,x.E.HEROES[hero].range===REACH,x.E.HEROES[hero].range);}
+  {const x=world({hero,pre:"{const b=basicAttack;basicAttack=function(...a){const r=b.apply(this,a);hitEnemy(room.enemies.find(e=>e.id==='ring'),3,{kind:'skill'});return r;};}"});x.E.mk('a',2.15);x.E.mk('ring',2.35,2);x.E.attack(false);ok(`${ko}: 칼끝 바로 밖(2.35칸)이라도 기본 공격에 얹힌 스킬 피해는 맞는다`,count(x,'ring')===1,x.E.hits);}
   {const x=world({hero}),b=x.E.HEROES[hero],y=world({hero,on:false}).E.HEROES[hero];const {range:_,...p}=b,{range:__,...q}=y;ok(`${ko}: 사거리 말고 공격력·간격·종류는 그대로`,JSON.stringify(p)===JSON.stringify(q));}
   {const x=world({hero});x.E.mk('big',2.8,0,{radius:1.1});x.E.attack(true);ok(`${ko}: 몸집 큰 보스(반지름 1.1)는 몸 앞면이 닿으면 맞는다`,count(x,'big')===1);}});}
 T('스킬',()=>{
