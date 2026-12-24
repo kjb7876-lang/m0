@@ -38,6 +38,6 @@ if __name__=='__main__':
     import boss_mo as MO
     pl=dict(w=9.5,c=5.4,g=0,wind=.7,gm=.25,max=11,up=.8,taper=.92,fl=.015)
     CH=[('m1',{**pl,'max':8}),('m2',pl),('m3',pl),('m4',{**pl,'max':14}),('st',{**pl,'w':8.4,'c':5.8,'max':6}),('cp',{**pl,'max':9})]
-    A=[0,1,2];X=dict(foot=dict(p=[.02,-.10,.02],y=.12,l=.16,w=.14),names=dict(footL='ftL',footR='ftR'),shed=dict(atk1=[[.87,3,['handL'],1,.7,A]],atk2=[[.87,5,['handL'],1,1.,A]],cast=[[.99,5,['chest','head'],0,1.1,A]],hit=[[.03,3,['chest','m21'],-1,.7,A]],death=[[.05,3,['chest'],-1,.7,A],[.86,5,['chest','hips'],0,.9,A]]))
+    A=[0,1,2];X=dict(foot=dict(p=[.02,-.10,.02],y=.12,l=.16,w=.14),names=dict(footL='ftL',footR='ftR'),shed=dict(cast=[[.99,5,['chest','head'],0,1.1,A]],hit=[[.03,3,['chest','m21'],-1,.7,A]],death=[[.05,3,['chest'],-1,.7,A],[.86,5,['chest','hips'],0,.9,A]]))
     ch9=[dict(b=B.C.pc[n],**q) for n,q in CH];X['card']=dict(rest={v:B.C.rests(v,ch9) for v in B.VIS},keep='^(hips|th|sh|ft)',aim=.42,wind=dict(idle=.6,walk=1.1,death=.15,burst=1.7),grow=['foreL','handL'])   # 치는 순간 집게만 조금 커진다(가까이 다가오는 느낌, 바닥까지 닿게)
     B.save(MO,CH,X,reach=('handL','clO','clT','clS','handR'),kick=(('spine',.10,15,.34),('chest',.15,15,.32),('head',-.24,16,.28),('hrR',-.34,24,.12),('hrL',-.38,26,.12),('armR',.20,11,.26),('armL',.16,11,.26),('foreL',.12,10,.24)))

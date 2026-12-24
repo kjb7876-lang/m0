@@ -31,7 +31,7 @@ def idle(H,v):
         c=f(t,i);return kin9.hold(H,GP,v,H.legs(v,{k:np.asarray(c[k],float)-np.asarray(c0[k],float) for k in c}),'idle'+v)
     return h
 # ================= 걷기: 코어가 앞으로 쏠리면 넘어지지 않으려고 발이 따라 나간다. 디딜 때마다 코어가 툭 처졌다가 끌려 올라온다 =================
-TW,VW=1.36,.92
+TW,VW=1.64,.92
 def walk9(H,v):
     side=v=='S';A=VW*.88*TW*.6/2 if side else VW*TW*.6/2*.72
     up=dict(cR=.150,cL=-.170,yR=0.,yL=0.) if side else {};w=walk(H,v,TW,A,side,.13 if side else (.14 if v=='F' else .18),.030 if side else .034,1. if side else 2.0,up);g=1. if v=='F' else -1.

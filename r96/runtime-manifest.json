@@ -34784,13 +34784,13 @@
     },
     {
       "path": "assets/r1590/hando01-boss-signal-devourer.glb",
-      "bytes": 1282592,
-      "sha256": "c12d382ec0dd5f850ce0103b32f0ff0a84aac15f00809c8cac0acd29cfc8f450"
+      "bytes": 1280088,
+      "sha256": "5761b564afccd4e7c7db4af1ea464f4b49642d2b90bfadaa3261c7e4be1ef3f5"
     },
     {
       "path": "assets/r1590/hando02-boss-core-carrier.glb",
-      "bytes": 1339980,
-      "sha256": "934e80f140b34b1fd0541d6a782f17ff999e18b2814e58f464a7e311975fed1c"
+      "bytes": 1342332,
+      "sha256": "4b170d8f4b2ecfa5ecb9d1a086bc66be3dddfbb007b5ff308a85c1c8e796120e"
     },
     {
       "path": "assets/r1590/hando03-boss-nightmare-king.glb",
@@ -94569,7 +94569,7 @@
     }
   ],
   "fileCount": 18913,
-  "totalBytes": 2568085032,
+  "totalBytes": 2568084880,
   "webHTMLSha256": "8e701c509f5387d4608f44fa0355b97528114ab192163328400a79c1fdc273ec",
   "largest": [
     {

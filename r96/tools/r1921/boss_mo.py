@@ -73,9 +73,9 @@ def atk1(H,v):
         M=lambda **k:aim(H,'SA',**k)
         b=[(c1,M(up=38,fo=28,cl=16,x=-.04,y=.08,hips=11,spine=7,chest=13,head=-10,hrR=-8,hrL=8,clT=-16,clO=18,clS=-10,pinR=(0,0,0,0),footL=(.08,.10,6,0),footR=(.28,0,0,0),mU=(0,.05),mF=(0,0),mH=(0,0))),
            (.825,M(up=40,fo=-4,cl=-32,x=.16,y=.12,hips=11,spine=8,chest=15,head=-16,hrR=-5,hrL=5,clT=-10,clO=24,clS=-8,footL=(.22,.05,3,0),footR=(.33,0,0,0),pinR=(.6,.22,.06,0),mU=(.03,.09),mF=(.05,.02),mH=(.02,-.04))),
-           (HIT,M(up=25,fo=-68,cl=-90,x=.27,y=.085,hips=9,spine=7,chest=14,head=-23,hrR=5,hrL=-5,clT=22,clO=6,clS=12,footL=(.30,0,0,0),footR=(.36,0,0,0),pinR=(1,.28,.03,0),mU=(.04,.13),mF=(.11,-.03),mH=(.01,-.05))),
-           (.94,M(up=23,fo=-70,cl=-93,x=.28,y=.07,hips=8,spine=7,chest=13,head=-25,hrR=8,hrL=-7,clT=26,clO=2,clS=16,footL=(.30,0,0,0),footR=(.36,0,0,0),pinR=(1,.28,.02,0),mU=(.04,.13),mF=(.11,-.03),mH=(.01,-.05))),
-           (1.14,M(up=24,fo=-69,cl=-91,x=.28,y=.08,hips=9,spine=7,chest=13,head=-23,hrR=-2,hrL=2,clT=24,clO=4,clS=14,footL=(.30,0,0,0),footR=(.36,0,0,0),pinR=(1,.28,.03,0),mU=(.04,.13),mF=(.11,-.03),mH=(.01,-.05))),
+           (HIT,M(up=17,fo=-68,cl=-90,x=.27,y=.075,hips=9,spine=7,chest=14,head=-23,hrR=5,hrL=-5,clT=22,clO=6,clS=12,footL=(.30,0,0,0),footR=(.36,0,0,0),pinR=(1,.28,.03,0),mU=(.04,.13),mF=(.11,-.03),mH=(.01,-.05))),
+           (.94,M(up=15,fo=-70,cl=-93,x=.28,y=.06,hips=8,spine=7,chest=13,head=-25,hrR=8,hrL=-7,clT=26,clO=2,clS=16,footL=(.30,0,0,0),footR=(.36,0,0,0),pinR=(1,.28,.02,0),mU=(.04,.13),mF=(.11,-.03),mH=(.01,-.05))),
+           (1.14,M(up=16,fo=-69,cl=-91,x=.28,y=.07,hips=9,spine=7,chest=13,head=-23,hrR=-2,hrL=2,clT=24,clO=4,clS=14,footL=(.30,0,0,0),footR=(.36,0,0,0),pinR=(1,.28,.03,0),mU=(.04,.13),mF=(.11,-.03),mH=(.01,-.05))),
            (out,M(up=-4,fo=-46,cl=-76,x=.14,y=.03,hips=4,spine=3,chest=6,head=-8,hrR=-3,hrL=3,clT=6,clO=6,clS=6,footL=(.26,.05,4,0),footR=(.36,0,0,0),pinR=(1,.26,.04,0),mU=(0,.04),mF=(.02,0),mH=(0,-.02)))]
         N=lambda **k:aim(H,'S',**k)
         c=[(out,N(up=-20,fo=-40,cl=-72,x=.12,y=-.03,hips=-1,spine=-1,chest=-1,head=2,clT=2,clO=-2,pinR=(1,.0,0,0),footL=(-.16,.05,4,0),**L0)),
@@ -116,10 +116,10 @@ def atk2(H,v):
         M=lambda **k:aim(H,'SA',**k)
         b=[(c1,M(up=92,fo=64,cl=26,x=-.52,y=.12,hips=9,spine=6,chest=10,head=-10,hrR=-9,hrL=9,clT=-14,clO=16,clS=-10,footL=(-.26,.05,6,0),footR=(0,0,0,0),pinR=(0,0,0,0),mU=(0,0),mF=(0,0),mH=(0,0))),
            (.82,M(up=88,fo=24,cl=-26,x=-.56,y=.04,hips=2,spine=1,chest=1,head=-4,hrR=-6,hrL=6,clT=-22,clO=20,clS=-8,footL=(-.28,.02,3,0),pinR=(.6,-.18,.06,0),mU=(.03,.08),mF=(0,0),mH=(0,0))),
-           (HIT,M(up=75,fo=-67,cl=-98,x=-.56,y=-.065,hips=-6,spine=-5,chest=-9,head=2,hrR=7,hrL=-7,clT=-20,clO=18,footL=(-.28,0,0,0),pinR=(1,-.20,.03,0),mU=(.05,.15),mF=(.02,.02),mH=(.02,-.02))),
-           (.94,M(up=73,fo=-70,cl=-100,x=-.53,y=-.085,hips=-7,spine=-6,chest=-11,head=3,hrR=10,hrL=-9,clT=-18,clO=14,clS=4,footL=(-.28,0,0,0),pinR=(1,-.20,.02,0),mU=(.05,.15),mF=(.02,.02),mH=(.02,-.02))),
-           (1.04,M(up=75,fo=-68,cl=-99,x=-.54,y=-.075,hips=-6,spine=-5,chest=-9,head=2,hrR=-5,hrL=5,clT=-19,clO=16,clS=4,footL=(-.28,0,0,0),pinR=(1,-.20,.03,0),mU=(.05,.15),mF=(.02,.02),mH=(.02,-.02))),
-           (1.26,M(up=74,fo=-69,cl=-99,x=-.54,y=-.08,hips=-6,spine=-5,chest=-10,head=2,hrR=2,hrL=-2,clT=-18,clO=15,clS=3,footL=(-.28,0,0,0),pinR=(1,-.20,.03,0),mU=(.05,.15),mF=(.02,.02),mH=(.02,-.02))),
+           (HIT,M(up=75,fo=-67,cl=-98,x=-.64,y=-.065,hips=-6,spine=-5,chest=-9,head=2,hrR=7,hrL=-7,clT=-20,clO=18,footL=(-.28,0,0,0),pinR=(1,-.20,.03,0),mU=(.05,.15),mF=(.02,.02),mH=(.02,-.02))),
+           (.94,M(up=73,fo=-70,cl=-100,x=-.61,y=-.085,hips=-7,spine=-6,chest=-11,head=3,hrR=10,hrL=-9,clT=-18,clO=14,clS=4,footL=(-.28,0,0,0),pinR=(1,-.20,.02,0),mU=(.05,.15),mF=(.02,.02),mH=(.02,-.02))),
+           (1.04,M(up=75,fo=-68,cl=-99,x=-.62,y=-.075,hips=-6,spine=-5,chest=-9,head=2,hrR=-5,hrL=5,clT=-19,clO=16,clS=4,footL=(-.28,0,0,0),pinR=(1,-.20,.03,0),mU=(.05,.15),mF=(.02,.02),mH=(.02,-.02))),
+           (1.26,M(up=74,fo=-69,cl=-99,x=-.62,y=-.08,hips=-6,spine=-5,chest=-10,head=2,hrR=2,hrL=-2,clT=-18,clO=15,clS=3,footL=(-.28,0,0,0),pinR=(1,-.20,.03,0),mU=(.05,.15),mF=(.02,.02),mH=(.02,-.02))),
            (out,M(up=10,fo=-42,cl=-74,x=-.34,y=.02,hips=3,spine=2,chest=4,head=-3,hrR=0,hrL=0,clT=-8,clO=8,clS=0,footL=(-.18,.04,4,0),pinR=(1,-.10,.05,0),mU=(0,.02),mF=(0,0),mH=(0,0)))]
         N=lambda **k:aim(H,'S',**k)
         c=[(out,N(up=-12,fo=-38,cl=-70,x=-.14,y=.0,hips=3,spine=2,chest=3,head=-1,clT=2,clO=-2,pinR=(1,-.06,.02,0),footL=(-.24,.05,4,0),**L0)),
