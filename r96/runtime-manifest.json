@@ -38094,8 +38094,8 @@
     },
     {
       "path": "assets/r1810/stitched-herald.glb",
-      "bytes": 506976,
-      "sha256": "51767ceadbf59b9728e65e7ef9536fb7713b961d2df5388cd3fd7b0eb25a8f8d"
+      "bytes": 452076,
+      "sha256": "5e7eb624b54ad7fa8fb15b92de0ed833b40db8aca6122a3007878ddd4d2e48d7"
     },
     {
       "path": "assets/r184/s06/index.json",
@@ -91244,8 +91244,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 65355,
-      "sha256": "6667dd36b2504fc6c12843c0e20140c3190869e9c36f1f493ad9ba7aaeba5d6a"
+      "bytes": 65373,
+      "sha256": "d137a2b07469ad1845a5bc3619802e876d98ee70015cbb2f5afbe294156bd212"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -93154,7 +93154,7 @@
     }
   ],
   "fileCount": 18630,
-  "totalBytes": 2528751387,
+  "totalBytes": 2528696505,
   "webHTMLSha256": "8277ebb5fb8a7a0e22caad6475dea0bff37fbd8b5834b89fec2c4384585028e5",
   "largest": [
     {
