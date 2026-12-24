@@ -145,7 +145,7 @@ def rB():
     for x,y in((26.4,8.0),(35.6,8.0),(50.8,33.0),(45.8,42.4),(24.6,51.4),(53.6,44.0) if 0 else (52.4,28.0)): ob(z,'planter',x,y,pad=-.04)
     for x,y,t in((18.0,19.4,0),(43.6,24.6,1),(20.4,43.0,1),(47.4,50.4,0)): (turned(z,'rb_wetfeet',x,y,6.4,1.3) if t else mat_(z,'rb_wetfeet',x,y,6.4,1.3))
     light(z,C[0],C[1],7.4,.12,NIGHT)
-    z.d['clue']='stone';z.edge(4.6,.40);z.d['dark']=0x07090c;return z
+    z.d['clue']='stone';z.edge(3.8,.28);z.d['dark']=0x07090c;return z
 P=lambda c,d:(c-d,c+d)   # 길 가운데 c 에서 왼쪽(서쪽 벽 쪽)으로 d, 음수면 오른쪽(북쪽 벽 쪽)
 def rD():
     """그림 속 성길: 두꺼운 물감으로 칠한 길 양옆에 금빛 액자가 문처럼 서고, 칠하다 만 자리마다 바탕 천과 밑그림이 드러난다"""
@@ -156,7 +156,7 @@ def rD():
     for n,c,d,w,h,t in(('rb_unpainted',21.0,1.2,9,6,0),('rb_unpainted2',31.6,-3.2,6.4,5,1),('rb_unpainted',41.4,2.4,9,6,1),('rb_unpainted2',50.4,-3.6,6.4,5,0)): x,y=P(c,d);(turned(z,n,x,y,w,h) if t else mat_(z,n,x,y,w,h))
     mat_(z,'rb_spillsign',*P(34.8,-5.0),5.2,3.6);mat_(z,'rb_spillsign',*P(26.4,3.8),5.2,3.6,flip=1)
     light(z,59.0,59.2,4.6,.34,MIST);light(z,14.0,14.2,4.4,.20,GOLD);light(z,24.0,24.0,6.4,.07,NIGHT);light(z,42.0,42.0,6.4,.07,NIGHT)
-    z.d['clue']='rock';z.edge(3.2,.30);z.d['dark']=0x0b0906;return z
+    z.d['clue']='rock';z.edge(2.8,.22);z.d['dark']=0x0b0906;return z
 def rG():
     """두 시대가 겹친 길: 왼쪽에는 새빛호텔 7층 복도의 벽 토막들이, 오른쪽에는 경성 골목의 처마들이 눈을 이고 마주 섰다. 붉은 복도 깔개가 눈밭 위로 끊겼다 이어진다"""
     z=Z('G');K=keepof(z,[(59.06,59.06,3.6),(56.81,53.81,2.0),(14.06,14.06,3.6)]+[(c,c,3.0) for c in range(16,58,3)]);S=Slots(z,K)
@@ -170,7 +170,7 @@ def rG():
     for c,d,t in((18.6,-1.6,0),(23.1,.5,1),(31.2,1.5,1),(35.7,-.6,0),(40.2,1.5,1),(47.6,-1.4,0),(52.1,.7,1)): x,y=P(c,d);(turned if t else mat_)(z,'rb_redcarpet',x,y,9,4.2,**({'flip':1} if d>1 or c>47 else {}))   # 꺾인 복도처럼 이어지다 두 번 끊긴다
     for c,d,t,f in((15.6,-4.6,0,0),(23.6,4.4,1,0),(30.0,-4.6,0,1),(37.0,4.6,1,1),(44.4,-4.8,0,0),(51.6,4.4,1,0),(57.0,-3.6,0,1)): x,y=P(c,d);(turned(z,'rb_snowfield',x,y,11,7,**({'flip':1} if f else {})) if t else mat_(z,'rb_snowfield',x,y,11,7,**({'flip':1} if f else {})))
     light(z,59.0,59.2,4.4,.32,MIST);light(z,14.0,14.2,4.0,.30,GOLD);light(z,30.0,30.0,6.4,.07,NIGHT);light(z,47.0,47.0,6.4,.07,NIGHT)
-    z.d['clue']='stone';z.edge(3.6,.38);z.d['dark']=0x08070c;return z
+    z.d['clue']='stone';z.edge(2.8,.26);z.d['dark']=0x08070c;return z
 TONE={'1':(82,(.95,1.02,.98),(222,234,226)),'2':(76,(1.05,.99,.95),(240,226,212)),'3':(80,(.98,1.0,1.02),(226,230,234)),'4':(74,(1.08,.97,.90),(244,218,198)),'5':(76,(1.08,.95,.94),(246,220,212)),'6':(74,(1.07,.96,.97),(240,214,214)),'B':(83,(.97,1.0,1.04),(232,238,246)),'D':(82,(1.04,1.0,.90),(246,236,210)),'G':(78,(.98,.98,1.06),(230,226,242))}
 EXTRA={'2':[(32.5,32.5,7.4)]+[(31.3,q,1.3) for q in range(7,26,2)],'6':[(17.25,17.25,4.3)],'B':[(30.5,30.5,8.2)],'D':[(59.06,59.06,3.3),(54.19,54.19,2.3)],'G':[(59.06,59.06,3.3),(14.06,14.06,3.3)]}
 FIX={'1':('paintgate','oldchair','cuptable','rail','meltschool','tilecol','ticketwin'),'2':('keepgate','oldchair','knight','castletable'),'3':('darkwin','litwin','goldpaint','drapery','oldchair'),'4':('feast','officer','fallcleaver','snowdoor'),'5':('burndoor','smokedoor','roomdoor','barmirror','sickbed','bedchair','_fire'),'6':('mirror','thicktable','chopboard','jamdoor'),'B':('stnfront','plazalamp'),'D':('framegate',),'G':('wallfrag','shopfrag')}
