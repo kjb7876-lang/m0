@@ -37099,18 +37099,18 @@
     },
     {
       "path": "assets/r1620/decal/xe_myshade0.webp",
-      "bytes": 7236,
-      "sha256": "27a0dc2179b6283785bb171443be1c6213e5589ba6db25b4dde7b60106c651f1"
+      "bytes": 8848,
+      "sha256": "ee1e3698cca1a93c2f42c15abae81b25ba3571416fc35446ae0a706abbf3ff18"
     },
     {
       "path": "assets/r1620/decal/xe_myshade1.webp",
-      "bytes": 5436,
-      "sha256": "b3b9fbefe7c4955ef5757c2dec6a6244662c81af507b778f768e84f919939663"
+      "bytes": 6668,
+      "sha256": "93c45d939748b2f7099b5194f9f15a9cd2908824c099111bc2dca63f2342172f"
     },
     {
       "path": "assets/r1620/decal/xe_myshade2.webp",
-      "bytes": 4384,
-      "sha256": "68f0b4e6fadc516c19492e550b2eadc56864e099c91c26c4ba211342f092074b"
+      "bytes": 5308,
+      "sha256": "04279d85d6c34dab16773cfba843b49fd0f0f585a2de9ef2164b92d4347cba9c"
     },
     {
       "path": "assets/r1620/decal/xe_onesteps.webp",
@@ -96144,7 +96144,7 @@
     }
   ],
   "fileCount": 19228,
-  "totalBytes": 2580495232,
+  "totalBytes": 2580499000,
   "webHTMLSha256": "5a35e9e5576333d6bf90d5c655eb3a57cca5567365b3c4a021e5ab9ddb10dee2",
   "largest": [
     {
