@@ -22,7 +22,8 @@ ok('loads after every face decider it overrides (R98·R113·R137·R268·R286·R3
 ok('listed in verify-r96-public.py',/'enemy-face-r444\.js'/.test(fs.readFileSync(path.join(R,'..','scripts','verify-r96-public.py'),'utf8')));
 ok('pages.yml runs this check',/r96\/qa\/r444\/r444-cpu-check\.cjs/.test(fs.readFileSync(path.join(R,'..','.github','workflows','pages.yml'),'utf8')));
 ok('presentation only: no hp/cd/attack/position/save writes',!/\be\.(?:hp|cd|attack|x|y|rangedAim|rangedWindup|speed)\s*=[^=]|saveGame|player\.[a-z]+\s*=[^=]/.test(src.replace(/\/\/.*$/mg,'')));
-ok('Mammon only appears as an exclusion',/function mammon\(e\)/.test(src)&&/!mammon\(e\)/.test(src));
+// R2183(사용자 2026-12-24 "맘몬맵등 손대지말라고한명령 다 제거하고 개선해줘"): 맘몬 구역 예외를 없앴다
+ok('no Mammon exclusion left',!/mammon|ep1b06/i.test(src.replace(/\/\/.*$/mg,'')));
 // ---- 동작: 가짜 엔진에서 drawEnemy 를 프레임마다 부른다 ----
 function env(){const E={console,Math,JSON,Number,String,Object,WeakMap,Map,Set,Array,localStorage:{getItem:()=>null,setItem:()=>{}},time:0,player:{x:0,y:0,hp:100},settings:{},shadowCalls:0,read:[]};
  E.window=E;E.drawEnemy=function(e){E.read.push(e.direction);E.shadow(1,2,3);};E.shadow=function(){E.shadowCalls++;};vm.createContext(E);vm.runInContext(src,E);return E;}
@@ -66,7 +67,7 @@ function frames(E,e,n,step,dt=1/60){for(let i=0;i<n;i++){E.time+=dt;if(step)step
 {const E=env(),api=E.__STORYWORLD_ENEMY_FACE_R444__;const t=mob({r75Tower:true,ai:'ranged',speed:0});E.player.x=2;E.player.y=8;frames(E,t,30);ok('R75 pack turret (r75Tower, ordinary mob art, speed 0) is managed and faces the hero while idle',api.left(t)===true);
  t.rangedWindup=.6;t.rangedAim=0;frames(E,t,3);ok('R75 pack turret faces its ranged aim during the windup even with the hero behind',E.read[E.read.length-1]==='right'&&api.state(t).owner==='attack:ranged');t.rangedWindup=0;
  const c=mob({r75Tower:true,r251Circle:true,speed:0,direction:'front'});frames(E,c,3);ok('R251 summoning circle (r75Tower + r251Circle) stays unmanaged',api.left(c)===null);}
-{const E=env();E.room={id:'ep1b06'};const e=mob({direction:'front'});frames(E,e,3);ok('Mammon zone (ep1b06) untouched',E.read[E.read.length-1]==='front'&&E.__STORYWORLD_ENEMY_FACE_R444__.left(e)===null);}
+{const E=env();E.room={id:'ep1b06'};const e=mob({direction:'front'});frames(E,e,3);ok('Mammon zone (ep1b06) is managed like any other zone',E.read[E.read.length-1]!=='front'&&typeof E.__STORYWORLD_ENEMY_FACE_R444__.left(e)==='boolean');}
 {const E=env(),api=E.__STORYWORLD_ENEMY_FACE_R444__;const e=mob({});E.player.x=5;E.player.y=9;frames(E,e,1);frames(E,e,40,e=>{e.x+=1.6/60;e.y+=1.6/60;});ok('4-way sheets get south when walking clearly down-screen',api.d4(e)==='south');
  frames(E,e,40,e=>{e.x+=2/60;e.y-=2/60;});ok('4-way sheets get east when walking clearly right',api.d4(e)==='east');}
 {const E=env(),api=E.__STORYWORLD_ENEMY_FACE_R444__;const e=mob({});E.player.x=-20;frames(E,e,1);frames(E,e,30,e=>{e.x-=2/60;});const walkSide=E.read[E.read.length-1];

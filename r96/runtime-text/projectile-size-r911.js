@@ -110,8 +110,8 @@
   }
   function measure(p){if(typeof drawProjectile!=='function'||!p)return null;return measureWith(baseRef||drawProjectile,null,[p]);}
 
-  // 맘몬의 금고(ep1b06)는 Codex 작업 구역이라 손대지 않는다(사용자 상시 규칙).
-  const SKIP_ZONES=new Set(['ep1b06']);function skipZone(){try{return typeof zone==='string'&&SKIP_ZONES.has(zone);}catch{return false;}}
+  // 크기를 바꾸지 않을 지역 목록. 맘몬의 금고(ep1b06)는 R2183(사용자 12-24)에서 뺐고, 지금은 비어 있다.
+  const SKIP_ZONES=new Set();function skipZone(){try{return typeof zone==='string'&&SKIP_ZONES.has(zone);}catch{return false;}}
   let baseRef=null;
   function install(){
     if(typeof drawProjectile!=='function'||drawProjectile.__r911)return false;

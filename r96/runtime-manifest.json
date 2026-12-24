@@ -93574,8 +93574,8 @@
     },
     {
       "path": "dys-ranged-r1210.js",
-      "bytes": 57999,
-      "sha256": "cb83049197cfd663018d631350e2a4bb5098d23eb414b5641768a2ed4e79a26d"
+      "bytes": 57990,
+      "sha256": "ca16813b3261cbd3af17a67ea8602156661b61b8bb36fd215111890705b39558"
     },
     {
       "path": "edges-r188.js",
@@ -93699,13 +93699,13 @@
     },
     {
       "path": "enemy-face-final-r1371.js",
-      "bytes": 8376,
-      "sha256": "f79c8dad73637dc336cdd916d1946c3e95606a077f6a1411f0f4c9324c43508f"
+      "bytes": 8223,
+      "sha256": "57d9d068b2047186389cc3324d93117b50a349773d30c67351014d7e9e44bc95"
     },
     {
       "path": "enemy-face-r444.js",
-      "bytes": 19488,
-      "sha256": "1bd60df978f17b3c66cf6fee20483de34833b2edf4098cb78407240f9e480211"
+      "bytes": 19264,
+      "sha256": "017de0cad76e50fcb22f69f484e1327a812604694d2a75d221a15268be922049"
     },
     {
       "path": "enemy-face-truth-r1371-data.js",
@@ -93734,8 +93734,8 @@
     },
     {
       "path": "enemy-rules-r1053.js",
-      "bytes": 10589,
-      "sha256": "02e486cd2515c8a2da7353da563561a352ef8cbdb9a19d93c49a4a4372ec901e"
+      "bytes": 10442,
+      "sha256": "92b7be691bf5fe03170dae522dbd8d02dccf672602977ae8985fa1e96a3fde18"
     },
     {
       "path": "enemy-skill-pose-r442.js",
@@ -94934,8 +94934,8 @@
     },
     {
       "path": "mob-motion-consistency-r1226.js",
-      "bytes": 26346,
-      "sha256": "6d44516e8773b435fef739c837a5125c0dcf5a9e29293e90b27c42da1d02ef4e"
+      "bytes": 26199,
+      "sha256": "9efb28b08162f0c2bdff1c9ae40400a9ee31aabc01a5a3aac39f264277128e08"
     },
     {
       "path": "mob-motion-r286.js",
@@ -94989,8 +94989,8 @@
     },
     {
       "path": "mob-sway-r1439.js",
-      "bytes": 7162,
-      "sha256": "9beba4c74bac76b80e12bc713f0bba58cf99c12134cf281746893275a47b76d7"
+      "bytes": 7005,
+      "sha256": "9ad0f3defd9e85128f2415ec6a184338107be3771837756cbd293ab4a7aee755"
     },
     {
       "path": "mob-uniform-r1435-data.js",
@@ -95459,8 +95459,8 @@
     },
     {
       "path": "pos-steady-r1234.js",
-      "bytes": 6316,
-      "sha256": "b8944fdcfbf488151863ba2447c862ecb5e5b0e62361941a22821293b968b1e4"
+      "bytes": 6100,
+      "sha256": "83bc0ec931b3d7c9ea6fc93d5d05dcde6e374e657aa450ec736ca732cce774ef"
     },
     {
       "path": "press-pattern-r1672.js",
@@ -95469,13 +95469,13 @@
     },
     {
       "path": "projectile-sheets-r912.js",
-      "bytes": 16751,
-      "sha256": "89aed6e87600ced9224d972c3b401b98676eadb7fdd9571f560ec699793ee270"
+      "bytes": 16621,
+      "sha256": "f330c8eee410c2d0942e03b5c11198b0d989a02261575c284fa910f1f0877fb7"
     },
     {
       "path": "projectile-size-r911.js",
-      "bytes": 12835,
-      "sha256": "26484bb89add8d9c6d0cbcd1243a31c0a8fad626c87f370f02209184bb5973cb"
+      "bytes": 12857,
+      "sha256": "30297f9479ae4872fb480771760bbd0fa9b4ed43d374fab9d6b51875c9c13758"
     },
     {
       "path": "prop-shadow-r329.js",
@@ -96694,7 +96694,7 @@
     }
   ],
   "fileCount": 19338,
-  "totalBytes": 2617811786,
+  "totalBytes": 2617810625,
   "webHTMLSha256": "7e1c465dec636a1a7457bd61a1b77d8b62e476ac1787c32b7a39163fc52a27e8",
   "largest": [
     {
