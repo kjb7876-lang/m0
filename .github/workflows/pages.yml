@@ -1235,7 +1235,7 @@ jobs:
       - name: R974 boss/midboss directional walk (Dots CX-0082MV up/down/side 4-frame sheets only while walking on the engine idle art; attack/hit/other art untouched) CPU check
         run: node r96/qa/r974/move-dir-cpu-check.cjs
       - name: R1377 2D mob/boss up-down-side attack and walk art (Dots SW-2D-R1377 512 sheets, attack cell by progress, idle-matched size and foot) CPU check
-        run: node r96/qa/r1377/dir-art-cpu-check.cjs
+        run: node r96/qa/r1377/dir-art-cpu-check.cjs && node r96/qa/r1649/r1649-cpu-check.cjs
       - name: R1394 samong-only 2D mob art (Dots SW-2D-R1394 sheets keyed by samong name, samong mobs only, story/cult originals untouched) CPU check
         run: node r96/qa/r1394/r1394-cpu-check.cjs
       - name: R1395 full-redesign 2D mobs (Dots SW-2D-R1395, missing idle/hit sheet shows the new sheet's neutral cell at the same size and foot, never the old engine art) CPU check
