@@ -83,12 +83,12 @@ const bare=new WeakMap();let frameNo=0;
 function chestDraw(p){let q=bare.get(p);if(!q){q=Object.create(p,{growthR103:{value:undefined},cornerChestR1282:{value:undefined}});bare.set(p,q);}if(p.r1620Chest==='closed'&&p.r1620Lit!==frameNo){/* 한 그림에 물건을 두 번 그리는 층이 있다 → 빛은 한 번만 */p.r1620Lit=frameNo;chestGlow(p);}return q;}
 let chestAt=0;function askChest(){const t=Date.now();if(t-chestAt<1500)return;chestAt=t;try{Promise.resolve(ensureImages([...Object.values(D.chest||{}),...Object.values(D.clue||{})].map(c=>c[0]))).catch(()=>{});}catch(e){fail(e);}}
 //  단서 받침: 단서는 시대와 상관없이 나무 궤짝·부서진 조각상·그루터기로 서 있었다 → 그 구역에 맞는 받침(나무·쇠·돌·바위) 위에 펼친 기억 한 쪽.
-//  자료 zone.clue 로 구역마다 고르고, 없으면 원래 물건 종류를 따른다. 읽는 판정·표시·이름표는 원래 물건의 것이다. 이름 있는 물건(빈 침상)과 맘몬 지역은 그대로 둔다.
+//  자료 zone.clue 로 구역마다 고르고, 없으면 원래 물건 종류를 따른다. 읽는 판정·표시·이름표는 원래 물건의 것이다. 이름 있는 물건(빈 침상)은 그대로 둔다. 맘몬 구역(RB)도 2026-12-24 사용자 지시로 규칙이 풀려 같은 받침을 쓴다.
 const CLUE={workbench:'wood',cabinet:'wood',crate:'stone',statue:'stone',stump:'rock'};
 //  길 표식: 돌아가는 자리(부서진 비석 더미) → 반쯤 열린 문, 다음 자리(비석) → 빛이 드는 문, 저장·길목 등(맨 불꽃 화로) → 유리 등.
 const MARK={back:['obelisk','back'],portal:['obelisk','next'],save:['brazier','save'],lamp:['brazier','lamp']};
 function clueOf(p,r){if(!p||!D.clue)return p;const k=Object.prototype.hasOwnProperty.call(MARK,p.samongR103)?MARK[p.samongR103]:null,mark=k&&k[0]===p.r74Prop?k[1]:null,own=!mark&&(p.r115Clue||p.r115Stmt!==undefined||p.r115Book)?CLUE[p.r74Prop]:null;if(!mark&&!own)return p;
- const id=zoneOf(r);if(/-RB-/.test(id||''))return p;const w=D.clue[mark||D.zone[id]?.clue||own];if(!w)return p;
+ const id=zoneOf(r),w=D.clue[mark||D.zone[id]?.clue||own];if(!w)return p;
  if(!readyImage(w[0])){askChest();return p;}let q=boxes.get(p);if(!q){q={};boxes.set(p,q);}Object.assign(q,p,{path:w[0],height:w[1]});
  /* 있기만 해도 옛 그림을 다시 고르는 덧씌우기가 있어 아예 뺀다: r74Prop·r81NativeSkin(R81), 길 표식의 samongR103(R303 이 무너진 계단·포탈로 갈아 끼움). 판정·이름표는 원래 물건을 본다 */
  delete q.r74Prop;delete q.r81NativeSkin;if(mark)delete q.samongR103;return q;}
