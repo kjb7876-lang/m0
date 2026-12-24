@@ -34,5 +34,6 @@ if '--anim' in sys.argv:
                 if v<low.get(tags[j],(9,))[0]:low[tags[j]]=(round(float(v),3),i)
             if n=='Attack':a=q[:,2].argmax();fz.append((i,round(float(q[a,2]),2),round(float(q[a,1]),2)))
             hi=q[:,1].max()
+        if n=='Death':print('  누웠을 때 높은 조각',sorted(((round(float(q[tg==j,1].max()),2),tags[j],j) for j in range(len(tags))),reverse=True)[:7],'낮은',sorted((round(float(q[tg==j,1].min()),2),tags[j],j) for j in range(len(tags)))[:5])
         print(n.ljust(7),'바닥 아래',{k:v for k,v in low.items() if v[0]<-.015},'| 끝 높이',round(float(hi),2),('| 맨 앞(칸,z,y) '+str([x for x in fz if x[0] in (0,6,10,12,14,15,16,18,21,25)])) if fz else '')
 print(write_glb('raw.glb',R,M,P,N,F,img,clips,shift=getattr(t,'SHIFT',0.)),'texel/m',round(D),'초',round(time.time()-T0,1))

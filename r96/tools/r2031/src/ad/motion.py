@@ -1,14 +1,14 @@
 from pose import *
 def clips(m):
     ch={n:dict(b=[n+'0',n+'1'],f=1.7,z=.38,hang=.45,r=.02,mx=40.,wk=1.) for n in ('cF','cB','cR','cL')};ch['ct']=dict(b=['ct0','ct1'],f=1.4,z=.36,hang=.45,r=.02,wk=1.35,mx=40.);ch['slv']=dict(b=['slv'],f=2.3,z=.34,hang=.8,r=.02,mx=46.,wk=.8)
-    e=raw(Engine(m.R,m.M.parts,chains=ch));IT=3.2;WT=1.4;L=limb(m.R,('armL','foreL','handL'));J=m.R.J;T=m.R.T
+    e=raw(Engine(m.R,m.M.parts,chains=ch));IT=3.2;WT=.96;L=limb(m.R,('armL','foreL','handL'));J=m.R.J;T=m.R.T
     D0=[T['armL']-J['armL'],T['foreL']-J['foreL'],T['handL']-J['handL']];D0=[nz(d) for d in D0]
     def LW(b,*d):R=E(*b).T;return L(*[R@V(*x) for x in d])
     ad=lambda *D:L(*[d+V(*q) for d,q in zip(D0,D)])
     def idle(t):
         p=t/IT;a=S_(p,.1);b=S_(p,.32);return e.mkd({'body.t':(.014*S_(p,.3),.034*S_(p),0),'body':(3+2*S_(p,.15),4*S_(p,.1),2*S_(p,.35)),'head':(3*S_(p,.4),12*S_(p,.05)+3*S_(2*p,.2),5*S_(p,.3)),'armR':(3*S_(2*p,.1),0,-3+3*S_(p,.4)),**ad((0,.07*a,.05*b),(.05*b,.12*a,0),(0,.20*b,0))})
     def walk(t):
-        p=t/WT;a=S_(p,.1);return e.mkd({'body.t':(.020*S_(p,.25),.02+.040*S_(p),0),'body':(17+3*S_(p,.18),4*S_(p,.2),5*S_(p,.05)),'head':(-10+3*S_(p,.4),-4*S_(p,.3),-4*S_(p,.1)),'armR':(12+5*S_(p,.2),0,-6+4*S_(p,.1)),**LW((17,0,0),(.45,-.42+.08*a,.62),(.45,.05+.10*a,.88),(.40,.35+.14*S_(p,.3),.85))})
+        p=t/WT;a=S_(p,.1);return e.mkd({'body.t':(.034*S_(p,.25),.03+.065*S_(p),0),'body':(19+7*S_(p,.18),7*S_(p,.2),9*S_(p,.05)),'head':(-10+3*S_(p,.4),-4*S_(p,.3),-4*S_(p,.1)),'armR':(12+5*S_(p,.2),0,-6+4*S_(p,.1)),**LW((17,0,0),(.45,-.42+.08*a,.62),(.45,.05+.10*a,.88),(.40,.35+.14*S_(p,.3),.85))})
     # 손을 가슴께로 거두며 몸을 웅크려 뒤로 뜬 뒤, 옷자락을 통째로 끌며 앞으로 날아 손을 곧게 뻗는다
     z0=ad((0,0,0),(0,0,0),(0,0,0))
     atk=e.keyed([(0,z0),

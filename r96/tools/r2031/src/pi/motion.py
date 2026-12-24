@@ -1,6 +1,6 @@
 from pose import *
 def clips(m):
-    e=raw(Engine(m.R,m.M.parts,lift='body',floor=.0));IT=3.0;WT=1.3
+    e=raw(Engine(m.R,m.M.parts,lift='body',floor=.0));IT=3.0;WT=.92
     PH=math.radians(68.);U=V(math.cos(PH),0,math.sin(PH));N=V(-math.sin(PH),0,math.cos(PH))
     def rot(a,ax):ax=nz(ax);a*=D2/2;return q2m(np.r_[ax*math.sin(a),math.cos(a)])
     sg=1. if (rot(10,N)@U)[1]>0 else -1.
@@ -12,7 +12,7 @@ def clips(m):
     def idle(t):
         p=t/IT;return e.mkd({'body.t':(.012*S_(p,.3),.035+.030*S_(p),0),'body':(1.5*S_(p,.15),5*S_(p,.1),1.6*S_(p,.35)),'horn':(0,0,2.*S_(p,.4)),**J(2.5+3.5*S_(p,.2),2.0+3.0*S_(p,.3),(.022*S_(2*p,.1),.012*S_(p),.016*S_(2*p,.4)))})
     def walk(t):
-        p=t/WT;return e.mkd({'body.t':(.022*S_(p,.25),.215+.030*S_(2*p,.1),0),'body':(5+2*S_(2*p,.2),7*S_(p,.2),6*S_(p,.05)),'horn':(-3*S_(2*p,.1),0,3*S_(p,.4)),**J(3+7*S_(2*p,.35),3+6*S_(2*p,.45),(-.055+.040*S_(2*p,.1),.0,.024*S_(p,.4)))})
+        p=t/WT;return e.mkd({'body.t':(.036*S_(p,.25),.285+.045*S_(2*p,.1),0),'body':(8+4*S_(2*p,.2),11*S_(p,.2),7*S_(p,.05)),'horn':(-3*S_(2*p,.1),0,3*S_(p,.4)),**J(3+7*S_(2*p,.35),3+6*S_(2*p,.45),(-.055+.040*S_(2*p,.1),.0,.024*S_(p,.4)))})
     # 문이 뒤로 젖혀지며 들보를 크게 벌리고 막을 안으로 당겼다가, 온몸을 던져 다물며 막을 창끝처럼 내쏜다
     atk=e.keyed([(0,J(2,2)),
      (.14,{'body.t':(0,.02,-.05),'body':(-5,0,0),'horn':(-4,0,0),**J(8,7,(-.03,0,0))}),

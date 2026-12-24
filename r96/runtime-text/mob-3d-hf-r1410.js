@@ -220,10 +220,10 @@ const NEW3D={
  trenchEcho:{glb:'assets/r2033/u201-trench-echo-knight.glb',name:'참호 공명기사',size:/089-u201-trench-echo-knight/,eye:12,turn:34},// R2033 u201
  mechSpiderNew:{glb:'assets/r2034/u202-mechanized-oblivion-spider.glb',name:'기계화 망각거미',size:/090-u202-mechanized-oblivion-spider-1/,eye:12,turn:28},// R2034 u202
  sealLock:{glb:'assets/r2035/u202-obedience-seal-lock.glb',name:'복종 봉인구',size:/091-u202-obedience-seal-orb/,eye:12,turn:40},// R2035 u202
- prisonEcho:{glb:'assets/r2036/u202-prison-echo-knight.glb',name:'감옥 공명기사',size:/092-u202-prison-echo-knight/,eye:12,turn:36},// R2036 u202
+ prisonEcho:{glb:'assets/r2036/u202-prison-echo-knight.glb',name:'감옥 공명기사',size:/092-u202-prison-echo-knight/,eye:12,turn:16},// R2036 u202
  mercyJar:{glb:'assets/r2037/u202-false-mercy-collector.glb',name:'가짜 자비 수집가',size:/u2-false-mercy-collector-walk-d1/,eye:14,turn:36},// R2037 u202
  mechBlueEcho:{glb:'assets/r2038/u204-mech-first-blue-remnant.glb',name:'기계화 첫 기억 청람잔영',size:/u204-mech-01-v1/,eye:12,turn:36},// R2038 u204
- mechVoidShell:{glb:'assets/r2039/u204-mech-memory-void-shell.glb',name:'기계화 기억 공백 망령',size:/b92-mech-void-wraith/,eye:12,turn:36},// R2039 u204
+ mechVoidShell:{glb:'assets/r2039/u204-mech-memory-void-shell.glb',name:'기계화 기억 공백 망령',size:/b92-mech-void-wraith/,eye:12,turn:50},// R2039 u204
  mechWatchSpider:{glb:'assets/r2040/u204-mech-threshold-watch-spider.glb',name:'기계화 문턱 관측거미',size:/218-threshold-observer-spider/,eye:12,turn:28},// R2040 u204
  abuseVoidRing:{glb:'assets/r2041/u205-abuse-record-void.glb',name:'학대기록 공허체',size:/u205-e1-new/,eye:12,turn:44},// R2041 u205
  overseerHound:{glb:'assets/r2042/u205-overseer-tracker-hound.glb',name:'관리자 추적견',size:/u205-e2-new/,eye:12,turn:22},// R2042 u205
@@ -235,6 +235,10 @@ const NEW3D={
  portalWraith:{glb:'assets/r2048/u203-portal-void-remnant.glb',name:'이동문 공허잔영',size:/097-u203-portal-void-remnant/,eye:12,turn:42},// R2048 u203
  gateKnightNew:{glb:'assets/r2049/u203-final-gate-echo-knight.glb',name:'최종문 공명기사',size:/098-u203-final-gate-echo-knight/,eye:12,turn:40},// R2049 u203
  meadowSlime:{glb:'assets/r2050/last304-meadow-slime.glb',name:'중립초원 슬라임',size:/099-last304-meadow-slime/,eye:12,turn:44},// R2050 last304
+ meadowWolf:{glb:'assets/r2051/last304-meadow-wolf.glb',name:'중립초원 늑대',size:/100-last304-meadow-wolf/,eye:12,turn:16},// R2051 last304
+ roseDewNew:{glb:'assets/r2052/last304-rose-dew-slime.glb',name:'장미이슬 슬라임',size:/101-last304-rose-dew-slime/,eye:12,turn:30},// R2052 last304
+ forestGoblinNew:{glb:'assets/r2053/last305-forest-goblin.glb',name:'숲 고블린',size:/102-last305-forest-goblin/,eye:12,turn:34},// R2053 last305
+ fluteGoblinNew:{glb:'assets/r2054/last305-flute-goblin.glb',name:'피리 고블린',size:/103-last305-flute-goblin/,eye:12,turn:34},// R2054 last305
 };// NEW3D 끝
 for(const [id,v] of Object.entries(NEW3D))TABLE[id]=[v.glb,/(?!)/,v.name,false];
 // R1450l(12-17): 보스 3D 품질 1·2단계 — 몸 구조별 동작 라이브러리(걸음 성격·고유 공격·예비동작·정점 멈춤·무기 1.3~1.5배) 5종.
@@ -496,9 +500,15 @@ function animate(i,e,dead,t,alpha){
  i.g.visible=Math.max(0,Math.min(1,alpha))>.02;i.visible=i.g.visible;
 }
 // 투영 상자 계산은 근사라(실측 약 .8배) 걷기·쉬기 자세일 때 가끔 실제 꼭짓점을 비춰 재고, 2D 보이는 키와의 비를 천천히 보정한다.
+// R2035: 건너뛰며 뽑기만 하면 점이 적은 꼭대기(고리·투구 끝)를 놓쳐 키를 작게 보고 몸을 크게 그렸다 → 위아래(조금씩 기울인 25방향씩)와 앞뒤·양옆의 맨 끝점을 늘 더한다. 모양마다 한 번만 고른다.
+const TIPS=(()=>{const o=[[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]],L=[0,.13,-.13,.26,-.26];for(const s of [1,-1])for(const p of L)for(const q of L)o.push([p,s,q]);return o;})();
+function heightPicks(pos,n){const N=pos.count|0,S=new Set(),step=Math.max(1,Math.floor(N/n));for(let k=0;k<N;k+=step)S.add(k);if(step===1)return S;
+ const best=TIPS.map(()=>-Infinity),at=TIPS.map(()=>-1);for(let k=0;k<N;k++){const x=pos.getX(k),y=pos.getY(k),z=pos.getZ(k);for(let j=0;j<TIPS.length;j++){const d=TIPS[j],v=d[0]*x+d[1]*y+d[2]*z;if(v>best[j]){best[j]=v;at[j]=k;}}}
+ for(const k of at)if(k>=0)S.add(k);return S;}
+const PICKS=new WeakMap(),picksOf=(pos,n)=>{let q=PICKS.get(pos);if(!q){q=[...heightPicks(pos,n)];PICKS.set(pos,q);}return q;};
 function projH(i,r,n){const cam=r.camera,H=r.projection.height,v=new T.Vector3();let top=Infinity,bottom=-Infinity;i.g.updateMatrixWorld(true);
- i.g.traverse(o=>{const pos=o.isMesh&&!o.userData.r1410Ink&&o.geometry?.attributes?.position;if(!pos)return;const step=Math.max(1,Math.floor(pos.count/n));
-  for(let k=0;k<pos.count;k+=step){if(typeof o.getVertexPosition==='function')o.getVertexPosition(k,v);else v.fromBufferAttribute(pos,k);v.applyMatrix4(o.matrixWorld).project(cam);const y=(1-v.y)*H/2;if(Number.isFinite(y)){top=Math.min(top,y);bottom=Math.max(bottom,y);}}});
+ i.g.traverse(o=>{const pos=o.isMesh&&!o.userData.r1410Ink&&o.geometry?.attributes?.position;if(!pos)return;
+  for(const k of picksOf(pos,n)){if(typeof o.getVertexPosition==='function')o.getVertexPosition(k,v);else v.fromBufferAttribute(pos,k);v.applyMatrix4(o.matrixWorld).project(cam);const y=(1-v.y)*H/2;if(Number.isFinite(y)){top=Math.min(top,y);bottom=Math.max(bottom,y);}}});
  return bottom-top;}
 function place(i,r,x,y,h){i.x=x;i.y=y;i.h=h;i.g.position.set(x,h,y);const c=Number.isFinite(i.corr)?i.corr:1;i.g.scale.setScalar(scaleFor(i,r)*c);applyEye(i,r);
  if(i.target>8&&(i.pose==='walk'||i.pose==='idle')&&(!(i.corrN>=2)||(stats.frames+(i.salt||0))%12===0)&&r.camera&&r.projection?.height){const m=projH(i,r,240);
@@ -569,7 +579,7 @@ function inspect(){const list=[...inst.values()];return {revision:REV,on,active:
  shown:list.filter(i=>i.visible).length,instances:list.map(i=>({id:i.id,kind:i.kind,pose:i.pose,visible:i.visible,target:Number.isFinite(i.target)?Math.round(i.target):null,yaw:Number.isFinite(i.yaw)?+i.yaw.toFixed(3):null})),stats:{...stats},lastError,paths:JSON.parse(JSON.stringify(seenPaths))};}
 // 검사용: 표의 종류를 모두 미리 읽는다(실제 플레이에서는 그 몹이 처음 보일 때 읽음).
 function preload(){if(!T){const r=currentHost();if(r)T=r.T;}for(const id of Object.keys(KINDS))load(id);return Object.keys(KINDS).length;}
-window.__STORYWORLD_MOB3D_R1410__=Object.freeze({revision:REV,kinds:Object.freeze(Object.fromEntries(Object.entries(KINDS).map(([k,v])=>[k,v.glb]))),names:Object.freeze(Object.fromEntries(Object.entries(KINDS).map(([k,v])=>[k,v.name]))),on:()=>on,set,inspect,measure,preload,eyeMatrix,turn,bodyYaw,spanOf,choosePose,atkYaw,shells,fadeLevel,fadeBody,warm:id=>{try{if(!T){const r=currentHost();if(r)T=r.T;}if(!KINDS[id]||!KINDS[id].glb)return false;load(id);return true;}catch(_){return false;}},kindOf:id=>memo.get(String(id))||null,strikeTime,
+window.__STORYWORLD_MOB3D_R1410__=Object.freeze({revision:REV,kinds:Object.freeze(Object.fromEntries(Object.entries(KINDS).map(([k,v])=>[k,v.glb]))),names:Object.freeze(Object.fromEntries(Object.entries(KINDS).map(([k,v])=>[k,v.name]))),on:()=>on,set,inspect,measure,preload,eyeMatrix,turn,bodyYaw,spanOf,heightPicks,choosePose,atkYaw,shells,fadeLevel,fadeBody,warm:id=>{try{if(!T){const r=currentHost();if(r)T=r.T;}if(!KINDS[id]||!KINDS[id].glb)return false;load(id);return true;}catch(_){return false;}},kindOf:id=>memo.get(String(id))||null,strikeTime,
  /* R1316 등 다른 오버레이가 같은 몹을 겹쳐 그리지 않게: 이 오버레이가 켜져 있고 이름이 표에 있으면 true(이 세 종류는 모두 보스 표시라 false) */
  takes:e=>{try{if(!e||!active())return false;const n=baseName(e.name);return !e.boss&&(BY_NAME.has(n)||BY_NAME.has(n.replace(/\s+우두머리$/,'')));}catch(_){return false;}}});
 })();

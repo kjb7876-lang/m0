@@ -37,7 +37,7 @@ for a,h,w in ((0,.170,.032),(.62,.080,.024),(-.62,.080,.024),(1.25,.090,.026),(-
     d=V(math.sin(a),0,math.cos(a));p=V(d[0]*(RX+.022),0,d[2]*(RZ+.022));Y_=nz(V(d[0]*.10,1,d[2]*.10));c0=p+V(0,1.38,0);c1=p+V(0,1.52+h*.55,0);m.box((c0+c1)/2,(w,w*.95,(c1[1]-c0[1])/2),B_,np.array([nz(np.cross(Y_,d)),d,Y_]),bev=.22,taper=(.86,.86),tag='crown',dens=1.3);m.box(c1+Y_*.008,(w*1.22,w*1.18,.020),B_,np.array([nz(np.cross(Y_,d)),d,Y_]),bev=.3,tag='crown',dens=1.2)
 m.box((0,1.645,.02),(.042,.042,.090),B_,np.array([X,Z,Y]),bev=.2,taper=(.8,.8),tag='crown',dens=1.3)
 for k in (-1,1):   # 어깨 뒤로 솟은 날 선 판
-    ax=np.array([nz(V(1,k*.30,0)),nz(V(0,-.25,1)),nz(V(-k*.10,1,-.25))]);m.box((k*.215,1.545,-.150),(.030,.100,.115),B_,ax,bev=.22,taper=(.9,1.25),tag='crown',dens=1.3)
+    ax=np.array([nz(V(1,k*.30,0)),nz(V(0,-.25,1)),nz(V(-k*.10,1,-.25))]);m.box((k*.205,1.545,-.150),(.022,.034,.120),B_,ax,bev=.22,taper=(.45,.40),tag='crown',dens=1.3)
 m.paint('crown',i0,g=1.22,ao=.5,top=.5,vs=('F','S','B'))
 # ---------- 아래 테와 허리 치마 ----------
 i0=m.mark();hoop(.935,RX+.004,RZ+.004,.036,.024,B_,fl_,'waist');wt=pos(lambda p:ramp(p[1],[(.80,'hips'),(.93,'body')]))
@@ -59,14 +59,14 @@ for s in 'RL':
     m.ball(a,(.085,.085,.085),{'arm'+s:1.},nv=8,nu=12,tag='joint',paint=DK((58,46,40)))
     o=nz(V(k*.6,0,1));m.seg('ua',[a+V(0,.02,0),a*.5+b*.5+V(k*.012,0,0),b],{'arm'+s:1.},o,nv=9,nu=10,rk=1.10,tag='arm',mirx=k>0,gain=1.15);m.seg('fa',[b,b*.5+c*.5,c],{'fore'+s:1.},o,nv=7,nu=10,rk=1.08,tag='arm',mirx=k>0,gain=1.15)
     d=nz(c-b);i0=m.mark();m.lathe(b-d*.050,d,[(0,.075),(.004,.094),(.030,.100),(.075,.098),(.100,.092),(.105,.070)],{'fore'+s:.6,'arm'+s:.4},nu=10,up=Z,tag='cuff2',dens=1.3,nb=0);m.paint('cuff2',i0,g=1.0,ao=.45,vs=('F','S') if k<0 else ('F',))
-    i0=m.mark();c0=c-d*.075;m.lathe(c0,d,[(0,.080),(.004,.128),(.020,.138),(.125,.142),(.145,.132),(.148,.085)],{'fore'+s:1.},nu=12,up=Z,tag='cuff',dens=1.4,nb=0);m.paint('cuff',i0,g=.98,ao=.45,vs=('F','S') if k<0 else ('F',))
+    i0=m.mark();c0=c-d*.075;m.lathe(c0,d,[(0,.080),(.004,.128),(.020,.138),(.125,.142),(.145,.132),(.148,.085)],{'fore'+s:1.},nu=12,up=Z,tag='cuff',dens=1.4,nb=0);m.paint('cuff',i0,g=1.18,ao=.45,vs=('F','S') if k<0 else ('F',))
     a_=nz(np.cross(d,Z));b_=np.cross(d,a_)
     for q in np.linspace(0,2*pi,8)[:-1]:
         n=a_*math.cos(q)+b_*math.sin(q);m.lathe(c0+d*.075+n*.132,n,[(0,.024),(.022,.020),(.044,.006),(.046,0)],{'fore'+s:1.},nu=6,tag='spike',paint=flat_col((132,104,84),ao=.2,top=.6))
     # 고리: 모난 사슬 고리 한 마디
-    nr=nz(V(k*.55,0,.83));hr=nz(np.cross(Y,nr));ce=c-V(0,.285,0);n=22;C=[];AX=[];AY=[]
+    nr=nz(V(k*.84,0,.54));hr=nz(np.cross(Y,nr));ce=c-V(0,.285,0);n=22;C=[];AX=[];AY=[]
     for q in np.linspace(0,2*pi,n+1):p=hr*math.sin(q)*.112+Y*math.cos(q)*.225;C.append(ce+p);AX.append(nz(hr*math.sin(q)/.112+Y*math.cos(q)/.225));AY.append(nr)
-    i0=m.mark();m.sweep(C,AX,AY,[(.046*(1+.10*math.cos(8*q)),.058*(1+.06*math.cos(8*q))) for q in np.linspace(0,2*pi,n+1)],[(-.8,-.8),(.35,-1),(1,0),(.35,1),(-.8,.8)],{'lk'+s:1.},tag='ring',dens=1.5,cap=(0,0));m.paint('ring',i0,g=1.25,ao=.4,top=.45)
+    i0=m.mark();m.sweep(C,AX,AY,[(.046*(1+.10*math.cos(8*q)),.058*(1+.06*math.cos(8*q))) for q in np.linspace(0,2*pi,n+1)],[(-.8,-.8),(.35,-1),(1,0),(.35,1),(-.8,.8)],{'lk'+s:1.},tag='ring',dens=1.5,cap=(0,0));m.paint('ring',i0,g=1.50,ao=.4,top=.6)
 # ---------- 다리 ----------
 for s in 'RL':
     k=SX[s];h,kn,an,t=[mir(p,s) for p in (TH,KN,AN,TO)]

@@ -3,10 +3,10 @@ R2032|warHoundNew|u201-war-machine-hound|전쟁기계사냥개|088-u201-war-mach
 R2033|trenchEcho|u201-trench-echo-knight|참호 공명기사|089-u201-trench-echo-knight|12|34|u201|
 R2034|mechSpiderNew|u202-mechanized-oblivion-spider|기계화 망각거미|090-u202-mechanized-oblivion-spider-1|12|28|u202|
 R2035|sealLock|u202-obedience-seal-lock|복종 봉인구|091-u202-obedience-seal-orb|12|40|u202|
-R2036|prisonEcho|u202-prison-echo-knight|감옥 공명기사|092-u202-prison-echo-knight|12|36|u202|
+R2036|prisonEcho|u202-prison-echo-knight|감옥 공명기사|092-u202-prison-echo-knight|12|16|u202|
 R2037|mercyJar|u202-false-mercy-collector|가짜 자비 수집가|u2-false-mercy-collector-walk-d1|14|36|u202|
 R2038|mechBlueEcho|u204-mech-first-blue-remnant|기계화 첫 기억 청람잔영|u204-mech-01-v1|12|36|u204|
-R2039|mechVoidShell|u204-mech-memory-void-shell|기계화 기억 공백 망령|b92-mech-void-wraith|12|36|u204|
+R2039|mechVoidShell|u204-mech-memory-void-shell|기계화 기억 공백 망령|b92-mech-void-wraith|12|50|u204|
 R2040|mechWatchSpider|u204-mech-threshold-watch-spider|기계화 문턱 관측거미|218-threshold-observer-spider|12|28|u204|
 R2041|abuseVoidRing|u205-abuse-record-void|학대기록 공허체|u205-e1-new|12|44|u205|
 R2042|overseerHound|u205-overseer-tracker-hound|관리자 추적견|u205-e2-new|12|22|u205|
@@ -18,3 +18,7 @@ R2047|portalFrame|u203-portal-blue-remnant|이동문 청람잔영|096-u203-porta
 R2048|portalWraith|u203-portal-void-remnant|이동문 공허잔영|097-u203-portal-void-remnant|12|42|u203|1316:void
 R2049|gateKnightNew|u203-final-gate-echo-knight|최종문 공명기사|098-u203-final-gate-echo-knight|12|40|u203|
 R2050|meadowSlime|last304-meadow-slime|중립초원 슬라임|099-last304-meadow-slime|12|44|last304|1322:slimeMeadow
+R2051|meadowWolf|last304-meadow-wolf|중립초원 늑대|100-last304-meadow-wolf|12|16|last304|
+R2052|roseDewNew|last304-rose-dew-slime|장미이슬 슬라임|101-last304-rose-dew-slime|12|30|last304|
+R2053|forestGoblinNew|last305-forest-goblin|숲 고블린|102-last305-forest-goblin|12|34|last305|
+R2054|fluteGoblinNew|last305-flute-goblin|피리 고블린|103-last305-flute-goblin|12|34|last305|

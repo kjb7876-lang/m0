@@ -1,7 +1,7 @@
 from pose import *
 def clips(m):
     ch={k:dict(b=[k+'0',k+'1',k+'2'],f=1.35,z=.36,hang=.12,r=.085,mx=30.,wk=.9,**({'kin':'Attack','sp':60.} if k in 'aeb' else {'sp':14.})) for k in 'abcef'};ch['d']=dict(b=['d0','d1','d2'],f=1.5,z=.36,hang=.30,r=.085,mx=34.,wk=1.)
-    e=raw(Engine(m.R,m.M.parts,chains=ch));IT=3.2;WT=1.4;L=limb(m.R,('armL','foreL','handL'));J=m.R.J;T=m.R.T
+    e=raw(Engine(m.R,m.M.parts,chains=ch));IT=3.2;WT=.96;L=limb(m.R,('armL','foreL','handL'));J=m.R.J;T=m.R.T
     D0=[nz(T[b]-J[b]) for b in ('armL','foreL','handL')]
     def LW(b,*d):R=E(*b).T;return L(*[R@V(*x) for x in d])
     ad=lambda *D:L(*[d+V(*q) for d,q in zip(D0,D)])
@@ -9,7 +9,7 @@ def clips(m):
     def idle(t):
         p=t/IT;a=S_(p,.1);b=S_(p,.32);return e.mkd({'body.t':(.014*S_(p,.3),.036*S_(p),0),'body':(3+2*S_(p,.15),4*S_(p,.1),2*S_(p,.35)),'head':(3*S_(p,.4),10*S_(p,.05)+3*S_(2*p,.2),4*S_(p,.3)),'armR':(3*S_(2*p,.1),0,-3+3*S_(p,.4)),**HP(3*S_(p,.2),4*S_(p,.35),3*S_(p,.5),2.5*S_(p,.1)),**ad((0,.07*a,.05*b),(.05*b,.12*a,0),(0,.20*b,0))})
     def walk(t):
-        p=t/WT;a=S_(p,.1);return e.mkd({'body.t':(.020*S_(p,.25),.03+.040*S_(p),0),'body':(15+3*S_(p,.18),4*S_(p,.2),5*S_(p,.05)),'head':(-8+3*S_(p,.4),-4*S_(p,.3),-4*S_(p,.1)),'armR':(12+5*S_(p,.2),0,-6+4*S_(p,.1)),**HP(-7+3*S_(p,.3),-6+4*S_(p,.45),-7+3*S_(p,.6),3*S_(p,.2)),**LW((15,0,0),(.50,-.40+.08*a,.60),(.42,.10+.10*a,.88),(.30,.35+.14*S_(p,.3),.85))})
+        p=t/WT;a=S_(p,.1);return e.mkd({'body.t':(.034*S_(p,.25),.04+.065*S_(p),0),'body':(17+7*S_(p,.18),7*S_(p,.2),9*S_(p,.05)),'head':(-8+3*S_(p,.4),-4*S_(p,.3),-4*S_(p,.1)),'armR':(12+5*S_(p,.2),0,-6+4*S_(p,.1)),**HP(-7+3*S_(p,.3),-6+4*S_(p,.45),-7+3*S_(p,.6),3*S_(p,.2)),**LW((15,0,0),(.50,-.40+.08*a,.60),(.42,.10+.10*a,.88),(.30,.35+.14*S_(p,.3),.85))})
     # 몸을 웅크려 갈래를 온몸에 감고 물러났다가, 앞 갈래 둘을 채찍처럼 앞으로 내지르며 갈퀴손으로 할퀸다
     z0=ad((0,0,0),(0,0,0),(0,0,0))
     P0={k:nz(T[k+'0']-J[k+'0']) for k in 'abcdef'};TLb={k:limb(m.R,tuple(k+str(i) for i in range(3))) for k in 'abcdef'};TD={k:[nz(T[k+str(i)]-J[k+str(i)]) for i in range(3)] for k in 'abcdef'}
