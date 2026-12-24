@@ -17880,7 +17880,8 @@
     "assets/r2015/ep1b06-all-backs-coin.glb",
     "assets/r2016/ep1b06b-hedgehog-spike-candy.glb",
     "assets/r2017/ep1b06b-blizzard-fox-demon.glb",
-    "assets/r2018/ep1b06b-old-toy-yoyo.glb"
+    "assets/r2018/ep1b06b-old-toy-yoyo.glb",
+    "assets/r2019/ep1b07-wolf-in-flames.glb"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -18955,5 +18956,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "8087235e76562aa565c8f476d9dbe061389635675346af03a183fb67e47eafd1"
+  "runtimeManifestSHA256": "7bf2cffc8026e131bde01f00bd4ac36846962aa459ccf8300a780c96449612dc"
 }

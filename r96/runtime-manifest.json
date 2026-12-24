@@ -38663,6 +38663,11 @@
       "sha256": "e00cceaa963ac7dc11a3ce702e9ee9acd6c7d3bd0782a3ef7245f5209edc5181"
     },
     {
+      "path": "assets/r2019/ep1b07-wolf-in-flames.glb",
+      "bytes": 675060,
+      "sha256": "4cc90770c468d159b5c2792183d3a8f7c990ab7b5d2c097b8939d8972ea97d12"
+    },
+    {
       "path": "assets/r207/organic/cliff_contact_shadow_01.png",
       "bytes": 29809,
       "sha256": "d737b8ff7559f696bc7335cd1a5347d01a6c3d62c006bd20277a75dd12a294ac"
@@ -91444,8 +91449,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 75165,
-      "sha256": "8878fa92cf7aeeeaa39d3e89856129649bba8f4bb2eb7ad9d25e64c31d26c75b"
+      "bytes": 75315,
+      "sha256": "4bf991c9845fe66cfda8f4c45856c2035c75e1421b63753897f684cd9249d70a"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -91489,8 +91494,8 @@
     },
     {
       "path": "mob-3d-r1330.js",
-      "bytes": 39117,
-      "sha256": "de12fe0c64a097b0824cb7e081a52ff3b5f8d96427685d949c577fab9431d37c"
+      "bytes": 39138,
+      "sha256": "86c8f5dc5cafdbdd325740cac56f4bf1811ed223d06a12606a06d2f4defafa35"
     },
     {
       "path": "mob-3d-r1338.js",
@@ -91764,8 +91769,8 @@
     },
     {
       "path": "mob3d-master-r1396.js",
-      "bytes": 25751,
-      "sha256": "55fba74c5118090175473d7bb04751d997f43853a9512d842c663d3d7ee8aa81"
+      "bytes": 25818,
+      "sha256": "c8e70137bf2535e4e0dbfdf74ccbd6fc5bd5078e9ee01adcf8348fd47267e226"
     },
     {
       "path": "mobile-bonus-r286.js",
@@ -93353,8 +93358,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18670,
-  "totalBytes": 2543197313,
+  "fileCount": 18671,
+  "totalBytes": 2543872611,
   "webHTMLSha256": "8277ebb5fb8a7a0e22caad6475dea0bff37fbd8b5834b89fec2c4384585028e5",
   "largest": [
     {
