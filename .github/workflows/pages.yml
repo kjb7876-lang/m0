@@ -1160,7 +1160,12 @@ jobs:
       - name: R1033 third special passive cut-in (7 heroes, shared DOM band like Hwando trio; bodies/scenes/off skipped; 8s story / 20s survival gap) CPU check
         run: node r96/qa/r1033/r1033-cpu-check.cjs
       - name: R1275 스킬·확률 패시브 레벨 해금·개별 강화 CPU 검사
-        run: node r96/qa/r1275/r1275-cpu-check.cjs
+        run: |
+          node r96/qa/r1275/r1275-cpu-check.cjs
+          node r96/qa/spirit-beasts/combat.cjs
+          node r96/qa/spirit-beasts/package.cjs
+          node --unhandled-rejections=strict r96/qa/sw38/events.cjs
+          node r96/qa/sw34/follow.cjs
       - name: R1281 영웅 전환 그림 기억 정리·칸 누를 때 미리 받기 CPU 검사
         run: node r96/qa/r1281/r1281-cpu-check.cjs
       - name: R1281b 보호 풀린 뒤 다시 정리 CPU 검사

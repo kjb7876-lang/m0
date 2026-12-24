@@ -92009,13 +92009,13 @@
     },
     {
       "path": "spirit-beast-passive.js",
-      "bytes": 19907,
-      "sha256": "8698e0fdf5e255080fe42b6e3928622112ee9fca82c4c0372bdf25835426ff27"
+      "bytes": 31276,
+      "sha256": "ffbe511d7e4c618e5c368cdf4a2b44b9f828db2ef20168e59aabd90adc49fd26"
     },
     {
       "path": "spirit-beast-render.js",
-      "bytes": 12503,
-      "sha256": "11846088fbe24becbbd27ca96b4add3b52011b99bf880f11ea3dae6c3ff2a490"
+      "bytes": 16082,
+      "sha256": "fe8fcb9dcf60e0db54718045eb1bbbe011fe2ddbc19c56d3f343f810f031c76a"
     },
     {
       "path": "static-render-pause-r1249.js",
@@ -92599,7 +92599,7 @@
     }
   ],
   "fileCount": 18519,
-  "totalBytes": 2507831182,
+  "totalBytes": 2507846130,
   "webHTMLSha256": "fd90f7afb4da46819bfdda978338d8ea6f6f0a81c5bcd832dbf3b8b62d2540a7",
   "largest": [
     {
