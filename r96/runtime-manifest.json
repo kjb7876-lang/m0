@@ -34819,13 +34819,13 @@
     },
     {
       "path": "assets/r1590/kair06-boss-gate02.glb",
-      "bytes": 1547108,
-      "sha256": "dd790dcaac229c4633604c250eaacbc474f85573e206e4a99a3a8380a806f5db"
+      "bytes": 1547076,
+      "sha256": "f424b5f5746738fc0910f9410b687495a1b92b28b098e707b5e308592be769e9"
     },
     {
       "path": "assets/r1590/kair07-boss-gate04.glb",
-      "bytes": 1198968,
-      "sha256": "296bea50f764125eb5a20f523c8e1120a01e594b987c68aea11f6d102b65d67f"
+      "bytes": 1198976,
+      "sha256": "24285894d9df4fefdc3d9ea24539599533873fd1e0e6946add8563ee6967ffcf"
     },
     {
       "path": "assets/r1590/kair08-boss-gate05.glb",
@@ -34834,13 +34834,13 @@
     },
     {
       "path": "assets/r1590/kair09-boss-oblivion-gravekeeper.glb",
-      "bytes": 1210176,
-      "sha256": "0779385ee4b5c6ad08010e5e26421071b946608b77d8ca6ddc74707dfc28fab8"
+      "bytes": 1210120,
+      "sha256": "51149e887a2138e4fb4d10b30e9a4a7f46eb420eea3869c2d6010f57e07075a8"
     },
     {
       "path": "assets/r1590/kair10-boss-gate06.glb",
-      "bytes": 1265068,
-      "sha256": "687c7c848456ac896a0d7a43a41634e6ca4c4cae30983e10e7f70dfb1a84ea67"
+      "bytes": 1265056,
+      "sha256": "e19a067e119a643953800717120d67ab2089861e7bebaadc0cdbf2fc353a768f"
     },
     {
       "path": "assets/r1590/l301-boss-fallen-knight.glb",
@@ -94599,7 +94599,7 @@
     }
   ],
   "fileCount": 18919,
-  "totalBytes": 2576761247,
+  "totalBytes": 2576761155,
   "webHTMLSha256": "8e701c509f5387d4608f44fa0355b97528114ab192163328400a79c1fdc273ec",
   "largest": [
     {
