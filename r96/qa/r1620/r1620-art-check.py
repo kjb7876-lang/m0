@@ -33,7 +33,7 @@ except ValueError:
     sys.exit(1)
 
 SHEET = {k: Image.open(RT / a[0]).convert('RGBA') for k, a in D['atlas'].items()}
-SLICE = ('_table_', 'rg_log_', 're_car0_', 're_car1_', 're_car2_', 're_car3_', 're_guncar_')   # 긴 식탁·쓰러진 나무처럼 세로로 썰어 이어 붙이는 그림(깊이 정렬용) — 옆면이 맞닿는 것이 맞다. 이어 붙인 전체는 아래에서 따로 본다
+SLICE = ('_table_', 'rg_log_', 're_car0_', 're_car1_', 're_car2_', 're_car3_', 're_guncar_', 's5_tram_', 's5_burntram_')   # 긴 식탁·쓰러진 나무처럼 세로로 썰어 이어 붙이는 그림(깊이 정렬용) — 옆면이 맞닿는 것이 맞다. 이어 붙인 전체는 아래에서 따로 본다
 
 
 def runs(row, t):

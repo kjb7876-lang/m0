@@ -93,7 +93,7 @@ float r89Bayer(vec2 p){vec2 q=mod(p,4.);int i=int(q.x)+int(q.y)*4;float m[16]=fl
  const materialsOf=m=>Array.isArray(m)?m:[m];
  function roleByName(name){
   if(/surgeon|marker|guidance|r89-/i.test(name))return null;
-  if(/^r100-hedge-top$|^r1332-outer-cap$/.test(name))return'cap';
+  if(/^r100-hedge-top$|^r1332-outer-cap$|^r1620-block$/.test(name))return'cap';
   if(/brain|backing|backdrop|void/i.test(name))return'void';
   if(/roof/i.test(name))return'roof';
   if(/annex-ground|apron|floor|bridge/i.test(name))return'floor';
