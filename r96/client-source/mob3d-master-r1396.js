@@ -79,6 +79,7 @@ EXTRA['r1410:blizzardFox']='3d';// R2017 눈보라 속 여우 악마 새 3D
 EXTRA['r1410:oldYoyo']='3d';// R2018 낡은 장난감 요요 새 3D
 EXTRA['r1410:emberWolf']='3d';// R2019 불길 속의 늑대 새 3D
 EXTRA['r1410:emberDragon']='3d';// R2020 불길 속의 용 새 3D
+EXTRA['r1410:dogWolf']='3d';// R2021 개와 늑대의 시간 새 3D
 const TABLE=Object.assign({},EXTRA,typeof base.table89==='function'?base.table89():{},SUPERSEDE);
 const HAS3D=new Set(Object.keys(TABLE).filter(k=>TABLE[k]==='3d').map(k=>k.split(':')[0]));
 const zone=()=>{try{return typeof room==='object'&&room?String(room.id||''):'';}catch(_){return '';}};

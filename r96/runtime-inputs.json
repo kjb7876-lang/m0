@@ -17882,7 +17882,8 @@
     "assets/r2017/ep1b06b-blizzard-fox-demon.glb",
     "assets/r2018/ep1b06b-old-toy-yoyo.glb",
     "assets/r2019/ep1b07-wolf-in-flames.glb",
-    "assets/r2020/ep1b07-dragon-in-flames.glb"
+    "assets/r2020/ep1b07-dragon-in-flames.glb",
+    "assets/r2021/ep1b07-dog-and-wolf-hour.glb"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -18957,5 +18958,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "2d3786bdb4a6110bff008f3bfb6dfb3ec987945cf8d5d50718588efb616da355"
+  "runtimeManifestSHA256": "5554255d98846b5f33d955059c8c5aa95be1993d077ea0568ff93127774503e3"
 }

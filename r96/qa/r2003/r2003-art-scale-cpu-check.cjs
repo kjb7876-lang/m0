@@ -6,8 +6,11 @@ const win={},ctx={window:win,navigator:{},location:{search:''},room:{id:'ep1b05'
 const rows=[...src.match(/const NEW3D=\{([\s\S]*?)\n\};/)[1].matchAll(/^\s*(\w+):\{(.*)\}/gm)].map(m=>({k:m[1],r:+(m[2].match(/assets\/r(\d+)\//)||[])[1],px:+(m[2].match(/\bpx:(\d+)/)||[])[1]||0,eye:+(m[2].match(/\beye:(\d+)/)||[])[1]}));
 const mine=rows.filter(v=>v.r>=2001&&v.r<=2030&&v.r!==2002);ok(mine.length>=17,'내 몹 '+mine.length);
 ok(typeof A.artScale==='function'&&typeof A.sizeOf==='function','크기 함수가 있음');
+// 게임에서 잰 투영(ep1b01, 칸 34·줌 .8133): 바닥 한 칸의 화면 가로 = 칸·줌·√2 (39.11), 높이 한 칸 = 칸·줌·√1.5 (33.87). 2D 칸 크기(cellU)는 높이 한 칸으로 잰 값.
+//  처음 검사는 구현 식을 그대로 옮겨 적어, 가로와 세로 한 칸을 같게 본 실수(15% 크게 나옴)를 놓쳤다 → 화면 화소로 견준다.
+const wide=(t,z)=>t*z*Math.SQRT2,tall=(t,z)=>t*z*Math.sqrt(1.5);ok(Math.abs(wide(34,.8133333)-39.108)<.01&&Math.abs(tall(34,.8133333)-33.868)<.01,'게임에서 잰 투영');
 const P=(tile,zoom)=>({projection:{tile,zoom,worldToScreen:(x,y,h)=>({x:0,y:-(h+x*.4+y*.4)*tile*zoom})}});
-for(const v of mine){ok(v.px>=120&&v.px<=260,v.k+' 원화 배율 '+v.px);const s=A.artScale(v.k,2.5);near(s,2.5*v.px/512/Math.cos(v.eye*Math.PI/180),v.k+' 배율');near(A.artScale(v.k,5),2*s,v.k+' 2D 가 두 배면 두 배');
+for(const v of mine){ok(v.px>=120&&v.px<=260,v.k+' 원화 배율 '+v.px);const s=A.artScale(v.k,2.5);for(const [t,z] of [[34,.8133333],[48,1]])near(s*wide(t,z),2.5*tall(t,z)*v.px/512,v.k+' 몸 1 m 의 화면 폭 = 2D 원화 '+v.px+' 화소의 화면 폭');near(A.artScale(v.k,5),2*s,v.k+' 2D 가 두 배면 두 배');
  for(const z of [.6,1,1.8])for(let y=-Math.PI;y<Math.PI;y+=.37)near(A.sizeOf({kind:v.k,yaw:y,cellU:2.5,target:80,x:0,y:0,h:0},P(48,z)),s,v.k+' 돌아도 줌을 바꿔도 같은 크기');near(A.sizeOf({kind:v.k,yaw:1,cellU:2.5,grow:1.6,target:80},P(48,1)),1.6*s,v.k+' 커진 몹');}
 for(const bad of [0,-1,NaN,undefined,null,Infinity])ok(!(A.artScale(mine[0].k,bad)>0),'2D 를 못 쟀으면 예전 길 '+bad);
 for(const v of rows.filter(v=>!v.px))ok(!(A.artScale(v.k,2.5)>0),'원화 배율을 안 적은 몹은 예전 그대로 '+v.k);for(const k of ['rootTracker','bossOrgan','없는것'])ok(!(A.artScale(k,2.5)>0),'다른 몹은 예전 그대로 '+k);
