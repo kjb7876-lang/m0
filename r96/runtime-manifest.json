@@ -34788,6 +34788,11 @@
       "sha256": "6b6c74e267b22ca41240eefef94f708a221074080f68764aa5d5dab072a54667"
     },
     {
+      "path": "assets/r1590/samong-s02-boss-patroller.glb",
+      "bytes": 374508,
+      "sha256": "84d7d7a8fdbaad1b71d6ab676ec62bea08ab97e7256c4a4a7c2407beab1e6932"
+    },
+    {
       "path": "assets/r1600/lauren-3d.glb",
       "bytes": 1334600,
       "sha256": "b5d24c6395c615a690dd93ba0b8f2a626822863cc0fdeb8e8cef3fa1d257b6a3"
@@ -89274,8 +89279,8 @@
     },
     {
       "path": "boss3d-kinds-e.js",
-      "bytes": 1313,
-      "sha256": "7fd9801e2801dd3aa3a8989980a024ea40213cd0c2bb6b7bd1a9f96d355c2ca2"
+      "bytes": 1715,
+      "sha256": "c98a50223e6022a555641e48d6e04636b0a5d53588774c7372c79f88ff1535fd"
     },
     {
       "path": "boss72-motion-r1342.js",
@@ -93178,8 +93183,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18635,
-  "totalBytes": 2529920538,
+  "fileCount": 18636,
+  "totalBytes": 2530295448,
   "webHTMLSha256": "6e3dea910d707968883cba7259e91cab08a8d78eb5e7e640879f7ac5059a2a35",
   "largest": [
     {

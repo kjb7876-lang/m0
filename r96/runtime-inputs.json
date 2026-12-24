@@ -17845,7 +17845,8 @@
     "assets/r1807/dist00-erosion-sentry.glb",
     "hero-feet-r1582.js",
     "hwando-body-r1583.js",
-    "hwando-motion-r1581.js"
+    "hwando-motion-r1581.js",
+    "assets/r1590/samong-s02-boss-patroller.glb"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -18920,5 +18921,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "104ee7ec1623e494d14f7422e71d0fca35fffc98e5687e8e050fcb6108ca3f8a"
+  "runtimeManifestSHA256": "d7f2f783928dd0feac8eacee2cd79430e58a3891539bc0fc9d81106727a63856"
 }
