@@ -31,7 +31,7 @@ for k,s in (('R',-1),('L',1)):
     for c in range(2):
         a=H-D*.012;d=nz(V3(s*(.10+.16*c),.22-.26*c,-1.))
         for j in range(5):R.add(f'cd{k}{c}{j}',a+d*.15*j,a+d*.15*(j+1),('hand'+k) if j==0 else f'cd{k}{c}{j-1}')
-HR=J['handR'];fd=nz(J['md1R']-HR);R.add('ndl',HR+fd*.085,HR+fd*.10,'handR');R.add('ndt',HR+fd*.62,HR+fd*.63,'ndl')
+HR=J['handR'];fd=nz(J['md1R']-HR);R.add('ndl',HR+fd*.085,HR+fd*.10,'handR');R.add('ndt',HR+fd*.70,HR+fd*.71,'ndl')
 # ---------- 조각: 등짐은 뺀다(원화에 없음). 등짐에 가려 있던 외투의 구멍은 둘레 곡면을 이어 메운다 ----------
 keep=L!=10;F=F[keep];UV=UV[keep];L=L[keep]
 def mirror_back(y0=1.02,y1=1.335,z1=.012,grow=.016,sink=.0022):

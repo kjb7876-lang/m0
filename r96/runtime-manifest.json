@@ -34784,8 +34784,8 @@
     },
     {
       "path": "assets/r1590/samong-m-boss-michaela.glb",
-      "bytes": 1573708,
-      "sha256": "19e1242d36b2864d298a29a3fbacaa4dfac2a8add5ef29d8a2a15961ffe34eb3"
+      "bytes": 1573744,
+      "sha256": "856b71daecc44ea1330d207fbcb586ce3b66b26fe9d2a9e2a53723d9f1337250"
     },
     {
       "path": "assets/r1590/samong-p-boss-core-root.glb",
@@ -34794,8 +34794,8 @@
     },
     {
       "path": "assets/r1590/samong-s01-boss-suture-lady.glb",
-      "bytes": 733852,
-      "sha256": "2f99d1913ef0c919d82db89d4dec630e50547a75277f02a9a9d82b910735e1ae"
+      "bytes": 733020,
+      "sha256": "4c4fbf2a0d53331c70db1d81ce9848feb1d2bb584858f72ba7c4db84c249ae13"
     },
     {
       "path": "assets/r1590/samong-s02-boss-patroller.glb",
@@ -90584,8 +90584,8 @@
     },
     {
       "path": "boss3d-atelier-r1590.js",
-      "bytes": 121361,
-      "sha256": "5985971d6212b16a1f5990b2862142d31a88974cd7536b2f1e2064c35af61c12"
+      "bytes": 122182,
+      "sha256": "436e6d24d5529bb0b4a1bf43d2804d883cf5db2fec821a58ed4504d531d13cf7"
     },
     {
       "path": "boss3d-kinds-a.js",
@@ -90609,8 +90609,8 @@
     },
     {
       "path": "boss3d-kinds-e.js",
-      "bytes": 3361,
-      "sha256": "931192ed472d0b7003a6599ced195ad1ca5ca639fd685ba99617b3e25e04703f"
+      "bytes": 3368,
+      "sha256": "6b4ff094cd1ea7b7540ab452a4125901138a7088aa7488235c5bbfd1ed20713a"
     },
     {
       "path": "boss72-motion-r1342.js",
@@ -94564,7 +94564,7 @@
     }
   ],
   "fileCount": 18912,
-  "totalBytes": 2564853638,
+  "totalBytes": 2564853670,
   "webHTMLSha256": "8e701c509f5387d4608f44fa0355b97528114ab192163328400a79c1fdc273ec",
   "largest": [
     {

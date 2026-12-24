@@ -36,6 +36,16 @@ const open=async o=>{const S=await stage({kid:'zzTest',room:{id:'zz1',layer:'STO
  {const [,,L]=await open({}),m=L.quad.material;ok(m.depthTest===false&&!m.defines?.DEEP9,'안 적은 보스는 예전 그대로(늘 위에)');}
  {const [,,L]=await open({deep:0}),m=L.quad.material;ok(m.depthTest===true&&!!m.defines?.DEEP9,'0 도 적은 것으로 본다');}
  {const [,,L]=await open({deep:'x'}),m=L.quad.material;ok(m.depthTest===false&&!m.defines?.DEEP9,'수가 아니면 없는 것으로 본다');}
+ // back: 몸을 뒤로 젖히는 보스의 목이나 머리가, 바로 뒤에 선 조형물(찻잔 따위) 뒤로 들어가 구멍처럼 뚫려 보이지 않게 한다. 몸 가운데보다 적은 칸 수 넘게는 뒤로 밀지 않는다
+ {const [S,,L]=await open({deep:.35,back:0}),m=L.quad.material,u=m.uniforms,T=S.T,cam=S.r.camera,q=L.quad,c=L.cam;cam.updateMatrixWorld();c.updateMatrixWorld(true);q.updateMatrixWorld(true);
+  const s1=(/\/\*DEEP\*\/([\s\S]*?)gl_FragDepth/.exec(m.fragmentShader)||[])[1]||'t9=NaN;',s2=(/#ifdef BACK9\s*([\s\S]*?)gl_FragDepth/.exec(m.fragmentShader)||[])[1]||'t9=NaN;';
+  const g=a=>({x:a[0],y:a[1],z:a[2],w:a[3]}),run=(b)=>{const f=new Function('vU','tD','texture2D','uDp','uDq','min','BACK9','var y9,z9,s9,nP,nS,t9;'+(s1+s2).replace(/\bfloat\b(?!\()/g,'var').replace(/\bfloat\(/g,'(')+';return t9;');const fw=new T.Vector3(0,0,-1).applyQuaternion(cam.quaternion),tc=new T.Vector3(-fw.x,0,-fw.z).normalize(),near=p=>p.x*tc.x+p.z*tc.z,o=near(new T.Vector3(3,0,5));
+   return (d,y)=>{const P=new T.Vector3(3,y,5).addScaledVector(tc,d),v=P.clone().project(c),vU={x:(v.x+1)/2,y:(v.y+1)/2},t=f(vU,0,()=>({r:(v.z+1)/2}),g(u.uDp.value.toArray()),g(u.uDq.value.toArray()),Math.min,b);return +(near(new T.Vector3(vU.x-.5,vU.y-.5,0).applyMatrix4(q.matrixWorld).addScaledVector(fw,t))-o).toFixed(3);};};
+  ok(m.defines?.BACK9!==undefined&&Number(m.defines.BACK9)===0&&/\./.test(String(m.defines.BACK9)),'back 을 적으면 뒤로 미는 한계가 셰이더에 들어감(소수점까지)',m.defines);
+  const N=run(0);ok(Math.abs(N(-1,1.6)+.35)<.03&&Math.abs(N(-.4,2.2)+.35)<.03,'몸 뒤로 젖힌 목·머리는 몸 가운데 자리(δ 만 뒤)에 남음',[N(-1,1.6),N(-.4,2.2)]);
+  ok(Math.abs(N(.8,1.2)-.45)<.03&&Math.abs(N(0,1.2)+.35)<.03,'몸 앞쪽은 제 깊이 그대로',[N(.8,1.2),N(0,1.2)]);
+  const M=run(.5);ok(Math.abs(M(-1,1.6)+.85)<.03&&Math.abs(M(-.3,1.6)+.65)<.03,'한계를 .5 로 적으면 그만큼까지는 뒤로 감',[M(-1,1.6),M(-.3,1.6)]);}
+ for(const [r,l] of [[{deep:.35},'안 적으면'],[{deep:.35,back:'x'},'수가 아니면'],[{deep:.35,back:NaN},'값이 깨지면'],[{deep:.35,back:-1},'음수면'],[{back:0},'deep 이 없으면']]){const [,,L]=await open(r),d=L.quad.material.defines||{};ok(d.BACK9===undefined&&(r.deep!==undefined)===!!d.DEEP9,'back 을 '+l+' 예전 그대로',d);}
  {const [,,L]=await open({deep:.35,edge:0}),m=L.quad.material;ok(!!L.rt.depthTexture&&m.depthTest===true,'안쪽 먹선을 끈 보스도 깊이 그림판이 생김');}
  {const [,,L]=await open({deep:.35,glb:CARD}),m=L.quad.material;ok(!!L.card&&m.depthTest===false&&!m.defines?.DEEP9,'카드 인형(납작한 그림)에는 쓰지 않음');}
  console.log(JSON.stringify({n,fail}));process.exit(fail?1:0);

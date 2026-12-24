@@ -47,7 +47,7 @@ def build(R):
         C=c+np.outer(np.linspace(-.019,.019,6),d+e*.35);tube(M,C,[.004,.0125,.0155,.0155,.0125,.004],W,'rope',7,'knot',(.1,.4))
         for q in range(2):ribbon(M,R,[f'cd{k}{q}{j}' for j in range(5)],.046-.006*q,1.5+.7*q,s*(1 if q else -1),phase=1.7*q+(.6 if s>0 else 0))
     # 바늘: 뿌리와 끝, 두 뼈 사이에서 늘어난다
-    a,b=J['ndl'],J['ndt'];q=np.array([0,.05,.16,.4,.7,.9,1.]);C=a+np.outer(q,b-a);tube(M,C,[.004,.012,.0135,.0125,.0095,.0055,.0008],lambda t:(lambda e:{'ndl':1-e,'ndt':e} if 0<e<1 else {'ndl':1.} if e<=0 else {'ndt':1.})(float(np.interp(t*6,range(7),q))),'ndl',6,'ndl')
+    a,b=J['ndl'],J['ndt'];q=np.array([0,.05,.16,.4,.7,.9,1.]);C=a+np.outer(q,b-a);tube(M,C,[.006,.019,.0225,.0205,.0155,.0088,.0010],lambda t:(lambda e:{'ndl':1-e,'ndt':e} if 0<e<1 else {'ndl':1.} if e<=0 else {'ndt':1.})(float(np.interp(t*6,range(7),q))),'ndl',6,'ndl')
     P,N,U,_,W,F=M.arrays();T=np.empty(len(P),object)
     for t,i,j in M.tag:T[i:j]=t
     return P,N,U,W,F,T

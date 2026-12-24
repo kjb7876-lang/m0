@@ -32,6 +32,7 @@ c,m=T_['rbS'];T_['tpC']=(cream(c,(206,182,154),.55),m);T_['tpO']=(cream(c,(112,1
 c,m=T_['capeS'];T_['capeS']=(c[:,56:],m[:,56:]);c,m=T_['slv'];T_['slv']=(c[:,3:90],m[:,3:90])
 bdH,bdW=96,84;bdX=(np.arange(bdW)+.5)/bdW*6%1;bdP=np.interp(bdX,[0,.07,.16,.55,.93,1],[.62,.74,1.03,1.05,.93,.62]);bdC=np.array([232,214,190.])[None,None]*bdP[None,:,None]*np.interp(np.linspace(0,1,bdH),[0,.35,.7,1],[.80,.95,1.02,.92])[:,None,None]
 bdC=bdC+bdP[None,:,None]*np.random.RandomState(4).normal(0,2.2,(bdH,1,1));T_['bod']=(np.clip(bdC,0,255).astype(np.float32),np.ones((bdH,bdW),np.float32))   # 블라우스 몸통: 원화처럼 잔주름 잡은 크림색 천
+c,m=T_['blade'];_k=np.interp(np.linspace(0,1,len(c)),[0,.08,.50,.66,.74,.93,1],[.28,.34,.38,.44,1.14,1.26,.55])[:,None,None];T_['blade']=(np.clip(c*_k*np.array([.92,.97,1.06]),0,255).astype(np.float32),m)   # 어두운 쇠 몸에 날만 밝게: 크림색 옷 앞에서도 가위가 또렷하게
 for n in ('la','lb','lc','lf','lh','li','lk'):
     c,m=T_[n];g=c@np.array([.3,.59,.11]);k=np.interp(np.linspace(0,1,len(c)),[0,.25,1],[1.30,1.12,1.02])[:,None,None];red=np.clip((c[...,0]-c[...,1]-8)/26,0,1)[...,None];c=c*k*(1-red)+(c*np.array([1.45,.95,.85]))*red;T_[n]=(np.clip(c*np.array([.98,1.03,.92]),0,255),m)
     h,w=m.shape;x=np.linspace(-1,1,w)[None];T_[n]=(np.clip(T_[n][0]*(1+.16*np.sign(-x)[...,None]*np.clip(np.abs(x)*6,0,1)[...,None]),0,255),m)
