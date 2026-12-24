@@ -92269,8 +92269,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6598449,
-      "sha256": "98938c5a27bb698e86b49bd3122aeac4327814df10fc7ed9bbe776de44ddabce"
+      "bytes": 6598497,
+      "sha256": "bbd3556bad0d3d75b714163d3adbc9636af81f41bb383e5a50b29ef6f397c5ee"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -93654,8 +93654,8 @@
     },
     {
       "path": "save-guard-r1248.js",
-      "bytes": 7352,
-      "sha256": "004d2c4500288cdcc1a8c392b5142c417e6124754d47aa0618157608a768ab39"
+      "bytes": 8163,
+      "sha256": "84ad10f33a82a821480abe1fc3d262c8864f4581846876b1df1f42cf3c225e32"
     },
     {
       "path": "save-transition-r320.js",
@@ -93906,6 +93906,11 @@
       "path": "still-attack-r1268.js",
       "bytes": 12122,
       "sha256": "1990c0c2193ebca5f1665b0a3f7b1c39738b35bb16b5e7cc01bcc32774218d38"
+    },
+    {
+      "path": "storage-safe-r2162.js",
+      "bytes": 2247,
+      "sha256": "7161742d58438959070935ac59b04fce1c75b45947941868d09f9dbf7e62caa0"
     },
     {
       "path": "story-art-r1092.js",
@@ -94488,9 +94493,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18897,
-  "totalBytes": 2556196237,
-  "webHTMLSha256": "98938c5a27bb698e86b49bd3122aeac4327814df10fc7ed9bbe776de44ddabce",
+  "fileCount": 18898,
+  "totalBytes": 2556199343,
+  "webHTMLSha256": "bbd3556bad0d3d75b714163d3adbc9636af81f41bb383e5a50b29ef6f397c5ee",
   "largest": [
     {
       "path": "index.html",
