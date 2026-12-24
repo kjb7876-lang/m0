@@ -47,7 +47,7 @@ def z2():
     """입문 시험장: 둥근 시험장 가장자리마다 대기석과 치유사의 자리, 서쪽 높은 단 위에 원장의 의자. 앞 순번들이 저마다 다른 만큼 검게 물들어 누웠다"""
     z=Z(2);K=keepof(z,[(62.07,63.5,1.0),(31.9,31.6,1.3)]);S=Slots(z,K);H=Slots(z);cx,cy=32.5,32.5
     z.decal(D+'s3_examring.webp',cx-17,cy-17,cx+17,cy+17)
-    p=wall_(S,z,'podium',(3,32.4),'w');light(z,p[0]+2.2,p[1],3.8,.50,BONE);wash(z,p[0]-.4,p[1],4.0)
+    p=wall_(S,z,'podium',(3,32.4),'w');light(z,p[0]+2.0,p[1],3.0,.26,BONE);wash(z,p[0]-.4,p[1],3.0)
     p=wall_(S,z,'callboard',(36.0,3),'n');light(z,p[0],p[1]+1.4,2.6,.40,SEAM)
     for x,y,s in((25.0,4,'n'),(40.0,4,'n'),(47.0,7,'n')): wall_(S,z,'waitrow',(x,y),s,maxd=3,gap=.02) if s=='n' and x in(25.0,40.0) else obj(z,'s3_waitrow_n',x-.4,y+2.2,pad=-.06)
     for x,y in((4,25.0),(4,40.0)): wall_(S,z,'waitrow',(x,y),'w',maxd=3,gap=.02)
@@ -141,7 +141,7 @@ def z6():
     x,y=R[ex]['x'],R[ex]['y'];p=must(S.wall('s3_ringpeek',(x+3,y),'n',maxd=4,gap=.02,room=room(ex)) or S.wall('s3_ringpeek',(x,y+3),'w',maxd=4,gap=.02,room=room(ex)),'장막 틈의 고리');light(z,min(x+5.4,p[0]+1.2),min(y+5.4,p[1]+1.2),3.2,.50,SEAM)
     pup=[i for i in way if i not in busy][2::5][:3];gear=[i for i in way if i not in busy and i not in pup][1::4][:4]
     for j,i in enumerate(pup):
-        x,y=R[i]['x'],R[i]['y'];z.put('s3_puppet%d'%(j%2),x+2.0,y+2.0);z.solid(x+1.7,y+1.7,x+2.3,y+2.3);mat_(z,'s3_threads',x+2.9,y+2.9,5.2,4.0);lit_(x+2.4,y+2.6,3.0,.28,BONE)
+        x,y=R[i]['x'],R[i]['y'];z.put('s3_puppet%d'%(j%2),x+2.0,y+2.0);z.solid(x+1.7,y+1.7,x+2.3,y+2.3);mat_(z,'s3_threads',x+2.9,y+2.9,5.2,4.0);lit_(x+2.4,y+2.6,3.2,.30,BONE)
     KIND=('line','under','drape','mats','under','line','chairs','drape','fuse','line','cart','under')
     for j,i in enumerate(k for k in range(len(R)) if k not in busy|set(pup)):
         x,y=R[i]['x'],R[i]['y'];k=KIND[(j*5+j//12)%12];big=None
@@ -156,7 +156,7 @@ def z6():
         if k in('line','drape') and j%9==1 and i not in gear: obj(z,'s3_ropecoil',x+4.6,y+4.6,pad=-.12)
         if k=='under' and j%2 and i not in gear: mat_(z,'s3_threads',x+3.2,y+3.4,4.8,3.6)
     for q in list(z.d['props']):   # 줄·뼈대·장막 앞의 어둠을 걷는다
-        if re.match(r's3_(dobokline|under|drape|puppet|ringpeek)',q[0]): wash(z,q[1]+(.0 if q[0].endswith('_n') else 1.2),q[2]+(1.2 if q[0].endswith('_n') else .0),3.6)
+        if re.match(r's3_(dobokline|under|drape|ringpeek)',q[0]): wash(z,q[1]+(.0 if q[0].endswith('_n') else 1.2),q[2]+(1.2 if q[0].endswith('_n') else .0),3.6)
     assert sum(v for k,v in cnt.items() if 'dobokline' in k)>=8 and sum(v for k,v in cnt.items() if 'under' in k)>=8,cnt
     z.d['clue']='wood';z.edge(2.2,.34);z.d['dark']=0x0a0506;return z
 def z7():
