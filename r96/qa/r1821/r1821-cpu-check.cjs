@@ -65,12 +65,15 @@ const shown=async(S,e,kid)=>{for(let i=0;i<80;i++){S.draw(dt,e,{path:ART});await
  {const S=await stage({kid:'zzTest',room:room('zz1'),storage:ON,kinds:[{zzTest:row()}]}),e=S.boss({name:'시험 보스'}),T=S.T;e.x=6;e.y=6;const P=S.W.player;Object.assign(P,{x:7.2,y:4.8});await shown(S,e,'zzTest');
   const q=S.card(),cam=S.r.camera,ndc=(x,h,y)=>{const v=new T.Vector3(x,h,y).project(cam);return [v.x,v.y,v.z*.5+.5];},at=(x,y)=>{P.x=x;P.y=y;S.draw(dt,e,{path:ART});},
    deep=n=>{const b=q.material.uniforms.uHb?.value,d=q.material.uniforms.uHd?.value;if(!b||!d)return 0;return n[0]>b.x&&n[0]<b.z&&n[1]>b.y&&n[1]<b.w?Math.min(1,Math.max(0,d.x+Math.min(0,(n[1]-d.y)*d.z))):0;},hides=p=>q.material.depthTest===true&&ndc(...p)[2]<deep(ndc(...p));
-  ok(q.material.depthTest===false,'옆에 선 영웅: 지금처럼 보스가 위');at(4.8,4.8);ok(q.material.depthTest===false,'보스 뒤에 선 영웅: 보스가 위');
+  {const x=7.2,y=4.8;ok([[x,.05,y],[x,.5,y],[x-.15,.4,y-.15]].every(hides)&&![[x,1.2,y],[x,1.6,y]].some(hides),'옆에 선 영웅: 다리는 보스 앞, 가슴 위는 무기가 덮음',[[x,.05,y],[x,.5,y],[x,1.2,y],[x,1.6,y]].map(hides));const floor=[];for(let i=-3;i<=3;i+=.5)for(let j=-3;j<=3;j+=.5)floor.push([x+i,0,y+j]);ok(!floor.some(hides),'옆일 때도 바닥은 보스를 자르지 않음',floor.filter(hides).length);
+   at(4.8,7.2);ok(hides([4.8,.4,7.2])&&!hides([4.8,1.3,7.2]),'왼쪽 옆도 같음');}
+  at(4.8,4.8);ok(q.material.depthTest===false,'보스 뒤에 선 영웅: 보스가 위');
   for(const g of [.7,1.2,2.4]){at(6+g,6+g);const x=6+g,y=6+g,body=[[x,.05,y],[x,.9,y],[x,1.75,y],[x-.2,1.2,y-.2],[x+.25,.05,y+.25],[x+.4,1.1,y-.4],[x-.5,.8,y+.5]];ok(body.every(hides),'앞에 선 영웅의 몸이 보스를 가림 '+g,body.map(hides));
    const D=q.material.uniforms.uHd?.value.x;ok(D>0&&D<=ndc(6,0,6)[2]+1e-3||g<.7,'재는 깊이가 보스 자리보다 멀지 않음 '+g,D);
    const floor=[];for(let i=-3;i<=3;i+=.5)for(let j=-3;j<=3;j+=.5)floor.push([x+i,0,y+j]);ok(!floor.some(hides),'바닥은 보스를 자르지 않음 '+g,floor.filter(hides).length);
    ok(!hides([x+3,2,y-3])&&!hides([x-3,2,y+3]),'영웅 둘레 밖의 벽은 보스를 자르지 않음 '+g);}
-  at(6.35,6.35);ok(q.material.depthTest===true,'조금만 앞이어도 영웅이 앞');at(6.16,6.16);ok(q.material.depthTest===true,'경계에서 앞뒤가 깜빡이지 않음(들어간 뒤)');at(6.05,6.05);ok(q.material.depthTest===false,'거의 같은 줄이면 다시 보스가 위');at(6.16,6.16);ok(q.material.depthTest===false,'경계에서 앞뒤가 깜빡이지 않음(나온 뒤)');
+  const chest=g=>hides([6+g,1.4,6+g]),leg=g=>hides([6+g,.3,6+g]);at(6.35,6.35);ok(chest(.35),'조금만 앞이어도 영웅이 앞');at(6.16,6.16);ok(chest(.16),'경계에서 앞뒤가 깜빡이지 않음(들어간 뒤)');at(6.05,6.05);ok(!chest(.05)&&leg(.05),'거의 같은 줄이면 가슴 위는 다시 보스가 위');at(6.16,6.16);ok(!chest(.16),'경계에서 앞뒤가 깜빡이지 않음(나온 뒤)');
+  at(5.9,5.9);ok(leg(-.1),'아주 조금 뒤여도 다리는 앞');at(5.7,5.7);ok(!leg(-.3)&&q.material.depthTest===false,'뒤로 물러나면 모두 보스가 위');at(5.86,5.86);ok(q.material.depthTest===false,'뒤쪽 경계도 깜빡이지 않음');at(6,6);ok(leg(0),'같은 자리');
   at(7,7);const h=S.W.player;for(const bad of [null,{x:NaN,y:7},{x:7,y:7,visible:false}]){S.W.player=bad;S.draw(dt,e,{path:ART});ok(q.visible&&q.material.depthTest===false,'영웅 자리를 모르거나 숨은 영웅이면 지금처럼',bad);}S.W.player=h;at(7,7);
   let g=null;const go=(n,s)=>{e.moving=true;e.state='chase';for(let i=0;i<n;i++){e.x+=s*1.2*dt;e.y-=s*1.2*dt;at(e.x+1,e.y+1);const o=S.r.scene.getObjectByName('r1590-boss3d-ghost');if(o?.visible)g=o.material;}};go(90,1);go(90,-1);ok(g&&g.depthTest===true&&g.uniforms.uHd?.value.x===q.material.uniforms.uHd?.value.x,'좌우를 바꿀 때 남는 앞 그림도 영웅 뒤');
   ok(/gl_FragDepth/.test(q.material.fragmentShader)&&q.material.depthWrite===false,'깊이는 재기만 하고 남기지 않음');ok(!S.api.inspect().lastError,'오류 없음',S.api.inspect().lastError);}

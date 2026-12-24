@@ -109,9 +109,9 @@ def atk1(G,v):
            (.36,'SR',dict(sx=-.17,y=-.02,FR=(-.70,),FL=(.33,),chest=2,head=2,armR=6,foreR=-2,handR=0,wpn=0)),
            (.54,'SR',dict(sx=-.21,y=-.055,FR=(-.70,),FL=(.33,),hips=2,spine=2,chest=4,neck=-2,head=-2,armR=-6,foreR=-8,handR=-6,wpn=-10,armL=6,foreL=8,handL=8)),
            (.715,'SR',dict(sx=-.225,y=-.075,FR=(-.70,),FL=(.33,),hips=2,spine=2,chest=5,neck=-2,head=-3,armR=-9,foreR=-12,handR=-8,wpn=-14,armL=8,foreL=10,handL=8)),
-           (.86,'SA',dict(sx=.08,y=-.03,FR=(-.44,),FL=(.50,),hips=-2,spine=-2,chest=-5,neck=0,head=8,armR=14,foreR=12,handR=8,wpn=12,armL=-10,foreL=-8,lift=.05)),
-           (.96,'SA',dict(sx=.13,y=-.075,FR=(-.38,),FL=(.50,),hips=-3,spine=-3,chest=-8,neck=1,head=12,armR=28,foreR=27,handR=20,wpn=15,armL=-18,foreL=-16,handL=-10,lift=.0)),
-           (1.16,'SA',dict(sx=.12,y=-.055,FR=(-.36,),FL=(.50,),hips=-2,spine=-2,chest=-6,neck=1,head=10,armR=24,foreR=23,handR=16,wpn=11,armL=-14,foreL=-12,handL=-6,lift=.0)),
+           (.86,'SA',dict(sx=-0.08,y=-.03,FR=(-0.60,),FL=(0.34,),hips=-2,spine=-2,chest=-5,neck=0,head=8,armR=14,foreR=12,handR=8,wpn=12,armL=-10,foreL=-8,lift=.05)),
+           (.96,'SA',dict(sx=-0.03,y=-.075,FR=(-0.54,),FL=(0.34,),hips=-3,spine=-3,chest=-8,neck=1,head=12,armR=28,foreR=27,handR=20,wpn=15,armL=-18,foreL=-16,handL=-10,lift=.0)),
+           (1.16,'SA',dict(sx=-0.04,y=-.055,FR=(-0.52,),FL=(0.34,),hips=-2,spine=-2,chest=-6,neck=1,head=10,armR=24,foreR=23,handR=16,wpn=11,armL=-14,foreL=-12,handL=-6,lift=.0)),
            (1.54,'S',mix(h,dict(x=.02,y=-.045,hips=1,chest=2,head=-2,armR=-4,foreR=2,armL=2,FL=(.19,),FR=(-.175,)))),(T,'S',h)]
         AK=[(0,{}),(.12,dict(A=(50,-30,-60),B=(2,-60,-86),C=(40,-40,-90),D=(-14,-60,-110))),
             (.40,dict(A=(84,140,176),B=(36,64,40),C=(82,112,74),D=(8,46,20))),(.72,dict(A=(80,146,186),B=(42,74,54),C=(90,122,94),D=(18,62,38))),
@@ -124,9 +124,9 @@ def atk1(G,v):
            (.36,R_,dict(x=-.03,y=-.02,hips=2,chest=4,head=-4,armR=8,foreR=14,handR=6,wpn=10,armL=-8,foreL=-8,tchest=(0,-5),fR=(-.03,0,0,-.12),fL=(.03,0,0,.06))),
            (.54,R_,dict(x=-.055,y=.0,hips=3,spine=2,chest=6,neck=-2,head=-7,armR=-3,foreR=-4,handR=-6,wpn=-10,armL=-14,foreL=-12,tchest=(0,-9),fR=(-.03,0,0,-.14),fL=(.03,0,0,.06))),
            (.715,R_,dict(x=-.06,y=.0,hips=3,spine=2,chest=7,neck=-2,head=-8,armR=-6,foreR=-8,handR=-8,wpn=-16,armL=-16,foreL=-14,tchest=(0,-11),fR=(-.03,0,0,-.14),fL=(.03,0,0,.06))),
-           (.86,A_,near(y=-.15,x=.05,body=(-5,-4,-9,1,6),lean=(9,22,33,28,8),arm=(-52,-62,-58,-42),L=(-46,-24,-30),fR=(-.03,0,0,-.20),fL=(.04,0,0,.46),lift=.06)),
-           (.95,A_,near(y=-.205,x=.085,body=(-6,-5,-12,1,9),lean=(11,26,39,33,9),arm=(-38,-38,-28,2),L=(-20,14,6),fR=(-.03,0,0,-.20),fL=(.04,0,0,.46))),
-           (1.16,A_,near(y=-.185,x=.08,body=(-5,-4,-10,1,8),lean=(10,24,36,31,8),arm=(-42,-43,-34,-6),L=(-26,4,-4),fR=(-.03,0,0,-.20),fL=(.04,0,0,.46))),
+           (.86,A_,near(y=-.15,x=-.03,body=(-5,-4,-9,1,6),lean=(9,22,33,28,8),arm=(-72,-82,-84,-80),L=(-46,-24,-30),fR=(-.03,0,0,-.20),fL=(.04,0,0,.46),lift=.06)),
+           (.95,A_,near(y=-.205,x=-.03,body=(-6,-5,-12,1,9),lean=(11,26,39,33,9),arm=(-67,-74,-72,-62),L=(-20,14,6),fR=(-.03,0,0,-.20),fL=(.04,0,0,.46))),
+           (1.16,A_,near(y=-.185,x=-.03,body=(-5,-4,-10,1,8),lean=(10,24,36,31,8),arm=(-68,-75,-74,-65),L=(-26,4,-4),fR=(-.03,0,0,-.20),fL=(.04,0,0,.46))),
            (1.32,A_,near(y=-.10,x=.03,body=(-2,-2,-4,0,3),lean=(5,14,22,18,5),arm=(-78,-74,-72,-48),L=(-62,-48,-58),fR=(-.02,0,0,-.12),fL=(.03,0,0,.24))),
            (1.54,v,mix(h,dict(y=-.03,x=-.01,chest=2,head=-3,armR=-4,armL=3))),(T,v,h)]
     else:
@@ -155,9 +155,9 @@ def atk2(G,v):
            (.42,'SH',dict(sx=-.08,y=.05,FR=(-.42,),FL=(.30,),hips=3,spine=3,chest=5,neck=2,head=4,armR=8,foreR=10,wpn=10,armL=8,foreL=8)),
            (.60,'SH',dict(sx=-.13,y=.06,FR=(-.42,),FL=(.30,),hips=5,spine=4,chest=9,neck=3,head=5,armR=-6,foreR=-8,handR=-6,wpn=-12,armL=22,foreL=20,handL=14)),
            (.725,'SH',dict(sx=-.14,y=.045,FR=(-.42,),FL=(.30,),hips=5,spine=4,chest=10,neck=3,head=4,armR=-9,foreR=-12,handR=-8,wpn=-16,armL=26,foreL=24,handL=16)),
-           (.86,'ST',{**dict(sx=.06,y=-.065,FR=(-.40,),FL=(.48,),hips=-4,spine=-3,chest=-8,neck=1,head=8,armR=-15,foreR=-14,handR=-2,wpn=-8,lift=.05),'@armL':-44,'@foreL':-28,'@handL':-30}),
-           (.95,'ST',{**dict(sx=.12,y=-.095,FR=(-.36,),FL=(.48,),hips=-5,spine=-4,chest=-10,neck=1,head=11,armR=-11,foreR=-12,handR=2,wpn=-3,lift=0.),'@armL':-40,'@foreL':-24,'@handL':-26}),
-           (1.22,'ST',{**dict(sx=.11,y=-.08,FR=(-.36,),FL=(.48,),hips=-4,spine=-3,chest=-9,neck=1,head=10,armR=-13,foreR=-13,handR=0,wpn=-6,lift=0.),'@armL':-44,'@foreL':-28,'@handL':-30}),
+           (.86,'ST',{**dict(sx=-0.10,y=-.065,FR=(-0.56,),FL=(0.32,),hips=-4,spine=-3,chest=-8,neck=1,head=8,armR=-15,foreR=-14,handR=-2,wpn=-8,lift=.05),'@armL':-44,'@foreL':-28,'@handL':-30}),
+           (.95,'ST',{**dict(sx=-0.04,y=-.095,FR=(-0.52,),FL=(0.32,),hips=-5,spine=-4,chest=-10,neck=1,head=11,armR=-11,foreR=-12,handR=2,wpn=-3,lift=0.),'@armL':-40,'@foreL':-24,'@handL':-26}),
+           (1.22,'ST',{**dict(sx=-0.05,y=-.08,FR=(-0.52,),FL=(0.32,),hips=-4,spine=-3,chest=-9,neck=1,head=10,armR=-13,foreR=-13,handR=0,wpn=-6,lift=0.),'@armL':-44,'@foreL':-28,'@handL':-30}),
            (1.70,'S',mix(h,dict(x=.02,y=-.045,hips=1,chest=2,head=-2,armR=-4,foreR=2,armL=2,FL=(.19,),FR=(-.175,)))),(T,'S',h)]
         AK=[(0,{}),(.14,dict(A=(40,-70,-120),B=(-20,-80,-120),C=(30,-70,-120),D=(-30,-80,-130))),
             (.44,dict(A=(74,62,50),B=(20,8,-4),C=(74,60,46),D=(18,6,-6))),(.73,dict(A=(82,72,64),B=(28,18,8),C=(82,72,62),D=(26,16,8))),(.77,dict(A=(92,86,80),B=(20,6,-10))),
