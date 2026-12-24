@@ -78,7 +78,7 @@ const SHEET_PATHS=['leave','slash','gate','volley','icons','ring','line'].map(k=
 function warm(){if(warmed)return;warmed=true;try{const p=ensureImages([...heroPaths(ALLY),GATE.path,...SHEET_PATHS]);if(p&&p.catch)p.catch(()=>{});}catch(_){}}
 
 // ── 몸: 주인(헌터)과 같은 모양의 사본. 엔진 함수를 부르는 동안만 player 자리에 끼운다(R720 과 같은 방식) ──
-const SHARED=['upgrades','progressionR62'],TIMERS=['attackCD','attackAnim','skillAnim','blinkCD','specialCD','invincible','parry','ego','egoCD','samong','samongCD','grazeGuard','counter'];
+const SHARED=['upgrades','progressionR62'],TIMERS=['attackCD','attackAnim','skillAnim','hurtAnim','dashAnim','ultimateAnim','blinkCD','specialCD','invincible','parry','ego','egoCD','samong','samongCD','grazeGuard','counter'];/* R1788: 자세 시계 셋도 몸마다(까닭은 R720) */
 const stack=[];const top=()=>stack.length?stack[stack.length-1]:null;
 function mkBody(owner,u){if(!owner)return null;const b={};
  for(const k in owner){if(!Object.prototype.hasOwnProperty.call(owner,k))continue;const v=owner[k];if(v&&typeof v==='object'&&!SHARED.includes(k)){try{b[k]=structuredClone(v);}catch(_){b[k]=Array.isArray(v)?[]:{};}}else b[k]=v;}

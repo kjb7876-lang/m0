@@ -259,7 +259,7 @@
    try{result=base.apply(this,args);}finally{if(own)c.drawImage=prev;else delete c.drawImage;}
    if(done){wstats.replaced++;if(w.mirror)wstats.mirrored++;lastWalk={hero:player.hero,dir:w.dir,use:w.it.dir,mirror:w.mirror,frame:w.f};}}
   else result=base.apply(this,args);
-  try{if(typeof layer==='undefined'||layer==='STORY')drawDeaths();}catch(e){fail(e);}return result;};}
+  try{if(typeof layer==='undefined'||layer==='STORY'){const C=window.__STORYWORLD_CLONE_R767__;if(C?.once)C.once('r91:death',drawDeaths);else drawDeaths();}/* R1788: 배치·소환 영웅과 분신을 그릴 때도 불린다 → 한 프레임에 한 번만 */}catch(e){fail(e);}return result;};}
  if(typeof groundImage==='function'){const base=groundImage;groundImage=function(...args){const result=base.apply(this,args);try{drawFloor();}catch(e){fail(e);}return result;};}
  const CS=A.CommandScene?.prototype,policy=CS?.applySpatialPolicy;
  if(policy)CS.applySpatialPolicy=function(row,command,...args){const result=policy.call(this,row,command,...args);const k=command?.owner?.r91Floor;

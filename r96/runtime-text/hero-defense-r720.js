@@ -183,7 +183,7 @@ function ensure(){const k=G(()=>SV().inspect().stats.starts,0),h=G(()=>player.he
  return st;}
 function load(id){try{const p=ensureImages(heroPaths(baseOf(id)));if(p&&p.catch)p.catch(fail);return p;}catch(e){fail(e);return null;}}
 // ── 배치 영웅의 몸: 조종 영웅(player)과 같은 모양의 사본. 엔진 함수를 부르는 동안만 player 자리에 끼운다 ──
-const SHARED=['upgrades','progressionR62'],TIMERS=['attackCD','attackAnim','skillAnim','blinkCD','specialCD','invincible','parry','ego','egoCD','samong','samongCD','grazeGuard','counter'];
+const SHARED=['upgrades','progressionR62'],TIMERS=['attackCD','attackAnim','skillAnim','hurtAnim','dashAnim','ultimateAnim','blinkCD','specialCD','invincible','parry','ego','egoCD','samong','samongCD','grazeGuard','counter'];/* R1788: 자세 시계 셋(맞음·돌진·궁극기)도 몸마다 — 엔진은 조종 영웅 것만 줄이므로, 빠뜨리면 조종 영웅이 순간이동하거나 맞은 순간 만들어진 몸이 끝까지 그 그림 한 장으로 굳는다(R949·R952·R1157 도 같은 목록) */
 const cur=[];let realP=null;
 const curAlly=()=>cur.length?cur[cur.length-1]:null;
 function mkBody(id,a){const p=realP||P();if(!p||p.r720Ally)return null;const b={};

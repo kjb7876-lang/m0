@@ -1310,6 +1310,11 @@ jobs:
           node r96/qa/r1788/r1788-cpu-check.cjs
           node r96/qa/r1788/r1788-owner-cpu-check.cjs
           node r96/qa/r1788/r1788-order-cpu-check.cjs
+          node r96/qa/r1788/r1788-ghost-cpu-check.cjs
+          node r96/qa/r1788/r1788-pose-cpu-check.cjs
+          node r96/qa/r1788/r1788-hit-cpu-check.cjs
+          node r96/qa/r1788/r1788-form-color-cpu-check.cjs
+          node r96/qa/r1788/r1788-once-cpu-check.cjs
       - name: R1790 mood overlays blend with the scene instead of veiling it CPU check
         run: node r96/qa/r1790/r1790-cpu-check.cjs
       - name: R1725 target name placement always ends (page freeze) CPU check
