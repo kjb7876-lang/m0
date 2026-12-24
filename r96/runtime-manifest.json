@@ -34794,8 +34794,8 @@
     },
     {
       "path": "assets/r1590/ep1b08-boss-hotel-chairman.glb",
-      "bytes": 724136,
-      "sha256": "4fa9e808f22f09fb4e18b0458747ac69a60cb535caa084b36849a515b67a7085"
+      "bytes": 730232,
+      "sha256": "c13fe862bb9e4b2fd8724c6277e6294d81db2aab45cca2d4ff9d0befe42df742"
     },
     {
       "path": "assets/r1590/ep1b09-boss-compute-core.glb",
@@ -94564,7 +94564,7 @@
     }
   ],
   "fileCount": 18912,
-  "totalBytes": 2564130753,
+  "totalBytes": 2564136849,
   "webHTMLSha256": "8e701c509f5387d4608f44fa0355b97528114ab192163328400a79c1fdc273ec",
   "largest": [
     {
