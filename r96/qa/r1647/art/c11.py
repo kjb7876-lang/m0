@@ -20,6 +20,23 @@ def puddle(seed,x,y,rx,ry,col,a,t0,t1,t2,t3): # 바닥에 번지는 젖은 자�
         m=np.clip((1-d)/.16,0,1)*(.72+.28*q); line=np.clip(1-np.abs(d-.90)/.07,0,1)*.5; c=C*(1+.0*m[...,None])+line[...,None]*np.array([.20,.30,.36],F)
         return np.dstack([np.clip(c,0,1),m*a*k]).astype(F)
     return g
+def moat(w=2.4,k=.8,col='#07080c'): # 몸 둘레에 먹선을 조금 더 두껍게: 바닥과 밝기가 비슷한 가는 획도 모양이 먼저 읽힌다. 가장자리는 매끈하게 고르고 바깥으로 스러지게 한다
+    C=hexc(col)
+    def go(a):
+        al=a[...,3]; m=binary_opening(al>.6,iterations=2)
+        if not m.any(): return a
+        s=N/256; m=gaussian_filter(m.astype(F),1.5*s)>.5; d=distance_transform_edt(~m)/s; ink=np.clip((w+.8-d)/1.6,0,1); ink=ink*ink*(3-2*ink)*k*(~m); out=al+ink*(1-al); b=a.copy(); b[...,:3]=np.where(out[...,None]>1e-4,(a[...,:3]*al[...,None]+C*(ink*(1-al))[...,None])/np.maximum(out,1e-4)[...,None],0); b[...,3]=out; return b
+    return go
+def but(y0,x0,keep,*ops): # 받침(y0 아래, x0 오른쪽)에는 ops 대신 keep 을 쓴다: 모래 더미에 날과 같은 빛 테가 둘러지면 검은 돌처럼 읽힌다
+    def go(a):
+        b=a
+        for o in ops: b=o(b)
+        k=keep(a); u=np.clip((Yg-y0)/5+.5,0,1)*np.clip((Xg-x0)/6+.5,0,1); return b+(k-b)*u[...,None]
+    return go
+def sand(col,k=.8,gain=1.5): # 제 명암은 두고 빛깔만 모래빛으로
+    C=hexc(col); C=C/C.max()
+    def go(a): b=a.copy(); c=b[...,:3]; l=c.max(-1); b[...,:3]=np.clip(c*(1-k)+(l**.78*gain*.62)[...,None]*C*k,0,1); return b
+    return go
 SRC={}
 for f in ('c8.py','c9.py'):
     for l in open('/tmp/r1640/sig/'+f,encoding='utf8'):
@@ -31,10 +48,10 @@ def again(n,add,**kw): # 예전 줄을 그대로 쓰고 색 손질만 뒤에 붙
     return eval(s[:-1]+',grade=G)',{**globals(),'G':chain_(*([old] if old else []),*add),'PRE':kw.get('pre')})
 T=dict(
  boot2=again('boot2',[con(1.16,.20),rimlit('#f6e2bf',1.15,4.6)]),
- scythe2=again('scythe2',[con(1.22,.20),rimlit('#cfd8f8',1.05,4.4)]),
+ scythe2=again('scythe2',[but(178,-20,chain_(sand('#d8bb88',.76,2.35),rimlit('#f3e6cb',.55,3.4)),con(1.30,.44),rimlit('#f3e6cb',1.12,5.0,inner=.44))]),
  dial2=again('dial2',[rimlit('#eafff4',.62,2.6,inner=.34),con(1.12,.40)]),
  ribs2=again('ribs2',[rimlit('#fff2d8',.72,2.6,inner=.30),con(1.12,.40)]),
  icewreck2=again('icewreck2',[con(1.08,.46)],pre=puddle(810,128,199,62,17,'#0d1a24',.80,1.0,9.2,19.4,23)),
- numerals2=again('numerals2',[rimlit('#d6ecf6',.95,3.0),con(1.06,.36)]),
+ numerals2=again('numerals2',[con(1.10,.30),rimlit('#f2fbff',1.15,3.8),moat()]),
 )
 if __name__=='__main__': run(T)

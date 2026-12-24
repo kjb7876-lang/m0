@@ -52,7 +52,7 @@ const baseName=n=>String(n||'').replace(/\s*·\s*짙은 형상$/,'').replace(/^�
 const kindOfPath=p=>{const s=String(p||'');if(!s||/^r409/.test(s)&&!/:u:/.test(s))return null;for(const id in KINDS)if(KINDS[id].test.test(s))return id;return null;};
 const memo=new Map();// enemyId → kind | ''
 // 자기 새 3D(r1410 NEW3D)가 따로 있는 몹은 넘겨준다: 옛 종류 → 새 종류. 쓰러지며 방 목록에서 빠진 뒤에는 살아 있을 때의 판정(kindOf)을 이어받는다. 자동 검사 legacy 길은 예전 그대로.
-const OWN={};
+const OWN={jealousyWraith:'envyHusk'};
 const ownKind=(kid,id)=>{const own=OWN[kid];if(!own||window.__STORYWORLD_MOB_DIM_R1385__?.use?.('r1410',own,false)!==true)return false;const N=window.__STORYWORLD_MOB3D_R1410__;return N?.takes?.(enemyById(id))===true||!!N?.kindOf?.(id);};
 const exactName=n=>String(n||'').replace(/\s*·\s*짙은 형상$/,'').replace(/^중간보스\s*·\s*/,'').replace(/\s+(후속 증원|증원|추격대)$/,'').trim();
 function enemyKind(id,rows){if(memo.has(id))return memo.get(id);const e=enemyById(id);if(!e)return null;

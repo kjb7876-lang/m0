@@ -32,10 +32,11 @@ const FXSRC=/fx|effect|vfx|blood|pixel|glow|shadow|ring|halo|aura|mark|sigil|hex
 const srcOf=c=>String(c?.sourcePath||c?.image?.__path||c?.image?.src||'');
 // ---- 시트 대표 키: 같은 칸 크기로 자른 모든 칸의 불투명 높이(α>40) 중앙값 / 칸 높이, 머리 윗선(불투명 첫 줄)의 20% 분위 / 칸 높이 ----
 const SHEET=new WeakMap();let scanCv=null,budget=4,budgetT=-1;
+const AHEAD=()=>window.__STORYWORLD_DECODE_AHEAD_R1714__,canRead=im=>{const A=AHEAD();return !A?.ready||A.ready(im);},readTo=(g,...a)=>{const A=AHEAD();if(A?.read)A.read(g,...a);else g.drawImage(...a);};/* R1718: 아직 안 풀린 그림은 뒤에서 풀릴 때까지 '아직 모름'으로 지나간다 */
 function sheetInfo(im,sr){if(!im)return null;let m=SHEET.get(im);if(!m){m=new Map();SHEET.set(im,m);}const W=im.naturalWidth||im.width,H=im.naturalHeight||im.height;if(!W||!H)return null;
- const cw=sr?Math.round(sr[2]):W,ch=sr?Math.round(sr[3]):H,key=cw+'x'+ch;if(m.has(key))return m.get(key);if(budget<=0)return null;budget--;
+ const cw=sr?Math.round(sr[2]):W,ch=sr?Math.round(sr[3]):H,key=cw+'x'+ch;if(m.has(key))return m.get(key);if(budget<=0||!canRead(im))return null;budget--;
  let v=null;try{const cols=Math.max(1,Math.floor(W/cw)),rows=Math.max(1,Math.floor(H/ch)),N=48;scanCv??=document.createElement('canvas');scanCv.width=N;scanCv.height=N;const g=scanCv.getContext('2d',{willReadFrequently:true});const hs=[],tops=[];
-  for(let r=0;r<rows&&hs.length<48;r++)for(let c=0;c<cols&&hs.length<48;c++){g.clearRect(0,0,N,N);g.drawImage(im,c*cw,r*ch,cw,ch,0,0,N,N);const d=g.getImageData(0,0,N,N).data;let top=-1,bot=-1;
+  for(let r=0;r<rows&&hs.length<48;r++)for(let c=0;c<cols&&hs.length<48;c++){g.clearRect(0,0,N,N);readTo(g,im,c*cw,r*ch,cw,ch,0,0,N,N);const d=g.getImageData(0,0,N,N).data;let top=-1,bot=-1;
    for(let y=0;y<N;y++){let n=0;for(let x=0;x<N;x++)if(d[(y*N+x)*4+3]>40)n++;if(n>=1){if(top<0)top=y;bot=y;}}if(top>=0){hs.push((bot+1-top)/N);tops.push(top/N);}}
   hs.sort((a,b)=>a-b);tops.sort((a,b)=>a-b);if(hs.length)v={h:hs[hs.length>>1],top:tops[Math.floor((tops.length-1)*.2)]};stats.sheets++;}catch(e){fail(e);}
  m.set(key,v);return v;}
@@ -126,8 +127,8 @@ if(typeof hitEnemy==='function'){const base=hitEnemy;hitEnemy=function(e,amount,
  try{if(prefs.punch&&e&&old>e.hp&&!(source&&source.friendly===false)&&typeof project==='function'&&typeof player==='object'&&player){const s=stOf(e);if(T()-s.hitAt>.09){s.hitAt=T();const a=project(player.x,player.y),b=project(e.x,e.y);s.kx=Math.sign(b.x-a.x||1)*2;stats.punches++;}}}catch(err){fail(err);}return r;};}
 // ---- 라우렌 창끝 보라 기운 ----
 const TIP=new WeakMap();
-function tipOf(im,sr){if(!im||!sr)return null;{const t=T();if(t!==budgetT){budgetT=t;budget=4;}}let m=TIP.get(im);if(!m){m=new Map();TIP.set(im,m);}const k=sr.map(Math.round).join(',');if(m.has(k))return m.get(k);if(budget<=0)return null;budget--;
- let v=null;try{const N=96,cw=sr[2],ch=sr[3],sc=N/Math.max(cw,ch),w=Math.max(1,Math.round(cw*sc)),h=Math.max(1,Math.round(ch*sc));scanCv??=document.createElement('canvas');scanCv.width=w;scanCv.height=h;const g=scanCv.getContext('2d',{willReadFrequently:true});g.clearRect(0,0,w,h);g.drawImage(im,sr[0],sr[1],cw,ch,0,0,w,h);const d=g.getImageData(0,0,w,h).data;
+function tipOf(im,sr){if(!im||!sr)return null;{const t=T();if(t!==budgetT){budgetT=t;budget=4;}}let m=TIP.get(im);if(!m){m=new Map();TIP.set(im,m);}const k=sr.map(Math.round).join(',');if(m.has(k))return m.get(k);if(budget<=0||!canRead(im))return null;budget--;
+ let v=null;try{const N=96,cw=sr[2],ch=sr[3],sc=N/Math.max(cw,ch),w=Math.max(1,Math.round(cw*sc)),h=Math.max(1,Math.round(ch*sc));scanCv??=document.createElement('canvas');scanCv.width=w;scanCv.height=h;const g=scanCv.getContext('2d',{willReadFrequently:true});g.clearRect(0,0,w,h);readTo(g,im,sr[0],sr[1],cw,ch,0,0,w,h);const d=g.getImageData(0,0,w,h).data;
   outer:for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>60){v=[(x+.5)/w,(y+.5)/h];break outer;}}catch(e){fail(e);}m.set(k,v);return v;}
 const TIPS={lauren:{F:{a:[120,50,200],b:[214,170,255]},k:1},neon:{F:{a:[24,168,154],b:[184,255,240]},k:1.3,needR437:true}};/* R437: 네온은 칸마다 창끝 좌표가 있는 새 좌·우 공격 칸에서만(민트 #18A89A~#B8FFF0) */// 네온 창끝 기운은 창이 낮게 들린 칸에서 머리에 붙어 뺐다(R425 리뷰) — 칸마다 창끝 좌표가 생기면 다시 넣는다
 function laurenTip(rec,st,TP){const LP=TP.F,KK=TP.k;const S=window.__STORYWORLD_FX_SPRITES_R106__;if(!S?.draw)return;let best=null,bh=0;for(let i=st;i<rec.commands.length;i++){const c=rec.commands[i];if(c?.kind!=='image'||c.owner?.kind!=='hero'||!c.points)continue;if(FXSRC.test(srcOf(c)))continue;const hh=Math.abs(c.points[3][1]-c.points[0][1]);if(hh>bh){bh=hh;best=c;}}
@@ -264,7 +265,7 @@ function ahead(e,x0,y0,sx,sy,L,extra,p,t){let f=1;Q_BLK=null;const re=hurtR(e),r
 function standStill(e,x0,y0,q,t,key){e.x=x0;e.y=y0;e.moving=false;e.moveDX=0;e.moveDY=0;if(e.state==='move')e.state='idle';
  const p=typeof player==='object'?player:null;if(p&&typeof facing==='function'&&Math.hypot(p.x-x0,p.y-y0)<4.5){const f=facing(p.x-x0,p.y-y0);if(f==='left'||f==='right')e.direction=f;}
  if(!q.held){q.held=true;q.since=t;if(t-q.heldAt>1.5)q.first=t;stats[key]=(stats[key]||0)+1;}q.heldAt=t;const o=OWN.get(e);if(o)o.sp=0;return true;}
-const queued=(e,t)=>{const q=Q.get(e);return !!(q&&q.held&&t-q.last<.1);};/* 줄 서 있는 동안은 거미 X자 자리 기어가기(R441)도 쉰다: 밀릴 때마다 끊겨 떨려 보였다 */
+const queued=(e,t)=>{const q=Q.get(e);return !!(q&&q.held&&t-q.last<.1&&!window.__STORYWORLD_DEVICE_WAY_R1681__?.moves?.(e)/* 길 위의 장치에 밀려나거나 물러서는 동안은 붙잡지 않는다 */);};/* 줄 서 있는 동안은 거미 X자 자리 기어가기(R441)도 쉰다: 밀릴 때마다 끊겨 떨려 보였다 */
 /* R425-flow-10: 앞 몹이 '싸우는 줄'에 있는가 — 영웅 곁(2.6칸 안)에서 치는 중이거나 다음 공격을 기다리는(쿨다운·쉼) 근접 몹, 또는 그런 몹 뒤에 줄 선 몹(0.5초 안에 확인된 것).
    이런 줄에서는 6초가 지나도 밀고 들어가지 않는다: 밀고 들어가면 앞 몹 간격 안에 걸렸다가 되밀려 나와 작은 고리를 그렸다(dist01 서 있는 싸움, 난수 7, 6.5~8초).
    공격도 쿨다운도 없이 서 있기만 하는 앞 몹(굳은 몹)은 싸우는 줄이 아니다 → 예전처럼 6초 뒤 밀고 들어간다(쫓다 굳는 일 없게). */

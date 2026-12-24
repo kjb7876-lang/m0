@@ -16,17 +16,17 @@
 //  · 끄기: localStorage['storyworld.r568.cine']='{"on":false}'. 다시 보기: __STORYWORLD_BOSS_CINEMATIC_R568__.play({force:true}).
 (()=>{'use strict';
 if(window.__STORYWORLD_BOSS_CINEMATIC_R568__)return;
-const REV='R568-boss-cinematic-3',KEY='storyworld.r568.cine';
+const REV='R568-boss-cinematic-4',KEY='storyworld.r568.cine';
 // [지역, 보스 nativeId, 정본 낱말 조각(자막), 분위기 색(어둠 쪽), 빛 색(테두리·번쩍)]
 const TABLE=Object.freeze([
  {zone:'ep1a11',enemy:'a11-boss',needle:'교만의 악마 루시퍼라는 직감이',shade:'#3a0d22',light:'#e9c27a'},
  // pose·ghost: [몹 그림 표의 이름, 시트, 칸, 그 칸에서 쓸 네모(x0,y0,x1,y1), 맞출 자리(x,y)]. 512칸 기준
- {zone:'ep1b06',enemy:'b06-boss',needle:'여우의 눈을 단 탐욕의 귀가',shade:'#2e1f0a',light:'#e2b457',air:'bills',
+ {zone:'ep1b06',enemy:'b06-boss',needle:'여우의 눈을 단 탐욕의 귀가',shade:'#2e1f0a',light:'#e2b457',air:'bills',set:'vault',
   pose:{id:'b06-boss@ep1b06',sheet:'walk_down',f:0,part:[180,77,357,491],at:[267,103]},
   ghost:{id:'b06-c1@ep1b06',sheet:'atk_down',f:3,part:[172,196,384,452],at:[277,340],k:.9,over:.66,eyes:[[259,342],[296,342]]}},
- {zone:'ep1b06b',enemy:'b06b-boss',needle:'산장 안의 아이와 총지배인의 얼굴을',shade:'#1a2636',light:'#c3d8ec',air:'snow',
+ {zone:'ep1b06b',enemy:'b06b-boss',needle:'산장 안의 아이와 총지배인의 얼굴을',shade:'#1a2636',light:'#c3d8ec',air:'snow',set:'lodge',
   pose:{id:'b06b-boss@ep1b06b',sheet:'walk_down',f:0,part:[153,66,358,490],at:[262,488]},
-  ghost:{id:'b06-boss@ep1b06',sheet:'walk_down',f:0,part:[180,77,357,491],at:[262,494],k:1.42,sway:1}}]);
+  ghost:{id:'b06-boss@ep1b06',sheet:'walk_down',f:0,part:[180,77,357,491],at:[262,494],k:1.42,sway:1,cool:'#7fa6d6'}}]);
 const CUTS=Object.freeze([0,.8,3.4,6.2,9.3,10]),SHOTS=['open','place','hero','boss','close'],DUR=CUTS[CUTS.length-1];
 function shotAt(t){if(!(t>=0))return'open';for(let i=1;i<CUTS.length;i++)if(t<CUTS[i])return SHOTS[i-1];return'done';}
 let prefs={on:true,seen:[]};try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s==='object'){if(s.on===false)prefs.on=false;if(Array.isArray(s.seen))prefs.seen=s.seen.filter(x=>typeof x==='string').slice(0,64);}}catch(_){}
@@ -62,7 +62,7 @@ const billPath=row=>{try{return row?.air==='bills'?window.__STORYWORLD_SIN_SKILL
 const rowArt=row=>[dirPath(row?.pose),dirPath(row?.ghost),billPath(row)];
 function cellArt(p){const path=dirPath(p);if(!path)return null;try{const im=typeof readyImage==='function'?readyImage(path)?.image:null;if(!im)return null;const iw=im.naturalWidth||im.width||0,ih=im.naturalHeight||im.height||0,[x0,y0,x1,y1]=p.part;if(!(iw>=(p.f+1)*512&&ih>=512))return null;
  return{img:im,x:p.f*512+x0,y:y0,w:x1-x0,h:y1-y0,ax:p.at[0]-x0,ay:p.at[1]-y0,ox:x0,oy:y0};}catch(e){fail(e);return null;}}
-function ghostArt(row){const p=row.ghost,a=cellArt(p);if(!a)return null;try{const c=canvas(a.w,a.h),g=c.getContext('2d');g.filter=p.sway?'brightness(.62) saturate(.45) contrast(1.1)':'brightness(1.12) contrast(1.08)';g.drawImage(a.img,a.x,a.y,a.w,a.h,0,0,a.w,a.h);g.filter='none';
+function ghostArt(row){const p=row.ghost,a=cellArt(p);if(!a)return null;try{const c=canvas(a.w,a.h),g=c.getContext('2d');g.filter=p.sway?'brightness(1.05) saturate(.12) contrast(1.06)':'brightness(1.12) contrast(1.08)';g.drawImage(a.img,a.x,a.y,a.w,a.h,0,0,a.w,a.h);g.filter='none';c.r1653ghost=true;if(p.cool){g.globalCompositeOperation='source-atop';g.globalAlpha=.5;g.fillStyle=p.cool;g.fillRect(0,0,a.w,a.h);g.globalAlpha=1;}
  // 가장자리로 갈수록 연기처럼 사라진다: 여우는 얼굴 둘레만, 어른의 형상은 발치만
  g.globalCompositeOperation='destination-in';let gr;if(p.sway){gr=g.createLinearGradient(0,a.h*.55,0,a.h);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,a.w,a.h);}
  else{const ry=Math.min(a.ay+6,a.h-a.ay)*1.02,rx=Math.min(a.ax,a.w-a.ax);g.save();g.translate(a.ax,a.ay-8);g.scale(rx,ry);gr=g.createRadialGradient(0,0,.5,0,0,1);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(.55,'rgba(0,0,0,.72)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(-a.w/rx,-a.h/ry,a.w*2/rx,a.h*2/ry);g.restore();}
@@ -88,10 +88,14 @@ function bleach(d,w,h){const out=new Uint8Array(w*h),q=[];let n=0;const ok=i=>{c
 // 찌꺼기를 지운 뒤 몸에서 떨어져 떠 있는 작은 조각(가장 큰 덩어리의 2% 미만)도 지운다
 function crumbs(d,w,h){const id=new Int32Array(w*h),size=[0],q=[];for(let s=0;s<w*h;s++){if(id[s]||d[s*4+3]<=40)continue;const k=size.length;let n=0;id[s]=k;q.push(s);while(q.length){const i=q.pop(),x=i%w;n++;for(const j of[x>0?i-1:-1,x<w-1?i+1:-1,i-w,i+w])if(j>=0&&j<w*h&&!id[j]&&d[j*4+3]>40){id[j]=k;q.push(j);}}size.push(n);}
  const big=Math.max(...size);let gone=0;for(let i=0;i<w*h;i++){const k=id[i];if(k?size[k]<big*.02:d[i*4+3]>0&&!(id[i-1]||id[i+1]||id[i-w]||id[i+w])){d[i*4+3]=0;if(k)gone++;}}return gone;}
+// R1653: 발밑에 남은 잿빛 먼지 얼룩. 바깥과 이어진 것 가운데 맨 아래(발목 아래, 키의 11%. 옷자락 끝은 그 위라 안 잘린다)에 있는 옅거나 잿빛인 픽셀만 지운다. 붉은 기가 도는 살빛(r-g>14)과 어두운 각반은 남는다
+function soil(d,w,h){let top=h,low=-1;for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>40){if(y<top)top=y;low=y;}if(low<0)return 0;const from=Math.ceil(low+1-(low+1-top)*.11),seen=new Uint8Array(w*h),q=[];let n=0;
+ const ok=i=>{const a=d[i*4+3],r=d[i*4],v=d[i*4+1],b=d[i*4+2];return a<=100||(r-v<=14&&(a<=215||(r-b<=25&&(r+v+b)/3>=100)));},add=i=>{if(!seen[i]&&ok(i)){seen[i]=1;q.push(i);if(d[i*4+3]>40)n++;d[i*4+3]=0;}};
+ for(let x=0;x<w;x++)add((h-1)*w+x);for(let y=from;y<h;y++){add(y*w);add(y*w+w-1);}while(q.length){const i=q.pop(),x=i%w;if(x>0)add(i-1);if(x<w-1)add(i+1);if(i>=w*(from+1))add(i-w);if(i<w*(h-1))add(i+w);}return n;}
 function cleaned(a){if(!a)return a;try{const P=2,c=canvas(a.w+P*2,a.h+P*2),g=c.getContext('2d');g.drawImage(a.img,a.x,a.y,a.w,a.h,P,P,a.w,a.h);const id=g.getImageData?.(0,0,c.width,c.height);if(!id?.data)return a;
- if(bleach(id.data,c.width,c.height)<c.width*c.height*.004)return a;crumbs(id.data,c.width,c.height);g.putImageData(id,0,0);stats.cleaned=(stats.cleaned||0)+1;return{img:c,x:P,y:P,w:a.w,h:a.h};}catch(e){fail(e);return a;}}
+ if(bleach(id.data,c.width,c.height)<c.width*c.height*.004)return a;soil(id.data,c.width,c.height);crumbs(id.data,c.width,c.height);g.putImageData(id,0,0);stats.cleaned=(stats.cleaned||0)+1;return{img:c,x:P,y:P,w:a.w,h:a.h};}catch(e){fail(e);return a;}}
 // 새 그림(pose)의 테두리 빛: 몸 전체를 물들이지 않고 빛 쪽 가장자리 몇 픽셀만 남긴다
-function edged(a,color){const r=tinted(a,color);if(!r||r.img===a?.img)return r;try{const g=r.img.getContext('2d');g.globalCompositeOperation='destination-out';g.drawImage(a.img,a.x,a.y,a.w,a.h,3,2,a.w,a.h);g.globalCompositeOperation='source-over';}catch(e){fail(e);}return r;}
+function edged(a,color,dx=3,dy=2){const r=tinted(a,color);if(!r||r.img===a?.img)return r;try{const g=r.img.getContext('2d');g.globalCompositeOperation='destination-out';g.drawImage(a.img,a.x,a.y,a.w,a.h,dx,dy,a.w,a.h);g.globalCompositeOperation='source-over';}catch(e){fail(e);}return r;}
 // 그림 한 장의 실루엣(검게)·빛 테두리용(빛 색) 사본
 function tinted(a,color){if(!a)return null;try{const c=canvas(a.w,a.h),g=c.getContext('2d');g.drawImage(a.img,a.x,a.y,a.w,a.h,0,0,a.w,a.h);g.globalCompositeOperation='source-atop';g.fillStyle=color;g.fillRect(0,0,a.w,a.h);
  return{img:c,x:0,y:0,w:a.w,h:a.h};}catch(e){fail(e);return null;}}
@@ -157,15 +161,15 @@ function frame(o,t){const g=o.g,{W,H}=o.scene,U=Math.min(W,H),row=o.row,sh=shotA
   if(o.bossDark){const bh0=fitH(o.bossDark,port?W*.5:W*.3,ih*.6),bw0=bh0*o.bossDark.w/o.bossDark.h;drawArt(g,o.bossDark,W-pad-bw0/2,foot,bh0,{alpha:.55*sm(3.6,4.6,t)});}
   const push=lerp(1,1.03,k),hh=o.hero?fitH(o.hero,(port?W*.9:W*.5)/1.035,ih*.9/1.04)*push:ih*.8,hw=o.hero?hh*o.hero.w/o.hero.h:0,
    cx=clamp(port?W*.5:W*lerp(.3,.33,sm(0,1,k)),pad+hw/2,W-pad-hw/2),br=1+Math.sin(t*2.1)*.006;
-  // 테두리 빛은 그림 뒤에서 보스 쪽으로 살짝 비켜 그리고(가장자리만 보이게), 영웅 몸은 빛 반대쪽이 가라앉게 그늘을 얹는다
+  // R1653: 테두리 빛은 몸과 같은 자리에서 보스 쪽 가장자리 몇 픽셀에만 얹는다(예전에는 물들인 사본을 비켜 깔아 윤곽이 두 겹으로 보였다). 몸에는 그늘을 먼저 얹는다
   if(o.hero){const ha=sm(3.4,3.75,t);g.save();g.translate(cx,foot);g.scale(1,br);g.translate(-cx,-foot);
-   if(o.heroRim)drawArt(g,o.heroRim,cx+U*.007,foot-U*.002,hh,{alpha:.85*ha*sm(3.5,4.3,t)});
-   drawArt(g,o.hero,cx,foot,hh,{alpha:ha});if(o.heroDark)drawArt(g,o.heroDark,cx,foot,hh,{alpha:.38*ha});g.restore();}
+   drawArt(g,o.hero,cx,foot,hh,{alpha:ha});if(o.heroDark)drawArt(g,o.heroDark,cx,foot,hh,{alpha:.38*ha});if(o.heroRim)drawArt(g,o.heroRim,cx,foot,hh,{alpha:.8*ha*sm(3.5,4.3,t),comp:'screen'});g.restore();}
   fog(o,t,.1);motesDraw(o,t,.7);vign(o,.75);}
  else if(sh==='boss'||sh==='close'){const k=sm(6.2,9.3,t);bg(o,t,1);
   const lit=sm(6.7,7.3,t);const gl=g.createRadialGradient(W*.6,top+ih*.45,0,W*.6,top+ih*.45,U*.75);gl.addColorStop(0,hexA(row.shade,.0+.85*lit));gl.addColorStop(.35,hexA(row.light,.12*lit));gl.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gl;g.fillRect(0,0,W,H);
   const port=W<H,pad=W*.03,bf=bot-ih*.03,bh=o.boss?fitH(o.boss,(port?W*.9:W*.58)/1.045,ih*.9/1.045)*lerp(1,1.04,k):ih*.8,bw=o.boss?bh*o.boss.w/o.boss.h:0,
    bx=clamp(W*(port?.5:.6),pad+bw/2,W-pad-bw/2);
+  if(row.set&&lit>0){const q=Math.min(ih*.96,port?W*.94:W*.7),c=o.set||(o.set=backSet(row,q));if(c){g.globalAlpha=.7*lit;g.drawImage(c,W*(port?.5:.6)-q/2,top+(ih-q)/2,q,q);g.globalAlpha=1;}}
   if(o.boss&&o.ghost&&o.boss.ax!=null)doubled(o,t,{W,H,U,port,pad,bf,ih,lit,k});
   else if(o.boss){drawArt(g,o.bossDark||o.boss,bx,bf,bh,{alpha:sm(6.2,6.45,t)});drawArt(g,o.boss,bx,bf,bh,{alpha:lit});if(o.bossRim)drawArt(g,o.bossRim,bx-U*.005,bf,bh,{alpha:.35*lit*(.75+.25*Math.sin(t*3)),comp:'lighter'});}
   motesDraw(o,t,1.2);
@@ -189,13 +193,24 @@ function frame(o,t){const g=o.g,{W,H}=o.scene,U=Math.min(W,H),row=o.row,sh=shotA
  // 자막(정본 독백)은 아래 검은 띠 안에 — 영화 자막 자리라 그림을 가리지 않는다
  if(sh==='hero')subtitle(o,o.caption,sm(3.75,4.2,t)*(1-sm(5.8,6.2,t)));
  if(sh==='boss'||sh==='close')nameCard(o,sm(7.1,7.6,t)*(1-sm(9.0,9.3,t)));}
+// R1653 드러나는 순간 뒤에 어둡게 비치는 자리의 윤곽: 금고 = 둥근 금고 문, 산장 = 고드름이 달린 처마 밑의 창. 한 번만 그려 두고 둘레는 어둠에 녹인다
+function backSet(row,size){try{const c=canvas(size,size),g=c.getContext('2d'),S=c.width,D='#050304',L=row.light,ring=(r,w,col,a,a0=0,a1=6.2832)=>{g.globalAlpha=a;g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.arc(.5,.5,r,a0,a1);g.stroke();},disc=(x,y,r,col,a)=>{g.globalAlpha=a;g.fillStyle=col;g.beginPath();g.arc(x,y,r,0,6.2832);g.fill();},box=(x,y,w,h,col,a)=>{g.globalAlpha=a;g.fillStyle=col;g.fillRect(x,y,w,h);},line=(p,w,col,a)=>{g.globalAlpha=a;g.strokeStyle=col;g.lineWidth=w;g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.stroke();};
+ c.r1653=row.set;g.filter=`blur(${Math.max(.6,S*.0022).toFixed(2)}px)`;g.save();g.scale(S,S);g.lineCap='round';g.lineJoin='round';
+ if(row.set==='vault'){box(.0,.27,.09,.09,D,.8);box(.0,.64,.09,.09,D,.8);for(const y of[.36,.475,.59])box(.92,y,.07,.05,D,.8);disc(.5,.5,.45,D,.42);ring(.435,.05,D,.9);ring(.462,.005,L,.55,2.6,5.2);ring(.40,.004,L,.3,5.7,8.4);ring(.33,.014,D,.85);
+  for(let i=0;i<16;i++){const a=i*.3927+.2;disc(.5+Math.cos(a)*.37,.5+Math.sin(a)*.37,.0125,D,.95);disc(.497+Math.cos(a)*.37,.497+Math.sin(a)*.37,.005,L,.4);}
+  ring(.2,.024,D,.9);for(let i=0;i<5;i++){const a=i*1.2566-.4;line([[.5+Math.cos(a)*.04,.5+Math.sin(a)*.04],[.5+Math.cos(a)*.26,.5+Math.sin(a)*.26]],.02,D,.9);disc(.5+Math.cos(a)*.265,.5+Math.sin(a)*.265,.024,D,.95);}}
+ else{box(.17,.2,.66,.56,L,.13);for(let i=0;i<7;i++){const y=.15+i*.11;line([[.0,y],[.13,y]],.007,D,.6);line([[.87,y],[1,y]],.007,D,.6);}line([[.02,.13],[.5,.04],[.98,.13]],.045,D,.9);line([[.03,.1],[.5,.012],[.97,.1]],.016,L,.4);
+  for(let i=0;i<13;i++){const x=.08+i*.07,y=.142-.09*(1-Math.abs(x-.5)*2)+.012,l=.035+.045*((i*5)%7)/7;g.globalAlpha=.42;g.fillStyle=L;g.beginPath();g.moveTo(x-.009,y);g.lineTo(x+.009,y);g.lineTo(x+.001,y+l);g.fill();}
+  line([[.16,.19],[.84,.19],[.84,.77],[.16,.77],[.16,.19]],.036,D,.92);for(const x of[.387,.613])line([[x,.19],[x,.77]],.016,D,.88);line([[.16,.42],[.84,.42]],.016,D,.88);box(.1,.785,.8,.05,D,.92);
+  g.globalAlpha=.42;g.fillStyle=L;g.beginPath();g.moveTo(.1,.787);for(let i=0;i<=16;i++)g.lineTo(.1+i*.05,.787-.012-.012*Math.abs(Math.sin(i*1.9+.6)));g.lineTo(.9,.787);g.fill();}
+ g.restore();g.filter='none';g.globalAlpha=1;g.globalCompositeOperation='destination-in';const v=g.createRadialGradient(S/2,S/2,S*.2,S/2,S/2,S*.52);v.addColorStop(0,'rgba(0,0,0,1)');v.addColorStop(.72,'rgba(0,0,0,.8)');v.addColorStop(1,'rgba(0,0,0,.12)');g.fillStyle=v;g.fillRect(0,0,S,S);return c;}catch(e){fail(e);return null;}}
 // R2182 겹쳐 보이는 두 형상: 두 그림이 함께 띠 안쪽에 통째로 들어가게 배율을 정하고, 맞출 자리(at)를 포갠다
 function doubled(o,t,v){const g=o.g,A=o.boss,B=o.ghost,p=o.row.ghost,gk=p.k,sway=p.sway&&!o.calm?v.U*.011:0,L=Math.max(A.ax,B.ax*gk),R=Math.max(A.w-A.ax,(B.w-B.ax)*gk),up=Math.max(A.ay,B.ay*gk),dn=Math.max(A.h-A.ay,(B.h-B.ay)*gk),
   s=Math.min(((v.port?v.W*.9:v.W*.6)-sway*2)/1.045/(L+R),v.ih*.9/1.045/(up+dn))*lerp(1,1.04,v.k),x=clamp(v.W*(v.port?.5:.6),v.pad+L*s+sway,v.W-v.pad-R*s-sway),y=v.bf-dn*s;
  const put=(a,k,dx,o2)=>drawArt(g,a,x+dx+(a.w/2-a.ax0)*k*s,y+(a.h-a.ay0)*k*s,a.h*k*s,o2),P=a=>({...a,ax0:A.ax,ay0:A.ay}),Q={...B,ax0:B.ax,ay0:B.ay};
  // 형상은 드러난 뒤에 스민다: 한 번 비쳤다가 가라앉고 다시 또렷해진다(번쩍거리지 않게 천천히)
  const come=o.calm?sm(7.5,8.3,t):Math.max(.55*sm(7.4,7.6,t)*(1-sm(7.6,7.8,t)),sm(7.75,8.35,t)),wob=p.sway?.72+.16*Math.sin(t*3.1)+.08*Math.sin(t*7.3):.9+.1*Math.sin(t*2.6),dx=p.sway&&!o.calm?Math.sin(t*2.3)*sway*.7+Math.sin(t*5.1)*sway*.3:0;
- if(come>0)put(Q,gk,dx,{alpha:clamp((p.sway?.85:.9)*come*wob)});
+ if(come>0)put(Q,gk,dx,{alpha:clamp((p.sway?.6:.9)*come*wob)});
  put(P(o.bossDark||A),1,0,{alpha:sm(6.2,6.45,t)});put(P(A),1,0,{alpha:v.lit});if(o.bossRim)put(P(o.bossRim),1,0,{alpha:.8*v.lit*(.8+.2*Math.sin(t*3)),comp:'screen'});
  if(come>0&&p.over)put(Q,gk,0,{alpha:clamp(p.over*come*(1+(o.calm?0:.26*Math.sin((t-7.95)*2.9))))});// 얼굴 위에도 겹쳐, 총지배인과 여우가 번갈아 또렷해진다
  // 여우의 눈: 눈구멍을 먼저 어둡게 파고 그 안에 가늘고 뜨거운 호박색 눈빛을 켠다(밝은 얼굴 위에서도 읽히게)
@@ -240,7 +255,7 @@ function play(opt={}){if(active||typeof document==='undefined')return false;cons
  // 보스 화면 자리(배경 다가가기 초점)
  try{if(typeof project==='function'){const q=project(e.x,e.y),gw=(innerWidth||1280),gh=(innerHeight||720);o.fx=clamp(q.x/gw,.15,.85);o.fy=clamp(q.y/gh,.2,.8);}}catch(_){}
  const hp=heroPath(),bp=backPath(),extra=rowArt(row),posed=!!extra[0];want([hp,bp,e.path,...extra]);const born=performance.now();
- const arts=()=>{if(!o.hero){o.hero=complete(art(hp));if(o.hero){o.heroDark=tinted(o.hero,'#050304');o.heroRim=tinted(o.hero,row.light);}}if(!o.back&&bp){o.back=cleaned(art(bp));if(o.back){o.backDark=tinted(o.back,'#050304');o.backRim=tinted(o.back,row.light);}}if(row.ghost&&!o.ghost)o.ghost=ghostArt(row);if(extra[2]&&!o.bill)o.bill=readyImage(extra[2])?.image||null;if(!o.boss){o.boss=cellArt(row.pose)||(posed&&performance.now()-born<2500?null:complete(art(e.path)));if(o.boss){o.bossDark=tinted(o.boss,'#070305');o.bossRim=(row.pose?edged:tinted)(o.boss,row.light);}}};
+ const arts=()=>{if(!o.hero){o.hero=complete(art(hp));if(o.hero){o.heroDark=tinted(o.hero,'#050304');o.heroRim=edged(o.hero,row.light,-Math.max(2,o.hero.w*.005),Math.max(1,o.hero.w*.003));}}if(!o.back&&bp){o.back=cleaned(art(bp));if(o.back){o.backDark=tinted(o.back,'#050304');o.backRim=tinted(o.back,row.light);}}if(row.ghost&&!o.ghost)o.ghost=ghostArt(row);if(extra[2]&&!o.bill)o.bill=readyImage(extra[2])?.image||null;if(!o.boss){o.boss=cellArt(row.pose)||(posed&&performance.now()-born<2500?null:complete(art(e.path)));if(o.boss){o.bossDark=tinted(o.boss,'#070305');o.bossRim=(row.pose?edged:tinted)(o.boss,row.light);}}};
  arts();if(!o.hero||!o.boss)stats.missingArt++;
  o.scene=build(o);
  snapshot(s=>{if(o.done)return;o.snap=s;try{o.scene=build(o);}catch(err){fail(err);}});
@@ -270,7 +285,7 @@ if(typeof tick==='function'){const base=tick;tick=function(...a){if(active){if(h
   if(prefs.on&&!active&&candidate(r))play();}catch(e){fail(e);}return out;};}
 function set(p){if(p&&typeof p.on==='boolean')prefs.on=p.on;if(p?.resetSeen)prefs.seen=[];save();return{on:prefs.on,seen:[...prefs.seen]};}
 window.__STORYWORLD_BOSS_CINEMATIC_R568__=Object.freeze({revision:REV,KEY,TABLE,cuts:CUTS,duration:DUR,shotAt,caption,
- bgmGain:()=>1,edgeCut,bleach,crumbs,play:(o={})=>play({force:true,...o}),skip:()=>{if(!active)return false;finish(active,'skip');return true;},
+ bgmGain:()=>1,edgeCut,bleach,crumbs,soil,play:(o={})=>play({force:true,...o}),skip:()=>{if(!active)return false;finish(active,'skip');return true;},
  seek:t=>{if(!active||!Number.isFinite(t))return false;active.at=clamp(t,0,DUR);return true;},set,candidate:()=>{const c=candidate();return c?c.row.zone+'|'+c.row.enemy:null;},
  inspect:()=>({revision:REV,prefs:{on:prefs.on,seen:[...prefs.seen]},active:!!active,key:active?.key||null,t:active?.t??null,shot:active&&active.t!=null?shotAt(active.t):null,snapshot:!!active?.snap,backView:active?!!active.back:null,stats:{...stats},lastError})});
 })();

@@ -68,7 +68,7 @@ function meteorUnder(h){const S=window.__STORYWORLD_FX_SPRITES_R106__,PJ=typeof 
 // 가장 바깥에서 감싸야 R241·R105·R330·R1040·R162 가 자기 표지를 처리하고 돌아가기 전에 잡는다 → 누가 뒤에 감싸면 다시 바깥을 감싼다(15초 동안)
 let myDE=null,myDH=null,effW=false,hazW=false;
 function install(){wrapSprites();
- if(typeof drawEffect==='function'&&drawEffect!==myDE){const base=drawEffect;myDE=function(e,...a){if(on&&e&&e.type==='r163-pixelfx'){const c=typeof ctx!=='undefined'?ctx:null,rec=!!c&&Array.isArray(c.commands);const from=rec?c.commands.length:0;try{return base.apply(this,[e,...a]);}finally{if(rec){try{inkCommands(c.commands,from);}catch(err){fail(err);}}}}
+ if(typeof drawEffect==='function'&&drawEffect!==myDE&&!(myDE&&window.__STORYWORLD_WRAP_OVER_R2089__?.get(drawEffect)===myDE/* R2089: R1369 가 바로 바깥에 선 것은 제자리다 */)){const base=drawEffect;myDE=function(e,...a){if(on&&e&&e.type==='r163-pixelfx'){const c=typeof ctx!=='undefined'?ctx:null,rec=!!c&&Array.isArray(c.commands);const from=rec?c.commands.length:0;try{return base.apply(this,[e,...a]);}finally{if(rec){try{inkCommands(c.commands,from);}catch(err){fail(err);}}}}
   if(!on||!isBossEffect(e))return base.apply(this,[e,...a]);const top=depth===0;if(top)stats.effects++;wrapSprites();
    return within(()=>{if(top&&e.type==='r241-fx'){try{const hz=typeof hazards!=='undefined'?hazards:null;if(Array.isArray(hz))for(const h of hz)if(h&&h.r241Meteor)meteorUnder(h);}catch(err){fail(err);}}return base.apply(this,[e,...a]);});};
   drawEffect=myDE;effW=true;}

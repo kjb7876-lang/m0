@@ -3,12 +3,12 @@ from mo81 import *
 HIT=.86;REL=.98
 def walker(o={}):
     def mo(B,C,K,slots):
-        M=Mo(B,C,K,slots);H=B.m.H/1.86;has=lambda v:v in B.V;TI=o.get('TI',5.2);TW=o.get('TW',1.16);VW=o.get('VW',1.16)*H;kb=o.get('sway',1.);vs=M.vis;N=lambda **k:k
+        M=Mo(B,C,K,slots);H=B.m.H/1.86;has=lambda v:v in B.V;TI=o.get('TI',5.2);TW=o.get('TW',1.16);VW=o.get('VW',1.16)*H;kb=o.get('sway',1.);vs=M.vis;NA=o.get('NOARM');flt=(lambda c:{k:x for k,x in c.items() if k[:4] not in('armR','armL','fore','hand')}) if NA else (lambda c:c);N=lambda **k:flt(k)   # NOARM: 두 팔을 몸에 붙인 채 둔다(세이렌 모르 — 봉만 오르내린다)
         HO=o.get('HOLD',{});hold=lambda v,c:add(c,{k:np.array([x]) for k,x in HO[v].items()}) if v in HO else c
         FL=o.get('FLOAT',0.)   # 다리가 있어도 걷지 않고 떠서 다니는 보스가 떠 있는 높이(m, 표의 hover 와 같은 값). 발을 딛지 않고 다리는 뒤로 끌리며 흔들린다
         air=(lambda c:add(c,dict(free=np.array([1.])))) if FL else (lambda c:c);play0=M.play
         if FL:M.play=lambda sg,K9,x=None:play0(sg,K9,(lambda t,v9:air(x(t,v9))) if x else (lambda t,v9:air({})))
-        def rest(v,f):return lambda t,i:M.legs(v,air(hold(v,f(t))))
+        def rest(v,f):return lambda t,i:M.legs(v,air(hold(v,flt(f(t)))))
         def idle(v):
             q=1. if v=='S' else .5;R0=v=='B';g=-1. if R0 else 1.
             def f(t):
@@ -21,7 +21,7 @@ def walker(o={}):
             def f(t):
                 a=PI2*t/T9;b=2*a
                 q=dict(y=.05+.030*S_(b),x=(.05+.018*S_(b-.8)) if side else .045*S_(a),hips=(-LN+1.8*S_(b-.9)) if side else 4.4*S_(a-.4),spine=(-LN*.18) if side else -1.6*S_(a-.6),chest=(-LN*.30-1.6*S_(b-1.5)) if side else -3.6*S_(a-.8),neck=LN*.25 if side else 0.,head=(LN*.75+1.9*S_(b-2.)) if side else 2.6*S_(a-1.2),
-                    armR=(4-3.5*C_(b-.5)) if side else 4*S_(a-.6),foreR=(3-3.*C_(b-1.1)) if side else 4*S_(a-1.1),handR=(-2.*C_(b-1.6)) if side else 3*S_(a-1.6),wpn=(o.get('wpnG',3.)-2*C_(b-2.2)) if side else 3*S_(a-2.2),armL=(-6+4*C_(b-.4)) if side else 6*S_(a-.5),foreL=(-4+5*C_(b-1.)) if side else 7*S_(a-1.),handL=(6*C_(b-1.6)) if side else 6*S_(a-1.6),sk=(-3*fl+2.*S_(b-1.2)) if side else 2.*S_(a-.8))
+                    armR=(4-3.5*C_(b-.5)) if side else 4*S_(a-.6),foreR=(3-3.*C_(b-1.1)) if side else 4*S_(a-1.1),handR=(-2.*C_(b-1.6)) if side else 3*S_(a-1.6),wpn=(o.get('wpnG',3.)-2*C_(b-2.2)) if side else 3*S_(a-2.2),armL=(-6+o.get('glideL',0.)+4*C_(b-.4)) if side else 6*S_(a-.5),foreL=(-4+5*C_(b-1.)) if side else 7*S_(a-1.),handL=(6*C_(b-1.6)) if side else 6*S_(a-1.6),sk=(-3*fl+2.*S_(b-1.2)) if side else 2.*S_(a-.8))
                 if FL:q.update(dict(thR=-7+3.2*S_(b-1.3),shR=-13+4.5*S_(b-2.0),ftR=-10+4*S_(b-2.7),thL=-1+3.2*S_(b-1.8),shL=-17+4.5*S_(b-2.5),ftL=-12+4*S_(b-3.2)) if side else dict(thR=-2.4*S_(a-.9),shR=-3*S_(a-1.5),thL=-2.4*S_(a-1.1),shL=-3*S_(a-1.7)))
                 return q
             bd=hems(lambda u:[[0,(-13-5*u)*fl,(-9-3*u)*fl,-5*fl,0],[T9,(-13-5*u)*fl,(-9-3*u)*fl,-5*fl,0]]) if side else hems(lambda u:[[0,7*u*fl,4*u*fl,0,0],[T9,7*u*fl,4*u*fl,0,0]])
@@ -44,31 +44,35 @@ def walker(o={}):
             return TW,[(0,v,vs(v))],rest(v,f),dict(speed=round(VW,3))
         # ---- 공격: 선 자세 → 준비 원화 → 닿는 원화 → (거둠 원화) → 선 자세
         def tremble(t0,t1,k=1.):return lambda t,v:{n:np.array([a*k*S_(t*w+p)*smooth((t-t0)/.12)*(1-smooth((t-t1)/.05))]) for n,a,w,p in(('x',.004,74,0),('chest',.5,66,1),('head',.9,58,0),('armR',.6,61,.6))}
-        def land(v,K9,out):   # SWING {보기:(닿는 순간, 넘친 끝, 버티는 동안 무기가 가리킬 각도)}, HITX {보기:{뼈: 더 숙일 각도}} — 공격 원화의 무기가 허공을 가리킬 때 영웅 쪽으로 내려오게 한다(그 원화의 무기는 CUT 으로 떼어 둔다)
-            G=o.get('SWING',{}).get(v);X=o.get('HITX',{}).get(v);R=[]
+        def land(v,K9,out,big=False):   # SWING {보기:(닿는 순간, 넘친 끝, 버티는 동안 무기가 가리킬 각도)}, HITX {보기:{뼈: 더 숙일 각도}} — 공격 원화의 무기가 허공을 가리킬 때 영웅 쪽으로 내려오게 한다(그 원화의 무기는 CUT 으로 떼어 둔다)
+            G=o.get('SWING',{}).get(v);X=(o.get('HITX2',{}).get(v) if big else None) or o.get('HITX',{}).get(v);R=[]   # HITX2: 큰 공격만 다르게 숙일 때
             for t,w,e in K9:
                 if (G or X) and .80<t<=out+1e-6:
                     e=dict(e);k=1. if t<out-1e-6 else .4
                     if G:e['dir']={**e.get('dir',{}),'wpn':G[0] if t<.9 else G[1] if t<1. else G[2]}
-                    for n,x in (X or {}).items():e[n]=e.get(n,0.)+x*k
+                    for n,x in (X or {}).items():e[n]=e.get(n,0.)+x*k*(o.get('HITXR',{}).get(n,1.) if t>=.98 else 1.)   # HITXR: 거둠 원화(SR)로 넘어간 뒤 덜 숙일 뼈
                 R.append((t,w,e))
             return R
         def wind(v,big):   # 준비 원화가 따로 없는 보스: 선 자세의 팔과 무기를 뼈대로 들어 올린 뒤 닿는 원화로 바꾼다. WIND={보기: ((팔,아래팔,무기) 지나가는 자세, (…) 치켜든 자세)}
-            A_=v+'A';S=v=='S';q=1. if S else .5;k=1.25 if big else 1.;t1=.27 if big else .23;ts=.785;out=(1.46 if big else 1.32);T=(2.05 if big else 1.82);U=o['WIND'][v];g=-1. if v=='B' else 1.;D=lambda i,**k9:dict(dir=dict(armR=U[i][0],foreR=U[i][1],wpn=U[i][2]),**k9)
+            W2=big and v in o.get('WIND2',{});A_=(o.get('A2',{}).get(v) if W2 else None) or v+'A';S=v=='S';q=1. if S else .5;k=1.25 if big else 1.;t1=.27 if big else .23;ts=.785;out=(1.46 if big else 1.32);T=(2.05 if big else 1.82);U=(o['WIND2'] if W2 else o['WIND'])[v];g=-1. if v=='B' else 1.;D=lambda i,**k9:dict(dir=dict(armR=U[i][0],foreR=U[i][1],wpn=U[i][2]),**k9)
             K9=[(0,{v:1},{}),(.09,{v:1},N(y=-.05*k,hips=-2*q,chest=-4*q,head=3*q)),(t1,{v:1},D(0,y=-.03*k,hips=1*q,chest=4*q*k,armL=-6*g,foreL=8*g*q)),(.45 if big else .41,{v:1},D(1,y=.035*k if big else .015,x=-.05*k*q,hips=5*q*k,spine=4*q*k,chest=10*q*k,neck=-2*q,head=-7*q,armL=9*g,foreL=14*g*q)),(.58,{v:1},D(1,y=.01*k,x=-.055*k*q,hips=6*q*k,spine=4*q*k,chest=11*q*k,neck=-2*q,head=-8*q,armL=10*g,foreL=15*g*q)),(.70,{v:1},D(1,y=-.03*k,x=-.065*k*q,hips=7*q*k,spine=5*q*k,chest=13*q*k,neck=-3*q,head=-9*q,armL=11*g,foreL=16*g*q)),(.745,{v:1},D(1,y=-.03*k,x=-.05*k*q,hips=5*q*k,spine=3*q*k,chest=9*q*k,neck=-2*q,head=-6*q,armL=9*g,foreL=14*g*q)),
                 (ts,{v:.40,A_:.60},N(y=(.06 if big else .02),hips=1*q)),(.86,{A_:1.02,v:-.02},N(y=(-.02 if big else -.005))),(.93,{A_:1.06,v:-.06},N(y=-.028*k,x=.02*q,chest=-3*q*k,head=2*q)),(1.12,{A_:1},N(y=-.01,chest=-1*q)),(out,{A_:.58,v:.42},N(y=-.02)),(out+.22,{v:1.05,A_:-.05},N(y=-.035,chest=2*q,head=-2*q)),(T,{v:1},{})]
-            s2,f=M.play([(0,v),(ts,A_),(out,v)],land(v,K9,out),tremble(.46,.74,1.2 if big else .8));return T,s2,f,dict(snap=.72,hit=HIT)
+            x=tremble(.46,.74,1.2 if big else .8);rs=o.get('RISE2',0.) if big else 0.
+            if rs:x0=x;up=[(0,0),(.14,-.04),(.56,rs),(.745,rs*1.04),(.86,-.03),(.98,0),(T,0)];x=lambda t,v9:add(x0(t,v9),dict(y=track(up,t)))
+            s2,f=M.play([(0,v),(ts,A_),(out,v)],land(v,K9,out,big),x);return T,s2,f,dict(snap=.72,hit=HIT)
         def atk(v,big):
-            if not has(v+'P') and v in o.get('WIND',{}):return wind(v,big)
-            P_,A_=v+'P',v+'A';S=v=='S';R_='SR' if S and has('SR') and not o.get('NOREC') else None;k=1.25 if big else 1.;t1=.29 if big else .25;ts=.785;q=1. if S else .45
-            out=(1.46 if big else 1.32);T=(2.05 if big else 1.82);A2=(o.get('A2',{}).get(v) or (R_ if big and R_ else A_))
+            if not has(v+'P') and v in o.get('WIND',{}) or big and v in o.get('WIND2',{}):return wind(v,big)   # WIND2: 큰 공격만 준비 원화 대신 팔을 뼈대로 치켜들 때
+            P_,A_=o.get('P2' if big else 'P1',{}).get(v) or v+'P',v+'A';S=v=='S';R_='SR' if S and has('SR') and not o.get('NOREC') else None;k=1.25 if big else 1.;t1=.29 if big else .25;ts=.785;q=1. if S else .45
+            out=(1.46 if big else 1.32);T=(2.05 if big else 1.82);A2=((o.get('A2',{}).get(v) if big else None) or (R_ if big and R_ else A_))
             K9=[(0,{v:1},{}),(.10,{v:1.12,P_:-.12},N(y=-.045*k,chest=-2*q,head=2*q)),(t1,{v:.42,P_:.58},N(y=.0)),(.43 if big else .40,{P_:1.10,v:-.10},N(y=.045*k if big else .02,chest=3*q*k,head=-3*q)),(.56,{P_:1},N(y=.012*k,chest=1*q)),(.70,{P_:1.06,A2:-.06},N(y=-.03*k,x=-.035*k*q,hips=2*q*k,chest=3*q*k,armR=2*k)),(.745,{P_:1.02,A2:-.02},N(y=-.025*k,x=-.03*k*q,hips=1*q*k,chest=2*q*k)),
                 (ts,{P_:.45,A2:.55},N(y=(.07 if big else .02),hips=1*q)),(.86,{A2:1.02,P_:-.02},N(y=(-.02 if big else -.005))),(.93,{A2:1.07,P_:-.07},N(y=-.028*k,x=.02*q,chest=-3*q*k,head=2*q))]
             if R_ and not big:sg=[(0,v),(t1,P_),(ts,A2),(.985,R_),(out,v)];K9+=[(.985,{A2:.5,R_:.5},N(y=-.02)),(1.08,{R_:1.04,A2:-.04},N(y=-.012,chest=-1.5)),(1.20,{R_:1},N()),(out,{R_:.60,v:.40},N(y=-.01))]
-            elif R_ and big and has('SA') and A2!='SA':sg=[(0,v),(t1,P_),(ts,A2),(1.22,'SA'),(out,v)];K9+=[(1.12,{A2:1},N(y=-.012,chest=-1)),(1.22,{A2:.5,'SA':.5},N(y=-.01)),(1.30,{'SA':1},N()),(out,{'SA':.58,v:.42},N(y=-.02))]
+            elif R_ and big and has('SA') and A2!='SA' and not o.get('A2END'):sg=[(0,v),(t1,P_),(ts,A2),(1.22,'SA'),(out,v)];K9+=[(1.12,{A2:1},N(y=-.012,chest=-1)),(1.22,{A2:.5,'SA':.5},N(y=-.01)),(1.30,{'SA':1},N()),(out,{'SA':.58,v:.42},N(y=-.02))]
             else:sg=[(0,v),(t1,P_),(ts,A2),(out,v)];K9+=[(1.12,{A2:1},N(y=-.01,chest=-1*q)),(out,{A2:.58,v:.42},N(y=-.02))]
             K9+=[(out+.22,{v:1.05,sg[-2][1]:-.05},N(y=-.035,chest=2*q,head=-2*q)),(T,{v:1},{})]
-            x=tremble(.46,.74,1.2 if big else .8);s2,f=M.play(sg,land(v,K9,out),x);return T,s2,f,dict(snap=.72,hit=HIT)
+            x=tremble(.46,.74,1.2 if big else .8);rs=o.get('RISE2',0.) if big else 0.   # RISE2: 큰 공격 앞에 몸이 떠오르는 높이(m). 떠다니는 보스만
+            if rs:x0=x;up=[(0,0),(.14,-.04),(.56,rs),(.745,rs*1.04),(.86,-.03),(.98,0),(T,0)];x=lambda t,v9:add(x0(t,v9),dict(y=track(up,t)))
+            s2,f=M.play(sg,land(v,K9,out,big),x);return T,s2,f,dict(snap=.72,hit=HIT)
         def raise_(v):
             g=-1. if v=='B' else 1.;S=v=='S';q=1. if S else .5;U=o.get('RAISE',{}).get(v) or dict(S=((-25,-5,-75),(96,95,92),(-28,-12,-52)),F=((-165,-185,-190),(118,98,92),(-112,-100,-96)),B=((-15,0,-10),(66,84,88),(-68,-80,-84)))[v];D=lambda i,**k:dict(dir=dict(armR=U[i][0],foreR=U[i][1],wpn=U[i][2]),**k);T=2.25;aL=1. if 'armL' in B.cut(v) else o.get('armLk',.42);bw=o.get('BOW',1.);bw=bw.get(v,1.) if isinstance(bw,dict) else bw;hu=o.get('HEADUP',0.)*q
             K9=[(0,{v:1},{}),(.14,{v:1},N(y=-.05,hips=-3*q,chest=-4*q,head=-5*q)),(.32,{v:1},D(0,y=-.035,hips=-1*q,chest=1*q,armL=-8*aL*g,foreL=14*aL*g*q)),(.54,{v:1},D(1,y=.035,x=-.03*q,hips=3*q,spine=3*q,chest=6*q,neck=2*q,head=7*q,armL=-16*aL*g,foreL=-8*aL*g,handL=-8*aL*g)),(.80,{v:1},D(1,y=.05,x=-.045*q,hips=4*q,spine=3*q,chest=8*q,neck=2*q,head=9*q,armL=-20*aL*g,foreL=-10*aL*g,handL=-12*aL*g)),(.89,{v:1},D(1,y=.055,x=-.04*q,hips=4*q,spine=3*q,chest=7*q,neck=1*q,head=5*q,armL=-18*aL*g,foreL=-8*aL*g,handL=-8*aL*g)),
@@ -85,7 +89,13 @@ def walker(o={}):
             x=lambda t,v9:tremble(.58,.86,1.4)(t,v9) if t<.95 else tremble(1.0,1.36,1.2)(t,v9)
             if FL:x0=x;up=[(0,0),(.16,-.05),(.56,.17),(.88,.23),(.98,.02),(1.08,-.03),(1.40,.0),(T,0)];x=lambda t,v9:add(x0(t,v9),dict(y=track(up,t)))
             s2,f=M.play([(0,v),(s1,Q),(out,v)],K9,x);return T,s2,f,dict(snap=.90,hit=REL)
+        def fling(v):   # 떠다니는 보스의 앞뒤 시전: 웅크렸다가 두 팔을 머리 위로 뿌려 올리며 떠오른다. FLING={보기: ((오른팔, 아래팔, 손, 왼팔, 아래팔, 손) 지나가는 방향, (…) 치켜든 방향)}
+            q=1. if v=='S' else .5;U=o['FLING'][v];T=2.25;cu=o.get('castUp',.2);D=lambda i,**k9:dict(dir=dict(zip(('armR','foreR','handR','armL','foreL','handL'),U[i])),**k9)
+            K9=[(0,{v:1},{}),(.18,{v:1},N(y=-.045,hips=-3*q,chest=-5*q,head=-5*q)),(.46,{v:1},N(y=-.13,hips=-6*q,spine=-4*q,chest=-9*q,head=-10*q)),(.84,{v:1},N(y=-.15,hips=-7*q,spine=-5*q,chest=-11*q,head=-13*q)),(.89,{v:1},D(0,y=-.07,chest=-3*q)),(.955,{v:1},D(1,y=.02,chest=4*q,head=6*q)),(1.10,{v:1},D(1,y=.035,chest=6*q,head=9*q)),(1.38,{v:1},D(1,y=.02,chest=4*q,head=6*q)),(1.62,{v:1},D(0,y=-.03,chest=-2*q)),(1.90,{v:1},N(y=-.03,chest=1*q)),(T,{v:1},{})]
+            up=[(0,0),(.20,-.02),(.84,-.03),(.90,.0),(REL,.8*cu),(1.10,cu),(1.38,.85*cu),(1.60,.35*cu),(1.9,0),(T,0)];x=lambda t,v9:add(tremble(.50,.86,1.3)(t,v9) if t<.95 else tremble(1.0,1.42,1.4)(t,v9),dict(y=track(up,t)));k9=o.get('fan',26)*.45
+            s2,f=M.play([(0,v)],K9,x);return T,s2,f,dict(snap=.90,hit=REL,bend=hems(lambda u:[[0,0,0,0,0],[.40,-6*u,-4*u,0,0],[.86,-9*u,-6*u,0,0],[1.02,k9*u,k9*.6*u,k9*.3*u,0],[1.36,k9*.8*u,k9*.5*u,k9*.2*u,0],[1.75,-3*u,-3*u,0,0],[T,0,0,0,0]]))
         def cast(v):
+            if v in o.get('FLING',{}):return fling(v)
             q9=o.get('CAST');q9=q9.get(v) if isinstance(q9,dict) else q9
             if q9=='raise':return raise_(v)
             if v in o.get('UPARM',{}):return slam(v,q9 or v+'P')
@@ -93,19 +103,27 @@ def walker(o={}):
             Q=q9 or v+'P';S=v=='S';q=1. if S else .45;s1=.925;out=1.60;T=2.25;g=-1. if v=='B' else 1.
             K9=[(0,{v:1},{}),(.18,{v:1},N(y=-.045,hips=-3*q,chest=-5*q,head=-5*q,armR=4*g,armL=-5*g)),(.46,{v:1},N(y=-.125,hips=-7*q,spine=-5*q,chest=-11*q,neck=-4*q,head=-11*q,armR=8*g,foreR=8*g+gf,armL=-12*g,foreL=26*g*q,handL=12*g*q)),(.84,{v:1},N(y=-.145,hips=-8*q,spine=-6*q,chest=-13*q,neck=-5*q,head=-14*q,armR=9*g,foreR=9*g+gf,armL=-13*g,foreL=30*g*q,handL=14*g*q)),
                 (s1,{v:.52,Q:.48},N(y=-.05,chest=-3*q)),(REL,{Q:1.02,v:-.02},N(y=.03,chest=2*q,armL=8*g)),(1.08,{Q:1.10,v:-.10},N(y=.05,chest=4*q,head=4*q,armL=12*g,handL=8*g)),(1.36,{Q:1.03,v:-.03},N(y=.02,chest=2*q,head=2*q,armL=8*g,handL=5*g)),(out,{Q:.58,v:.42},N(y=-.045,chest=-3*q)),(out+.26,{v:1.05,Q:-.05},N(y=-.045,chest=2*q,head=-1*q)),(T,{v:1},{})]
+            if o.get('CASTPRE'):K9.insert(4,(.90,{v:1},N(y=-.04,hips=-1*q,spine=-1*q,chest=-2*q,head=-2*q)));K9[5]=(s1,{v:.5,Q:.5},N(y=-.01))   # 바꾸기 직전에 몸을 펴서 두 그림의 머리 자리를 맞춘다(잔상이 두 머리로 보이지 않게)
             x=lambda t,v9:{**tremble(.50,.86,1.3)(t,v9)} if t<.95 else tremble(1.0,1.42,1.4)(t,v9);m9=dict(snap=.90,hit=REL);cu=o.get('castUp',0.)
             if cu:x0=x;up=[(0,0),(.20,-.02),(.84,-.03),(.90,.0),(REL,.8*cu),(1.10,cu),(1.38,.85*cu),(out,.35*cu),(out+.3,0),(T,0)];x=lambda t,v9:add(x0(t,v9),dict(y=track(up,t)));k9=o.get('fan',26);m9['bend']=hems(lambda u:[[0,0,0,0,0],[.40,-6*u,-4*u,0,0],[.86,-9*u,-6*u,0,0],[1.02,k9*u,k9*.6*u,k9*.3*u,0],[1.36,k9*.8*u,k9*.5*u,k9*.2*u,0],[1.75,-3*u,-3*u,0,0],[T,0,0,0,0]])   # 떠다니는 보스: 터뜨릴 때 확 떠오르며 자락이 퍼진다
             s2,f=M.play([(0,v),(s1,Q),(out,v)],K9,x);return T,s2,f,m9
         def hit(v):
             S=v=='S';q=1. if S else .6;g=-1. if v=='B' else 1.;d=1. if S else -.5;hk=o.get('HITK',1.45)
             K9=[(0,{v:1},{}),(.05,{v:1},N(x=-.06*d,y=-.02,hips=5*q,spine=4*q,chest=9*q,neck=3*q,head=12*q,armR=-11*g,foreR=-8*g,handR=-5*g,wpn=5*g,armL=15*g,foreL=9*g,handL=-10*g,sk=-3)),(.16,{v:1},N(x=-.09*d,y=-.075,hips=4*q,spine=3*q,chest=5*q,head=1,armR=-6*g,foreR=5*g,handR=4*g,wpn=6*g,armL=8*g,foreL=12*g,handL=8*g,sk=3)),(.36,{v:1},N(x=-.03*d,y=-.045,hips=-1.5*q,spine=-1*q,chest=-3*q,neck=-1,head=-5*q,armR=3*g,foreR=4*g,wpn=-3*g,armL=-2*g,foreL=3*g,sk=1)),(.62,{v:1},{})]
-            K9=[(t,w,{k:x*(hk if k[:2]!='sk' else 1.) for k,x in e.items()}) for t,w,e in K9];s2,f=M.play([(0,v)],K9,lambda t,v9:{k:np.array([x]) for k,x in HO.get(v9,{}).items()});return .62,s2,f,{}
+            ha=1. if S else o.get('HITA',1.)   # 앞뒤 보기에서 팔이 튀는 크기(소매가 넓은 천이면 작게)
+            K9=[(t,w,{k:x*(hk if k[:2]!='sk' else 1.)*(ha if k[:4] in('armR','armL','fore','hand') else 1.) for k,x in e.items()}) for t,w,e in K9];s2,f=M.play([(0,v)],K9,lambda t,v9:{k:np.array([x]) for k,x in HO.get(v9,{}).items()});return .62,s2,f,{}
         def sink(v):
             D=o.get('DEATH',{});SW=.62;T=3.0;hh=M.P['S'][1];kn=D.get('kneel',-.36*hh);ly=D.get('lie',.20)-hh;xw=D.get('aimW',180.);S=v=='S';g=-1. if v=='B' else 1.;q=1. if S else .5
             a=[(0,{v:1},{}),(.08,{v:1},N(x=-.07*q,y=.05,hips=7*q,spine=5*q,chest=11*q,neck=4*q,head=15*q,armR=-14*g,foreR=-9*g,wpn=5*g,armL=20*g,foreL=12*g,handL=-8*g,sk=-3)),(.34,{v:1},N(x=-.10*q,y=.09,hips=8*q,spine=4*q,chest=6*q,neck=0,head=-2*q,armR=-10*g,foreR=8*g,wpn=6*g,armL=14*g,foreL=18*g,handL=10*g,sk=3)),(SW-.02,{v:1},N(x=-.05*q,y=-.10,hips=1*q,spine=-2*q,chest=-6*q,neck=-3*q,head=-12*q,armR=-4*g,foreR=8*g,armL=8*g,foreL=14*g,sk=0))]
             b=[(SW,{'S':1},N(x=-.03,y=-.13,hips=0,spine=-3,chest=-7,neck=-3,head=-13,armR=-2,foreR=8,armL=8,foreL=14)),(.84,{'S':1},N(x=.01,y=kn,hips=-7,spine=-7,chest=-13,neck=-5,head=-18,armR=8,foreR=10,armL=4,foreL=10)),(.98,{'S':1},N(x=.01,y=kn*.95,hips=-4,spine=-4,chest=-8,neck=-2,head=-10,armR=3,foreR=6,armL=8,foreL=14)),(1.38,{'S':1},N(x=.02,y=kn*.99,hips=-9,spine=-7,chest=-12,neck=-5,head=-18,armR=6,foreR=7,armL=5,foreL=10)),
                (1.58,{'S':1},N(x=.10,y=kn*1.12,hips=-34,spine=-9,chest=-14,neck=-5,head=-12,armR=16,foreR=8,armL=16,foreL=12,aimW=(.5,xw))),(1.82,{'S':1},N(x=.26,y=ly,hips=-80,spine=-6,chest=-8,neck=0,head=5,armR=D.get('armR',12),foreR=4,armL=D.get('armL',26),foreL=20,aimW=(1,xw))),(1.92,{'S':1},N(x=.27,y=ly+.03,hips=-77,spine=-4,chest=-4,neck=3,head=9,armR=D.get('armR',12)-2,foreR=5,armL=D.get('armL',26)-4,foreL=18,aimW=(1,xw+3))),(2.06,{'S':1},N(x=.27,y=ly,hips=-80.5,spine=-6,chest=-8,neck=-1,head=3,armR=D.get('armR',12),foreR=4,armL=D.get('armL',26),foreL=20,aimW=(1,xw)))]
+            ly9=D.get('lying');c9=1.69   # 엎어진 원화(D)를 따로 그린 보스: 넘어지는 도중에 바꿔 낀다. lying=(바닥에 닿은 뒤의 x, y, 더 숙일 각도)
+            if ly9:x9,y9,r9=ly9;b=b[:5];e9=[(c9,{'D':1},N(x=x9-.05,y=y9+.17,hips=r9+26,spine=5,chest=6,neck=2,head=5)),(1.84,{'D':1},N(x=x9,y=y9-.01,hips=r9,spine=-3,chest=-4,neck=-3,head=-6)),(1.93,{'D':1},N(x=x9+.01,y=y9+.025,hips=r9+2.5,spine=-1,chest=-1,neck=0,head=0)),(2.07,{'D':1},N(x=x9+.01,y=y9,hips=r9,spine=-3,chest=-4,neck=-4,head=-7)),(T,{'D':1},N(x=x9+.01,y=y9,hips=r9,spine=-3,chest=-4,neck=-4,head=-7))]
             b.append((T,b[-1][1],b[-1][2]));sp=D.get('splay',44);hm=D.get('hem',-34);z=[0,0,0,0];bd=hems(lambda u:[[0,*z],[.34,-4*u,-3*u,0,0],[SW,-6*u,-4*u,0,0],[.86,sp*u,sp*.5*u,sp*.2*u,0],[1.40,sp*u,sp*.5*u,sp*.2*u,0],[1.82,hm+16*u,hm*.35,0,0],[T,hm+16*u,hm*.35,0,0]])
+            if ly9:
+                bd=hems(lambda u:[[0,*z],[.34,-4*u,-3*u,0,0],[SW,-6*u,-4*u,0,0],[.86,sp*u,sp*.5*u,sp*.2*u,0],[1.40,sp*u,sp*.5*u,sp*.2*u,0],[c9-.01,sp*.6*u,sp*.3*u,0,0],[c9,-9,-5,0,0],[1.86,7,4,0,0],[2.1,0,0,0,0],[T,0,0,0,0]]);_,f3=M.play([(0,'D')],[(0,e9[0][1],e9[0][2])]+e9);_,f1=M.play([(0,v)],a[:-1]+b if S else a)
+                if S:return T,[(0,'S',vs('S')),(c9,'D',vs('D'))],(lambda t,i:(f1,f3)[i](t,0)),dict(bend=bd)
+                _,f2=M.play([(0,'S')],[(0,b[0][1],b[0][2])]+b);return T,[(0,v,vs(v)),(SW,'S',vs('S')),(c9,'D',vs('D'))],(lambda t,i:(f1,f2,f3)[i](t,0)),dict(bend=bd)
             if S:s2,f=M.play([(0,'S')],a[:-1]+b);return T,s2,f,dict(bend=bd)
             _,f1=M.play([(0,v)],a);_,f2=M.play([(0,'S')],[(0,b[0][1],b[0][2])]+b);return T,[(0,v,vs(v)),(SW,'S',vs('S'))],(lambda t,i:f1(t,0) if i==0 else f2(t,0)),dict(bend=bd)
         # ---- 쓰러짐: 비틀거리다 무릎이 꺾이고, 잠깐 버티다 앞으로 넘어간다. 앞뒤에서 봐도 비스듬한 원화로 돌며 무너진다
@@ -126,5 +144,11 @@ def walker(o={}):
             g=-1. if v=='B' else 1.;a=[(0,{v:1},{}),(.08,{v:1},N(x=.03,y=-.02,hips=2,chest=5,head=8,armR=-14*g,foreR=-8*g,armL=16*g,foreL=9*g,sk=-2)),(.32,{v:1},N(x=.045,y=-.09,hips=3,chest=3,head=2,armR=-8*g,foreR=6*g,armL=10*g,foreL=12*g,sk=2)),(SW,{v:1},N(x=.02,y=-.26,hips=-3,chest=-6,head=-10,armR=-4*g,armL=6*g,sk=0))]
             _,f1=play0([(0,v)],a,x9);_,f2=play0([(0,'S')],[(0,b[0][1],b[0][2])]+b,x9)
             return T,[(0,v,vs(v)),(SW,'S',vs('S'))],(lambda t,i:f1(t,0) if i==0 else f2(t,0)),dict(bend=bd)
-        G=dict(idle=idle,walk=walk,atk1=lambda v:atk(v,False),atk2=lambda v:atk(v,True),cast=cast,hit=hit,death=(lambda v:o['DEATHF'](M,v,vs)) if 'DEATHF' in o else death);return run(M,K,G)   # DEATHF: 쓰러지는 원화가 따로 있는 보스의 제 쓰러짐
+        K.spin=tuple(o.get('SPIN',()))
+        def more(c,fn):   # BENDK={(동작, 보기): {사슬: [[초, 마디마다 굽힘…]…]}} — 치맛자락·사슬에 얹을 열쇠
+            def g(v):
+                T,s2,f0,m9=fn(v);sat=o.get('SAT');f=(lambda t,i:{**f0(t,i),**{k:np.asarray(x,float) for k,x in sat(c,v,t,T).items()}}) if sat else f0   # SAT(동작, 보기, 초, 길이) → {뼈: 도는 각도(z,y,x), '@뼈': 옮길 만큼}: 몸 둘레를 떠다니는 물건
+                b=o.get('BENDK',{}).get((c,v));return T,s2,f,({**m9,'bend':{**m9.get('bend',{}),**b}} if b else m9)
+            return g
+        G=dict(idle=idle,walk=walk,atk1=lambda v:atk(v,False),atk2=lambda v:atk(v,True),cast=cast,hit=hit,death=(lambda v:o['DEATHF'](M,v,vs)) if 'DEATHF' in o else death);G={c:more(c,fn) for c,fn in G.items()};return run(M,K,G)   # DEATHF: 쓰러지는 원화가 따로 있는 보스의 제 쓰러짐
     return mo

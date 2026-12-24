@@ -68,7 +68,7 @@ const enemyById=id=>{try{return (room?.enemies||[]).find(e=>String(e.id)===id)||
 const baseName=n=>String(n||'').replace(/\s*·\s*짙은 형상$/,'').replace(/^중간보스\s*·\s*/,'').replace(/\s+(후속 증원|우두머리|증원|추격대)$/,'').trim();
 const kindOfPath=p=>{const s=String(p||'');if(!s||/^r409/.test(s)&&!/:u:/.test(s))return null;for(const id in KINDS)if(KINDS[id].test.test(s))return id;return null;};
 const memo=new Map();// enemyId → kind | ''
-const OWN={moth:'ashMoth',goat:'ramDemon',refuse:'moldSack'};// 자기 새 3D 가 따로 있는 몹
+const OWN={moth:'ashMoth',goat:'ramDemon',refuse:'moldSack',envy:'envyHusk',heel:'heelBlade'};// 자기 새 3D 가 따로 있는 몹
 // R1808: 진흙등 거미는 새 3D(r1410:mudSpider)가 켜져 있으면 넘겨준다 — 이 옛 거미가 규칙표에서 다시 켜져도 두 거미가 겹치지 않게. 켜짐은 지역마다 달라 기억하지 않는다.
 const handed=id=>{const e=enemyById(id);return e?baseName(e.name)==='진흙등 거미':window.__STORYWORLD_MOB3D_R1410__?.kindOf?.(id)==='mudSpider';/* 쓰러져 목록에서 빠지면 살아 있을 때의 종류 */};
 const handedOn=id=>handed(id)&&window.__STORYWORLD_MOB_DIM_R1385__?.use?.('r1410','mudSpider',false)===true;
