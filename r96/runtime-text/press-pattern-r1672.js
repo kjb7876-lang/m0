@@ -225,7 +225,7 @@ function plan(st,m,e,goal,dt,h){const q=m.q,t=T(),d=hyp(e,h),sp=spellOn(st,e,t);
  if(!q.awake||posted(st,m,h,t)){/* 잠든 대형·지키는 자리: 선 자리에서 바라본다. 도는 원만 천천히 돈다 */
   if(!q.placed)return{stay:true};if(m.hx!==undefined&&(e.homeX!==m.hx||e.homeY!==m.hy)&&fin(e.homeX+e.homeY)){m.x=m.hx=e.homeX;m.y=m.hy=e.homeY;}/* 엔진이 제자리를 옮겼으면(벽 겹침 등) 그 자리를 받아들인다 */
   if(m.role==='orbit'&&!q.awake&&!st.calm&&d<=13&&e.speed>0){const f=Math.atan2(m.y-q.y,m.x-q.x)+st.spin*.55,R=Math.hypot(m.x-q.x,m.y-q.y),p={x:q.x+Math.cos(f)*R,y:q.y+Math.sin(f)*R};if(hyp(e,{x:m.x,y:m.y})<.5&&!isBlocked(p.x,p.y,body(e),st.r)){m.x=p.x;m.y=p.y;}if(hyp(e,m)>.12)return{goal:{x:m.x,y:m.y},k:.7};}
-  const roam=st.calm&&!q.awake&&st.stance==='stray';if(roam){const p=WAYS()?.stroll(m,e,{...floor(st),t,others:q.members.map(o=>st.by.get(o))});if(p)posts(st,[e],()=>[[e,p]]);}/* 흩어짐: 둘레를 서성인다 */
+  const roam=st.calm&&!q.awake&&st.stance==='stray';if(roam){const p=WAYS()?.stroll(m,e,{...floor(st),t,others:q.members.map(o=>({e:o,m:st.by.get(o)})).filter(o=>o.m)});if(p)posts(st,[e],()=>[[e,p]]);}/* 흩어짐: 둘레를 서성인다 */
   if((m.role!=='orbit'||q.awake||st.calm)&&hyp(e,m)>.3&&e.speed>0)return{goal:{x:m.x,y:m.y},k:roam?.6:st.calm&&!q.awake&&st.stance==='part'?1.5:1};/* 길을 비킬 때는 영웅이 닿기 전에 비켜서도록 서두른다 */if(roam)return{stay:true};
   if(d<=14)look(e,st.calm&&!q.awake?{x:2*e.x-h.x,y:2*e.y-h.y}:h);return{stay:true};}
  const range=Number(e.combatProfile?.attackShape?.range)||1.35;if(d<=range+.7)return null;/* 붙어서 자리 잡는 걸음은 엔진·R425 그대로 */
