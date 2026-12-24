@@ -80,9 +80,10 @@ def _chest(s,v,p,own,o):
     return dict(art=a,own=own,hole=o.get('hole',np.zeros(own.shape,bool))&~n,**_seam(s,v,p,own,{}))
 def _seam(s,v,p,own,o):   # 저고리 밑단과 바지: 볼록함을 같게 하고 먹선을 빼서 한 벌로 잇는다
     r=s.J[v]['PX']/400;return dict(R=64*r,D=.11,seam=[[(400,570),(616,570),(622,720),(560,740),(540,660),(511,600),(484,660),(470,740),(402,720)]])
+E_BK=[(385,338),(432,334),(452,352),(458,420),(452,478),(436,503),(410,506),(385,480)]   # 가까운 팔 뒤의 등: 몸이 조금 돌면 이만큼 드러난다
 def _in(s,v,p,own,o):
-    """서 있는 몸: 가까운 팔 뒤에 숨은 등은 팔보다 안쪽까지만 메운다(등과 팔꿈치 뒤로 천 조각이 삐져나오지 않게)"""
-    d=cv2.distanceTransform((s.art(v)[...,3]>128).astype(np.uint8),cv2.DIST_L2,5);h=o.get('hole');return {} if h is None else dict(hole=h&(d>15))
+    """서 있는 몸: 팔 뒤로 드러나는 등에는 원화 가장자리(먹선과 천결)를 그늘지게 그대로 둔다 → 조각난 천이 아니라 저고리 등으로 이어져 보인다"""
+    return dict(D=.06,ucopy=[(E_BK,(0,0),.80)])
 def _leg(v,x,y0,y1):
     """바지 위쪽은 골반을, 아래로 갈수록 허벅지를 따른다 → 저고리 밑단에서 벌어지지 않는다"""
     h,k,a,t=J[v]['L'+x];sm=lambda u:max(0.,min(1.,u))**2*(3-2*max(0.,min(1.,u)))
@@ -91,7 +92,7 @@ def _leg(v,x,y0,y1):
     return f
 W.update({('F','leg'+x):_leg('F',x,606,704) for x in 'RL'})
 PIECE={('H','all'):dict(seam=[[(395,612),(576,560),(576,640),(395,640)]]),('F','body'):_chest,('F','legR'):_seam,('F','legL'):_seam,('E','body'):_in,('F','armR'):bk.mirror('armL'),('B','armR'):bk.mirror('armL'),('B','legL'):bk.mirror('legR')}
-Z=dict(S=dict(armR=.17,armL=-.05,legR=-.05,legL=-.08),F=dict(armR=.10,armL=.10,legR=-.04,legL=-.05),B=dict(armR=.05,armL=.05,legR=-.05,legL=-.07))
+Z=dict(E=dict(armR=.075),S=dict(armR=.17,armL=-.05,legR=-.05,legL=-.08),F=dict(armR=.10,armL=.10,legR=-.04,legL=-.05),B=dict(armR=.05,armL=.05,legR=-.05,legL=-.07))
 rd=lambda a,f,b=None,g=None:{k:x for k,x in dict(armR=a,foreR=f,armL=b,foreL=g).items() if x is not None}
 PR=dict(S=(rd(-10,60,-10,55),rd(66,112,46,94),rd(8,34,0,28),rd(-34,-24,-24,-14)))
 UP=dict(F=(rd(-160,150,-20,30),rd(116,92,64,88)),B=(rd(-20,30,-160,150),rd(64,88,116,92)))
