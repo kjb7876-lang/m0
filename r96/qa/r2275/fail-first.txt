@@ -85,3 +85,6 @@ FAIL ⑤ 산 그림 기억 유지 assets/r380/mobs/old-death-engine.webp
 ## 2차: 옅어짐·다른 인물 (고치기 전)
 r2275-cpu-check: {"n":112,"fail":4}
 r2275-borrowed-body: {"n":23,"fail":4}
+
+## 3차: 아주 큰 몸 (고치기 전)
+r2275-cpu-check: {"n":134,"fail":13}

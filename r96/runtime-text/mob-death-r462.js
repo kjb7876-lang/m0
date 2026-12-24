@@ -253,13 +253,17 @@ function fireDeath(id,name){if(prefs.flame===true)return true;if(prefs.flame===f
 function wrapHit(){if(typeof hitEnemy!=='function'||hitEnemy.__r777)return typeof hitEnemy==='function';const base=hitEnemy;
  const w=function(e,value,source,...a){try{noteHit(e,source);}catch(err){fail(err);}return base.call(this,e,value,source,...a);};w.__r777=true;try{hitEnemy=w;}catch(_){}return true;}
 function newLook(id){try{const l=window.__STORYWORLD_MOB_DIR_ART_R1377__?.lookOf?.(id);return l&&l.path&&l.frame?.assetFrame?l:null;}catch(_){return null;}}
+// R2275: 새 그림 없는 아주 큰 보스(사몽 검은 뿌리)는 엔진 재 소멸의 가림막(192칸)이 늘어나 굵은 붉은 네모로 깨져 영웅까지 덮는다 → 마지막 모습 그대로 어두운 재로 사라진다.
+const BIG_BODY=300;/* 화면 배율을 뺀 키·폭. 가림막 한 칸이 화면 약 3px 를 넘기 시작하는 크기 */
+function bigLook(fx){if(!(fx.boss||fx.midboss)||fx.r764||fx.r763||!A15())return null;const L=window.__STORYWORLD_MOB_DIR_ART_R1377__?.engineLook?.(fx.sourceId);
+ return L&&L.h*Math.max(1,aspectOf(L))>=BIG_BODY?{...L,big:true,r1416:true}:null;}
 function adopt(fx){if(fx.r462!==undefined)return fx.r462;fx.r462=null;if(!prefs.on)return null;
  /* R1416(사용자 2026-12-02 "몹들죽을때예전몹그림안나오게"): 새 2D 그림(R1377 표)으로 그려지던 몹은 그 마지막 새 그림 칸으로 죽는다 —
     여기 기억(drawEnemy 안 엔진 그림)은 R1377 이 바꿔 끼우기 전 옛 그림이다. 보스·중간보스도 새 그림이 있으면 같은 재 소멸(엔진 쓰러짐은 옛 그림) */
- const nl=newLook(fx.sourceId);if((fx.boss||fx.midboss)&&!nl)return null;
+ const nl=newLook(fx.sourceId)||bigLook(fx);if((fx.boss||fx.midboss)&&!nl)return null;
  const old=looks.get(fx.sourceId),look=nl?{...nl,name:nl.name||old?.name||'',asp:aspectOf(nl)}:old;if(!look){stats.noLook++;return null;}if(nl)stats.newLooks=(stats.newLooks||0)+1;
  const flame=fireDeath(fx.sourceId,look.name);if(flame)stats.fireDeaths++;
- const kind=flame?'fire':kindOf(look),h=hash(fx.sourceId),ash=A15();fx.r462={kind,look,flame,side:(look.flip?-1:1)*((h>>>3)&1?1:-1),seed:h,lay:!ash&&lay(),ash};
+ const kind=flame?'fire':kindOf(look),h=hash(fx.sourceId),ash=A15();fx.r462={big:!!nl?.big,kind,look,flame,side:(look.flip?-1:1)*((h>>>3)&1?1:-1),seed:h,lay:!ash&&lay(),ash};
  const L0=fin(+fx.life)?+fx.life:0;fx.life=Math.max(L0,ash?ASH_LIFE:LIFE[kind]);stats[kind]++;if(ash)stats.ash=(stats.ash||0)+1;
  if(prefs.corpses)addCorpse(fx);return fx.r462;}
 // ---- R1054 15세 '어둠·재로 소멸' ---------------------------------------------------------------------------------
@@ -271,7 +275,7 @@ function deathOwn(look,age){const d=look&&look.death;if(!d||!d.path||!(d.n>0)||!
 function drawDyingAsh(fx,base){const R=fx.r462,look=R.look,age=+fx.age;if(!fin(age)||age<0)return;const q=project(fx.x,fx.y);if(!q||!fin(q.x)||!fin(q.y))return;
  const z=typeof zoom==='number'&&zoom>0?zoom:1,hPx=Math.max(14,(fin(look.h)?look.h:60)*z),life=fin(+fx.life)&&fx.life>.2?+fx.life:ASH_LIFE,fa=qAge(age);
  if(R.flame)embersOnly(base,fx);
- const dark=clamp01(fa/.45),fade=1-ease(clamp01((fa-.3)/.75)),rise=ease(clamp01((fa-.3)/.75));
+ const dark=clamp01(fa/.45)*(R.big?.7:1),fade=R.big?1-ease(clamp01(age/.85)):1-ease(clamp01((fa-.3)/.75))/* R2275: 화면을 가로지르는 몸은 검은 덩어리로 남지 않게 맞은 때부터 옅어진다 */,rise=ease(clamp01((fa-.3)/.75));
  /* R1065c: Dots 죽음 시트(CX-0115MD)가 있는 몹은 검은 실루엣 대신 자기 그림 6칸으로 휘청 → 무너짐 → 재·빛 조각으로 흩어짐(피·시체 없음, 15세). 연기·재 조각은 그대로 위에. */
  let DF=null;/* R1416: 새 그림 몹에는 옛 디자인 Dots 죽음 시트를 이름으로 고르지 않는다 */if(!look.r1416)try{DF=window.__STORYWORLD_MOB_ATTACK_DOTS_R1065__?.deathFrame?.(look,age)||null;}catch(_){DF=null;}
  /* R1454: 새 그림 몹이라도 제 표에 죽음 시트(death_side)가 있으면(발록 Gemini 6칸) 그 칸으로 무너진다 */else if(look.death)try{DF=deathOwn(look,age);}catch(_){DF=null;}
@@ -317,8 +321,8 @@ function fitEngineBody(fx){if(!prefs.on||!(fx.boss||fx.midboss)||fx.r764||fx.r76
  if(fx.r2275===undefined){const L=window.__STORYWORLD_MOB_DIR_ART_R1377__?.engineLook?.(fx.sourceId);fx.r2275=L?L.h:0;if(L){fx.bodyPath=L.path;fx.bodyFrame=L.frame;fx.bakedFacing='right';fx.bodyDirection=L.flip?'left':'right';fx.bodyOptions={...(fx.bodyOptions||{}),flip:L.flip};fx.rc150AshCacheKey=L.path+'|'+JSON.stringify(L.frame.assetFrame)+'|'+L.flip;}}
  if(fx.r2275>0)fx.bodyHeight=fx.r2275*(typeof zoom==='number'&&zoom>0?zoom:1);}
 // R2275: 재가 되는 몸은 영웅을 가리는 이펙트가 아니라 몸이다. R350 이 '영웅 앞 이펙트'로 보고 절반 넘게 옅게 해서 죽는 순간 유령처럼 비쳤다 → 몸 그림 명령만 뺀다(불꽃·연기는 그대로).
-function markBody(fx,from){const C=ctx.commands;if(!Array.isArray(C))return;const R=fx?.r462;
- for(let i=from;i<C.length;i++){const c=C[i];if(c?.kind==='image'&&c.owner&&(c.sourcePath==='original-actor-canvas'||(R&&(c.sourcePath===R.look?.path||c.sourcePath===R.deathPath))))c.owner={...c.owner,r350:true};}}
+function markBody(fx,from){const C=ctx.commands;if(!Array.isArray(C))return;const R=fx?.r462,own=/* 실제 기록기는 주소까지 붙은 길을 적는다 */[R?.look?.path,R?.deathPath].filter(Boolean),mine=p=>p==='original-actor-canvas'||own.some(o=>p.includes(o));
+ for(let i=from;i<C.length;i++){const c=C[i];if(c?.kind==='image'&&c.owner&&mine(String(c.sourcePath||'')))c.owner={...c.owner,r350:true};}}
 function wrapBurn(){if(typeof drawBurnDeath3!=='function'||drawBurnDeath3.__r462)return typeof drawBurnDeath3==='function';const base=drawBurnDeath3;
  const w=function(fx,...a){const from=ctx.commands?.length||0;try{return paint.call(this,fx,a);}finally{try{markBody(fx,from);}catch(err){fail(err);}}};
  const paint=function(fx,a){try{if(fx&&adopt(fx)){drawDying(fx,base);return;}if(fx)fitEngineBody(fx);}catch(err){fail(err);}if(fx&&fx.r777Fire===undefined){let nm='';try{const L=looks.get(fx.sourceId);nm=L?.name||fx.name||'';}catch(_){}fx.r777Fire=fireDeath(fx.sourceId,nm);if(fx.r777Fire)stats.fireDeaths++;}
