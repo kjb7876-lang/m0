@@ -1050,6 +1050,10 @@ jobs:
         run: node r96/qa/r1623/r1623-cpu-check.cjs
       - name: R1624 fifth trumpet of the reverse dream (red bridge, swamp of doors, leaning houses, the lesson, hanging things, city that eats endings, Balrog altar) shows the scenes of the final text CPU check
         run: node r96/qa/r1624/r1624-cpu-check.cjs
+      - name: R1625 third trumpet of the reverse dream (dojo standing upright, rainy alley in three panels, the judge, the hanging chandelier stair, the paper king) shows the scenes of the final text CPU check
+        run: node r96/qa/r1625/r1625-cpu-check.cjs
+      - name: R1625 a hedge picture that arrives late never covers a zone's own wall picture CPU check
+        run: node r96/qa/r1625/r1625-wall-order-check.cjs
       - name: R1441 odd-angle and floating props fixed on every map (wall art hugs the wall plane, mid-room wall art and buried props removed) CPU check
         run: node r96/qa/r1441/r1441-cpu-check.cjs
       - name: R1374 2D heroes attack left/right only and move only by blink (summons, towers, co-op mates, 2D-mode hero) CPU check
@@ -1264,6 +1268,8 @@ jobs:
         run: node r96/qa/r1558c/r1558c-cpu-check.cjs
       - name: R1785 hero clones keep their own place, fade and outline (survival skill 2D images) CPU check
         run: node r96/qa/r1785/r1785-cpu-check.cjs
+      - name: R1786 only the controlled hero gets the my-position ring (deployed and summoned heroes do not) CPU check
+        run: node r96/qa/r1786/r1786-cpu-check.cjs
       - name: R1725 target name placement always ends (page freeze) CPU check
         run: node r96/qa/r1725/r1725-cpu-check.cjs
       - name: Check R1552 hits land with the 3D weapon, hit reactions, lunge and cinema zoom
@@ -1279,7 +1285,7 @@ jobs:
       - name: Check R1640 boss gimmicks, entry cut-in, phase staging and signature call-outs
         run: node r96/qa/r1640/r1640-cpu-check.cjs && python3 r96/qa/r1640/sheet-check.py
       - name: Check R1643 dream confrontation steps solved by cutting or standing, and their boss staging
-        run: node r96/qa/r1640/r1643-cpu-check.cjs
+        run: node r96/qa/r1640/r1643-cpu-check.cjs && python3 r96/qa/r1640/object-check.py
       - name: Check R1670 region score table and the road-device compass goal
         run: node r96/qa/r1670/r1670-cpu-check.cjs
       - name: Check R1671 per-part light, music, camera breathing and hit feel by segment
@@ -1294,6 +1300,10 @@ jobs:
         run: node r96/qa/r1674/r1674-play-check.cjs
       - name: Check R1676 stacked effects never bury a living body
         run: node r96/qa/r1676/r1676-cpu-check.cjs
+      - name: Check R1677 dream episode groups, feel and device table
+        run: node r96/qa/r1677/r1677-cpu-check.cjs && python3 r96/qa/r1677/r1677-art-check.py
+      - name: Check R1677 dream groups, feel and devices in the built game (real engine in Node)
+        run: node r96/qa/r1677/r1677-play-check.cjs
       - name: Check R1720 reduced motion, coop and off gates, and low frame rate attack start
         run: node r96/qa/r1720/r1720-cpu-check.cjs
       - name: Check R1721 guide crosses the portal it walked to when planning was skipped
@@ -2218,6 +2228,12 @@ jobs:
         run: node r96/qa/r1700/r1710-image-decode-cpu-check.cjs
       - name: Verify R1711 region building and saved tower roster (CPU)
         run: node r96/qa/r1700/r1711-region-build-cpu-check.cjs
+      - name: Verify R1712 wall trim built with plain numbers, warm-up draw uses the screen shader set (CPU)
+        run: node r96/qa/r1700/r1712-wall-trim-cpu-check.cjs
+      - name: Verify R1713 shaders are not built twice or thrown away
+        run: node r96/qa/r1700/r1713-shader-reuse-cpu-check.cjs
+      - name: Verify R1714 soon-needed pictures are decoded off the main thread
+        run: node r96/qa/r1700/r1714-decode-ahead-cpu-check.cjs
       - name: R986 Seoha passive Dots sheets (summon gate SE-07, time-room dial SE-06; falls back to R949 drawings; NaN-safe) CPU check
         run: node r96/qa/r986/r986-cpu-check.cjs
       - name: R995 Seoha passive Dots r2 sheets (time-room wave SE-06 r2, rewind burst SE-05 r2; falls back; NaN-safe) CPU check

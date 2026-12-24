@@ -381,14 +381,11 @@ function heroCommands(commands,hint=null){const all=[];for(const c of commands)i
  const actorRows=(rows,owner)=>{const x=Number(owner?.x),y=Number(owner?.y);let at=rows;if(Number.isFinite(x+y)){const same=at.filter(c=>Math.hypot(Number(c.owner?.x)-x,Number(c.owner?.y)-y)<.002);if(same.length)at=same;}if(owner?.id!=null){const same=at.filter(c=>c.owner?.id===owner.id);if(same.length)at=same;}return at;};
  if(hint)mine=actorRows(mine,hint);
  const exact=mine.filter(c=>c.owner.bodyPath&&assetKey(c.sourcePath)===assetKey(c.owner.bodyPath));if(exact.length)return actorRows(exact,exact[0].owner);
- // R1603: 테두리(R409)·크기 맞춤이 만든 그림 열쇠에는 끝에 ':hero:<영웅>' 이 붙어, 방어막(r1027/barrier.webp)까지 영웅 이름 경로로 잡혔다.
- //  막는 중에 맞으면 더 큰 방어막이 몸으로 뽑혀 3D 영웅이 방어막 투명도(.17)로 거의 사라졌다 → 그림 파일 주소가 있으면 그 주소만 본다.
- const fileOf=c=>(/[^:]*\.(?:webp|png|jpe?g|avif|gif)/i.exec(String(c.sourcePath||''))||[''])[0],mineArt=c=>c.mutable||(fileOf(c)||String(c.sourcePath||'')).includes(HERO);
- const marked=mine.filter(c=>(c.spatialRole==='body'||c.r350Lifted)&&mineArt(c));if(marked.length)return actorRows(marked,marked[0].owner);
- const named=mine.filter(mineArt);if(named.length)return actorRows(named,named[0].owner);
+ const marked=mine.filter(c=>(c.spatialRole==='body'||c.r350Lifted)&&(c.mutable||String(c.sourcePath||'').includes(HERO)));if(marked.length)return actorRows(marked,marked[0].owner);
+ const named=mine.filter(c=>c.mutable||String(c.sourcePath||'').includes(HERO));if(named.length)return actorRows(named,named[0].owner);
  // R1307: 페르소나 몸은 R1113 이 주소 없는 캔버스로 바꿔 끼우고 R409 테두리가 그 경로를 'r409:outline:hero:<번호>:…' 로 덮어
  //  이름·bodyPath 어느 쪽으로도 못 찾았다(3D 가 안 뜨고 2D 몸이 남음, CI SW-0025 persona 90초 대기). 테두리 친 영웅 몸 중 가장 큰 한 장만 몸으로 본다.
- let outlined=actorRows(mine.filter(c=>c.r409Outlined==='hero'),hint);{const bare=outlined.filter(c=>!fileOf(c));if(bare.length)outlined=bare;}/* 주소 없는 캔버스 몸이 있으면 방어막·오라 그림보다 먼저 */return outlined.length?[outlined.reduce((a,c)=>commandArea(c)>commandArea(a)?c:a)]:outlined;}
+ const outlined=actorRows(mine.filter(c=>c.r409Outlined==='hero'),hint);return outlined.length?[outlined.reduce((a,c)=>commandArea(c)>commandArea(a)?c:a)]:outlined;}
 let caught=null,heroDepth=0,heroWraps=0,heroGeneration=0;
 // 뒤에 로드된 영웅 모션 스크립트까지 모두 그린 뒤 첫 본체의 표시 좌표만 기억한다. 여기서 명령을 빼면
 // R350/R448이 몸 상자를 못 보고, 재귀 drawHero로 만든 R113/R945 분신까지 사라진다. 실제 제거는 render 직전에 한다.
