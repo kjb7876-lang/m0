@@ -1379,12 +1379,15 @@ jobs:
           node r96/qa/r1606/r1606-grip-cpu-check.cjs
       - name: Check R1580 hwando 3D body walks on its own ankles with the existing footwork (real GLB replay, no extra foot sliding)
         run: node r96/qa/r1580/r1580-walk-check.cjs
-      - name: Check R1581-R1583 hwando (body motion on both bodies, hero feet above the ground shadow, wanderer body and joseon sword)
+      - name: Check R1581-R1585 hwando (body motion on both bodies, hero feet above the ground shadow, wanderer body and joseon sword, whole-body skill moves)
         run: |
           node r96/qa/r1581/r1581-cpu-check.cjs
           HWANDO_BODY=r1583 node r96/qa/r1581/r1581-cpu-check.cjs
           node r96/qa/r1582/r1582-cpu-check.cjs
           node r96/qa/r1583/r1583-cpu-check.cjs
+          # R1585 skill moves: one group of checks per core, then the old body stays as it was
+          printf '%s\n' A B C D E F G H I J K L M N O P Q | HWANDO_BODY=r1583 xargs -P 4 -I{} node r96/qa/r1585/r1585-cpu-check.cjs {}
+          node r96/qa/r1585/r1585-cpu-check.cjs
       - name: Check R1590 fallen angel knight new 3D shows by default with the one 2D/3D key, keeps 2D while loading and on slow devices, and hits in sync
         run: node r96/qa/r1590/r1590-cpu-check.cjs
       - name: Check R1591 Balrog new 3D (both story zones, only when the player picked 3D), staggers during boss openings, and hits in sync
