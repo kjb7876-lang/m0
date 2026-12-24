@@ -7,13 +7,14 @@ class Zone:
         s.id=id;s.g=GEO[id];s.d={'props':[],'solid':[],'line':[],'decal':[],'shade':[],'wire':[],'lamp':[],'vig':[],'glow':[],'ribbon':[],'hand':[],'keep':list(keep),'plain':plain};s.look=look
         if cap is not None:s.d['cap']=cap
         s.cells={tuple(c) for c in s.g['cells']};s.R=s.g['rooms']
-    def put(s,art,x,y,up=0,flip=False,sort=0,f=None,alt=None):
+    def put(s,art,x,y,up=0,flip=False,sort=0,f=None,alt=None,seq=None):
         o={}
         if up:o['up']=round(up,1)
         if flip:o['flip']=1
         if sort:o['s']=round(sort,2)
         if f:o['f']=f
         if alt:o['alt']=alt
+        if seq:o['seq']=list(seq)
         s.d['props'].append([art,round(x,2),round(y,2)]+([o] if o else []));return s
     def lamp(s,art,x,y,r=3,c=(1,.70,.40),**k):
         """등 + 바닥 빛. art=None 이면 빛만"""
@@ -27,6 +28,9 @@ class Zone:
     def line(s,color,w,a,pts,tip=0,n=6): s.d['line'].append([int(color[1:],16) if isinstance(color,str) else color,round(w,3),a,[round(v,2) for p in cr(pts,n) for v in p]]+([tip] if tip else []));return s
     def wire(s,x,y,color,w,a,L): s.d['wire'].append([round(x,2),round(y,2),color,w,a,[[round(v,2) for v in q] for q in L]]);return s
     def decal(s,path,x0,y0,x1,y1,**o): s.d['decal'].append([path,round(x0,2),round(y0,2),round(x1,2),round(y1,2)]+([o] if o else []));return s
+    def block(s,side,top,x,y,w=3,h=3.78,m=.16):
+        """벽 조각 넷으로 선 속 빈 기둥(왼쪽 위 칸 x,y · 바깥 너비 w)을 옆면·윗면이 있는 상자로 감싼다. 바닥에 닿는 그늘도 같이"""
+        q=[round(v,2) for v in(x-m,y-m,x+w+m,y+w+m)];s.d.setdefault('block',[]).append(['assets/r1620/decal/%s.webp'%side,'assets/r1620/decal/%s.webp'%top,*q,h]);s.shade(*q);return s
     def shade(s,x0,y0,x1,y1,a=1): s.d['shade'].append([round(v,2) for v in(x0,y0,x1,y1)]+([a] if a!=1 else []));return s
     def vig(s,w=4.5,a=.62,rooms=None,**k):
         """방마다 벽 쪽 바닥을 어둡게. w = 번지는 너비(짧은 변의 45% 까지), k = {방 번호: (w, a)}"""
@@ -56,7 +60,7 @@ def dump(zones,packs,looks,path,shade=None,filt=None,base=True,known=None,chest=
     if filt:D['filter']=filt
     for p in packs:D['atlas'].update(p['atlas']);D['art'].update(p['art'])
     if chest:D['chest']=chest
-    used={k for z in zones for q in z.d['props'] for k in(q[0],*([q[3]['alt']] if len(q)>3 and 'alt' in q[3] else []))};miss=used-set(D['art'])-set(known or {});assert not miss,miss
+    used={k for z in zones for q in z.d['props'] for k in(q[0],*([q[3]['alt']] if len(q)>3 and 'alt' in q[3] else []),*(q[3].get('seq',[]) if len(q)>3 else []))};miss=used-set(D['art'])-set(known or {});assert not miss,miss
     D['art']={k:v for k,v in D['art'].items() if k in used}
     # 천장에서 내려온 것은 바닥 점이 그림 밖 한참 아래다 → 기준점을 그림 바닥에 두고 그만큼 띄운다(up). 자리마다 준 up 은 그대로 더한다
     for k,v in D['art'].items():

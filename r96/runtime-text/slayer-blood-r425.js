@@ -14,6 +14,7 @@
 //   R366 피의 회오리 그림이 겨눈 쪽으로 0.95초 동안 8.5칸 날아간다(관통, 적마다 한 번 ×0.9) + 출혈 4초(0.8초마다 ×0.07, 5회, 피 방울).
 //  그림: 십자가 = fx-sprites-r106 'cross'(Dots 협업 프레임 시트가 아닌 물들인 단일 그림 — 시트가 오기 전 임시), 폭발 = R190 피 터짐 시트(CC0 프레임),
 //   회오리 = R366 시트. 판정은 엔진 hitEnemy 로만 준다. 끄기: localStorage['storyworld.r425.slayer']='{"on":false}' (옛 R·Q 로 돌아감)
+//  R1812(사용자 2026-12-24 손그림): 십자가 다섯과 폭발은 세 바퀴 × 여덟 방향 피의 검기·적혈 회오리(slayer-waves-r1812.js)로 바뀌었다. 여기서는 시전 받기·7초 오라·출혈만 맡고, 그쪽을 끄면 십자가 R 로 돌아온다.
 //  12:53 "슬레이어 토네이도 디아블로 핏빛 휠윈드 느낌" → 분위기만 참고한다(다른 게임의 그림·코드·소리는 쓰지 않는다). Q 를 도는 피 소용돌이로:
 //   시전 0.32초: 영웅이 0.05초마다 좌·우 반전으로 빠르게 돌고, 허리·가슴 높이 피 베기 고리 2겹이 돈다(뒤쪽 반은 몸 뒤, 앞쪽 반은 몸 앞) + 발밑 피 웅덩이.
 //   날아가는 회오리: R366 붓 그림을 키 2.05배로 키우고 반 박자 어긋난 그림 한 겹을 덧셈으로 겹쳐(젖은 광택·밀도) 진하게, 높이 5단 나선으로 도는
@@ -51,10 +52,12 @@ let R=null;// {t0,x,y,power,crosses:[{x,y,k}],burst:false,auraEnd}
 const chainSeen=new Map();
 /* R952: 소환된 슬레이어 몸(player.r952Summon)이 건 R·Q 는 그 몸을 기억해, 조종 영웅이 다른 영웅이어도 그 몸 기준으로 이어 간다(다른 경우는 예전과 같다) */
 const summonR952=()=>typeof player==='object'&&player&&player.r952Summon===true?player:null;
+const castsR=[];
 function startR(x,y,castId){const p=player;R={t0:T(),x,y,castId,caster:p,p:summonR952(),room:typeof room==='object'?room:null,power:typeof attackPower==='function'?attackPower():48,burst:false,auraStart:T()+.75,auraEnd:T()+.75+7,crosses:[]};
  // 화면 좌상·좌하·우상·우하 ≈ 2.3칸: 화면 가로 +1 = 월드 (+.5,-.5) 방향, 화면 세로 +1 = (+1,+1)/√2
  const scr=(sx,sy)=>({x:x+sx*.5*2.3+sy*.5*1.1,y:y-sx*.5*2.3+sy*.5*1.1});
  R.crosses=[{...scr(0,0),k:2.6,r:3.2,m:2.6,big:true},{...scr(-2,-1),k:1.3,r:1.7,m:1.1},{...scr(-2,1),k:1.3,r:1.7,m:1.1},{...scr(2,-1),k:1.3,r:1.7,m:1.1},{...scr(2,1),k:1.3,r:1.7,m:1.1}];
+ /* R1812 */if(window.__STORYWORLD_SLAYER_WAVES_R1812__?.startR?.(R)){const t=window.__STORYWORLD_SLAYER_WAVES_R1812__.rule.r.aura;R.waves=R.burst=true;R.crosses=[];R.auraStart=T()+t;R.auraEnd=T()+t+7;}
  stats.rCasts++;}
 function rTick(){if(!R)return;const t=T(),age=t-R.t0;let rm=null;try{rm=room;}catch(_){}
  if(rm!==R.room||!(R.p?R.p.hp>0:isHero())){R=null;return;}
@@ -170,7 +173,7 @@ function flip(rec,st){const age=T()-Q.t0;if(age>.32)return;if(Math.floor(age/.05
 // ---------------------------------------------------------------- 연결
 if(typeof fx==='function'){const base=fx;fx=function(type,x,y,opt){
  try{const o=opt||{};if(on&&solo()&&!ego()&&type==='storySourceSkill'&&o.storyWER&&o.sourceHero===HERO&&o.sourceSlot==='r'&&!o.r139SamongUlt&&isHero()){
-   if(o.castId!=null&&(!R||R.castId!==o.castId)&&o.stage!=='hit'){startR(player.x,player.y,o.castId);/* 'warning' 신호를 삼키므로 R62·R169 재사용 대기 단축을 여기서 같은 식으로 */try{const k=HERO+':r',rd=player.storyWER?.ready,at=Number(rd?.[k]),now=typeof time==='number'?time:T(),f=coolK();if(rd&&Number.isFinite(at)&&at>now&&f!==1)rd[k]=now+Math.max(.35,(at-now)*f);}catch(e){fail(e);}}return null;/* 옛 R 그림(73a 원천·R366 회오리·R209 칼자국)은 띄우지 않는다 */}}catch(e){fail(e);}
+   if(o.castId!=null&&!castsR.includes(o.castId)&&o.stage!=='hit'){castsR.push(o.castId);if(castsR.length>16)castsR.shift();/* R1812: 엔진은 한 번 쓸 때 release 를 일곱 번쯤 보낸다. 바로 앞 번호만 기억하면 두 시전이 겹칠 때 번갈아 새 R 로 세어 여러 번 터졌다 */startR(player.x,player.y,o.castId);/* 'warning' 신호를 삼키므로 R62·R169 재사용 대기 단축을 여기서 같은 식으로 */try{const k=HERO+':r',rd=player.storyWER?.ready,at=Number(rd?.[k]),now=typeof time==='number'?time:T(),f=coolK();if(rd&&Number.isFinite(at)&&at>now&&f!==1)rd[k]=now+Math.max(.35,(at-now)*f);}catch(e){fail(e);}}return null;/* 옛 R 그림(73a 원천·R366 회오리·R209 칼자국)은 띄우지 않는다 */}}catch(e){fail(e);}
  return base.apply(this,arguments);};}
 if(typeof hitEnemy==='function'){const base=hitEnemy;hitEnemy=function(e,amount,source,...a){
  if(on&&solo()&&!ego()&&source&&source.storyWER&&source.sourceHero===HERO&&source.sourceSlot==='r'&&!source.r425&&typeof player==='object'&&player?.hero===HERO){stats.rBlocked++;return false;}/* 옛 R 7회 둘레 베기 피해 → 십자가 폭발로 대신 */
@@ -188,10 +191,11 @@ if(typeof drawHero==='function'){const base=drawHero;drawHero=function(...a){con
  try{if(on&&Q&&!Q.launched&&st>=0&&isHero())flip(rec,st);}catch(e){fail(e);}
  if(spin)try{scope({id:'r425:spin-front',kind:'effect',x:player.x,y:player.y,groundAligned:false},()=>{ctx.save();try{spinHero(1);}finally{ctx.restore();}});}catch(e){fail(e);}
  if(aura)try{scope({id:'r425:aura-front',kind:'effect',x:player.x,y:player.y,groundAligned:false},()=>{ctx.save();try{auraFront();}finally{ctx.restore();}});}catch(e){fail(e);}
- if(on&&R)try{scope({id:'r425:crosses',kind:'effect',x:R.x,y:R.y,groundAligned:false},()=>{ctx.save();try{drawCrosses();}finally{ctx.restore();}});}catch(e){fail(e);}
+ if(on&&R&&!R.waves)try{scope({id:'r425:crosses',kind:'effect',x:R.x,y:R.y,groundAligned:false},()=>{ctx.save();try{drawCrosses();}finally{ctx.restore();}});}catch(e){fail(e);}
  return r;};}
 window.__STORYWORLD_SLAYER_BLOOD_R425__=Object.freeze({revision:REV,on:()=>on,auraOn:()=>auraOn(),
- state:()=>({R:R&&{age:+(T()-R.t0).toFixed(2),burst:R.burst,aura:auraOn(),auraLeft:+(R.auraEnd-T()).toFixed(2)},Q:Q&&{age:+(T()-Q.t0).toFixed(2),angle:Q.angle,launched:Q.launched,hits:Q.hit.size},bleeding:bleeds.size}),
+ strike:(e,amount,tag,cast)=>deal(e,amount,tag,cast),bleed:(e,amt)=>{const b=bleeds.get(e);if(!b||b.amt*b.left<=amt*5)bleeds.set(e,{next:T()+.8,left:5,amt,room:typeof room==='object'?room:null});},
+ state:()=>({R:R&&{age:+(T()-R.t0).toFixed(2),burst:R.burst,waves:!!R.waves,aura:auraOn(),auraLeft:+(R.auraEnd-T()).toFixed(2)},Q:Q&&{age:+(T()-Q.t0).toFixed(2),angle:Q.angle,launched:Q.launched,hits:Q.hit.size},bleeding:bleeds.size}),
  inspect:()=>({revision:REV,on,stats:{...stats},lastError,browser:false,GPU:false}),
  set:v=>{on=v!==false;if(!on){R=null;Q=null;bleeds.clear();}try{localStorage.setItem(KEY,JSON.stringify({on}));}catch(_){}return on;}});
 })();

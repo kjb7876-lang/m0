@@ -1,7 +1,7 @@
-# R-03 수직으로 선 대련장 · 빗속 골목의 면들 · 재판관 · 매달린 탑 샹들리에 계단 · 종이 왕
+# R-03 수직으로 선 대련장 · 빗속 골목의 면들 · 재판관 · 매달린 탑 샹들리에 계단 · 맘몬의 금고 · 종이 왕
 from setkit import *
-PACK=[(r'rc_(slab|gallery|verdict|dobok|chainstone|bluejar|waitbench)','reset14'),(r'rc_(face|upole|shutter|irongate|glasses|umbrella|briquette)','reset15'),(r'rc_(judgebench|gavel|hanggallery|nails|knives|dock|mirror|fallchair|stretcher)','reset16'),(r'rc_(chandelier|hangtower|waxhands|goldchair|portrait)','reset17'),(r'rc_','reset18'),(r'g_|r[defg]_','reset18')]
-CAP={1:0x3a2422,2:0x2b323c,3:0x33211d,4:0x3a3a44,6:0x55503f};LOOK={'sz115-RC-%d'%i:f for i,f in zip((1,2,3,4,6),('dojowall','rainalley','courtfold','chandstair','papergold'))}   # RC-5(맘몬의 금고)는 사용자 승인 전이라 손대지 않는다
+PACK=[(r'rc_(slab|gallery|verdict|dobok|chainstone|bluejar|waitbench)','reset14'),(r'rc_(face|upole|shutter|irongate|glasses|umbrella|briquette)','reset15'),(r'rc_(judgebench|gavel|hanggallery|nails|knives|dock|mirror|fallchair|stretcher)','reset16'),(r'rc_(chandelier|hangtower|waxhands|goldchair|portrait)','reset17'),(r'rc_(gild\d_|vault|raincoat|breakfast|emptychairs|goldbars)','reset35'),(r'rc_','reset18'),(r'g_|r[defg]_','reset18')]
+CAP={1:0x3a2422,2:0x2b323c,3:0x33211d,4:0x3a3a44,5:0x5a4420,6:0x55503f};LOOK={'sz115-RC-%d'%i:f for i,f in zip((1,2,3,4,5,6),('dojowall','rainalley','courtfold','chandstair','goldvault','papergold'))}   # RC-5(맘몬의 금고)는 사용자가 12-24 02:06Z 에 넣으라고 정했다
 def Z(n,**k):
     z=Zone('sz115-RC-%d'%n,look='sz115-RC-%d'%n,cap={'color':CAP[n],'plain':1},**k);z.d['hide']=['r99:tree','r117:scene'];return z
 D='assets/r1620/decal/';WARM='#ffc07a';COLD='#a9c4e8';BLUE='#5a8dff';RED='#ff4a36';GOLD='#ffd58a'
@@ -77,6 +77,23 @@ def z4():
         obj(z,'rc_goldchair%d'%((i*2+i//5)%5),x,y,pad=-.10);s=-1 if x<58 else 1;lane=.16*(i%8)-.56
         z.line('#a9cfd8',.07,.85,[(x,y+.02),(x-s*.9,y-.35+.10*(i%3)),(58+s*(2.3-.12*(i%8)),5.9+.16*(i%8)),(58+lane*.8,hy+.65),(hx+lane*.35,hy)],n=4)
     z.edge(2.8,.52);z.d['dark']=0x05050a;z.d['clue']='stone';return z
+def z5():
+    """맘몬의 금고: 승강장 문처럼 열리는 금고 문 뒤로, 종잇장처럼 눌려 금박을 입은 사람들이 늘어섰다"""
+    z=Z(5);S=Slots(z,[(8.19,8.19,2.2)])
+    z.put('rc_vaultdoorb_w',44.72,20.75);z.solid(44.1,19.5,45.2,21.95);z.put('rc_vaultdoora_w',44.86,29.2);z.solid(44.3,28.1,45.3,30.4);light(z,46.4,25.8,3.0,.17,GOLD,(1,.84,.52))
+    for i,x in enumerate((12.6,16.4,20.2,24.0,27.8,31.6)): obj(z,'rc_gild%d_n'%((i*2)%3),x,4.5)
+    for i,y in enumerate((19.4,23.4,27.4)): obj(z,'rc_gild%d_w'%((i+1)%3),4.5,y)
+    for i,(x,y) in enumerate(((14.5,16.0),(26.5,16.0),(26.5,25.0))): obj(z,'rc_gild%d_n'%((i+2)%3),x,y)
+    # 가장 먼 구석: 노란 우비와 앞치마. 가슴에서 나온 관이 아침 식탁을 빨아 간다
+    rx,ry=4.9,4.5;obj(z,'rc_raincoat_n',rx,ry);light(z,5.4,6.2,2.6,.32,'#ffe08a',(1,.86,.46));bx,by=7.3,15.2;obj(z,'rc_breakfast',bx,by,pad=-.2);light(z,bx,by+.2,2.8,.34,WARM)
+    for i in range(3): z.line('#a9cfd8',.06,.85,[(rx+.25+.05*i,ry+1.30),(rx+.1-.35*i,ry+4.2),(rx+.8-.3*i,ry+8.4),(bx-1.0+.35*i,by-1.25)],n=5)
+    obj(z,'rc_emptychairs_n',20.8,14.2);light(z,20.8,15.2,2.6,.32,WARM)
+    for k,x,y in(('n',33.8,4.3) if 0 else ('w',28.75,23.4),('w',4.2,11.6),('n',22.4,4.4) if 0 else ('w',28.75,13.6),('n',30.2,18.4) if 0 else ('w',16.75,22.5)): obj(z,'rc_goldbars_'+k,x,y)
+    for x,y in((13,12),(25,12),(13,21),(25,21)): z.block('vaultside','vaulttop',x,y)      # 속이 빈 상자 더미 넷: 옆면과 뚜껑이 한 덩어리
+    S.wall('rc_goldbars',(50.0,18),'n',maxd=2);S.wall('rc_goldbars',(54.6,18),'n',maxd=2)
+    for x,y in((12.4,9.6),(23.6,9.4),(11.2,26.6),(22.0,26.2),(33.0,17.8),(51.6,21.4)): mat_(z,'goldleaf',x,y,4.2,3.4,**({'turn':1} if x<12 else {}))
+    for x,y in((15.4,8.8),(24.2,8.0),(32.4,8.2),(20.4,21.4),(32.0,18.6),(33.0,26.0),(11.6,24.8),(52.4,23.6)): lamp(z,x,y,3.1,.18,GOLD,(1,.80,.48))
+    z.edge(2.8,.46);z.d['dark']=0x070502;z.d['clue']='steel';return z
 def z6():
     """종이 왕: 접은 판정문으로 쌓은 옥좌를 작은 탈출구 열여섯이 둘러쌌다. 첫 문이 열려 있다"""
     z=Z(6);C=17.25;S=Slots(z)
@@ -94,7 +111,7 @@ def z6():
     z.edge(3.2,.56);z.d['dark']=0x060504;z.d['clue']='stone';return z
 def zones(tab):
     import setkit as K
-    T={1:(66,(1.08,.98,.92),(220,204,200)),2:(66,(.86,1.0,1.14),(214,226,242)),3:(72,(1.10,.98,.88),(220,200,190)),4:(62,(.98,.98,1.10),(206,208,222)),6:(68,(1.08,1.02,.86),(228,220,198))}
+    T={1:(66,(1.08,.98,.92),(220,204,200)),2:(66,(.86,1.0,1.14),(214,226,242)),3:(72,(1.10,.98,.88),(220,200,190)),4:(62,(.98,.98,1.10),(206,208,222)),5:(66,(1.14,1.0,.74),(236,220,184)),6:(68,(1.08,1.02,.86),(228,220,198))}
     for k,(L,h,w) in T.items(): i='sz115-RC-%d'%k;LOOK[i]=K.tint(LOOK[i],L,h,w)
     LOOK['sz115-RC-3']=(*LOOK['sz115-RC-3'],{'check':2})
-    return [z1(),z2(),z3(),z4(),z6()]
+    return [z1(),z2(),z3(),z4(),z5(),z6()]
