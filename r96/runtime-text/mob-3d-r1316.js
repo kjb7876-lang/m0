@@ -68,6 +68,7 @@ const enemyById=id=>{try{return (room?.enemies||[]).find(e=>String(e.id)===id)||
 const baseName=n=>String(n||'').replace(/\s*·\s*짙은 형상$/,'').replace(/^중간보스\s*·\s*/,'').replace(/\s+(후속 증원|우두머리|증원|추격대)$/,'').trim();
 const kindOfPath=p=>{const s=String(p||'');if(!s||/^r409/.test(s)&&!/:u:/.test(s))return null;for(const id in KINDS)if(KINDS[id].test.test(s))return id;return null;};
 const memo=new Map();// enemyId → kind | ''
+const OWN={moth:'ashMoth',goat:'ramDemon'};// 자기 새 3D 가 따로 있는 몹
 // R1808: 진흙등 거미는 새 3D(r1410:mudSpider)가 켜져 있으면 넘겨준다 — 이 옛 거미가 규칙표에서 다시 켜져도 두 거미가 겹치지 않게. 켜짐은 지역마다 달라 기억하지 않는다.
 const handed=id=>{const e=enemyById(id);return e?baseName(e.name)==='진흙등 거미':window.__STORYWORLD_MOB3D_R1410__?.kindOf?.(id)==='mudSpider';/* 쓰러져 목록에서 빠지면 살아 있을 때의 종류 */};
 const handedOn=id=>handed(id)&&window.__STORYWORLD_MOB_DIM_R1385__?.use?.('r1410','mudSpider',false)===true;
@@ -77,8 +78,8 @@ function enemyKind0(id,rows){if(memo.has(id))return memo.get(id);const e=enemyBy
  try{if(window.__STORYWORLD_MOB3D_R1343__?.takes?.(e))return null;}catch(_){}
  let k=null;for(const c of rows){k=kindOfPath(c.sourcePath);if(k)break;}
  if(!k)k=BY_NAME.get(baseName(e.name))||null;
- // R1792: '재 나방'은 자기 3D(r1410:ashMoth)가 켜져 있으면 넘겨준다(기억하지 않음: 켜짐은 지역마다 다름). 자동 검사 legacy 길은 예전 그대로.
- if(k==='moth'&&window.__STORYWORLD_MOB_DIM_R1385__?.use?.('r1410','ashMoth',false)===true&&window.__STORYWORLD_MOB3D_R1410__?.takes?.(e)===true)return null;
+ // R1792 '재 나방', R1794 '기억 운반거미', R1795 '늪의 염소머리 악마'는 자기 3D(r1410)가 켜져 있으면 넘겨준다(기억하지 않음: 켜짐은 지역마다 다름). 자동 검사 legacy 길은 예전 그대로.
+ if(OWN[k]&&window.__STORYWORLD_MOB_DIM_R1385__?.use?.('r1410',OWN[k],false)===true&&window.__STORYWORLD_MOB3D_R1410__?.takes?.(e)===true)return null;
  memo.set(id,k||'');return k;}
 const isBody=c=>c?.kind==='image'&&!NOT_BODY.test(String(c.sourcePath||''));
 const now=()=>typeof time==='number'&&Number.isFinite(time)?time:performance.now()/1000;

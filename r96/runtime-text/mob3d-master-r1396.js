@@ -34,6 +34,12 @@ const TOWER3D={'r1410:twB02':'3d','r1410:twB03':'3d','r1410:twB05':'3d','r1410:t
 EXTRA['r1410:rootTracker']='3d';// R1791 뿌리 추적자 새 3D
 EXTRA['r1410:ashMoth']='3d';// R1792 재 나방 새 3D
 EXTRA['r1410:eggKeeper']='3d';// R1793 보랏빛 알집지기 새 3D
+EXTRA['r1410:ramDemon']='3d';// R1795 늪의 염소머리 악마 새 3D
+EXTRA['r1410:scentTracker']='3d';// R1796 피냄새 추적자 새 3D
+EXTRA['r1410:ruinCore']='3d';// R1799 중독의 폐허핵 새 3D
+EXTRA['r1410:sealHeap']='3d';// R1801 일흔두 번째 인장 잔류체 새 3D
+EXTRA['r1410:signalOrb']='3d';// R1802 검은 실의 외부 신호 새 3D
+EXTRA['r1410:coatRestrainer']='3d';// R1963 백의 구속자 새 3D
 const TABLE=Object.assign({},EXTRA,typeof base.table89==='function'?base.table89():{},SUPERSEDE);
 const HAS3D=new Set(Object.keys(TABLE).filter(k=>TABLE[k]==='3d').map(k=>k.split(':')[0]));
 const zone=()=>{try{return typeof room==='object'&&room?String(room.id||''):'';}catch(_){return '';}};
