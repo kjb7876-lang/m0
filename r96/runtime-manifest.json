@@ -93964,23 +93964,28 @@
     },
     {
       "path": "first-duel-r2071.js",
-      "bytes": 16441,
-      "sha256": "1ed2a1d2d5fcacdf84effe74db9f554fb2b12ca74fe8c576bce69e36b5a9c68c"
+      "bytes": 16685,
+      "sha256": "602026e8e1e80afb7f3ed070ed9a3e3897127e6df2898f48f63ae897eefb5fce"
     },
     {
       "path": "first-face-r2066.js",
-      "bytes": 34395,
-      "sha256": "6961493f301ec9db10cf80d03f201c8fd188416f63cbf7e87787cf4f8bd3276f"
+      "bytes": 34391,
+      "sha256": "c9c17c02552c4f7ea0b49de9bf500282adec146a67da6b7ef1b972524a332481"
     },
     {
       "path": "first-hud-r2069.js",
-      "bytes": 16489,
-      "sha256": "7c41f54a29ecb3929c3448973bdfa0c16b16f1fe5dd22c31fb89817eaa8128bb"
+      "bytes": 18736,
+      "sha256": "ca82ea15159e0800d8e9a4dc57a3fb296e0a7c78b383cc13d124f1d335ae9eea"
     },
     {
       "path": "first-sound-r2073.js",
       "bytes": 4939,
       "sha256": "8380a910479c64cd4b289ee345c0213748de782432e0b99b36143460a4879c01"
+    },
+    {
+      "path": "first-step-r2074.js",
+      "bytes": 4093,
+      "sha256": "1f12720dacdec8c793a24edd9fe026c6947b8aee9363d0922b75f17e9c3003bc"
     },
     {
       "path": "first-tale-r2067.js",
@@ -94579,8 +94584,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6604183,
-      "sha256": "a20a351f07d85828215272860efc4b0980d038220077c401de7d624f27403400"
+      "bytes": 6604228,
+      "sha256": "1f954061ceaddf2446b4f283dda056b0ac822ad51b07b5da26252910bdeb290d"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -96294,8 +96299,8 @@
     },
     {
       "path": "story-note-r2068.js",
-      "bytes": 10448,
-      "sha256": "eff5428a793ee88bfba33776f24d41b89c378823c997eb1af6d9a6cf426fedd0"
+      "bytes": 10745,
+      "sha256": "ed9cabb2b78613e6147183ba83854bfb05f7edc282ca210748de44b68b674454"
     },
     {
       "path": "story-order-r853.js",
@@ -96848,9 +96853,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 19369,
-  "totalBytes": 2626761309,
-  "webHTMLSha256": "a20a351f07d85828215272860efc4b0980d038220077c401de7d624f27403400",
+  "fileCount": 19370,
+  "totalBytes": 2626768231,
+  "webHTMLSha256": "1f954061ceaddf2446b4f283dda056b0ac822ad51b07b5da26252910bdeb290d",
   "largest": [
     {
       "path": "index.html",
