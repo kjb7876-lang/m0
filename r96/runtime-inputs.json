@@ -18552,7 +18552,31 @@
     "assets/r2031/u201-war-memory-scout-drone.glb",
     "assets/r2034/u202-mechanized-oblivion-spider.glb",
     "assets/r2036/u202-prison-echo-knight.glb",
-    "assets/r2046/u206-adopted-memory-remnant.glb"
+    "assets/r2046/u206-adopted-memory-remnant.glb",
+    "assets/r2032/u201-war-machine-hound.glb",
+    "assets/r2033/u201-trench-echo-knight.glb",
+    "assets/r2035/u202-obedience-seal-lock.glb",
+    "assets/r2037/u202-false-mercy-collector.glb",
+    "assets/r2038/u204-mech-first-blue-remnant.glb",
+    "assets/r2039/u204-mech-memory-void-shell.glb",
+    "assets/r2040/u204-mech-threshold-watch-spider.glb",
+    "assets/r2041/u205-abuse-record-void.glb",
+    "assets/r2042/u205-overseer-tracker-hound.glb",
+    "assets/r2043/u205-reverse-record-collector.glb",
+    "assets/r2044/u206-memory-migration-linker.glb",
+    "assets/r2045/u206-mechanized-tuning-caster.glb",
+    "assets/r2047/u203-portal-blue-remnant.glb",
+    "assets/r2048/u203-portal-void-remnant.glb",
+    "assets/r2049/u203-final-gate-echo-knight.glb",
+    "assets/r2050/last304-meadow-slime.glb",
+    "assets/r2051/last304-meadow-wolf.glb",
+    "assets/r2052/last304-rose-dew-slime.glb",
+    "assets/r2053/last305-forest-goblin.glb",
+    "assets/r2054/last305-flute-goblin.glb",
+    "assets/r2055/last302-herb-wife.glb",
+    "assets/r2056/last302-fisher.glb",
+    "assets/r2057/last302-white-maiden.glb",
+    "assets/r2058/last303-insomnia-fog-remnant.glb"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -19627,5 +19651,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "57a9f3e7d229bf5466964705bf1f3763c82b1da2a3e91f04cc3939626ce7478e"
+  "runtimeManifestSHA256": "f9b51934df6a7dab6a549dc3af6ef6ef528fbf63f1c0bb54314294fc38f48903"
 }
