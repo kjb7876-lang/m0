@@ -39,11 +39,19 @@ const DT=1/60,SHOW=!!process.env.R1819_SHOW,checks=[],ok=(n,p,d)=>{checks.push(!
   const whole=n?segs.slice(0,-1):segs;/* 재는 시간이 끝나 잘린 마지막 걸음은 길이를 따지지 않는다 */
   const out={R:+R.toFixed(2),토막:segs.length,짧은걸음:whole.filter(s=>s<4).length,짧은쉼:rests.filter(s=>s<4).length,걸은틱:rows.filter(r=>r.d>.02).length,신호빠짐:rows.filter(r=>r.d>.02&&!r.m).length,헛신호:rows.filter(r=>r.d<=.02&&r.m).length,휘두름:rows.at(-1).k,맞음:run('window.__q.hits'),끝거리:+rows.at(-1).gap.toFixed(2),가장멀리:+Math.max(...rows.slice(30).map(r=>r.gap)).toFixed(2),가장가까이:+Math.min(...rows.map(r=>r.gap)).toFixed(2)};
   out.segs=segs.slice(0,12).join(' ');run('keys.clear();command=null;route=[];clearLine=window.__q.line');return out;};
+ // 화면에 3D 영웅이 보일 때(공개판 기본)만 도는 길: 때리기는 칼이 닿는 순간까지 미뤄진다(R1552). 그림이 없는 여기서는 '보인다'는 대답만 흉내 낸다
+ run(`(()=>{const o=window.__STORYWORLD_HWANDO3D_R1302__,q=window.__q;q.body3d=false;window.__STORYWORLD_HWANDO3D_R1302__=new Proxy({},{get:(_,k)=>k==='inspect'?()=>({...o.inspect(),...(q.body3d?{shown:true,hero:player.personaHeroR1113?'persona':player.hero}:{})}):o[k]});})()`);
+ const in3d=async o=>{run('window.__q.body3d=true');try{return await play(o);}finally{run('window.__q.body3d=false');}};
  for(const h of HEROES){const k=h[0];let r;
   // ① 물러나는 적 따라가기: 걸을 땐 제대로 걷고, 설 땐 서서 친다
   const still=(await play({h,d:R=>R*.6,sec:5})).휘두름;
   for(const u of [.5,1.1,2,3]){r=await play({h,d:R=>R*.6,away:()=>u,sec:5});ok(`${k}: ${u}칸/초로 물러나는 적 — 0.06초도 안 되는 걸음·쉼이 없다`,r.짧은걸음===0&&r.짧은쉼===0,r);ok(`${k}: ${u}칸/초로 물러나는 적 — 놓치지 않고, 선 적만큼 자주 때린다`,r.가장멀리<=r.R+.75&&r.휘두름>=still-1&&r.맞음>=still-1,{still,...r});}
   r=await play({h,d:R=>R*.6,away:()=>1.1,rad:.8,sec:4});ok(`${k}: 1.1칸/초로 물러나는 몸집 큰 적(반지름 .8)도 걸음이 끊기지 않고 계속 때린다`,r.짧은걸음===0&&r.짧은쉼===0&&r.휘두름>=still*.8-1,{still,...r});
+  // ①-2 3D 몸: 막 휘두르기 시작한 뒤 움직이면 다리만 헛돌지 않고 몸이 바로 가고, 휘두른 한 방은 그대로 맞는다
+  for(const n of [1,3,8])for(const [name,js] of [['길 따라',`route=[{x:player.x-${6*Math.cos(at.a)},y:player.y-${6*Math.sin(at.a)}}];command=null;auto=false;`],['방향키로',"command=null;auto=false;keys.add('ArrowLeft');"]]){r=await in3d({h,d:R=>R*.6,sec:.5,each:i=>i===n?js:''});
+   ok(`${k}(3D): 휘두르기 시작하고 ${n+1}틱 뒤 ${name} 이동 — 첫 틱부터 몸이 가고 그 한 방은 맞는다`,r.걸은틱===30-n-1&&r.헛신호===0&&r.신호빠짐===0&&r.맞음>=1,r);}
+  const s3=await in3d({h,d:R=>R*.6,sec:7});
+  for(const u of [1.1,2,3]){r=await in3d({h,d:R=>R*.7,away:()=>u,sec:7});ok(`${k}(3D): ${u}칸/초로 오래(7초) 물러나는 적 — 토막 걸음도 제자리 달리기도 없고, 선 적만큼 때린다`,r.짧은걸음===0&&r.짧은쉼===0&&r.헛신호===0&&r.휘두름>=s3.휘두름-1&&r.맞음>=s3.맞음-1,{still:s3.휘두름,stillHits:s3.맞음,...r});}
   // ② 82% 선에서 어른거리는 적: 서서 친다
   r=await play({h,d:R=>R*.82-.05,away:t=>.9*Math.cos(t*2*Math.PI),sec:4});ok(`${k}: 멈추는 선에서 앞뒤로 어른거리는 적(±.14칸) — 걷지 않고 서서 친다`,r.걸은틱===0&&r.맞음>=3,r);
   // ③ 때릴 수 있는 적을 고르면 그 자리에서, 벗어난 적이면 곧바로 달려가 예전과 같은 선에서 선다
@@ -55,7 +63,7 @@ const DT=1/60,SHOW=!!process.env.R1819_SHOW,checks=[],ok=(n,p,d)=>{checks.push(!
   // ⑤ 손으로 움직이면 언제나 바로 걷는다
   r=await play({h,d:R=>R*.93,sec:1,more:"keys.add('ArrowLeft');"});ok(`${k}: 때릴 수 있는 적이 있어도 방향키가 먼저`,r.걸은틱>=55&&r.신호빠짐===0,r);
  }
- // ⑥ 길 끝: 마지막 점에 닿는 틱도 몸이 갔으면 걷는 중으로 알린다
- for(const h of HEROES.slice(0,3)){const r=await play({h,d:18,pick:false,auto:false,sec:1.2,more:`route=[[1,0],[2,.4],[3,0],[3.6,.9]].map(([x,y])=>({x:player.x+x,y:player.y+y}));`});ok(`${h[0]}: 고른 길을 걸어 끝점까지 — 몸이 간 틱은 모두 걷는 중`,r.토막===1&&r.신호빠짐===0&&r.걸은틱>=30,r);}
+ // ⑥ 고른 길: 길 점마다 끊기지 않는다
+ for(const h of HEROES.slice(0,3)){const r=await play({h,d:18,pick:false,auto:false,sec:1.2,more:`route=[[1,0],[2,.4],[3,0],[3.6,.9]].map(([x,y])=>({x:player.x+x,y:player.y+y}));`});ok(`${h[0]}: 고른 길을 걸어 끝점까지 — 끝점에 닿아 멈추는 틱(R1818) 말고는 몸이 간 틱은 모두 걷는 중`,r.토막===1&&r.신호빠짐<=1&&r.걸은틱>=30,r);}
  console.log(JSON.stringify({n:checks.length,fail:checks.filter(c=>!c).length}));process.exit(checks.every(Boolean)?0:1);
 })().catch(e=>{console.error(e);process.exit(1);});
