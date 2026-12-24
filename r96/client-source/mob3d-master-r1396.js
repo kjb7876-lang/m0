@@ -157,6 +157,7 @@ function set(v){mode=v?'on':'off';explicit=true;try{localStorage.setItem(KEY,mod
 // R1780 지금 화면이 어느 쪽인가: 고른 적 있으면 그 값, 없으면 이 방에 기본 3D 보스가 있을 때만 3D
 const showing=()=>storyDuel()?false:explicit?mode==='on':mode!=='legacy'&&preferHere().length>0;
 const only2d=()=>LOCK2D.has(zone())&&!survival()&&!(OPENZONE[zone()]===true&&Object.values(OPEN2D).includes(zone()));
+const partly2d=()=>LOCK2D.has(zone())&&!survival()&&!only2d();// R2038 새 몹만 3D 로 열린 지역
 // 누른 뒤 반응: 모델을 받는 동안 3D 칸이 깜빡이고, 다 뜨거나 받을 것이 없으면 멈춘다. 알림은 버튼 곁 말풍선(#mob3dTipR1780).
 const MODS=['MOB3D_R1312','MOB3D_R1315','MOB3D_R1316','MOB3D_R1317','MOB3D_R1322','BOSS3D_R1322C','MOB3D_R1329','MOB3D_R1330','BALROG3D_R1338','MOB3D_R1343','MOB3D_R1382','MOB3D_R1410','BOSS3D_R1590'];
 const now=()=>{try{return performance.now();}catch(_){return Date.now();}};
@@ -164,7 +165,7 @@ function models(){const o={pending:0,failed:0,shown:0};for(const k of MODS)try{c
 let busySince=null,tipText='',tipUntil=0;
 const say=(text,sec)=>{tipText=text;tipUntil=now()+sec*1000;};
 function toggle(){if(storyDuel()){busySince=null;say('이야기의 문 보스는 늘 2D로 나와요',4);sync();return false;}const v=set(!showing());busySince=null;
- if(!v)say('몹·보스를 2D로 바꿨어요',3);else if(only2d())say('이 지역은 2D로만 나와요. 다른 지역에서 3D로 바뀌어요',5);else{busySince=now();say('3D를 불러오는 중이에요',60);}
+ if(!v)say('몹·보스를 2D로 바꿨어요',3);else if(only2d())say('이 지역은 2D로만 나와요. 다른 지역에서 3D로 바뀌어요',5);else if(partly2d())say('이 지역은 새로 만든 몹만 3D예요. 나머지는 2D로만 나와요',5);else{busySince=now();say('3D를 불러오는 중이에요',60);}
  sync();return v;}
 function waitModels(){if(busySince==null)return;const t=now()-busySince,m=models();
  if(m.pending&&t<60000)return;
