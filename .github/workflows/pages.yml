@@ -1476,6 +1476,8 @@ jobs:
           node r96/qa/r2032/r2032-cpu-check.cjs
           node r96/qa/r2033/r2033-cpu-check.cjs
           node r96/qa/r2035/r2035-cpu-check.cjs
+          node r96/qa/r2037/r2037-cpu-check.cjs
+          node r96/qa/r2040/r2040-cpu-check.cjs
           node r96/qa/r1941/r1941-cpu-check.cjs
           node r96/qa/r1942/r1942-cpu-check.cjs
       - name: R1452 mob name-mismatched new 2D art CPU check
