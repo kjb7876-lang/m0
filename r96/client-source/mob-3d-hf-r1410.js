@@ -191,6 +191,13 @@ const NEW3D={
  mechSpiderNew:{glb:'assets/r2034/u202-mechanized-oblivion-spider.glb',name:'기계화 망각거미',size:/090-u202-mechanized-oblivion-spider-1/,eye:12,turn:28,px:180},// R2034 u202
  prisonEcho:{glb:'assets/r2036/u202-prison-echo-knight.glb',name:'감옥 공명기사',size:/092-u202-prison-echo-knight/,eye:12,turn:16,px:215,rim:true},// R2036 u202
  adoptedEcho:{glb:'assets/r2046/u206-adopted-memory-remnant.glb',name:'입양기억 청람잔영',size:/095-u206-adopted-memory-blue-remnant/,eye:12,turn:42,px:208,rim:true,mirror:true},// R2046 u206
+ envyHusk:{glb:'assets/r2004/ep1b03-envy-wraith.glb',name:'질투로 얼룩진 망령',size:/064-ep1b03-envy-wraith/,eye:12,turn:25,px:200},// R2004 ep1b03
+ serpentUmbra:{glb:'assets/r2005/ep1b03-long-snake-shadow.glb',name:'긴 뱀의 그림자',size:/063-ep1b03-long-snake-shadow/,eye:12,turn:25,px:200,rim:true},// R2005 ep1b03
+ lamentShroud:{glb:'assets/r2006/ep1b03-lament-phantom.glb',name:'추녀의 한탄',size:/065-ep1b03-lament-phantom/,eye:12,turn:25,px:200},// R2006 ep1b03
+ bileCrescent:{glb:'assets/r2009/ep1b04-black-digestive-fluid.glb',name:'끓어오르는 검은 소화액',size:/068-ep1b04-black-digestive-fluid/,eye:12,turn:25,px:200},// R2009 ep1b04
+ heelBlade:{glb:'assets/r2011/ep1b05-crimson-heel-blade.glb',name:'붉은 하이힐 칼날',size:/069-ep1b05-crimson-heel-blades/,eye:12,turn:25,px:200},// R2011 ep1b05
+ lipstickSlug:{glb:'assets/r2012/ep1b05-lipstick-bullet.glb',name:'공중을 가르는 립스틱 탄환',size:/071-ep1b05-lipstick-bullet/,eye:12,turn:25,px:200},// R2012 ep1b05
+ hexSubject:{glb:'assets/r2025/ep1b08-hexagram-black-magic-subject.glb',name:'육망성의 흑마술 실험체',size:/083-ep1b08-hexagram-black-magic-subject/,eye:12,turn:12,px:200},// R2025 ep1b08
 };// NEW3D 끝
 for(const [id,v] of Object.entries(NEW3D))TABLE[id]=[v.glb,/(?!)/,v.name,false];
 // R1450l(12-17): 보스 3D 품질 1·2단계 — 몸 구조별 동작 라이브러리(걸음 성격·고유 공격·예비동작·정점 멈춤·무기 1.3~1.5배) 5종.
