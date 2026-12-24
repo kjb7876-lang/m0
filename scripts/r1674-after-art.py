@@ -582,7 +582,9 @@ def _():  # 더미 무너뜨리기: 꼭대기 봉투가 굴러떨어지고 더�
     top = move(top, 146, 142, 78, (o + 262, 100), .92)
     shade = move(tone(top, .05), -8, 6)
     shade.putalpha(shade.getchannel('A').filter(ImageFilter.GaussianBlur(5)).point(lambda v: v * .55))
-    return tidy(over(move(left, -34, 34, -16, (o + 80, 220)), rest, cut(shade, rest.getchannel('A')), top), 40)
+    rest = without(rest, poly(im.size, [(150, 110), (236, 110), (236, 176), (226, 200), (150, 200)], .5))  # 매달려 있던 부스러기
+    seat = tone(move(left, 326 - (o + 80), 8, 14, (o + 80, 220), 1.02), .82)  # 빠진 자리에 드러난 속 봉투
+    return tidy(over(move(left, -34, 34, -16, (o + 80, 220)), seat, rest, cut(shade, rest.getchannel('A')), top), 60)
 
 
 @make('mirror-empty')
@@ -602,9 +604,10 @@ def _():  # 거울 깨기: 유리가 쏟아져 뒤판이 드러나고 조각이 
     bright = tone(im, 1.12, .9)
     for q in keep:
         out = over(out, cut(tone(im, .12), both(mask, poly(im.size, [(u + 2, v + 3) for u, v in q], .5))), cut(bright, both(mask, poly(im.size, q, .4))))
-    for q, (u, v), r in (([(112, 120), (150, 110), (140, 170)], (112, 478), 74), ([(150, 180), (186, 200), (160, 232)], (158, 488), 200), ([(110, 240), (146, 262), (124, 296)], (204, 478), 120), ([(150, 290), (182, 300), (170, 340)], (186, 499), 20), ([(120, 190), (140, 200), (126, 224)], (142, 501), 250)):
+    for q, (u, v), r, k in (([(108, 120), (156, 108), (142, 176)], (138, 474), 82, .62), ([(146, 180), (190, 196), (160, 246)], (176, 489), 196, .66), ([(104, 236), (152, 260), (124, 304)], (214, 470), 124, .60), ([(146, 288), (188, 300), (172, 346)], (236, 494), 24, .52)):
         c = np.mean(q, 0)
-        out = over(out, move(cut(bright, poly(im.size, q, .4)), u - c[0], v - c[1], r, tuple(c), .62))
+        piece = over(cut(Image.new('RGBA', im.size, (22, 20, 22, 255)), poly(im.size, [tuple(c + (np.array(p) - c) * 1.16 + (0, 2)) for p in q], .4)), cut(tone(im, .86, .8, (.92, 1, 1.06)), poly(im.size, q, .4)))
+        out = over(out, move(piece, u - c[0], v - c[1], r, tuple(c), k))
     return out
 
 
@@ -727,7 +730,8 @@ def _():  # 결절 부수기: 세 팔이 가운데에서 떨어져 나가고 심
     far = 900
     dirs = {'up': (162, 286), 'right': (-74, 62), 'low': (62, 162)}
     out = shell(im, hub + hub[:1], (0, 0), .12, 17)
-    shift = {'up': (-13, -13), 'right': (17, 2), 'low': (-17, 15)}
+    out.putalpha(out.getchannel('A').point(lambda v: min(255, max(0, (v - 90) * 4))))  # 벌어진 틈은 비치지 않는 그늘
+    shift = {'up': (-13, -13), 'right': (17, 2), 'low': (-22, 0)}
     for k, (p, q) in dirs.items():
         ang = np.linspace(np.deg2rad(p), np.deg2rad(q), 12)
         wedge = [c] + [(c[0] + far * np.cos(t), c[1] + far * np.sin(t)) for t in ang]

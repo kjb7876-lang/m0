@@ -1,5 +1,5 @@
 // R1591 실제 빌드에서 새 3D 보스 확인(헤드리스 Chromium): SW_URL=http://127.0.0.1:4411/m0/ node r1591-browser.mjs [그림 폴더]
-//  ① 3D 를 고른 사람: 추락(dist06)과 결전의 날(ep1a09b) 발록, 천사의 가면(ep1a11) 루시퍼, 악마화 나무의 정원(dist00) 뿌리의 문지기 모두 새 3D  ② 정한 적이 없는 사람: 이 보스들은 2D, 타락천사 기사는 3D  ③ 걷기·공격까지 오류 없이
+//  ① 3D 를 고른 사람: 추락(dist06)과 결전의 날(ep1a09b) 발록, 천사의 가면(ep1a11) 루시퍼, 악마화 나무의 정원(dist00) 뿌리의 문지기 모두 새 3D  ② 정한 적이 없는 사람: 타락천사 기사·발록·루시퍼는 새 3D(사용자 2026-12-23·24 결정), 뿌리의 문지기는 2D  ③ 걷기·공격까지 오류 없이
 import {chromium,boot,skip,go} from '../r444/lib.mjs';
 const out=process.argv[2]||'',KEY='storyworld.r1396.mob3d';let n=0,fail=0;const ok=(c,m,x)=>{n++;if(!c)fail++;console.log((c?'ok  ':'FAIL')+' '+m+(x===undefined?'':' '+JSON.stringify(x)));};
 const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
@@ -20,6 +20,7 @@ const shot=async(p,f)=>{if(out)await p.screenshot({path:`${out}/${f}.png`});};
 {const c0=b.newContext.bind(b);b.newContext=async o=>{const c=await c0(o);await c.addInitScript(()=>Object.defineProperty(navigator,'webdriver',{get:()=>false}));return c;};
  // 최후의 날의 강림·추락 영상(R617)은 끄고 본다: 게임 시계를 우리가 돌리므로 영상 시계가 흐르지 않는다
  const {ctx,p}=await boot(b,{init:{'storyworld.r617.hwandofall':'{"on":false}'}});await scenes(p);const errs=[];p.on('pageerror',e=>errs.push(String(e).slice(0,160)));
- let s;for(const [z,name,kid] of [['dist06','발록','balrog'],['ep1a11','루시퍼','lucifer'],['dist00','뿌리의 문지기','rootkeeper']]){await go(p,z);await meet(p,name);s=await look(p,kid);ok(!s.visible&&!s.state,`정한 적이 없으면 ${name}은(는) 지금처럼 2D, 모델도 받지 않음`,s);}
+ let s;for(const [z,name,kid] of [['dist06','발록','balrog'],['ep1a09b','발록','balrog'],['ep1a11','루시퍼','lucifer']]){await go(p,z);await scenes(p);/* 첫 지역에 들어설 때 트는 영상이 화면을 덮는 동안 게임은 그리기를 쉰다 */await meet(p,name);s=await look(p,kid);ok(s.visible&&s.errors===0,`${z}: 정한 적이 없어도 ${name}은(는) 새 3D(사용자 결정)`,s);}
+  for(const [z,name,kid] of [['dist00','뿌리의 문지기','rootkeeper']]){await go(p,z);await scenes(p);await meet(p,name);s=await look(p,kid);ok(!s.visible&&!s.state,`정한 적이 없으면 ${name}은(는) 지금처럼 2D, 모델도 받지 않음`,s);}
  await go(p,'last301');const e=await meet(p,'타락천사 기사');s=await look(p,'fallenKnight');ok(!!e&&s.visible,'정한 적이 없어도 타락천사 기사는 새 3D(사용자 결정)',s);await shot(p,'last301-default');ok(!errs.length,'오류 없음(정한 적이 없는 사람)',errs);await ctx.close();}
 await b.close();console.log(JSON.stringify({n,fail}));process.exit(fail?1:0);

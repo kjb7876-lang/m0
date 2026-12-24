@@ -1,13 +1,14 @@
 // R1591 새 3D 보스 덧씌우기에 더한 보스들(발록 …) 검사(Node, GPU 없음). 무대는 r1590 것을 그대로 쓴다.
 //  사용자 2026-12-23 "타락천사 새 3d퀄리티 좋네 저런식으로하면됨" → 같은 방식의 다음 보스. 기본으로 켤지는 보스마다 사용자가 정한다(정하기 전에는 설정에서 3D 를 고른 사람에게만).
+//  발록·루시퍼는 사용자 2026-12-24 결정("발록·루시퍼만 켜기")으로 정한 적이 없으면 새 3D 로 나온다.
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),{stage,ROOT,RT,SRC}=require('../r1590/stage.cjs');
 let n=0,fail=0;const ok=(c,m,x)=>{n++;if(!c)fail++;console.log((c?'ok  ':'FAIL')+' '+m+(x===undefined?'':' '+JSON.stringify(x)));};
 const KEY='storyworld.r1396.mob3d',dt=1/60,BODY='body:b1',OVER='r448:over:body:b1',has=(l,k)=>l.includes(k),ON={[KEY]:'on'},OFF={[KEY]:'off'};
 /** 보스 표: zones 나오는 지역, def 정한 적이 없을 때 3D 인가(사용자 결정), feet 디딤발이 있는 몸, hold 쓰러진 뒤 남아 있는 시간, hover 늘 떠 있는 높이(m), dark 단계가 넘어가면 검게 물드는 몸 */
 const B={
- balrog:{name:'발록 · 지옥의 문지기',zones:['dist06','ep1a09b'],glb:'assets/r1590/dist06-boss-balrog.glb',sha:'d4dfdede1788eef4b4ead56f865d140bd044e4be84ece9813b4f69002126437e',max:1.2e6,art:'assets/r1454/balrog/walk_down4.webp',old:['r1338','balrog'],def:false,feet:true,melee:['atk1','atk2'],hold:4.4},
- lucifer:{name:'루시퍼 · 가면 벗은 초천사',zones:['ep1a11'],glb:'assets/r1590/ep1a11-boss-lucifer.glb',sha:'90db364f87c6f94ca69d8268388b09ab9924459c44432fb64038a1a4a3c0f30e',max:1.1e6,art:'assets/r1395/003-lucifer-unmasked-first-angel/walk_down4.webp',old:['r1382','lucifer'],def:false,feet:false,melee:['atk1','atk2'],hold:3.7,hover:.22,dark:true,strike:{S:'0,2',F:'0,8,10'},kneel:'0,2',turnF:'0,3,7,9|0,1|0,2'},
+ balrog:{name:'발록 · 지옥의 문지기',zones:['dist06','ep1a09b'],glb:'assets/r1590/dist06-boss-balrog.glb',sha:'d4dfdede1788eef4b4ead56f865d140bd044e4be84ece9813b4f69002126437e',max:1.2e6,art:'assets/r1454/balrog/walk_down4.webp',old:['r1338','balrog'],def:true,feet:true,melee:['atk1','atk2'],hold:4.4},
+ lucifer:{name:'루시퍼 · 가면 벗은 초천사',zones:['ep1a11'],glb:'assets/r1590/ep1a11-boss-lucifer.glb',sha:'90db364f87c6f94ca69d8268388b09ab9924459c44432fb64038a1a4a3c0f30e',max:1.1e6,art:'assets/r1395/003-lucifer-unmasked-first-angel/walk_down4.webp',old:['r1382','lucifer'],def:true,feet:false,melee:['atk1','atk2'],hold:3.7,hover:.22,dark:true,strike:{S:'0,2',F:'0,8,10'},kneel:'0,2',turnF:'0,3,7,9|0,1|0,2'},
  rootkeeper:{name:'뿌리의 문지기',zones:['dist00'],glb:'assets/r1590/dist00-boss-rootkeeper.glb',sha:'673fbcdfca7a3928130954fa564216ef3d97594b915ce0f9332fd396d47c4041',max:1.25e6,art:'assets/r1395/455-root-gatekeeper/walk_down4.webp',def:false,feet:true,foot:'ft',side:true,melee:['atk1','atk2'],hold:3.8,strike:{S:'0,2,10',F:'0,5,10'},fall:{'옆':'0,3,10','앞':'0,5,10','뒤':'0,8,11'},roots:true}
 };
 const room=z=>({id:z,layer:'STORY',enemies:[]});
