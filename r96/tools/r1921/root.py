@@ -29,8 +29,7 @@ ZF=dict(hrL=.03,m4=.04,footR=.0,thighR=.03,shinR=.015,footL=.07,shinL=.09,thighL
 ZB=dict(hrL=.0,hrR=.0,handR=.03,foreR=.05,armR=.06,footR=.08,shinR=.10,thighR=.12,footL=.12,shinL=.14,thighL=.16,clS=.17,clO=.18,clT=.185,claw=.20,foreL=.23,armL=.25,str=.27,cp=.29,m4=.34,m3=.37,m2=.40,m1=.43,hood=.46)
 FAR=dict(thighL=.84,shinL=.84,footL=.84,hrL=.9)
 B.suit('S',ZS,W,tint=FAR);B.suit('SP',ZS,W,tint=FAR);B.suit('SA',ZS,W,tint=FAR)
-FWD=lambda X:np.clip((.75-(JV['FA']['gy']-X[:,1])/JV['FA']['PX'])*1.12,0,1.4)   # 앞으로 내지른 집게 끝: 화면에서 발밑보다 아래에 있으니 그만큼 앞으로 뺀다(안 그러면 바닥에 눌려 뭉툭해진다)
-B.suit('F',ZF,W);B.suit('FP',ZF,W);B.suit('FA',{**ZF,'clO':.33,'clT':.36,'claw':.40,'foreL':.345,'armL':.33},W,src=dict(thighL='FP',shinL='FP',footL='FP',str='FP'),opt={n:dict(zs=FWD,nflat=True) for n in('claw','clO','clT','clS')})
+B.suit('F',ZF,W);B.suit('FP',ZF,W);B.suit('FA',{**ZF,'clO':.33,'clT':.36,'claw':.40,'foreL':.345,'armL':.33},W,src=dict(thighL='FP',shinL='FP',footL='FP',str='FP'))
 B.suit('B',ZB,W);B.suit('BA',ZB,W)
 # 다리가 움직인 뒤에도 뒤가 뚫려 보이지 않게, 허벅지 자리에 그늘진 옆구리를 한 겹 깔아 둔다
 for v,L in dict(S=['thighR'],SP=['thighR'],F=['thighR','thighL'],FP=['thighR','thighL'],B=['thighR','thighL'],BA=['thighR','thighL']).items():
@@ -40,4 +39,4 @@ if __name__=='__main__':
     pl=dict(w=9.5,c=5.4,g=0,wind=.7,gm=.25,max=11,up=.8,taper=.92,fl=.015)
     CH=[('m1',{**pl,'max':8}),('m2',pl),('m3',pl),('m4',{**pl,'max':14}),('st',{**pl,'w':8.4,'c':5.8,'max':6}),('cp',{**pl,'max':9})]
     A=[0,1,2];X=dict(foot=dict(p=[.02,-.10,.02],y=.12,l=.16,w=.14),names=dict(footL='ftL',footR='ftR'),shed=dict(atk1=[[.87,3,['handL'],1,.7,A]],atk2=[[.87,5,['handL'],1,1.,A]],cast=[[.99,5,['chest','head'],0,1.1,A]],hit=[[.03,3,['chest','m21'],-1,.7,A]],death=[[.05,3,['chest'],-1,.7,A],[.86,5,['chest','hips'],0,.9,A]]))
-    B.save(MO,CH,X,reach=('handL','clO','handR'),kick=(('spine',.10,15,.34),('chest',.15,15,.32),('head',-.24,16,.28),('hrR',-.34,24,.12),('hrL',-.38,26,.12),('armR',.20,11,.26),('armL',.16,11,.26),('foreL',.12,10,.24)))
+    B.save(MO,CH,X,reach=('handL','clO','clT','clS','handR'),kick=(('spine',.10,15,.34),('chest',.15,15,.32),('head',-.24,16,.28),('hrR',-.34,24,.12),('hrL',-.38,26,.12),('armR',.20,11,.26),('armL',.16,11,.26),('foreL',.12,10,.24)))

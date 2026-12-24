@@ -73,7 +73,7 @@ def atk1(H,v):
            (HIT,dict(x=.01,y=-.04,chest=-1,head=2,hrR=5,hrL=-5,armL=0,foreL=0,handL=-2,clT=2,clO=-2,**Rp)),(.95,dict(x=.015,y=-.055,chest=-2,head=3,hrR=7,hrL=-7,armL=0,foreL=-1,handL=-4,clT=10,clO=-9,**Rp)),
            (1.14,dict(x=.01,y=-.045,chest=-1,head=1,hrR=-2,hrL=2,armL=0,foreL=0,handL=-3,clT=8,clO=-7,**Rp)),(out,dict(x=.0,y=.0,chest=1,head=-1,armL=4,foreL=8,handL=14,clT=0,clO=0,**Rp))]
         c=[(out,dict(y=-.05,chest=-2,head=2,armL=14,foreL=12,handL=10,clT=6,clO=-6,**Rp,**L0)),(out+.16,dict(x=.01,y=-.03,chest=1,head=-1,armL=10,foreL=6,handL=4,**Rp,pinL=(0,0,.05,0))),(out+.32,dict(y=-.04,chest=-1,head=1,armL=0,foreL=0,handL=0,clT=4,clO=-4,**Rp,**L1)),(T,E(**Rp,**L1))]
-        return T,segs,play(H,segs,[a,r,b,c]),dict(snap=.72,hit=HIT)
+        return T,segs,play(H,segs,[a,r,b,c]),dict(snap=.72,hit=HIT,sink=.5)
     segs=[(0,'B',VIS['B']),(c1,'BA',VIS['BA']),(out,'B',VIS['B'])]
     a=[(0,E(**Rp,**L1)),(.12,dict(y=-.05,chest=-1.5,head=2,hrR=4,hrL=-4,**Rp,**L1)),(.34,dict(x=-.04,y=-.02,hips=2,spine=1,chest=5,head=-5,hrR=-5,hrL=5,armL=20,foreL=26,handL=16,clT=-10,clO=10,pinR=PR,pinL=(0,0,.1,0))),
        (.64,dict(x=-.07,y=-.05,hips=3,spine=2,chest=8,head=-8,hrR=-7,hrL=6,armL=30,foreL=46,handL=24,clT=-18,clO=18,pinR=PR,**L0)),(.72,dict(x=-.07,y=-.055,hips=3,spine=2,chest=8,head=-8,hrR=-7,hrL=6,armL=31,foreL=48,handL=24,clT=-18,clO=18,pinR=PR,**L0)),
@@ -109,11 +109,11 @@ def atk2(H,v):
         a=[(0,E(**Rp,**L1)),(.13,dict(y=-.07,chest=-2,head=3,hrR=5,hrL=-5,**Rp,**L1,clT=8,clO=-8)),(.34,dict(x=-.04,y=.03,hips=3,spine=2,chest=6,head=-6,hrR=-7,hrL=6,armL=44,foreL=20,handL=8,clT=-6,clO=6,armR=-8,foreR=-6,pinR=(0,0,.1,0),pinL=(0,0,.1,0)))]
         r=[(.34,dict(x=.0,y=.02,hips=0,chest=0,head=0,hrR=2,hrL=-2,armL=0,foreL=0,handL=0,**Rp)),(.52,dict(x=-.07,y=.05,hips=4,spine=3,chest=9,head=-9,hrR=-9,hrL=8,armR=-10,foreR=-10,handR=-8,armL=42,foreL=36,handL=22,clT=-14,clO=16,clS=-10,pinR=(0,0,.1,0))),
            (.70,dict(x=-.08,y=.06,hips=5,spine=3,chest=10,head=-10,hrR=-10,hrL=9,armR=-11,foreR=-12,handR=-9,armL=50,foreL=44,handL=26,clT=-18,clO=20,clS=-12,pinR=(0,0,.1,0))),(c1,dict(x=.0,y=.06,hips=1,spine=1,chest=2,head=-1,hrR=2,hrL=-2,armR=-6,foreR=-6,armL=20,foreL=16,handL=6,clT=-8,clO=8,pinR=(0,0,.05,0)))]
-        b=[(c1,dict(x=-.03,y=.11,hips=3,spine=2,chest=6,head=-6,hrR=-8,hrL=8,armR=-6,foreR=-6,armL=12,foreL=30,handL=40,clT=-12,clO=14,pinR=(0,0,.05,0))),(.82,dict(x=-.01,y=.05,hips=1,chest=3,head=-3,hrR=-5,hrL=5,armL=6,foreL=16,handL=20,clT=-10,clO=12,pinR=(.5,0,.0,0))),
+        b=[(c1,dict(x=-.03,y=.11,hips=3,spine=2,chest=6,head=-6,hrR=-8,hrL=8,armR=-6,foreR=-6,armL=10,foreL=24,handL=26,clT=-12,clO=14,pinR=(0,0,.05,0))),(.82,dict(x=-.01,y=.05,hips=1,chest=3,head=-3,hrR=-5,hrL=5,armL=6,foreL=16,handL=20,clT=-10,clO=12,pinR=(.5,0,.0,0))),
            (HIT,dict(x=.01,y=-.07,chest=-2,head=4,hrR=7,hrL=-7,armR=0,foreR=0,armL=0,foreL=-1,handL=-3,clT=3,clO=-3,**Rp)),(.95,dict(x=.015,y=-.095,chest=-3,head=5,hrR=10,hrL=-9,armL=0,foreL=-2,handL=-6,clT=12,clO=-10,**Rp)),(1.05,dict(x=.01,y=-.07,chest=-2,head=3,hrR=-5,hrL=5,armL=0,foreL=-1,handL=-4,clT=10,clO=-8,**Rp)),
            (1.26,dict(x=.01,y=-.075,chest=-2,head=2,hrR=2,hrL=-2,armL=0,foreL=-1,handL=-4,clT=9,clO=-7,**Rp)),(out,dict(x=.0,y=.0,chest=1,head=-1,armL=4,foreL=8,handL=14,clT=0,clO=0,**Rp))]
         c=[(out,dict(y=-.05,chest=-2,head=2,armL=14,foreL=12,handL=10,clT=6,clO=-6,**Rp,**L0)),(out+.17,dict(x=.01,y=-.03,chest=1,head=-1,armL=10,foreL=6,handL=4,**Rp,pinL=(0,0,.05,0))),(out+.34,dict(y=-.04,chest=-1,head=1,armL=0,foreL=0,handL=0,clT=4,clO=-4,**Rp,**L1)),(T,E(**Rp,**L1))]
-        return T,segs,play(H,segs,[a,r,b,c]),dict(snap=.72,hit=HIT)
+        return T,segs,play(H,segs,[a,r,b,c]),dict(snap=.72,hit=HIT,sink=.5)
     segs=[(0,'B',VIS['B']),(c1,'BA',VIS['BA']),(out,'B',VIS['B'])]
     a=[(0,E(**Rp,**L1)),(.13,dict(y=-.07,chest=-2,head=3,hrR=5,hrL=-5,**Rp,**L1)),(.34,dict(x=-.05,y=.03,hips=4,spine=3,chest=7,head=-6,hrR=-7,hrL=6,armL=56,foreL=34,handL=10,clT=-8,clO=10,pinR=(0,0,.1,0),pinL=(0,0,.2,0))),
        (.52,dict(x=-.08,y=.07,hips=6,spine=4,chest=11,head=-10,hrR=-9,hrL=8,armL=92,foreL=48,handL=14,clT=-16,clO=18,**N0)),(.70,dict(x=-.09,y=.08,hips=7,spine=4,chest=12,head=-11,hrR=-10,hrL=9,armL=102,foreL=54,handL=16,clT=-20,clO=22,**N0)),
