@@ -34839,8 +34839,8 @@
     },
     {
       "path": "assets/r1590/kair10-boss-gate06.glb",
-      "bytes": 1265052,
-      "sha256": "50123469770e8cb86dc40e702671aa16cbdf111336e742c87a0770bfa1b50a3b"
+      "bytes": 1265016,
+      "sha256": "ddefa62af39d1daeb76e5b992ed8c4bb6051a998b9e2d19ffdfa6867cfb78ad2"
     },
     {
       "path": "assets/r1590/l301-boss-fallen-knight.glb",
@@ -94599,7 +94599,7 @@
     }
   ],
   "fileCount": 18919,
-  "totalBytes": 2576595243,
+  "totalBytes": 2576595207,
   "webHTMLSha256": "8e701c509f5387d4608f44fa0355b97528114ab192163328400a79c1fdc273ec",
   "largest": [
     {
