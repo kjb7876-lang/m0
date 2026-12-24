@@ -94319,8 +94319,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6599715,
-      "sha256": "c7cd7924ee6123fd4e45b5e7d63f59da29032fb3a93942059f4f93762c472f67"
+      "bytes": 6600067,
+      "sha256": "995e6b9e71e1a00f94508acec6ecbe411915c1d0b9dc733b802117a8d824a3bf"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -94384,8 +94384,8 @@
     },
     {
       "path": "lag-r217.js",
-      "bytes": 2390,
-      "sha256": "64754e0f1ba043700b7f79cbf31f9bbf916e33ea66d37be13df5066da7daf5ed"
+      "bytes": 2627,
+      "sha256": "f1732ad5f53098d1d2ab49c4469104183e3ca1cfee387dbcf32dddb37a7246d1"
     },
     {
       "path": "lauren-celestial-r946.js",
@@ -96569,8 +96569,8 @@
     }
   ],
   "fileCount": 19313,
-  "totalBytes": 2613714275,
-  "webHTMLSha256": "c7cd7924ee6123fd4e45b5e7d63f59da29032fb3a93942059f4f93762c472f67",
+  "totalBytes": 2613714864,
+  "webHTMLSha256": "995e6b9e71e1a00f94508acec6ecbe411915c1d0b9dc733b802117a8d824a3bf",
   "largest": [
     {
       "path": "index.html",
