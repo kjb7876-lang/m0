@@ -34773,9 +34773,19 @@
       "sha256": "90db364f87c6f94ca69d8268388b09ab9924459c44432fb64038a1a4a3c0f30e"
     },
     {
+      "path": "assets/r1590/ep1b08-boss-kang-jaeheon.glb",
+      "bytes": 565856,
+      "sha256": "f5b6fe91163f9ec904370bb441afd08f89e530f386377195cbc14092848e724a"
+    },
+    {
       "path": "assets/r1590/l301-boss-fallen-knight.glb",
       "bytes": 1416392,
       "sha256": "1d0b40bb79d50e1c1c10d33282ed1c538ba1c53dff84ab895475b8f026eaa98b"
+    },
+    {
+      "path": "assets/r1590/last302-boss-cult-seal.glb",
+      "bytes": 766812,
+      "sha256": "6ce564a08338a2e98a237e5f59c4ae1d47183b7742fa7a637436b45b53abc740"
     },
     {
       "path": "assets/r1600/lauren-3d.glb",
@@ -89264,8 +89274,8 @@
     },
     {
       "path": "boss3d-kinds-e.js",
-      "bytes": 432,
-      "sha256": "e258a299a3274db58a25a1724cf1f60601ac3ee896ce814f01ce13931021616c"
+      "bytes": 1261,
+      "sha256": "4fb890580d8ba64f4e3a92196dfa07c70d0b819bea29618066cf547a6a2ef423"
     },
     {
       "path": "boss72-motion-r1342.js",
@@ -93168,8 +93178,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18633,
-  "totalBytes": 2528302859,
+  "fileCount": 18635,
+  "totalBytes": 2529636356,
   "webHTMLSha256": "6e3dea910d707968883cba7259e91cab08a8d78eb5e7e640879f7ac5059a2a35",
   "largest": [
     {
