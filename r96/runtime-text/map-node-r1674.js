@@ -56,7 +56,7 @@ function pick(way,goal,{free,open,sunk=()=>0,foes=[],keep=[],tall=[],half=44,rea
 // ── 방에 놓기 ──
 /* 서 있는 것 모두: 보이는 방 조형물 + 방 목록 밖에서 그려지는 지역 장식·서사 맵 조형물(R1620)·방 가구(R523 은 화면 밖이면 visible=false 라 그 값은 보지 않는다). 크기는 적힌 값이 아니라 실제로 그리는 값(R102) */
 function standing(r){const extra=(k,f)=>{const v=G(()=>window[k]?.[f]?.(r),null);return Array.isArray(v)?v:[];},seen=new Set();
- return[...r.props,...extra('__STORYWORLD_REGIONAL_DETAIL__','decoration'),...extra('__STORYWORLD_ROOMS_R523__','list'),...(G(()=>window.__STORYWORLD_SAMONG_SET_R1620__?.rowsOf?.(r)?.rows,null)||[]).filter(q=>q?.height>=60)].filter(q=>q&&!q.r1674Node&&!q.r303Hide/* 감춘 것은 화면에 없다 */&&fin(q.x+q.y)&&!seen.has(q)&&seen.add(q));}
+ return[...r.props,...extra('__STORYWORLD_REGIONAL_DETAIL__','decoration'),...extra('__STORYWORLD_ROOMS_R523__','list'),...(G(()=>window.__STORYWORLD_SAMONG_SET_R1620__?.rowsOf?.(r)?.rows,null)||[]).filter(q=>q?.height>=60)].filter(q=>q&&!q.r1674Node&&!(q.r303Hide&&(q.r303Hide==='r1620'||dream(r)))/* 꿈 방은 통째로 새로 꾸며 감춘 옛 조형물의 자리가 뜻이 없다. 본편에서 감춘 것은 예전처럼 비켜 선다(r1674-play-check ① 이 그것도 센다) */&&fin(q.x+q.y)&&!seen.has(q)&&seen.add(q));}
 const drawnHeight=q=>{const h=G(()=>window.__STORYWORLD_PROPS_R102__?.heightOf?.(q),null);return fin(h)&&h>0?h:Number(q.height)||0;};
 /* 꿈의 석상 적(R170 '세뇌당한 기억의 조각'): 움직이지 않고 크다. 곁에 놓으면 장치가 가리고, 장치를 치다 석상을 때린다. 첫 몹이 나온 뒤에야 서므로 그때까지(길어도 3초) 놓기를 미룬다 */
 const STATUE=5,LATE=3,statues=r=>(r.enemies||[]).filter(e=>e&&e.r170Tower&&fin(e.x+e.y)),settled=(r,st)=>!dream(r)||r.samongR103?.r173PlacedKey!==undefined||T()-st.bornAt>=LATE;
