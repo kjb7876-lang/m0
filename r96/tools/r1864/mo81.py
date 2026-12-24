@@ -178,6 +178,7 @@ class Mo:
         return float(np.percentile(Y,q))
 def bake1(K,dur,segs,fn,loop=False,fps=30):
     """cmo.bake 와 같은 모양으로 굽되 칸마다 한 번만 셈한다"""
+    segs=[(g[0]+.0013 if g[0]>0 else g[0],*g[1:]) for g in segs]   # 바뀌는 때가 화면 칸(1/60초)과 똑같이 겹치면 게임이 새 그림에 옛 자세를 한 칸 그린다 → 칸에서 살짝 비켜 둔다
     N=int(round(dur*fps))+1;T=np.arange(N)/fps;ix=[max(i for i,g in enumerate(segs) if t>=g[0]-1e-6) for t in T];out={n:([],[]) for n in K.bn if K.R.P[n] is not None};cut=[i for i in range(N-1) if ix[i]!=ix[i+1]];C0=None
     for k in range(N):
         c=fn(float(T[k]),ix[k])
@@ -188,7 +189,7 @@ def bake1(K,dur,segs,fn,loop=False,fps=30):
     tr={}
     for n,(p,q) in out.items():
         p=np.array(p);q=np.array(q);r=K.R.J[n]-K.R.J[K.R.P[n]];tp=np.abs(p-r).max()>1e-4;tr[n]=(p if tp else None,q)
-    return (T,tr),dict(cut=cut,vis=[[round(g[0],3),g[2],g[1]] for g in segs])
+    return (T,tr),dict(cut=cut,vis=[[round(g[0],4),g[2],g[1]] for g in segs])
 _J={}
 def _run(a):
     n,v=a;K,G=_J['K'],_J['G'];dur,segs,fn,m=G[n](v);lp=n in('idle','walk');c,x=bake1(K,dur,segs,fn,loop=lp,fps=15 if n=='idle' else 30);return n+v,c,(dict(loop=True,vis=x['vis'],**m) if lp else dict(**m,**x))

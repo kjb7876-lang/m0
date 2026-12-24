@@ -30,7 +30,7 @@ def _eye(s,v,p,own,o):
     b=v[0];a=s.art(v).copy();(cx,cy),(rx,ry)=EYE[b];h,w=a.shape[:2];yy,xx=np.mgrid[0:h,0:w].astype(np.float32);r=np.hypot((xx-cx)/rx,(yy-cy)/ry);blk=(~own)&(r<1.62)&(yy>cy)&(a[...,3]>60);ys=np.clip(2*cy-yy,0,h-1).astype(int);xs=xx.astype(int)
     src=a[ys,xs];ok=blk&(src[...,3]>200)&own[ys,xs];a[ok]=src[ok];own=own|ok;H9=o.get('hole',np.zeros(own.shape,bool))&~ok;r9=dict(art=a,own=own,hole=H9)
     if len(v)>1:
-        k=1.36;m=_open(np.dstack([a[...,:3],np.where(own,a[...,3],0).astype(a.dtype)]),b,k);q=_open(np.dstack([a[...,:3]*0,(H9*255).astype(a.dtype)]),b,k)[...,3]>127;c=a.copy();z=m[...,3]>8;c[z]=m[z];own2=z&(m[...,3]>8);r9=dict(art=c,own=own2,hole=(q|H9)&~own2)
+        k=1.58;m=_open(np.dstack([a[...,:3],np.where(own,a[...,3],0).astype(a.dtype)]),b,k);q=_open(np.dstack([a[...,:3]*0,(H9*255).astype(a.dtype)]),b,k)[...,3]>127;c=a.copy();z=m[...,3]>8;c[z]=m[z];own2=z&(m[...,3]>8);r9=dict(art=c,own=own2,hole=(q|H9)&~own2)
     return r9
 def _band(s,v,p,own,o):
     """뒷면 몸: 허리띠가 가린 자리를 바로 아래 살의 결을 위로 뒤집어 메운다. 아래에 살이 없는 양 끝만 결 찾기로 메운다"""
@@ -90,7 +90,7 @@ for v,q in (('S',1.),('F',-.6),('B',.6)):
 def _death(v):
     o={'S':'SA','F':'FA','B':'B'}[v];g=1. if v!='B' else -1.;c=dict(S=CS,F=CF,B=CB)[v];P=np.array(dict(S=ARCS,F=ARCF,B=ARCB)[v],float);k9=SCALE[v]/.86*PXM;P=(P-c)*[k9,-k9]
     def make(M):
-        c0=float(M.P[v][1]);Rs=dict(S=246,F=228,B=250)[v]*k9;tip=(gy-960)*k9*.96
+        c0=float(M.P[v][1]);Rs=dict(S=246,F=208,B=246)[v]*k9;tip=(gy-960)*k9*.96
         def low(A):r=rad(A);return float((P[:,0]*S_(r)+P[:,1]*C_(r)).min())
         def arc(h,hx,hy,A,X,Y):   # 고리 뼈의 자리를 세계의 (X, Y) 로: 몸이 h 도 돌고 (hx, hy) 만큼 밀렸을 때
             r=rad(-h);dx,dy=X-hx,Y-(c0+hy);return {'wpn':A-h,'@wpn':(dx*C_(r)-dy*S_(r),dx*S_(r)+dy*C_(r),0.)}
@@ -99,7 +99,7 @@ def _death(v):
         z=Rs+.02-c0;zt=-tip-.03
         K=[(0,{v:1},{**E(),'@wpn':(0,0,0)}),(.08,{v:1},st(9*g,-.06*g,.05,-22,-.06*g,c0+.05,14)),(.20,{o:.5,v:.5} if o!=v else {v:1},st(13*g,-.09*g,.12,10,-.09*g,c0+.12,-16,-.10)),(.32,{o:1},st(9*g,-.07*g,.13,-6,-.03*g,c0+.10,18,-.12)),
          (.44,{o:1},st(4*g,-.04*g,.06,-30,.10*g,c0-.12,-10,-.05)),(.56,{o:1},st(1*g,-.02*g,zt,-52,.20*g,max(gyA(-52),c0-.45),12)),(.66,{o:1},st(-4*g,-.02*g,zt+.03,-66,.25*g,gyA(-66),16)),(.78,{o:1},st(-6*g,-.01*g,zt,-54,.28*g,gyA(-54,.03),6)),(.92,{o:1},st(-3*g,-.02*g,zt,-64,gx,gyA(-64),12)),(1.08,{o:1},st(5*g,-.06*g,zt,A1,gx,gyA(A1),13)),
-         (1.30,{o:1},st(22*g,-.20*g,zt-.03,A1,gx,gyA(A1),16)),(1.50,{o:1},st(56*g,-.46*g,z*.72,A1,gx,gyA(A1),22)),(1.64,{o:1},st(92*g,-.66*g,z,A1,gx,gyA(A1),26)),(1.74,{o:1},st(104*g,-.72*g,z+.05,A1+4,gx,gyA(A1+4),14)),(1.86,{o:1},st(116*g,-.79*g,z,A1,gx,gyA(A1),24)),(2.02,{o:1},st(110*g,-.76*g,z,A1,gx,gyA(A1),19)),(2.20,{o:1},st(113*g,-.78*g,z,A1,gx,gyA(A1),21)),(3.,{o:1},st(113*g,-.78*g,z,A1,gx,gyA(A1),21))]
+         (1.30,{o:1},st(22*g,-.20*g,zt-.03,A1,gx,gyA(A1),-4)),(1.50,{o:1},st(56*g,-.46*g,z*.72,A1,gx,gyA(A1),-16)),(1.64,{o:1},st(92*g,-.66*g,z,A1,gx,gyA(A1),-28)),(1.74,{o:1},st(104*g,-.72*g,z+.05,A1+4,gx,gyA(A1+4),-15)),(1.86,{o:1},st(116*g,-.79*g,z,A1,gx,gyA(A1),-26)),(2.02,{o:1},st(110*g,-.76*g,z,A1,gx,gyA(A1),-20)),(2.20,{o:1},st(113*g,-.78*g,z,A1,gx,gyA(A1),-22)),(3.,{o:1},st(113*g,-.78*g,z,A1,gx,gyA(A1),-22))]
         return dict(T=3.,seg=[(0,v)]+([(.20,o)] if o!=v else []),shake=[(.10,.44,2.2),(.57,.76,1.8),(1.62,1.78,2.2)],K=K,m={})
     return make
 for v in 'SFB':ACT[('death',v)]=_death(v)
