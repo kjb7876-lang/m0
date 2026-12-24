@@ -38194,8 +38194,8 @@
     },
     {
       "path": "assets/r1647/frost-thorns.webp",
-      "bytes": 210984,
-      "sha256": "b5c53e513199322d33210ef568de006ccd475766e4ff641171946977481e74d6"
+      "bytes": 211002,
+      "sha256": "c5b71aa55822e4cab8089dffe6902e715d425271bf66fed0f6c5cf06f8f4f825"
     },
     {
       "path": "assets/r1647/frozen-clap.webp",
@@ -38219,8 +38219,8 @@
     },
     {
       "path": "assets/r1647/iron-numerals.webp",
-      "bytes": 156208,
-      "sha256": "a9e3f4e3016295c1b7c86216369ad8201ad7a681a7e1afebc6c2e098f1f66ea9"
+      "bytes": 167212,
+      "sha256": "59077d1a35f27533abed7af820c649ee59af3a82b4d8521e7536e0b0c1e2cc33"
     },
     {
       "path": "assets/r1647/kitchen-pot.webp",
@@ -38319,13 +38319,13 @@
     },
     {
       "path": "assets/r1647/sand-scythe.webp",
-      "bytes": 138760,
-      "sha256": "b91b2484bf2c8159da08d071f3ad08600f5215c424d8473836f6c0d5dd127ef2"
+      "bytes": 138920,
+      "sha256": "d3d633310f84fb57a08f8d88a1cbd313ff229836a2cbf7a783e0e345c6282f0f"
     },
     {
       "path": "assets/r1647/sealed-ledger.webp",
-      "bytes": 166156,
-      "sha256": "e47269846865448ba30c74f92cf97ffc5c9148b19a194e4099a5cc31a6af1442"
+      "bytes": 172494,
+      "sha256": "e76e1f2b4c0f7bc16a90fb273001de048760224f28c3fc993fc402861ca48371"
     },
     {
       "path": "assets/r1647/silver-nail.webp",
@@ -92764,8 +92764,8 @@
     },
     {
       "path": "boss-cinematic-r568.js",
-      "bytes": 39486,
-      "sha256": "0bf58a6c727309738ccc583da7b0679177c643d7094bec68e51999b83b401606"
+      "bytes": 43630,
+      "sha256": "775a9f9158b22ea9259d6a1a0c887fa14803d210d544fb19e4832089ef058fd5"
     },
     {
       "path": "boss-echo-look-r1218.js",
@@ -96924,7 +96924,7 @@
     }
   ],
   "fileCount": 19384,
-  "totalBytes": 2637375714,
+  "totalBytes": 2637397378,
   "webHTMLSha256": "1f954061ceaddf2446b4f283dda056b0ac822ad51b07b5da26252910bdeb290d",
   "largest": [
     {
