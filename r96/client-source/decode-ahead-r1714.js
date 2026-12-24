@@ -168,7 +168,7 @@ function watchScreen(){const D=G(()=>draw,null),R=G(()=>readyImage,null);if(type
  draw=Object.assign(function(...a){drawing++;try{return D.apply(this,a);}finally{drawing--;}},D);
  readyImage=Object.assign(function(p){const row=R.apply(this,arguments);if(!row&&drawing&&p)missed.add(keyOf(p));return row;},R);}
 function prepare(im,path){if(!missed.delete(keyOf(path))||holding.size>=slots)return null;
- const S=three()?.commands;if(!on||!usable||!S||!G(()=>started,false)||entering()||!isImg(im)||bad.has(im))return null;
+ const S=three()?.commands;if(!on||!usable||!S||!G(()=>started,false)||entering()||covered()||!isImg(im)||bad.has(im))return null;
  const px=im.naturalWidth*im.naturalHeight;if(px<CFG.directPx||px>=halfMin||live(S,im))return null;
  return new Promise(go=>{holding.set(im,go);stats.held++;setTimeout(()=>{if(!holding.has(im))return;
    const i=ready.findIndex(it=>it[0]===im);if(i>=0){land(ready.splice(i,1)[0]);return;}/* 다 풀렸고 올릴 차례만 기다리던 그림 */
@@ -187,7 +187,7 @@ function upload(r,im,bm){const S=r?.commands;if(!S?.texture||!S.release||!r.rend
 // ---- 줄 ----
 let queue=[],busy=0,gen=0,visit=0;const waiting=new Set(),bad=new WeakSet(),done=new WeakMap(),ready=[];
 const rowOf=p=>{const r=G(()=>imageCache.get(p),null);return r?.ready&&isImg(r.image)?r.image:null;};
-const entering=()=>G(()=>loading,false);
+const entering=()=>G(()=>loading,false),covered=()=>G(()=>!!document.getElementById('r1138Curtain'),false);
 /* 지역을 옮기면 엔진이 장면 텍스처를 모두 비운다 → 불러오는 동안에는 지금 살아 있는 텍스처도 곧 없어질 것으로 본다 */
 const needTexture=(S,im)=>!!S&&(entering()||!live(S,im)),needCopy=im=>!copies.has(im)&&(waste.get(im)||0)<CFG.wasteMax;
 /* 경로가 아니라 그림 객체로 본다: 저사양·휴대폰에서는 지역마다 새 객체가 된다 */
@@ -217,7 +217,7 @@ function land([im,tx,bm]){waiting.delete(im);
  shut([tx]);if(bm&&!keep(im,bm))shut([bm]);if(copies.has(im))asking.delete(im);else if(asking.has(im)&&!bm&&!bad.has(im)){waiting.add(im);queue.unshift(im);}/* 텍스처만 풀던 사이에 물은 그림은 한 번 더 */
  if(holding.has(im)){slots=Math.min(CFG.holdMax,slots+1);free(im);}}
 /* 한 장면에 쓰는 시간: 빠른 기기는 3ms, 장면이 느린 기기는 그 장면의 8%(많아야 14ms). 가림막 뒤에서는 14ms */
-function flush(){pumping=false;if(entering()){freeAll();if(ready.length)pump();return;}const t=now(),max=G(()=>!!document.getElementById('r1138Curtain'),false)?CFG.coveredMs:Math.min(CFG.coveredMs,Math.max(CFG.frameMs,(t-pumped)*CFG.frameShare));
+function flush(){pumping=false;if(entering()){freeAll();if(ready.length)pump();return;}const t=now(),max=covered()?CFG.coveredMs:Math.min(CFG.coveredMs,Math.max(CFG.frameMs,(t-pumped)*CFG.frameShare));
  do{const held=holding.size?ready.findIndex(it=>holding.has(it[0])):-1,it=ready.splice(Math.max(0,held),1)[0];if(!it)break;land(it);}while(now()-t<max);
  if(ready.length)pump();next();}
 function reset(){gen++;queue=[];waiting.clear();asking.clear();freeAll();for(const [,...made] of ready.splice(0))shut(made);for(const im of [...copies.keys()])drop(im);}

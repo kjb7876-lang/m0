@@ -2,8 +2,8 @@
    같은 주소의 가벼운 파일(예: /m0/hit-center-r259.js)을 연 뒤 이 파일을 받아 (0,eval)(글)(설정) 으로 부른다.
    설정: ls = 저장소 처음 값, sha·files = 공개판에서 바꿔 끼울 덧씌우기(그 커밋의 r96/client-source), engine = index.html 글 바꾸기 [[옛 글, 새 글]].
    사용자의 저장을 건드리지 않게 localStorage·sessionStorage 를 메모리로 바꿔 둔다. */
-(async({ls={},sha='',files=[],engine=[]}={})=>{
-const BASE='https://kjb7876-lang.github.io/m0/',LS=ls;
+(async({ls={},sha='',files=[],engine=[],base='https://kjb7876-lang.github.io/m0/'}={})=>{
+const BASE=base,LS=ls;
 let h=await (await fetch(BASE+'index.html',{cache:'no-cache'})).text();
 for(const n of files){const tag='src="./'+n+'"';if(h.split(tag).length!==2)throw Error('태그 없음 '+n);const q=await fetch('https://raw.githubusercontent.com/kjb7876-lang/m0/'+sha+'/r96/client-source/'+n);if(!q.ok)throw Error(n+' '+q.status);const u=URL.createObjectURL(new Blob([await q.text()],{type:'text/javascript'}));h=h.replace(tag,()=>'src="'+u+'"');}
 for(const [a,b] of engine){if(h.split(a).length!==2)throw Error('엔진 글 없음 '+a.slice(0,60));h=h.replace(a,()=>b);}
@@ -42,5 +42,6 @@ const boot=function(LS){
  P.run=async(zones,ms=12000,tag='')=>{for(const z of zones)try{await P.zone(z,ms,tag);}catch(e){P.errs.push(z+' '+e.message);}P.done=1;return P.out;};
  P.boot().catch(e=>P.errs.push('boot '+e.message));
 };
+h=h.replace(/<script src=/g,'<script charset="utf-8" src=');/* 글자표를 알려 주지 않는 로컬 서버에서도 한글이 깨지지 않게 */
 h=h.replace('<head>','<head><base href="'+BASE+'"><script>('+boot+')('+JSON.stringify(LS)+')<\/script>');
 document.open();document.write(h);document.close();return 'ok';})

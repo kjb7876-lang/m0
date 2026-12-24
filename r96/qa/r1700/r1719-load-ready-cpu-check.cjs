@@ -46,6 +46,7 @@ const start = o => { const b = browser(o); let drawn = null; b.ctx.readyImage = 
   // ---- ② 기다리지 않는 때: 예전 그대로 ----
   const now = (name, b, im) => ok(name, watch(b.load(im)).done);
   { const b = start(); now('작은 그림', b, b.image(128, 128)); now('경계: 기준 화소 바로 아래', b, b.image(255, 128)); ok('경계: 기준 화소부터는 기다린다', watch(b.load(b.image(256, 128))).waits); now('그림이 아닌 것', b, { width: 900, height: 900 }); now('빈 값', b, null); now('아직 안 온 그림', b, b.image(0, 0)); }
+  { const b = start(); b.ctx.document.getElementById = id => id === 'r1138Curtain' ? {} : null; now('가림막이 아직 덮고 있을 때(기다리면 가림막이 걷힌 뒤에 나타난다)', b, b.image()); }
   { const b = start(); b.ctx.loading = true; now('지역을 불러오는 동안(가림막 뒤에서 모두 올린다)', b, b.image()); b.ctx.loading = false; b.ctx.started = false; now('게임을 시작하기 전', b, b.image()); }
   for (const [name, o] of [['크롬이 아니면', { chromium: false }], ['createImageBitmap 이 없으면', { bitmap: false }], ['꺼 두면', { store: { 'storyworld.r1714.decodeAhead': 'off' } }]]) { const b = start(o); now(name, b, b.image()); }
 
