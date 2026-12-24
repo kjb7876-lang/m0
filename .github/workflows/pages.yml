@@ -1014,6 +1014,7 @@ jobs:
           node r96/qa/r1804/r1804-cpu-check.cjs
           node r96/qa/r1805/r1805-cpu-check.cjs
           node r96/qa/r1961/r1961-cpu-check.cjs
+          node r96/qa/r1961/borrowed-art-cpu-check.cjs
           node r96/qa/r1962/r1962-cpu-check.cjs
           node r96/qa/r1963/r1963-cpu-check.cjs
           node r96/qa/r1964/r1964-cpu-check.cjs
