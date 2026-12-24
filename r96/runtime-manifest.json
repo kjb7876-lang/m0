@@ -34729,8 +34729,8 @@
     },
     {
       "path": "assets/r1590/dist00-boss-rootkeeper.glb",
-      "bytes": 1218144,
-      "sha256": "2723cd9fe215aaaab3c719a04e7e2f79b79e47d74c4c00ba2ab42e088988614d"
+      "bytes": 1218872,
+      "sha256": "b15b54a04220499695a20e96967238ab5e3cdc5d5fe757da5e53bf92d61ab13e"
     },
     {
       "path": "assets/r1590/dist06-boss-balrog.glb",
@@ -91894,7 +91894,7 @@
     }
   ],
   "fileCount": 18378,
-  "totalBytes": 2497339077,
+  "totalBytes": 2497339805,
   "webHTMLSha256": "8197d20cf852041d76ce7f85a6ffdb5d0640a1ec94295786e63ba581ffaaae88",
   "largest": [
     {
