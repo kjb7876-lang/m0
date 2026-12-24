@@ -23,12 +23,12 @@ async function run(o,e,src){const w=world(o),asked=spy(w);w.draw({id:'t1',hp:9,.
 // 지금 저장소에 있는 새 몹(R1791~)의 표: 종류 → [파일, 이름]
 function siblings(){const s=read(CS+'mob-3d-hf-r1410.js'),o={};for(const m of s.matchAll(/^TABLE\.(\w+)=\['(assets\/r(?:179|180)\d\/[^']+)',\/\(\?!\)\/,'([^']+)',false\]/gm))o[m[1]]=[m[2],m[3]];
  const t=s.match(/const NEW3D=\{([\s\S]*?)\n\};/);if(t)for(const m of t[1].matchAll(/^\s*(\w+):\{glb:'([^']+)',name:'([^']+)'/gm))o[m[1]]=[m[2],m[3]];return o;}
-/* spec: {round,kind,name,zone,glb,art(원화 폴더),src?(2D 가 쓰는 예전 그림들),old?(['r1317:extSignal']),oldGlb?,others?(다른 이름들),eye:[lo,hi],turn:도, turnMax?,H:[lo,hi],tri?:[lo,hi],float?:떠 있는 몹이면 바닥에서 띄운 최소 높이, low?:바닥 허용, deathLow?} */
+/* spec: {round,kind,name,zone,glb,art(원화 폴더),src?(2D 가 쓰는 예전 그림들),old?(['r1317:extSignal']),oldGlb?,others?(다른 이름들),mid?:같은 이름의 중간보스가 따로 쓰는 종류,eye:[lo,hi],turn:도, turnMax?,H:[lo,hi],tri?:[lo,hi],float?:떠 있는 몹이면 바닥에서 띄운 최소 높이, low?:바닥 허용, deathLow?} */
 async function suite(S,shape){
  const home=x=>room0(S.zone,x),ART=S.art+(S.artFile||'walk_side6.webp'),SRC=[ART,...(S.src||[]),'r409:o:1'],OLD=S.old||[],oldAsked=q=>q.asked.filter(x=>OLD.includes(x)).length;
  // ① 판정
  for(const src of SRC){const q=await run({room:home()},{name:S.name},src);eq(q.kind,S.kind,'종류 '+src);eq(q.neu,1,'새 모델 '+src);eq(oldAsked(q),0,'옛 모델과 겹치지 않음 '+src);eq(q.asked.filter(x=>x!=='r1410:'+S.kind).length,0,'다른 모델도 그리지 않음 '+q.asked);}
- for(const nm of [S.name+' · 짙은 형상',S.name+' 증원',S.name+' 우두머리','중간보스 · '+S.name]){const q=await run({room:home()},{name:nm},ART);eq(q.kind,S.kind,nm);eq(oldAsked(q),0,nm+' 겹침 없음');}
+ for(const nm of [S.name+' · 짙은 형상',S.name+' 증원',S.name+' 우두머리',...(/^중간보스/.test(S.name)?[]:['중간보스 · '+S.name])]){const q=await run({room:home()},{name:nm},ART);eq(q.kind,S.mid&&/^중간보스/.test(nm)?S.mid:S.kind,nm);eq(oldAsked(q),0,nm+' 겹침 없음');}
  {const q=await run({mode:'off',room:home()},{name:S.name},ART);eq(q.asked.length+q.neu,0,'끔 2D 그대로');}
  {const q=await run({mode:null,webdriver:true,room:home()},{name:S.name},ART);eq(q.neu,0,'단추를 안 고른 자동 검사 화면은 새 모델 없음');}
  {const q=await run({room:home()},{name:S.name,boss:true},ART);eq(q.neu,0,'보스 표시는 건드리지 않음');}

@@ -38314,18 +38314,18 @@
     },
     {
       "path": "assets/r1969/ep1a10-denial-remnant.glb",
-      "bytes": 337280,
-      "sha256": "76b8270b5909f14b5a907762845c940cc18b4f2a65a78a2c5202fa4fd3ed3c59"
+      "bytes": 355344,
+      "sha256": "ca0240d537a63bf299045be359f697bc0ddb235ce7a0b7a784a740ee01bc2dcf"
     },
     {
       "path": "assets/r1970/ep1a10-white-mask-of-pride.glb",
-      "bytes": 347484,
-      "sha256": "8ead44c2c8e24bb23289c5b740ce371a4273cb9c2894345a731e6ee670c2cba9"
+      "bytes": 352180,
+      "sha256": "dcbfce7bfbafb729d9aa30d19891ab495811425a2db4ef62c7aa1158f4fbef1c"
     },
     {
       "path": "assets/r1971/ep1a09-glass-wraith.glb",
-      "bytes": 289752,
-      "sha256": "a72e06ad2d7112c1ce54899b9d9000a7f125dd91c8e57fd1c742c80a9c8a826b"
+      "bytes": 314272,
+      "sha256": "651386e723c0f9f9937db59f6d56a833af1de748c70ba0d9d31b91d8c06d13cb"
     },
     {
       "path": "assets/r1972/ep1a11-superego-eroded.glb",
@@ -38501,6 +38501,11 @@
       "path": "assets/r1982/dist02-swamp-spirit.glb",
       "bytes": 403784,
       "sha256": "6ec504d147d75e1671683e1e46e5d08827ba299fcea355faf090a5475b8fb094"
+    },
+    {
+      "path": "assets/r1983/ep1a09b-fallen-guard.glb",
+      "bytes": 410436,
+      "sha256": "99c9d4aa3979168e740e386ca643c5fb67bbc64efc534d4dbb66218df97933e5"
     },
     {
       "path": "assets/r200/shades/applause-shade.webp",
@@ -91399,8 +91404,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 73421,
-      "sha256": "527843f156b656f5d812e9506cdf2299798580f78a7b76012f4f5753b1010971"
+      "bytes": 73895,
+      "sha256": "5a271b3485f0551550f8b1474dd913103eb092d4d093c656d3c75677f4a0ee61"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -91719,8 +91724,8 @@
     },
     {
       "path": "mob3d-master-r1396.js",
-      "bytes": 25071,
-      "sha256": "68c67467390fe2318eea47e37100fbb2aaf7130e0c803f1aa74fceb73b182e01"
+      "bytes": 25139,
+      "sha256": "ccefed148be1b6eca9cbfa7e5a7e2b34d7051401cd4d17559c2c2f3cca74e9af"
     },
     {
       "path": "mobile-bonus-r286.js",
@@ -93308,8 +93313,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18661,
-  "totalBytes": 2539467229,
+  "fileCount": 18662,
+  "totalBytes": 2539925487,
   "webHTMLSha256": "8277ebb5fb8a7a0e22caad6475dea0bff37fbd8b5834b89fec2c4384585028e5",
   "largest": [
     {
