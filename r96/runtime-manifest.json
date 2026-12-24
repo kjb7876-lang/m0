@@ -90454,8 +90454,8 @@
     },
     {
       "path": "gear-r1032.js",
-      "bytes": 27554,
-      "sha256": "8379780227b2e8ea11fbff760051cf37e2c123423d3c71dc9b7d8591d9708deb"
+      "bytes": 27322,
+      "sha256": "ff8ce0e77bf94daf5f53ea9b7371ce57a5ec1fd3bb6e9e6debb8d576a5660a37"
     },
     {
       "path": "gimmick-nav-r1670.js",
@@ -90904,8 +90904,8 @@
     },
     {
       "path": "hwando-chain-r590.js",
-      "bytes": 33098,
-      "sha256": "3dc1a670f058b7efb928f17309f12e29d181dbb1658448764deac18692b57e3c"
+      "bytes": 28760,
+      "sha256": "2281211168a1d97a882c4696da76a6bc0dc07b75c2b6f77491982fe189b35e92"
     },
     {
       "path": "hwando-fall-video-r617.js",
@@ -90964,8 +90964,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6597785,
-      "sha256": "bbabbdaadc98d7a8622a44a824490296e865a54531be946bce60c9e030a5c830"
+      "bytes": 6597739,
+      "sha256": "8277ebb5fb8a7a0e22caad6475dea0bff37fbd8b5834b89fec2c4384585028e5"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -92478,11 +92478,6 @@
       "sha256": "a1316f19e2b7e90cfca13750eee0277a35938cef595cfe2b9993def0425559e3"
     },
     {
-      "path": "skill-tree-r2130.js",
-      "bytes": 27808,
-      "sha256": "adcdb3d5f5c79f93bf7c40b33b3742e8d9e6a1d49d4f6b509a7d1d29f7c78e11"
-    },
-    {
       "path": "skill-unlock-r1275.js",
       "bytes": 9308,
       "sha256": "e11734292d5d133b9a2678355e8fe4dd651b4a0cc359159388fde4afc86bcc40"
@@ -93143,9 +93138,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18628,
-  "totalBytes": 2526957088,
-  "webHTMLSha256": "bbabbdaadc98d7a8622a44a824490296e865a54531be946bce60c9e030a5c830",
+  "fileCount": 18627,
+  "totalBytes": 2526924664,
+  "webHTMLSha256": "8277ebb5fb8a7a0e22caad6475dea0bff37fbd8b5834b89fec2c4384585028e5",
   "largest": [
     {
       "path": "index.html",
