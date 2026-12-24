@@ -88,10 +88,13 @@ function pace(st,e,s,h,t){if(s.open>t)return{stay:true};const d=hyp(e,h),ring=ST
  const gap=hyp(e,q);if(q.at||gap<.3){if(!q.at)q.at=t;return{stay:true};}
  return{goal:{x:q.x,y:q.y},k:d<2.1?(t-s.last<1.3?1.4:1):gap>1.6?.85:.55};}
 /* 나선 둘이 한쪽에 겹치면 뒤에 선 적이 앞 적에 막혀 치지 못한다 → 먼저 붙은 적의 반대편 옆으로 돌아 들어간다 */
-function flank(e,goal){const s=cur&&cur.r===here()&&S.get(e),h=s&&s.role==='lead'&&!e.attack?hero():null;if(!h||!goal||Math.hypot(goal.x-h.x,goal.y-h.y)>.3)return null;const d=hyp(e,h),R=Math.max(.8,(+e.combatProfile.attackShape?.range||1)*.75);if(d>4)return null;const a=Math.atan2(e.y-h.y,e.x-h.x);
- /* 카메라 쪽에서 덮치는 큰 몸은 영웅을 통째로 가린다 → 옆이나 뒤로 돌아 든다 */
- const z=sizeOf(e),at=b=>({x:h.x+Math.cos(b)*R,y:h.y+Math.sin(b)*R}),veil=b=>{const p=at(b);return p.x+p.y>h.x+h.y?cover(boxAt(p,z),boxAt(h,HERO)):0;};
- if(veil(a)>.12)for(const w of[.6,-.6,1.1,-1.1,1.6,-1.6,2.1,-2.1]){const p=at(a+w);if(veil(a+w)<=.08&&!isBlocked(p.x,p.y,.34)&&sees(e,p)){s.round=T();return p;}}
+/* 카메라 쪽에서 덮치는 큰 몸은 영웅을 통째로 가린다 → 옆이나 뒤로 돌아 든다. 돌아 들 자리, 그대로 가도 되면 null */
+const reach=e=>Math.max(.8,(+e.combatProfile?.attackShape?.range||1)*.75);
+const veilOf=(e,h,R)=>{const z=sizeOf(e),hb=boxAt(h,HERO);return b=>{const p={x:h.x+Math.cos(b)*R,y:h.y+Math.sin(b)*R};return p.x+p.y>h.x+h.y?cover(boxAt(p,z),hb):0;};};
+function aside(e,h){const R=reach(e),a=Math.atan2(e.y-h.y,e.x-h.x),veil=veilOf(e,h,R);if(veil(a)<=.12)return null;
+ for(const w of[.6,-.6,1.1,-1.1,1.6,-1.6,2.1,-2.1]){const p={x:h.x+Math.cos(a+w)*R,y:h.y+Math.sin(a+w)*R};if(veil(a+w)<=.08&&!isBlocked(p.x,p.y,.34)&&sees(e,p))return p;}return null;}
+function flank(e,goal){const s=cur&&cur.r===here()&&S.get(e),h=s&&s.role==='lead'&&!e.attack?hero():null;if(!h||!goal||Math.hypot(goal.x-h.x,goal.y-h.y)>.3)return null;const d=hyp(e,h),R=reach(e);if(d>4)return null;const a=Math.atan2(e.y-h.y,e.x-h.x);
+ const p=aside(e,h);if(p){s.round=T();return p;}const veil=veilOf(e,h,R);
  if(d<R+.15)return null;
  for(const o of cur.r.enemies){if(o===e||!(o.hp>0)||hyp(o,h)>=d-.1||hyp(o,h)>2.2)continue;let k=a-Math.atan2(o.y-h.y,o.x-h.x);k=Math.atan2(Math.sin(k),Math.cos(k));if(Math.abs(k)>.75)continue;
   for(const w of[(k>=0?1:-1)*1.25,(k>=0?-1:1)*1.25].sort((u,v)=>(veil(a-k+u)>.12)-(veil(a-k+v)>.12))){const b=a-k+w,p={x:h.x+Math.cos(b)*R,y:h.y+Math.sin(b)*R};if(!isBlocked(p.x,p.y,.34)&&sees(e,p))return p;}}
@@ -118,6 +121,8 @@ function after(st,dt){st.picks=2;const t=T(),h=hero();if(!h||here()!==st.r)retur
   else if(s.atk!==null){s.atk=null;if(s.role==='lead'&&s.left>0&&s.open<=t)e.cd=Math.min(e.cd,STYLES[s.style].again);}
   /* 쏘기도 하는 적(hybrid): 한 발이 한 번이다 */
   if(shot&&!s.shot&&s.role==='lead'){s.left--;s.since=t;}else if(!shot&&s.shot&&s.role==='lead'&&s.left>0)e.cd=Math.min(e.cd,STYLES[s.style].again+.5);s.shot=shot;
+  /* 이미 손 닿는 데 선 맞상대는 엔진이 걸리지 않는다 → 가리고 있으면 여기서 마저 돌린다(1.1초까지) */
+  if(s.role==='lead'&&!k&&!shot&&!e.moving&&walk&&!(s.open>t)&&!(e.rest>0)&&!(e.hitTimer>0)&&t-s.since<1.1&&hyp(e,h)<2.2){const g=aside(e,h);if(g){s.round=t;walk(e,g,dt);look(e,h);}continue;}
   const p=still.get(e);if(!p||k||shot||!s.role)continue;const moved=Math.hypot(e.x-p[0],e.y-p[1]);if(moved>.25)continue;/* 블링크·밀쳐내기는 그대로 */
   if(moved>0){e.x=p[0];e.y=p[1];}halt(e,h);if(e.rest>0||e.hitTimer>0||!walk)continue;shoved(e,s,h,t);const act=pace(st,e,s,h,t);if(act.stay)continue;still.delete(e);const x=e.x,y=e.y;walk(e,act.goal,dt*act.k);s.step=[e.x-x,e.y-y,e.x,e.y,t+dt*1.5];s.stuck=Math.hypot(e.x-x,e.y-y)<.004?(s.stuck||0)+dt:0;if(s.stuck>.3)giveUp(s,t);if(hyp(e,h)<4.5&&t-s.feint>.34)look(e,h);}}
 
