@@ -91799,13 +91799,13 @@
     },
     {
       "path": "first-face-r2066.js",
-      "bytes": 34395,
-      "sha256": "6961493f301ec9db10cf80d03f201c8fd188416f63cbf7e87787cf4f8bd3276f"
+      "bytes": 34391,
+      "sha256": "c9c17c02552c4f7ea0b49de9bf500282adec146a67da6b7ef1b972524a332481"
     },
     {
       "path": "first-hud-r2069.js",
-      "bytes": 16489,
-      "sha256": "7c41f54a29ecb3929c3448973bdfa0c16b16f1fe5dd22c31fb89817eaa8128bb"
+      "bytes": 18062,
+      "sha256": "ec5c8394e60a4bf2732ca8cde8b195370c2f2c8882d50362a3e0af87bb43875c"
     },
     {
       "path": "first-sound-r2073.js",
@@ -91814,8 +91814,8 @@
     },
     {
       "path": "first-step-r2074.js",
-      "bytes": 3790,
-      "sha256": "60effb7ecf8bc4a542cab491a0686ce0cafb330ea679610714377b6b4d569663"
+      "bytes": 4093,
+      "sha256": "1f12720dacdec8c793a24edd9fe026c6947b8aee9363d0922b75f17e9c3003bc"
     },
     {
       "path": "first-tale-r2067.js",
@@ -94094,8 +94094,8 @@
     },
     {
       "path": "story-note-r2068.js",
-      "bytes": 10448,
-      "sha256": "eff5428a793ee88bfba33776f24d41b89c378823c997eb1af6d9a6cf426fedd0"
+      "bytes": 10745,
+      "sha256": "ed9cabb2b78613e6147183ba83854bfb05f7edc282ca210748de44b68b674454"
     },
     {
       "path": "story-order-r853.js",
@@ -94634,7 +94634,7 @@
     }
   ],
   "fileCount": 18926,
-  "totalBytes": 2561379297,
+  "totalBytes": 2561381466,
   "webHTMLSha256": "7396270b636ccd0b899a4e8e2bf4c5d7b59cce35a94a1d9df91d5e1d043905ae",
   "largest": [
     {

@@ -1896,6 +1896,7 @@ jobs:
           node r96/qa/r2067/r2067-cpu-check.cjs
           node r96/qa/r2069/r2069-cpu-check.cjs
           node r96/qa/r2074/r2074-cpu-check.cjs
+          node r96/qa/r2075/r2075-cpu-check.cjs
           node r96/qa/r2073/r2073-cpu-check.cjs
           node r96/qa/r2071/r2071-cpu-check.cjs
           node r96/qa/r2068/r2068-cpu-check.cjs
