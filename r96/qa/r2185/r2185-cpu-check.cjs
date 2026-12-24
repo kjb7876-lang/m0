@@ -13,6 +13,9 @@ delete win.__STORYWORLD_MOB_DIR_ART_R1377_DATA__.enemies['@samong:순찰자'];
 if(fs.existsSync(path.join(root,'client-source',DATA)))new Function('window',rd(DATA))(win);
 // 불러오는 순서: R2185 표가 먼저, 그 뒤 R1464 가 시전 자세를 붙임
 new Function('window',rd('samong-boss-dots-r1464-data.js'))(win);
+const CAST='samong-boss-cast-r2185.js';
+ok(fs.existsSync(path.join(root,'client-source',CAST)),CAST+' 있음');
+if(fs.existsSync(path.join(root,'client-source',CAST)))new Function('window',rd(CAST))(win);
 const E=win.__STORYWORLD_MOB_DIR_ART_R1377_DATA__.enemies;
 const NEED={idle_side:4,walk_side:6,atk_side:6,hit_side:3,walk_up:4,atk_up:6,walk_down:4,atk_down:6,death_side:6};
 const B={'코어 아래의 검은 뿌리':'black-root','순찰자':'patroller'};
@@ -22,10 +25,13 @@ for(const [name,slug] of Object.entries(B)){
  ok(e.vis>=250&&e.vis<=500,k+' vis 250~500 ('+e.vis+')');
  for(const [s,n] of Object.entries(NEED)){const a=e.sheets&&e.sheets[s];ok(!!a&&a.n===n,k+' '+s+' n='+n);if(!a)continue;
   ok(a.path===`assets/r2185/${slug}/${s}${n}.webp`,k+' '+s+' 경로');
-  ok(Array.isArray(a.feet)&&a.feet.length===n&&a.feet.every(f=>f>=470&&f<=500),k+' '+s+' 발 기준점 '+n+'개 470~500');
+  ok(Array.isArray(a.feet)&&a.feet.length===n&&a.feet.every(f=>f>=440&&f<=500),k+' '+s+' 발 기준점 '+n+'개 440~500(정면 칸은 몸통 밑 기준이라 낮을 수 있음)');
   const f=path.join(root,'runtime-text',a.path);ok(fs.existsSync(f),k+' '+s+' 파일');
   if(fs.existsSync(f)){const z=webpSize(f);ok(!!z&&z[0]===512*n&&z[1]===512,k+' '+s+' 크기 '+(512*n)+'x512 ('+z+')');ok(fs.statSync(f).size<3000000,k+' '+s+' 3MB 미만');}}
- ok(!!e.sheets.cast_side&&/^assets\/r1464\//.test(e.sheets.cast_side.path),k+' R1464 시전 자세가 이 몸 표에 붙음');
+ ok(!!e.sheets.cast_side&&e.sheets.cast_side.n===6,k+' R1464 시전 자세가 이 몸 표에 붙음');
+ {const cp=e.sheets.cast_side&&e.sheets.cast_side.path,R=win.__STORYWORLD_SAMONG_BOSS_DOTS_R1464__;ok(cp===`assets/r2185/${slug}/cast_side6.webp`,k+' 시전 자세는 손질한 R2185 파일 ('+cp+')');
+  ok(R&&R.cast[name]&&R.cast[name].path===cp,k+' R1464 cast 객체도 같은 경로(직접 읽는 길)');
+  const f=path.join(root,'runtime-text',cp||'x');if(fs.existsSync(f)){const z=webpSize(f);ok(!!z&&z[0]===3072&&z[1]===512,k+' 시전 파일 3072x512');}else ok(false,k+' 시전 파일 있음');}
 }
 // 회귀: 기존 R1464 보스 몸 3종과 그 시전은 그대로
 for(const n of ['상대 초인','일곱 번째 나팔','검은 고리'])ok(!!E['@samongboss:'+n]&&E['@samongboss:'+n].name===n,'기존 @samongboss:'+n+' 유지');
@@ -35,4 +41,5 @@ ok(E['@samong:순찰자']===undefined&&E['@samong:코어 아래의 검은 뿌리
 const html=fs.readFileSync(path.join(root,'runtime-text/index.html'),'utf8');
 const i=html.indexOf('./'+DATA),j=html.indexOf('./samong-boss-dots-r1464-data.js');
 ok(i>0&&j>0&&i<j,'index.html: R2185 표 태그가 R1464 표 태그 앞');
+const c=html.indexOf('./'+CAST);ok(c>j&&html.indexOf('./samong-boss-own-r1464.js')>c,'index.html: 시전 바꿈 태그가 R1464 표 뒤·own 앞');
 console.log(fail?('FAILED '+fail):'ALL OK');process.exit(fail?1:0);

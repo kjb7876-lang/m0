@@ -18135,7 +18135,10 @@
     "assets/r2185/patroller/idle_side4.webp",
     "assets/r2185/patroller/walk_down4.webp",
     "assets/r2185/patroller/walk_side6.webp",
-    "assets/r2185/patroller/walk_up4.webp"
+    "assets/r2185/patroller/walk_up4.webp",
+    "samong-boss-cast-r2185.js",
+    "assets/r2185/black-root/cast_side6.webp",
+    "assets/r2185/patroller/cast_side6.webp"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -19210,5 +19213,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "4b32a922b9dcdf77ec46d1d207c944ed247c856eca493fe5e1ad0e876ff47eed"
+  "runtimeManifestSHA256": "d93c2b3a7d87196cd356c118edeca3d59531484cc0bd156be47343ef155251a6"
 }
