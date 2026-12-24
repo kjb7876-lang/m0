@@ -2293,6 +2293,7 @@ jobs:
           node r96/qa/r1700/r1719-load-ready-cpu-check.cjs
           node r96/qa/r1700/r2086-moving-tint-cpu-check.cjs
           node r96/qa/r1700/r2088-small-costs-cpu-check.cjs
+          node r96/qa/r1700/r2089-rewrap-cpu-check.cjs
       - name: R986 Seoha passive Dots sheets (summon gate SE-07, time-room dial SE-06; falls back to R949 drawings; NaN-safe) CPU check
         run: node r96/qa/r986/r986-cpu-check.cjs
       - name: R995 Seoha passive Dots r2 sheets (time-room wave SE-06 r2, rewind burst SE-05 r2; falls back; NaN-safe) CPU check

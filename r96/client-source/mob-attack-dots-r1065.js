@@ -115,7 +115,7 @@ function frame(e,base){if(e&&typeof e==='object'&&!dseen.has(e)){dseen.add(e);tr
  return {...base,path:hit.s.path,assetFrame:{...af,sourceRect:rect,pivot:[px,py],visibleHeight:nv},sourceAlphaCore:rect.slice(),
   normalizedFullRectangleExtents:[-px/nv,-py/nv,(W-px)/nv,(H-py)/nv],flip,sourcePixelsEdited:false,r1065Sheet:hit.id};}
 let mine=null;
-function install(){const S=window.__STORYWORLD_STORY_COMBAT_R54__;if(!S||typeof S.frameFor!=='function')return false;if(mine&&S.frameFor===mine)return true;if(stats.installs>60)return false;
+function install(){const S=window.__STORYWORLD_STORY_COMBAT_R54__;if(!S||typeof S.frameFor!=='function')return false;if(mine&&(S.frameFor===mine||window.__STORYWORLD_WRAP_OVER_R2089__?.get(S.frameFor)===mine/* R2089: R1464 가 바로 바깥에 선 것은 제자리다 */))return true;if(stats.installs>60)return false;
  const inner=S.frameFor;mine=function(e,f){const b=inner.call(this,e,f);try{const authored=frame(e,b);return authored!==b?authored:legacyFrame(e,b);}catch(err){fail(err);return b;}};
  window.__STORYWORLD_STORY_COMBAT_R54__=Object.freeze({...S,__r1065:true,frameFor:mine});stats.installs++;return true;}
 install();try{setInterval(install,700);}catch(_){}
