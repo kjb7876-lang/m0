@@ -64,7 +64,7 @@ function onHit(e,killed,source,dealt){const t=now(),p=player;stats.hits++;
  const s=S.get(e);if(s&&t>=s.at&&t-s.at<RULE.gap&&(s.heavy||!heavy))return;
  if(!aim)return;
  // 연타로 영웅 사거리 밖까지 밀려 때리던 적을 놓치지 않게: 사거리 끝 1칸 앞부터 밀림이 줄어 .4칸 앞에서 0
- const reach=G(()=>+HEROES[p.hero].range,3.15)||3.15,power=clamp((reach-.4-d)/.6,0,1);
+ const reach=G(()=>+HEROES[p.hero].range,3.15)||3.15,power=clamp((reach-Math.min(.4,reach*.127)-d)/Math.min(.6,reach*.19),0,1);/* R1815: 사거리가 짧은 칼 영웅은 같은 비율로 */
  S.set(e,{at:t,dx,dy,power,x:e.x,y:e.y,gone:0,room,heavy,stop:(heavy||major(e)?RULE.stopHeavy:RULE.stop)*FEEL('stop'),push:(heavy?RULE.pushHeavy:RULE.push)*FEEL('push'),move:movable(e)&&!attacking(e),white:e.flash>0});live.add(e);}
 // 틱 뒤: 멈칫(자리 묶기) → 밀림
 function step(){const t=now();for(const e of [...live]){const s=S.get(e),age=s?t-s.at:9;if(!s||s.room!==room||!(e.hp>0)||age<0||age>s.stop+RULE.pushTime+.03){live.delete(e);continue;}
@@ -128,7 +128,9 @@ function wrapGL(r){const gl=r.renderer;if(!gl||gl.r1553Wrapped===MARK)return;con
 function hookGL(){const r=G(()=>window.__STORYWORLD_PHASE1__.controller.state.three,null);if(r?.renderer&&r.scene&&r.commands)wrapGL(r);}
 // ── 내딛기 ──
 const LUNGERS=new Set(['hwando','slayer','lauren']);
-function lungeOffset(){if(!on('lunge')||reduced())return null;const w=G(()=>window.__STORYWORLD_HIT_SYNC_R1552__.swing(),null),p=player;if(!w||!p||!(p.hp>0)||!LUNGERS.has(w.hero)||globalThis.__STORYWORLD_HERO_R1600__?.ownHero?.(w.hero)/* 새 몸(R1600)은 스스로 내디딘다 */||p.moving||p.skillAnim>0||p.dashAnim>0||!solo())return null;
+function lungeOffset(){if(!on('lunge')||reduced())return null;const w=G(()=>window.__STORYWORLD_HIT_SYNC_R1552__.swing(),null),p=player;
+ const own=solo()?G(()=>window.__STORYWORLD_HWANDO_MOTION_R1581__.advance(w)):undefined;if(own!==undefined)return own;/* R1581: 3D 환도는 제 발로 내딛고 물러선다(벨 때마다 한 장면에 되돌아 튀지 않게) */
+ if(!w||!p||!(p.hp>0)||!LUNGERS.has(w.hero)||globalThis.__STORYWORLD_HERO_R1600__?.ownHero?.(w.hero)/* 새 몸(R1600)은 스스로 내디딘다 */||p.moving||p.skillAnim>0||p.dashAnim>0||!solo())return null;
  const px=lungeAt(now()-w.at,w.lead);if(Math.abs(px)<.05)return null;const v=screenDir(Math.cos(w.angle),Math.sin(w.angle));let o=ground(v[0]*px,v[1]*px);
  const e=w.target;if(px>0&&e&&e.hp>0){const room1=Math.hypot(e.x-p.x,e.y-p.y)-(+e.radius||.3)-.35,len=Math.hypot(o[0],o[1]);if(len>room1){const k=Math.max(0,room1)/len;o=[o[0]*k,o[1]*k];}}
  if(!fin(o[0])||!fin(o[1])||typeof blocked==='function'&&blocked(p.x+o[0],p.y+o[1],.23))return null;return o;}
