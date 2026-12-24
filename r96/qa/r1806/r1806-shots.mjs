@@ -6,11 +6,13 @@ const OUT=process.env.OUT||'.',API='__STORYWORLD_MOB3D_R1410__',WHO=process.env.
 fs.mkdirSync(OUT,{recursive:true});
 let fail=0;const ok=(c,m)=>{console.log((c?'ok  ':'FAIL')+' '+m);if(!c)fail++;};
 const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
-const once=async mode=>{
- const errs=[],ctx=await b.newContext({viewport:{width:1280,height:720},deviceScaleFactor:1});
+// 러너가 느리면 1280x720 은 화면 한 장에 30초를 넘겨 멈춘다 → 960x540, 다시 할 때는 640x360. 기다리는 한도는 120초
+const MODES=process.env.MODE?[process.env.MODE]:['2d','3d'],SIZES=[{width:960,height:540},{width:640,height:360}];
+const once=async(mode,size)=>{
+ const errs=[],ctx=await b.newContext({viewport:size,deviceScaleFactor:1});
  await ctx.addInitScript(()=>{localStorage.setItem('storyworld.r183.scene3d',JSON.stringify({on:false}));});
- const p=await ctx.newPage();p.on('pageerror',e=>errs.push(String(e)));
- await p.goto(BASE+'?mob3d96='+(mode==='3d'?1:0));await p.locator('#campaignNew54').click({timeout:180000});await p.locator('#slotConfirmR73').click();
+ const p=await ctx.newPage();p.setDefaultTimeout(120000);p.setDefaultNavigationTimeout(180000);p.on('pageerror',e=>errs.push(String(e)));
+ await p.goto(BASE+'?mob3d96='+(mode==='3d'?1:0),{waitUntil:'domcontentloaded'});await p.locator('#campaignNew54').click({timeout:180000});await p.locator('#slotConfirmR73').click();
  await p.waitForFunction(()=>started&&!loading,null,{timeout:240000});
  const skip=()=>p.evaluate(()=>{for(let i=0;i<160&&storyScene;i++)advanceScene();if(modal)closePanel(true);});await skip();
  await p.evaluate(async()=>{await window.__STORYWORLD_CHEAT777__.activate('777');});await p.waitForFunction(()=>!loading,null,{timeout:90000});await skip();
@@ -20,7 +22,7 @@ const once=async mode=>{
   for(const o of room.enemies)if(!pick.includes(o)){o.damage=0;if(Math.hypot(o.x-player.x,o.y-player.y)<9){o.x+=30;o.homeX=o.x;}}
   pick.forEach((s,i)=>{const [dx,dy]=at[m.includes(s)?i:3];s.hp=s.maxHp=1e7;s.damage=0;s.speed0=s.speed;s.speed=0;if('spawnState'in s)s.spawnState='active';s.visible=true;s.x=player.x+dx;s.y=player.y+dy;s.homeX=s.x;s.homeY=s.y;s.nav=[];});return {stand,names:room.enemies.map(e=>e.name).filter((v,i,a)=>a.indexOf(v)===i),m:pick.filter(s=>m.includes(s)).map(s=>String(s.id)),g:pick.filter(s=>g.includes(s)).map(s=>String(s.id))};},[NAME,GUARD]);
  console.log(mode,JSON.stringify(ids));ok(ids.m.length>0,mode+' '+NAME+' 지역에 있음');if(!ids.m.length){await p.screenshot({path:OUT+'/'+mode+'-none.png'});await ctx.close();return;}
- if(mode==='3d')await p.waitForFunction(([api,id])=>window[api]?.inspect().instances.some(x=>x.id===id&&x.visible),[API,ids.m[0]],{timeout:240000}).catch(()=>{});else await p.waitForTimeout(6000);
+ if(mode==='3d')for(const id of [...ids.m,...ids.g])await p.waitForFunction(([api,id])=>window[api]?.inspect().instances.some(x=>x.id===id&&x.visible),[API,id],{timeout:id===ids.m[0]?240000:90000}).catch(()=>console.log('늦음 '+id));else await p.waitForTimeout(6000);
  const see=()=>p.evaluate(([api,old])=>({a:window[api]?.inspect(),o:window[old]?.inspect()}),[API,OLD]);
  for(let k=0;k<4;k++){await p.waitForTimeout(700);await p.screenshot({path:`${OUT}/${mode}-near-${k}.png`});}
  // 어느 몹이 새 모델로 안 보이면 까닭을 가른다: 종류를 못 정했는지, 상한에 걸렸는지, 자리를 못 잡아 화면에 없는지
@@ -40,5 +42,5 @@ const once=async mode=>{
  const z=await see();ok(!z.a?.lastError&&!z.o?.lastError,mode+' 오버레이 오류 없음 '+(z.a?.lastError||z.o?.lastError||''));ok(errs.length===0,mode+' 페이지 오류 0 '+errs.slice(0,2).join(' | '));await ctx.close();
 };
 // 도중에 멈추면(불러오기 시간 초과 등) 까닭을 남기고 한 번만 다시 한다. 두 번 다 멈추면 실패로 센다
-for(const mode of ['2d','3d'])for(let t=1;t<=2;t++){try{await once(mode);break;}catch(e){const m=String(e?.message||e).replace(/\s+/g,' ').slice(0,300);console.log('STOP '+mode+' '+t+'번째 '+m);if(t===2)ok(false,mode+' 끝까지 찍지 못함');}}
-await b.close();console.log(fail?'R1806 shots FAIL '+fail:'R1806 shots PASS');process.exit(fail?1:0);
+for(const mode of MODES)for(let t=1;t<=2;t++){try{await once(mode,SIZES[t-1]);console.log('크기 '+mode+' '+SIZES[t-1].width+'x'+SIZES[t-1].height);break;}catch(e){const m=String(e?.message||e).replace(/\s+/g,' ').slice(0,300);console.log('STOP '+mode+' '+t+'번째 '+m);if(t===2)ok(false,mode+' 끝까지 찍지 못함');}}
+await b.close();const shots=fs.readdirSync(OUT).filter(f=>f.endsWith('.png')).length;ok(shots>=20,'그림 '+shots+'장');console.log(fail?'R1806 shots FAIL '+fail:'R1806 shots PASS');process.exit(fail?1:0);
