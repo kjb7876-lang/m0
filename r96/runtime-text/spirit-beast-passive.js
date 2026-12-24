@@ -1,11 +1,32 @@
 // Spirit beasts use game-space tiles and simulation seconds. A beast is transient:
 // its hit goes through hitEnemy, so native immunity, kills, XP and stage rules apply.
+// R1811 (사용자 2026-12-24 "일단 영웅근처로 소환된다음 적이 있으면 적에게 블링크해서 적근처에서 잔상날리거나 마지막에 고유스킬사용하고
+//  사라지는걸로"): 영웅 곁에 나타남 → 적 곁으로 블링크 → 좌우를 바꿔 블링크하며 잔상 3번 → 영물마다 다른 고유 스킬 → 사라짐.
+//  적이 없으면 영웅 곁을 지키다가 적이 보이면 블링크하고, 끝까지 없으면 헛공격 없이 사라진다.
+//  한 번 소환의 피해 합은 전과 같다(잔상 20% × 3 + 고유 스킬 40%). 확률·해금·재사용·동행 7초도 그대로.
 (() => {
   'use strict';
   if (window.SpiritBeastPassive) return;
 
   const CHANCE = .0777, COOLDOWN = 7, WINDUP = .16, AFTERGLOW = .46;
-  const LIFETIME = 7, VOLLEY = [0, 2.25, 4.5];
+  const LIFETIME = 7, ARRIVE = .6, VOLLEY = [.85, 2.4, 3.95], FINISH = 5.4;
+  const SHOT_SHARE = .2, FINISH_SHARE = 1 - SHOT_SHARE * VOLLEY.length;
+  // A blink settles for LEAD before the beast attacks. LOST / GUARD keep it from flickering between spots.
+  const LEAD = .25, SHOT_GAP = 1, BLINK_GAP = .3, LOST = .45, GUARD = 1.2, LEASH = 14, FADE = .3, LATEST = 6;
+  // Each beast ends its visit with its own move, drawn from its own authored sheet. pulses: contacts, and the
+  // finisher damage is split between them. through: tiles it keeps charging past the target.
+  const finishers = Object.freeze(Object.fromEntries(Object.entries({
+    phoenix: {name: '잿불 강하', rise: 2.6, wind: .5, dash: .24, reach: 1.25},
+    goshawk: {name: '발도 일섬', rise: .5, wind: .34, dash: .14, through: 2.4, reach: 1},
+    drone: {name: '과부하 집중포화', rise: .9, wind: .42, dash: .2, pulses: 3, every: .15, reach: 1},
+    'dart-frog': {name: '뇌독 연속 도약', rise: 1.7, wind: .3, dash: .3, arc: 1, pulses: 2, every: .32, reach: 1.1},
+    lamb: {name: '축복의 종소리', rise: .9, wind: .4, dash: .3, arc: 1, reach: 1.25},
+    mammoth: {name: '자수정 대돌진', rise: 0, wind: .46, dash: .3, through: 1.8, reach: 1.2},
+    'clock-rabbit': {name: '멈춘 시각', rise: 1.2, wind: .3, dash: .42, arc: 2, slow: 2, reach: 1.25},
+    tiger: {name: '맹호 쌍조', rise: 1.2, wind: .38, dash: .22, arc: 1, pulses: 2, every: .18, reach: 1},
+    chameleon: {name: '그림자 급습', rise: 0, wind: .46, dash: .16, behind: true, reach: 1.1},
+    thunderbird: {name: '적뢰 낙뢰', rise: 3, wind: .48, dash: .18, pulses: 2, every: .24, reach: 1.25}
+  }).map(([id, row]) => [id, Object.freeze({pulses: 1, every: 0, arc: 0, through: 0, slow: .85, ...row})])));
   const MAX_TARGETS = 8, MAX_KEYS = 192;
   function beast(id, name, effect, movement, radius, power, core, speed, height) {
     return Object.freeze({id, name, effect, movement, chance: CHANCE, cooldown: COOLDOWN,
@@ -62,7 +83,7 @@
   }
 
   const live = [], seen = new Set();
-  const stats = {rolls: 0, spawns: 0, launches: 0, impacts: 0, damagingHits: 0, misses: 0};
+  const stats = {rolls: 0, spawns: 0, launches: 0, blinks: 0, finishers: 0, impacts: 0, damagingHits: 0, misses: 0};
   let companion, owner, arena, region, plane, identity, readyAt = -Infinity, lastTime, warmed;
   let serial = 0, dealing = false;
   const cap = (value, lo, hi) => Math.max(lo, Math.min(hi, value));
@@ -96,7 +117,8 @@
   function description() {
     const hero = heroId(), spec = catalog[hero];
     if (!spec) return '';
-    return spec.name + ' · ' + spec.effect + ' · 7초 동행, 잔상 3회(각 피해 ⅓) · Lv.' + unlockLevel(hero) +
+    return spec.name + ' · ' + spec.effect + ' · 영웅 곁에 나타나 적 곁으로 블링크, 잔상 3회(각 피해 20%) 뒤 고유 스킬 \'' +
+      finishers[spec.id].name + '\'(피해 40%)을 쓰고 사라짐 · 7초 동행 · Lv.' + unlockLevel(hero) +
       ' 해금 · 직접 적중 시 ' + (spec.chance * 100).toFixed(2) + '% · 재사용 ' + spec.cooldown + '초';
   }
   function paused() {
@@ -180,8 +202,8 @@
     return next;
   }
 
-  // The companion is visual only. Keep one flank for this summon and pull in
-  // against a wall, so its projectiles cannot begin across the wall.
+  // Beside the hero: on arrival, and whenever no enemy is in reach. Keep one flank for this
+  // summon and pull in against a wall.
   function follow(c, p, dt) {
     let x = p.x - .98 * c.side, y = p.y + .10 * c.side;
     // Follow with a short, bounded lag. Never trail across a warp or through a wall.
@@ -196,35 +218,84 @@
     const fraction = k == null ? 1 : cap(k - .08, 0, 1);
     c.x = p.x + (x - p.x) * fraction;
     c.y = p.y + (y - p.y) * fraction;
-    c.progress = c.age / LIFETIME;
   }
-  function aim(c) {
-    const r = c.scene;
-    if (enemy(c.target) && r.enemies.includes(c.target) &&
-        Math.hypot(c.target.x - c.x, c.target.y - c.y) <= 18 && clear(c, c.target)) return c.target;
-    let best = 18 * 18, next = null;
-    for (const e of r.enemies) {
-      if (!enemy(e)) continue;
-      const d = (e.x - c.x) ** 2 + (e.y - c.y) ** 2;
-      if (d <= best && clear(c, e)) { best = d; next = e; }
+  // Nearest hittable enemy around the beast, else around the hero, always in a clear line.
+  function seek(c, p) {
+    for (const [from, reach] of c.field ? [[c, 8], [p, 12]] : [[p, 12]]) {
+      let best = reach * reach, next = null;
+      for (const e of c.scene.enemies) {
+        if (!enemy(e) || (e.x - p.x) ** 2 + (e.y - p.y) ** 2 > LEASH * LEASH) continue;
+        const d = (e.x - from.x) ** 2 + (e.y - from.y) ** 2;
+        if (d <= best && clear(from, e)) { best = d; next = e; }
+      }
+      if (next) return next;
     }
-    return next;
+    return null;
+  }
+  const standing = (e, r) => positioned(e) && e.hp > 0 && !e.deadRecorded && !e.dead && !e.ally && !e.friendly && r.enemies.includes(e);
+  // A free spot on the enemy's left or right as seen on screen (screen x runs along x - y),
+  // from which the body can reach it without crossing a wall or a closed door.
+  function spot(c, e, side) {
+    const hx = hitX(e), hy = hitY(e), edge = radius(e);
+    for (const k of [1, .75, .5]) {
+      const d = Math.max(1.6, edge + 1.35) * k;
+      if (d < edge + .3) break;
+      for (const s of [side, -side]) for (const turn of [0, .35, -.35, .7, -.7, 1.1, -1.1]) {
+        const a = Math.atan2(-s, s) + turn, x = hx + Math.cos(a) * d, y = hy + Math.sin(a) * d;
+        const wall = terrainContact153(x, y, hx, hy, .22, c.scene);
+        if (wall == null || wall * d >= d - edge - .3) return {x, y, side: s};
+      }
+    }
+    return null;
+  }
+  function blink(c, x, y) {
+    c.blink = {at: c.age, x: c.x, y: c.y, lift: c.lift, tx: x, ty: y};
+    c.x = x; c.y = y; c.movedAt = c.age;
+    stats.blinks++;
+  }
+  function face(c, e) {
+    const dx = hitX(e) - c.x, dy = hitY(e) - c.y, d = Math.hypot(dx, dy);
+    if (d > .001) { c.dx = dx / d; c.dy = dy / d; }
+  }
+  // Go to the enemy, or cross to its other flank. With no free spot the beast attacks from where it is.
+  function approach(c, side) {
+    const at = spot(c, c.target, side);
+    c.flank = c.sent;
+    if (!at) {
+      c.movedAt = c.age;
+      c.ox = c.x - hitX(c.target); c.oy = c.y - hitY(c.target);
+      return;
+    }
+    blink(c, at.x, at.y);
+    c.field = true; c.side = -at.side;
+    c.ox = at.x - hitX(c.target); c.oy = at.y - hitY(c.target);
+    face(c, c.target);
+  }
+  // Keep pace with a walking enemy. A wall or a jump calls for another blink instead of a slide.
+  function hold(c, dt) {
+    const x = hitX(c.target) + c.ox, y = hitY(c.target) + c.oy, dx = x - c.x, dy = y - c.y, d = Math.hypot(dx, dy);
+    if (d > .02) {
+      const k = Math.min(1, 9 * dt / d, 1 - Math.exp(-dt * 12)), nx = c.x + dx * k, ny = c.y + dy * k;
+      if (d > 2.4 || terrainContact153(c.x, c.y, nx, ny, .22, c.scene) != null) {
+        if (c.age - c.movedAt >= BLINK_GAP) approach(c, -c.side);
+        return;
+      }
+      c.x = nx; c.y = ny;
+    }
+    face(c, c.target);
   }
   function launch(c) {
-    // No enemy left: spend the shot along the last bearing. No automatic damage.
-    const {spec, x, y} = c;
-    const target = c.sent ? aim(c) : c.target;
-    const tx = target ? hitX(target) : x + c.dx * 6;
-    const ty = target ? hitY(target) : y + c.dy * 6;
-    const ux = c.dx, uy = c.dy;
+    const {spec, x, y, target} = c, tx = hitX(target), ty = hitY(target);
     const distance = Math.hypot(tx - x, ty - y);
-    const dx = distance > .001 ? (tx - x) / distance : ux, dy = distance > .001 ? (ty - y) / distance : uy;
-    const range = cap(distance + .9, 1.25, 18);
+    if (distance > .001) { c.dx = (tx - x) / distance; c.dy = (ty - y) / distance; }
+    const {dx, dy} = c;
     c.lastShot = c.age;
-    c.dx = dx; c.dy = dy; c.target = target;
     live.unshift({serial: ++serial, hero: c.hero, id: spec.id, name: spec.name, phase: 'travel',
       shot: ++c.sent, progress: 0, x, y, sx: x, sy: y, dx, dy, lift: c.lift, startLift: c.lift, radius: spec.radius,
-      target, range, age: 0, distance: 0, damage: c.damage / VOLLEY.length, owner: c.owner, scene: c.scene, spec});
+      // Up close the echo still needs about a quarter second to read as a leap.
+      speed: Math.min(spec.speed, Math.max(3.5, distance / .26)),
+      target, range: cap(distance + .9, 1.25, 18), age: 0, distance: 0, damage: c.damage * SHOT_SHARE, share: SHOT_SHARE,
+      slow: .85, owner: c.owner, scene: c.scene, spec});
     stats.launches++;
     cue(c.hero, 'launch');
   }
@@ -234,10 +305,11 @@
     const spec = catalog[h], side = hitX(target) - hitY(target) >= p.x - p.y ? 1 : -1;
     companion = {serial: ++serial, hero: h, id: spec.id, name: spec.name, spec, target,
       phase: 'companion', owner: p, scene: arena, age: 0, sent: 0, dx: side, dy: 0,
-      lift: ['dive','dash','track','swoop'].includes(spec.movement) ? .9 : 0, side, damage: attack * spec.power};
+      hover: ['dive','dash','track','swoop'].includes(spec.movement) ? .9 : 0, lift: 0, side, damage: attack * spec.power,
+      field: false, flank: -1, movedAt: -1, lastShot: -SHOT_GAP, blink: null, finish: null, progress: 0};
+    companion.lift = companion.hover;
     follow(companion, p);
     live.push(companion);
-    launch(companion);
     lastTime = now();
     stats.spawns++;
     return true;
@@ -270,13 +342,14 @@
     }
   }
 
+  // Ally ownership suppresses hero-on-hit passives. r118Splash marks this as
+  // an already-resolved AoE so R118 won't expand it into a second splash.
+  const sourceOf = v => ({kind: 'spirit-beast', spiritBeast: true, owner: 'ally', ally: true, friendly: true,
+    sourceHero: v.id, casterHero: v.hero, r118Splash: true, attackId: 'spirit:' + v.serial});
   function impact(v, core) {
     v.phase = 'impact'; v.progress = 0; v.age = 0; v.lift = 0; v.target = core;
     stats.impacts++;
-    // Ally ownership suppresses hero-on-hit passives. r118Splash marks this as
-    // an already-resolved AoE so R118 won't expand it into a second splash.
-    const source = {kind: 'spirit-beast', spiritBeast: true, owner: 'ally', ally: true, friendly: true,
-      sourceHero: v.id, casterHero: v.hero, r118Splash: true, attackId: 'spirit:' + v.serial};
+    const source = sourceOf(v);
     let hits = 0;
     function strike(e) {
       const before = e.hp;
@@ -284,11 +357,11 @@
       const ok = hitEnemy(e, amount, source);
       if (ok === false || !(e.hp < before)) return;
       hits++; stats.damagingHits++;
-      if (v.hero === 'seoha' && e.hp > 0) e.r75ArveliaSlowUntil = Math.max(e.r75ArveliaSlowUntil || 0, now() + .85);
+      if (v.hero === 'seoha' && e.hp > 0) e.r75ArveliaSlowUntil = Math.max(e.r75ArveliaSlowUntil || 0, now() + v.slow);
     }
     dealing = true;
     try {
-      strike(core);
+      if (core) strike(core);
       for (const e of v.scene.enemies) {
         if (hits >= MAX_TARGETS || scene() !== v.scene || current() !== v.owner || paused()) break;
         if (e === core || !enemy(e)) continue;
@@ -297,7 +370,7 @@
       }
       if (hits && v.hero === 'michaela' && scene() === v.scene && current() === v.owner && v.owner.hp > 0 && typeof maxHP === 'function') {
         const max = maxHP();
-        if (Number.isFinite(max) && max > v.owner.hp) v.owner.hp = Math.min(max, v.owner.hp + Math.min(max * .025 / VOLLEY.length, v.damage * .16));
+        if (Number.isFinite(max) && max > v.owner.hp) v.owner.hp = Math.min(max, v.owner.hp + Math.min(max * .025 * v.share, v.damage * .16));
       }
     } finally { dealing = false; }
     // A single audible contact even when all eight targets take damage.
@@ -311,7 +384,7 @@
     }
     if (v.age <= WINDUP) return true;
     const travel = Math.min(dt, v.age - WINDUP);
-    const step = Math.min(v.range - v.distance, v.spec.speed * travel);
+    const step = Math.min(v.range - v.distance, v.speed * travel);
     if (v.spec.movement === 'track' && enemy(v.target)) {
       const tx = hitX(v.target) - v.x, ty = hitY(v.target) - v.y, d = Math.hypot(tx, ty);
       if (d > .001) { v.dx = tx / d; v.dy = ty / d; }
@@ -335,6 +408,131 @@
     if (foe) { impact(v, foe); return true; }
     if (v.progress >= 1) { stats.misses++; return false; }
     return true;
+  }
+  // ── The finisher: gather, strike with the body itself, then fade out where it ends ──
+  function beginFinish(c) {
+    const move = finishers[c.id];
+    if (move.behind) {
+      const at = spot(c, c.target, c.side);
+      if (at) { c.finish = {hidden: at}; }
+    }
+    c.finish = {move, stage: 'wind', t: 0, u: 0, from: c.lift, pulses: 0, struck: new Set(), ...c.finish};
+    c.phase = 'finish';
+    c.blink = null;
+    stats.finishers++;
+    cue(c.hero, 'launch');
+  }
+  function pulse(c) {
+    const f = c.finish, core = enemy(c.target) && c.scene.enemies.includes(c.target) &&
+      Math.hypot(hitX(c.target) - f.hx, hitY(c.target) - f.hy) < 2.5 ? c.target : null;
+    if (core) { f.hx = hitX(core); f.hy = hitY(core); }
+    const share = FINISH_SHARE / f.move.pulses;
+    const v = {serial: ++serial, hero: c.hero, id: c.id, name: c.name, spec: c.spec, finisher: true, x: f.hx, y: f.hy,
+      dx: c.dx, dy: c.dy, radius: c.spec.radius * f.move.reach, damage: c.damage * share, share, slow: f.move.slow,
+      owner: c.owner, scene: c.scene};
+    f.pulses++;
+    live.unshift(v);
+    impact(v, core);
+    if (f.pulses === 1) for (const e of c.scene.enemies)
+      if (positioned(e) && (hitX(e) - v.x) ** 2 + (hitY(e) - v.y) ** 2 <= (v.radius + radius(e)) ** 2) f.struck.add(e);
+  }
+  // A charge that goes through its target also strikes the bodies it passes, once each.
+  function sweep(c, x, y) {
+    const f = c.finish, v = {serial: ++serial, hero: c.hero, id: c.id}, source = sourceOf(v);
+    for (const e of [...c.scene.enemies]) {
+      if (f.struck.size >= MAX_TARGETS || companion !== c || scene() !== c.scene) return;
+      if (f.struck.has(e) || !enemy(e) || segmentContact152(hitX(e), hitY(e), radius(e) + .5, c.x, c.y, x, y) == null) continue;
+      f.struck.add(e);
+      const before = e.hp;
+      dealing = true;
+      try { hitEnemy(e, c.damage * FINISH_SHARE, source); } finally { dealing = false; }
+      if (e.hp < before) stats.damagingHits++;
+    }
+  }
+  function stepFinish(c, dt) {
+    const f = c.finish, move = f.move;
+    f.t += dt;
+    if (f.stage === 'wind') {
+      if (!standing(c.target, c.scene)) c.target = seek(c, c.owner) || c.target;
+      f.u = Math.min(1, f.t / move.wind);
+      c.lift = f.from + (move.arc ? 0 : Math.max(0, move.rise - f.from)) * (1 - (1 - f.u) ** 2);
+      if (standing(c.target, c.scene)) face(c, c.target);
+      if (f.hidden && f.u >= .55) {
+        // The chameleon is gone by now. It comes back at the enemy's other side.
+        c.x = f.hidden.x; c.y = f.hidden.y; f.hidden = null;
+        if (standing(c.target, c.scene)) face(c, c.target);
+      }
+      if (f.u < 1) return true;
+      Object.assign(f, {stage: 'dash', t: 0, u: 0, sx: c.x, sy: c.y, sl: c.lift, hx: hitX(c.target), hy: hitY(c.target), edge: radius(c.target) + .22});
+      return true;
+    }
+    if (f.stage === 'dash') {
+      if (standing(c.target, c.scene) && Math.hypot(hitX(c.target) - f.hx, hitY(c.target) - f.hy) < 1.5) { f.hx = hitX(c.target); f.hy = hitY(c.target); }
+      f.u = Math.min(1, f.t / move.dash);
+      const dx = f.hx - f.sx, dy = f.hy - f.sy, d = Math.hypot(dx, dy) || 1, go = Math.max(0, d - f.edge) * f.u ** (move.arc ? 1 : 1.6);
+      c.dx = dx / d; c.dy = dy / d;
+      c.x = f.sx + c.dx * go; c.y = f.sy + c.dy * go;
+      c.lift = f.sl * (1 - f.u ** 2) + (move.arc ? move.rise * Math.abs(Math.sin(Math.PI * move.arc * f.u)) : 0);
+      if (f.u < 1) return true;
+      c.blink = {at: c.age, x: f.sx, y: f.sy, lift: f.sl, tx: c.x, ty: c.y};
+      if (move.through) {
+        const far = f.edge * 2 + move.through, wall = terrainContact153(c.x, c.y, c.x + c.dx * far, c.y + c.dy * far, .22, c.scene);
+        f.far = far * (wall == null ? 1 : cap(wall - .06, 0, 1));
+      }
+      Object.assign(f, {stage: 'strike', t: 0, u: 0, sx: c.x, sy: c.y});
+      pulse(c);
+      return companion === c;
+    }
+    if (f.stage === 'strike') {
+      while (f.pulses < move.pulses && f.t + 1e-8 >= f.pulses * move.every) { pulse(c); if (companion !== c) return false; }
+      const hop = move.arc === 1 && f.pulses < move.pulses ? Math.sin(Math.PI * (f.t % move.every) / move.every) : 0;
+      c.lift = move.arc ? move.rise * .55 * Math.max(0, hop) : c.lift * Math.exp(-dt * 6);
+      if (move.through) {
+        const u = Math.min(1, f.t / .3), x = f.sx + c.dx * f.far * (1 - (1 - u) ** 2), y = f.sy + c.dy * f.far * (1 - (1 - u) ** 2);
+        sweep(c, x, y);
+        c.x = x; c.y = y;
+        if (u < 1) return companion === c;
+      } else if (f.pulses < move.pulses) return true;
+      Object.assign(f, {stage: 'leave', t: 0, u: 0});
+      return companion === c;
+    }
+    f.u = Math.min(1, f.t / FADE);
+    return f.u < 1;
+  }
+  // One step of the visit. Returns false when the beast is gone.
+  function visit(c, p, dt) {
+    if (c.phase === 'finish') return stepFinish(c, dt);
+    c.progress = Math.min(1, c.age / LIFETIME);
+    const t = c.age + 1e-8;
+    if (t < ARRIVE) { follow(c, p, dt); return true; }
+    if (enemy(c.target) && c.scene.enemies.includes(c.target)) c.guardAt = null;
+    else if (standing(c.target, c.scene) && t - (c.guardAt ??= c.age) < GUARD) { /* a brief guard: wait beside it */ }
+    else c.target = null;
+    if (c.target && (c.target.x - p.x) ** 2 + (c.target.y - p.y) ** 2 > LEASH * LEASH) c.target = null;
+    if (!c.target && t < LATEST && t >= (c.seekAt || 0)) { c.seekAt = c.age + .12; c.target = seek(c, p); if (c.target) { c.guardAt = null; c.flank = -1; } }
+    if (!c.target) {
+      if (!c.field) follow(c, p, dt);
+      else if (t - (c.lostAt ??= c.age) >= LOST) {
+        // Nothing left to fight: return to the hero and wait there.
+        const {x, y} = c;
+        c.field = false; c.lostAt = null;
+        follow(c, p);
+        const bx = c.x, by = c.y; c.x = x; c.y = y;
+        blink(c, bx, by);
+        c.dx = c.side; c.dy = 0;
+      }
+      return t < LIFETIME;
+    }
+    c.lostAt = null;
+    const last = c.sent >= VOLLEY.length || t >= FINISH - SHOT_GAP;
+    const due = last ? FINISH : Math.max(VOLLEY[c.sent], c.lastShot + SHOT_GAP);
+    if (c.flank !== c.sent && t >= Math.min(due - LEAD, c.field && c.flank >= 0 ? Infinity : 0) && t - c.movedAt >= BLINK_GAP) approach(c, c.side);
+    else if (c.field) hold(c, dt);
+    else follow(c, p, dt);
+    if (enemy(c.target) && t >= due && t - c.movedAt >= LEAD) {
+      if (last) beginFinish(c); else launch(c);
+    }
+    return t < LIFETIME;
   }
   let warmAt = -Infinity;
   function tick(dt) {
@@ -364,9 +562,9 @@
     const c = companion;
     if (!c) return;
     c.age += step;
-    follow(c, p, step);
-    while (c.sent < VOLLEY.length && c.age + 1e-8 >= VOLLEY[c.sent]) launch(c);
-    if (c.age + 1e-8 >= LIFETIME) {
+    const stays = visit(c, p, step);
+    if (scene() !== r || current() !== p || !(p.hp > 0)) { reset(); return; }
+    if (companion === c && !stays) {
       live.splice(live.indexOf(c), 1);
       companion = null;
     }
@@ -378,7 +576,7 @@
         !(owner.hp > 0) || (typeof loading !== 'undefined' && loading)) return EMPTY;
     return live;
   }
-  window.SpiritBeastPassive = Object.freeze({catalog, heroId, mode, unlockLevel, eligibleId, description,
+  window.SpiritBeastPassive = Object.freeze({catalog, finishers, heroId, mode, unlockLevel, eligibleId, description,
     onHit, tick, visuals, inspect: () => ({...stats, active: live.length, readyAt})});
   // Guarded like R1153: legacy CPU harnesses load overlays without the post-hook registry.
   const hooks = window.__STORYWORLD_POST_HOOKS__;
