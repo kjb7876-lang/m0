@@ -18556,7 +18556,8 @@
     "assets/r1590/samong-rf-boss-storyteller.glb",
     "assets/r1590/samong-rg-boss-seventh-trumpet.glb",
     "assets/r1681/device-shards.webp",
-    "device-way-r1681.js"
+    "device-way-r1681.js",
+    "terrain-over-r1739.js"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -19631,5 +19632,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "3508457c3b4c3f5887df0eefde8a8fcecc3ea3707b2cc721e8c1f0b2a37e97bf"
+  "runtimeManifestSHA256": "a9e055bfcd51673229fa8434915d0caa2c80379a3fd08804519e37cb261ec46f"
 }
