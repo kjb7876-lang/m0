@@ -81,6 +81,7 @@ const zones=Object.freeze({
  'RB-5':Z('row','sides','even','방화문 너머의 시공간이 멋대로 뒤바뀌어 구조할 표적을 시야에서 놓치고 말았다.'),
  'RC-1':Z('row','turn','march','육면체 공간이 종이상자처럼 여섯 방향으로 기괴하게 접혔다.',{step:60}),
  'RC-4':Z('spiral','turn','hush','어둠을 밝히는 화려한 크리스털 샹들리에가 비정상적으로 늘어나고 있었다.'),
+ 'RC-5':Z('rank','sides','freeze','종잇장처럼 납작해진 사람들의 형상이 마네킹처럼 줄지어 서 있었다.'),
  'RD-3':Z('row','gust','even','가옥의 외벽 전체가 시꺼먼 늪물 쪽으로 위태롭게 기울기 시작하였다.'),
  'RD-4':Z('file','front','march','복도 바깥에서 이쪽으로 다가오는 선생님의 무거운 구두 발소리가 또렷하게 들려왔다.'),
  'RD-5':Z('row','ahead','burst','문틀 위에 매달려 있던 가학적인 장치들이 약속이나 한 듯 일제히 발작하며 쇳소리를 냈다.'),
@@ -118,6 +119,7 @@ const nodes=Object.freeze({
  'RB-2':N('r1677/gate','gate-barred','성문','빗장 지르기','hold',140,'중세 성채의 거대한 성문이 끼익 소리를 내며 열리고 있었다.'),
  'RB-4':N('r1206/props/spool','spool-cut','붉은 끈','붉은 끈 끊기','hold',70,'어둠 속에서 뻗어 나온 ‘봉합부인’의 붉은 리본 끈이'),
  'RC-1':N('r1677/chain-bound','link-cut','사슬 기둥','사슬 베기','hold',118,'백태강의 ‘사몽’이 빚어낸 검은 사슬에 묶여 정지해 있던'),
+ 'RC-5':N('r1206/props/goldpillar','gold-cut','금기둥','금기둥 베기','hold',122,'탐욕의 마신 ‘맘몬’의 거대한 황금 금고 문이'),
  'RD-3':N('r1677/lotus','lotus-cut','수련','수련 베기','hold',80,'거대한 수련 꽃봉오리들이 일제히 폭탄처럼 벌어지며'),
  'RD-5':N('r126/props/locker','locker-dent','사물함','사물함 두드리기','lure',112,'문틀 위에 매달려 있던 가학적인 장치들이 약속이나 한 듯 일제히 발작하며 쇳소리를 냈다.'),
  'RE-1':N('r1677/rail','rail-red','선로 신호기','신호 바꾸기','hold',140,'녹슨 철로를 쇳덩이로 사정없이 긁어 대는 듯한 굉음이'),
@@ -126,9 +128,7 @@ const nodes=Object.freeze({
  'RG-1':N('r1206/props/gear','gear-wedged','톱니바퀴','톱니 멈추기','hold',88,'거대한 톱니와 톱니 사이에 쐐기처럼 걸렸고')});
 /* 구역 id(sz115-… 자기 표 → 없으면 에피소드 바탕) */
 const chapterOf=id=>{const m=/^sz(?:115|162|173)-(S-?0\d|R[A-G]|P|M)/.exec(String(id||''));return m?m[1].replace(/^S-?0/,'S-0'):null;};
-/* 맘몬의 공간은 사용자 승인을 먼저 받는다. 역행의 '맘몬의 금고'는 답이 올 때까지 무리·장치·결 모두 예전 그대로 둔다 */
-const waiting=Object.freeze(['sz115-RC-5']);
-const zoneOf=id=>{const c=chapterOf(id);if(!c||!episodes[c]||waiting.includes(id))return null;return zones[String(id).replace(/^sz115-/,'')]||episodes[c].base;};
+const zoneOf=id=>{const c=chapterOf(id);if(!c||!episodes[c])return null;return zones[String(id).replace(/^sz115-/,'')]||episodes[c].base;};
 const nodeOf=id=>nodes[String(id||'').replace(/^sz115-/,'')]||null;
 // ── 마지막 꿈 ── 제8부 몽령경(cult04)의 꿈 층: 시련 여섯 → 교주의 지배 연결 여섯 → 거울의 제단에서 깨어나는 페르소나(히든 결전).
 //  에필로그는 진료기록과 글만 나오고 싸움이 없어 표가 없다. 보스의 기믹·그림은 보스전 쪽(R1640)이 맡고, 여기는 빛·소리·타격 결만 정한다.

@@ -36708,6 +36708,11 @@
       "sha256": "3badc9c015c55c93cc3b2c3de9922dbce8a4d1e65acc74ee8976efb2d25007bf"
     },
     {
+      "path": "assets/r1677/gold-cut.webp",
+      "bytes": 15016,
+      "sha256": "18d15b257618448eb2a99a70e6dd5c046a73e26e5164962436a34cb875ef4e87"
+    },
+    {
       "path": "assets/r1677/lamp-out.webp",
       "bytes": 15246,
       "sha256": "ec5bdf445cda302a941dd78e8032db45f590eebcae558cd912a265f84641aeea"
@@ -88904,8 +88909,8 @@
     },
     {
       "path": "dream-score-r1677-data.js",
-      "bytes": 22210,
-      "sha256": "bfea57f1176b90bccff3d85b6fdf86665b6bf4f33fb04a38e524121ac1e6ad1b"
+      "bytes": 22262,
+      "sha256": "c0e8177977fc26c2bd7f7219f6f383f42e48b8939a265629fe8ce801811504d2"
     },
     {
       "path": "drive-buildings-r414.js",
@@ -91888,8 +91893,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18377,
-  "totalBytes": 2496119984,
+  "fileCount": 18378,
+  "totalBytes": 2496135052,
   "webHTMLSha256": "8197d20cf852041d76ce7f85a6ffdb5d0640a1ec94295786e63ba581ffaaae88",
   "largest": [
     {

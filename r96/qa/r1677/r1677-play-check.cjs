@@ -23,7 +23,8 @@ ok('무리는 나온 자리에서 잠깐 서 있다가 다가온다',await (asyn
  run('window.__seen=new WeakSet(room.enemies);window.__lines=[];window.__cur=[]');await step(9,()=>run(`(()=>{for(const e of room.enemies)if(e.samongSurvival&&!e.boss&&!e.midboss&&!__seen.has(e)){__seen.add(e);__cur.push([e.x,e.y]);}while(__cur.length>=${m})__lines.push(__cur.splice(0,${m}));})()`));
  const L=J('__lines.slice(0,3)');let good=0;const why=[];for(const l of L){const N=l.length,mx=l.reduce((a,q)=>a+q[0],0)/N,my=l.reduce((a,q)=>a+q[1],0)/N;let a=0,b=0,c=0;for(const q of l){const x=q[0]-mx,y=q[1]-my;a+=x*x;b+=x*y;c+=y*y;}const t=(a+c)/2/N,d=Math.sqrt(((a-c)/2/N)**2+(b/N)**2),long=Math.sqrt(t+d),thin=Math.sqrt(Math.max(0,t-d));why.push([+long.toFixed(2),+thin.toFixed(2)]);if(thin<=.95&&long>=1.6&&long>=thin*2)good++;}rows.push([z,L.length,good,why]);}
  ok('좁은 구역(RD-7, S02-3)의 무리는 한 줄로 읽힌다',rows.every(q=>q[1]>=1&&q[2]>=Math.ceil(q[1]*.66)),rows);}
-ok('맘몬의 금고(RC-5)는 무리·장치·결이 모두 예전 그대로다(승인 전)',await go('sz115-RC-5')&&(await step(2.5),J(`${D}.inspect()`)).zone===null&&J(`${NODE}.inspect()`).zone===null&&!J('room.props.some(p=>p.r1674Node)')&&J(`${TONE}.inspect()`).part===null&&JSON.stringify(J(`${TONE}.hit()`))==='{"stop":1,"push":1,"shake":1,"fade":1}',[J(`${D}.inspect()`).zone,J(`${NODE}.inspect()`).zone,J(`${TONE}.inspect()`).part]);await go('sz115-S01-2');await step(2);
+{const in_=await go('sz115-RC-5');await step(4);const n=J(`${NODE}.inspect()`),d=J(`${D}.inspect()`),t=J(`${TONE}.inspect()`);
+ ok('맘몬의 금고(RC-5)에 금기둥이 서고 무리·결이 붙는다(사용자 승인 12-24)',in_&&n.zone==='sz115-RC-5'&&n.state==='up'&&n.act==='금기둥 베기'&&d.zone==='sz115-RC-5'&&d.form==='rank'&&d.beat==='freeze'&&t.part==='dream:RC'&&!n.stats.errors&&!d.stats.errors,[n.zone,n.state,n.act,d.zone,d.form,d.beat,t.part]);}await go('sz115-S01-2');await step(2);
 // ── 결 ──
 {const E=J(`__STORYWORLD_DREAM_SCORE_R1677__.episodes['S-01'].feel`),T=J(`${TONE}.inspect()`),h=J(`${TONE}.hit()`);
  ok('에피소드마다 타격 결이 바뀐다',JSON.stringify(h)===JSON.stringify(E.hit),[h,E.hit]);ok('구간이 꿈의 진행을 따른다',T.part==='dream:S-01'&&['intro','road','rally'].includes(T.segment),[T.part,T.segment]);ok('빛은 건드리지 않는다(꿈의 빛은 R123)',run(`${TONE}.light()`)===null);}
@@ -49,9 +50,9 @@ mute(true);const {BURIED,APART}=require('../r1674/wall-model.cjs');const ids=J(`
  {const v=J(BURIED);if(!(v<=.03))sunk.push([k,v]);const d=J(APART);if(!d||d.gap>.01||d.hide||!d.pinned)apart.push([k,d]);}
  const w=J(`(()=>{const n=room.props.find(p=>p.r1674Node),l=room.enemies.filter(e=>e.r170Tower);return n&&l.length?Math.min(...l.map(e=>Math.hypot(e.x-n.x,e.y-n.y))):null;})()`);if(w!==null){stood++;if(w<4.5)hug.push([k,+w.toFixed(1)]);}
  const m=J(`(()=>{const n=room.props.find(p=>p.r1674Node),l=(__STORYWORLD_SAMONG_SET_R1620__.rowsOf(room)?.rows||[]).filter(p=>p.height>=60&&p.visible!==false);return n?[l.length,Math.min(99,...l.map(p=>Math.hypot(p.x-n.x,p.y-n.y))),l.filter(p=>{const dx=(p.x-n.x-p.y+n.y)*32,dy=(p.x-n.x+p.y-n.y)*16;return Math.abs(dx)<26&&dy>-75&&dy<p.height*.8;}).length]:[0,99,0];})()`);set+=m[0]>0;if(m[1]<1.9||m[2])hug.push([k,'세트 조형물',+m[1].toFixed(1),m[2]]);}
-ok('장치 24곳이 모두 서고 벽·조형물과 겹치지 않으며 앞벽에 가리지 않는다',ids.length===24&&!lost.length,lost);
-ok('장치 그림이 뒷벽에 묻히지 않는다(벽 속에 든 넓이 3% 안, 24곳)',ids.length===24&&!sunk.length,sunk);
-ok('벽 정리(R412)가 손대도 그림은 이름표·맞는 자리에서 떨어지지 않는다(24곳)',!apart.length,apart);
+ok('장치 25곳이 모두 서고 벽·조형물과 겹치지 않으며 앞벽에 가리지 않는다',ids.length===25&&!lost.length,lost);
+ok('장치 그림이 뒷벽에 묻히지 않는다(벽 속에 든 넓이 3% 안, 25곳)',ids.length===25&&!sunk.length,sunk);
+ok('벽 정리(R412)가 손대도 그림은 이름표·맞는 자리에서 떨어지지 않는다(25곳)',!apart.length,apart);
 ok('석상 적에게서 4.5칸, 서사 맵(R1620)의 키 큰 조형물에게서 1.9칸 넘게 떨어져 선다: 가리지 않고, 장치를 치다 석상을 때리지 않는다',stood>=12&&set>=4&&!hug.length,[stood,set,hug]);
 // ── 마지막 꿈(제8부의 시련 여섯 → 지배 연결 → 거울의 페르소나) ──
 mute(true);{await g.go('cult04');/* 꿈의 방(R103)에서 본편으로 먼저 나온다 */await run("__STORYWORLD_CHEAT777__.go('cult04','DREAM')");if(run('__STORYWORLD_PROGRESSION_R71__.difficultyState().open')){run("__STORYWORLD_PROGRESSION_R71__.selectDifficulty('normal')");await run('__STORYWORLD_PROGRESSION_R71__.confirmDifficulty()');}for(let i=0;i<60;i++){await g.rest();g.pump(.05);skip();}await step(.6);const T=()=>J(`${TONE}.inspect()`);
