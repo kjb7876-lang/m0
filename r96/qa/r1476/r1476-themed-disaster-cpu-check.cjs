@@ -199,7 +199,7 @@ for(const k of['confuse','mirage','dread','overload','brand']){const st=AFF[k];
  const E=r=>({id:r.id,nativeId:r.id,name:r.name,boss:r.boss,midboss:!r.boss,hp:1,maxHp:1,x:0,y:0});const rows=roster.map(r=>{sb.room={id:r.zone,enemies:[]};const e=E(r);return{...r,casts:ID.allow('disaster',e)!==false,own:D.kindOf(e),sec:D.secondOf(e),themes:D.themesOf(e),themed:D.themed(e)};});
  const by=id=>rows.find(r=>r.id===id),inZone=z=>rows.filter(r=>r.zone===z);
  ok(rows.length>=70,'보스·중간보스 명단 '+rows.length+'명');
- const mam=rows.filter(r=>/^ep1b06b?$/.test(r.zone));ok(mam.length>=4&&mam.every(r=>r.themes.length===0&&r.themed.length===0),'맘몬 지역(ep1b06·ep1b06b) 보스 '+mam.length+'명은 테마 없음(예전 그대로)',mam.map(r=>[r.name,r.themes]));
+ const mam=rows.filter(r=>/^ep1b06b?$/.test(r.zone));ok(mam.length>=4&&mam.every(r=>r.themes[0]==='mind'&&r.themed.length>0),'맘몬 지역(ep1b06·ep1b06b) 보스 '+mam.length+'명은 정신 테마(사용자 2026-12-24 12:32Z 맘몬 제한 해제, R2182)',mam.map(r=>[r.name,r.themes]));
  {sb.room={id:'samong',enemies:[]};const e={id:'sm-x',nativeId:'b06-boss',name:'빌려 온 맘몬',boss:true,hp:1,maxHp:1};ok(D.themesOf(e).length===0&&D.themesOf({...e,nativeId:'mb-ep1b06b'}).length===0,'맘몬 보스 id 를 빌린 다른 모드 보스도 테마 없음');}
  ok(inZone('ep1a08').concat(inZone('ep1a09')).every(r=>r.themes[0]==='ward'),'병원 구역(ep1a08·09) 보스는 병동 테마',inZone('ep1a08').concat(inZone('ep1a09')).map(r=>[r.name,r.themes]));
  ok(rows.filter(r=>/^kair\d\d$/.test(r.zone)).every(r=>r.themes[0]==='time'),'카이로스 구역 보스는 시간 테마');
@@ -213,7 +213,7 @@ for(const k of['confuse','mirage','dread','overload','brand']){const st=AFF[k];
  ok(th.length>=cast.length*.5,'재해를 쓰는 보스의 절반 이상이 테마 재해를 받음',[th.length,cast.length]);ok(NEW.every(k=>perK[k]>=3),'새 재해 8종 모두 보스 3명 이상이 씀',perK);ok(['ward','mind','time','machine','cult'].every(t=>per[t]>=3),'다섯 테마 모두 보스 3명 이상',per);
  if(process.argv.includes('--table'))for(const r of rows)console.log([r.zone,r.name,r.casts?'':'(재해 안 씀)',r.own,r.sec,r.themes.join('+')||'-',r.themed.join(',')||'-'].join(' | '));
  const off=mkSb({'storyworld.r1476.themes':'0'}),Do=off.window.__STORYWORLD_DISASTER_R330__;off.room={id:'ep1a08',enemies:[]};ok(roster.every(r=>{off.room={id:r.zone,enemies:[]};return Do.themesOf(E(r)).length===0&&Do.themed(E(r)).length===0;}),'끄기(r1476.themes=0): 모든 보스 테마 없음');}
-// ⑰ 돌림: 테마 있는 보스는 자기 → 테마 → 짝 → 다음 테마 …, 테마 없는 보스·끈 설정·맘몬은 예전 그대로 자기↔짝
+// ⑰ 돌림: 테마 있는 보스는 자기 → 테마 → 짝 → 다음 테마 …, 테마 없는 보스·끈 설정은 예전 그대로 자기↔짝
 function rotate(o,boss,secs=150){const b=boot(o);const e=BOSS(boss.id,boss.name,{r330Next:0,...boss});b.room.enemies.push(e);const kinds=[];let last=0;for(let t=0;t<=secs;t+=.1){b.player.x=5;b.player.y=5;b.player.hp=1e6;b.g.setT(t);b.g.tick();const bk=b.D.inspect().stats.byKind;const s=Object.values(bk).reduce((a,c)=>a+c,0);if(s>last){last=s;kinds.push(Object.keys(bk).find(x=>bk[x]>(kinds.filter(y=>y===x).length)));}}return{kinds,b,e};}
 {const r=rotate({zone:'ep1a08'},{id:'mb-ep1a08s',name:'백의 안정화 감독',r330Kind:'poison'});const k=r.kinds;ok(k.length>=8,'병동 보스 150초: 8번 이상 시전',k);
  ok(k[0]==='poison'&&['filth','plague'].includes(k[1])&&k[2]==='bloodrain'&&['filth','plague'].includes(k[3])&&k[3]!==k[1]&&k[4]==='poison','병동 보스: 독안개 → 테마 → 피의 비 → 다른 테마 → 독안개',k);ok(k.every((x,i)=>i===0||x!==k[i-1]),'병동 보스: 같은 재해 연달아 없음',k);
@@ -221,7 +221,7 @@ function rotate(o,boss,secs=150){const b=boot(o);const e=BOSS(boss.id,boss.name,
 {const r=rotate({zone:'last303'},{id:'l303-boss',name:'불면귀',r330Kind:'wisp'});const k=r.kinds;ok(['confuse','mirage','dread'].every(x=>k.includes(x)),'정신 보스(불면귀): 혼란·환각·심신불안을 모두 쓴다',k);ok(k.every((x,i)=>i===0||x!==k[i-1]),'정신 보스: 같은 재해 연달아 없음',k);}
 {const r=rotate({zone:'kair05'},{id:'kair-great-01',name:'대수문장 01',r330Kind:'tornado'});const k=r.kinds;ok(k[1]==='timeslip'&&k[3]==='timeslip'&&k[0]==='tornado'&&k[2]==='storm','시간 보스: 회오리 → 시간 역류 → 번개 폭풍 → 시간 역류',k);}
 {const r=rotate({zone:'last305'},{id:'l305-boss',name:'고블린 추장',r330Kind:'bomb'});const k=r.kinds;ok(k.length>=8&&k.every((x,i)=>x===(i%2?'rockfall':'bomb')),'테마 없는 보스(고블린 추장): 예전 그대로 폭탄↔낙석',k);}
-{const r=rotate({zone:'ep1b06'},{id:'b06-boss',name:'맘몬',r330Kind:'bomb'});const k=r.kinds;ok(k.length>=8&&k.every((x,i)=>x===(i%2?'rockfall':'bomb')),'맘몬: 예전 그대로 폭탄↔낙석(새 재해 없음)',k);}
+{const r=rotate({zone:'ep1b06'},{id:'b06-boss',name:'맘몬',r330Kind:'bomb'});const k=r.kinds;ok(k.length>=8&&k[0]==='bomb'&&['confuse','mirage','dread'].every(x=>k.includes(x))&&k.every((x,i)=>i===0||x!==k[i-1]),'맘몬(R2182): 자기 재해로 시작하고 혼란·환각·심신불안을 모두 쓴다, 연달아 없음',k);}
 {const r=rotate({zone:'ep1a08',store:{'storyworld.r1476.themes':'0'}},{id:'mb-ep1a08s',name:'백의 안정화 감독',r330Kind:'poison'});const k=r.kinds;ok(k.length>=8&&k.every((x,i)=>x===(i%2?'bloodrain':'poison')),'끄기(r1476.themes=0): 예전 그대로 독안개↔피의 비',k);}
 {const r=rotate({zone:'ep1a08',store:{'storyworld.r1468.surge':'0'}},{id:'mb-ep1a08s',name:'백의 안정화 감독',r330Kind:'poison'});ok(r.kinds.length>=8&&r.kinds.every(x=>x==='poison'),'R1468 끄기(surge=0): 자기 재해만',r.kinds);}
 {const b=boot();ok(b.D.themes()===true&&b.D.themes(false)===false&&b.store['storyworld.r1476.themes']==='0'&&b.D.themes(true)===true&&b.D.inspect().themes===true,'themes(v) 로 켜고 끔');}
