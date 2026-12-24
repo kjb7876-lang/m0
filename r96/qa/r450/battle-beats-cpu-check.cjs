@@ -7,7 +7,7 @@ const html=RT('index.html');ok('battle-beats-r450 script tag once, after intro-v
 ok('listed in verify-r96-public.py',/'battle-beats-r450\.js'/.test(fs.readFileSync(path.join(R,'..','scripts','verify-r96-public.py'),'utf8')));
 const src=C('battle-beats-r450.js');
 ok('no gameplay writes (hp/damage/save/AI)',!/\.hp\s*=[^=]|\.damage\s*=|saveGame|\.attack\s*=|r431Next\s*=/.test(src));
-ok('Mammon zones (ep1b06, ep1b06b) not touched',!/\['ep1b06b?'/.test(src));
+ok('Mammon zones (ep1b06, ep1b06b) have beats too',/\['ep1b06','b06-boss'/.test(src)&&/\['ep1b06b','b06b-boss'/.test(src));/* R2181: 사용자 2026-12-24 '맘몬맵등 손대지말라고한명령 다 제거' */
 // 환경
 function env(){const nodes=[];const doc={createElement:()=>{const n={style:{},setAttribute(){},isConnected:true,textContent:''};nodes.push(n);return n;},body:{appendChild(){}}};
  const g={window:{},localStorage:{getItem:()=>null,setItem(){}},document:doc,matchMedia:()=>({matches:false}),performance:{now:()=>0},console,nodes};
