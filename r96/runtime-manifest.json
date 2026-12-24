@@ -34853,6 +34853,36 @@
       "sha256": "c68bc3dd0424d51b9c364d5a9921293e0130e26d4fd2759b46c75b0cbfabac5d"
     },
     {
+      "path": "assets/r1590/samong-rc-boss-judge.glb",
+      "bytes": 819032,
+      "sha256": "9afc7351c2aff3e67fc2e373f65ff6e43e2f35bcf2a91ce5649d95b0f6b891e0"
+    },
+    {
+      "path": "assets/r1590/samong-rc-boss-paper-king.glb",
+      "bytes": 1202932,
+      "sha256": "1e6fdd946bb91f604bfb186743acad0ba8834789c9676479c7a3e3ecb3e50a38"
+    },
+    {
+      "path": "assets/r1590/samong-rd-boss-first-trumpet.glb",
+      "bytes": 1339496,
+      "sha256": "4ad95f2244dfd9b21d25f7e22a732bfbdb01edc8c2768dfa35ffa9d0e192fc34"
+    },
+    {
+      "path": "assets/r1590/samong-re-boss-white-shooter.glb",
+      "bytes": 640208,
+      "sha256": "861ba94ea3d437fde958bad8634b2691e727cbc18a473a043659f20a17769193"
+    },
+    {
+      "path": "assets/r1590/samong-rf-boss-storyteller.glb",
+      "bytes": 1284092,
+      "sha256": "670f6871cd8f81fd4dd927eca635aaaae27e87330c79557c44615e78cd735976"
+    },
+    {
+      "path": "assets/r1590/samong-rg-boss-seventh-trumpet.glb",
+      "bytes": 1241788,
+      "sha256": "dfd2b108a1d80f997c07fa2460fecf47229fbe6ef5929b8d460506901788420b"
+    },
+    {
       "path": "assets/r1590/u201-boss-war-manager.glb",
       "bytes": 961804,
       "sha256": "199b41f3d297d313d382c4fe862513002827039f3e63c896791fcad7105e7081"
@@ -92674,8 +92704,8 @@
     },
     {
       "path": "boss3d-kinds-e.js",
-      "bytes": 432,
-      "sha256": "e258a299a3274db58a25a1724cf1f60601ac3ee896ce814f01ce13931021616c"
+      "bytes": 4006,
+      "sha256": "44f6d22aa774dfd62107af570a76162f8a9fd9077b31e4c7a32f08c25f7946af"
     },
     {
       "path": "boss72-motion-r1342.js",
@@ -96693,8 +96723,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 19338,
-  "totalBytes": 2617820937,
+  "fileCount": 19344,
+  "totalBytes": 2624352059,
   "webHTMLSha256": "7e1c465dec636a1a7457bd61a1b77d8b62e476ac1787c32b7a39163fc52a27e8",
   "largest": [
     {

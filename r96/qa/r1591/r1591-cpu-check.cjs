@@ -16,12 +16,12 @@ const B={
 };
 // 부별 표(R1821): 보스 줄은 kinds/ 의 제 부 파일에 적는다. ONLY=이름표,… 로 몇 보스만 볼 수 있다
 for(const f of fs.readdirSync(path.join(__dirname,'kinds')).filter(f=>f.endsWith('.cjs')).sort())Object.assign(B,require(path.join(__dirname,'kinds',f)));
-const ONLY=(process.env.ONLY||'').split(',').filter(Boolean);if(ONLY.length)for(const k of Object.keys(B))if(!ONLY.includes(k))delete B[k];
-const room=z=>({id:z,layer:'STORY',enemies:[]});
+const ALL={...B};/* 보스를 골라 볼 때도 같은 방에 사는 다른 보스는 알아야 한다 */const ONLY=(process.env.ONLY||'').split(',').filter(Boolean);if(ONLY.length)for(const k of Object.keys(B))if(!ONLY.includes(k))delete B[k];
+const plain=z=>({id:z,layer:'STORY',enemies:[]});/* dream: 사몽 방에서만 나오는 보스(표의 room 칸). zones 에는 그 장이 빌린 지역 id 를 적는다 */
 (async()=>{
  const src=[SRC,...KINDS].map(f=>fs.readFileSync(f,'utf8')).join('\n'),man=['runtime-inputs.json','runtime-manifest.json'].map(j=>fs.readFileSync(path.join(ROOT,'r96',j),'utf8')),ver=fs.readFileSync(path.join(ROOT,'scripts/verify-r96-public.py'),'utf8');
  ok(fs.readFileSync(path.join(ROOT,'.github/workflows/pages.yml'),'utf8').includes('qa/r1591/r1591-cpu-check.cjs'),'배포 검사 목록');ok(ver.includes("assets/r1590/"),'공개 확인 목록에 모델 자리');
- for(const [kid,k] of Object.entries(B)){const t=m=>k.name.split(' ')[0]+': '+m,open=async(o={},b={})=>{const S=await stage({kid,room:room(o.zone||k.zones[0]),storage:ON,...o}),e=S.boss({name:k.name,...b});const d=S.draw;S.draw=(q,x,y={})=>d(q,x,{path:k.art,...y});return {S,e,vis:()=>!!S.card()?.visible};};
+ for(const [kid,k] of Object.entries(B)){const room=z=>({...plain(z),...(k.dream?{samongR103:{}}:{})}),t=m=>k.name.split(' ')[0]+': '+m,open=async(o={},b={})=>{const S=await stage({kid,room:room(o.zone||k.zones[0]),storage:ON,...o}),e=S.boss({name:k.name,...b});const d=S.draw;S.draw=(q,x,y={})=>d(q,x,{path:k.art,...y});return {S,e,vis:()=>!!S.card()?.visible};};
   // ① 파일
   const f=path.join(RT,k.glb),b=fs.existsSync(f)?fs.readFileSync(f):Buffer.alloc(0);ok(crypto.createHash('sha256').update(b).digest('hex')===k.sha&&b.length>1e5&&b.length<k.max,t('심사받은 모델 그대로, 크기 한도 안'),b.length);ok(man.every(m=>m.includes(k.glb)),t('내려받기 목록 두 곳에 모델'));
   ok(src.includes(k.glb)&&src.includes("name:'"+k.name+"'"),t('보스 표에 있음'));if(!src.includes(k.glb))continue;
@@ -29,8 +29,8 @@ const room=z=>({id:z,layer:'STORY',enemies:[]});
   for(const z of k.zones){const {S,e,vis}=await open({zone:z});ok(await S.ready(e)&&!has(S.draw(dt,e),BODY)&&!has(S.draw(dt,e),OVER)&&vis(),t(z+' 에서 3D 를 고르면 새 3D')); }
   {const {S,e,vis}=await open({storage:{}});for(let i=0;i<40;i++){S.draw(dt,e);await new Promise(r=>setImmediate(r));}const l=S.draw(dt,e);ok(k.def?!has(l,BODY)&&vis():has(l,BODY)&&has(l,OVER)&&!vis()&&S.log.fetch===0,t(k.def?'정한 적이 없으면 3D(사용자 결정)':'정한 적이 없으면 지금처럼 2D, 모델도 받지 않음'),{fetch:S.log.fetch});}
   {const reg=[];await stage({kid,room:room(k.zones[0]),master:W=>{W.__STORYWORLD_MOB3D_MASTER_R1396__={explicit:()=>false,on:()=>false,want3d:()=>true,prefer3d:p=>{reg.push(p);return true;}};}});const q=reg.filter(p=>p.name===k.name).map(p=>p.zone);ok(k.def?k.zones.every(z=>q.includes(z)):q.length===0,t(k.def?'나오는 지역마다 기본 3D 로 등록':'기본 3D 로 등록하지 않음(단추가 처음에 2D 로 보임)'),q);}
-  const flatIn=async(m,o)=>{const {S,e,vis}=await open(o);for(let i=0;i<30;i++){S.draw(dt,e);await new Promise(r=>setImmediate(r));}ok(has(S.draw(dt,e),BODY)&&!vis()&&S.log.fetch===0,t(m));};
-  await flatIn('2D 를 고르면 2D',{storage:OFF});await flatIn('다른 지역에서는 2D',{zone:OTHER});await flatIn('사몽에서는 2D',{room:{...room(k.zones[0]),samongR103:{}}});await flatIn('자동 검사 브라우저는 저장값이 없으면 예전 그대로',{storage:{},webdriver:true});
+  /* guest: 꿈의 방은 본편의 지역 id 를 빌려 쓰므로, 같은 id 의 다른 방에는 그 방의 진짜 보스가 따로 있을 수 있다. 이 보스의 모델은 받지 않아야 하고, 받은 것이 있다면 모두 그 방에 사는 보스의 것이어야 한다 */const flatIn=async(m,o,guest=false)=>{const {S,e,vis}=await open(o);for(let i=0;i<30;i++){S.draw(dt,e);await new Promise(r=>setImmediate(r));}const got=Object.keys(S.log.got),lives=guest?Object.entries(ALL).filter(([q,x])=>q!==kid&&x.zones.includes(o.room.id)&&!!x.dream===!!o.room.samongR103).map(([q])=>S.api.kinds[q]):[];ok(has(S.draw(dt,e),BODY)&&!vis()&&got.every(u=>lives.includes(u)),t(m),got.length?got:undefined);};
+  await flatIn('2D 를 고르면 2D',{storage:OFF});await flatIn('다른 지역에서는 2D',{zone:OTHER});await (k.dream?flatIn('같은 지역의 이야기 방에서는 2D',{room:plain(k.zones[0])},true):flatIn('사몽에서는 2D',{room:{...plain(k.zones[0]),samongR103:{}}},true));await flatIn('자동 검사 브라우저는 저장값이 없으면 예전 그대로',{storage:{},webdriver:true});
   {const {S,e,vis}=await open();await S.ready(e);S.draw(dt,e);S.master.set(false);ok(has(S.draw(dt,e),BODY)&&!vis(),t('끄면 바로 다음 장면부터 2D'));S.master.set(true);ok(!has(S.draw(dt,e),BODY)&&vis(),t('켜면 바로 3D'));
    const U=S.W.__STORYWORLD_MOB_DIM_R1385__;if(k.old)ok(U.use(...k.old,true)===false,t('예전 3D 와 두 겹이 되지 않음'));ok(S.finite()&&S.api.inspect().stats.errors===0,t('뼈 자리 정상, 오류 0'),S.api.inspect().lastError);}
   // ③ 엔진이 때리는 순간 = 닿는 순간
