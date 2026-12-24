@@ -168,13 +168,19 @@ function process(commands){if(!active()||!Array.isArray(commands))return 0;let n
    else{const info=rule&&rule.info&&fin(rule.info.hue)?rule.info:infoOf(c,path);if(info===undefined)continue;
     f=filterFor(info?{hue:info.hue,chroma:num(info.chroma,.8),lum:num(info.lum,.6),blend,mode,role:rule&&!mode?rule.role:undefined}:null);}
    const prev=typeof s.filter==='string'&&s.filter&&s.filter!=='none'?s.filter+' ':'';
-   c.style={...s,filter:prev+f};c.r1095=true;n++;continue;}
+   c.style={...s,filter:prev+f};c.r1095=true;c.r1095Ink=f;n++;continue;}
   const prop=kind==='stroke'?'strokeStyle':'fillStyle',v=s[prop];let nv=v;
   if(rule&&(rule.role==='white'||rule.role==='ink')){if(typeof v==='string'){const p=parseCss(v.trim());if(p){const L=LUM(clamp(p[0],0,255),clamp(p[1],0,255),clamp(p[2],0,255)),o=rule.role==='white'?mix(JUHONG,WHITE,clamp(.6+L*.4,0,1)):mix(INK,WHITE,L*.35);nv='rgba('+Math.round(o[0])+','+Math.round(o[1])+','+Math.round(o[2])+','+(+clamp(p[3],0,1).toFixed(4))+')';}}}
   else if(typeof v==='string')nv=tone(v,mode);else nv=toneGradient(v,mode);
   if(nv===v)continue;
   c.style={...s,[prop]:nv};c.r1095=true;n++;}
  stats.tinted+=n;return n;}
+// R1788: 렌더러를 감싼 차례 = 도는 차례는 켤 때마다 다르다(파일마다 제 타이머). 이 파일이 먼저 돌면 옛 그림에 맞춘 색이 붙은 채 다른 파일이 그림만 바꿔 끼워
+//  EGO·페르소나의 탄(R1119)이 새빨간 덩어리로, EGO 의 베기(R1265)가 회색으로 나오는 판이 있었다. 그림을 바꿔 끼운 파일이 그 명령을 넘기면 입힌 색만 걷고 새 그림으로 다시 고른다.
+//  앞뒤로 다른 파일이 얹은 필터·투명도는 그대로 두고, style 은 새로 만든다(명령끼리 나눠 쓰기도 한다). 아직 색을 안 입은 명령이면 아무 일도 하지 않는다(뒤에 이 파일 차례가 온다).
+function swapped(c){const f=c&&c.r1095===true&&typeof c.r1095Ink==='string'?c.r1095Ink:'',s=c&&c.style;if(!f||!s||typeof s!=='object')return 0;
+ const cur=typeof s.filter==='string'?s.filter:'',i=cur.lastIndexOf(f);if(i>=0)c.style={...s,filter:(cur.slice(0,i)+cur.slice(i+f.length)).replace(/ {2,}/g,' ').trim()||'none'};
+ c.r1095=false;c.r1095Ink=null;return process([c]);}
 // ---- 렌더러 감싸기(perf-r97 이 인스턴스에 render 를 복사해 두므로 프로토타입·인스턴스 둘 다, 한 render 에 한 번만) ----
 let depth=0;
 const wrapFn=fn=>{if(fn.__r1095)return fn;const w=function(frame){if(depth===0){try{if(frame&&Array.isArray(frame.commands)){stats.frames++;process(frame.commands);}}catch(e){fail(e);}}depth++;try{return fn.apply(this,arguments);}finally{depth--;}};w.__r1095=true;return w;};
@@ -203,6 +209,6 @@ function settingsRow(){try{const host=document.getElementById('combatScreenR1021
   label();}catch(e){fail(e);}}
 function settingsLater(){settingsRow();try{queueMicrotask(settingsRow);}catch(_){}try{requestAnimationFrame(()=>{settingsRow();requestAnimationFrame(settingsRow);});}catch(_){}}
 try{if(typeof showSettings==='function'){const base=showSettings;showSettings=function(...a){const r=base.apply(this,a);try{settingsLater();}catch(e){fail(e);}return r;};}}catch(e){fail(e);}
-window.__STORYWORLD_INK_FX_R1095__=Object.freeze({revision:REV,storageKey:KEY,palette:PALETTE,tone,toneRGB,filterFor,register,process,active,refresh,enabled:()=>on,set,settingsRow,
+window.__STORYWORLD_INK_FX_R1095__=Object.freeze({revision:REV,storageKey:KEY,palette:PALETTE,tone,toneRGB,filterFor,register,process,swapped,active,refresh,enabled:()=>on,set,settingsRow,
  inspect:()=>({revision:REV,on,inkLive,active:active(),ego:egoLive,persona:personaLive,hwando:hwandoLive,frames:stats.frames,tinted:stats.tinted,errors:stats.errors,rows:stats.rows,sampled:stats.sampled,deferred:stats.deferred,rules:rules.length,sheets:infoByPath.size,lastError})});
 })();
