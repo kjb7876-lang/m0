@@ -25,8 +25,8 @@ fd=lambda s,a:(lambda th,t:1+a*t**.7*(np.sin(7*th+s)+.6*np.sin(12*th-2*s)))
 # ---------- 해진 겉옷(아래부터) ----------
 i0=m.mark()
 m.skirt([(.62,.20,.17,0,-.03),(.44,.165,.14,0,-.06),(.28,.10,.09,0,-.10),(.12,.035,.035,0,-.15)],wc,spikes(5,4,.0,.20,.8),nu=24,fold=fd(4.,.06),tag='cloth')
-m.skirt([(1.02,.24,.20,0,0),(.86,.285,.235,0,0),(.68,.305,.25,0,-.02),(.50,.255,.215,0,-.05),(.32,.165,.145,0,-.09)],wc,spikes(8,9,.0,.30,.8),nu=44,fold=fd(2.4,.050),tag='cloth')
-m.skirt([(1.12,.27,.215,0,0),(.98,.315,.255,0,0),(.84,.340,.280,0,-.01),(.66,.345,.285,0,-.03)],wc,spikes(3,10,.02,.26,.8),nu=46,fold=fd(1.,.045),tag='cloth');m.paint('robe',i0,g=.92,ao=.75,top=.3,q=.5)
+m.skirt([(1.02,.24,.20,0,0),(.86,.285,.235,0,0),(.68,.305,.25,0,-.02),(.50,.265,.225,0,-.06),(.30,.190,.165,0,-.12)],wc,spikes(8,9,.0,.38,.8),nu=44,fold=fd(2.4,.050),tag='cloth')
+m.skirt([(1.12,.27,.215,0,0),(.98,.315,.255,0,0),(.84,.340,.280,0,-.01),(.62,.345,.285,0,-.04)],wc,spikes(3,10,.02,.36,.8),nu=46,fold=fd(1.,.045),tag='cloth');m.paint('robe',i0,g=.92,ao=.75,top=.3,q=.5)
 i0=m.mark();GP=.50
 m.skirt([(1.30,.215,.185,0,.0),(1.22,.285,.235,0,0),(1.10,.330,.275,0,-.005),(.94,.385,.320,0,-.01)],wk,spikes(11,10,.0,.20,.8),nu=46,arc=(GP,2*pi-GP),fold=fd(5.,.035),tag='cape')
 m.skirt([(1.41,.120,.110,0,.02),(1.36,.205,.180,0,.01),(1.28,.290,.240,0,0),(1.15,.355,.290,0,-.005)],{'chest':1.},spikes(23,9,.0,.13,.8),nu=46,arc=(GP,2*pi-GP),fold=fd(3.,.022),tag='cape');m.paint('cape',i0,g=.98,ao=.72,top=.35,q=.7)
@@ -42,12 +42,12 @@ def hood(inner):
     R_=[(1.32,-.10,.03,.04),(1.345,-.075,.105,.085),(1.38,.015,.146,.120),(1.405,.13,.158,.138),(1.405,.25,.152,.146),(1.398,.345,.138,.146),(1.39,.395,.125,.140)]
     th=np.linspace(-2.45,2.45,27);nv=17;Q=cat(np.array(R_),np.linspace(0,6,nv));P=np.zeros((nv,27,3));O=np.zeros_like(P)
     for i in range(nv):
-        y,z,a,b=Q[i];t=i/(nv-1);k=1+.26*np.exp(-(np.abs(th)/.36)**1.4)*(.35+.65*t)+.018*np.sin(5*th+3*t)*t;dn=np.clip((np.abs(th)-1.57)/.88,0,1);P[i,:,0]=np.sin(th)*k*a*(1+.30*dn);P[i,:,1]=y+np.cos(th)*k*b-.16*dn**1.3*(.5+.5*t);P[i,:,2]=z-.085*dn*t-.045*(1-np.cos(th))*t*.5;O[i]=np.stack([np.sin(th)/a,np.cos(th)/b,0*th-(3. if i<3 else 0)],-1)
+        y,z,a,b=Q[i];t=i/(nv-1);k=1+.26*np.exp(-(np.abs(th)/.36)**1.4)*(.35+.65*t)+.018*np.sin(5*th+3*t)*t;dn=np.clip((np.abs(th)-1.57)/.88,0,1);P[i,:,0]=np.sin(th)*k*a*(1+.30*dn);P[i,:,1]=y+np.cos(th)*k*b-.16*dn**1.3*(.5+.5*t);P[i,:,1]+=.045*np.exp(-(np.abs(th)/.42)**1.5)*t**2;P[i,:,2]=z-.085*dn*t-.075*(1-np.cos(th))*t+.135*np.exp(-(np.abs(th)/.50)**1.5)*t**2;O[i]=np.stack([np.sin(th)/a,np.cos(th)/b,0*th-(3. if i<3 else 0)],-1)
     if inner:P=P-nz(O)*.014;O=-O
     return m.M.add(P,HW,Paint('leg1') if not inner else flat_col((26,22,21),ao=.3,top=0),O,False,1.5 if not inner else .5,'hood' if not inner else 'lining')
 hood(0);m.paint('hood',i0,g=.92,ao=.5,top=.4);hood(1)
 # 두건 테: 굵게 말린 단
-Q=[V(math.sin(a)*(1+.26*math.exp(-(abs(a)/.36)**1.4))*.127*(1+.30*max(0,(abs(a)-1.57)/.88)),1.39+math.cos(a)*(1+.26*math.exp(-(abs(a)/.36)**1.4))*.141-.16*max(0,(abs(a)-1.57)/.88)**1.3,.397-.085*max(0,(abs(a)-1.57)/.88)-.0225*(1-math.cos(a))) for a in np.linspace(-2.45,2.45,19)];i0=m.mark();m.tube(Q,lambda t:.0135,HW,nu=6,nv=30,tag='hood');m.paint('hood',i0,g=1.10,ao=.2,top=.5)
+Q=[V(math.sin(a)*(1+.26*math.exp(-(abs(a)/.36)**1.4))*.127*(1+.30*max(0,(abs(a)-1.57)/.88)),1.39+math.cos(a)*(1+.26*math.exp(-(abs(a)/.36)**1.4))*.141-.16*max(0,(abs(a)-1.57)/.88)**1.3+.045*math.exp(-(abs(a)/.42)**1.5),.397-.085*max(0,(abs(a)-1.57)/.88)-.075*(1-math.cos(a))+.135*math.exp(-(abs(a)/.50)**1.5)) for a in np.linspace(-2.45,2.45,31)];i0=m.mark();m.tube(Q,lambda t:.0135,HW,nu=6,nv=30,tag='hood');m.paint('hood',i0,g=1.10,ao=.2,top=.5)
 # 앞자락: 두건 끝에서 배까지 빈 속을 두른 두 겹
 i0=m.mark()
 for k in (-1,1):
