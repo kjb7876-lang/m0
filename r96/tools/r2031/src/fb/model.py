@@ -46,9 +46,10 @@ i0=m.mark();m.loft([((0,1.150,.01),.10,.08),((0,1.105,.015),.200,.128),((0,1.020
 for k in (-1,1):
     for y,r in ((1.00,.024),(.945,.022),(.890,.020)):m.tube([V(k*.075,y-.005,.190),V(k*.165,y+.012,.140),V(k*.215,y+.030,.030),V(k*.170,y+.035,-.090)],r,C_,nu=6,nv=9,tag='rib',paint=flat_col((74,72,78),ao=.4,top=.7,noise=.10))
     m.box((k*.085,1.075,.150),(.080,.045,.026),C_,np.array([nz(V(1,k*.35,-k*.35)),nz(V(-k*.3,1,.35)),nz(V(k*.35,-.3,1))]),bev=.25,taper=(.92,.9),tag='plate',paint=flat_col((92,88,94),ao=.4,top=.7,noise=.10))
-CO=V(0,.930,.196);cn=nz(V(0,-.05,1));m.lathe(CO-cn*.02,cn,[(0,.118),(.028,.120),(.040,.113),(.042,.099),(.028,.095)],C_,nu=20,up=Y,tag='core',dens=1.4,nb=0,paint=flat_col((86,92,96),ao=.3,top=.6,noise=.08))
-def corep(o,H,W,hm,wm,r):v=np.linspace(0,1,H)[:,None,None]*np.ones((1,W,1));return np.array((255,255,255),np.float32)*(1-np.clip(v*2.4-1.35,0,1))+np.array((176,240,232),np.float32)*np.clip(v*2.4-1.35,0,1)
-m.lathe(CO+cn*.034,-cn,[(-.034,.0),(-.028,.040),(-.012,.074),(.012,.098)],C_,nu=18,up=Y,tag='glow',dens=1.4,nb=0,paint=Paint('leg1',fn=corep,grain=0,ao=0,top=0))
+CO=V(0,.930,.196);cn=nz(V(0,-.05,1));m.lathe(CO-cn*.02,cn,[(0,.108),(.028,.110),(.040,.103),(.042,.090),(.028,.086)],C_,nu=20,up=Y,tag='core',dens=1.4,nb=0,paint=flat_col((86,92,96),ao=.3,top=.6,noise=.08))
+def corep(o,H,W,hm,wm,r):   # 가운데만 희고 바깥으로 청록이 옅어져 테에 스며든다
+    v=np.linspace(0,1,H)[:,None,None]*np.ones((1,W,1));C=np.array(((255,255,255),(255,255,255),(120,232,218),(38,128,120),(24,52,52)),np.float32);T=(0,.26,.50,.76,1.);return np.stack([np.interp(v[...,0],T,C[:,k]) for k in range(3)],-1).astype(np.float32)
+m.lathe(CO+cn*.040,-cn,[(-.036,.0),(-.032,.022),(-.024,.042),(-.010,.062),(.008,.080),(.020,.090)],C_,nu=20,up=Y,tag='glow',dens=2.,nb=0,paint=Paint('leg1',fn=corep,grain=0,ao=0,top=0))
 i0=m.mark()
 for k in (-1,1):m.sweep([V(k*.150,.835,.070),V(k*.105,.790,.150),V(k*.045,.735,.180),V(0,.660,.165)],[nz(V(k*.5,1,0))]*4,[nz(V(k*.6,0,.8)),nz(V(k*.4,0,1)),Z,Z],[(.034,.016),(.042,.018),(.040,.018),(.022,.012)],[(-1,-.6),(0,-1),(1,-.6),(.8,.8),(-.8,.8)],{'body':1.},tag='belt',dens=1.4)
 m.paint('belt',i0,g=1.15,ao=.35,top=.5)
@@ -85,5 +86,5 @@ for k,c in enumerate(CB):
     d=nz(c[3]-c[2]);L={n[2]:1.};m.lathe(c[3]-d*.03,d,[(0,.024),(.006,.034),(.024,.034),(.028,.026),(.040,.026),(.044,.034),(.062,.033),(.068,.02)],L,nu=10,tag='plug',dens=1.2,paint=flat_col((120,112,110),ao=.3,top=.6))
     a=nz(np.cross(X,d));p=c[3]+d*.03;sg=1 if k!=2 else -1
     # 끝으로 갈수록 가늘고 흰 빛 가닥 둘: 갈라지지 않고 나란히 흐른다
-    for q_,(o_,l_,b_) in enumerate(((.012,.40,.12),(-.014,.28,-.05))):m.tube([p+a*o_*sg,p+d*l_*.28+a*(o_*1.5+b_*.10)*sg,p+d*l_*.60+a*(o_*1.8+b_*.45)*sg,p+d*l_*.84+a*(o_+b_*.95)*sg,p+d*l_+a*(o_+b_*1.7)*sg],[.022,.026,.020,.011,.002],L,nu=7,nv=16,up=X,flat=.55,tag='glow',paint=FP)
+    m.tube([p,p+d*.12+a*.012*sg,p+d*.25+a*.050*sg,p+d*.355+a*.125*sg,p+d*.375+a*.215*sg,p+d*.320+a*.275*sg,p+d*.255+a*.262*sg,p+d*.245+a*.218*sg],[.021,.023,.020,.016,.012,.008,.005,.002],L,nu=7,nv=24,up=X,flat=.6,tag='glow',paint=FP)
 if __name__=='__main__':print(m.M.tris(),len(m.M.parts))

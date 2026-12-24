@@ -1,11 +1,11 @@
 # 통과한 몹만 병합 묶음 위 가지에 옮긴다: python3 part.py <저장소> R2031 R2034 ...
 import sys,re,subprocess,shutil,os
-D=sys.argv[1];RS=sys.argv[2:];SRC='/tmp/hold';H=lambda p:open(SRC+'/'+p,encoding='utf8').read()
+D=sys.argv[1];RS=sys.argv[2:];SRC='/home/user/m0';H=lambda p:open(SRC+'/'+p,encoding='utf8').read()
 p='r96/client-source/mob-3d-hf-r1410.js';h=H(p);s=open(D+'/'+p,encoding='utf8').read()
 rows=[];PX={'R2031':216,'R2034':180,'R2036':215,'R2046':208}# 심사 때 화면 크기와 같게 잰 값
 for r in RS:
     ln=[l for l in h.split('\n') if re.search(r'\}\,// '+r+r'\b',l)];assert len(ln)==1,(r,ln);l=re.sub(r',fit:[\d.]+','',ln[0])
-    k=re.match(r'\s*(\w+):',l)[1];l=re.sub(r'(turn:\d+)',r'\1,px:%d'%PX.get(r,200),l,1);rows.append((r,k,l))
+    k=re.match(r'\s*(\w+):',l)[1];l=l if ',px:' in l else re.sub(r'(turn:\d+)',r'\1,px:%d'%PX.get(r,200),l,1);rows.append((r,k,l))
     s=re.sub(r'^ '+k+r':\{.*\n','',s,flags=re.M)
     if 1:s=s.replace('\n};// NEW3D 끝','\n'+l+'\n};// NEW3D 끝',1)
 def R(a,b):
