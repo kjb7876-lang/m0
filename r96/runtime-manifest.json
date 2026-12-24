@@ -34878,6 +34878,11 @@
       "sha256": "c68bc3dd0424d51b9c364d5a9921293e0130e26d4fd2759b46c75b0cbfabac5d"
     },
     {
+      "path": "assets/r1590/samong-p-boss-core-root.glb",
+      "bytes": 985220,
+      "sha256": "1064d9216111a4de882b2f678c9f5c27e2ff0aa234c325b54c87675e34341553"
+    },
+    {
       "path": "assets/r1590/samong-rc-boss-judge.glb",
       "bytes": 819032,
       "sha256": "9afc7351c2aff3e67fc2e373f65ff6e43e2f35bcf2a91ce5649d95b0f6b891e0"
@@ -34906,6 +34911,21 @@
       "path": "assets/r1590/samong-rg-boss-seventh-trumpet.glb",
       "bytes": 1241788,
       "sha256": "dfd2b108a1d80f997c07fa2460fecf47229fbe6ef5929b8d460506901788420b"
+    },
+    {
+      "path": "assets/r1590/samong-s01-boss-suture-lady.glb",
+      "bytes": 733020,
+      "sha256": "4c4fbf2a0d53331c70db1d81ce9848feb1d2bb584858f72ba7c4db84c249ae13"
+    },
+    {
+      "path": "assets/r1590/samong-s02-boss-patroller.glb",
+      "bytes": 393116,
+      "sha256": "934ca7a5b29021961f5c215588e5a3cbadfa8fcd5cf8c2c63f1732c0c521c4d0"
+    },
+    {
+      "path": "assets/r1590/samong-s03-boss-black-loop.glb",
+      "bytes": 738308,
+      "sha256": "d4c896271c910ef5d06dad325434ffb1b74d3d818ba2eeb1ac1839ad55def168"
     },
     {
       "path": "assets/r1590/u201-boss-war-manager.glb",
@@ -92829,8 +92849,8 @@
     },
     {
       "path": "boss3d-atelier-r1590.js",
-      "bytes": 117591,
-      "sha256": "12fdac5849ca9e8a5adfab2a04497f67d4ada14a85cc1ada89bb75e7e6d902d9"
+      "bytes": 122444,
+      "sha256": "9b34c4cbd4f9c7a19e5d2286a14b43943b6c644c9505b39e561cd021d1bcfd7b"
     },
     {
       "path": "boss3d-kinds-a.js",
@@ -92854,8 +92874,8 @@
     },
     {
       "path": "boss3d-kinds-e.js",
-      "bytes": 4006,
-      "sha256": "44f6d22aa774dfd62107af570a76162f8a9fd9077b31e4c7a32f08c25f7946af"
+      "bytes": 5808,
+      "sha256": "3d05727f83e36dc462cb5a7b335fe018d4b0d7200f8fe0d20f6201e1bfa80896"
     },
     {
       "path": "boss72-motion-r1342.js",
@@ -96898,8 +96918,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 19379,
-  "totalBytes": 2633692152,
+  "fileCount": 19383,
+  "totalBytes": 2636548471,
   "webHTMLSha256": "1f954061ceaddf2446b4f283dda056b0ac822ad51b07b5da26252910bdeb290d",
   "largest": [
     {
