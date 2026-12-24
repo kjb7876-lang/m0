@@ -104,7 +104,7 @@ function stroll(m,e,{t,free,sees,others}){if(!(e.speed>0))return null;if(!m.o){m
 
 // ── 보이는 것: 빛 바랜 몸 ── 멎은 동안만. 그림자·체력 줄은 그대로 둔다
 /* [채도, 밝기, 대비]. 눈먼 것은 대비를 낮춰 검은 몸도 흰 몸도 같은 잿빛으로 모은다(어둡게만 하면 검은 몸에서는 아무 일도 없어 보인다) */
-const TONE=Object.freeze({still:[.3,.9],grope:[.25,1.12,.6],topple:[.5,.92],snare:[.42,.86],retreat:[.55,.94]});let live=null;
+const TONE=Object.freeze({still:[.3,.9],grope:[.25,1,.68],topple:[.5,.92],snare:[.42,.86],retreat:[.55,.94]});let live=null;
 const hold=s=>{live=s||null;};
 /* 이 파일이 옮기는 중인 적인가. 줄 서서 기다리는 몹을 제자리에 붙잡는 손질(R425 plantTick)이 이 동안은 놓아준다 */
 const moves=e=>{const s=live;if(!s||s.way==='still')return false;const t=T();return t>=s.at-.1&&t<s.until&&s.set.has(e);};
