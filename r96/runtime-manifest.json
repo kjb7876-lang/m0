@@ -38454,18 +38454,18 @@
     },
     {
       "path": "assets/r2066/face.woff2",
-      "bytes": 98900,
-      "sha256": "b68daa3d9b5d0dc26362ddd3db686690ebcf715347bc60a6fb39e4223f993713"
+      "bytes": 101272,
+      "sha256": "830572f1f3211d5635aeb83b3e1ed352030403bd8dd7f06843ef8fb084788d82"
     },
     {
       "path": "assets/r2066/index.json",
-      "bytes": 2283,
-      "sha256": "cea57f832236b9d6325806486e95a392d5f945a8f015f9b74337d11be50a4d9e"
+      "bytes": 2284,
+      "sha256": "1d8874e815e0ad70bde302d758accde1400307ae962d2ccbf8057adbd84f876d"
     },
     {
       "path": "assets/r2066/ink.woff2",
-      "bytes": 72260,
-      "sha256": "d408dc3ed1f5098f74b7e65853c4646edd2ebd0d4d939aa50b78ac6d9206d5e2"
+      "bytes": 86964,
+      "sha256": "dc401154f9c2bfadadfe356145dbdf037916d4f021b33dd7795188234b390dad"
     },
     {
       "path": "assets/r2066/logo.webp",
@@ -38481,6 +38481,36 @@
       "path": "assets/r2066/title-poster.jpg",
       "bytes": 136835,
       "sha256": "603fd279c1ca4b8648639c25b64f0c3c92f72459c97e19a6aa24f9b7debdca26"
+    },
+    {
+      "path": "assets/r2069/OFL.txt",
+      "bytes": 17637,
+      "sha256": "0909126332008dab83bd5340bf3b592741ef8e08a032ad9dc9361462551f98ec"
+    },
+    {
+      "path": "assets/r2069/hanja-400.woff2",
+      "bytes": 22120,
+      "sha256": "658492188f6fbde8c99a405e46ae007d0f3e0d7ba2783246d26a767f1c38836e"
+    },
+    {
+      "path": "assets/r2069/hanja-700.woff2",
+      "bytes": 22784,
+      "sha256": "f896a431aa9cc17ad4a6075f7af0136660b9350c77c72429db976192bc1f54d0"
+    },
+    {
+      "path": "assets/r2069/index.json",
+      "bytes": 1789,
+      "sha256": "49e097a167b98473491be16147f94090ffa9b83b53b1b4d0545dac37c2bed4f8"
+    },
+    {
+      "path": "assets/r2069/myeongjo-400.woff2",
+      "bytes": 337440,
+      "sha256": "73dfe55cfaddb46982703331e6419433a19bc0e0ddd6ee397f7ad9a184101fd3"
+    },
+    {
+      "path": "assets/r2069/myeongjo-700.woff2",
+      "bytes": 367640,
+      "sha256": "14ff54bc45d309d5278d33a2e262a4e94020d44aeb2b0b9153e8d275d49c7692"
     },
     {
       "path": "assets/r207/organic/cliff_contact_shadow_01.png",
@@ -90419,8 +90449,13 @@
     },
     {
       "path": "first-face-r2066.js",
-      "bytes": 33630,
-      "sha256": "d5754342d256fe8fef844939997c0d0670f736680af4122f92e27ad7cd6cdc5e"
+      "bytes": 34150,
+      "sha256": "f2345b8cf7d65cc8d0cb03c90ec0e0fa2073e5672cfa84342acf7a51fe54bdb5"
+    },
+    {
+      "path": "first-hud-r2069.js",
+      "bytes": 15759,
+      "sha256": "0acbbc08090e904e368516bd549f233bd2a768c09e8d52a165d5d6527c476552"
     },
     {
       "path": "first-tale-r2067.js",
@@ -91009,8 +91044,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6601130,
-      "sha256": "e63b2040306ddbddd3576212fbfa3409ef14faf6c57702f173dd628fdabd6f4a"
+      "bytes": 6601474,
+      "sha256": "897153e41101eddf2355e924e801319158e786ec0bb49f2fa4e88ab2da77a0c6"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -92009,8 +92044,8 @@
     },
     {
       "path": "polish-r101.js",
-      "bytes": 72242,
-      "sha256": "1308d97a3ab3926a1e5a562e35b79c65747dd4b2a7ad9579dc268c3c53eccf4e"
+      "bytes": 72309,
+      "sha256": "800c1793e796842ab8284cf2868a9440223cdfc9ef968fddb3574300dff82a7d"
     },
     {
       "path": "portal-interaction-r83.js",
@@ -93183,9 +93218,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18636,
-  "totalBytes": 2528517070,
-  "webHTMLSha256": "e63b2040306ddbddd3576212fbfa3409ef14faf6c57702f173dd628fdabd6f4a",
+  "fileCount": 18643,
+  "totalBytes": 2529320247,
+  "webHTMLSha256": "897153e41101eddf2355e924e801319158e786ec0bb49f2fa4e88ab2da77a0c6",
   "largest": [
     {
       "path": "index.html",

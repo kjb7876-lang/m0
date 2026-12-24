@@ -146,6 +146,8 @@ function apply(){if(busy)return;const p=panel(),m=$('modal');if(!p||!m)return;bu
  if(k==='T')title(p);else if(k==='B')veil(p,true);else if(k==='V')veil(p,false);else if(k==='W')art(p,(G(()=>{const S=window.__STORYWORLD_SAVE_SLOTS_R73__,i=S.inspect();return i.operation==='new'?null:regionById[S.read(i.pending??i.active).zone];})||G(()=>regionById.hub))?.map);else if(k==='D')diff(p);
  }catch(e){fail(e);}finally{busy=false;if(ob)ob.takeRecords();}}
 // ── 가림막이 걷힐 때 옅어지기 ── R1138 이 치우는 한 장을 그대로 받아 .55초 동안 옅게(지역 그림이 같으므로 이어져 보인다)
+// 가림막(R1138)은 불러오는 창의 그 순간 모습을 굳혀 옮긴다. 이름이 막 떠오르던 참이면 옅고 12px 낮은 채로 굳으므로 다 떠오른 모습으로 맞춘다(R2069 이름 카드와 같은 자리).
+function carry(node){for(const e of node.querySelectorAll('h2')){e.style.setProperty('opacity','1','important');e.style.setProperty('transform','none','important');}}
 function fade(node){if(!prefs.veil||still())return;for(const o of document.querySelectorAll('.r2066fade'))o.remove();node.removeAttribute('id');node.className='r2066fade';for(const s of node.querySelectorAll('style'))s.remove();
  node.style.pointerEvents='none';document.body.appendChild(node);stats.fades++;
  // 걷힌 바로 뒤 몇 장면은 무거워 멈칫할 수 있다 → 실제 시간이 아니라 그려진 장면 기준(한 장면에 많아야 50ms)으로 옅게 해, 끊긴 사이에 툭 사라지지 않게 한다.
@@ -155,7 +157,7 @@ const list=()=>[...panel().querySelectorAll('.hospitalStartButtons50>button:not(
 function onKey(e){try{if(cur==='T'&&e.code==='Escape'){const d=panel().querySelector('details.r1015TitleMore[open]');if(d){d.open=false;$('x2066more')?.focus();e.preventDefault();e.stopImmediatePropagation();}return;}if(cur!=='T'||e.ctrlKey||e.metaKey||e.altKey||!/^Arrow(Up|Down)$/.test(e.code))return;if(/^(INPUT|SELECT|TEXTAREA)$/.test(e.target?.tagName||''))return;const l=list();if(!l.length)return;const i=l.indexOf(document.activeElement),d=e.code==='ArrowDown'?1:-1;
  l[i<0?(d>0?0:l.length-1):(i+d+l.length)%l.length].focus();stats.keys++;e.preventDefault();e.stopImmediatePropagation();}catch(x){fail(x);}}
 function install(){const p=panel(),m=$('modal');if(!p||!m||typeof MutationObserver!=='function')return;css();ob=new MutationObserver(apply);ob.observe(p,{childList:true,subtree:true,attributes:true,attributeFilter:['disabled']});ob.observe(m,{attributes:true,attributeFilter:['class']});
- new MutationObserver(rs=>{for(const r of rs)for(const n of r.removedNodes)if(n.nodeType===1&&n.id==='r1138Curtain'&&n.dataset.r1138==='1'&&!G(()=>modal||loading||storyScene,false))try{fade(n);}catch(e){fail(e);}}).observe(m.parentNode,{childList:true});
+ new MutationObserver(rs=>{for(const r of rs)for(const n of r.addedNodes)if(n.nodeType===1&&n.id==='r1138Curtain')try{carry(n);}catch(e){fail(e);}for(const r of rs)for(const n of r.removedNodes)if(n.nodeType===1&&n.id==='r1138Curtain'&&n.dataset.r1138==='1'&&!G(()=>modal||loading||storyScene,false))try{fade(n);}catch(e){fail(e);}}).observe(m.parentNode,{childList:true});
  // 함께 하기 판은 바깥을 누르거나 Esc 로도 닫힌다
  window.addEventListener('pointerdown',e=>{if(cur!=='T')return;const d=panel().querySelector('details.r1015TitleMore[open]');if(d&&!d.contains(e.target)&&e.target?.id!=='x2066more')d.open=false;},true);
  window.addEventListener('keydown',onKey,true);apply();}

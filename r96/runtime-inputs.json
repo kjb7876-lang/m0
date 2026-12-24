@@ -17846,7 +17846,14 @@
     "assets/r2066/logo.webp",
     "first-tale-r2067.js",
     "assets/r2066/title-loop.mp4",
-    "assets/r2066/title-poster.jpg"
+    "assets/r2066/title-poster.jpg",
+    "first-hud-r2069.js",
+    "assets/r2069/OFL.txt",
+    "assets/r2069/index.json",
+    "assets/r2069/myeongjo-400.woff2",
+    "assets/r2069/myeongjo-700.woff2",
+    "assets/r2069/hanja-400.woff2",
+    "assets/r2069/hanja-700.woff2"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -18921,5 +18928,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "a843aaf4842d7d0ad1e9d5c3d138aee00ce627ac70cae6d917581e44882ee72b"
+  "runtimeManifestSHA256": "9acc4e9d88e61fb06e34fed65a7227eb8c16d27145f519f8e6a9afeeb7511e6d"
 }

@@ -1,0 +1,109 @@
+// R2069 — 첫 30분의 게임 중 화면(위·아래 띠, 지역 이름 카드, 때가 되면 나오는 표시). 사용자 2026-12-24 "첫30분초고품질작업까지".
+//  새 플레이어 눈으로 본 문제: 위·아래 띠가 네모난 남색 막대로 화면과 따로 놀고, 지역 이름은 불러오는 화면의 큰 붓글씨가 사라진 뒤 작은 글씨로 스쳐 가며,
+//   오프닝이 있는 첫 지역에서는 그 이름마저 오프닝에 가려 못 봤다. '패시브 강화 · 0', 'EGO 준비', '받는 피해 ×6.66 · 긴장'은 아무 일도 없을 때부터 떠 있었다.
+//  ① 지역 이름 카드: 불러오는 화면(R2066)의 이름과 같은 자리·같은 크기로 이어받아, 그림이 옅어져도 이름은 남았다가 진다. 오프닝·창이 떠 있으면 기다렸다가 띄운다.
+//     카드가 떠 있는 동안 아래 띠는 물러나고, 카드가 지면 돌아온다(싸움이 붙으면 바로 돌아온다).
+//  ② 띠: 선과 상자를 걷고 장면이 어둠으로 번지는 바탕으로. 게임 중에는 로고 자리를 지역 이름(붓글씨)이 맡는다. 작은 글씨는 11px 이상.
+//  ③ 때가 되면 나오는 표시: 강화할 점수가 생기면 '패시브 강화', EGO 가 돌면 남은 시간, 맞거나 싸우는 중이면 받는 피해 배수. 아래 띠에 마우스를 올리면 모두 보인다.
+//  글·수치·단추 동작은 그대로다. 끄기: localStorage 'storyworld.r2069.hud' = 'off'. 점검: __STORYWORLD_FIRST_HUD_R2069__.inspect()
+(()=>{'use strict';
+if(typeof window==='undefined'||window.__STORYWORLD_FIRST_HUD_R2069__)return;
+const REV='R2069-first-hud-1',KEY='storyworld.r2069.hud',D=document,W=window;
+const G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}},$=id=>D.getElementById(id);
+const stats={cards:0,held:0,requeued:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e&&e.message||e).slice(0,160);};
+let on=G(()=>localStorage.getItem(KEY),null)!=='off';
+const INK='"SWInk","Nanum Brush Script","Nanum Myeongjo",serif',SERIF='"Nanum Myeongjo","SWFace","Noto Serif KR",AppleMyungjo,Batang,serif';
+// 붓글씨 글꼴(assets/r2066/ink.woff2)에 들어 있는 글자. scripts/build-title-logo-r2066.py 가 고쳐 쓰고 검사(r2069)가 글꼴과 대조한다. 이름에 없는 글자가 하나라도 있으면 섞이지 않게 통째로 명조로.
+const GLYPHS=/*INK*/' !"#$%&\'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~·×–—‘’“”…←↑→↓가각간갈감강개객거건검것게겨격결겸겹경곁계고골곱공과관광괴교구국군굴굵궁권귀그금급기긴길꺼께꿰끊끝끼나난날남내너네년노눈뉴는늘늪님다닥단닫달담당대더던덩도독돌동되된두둥뒤드든들등디따뜻라락란람랑래랫러런렌려련령례로록론료룸르른리린림립마막만말맘망매맨머먹면명모목몬못몽묘무묶문물미민밀밑바반발밤방밭배백버번벙벨벽병보복봉부북분불붉붕블비빈빌빗빛빼뿌뿐뿔사산살상새색생샹서석선설섯성세소속손솔송쇄수순술슐스승시식신실심쓴아악안않앗앙액약양어억얼업없에여역연열예오옥온와왕우울웅원웠위유윤융으은을음의이인일입잇자작잔잘잠장재쟁전점정제존종주죽줄중지직진집째쪽차착찰찻창찾책처천철첫청체초최추축출층치친침카캡커컵코콘크타탁탄탐탑태터턱테텔템토통트파판팔페편평폐폭폼표풀풍플피필하학한함합해허험현형호화환회후휘흑흘힌힐'/*END*/;
+const inky=s=>[...String(s||'')].every(c=>GLYPHS.includes(c));
+const H='html.r2069:not(#_h):not(#_u) ',PC=H+'body:not(.mobile-live-r63) ',MO=H+'body.mobile-live-r63 ',DK='6,7,9';/* :not(#…) 는 R1085 먹빛 띠 규칙(아이디 하나)보다 세게 */
+const css=[
+ // ── 위 띠 ──
+ [PC+'header',`background:linear-gradient(rgba(${DK},.96),rgba(${DK},.9))!important;border:0!important;box-shadow:none!important`],
+ [H+'body:not(.r376cine) #stage::before',`content:"";position:absolute;left:0;right:0;top:0;height:58px;z-index:2;pointer-events:none;background:linear-gradient(rgba(${DK},.9),rgba(${DK},.55) 38%,rgba(${DK},0))`],
+ [MO+'#stage::before','display:none'],
+ [PC+'#phase1-labels','clip-path:inset(30px 0 104px 0)'],
+ [PC+'header .brand','display:none!important'],
+ [PC+'header .region','column-gap:10px;row-gap:0;align-content:center;align-items:center'],
+ [PC+'header #regionName',`font:400 26px/25px ${INK}!important;color:#f4e7cb!important;letter-spacing:.01em!important;text-shadow:0 0 14px #000!important;padding:0 2px 0 0`],
+ [PC+'header #regionName.x-plain',`font:700 18px/25px ${SERIF}!important`],
+ [PC+'header #r313Bgm',`font:400 12px/1.4 ${SERIF}!important;color:#978a72!important;background:none!important`],
+ [PC+'#quest.r93-dock',`border:0!important;background:none!important;padding:0!important`],
+ [PC+'#quest.r93-dock #questInlineSummary',`font:700 12.5px/15px ${SERIF}!important;color:#d3b980!important;letter-spacing:.01em;white-space:nowrap!important`],
+ [PC+'header .topnav button',`background:rgba(20,17,15,.55)!important;border:1px solid rgba(147,124,84,.42)!important;border-radius:1px!important;box-shadow:none!important;color:#dccfb4!important;font-family:${SERIF}!important;font-weight:700`],
+ [PC+'header .topnav button:hover,'+PC+'header .topnav button:focus-visible','border-color:#d6ad67!important;color:#fff1d2!important;filter:none!important'],
+ // ── 아래 띠 ──
+ [PC+'footer',`background:linear-gradient(rgba(${DK},0),rgba(${DK},.7) 34%,rgba(${DK},.94) 78%)!important;border:0!important;box-shadow:none!important;transition:opacity .7s ease`],
+ [PC+'#heroCard','align-items:center!important;flex:1 1 0!important;width:auto!important;min-width:284px'],[PC+'#heroStats','flex:0 0 205px!important'],[PC+'.hotbar','flex:none'],[PC+'.footRight','flex:1 1 0!important;min-width:182px!important;max-width:none!important;margin:0!important;align-items:flex-end!important'],[PC+'.footRight #upgradeBtn','min-width:182px'],
+ [PC+'#heroStats','position:relative;overflow:visible'],
+ [PC+'#heroName',`font:700 15px/17px ${SERIF}!important;color:#f1e4c8!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis`],
+ [PC+'#heroStats>.r93-orbs','margin:3px 0 5px!important'],
+ [PC+'#heroStats>#xpText','position:absolute!important;left:0;right:0;bottom:7px;margin:0!important;font-size:11px!important;line-height:13px;white-space:nowrap;text-shadow:0 0 4px #000,0 0 4px #000;pointer-events:none'],
+ [PC+'#heroStats>.bar.xp','height:3px!important;margin:0!important;border:0!important;background:rgba(147,124,84,.28)!important'],[PC+'#heroStats>.bar.xp i','background:#d6ad67!important'],
+ [PC+'#hpBandR1440',`position:absolute!important;left:142px;top:32px;width:76px;margin:0!important;white-space:normal!important;text-align:left!important;font:700 11.5px/15px ${SERIF}!important;text-shadow:0 0 5px #000`],
+ [PC+'.r93-orb b','font-size:11px!important;letter-spacing:-.02em'],
+ [PC+'#r376Pf .glow','bottom:0!important'],
+ [PC+'.skill kbd,'+PC+'#story-wer-controls.r160-bar .skill kbd','font-size:11px!important;line-height:12px;color:#b7a788!important'],[PC+'.skill .label','font-size:11px!important;line-height:13px;letter-spacing:-.03em;white-space:nowrap'],
+ [PC+'.skill','background:rgba(14,12,13,.72)!important;border:1px solid rgba(147,124,84,.36)!important;border-radius:2px!important'],
+ [PC+'.skill:hover,'+PC+'.skill:focus-visible,'+PC+'.skill.r93-on','border-color:#d6ad67!important'],
+ [PC+'.footRight #awakeText,'+PC+'.footRight #buildText','font-size:11.5px!important;line-height:15px!important'],
+ [PC+'.footRight #upgradeBtn',`font:700 13px/1.3 ${SERIF}!important;padding:6px 10px!important;border-radius:1px!important;background:rgba(74,53,20,.62)!important;border:1px solid #c0924c!important;color:#ffe9bd!important`],
+ // ── 때가 되면 나오는 표시 ──
+ [H+'#hpBandR1440,'+PC+'.footRight #upgradeBtn,'+PC+'.footRight #awakeText','transition:opacity .4s ease,visibility 0s'],
+ [H+'.x2069off','opacity:0!important;visibility:hidden!important;transition:opacity .4s ease,visibility 0s .4s!important'],
+ [PC+'footer:hover .x2069off','opacity:1!important;visibility:visible!important;transition:opacity .2s ease!important'],
+ // ── 지역 이름 카드(R2066 불러오는 화면의 이름과 같은 자리·크기) ──
+ [H+'#stage #banner',`position:absolute!important;inset:auto 4vw calc(15.5vh - var(--x2069b,0px)) max(5.2vw,calc(env(safe-area-inset-left) + 16px))!important;width:auto!important;max-width:none!important;margin:0!important;padding:0!important;transform:none!important;background:none!important;border:0!important;text-align:left!important;pointer-events:none;opacity:0!important;transition:opacity .8s ease!important;z-index:21`],
+ [H+'#stage #banner.x-on','opacity:1!important;transition:opacity .6s ease!important'],[H+'#stage #banner.x-now','transition:none!important'],
+ [H+'#banner>.x-nm',`display:block;color:#fbf1dd;font:400 clamp(46px,7.4vw,124px)/1.02 ${INK};letter-spacing:.01em;text-shadow:0 4px 22px #000,0 0 60px #000a;word-break:keep-all`],
+ [H+'#banner>.x-nm.x-plain',`font:700 clamp(30px,4.4vw,72px)/1.2 ${SERIF}`],
+ [H+'#banner>small',`position:absolute;left:.2vw;bottom:calc(1.5vh + clamp(48px,7.8vw,130px));display:block;margin:0!important;color:#e2bd7c!important;font:700 clamp(13px,1.2vw,19px)/1.4 ${SERIF}!important;letter-spacing:.14em!important;text-shadow:0 1px 10px #000;white-space:nowrap`],[H+'#banner>small i','font-style:normal;color:#b9ab94;letter-spacing:.04em;margin-left:12px'],
+ [H+'body.x2069card footer','opacity:0!important;transition:opacity .25s ease!important'],
+ [MO+'#heroCard,'+MO+'#mobileMapR74','transition:opacity .6s ease'],[H+'body.mobile-live-r63.x2069card #heroCard,'+H+'body.mobile-live-r63.x2069card #mobileMapR74,'+H+'body.x2069card #noticeShelfR63R2>*','opacity:0!important;transition:opacity .25s ease'],
+ // ── 휴대폰 ──
+ [MO+'#noticeShelfR63R2',`border:0!important;background:linear-gradient(rgba(${DK},.97),rgba(${DK},1))!important`],
+ [MO+'#mobileMapR74',`font:700 13px/1.3 ${SERIF}!important;color:#eadcbc!important;background:linear-gradient(90deg,rgba(${DK},.82),rgba(${DK},.5) 70%,rgba(${DK},0))!important;border:0!important;border-left:2px solid #c0924c!important;border-radius:0!important`],
+ [MO+'#heroCard.mobile-hud-r63',`background:radial-gradient(90% 90% at 30% 60%,rgba(${DK},.78),rgba(${DK},0))!important;border:0!important`],
+ // ── 나침반 ──
+ [H+'#navCompassR100 .label',`font:700 12px/1.35 ${SERIF}!important;color:#eadcbc!important;word-break:keep-all`],[H+'#navCompassR100 .dist','font-size:11px!important'],[H+'#navCompassR100 .guideR101','font-size:11px!important;line-height:1.3;color:#a3b59b!important;white-space:nowrap'],[H+'#navCompassR100.guideOn .guideR101','color:#f0c675!important'],
+].map(([s,d])=>s+'{'+d+'}').join('\n')+'\n@media (min-width:1700px) and (min-height:900px){'+PC+'footer{zoom:1.2}'+PC+'header #regionName{font-size:30px!important;line-height:26px!important}'+PC+'#quest.r93-dock #questInlineSummary{font-size:14px!important}}'
+ +'\n@media (prefers-reduced-motion:reduce){'+H+'#stage #banner,'+H+'footer{transition-duration:.01s!important}}';
+const face=(f,w,x)=>`@font-face{font-family:"Nanum Myeongjo";font-weight:${w};src:url(./assets/r2069/${f}-${w}.woff2) format("woff2");font-display:swap${x||''}}`;/* 나눔명조에는 한자가 없어 게임 글의 한자만 본명조에서 */
+const FACE=[400,700].map(w=>face('myeongjo',w)+face('hanja',w,';unicode-range:U+4E00-9FFF')).join('');
+function style(){D.documentElement.classList.toggle('r2069',on);if(on&&!$('r2069Css')){const s=D.createElement('style');s.id='r2069Css';s.textContent=FACE+css;(D.head||D.documentElement).appendChild(s);}}
+const flag=(e,c,v)=>{if(e&&e.classList.contains(c)!==v)e.classList.toggle(c,v);};
+// ── 지역 이름 카드 ──
+const HOLD=2300,LIMIT=25000;let want=null,show=null;
+const video=()=>!!D.querySelector('#r309v,#r309,#r368v,#r369v,#r372v'),curtain=()=>!!$('r1138Curtain')||!!D.querySelector('.r2066fade');
+const covered=()=>video()||G(()=>!!loading,false)||G(()=>!!modal,false)||G(()=>!!storyScene,false);
+const fight=()=>G(()=>!!room.engaged,false)||D.body.classList.contains('r420-combat');
+function dress(){const b=$('banner');if(!b)return null;let nm=b.querySelector(':scope>.x-nm'),sm=b.querySelector(':scope>small');
+ if(!nm){const t=[...b.childNodes].filter(n=>n.nodeType===3);nm=D.createElement('b');nm.className='x-nm';nm.textContent=t.map(n=>n.data).join('').trim();for(const n of t)n.remove();b.insertBefore(nm,b.firstChild);}
+ flag(nm,'x-plain',!inky(nm.textContent));
+ if(sm&&!sm.dataset.r2069){sm.dataset.r2069='1';const m=/^(\S+?부)\s+[—–-]\s+(.+)$/.exec(sm.textContent.trim());if(m){sm.textContent=m[1]+' ';const i=D.createElement('i');i.textContent=m[2];sm.appendChild(i);}}
+ return nm.textContent?b:null;}
+function low(){const s=$('stage')?.getBoundingClientRect();if(s)D.documentElement.style.setProperty('--x2069b',Math.max(0,Math.round(innerHeight-s.bottom))+'px');}
+function hide(b){if(b)flag(b,'x-now',false),flag(b,'x-on',false);flag(D.body,'x2069card',false);show=null;}
+function frame(t){try{const b=$('banner');
+ if(want&&!show){const z=G(()=>room.id,null);if(t-want.at>LIMIT||z!==want.zone&&!G(()=>loading,false)){want=null;}
+  else if(z===want.zone&&!covered()){if(dress()){low();const now=curtain();flag(b,'x-now',now);flag(b,'x-on',true);show={zone:z,k:0,last:t,at:t};stats.cards++;if(now)stats.held++;if(!fight())flag(D.body,'x2069card',true);}want=null;}}
+ else if(show){
+  if(covered()||G(()=>room.id,null)!==show.zone){const again=G(()=>room.id,null)===show.zone&&show.k<HOLD*.6;const z=show.zone;hide(b);if(again){want={zone:z,at:t};stats.requeued++;}}
+  // 막 걷힌 뒤에는 장면이 끊길 수 있다 → 한 장면에 많아야 50ms 로 세어, 끊긴 사이에 이름이 사라지지 않게 한다
+  else{if(!curtain())show.k+=Math.min(50,Math.max(0,t-show.last));show.last=t;if(curtain())show.at=t;if(show.k>120)flag(b,'x-now',false);if(fight())flag(D.body,'x2069card',false);if(show.k>=HOLD||t-show.at>9000)hide(b);}}
+ }catch(e){fail(e);want=null;try{hide($('banner'));}catch(_){}}
+ if(want||show)requestAnimationFrame(frame);else running=false;}
+let running=false;
+function queue(){want={zone:G(()=>room.id,null)||G(()=>zone,null),at:performance.now()};if(show)hide($('banner'));if(!running){running=true;requestAnimationFrame(frame);}}
+if(typeof banner==='function'){const base=banner;banner=function(...a){const r=base.apply(this,a);if(on)try{queue();}catch(e){fail(e);}return r;};}
+// ── 때가 되면 나오는 표시 ──
+let hp=0,hurt=-1e9;
+function sweep(){try{if(!on)return;const t=performance.now(),p=G(()=>player,null);
+ flag($('upgradeBtn'),'x2069off',/· 0$/.test($('upgradeBtn')?.textContent||''));flag($('awakeText'),'x2069off',/^EGO 준비$/.test($('awakeText')?.textContent||''));
+ if(p){const h=+p.hp||0;if(h<hp-.5)hurt=t;hp=h;const full=G(()=>h>=maxHP()*.995,false);flag($('hpBandR1440'),'x2069off',!(fight()||!full&&h>0||t-hurt<4000));}
+ const n=$('regionName');if(n)flag(n,'x-plain',!inky(n.textContent));
+ }catch(e){fail(e);}}
+style();setInterval(sweep,200);sweep();
+function set(v){on=!!v;G(()=>on?localStorage.removeItem(KEY):localStorage.setItem(KEY,'off'));style();if(!on){want=null;hide($('banner'));for(const e of D.querySelectorAll('.x2069off'))e.classList.remove('x2069off');}else sweep();return on;}
+W.__STORYWORLD_FIRST_HUD_R2069__=Object.freeze({revision:REV,KEY,GLYPHS,inky,set,inspect:()=>({revision:REV,on,want:want&&want.zone,show:show&&show.zone,stats:{...stats},lastError})});
+})();

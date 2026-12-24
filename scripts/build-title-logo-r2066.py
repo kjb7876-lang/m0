@@ -104,15 +104,19 @@ FACE = '''처음부터 시작이어하기게임으로 돌아가기무한 생존�
 def fonts():
     import json, re, subprocess
     names = ''.join(sum(json.loads((ROOT / 'r96/qa/r2066/region-names.json').read_text()), []))
-    src = ''.join(re.findall('[가-힣]', ''.join(p.read_text() for p in sorted((ROOT / 'r96/client-source').glob('first-*-r20*.js')))))
+    more = ''.join(json.loads((ROOT / 'r96/qa/r2069/samong-names.json').read_text()))  # 사몽 구역 이름(R2069 이름 카드·위 띠)
+    src = ''.join(re.findall('[가-힣]', ''.join(re.sub(r'/\*INK\*/.*?/\*END\*/', '', p.read_text(), flags=re.S) for p in sorted((ROOT / 'r96/client-source').glob('first-*-r20*.js')))))
     # 오프닝 위에 얹는 프롤로그 원문(R2067) — 정본 자료에서 바로 읽는다
     canon = (ROOT / 'r96/client-source/story-canon-r106-data.js').read_text(); tale = json.loads(re.search(r'"prologue":(\{.*?\})', canon, re.S).group(1))
     src += tale['pre'] + tale['post']
     ascii_ = ''.join(map(chr, range(32, 127))) + '·—–…×+←→↑↓“”‘’'
-    for out, font, text in (('ink', 'EastSeaDokdo-Regular', names + '이지노말하드기억을 잇는 중' + ascii_), ('face', 'NanumMyeongjo-Bold', names + FACE + src + ascii_)):
+    for out, font, text in (('ink', 'EastSeaDokdo-Regular', names + more + '이지노말하드기억을 잇는 중' + ascii_), ('face', 'NanumMyeongjo-Bold', names + FACE + src + ascii_)):
         chars = ''.join(sorted(set(text) - {'\n'})); f = OUT / f'{out}.woff2'
         subprocess.run([sys.executable, '-m', 'fontTools.subset', str(FD / f'{font}.ttf'), '--text=' + chars, '--flavor=woff2', '--layout-features=*', '--obfuscate-names', f'--output-file={f}'], check=True)
         print(out, len(chars), f.stat().st_size)
+        if out == 'ink':  # 이름 카드가 '글꼴에 없는 글자'를 알아보게 글자 목록을 코드에도 적는다
+            h = ROOT / 'r96/client-source/first-hud-r2069.js'; t = h.read_text(); lit = "'" + chars.replace('\\', '\\\\').replace("'", "\\'") + "'"
+            h.write_text(re.sub(r'/\*INK\*/.*?/\*END\*/', lambda _: '/*INK*/' + lit + '/*END*/', t, count=1, flags=re.S))
 
 def index():
     # 출처·해시 기록(검사 r2066 이 배포 목록과 대조)
