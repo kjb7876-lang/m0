@@ -80,9 +80,8 @@
   if(spec?.calm){const m=document.createElement('canvas');m.width=m.height=1;const q=m.getContext('2d');q.drawImage(c,0,0,S,S,0,0,1,1);const d=q.getImageData(0,0,1,1).data;g.globalAlpha=spec.calm;g.fillStyle='rgb('+d[0]+','+d[1]+','+d[2]+')';g.fillRect(0,0,S,S);g.globalAlpha=1;}
   const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.wrapS=t.wrapT=T.RepeatWrapping;if(zoom>1)t.repeat.set(1/zoom,1/zoom);t.anisotropy=Math.min(8,r.renderer?.capabilities?.getMaxAnisotropy?.()||1);t.userData.r118Tile=true;r.spatialResources?.add(t);return t;}
  // R1740 벽 그림 비율: 엔진은 벽의 세로를 옛 r74 벽 조각의 가로세로 비율로 편다. 대장간풍 조각은 85×291 이라 정사각형 벽 그림이 위아래로 3.4배 늘어나 아래 29% 만 보였다
- //  → 그 비율만큼 되돌린다. ep1b06(맘몬 금고)은 사용자 승인 없이 바꾸지 않는 지역이라 예전 그대로 둔다.
- const WALL_AS_IS=new Set(['ep1b06']);
- const wallRepeat=art=>{const q=art?.wallRect,k=q&&q[2]>0&&q[3]>0?q[3]/q[2]:1;return[1,WALL_AS_IS.has(art?.r118Tiles?.id)||!Number.isFinite(k)||Math.abs(k-1)<.02?1:k];};
+ //  → 그 비율만큼 되돌린다(맘몬의 금고 ep1b06 도 2026-12-24 사용자 지시로 다른 지역과 같게).
+ const wallRepeat=art=>{const q=art?.wallRect,k=q&&q[2]>0&&q[3]>0?q[3]/q[2]:1;return[1,!Number.isFinite(k)||Math.abs(k-1)<.02?1:k];};
  function paint(r,art){const spec=art?.r118Tiles;if(!spec||!prefs.tiles)return;const stone=r.stoneMaterial,wall=r.wallMaterial,back=art.r59Backdrop?null:r.backgroundMaterial;let tries=0;
   const apply=image=>{if(r.disposed||r.stoneMaterial!==stone)return;
    // R99 paints its own ground asynchronously for open regions; let it finish so this look is the last word.

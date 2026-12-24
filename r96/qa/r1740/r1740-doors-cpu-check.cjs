@@ -5,9 +5,9 @@
 const fs=require('fs'),path=require('path'),vm=require('vm'),{execFileSync}=require('child_process');
 const {ROOT,src,engine}=require('./lib.cjs');
 const rows=[];const ok=(n,p,d)=>{rows.push(!!p);console.log((p?'ok   ':'FAIL ')+n+(p||d===undefined?'':' :: '+JSON.stringify(d).slice(0,500)));};
-const WANT=['hando01','hando02','hando03','murder01','murder02','murder04','murder03','cult01','cult02','cult05','cult06','cult03','cult04','kair01','kair04','kair05','kair06','kair07','kair08','kair09','kair10','kair02','kair03','last304','last305','last301','last303','u203','u206','u205','u204','u202','u201','ep1b09','ep1b08','ep1b07','ep1b05','ep1b04','ep1b03','ep1b02','ep1b01','ep1a11','ep1a10','ep1a09b','ep1a09','dist06','dist05','dist04','dist03','dist02','dist01','dist00'];
+const WANT=['hando01','hando02','hando03','murder01','murder02','murder04','murder03','cult01','cult02','cult05','cult06','cult03','cult04','kair01','kair04','kair05','kair06','kair07','kair08','kair09','kair10','kair02','kair03','last304','last305','last301','last303','u203','u206','u205','u204','u202','u201','ep1b09','ep1b08','ep1b07','ep1b06','ep1b06b','ep1b05','ep1b04','ep1b03','ep1b02','ep1b01','ep1a11','ep1a10','ep1a09b','ep1a09','dist06','dist05','dist04','dist03','dist02','dist01','dist00'];
 const E=engine(),D=E.A.data,Z=D.zone,file=p=>path.join(ROOT,'r96/runtime-text',p),has=Object.keys(Z).filter(id=>Z[id].door);
-ok('1~8부 쉰두 지역에 제 문 그림이 있다',WANT.every(id=>Z[id]?.door),WANT.filter(id=>!Z[id]?.door));
+ok('1~8부 쉰네 지역에 제 문 그림이 있다',WANT.every(id=>Z[id]?.door),WANT.filter(id=>!Z[id]?.door));
 ok('두 지역이 같은 문을 쓰지 않는다',new Set(has.map(id=>Z[id].door)).size===has.length&&has.length>=6,has.length);
 const bytes=has.map(id=>fs.existsSync(file(Z[id].door))?fs.readFileSync(file(Z[id].door)):Buffer.alloc(0));
 ok('문 그림 파일이 있고 서로 다른 그림이다',bytes.every(b=>b.length>8000)&&new Set(bytes.map(b=>b.toString('base64'))).size===has.length,has.filter((id,i)=>bytes[i].length<=8000));
@@ -22,6 +22,7 @@ const room=id=>({id,layer:'STORY'});
 {const t=theme({ready:false});ok('그림이 아직이면 읽기만 부탁하고 예전 문짝',t.leaf(room('cult01'))===null&&t.want.length===1&&t.want[0]===Z.cult01?.door,t.want);}
 ok('꾸밈을 끄면 예전 문짝',theme({set:{off:true}}).leaf(room('cult01'))===null);ok('문 양식을 끄면 예전 문짝',theme({off:true}).leaf(room('cult01'))===null);ok('꾸밈 모듈이 없어도 멈추지 않는다',theme({bare:true}).leaf(room('cult01'))===null);
 // 문틀: 반반으로 갈린 벽 그림(cult05)은 어두운 벽돌 쪽만
+{const f=D.look.ep1b06b?.frame;ok('눈보라 속의 소년은 문틀을 통나무 자리에서만 뜬다(벽 그림 맨 위 빈 띠·눈 줄·창문을 떠서 새까만 판으로 보이지 않게)',Array.isArray(f)&&f.length===4&&f[0]>=1400&&f[0]+f[2]<=2048&&f[1]>=500&&f[1]+f[3]<=950&&f[2]>=200&&f[3]>=200,f);}
 {const f=D.look.cult05?.frame;ok('두 현실의 집은 문틀을 한쪽 벽에서만 뜬다(흰 띠가 문 위에 남지 않게)',Array.isArray(f)&&f.length===4&&f[0]>=1024&&f[0]+f[2]<=1024+512&&f[1]>=0&&f[1]+f[3]<=1024,f);ok('문틀 굽기가 그 자리를 쓴다',/bakeFrame\(row\.image,path,spec\.frame\)/.test(src('world-tiles-r118.js')));}
 ok('배포 연결: CI 줄',fs.readFileSync(path.join(ROOT,'.github/workflows/pages.yml'),'utf8').includes('r96/qa/r1740/r1740-doors-cpu-check.cjs'));
 const f=rows.filter(x=>!x).length;console.log(`R1740 doors cpu: ${rows.length-f}/${rows.length} passed`);process.exit(f?1:0);

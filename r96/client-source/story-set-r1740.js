@@ -163,6 +163,7 @@ function yard(r3,z){const L=new Set();/* 엔진이 보임(visible)을 매 장면
  if(z?.yard===0)for(const e of r3.backdropRows?.values?.()||[])L.add(e.mesh||e);
  if(z?.road===0)for(const o of r3.spatialRoot?.children||[])if(/^r1366-/.test(o.name||''))o.traverse(c=>L.add(c));
  if(z?.road===0)for(const o of r3.__r204?.group?.children||[])if(o.name==='r482-trail')L.add(o);/* 옛 '다져진 길' 띠(R482): 새 길 그림과 어긋나 옆에 검은 띠로 겹쳤다 */
+ if(z?.veil)for(const o of r3.spatialRoot?.children||[])if(z.veil.includes(o.name))o.traverse(c=>L.add(c));/* veil: 이 지역의 새 그림이 대신하는 옛 덧그림(맘몬 사장실의 상자 금고·쇠벽 'mammon-bossroom'). 부딪힘은 그대로 */
  for(const[o,v]of off)if(!L.has(o)||!o.parent){o.layers.mask=v;off.delete(o);}
  for(const o of L)if(o?.layers?.mask){off.set(o,o.layers.mask);o.layers.mask=0;}}
 function tone(r3){try{const r=now(),m=r?rowsOf(r):null;yard(r3,m?.z);if(!m)return null;const z=m.z;if(z.walls)walls(r3,z);if(z.flow)flows(r3);
@@ -182,7 +183,10 @@ const air=r=>{try{const z=specOf(r||now());return z?.air||null;}catch(e){fail(e)
 //  doors-theme-r832(진행 문의 문짝 그림)이 묻는다 → 이 지역 장면에서 온 정면 쌍문 한 장(1024×704). 없으면 예전 문짝 규칙.
 const door=r=>{try{return prefs.on&&r?.id&&D.zone[r.id]?.door||null;}catch(e){fail(e);return null;}};
 const device=id=>{const d=prefs.on?D.device[id]:null;return d?{...d}:null;};
-function set(o){if(o&&typeof o.on==='boolean')prefs.on=o.on;try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return{...prefs};}
-window.__STORYWORLD_STORY_SET_R1740__=Object.freeze({revision:REV,data:D,specOf,rowsOf,hideOf,keyOf,hit,lamps,bare,tone,hue,walls,ribbon,pic,flowAt,shadeOf:(R,A,soft)=>shade(null,R,A,soft),day,mood,pools,air,device,door,set,prefs:()=>({...prefs}),register:k=>{merge(k);memo=new WeakMap();looks();},
+//  맘몬의 금고(ep1b06): 이 지역의 새 그림이 있으면 옛 축소판 덧칠(mammon-miniature-pilot, 벽·바닥 색과 액자)은 쉰다. 끄면 예전 그대로 돌아온다.
+function pilot(){try{window.__STORYWORLD_MAMMON_MINIATURE_PILOT__?.set?.(!(prefs.on&&D.zone.ep1b06));}catch(e){fail(e);}}
+pilot();
+function set(o){if(o&&typeof o.on==='boolean')prefs.on=o.on;pilot();try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return{...prefs};}
+window.__STORYWORLD_STORY_SET_R1740__=Object.freeze({revision:REV,data:D,specOf,rowsOf,hideOf,keyOf,hit,lamps,bare,tone,hue,walls,ribbon,pic,flowAt,shadeOf:(R,A,soft)=>shade(null,R,A,soft),day,mood,pools,air,device,door,set,prefs:()=>({...prefs}),register:k=>{merge(k);memo=new WeakMap();looks();pilot();},
  inspect:()=>{const r=now(),m=r?rowsOf(r):null;return{revision:REV,prefs:{...prefs},stats:{...stats},lastError,zone:keyOf(r),placed:m?m.rows.length:0,boxes:m?m.boxes.length:0,lamps:m?m.lamps.length:0};}});
 })();

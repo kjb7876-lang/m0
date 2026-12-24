@@ -18084,7 +18084,30 @@
     "assets/r1740/decal/p1-g-court.webp",
     "assets/r1740/decal/p1-world.webp",
     "assets/r1740/tiles/p1m.webp",
-    "assets/r1740/tiles/p1m2.webp"
+    "assets/r1740/tiles/p1m2.webp",
+    "story-set-r1740-p2m.js",
+    "assets/r1740/atlas/ep1b06.webp",
+    "assets/r1740/atlas/ep1b06b.webp",
+    "assets/r1740/decal/mm-coins.webp",
+    "assets/r1740/decal/mm-coinsnow.webp",
+    "assets/r1740/decal/mm-cuts.webp",
+    "assets/r1740/decal/mm-fork.webp",
+    "assets/r1740/decal/mm-frost-a.webp",
+    "assets/r1740/decal/mm-frost-b.webp",
+    "assets/r1740/decal/mm-g-snow.webp",
+    "assets/r1740/decal/mm-hands.webp",
+    "assets/r1740/decal/mm-lodge.webp",
+    "assets/r1740/decal/mm-notes-a.webp",
+    "assets/r1740/decal/mm-notes-b.webp",
+    "assets/r1740/decal/mm-quilt.webp",
+    "assets/r1740/decal/mm-rail.webp",
+    "assets/r1740/decal/mm-seal.webp",
+    "assets/r1740/decal/mm-steps.webp",
+    "assets/r1740/doors/ep1b06.webp",
+    "assets/r1740/doors/ep1b06b.webp",
+    "assets/r1740/tiles/p2x.webp",
+    "assets/r1740/tiles/p2z.webp",
+    "assets/r1740/tiles/p2z2.webp"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -19159,5 +19182,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "48155f13b9feb8a176e06d5c6df5eb4195c8195f7d9d6f9eec641973ea588f7d"
+  "runtimeManifestSHA256": "05c6bd6c448da068e3deb552284863fecf12ee479d9dad7092f8572fe9b58346"
 }

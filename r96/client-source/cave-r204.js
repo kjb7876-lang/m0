@@ -159,6 +159,9 @@ if(window.__STORYWORLD_STORY_PLANS_R1740__?.prefs?.().on){const T4=k=>{const q=(
   last302:G4('last302','p4j',{tint:[1,1.02,1.08],hue:.6,topK:3,floorK:1.7}),last303:G4('last303','p4i',{tint:[1.02,1.03,1],hue:.6,topK:2.9,floorK:1.7}),last301:KEEP(0x5d3010,'machine')});}
 // R1740 2부 — 솔로몬의 봉인식(정본 9 "검은 바다 위에 일흔두 개의 형상")·하늘에 서려는 자(16 "여섯 뿔 별"·신호선 일곱 가닥이 모이는 최상층): 흙바위 언덕이 아니라 인장 벽과 물 위, 저택의 최상층이다 → 제 벽·바닥을 그대로 보인다(통로 넓히기 R217·R256 은 그대로 켜 둔다).
 if(window.__STORYWORLD_STORY_PLANS_R1740__?.prefs?.().on)Object.assign(ZONES,{ep1b01:KEEP(0x5d1010,'machine'),ep1b08:KEEP(0x5d1080,'machine')});
+// R1740 맘몬 두 곳(사용자 2026-12-24 "맘몬맵등 손대지말라고한명령 다 제거하고 개선해줘"): 금고는 제 벽·바닥 그대로 두고 거미처럼 읽히는 균열(0번)만 뺀다. 눈보라 속의 소년은 땅과 언덕 그림만 새로(언덕 모양·통로·씨앗은 예전 그대로).
+if(window.__STORYWORLD_STORY_PLANS_R1740__?.prefs?.().on){const q=(n,h)=>['assets/r1740/tiles/'+n+'.webp',h];Object.assign(ZONES,{ep1b06:{...ZONES.ep1b06,decalMix:{near:[[5,3],[6,3]],open:[[5,2],[7,1]]},decalDensity:26},
+ ep1b06b:{...ZONES.ep1b06b,bulge:.45,trees:null,patches:[],uprights:[],tint:[.84,1.0,1.26],hue:.95,topK:2.6,floorK:1.35,tex:{floorA:q('p2z',0),floorB:q('p2z2',0),rock:q('p2z2',1),face:q('p2z',1)},decalMix:{near:[[7,1]],open:[[7,.3]]},decalDensity:240}});}
 // R1740 1부 — 무너진 성(정본 5 "성 안에는 검은 기둥 일곱 개")·일곱 기둥(6 "기둥에서 나오는 빛")·추락(7 "궁전의 중심부"): 흙바위 언덕이 아니라 성과 궁전 안이다 → 제 벽·바닥을 그대로 보인다(통로 넓히기 R217·R256 은 그대로 켜 둔다).
 //  거미동굴·늪·묘지·정원은 땅과 언덕 그림만 새로(언덕 모양·통로·씨앗은 예전 그대로). 병원·거리 다섯 곳은 거미처럼 읽히는 균열(0번)만 뺀다.
 if(window.__STORYWORLD_STORY_PLANS_R1740__?.prefs?.().on){const T1=k=>{const q=(n,h)=>['assets/r1740/tiles/'+n+'.webp',h];return{floorA:q(k,0),floorB:q(k+'2',0),rock:q(k+'2',1),face:q(k,1)};},no0=m=>({near:m.near.filter(q=>q[0]),open:m.open.filter(q=>q[0])}),G1=(id,k,o)=>({...ZONES[id],bulge:.45,patches:[],uprights:[],tex:T1(k),decalMix:{near:[[5,2],[6,2],[7,.5]],open:[[5,1],[6,1],[7,.3]]}/* 잔돌만: 검은 얼룩·웅덩이 그림은 새 물·잔디 위에서 구멍처럼 읽혔다 */,decalDensity:24,...o});

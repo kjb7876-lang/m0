@@ -11,7 +11,7 @@ const rows=[];const ok=(n,p,d)=>{rows.push(!!p);console.log((p?'ok   ':'FAIL ')+
   return JSON.stringify({rows:out,odd:T.wallRepeat?[T.wallRepeat(null),T.wallRepeat({}),T.wallRepeat({wallRect:[0,0,0,5]}),T.wallRepeat({wallRect:[0,0,100,100]}),T.wallRepeat({wallRect:[0,0,297,298]})]:null});})()`));
  ok('벽 그림을 넣는 지역이 있다',G.rows.length>=16,G.rows.length);ok('그 가운데 옛 조각이 정사각형이 아닌 지역이 있다(고칠 대상)',G.rows.some(r=>r.rect[3]/r.rect[2]>1.1),G.rows.map(r=>r.rect).slice(0,4));
  const SQ=q=>Math.abs(q[3]/q[2]-1)<.02;
- for(const r of G.rows){if(r.id==='ep1b06'){ok('ep1b06 맘몬 금고는 사용자 승인 전이라 예전 그대로다',r.rep&&r.rep[0]===1&&r.rep[1]===1,r.rep);continue;}const v=r.rep&&r.rep[1]*r.rect[2]/r.rect[3];ok(r.id+' '+r.file+' 벽 그림의 세로 배율이 가로와 같다',r.rep&&r.rep[0]===1&&(SQ(r.rect)?r.rep[1]===1:Math.abs(v-1)<.01),{rect:r.rect.slice(2),rep:r.rep});}
+ for(const r of G.rows){/* ep1b06 맘몬 금고도 다른 지역과 같게(사용자 2026-12-24 '맘몬맵등 손대지말라고한명령 다 제거하고 개선해줘') */const v=r.rep&&r.rep[1]*r.rect[2]/r.rect[3];ok(r.id+' '+r.file+' 벽 그림의 세로 배율이 가로와 같다',r.rep&&r.rep[0]===1&&(SQ(r.rect)?r.rep[1]===1:Math.abs(v-1)<.01),{rect:r.rect.slice(2),rep:r.rep});}
  ok('경계값: 조각 정보가 없거나 정사각형이면 그대로 1',G.odd&&G.odd.every(q=>q[0]===1&&Math.abs(q[1]-1)<.01),G.odd);
  const s=fs.readFileSync(path.join(ROOT,'r96/client-source/world-tiles-r118.js'),'utf8');ok('칠할 때 이 배율을 쓴다',/wallRepeat\(art\)/.test(s));
  ok('배포 연결: CI 줄',fs.readFileSync(path.join(ROOT,'.github/workflows/pages.yml'),'utf8').includes('r96/qa/r1740/r1740-wall-aspect-cpu-check.cjs'));
