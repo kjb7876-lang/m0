@@ -193,6 +193,7 @@ class Boss:
     def one(s,v):
         a=s.art(v);o={}
         for p,(own,k) in s.pieces(v).items():
+            if not ((own>0)&(a[...,3]>60)).any() and p in('all','body') and not np.ndim(k.get('hole',0)):continue   # 뼈만 있고 그림이 없는 조각(늘 보이는 소품 판의 몸)
             h=hashlib.md5(repr((v,p,s.m.ART[v],[(q,x if not isinstance(x,np.ndarray) else hashlib.md5(x.tobytes()).hexdigest()) for q,x in sorted(k.items()) if not callable(x)],'p2')).encode()+np.packbits(own).tobytes()+(a.tobytes() if getattr(s.m,'FIX',{}).get(v) else b'')).hexdigest()[:14];f=f'{s.out}/cache/{v}_{p}_{h}.pkl'
             if os.path.exists(f):o[f'{p}_{v}']=pickle.load(open(f,'rb'));continue
             k=dict(k);q=PC.make(k.pop('art',a),own,name=f'{p}_{v}',**k);pickle.dump(q,open(f,'wb'));o[f'{p}_{v}']=q

@@ -21,9 +21,43 @@ BP=dict(gy=1000,hip=(505,600),waist=(515,520),chest=(520,430),neck=(518,365),top
 BA=dict(gy=1000,hip=(530,590),waist=(538,500),chest=(545,410),neck=(545,335),top=(545,190),R=[(620,335),(690,330),(730,292)],W=[(740,285),(886,176)],ww=(14,34),L=[(455,355),(400,375),(350,372),(300,378)],
   hem=[[(470,540),(300,620),(130,720)],[(480,590),(320,740),(190,880)],[(500,620),(420,800),(330,930)],[(530,630),(530,800),(520,950)],[(560,620),(650,780),(700,900)],[(570,590),(720,690),(860,770)]]))
 CUT=dict(S=['armR'],F=['armR'],B=[],SA=['wpn'],FA=['wpn'])
-Z=dict(SA=dict(wpn=-.06),FA=dict(wpn=.10))
-MOVE=dict(SWING=dict(S=(-14,-24,-20),F=(236,292,286)),HITX=dict(S=dict(hips=-7,chest=-7,y=-.05)),CAST=dict(S='raise',F='raise',B='BP'),RAISE=dict(S=((-172,168,96),(132,106,93),(4,12,24)),F=((-150,-215,100),(140,108,95),(-150,-215,122))))
+# ---- 엎어진 몸(D): 옆모습에서 지팡이와 먼 손을 떼고 눕힌다. 지팡이는 손에서 빠져 앞에 따로 눕는다
+import math,numpy as np,cv2,sys,arts as A
+from scipy import ndimage as nd
+ROD=[(478,395),(482,445),(495,505),(505,590),(512,680),(519,740),(524,806)]
+def bareS():
+    from bk import PC
+    a=A.cell(N,'atk_side6',0);m=np.zeros((1024,1024),np.uint8);cv2.polylines(m,[np.int32(ROD)],False,255,25);cv2.fillPoly(m,[np.int32([(486,392),(515,398),(512,470),(505,520),(488,470)])],255);hole=(m>0)&(a[...,3]>0)
+    ok=(a[...,3]>235)&~nd.binary_dilation(hole,iterations=5);src=np.zeros((1024,1024),bool);src[430:900,380:660]=True;z=PC.quilt(a[...,:3],ok,hole,src=src);w=cv2.GaussianBlur((hole*1.).astype(np.float32),(0,0),1.6)[...,None];a[...,:3]=np.where(hole[...,None],z*.86,a[...,:3]);b=cv2.GaussianBlur(a[...,:3],(0,0),1.2);e=(w>.15)&(w<.85);a[...,:3]=np.where(e,b,a[...,:3])
+    return A.wipe(a,[[(380,190),(508,190),(508,360),(498,398),(478,430),(478,470),(462,520),(400,530)],[(690,440),(800,440),(800,530),(716,505),(712,474)],[(470,376),(520,376),(516,398),(505,412),(497,436),(490,470),(484,505),(470,520)]],1.2)
+def rod():
+    """곧은 지팡이 한 자루: 선 자세의 지팡이에서 쥔 손을 아래 자루 결로 바꾸고 똑바로 편다. 머리 끝이 (512,100)"""
+    a=A.cell(N,'atk_side6',0);p=np.array([(474,205),(476,330)]+ROD[1:],float);p[2:,1]+=0;y=np.arange(205,800);cx=np.interp(y,[205,250,330,395,445,505,590,680,740,806],[475,474,477,479,482,495,505,512,519,524]);hw=np.interp(y,[205,225,250,272,300,318,335,400,800],[8,16,29,29,20,11,8,7.5,5.5])
+    o=np.zeros((1024,1024,4),np.float32)
+    for i,(q,c,w) in enumerate(zip(y,cx,hw)):
+        q9=q if not 332<=q<=424 else 520+(q-332)*.62;c9=np.interp(q9,y,cx);x=np.arange(-32,33);r=a[int(q9)][np.clip(np.round(c9+x).astype(int),0,1023)];k=np.clip(w+1-np.abs(x),0,1);o[100+i,480:545]=np.dstack([r[None,:,:3],(r[:,3]*k)[None,:,None]])[0]
+    return o
+LY=A.Warp([(170,604),(400,592),(600,565),(760,530),(950,490)],590,[(150,-93,1,1),(330,-88,1,1),(430,-84,.95,1),(590,-82,.8,1),(760,-88,.62,.96),(950,-97,.5,.92)],at=(560,640),hw=330)
+def lying(im):return A.over(A.aff(rod(),A.rot(83,(512,480),(640,820))),LY.im(bareS()))
+RM=A.rot(83,(512,480),(640,820))
+FIX=dict(D=lying);ART['D']=('atk_side6',0)
+J['D']=A.xf({k:v for k,v in J['S'].items() if k in('hip','waist','chest','neck','top','L','hem','cp')},LY)
+J['D'].update(gy=812,only=1,R=[LY.f((545,385)),(640,760),A.pt(RM,[(512,300)])[0]],W=A.pt(RM,[(512,300),(512,105)]),poly=dict(wpn=[A.pt(RM,[(476,92),(548,92),(548,240),(526,252),(526,706),(498,706),(498,252),(476,240)])]))
+J['D']['R'][0]=tuple(float(x) for x in J['D']['R'][0]);CUT['D']=['wpn']
+# 찌를 때 뒤로 길게 남던 자루: 손에서 가까운 만큼만 두고 나머지는 떼어 버린다(두건 뒤로 삐져나오지 않게)
+J['SA']['geo']=dict(wpn=[([(752,411),(738,417),(690,442),(640,470),(596,489)],5.5)],junk=[([(588,493),(540,515),(480,545),(430,572),(385,600),(355,630)],6.5)])
+_q=J['FA']['poly']['wpn'];J['FA']['poly']=dict(wpn=[_q[0]],junk=[_q[1]]);CUT['SA']=['wpn','junk'];CUT['FA']=['wpn','junk'];J['SA']['seed']=dict(junk=[([(540,515),(430,572)],3)]);J['FA']['seed']=dict(junk=[([(455,530),(510,600)],3)]);DROP=('junk_SA','junk_FA')
+def sat(c,v,t,T):
+    """앞에서 찌를 때 지팡이가 주먹에서 떨어져 보이지 않게 손 쪽으로 당겨 붙인다(닿는 원화가 보이는 동안만)"""
+    out=1.46 if c=='atk2' else 1.32
+    return {'@wpn':(.075,.07,0.) if v=='F' and c in('atk1','atk2') and .785<=t<out else (0.,0.,0.)}
+Z=dict(SA=dict(wpn=-.06),FA=dict(wpn=.10),D=dict(wpn=.12))
+MOVE=dict(SAT=sat,glideL=20.,DEATH=dict(lying=(.16,-.02,-2)),SWING=dict(S=(-14,-24,-20),F=(236,292,286)),HITX=dict(S=dict(hips=-7,chest=-7,y=-.05)),CAST=dict(S='raise',F='raise',B='BP'),RAISE=dict(S=((-172,168,96),(132,106,93),(4,12,24)),F=((-150,-215,100),(140,108,95),(-150,-215,122))))
 
 SLIVER=0
-GAMEROW=dict(kid='mercy',file='u202-boss-mercy-corrector',size='024-stage8-mercy-corrector|u202-mid',art='assets/r1395/024-stage8-mercy-corrector/walk_side6.webp',fit=2.16)
+GAMEROW=dict(kid='mercy',file='u202-boss-mercy-corrector',size='024-stage8-mercy-corrector|u202-mid',art='assets/r1395/024-stage8-mercy-corrector/walk_side6.webp',fit=2.16,fall=('0,13','0,13','0,13'))
 SHEET=dict(a1='지팡이 찌르기',a2='크게 젖혀 찌르기',c='지팡이 들어 부르기')
+if __name__=='__main__':
+    import sys
+    def show(a):bg=np.float32([105,112,120]);q=a[...,3:]/255;return (bg*(1-q)+a[...,:3]*q).astype(np.uint8)
+    o=np.hstack([show(bareS())[150:1010,250:850],show(rod())[80:940,440:590],show(lying(None))[150:1010]]);cv2.imwrite('/tmp/bk/ck/me3.jpg',o[...,::-1]);print(o.shape)

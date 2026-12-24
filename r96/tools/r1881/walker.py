@@ -3,12 +3,12 @@ from mo81 import *
 HIT=.86;REL=.98
 def walker(o={}):
     def mo(B,C,K,slots):
-        M=Mo(B,C,K,slots);H=B.m.H/1.86;has=lambda v:v in B.V;TI=o.get('TI',5.2);TW=o.get('TW',1.16);VW=o.get('VW',1.16)*H;kb=o.get('sway',1.);vs=M.vis;N=lambda **k:k
+        M=Mo(B,C,K,slots);H=B.m.H/1.86;has=lambda v:v in B.V;TI=o.get('TI',5.2);TW=o.get('TW',1.16);VW=o.get('VW',1.16)*H;kb=o.get('sway',1.);vs=M.vis;NA=o.get('NOARM');flt=(lambda c:{k:x for k,x in c.items() if k[:4] not in('armR','armL','fore','hand')}) if NA else (lambda c:c);N=lambda **k:flt(k)   # NOARM: 두 팔을 몸에 붙인 채 둔다(세이렌 모르 — 봉만 오르내린다)
         HO=o.get('HOLD',{});hold=lambda v,c:add(c,{k:np.array([x]) for k,x in HO[v].items()}) if v in HO else c
         FL=o.get('FLOAT',0.)   # 다리가 있어도 걷지 않고 떠서 다니는 보스가 떠 있는 높이(m, 표의 hover 와 같은 값). 발을 딛지 않고 다리는 뒤로 끌리며 흔들린다
         air=(lambda c:add(c,dict(free=np.array([1.])))) if FL else (lambda c:c);play0=M.play
         if FL:M.play=lambda sg,K9,x=None:play0(sg,K9,(lambda t,v9:air(x(t,v9))) if x else (lambda t,v9:air({})))
-        def rest(v,f):return lambda t,i:M.legs(v,air(hold(v,f(t))))
+        def rest(v,f):return lambda t,i:M.legs(v,air(hold(v,flt(f(t)))))
         def idle(v):
             q=1. if v=='S' else .5;R0=v=='B';g=-1. if R0 else 1.
             def f(t):
@@ -21,7 +21,7 @@ def walker(o={}):
             def f(t):
                 a=PI2*t/T9;b=2*a
                 q=dict(y=.05+.030*S_(b),x=(.05+.018*S_(b-.8)) if side else .045*S_(a),hips=(-LN+1.8*S_(b-.9)) if side else 4.4*S_(a-.4),spine=(-LN*.18) if side else -1.6*S_(a-.6),chest=(-LN*.30-1.6*S_(b-1.5)) if side else -3.6*S_(a-.8),neck=LN*.25 if side else 0.,head=(LN*.75+1.9*S_(b-2.)) if side else 2.6*S_(a-1.2),
-                    armR=(4-3.5*C_(b-.5)) if side else 4*S_(a-.6),foreR=(3-3.*C_(b-1.1)) if side else 4*S_(a-1.1),handR=(-2.*C_(b-1.6)) if side else 3*S_(a-1.6),wpn=(o.get('wpnG',3.)-2*C_(b-2.2)) if side else 3*S_(a-2.2),armL=(-6+4*C_(b-.4)) if side else 6*S_(a-.5),foreL=(-4+5*C_(b-1.)) if side else 7*S_(a-1.),handL=(6*C_(b-1.6)) if side else 6*S_(a-1.6),sk=(-3*fl+2.*S_(b-1.2)) if side else 2.*S_(a-.8))
+                    armR=(4-3.5*C_(b-.5)) if side else 4*S_(a-.6),foreR=(3-3.*C_(b-1.1)) if side else 4*S_(a-1.1),handR=(-2.*C_(b-1.6)) if side else 3*S_(a-1.6),wpn=(o.get('wpnG',3.)-2*C_(b-2.2)) if side else 3*S_(a-2.2),armL=(-6+o.get('glideL',0.)+4*C_(b-.4)) if side else 6*S_(a-.5),foreL=(-4+5*C_(b-1.)) if side else 7*S_(a-1.),handL=(6*C_(b-1.6)) if side else 6*S_(a-1.6),sk=(-3*fl+2.*S_(b-1.2)) if side else 2.*S_(a-.8))
                 if FL:q.update(dict(thR=-7+3.2*S_(b-1.3),shR=-13+4.5*S_(b-2.0),ftR=-10+4*S_(b-2.7),thL=-1+3.2*S_(b-1.8),shL=-17+4.5*S_(b-2.5),ftL=-12+4*S_(b-3.2)) if side else dict(thR=-2.4*S_(a-.9),shR=-3*S_(a-1.5),thL=-2.4*S_(a-1.1),shL=-3*S_(a-1.7)))
                 return q
             bd=hems(lambda u:[[0,(-13-5*u)*fl,(-9-3*u)*fl,-5*fl,0],[T9,(-13-5*u)*fl,(-9-3*u)*fl,-5*fl,0]]) if side else hems(lambda u:[[0,7*u*fl,4*u*fl,0,0],[T9,7*u*fl,4*u*fl,0,0]])
@@ -105,13 +105,20 @@ def walker(o={}):
         def hit(v):
             S=v=='S';q=1. if S else .6;g=-1. if v=='B' else 1.;d=1. if S else -.5;hk=o.get('HITK',1.45)
             K9=[(0,{v:1},{}),(.05,{v:1},N(x=-.06*d,y=-.02,hips=5*q,spine=4*q,chest=9*q,neck=3*q,head=12*q,armR=-11*g,foreR=-8*g,handR=-5*g,wpn=5*g,armL=15*g,foreL=9*g,handL=-10*g,sk=-3)),(.16,{v:1},N(x=-.09*d,y=-.075,hips=4*q,spine=3*q,chest=5*q,head=1,armR=-6*g,foreR=5*g,handR=4*g,wpn=6*g,armL=8*g,foreL=12*g,handL=8*g,sk=3)),(.36,{v:1},N(x=-.03*d,y=-.045,hips=-1.5*q,spine=-1*q,chest=-3*q,neck=-1,head=-5*q,armR=3*g,foreR=4*g,wpn=-3*g,armL=-2*g,foreL=3*g,sk=1)),(.62,{v:1},{})]
-            K9=[(t,w,{k:x*(hk if k[:2]!='sk' else 1.) for k,x in e.items()}) for t,w,e in K9];s2,f=M.play([(0,v)],K9,lambda t,v9:{k:np.array([x]) for k,x in HO.get(v9,{}).items()});return .62,s2,f,{}
+            ha=1. if S else o.get('HITA',1.)   # 앞뒤 보기에서 팔이 튀는 크기(소매가 넓은 천이면 작게)
+            K9=[(t,w,{k:x*(hk if k[:2]!='sk' else 1.)*(ha if k[:4] in('armR','armL','fore','hand') else 1.) for k,x in e.items()}) for t,w,e in K9];s2,f=M.play([(0,v)],K9,lambda t,v9:{k:np.array([x]) for k,x in HO.get(v9,{}).items()});return .62,s2,f,{}
         def sink(v):
             D=o.get('DEATH',{});SW=.62;T=3.0;hh=M.P['S'][1];kn=D.get('kneel',-.36*hh);ly=D.get('lie',.20)-hh;xw=D.get('aimW',180.);S=v=='S';g=-1. if v=='B' else 1.;q=1. if S else .5
             a=[(0,{v:1},{}),(.08,{v:1},N(x=-.07*q,y=.05,hips=7*q,spine=5*q,chest=11*q,neck=4*q,head=15*q,armR=-14*g,foreR=-9*g,wpn=5*g,armL=20*g,foreL=12*g,handL=-8*g,sk=-3)),(.34,{v:1},N(x=-.10*q,y=.09,hips=8*q,spine=4*q,chest=6*q,neck=0,head=-2*q,armR=-10*g,foreR=8*g,wpn=6*g,armL=14*g,foreL=18*g,handL=10*g,sk=3)),(SW-.02,{v:1},N(x=-.05*q,y=-.10,hips=1*q,spine=-2*q,chest=-6*q,neck=-3*q,head=-12*q,armR=-4*g,foreR=8*g,armL=8*g,foreL=14*g,sk=0))]
             b=[(SW,{'S':1},N(x=-.03,y=-.13,hips=0,spine=-3,chest=-7,neck=-3,head=-13,armR=-2,foreR=8,armL=8,foreL=14)),(.84,{'S':1},N(x=.01,y=kn,hips=-7,spine=-7,chest=-13,neck=-5,head=-18,armR=8,foreR=10,armL=4,foreL=10)),(.98,{'S':1},N(x=.01,y=kn*.95,hips=-4,spine=-4,chest=-8,neck=-2,head=-10,armR=3,foreR=6,armL=8,foreL=14)),(1.38,{'S':1},N(x=.02,y=kn*.99,hips=-9,spine=-7,chest=-12,neck=-5,head=-18,armR=6,foreR=7,armL=5,foreL=10)),
                (1.58,{'S':1},N(x=.10,y=kn*1.12,hips=-34,spine=-9,chest=-14,neck=-5,head=-12,armR=16,foreR=8,armL=16,foreL=12,aimW=(.5,xw))),(1.82,{'S':1},N(x=.26,y=ly,hips=-80,spine=-6,chest=-8,neck=0,head=5,armR=D.get('armR',12),foreR=4,armL=D.get('armL',26),foreL=20,aimW=(1,xw))),(1.92,{'S':1},N(x=.27,y=ly+.03,hips=-77,spine=-4,chest=-4,neck=3,head=9,armR=D.get('armR',12)-2,foreR=5,armL=D.get('armL',26)-4,foreL=18,aimW=(1,xw+3))),(2.06,{'S':1},N(x=.27,y=ly,hips=-80.5,spine=-6,chest=-8,neck=-1,head=3,armR=D.get('armR',12),foreR=4,armL=D.get('armL',26),foreL=20,aimW=(1,xw)))]
+            ly9=D.get('lying');c9=1.69   # 엎어진 원화(D)를 따로 그린 보스: 넘어지는 도중에 바꿔 낀다. lying=(바닥에 닿은 뒤의 x, y, 더 숙일 각도)
+            if ly9:x9,y9,r9=ly9;b=b[:5];e9=[(c9,{'D':1},N(x=x9-.05,y=y9+.17,hips=r9+26,spine=5,chest=6,neck=2,head=5)),(1.84,{'D':1},N(x=x9,y=y9-.01,hips=r9,spine=-3,chest=-4,neck=-3,head=-6)),(1.93,{'D':1},N(x=x9+.01,y=y9+.025,hips=r9+2.5,spine=-1,chest=-1,neck=0,head=0)),(2.07,{'D':1},N(x=x9+.01,y=y9,hips=r9,spine=-3,chest=-4,neck=-4,head=-7)),(T,{'D':1},N(x=x9+.01,y=y9,hips=r9,spine=-3,chest=-4,neck=-4,head=-7))]
             b.append((T,b[-1][1],b[-1][2]));sp=D.get('splay',44);hm=D.get('hem',-34);z=[0,0,0,0];bd=hems(lambda u:[[0,*z],[.34,-4*u,-3*u,0,0],[SW,-6*u,-4*u,0,0],[.86,sp*u,sp*.5*u,sp*.2*u,0],[1.40,sp*u,sp*.5*u,sp*.2*u,0],[1.82,hm+16*u,hm*.35,0,0],[T,hm+16*u,hm*.35,0,0]])
+            if ly9:
+                bd=hems(lambda u:[[0,*z],[.34,-4*u,-3*u,0,0],[SW,-6*u,-4*u,0,0],[.86,sp*u,sp*.5*u,sp*.2*u,0],[1.40,sp*u,sp*.5*u,sp*.2*u,0],[c9-.01,sp*.6*u,sp*.3*u,0,0],[c9,-9,-5,0,0],[1.86,7,4,0,0],[2.1,0,0,0,0],[T,0,0,0,0]]);_,f3=M.play([(0,'D')],[(0,e9[0][1],e9[0][2])]+e9);_,f1=M.play([(0,v)],a[:-1]+b if S else a)
+                if S:return T,[(0,'S',vs('S')),(c9,'D',vs('D'))],(lambda t,i:(f1,f3)[i](t,0)),dict(bend=bd)
+                _,f2=M.play([(0,'S')],[(0,b[0][1],b[0][2])]+b);return T,[(0,v,vs(v)),(SW,'S',vs('S')),(c9,'D',vs('D'))],(lambda t,i:(f1,f2,f3)[i](t,0)),dict(bend=bd)
             if S:s2,f=M.play([(0,'S')],a[:-1]+b);return T,s2,f,dict(bend=bd)
             _,f1=M.play([(0,v)],a);_,f2=M.play([(0,'S')],[(0,b[0][1],b[0][2])]+b);return T,[(0,v,vs(v)),(SW,'S',vs('S'))],(lambda t,i:f1(t,0) if i==0 else f2(t,0)),dict(bend=bd)
         # ---- 쓰러짐: 비틀거리다 무릎이 꺾이고, 잠깐 버티다 앞으로 넘어간다. 앞뒤에서 봐도 비스듬한 원화로 돌며 무너진다
@@ -132,6 +139,7 @@ def walker(o={}):
             g=-1. if v=='B' else 1.;a=[(0,{v:1},{}),(.08,{v:1},N(x=.03,y=-.02,hips=2,chest=5,head=8,armR=-14*g,foreR=-8*g,armL=16*g,foreL=9*g,sk=-2)),(.32,{v:1},N(x=.045,y=-.09,hips=3,chest=3,head=2,armR=-8*g,foreR=6*g,armL=10*g,foreL=12*g,sk=2)),(SW,{v:1},N(x=.02,y=-.26,hips=-3,chest=-6,head=-10,armR=-4*g,armL=6*g,sk=0))]
             _,f1=play0([(0,v)],a,x9);_,f2=play0([(0,'S')],[(0,b[0][1],b[0][2])]+b,x9)
             return T,[(0,v,vs(v)),(SW,'S',vs('S'))],(lambda t,i:f1(t,0) if i==0 else f2(t,0)),dict(bend=bd)
+        K.spin=tuple(o.get('SPIN',()))
         def more(c,fn):   # BENDK={(동작, 보기): {사슬: [[초, 마디마다 굽힘…]…]}} — 치맛자락·사슬에 얹을 열쇠
             def g(v):
                 T,s2,f0,m9=fn(v);sat=o.get('SAT');f=(lambda t,i:{**f0(t,i),**{k:np.asarray(x,float) for k,x in sat(c,v,t,T).items()}}) if sat else f0   # SAT(동작, 보기, 초, 길이) → {뼈: 도는 각도(z,y,x), '@뼈': 옮길 만큼}: 몸 둘레를 떠다니는 물건
