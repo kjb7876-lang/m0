@@ -10,7 +10,7 @@ async function modules(){if(mods)return mods;if(!fs.existsSync(path.join(SITE,'v
  globalThis.self=globalThis;globalThis.createImageBitmap=async()=>({width:4,height:4,close(){}});const u=pathToFileURL(SITE).href+'/';
  const T=await import(u+'vendor/three/build/three.module.js'),{GLTFLoader}=await import(u+'vendor/three/examples/jsm/loaders/GLTFLoader.js'),{MeshoptDecoder}=await import(u+'vendor/three/examples/jsm/libs/meshopt_decoder.module.js');await MeshoptDecoder.ready;return mods={T,GLTFLoader,MeshoptDecoder};}
 const PX=60,ART='assets/r1395/029-fallen-angel-knight/walk_down.webp';
-/** opt: storage 저장값, search 주소 뒤, webdriver, tier 성능 단계(없으면 R1023 없음), room 방 값, fetchFail 받기 실패 횟수, noStore 저장소 막힘, master 설정 키 덧씌우기(false 면 없음, 함수면 대신 쓸 것), dom 2D·3D 단추가 붙는 작은 화면 */
+/** opt: storage 저장값, search 주소 뒤, webdriver, tier 성능 단계(없으면 R1023 없음), room 방 값, fetchFail 받기 실패 횟수, kid 볼 보스(표 이름, 없으면 타락천사 기사), noStore 저장소 막힘, master 설정 키 덧씌우기(false 면 없음, 함수면 대신 쓸 것), dom 2D·3D 단추가 붙는 작은 화면 */
 async function stage(opt={}){
  const {T,GLTFLoader,MeshoptDecoder}=await modules(),store={...(opt.storage||{})},log={fetch:0,compiled:0,renders:0,disposed:0,asked:[]};
  const W={console:{...console,warn(){},error(){}},Math,Date,JSON,Object,Number,String,Array,Map,Set,WeakMap,WeakSet,Promise,Float32Array,Float64Array,Uint16Array,Uint8Array,Int32Array,Int16Array,Int8Array,Uint32Array,Symbol,Error,Reflect,RegExp,URL,isFinite,parseFloat,Infinity,NaN,queueMicrotask};
@@ -52,7 +52,7 @@ async function stage(opt={}){
   draw(dt,e,x){W.time+=dt;S.pump();const c=S.cmds(e,x);S.r.render({time:W.time,commands:c});S.frame++;return S.r.commands.drawn.map(k=>k.key);},
   async ready(e,max=80){for(let i=0;i<max;i++){S.draw(1/60,e);await new Promise(r=>setImmediate(r));if(S.live()?.state==='ready')return true;if(S.live()?.state==='failed'&&!(bad>0))return false;}return false;},
   button:()=>W.document.getElementById('mob3dSwitchR1780'),tip:()=>{const t=W.document.getElementById('mob3dTipR1780');return t&&!t.hidden?t.textContent:'';},busy:()=>S.button()?.getAttribute('aria-busy')==='true',
-  live:()=>W.__STORYWORLD_BOSS3D_R1590__.live('fallenKnight'),card:()=>S.r.scene.getObjectByName('r1590-boss3d-card'),
+  live:()=>W.__STORYWORLD_BOSS3D_R1590__.live(opt.kid||'fallenKnight'),card:()=>S.r.scene.getObjectByName('r1590-boss3d-card'),
   finite(){let ok=true;S.live().scene.updateMatrixWorld(true);S.live().scene.traverse(o=>{if(!o.matrixWorld.elements.every(Number.isFinite))ok=false;});return ok;},
   bone(n){const b=S.live().A.bones[n],v=new T.Vector3();b.updateWorldMatrix(true,false);return v.setFromMatrixPosition(b.matrixWorld);}};
  S.setRenderer(mkRenderer());S.newRenderer=()=>S.setRenderer(mkRenderer());return S;}

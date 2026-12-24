@@ -155,7 +155,7 @@ def hangtower():
     chain((0,0,5.10),(0,0,6.5));tube([(.13*math.cos(a),0,5.08+.13*math.sin(a)) for a in np.linspace(0,6.283,16)],.040,k,7)
 def waxhands(kind=0):
     """녹다 굳은 밀랍 덩어리 속에 갇힌, 박수를 치던 손들: 조각상처럼 희고 매끈한 손목이 반투명한 밀랍 밖으로 솟았다"""
-    wx=mat('wx',color=(.66,.55,.37),rough=.30,noise=.25,nscale=4,grime=.25,edge=.5);hd=mat('wh2',color=(.74,.66,.52),rough=.38,noise=.12,nscale=8,grime=.15,edge=.4);fw=C('wk',(.10,.07,.05));f=GLOW('wf',(1.0,.66,.28),1.5);rs=np.random.RandomState(kind+6);n=(4,3,3)[kind]
+    wx=mat('wx',color=(.36,.265,.145),rough=.42,noise=.40,nscale=4,grime=.45,edge=.35);hd=mat('wh2',color=(.47,.385,.265),rough=.55,noise=.38,nscale=7,grime=.45,edge=.3);fw=C('wk',(.10,.07,.05));f=GLOW('wf',(1.0,.66,.28),1.5);rs=np.random.RandomState(kind+6);n=(4,3,3)[kind]
     q=ell((0,0,.12),(.62,.52,.26))
     for i in range(9): a=i*.7+rs.uniform(-.1,.1);R=rs.uniform(.40,.66);q=q.u(ell((R*math.cos(a),R*.82*math.sin(a),.06),(rs.uniform(.12,.24),rs.uniform(.10,.18),rs.uniform(.06,.14))),.10)
     P=[(rs.uniform(-.34,.34),rs.uniform(-.26,.20)) for _ in range(n)] if kind else [(-.30,-.06),(.06,-.22),(.34,.02),(.02,.16)]
@@ -166,7 +166,7 @@ def waxhands(kind=0):
             for m in(-1,1):
                 b=cap((m*.075,0,-.28),(m*.065,0,.06),.052,.045).u(rbox((m*.040,0,.17),(.022,.062,.075),.022),.04)
                 for j in range(4): y=-.050+.034*j;b=b.u(cap((m*.034,y,.22),(m*(.030+.010*(j%2)),y*1.15,.36-.022*abs(j-1.4)),.0175,.013),.010)
-                b=b.u(cap((m*.045,.055,.12),(m*.060,.115,.215),.020,.014),.014);solid(b,(m*.05-.13,-.14,-.34),(m*.05+.13,.16,.42),.0085,hd,'hd',1)
+                b=b.u(cap((m*.045,.055,.12),(m*.060,.115,.215),.020,.014),.014);solid(b,(m*.05-.13,-.14,-.34),(m*.05+.13,.16,.42),.0085,hd,'hd',1);[solid(cap((m*.10,dy,.10),(m*.102,dy,.10-dl),.012,.017).u(ell((m*.102,dy,.09-dl),(.019,.017,.026)),.01),(m*.10-.05,dy-.05,-.32),(m*.10+.05,dy+.05,.14),.006,wx,'dp',0) for dy,dl in((-.030,.20),(.022,.31))]
         for o in g.objs:o.matrix_world=Matrix.Translation(Vector((0,0,h)))@Matrix.Rotation(math.radians(rot),4,'Z')@Matrix.Rotation(math.radians(rs.uniform(-13,13)),4,'Y')@Matrix.Scale(s,4)@o.matrix_world
         move(g.objs,(at[0],at[1],0))
     for i,(x,y) in enumerate(P): hand((x,y),rs.uniform(-40,40),1.25,.62+.05*(i%2))
