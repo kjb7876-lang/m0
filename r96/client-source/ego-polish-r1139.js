@@ -31,7 +31,8 @@ const AURA=/\/sig-(?:aura|gather)-[a-z]+\.webp|\/r1027\/barrier\.webp|fx-c4-grou
 const isCloneInk=f=>typeof f==='string'&&INK.test(f);
 const isAura=p=>typeof p==='string'&&AURA.test(p);
 const srcOf=c=>G(()=>String(c.sourcePath||''),'');
-function cleanClones(cmds){if(!Array.isArray(cmds))return 0;let n=0;for(const c of cmds){if(!c||c.kind!=='image'||c.egoCloneAuraR1139)continue;const f=c.style?.filter;if(!isCloneInk(f))continue;
+const allied=c=>(c.r720Hero||c.owner?.r720Hero||'ego')!=='ego';/* R1788: 무한생존 배치 영웅의 것(이름이 적혀 있다)은 EGO 규칙에서 뺀다 */
+function cleanClones(cmds){if(!Array.isArray(cmds))return 0;let n=0;for(const c of cmds){if(!c||c.kind!=='image'||c.egoCloneAuraR1139||allied(c))continue;const f=c.style?.filter;if(!isCloneInk(f))continue;
   const s=srcOf(c);if(!(isAura(s)||(HALO.test(s)&&INK_SHADOW.test(f))))continue;if(!(+(c.style.globalAlpha??1)>0))continue;c.style={...c.style,globalAlpha:0};c.egoCloneAuraR1139=true;n++;}return n;}
 // ---- ③ 환도 은·금 → EGO 언주·흰(순수 계산) ----
 const HW_FX=/^r106fx:[a-z0-9-]+:(?:214\.222\.234:255\.198\.72|255\.198\.72:214\.222\.234)$/;
@@ -48,7 +49,7 @@ function bake(im){if(!im||typeof document==='undefined')return null;if(baked.has
    cv.naturalWidth=w;cv.naturalHeight=h;const tag=G(()=>im.__storyworldStaticTint,null),p='r1139:ego:'+String(tag?.path||'fx');
    try{Object.defineProperty(cv,'__storyworldStaticTint',{value:Object.freeze({path:p,immutable:true,r106:true,r1139:true})});}catch(_){}out=cv;stats.baked++;}}catch(e){fail(e);out=null;}
  baked.set(im,out);return out;}
-function recolorIn(cmds){if(!Array.isArray(cmds))return 0;let n=0;for(const c of cmds){if(!c||c.kind!=='image'||c.egoTintR1139)continue;const s=srcOf(c);if(!isHwandoFx(s))continue;if(isCloneInk(c.style?.filter))continue;
+function recolorIn(cmds){if(!Array.isArray(cmds))return 0;let n=0;for(const c of cmds){if(!c||c.kind!=='image'||c.egoTintR1139||allied(c))continue;const s=srcOf(c);if(!isHwandoFx(s))continue;if(isCloneInk(c.style?.filter))continue;
   const cv=bake(c.image);if(!cv)continue;c.image=cv;c.sourcePath='r1139:ego:'+s;if(c.immutableTint)c.immutableTint=cv.__storyworldStaticTint;c.egoTintR1139=true;n++;}return n;}
 function process(cmds){if(!active()||!Array.isArray(cmds))return 0;stats.frames++;const a=cleanClones(cmds),b=recolorIn(cmds);stats.cloneAura+=a;stats.recolored+=b;return a+b;}
 // ---- ④ 협주 기술 이름 글자(순수 계산) ----

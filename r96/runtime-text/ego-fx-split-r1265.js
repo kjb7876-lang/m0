@@ -45,9 +45,9 @@ const summonLive=()=>G(()=>(window.__STORYWORLD_EGO_SUMMON_R1157__?.bodies?.()||
 // ---- 명령 처리 ----
 const srcOf=c=>{const s=G(()=>String(c.sourcePath||c.image?.src||''),'');return s.startsWith(TAG)?s:s.replace(/^.*?(assets\/)/,'assets/');};
 function process(cmds){const r={hidden:0,tinted:0};if(!Array.isArray(cmds)||!active())return r;stats.frames++;const keepPale=summonLive();
- for(const c of cmds){try{if(!c||c.kind!=='image'||c.r1265)continue;const s=srcOf(c),k=classify(s);if(!k)continue;const st=c.style||{};if(!(+(st.globalAlpha??1)>0))continue;
+ for(const c of cmds){try{if(!c||c.kind!=='image'||c.r1265||(c.r720Hero||c.owner?.r720Hero||'ego')!=='ego')continue;/* R1788: 배치 영웅도 같은 은·금 시트를 쓴다 */const s=srcOf(c),k=classify(s);if(!k)continue;const st=c.style||{};if(!(+(st.globalAlpha??1)>0))continue;
   if(k==='hide'||(k==='pale'&&!keepPale)){c.style={...st,globalAlpha:0};c.r1265='hide';r.hidden++;lastHidden=s;continue;}
-  if(k==='tint'){const cv=bake(c.image,s);if(!cv){stats.noImage++;continue;}c.image=cv;c.r1265From=String(c.sourcePath||s);c.sourcePath=TAG+s;if(c.immutableTint)c.immutableTint=cv.__storyworldStaticTint||null;if(c.imageSize)c.imageSize=[cv.naturalWidth||cv.width,cv.naturalHeight||cv.height];c.r1265='tint';r.tinted++;}}catch(e){fail(e);}}
+  if(k==='tint'){const cv=bake(c.image,s);if(!cv){stats.noImage++;continue;}c.image=cv;c.r1265From=String(c.sourcePath||s);c.sourcePath=TAG+s;if(c.immutableTint)c.immutableTint=cv.__storyworldStaticTint||null;if(c.imageSize)c.imageSize=[cv.naturalWidth||cv.width,cv.naturalHeight||cv.height];c.r1265='tint';r.tinted++;window.__STORYWORLD_INK_FX_R1095__?.swapped?.(c);/* R1788: 먹빛이 먼저 돌았으면 사본에 맞춰 다시(회색으로 바래지 않게) */}}catch(e){fail(e);}}
  stats.hidden+=r.hidden;stats.tinted+=r.tinted;return r;}
 // ---- 렌더러 감싸기(perf-r97 이 인스턴스에 render 를 복사하므로 프로토타입·인스턴스 둘 다, 한 render 에 한 번) ----
 let depth=0;const done={};
