@@ -38683,6 +38683,11 @@
       "sha256": "6661e882f9952bedd36bf407767ffafd46f7721d86de79896be1d4b2e29d922d"
     },
     {
+      "path": "assets/r2023/ep1b08-electrode-warden-knight.glb",
+      "bytes": 472556,
+      "sha256": "d6cf941002cefc52b51e06f9ed07d14dc69ebf0357c93171ef80455d0c96f30d"
+    },
+    {
       "path": "assets/r207/organic/cliff_contact_shadow_01.png",
       "bytes": 29809,
       "sha256": "d737b8ff7559f696bc7335cd1a5347d01a6c3d62c006bd20277a75dd12a294ac"
@@ -91464,8 +91469,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 77027,
-      "sha256": "76b556058d6e560fa2133147bae58f2873e01cf5c664e24d3a6864d9395a89ff"
+      "bytes": 77212,
+      "sha256": "fa09abf9ca0ba2e2a15507d86ea33d064b379e31610181d901e5a387262587c3"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -91479,8 +91484,8 @@
     },
     {
       "path": "mob-3d-r1315.js",
-      "bytes": 24413,
-      "sha256": "d77c9fd734121191a6abfad0e061b563bf235a934d13df65faebb25f8a9da2fd"
+      "bytes": 24956,
+      "sha256": "dee6fc59f25258ada6eea1ff0004c74c3c13539aeeeff4175b76fa6695a48c9a"
     },
     {
       "path": "mob-3d-r1316.js",
@@ -91784,8 +91789,8 @@
     },
     {
       "path": "mob3d-master-r1396.js",
-      "bytes": 26019,
-      "sha256": "dc6db51b699060e6c5c07a6b51af8e164bed4781b3684fac04074fe330c595cf"
+      "bytes": 26096,
+      "sha256": "08c59326a00141f9a6ca5345f93f86b9c90b144f4f4cdf7e66ef88567b2ac465"
     },
     {
       "path": "mobile-bonus-r286.js",
@@ -93373,8 +93378,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18674,
-  "totalBytes": 2545846817,
+  "fileCount": 18675,
+  "totalBytes": 2546320178,
   "webHTMLSha256": "8277ebb5fb8a7a0e22caad6475dea0bff37fbd8b5834b89fec2c4384585028e5",
   "largest": [
     {
