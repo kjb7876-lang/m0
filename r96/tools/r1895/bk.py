@@ -269,7 +269,7 @@ class Card9(Card):
 class Model:
     def __init__(s,B,fast=False):
         t0=time.time();s.B=B;m=B.m;D=all_pieces(B);s.D=D;V={v:View(j['PX'],j['cx'],j['gy']) for v,j in B.J.items()};drop=set(B.o('DROP',()));bor=B.o('BORROW',{})
-        base=dict(S=.86,F=.78,B=.78,K=.62);ex=B.o('SCALE',{});g=B.o('ATLAS',1.);need={n for n in D if n not in drop}|{x for x in bor.values()}
+        base=dict(S=.86,F=.78,B=.78,K=.62);ex=B.o('SCALE',{});g=B.o('ATLAS',1.);need={n for n in D if n not in drop and n not in bor}|{x for x in bor.values()}
         while True:
             at=Atlas(2048,2048,3);s.C=C=Card9(V,at)
             for n,(c,a9,h) in s.bits(B,D).items():at.put(n,c.astype(np.uint8),a9)

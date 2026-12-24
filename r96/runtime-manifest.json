@@ -34788,6 +34788,11 @@
       "sha256": "b8869c99edec25a8340eafbe13d7adc8420265c6c4b5e7c4b8dc7d7384b797e9"
     },
     {
+      "path": "assets/r1590/kair06-boss-gate52.glb",
+      "bytes": 654824,
+      "sha256": "55c7ad6fdd84f74accc90c16e96b1d3619faf2118dc638a62665403ecece6808"
+    },
+    {
       "path": "assets/r1590/l301-boss-fallen-knight.glb",
       "bytes": 1416392,
       "sha256": "1d0b40bb79d50e1c1c10d33282ed1c538ba1c53dff84ab895475b8f026eaa98b"
@@ -89294,8 +89299,8 @@
     },
     {
       "path": "boss3d-kinds-c.js",
-      "bytes": 2893,
-      "sha256": "b7a3e19554be90246aa6d354ab2598ce0630cbee615657c4aa60911f205ae0f7"
+      "bytes": 3207,
+      "sha256": "2b619755b3efc55b15c7a7d6889caaa00b8053bbf9869b99e629bc841d8660cf"
     },
     {
       "path": "boss3d-kinds-d.js",
@@ -93208,8 +93213,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18641,
-  "totalBytes": 2534466407,
+  "fileCount": 18642,
+  "totalBytes": 2535121545,
   "webHTMLSha256": "6e3dea910d707968883cba7259e91cab08a8d78eb5e7e640879f7ac5059a2a35",
   "largest": [
     {

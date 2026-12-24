@@ -48,7 +48,7 @@ if __name__=='__main__':
         c,ts=q.split()
         for t in map(float,ts.split(',')):
             W=f.pose(c,t);o=[]
-            for n in ('wpn','head','hips'):
+            for n in ('wpn','head','hips',*[x for x in re_ if x[:3]=='arm' and x[3:] not in('R','L')]):
                 if n not in W:continue
                 r,p=W[n];tp=p+r@np.array(re_[n]) if n in re_ else p;a=math.degrees(math.atan2(*(tp-p)[[1,0]])) if n in re_ else 0;o.append(f'{n} 손({p[0]:.2f},{p[1]:.2f}) 끝({tp[0]:.2f},{tp[1]:.2f}) 각{a:.0f}')
             print(c,t,' | '.join(o))
