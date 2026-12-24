@@ -61,11 +61,12 @@ const lowFx=()=>!!(typeof settings!=='undefined'&&settings?.lowFx);
 const isHero=()=>typeof player==='object'&&!!player&&player.hero===HERO&&player.hp>0;
 const S425=()=>window.__STORYWORLD_SLAYER_BLOOD_R425__;
 const egoActive=()=>{try{return !!window.__STORYWORLD_EGO151__?.inspect?.()?.state?.active;}catch(_){return false;}};
+const W1812=()=>!!window.__STORYWORLD_SLAYER_WAVES_R1812__?.on?.();/* R1812: 새 W·R 이 켜져 있으면 옛 W 십자·큰 R 십자가는 부르지도 그리지도 않는다 */
 const img=n=>{try{const r=typeof readyImage==='function'?readyImage(PATH(n)):null;return r?.image||null;}catch(_){return null;}};
 // R587: W·E 보류는 Dots SL07b·SL05b 로 풀었다(옛 R585 W·E 시트는 안 부른다).
 const ready=slot=>on&&(NEED[slot]||[]).every(n=>!!img(n));
 // 엔진 그림 저장소는 새 게임·지역 이동 때 비워질 수 있다 → 아직 안 읽힌 시트만 게임 시간 2초마다 다시 부탁한다(매 틱 아님).
-let lastAsk=-1e9;function request(){if(!isHero())return;const t=Number(typeof time!=='undefined'?time:0)||0;if(t-lastAsk<2&&t>=lastAsk)return;const miss=NAMES.filter(n=>!img(n));if(!miss.length)return;lastAsk=t;try{if(typeof ensureImages==='function'){const r=ensureImages(miss.map(PATH));if(r&&typeof r.catch==='function')r.catch(()=>{});stats.requested++;}}catch(e){fail(e);}}
+let lastAsk=-1e9;function request(){if(!isHero())return;const t=Number(typeof time!=='undefined'?time:0)||0;if(t-lastAsk<2&&t>=lastAsk)return;const miss=NAMES.filter(n=>!img(n)&&!(n==='slayer-w-cross2'&&W1812()));if(!miss.length)return;lastAsk=t;try{if(typeof ensureImages==='function'){const r=ensureImages(miss.map(PATH));if(r&&typeof r.catch==='function')r.catch(()=>{});stats.requested++;}}catch(e){fail(e);}}
 function frameAt(n,age){const m=META[n];let f=Math.floor(age*m.fps+1e-6);if(f<0)f=0;if(m.pingpong){const p=2*(m.frames-1);f%=p;if(f>=m.frames)f=p-f;}else if(m.loop)f%=m.frames;else if(f>=m.frames)return -1;return f;}
 // 시트 한 칸 그리기: 피벗을 (x,y) 에. w·h 는 화면에 그릴 셀 크기. angle/flipX 는 E 궤적만 쓴다(십자가에는 쓰지 않는다).
 function sheet(n,f,x,y,w,h,o={}){const im=img(n);if(!im||f<0||typeof ctx==='undefined'||!ctx)return false;const m=META[n],sx=(f%COLS)*CELL,sy=Math.floor(f/COLS)*CELL,px=m.pivot[0]/256,py=m.pivot[1]/256,ax=o.ax??px;
@@ -132,9 +133,10 @@ if(typeof fx==='function'){const base=fx;fx=function(type,x,y,opt){
  try{const o=opt||{};
   // R587: W·E 맞은 자리 불꽃(stage hit) → SL11 베기+피 튐(좌우는 번갈아). 상한이 차면 그냥 건너뛴다(옛 불꽃으로도 안 넘김).
   if(on&&type==='storySourceSkill'&&o.storyWER&&o.sourceHero===HERO&&(o.sourceSlot==='w'||o.sourceSlot==='e')&&o.stage==='hit'&&isHero()&&ready('hit')){spawn('slayer-hit',x,y,{flip:(stats.spawn['slayer-hit']||0)%2===1});stats.swallowed++;return null;}
-  if(on&&type==='storySourceSkill'&&o.storyWER&&o.sourceHero===HERO&&(o.sourceSlot==='w'||o.sourceSlot==='e')&&o.stage!=='hit'&&isHero()&&claim(o)){
+  if(on&&type==='storySourceSkill'&&o.storyWER&&o.sourceHero===HERO&&(o.sourceSlot==='w'&&!W1812()||o.sourceSlot==='e')&&o.stage!=='hit'&&isHero()&&claim(o)){
    if(o.sourceSlot==='w'&&o.stage==='release')spawn('slayer-w-cross2',x,y,{castId:o.castId});
    if(o.sourceSlot==='e'&&o.stage==='flight'&&Number.isFinite(o.tx)&&Number.isFinite(o.ty))spawn('slayer-e-floor',x,y,{tx:o.tx,ty:o.ty,castId:o.castId});
+   if(o.stage==='warning')S425()?.cool?.(o.sourceSlot);/* R1814: 신호를 삼켜도 패시브의 재사용 단축은 걸리게 */
    stats.swallowed++;return null;}}catch(e){fail(e);}
  stats.passed++;return base.apply(this,arguments);};}
 // ---- F EGO 진입 ----
@@ -149,9 +151,9 @@ if(typeof drawEffect==='function'){const base=drawEffect;drawEffect=function(e,.
 if(typeof drawHero==='function'){const base=drawHero;drawHero=function(...a){hook();
  try{if(on&&isHero()){
    if(egoActive()&&ready('f')){const {x,y,H}=heroFoot(),d=H*256/150*1.3;sheet('slayer-ego-loop',frameAt('slayer-ego-loop',T()-egoT0),x,y,d,d,{alpha:.95,wx:player.x,wy:player.y});}
-   const R=rState();if(R&&crossAt&&ready('r')&&R.age<=META['slayer-r-cross'].frames/META['slayer-r-cross'].fps)drawCross(crossesOf(crossAt.x,crossAt.y)[0],R.age);/* 큰 십자가는 몸 뒤 */
+   const R=rState(),clone=!!window.__STORYWORLD_CLONE_R767__?.busy?.();/* R1789: 분신 몸에는 십자가를 또 그리지 않는다 */if(!clone&&R&&!R.waves&&crossAt&&ready('r')&&R.age<=META['slayer-r-cross'].frames/META['slayer-r-cross'].fps)drawCross(crossesOf(crossAt.x,crossAt.y)[0],R.age);/* 큰 십자가는 몸 뒤 */
    if(!R)crossAt=null;
-   drawWCross();}}catch(e){fail(e);}
+   if(!clone)drawWCross();}}catch(e){fail(e);}
  return base.apply(this,a);};}
 if(typeof tick==='function'){const base=tick;tick=function(...a){const r=base.apply(this,a);try{request();if(on&&isHero()){const R=rState();if(R&&!crossAt&&R.age<.05)crossAt={x:player.x,y:player.y};}}catch(e){fail(e);}return r;};}
 // R 시작 자리: R425 는 시전 순간 영웅 자리에 십자가를 세운다 → fx 신호(r warning)에서 기억해 두면 첫 장면부터 큰 십자가를 몸 뒤에 그릴 수 있다

@@ -1,4 +1,6 @@
 // R1821 새 3D 보스 표 — 1부 첫 이야기(순서표 1~15번). 한 줄 = 보스 하나, 칸의 뜻은 boss3d-atelier-r1590.js 의 KINDS 설명과 같다.
 // 다른 부의 표는 건드리지 않는다(여러 갈래에서 함께 만들어도 부딪히지 않게). 보스를 더하면 qa/r1591/kinds/a.cjs 에 검사 줄도 하나 더한다.
 (window.__STORYWORLD_BOSS3D_KINDS__=window.__STORYWORLD_BOSS3D_KINDS__||[]).push({
+ // 초천사의 웃는 가면(R1598): 무기 대신 여섯 개의 가는 팔. 땅에 닿지 않고 늘 떠 있다(발 없음). 앞으로 찌르기와 여섯 팔 펴기, 날개로 몸을 감싸는 버티기, 우는 가면으로 스러지는 끝
+ smilingmask:{name:'초천사의 웃는 가면',zone:'ep1a11',glb:'assets/r1590/ep1a11-boss-smiling-mask.glb',fit:2.62,pace:.9,size:/461-archangel-smiling-mask|mb-ep1a11/,melee:['atk1','atk2'],cast:'cast',box:6.4,mid:1.45,tight:4.2,max:1536,ash:[2.35,1.05],hold:3.8,gone:'saturate(.92) contrast(1.03)'},
 });

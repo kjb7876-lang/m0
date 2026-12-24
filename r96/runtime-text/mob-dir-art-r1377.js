@@ -193,6 +193,12 @@ function formOf(e,t){const r=e&&e.maxHp>0&&Number.isFinite(e.hp)?e.hp/e.maxHp:1;
 /* R1504: 새 시트가 아직 안 읽혔을 때(처음 나온 몹·일기토 보스 등장 직후) 엔진 옛 그림이 1~8프레임 보이던 것 → 처음 1.5초 동안은 옛 몸 그림을 투명하게(alpha 0, 명령은 그대로 둬 기존 '시트 안 읽힘 → 엔진 그림' 검사와 맞음) 비운다(시트가 끝내 안 오면 1.5초 뒤 옛 그림으로 되돌려 사라지지 않게). */
 const LOADT=new WeakMap();
 function loadBlank(e,cmds,st0,c){const t=T();let t0=LOADT.get(e);if(t0==null){t0=t;LOADT.set(e,t0);}if(t-t0>1.5)return;if(!c||c.r1504Blank)return;c.style={...(c.style||{}),globalAlpha:0};c.r1504Blank=1;stats.loadBlank=(stats.loadBlank||0)+1;}
+/* R1649(대수문장 01·02·04·06 공격 그림에서 망토가 직선으로 잘리던 것): 한 장에 네 자세가 붙은 옛 엔진 그림은 자세마다 테두리 다각형으로 오려 그린다(기록기 clips).
+   그 선은 옛 그림에만 맞으므로 새 그림으로 바꾼 명령에서는 빼고, 옛 그림을 보스 배율로 키울 때는 같은 배율로 옮긴다. 몸을 그리기 전부터 걸려 있던 바깥 오려내기는 그대로 둔다.
+   목록 안의 것은 다른 명령도 함께 쓰므로 고치지 않고 새로 만든다 */
+const outerClips=()=>typeof ctx!=='undefined'&&Array.isArray(ctx?.clips)?ctx.clips.length:0;
+function dropClips(c){const n=outerClips();if(Array.isArray(c.clips)&&c.clips.length>n)c.clips=c.clips.slice(0,n);}
+function moveClips(c,f){const n=outerClips();if(Array.isArray(c.clips)&&c.clips.length>n)c.clips=c.clips.map((q,i)=>i<n?q:{...q,paths:q.paths.map(p=>({...p,points:p.points.map(f)}))});}
 function place(e,s,D,c,S,f,sg,cmds,st0){let im=img(S.path);if(!im){stats.waiting++;try{loadBlank(e,cmds,st0,c);}catch(_){}return false;}
  if(Array.isArray(D.darkBy)){const k=DARK_K[formOf(e,D.darkBy)];if(k<1)im=darkImg(im,S.path,k)||im;}
  /* R1392m: 표 phaseDark='<폴더>/' 면 보스 단계(e.phase) 1 이상(루시퍼 가면 공개·거짓 빛 붕괴)에 같은 이름의 '흰 날개가 검게 물든' 시트로 —
@@ -204,7 +210,7 @@ function place(e,s,D,c,S,f,sg,cmds,st0){let im=img(S.path);if(!im){stats.waiting
  /* 칸마다 실제 몸 아래 끝(표 feet)을 대기 발 줄에 — Dots 칸끼리 발이 12~15px 오르내리던 것(R1377b QA) */const fr=Array.isArray(S.feet)?Number(S.feet[f]):NaN,y0=foot-(fr>0&&fr<=cell?fr:D.foot)*kk;
  if(![kk,x0,y0,w].every(Number.isFinite)||kk<=0)return false;
  for(let i=cmds.length-1;i>=st0;i--){const k=cmds[i];if(k!==c&&k?.kind==='image'&&k.r620Ghost&&k.owner?.kind==='enemy')cmds.splice(i,1);}
- c.points=[[x0,y0],[x0+sg*w,y0],[x0+sg*w,y0+w],[x0,y0+w]];c.image=im;c.sourcePath=ip;c.imageSize=[cell*S.n,cell];c.sourceRect=[f*cell,0,cell,cell];c.r1377=true;
+ c.points=[[x0,y0],[x0+sg*w,y0],[x0+sg*w,y0+w],[x0,y0+w]];c.image=im;c.sourcePath=ip;c.imageSize=[cell*S.n,cell];c.sourceRect=[f*cell,0,cell,cell];c.r1377=true;dropClips(c);
  /* 뒤 단계(R1229 발록 크기 고정)가 이 칸을 몸으로 알아보고 한 배율로 맞추게 몸 키·발 자리를 남긴다 */c.r1377Vis=vis;c.r1377Foot=[cx,foot];c.r1435B=bk;c.r1435H=w;
  /* R1416: 죽음 연출(R462)이 이 칸을 그대로 쓰게 지금 그린 새 그림 칸을 남긴다(발 기준점·몸 키·좌우 포함) */try{keepLook(e,ip,[f*cell,0,cell,cell],[D.cx,fr>0&&fr<=cell?fr:D.foot],(S.vis||D.vis)/sk,vis,sg<0,c,cell,deathOf(D));}catch(_){}
  stats.swapped++;return true;}
@@ -246,8 +252,8 @@ function want35(e){if(!u35||!e||e.persona||e.disabled)return false;if(e.boss||e.
 function post35(e,cmds,st0){if(!u35||!e||e.persona||e.disabled)return;const D=entry(e),s=ST.get(e);
  /* 몸 키는 표의 기준 값(visU)이 아니라 마지막에 실제로 그린 칸의 알파 키로 잰다 — 표 vis 가 시트의 실제 몸 키와 다른 몹(코어 오염체: 기준 3.9, 실제 2.9)에서 보스가 덜 커지던 것 */
  if(!(e.boss||e.midboss)){if(!(e.hp>0))return;ownH(e,cmds,st0,true,D?typeKey(e,D):null,!!D);return;}
- const h=ownH(e,cmds,st0,false,null,!!D),q=BK.get(e);if(q)q.h=h;const k=D&&s&&s.ref?(q?q.k:1)||1:bossK(e,h);if(!(k>1.001))return;const G=project(e.x,e.y);if(!G)return;
- for(let i=st0;i<cmds.length;i++){const c=cmds[i];if(!c||c.r1435B||c.owner?.kind!=='enemy'||!Array.isArray(c.points))continue;c.points=c.points.map(p=>[G.x+(p[0]-G.x)*k,G.y+(p[1]-G.y)*k]);c.r1435B=k;
+ const h=ownH(e,cmds,st0,false,null,!!D),q=BK.get(e);if(q)q.h=h;const k=D&&s&&s.ref?(q?q.k:1)||1:bossK(e,h);if(!(k>1.001))return;const G=project(e.x,e.y);if(!G)return;const grow=p=>[G.x+(p[0]-G.x)*k,G.y+(p[1]-G.y)*k];
+ for(let i=st0;i<cmds.length;i++){const c=cmds[i];if(!c||c.r1435B||c.owner?.kind!=='enemy'||!Array.isArray(c.points))continue;c.points=c.points.map(grow);moveClips(c,grow);c.r1435B=k;
   if(c.r1377Vis>0){c.r1377Vis*=k;if(Array.isArray(c.r1377Foot))c.r1377Foot=[G.x+(c.r1377Foot[0]-G.x)*k,G.y+(c.r1377Foot[1]-G.y)*k];}}}
 function post(e,cmds,st0){const D=entry(e);if(!D)return;stats.posts++;const s=stOf(e),t=T();track(e,s);
  /* 처음 본 몹이면 시트를 모두 미리 불러 둔다(첫 위 공격이 엔진 그림으로 새지 않게) */if(!s.pre){s.pre=1;for(const S of Object.values(D.sheets||{})){img(S.path);if(D.phaseDark)img(D.phaseDark+String(S.path).slice(String(S.path).lastIndexOf('/')+1));}}

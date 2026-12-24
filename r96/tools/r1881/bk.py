@@ -193,6 +193,7 @@ class Boss:
     def one(s,v):
         a=s.art(v);o={}
         for p,(own,k) in s.pieces(v).items():
+            if own.sum()<40:continue   # 빌려 쓰기만 하는 조각(가려진 팔): 이 원화에는 제 그림이 없다
             if not ((own>0)&(a[...,3]>60)).any() and p in('all','body') and not np.ndim(k.get('hole',0)):continue   # 뼈만 있고 그림이 없는 조각(늘 보이는 소품 판의 몸)
             h=hashlib.md5(repr((v,p,s.m.ART[v],[(q,x if not isinstance(x,np.ndarray) else hashlib.md5(x.tobytes()).hexdigest()) for q,x in sorted(k.items()) if not callable(x)],'p2')).encode()+np.packbits(own).tobytes()+(a.tobytes() if getattr(s.m,'FIX',{}).get(v) else b'')).hexdigest()[:14];f=f'{s.out}/cache/{v}_{p}_{h}.pkl'
             if os.path.exists(f):o[f'{p}_{v}']=pickle.load(open(f,'rb'));continue
@@ -239,6 +240,7 @@ class Card9(Card):
         X=Q+np.array([q['x0'],q['y0']])+np.array(off,float);P=s.V[v](X);z_=z+h*kh+(0 if zs is None else zs(X));sm=lambda a:cv2.remap(a,np.clip(Q[:,0],0,w_-1).astype(np.float32)[None],np.clip(Q[:,1],0,q['im'].shape[0]-1).astype(np.float32)[None],cv2.INTER_LINEAR)[0]
         if fz:z_=z_-fz*sm(cv2.GaussianBlur(q['u'],(0,0),3.))
         if isinstance(W,dict):w=[W]*len(P)
+        elif callable(W):w=[{b:k for b,k in W(float(x),float(y)).items() if k>1e-3} for x,y in X]   # 원화 자리 → {뼈: 몫}. 뚜껑과 몸 사이에 걸린 줄처럼 두 뼈 사이를 고르게 이어야 하는 조각
         else:
             L=list(W);px=s.V[v].PX;D=np.stack([segd(P,*(lambda a,o:(o,o+R2(a)@(s.R.T[b][:2]-s.R.J[b][:2])))(*s.mat(v,b))) for b in L]);k=np.array([(rad or {}).get(b,1.) for b in L])[:,None];w9=1/(D/k+eps/px)**p
             for poly,only in zone:   # 다각형 안은 정한 뼈만(only 가 '!' 로 시작하면 그 뼈만 빼고)
@@ -266,7 +268,7 @@ class Card9(Card):
 class Model:
     def __init__(s,B,fast=False):
         t0=time.time();s.B=B;m=B.m;D=all_pieces(B);s.D=D;V={v:View(j['PX'],j['cx'],j['gy']) for v,j in B.J.items()};drop=set(B.o('DROP',()));bor=B.o('BORROW',{})
-        base=dict(S=.86,F=.78,B=.78,K=.62);ex=B.o('SCALE',{});g=B.o('ATLAS',1.);need={n for n in D if n not in drop}|{x for x in bor.values()}
+        base=dict(S=.86,F=.78,B=.78,K=.62);ex=B.o('SCALE',{});g=B.o('ATLAS',1.);need={n for n in D if n not in drop and n not in bor}|{x for x in bor.values()}   # 다른 그림을 빌려 쓰는 조각은 제 그림을 그림판에 올리지 않는다
         while True:
             at=Atlas(2048,2048,3);s.C=C=Card9(V,at)
             for n,(c,a9,h) in s.bits(B,D).items():at.put(n,c.astype(np.uint8),a9)
@@ -319,6 +321,7 @@ class Model:
             if isinstance(W,(list,tuple)) and p=='body' and 'thR' in W:r9={**rd,**{'th'+y:.5 for y in 'RL' if 'leg'+y in names or 'sh'+y not in W}}
             elif p in('armR','armL'):r9={**rd,'chest':.7}
             else:r9=rd
+            if callable(W):C.plate(q,q.rsplit('_',1)[1] if q!=n else v,s.slots[v],z.get(p,.05),W,name=n,gs=12*j['PX']/400+2,fz=.02);continue
             k=dict(gs=(20 if p in('all','body') else 17)*j['PX']/400+3,p=4.,eps=10.,rel=0 if isinstance(W,dict) else 5 if p in('all','body') else 3,fz=.05 if p=='body' else .03,rad=None if isinstance(W,dict) else {b:r9.get(b,1.) for b in W});
             zn=[]
             if not isinstance(W,dict):
