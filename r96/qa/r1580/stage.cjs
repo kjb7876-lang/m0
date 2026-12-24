@@ -35,7 +35,7 @@ async function stage(opt={}){
  vm.createContext(W);const run=n=>vm.runInContext(opt.src?.[n]??fs.readFileSync(SRC(n),'utf8'),W,{filename:n});
  for(const n of opt.files||FILES)run(n);
  // 내딛기: 진짜 R1553 이 감싼 drawHero 를 부른다. 휘두른 때·닿는 때는 R1552 의 규칙(leadFor)으로 적어 준다. 확대율은 1280×720 게임의 값(12px ≒ .4m)
- const owner={x:0,y:0};let swing=null;W.drawHero=()=>{owner.x=player.x;owner.y=player.y;};
+ const owner={x:0,y:0};let swing=null,bossy=false;W.drawHero=()=>{owner.x=player.x;owner.y=player.y;};
  if(opt.lunge){Object.assign(W,{TILE:34,zoom:opt.zoom||.8,started:true,loading:false,modal:false,hitEnemy:()=>true,tick:()=>{}});run('hit-sync-r1552.js');W.__STORYWORLD_HIT_SYNC_R1552__={...W.__STORYWORLD_HIT_SYNC_R1552__,swing:()=>swing&&{...swing}};run('hit-impact-r1553.js');W.__STORYWORLD_HIT_IMPACT_R1553__.install();}
  const pump=()=>{const q=rafs;rafs=[];for(const f of q)f(W.time*1000);for(const f of ivs)f();};pump();// R1310 이 섞기 함수에 붙는다 → 그다음 덧씌우기
  pump();
@@ -58,11 +58,11 @@ async function stage(opt={}){
  const S={T,W,scene,group,model,mesh,camera,player,owner,store,baked,sole,pump,scale:SCALE,frame:0,
   // in: {move:[칸/초 x,y], attack:공격 시작, foe:[x,y](영웅 기준 칸), hurt:{x,y,damage,result}(때린 쪽 자리, 영웅 기준 칸, 게임 hurt 의 결과 글자 — 없으면 'hit'), draws:한 시각에 그리는 횟수,
   //  cast:'q'|'w'|'e'|'r'|'f'(점멸)|{k,boss}, guard:막고 있음, dead:쓰러짐(게임 시간이 멈추고 실제 시간만 dt 만큼 감), alive:되살아남}
-  step(dt,inp={},look){if(inp.dead){player.hp=0;idle+=dt;dt=0;}else if(inp.alive)player.hp=player.maxHp;const mv=inp.move&&Math.hypot(...inp.move)>1e-6?inp.move:null;W.time+=dt;for(const k of ['skillAnim','dashAnim','specialCD','blinkCD'])player[k]=Math.max(0,player[k]-dt);player.guard=!!inp.guard;
+  step(dt,inp={},look){if(inp.cast)bossy=!!inp.cast.boss;if(inp.dead){player.hp=0;idle+=dt;dt=0;}else if(inp.alive)player.hp=player.maxHp;const mv=inp.move&&Math.hypot(...inp.move)>1e-6?inp.move:null;W.time+=dt;for(const k of ['skillAnim','dashAnim','specialCD','blinkCD'])player[k]=Math.max(0,player[k]-dt);player.guard=!!inp.guard;
    player.moving=!!mv;player.moveVX150=mv?mv[0]:0;player.moveVY150=mv?mv[1]:0;if(mv){player.x+=mv[0]*dt;player.y+=mv[1]*dt;player.direction=facing(mv[0],mv[1]);}
    if(inp.jump){player.x+=inp.jump[0];player.y+=inp.jump[1];}
-   if(inp.foe){const e={id:'e1',x:player.x+inp.foe[0],y:player.y+inp.foe[1],hp:99};W.room.enemies=[e];}else if(inp.foe===null)W.room.enemies=[];
-   if(inp.cast){const k=inp.cast.k||inp.cast,e=W.room.enemies[0]||null,a=e?Math.atan2(e.y-player.y,e.x-player.x):W.storyAim22(),c=Math.cos(a),n=Math.sin(a);if(e){e.boss=!!inp.cast.boss;player.direction=facing(c,n);}
+   if(inp.foe){const e={id:'e1',x:player.x+inp.foe[0],y:player.y+inp.foe[1],hp:99,...(bossy?{boss:true}:{})};W.room.enemies=[e];}else if(inp.foe===null)W.room.enemies=[];
+   if(inp.cast){const k=inp.cast.k||inp.cast,e=W.room.enemies[0]||null,a=e?Math.atan2(e.y-player.y,e.x-player.x):W.storyAim22(),c=Math.cos(a),n=Math.sin(a);if(e){player.direction=facing(c,n);}
     if(k==='f'){player.blinkCD=4;player.dashAnim=.21;player.skillAnim=.18;leaps.push([W.time,c*3.8,n*3.8]);}else{casts.push({state:'skill',at:W.time,origin:{x:player.x,y:player.y},target:e?{x:e.x,y:e.y}:{x:player.x+c*3,y:player.y+n*3}});player.skillAnim=.6;if(k==='q')player.specialCD=10;else player.storyWER.ready['hwando:'+k]=W.time+({w:6,e:5,r:16})[k];if(k==='e')leaps.push([W.time+.14,c*3.8,n*3.8]);}}
    while(leaps.length&&W.time>=leaps[0][0]-1e-9){const [,x,y]=leaps.shift();player.x+=x;player.y+=y;player.dashAnim=.18;}
    player.attackAnim=Math.max(0,player.attackAnim-dt);player.hurtAnim=Math.max(0,player.hurtAnim-dt);if(inp.attack){player.attackAnim=.24;if(W.room.enemies[0])player.direction=facing(W.room.enemies[0].x-player.x,W.room.enemies[0].y-player.y);

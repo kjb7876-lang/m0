@@ -21,7 +21,7 @@ function eye(S){const {T,mesh,group,model}=S,sk=mesh.skeleton,v=new T.Vector3(),
   const ci=cq.clone().invert();f.S={};for(const o of arm){const r=ci.clone().multiply(o.ar.getWorldQuaternion(q()).multiply(o.A.q.clone().invert())),u=o.a.clone().applyQuaternion(r),d=r.clone().multiply(q().setFromUnitVectors(o.c,u).multiply(o.K).invert());f.S[o.k]={turn:wrap(2*Math.atan2(d.x*u.x+d.y*u.y+d.z*u.z,d.w)*D),back:180-u.angleTo(o.c)*D};}
   f.sole=S.soles();return f;};}
 // fn(때(시전 = 0), 장면, S) → 무대 입력. pre 초 동안 겨눔을 잡고 시작한다. dt 장면 사이, sub 기록할 때 솎기
-async function film(sec,fn,o={}){const hz=o.hz||60,S=await stage({files:o.files||ALL,passes:true,lunge:true,...o}),F=[],N0=Math.round((o.pre??.5)*hz),N=Math.round(sec*hz);let look=null;for(let i=-N0;i<=N;i++){const inp=fn(i/hz,i,S)||{};S.step(1/hz,inp,s=>{look=look||eye(s);const f=look();f.i=i;f.u=i/hz;F.push(f);});}F.S=S;F.hz=hz;F.after=F.filter(f=>f.i>=0);return F;}
+async function film(sec,fn,o={}){const hz=o.hz||60,S=await stage({files:o.files||ALL,passes:true,lunge:true,...o}),F=[],N0=Math.round((o.pre??.5)*hz),N=Math.round(sec*hz);let look=null;for(let i=-N0;i<=N;i++){const inp=fn(i/hz,i,S)||{};S.step(1/hz,inp,s=>{look=look||eye(s);const f=look();f.i=i;f.u=i/hz;F.push(f);});}F.S=S;F.hz=hz;F.after=F.filter(f=>f.i>=0);F.after.hz=hz;return F;}
 // 적은 세계에 가만히 있다(영웅이 뛰어도). foe: 시전 자리 기준 칸
 const side=([x,y])=>{const a=x-y,b=(x+y)/2;return Math.abs(a)>Math.abs(b)?(a>0?'right':'left'):b>0?'front':'back';};
 const cast=(k,foe,more)=>(t,i,S)=>{const o={foe:foe?[foe[0]-S.player.x,foe[1]-S.player.y]:null};if(i<0&&foe)S.player.direction=side(foe);/* 쓰기 전부터 적 쪽을 보고 있다 → 몸 돌리느라 걷는 것과 섞이지 않는다 */if(i===0)o.cast=k;return Object.assign(o,more?more(t,i,S):{});};
