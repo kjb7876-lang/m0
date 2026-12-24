@@ -16,9 +16,9 @@ const stats={cards:0,held:0,requeued:0,errors:0};let lastError=null;const fail=e
 let on=G(()=>localStorage.getItem(KEY),null)!=='off';
 const INK='"SWInk","Nanum Brush Script","Nanum Myeongjo",serif',SERIF='"Nanum Myeongjo","SWFace","Noto Serif KR",AppleMyungjo,Batang,serif';
 // 붓글씨 글꼴(assets/r2066/ink.woff2)에 들어 있는 글자. scripts/build-title-logo-r2066.py 가 고쳐 쓰고 검사(r2069)가 글꼴과 대조한다. 이름에 없는 글자가 하나라도 있으면 섞이지 않게 통째로 명조로.
-const GLYPHS=/*INK*/' !"#$%&\'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~·×–—‘’“”…←↑→↓가각간갈감강개객거건걷검것게겨격결겸겹경곁계고골곱공과관광괴교구국군굴굵궁권귀그금급기긴길꺼께꿰끊끝끼나난날남내너네년노눈뉴는늘늪님다닥단닫달담당대더던덩도독돌동되된두둥뒤드든들등디따뜻라락란람랑래랫러런렌려련령례로록론료룸르른리린림립마막만말맘망매맨머먹면명모목몬못몽묘무묶문물미민밀밑바반받발밤방밭배백버번벙베벨벽병보복봉부북분불붉붕블비빈빌빗빛빼뿌뿐뿔사산살상새색생샹서석선설섯성세소속손솔송쇄수순술슐스승시식신실심쏘쓴아악안않앗았앙액약양어억얼업없에여역연열예오옥온와왕우울웅원웠위유윤융으은을음의이인일입잇자작잔잘잠장재쟁전점정제존종주죽줄중지직진집째쪽차착찰찻창찾책처천철첫청체쳤초최추축출층치친침카캡커컵켰코콘크키타탁탄탐탑태터턱테텔템토통트파판팔페편평폐폭폼표풀풍플피필하학한함합해허험현형호화환회후휘흑흘힌힐'/*END*/;
+const GLYPHS=/*INK*/' !"#$%&\'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~·×–—‘’“”…←↑→↓가각간갈감강개객거건걷검것게겟겨격견결겸겹경곁계고곧골곰곱공과관광괴교구국군굴굵궁권귀그극근금급기긴길꺼껍께꿈꿰끊끓끝끼나난날낡남내냄냅냥너네년노뇌눈뉴늑는늘능늪니님다닥단닫달닮담당대더던덩데도독돈돌동되된두둔둥뒤뒷드든들등디따뜻라락란람랏랑래랫러런럼렁레렌려련령례로록론롤료루룸룹뤄류르른를름리린림립마막만말맘망매맨머먹면명모목몬못몽묘무묶문물미민밀밑바박반받발밤방밭배백뱀버번벗벙베벨벽변병보복본봉부북분불붉붑붕붙블비빈빌빗빛빼뿌뿐뿔사삭산살상새색생샹서석선설섯성세소속손솔송쇄수순술숨숲슐스슬슴승시식신실심십쏘쓰쓴아악안않알압앗았앙액약양어억얼업없에엘여역연열염영예오옥온와왕외요용우운울웃웅워원웠위유육윤융으은을음의이인일잃임입잇있자작잔잘잠장재쟁저적전절점정제조존좀종좌죄주죽줄중지직진짐집짜째쪽찢차착찰참찻창찾책처천철첫청체쳤초총최추축출취측층치친침칩카칼캡커컨컵케켰코콘크키타탁탄탈탐탑탕태택터턱테텔템토통투트틱파판팔팡패퍼페편평폐포폭폼표풀풍프플피필핏하학한함합해핵행향허험현형호화확환활회횡후훈휘휴흑흔흘흙흰힌힐'/*END*/;
 const inky=s=>[...String(s||'')].every(c=>GLYPHS.includes(c));
-const H='html.r2069:not(#_h):not(#_u) ',PC=H+'body:not(.mobile-live-r63) ',MO=H+'body.mobile-live-r63 ',DK='6,7,9';/* :not(#…) 는 R1085 먹빛 띠 규칙(아이디 하나)보다 세게 */
+const H='html.r2069:not(#_h):not(#_u) ',PC=H+'body:not(.mobile-live-r63) ',MO=H+'body.mobile-live-r63 ',DK='6,7,9',WARM='14,10,10';/* :not(#…) 는 R1085 먹빛 띠 규칙(아이디 하나)보다 세게 */
 const css=[
  // ── 위 띠 ──
  [PC+'header',`background:linear-gradient(rgba(${DK},.96),rgba(${DK},.9))!important;border:0!important;box-shadow:none!important`],
@@ -77,6 +77,21 @@ const css=[
  [PC.trim()+':not(.r420-focus) #noticeShelfR63R2',`background:linear-gradient(rgba(${DK},.9),rgba(${DK},.96))!important;border:0!important;box-shadow:none!important`],
  // 싸우는 동안 음악 쪽지는 물러난다(이야기 글은 남는다)
  [H+'body.x2076fight #r1141Narr.music','opacity:0!important;transition:opacity .9s ease!important'],
+ // 보스 등장 그림(R1641): 잘린 네모 대신 가장자리가 어둠으로 번지고, 이름은 지역 이름과 같은 붓글씨
+ [H+'#r1641Cut i','clip-path:none!important;-webkit-mask-image:linear-gradient(90deg,#000 58%,transparent 98%),linear-gradient(transparent,#000 20%,#000 84%,transparent)!important;mask-image:linear-gradient(90deg,#000 58%,transparent 98%),linear-gradient(transparent,#000 20%,#000 84%,transparent)!important;-webkit-mask-composite:source-in!important;mask-composite:intersect!important'],
+ [H+'#r1641Cut.r i','-webkit-mask-image:linear-gradient(270deg,#000 58%,transparent 98%),linear-gradient(transparent,#000 20%,#000 84%,transparent)!important;mask-image:linear-gradient(270deg,#000 58%,transparent 98%),linear-gradient(transparent,#000 20%,#000 84%,transparent)!important'],
+ [H+'#r1641Cut b.x-ink',`font-family:${INK}!important;font-weight:400!important;font-size:clamp(26px,3.7vw,56px)!important;line-height:1!important`],
+ // 보스 체력 띠: 푸른 상자와 분홍 막대 대신 위 띠와 같은 어둠, 핏빛 막대, 명조 이름
+ [H+'#bossbar',`background:linear-gradient(90deg,rgba(${WARM},0),rgba(${WARM},.62) 12%,rgba(${WARM},.62) 88%,rgba(${WARM},0))!important;border:0!important;box-shadow:none!important`],
+ [H+'#bossbar #bossTitle',`font:700 13px/1.25 ${SERIF}!important;color:#eadcbc!important;text-align:center;letter-spacing:.02em`],[H+'#bossbar .bar','background:rgba(12,9,9,.92)!important;border:1px solid rgba(120,44,44,.7)!important;border-radius:0!important'],[H+'#bossbar #bossHP','background:linear-gradient(#a32a30,#6d141c)!important'],
+ // 쓰러졌을 때(R2076): 까만 바탕의 긴 종이 띠 → 누운 영웅과 그 자리가 보이는 어둠 아래에 한 장, 정본 문장을 가장 크게
+ [H+'#modal:has(#reviveHome)','background:radial-gradient(64% 58% at 50% 42%,rgba(10,4,5,.1),rgba(10,4,5,.62) 62%,rgba(8,3,4,.93))!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;align-items:flex-end!important;padding-bottom:max(6vh,calc(env(safe-area-inset-bottom,0px) + 10px))!important'],
+ [H+'#modal:has(#reviveHome) #panel','width:min(620px,94vw)!important;max-width:none!important;min-height:0!important;padding:26px 30px 24px!important;text-align:center!important'],
+ [H+'#panel:has(#reviveHome) h2',`font:700 13px/1.3 ${SERIF}!important;letter-spacing:.24em!important;color:#8e1f28!important;background:none!important;padding:0!important;margin:0 0 10px!important`],[H+'#panel:has(#reviveHome) h2::after','display:none!important'],[H+'#panel:has(#reviveHome) .eyebrow','display:none!important'],
+ [H+'#panel:has(#reviveHome) h2+p',`font:400 clamp(30px,3.1vw,42px)/1.15 ${INK}!important;color:#1b1512!important;margin:0 0 20px!important;max-width:none!important`],
+ [H+'#panel:has(#reviveHome) .actions','display:grid!important;grid-template-columns:1fr 1fr;gap:10px!important;margin:0!important'],
+ [H+'#panel:has(#reviveHome) .actions>button',`display:block;width:auto!important;min-height:56px;margin:0!important;padding:9px 10px 10px!important;font:700 15px/1.3 ${SERIF}!important`],
+ [H+'#panel #reviveHome::after','content:"패시브와 되찾은 기억은 그대로 남습니다"'],[H+'#panel #deathLoad::after','content:"마지막으로 저장된 때부터 이어 합니다"'],[H+'#panel :is(#reviveHome,#deathLoad)::after','display:block;margin-top:3px;font-size:11.5px;font-weight:400;opacity:.78'],
  // 재사용 중: 숫자 막 뒤로 이름과 키 글자가 겹쳐 비치던 것 → 이름은 감추고 키 글자는 막 위에
  [PC+'.skill:has(>.cd:not(:empty))>.label','visibility:hidden!important'],[PC+'.skill:has(>.cd:not(:empty))>kbd','z-index:3!important'],
  // ── 휴대폰 ──
@@ -88,6 +103,7 @@ const css=[
  // ── 나침반 ──
  [H+'#navCompassR100 .label',`font:700 12px/1.35 ${SERIF}!important;color:#eadcbc!important;word-break:keep-all`],[H+'#navCompassR100 .dist',`font:400 11px/1.4 ${SERIF}!important`],/* 나침반 글 '탭: 길잡이 ON' 은 마우스로 하는 사람에게 낯설다 → 원래 글(polish-r101 은 해시로 묶인 파일)은 두고 보이는 글만 바꾼다 */[H+'#navCompassR100 .guideR101','font-size:0!important;line-height:1.3;color:#a3b59b!important;white-space:nowrap'],[H+'#navCompassR100 .guideR101::after','content:"길잡이 켜기";font-size:11px!important'],[H+'#navCompassR100 .guideR101,'+H+'#navCompassR100 .guideR101::after',`font-family:${SERIF}!important`],[H+'#navCompassR100.guideOn .guideR101::after','content:"길잡이 켜짐"'],[H+'#navCompassR100.guideOn .guideR101','color:#f0c675!important'],
 ].map(([s,d])=>s+'{'+d+'}').join('\n')+'\n@media (min-width:1700px) and (min-height:900px){'+PC+'footer{zoom:1.2}'+PC+'header #regionName{font-size:30px!important;line-height:26px!important}'+PC+'#quest.r93-dock #questInlineSummary{font-size:14px!important}}'
+ +'\n@media (max-height:480px){'+H+'#modal:has(#reviveHome){padding-bottom:max(8px,env(safe-area-inset-bottom,0px))!important}'+H+'#modal:has(#reviveHome) #panel{padding:12px 18px 12px!important}'+H+'#panel:has(#reviveHome) h2{font-size:11px!important;margin-bottom:5px!important}'+H+'#panel:has(#reviveHome) h2+p{font-size:27px!important;margin-bottom:10px!important}'+H+'#panel:has(#reviveHome) .actions>button{min-height:48px;padding:6px 8px 7px!important;font-size:14px!important}}'
  +'\n@media (prefers-reduced-motion:reduce){'+H+'#stage #banner,'+H+'footer{transition-duration:.01s!important}}';
 const face=(f,w,x)=>`@font-face{font-family:"Nanum Myeongjo";font-weight:${w};src:url(./assets/r2069/${f}-${w}.woff2) format("woff2");font-display:swap${x||''}}`;/* 나눔명조에는 한자가 없어 게임 글의 한자만 본명조에서 */
 const FACE=[400,700].map(w=>face('myeongjo',w)+face('hanja',w,';unicode-range:U+4E00-9FFF')).join('');
@@ -146,6 +162,7 @@ function sweep(){try{if(!on)return;const t=performance.now(),p=G(()=>player,null
  flag($('upgradeBtn'),'x2069off',/· 0$/.test($('upgradeBtn')?.textContent||''));flag($('awakeText'),'x2069off',/^EGO 준비$/.test($('awakeText')?.textContent||''));
  if(p){const h=+p.hp||0;if(h<hp-.5)hurt=t;hp=h;const full=G(()=>h>=maxHP()*.995,false);flag($('hpBandR1440'),'x2069off',!(fight()||!full&&h>0||t-hurt<4000));}
  const m=$('r1141Narr'),k=m&&m.classList.contains('on')&&m.classList.contains('music')?m.textContent:'';if(k!==song){song=k;sung=t;}flag(D.body,'x2076fight',!!k&&t-sung>3500&&near());
+ const c=$('r1641Cut'),cb=c&&c.querySelector('b');if(cb)flag(cb,'x-ink',!!cb.textContent&&inky(cb.textContent));
  const n=$('regionName');if(n)flag(n,'x-plain',!inky(n.textContent));
  }catch(e){fail(e);}}
 style();setInterval(sweep,200);sweep();

@@ -20,6 +20,7 @@ ok(/goal:\(\)=>/.test(hud)&&/__STORYWORLD_FIRST_HUD_R2069__\?\.goal\?\.\(\)/.tes
 ok(/if\(on&&/.test((/goal:\(\)=>[^\n]+/.exec(hud)||[''])[0])||/function goal\(\)\{if\(!on\)return null/.test(hud),'끄면 원래 글');
 ok(/x2076fight[^\n]*#r1141Narr\.music/.test(hud),'싸우는 동안 음악 쪽지는 물러남');ok(!/x2076fight[^\n]*#r1141Narr(?!\.music)/.test(hud),'이야기 글은 물러나지 않음');
 ok(/\.skill:has\(>?\.cd:not\(:empty\)\)/.test(hud),'재사용 중에는 숫자 뒤의 이름을 감춤');ok(/r1141Narr/.test(step),'글상자 밑으로 들어가는 문 이름표는 쓰지 않음');
+{const tale=rd('client-source/first-tale-r2067.js'),on=/x-cap p\.on\{[^}]*transition-delay:([\d.]+)s/.exec(tale),off=/x-cap p\.off\{[^}]*transition-duration:([\d.]+)s/.exec(tale);ok(on&&off&&+on[1]>=+off[1]*.7,'오프닝: 앞 문장이 거의 사라진 뒤에 다음 문장이 나옴',[on&&on[1],off&&off[1]]);}
 const man=rd('runtime-manifest.json'),sha=f=>require('crypto').createHash('sha256').update(fs.readFileSync(path.join(R,f))).digest('hex');
 ok(['client-source/first-hud-r2069.js','client-source/first-step-r2074.js'].every(f=>man.includes(sha(f))),'묶음 목록의 해시가 지금 파일과 같음');
 ok(/r2076-cpu-check/.test(fs.readFileSync(path.join(R,'../.github/workflows/pages.yml'),'utf8')),'자동 검사에 들어 있음');
