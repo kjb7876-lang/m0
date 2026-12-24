@@ -16,15 +16,16 @@ def clean(a,keep=60):
         x,y,w,h,ar=st[i];m=lb==i
         if ar<keep or (y>474 and h<24) or al[m].max()<110:al[m]=0
     al[cv2.dilate((al>24).astype(np.uint8),np.ones((3,3)))==0]=0;a[...,3]=al;return a
-def tint(rgb,sat,con,gain):
-    c=rgb.astype(np.float32)/255;l=(c@np.float32([.2126,.7152,.0722]))[...,None];c=l+(c-l)*sat;c=(c-.5)*con+.5 if con!=1 else c;return np.clip(c*gain*255,0,255)
+def tint(rgb,sat,con,gain,cool=1.):
+    c=rgb.astype(np.float32)/255;l=(c@np.float32([.2126,.7152,.0722]))[...,None];k=np.clip((c[...,2:]-c[...,:1])/np.maximum(c.max(-1,keepdims=True),.08)*4+.6,0,1);c=l+(c-l)*(sat*(1+(cool-1)*k));c=(c-.5)*con+.5 if con!=1 else c;return np.clip(c*gain*255,0,255)
 def ring(al,r):
     """알파를 r 화소 넓힌 부드러운 띠"""
     d=cv2.distanceTransform((al<128).astype(np.uint8),cv2.DIST_L2,5);return np.clip(r+.5-d,0,1)
-def paint(a,sat=1.,con=1.,gain=1.,ink=2.,rim=2.2,inkc=(14,6,8),rimc=(236,214,184),rima=.42):
+def paint(a,sat=1.,con=1.,gain=1.,ink=2.,rim=2.2,inkc=(14,6,8),rimc=(236,214,184),rima=.42,cool=1.):
     """원화 + 먹선 + 한지빛 바깥 테를 한 장으로. 속 색은 가장자리 밖까지 번지게 채워 흰 테가 생기지 않게 한다"""
     al=a[...,3].astype(np.float32)/255;solid=(a[...,3]>200).astype(np.uint8);_,lab=cv2.distanceTransformWithLabels(1-solid,cv2.DIST_L2,5,labelType=cv2.DIST_LABEL_PIXEL);ys,xs=np.nonzero(solid);lut=np.zeros((lab.max()+1,2),int);lut[lab[ys,xs]]=np.stack([ys,xs],1);q=lut[lab];rgb=a[...,:3].astype(np.float32);fill=rgb[q[...,0],q[...,1]];rgb=rgb*al[...,None]+fill*(1-al[...,None])
-    rgb=tint(rgb,sat,con,gain);k1=ring(a[...,3],ink);k2=ring(a[...,3],ink+rim)*rima;A=al;out=rgb*A[...,None];cov=A
+    rgb=tint(rgb,sat,con,gain,cool);d=cv2.distanceTransform((a[...,3]>128).astype(np.uint8),cv2.DIST_L2,5);l=rgb.mean(2);rgb=rgb*(1-.55*np.clip(1-(d-1.5)/3.5,0,1)*np.clip((l-70)/70,0,1))[...,None]# 원화 가장자리에 구워진 밝은 테는 작게 줄이면 점선처럼 튄다 → 눌러 준다
+    k1=ring(a[...,3],ink);k2=ring(a[...,3],ink+rim)*rima;A=al;out=rgb*A[...,None];cov=A
     for col,k in ((inkc,k1),(rimc,k2)):t=(1-cov)*k;out=out+np.float32(col)*t[...,None];cov=cov+t
     c=np.where(cov[...,None]>1e-3,out/np.maximum(cov,1e-3)[...,None],np.float32(rimc));return np.dstack([np.clip(c,0,255),np.clip(cov*255,0,255)]).astype(np.uint8)
 def relief(a,T=.16,R=None,detail=.030):
@@ -76,7 +77,7 @@ def mesh(al,z,n,step=9):
                 a,b,c,d=v(i,j),v(i+1,j),v(i+1,j+1),v(i,j+1);F+=[(a,d,b),(b,d,c)] if (i+j)%2 else [(a,d,c),(a,c,b)]
     P=np.array(P,float);q=np.clip(P.astype(int),0,511);return P,np.array(F,np.uint32),z[q[:,1],q[:,0]],n[q[:,1],q[:,0]]
 class Card:
-    def __init__(s,D,sheets=None,plain='',tone=(1.,1.,1.),T=.16,step=9,nx=5,ny=7,ink=2.,rim=2.2,rima=.42,keep=60,fix=None,walk=False,flip=False):
+    def __init__(s,D,sheets=None,plain='',tone=(1.,1.,1.),T=.16,step=9,nx=5,ny=7,ink=2.,rim=2.2,rima=.42,keep=60,fix=None,walk=False,flip=False,cool=1.):
         SHT={**SH,**(sheets or {})};s.steps={}
         if walk:# 다리로 걷는 몹: 걷는 그림을 모두 쓴다(옆 여섯, 앞뒤 넷). 첫 칸은 선 그림과 같다
             for v,sh,m in (('S','walk_side6',6),('F','walk_down4',4),('B','walk_up4',4)):
@@ -89,17 +90,22 @@ class Card:
         L=[np.nonzero(a[...,3]>40) for a in s.src.values()];x0=min(l[1].min() for l in L);x1=max(l[1].max() for l in L);y0=min(l[0].min() for l in L);y1=max(l[0].max() for l in L)
         s.X=np.linspace((x0-14-CX)/KG,(x1+14-CX)/KG,nx);s.Y=np.linspace((GY-y1-10)/KG,(GY-y0+12)/KG,ny);s.GX,s.GY=[q.ravel() for q in np.meshgrid(s.X,s.Y)];s.M={};s.D01={}
         for k,a in s.src.items():
-            art=paint(a,*tone,ink=ink,rim=rim,rima=rima);z,n=relief(a,T);P,F,pz,pn=mesh(art[...,3],z,n,step);p=np.stack([(P[:,0]-CX)/KG,(GY-P[:,1])/KG],1);s.M[k]=dict(art=art,P=P,p=p,F=F,z=pz,n=pn,W=lattice_w(p,s.X,s.Y),solid=a[np.clip(P[:,1].astype(int),0,511),np.clip(P[:,0].astype(int),0,511),3]>100)
+            art=paint(a,*tone,ink=ink,rim=rim,rima=rima,cool=cool);z,n=relief(a,T);P,F,pz,pn=mesh(art[...,3],z,n,step);p=np.stack([(P[:,0]-CX)/KG,(GY-P[:,1])/KG],1);s.M[k]=dict(art=art,P=P,p=p,F=F,z=pz,n=pn,W=lattice_w(p,s.X,s.Y),solid=a[np.clip(P[:,1].astype(int),0,511),np.clip(P[:,0].astype(int),0,511),3]>100)
         for v in 'SFB':
             d,n,iou=s.pair(v+'0',v+'1',v in plain);s.D01[v]=d
             print(v,'짝',n,'윤곽 겹침 %.2f'%iou)
-        r=np.nonzero(get('S0')[...,3]>40)[0];s.raw=round(float(r.max()-r.min()+1)/KG,4)# 게임이 2D 그림의 보이는 키를 재는 방식 그대로(발밑 그림자까지)
+        r=np.nonzero(get('S0')[...,3]>40)[0];s.raw=round(float(r.max()-r.min()+1)/KG,4);s.fit=s.idle_fit(D,keep)# 게임이 2D 그림의 보이는 키를 재는 방식 그대로(발밑 그림자까지)
         s.step={}
         for v,l in s.steps.items():# 걷는 그림끼리 이어 주기: 다음 칸으로 가는 변형과 되돌아오는 변형
             for a,b in zip(l,l[1:]+l[:1]):d,n,iou=s.pair(v+a,v+b);s.step[v+a,v+b]=d;s.step[v+b,v+a]=s.inv(v+a,d)
         y=np.nonzero(s.src['S0'][...,3]>100)[0];s.top=(GY-y.min())/KG;s.bot=(GY-y.max())/KG;s.h=s.top-s.bot
         s.cx={k:float(np.mean(np.nonzero(a[...,3]>100)[1])-CX)/KG for k,a in s.src.items()}
         s.box={k:(lambda y,x:((x.min()-CX)/KG,(x.max()-CX)/KG,(GY-y.max())/KG,(GY-y.min())/KG))(*np.nonzero(a[...,3]>100)) for k,a in s.src.items()}
+    def idle_fit(s,D,keep):
+        """2D 가 서 있을 때 쓰는 그림(idle_side4)의 몸 키가 선 그림(walk_side6 첫 칸)의 몇 배인지: 그만큼 줄여야 서 있는 크기가 같다"""
+        p=AS+D+'/idle_side4.webp'
+        if not os.path.exists(p):return 1.
+        H=lambda a:(lambda y:float(y.max()-y.min()+1))(np.nonzero(a[...,3]>100)[0]);q=np.median([H(clean(cell(D,'idle_side4',k),keep)) for k in range(4)])/H(s.src['S0']);return round(float(np.clip(q,.86,1.08)),4)
     def pair(s,a,b,plain=False):
         """그림 a 를 b 모양으로 옮기는 격자 이동. 무늬로 맞춘 것이 윤곽만 맞춘 것보다 못하면 윤곽으로"""
         A,B=s.src[a],s.src[b];d,n,iou=match(A,B,s.X,s.Y,wmin=9999 if plain else 14)
@@ -151,7 +157,7 @@ class Card:
             if mm:o.update(min=np.atleast_1d(a.min(0)).tolist(),max=np.atleast_1d(a.max(0)).tolist())
             J['accessors'].append(o);return len(J['accessors'])-1
         J['images'].append(dict(bufferView=view(b.getvalue()),mimeType='image/webp'));f32=lambda a:np.asarray(a,np.float32)
-        N=J['nodes'];N.append(dict(name='card',children=[1]+list(range(2+nb,2+nb+len(s.M))),extras=dict(card=dict(h=round(s.h,4),bot=round(s.bot,4),px=s.raw,art=swap,**(extra or {})))));N.append(dict(name='root',children=list(range(2,2+nb))))
+        N=J['nodes'];N.append(dict(name='card',children=[1]+list(range(2+nb,2+nb+len(s.M))),extras=dict(card=dict(h=round(s.h,4),bot=round(s.bot,4),px=s.raw,fit=s.fit,art=swap,**(extra or {})))));N.append(dict(name='root',children=list(range(2,2+nb))))
         for i in range(nb):N.append(dict(name='g%02d'%i,translation=[round(float(s.GX[i]),5),round(float(s.GY[i]),5),0.]))
         ibm=np.tile(np.eye(4,dtype=np.float32),(nb+1,1,1))
         ibm[:,0,0]=ibm[:,1,1]=ibm[:,2,2]=Q# 꼭짓점은 Q 로 나눠 16비트에 담고, 여기서 되돌린다

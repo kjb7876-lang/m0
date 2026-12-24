@@ -18,6 +18,6 @@ require('../mob3d/card.cjs')('R2234',__filename,[
  {kind:'relief240',name:'서로의 결말을 먹는 도시',zone:'ep1a10',glb:'assets/r2248/city-eating-endings.glb',art:'assets/r1394/10-city-eating-endings/',steps:true,samong:true},// R2248 순서표 240
  {kind:'relief241',name:'다음 자리를 노리는 사격',zone:'ep1a10',glb:'assets/r2249/next-seat-shot.glb',art:'assets/r1394/16-next-seat-shot/',steps:true,samong:true},// R2249 순서표 241
  {kind:'relief246',name:'종이 형상',zone:'ep1a10',glb:'assets/r2250/paper-figure.glb',art:'assets/r1452/22-paper-figure/',samong:true},// R2250 순서표 246
- {kind:'relief249',name:'막힌 이름들',zone:'ep1a10',glb:'assets/r2251/sealed-names.glb',art:'assets/r1394/12-sealed-names/',steps:true,samong:true},// R2251 순서표 249
+ {kind:'relief249',name:'막힌 이름들',zone:'ep1a10',glb:'assets/r2251/sealed-names.glb',art:'assets/r1394/12-sealed-names/',steps:true,quick:0.14,samong:true},// R2251 순서표 249
  {kind:'relief252',name:'성벽과 시곗바늘의 잔해',zone:'kair05',glb:'assets/r2252/wall-clockhand-wreck.glb',art:'assets/r1394/13-wall-clockhand-wreck/',steps:true,samong:true},// R2252 순서표 252
 ]);

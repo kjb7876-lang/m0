@@ -150,6 +150,8 @@ EXTRA['r1410:relief241']='3d';// R2249 다음 자리를 노리는 사격 새 3D
 EXTRA['r1410:relief246']='3d';// R2250 종이 형상 새 3D
 EXTRA['r1410:relief249']='3d';// R2251 막힌 이름들 새 3D
 EXTRA['r1410:relief252']='3d';// R2252 성벽과 시곗바늘의 잔해 새 3D
+EXTRA['r1410:relief150a']='3d';// R2216 시간핵의 명령 파동 1 새 3D
+EXTRA['r1410:relief150b']='3d';// R2216 시간핵의 명령 파동 3 새 3D
 const TABLE=Object.assign({},EXTRA,typeof base.table89==='function'?base.table89():{},SUPERSEDE);
 const HAS3D=new Set(Object.keys(TABLE).filter(k=>TABLE[k]==='3d').map(k=>k.split(':')[0]));
 const zone=()=>{try{return typeof room==='object'&&room?String(room.id||''):'';}catch(_){return '';}};

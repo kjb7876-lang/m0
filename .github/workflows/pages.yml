@@ -1043,7 +1043,6 @@ jobs:
           node r96/qa/r2234/r2234-cpu-check.cjs
           node r96/qa/r2216/r2216-cpu-check.cjs
           node r96/qa/r2198/r2198-cpu-check.cjs
-          node r96/qa/r1988/r1988-cpu-check.cjs
       - name: R1397 draw cache budgets for big sheets (PC outline 14M, idle textures 60s) + hero sheet pre-upload CPU check
         run: node r96/qa/r1397/r1397-cpu-check.cjs
       - name: R1474 screen-size texture copies (1/2 at x2, 1/4 at x4, mipmapped only, restore when drawn bigger) CPU check
@@ -1467,6 +1466,7 @@ jobs:
           node r96/qa/r1591/r1591-cpu-check.cjs
           # R1821 per-part boss tables merge into the same overlay without touching each other
           node r96/qa/r1821/r1821-cpu-check.cjs
+          node r96/qa/r1988/r1988-cpu-check.cjs
       - name: R1452 mob name-mismatched new 2D art CPU check
         run: node r96/qa/r1452/r1452-cpu-check.cjs
       - name: R1452 batch-1 Dots dedicated 2D art by mob name (black pillar spellcaster, glass wraith, clockwork scavenger, samong bomb-memory hound) CPU check

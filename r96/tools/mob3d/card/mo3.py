@@ -24,6 +24,11 @@ class Mob:
             b=c.box[V+'0'];s.sw[V]=dict(cx=(b[0]+b[1])/2,y0=b[2],h=b[3]-b[2],w=(b[1]-b[0])/2)
             D=c.D01[V];g=np.stack([c.GX,c.GY],1);q=g+D;m=c.M[V+'0'];p=m['p'][m['solid']];W0=m['W'][m['solid']];q1=p+W0@D;W1=lattice_w(q1,c.X,c.Y);L=lap(len(c.X),len(c.Y));s.sw[V]['D10']=np.linalg.lstsq(np.vstack([W1,L*.05*math.sqrt(len(p))]),np.vstack([-(W0@D),np.zeros((len(L),2))]),rcond=None)[0]
             v=(p[:,1]-b[2])/(b[3]-b[2]);low=v<(.3 if s.o['kind'] in ('snake','heap','rock','legs','quad') else 2.);d=(W0@D);s.sw[V]['anc']=np.array([-d[low,0].mean(),-(np.percentile(q1[:,1],1)-np.percentile(p[:,1],1))])
+        # 닿는 순간의 앞끝을 영웅 몸 한가운데 조금 너머(TIP m)에 둔다: 몸은 뒤에 남고 손·머리·날만 닿는다
+        tip=lambda:(lambda M,P:float(np.percentile((M['p']+M['W']@P)[M['solid']][:,0],99.6)))(c.M['S1'],s.frame('Attack','S',.5,1)-np.stack([c.GX,c.GY],1));t0=tip();M0=c.M['S0'];r0=float(np.percentile((M0['p']+M0['W']@(s.frame('Attack','S',0,0)-np.stack([c.GX,c.GY],1)))[M0['solid']][:,0],99.6));goal=s.o.get('tip',float(np.clip(r0+.40,1.02,1.16)));s.o['reach']=float(np.clip(s.o['reach']+goal-t0,-.30,.8));print('앞끝 %.2f → %.2f (reach %.2f)'%(t0,tip(),s.o['reach']))
+        # 쓰러진 몸의 두께: 눌린 종이처럼 보이지 않게 선 키의 .36배는 남긴다
+        s.thick={}
+        for V in 'SFB':M=c.M[V+'0'];y=(M['p']+M['W']@(s.frame('Death',V,s.o['death'],0)-np.stack([c.GX,c.GY],1)))[M['solid']][:,1];s.thick[V]=float(np.clip(s.o.get('thick',.36)*s.sw[V]['h']/(y.max()-y.min()),1.,2.4))
     # ── 몸 구조마다 늘 하는 움직임: ph = 되풀이(0~1), a = 세기, wk = 걷는 중(0|1)
     def life(s,P,V,u,v,ph,a=1.,wk=0.):
         k=s.o['kind'];x,y=P[:,0].copy(),P[:,1].copy();q=s.sw[V];h=q['h'];side=1. if V=='S' else 0.;lo=sm((.42-v)/.42);hi=sm((v-.35)/.6)
@@ -44,8 +49,8 @@ class Mob:
         else:# robe · armor: 가슴은 숨 쉬고 자락은 아래로 갈수록 크게 물결친다
             st=.70 if k=='armor' else 1.;y+=a*h*(.016+(.034 if k=='armor' else .022)*wk)*S_(ph)*(.4+.6*v);x+=a*h*.010*S_(ph,.12)*hi;tail=lo**1.3;x+=a*h*(.026+.036*wk)*st*S_(ph,-v*.8+u*.2)*tail;y+=a*h*.012*st*S_(2*ph,u*.7)*tail;x+=wk*a*h*(.045*hi-.055*tail)*side;x+=wk*a*h*.028*S_(ph,.05)*hi
         if wk and k not in('legs','quad','snake','heap'):# 떠서 가는 몸: 게임 크기(약 100px)에서도 걸음마다 자세가 달라 보이게 온몸이 솟았다 가라앉고 앞뒤로 기운다
-            y+=wk*a*h*.026*S_(2*ph,.12);x+=wk*a*h*.060*S_(ph,.02)*(v-.35)
-        elif wk and k in('snake','heap'):y+=wk*a*h*.030*S_(2*ph,.12)*sm(v/.35);x+=wk*a*h*.050*S_(ph,.02)*v
+            y+=wk*a*h*.044*S_(2*ph,.12);x+=wk*a*h*.115*S_(ph,.02)*(v-.35)
+        elif wk and k in('snake','heap'):y+=wk*a*h*.046*S_(2*ph,.12)*sm(v/.35);x+=wk*a*h*.085*S_(ph,.02)*v
         return np.stack([x,y],1)
     def frame(s,clip,V,t,own):
         """그 시각의 격자점 자리. own = 0 선 그림, 1 공격 그림"""
@@ -59,11 +64,11 @@ class Mob:
             a0,a1=o['swap'];w=K(t,[(0,0),(.36,-.10),(a0,.5,'i'),(.50,1.,'o'),(.52,o.get('over',1.04)),(.62,1.),(a1,.5),(.90,0)]);d=q['anc']
             P=g+(D10*(1-w)+d*w if own else (D01+d)*w)
             P=s.life(P,V,u,v,t*2/2.2,K(t,[(0,1),(.2,.5),(.5,.35),(.8,.6),(1,1)]) if False else K(t,[(0,1),(.15,.3),(.85,.3),(1,1)]))
-            back=K(t,[(0,0),(.28,1.),(.37,1.12),(.47,0.,'i')]);go=K(t,[(0,0),(.37,0),(.50,1.,'i'),(.60,.96),(.92,0)]);shk=K(t,[(.5,0),(.53,1.),(.60,-.5),(.68,.25),(.76,0)])
+            back=K(t,[(0,0),(.28,1.),(.37,1.12),(.47,0.,'i')]);go=K(t,[(0,0),(.37,0),(.50,1.,'i'),(.60,.96),(.92,0)] if o['reach']>=0 else [(0,0),(.34,0),(.44,1.),(.75,1.),(.95,0)]);shk=K(t,[(.5,0),(.53,1.),(.60,-.5),(.68,.25),(.76,0)])
             # 겨눌 때: 뒤로 물러 웅크린다. 닿을 때: 앞으로 튀어 나간다
-            y0a=P[:,1].min();P[:,1]=y0a+(P[:,1]-y0a)*(1-(.13 if soft else .055)*back);P[:,0]=cx+(P[:,0]-cx)*(1+(.08 if soft else .03)*back)
-            if side:P[:,0]+=-.17*h*back*sm(v*1.1)-.05*h*back+o['reach']*go+.018*h*shk*v;P=rot(P,(cx,y0+.2*h),(5. if not soft else 3.)*back*v)
-            elif V=='F':P=np.stack([cx+(P[:,0]-cx)*(1+.05*go-.03*back),y0a+(P[:,1]-y0a)*(1+.05*go)],1);P[:,1]+=.07*h*back*v-o.get('down',.20)*go;P[:,0]+=.02*h*shk*v
+            y0a=P[:,1].min();P[:,1]=y0a+(P[:,1]-y0a)*(1+(-.07 if soft else .075)*back);P[:,0]=cx+(P[:,0]-cx)*(1+(.08 if soft else .03)*back)
+            if side:P[:,0]+=-(.34*np.clip(v,0,1.1)**1.5 if soft else .24*sm(v*1.1))*h*back-.05*h*back+o['reach']*go+.018*h*shk*v;P=rot(P,(cx,y0+.2*h),(11. if not soft else 4.)*back*v)
+            elif V=='F':P=np.stack([cx+(P[:,0]-cx)*(1+.05*go-.03*back),y0a+(P[:,1]-y0a)*(1+.05*go)],1);P[:,1]+=.11*h*back*v-o.get('down',.20)*go;P[:,0]+=.02*h*shk*v
             else:P[:,1]+=-.03*h*back+o.get('up',.20)*go;P[:,0]+=.02*h*shk*v
             return P
         if clip=='Hit':
@@ -76,6 +81,7 @@ class Mob:
             ky=(1-dn*o.get('flat',.70));bend=dn*o.get('bend',62.)*f0*-1.;P=rot(P,(cx,y0+.18*h),bend*sm((v-.15)/.75)*-1.*-1.);yy=P[:,1].min();P[:,1]=yy+(P[:,1]-yy)*ky*(1-.10*sq);P[:,0]=cx+(P[:,0]-cx)*(1+.20*dn+.05*sq)
         else:# 선 몸: 옆으로 넘어가 눕는다. 위쪽이 조금 늦게 따라온다
             a=K(f,[(.10,0),(.62,1.,'i'),(.72,.96),(.84,1.)]);la=K(f,[(.10,0),(.70,1.,'i'),(.84,1.)]);ang=84.*(-f0)*(a*(1-v*.35)+la*v*.35);P=rot(P,(cx,y0+.10*h),ang);yy=P[:,1].min();P[:,1]=yy+(P[:,1]-yy)*(1-dn*o.get('flat',.50))*(1-.12*sq);P[:,0]+=-.35*h*dn*(-f0)*-1.
+        if getattr(s,'thick',None):yy=P[:,1].min();P[:,1]=yy+(P[:,1]-yy)*(1+(s.thick.get(V,1.)-1)*dn)
         m=c.M[V+'0'];W=m['W'][m['solid']];lo=float((W@P)[:,1].min());l0=float((W@g)[:,1].min());P[:,1]+=(l0+(o.get('floor',.02)-l0)*K(f,[(.12,0),(.60,1.,'i')]))-lo if f>.0 else 0.
         return P
     def clips(s):

@@ -18232,7 +18232,9 @@
     "assets/r1814/slayer-bloodwave-c.webp",
     "assets/r1814/slayer-w-ignite-back.webp",
     "assets/r1814/slayer-w-ignite-front.webp",
-    "assets/r1814/slayer-w-pool.webp"
+    "assets/r1814/slayer-w-pool.webp",
+    "assets/r2216/kair03-timecore-order-wave-1.glb",
+    "assets/r2216/kair03-timecore-order-wave-3.glb"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -19307,5 +19309,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "9014d51a3eac14d2f4cb2e98cd15553450c47c4217f70d6e5a686bd1a4e9be54"
+  "runtimeManifestSHA256": "9b187d437421a2005469089c7d4afd38026cb5e28ec2d5b9a9e20d55e832d255"
 }
