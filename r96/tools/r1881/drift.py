@@ -3,7 +3,7 @@
  FALL dict(SW=옆 그림으로 바꾸는 때, a={보기: 열쇠}, b=열쇠, T=, bend=) : 어느 쪽에서 봐도 비틀거린 뒤 S 그림으로 무너진다
  FN {동작: 함수(M, 보기) → (길이, 시각 → 덧값, 뜻)} : 걷기·대기를 통째로 바꾼다(몸이 굽지 않는 관·바위 보스). SHAKE [(뼈, 크기, 빠르기, 어긋남)] 떠는 뼈를 바꾼다
  SURGE dict(T=한 번 오므리는 시간, lean, open, close, back, up, arm, wpn, VW) : 걷기를 '오므려 솟는' 걸음으로 바꾼다
- 덧값에 더한 것: grip=(몫, X, Y) 무기를 쥔 손의 자리를 카드 평면의 m 로 못 박는다(팔은 두 마디 역운동학으로 따라가고, 닿지 않으면 무기만 그 자리에 둔다).
+ 덧값에 더한 것: '@뼈'=(x, y, z) 그 뼈의 자리를 부모에 견주어 m 만큼 민다. grip=(몫, X, Y) 무기를 쥔 손의 자리를 카드 평면의 m 로 못 박는다(팔은 두 마디 역운동학으로 따라가고, 닿지 않으면 무기만 그 자리에 둔다).
  몸이 떨거나 숙여도 땅에 꽂은 무기는 제자리에 남는다."""
 import walker as W0
 from mo81 import *
@@ -21,13 +21,21 @@ def shaker(L,Q=SHAKE):
 class Kin10(Kin9):
     """Kin9 에 무기 뼈의 자리를 세계 좌표로 옮기는 값('pin' = 몫, X, Y)을 더한 것"""
     def solve(s,v,c):
-        Lq,Lp,W,P=super().solve(v,c);q=c.get('pin')
+        of={n[1:]:np.r_[np.ravel(x),0.,0.,0.][:3] for n,x in c.items() if n[0]=='@' and n[1:] in s.bn}   # '@뼈' = (x, y, z) m: 부모에 견준 자리를 밀어 옮긴다(용수철에 달린 토막, 들리는 갓)
+        if of:
+            b0,z0=s.base[v],s.z;s.base[v]={**b0,**{n:(b0[n][0],b0[n][1]+o[:2]) for n,o in of.items()}};s.z={**z0,**{n:z0[n]+o[2] for n,o in of.items()}}
+            try:Lq,Lp,W,P=super().solve(v,c)
+            finally:s.base[v]=b0;s.z=z0
+        else:Lq,Lp,W,P=super().solve(v,c)
+        q=c.get('pin')
         if q is None or 'wpn' not in W or q[0]<1e-4:return Lq,Lp,W,P
         pa=s.R.P['wpn'];d=(np.array([q[1],q[2]])-P['wpn'][:2])*q[0];P['wpn']=P['wpn']+np.r_[d,0.];Lp['wpn']=W[pa].T@(P['wpn']-P[pa]);return Lq,Lp,W,P
 class Mo10(Mo):
     def ctl(s,v,G,E,Gv=None):
         c=super().ctl(v,G,E,Gv)
         if 'grip' in E:c['grip']=E['grip']
+        for n in E:
+            if n[0]=='@':c[n]=E[n]
         return c
     def legs(s,v,c):
         g=c.get('grip');c=super().legs(v,{k:x for k,x in c.items() if k!='grip'})

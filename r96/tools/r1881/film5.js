@@ -1,7 +1,7 @@
 // film5: 보스 하나의 심사용 장면을 한 번에. 앞부분(걷기·공격 둘·피격·시전·돌아서기·쓰러짐) → 앞에서 본 공격 → 뒤에서 본 공격 → 앞에서 본 쓰러짐
 // 1/120초 걸음. 보통 구간은 24장/초, 느린 구간은 60장/초로만 뽑는다. 글자·막대는 가리고 그림만 견준다.
 const cfg=CFG;fs.mkdirSync(cfg.out,{recursive:true});for(const f of fs.readdirSync(cfg.out))fs.unlinkSync(cfg.out+'/'+f);
-const EV=cfg.ev||[[.2,'walk'],[1.5,'close'],[2.3,'atkA'],[4.9,'atkB'],[7.5,'hitA'],[8.1,'cast'],[10.2,'turn'],[11.0,'die'],[14.1,'front'],[14.6,'atkA'],[16.7,'back'],[17.2,'atkA'],[19.3,'frontdie'],[19.8,'die']],SL=cfg.slow||[[2.55,3.55],[5.15,6.15],[7.5,8.0],[8.6,9.6],[11.0,12.8]],END=cfg.end||22.3;
+const EV=cfg.ev||[[.2,'walk'],[1.5,'close'],[2.3,'atkA'],[4.9,'atkB'],[7.5,'hitA'],[8.1,'cast'],[10.2,'turn'],[11.0,'die'],[14.1,'front'],[14.6,'atkA'],[16.7,'back'],[17.2,'atkA'],[19.3,'frontdie'],[19.8,'die']],SL=cfg.slow||[[3.1,4.3],[5.15,6.35],[7.5,8.0],[8.6,9.6],[11.0,12.8]],END=cfg.end||22.3;
 await p.evaluate(()=>{const clr=()=>{if(typeof hazards!=='undefined'&&hazards.length)hazards.length=0;};
  let s=20261223;const sr=()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};window.seed90=()=>{s=20261223;};
  window.st120=()=>{if(!room.enemies.includes(B90))room.enemies.push(B90);room.enemies=room.enemies.filter(e=>e===B90);room.engaged=true;room.encounterStage='active';if(!F90.kill){B90.spawnState='active';B90.visible=true;B90.hp=B90.maxHp;}player.hp=player.maxHp;player.x=F90.h[0];player.y=F90.h[1];player.moving=false;route.length=0;auto=guide=false;if(modal)closePanel(true);for(const q of document.querySelectorAll('.toast'))q.remove();
