@@ -8,6 +8,7 @@ def cubic(ts,A,t):from_=np.interp;return np.stack([from_(t,ts,A[:,i]) for i in r
 def upsample(ts,A,q):
     from scipy.interpolate import CubicSpline as CS
     return CS(ts,A)(q)
+KT={0:(26,0),1:(62,15),2:(-58,-15)}   # 열쇠마다 보는 쪽과 옆으로 벌어진 각(model86 의 key 와 같은 값)
 FAN=np.array([2.,-17.,19.]);PL=(.30,.235,.19);DAMP=(1.5,1.9,2.2)
 TIP=(.66,.52,.44)   # 손의 고리에서 열쇠 끝까지
 def flo(p,d,i):
@@ -29,7 +30,7 @@ def keys(R,ts,P,W,aim,loop,free=None,out=None):
                 v=Vv[i]+g*h;v=v-(v-vp)*min(1,DAMP[i]*h);x=X[i]+v*h;w=a[0] if i==0 else a[3];
                 if w>0:t_=p+nz(a[1])*PL[i];x=x+(t_-x)*(1-math.exp(-46*w*w*h))
                 d=flo(p,nz(x-p),i);x=p+d*PL[i];Vv[i]=(x-X[i])/h;X[i]=x;rec[k,i]=d
-    S=np.arange(0,n,sub);d0=rec[S,0];m=len(S);Wr=[];ax=X_=V(1,0,0);ph=np.zeros((m,3));u=None
+    S=np.arange(0,n,sub);d0=rec[S,0];m=len(S);Wr=[];ax=X_=V(1,0,0);ph=np.zeros((m,3));lay=np.zeros(m);u=None
     for k in range(m):   # 고리 틀: -Y 가 큰 열쇠 쪽, X 는 나란히 옮기기
         y=-d0[k]
         if u is None:u=nz(V(1,0,0)-y*y[0])
@@ -54,13 +55,13 @@ def keys(R,ts,P,W,aim,loop,free=None,out=None):
                 if pos[1]<.035:pos[1]=.035;vel=V(vel[0]*.35,-vel[1]*.28 if vel[1]<-.5 else 0,vel[2]*.35);landed=landed or ts[k]
             a=float(smooth((ts[k]-tr)/.30));dd=nz(rec[S[k0],0]*(1-a)+nz(V(*dirn))*a);y=-dd;u=P0[:,0]*(1-a)+Y*(1. if P0[1,0]>=0 else -1.)*a;u=nz(u-y*(u@y));Wr[k]=np.stack([u,y,np.cross(u,y)],1);sp=1+1.0*float(smooth((ts[k]-tr)/.34));j=10*math.exp(-9*max(0,ts[k]-(landed or 9)))*math.sin(60*max(0,ts[k]-(landed or 9))) if landed else 0
             for i in range(3):ph[k,i]=FAN[i]*sp+(ph[k0,i]-FAN[i])*(1-a)+j*(i-1)
-            Tr[k]=W[k]['handR'].T@(pos-P[k]['handR'])
+            lay[k]=a;Tr[k]=W[k]['handR'].T@(pos-P[k]['handR'])
     o={};q0=None
     Q=[m2q(W[k]['handR'].T@Wr[k]) for k in range(m)]
     for i in range(1,m):
         if Q[i]@Q[i-1]<0:Q[i]=-Q[i]
     o['ring']=(Tr,np.array(Q))
-    for i in range(3):o[f'ky{i}']=(None,np.array([m2q(Rx(-ph[k,i])) for k in range(m)]))
+    for i in range(3):o[f'ky{i}']=(None,np.array([m2q(Rx(-ph[k,i])@Ry(-KT[i][0]*lay[k])@Rz(-KT[i][1]*lay[k])) for k in range(m)]))   # 바닥에서는 비스듬한 열쇠도 납작하게 눕는다
     return o
 def build(R,verbose=True):
     global H
@@ -71,8 +72,9 @@ def build(R,verbose=True):
         p=t/TI;tw=lambda a,w:math.exp(-((p-a)/w)**2);j=tw(.62,.022)-.5*tw(.675,.03);lean=.5-.5*math.cos(TAU*p)
         return H.mk(hip=V(.014*S_(p,.02),-.005*(1-math.cos(2*TAU*p))*.5,0),hipR=V(.4*S_(2*p),2.4*S_(p,.1),1.0*S_(p,.05)),spi=V(1.1*S_(2*p,.1),0,0),che=V(1.7*S_(2*p,.16),1.6*S_(p,.18),-1.2*S_(p,.05)),hed=V(3*lean+5*j,-3.0*S_(p,.1),11*lean+15*j),aR=V(.004*S_(p,.1),.004*S_(2*p,.2)+.018*j,.010*S_(p,.2)+.022*j),aL=V(.004*S_(p),.004*S_(2*p,.2),.012*S_(p,.3)))
     # ---- 걸음: 윗몸은 굳은 채 발만 무겁게 내디딘다
-    TW=1.12;AM=.275;DU=.60;VW=2*AM/(DU*TW)
-    walk,_=H.walk(TW,am=AM,lift=.10,duty=DU,drop=.040,bob=.024,lean=5.,twist=9.,roll=3.4,arm=.075,toe=34.,add=lambda p:dict(hed=V(-3+1.4*S_(2*p,.3),0,-3*S_(p,.1)),che=V(1.0,0,0),aR=V(.03,.012,.02),aL=V(.02,.0,.0)))
+    # 뒤꿈치부터 길게 내딛고, 디딘 다리는 곧게 편 채 그 위로 몸이 넘어간다(엉덩이는 두 발이 벌어질 때 낮고 한 발로 설 때 높다)
+    TW=1.24;AM=.408;DU=.60;VW=2*AM/(DU*TW)
+    walk,_=H.walk(TW,am=AM,lift=.105,duty=DU,drop=0.,bob=0.,lean=2.,twist=11.,roll=3.2,arm=.125,toe=27.,add=lambda p:dict(hip=V(0,-.028-.036*math.cos(TAU*(2*p-.02)),.012),hed=V(-1+1.4*S_(2*p,.3),0,-3*S_(p,.1)),che=V(1.0,0,0),aR=V(.03,.012,.03),aL=V(.02,.0,.02)))
     TT=.84
     turn,_=H.walk(TT,am=.045,lift=.085,duty=.60,drop=.030,bob=.016,lean=2.,twist=4.,roll=3.,arm=.02,toe=16.,add=lambda p:dict(hed=V(0,0,2*S_(p))))
     # ---- 공격 1: 몸을 낮춰 열쇠를 허리 뒤로 당겼다가, 온몸을 던져 찌르고 자물쇠 돌리듯 비튼다

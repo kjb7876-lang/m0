@@ -7,7 +7,7 @@
 //  · 위치·판정·저장·몹 그림자는 그대로다. 끄기: localStorage storyworld.r1582.heroFeet=off 또는 주소 ?feet82=0. 점검: window.__STORYWORLD_HERO_FEET_R1582__.inspect()
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_HERO_FEET_R1582__)return;
-const REV='R1582-hero-feet-2',KEY='storyworld.r1582.heroFeet',CORE=.6,SOFT=.42,DEEP=.75,DARK=/^rgba\(\s*(\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)$/,RING=/^#c4e3db$/i;
+const REV='R1582-hero-feet-3',KEY='storyworld.r1582.heroFeet',CORE=.6,SOFT=.42,DEEP=.75,DARK=/^rgba\(\s*(\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)$/,RING=/^#c4e3db$/i;
 const FOOT=[[1.45,.13],[1.2,.15],[.95,.2]],ARC=Array.from({length:18},(_,i)=>[Math.cos(i*Math.PI/9),Math.sin(i*Math.PI/9)]);// 발 그늘 세 겹 [크기, 어둠]
 const stats={frames:0,shadows:0,rings:0,feet:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.message||e).slice(0,200);};
 const fin=Number.isFinite,G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}};
@@ -25,7 +25,8 @@ function lay(list,start,most){const sets=new Map();
   const core=most*Math.min(1,top),k=1-light>core?Math.log(1-core)/Math.log(light):1;// 뛰어오르면(그림자 세기가 줄면) 한도도 준다
   for(const [c,a] of set){ground(c);if(k<1)c.style.globalAlpha=(1-Math.pow(1-a*c.style.globalAlpha,k))/a;stats.shadows++;}}}
 // 디딘 발마다: 발 모양을 따라 땅에 눕힌 작은 그늘. 발을 들수록 옅어진다. 돌려주는 값: 발 자리를 알고 있나
-function feet(){if(player.hero!=='hwando')return false;const S=window.__STORYWORLD_HWANDO_MOTION_R1581__?.soles?.();if(!Array.isArray(S)||!S.every(s=>fin(s?.x)&&fin(s.y)&&fin(s.h)&&Math.hypot(s.x-player.x,s.y-player.y)<1.4))return false;
+function feet(){if(player.hero!=='hwando'||player.hp<=0||player.disabled===true||player.visible===false)return false;// 뒤의 셋은 게임이 영웅을 그리지 않는 때(drawHero 와 같은 조건)
+ const S=window.__STORYWORLD_HWANDO_MOTION_R1581__?.soles?.();if(!Array.isArray(S)||!S.every(s=>fin(s?.x)&&fin(s.y)&&fin(s.h)&&Math.hypot(s.x-player.x,s.y-player.y)<1.4))return false;
  ctx.scope({id:'r1582:foot',kind:'contact',groundAligned:true,x:player.x,y:player.y,alive:true},()=>{for(const s of S){const up=1-s.h/.13;if(!(up>.03))continue;const l=fin(s.l)?s.l:.12,w=.075,a=fin(s.yaw)?s.yaw:0,sn=Math.sin(a),cs=Math.cos(a);
   ctx.save();try{ctx.globalAlpha*=up;for(const [k,d] of FOOT){ctx.fillStyle='rgba(4,4,8,'+d+')';ctx.beginPath();ARC.forEach(([c,n],i)=>{const f=c*l*k,o=n*w*k,q=project(s.x+sn*f+cs*o,s.y+cs*f-sn*o);if(i)ctx.lineTo(q.x,q.y);else ctx.moveTo(q.x,q.y);});ctx.closePath();ctx.fill();}}finally{ctx.restore();}stats.feet++;}});return true;}
 // 새 몸(R1600 슬레이어·서하·네온)이 서 있으면 그 묶음이 제 발밑을 스스로 돌본다(검은 원반을 걷고 제 그림자를 깐다). 여기서 땅 겹으로 돌려 놓으면 저쪽이 못 알아봐 원반이 남으므로 손대지 않는다.

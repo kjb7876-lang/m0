@@ -1,4 +1,5 @@
 // 새 3D 보스 검사 표 — 1부 첫 이야기(순서표 1~15번). 칸의 뜻은 ../r1591-cpu-check.cjs 의 B 설명과 같다.
 'use strict';
 module.exports={
+ smilingmask:{name:'초천사의 웃는 가면',zones:['ep1a11'],glb:'assets/r1590/ep1a11-boss-smiling-mask.glb',sha:'ee0d89f75b9bd0d4ef53fa6307f5d2bcc00ff1b40dabfdb80c85f9895f94a732',max:1.6e6,art:'assets/r1395/461-archangel-smiling-mask/walk_side6.webp',def:true,feet:false,side:true,melee:['atk1','atk2'],hold:3.8,strike:{S:'0,2',F:'0,3'},fall:{'옆':'0,8','앞':'0,8','뒤':'0,8'}},
 };

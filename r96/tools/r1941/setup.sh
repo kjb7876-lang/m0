@@ -5,4 +5,4 @@ mkdir -p /tmp/h3 /tmp/kn4 /tmp/pup
 cp -n kit/{art,cloth,hb,hum,humf,lib,voxao}.py /tmp/h3/
 cp -n kit/{kit,mo}.py /tmp/kn4/
 cp -n ../r1592/*.py /tmp/pup/
-for n in 84 85 86 87; do mkdir -p /tmp/s$n/{art,ref,out,ov}; cp -n b$n/*.py /tmp/s$n/; [ -f /tmp/s$n/voxao.py ] || cp kit/voxao.py /tmp/s$n/; done
+for n in 84 85 86 87 91 98; do mkdir -p /tmp/s$n/{art,ref,out,ov}; cp -n b$n/* /tmp/s$n/; [ -f /tmp/s$n/voxao.py ] || cp kit/voxao.py /tmp/s$n/; done
