@@ -93759,8 +93759,8 @@
     },
     {
       "path": "dist/phase1.js",
-      "bytes": 679703,
-      "sha256": "a1bf00b70bb9ae42551f82a1c0c143a4c7a0c4634b92920bd47d489d6510d988"
+      "bytes": 694161,
+      "sha256": "0293350881e5ee9a92efcbd6397fabec887f81476680ac413f800ded2c66f902"
     },
     {
       "path": "door-see-r1562.js",
@@ -94719,8 +94719,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6615561,
-      "sha256": "5a32df6030382cf17f0781ae8104ca49934e2c65ec5bd19c76b66e28396ecca3"
+      "bytes": 6617131,
+      "sha256": "177aba85c18953e8961ac2ad37b41b7b11824451d3263c0cc43f261abfaa5f85"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -96684,8 +96684,8 @@
     },
     {
       "path": "tower-3d-r1431.js",
-      "bytes": 173266,
-      "sha256": "7d98fddab7c02b7da200c876fd98150a85312a2d0ee3ead510984e2151f2ed38"
+      "bytes": 173594,
+      "sha256": "cb4dd80a433d5083b463e7f4e5f35db8c43a0a80f15ba2f6abd9c4df87d2177f"
     },
     {
       "path": "tower-full3d-r1487.js",
@@ -96994,8 +96994,8 @@
     }
   ],
   "fileCount": 19398,
-  "totalBytes": 2645159660,
-  "webHTMLSha256": "5a32df6030382cf17f0781ae8104ca49934e2c65ec5bd19c76b66e28396ecca3",
+  "totalBytes": 2645176016,
+  "webHTMLSha256": "177aba85c18953e8961ac2ad37b41b7b11824451d3263c0cc43f261abfaa5f85",
   "largest": [
     {
       "path": "index.html",
