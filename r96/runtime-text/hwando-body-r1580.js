@@ -2,7 +2,7 @@
 //  · 새 몸(assets/r1580/hwando-3d.glb): CC0 인체 골격 비율 위에 옷을 겹쳐 지은 모델. 앞·뒤·옆이 같은 누더기 천 다섯 겹(기준 = 네 방향 걷기 시트).
 //    만든 순서와 스크립트는 r96/tools/r1580. 원래 뼈 이름·쉬는 자세·동작 3개·칼은 1비트도 안 바꾸고 발목·손목·망토 관절 12개만 더했다.
 //  · 붙이는 법: 예전 몸(r1302)·예전 두건(r1550)을 받으러 갈 때 주소만 새 파일로 바꾼다(R1320c 칼과 같은 방식). 예전 파일은 그대로 있다.
-//    새 몸을 못 받으면 예전 몸 + 예전 두건으로 돌아간다(꼭짓점 순서가 다른 두 파일이 섞이지 않게).
+//    새 몸을 못 받으면 예전 몸 + 예전 두건으로 돌아간다(꼭짓점 순서가 다른 두 파일이 섞이지 않게). 두건만 못 받으면 새 두건을 한 번 더 받는다.
 //  · 망토: 움직이는 반대쪽으로 자락이 날리고 멈추면 가라앉는다(망토 관절 8개만 돌림). 판정·피해·저장·속도는 안 건드린다.
 //  · 걷기: R1310 이 장화를 자기 발목 뼈로 옮겨 묶어 이름이 같은 새 몸 발목과 갈리던 것을 막는다(발목이 안 굽고 발이 더 미끄러졌음). 구운 무게를 지키고 새 몸 발목을 걷기가 움직이게 한다.
 //  · 탑 완전 3D: 발치 그늘과 붉은 바닥에서 튄 빛을 밑단·장화에만 약하게 넣는다.
@@ -12,13 +12,17 @@ if(typeof window==='undefined'||window.__STORYWORLD_HWANDO_BODY_R1580__)return;
 const REV='R1580-hwando-body-1',KEY='storyworld.r1580.body',GLB='assets/r1580/hwando-3d.glb',HOOD='assets/r1580/hwando-hood.bin';
 const SWAP=Object.freeze([[/^((?:.*\/)?)assets\/r1302\/hwando-3d\.glb([?#].*)?$/,GLB],[/^((?:.*\/)?)assets\/r1550\/hwando-hood\.bin([?#].*)?$/,HOOD]]);
 const G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}},fin=Number.isFinite,clamp=(v,a,b)=>v<a?a:v>b?b:v;
-const stats={routed:0,fellBack:0,attached:0,kept:0,frames:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e&&e.stack||e).slice(0,300);};
+const stats={routed:0,fellBack:0,hoodRetry:0,attached:0,kept:0,frames:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e&&e.stack||e).slice(0,300);};
 // 켬·끔은 새로고침 때 한 번 정한다(도중에 바꾸면 몸과 두건의 짝이 어긋난다)
 let active=G(()=>localStorage.getItem(KEY),null)!=='off';{const m=/[?&]body80=([01])\b/.exec(G(()=>location.search,'')||'');if(m)active=m[1]==='1';}
 function route(u,on){if(!on||typeof u!=='string')return u;for(const [re,to] of SWAP){const m=re.exec(u);if(m)return m[1]+to+(m[2]||'');}return u;}
+// 몸을 새 것으로 받았는지(두건이 짝을 맞추는 데 쓴다). 몸을 아직 안 불렀으면 null
+let served=null;
 function wrap(){const prev=window.fetch;if(typeof prev!=='function'||prev.__r1580)return;
- const f=function(u,...a){const v=route(u,active);if(v===u)return prev.call(this,u,...a);stats.routed++;const back=()=>{active=false;stats.fellBack++;return prev.call(this,u,...a);};
-  return Promise.resolve(prev.call(this,v,...a)).then(r=>r&&r.ok?r:back(),back);};
+ const f=function(u,...a){const v=route(u,active);if(v===u)return prev.call(this,u,...a);stats.routed++;const get=async()=>prev.call(this,v,...a),back=()=>{active=false;stats.fellBack++;return prev.call(this,u,...a);};
+  // 두건만 실패: 새 몸이 이미 왔으면 예전 두건을 주지 않는다(꼭짓점 수가 달라 얼굴이 가려진 채 남는다). 한 번 더 받고 그 결과를 그대로 넘긴다
+  if(v.includes(HOOD)){const again=async()=>{if(!(served&&await served))return back();stats.hoodRetry++;return get();};return get().then(r=>r&&r.ok?r:again(),again);}
+  const got=get().then(r=>r&&r.ok?r:null,()=>null);served=got.then(r=>!!r);return got.then(r=>r||back());};
  f.__r1580=true;window.fetch=f;}
 // 본체(R1302)의 상태 정보는 예전 경로를 말한다 → 실제로 받은 파일 이름으로 바로잡는다
 function servedApi(api,on){if(!api||api.__r1580||typeof api.inspect!=='function')return api;
