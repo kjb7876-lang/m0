@@ -69,8 +69,9 @@ function rectsR152(s){const t=performance.now();if(!rectsR152Cache||rectsR152Cac
 function worldCanvases(){return['game','phase1-webgl'].map(id=>document.getElementById(id)).filter(Boolean);}
 function makeLayer(){const s=stageEl();if(!s)return null;let el=document.getElementById('cinemaR114');if(el)return el;
  el=document.createElement('div');el.id='cinemaR114';el.setAttribute('aria-hidden','true');
- el.style.cssText='position:absolute;inset:0;pointer-events:none;z-index:4;overflow:hidden';
- el.innerHTML='<div data-c="pool" style="position:absolute;inset:0"></div><div data-c="vig" style="position:absolute;inset:0"></div><div data-c="grain" style="position:absolute;inset:-50%;opacity:0;mix-blend-mode:overlay"></div><div data-c="pulse" style="position:absolute;inset:0;opacity:0"></div><div data-c="top" style="position:absolute;left:0;right:0;top:0;height:0;background:#000;transition:height .45s ease"></div><div data-c="bot" style="position:absolute;left:0;right:0;bottom:0;height:0;background:#000;transition:height .45s ease"></div>';
+ // R1790: 묶음에 z-index 를 주면 안쪽 곱하기·부드러운 빛 겹이 묶음 안에 갇혀 장면과 못 섞이고 반투명 물감처럼 덮는다(검정이 떠서 뿌예짐). 높이는 겹마다 준다.
+ el.style.cssText='position:absolute;inset:0;pointer-events:none;overflow:hidden';
+ el.innerHTML='<div data-c="pool" style="z-index:4;position:absolute;inset:0"></div><div data-c="vig" style="z-index:4;position:absolute;inset:0"></div><div data-c="grain" style="z-index:4;position:absolute;inset:-50%;opacity:0;mix-blend-mode:overlay"></div><div data-c="pulse" style="z-index:4;position:absolute;inset:0;opacity:0"></div><div data-c="top" style="z-index:4;position:absolute;left:0;right:0;top:0;height:0;background:#000;transition:height .45s ease"></div><div data-c="bot" style="z-index:4;position:absolute;left:0;right:0;bottom:0;height:0;background:#000;transition:height .45s ease"></div>';
  if(getComputedStyle(s).position==='static')s.style.position='relative';s.appendChild(el);return el;}
 function grainURL(){if(grainCanvas)return grainCanvas;const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');if(!g)return null;const im=g.createImageData(128,128);
  for(let i=0;i<im.data.length;i+=4){const v=Math.random()*255|0;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255;}g.putImageData(im,0,0);grainCanvas=c.toDataURL('image/png');return grainCanvas;}
