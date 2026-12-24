@@ -24,7 +24,7 @@ def dull(s,names,f):
     for i,p in enumerate(P):
         if p[0] in names:P[i]=[*p[:3],{**(p[3] if len(p)>3 else {}),'f':f}]
     return s
-SANDK='saturate(.7) brightness(.60) contrast(1.12)'   # 검은 모래: 잿빛 돌무더기로 읽히지 않게
+SANDK='saturate(.8) brightness(.76) contrast(1.08)'   # 검은 모래: 잿빛 돌무더기로 읽히지 않게
 def pick(s,x,y,g,r=2.6):
     q=s.near(x,y,g,r);assert q,(s.id,g[0],x,y);return q
 def zones(s,L):

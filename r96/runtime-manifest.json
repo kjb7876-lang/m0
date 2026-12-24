@@ -37099,8 +37099,8 @@
     },
     {
       "path": "assets/r1740/decal/p4-g-forest.webp",
-      "bytes": 211686,
-      "sha256": "4b899d3390114df72d4847163ee34ea5480d56d90cfd49b70b56ee35da9136d7"
+      "bytes": 212354,
+      "sha256": "9615e60938d8d059bebc562ba0ff377ddc9d9a2a02665477c054ec7c5eed81f9"
     },
     {
       "path": "assets/r1740/decal/p4-g-grass.webp",
@@ -37164,8 +37164,8 @@
     },
     {
       "path": "assets/r1740/decal/p4-road-leaf.webp",
-      "bytes": 39136,
-      "sha256": "de7f893a73bc80d843a3df42026ebbb4f3fc118f2224b129f08bf36268a680b2"
+      "bytes": 38838,
+      "sha256": "df411ed7b649339a76075175d3e2be9cb4e953f21bd2fba506edb7deb6276954"
     },
     {
       "path": "assets/r1740/decal/p4-road-mud.webp",
@@ -92485,7 +92485,7 @@
     {
       "path": "story-set-r1740-p5.js",
       "bytes": 188952,
-      "sha256": "3a39e1cf9b3eed5305c04b60593df3bd99c6d92a2b4c365ac660ca154712cb2b"
+      "sha256": "2d7d8bbfed696c78df97704675af0fdfa1f133382181200d4d4229d86e69e70b"
     },
     {
       "path": "story-set-r1740-p6.js",
@@ -92984,7 +92984,7 @@
     }
   ],
   "fileCount": 18596,
-  "totalBytes": 2519727462,
+  "totalBytes": 2519727832,
   "webHTMLSha256": "a955c3cb42ffd83957205fd4796c786b4145cce476ad392b31222deb6b30d3de",
   "largest": [
     {

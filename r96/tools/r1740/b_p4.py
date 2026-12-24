@@ -4,7 +4,7 @@ import numpy as np
 CAPT['p4']='4부(환도 자아와 융합몽세 일곱 곳)'
 import z_p4
 from p4lib import dust
-LIFT={'p4-g-grass':1.20,'p4-g-forest':1.08,'p4-g-sand':1.62,'p4-g-yard':1.7,'p4-road-mud':2.1,'p4-road-leaf':4.2,'p4-road-stone':1.45,'p4-road-yard':1.38}
+LIFT={'p4-g-grass':1.20,'p4-g-forest':1.2,'p4-g-sand':1.62,'p4-g-yard':1.7,'p4-road-mud':2.1,'p4-road-leaf':4.6,'p4-road-stone':1.45,'p4-road-yard':1.38}
 def lift():
     """밤 지역(R810 달빛 곱하기)에서도 바닥이 읽히게 밝은 쪽을 부드럽게 올린다(원본은 그대로, 싣는 사본만)"""
     from PIL import Image
