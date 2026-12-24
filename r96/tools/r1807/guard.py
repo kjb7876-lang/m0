@@ -9,7 +9,7 @@ def pf(x,y,z=0.):return V(-(x-268)*S_,(488-y)*S_,z)
 def lerp(a,b,t):return a*(1-t)+b*t
 rs=np.random.RandomState(1807);R=Rig();M=Model()
 R.add('root',V(0,0,0),V(0,.1,0));R.add('hips',V(0,.98,-.02),V(0,1.08,-.02),'root');R.add('spine',V(0,1.08,-.02),V(0,1.22,-.01),'hips');R.add('chest',V(0,1.22,-.01),V(0,1.44,.0),'spine')
-R.add('neck',V(-.05,1.43,.05),V(-.12,1.53,.14),'chest');R.add('head',V(-.13,1.55,.16),V(-.18,1.55,.30),'neck')
+R.add('neck',V(-.05,1.43,.05),V(-.125,1.52,.17),'chest');R.add('head',V(-.135,1.54,.20),V(-.18,1.54,.38),'neck')
 R.add('clavL',V(.05,1.40,.0),V(.20,1.40,.02),'chest');R.add('armL',V(.20,1.40,.02),V(.40,1.11,.02),'clavL');R.add('foreL',V(.40,1.11,.02),V(.49,.86,.06),'armL');R.add('handL',V(.49,.86,.06),V(.50,.80,.08),'foreL')
 R.add('clavR',V(-.07,1.38,.0),V(-.25,1.35,.03),'chest');R.add('armR',V(-.25,1.35,.03),V(-.36,1.11,.01),'clavR');R.add('foreR',V(-.36,1.11,.01),V(-.42,.94,.09),'armR');R.add('handR',V(-.42,.94,.09),V(-.41,.86,.13),'foreR')
 FG={'a':(V(.455,.82,.09),V(.400,.68,.135),V(.352,.55,.105),.027),'b':(V(.475,.80,.10),V(.435,.62,.145),V(.392,.44,.095),.030),'c':(V(.50,.80,.10),V(.500,.61,.13),V(.478,.42,.07),.030),'d':(V(.53,.81,.07),V(.560,.63,.09),V(.550,.46,.03),.027),'e':(V(.53,.83,.03),V(.590,.70,.02),V(.612,.55,-.03),.023)}
@@ -26,9 +26,9 @@ def moss(k=.3,c=(1.0,1.03,.80)):
     def f(o,H,W,hm,wm,r):
         n=cv2.GaussianBlur(r.normal(size=(H,W)).astype(np.float32),(0,0),8);n=np.clip(n/(n.std()+1e-6)-.2,0,1)[...,None]*k;return o*(1-n)+o*np.array(c)*1.12*n
     return f
-def P_root(g=1.,k=.28,**a):return Paint(RT,**{**dict(len_=.42,wid=.09,around=1,grain=.06,line=.85,gain=g,fn=moss(k)),**a})
-def P_str(g=1.):return Paint(['str1','str2','str3'],len_=.36,wid=.13,grain=.07,line=.65,gain=g,fn=moss(.25))
-def P_plate(g=1.,rim=.45):return Paint(['plate1','plate2','plate3','plate2'],len_=.26,wid=.12,grain=.08,line=.26,crack=.75,cell=.075,gain=g,rim=rim,rimw=.007,side=1.2,fn=moss(.4,(1.0,1.04,.82)))
+def P_root(g=1.,k=.10,**a):return Paint(RT,**{**dict(len_=.42,wid=.11,around=1,grain=.03,line=.40,gain=g*1.16,sat=.80,tint=(1.0,.985,.97),fn=moss(k)),**a})
+def P_str(g=1.):return Paint(['str1','str2','str3'],len_=.36,wid=.13,grain=.07,line=.65,gain=g*.92,sat=.8,fn=moss(.10))
+def P_plate(g=1.,rim=.45):return Paint(['plate1','plate2','plate3','plate2'],len_=.26,wid=.12,grain=.08,line=.30,crack=.28,cell=.11,gain=g*1.05,sat=.86,rim=rim,rimw=.007,side=1.2,fn=moss(.18,(1.0,1.04,.86)))
 def P_spk(g=1.):return Paint(['str2','str3','root6','plate3'],len_=.26,wid=.09,grain=.10,line=.42,gain=g,rim=.30,rimw=.006,side=1.,fn=moss(.3))
 P_dark=lambda g=1.:Paint('dark',len_=.14,wid=.08,grain=.12,gain=g)
 # ================= 조각 도구 =================
@@ -44,7 +44,7 @@ TR=[(1.55,.055,.055,.03),(1.46,.135,.115,.0),(1.34,.190,.152,-.005),(1.20,.150,.
 ys=[t[0] for t in TR][::-1];ip=lambda y,k:np.interp(y,ys,[t[k] for t in TR][::-1])
 def body(a,y,k=1.,off=0.):return V(math.sin(a)*(ip(y,1)*k+off),y,ip(y,3)+math.cos(a)*(ip(y,2)*k+off))
 WY=lambda y:ramp(-y,[(-1.30,'chest'),(-1.14,'spine'),(-1.00,'hips')])
-loft(M,[(V(0,y,z),a*.80,b*.80,X,Z) for y,a,b,z in TR],lambda v:WY(np.interp(v*6,range(7),[t[0] for t in TR])),P_dark(1.25),nu=12,nv=10,tag='core')
+loft(M,[(V(0,y,z),a*.80,b*.80,X,Z) for y,a,b,z in TR],lambda v:WY(np.interp(v*6,range(7),[t[0] for t in TR])),P_dark(.85),nu=12,nv=10,tag='core')
 n=15
 for i in range(n):
     a0=2*math.pi*i/n;tw=(1.5 if i%2 else -1.1)+.35*rs.normal();lay=.98 if i%2 else .84;T=np.linspace(0,1,8);yy=1.52-.62*T;c=[body(a0+tw*t+.2*math.sin(6*t+i),y,lay*(1+.05*math.sin(8*t+i*2))) for t,y in zip(T,yy)]
@@ -52,7 +52,7 @@ for i in range(n):
 # ================= 다리: 엮인 뿌리가 발가락까지 한 줄로 =================
 for s,q in (('L',1),('R',-1)):
     h,k,a=LG[s];th,sh,ft,to='thigh'+s,'shin'+s,'foot'+s,'toe'+s;m=7;AX=np.array([h+V(-.03*q,.08,0),lerp(h,k,.45)+V(.022*q,0,.012),k+V(-.012*q,.03,.012),lerp(k,a,.45)+V(.020*q,0,-.016),a+V(0,.01,0)]);RA=[.062,.092,.068,.057,.062]
-    tube(M,AX,[.045,.055,.038,.030,.034],lambda t:ramp(t,[(.04,'hips'),(.16,th),(.44,th),(.58,sh),(.92,sh),(1.02,ft)]),P_dark(1.2),nu=8,nv=11,tag='legcore')
+    tube(M,AX,[.045,.055,.038,.030,.034],lambda t:ramp(t,[(.04,'hips'),(.16,th),(.44,th),(.58,sh),(.92,sh),(1.02,ft)]),P_dark(.85),nu=8,nv=11,tag='legcore')
     toes=[(-58,.205,.029),(-28,.290,.034),(8,.300,.036),(44,.270,.033),(84,.220,.028),(150,.175,.026),(-120,.150,.025)]
     for i in range(m):
         ta,tl,tr=toes[i];ta=D_(ta*q);end=ta;tw=(4.6 if i%2 else -3.9);T=np.linspace(0,1,10);lay=1.06 if i%2 else .84;c=[]
@@ -75,7 +75,7 @@ for s,q in (('L',1),('R',-1)):   # 허리에서 허벅지로 넘어가는 뿌리
         root([body(g*.6,1.16,.85),body(g,1.02,.95),h+V(0,-.02,0)+d*.085,h+V(.012*q,-.14,.02)+d2*.100,h+V(.012*q,-.27,.05)+d2*.080],[.012,.026,.030,.026,.006],lambda t:ramp(t,[(.05,'spine'),(.28,'hips'),(.45,'hips'),(.75,th)]),170+i+10*(q>0),nv=16,tag='hiproot')
 # ================= 채찍 팔 =================
 sL,eL,wL=R.J['armL'],R.J['foreL'],R.J['handL'];axis=np.array([V(.09,1.42,-.02),sL+V(.0,.01,0),lerp(sL,eL,.5)+V(.012,0,0),eL+V(.006,0,0),lerp(eL,wL,.5),wL,V(.50,.80,.08)]);AR=np.array([.070,.098,.082,.070,.062,.058,.050]);AW=lambda t:ramp(t,[(.02,'chest'),(.14,'clavL'),(.27,'armL'),(.42,'armL'),(.56,'foreL'),(.76,'foreL'),(.90,'handL')])
-tube(M,axis,AR*.55,AW,P_dark(1.25),nu=8,nv=13,tag='armcore')
+tube(M,axis,AR*.55,AW,P_dark(.85),nu=8,nv=13,tag='armcore')
 _,A2,U2=frames(cat(axis,np.linspace(0,6,40)))
 def armpt(t,ang,k=1.):
     i=int(round(np.clip(t*39,0,39)));c=cat(axis,np.array([t*6]))[0];r=np.interp(t*6,range(7),AR)*k;return c+(A2[i]*math.cos(ang)+U2[i]*math.sin(ang))*r
@@ -90,7 +90,7 @@ for i,(t,g) in enumerate(((.30,200),(.42,150),(.52,230),(.62,170),(.72,215))):
     g=D_(g);p=armpt(t,g,.9);d=nz(p-cat(axis,np.array([t*6]))[0]);spike(p,d*.6+V(.1,-1,-.1),d,.15-.012*i,.05,AW(t),230+i)
 # ================= 짧은 팔과 갈퀴 손 =================
 sR,eR,wR=R.J['armR'],R.J['foreR'],R.J['handR'];ax2=np.array([V(-.10,1.40,.0),sR,lerp(sR,eR,.5)-V(.01,0,0),eR,lerp(eR,wR,.5),wR,wR+V(.005,-.07,.035)]);A3=np.array([.060,.080,.066,.062,.068,.058,.044]);AWR=lambda t:ramp(t,[(.02,'chest'),(.14,'clavR'),(.28,'armR'),(.42,'armR'),(.56,'foreR'),(.78,'foreR'),(.90,'handR')])
-tube(M,ax2,A3*.72,AWR,P_dark(1.25),nu=8,nv=12,tag='armcore');_,B2,C2=frames(cat(ax2,np.linspace(0,6,40)))
+tube(M,ax2,A3*.72,AWR,P_dark(.85),nu=8,nv=12,tag='armcore');_,B2,C2=frames(cat(ax2,np.linspace(0,6,40)))
 for i in range(6):
     a0=2*math.pi*i/6;tw=3.2 if i%2 else -2.7;lay=1.03 if i%2 else .84;T=np.linspace(0,1,8);pts=[]
     for t in T:j=int(round(t*39));c=cat(ax2,np.array([t*6]))[0];r=np.interp(t*6,range(7),A3)*lay;g=a0+tw*t;pts.append(c+(B2[j]*math.cos(g)+C2[j]*math.sin(g))*r)
@@ -118,18 +118,26 @@ def trim_(pr,fx,ky=1.,y0=1.40):   # 바깥 끝을 당겨 날개로 보이지 않
 def lean(pr,a,y0=1.40,z0=-.08):   # 구부정한 자세에서 제자리로 오도록 미리 뒤로 젖혀 짓는다
     o=V(0,y0,z0);return [[o+powr_(a,min(1,i/2))@(p-o) for p in q] for i,q in enumerate(pr)]
 powr_=lambda a,k:Rx(-a*k)
-CA=cowl(lean(trim_([[V(.00,1.36,-.12),V(.075,1.40,-.06),V(.145,1.36,-.02)],[V(.00,1.58,-.15),V(.115,1.59,-.10),V(.205,1.50,-.07)],[V(.075,1.83,-.13),V(.225,1.795,-.06),V(.37,1.66,-.05)],[V(.11,1.905,-.22),V(.32,1.805,-.19),V(.47,1.69,-.13)],[V(.13,1.87,-.37),V(.36,1.72,-.38),V(.55,1.61,-.26)],[V(.13,1.76,-.51),V(.38,1.58,-.52),V(.61,1.46,-.38)]],.97),15),WA,5,nu=21,jag=.45,fr=.72)
-CB=cowl(lean(trim_([[V(-.04,1.36,-.12),V(-.08,1.40,-.07),V(-.13,1.36,-.02)],[V(-.05,1.52,-.15),V(-.13,1.53,-.11),V(-.20,1.45,-.06)],[V(-.09,1.70,-.13),V(-.20,1.66,-.08),V(-.33,1.52,-.04)],[V(-.11,1.755,-.21),V(-.25,1.67,-.19),V(-.385,1.48,-.11)],[V(-.12,1.70,-.32),V(-.27,1.59,-.32),V(-.41,1.39,-.20)],[V(-.12,1.59,-.42),V(-.28,1.47,-.42),V(-.42,1.29,-.26)]],.96,.46),15),WB,9,nu=17,nv=13,jag=.40)
-for PP,W_,sd,cols,q in ((CA,WA,560,(0,2,5,8,11,15),1),(CB,WB,580,(0,2,5,8,12),-1)):   # 등줄기에서 껍질 안으로 뻗어 올라가는 줄기
+def fan(rows,ax,cup=.05):
+    """줄마다 (가운데, 폭): 가운데가 바깥으로 볼록한 부채의 세 점"""
+    ax=nz(V(*ax));C=np.array([r[0] for r in rows],float);T=nz(np.gradient(C,axis=0));o=[]
+    for c,t,(_,w) in zip(C,T,rows):n=nz(np.cross(ax,t));n=n if n[2]<0 or n[1]>0 else -n;o.append([c-ax*w*.5,c+n*cup*w/.3,c+ax*w*.5])
+    return o
+CA=cowl(lean(fan([((.095,1.30,-.13),.24),((.135,1.50,-.165),.27),((.215,1.69,-.20),.36),((.310,1.775,-.27),.44),((.400,1.735,-.37),.47),((.465,1.600,-.45),.43)],(.76,-.16,.62)),18),WA,41,nu=13,nv=13,jag=.36,fr=.42,g=.86)
+CB=cowl(lean(fan([((-.095,1.30,-.13),.22),((-.125,1.45,-.165),.22),((-.180,1.58,-.19),.27),((-.250,1.635,-.25),.32),((-.315,1.590,-.33),.33),((-.360,1.475,-.40),.30)],(-.76,-.18,.62)),14),WB,43,nu=11,nv=12,jag=.36,fr=.42,g=.86)
+# 구부정한 등: 껍질과 목 사이를 메우는 굵은 뿌리 뭉치
+for i in range(9):
+    f=i/8;x=lerp(-.15,.17,f);c_=1-abs(f-.5)*1.1;root([V(x*.55,1.10,-.13),V(x*.9,1.28,-.21-.03*c_),V(x,1.44,-.20-.03*c_),V(x*.95,1.545,-.10-.02*c_),V(x*.8-.02,1.55,.02),V(x*.6-.03,1.47,.10)],[.012,.040,.046,.042,.034,.010],lambda t:WY(1.10+.45*min(1,t*1.5)) if t<.3 else {'chest':1.},640+i,nv=18,tag='hump',paint=P_root(.96+.1*(i%2)))
+for PP,W_,sd,cols,q in ((CA,WA,560,(1,6,11),1),(CB,WB,580,(1,5,9),-1)):   # 등줄기에서 껍질 안으로 뻗어 올라가는 줄기
     for n_,j in enumerate(cols):
         f=n_/(len(cols)-1);b0=V(.02*q+.05*q*f,1.10+.10*f,-.13+.03*f);b1=V((.03+.09*f)*q,1.32,-.165+.12*f)
         up=lambda i:PP[i,j]+(V(0,0,-.012) if n_<2 else V(0,0,.010));root([b0,b1,up(2),up(4),up(6),up(8)+V(0,-.012,0)],[.014,.028,.028,.022,.015,.004],lambda t,W_=W_:ramp(t,[(.12,'spine'),(.26,'chest'),(.36,'chest')]) if t<.36 else W_(.05+(t-.36)/.64*.60),sd+n_,nv=20,tag='stem',wob=.008,paint=P_root(1.0))
 # 지붕 위 겹 껍질과 어깨 아래 층층 가시
 def nrm(P,i,j):a=P[min(i+1,P.shape[0]-1),j]-P[i-1,j];b=P[i,min(j+1,P.shape[1]-1)]-P[i,j-1];n=nz(np.cross(b,a));return n if n[1]>0 or n@(P[i,j]-V(0,1.3,0))>0 else -n
-for PP,W_,sd,cols in ((CA,WA,300,(4,10,16)),(CB,WB,330,(4,11))):   # 지붕에 얹힌 큰 껍질 몇 장
+for PP,W_,sd,cols in ((CA,WA,300,(3,9)),(CB,WB,330,(5,))):   # 지붕에 얹힌 큰 껍질 몇 장
     for q_,j in enumerate(cols):
         i=len(PP)-5;n_=nrm(PP,i,j);d=nz(PP[i+1,j]-PP[i,j]);spike(PP[i,j]+n_*.022,d,n_,.24,.24,W_(i/(len(PP)-1)),sd+q_*2,P_plate(.95,rim=.6),curl=-.16,tag='shingle',nv=8)
-    for q_,j in enumerate(range(2,PP.shape[1],3)):  # 처진 자락 끝
+    for q_,j in enumerate(range(1,PP.shape[1],4)):  # 처진 자락 끝
         d=nz(PP[-1,j]-PP[-3,j]);n_=nrm(PP,len(PP)-3,j);spike(PP[-2,j],d+V(0,-.35,0),n_,.12+.07*(q_%2),.10,W_(1.),sd+60+q_,curl=-.3)
 def hook(p,out,L,w,W,seed,rise=.55,drop=1.5,paint=None,nv=10,nc=5):
     """갈고리 껍질: 몸에서 위·바깥으로 솟았다가 끝이 아래로 꺾인다. 등은 볼록하고 안쪽은 어둡다"""
@@ -138,14 +146,14 @@ def hook(p,out,L,w,W,seed,rise=.55,drop=1.5,paint=None,nv=10,nc=5):
     sheet(M,C-N*.014,X_,-N,hr*.95,hl*.95,W,P_dark(1.5),nc=nc,bulge=-.30,tag='hookin');return sheet(M,C,X_,N,hl,hr,W,paint or P_plate(.94+.12*r.rand(),.6),nc=nc,bulge=.34,tag='hook')
 HK=[((.13,1.52,-.15),(.9,0,-.55),.36,.21,'A'),((.20,1.38,-.12),(1.,0,-.30),.31,.19,'c'),((.10,1.33,-.19),(.55,0,-.9),.35,.20,'c'),((.15,1.20,-.15),(.8,0,-.7),.27,.16,'c'),
     ((-.12,1.40,-.15),(-.8,0,-.65),.31,.19,'B'),((-.19,1.31,-.11),(-1.,0,-.35),.27,.17,'c'),((-.12,1.19,-.15),(-.7,0,-.8),.26,.16,'c'),((.0,1.22,-.19),(-.08,0,-1.),.28,.18,'c')]
-for i,(p,o,L,w,k) in enumerate(HK):
+for i,(p,o,L,w,k) in enumerate([HK[q] for q in (1,2,3,5,7)]):
     hook(V(*p),V(*o),L,w,{'A':lambda t:mix((.55,{'chest':1.}),(.45,WA(.35+.5*t))),'B':lambda t:mix((.55,{'chest':1.}),(.45,WB(.35+.5*t))),'c':lambda t:{'chest':.8,'bk00':.2}}[k],700+i,rise=.60-.05*(i%3))
 sd=400
 BKW=lambda y,back:mix((1-.6*back,WY(y)),(.6*back,{'bk00' if y>1.08 else 'bk10':1.}))
 sd=400
-for y_,L_,n_,sp in ((1.12,.20,7,230),(1.00,.19,8,290),(.92,.15,8,330)):
+for y_,L_,n_,sp in ((1.10,.22,5,220),(.95,.18,6,300)):
     for i in range(n_):
-        g=D_(180+(i/(n_-1)-.5)*sp+6*rs.normal());p=body(g,y_+.02*rs.normal(),.98);o=V(math.sin(g),0,math.cos(g)*1.);bk=max(0,-math.cos(g));sd+=1;spike(p,o*(.55+.35*bk)+V(0,-1,0),o+V(0,.3,0),L_*(.75+.5*rs.rand()),.10,BKW(y_,bk),sd,curl=-.18+.5*bk,tag='back')
+        g=D_(180+(i/(n_-1)-.5)*sp+6*rs.normal());p=body(g,y_+.02*rs.normal(),.98);o=V(math.sin(g),0,math.cos(g)*1.);bk=max(0,-math.cos(g));sd+=1;spike(p,o*(.55+.35*bk)+V(0,-1,0),o+V(0,.3,0),L_*(.75+.5*rs.rand()),.13,BKW(y_,bk),sd,curl=-.18+.5*bk,tag='back')
 for i,(px,py,z,dx) in enumerate(((225,205,-.10,1),(214,214,-.04,1),(236,232,-.12,1),(208,226,-.14,1),(318,205,-.10,-1),(328,214,-.06,-1),(322,228,-.12,-1))):   # 두 어깨 옆 층
     p=pf(px,py,z);spike(p,V(.9*dx,-.55,-.45),V(.4*dx,1,0),.25,.12,{'clavL' if dx>0 else 'clavR':.6,'chest':.4},460+i,P_plate(.92),curl=-.30,tag='tier')
 # 채찍 팔 어깨 위 껍질
@@ -169,16 +177,21 @@ nu,nv=20,17;q=cat(np.array(HT,float),np.linspace(0,len(HT)-1,nv));P=np.zeros((nv
 for i in range(nv):
     py,cx,rx,rz,z=q[i];rx*=1.10;rz*=1.06;c=pf(cx,176+(py-176)*1.10,z+.015)
     for j,a in enumerate(thh):rf=1+.24*math.exp(-(a/.24)**2)*min(1,i/6);eh=math.exp(-((abs(a)-.92)/.26)**2-((py-193)/6.)**2);rf-=.34*eh;P[i,j]=c+V(math.sin(a)*rx*(1-.34*eh),0,math.cos(a)*rz*rf);O[i,j]=V(math.sin(a),.2 if i else 2,math.cos(a))
+HC=V(-.165,1.56,.20);HK_=1.26;HO=V(-.005,-.035,.060)
+P=(P-HC)*V(1.24,1.02,1.22)+HC+HO
 P[:,-1]=P[:,0]
 def headp(o,H,W,hm,wm,r):
     a=(np.arange(W)+.5)/W*2*np.pi-np.pi;v=np.linspace(0,nv-1,H);y=np.interp(v,range(nv),q[:,0]);cx=np.interp(v,range(nv),q[:,1]);rx=np.interp(v,range(nv),q[:,2])
-    px=cx[:,None]-np.sin(a)[None]*rx[:,None]/S_*.94;mx=((px-282)*6).astype(np.float32);my=np.tile(((y-164)*6)[:,None],(1,W)).astype(np.float32);c=cv2.remap(HEAD.astype(np.float32),mx,my,cv2.INTER_CUBIC,borderMode=cv2.BORDER_REFLECT);b=np.clip((np.abs(a)-1.25)/.5,0,1);b=(b*b*(3-2*b))[None,:,None];eh=np.exp(-((np.abs(a)[None]-.92)/.24)**2-((y[:,None]-193)/5.)**2)[...,None];cr=1-.30*np.exp(-(a/.10)**2)[None,:,None]*np.clip((206-y)/14,0,1)[:,None,None];return (np.clip(c*.95,0,255)*(1-b)+o*b)*(1-.82*eh)*cr
+    px=cx[:,None]-np.sin(a)[None]*rx[:,None]/S_*.94;mx=((px-282)*6).astype(np.float32);my=np.tile(((y-164)*6)[:,None],(1,W)).astype(np.float32);c=cv2.remap(HEAD.astype(np.float32),mx,my,cv2.INTER_CUBIC,borderMode=cv2.BORDER_REFLECT);b=np.clip((np.abs(a)-1.25)/.5,0,1);b=(b*b*(3-2*b))[None,:,None];eh=np.exp(-((np.abs(a)[None]-.92)/.24)**2-((y[:,None]-193)/5.)**2)[...,None];cr=1-.30*np.exp(-(a/.10)**2)[None,:,None]*np.clip((206-y)/14,0,1)[:,None,None];l_=(c@np.array([.3,.59,.11],np.float32))[...,None];red=np.clip((c[...,:1]-c[...,1:2]*1.25)/25,0,1);bk=(18+l_*.72)*np.array([1.03,1.0,.84],np.float32);c=bk*(1-red)+np.clip(c*1.25,0,255)*red;out=(np.clip(c,0,255)*(1-b)+o*b)*(1-.88*eh)*cr
+    # 입: 세로로 길게 갈라진 붉은 구멍. 멀리서도 얼굴로 읽히게 또렷이
+    A_=a[None];Y_=y[:,None];d=np.sqrt((A_/(.50*np.clip(1.15-np.abs(Y_-209)/34,.25,1)))**2+((Y_-211)/21.)**2);k=np.clip((1-d)/.10,0,1)[...,None];rim=np.exp(-((d-1.06)/.10)**2)[...,None];inn=np.clip((.80-d)/.35,0,1)[...,None];teeth=(np.sin(Y_*1.55)>.45)[...,None]*np.clip(1-np.abs(d-.86)/.12,0,1)[...,None]
+    hole=np.array([62,20,14.])*(1-inn)+np.array([20,7,6.])*inn;hole=hole*(1-.55*teeth);return (out*(1+.35*rim))*(1-k)+hole*k
 M.add(P,{'head':1.},Paint(RT,len_=.25,wid=.09,around=2,grain=.08,line=.5,fn=headp,ao=.45),O,True,2.2,'head')
-hc=pf(302,188,.20)
+hc=(pf(302,188,.20)-HC)*HK_+HC+HO
 for i,g in enumerate((-105,-70,-35,0,35,70,105)):   # 이마에서 뒤로 넘어가는 껍질 결
-    a=D_(g);p=hc+V(math.sin(a)*.070,.075*math.cos(a*.8),.02);d=V(math.sin(a)*.35+.25,-.12+.12*math.cos(a),-1.);spike(p,d,V(math.sin(a),math.cos(a)+.3,0),.24+.03*(i%2),.085,lambda t:ramp(t,[(.3,'head'),(1.1,'neck')]),500+i,P_plate(.98,.5),curl=-.20,tag='crest')
+    a=D_(g);p=hc+V(math.sin(a)*.088,.095*math.cos(a*.8),.02);d=V(math.sin(a)*.35+.25,-.12+.12*math.cos(a),-1.);spike(p,d,V(math.sin(a),math.cos(a)+.3,0),.25+.04*(i%2),.105,lambda t:ramp(t,[(.3,'head'),(1.1,'neck')]),500+i,P_plate(.98,.5),curl=-.20,tag='crest')
 for i,(g,l) in enumerate(((-80,.10),(80,.10),(-140,.12),(140,.12),(180,.12))):
-    a=D_(g);root([V(math.sin(a)*.10-.02,1.40,.02+math.cos(a)*.06),V(math.sin(a)*.085-.07,1.47,.08+math.cos(a)*.05),V(math.sin(a)*.07-.12,1.54,.14+math.cos(a)*.05),V(math.sin(a)*.055-.155,1.585,.20+math.cos(a)*.04)],[.030,.034,.030,.020],lambda t:ramp(t,[(.1,'chest'),(.5,'neck'),(.95,'head')]),520+i,nv=12,tag='neck')
+    a=D_(g);root([V(math.sin(a)*.10-.02,1.40,.02+math.cos(a)*.06),V(math.sin(a)*.085-.07,1.47,.08+math.cos(a)*.05),V(math.sin(a)*.08-.12,1.53,.17+math.cos(a)*.055),V(math.sin(a)*.065-.155,1.575,.26+math.cos(a)*.045)],[.044,.054,.048,.026],lambda t:ramp(t,[(.1,'chest'),(.5,'neck'),(.95,'head')]),520+i,nv=12,tag='neck')
 for i,(x0,x1) in enumerate(((-.10,.05),(.02,-.07),(.10,-.02),(-.16,-.05),(.15,.05))):   # 가슴 앞 엇갈린 굵은 줄기
     root([V(x0*.6,1.52,.02),V(x0,1.45,.105),V(lerp(x0,x1,.35)+.02,1.36,.165),V(lerp(x0,x1,.7)-.02,1.24,.150),V(x1,1.08,.085)],[.004,.030,.036,.030,.004],lambda t:WY(1.52-.44*t),540+i,nv=15,tag='chestroot',paint=P_root(1.08))
 def flip(R_,clips,P,N,F):
@@ -192,7 +205,7 @@ if __name__=='__main__':
     import time,collections;t0=time.time();P,N,F=M.mesh();print('꼭짓점',len(P),'삼각형',len(F),'뼈',len(R.order),'키',P[:,1].max().round(3),'바닥',P[:,1].min().round(4));c=collections.Counter()
     for p in M.parts:c[p['tag']]+=len(p['F'])
     print(c.most_common(30));ao=np.load('ao.npy') if os.environ.get('FAST') and os.path.exists('ao.npy') and len(np.load('ao.npy'))==len(P) else ao_bake(P,N,F);np.save('ao.npy',ao)
-    img,D,_=build_atlas(M,SW,(2048,1024),ao=ao,gain=float(os.environ.get('GAIN','1')),key=nz(V(.35,.80,.50)));Image.fromarray(img).save('paint.png');img=untone(img);clips=None
+    img,D,_=build_atlas(M,SW,(2048,1024),ao=ao,gain=float(os.environ.get('GAIN','.94')),key=nz(V(.35,.80,.50)));Image.fromarray(img).save('paint.png');img=untone(img);clips=None
     if '--static' not in sys.argv:
         import motion;clips=motion.author(R)
     clips,P,N,F=flip(R,clips,P,N,F);print('화소/m',round(D),write_glb('guard.glb',R,M,P,N,F,img,clips),os.path.getsize('guard.glb'),round(time.time()-t0,1))

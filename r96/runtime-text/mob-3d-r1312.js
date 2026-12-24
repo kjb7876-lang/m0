@@ -49,10 +49,13 @@ const enemyById=id=>{try{return (room?.enemies||[]).find(e=>String(e.id)===id)||
 const kindOf=path=>{const s=String(path||'');for(const k in KINDS)if(KINDS[k].test.test(s))return k;return null;};
 // R409(전투 가독 외곽선)는 몸 그림을 외곽선 구운 캔버스로 바꾸며 sourcePath 를 'r409…' 로 덮는다 → 그 몸은 몹 이름·보스 여부로 종류를 정한다.
 const kindByEnemy=e=>{if(!e)return null;if(e.boss)return null;const n=String(e.name||'');if(/침식 근위|뿌리에 묶인 근위/.test(n))return 'guard';if(/^뿌리 추적자/.test(n))return 'stalker';return null;};
+// R1791: '뿌리 추적자'는 자기 3D(r1410:rootTracker)가 켜져 있으면 넘겨준다. 자동 검사 legacy 길·이야기 밖은 예전 그대로.
+const ownTracker=id=>window.__STORYWORLD_MOB_DIM_R1385__?.use?.('r1410','rootTracker',false)===true&&window.__STORYWORLD_MOB3D_R1410__?.takes?.(enemyById(String(id).replace(/^enemy:/,'')))===true;
 const seenKind=new Map();
 // R1806·R1807: 첫 맵의 두 근위는 자기 3D(r1410:rootRetainer · r1410:erosionSentry)가 켜져 있으면 넘겨준다 — 안 그러면 둘 다 옛 근위 모델로 그린다. 자동 검사 legacy 길은 예전 그대로.
+//  쓰러지면 몹이 room.enemies 에서 빠져 이름이 비므로, 그때는 살아 있을 때 r1410 이 정한 종류(kindOf)를 따른다 — 안 그러면 쓰러지는 순간 옛 모델로 바뀐다.
 const HANDED=[[/^뿌리에 묶인 근위의 기억/,'rootRetainer'],[/^악마화 나무의 침식 근위/,'erosionSentry']];
-const handed=id=>{const n=String(enemyById(id)?.name||''),k=HANDED.find(h=>h[0].test(n))?.[1];return !!k&&window.__STORYWORLD_MOB_DIM_R1385__?.use?.('r1410',k,false)===true;};
+const handed=id=>{const n=String(enemyById(id)?.name||''),k=n?HANDED.find(h=>h[0].test(n))?.[1]:HANDED.map(h=>h[1]).find(x=>x===window.__STORYWORLD_MOB3D_R1410__?.kindOf?.(id));return !!k&&window.__STORYWORLD_MOB_DIM_R1385__?.use?.('r1410',k,false)===true;};
 function bodyKind(c){const k=bodyKind0(c);return k==='guard'&&handed(String(c.owner.id).slice(6))?null:k;}
 function bodyKind0(c){const id=String(c.owner.id).slice(6),direct=kindOf(c.sourcePath);if(direct){seenKind.set(id,direct);return direct;}
  if(c.r409Outlined==='enemy'||/^r409/.test(String(c.sourcePath||''))){const k=seenKind.get(id)||kindByEnemy(enemyById(id));if(k)seenKind.set(id,k);return k;}return null;}
@@ -156,7 +159,7 @@ function consume(r,commands){
  // 몹별 몸 그림 모으기
  const bodies=new Map();
  for(const c of commands){if(c?.kind!=='image'||c.owner?.kind!=='enemy'||c.owner.r350)continue;const id=String(c.owner.id||'');if(!id.startsWith('enemy:'))continue;
-  const kid=bodyKind(c);if(!kid||!(window.__STORYWORLD_MOB_DIM_R1385__?.use?.('r1312',kid,on)??true))continue;let b=bodies.get(id);if(!b)bodies.set(id,b={kid,rows:[],owner:c.owner,alpha:0});b.rows.push(c);b.alpha=Math.max(b.alpha,Number(c.style?.globalAlpha??1));}
+  const kid=bodyKind(c);if(kid==='stalker'&&ownTracker(id))continue;if(!kid||!(window.__STORYWORLD_MOB_DIM_R1385__?.use?.('r1312',kid,on)??true))continue;let b=bodies.get(id);if(!b)bodies.set(id,b={kid,rows:[],owner:c.owner,alpha:0});b.rows.push(c);b.alpha=Math.max(b.alpha,Number(c.style?.globalAlpha??1));}
  for(const b of bodies.values()){const k=kinds[b.kid];if(!k||k.state==='idle')load(b.kid);}
  // 가까운 순서로 상한
  const px=Number(player?.x)||0,py=Number(player?.y)||0;

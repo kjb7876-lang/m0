@@ -69,8 +69,9 @@ const baseName=n=>String(n||'').replace(/\s*·\s*짙은 형상$/,'').replace(/^�
 const kindOfPath=p=>{const s=String(p||'');if(!s||/^r409/.test(s)&&!/:u:/.test(s))return null;for(const id in KINDS)if(KINDS[id].test.test(s))return id;return null;};
 const memo=new Map();// enemyId → kind | ''
 // R1808: 진흙등 거미는 새 3D(r1410:mudSpider)가 켜져 있으면 넘겨준다 — 이 옛 거미가 규칙표에서 다시 켜져도 두 거미가 겹치지 않게. 켜짐은 지역마다 달라 기억하지 않는다.
-const handed=id=>baseName(enemyById(id)?.name)==='진흙등 거미'&&window.__STORYWORLD_MOB_DIM_R1385__?.use?.('r1410','mudSpider',false)===true;
-function enemyKind(id,rows){const k=enemyKind0(id,rows);return k==='lantern'&&handed(id)?null:k;}
+const handed=id=>{const e=enemyById(id);return e?baseName(e.name)==='진흙등 거미':window.__STORYWORLD_MOB3D_R1410__?.kindOf?.(id)==='mudSpider';/* 쓰러져 목록에서 빠지면 살아 있을 때의 종류 */};
+const handedOn=id=>handed(id)&&window.__STORYWORLD_MOB_DIM_R1385__?.use?.('r1410','mudSpider',false)===true;
+function enemyKind(id,rows){const k=enemyKind0(id,rows);return k==='lantern'&&handedOn(id)?null:k;}
 function enemyKind0(id,rows){if(memo.has(id))return memo.get(id);const e=enemyById(id);if(!e||e.boss)return null;
  /* R1343: 금이 간 안경 고품질 재제작(질투로 얼룩진 망령·유리 망령)이 켜져 있으면 그쪽이 그린다 — 겹쳐 그리지 않게 건너뜀(기억하지 않음: 켜짐은 지역마다 다름) */
  try{if(window.__STORYWORLD_MOB3D_R1343__?.takes?.(e))return null;}catch(_){}

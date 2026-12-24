@@ -20,10 +20,12 @@ function world({mode='on',room,duel=null,webdriver=false,overlays=false,coarse=f
  const D=()=>win.__STORYWORLD_MOB_DIM_R1385__;
  return {ctx,win,D,M:win.__STORYWORLD_MOB3D_MASTER_R1396__,fetched,use:(t,k)=>D().use(t,k,false),
   // 몹 한 마리의 몸 그림 명령을 장면에 넣고, 새로 부른 GLB 를 돌려준다
-  draw(e,src='assets/x/none.webp'){room.enemies.push(e);const f=raf.splice(0);f.forEach(g=>g());const at=fetched.length;three.commands.render([{kind:'image',key:'k'+e.id,sourcePath:src,owner:{kind:'enemy',id:'enemy:'+e.id,x:0,y:0,boss:!!e.boss,alive:true},style:{globalAlpha:1},order:1}]);return fetched.slice(at);}};}
+  draw(e,src='assets/x/none.webp'){room.enemies.push(e);const f=raf.splice(0);f.forEach(g=>g());const at=fetched.length;three.commands.render([{kind:'image',key:'k'+e.id,sourcePath:src,owner:{kind:'enemy',id:'enemy:'+e.id,x:0,y:0,boss:!!e.boss,alive:true},style:{globalAlpha:1},order:1}]);return fetched.slice(at);},
+  // 쓰러져 목록에서 빠진 뒤의 한 장면
+  gone(e,src){room.enemies.splice(room.enemies.indexOf(e),1);raf.splice(0).forEach(g=>g());three.commands.render([{kind:'image',key:'k'+e.id,sourcePath:src,owner:{kind:'enemy',id:'enemy:'+e.id,x:0,y:0,boss:false,alive:false},style:{globalAlpha:1},order:1}]);}};}
 
-const GLB='assets/r1806/dist00-root-retainer.glb',OLD='assets/r1312/mob-root-bound-guard-3d.glb',SHA='a0c044ae0f416c49227d9de92c54181e78a6625e019287ac23ddb8f915590e5c';
-const GLB2='assets/r1807/dist00-erosion-sentry.glb',NAME2='악마화 나무의 침식 근위',ART2='assets/r1395/046-dist00-demon-tree-erosion-sentry/walk_side6.webp',FILES=[[GLB,SHA],[GLB2,'b7d609edd2776981fff1bf3d57a13da06ab677c9a06a37e738df111fcf105c77']];
+const GLB='assets/r1806/dist00-root-retainer.glb',OLD='assets/r1312/mob-root-bound-guard-3d.glb',SHA='4c02c98b0b7a34d2977ccb897d526ed564e0fbd4ebb08736459b121e48d2565c';
+const GLB2='assets/r1807/dist00-erosion-sentry.glb',NAME2='악마화 나무의 침식 근위',ART2='assets/r1395/046-dist00-demon-tree-erosion-sentry/walk_side6.webp',FILES=[[GLB,SHA],[GLB2,'c2ffd4bebfcb77974c9533a27fe0769ccbe368e7dadcd8782ec0e2777136c2bb']];
 const ART='assets/r1452/01-rootbound-retainer-memory/walk_side6.webp',GHOUL='assets/m/root-bound-ghoul-1.webp',NAME='뿌리에 묶인 근위의 기억';
 (async()=>{
 // ① 파일(두 근위 모두)
@@ -39,9 +41,12 @@ const run=async(o,e,src)=>{const w=world({overlays:true,...o}),D=w.D(),asked=[];
 const home=x=>room0('dist00',x);
 for(const [label,name,src] of [['새 원화',NAME,ART],['외곽선 구운 그림',NAME,'r409:o:1'],['옛 대체 그림',NAME,GHOUL],['짙은 형상',NAME+' · 짙은 형상',ART],['증원',NAME+' 증원',ART]]){const q=await run({room:home()},{name},src);eq(q.r1410,1,'켬: 새 모델을 부름 '+label);eq(q.r1312,0,'켬: 침식 근위 모델을 부르지 않음 '+label);eq(q.w.win.__STORYWORLD_MOB3D_R1410__.kindOf('t1'),'rootRetainer','종류 '+label);}
 for(const [label,name,src] of [['새 원화',NAME2,ART2],['외곽선 구운 그림',NAME2,'r409:o:2'],['옛 대체 그림',NAME2,GHOUL],['짙은 형상',NAME2+' · 짙은 형상',ART2]]){const q=await run({room:home()},{name},src);eq(q.r1410,1,'침식 근위 새 모델: '+label);eq(q.r1312,0,'침식 근위가 옛 모델과 겹치지 않음: '+label);ok(q.asked.includes('r1410:erosionSentry')&&!q.asked.includes('r1410:rootRetainer'),'침식 근위는 제 모델: '+q.asked.join());}
+// 쓰러진 뒤: 몹이 목록에서 빠져 이름을 못 찾아도 옛 모델로 바뀌지 않는다(심사에서 나온 버그)
+for(const [name,src] of [[NAME,GHOUL],[NAME2,GHOUL],[NAME2+' 우두머리',ART2]]){const room=home(),w=world({overlays:true,room}),D=w.D(),asked=[];w.win.__STORYWORLD_MOB_DIM_R1385__={...D,use:(t,k,b)=>{const v=D.use(t,k,b);if(v)asked.push(t+':'+k);return v;}};
+ const e={id:'t1',hp:9,name};w.draw(e,src);await settle();asked.length=0;w.gone(e,src);await settle();ok(asked.length>0,'쓰러진 몸도 그리기를 거침 '+name);ok(!asked.some(x=>x.startsWith('r1312:')),'쓰러져도 옛 모델이 아님 '+name+': '+asked.join());}
 {const q=await run({mode:'off',room:home()},{name:NAME2},ART2);eq(q.r1312+q.r1410,0,'침식 근위 끔: 2D 그대로');}
 {const q=await run({mode:null,webdriver:true,room:home()},{name:NAME2},GHOUL);eq(q.r1410,0,'침식 근위: 자동 검사 기준 화면은 새 모델을 부르지 않음');}
-{const q=await run({room:home()},{name:'뿌리 추적자'},'assets/m/root-stalker-r74.webp');eq(q.r1312,1,'회귀: 뿌리 추적자');eq(q.r1410,0,'회귀: 뿌리 추적자 r1410 없음');}
+{const q=await run({room:home()},{name:'뿌리 추적자'},'assets/m/root-stalker-r74.webp');eq(q.r1312,0,'회귀: 뿌리 추적자는 R1791 새 모델');ok(q.asked.includes('r1410:rootTracker')&&!q.asked.some(x=>/rootRetainer|erosionSentry/.test(x)),'회귀: 뿌리 추적자가 근위 모델을 쓰지 않음');}
 {const q=await run({mode:'off',room:home()},{name:NAME},ART);eq(q.r1312+q.r1410,0,'끔: 2D 그대로');}
 {const q=await run({mode:null,webdriver:true,room:home()},{name:NAME},ART);eq(q.r1410,0,'자동 검사 기준 화면은 새 모델을 부르지 않음');}
 {const q=await run({room:room0('dist01',{survivalR600:surv()})},{name:NAME},ART);eq(q.r1410,1,'무한생존 켬');eq(q.r1312,0,'무한생존: 두 3D 가 겹치지 않음');}
