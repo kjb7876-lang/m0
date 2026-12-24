@@ -27,6 +27,20 @@ const shown=async(S,e,kid)=>{for(let i=0;i<80;i++){S.draw(dt,e,{path:ART});await
  // 이름 끝의 숫자로만 갈리는 보스(상위수문장 49·50 …): 숫자까지 같은 줄이 먼저, 없으면 숫자를 뗀 이름
  {const kinds=[{zzN49:row({name:'수문장 49'}),zzN50:row({name:'수문장 50'}),zzN:row({name:'수문장'})}];
   for(const [kid,name] of [['zzN49','수문장 49'],['zzN50','중간보스 · 수문장 50'],['zzN','수문장 7'],['zzN','수문장']]){const S=await stage({kid,room:room('zz1'),storage:ON,kinds}),e=S.boss({name});ok(await shown(S,e,kid),name+' → '+kid);}}
+ // 사몽 보스 이름 앞뒤에 붙는 말('보스격 ·', '보스 ·', '준보스 ·', '· 짙은 형상')을 떼고 찾는다. 이름 속의 '·' 는 그대로 둔다
+ {const kinds=[{zzDream:row({name:'꿈 · 두 이름 보스',room:r=>!!r.samongR103})}];
+  for(const name of ['보스 · 꿈 · 두 이름 보스','보스격 · 꿈 · 두 이름 보스','준보스 · 꿈 · 두 이름 보스 · 짙은 형상','중간보스 · 보스 · 꿈 · 두 이름 보스']){const S=await stage({kid:'zzDream',room:room('zz1',{samongR103:{}}),storage:ON,kinds}),e=S.boss({name});ok(await shown(S,e,'zzDream'),name);}
+  {const S=await stage({kid:'zzDream',room:room('zz1',{samongR103:{}}),storage:ON,kinds}),e=S.boss({name:'두 이름 보스'});for(let i=0;i<30;i++){S.draw(dt,e,{path:ART});await new Promise(r=>setImmediate(r));}ok(S.draw(dt,e,{path:ART}).includes(BODY),'이름 일부만 같은 다른 보스는 2D 그대로');}}
+ // 고유 스킬(R1346)은 e.attack·e.r61Action 없이 e.r1346CastT(쓴 시각)만 남긴다 → 몸도 시전 자세를 한 번 한다
+ {const kinds=[{zzTest:row()}],go=async()=>{const S=await stage({kid:'zzTest',room:room('zz1'),storage:ON,kinds}),e=S.boss({name:'시험 보스'});e.r1346CastT=S.W.time-30;await shown(S,e,'zzTest');return [S,e];},run=(S,e,n,f)=>{const P=[];for(let i=0;i<n;i++){f?.(i);S.draw(dt,e,{path:ART});P.push(S.live().pose);}return P;};
+  {const [S,e]=await go();ok(!run(S,e,40).includes('cast'),'오래전에 쓴 스킬로는 시전하지 않음');e.r1346CastT=S.W.time;const P=run(S,e,240),i=P.indexOf('cast'),j=P.lastIndexOf('cast');ok(i>=0&&i<4,'고유 스킬을 쓰는 순간 시전 자세',i);ok(j>40&&j<170&&!P.slice(i,j).some(q=>q!=='cast'),'한 번 끝까지 하고',[i,j]);ok(!P.slice(j+1).includes('cast')&&P.at(-1)==='idle','선 자세로 돌아와 되풀이하지 않음',P.at(-1));
+   e.r1346CastT=S.W.time;ok(run(S,e,20).includes('cast'),'다음에 또 쓰면 다시 시전');}
+  {const [S,e]=await go();e.r1346CastT=S.W.time;const A=run(S,e,90);const at=S.live().A;ok(A.includes('cast')&&Number.isFinite(at.t),'시전 자세가 도는 중에도 값이 멀쩡함');}
+  {const [S,e]=await go();e.attack={elapsed:0,angle:0,castWindup150:.8};e.r1346CastT=S.W.time;const P=run(S,e,70,()=>{e.attack.elapsed+=dt;});ok(!P.includes('cast')&&P.some(q=>/^atk/.test(q)),'때리는 중에 쓰면 때리는 동작을 끊지 않음',[...new Set(P)]);}
+  {const [S,e]=await go();e.r1346CastT=S.W.time;run(S,e,12);e.attack={elapsed:0,angle:0,castWindup150:.8};const P=run(S,e,50,()=>{e.attack.elapsed+=dt;});ok(/^atk/.test(P.at(-1)),'시전 중에 때리기 시작하면 때리는 동작으로',P.at(-1));}
+  {const [S,e]=await go(),w=()=>{e.moving=true;e.state='chase';e.x+=1.2*dt;e.y+=1.2*dt;};run(S,e,60,w);e.r1346CastT=S.W.time;const P=run(S,e,60,w);ok(P.at(-1)==='walk'&&!P.includes('cast'),'걷는 중에 쓰면 발이 미끄러지지 않게 걷기를 잇는다',[...new Set(P)]);}
+  {const [S,e]=await go();e.r1346CastT=S.W.time;run(S,e,8);e.hp=0;e.deadAt=S.W.time;ok(run(S,e,20).at(-1)==='death','시전 중에 쓰러지면 쓰러지는 동작');}
+  {const [S,e]=await go();e.r1346CastT=NaN;run(S,e,5);e.r1346CastT='x';run(S,e,5);e.r1346CastT=S.W.time+99;const P=run(S,e,30);ok(!P.includes('cast'),'깨진 값이나 앞날의 시각은 무시',[...new Set(P)]);}}
  // ⑤ 잘못 적은 줄은 건너뛰고 나머지는 살린다. 원래 표의 보스를 덮어쓰지 못한다
  {const kinds=[null,'x',{zzBad:null,zzNoGlb:row({glb:''}),zzNoName:row({name:''}),zzNoFit:row({fit:NaN}),zzNoSize:row({size:null}),balrog:row({glb:'assets/none.glb'}),zzThrow:row({name:'던지는 방',room:()=>{throw Error('방');}}),zzTest:row()}],S=await stage({kid:'zzTest',room:room('zz1'),storage:ON,kinds}),e=S.boss({name:'시험 보스'}),K=S.api.kinds;
   ok(await shown(S,e,'zzTest'),'망가진 줄이 섞여 있어도 성한 보스는 나옴');ok(!['zzBad','zzNoGlb','zzNoName','zzNoFit','zzNoSize'].some(k=>k in K),'망가진 줄은 빠짐',Object.keys(K).filter(k=>k.startsWith('zz')));ok(K.balrog==='assets/r1590/dist06-boss-balrog.glb','원래 보스는 덮어쓰지 못함');}

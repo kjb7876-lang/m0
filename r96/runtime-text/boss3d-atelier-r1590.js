@@ -481,7 +481,7 @@ Object.assign(root.BOSS_FX_R1590||(root.BOSS_FX_R1590={}),{light});
 /* ===== 게임에 붙이기 ===== */
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_BOSS3D_R1590__||!window.StoryPhase1)return;
-const REV='R1821-boss3d-3',HOST_LAYER=2,TAU=Math.PI*2,HOLD=3,KEEP=20000,TRIES=3;// HOLD 쓰러진 뒤 사라질 때까지(초), KEEP 지역을 떠난 뒤 모델을 내려놓을 때까지(ms), TRIES 모델 받기 횟수
+const REV='R1821-boss3d-4',HOST_LAYER=2,TAU=Math.PI*2,HOLD=3,KEEP=20000,TRIES=3;// HOLD 쓰러진 뒤 사라질 때까지(초), KEEP 지역을 떠난 뒤 모델을 내려놓을 때까지(ms), TRIES 모델 받기 횟수
 // 표 한 줄 = 보스 하나. zone: 나오는 지역(여럿이면 배열). opt: 사용자가 3D 로 정했을 때만 나옴(정한 적이 없으면 2D 그대로). fit: 2D 그림의 보이는 키를 이 값(m)으로 나눠 모델 배율을 정한다. size: 키를 잴 2D 그림 경로. melee·cast: 번갈아 쓰는 베기와 시전 동작, far: 화면 왼쪽을 볼 때의 베기. old: 같은 보스의 예전 3D 이름.
 //  box·mid·tight·max: 그림판에 담을 가장 넓은 폭(m)·가운데 높이·가만히 있을 때의 폭·가장 큰 그림판(px). edge: 겹친 팔다리 사이 안쪽 먹선 세기. hot: 용암빛과 불꽃. ash: 쓰러진 뒤 재로 허물어지기 [시작, 걸리는 시간], hold: 쓰러진 뒤 사라질 때까지(초). hover: 늘 떠 있는 높이(m). dark: 단계가 넘어가면(e.phase 1 이상) 검게 물드는 몸. gone: 쓰러진 뒤의 색 거르개.
 //  카드 인형(모델 정보 X.card)은 오른쪽을 보는 몸 하나로 짜여 있다: 왼쪽을 볼 때는 거울 자리에서 찍어 그림을 통째로 뒤집고, 몸을 바꿔 끼우는 순간에는 앞 그림이 .09초 동안 밑에 남아 사라진다.
@@ -508,7 +508,7 @@ const on=()=>{try{const m=key();if(typeof m?.want3d==='function')return m.want3d
 /** 성능이 낮은 단계(R1023 0·1)에서는 직접 켠 사람만 3D */
 const weak=()=>{if(said()>0)return false;try{const t=window.__STORYWORLD_MOBILE_TIER_R1023__;return !!(t&&t.active()&&t.tier()<=1);}catch(_){return false;}};
 const flat={};// 종류 → 이번 싸움은 2D 로 끝까지 가기로 한 적(싸우는 도중 왔다 갔다 하지 않게)
-const full=n=>String(n||'').replace(/^중간보스\s*·\s*/,'').trim(),base=n=>full(n).replace(/\s+\d+$/,'').trim();
+/* 앞말(중간보스 · 보스 · 보스격 · 준보스)과 사몽의 뒷말(짙은 형상)만 뗀다. 이름 속의 '·' 는 그대로 */const full=n=>String(n||'').replace(/^(?:(?:보스격|보스|중간보스|준보스)\s*·\s*)+/,'').replace(/\s*·\s*짙은 형상$/,'').trim(),base=n=>full(n).replace(/\s+\d+$/,'').trim();
 const BY={};for(const [id,k] of Object.entries(KINDS))(BY[k.name]||(BY[k.name]=[])).push(id);
 const story=()=>{try{return typeof room==='object'&&!!room&&(room.layer==='STORY'||room.layer==null)&&!room.samongR103&&!room.survivalR600&&room.towerR1431!==true;}catch(_){return false;}};
 const enemyById=id=>{try{return (room?.enemies||[]).find(e=>String(e.id)===id)||null;}catch(_){return null;}};
@@ -616,10 +616,12 @@ function drive(L,e,dead,t,dt){const A=L.A,K=KINDS[L.id],C=A.clips;
  if(a&&a!==L.doneSrc&&(!act||act.src!==a)){/* 끝까지 흘려 보낸 공격은 엔진 쪽 기록이 남아 있어도 다시 시작하지 않는다 */const to=Number.isFinite(a.angle)?Math.atan2(Math.cos(a.angle),Math.sin(a.angle)):L.yaw,S9=K.far&&Math.sin(to-CAM_YAW)<-.2?K.far:K.melee/* 화면 왼쪽으로 벨 때는 칼 든 손이 먼 쪽이라, 칼이 몸에 가리지 않는 되돌려 베기를 쓴다 */,n=S9[L.alt++%S9.length];act=L.act={src:a,clip:n,W,el:a.elapsed,kind:'melee',done:false};}
  else if(!a&&q&&Number.isFinite(q.releaseAt)&&(!act||act.src!==q)&&t<q.releaseAt){act=L.act={src:q,clip:K.cast,W:q.releaseAt-q.start,el:t-q.start,kind:'skill',done:false};}
  else if(!a&&!q&&rw>0&&(!act||act.src!=='rw'||act.free)){act=L.act={src:'rw',clip:K.cast,W:rw,el:0,kind:'ranged',done:false};}
+ /* 고유 스킬(R1346)과 단계 전환(R1641)은 공격 기록 없이 쓴 시각(e.r1346CastT)만 남긴다. 그림이 터지는 때(약 .3~.6초 뒤)에 맞춰 시전 동작을 한 번 얹는다. 엔진이 발을 묶지 않으므로 서 있을 때만 */
+ const sg=e.r1346CastT;if(Number.isFinite(sg)&&sg!==L.sg&&t>=sg&&!a&&!q&&!act&&!(rw>0)){if(t-sg>.35)L.sg=sg;else if(!(moving(e)&&L.v>.3)){L.sg=sg;act=L.act={src:'sig',clip:K.cast,W:.55,el:t-sg,kind:'skill',done:false,free:true};}}
  if(act){const m=C[act.clip].m;
   if(act.src===a)act.el=a.elapsed;else if(act.src===q&&q)act.el=t-q.start;else if(act.src==='rw'&&rw>0&&!act.free)act.el=act.W-rw;
   else{/* 엔진 쪽 공격이 끝났다: 터진 뒤면 끝까지 흘려 보내고, 터지기 전에 끊겼으면 그만둔다 */if(!act.free&&act.el<act.W-.08&&act.src!=='rw'){L.act=act=null;}else{act.free=true;act.el+=dt;}}
-  if(act){const tc=warp(m,act.el,act.W),mv=moving(e)&&tc>m.hit+.34;if(tc>=C[act.clip].dur*.985||mv&&act.free){L.doneSrc=act.src;L.act=act=null;}else{if(L.pose!==act.clip||L.playing!==act){L.pose=act.clip;L.playing=act;A.speed=1;A.play(act.clip,{blend:.14,t:tc,restart:true});}A.update(dt,{t:tc});return;}}}
+  if(act){const tc=warp(m,act.el,act.W),mv=moving(e)&&(tc>m.hit+.34||act.src==='sig'&&L.v>.3);if(tc>=C[act.clip].dur*.985||mv&&act.free){L.doneSrc=act.src;L.act=act=null;}else{if(L.pose!==act.clip||L.playing!==act){L.pose=act.clip;L.playing=act;A.speed=1;A.play(act.clip,{blend:.14,t:tc,restart:true});}A.update(dt,{t:tc});return;}}}
  // 기믹을 풀어 빈틈이 난 동안(R1640 e.r1640Open 까지): 맞고 젖혀진 자세로 비틀거리며 버틴다
  const open=Number(e.r1640Open)>t;if(open||L.open){const h9=C.hit.dur*.34;if(L.pose!=='hit'){L.pose='hit';A.speed=1;A.play('hit',{blend:.08,restart:true});}L.stag=0;if(open){L.open=true;A.update(dt,A.t<h9?undefined:{t:h9+C.hit.dur*.05*Math.sin((t-Number(e.r1640Open))*3.4)});return;}if(A.t<C.hit.dur*.97){A.speed=1;A.update(dt);return;}L.open=false;}
  // 크게 휘청: 공격 중이 아닐 때 센 한 방에만, 드물게
