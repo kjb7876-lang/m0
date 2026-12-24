@@ -148,6 +148,10 @@ if(window.__STORYWORLD_STORY_PLANS_R1740__?.prefs?.().on)Object.assign(ZONES,{
  village:{seed:0x5d8099,/* 합일이 걷힌 뒤 첫 새벽 — 금빛이 도는 풀밭 */tint:[1.16,1.02,.76],hue:.7,topK:3.1,floorK:2.1,hiTop:1.05,loTop:.35,bulge:.45,widen:false,web:false,pillars:false,trees:'living',boulders:1/300,
   decalMix:{near:[[5,2],[6,2]],open:[[5,1],[6,1]]},decalDensity:34,tufts:['assets/r138/props/weed.webp',.11,1/36],
   tex:{floorA:['assets/r118/tiles/meadow.webp',0],floorB:['assets/r118/tiles/garden.webp',0],rock:['assets/r99/outdoor/surround-moss.webp',-1],face:['assets/r99/outdoor/ground-moss.webp',1]}}});
+// R1740 5부 — 정본 37 "카이로스 아카데미움에 들어갔다"·38 "층마다 거대한 수문장"·39 "관문마다 내리는 지시"·47 "최초명령 코어 앞에 섰다": 들판과 바위 언덕이 아니라 학교 안·요새 층·모래시계 홀이다 → 제 벽·바닥을 그대로 보인다.
+//  방과 길은 손대지 않는다(keepRooms: 방을 부풀리는 R219 를 건너뛰고, 지금까지와 같은 통로 넓히기 R256 만 그대로 둔다).
+const KEEP=(seed,kind)=>({...DECO(seed,kind),keepRooms:true,widen:true,widenHW:2,widenR:2.3});
+if(window.__STORYWORLD_STORY_PLANS_R1740__?.prefs?.().on)Object.assign(ZONES,{kair01:KEEP(0x5d5010,'machine'),kair04:KEEP(0x5d5040,'machine'),kair05:KEEP(0x5d5050,'machine'),restKairo:DECO(0x5d5099,'machine')});
                        // 칸당 거리장 점 수, 맵 바깥 여백(칸)
 const TEX={floorA:['assets/r118/tiles/cave.webp',0],floorB:['assets/r118/tiles/sandblack.webp',0],rock:['assets/r99/outdoor/ground-cliff.webp',0],
  face:['assets/r99/outdoor/ground-moss.webp',1],crack:['assets/r106/fx/crack.webp',-1],bones:['assets/r138/props/bones.webp',-1],root:['assets/r138/props/root.webp',-1]};
@@ -401,7 +405,7 @@ function dePillar(ex,src){if(prefs.round===false||!ex?.floorCells)return null;co
 //  ① 길로 먼 두 곳(원래 바닥 위 4방향 길 거리 > 1.5×직선거리+4)이 만나는 자리는 1칸 벽(이음매)으로 남겨 방·구역 구분을 지키고
 //  ② 문(R74 doors)·입구 둘레는 그대로, 길 거리를 잴 때 문 선은 넘지 못하게 해(닫힌 문 우회 방지) ③ 맵 가장자리 1칸은 외벽으로 남긴다.
 //  벽은 새 바닥 경계를 이어 다시 만들고(원래 양쪽이 바닥이던 칸막이는 유지), 바닥 사각형(floorRects)도 새로 만든다 — 엔진 바닥·벽 덩어리가 같은 지도를 그리게.
-function inflate(ex,opt={}){const D=opt.depth||8,MARGIN=opt.margin??1;const [bx0,by0,W,H]=ex.bounds;const key=(x,y)=>x+','+y;
+function inflate(ex,opt={}){const D=opt.depth??8,MARGIN=opt.margin??1;const [bx0,by0,W,H]=ex.bounds;const key=(x,y)=>x+','+y;
  const S=new Set(ex.floorCells.map(c=>key(c[0],c[1])));const has=(x,y)=>S.has(key(x,y));
  const doors=[];for(const d of ex.worldR74?.doors||[])doors.push([d.x,d.y,Math.max(3.5,(Number(d.width)||0)/2+2.5)]);for(const q of [ex.entry])if(q)doors.push([q.x,q.y,2.5]);
  const nearDoor=(x,y)=>doors.some(([dx,dy,r])=>Math.hypot(dx-x-.5,dy-y-.5)<r);
@@ -466,15 +470,22 @@ const layoutDoorPoints=L=>{const out=[],pt=(q,rad)=>{if(q&&Number.isFinite(q.x)&
  for(const d of L.worldR74?.doors||[])pt(d,Math.max(3.5,(Number(d.width)||0)/2+3));for(const q of [L.gate,L.entrance,L.entry])pt(q);for(const w of L.walls||[])if(/door/i.test(String(w.id||'')))pt(w);return out;};
 // R171 지도 레이아웃이 처음 방에 붙을 때(꾸미기 전에) 부른다 — 같은 원본 레이아웃에는 늘 같은 결과 객체를 돌려준다(꾸미기·색인이 한 번만).
 const widened=new WeakMap();
+// R1740: 유기 지형은 칸만 보고 절벽을 그리지만, 제 벽을 보이는 지역(keepRooms)은 엔진이 floorRects·walls 를 그린다 → 통로를 넓힌 뒤 바닥 판과 벽을 새 칸대로 다시 짓는다(칸은 그대로).
+//  통로를 넓히다 남은 다섯 칸 이하의 구멍은 바닥으로 메운다(뜻 없는 작은 벽 토막이 방 한가운데 서지 않게).
+function plug(L){const[bx,by,W,H]=L.bounds,S=new Set(L.floorCells.map(c=>c[0]+','+c[1])),seen=new Set(),add=[];for(const[x,y]of L.floorCells)for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const k0=(x+a)+','+(y+b);if(S.has(k0)||seen.has(k0))continue;const q=[[x+a,y+b]];let open=false;seen.add(k0);
+  // 빈 칸 덩어리를 끝까지 잇는다(도중에 끊으면 큰 바깥 빈터의 끄트머리를 작은 구멍으로 잘못 봐 문 옆을 뚫는다). 맵 밖에 닿으면 구멍이 아니다.
+  for(let h=0;h<q.length;h++){const[i0,j0]=q[h];if(i0<bx||j0<by||i0>=bx+W||j0>=by+H){open=true;continue;}for(const[i,j]of[[1,0],[-1,0],[0,1],[0,-1]]){const k=(i0+i)+','+(j0+j);if(!S.has(k)&&!seen.has(k)){seen.add(k);q.push([i0+i,j0+j]);}}}if(!open&&q.length<=5)add.push(...q);}
+ return add.length?{...L,floorCells:[...L.floorCells,...add]}:L;}
+function reshell(L){const src=L.r204Source||L,out={...inflate(plug(L),{depth:0})};Object.defineProperty(out,'r204Source',{value:src});Object.defineProperty(out,'r219Source',{value:src});return out;}
 window.__STORYWORLD_LAYOUT_HOOK_R204__=(id,L)=>{try{if(!prefs.on||!solo()||!L?.floorCells?.length||L.r204Widened||L.r219)return null;if(widened.has(L))return widened.get(L);
  if(L.buildingR1740&&L.r1740Rooms){const nx=inflate(L,{depth:1,rooms:true,exact:L.r1740Rooms,wallH:window.__R224_WALLH||1.3});widened.set(L,nx);return nx;}
- if(ZONES[id]?.decorOnly){if(!prefs.inflate)return null;const nx=inflate(L,{depth:ZONES[id].inflateDepth||3,rooms:prefs.rooms!==false,wallH:prefs.rooms!==false?(window.__R224_WALLH||1.3):0});widened.set(L,nx);return nx;}/* R219 */
+ if(ZONES[id]?.decorOnly&&!ZONES[id].keepRooms){if(!prefs.inflate)return null;const nx=inflate(L,{depth:ZONES[id].inflateDepth||3,rooms:prefs.rooms!==false,wallH:prefs.rooms!==false?(window.__R224_WALLH||1.3):0});widened.set(L,nx);return nx;}/* R219 */
  if(L.restR1740)return null;/* R1740: 쉼터의 오솔길(세 칸)은 그린 폭 그대로 */
  /* R256(사용자 2026-11-03 "맵통로 전반적으로 더 넓혀주고"): 넓히기를 켠 시범 지역(dist00·dist01)만이 아니라, 유기 지형으로 다시 그린 모든 지역
     (현대·실내 디테일 전용과 첫 거점 hub 은 빼고)에 같은 넓히기를 쓴다. 안전 규칙(문 둘레·가장자리·긴 벽·두 통로 사이 얇은 벽·새 지름길 금지)은 그대로. */
  const allOn=prefs.widenAll!==false&&ZONES[id]&&!ZONES[id].decorOnly&&id!=='hub';
  if(!prefs.widen||!(ZONES[id]?.widen||allOn))return null;
- let nx=widen(L,ZONES[id]?.widen?ZONES[id]:{...ZONES[id],widenR:ZONES[id].widenR||1.5,widenHW:ZONES[id].widenHW||2},layoutDoorPoints(L));nx=dePillar(nx||L,L)||nx;widened.set(L,nx);if(nx)stats.widened=nx.r204Widened;return nx;}catch(e){fail(e);return null;}};
+ let nx=widen(L,ZONES[id]?.widen?ZONES[id]:{...ZONES[id],widenR:ZONES[id].widenR||1.5,widenHW:ZONES[id].widenHW||2},layoutDoorPoints(L));nx=dePillar(nx||L,L)||nx;if(nx&&ZONES[id]?.keepRooms)nx=reshell(nx);widened.set(L,nx);if(nx)stats.widened=nx.r204Widened;return nx;}catch(e){fail(e);return null;}};
 
 // ---- 게임 쪽 거리장: 이동 판정(blocked)과 렌더러가 같은 것을 쓴다 ------------------------------------
 // 첫 렌더 때(몹·조형물이 다 놓인 뒤) 만든다. 만들기 전에는 막는 것도 그리는 것도 없다(Legacy 렌더러도 그대로).

@@ -14,10 +14,11 @@ def red(z,x,y,r=1.9,a=.28): z.glow(x,y,r,r*.82,RED,a);z.lamp(None,x,y,r*1.05,(1,
 def flip(z,art,x,y):
     """좌우로 뒤집어 서쪽 벽에 세운다(그림 한 장으로 두 방향)"""
     a,b,c,d,_=meta(art);z.put(art,x,y,flip=True);z.solid(x+c,y+a,x+d,y+b);return z
-def lily(z,k,x,y): z.put('rd_lily%d'%k,x,y);r=(.34,.55,.70)[k];z.solid(x-r,y-r,x+r,y+r)
+def lily(z,k,x,y): z.put('rd_lily%d'%k,x,y,up=20);r=(.34,.55,.70)[k];z.solid(x-r,y-r,x+r,y+r)
 def z1():
     """붉은 교각과 병원 복도가 한 다리로 이어졌다. 난간엔 마을을 품은 수련, 침상 위엔 잠들지 않는 눈"""
     z=Z(1);S=Slots(z,[(8.25,59.25,2.2),(68.25,5.25,2.4),(31.5,42.5,1.5),(70.19,8.25,1.3)]);H=Slots(z)
+    z.decal(D+'swampwater.webp',*WATER)                       # 다리 밖은 널이 아니라 검은 물
     # 건너온 다리 머리: 병동 문, 장판, 벽 붙은 긴 의자
     z.decal(D+'wardtile.webp',3.15,51.15,13.85,61.85);S.wall('g_door_ward',(6.2,51),'n',maxd=3);S.wall('rg_wbench',(3,56.4),'w',maxd=3);z.glow(6.2,52.6,2.6,2.0,'#cfe0ea',.20);z.lamp(None,6.2,52.7,2.4,(.80,.90,1.0))
     for k,x,y in((1,17.2,53.95),(0,19.2,53.6),(2,23.2,54.25),(2,27.35,50.2),(2,25.4,38.8),(1,25.0,44.8),(0,34.6,36.6),(2,38.2,27.3),(0,36.0,26.6),(1,42.6,26.95),(1,58.6,26.95),(2,62.4,27.3),(1,66.0,17.4),(0,65.6,21.4)): lily(z,k,x,y)
@@ -32,6 +33,7 @@ def z1():
     z.decal(D+'blackwater-seep.webp',63.2,7.9,69.4,12.0);obj(z,'rd_sleepbed1_w',64.75,9.8);obj(z,'rd_rafter_n',65.3,4.9);obj(z,'rd_watch_w',63.75,12.4);red(z,64.7,12.5,1.6,.26);z.decal(D+'cracks.webp',63.6,3.6,68.4,7.4)
     lamp(z,'rd_lamp_bridge',72.3,3.7,2.8,.20,dx=.42,dy=.5)
     z.edge(3.0,.55);z.d['dark']=0x080506;z.d['clue']='steel';return z
+WATER=(-9,-9,87,75)
 R6=lambda c,r:(6+9*c,6+9*r)
 WAY=[(0,5),(0,4),(1,4),(2,4),(2,3),(3,3),(4,3),(4,2),(3,2),(3,1),(2,1),(1,1),(0,1),(0,0),(1,0),(2,0)]
 def z2():
@@ -53,7 +55,7 @@ def z2():
             z.decal(D+'plankxe.webp',x1-h,ay-h,x1+h,ay+h)
     z.decal(D+'plankye.webp',6-h,51-h,6+h,51+h)
     # 유혹하는 가짜 문: 진짜 길에서 한 방 벗어난 곳마다 하나
-    for i,(c,r) in enumerate(((1,5),(3,4),(1,3),(5,3),(2,2),(4,1),(3,0))): x,y=R6(c,r);y-=1.5;obj(z,'rd_fakedoor_n',x,y);z.glow(x,y+.9,2.5,1.9,('#ffd591','#ffcf9c')[i%2],.34);z.lamp(None,x,y+1.0,2.6,(1,.80,.52))
+    for i,(c,r) in enumerate(((1,5),(3,4),(1,3),(5,3),(2,2),(4,1),(3,0))): x,y=R6(c,r);y-=1.5;obj(z,'rd_fakedoor_n',x,y);z.decal(D+'doorwater.webp',x-.5,y+.35,x+3.1,y+3.95);z.glow(x,y+.9,2.5,1.9,('#ffd591','#ffcf9c')[i%2],.34);z.lamp(None,x,y+1.0,2.6,(1,.80,.52))
     obj(z,'rd_waterdoor_n',24.25,3.75);z.glow(24.25,4.9,1.9,1.4,'#b9c6c2',.12)
     obj(z,'rd_torch',13.6,42.9,solid=False);z.glow(15.0,42.4,2.2,1.4,'#fff0c4',.40);z.lamp(None,15.0,42.4,2.2,(1,.94,.74));obj(z,'rd_mooring_n',22.0,31.7)
     for x,y in((6,43),(24,41),(40.5,33.2),(42,22),(33,15),(6.5,14)): z.glow(x,y,3.4,2.6,'#8fc0c4',.16);z.lamp(None,x,y,3.0,(.58,.76,.86))
@@ -130,7 +132,7 @@ def z7():
     for k,x,y in((0,12.9,4.9),(0,23.6,4.9),(1,9.0,4.9),(1,28.4,4.9),(0,4.7,9.7),(1,4.7,17.8),(1,30.4,11.4)):
         z.decal(D+'ember.webp',x-1.75,y-1.75,x+1.75,y+1.75,**({'turn':1} if k else {}));z.put('rd_bal%d'%k,x,y);z.solid(x-.52,y-.52,x+.52,y+.52);z.glow(x+.1,y+.6,2.5,2.0,'#ff7a34',.30);z.lamp(None,x+.1,y+.7,2.5,(1,.48,.24))
     obj(z,'rd_manualtar_n',AX,4.9);z.glow(AX,6.5,3.8,2.8,'#fff0cf',.36);z.lamp(None,AX,6.6,3.4,(1,.92,.72))
-    z.put('rd_inkhand_n',20.7,4.2);z.solid(20.3,3.2,21.2,4.6);z.glow(20.9,5.2,1.5,1.1,RED,.20)
+    z.put('rd_inkhand_n',20.2,4.55);z.solid(19.8,3.5,20.7,4.95);z.glow(20.4,5.6,1.9,1.4,'#ff8a70',.30);z.lamp(None,20.4,5.5,2.0,(1,.80,.70))
     for k,x,y in((0,16.6,7.5),(1,17.8,8.0),(3,15.8,8.6),(2,14.8,7.4),(1,16.9,8.75)): z.put('rd_crawl%d'%k,x,y);z.solid(x-.22,y-.35,x+.22,y+.1)
     z.decal(D+'nametags.webp',15.2,8.6,19.6,12.0).decal(D+'nametags.webp',20.4,15.6,23.8,20.0,turn=1)
     for a,x,y in(('n',10.95,4.0),('n',26.0,4.0),('w',4.0,14.9),('n',40.3,14.0)): obj(z,'rd_helmets_'+a,x,y)

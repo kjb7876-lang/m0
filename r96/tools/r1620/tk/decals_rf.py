@@ -13,7 +13,7 @@ def types(W=5,H=3.4,n=34,seed=4,name='types',turn=0):
         if .35<x<W-.35 and .35<y<H-.35 and all(math.hypot(x-a,y-c)>.34 for a,c,_ in P): P.append((x,y,t))
     for i,(x,y,t) in enumerate(P):
         if t<.30: q=.05+.08*r.rand();b.ellipse(((x-q)*k,(y-q*.9)*k,(x+q)*k,(y+q*.9)*k),fill=255);continue
-        s=.21+.09*r.rand();a=r.uniform(-.7,.7);g=list(GL.values())[r.randint(len(GL))]
+        s=.15+.25*r.rand()**1.5;a=r.uniform(-1.7,1.7);g=list(GL.values())[r.randint(len(GL))]
         for L in g:
             p=[((x+(u-.5)*s*math.cos(a)+(v-.5)*s*math.sin(a))*k,(y+(u-.5)*s*math.sin(a)-(v-.5)*s*math.cos(a))*k) for u,v in L];d.line(p,fill=255,width=int(.040*k),joint='curve')
     m=np.asarray(im.filter(ImageFilter.GaussianBlur(1.5)).resize((int(W*K),int(H*K)),1)).astype('f4')/255;q=np.asarray(bl.filter(ImageFilter.GaussianBlur(2)).resize((int(W*K),int(H*K)),1)).astype('f4')/255

@@ -9,7 +9,7 @@
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_HERO_R1600__)return;
 const REV='R1600-hero-3',KEY='storyworld.r1600.heroes',API='__STORYWORLD_HWANDO3D_R1302__',LAYER=2,BODY_H=1.75;
-const MODELS=Object.freeze({slayer:Object.freeze({glb:'assets/r1600/slayer-3d.glb',motion:'assets/r1600/slayer-motion.bin'}),seoha:Object.freeze({glb:'assets/r1600/seoha-3d.glb',motion:'assets/r1600/seoha-motion.bin'}),neon:Object.freeze({glb:'assets/r1600/neon-3d.glb',motion:'assets/r1600/neon-motion.bin'})});
+const MODELS=Object.freeze({slayer:Object.freeze({glb:'assets/r1600/slayer-3d.glb',motion:'assets/r1600/slayer-motion.bin'}),seoha:Object.freeze({glb:'assets/r1600/seoha-3d.glb',motion:'assets/r1600/seoha-motion.bin'}),neon:Object.freeze({glb:'assets/r1600/neon-3d.glb',motion:'assets/r1600/neon-motion.bin'}),michaela:Object.freeze({glb:'assets/r1600/michaela-3d.glb',motion:'assets/r1600/michaela-motion.bin'}),lauren:Object.freeze({glb:'assets/r1600/lauren-3d.glb',motion:'assets/r1600/lauren-motion.bin'})});
 const G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}},fin=Number.isFinite,clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const stats={routed:0,fellBack:0,mounted:0,frames:0,cleared:0,events:{},errors:0};let lastError=null;
@@ -85,7 +85,10 @@ const P=()=>G(()=>player,null),clock=()=>{const t=G(()=>time,NaN);return fin(t)?
 const live=()=>G(()=>room.enemies,null)||[];
 function nearest(p,d=6){let b=null;for(const e of live())if(e&&e.hp>0){const q=Math.hypot(e.x-p.x,e.y-p.y);if(q<d){d=q;b=e;}}return b;}
 function lastCast(p,now){const c=G(()=>window.__STORYWORLD_WER__.inspect().casts,null),l=c&&c[c.length-1];return l&&l.hero===p.hero&&Math.abs(l.at-now)<.12?String(l.slot).toLowerCase():null;}
-function snapshot(p,id,now){const r=p.storyWER?.ready||{},k=s=>+r[p.hero+':'+s]||0,v=n=>+p[n]||0;
+// 미카엘라 W·E(R247)와 기억사수 W·E·R(R561)은 새 기술이 맡아 대기 시간을 따로 센다. 본편 표에는 '100만 초 뒤'로 잠겨 있어 그쪽을 읽으면 쓴 줄 모른다
+const OWNED={michaela:['__STORYWORLD_MICHAELA_R247__','w','e'],gunner:['__STORYWORLD_GUNNER_ARMS_R561__','w','e','r']};
+function ownReady(p,s,now){const o=OWNED[p.hero];if(!o||!o.includes(s,1)||P()!==p)return null;const v=G(()=>{const m=window[o[0]];return m&&m.on()?+m.remain(s):NaN;},NaN);return fin(v)?v>0?now+v:0:null;}
+function snapshot(p,id,now){const r=p.storyWER?.ready||{},k=s=>ownReady(p,s,now)??(+r[p.hero+':'+s]||0),v=n=>+p[n]||0;
  return{hero:id,now,x:+p.x,y:+p.y,hp:+p.hp,moving:!!p.moving,guard:!!p.guard,attackAnim:v('attackAnim'),attackCD:v('attackCD'),skillAnim:v('skillAnim'),specialCD:v('specialCD'),blinkCD:v('blinkCD'),dashAnim:v('dashAnim'),hurtAnim:v('hurtAnim'),ready:{w:k('w'),e:k('e'),r:k('r')},
   swing:G(()=>window.__STORYWORLD_HIT_SYNC_R1552__.swing(),null)||null,dancing:G(()=>window.__STORYWORLD_DANCES_R74__.moving(p),false)===true,interval:G(()=>HEROES[p.hero].interval,.6),foe:()=>nearest(p),threat:()=>!!nearest(p,WARY),casts:()=>lastCast(p,now)};}
 // 기술이 겨눈 쪽(세계 각). 게임이 남긴 시전 기록의 표적, 없으면 화면 조준
@@ -135,7 +138,7 @@ function step(scene){let g=null;for(const o of scene.children)if(o.visible&&/^r1
   g.rotation.y=A.set=yaw;g.updateMatrixWorld(true);moveSpirit(A,false);A.spirit?.updateMatrixWorld(true);
   const tm=A.look.trail.mesh,k=g.scale.y||1;if(tm.parent!==scene)scene.add(tm);tm.layers.mask=1<<LAYER;tm.scale.setScalar(k);tm.position.set(g.position.x-A.I.x*k,g.position.y-A.I.y*k,g.position.z-A.I.z*k);tm.updateMatrixWorld(true);
   const fm=A.look.shade.mesh;if(fm.parent!==scene)scene.add(fm);fm.visible=true;fm.layers.mask=1<<LAYER;fm.scale.setScalar(k);fm.position.set(g.position.x,g.position.y+SHADE_Y,g.position.z);fm.updateMatrixWorld(true);
-  const q=r.projection,px=k*BODY_H*q.tile*q.zoom*Math.sqrt(1.5);A.look.screen(q.width,q.height,clamp(px/200,.55,1.6));A.look.fade(A.look.sources[0].opacity);/* 공용 3D 영웅이 제 재질에 적은 투명도를 따른다 */A.look.uniforms.uTone.value.w=g.position.y;A.bad=0;}
+  const q=r.projection,px=k*BODY_H*q.tile*q.zoom*Math.sqrt(1.5);A.look.screen(q.width,q.height,clamp(px/200,.80,1.6)/* 작은 화면에서도 먹선이 한 픽셀은 되게 */);A.look.fade(A.look.sources[0].opacity);/* 공용 3D 영웅이 제 재질에 적은 투명도를 따른다 */A.look.uniforms.uTone.value.w=g.position.y;A.bad=0;}
  catch(e){fail(e);if(++A.bad>=5){A.dead=true;leave(A);}}}
 // 그 영웅의 새 몸이 지금 화면에 있는가(공격 내딛기 덧댐이 물러날 때 씀)
 const ownHero=id=>!!shown&&!shown.dead&&shown.id===id&&shown.g.visible;

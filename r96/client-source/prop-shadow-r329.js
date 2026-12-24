@@ -59,6 +59,21 @@ function lightDir(c){try{const W=window.__STORYWORLD_LIGHT_ATMOS_R300__,list=(W?
 const backMemo=new WeakMap();
 function wallBacked(p,x,y){try{const L=typeof room!=='undefined'&&room?room.exploration:null,W=window.__STORYWORLD_PROPS_PLACE_R406__?.walls;if(!L||typeof W!=='function'||!Number.isFinite(x+y))return false;
  const m=backMemo.get(p);if(m&&m.L===L&&Math.abs(m.x-x)<.05&&Math.abs(m.y-y)<.05)return m.v;const v=W(L,x,y).some(q=>(q.dx<0||q.dy<0)&&q.d<=1.2);backMemo.set(p,{L,x,y,v});return v;}catch(e){fail(e);return false;}}
+// R1679(심사 권고 "그림자가 두 개로 겹치고 밑동에서 떨어져 보인다"): 가는 기둥은 계단 세 장이 서로 떨어져 그림자가 여럿으로 읽힌다.
+//  → 한 장짜리를 청한 물건(p.oneShadow, 지금은 길 위의 장치)은 실루엣을 작은 도화지에서 같은 방향(U_LEN·U_LEAN)으로 눕혀 한 장으로 굽는다. 밑동에서 이어지고 끝으로 갈수록 옅다.
+//  도화지가 작아(키 LAY_H px) 늘려 그리면 가장자리가 저절로 부드럽다. 몸 아래쪽 윤곽을 따라 LAY_RIM px 내린 옅은 그늘을 더해, 기대어 선 조각도 바닥에 닿아 보인다.
+const LAY_H=64,LAY_PAD=3,LAY_RIM=2,LAY_KEEP=24,laid=new Map();
+function layOf(path){if(laid.has(path))return laid.get(path);const row=typeof readyImage==='function'?readyImage(path):null,im=row?.image;if(!im)return null;
+ const b=row.crop||{x:0,y:0,w:im.naturalWidth||im.width,h:im.naturalHeight||im.height};if(!(b.w>0&&b.h>0))return null;
+ const w=b.w*LAY_H/b.h,lean=U_LEAN*U_LEN,W=Math.ceil(w+lean*LAY_H)+LAY_PAD*2,H=Math.ceil(U_LEN*LAY_H)+LAY_PAD*2,foot=H-LAY_PAD,
+  sheet=(m,a0,a1,top)=>{const cv=typeof OffscreenCanvas==='function'?new OffscreenCanvas(W,H):Object.assign(document.createElement('canvas'),{width:W,height:H}),g=cv.getContext('2d');g.setTransform(...m);g.drawImage(im,b.x||0,b.y||0,b.w,b.h,0,0,w,LAY_H);g.setTransform(1,0,0,1,0,0);
+   g.globalCompositeOperation='source-in';const f=g.createLinearGradient(0,foot,0,top);f.addColorStop(0,`rgba(0,0,0,${a0})`);f.addColorStop(1,`rgba(0,0,0,${a1})`);g.fillStyle=f;g.fillRect(0,0,W,H);return{cv,g};},
+  cast=sheet([1,0,-lean,U_LEN,LAY_PAD+lean*LAY_H,foot-U_LEN*LAY_H],.5,.24,LAY_PAD),rim=sheet([1,0,0,1,LAY_PAD,foot-LAY_H+LAY_RIM],.45,0,foot-LAY_H*.42);
+ cast.g.globalCompositeOperation='source-over';cast.g.drawImage(rim.cv,0,0);
+ /* 몸이 가리는 곳은 파낸다: 바닥 판과 몸 판이 밑동에서 거의 같은 깊이라, 겹쳐 두면 몸 가장자리에 톱니가 생긴다. 한 px 올려 파서 틈은 남기지 않는다 */
+ cast.g.globalCompositeOperation='destination-out';cast.g.setTransform(1,0,0,1,LAY_PAD,foot-LAY_H-1);cast.g.drawImage(im,b.x||0,b.y||0,b.w,b.h,0,0,w,LAY_H);cast.g.setTransform(1,0,0,1,0,0);
+ if(laid.size>=LAY_KEEP)laid.delete(laid.keys().next().value);const v={cv:cast.cv,W,H,ax:LAY_PAD+w/2,ay:foot};laid.set(path,v);return v;}
+function layFor(p,path){if(!p?.oneShadow||typeof path!=='string')return null;try{return layOf(path);}catch(e){fail(e);laid.set(path,null);return null;}}
 function castVia(fn,self,args,xi,yi,hi,oi,footY,c){const x=+args[xi],h=+args[hi];if(!Number.isFinite(x+footY)||!(h>6))return;
  /* 손전등 시야(R24)에서 안 보이는 조형물은 그림자도 그리지 않는다(벽 뒤 조형물의 검은 그림자만 남던 것 — Codex 리뷰) */try{const SG=window.__STORYWORLD_SIGHT24__;if(c&&SG?.enabled&&typeof SG.pointVisible==='function'&&Number.isFinite(c.wx)&&!SG.pointVisible(c.wx,c.wy)){stats.hidden=(stats.hidden||0)+1;return;}}catch(e){fail(e);}const L0=c&&Number.isFinite(c.wx)&&!oneLight?lightDir(c):null,back=!!(c&&c.self&&wallBacked(c.self,c.wx,c.wy));/* R412(사용자 2026-11-08 "그림자는 조형물 앞이 아닌 뒤쪽에"): 빛이 조형물보다 화면 위(뒤)에 있으면 그림자가 앞(아래)으로 눕던 것을 막는다 → 그때는 보는 사람 쪽 빛(뒤·오른쪽 위)으로 */
  const opt=args[oi]&&typeof args[oi]==='object'?args[oi]:{},a=ALPHA*Math.max(.25,Math.min(1,Number(opt.alpha??1)));
@@ -68,7 +83,9 @@ function castVia(fn,self,args,xi,yi,hi,oi,footY,c){const x=+args[xi],h=+args[hi]
  const w=L0&&!back?Math.max(0,Math.min(1,(-L0.y-.15)/.35)):0;let ox=fx*h*SHIFT,oy=-h*RISE,sy=LEN;
  if(w>0){const len=h*(.25+.3*L0.k);ox=ox*(1-w)+fx*L0.x*len*w;oy=oy*(1-w)+L0.y*len*.6*w;sy=LEN*(1-w)+LEN*(.85+.3*L0.k)*w;}
  ox=Math.max(-h*MAX_SIDE,Math.min(h*MAX_SIDE,ox));oy=Math.min(oy,-h*.05);
- const paint=oneLight?()=>{/* R448 한 방향 바닥 그림자: 계단 세 장(밑동 진하게·끝 옅게) */const ua=U_ALPHA*Math.max(.25,Math.min(1,Number(opt.alpha??1))),z=typeof zoom==='number'&&zoom>0?zoom:1,lean=Math.min(h*U_LEAN*U_LEN,U_MAXPX*z);
+ const lay=oneLight&&fx>0&&xi===1?layFor(c?.self,args[0]):null;
+ const paint=lay?()=>{const k=h/LAY_H;ctx.save();try{ctx.globalAlpha*=Math.max(0,Math.min(1,Number(opt.alpha??1)));ctx.filter='none';ctx.drawImage(lay.cv,x-lay.ax*k,footY-lay.ay*k,lay.W*k,lay.H*k);}finally{ctx.restore();}}
+ :oneLight?()=>{/* R448 한 방향 바닥 그림자: 계단 세 장(밑동 진하게·끝 옅게) */const ua=U_ALPHA*Math.max(.25,Math.min(1,Number(opt.alpha??1))),z=typeof zoom==='number'&&zoom>0?zoom:1,lean=Math.min(h*U_LEAN*U_LEN,U_MAXPX*z);
   for(const t of U_STEPS){ctx.save();try{ctx.translate(x+fx*lean*t,footY-h*U_RISE*t);ctx.scale(1,U_LEN*t);ctx.translate(-x,-footY);
    const b=args.slice();b[oi]={...opt,alpha:ua,filter:'brightness(0)',blend:undefined};fn.apply(self,b);}finally{ctx.restore();}}
 }:()=>{ for(const dx of[-SOFT,SOFT]){ctx.save();try{ctx.translate(x+dx+ox,footY+oy);ctx.scale(1,sy);ctx.translate(-x,-footY);
@@ -77,7 +94,7 @@ function castVia(fn,self,args,xi,yi,hi,oi,footY,c){const x=+args[xi],h=+args[hi]
  /* 3D 기록기: 그림자 복사본은 조형물 몸(bodyPath)으로 잡히지 않도록 바닥에 눕힌 별도 범위로 기록한다(서서 떠 보이지 않게 — Codex 리뷰) */
  if(typeof ctx.scope==='function')ctx.scope({id:'r329:shadow:'+(c?.self?.id??(Number.isFinite(c?.wx)?Math.round(c.wx*8)+','+Math.round(c.wy*8):'x')),/* 화면 좌표가 아니라 조형물 id·월드 좌표로(카메라가 움직여도 같은 명령 열쇠 — Codex 리뷰) */kind:'effect',x:c?.wx??0,y:c?.wy??0,groundAligned:true,r329Shadow:true},paint);else paint();
  stats.cast++;const k=String(args[0]?.path||args[0]).slice(-48);if(recent.length<30&&!recent.includes(k))recent.push(k);}
-function take(x){if(!cur||cur.done)return null;if(Math.abs(x-cur.x)>2)return null;cur.done=true;return cur;}
+function take(x){if(!cur||cur.done)return null;if(Math.abs(x-cur.x)>2&&!cur.self?.oneShadow)return null;/* 장치는 푼 뒤 그림을 옆으로 비켜 그린다(R1674 fitOf) */cur.done=true;return cur;}
 function install(){
  if(typeof drawProp!=='function'||typeof project!=='function')return false;
  const baseProp=drawProp;drawProp=function(p,...a){const ok=on&&p&&!p.terrainWall&&!p.wallMounted&&!p.r115Clue&&!WALLISH.test(String(p.id||'')+' '+String(p.path||'')+' '+String(p.r80Art||''));
@@ -88,7 +105,7 @@ function install(){
   try{q=project(s.x,s.y);}catch(_){}cur=q?{x:q.x,y:q.y,wx:f.x,wy:f.y,self:p,flip:mir,done:false,foot:footOn&&footPlain(p)?footOfPath(p.path):0}:null;depth++;stats.props++;const keep=pend;pend=null;
   try{return baseProp.apply(this,[p,...a]);}finally{if(pend){const d=pend;pend=null;try{baseShadow.call(this,d.x,d.y,d.radius,d.opt);}catch(e){fail(e);}}pend=keep;depth--;cur=prev;}};
  if(typeof shadow==='function'){baseShadow=shadow;shadow=function(x,y,radius,opt){if(depth>0&&cur&&cur.foot>0&&!pend){pend={x,y,radius,opt};return;}return baseShadow.apply(this,arguments);};}
- if(typeof sprite==='function'){const baseSprite=sprite;sprite=function(path,x,y,height,opt){if(pend&&cur&&typeof path==='string'){const d=pend;pend=null;try{const up=path===cur.self?.path?cur.foot*height:0;baseShadow.call(this,d.x,d.y-up,d.radius,up?{...(d.opt||{}),scale:FOOT_SCALE}:d.opt);if(up)stats.footed++;}catch(e){fail(e);}}const c=depth>0&&typeof path==='string'?take(x):null;if(c&&y<=c.y+2&&y>=c.y-height*.75){try{castVia(baseSprite,this,[path,x,y,height,opt||{}],1,2,3,4,c.y,c);}catch(e){fail(e);}}return baseSprite.apply(this,arguments);};}
+ if(typeof sprite==='function'){const baseSprite=sprite;sprite=function(path,x,y,height,opt){if(pend&&cur&&typeof path==='string'){const d=pend;pend=null;try{const up=path===cur.self?.path?cur.foot*height:0;baseShadow.call(this,d.x,d.y-up,d.radius,up?{...(d.opt||{}),scale:FOOT_SCALE}:d.opt);if(up)stats.footed++;}catch(e){fail(e);}}const c=depth>0&&typeof path==='string'?take(x):null;const own=!!c?.self?.oneShadow;/* 장치의 푼 뒤 그림은 엔진이 몇 px 내려 그린다 → 그린 발밑을 따른다 */if(c&&(own||y<=c.y+2&&y>=c.y-height*.75)){try{castVia(baseSprite,this,[path,x,y,height,opt||{}],1,2,3,4,own?y:c.y,c);}catch(e){fail(e);}}return baseSprite.apply(this,arguments);};}
  if(typeof drawAssetFrame3==='function'){const baseF=drawAssetFrame3;drawAssetFrame3=function(path,frame,x,y,height,opt){const c=depth>0?take(x):null;if(c){try{castVia(baseF,this,[path,frame,x,y,height,opt||{}],2,3,4,5,c.y,c);}catch(e){fail(e);}}return baseF.apply(this,arguments);};}
  return true;}
 const installed=(()=>{try{return install();}catch(e){fail(e);return false;}})();
