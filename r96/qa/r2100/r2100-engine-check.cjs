@@ -47,6 +47,9 @@ async function fresh(cheat){const h=createHarness({timeoutMs:120000}),run=c=>h.r
   // 진짜 회복도는 777 에 섞이지 않는다
   await run("window.__STORYWORLD_CHEAT777__.activate('777')");run(skip);run('SR().setTest(80);0');const in777=run('SR().value()');await run('window.__STORYWORLD_CHEAT777__.leave()');await flush();run(skip);check('777 을 나오면 진짜 값',in777===80&&run('SR().value()')===k.v,[in777,run('SR().value()')]);
   const x=run('SR().inspect()');check('오류 없음',x.stats.errors===0,x);}
+ // 완전 3D 탑: 보스 초당 상한이 회복도를 따라간다(50층에 있는 것처럼 두고 실제 빌드의 dpsTake 를 부른다)
+ {const f=A.run("(()=>{const T=window.__STORYWORLD_TOWER_R1431__,P=window.__STORYWORLD_TOWER_FULL3D_R1487__.pure,o={};window.__STORYWORLD_TOWER_R1431__={state:()=>({floor:50})};try{for(const v of [0,90]){SR().setTest(v);o['p'+v]=P.dpsTake([],0,1);o['k'+v]=SR().cap3d(50);}}finally{window.__STORYWORLD_TOWER_R1431__=T;SR().setTest(null);}o.cap=P.BOSS_DPS.cap;return o;})()");
+  check('완전 3D 탑 50층 상한이 회복도를 따라감',near(f.p0,f.cap*f.k0)&&near(f.p90,f.cap*f.k90)&&f.p0<f.p90*.6&&f.p90<=f.cap,f);}
  {const x=A.run('SR().inspect()');check('오류 없음(777 판)',x.stats.errors===0,x);}
  console.log(JSON.stringify({passed,failed}));process.exitCode=failed?1:0;
 })().catch(e=>{console.error(e.stack);process.exitCode=1;});
