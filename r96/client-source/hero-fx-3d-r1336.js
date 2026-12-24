@@ -12,6 +12,9 @@
 // R1787(사용자 12-23 "모든영웅전수조사"): 렌더러를 감싸는 차례는 켤 때마다 다르다. R409 테두리가 R1113 몸 바꾸기보다 나중에 돌면 페르소나의 몸·보호막 경로가
 //  둘 다 'r409:outline:…:hero:lauren' 으로 덮여 여기서도 R1302 에서도 못 가렸다 → R1302 가 '테두리 친 것 중 가장 큰 그림'인 보호막을 몸으로 골라
 //  2D 몸이 3D 위에 남고 3D 는 보호막의 투명도(.26)로 옅어졌다. 바꿔 끼운 몸은 r1113, 물들인 이펙트는 r1113tint 표지로 가린다(차례와 상관없음).
+// R1787 원인 2: 소환된 영웅(윤서하 평행세계 R949·EGO R R1157·헌터 분대 R952)도 표지 없는 2D 영웅 그림으로 같은 목록에 섞인다. 그 영웅이 엔진 자세를
+//  그리는 순간 '진짜 몸이 정해졌다(exact)'로 읽어 조종 영웅의 보호막을 안 걸렀고, 윤서하의 3D 가 .17 까지 옅어졌다 → 몸은 조종 영웅 자리에 있는 그림에서만 찾는다
+//  (R949·R952 는 id 까지 같아 자리로만 가릴 수 있다).
 // 끄기: localStorage storyworld.r1336.heroFx3d = off. API __STORYWORLD_HERO_FX3D_R1336__.
 (()=>{'use strict';
 if(window.__STORYWORLD_HERO_FX3D_R1336__)return;
@@ -24,33 +27,38 @@ const imagePath=c=>{const s=String(c?.sourcePath||'');const m=s.match(/^.*?\.(?:
 const assetKey=value=>{try{return decodeURIComponent(new URL(String(value||''),document.baseURI).pathname).replace(/^\//,'');}catch(_){return String(value||'').replace(/^\.\//,'');}};
 let look={t:-1,hero:null};const done=new WeakSet();
 function r1302(){const R=window.__STORYWORLD_HWANDO3D_R1302__;if(!R||!R.on())return null;const now=performance.now();if(now-look.t>250){look.t=now;try{const i=R.inspect();look.hero=i.ready?i.hero:null;}catch(_){look.hero=null;}}return look.hero;}
+// R1787: 조종 영웅 자리(R1302 actorRows 와 같은 .002칸)의 그림만. 자리를 모르거나 맞는 것이 없으면 모두.
+function mine(rows){let p=null;try{p=player;}catch(_){}const x=Number(p?.x),y=Number(p?.y);if(!Number.isFinite(x+y))return rows;const at=rows.filter(c=>Math.hypot(Number(c.owner.x)-x,Number(c.owner.y)-y)<.002);return at.length?at:rows;}
 // R1363: R1302 heroCommands 의 이름 고르기(named)와 같은 후보 — exact·marked 가 있으면 R1302 가 그것만 고르므로 손대지 않는다.
 function steady(commands,hero){
- if(!hero||!Array.isArray(commands))return 0;const all=[];for(const c of commands)if(c?.kind==='image'&&c.owner?.kind==='hero'&&!c.owner.r350&&!c.owner.r945Clone&&!c.owner.r720Ally)all.push(c);if(all.length<2)return 0;
+ if(!hero||!Array.isArray(commands))return 0;let all=[];for(const c of commands)if(c?.kind==='image'&&c.owner?.kind==='hero'&&!c.owner.r350&&!c.owner.r945Clone&&!c.owner.r720Ally)all.push(c);all=mine(all);if(all.length<2)return 0;
  if(all.some(c=>c.owner.bodyPath&&assetKey(c.sourcePath)===assetKey(c.owner.bodyPath)))return 0;
  if(all.some(c=>(c.spatialRole==='body'||c.r350Lifted)&&(c.mutable||String(c.sourcePath||'').includes(hero))))return 0;
  const named=all.filter(c=>c.mutable||String(c.sourcePath||'').includes(hero));if(named.length<2)return 0;
  const top=Math.max(...named.map(c=>Math.max(0,Math.min(1,c.style?.globalAlpha??1))));let n=0;
  for(const c of named)if((c.style?.globalAlpha??1)<top){c.style={...(c.style||{}),globalAlpha:top};n++;}if(n)stats.steadied++;return n;}
 // R1787: 테두리에 덮인 페르소나 몸(R1113 이 바꿔 끼운 그림)에 이름을 되찾아 준다. 그림(image·immutableTint)은 그대로다.
-function nameSwapped(heroImgs){for(const c of heroImgs)if(c.r1113&&!c.r1113tint&&!String(c.sourcePath||'').includes('persona')){c.sourcePath='r1113:persona:'+c.sourcePath;stats.named++;}}
+//  페르소나 화면에서는 소환된 라우렌도 페르소나 그림으로 바뀌어 이름이 같다 → 배치 영웅(R1512)과 같은 표지를 붙여 R1302 가 먼저 그린 소환 영웅을 몸으로 고르지 않게 한다.
+function nameSwapped(heroImgs,body){for(const c of heroImgs)if(!body.includes(c))c.owner={...c.owner,r720Ally:true,r945Clone:true};
+ for(const c of body)if(c.r1113&&!c.r1113tint&&!String(c.sourcePath||'').includes('persona')){c.sourcePath='r1113:persona:'+c.sourcePath;stats.named++;}}
 // commands 를 제자리에서 고친다(R1302 와 같은 방식). 뺀 수를 돌려준다.
 function filter(commands,hero){
  if(!hero||!Array.isArray(commands))return 0;
  const heroImgs=[];for(const c of commands)if(c?.kind==='image'&&c.owner?.kind==='hero'&&!c.owner.r350&&!c.owner.r945Clone&&!c.owner.r720Ally)heroImgs.push(c);
- if(!heroImgs.length)return 0;
+ if(!heroImgs.length)return 0;const body=mine(heroImgs);
  // R1302 heroCommands 고르기 순서를 따른다: bodyPath 와 같은 행(exact)·몸 표지(marked)가 있으면 R1302 가 그것만 몸으로 골라
  //  알파가 맞고 이펙트도 2D 로 남는다 → 아무것도 안 뺀다. 이름(named) 고르기로 갈 때만 이펙트가 몸 후보로 섞인다.
- if(heroImgs.some(c=>c.owner.bodyPath&&assetKey(c.sourcePath)===assetKey(c.owner.bodyPath)))return 0;
- if(heroImgs.some(c=>(c.spatialRole==='body'||c.r350Lifted)&&(c.mutable||String(c.sourcePath||'').includes(hero))))return 0;
- const persona=hero==='persona';if(persona)nameSwapped(heroImgs);
+ if(body.some(c=>c.owner.bodyPath&&assetKey(c.sourcePath)===assetKey(c.owner.bodyPath)))return 0;
+ if(body.some(c=>(c.spatialRole==='body'||c.r350Lifted)&&(c.mutable||String(c.sourcePath||'').includes(hero))))return 0;
+ const persona=hero==='persona';if(persona)nameSwapped(heroImgs,body);
  // 진짜 몸이 이 프레임에 있어야 R1302 가 3D 를 그린다 — 없으면 2D 그대로(아무것도 빼지 않음).
- if(!heroImgs.some(c=>c.mutable||imagePath(c).includes(hero)||persona&&c.r409Outlined==='hero'&&!c.r1113tint))return 0;
+ if(!body.some(c=>c.mutable||imagePath(c).includes(hero)||persona&&c.r409Outlined==='hero'&&!c.r1113tint))return 0;
  const drop=new Set();
  for(const c of heroImgs){if(c.mutable)continue;const p=imagePath(c),full=String(c.sourcePath||'');
   if(SIGIL_BEHIND.test(p)||persona&&c.r409Outlined==='hero'&&c.r1113tint){drop.add(c);stats.removedSigil++;continue;}
   // 출처 표지로만 영웅 이름을 품은 이펙트(그림 경로에는 영웅 이름 없음) = R1302 가 몸 후보로 뽑아 숨기던 것.
-  if(!p.includes(hero)&&full.includes(hero))drop.add(c);}
+  //  R1787: 소환된 영웅의 몸에도 부른 영웅의 표지가 붙는다 → 조종 영웅 자리의 것만 뺀다(윤서하 평행세계 영웅들이 통째로 안 보이던 것).
+  if(!p.includes(hero)&&full.includes(hero)&&body.includes(c))drop.add(c);}
  if(!drop.size)return 0;
  // R1785: 뺀 그림을 R350·R448 이 덧그린 유령·앞그림(열쇠 앞에 접두어)도 같이 뺀다 — 결계 원의 유령만 남아 영웅 둘레에 뿌연 덩어리로 보이던 것.
  const ghosts=new Set();for(const c of drop)if(c.key!=null)for(const pre of ['r350:ghost:','r448:ghost:','r448:over:'])ghosts.add(pre+c.key);

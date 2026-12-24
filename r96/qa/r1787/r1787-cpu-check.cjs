@@ -7,9 +7,9 @@ const R=path.join(__dirname,'..','..'),C=f=>fs.readFileSync(path.join(R,'client-
 let n=0,bad=0;const ok=(name,p,d)=>{n++;if(!p)bad++;console.log((p?'PASS ':'FAIL ')+name+(p||d===undefined?'':' :: '+JSON.stringify(d).slice(0,300)));};
 const a=SRC.indexOf('const commandArea='),b=SRC.indexOf('let caught=null',a);
 // 진짜 R1336(장면 감싸기까지) → 진짜 R1302 고르기. 감싸기는 시간으로 도니 setInterval 을 모아 손으로 부른다.
-function world(hero,{fxOn=true}={}){
+function world(hero,{fxOn=true,player=null}={}){
  const sb={HERO:hero,URL,WeakSet,Set,Math,Number,String,Array,Object,JSON,RegExp,Infinity,decodeURIComponent,document:{baseURI:'https://x.test/m0/'},performance:{now:()=>1000},localStorage:{getItem:()=>fxOn?null:'off',setItem(){}},setInterval(){}};
- sb.window=sb;vm.createContext(sb);vm.runInContext(SRC.slice(a,b)+';this.pick=heroCommands;this.nested=nestedCommands;this.area=commandArea;',sb);
+ if(player)sb.player=player;sb.window=sb;vm.createContext(sb);vm.runInContext(SRC.slice(a,b)+';this.pick=heroCommands;this.nested=nestedCommands;this.area=commandArea;',sb);
  const scene={render(cmds){sb.bodies=[...sb.pick(cmds,sb.hint)];sb.after=cmds.filter(c=>!sb.bodies.includes(c));}};scene.render.__r1304=true;
  sb.__STORYWORLD_PHASE1__={controller:{state:{three:{commands:scene}}}};sb.__STORYWORLD_HWANDO3D_R1302__={on:()=>true,inspect:()=>({ready:true,hero})};
  vm.runInContext(FX,sb);
@@ -47,6 +47,26 @@ for(const h of ['lauren','slayer','ego']){const S=world(h),L=[cmd('돔',90,90,{s
  ok('회귀: '+h+' 는 예전처럼 돔을 빼고 몸을 고른다',r.main==='몸'&&r.alpha===1&&r.left==='',r);}
 {const L=[out('이펙트',40,40,{r1113tint:true,sourcePath:'r409:outline:hero:5:1,2,3,4:8:hero:lauren'}),out('몸',50,77,{sourcePath:'r409:outline:hero:9:0,0,192,256:11:hero:lauren'})],before=L.map(c=>c.sourcePath).join(),r=world('lauren').run(L);
  ok('회귀: 라우렌을 조종할 때는 이름을 바꾸거나 더 거르지 않는다',L.map(c=>c.sourcePath).join()===before&&r.main==='몸',r);}
+// 원인 2: 소환된 영웅(윤서하 평행세계 R949·EGO R R1157·헌터 분대 R952)은 표지 없는 2D 영웅 그림으로 한 목록에 섞인다. 조종 영웅의 것은 자리로만 가린다(R949·R952 는 id 까지 같다).
+const ME={x:5,y:5,id:2,hero:'seoha'},U='https://x.test/m0/';
+const own=(h,o={},w={})=>cmd('몸',50,77,{sourcePath:U+'assets/r130/'+h+'/idle-e.webp:192,0,192,256:11:hero:'+h,...o},{bodyPath:'assets/directions/'+h+'-right.webp',...w}),dome=(h,o={},w={})=>cmd('돔',90,90,{sourcePath:U+'assets/r1027/barrier.webp:640,160,160,160:11:hero:'+h,style:{globalAlpha:.17},...o},{bodyPath:'assets/directions/'+h+'-right.webp',...w});
+// 소환 영웅이 엔진 자세 그림(bodyPath 와 같은 그림)을 그리는 순간
+const guest=(h,w={},o={})=>cmd('소환 몸',60,90,{sourcePath:U+'assets/hero_direction334/'+h+'/e.webp',...o},{bodyPath:'assets/hero_direction334/'+h+'/e.webp',x:6.4,y:4.1,...w});
+for(const [h,g,id,why] of [['seoha','lauren','hero:2','윤서하 평행세계 소집'],['ego','slayer','hero:r1157:slayer:1','EGO R 소환'],['hunter','slayer','hero:2','헌터 분대']])for(const first of [1,0]){
+ const L=[guest(g,{id}),dome(h),own(h)];if(!first)L.reverse();const r=world(h,{player:{...ME,hero:h}}).run(L,HINT);
+ ok(`정상: ${why} — 소환된 영웅이 엔진 자세를 그려도 3D 가 돔의 투명도를 따라가지 않는다(${first?'먼저':'나중에'} 그린 때)`,r.main==='몸'&&r.alpha===1&&r.left==='소환 몸',r);}
+// 소환된 영웅 그림에도 부른 영웅의 표지(:hero:seoha)가 붙는다(헤드리스에서 적은 이름) → '표지로만 이름을 품은 이펙트'로 읽혀 소환 영웅이 통째로 안 보였다
+{const S=(h,x,y)=>cmd(h,60,90,{sourcePath:U+'assets/r130/'+h+'/idle-e.webp:576,0,192,256:15:hero:seoha'},{id:'hero:16',x,y}),r=world('seoha',{player:ME}).run([S('lauren',6.3,4.2),S('neon',4.1,4),dome('seoha'),own('seoha'),S('slayer',5,6.5)],HINT);
+ ok('정상: 윤서하가 부른 평행세계 영웅 셋은 사라지지 않고 2D 로 남는다',r.main==='몸'&&r.alpha===1&&r.left==='lauren,neon,slayer',r);
+ const q=world('seoha',{player:ME}).run([S('lauren',6.3,4.2),dome('seoha',{tag:'소환 돔'},{x:6.3,y:4.2}),dome('seoha'),own('seoha')],HINT);ok('회귀: 소환된 영웅의 보호막 돔은 지금처럼 뺀다',q.left==='lauren'&&q.main==='몸',q);}
+{const L=[guest('lauren',{},{style:{globalAlpha:1}}),own('seoha',{style:{globalAlpha:.4}})];world('seoha',{player:ME}).run(L,HINT);ok('회귀: 정말 흐려지는 몸(죽음 등)은 소환 영웅 때문에 진해지지 않는다',L[1].style.globalAlpha===.4,L[1].style);}
+{const G=guest('seoha',{},{style:{globalAlpha:.3},sourcePath:U+'assets/r130/seoha/idle-w.webp:0,0,192,256:11:hero:seoha'}),r=world('seoha',{player:ME}).run([G,own('seoha')],HINT);ok('경계: 같은 이름의 소환 영웅이 있어도 그 투명도를 건드리지 않는다',G.style.globalAlpha===.3&&r.left==='소환 몸',[G.style,r]);}
+for(const [nm,B,D] of [['테두리가 나중인 판',lastBody,lastDome],['테두리가 먼저인 판',firstBody,firstDome]])for(const first of [1,0]){
+ const G=B();G.tag='소환 라우렌';G.owner={...G.owner,id:'hero:r1157:lauren:1',x:4.5,y:5.4};const L=[G,D(),B()];if(!first)L.reverse();
+ const r=world('persona',{player:{...ME,hero:'lauren'}}).run(L);
+ ok(`정상: ${nm} — 소환된 라우렌이 있어도(${first?'먼저':'나중에'} 그린 때) 3D 는 조종 영웅 자리에 서고 소환 영웅은 남는다`,r.main==='몸'&&r.alpha===1&&r.left==='소환 라우렌',r);}
+{const r=world('persona',{player:{...ME,x:NaN}}).run([lastDome(),lastBody()]),q=world('seoha',{player:{...ME,x:8,y:8}}).run([dome('seoha'),own('seoha')],HINT);
+ ok('경계: 자리를 모르거나 맞는 자리가 없으면 예전처럼 모두를 본다',r.main==='몸'&&r.left===''&&q.main==='몸'&&q.left==='',[r,q]);}
 ok('실행본이 원본과 같다: hero-fx-3d-r1336.js',fs.readFileSync(path.join(R,'runtime-text','hero-fx-3d-r1336.js'),'utf8')===FX);
 ok('배포 검사에 들어 있다',fs.readFileSync(path.join(R,'..','.github','workflows','pages.yml'),'utf8').includes('r96/qa/r1787/r1787-cpu-check.cjs'));
 console.log(`R1787 cpu: ${n-bad}/${n}`);process.exit(bad?1:0);
