@@ -34804,8 +34804,8 @@
     },
     {
       "path": "assets/r1590/u201-boss-rival-superhuman.glb",
-      "bytes": 1379416,
-      "sha256": "068a231c87537bd2531cb3c720ae93019cc4f174747e7bb32f84f83dce016476"
+      "bytes": 1379508,
+      "sha256": "b978a17decbb005deeece09da957ae76751c5a3d25e78b6b05ae3f04a85e0d7c"
     },
     {
       "path": "assets/r1600/hunter-3d.glb",
@@ -94559,7 +94559,7 @@
     }
   ],
   "fileCount": 18911,
-  "totalBytes": 2563406129,
+  "totalBytes": 2563406221,
   "webHTMLSha256": "8e701c509f5387d4608f44fa0355b97528114ab192163328400a79c1fdc273ec",
   "largest": [
     {
