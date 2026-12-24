@@ -37568,6 +37568,21 @@
       "sha256": "e8748997b22db3582c4d5940a851947dfa704746dc0383e32b05a1d9f77429cb"
     },
     {
+      "path": "assets/r1811/chameleon-rim.webp",
+      "bytes": 104994,
+      "sha256": "e86b55e3c6e76d77264d6789496e4ec3dad756e59a393f21a147ce03ae349ddc"
+    },
+    {
+      "path": "assets/r1811/drone-rim.webp",
+      "bytes": 135252,
+      "sha256": "d60717e684d854cc7d294436df61341000b4e99dfd59971accf6c6c04f1999c8"
+    },
+    {
+      "path": "assets/r1811/goshawk-rim.webp",
+      "bytes": 130510,
+      "sha256": "78be8df0c4ae048e20dda8c2cea3626b0d982e3a30658505d2d9a118431b2a5a"
+    },
+    {
       "path": "assets/r184/s06/index.json",
       "bytes": 1505,
       "sha256": "988094b1920595ccde0273028fed3fe60ba5dd8430fb06fcdc944bfd41c4fe53"
@@ -92009,13 +92024,13 @@
     },
     {
       "path": "spirit-beast-passive.js",
-      "bytes": 31276,
-      "sha256": "ffbe511d7e4c618e5c368cdf4a2b44b9f828db2ef20168e59aabd90adc49fd26"
+      "bytes": 32363,
+      "sha256": "f8dd6fd6aa2cad2555a7c68860c1d96eb859ae7c82cc6d1e45ab66bbe61c40dd"
     },
     {
       "path": "spirit-beast-render.js",
-      "bytes": 16082,
-      "sha256": "fe8fcb9dcf60e0db54718045eb1bbbe011fe2ddbc19c56d3f343f810f031c76a"
+      "bytes": 19252,
+      "sha256": "d66f3a3caa51bd9017f6a3eb724583c4e0ef94efda9df5a7276b483b3d2cfc44"
     },
     {
       "path": "static-render-pause-r1249.js",
@@ -92598,8 +92613,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18519,
-  "totalBytes": 2507846130,
+  "fileCount": 18522,
+  "totalBytes": 2508221143,
   "webHTMLSha256": "fd90f7afb4da46819bfdda978338d8ea6f6f0a81c5bcd832dbf3b8b62d2540a7",
   "largest": [
     {

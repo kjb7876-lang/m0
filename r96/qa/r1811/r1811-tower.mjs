@@ -1,0 +1,45 @@
+// R1811b 무한의 탑에서 본 영물: ① 3D 방 쿼터뷰(엔진 전투, 영물이 나온다) ② 완전 3D(엔진을 멈추고 따로 만든 전투라 영물이 나오지 않는다 — 지금 상태를 사실대로 적는다).
+//  헤드리스 Chromium + SwiftShader(GPU·실기기 그래픽 검증 아님). 실행: SW_URL=… OUT=폴더 HEROES=hunter,gunner node r96/qa/r1811/r1811-tower.mjs
+import fs from 'node:fs';
+import {chromium} from 'playwright';
+const URL=process.env.SW_URL||'http://127.0.0.1:4396/m0/',OUT=process.env.OUT||'.',HEROES=(process.env.HEROES||'hunter,gunner,lauren,persona').split(',');
+fs.mkdirSync(OUT,{recursive:true});let fail=0,shots=0;const ok=(c,m)=>{console.log((c?'ok  ':'FAIL')+' '+m);if(!c)fail++;};
+const b=await chromium.launch({args:['--disable-dev-shm-usage','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const errs=[],p=await b.newPage({viewport:{width:812,height:375},deviceScaleFactor:1});p.setDefaultTimeout(150000);p.on('pageerror',e=>errs.push(String(e?.message||e)));
+await p.addInitScript(()=>{localStorage.setItem('storyworld.r1487.towerView','quarter');for(const k of ['storyworld.r619.videopause','storyworld.r1036.entryvideo','storyworld.r309.opening','storyworld.r372.rootgate'])localStorage.setItem(k,'{"on":false}');});
+try{
+ await p.goto(URL,{waitUntil:'commit',timeout:180000});await p.locator('#campaignNew54').click({timeout:240000});await p.locator('#slotConfirmR73').click();
+ await p.waitForFunction(()=>started&&!loading,null,{timeout:240000});
+ const skip=()=>p.evaluate(()=>{for(let i=0;i<160&&storyScene;i++)advanceScene();if(modal)closePanel(true);});await skip();
+ await p.evaluate(()=>window.__STORYWORLD_CHEAT777__.activate('777'));await p.waitForFunction(()=>!loading);await skip();
+ const N=await p.evaluate(()=>window.__STORYWORLD_TOWER_FULL3D_R1487__.pure.trialFloor(window.__STORYWORLD_TOWER_R1431__.roster()));
+ await p.evaluate(n=>window.__STORYWORLD_TOWER_R1431__.enter({floor:n}),N);await p.waitForFunction(()=>!loading&&room?.towerInfoR1431);await skip();
+ await p.waitForFunction(()=>window.__STORYWORLD_TOWER_R1431__.inspect().room.source==='glb',null,{timeout:120000}).catch(()=>console.log('방 glb 늦음'));
+ await p.waitForTimeout(2500);
+ console.log('탑',JSON.stringify(await p.evaluate(()=>({floor:window.__STORYWORLD_TOWER_R1431__.state().floor,boss:window.__STORYWORLD_TOWER_R1431__.state().boss,mode:window.__STORYWORLD_TOWER_R1431__.state().mode,level:player.level}))));
+ await p.evaluate(()=>{auto=false;guide=false;settings.autoSkill=false;player.level=Math.max(77,player.level);const live=tick,q=window.__r1811={n:0,live};tick=function(){};
+  q.boss=()=>room.enemies.find(e=>e.boss&&e.hp>0);q.body=()=>SpiritBeastPassive.visuals().find(v=>v.phase==='companion'||v.phase==='finish');
+  q.hold=()=>{const c=room.exploration.towerR1431.centre,e=q.boss();player.x=c.x-3.2;player.y=c.y+1.6;player.hp=maxHP();player.invincible=999;if(e){e.x=c.x+.4;e.y=c.y-.6;e.attack=null;e.speed=0;e.attackCooldown=e.cooldown=999;e.cd=99;}};
+  q.run=(want,limit)=>{const f=new Function('b','q','return '+want);for(let i=0;i<limit*60;i++){q.hold();live(1/60);if(f(q.body(),q))return true;}return false;};});
+ for(const hero of HEROES){try{
+  const start=await p.evaluate(async hero=>{const q=window.__r1811,base=hero==='persona'?'lauren':hero==='ego'?'hwando':hero,persona=window.__STORYWORLD_PERSONA_HERO_R1113__;persona.setForm(false);
+   await ensureImages(heroPaths(base));player.hero=base;if(hero==='persona'){persona.unlock('silent');persona.setForm(true);}
+   q.run('false',.1);const id=SpiritBeastPassive.catalog[hero].id,ready=await SpiritBeastRender.preload(id);q.run('!b',9);q.run('false',7.2);const n=SpiritBeastPassive.inspect().spawns,rand=Math.random;Math.random=()=>.01;
+   try{SpiritBeastPassive.onHit(q.boss(),1,{attackId9:'r1811t:'+hero+':'+(++q.n),attackKind9:'basic',friendly:true,owner:'hero',sourceHero:player.hero});}finally{Math.random=rand;}
+   return {id,ready,boss:!!q.boss(),spawned:SpiritBeastPassive.inspect().spawns-n};},hero);
+  ok(start.spawned===1,'탑 '+hero+' 소환 '+JSON.stringify(start));if(!start.spawned)continue;
+  for(const [tag,want,limit] of [['1-blink','b&&b.field&&b.age-b.blink.at>=.14',1.4],['2-echo','SpiritBeastPassive.visuals().some(v=>v.phase==="travel"&&v.age>.24)',2],['3-dash','b&&b.finish&&b.finish.stage==="dash"&&b.finish.u>.5',7],['4-strike','SpiritBeastPassive.visuals().some(v=>v.finisher&&v.age>.045)',1.2],['5-burst','SpiritBeastPassive.visuals().some(v=>v.finisher&&v.age>.26)',1]]){
+   const s=await p.evaluate(([w,l])=>window.__r1811.run(w,l),[want,limit]);await p.waitForTimeout(320);await p.screenshot({path:`${OUT}/tower-${hero}-${tag}.png`});shots++;
+   const rows=await p.evaluate(()=>{const c=window.__STORYWORLD_PHASE1__?.controller?.state?.three?.commands?.rows;return c?[...c].filter(([k,r])=>String(k).includes('spirit-beast:')&&r.mesh?.visible).map(([,r])=>+(+r.mesh.material.opacity).toFixed(2)):null;});
+   ok(s&&(!rows||rows.length>0),'탑 '+hero+' '+tag+' 그려진 판 '+JSON.stringify(rows));}
+ }catch(e){ok(false,'탑 '+hero+' STOP '+String(e?.message||e).replace(/\s+/g,' ').slice(0,240));}}
+ // ② 완전 3D
+ const T='window.__STORYWORLD_TOWER_FULL3D_R1487__';await p.evaluate(()=>{tick=window.__r1811.live;});await p.evaluate(T+'.enter3d()');
+ await p.waitForFunction(()=>{const s=window.__STORYWORLD_TOWER_FULL3D_R1487__.state();return s.active&&s.phase==='fight';},null,{timeout:240000});
+ const before=await p.evaluate(()=>{const q=window.__STORYWORLD_TOWER_FULL3D_R1487__.qa;q.heroInvuln(true);q.freezeBoss(true);q.bossAt(0,-1);q.heroAt(0,4);q.look(0,-.2);Math.random=()=>.01;return {spawns:SpiritBeastPassive.inspect().spawns,hits:window.__STORYWORLD_TOWER_FULL3D_R1487__.inspect().stats.heroHits};});
+ await p.waitForTimeout(1500);await p.screenshot({path:OUT+'/full3d-1.png'});shots++;
+ await p.keyboard.down('a');await p.waitForFunction(h=>window.__STORYWORLD_TOWER_FULL3D_R1487__.inspect().stats.heroHits>=h+2,before.hits,{timeout:90000}).catch(()=>{});await p.keyboard.up('a');await p.screenshot({path:OUT+'/full3d-2.png'});shots++;
+ const after=await p.evaluate(()=>({spawns:SpiritBeastPassive.inspect().spawns,hits:window.__STORYWORLD_TOWER_FULL3D_R1487__.inspect().stats.heroHits}));
+ ok(after.hits>before.hits&&after.spawns===before.spawns,'완전 3D: 공격은 맞고(누적 '+after.hits+') 영물은 나오지 않음(소환 '+before.spawns+'→'+after.spawns+')');
+}catch(e){ok(false,'STOP '+String(e?.message||e).replace(/\s+/g,' ').slice(0,300));await p.screenshot({path:OUT+'/stop.png'}).catch(()=>{});}
+ok(!errs.length,'페이지 오류 0 '+errs.slice(0,2).join(' | '));await b.close();console.log('그림 '+shots+'장');console.log(fail?'R1811 tower FAIL '+fail:'R1811 tower PASS');process.exit(fail?1:0);
