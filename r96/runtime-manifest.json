@@ -34763,6 +34763,36 @@
       "sha256": "06e655ce0028f98649ee71a7c3c56fe6eb1e7232f13dceb295367bad7b06019d"
     },
     {
+      "path": "assets/r1590/cult03-boss-heretic-pastor-baekion.glb",
+      "bytes": 835472,
+      "sha256": "669844ecc0989bdcfdfb358cc34c0556b2e4c0669d0f73bd3016bc7e87998084"
+    },
+    {
+      "path": "assets/r1590/cult03-boss-heretic-pastor-rian.glb",
+      "bytes": 916064,
+      "sha256": "c90da908320c08510d81643f5ef59190fda1a9c21c96fe6d27816211f54be381"
+    },
+    {
+      "path": "assets/r1590/cult04-boss-antichrist-incubation-seat.glb",
+      "bytes": 1103136,
+      "sha256": "eef5a4f51f8d613f344db4dbc329294d16571d444dd2bae55db90b965961041c"
+    },
+    {
+      "path": "assets/r1590/cult04-boss-pride-cyborg-hierarch.glb",
+      "bytes": 1224040,
+      "sha256": "ed683c7492ce881fddcb6ded691a3747da4ba3a1549d319c091a52bcdd27f89d"
+    },
+    {
+      "path": "assets/r1590/cult05-boss-id-bioculture-manager.glb",
+      "bytes": 890044,
+      "sha256": "25983543d0e1015d0478dab7b23708730847bd63e89d990b645099adc6ba50b3"
+    },
+    {
+      "path": "assets/r1590/cult06-boss-machine-trial-executor-core.glb",
+      "bytes": 1171340,
+      "sha256": "0bfd50527f95e814a1dc47e47ffae65b3234cda7ce0d93e699a302e72dff69e8"
+    },
+    {
       "path": "assets/r1590/dist00-boss-rootkeeper.glb",
       "bytes": 1218872,
       "sha256": "b15b54a04220499695a20e96967238ab5e3cdc5d5fe757da5e53bf92d61ab13e"
@@ -34848,6 +34878,16 @@
       "sha256": "cd036cdd2a5a39fdec61e761b22f4e1cd6a85efdbfd472cdf8dab0ad5d1d7a42"
     },
     {
+      "path": "assets/r1590/kair02-boss-upper-gatekeeper-59.glb",
+      "bytes": 1003900,
+      "sha256": "e6d44105aa519b649313987ceab614eb40ded6c8cbdbbc2683ccb120ce0c18d8"
+    },
+    {
+      "path": "assets/r1590/kair02-boss-upper-gatekeeper-60.glb",
+      "bytes": 698400,
+      "sha256": "4621406b919c96358aa4b5c540317d165ee2f06c49c5248599f230e1da7f70cd"
+    },
+    {
       "path": "assets/r1590/kair03-siren-mor.glb",
       "bytes": 794976,
       "sha256": "fc16cc88209f304201cd60f0d66c6a00fba62793cd06ea0acd9f824184975a12"
@@ -34874,8 +34914,8 @@
     },
     {
       "path": "assets/r1590/kair08-boss-upper-gatekeeper-55.glb",
-      "bytes": 865848,
-      "sha256": "2cb6c6d408a2bfdb9f58b33c0072e0eb0685c303446c2980c509879dd2128126"
+      "bytes": 865744,
+      "sha256": "c8e3605fa2ca9d37d7af845dc5d0300cdcc56b88138a084c56248e0d463ae51d"
     },
     {
       "path": "assets/r1590/kair09-boss-upper-gatekeeper-56.glb",
@@ -34889,8 +34929,8 @@
     },
     {
       "path": "assets/r1590/kair10-boss-upper-gatekeeper-58.glb",
-      "bytes": 701148,
-      "sha256": "45363cee99afdfd70d4f280af756416ff7cef9e6809e83734a9da9d7cdb42899"
+      "bytes": 701052,
+      "sha256": "8e15ccc07754a6dee254eb6b419b73fa7686249bd10f93be16c022e269fe47ee"
     },
     {
       "path": "assets/r1590/l301-boss-fallen-knight.glb",
@@ -92934,13 +92974,13 @@
     },
     {
       "path": "boss3d-kinds-c.js",
-      "bytes": 6928,
-      "sha256": "1ccfc48591ea36b0e037dd3c280bf6928907853335db919944badb649a0ba6cb"
+      "bytes": 7560,
+      "sha256": "c2bd716849eeac893f274864368e262ecfc2b3fe0bed7c9c39740d96552e105b"
     },
     {
       "path": "boss3d-kinds-d.js",
-      "bytes": 729,
-      "sha256": "8c0be6066e4370cafbdbafaf4f7989a920c28860ac7516476f9aeaac2c8173b3"
+      "bytes": 2674,
+      "sha256": "c1711ecb5ddf3370e0ddd5073dc77507db64b6a84834f5809e4d46301fecfa17"
     },
     {
       "path": "boss3d-kinds-e.js",
@@ -96993,8 +97033,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 19398,
-  "totalBytes": 2645176016,
+  "fileCount": 19406,
+  "totalBytes": 2653020789,
   "webHTMLSha256": "177aba85c18953e8961ac2ad37b41b7b11824451d3263c0cc43f261abfaa5f85",
   "largest": [
     {
