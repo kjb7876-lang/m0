@@ -37049,8 +37049,8 @@
     },
     {
       "path": "assets/r1620/decal/xc_dawnroad.webp",
-      "bytes": 19030,
-      "sha256": "e9e58855a9ae4b2f5552b744edd702aef4c2281fe40d6e55ae5a8edaad68feda"
+      "bytes": 17664,
+      "sha256": "1162c80dd180ba9a7bf20897fecafe094034d42abfbacf36b10c398a4c285e58"
     },
     {
       "path": "assets/r1620/decal/xc_drain.webp",
@@ -37084,8 +37084,8 @@
     },
     {
       "path": "assets/r1620/decal/xc_thresholdlight.webp",
-      "bytes": 18004,
-      "sha256": "51375b8cb3745cf0e6e5d5ad9d418cee32efb8692d71e9eb9d9b7d9b777fb483"
+      "bytes": 16280,
+      "sha256": "879845031933b3d31cc1525e6ceee37ece5a7b5b7dff5879560408c6bd31f4c9"
     },
     {
       "path": "assets/r1620/decal/xc_trackring.webp",
@@ -95169,8 +95169,8 @@
     },
     {
       "path": "samong-set-r1638-a.js",
-      "bytes": 32806,
-      "sha256": "0cd6ede39479a5bddd1d17939dac0845def9ca54c26d58109d9b764a588a6644"
+      "bytes": 32802,
+      "sha256": "3bc3b2c61daab408e895ba6a2a80361152db6025c65b6ed329a71b37169bb6e8"
     },
     {
       "path": "samong-shades-r200.js",
@@ -96069,7 +96069,7 @@
     }
   ],
   "fileCount": 19213,
-  "totalBytes": 2580978067,
+  "totalBytes": 2580974973,
   "webHTMLSha256": "088c4fcd055d10372d62a6a7a35f408680043bb2be12a01b3996c05f61b073c0",
   "largest": [
     {

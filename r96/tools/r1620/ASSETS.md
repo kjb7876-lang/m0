@@ -440,14 +440,14 @@
 | assets/r1620/decal/xc_beam1.webp | 바닥 깔개 | 416×416, 8,402 B | 6a53464006a7b14a | P-D |
 | assets/r1620/decal/xc_bigstitch.webp | 바닥 깔개 | 591×591, 50,376 B | b4cef489b0863f82 | S-01-D |
 | assets/r1620/decal/xc_crosswalk.webp | 바닥 깔개 | 481×481, 22,182 B | 37c169bee1f52030 | S-02-G |
-| assets/r1620/decal/xc_dawnroad.webp | 바닥 깔개 | 572×832, 19,030 B | e9e58855a9ae4b2f | S-02-G |
+| assets/r1620/decal/xc_dawnroad.webp | 바닥 깔개 | 572×832, 17,664 B | 1162c80dd180ba9a | S-02-G |
 | assets/r1620/decal/xc_drain.webp | 바닥 깔개 | 260×260, 9,186 B | 48a41c1ec1608a68 | S-02-D |
 | assets/r1620/decal/xc_ginkgo.webp | 바닥 깔개 | 312×239, 16,748 B | 6306f27cee2a00e6 | S-02-G |
 | assets/r1620/decal/xc_lacerunner.webp | 바닥 깔개 | 632×632, 131,194 B | 202c59b885489501 | S-01-G |
 | assets/r1620/decal/xc_lanes.webp | 바닥 깔개 | 653×653, 31,074 B | de03a51f43f2fdbe | S-02-D |
 | assets/r1620/decal/xc_teaspill.webp | 바닥 깔개 | 312×228, 11,042 B | dee639a77daf701d | S-01-B |
 | assets/r1620/decal/xc_threadring.webp | 바닥 깔개 | 1020×1020, 64,192 B | 4644b20eee4422dc | S-01-B |
-| assets/r1620/decal/xc_thresholdlight.webp | 바닥 깔개 | 468×832, 18,004 B | 51375b8cb3745cf0 | P-G |
+| assets/r1620/decal/xc_thresholdlight.webp | 바닥 깔개 | 468×832, 16,280 B | 879845031933b3d3 | P-G |
 | assets/r1620/decal/xc_trackring.webp | 바닥 깔개 | 1200×1200, 151,114 B | 4899238f9acafbd7 | S-02-B |
 | assets/r1620/decal/xc_treadwear.webp | 바닥 깔개 | 416×291, 59,300 B | 8003a7796b7a8c58 | P-4 |
 | assets/r1620/decal/xc_wetbig.webp | 바닥 깔개 | 552×552, 2,712 B | c0882d5b8138f4aa | S-02-D |

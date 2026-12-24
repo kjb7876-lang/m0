@@ -16,7 +16,7 @@ def roadlight(name,c0,c1,L=22,k=34,seed=143,wd=(1.5,3.6)):
     N=int(L*k);y,x=np.mgrid[0:N,0:N].astype('f4')/k;p=(x+y)/Z2;q=(x-y)/Z2;n=noise(N,N,60,seed);n2=noise(N,N,14,seed+1);t=np.clip(p/(L*Z2*.62),0,1);R=wd[0]+(wd[1]-wd[0])*t;e=np.abs(q)+.35*(n-.5);m=np.clip((R-e)/(.45+1.5*t),0,1);m=m*m*(3-2*m)*(1-t)**1.15*np.clip(p/1.2,0,1);g=np.clip(e/R,0,1)[...,None];rgb=np.array(c0,'f4')*(1-g)+np.array(c1,'f4')*g;save(rgb*(.9+.14*n2)[...,None],m*.66,name)
 def doorlight(name,c0,c1,W=9,H=16,k=40,seed=143,wd=(1.0,3.5)):
     """북쪽 벽의 열린 문에서 곧장 길로 쏟아진 빛: 문턱에서 진하고 아래로 갈수록 넓고 옅다. 문살 그림자 없이 한 덩이"""
-    w,h,x,y=_grid(W,H);q=np.abs(x-W/2);n=noise(w,h,60,seed);n2=noise(w,h,14,seed+1);t=np.clip(y/(H*.97),0,1);R=wd[0]+(wd[1]-wd[0])*t;e=q+.30*(n-.5);m=np.clip((R-e)/(.18+1.5*t),0,1);m=m*m*(3-2*m)*(1-t)**1.05*np.clip((y-.05)/.25,0,1);g=np.clip(e/R*.6+t*.5,0,1)[...,None];rgb=np.array(c0,'f4')*(1-g)+np.array(c1,'f4')*g;save(rgb*(.92+.12*n2)[...,None],m*.74,name)
+    w,h,x,y=_grid(W,H);q=np.abs(x-W/2);n=noise(w,h,60,seed);n2=noise(w,h,14,seed+1);t=np.clip(y/(H*.97),0,1);R=wd[0]+(wd[1]-wd[0])*t;e=q+.30*(n-.5);m=np.clip((R-e)/(.18+1.5*t),0,1);m=m*m*(3-2*m)*(1-t)**1.05*np.clip((y-.05)/.25,0,1);g=np.clip(e/R*.6+t*.5,0,1)[...,None];rgb=np.array(c0,'f4')*(1-g)+np.array(c1,'f4')*g;save(rgb*(.92+.12*n2)[...,None],m*.56,name)
 @reg
 def thresholdlight(): doorlight('xc_thresholdlight',(255,240,208),(226,184,118))
 @reg

@@ -54,10 +54,10 @@ def pd():
 def pg():
     """지하 통로: 지키는 등을 하나씩 켜며 올라간다. 위 끝에는 활짝 열린 문, 그 앞은 비어 있다"""
     z=Z('P-G');K=keepof(z,[(12.6,7.0,2.2)]);S=Slots(z,K);H=Slots(z)
-    mat_(z,'xc_thresholdlight',12.2,11.2,9,16,raw=1,a=1);W_(H,z,'exitarch',(12.2,3),'n',hang=0);light(z,12.6,5.6,4.8,.52,DOOR)
+    mat_(z,'xc_thresholdlight',12.2,11.2,9,16,raw=1,a=1);W_(H,z,'exitarch',(12.2,3),'n',hang=0);light(z,12.6,5.6,5.4,.42,DOOR)
     # 등 일곱: 문에 가까울수록 밝다
     for i,(t,d) in enumerate(((17.4,8.6),(22.6,-9.2),(29.2,9.6),(35.8,-9.4),(42.4,9.6),(49.0,-9.4),(55.8,9.4))):
-        x,y=lane(t,d);s='n' if d>0 else 'w';obj(z,'xc_guardlamp_'+s,x,y,pad=-.06);light(z,x+(.1 if s=='n' else .8),y+(.8 if s=='n' else .1),3.6,.40-.036*i,CAGE)
+        x,y=lane(t,d);s='n' if d>0 else 'w';obj(z,'xc_guardlamp_'+s,x,y,pad=-.06);light(z,x+(.1 if s=='n' else .8),y+(.8 if s=='n' else .1),3.6,.36-.036*i,CAGE)
     # 위
     W_(S,z,'bunkbench',(3,10.0),'w');W_(S,z,'bunkbench',(3,15.4),'w');W_(H,z,'signalbell',(18.0,3),'n',hang=0);obj(z,'s1_blankets',5.4,6.2,pad=-.08)
     # 가운데
@@ -94,7 +94,7 @@ def s1d():
     W_(S,z,'quiltroll0',(30.8,11),'n');W_(S,z,'quiltroll1',(11,31.0),'w',maxd=3.4);obj(z,'xc_floorneedle1',*lane(28.6,-7.6),pad=-.25);obj(z,'xc_bigbutton1',*lane(33.4,9.0),pad=-.12);W_(H,z,'threadwall',(38.6,18),'n',hang=0);obj(z,'xc_quiltroll1_n',*lane(39.0,12.2),pad=-.12);W_(S,z,'s1_spoolcab',(18,38.6),'w');obj(z,'xc_thimble',*lane(41.4,-9.0),pad=-.10)
     # 아래: 재봉틀이 아직 다음 조각을 물고 있다
     x,y=lane(53.6,10.6);obj(z,'xc_treadle_n',x,y,pad=-.12);light(z,x+.3,y+1.2,4.0,.46,WARM);obj(z,'xc_floorneedle0',*lane(47.6,-8.0),pad=-.25);obj(z,'xc_bigbutton0',*lane(56.6,-9.0),pad=-.12);W_(S,z,'quiltroll0',(30,50.0),'w');obj(z,'s1_dressform1',38.4,56.0,pad=-.05);obj(z,'s1_dressform2',38.4,58.6,pad=-.05);W_(H,z,'threadwall',(64.6,45),'n',hang=0);obj(z,'xc_quiltroll0_w',*lane(62.0,-9.6),pad=-.12)
-    for x,y in((14.4,5.2),(5.2,14.4),(39.6,20.4),(64.6,47.4)): light(z,x,y,3.2,.27,LINENL)
+    for x,y in((14.4,5.2),(5.2,14.4),(38.0,21.8),(63.4,48.2)): light(z,x,y,2.5,.27,LINENL)
     for t,a in((59.0,.26),(47,.17),(35,.18),(23,.18)): light(z,t,t,6.0,a,THREAD if t<59 else ROSE)
     light(z,*lane(31.4,11.4),3.6,.24,LINENL);light(z,*lane(32,-11.4),3.6,.24,LINENL)
     return end(z,.30,0x0c0706,3.0)
@@ -108,7 +108,7 @@ def s1g():
     # 등: 위로 갈수록 밝다
     for i,(t,d) in enumerate(((19.6,8.0),(26.4,-8.6),(33.6,9.0),(41.0,-8.8),(48.4,9.0),(56.0,-9.0))): x,y=lane(t,d);obj(z,'xc_gardenpost',x,y,pad=-.06);light(z,x+.4,y+.5,3.2,.36-.02*i,LAMPY)
     # 가운데: 말뚝 울타리와 의자
-    W_(S,z,'picket0',(3,20.6),'w',maxd=5.0);W_(S,z,'lacebench',(30.8,11),'n');W_(S,z,'picket1',(34.6,15),'n',maxd=5.0);W_(S,z,'lacebench',(11,31.0),'w');W_(S,z,'picket0',(38.6,18),'n',maxd=5.0);W_(S,z,'picket1',(15,34.8),'w',maxd=5.0);W_(S,z,'picket0',(18,38.6),'w',maxd=5.0);W_(H,z,'cozywin1',(42.0,22),'n',hang=.95);light(z,42.2,24.0,3.0,.26,HOME)
+    W_(S,z,'picket0',(3,20.6),'w',maxd=5.0);W_(S,z,'lacebench',(30.8,11),'n');W_(S,z,'picket1',(34.6,15),'n',maxd=5.0);W_(S,z,'lacebench',(11,31.0),'w');W_(S,z,'picket0',(38.6,18),'n',maxd=5.0);W_(S,z,'picket1',(15,34.8),'w',maxd=5.0);W_(S,z,'picket0',(18,38.6),'w',maxd=5.0);W_(H,z,'cozywin1',(42.0,22),'n',hang=.95);light(z,41.6,25.2,2.3,.30,HOME)
     # 아래: 정원 문
     W_(S,z,'gardengate',(57.0,37),'n',maxd=3.4);W_(S,z,'gardengate',(37,57.0),'w',maxd=3.4);W_(S,z,'picket0',(50.0,30),'n',maxd=5.0);W_(S,z,'picket0',(30,50.0),'w',maxd=5.0);W_(S,z,'picket1',(64.6,45),'n',maxd=5.0);obj(z,'s1_rosepot0',*lane(44.2,11.0),pad=-.05);obj(z,'s1_rosepot1',*lane(53.4,-11.2),pad=-.05);obj(z,'s1_rosepot0',*lane(61.4,-9.4),pad=-.05);obj(z,'s1_watercan',*lane(30.4,-10.2),pad=-.05)
     for t,d in((24.6,6.0),(45.6,-6.2),(58.8,6.4)): mat_(z,'s1_petals',*lane(t,d),4.6,3.4,a=.85)
