@@ -102,9 +102,9 @@ function strips(T,lines){const pos=[],col=[],idx=[],c=new T.Color();let n=0;// �
  for(const[hex,w,a,P,tip=0]of lines){const k=P.length/2;if(k<2)continue;c.setHex(hex);for(let i=0;i<k;i++){const x=P[2*i],y=P[2*i+1],i0=Math.max(0,i-1),i1=Math.min(k-1,i+1);let dx=P[2*i1]-P[2*i0],dy=P[2*i1+1]-P[2*i0+1];const l=Math.hypot(dx,dy)||1;dx/=l;dy/=l;
    const h=w/2*(1-tip*i/(k-1));pos.push(x-dy*h,0,y+dx*h,x+dy*h,0,y-dx*h);col.push(c.r,c.g,c.b,a,c.r,c.g,c.b,a);if(i)idx.push(n+2*i-2,n+2*i-1,n+2*i,n+2*i-1,n+2*i+1,n+2*i);}n+=2*k;}
  return geo(T,pos,col,idx);}
-//  지붕 테 apron [x0,y0,x1,y1, 풀리기 시작하는 거리, 온전히 어두운 거리]: 건물 바깥으로 몇 칸 나온 지붕 판(hospital-r2-solid-roof-caps)이 어둠 위에서 자로 자른 듯 끊기지 않게, 벽에서 멀어질수록 바깥 어둠으로 풀리는 테.
+//  지붕 테 apron [x0,y0,x1,y1, 풀리기 시작하는 거리, 온전히 어두운 거리, (높이)]: 건물 바깥으로 몇 칸 나온 지붕 판(hospital-r2-solid-roof-caps)이 어둠 위에서 자로 자른 듯 끊기지 않게, 벽에서 멀어질수록 바깥 어둠으로 풀리는 테.
 const APRON=0x0d0b0b;/* 바깥 바닥 판(r82-brain-nonwalkable-backing)과 같은 먹빛 */
-function apron(T,[x0,y0,x1,y1,d0=1,d1=5]){const pos=[],col=[],idx=[],c=new T.Color(APRON),D=[[d0,0],[d1,1],[d1+16,1]];
+function apron(T,[x0,y0,x1,y1,d0=1,d1=5]){const pos=[],col=[],idx=[],c=new T.Color(APRON),D=[[d0,0],[d1,1],[d1+30,1]];
  for(const[d,a]of D)for(const[x,y]of[[x0-d,y0-d],[x1+d,y0-d],[x1+d,y1+d],[x0-d,y1+d]]){pos.push(x,0,y);col.push(c.r,c.g,c.b,a);}
  for(let j=0;j<D.length-1;j++)for(let i=0;i<4;i++){const p=4*j+i,q=4*j+(i+1)%4;idx.push(p,p+4,q,q,p+4,q+4);}return geo(T,pos,col,idx);}
 //  흐르는 빛길 [그림, 색, 폭, 진하기, [x,y…], 1초에 흐르는 무늬 수]: 폭이 일정한 한 장의 띠. 그림의 세로가 길의 폭이라 가장자리가 풀려 있고, 가로는 길이를 따라 되풀이된다.
@@ -122,13 +122,18 @@ function flat(r,m){const T=r.T,G=new T.Group();G.name='r1740-floor';G.userData.r
   /* 빛(창에서 든 햇빛·문틈의 빛)은 더하기로 섞는다 — 이름의 glow 는 등불 빛(R451)·수묵(R1055)이 건너뛰는 표시 */const mat=new T.MeshBasicMaterial({...base,color:new T.Color(o.color??0xffffff),opacity:0,polygonOffsetFactor:-2-(o.z||0),...(o.glow?{blending:T.AdditiveBlending}:{})}),me=add(g,mat,.012+.004*(o.z||0),-24+(o.z||0),o.glow?'r1740-glow':o.raw?'r1740-decal-noglow':'r1740-decal');me.visible=false;const q=pic(s.d[0]),put=im=>{if(r.disposed)return;const t=new T.Texture(im);t.colorSpace=T.SRGBColorSpace;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;if(o.rep||o.grid)t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=Math.min(8,r.renderer?.capabilities?.getMaxAnisotropy?.()||1);t.needsUpdate=true;own(t);mat.map=t;mat.opacity=o.a??1;mat.needsUpdate=true;me.visible=true;};q.ready?put(q.im):q.wait.push(put);}
  if((m.z.line||[]).length)add(strips(T,m.z.line),new T.MeshBasicMaterial({...base,vertexColors:true,polygonOffsetFactor:-8}),.034,-15,'r1740-line');
  if((m.z.beam||[]).length)add(strips(T,m.z.beam),new T.MeshBasicMaterial({...base,vertexColors:true,polygonOffsetFactor:-9,blending:T.AdditiveBlending}),.036,-14,'r1740-beam-glow');/* 빛의 길·빛나는 결: 더하기로 섞는다 */
- for(const[path,color,w,a,P,speed=0]of m.z.flow||[]){const q=ribbon(w,P,w*2),g=new T.BufferGeometry();if(!q.idx.length)continue;g.setAttribute('position',new T.Float32BufferAttribute(q.pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(q.uv,2));g.setIndex(q.idx);g.computeBoundingSphere();
-  const mat=new T.MeshBasicMaterial({...base,color:new T.Color(color),opacity:0,polygonOffsetFactor:-7,blending:T.AdditiveBlending}),me=add(g,mat,.032,-17,'r1740-flow-glow'),im=pic(path),put=i=>{if(r.disposed)return;const t=new T.Texture(i);t.colorSpace=T.SRGBColorSpace;t.wrapS=T.RepeatWrapping;t.wrapT=T.ClampToEdgeWrapping;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.needsUpdate=true;own(t);mat.map=t;mat.opacity=a;mat.needsUpdate=true;me.visible=true;me.userData.r1740Flow=speed;};me.visible=false;im.ready?put(im.im):im.wait.push(put);}
+ /* 흐르는 띠 [그림, 색, 폭, 짙기, 점들, 빠르기, 1=덮어 그리기(검은 모래처럼 바닥보다 어두운 것, 없으면 빛으로 더하기)] */for(const[path,color,w,a,P,speed=0,solid=0]of m.z.flow||[]){const q=ribbon(w,P,w*2),g=new T.BufferGeometry();if(!q.idx.length)continue;g.setAttribute('position',new T.Float32BufferAttribute(q.pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(q.uv,2));g.setIndex(q.idx);g.computeBoundingSphere();
+  const mat=new T.MeshBasicMaterial({...base,color:new T.Color(color),opacity:0,polygonOffsetFactor:-7,...(solid?{}:{blending:T.AdditiveBlending})}),me=add(g,mat,solid?.031:.032,solid?-18:-17,solid?'r1740-flow':'r1740-flow-glow'),im=pic(path),put=i=>{if(r.disposed)return;const t=new T.Texture(i);t.colorSpace=T.SRGBColorSpace;t.wrapS=T.RepeatWrapping;t.wrapT=T.ClampToEdgeWrapping;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.needsUpdate=true;own(t);mat.map=t;mat.opacity=a;mat.needsUpdate=true;me.visible=true;me.userData.r1740Flow=speed;};me.visible=false;im.ready?put(im.im):im.wait.push(put);}
  const feet=[...(m.z.shade||[])];for(const p of m.rows)if(!p.up)for(const f of p.foot)feet.push([p.gx+f[0],p.gy+f[1],p.gx+f[2],p.gy+f[3],f[4]??1,f[5]]);
  if(feet.length)add(shade(T,feet,m.z.shadeA??.5,.26),new T.MeshBasicMaterial({...base,vertexColors:true,polygonOffsetFactor:-6}),.03,-16,'r1740-shade');
- if(m.z.apron)add(apron(T,m.z.apron),new T.MeshBasicMaterial({...base,vertexColors:true,polygonOffsetFactor:-2}),2.76,-13,'r1740-apron-noglow');
+ if(m.z.apron)add(apron(T,m.z.apron),new T.MeshBasicMaterial({...base,vertexColors:true,polygonOffsetFactor:-2}),m.z.apron[6]??2.845,-13,'r1740-apron-noglow');
  return G.children.length?G:null;}
 const C=window.StoryPhase1?.ThreeRenderer?.prototype;
+//  안뜰 open [[x0,y0,x1,y1],…]: 건물 안에 하늘이 트인 자리. 바닥 아닌 칸을 모두 덮는 지붕(hospital-r2-solid-roof-caps)에서 이 네모 안에 온전히 든 판만 걷는다(벽·길·판정은 그대로).
+function unroof(r3,z){if(z?.open?.length)for(const o of r3.spatialRoot?.children||[])if(/^r188-/.test(o.name||'')&&o.renderOrder>-30)o.renderOrder=-30;/* 맵 가장자리 어둠은 안뜰 바닥 그림보다 먼저 */const g=r3.hospitalRoofMeshR2?.geometry,ix=g?.index;if(!z?.open?.length||!ix||g.userData.r1740Open)return;g.userData.r1740Open=true;const p=g.attributes.position,L=z.open,keep=[];
+ for(let i=0;i+2<ix.count;i+=3){const t=[ix.getX(i),ix.getX(i+1),ix.getX(i+2)];if(!L.some(([x0,y0,x1,y1])=>t.every(j=>{const x=p.getX(j),y=p.getZ(j);return x>=x0-.01&&x<=x1+.01&&y>=y0-.01&&y<=y1+.01;})))keep.push(...t);}
+ if(keep.length<ix.count){g.setIndex(keep);stats.unroofed=(stats.unroofed||0)+(ix.count-keep.length)/3;}}
+if(C?.ensureHospitalRoofsR2){const base=C.ensureHospitalRoofsR2;C.ensureHospitalRoofsR2=function(...a){const out=base.apply(this,a);try{const r=now();if(r)unroof(this,specOf(r));}catch(e){fail(e);}return out;};}
 //  방마다 다른 벽 [그림, x0,y0,x1,y1]: 이 네모 안에 선 벽 토막의 네 옆면만 그 그림으로 입힌다(윗면·길·판정은 그대로).
 //   그림마다 바탕 벽 재질을 하나씩 떠서 쓰고, 영웅을 가려 비쳐 보이는 벽(엔진이 따로 뜬 재질)은 그림만 바꾼다.
 const SIDE=i=>i===0||i===1||i===4||i===5;

@@ -111,7 +111,7 @@
   const apply=image=>{if(r.stoneMaterial!==stone||r.disposed)return;const floor=cell(r,image,0),face=cell(r,image,1024);
    for(const m of[stone,back])if(m){m.map=floor;m.needsUpdate=true;}if(wall){wall.map=face;wall.needsUpdate=true;}
    // R107: palace-garden walls are clipped hedges (ChatGPT-painted hedge face), not rock faces.
-   if(wall&&art.r81Environment==='garden')hedgeFace(r,wall);
+   if(wall&&art.r81Environment==='garden'&&!/r1740/.test(art.r118Tiles?.dir||'')/* R1740: 제 벽 그림이 있는 홀에는 덤불을 입히지 않는다 */)hedgeFace(r,wall);
    const p=spec.palette;for(const[name,key]of[['stoneMaterial','floor'],['wallMaterial','wall'],['wallCapMaterial61','cap'],['regionalTrimMaterial55','edge']])r[name]?.color?.setHex?.(p[key]);r.r99GroundKind=spec.kind;stats.paints=(stats.paints||0)+1;};
   const row=groundImage(spec.kind);row.ready?apply(row.image):row.waiters.push(apply);}
  const spatialBase=C.createSpatial;

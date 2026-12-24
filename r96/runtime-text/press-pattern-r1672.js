@@ -230,8 +230,8 @@ function plan(st,m,e,goal,dt,h){const q=m.q,t=T(),d=hyp(e,h),sp=spellOn(st,e,t);
  let g=null;if(d>3.2&&Math.hypot(goal.x-h.x,goal.y-h.y)<.3){if(q.form==='file'&&m.i>0){let p=null;for(const o of q.members)if(alive(o)&&shown(o)&&st.by.get(o)?.i<m.i&&(!p||st.by.get(o).i>st.by.get(p).i))p=o;if(p&&hyp(p,h)<d-.4&&hyp(p,e)>1.1&&sees(e,p,st.r))g={x:p.x,y:p.y};}
   else{const o=offsetOf(st,m,e,h,t);if(o)g={x:h.x+o.x,y:h.y+o.y};}}
  return{goal:g,k};}
-/* 올가미가 조이는 중인가: 깨어난 지 5초 안의 쏘는 적이 아직 쏠 거리(3.6칸) 밖이면 참. 이동안만 R1053 의 거리 띠(제자리)를 쉬고 고리째 걸어 들어온다 */
-const CLOSE={sec:5,to:3.6};
+/* 올가미가 조이는 중인가: 깨어난 지 5초 안의 쏘는 적이 아직 고리 거리(3.9칸) 밖이면 참(3.6 이면 옆 몹에 밀려 3칸 안으로 들어올 때가 있다). 이동안만 R1053 의 거리 띠(제자리)를 쉬고 고리째 걸어 들어온다 */
+const CLOSE={sec:5,to:3.9};
 function closing(e){const st=cur;if(!st||st.calm||st.r!==here())return false;const m=st.by.get(e),q=m?.q,h=hero();return !!(q&&h&&q.awake&&q.form==='noose'&&T()-q.wokeAt<CLOSE.sec&&hyp(e,h)>CLOSE.to);}
 /* 집결 chain: 여섯씩 한 패가 나서고, 하나만 남거나 6초가 지나면 다음 패 */
 function lineOf(st,q,t){if(q.turnAt===undefined){q.turnAt=q.wokeAt;q.turn=0;}const live=q.members.filter((e,i)=>Math.floor(i/6)===q.turn&&alive(e)).length;if((live<=1||t-q.turnAt>6)&&q.turn<Math.floor((q.members.length-1)/6)){q.turn++;q.turnAt=t;}return q.turn;}
