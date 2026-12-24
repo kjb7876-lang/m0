@@ -494,6 +494,7 @@ const KINDS={fallenKnight:{name:'타락천사 기사',zone:'last301',old:'r1410:
  bloodhunter:{name:'핏빛 수호로 추격자',zone:'dist03',glb:'assets/r1590/dist03-boss-bloodhunter.glb',fit:2.56,pace:.9,size:/458-crimson-path-pursuer|mb-dist03/,melee:['atk1','atk2'],cast:'cast',box:5.8,mid:1.3,tight:3.5,max:1536,ash:[2.35,1.05],hold:3.8,gone:'saturate(.95) contrast(1.03)'}};
 // 부별 표(boss3d-kinds-*.js, R1821): 보스를 여러 갈래에서 만들어도 부딪히지 않게 부마다 따로 적고 여기서 합친다. 망가진 줄은 건너뛰고, 이미 있는 이름표는 덮어쓰지 않는다.
 //  room: 이야기 방이 아닌 곳(사몽 등)에 나오는 보스가 설 방을 고르는 물음(없으면 이야기 방에서만).
+//  who: 이름이 똑같은 일반 몹이 함께 나오는 지역에서 이 적이 그 보스인지 고르는 물음(없으면 이름만 본다).
 for(const q of [].concat(window.__STORYWORLD_BOSS3D_KINDS__||[]))if(q&&typeof q==='object')for(const [id,k] of Object.entries(q))if(!Object.prototype.hasOwnProperty.call(KINDS,id)&&k&&k.name&&typeof k.name==='string'&&k.glb&&typeof k.glb==='string'&&k.zone&&Number(k.fit)>0&&typeof k.size?.test==='function'&&k.melee?.length&&k.cast)KINDS[id]=k;
 const NOT_BODY=/(^|[\/_.-])(fx|vfx|pixelfx|effects?|sigil|telegraph|smoke|spark|blood|proj|projectile|bullet|beam|aura|halo|shadow|icon|bar)([\/_.-]|$)/i;
 const GHOST=['r350:ghost:','r448:ghost:','r448:over:'];
@@ -519,7 +520,7 @@ const ELSE=Object.keys(KINDS).filter(id=>typeof KINDS[id].room==='function'),ope
 const wanted=id=>on()&&(!KINDS[id].opt||said()>0);
 /** 지금 하고 있는 공격(없으면 null) */
 const doing=e=>e.attack&&!e.attack.storyWorldPose5?e.attack:e.r61Action||(Number(e.rangedWindup)>0?'rw':null);
-const kindOf=e=>{if(!e||!on())return null;for(const n of new Set([full(e.name),base(e.name)]))/* 숫자로만 갈리는 보스(상위수문장 49·50)가 있어 온이름을 먼저 본다 */for(const id of BY[n]||[])if(here(id)&&wanted(id))return id;return null;};
+const kindOf=e=>{if(!e||!on())return null;for(const n of new Set([full(e.name),base(e.name)]))/* 숫자로만 갈리는 보스(상위수문장 49·50)가 있어 온이름을 먼저 본다 */for(const id of BY[n]||[])if(here(id)&&wanted(id)&&(typeof KINDS[id].who!=='function'||KINDS[id].who(e)))return id;return null;};
 const live={};// 종류 → {state, g, A, mat, ...}
 let T=null,host=null,mods=null;
 const modules=()=>mods||(mods=Promise.all([import('./vendor/three/examples/jsm/loaders/GLTFLoader.js'),import('./vendor/three/examples/jsm/libs/meshopt_decoder.module.js')]).then(async([a,b])=>{await b.MeshoptDecoder.ready;return {GLTFLoader:a.GLTFLoader,D:b.MeshoptDecoder};}));
