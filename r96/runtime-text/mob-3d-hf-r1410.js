@@ -312,7 +312,14 @@ function create(eid,kindId){
   if(!LOOP.has(pose)){a.setLoop(T.LoopOnce,1);a.clampWhenFinished=true;}actions[pose]={a,clip};}
  const i={id:eid,kind:kindId,g,model,meshes,mixer,actions,pose:'idle',poseT:0,w:{idle:1},yaw:NaN,lastT:NaN,seen:-1,x:0,y:0,h:0,deadAt:null,flash:0,visible:false,order:NaN,hs:[],target:NaN};
  stats.created++;return i;}
-function dispose(i){try{i.g.removeFromParent();i.mixer.stopAllAction();i.mixer.uncacheRoot(i.model);}catch(e){fail(e);}
+// R1791: 쓰러진 몸이 한 장면에 툭 없어지지 않게 마지막 FADE_OUT 초 동안 옅어진다. 재질은 같은 종류끼리 함께 쓰므로 그 몹의 복사본만 옅게 한다(셰이더 손질과 묶음 열쇠를 옮겨 새로 굽지 않는다).
+const FADE_OUT=.4,fadeLevel=left=>Number.isFinite(left)?Math.max(0,Math.min(1,left/FADE_OUT)):1;
+function fadeBody(i,f){
+ if(f>=1){if(i.own){for(const [o,m] of i.own.base)o.material=m;for(const c of i.own.mats.values())c.dispose();i.own=null;}return;}
+ if(!i.own){const mats=new Map(),own=m=>{let c=mats.get(m);if(!c){c=m.clone();c.onBeforeCompile=m.onBeforeCompile;c.customProgramCacheKey=m.customProgramCacheKey;mats.set(m,c);}return c;};
+  i.own={mats,base:i.meshes.map(o=>[o,o.material])};for(const o of i.meshes)o.material=Array.isArray(o.material)?o.material.map(own):own(o.material);}
+ for(const [m,c] of i.own.mats)c.opacity=m.opacity*f;}
+function dispose(i){try{fadeBody(i,1);i.g.removeFromParent();i.mixer.stopAllAction();i.mixer.uncacheRoot(i.model);}catch(e){fail(e);}
  /* R1402: SU.clone 은 몹마다 새 Skeleton 을 만들고 렌더러가 그 뼈 텍스처(GPU)를 만든다 — 몹이 사라질 때 놓아 준다(공유 지오메트리·재질은 그대로). */
  try{const sk=new Set();i.model.traverse(o=>{if(o.isSkinnedMesh&&o.skeleton)sk.add(o.skeleton);});for(const s of sk)s.dispose();}catch(e){fail(e);}
  inst.delete(i.id);stats.disposed++;}
@@ -409,6 +416,7 @@ function animate(i,e,dead,t,alpha){
   else if(k===pose){const d=A.clip.duration;
    const tt=k==='death'&&e?.deadAt!=null?Math.max(0,t-Number(e.deadAt)):k==='attack'?(STRIKE[i.kind]?strikeTime(i,e,d,STRIKE[i.kind],dt):i.poseT%(d+.25)):i.poseT;A.a.time=Math.min(d*.999,tt);}}
  if(!window.__STORYWORLD_MOB3D_STYLE_R1325__?.hold?.(i,t))i.mixer.update(0);
+ fadeBody(i,dead?fadeLevel((window.__STORYWORLD_BOSS_LIFE_R1484__?.deathHold?.(i,DEATH_HOLD)??DEATH_HOLD)-(t-i.deadAt)):1);
  i.g.visible=Math.max(0,Math.min(1,alpha))>.02;i.visible=i.g.visible;
 }
 // 투영 상자 계산은 근사라(실측 약 .8배) 걷기·쉬기 자세일 때 가끔 실제 꼭짓점을 비춰 재고, 2D 보이는 키와의 비를 천천히 보정한다.
@@ -485,7 +493,7 @@ function inspect(){const list=[...inst.values()];return {revision:REV,on,active:
  shown:list.filter(i=>i.visible).length,instances:list.map(i=>({id:i.id,kind:i.kind,pose:i.pose,visible:i.visible,target:Number.isFinite(i.target)?Math.round(i.target):null,yaw:Number.isFinite(i.yaw)?+i.yaw.toFixed(3):null})),stats:{...stats},lastError,paths:JSON.parse(JSON.stringify(seenPaths))};}
 // 검사용: 표의 종류를 모두 미리 읽는다(실제 플레이에서는 그 몹이 처음 보일 때 읽음).
 function preload(){if(!T){const r=currentHost();if(r)T=r.T;}for(const id of Object.keys(KINDS))load(id);return Object.keys(KINDS).length;}
-window.__STORYWORLD_MOB3D_R1410__=Object.freeze({revision:REV,kinds:Object.freeze(Object.fromEntries(Object.entries(KINDS).map(([k,v])=>[k,v.glb]))),names:Object.freeze(Object.fromEntries(Object.entries(KINDS).map(([k,v])=>[k,v.name]))),on:()=>on,set,inspect,measure,preload,eyeMatrix,turn,shells,warm:id=>{try{if(!T){const r=currentHost();if(r)T=r.T;}if(!KINDS[id]||!KINDS[id].glb)return false;load(id);return true;}catch(_){return false;}},kindOf:id=>memo.get(String(id))||null,strikeTime,
+window.__STORYWORLD_MOB3D_R1410__=Object.freeze({revision:REV,kinds:Object.freeze(Object.fromEntries(Object.entries(KINDS).map(([k,v])=>[k,v.glb]))),names:Object.freeze(Object.fromEntries(Object.entries(KINDS).map(([k,v])=>[k,v.name]))),on:()=>on,set,inspect,measure,preload,eyeMatrix,turn,shells,fadeLevel,fadeBody,warm:id=>{try{if(!T){const r=currentHost();if(r)T=r.T;}if(!KINDS[id]||!KINDS[id].glb)return false;load(id);return true;}catch(_){return false;}},kindOf:id=>memo.get(String(id))||null,strikeTime,
  /* R1316 등 다른 오버레이가 같은 몹을 겹쳐 그리지 않게: 이 오버레이가 켜져 있고 이름이 표에 있으면 true(이 세 종류는 모두 보스 표시라 false) */
  takes:e=>{try{if(!e||!active())return false;const n=baseName(e.name);return !e.boss&&(BY_NAME.has(n)||BY_NAME.has(n.replace(/\s+우두머리$/,'')));}catch(_){return false;}}});
 })();

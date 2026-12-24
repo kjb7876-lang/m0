@@ -17827,13 +17827,19 @@
     "assets/sw38/slayer-hit-2.mp3",
     "assets/sw38/slayer-launch-1.mp3",
     "assets/sw38/slayer-launch-2.mp3",
-    "assets/r1808/mudback-spider.glb",
-    "assets/r1809/bog-spellbinder.glb",
+    "assets/r1313/hwando-r1583.glb",
+    "assets/r1583/hwando-3d.glb",
+    "assets/r1583/hwando-hood.bin",
+    "hero-feet-r1582.js",
+    "hwando-body-r1583.js",
+    "hwando-motion-r1581.js",
     "assets/r1791/dist00-root-tracker.glb",
     "assets/r1792/dist01-ash-moth.glb",
     "assets/r1793/dist01-violet-eggkeeper.glb",
     "assets/r1806/dist00-root-retainer.glb",
-    "assets/r1807/dist00-erosion-sentry.glb"
+    "assets/r1807/dist00-erosion-sentry.glb",
+    "assets/r1808/mudback-spider.glb",
+    "assets/r1809/bog-spellbinder.glb"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -18908,5 +18914,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "3fac92cf0c3abb8929a3a6be2649f807da53a78b41cd558643416589b162e53e"
+  "runtimeManifestSHA256": "85a95f1e4cd124d66682a5e59209f9cb7e830fed517b5e0966eda7ba9ec0f46e"
 }
