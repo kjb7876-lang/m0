@@ -80,6 +80,9 @@ def fonts():
     import json, re, subprocess
     names = ''.join(sum(json.loads((ROOT / 'r96/qa/r2066/region-names.json').read_text()), []))
     src = ''.join(re.findall('[가-힣]', ''.join(p.read_text() for p in sorted((ROOT / 'r96/client-source').glob('first-*-r20*.js')))))
+    # 오프닝 위에 얹는 프롤로그 원문(R2067) — 정본 자료에서 바로 읽는다
+    canon = (ROOT / 'r96/client-source/story-canon-r106-data.js').read_text(); tale = json.loads(re.search(r'"prologue":(\{.*?\})', canon, re.S).group(1))
+    src += tale['pre'] + tale['post']
     ascii_ = ''.join(map(chr, range(32, 127))) + '·—–…×+←→↑↓“”‘’'
     for out, font, text in (('ink', 'EastSeaDokdo-Regular', names + '이지노말하드기억을 잇는 중' + ascii_), ('face', 'NanumMyeongjo-Bold', names + FACE + src + ascii_)):
         chars = ''.join(sorted(set(text) - {'\n'})); f = OUT / f'{out}.woff2'

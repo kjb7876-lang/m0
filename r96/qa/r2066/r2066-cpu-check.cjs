@@ -1,6 +1,6 @@
 'use strict';
 // R2066 첫 화면·불러오는 화면·난이도 창: 빌드 연결 · 자산과 출처 · 글꼴에 쓰는 글자가 다 있는지 · 난이도 숫자가 엔진 값과 같은지 · 금지 규칙.
-const fs=require('fs'),path=require('path'),vm=require('vm'),crypto=require('crypto'),zlib=require('zlib');
+const fs=require('fs'),path=require('path'),vm=require('vm'),crypto=require('crypto');
 const ROOT=path.resolve(__dirname,'../../..'),R=path.join(ROOT,'r96');let n=0,bad=0;
 const ok=(c,m,d)=>{n++;if(!c){bad++;console.log('FAIL',m,d!==undefined?JSON.stringify(d).slice(0,300):'');}else console.log('ok  ',m);};
 const rd=f=>{try{return fs.readFileSync(f,'utf8');}catch(_){return'';}},sha=f=>crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex');
@@ -33,10 +33,7 @@ for(const f of ['logo.webp','ink.woff2','face.woff2']){const p=path.join(A,f),re
 ok(fs.existsSync(path.join(A,'OFL.txt'))&&/SIL OPEN FONT LICENSE/i.test(rd(path.join(A,'OFL.txt')))&&rows.has('assets/r2066/OFL.txt'),'글꼴 사용 허가문');
 ok(total>0&&total<420e3,'처음에 받는 그림·글꼴 합 420KB 아래',total);
 // ⑤ 글꼴에 화면 글자가 모두 있음(cmap 을 직접 읽음)
-function cmap(f){const b=fs.readFileSync(f),num=b.readUInt16BE(12),comp=b.readUInt32BE(20);let o=48;const KT='cmap head hhea hmtx maxp name OS/2 post cvt  fpgm glyf loca prep CFF  VORG EBDT EBLC gasp hdmx kern LTSH PCLT VDMX vhea vmtx BASE GDEF GPOS GSUB EBSC JSTF MATH CBDT CBLC COLR CPAL SVG  sbix acnt avar bdat bloc bsln cvar fdsc feat fmtx fvar gvar hsty just lcar mort morx opbd prop trak Zapf Silf Glat Gloc Feat Sill'.match(/.{4}(?: |$)/g).map(s=>s.slice(0,4));
- const v=()=>{let r=0;for(let i=0;i<5;i++){const c=b[o++];r=r*128+(c&127);if(!(c&128))return r;}return r;};const tb=[];for(let i=0;i<num;i++){const fl=b[o++],k=fl&63,tag=k===63?b.toString('latin1',o,o+=4):KT[k],ver=fl>>6,ol=v(),nul=(tag==='glyf'||tag==='loca')?ver!==3:ver!==0;tb.push({tag,len:nul?v():ol});}
- const raw=zlib.brotliDecompressSync(b.subarray(o,o+comp));let q=0;for(const x of tb){if(x.tag==='cmap'){const c=raw.subarray(q,q+x.len),set=new Set();for(let i=0;i<c.readUInt16BE(2);i++){const at=c.readUInt32BE(4+i*8+4),fm=c.readUInt16BE(at);if(fm===4){const s=c.readUInt16BE(at+6)/2;for(let j=0;j<s;j++){const e=c.readUInt16BE(at+14+j*2),a=c.readUInt16BE(at+16+s*2+j*2);for(let u=a;u<=e&&u<65535;u++)set.add(u);}}else if(fm===12){const g=c.readUInt32BE(at+12);for(let j=0;j<g;j++){for(let u=c.readUInt32BE(at+16+j*12);u<=c.readUInt32BE(at+20+j*12);u++)set.add(u);}}}return set;}q+=x.len;}return new Set();}
-const miss=(f,s)=>{const m=cmap(path.join(A,f));return [...new Set(s)].filter(c=>c.trim()&&!m.has(c.codePointAt(0))).join('');};
+const miss=(f,s)=>require('./cmap.cjs').miss(path.join(A,f),s);
 const names=JSON.parse(rd(path.join(__dirname,'region-names.json'))).map(x=>x.join('')).join('');ok(names.length>200&&miss('ink.woff2',names)==='','지역 이름 64곳 글자가 붓글씨 글꼴에 다 있음',miss('ink.woff2',names));
 const strs=(src.replace(/^\s*\/\/.*$/gm,'').match(/[가-힣]/g)||[]).join('');ok(miss('face.woff2',strs+names)==='','코드 안 화면 글자가 본문 글꼴에 다 있음',miss('face.woff2',strs+names));
 // ⑥ 규칙
