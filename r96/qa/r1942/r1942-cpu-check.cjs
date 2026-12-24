@@ -22,7 +22,7 @@ const B={
   hide:{},at:{atk2:.86},hit:{atk1:{re:/^sp$/,near:1.4,far:2.3,low:.35,high:1.25},atk2:{re:/^sp$/,near:1.2,far:2.2,low:.55,high:1.30}},
   worn:{it:/^msk$/,on:'msk',base:'head',at:[0,.0,0],keep:.035,free:'death',off:.25},grip:{it:'sp',hand:'handR',keep:.02,free:'death',lie:.12},both:[['atk1',.66],['atk1',.86],['cast',.74]],kneel:{top:1.35,ratio:.80,head:1.2},head:/^head$/},
  // 미카엘라: 두 손목이 검은 매듭에 묶여 등 뒤의 문들을 붙들고 있다. 서 있거나 걷는 동안 두 손이 어깨 아래로 내려오지 않고, 바늘은 찌를 때만 돋고, 마지막에만 매듭이 풀려 무릎을 꿇고 두 손을 내린다
- '미카엘라':{/* 화면 키(점): 실제 게임을 같은 자리에서 찍어 잰 2D 키와, fit 이 2.58 일 때의 새 3D 키 */px:{id:'michaela',two:149,at:[2.58,110]},glb:'assets/r1590/samong-m-boss-michaela.glb',clips:['idle','walk','turn','atk1','atk2','cast','hit','death'],loops:['idle','walk','turn'],
+ '미카엘라':{pierce:{clip:'atk1',at:.86,from:'ndl',to:'ndt',target:2.98},/* 화면 키(점): 실제 게임을 같은 자리에서 찍어 잰 2D 키와, fit 이 2.58 일 때의 새 3D 키 */px:{id:'michaela',two:149,at:[2.58,110]},glb:'assets/r1590/samong-m-boss-michaela.glb',clips:['idle','walk','turn','atk1','atk2','cast','hit','death'],loops:['idle','walk','turn'],
   hide:{},at:{atk2:.86},hit:{atk1:{re:/^ndt$/,near:1.2,far:2.0,low:.75,high:1.45},atk2:{re:/^hand[RL]$|^(ix|md|rg|pk)\d[RL]$/,near:.75,far:1.6,low:.3,high:1.2}},
   held:{re:/^hand[RL]$/,clips:['idle','walk','turn'],y:1.22,free:'death',low:.75},grow:{re:/^ndt$/,root:/^ndl$/,clip:'atk1',out:.25,shut:.05},kneel:{top:1.15,ratio:.70,head:1.05},head:/^head$/},
  // 검은 고리: 여덟 조각으로 갈라지는 태엽 고리. 덫처럼 엎어질 때 구멍 자리가 비어 영웅이 갇히고, 망치 공격은 죔쇠가 앞 바닥에 닿고, 되감는 기술은 돌던 조각이 닿는 순간 제자리로 돌아온다. 도는 톱니는 이 수만큼 돌아간 채 이어져도 같은 모습이다
@@ -86,6 +86,8 @@ const B={
   if(k.round){const H=pick(all.idle[0],k.head),e=i=>max(H,p=>p[i])-min(H,p=>p[i]);ok(e(2)/e(0)>=k.round,t('꽃다발이 옆에서 봐도 둥금(앞뒤 길이/좌우 길이)'),r2(e(2)/e(0)));}
   if(k.gown){const e=(P,i)=>{const Q=pick(P,/^k\d+c$/);return max(Q,p=>p[i])-min(Q,p=>p[i]);},i0=Math.max(...all.idle.map(P=>e(P,0))),z0=Math.max(...all.idle.map(P=>e(P,2))),z1=Math.max(...all.walk.map(P=>e(P,2)));ok(i0<=k.gown.idle&&z1/z0<=k.gown.walk,t('치마가 너무 퍼지지 않음(선 폭 m, 걸을 때 앞뒤가 늘어난 배)'),[r2(i0),r2(z1/z0)]);}
   if(k.both){const q=k.both.map(([c,t9])=>{pose(c,t9);return r2(far('handL','sp'));});ok(q.every(x=>x<.34),t('두 손으로 칼자루를 쥠(왼손과 칼 사이 m)'),q);}
+  if(k.pierce){const q=k.pierce,sc=q.target/ROWS9[k.px.id].fit,z=1.47/sc,foot=-.30/sc,H=1.68/sc;pose(q.clip,q.at);const W9=n=>new T.Vector3().setFromMatrixPosition(X[0].skeleton.bones.find(b=>b.name===n).matrixWorld),A=W9(q.from),B9=W9(q.to),u=(z-A.z)/(B9.z-A.z),y=(A.y+(B9.y-A.y)*u-foot)/H;/* 화면에서 영웅이 서는 자리에서 찌르는 날의 높이(영웅 키 = 1) */
+   ok(u>0&&u<1&&y>.35&&y<.82,t('찌르는 날이 영웅의 가슴께를 지남(머리 위로 지나가지 않음)'),{높이:r2(y),날에서:r2(u)});}
   if(k.sleeve){const q=k.sleeve,P=pose('idle',0),W9=n=>new T.Vector3().setFromMatrixPosition(X[0].skeleton.bones.find(b=>b.name===n).matrixWorld),gaps={};/* 어깨에서 팔꿈치 쪽으로 가며 팔 둘레를 천이 감싸는지: 가장 크게 빈 각 */
    for(const [a9,b9] of q.arms){const A=W9(a9),D=W9(b9).sub(A),L9=D.length();D.normalize();const e1=new T.Vector3().crossVectors(D,new T.Vector3(0,0,1)).normalize(),e2=new T.Vector3().crossVectors(D,e1);
     gaps[a9]=q.at.map(t=>{const as=[];P.forEach((p,i)=>{if(own[i]!==a9&&own[i]!==a9.replace('arm','lif'))return;v.set(...p).sub(A);const h=v.dot(D);if(Math.abs(h-t*L9)>.035)return;v.addScaledVector(D,-h);const r=v.length();if(r<.13&&r>.02)as.push(Math.atan2(v.dot(e2),v.dot(e1))*180/Math.PI);});as.sort((x,y)=>x-y);return as.length<3?360:Math.round(Math.max(...as.map((x,i)=>i?x-as[i-1]:x+360-as.at(-1))));});}
