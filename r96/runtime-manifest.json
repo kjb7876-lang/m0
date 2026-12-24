@@ -34789,18 +34789,18 @@
     },
     {
       "path": "assets/r1590/hando02-boss-core-carrier.glb",
-      "bytes": 1339976,
-      "sha256": "d4e6adfca9f25a8ea254ced2548af026cdb70cd80d20c2c0cb1d6699d128156d"
+      "bytes": 1339980,
+      "sha256": "934e80f140b34b1fd0541d6a782f17ff999e18b2814e58f464a7e311975fed1c"
     },
     {
       "path": "assets/r1590/hando03-boss-nightmare-king.glb",
-      "bytes": 1429800,
-      "sha256": "e1b4550d31f09971c81b909061fb7042d6ba6c68519ef18836cee1c22ae80dc9"
+      "bytes": 1429780,
+      "sha256": "281a76f0124c4a08935254c10e885ba0f7e809e6927c1db158e13aaad0be745d"
     },
     {
       "path": "assets/r1590/hando03-boss-phantom-replica.glb",
-      "bytes": 1172280,
-      "sha256": "edb78759fb66c89b77db11da98b93306aae479aaafab5974124a88c314064993"
+      "bytes": 1174960,
+      "sha256": "a94f6e7d778efb4aa6bfaea44a4a87f13a73a195d77e250eb6e6e34db5828621"
     },
     {
       "path": "assets/r1590/l301-boss-fallen-knight.glb",
@@ -34809,8 +34809,8 @@
     },
     {
       "path": "assets/r1590/murder01-boss-wrong-way-witness.glb",
-      "bytes": 1543844,
-      "sha256": "59b8e8fab55c5bd8457fbe4406807a49f9f2b805e1c2865826b2c24e31397e44"
+      "bytes": 1543816,
+      "sha256": "54a8516c11e77882bc8171f46a8be3c2ceba2612b99aa1b44ea95b90a05a96ca"
     },
     {
       "path": "assets/r1590/murder03-boss-rooftop-custodian.glb",
@@ -94569,7 +94569,7 @@
     }
   ],
   "fileCount": 18913,
-  "totalBytes": 2568082932,
+  "totalBytes": 2568085568,
   "webHTMLSha256": "8e701c509f5387d4608f44fa0355b97528114ab192163328400a79c1fdc273ec",
   "largest": [
     {
