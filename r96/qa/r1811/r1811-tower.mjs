@@ -39,7 +39,9 @@ try{
    const s=await p.evaluate(([w,l])=>window.__r1811.run(w,l),[want,limit]);await p.waitForTimeout(320);await p.screenshot({path:`${OUT}/tower-${hero}-${tag}.png`});shots++;
    // 탑은 effect 명령을 자기 빌보드 판(r1431-fx:air)으로 옮겨 그린다. 엔진 rows에는 남지 않는다.
    const q=await planes();ok(s&&q.beast.length>0,'탑 '+hero+' '+tag+' 영물 판 '+JSON.stringify(q));
-   if(tag==='4-strike'||tag==='5-burst'){const {px,noise}=await seen();ok(px>800,'탑 '+hero+' '+tag+' 화소 '+px+' 배경 흔들림 '+noise);console.log('탑 화소 '+hero+' '+tag+' '+px+' '+noise);}}
+   if(tag==='4-strike'||tag==='5-burst'){const {px,noise}=await seen();const need=tag==='4-strike'?800:400;
+    // 닿는 순간은 또렷해야 하고(0.1초 전), 그 뒤에는 탑에서 몸 자리를 오려 낼 수 없어 R1369 규칙(몸 위 0.3 안팎)대로 옅어진다. 옅어진 뒤에는 아직 보이는지만 본다.
+    ok(px>need,'탑 '+hero+' '+tag+' 화소 '+px+' 배경 흔들림 '+noise);console.log('탑 화소 '+hero+' '+tag+' '+px+' '+noise);}}
  }catch(e){ok(false,'탑 '+hero+' STOP '+String(e?.message||e).replace(/\s+/g,' ').slice(0,240));}}
  // ② 완전 3D
  const T='window.__STORYWORLD_TOWER_FULL3D_R1487__';await p.evaluate(async()=>{window.__STORYWORLD_PERSONA_HERO_R1113__.setForm(false);await ensureImages(heroPaths('hunter'));player.hero='hunter';tick=window.__r1811.live;});await p.evaluate(T+'.enter3d()');
