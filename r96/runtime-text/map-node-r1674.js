@@ -39,8 +39,8 @@ const states=new WeakMap();
 function trail(points){const out=[];let s=0;for(let i=1;i<points.length;i++){const a=points[i-1],b=points[i],d=hyp(a,b);if(!(d>1e-6))continue;const tx=(b.x-a.x)/d,ty=(b.y-a.y)/d,n=Math.max(1,Math.round(d/.5));for(let k=0;k<n;k++)out.push({x:a.x+(b.x-a.x)*k/n,y:a.y+(b.y-a.y)*k/n,s:s+d*k/n,tx,ty});s+=d;}
  const z=points[points.length-1],l=out[out.length-1];if(l&&z)out.push({x:z.x,y:z.y,s,tx:l.tx,ty:l.ty});return out;}
 /* free(x,y): 설 수 있는가 · open(a,b): 길에서 보이는가 · foes 잠든 적 · keep [{x,y,min}] 비켜 설 것 · draw 앞쪽 분대가 이 칸 안이면 좋다(멎음·꾐은 곧 만날 적이 있어야 쓸모가 있다. 지나온 분대는 이미 쓰러졌을 테니 세지 않는다) */
-/* 화면에서 큰 조형물·등불(tall [{x,y,h}])의 바로 앞이면 이름표와 그림이 한 덩어리로 겹치고, 바로 뒤면 가려진다. 2 = 가려짐, 1 = 겹침. half 는 장치 그림의 반폭, reach 는 뒤쪽을 살피는 거리(장치 키 + 이름표: 키 큰 장치는 그만큼 멀리 선 낮은 물건까지 덮는다) */
-function veil(x,y,tall,half=44,reach=104){let v=0;for(const q of tall){const w=half+Math.max(24,Math.min(q.h*.56,q.h*.45+8)),dx=Math.abs((q.x-x)-(q.y-y))*32,dy=((q.x-x)+(q.y-y))*16;if(dx>=w)continue;const side=Math.min(1,(w-dx)/16);if(dy>0?dy<q.h*.92:dy>-reach)v+=side*(dy>0?2:1);}return v;}
+/* 화면에서 큰 조형물·등불(tall [{x,y,h,up}])의 바로 앞이면 이름표와 그림이 한 덩어리로 겹치고, 바로 뒤면 가려진다. 2 = 가려짐, 1 = 겹침. half 는 장치 그림의 반폭, reach 는 뒤쪽을 살피는 거리(장치 키 + 이름표: 키 큰 장치는 그만큼 멀리 선 낮은 물건까지 덮는다) */
+function veil(x,y,tall,half=44,reach=104){let v=0;for(const q of tall){const w=half+Math.max(24,Math.min(q.h*.56,q.h*.45+8)),dx=Math.abs((q.x-x)-(q.y-y))*32,dy=((q.x-x)+(q.y-y))*16,foot=dy-(q.up||0)/* 매달린 것은 그만큼 위에 그려진다 */;if(dx>=w)continue;const side=Math.min(1,(w-dx)/16);if(foot>-reach&&(dy<=0||foot<q.h*.92))v+=side*(dy>0?2:1);}return v;}
 /* 3D 화면은 그림을 카메라 쪽으로 세운 판으로 그려 윗부분이 뒤(-x-y)로 눕는다. 발밑이 비어 있어도 뒷벽이 가까우면 몸이 벽에 묻힌다. sunk(x,y) = 그림 넓이 가운데 벽 속에 든 비율, 3%를 넘는 자리는 다른 자리가 없을 때만 쓴다 */
 const SUNK=.03,PLATE=.42;
 function plate(cells,half=PLATE){const q=Math.SQRT1_2,out=[];for(let j=0;j<14;j++)for(let i=0;i<10;i++){const s=((i+.5)/5-1)*half*cells,h=(j+.5)/14*cells;out.push([s*q-.5*q*h,-s*q-.5*q*h,Math.sqrt(3)/2*h]);}return out;}
@@ -67,7 +67,7 @@ function place(st){const r=st.r,L=r.exploration,en=L?.entry||r.r72Entry||st.from
  const set=dr?null:G(()=>window.__STORYWORLD_STORY_SET_R1740__?.device?.(r.id),null),given=set&&typeof set.before==='string'?set:null;let at=null;
  if(given&&fin(given.x+given.y)&&isFree(given.x,given.y,.3)){let s=0,b=1e9;for(const w of st.way){const d=hyp(w,given);if(d<b){b=d;s=w.s;}}at={x:given.x,y:given.y,s};}
  if(!at){const near=standing(r),keep=near.map(q=>({x:q.x,y:q.y,min:Math.max(roomy||1.95,(Number(q.radius)||0)+1.4)}));for(const d of L?.worldR74?.doors||[])if(d&&fin(d.x+d.y))keep.push({x:d.x,y:d.y,min:3.4});for(const e of foes)if(e.spawnState!=='active')keep.push({x:e.x,y:e.y,min:4});/* 숨어 있다가 나타나는 적 */
-  const tall=near.filter(q=>q.visible!==false||!r.props.includes(q)).map(q=>({x:q.x,y:q.y,h:drawnHeight(q)})).filter(q=>q.h>=60);
+  const tall=near.filter(q=>q.visible!==false||!r.props.includes(q)).map(q=>({x:q.x,y:q.y,h:drawnHeight(q),up:Number(q.up)||0})).filter(q=>q.h>=60);
   for(const k of ['__STORYWORLD_VISUAL_R92__','__STORYWORLD_VISUAL_R91__'])for(const v of G(()=>window[k]?.lightPoints?.(),null)||[])if(v&&fin(v.x+v.y)){keep.push({x:v.x,y:v.y,min:1.6});tall.push({x:v.x,y:v.y,h:LAMP});}
   for(const e of dr?statues(r):[])tall.push({x:e.x,y:e.y,h:Number(e.r170Tower.h)||170});
   for(const far of dr&&statues(r).length?[STATUE,3.2,0]:[0]){at=pick(st.way,g,{free:isFree,open,sunk,keep:far?[...keep,...statues(r).map(e=>({x:e.x,y:e.y,min:far}))]:keep,tall,half:Math.min(66,tallNess*(roomy?1:.46)),reach:Math.max(104,tallNess+20),draw:DRAW[st.node.effect],ahead:dr?14:0,deep:dr?4:0,/* 꿈의 벽은 높아 두 칸 앞의 벽도 장치를 가린다 */foes:foes.filter(e=>e.spawnState==='active')});if(at)break;}}

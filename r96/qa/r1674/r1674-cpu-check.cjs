@@ -115,6 +115,8 @@ if(src){const S=W().w.window.__STORYWORLD_REGION_SCORE_R1670__,NODES=Object.entr
   ok('뒤: 장치 키만큼 뒤에 선 물건까지 본다',veil(0,0,chair,44,142)>0,veil(0,0,chair,44,142));
   ok('뒤: 살피는 거리의 끝(142px)까지만 본다',at(-141)>0&&at(-142)===0&&at(-150)===0,[at(-141),at(-142),at(-150)]);
   ok('뒤: 거리를 주지 않으면 예전 104px 그대로, 앞쪽 규칙도 그대로',veil(0,0,chair)===0&&veil(0,0,[{x:1,y:1,h:73}],44,142)===veil(0,0,[{x:1,y:1,h:73}])&&veil(0,0,[{x:1,y:1,h:73}])===2);
+  /* 매달린 등(up = 바닥에서 띄운 px)은 그만큼 위에 그려진다: 발밑이 가까워도 장치보다 위에 떠 있으면 겹치지 않고, 앞쪽에서 장치 앞에 드리우면 가린다 */
+  {const hang=(d,up)=>veil(0,0,[{x:d/32,y:d/32,h:60,up}],44,142);ok('뒤: 매달린 등은 떠 있는 자리로 본다',hang(-99,100)===0&&hang(-99,0)>0&&hang(-30,100)>0&&hang(90,100)===2&&hang(-42,100)===0&&hang(-41,100)>0&&hang(170,100)===0,[hang(-99,100),hang(-99,0),hang(-30,100),hang(90,100),hang(-42,100),hang(-41,100),hang(170,100)]);}
   const way=trail([{x:0,y:0},{x:60,y:0}]),o={free:()=>true,open:()=>true},goal={x:60,y:0},base=pick(way,goal,o),tall=[{x:base.x-3.67,y:base.y-3.4,h:73}],v=pick(way,goal,{...o,tall,reach:142});
   ok('뒤: 뒤에 선 물건을 덮는 자리는 비켜 선다',veil(base.x,base.y,tall,44,142)>0&&veil(v.x,v.y,tall,44,142)===0&&Math.hypot(v.x-base.x,v.y-base.y)<6,[base,v]);}
  {const {trail,pick,plate}=W({zone:'dist03',scripts:[PRESS,FILE]}).N.pure,way=trail([{x:0,y:0},{x:60,y:0}]),o={free:()=>true,open:()=>true},goal={x:60,y:0},base=pick(way,goal,o),go=f=>pick(way,goal,{...o,sunk:f});
