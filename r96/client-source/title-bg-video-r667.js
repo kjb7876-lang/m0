@@ -14,7 +14,7 @@
 if(window.__STORYWORLD_TITLE_BG_R667__)return;
 const REV='R667-title-bg-video-2',KEY='storyworld.r667.titlebg',ID='r667t',SRC='assets/r667/title-video/loop.mp4',POSTER='assets/r667/title-poster.jpg';
 let prefs={on:true};try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');if(s&&typeof s.on==='boolean')prefs.on=s.on;}catch(_){}
-const stats={shown:0,hidden:0,plays:0,errors:0,rejects:0};let root=null,video=null,mode='idle',cdnFailed=false,localFailed=false,dead=false,lastError=null,want=false;
+const stats={shown:0,hidden:0,plays:0,errors:0,rejects:0};let root=null,video=null,mode='idle',cdnFailed=false,localFailed=false,dead=false,lastError=null,want=false,bigFailed=false;
 const q=(()=>{try{return new URLSearchParams(window.location?.search||'').get('title667');}catch(_){return null;}})();
 function allowed(){if(!prefs.on)return false;try{if(navigator.webdriver&&q!=='1')return false;}catch(_){}return true;}
 function stillOnly(){if(q==='still')return true;try{if(navigator.connection?.saveData)return true;}catch(_){}
@@ -42,6 +42,7 @@ function startVideo(url){if(!root||dead)return;releaseVideo();const v=document.c
 // 실패만 기록한다(R667b, Codex P2): 성공한 출처는 다음에 타이틀로 돌아왔을 때 다시 고른다. Cloudflare 실패 → GitHub 한 번 → 둘 다 실패면 정지 이미지.
 function onFail(url){const A=cdnApi();let isCdn=false;try{isCdn=!!A?.isCdn?.(url);}catch(_){}
  if(isCdn){cdnFailed=true;try{A.fail(url,'title video');}catch(_){}if(!localFailed){startVideo(SRC);return;}}
+ else if(/assets\/r2066\//.test(String(url))&&!bigFailed){bigFailed=true;releaseVideo();chooseAndStart();return;}
  else localFailed=true;
  dead=true;mode='poster';releaseVideo();if(root)root.classList.remove('playing');}
 function play(){const v=video;if(!v||document.hidden)return;stats.plays++;let p;try{p=v.play();}catch(e){p=Promise.reject(e);}
@@ -52,7 +53,7 @@ function play(){const v=video;if(!v||document.hidden)return;stats.plays++;let p;
 let deferred=false;
 // R615 태그가 이 스크립트보다 뒤에 붙어 있어도 쓰도록 API 가 아직 없으면 한 번만 다음 차례로 미룬다.
 function chooseAndStart(){if(!root||dead||video)return;const A=cdnApi();if(!A&&!deferred){deferred=true;setTimeout(chooseAndStart,0);return;}
- const go=()=>{if(!root||dead||video||!want)return;let u=SRC;try{if(A&&!cdnFailed){u=A.url(SRC)||SRC;}}catch(_){u=SRC;}
+ const go=()=>{if(!root||dead||video||!want)return;let big='';try{big=window.__STORYWORLD_FIRST_FACE_R2066__?.titleVideo?.()||'';}catch(_){}if(big&&!bigFailed){startVideo(big);return;}/* R2066: 큰 화면용으로 다시 뽑은 같은 장면 */let u=SRC;try{if(A&&!cdnFailed){u=A.url(SRC)||SRC;}}catch(_){u=SRC;}
   if(u===SRC&&localFailed){dead=true;mode='poster';return;}startVideo(u);};
  if(A&&A.ready&&typeof A.ready.then==='function')A.ready.then(go,go);else go();}
 function show(){style();const m=$('modal'),p=$('panel');if(!m||!p)return;

@@ -18526,7 +18526,26 @@
     "hwando-tower-r1586.js",
     "action-r2130.js",
     "assets/r2130/ink-crescent.webp",
-    "assets/r2130/ink-slash.webp"
+    "assets/r2130/ink-slash.webp",
+    "assets/r2066/OFL.txt",
+    "assets/r2066/face.woff2",
+    "assets/r2066/index.json",
+    "assets/r2066/ink.woff2",
+    "assets/r2066/logo.webp",
+    "assets/r2066/title-loop.mp4",
+    "assets/r2066/title-poster.jpg",
+    "assets/r2069/OFL.txt",
+    "assets/r2069/hanja-400.woff2",
+    "assets/r2069/hanja-700.woff2",
+    "assets/r2069/index.json",
+    "assets/r2069/myeongjo-400.woff2",
+    "assets/r2069/myeongjo-700.woff2",
+    "first-duel-r2071.js",
+    "first-face-r2066.js",
+    "first-hud-r2069.js",
+    "first-sound-r2073.js",
+    "first-tale-r2067.js",
+    "story-note-r2068.js"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -19601,5 +19620,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "ea460460e1f7c1daa3d9dc579a4d0d715cd2a8de1529773efcc8126cc3db4ec2"
+  "runtimeManifestSHA256": "b20bef5e664033dd22e883639ace7107699f23fb01f57ea5c6956b126e74268d"
 }
