@@ -34789,8 +34789,8 @@
     },
     {
       "path": "assets/r1590/samong-s02-boss-patroller.glb",
-      "bytes": 374284,
-      "sha256": "32e326a8e55ff533a55e4a450a8f6bcf4a249b8850fd3b603e21b6201ed558d6"
+      "bytes": 369532,
+      "sha256": "192fb6a039aad61e80c2cc1027fd340ccf7acb1bec8ef8cb417ead1743e05a3e"
     },
     {
       "path": "assets/r1590/samong-s03-boss-black-loop.glb",
@@ -93189,7 +93189,7 @@
     }
   ],
   "fileCount": 18637,
-  "totalBytes": 2531137935,
+  "totalBytes": 2531133183,
   "webHTMLSha256": "6e3dea910d707968883cba7259e91cab08a8d78eb5e7e640879f7ac5059a2a35",
   "largest": [
     {
