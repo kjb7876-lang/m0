@@ -167,6 +167,18 @@ for(const[id,want]of Object.entries(WANT)){const z=D.zone[id],q=SM.layout(id);if
 {const z=D.zone['sz115-M-3']||{},F=z.flow||[],A=E.A;ok('돌아갈 사람의 문: 빛길은 가장자리가 풀리는 흐르는 띠 한 줄, 딱딱한 넓은 띠는 없다',F.length===1&&(z.beam||[]).every(b=>b[1]<.3)&&F.every(f=>fs.existsSync(path.join(ROOT,RT+f[0]))&&f[4].length>=8),{flow:F.length,wide:(z.beam||[]).filter(b=>b[1]>=.3).length});
  if(typeof A.ribbon!=='function')ok('띠 펴기 함수가 있다',false);else{const g=A.ribbon(2,[0,0,3,0,6,0,6,4],2),d=i=>Math.hypot(g.pos[6*i]-g.pos[6*i+3],g.pos[6*i+2]-g.pos[6*i+5]);ok('띠: 폭이 일정하고(꺾인 곳 제외) 무늬 좌표가 길이를 따라 고르게 는다',g.pos.length===24&&g.uv.length===16&&g.idx.length===18&&Math.abs(d(0)-2)<1e-6&&Math.abs(d(3)-2)<1e-6&&g.uv[0]===0&&Math.abs(g.uv[4]-1.5)<1e-6&&Math.abs(g.uv[12]-5)<1e-6&&[1,5,9,13].every(i=>g.uv[i]===0)&&[3,7,11,15].every(i=>g.uv[i]===1),g);
   ok('띠: 점이 하나뿐이면 아무것도 만들지 않는다',A.ribbon(2,[0,0],2).pos.length===0);}
+// 안개 띠: 심사(12-24) "약초 마을의 검은 안개가 네모로 잘려 보인다" → 띠의 두 끝이 투명하게 풀린다
+{const P=[0,0,2,0,4,0,6,0,8,0,10,0],g=typeof A.ribbon==='function'?A.ribbon(2,P,2,4):{},c=g.col||[],al=i=>c[8*i+3];ok('띠: 끝 풀기를 주면 양 끝은 투명, 가운데는 온전하고 그 사이는 고르게 짙어진다',c.length===48&&al(0)===0&&al(5)===0&&Math.abs(al(1)-.5)<1e-6&&al(2)===1&&al(3)===1&&c[8*1+7]===al(1),c.slice(0,16));
+ const h=typeof A.ribbon==='function'?A.ribbon(2,[0,0,3,0],2,9):{};ok('띠: 풀기가 길이의 절반보다 길어도 끝은 투명하고 값이 0~1 안이다',(h.col||[]).length===16&&h.col.every(v=>v>=0&&v<=1)&&h.col[3]===0,h.col);
+ ok('띠: 끝 풀기를 주지 않으면 예전 그대로(색 자료 없음)',!(typeof A.ribbon==='function'&&A.ribbon(2,P,2).col));
+ const M=Object.entries(D.zone).flatMap(([id,z])=>(z.flow||[]).filter(f=>/mist/.test(f[0])).map(f=>[id,f[7]||0]));ok('안개 띠는 모두 끝을 푼다('+M.length+')',M.length>=5&&M.every(m=>m[1]>=2),M.filter(m=>!(m[1]>=2)));}
+// 그림을 받다 끊기면(사몽 맵에서 찾은 결함): 0.7·2.5·8초 뒤 다시 받고, 그래도 안 오면 다음에 그릴 때 새로 받는다
+{const made=[],timers=[],E2=engine({pre:sb=>{sb.Image=class{constructor(){made.push(this);}};sb.setTimeout=(f,ms)=>{timers.push([f,ms]);return timers.length;};}}),p2=E2.A?.pic;
+ if(typeof p2!=='function')ok('그림 받기 함수가 있다',false);else{const n0=made.length;let got=0;const q=p2('a.webp');q.wait.push(()=>got++);const im=made.slice(n0);ok('그림: 한 번만 청한다',im.length===1&&p2('a.webp')===q&&im[0].src==='a.webp');
+  const T0=timers.length,ms=[];for(let i=0;i<3;i++){q.im.onerror();const x=timers.slice(T0)[i];ms.push(x?.[1]);x?.[0]();}ok('그림: 끊기면 0.7·2.5·8초 뒤 다시 받는다',JSON.stringify(ms)==='[700,2500,8000]',ms);
+  q.im.onload();ok('그림: 다시 받아 오면 기다리던 바닥이 그려진다',got===1&&q.ready===true,got);
+  const z=p2('b.webp'),T1=timers.length;for(let i=0;i<4;i++){z.im.onerror();timers.slice(T1)[i]?.[0]();}ok('그림: 네 번 다 끊기면 다음에 그릴 때 새로 받는다',timers.length===T1+3&&p2('b.webp')!==z,timers.length-T1);
+  p2('c.webp').im.onload();ok('그림: 한 번에 온 그림은 다시 청하지 않는다',p2('c.webp').ready&&timers.length===T1+3);}}
  const a=A.flowAt;if(typeof a!=='function')ok('흐름 함수가 있다',false);else ok('흐름은 아주 느리고(1초에 0.2칸 이하) 움직임 줄이기에서는 멈춘다',Math.abs(a(10,.05,false)-a(9,.05,false))<=.2&&a(10,.05,true)===a(3,.05,true)&&a(1e6,.05,false)>=0&&a(1e6,.05,false)<1);}
 {const m=JSON.parse(cp.execFileSync('python3',[path.join(__dirname,'tile-check.py'),...['m4ward','m2maze'].map(n=>path.join(ROOT,A+'tiles/'+n+'.webp'))]).toString()),t=D.zone['sz115-M-4'].tone,L=(p,c)=>p.reduce((s,v,i)=>s+v*c[i]*[.3,.59,.11][i],0),f=L(m[0].floor,t.floor),w=L(m[0].wall,t.wall);
  ok('종장 병실: 바닥이 벽보다 12~32% 어둡고 조금 더 서늘하다(벽과 바닥이 같은 크림색으로 붙지 않음)',f/w<=.88&&f/w>=.68&&(m[0].floor[2]*t.floor[2])/(m[0].floor[0]*t.floor[0])>(m[0].wall[2]*t.wall[2])/(m[0].wall[0]*t.wall[0]),{ratio:+(f/w).toFixed(3)});}

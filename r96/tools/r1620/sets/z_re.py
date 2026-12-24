@@ -18,8 +18,8 @@ def track(z,x0,x1,y0,skip=()):
         x=e
 def aim(z,a,b):
     """붉은 조준선: 바닥을 가로질러 숨을 자리에 먼저 닿는다"""
-    z.line('#c02a24',.045,.62,[a,b],n=1)
-    for u,v in((.22,.0),(.0,.22)): z.line('#d8382e',.05,.72,[(b[0]-u,b[1]-v),(b[0]+u,b[1]+v)],n=1)
+    z.line('#e8362c',.062,.86,[a,b],n=1)
+    for u,v in((.22,.0),(.0,.22)): z.line('#ff4a3c',.06,.90,[(b[0]-u,b[1]-v),(b[0]+u,b[1]+v)],n=1)
 def z1():
     """객차가 지나는 플랫폼: 한 선로에 다른 시대 넷이 구겨져 실려 왔다. 승강장엔 두고 간 짐과 지워진 역 이름"""
     z=Z(1);S=Slots(z,[(70.94,22.44,2.4),(22.19,59.94,2.4),(36.64,54.58,2.0),(37.98,8,2.0),(38.5,8,1.6),(38.5,23.5,1.6),(38.5,53.5,1.6)]);H=Slots(z);Y=5.35
@@ -78,7 +78,7 @@ def z3():
     for k,y in zip((1,0,3,2,3,0,1),(9.6,12.1,14.6,17.25,19.9,22.4,24.9)): obj(z,'re_band%d_b'%k,5.6,y)
     z.decal(D+'runner.webp',15.55,6.6,18.95,15.0)
     for a,x,y in(('n',7.3,6.7),('n',27.6,6.7),('w',6.7,27.6),('n',28.2,17.4),('w',17.4,27.2)): obj(z,'re_spot_'+a,x,y);z.glow(x+(.6 if a=='n' else 1.4),y+(1.5 if a=='n' else .6),2.4,2.0,'#ffe9bf',.26);z.lamp(None,x+.7,y+1.0,2.2,(1,.88,.66))
-    z.put('re_rig_n',18.2,10.8);z.glow(17.25,11.6,3.4,4.6,'#ffeac4',.30).glow(cx,cy,6.0,5.0,'#ffe2b4',.20);z.lamp(None,cx,cy+3.6,3.0,(1,.88,.66))
+    z.put('re_rig_n',17.2,11.9,up=30);[z.glow(17.0+q,11.9+.42*q,1.5,1.25,'#ffeac4',.30) for q in(-1.35,0,1.35)];z.glow(cx,cy,6.0,5.0,'#ffe2b4',.20);z.lamp(None,cx,cy+3.6,3.0,(1,.88,.66))
     obj(z,'re_onedesk_n',25.3,10.4);z.glow(25.3,11.2,2.2,1.8,'#ff4a36',.26);z.lamp(None,25.3,11.2,2.2,(1,.42,.32))
     z.decal(D+'cracks.webp',21.4,20.6,27.8,25.8);obj(z,'re_cables_n',24.5,23.4);z.decal(D+'medals.webp',18.4,18.8,22.4,21.8)
     obj(z,'re_rubble1',10.4,24.6)
@@ -104,7 +104,7 @@ def z4():
     z.glow(9.6,9.2,2.2,1.8,WARM,.12);z.lamp(None,9.6,9.2,2.2)
     # 빈자리 위의 얼룩, 의자 밑에 웅크린 이
     obj(z,'re_pbench_n',31.0,28.6);z.put('re_smudge_n',31.8,29.45,up=14.0);z.glow(31.0,29.3,2.4,1.8,'#ffcdb0',.30);z.lamp(None,31.0,29.4,2.4)
-    obj(z,'re_seat0',25.0,33.4);obj(z,'re_huddled',25.9,34.9);z.hang('re_trainwin_w','w',33.4,.98,face=24.12);z.hang('re_emlamp_w','w',30.4,1.9,face=24.12);z.glow(25.8,34.4,2.2,1.9,WARM,.20);z.lamp(None,25.9,34.2,2.2);obj(z,'re_bags',26.6,29.4)
+    obj(z,'re_seat0',25.0,33.4);obj(z,'re_huddled',25.9,34.9);z.hang('re_trainwin_w','w',33.4,.98,face=24.12);z.hang('re_emlamp_w','w',30.4,1.9,face=24.12);z.glow(25.8,34.4,2.2,1.9,WARM,.20);z.lamp(None,25.9,34.2,2.2);obj(z,'re_bags',26.6,29.4);obj(z,'re_bags',17.3,16.95);obj(z,'re_bags',10.0,16.9);z.hang('re_rack_n','n',7.4,2.26,face=16.12)
     z.edge(2.6,.52);z.d['dark']=0x060504;z.d['clue']='wood';return z
 def zones(tab):
     import setkit as K
