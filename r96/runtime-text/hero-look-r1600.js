@@ -27,6 +27,9 @@ const HEROES=Object.freeze({
 // 본편 카메라 쪽(세계 축): 위로 30도, 대각선 45도
 const ISO=Object.freeze([Math.cos(PI/6)*Math.SQRT1_2,.5,Math.cos(PI/6)*Math.SQRT1_2]);
 const VS=`#include <common>
+#ifndef R16U
+#define R16U 1.
+#endif
 #include <uv_pars_vertex>
 #include <skinning_pars_vertex>
 varying vec3 vR16n;varying vec3 vR16v;varying float vR16y;
@@ -114,7 +117,7 @@ const V3=(T,a)=>new T.Vector3(a[0],a[1],a[2]);
 function halve(t){const m=t&&t.image,w=m&&m.width,h=m&&m.height;if(!(w>512)||t.userData.r1600Half||typeof document==='undefined')return;const c=document.createElement('canvas');c.width=w>>1;c.height=h>>1;const x=c.getContext('2d');if(!x)return;x.imageSmoothingQuality='high';x.drawImage(m,0,0,c.width,c.height);t.image=c;t.userData.r1600Half=true;t.needsUpdate=true;m.close?.();}
 function uniforms(T,base,tune){const cfg=tune?{...base,...tune}:base;return{uGlow:{value:1},uRim:{value:V3(T,cfg.rim)},uGlowC:{value:V3(T,cfg.glow)},uLit:{value:V3(T,cfg.lit)},uShade:{value:V3(T,cfg.shade)},uTone:{value:new T.Vector4(cfg.lift,cfg.sat,cfg.rimK??.42,0)},uFoot:{value:V3(T,cfg.foot||[.90,.89,.93])},uCool:{value:new T.Vector4(...(cfg.cool||[0,0,0]),cfg.legLift??.14)},uEdge:{value:new T.Vector2(1,0)},uEdgeC:{value:V3(T,cfg.edge||[1,.9,.82])},uEdgeR:{value:new T.Vector4(...(cfg.blade||[.18,.62,1.12,1.50]))},uCrown:{value:cfg.crown??0},uAir:{value:cfg.air??0},uGem:{value:cfg.gem??0},uPx:{value:new T.Vector2(.002,.002)}};}
 // 재질: 받은 표준 재질 물건을 그대로 두고(투명도·고유색 빛을 다른 덧댐이 계속 만질 수 있게) 셰이더 글만 통째로 바꾼다
-function dress(m,U,blade=0,unit=1){m.defines={...m.defines,R16U:unit.toFixed(5)};if(blade)m.defines.BLADE=blade.toFixed(12);m.side=2;m.emissive?.setRGB?.(0,0,0);m.emissiveIntensity=1;/* 붉은 빛줄기는 그림(emissiveMap)과 uGlow 로만. emissive 값은 다른 덧댐이 더하는 고유색 몸 빛 자리 */m.forceSinglePass=true;m.alphaTest=0;m.onBeforeCompile=s=>{for(const k in U)s.uniforms[k]=U[k];s.vertexShader=VS;s.fragmentShader=FS;};m.customProgramCacheKey=()=>'r1600-look-v5'+(blade?'-blade':'');m.userData.r1600=true;m.needsUpdate=true;return m;}
+function dress(m,U,blade=0,unit=1){m.defines={...m.defines,R16U:unit.toFixed(5)};if(blade)m.defines.BLADE=blade.toFixed(12);m.side=0;/* 앞면만: 안감은 따로 뒤집어 둔 면이 있다. 뒷면까지 그리면 겉천에 검은 점이 찍힌다 */m.emissive?.setRGB?.(0,0,0);m.emissiveIntensity=1;/* 붉은 빛줄기는 그림(emissiveMap)과 uGlow 로만. emissive 값은 다른 덧댐이 더하는 고유색 몸 빛 자리 */m.forceSinglePass=true;m.alphaTest=0;m.onBeforeCompile=s=>{for(const k in U)s.uniforms[k]=U[k];s.vertexShader=VS;s.fragmentShader=FS;};m.customProgramCacheKey=()=>'r1600-look-v6'+(blade?'-blade':'');m.userData.r1600=true;m.needsUpdate=true;return m;}
 // 모델 파일은 꼭짓점 자리를 잘게 눌러 담고(1/16384) 물체 배율로 되돌린다 → 몸 길이로 적은 물림 값은 그 배율만큼 키워야 실제 길이가 된다.
 // 안 하면 물림이 0 이나 마찬가지라 껍질이 머리카락·허리 앞까지 나와 테두리 색으로 덮는다
 const unitOf=m=>1/(Math.abs(m.scale.y)||1);

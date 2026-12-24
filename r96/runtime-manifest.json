@@ -89284,8 +89284,8 @@
     },
     {
       "path": "hero-look-r1600.js",
-      "bytes": 32390,
-      "sha256": "b185328e20ef4a2e87fd15a29fc2fce10c662b3009c2943634a87a1655e93fab"
+      "bytes": 32545,
+      "sha256": "5537fc787c35560b8b3902cc41187e90bd349977be18862eb757b94f21245c94"
     },
     {
       "path": "hero-motion-r1600.js",
@@ -91759,7 +91759,7 @@
     }
   ],
   "fileCount": 18351,
-  "totalBytes": 2495988211,
+  "totalBytes": 2495988366,
   "webHTMLSha256": "cc6ca5fcda6fe1bdad332321e32b9130392642b20fe89ef6db34297edff79fce",
   "largest": [
     {
