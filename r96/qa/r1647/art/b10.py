@@ -2,19 +2,21 @@
 from b9 import *
 def m_note(): # 지폐: 바랜 녹회색 종이. 글자는 없다
     m=M('nt'); v=coords(m); n=nz(m,v,9,6,.6,.3); return finish(m,m.ramp(n,[(.30,hx('#7f8a68')),(.52,hx('#b4bc97')),(.75,hx('#d9dcc0'))]),.7,n,.2)
-def noteblade(nt,ed,l=.80,w=.150,ink=None): # 접혀 날이 선 지폐: 가운데 접은 줄, 둘레의 짙은 테와 가운데 둥근 무늬, 붉게 선 날끝. 날끝이 -z, 원점은 가운데
-    ink=ink or m_plain('#2c3a2a',.8); Y=lambda x:.012-.045*abs(x)/w
-    V=[(0,Y(0),-l/2),(w,Y(w),-l*.16),(w,Y(w),l*.34),(w*.45,Y(w*.45),l*.5),(-w*.45,Y(w*.45),l*.5),(-w,Y(w),l*.34),(-w,Y(w),-l*.16),(0,Y(0),l*.5)]; o=obj('nb',V,[(0,1,2,3,7),(0,7,4,5,6)],nt,False); q=o.modifiers.new('so','SOLIDIFY'); q.thickness=.022
-    k=.74; fr=[(x*k,Y(x*k)-.016,z*(.80 if z<0 else .86)) for x,_,z in (V[0],V[1],V[2],V[3])]; L=[tube('nf',fr+[(0,Y(0)-.016,l*.43)],.0085,ink,5),tube('nf',[(-x,y,z) for x,y,z in fr]+[(0,Y(0)-.016,l*.43)],.0085,ink,5)]
-    q=prim('tor',ink,major_radius=w*.36,minor_radius=.010,location=(0,-.022,l*.12)); q.rotation_euler=(math.pi/2,0,0); q.scale=(1,1.25,1); L.append(q); q=prim('sph',ink,radius=w*.17,location=(0,-.018,l*.12),segments=12,ring_count=8); q.scale=(1,.3,1.25); L.append(q)
-    e=[tube('ne',[V[6],V[0],V[1]],[.005,.019,.005],ed,6)]; return group([o]+e+L)
+def noteblade(nt,ed,l=.80,w=.150,ink=None): # 날이 선 지폐: 네모난 종이의 아래 끝을 비스듬히 잘라 날로 세우고, 장부처럼 가로줄과 붉은 세로줄을 친다(둥근 무늬는 작은 화면에서 눈알로 읽혀 뺐다). 날끝이 -z, 원점은 가운데
+    ink=ink or m_plain('#27352a',.85); red=m_plain('#7a2418',.8); Y=lambda x:.014-.030*abs(x)/w; T,B0,B1=l*.5,-l*.5,-l*.28 # 위 끝, 날의 낮은 쪽과 높은 쪽
+    V=[(-w,Y(w),B0),(0,Y(0),(B0+B1)/2),(w,Y(w),B1),(w,Y(w),T),(0,Y(0),T),(-w,Y(w),T)]; o=obj('nb',V,[(0,1,4,5),(1,2,3,4)],nt,False); q=o.modifiers.new('so','SOLIDIFY'); q.thickness=.022
+    L=[]; row=lambda z,x0,x1,m,r:L.append(tube('nf',[(x0,Y(x0)-.017,z),(0,Y(0)-.017,z),(x1,Y(x1)-.017,z)],r,m,5))
+    row(T-.075*l/.8,-w*.86,w*.86,ink,.020) # 머리글 자리의 굵은 띠
+    for k in range(5): row(T-l*(.21+.105*k),-w*.80,w*.80,ink,.0085)
+    L.append(tube('nm',[(-w*.52,Y(w*.52)-.020,T-l*.15),(-w*.52,Y(w*.52)-.020,B1-.02)],.0075,red,5))
+    e=[tube('ne',[V[0],V[1],V[2]],[.017,.015,.006],ed,6)]; return group([o]+e+L)
 def wheel(st,go): # 금고 손잡이: 둥근 판, 바퀴살 다섯과 둥근 손잡이. 앞(-y)을 본다
     o=[prim('tor',go,major_radius=.225,minor_radius=.030,location=(0,-.17,0)),lathe('hb',[(.0,-.20),(.075,-.20),(.095,-.17),(.095,-.02),(.13,.0)],go,24)]; o[0].rotation_euler=(math.pi/2,0,0); o[1].rotation_euler=(-math.pi/2,0,0); o[1].location=(0,0,0)
     o[1].rotation_euler=(math.pi/2,0,0); o[1].scale=(1,1,-1)
     for k in range(5): a=k*1.2566+.3; c,s=math.cos(a),math.sin(a); o.append(tube('sk',[(c*.06,-.165,s*.06),(c*.30,-.165,s*.30)],.024,go,8)); o.append(prim('sph',go,radius=.052,location=(c*.315,-.165,s*.315),segments=14,ring_count=10))
     return o
 VW,VH=1.10,1.34 # 장부의 너비와 키
-def vaultbook(f,st,go,pa,gl,op,wh,bolt,rim=True): # 쇠판 표지에 금고 손잡이가 달린 장부. op=앞표지가 열린 각, wh=손잡이 각, bolt=빗장이 나온 길이. (앞표지 묶음, 몸 묶음)
+def vaultbook(f,st,go,pa,gl,op,wh,bolt,rimk=0.0): # 쇠판 표지에 금고 손잡이가 달린 장부. op=앞표지가 열린 각, wh=손잡이 각, bolt=빗장이 나온 길이. (앞표지 묶음, 몸 묶음)
     B=[cube(st,(VW,.075,VH),(0,.20,VH/2),bev=.03),cube(pa,(VW-.13,.27,VH-.14),(.02,.035,VH/2),bev=.02),cube(st,(.085,.46,VH),(-VW/2-.01,.02,VH/2),bev=.035)]
     for k in range(9): B.append(cube(m_plain('#5a4c34',.9),(VW-.125,.006,VH-.135),(.022,-.092+.03*k,VH/2),bev=0))
     for z in (.20,.67,1.14): B.append(cube(go,(.11,.49,.085),(-VW/2-.012,.02,z),bev=.02))
@@ -24,6 +26,9 @@ def vaultbook(f,st,go,pa,gl,op,wh,bolt,rim=True): # 쇠판 표지에 금고 손�
     g=prim('cube',gl,size=1,location=(.02,.062,VH/2)); g.scale=(iw-.03,.006,VH-.18); B.append(g)
     for x in (-iw/2+.02,iw/2-.02): B.append(cube(dk,(.05,.24,VH-.14),(.02+x,-.02,VH/2),bev=.01))
     for z in (.09,VH*.36,VH*.64,VH-.09): B.append(cube(dk,(iw,.24,.045),(.02,-.02,z),bev=.01))
+    rm=m_emit('#e2a046',.75*rimk+.04,'#a8742a')
+    for x in (-iw/2-.005,iw/2+.005): B.append(cube(rm,(.030,.030,VH-.10),(.02+x,-.150,VH/2),bev=.006))
+    for z in (.055,VH-.055): B.append(cube(rm,(iw+.04,.030,.030),(.02,-.150,z),bev=.006))
     for r_ in range(3):
         for c_ in range(3):
             if (r_*3+c_) in (2,7): continue
@@ -41,9 +46,9 @@ def vaultbook(f,st,go,pa,gl,op,wh,bolt,rim=True): # 쇠판 표지에 금고 손�
     c=group(C,(-VW/2,-.15,0),(0,0,-op)); return c,group(B)
 NB=[(-.95,.10,-.42,2.2),(-.62,-.44,-.20,.9),(-.16,-.62,-.06,2.6),(.36,-.58,.10,.4),(.82,-.34,.26,1.7),(1.08,.12,.44,0.0),(.60,.48,.16,3.0),(-.55,.50,-.14,1.3)] # 꽂히는 자리 x,y, 기운 각, 늦는 칸
 def vault2(f): # 맘몬의 금고: 금고 손잡이가 달린 장부가 솟아 열리면 지폐가 날을 세워 쏟아져 나오고, '쾅' 닫히며 빗장이 튀는 순간 둘레에 내리꽂힌다. 빗장이 부러지고 표지가 떨어져 나가 넘어간다
-    st=m_steel('#0d0f12','#3c4247','#99a3a8',rust=.34,rough=.36); go=m_gold('#2a1a0a','#8a6422','#f2cc70',.28); pa=m_pale('#5c4f36','#b09c70','#dccfa6',.8); gl=m_emit('#ffab3c',1.7*ramp(f,5.6,7.6)*(1-.75*ramp(f,9.4,10.4))*(1-ramp(f,15,19))+.02,'#5a3a10'); nt=m_note(); ed=m_emit('#ff5a3a',(.15+2.0*ramp(f,7.6,9.4))*(1-ramp(f,12,16)),'#5a1a10')
+    st=m_steel('#0d0f12','#3c4247','#99a3a8',rust=.34,rough=.36); go=m_gold('#2a1a0a','#8a6422','#f2cc70',.28); pa=m_pale('#5c4f36','#b09c70','#dccfa6',.8); gl=m_emit('#8a3c10',.34*ramp(f,5.6,7.6)*(1-ramp(f,15,19))+.01,'#140c08'); nt=m_note(); ed=m_emit('#ff5a3a',(.15+2.0*ramp(f,7.6,9.4))*(1-ramp(f,12,16)),'#5a1a10')
     up=eo(ramp(f,.2,5.6),2.4); fall=ei(ramp(f,19,23)); op=2.05*sm(ramp(f,5.2,8.0))*(1-ei(ramp(f,8.8,10),2.2)); wh=-5.0*sm(ramp(f,2.6,5.8))+7.5*eo(ramp(f,9.9,12.6),2); bolt=eo(ramp(f,9.8,10.7)); qk=quake(f,.05); F1=11.3; z0=-1.5*(1-up)-.9*fall; ya=-.26
-    c,b=vaultbook(f,st,go,pa,gl,op,wh,bolt)
+    c,b=vaultbook(f,st,go,pa,gl,op,wh,bolt,ramp(f,5.4,7.2)*(1-ramp(f,15,19)))
     if f<F1: g=group([c,b],(0,.10,z0+.05*math.sin(math.pi*ramp(f,8.8,10))),(-.05+qk*.5,qk,ya),1)
     else: # 표지가 뜯겨 앞으로 넘어져 눕고, 몸은 뒤로 기울다 옆으로 쓰러진다
         g=group([c,b],(0,.10,z0),(-.05+qk*.5,qk,ya),1); bpy.context.view_layer.update(); mc=whole([c]); mb=whole([b]); t=(f-F1)/16
@@ -133,6 +138,12 @@ def frost2(f): # 겨울숲: 눈더미를 뚫고 검은 가시나무가 솟는다
             L=len(Q); 
             for i in range(7,int(L*g1)-3,8 if m==1 else 12):
                 a=i*2.4+j; tg=(Q[min(i+2,L-1)]-Q[i-2]).normalized(); d=Vector((math.cos(a),-.6*abs(math.sin(a))-.1,math.sin(a)*.8+.15)); d=(d-tg*d.dot(tg)*.7).normalized(); s=r1*(1-i/L)**.72; O[j].append(thorn(Q[i]+d*s*.7,d,.13*m+.03,.030*m+.004,wd))
+            if m==1: # 얼음 결: 닿기 앞서 밑동에서 가지 가운데까지 줄기를 타고 오른다
+                up_=.60*eo(ramp(f,7.2,10.4),1.8)*(1-ramp(f,15,19)); e2=int((L-1)*min(up_,g1*.8))
+                for q,(sx,w0) in enumerate([(-.45,.030),(.30,.036),(.02,.022)]):
+                    e3=int(e2*(1,.86,.70)[q]); 
+                    if e3>6: O[j].append(tube('iv',[Q[i]+Vector((sx*r1*(1-i/L)**.72*(1+.35*math.sin(i*.55+q*2)),-r1*(1-i/L)**.72*.93,0)) for i in range(2,e3,2)],[w0*(1-.8*i/e3)+.004 for i in range(2,e3,2)],ic,6))
+                for i in range(5,e2,6): sd_=1 if (i//6)%2 else -1; crys(O[j],Q[i]+Vector((sd_*r1*.55,-.04,0)),(sd_*.85,-.35,.62),(.20+.05*(i%3))*(1-.35*i/L),.042,ic)
             if ice>.04: # 얼음: 가지 끝에 큰 결정이 뭉쳐 돋고, 가운데에 하나씩
                 e_=min(L-1,max(3,int(L*g1)-1)); tg=(Q[e_]-Q[e_-3]).normalized(); sd=tg.cross(Vector((0,1,0))).normalized()
                 for q,(a,hl,wd_) in enumerate([(.06,.60,.072),(.75,.27,.050),(-.70,.31,.054)]): crys(O[j],Q[max(2,e_-3-3*q)],(tg*math.cos(a)+sd*math.sin(a)+Vector((0,-.18*(q%2),0))),hl*(.55+.45*m)*ice,wd_*(.7+.3*m),ic)
