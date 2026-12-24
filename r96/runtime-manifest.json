@@ -34794,8 +34794,8 @@
     },
     {
       "path": "assets/r1590/ep1b08-boss-hotel-chairman.glb",
-      "bytes": 720676,
-      "sha256": "f04fe4086f7eb0e7130272b5c410d54b50d5cc82487795896096b5890478122c"
+      "bytes": 723120,
+      "sha256": "8e7656844d089d8a702777dc8d66a8cea963f723c58d58b53d33923199bbf183"
     },
     {
       "path": "assets/r1590/ep1b09-boss-compute-core.glb",
@@ -34804,8 +34804,8 @@
     },
     {
       "path": "assets/r1590/ep1b09-boss-cyborg-chairman.glb",
-      "bytes": 810344,
-      "sha256": "6ff2144194793d80932055761c356be39141edff11fa46dfcf7c70c057c359b4"
+      "bytes": 810248,
+      "sha256": "11ee96cfdcf5906d449c83a457bc87006315aa46be6f336dba2e5109624fbe01"
     },
     {
       "path": "assets/r1590/l301-boss-fallen-knight.glb",
@@ -94564,7 +94564,7 @@
     }
   ],
   "fileCount": 18912,
-  "totalBytes": 2564127389,
+  "totalBytes": 2564129737,
   "webHTMLSha256": "8e701c509f5387d4608f44fa0355b97528114ab192163328400a79c1fdc273ec",
   "largest": [
     {

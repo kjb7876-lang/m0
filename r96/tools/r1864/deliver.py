@@ -22,7 +22,7 @@ if set(parts)&{'sheet','pairs','video','size'}:
     ST=sorted(int(f[:5]) for f in os.listdir(D3) if f.endswith('.jpg') and os.path.exists(f'{D2}/{f}'));SA=np.array(ST)
     LG=[q for q in json.load(open(D3+'/log.json'))['log'] if len(q)==7]
     near=lambda t:int(SA[np.abs(SA-t*120).argmin()])
-    J3=json.load(open(D3+'/log.json'));Q=[(q[0],q[1]) for q in J3['log'] if len(q)==3 and isinstance(q[1],str)];AT=[t for t,n in Q if n=='atkA'];DI=[t for t,n in Q if n=='die'];ev=dict(Q)
+    J3=json.load(open(D3+'/log.json'));Q=[(q[0],q[1]) for q in J3['log'] if len(q)==3 and isinstance(q[1],str)];AT=[t for t,n in Q if n=='atkA'];DI=[t for t,n in Q if n=='die'];ev={n:t for t,n in reversed(Q)}
     T0=dict(walk=ev.get('walk',.2),a=AT[0] if AT else 2.3,b=ev.get('atkB',4.3),hit=ev.get('hitA',6.4),cast=ev.get('cast',7.0),turn=ev.get('turn',9.1),die=DI[0] if DI else 9.9,front=ev.get('front',13.0),fa=AT[1] if len(AT)>1 else 13.5,back=ev.get('back',15.6),ba=AT[2] if len(AT)>2 else 16.1,fd=ev.get('frontdie',18.2),fdie=DI[1] if len(DI)>1 else 18.7,end=J3.get('end',21.2));SLOW=J3.get('sl') or [[2.55,3.55],[4.75,5.75],[6.4,6.9],[7.5,8.5],[9.9,11.7]]
     def at(t0,clip,ct):
         """t0 뒤에 새 3D 의 동작 clip 이 ct 초에 이른 첫 장"""

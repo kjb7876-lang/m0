@@ -65,7 +65,32 @@ BA=dict(gy=960,cx=530,hip=(530,575),waist=(530,502),chest=(530,400),neck=(515,29
 CUT=dict(E=['armR'],S=['armR','armL','legR','legL'],F=['armR','armL','legR','legL'],B=['armR','armL','legR','legL'],K=['armL'])
 BORROW={'armL_S':'armL_K','body_S':'all_H'};DROP=('body_K','armL_K','all_H')
 W={(v,p):acts.limb(J[v][p[3]],p[3]) for v in 'FB' for p in ('armR','armL')}
-PIECE={('H','all'):dict(seam=[[(395,612),(576,560),(576,640),(395,640)]]),('F','armR'):bk.mirror('armL'),('B','armR'):bk.mirror('armL'),('B','legL'):bk.mirror('legR')}
+def _fuse(d,s0,m):
+    """그림 d 의 m 자리에 s0 의 결을 얹되, 가장자리 색 차이를 안으로 고르게 퍼뜨려 이음매를 없앤다"""
+    ys,xs=np.nonzero(m);A=(slice(max(ys.min()-3,0),ys.max()+4),slice(max(xs.min()-3,0),xs.max()+4));M=m[A];e=(d[A]-s0[A]).astype(np.float32);e[M]=e[~M].mean(0);K=np.float32([[0,1,0],[1,0,1],[0,1,0]])/4
+    for _ in range(2500):e[M]=cv2.filter2D(e,-1,K)[M]
+    o=d.copy();o[A]=np.where(M[...,None],np.clip(s0[A]+e,0,255),d[A]);return o
+def _chest(s,v,p,own,o):
+    """앞모습 몸통: 들어 올린 손이 가린 오른쪽 가슴을 왼쪽 가슴을 뒤집어 되살린다. 왼쪽 가슴의 손수건은 아래 천결로 덮고, 뒤집은 옷깃 선은 제 옷깃 선에 맞게 민다"""
+    a=s.art(v).copy();h,w=a.shape[:2];y,x=np.mgrid[0:h,0:w].astype(np.float32);C=lambda q:PC.poly([(380+u/3,260+t/3) for u,t in q],(h,w))>.5;b=a[...,:3].astype(np.float32)
+    hk=C([(599,284),(648,280),(653,300),(653,376),(600,384),(578,368),(585,342)]);q=np.clip(cv2.GaussianBlur(hk.astype(np.float32),(0,0),1.4)*2,0,1)[...,None];b1=b*(1-q)+np.roll(b,(-37,13),(0,1))*q
+    dx=np.interp(y,[312,327,363,393,423,443],[2,4,16,17.3,20.3,21.3]).astype(np.float32);sx=1022-(x-dx);k=cv2.remap(b1,sx,y,cv2.INTER_LINEAR)
+    m=C([(95,150),(112,190),(135,186),(166,184),(196,178),(240,196),(266,250),(286,300),(306,360),(270,392),(200,410),(172,440),(158,520),(152,580),(142,545),(124,500),(100,420),(88,330),(84,250)]);d=b.copy();L=C([(-90,120),(95,150),(84,250),(88,330),(100,420),(124,500),(142,545),(-90,600)]);d[L]=k[L]
+    d=_fuse(d,k,m);n=m|(L&(x>409)&(y<410));a[...,:3]=np.where(n[...,None],d,b).astype(a.dtype);a[...,3]=np.where(n,255,a[...,3]);own=(own|n)&~(L&~n)
+    return dict(art=a,own=own,hole=o.get('hole',np.zeros(own.shape,bool))&~n,**_seam(s,v,p,own,{}))
+def _seam(s,v,p,own,o):   # 저고리 밑단과 바지: 볼록함을 같게 하고 먹선을 빼서 한 벌로 잇는다
+    r=s.J[v]['PX']/400;return dict(R=64*r,D=.11,seam=[[(400,570),(616,570),(622,720),(560,740),(540,660),(511,600),(484,660),(470,740),(402,720)]])
+def _in(s,v,p,own,o):
+    """서 있는 몸: 가까운 팔 뒤에 숨은 등은 팔보다 안쪽까지만 메운다(등과 팔꿈치 뒤로 천 조각이 삐져나오지 않게)"""
+    d=cv2.distanceTransform((s.art(v)[...,3]>128).astype(np.uint8),cv2.DIST_L2,5);h=o.get('hole');return {} if h is None else dict(hole=h&(d>15))
+def _leg(v,x,y0,y1):
+    """바지 위쪽은 골반을, 아래로 갈수록 허벅지를 따른다 → 저고리 밑단에서 벌어지지 않는다"""
+    h,k,a,t=J[v]['L'+x];sm=lambda u:max(0.,min(1.,u))**2*(3-2*max(0.,min(1.,u)))
+    def f(px,py):
+        p=sm((y1-py)/(y1-y0));q=sm((py-k[1])/90+.5);z=sm((py-a[1])/40+.35);return {'hips':p,'th'+x:(1-p)*(1-q),'sh'+x:(1-p)*q*(1-z),'ft'+x:(1-p)*q*z}
+    return f
+W.update({('F','leg'+x):_leg('F',x,606,704) for x in 'RL'})
+PIECE={('H','all'):dict(seam=[[(395,612),(576,560),(576,640),(395,640)]]),('F','body'):_chest,('F','legR'):_seam,('F','legL'):_seam,('E','body'):_in,('F','armR'):bk.mirror('armL'),('B','armR'):bk.mirror('armL'),('B','legL'):bk.mirror('legR')}
 Z=dict(S=dict(armR=.17,armL=-.05,legR=-.05,legL=-.08),F=dict(armR=.10,armL=.10,legR=-.04,legL=-.05),B=dict(armR=.05,armL=.05,legR=-.05,legL=-.07))
 rd=lambda a,f,b=None,g=None:{k:x for k,x in dict(armR=a,foreR=f,armL=b,foreL=g).items() if x is not None}
 PR=dict(S=(rd(-10,60,-10,55),rd(66,112,46,94),rd(8,34,0,28),rd(-34,-24,-24,-14)))
@@ -80,7 +105,7 @@ def _idle(T=5.2,n=26):
     return dict(T=T,seg=[(0,'E')],K=K)
 SAG=dict(E=1,F=1,B=-1,FP=1,FA=1,D=1,BP=-1,BA=-1)
 _sh=lambda x:__import__("numpy").array((x,0.,0.,0.))   # 두 발을 함께 뒤로: 디딘 앞발이 영웅 자리를 덮지 않게
-MOVE=dict(TW=1.12,VW=1.10,riseS=.092,bobS=.036,TI=5.2,lean=1.,armW=.60,armWF=.35,NOREC=1,
+MOVE=dict(TW=1.12,VW=1.42,riseS=.092,bobS=.036,TI=5.2,lean=1.,armW=.60,armWF=.35,NOREC=1,
   HITX=dict(S=dict(armR=-55,foreR=-11,handR=40,chest=-10,x=.06,y=-.07,footL=_sh(-.13),footR=_sh(-.13)),F=dict(chest=-2)),
   ACT={('idle','S'):_idle(),('cast','S'):acts.burst('S',*RG['S'],arch=.95,crouch=.5,gather=rd(-58,48,-44,34)),('cast','F'):acts.burst('F',*RG['F'],arch=1.2,q=.2,crouch=.5,gv='D'),('cast','B'):acts.burst('B',*RG['B'],arch=1.2,q=.2,crouch=.6,gather=rd(-70,-40,-110,-140)),
    ('atk2','S'):acts.press('S',*PR['S'],x=.0,crouch=.13),('atk2','F'):acts.smash('F','F','D',*UP['F']),('atk2','B'):acts.smash('B','B','BA',*UP['B'])},
