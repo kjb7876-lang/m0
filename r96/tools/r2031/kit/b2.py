@@ -9,7 +9,7 @@ if os.path.exists(f) and str(np.load(f)['h'])==h:ao=np.load(f)['a']
 else:ao=ao_bake(P,N,F,rays=36,far=getattr(t,'AOFAR',.30));np.savez(f,a=ao,h=h)
 if 'lining' not in SW:SW['lining']=np.full((8,8,3),(52,46,44),np.uint8)
 img,D,box=build_atlas(M,SW,size=getattr(t,'ATLAS',(2048,1024)),ao=ao,aok=getattr(t,'AOK',(.34,1.22,1.05)),gain=1.);Image.fromarray(img).save('atlas.png');hotk=getattr(t,'HOT',None);raw=untone(img).astype(np.float32);img=raw
-SAT,CON,GAIN=[float(os.environ.get(k,1.)) for k in ('SAT','CON','GAIN')];l=(img@np.array([.3,.59,.11],np.float32))[...,None];g=(l+(img-l)*SAT)*GAIN;l=g.mean(2,keepdims=True);g=g*((np.clip((l-88)*CON+88,3,250))/(l+1e-3))
+SAT,CON,GAIN=[float(os.environ.get(k,1.)) for k in ('SAT','CON','GAIN')];l=(img@np.array([.3,.59,.11],np.float32))[...,None];g=(l+(img-l)*SAT)*GAIN;l=g.mean(2,keepdims=True);T_=np.clip((l-88)*CON+88,3,250);HI=float(os.environ.get('HI',1.));T_=np.where(T_>112,112+(T_-112)*HI,T_);g=g*(T_/(l+1e-3))
 hot=np.zeros_like(l)   # 눈·불빛은 색을 그대로 둔다
 for i,p in enumerate(M.parts):
     if p['tag'] in ('eye','glow'):x,y,w,h_=box[i];hot[y-2:y+h_+2,x-2:x+w+2]=1

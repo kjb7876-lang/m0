@@ -19,7 +19,7 @@ A('armL',SH,EL,'body');A('foreL',EL,WR,'armL');A('handL',WR,HT,'foreL');A('slv',
 A('armR',(-.165,1.18,.02),(-.255,.92,.03),'body')
 B_={'body':1.};H_={'head':1.};CB=[n+str(i) for n in CH for i in (0,1)];wc=blendW(B_,autoW(m.R,CB,1.8),lambda p:float(smooth((1.02-p[1])/.36)))
 # ---------- 알 머리, 뒤두건, 꼬인 끈 ----------
-HC=V(0,1.572,.045);HA=np.array([X,nz(V(0,1,.16)),nz(V(0,-.16,1))]);i0=m.mark();m.ball(HC,(.172,.198,.180),H_,HA,nv=17,nu=26,tag='head',dens=1.5,disp=lambda d:-.018*max(0,-d[1])**2+.004*d[1]);m.paint('head',i0,g=.98,ao=.22,top=.25)
+HC=V(0,1.572,.045);HA=np.array([-X,nz(V(0,1,.16)),-nz(V(0,-.16,1))]);i0=m.mark();m.ball(HC,(.172,.198,.180),H_,HA,nv=17,nu=26,tag='head',dens=1.5,disp=lambda d:-.018*max(0,-d[1])**2+.004*d[1]);m.paint('head',i0,g=1.34,ao=.22,top=.25)
 i0=m.mark();hb=nz(V(0,-.05,-1));m.ball(HC+V(0,-.012,-.022),(.190,.176,.206),H_,np.array([X,hb,nz(np.cross(X,hb))]),nv=11,nu=26,t=(0,.46),tag='hood',dens=1.3);m.paint('hood',i0,g=1.12,ao=.35,vs=('B',))
 for t in np.linspace(.10,.44,6)*pi:pass
 SM=[HC+V(0,-.012,-.022)+hb*(.176+.004)*math.cos(a)+nz(np.cross(X,hb))*(.206+.004)*math.sin(a)*-1 for a in np.linspace(-1.35,1.30,9)]
@@ -55,12 +55,12 @@ i0=m.mark();W_=blendW({'armR':1.},B_,lambda p:float(smooth((p[1]-1.08)/.12)));m.
 # ---------- 내민 왼팔: 넓은 소매와 손 ----------
 i0=m.mark();ws=pos(lambda p:mix((float(smooth((1.10-p[1])/.16)),{'slv':1.}),(1-float(smooth((1.10-p[1])/.16)),ramp(float((p-SH)@nz(WR-SH)),[(.02,'body'),(.09,'armL'),(.17,'armL'),(.25,'foreL')]))))
 d1=nz(EL-SH);d2=nz(WR-EL);sx=nz(np.cross(Y,nz(WR-SH)));C=[SH+V(-.03,.01,-.02),SH*.5+EL*.5,EL+V(0,-.025,0),EL*.5+WR*.5+V(0,-.055,0),WR-d2*.020+V(0,-.070,0)]
-m.sweep(C,sx,[nz(np.cross(nz(WR-SH),sx))]*5,[(.100,.105),(.098,.108),(.090,.112),(.080,.128),(.066,.120)],[(0,1),(.62,.62),(.9,-.1),(.70,-.75),(.25,-1.30),(-.25,-1.30),(-.70,-.75),(-.9,-.1),(-.62,.62)],ws,tag='slv',dens=1.4);m.paint('slv',i0,g=1.14,ao=.40,top=.45)
+m.sweep(C,sx,[nz(np.cross(nz(WR-SH),sx))]*5,[(.100,.105),(.098,.108),(.090,.112),(.080,.128),(.066,.120)],[(0,1),(.62,.62),(.9,-.1),(.70,-.75),(.25,-1.30),(-.25,-1.30),(-.70,-.75),(-.9,-.1),(-.62,.62)],ws,tag='slv',dens=1.4);m.paint('slv',i0,g=.96,ao=.45,top=.15)
 q=C[-1]+d2*.004;m.ball(q+V(0,-.012,0),(.046,.088,.010),ws,np.array([sx,nz(np.cross(d2,sx)),d2]),nv=6,nu=12,tag='void',paint=flat_col((26,24,38),ao=0,top=0,noise=.04))
 hd=nz(HT-WR);hu=nz(np.cross(hd,sx));hu=hu if hu[1]>0 else -hu;SK=flat_col((226,212,194),ao=.45,top=.35,noise=.035);HW={'handL':1.};i0=m.mark()
 m.tube([WR-d2*.060,WR,WR+hd*.030],[.030,.027,.030],{'foreL':.5,'handL':.5},nu=9,nv=7,up=hu,tag='hand',dens=1.4)
 m.sweep([WR+hd*.012,WR+hd*.050,WR+hd*.095,WR+hd*.115],sx,hu,[(.030,.024),(.046,.026),(.050,.022),(.044,.016)],[(-1,-.4),(-.5,-1),(.5,-1),(1,-.4),(.9,.5),(.0,.25),(-.9,.5)],HW,tag='hand',dens=1.6)
 for j,(x,l,cu) in enumerate(((-.036,.070,.55),(-.012,.082,.42),(.013,.080,.36),(.036,.064,.40))):   # 네 손가락: 위로 살짝 오므린다
     p0=WR+hd*.106+sx*x;m.tube([p0,p0+hd*l*.45-hu*.004,p0+hd*l*(.85)+hu*l*cu*.45,p0+hd*l*1.08+hu*l*cu*1.05],[.0135,.0130,.0115,.0070],HW,nu=7,nv=8,up=hu,tag='hand',dens=1.6)
-p0=WR+hd*.034-sx*.036;m.tube([p0,p0-sx*.030+hd*.022+hu*.026,p0-sx*.036+hd*.052+hu*.060,p0-sx*.030+hd*.068+hu*.088],[.017,.0155,.013,.0075],HW,nu=7,nv=8,up=hu,tag='hand',dens=1.6);m.paint('hand',i0,g=1.10,ao=.40,top=.4)
+p0=WR+hd*.034-sx*.036;m.tube([p0,p0-sx*.030+hd*.022+hu*.026,p0-sx*.036+hd*.052+hu*.060,p0-sx*.030+hd*.068+hu*.088],[.017,.0155,.013,.0075],HW,nu=7,nv=8,up=hu,tag='hand',dens=1.6);m.paint('hand',i0,g=1.42,ao=.40,top=.4)
 if __name__=='__main__':print(m.M.tris(),len(m.M.parts))

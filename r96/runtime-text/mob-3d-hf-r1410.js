@@ -239,6 +239,7 @@ const NEW3D={
  roseDewNew:{glb:'assets/r2052/last304-rose-dew-slime.glb',name:'장미이슬 슬라임',size:/101-last304-rose-dew-slime/,eye:12,turn:30,rim:true},// R2052 last304
  forestGoblinNew:{glb:'assets/r2053/last305-forest-goblin.glb',name:'숲 고블린',size:/102-last305-forest-goblin/,eye:12,turn:34,rim:true},// R2053 last305
  fluteGoblinNew:{glb:'assets/r2054/last305-flute-goblin.glb',name:'피리 고블린',size:/103-last305-flute-goblin/,eye:12,turn:34,rim:true},// R2054 last305
+ insomniaFog:{glb:'assets/r2058/last303-insomnia-fog-remnant.glb',name:'불면귀의 안개 잔영',size:/10-insomnia-fog-remnant/,eye:12,turn:40,rim:true,mirror:true},// R2058 last303
 };// NEW3D 끝
 for(const [id,v] of Object.entries(NEW3D))TABLE[id]=[v.glb,/(?!)/,v.name,false];
 // R1450l(12-17): 보스 3D 품질 1·2단계 — 몸 구조별 동작 라이브러리(걸음 성격·고유 공격·예비동작·정점 멈춤·무기 1.3~1.5배) 5종.
@@ -300,13 +301,13 @@ let T=null,hostRenderer=null,mods=null;
 const kinds={};
 const inst=new Map();
 const currentHost=()=>{const r=window.__STORYWORLD_PHASE1__?.controller?.state?.three;return r?.scene&&r?.T&&r?.projection?r:null;};
-// 불면귀 마을(last302 잠들지 못하는 마을·last303 불면귀)은 새 3D 를 넣지 않는다(사용자 11-26: 2D 퀄이 좋음).
+// 불면귀 마을(last302 잠들지 못하는 마을·last303 불면귀)은 새 3D 를 넣지 않는다(사용자 11-26: 2D 퀄이 좋음). R2055~R2058: 새로 만든 몹만 3D 단추를 켰을 때 열린다(R1396 OPEN2D, OPENZONE 으로 지역마다 끔).
 const NO3D=new Set(['last302','last303']);
 // R1443: 사몽 전용 3D(Dots SW-SAMONG-BOSS3D)만 사몽 방(room.samongR103)에서도 켠다(R1396 은 사몽을 이야기 층으로 안 봐서 따로 판정) — 다른 종류는 사몽에서 2D 그대로(enemyKind 에서 거름).
 const SAMONG_KINDS=new Set(['enemyCommandEntity','enemyCommandCraft']);
-const inSamong=()=>{try{return typeof room==='object'&&!!room&&!!room.samongR103&&!room.survivalR600&&(!NO3D.has(String(room.id))||window.__STORYWORLD_MOB_DIM_R1385__?.opened?.('r1410')===true);/* R2038 심사를 넘은 새 몹만 열림 */}catch(_){return false;}};
+const inSamong=()=>{try{return typeof room==='object'&&!!room&&!!room.samongR103&&!room.survivalR600&&!NO3D.has(String(room.id));}catch(_){return false;}};
 const sv3=()=>window.__STORYWORLD_MOB_DIM_R1385__?.survival3d?.()===true;// R1781 무한생존(이야기의 문 일기토 방 빼고)에서 3D 를 켠 때
-const inStory=()=>{if(sv3())return true;try{return typeof room==='object'&&!!room&&(room.layer==='STORY'||room.layer==null)&&!room.samongR103&&!room.survivalR600&&!NO3D.has(String(room.id));}catch(_){return false;}};
+const inStory=()=>{if(sv3())return true;try{return typeof room==='object'&&!!room&&(room.layer==='STORY'||room.layer==null)&&!room.samongR103&&!room.survivalR600&&(!NO3D.has(String(room.id))||window.__STORYWORLD_MOB_DIM_R1385__?.opened?.('r1410')===true);/* R2038 심사를 넘은 새 몹만 열림 */}catch(_){return false;}};
 const samongOn=()=>inSamong()&&window.__STORYWORLD_MOB3D_MASTER_R1396__?.mode?.()==='on';// R1443: R1396 키 하나를 켰을 때만(legacy·끔은 2D)
 // R1326: 7대죄 지역은 늘 3D, 불면귀 마을은 늘 2D(사용자 11-26).
 const active=()=>(window.__STORYWORLD_MOB3D_ZONE_R1326__?.pick?.(on)??on)&&inStory()||(window.__STORYWORLD_MOB_DIM_R1385__?.active?.('r1410',false)??false)&&inStory()||samongOn();

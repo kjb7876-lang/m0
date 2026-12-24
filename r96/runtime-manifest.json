@@ -40068,6 +40068,11 @@
       "sha256": "2ab14df55b6d6fb39b8596e49b3010fb37a8610cde89e986b5976d750ff6eef0"
     },
     {
+      "path": "assets/r2058/last303-insomnia-fog-remnant.glb",
+      "bytes": 486724,
+      "sha256": "c75c6bc4a1af4e7a30a94949a2d0ad214abc2e3514c3fd40a936ca244119032b"
+    },
+    {
       "path": "assets/r207/organic/cliff_contact_shadow_01.png",
       "bytes": 29809,
       "sha256": "d737b8ff7559f696bc7335cd1a5347d01a6c3d62c006bd20277a75dd12a294ac"
@@ -92889,8 +92894,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 81037,
-      "sha256": "c4a970a5f49ac9a1cd974e2b9af4004436dea7a8986bd19ed22adef970174c56"
+      "bytes": 81339,
+      "sha256": "a646b77f83582796ca962e0017a33734f08c8de718cd7f9f820034d405ec2cba"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -93209,8 +93214,8 @@
     },
     {
       "path": "mob3d-master-r1396.js",
-      "bytes": 28343,
-      "sha256": "7c4c4753864633d2e4f1de63e7ca9077df4e0bc9b0ccc09211c11f94732866a2"
+      "bytes": 28465,
+      "sha256": "fed35ca18f5d1630fe88042ec368efdcbcbb8f5d4278d403cb7650f45b85266e"
     },
     {
       "path": "mobile-bonus-r286.js",
@@ -94838,8 +94843,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18967,
-  "totalBytes": 2581282531,
+  "fileCount": 18968,
+  "totalBytes": 2581769679,
   "webHTMLSha256": "8e701c509f5387d4608f44fa0355b97528114ab192163328400a79c1fdc273ec",
   "largest": [
     {

@@ -103,6 +103,8 @@ EXTRA['r1410:meadowWolf']='3d';// R2051 중립초원 늑대 새 3D
 EXTRA['r1410:roseDewNew']='3d';// R2052 장미이슬 슬라임 새 3D
 EXTRA['r1410:forestGoblinNew']='3d';// R2053 숲 고블린 새 3D
 EXTRA['r1410:fluteGoblinNew']='3d';// R2054 피리 고블린 새 3D
+EXTRA['r1410:insomniaFog']='3d';// R2058 불면귀의 안개 잔영 새 3D
+OPEN2D['r1410:insomniaFog']='last303';// R2058
 const TABLE=Object.assign({},EXTRA,typeof base.table89==='function'?base.table89():{},SUPERSEDE);
 const HAS3D=new Set(Object.keys(TABLE).filter(k=>TABLE[k]==='3d').map(k=>k.split(':')[0]));
 const zone=()=>{try{return typeof room==='object'&&room?String(room.id||''):'';}catch(_){return '';}};

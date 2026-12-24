@@ -1,5 +1,5 @@
 R2031|scoutDrone|u201-war-memory-scout-drone|전쟁기억 정찰드론|087-u201-war-memory-scout-drone|12|40|u201|
-R2032|warHoundNew|u201-war-machine-hound|전쟁기계사냥개|088-u201-war-machine-hound|12|16|u201|1317:warhound
+R2032|warHoundNew|u201-war-machine-hound|전쟁기계사냥개|088-u201-war-machine-hound|12|28|u201|1317:warhound
 R2033|trenchEcho|u201-trench-echo-knight|참호 공명기사|089-u201-trench-echo-knight|12|34|u201|
 R2034|mechSpiderNew|u202-mechanized-oblivion-spider|기계화 망각거미|090-u202-mechanized-oblivion-spider-1|12|28|u202|
 R2035|sealLock|u202-obedience-seal-lock|복종 봉인구|091-u202-obedience-seal-orb|12|40|u202|
@@ -22,3 +22,4 @@ R2051|meadowWolf|last304-meadow-wolf|중립초원 늑대|100-last304-meadow-wolf
 R2052|roseDewNew|last304-rose-dew-slime|장미이슬 슬라임|101-last304-rose-dew-slime|12|30|last304|
 R2053|forestGoblinNew|last305-forest-goblin|숲 고블린|102-last305-forest-goblin|12|34|last305|
 R2054|fluteGoblinNew|last305-flute-goblin|피리 고블린|103-last305-flute-goblin|12|34|last305|
+R2058|insomniaFog|last303-insomnia-fog-remnant|불면귀의 안개 잔영|10-insomnia-fog-remnant|12|40|last303|

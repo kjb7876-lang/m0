@@ -3,6 +3,8 @@ import sys,json,subprocess,os
 from PIL import Image,ImageDraw,ImageFont
 out,name,pre=sys.argv[1:4];fp=subprocess.check_output(['fc-match','-f','%{file}','sans:lang=ko']).decode();F=ImageFont.truetype(fp,24);S=ImageFont.truetype(fp,20)
 R=[r for r in [('2d','2D 원화'),('old','옛 3D'),('new','새 3D')] if os.path.exists(f'/tmp/w/film/{pre}-{r[0]}/meta.json')];nr=len(R);M={k:json.load(open(f'/tmp/w/film/{pre}-{k}/meta.json')) for k,_ in R}
+W2=f'/tmp/w/film/{pre}-2dw/meta.json'
+if '2d' in M and os.path.exists(W2):M['2d']=[m for m in M['2d'] if m[1]!='walk']+[['../'+pre+'-2dw/'+m[0],*m[1:]] for m in json.load(open(W2))]
 def img(k,m,w,h):
     a=Image.open(f'/tmp/w/film/{pre}-{k}/{m[0]}').convert('RGB');s=a.width/400;b=(112*s,100*s,322*s,(100+210*h/w)*s);return a.crop(tuple(map(int,b))).resize((w,h),Image.LANCZOS)
 def tag(k,t):return [m for m in M[k] if m[1]==t]
@@ -10,7 +12,7 @@ def atk(k,f):# 준비 시간에 대한 비율로 고름(1 = 닿는 순간)
     L=[m for m in tag(k,'attack') if m[2][1] is not None];return min(L,key=lambda m:abs(m[2][1]/(m[2][2] or .5)-f)) if L else tag(k,'attack')[0]
 def dth(k,t):
     L=tag(k,'death');return min(L,key=lambda m:abs(m[2][0]-L[0][2][0]-t))
-G=[[('서기, 오른쪽',lambda k:tag(k,'idleR')[0]),('서기, 왼쪽',lambda k:tag(k,'idleL')[0]),('서기, 앞',lambda k:tag(k,'idleF')[0]),('서기, 뒤',lambda k:tag(k,'idleB')[0])]+[(f'걷기 {i+1}',lambda k,i=i:tag(k,'walk')[1+i*2]) for i in range(6)],
+G=[[('서기, 오른쪽',lambda k:tag(k,'idleR')[0]),('서기, 왼쪽',lambda k:tag(k,'idleL')[0]),('서기, 앞',lambda k:tag(k,'idleF')[0]),('서기, 뒤',lambda k:tag(k,'idleB')[0])]+[(f'걷기 {i+1}',lambda k,i=i:tag(k,'walk')[i*2]) for i in range(6)],
    [('공격 준비 1',lambda k:atk(k,.35)),('공격 준비 2',lambda k:atk(k,.7)),('닿기 직전',lambda k:atk(k,.88)),('닿는 순간',lambda k:atk(k,1.02)),('되돌아옴',lambda k:atk(k,1.5)),('피격',lambda k:tag(k,'hit')[1]),('쓰러짐 1',lambda k:dth(k,.33)),('쓰러짐 2',lambda k:dth(k,.75)),('바닥에 닿음',lambda k:dth(k,1.45)),('누운 자세',lambda k:dth(k,9))]]
 w,h=280,232;n=10;W=Image.new('RGB',(110+w*n,44+(40+h*nr)*2),(24,22,24));g=ImageDraw.Draw(W);g.text((10,8),name+'  게임 화면(헤드리스, 1280×720)',font=F,fill=(235,225,205))
 for b,C in enumerate(G):
