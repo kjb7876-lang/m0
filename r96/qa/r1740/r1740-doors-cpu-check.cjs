@@ -24,5 +24,25 @@ ok('꾸밈을 끄면 예전 문짝',theme({set:{off:true}}).leaf(room('cult01'))
 // 문틀: 반반으로 갈린 벽 그림(cult05)은 어두운 벽돌 쪽만
 {const f=D.look.ep1b06b?.frame;ok('눈보라 속의 소년은 문틀을 통나무 자리에서만 뜬다(벽 그림 맨 위 빈 띠·눈 줄·창문을 떠서 새까만 판으로 보이지 않게)',Array.isArray(f)&&f.length===4&&f[0]>=1400&&f[0]+f[2]<=2048&&f[1]>=500&&f[1]+f[3]<=950&&f[2]>=200&&f[3]>=200,f);}
 {const f=D.look.cult05?.frame;ok('두 현실의 집은 문틀을 한쪽 벽에서만 뜬다(흰 띠가 문 위에 남지 않게)',Array.isArray(f)&&f.length===4&&f[0]>=1024&&f[0]+f[2]<=1024+512&&f[1]>=0&&f[1]+f[3]<=1024,f);ok('문틀 굽기가 그 자리를 쓴다',/bakeFrame\(row\.image,path,spec\.frame\)/.test(src('world-tiles-r118.js')));}
+// 문틀은 화면에 보이는 벽과 같은 결·같은 빛깔: 벽 그림을 지역 밝기 → 수묵 → 지역 빛깔 차례로 똑같이 거쳐 굽는다
+{const baked=[],mk=(px,all=px)=>{const e=engine({pre:sb=>{sb.readyImage=p=>px?{image:{width:2048,height:1024,p}}:null;sb.document.createElement=()=>{const c={width:0,height:0,getContext:()=>({drawImage(...a){c.from=a;},getImageData:(x,y,w,h)=>({data:Uint8ClampedArray.from({length:w*h*4},(_,i)=>i%4===3?255:w<128?all:px)}),putImageData:d=>{c.out=[...d.data.slice(0,3)];baked.push(c);}})};return c;};
+   const s2={console,Math,JSON,Object,Number,String,Array,WeakMap,WeakSet,Map,Set,isFinite,performance:{now:()=>0},localStorage:{getItem:()=>null,setItem(){}},document:{getElementById:()=>null,addEventListener(){},readyState:'complete'},addEventListener(){},setTimeout,setInterval:()=>0,room:null};s2.window=s2;vm.createContext(s2);vm.runInContext(src('ink-wash-r1055.js'),s2);sb.__STORYWORLD_INK_WASH_R1055__=s2.__STORYWORLD_INK_WASH_R1055__;}});return e;};
+ const R0=id=>({id,layer:'STORY',exploration:{planR1740:id},props:[]}),e=mk(110),F=e.A.frame,a=F?.(R0('cult01')),b=F?.(R0('cult02'));
+ ok('꾸민 지역의 문틀은 그 지역 벽 그림에서 뜬다',a?.path===D.look.cult01.dir+D.look.cult01.file+'.webp'&&a.image&&a.rect?.[2]===a.image.width&&a.rect[3]===a.image.height,a&&{p:a.path,r:a.rect});
+ const q=(c,h)=>c&&h&&(()=>{const n=c.out.map((v,i)=>v/h[i]);return Math.max(...n)-Math.min(...n)<Math.max(...n)*.2;})();
+ ok('문틀 빛깔 = 그 지역 빛깔(붉은 회당은 붉게, 배양 공장은 푸르게)',!!a&&!!b&&q(a.image,Z.cult01.hue)&&q(b.image,Z.cult02.hue)&&a.image.out[0]>a.image.out[1]*1.2&&b.image.out[1]>b.image.out[0]*1.1,[a?.image.out,b?.image.out]);
+ ok('같은 지역은 한 번만 굽는다',!!F&&(()=>{const n=baked.length;F(R0('cult01'));F(R0('cult01'));return baked.length===n;})());
+ ok('화면 빛깔 그대로 굽고 색을 또 곱하지 않는다',a?.tint===0xffffff);
+ {const v=(p,q)=>mk(p,q).A.frame?.(R0('cult01'))?.image.out?.[0];ok('뜬 자리가 벽 전체보다 어두우면 벽 밝기로 맞춘다(시커먼 문틀 방지), 한도 안에서',v(50,110)>v(50,50)*1.15&&v(110,60)<v(110,110)&&Number.isFinite(v(1,255)),[v(50,50),v(50,110),v(110,110),v(110,60)]);}
+ ok('벽 그림이 아직이면 넘긴다(예전 문틀이 답한다)',(()=>{const g=mk(0).A.frame;return!!g&&g(R0('cult01'))===null;})());
+ ok('꾸미지 않은 지역·빈 방이면 넘긴다',!!F&&F(R0('last302x'))===null&&F(null)===null);
+ ok('문틀 훅이 이 지역의 답을 가장 먼저 쓴다',/art\(r\)\{let a=null;try\{a=window\.__STORYWORLD_STORY_SET_R1740__\?\.frame\?\.\(r\)\|\|null;/.test(src('world-tiles-r118.js')));}
+// 벽 그림보다 문이 먼저 그려지면 옛 벽 색(청록)이 재질에 굳어, 그림이 온 뒤에도 문 위에 청록색 판으로 남았다 → 색은 장면마다 맞춘다
+{const calls=[];class CS{material(){return{color:{hex:0xffffff,setHex(v){this.hex=v;}},userData:{}};}applySpatialPolicy(row){calls.push(row);}}
+ const g={console,Math,Number,JSON,Set,Map,WeakMap,Object,Array,Error,Promise,setTimeout,localStorage:{getItem:()=>null},ctx:{},W:9,H:9,TILE:34,zoom:1,project:()=>({x:0,y:0}),player:{},solo:()=>true,readyImage:()=>null,addImage(){},ensureImages:async()=>{},regionById:{},compileWorld(){},enterRegion:async()=>{},restoreSave:async()=>{},drawProp(){},StoryArtR74:{atlases:{props:{path:'p',cells:[]}}},room:null,layer:'STORY',__STORYWORLD_WORLD_R74__:{isOpen:()=>false},StoryPhase1:{CommandScene:CS}};g.window=g;vm.createContext(g);vm.runInContext(src('world-doors-r83.js'),g);
+ const c=tint=>({kind:'image',owner:{r83WardDoor:true,r83WallTint:tint}}),k=new CS(),row={mesh:{material:k.material(c(0x698c91)),renderOrder:0}};k.applySpatialPolicy(row,c(0x698c91));const h0=row.mesh.material.color.hex;k.applySpatialPolicy(row,c(0xffffff));
+ ok('벽 그림이 늦게 와도 문틀 색이 따라 바뀐다(청록색 판이 남지 않는다)',h0===0x698c91&&row.mesh.material.color.hex===0xffffff,[h0,row.mesh.material.color.hex]);
+ const leaf={mesh:{material:{color:{hex:7,setHex(v){this.hex=v;}}}}};k.applySpatialPolicy(leaf,{kind:'image',owner:{r83WardDoor:true}});ok('문짝 색은 건드리지 않는다',leaf.mesh.material.color.hex===7);
+ const other={mesh:{material:{color:{hex:7,setHex(v){this.hex=v;}}}}};k.applySpatialPolicy(other,{kind:'image',owner:{r83WallTint:5}});ok('문이 아닌 것은 건드리지 않는다',other.mesh.material.color.hex===7);}
 ok('배포 연결: CI 줄',fs.readFileSync(path.join(ROOT,'.github/workflows/pages.yml'),'utf8').includes('r96/qa/r1740/r1740-doors-cpu-check.cjs'));
 const f=rows.filter(x=>!x).length;console.log(`R1740 doors cpu: ${rows.length-f}/${rows.length} passed`);process.exit(f?1:0);

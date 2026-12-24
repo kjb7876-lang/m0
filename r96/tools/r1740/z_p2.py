@@ -165,6 +165,8 @@ def ep1b02():
         for x,y in list(zip(f[4][::2],f[4][1::2])):
             if all(math.hypot(x-a,y-b)>=2.5 for a,b,_ in HP) and min(math.hypot(x-a,y-b) for a,b in WAY[0])>2.0:HP.append((x,y,1.72+.30*(k*7%5)/4));k+=1
     for i,(x,y,r) in enumerate(HP):patch(s,'p2-litter-'+'ab'[i%2],[(x,y,r)],z=2,a=.95,raw=1,color=0xe6ded0,**({'turn':1} if i%3==1 else {}))
+    # 솟은 더미의 앞쪽 아래 그늘: 납작한 종이 무늬가 아니라 부푼 둔덕으로 보이게
+    for x,y,r in HP:z.d.setdefault('shade',[]).append([round(x+.05*r,2),round(y+.05*r,2),round(x+.72*r,2),round(y+.72*r,2),.62,1])
     print('둔덕 더미',len(HP));return s
 # ── 솔로몬의 봉인식: 검은 바다 위에 뜬 일흔두 인장 ─────────────────────────────────────
 def ep1b01():

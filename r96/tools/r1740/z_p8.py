@@ -11,7 +11,7 @@ mid=lambda b:((b[0]+b[2])/2,(b[1]+b[3])/2)
 CULT=dict(pools=0,yard=0,mood='memory',air={'fog':{'k':0},'motes':False})
 # ── 하나로 묶인 악몽: 잠든 신도들의 신경을 한 가닥으로 짜는 회당 ─────────────────────
 def cult01():
-    s=Auto('cult01','p8bind',11,most={'p_nervespire':26,'p_chipchair':20,'p_egorack':10,'p_egocol':24,'p_loom':11,'p_knot':3},cap=0x2a2029,**CULT,tone={'floor':[1.52,1.20,1.24],'wall':[1.62,1.12,1.16],'cap':[1.2,.9,.92]});z=s.z;R=0xff3a28;V=0xffa060
+    s=Auto('cult01','p8bind',11,most={'p_nervespire':26,'p_chipchair':20,'p_egorack':10,'p_egocol':24,'p_loom':11,'p_knot':3},cap=0x2a2029,**CULT,hue=[1.375,.905,.985],tone={'floor':[1.52,1.20,1.24],'wall':[1.62,1.12,1.16],'cap':[1.2,.9,.92]});z=s.z;R=0xff3a28;V=0xffa060
     row3=('sleep3',5.6,4,lambda p,h:[p('p_sleeper',.75+2.05*i) for i in range(3)],lamp_post(2.2,.20,R,2.8,1.6))
     row2=('sleep2',3.6,4,lambda p,h:[p('p_sleeper',.75+2.05*i) for i in range(2)],lamp_post(2.0,.20,R,1.8,1.6))
     loom=('loom',5.4,5,lambda p,h:[p('p_nervespire',.55,.8),p('p_loom',2.7),p('p_nervespire',4.9,.8)],lamp_post(2.6,.34,R,2.7,1.1))
@@ -38,7 +38,7 @@ def cult01():
     return s
 # ── 교주가 기다리는 전쟁: 이름 없는 몸을 기르던 배양 공장 ─────────────────────────
 def cult02():
-    s=Auto('cult02','p8war',12,most={'p_tank':46,'p_pump':9},cap=0x4a4b4c,**CULT,tone={'floor':[1.24,1.20,1.14],'wall':[1.20,1.16,1.10],'cap':[1,1,1]});z=s.z;R=0xff8a5a
+    s=Auto('cult02','p8war',12,most={'p_tank':46,'p_pump':9},cap=0x4a4b4c,**CULT,hue=[0.808, 1.07, 0.868],tone={'floor':[1.24,1.20,1.14],'wall':[1.20,1.16,1.10],'cap':[1,1,1]});z=s.z;R=0xff8a5a
     t3=('tank3',5.6,3,lambda p,h:[p('p_tank',.9+1.9*i) for i in range(3)],lamp_post(2.6,.36,R,2.8,1.3))
     t2=('tank2',3.6,3,lambda p,h:[p('p_tank',.85+1.9*i) for i in range(2)],lamp_post(2.2,.34,R,1.8,1.3))
     names=('names',2.2,2,lambda p,h:[p('p_names',1.1)])
@@ -71,7 +71,7 @@ def cult02():
     return s
 # ── 돌아오는 현실의 기억: 서로 다른 두 현실의 방이 번갈아 붙었다 ────────────────────
 def cult05():
-    s=Auto('cult05','p8real',13,most={'p_swordrest':10,'p_council':7,'p_seam':7},cap=0x4a4038,**CULT,tone={'floor':[1.26,1.20,1.12],'wall':[1.22,1.16,1.10],'cap':[1,1,1]});z=s.z
+    s=Auto('cult05','p8real',13,most={'p_swordrest':10,'p_council':7,'p_seam':7},cap=0x4a4038,**CULT,hue=[1.104, 0.993, 0.762],tone={'floor':[1.26,1.20,1.12],'wall':[1.22,1.16,1.10],'cap':[1,1,1]});z=s.z
     a=[('council',3.4,4,lambda p,h:[p('p_council',1.7,1.6)],lamp_post(2.2,.34,0xffc880,1.7,1.7)),('winday',4.2,2,lambda p,h:[h('p_win_day',1.2,.62),p('h_side',3.0),p('h_chair2',3.75)],lamp_post(2.2,.34,0xffb070,1.2,1.6)),
        ('desk',4.6,3,lambda p,h:[p('h_shelf',.7),p('h_desk2',2.1),h('p_faces',3.6,.85)],lamp_post(1.8,.24,0xffc880,2.1,1.2)),('sword',1.8,2,lambda p,h:[p('p_swordrest',.9)],lamp_post(1.6,.34,0x9cc8ff,.9,1.0)),('sofa',3.4,3,lambda p,h:[p('e_sofa',1.2),p('h_plant',2.9)])]
     b=[('winnight',4.0,2,lambda p,h:[h('p_win_night',1.2,.62),p('h_bench',3.0)],lamp_post(2.2,.34,0x8cb4ff,1.2,1.6)),('bed',4.0,3,lambda p,h:[p('h_bed',.8),p('h_iv',1.7),p('h_cabinet',2.4),h('h_clock',3.2,1.75)],lamp_post(1.8,.24,0xcfe4ff,1.4,1.4)),
@@ -91,7 +91,7 @@ def cult05():
     return s
 # ── 처음 세웠던 목표: 회로로 가는 붉은 길, 사람에게 가는 푸른 길 ──────────────────────
 def cult06():
-    s=Auto('cult06','p8goal',14,most={'p_opsboard':7,'p_circuit':20,'p_council':6,'p_cocoon':28,'p_plan':12,'e2_server':22},cap=0x3c4447,**CULT,tone={'floor':[1.24,1.24,1.22],'wall':[1.22,1.20,1.18],'cap':[1,1,1]});z=s.z;R=0xff5050;B=0x78c8ff
+    s=Auto('cult06','p8goal',14,most={'p_opsboard':7,'p_circuit':20,'p_council':6,'p_cocoon':28,'p_plan':12,'e2_server':22},cap=0x3c4447,**CULT,hue=[0.915, 1.015, 1.105],tone={'floor':[1.24,1.24,1.22],'wall':[1.22,1.20,1.18],'cap':[1,1,1]});z=s.z;R=0xff5050;B=0x78c8ff
     red=[('circuit2',3.4,3,lambda p,h:[p('p_circuit',.9),p('p_circuit',2.6)],lamp_post(2.0,.34,R,1.7,1.2)),('circuit',3.4,2,lambda p,h:[p('p_circuit',.8),p('e2_server',1.8),p('e2_server',2.55)],lamp_post(1.8,.30,R,.8,1.2)),('bundle',2.6,2,lambda p,h:[p('p_bundle',1.3)])]
     blue=[('cocoon2',3.8,4,lambda p,h:[p('p_cocoon',.85+2.1*i) for i in range(2)],lamp_post(2.2,.34,B,1.9,1.6)),('faces',2.8,2,lambda p,h:[h('p_faces',1.4,.85)],lamp_post(1.6,.24,0xffe0b0,1.4,1.2)),('cocoonkit',4.2,4,lambda p,h:[p('p_cocoon',.85),p('h_iv',2.0),p('h_chair2',2.8),p('h_cabinet',3.6)],lamp_post(2.0,.30,B,1.2,1.6))]
     both=[('plan',4.2,3,lambda p,h:[p('p_plan',.95),h('p_faces',2.9,.85)],lamp_post(2.0,.30,0xffe0b0,2.0,1.4)),('desk',2.8,3,lambda p,h:[p('h_desk2',.85),p('h_shelf',2.1)])]
@@ -107,7 +107,7 @@ def cult06():
     return s
 # ── 사몽의 문턱: 세 층의 자아를 거두는 방 ─────────────────────────────────────
 def cult03():
-    s=Auto('cult03','p8gate',15,most={'p_harvester':22,'p_barrier':20,'p_triad':12,'p_tiers':14,'p_chipchair':12,'p_threegate':3},hide=['cult03-union'],cap=0x2e2720,**CULT,tone={'floor':[1.34,1.26,1.14],'wall':[1.24,1.16,1.06],'cap':[1,1,1]});z=s.z;G=G0=0xffc060;V=0xb090ff
+    s=Auto('cult03','p8gate',15,most={'p_harvester':22,'p_barrier':20,'p_triad':12,'p_tiers':14,'p_chipchair':12,'p_threegate':3},hide=['cult03-union'],cap=0x2e2720,**CULT,hue=[1.037, 0.927, 1.615],tone={'floor':[1.34,1.26,1.14],'wall':[1.24,1.16,1.06],'cap':[1,1,1]});z=s.z;G=G0=0xffc060;V=0xb090ff
     M=[('triad',2.8,4,lambda p,h:[p('p_triad',1.4,1.5)],lamp_post(2.6,.38,G,1.4,1.6)),('barrier2',4.8,2,lambda p,h:[p('p_barrier',1.2),p('p_barrier',3.6)],lamp_post(2.4,.28,G,2.4,1.1)),('barrier',2.6,2,lambda p,h:[p('p_barrier',1.3)],lamp_post(1.8,.26,G,1.3,1.1)),('harv2',3.4,2,lambda p,h:[p('p_harvester',.7),p('p_harvester',2.6)],lamp_post(1.8,.26,G,1.6,1.0)),
        ('ego',4.4,3,lambda p,h:[p('p_harvester',.6),p('p_egocol',2.2),p('p_harvester',3.8)],lamp_post(2.2,.32,V,2.2,1.2)),('bundle',2.6,2,lambda p,h:[p('p_bundle',1.3)]),('tiers',2.4,3,lambda p,h:[p('p_tiers',1.2)],lamp_post(2.0,.28,0xffb070,1.2,1.4)),('tiers2',4.4,3,lambda p,h:[p('p_tiers',1.1),p('p_harvester',2.9),p('p_harvester',3.9)],lamp_post(2.4,.30,0xffb070,1.4,1.4)),('chip2',3.2,3,lambda p,h:[p('p_chipchair',.8),p('p_chipchair',2.3)],lamp_post(1.8,.22,0xff8060,1.6,1.4)),('harvchip',3.6,3,lambda p,h:[p('p_harvester',.8),p('p_chipchair',2.4)],lamp_post(1.9,.26,G,1.4,1.2))]
     for r in s.rooms:
@@ -124,7 +124,7 @@ def cult03():
     return s
 # ── 교주의 사몽: 뒤집힌 제단, 하나로 이어진 두 사람 ────────────────────────────────
 def cult04():
-    s=Auto('cult04','p8dream',16,most={'p_nervespire':26,'p_link':7,'p_chart':8,'p_altarflip':14,'p_slab':18},cap=0x261b20,**CULT,tone={'floor':[1.40,1.28,1.32],'wall':[1.28,1.18,1.22],'cap':[1,.95,.97]});z=s.z;R=0xff2c1c
+    s=Auto('cult04','p8dream',16,most={'p_nervespire':26,'p_link':7,'p_chart':8,'p_altarflip':14,'p_slab':18},cap=0x261b20,**CULT,hue=[1.411, 0.907, 0.706],tone={'floor':[1.40,1.28,1.32],'wall':[1.28,1.18,1.22],'cap':[1,.95,.97]});z=s.z;R=0xff2c1c
     M=[('altar',2.8,3,lambda p,h:[p('p_altarflip',1.4)],lamp_post(1.8,.22,R,1.4,1.3)),('spire3',4.0,2,lambda p,h:[p('p_nervespire',.7,.8),p('p_nervespire',2.0,.9),p('p_nervespire',3.3,.8)],lamp_post(2.2,.32,R,2.0,1.1)),('link',2.4,4,lambda p,h:[p('p_link',1.2)],lamp_post(2.0,.36,0xa8ccff,1.2,1.6)),('spire',1.5,2,lambda p,h:[p('p_nervespire',.75,.8)],lamp_post(1.5,.28,R,.75,1.0)),
        ('sleep2',3.6,4,lambda p,h:[p('p_sleeper',.75),p('p_sleeper',2.8)],lamp_post(2.0,.22,R,1.8,1.6)),('altarspire',4.6,3,lambda p,h:[p('p_nervespire',.6,.8),p('p_altarflip',2.3),p('p_nervespire',4.0,.8)],lamp_post(2.2,.26,R,2.3,1.3)),('bundle',2.6,2,lambda p,h:[p('p_bundle',1.3)]),('slab',2.6,3,lambda p,h:[p('p_slab',1.3)],lamp_post(1.8,.24,R,1.3,1.3)),('slab2',5.5,3,lambda p,h:[p('p_slab',1.2),p('p_nervespire',2.75,.8),p('p_slab',4.3)],lamp_post(2.2,.26,R,2.6,1.2)),('linkroom',3.9,4,lambda p,h:[p('p_link',1.2),p('p_chart',3.1)],lamp_post(2.4,.36,0xa8ccff,1.6,1.6))]
     for r in s.rooms:
@@ -141,7 +141,7 @@ def cult04():
     return s
 # ── 남겨진 몽세: 맑은 코어와 제 윤곽을 되찾은 작은 세계들 ─────────────────────────────
 def village():
-    s=Auto('village','p8left',17,cap=0x8c8468,pools=0,yard=0,day=1,awake=1,mood='memory',air={'fog':{'k':0},'motes':False},tone={'floor':[1.42,1.36,1.20],'wall':[1.30,1.24,1.10],'cap':[1.1,1.05,.95]});z=s.z;W=0xffe6b0
+    s=Auto('village','p8left',17,cap=0x8c8468,pools=0,yard=0,day=1,awake=1,mood='memory',air={'fog':{'k':0},'motes':False},hue=[1.017, 1.027, 0.678],tone={'floor':[1.42,1.36,1.20],'wall':[1.30,1.24,1.10],'cap':[1.1,1.05,.95]});z=s.z;W=0xffe6b0
     # 수호자가 손을 얹고 선 코어: 표식 뒤쪽 가운데. 미카엘라와 표식 자리는 비운다
     for cx,cy in((14,7.5),(13,7.5),(15,7.5),(11,8.5),(9,11),(8,13),(11,18),(20,9)):
         if s.commit([('p_clearcore',cx,cy,{})]):

@@ -96,7 +96,7 @@ def planks():
     edge=np.minimum(Y,WY-Y);d_=np.minimum(d_,edge-.02);al=np.clip(d_/.022,0,1)
     n2=N(9,164,3);n=N(3,167,3);c*=(.62+.38*np.clip(d_/.16,0,1))[...,None]   # 부러진 끝은 속살이 어둡다
     # 끝과 구멍 둘레, 널 위에 얇게 얹힌 눈: 결을 따라 길게
-    st_=np.vstack([cv2.resize(fbm(5,171+k,4,stretch=(1,.12)),(w,h))[k*h//14:(k+1)*h//14] for k in range(14)]);st_=np.vstack([st_,np.repeat(st_[-1:],h-len(st_),0)]);f=np.clip((.46-d_)/.40,0,1)*.50+(st_-.5)*1.15+np.clip(1-e/.10,0,1)*.10;sn=np.clip((f-.36)/.10,0,1)
+    st_=np.vstack([cv2.resize(fbm(5,171+k,4,stretch=(1,.12)),(w,h))[k*h//14:(k+1)*h//14] for k in range(14)]);st_=np.vstack([st_,np.repeat(st_[-1:],h-len(st_),0)]);brk=np.clip((N(11,173,2)-.40)/.22,0,1);wd=.16+.62*n;f=np.clip((wd-d_)/wd,0,1)*.60*brk+(st_-.5)*1.15+np.clip(1-e/.10,0,1)*.10;sn=np.clip((f-.36)/.10,0,1)
     sh=np.clip((f-.20)/.14,0,1)*(1-sn);c*=(1-.30*sh)[...,None];c=c*(1-sn[...,None]*.92)+rgb(0xa9bdd6)*(.90+.16*n2[...,None])*sn[...,None]*.92
     a_=al;out=np.dstack([np.clip(c,0,1)*255,a_*255*.97]).astype(np.uint8);Image.fromarray(out).save('/tmp/w/bl/decal/mm-planks.webp',quality=86,method=6);print('mm-planks',w,h,'널',round(float((a_>.5).mean()),2),'눈',round(float((sn>.5).mean()),2))
 def gem():

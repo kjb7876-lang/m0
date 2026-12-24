@@ -131,7 +131,7 @@ def ep1a09():
     return done(s,[g1('vd_cart'),g1('vd_screen'),g1('vd_drawer'),g1('vd_cab',*MTg)],[g1('vd_cart'),g1('vd_drawer'),g1('vd_fridge',2.0,.40,MT)],n=6)
 # ── 피로 물든 병원: 같은 복도가 번갈아 두 곳으로 보인다. 왼쪽은 붉은 어둠, 오른쪽은 흰 병동 ───────────────
 def ep1a08():
-    s=wide('ep1a08','p1e',115,dict(ve_bed=1,ve_two=8,ve_coat=14,ve_fluo=26,ve_write=14,ve_mon=22,ve_desk=3,ve_armor=7,ve_curt=22,h_cart=9,h_iv=16,h_bench=16,h_wheelchair=8),0x3a3f44,[.95,1.0,1.14],2.9,2.9,any=1,split={'x':43,'soft':3,'a':[.72,.33,.32],'b':[1,1,1]},keep=['hospital-b3-frame'],far={'ve_two':12,'ve_coat':8,'ve_desk':20,'ve_armor':14,'ve_write':6,'ve_fluo':5,'h_wheelchair':10,'h_cart':8});z=s.z
+    s=wide('ep1a08','p1e',115,dict(ve_bed=1,ve_two=8,ve_coat=14,ve_fluo=26,ve_write=14,ve_mon=22,ve_desk=3,ve_armor=7,ve_curt=22,h_cart=9,h_iv=16,h_bench=16,h_wheelchair=8),0x3a3f44,[.95,1.0,1.14],2.9,2.9,any=1,split={'x':43,'soft':6,'a':[.82,.41,.39],'b':[1,1,1]},keep=['hospital-b3-frame'],far={'ve_two':12,'ve_coat':8,'ve_desk':20,'ve_armor':14,'ve_write':6,'ve_fluo':5,'h_wheelchair':10,'h_cart':8});z=s.z
     for x,y,r in((43.0,46.0,5.6),(43.0,80.0,5.6),(43.4,101.0,4.6)):emb(s,'p1-dual',x,y,r,MN,.10)
     # 심전도 줄: 침대에서 깨어난 자리부터 복도를 돌아 끝 방까지 한 줄로 이어진다
     for P in([(43,107.6),(43,96),(43,86)],[(7,80),(20,80),(34,80)],[(52,80),(66,80),(79,80)],[(43,74),(43,62),(43,52)],[(12,46.4),(24,46.4),(35,46.4)],[(51,46.4),(64,46.4),(78,46.4)],[(12,25),(26,25),(42,25),(58,25),(76,25)],[(5,30),(5,50),(5,74)],[(83.4,48),(83.4,62),(83.4,78)]):path(s,'p1-ecg',P,2.0,fade=3,glow='p1-ecg-glow',gc=MT)
@@ -253,7 +253,17 @@ def hub():
         if not put_(s,'vm_lamp',x,y,1.5,2.4,.46,AM):n.append('lamp')
     gone(s,n);scat(s,{'p1-petals':[(18.8,10.6,1.6),(12.8,24.8,1.6),(28.4,6.4,1.6),(6.0,10.4,1.5),(21.4,16.6,1.5),(29.6,21.4,1.6)],'p1-feather':[(13.4,12.0,1.7),(5.6,7.0,1.7),(24.8,5.4,1.6),(5.6,24.0,1.6),(27.2,28.6,1.6),(16.6,28.0,1.6)]})
     ro=g1('vm_rose');sp=g1('vm_sapling');brink(s,[ro],9,3.2);s.sights([],[ro,sp],5.4);return s
+# 엔진이 본디 둔 물건 자리(첫 거점 네 귀)와 병동의 정해진 두 길을 막던 다섯 점만 옮긴다(나머지 배치는 그대로)
+SHIFT={'hub':[('vm_armor',21.05,3.2,31.75,3.2),('vm_sapling',4.1,4.4,5.9,4.5),('vm_wing',4.4,26.4,4.4,24.6)],'ep1a08':[('ve_armor',56.5,60.1,56.5,60.3),('ve_armor',24.1,60.1,24.1,60.3)]}
+def shifted(k,f):
+    def run():
+        s=f()
+        for a,x,y,u,v in SHIFT[k]:
+            P=s.z.d['props'];i=[i for i,q in enumerate(P) if q[0].split('/')[-1]==a and abs(q[1]-x)<.02 and abs(q[2]-y)<.02];assert len(i)==1,(k,a,i,[q for q in P if a in q[0]]);q=list(P[i[0]]);q[1:3]=[u,v];P[i[0]]=type(P[i[0]])(q)
+        return s
+    return run
 ALL={k:globals()[k] for k in 'ep1a11 ep1a10 ep1a09b ep1a09 ep1a08 dist06 dist05 dist04 dist03 dist02 dist01 dist00 hub'.split()}
+for k in SHIFT:ALL[k]=shifted(k,ALL[k])
 if __name__=='__main__':
     for k in [a for a in sys.argv[1:] if a in ALL] or list(ALL):
         s=ALL[k]();s.report();preview(s.z,f'/tmp/w/r17/pv_{k}.jpg',f'{TILES}/{s.z.look}.webp',s=.34,tone=(.8,.8,.8))

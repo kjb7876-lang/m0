@@ -195,4 +195,30 @@ for(const[id,want]of Object.entries(WANT)){const z=D.zone[id],q=SM.layout(id);if
  const a=A.flowAt;if(typeof a!=='function')ok('흐름 함수가 있다',false);else ok('흐름은 아주 느리고(1초에 0.2칸 이하) 움직임 줄이기에서는 멈춘다',Math.abs(a(10,.05,false)-a(9,.05,false))<=.2&&a(10,.05,true)===a(3,.05,true)&&a(1e6,.05,false)>=0&&a(1e6,.05,false)<1);}
 {const m=JSON.parse(cp.execFileSync('python3',[path.join(__dirname,'tile-check.py'),...['m4ward','m2maze'].map(n=>path.join(ROOT,A+'tiles/'+n+'.webp'))]).toString()),t=D.zone['sz115-M-4'].tone,L=(p,c)=>p.reduce((s,v,i)=>s+v*c[i]*[.3,.59,.11][i],0),f=L(m[0].floor,t.floor),w=L(m[0].wall,t.wall);
  ok('종장 병실: 바닥이 벽보다 12~32% 어둡고 조금 더 서늘하다(벽과 바닥이 같은 크림색으로 붙지 않음)',f/w<=.88&&f/w>=.68&&(m[0].floor[2]*t.floor[2])/(m[0].floor[0]*t.floor[0])>(m[0].wall[2]*t.wall[2])/(m[0].wall[0]*t.wall[0]),{ratio:+(f/w).toFixed(3)});}
+// 문틀은 이 지역 벽 그림에서 뜬다 → 물건 그림과 함께 벽 그림도 미리 청한다(들어온 첫 몇 초 동안 문 둘레가 청록색 민무늬 판으로 보이던 것)
+{const asked=[],E4=engine({pre:sb=>{sb.readyImage=()=>null;sb.ensureImages=l=>{asked.push(...l);return Promise.resolve();};}});
+ E4.sb.room={id:'cult01',layer:'STORY',exploration:{planR1740:'cult01'},props:[]};E4.sb.draw();ok('들어가자마자 이 지역 벽·바닥 그림도 청한다(문틀)',asked.some(p=>/r1740\/tiles\/p8bind\.webp$/.test(p)),[asked.filter(p=>/tiles/.test(p)),D.look.cult01]);
+ const n0=asked.length;E4.sb.draw();ok('같은 그림을 매 장면 다시 청하지 않는다',asked.length===n0,asked.length-n0);}
+// 가르기는 벽에도 닿는다: 병원은 이어 붙인 한 덩이 벽(static-wall-batch), 다른 실내는 한 장씩 선 벽(ward-r2-wall:N). 제 색 그대로인 쪽 벽은 겹쳐 그리지 않는다
+{const f=E.A.splitOn,q={x:43,soft:1.4,a:[1,1,1],b:[1,.76,.42]};ok('가르기: 한 장씩 선 벽도 물드는 쪽이면 겹쳐 물들인다',!!f&&f('ward-r1740-wall:7',50,54,q,false)===true&&f('ward-r1740-wall:8',42.9,43.1,q,false)===true);
+ ok('가르기: 제 색 그대로인 쪽의 벽은 겹쳐 그리지 않는다(그리기 횟수를 늘리지 않게)',!!f&&f('ward-r1740-wall:7',10,14,q,false)===false&&f('ward-r1740-wall:7',10,42,q,false)===false);
+ ok('가르기: 이어 붙인 벽이 따로 있는 병원에서는 한 장짜리 벽을 두 번 물들이지 않는다',!!f&&f('ward-r1740-wall:7',50,54,q,true)===false&&f('hospital-r5-static-wall-batch',0,90,q,true)===true);
+ ok('가르기: 벽이 아닌 것(문·바닥)은 물들이지 않는다',!!f&&!f('r83-door-apertures',50,54,q,false)&&!f('annex-ground:STORY:hando01:3,4',50,54,q,false)&&!f('',50,54,q,false));}
+// 속이 찬 벽: 야외·혼합으로 적힌 실내 지역은 R98 이 지붕을 걷어 벽이 종이처럼 얇고 속이 까맣게 비어 보였다 → 그 지역만 지붕을 다시 덮는다
+{const E3=engine(),RO=E3.A.roofs||{},ids=Object.keys(RO),mk=()=>({spatialRoot:{children:[]},hospitalRoofMeshR2:{visible:false},perimeterMeshR83:{visible:false},r100Cap:{visible:true}}),go=(id,r3=mk())=>{E3.sb.room={id,layer:'STORY',exploration:{planR1740:id},props:[]};E3.A.tone(r3);return r3;};
+ ok('속이 찬 벽: 6~8부 실내와 도시 지역에 모두 지붕이 있다',['cult01','cult02','cult04','cult05','cult06','hando01','hando02','hando03','murder01','murder03'].every(k=>k in RO)&&ids.every(k=>D.zone[k]),ids);
+ ok('속이 찬 벽: 그 지역에서 지붕과 둘레 테가 보이고 이끼 뚜껑은 겹치지 않는다',ids.length>0&&ids.every(k=>{const r=go(k);return r.hospitalRoofMeshR2.visible&&r.perimeterMeshR83.visible&&!r.r100Cap.visible;}),ids.filter(k=>!go(k).hospitalRoofMeshR2.visible));
+ ok('속이 찬 벽: 들판·숲·바다 지역과 다른 지역은 그대로 둔다',['dist00','dist01','dist02','last302','last303','ep1b06b','없는지역'].every(k=>{const r=go(k);return!(k in RO)&&!r.hospitalRoofMeshR2.visible&&r.r100Cap.visible;}));
+ {const r=go('cult01');E3.A.set({on:false});const q=go('cult01');E3.A.set({on:true});ok('속이 찬 벽: 꾸밈을 끄면 건드리지 않고, 지붕이 아직 없어도 멈추지 않는다',!q.hospitalRoofMeshR2.visible&&(()=>{const e0=E3.A.inspect().stats.errors;go('cult01',{spatialRoot:{children:[]}});return E3.A.inspect().stats.errors===e0;})(),E3.A.inspect().lastError);}
+ const pit=(id,re)=>[...(D.zone[id]?.decal||[]).filter(d=>re.test(d[0])).map(d=>[(d[1]+d[3])/2,(d[2]+d[4])/2]),...(D.zone[id]?.props||[]).filter(q=>re.test(q[0])).map(q=>[q[1],q[2]])],inside=(id,q)=>(RO[id]||[]).some(b=>q[0]>b[0]&&q[0]<b[2]&&q[1]>b[1]&&q[1]<b[3]);
+ const deep=[['cult02',/p_giant/],['cult04',/p_unioncore/],["murder03",/p7-below|r_loop/],['hando01',/p6-sky/],['hando02',/p6-sky/],['hando03',/p6-sky/],['kair04',/p5-swirl\./],['kair05',/p5-swirl\./],['kair03',/q_core/]].filter(([k])=>k in RO);
+ ok('속이 찬 벽: 구덩이 속 풍경(거인·합일 코어·내려다보이는 도로·다른 하늘)은 지붕에 덮이지 않는다',deep.every(([k,re])=>{const P=pit(k,re);return P.length&&P.every(q=>inside(k,q));}),deep.map(([k,re])=>[k,pit(k,re).filter(q=>!inside(k,q))]).filter(q=>q[1].length));}
+// 지붕을 다시 덮은 지역은 지붕 바깥 끝이 자로 그은 검은 띠로 끊기지 않고 어둠으로 풀린다(높이는 지붕 바로 위, 걷는 칸은 덮지 않는다)
+{const f=E.A.apronOf,C=[[10,20],[60,70],[33,40]],near=(a,b)=>Array.isArray(a)&&a.length===b.length&&a.every((v,i)=>Math.abs(v-b[i])<1e-9);
+ ok('지붕 끝: 테를 적지 않은 지역도 바닥 둘레에서 풀린다',!!f&&near(f('kair03',{},C),[10,20,61,71,.6,5]),f&&f('kair03',{},C));
+ ok('지붕 끝: 지붕이 낮던 때의 테(일곱째 값)는 지붕 높이로 올린다',!!f&&near(f('u201',{apron:[0,0,100,104,-.5,.03,1.52]},C),[10,20,61,71,.6,5]));
+ ok('지붕 끝: 손으로 맞춘 테는 그대로',!!f&&near(f('cult01',{apron:[1,1,98,102,.6,5]},C),[1,1,98,102,.6,5]));
+ ok('지붕 끝: 본디 지붕이 있던 실내 지역의 낮은 테도 지붕 높이로 올린다(지붕 끝이 곧은 띠로 끊기던 열한 곳)',!!f&&['ep1a08','ep1a09','ep1b01','ep1b02','ep1b03','ep1b04','ep1b06','ep1b07','ep1b08','u205','u206'].every(k=>near(f(k,{apron:[0,0,100,104,-.5,.03,1.52]},C),[10,20,61,71,.6,5])));
+ ok('지붕 끝: 어느 지역에서도 걷는 칸을 덮지 않는다',!!f&&near(f('u206',{},C),[10,20,61,71,.6,5]));
+ ok('지붕 끝: 지붕 표에 없는 지역은 적은 대로(없으면 없음)',!!f&&f('dist02',{},C)===null&&near(f('last301',{apron:[0,0,9,9,0,1,1.7]},C),[0,0,9,9,0,1,1.7])&&f('kair03',{},[])===null);}
 const n=rows.length,bad=rows.filter(p=>!p).length;console.log('\nR1740 cpu: '+(n-bad)+'/'+n+(bad?' FAILED':' passed'));process.exit(bad?1:0);

@@ -27,7 +27,7 @@ VILLAGE=json.load(open('/tmp/w/geo/village.json'))
 def village(s):
     """사용자가 승인한 마을(R730·R810: 기와집·등롱·석등·금줄·배)이 이미 선 자리는 비운다"""
     for k,x,y in VILLAGE[s.id]:s.keep.append((x,y,{'boat':2.2,'rack':1.9,'herbrack':1.9,'tree':1.7}.get(k,1.3)))
-def ground(s,f,a=.78,**o): s.z.d['rock']=s.z.look+'2';s.z.decal(A+f+'.webp',0,0,s.W,s.H,z=0,a=a,grid=4.5,**o)
+def ground(s,f,a=.78,**o): s.z.d['rock']=s.z.look+'2';s.z.decal(A+f+'.webp',0,0,s.W,s.H,z=0,a=a,grid=9,**o)
 def road(s,f,root,targets,w=2.6,a=.86,wig=.45,near=2.6,n=5,also=None,fade=0):
     """길: 칸 길을 되짚어 root 로 모이는 띠. also = 같은 자리에 얹는 다른 띠"""
     n0=len(s.z.d['line']);s.tree(root,targets,0,w,a,wig=wig,near=near,n=n);L=list(s.z.d['line'])[n0:];del s.z.d['line'][n0:]

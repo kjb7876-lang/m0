@@ -115,7 +115,7 @@
   const id=g.getImageData(0,0,512,220),d=id.data,n=d.length/4,lum=i=>d[i]*.3+d[i+1]*.59+d[i+2]*.11;let m=0;for(let i=0;i<d.length;i+=4)m+=lum(i)/n;const mid=100+.00075*m*m;/* R1557: 밝은 벽 지역 문틀이 화면의 벽보다 1.4~1.8배 밝던 것 */
   for(let i=0;i<d.length;i+=4){const v=Math.max(0,Math.min(255,Math.round(mid+(lum(i)-m)*.8)));d[i]=d[i+1]=d[i+2]=v;d[i+3]=255;}g.putImageData(id,0,0);
   c.__storyworldStaticSource=Object.freeze({path:path+'#r1537-door-frame',immutable:true});return c;}
- window.__STORYWORLD_DOOR_FRAME_R1298__=Object.freeze({art(r){let a=null;try{a=frameBase?.art?.(r)||null;}catch(e){fail(e);}if(a)return a;try{return frameArt(r);}catch(e){fail(e);return null;}}});
+ window.__STORYWORLD_DOOR_FRAME_R1298__=Object.freeze({art(r){let a=null;try{a=window.__STORYWORLD_STORY_SET_R1740__?.frame?.(r)||null;/* R1740: 새로 꾸민 지역은 제 벽과 같은 결·빛깔로 구운 문틀 */}catch(e){fail(e);}if(a)return a;try{a=frameBase?.art?.(r)||null;}catch(e){fail(e);}if(a)return a;try{return frameArt(r);}catch(e){fail(e);return null;}}});
 
  function settingsSection(){const host=document.getElementById('settingsR118')||document.getElementById('retroSettingsR99Outdoor');if(!host||document.getElementById('r118-tiles-row'))return;
   const l=document.createElement('label');l.id='r118-tiles-row';l.innerHTML='<input type="checkbox" id="r118-tiles"> 지역 맞춤 바닥·벽 타일 (정원·거미동굴·무너진 성·주방·금고·산장·설원·공방)';
