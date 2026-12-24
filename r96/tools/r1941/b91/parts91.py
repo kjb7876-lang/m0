@@ -42,6 +42,17 @@ def tier(M,R,rs,n,pre,nj,ys,y0,y1,ell,half,tag,skip=(),off=0.,start=0.,jit=.05,W
         P=np.array(P);F=quads(m,k);N=normals(P,F);c=P-np.array([0,0,0])*1.;out=np.array([1,0,1.])*P
         if (N*out).sum()<0:F=F[:,[0,2,1]];N=-N
         N=nz(N*.55+nz(out)*.45);M.add(P,F,np.array(U),W,N,tag=tag)
+def shoulder(M,R,k,sg):
+    """어깨에서 소매로 이어지는 짧은 덧소매: 어깨 망토 밑 몸속에서 시작해 원래 소매 위를 덮고 해진 끝으로 끝난다(소매가 몸에서 떨어져 떠 보이지 않게)"""
+    C=np.array([(.135,1.318,-.012),(.178,1.340,-.010),(.215,1.338,-.006),(.243,1.306,-.002),(.255,1.262,.0),(.262,1.215,.006),(.268,1.168,.012),(.274,1.118,.018)])*np.array([sg,1,1]);r=[.060,.072,.076,.074,.071,.071,.074,.082];ca=[0,.12,.56,.88,1,1,1,1];n=14;P=[];U=[];W=[];T=np.gradient(C,axis=0)
+    for i,c in enumerate(C):
+        t=nz(T[i]);e1=nz(np.cross(t,[0,0,1.]));e2=np.cross(t,e1)
+        for j in range(n+1):
+            a=2*math.pi*j/n;q=r[i]*(1+.055*math.sin(5*a+1.1*i)+.035*math.sin(3*a+.6));P.append(c+e1*math.cos(a)*q+e2*math.sin(a)*q*1.04);x=j/n*2;x=x if x<=1 else 2-x;U.append(uv(2 if sg>0 else 5,.14+.72*x,.10+.90*i/(len(C)-1)))
+            w={'chest':1-ca[i],'arm'+k:ca[i]};W.append({b:v for b,v in w.items() if v>1e-4})
+    P=np.array(P);F=quads(len(C),n+1);N=normals(P,F);mid=np.repeat(C,n+1,0)
+    if ((P-mid)*N).sum()<0:F=F[:,[0,2,1]];N=-N
+    N=nz(P-mid);M.add(P,F,np.array(U),W,N,tag='slv')
 def build(R):
     rs=np.random.RandomState(21);M=Mesh();ys=[.965,.82,.675,.535,.40];cy=[1.385,1.305,1.215]
     lo=lambda y:(np.interp(y,[.30,.40,.70,.96],[.262,.252,.222,.166]),np.interp(y,[.30,.40,.70,.96],[.236,.226,.196,.138]))
@@ -49,4 +60,5 @@ def build(R):
     tier(M,R,rs,12,'sk',4,ys,.962,.60,lo,(.036,.066),'rag',off=.020,start=.0,jit=.06,W0='hips',front=.06)
     up=lambda y:(np.interp(y,[1.04,1.20,1.32],[.285,.272,.235]),np.interp(y,[1.04,1.20,1.32],[.168,.160,.142]))
     tier(M,R,rs,13,'cp',2,cy,1.315,1.085,up,(.044,.066),'rag',off=.0,start=.24,jit=.04,W0='chest',skip=((0.,.42),),front=.04)
+    for k,sg in (('R',-1),('L',1)):shoulder(M,R,k,sg)
     P,N,U,_,W,F=M.arrays();return P,N,U,W,F

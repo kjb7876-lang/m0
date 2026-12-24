@@ -18,7 +18,7 @@ const B={
   hit:{atk1:{re:/^ky0$/,near:1.3,far:2.2,low:.65,high:1.45},atk2:{re:/^ky0$/,near:1.1,far:2.1,low:.45,high:1.45}},
   stamp:{clip:'cast',re:/^ftR$/,up:[.74,.35],down:[.98,.03,.2]},drop:{re:/^(ring|ky\d)$/,top:.22},head:/^(head|h[fsb])$/,fall:{top:.75,head:.40}},
  // 페르소나: 웃는 가면을 쓴 '나'. 가면은 어느 동작에서도 얼굴 위에 붙어 있고 마지막에만 벗겨지며, 칼은 벨 때 손아귀에서 떨어지지 않고 마지막에 바닥에 눕는다. 내리벨 때와 거울 기술 때는 두 손으로 쥔다
- '페르소나':{px:{id:'persona',two:146,at:[2.70,109]},glb:'assets/r1590/samong-s07-boss-persona-hwando.glb',clips:['idle','walk','turn','atk1','atk2','cast','hit','death'],loops:['idle','walk','turn'],
+ '페르소나':{sleeve:{arms:[['armR','foreR'],['armL','foreL']],at:[.1,.2,.3],gap:100},px:{id:'persona',two:146,at:[2.70,109]},glb:'assets/r1590/samong-s07-boss-persona-hwando.glb',clips:['idle','walk','turn','atk1','atk2','cast','hit','death'],loops:['idle','walk','turn'],
   hide:{},at:{atk2:.86},hit:{atk1:{re:/^sp$/,near:1.4,far:2.3,low:.35,high:1.25},atk2:{re:/^sp$/,near:1.2,far:2.2,low:.55,high:1.30}},
   worn:{it:/^msk$/,on:'msk',base:'head',at:[0,.0,0],keep:.035,free:'death',off:.25},grip:{it:'sp',hand:'handR',keep:.02,free:'death',lie:.12},both:[['atk1',.66],['atk1',.86],['cast',.74]],kneel:{top:1.35,ratio:.80,head:1.2},head:/^head$/},
  // 미카엘라: 두 손목이 검은 매듭에 묶여 등 뒤의 문들을 붙들고 있다. 서 있거나 걷는 동안 두 손이 어깨 아래로 내려오지 않고, 바늘은 찌를 때만 돋고, 마지막에만 매듭이 풀려 무릎을 꿇고 두 손을 내린다
@@ -32,7 +32,7 @@ const B={
   trap:{clips:['atk1','atk1m'],at:.86,z:[1.0,1.6],hole:.40,top:.95,open:[.62,.10]},rewind:{clip:'cast',far:[.74,80],home:.98},plant:{clip:'walk',st:[.08,.50],slip:.30},head:/^gear$/,fall:{top:1.05,head:.50}},
 };
 (async()=>{const {T,GLTFLoader,MeshoptDecoder}=await modules(),L=new GLTFLoader();L.setMeshoptDecoder(MeshoptDecoder);
- for(const [name,k] of Object.entries(B)){const f=path.join(RT,k.glb),t=m=>name+': '+m;ok(fs.existsSync(f),t('모델 파일'));if(!fs.existsSync(f))continue;
+ for(const [name,k] of Object.entries(B)){if(process.env.ONLY&&!process.env.ONLY.split(",").includes(name))continue;/* ONLY=페르소나 처럼 이름을 적으면 그 보스만(고치는 동안만 쓴다) */const f=path.join(RT,k.glb),t=m=>name+': '+m;ok(fs.existsSync(f),t('모델 파일'));if(!fs.existsSync(f))continue;
   const b=fs.readFileSync(f),g=await new Promise((r,j)=>L.parse(b.buffer.slice(b.byteOffset,b.byteOffset+b.length),'',r,j)),X=[];g.scene.updateMatrixWorld(true);g.scene.traverse(o=>{if(o.isSkinnedMesh)X.push(o);});
   const C=Object.fromEntries(g.animations.map(a=>[a.name,a]));ok(k.clips.every(c=>C[c]),t('동작이 모두 있음'),k.clips.filter(c=>!C[c]));if(!k.clips.every(c=>C[c]))continue;
   const sig=a=>a.tracks.map(q=>q.name).sort().join();ok(k.clips.every(c=>sig(C[c])===sig(C.idle)),t('모든 동작이 같은 뼈를 모두 정함(끊겨도 어긋난 채 남지 않음)'),k.clips.filter(c=>sig(C[c])!==sig(C.idle)));
@@ -86,6 +86,10 @@ const B={
   if(k.round){const H=pick(all.idle[0],k.head),e=i=>max(H,p=>p[i])-min(H,p=>p[i]);ok(e(2)/e(0)>=k.round,t('꽃다발이 옆에서 봐도 둥금(앞뒤 길이/좌우 길이)'),r2(e(2)/e(0)));}
   if(k.gown){const e=(P,i)=>{const Q=pick(P,/^k\d+c$/);return max(Q,p=>p[i])-min(Q,p=>p[i]);},i0=Math.max(...all.idle.map(P=>e(P,0))),z0=Math.max(...all.idle.map(P=>e(P,2))),z1=Math.max(...all.walk.map(P=>e(P,2)));ok(i0<=k.gown.idle&&z1/z0<=k.gown.walk,t('치마가 너무 퍼지지 않음(선 폭 m, 걸을 때 앞뒤가 늘어난 배)'),[r2(i0),r2(z1/z0)]);}
   if(k.both){const q=k.both.map(([c,t9])=>{pose(c,t9);return r2(far('handL','sp'));});ok(q.every(x=>x<.34),t('두 손으로 칼자루를 쥠(왼손과 칼 사이 m)'),q);}
+  if(k.sleeve){const q=k.sleeve,P=pose('idle',0),W9=n=>new T.Vector3().setFromMatrixPosition(X[0].skeleton.bones.find(b=>b.name===n).matrixWorld),gaps={};/* 어깨에서 팔꿈치 쪽으로 가며 팔 둘레를 천이 감싸는지: 가장 크게 빈 각 */
+   for(const [a9,b9] of q.arms){const A=W9(a9),D=W9(b9).sub(A),L9=D.length();D.normalize();const e1=new T.Vector3().crossVectors(D,new T.Vector3(0,0,1)).normalize(),e2=new T.Vector3().crossVectors(D,e1);
+    gaps[a9]=q.at.map(t=>{const as=[];P.forEach((p,i)=>{if(own[i]!==a9&&own[i]!==a9.replace('arm','lif'))return;v.set(...p).sub(A);const h=v.dot(D);if(Math.abs(h-t*L9)>.035)return;v.addScaledVector(D,-h);const r=v.length();if(r<.13&&r>.02)as.push(Math.atan2(v.dot(e2),v.dot(e1))*180/Math.PI);});as.sort((x,y)=>x-y);return as.length<3?360:Math.round(Math.max(...as.map((x,i)=>i?x-as[i-1]:x+360-as.at(-1))));});}
+   ok(Object.values(gaps).flat().every(g=>g<=q.gap),t('소매가 어깨까지 팔을 둘러쌈(떠 보이지 않음, 빈 각 '+q.gap+'도 아래)'),gaps);}
   if(k.px){const fit=ROWS9[k.px.id]?.fit,q=k.px.at[1]*k.px.at[0]/fit/k.px.two;ok(q>=.94&&q<=1.1,t('게임 화면에서 새 3D 의 키가 2D 와 같음(94~110%)'),r2(q));}
   if(k.kneel){const E9=all.death.at(-1),q=k.kneel,y=max(E9,p=>p[1]),b9=max(all.idle[0].filter((_,i)=>!/^cd/.test(own[i])),p=>p[1]),h9=pick(E9,k.head),hy=h9.reduce((a,p)=>a+p[1],0)/h9.length,sh=min(pick(E9,/^si[RL]$/),p=>p[1]);ok(y<q.top&&y<b9*q.ratio&&hy<q.head,t('마지막에는 무릎을 꿇고 고개를 숙임(쓰러뜨리지 않는다)'),{키:r2(b9),끝:r2(y),머리:r2(hy)});ok(sh<.08,t('무릎과 정강이가 바닥에 닿음'),r2(sh));}
   if(!k.fall)continue;
