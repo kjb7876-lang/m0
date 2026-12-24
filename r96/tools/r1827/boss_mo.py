@@ -160,6 +160,11 @@ def hem(v,n=25):
         o[c]=L
     return o
 # ================= ① 소매에서 뻗는 팔 =================
+# 준비 때 뼈 손을 몸 밖으로 크게 치켜든다(옆·앞: 시위를 당기듯 뒤로, 뒤: 두건 옆에 갈고리처럼). 소매 속에 숨기던 처음 판은 게임 크기에서 준비가 안 읽혔다
+WIND=dict(S={.34:dict(armN=-52,sleN=-34,handN=-6,E=0.),.52:dict(armN=-74,sleN=-52,handN=-6,E=.02),.70:dict(armN=-80,sleN=-56,handN=-8,E=.02),.765:dict(armN=-40,sleN=-20,E=0.)},
+          F={.36:dict(armN=-46,sleN=-30,E=0.),.56:dict(armN=-68,sleN=-46,E=.02),.70:dict(armN=-74,sleN=-50,E=.02),.765:dict(armN=-36,sleN=-18,E=0.)},
+          B={.36:dict(armN=26,sleN=44,handN=6,E=0.),.56:dict(armN=42,sleN=82,handN=10,E=.02),.70:dict(armN=44,sleN=90,handN=12,E=.02),.78:dict(armN=56,sleN=40,handN=4,E=.05)})
+def wind(a,v):return [(t,{**d,**WIND[v].get(round(t,3),{})}) for t,d in a]
 def atk1(v):
     T=1.84;c1=.765;out=1.42
     def ex(t,i):
@@ -173,6 +178,7 @@ def atk1(v):
            (.52,dict(x=-.12,y=FL-.105,hips=1,chest=-6.5,head=-9,head_t=(-.045,-.085),sk=6,armN=-37,sleN=-9,handN=-10,E=-.17,armF=10,foreF=8,wpn=7,br=.75,cl=.85)),
            (.70,dict(x=-.155,y=FL-.125,hips=1,chest=-7,head=-9.5,head_t=(-.052,-.098),sk=7,armN=-40,sleN=-8,handN=-10,E=-.19,armF=11,foreF=9,wpn=8,br=1.0,cl=.9)),
            (c1,dict(x=-.14,y=FL-.10,hips=-1,chest=-7,head=-7,head_t=(-.035,-.07),sk=5,armN=-14,sleN=10,handN=-4,E=-.12,armF=6,foreF=4,wpn=3,br=.6,cl=.5))]
+        a=wind(a,'S')
         b=[(c1,dict(x=-.12,y=FL+.045,hips=5,chest=7,head=-6,sk=5,armN=12,sleN=12,E=-.05,zg=0,cl=.3,armF=-26,foreF=-14,wpn=-8,br=.5)),
            (.80,dict(x=-.03,y=FL+.02,hips=1,chest=2,head=0,sk=1,armN=36,sleN=26,handN=6,E=.20,zg=20,cl=-.6,armF=-18,foreF=-10,wpn=-4,br=.2)),
            (.835,dict(x=.045,y=FL-.005,hips=-2,chest=-2,head=6,sk=-3,armN=45,sleN=31,handN=5,E=.63,zg=14,cl=-1.,armF=-12,foreF=-6,br=.0)),
@@ -189,6 +195,7 @@ def atk1(v):
            (.36,dict(y=FL-.05,x=-.01,chest=2,head=-3,head_t=(0,-.05),armN=-20,sleN=6,E=-.10,armF=-8,foreF=64,wpn=-48,br=.55,cl=.6)),
            (.56,dict(y=FL-.10,x=-.02,chest=3,head=-5,head_t=(0,-.10),armN=-30,sleN=14,E=-.17,armF=-16,foreF=108,wpn=-86,br=.8,cl=.85)),(.70,dict(y=FL-.115,x=-.025,chest=3,head=-5,head_t=(0,-.12),armN=-33,sleN=16,E=-.19,armF=-18,foreF=116,wpn=-94,br=1.0,cl=.9)),
            (c1,dict(y=FL-.13,x=-.0,chest=1,head=-2,head_t=(0,-.15),armN=-16,sleN=12,E=-.12,armF=-18,foreF=118,wpn=-98,br=.6,cl=.5))]
+        a=wind(a,'F')
         b=[(c1,dict(y=FL+.10,x=-.02,chest=2,head=2,head_t=(0,.05),armN=-9,sleN=-8,E=-.14,cl=.3,armF=6,foreF=5,br=.5)),(.80,dict(y=FL+.05,x=-.01,chest=1,head=1,head_t=(0,.01),armN=-3,sleN=-3,E=-.02,zg=7,cl=-.6,armF=2,br=.2)),
            (.835,dict(y=FL+.0,chest=0,head=0,head_t=(0,-.02),armN=1,sleN=1,E=.14,zg=4,cl=-1.,br=0)),(HIT,dict(y=FL-.02,chest=-1,head=-1,head_t=(0,-.035),armN=2,sleN=2,handN=2,E=.235,zg=5,cl=-.8,armF=-3,foreF=-2,br=-.1)),
            (.895,dict(y=FL-.025,chest=-1,head=-1,head_t=(0,-.04),armN=2,sleN=2,handN=-2,E=.25,zg=5,cl=.7,armF=-4,foreF=-2,br=-.15)),(1.05,dict(y=FL-.03,chest=-1,head=-1,head_t=(0,-.04),armN=2,sleN=2,handN=-3,E=.245,zg=6,cl=1.,armF=-4,foreF=-2,br=-.1)),
@@ -201,6 +208,7 @@ def atk1(v):
        (HIT,dict(y=FL+.03,x=.015,chest=3,head=-6,head_t=(0,.02),armN=76,sleN=20,handN=4,E=.42,zg=9,cl=-.8,armF=5,foreF=4,wpn=3,br=-.1)),(.895,dict(y=FL+.03,x=.015,chest=3,head=-6,head_t=(0,.02),armN=77,sleN=20,handN=-3,E=.45,zg=8,cl=.75,armF=5,foreF=4,wpn=4,br=-.15)),
        (1.05,dict(y=FL+.025,x=.015,chest=3,head=-5,head_t=(0,.015),armN=76,sleN=19,handN=-5,E=.44,zg=9,cl=1.,armF=5,foreF=4,wpn=3,br=-.1)),(1.11,dict(y=FL+.01,chest=1,head=-1,armN=70,sleN=12,handN=-12,E=.33,zg=13,cl=1.,armF=1,br=.25)),(1.17,dict(y=FL+.01,chest=1,head=-1,armN=68,sleN=10,handN=-14,E=.31,zg=15,cl=1.,armF=1,br=.2)),
        (1.24,dict(y=FL,chest=0,head=2,armN=56,sleN=2,handN=-14,E=.16,zg=16,cl=1.,armF=-3,br=.45)),(1.38,dict(y=FL,chest=-1,head=3,armN=28,sleN=-8,handN=-8,E=-.02,zg=4,cl=1.,armF=-5,foreF=-3,br=.6)),(1.58,dict(y=FL+.01,chest=0,head=1,armN=4,sleN=-4,E=-.03,cl=.8,armF=-2,br=.3)),(T,{})]
+    a=wind(a,'B')
     return T,[(0,'B',VIS['B'])],play([a],lambda t,i:{k:x for k,x in (ex(t,0).items() if t<.76 else ex(t,1).items())}),dict(snap=.72,hit=HIT)
 # ================= ② 두루마리 채찍 =================
 def atk2(v):

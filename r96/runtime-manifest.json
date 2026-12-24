@@ -34769,8 +34769,8 @@
     },
     {
       "path": "assets/r1590/dist05-boss-messenger.glb",
-      "bytes": 1371700,
-      "sha256": "3ae9be8c48954bba91db90acdf3ae6fb44fdef19b4c16fc01d1fd78266b7fbee"
+      "bytes": 1371576,
+      "sha256": "1da872bfb3634dab0290ed8ea76e8ddc9d98db12e20e5ac8c127f1874b9499ab"
     },
     {
       "path": "assets/r1590/dist06-boss-balrog.glb",
@@ -94524,7 +94524,7 @@
     }
   ],
   "fileCount": 18904,
-  "totalBytes": 2565469939,
+  "totalBytes": 2565469815,
   "webHTMLSha256": "98938c5a27bb698e86b49bd3122aeac4327814df10fc7ed9bbe776de44ddabce",
   "largest": [
     {
