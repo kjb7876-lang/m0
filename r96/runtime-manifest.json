@@ -38594,13 +38594,13 @@
     },
     {
       "path": "assets/r2005/ep1b03-long-snake-shadow.glb",
-      "bytes": 367608,
-      "sha256": "00349f4ee9d6e27ac079e65a8162405b5be346e10069d05d6159b130014e1b44"
+      "bytes": 368552,
+      "sha256": "3246ddb347cc073c92c8a5f41515bcd5483a853d3953f6f5cf3481afc1577ec4"
     },
     {
       "path": "assets/r2006/ep1b03-lament-phantom.glb",
-      "bytes": 471460,
-      "sha256": "61fc909760f6c817c1bcf5c945ad522f08a3043cdfeee541b2f10bd99ba5a750"
+      "bytes": 472444,
+      "sha256": "d08c1a4c1c5f93ac4d92354ef5ddc94fe75931fcb98692b7ea57374b954bc024"
     },
     {
       "path": "assets/r2007/ep1b04-discarded-ingredients.glb",
@@ -38609,8 +38609,8 @@
     },
     {
       "path": "assets/r2008/ep1b04-living-stomach.glb",
-      "bytes": 440384,
-      "sha256": "19cc71dfc4f38b52fa1203cfae197900e598c50bbbb531c3e49f653ecf2b6fd5"
+      "bytes": 447248,
+      "sha256": "1d44260bf049403ae11bced98bec60f10008fe05065ab8007917b9418ef5f0a1"
     },
     {
       "path": "assets/r2009/ep1b04-black-digestive-fluid.glb",
@@ -93379,7 +93379,7 @@
     }
   ],
   "fileCount": 18675,
-  "totalBytes": 2546298662,
+  "totalBytes": 2546307454,
   "webHTMLSha256": "8277ebb5fb8a7a0e22caad6475dea0bff37fbd8b5834b89fec2c4384585028e5",
   "largest": [
     {
