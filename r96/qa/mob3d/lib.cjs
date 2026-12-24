@@ -22,7 +22,7 @@ function spy(w){const B=w.win.__STORYWORLD_MOB_DIM_R1385__,asked=[];w.win.__STOR
 async function run(o,e,src){const w=world(o),asked=spy(w);w.draw({id:'t1',hp:9,...e},src);await settle();const N=w.win.__STORYWORLD_MOB3D_R1410__;return {asked,neu:N.inspect().stats.loads,kind:N.kindOf('t1'),api:N};}
 // 지금 저장소에 있는 새 몹(R1791~)의 표: 종류 → [파일, 이름]
 function siblings(){const s=read(CS+'mob-3d-hf-r1410.js'),o={};for(const m of s.matchAll(/^TABLE\.(\w+)=\['(assets\/r(?:179|180)\d\/[^']+)',\/\(\?!\)\/,'([^']+)',false\]/gm))o[m[1]]=[m[2],m[3]];
- const t=s.match(/const NEW3D=\{([\s\S]*?)\n\};/);if(t)for(const m of t[1].matchAll(/^\s*(\w+):\{glb:'([^']+)',name:'([^']+)'/gm))o[m[1]]=[m[2],m[3]];return o;}
+ const t=s.match(/const NEW3D=\{([\s\S]*?)\n\};/);if(t)for(const m of t[1].matchAll(/^\s*(\w+):\{glb:'([^']+)',name:'([^']+)'(.*)$/gm))o[m[1]]=[m[2],m[3],/,samong:true/.test(m[4]),(m[4].match(/size:\/([^/]+)\//)||[])[1]||''];return o;}
 /* spec: {round,kind,name,zone,glb,rim?:부드러운 테(표의 rim:true),mirror?:왼쪽을 볼 때 좌우 뒤집기(표의 mirror:true),art(원화 폴더),src?(2D 가 쓰는 예전 그림들),old?(['r1317:extSignal']),oldGlb?,others?(다른 이름들),mid?:같은 이름의 중간보스가 따로 쓰는 종류,eye:[lo,hi],turn:도, turnMax?,H:[lo,hi],tri?:[lo,hi],float?:떠 있는 몹이면 바닥에서 띄운 최소 높이, low?:바닥 허용, deathLow?, reach?:[lo,hi] 공격이 닿는 순간 몸 앞끝(m, 영웅은 약 .75 앞), hitY?:[lo,hi] 그 끝의 높이} */
 async function suite(S,shape){
  const home=x=>room0(S.zone,x),ART=S.art+(S.artFile||'walk_side6.webp'),SRC=[ART,...(S.src||[]),'r409:o:1'],OLD=S.old||[],oldAsked=q=>q.asked.filter(x=>OLD.includes(x)).length;
@@ -35,7 +35,7 @@ async function suite(S,shape){
  {const q=await run({room:home({survivalR600:{roster:{normal:[],boss:null,mid:null}}})},{name:S.name},ART);eq(q.neu,1,'무한생존 켬');eq(oldAsked(q),0,'무한생존 겹침 없음');}
  for(const nm of S.others||[]){const q=await run({room:home()},{name:nm},'assets/m/other.webp');ok(q.kind!==S.kind,'다른 이름 '+nm);}
  for(const src of SRC){const w=world({room:home()}),asked=spy(w),e={id:'t1',hp:9,name:S.name};w.draw(e,src);await settle();asked.length=0;w.gone(e,src);eq(asked.filter(x=>OLD.includes(x)).length,0,'쓰러질 때 옛 모델로 바뀌지 않음 '+src);ok(asked.includes('r1410:'+S.kind),'쓰러질 때도 새 모델 '+src);}
- const sib=siblings();ok(Object.keys(sib).length>=9,'새 몹 표 '+Object.keys(sib).length);for(const [k,[g,nm]] of Object.entries(sib)){ok(fs.existsSync(RT+g),'파일 있음 '+g);if(k!==S.kind){const q=await run({room:home()},{name:nm},'assets/m/other.webp');eq(q.kind,k,'회귀 '+nm);eq(q.neu,1,'회귀 하나만 '+nm);}}
+ const sib=siblings();ok(Object.keys(sib).length>=9,'새 몹 표 '+Object.keys(sib).length);for(const [k,[g,nm,dream,art]] of Object.entries(sib)){ok(fs.existsSync(RT+g),'파일 있음 '+g);if(k!==S.kind){/* 표에 samong:true 인 몹은 사몽 방에서, 원화로 고르는 몹(twins)은 제 원화로 본다 */const q=await run({room:dream?home({samongR103:{zone:'sz115-P-1'}}):home()},{name:nm},art?'assets/m/'+art+'/x.webp':'assets/m/other.webp');eq(q.kind,k,'회귀 '+nm);eq(q.neu,1,'회귀 하나만 '+nm);}}
  // ② 표
  {const A=(await run({room:home()},{name:S.name},ART)).api;if(S.rim){/* 부드러운 테(R2032~): 게임 화면에서 한 점 두께라 흰 점선으로 끊기던 테를 끊기지 않게 넓고 옅게. 먹선과 색은 그대로, 다른 몹의 테도 그대로 */const a=A.shells(S.kind),b=A.shells('rootTracker');eq(JSON.stringify(a[0]),JSON.stringify(b[0]),'먹선 그대로');eq(a.length,b.length,'테 한 겹');eq(a[1].color,b[1].color,'테 색');ok(a[1].width-a[0].width>=.030,'한 점 반보다 넓은 테 '+a[1].width);ok(a[1].opacity>=.35&&a[1].opacity<=.5,'옅은 테 '+a[1].opacity);eq(b[1].width,.024,'다른 몹의 테 그대로');eq(b[1].opacity,.6,'다른 몹의 테 그대로');}
   else eq(JSON.stringify(A.shells(S.kind)),JSON.stringify(A.shells('rootTracker')),'바깥 테');
@@ -59,3 +59,4 @@ async function suite(S,shape){
  {const out=cp.execFileSync(process.execPath,[ROOT+'/r96/qa/r1339/stretch-check.mjs',RT+S.glb],{encoding:'utf8'}),g=k=>Number(out.match(new RegExp(k.replace('.','\\.')+'=\\s*([\\d.]+)'))[1]);ok(g('slab%')<=.6&&g('p99.9')<=.05&&g('gap')<=.02,'늘어남 '+out.trim());}
 }
 module.exports=(S,shape)=>suite(S,shape).then(()=>console.log(S.round+' cpu-check PASS',n)).catch(e=>{console.error('FAIL after',n,e.message);process.exit(1);});
+module.exports.tools={world,run,spy,settle,room0,read,siblings,ROOT,CS,RT};// 부조 인형 검사(card.cjs)가 같은 판정 장면을 쓴다

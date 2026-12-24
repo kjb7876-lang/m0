@@ -54,6 +54,14 @@ EXTRA['r1410:bileCrescent']='3d';// R2009 끓어오르는 검은 소화액 새 3
 EXTRA['r1410:heelBlade']='3d';// R2011 붉은 하이힐 칼날 새 3D
 EXTRA['r1410:lipstickSlug']='3d';// R2012 공중을 가르는 립스틱 탄환 새 3D
 EXTRA['r1410:hexSubject']='3d';// R2025 육망성의 흑마술 실험체 새 3D
+EXTRA['r1410:gate19']='3d';// R1989 시간수문장 19 새 3D
+EXTRA['r1410:gate21']='3d';// R1991 시간수문장 21 새 3D
+EXTRA['r1410:gate23']='3d';// R1993 시간수문장 23 새 3D
+EXTRA['r1410:gate24']='3d';// R1994 시간수문장 24 새 3D
+EXTRA['r1410:gate26']='3d';// R1996 시간수문장 26 새 3D
+EXTRA['r1410:gate27']='3d';// R1997 시간수문장 27 새 3D
+EXTRA['r1410:gate29']='3d';// R1999 시간수문장 29 새 3D
+EXTRA['r1410:gate30']='3d';// R2000 시간수문장 30 새 3D
 const TABLE=Object.assign({},EXTRA,typeof base.table89==='function'?base.table89():{},SUPERSEDE);
 const HAS3D=new Set(Object.keys(TABLE).filter(k=>TABLE[k]==='3d').map(k=>k.split(':')[0]));
 const zone=()=>{try{return typeof room==='object'&&room?String(room.id||''):'';}catch(_){return '';}};
