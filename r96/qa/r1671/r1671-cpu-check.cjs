@@ -85,6 +85,28 @@ if(src){
   ok('설정: 누르면 꺼지고 저장되며, 다른 파일의 칸은 그 파일의 값을 바꾼다',g.T.inspect().prefs.on===false&&JSON.parse(g.store.get('storyworld.r1671.tone')).on===false&&g.run('window.__p')===false);}
  ok('오류 0',(()=>{const g=world({phase:'rally'});g.go(3);g.run('room=null');g.go(.2);g.run("room={id:'dist01'}");g.go(.5);g.run('player=null');g.go(.2);return g.T.inspect().errors===0||g.T.inspect().lastError;})()===true);}
 
+// ---------- R1678 지붕 아래에는 비도 모래바람도 없다 ----------
+// 실내·실외는 정본에서 뽑은 R450 PLACE 표를 그대로 쓴다. 가짜 표를 만들지 않으려고 실제 파일을 싣는다.
+if(src){const PLACE=(()=>{const w={console,Math,JSON,window:{},localStorage:{getItem:()=>null},setInterval:()=>0,setTimeout:()=>0,clearInterval(){},addEventListener(){},document:{readyState:'complete',getElementById:()=>null}};vm.createContext(w);vm.runInContext(read(C('weather-r450.js')),w);return w.window.__STORYWORLD_WEATHER_R450__;})();
+ const visit=(z,weather=PLACE)=>{const g=world({zone:z});if(weather)g.w.window.__STORYWORLD_WEATHER_R450__=weather;g.go(.1);return g;};
+ // 한 알을 바람·흔들림 없이 1초 움직여 본다: 세로로 몇, 가로로 몇, 줄기인가
+ const flow=(g)=>{const m=g.T.light()?.mote;if(!m)return null;const e={x:500,y:300,v:35,w:0,s:1};m.move(e,.1,4000,4000);return{dx:Math.abs(e.x-500)*10,dy:(e.y-300)*10,len:m.len||0,c:m.c};};
+ const rain=f=>!!f&&f.len>0&&f.dy>90,wind=f=>!!f&&f.dx>60;
+ const zones=Object.keys(world().w.window.__STORYWORLD_REGION_SCORE_R1670__.zones),roof=zones.filter(z=>['in','cave'].includes(PLACE.placeOf({id:z}).kind)),sky=zones.filter(z=>PLACE.placeOf({id:z}).kind==='out');
+ ok('R1678 전수: 실내·동굴 지역이 실제로 표에 있다',zones.length===55&&roof.length>=20&&sky.length>=20,{n:zones.length,roof:roof.length,sky:sky.length});
+ const wet=roof.filter(z=>rain(flow(visit(z)))),blown=roof.filter(z=>wind(flow(visit(z))));
+ ok('R1678 전수: 지붕 아래에는 빗줄기가 없다',!wet.length,wet);
+ ok('R1678 전수: 지붕 아래에는 모래바람이 불지 않는다',!blown.length,blown);
+ ok('R1678 회귀: 도로와 옥상에는 비가 그대로 내린다',['murder01','murder03'].every(z=>{const f=flow(visit(z));return rain(f)&&f.c==='150,214,212';}));
+ ok('R1678 회귀: 하늘 아래 5부에는 모래바람이 그대로 분다',['kair04','kair05','kair06','kair09','kair10'].every(z=>wind(flow(visit(z)))));
+ const ash=flow(visit('murder02')),dust=flow(visit('murder04'));
+ ok('R1678 불이 났던 새빛호텔에는 재가 천천히 내려앉는다',!!ash&&ash.dy>5&&ash.dy<40&&ash.len===0,ash);
+ ok('R1678 청록빌라 집 안에는 먼지가 떠 있고, 호텔의 재와 다르다',!!dust&&Math.abs(dust.dy)<12&&dust.len===0&&!!ash&&dust.c!==ash.c,dust);
+ {const g=visit('murder01'),a=flow(g);g.run("room=mkRoom('murder02')");g.go(.1);const b=flow(g);g.run("room=mkRoom('murder03')");g.go(.1);const c=flow(g);ok('R1678 경계: 같은 부 안에서 도로 → 호텔 → 옥상으로 옮기면 곧바로 바뀐다',rain(a)&&!rain(b)&&rain(c),{a,b,c});}
+ {const g=visit('murder02'),m=g.T.light().mote;g.go(2);ok('R1678 회귀: 한 지역 안에서는 같은 물건을 그대로 쓴다',g.T.light().mote===m);}
+ const lost=visit('murder02',null),bad=visit('murder02',{placeOf(){throw Error('x');}});ok('R1678 경계: 표가 없거나 오류를 내면 예전 그대로, 오류 0',rain(flow(lost))&&rain(flow(bad))&&bad.T.inspect().errors===0);
+ ok('R1678 회귀: 다른 부의 실내는 예전 그대로',['ep1a08','ep1b04','u205','hando03','cult04'].every(z=>JSON.stringify(flow(visit(z)))===JSON.stringify(flow(visit(z,null)))));}
+
 // ---------- 읽는 자리: 어둠 층 ----------
 {const mk=(tone,extra='')=>{const parts={};const el=()=>({style:{},setAttribute(){},appendChild(c){c.isConnected=true;return c;},querySelector(q){const m=/data-d="(\w+)"/.exec(q);return q==='canvas'?(parts.cv||=el()):m?(parts[m[1]]||=el()):null;},getContext:()=>null,getBoundingClientRect:()=>({left:0,top:0,width:1280,height:720}),toDataURL:()=>'x'});
   let raf=null,clock=0;const w={console,Math,JSON,performance:{now:()=>clock},window:{},localStorage:{getItem:()=>null,setItem(){}},getComputedStyle:()=>({position:'relative'}),requestAnimationFrame:f=>{raf=f;},document:{getElementById:id=>id==='stage'?(parts.stage||=el()):null,createElement:()=>{const e=el();e.isConnected=true;return e;},head:{appendChild(){}}}};
@@ -97,6 +119,20 @@ if(src){
  ok('값이 있으면 그 색으로 칠한다',h.parts.rust.style.background==='R0.12'&&h.parts.vig.style.background==='V0.36/0.14'&&h.parts.torch.style.background.includes('rgba(1,2,3,')&&h.parts.torch.style.background.includes('rgba(4,5,6,')&&h.D.filter()===' saturate(.5)'&&String(h.parts.vig.style.opacity)==='0.93',{o:h.parts.vig.style.opacity,t:h.parts.torch.style.background});
  L.key='k2';L.css=()=>({rust:'r2',vig:'v2'});h.step();ok('열쇠가 바뀌면 다시 칠한다',h.parts.rust.style.background==='r2');tone.light=()=>null;h.step();h.step();ok('값이 사라지면 예전 색·투명도로 돌아온다',h.parts.rust.style.background==='rgba(130,40,20,0.120)'&&['','1'].includes(String(h.parts.vig.style.opacity)),h.parts.vig.style.opacity);
  tone.light=()=>{throw Error('x');};h.step();ok('경계: 값을 주는 쪽이 오류를 내도 예전 색',h.parts.rust.style.background==='rgba(130,40,20,0.120)'&&h.D.inspect().failures===0);}
+// ---------- R1678 떠다니는 알갱이가 화면에 고르게 있다 ----------
+// 어둠 층은 알갱이를 화면 아래에서 태어나게 한다(불티용). 느리게 뜨는 먼지는 그 자리에서만 흔들려 화면에 들어오지 못했다.
+if(src){const MOTES=world().T.pure.MOTES,moteOf=world().T.pure.moteOf,H=720;
+ const sky=(kinds,sec=1.5)=>{let seen=[];const g2={setTransform(){},clearRect(){seen=[];},beginPath(){},fill(){},arc:(x,y)=>seen.push(y),fillRect:(x,y)=>seen.push(y)};const parts={};
+  const el=()=>({style:{},setAttribute(){},appendChild(c){c.isConnected=true;return c;},querySelector(q){const m=/data-d="(\w+)"/.exec(q);return q==='canvas'?(parts.cv||=Object.assign(el(),{getContext:()=>g2,width:0,height:0})):m?(parts[m[1]]||=el()):null;},getContext:()=>null,getBoundingClientRect:()=>({left:0,top:0,width:1280,height:H}),toDataURL:()=>'x'});
+  let raf=null,clock=0,seed=7,L=null;const M=Object.create(Math);for(const k of Object.getOwnPropertyNames(Math))M[k]=Math[k];M.random=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  const w={console,Math:M,JSON,devicePixelRatio:1,performance:{now:()=>clock},window:{__STORYWORLD_STORY_TONE_R1671__:{light:()=>L}},localStorage:{getItem:()=>null,setItem(){}},getComputedStyle:()=>({position:'relative'}),requestAnimationFrame:f=>{raf=f;},document:{getElementById:id=>id==='stage'?(parts.stage||=el()):null,createElement:()=>{const e=el();e.isConnected=true;return e;},head:{appendChild(){}}}};
+  vm.createContext(w);vm.runInContext("let settings={lowFx:false,reducedMotion:false},started=true,modal=null,storyScene=null,TILE=34,zoom=1,layer='STORY',player={x:5,y:5},room={id:'dist00',props:[]};const project=()=>({x:640,y:360});",w);vm.runInContext(read(C('dark-r123.js')),w);
+  const out=[];for(const k of kinds){L=k?{key:k,filter:'',css:()=>({rust:'r',vig:'v'}),torch:()=>({f:1,c1:'1,2,3',c2:'4,5,6'}),beat:()=>1,mote:moteOf(MOTES[k])}:null;for(let i=0;i<sec*60;i++){clock+=1000/60;raf();}const y=seen.filter(v=>v>=0&&v<=H);out.push({k,n:seen.length,up:y.filter(v=>v<H/2).length,down:y.filter(v=>v>=H/2).length});}return out;};
+ const even=o=>o.n>=8&&o.up>=o.n*.2&&o.down>=o.n*.2;
+ const bad=[];for(const k of Object.keys(MOTES)){if(!MOTES[k])continue;const [o]=sky([k]);if(!even(o))bad.push(o);}
+ ok('R1678 전수: 어느 부든 들어가고 1.5초 안에 알갱이가 화면 위아래에 고르게 있다',!bad.length,bad);
+ {const o=sky(['blue','blue:in','sand','ward']);ok('R1678 경계: 비에서 먼지로, 다시 모래로 바뀌어도 고르다',o.every(even),o);}
+ {const [o]=sky([null],.5);ok('R1678 회귀: 부의 결이 없으면 예전처럼 불티가 화면 아래에서 올라온다',o.up===0,o);}}
 // ---------- 읽는 자리: 음량 ----------
 {const s=read(C('bgm-map-r308.js'));ok('음량 식에 부별 배율이 한 번 곱해진다(없으면 1)',s.split('__STORYWORLD_STORY_TONE_R1671__?.bgmGain?.()??1').length===2);ok('한 맵 한 곡 규칙은 그대로: 곡을 고르는 식은 부별 배율을 읽지 않는다',!/resolve\([^)]*R1671|enterMap\([^)]*R1671/.test(s));}
 // ---------- 읽는 자리: 타격 ----------

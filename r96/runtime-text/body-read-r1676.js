@@ -18,12 +18,16 @@ const level=()=>{try{const v=+window.__STORYWORLD_HIT_TRANSLUCENT_R1271__?.level
 
 // 그림 칸이 실제로 불투명한 곳(16×16). 한 장면에 새로 재는 것은 BUDGET 개까지, 아직 못 잰 칸은 GUESS
 const maps=new WeakMap();let cv=null,budget=0;
-function alphaMap(c){const im=c.image,r=c.sourceRect;if(!im||typeof im!=='object'||!Array.isArray(r)||c.mutable)return null;let m=maps.get(im);if(!m)maps.set(im,m=new Map());const k=r.join(',');if(m.has(k))return m.get(k);if(budget<=0)return null;budget--;let out=null;
+/* 칸의 열쇠: 자리가 모두 0~8191 사이 정수면 네 수를 13자리씩 이어 붙인 수 하나, 아니면 글자 */
+const slot=v=>v>=0&&v<8192&&Number.isInteger(v),cellKey=r=>r.length===4&&slot(r[0])&&slot(r[1])&&slot(r[2])&&slot(r[3])?((r[3]*8192+r[2])*8192+r[1])*8192+r[0]:r.join(',');
+function alphaMap(c){const im=c.image,r=c.sourceRect;if(!im||typeof im!=='object'||!Array.isArray(r)||c.mutable)return null;let m=maps.get(im);if(!m)maps.set(im,m=new Map());const k=cellKey(r),had=m.get(k);if(had!==undefined)return had;if(budget<=0)return null;budget--;let out=null;
  try{if(!cv){cv=document.createElement('canvas');cv.width=cv.height=M;}const g=cv.getContext('2d',{willReadFrequently:true});g.clearRect(0,0,M,M);g.drawImage(im,r[0],r[1],r[2],r[3],0,0,M,M);const d=g.getImageData(0,0,M,M).data;out=new Float32Array(M*M);for(let i=0;i<M*M;i++)out[i]=d[i*4+3]/255;stats.maps++;}catch(e){out=null;fail(e);}
  if(m.size>400)m.clear();m.set(k,out);return out;}
-/* 화면 점 → 그림 칸. 기울거나 뒤집힌 네모도 네 귀퉁이로 푼다 */
-function frame(c){const P=c?.points;if(c?.kind!=='image'||!Array.isArray(P)||P.length!==4||!P.every(q=>Array.isArray(q)&&fin(q[0])&&fin(q[1])))return null;const [a,b,,d]=P,ux=b[0]-a[0],uy=b[1]-a[1],vx=d[0]-a[0],vy=d[1]-a[1],D=ux*vy-uy*vx;if(!(Math.abs(D)>1e-6))return null;
- const X=P.map(q=>q[0]),Y=P.map(q=>q[1]);return{c,x:a[0],y:a[1],ux,uy,vx,vy,D,x0:Math.min(...X),x1:Math.max(...X),y0:Math.min(...Y),y1:Math.max(...Y)};}
+/* 화면 점 → 그림 칸. 기울거나 뒤집힌 네모도 네 귀퉁이로 푼다. 겹침을 셀 때 쓰는 자리(a: 투명도, k: 남길 몫, map: 그림 칸, age: 나이)도 함께 둔다 */
+const corner=q=>Array.isArray(q)&&fin(q[0])&&fin(q[1]);
+function frame(c,a=1,i=0){const P=c?.points;if(c?.kind!=='image'||!Array.isArray(P)||P.length!==4)return null;const p0=P[0],p1=P[1],p2=P[2],p3=P[3];if(!corner(p0)||!corner(p1)||!corner(p2)||!corner(p3))return null;
+ const x=p0[0],y=p0[1],ux=p1[0]-x,uy=p1[1]-y,vx=p3[0]-x,vy=p3[1]-y,D=ux*vy-uy*vx;if(!(Math.abs(D)>1e-6))return null;
+ return{c,x,y,ux,uy,vx,vy,D,x0:Math.min(x,p1[0],p2[0],p3[0]),x1:Math.max(x,p1[0],p2[0],p3[0]),y0:Math.min(y,p1[1],p2[1],p3[1]),y1:Math.max(y,p1[1],p2[1],p3[1]),a,k:1,i,order:fin(c.order)?c.order:i,map:undefined,age:NaN};}
 function sample(f,map,x,y){if(x<f.x0||x>f.x1||y<f.y0||y>f.y1)return 0;const dx=x-f.x,dy=y-f.y,u=(dx*f.vy-dy*f.vx)/f.D,v=(f.ux*dy-f.uy*dx)/f.D;if(u<0||v<0||u>=1||v>=1)return 0;return map?map[(v*M|0)*M+(u*M|0)]:GUESS;}
 
 // 몸마다: 지금 허락되는 가림
@@ -32,24 +36,29 @@ const winding=e=>!!(e.attack&&!e.attack.storyWorldPose5&&!e.attack.committed)||e
 function capOf(e,hero,t,X){if(hero)return X*.75;let s=seen.get(e);if(!s||t<s.t){s={hp:e.hp,at:-9,t};seen.set(e,s);}if(e.hp<s.hp-1e-6&&t-s.at>REARM)s.at=t;s.hp=e.hp;s.t=t;
  const w=winding(e),rest=X*(w?.375:.5),top=X*(w?.675:.9),age=t-s.at;return age<=PEAK?top:age>=FADE?rest:top+(rest-top)*(age-PEAK)/(FADE-PEAK);}
 function owners(cmds,classify){const E=[],R=(()=>{try{return typeof room==='object'&&room&&Array.isArray(room.enemies)?room.enemies:[];}catch(_){return[];}})(),P=(()=>{try{return typeof player==='object'?player:null;}catch(_){return null;}})(),best=new Map();
- for(let i=0;i<cmds.length;i++){const c=cmds[i],o=c?.owner,k=o?.kind;if(k!=='enemy'&&k!=='hero'||o.groundAligned===true||c.kind!=='image'||!(( c.style?.globalAlpha??1)>.5))continue;if(classify(c)!==null)continue;const f=frame(c);if(!f||f.x1-f.x0<14||f.y1-f.y0<18)continue;
-  let who=null;if(k==='hero')who=P;else{let d=.3;for(const e of R)if(e.hp>0){const q=Math.abs(e.x-o.x)+Math.abs(e.y-o.y);if(q<d){d=q;who=e;}}}if(!who)continue;
-  const area=(f.x1-f.x0)*(f.y1-f.y0),b=best.get(who);if(!b||area>b.area)best.set(who,{f,area,i,order:fin(c.order)?c.order:i,hero:k==='hero'});}
- for(const [e,b] of best)E.push({e,...b});return E;}
+ for(let i=0;i<cmds.length;i++){const c=cmds[i],o=c?.owner,k=o?.kind;if(k!=='enemy'&&k!=='hero'||o.groundAligned===true||c.kind!=='image'||!(( c.style?.globalAlpha??1)>.5))continue;if(classify(c)!==null)continue;const f=frame(c,1,i);if(!f||f.x1-f.x0<14||f.y1-f.y0<18)continue;
+  let who=null;if(k==='hero')who=P;else{let d=.3;for(let n=0;n<R.length;n++){const e=R[n];if(!(e.hp>0))continue;const q=Math.abs(e.x-o.x)+Math.abs(e.y-o.y);if(q<d){d=q;who=e;}}}if(!who)continue;
+  const area=(f.x1-f.x0)*(f.y1-f.y0),b=best.get(who);if(!b||area>b.area)best.set(who,{e:who,f,area,hero:k==='hero'});}
+ for(const b of best.values())E.push(b);return E;}
 
+/* 다시 쓰는 자리: 몸 위의 점(x·y), 점마다 남은 틈(Q), 이펙트마다 점을 가리는 양(A, 한 장에 POINTS 칸) */
+const POINTS=NX*NY,PX=new Float64Array(POINTS),PY=new Float64Array(POINTS),Q=new Float64Array(POINTS);let A=new Float32Array(POINTS*64);
+const covered=N=>{let s=0;for(let n=0;n<N;n++)s+=1-Q[n];return s/N;};
 function limit(cmds,o={}){if(!on||!Array.isArray(cmds)||!cmds.length)return 0;const classify=typeof o.classify==='function'?o.classify:()=>null,ageOf=typeof o.ageOf==='function'?o.ageOf:()=>NaN,t=fin(o.t)?o.t:0;budget=BUDGET;
- try{const F=[];for(let i=0;i<cmds.length;i++){const c=cmds[i],w=c?.owner;if(!w||c.kind!=='image'||w.groundAligned===true||w.r350||/^r350/.test(String(w.id||'')))continue;const a=fin(c.style?.globalAlpha)?c.style.globalAlpha:1;if(!c.style||a<=.02)continue;const cat=classify(c);if(cat===null||cat===undefined||cat==='danger')continue;const f=frame(c);if(!f)continue;F.push({f,c,a,k:1,i,order:fin(c.order)?c.order:i,map:undefined,age:NaN});}
+ try{const F=[];for(let i=0;i<cmds.length;i++){const c=cmds[i],w=c?.owner;if(!w||c.kind!=='image'||w.groundAligned===true||w.r350||typeof w.id==='string'&&w.id.startsWith('r350'))continue;const a=fin(c.style?.globalAlpha)?c.style.globalAlpha:1;if(!c.style||a<=.02)continue;const cat=classify(c);if(cat===null||cat===undefined||cat==='danger')continue;const f=frame(c,a,i);if(f)F.push(f);}
   if(F.length<2)return 0;stats.frames++;const X=level(),B=owners(cmds,classify);if(!B.length)return 0;
-  for(const b of B){const L=[],{x0,x1,y0,y1}=b.f,w=x1-x0,h=y1-y0;for(const f of F)if((f.order>b.order||f.order===b.order&&f.i>b.i)&&f.f.x0<x1&&f.f.x1>x0&&f.f.y0<y1&&f.f.y1>y0)L.push(f);
+  const L=[],rows=[];
+  for(let m=0;m<B.length;m++){const b=B[m],bf=b.f,{x0,x1,y0,y1}=bf,w=x1-x0,h=y1-y0;L.length=rows.length=0;for(let j=0;j<F.length;j++){const f=F[j];if((f.order>bf.order||f.order===bf.order&&f.i>bf.i)&&f.x0<x1&&f.x1>x0&&f.y0<y1&&f.y1>y0)L.push(f);}
    const cap=capOf(b.e,b.hero,t,X);if(L.length<2&&!(L[0]?.a>cap))continue;stats.bodies++;
    /* 몸 가운데의 점들에서 이펙트마다 가리는 양 */
-   const bm=alphaMap(b.f.c),pts=[];for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const x=x0+w*(.2+.6*(i+.5)/NX),y=y0+h*(.08+.88*(j+.5)/NY);if(!bm||sample(b.f,bm,x,y)>.4)pts.push([x,y]);}
-   if(pts.length<4)continue;const rows=[];for(const f of L){if(f.map===undefined)f.map=alphaMap(f.c);const A=new Float32Array(pts.length);let s=0,touch=0;for(let n=0;n<pts.length;n++){const v=sample(f.f,f.map,pts[n][0],pts[n][1]);A[n]=v*f.a;s+=v;if(v>.05)touch++;}if(touch/pts.length>TOUCH&&s>0){if(!(f.age>=0)){const g=+ageOf(f.c);f.age=fin(g)&&g>=0?g:1e6-f.order;}rows.push({f,A,k:1});}}
-   if(!rows.length)continue;const N=pts.length,Q=new Float64Array(N).fill(1),cover=()=>{let s=0;for(let n=0;n<N;n++)s+=1-Q[n];return s/N;};for(const r of rows)for(let n=0;n<N;n++)Q[n]*=1-r.A[n];
-   if(cover()<=cap+.005)continue;stats.limited++;rows.sort((p,q)=>p.f.age-q.f.age);
+   const bm=alphaMap(bf.c);let N=0;for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const x=x0+w*(.2+.6*(i+.5)/NX),y=y0+h*(.08+.88*(j+.5)/NY);if(!bm||sample(bf,bm,x,y)>.4){PX[N]=x;PY[N++]=y;}}
+   if(N<4)continue;if(A.length<L.length*POINTS)A=new Float32Array(L.length*POINTS*2);
+   for(let j=0;j<L.length;j++){const f=L[j],at=rows.length*POINTS;if(f.map===undefined)f.map=alphaMap(f.c);let s=0,touch=0;for(let n=0;n<N;n++){const v=sample(f,f.map,PX[n],PY[n]);A[at+n]=v*f.a;s+=v;if(v>.05)touch++;}if(touch/N>TOUCH&&s>0){if(!(f.age>=0)){const g=+ageOf(f.c);f.age=fin(g)&&g>=0?g:1e6-f.order;}rows.push({f,at,k:1});}}
+   if(!rows.length)continue;for(let n=0;n<N;n++)Q[n]=1;for(const {at} of rows)for(let n=0;n<N;n++)Q[n]*=1-A[at+n];
+   if(covered(N)<=cap+.005)continue;stats.limited++;rows.sort((p,q)=>p.f.age-q.f.age);
    /* 모두 옅은 밑그림(합쳐서 상한의 15% 안)으로 두고, 새것부터 상한이 찰 때까지 되살린다. 한 장의 세기에 대해 가림은 일차식이라 한 번에 푼다 */
-   let all=0;for(const r of rows)for(const v of r.A)all+=v/N;const low=Math.min(TRIM,.15*cap/all);Q.fill(1);for(const r of rows){r.k=low;for(let n=0;n<N;n++)Q[n]*=1-r.A[n]*low;}
-   for(const r of rows){let q0=0,q1=0;for(let n=0;n<N;n++){const q=Q[n]/(1-r.A[n]*low);q0+=q;q1+=q*r.A[n];}const k=q1>0?(cap-1+q0/N)/(q1/N):1;r.k=Math.max(low,Math.min(1,k));if(k<1)break;for(let n=0;n<N;n++)Q[n]*=(1-r.A[n])/(1-r.A[n]*low);}
+   let all=0;for(const {at} of rows)for(let n=0;n<N;n++)all+=A[at+n]/N;const low=Math.min(TRIM,.15*cap/all);for(let n=0;n<N;n++)Q[n]=1;for(const r of rows){r.k=low;for(let n=0;n<N;n++)Q[n]*=1-A[r.at+n]*low;}
+   for(const r of rows){const at=r.at;let q0=0,q1=0;for(let n=0;n<N;n++){const q=Q[n]/(1-A[at+n]*low);q0+=q;q1+=q*A[at+n];}const k=q1>0?(cap-1+q0/N)/(q1/N):1;r.k=Math.max(low,Math.min(1,k));if(k<1)break;for(let n=0;n<N;n++)Q[n]*=(1-A[at+n])/(1-A[at+n]*low);}
    for(const r of rows)r.f.k=Math.min(r.f.k,r.k);}
   let n=0;for(const f of F)if(f.k<.995){f.c.style={...f.c.style,globalAlpha:f.a*f.k};n++;}stats.softened+=n;return n;}catch(e){fail(e);return 0;}}
 // 옅은 몸: 몸 그림의 평균 밝기가 .5 를 넘는 몹(옆걸음 시트 355장을 재어 고름, 보통은 .29). 엔진의 1.8배 번쩍임이 걸리면 새하얗게 타서 글씨·먹선이 사라지므로 hit-impact-r1553 이 그리는 동안만 그 번쩍임을 뺀다
