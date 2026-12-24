@@ -14,7 +14,7 @@ const stats={cards:0,held:0,requeued:0,errors:0};let lastError=null;const fail=e
 let on=G(()=>localStorage.getItem(KEY),null)!=='off';
 const INK='"SWInk","Nanum Brush Script","Nanum Myeongjo",serif',SERIF='"Nanum Myeongjo","SWFace","Noto Serif KR",AppleMyungjo,Batang,serif';
 // 붓글씨 글꼴(assets/r2066/ink.woff2)에 들어 있는 글자. scripts/build-title-logo-r2066.py 가 고쳐 쓰고 검사(r2069)가 글꼴과 대조한다. 이름에 없는 글자가 하나라도 있으면 섞이지 않게 통째로 명조로.
-const GLYPHS=/*INK*/' !"#$%&\'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~·×–—‘’“”…←↑→↓가각간갈감강개객거건검것게겨격결겸겹경곁계고골곱공과관광괴교구국군굴굵궁권귀그금급기긴길꺼께꿰끊끝끼나난날남내너네년노눈뉴는늘늪님다닥단닫달담당대더던덩도독돌동되된두둥뒤드든들등디따뜻라락란람랑래랫러런렌려련령례로록론료룸르른리린림립마막만말맘망매맨머먹면명모목몬못몽묘무묶문물미민밀밑바반발밤방밭배백버번벙벨벽병보복봉부북분불붉붕블비빈빌빗빛빼뿌뿐뿔사산살상새색생샹서석선설섯성세소속손솔송쇄수순술슐스승시식신실심쓴아악안않앗앙액약양어억얼업없에여역연열예오옥온와왕우울웅원웠위유윤융으은을음의이인일입잇자작잔잘잠장재쟁전점정제존종주죽줄중지직진집째쪽차착찰찻창찾책처천철첫청체초최추축출층치친침카캡커컵코콘크타탁탄탐탑태터턱테텔템토통트파판팔페편평폐폭폼표풀풍플피필하학한함합해허험현형호화환회후휘흑흘힌힐'/*END*/;
+const GLYPHS=/*INK*/' !"#$%&\'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~·×–—‘’“”…←↑→↓가각간갈감강개객거건걷검것게겨격결겸겹경곁계고골곱공과관광괴교구국군굴굵궁권귀그금급기긴길꺼께꿰끊끝끼나난날남내너네년노눈뉴는늘늪님다닥단닫달담당대더던덩도독돌동되된두둥뒤드든들등디따뜻라락란람랑래랫러런렌려련령례로록론료룸르른리린림립마막만말맘망매맨머먹면명모목몬못몽묘무묶문물미민밀밑바반받발밤방밭배백버번벙베벨벽병보복봉부북분불붉붕블비빈빌빗빛빼뿌뿐뿔사산살상새색생샹서석선설섯성세소속손솔송쇄수순술슐스승시식신실심쏘쓴아악안않앗았앙액약양어억얼업없에여역연열예오옥온와왕우울웅원웠위유윤융으은을음의이인일입잇자작잔잘잠장재쟁전점정제존종주죽줄중지직진집째쪽차착찰찻창찾책처천철첫청체쳤초최추축출층치친침카캡커컵켰코콘크키타탁탄탐탑태터턱테텔템토통트파판팔페편평폐폭폼표풀풍플피필하학한함합해허험현형호화환회후휘흑흘힌힐'/*END*/;
 const inky=s=>[...String(s||'')].every(c=>GLYPHS.includes(c));
 const H='html.r2069:not(#_h):not(#_u) ',PC=H+'body:not(.mobile-live-r63) ',MO=H+'body.mobile-live-r63 ',DK='6,7,9';/* :not(#…) 는 R1085 먹빛 띠 규칙(아이디 하나)보다 세게 */
 const css=[
