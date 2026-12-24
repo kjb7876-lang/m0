@@ -5,10 +5,14 @@ import path from 'node:path';
 import {installRestoreProbe} from './restore-probe.mjs';
 
 const expected=process.env.SW0027_R1302_SHA||'9231e9d0471f27da56950bceb1d9b43c7b2bc8dbb16dc72d58c8d207280b1a56';
-const scenarios=[
+const allScenarios=[
  {label:'desktop-64', vp:{width:960,height:540}, actorPx:64},
  {label:'compact-96', vp:{width:390,height:844}, actorPx:96},
 ];
+// R1728: CI runs each viewport on its own runner (--profile=<label>); without it every viewport runs, as before.
+const profile=process.argv.find(a=>a.startsWith('--profile='))?.slice('--profile='.length);
+const scenarios=profile===undefined?allScenarios:allScenarios.filter(s=>s.label===profile);
+assert(scenarios.length>0,'unknown SW-0027 profile: '+profile);
 if(process.argv.includes('--list')){
  console.log(JSON.stringify(scenarios.map(x=>({...x,cases:['2D fallback','idle shoulder orb','real Hunter ranged launch','Hunter no-shot negative','real Hwando and Slayer melee contact','excluded Seoha native 3D attack/skill without echo','ranged/melee single safe return','scene transition and isolated save reload','native A→T same-frame/retained Hwando echo','native T-only hit without echo']})),null,2));
  process.exit(0); // Safe static discovery; before the Playwright import or any socket.
@@ -189,7 +193,9 @@ async function placement(p,h,{requireDamageable=false}={}){
    const melee=h==='hwando'||h==='slayer';
    const amount=melee?range-.07:4.1;
    for(const [ux,uy] of [[1,0],[-1,0],[0,1],[0,-1],[.707,.707],[-.707,-.707],[.707,-.707],[-.707,.707]]){
-    const start={x:e.x+amount*ux,y:e.y+amount*uy},end={x:start.x+2.1*ux,y:start.y+2.1*uy};
+    // Fixture prep only (R1815, user-approved 2026-12-24): the blade now reaches 1.9 tiles instead of 3.15/3.3, so a melee
+    // hero starts about 1.3 tiles closer to its echo and needs a longer clear runway to leave the 4.7-tile leash.
+    const run=melee?3.9:2.1,start={x:e.x+amount*ux,y:e.y+amount*uy},end={x:start.x+run*ux,y:start.y+run*uy};
     if(blocked(start.x,start.y,.29)||blocked(end.x,end.y,.29)||!clearLine(start,e)||!clearLine(start,end))continue;
     if(sprung(start)||sprung(end))continue;
     if(solo&&liveEnemies().some(d=>d!==e&&d.hp>0&&reach(d,start)))continue;
@@ -278,17 +284,25 @@ async function arrangeThreadOverlap(p){
   const range=HEROES.hwando.range,splashR=window.__STORYWORLD_COMBAT_R118__?.splashShape?.('basic')?.radius??2,
    // Engine safe-floor reconcile keeps foes only where blocked(x,y,bodyBlock+.14) is clear.
    open=q=>!blocked(q.x,q.y,.5),d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),gaze=window.__STORYWORLD_MOB_GAZE_R268__;
+  // Fixture prep only (R1815, user-approved 2026-12-24): foes moved inside the 1.9-tile blade (dispatch 2.2 -> 1.7, damaged
+  // 2.75 -> 1.8). Any closer and the pair no longer fits splashR + 1 apart while EGO widens the splash to 2.16 tiles.
+  // The search can now land inside the R81 rally trap; same trap test as placement() (R1723): it would re-seat every foe.
+  const ward=window.__STORYWORLD_WORLD_COMBAT_R78__,trap=ward?.controlled?.(room)&&ward.state(room)?.phase==='route'?room.exploration?.worldWardR81:null;
+  const sprung=q=>{if(!trap)return false;const b=trap.gatherBounds,m=.8;
+   return Math.hypot(q.x-trap.gatherAnchor.x,q.y-trap.gatherAnchor.y)<=5.5+m||
+    Array.isArray(b)&&q.x>=b[0]-.5-m&&q.x<=b[2]+.5+m&&q.y>=b[1]-.5-m&&q.y<=b[3]+.5+m||
+    (trap.rallyTriggers||[]).some(t=>Math.hypot(q.x-t.x,q.y-t.y)<=(t.r||2.2)+m);};
   const pool=liveEnemies().filter(e=>!e.boss&&e.hp>1&&(e.radius||.31)<=.45);
   if(pool.length<5)throw Error('A→T fixture needs five ordinary dist00 foes: '+pool.length);
   const cast=pool.slice(-5),dirs=Array.from({length:16},(_,k)=>[Math.cos(k*Math.PI/8),Math.sin(k*Math.PI/8)]);
   for(let gx=4;gx<100;gx+=.5)for(let gy=4;gy<100;gy+=.5){
-   const st={x:gx,y:gy};if(!open(st))continue;
+   const st={x:gx,y:gy};if(!open(st)||sprung(st))continue;
    if(pool.some(e=>!cast.includes(e)&&d(e,st)<13))continue;
    for(const [ux,uy] of dirs){
-    const dispatch={x:gx+2.2*ux,y:gy+2.2*uy};// within reach, nearer, but walled off
+    const dispatch={x:gx+1.7*ux,y:gy+1.7*uy};// within reach, nearer, but walled off
     if(!open(dispatch)||clearLine(st,dispatch))continue;
     for(const [vx,vy] of dirs){
-     const damaged={x:gx+2.75*vx,y:gy+2.75*vy},splash={x:gx+(2.75+1.3)*vx,y:gy+(2.75+1.3)*vy};
+     const damaged={x:gx+1.8*vx,y:gy+1.8*vy},splash={x:gx+(1.8+1.3)*vx,y:gy+(1.8+1.3)*vy};// splash: 1.3 behind, past the blade
      if(!open(damaged)||!open(splash)||!clearLine(st,damaged)||d(damaged,dispatch)<=splashR+1)continue;
      for(const [wx,wy] of dirs){
       const selected={x:gx+3.6*wx,y:gy+3.6*wy};// just past nominal reach, clear line
@@ -487,7 +501,9 @@ async function observer(p,actorPx){
    // arrow movement speed. No writes to the candidate summon object or its renderer rows.
    const t=time;
    if(O.walk&&Number.isFinite(O.walk.at)&&Number.isFinite(t)&&O.lastTime!=null&&t>O.lastTime&&t>O.walk.at&&t-O.walk.at<.37){
-    const elapsed=Math.min(.055,t-O.lastTime), pace=6.47;
+    // R1815 (user-approved 2026-12-24): from 1.9 tiles a melee hero cannot walk out of the leash within one echo; the stock
+    // way out is a blink dodge (3.8 tiles), so cover that distance. Ranged keeps the nominal arrow speed.
+    const elapsed=Math.min(.055,t-O.lastTime), pace=O.walk.ranged?6.47:3.8/.33;
     moveActor(player,O.walk.ux*pace*elapsed,O.walk.uy*pace*elapsed);
     player.moving=true;
    }
@@ -802,8 +818,8 @@ try{
    // Deterministic A→T arrangement (user 2026-11-24 R1304 follow-up): the selected foe S is just
    // past nominal reach, so the native dispatch row names nearestEnemy(range) = N1; N1 is within
    // reach but behind a wall, so the native melee swing really damages the clear foe N2. Thus
-   // selected ≠ dispatch target ≠ damaged foe, all from stock targeting. W sits only inside the
-   // R118 splash of N2 (AoE follow-up), and S plus spare X stay alive and damageable for T.
+   // selected ≠ dispatch target ≠ damaged foe, all from stock targeting. W sits inside the R118
+   // splash radius of N2 but past the blade, and S plus spare X stay alive and damageable for T.
    // R597 'A키 오토공격' (default on) casts Q on any tick where A is still held; a synthetic
    // key press may or may not span a tick, and a Q cast is not a basic echo. Use its own
    // settings API to turn it off for this one case only, and restore the setting afterwards.
@@ -847,7 +863,13 @@ try{
    assert(hit?.kind==='attack'&&hit.damage>0&&hit.target===thread.damaged&&basics.length===1&&basics[0].serial===hit.serial,
     'exactly one positive native basic receipt, on the clear foe the swing really damaged: '+JSON.stringify(targets));
    assert(approx(hit.x,thread.at.damaged.x,.05)&&approx(hit.y,thread.at.damaged.y,.05),'receipt position is the damaged foe');
-   assert(splashes.some(e=>e.target===thread.splash),'R118 AoE follow-up really landed on the splash-only foe');
+   // Changed expectation (user-approved 2026-12-24, R1815 "칼 공격의 광역 피해도 칼이 닿는 적까지만 번집니다"): this used to require the
+   // follow-up to land on W. W is still alive (readiness above) and inside the splash radius of the real hit, only past the
+   // blade (1.9 tiles + body), so a missing blade limit would hit it again and fail here.
+   const wide={fromHit:dist(hit,thread.at.splash),splashR:thread.splashR,fromHero:dist(thread.start,thread.at.splash),blade:thread.range+.45};
+   report.r63BladeSplash={profile:sc.label,...wide};
+   assert(wide.fromHit<=wide.splashR&&wide.fromHero>wide.blade,'W stands inside the splash radius but past the blade: '+JSON.stringify(wide));
+   assert(!splashes.some(e=>e.target===thread.splash),'R118 follow-up of a blade hit stays within the reach of the blade');
    assert(skill&&skill.serial>hit.serial&&skill.at>=hit.at&&skill.at<=hit.at+.12,'positive native A and R63 must overlap');
    assert(q.summon.nativeEvent===hit.serial&&q.summon.nativeEvent!==skill.serial&&!splashes.some(e=>e.serial===q.summon.nativeEvent),
     'echo receipt is the basic hit, never the T or AoE follow-up hit');
