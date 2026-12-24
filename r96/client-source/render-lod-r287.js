@@ -112,7 +112,9 @@ function holdLeases(r){const C=r.chunks,A=r.assets;if(!C||!A?.lease)return;const
 /* 맵 전체를 화면 밖 4×4 타깃에 한 번 그린다 — 셰이더 컴파일·버퍼/텍스처 올리기만 일어나고 화면에는 그리지 않는다 */
 function warmRender(r){const gl=r.renderer,T=r.T;if(!gl||!T?.WebGLRenderTarget)return;const t0=performance.now();
  const flips=[];r.scene.traverse(o=>{if((o.isMesh||o.isSprite||o.isPoints||o.isLine)&&o.frustumCulled){o.frustumCulled=false;flips.push(o);}});
- if(!warmRT){warmRT=new T.WebGLRenderTarget(4,4);warmRT.texture.colorSpace=T.SRGBColorSpace;}
+ /* R1712: three 는 보통의 화면 밖 판에는 색 규격이 다른(srgb-linear) 셰이더를 따로 만든다 → 화면에 한 번도 안 쓰는 셰이더 한 벌(지역마다 27개, 0.2~0.3초)이
+    생기고, 정작 화면용은 나중에 또 만들었다. isXRRenderTarget 은 '화면과 똑같이 다뤄야 하는 판'이라는 three 의 표시다. */
+ if(!warmRT){warmRT=new T.WebGLRenderTarget(4,4);warmRT.texture.colorSpace=gl.outputColorSpace||T.SRGBColorSpace;warmRT.isXRRenderTarget=true;}
  const prevRT=gl.getRenderTarget(),prevMask=r.camera.layers.mask,prevShadow=gl.shadowMap.needsUpdate;
  try{gl.shadowMap.needsUpdate=false;gl.setRenderTarget(warmRT);r.camera.layers.enableAll();gl.render(r.scene,r.camera);}
  finally{gl.setRenderTarget(prevRT);r.camera.layers.mask=prevMask;gl.shadowMap.needsUpdate=prevShadow;for(const o of flips)o.frustumCulled=true;}

@@ -137,7 +137,7 @@ const ART=Object.freeze({
  memoryshards:A('memoryshards',2.72,192.0,201.8,0.69),
  teapot:A('teapot',2.55,192.0,274.4,1.34),
  ringgap:A('ringgap',2.3,192.0,309.9,1.53),
- roundchair:A('roundchair',2.3,192.0,301.1,1.56,[-.5,-.5]),
+ roundchair:A('roundchair',2.65,192.0,286.7,1.76,[-.5,-.5]),
  sealpaper:A('sealpaper',2.3,192.0,307.0,1.5),
  turret:A('turret',2.4,192.0,279.6,1.33,[-.6,-.6]),
  cmdpanel:A('cmdpanel',2.6,206.8,280.7,1.51),
@@ -151,6 +151,7 @@ const ART=Object.freeze({
  doorknot:A('doorknot',2.55,192.0,303.7,1.76),
  factdesk:A('factdesk',2.3,192.0,256.9,1.0),
  wetledger:A('wetledger',2.2,192.0,272.1,0.94,[-.5,-.5]),
+ cutledger:A('cutledger',2.2,192.0,272.1,0.94,[-.5,-.5]),
  sickbed:A('sickbed',2.7,192.0,264.8,1.25),
  bookcity:A('bookcity',2.6,192.0,288.5,1.39),
  pool:Object.freeze({path:'assets/r1640/pool.webp',cell:192,cols:6,scale:3.2,px:96,py:96})});
@@ -163,7 +164,7 @@ const dream=(verb,label,tone,art,more)=>row([],verb,label,tone,[null,null,null,n
 const DREAM=Object.freeze({
  'sz115-P-2':dream('cut','검은 뿌리','#B0202C','root'),
  'sz115-S01-5':dream('cut','검은 매듭','#C24A5A','teapot',STEPS),
- 'sz115-S02-8':dream('stand','책상 앞','#7FA39A','factdesk',{...STEPS,book:Object.freeze([dream('stand','출석부 앞','#7FA39A','wetledger',{keep:true}),dream('cut','검은 선','#7FA39A','wetledger')])}),
+ 'sz115-S02-8':dream('stand','책상 앞','#7FA39A','factdesk',{...STEPS,book:Object.freeze([dream('stand','출석부 앞','#7FA39A','wetledger',{keep:true}),dream('cut','검은 선','#7FA39A','cutledger')])}),
  'sz115-S03-7':dream('cut','고리 틈','#7C8FB8','ringgap',STEPS),
  'sz115-S04-11':dream('stand','버티기','#9A6A4A',null,{hold:Object.freeze([22,44])}),
  'sz115-S04-14':dream('stand','빈 의자 곁','#D89A5A','roundchair',STEPS),

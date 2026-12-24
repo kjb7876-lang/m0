@@ -56,7 +56,7 @@ def pool(name,L,a=.75,rx=1.55,z=.74,tint=(1.0,.86,.62)):
         h,w=im.shape[:2];yy,xx=np.mgrid[0:h,0:w].astype('f4');r=w/m['w'];g=np.zeros((h,w),'f4')
         for lx,ly in L:
             dx,dy=lx-at[0],ly-at[1];px=(m['ox']+(dx-dy)*34*s_)*r;py=(m['oy']+((dx+dy)*17-z*41.64)*s_)*r;g+=np.exp(-(((xx-px)/(rx*48*s_*r))**2+((yy-py)/(rx*24*s_*r))**2)*1.3)
-        o=im.copy();v=im[...,:3].astype('f4');o[...,:3]=np.clip(v*(1+a*g[...,None]*np.array(tint,'f4')),0,246).astype(np.uint8);return o
+        o=im.copy();v=im[...,:3].astype('f4');o[...,:3]=np.clip(v*(1+a*.62*g[...,None])+g[...,None]*np.minimum(1,v.max(-1,keepdims=True)/60)*np.array((40,21,-6),'f4'),0,246).astype(np.uint8);return o
     return f
 POOL=[(-7.9,.05),(-.2,.1),(7.6,.05)]
 def chain_(fs):
