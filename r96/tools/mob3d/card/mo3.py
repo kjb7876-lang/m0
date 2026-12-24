@@ -28,7 +28,7 @@ class Mob:
         tip=lambda:(lambda M,P:float(np.percentile((M['p']+M['W']@P)[M['solid']][:,0],99.6)))(c.M['S1'],s.frame('Attack','S',.5,1)-np.stack([c.GX,c.GY],1));t0=tip();M0=c.M['S0'];r0=float(np.percentile((M0['p']+M0['W']@(s.frame('Attack','S',0,0)-np.stack([c.GX,c.GY],1)))[M0['solid']][:,0],99.6));goal=s.o.get('tip',float(np.clip(r0+.40,1.02,1.16)));s.o['reach']=float(np.clip(s.o['reach']+goal-t0,-.30,.8));print('앞끝 %.2f → %.2f (reach %.2f)'%(t0,tip(),s.o['reach']))
         # 쓰러진 몸의 두께: 눌린 종이처럼 보이지 않게 선 키의 .36배는 남긴다
         s.thick={}
-        for V in 'SFB':M=c.M[V+'0'];y=(M['p']+M['W']@(s.frame('Death',V,s.o['death'],0)-np.stack([c.GX,c.GY],1)))[M['solid']][:,1];s.thick[V]=float(np.clip(s.o.get('thick',.36)*s.sw[V]['h']/(y.max()-y.min()),1.,2.4))
+        for V in 'SFB':M=c.M[V+'0'];y=(M['p']+M['W']@(s.frame('Death',V,s.o['death'],0)-np.stack([c.GX,c.GY],1)))[M['solid']][:,1];g=(y.max()-y.min())/s.sw[V]['h'];s.thick[V]=float(np.clip(s.o.get('thick',.44 if s.o.get('headup') else .36)/g,1.,2.4)) if g<.49 else .49/g# 너무 높게 누우면(머리를 든 몹) .49 배까지 눌러 쓰러진 것이 읽히게
     # ── 몸 구조마다 늘 하는 움직임: ph = 되풀이(0~1), a = 세기, wk = 걷는 중(0|1)
     def life(s,P,V,u,v,ph,a=1.,wk=0.):
         k=s.o['kind'];x,y=P[:,0].copy(),P[:,1].copy();q=s.sw[V];h=q['h'];side=1. if V=='S' else 0.;lo=sm((.42-v)/.42);hi=sm((v-.35)/.6)
@@ -67,6 +67,7 @@ class Mob:
             back=K(t,[(0,0),(.28,1.),(.37,1.12),(.47,0.,'i')]);go=K(t,[(0,0),(.37,0),(.50,1.,'i'),(.60,.96),(.92,0)] if o['reach']>=0 else [(0,0),(.34,0),(.44,1.),(.75,1.),(.95,0)]);shk=K(t,[(.5,0),(.53,1.),(.60,-.5),(.68,.25),(.76,0)])
             # 겨눌 때: 뒤로 물러 웅크린다. 닿을 때: 앞으로 튀어 나간다
             y0a=P[:,1].min();P[:,1]=y0a+(P[:,1]-y0a)*(1+(-.07 if soft else .075)*back);P[:,0]=cx+(P[:,0]-cx)*(1+(.08 if soft else .03)*back)
+            if side and o.get('trail'):P[:,0]-=o['trail']*h*go*sm((.62-v)/.55)# 뻗을 때 처진 자락은 뒤에 남긴다(영웅을 덮지 않게)
             if side:P[:,0]+=-(.34*np.clip(v,0,1.1)**1.5 if soft else .24*sm(v*1.1))*h*back-.05*h*back+o['reach']*go+.018*h*shk*v;P=rot(P,(cx,y0+.2*h),(11. if not soft else 4.)*back*v)
             elif V=='F':P=np.stack([cx+(P[:,0]-cx)*(1+.05*go-.03*back),y0a+(P[:,1]-y0a)*(1+.05*go)],1);P[:,1]+=.11*h*back*v-o.get('down',.20)*go;P[:,0]+=.02*h*shk*v
             else:P[:,1]+=-.03*h*back+o.get('up',.20)*go;P[:,0]+=.02*h*shk*v
@@ -79,8 +80,13 @@ class Mob:
         P[:,0]+=-.05*h*j*v*(1 if side else 0);P[:,1]+=.05*h*j*v
         if soft or o['kind']=='rock':# 덩어리: 위쪽이 앞으로 늘어지며 납작하게 퍼진다
             ky=(1-dn*o.get('flat',.70));bend=dn*o.get('bend',62.)*f0*-1.;P=rot(P,(cx,y0+.18*h),bend*sm((v-.15)/.75)*-1.*-1.);yy=P[:,1].min();P[:,1]=yy+(P[:,1]-yy)*ky*(1-.10*sq);P[:,0]=cx+(P[:,0]-cx)*(1+.20*dn+.05*sq)
+        elif o['kind']=='quad' or o.get('sink'):# 네발 몸: 다리가 벌어지며 배를 깔고 주저앉고, 머리 쪽이 먼저 떨어진다
+            lg=o.get('leg',.42);yy=y0+h*(np.minimum(v,lg)*(1-dn*.62)+np.maximum(v-lg,0)*(1-dn*o.get('flat',.60)*.42));P[:,1]+=dn*(yy-P[:,1])*1.-.05*h*sq*v;P[:,0]=cx+(P[:,0]-cx)*(1+dn*.20*sm((lg-v)/lg));P=rot(P,(cx,y0+.1*h),-dn*(9. if side else 0.)*sm((v-.1)/.4))
         else:# 선 몸: 옆으로 넘어가 눕는다. 위쪽이 조금 늦게 따라온다
             a=K(f,[(.10,0),(.62,1.,'i'),(.72,.96),(.84,1.)]);la=K(f,[(.10,0),(.70,1.,'i'),(.84,1.)]);ang=84.*(-f0)*(a*(1-v*.35)+la*v*.35);P=rot(P,(cx,y0+.10*h),ang);yy=P[:,1].min();P[:,1]=yy+(P[:,1]-yy)*(1-dn*o.get('flat',.50))*(1-.12*sq);P[:,0]+=-.35*h*dn*(-f0)*-1.
+        hu=0. if o['kind']=='quad' or o.get('sink') else o.get('headup',0.)# 누운 뒤에도 머리(위 끝)는 눌리지 않고 조금 들려 위를 본다: 얇은 띠로 보이지 않게
+        if hu:
+            hw=sm((v-.58)/.24)*dn;top=v>.72;cy=float(P[top,1].mean()) if top.any() else float(P[:,1].mean());P[:,1]+=hw*((P[:,1]-cy)*.75*hu+.13*h*hu)
         if getattr(s,'thick',None):yy=P[:,1].min();P[:,1]=yy+(P[:,1]-yy)*(1+(s.thick.get(V,1.)-1)*dn)
         m=c.M[V+'0'];W=m['W'][m['solid']];lo=float((W@P)[:,1].min());l0=float((W@g)[:,1].min());P[:,1]+=(l0+(o.get('floor',.02)-l0)*K(f,[(.12,0),(.60,1.,'i')]))-lo if f>.0 else 0.
         return P
@@ -122,3 +128,8 @@ class Mob:
                 for ti,d in zip(t,D):k=V+('1' if n=='Attack' and a<=ti<b else '0');L.append(s.c.low(k,d));H.append(s.c.hi(k,d))
                 r.append('%s 낮 %.2f~%.2f 끝높 %.2f'%(n,min(L),max(L),H[-1]))
             t,D=CL['Attack'+V];i=[k for k,x in enumerate(t) if x==s.o['swap'][0]][0];P0=s.c.M[V+'0'];P1=s.c.M[V+'1'];q0=(P0['p']+P0['W']@D[i-1])[P0['solid']];q1=(P1['p']+P1['W']@D[i])[P1['solid']];print(V,' | '.join(r),'| 바꿔 끼울 때 어긋남 %.3f %.3f'%tuple(np.abs(np.percentile(q0,[3,50,97],0)-np.percentile(q1,[3,50,97],0)).max(0)))
+def looks(n):
+    """몹마다 게임 화면에서 잰 색·명암(looks/<번호>.json). 아직 재지 않은 몹은 잰 몹들의 가운데 값"""
+    for f in (n,'avg'):
+        p=os.path.join(os.environ.get('LOOKS','/tmp/w/looks'),f'{f}.json')
+        if os.path.exists(p):return json.load(open(p))
