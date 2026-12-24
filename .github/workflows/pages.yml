@@ -996,7 +996,7 @@ jobs:
       - name: R1396 single 3D mob/boss setting (default 2D, user list only) CPU check
         run: node r96/qa/r1396/r1396-cpu-check.cjs
       - name: R1780 one-tap 2D/3D mob switch button CPU check
-        run: node r96/qa/r1780/r1780-cpu-check.cjs
+        run: node r96/qa/r1780/r1780-cpu-check.cjs && node r96/qa/r1651/r1651-cpu-check.cjs
       - name: R1781 survival mode follows the 2D/3D button + R1791 new root tracker 3D CPU checks
         run: |
           node r96/qa/r1781/r1781-cpu-check.cjs
@@ -1334,6 +1334,7 @@ jobs:
           node r96/qa/r1788/r1788-hit-cpu-check.cjs
           node r96/qa/r1788/r1788-form-color-cpu-check.cjs
           node r96/qa/r1788/r1788-once-cpu-check.cjs
+          node r96/qa/r1789/r1789-cpu-check.cjs
       - name: R1790 mood overlays blend with the scene instead of veiling it CPU check
         run: node r96/qa/r1790/r1790-cpu-check.cjs
       - name: R1725 target name placement always ends (page freeze) CPU check

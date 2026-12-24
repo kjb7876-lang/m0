@@ -215,8 +215,12 @@ function install(){if(installed||typeof tick!=='function')return;installed=true;
  if(typeof toast==='function'){const base=toast;toast=function(text,...a){try{if(text===GENERIC){const r=here(),z=zoneOf(r),l=z&&LINES[formFor(r.id,z,3)];if(l)return base.call(this,l,...a);}}catch(e){fail(e);}return base.call(this,text,...a);};}
  {const base=tick;tick=function(dt,...a){let p=null;try{p=before(dt);}catch(e){fail(e);}const out=base.call(this,dt,...a);try{after(dt,p);}catch(e){fail(e);}return out;};}
  pursue();arm();}
+/* 꾐에 걸린 적의 길: 엔진은 온 지역의 적이 0.25초에 두 번까지만 길을 묻게 한다(R74). 한꺼번에 꾀인 두 분대는 그 몫이 모자라, 뒤 순서의 적이 길을 못 받고 벽을 문지르며 곧장 걸었다(R1740, dist01 모퉁이). 그래서 한 장면에 한 명씩, 장치 둘레에서 걸어 닿는 자리까지의 길을 미리 구해 쥐여 준다 */
+function lead(st,sp){for(const e of sp.set){const m=st.by.get(e);if(!m||m.lure===sp||!shown(e))continue;m.lure=sp;m.way=[];
+ for(let k=0;k<6&&!m.way.length;k++){const f=(m.i+k)*1.05,g={x:sp.x+Math.cos(f)*1.05,y:sp.y+Math.sin(f)*1.05};if(!isBlocked(g.x,g.y,.3,st.r))m.way=G(()=>findPath({x:e.x,y:e.y},g,st.r,.28).map(p=>({x:p.x,y:p.y})),[]);}
+ if(!m.way.length)m.way=[{x:sp.x,y:sp.y}];return;}}
 function plan(st,m,e,goal,dt,h){const q=m.q,t=T(),d=hyp(e,h),sp=spellOn(st,e,t);
- if(sp){if(sp.kind==='hold')return{stay:true};if(d>1.6){const f=m.i*1.05,g={x:sp.x+Math.cos(f)*1.05,y:sp.y+Math.sin(f)*1.05},to=isBlocked(g.x,g.y,.3,st.r)?sp:g;if(hyp(e,to)>.45)return{goal:{x:to.x,y:to.y},k:1.6};/* 잠깐 서두르는 걸음(돌진 아님) */look(e,sp);return{stay:true};}}
+ if(sp){if(sp.kind==='hold')return{stay:true};if(d>1.6){const w=m.lure===sp?m.way:null;while(w?.length>1&&(hyp(e,w[0])<.4||hyp(e,w[0])<1.2&&sees(e,w[1],st.r)))w.shift();const to=w?w[0]:sp;if(w?.length>1||hyp(e,to)>.45)return{goal:{x:to.x,y:to.y},k:1.6};/* 잠깐 서두르는 걸음(돌진 아님) */look(e,sp);return{stay:true};}}
  if(!q.awake||posted(st,m,h,t)){/* 잠든 대형·지키는 자리: 선 자리에서 바라본다. 도는 원만 천천히 돈다 */
   if(!q.placed)return{stay:true};if(m.hx!==undefined&&(e.homeX!==m.hx||e.homeY!==m.hy)&&fin(e.homeX+e.homeY)){m.x=m.hx=e.homeX;m.y=m.hy=e.homeY;}/* 엔진이 제자리를 옮겼으면(벽 겹침 등) 그 자리를 받아들인다 */
   if(m.role==='orbit'&&!q.awake&&!st.calm&&d<=13&&e.speed>0){const f=Math.atan2(m.y-q.y,m.x-q.x)+st.spin*.55,R=Math.hypot(m.x-q.x,m.y-q.y),p={x:q.x+Math.cos(f)*R,y:q.y+Math.sin(f)*R};if(hyp(e,{x:m.x,y:m.y})<.5&&!isBlocked(p.x,p.y,body(e),st.r)){m.x=p.x;m.y=p.y;}if(hyp(e,m)>.12)return{goal:{x:m.x,y:m.y},k:.7};}
@@ -255,6 +259,7 @@ function before(dt){const r=here(),z=zoneOf(r);if(cur&&(cur.r!==r||!z)){releaseA
 function after(dt,pin){if(!cur){const r=here(),z=zoneOf(r);if(z&&!r.r373MovePending)cur=states.get(r)||begin(r,z);}const st=cur;if(!st||st.r!==here())return;const t=T();if(!(dt>0))dt=0;if(typeof loading!=='undefined'&&loading)return;const ph=phaseOf(st.r);
  if(ph==='rally')st.queue.length=0;
  if(st.queue.length)place(st,st.queue.shift());
+ if(st.spell?.kind==='lure')lead(st,st.spell);
  if(pin&&dt>0)for(let i=0;i<pin.length;i+=4){const e=pin[i],m=pin[i+3];if(!m){/* 멎음: 스스로 움직인 만큼은 되돌린다(맞아서 밀리는 것은 그대로) */if(shown(e)&&!(e.hitTimer>0)){e.x=pin[i+1];e.y=pin[i+2];}continue;}if(m.q.awake||!shown(e)||e.hitTimer>0)continue;if(hyp(e,m)>Math.hypot(pin[i+1]-m.x,pin[i+2]-m.y)+1e-4&&hyp(e,m)>.02&&!st.queue.includes(m.q)){e.x=pin[i+1];e.y=pin[i+2];}hush(e,t);}
  if(st.spell){for(const e of st.spell.set)if(shown(e))hush(e,t);if(t>=st.spell.until)st.spell=null;}
  sense(st,dt);if(ph==='rally')rallyStep(st);else if(ph===null||ph==='route')rouse(st,dt);else if(st.hidden.size)releaseAll(st);
