@@ -107,7 +107,7 @@ def hando02():
     # 두 주인이 나뉘어 선 자리
     emb(s,'p6-west',17,109,2.7,CW,.42);emb(s,'p6-east',70,109,2.7,CK,.42);emb(s,'p6-west',17.5,74,4.6,CW);emb(s,'p6-east',70.5,74,4.6,CK)
     for x,y in((13,67.6),(66,67.6)):s.near(x,y,[('c_seal',0,0),glow_pt(1.7,.34,0xff5a40)],2.6)
-    s.near(43.5,33.4,[('c_ped',0,0),glow_pt(2.6,.30,GD)],3);s.near(48.0,8.0,[('c_tower',0,0),glow_pt(2.6,.24,EMB)],3);s.near(76,33.4,[('c_tower',0,0),glow_pt(2.6,.24,EMB)],3);s.near(12.4,87.4,[('c_tower',0,0)],3)
+    s.near(43.5,33.4,[('c_ped',0,0),glow_pt(2.6,.30,GD)],3);assert s.near(39.0,37.0,[('c_tower',0,0),glow_pt(2.8,.34,EMB)],4);s.near(76,33.4,[('c_tower',0,0),glow_pt(2.6,.24,EMB)],3);assert s.near(38.0,68.6,[('c_tower',0,0),glow_pt(2.8,.34,EMB)],3)
     for x,y,f in((42.5,88.5,'w'),(51.5,84.5,'k'),(35.5,97.5,'w'),(59.5,17.5,'k')):sky(s,x,y,'p6-sky-'+f,CW if f=='w' else CK)
     for x,y in((13.6,103.0),(66.6,103.0),(24,105.0),(62.6,105.0)):s.near(x,y,[('c_barr',0,0)],3.6)
     for i,(x,y,r) in enumerate(((22,53,3.6),(66,60,3.8),(14,96,4.2),(74,92,4.4),(39,37,3.4),(80,10,3.8),(48,72,3.0),(56,20,3.2),(26,36.4,3.4),(72,38,3.8))):z.decal(A+('p6-burn-a' if i%2 else 'p6-burn-b')+'.webp',x-r,y-r,x+r,y+r,z=2,a=.92)
@@ -134,6 +134,7 @@ def hando03():
     back(s,'c_seats',43.5,46.0,[glow_pt(3.4,.34,GD)]);emb(s,'p6-twin',44,51.4,4.3,GD,.24);s.near(38.6,47.0,[('c_twin',0,0)],1.5);s.near(48.8,47.0,[('c_twin',0,0)],1.5)
     # 우두머리가 사슬로 묶어 둔 코어
     assert s.near(13.2,8.4,[('c_corech',0,0),glow_pt(4.0,.50,GD)],2.4)
+    for q in((11.0,5.6),(9.4,7.4),(13.4,4.4)):s.keep.append((*q,1.7))   # 코어 바로 뒤(화면 위쪽)는 비워 코어의 윤곽이 산다
     x,y,r=sky(s,43.5,71.5,'p6-sky-w',CW);sky(s,15.5,68.5,'p6-sky-w',CW);sky(s,71.5,68.5,'p6-sky-k',CK);sky(s,67.5,15.5,'p6-sky-k',CK)
     back(s,'c_rack3',14.6,30.0);back(s,'c_rack3',54.0,30.0)
     emb(s,'p6-west',14.6,95.6,4.4,CW);emb(s,'p6-east',73,95.6,4.4,CK);emb(s,'p6-twin',42.6,12.4,4.4,GD,.24)

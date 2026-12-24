@@ -1,13 +1,13 @@
-// R1818 무대: 영웅 10명의 실제 모델·동작·걷기 코드를 게임과 같은 순서로 돌려(Node, GPU 없음) '몸은 가는데 다리가 멈춘 시간'을 잰다.
-//  예전 몸(라우렌·미카엘라·EGO·헌터·기억사수·페르소나) = qa/r1481 재생기의 R1302 updateModel + R1314 + R1310
-//  환도(R1580 몸) = qa/r1580 무대(칼 검술 R1347 까지 덧씌움), 새 몸(슬레이어·윤서하·네온) = R1600 계산기
+// R1818 무대: 영웅 10명(라우렌·미카엘라는 새 몸과 예전 몸 둘 다)의 실제 모델·동작·걷기 코드를 게임과 같은 순서로 돌려(Node, GPU 없음) '몸은 가는데 다리가 멈춘 시간'을 잰다.
+//  예전 몸(EGO·헌터·기억사수·페르소나, 새 몸을 끄면 나오는 old:라우렌·old:미카엘라) = qa/r1481 재생기의 R1302 updateModel + R1314 + R1310
+//  환도(R1580 몸) = qa/r1580 무대(칼 검술 R1347 까지 덧씌움), 새 몸(슬레이어·윤서하·네온·미카엘라·라우렌) = R1600 계산기
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const {boot,ROOT,SITE}=require('../r1481/replay.cjs'),{stage,SCALE}=require('../r1580/stage.cjs');
 const CLIENT=path.join(ROOT,'r96/client-source'),SRC=n=>path.join(process.env.R1818_SRC||CLIENT,n); // R1818_SRC: 고치기 전 파일 폴더로 실패를 다시 볼 때
 const pick=n=>fs.existsSync(SRC(n))?SRC(n):path.join(CLIENT,n),V=6.47; // 게임 달리기 칸/초
 const facing=(dx,dy)=>{const sx=dx-dy,sy=(dx+dy)/2;return Math.abs(sx)>Math.abs(sy)?(sx>0?'right':'left'):(sy>0?'front':'back');};
-const OLD=['lauren','michaela','ego','hunter','gunner','persona'],NEW=['slayer','seoha','neon'];
+const OLD=['old:lauren','old:michaela','ego','hunter','gunner','persona'],NEW=['slayer','seoha','neon','michaela','lauren'];
 // 한 장면 입력: {move:[x,y] 칸/초 | null, attack:이 장면에 때리기 시작, skill:'Q', dance:확률 군무 중, foe:[x,y] 적 자리(영웅 기준 칸)}. plan(t,i) 가 돌려준다. 결과 줄: {t,v,feet:{L:[x,y,z],R},body:[x,z],atk}
 async function oldBody(id,fps,plan,T0){
  const B=await boot(pick('hero-walk-3d-r1310.js')),{T,W}=B,G=globalThis,data=p=>fs.readFileSync(path.join(SITE,p));
@@ -45,7 +45,7 @@ function newBody(id,fps,plan,T0){const rig=rigOf(id),I={x:0,y:0,z:0,yaw:Math.PI/
   if(c.attack)I.attack={id:++k,lead:c.dance?.06:.25,cd:c.cd||.69};if(c.skill)I.skill={id:++k,name:c.skill};rig.step(1/fps,I);const feet={};for(const f of rig.feet){const b=[0,0,0];rig.toWorld(b,0,[rig.GP[f.i*3],rig.GP[f.i*3+1],rig.GP[f.i*3+2]],0);feet[f.k]=b;}
   rows.push({t,v:mv?Math.hypot(...mv)/SCALE:0,feet,body:[I.x,I.z],atk:rig.state.kind==='run'?0:1,kind:rig.state.kind+':'+rig.state.clip+(rig.state.layered?'+run':''),legs:['Thigh_L','Shin_L','Thigh_R','Shin_R'].map(n=>Array.from(rig.GQ.slice(rig.ix[n]*4,rig.ix[n]*4+4))),pelvis:rig.GP[rig.ix.Pelvis*3+1]});}
  return rows;}
-const run=(id,fps,plan,T0)=>id==='hwando'?hwando(fps,plan,T0):NEW.includes(id)?newBody(id,fps,plan,T0):oldBody(id,fps,plan,T0);
+const run=(id,fps,plan,T0)=>id==='hwando'?hwando(fps,plan,T0):NEW.includes(id)?newBody(id,fps,plan,T0):oldBody(id.replace('old:',''),fps,plan,T0);
 // 굳음 = 몸은 달리는데 두 발 모두 몸에 붙어 같이 끌려가는(몸에서 본 발 빠르기가 몸 빠르기의 25% 아래) 시간. 활주 = 두 발 모두 땅에서 몸 빠르기의 55% 넘게 미끄러지는 시간(공중에 뜬 정상 구간 포함)
 function measure(rows,fps){const o={stuck:0,glide:0,stuckAt:null,glideAt:null,travel:0};let a=0,b=0;
  for(let i=1;i<rows.length;i++){const r=rows[i],p=rows[i-1];if(!(r.v>1)){a=b=0;continue;}let rel=0,abs=9;

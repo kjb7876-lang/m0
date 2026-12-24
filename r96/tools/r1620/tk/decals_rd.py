@@ -52,9 +52,9 @@ def caneshadow(W=3.4,H=8.2,name='caneshadow'):
     B=[np.asarray(im.filter(ImageFilter.GaussianBlur(b*S)).resize((a.shape[1],a.shape[0]),1)).astype('f4')/255 for b in(1.6,4.5)];a=B[0]*(1-yy)+B[1]*yy;save(np.zeros(a.shape+(3,))+np.array((8,5,7)),a*(.74-.22*yy),name)
 def orderseam(W=2.4,H=9,name='orderseam',seed=4):
     """세계와 세계가 맞붙은 거친 이음매: 찢어 붙인 종이 두 장 사이의 검은 틈, 양옆에 빽빽한 작업 지시 활자"""
-    w,h,x,y=_grid(W,H);r=np.random.RandomState(seed);c=W/2+.16*np.sin(y*2*math.pi/H*2)+.09*np.sin(y*2*math.pi/H*5+1)+.035*np.sin(y*2*math.pi/H*17+2);d=x-c;n=noise(w,h,18,seed);j=.035*(n-.5)
-    gap=np.clip((.075+j-np.abs(d))/.014,0,1);lipL=np.clip((.20+2*j-np.abs(d+.05))/.016,0,1);rgb=np.zeros((h,w,3),'f4')+np.array((12,10,11));edge=np.array((188,178,152))*(.84+.22*n)[...,None];al=lipL.copy();rgb=rgb*(1-lipL[...,None])+edge*lipL[...,None]
-    s=np.clip((d-.02)/.03,0,1)*np.clip((.42-d)/.30,0,1)*.42*(1-lipL);al=np.maximum(al,s);rgb=rgb*(1-gap[...,None])+np.array((9,7,9))*gap[...,None];al=np.maximum(al,gap)
+    w,h,x,y=_grid(W,H);r=np.random.RandomState(seed);c=W/2+.16*np.sin(y*2*math.pi/H*2)+.09*np.sin(y*2*math.pi/H*5+1)+.035*np.sin(y*2*math.pi/H*17+2);d=x-c;n=noise(w,h,18,seed);j=.035*(n-.5);tp=np.clip(np.minimum(y-.05,H-.25-y)/1.7,0,1)**.75
+    gap=np.clip(((.075+j)*tp-np.abs(d))/.014,0,1)*np.clip(tp*8,0,1);lipL=np.clip(((.20+2*j)*tp-np.abs(d+.05*tp))/.016,0,1)*np.clip(tp*8,0,1);rgb=np.zeros((h,w,3),'f4')+np.array((12,10,11));edge=np.array((188,178,152))*(.84+.22*n)[...,None];al=lipL.copy();rgb=rgb*(1-lipL[...,None])+edge*lipL[...,None]
+    s=np.clip((d-.02)/.03,0,1)*np.clip((.42-d)/.30,0,1)*.42*(1-lipL)*tp;al=np.maximum(al,s);rgb=rgb*(1-gap[...,None])+np.array((9,7,9))*gap[...,None];al=np.maximum(al,gap)
     S=3;k=K*S;im=Image.new('L',(w*S,h*S),0);g=ImageDraw.Draw(im);G=list(GL.values());cc=lambda t:W/2+.16*math.sin(t*2*math.pi/H*2)+.09*math.sin(t*2*math.pi/H*5+1)
     for sd in(-1,1):
         for col in range(3):
@@ -66,7 +66,7 @@ def orderseam(W=2.4,H=9,name='orderseam',seed=4):
                         P=[((X+(v-.5)*q)*k,(t-(u-.5)*q*sd)*k) for u,v in L]
                         g.line(P,fill=255,width=int(.026*k),joint='curve')
                 t+=.205
-    m=np.asarray(im.filter(ImageFilter.GaussianBlur(1.2)).resize((w,h),1)).astype('f4')/255*np.clip((n-.10)*5,0,1)*.90;f=m*(1-al);rgb=rgb*(1-f[...,None])+np.array((22,17,18))*f[...,None];rgb=np.where((al+m>.02)[...,None],rgb,np.array((22,17,18)));al=np.maximum(al,m);save(rgb,al,name)
+    m=np.asarray(im.filter(ImageFilter.GaussianBlur(1.2)).resize((w,h),1)).astype('f4')/255*np.clip((n-.10)*5,0,1)*.90*np.clip(tp*1.3,0,1);f=m*(1-al);rgb=rgb*(1-f[...,None])+np.array((22,17,18))*f[...,None];rgb=np.where((al+m>.02)[...,None],rgb,np.array((22,17,18)));al=np.maximum(al,m);save(rgb,al,name)
 def blackflow(W=4.6,H=11,name='blackflow',seed=8):
     """화로로 쏟아져 가는 검은 물줄기: 위아래로 이어 붙는다. 길에서 뜯겨 온 활자 조각이 떠내려간다"""
     w,h,x,y=_grid(W,H);r=np.random.RandomState(seed);t=2*math.pi/H;s0=.52+.16*np.sin(y*t+1)+.09*np.sin(y*t*3)+.03*np.sin(y*t*8);s1=.50+.17*np.sin(y*t+3.4)+.08*np.sin(y*t*4+1)+.03*np.sin(y*t*9);e=np.minimum(x-s0,W-s1-x);al=np.clip(e/.05,0,1)
@@ -83,7 +83,7 @@ def flowend(W=4.6,H=6,name='blackflow-end',seed=8):
     w,h,x,y=_grid(W,H);t=2*math.pi/11;Y0=y+11;s0=.52+.16*np.sin(Y0*t+1)+.09*np.sin(Y0*t*3)+.03*np.sin(Y0*t*8);s1=.50+.17*np.sin(Y0*t+3.4)+.08*np.sin(Y0*t*4+1)+.03*np.sin(Y0*t*9);d=np.full((h,w),9.,'f4');n=noise(w,h,30,seed)
     for a,b,L in((.12,.17,3.2),(.30,.10,4.7),(.46,.20,5.7),(.66,.09,3.9),(.84,.15,4.8)):      # 갈래마다 길이가 다르다
         u=np.clip(y/L,0,1);lo,hi=s0,W-s1;c=lo+(hi-lo)*a+(a-.5)*.7*u+.12*np.sin(y*2.1+a*20);g=((hi-lo)*.30*(1-u)**.8+b*1.0*u)*np.sqrt(np.clip(1-(y/L)**3,0,1));d=np.minimum(d,np.where(y<L,np.abs(x-c)-g,9))
-    d=np.maximum(d,np.maximum(s0-x,x-(W-s1)));d+=.08*(n-.5)*np.clip(y/1.0,0,1);m=np.clip(-d/.05,0,1);wet=np.clip(-(d-.12)/.16,0,1)*.42*np.clip(y/1.2,0,1);rgb=np.zeros((h,w,3),'f4')+np.array((9,8,11));q=np.clip(np.sin(x*9+1.2*np.sin(y*1.1)+2*n)-.55,0,1)*2;rim=np.clip(1-np.abs(d+.07)/.05,0,1);rgb+=(q*np.clip(-d/.2,0,1))[...,None]*np.array((62,68,84))+rim[...,None]*np.array((52,52,62));save(rgb,np.maximum(m*.95,wet),name)
+    d=np.maximum(d,np.maximum(s0-x,x-(W-s1)));d+=.08*(n-.5)*np.clip(y/1.0,0,1);m=np.clip(-d/.05,0,1);wet=np.clip(-(d-.12)/.16,0,1)*.42*np.clip(y/1.2,0,1);rgb=np.zeros((h,w,3),'f4')+np.array((9,8,11));q=np.clip(np.sin(x*9+1.2*np.sin(y*1.1)+2*n)-.55,0,1)*2;rim=np.clip(1-np.abs(d+.07)/.05,0,1);rgb+=(q*np.clip(-d/.2,0,1))[...,None]*np.array((62,68,84))+rim[...,None]*np.array((52,52,62));save(rgb,np.maximum(m*.95,wet)*np.clip((H-.15-y)/2.2,0,1)**.8,name)
 def ember(W=3.6,H=3.6,name='ember',seed=6):
     """기둥이 뚫고 올라온 자리: 그을린 바닥에 부챗살 금, 틈 속의 불"""
     w,h,x,y=_grid(W,H);r=np.random.RandomState(seed);n=noise(w,h,40,seed);R=np.hypot(x-W/2,y-H/2);so=np.clip((1.62+.30*(n-.5)-R)/.75,0,1)*.80;S=3;k=K*S;im=Image.new('L',(w*S,h*S),0);g=ImageDraw.Draw(im)
@@ -120,10 +120,22 @@ def seep(W=6.4,H=4.2,name='blackwater-seep',seed=17):
     w,h,x,y=_grid(W,H);r=np.random.RandomState(seed);n=noise(w,h,46,seed);f=noise(w,h,16,seed+1);d=np.full((h,w),9.,'f4')
     for cx,cy,ln,wd in((2.1,2.0,1.5,.62),(3.4,1.5,2.2,.34),(3.0,2.7,2.5,.40),(1.7,3.1,1.1,.26),(4.6,2.1,1.2,.22),(1.5,1.2,.9,.20)):
         t=np.clip((x-cx)/ln,-1,1);q=np.hypot(np.maximum(np.abs(x-cx)-ln*.98,0),y-cy-.10*np.sin(x*1.7+cy*3))-wd*np.sqrt(np.maximum(1-t*t,.02));d=np.minimum(d,q)
-    d+=.20*(n-.5)+.07*(f-.5);wet=np.clip(-(d-.16)/.22,0,1)*.50;m=np.clip(-d/.045,0,1);m=m*m*(3-2*m);rgb=np.zeros((h,w,3),'f4')+np.array((17,20,26))
+    d+=.20*(n-.5)+.07*(f-.5);wet=np.clip(-(d-.12)/.14,0,1)*.30;m=np.clip(-d/.045,0,1);m=m*m*(3-2*m);rgb=np.zeros((h,w,3),'f4')+np.array((26,34,44))
     sh=np.zeros((h,w),'f4')
     for cx,cy,ln,wd,a in((2.3,1.72,.9,.085,.9),(3.7,1.40,1.0,.050,.7),(3.4,2.62,1.3,.060,.8),(1.7,3.05,.5,.040,.5),(2.0,2.30,.5,.030,.5)): sh+=a*np.exp(-((y-cy-.10*np.sin(x*1.7+cy*3))/wd)**2)*np.clip(1-((x-cx)/ln)**2,0,1)
-    rim=np.clip(1-np.abs(d+.06)/.045,0,1)*np.clip(.3+.7*np.sin(x*2+y*3),0,1);rgb+=sh[...,None]*np.array((120,138,160))*(.6+.6*f)[...,None]+rim[...,None]*np.array((58,64,76));save(rgb,np.maximum(m*.93,wet),name)
+    rim=np.clip(1-np.abs(d+.06)/.045,0,1)*np.clip(.3+.7*np.sin(x*2+y*3),0,1);rgb+=sh[...,None]*np.array((176,200,226))*(.7+.6*f)[...,None]+rim[...,None]*np.array((104,120,140));save(rgb,np.maximum(m*.93,wet),name)
+def swampwater(cells,box=(-9,-9,87,75),name='swampwater',seed=23,q=14):
+    """다리 밖의 검은 늪물: 다리 칸만 비워 두고 둘레를 물로 덮는다. 잔물결과 달빛 몇 줄"""
+    x0,y0,x1,y1=box;w,h=int((x1-x0)*q),int((y1-y0)*q);yy,xx=np.mgrid[0:h,0:w].astype('f4')/q;m=np.zeros((h,w),'f4')
+    for cx,cy in cells: m[int((cy-y0)*q):int((cy-y0+1)*q),int((cx-x0)*q):int((cx-x0+1)*q)]=1
+    m=np.asarray(Image.fromarray((m*255).astype('u1')).filter(ImageFilter.MaxFilter(5))).astype('f4')/255
+    n=noise(w,h,90,seed);n2=noise(w,h,30,seed+1);n3=noise(w,h,9,seed+2);v=(yy+xx)*1.0;u=xx-yy
+    r1=np.clip(np.sin(v*2.2+6.5*n+2.6*n2+.55*np.sin(u*.62+2*n))-.78,0,1)*4.2*np.clip((n2-.46)*4.2,0,1)*np.clip(n*1.4,0,1);r2=np.clip(np.sin(v*5.3+7*n2+4*n+.4*np.sin(u*1.7))-.84,0,1)*5*np.clip((n3-.42)*2.6,0,1)*np.clip((n-.35)*2,0,1)
+    rgb=np.zeros((h,w,3),'f4')+np.array((9,14,19));rgb+=(n*.9+.3*n3)[...,None]*np.array((8,12,16))+r1[...,None]*np.array((46,64,78))+r2[...,None]*np.array((30,42,52));save(rgb,1-m,name)
+def doorwater(W=3.6,H=3.6,name='doorwater',seed=27):
+    """물에 비친 문: 화면 아래쪽(+x+y)으로 길게 어리고 잔물결에 끊긴다"""
+    w,h,x,y=_grid(W,H);n=noise(w,h,26,seed);a=(x+y)/2;b=(x-y)/1.414;a0=a+.0;s=b+.055*np.sin(a*15+3*n);e=np.clip((.40-np.abs(s))/.07,0,1);f=np.clip((a0-.25)/.18,0,1)*np.clip((3.0-a0)/2.3,0,1)**1.3;br=np.clip(.62+.55*np.sin(a*15+4*n),0,1);fr=np.clip(1-np.abs(np.abs(s)-.33)/.06,0,1)
+    rgb=np.zeros((h,w,3),'f4')+np.array((120,132,130));rgb+=fr[...,None]*np.array((80,78,70));save(rgb,e*f*br*.50,name)
 if __name__=='__main__':
-    import sys;A=sys.argv[1:];D={'wardtile':wardtile,'plankx':lambda:plank('x'),'planky':lambda:plank('y',6.7,seed=8),'plankxe':lambda:plank('x',2.3,seed=12,name='plankxe'),'plankye':lambda:plank('y',2.3,seed=14,name='plankye'),'lilypads':lilypads,'caneshadow':caneshadow,'orderseam':orderseam,'blackflow':blackflow,'ember':ember,'manuscript':manuscript,'nametags':nametags,'seep':seep,'flowend':flowend}
+    import sys;A=sys.argv[1:];D={'wardtile':wardtile,'plankx':lambda:plank('x'),'planky':lambda:plank('y',6.7,seed=8),'plankxe':lambda:plank('x',2.3,seed=12,name='plankxe'),'plankye':lambda:plank('y',2.3,seed=14,name='plankye'),'lilypads':lilypads,'caneshadow':caneshadow,'orderseam':orderseam,'blackflow':blackflow,'ember':ember,'manuscript':manuscript,'nametags':nametags,'seep':seep,'flowend':flowend,'doorwater':doorwater,'swampwater':lambda:swampwater(__import__('json').load(open('/tmp/w/tk/rd1cells.json')))}
     for k in A or D:D[k]()

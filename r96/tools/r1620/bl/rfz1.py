@@ -164,11 +164,12 @@ def paperkid(k=0):
     """종이 아이: 가슴 이름표의 마지막 글자 칸만 비어 있다. 얼굴 자리에는 접힌 금뿐"""
     pose=(('down','down'),('up','down'),('out','up'),('down','out'),('up','up'),('out','out'))[k%6];S=(1.22,1.10,1.28,1.14,1.18,1.06)[k%6]
     c=((.64,.61,.53),(.60,.58,.52),(.66,.62,.52),(.58,.55,.47),(.62,.60,.55),(.65,.60,.49))[k%6];o,Y=flatpaper(kidshape(pose),PAPER('pk%d'%k,c,nscale=9,noise=.30),.014,.13,20+k,scale=S)
-    i=INK();r=C('tagr',(.36,.07,.06),.9,noise=0,grime=0);t=PAPER('tag',(.80,.78,.71),noise=.06,grime=.1);w,h=.30,.115;z=.575*S;x0=-w/2;g=lambda x,z_:Y(x,z_)+.016
+    i=INK();r=C('tagr',(.36,.07,.06),.9,noise=0,grime=0);t=PAPER('tag',(.84,.82,.75),noise=.06,grime=.1);w,h=.42,.160;z=.560*S;x0=-w/2;g=lambda x,z_:Y(x,z_)+.016
     with group() as q:
         box(w,.006,h,(0,.0,0),t,.0)
         for a,b in(((0,0),(w,0)),((w,0),(w,h)),((w,h),(0,h)),((0,h),(0,0)),((w/3,0),(w/3,h)),((2*w/3,0),(2*w/3,h))): tube([(a[0]-w/2,.005,a[1]),(b[0]-w/2,.005,b[1])],.0052,r,5)
-        for n,ch in enumerate((('김','지'),('이','수'),('한','서'),('서','지'),('지','수'),('수','이'))[k%6]): glyph(ch,-w/2+n*w/3+.018,.022,.066,i,.007,.0068)
+        for n,ch in enumerate((('김','지'),('이','수'),('한','서'),('서','지'),('지','수'),('수','이'))[k%6]): glyph(ch,-w/2+n*w/3+.026,.031,.092,i,.009,.0088)
+        for a,b in(((2*w/3,.0),(w,.0)),((w,0),(w,h)),((w,h),(2*w/3,h)),((2*w/3,h),(2*w/3,0))): tube([(a[0]-w/2,.009,a[1]),(b[0]-w/2,.009,b[1])],.0088,r,5)   # 비어 있는 마지막 칸만 굵게
     move(q.objs,(0,g(.09,z)+.004,z),0)
     # 옷 테두리만 그은 연필 선과 바짓가랑이
     for P in([(-.135,.42),(.0,.405),(.135,.42)],[(0,.40),(0,.27)],[(-.10,.70),(0,.655),(.10,.70)]): tube([(x*S,g(x*S,z_*S)-.002,z_*S) for x,z_ in P],.0062,i,5,4)
@@ -334,7 +335,7 @@ def stool():
     ring(.165,.16,.012,w,n=20);solid(rbox((.0,.0,.49),(.155,.125,.030),.026).disp(lambda p:.007*np.sin(p[:,0]*31+p[:,1]*13)),(-.2,-.18,.44),(.2,.18,.55),.009,c,'apron',1)
 both('rf_scale',scale)
 for k,n in((0,'hook'),(1,'shoe'),(2,'photo')): face('rf_hang_'+n,lambda k=k:hanghook(k))
-face('rf_trapchair',trapchair,-38);both('rf_blueprint',blueprint);both('rf_blackboard',blackboard);both('rf_sdesk',schooldesk);face('rf_sdesk_c',schooldesk,-45+180);both('rf_shoerack',shoerack)
+face('rf_trapchair',trapchair,-38);both('rf_blueprint',blueprint);both('rf_blackboard',blackboard);both('rf_sdesk',schooldesk);face('rf_sdesk_c',schooldesk,-45+180);face('rf_sdesk_a',schooldesk,158);face('rf_sdesk_b',schooldesk,187);both('rf_shoerack',shoerack)
 for k in range(6): face('rf_paperkid%d'%k,lambda k=k:paperkid(k),(-45,-28,-62,-50,-36,-58)[k])
 both('rf_paperchain',paperchain);both('rf_partition',partition);both('rf_canerack',canerack);both('rf_typecase',typecase);both('rf_paperstack0',lambda:paperstack(1));both('rf_paperstack1',lambda:paperstack(6));face('rf_tablepic',tablepic,-45)
 both('rf_bigsheet',bigsheet)

@@ -1,4 +1,4 @@
-고치기 전(main b61892c1) 실행 결과. 실패 줄과 합계만.
+고치기 전(main 3150e5b3 의 네 파일, R1818_SRC) 실행 결과. 실패 줄과 합계만.
 FAIL hwando 60fps 때리고 0ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":183,"활주":467,"꺾임":38.5}
 FAIL hwando 60fps 때리고 50ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":167,"활주":417,"꺾임":38.4}
 FAIL hwando 60fps 때리고 150ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":67,"활주":317,"꺾임":38}
@@ -26,68 +26,68 @@ FAIL hwando 20fps 옆 적을 때리고 0ms 뒤 떠남 {"bad":true,"굳음":400,"
 FAIL hwando 20fps 옆 적을 때리고 150ms 뒤 떠남 {"bad":true,"굳음":200,"활주":300,"꺾임":12.9}
 FAIL hwando 20fps 공격을 누른 채 이동 {"bad":true,"굳음":500,"활주":650,"꺾임":11.7}
 FAIL hwando 20fps 달리다가 때림 {"bad":true,"굳음":300,"활주":550,"꺾임":16.2}
-FAIL lauren 60fps 때리고 0ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":367,"활주":367,"꺾임":21.1}
-FAIL lauren 60fps 때리고 50ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":317,"활주":317,"꺾임":20.6}
-FAIL lauren 60fps 때리고 150ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":100,"활주":217,"꺾임":18.3}
-FAIL lauren 60fps 때리고 260ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":117,"활주":217,"꺾임":32.4}
-FAIL lauren 60fps 때리고 400ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":83,"활주":217,"꺾임":32.4}
-FAIL lauren 60fps 등 뒤 적을 때리고 0ms 뒤 떠남 {"bad":true,"굳음":367,"활주":367,"꺾임":21.1}
-FAIL lauren 60fps 등 뒤 적을 때리고 150ms 뒤 떠남 {"bad":true,"굳음":33,"활주":217,"꺾임":23.5}
-FAIL lauren 60fps 옆 적을 때리고 0ms 뒤 떠남 {"bad":true,"굳음":367,"활주":367,"꺾임":21.1}
-FAIL lauren 60fps 옆 적을 때리고 150ms 뒤 떠남 {"bad":true,"굳음":83,"활주":317,"꺾임":15.4}
-FAIL lauren 60fps 공격을 누른 채 이동 {"bad":true,"굳음":283,"활주":500,"꺾임":32.4}
-FAIL lauren 60fps 달리다가 때림 {"bad":true,"굳음":250,"활주":467,"꺾임":26.6}
-FAIL lauren 30fps 때리고 0ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":367,"활주":467,"꺾임":12.4}
-FAIL lauren 30fps 때리고 50ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":300,"활주":400,"꺾임":12.4}
-FAIL lauren 30fps 때리고 150ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":100,"활주":300,"꺾임":12.4}
-FAIL lauren 30fps 등 뒤 적을 때리고 0ms 뒤 떠남 {"bad":true,"굳음":367,"활주":467,"꺾임":12.4}
-FAIL lauren 30fps 등 뒤 적을 때리고 150ms 뒤 떠남 {"bad":true,"굳음":33,"활주":300,"꺾임":21.7}
-FAIL lauren 30fps 옆 적을 때리고 0ms 뒤 떠남 {"bad":true,"굳음":367,"활주":467,"꺾임":12.4}
-FAIL lauren 30fps 옆 적을 때리고 150ms 뒤 떠남 {"bad":true,"굳음":67,"활주":300,"꺾임":12.4}
-FAIL lauren 30fps 공격을 누른 채 이동 {"bad":true,"굳음":267,"활주":633,"꺾임":27.4}
-FAIL lauren 30fps 달리다가 때림 {"bad":true,"굳음":267,"활주":567,"꺾임":20.5}
-FAIL lauren 20fps 때리고 0ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":400,"활주":450,"꺾임":12.2}
-FAIL lauren 20fps 때리고 50ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":350,"활주":400,"꺾임":12.2}
-FAIL lauren 20fps 때리고 150ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":250,"활주":300,"꺾임":12.2}
-FAIL lauren 20fps 등 뒤 적을 때리고 0ms 뒤 떠남 {"bad":true,"굳음":400,"활주":450,"꺾임":12.2}
-FAIL lauren 20fps 등 뒤 적을 때리고 150ms 뒤 떠남 {"bad":true,"굳음":100,"활주":300,"꺾임":21.5}
-FAIL lauren 20fps 옆 적을 때리고 0ms 뒤 떠남 {"bad":true,"굳음":400,"활주":450,"꺾임":12.2}
-FAIL lauren 20fps 옆 적을 때리고 150ms 뒤 떠남 {"bad":true,"굳음":100,"활주":300,"꺾임":12.2}
-FAIL lauren 20fps 공격을 누른 채 이동 {"bad":true,"굳음":300,"활주":650,"꺾임":11.1}
-FAIL lauren 20fps 달리다가 때림 {"bad":true,"굳음":300,"활주":550,"꺾임":16.8}
-FAIL michaela 60fps 때리고 0ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":367,"활주":467,"꺾임":20.5}
-FAIL michaela 60fps 때리고 50ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":317,"활주":417,"꺾임":19.9}
-FAIL michaela 60fps 때리고 150ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":217,"활주":317,"꺾임":17.6}
-FAIL michaela 60fps 때리고 260ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":117,"활주":217,"꺾임":22.6}
-FAIL michaela 60fps 때리고 400ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":117,"활주":217,"꺾임":22.6}
-FAIL michaela 60fps 등 뒤 적을 때리고 0ms 뒤 떠남 {"bad":true,"굳음":367,"활주":467,"꺾임":20.5}
-FAIL michaela 60fps 등 뒤 적을 때리고 150ms 뒤 떠남 {"bad":true,"굳음":133,"활주":317,"꺾임":22.9}
-FAIL michaela 60fps 옆 적을 때리고 0ms 뒤 떠남 {"bad":true,"굳음":367,"활주":467,"꺾임":20.5}
-FAIL michaela 60fps 옆 적을 때리고 150ms 뒤 떠남 {"bad":true,"굳음":200,"활주":317,"꺾임":14.8}
-FAIL michaela 60fps 공격을 누른 채 이동 {"bad":true,"굳음":283,"활주":600,"꺾임":22.6}
-FAIL michaela 60fps 달리다가 때림 {"bad":true,"굳음":250,"활주":567,"꺾임":27.1}
-FAIL michaela 30fps 때리고 0ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":400,"활주":467,"꺾임":13}
-FAIL michaela 30fps 때리고 50ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":333,"활주":400,"꺾임":13}
-FAIL michaela 30fps 때리고 150ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":233,"활주":300,"꺾임":13}
-FAIL michaela 30fps 때리고 260ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":133,"활주":200,"꺾임":13}
-FAIL michaela 30fps 때리고 400ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":133,"활주":200,"꺾임":16.4}
-FAIL michaela 30fps 등 뒤 적을 때리고 0ms 뒤 떠남 {"bad":true,"굳음":400,"활주":467,"꺾임":13}
-FAIL michaela 30fps 등 뒤 적을 때리고 150ms 뒤 떠남 {"bad":true,"굳음":167,"활주":300,"꺾임":23.2}
-FAIL michaela 30fps 옆 적을 때리고 0ms 뒤 떠남 {"bad":true,"굳음":400,"활주":467,"꺾임":13}
-FAIL michaela 30fps 옆 적을 때리고 150ms 뒤 떠남 {"bad":true,"굳음":200,"활주":300,"꺾임":13}
-FAIL michaela 30fps 공격을 누른 채 이동 {"bad":true,"굳음":300,"활주":633,"꺾임":16.4}
-FAIL michaela 30fps 달리다가 때림 {"bad":true,"굳음":300,"활주":567,"꺾임":21}
-FAIL michaela 20fps 때리고 0ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":400,"활주":450,"꺾임":12.8}
-FAIL michaela 20fps 때리고 50ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":350,"활주":400,"꺾임":12.8}
-FAIL michaela 20fps 때리고 150ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":250,"활주":300,"꺾임":12.8}
-FAIL michaela 20fps 때리고 260ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":150,"활주":200,"꺾임":12.8}
-FAIL michaela 20fps 때리고 400ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":150,"활주":200,"꺾임":12.8}
-FAIL michaela 20fps 등 뒤 적을 때리고 0ms 뒤 떠남 {"bad":true,"굳음":400,"활주":450,"꺾임":12.8}
-FAIL michaela 20fps 등 뒤 적을 때리고 150ms 뒤 떠남 {"bad":true,"굳음":100,"활주":300,"꺾임":23}
-FAIL michaela 20fps 옆 적을 때리고 0ms 뒤 떠남 {"bad":true,"굳음":400,"활주":450,"꺾임":12.8}
-FAIL michaela 20fps 옆 적을 때리고 150ms 뒤 떠남 {"bad":true,"굳음":200,"활주":300,"꺾임":12.8}
-FAIL michaela 20fps 공격을 누른 채 이동 {"bad":true,"굳음":300,"활주":650,"꺾임":11.7}
-FAIL michaela 20fps 달리다가 때림 {"bad":true,"굳음":300,"활주":550,"꺾임":17}
+FAIL old:lauren 60fps 때리고 0ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":367,"활주":367,"꺾임":21.1}
+FAIL old:lauren 60fps 때리고 50ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":317,"활주":317,"꺾임":20.6}
+FAIL old:lauren 60fps 때리고 150ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":100,"활주":217,"꺾임":18.3}
+FAIL old:lauren 60fps 때리고 260ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":117,"활주":217,"꺾임":32.4}
+FAIL old:lauren 60fps 때리고 400ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":83,"활주":217,"꺾임":32.4}
+FAIL old:lauren 60fps 등 뒤 적을 때리고 0ms 뒤 떠남 {"bad":true,"굳음":367,"활주":367,"꺾임":21.1}
+FAIL old:lauren 60fps 등 뒤 적을 때리고 150ms 뒤 떠남 {"bad":true,"굳음":33,"활주":217,"꺾임":23.5}
+FAIL old:lauren 60fps 옆 적을 때리고 0ms 뒤 떠남 {"bad":true,"굳음":367,"활주":367,"꺾임":21.1}
+FAIL old:lauren 60fps 옆 적을 때리고 150ms 뒤 떠남 {"bad":true,"굳음":83,"활주":317,"꺾임":15.4}
+FAIL old:lauren 60fps 공격을 누른 채 이동 {"bad":true,"굳음":283,"활주":500,"꺾임":32.4}
+FAIL old:lauren 60fps 달리다가 때림 {"bad":true,"굳음":250,"활주":467,"꺾임":26.6}
+FAIL old:lauren 30fps 때리고 0ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":367,"활주":467,"꺾임":12.4}
+FAIL old:lauren 30fps 때리고 50ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":300,"활주":400,"꺾임":12.4}
+FAIL old:lauren 30fps 때리고 150ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":100,"활주":300,"꺾임":12.4}
+FAIL old:lauren 30fps 등 뒤 적을 때리고 0ms 뒤 떠남 {"bad":true,"굳음":367,"활주":467,"꺾임":12.4}
+FAIL old:lauren 30fps 등 뒤 적을 때리고 150ms 뒤 떠남 {"bad":true,"굳음":33,"활주":300,"꺾임":21.7}
+FAIL old:lauren 30fps 옆 적을 때리고 0ms 뒤 떠남 {"bad":true,"굳음":367,"활주":467,"꺾임":12.4}
+FAIL old:lauren 30fps 옆 적을 때리고 150ms 뒤 떠남 {"bad":true,"굳음":67,"활주":300,"꺾임":12.4}
+FAIL old:lauren 30fps 공격을 누른 채 이동 {"bad":true,"굳음":267,"활주":633,"꺾임":27.4}
+FAIL old:lauren 30fps 달리다가 때림 {"bad":true,"굳음":267,"활주":567,"꺾임":20.5}
+FAIL old:lauren 20fps 때리고 0ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":400,"활주":450,"꺾임":12.2}
+FAIL old:lauren 20fps 때리고 50ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":350,"활주":400,"꺾임":12.2}
+FAIL old:lauren 20fps 때리고 150ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":250,"활주":300,"꺾임":12.2}
+FAIL old:lauren 20fps 등 뒤 적을 때리고 0ms 뒤 떠남 {"bad":true,"굳음":400,"활주":450,"꺾임":12.2}
+FAIL old:lauren 20fps 등 뒤 적을 때리고 150ms 뒤 떠남 {"bad":true,"굳음":100,"활주":300,"꺾임":21.5}
+FAIL old:lauren 20fps 옆 적을 때리고 0ms 뒤 떠남 {"bad":true,"굳음":400,"활주":450,"꺾임":12.2}
+FAIL old:lauren 20fps 옆 적을 때리고 150ms 뒤 떠남 {"bad":true,"굳음":100,"활주":300,"꺾임":12.2}
+FAIL old:lauren 20fps 공격을 누른 채 이동 {"bad":true,"굳음":300,"활주":650,"꺾임":11.1}
+FAIL old:lauren 20fps 달리다가 때림 {"bad":true,"굳음":300,"활주":550,"꺾임":16.8}
+FAIL old:michaela 60fps 때리고 0ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":367,"활주":467,"꺾임":20.5}
+FAIL old:michaela 60fps 때리고 50ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":317,"활주":417,"꺾임":19.9}
+FAIL old:michaela 60fps 때리고 150ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":217,"활주":317,"꺾임":17.6}
+FAIL old:michaela 60fps 때리고 260ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":117,"활주":217,"꺾임":22.6}
+FAIL old:michaela 60fps 때리고 400ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":117,"활주":217,"꺾임":22.6}
+FAIL old:michaela 60fps 등 뒤 적을 때리고 0ms 뒤 떠남 {"bad":true,"굳음":367,"활주":467,"꺾임":20.5}
+FAIL old:michaela 60fps 등 뒤 적을 때리고 150ms 뒤 떠남 {"bad":true,"굳음":133,"활주":317,"꺾임":22.9}
+FAIL old:michaela 60fps 옆 적을 때리고 0ms 뒤 떠남 {"bad":true,"굳음":367,"활주":467,"꺾임":20.5}
+FAIL old:michaela 60fps 옆 적을 때리고 150ms 뒤 떠남 {"bad":true,"굳음":200,"활주":317,"꺾임":14.8}
+FAIL old:michaela 60fps 공격을 누른 채 이동 {"bad":true,"굳음":283,"활주":600,"꺾임":22.6}
+FAIL old:michaela 60fps 달리다가 때림 {"bad":true,"굳음":250,"활주":567,"꺾임":27.1}
+FAIL old:michaela 30fps 때리고 0ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":400,"활주":467,"꺾임":13}
+FAIL old:michaela 30fps 때리고 50ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":333,"활주":400,"꺾임":13}
+FAIL old:michaela 30fps 때리고 150ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":233,"활주":300,"꺾임":13}
+FAIL old:michaela 30fps 때리고 260ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":133,"활주":200,"꺾임":13}
+FAIL old:michaela 30fps 때리고 400ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":133,"활주":200,"꺾임":16.4}
+FAIL old:michaela 30fps 등 뒤 적을 때리고 0ms 뒤 떠남 {"bad":true,"굳음":400,"활주":467,"꺾임":13}
+FAIL old:michaela 30fps 등 뒤 적을 때리고 150ms 뒤 떠남 {"bad":true,"굳음":167,"활주":300,"꺾임":23.2}
+FAIL old:michaela 30fps 옆 적을 때리고 0ms 뒤 떠남 {"bad":true,"굳음":400,"활주":467,"꺾임":13}
+FAIL old:michaela 30fps 옆 적을 때리고 150ms 뒤 떠남 {"bad":true,"굳음":200,"활주":300,"꺾임":13}
+FAIL old:michaela 30fps 공격을 누른 채 이동 {"bad":true,"굳음":300,"활주":633,"꺾임":16.4}
+FAIL old:michaela 30fps 달리다가 때림 {"bad":true,"굳음":300,"활주":567,"꺾임":21}
+FAIL old:michaela 20fps 때리고 0ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":400,"활주":450,"꺾임":12.8}
+FAIL old:michaela 20fps 때리고 50ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":350,"활주":400,"꺾임":12.8}
+FAIL old:michaela 20fps 때리고 150ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":250,"활주":300,"꺾임":12.8}
+FAIL old:michaela 20fps 때리고 260ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":150,"활주":200,"꺾임":12.8}
+FAIL old:michaela 20fps 때리고 400ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":150,"활주":200,"꺾임":12.8}
+FAIL old:michaela 20fps 등 뒤 적을 때리고 0ms 뒤 떠남 {"bad":true,"굳음":400,"활주":450,"꺾임":12.8}
+FAIL old:michaela 20fps 등 뒤 적을 때리고 150ms 뒤 떠남 {"bad":true,"굳음":100,"활주":300,"꺾임":23}
+FAIL old:michaela 20fps 옆 적을 때리고 0ms 뒤 떠남 {"bad":true,"굳음":400,"활주":450,"꺾임":12.8}
+FAIL old:michaela 20fps 옆 적을 때리고 150ms 뒤 떠남 {"bad":true,"굳음":200,"활주":300,"꺾임":12.8}
+FAIL old:michaela 20fps 공격을 누른 채 이동 {"bad":true,"굳음":300,"활주":650,"꺾임":11.7}
+FAIL old:michaela 20fps 달리다가 때림 {"bad":true,"굳음":300,"활주":550,"꺾임":17}
 FAIL ego 60fps 때리고 0ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":367,"활주":467,"꺾임":20.4}
 FAIL ego 60fps 때리고 50ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":317,"활주":417,"꺾임":19.8}
 FAIL ego 60fps 때리고 150ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":217,"활주":317,"꺾임":17.5}
@@ -126,15 +126,15 @@ FAIL slayer 60fps Q 쓰고 0ms 뒤 이동: 다리가 바로 달림 {"bad":true,"
 FAIL slayer 60fps E 쓰고 0ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":100,"활주":200,"꺾임":29.5}
 FAIL slayer 60fps E 쓰고 100ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":117,"활주":200,"꺾임":27.2}
 FAIL slayer 60fps E 쓰고 250ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":17,"활주":217,"꺾임":26.1}
-FAIL slayer 30fps Q 쓰고 0ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":0,"활주":367,"꺾임":43}
-FAIL slayer 30fps Q 쓰고 100ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":0,"활주":267,"꺾임":39.4}
-FAIL slayer 30fps E 쓰고 0ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":100,"활주":300,"꺾임":30.3}
-FAIL slayer 30fps E 쓰고 100ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":100,"활주":167,"꺾임":25.2}
-FAIL slayer 30fps R 쓰고 250ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":0,"활주":233,"꺾임":34.6}
-FAIL slayer 20fps Q 쓰고 0ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":0,"활주":350,"꺾임":47.8}
-FAIL slayer 20fps Q 쓰고 100ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":0,"활주":300,"꺾임":51.2}
+FAIL slayer 30fps Q 쓰고 0ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":0,"활주":367,"꺾임":48.3}
+FAIL slayer 30fps Q 쓰고 100ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":0,"활주":267,"꺾임":38}
+FAIL slayer 30fps E 쓰고 0ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":100,"활주":300,"꺾임":30.4}
+FAIL slayer 30fps E 쓰고 100ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":100,"활주":167,"꺾임":25.3}
+FAIL slayer 30fps R 쓰고 250ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":0,"활주":233,"꺾임":34.1}
+FAIL slayer 20fps Q 쓰고 0ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":0,"활주":350,"꺾임":42}
+FAIL slayer 20fps Q 쓰고 100ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":0,"활주":300,"꺾임":47.4}
 FAIL slayer 20fps Q 쓰고 250ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":0,"활주":250,"꺾임":35.8}
-FAIL slayer 20fps E 쓰고 0ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":100,"활주":300,"꺾임":28.1}
+FAIL slayer 20fps E 쓰고 0ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":100,"활주":300,"꺾임":29.3}
 FAIL slayer 20fps E 쓰고 100ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":100,"활주":350,"꺾임":27.9}
 FAIL slayer 걸으며 Q: 상체는 기술을 그대로 끝까지, 다리는 달리기 ["skill:Q"]
 FAIL slayer 걸으며 E: 상체는 기술을 그대로 끝까지, 다리는 달리기 ["skill:E"]
@@ -145,19 +145,18 @@ FAIL seoha 60fps W 쓰고 250ms 뒤 이동: 다리가 바로 달림 {"bad":true,
 FAIL seoha 60fps E 쓰고 0ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":167,"활주":217,"꺾임":20.6}
 FAIL seoha 60fps E 쓰고 100ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":167,"활주":200,"꺾임":20.3}
 FAIL seoha 60fps E 쓰고 250ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":17,"활주":233,"꺾임":22.9}
-FAIL seoha 30fps Q 쓰고 0ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":133,"활주":400,"꺾임":32.4}
-FAIL seoha 30fps Q 쓰고 100ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":100,"활주":267,"꺾임":28.1}
-FAIL seoha 30fps E 쓰고 0ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":133,"활주":300,"꺾임":20.6}
-FAIL seoha 30fps E 쓰고 100ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":167,"활주":233,"꺾임":19.5}
-FAIL seoha 30fps E 쓰고 250ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":0,"활주":233,"꺾임":19.1}
-FAIL seoha 30fps R 쓰고 250ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":0,"활주":267,"꺾임":24}
-FAIL seoha 20fps Q 쓰고 0ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":150,"활주":400,"꺾임":34.3}
-FAIL seoha 20fps Q 쓰고 100ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":50,"활주":400,"꺾임":38.2}
-FAIL seoha 20fps W 쓰고 100ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":0,"활주":250,"꺾임":20.4}
-FAIL seoha 20fps E 쓰고 0ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":150,"활주":400,"꺾임":16.8}
-FAIL seoha 20fps E 쓰고 100ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":150,"활주":350,"꺾임":17.2}
-FAIL seoha 20fps R 쓰고 100ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":0,"활주":250,"꺾임":23}
-FAIL seoha 20fps R 쓰고 250ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":0,"활주":250,"꺾임":21.6}
+FAIL seoha 30fps Q 쓰고 0ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":133,"활주":333,"꺾임":33.5}
+FAIL seoha 30fps Q 쓰고 100ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":100,"활주":267,"꺾임":27.5}
+FAIL seoha 30fps E 쓰고 0ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":133,"활주":300,"꺾임":20.8}
+FAIL seoha 30fps E 쓰고 100ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":167,"활주":233,"꺾임":19.6}
+FAIL seoha 30fps E 쓰고 250ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":0,"활주":233,"꺾임":19.4}
+FAIL seoha 30fps R 쓰고 250ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":0,"활주":267,"꺾임":23.6}
+FAIL seoha 20fps Q 쓰고 0ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":150,"활주":300,"꺾임":24.1}
+FAIL seoha 20fps W 쓰고 100ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":0,"활주":250,"꺾임":20.5}
+FAIL seoha 20fps E 쓰고 0ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":150,"활주":400,"꺾임":18.5}
+FAIL seoha 20fps E 쓰고 100ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":150,"활주":350,"꺾임":18.2}
+FAIL seoha 20fps R 쓰고 100ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":0,"활주":250,"꺾임":20.4}
+FAIL seoha 20fps R 쓰고 250ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":0,"활주":250,"꺾임":21.5}
 FAIL seoha 걸으며 Q: 상체는 기술을 그대로 끝까지, 다리는 달리기 ["skill:Q"]
 FAIL seoha 걸으며 E: 상체는 기술을 그대로 끝까지, 다리는 달리기 ["skill:E"]
 FAIL seoha 군무 중에 걸어도 다리가 달림 {"bad":true,"굳음":533,"활주":900,"꺾임":42.9}
@@ -166,19 +165,56 @@ FAIL neon 60fps Q 쓰고 100ms 뒤 이동: 다리가 바로 달림 {"bad":true,"
 FAIL neon 60fps Q 쓰고 250ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":67,"활주":117,"꺾임":25.8}
 FAIL neon 60fps E 쓰고 0ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":50,"활주":217,"꺾임":28.8}
 FAIL neon 60fps E 쓰고 100ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":67,"활주":200,"꺾임":24.8}
-FAIL neon 30fps Q 쓰고 0ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":100,"활주":333,"꺾임":30.7}
-FAIL neon 30fps Q 쓰고 100ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":67,"활주":300,"꺾임":44.4}
-FAIL neon 30fps W 쓰고 100ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":0,"활주":233,"꺾임":24.8}
-FAIL neon 30fps E 쓰고 0ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":67,"활주":367,"꺾임":32.9}
-FAIL neon 30fps R 쓰고 100ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":0,"활주":233,"꺾임":26.3}
-FAIL neon 20fps Q 쓰고 0ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":50,"활주":350,"꺾임":21.4}
-FAIL neon 20fps W 쓰고 100ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":0,"활주":300,"꺾임":23.6}
-FAIL neon 20fps E 쓰고 0ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":50,"활주":350,"꺾임":29.2}
-FAIL neon 20fps E 쓰고 100ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":150,"활주":350,"꺾임":28.8}
-FAIL neon 20fps R 쓰고 100ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":0,"활주":250,"꺾임":22.2}
+FAIL neon 30fps Q 쓰고 0ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":100,"활주":333,"꺾임":32}
+FAIL neon 30fps Q 쓰고 100ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":67,"활주":233,"꺾임":42.6}
+FAIL neon 30fps W 쓰고 100ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":0,"활주":233,"꺾임":24.3}
+FAIL neon 30fps E 쓰고 0ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":67,"활주":367,"꺾임":32.8}
+FAIL neon 30fps R 쓰고 100ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":0,"활주":233,"꺾임":25.5}
+FAIL neon 20fps Q 쓰고 0ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":50,"활주":350,"꺾임":22.5}
+FAIL neon 20fps W 쓰고 100ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":0,"활주":300,"꺾임":23.5}
+FAIL neon 20fps E 쓰고 0ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":50,"활주":350,"꺾임":26.5}
+FAIL neon 20fps E 쓰고 100ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":200,"활주":350,"꺾임":27.2}
+FAIL neon 20fps E 쓰고 250ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":0,"활주":250,"꺾임":25.3}
+FAIL neon 20fps R 쓰고 100ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":0,"활주":250,"꺾임":21.9}
 FAIL neon 걸으며 Q: 상체는 기술을 그대로 끝까지, 다리는 달리기 ["skill:Q"]
 FAIL neon 걸으며 E: 상체는 기술을 그대로 끝까지, 다리는 달리기 ["skill:E"]
 FAIL neon 군무 중에 걸어도 다리가 달림 {"bad":true,"굳음":500,"활주":833,"꺾임":54.1}
+FAIL michaela 60fps Q 쓰고 0ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":100,"활주":350,"꺾임":27.3}
+FAIL michaela 60fps Q 쓰고 100ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":33,"활주":250,"꺾임":25.3}
+FAIL michaela 60fps E 쓰고 0ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":283,"활주":300,"꺾임":21.9}
+FAIL michaela 60fps E 쓰고 100ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":117,"활주":217,"꺾임":24.4}
+FAIL michaela 30fps Q 쓰고 0ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":67,"활주":333,"꺾임":40.5}
+FAIL michaela 30fps Q 쓰고 100ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":33,"활주":267,"꺾임":31.6}
+FAIL michaela 30fps E 쓰고 0ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":200,"활주":300,"꺾임":18.4}
+FAIL michaela 30fps E 쓰고 250ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":0,"활주":233,"꺾임":26.3}
+FAIL michaela 30fps R 쓰고 250ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":0,"활주":267,"꺾임":22.4}
+FAIL michaela 20fps Q 쓰고 0ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":50,"활주":300,"꺾임":27.9}
+FAIL michaela 20fps W 쓰고 100ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":0,"활주":250,"꺾임":24.6}
+FAIL michaela 20fps W 쓰고 250ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":0,"활주":250,"꺾임":20.5}
+FAIL michaela 20fps E 쓰고 0ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":150,"활주":300,"꺾임":17.3}
+FAIL michaela 20fps E 쓰고 250ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":0,"활주":250,"꺾임":17.9}
+FAIL michaela 20fps R 쓰고 100ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":0,"활주":250,"꺾임":23.6}
+FAIL michaela 20fps R 쓰고 250ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":0,"활주":250,"꺾임":24.4}
+FAIL michaela 걸으며 Q: 상체는 기술을 그대로 끝까지, 다리는 달리기 ["skill:Q"]
+FAIL michaela 걸으며 E: 상체는 기술을 그대로 끝까지, 다리는 달리기 ["skill:E"]
+FAIL michaela 군무 중에 걸어도 다리가 달림 {"bad":true,"굳음":517,"활주":700,"꺾임":43.7}
+FAIL lauren 60fps Q 쓰고 0ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":217,"활주":350,"꺾임":23.1}
+FAIL lauren 60fps Q 쓰고 100ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":133,"활주":250,"꺾임":24.2}
+FAIL lauren 60fps Q 쓰고 250ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":83,"활주":117,"꺾임":23.9}
+FAIL lauren 60fps E 쓰고 0ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":150,"활주":300,"꺾임":26.8}
+FAIL lauren 60fps E 쓰고 100ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":167,"활주":183,"꺾임":24.1}
+FAIL lauren 60fps R 쓰고 250ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":0,"활주":250,"꺾임":26.3}
+FAIL lauren 30fps Q 쓰고 0ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":200,"활주":333,"꺾임":27.2}
+FAIL lauren 30fps Q 쓰고 100ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":133,"활주":233,"꺾임":25.5}
+FAIL lauren 30fps E 쓰고 0ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":133,"활주":300,"꺾임":27.6}
+FAIL lauren 30fps E 쓰고 100ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":167,"활주":200,"꺾임":25.2}
+FAIL lauren 30fps R 쓰고 250ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":0,"활주":233,"꺾임":30.7}
+FAIL lauren 20fps Q 쓰고 0ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":200,"활주":300,"꺾임":20.7}
+FAIL lauren 20fps E 쓰고 0ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":150,"활주":400,"꺾임":24.4}
+FAIL lauren 20fps E 쓰고 100ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":150,"활주":350,"꺾임":24.8}
+FAIL lauren 걸으며 Q: 상체는 기술을 그대로 끝까지, 다리는 달리기 ["skill:Q"]
+FAIL lauren 걸으며 E: 상체는 기술을 그대로 끝까지, 다리는 달리기 ["skill:E"]
+FAIL lauren 군무 중에 걸어도 다리가 달림 {"bad":true,"굳음":300,"활주":467,"꺾임":35.5}
 FAIL 군무 중 걷는 동안만 다리 달림 신호(달리기 자세로 끌려가지는 않음)
 FAIL 길이 꺾이는 점에 닿은 한 장면에도 계속 달림
-{"n":584,"fail":182}
+{"n":762,"fail":218}

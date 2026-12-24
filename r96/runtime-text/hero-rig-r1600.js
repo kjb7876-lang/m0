@@ -78,7 +78,7 @@ function create(def,m,opt={}){
   return o;}
  function go(kind,clip,blend){S.kind=kind;S.clip=clip;S.t=0;S.since=0;S.layered=false;S.hold=S.lag=0;hl=blend;cut=true;}
  // 이어 붙이기: 지금 보이는 자세·속도와 새 동작의 차이를 재 두고, 그 차이만 임계 감쇠로 지운다
- function takeOffset(dt){poseAt(P0,0);poseAt(P1,1/120);const f=fresh?0:1/max(lastDt,1/240),adv=min(dt*f,2);/* 이번 장면에 보였어야 할 옛 자세 = 지난 자세 + 그 빠르기 × 한 장면. 이것과 새 동작의 차이를 재야 바뀌는 순간 멈칫하거나 뒤로 튀지 않는다 */
+ function takeOffset(dt){poseAt(P0,0);poseAt(P1,1/120);const f=fresh?0:/* 길게 끊긴 두 장면의 차이는 빠르기가 아니다: .035초부터 덜 믿고 .08초면 버린다. 그대로 밀면 창이 손에서 빠져 혼자 날아간다 */clamp((.08-lastDt)/.045,0,1)/max(lastDt,1/240),adv=min(min(dt,.025)*f,2);/* 이번 장면에 보였어야 할 옛 자세 = 지난 자세 + 그 빠르기 × 한 장면. 이것과 새 동작의 차이를 재야 바뀌는 순간 멈칫하거나 뒤로 튀지 않는다 */
   for(let j=0;j<NQ;j++){const a=j*4,b=j*3;if(fresh){for(let k=0;k<3;k++)off.x[b+k]=off.w[b+k]=0;continue;}
    
    tq[0]=-D1.q[a];tq[1]=-D1.q[a+1];tq[2]=-D1.q[a+2];tq[3]=D1.q[a+3];qmul(tq,4,D.q,a,tq,0);qlog(tv,0,tq,4);for(let k=0;k<3;k++)tv[6+k]=tv[k]*adv;qexp(tq,8,tv,6);qmul(tq,12,tq,8,D.q,a);
@@ -144,7 +144,7 @@ function create(def,m,opt={}){
   qcmul(LQ,A.a*4,GQ,par[A.a]*4,na,0);qcmul(LQ,A.f*4,na,0,aq,24);qcmul(LQ,A.h*4,aq,24,aq,0);fkFrom(A.list);}
  // 실제로 보인 왼팔(IK 뒤)과 무기에서 본 왼손 자리를 남긴다 → 다음에 동작이 바뀔 때 여기서 이어 간다(놓을 때도 다시 쥘 때도 손이 돌아가지 않는다)
  const mArmL=['Arm_L','Forearm_L','Weapon_Socket_L'].map(n=>[m.bones.indexOf(n),need(n)]);
- function shown(){for(const [j,b] of mArmL)for(let k=0;k<4;k++)D.q[j*4+k]=LQ[b*4+k];if(weapon===undefined)return;const h=arm[0].h,W=weapon*4;qcmul(D.q,QL,GQ,W,GQ,h*4);tv[0]=GP[h*3]-GP[weapon*3];tv[1]=GP[h*3+1]-GP[weapon*3+1];tv[2]=GP[h*3+2]-GP[weapon*3+2];rotc(D.v,6,GQ,W,tv,0);}
+ function shown(missed){for(const [j,b] of mArmL)for(let k=0;k<4;k++)D.q[j*4+k]=LQ[b*4+k];if(weapon===undefined)return;const h=arm[0].h,W=weapon*4;qcmul(D.q,QL,GQ,W,GQ,h*4);if(missed)return;/* 팔이 짧아 자루에 못 닿은 손은 노리던 자리를 기억한다: 벌어진 틈을 제자리로 여기면 다음 동작이 그 틈을 더 벌린다 */tv[0]=GP[h*3]-GP[weapon*3];tv[1]=GP[h*3+1]-GP[weapon*3+1];tv[2]=GP[h*3+2]-GP[weapon*3+2];rotc(D.v,6,GQ,W,tv,0);}
  // ── 맞은 반응·기울기: 감쇠 용수철 ──
  const spr=(w,z)=>({x:0,v:0,w,z,step(dt,t=0){let n=Math.ceil(dt*240)||1;const h=dt/n;while(n--){this.v+=((t-this.x)*this.w*this.w-2*this.z*this.w*this.v)*h;this.x+=this.v*h;}return this.x;}});
  const hit={p:spr(15,.42),r:spr(14,.4),y:spr(13,.45),hp:spr(10,.38),hr:spr(9.5,.38),bz:spr(12,.6),bx:spr(12,.6)},lean={p:spr(9,.75),r:spr(9,.75)};
@@ -156,7 +156,7 @@ function create(def,m,opt={}){
   for(const id of ring){const b=[];for(let i=0;ix['Skirt_'+id+'_'+i]!==undefined;i++)b.push(ix['Skirt_'+id+'_'+i]);const r=[],len=[];for(let i=0;i<b.length;i++){const e=i+1<b.length?[0,1,2].map(k=>G0P[b[i+1]*3+k]-G0P[b[i]*3+k]):m.rig.tails?.[id]||[0,1,2].map(k=>r[(i-1)*3+k]*.95);r.push(...e);len.push(hypot(...e));}
    st.push({id,b,r:Float64Array.from(r),len,p:new Float64Array((b.length+1)*3),v:new Float64Array((b.length+1)*3),y:new Float64Array((b.length+1)*3),g:new Float64Array((b.length+1)*3),n:(()=>{const x=G0P[b[0]*3]-G0P[pelvis*3],z=G0P[b[0]*3+2]-G0P[pelvis*3+2],q=hypot(x,z)||1;return[x/q,0,z/q];})()});}
   for(const t of st){t.tw=new Float64Array(t.b.length);t.q=new Float64Array(t.b.length+1);t.f=new Float64Array(t.p.length);t.e=new Float64Array(t.p.length);t.m0=new Float64Array(t.p.length);for(let j=0;j<3;j++)t.m0[j]=G0P[t.b[0]*3+j];for(let i=3;i<t.m0.length;i++)t.m0[i]=t.m0[i-3]+t.r[i-3];}/* 쉬는 자세의 마디 자리 */
-  const wire=[];/* 한 토막짜리: 머리카락·두건·허리 등불 */for(const [n,w,z,g] of [['Hair_F',34,.3,.5],['Hair_L',30,.28,.6],['Hair_R',30,.28,.6],['Hair_B',28,.28,.6],['Hood',22,.4,.35],['Lamp',9,.22,1]])if(ix[n]!==undefined){const t=m.rig.tips?.[n]||[0,-.12,0],l=hypot(...t);wire.push({i:ix[n],d:t.map(v=>v/l),l:max(l,.1),w,z,g,p:new Float64Array(3),v:new Float64Array(3)});}
+  const wire=[];/* 한 토막짜리: 머리카락·두건·허리 등불·약병 */for(const [n,w,z,g,f=0/* 몸이 가는 빠르기를 얼마나 따라가나: 0 이면 바람을 다 맞는다 */] of [['Hair_F',34,.3,.5],['Hair_L',30,.28,.6],['Hair_R',30,.28,.6],['Hair_B',28,.28,.6],['Hood',22,.4,.35],['Lamp',9,.22,1],['Vial_L',10,.16,1,.92],['Vial_R',9.4,.16,1,.92]])if(ix[n]!==undefined){const t=m.rig.tips?.[n]||[0,-.12,0],l=hypot(...t);wire.push({i:ix[n],d:t.map(v=>v/l),l:max(l,.1),w,z,g,f,p:new Float64Array(3),v:new Float64Array(3)});}
   return{st,wire,acc:0,first:true,A:null,B:null,tw:[],lat:st.map((s,a)=>{const b=st[(a+1)%st.length];return st.length>2&&!(s.id==='R0'&&b.id==='L0')&&s.id[0]!=='F'&&b.id[0]!=='F'?s.b.map((_,i)=>{const e=(q,j)=>[0,1,2].map(k=>G0P[q.b[0]*3+k]+(()=>{let v=0;for(let t=0;t<=j;t++)v+=q.r[t*3+k];return v;})());const x=e(s,i),y=e(b,i);return hypot(x[0]-y[0],x[1]-y[1],x[2]-y[2]);}):null;})};}
  // ── 긴 머리(마디 사슬) ── 쉬는 자세의 방향을 머리(위쪽)→가슴(아래쪽) 기준으로 기억한다. 부딪히는 두께는 쉬는 자세에서 이미 떨어져 있던 거리보다 크게 잡지 않는다
  const mane=opt.cloth===false||ix.Tail_0===undefined?null:makeMane();
@@ -240,9 +240,9 @@ function create(def,m,opt={}){
     if(i>1){/* 아래 마디를 당긴 만큼 위 마디가 끌려온다 */const s=.55/h,X=(lx-ox),Q=(ly-oy),Z=(lz-oz),n=hypot(X,Q,Z),k=n>.01?.01/n:1;v[b]-=X*s*k;v[b+1]-=Q*s*k;v[b+2]-=Z*s*k;}
     n=l;dx=(x-y[b])/n;dy=(Y-y[b+1])/n;dz=(z-y[b+2])/n;swing(cq,4,rx,ry,rz,dx,dy,dz);qmul(cq,8,cq,4,cq,0);for(let k=0;k<4;k++)cq[k]=cq[8+k];}
    p.set(y);}
-  for(let k=0;k<C.wire.length;k++){const w=C.wire[k],I=A.wire[k],J=B.wire[k];let s2=0;for(let j=3;j<7;j++)s2+=I[j]*J[j];for(let j=0;j<4;j++)qa[4+j]=I[3+j]*(1-u)+(s2<0?-J[3+j]:J[3+j])*u;qnorm(qa,4);rot(tv,0,qa,4,w.d,0);for(let j=0;j<3;j++){const root=mix(I[j],J[j]),goal=root+tv[j]*w.l;w.v[j]+=((goal-w.p[j])*w.w*w.w-2*w.z*w.w*(w.v[j]-(J[j]-I[j])*0)-(j===1?9.8*w.g:0))*h;w.p[j]+=w.v[j]*h;w.root=w.root||[0,0,0];w.root[j]=root;}
+  for(let k=0;k<C.wire.length;k++){const w=C.wire[k],I=A.wire[k],J=B.wire[k];let s2=0;for(let j=3;j<7;j++)s2+=I[j]*J[j];for(let j=0;j<4;j++)qa[4+j]=I[3+j]*(1-u)+(s2<0?-J[3+j]:J[3+j])*u;qnorm(qa,4);rot(tv,0,qa,4,w.d,0);for(let j=0;j<3;j++){const root=mix(I[j],J[j]),goal=root+tv[j]*w.l;w.v[j]+=((goal-w.p[j])*w.w*w.w-2*w.z*w.w*(w.v[j]-(J[j]-I[j])/span*w.f)-(j===1?9.8*w.g:0))*h;w.p[j]+=w.v[j]*h;w.root=w.root||[0,0,0];w.root[j]=root;}
    const dx=w.p[0]-w.root[0],dy=w.p[1]-w.root[1],dz=w.p[2]-w.root[2],d=hypot(dx,dy,dz)||1e-6;let c=(dx*tv[0]+dy*tv[1]+dz*tv[2])/d;const lim=cos(26*DEG);if(c<lim){ // 너무 꺾이면 원뿔 안으로
-    const ax=dx/d-tv[0]*c,ay=dy/d-tv[1]*c,az=dz/d-tv[2]*c,a=hypot(ax,ay,az)||1,sn=sin(26*DEG);w.p[0]=w.root[0]+(tv[0]*lim+ax/a*sn)*w.l;w.p[1]=w.root[1]+(tv[1]*lim+ay/a*sn)*w.l;w.p[2]=w.root[2]+(tv[2]*lim+az/a*sn)*w.l;for(let j=0;j<3;j++)w.v[j]*=.8;}
+    const ax=dx/d-tv[0]*c,ay=dy/d-tv[1]*c,az=dz/d-tv[2]*c,a=hypot(ax,ay,az)||1,sn=sin(26*DEG);w.p[0]=w.root[0]+(tv[0]*lim+ax/a*sn)*w.l;w.p[1]=w.root[1]+(tv[1]*lim+ay/a*sn)*w.l;w.p[2]=w.root[2]+(tv[2]*lim+az/a*sn)*w.l;for(let j=0;j<3;j++){const rv=(J[j]-I[j])/span*w.f;w.v[j]=rv+(w.v[j]-rv)*.8;}}
    else{w.p[0]=w.root[0]+dx/d*w.l;w.p[1]=w.root[1]+dy/d*w.l;w.p[2]=w.root[2]+dz/d*w.l;}}}
  // 긴 머리 한 걸음: 용수철(쉬는 모양) + 기울어진 만큼의 무게 + 공기 → 위에서 아래로 길이·꺾임·부딪힘
  const mq=new Float64Array(20);
@@ -349,7 +349,7 @@ function create(def,m,opt={}){
   // 덧얹은 기울기는 발 회전을 건드리지 않는다: 구운 발 회전(P)을 되살려 IK
   for(const f of feet)legIK(f);
   /* 놓았던 왼손은 제 길로 오다가 손잡이가 가까워지면 그때 감아쥔다(멀리 있는 칼에 팔이 딸려 가 한순간에 펴지지 않는다) */if(P.v[17]<.01)grip=0;else if(grip<1&&weapon!==undefined){rot(tv,0,GQ,weapon*4,P.v,6);const h=arm[0].h*3,w=weapon*3,d=hypot(GP[w]+tv[0]-GP[h],GP[w+1]+tv[1]-GP[h+1],GP[w+2]+tv[2]-GP[h+2]);grip=min(arm[0].far>.004?.9:1,grip+dt/(opt.regrip||.13)*(S.since>.32?1:clamp(1.3-d/(opt.near||.16),0,1)));}const gw=min(P.v[17],ease(grip));if(weapon!==undefined&&gw>.004)handIK(gw);
-  if(dt>0)shown();
+  if(dt>0)shown(gw>.004&&arm[0].miss>.004);
   derived();fk(GQ,GP);if(halo){if(dt>0||halo.first)haloStep(dt);haloPose();}if(dt>0||cloth?.first)clothStep(dt);clothPose(dt);if(mane)fkFrom(mane.b);
   return self;}
  const LOWCHAIN=below(need('Spine_Low')),CHCHAIN=below(need('Spine_Chest'));

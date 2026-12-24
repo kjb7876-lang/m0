@@ -18,7 +18,7 @@ const fin=Number.isFinite,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),hyp=(a,b)=>Ma
 
 // ── 모양(순수) ── a: 영웅에게서 앞으로 몇 칸, b: 옆으로 몇 칸. r0: 가장 앞줄까지의 거리
 const mid=(j,m,step)=>(j-(m-1)/2)*step,MIX=['row','ring','file','face','wedge','rays'];
-function wave(form,n,{k=0,r0=8.5}={}){const f=form==='mix'?MIX[((k%MIX.length)+MIX.length)%MIX.length]:form;
+function wave(form,n,{k=0,r0=8.5,gap}={}){const wide=gap>0?+gap:1.6;/* 행렬의 간격: 몸이 큰 몹이 서는 구역만 벌린다 */const f=form==='mix'?MIX[((k%MIX.length)+MIX.length)%MIX.length]:form;
  const A=r0-.4,deep=6,line=(m,want)=>m>1?Math.min(want,deep/(m-1)):0;/* 몹 그림이 가로 1.2칸쯤이라 그보다 붙이지 않는다. 앞뒤 깊이는 6칸 안, 줄은 r0 보다 조금 앞에서 시작한다 */
  const at={
   row:i=>{const c=n<8?7:6,l=Math.floor(i/c);return{a:A+l*1.8,b:mid(i%c,Math.min(c,n-l*c),1.75)+(l%2?.6:0)};},
@@ -27,7 +27,7 @@ function wave(form,n,{k=0,r0=8.5}={}){const f=form==='mix'?MIX[((k%MIX.length)+M
   face:i=>{const s=i%2?-1:1,m=s>0?Math.ceil(n/2):Math.floor(n/2);return{a:mid(i>>1,m,1.7),b:s*(r0+.4)};},
   stitch:i=>{const c=Math.ceil(n/6),per=Math.ceil(n/c),k=Math.floor(i/per);return{a:A+(i%per)*line(per,1.1),b:mid(k,c,3.9)+(i%2?.95:-.95)};},
   desks:i=>{const l=Math.floor(i/4);return{a:A+l*1.9,b:mid(i%4,Math.min(4,n-l*4),2.2)};},
-  rank:i=>{const l=Math.floor(i/3),m=Math.ceil(n/3);return{a:A+l*line(m,1.6),b:mid(i%3,Math.min(3,n-l*3),1.6)};},
+  rank:i=>{const l=Math.floor(i/3),m=Math.ceil(n/3);return{a:A+l*line(m,wide),b:mid(i%3,Math.min(3,n-l*3),wide)};},
   steps:i=>{let l=0,j=i;while(j>=l+2){j-=l+2;l++;}const before=i-j;return{a:A+l*1.85,b:mid(j,Math.min(l+2,n-before),1.7)};},
   wedge:i=>{const v=Math.floor(i/7),q=i%7,r=Math.ceil(q/2);return{a:A+r*1.15+v*2,b:(q%2?1:-1)*r*1.45};},
   twin:i=>{const q=i>>1,m=Math.min(6,Math.ceil(n/2));return{a:A+(q%6)*line(m,1.5),b:(i%2?1:-1)*(q>5?3.4:1.7)};},
@@ -88,7 +88,7 @@ const TURNS=[0,.45,-.45,.9,-.9,1.57,-1.57,Math.PI];
 /* 이미 서 있는 몹(방금 나와 아직 자리를 못 받은 것은 뺀다). 그 위에 겹쳐 세우면 두 무리가 한 덩어리로 보인다 */
 const APART=1.2;function crowd(st){const l=st.r.enemies.filter(e=>alive(e)&&(st.by.has(e)||!st.fresh?.has(e))&&fin(e.x+e.y));return(x,y)=>l.some(e=>{const a=e.x-x,b=e.y-y;return a*a+b*b<APART*APART;});}
 /* 무리 하나의 자리를 정한다. 벽에 막히면 옆으로 돌려 보고, 폭을 줄여 본다. 그래도 없으면 null(예전 그 자리) */
-function layout(st,h,n){const r=st.r,near=st.mode==='H',r0=near?6.5:8.5,lo=near?6:8,hi=near?12:14.5,rel=wave(st.z.form,n,{k:st.k,r0}),t=T(),base=axis(st.z.from,st.k,{way:wayOf(r,h),move:st.move,t,step:st.z.opt.step||60}),near_=crowd(st);let best=null;
+function layout(st,h,n){const r=st.r,near=st.mode==='H',r0=near?6.5:8.5,lo=near?6:8,hi=near?12:14.5,rel=wave(st.z.form,n,{k:st.k,r0,gap:st.z.opt.gap}),t=T(),base=axis(st.z.from,st.k,{way:wayOf(r,h),move:st.move,t,step:st.z.opt.step||60}),near_=crowd(st);let best=null;
  for(const turn of TURNS){const f=base+turn,ux=Math.cos(f),uy=Math.sin(f),spots=[],used=[];let score=-Math.abs(turn)*1.2;
   for(const q of rel){let p=null;for(const over of [false,true]){for(const [kb,gap] of FIT){for(const da of [0,-.6,.7]){const a=q.a+(Math.abs(q.a)>4?Math.sign(q.a)*da:0),b=q.b*kb,d=Math.hypot(a,b),x=h.x+ux*a-uy*b,y=h.y+uy*a+ux*b;if(d<lo||d>hi||!free(x,y,r)||used.some(u=>Math.hypot(u.x-x,u.y-y)<gap)||!over&&near_(x,y))continue;p={x,y,a,b,over,tight:gap<1||kb<.5};break;}if(p)break;}if(p)break;}
    if(p){used.push(p);score+=1+(sees(h,p,r)?.6:0)-(p.tight?.5:0)-(p.over?.8:0);}spots.push(p);}
@@ -96,7 +96,7 @@ function layout(st,h,n){const r=st.r,near=st.mode==='H',r0=near?6.5:8.5,lo=near?
  return best;}
 /* 정화의 코어·호위: 위쪽 끝 칸들 가운데서 모양에 맞는 칸을 고른다. 옆 = 화면 가로(x−y), 뒤 = 화면 위 */
 function lanes(st,n){const top=st.r.samongR103.r162Top;if(!st.cells&&Array.isArray(top)&&top.length)st.cells=top.filter(c=>free(c.x,c.y,st.r));const cells=st.cells;if(!cells||cells.length<n)return null;const v=cells.map(c=>c.x-c.y),d=cells.map(c=>c.x+c.y),v0=Math.min(...v),v1=Math.max(...v),d0=Math.min(...d),d1=Math.max(...d),w=Math.max(1,(v1-v0)/2),m=(v0+v1)/2,shift={sides:st.k%2?-.45:.45,gust:Math.floor(T()/GUST)%2?-.5:.5,turn:[-.6,-.2,.2,.6,.2,-.2][st.k%6]}[st.z.from]||0;
- const rel=wave(st.z.form,n,{k:st.k,r0:8.5}),wide=Math.max(4.6,...rel.map(q=>Math.abs(q.b))),used=new Set(),spots=[],near_=crowd(st),over=cells.map(c=>near_(c.x,c.y)?4:0);
+ const rel=wave(st.z.form,n,{k:st.k,r0:8.5,gap:st.z.opt.gap}),wide=Math.max(4.6,...rel.map(q=>Math.abs(q.b))),used=new Set(),spots=[],near_=crowd(st),over=cells.map(c=>near_(c.x,c.y)?4:0);
  for(const q of rel){const tv=m+clamp(q.b/wide+shift*(wide>6?.3:1),-1,1)*w,td=d1-clamp((Math.abs(q.a)-3)/11.5,0,1)*(d1-d0);let b=-1,s=1e9;for(let i=0;i<cells.length;i++){if(used.has(i))continue;const e=Math.abs(v[i]-tv)+Math.abs(d[i]-td)*.5+over[i];if(e<s){s=e;b=i;}}used.add(b);spots.push({x:cells[b].x,y:cells[b].y,a:q.a,b:q.b});for(let i=0;i<cells.length;i++)if(Math.hypot(cells[i].x-cells[b].x,cells[i].y-cells[b].y)<APART)over[i]+=2;/* 바로 옆 칸은 몸이 겹친다. 자리가 넉넉하면 비워 둔다 */}
  return{spots,ux:0,uy:0,lane:true};}
 function open(st,h){const want=st.mode==='H'?11:size(st.mode,progressOf(st.r),st.z.opt),n=st.limit>0?Math.min(want,st.limit):want,lane=st.mode==='D'||st.mode==='G',L=(lane?lanes(st,n):layout(st,h,n))||{spots:[],ux:1,uy:0,lane};
