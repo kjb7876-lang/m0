@@ -99,8 +99,9 @@ const near=(a,b,e=.6)=>Math.abs(a-b)<=e;
  ok(w.run(`urlFor(null)`)==='U:null','문자열이 아니면 그대로');
  const w2=world();w2.run(`function urlFor(p){return 'U:'+p}`);w2.sandbox.localStorage.setItem('storyworld.r911.vfxclean','off');w2.run(SRC);ok(w2.run(`urlFor(${JSON.stringify(first)})`)==='U:'+first,'끄면(storyworld.r911.vfxclean=off) 원본 주소');}
 
-// 13) 맘몬 맵(ep1b06, Codex 작업 구역)은 손대지 않는다
-{const w=world();w.run(SRC);w.run(`var zone='ep1b06'`);w.sandbox.__b={x:5,y:5,size:10};const c=recCtx();w.sandbox.__c=c;w.run('ctx=__c;drawProjectile(__b);drawProjectile(__b);');ok(near(c.body().size,10,.01),'맘몬의 금고(ep1b06)에서는 크기를 바꾸지 않는다',c.body());}
+// 13) 맘몬 맵(ep1b06)도 다른 지역과 같다(R2183 사용자 12-24)
+{const w0=world();w0.run(SRC);w0.run(`var zone='ep1b05'`);w0.sandbox.__b={x:5,y:5,size:10};const c0=recCtx();w0.sandbox.__c=c0;w0.run('ctx=__c;drawProjectile(__b);drawProjectile(__b);');
+ const w=world();w.run(SRC);w.run(`var zone='ep1b06'`);w.sandbox.__b={x:5,y:5,size:10};const c=recCtx();w.sandbox.__c=c;w.run('ctx=__c;drawProjectile(__b);drawProjectile(__b);');ok(near(c.body().size,c0.body().size,.01)&&c.body().size>10.5,'맘몬의 금고(ep1b06)에서도 다른 지역과 같은 크기로 키운다',[c.body(),c0.body()]);}
 
 // 14) 품질 낮은 그림 대체: 기억사수 기본탄(평면 캡슐 그림) → 기존 칠한 기억사수 혜성 그림(gunner-a)을 진행 방향(+x)으로 돌린 사본
 {const spec=JSON.parse(fs.readFileSync(path.join(R96,'r911-vfx-clean.json'),'utf8'));const d=(spec.derived||[]).find(r=>r.path==='assets/vfx/heroes/gunner-laser-bullet.webp');

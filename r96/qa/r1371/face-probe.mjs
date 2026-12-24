@@ -5,7 +5,7 @@
 import fs from 'node:fs';import {chromium,boot,go} from '../r1226/census/lib.mjs';
 const out=process.argv[2]||'probe.json';const only=process.argv[3]&&process.argv[3]!=='-'?process.argv[3].split(','):null;const FIL=process.argv[4]?new RegExp(process.argv[4]):null;
 const b=await chromium.launch();const {p}=await boot(b,{vp:{width:512,height:288},init:process.env.R1371_OFF?{'storyworld.r1371.face':JSON.stringify({on:false})}:null});
-const zones=only||await p.evaluate(()=>Object.keys(regionById).filter(id=>!/mammon/i.test(id)));
+const zones=only||await p.evaluate(()=>Object.keys(regionById));
 console.log('zones',zones.length);
 await p.evaluate(()=>{const W=window.__fp={B:null,S:null,frames:0,last:null};
  const FX=/r251\/atlas|pixelfx|\/fx\/|effect|vfx|ring|circle|sigil|shadow|smoke|ash|dust|aura|glow/i;

@@ -18,7 +18,7 @@
 //   ④ 경직 상한: 일반 적은 피격 자세를 쌓아 0.45초까지 보이면 1.2초 '버팀'(피격 자세 없음)에 들어간다. 쌓인 값은 1.5초에 0.45초씩 빠진다.
 //      보스·중간보스는 0.6초에 한 번만 움찔(0.14초)한다.
 //   ⑤ 피격은 공격 쿨다운을 늘리지 않는다(엔진 원래대로 — 이 파일도 늘리지 않음). 영웅 스킬이 일부러 거는 기절(라우렌·미카엘라·서하 등 e.cd)은 스킬 설계라 그대로.
-//  NaN·Infinity 는 모두 거른다. 맡지 않는 것: 페르소나, 움직이지 않는 구조물 적(R170 탑·R446 기둥 등), 맘몬 구역.
+//  NaN·Infinity 는 모두 거른다. 맡지 않는 것: 페르소나, 움직이지 않는 구조물 적(R170 탑·R446 기둥 등). 맘몬 구역 예외는 R2183(사용자 12-24)에서 없앴다.
 //  끄기: localStorage['storyworld.r1053.rules']='{"on":false}' (부분: face / approach / armor / cap). 점검: window.__STORYWORLD_ENEMY_RULES_R1053__.inspect()
 (()=>{'use strict';
 if(window.__STORYWORLD_ENEMY_RULES_R1053__)return;
@@ -34,8 +34,7 @@ const T=()=>{try{return typeof time==='number'&&fin(time)?time:0;}catch(_){retur
 const P=()=>{try{return typeof player==='object'&&player?player:null;}catch(_){return null;}};
 const R=()=>{try{return typeof room==='object'&&room?room:null;}catch(_){return null;}};
 function structure(e){return !!(e.r170Tower||e.r446Pillar||e.r251Circle||e.towerR193||e.r193Tower||e.prop||e.object);}
-function mammon(e){try{const id=String(R()?.id||'');return /mammon/i.test(id)||id==='ep1b06'||!!e.mammon||!!e.mammonR||/mammon/i.test(String(e.nativeId||''));}catch(_){return false;}}
-const enemy=e=>!!e&&typeof e==='object'&&!e.hero&&!e.persona&&!structure(e)&&!mammon(e);
+const enemy=e=>!!e&&typeof e==='object'&&!e.hero&&!e.persona&&!structure(e);
 const major=e=>enemy(e)&&!!(e.boss||e.midboss);
 const alive=e=>num(e.hp,0)>0&&!['dead','hidden','inactive','disabled','despawned'].includes(e.spawnState);
 // 공격 중: 근접(e.attack, 엔진 그리기용 가짜 자세 storyWorldPose5 는 빼고)·원거리 준비·R61 동작
