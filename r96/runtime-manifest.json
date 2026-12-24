@@ -90104,8 +90104,8 @@
     },
     {
       "path": "hero-motion-r1600.js",
-      "bytes": 20397,
-      "sha256": "74a2740837cfef8f580b5c4250e6f93e5b3f85cd48cb49b7df67dd58c2668209"
+      "bytes": 20941,
+      "sha256": "092263b8e934d244a5e49b5fc542dde9c5c986c6a8dc31969a54901a7a6217d8"
     },
     {
       "path": "hero-motion-r895.js",
@@ -90134,8 +90134,8 @@
     },
     {
       "path": "hero-rig-r1600.js",
-      "bytes": 60491,
-      "sha256": "e7f9d3f8ce761a1b07b5282fd65a352807a8d70db4ef763b53dce0797e1be589"
+      "bytes": 61390,
+      "sha256": "507de41937cc71ad361bf01adebcec9e12e94fccfc436ab5680fbb24bc1eb3cd"
     },
     {
       "path": "hero-row-r1106.js",
@@ -90174,8 +90174,8 @@
     },
     {
       "path": "hero-sword-combo-3d-r1347.js",
-      "bytes": 50866,
-      "sha256": "34d8d8987a42275586428c7066be1a90b2ceebc0a0fd0e256848b12ea8e62916"
+      "bytes": 51927,
+      "sha256": "ce0d4d748fbf2818cc68258b9346e601fad69526ac8d5e18df695bf3d281fa12"
     },
     {
       "path": "hero-threads-r174.js",
@@ -90194,8 +90194,8 @@
     },
     {
       "path": "hero-walk-3d-r1310.js",
-      "bytes": 55880,
-      "sha256": "45de87b7ceefe45abb66341d2abd39f8c86d4e6367d04ae514861903c942a668"
+      "bytes": 56674,
+      "sha256": "59b0614aa0a1028b1376b1189543b6347e26e8ba1346ef336e9f75760ffb816d"
     },
     {
       "path": "hero-walk-r1108c.js",
@@ -92599,7 +92599,7 @@
     }
   ],
   "fileCount": 18519,
-  "totalBytes": 2507831182,
+  "totalBytes": 2507834480,
   "webHTMLSha256": "fd90f7afb4da46819bfdda978338d8ea6f6f0a81c5bcd832dbf3b8b62d2540a7",
   "largest": [
     {

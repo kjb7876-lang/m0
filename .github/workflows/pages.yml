@@ -1306,7 +1306,9 @@ jobs:
       - name: Check R1580 hwando 3D body keeps the skeleton and clips, bends cleanly, and is ragged on every side
         run: node r96/qa/r1580/r1580-cpu-check.cjs
       - name: Check R1600 slayer 3D body, two-handed greatsword strokes, planted feet and coat
-        run: node r96/qa/r1600/r1600-cpu-check.cjs
+        run: |
+          node r96/qa/r1600/r1600-cpu-check.cjs
+          node r96/qa/r1818/r1818-cpu-check.cjs
       - name: Check R1601 seoha 3D body, palm casts, long hair chain and floating clock halo
         run: node r96/qa/r1601/r1601-cpu-check.cjs
       - name: Check R1602 neon 3D body, spear sliding through both hands, front tabard and belt lamp

@@ -449,8 +449,10 @@ function footwork(T,s,bind){
  // Persona's skeleton faces -Z. Keep its original bind rotation while
  // solving joint angles in the same forward frame as the other heroes.
  const sign=REVERSED.has(s.id)?-1:1;
- // These five clips have a static lower body. Keep moving under the cast
- // only when the gameplay anchor is actually travelling.
+ // Every hero keeps moving under the attack while the gameplay anchor is
+ // actually travelling (R1818). These five clips also have a static lower body,
+ // so they finish the braking step. The other clips step in on their own: once
+ // the anchor stops, the attack takes the legs back at once.
  s.mobileCast=['persona','seoha','neon','hunter','gunner'].includes(s.id);
  let stridingCast=false;
  const facing=Q().setFromAxisAngle(V().set(0,1,0),sign<0?Math.PI:0);
@@ -503,8 +505,8 @@ function footwork(T,s,bind){
   prevTime=now;px=x;pz=z;
   const valid=dt>0&&dt<=.12&&d<1.3&&k>0&&g.visible;
   // Finish the braking step even if the cast is still playing.
-  stridingCast=valid&&s.mobileCast&&attack&&
-   (speed>.15||prevSpeed>.15||(mode==='stop'&&now-stepAt<=.32));
+  stridingCast=valid&&attack&&(speed>.15||
+   s.mobileCast&&(prevSpeed>.15||(mode==='stop'&&now-stepAt<=.32)));
   if(!valid||(attack&&!stridingCast)){
    mode=null;prevSpeed=0;heading=g.rotation.y;level=null;return;
   }
@@ -612,7 +614,7 @@ function footwork(T,s,bind){
  // local leg pose into the fade. Keep the attack track and the upper body intact.
  const lastLeg=bones.map(Q),sourceLeg=bones.map(Q),rawLeg=bones.map(Q);
  const neutral=bones.map(b=>b.quaternion.clone());
- let lastPoseTime,entered,held=false,restoreMix=false,returnAt=-Infinity,clip,tracks;
+ let lastPoseTime,entered,held=false,strode=false,restoreMix=false,returnAt=-Infinity,clip,tracks;
  function beforeMix(){
   if(!restoreMix)return;
   for(let i=0;i<bones.length;i++)bones[i].quaternion.copy(rawLeg[i]);
@@ -620,29 +622,16 @@ function footwork(T,s,bind){
  }
  function handoff(walk){
   const now=s.when,atk=s.attack,weight=atk?.enabled?atk.weight:0;
-  if(stridingCast){
-   // Solve before the draw hooks, so the cast orientation and any upper
-   // body overrides stay in charge. Restore the mixer sample on next update.
-   held=false;returnAt=-Infinity;
-   const g=s.root.parent;
-   if(now===lastPoseTime){
-    for(let i=0;i<bones.length;i++){
-     rawLeg[i].copy(bones[i].quaternion);bones[i].quaternion.copy(lastLeg[i]);
-    }
-    restoreMix=true;
-    return;
-   }
-   g.updateMatrixWorld(true);
-   solvePose(g);
-   for(let i=0;i<bones.length;i++)rawLeg[i].copy(saved[i]);
-   active=false;restoreMix=true;
-   return;
-  }
+  // R1818: the legs are solved in ground(), after R1314 has turned the body to
+  // the travel direction. Solving here used the attack heading (up to 180 degrees
+  // away with the target behind), so the feet slid sideways under the body.
+  if(stridingCast){held=false;strode=true;returnAt=-Infinity;return;}
   const dt=now-lastPoseTime;
   if(!(dt>=0&&dt<=.12&&s.root.parent?.visible)){
    held=false;returnAt=-Infinity;return;
   }
   if(weight<=.001){
+   strode=false;
    if(held&&walk.enabled&&mode){
     returnAt=lastPoseTime;
     for(let i=0;i<bones.length;i++)sourceLeg[i].copy(lastLeg[i]);
@@ -654,7 +643,9 @@ function footwork(T,s,bind){
    for(let i=0;i<bones.length;i++)sourceLeg[i].copy(lastLeg[i]);
    entered=lastPoseTime;held=true;
   }
-  if(!walk.enabled||weight>=.999)return;
+  // Stopping mid-attack: ease from the running legs into the attack stance.
+  if(strode&&!(now-entered<.12))strode=false;
+  if(!strode&&(!walk.enabled||weight>=.999))return;
   if(clip!==atk.getClip()){
    clip=atk.getClip();
    tracks=bones.map(b=>clip.tracks.find(t=>t.name===b.name+'.quaternion')?.createInterpolant());
@@ -676,29 +667,34 @@ function footwork(T,s,bind){
    if(mode&&recovery<1)b.quaternion.slerp(sourceLeg[i],1-recovery);
    lastLeg[i].copy(b.quaternion);
   }
-  if(held&&s.attack?.weight>=.999){
+  if(held&&!strode&&s.attack?.weight>=.999){
    for(let i=0;i<bones.length;i++)sourceLeg[i].copy(lastLeg[i]);
   }
   lastPoseTime=now;
  }
- function apply(g){if(!stridingCast)solvePose(g);}
+ // R1481. 공격이 보행을 끊은 직후에만: 직전 보정을 한 프레임에 버리지 않고 푼다. 이번 장면에 남길 각을 돌려준다.
+ function unwind(g,now){
+  const since=now-carryAt;
+  let off=0;
+  if(turnHold&&carry&&since>=0&&since<TURN_HOLD&&s.attack?.enabled&&s.attack.weight>.001){
+   if(now===heldAt)off=heldOff;
+   else{
+    // 시간으로 푼 값, 직전 값, 몸을 제자리에 둘 때의 값 가운데 가장 작은 것. 묶음이 몸을 지나쳤으면 0.
+    const keep=angle(shown-g.rotation.y);
+    off=Math.sign(carry)*Math.min(Math.abs(carry)*(1-smooth(since/TURN_HOLD)),Math.abs(heldOff),keep*carry>0?Math.abs(keep):0);
+    heldAt=now;heldOff=off;shown=g.rotation.y+off;
+    if(!off)carry=0;
+   }
+  }else carry=0;
+  return off;
+ }
+ // Leaving an attack, the hips lead the turn towards the travel direction.
+ function apply(g){if(stridingCast)heading=g.rotation.y+(prevSpeed?clamp(angle(Math.atan2(vx,vz)-g.rotation.y),.5*smooth((s.when-stepAt)/.06)):0);solvePose(g);}
  function solvePose(g){
   const k=g.scale.y,now=s.when,age=now-stepAt;
   const read=(bone,v)=>v.setFromMatrixPosition(bone.matrixWorld).sub(g.position).divideScalar(k);
   if(!mode){
-   // R1481. 공격이 보행을 끊은 직후에만: 직전 보정을 한 프레임에 버리지 않고 푼다.
-   const since=now-carryAt;
-   let off=0;
-   if(turnHold&&carry&&since>=0&&since<TURN_HOLD&&s.attack?.enabled&&s.attack.weight>.001){
-    if(now===heldAt)off=heldOff;
-    else{
-     // 시간으로 푼 값, 직전 값, 몸을 제자리에 둘 때의 값 가운데 가장 작은 것. 묶음이 몸을 지나쳤으면 0.
-     const keep=angle(shown-g.rotation.y);
-     off=Math.sign(carry)*Math.min(Math.abs(carry)*(1-smooth(since/TURN_HOLD)),Math.abs(heldOff),keep*carry>0?Math.abs(keep):0);
-     heldAt=now;heldOff=off;shown=g.rotation.y+off;
-     if(!off)carry=0;
-    }
-   }else carry=0;
+   const off=unwind(g,now);
    if(off){
     rootQ.copy(s.root.quaternion);
     bones.forEach((b,i)=>saved[i].copy(b.quaternion));active=true;
@@ -715,8 +711,11 @@ function footwork(T,s,bind){
   const fresh=lastDraw!==now;
   rootQ.copy(s.root.quaternion);
   bones.forEach((b,i)=>saved[i].copy(b.quaternion));active=true;
-  carry=0;
-  if(!stridingCast){
+  if(stridingCast){
+   // The run was turned away from the attack aim. Let that go over a few frames too.
+   const off=prevSpeed?unwind(g,now):(carry=0);
+   if(off){heading+=off;s.root.rotateY(off);s.root.updateMatrixWorld(true);stats.turnHeld++;}
+  }else{
    carry=heldOff=angle(heading-g.rotation.y);carryAt=now;shown=heading;heldAt=undefined;
    s.root.rotateY(carry);s.root.updateMatrixWorld(true);
   }
@@ -984,7 +983,7 @@ function advance(s,walk,now){
  const x=g.position.x,z=g.position.z,dt=now-s.when;
  const d=Math.hypot(x-s.x,z-s.z)/g.scale.x;
  s.when=now;s.x=x;s.z=z;
- const movingCast=s.mobileCast&&s.attack?.enabled&&s.attack.weight>.001&&
+ const movingCast=s.attack?.enabled&&s.attack.weight>.001&&
   (dt>0?d>.15*dt:dt===0&&s.footwork.casting());
  if(!walk.enabled&&!movingCast){
   s.phase=null;s.mix=0;return;
@@ -1067,6 +1066,8 @@ function poll(){
 }
 if(typeof host.requestAnimationFrame==='function')poll();
 host[API]=Object.freeze({revision:REV,heroes:HEROES.slice(),skip:()=>[...SKIP],pose,maker,restOf,fixPersonaSkin,soleOf,patchClip,install,ground,restoreGround,advance,
+ // R1818: 공격이 남은 채 몸이 가고 있어 다리를 걷기가 맡은 동안 참. 검술 덧씌움(R1347)이 다리를 붙잡지 않게 묻는다.
+ striding:model=>rigs.get(model)?.footwork?.casting()===true,
  turnHold:v=>{if(v!==undefined){turnHold=!!v;try{host.localStorage?.setItem(TURN_KEY,turnHold?'on':'off');}catch(_){}}return turnHold;},
  inspect:()=>({revision:REV,installed:done,turnHold,...JSON.parse(JSON.stringify(stats))})});
 })();

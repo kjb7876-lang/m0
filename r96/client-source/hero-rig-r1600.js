@@ -292,28 +292,31 @@ function create(def,m,opt={}){
  const FING=[];['L','R'].forEach((k,s)=>{FINGERS.forEach((f,j)=>{if(ix[f+'1_'+k]!==undefined)FING.push([ix[f+'1_'+k],9+s*4,(j-1.5)*3*DEG],[ix[f+'2_'+k],10+s*4,0]);});if(ix['Thumb1_'+k]!==undefined)FING.push([ix['Thumb1_'+k],11+s*4,0],[ix['Thumb2_'+k],12+s*4,0]);});
  function derived(){for(const [h,c] of HALF){qcmul(tq,0,RQ,c*4,LQ,c*4);halfq(tq,4,tq,0);qmul(LQ,h*4,RQ,h*4,tq,4);}for(const [b,v,e] of FING){axq(tq,0,1,0,0,P.v[v]+e);qmul(LQ,b*4,RQ,b*4,tq,0);}}
  // ── 다음 동작 고르기 ──
- const SK=Object.assign({Q:{full:.335,until:.46},W:{full:0,until:.44},E:{full:.30,until:.34},R:{full:0,until:.80},Dash:{full:.17,until:.20}},opt.skills||{});
- function graph(dt,I){S.t+=dt;S.since+=dt;S.now+=dt;
+ // full = 온몸으로 하는 동안(초). R1818: 걸으면 그 안이라도 다리는 바로 달리고 상체만 기술을 잇는다. 몸째 날아가는 회피(Dash)만 끝까지 온몸이다
+ const SK=Object.assign({Q:{full:.335,until:.46},W:{full:0,until:.44},E:{full:.30,until:.34},R:{full:0,until:.80},Dash:{full:.17,until:.20,body:true}},opt.skills||{}),whole=n=>SK[n]?.body?SK[n].full:0;
+ function graph(dt,I){const legs=!!(I.moving||I.stride);/* stride = 군무처럼 달리기 자세로 넘어가지는 않지만 몸은 걷는 중 */const ran=S.kind==='run'||S.layered,first=()=>{S.runT=(opt.runStart??.2)*m.clips.run.T;},lay=()=>{S.layered=true;if(!ran)first();/* 서 있다가 걷기 시작했으면 첫걸음부터 */};S.t+=dt;S.since+=dt;S.now+=dt;
   if(I.dead){if(!S.dead){S.dead=true;go('dead','Death',.09);}return;}
   // 서 있는 자세는 둘: 싸울 자세(idle)와 아무도 없을 때 칼을 늘어뜨리고 쉬는 자세(calm). 칼을 내릴 땐 천천히, 들 땐 빠르게
   const rest=I.calm&&m.clips.calm?'calm':'idle',stand=b=>go('idle',rest,rest==='calm'?max(b,.17):b),run=()=>S.clip==='calm'?.12:.075;
   if(S.dead){S.dead=false;stand(.12);}
-  if(I.skill&&I.skill.id!==S.skillId){S.skillId=I.skill.id;const n=I.skill.name;if(m.clips[n]){go('skill',n,I.skill.blend||.05);S.stroke=-1;S.layered=!!I.moving&&!(SK[n]?.full>0);return;}}
+  if(I.skill&&I.skill.id!==S.skillId){S.skillId=I.skill.id;const n=I.skill.name;if(m.clips[n]){go('skill',n,I.skill.blend||.05);S.stroke=-1;if(legs&&!whole(n))lay();return;}}
   if(I.attack&&I.attack.id!==S.attackId){let late=0,start=true;
    if(S.kind==='skill'&&S.t<(SK[S.clip]?.until||0)){/* 기술이 한창일 때 들어온 공격은 기술을 끊지 않는다. 끝날 무렵이면 이어서 벤다 */if(S.waitId!==I.attack.id){S.waitId=I.attack.id;S.waitAt=S.now;}start=false;if(S.now-S.waitAt>.22)S.attackId=I.attack.id;}
    else if(S.waitId===I.attack.id)late=S.now-S.waitAt;
-   if(start){S.attackId=I.attack.id;S.waitId=null;const k=S.stroke>=0&&S.now-S.strokeAt<(opt.comboGap||1.5)?(S.stroke+1)%m.strokes:0,flow=S.kind==='attack'&&S.t>=S.cd-.05;S.stroke=k;S.strokeAt=S.now;S.lead=clamp((I.attack.lead||m.hit)-late,.05,.6);S.cd=max(I.attack.cd||m.stroke,S.lead+.12);go('attack','chain',flow?.045:.055);S.layered=!!I.moving;return;}}
+   if(start){S.attackId=I.attack.id;S.waitId=null;const k=S.stroke>=0&&S.now-S.strokeAt<(opt.comboGap||1.5)?(S.stroke+1)%m.strokes:0,flow=S.kind==='attack'&&S.t>=S.cd-.05;S.stroke=k;S.strokeAt=S.now;S.lead=clamp((I.attack.lead||m.hit)-late,.05,.6);S.cd=max(I.attack.cd||m.stroke,S.lead+.12);go('attack','chain',flow?.045:.055);if(legs)lay();return;}}
   if(S.kind==='attack'&&I.attack&&I.attack.id===S.attackId){if(I.attack.cd)S.cd=max(I.attack.cd,S.lead+.12);/* 실제 공격 간격은 맞는 순간에 정해진다 */
    if(I.attack.hold>0&&S.heldId!==S.attackId){S.heldId=S.attackId;S.hold=min(.12,I.attack.hold*(S.stroke===m.strokes-1?1.5:1));}
    if(S.hold>0){const h=min(dt,S.hold);S.hold-=h;S.lag+=h*.94;}else if(S.lag>0)S.lag=max(0,S.lag-dt*.30);}
   if(S.kind==='skill'){const c=m.clips[S.clip],k=SK[S.clip]||{full:0,until:c.T};
-   if(I.moving){if(S.t>k.until){go('run','run',.085);return;}if(S.t>=k.full&&!S.layered){S.layered=true;hl=.07;cut=true;}}
+   if(legs){if(S.t>k.until){go('run','run',.085);return;}if(S.t>=whole(S.clip)&&!S.layered){lay();hl=.07;cut=true;}}
    else if(S.layered){S.layered=false;hl=.08;cut=true;}
    if(S.t>=c.T)stand(.09);return;}
   if(I.guard){if(S.kind!=='guard')go('guard','Guard',.055);return;}
-  if(S.kind==='guard'){if(I.moving)go('run','run',.085);else stand(.085);return;}
-  if(S.kind==='attack'&&S.layered){if(!I.moving){S.layered=false;hl=.08;cut=true;}else if(S.t<S.lead+.24)return;else{go('run','run',.09);return;}}
-  if(I.moving){if(S.kind!=='run'){S.runT=(opt.runStart??.2)*m.clips.run.T;go('run','run',run());S.runFrom=S.now;}return;}
+  if(S.kind==='guard'){if(legs)go('run','run',.085);else stand(.085);return;}
+  // 달리며 베기. 서서 베다가 걷기 시작해도 같다: 다리는 그 장면부터 달리고 상체는 베던 획을 마저 긋는다(때리는 값은 게임이 걷는 순간 이미 넣었으므로 칼도 .1초 안에 닿게 당긴다). 뒷동작은 달리기로 끊는다
+  if(S.kind==='attack'&&!S.layered&&legs&&S.t<S.lead+.24){S.lead=min(S.lead,S.t+.10);lay();hl=.075;cut=true;return;}
+  if(S.kind==='attack'&&S.layered){if(!legs){S.layered=false;hl=.08;cut=true;}else if(S.t<S.lead+(I.stride?.44:.24))return;else{go('run','run',.09);return;}}
+  if(legs){if(S.kind!=='run'){first();go('run','run',run());S.runFrom=S.now;}return;}
   if(S.kind==='run'){stand(.10);return;}
   if(S.kind==='attack'&&S.t>=S.cd){if(S.stroke<m.strokes-1&&m.clips['Rec'+(S.stroke+1)])go('rec','Rec'+(S.stroke+1),.06);else stand(.10);return;}
   if(S.kind==='rec'){if(S.t>=m.clips[S.clip].T)stand(.12);return;}
