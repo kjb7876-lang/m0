@@ -11,6 +11,8 @@ for v in rows:
   expected[v['path']]=v['sha256']
  if v["path"] == "hero-ascend-r1510.js":
   expected[v["path"]]=v["sha256"]
+ if v["path"] == 'action-r2130.js' or v["path"].startswith("assets/r2130/"):
+  expected[v["path"]]=v["sha256"]
  if v["path"] == 'hero-gate-r1770.js' or v["path"].startswith("assets/r1770/"):
   expected[v["path"]]=v["sha256"]
  if v["path"] == "hero-face-r1550.js" or v["path"] in ("hwando-body-r1580.js","hwando-motion-r1581.js","hero-feet-r1582.js","hwando-body-r1583.js","hwando-acts-r1585.js","assets/r1313/hwando-r1583.glb") or v["path"].startswith(("assets/r1550/","assets/r1583/")):
