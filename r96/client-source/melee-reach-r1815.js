@@ -41,7 +41,7 @@ if(typeof blast==='function'){const base=blast;blast=wrap(base,function(x,y,r,v,
   if(e&&outOfBlade(e)&&(cut||src==null&&gap(e)<=HEROES[player.hero].range+(+e.radius||0))){stats.cut++;return false;}
   if(!cut)return base.apply(this,arguments);
   stats.kept++;cut=false;try{return base.apply(this,arguments);}finally{cut=true;}/* 맞은 뒤 이어지는 스킬 피해(혈침 등)는 거르지 않는다 */});}
-{const A=window.__STORYWORLD_HANDO_FINAL_R49__;if(on&&A?.autoTarget)window.__STORYWORLD_HANDO_FINAL_R49__=Object.freeze({...A,autoTarget(slot){const e=A.autoTarget(slot);
+{const A=window.__STORYWORLD_HANDO_FINAL_R49__;if(on&&A?.autoTarget)window.__STORYWORLD_HANDO_FINAL_R49__=Object.freeze({...A,autoTarget(slot){if(mine())HEROES[player.hero].range=fit();/* 표적 표시(R90)는 틱 밖에서도 묻는다 → 묻는 순간의 자리로 */const e=A.autoTarget(slot);
   return slot==='e'&&e&&IDS.includes(player.hero)&&Math.hypot(e.x-player.x,e.y-player.y)<native[player.hero]*E_NEAR?null:e;}});}
 window.__STORYWORLD_MELEE_REACH_R1815__=Object.freeze({revision:REV,on:()=>on,outOfBlade,reach:id=>on&&IDS.includes(id)?REACH:HEROES[id]?.range,tower:id=>native[id]??HEROES[id]?.range,inspect:()=>({on,native:{...native},reach:REACH,...stats})});
 })();

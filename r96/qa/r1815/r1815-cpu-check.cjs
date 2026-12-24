@@ -68,7 +68,8 @@ T('스킬',()=>{
  /* 기본 공격에 함께 나가는 스킬(묵월·혈침·슬레이어 W 피의 검기 등)은 기본 공격 함수 안에서 직접 피해를 준다 → 멀리 맞아야 한다 */
  for(const [hero,where] of [['hwando','pre'],['hwando','post'],['slayer','pre'],['slayer','post']]){const x=world({hero,[where]:"{const b=basicAttack;basicAttack=function(...a){const r=b.apply(this,a);hitEnemy(room.enemies.find(e=>e.id==='far'),3,{kind:'skill'});blast(6,0,1,3,'assets/skill.webp');return r;};}"});x.E.mk('near',1.2);x.E.mk('far',6);swing(x,1);ok(`${hero}: 기본 공격에 얹힌 스킬 피해는 6칸에서도 맞는다(${where==='pre'?'안쪽':'바깥쪽'} 덧씌우기)`,count(x,'far')===2,x.E.hits);}
  {const x=world({hero:'hwando'}),A=x.w.__STORYWORLD_HANDO_FINAL_R49__,at=d=>{x.E.room.enemies.length=0;x.E.mk('a',d);return !!A.autoTarget('e');};
-  ok('자동 E(돌진)는 예전처럼 2.2칸 안의 적에게는 쓰지 않고, 그 밖이면 쓴다',!at(1.4)&&!at(2.19)&&at(2.3)&&at(3.7),[at(1.4),at(2.19),at(2.3)]);x.E.room.enemies.length=0;x.E.mk('a',1.4);ok('자동 Q·W·R 표적은 그대로',!!A.autoTarget('w')&&!!A.autoTarget('q')&&A.keep===1);}});
+  ok('자동 E(돌진)는 예전처럼 2.2칸 안의 적에게는 쓰지 않고, 그 밖이면 쓴다',!at(1.4)&&!at(2.19)&&at(2.3)&&at(3.7),[at(1.4),at(2.19),at(2.3)]);x.E.room.enemies.length=0;x.E.mk('a',1.4);ok('자동 Q·W·R 표적은 그대로',!!A.autoTarget('w')&&!!A.autoTarget('q')&&A.keep===1);
+  ok('자동 공격 표적은 부르는 순간의 자리로 고른다(틱을 기다리지 않음): 2.05·2.2칸은 잡고 2.23칸은 안 잡는다',[2.05,2.2,2.23].map(d=>{x.E.room.enemies.length=0;x.E.mk('a',d);return !!A.autoTarget('a');}).join()==='true,true,false');}});
 T('다른 영웅',()=>{const a=world({}).E.HEROES,b=world({on:false}).E.HEROES;ok('다른 영웅 사거리는 그대로',Object.keys(b).filter(k=>!['hwando','slayer'].includes(k)).every(k=>a[k].range===b[k].range)&&Object.keys(b).length>=8,Object.fromEntries(Object.entries(a).map(([k,v])=>[k,v.range])));
  for(const hero of ['neon','lauren']){const x=world({hero}),y=world({hero,on:false});for(const z of [x,y]){z.E.mk('a',1.5);z.E.mk('b',3,.2);swing(z,12);}ok(hero+' 기본 공격은 그대로',JSON.stringify(x.E.hits)===JSON.stringify(y.E.hits));}});
 T('배치 영웅',()=>{/* 무한생존 배치 영웅은 자리 고정 원거리 타워(사용자 결정) — 예전 부채꼴 그대로 */
