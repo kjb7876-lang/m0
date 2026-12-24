@@ -38649,23 +38649,23 @@
     },
     {
       "path": "assets/r2016/ep1b06b-hedgehog-spike-candy.glb",
-      "bytes": 479816,
-      "sha256": "fb9b0674da3e3d9c7f456974fdba1251a77a1dfc48c429ef068b3443a368a151"
+      "bytes": 442728,
+      "sha256": "6786a454fad6f58b2143493cd8dd07ec1e3e55d425bc771c1ae88b2a7020b5be"
     },
     {
       "path": "assets/r2017/ep1b06b-blizzard-fox-demon.glb",
-      "bytes": 514128,
-      "sha256": "36316103d3a3950c637b87826d8a538e5a1fb4582ee66e37ac40c22c7015504e"
+      "bytes": 503592,
+      "sha256": "166b19d384be781c30eef6fa00969b763ea3aef7f5a228cc30c6ae4edb394b62"
     },
     {
       "path": "assets/r2018/ep1b06b-old-toy-yoyo.glb",
-      "bytes": 304568,
-      "sha256": "e00cceaa963ac7dc11a3ce702e9ee9acd6c7d3bd0782a3ef7245f5209edc5181"
+      "bytes": 269016,
+      "sha256": "8187d8b539b78927ee25814ae201260212708505dc6b90ba66e5f85505cb4af6"
     },
     {
       "path": "assets/r2019/ep1b07-wolf-in-flames.glb",
-      "bytes": 675336,
-      "sha256": "67417ae1fbee0a758652e251803f631fdf06ac1584f1fdadbc2dec0d343b60dd"
+      "bytes": 667060,
+      "sha256": "e8c55d07b734337ee154a909d27ff17aa88a21a03291820e7ecedf5e1e72ab9d"
     },
     {
       "path": "assets/r2020/ep1b07-dragon-in-flames.glb",
@@ -38674,8 +38674,8 @@
     },
     {
       "path": "assets/r2021/ep1b07-dog-and-wolf-hour.glb",
-      "bytes": 557488,
-      "sha256": "0bf02971fa3d9f307958bf8fb7ca9506cbfcc63ae077fa4d038d424e8c9faeb1"
+      "bytes": 525224,
+      "sha256": "926482716071c9488e68561f19ffb9d1df053f093a8f2304e32cbc4403a850dd"
     },
     {
       "path": "assets/r2022/ep1b07-wrath-hound.glb",
@@ -38684,8 +38684,8 @@
     },
     {
       "path": "assets/r2023/ep1b08-electrode-warden-knight.glb",
-      "bytes": 472556,
-      "sha256": "d6cf941002cefc52b51e06f9ed07d14dc69ebf0357c93171ef80455d0c96f30d"
+      "bytes": 461524,
+      "sha256": "24a0b5e14d349a5ec356662cb26c61bcdeb069f25e8a31d70025cc580e00bbf5"
     },
     {
       "path": "assets/r2024/ep1b08-warlock-cursed-spear.glb",
@@ -38714,8 +38714,8 @@
     },
     {
       "path": "assets/r2029/ep1b09-clockwork-scavenger.glb",
-      "bytes": 579372,
-      "sha256": "a2f6d8de04d136891661a3502851207774e45b128f473a623315657280dd7540"
+      "bytes": 579300,
+      "sha256": "80afc8a9e822b3dbc42a89bf6b38f2675556bdf1cc1f31836510680bdd9d2414"
     },
     {
       "path": "assets/r207/organic/cliff_contact_shadow_01.png",
@@ -93409,7 +93409,7 @@
     }
   ],
   "fileCount": 18681,
-  "totalBytes": 2548867923,
+  "totalBytes": 2548733103,
   "webHTMLSha256": "8277ebb5fb8a7a0e22caad6475dea0bff37fbd8b5834b89fec2c4384585028e5",
   "largest": [
     {
