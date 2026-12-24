@@ -113,6 +113,8 @@ for v in rows:
   expected[v['path']]=v['sha256']
  if v['path'] in ['samong-set-r1620-data.js','samong-set-r1621-rg.js','samong-set-r1622-rf.js','samong-set-r1623-re.js','samong-set-r1624-rd.js','samong-set-r1625-rc.js','samong-set-r1626-ra.js','samong-set-r1627-s07.js','samong-set-r1628-s06.js','samong-set-r1629-s06b.js','samong-set-r1630-s05.js','samong-set-r1631-s04.js','samong-set-r1620.js'] or v['path'].startswith('assets/r1620/'):
   expected[v['path']]=v['sha256']
+ if v['path'] in ['mob-depth-r1689.js']:
+  expected[v['path']]=v['sha256']
  if v['path'] in ['hp-band-damage-r1440.js']:
   expected[v['path']]=v['sha256']
  if v['path'] in ['survival-wings-r1430.js','survival-r600.js','hero-defense-r720.js','survival-coop-r1149.js','assets/r1430/portal-gold.webp']:
