@@ -573,11 +573,11 @@ function swap9(L,dt){const A=L.A,sig=A.set+(A.mirror<0?'-':'+'),q=L.quad;if(L.si
   const old=L.rt,g=L.gh.material.uniforms,u=q.material.uniforms;L.rt=L.rt2;L.rt2=old;for(const k of ['uPx','uF','uHue','uTone','uRim','uGlow'])g[k].value.copy(u[k].value);g.tM.value=old.texture;u.tM.value=L.rt.texture;L.gh.position.copy(q.position);L.gh.quaternion.copy(q.quaternion);L.gh.scale.copy(q.scale);L.gh.renderOrder=q.renderOrder-.01;L.ga=.78;/* 60장 화면에서 두 장이면 사라진다: 두 몸이 겹쳐 보이지 않게 */}L.sig=sig;}
 /** 영웅이 보스보다 카메라에 가까이 섰나. 카드는 깊이를 재지 않고 맨 위에 붙으므로, 그대로 두면 앞에 선 영웅을 보스의 다리가 덮는다.
  *  앞에 섰을 때만 영웅 바로 뒤 깊이로 재서 영웅 몸이 카드를 가리게 한다. 영웅 둘레 밖에서는 깊이를 0 으로 적어 벽과 가구가 보스를 자르지 않고, 영웅 발 아래쪽은 바닥보다 조금 앞에 두어 바닥에도 잘리지 않는다 */
-const HERO9={on:.3,off:.18,back:.55,wide:1.5,low:.7,high:2.8,lift:.02};
+const HERO9={on:.3,off:.18,back:.55,wide:1.5,low:.7,high:2.8,lift:.02,waist:1.1,sideOn:-.16,sideOff:-.24};
 function ahead9(L,cam){let p=null;try{p=player;}catch(_){}const V=CV.h||(CV.h=[0,1,2,3].map(()=>new T.Vector3())),f=V[0].set(0,0,-1).applyQuaternion(CV.q);f.y=0;f.normalize();
- const near=p&&p.visible!==false?-((Number(p.x)-L.x)*f.x+(Number(p.y)-L.y)*f.z):NaN;if(!(near>(L.front?HERO9.off:HERO9.on)))return L.front=false;
- const at=(v,back,h)=>v.set(Number(p.x)+f.x*back,L.h+h,Number(p.y)+f.z*back).project(cam),z=v=>v.z*.5+.5,a=at(V[1],HERO9.back,HERO9.lift),x=a.x,y=a.y,d=z(a),b=at(V[2],HERO9.back-1,HERO9.lift),top=at(V[3],0,HERO9.high).y,half=HERO9.wide*2*(cam.zoom||1)/(cam.right-cam.left);
- const foot=at(V[3],0,0).y;L.hd.set(d,y,(d-z(b))/(y-b.y));L.hb.set(x-half,foot-HERO9.low*2*(cam.zoom||1)/(cam.top-cam.bottom),x+half,top);return L.front=[d,y,L.hd.z,x,foot,top].every(Number.isFinite);}
+ const near=p&&p.visible!==false?-((Number(p.x)-L.x)*f.x+(Number(p.y)-L.y)*f.z):NaN;L.front=near>(L.front?HERO9.off:HERO9.on);L.side=!L.front&&near>(L.side?HERO9.sideOff:HERO9.sideOn);if(!L.front&&!L.side)return false;
+ const at=(v,back,h)=>v.set(Number(p.x)+f.x*back,L.h+h,Number(p.y)+f.z*back).project(cam),z=v=>v.z*.5+.5,a=at(V[1],HERO9.back,HERO9.lift),x=a.x,y=a.y,d=z(a),b=at(V[2],HERO9.back-1,HERO9.lift),top=at(V[3],0,L.front?HERO9.high:HERO9.waist).y,half=HERO9.wide*2*(cam.zoom||1)/(cam.right-cam.left);
+ const foot=at(V[3],0,0).y;L.hd.set(d,y,(d-z(b))/(y-b.y));L.hb.set(x-half,foot-HERO9.low*2*(cam.zoom||1)/(cam.top-cam.bottom),x+half,top);if([d,y,L.hd.z,x,foot,top].every(Number.isFinite))return true;return L.front=L.side=false;}
 const gone=L=>{if(L.quad)L.quad.visible=false;if(L.gh)L.gh.visible=false;L.ga=0;};
 /** 그림판에 한 장 그리기(렌더러 상태는 그대로 돌려놓는다) */
 function shoot(L,R){const rt=R.getRenderTarget(),ca=R.getClearAlpha(),ac=R.autoClear;CV.c=CV.c||new T.Color();R.getClearColor(CV.c);try{R.setRenderTarget(L.rt);R.setClearColor(0,0);R.autoClear=true;R.clear(true,true,false);R.render(L.bs,L.cam);}finally{R.setRenderTarget(rt);R.setClearColor(CV.c,ca);R.autoClear=ac;}}
@@ -604,7 +604,7 @@ function paint(L,r,filter,alpha,dt=0){if(L.card){L.ga=Math.max(0,L.ga-dt/.048);s
  L.g.updateMatrixWorld(true);CV.up.set(0,0,1).applyQuaternion(CV.q);const el=Math.asin(Math.max(-1,Math.min(1,CV.up.y))),yaw=Math.atan2(CV.up.x,CV.up.z),eye=Math.min(EYE,el);CV.q2.setFromEuler(CV.e.set(-eye,yaw,0,'YXZ'));const up9=L.h+(L.hv||0),mr=L.card?L.A.mirror:1;CV.p.set(L.x,up9+MID*L.scale,L.y);/* 눈높이를 낮춰도 발은 제자리 */CV.up.set(0,1,0).applyQuaternion(CV.q);q.position.copy(CV.p).addScaledVector(CV.up,MID*L.scale*(Math.cos(eye)-Math.cos(el)));q.quaternion.copy(CV.q);q.scale.set(W*mr,W,1);q.renderOrder=L.order;if(L.card)CV.p.set(L.g.position.x,up9+MID*L.scale,L.g.position.z);/* 찍는 자리는 거울 쪽 */
  const c=L.cam;c.left=-W/2;c.right=W/2;c.top=W/2;c.bottom=-W/2;c.near=.1;c.far=40;c.quaternion.copy(CV.q2);c.position.set(0,0,20).applyQuaternion(CV.q2).add(CV.p);c.updateProjectionMatrix();c.updateMatrixWorld(true);
  const u=q.material.uniforms;u.uPx.value.set(mr/px,1/px);u.uEdge.value.y=.055*L.scale/39.9;filterOf(filter,u.uF.value);hueOf(filter,u.uHue.value);u.uA.value=alpha;light(L,u);u.uGlow.value.w=glowOf(L.eid);
- shoot(L,R);q.material.depthTest=ahead9(L,cam);if(L.gh)L.gh.material.depthTest=L.front;
+ shoot(L,R);q.material.depthTest=ahead9(L,cam);if(L.gh)L.gh.material.depthTest=q.material.depthTest;
  if(q.parent!==r.scene){q.removeFromParent();r.scene.add(q);}q.visible=true;
  if(L.gh){const g=L.gh;g.visible=L.ga>.02;if(g.visible){g.material.uniforms.uA.value=alpha*L.ga*L.ga;if(g.parent!==r.scene){g.removeFromParent();r.scene.add(g);}}}}
 // ---- 크기: 2D 원화의 보이는 키에 맞춘다(그림 칸의 알파 상자)
