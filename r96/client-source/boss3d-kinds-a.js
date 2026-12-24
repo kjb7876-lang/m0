@@ -7,4 +7,6 @@
  stabilizer:{name:'백의 안정화 감독',zone:'ep1a08',glb:'assets/r1590/ep1a08-boss-stabilizer.glb',fit:2.58,pace:.9,size:/215-stabilization-supervisor/,melee:['atk1','atk2'],cast:'cast',box:5.8,mid:1.3,tight:3.5,max:1536,ash:[2.35,1.05],hold:3.8,gone:'saturate(.95) contrast(1.03)'},
  // 첫 동료의 악마잔영(R1826): 보랏빛으로 물든 휜 칼, 물속처럼 흐르는 외투. 숨을 참았다 세로로 가르기, 낮게 가라앉아 쓸어 베기, 칼을 세워 얼굴 앞에 멈췄다 꽂기
  fallencomrade:{name:'첫 동료의 악마잔영',zone:'dist04',old:'r1410:firstComradeShade',glb:'assets/r1590/dist04-boss-fallen-comrade.glb',fit:2.36,pace:.9,size:/mb-dist04/,melee:['atk1','atk2'],cast:'cast',box:5.6,mid:1.3,tight:3.9,max:1536,ash:[2.35,1.05],hold:3.8,gone:'saturate(.95) contrast(1.03)'},
+ // 숨이 끊긴 전령의 그림자(R1827): 발이 보이지 않는 옷자락. 소매에서 팔뼈가 길게 나와 움켜쥐기, 두루마리를 채찍처럼 펴기, 귀를 대고 듣다가 전갈 읽기, 옷만 비어 내려앉는 끝
+ messenger:{name:'숨이 끊긴 전령의 그림자',zone:'dist05',glb:'assets/r1590/dist05-boss-messenger.glb',fit:2.32,pace:.9,size:/mb-dist05/,melee:['atk1','atk2'],cast:'cast',box:6.4,mid:1.3,tight:3.9,max:1536,ash:[2.35,1.05],hold:3.8,gone:'saturate(.92) contrast(1.03)'},
 });
