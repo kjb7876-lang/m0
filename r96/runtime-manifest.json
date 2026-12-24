@@ -34834,8 +34834,8 @@
     },
     {
       "path": "assets/r1590/ep1b05-boss-stage-director.glb",
-      "bytes": 1446084,
-      "sha256": "c908b3770f26edee284ba3b5e9025c4612aeceb390b194a8739ef4070f9f2724"
+      "bytes": 1447988,
+      "sha256": "85e59278f3a12d063c5731b0647e59d1f964a44fc13d0a0c82a0c1226fada186"
     },
     {
       "path": "assets/r1590/ep1b06-boss-ledger-watcher.glb",
@@ -96764,7 +96764,7 @@
     }
   ],
   "fileCount": 19352,
-  "totalBytes": 2634638343,
+  "totalBytes": 2634640247,
   "webHTMLSha256": "7e1c465dec636a1a7457bd61a1b77d8b62e476ac1787c32b7a39163fc52a27e8",
   "largest": [
     {

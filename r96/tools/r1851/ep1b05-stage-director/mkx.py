@@ -12,6 +12,9 @@ def cut(k,x0,y0,x1,y1):
     d=edt(k)-edt(~k);al=np.clip(d+1.2,0,1);i=edt(~k,return_distances=False,return_indices=True);q=np.dstack([a[i[0],i[1],:3],al*255*np.where(k,1,1)]).astype(np.float32);return q[y0:y1,x0:x1]
 F=cut(m&~T,350,205,534,400);w=F.shape[1];FR=np.concatenate([F,F[:,::-1]],1);put(FR,512-w,205);print('틀',FR.shape)
 put(cut(m&T,418,292,449,440),60,300)
+# 술 끝은 잘린 막대처럼 보이지 않게 세 가닥으로 가늘어지게 편다
+_h0,_h1,_h2,_cx=410,443,464,76.;_Y,_Z=np.mgrid[_h0:_h2,50:100].astype(np.float32);_t=(_Y-_h0)/(_h2-_h0);_w=1.04-.66*_t**1.25;_u=(_Z-_cx+1.6*np.sin(_t*2.6))/_w
+_b=cv2.remap(O.copy(),_cx+_u,_h0+_t*(_h1-3-_h0),cv2.INTER_LINEAR);_cut=1-np.clip((_t-.52)/.48,0,1)*np.clip(1.25-np.abs(np.abs(_u)-3.4)/1.5,0,1)*1.1;_len=np.clip((1-.16*np.abs(np.sin(_u*.62))-_t)/.06,0,1);_b[...,3]*=np.clip(_cut,0,1)*_len;O[_h0:_h2,50:100]=_b
 # ---- 사슬: 서 있는 옆 그림의 고리 두 개(561~590). 세 배로 키워 둔다
 b=pic(c,'S');y0,y1=560.5,589.5;K=3;h=int((y1-y0)*K);X=np.arange(-9*K,9*K)/K;Y=y0+(np.arange(h)+.5)/K;cx=np.interp(Y,[561,575,590],[500.2,499.6,499.8]);MX=(cx[:,None]+X[None]).astype(np.float32);MY=np.repeat(Y[:,None],len(X),1).astype(np.float32)
 q=cv2.remap(b.astype(np.float32),MX,MY,cv2.INTER_CUBIC);ph=((Y-561)/14.5)%1;hw=2.5+3.4*np.sin(np.pi*ph)**.55;al=np.clip((hw[:,None]-np.abs(X)[None])*K*.7+.5,0,1);q=np.clip(q,0,255);q[...,:3]=np.clip((q[...,:3]-128)*1.12+142,0,255);q[...,3]=al*255;put(q,140,300);print('사슬',q.shape)
