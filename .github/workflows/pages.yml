@@ -1029,8 +1029,13 @@ jobs:
         run: node r96/qa/r1625/r1625-wall-order-check.cjs
       - name: R1626 five zones of the reverse dream chapter R-01 (yesterday's platform, the stitched maze, the painter's gallery, the snow without a sun, the garden ward) show the scenes of the final text CPU check
         run: node r96/qa/r1626/r1626-cpu-check.cjs
-      - name: R1627 three zones of the dream chapter S-07 (the long table with a single guest seat, the maze lit by six keepsakes, the room of the persona) show the scenes of the final text CPU check
-        run: node r96/qa/r1627/r1627-cpu-check.cjs
+      - name: R1627 three zones of the dream chapter S-07 (the long table with a single guest seat, the maze lit by six keepsakes, the room of the persona) and R1628 twelve zones of S-06 (from the ruined control room back to the upper corridor) and R1629 its first eleven zones (from the time pad back to the falling shops) show the scenes of the final text CPU check
+        run: |
+          node r96/qa/r1627/r1627-cpu-check.cjs
+          node r96/qa/r1628/r1628-cpu-check.cjs
+          node r96/qa/r1629/r1629-cpu-check.cjs
+          node r96/qa/r1630/r1630-cpu-check.cjs
+          node r96/qa/r1630/r1630-review-check.cjs
       - name: R1441 odd-angle and floating props fixed on every map (wall art hugs the wall plane, mid-room wall art and buried props removed) CPU check
         run: node r96/qa/r1441/r1441-cpu-check.cjs
       - name: R1374 2D heroes attack left/right only and move only by blink (summons, towers, co-op mates, 2D-mode hero) CPU check
