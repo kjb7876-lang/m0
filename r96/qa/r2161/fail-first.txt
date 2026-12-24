@@ -1,0 +1,27 @@
+PASS 평소 저장: 안내 없음 
+PASS 실패는 그대로 위로 던진다(엔진이 실패로 안다) 
+FAIL 첫 실패에 바로 알린다: 저장 안 됨 + 내보내기 방법 []
+PASS 옛 저장은 그대로 
+FAIL 18초마다 실패해도 안내는 되풀이하지 않는다 0
+FAIL 3분 넘게 이어지면 다시 알린다 0
+PASS 다시 되면 저장된다 
+FAIL 다시 된다고 한 번 알린다 []
+FAIL 그 뒤로는 조용하다 
+FAIL 다시 막히면 기다리지 않고 알린다 []
+PASS 슬롯이 아닌 설정 저장 실패는 이 안내를 띄우지 않는다 
+PASS 안내가 실패해도 저장 오류가 바뀌지 않는다 
+PASS 다른 창 충돌 안내(R1248)는 그대로, 저장 실패 안내와 겹치지 않는다 
+FAIL 막힌 브라우저: 이 창 안에서는 쓰고 읽고 지운다 "Cannot read properties of undefined (reading 'setItem')"
+FAIL sessionStorage 도 쓸 수 있다 
+FAIL 닫으면 사라진다고 알린다(내보내기 방법과 함께), 한 번만 []
+FAIL 자동 저장 때마다 알리지는 않는다 
+FAIL 10분 넘으면 다시 알린다 0
+PASS 평소 브라우저: 진짜 저장소를 그대로 쓴다 
+FAIL 빈 채로 한 글자도 못 쓰는 저장소(옛 사파리 비공개 창)도 켜진다 "QuotaExceededError"
+PASS 꽉 찬 저장소는 바꿔치기하지 않는다(옛 저장을 계속 읽어야 한다) 
+FAIL 저장소가 아예 없는 환경(null) "Cannot read properties of null (reading 'setItem')"
+FAIL 새 파일이 저장 어댑터·게임보다 먼저 실린다 
+FAIL 실행본이 원본과 같은 바이트: storage-safe-r2162.js 
+PASS 실행본이 원본과 같은 바이트: save-guard-r1248.js 
+FAIL 배포 뒤 확인 목록에 있다 
+FAIL 10/26

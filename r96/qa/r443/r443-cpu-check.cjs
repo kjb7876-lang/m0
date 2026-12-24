@@ -55,10 +55,10 @@ ok('trees, uprights and boulders keep out of the door band',(cave.match(/nearDoo
  // 막힌 표시 자리 → 가장 가까운 빈 자리
  Object.assign(sb2.room,{engaged:false,encounterStage:'bossReady'});sb2.blocked=(x,y)=>Math.hypot(x-15,y-13)<.4;b=mk();sb2.room.enemies=[b];vm.runInContext(`summon3(room.enemies,'boss')`,sb2);
  ok('blocked marker → nearest free spot within 3 cells',Math.hypot(b.x-15,b.y-13)>=.4&&Math.hypot(b.x-15,b.y-13)<=3.01,[b.x,b.y]);sb2.blocked=()=>false;
- // 다른 단계·맘몬·끄기·이미 소환 중이면 그대로
+ // 다른 단계·끄기·맘몬(R2182 부터 다른 보스와 같음)·이미 소환 중이면 그대로
  Object.assign(sb2.room,{engaged:false,encounterStage:'bossReady'});b=mk();sb2.room.enemies=[b];vm.runInContext(`summon3(room.enemies,'midboss')`,sb2);ok('other stages untouched',b.x!==15,b.x);
  Object.assign(sb2.room,{engaged:false,encounterStage:'bossReady'});phase='rally';b=mk();sb2.room.enemies=[b];vm.runInContext(`summon3(room.enemies,'boss')`,sb2);ok('only in the R78 boss phase',b.x!==15&&sb2.room.summonClock===.9);phase='boss';
- Object.assign(sb2.room,{id:'ep1b06',engaged:false,encounterStage:'bossReady'});b=mk();sb2.room.enemies=[b];vm.runInContext(`summon3(room.enemies,'boss')`,sb2);ok('Mammon vault excluded',b.x!==15);sb2.room.id='dist00';
+ Object.assign(sb2.room,{id:'ep1b06',engaged:false,encounterStage:'bossReady'});b=mk();sb2.room.enemies=[b];vm.runInContext(`summon3(room.enemies,'boss')`,sb2);ok('Mammon vault boss also rises on the C mark (R2182, user 2026-12-24)',b.x===15);sb2.room.id='dist00';
  Object.assign(sb2.room,{engaged:false,encounterStage:'bossReady'});B.set({spawn:false});b=mk();sb2.room.enemies=[b];vm.runInContext(`summon3(room.enemies,'boss')`,sb2);ok('off switch {spawn:false}',b.x!==15);B.set({spawn:true});
  Object.assign(sb2.room,{engaged:true,encounterStage:'active'});b=mk();sb2.room.enemies=[b];const r=vm.runInContext(`summon3(room.enemies,'boss')`,sb2);ok('busy room: no move, base refusal passes through',r===false&&b.x===16);
  ok('no runtime errors',B.inspect().stats.errors===0&&!B.inspect().lastError,B.inspect().lastError);

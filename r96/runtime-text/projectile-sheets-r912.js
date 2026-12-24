@@ -5,7 +5,7 @@
    - 방법: 탄의 원래 그리기(엔진과 그 위 덧씌우기 사슬)를 버리는 ctx 에 한 번 흘려 무엇을 그리는지 보고(그 탄의 원래 그림을 그릴 때만 대상),
      같은 자리(탄 자리, 18px×zoom 위)에 시트 한 칸을 그린다. 원래 그림의 잔상 복사본(알파 .22·.35)은 시트에 꼬리가 있어 그리지 않는다.
      다른 그림으로 따로 그리는 탄(불면귀 주민 탄·헌터 R535 화살·던지는 물건 등)은 대상이 아니다. 서하 분신탄은 코드 선이라 그대로 대체한다.
-   - 크기는 몸통 긴 변 = 영웅 화면 키 × 표의 비율(모두 .5 이상 → R911 최소 크기 충족). 맘몬의 금고(ep1b06)·기계 테마 몹 탄은 그대로.
+   - 크기는 몸통 긴 변 = 영웅 화면 키 × 표의 비율(모두 .5 이상 → R911 최소 크기 충족). 기계 테마 몹 탄은 그대로(맘몬의 금고 예외는 R2183 에서 없앰).
    - 끄기: localStorage storyworld.r912.sheets = off · 미카엘라 십자가판: storyworld.r912.michaela = cross */
 (function(){
   'use strict';
@@ -37,17 +37,17 @@
   const fin=Number.isFinite;
 
   // ---- 어떤 탄인가 ----
-  // 맘몬의 금고는 Codex 작업 구역(사용자 상시 규칙). 카이로노미콘·기계 몹 지역은 맞는 시트가 없어 그대로 둔다(하이테크는 기계 테마만).
-  const NO_ZONE=new Set(['ep1b06']);/* 불면귀 마을(last302·303)은 전용 그림 작업 구역이라 몹 탄을 그대로 둔다. */const MECH=/^(?:kair|u2)|^(?:ep1b07|ep1b09|cult03|cult04|last302|last303)$/;
+  // 카이로노미콘·기계 몹 지역은 맞는 시트가 없어 그대로 둔다(하이테크는 기계 테마만).
+  /* 불면귀 마을(last302·303)은 전용 그림 작업 구역이라 몹 탄을 그대로 둔다. */const MECH=/^(?:kair|u2)|^(?:ep1b07|ep1b09|cult03|cult04|last302|last303)$/;
   const ROT_Z=new Set(['ep1b02','ep1b04','dist02','last305']);
   const ROT_T=/수렁|늪|쓰레기|위장|하수|부패|오물|고블린/,HOSP_T=/병원|병동|수술|진료|응급|입원|영안/;
   function zoneNow(){try{return typeof zone==='string'?zone:'';}catch{return '';}}
-  function themeFor(z){if(!z||NO_ZONE.has(z)||MECH.test(z))return null;let t='';try{t=String((typeof regionById!=='undefined'&&regionById[z]&&regionById[z].title)||'');}catch{}
+  function themeFor(z){if(!z||MECH.test(z))return null;let t='';try{t=String((typeof regionById!=='undefined'&&regionById[z]&&regionById[z].title)||'');}catch{}
     if(HOSP_T.test(t))return 'pj09c';if(ROT_Z.has(z)||ROT_T.test(t))return 'pj09b';return 'pj09a';}
   function ownerBoss(p){try{const list=(typeof room!=='undefined'&&room&&room.enemies)||[];for(const e of list)if(e&&e.id===p.owner)return !!e.boss;}catch{}return false;}
   const kindCache=new WeakMap();
   function classify(p){
-    const z=zoneNow();if(NO_ZONE.has(z))return null;const a=norm(p.asset);
+    const z=zoneNow(),a=norm(p.asset);
     if(p.friendly){
       if(p.r564Clone)return KINDS.pj05;
       if(a===HV+'seoha-a.webp')return p.r160Basic?KINDS.pj01:null;

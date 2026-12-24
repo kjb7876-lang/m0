@@ -30,8 +30,10 @@ const imagePath=c=>{const s=String(c?.sourcePath||'');const m=s.match(/^.*?\.(?:
 const assetKey=value=>{try{return decodeURIComponent(new URL(String(value||''),document.baseURI).pathname).replace(/^\//,'');}catch(_){return String(value||'').replace(/^\.\//,'');}};
 let look={t:-1,hero:null};const done=new WeakSet(),apart=new WeakSet();
 function r1302(){const R=window.__STORYWORLD_HWANDO3D_R1302__;if(!R||!R.on())return null;const now=performance.now();if(now-look.t>250){look.t=now;try{const i=R.inspect();look.hero=i.ready?i.hero:null;}catch(_){look.hero=null;}}return look.hero;}
+// 조종 영웅을 그린 자리. R1788: 때릴 때 내딛는 동안(R1553)은 그림만 판정 자리보다 앞에 있다.
+function seat(){let p=null,o=null;try{p=player;}catch(_){}const x=Number(p?.x),y=Number(p?.y);try{o=window.__STORYWORLD_HIT_IMPACT_R1553__?.lunged?.();}catch(_){}const dx=Number(o?.[0]),dy=Number(o?.[1]);return Number.isFinite(dx+dy)?[x+dx,y+dy]:[x,y];}
 // R1787: 조종 영웅 자리(R1302 actorRows 와 같은 .002칸)의 그림만. 자리를 모르거나 맞는 것이 없으면 모두.
-function mine(rows){let p=null;try{p=player;}catch(_){}const x=Number(p?.x),y=Number(p?.y);if(!Number.isFinite(x+y))return rows;const at=rows.filter(c=>Math.hypot(Number(c.owner.x)-x,Number(c.owner.y)-y)<.002);return at.length?at:rows;}
+function mine(rows){const [x,y]=seat();if(!Number.isFinite(x+y))return rows;const at=rows.filter(c=>Math.hypot(Number(c.owner.x)-x,Number(c.owner.y)-y)<.002);return at.length?at:rows;}
 // R1363: R1302 heroCommands 의 이름 고르기(named)와 같은 후보 — exact·marked 가 있으면 R1302 가 그것만 고르므로 손대지 않는다.
 function steady(commands,hero){
  if(!hero||!Array.isArray(commands))return 0;let all=[];for(const c of commands)if(c?.kind==='image'&&c.owner?.kind==='hero'&&!c.owner.r350&&!c.owner.r945Clone&&!c.owner.r720Ally)all.push(c);all=mine(all);if(all.length<2)return 0;
@@ -45,23 +47,25 @@ function steady(commands,hero){
 function nameSwapped(heroImgs,body){for(const c of heroImgs)if(!body.includes(c))c.owner={...c.owner,r720Ally:true,r945Clone:true};
  for(const c of body)if(c.r1113&&!c.r1113tint&&!String(c.sourcePath||'').includes('persona')){c.sourcePath='r1113:persona:'+c.sourcePath;stats.named++;}}
 // R1787: 2D 영웅 그림은 깊이 없는 층(3번 패스)에 그려져, 조종 영웅 뒤에 선 소환·배치 영웅이 3D 몸을 덮었다
-//  → 뒤에 선 영웅의 몸 한 장만 몹과 같은 깊이 층(spatialRole 'body')으로 보낸다. 앞에 선 영웅은 원래대로 3D 앞에 그려진다.
-const NOT_BODY=/barrier|sigil|\/sig-|aura|glow|shield|\/fx\//i,BEHIND=.05,STUCK=.015;
-function sink(commands,hero){if(!hero||!Array.isArray(commands))return 0;let line=NaN;try{line=Number(player.x)+Number(player.y);}catch(_){}if(!Number.isFinite(line))return 0;
- const best=new Map(),tall=c=>Math.abs(c.points[3][1]-c.points[0][1]);
- for(const c of commands){const o=c?.owner;if(c?.kind!=='image'||o?.kind!=='hero'||o.r350||o.r945Clone&&!o.r720Ally||c.r1113tint||!(Number(o.x)+Number(o.y)<line-BEHIND)||NOT_BODY.test(imagePath(c)))continue;
-  const k=o.id+'@'+o.x+','+o.y,b=best.get(k);if(!b||tall(c)>tall(b))best.set(k,c);}
- for(const c of best.values())c.spatialRole='body';
- // 그 영웅에 붙은 이펙트(같은 자리)도 함께: 몸보다 먼저 그린 발밑 고리·뒤 빛은 바닥에 눕히고, 몸 뒤에 그린 빛(지팡이 끝 등)은 제 몸 바로 앞 깊이로 보낸다. 이름표·글자는 늘 위에 둔다.
- if(best.size){const at=new Map();commands.forEach((c,i)=>{if(best.get(c?.owner?.id+'@'+c?.owner?.x+','+c?.owner?.y)===c)at.set(i,c.owner);});
-  commands.forEach((c,i)=>{const o=c?.owner;if(o?.kind!=='effect'||o.r350||o.groundAligned||c.kind!=='image'&&c.kind!=='fill'&&c.kind!=='stroke'||/:tag:/.test(String(o.id)))return;
-   for(const [j,b] of at)if(Math.abs(o.x-b.x)<STUCK&&Math.abs(o.y-b.y)<STUCK){if(i<j)c.owner={...o,groundAligned:true};else{c.owner={...o,x:b.x+.02,y:b.y+.02};c.spatialRole='body';}break;}});}
- return best.size;}
+//  → 뒤에 선 영웅의 그림을 몹과 같은 깊이 층(spatialRole 'body')으로 보낸다. 앞에 선 영웅은 원래대로 3D 앞에 그려진다.
+const NOT_BODY=/barrier|sigil|\/sig-|aura|glow|shield|trail|\/fx\//i,DOME=/barrier|sigil|shield/i,BEHIND=.05,STUCK=.015,LIFT=.006;
+function sink(commands,hero){if(!hero||!Array.isArray(commands))return 0;const [px,py]=seat(),line=px+py;if(!Number.isFinite(line))return 0;
+ const back=[],tall=c=>Math.abs(c.points[3][1]-c.points[0][1]),theirs=(c,o)=>c?.kind==='image'&&o?.kind==='hero'&&!o.r350&&!(o.r945Clone&&!o.r720Ally);
+ commands.forEach((c,i)=>{const o=c?.owner;if(!theirs(c,o)||c.r1113tint||!(Number(o.x)+Number(o.y)<line-BEHIND)||NOT_BODY.test(imagePath(c)))return;
+  let b=back.find(v=>v.id===o.id&&v.x===o.x&&v.y===o.y);if(!b)back.push(b={id:o.id,x:o.x,y:o.y,top:0,poses:[],n:0,room:Math.min(.045,(line-o.x-o.y-.01)/2)});b.poses.push([i,tall(c)]);b.top=Math.max(b.top,tall(c));});
+ if(!back.length)return 0;for(const b of back)b.first=b.poses.find(v=>v[1]>=b.top*.75)[0];
+ // 그 영웅 자리에 그린 것을 모두 함께 보낸다: 자세가 겹쳐 바뀌면 두 자세 다, 후광·깃털·칼 궤적도. 몸부터는 그린 차례대로 아주 조금씩 앞에 두어 같은 깊이에서 점무늬로 섞이지 않게 한다.
+ //  몸보다 먼저 그린 이펙트(발밑 고리·뒤 빛)는 바닥에 눕힌다. 보호막 돔·이름표·글자는 원래대로 둔다.
+ commands.forEach((c,i)=>{const o=c?.owner,body=theirs(c,o);if(!body&&(o?.kind!=='effect'||o.r350||o.groundAligned||c.kind!=='image'&&c.kind!=='fill'&&c.kind!=='stroke'||/:tag:/.test(String(o.id))))return;
+  const b=back.find(v=>Math.abs(o.x-v.x)<STUCK&&Math.abs(o.y-v.y)<STUCK);if(!b||body&&DOME.test(imagePath(c)))return;
+  if(i<b.first&&!body){c.owner={...o,groundAligned:true};return;}
+  const s=i<b.first?-LIFT:Math.min(b.room,LIFT*b.n++);if(s)c.owner={...o,x:b.x+s,y:b.y+s};c.spatialRole='body';});
+ return back.length;}
 // R1603: 방어막처럼 몸 표지만 얻어 단 그림을 이펙트로 돌려놓는다(그림은 그대로 그려진다). 돌려놓은 수를 돌려준다.
 function settle(commands,hero){
  if(!hero||!Array.isArray(commands))return 0;let all=[];for(const c of commands)if(c?.kind==='image'&&c.owner?.kind==='hero'&&!c.owner.r350&&!c.owner.r945Clone&&!c.owner.r720Ally)all.push(c);all=mine(all);if(all.length<2)return 0;
  if(all.some(c=>c.owner.bodyPath&&assetKey(c.sourcePath)===assetKey(c.owner.bodyPath)))return 0;
- const real=c=>c.mutable||imagePath(c).includes(hero),fileless=c=>!/\.(?:webp|png|jpe?g|avif|gif)$/i.test(imagePath(c)),body=all.some(real),canvas=!body&&all.some(c=>c.r409Outlined==='hero'&&fileless(c));if(!body&&!canvas)return 0;let n=0;
+ const real=c=>c.mutable||imagePath(c).includes(hero),fileless=c=>!/\.(?:webp|png|jpe?g|avif|gif)$/i.test(imagePath(c)),body=all.some(real),canvas=!body&&all.some(c=>c.r409Outlined==='hero'&&fileless(c)&&!c.r1113tint);/* R1607: 물들인 이펙트(방어막)만 캔버스면 몸이 아니다(페르소나 그림을 받기 전 바탕 몸) */if(!body&&!canvas)return 0;let n=0;
  for(const c of all){if(real(c)||canvas&&fileless(c))continue;const s=String(c.sourcePath||''),named=s.includes(hero);
   if(body?!(named&&(c.spatialRole==='body'||c.r350Lifted)):!(named||c.r409Outlined==='hero'))continue;
   c.sourcePath=s.replace(/:hero:[^:]*$/,':hero');if(c.r409Outlined==='hero')c.r409Outlined='hero-fx';apart.add(c);n++;}

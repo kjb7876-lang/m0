@@ -31,7 +31,10 @@ const IM={};function img(src){let r=IM[src];if(r)return r.state==='ready'?r.im:n
   im.src=(()=>{try{return new URL(src,document.baseURI||window.location?.href).href;}catch(_){return src;}})();}catch(e){r.state='failed';fail(e);}return null;}
 function prewarm(){for(const k in FX){img(FX[k].flight);img(FX[k].contact);}}
 // 페르소나가 방에 있을 때만 미리 읽는다(다른 곳에선 안 받음)
-function want(){try{const rm=typeof room!=='undefined'?room:null;if(rm&&Array.isArray(rm.enemies)&&rm.enemies.some(e=>e&&e.persona))prewarm();}catch(_){}}
+// R1788: 이 탄을 쏘는 EGO·페르소나로 플레이하거나 배치했을 때도 — 첫 탄이 시트를 받는 동안 옛 한 장에 먹빛을 입힌 새빨간 덩어리로 날아갔다
+const yes=f=>{try{return f()===true;}catch(_){return false;}};
+const mine=()=>yes(()=>window.__STORYWORLD_EGO_SOVEREIGN_R1046__.formActive())||yes(()=>window.__STORYWORLD_PERSONA_HERO_R1113__.formActive())||['ego','persona'].some(id=>yes(()=>window.__STORYWORLD_HERO_DEFENSE_R720__.has(id)));
+function want(){try{const rm=typeof room!=='undefined'?room:null;if(rm&&Array.isArray(rm.enemies)&&rm.enemies.some(e=>e&&e.persona)||mine())prewarm();}catch(_){}}
 const okPt=p=>Array.isArray(p)&&Number.isFinite(p[0])&&Number.isFinite(p[1]);
 // 원래 탄 사각형(점 P, 원본 칸 sr)의 축으로 시트 칸(cw×ch, 피벗)을 놓는다: 원래 그림 가운데 = 피벗
 // R1558c: small-orb(47px)·diamond(88px)는 원본이 작은데 시트에는 크게 그려져 있어 그대로 놓으면 2~3배로 커진다 → 칸을 원래 사각형 긴 변의 cap 배까지만(그림 크기는 원래와 비슷해진다)
@@ -39,7 +42,8 @@ function quad(P,sr,D){const fit=D.cap?Math.min(1,D.cap*Math.max(sr[2],sr[3])/D.c
  C=[(P[0][0]+P[1][0]+P[2][0]+P[3][0])/4,(P[0][1]+P[1][1]+P[2][1]+P[3][1])/4],at=(u,v)=>[C[0]+U[0]*(u-D.piv[0])+V[0]*(v-D.piv[1]),C[1]+U[1]*(u-D.piv[0])+V[1]*(v-D.piv[1])];
  return [at(0,0),at(D.cw,0),at(D.cw,D.ch),at(0,D.ch)];}
 function put(c,im,D,name,f,pts){c.image=im;c.mutable=false;c.sourcePath='r1119:fx:'+name+':'+f;c.immutableTint=im.__storyworldStaticSource;c.sourceRect=[f*D.cw,0,D.cw,D.ch];
- c.imageSize=[im.naturalWidth||im.width||D.cw*(name.endsWith('contact')?CONTACT_N:FLIGHT_N),im.naturalHeight||im.height||D.ch];c.points=pts;c.r1119=true;}
+ c.imageSize=[im.naturalWidth||im.width||D.cw*(name.endsWith('contact')?CONTACT_N:FLIGHT_N),im.naturalHeight||im.height||D.ch];c.points=pts;c.r1119=true;
+ try{window.__STORYWORLD_INK_FX_R1095__?.swapped?.(c);}catch(e){fail(e);}/* R1788: 원본 한 장에 맞춰 입힌 먹빛을 걷는다(시트는 이미 언주·먹으로 그려 왔다) */}
 function flightFrame(D,t){const n=Math.floor(t*1000/D.ms);if(D.pingpong){const [a,b]=D.pingpong,L=b-a,k=n%(2*L);return a+(k<=L?k:2*L-k);}return ((n%FLIGHT_N)+FLIGHT_N)%FLIGHT_N;}
 const track=new Map(),contacts=[];let tick=0;
 function process(cmds){if(!on||!Array.isArray(cmds))return 0;const t=T();if(t==null)return 0;want();tick++;stats.frames++;let n=0;

@@ -1,0 +1,30 @@
+FAIL pc 거점: 화면이 옅어지는 동안 지역 이름 카드가 이미 켜져 있다  []
+ok   pc 거점: 카드가 스스로 사라진다
+FAIL pc 거점: 0점일 때 패시브 강화 단추를 보이지 않는다  {"t":"패시브 강화 · 0","vis":true,"op":1,"f":"\"Malgun Gothic\", \"Apple SD Gothic Neo\", sans-serif","fs":11,"x":1080,"y":652.5,"r":1262,"b":673.5,"bt":"1px","bb":"1px"}
+FAIL pc 거점: EGO 준비 글을 보이지 않는다  {"t":"EGO 준비","vis":true,"op":1,"f":"\"Malgun Gothic\", \"Apple SD Gothic Neo\", sans-serif","fs":10,"x":1080,"y":633.5,"r":1262,"b":645.5,"bt":"0px","bb":"0px"}
+FAIL pc 거점: 싸우기 전에는 받는 피해 배수를 보이지 않는다  {"t":"받는 피해 ×6.66 · 긴장","vis":true,"op":0.78,"f":"\"Malgun Gothic\", \"Apple SD Gothic Neo\", sans-serif","fs":10,"x":97,"y":689.5,"r":302,"b":700.5,"bt":"0px","bb":"0px"}
+FAIL pc 게임 중에는 로고 대신 지역 이름이 맨 앞  [{"t":"HAPIL合一夢世 · STORY WORLD 05","vis":true,"op":1,"f":"\"Nanum Myeongjo\", \"Noto Serif KR\", \"Noto Serif CJK KR\", AppleMyungjo, Batang, serif","fs":25,"x":19,"y":7.5,"r":120.109375,"b":35.5,"bt":"0px","bb":"0px"},141.109375]
+FAIL pc 정원: 오프닝이 닫히면 이름 카드가 뜬다  {"n":0,"wait":1000000000,"ink":false,"fs":25,"t":"악마화 나무의 정원제1부 — 마지막 수호자 EGO","sm":"제1부 — 마지막 수호자 EGO","foot":null,"onVid":false}
+FAIL pc 정원: 카드가 붓글씨이고 크다  {"n":0,"wait":1000000000,"ink":false,"fs":25,"t":"악마화 나무의 정원제1부 — 마지막 수호자 EGO","sm":"제1부 — 마지막 수호자 EGO","foot":null,"onVid":false}
+ok   pc 정원: 카드에 지역 이름과 부 이름이 있다
+ok   pc 정원: 오프닝 위에는 카드가 비치지 않는다
+FAIL pc 정원: 카드가 떠 있는 동안 아래 띠는 물러난다  null
+ok   pc 정원: 카드가 지면 아래 띠가 돌아온다
+FAIL pc 지역 이름이 붓글씨(24px 이상)  {"t":"악마화 나무의 정원","vis":true,"op":1,"f":"\"Nanum Myeongjo\", \"Noto Serif KR\", \"Noto Serif CJK KR\", AppleMyungjo, Batang, serif","fs":16,"x":141.109375,"y":2.34375,"r":277.109375,"b":23.34375,"bt":"0px","bb":"0px"}
+ok   pc 위 띠 안에 지역 이름과 목표 줄이 모두 들어간다
+FAIL pc 목표 줄에 화살표가 없다  침식체 0 / 3 · 봉인을 풀어 주세요. → 현재 지역 · 악마화 나무의 정원
+FAIL pc 목표 줄에 지금 지역 이름이 또 나오지 않는다  침식체 0 / 3 · 봉인을 풀어 주세요. → 현재 지역 · 악마화 나무의 정원
+ok   pc 목표 글이 남아 있다
+FAIL pc 위·아래 띠에 11px 보다 작은 글씨가 없다  [":777/777:10",":638/777:10","hpBandR1440",":A / J / 1:9","label:기본 공격:9",":S / 2:9","label:블링크:9",":D / 3:9","label:공명 방어:9",":F / 5:9","label:EGO 진입:9",":SPACE:9","autoLabel","awakeText"]
+FAIL pc 아래 띠 밖으로 삐져나온 것이 없다  ["heroCard:601~726","glow:680~730","heroStats:601~726","heroName:601~619","bar xp:723~726"]
+FAIL pc 띠의 딱딱한 선이 없다  ["1px","0px"]
+FAIL pc 땅 위 이름표가 위 띠 바로 밑에 비치지 않는다  none
+FAIL pc 나침반 글이 마우스 쪽 말로  {"t":"탭: 길잡이 ON","vis":true,"op":1,"f":"\"Malgun Gothic\", sans-serif","fs":9,"x":1191.484375,"y":215.1875,"r":1248.5,"b":225.53125,"bt":"0px","bb":"0px"}
+FAIL pc 점수가 생기면 패시브 강화 단추가 나타난다  {"t":"패시브 강화 · 0","vis":true,"op":1,"f":"\"Malgun Gothic\", \"Apple SD Gothic Neo\", sans-serif","fs":11,"x":1080,"y":652.5,"r":1262,"b":673.5,"bt":"1px","bb":"1px"}
+ok   pc 맞으면 받는 피해 배수가 보인다
+FAIL pc 배수가 보여도 아래 띠 밖으로 안 나간다  ["heroCard:601~726","glow:680~730","heroStats:601~726","heroName:601~619","bar xp:723~726"]
+FAIL pc 다 나으면 배수가 다시 물러난다  
+ok   pc EGO 가 도는 동안에는 남은 시간이 보인다
+ok   pc 싸움 중에는 아래 띠를 숨기지 않는다
+FAIL pc 오류 없음  []
+9/29

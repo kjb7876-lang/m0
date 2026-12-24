@@ -193,13 +193,14 @@ function readMask(img,sx,sy,sw,sh){
  if(!mg)return null;
  try{
   mg.clearRect(0,0,MW,MH);
-  mg.drawImage(img,sx,sy,sw,sh,0,0,MW,MH);
+  readTo(mg,img,sx,sy,sw,sh,0,0,MW,MH);
   stats.maskReadbacks++;
   const rgba=mg.getImageData(0,0,MW,MH).data,bits=new Uint8Array(MW*MH/8);
   for(let i=0;i<MW*MH;i++)if(rgba[i*4+3]>=80)bits[i>>3]|=1<<(i&7);
   return bits;
  }catch(_){return null;}
 }
+const AHEAD=()=>window.__STORYWORLD_DECODE_AHEAD_R1714__,canRead=im=>{const A=AHEAD();return !A?.ready||A.ready(im);},readTo=(g,...a)=>{const A=AHEAD();if(A?.read)A.read(g,...a);else g.drawImage(...a);};/* R1718: 아직 안 풀린 그림은 뒤에서 풀릴 때까지 '아직 모름'으로 지나간다 */
 function mask(img,sx,sy,sw,sh){
  if(!img||typeof img!=='object')return null;
  const image=typeof HTMLImageElement!=='undefined'&&img instanceof HTMLImageElement;
@@ -226,7 +227,7 @@ function mask(img,sx,sy,sw,sh){
  const canBake=stats.maskProfile!=='native'&&image&&!half&&mg?.imageSmoothingEnabled&&mg.imageSmoothingQuality===maskSmoothing;
  let m;
  if(canBake)m=bakedOrNative(img,url,sx,sy,sw,sh);
- if(m===undefined)m=readMask(img,sx,sy,sw,sh);
+ if(m===undefined){if(image&&!canRead(img))return null;m=readMask(img,sx,sy,sw,sh);}
  if(m){if(M.size>64)M.clear();M.set(key,m);}
  return m;
 }

@@ -72,6 +72,11 @@ for(const dpr of [1,2]){const g=world({soles:S2,dpr}),cs=run(g),m=mine(cs),f=fir
 {const cnt=o=>mine(run(world(o))).length;ok(HAS&&cnt({soles:null})===0&&cnt({soles:()=>null})===0,'발 자리를 모르면 더하지 않음');ok(HAS&&cnt({soles:S2,hero:'lauren'})===0,'다른 영웅에는 더하지 않음');
  ok(HAS&&cnt({soles:S2.map(s=>({...s,x:s.x+6}))})===0,'영웅과 떨어진(지난 장소의) 발 자리는 쓰지 않음');ok(HAS&&cnt({soles:[{x:NaN,y:1,h:0},{x:12,y:12}]})===0,'숫자가 아닌 발 자리는 쓰지 않음');ok(HAS&&cnt({soles:()=>{throw Error('x');}})===0,'발 자리를 읽다 오류가 나도 그림자는 그대로');}
 
+// 게임이 영웅을 그리지 않는 때(쓰러짐·꺼 둠·숨김)에는 발 그늘만 땅에 남지 않는다(2026-12-24 화면에서 봄: 쓰러진 자리에 발 그림자 두 개)
+{const left=over=>{const g=world({soles:S2});Object.assign(g.player,over);return mine(run(g)).length;};
+ for(const [t,over] of [['체력 0',{hp:0}],['체력이 0 아래',{hp:-3}],['꺼 둠',{disabled:true}],['숨김',{visible:false}]])ok(HAS&&left(over)===0,`영웅을 그리지 않을 때(${t}) 발 그늘도 없음`,left(over));
+ for(const [t,over] of [['체력 1',{hp:1}],['꺼 둠 표시가 거짓',{disabled:false}],['숨김 표시가 없음',{visible:undefined}]])ok(left(over)===6,`영웅을 그릴 때(${t}) 발 그늘은 그대로`,left(over));}
+
 // 새 몸(R1600 슬레이어·서하·네온)이 서 있을 때는 그 묶음이 제 발밑을 스스로 돌본다: 검은 원반을 걷고(진짜 clearFeet) 제 그림자를 깐다.
 //  여기서 먼저 땅 겹으로 돌려 놓으면 저쪽이 못 알아봐, 없어졌던 검은 원반이 달릴 때 발 아래에 다시 나타난다(2026-12-24 화면에서 봄).
 {const with16=(hero,o={})=>{const g=world({hero,...o});g.__STORYWORLD_HERO_LOOK_R1600__={ORDER:{ring:-2}};vm.runInContext(src('hero-motion-r1600.js'),g);g.__STORYWORLD_HERO_R1600__={...g.__STORYWORLD_HERO_R1600__,ownHero:o.own||(id=>id===hero)};if(o.ally)g.player.r720Ally=true;return g;};

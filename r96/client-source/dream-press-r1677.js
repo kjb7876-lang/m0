@@ -101,7 +101,7 @@ function lanes(st,n){const top=st.r.samongR103.r162Top;if(!st.cells&&Array.isArr
  return{spots,ux:0,uy:0,lane:true};}
 function open(st,h){const want=st.mode==='H'?11:size(st.mode,progressOf(st.r),st.z.opt),n=st.limit>0?Math.min(want,st.limit):want,lane=st.mode==='D'||st.mode==='G',L=(lane?lanes(st,n):layout(st,h,n))||{spots:[],ux:1,uy:0,lane};
  st.g={k:st.k,n,count:0,spots:L.spots,ux:L.ux,uy:L.uy,lane:!!L.lane,form:st.z.form==='mix'?MIX[st.k%MIX.length]:st.z.form,bornAt:T(),readyAt:T()+.9};st.k++;st.limit=0;stats.waves++;}
-const shut=st=>{if(st.g){st.g.readyAt=Math.min(st.g.readyAt,T()+.3);if(st.primed&&!st.g.lane){st.primed=false;st.spell={kind:'hold',until:st.g.readyAt+SPELL.hold,x:0,y:0,set:new Set([...st.by].filter(([e,m])=>m.g===st.g&&alive(e)).map(([e])=>e))};}}st.g=null;};
+const shut=st=>{if(st.g){st.g.readyAt=Math.min(st.g.readyAt,T()+.3);if(st.primed&&!st.g.lane){const way=st.primed;st.primed=false;st.spell=begun({kind:'hold',way,met:true,at:st.g.readyAt,x:0,y:0,set:new Set([...st.by].filter(([e,m])=>m.g===st.g&&alive(e)).map(([e])=>e))});}}st.g=null;};
 function join(st,e,h){if(!st.g)open(st,h);const g=st.g,i=g.count++,p=g.spots[i];if(p){e.x=e.homeX=p.x;e.y=e.homeY=p.y;e.nav=[];e.stuck=0;stats.placed++;}else stats.kept++;
  g.readyAt=T()+.9;st.by.set(e,{g,i,a:p?p.a:0,b:p?p.b:0,at:-9,o:null});if(!g.lane)look(e,h);if(g.count<g.n)return 0;shut(st);return g.n;}
 /* 새로 나온 몹을 무리에 넣고, 무리가 덜 찼으면 다음 묶음을 바로, 다 찼으면 그만큼 쉬었다가 부른다(평균 빠르기는 그대로) */
@@ -116,7 +116,7 @@ function gather(st){const r=st.r,h=hero(),x=r.samongR103,t=T();if(!h)return;cons
 const KEEP={row:1,file:1,desks:1,rank:1,steps:1,wedge:1,twin:1,cars:1,stitch:1};
 function aim(st,m,e,h,t){if(t-m.at<.25&&t>=m.at)return m.o;m.at=t;m.o=null;const g=m.g;let x=0,y=0;if(g.form==='face'){const a=clamp(m.a*.75,-3,3);x=g.ux*a;y=g.uy*a;}else if(KEEP[g.form]){const b=clamp(m.b*.75,-3.2,3.2);x=-g.uy*b;y=g.ux*b;}else if(g.form==='spiral'){const d=hyp(e,h),f=Math.atan2(e.y-h.y,e.x-h.x)+.45,R=Math.max(1.7,d-1.4);x=Math.cos(f)*R;y=Math.sin(f)*R;}else return null;
  if(x*x+y*y<.04)return null;const p={x:h.x+x,y:h.y+y};if(G(()=>blocked(p.x,p.y,.3,st.r)===true,true)||!sees(e,p,st.r))return null;return m.o=p;}
-const SPELL=Object.freeze({hold:3.5,lure:8,near:12,far:15,most:24}),spellOn=(st,e,t)=>{const s=st.spell;return s&&t<s.until&&t>s.until-12&&s.set.has(e)?s:null;};
+const SPELL=Object.freeze({hold:3.5,lure:8,near:12,far:15,most:24}),WAYS=()=>window.__STORYWORLD_DEVICE_WAY_R1681__||null,begun=s=>{s.until=s.at+SPELL.hold;WAYS()?.hold(s);return s;}/* 멎음 안에서 일어나는 모습(R1681)은 장치가 고른다. 그 파일이 없으면 예전처럼 멎음 */,spellOn=(st,e,t)=>{const s=st.spell;return s&&t<s.until&&t>s.until-12&&s.set.has(e)?s:null;};
 function plan(st,e,goal,h){const m=st.by.get(e);if(!m)return null;const t=T(),d=hyp(e,h),s=spellOn(st,e,t);
  if(s){if(s.kind==='hold')return{stay:true};if(d>1.6){const f=m.i*1.05,q={x:s.x+Math.cos(f)*1.2,y:s.y+Math.sin(f)*1.2},to=G(()=>blocked(q.x,q.y,.3,st.r)===true,true)?s:q;if(hyp(e,to)>.45)return{goal:{x:to.x,y:to.y},k:1.4};look(e,s);return{stay:true};}}
  if(m.g.lane)return null;if(t<m.g.readyAt&&t>=m.g.bornAt-1){look(e,h);return{stay:true};}
@@ -125,15 +125,15 @@ function plan(st,e,goal,h){const m=st.by.get(e);if(!m)return null;const t=T(),d=
  if(k<=.01){if(k<-.01)return{goal:{x:e.x+dx/d*1.5,y:e.y+dy/d*1.5},k:-k,back:true};look(e,h);return{stay:true};}
  const o=d>4.4&&Math.hypot(goal.x-h.x,goal.y-h.y)<.3?aim(st,m,e,h,t):null;return{goal:o,k};}
 /* 장치(R1674)가 부르는 풀림: hold 곁의 무리가 멎음 · lure 소리 나는 쪽으로 몰림 */
-function cast(kind,at){const st=cur,h=hero(),t=T();if(!st||st.r!==here()||!h||!at||!fin(at.x+at.y)||st.r.samongR103.portal)return null;const near=R=>st.r.enemies.filter(e=>swarmed(e)&&st.by.has(e)&&hyp(e,at)<=R).sort((a,b)=>hyp(a,at)-hyp(b,at)).slice(0,SPELL.most);stats.casts++;
- if(kind==='lure'){const l=near(SPELL.far);if(l.length){st.spell={kind,until:t+SPELL.lure,x:at.x,y:at.y,set:new Set(l)};return{kind,touched:l.length,waiting:false};}}else if(kind!=='hold')return null;
- const l=near(SPELL.near);if(l.length)st.spell={kind:'hold',until:t+SPELL.hold,x:at.x,y:at.y,set:new Set(l)};else st.primed=true;return{kind:'hold',touched:l.length,waiting:!l.length};}
+function cast(kind,at,o){const st=cur,h=hero(),t=T();if(!st||st.r!==here()||!h||!at||!fin(at.x+at.y)||st.r.samongR103.portal)return null;const near=R=>st.r.enemies.filter(e=>swarmed(e)&&st.by.has(e)&&hyp(e,at)<=R).sort((a,b)=>hyp(a,at)-hyp(b,at)).slice(0,SPELL.most);stats.casts++;
+ if(kind==='lure'){const l=near(SPELL.far);if(l.length){st.spell={kind,until:t+SPELL.lure,x:at.x,y:at.y,set:new Set(l)};return{kind,way:'noise',touched:l.length,waiting:false};}}else if(kind!=='hold')return null;
+ const l=near(SPELL.near),way=kind==='hold'&&typeof o?.way==='string'&&WAYS()?o.way:'still';if(l.length)st.spell=begun({kind:'hold',way,at:t,x:at.x,y:at.y,set:new Set(l)});else st.primed=way;return{kind:'hold',way,touched:l.length,waiting:!l.length};}
 
 function before(){const r=here(),z=prefs.on?scoreOf(r):null;if(cur&&(cur.r!==r||!z||cur.id!==r.samongR103.zone)){if(!z||cur.r===r)states.delete(cur.r);cur=null;}if(!z)return null;const x=r.samongR103;cur=states.get(r);if(cur&&cur.id!==x.zone)cur=null;if(!cur)cur=begin(r,z);
  cur.wanted=fin(x.spawnAt)&&x.spawnAt<=T();const out=[];if(cur.spell?.kind==='hold'&&T()<cur.spell.until)for(const e of cur.spell.set)if(swarmed(e))out.push(e,e.x,e.y);return out;}
 function after(dt,pins){const st=cur;if(!st||st.r!==here())return;const t=T();if(!(dt>0))return;
  if(pins)for(let i=0;i<pins.length;i+=3){const e=pins[i];if(swarmed(e)&&!(e.hitTimer>0)){e.x=pins[i+1];e.y=pins[i+2];}}/* 맞아서 밀리는 것은 그대로 */
- if(st.spell){for(const e of st.spell.set)if(swarmed(e)&&(st.spell.kind==='hold'||hyp(e,hero()||e)>1.6)&&(e.cd||0)<.2)e.cd=.2;/* 멎거나 홀린 동안은 치기 시작하지 않는다 */if(t>=st.spell.until||t<st.spell.until-12)st.spell=null;}
+ if(st.spell){for(const e of st.spell.set)if(swarmed(e)&&(st.spell.kind==='hold'||hyp(e,hero()||e)>1.6)&&(e.cd||0)<.2)e.cd=.2;/* 멎거나 홀린 동안은 치기 시작하지 않는다 */if(st.spell.kind==='hold')WAYS()?.move(st.spell,dt,{t,h:hero(),ok:swarmed});if(t>=st.spell.until||t<st.spell.until-12)st.spell=null;}
  sense(st,dt);gather(st);if(st.by.size>160)for(const e of st.by.keys())if(!alive(e))st.by.delete(e);}
 let installed=false;
 function install(){if(installed||!D||typeof tick!=='function')return;installed=true;
@@ -146,5 +146,5 @@ function set(v){prefs.on=(v&&typeof v==='object'?v.on:v)!==false;try{localStorag
 try{window.__STORYWORLD_STORY_TONE_R1671__?.addToggle?.('dreamR1677','꿈마다 다른 무리의 모양(사몽)',()=>prefs.on,v=>set({on:v}));}catch(e){fail(e);}
 window.__STORYWORLD_DREAM_PRESS_R1677__=Object.freeze({revision:REV,KEY,set,cast,owns:r=>prefs.on&&!!scoreOf(r),ready:()=>!!cur&&cur.r===here(),segment:r=>prefs.on&&scoreOf(r)?segment({progress:progressOf(r),portal:!!r.samongR103.portal}):null,
  pure:Object.freeze({wave,axis,size,period,refill,pace,segment,rateOf}),
- inspect:()=>{const st=cur;return{revision:REV,on:prefs.on,installed,zone:st?.id||null,mode:st?.mode??null,form:st?.z.form||null,from:st?.z.from||null,beat:st?.z.beat||null,progress:st?progressOf(st.r):null,segment:st?segment({progress:progressOf(st.r),portal:!!st.r.samongR103.portal}):null,waves:st?.k||0,group:st?.g?{n:st.g.n,count:st.g.count}:null,waiting:!!st?.primed,spell:st?.spell?{kind:st.spell.kind,count:st.spell.set.size}:null,stats:{...stats},lastError};}});
+ inspect:()=>{const st=cur;return{revision:REV,on:prefs.on,installed,zone:st?.id||null,mode:st?.mode??null,form:st?.z.form||null,from:st?.z.from||null,beat:st?.z.beat||null,progress:st?progressOf(st.r):null,segment:st?segment({progress:progressOf(st.r),portal:!!st.r.samongR103.portal}):null,waves:st?.k||0,group:st?.g?{n:st.g.n,count:st.g.count}:null,waiting:!!st?.primed,spell:st?.spell?{kind:st.spell.kind,way:st.spell.way||null,count:st.spell.set.size}:null,stats:{...stats},lastError};}});
 })();

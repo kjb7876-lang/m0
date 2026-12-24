@@ -173,7 +173,7 @@ function warm(hero){if(!hero||hero===warmHero||!PALETTE[hero])return;warmHero=he
 
 // ---- cast flourishes -----------------------------------------------------------------------
 const list=[],MAX=24;let serial=0;
-function add(e){if(list.length>=MAX)list.shift();e.id='r102:'+(++serial);e.at=time;list.push(e);return e;}
+function add(e){if(list.length>=MAX)list.shift();e.id='r102:'+(++serial);e.at=time;const who=window.__STORYWORLD_ACTING_ALLY_R720__;if(who)e.who=who;/* R1788: 배치 영웅이 쓴 것이면 그 이름 */list.push(e);return e;}
 const age=e=>time-e.at;
 const SENTINEL={type:'r102-air',x:0,y:0,age:0,life:Infinity,r102Sentinel:true};
 function cast(slot,angle,origin,target){if(!prefs.flourish||!live()||!origin)return;const p=player,hero=p.hero,F=PALETTE[hero];if(!F)return;if(window.__STORYWORLD_HWANDO_W_CROSS_R348__?.owns?.(hero,slot))return;/* R348: 환도 W 의 초승달(blade 스타일) 대신 십자 베기 */const t=tier(p),a=Number.isFinite(angle)?angle:0;
@@ -369,7 +369,7 @@ function drawPattern(e,u){const q=project(e.x,e.y),h=actorHeight(),R=h*e.size,fa
 function pattern(kind,x,y,{hostile=true,size=2.6,life=1.3,hero=null}={}){if(!live()||!PATTERNS[kind]||!Number.isFinite(x+y))return false;const F=hostile?HOSTILE:palOf(hero||player.hero);
  add({kind:'pattern',pattern:kind,x,y,F,size,n:{sides:14,ground:12,sky:9,rain:34}[kind],life,seed:Math.random()*6.28});stats.patterns=(stats.patterns||0)+1;return true;}
 function drawOwn(){if(!list.length||typeof ctx==='undefined'||!ctx)return;for(const e of list){const u=age(e)/e.life;if(u<0||u>1)continue;
- ctx.save();try{scope({id:e.id,kind:'effect',x:e.x,y:e.y,r102:true},()=>e.kind==='pattern'?drawPattern(e,u):drawCast(e,u));}catch(err){fail(err);}finally{ctx.restore();}}}
+ ctx.save();try{scope({id:e.id,kind:'effect',x:e.x,y:e.y,r102:true,...(e.who?{r720Hero:e.who}:null)},()=>e.kind==='pattern'?drawPattern(e,u):drawCast(e,u));}catch(err){fail(err);}finally{ctx.restore();}}}
 
 // ---- growth notes: upgrade panels, tier-up toast ----------------------------------------------
 function tierLine(p=player){const i=info(p),F=palOf(p.hero),hero=typeof HEROES!=='undefined'?HEROES[p.hero]?.name||p.hero:p.hero;
