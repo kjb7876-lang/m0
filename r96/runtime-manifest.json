@@ -34784,8 +34784,8 @@
     },
     {
       "path": "assets/r1590/ep1b06-boss-white-guest.glb",
-      "bytes": 675428,
-      "sha256": "121cf12b91388989cfb0930be1bf471b6eb3d84f37eda62ea5fd6cd440fd1a19"
+      "bytes": 675496,
+      "sha256": "b44e34c766f2f2b0c69bf8f75d7efdda74e4adeb3aa4af9f7cc57cb95ad6f4fa"
     },
     {
       "path": "assets/r1590/ep1b08-boss-kang-jaeheon.glb",
@@ -94559,7 +94559,7 @@
     }
   ],
   "fileCount": 18911,
-  "totalBytes": 2563406057,
+  "totalBytes": 2563406125,
   "webHTMLSha256": "8e701c509f5387d4608f44fa0355b97528114ab192163328400a79c1fdc273ec",
   "largest": [
     {
