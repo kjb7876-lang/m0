@@ -54,7 +54,9 @@ function donor(zone,nid){const k=zone+'|'+nid;if(!donors.has(k)){let d=null;buil
   if(e)d={nativeId:e.nativeId,path:e.path,profile:e.profile?JSON.parse(JSON.stringify(e.profile)):e.profile,key:e.r248Key||plainName(e.r381From||e.r380From||e.name)};}catch(err){fail(err);}finally{building--;}donors.set(k,d);}return donors.get(k);}
 function preload(id){if(preloaded.has(id))return;preloaded.add(id);try{const def=typeof regionById==='object'?regionById[id]:null;if(!def)return;const paths=new Set(def.paths||[]);
  for(const [z,,[sz,nid]] of KINDS){if(z!==id)continue;const d=donor(sz,nid);if(!d)continue;if(d.path)paths.add(d.path);for(const f of Object.values(d.profile?.frames||{}))if(f?.path)paths.add(f.path);}
- for(const p of paths)if(!(def.paths||[]).includes(p)&&typeof register==='function')register(p,'image','StoryWorld R385 몹 옮기기 · '+id);def.paths=[...paths];}catch(err){fail(err);}}
+ const added=[...paths].filter(p=>!(def.paths||[]).includes(p));for(const p of added)if(typeof register==='function')register(p,'image','StoryWorld R385 몹 옮기기 · '+id);def.paths=[...paths];
+ // R1961b: 엔진은 지역 그림을 다 받은 뒤에야 방을 만든다 → 처음 들어갈 때 빌려 올 그림을 아무도 받지 않아 서 있는 몹이 안 보였다. 지금 들어가는 지역이면 바로 받는다(다음부터는 지역 목록으로).
+ if(typeof addImage==='function'&&typeof zone!=='undefined'&&zone===id)for(const p of added)try{addImage(p);}catch(err){fail(err);}}catch(err){fail(err);}}
 const DREAM_KINDS=k=>(k[0]==='dist06'&&k[3]==='검은기둥 주문사')||(k[0]==='dist05'&&k[3]==='검은기둥 가고일 수호자');/* R1193 */
 function apply(r,id,l){if(building||!prefs.on||!r||!Array.isArray(r.enemies))return r;const dreamL=l==='DREAM';if(dreamL&&prefs.dream===false)return r;let touched=false;/* R1193: 꿈 층은 'dream' 줄만 */
  for(const [z,from,to] of RENAME)if(id===z&&!dreamL)for(const e of r.enemies){if(!e||e.r385Renamed)continue;const n=String(e.name||'');if(!n.includes(from))continue;

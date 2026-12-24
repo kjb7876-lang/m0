@@ -38,9 +38,10 @@ def band(S,tv,px):
     S=np.array([(q[0],q[1],q[2],q[3] if len(q)>3 else q[2]) for q in S],float);d=np.r_[0,np.cumsum(np.linalg.norm(np.diff(S[:,:2],axis=0),axis=1))];t=np.asarray(tv)*d[-1]
     from scipy.interpolate import PchipInterpolator as PC
     q=np.stack([PC(d,S[:,i])(t) for i in range(4)],1);T=np.gradient(q[:,:2],axis=0);T/=np.linalg.norm(T,axis=1)[:,None]+1e-9;return q[:,:2],np.stack([T[:,1],-T[:,0]],1),q[:,2],q[:,3]   # 아래로 가는 띠에서 가로 = 화면 오른쪽
-def limb(M,C,views,W,front=Z,nu=16,nv=12,px=200.,g=1.,ao=.5,top=.35,tag='limb',dens=1.3,arc=None,bulge=1.,size=None,wide=None,deep=None,cap=(0,0),jag=None,fn=None,pw=5.,bump=None,tint=(1,1,1),sq=1.,snap=None,side=0,steps=(),amp=.14):
+def limb(M,C,views,W,front=Z,nu=16,nv=12,px=200.,g=1.,ao=.5,top=.35,tag='limb',dens=1.3,arc=None,bulge=1.,size=None,wide=None,deep=None,cap=(0,0),jag=None,fn=None,pw=5.,bump=None,tint=(1,1,1),sq=1.,snap=None,side=0,steps=(),amp=.14,phi=90.):
     """둘레를 두르는 몸통·팔·다리·투구. C = 3D 가운데 줄 조종점, views = {'F':(그림,층,띠),'S':…,'B':…}
     앞뒤 띠의 폭이 가로 굵기, 옆 띠의 폭이 앞뒤 굵기. side = -1/1 이면 그 쪽만 옆그림, 0 이면 양쪽(왼쪽은 거울).
+    phi = 옆그림을 본 각도(도). 옆그림이 비스듬한 앞모습(사선)이면 42 쯤, 순수한 옆이면 90.
     front 는 부위 앞쪽(각 0). wide/deep 은 폭 대신 쓸 반폭(m) 목록. snap=(안,밖) 이면 원화 윤곽에 맞춰 폭을 그 배수 안에서 고친다. jag = 끝 줄을 원화 윤곽까지 늘리는 최대 길이(m).
     C 와 띠는 모두 몸쪽(위) → 끝(아래) 순서. steps=[자리…] 는 갑옷 판이 겹치는 단(그 자리에서 amp 만큼 벌어졌다 다시 좁아짐). views 의 네 번째 값 -1 = 그 띠를 좌우로 뒤집음.
     띠 대신 {'at':(원화 x,y),'p':(가로 자리 m,높이 m),'k':(가로,세로 화소/m)} 를 주면 원화를 그 자리에 그대로 비춘다(어깨판처럼 관으로 펴면 뭉개지는 것, wide·deep 필수)"""
@@ -77,7 +78,7 @@ def limb(M,C,views,W,front=Z,nu=16,nv=12,px=200.,g=1.,ao=.5,top=.35,tag='limb',d
     n0=int(bool(cap[0]));n1=int(bool(cap[1]));ix=np.r_[[0]*n0,np.arange(nv),[nv-1]*n1].astype(int);sh=np.r_[[.15]*n0,np.ones(nv),[.15]*n1];L=[]
     for k,(cc,x,l,r_) in Bd.items():
         # 화면 오른쪽 = 앞그림에서는 몸의 왼쪽(+X), 뒷그림에서는 오른쪽(-X), 옆그림(오른쪽을 봄)에서는 앞(+Z)
-        u={'F':s,'B':-s,'S':c}[k]*(views[k][3] if len(views[k])>3 else 1);w={'F':c,'B':-c,'S':np.abs(s) if not side else s*side}[k];G=np.zeros((len(ix),nu+1,2))
+        u={'F':s,'B':-s,'S':np.sin(np.radians(phi)-np.abs(th))}[k]*(views[k][3] if len(views[k])>3 else 1);w={'F':c,'B':-c,'S':np.cos(np.abs(th)-np.radians(phi))*(1. if not side else (th*side>0))}[k];G=np.zeros((len(ix),nu+1,2))
         for q,i in enumerate(ix):v=u*sh[q]*.95;G[q]=cc[i]+np.outer(np.where(v>0,v*r_[i],v*l[i]),x[i])
         if k in PJ:   # 그대로 비추기: {'at':(원화 x,y),'p':(가로 자리,높이),'k':(가로,세로 화소/m)}
             j=PJ[k];kx,ky=j.get('k',(px,px));h=P[...,2] if k=='S' else P[...,0]*(-1 if k=='B' else 1);p0=j['p'][0]*(-1 if k=='B' else 1);G=np.stack([j['at'][0]+(h-p0)*kx*(views[k][3] if len(views[k])>3 else 1),j['at'][1]-(P[...,1]-j['p'][1])*ky],-1)
