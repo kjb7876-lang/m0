@@ -225,11 +225,16 @@ class Card9(Card):
         else:
             L=list(W);px=s.V[v].PX;D=np.stack([segd(P,*(lambda a,o:(o,o+R2(a)@(s.R.T[b][:2]-s.R.J[b][:2])))(*s.mat(v,b))) for b in L]);k=np.array([(rad or {}).get(b,1.) for b in L])[:,None];w9=1/(D/k+eps/px)**p
             for poly,only in zone:   # 다각형 안은 정한 뼈만(only 가 '!' 로 시작하면 그 뼈만 빼고)
+                if only==('=',):continue   # 아래에서 한꺼번에
                 m=cv2.GaussianBlur(PC.poly(poly,(1200,1200)).astype(np.float32),(0,0),6.);m=cv2.remap(m,X[:,0].astype(np.float32)[None],X[:,1].astype(np.float32)[None],cv2.INTER_LINEAR)[0];no=[x[1:] for x in only if x[0]=='!'];ok=np.array([(x not in no) if no else (x in only) for x in L])[:,None];w9=w9*np.where(ok,1.,1-.9999*m)
             w9/=w9.sum(0)
             if rel:
                 e=np.vstack([F[:,[0,1]],F[:,[1,2]],F[:,[2,0]]]);e=np.unique(np.vstack([e,e[:,::-1]]),axis=0);dg=np.maximum(np.bincount(e[:,0],minlength=len(P)),1)
                 for _ in range(rel):S=np.zeros_like(w9.T);np.add.at(S,e[:,0],w9.T[e[:,1]]);w9=(.45*w9.T+.55*S/dg[:,None]).T
+            for poly,only in zone:   # ('=',): 다각형 안을 한 무게로 고르게 한다. 회중시계처럼 둥근 것이 천을 따라 찌그러지지 않게
+                if only!=('=',):continue
+                m=cv2.GaussianBlur(PC.poly(poly,(1200,1200)).astype(np.float32),(0,0),4.);m=cv2.remap(m,X[:,0].astype(np.float32)[None],X[:,1].astype(np.float32)[None],cv2.INTER_LINEAR)[0];c9=m>.5
+                if c9.any():m=np.clip(m*1.6,0,1);e9=w9[:,c9].mean(1);w9=w9*(1-m)+e9[:,None]*m
             if len(L)>4:lim=np.sort(w9,0)[-4];w9=np.where(w9>=lim,w9,0)
             w9=np.where(w9<.01,0,w9);w9/=w9.sum(0);w=[{L[j]:float(c[j]) for j in np.nonzero(c)[0]} for c in w9.T];w=sane(w,{b:s.mat(v,b)[0] for b in L})
         m={b:s.mat(v,b) for b in {k for x in w for k in x}};O=np.zeros_like(P);P=P+np.c_[np.zeros(len(P)),(z_ if lift or zs is None else z_-zs(X))*math.tan(EL)]
