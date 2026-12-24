@@ -38649,8 +38649,8 @@
     },
     {
       "path": "assets/r2016/ep1b06b-hedgehog-spike-candy.glb",
-      "bytes": 477024,
-      "sha256": "0130e04183128c09d809afe155f0e5c00af093e21b1ed0b3b484f1e02bbe01c9"
+      "bytes": 479848,
+      "sha256": "f5b8d33f6ccafe7f267cf4c08e88ff48b78e1eb333fcb8835ac7e480897d7ccb"
     },
     {
       "path": "assets/r207/organic/cliff_contact_shadow_01.png",
@@ -93344,7 +93344,7 @@
     }
   ],
   "fileCount": 18668,
-  "totalBytes": 2542375329,
+  "totalBytes": 2542378153,
   "webHTMLSha256": "8277ebb5fb8a7a0e22caad6475dea0bff37fbd8b5834b89fec2c4384585028e5",
   "largest": [
     {
