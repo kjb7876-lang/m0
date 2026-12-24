@@ -35,8 +35,8 @@ def rotv(ax,a):
     from kit import rot
     return rot(ax,a*D2)
 KEYS=('hip','hipR','spn','look','wR','elR','hR','wL','elL','hL','st','cl','fL','fR','kn')
-FL0,FR0=V(.265,.23,12,0,0),V(-.260,-.20,-22,8,0)
-BASE=dict(hip=V(.0,-.075,-.02),hipR=V(5,-8,-1),spn=V(13,3,-2),look=V(-9,4,2),wR=V(-.42,.90,.34),elR=V(-.8,-.1,-.7),hR=V(-8,0,0),wL=V(.50,.86,.40),elL=V(.8,-.1,-.6),hL=V(-16,0,0),st=V(1.,),cl=V(4,4,6),fL=FL0,fR=FR0,kn=V(10,))
+FL0,FR0=V(.300,.33,12,0,0),V(-.290,-.29,-24,16,0)
+BASE=dict(hip=V(.0,-.115,-.0),hipR=V(5,-8,-1),spn=V(13,3,-2),look=V(-9,4,2),wR=V(-.42,.90,.34),elR=V(-.8,-.1,-.7),hR=V(-8,0,0),wL=V(.52,.88,.55),elL=V(.8,-.1,-.6),hL=V(-16,0,0),st=V(1.,),cl=V(4,4,6),fL=FL0,fR=FR0,kn=V(10,))
 def mk(**k):o={a:v.copy() for a,v in BASE.items()};o.update({a:np.atleast_1d(np.array(v,float)) for a,v in k.items()});return o
 def keyed(K):
     """[(시각,{바뀌는 값})] 값마다 적힌 시각끼리만 잇는다"""
@@ -54,9 +54,9 @@ def foot(p,x,yaw,A=.31,lift=.13,sw=.40):
     u=(p-s)/sw;z=-A+2*A*smooth(u);l=lift*math.sin(math.pi*u**.85)**1.2;roll=np.interp(u,[0,.25,.6,.85,1],[26,20,4,-6,-7]);return V(x,z,yaw,roll,l)
 def walk(t):
     """앞으로 깊이 숙이고 채찍 팔을 앞에 늘어뜨린 채 성큼 내딛는 걸음"""
-    p=t/WT;c=lambda k=0.:math.cos(2*math.pi*(p-k));o=mk();o['fL']=foot(p,.205,9);o['fR']=foot(p+.5,-.205,-11);dn=math.cos(4*math.pi*(p-.10))
+    p=t/WT;c=lambda k=0.:math.cos(2*math.pi*(p-k));o=mk();o['fL']=foot(p,.240,9);o['fR']=foot(p+.5,-.235,-11);dn=math.cos(4*math.pi*(p-.10))
     o['hip']=V(.032*c(.28),-.130-.026*dn-.010*c(.1),.02);o['hipR']=V(7+2*dn,-11*c(),-2.5*c(.25));o['spn']=V(17-2.5*dn,15*c(.06)+2,-1-3*c(.10));o['look']=V(-7+2.5*math.cos(4*math.pi*(p-.2)),3*c(.15),3*c(.2))
-    o['wL']=V(.46+.03*c(.2),.86-.035*c(.12)+.015*dn,.46-.25*c(.10));o['hL']=V(-14+18*c(.24),0,3*c(.2));o['cl']=V(4+8*c(.3),4,6+12*c(.36));o['wR']=V(-.41,.885+.014*dn,.30+.15*c(.06));o['hR']=V(-8-10*c(.18),0,0);return o
+    o['wL']=V(.555+.03*c(.2),.83-.035*c(.12)+.015*dn,.46-.25*c(.10));o['hL']=V(-14+18*c(.24),0,3*c(.2));o['cl']=V(4+8*c(.3),4,6+12*c(.36));o['wR']=V(-.41,.885+.014*dn,.30+.15*c(.06));o['hR']=V(-8-10*c(.18),0,0);return o
 AT=1.20;HIT=.50
 ATK=[(0,mk()),
  (.10,dict(hip=V(.01,-.12,-.06),hipR=V(5,2,-4),spn=V(14,12,-7),wL=V(.55,.84,.08),elL=V(.8,.1,-.6),hL=V(6,0,6),cl=V(14,4,20),fL=FL0,fR=FR0,look=V(-4,2,0))),
