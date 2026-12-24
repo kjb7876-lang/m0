@@ -28,7 +28,8 @@ const visible=S=>!!S.card()?.visible;
  ok(!/localStorage|storyworld\.r1590/.test(src.replace(/\/\/.*$/gm,'')),'따로 저장하는 키가 없음(단추 하나)');
  // 2D·3D 단추(R1780)의 등록 함수가 있으면 한 번 등록하고, 그릴 때마다 단추에 묻는다
  {const reg=[];let want=true,asked=0;const S=await stage({master:W=>{W.__STORYWORLD_MOB3D_MASTER_R1396__={explicit:()=>false,on:()=>false,prefer3d:p=>{reg.push(p);return true;},want3d:()=>{asked++;return want;}};}}),e=S.boss();
-  ok(reg.length===1&&reg[0].zone==='last301'&&reg[0].name==='타락천사 기사'&&reg[0].replaces==='r1410:fallenKnight','기본 3D 보스로 한 번 등록',reg);
+  const kn=reg.filter(p=>p.zone==='last301'||p.name==='타락천사 기사');   // 다른 보스의 기본값은 r1591 표가 본다(사용자 2026-12-24 발록·루시퍼도 기본 3D)
+  ok(kn.length===1&&kn[0].zone==='last301'&&kn[0].name==='타락천사 기사'&&kn[0].replaces==='r1410:fallenKnight','기본 3D 보스로 한 번 등록',reg);
   await S.ready(e);ok(!has(S.draw(dt,e),BODY),'단추가 3D 면 3D');const n0=asked;want=false;ok(has(S.draw(dt,e),BODY)&&!visible(S)&&asked>n0,'단추를 누른 바로 다음 장면부터 2D');}
  // ③ 보스가 2D 대신 새 3D 로 나옴
  {const S=await stage({}),e=S.boss();const first=S.draw(dt,e);ok(has(first,BODY)&&has(first,OVER)&&!visible(S),'모델을 받는 동안은 2D 그대로');
