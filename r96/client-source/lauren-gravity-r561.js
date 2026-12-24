@@ -47,7 +47,7 @@ function cancel(){wells=[];crushes=[];bursts=[];}
 function step(){const t=T();const rm=typeof room!=='undefined'?room:null;if(rm!==lastRoom){if(lastRoom!==null)cancel();lastRoom=rm;}
  const dt=lastT==null||t<lastT?0:Math.min(.1,t-lastT);lastT=t;
  const ok=()=>on()&&heroNow()===HERO&&!!player&&player.hp>0&&!blockedNow();
- wells=wells.filter(well=>asOwnerR1148(well.owner,()=>{if(!ok())return false;const u=t-well.t0;if(!well.bursted&&u>=COLLAPSE_AT-BURST_LEAD){well.bursted=true;if(bursts.length>=2)bursts.shift();bursts.push({x:well.x,y:well.y,k:well.k,t0:well.t0+COLLAPSE_AT-BURST_LEAD});}if(u<PULL_T)pull(well,PULL_R*(well.k||1),PULL_V,dt);if(!well.collapsed&&u>=COLLAPSE_AT){well.collapsed=true;collapse(well);}return u<END;})===true);
+ wells=wells.filter(well=>asOwnerR1148(well.owner,()=>{if(!ok())return false;const u=t-well.t0;if(!well.bursted&&u>=COLLAPSE_AT-BURST_LEAD){well.bursted=true;if(bursts.length>=2)bursts.shift();bursts.push({x:well.x,y:well.y,k:well.k,t0:well.t0+COLLAPSE_AT-BURST_LEAD,owner:well.owner});}if(u<PULL_T)pull(well,PULL_R*(well.k||1),PULL_V,dt);if(!well.collapsed&&u>=COLLAPSE_AT){well.collapsed=true;collapse(well);}return u<END;})===true);
  crushes=crushes.filter(c=>asOwnerR1148(c.owner,()=>{if(!ok())return false;const u=t-c.t0;if(u<CRUSH_T)pull(c,CRUSH_R*(c.k||1),CRUSH_V,dt);return u<CRUSH_T+.25;})===true);}
 // ---- 시전 감지 ------------------------------------------------------------------------------
 if(typeof special==='function'){const base=special;special=function(...a){let before=0,point=null;
@@ -62,7 +62,8 @@ if(typeof tick==='function'){const base=tick;tick=function(...a){const r=base.ap
  try{if(typeof started!=='undefined'&&started)step();}catch(err){fail(err);cancel();}bursts=bursts.filter(b=>T()-b.t0<BURST_T&&T()>=b.t0-.05);sentinel(!!(wells.length||crushes.length||bursts.length));return r;};}
 // ---- 그리기(효과 단계 표지 하나, 3D 기록기에는 ctx.scope 로 자리 주인을 붙인다) -------------------------
 const VIOLET='200,160,223',DEEP='74,26,120',HOT='240,216,255';
-function sc(o,f){if(typeof ctx!=='undefined'&&ctx&&typeof ctx.scope==='function')ctx.scope(o,f);else f();}
+let who=null;/* R1788: 지금 그리는 것의 주인(배치 라우렌·페르소나, 조종 영웅이면 null) — 조종 영웅의 색으로 물들지 않게 */const whoOf=o=>{try{return window.__STORYWORLD_HERO_DEFENSE_R720__?.heroOf?.(o)||null;}catch(_){return null;}};
+function sc(o,f){if(typeof ctx!=='undefined'&&ctx&&typeof ctx.scope==='function')ctx.scope(who?{...o,r720Hero:who}:o,f);else f();}
 function scale(){const z=typeof zoom==='number'&&zoom>0?zoom:1,TL=typeof TILE==='number'?TILE:34;return {z,T1:TL*z*Math.SQRT2,AH:typeof actorHeight==='function'?actorHeight():66*z};}
 // Dots CX-0059S LA-01·02·03 시트(11-10 08Z 초안 손질본 dots-r2, 6×4 칸 256, 직선 알파). 없으면 아래 코드 그림으로 그린다.
 const DOTS='assets/r561/lauren/',CELL=256,COLS=6,FPS=12.5,BURST_FPS=20,BURST_LEAD=6/BURST_FPS,BURST_T=24/BURST_FPS;
@@ -107,12 +108,13 @@ function hole(id,c,u,life,radius,big){const q=project(c.x,c.y),{z,T1,AH}=scale()
    ctx.lineWidth=Math.max(2,7*z*(1-v));ctx.strokeStyle=`rgba(${HOT},.9)`;ctx.beginPath();ctx.ellipse(q.x,q.y,R,R*.5,0,0,Math.PI*2);ctx.stroke();
    ctx.lineWidth=Math.max(1,2.5*z);ctx.strokeStyle=`rgba(${VIOLET},.8)`;ctx.beginPath();ctx.ellipse(q.x,q.y,R*.7,R*.35,0,0,Math.PI*2);ctx.stroke();ctx.globalCompositeOperation=prev;}finally{ctx.restore();}});}
  stats.draws++;}
-function draw(){if(typeof project!=='function'||typeof ctx==='undefined'||!ctx)return;const t=T();
- const ci=bursts.length?img('collapse'):null;if(ci){const {T1}=scale();for(const b of bursts){const v=t-b.t0;if(v<0)continue;const fr=Math.min(23,Math.floor(v*BURST_FPS)),q=project(b.x,b.y);
+function draw(){try{drawAll();}finally{who=null;}}
+function drawAll(){if(typeof project!=='function'||typeof ctx==='undefined'||!ctx)return;const t=T();
+ const ci=bursts.length?img('collapse'):null;if(ci){const {T1}=scale();for(const b of bursts){const v=t-b.t0;if(v<0)continue;who=whoOf(b.owner);const fr=Math.min(23,Math.floor(v*BURST_FPS)),q=project(b.x,b.y);
   const Wb=PULL_R*(b.k||1)*T1/SHEETS.back.span,Wc=COLLAPSE_R*(b.k||1)*T1/SHEETS.collapse.span,k=Math.min(1,fr/6),W=Wb+(Wc-Wb)*k;
   sc({id:'r561:collapse:'+b.t0.toFixed(2),kind:'effect',pxfSide:'hero',x:b.x,y:b.y},()=>cell(ci,'collapse',fr,q,W,1));}}
- for(const well of wells)hole('r561:well:'+well.t0.toFixed(2),well,t-well.t0,COLLAPSE_AT,PULL_R*(well.k||1),true);
- for(const c of crushes)hole('r561:crush:'+c.t0.toFixed(2)+':'+c.x.toFixed(1),c,t-c.t0,CRUSH_T,CRUSH_R*.8*(c.k||1),false);}
+ for(const well of wells){who=whoOf(well.owner);hole('r561:well:'+well.t0.toFixed(2),well,t-well.t0,COLLAPSE_AT,PULL_R*(well.k||1),true);}
+ for(const c of crushes){who=whoOf(c.owner);hole('r561:crush:'+c.t0.toFixed(2)+':'+c.x.toFixed(1),c,t-c.t0,CRUSH_T,CRUSH_R*.8*(c.k||1),false);}}
 const SENT={type:'r561-gravity',x:0,y:0,age:0,life:Infinity,r561Sentinel:true};
 function sentinel(want){try{if(typeof effects==='undefined'||!Array.isArray(effects))return;const i=effects.indexOf(SENT);if(want&&i<0)effects.push(SENT);else if(!want&&i>=0)effects.splice(i,1);SENT.age=0;
  if(want&&wells.length){const well=wells[wells.length-1];SENT.x=well.x;SENT.y=well.y;}}catch(_){}}
