@@ -32,8 +32,8 @@ const judge=(rows,fps,SN=SNAP)=>{const m=measure(rows,fps),s=snap(rows,fps);retu
    for(const d of [.07,.2,.35]){const s=snap(await run(id,fps,(t,i)=>({attack:i===fr(1,fps),move:t>=T&&i<fr(1+d,fps)?GO:null}),2),fps);ok(s.max<=SNAP,`${id} ${fps}fps 달리며 때리고 ${d*1e3}ms 뒤 멈춤: 다리가 안 튐`,s);}}
   {// 제자리 공격은 그대로: 발이 달리지 않는다
    const r=await run(id,60,(t,i)=>({attack:i===fr(T,60)}),1.4);let far=0;for(const k of 'LR'){const X=r.slice(fr(T,60)-1).map(q=>q.feet[k]);far=Math.max(far,...X.map(p=>Math.hypot(p[0]-X[0][0],p[2]-X[0][2])));}ok(far<.75,`${id} 제자리 공격에서는 다리가 달리지 않음(발이 움직인 거리 m)`,+far.toFixed(2));}
-  {// 때리고 걷다가 멈추면 다리도 멈춘다
-   const r=await run(id,60,(t,i)=>({attack:i===fr(T,60),move:t>=T+.1&&t<T+.7?GO:null}),2.4),a=r.slice(-20);let v=0;for(let i=1;i<a.length;i++)for(const k of 'LR')v=Math.max(v,Math.hypot(a[i].feet[k][0]-a[i-1].feet[k][0],a[i].feet[k][2]-a[i-1].feet[k][2])*60);ok(v<.35,`${id} 멈추면 발도 멈춤(발 빠르기 m/초)`,+v.toFixed(2));}
+  {// 때리고 걷다가 멈추면 다리도 멈춘다: 0.45초 뒤부터는 두 발이 함께 움직이지 않고, 끝에는 두 발 다 땅에 선다. 환도 새 몸은 선 지 1.1초 뒤 겨눔 자세로 한 발씩 고쳐 디디므로(R1581) 그 뒤까지 본다
+   const r=await run(id,60,(t,i)=>({attack:i===fr(T,60),move:t>=T+.1&&t<T+.7?GO:null}),id==='hwando'?3.6:2.4),sp=(i,k)=>Math.hypot(r[i].feet[k][0]-r[i-1].feet[k][0],r[i].feet[k][2]-r[i-1].feet[k][2])*60;let v=0,both=0;for(let i=1;i<r.length;i++){const a=sp(i,'L'),b=sp(i,'R');if(i>r.length-20)v=Math.max(v,a,b);if(r[i].t>T+1.15&&Math.min(a,b)>.35)both++;}ok(v<.35&&!both,`${id} 멈추면 발도 멈춤(끝의 발 빠르기 m/초, 두 발이 함께 움직인 장면)`,[+v.toFixed(2),both]);}
  }
   // 슬레이어 Q(한 바퀴)·R(세 바퀴, R1608)은 몸째 도는 기술이다: 걸어도 풀리지 않고, 다리는 돌면서 딛는다
  const spins=(id,s)=>id==='slayer'&&(s==='Q'||s==='R');
