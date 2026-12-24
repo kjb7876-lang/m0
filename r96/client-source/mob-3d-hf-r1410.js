@@ -193,7 +193,7 @@ const LOOP=new Set(['idle','walk']);
 // 먹선: R1382 의 두 겹(검정 .018 + 붉은 .024)은 날개 깃·인장 조각 같은 가는 결에서 붉은 덩어리로 뭉쳐(헤드리스 실측) 검정 한 겹만 가늘게 쓴다.
 const INK=[{color:0x0e0406,width:.008,slot:0}];
 // R1791: 2D 몹의 한지빛 바깥 테(R1393 look().outer)를 3D 에도. 먹선 밖 한 겹, 표에 적은 몹만. 어두운 바닥에서만 윤곽이 서고 밝은 바닥에서는 묻힌다.
-const RIM={rootTracker:{color:0xcec6b6,width:.026,opacity:.45,slot:1,pale:true}};
+const RIM={rootTracker:{color:0xfff0dc,width:.024,opacity:.6,slot:1,pale:true}};
 const shells=id=>Object.hasOwn(RIM,id)?[...INK,RIM[id]]:INK.slice();
 const GHOST_PREFIX=['r350:ghost:','r448:ghost:','r448:over:'];
 // 몹이 가진 그림 중 몸이 아닌 것(이펙트·표식) — 빼지 않는다.

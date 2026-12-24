@@ -7,9 +7,9 @@ R=Rig();M=Model()
 # ================= 뼈대 =================
 A_=R.add
 A_('root',V(0,0,0),V(0,.1,0));A_('hips',V(0,.56,-.30),V(0,.62,-.14),'root');A_('spine',V(0,.66,-.08),V(0,.72,.08),'hips');A_('chest',V(0,.74,.16),V(0,.80,.36),'spine');A_('head',V(0,.84,.44),V(0,.80,.82),'chest');A_('jaw',V(0,.80,.47),V(0,.77,.80),'head')
-AR={'R':(V(-.36,.78,.28),V(-.56,.585,.02),V(-.37,.475,.33)),'L':(V(.36,.76,.36),V(.45,.515,.50),V(.52,.565,.74))}
+AR={'R':(V(-.36,.78,.28),V(-.56,.585,.02),V(-.37,.475,.33)),'L':(V(.36,.76,.36),V(.45,.475,.49),V(.52,.455,.73))}
 CL={'R':((V(-.355,.50,.36),V(-.285,.505,.435),V(-.225,.455,.475),V(-.195,.385,.485)),(V(-.365,.455,.36),V(-.335,.395,.415),V(-.265,.365,.445),V(-.185,.375,.462))),
-    'L':((V(.525,.585,.765),V(.550,.645,.83),V(.585,.675,.885),V(.62,.655,.935)),(V(.525,.545,.765),V(.55,.505,.83),V(.59,.50,.895),V(.635,.545,.945)))}
+    'L':((V(.525,0.475,.765),V(.550,0.535,.83),V(.585,0.565,.885),V(.62,0.545,.935)),(V(.525,0.435,.765),V(.55,0.395,.83),V(.59,0.390,.895),V(.635,0.435,.945)))}
 for s in 'RL':
     a,e,w=AR[s];A_('arm'+s,a,e,'chest');A_('fore'+s,e,w,'arm'+s);A_('hand'+s,w,w+nz(w-e)*.06,'fore'+s)
     for i,c in enumerate(CL[s]):A_(f'claw{s}{i}',c[0],c[-1],'hand'+s)
@@ -28,7 +28,7 @@ def P_leaf(names,g=1.,tint=(1,1,1),flip=False,sat=1.):
     tn=tone(g,tint,sat)
     def f(o,H,W,hm,wm,r):
         c=SW[names[r.randint(len(names))]].astype(np.float32);c=c[:,::-1] if r.rand()<.5 else c;c=cv2.resize(c,(W,H),interpolation=cv2.INTER_AREA if c.shape[0]>H else cv2.INTER_CUBIC)
-        v=(np.arange(H)+.5)/H;u=np.abs((np.arange(W)+.5)/W*2-1);k=(.40+.78*np.clip(v/.62,0,1)**1.2)[:,None]*(1-.24*np.clip((u-.62)/.38,0,1)**1.5)[None];return tn(c)*k[...,None]
+        v=(np.arange(H)+.5)/H;u=np.abs((np.arange(W)+.5)/W*2-1);k=(.34+.94*np.clip(v/.62,0,1)**1.3)[:,None]*(1-.24*np.clip((u-.62)/.38,0,1)**1.5)[None];return tn(c)*k[...,None]
     return Paint(names[0],fn=f,grain=0,ao=.75,top=1.15)
 LIT=['fb','fc','fe','fq','fs','ft','fi'];MID=['fe','fi','fj','ft','fs','dn'];WHT=['fk'];ORG=['fl','fe','fs']
 BK=['bk1','bk2','bk3','bk6','bk7'];BKD=['bk4','bk5','bk8','bk1','belly']
@@ -75,7 +75,7 @@ for i,a in enumerate(np.linspace(-1.15,1.15,8)):   # 엉덩이의 세로 뿌리
 # ================= 등 그루터기 =================
 def cutface(o,H,W,hm,wm,r):
     rr=1-(np.arange(H)+.5)/H;a=(np.arange(W)+.5)/W*2*np.pi;u=.5+.48*rr[:,None]*np.cos(a)[None];v=.5+.48*rr[:,None]*np.sin(a)[None];q=SW['cut'].astype(np.float32);h,w=q.shape[:2];c=cv2.remap(q,(u*(w-1)).astype(np.float32),(v*(h-1)).astype(np.float32),cv2.INTER_LINEAR);e=np.exp(-((1-rr)/.10)**2)[:,None,None];l=c.mean(2,keepdims=True)
-    return np.clip((l*.45+c*.55)*np.array([.98,.82,.66],np.float32)*(.82+.60*e),0,255)
+    return np.clip((l*.45+c*.55)*np.array([.98,.82,.66],np.float32)*(.66+.62*e),0,255)
 def stump(base,mid,top,r0,r1,r2,sw,W,seed,sq=1.):
     q=np.random.RandomState(seed);ax=nz(top-mid);nu,nv=14,11;C=cat(np.array([base,mid,top]),np.linspace(0,2,nv));T,A,U=frames(C,X);th=np.linspace(0,2*np.pi,nu+1);jag=(q.rand(nu+1)-.35)*.050;jag[-1]=jag[0];rad=np.interp(np.linspace(0,1,nv),[0,.35,.72,.92,1],[r0,r1*.98,r1,r2*.95,r2]);kn=1+.10*q.normal(size=nu+1)*1.;kn[-1]=kn[0];P=np.zeros((nv,nu+1,3));O=np.zeros_like(P)
     for i in range(nv):
@@ -85,8 +85,8 @@ def stump(base,mid,top,r0,r1,r2,sw,W,seed,sq=1.):
     c=C[-1]+T[-1]*-.012;K=3;Q=np.zeros((K,nu+1,3));
     for i,k in enumerate((1.,.55,.03)):Q[i]=c+(P[-1]-c)*k+T[-1]*(.0 if i==0 else -.010*i)
     M.add(Q,W,Paint('cut',fn=cutface,grain=0,ao=.5),np.broadcast_to(T[-1],Q.shape),True,1.5,'cut')
-stump(V(-.17,.98,.16),V(-.245,1.15,-.055),V(-.345,1.335,-.275),.135,.105,.137,['stump','stumpB'],{'chest':1.},3)
-stump(V(.235,1.02,.36),V(.265,1.16,.425),V(.335,1.305,.475),.105,.072,.112,['stumpB','stump'],{'chest':.45,'head':.55},9)
+stump(V(-.17,.98,.16),V(-.250,1.17,-.060),V(-.365,1.375,-.290),.125,.082,.112,['stump','stumpB'],{'chest':1.},3)
+stump(V(.235,1.02,.36),V(.270,1.18,.420),V(.350,1.340,.470),.095,.058,.088,['stumpB','stump'],{'chest':.45,'head':.55},9)
 # ================= 부리 머리 =================
 def texpos(P,H,W):
     nv,nu=P.shape[:2];yy=((np.arange(H)+.5)/H*(nv-1)).astype(np.float32);xx=((np.arange(W)+.5)/W*(nu-1)).astype(np.float32);return cv2.remap(P.astype(np.float32),np.tile(xx[None],(H,1)),np.tile(yy[:,None],(1,W)),cv2.INTER_LINEAR)
@@ -103,7 +103,7 @@ nu=15;uu=np.linspace(-1,1,nu);P=np.zeros((len(HZ),nu,3));O=np.zeros_like(P)
 for i,z in enumerate(HZ):
     for j,u in enumerate(uu):
         c=abs(u);y=MY[i]+(TY[i]-MY[i])*(1-c**1.7)**.85+.010*(j%2)*(0<j<nu-1)*(1-i/len(HZ));P[i,j]=V(math.copysign(HWd[i]*c**.80,u),y,z+.030*(1-c)*(i<len(HZ)-1));O[i,j]=V(u*1.2,.9*(1-c)+.1,.45)
-M.add(P,{'head':1.},P_proj(P,O,1.10,.8),O,tag='beak',dens=2.3)
+M.add(P,{'head':1.},P_proj(P,O,1.32,.8),O,tag='beak',dens=2.3)
 P=np.zeros((len(HZ),nu,3));O=np.zeros_like(P)
 gap=np.interp(HZ,[.44,.52,.60,.70,.80,.825],[.022,.034,.034,.022,.010,.004])
 for i,z in enumerate(HZ):
@@ -165,12 +165,12 @@ for s in 'RL':
         d=V(math.sin(D_(yaw)),0,math.cos(D_(yaw)));b=c+d*.035-V(0,0,.03);pts=[b+Y*.085,b+d*l*.45+Y*(r_+.030),b+d*l*.80+Y*(r_*.98),b+d*l*1.0+Y*(r_*.72)]
         P0=len(M.parts);tube(M,pts,[r_*.95,r_*1.05,r_*1.08,r_*.62],lambda v:{ft:1.},Paint('toe',fn=lambda o,H,W,hm,wm,r:np.roll(cv2.resize(np.hstack([SW['toe'][:,::-1][:,:60],SW['toe'],SW['toe'][:,60:][:,::-1]]).astype(np.float32),(W,H),interpolation=cv2.INTER_AREA),W//4,1)*1.04,grain=.04,ao=.8),nu=9,nv=10,tip=.9,up=Y,tag='toe',dens=1.3,bump=lambda b,v:1+.07*((v*4)%1))
 # ================= 이끼 =================
-def leaf(C,N,w,W,paint,seed,k=15,tag='leaf',curl=.0):
+def leaf(C,N,w,W,paint,seed,k=11,tag='leaf',curl=.0):
     """톱니진 가지 한 장: 줄마다 넓고 좁게 번갈아 잔가지 끝이 갈라져 보인다. 잔가지 끝은 진행 방향으로 쏠린다."""
     q=np.random.RandomState(seed);t=np.linspace(0,1,k);C=cat(np.asarray(C,float),t*(len(C)-1));T=nz(np.gradient(C,axis=0));N=nz(cat(np.asarray(N,float),t*(len(N)-1)));Xd=nz(np.cross(T,N));N=np.cross(Xd,T);env=np.interp(t,[0,.12,.40,.75,1],[.40,.85,1.,.66,.03])*w;sg=np.linalg.norm(C[-1]-C[0])/(k-1);P=np.zeros((k,3,3));O=np.zeros_like(P)
     for i in range(k):
         for j,sd_ in ((0,-1),(2,1)):
-            big=((i+(j==2))%2==0);e=env[i]*(1.34-.42*q.rand() if big else .24+.12*q.rand());P[i,j]=C[i]+Xd[i]*sd_*e+T[i]*(sg*(1.75 if big else -.20) if 0<i<k-1 else 0)-N[i]*(.16*e+(curl*e))
+            big=((i+(j==2))%2==0);e=env[i]*(1.22-.26*q.rand() if big else .52+.14*q.rand());P[i,j]=C[i]+Xd[i]*sd_*e+T[i]*(sg*(1.45 if big else -.10) if 0<i<k-1 else 0)-N[i]*(.16*e+(curl*e))
         P[i,1]=C[i]+N[i]*.10*env[i];O[i]=N[i]
     WW=[W(x) for x in t];M.add(P,lambda p,i,j:WW[i],paint,O,tag=tag,dens=1.05,nb=.35)
 LN=[0]
@@ -189,31 +189,31 @@ def pick(z,a,layer):
     if h<.75 and z>-.25:return P_leaf(LIT,1.10+.20*rs.rand(),(1.02,1.0,.90)) if r<.8 else P_leaf(ORG,1.28)
     if h<1.2:return P_leaf(LIT+MID,.98+.22*rs.rand(),(1,1,.92)) if r<.75 else P_leaf(ORG,1.12)
     return P_leaf(MID,.84+.22*rs.rand(),(.93,1.0,.84))
-for ly,(a0,n,z0,z1,L,off,w) in enumerate(((1.02,5,-.56,.02,.15,.024,.042),(.84,8,-.58,.30,.19,.036,.050),(.62,8,-.56,.38,.23,.048,.053),(.40,8,-.52,.40,.27,.060,.055),(.12,7,-.42,.38,.28,.072,.054))):
+for ly,(a0,n,z0,z1,L,off,w) in enumerate(((.98,3,-.56,-.06,.20,.024,.074),(.80,5,-.58,.30,.25,.038,.088),(.56,5,-.56,.38,.29,.052,.094),(.32,5,-.52,.40,.33,.066,.094),(.10,5,-.42,.38,.33,.080,.088))):
     for q in (-1,1):
         for i in range(n):
             z=z0+(z1-z0)*(i+.5+.30*rs.normal())/n;a=q*(a0+.09*rs.normal());b=np.interp(z,[-.6,-.2,.2,.42],[-.15,-.14,-.09,.02])+.05*rs.normal();drape(z,a,L*(.82+.36*rs.rand()),b,off+.010*rs.rand(),w*(.88+.26*rs.rand()),pick(z,a,ly),lift=.035+.060*rs.rand(),droop=.030)
-for i in range(14):
-    q=1 if i%2 else -1;a=q*(.04+.62*rs.rand());drape(.12-.30*(i/14.),a,.30+.08*rs.rand(),-.24+.05*rs.normal(),.085+.012*rs.rand(),.054,P_leaf(LIT,1.08+.2*rs.rand(),(1.02,1.,.90)),lift=.05+.05*rs.rand())
-for i in range(16):   # 정수리와 그루터기 사이 빈 곳
-    q=1 if i%2 else -1;a=q*(.02+.50*rs.rand());drape(.30-.62*(i/16.),a,.25+.08*rs.rand(),-.14+.10*rs.normal()*.5,.100+.014*rs.rand(),.056,P_leaf(LIT if i%4 else ORG,1.02+.22*rs.rand(),(1.02,1.,.90)),lift=.03+.04*rs.rand())
-for i in range(13):   # 등줄기를 따라 곧게 넘어가는 가지(가르마가 비지 않게)
-    z=.20-.68*(i+.5)/13;b=-.24+.03*rs.normal();drape(z,(1 if i%2 else -1)*(.03+.10*rs.rand()),math.hypot(b,.05+.05*rs.rand()),b,.088+.014*(i%3),.058,P_leaf(LIT if i%4 else ORG,1.04+.2*rs.rand(),(1.02,1.,.90)),lift=.05+.03*rs.rand())
+for i in range(7):
+    q=1 if i%2 else -1;a=q*(.04+.62*rs.rand());drape(.12-.30*(i/7.),a,.32+.08*rs.rand(),-.24+.05*rs.normal(),.085+.012*rs.rand(),.082,P_leaf(LIT,1.08+.2*rs.rand(),(1.02,1.,.90)),lift=.05+.05*rs.rand())
+for i in range(9):   # 정수리와 그루터기 사이 빈 곳
+    q=1 if i%2 else -1;a=q*(.02+.50*rs.rand());drape(.30-.62*(i/9.),a,.28+.08*rs.rand(),-.14+.10*rs.normal()*.5,.100+.014*rs.rand(),.082,P_leaf(LIT if i%4 else ORG,1.02+.22*rs.rand(),(1.02,1.,.90)),lift=.03+.04*rs.rand())
+for i in range(8):   # 등줄기를 따라 곧게 넘어가는 가지(가르마가 비지 않게)
+    z=.20-.68*(i+.5)/8;b=-.24+.03*rs.normal();drape(z,(1 if i%2 else -1)*(.03+.10*rs.rand()),math.hypot(b,.05+.05*rs.rand()),b,.088+.014*(i%3),.090,P_leaf(LIT if i%4 else ORG,1.04+.2*rs.rand(),(1.02,1.,.90)),lift=.05+.03*rs.rand())
 # 꼬리 끝과 엉덩이 뒤
-for i,a in enumerate(np.linspace(-1.30,1.30,9)):drape(-.50-.05*rs.rand(),a,.20+.05*rs.rand(),-.16,.030+.012*(i%2),.045,P_leaf(MID+LIT,.92+.2*rs.rand()),lift=.05,droop=.08)
+for i,a in enumerate(np.linspace(-1.25,1.25,7)):drape(-.50-.05*rs.rand(),a,.22+.05*rs.rand(),-.16,.030+.012*(i%2),.066,P_leaf(MID+LIT,.92+.2*rs.rand()),lift=.05,droop=.08)
 # 이마에서 앞과 옆으로 쏟아지는 가지
 def brow(az,L,off,w,paint,start=.03,y0=1.185,z0=.40):
     LN[0]+=1;C=[];N=[];d=V(math.sin(az),0,math.cos(az))
     for t in np.linspace(0,1,5):
         r=start+L*t*(1-.22*t);x=d[0]*r;z=z0+d[2]*r;top=np.interp(z,[.30,.44,.55,.62,.70,.76],[1.19,1.195,1.120,1.042,.945,.872]);hw=np.interp(z,[.30,.44,.52,.60,.70],[.42,.30,.225,.165,.10]);y=top-(top-np.interp(z,[.3,.6],[.80,.88]))*min(1.15,abs(x)/hw)**2.0+off+.030*t**2;C.append(V(x,y,z));N.append(nz(V(x*1.8,.75,(z-.30)*1.0)))
     leaf(C,N,w,mw(0,0,{'head':.75,'chest':.25},'mF'),paint,LN[0])
-for ly,(n,L,off,w) in enumerate(((11,.30,.020,.052),(9,.25,.036,.050),(6,.20,.050,.046))):
+for ly,(n,L,off,w) in enumerate(((8,.30,.020,.074),(6,.25,.036,.072),(4,.20,.050,.064))):
     for i in range(n):
         az=D_(-118+236*(i+.5+.2*rs.normal())/n);brow(az,L*(.9+.25*rs.rand())*(1-.18*math.exp(-(az/.5)**2)),off,w*(.9+.2*rs.rand()),P_leaf(LIT if rs.rand()<.8 else ORG,1.12+.20*rs.rand(),(1.02,1.,.90)))
 for i in range(8):   # 볏 뒤에서 등으로 넘어가는 가지
     az=D_(112+136*(i+.5+.15*rs.normal())/8);brow(az,.30+.08*rs.rand(),.045+.012*(i%2),.054,P_leaf(LIT if i%4 else ORG,1.02+.2*rs.rand(),(1.02,1.,.90)),start=-.02,z0=.33)
 for q in (-1,1):   # 뺨 옆으로 드리운 가지
-    for i in range(5):z=.24+.055*i;drape(z,q*(.74+.10*(i%2)+.05*rs.normal()),.19-.012*i+.04*rs.rand(),.02+.03*rs.rand(),.040+.012*(i%2),.048,P_leaf(LIT+MID,.98+.2*rs.rand(),(1,1,.92)),lift=.05)
+    for i in range(3):z=.25+.09*i;drape(z,q*(.74+.10*(i%2)+.05*rs.normal()),.22-.016*i+.04*rs.rand(),.02+.03*rs.rand(),.040+.012*(i%2),.074,P_leaf(LIT+MID,.98+.2*rs.rand(),(1,1,.92)),lift=.05)
 # 정수리에서 위로 뻗친 가지
 for i in range(9):
     LN[0]+=1;az=D_(40*i+15*rs.normal());b=V(.02+.05*rs.normal(),1.15,.16+.06*rs.normal());d=V(math.sin(az)*.6,1.,math.cos(az)*.6-.35);l=.15+.06*rs.rand();C=[b,b+d*l*.5,b+d*l+V(math.sin(az)*.05,-.01,math.cos(az)*.05-.05)];leaf(C,[nz(V(math.sin(az),.4,math.cos(az)))]*3,.034,mw(0,0,{'chest':1.},'mB'),P_leaf(LIT,.95+.15*rs.rand()),LN[0],k=9)

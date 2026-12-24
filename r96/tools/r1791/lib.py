@@ -155,7 +155,7 @@ def build_atlas(M,SW,size=(1024,1024),pad=3,aok=(.40,1.18,1.10),seed=11,key=nz(V
 def untone(im,light=(1.30,1.21,1.10),ct=1.22,br=1.2,sat=.9):
     """칠한 색이 게임 색조(R1410: 채도 .9 → ×1.2 → 대비 1.22)와 빛을 거친 뒤 그대로 보이도록 거꾸로 푼다"""
     f=im.astype(np.float32)/255;f=((f-.5)/ct+.5)/br;l=(f@np.array([.2126,.7152,.0722],np.float32))[...,None];f=np.clip(l+(f-l)/sat,0,1);lin=np.where(f<=.04045,f/12.92,((f+.055)/1.055)**2.4)/np.array(light,np.float32);f=np.where(lin<=.0031308,lin*12.92,1.055*np.maximum(lin,1e-9)**(1/2.4)-.055);return (np.clip(f,0,1)*255+.5).astype(np.uint8)
-def write_glb(path,rig,M,P,N,F,img,clips=None,name='body'):
+def write_glb(path,rig,M,P,N,F,img,clips=None,name='body',shift=0.):
     ix=rig.idx();Wt=[w for p in M.parts for r in p['W'] for w in r];j,w=weights4(Wt,ix);UV=np.vstack([p['UV'].reshape(-1,2) for p in M.parts]);bv=[];acc=[];blob=bytearray()
     def buf(b,t=None):
         while len(blob)%4:blob.append(0)
@@ -171,7 +171,7 @@ def write_glb(path,rig,M,P,N,F,img,clips=None,name='body'):
     for n in rig.order:
         if rig.P[n]:kids[rig.P[n]].append(ix[n])
     for n in rig.order:
-        p=rig.J[n]-(rig.J[rig.P[n]] if rig.P[n] else 0);d={'name':n,'translation':[float(x) for x in p]}
+        p=rig.J[n]-(rig.J[rig.P[n]] if rig.P[n] else 0);p=p if rig.P[n] else p+V(0,0,shift);d={'name':n,'translation':[float(x) for x in p]}   # shift = 서 있는 자리를 몸의 어디에 둘지(앞뒤)
         if kids[n]:d['children']=kids[n]
         nodes.append(d)
     ibm=np.zeros((len(ix),4,4),np.float32)

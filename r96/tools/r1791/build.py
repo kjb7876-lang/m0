@@ -28,4 +28,4 @@ if clips:   # 동작마다 부위별로 바닥 아래로 내려간 깊이
                 v=y[off[q]:off[q+1]].min()
                 if v<low.get(p['tag'],(9,))[0]:low[p['tag']]=(round(float(v),3),i)
         print(n,'floor',{k:v for k,v in low.items() if v[0]<-.012})
-print(write_glb('raw.glb',t.R,t.M,P,N,F,img,clips),'texel/m',round(D),'초',round(time.time()-T0,1))
+print(write_glb('raw.glb',t.R,t.M,P,N,F,img,clips,shift=-.17),'texel/m',round(D),'초',round(time.time()-T0,1))
