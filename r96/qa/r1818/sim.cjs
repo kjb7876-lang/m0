@@ -39,11 +39,11 @@ async function hwando(fps,plan,T0){const n='hero-walk-3d-r1310.js',S=await stage
 let rigs=null;
 function rigOf(id){if(!rigs){const g={console,Math,Object,Array,Float32Array,Float64Array,Int8Array,Int16Array,Uint8Array,Uint16Array,Uint32Array,DataView,ArrayBuffer,TextDecoder,JSON,Number,String,Error,Map,Set,WeakMap,Symbol};g.window=g;for(const f of ['hero-rig-r1600.js','hero-look-r1600.js'])vm.runInNewContext(fs.readFileSync(pick(f),'utf8'),g);rigs={...g.__STORYWORLD_HERO_RIG_R1600__,HEROES:g.__STORYWORLD_HERO_LOOK_R1600__.HEROES};}
  const b=fs.readFileSync(path.join(ROOT,'r96/runtime-text/assets/r1600/'+id+'-motion.bin')),m=rigs.readMotion(b.buffer.slice(b.byteOffset,b.byteOffset+b.length));return rigs.create(m.def,m,rigs.HEROES[id]?.body||{});}
-function newBody(id,fps,plan,T0){const rig=rigOf(id),I={x:0,y:0,z:0,yaw:Math.PI/2,moving:false},rows=[];let k=0,face=I.yaw;
+function newBody(id,fps,plan,T0){const rig=rigOf(id),fwd=[0,0,0],I={x:0,y:0,z:0,yaw:Math.PI/2,moving:false},rows=[];let k=0,face=I.yaw;
  for(let i=0;i<Math.round(T0*fps);i++){const t=i/fps,c=plan(t,i)||{},mv=c.move||null;I.moving=c.dance?false:!!mv;I.stride=!!(c.dance&&mv);I.guard=!!c.guard;if(mv){I.x+=mv[0]/fps/SCALE;I.z+=mv[1]/fps/SCALE;face=Math.atan2(mv[0],mv[1]);}else if(c.attack&&c.foe)face=Math.atan2(...c.foe);
   {const d=face-I.yaw;I.yaw+=Math.atan2(Math.sin(d),Math.cos(d))*Math.min(1,9/fps);}
-  if(c.attack)I.attack={id:++k,lead:c.dance?.06:.25,cd:c.cd||.69};if(c.skill)I.skill={id:++k,name:c.skill};rig.step(1/fps,I);const feet={};for(const f of rig.feet){const b=[0,0,0];rig.toWorld(b,0,[rig.GP[f.i*3],rig.GP[f.i*3+1],rig.GP[f.i*3+2]],0);feet[f.k]=b;}
-  rows.push({t,v:mv?Math.hypot(...mv)/SCALE:0,feet,body:[I.x,I.z],atk:rig.state.kind==='run'?0:1,kind:rig.state.kind+':'+rig.state.clip+(rig.state.layered?'+run':''),legs:['Thigh_L','Shin_L','Thigh_R','Shin_R'].map(n=>Array.from(rig.GQ.slice(rig.ix[n]*4,rig.ix[n]*4+4))),pelvis:rig.GP[rig.ix.Pelvis*3+1],waist:Array.from(rig.LQ.slice(rig.ix.Spine_Low*4,rig.ix.Spine_Low*4+4))});}
+  if(c.attack)I.attack={id:++k,lead:c.lead||(c.dance?.06:.25),cd:c.cd||.69};if(c.skill)I.skill={id:++k,name:c.skill};rig.step(1/fps,I);const feet={};for(const f of rig.feet){const b=[0,0,0];rig.toWorld(b,0,[rig.GP[f.i*3],rig.GP[f.i*3+1],rig.GP[f.i*3+2]],0);feet[f.k]=b;}
+  rows.push({t,v:mv?Math.hypot(...mv)/SCALE:0,feet,body:[I.x,I.z],atk:rig.state.kind==='run'?0:1,kind:rig.state.kind+':'+rig.state.clip+(rig.state.layered?'+run':''),legs:['Thigh_L','Shin_L','Thigh_R','Shin_R'].map(n=>Array.from(rig.GQ.slice(rig.ix[n]*4,rig.ix[n]*4+4))),pelvis:rig.GP[rig.ix.Pelvis*3+1],waist:Array.from(rig.LQ.slice(rig.ix.Spine_Low*4,rig.ix.Spine_Low*4+4)),chest:(rigs.math.rot(fwd,0,rig.GQ,rig.ix.Spine_Chest*4,[0,0,1],0),(I.yaw+Math.atan2(fwd[0],fwd[2]))*180/Math.PI)});}
  return rows;}
 const run=(id,fps,plan,T0)=>id==='hwando'?hwando(fps,plan,T0):NEW.includes(id)?newBody(id,fps,plan,T0):oldBody(id.replace('old:',''),fps,plan,T0);
 // 굳음 = 몸은 달리는데 두 발 모두 몸에 붙어 같이 끌려가는(몸에서 본 발 빠르기가 몸 빠르기의 25% 아래) 시간. 활주 = 두 발 모두 땅에서 몸 빠르기의 55% 넘게 미끄러지는 시간(공중에 뜬 정상 구간 포함)
@@ -54,4 +54,8 @@ function measure(rows,fps){const o={stuck:0,glide:0,stuckAt:null,glideAt:null,tr
  return o;}
 // 다리가 한 장면에 가장 많이 돈 각(도, 60fps 로 환산)
 function snap(rows,fps){let m=0,at=null;for(let i=1;i<rows.length;i++)rows[i].legs.forEach((q,k)=>{const p=rows[i-1].legs[k],a=2*Math.acos(Math.min(1,Math.abs(q[0]*p[0]+q[1]*p[1]+q[2]*p[2]+q[3]*p[3])))*180/Math.PI/Math.max(60/fps,1);if(a>m){m=a;at=rows[i].t;}});return{max:+m.toFixed(1),at:at&&+at.toFixed(3)};}
-module.exports={run,measure,snap,OLD,NEW,ALL:['hwando',...NEW,...OLD],V,pick,ROOT};
+// 가슴이 t0 뒤에 돈 각(도): up·dn = 왼쪽·오른쪽으로 한 번에 가장 많이 돈 각(되돌아온 각이기도 하다)
+function turned(rows,t0,t1=1e9){let p=null,y=0,hi=-1e9,lo=1e9,up=0,dn=0;for(const r of rows){const d=p===null?0:r.chest-p;y+=d-360*Math.round(d/360);p=r.chest;if(r.t<t0-1e-6||r.t>t1)continue;hi=Math.max(hi,y);lo=Math.min(lo,y);dn=Math.max(dn,hi-y);up=Math.max(up,y-lo);}return{up:Math.round(up),dn:Math.round(dn)};}
+// 게임의 기본 공격 간격(초)과 누른 뒤 닿기까지(R1552·R1364)
+const HERO=fs.readFileSync(path.join(ROOT,'r96/runtime-text/index.html'),'utf8'),interval=id=>+new RegExp('^ '+id.replace('old:','')+':\\{name:.*?interval:([\\d.]+)','m').exec(HERO)[1],lead=id=>({slayer:.25,hunter:.12})[id]||.16;
+module.exports={run,measure,snap,turned,interval,lead,OLD,NEW,ALL:['hwando',...NEW,...OLD],V,pick,ROOT};

@@ -3,7 +3,7 @@
 //  그냥 달릴 때: 굳음 0~33ms, 활주 83~150ms(두 발이 다 뜨는 정상 구간). 고치기 전: 때린 직후 걸으면 굳음 최대 367ms, 활주 최대 600ms(fail-first.txt).
 //  먼저 python3 scripts/build-r96.py 로 site 를 만든 뒤: node r96/qa/r1818/r1818-cpu-check.cjs   (R1818_SRC=<예전 파일 폴더> 로 실패를 다시 볼 수 있다)
 'use strict';
-const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),{run,measure,snap,ALL,NEW,OLD,V,pick,ROOT}=require('./sim.cjs');
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),{run,measure,snap,turned,interval,lead,ALL,NEW,OLD,V,pick,ROOT}=require('./sim.cjs');
 let fail=0,n=0;const ok=(c,m,x)=>{n++;console.log((c?'ok  ':'FAIL')+' '+m+(x===undefined?'':' '+JSON.stringify(x)));if(!c)fail++;};
 const T=.5,GO=[V,0],fr=(t,fps)=>Math.round(t*fps),GLIDE=200,SNAP=45;
 // 굳음 허용: 60fps 에서 3장면, 느린 화면에서는 2장면까지(잰 값이 장면 단위라서)
@@ -25,13 +25,28 @@ const judge=(rows,fps,SN=SNAP)=>{const m=measure(rows,fps),s=snap(rows,fps);retu
   {// 때리고 걷다가 멈추면 다리도 멈춘다
    const r=await run(id,60,(t,i)=>({attack:i===fr(T,60),move:t>=T+.1&&t<T+.7?GO:null}),2.4),a=r.slice(-20);let v=0;for(let i=1;i<a.length;i++)for(const k of 'LR')v=Math.max(v,Math.hypot(a[i].feet[k][0]-a[i-1].feet[k][0],a[i].feet[k][2]-a[i-1].feet[k][2])*60);ok(v<.35,`${id} 멈추면 발도 멈춤(발 빠르기 m/초)`,+v.toFixed(2));}
  }
+  // 슬레이어 Q(한 바퀴)·R(세 바퀴, R1608)은 몸째 도는 기술이다: 걸어도 풀리지 않고, 다리는 돌면서 딛는다
+ const spins=(id,s)=>id==='slayer'&&(s==='Q'||s==='R');
  for(const id of NEW){
-  for(const fps of [60,30,20])for(const s of ['Q','W','E','R'])for(const d of id==='slayer'&&s==='R'&&fps===60?[0,.1,.25,.5,.8]:[0,.1,.25]){const r=judge(await run(id,fps,(t,i)=>({skill:i===fr(T,fps)?s:null,move:i>=fr(T+d,fps)?GO:null}),d>.3?2.4:1.8),fps,id==='slayer'&&s==='R'?60/* 제자리에서 돌기만 해도 46도: 다리가 몸과 함께 초당 900도 넘게 돈다 */:SNAP);ok(!r.bad,`${id} ${fps}fps ${s} 쓰고 ${d*1e3}ms 뒤 이동: 다리가 바로 달림`,r);}
-  for(const s of ['Q','W','E','R']){const r=await run(id,60,(t,i)=>({skill:i===fr(T,60)?s:null,move:t>=T?GO:null}),1.2),k=r.filter(q=>q.t>=T+.03&&q.t<T+.3).map(q=>q.kind);const body=id==='slayer'&&s==='R';/* 슬레이어 R 은 몸째 세 바퀴 도는 기술(R1608): 걸어도 풀리지 않고, 다리는 돌면서 딛는다(굳음·활주는 위에서 잰다) */ok(k.length>10&&k.every(q=>q===`skill:${s}`+(body?'':'+run')),`${id} 걸으며 ${s}: ${body?'온몸이 끝까지 돈다':'상체는 기술을 그대로 끝까지, 다리는 달리기'}`,[...new Set(k)]);
+  for(const fps of [60,30,20])for(const s of ['Q','W','E','R'])for(const d of id==='slayer'&&s==='R'&&fps===60?[0,.1,.25,.5,.8]:[0,.1,.25]){const r=judge(await run(id,fps,(t,i)=>({skill:i===fr(T,fps)?s:null,move:i>=fr(T+d,fps)?GO:null}),d>.3?2.4:1.8),fps,spins(id,s)?60/* 제자리에서 돌기만 해도 43~46도: 다리가 몸과 함께 초당 900도 넘게 돈다 */:SNAP);ok(!r.bad,`${id} ${fps}fps ${s} 쓰고 ${d*1e3}ms 뒤 이동: 다리가 바로 달림`,r);}
+  for(const s of ['Q','W','E','R']){const r=await run(id,60,(t,i)=>({skill:i===fr(T,60)?s:null,move:t>=T?GO:null}),1.2),k=r.filter(q=>q.t>=T+.03&&q.t<T+.3).map(q=>q.kind);const body=spins(id,s);ok(k.length>10&&k.every(q=>q===`skill:${s}`+(body?'':'+run')),`${id} 걸으며 ${s}: ${body?'온몸이 끝까지 돈다':'상체는 기술을 그대로 끝까지, 다리는 달리기'}`,[...new Set(k)]);
    const z=await run(id,60,(t,i)=>({skill:i===fr(T,60)?s:null}),1.0);ok(z.filter(q=>q.t>T+.03&&q.t<T+.3).every(q=>q.kind===`skill:${s}`),`${id} 제자리 ${s} 는 예전처럼 온몸으로`);}
   // 달리다가 기술: 도는 기술에서 상체가 하체와 반 바퀴 어긋나도 허리가 한 장면에 뒤집히지 않고, 발이 공중에서 땅으로 뚝 떨어지지 않는다
   for(const s of ['Q','W','E','R']){let w=0,y=0,at=null;for(const u of [0,.05,.1,.15,.2,.25,.3,.35,.4]){const r=await run(id,60,(t,i)=>({skill:i===fr(.6+u,60)?s:null,move:GO}),1.9);for(let i=2;i<r.length;i++){const a=r[i].waist,b=r[i-1].waist,g=2*Math.acos(Math.min(1,Math.abs(a.reduce((x,v,k)=>x+v*b[k],0))))*180/Math.PI;if(g>w){w=g;at=[u,+(r[i].t-.6-u).toFixed(2)];}for(const k of 'LR')y=Math.max(y,Math.abs(r[i].feet[k][1]-r[i-1].feet[k][1]));}}
    ok(w<45&&y<.2,`${id} 달리다가 ${s}: 허리가 뒤집히지 않고(한 장면 45도 안) 발이 뚝 떨어지지 않음(20cm 안)`,{허리:+w.toFixed(0),때:at,발:+y.toFixed(2)});}
+  {// 몸째 도는 동작(제자리에서 가슴이 한 바퀴 가까이 도는 기술과 획)은 허리로 흉내 낼 수 없다. 기술은 걸으며 써도 몸이 끝까지 돌고, 도는 획 도중에 걸으면 몸이 되돌아 돌지 않는다. 그동안에도 발은 번갈아 딛는다
+   const LIM=id==='slayer'?60:SNAP,at=.3,found=[];
+   for(const s of ['Q','W','E','R']){if(turned(await run(id,60,(t,i)=>({skill:i===fr(T,60)?s:null}),1.8),T).up<300)continue;found.push(s);
+    for(const fps of [60,30,20])for(const d of [-.35,-.3,-.25,-.2,-.1,0,.05,.1,.15,.2,.25,.3]){const r=await run(id,fps,(t,i)=>({skill:i===fr(T,fps)?s:null,move:i>=fr(T+d,fps)?GO:null}),2.4),q=turned(r,T),j=judge(r,fps,LIM);ok(q.up>=330&&q.dn<=100&&!j.bad,`${id} ${fps}fps ${d<0?'달리다가 '+s:s+' 쓰고 '+d*1e3+'ms 뒤 이동'}: 몸이 한 바퀴를 끝까지 돌고 발은 딛는다`,{'돈 각':q.up,'되돌아온 각':q.dn,...j});}}
+   for(const [CD,LEAD] of [[interval(id),lead(id)]/* 게임의 공격 간격 */,...(id==='slayer'?[]:[[.69,.25]])/* 느려졌을 때 */]){const combo=(k,fps,d)=>run(id,fps,(t,i)=>({attack:[...Array(k+1)].some((_,n)=>i===fr(at+n*CD,fps)),cd:CD,lead:LEAD,move:d!==null&&i>=fr(at+k*CD+d,fps)?GO:null}),at+k*CD+1.5);
+    for(let k=0;k<8;k++){const st=turned(await combo(k,60,null),at+k*CD,at+(k+1)*CD+.2),s=st.up>=270?'dn':st.dn>=270?'up':null;if(!s)continue;if(!found.includes('획'+(k+1)))found.push('획'+(k+1));
+     for(const fps of [60,30,20]){const own=Math.max(LIM,snap(await combo(k,fps,null),fps).max+1);/* 제자리에서 그 획을 그을 때 다리가 도는 만큼은 원래 동작이다 */
+      for(const d of [0,.05,.1,.15,.2,.25,.3,.35,.4,.45,.5,.55,.6]){const r=await combo(k,fps,d),b=turned(r,at+k*CD+d)[s],j=judge(r,fps,own);ok(b<=125&&!j.bad,`${id} ${fps}fps 간격 ${CD}초 도는 ${k+1}번째 획을 긋고 ${Math.round(d*1e3)}ms 뒤 이동: 몸이 되돌아 돌지 않고 발은 딛는다`,{'되돌아온 각':b,...j,...(own>LIM?{'원래 동작의 꺾임':own}:{})});}}
+     // 도는 도중에 잠깐 걷다 멈춰도 도는 몸이 한 장면에 건너뛰지 않는다
+     for(const fps of [60,30]){const jerk=(r,t0)=>{let m=0;for(let i=1;i<r.length;i++)if(r[i].t>=t0-1e-6){const g=r[i].chest-r[i-1].chest;m=Math.max(m,Math.abs(g-360*Math.round(g/360))/(60/fps));}return Math.round(m);},t0=at+k*CD,own=jerk(await combo(k,fps,null),t0);
+      for(const w of [.05,.1])for(const d of [.05,.1,.15,.2,.25,.3,.35]){const r=await run(id,fps,(t,i)=>({attack:[...Array(k+1)].some((_,n)=>i===fr(at+n*CD,fps)),cd:CD,lead:LEAD,move:i>=fr(t0+d,fps)&&i<fr(t0+d+w,fps)?GO:null}),t0+1.2),j=jerk(r,t0+d);ok(j<=own+12,`${id} ${fps}fps 간격 ${CD}초 도는 ${k+1}번째 획 ${Math.round(d*1e3)}ms 에 ${w*1e3}ms 만 걷고 멈춤: 도는 몸이 건너뛰지 않는다`,{'한 장면에 돈 각':j,'제자리에서':own});}}
+     break;}}
+   ok(id==='slayer'?found.includes('Q')&&found.includes('R')&&found.length===3:found.length===1,`${id} 도는 동작 찾음`,found);}
   for(const fps of [60,30,20]){// 막기(D): 막은 채 걸을 수 있다 → 상체는 막고 다리는 달린다
    for(const [nm,f] of [['막은 채 걷기 시작',(t,i)=>({guard:t>=T,move:i>=fr(T+.2,fps)?GO:null})],['달리다가 막기',(t,i)=>({guard:t>=1,move:t>=T?GO:null})],['막기를 풀고 계속 달리기',(t,i)=>({guard:t>=T&&t<1,move:t>=.7?GO:null})]]){const r=judge(await run(id,fps,f,1.8),fps);ok(!r.bad,`${id} ${fps}fps ${nm}: 다리가 바로 달림`,r);}}
   {const r=await run(id,60,(t,i)=>({guard:t>=T,move:t>=.8&&t<1.3?GO:null}),2),at=t=>r[fr(t,60)].kind;ok(at(.7)==='guard:Guard'&&at(1.1)==='guard:Guard+run'&&at(1.8)==='guard:Guard',`${id} 막는 자세는 걷는 동안에도, 멈춘 뒤에도 그대로`,[at(.7),at(1.1),at(1.8)]);}
