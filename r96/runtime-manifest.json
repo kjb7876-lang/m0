@@ -38584,8 +38584,8 @@
     },
     {
       "path": "assets/r2003/ep1b02-moving-trash.glb",
-      "bytes": 345352,
-      "sha256": "2d87663790fd79c3662c6e7412ad2738f70e4d85457f56f69fbd52e300f2bdaa"
+      "bytes": 355480,
+      "sha256": "6913f10255876bd3474d7db42fa570123b2d899a9558cdc66310c8f456e4cdbb"
     },
     {
       "path": "assets/r2004/ep1b03-envy-wraith.glb",
@@ -38604,8 +38604,8 @@
     },
     {
       "path": "assets/r2007/ep1b04-discarded-ingredients.glb",
-      "bytes": 535796,
-      "sha256": "294d388ef4a148b80f0c0ab6fa1aeff14d38137daaf54bad976cf2c120d52b70"
+      "bytes": 504152,
+      "sha256": "a86ffb1323414eb1cb0b7687db11a5345f91fcc5062dd3e0b37a480392b031ed"
     },
     {
       "path": "assets/r2008/ep1b04-living-stomach.glb",
@@ -93379,7 +93379,7 @@
     }
   ],
   "fileCount": 18675,
-  "totalBytes": 2546320178,
+  "totalBytes": 2546298662,
   "webHTMLSha256": "8277ebb5fb8a7a0e22caad6475dea0bff37fbd8b5834b89fec2c4384585028e5",
   "largest": [
     {
