@@ -34798,6 +34798,11 @@
       "sha256": "f64b121d500073a456dc4abd6640ec537e7ee5ada47b61475544b81d6dafa6a8"
     },
     {
+      "path": "assets/r1590/ep1b06-boss-ledger-watcher.glb",
+      "bytes": 1393224,
+      "sha256": "3864032f3e67f993d49a336319d4d8a337b426c366bab0ea7e9606daddb97d26"
+    },
+    {
       "path": "assets/r1590/kair04-boss-gate49.glb",
       "bytes": 685468,
       "sha256": "458173745ff6b861fa316656047145cb2de164792f9e9ff7cbf051f325f7da0c"
@@ -92369,8 +92374,8 @@
     },
     {
       "path": "boss3d-kinds-b.js",
-      "bytes": 1679,
-      "sha256": "21ba9b4e8540f8dab0ae36419f195bfec3369277e53c108ec2c6ddbe838b74f6"
+      "bytes": 2007,
+      "sha256": "c8140c0cc4b8c4bd7ad671137cfd80dd6e249be4591a61bca048336742745ff3"
     },
     {
       "path": "boss3d-kinds-c.js",
@@ -96368,8 +96373,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 19273,
-  "totalBytes": 2608911163,
+  "fileCount": 19274,
+  "totalBytes": 2610304715,
   "webHTMLSha256": "181bf4e434d3da11c5ca82835485eef5c4513b780cc7e1377b27167f7a7149ee",
   "largest": [
     {

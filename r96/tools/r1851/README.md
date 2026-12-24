@@ -8,6 +8,7 @@
 | R1852 | 나태의 껍데기 파수 | `slothShell` | `ep1b02-sloth-shell/` |
 | R1853 | 나태에 잠식된 남자 | `slothMan` | `ep1b02-sloth-man/` |
 | R1854 | 금이 간 비교잔영 | `crackedEcho` | `ep1b03-cracked-echo/` |
+| R1860 | 금고 장부감시자 | `ledgerWatcher` | `ep1b06-ledger-watcher/` |
 
 ## 쓰는 법
 

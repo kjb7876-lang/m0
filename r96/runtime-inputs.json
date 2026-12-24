@@ -18483,7 +18483,8 @@
     "story-set-r1740-p1.js",
     "story-set-r1740-p2.js",
     "assets/r1590/ep1b01-boss-gate72.glb",
-    "assets/r1590/ep1b02-boss-sloth-shell.glb"
+    "assets/r1590/ep1b02-boss-sloth-shell.glb",
+    "assets/r1590/ep1b06-boss-ledger-watcher.glb"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -19558,5 +19559,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "3da4b521d04382f9fba5f3b408735d91a661c777feb2da01fcdd36d6720ebbf8"
+  "runtimeManifestSHA256": "a0d61333cae85420f70ce5dde2189536bcf95601cc21038147029778ac7e47f7"
 }
