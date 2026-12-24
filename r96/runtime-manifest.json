@@ -34793,6 +34793,26 @@
       "sha256": "b8869c99edec25a8340eafbe13d7adc8420265c6c4b5e7c4b8dc7d7384b797e9"
     },
     {
+      "path": "assets/r1590/kair08-boss-upper-gatekeeper-55.glb",
+      "bytes": 865848,
+      "sha256": "2cb6c6d408a2bfdb9f58b33c0072e0eb0685c303446c2980c509879dd2128126"
+    },
+    {
+      "path": "assets/r1590/kair09-boss-upper-gatekeeper-56.glb",
+      "bytes": 743964,
+      "sha256": "44a83f1b1806411981b7689eae76e2252c8c248e854982e39437a0236752ae06"
+    },
+    {
+      "path": "assets/r1590/kair09-boss-upper-gatekeeper-57.glb",
+      "bytes": 355272,
+      "sha256": "81bee391c42336b76d64cd9778522e6a165f789ac2a4b879fc10f108fa428a74"
+    },
+    {
+      "path": "assets/r1590/kair10-boss-upper-gatekeeper-58.glb",
+      "bytes": 701148,
+      "sha256": "45363cee99afdfd70d4f280af756416ff7cef9e6809e83734a9da9d7cdb42899"
+    },
+    {
       "path": "assets/r1590/l301-boss-fallen-knight.glb",
       "bytes": 1416392,
       "sha256": "1d0b40bb79d50e1c1c10d33282ed1c538ba1c53dff84ab895475b8f026eaa98b"
@@ -91469,8 +91489,8 @@
     },
     {
       "path": "boss3d-kinds-c.js",
-      "bytes": 2893,
-      "sha256": "b7a3e19554be90246aa6d354ab2598ce0630cbee615657c4aa60911f205ae0f7"
+      "bytes": 4157,
+      "sha256": "5d1fa2baa02fd67ee05080ff3b387eb4385b75600689daffd0081a32b6ecea7c"
     },
     {
       "path": "boss3d-kinds-d.js",
@@ -95453,8 +95473,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 19090,
-  "totalBytes": 2583017674,
+  "fileCount": 19094,
+  "totalBytes": 2585685170,
   "webHTMLSha256": "9926b08fd13c533208e167b373a2a16e31b74143214a7f1378db1bddba9b9247",
   "largest": [
     {
