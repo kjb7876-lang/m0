@@ -128,8 +128,8 @@ function aside(o,s,tg,stop,reach){let dx=s.x-tg.x,dy=s.y-tg.y;const d=Math.hypot
  if(!covers(tg.x+dx*k-o.x,tg.y+dy*k-o.y))return null;
  if(d<=reach&&!covers(s.x-o.x,s.y-o.y)&&!hid(dx,dy)){s.side=tg;return {x:s.x,y:s.y};}/* 이미 안 가리고 사거리 안 */
  const a0=d>1e-6?Math.atan2(dy,dx):Math.atan2(s.oy,s.ox);
- for(const w of [ROOM,EDGE]){let best=null,bd=Infinity;/* 넉넉한 자리 먼저, 없으면 겨우 안 가리는 자리. 조종 영웅이 .6초 뒤에 갈 자리도 되도록 피한다 */
-  for(let m=0;m<=6;m++){const r=reach-.01-(reach-stop*.4)*m/6;for(let i=0;i<=48;i++)for(const q of i?[1,-1]:[1]){const a=a0+q*i*Math.PI/48,x=tg.x+Math.cos(a)*r,y=tg.y+Math.sin(a)*r,c=Math.hypot(x-s.x,y-s.y)+(hid((x-tg.x)/EDGE,(y-tg.y)/EDGE)?9:0)+way(x,y)+(Math.hypot(x-o.x-s.ox-(s.vx||0)*LEAD,y-o.y-s.oy-(s.vy||0)*LEAD)>LEASH-.05?1:0)+(covers(x-o.x-(s.vx||0)*LEAD,y-o.y-(s.vy||0)*LEAD)?2:0);if(c<bd-1e-9&&!covers((x-o.x)/w,(y-o.y)/w)&&!G(()=>wallAt(x,y,.3),false)){bd=c;best={x,y,tg};}}}
+ for(const w of [ROOM,EDGE]){let best=null,bd=Infinity;/* 넉넉한 자리 먼저, 없으면 겨우 안 가리는 자리. 조종 영웅이 .6초 뒤에 갈 자리도 되도록 피한다. 몹 그림은 넓어서(좌우 2.2) 몹 앞쪽(화면 아래)을 조금 더 좋아한다 */
+  for(let m=0;m<=6;m++){const r=reach-.01-(reach-stop*.4)*m/6;for(let i=0;i<=48;i++)for(const q of i?[1,-1]:[1]){const a=a0+q*i*Math.PI/48,x=tg.x+Math.cos(a)*r,y=tg.y+Math.sin(a)*r,c=Math.hypot(x-s.x,y-s.y)+(hid((x-tg.x)/EDGE,(y-tg.y)/EDGE)?9:0)+way(x,y)+(x+y<tg.x+tg.y&&Math.abs(x-y-tg.x+tg.y)<2.2?1:0)+(Math.hypot(x-o.x-s.ox-(s.vx||0)*LEAD,y-o.y-s.oy-(s.vy||0)*LEAD)>LEASH-.05?1:0)+(covers(x-o.x-(s.vx||0)*LEAD,y-o.y-(s.vy||0)*LEAD)?2:0);if(c<bd-1e-9&&!covers((x-o.x)/w,(y-o.y)/w)&&!G(()=>wallAt(x,y,.3),false)){bd=c;best={x,y,tg};}}}
   if(best&&(bd<(w===EDGE?Infinity:9))){s.side=tg;const ax=best.x-o.x,ay=best.y-o.y,al=Math.hypot(ax,ay),ol=Math.hypot(s.ox,s.oy);if(al>.1){s.ox=ax/al*ol;s.oy=ay/al*ol;}return s.go=best;}}
  return null;}
 function stepOne(s,t,dt){const o=s.owner,b=s.body;if(!b)return;
