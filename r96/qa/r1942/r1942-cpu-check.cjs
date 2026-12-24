@@ -3,6 +3,7 @@
 //  표 한 줄 = 보스 하나. hide: 평소 몸속에 감춘 뼈(반지름·높이 한도), hit: 닿는 순간 무기 뼈가 닿는 앞쪽 거리(m), wide: 휘두를 때 퍼지는 뼈, fall: 쓰러진 끝의 높이 한도
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),{stage,modules,RT}=require('../r1590/stage.cjs');
+/* 표: 화면 크기(fit)를 잰다 */const ROWS9=(()=>{const w={};new Function('window','player',require('fs').readFileSync(require('path').join(__dirname,'../../client-source/boss3d-kinds-e.js'),'utf8'))(w,null);return Object.assign({},...[].concat(w.__STORYWORLD_BOSS3D_KINDS__));})();
 let n=0,fail=0;const ok=(c,m,x)=>{n++;if(!c)fail++;console.log((c?'ok  ':'FAIL')+' '+m+(x===undefined?'':' '+JSON.stringify(x)));};
 const B={
  '봉합부인':{glb:'assets/r1590/samong-s01-boss-suture-lady.glb',clips:['idle','walk','turn','atk1','atk2','cast','hit','death'],loops:['idle','walk','turn'],
@@ -17,11 +18,11 @@ const B={
   hit:{atk1:{re:/^ky0$/,near:1.3,far:2.2,low:.65,high:1.45},atk2:{re:/^ky0$/,near:1.1,far:2.1,low:.45,high:1.45}},
   stamp:{clip:'cast',re:/^ftR$/,up:[.74,.35],down:[.98,.03,.2]},drop:{re:/^(ring|ky\d)$/,top:.22},head:/^(head|h[fsb])$/,fall:{top:.75,head:.40}},
  // 페르소나: 웃는 가면을 쓴 '나'. 가면은 어느 동작에서도 얼굴 위에 붙어 있고 마지막에만 벗겨지며, 칼은 벨 때 손아귀에서 떨어지지 않고 마지막에 바닥에 눕는다. 내리벨 때와 거울 기술 때는 두 손으로 쥔다
- '페르소나':{glb:'assets/r1590/samong-s07-boss-persona-hwando.glb',clips:['idle','walk','turn','atk1','atk2','cast','hit','death'],loops:['idle','walk','turn'],
+ '페르소나':{px:{id:'persona',two:146,at:[2.70,109]},glb:'assets/r1590/samong-s07-boss-persona-hwando.glb',clips:['idle','walk','turn','atk1','atk2','cast','hit','death'],loops:['idle','walk','turn'],
   hide:{},at:{atk2:.86},hit:{atk1:{re:/^sp$/,near:1.4,far:2.3,low:.35,high:1.25},atk2:{re:/^sp$/,near:1.2,far:2.2,low:.55,high:1.30}},
   worn:{it:/^msk$/,on:'msk',base:'head',at:[0,.0,0],keep:.035,free:'death',off:.25},grip:{it:'sp',hand:'handR',keep:.02,free:'death',lie:.12},both:[['atk1',.66],['atk1',.86],['cast',.74]],kneel:{top:1.35,ratio:.80,head:1.2},head:/^head$/},
  // 미카엘라: 두 손목이 검은 매듭에 묶여 등 뒤의 문들을 붙들고 있다. 서 있거나 걷는 동안 두 손이 어깨 아래로 내려오지 않고, 바늘은 찌를 때만 돋고, 마지막에만 매듭이 풀려 무릎을 꿇고 두 손을 내린다
- '미카엘라':{glb:'assets/r1590/samong-m-boss-michaela.glb',clips:['idle','walk','turn','atk1','atk2','cast','hit','death'],loops:['idle','walk','turn'],
+ '미카엘라':{/* 화면 키(점): 실제 게임을 같은 자리에서 찍어 잰 2D 키와, fit 이 2.58 일 때의 새 3D 키 */px:{id:'michaela',two:149,at:[2.58,110]},glb:'assets/r1590/samong-m-boss-michaela.glb',clips:['idle','walk','turn','atk1','atk2','cast','hit','death'],loops:['idle','walk','turn'],
   hide:{},at:{atk2:.86},hit:{atk1:{re:/^ndt$/,near:1.2,far:2.0,low:.75,high:1.45},atk2:{re:/^hand[RL]$|^(ix|md|rg|pk)\d[RL]$/,near:.75,far:1.6,low:.3,high:1.2}},
   held:{re:/^hand[RL]$/,clips:['idle','walk','turn'],y:1.22,free:'death',low:.75},grow:{re:/^ndt$/,root:/^ndl$/,clip:'atk1',out:.25,shut:.05},kneel:{top:1.15,ratio:.70,head:1.05},head:/^head$/},
  // 검은 고리: 여덟 조각으로 갈라지는 태엽 고리. 덫처럼 엎어질 때 구멍 자리가 비어 영웅이 갇히고, 망치 공격은 죔쇠가 앞 바닥에 닿고, 되감는 기술은 돌던 조각이 닿는 순간 제자리로 돌아온다. 도는 톱니는 이 수만큼 돌아간 채 이어져도 같은 모습이다
@@ -85,6 +86,7 @@ const B={
   if(k.round){const H=pick(all.idle[0],k.head),e=i=>max(H,p=>p[i])-min(H,p=>p[i]);ok(e(2)/e(0)>=k.round,t('꽃다발이 옆에서 봐도 둥금(앞뒤 길이/좌우 길이)'),r2(e(2)/e(0)));}
   if(k.gown){const e=(P,i)=>{const Q=pick(P,/^k\d+c$/);return max(Q,p=>p[i])-min(Q,p=>p[i]);},i0=Math.max(...all.idle.map(P=>e(P,0))),z0=Math.max(...all.idle.map(P=>e(P,2))),z1=Math.max(...all.walk.map(P=>e(P,2)));ok(i0<=k.gown.idle&&z1/z0<=k.gown.walk,t('치마가 너무 퍼지지 않음(선 폭 m, 걸을 때 앞뒤가 늘어난 배)'),[r2(i0),r2(z1/z0)]);}
   if(k.both){const q=k.both.map(([c,t9])=>{pose(c,t9);return r2(far('handL','sp'));});ok(q.every(x=>x<.34),t('두 손으로 칼자루를 쥠(왼손과 칼 사이 m)'),q);}
+  if(k.px){const fit=ROWS9[k.px.id]?.fit,q=k.px.at[1]*k.px.at[0]/fit/k.px.two;ok(q>=.94&&q<=1.1,t('게임 화면에서 새 3D 의 키가 2D 와 같음(94~110%)'),r2(q));}
   if(k.kneel){const E9=all.death.at(-1),q=k.kneel,y=max(E9,p=>p[1]),b9=max(all.idle[0].filter((_,i)=>!/^cd/.test(own[i])),p=>p[1]),h9=pick(E9,k.head),hy=h9.reduce((a,p)=>a+p[1],0)/h9.length,sh=min(pick(E9,/^si[RL]$/),p=>p[1]);ok(y<q.top&&y<b9*q.ratio&&hy<q.head,t('마지막에는 무릎을 꿇고 고개를 숙임(쓰러뜨리지 않는다)'),{키:r2(b9),끝:r2(y),머리:r2(hy)});ok(sh<.08,t('무릎과 정강이가 바닥에 닿음'),r2(sh));}
   if(!k.fall)continue;
   const E=all.death.at(-1),top=max(E,p=>p[1]),hd=pick(E,k.head),hy=hd.reduce((a,p)=>a+p[1],0)/hd.length,top0=max(all.idle[0],p=>p[1]);ok(top<k.fall.top&&hy<k.fall.head&&top<top0*.5,t('쓰러지면 바닥에 납작한 더미가 됨(서 있는 키의 절반 아래)'),{키:r2(top0),끝:r2(top),머리:r2(hy)});
