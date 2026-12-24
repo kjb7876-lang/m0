@@ -45,7 +45,7 @@ def z10():
     z.put('rg_stump',sx,sy);z.solid(sx-2.6,sy-2.3,sx+2.6,sy+2.2)
     z.decal(D+'gardenpaths.webp',5,20,47,51).decal(D+'rootshade.webp',sx-5,sy-5,sx+5,sy+5)
     # 쓰러진 나무: 밑동에서 동쪽으로. 가지 셋은 우듬지 쪽
-    lx,ly=39.0,29.8;PARTS=[f'rg_log_{i}' for i in range(8)]
+    lx,ly=37.6,29.8;PARTS=[f'rg_log_{i}' for i in range(8)]
     for q in PARTS:
         m=json.load(open(f'/tmp/w/bl/fin/{q}.json'));z.put(q,lx+m['at'][0],ly+m['at'][1])
     z.decal(D+'logshade.webp',lx-7.5,ly-3,lx+7.5,ly+3);z.solid(lx-7.4,ly-.9,lx+5.6,ly+.8)
@@ -72,7 +72,7 @@ def z9():
     for i in LAMP:
         x,y=c(i);p=H.wall('rg_tube_wall',(x,y-3),hang=2.0,maxd=9,gap=.05,room=rm(i));assert p,('등 자리 없음',i);n+=1
         w=p[1]>y-2+.3 or p[0]<x-2.5;gx,gy=(p[0]+1.5,p[1]) if w else (p[0],p[1]+1.5)
-        z.glow(gx,gy,2.8,2.3,'#cfe2ea',.20);z.lamp(None,gx,gy,2.4,(.80,.92,1.0))
+        z.glow(gx,gy,2.5,2.0,'#cfe2ea',.13);z.lamp(None,gx,gy,2.4,(.64,.76,.84))
     assert n==14
     x,y=c(8);obj(z,'rg_capsule_n',x-.6,y-2.25);assert S.wall('rg_wave',(x-3,y+.62),'w',maxd=2,room=rm(8));assert S.wall('rg_wdesk',(x-3,y-.8),'w',maxd=2,room=rm(8))
     x,y=c(37);obj(z,'rg_bedcall_n',x-2.1,y-1.75);S.wall('rg_bedside',(x-.6,y-3),'n',maxd=6,room=rm(37));z.glow(x-.4,y-1.4,1.8,1.4,WARM,.24);z.lamp(None,x-.4,y-1.4,1.8)
@@ -126,15 +126,15 @@ def z5():
     for x in(6.6,11.4,27.6,32.4): z.hang('rg_brokenwin_n','n',x,.72);z.glow(x+.2,5.1,1.6,1.9,COLD,.15)
     for y in(12.0,18.0,24.0): z.hang('rg_brokenwin_w','w',y,.72);z.glow(5.1,y+.2,1.9,1.6,COLD,.15)
     obj(z,'rg_bookheap0',9.6,16.8);obj(z,'rg_bookheap1',31.6,20.4);obj(z,'rg_bookheap1',12.4,24.6)
-    z.glow(ax+.4,ay+2.2,4.6,3.6,'#b8a0a8',.16).glow(hx+.2,hy+1,3.0,2.4,'#c06058',.13);z.lamp(None,ax,ay+2.4,3.0,(.92,.72,.74)).lamp(None,9.8,17.8,2.4).lamp(None,31.0,21.4,2.4)
+    z.glow(ax+.4,ay+2.2,4.6,3.6,'#c8b0b8',.22).glow(hx+.2,hy+1.0,3.0,2.4,'#e06a5c',.26).glow(27.0,12.6,4.6,2.6,'#b8bccc',.18);z.lamp(None,hx,hy+1.2,2.6,(.95,.46,.40)).lamp(None,27.0,12.8,3.4,(.70,.70,.80));z.lamp(None,ax,ay+2.4,3.0,(.92,.72,.74)).lamp(None,9.8,17.8,2.4).lamp(None,31.0,21.4,2.4)
     z.decal(D+'crosswalk.webp',42.6,24.6,50.4,28.6);z.decal(D+'blackwater.webp',41.8,20.2,47.2,24.2);obj(z,'rg_pedlight_n',49.9,21.2);z.lamp(None,46.4,26.4,2.6,(.62,.74,1.0));z.glow(46.4,25.6,3.6,2.8,COLD,.15)
     z.edge(6.0,.62);z.d['dark']=0x060405;z.d['clue']='stone';return z
 def z4():
     """도겸의 작업실과 갈림길: 여섯 거장의 의자와 한 걸음 떨어진 작은 의자, 식탁 그림, 밥상, 열린 미술관 문, 여섯 세계의 문"""
     z=Z(4)
     # 작업실(서북): 의자 여섯은 벽을 등지고, 일곱째는 한 걸음 떨어져
-    for k in range(4): obj(z,'rg_masterchair_n',8.6+k*2.1,4.15)
-    for k in range(2): obj(z,'rg_masterchair_w',7.15,6.6+k*2.1)
+    for k,(x,y) in enumerate(((8.6,4.15),(10.75,4.28),(12.8,4.12),(14.95,4.30))): obj(z,'rg_masterchair%d_n'%k,x,y)
+    for k,(x,y) in enumerate(((7.15,6.6),(7.28,8.85))): obj(z,'rg_masterchair%d_w'%(4+k),x,y)
     obj(z,'rg_woodchair_n',16.3,6.2);obj(z,'rg_brushbowl',10.6,9.4);z.lamp(None,10.8,7.4,2.6);z.glow(11,8,3.2,2.6,WARM,.18)
     # 그림방(남): 옛 그림과 새 식탁 그림
     obj(z,'rg_easel1_n',25.2,28.6);obj(z,'rg_easel0_n',32.2,28.6);obj(z,'rg_brushbowl',28.4,28.9);z.lamp(None,28.4,30.6,2.8);z.glow(28.6,30.2,3.4,2.6,WARM,.18)
