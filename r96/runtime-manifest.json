@@ -91389,8 +91389,8 @@
     },
     {
       "path": "dist/phase1.js",
-      "bytes": 691477,
-      "sha256": "8520c09251dc0a9eed374948a7dbddcb93aab86f2d9550a41c8ab31458069ccd"
+      "bytes": 694161,
+      "sha256": "0293350881e5ee9a92efcbd6397fabec887f81476680ac413f800ded2c66f902"
     },
     {
       "path": "door-see-r1562.js",
@@ -94534,7 +94534,7 @@
     }
   ],
   "fileCount": 18906,
-  "totalBytes": 2558980065,
+  "totalBytes": 2558982749,
   "webHTMLSha256": "6c46be6ff0f281b71702a52f86804cb565e05796048c1531a508f69be43d3d37",
   "largest": [
     {

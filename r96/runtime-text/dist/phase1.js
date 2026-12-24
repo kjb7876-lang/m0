@@ -2420,6 +2420,8 @@ class ThreeRenderer {
     const context=canvas.getContext('webgl2',{alpha:false,antialias:true,premultipliedAlpha:true});if(!context)throw Error('WebGL2 context unavailable');
     Object.assign(this,{T,canvas,projection,fixture});
     this.renderer=new T.WebGLRenderer({canvas,context,antialias:true});this.renderer.outputColorSpace=T.SRGBColorSpace;this.renderer.toneMapping=T.NoToneMapping;this.renderer.setClearColor(0x080e16,1);this.renderer.autoClear=false;
+    // R2092: while a scene is only being built, the page canvas stays untouched. Overlays wrapped around renderer.render() still run.
+    const paint=this.renderer.render;this.renderer.render=(scene,camera,...rest)=>{if(this.quietR2092&&scene===this.scene&&camera===this.camera)return;return paint.call(this.renderer,scene,camera,...rest);};
     this.renderer.shadowMap.enabled=false;this.renderer.shadowMap.type=T.PCFShadowMap;this.renderer.shadowMap.autoUpdate=false;
     // R1705: the root scene never moves. With its own update off, each pass only multiplies the matrices of objects that manage their own.
     this.scene=new T.Scene();this.scene.matrixAutoUpdate=false;this.camera=new T.OrthographicCamera();this.serial=0;this.sceneGeneration=0;this.disposed=false;this.failure=null;this.lastZone=null;this.metrics=new FrameMetrics();
@@ -2575,10 +2577,10 @@ class ThreeRenderer {
     if(hero)this.selectCasters(frame,hero);contextualWallOcclusion54(this,frame);ensureRegionalDetails55(this,frame);this.updateGlows(frame);
     // Background is not a depth occluder. Update the shadow map only during the
     // world pass, whose view-camera layer also includes the alpha body casters.
-    const sightEnabled=window.__STORYWORLD_SIGHT24__?.enabled===true;if(sightEnabled!==this.lastSightEnabled24){this.renderer.setClearColor(sightEnabled?0x000000:0x080e16,1);this.lastSightEnabled24=sightEnabled;}this.renderer.clear(true,true,true);const updateShadow=this.renderer.shadowMap.needsUpdate;this.renderer.shadowMap.needsUpdate=false;
+    const sightEnabled=window.__STORYWORLD_SIGHT24__?.enabled===true;if(sightEnabled!==this.lastSightEnabled24){this.renderer.setClearColor(sightEnabled?0x000000:0x080e16,1);this.lastSightEnabled24=sightEnabled;}if(!this.quietR2092)this.renderer.clear(true,true,true);const updateShadow=this.renderer.shadowMap.needsUpdate;this.renderer.shadowMap.needsUpdate=false;
     this.followersR2091=null;const liveR2091=this.liveR2091;this.liveR2091=null;if(liveR2091)this.aimR2091(liveR2091);
     try{
-    samongTerrainToneR75(this);this.camera.layers.set(1);this.renderer.render(this.scene,this.camera);this.renderer.clearDepth();
+    samongTerrainToneR75(this);this.camera.layers.set(1);this.renderer.render(this.scene,this.camera);if(!this.quietR2092)this.renderer.clearDepth();
     this.renderer.shadowMap.needsUpdate=updateShadow;this.camera.layers.set(2);this.renderer.render(this.scene,this.camera);this.renderer.shadowMap.needsUpdate=false;
     this.camera.layers.set(3);this.renderer.render(this.scene,this.camera);this.camera.layers.enableAll();
     }finally{if(liveR2091)this.restoreR2091();}
@@ -2598,7 +2600,7 @@ class ThreeRenderer {
   // R2091: shows the scene already built once more, from the live camera and with every body at its live place.
   showR2091(live){
     if(this.failure)throw Error(this.failure);
-    const again=this.undoneR2091,back=[];
+    const again=this.undoneR2091,back=[],held=again?.frame.commands;
     if(again){again.frame.commands=again.commands;for(const [key,value] of again.fields)this[key]=value;for(let i=0;i<again.things.length;i+=3){const o=again.things[i];back.push(o,o.layers.mask,o.visible);o.layers.mask=again.things[i+1];o.visible=again.things[i+2];}}
     this.aimR2091(live);
     try{
@@ -2608,7 +2610,7 @@ class ThreeRenderer {
       this.camera.layers.set(3);this.renderer.render(this.scene,this.camera);
     }finally{
       this.camera.layers.enableAll();this.restoreR2091();
-      if(again){delete again.frame.commands;for(const [key] of again.fields)this[key]=null;for(let i=0;i<back.length;i+=3){back[i].layers.mask=back[i+1];back[i].visible=back[i+2];}}
+      if(again){if(held)again.frame.commands=held;else delete again.frame.commands;for(const [key] of again.fields)this[key]=null;for(let i=0;i<back.length;i+=3){back[i].layers.mask=back[i+1];back[i].visible=back[i+2];}}
     }
   }
   // Where every moving thing stood while the commands were gathered. An owner is recognised by standing exactly there. A lunge or
@@ -2674,15 +2676,34 @@ function createController(hooks,{requested='legacy',fixture=false,requiredThree=
   const bridge=new RenderBridge(hooks.read),legacy=new LegacyRenderer(hooks.draw),projection=new Projection();
   const state={requested,active:'legacy',reason:requested==='three'?'Three.js dependency loading':'Default original renderer',three:null,pending:false,failed:false,disposed:false};
   // Costs are smoothed milliseconds: one picture is split while gathering and building it take more than `on`, until less than `off`.
-  const limit={on:11,off:8,ease:.15,camera:2,zoom:.04},split={
-    mode:'off',busy:false,gather:0,build:0,held:null,shown:null,outer:null,stats:{whole:0,first:0,second:0,dropped:0},
+  // R2092: the display changes only on its beat, so the plan that is really fastest is found by timing whole pictures on the display:
+  //  late  - the second display frame builds the scene and draws it;   early - the first one builds it as soon as it has drawn;
+  //  whole - one display frame does everything, when spreading it out does not bring more frames.
+  const PLANS=['late','early','whole'],SAMPLES=12,FIRST_REST=90,NEXT_REST=500;
+  const limit={on:11,off:8,ease:.15,camera:2,zoom:.04},pace={plan:'late',trial:-1,rest:FIRST_REST,skip:0,rows:[],score:[],at:NaN,shown:0},split={
+    mode:'off',busy:false,pace,
+    // Called when the next picture begins: the time since the last one, for every display frame it filled.
+    turn(now){
+      const took=(now-pace.at)/pace.shown,filled=pace.shown;pace.at=now;pace.shown=0;
+      if(this.mode==='off'||this.mode==='auto'&&!this.busy){if(pace.trial>=0||pace.rest>FIRST_REST){pace.trial=-1;pace.rest=FIRST_REST;}return;}
+      if(pace.trial<0){if(--pace.rest<=0){pace.trial=0;pace.skip=3;pace.rows=[];pace.score=[];}return;}
+      if(pace.skip>0){pace.skip--;return;}
+      if(!filled||!(took>=0&&took<250))return;
+      pace.rows.push(took);if(pace.rows.length<SAMPLES)return;
+      // The slowest quarter is left out: a single hitch says nothing about the plan.
+      const kept=pace.rows.sort((a,b)=>a-b).slice(0,SAMPLES*3/4);pace.score.push(kept.reduce((a,b)=>a+b,0)/kept.length);pace.rows=[];pace.skip=3;
+      if(++pace.trial<(this.mode==='on'?2:3))return;
+      const [late,early,whole]=pace.score,best=early<late*.96?'early':'late';
+      pace.plan=whole<Math.min(late,early)*1.05?'whole':best;pace.trial=-1;pace.rest=NEXT_REST;
+    },
+    plan(){return pace.trial<0?pace.plan:PLANS[pace.trial];},gather:0,build:0,held:null,shown:null,outer:null,stats:{whole:0,first:0,second:0,dropped:0},
     set({mode}={}){if(['auto','on','off'].includes(mode))this.mode=mode;if(this.mode==='off')this.held=null;return this.inspect();},
     note(part,ms){if(Number.isFinite(ms))this[part]+=(ms-this[part])*limit.ease;},
-    wanted(){this.busy=this.gather+this.build>(this.busy?limit.off:limit.on);return this.mode==='on'||this.mode==='auto'&&this.busy;},
+    wanted(){this.busy=this.gather+this.build>(this.busy?limit.off:limit.on);return this.mode==='on'||this.mode==='auto'&&this.busy&&this.plan()!=='whole';},
     // The scene on display can stand in for the new one only in the same place, at nearly the same zoom.
     near(a,b){return!!a&&!!b&&!a.paused&&!b.paused&&a.room===b.room&&a.zone===b.zone&&a.layer===b.layer&&a.width===b.width&&a.height===b.height&&a.dpr===b.dpr&&a.tile===b.tile&&Math.abs(b.zoom/a.zoom-1)<=limit.zoom&&Math.hypot(b.camX-a.camX,b.camY-a.camY)<=limit.camera;},
     forget(){this.held=this.shown=null;},
-    inspect(){return{mode:this.mode,busy:this.busy,held:!!this.held,gather:this.gather,build:this.build,...this.stats};}
+    inspect(){return{mode:this.mode,busy:this.busy,held:!!this.held,gather:this.gather,build:this.build,plan:pace.plan,trial:pace.trial,score:pace.score.slice(),...this.stats};}
   };
   const viewR2091=()=>typeof hooks.viewR2091==='function'&&typeof state.three?.showR2091==='function'?hooks.viewR2091():null;
   function fallback(error){split.forget();state.reason=String(error?.message||error);state.failed=true;state.active='legacy';state.three?.dispose();state.three=null;hooks.overlay(false);hooks.disposeOverlay?.();hooks.notice('Three.js 시험 경로를 시작하지 못해 Legacy를 사용합니다. '+state.reason);}
@@ -2696,21 +2717,26 @@ function createController(hooks,{requested='legacy',fixture=false,requiredThree=
     // Overlays may move the hero or the camera only while the picture is drawn; the second display frame cannot see that place.
     const marks=view?state.three.marksR2091(view.bodies.map((o,i)=>i||o?.x===outer.heroX&&o?.y===outer.heroY?o:null),snapshot.commands):null,steady=!!view&&view.camX===outer.camX&&view.camY===outer.camY&&view.zoom===outer.zoom;
     if(steady&&split.wanted()&&split.shown&&state.active==='three'&&split.near(split.shown.view,view)){
-      split.held={snapshot,commands:snapshot.commands,marks,view};state.three.showR2091({marks:split.shown.marks,view});split.stats.first++;const slide=slideR2091();hooks.slideR2091?.(slide[0],slide[1],0,0);return;
+      split.held={snapshot,commands:snapshot.commands,marks,view};state.three.showR2091({marks:split.shown.marks,view});split.stats.first++;pace.shown++;
+      if(split.plan()==='early'){const drawn=performance.now();state.three.quietR2092=true;try{renderR2091(snapshot,snapshot.commands,true);}finally{if(state.three)state.three.quietR2092=false;}split.note('build',performance.now()-drawn);split.shown={marks,view};split.held.built=true;hooks.slideR2091?.(0,0,0,0);return;}
+      const slide=slideR2091();hooks.slideR2091?.(slide[0],slide[1],0,0);return;
     }
-    renderR2091(snapshot,snapshot.commands,!!marks);split.note('build',performance.now()-gathered);split.shown=marks?{marks,view}:null;split.stats.whole++;hooks.slideR2091?.(0,0,0,0);
+    renderR2091(snapshot,snapshot.commands,!!marks);split.note('build',performance.now()-gathered);split.shown=marks?{marks,view}:null;split.stats.whole++;pace.shown++;hooks.slideR2091?.(0,0,0,0);
   }
   // Second display frame: false when the place changed meanwhile, so that the caller draws a whole picture instead.
   function finishR2091(){
     const held=split.held;split.held=null;if(!held||state.disposed||!state.three||state.failed)return false;
     const view=viewR2091();if(!split.near(held.view,view)){split.stats.dropped++;split.shown=null;return false;}
     const start=performance.now();held.snapshot.commands=held.commands;
-    try{state.three.liveR2091={marks:held.marks,view};renderR2091(held.snapshot,held.commands,true);split.note('build',performance.now()-start);split.shown={marks:held.marks,view:held.view};split.stats.second++;
+    try{
+      if(held.built)state.three.showR2091({marks:held.marks,view});
+      else{state.three.liveR2091={marks:held.marks,view};renderR2091(held.snapshot,held.commands,true);split.note('build',performance.now()-start);split.shown={marks:held.marks,view:held.view};}
+      split.stats.second++;pace.shown++;
       const slide=slideR2091();hooks.slideR2091?.(slide[0],slide[1],slide[0],slide[1]);
     }catch(error){fallback(error);}finally{delete held.snapshot.commands;}
     return true;
   }
-  const controller={bridge,state,initialize,splitR2091:split,frameR2091(drawAll){if(split.held&&finishR2091())return;const view=split.mode==='off'?null:viewR2091(),hero=view?.bodies[0];split.outer=view?{camX:view.camX,camY:view.camY,zoom:view.zoom,heroX:hero?.x,heroY:hero?.y}:null;try{return drawAll();}finally{split.outer=null;}},draw(){if(state.disposed)return;let snapshot;try{snapshot=bridge.capture();}catch(error){fallback(error);if(!requiredThree)legacy.render({generation:-1});return;}if(requiredThree&&snapshot.ready&&(!state.three||state.failed)){hooks.overlay(true);return;}if(requested==='three'&&state.three&&state.three.supported(snapshot)){try{drawThreeR2091(snapshot);state.active='three';hooks.overlay(true);return;}catch(error){fallback(error);}finally{delete snapshot.commands;}}else if(state.active==='three')state.three?.clearScene();state.active='legacy';if(requiredThree&&snapshot.ready){hooks.overlay(true);return;}hooks.overlay(false);legacy.render(snapshot);},dispose(){if(state.disposed)return;state.disposed=true;state.three?.dispose();state.three=null;hooks.disposeVisual?.();hooks.overlay(false);hooks.disposeOverlay?.();},inspect(){return{requested:state.requested,requiredThree,active:state.active,reason:state.reason,failed:state.failed,disposed:state.disposed,legacyFrames:legacy.frames,events:bridge.events.rows.slice(),chunks:state.three?.chunks.inspect()||null,metrics:state.three?.metrics.report()||null,commandScene:state.three?.commands.inspect()||null,spatial:state.three?.inspectSpatial()||null,browserAcceptance:false};}};
+  const controller={bridge,state,initialize,splitR2091:split,frameR2091(drawAll){if(split.held&&finishR2091())return;split.turn(performance.now());const view=split.mode==='off'?null:viewR2091(),hero=view?.bodies[0];split.outer=view?{camX:view.camX,camY:view.camY,zoom:view.zoom,heroX:hero?.x,heroY:hero?.y}:null;try{return drawAll();}finally{split.outer=null;}},draw(){if(state.disposed)return;let snapshot;try{snapshot=bridge.capture();}catch(error){fallback(error);if(!requiredThree)legacy.render({generation:-1});return;}if(requiredThree&&snapshot.ready&&(!state.three||state.failed)){hooks.overlay(true);return;}if(requested==='three'&&state.three&&state.three.supported(snapshot)){try{drawThreeR2091(snapshot);state.active='three';hooks.overlay(true);return;}catch(error){fallback(error);}finally{delete snapshot.commands;}}else if(state.active==='three')state.three?.clearScene();state.active='legacy';if(requiredThree&&snapshot.ready){hooks.overlay(true);return;}hooks.overlay(false);legacy.render(snapshot);},dispose(){if(state.disposed)return;state.disposed=true;state.three?.dispose();state.three=null;hooks.disposeVisual?.();hooks.overlay(false);hooks.disposeOverlay?.();},inspect(){return{requested:state.requested,requiredThree,active:state.active,reason:state.reason,failed:state.failed,disposed:state.disposed,legacyFrames:legacy.frames,events:bridge.events.rows.slice(),chunks:state.three?.chunks.inspect()||null,metrics:state.three?.metrics.report()||null,commandScene:state.three?.commands.inspect()||null,spatial:state.three?.inspectSpatial()||null,browserAcceptance:false};}};
   return controller;
 }
 
