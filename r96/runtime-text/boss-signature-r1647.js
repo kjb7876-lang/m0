@@ -15,7 +15,7 @@ let on=true;try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(typeof 
 const ART=Object.freeze({
  [D+'코어 아래의 검은 뿌리']:{art:'core-root',scale:1.35,tall:1.6},[D+'봉합부인']:{art:'stitched-bouquet',scale:1.35,tall:1.7},[D+'순찰자']:{art:'watchman-step',scale:1.55,tall:1.9},
  [D+'검은 고리']:{art:'rewind-gear',scale:1.35,tall:1.9},[D+'교주의 인장']:{art:'rose-seal',scale:1.5,tall:2.0},
- [D+'상대 초인']:{art:'phase-blade',scale:1.7,tall:1.7},[D+'검은 명령선']:{art:'command-wire',scale:1.3,tall:1.7},[D+'페르소나']:{art:'mirror-twins',scale:1.45,tall:1.8},
+ [D+'상대 초인']:{art:'phase-blade',scale:1.75,tall:1.65},[D+'검은 명령선']:{art:'command-wire',scale:1.3,tall:1.7},[D+'페르소나']:{art:'mirror-twins',scale:1.45,tall:1.8},
  [D+'총지배인']:{art:'choice-shutter',scale:1.45,tall:1.8},[D+'백색 손님']:{art:'frozen-clap',scale:1.6,tall:2.1},[D+'재판관']:{art:'ruler-gavel',scale:1.35,tall:1.6},
  [D+'종이 왕']:{art:'paper-castle',scale:1.6,tall:1.7},[D+'첫 번째 나팔']:{art:'first-horn',scale:1.3,tall:1.6,keep:.5},[D+'백색 사수']:{art:'white-shell',scale:1.35,tall:1.9},
  [D+'스토리텔러']:{art:'ink-hook',scale:1.5,tall:1.7},[D+'일곱 번째 나팔']:{art:'name-sleeve',scale:1.7,tall:1.8},[D+'미카엘라']:{art:'closing-rampart',scale:1.7,tall:1.9},
