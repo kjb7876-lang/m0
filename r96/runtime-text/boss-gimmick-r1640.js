@@ -13,7 +13,7 @@
 // Canonical source; copied to runtime-text by scripts/sync-r99.py.
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_BOSS_GIMMICK_R1640__)return;
-const REV='R1640-boss-gimmick-1',KEY='storyworld.r1640.gimmick',OWNER='boss-gimmick-r1640';
+const REV='R1640-boss-gimmick-2',KEY='storyworld.r1640.gimmick',OWNER='boss-gimmick-r1640';
 const RULE=Object.freeze({delay:.6,life:12,retry:20,tries:4,skip:4,skips:15,hold:3,mul:1.25,quiet:5,
  near:2.3,far:4.5,sight:12,skill:2,shot:14,mark:2,after:.7,uses:3,rest:10,dim:.5,crowd:7,pack:16,shotCap:.35,aim:1.2,step:.9,stand:1.2,standR:1.2,decay:.5,cover:.12,parryStand:.6,
  stagger:.8,staggerGap:6,counter:2,blink:.38,just:.25,emerge:.5,leave:.8,fade:.5,fps:8});
@@ -41,6 +41,8 @@ const artOf=row=>row&&row.art?DATA().ART?.[row.art]||null:null;
 function preload(row){ask(artOf(row).path);if(row.verb!=='cut'&&DATA().ART.pool)ask(DATA().ART.pool.path);}
 // ── 자리 ── 영웅 둘레에서 보스·문·제단·소품과 떨어진 빈 바닥을 고른다. 화면 안, 걸어갈 수 있는 곳 먼저. 두 번째부터는 서로 떨어뜨린다.
 const off=row=>artOf(row)?.off||[0,0];
+/* R1655: 새로 꾸민 맵(사몽 R1620·본편 R1740)의 조형물은 room.props 가 아니라 제 목록에 있다. 천장에 매달린 것(up)은 자리를 막지 않는다 */
+const SETS=['__STORYWORLD_SAMONG_SET_R1620__','__STORYWORLD_STORY_SET_R1740__'];
 /* 화면 위에 떠 있는 것들(보스 체력 막대·단추·길잡이·체력 상자)의 자리를 그림 좌표로. 휴대폰은 화면이 낮아 물건과 이름이 그 뒤로 들어가기 쉽다. 크기를 재는 일은 1초에 한 번 */
 const PANELS=['bossbar','mobileMapR74','navCompassR100','touchActionsR100','mobileSettingsR63','heroCard'];let panels=[],panelsAt=-1e9;
 const boxes=els=>G(()=>{const g=document.getElementById('stage'),b=g&&g.getBoundingClientRect();if(!b||!(b.width>0&&b.height>0))return [];const kx=W/b.width,ky=H/b.height;
@@ -53,7 +55,7 @@ function titled(x,y,w,k){const el=G(()=>document.getElementById('moodBannerR123'
 /* 글자 한 줄(가운데 x, 밑줄 y, 너비 w)이 위쪽 막대 뒤로 들어가면 막대 바로 아래로 내린다 */
 function under(x,y,w,k){for(const q of screen())if(q[1]<H*.2&&q[2]-q[0]>W*.25&&x-w/2<q[2]&&x+w/2>q[0]&&y-13*k<q[3]+10)y=q[3]+10+13*k;return y;}
 function place(row,e){const p=player,r=room,st=row.verb==='stand',[ox,oy]=off(row),need=row.n,minBoss=st?3:2.2,space=need>3?1.9:2.6,list=[];
- const keep=[r.objective,r.altar,...(r.exploration?.worldR74?.doors||[])].filter(q=>q&&fin(q.x)&&fin(q.y)),things=(r.props||[]).filter(q=>q&&!q.r1640&&q.visible!==false&&!q.terrainWall&&!q.r303Hide&&(q.solid||q.height>40)&&fin(q.x)&&fin(q.y)).concat((r.enemies||[]).filter(q=>q&&q!==e&&q.stationary&&alive(q)&&fin(q.x)&&fin(q.y)).map(q=>({x:q.x,y:q.y,height:90}))).concat(G(()=>window.__STORYWORLD_VISUAL_R92__.lightPoints(),[]).map(q=>({x:q.x,y:q.y,height:86})));/* 제자리에 서 있는 적(소환진 검은기둥)과 방에 세운 등불·촛대(R92 목록)도 조형물처럼 물건을 가린다 */
+ const keep=[r.objective,r.altar,...(r.exploration?.worldR74?.doors||[])].filter(q=>q&&fin(q.x)&&fin(q.y)),things=(r.props||[]).filter(q=>q&&!q.r1640&&q.visible!==false&&!q.terrainWall&&!q.r303Hide&&(q.solid||q.height>40)&&fin(q.x)&&fin(q.y)).concat((r.enemies||[]).filter(q=>q&&q!==e&&q.stationary&&alive(q)&&fin(q.x)&&fin(q.y)).map(q=>({x:q.x,y:q.y,height:90}))).concat(G(()=>window.__STORYWORLD_VISUAL_R92__.lightPoints(),[]).map(q=>({x:q.x,y:q.y,height:86})),SETS.flatMap(k=>(G(()=>window[k].rowsOf(r).rows,null)||[]).filter(q=>q&&q.height>40&&!(q.up>=40)&&fin(q.x)&&fin(q.y))));/* 제자리에 서 있는 적(소환진 검은기둥)과 방에 세운 등불·촛대(R92 목록)도 조형물처럼 물건을 가린다 */
  const doors=(r.exploration?.worldR74?.doors||[]).filter(q=>q&&fin(q.x)&&fin(q.y));/* 화면에서 바로 아래쪽 3.4칸 안에 선 벽·문은 키가 커서 물건을 가린다. 가까울수록 많이 */
  const hide=(x,y)=>{let v=0;for(let d=.3;d<3.4;d+=.15)if(blocked(x+d,y+d,.07)){v=3.6-d;break;}for(const o of doors){const d=o.axis==='x'?o.x-x:o.y-y,side=o.axis==='x'?y+d-o.y:x+d-o.x;if(d>0&&d<3.4&&Math.abs(side)<2.6)v=Math.max(v,3.6-d);}return v;};
  const w=G(()=>W,960),h=G(()=>H,540),half=Math.max(30*zoom,name(row).length*7.5*clamp(zoom,.8,1.3)),ax=e.x-p.x,ay=e.y-p.y,al=Math.hypot(ax,ay)||1;
@@ -78,8 +80,8 @@ function spawn(t){const a=act,at=place(a.row,a.e);if(!at.length){/* 둘 자리�
 function retry(a,t){const b=rec(a.e);if(++b.tries<RULE.tries){b.fired=a.stage-1;b.wait=t+RULE.retry;}}
 function leave(a,t,sec){for(const s of a.spots){s.end=t+sec;gone.push(s);}act=null;aim=null;shots.length=0;NAV()?.clear?.(OWNER);}
 function solve(forced){const a=act;if(!a||a.phase!=='live')return false;const t=T();if(a.dream)return cleared(a,t,true);for(const s of a.spots)if(s.broke==null)s.broke=t;leave(a,t,RULE.leave);stats.solved++;if(forced)stats.forced++;const b=rec(a.e);b.wait=t+RULE.hold+1;b.tries=0;
- const at=a.row.crowd?a.spots[0]:a.e;if(a.row.crowd)near(at).forEach(q=>hold(q,RULE.hold,RULE.mul));else hold(a.e,RULE.hold,RULE.mul);snd('parry');if(a.row.crowd||window.__STORYWORLD_BOSS_STAGE_R1641__?.inspect().prefs.on!==true)G(()=>floatText('빈틈',at.x,at.y-.4,'#f3dfa8'));/* 보스전 연출이 켜져 있으면 그쪽이 머리 위에 남은 시간과 함께 띄운다 */emit('solve',{e:a.e,row:a.row,stage:a.stage});return true;}
-/* 보스가 없는 고비: 부순 물건에서 가까운 적부터 */
+ const at=a.row.crowd?a.spots[0]:a.e;if(a.row.crowd)near(at).forEach(q=>hold(q,RULE.hold,RULE.mul));else{hold(a.e,RULE.hold,RULE.mul);if(a.row.thralls)near(a.e).forEach(q=>{if(q!==a.e&&a.row.thralls.test(String(q.nativeId||'')))hold(q,RULE.hold,1);});}snd('parry');if(a.row.crowd||window.__STORYWORLD_BOSS_STAGE_R1641__?.inspect().prefs.on!==true)G(()=>floatText('빈틈',at.x,at.y-.4,'#f3dfa8'));/* 보스전 연출이 켜져 있으면 그쪽이 머리 위에 남은 시간과 함께 띄운다 */emit('solve',{e:a.e,row:a.row,stage:a.stage});return true;}
+/* 그 자리에서 가까운 적부터(보스가 없는 고비는 부순 물건, 부리는 몹이 있는 보스는 보스 곁) */
 const near=c=>(G(()=>room.enemies,[])||[]).filter(q=>alive(q)&&gap(q,c)<=RULE.crowd).sort((a,b)=>gap(a,c)-gap(b,c)).slice(0,RULE.pack);
 function miss(t){const a=act;for(const s of a.spots)if(s.broke==null)s.fade=t;stats.missed++;retry(a,t);leave(a,t,RULE.fade);emit('miss',{e:a.e,row:a.row,stage:a.stage});}
 const name=row=>row.label+' '+DATA().VERBS[row.verb];

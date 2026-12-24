@@ -12,7 +12,7 @@
 // Canonical source; copied to runtime-text by scripts/sync-r99.py.
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_BOSS_GIMMICK_DATA_R1640__)return;
-const REV='R1643-data-1';
+const REV='R1655-data-1';
 const VERBS=Object.freeze({cut:'베기',step:'밟기',stand:'서기'});
 const AT=Object.freeze([.65,.3]),since=new WeakMap();
 const row=(ids,verb,label,tone,lines,more)=>Object.freeze({ids:Object.freeze([].concat(ids)),verb,label,tone,lines:Object.freeze(lines),n:1,...more});
@@ -77,6 +77,10 @@ const ROWS=Object.freeze({
  cult06:row('c106-mid','cut','합일 회로','#B05A4A',['우리가 침투 전에 세웠던 목표는','적그리스도의 소환이 끝나기 전에','내가 무엇을 하러 들어왔는지조차','지금 당장 분명한 일은 교주를'],{art:'unioncircuit'}),
  cult03:row('c103-boss','cut','지키는 회로','#D0B060',['두 사람은 내가 가까이 다가가도','황금빛 형태의 탄막이','나 역시 이곳에서 허무하게','나는 겹겹이 쳐진 방벽을 정면으로'],{art:'goldcircuit'}),
  cult04:row('c104-boss','cut','공간의 매듭','#B02A3A',['최종 제단에 선 교주가','이전 구역에서 따로따로 맞섰던','교주가 당황한 기색으로','조금 전까지만 해도 그 근처에 닿지조차'],{art:'spaceknot'})});
+/* R1655 잠들지 못하는 마을: 지역 보스가 없어 비어 있던 곳. 싸움의 주인공은 주민들을 실로 끄는 중간보스 '꼭두각시 실안개'(R981)다.
+ *  thralls = 그 보스가 부리는 몹의 이름표. 실을 끊으면 보스 곁의 이들도 빈틈 동안 함께 멈춘다(더 아프게 맞지는 않는다: 정본의 "죄 없는 주민들") */
+const MORE=Object.freeze({
+ last302:row('mb-last302-v31231','cut','당겨진 실','#C8B696',['마치 보이지 않는 실에 끌리는 것처럼','그 몸들을 조종하는 힘이 어디서 오는지','정작 얼굴은 그 사나운 움직임을','죄 없는 주민들을 베어 넘기며'],{art:'strungpost',thralls:/^l302-e[13]$/})});
 // ── 물건 그림 ── 블렌더로 만들어 손으로 칠한 듯 다듬은 시트(제작 기록 qa/r1640/art). 칸 384px, 6열 4행 = 솟기 0~5 · 가만히 6~13 · 부서지기 14~23.
 //  scale = 칸 한 변이 덮는 게임 칸 수, (px,py) = 바닥에 닿는 점, top = 그 점에서 꼭대기까지(칸), off = 물건을 서는 자리 뒤로 물리는 거리.
 //  pool = 밟기·서기 자리 밑에 까는 따뜻한 빛(칸 192px, 같은 24칸 순서). 표의 art 이름이 여기 없으면 그 보스의 기믹은 꺼져 있다.
@@ -98,6 +102,7 @@ const ART=Object.freeze({
  ampoule:A('ampoule',2.2,183.3,228.3,0.63),
  glasssnake:A('glasssnake',2.35,192.0,307.4,1.45),
  plates:A('plates',1.75,192.0,277.2,0.91),
+ strungpost:A('strungpost',2.95,192.0,294.0,1.96),
  threads:A('threads',2.62,187.6,334.4,2.14),
  coin:A('coin',1.85,192.0,349.6,1.4),
  brazier:A('brazier',2.2,192.0,319.0,1.05,[-.55,-.55]),
@@ -205,9 +210,9 @@ const progress=()=>{try{const s=window.__STORYWORLD_SAMONG_R103__.state();return
 /* crowd: 몰려오는 적 전체를 체력(남은 처치 수) 하나짜리 상대로 본다. 방의 적 목록에는 넣지 않는다 */
 const packs=new WeakMap();
 function pack(r){try{const n=+window.__STORYWORLD_SAMONG_ZONES_R115__.zone(r.samongR103.zone).goal.kills||0,left=n-(+window.__STORYWORLD_SAMONG_R103__.state().kills||0);if(!(n>0&&left>0)||r.samongR103.portal)return null;let e=packs.get(r);if(!e)packs.set(r,e={id:'r1643:crowd',crowd:true});e.x=player.x;e.y=player.y;e.maxHp=n;e.hp=left;return e;}catch(_){return null;}}
-window.__STORYWORLD_BOSS_GIMMICK_DATA_R1640__=Object.freeze({revision:REV,VERBS,ROWS,DREAM,HOW,ART,progress,
+window.__STORYWORLD_BOSS_GIMMICK_DATA_R1640__=Object.freeze({revision:REV,VERBS,ROWS,MORE,DREAM,HOW,ART,progress,
  /* 방(room)을 주면 이야기 층은 지역 id, 사몽 층은 구역 id 로 찾는다. 글자를 주면 이야기 지역 */
- rowOf:q=>{const d=q&&typeof q==='object',T=d&&q.layer==='DREAM'?DREAM:ROWS,k=!d?q:T===DREAM?q.samongR103?.zone:q.id;return Object.prototype.hasOwnProperty.call(T,k)?T[k]:null;},
+ rowOf:q=>{const d=q&&typeof q==='object',T=d&&q.layer==='DREAM'?DREAM:ROWS,k=!d?q:T===DREAM?q.samongR103?.zone:q.id,has=t=>Object.prototype.hasOwnProperty.call(t,k);return has(T)?T[k]:T===ROWS&&has(MORE)?MORE[k]:null;},
  /* 지금 보여 줄 단계(0 없음 · 1 첫 번째 · 2 두 번째). 기믹과 전환 연출이 같은 순간에 나오도록 둘 다 여기에 묻는다. since 는 after 를 쓰는 보스의 싸움이 시작된 시각 */
  stageOf(row,e,f,on,t){if(row.steps)return +progress().stmt||0;if(row.hold){const h=+progress().holdT||0;return row.hold.filter(v=>h>=v).length;}const at=row.at||AT;if(row.after){const s=since.get(e);if(!on)since.delete(e);else if(s===undefined||t<s-.5)since.set(e,t);}
   if((e.r205Enraged&&at[1]>0)||f<=at[1])return 2;return f<=at[0]||(row.after&&since.has(e)&&t-since.get(e)>=row.after)?1:0;},

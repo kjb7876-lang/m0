@@ -37558,6 +37558,11 @@
       "sha256": "79c2108756c24ef9af1bfb6ccf75b8fa4ae7f261df0523679e949177beaa7c2e"
     },
     {
+      "path": "assets/r1640/strungpost.webp",
+      "bytes": 450604,
+      "sha256": "60832e8b8016bbba61f4dce0255591fce17e90db5a1860041be54babdb0260a1"
+    },
+    {
       "path": "assets/r1640/teapot.webp",
       "bytes": 424120,
       "sha256": "53fcb144839a4823a96d1092b69bbe1cbbc39e5cdb32c10a5fef3f1f5cee4a5e"
@@ -92299,13 +92304,13 @@
     },
     {
       "path": "boss-gimmick-data-r1640.js",
-      "bytes": 27188,
-      "sha256": "a5bdefa2f7e510101383e1a4f8477e98d2250d67df2cb0d6287e0892acb91ccd"
+      "bytes": 28002,
+      "sha256": "91b8e94d48db8f349370ba4cdd92af1fca051fcf8dc222629fbf6019a7c6f2ae"
     },
     {
       "path": "boss-gimmick-r1640.js",
-      "bytes": 42845,
-      "sha256": "ad9526dbeb2c6d08cc205e1eb371617435eed57203c636cd47c1af414a2d359c"
+      "bytes": 43403,
+      "sha256": "d484cfe0437cf4fe5d298bbf87f01b15524cf09d5eaadefc2fbf96a5cb297882"
     },
     {
       "path": "boss-identity-r1346.js",
@@ -94364,8 +94369,8 @@
     },
     {
       "path": "midboss-puppet-r981.js",
-      "bytes": 10677,
-      "sha256": "be18dc7734aa236a945be7137f0fc4cb33c00d3d03b44a4f32c5098e42a38966"
+      "bytes": 11079,
+      "sha256": "77c63c20a89d5f715ea5e318df79ac1b0723efb4654cc79376be593cb61dbf81"
     },
     {
       "path": "mob-2d-consistency-r1349-data.js",
@@ -96383,8 +96388,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 19276,
-  "totalBytes": 2607612360,
+  "fileCount": 19277,
+  "totalBytes": 2608064738,
   "webHTMLSha256": "181bf4e434d3da11c5ca82835485eef5c4513b780cc7e1377b27167f7a7149ee",
   "largest": [
     {

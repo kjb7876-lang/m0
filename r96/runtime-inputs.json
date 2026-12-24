@@ -18486,7 +18486,8 @@
     "assets/r1647/frost-thorns.webp",
     "assets/r1647/sealed-ledger.webp",
     "assets/r1647/strung-puppet.webp",
-    "assets/r1647/blackened-core.webp"
+    "assets/r1647/blackened-core.webp",
+    "assets/r1640/strungpost.webp"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -19561,5 +19562,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "252cce87522f1cf6c6844746ffed38329f73f58e68be3d9580e2f600dcdbb941"
+  "runtimeManifestSHA256": "badf3191b512dc3053ffcc2c13b0abe8ae8b9ecaac15e1f991fbdef9a1bec9e2"
 }
