@@ -44,7 +44,7 @@ def gardengate():
     [rosehead((q*W,.26,z),(q*.2,1,.2),*m[i%2],.10,i+9) for i,(q,z) in enumerate(((-1,1.45),(1,1.60),(-1,.95),(1,1.05)))]
 def picket(k=0):
     """흰 말뚝 울타리 한 토막: 0 장미가 넘어온다 1 두 살이 빠져 실로 묶었다. 너비 2.4"""
-    w=WHT('pw');n=11;miss=(4,7) if k else ();[box(2.40,.045,.075,(0,-.035,z),w,.006) for z in(.28,.72)];[box(.09,.09,1.10,(q*1.16,-.02,0),w,.012) or lathe([(.045,0),(.075,.04),(.05,.10),(0,.12)],(q*1.16,-.02,1.10),w,14) for q in(-1,1)]
+    w=WHT('pw');n=11;miss=(4,7) if k else ();[box(2.40,.045,.075,(0,-.035,z),w,.006) for z in(.28,.72)];[(box(.09,.09,1.10,(q*1.16,-.02,0),w,.012),box(.13,.13,.035,(q*1.16,-.02,1.10),w,.006),lathe([(.03,0),(.062,.05),(.045,.10),(0,.125)],(q*1.16,-.02,1.13),w,14)) for q in(-1,1)]
     for i in range(n):
         if i in miss: continue
         x=-.98+i*.196;h=.86+.06*math.cos((i-5)*.6);prism([(x-.060,.05),(x+.060,.05),(x+.060,h),(x,h+.10),(x-.060,h)],.035,(0,.01,0),w,.004,axis='y')
@@ -153,6 +153,7 @@ def lanereel():
         x=-.64+.16*j
         for i in range(17): a=i*.3696+j*.18;R=.40;cyl(.058,.115,(x-.057,R*math.cos(a),.92+R*math.sin(a)),C_[(i//3+j)%3],10,axis='x') if 0 else solid(ell((x,R*math.cos(a),.92+R*math.sin(a)),(.066,.066,.066)),(x-.08,R*math.cos(a)-.08,.84+R*math.sin(a)),(x+.08,R*math.cos(a)+.08,1.0+R*math.sin(a)),.022,C_[(i//4+j)%3],'b',0) if math.cos(a)>-.35 else None
     P=[(.62,.44,.86),(.66,.52,.45),(.66,.66,.09),(.50,.95,.07),(.10,1.10,.07),(-.35,.98,.07),(-.72,1.12,.07),(-1.05,1.38,.07)];Q=np.array(bez(P,14)) if 0 else None
+    tube(P,.024,C('lrr',(.30,.29,.27),.8),7,3)
     d=np.array(P);L=np.r_[0,np.cumsum(np.linalg.norm(np.diff(d,axis=0),axis=1))]
     for i,t in enumerate(np.arange(0,L[-1],.135)): c=np.array([np.interp(t,L,d[:,k]) for k in range(3)]);solid(ell(tuple(c),(.064,)*3),c-.08,c+.08,.020,C_[(i//4)%3],'b',0)
 def kickboards():

@@ -39,10 +39,10 @@
 | assets/r1620/atlas/reset126.webp | 조형물 묶음 9점 | 704×832, 52,256 B | 53f6cfd28e04fc1f | P-G |
 | assets/r1620/atlas/reset127.webp | 조형물 묶음 11점 | 960×872, 145,212 B | 198dc6a01f7b993e | S-01-B |
 | assets/r1620/atlas/reset128.webp | 조형물 묶음 13점 | 704×704, 84,794 B | 5801481b28dfd4ad | S-01-D |
-| assets/r1620/atlas/reset129.webp | 조형물 묶음 14점 | 832×840, 132,970 B | 7136c3195ddca9e5 | S-01-G |
+| assets/r1620/atlas/reset129.webp | 조형물 묶음 14점 | 832×860, 134,608 B | ca5b1b917179b579 | S-01-G |
 | assets/r1620/atlas/reset13.webp | 조형물 묶음 14점 | 768×836, 83,536 B | 2bab5b4f280739d5 | RD-5, RD-7 |
 | assets/r1620/atlas/reset130.webp | 조형물 묶음 10점 | 1024×1100, 137,040 B | 57f2d3365c2e0e6a | S-02-B |
-| assets/r1620/atlas/reset131.webp | 조형물 묶음 15점 | 704×740, 111,970 B | c7a67d216145b013 | S-02-D |
+| assets/r1620/atlas/reset131.webp | 조형물 묶음 15점 | 704×740, 112,298 B | 4439e4786a67a36b | S-02-D |
 | assets/r1620/atlas/reset132.webp | 조형물 묶음 9점 | 768×872, 93,924 B | 57002432d66d8e99 | S-02-G |
 | assets/r1620/atlas/reset133.webp | 조형물 묶음 5점 | 384×428, 23,574 B | afc2f9c9e1e3e652 | P-D, P-G, S-01-B |
 | assets/r1620/atlas/reset14.webp | 조형물 묶음 13점 | 768×824, 83,304 B | 3ecdd9d93ce28fef | RC-1, S03-3 |
