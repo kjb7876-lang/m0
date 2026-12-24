@@ -214,6 +214,8 @@ function addImage(path,role=''){
   try{im=new Image();if(location.protocol!=='file:')im.crossOrigin='anonymous';im.decoding='async';
    await new Promise((resolve,reject)=>{const timer=setTimeout(()=>{im.onload=im.onerror=null;const e=Error('이미지 시간 초과: '+path);e.name='TimeoutError';reject(e)},24000);im.onload=()=>{clearTimeout(timer);im.onload=im.onerror=null;resolve()};im.onerror=()=>{clearTimeout(timer);im.onload=im.onerror=null;reject(Error('이미지를 읽지 못함: '+path))};im.src=source});
    if(im.decode&&!decodeWastedR1710()){stage='decode';await im.decode();}stage='dimensions';if(!im.naturalWidth||!im.naturalHeight)throw Error('이미지 크기 0: '+path);
+   // R1719: 싸우다 처음 부른 그림은 뒤에서 풀어 그래픽 카드에 올린 뒤에 쓰게 한다(많아야 0.6초). 바로 쓰면 다음 장면에 주 스레드가 푸느라 한 장에 최대 33ms 선다.
+   try{await window.__STORYWORLD_DECODE_AHEAD_R1714__?.prepare?.(im,path);}catch(_){}
    row.image=im;row.ready=true;assets.get(path).loaded=true;row.crop=imageCrop(im);return row;
   }catch(e){last=e;const detail={path,source:safeImageURL153(source),page:safeImageURL153(location.href),baseURI:safeImageURL153(document.baseURI||location.href),protocol:location.protocol,stage,attempt:attempt+1,errorClass:e?.name||'Error',width:im?.naturalWidth||0,height:im?.naturalHeight||0,crossOrigin:im?.crossOrigin||null,cause:stage==='load'?'Image error event does not identify missing file, access policy or corrupt bytes':stage};row.attempts153.push(detail);if(e&&typeof e==='object')e.imageDiagnostic153=detail;if(attempt<2)await new Promise(r=>setTimeout(r,200));}
  }row.error=String(last);assets.get(path).failed=true;throw last})();row.promise.catch(()=>{});return row;

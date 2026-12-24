@@ -39,6 +39,7 @@ const VC=new WeakMap();let scanBudget=6;
  // R1172(사용자 2026-11-18 "사몽 적의 피격 위치를 찾을 때 발생하는 픽셀 판독 지연"): 적 그림 불투명 사각형을 R115·R259 가 한 캐시로 같이 쓴다.
  //  알파를 안 바꾸는 필터의 색 사본(spriteTintCache3 등, 32칸이라 밀려나면 새 캔버스)은 경로·크기로 묶고, 잴 때는 사본 대신 원본 그림을 읽어 캔버스 되읽기를 피한다.
  const SAFE=/^\s*(?:none|(?:(?:brightness|contrast|saturate|grayscale|hue-rotate|sepia|invert)\([^()]*\)\s*)+)?\s*$/i,N=40;
+ const AHEAD=()=>window.__STORYWORLD_DECODE_AHEAD_R1714__,canRead=im=>{const A=AHEAD();return !A?.ready||A.ready(im);},readTo=(g,...a)=>{const A=AHEAD();if(A?.read)A.read(g,...a);else g.drawImage(...a);};/* R1718: 아직 안 풀린 그림은 뒤에서 풀릴 때까지 '아직 모름'으로 지나간다 */
  const OBJ=new WeakMap(),PATH=new Map(),st={hits:0,scans:0,fromBase:0};let cv=null;
  const isCanvas=im=>typeof im?.getContext==='function';
  const baseOf=p=>{try{const b=typeof readyImage==='function'?readyImage(p)?.image:null;return b&&!isCanvas(b)&&b.complete!==false&&(b.naturalWidth||b.width)?b:null;}catch(_){return null;}};
@@ -48,8 +49,8 @@ const VC=new WeakMap();let scanBudget=6;
   if(p){let m=PATH.get(p);if(!m){if(PATH.size>600)PATH.clear();m=new Map();PATH.set(p,m);}return{m,src:base||im};}
   let m=OBJ.get(im);if(!m){m=new Map();OBJ.set(im,m);}return{m,src:im};}
  function box(im,sx,sy,sw,sh,take){const{m,src}=slot(im),k=Math.round(sx)+','+Math.round(sy)+','+Math.round(sw)+','+Math.round(sh);if(m.has(k)){st.hits++;return m.get(k);}
-  if(typeof document==='undefined'||!take())return null;let b={x0:0,y0:0,x1:1,y1:1};
-  try{cv??=document.createElement('canvas');cv.width=N;cv.height=N;const g=cv.getContext('2d',{willReadFrequently:true});g.clearRect(0,0,N,N);g.drawImage(src,sx,sy,sw,sh,0,0,N,N);
+  if(typeof document==='undefined'||!canRead(src)||!take())return null;let b={x0:0,y0:0,x1:1,y1:1};
+  try{cv??=document.createElement('canvas');cv.width=N;cv.height=N;const g=cv.getContext('2d',{willReadFrequently:true});g.clearRect(0,0,N,N);readTo(g,src,sx,sy,sw,sh,0,0,N,N);
    const d=g.getImageData(0,0,N,N).data;let x0=N,y0=N,x1=-1,y1=-1;for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(d[(y*N+x)*4+3]>40){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
    if(x1>=0)b={x0:x0/N,y0:y0/N,x1:(x1+1)/N,y1:(y1+1)/N};st.scans++;if(src!==im)st.fromBase++;}catch(_){}
   if(m.size>2000)m.clear();m.set(k,b);return b;}

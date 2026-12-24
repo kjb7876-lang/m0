@@ -99,9 +99,10 @@ function infoFromRGB(r,g,b){const q=hsv(r,g,b);return {hue:q.h,chroma:q.c,lum:LU
 function infoFromKey(path){if(FILEPATH.test(path))return null;const m=TRIPLE.exec(path);if(!m)return null;const r=+m[1],g=+m[2],b=+m[3];if(r>255||g>255||b>255)return null;return infoFromRGB(r,g,b);}
 // ② 그림을 16×16 으로 줄여 색 있는 화소의 평균 색상을 잰다(시트마다 한 번, 한 프레임에 몇 장까지만)
 let probe=null,probeCtx=null,budget=0;const SAMPLE=16,PER_FRAME=6;
+const AHEAD=()=>window.__STORYWORLD_DECODE_AHEAD_R1714__,canRead=im=>{const A=AHEAD();return !A?.ready||A.ready(im);},readTo=(g,...a)=>{const A=AHEAD();if(A?.read)A.read(g,...a);else g.drawImage(...a);};/* R1718: 아직 안 풀린 그림은 뒤에서 풀릴 때까지 '아직 모름'으로 지나간다 */
 function sample(img){try{if(typeof document==='undefined')return null;
   if(!probe){const c=document.createElement('canvas');if(!c||typeof c.getContext!=='function')return null;c.width=SAMPLE;c.height=SAMPLE;probe=c;probeCtx=c.getContext('2d',{willReadFrequently:true});}
-  if(!probeCtx)return null;probeCtx.clearRect(0,0,SAMPLE,SAMPLE);probeCtx.drawImage(img,0,0,SAMPLE,SAMPLE);const d=probeCtx.getImageData(0,0,SAMPLE,SAMPLE).data;
+  if(!probeCtx)return null;probeCtx.clearRect(0,0,SAMPLE,SAMPLE);readTo(probeCtx,img,0,0,SAMPLE,SAMPLE);const d=probeCtx.getImageData(0,0,SAMPLE,SAMPLE).data;
   let sx=0,sy=0,sw=0,sc=0,sl=0,sa=0;
   for(let i=0;i<d.length;i+=4){const a=d[i+3]/255;if(a<.04)continue;const r=d[i],g=d[i+1],b=d[i+2],v=Math.max(r,g,b)/255;if(v<.06)continue;const q=hsv(r,g,b),w=a*v,wc=w*q.c,t=q.h*Math.PI/180;
    sx+=Math.cos(t)*wc;sy+=Math.sin(t)*wc;sw+=wc;sc+=q.c*w;sl+=LUM(r,g,b)*w;sa+=w;}
@@ -111,7 +112,7 @@ const infoByPath=new Map(),infoByImage=new WeakMap();
 // 돌려주는 값: 정보 객체, null(색을 모름), undefined(이번 프레임은 재기 예산이 없어 다음에)
 function infoOf(c,path){if(path){const hit=infoByPath.get(path);if(hit!==undefined)return hit;}
  let info=path?infoFromKey(path):null;
- if(!info){const img=c.image;if(img&&typeof img==='object'){const h=infoByImage.get(img);if(h!==undefined)info=h;else{if(budget<=0){stats.deferred++;return undefined;}budget--;info=sample(img);infoByImage.set(img,info);}}}
+ if(!info){const img=c.image;if(img&&typeof img==='object'){const h=infoByImage.get(img);if(h!==undefined)info=h;else{if(budget<=0||!canRead(img)){stats.deferred++;return undefined;}budget--;info=sample(img);infoByImage.set(img,info);}}}
  if(path){if(infoByPath.size>900)infoByPath.clear();infoByPath.set(path,info);}return info;}
 // ---- 예외 등록 ----
 const ROLES=['keep','white','ink','red'],rules=[];
