@@ -34794,28 +34794,28 @@
     },
     {
       "path": "assets/r1590/u201-boss-war-manager.glb",
-      "bytes": 962164,
-      "sha256": "3e9924dff1939df2c4a8c08b241408a48ea665c0c1e9003a48a435e52a20fd98"
+      "bytes": 961804,
+      "sha256": "199b41f3d297d313d382c4fe862513002827039f3e63c896791fcad7105e7081"
     },
     {
       "path": "assets/r1590/u202-boss-mercy-corrector.glb",
-      "bytes": 811016,
-      "sha256": "74ff093703dd1d82a6e843a6c9cfc94c86b50282dc88aa8c2e7fa1f86bd2e1a2"
+      "bytes": 802776,
+      "sha256": "0002803d7202e07b544d4d7b7d1c0e961b01bee74ec6102614f04f2675c98b3e"
     },
     {
       "path": "assets/r1590/u204-boss-memory-censor.glb",
-      "bytes": 933544,
-      "sha256": "3079c1fb561b33a49227f2d658c3229bdff77b5ac73a0e68a0f003534c2cd826"
+      "bytes": 923620,
+      "sha256": "32cef2bb960fe53134b9f9f22ae02c72e5bed977307250fb7e59143d0f14aa77"
     },
     {
       "path": "assets/r1590/u205-boss-reversal-admin.glb",
-      "bytes": 639100,
-      "sha256": "1d8402b72f1b9da8afd3dd7a8748bc4af382b0968586be1d1668c6d79f832586"
+      "bytes": 638292,
+      "sha256": "49a7a2f629a860a646512f67da721df6f8259f58e856c08ad91b805d12e8c090"
     },
     {
       "path": "assets/r1590/u206-boss-migration-core.glb",
-      "bytes": 716972,
-      "sha256": "1bcbcd1d3f4ceb1969b820e971f8b446f8cb19755e9029270f32c16101b660f3"
+      "bytes": 716824,
+      "sha256": "192d7d060795bba6924572a79ee59458823976ed0bce5beed964f8e2126f1323"
     },
     {
       "path": "assets/r1600/lauren-3d.glb",
@@ -89295,7 +89295,7 @@
     {
       "path": "boss3d-kinds-c.js",
       "bytes": 2893,
-      "sha256": "3761db507cee1ba33e6fd708bca02b1d067a07b821b5c8211f5557130c68889e"
+      "sha256": "b7a3e19554be90246aa6d354ab2598ce0630cbee615657c4aa60911f205ae0f7"
     },
     {
       "path": "boss3d-kinds-d.js",
@@ -93209,7 +93209,7 @@
     }
   ],
   "fileCount": 18641,
-  "totalBytes": 2534485887,
+  "totalBytes": 2534466407,
   "webHTMLSha256": "6e3dea910d707968883cba7259e91cab08a8d78eb5e7e640879f7ac5059a2a35",
   "largest": [
     {

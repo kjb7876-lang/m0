@@ -27,17 +27,17 @@ BA=dict(hip=(450,600),waist=(455,540),chest=(440,430),neck=(440,380),top=(435,27
   hem=[(310,700),(420,880),(490,920),(590,945),(820,870)],cp=[[(400,490),(340,560),(300,610)],[(540,540),(620,500),(710,575)]]))
 
 CUT=dict(FA=['wpn'])
-PIECE={('FA','body'):dict(qsrc=[[(462,470),(548,430),(552,560),(440,580)],[(560,385),(650,400),(690,440),(620,450),(560,430)]])}   # 창날이 가린 어깨와 가슴은 가슴의 엮은 끈 결로 메운다(얼굴 눈알 결이 옮겨 오지 않게)
-MOVE=dict(CAST='raise',armW=.5,SWING=dict(F=(-46,-66,-60)))
-LIM={('FP','wpn'):85.,('FP','handR'):40.,('FA','armR'):7.,('FA','foreR'):6.,('FA','handR'):3.}
+MOVE=dict(CAST='raise',armW=.5,BOW=dict(S=.62),HEADUP=9.,SWING=dict(F=(-46,-66,-60)))
+LIM={('FA','armR'):7.,('FA','foreR'):6.,('FA','handR'):3.}
 
 def _cape(*q):
     def f(B,v,p,own,o):
         import bk
         k=B.J[v]['PX']/400;return dict(under=[bk.quad(a,b,w0*k,w1*k) for a,b,w0,w1 in q],dark=.8)
     return f
-PIECE={('S','cape'):_cape(((640,440),(735,618),16,24)),('F','cape'):_cape(((648,452),(706,590),16,22))}
-HANDDIR=0
+PIECE={('S','cape'):_cape(((640,440),(735,618),16,24)),('F','cape'):_cape(((648,452),(706,590),16,22)),
+  ('FA','body'):dict(qsrc=[[(462,470),(548,430),(552,560),(440,580)],[(560,385),(650,400),(690,440),(620,450),(560,430)]])}   # 창날이 가린 어깨와 가슴은 가슴의 엮은 끈 결로 메운다(얼굴 눈알 결이 옮겨 오지 않게)
+
 SLIVER=0
-GAMEROW=dict(kid='warmanager',file='u201-boss-war-manager',size='023-stage4-war-manager|u201-mid',art='assets/r1395/023-stage4-war-manager/walk_side6.webp',fit=2.08)
-SHEET=dict(a1='창 내려찍기',a2='크게 치켜들어 내려찍기',c='창 세워 부르기',mspan=3.9,mcy=1.12)
+GAMEROW=dict(kid='warmanager',file='u201-boss-war-manager',size='023-stage4-war-manager|u201-mid',art='assets/r1395/023-stage4-war-manager/walk_side6.webp',fit=2.00)
+SHEET=dict(a1='창 내려찍기',a2='크게 치켜들어 내려찍기',c='창 세워 부르기')

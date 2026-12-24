@@ -36,13 +36,13 @@ def ball(o={}):
             K9=[(0,{v:1},{}),(.14,{v:1},N(y=-.055,hips=-3*q,**up(v,-9,-9))),(.36,{v:1},N(y=h*.55,x=-.02,hips=5*q,**up(v,9,9))),(.62,{v:1},N(y=h*.95,x=-.03,hips=8*q,**up(v,20,20))),(.86,{v:1},N(y=h*1.05,x=-.03,hips=9*q,**up(v,24,24))),(.92,{v:1},N(y=h*.86,x=0,hips=3*q,**up(v,18,18))),(REL,{v:1},N(y=-gap,x=.03*q,hips=-7*q,**up(v,-15,-15))),(1.04,{v:1},N(y=-gap*1.1,x=.03*q,hips=-9*q,**up(v,-18,-18))),(1.16,{v:1},N(y=.05,x=.02*q,hips=4*q,**up(v,8,6))),(1.30,{v:1},N(y=-gap*.8,x=.02*q,hips=-4*q,**up(v,-9,-8))),(1.46,{v:1},N(y=-.01,hips=2*q,**up(v,4,4))),(1.72,{v:1},N(y=.03,hips=-1*q,**up(v,-3,-3))),(T,{v:1},{})]
             x0=tremble(.50,.90,2.);x1=tremble(.99,1.40,1.6);s2,f=M.play([(0,v)],K9,lambda t,v9:add(x0(t,v9),x1(t,v9)));return T,s2,f,dict(snap=.90,hit=REL)
         def hit(v):
-            S=v=='S';q=1. if S else .6;d=1. if S else -.4
-            K9=[(0,{v:1},{}),(.05,{v:1},N(x=-.07*d,y=.03,hips=13*q,**up(v,-10,13))),(.16,{v:1},N(x=-.10*d,y=-.03,hips=9*q,**up(v,12,-9))),(.32,{v:1},N(x=-.03*d,y=-.01,hips=-6*q,**up(v,-7,6))),(.48,{v:1},N(y=.01,hips=2*q,**up(v,3,-2))),(.62,{v:1},{})]
+            S=v=='S';hk=o.get('HITK',1.45);q=hk if S else .65*hk;d=1. if S else -.4
+            K9=[(0,{v:1},{}),(.05,{v:1},N(x=-.07*d,y=.03,hips=13*q,**up(v,-10,13))),(.16,{v:1},N(x=-.12*d,y=-.03,hips=10*q,**up(v,16,-12))),(.32,{v:1},N(x=-.03*d,y=-.01,hips=-6*q,**up(v,-7,6))),(.48,{v:1},N(y=.01,hips=2*q,**up(v,3,-2))),(.62,{v:1},{})]
             s2,f=M.play([(0,v)],K9);return .62,s2,f,{}
         def death(v):
             """힘이 꺼져 뚝 떨어지고, 되튄 뒤 앞으로 굴러 팔날에 걸려 멎는다. 어느 쪽에서 봐도 제 그림 그대로 넘어간다"""
             T=3.0;S=v=='S';g=o.get('fall',{}).get(v,-1.);r=rl*g;R9=o.get('R',.78)*k_;xr=lambda a:-R9*rad(a)*.62;aR,aL=o.get('limp',{}).get(v,((25,-15) if v=='F' else (-15,25)))
-            def lie(k,a=1.,dy=0.):c=dict(hips=r*k,armR=aR*a,armL=aL*a);return N(y=-M.low(v,{n:np.array([x]) for n,x in c.items()})-.012+dy,x=xr(r*k),**c)   # 그 자세의 가장 낮은 곳이 땅에 닿게
+            def lie(k,a=1.,dy=0.):c=dict(hips=r*k,armR=aR*a,armL=aL*a);return N(y=-M.low(v,{n:np.array([x]) for n,x in c.items()})-.012-o.get('dip',0.)*a+dy,x=xr(r*k),**c)   # 그 자세의 가장 낮은 곳이 땅에 닿게
             z0=lie(0.,0.)['y'];K9=[(0,{v:1},{}),(.08,{v:1},N(x=-.05*(-g),y=.06,hips=-9*g,**up(v,-12,12))),(.26,{v:1},N(x=-.07*(-g),y=.13,hips=-12*g,**up(v,16,16))),(.42,{v:1},N(x=-.04*(-g),y=.10,hips=-5*g,**up(v,8,8))),(.56,{v:1},N(y=z0,hips=3*g,**up(v,-8,-8))),(.68,{v:1},N(y=z0+.10,hips=5*g,**up(v,8,6))),(.82,{v:1},lie(.10,0.)),(1.00,{v:1},lie(.12,.2)),(1.36,{v:1},lie(.45,.5)),(1.60,{v:1},lie(.94,.95)),(1.72,{v:1},lie(1.10,1.15)),(1.88,{v:1},lie(.95,.9)),(2.06,{v:1},lie(1.))]
             K9.append((T,K9[-1][1],K9[-1][2]));x1=tremble(.10,.46,2.2);s2,f=M.play([(0,v)],K9,x1);return T,s2,f,dict(bend={})
         return run(M,K,dict(idle=idle,walk=walk,atk1=lambda v:atk(v,False),atk2=lambda v:atk(v,True),cast=cast,hit=hit,death=death))

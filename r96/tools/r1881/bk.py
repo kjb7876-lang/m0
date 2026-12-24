@@ -98,7 +98,7 @@ class Boss:
         if v in s.lab:return s.lab[v]
         cut=s.cut(v);a=s.art(v)
         if not cut:s.lab[v]=(['all'],np.where(a[...,3]>8,0,-1));return s.lab[v]
-        P=s.seeds(v);key=hashlib.md5(repr((v,s.m.ART[v],P,s.J[v].get('geo'),s.J[v].get('gc'),s.J[v].get('keep'),s.J[v].get('poly'),s.J[v].get('only'),s.J[v].get('wipe'),s.o('SLIVER',1),'g4')).encode()+(a.tobytes() if getattr(s.m,'FIX',{}).get(v) else b'')).hexdigest()[:12];f=f'{s.out}/cache/lab_{v}_{key}.npz'
+        P=s.seeds(v);key=hashlib.md5(repr((v,s.m.ART[v],P,s.J[v].get('geo'),s.J[v].get('gc'),s.J[v].get('keep'),s.J[v].get('poly'),s.J[v].get('only'),s.J[v].get('wipe'),s.o('SLIVER',1),'g4')+((('peel2',s.J[v]['peel']),) if s.J[v].get('peel') else ())).encode()+(a.tobytes() if getattr(s.m,'FIX',{}).get(v) else b'')).hexdigest()[:12];f=f'{s.out}/cache/lab_{v}_{key}.npz'
         if os.path.exists(f):z=np.load(f);s.lab[v]=([str(x) for x in z['n']],z['l']);return s.lab[v]
         if s.J[v].get('only'):n=['body']+[q for q in P if q!='body'];l=np.where(a[...,3]>8,0,-1)   # 조각만 빌려 쓰는 원화: 다각형으로 적은 곳만 떼고 나머지는 버린다
         else:n,l=GC.split(a,P,**s.J[v].get('gc',{}));l=GC.tidy(l,len(n))
@@ -122,6 +122,17 @@ class Boss:
                 if st9[u,4]<big*.02:
                     x0,y0,w0,h0=st9[u,:4];q9=(slice(max(y0-3,0),y0+h0+3),slice(max(x0-3,0),x0+w0+3));m=(L9[q9]==u).astype(np.uint8);r=cv2.dilate(m,np.ones((5,5),np.uint8))-m;t=l[q9][(r>0)&(l[q9]>=0)]
                     if len(t):l[q9][m>0]=np.bincount(t).argmax()
+        pl=s.J[v].get('peel')
+        if pl and 'body' in n:   # 다각형으로 뗀 조각 둘레에 몸 쪽으로 남은 가는 테두리(굵기 2*peel 안쪽)는 닿은 조각에 돌려준다. 먹선이 제 조각에 붙어 다닌다
+            i=n.index('body');m=(l==i).astype(np.uint8);z9=cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(2*pl+1,2*pl+1));t=m&(1-cv2.dilate(cv2.morphologyEx(m,cv2.MORPH_OPEN,z9),np.ones((3,3),np.uint8)));c9,L9,st9,_=cv2.connectedComponentsWithStats(t,connectivity=8)
+            for u in range(1,c9):
+                x0,y0,w0,h0=st9[u,:4];q9=(slice(max(y0-3,0),y0+h0+3),slice(max(x0-3,0),x0+w0+3));m9=(L9[q9]==u).astype(np.uint8);e9=l[q9][(cv2.dilate(m9,np.ones((5,5),np.uint8))-m9)>0];o9=e9[(e9>=0)&(e9!=i)]
+                if len(o9)>=4:l[q9][m9>0]=np.bincount(o9).argmax()
+            c9,L9,st9,_=cv2.connectedComponentsWithStats((l==i).astype(np.uint8),connectivity=8);bg=st9[1:,4].max() if c9>1 else 0
+            for u in range(1,c9):   # 떨어져 남은 작은 덩어리도 닿은 조각으로
+                if st9[u,4]<bg*.03:
+                    x0,y0,w0,h0=st9[u,:4];q9=(slice(max(y0-3,0),y0+h0+3),slice(max(x0-3,0),x0+w0+3));m9=(L9[q9]==u).astype(np.uint8);e9=l[q9][(cv2.dilate(m9,np.ones((5,5),np.uint8))-m9)>0];o9=e9[(e9>=0)&(e9!=i)]
+                    if len(o9):l[q9][m9>0]=np.bincount(o9).argmax()
         # 가는 부스러기: 굵기 8 이 안 되면서 다른 조각에 길게 붙은 몸·팔·다리의 실오라기는 붙어 있는 조각으로 넘긴다(손 둘레에 남은 치마 색 같은 것)
         if s.o('SLIVER',1) and not s.J[v].get('only'):
             z9=cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(9,9))
@@ -179,13 +190,20 @@ class Boss:
         for p,(own,k) in s.pieces(v).items():
             h=hashlib.md5(repr((v,p,s.m.ART[v],[(q,x if not isinstance(x,np.ndarray) else hashlib.md5(x.tobytes()).hexdigest()) for q,x in sorted(k.items()) if not callable(x)],'p2')).encode()+np.packbits(own).tobytes()+(a.tobytes() if getattr(s.m,'FIX',{}).get(v) else b'')).hexdigest()[:14];f=f'{s.out}/cache/{v}_{p}_{h}.pkl'
             if os.path.exists(f):o[f'{p}_{v}']=pickle.load(open(f,'rb'));continue
-            q=PC.make(a,own,name=f'{p}_{v}',**k);pickle.dump(q,open(f,'wb'));o[f'{p}_{v}']=q
+            k=dict(k);q=PC.make(k.pop('art',a),own,name=f'{p}_{v}',**k);pickle.dump(q,open(f,'wb'));o[f'{p}_{v}']=q
         return o
 def _one(q):return Boss(q[0]).one(q[1])
 def all_pieces(B,np_=4):
     from multiprocessing import Pool
     with Pool(np_) as p:R=p.map(_one,[(B.id,v) for v in B.V],chunksize=1)
     return {k:x for r in R for k,x in r.items()}
+def mirror(src,ax=None,dy=None):
+    """PIECE 값으로 쓴다: 무기나 팔에 많이 가려진 다리(팔)를 반대쪽 온전한 조각 src 를 좌우로 뒤집어 대신한다. 자리는 두 발목(손목) 관절의 가운데로 맞춘다"""
+    def f(B,v,p,own,o):
+        n,l=B.split(v);b=B.bones(v);t=lambda q:('ft' if q[:3]=='leg' else 'fore')+q[3];u=lambda q:('th' if q[:3]=='leg' else 'arm')+q[3];c,d=np.array(b[t(src)][0],float),np.array(b[t(p)][0],float);e,g=np.array(b[u(src)][0],float),np.array(b[u(p)][0],float)
+        x=(c[0]+d[0]) if ax is None else 2*ax;y=(d[1]-c[1]) if dy is None else dy;k=((e[0]+g[0])-x)/max(c[1]-e[1],1e-6)*(-1);M=np.array([[-1,0,x],[0,1,y]],np.float32);A=B.art(v).astype(np.float32);h,w=l.shape
+        return dict(art=cv2.warpAffine(A,M,(w,h),flags=cv2.INTER_LINEAR),own=cv2.warpAffine((l==n.index(src)).astype(np.uint8),M,(w,h),flags=cv2.INTER_NEAREST)>0,hole=None)
+    return f
 # ================= 뼈대에 달기 =================
 Z0=dict(S=dict(body=0.,all=0.,cape=-.05,armR=.16,wpn=.13,armL=-.07,legL=-.13,legR=-.08),F=dict(body=0.,all=0.,cape=-.08,armR=.16,armL=.15,wpn=.13,legL=-.10,legR=-.10),B=dict(body=0.,all=0.,cape=.08,armR=.10,armL=.10,wpn=.07,legL=-.10,legR=-.10))
 def lift(im,g=.88,top=1.5,sat=1.):
@@ -280,14 +298,14 @@ class Model:
             if n in B.o('DROP',()) or q not in C.D:continue
             if (v,p) in wt or p in wt:W=wt.get((v,p),wt.get(p))
             elif p=='all':W=[x for x in (*BODYB,'armR','foreR','handR','wpn','armL','foreL','handL','wpn2','thR','shR','ftR','thL','shL','ftL') if x in bb]+cb
-            elif p=='body' and 'cape' in names:cb=[x for n9 in ch if n9[0]!='p' for x in C.pc[n9]];W=BODYB+[x for x in ('armL','foreL','handL','wpn2') if x in bb and 'armL' not in names and x not in names]+[x for x in ('thR','thL') if x in bb]+cb
-            elif p=='body':W=BODYB+[x for x in ('armL','foreL','handL','wpn2') if x in bb and 'armL' not in names and x not in names]+[x for x in('armR','foreR','handR','wpn') if x in bb and 'armR' not in names and x not in names]+[x for x in ('thR','thL') if x in bb]+cb
+            elif p=='body' and 'cape' in names:cb=[x for n9 in ch if n9[0]!='p' for x in C.pc[n9]];W=BODYB+[x for x in ('armL','foreL','handL','wpn2') if x in bb and 'armL' not in names and x not in names]+[x for x in ('thR','thL') if x in bb]+[x+y for y in 'RL' if 'leg'+y not in names for x in ('sh','ft') if x+y in bb]+cb
+            elif p=='body':W=BODYB+[x for x in ('armL','foreL','handL','wpn2') if x in bb and 'armL' not in names and x not in names]+[x for x in('armR','foreR','handR','wpn') if x in bb and 'armR' not in names and x not in names]+[x for x in ('thR','thL') if x in bb]+[x+y for y in 'RL' if 'leg'+y not in names for x in ('sh','ft') if x+y in bb]+cb
             elif p in('armR','armL'):W=['chest']+[x for x in((f'arm{p[3]}',f'fore{p[3]}',f'hand{p[3]}')+(('wpn',) if p[3]=='R' and 'wpn' not in names else ('wpn2',) if p[3]=='L' else ())) if x in bb]
             elif p[:3]=='leg':W=[f'th{p[3]}',f'sh{p[3]}',f'ft{p[3]}']
             elif p=='cape':W=['chest']+[x for n9 in ch if n9[0]=='p' for x in C.pc[n9]]
             elif p in s.C.R.J:W={p:1.}
             else:W={'chest':1.}
-            if isinstance(W,(list,tuple)) and p=='body' and 'thR' in W:r9={**rd,'thR':.5,'thL':.5}
+            if isinstance(W,(list,tuple)) and p=='body' and 'thR' in W:r9={**rd,**{'th'+y:.5 for y in 'RL' if 'leg'+y in names or 'sh'+y not in W}}
             elif p in('armR','armL'):r9={**rd,'chest':.7}
             else:r9=rd
             k=dict(gs=(20 if p in('all','body') else 17)*j['PX']/400+3,p=4.,eps=10.,rel=0 if isinstance(W,dict) else 5 if p in('all','body') else 3,fz=.05 if p=='body' else .03,rad=None if isinstance(W,dict) else {b:r9.get(b,1.) for b in W});
