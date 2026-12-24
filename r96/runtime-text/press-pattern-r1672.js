@@ -115,8 +115,8 @@ function backOff(st,q){const r=st.r,s=st.start;if(!s)return;const need=8.2+(REAC
  let a={x:q.x,y:q.y},best=null,walked=0;for(const b of Array.isArray(p)?p:[]){if(!b||!fin(b.x+b.y))break;const l=hyp(a,b),n=Math.max(1,Math.ceil(l/.5));for(let i=1;i<=n;i++){const c={x:a.x+(b.x-a.x)*i/n,y:a.y+(b.y-a.y)*i/n};if(walked+l*i/n>9||to&&hyp(c,to)<5)return done(best);if(!isBlocked(c.x,c.y,.45,r)&&st.squads.every(o=>o===q||hyp(o,c)>=5)&&(!best||hyp(c,s)>hyp(best,s)))best=c;if(best&&hyp(best,s)>=need)return done(best);}walked+=l;a={x:b.x,y:b.y};}
  done(best);function done(c){if(c&&hyp(c,s)>d0){q.x=c.x;q.y=c.y;}if(hyp(q,s)<need-1.5)q.form='near';}}
 function ray(r,x,y,dx,dy,max){let d=0;while(d<max){const n=d+.25;if(isBlocked(x+dx*n,y+dy*n,.3,r))break;d=n;}return d;}
-/* 원하는 자리에서 가장 가까운 설 수 있는 자리. 가운데 쪽으로 당겨 보고, 안 되면 둘레를 본다 */
-function settle(r,c,x,y,rad,used,want){const okAt=(px,py,gap)=>!isBlocked(px,py,rad,r)&&used.every(u=>Math.hypot(u.x-px,u.y-py)>=gap)&&(!want||want(px,py))&&sees(c,{x:px,y:py},r);
+/* 원하는 자리에서 가장 가까운 설 수 있는 자리(길찾기는 칸 한가운데만 보므로, 큰 물건이 한가운데를 덮은 칸에는 세우지 않는다: 길잡이가 못 닿는다). 가운데 쪽으로 당겨 보고, 안 되면 둘레를 본다 */
+function settle(r,c,x,y,rad,used,want){const okAt=(px,py,gap)=>!isBlocked(px,py,rad,r)&&!isBlocked(Math.floor(px)+.5,Math.floor(py)+.5,.3,r)&&used.every(u=>Math.hypot(u.x-px,u.y-py)>=gap)&&(!want||want(px,py))&&sees(c,{x:px,y:py},r);
  for(const gap of [.84,.66]){for(const k of [1,.86,.72,.58,.44]){const px=c.x+(x-c.x)*k,py=c.y+(y-c.y)*k;if(okAt(px,py,gap))return{x:px,y:py};}
   for(let ring=1;ring<=10;ring++)for(let s=0;s<12;s++){const f=s*Math.PI/6+ring*.4,px=x+Math.cos(f)*ring*.34,py=y+Math.sin(f)*ring*.34;if(okAt(px,py,gap))return{x:px,y:py};}}
  return null;}

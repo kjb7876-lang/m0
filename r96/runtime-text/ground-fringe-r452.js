@@ -46,7 +46,7 @@ function floorOwned(L){if(!L?.floorCells?.length)return false;try{const f=window
  return !!(L.hospitalCoreB2||L.worldWardR81||L.refugeR82);}
 /* R1740: 서사에 맞춰 실내로 다시 꾸민 지역(제 벽·바닥이 보이는 곳)에는 풀이 자라지 않는다 */
 function hall(r){try{return !!(window.__STORYWORLD_STORY_SET_R1740__?.specOf?.(r)&&window.__STORYWORLD_CAVE_R204__?.zoneKind?.(r.id));}catch(_){return false;}}
-function specFor(r){if(hall(r))return null;const kind=placeOf(r);if(kind!=='out'||NO_FRINGE.has(r?.id)||!floorOwned(r?.exploration))return null;return FAM[familyOf(r)]||null;}
+function specFor(r){const kind=placeOf(r);if(kind!=='out'||hall(r)||NO_FRINGE.has(r?.id)||!floorOwned(r?.exploration))return null;return FAM[familyOf(r)]||null;}
 
 // ---- 그림 묶음(두 장을 한 캔버스에) --------------------------------------------------------------------------------
 let artState='idle',atlas=null;
