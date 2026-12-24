@@ -17874,7 +17874,27 @@
     "assets/r2009/ep1b04-black-digestive-fluid.glb",
     "assets/r2010/ep1b05-faceless-applause.glb",
     "assets/r2011/ep1b05-crimson-heel-blade.glb",
-    "assets/r2012/ep1b05-lipstick-bullet.glb"
+    "assets/r2012/ep1b05-lipstick-bullet.glb",
+    "assets/r2031/u201-war-memory-scout-drone.glb",
+    "assets/r2032/u201-war-machine-hound.glb",
+    "assets/r2033/u201-trench-echo-knight.glb",
+    "assets/r2034/u202-mechanized-oblivion-spider.glb",
+    "assets/r2035/u202-obedience-seal-lock.glb",
+    "assets/r2036/u202-prison-echo-knight.glb",
+    "assets/r2037/u202-false-mercy-collector.glb",
+    "assets/r2038/u204-mech-first-blue-remnant.glb",
+    "assets/r2039/u204-mech-memory-void-shell.glb",
+    "assets/r2040/u204-mech-threshold-watch-spider.glb",
+    "assets/r2041/u205-abuse-record-void.glb",
+    "assets/r2042/u205-overseer-tracker-hound.glb",
+    "assets/r2043/u205-reverse-record-collector.glb",
+    "assets/r2044/u206-memory-migration-linker.glb",
+    "assets/r2045/u206-mechanized-tuning-caster.glb",
+    "assets/r2046/u206-adopted-memory-remnant.glb",
+    "assets/r2047/u203-portal-blue-remnant.glb",
+    "assets/r2048/u203-portal-void-remnant.glb",
+    "assets/r2049/u203-final-gate-echo-knight.glb",
+    "assets/r2050/last304-meadow-slime.glb"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -18949,5 +18969,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "48f17df5a41921793e8981a853fb66ef16abb90ef266b439c08e05a534af90bc"
+  "runtimeManifestSHA256": "d85997bae79565aa74dba07d87bab8420afcf51e6a09a28d9d45420d7935329d"
 }

@@ -215,6 +215,26 @@ const NEW3D={
  facelessClapper:{glb:'assets/r2010/ep1b05-faceless-applause.glb',name:'얼굴 없는 남자의 박수',size:/01-faceless-applause/,eye:12,turn:25},// R2010 ep1b05
  heelBlade:{glb:'assets/r2011/ep1b05-crimson-heel-blade.glb',name:'붉은 하이힐 칼날',size:/069-ep1b05-crimson-heel-blades/,eye:12,turn:25},// R2011 ep1b05
  lipstickSlug:{glb:'assets/r2012/ep1b05-lipstick-bullet.glb',name:'공중을 가르는 립스틱 탄환',size:/071-ep1b05-lipstick-bullet/,eye:12,turn:25},// R2012 ep1b05
+ scoutDrone:{glb:'assets/r2031/u201-war-memory-scout-drone.glb',name:'전쟁기억 정찰드론',size:/087-u201-war-memory-scout-drone/,eye:12,turn:40,fit:.77},// R2031 u201
+ warHoundNew:{glb:'assets/r2032/u201-war-machine-hound.glb',name:'전쟁기계사냥개',size:/088-u201-war-machine-hound/,eye:12,turn:16},// R2032 u201
+ trenchEcho:{glb:'assets/r2033/u201-trench-echo-knight.glb',name:'참호 공명기사',size:/089-u201-trench-echo-knight/,eye:12,turn:34},// R2033 u201
+ mechSpiderNew:{glb:'assets/r2034/u202-mechanized-oblivion-spider.glb',name:'기계화 망각거미',size:/090-u202-mechanized-oblivion-spider-1/,eye:12,turn:28},// R2034 u202
+ sealLock:{glb:'assets/r2035/u202-obedience-seal-lock.glb',name:'복종 봉인구',size:/091-u202-obedience-seal-orb/,eye:12,turn:40},// R2035 u202
+ prisonEcho:{glb:'assets/r2036/u202-prison-echo-knight.glb',name:'감옥 공명기사',size:/092-u202-prison-echo-knight/,eye:12,turn:36},// R2036 u202
+ mercyJar:{glb:'assets/r2037/u202-false-mercy-collector.glb',name:'가짜 자비 수집가',size:/u2-false-mercy-collector-walk-d1/,eye:14,turn:36},// R2037 u202
+ mechBlueEcho:{glb:'assets/r2038/u204-mech-first-blue-remnant.glb',name:'기계화 첫 기억 청람잔영',size:/u204-mech-01-v1/,eye:12,turn:36},// R2038 u204
+ mechVoidShell:{glb:'assets/r2039/u204-mech-memory-void-shell.glb',name:'기계화 기억 공백 망령',size:/b92-mech-void-wraith/,eye:12,turn:36},// R2039 u204
+ mechWatchSpider:{glb:'assets/r2040/u204-mech-threshold-watch-spider.glb',name:'기계화 문턱 관측거미',size:/218-threshold-observer-spider/,eye:12,turn:28},// R2040 u204
+ abuseVoidRing:{glb:'assets/r2041/u205-abuse-record-void.glb',name:'학대기록 공허체',size:/u205-e1-new/,eye:12,turn:44},// R2041 u205
+ overseerHound:{glb:'assets/r2042/u205-overseer-tracker-hound.glb',name:'관리자 추적견',size:/u205-e2-new/,eye:12,turn:22},// R2042 u205
+ reelCollector:{glb:'assets/r2043/u205-reverse-record-collector.glb',name:'역전기록 수집가',size:/u205-e3-new/,eye:12,turn:42},// R2043 u205
+ memoryLinker:{glb:'assets/r2044/u206-memory-migration-linker.glb',name:'기계화 기억이주 연결자',size:/093-u206-memory-migration-linker/,eye:12,turn:38},// R2044 u206
+ tuningCaster:{glb:'assets/r2045/u206-mechanized-tuning-caster.glb',name:'기계화 공명술사',size:/094-u206-mechanized-tuning-caster/,eye:12,turn:38},// R2045 u206
+ adoptedEcho:{glb:'assets/r2046/u206-adopted-memory-remnant.glb',name:'입양기억 청람잔영',size:/095-u206-adopted-memory-blue-remnant/,eye:12,turn:42},// R2046 u206
+ portalFrame:{glb:'assets/r2047/u203-portal-blue-remnant.glb',name:'이동문 청람잔영',size:/096-u203-portal-blue-remnant/,eye:12,turn:28},// R2047 u203
+ portalWraith:{glb:'assets/r2048/u203-portal-void-remnant.glb',name:'이동문 공허잔영',size:/097-u203-portal-void-remnant/,eye:12,turn:42},// R2048 u203
+ gateKnightNew:{glb:'assets/r2049/u203-final-gate-echo-knight.glb',name:'최종문 공명기사',size:/098-u203-final-gate-echo-knight/,eye:12,turn:40},// R2049 u203
+ meadowSlime:{glb:'assets/r2050/last304-meadow-slime.glb',name:'중립초원 슬라임',size:/099-last304-meadow-slime/,eye:12,turn:44},// R2050 last304
 };// NEW3D 끝
 for(const [id,v] of Object.entries(NEW3D))TABLE[id]=[v.glb,/(?!)/,v.name,false];
 // R1450l(12-17): 보스 3D 품질 1·2단계 — 몸 구조별 동작 라이브러리(걸음 성격·고유 공격·예비동작·정점 멈춤·무기 1.3~1.5배) 5종.
@@ -278,7 +298,7 @@ const currentHost=()=>{const r=window.__STORYWORLD_PHASE1__?.controller?.state?.
 const NO3D=new Set(['last302','last303']);
 // R1443: 사몽 전용 3D(Dots SW-SAMONG-BOSS3D)만 사몽 방(room.samongR103)에서도 켠다(R1396 은 사몽을 이야기 층으로 안 봐서 따로 판정) — 다른 종류는 사몽에서 2D 그대로(enemyKind 에서 거름).
 const SAMONG_KINDS=new Set(['enemyCommandEntity','enemyCommandCraft']);
-const inSamong=()=>{try{return typeof room==='object'&&!!room&&!!room.samongR103&&!room.survivalR600&&!NO3D.has(String(room.id));}catch(_){return false;}};
+const inSamong=()=>{try{return typeof room==='object'&&!!room&&!!room.samongR103&&!room.survivalR600&&(!NO3D.has(String(room.id))||window.__STORYWORLD_MOB_DIM_R1385__?.opened?.('r1410')===true);/* R2038 심사를 넘은 새 몹만 열림 */}catch(_){return false;}};
 const sv3=()=>window.__STORYWORLD_MOB_DIM_R1385__?.survival3d?.()===true;// R1781 무한생존(이야기의 문 일기토 방 빼고)에서 3D 를 켠 때
 const inStory=()=>{if(sv3())return true;try{return typeof room==='object'&&!!room&&(room.layer==='STORY'||room.layer==null)&&!room.samongR103&&!room.survivalR600&&!NO3D.has(String(room.id));}catch(_){return false;}};
 const samongOn=()=>inSamong()&&window.__STORYWORLD_MOB3D_MASTER_R1396__?.mode?.()==='on';// R1443: R1396 키 하나를 켰을 때만(legacy·끔은 2D)
@@ -397,11 +417,15 @@ function pxPerUnit(r){const p=r.projection;return p.tile*p.zoom*Math.sqrt(1.5);}
 // 화면에서의 세로 폭은 서 있는 키만이 아니라 몸 길이(깊이)도 기울어진 카메라에 비쳐 생긴다(사냥개처럼 긴 몸).
 // → 지금 방향으로 돌린 쉬는 자세 상자의 8 꼭짓점을 게임 투영(worldToScreen)으로 비춰 세로 폭을 재고, 그 폭이 2D 의 보이는 키와 같도록 크기를 정한다.
 const S0=.5;
-function spanAt(i,r,yaw){const k=kinds[i.kind],R=k.rest,c=Math.cos(yaw),s=Math.sin(yaw),P=r.projection;if(!R||typeof P.worldToScreen!=='function')return NaN;let lo=Infinity,hi=-Infinity;
- for(const x of [R.x0,R.x1])for(const z of [R.z0,R.z1])for(const y of [0,R.h]){const wx=(x*c+z*s)*S0,wz=(-x*s+z*c)*S0;const q=P.worldToScreen(i.x+wx,i.y+wz,i.h+y*S0);const v=Number(q?.y);if(Number.isFinite(v)){lo=Math.min(lo,v);hi=Math.max(hi,v);}}
+// m = 눈높이 행렬(eyeMatrix) — 눈높이를 낮춰 그리는 몹은 몸 깊이가 화면 세로로 덜 비친다. 넣지 않으면 넓은 몸이 옆에서 앞으로 돌 때마다 크기가 튄다(R2035).
+function spanOf(R,yaw,project,m){if(!R||typeof project!=='function')return NaN;const c=Math.cos(yaw),s=Math.sin(yaw);let lo=Infinity,hi=-Infinity;
+ for(const X of [R.x0,R.x1])for(const Q of [R.z0,R.z1])for(const y of [0,R.h]){const x=m?m[0]*X+m[4]*y+m[8]*Q:X,h=m?m[1]*X+m[5]*y+m[9]*Q:y,z=m?m[2]*X+m[6]*y+m[10]*Q:Q,wx=(x*c+z*s)*S0,wz=(-x*s+z*c)*S0,v=Number(project(wx,wz,h*S0)?.y);if(Number.isFinite(v)){lo=Math.min(lo,v);hi=Math.max(hi,v);}}
  return hi-lo;}
+const camPitch=r=>{const e=r?.camera?.matrixWorld?.elements;return e?Math.asin(Math.max(-1,Math.min(1,e[9]/Math.hypot(e[8],e[9],e[10])))):NaN;};
+const bodyYaw=(kind,yaw)=>Number.isFinite(yaw)?yaw+turn(kind,yaw):0;// 화면에 보이는 방향(돌려세운 만큼 더함)
+function spanAt(i,r,yaw){const P=r.projection,deg=EYE[i.kind],t=deg?camPitch(r):NaN;return spanOf(kinds[i.kind].rest,yaw,typeof P.worldToScreen==='function'?(x,z,y)=>P.worldToScreen(i.x+x,i.y+z,i.h+y):null,Number.isFinite(t)?eyeMatrix(yaw,t,deg):null);}
 function scaleFor(i,r){const k=kinds[i.kind];let px=i.target;if(!(px>8)){const h=Math.max(16,typeof actorHeight==='function'?actorHeight():60);px=h;}
- const span=spanAt(i,r,Number.isFinite(i.yaw)?i.yaw:0);if(span>1)return S0*px/span;
+ const span=spanAt(i,r,bodyYaw(i.kind,i.yaw));if(span>1)return S0*px/span*(KINDS[i.kind]?.fit||1);// fit: 옷자락·꼬리처럼 상자만 키우는 부분이 있는 몹의 크기 맞춤(R2031, 없으면 1)
  return px/(pxPerUnit(r)*k.height);}
 
 // R1403: 공격 준비(예고)·타격 순간에는 피격 움찔이 공격 자세를 덮지 않는다(기본 공격 .23초마다 맞으면 .3초 넘는 Hit 클립이 끝나지 않아 휘두름 예고가 안 보였다). 판정·피해·flash 그대로, 회수부터 다시 움찔.
@@ -459,7 +483,7 @@ function animate(i,e,dead,t,alpha){
  // R1414: 앞면이 넓고 옆이 얇은 보스(오르간 합창체)는 2D 처럼 늘 정면에 가깝게 — 걷지 않을 때 화면 아래(카메라 쪽, yaw π/4)로 FRONT 비율만큼 끌어당긴다.
  const fw=FRONT[i.kind]||0;if(fw>0&&pose!=='walk'&&Number.isFinite(tx)){let d=CAM_YAW-tx;while(d>Math.PI)d-=Math.PI*2;while(d<-Math.PI)d+=Math.PI*2;tx+=d*fw;}
  if(Number.isFinite(tx)){if(!Number.isFinite(i.yaw))i.yaw=tx;let df=tx-i.yaw;while(df>Math.PI)df-=Math.PI*2;while(df<-Math.PI)df+=Math.PI*2;i.yaw+=df*Math.min(1,dt*YAW_RATE);}
- i.g.rotation.y=Number.isFinite(i.yaw)?i.yaw+turn(i.kind,i.yaw):0;
+ i.g.rotation.y=bodyYaw(i.kind,i.yaw);
  for(const k in i.actions){const target=k===pose?1:0,cur=i.w[k]||0;i.w[k]=dt>0?Math.max(0,Math.min(1,cur+(target?1:-1)*dt/FADE)):target;}
  let total=0;for(const k in i.w)total+=i.w[k];total=total||1;
  const speed=e?Math.max(.6,Math.min(1.8,(Number(e.speed)||1)/1.04)):1;
@@ -545,7 +569,7 @@ function inspect(){const list=[...inst.values()];return {revision:REV,on,active:
  shown:list.filter(i=>i.visible).length,instances:list.map(i=>({id:i.id,kind:i.kind,pose:i.pose,visible:i.visible,target:Number.isFinite(i.target)?Math.round(i.target):null,yaw:Number.isFinite(i.yaw)?+i.yaw.toFixed(3):null})),stats:{...stats},lastError,paths:JSON.parse(JSON.stringify(seenPaths))};}
 // 검사용: 표의 종류를 모두 미리 읽는다(실제 플레이에서는 그 몹이 처음 보일 때 읽음).
 function preload(){if(!T){const r=currentHost();if(r)T=r.T;}for(const id of Object.keys(KINDS))load(id);return Object.keys(KINDS).length;}
-window.__STORYWORLD_MOB3D_R1410__=Object.freeze({revision:REV,kinds:Object.freeze(Object.fromEntries(Object.entries(KINDS).map(([k,v])=>[k,v.glb]))),names:Object.freeze(Object.fromEntries(Object.entries(KINDS).map(([k,v])=>[k,v.name]))),on:()=>on,set,inspect,measure,preload,eyeMatrix,turn,choosePose,atkYaw,shells,fadeLevel,fadeBody,warm:id=>{try{if(!T){const r=currentHost();if(r)T=r.T;}if(!KINDS[id]||!KINDS[id].glb)return false;load(id);return true;}catch(_){return false;}},kindOf:id=>memo.get(String(id))||null,strikeTime,
+window.__STORYWORLD_MOB3D_R1410__=Object.freeze({revision:REV,kinds:Object.freeze(Object.fromEntries(Object.entries(KINDS).map(([k,v])=>[k,v.glb]))),names:Object.freeze(Object.fromEntries(Object.entries(KINDS).map(([k,v])=>[k,v.name]))),on:()=>on,set,inspect,measure,preload,eyeMatrix,turn,bodyYaw,spanOf,choosePose,atkYaw,shells,fadeLevel,fadeBody,warm:id=>{try{if(!T){const r=currentHost();if(r)T=r.T;}if(!KINDS[id]||!KINDS[id].glb)return false;load(id);return true;}catch(_){return false;}},kindOf:id=>memo.get(String(id))||null,strikeTime,
  /* R1316 등 다른 오버레이가 같은 몹을 겹쳐 그리지 않게: 이 오버레이가 켜져 있고 이름이 표에 있으면 true(이 세 종류는 모두 보스 표시라 false) */
  takes:e=>{try{if(!e||!active())return false;const n=baseName(e.name);return !e.boss&&(BY_NAME.has(n)||BY_NAME.has(n.replace(/\s+우두머리$/,'')));}catch(_){return false;}}});
 })();

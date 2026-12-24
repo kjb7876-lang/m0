@@ -23,7 +23,7 @@ async function run(o,e,src){const w=world(o),asked=spy(w);w.draw({id:'t1',hp:9,.
 // 지금 저장소에 있는 새 몹(R1791~)의 표: 종류 → [파일, 이름]
 function siblings(){const s=read(CS+'mob-3d-hf-r1410.js'),o={};for(const m of s.matchAll(/^TABLE\.(\w+)=\['(assets\/r(?:179|180)\d\/[^']+)',\/\(\?!\)\/,'([^']+)',false\]/gm))o[m[1]]=[m[2],m[3]];
  const t=s.match(/const NEW3D=\{([\s\S]*?)\n\};/);if(t)for(const m of t[1].matchAll(/^\s*(\w+):\{glb:'([^']+)',name:'([^']+)'/gm))o[m[1]]=[m[2],m[3]];return o;}
-/* spec: {round,kind,name,zone,glb,art(원화 폴더),src?(2D 가 쓰는 예전 그림들),old?(['r1317:extSignal']),oldGlb?,others?(다른 이름들),eye:[lo,hi],turn:도, turnMax?,H:[lo,hi],tri?:[lo,hi],float?:떠 있는 몹이면 바닥에서 띄운 최소 높이, low?:바닥 허용, deathLow?, reach?:[lo,hi] 공격이 닿는 순간 몸 앞끝(m, 영웅은 약 .75 앞), hitY?:[lo,hi] 그 끝의 높이} */
+/* spec: {round,kind,name,zone,glb,art(원화 폴더),src?(2D 가 쓰는 예전 그림들),old?(['r1317:extSignal']),oldGlb?,others?(다른 이름들),eye:[lo,hi],turn:도, turnMax?,H:[lo,hi],tri?:[lo,hi],float?:떠 있는 몹이면 바닥에서 띄운 최소 높이, low?:바닥 허용, deathLow?, locked?:2D 로 잠긴 지역(R1396)에서 따로 연 몹, reach?:[lo,hi] 공격이 닿는 순간 몸 앞끝(m, 영웅은 약 .75 앞), hitY?:[lo,hi] 그 끝의 높이} */
 async function suite(S,shape){
  const home=x=>room0(S.zone,x),ART=S.art+(S.artFile||'walk_side6.webp'),SRC=[ART,...(S.src||[]),'r409:o:1'],OLD=S.old||[],oldAsked=q=>q.asked.filter(x=>OLD.includes(x)).length;
  // ① 판정
@@ -35,7 +35,9 @@ async function suite(S,shape){
  {const q=await run({room:home({survivalR600:{roster:{normal:[],boss:null,mid:null}}})},{name:S.name},ART);eq(q.neu,1,'무한생존 켬');eq(oldAsked(q),0,'무한생존 겹침 없음');}
  for(const nm of S.others||[]){const q=await run({room:home()},{name:nm},'assets/m/other.webp');ok(q.kind!==S.kind,'다른 이름 '+nm);}
  for(const src of SRC){const w=world({room:home()}),asked=spy(w),e={id:'t1',hp:9,name:S.name};w.draw(e,src);await settle();asked.length=0;w.gone(e,src);eq(asked.filter(x=>OLD.includes(x)).length,0,'쓰러질 때 옛 모델로 바뀌지 않음 '+src);ok(asked.includes('r1410:'+S.kind),'쓰러질 때도 새 모델 '+src);}
- const sib=siblings();ok(Object.keys(sib).length>=11,'새 몹 표 '+Object.keys(sib).length);for(const [k,[g,nm]] of Object.entries(sib)){ok(fs.existsSync(RT+g),'파일 있음 '+g);if(k!==S.kind){const q=await run({room:home()},{name:nm},'assets/m/other.webp');eq(q.kind,k,'회귀 '+nm);eq(q.neu,1,'회귀 하나만 '+nm);}}
+ const sib=siblings();ok(Object.keys(sib).length>=11,'새 몹 표 '+Object.keys(sib).length);for(const [k,[g,nm]] of Object.entries(sib)){ok(fs.existsSync(RT+g),'파일 있음 '+g);if(k!==S.kind){const q=await run({room:S.locked?room0('u203'):home()},{name:nm},'assets/m/other.webp');eq(q.kind,k,'회귀 '+nm);eq(q.neu,1,'회귀 하나만 '+nm);}}
+ // 2D 로 잠긴 지역(R1396 LOCK2D)에서 이 몹만 열렸는지(R2038~): 옛 3D 와 다른 새 몹은 계속 2D, 끔·이웃 이름은 그대로
+ if(S.locked){const w=world({room:home()}),D=w.win.__STORYWORLD_MOB_DIM_R1385__;eq(D.use('r1410',S.kind,false),true,'잠긴 지역에서 열림');eq(D.use('r1410','rootTracker',true),false,'다른 새 몹은 잠김');eq(D.use('r1316','trash',true),false,'옛 3D 는 잠김');eq(D.active('r1316',true),false,'옛 오버레이 잠김');const q=world({mode:'off',room:home()}).win.__STORYWORLD_MOB_DIM_R1385__;eq(q.use('r1410',S.kind,true),false,'끔이면 2D');eq(world({room:room0(S.zone==='u204'?'u205':'u204')}).win.__STORYWORLD_MOB_DIM_R1385__.use('r1410',S.kind,true),false,'다른 잠긴 지역에서는 열리지 않음');}
  // ② 표
  {const A=(await run({room:home()},{name:S.name},ART)).api;eq(JSON.stringify(A.shells(S.kind)),JSON.stringify(A.shells('rootTracker')),'바깥 테');eq(sib[S.kind]?.[0],S.glb,'표의 파일');eq(sib[S.kind]?.[1],S.name,'표의 이름');
   const row=read(CS+'mob-3d-hf-r1410.js').match(new RegExp('^\\s*'+S.kind+':\\{.*$','m'))[0],num=k=>{const m=row.match(new RegExp('\\b'+k+':([\\d.]+)'));return m?Number(m[1]):null;};const re=new RegExp(row.match(/size:\/(.+?)\/[,}]/)[1].replace(/\\\//g,'/'));ok(re.test(ART),'크기를 재는 원화 '+re);ok(num('eye')>=S.eye[0]&&num('eye')<=S.eye[1],'눈높이 '+num('eye'));eq(num('strike')??.5,.5,'닿는 순간');
@@ -57,3 +59,4 @@ async function suite(S,shape){
  {const out=cp.execFileSync(process.execPath,[ROOT+'/r96/qa/r1339/stretch-check.mjs',RT+S.glb],{encoding:'utf8'}),g=k=>Number(out.match(new RegExp(k.replace('.','\\.')+'=\\s*([\\d.]+)'))[1]);ok(g('slab%')<=.6&&g('p99.9')<=.05&&g('gap')<=.02,'늘어남 '+out.trim());}
 }
 module.exports=(S,shape)=>suite(S,shape).then(()=>console.log(S.round+' cpu-check PASS',n)).catch(e=>{console.error('FAIL after',n,e.message);process.exit(1);});
+Object.assign(module.exports,{read,CS,RT,world,room0,siblings});// 다른 공용 검사(size-yaw-check)도 같은 무대를 씀
