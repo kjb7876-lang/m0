@@ -33,13 +33,14 @@ def quilt(a,ok,fill,b=26,step=11,src=None,near=.0016,seed=0):
         c=c+near*((gy-yy)**2+(gx-xx)**2);c=np.where(V,c,1e12);mn=c.min();q=np.argwhere(c<=mn*1.06+4.);py,px=q[rs.randint(len(q))];P_=I0[py:py+b,px:px+b]
         m=todo[yy:yy+b,xx:xx+b];K=known[yy:yy+b,xx:xx+b]&fill[yy:yy+b,xx:xx+b];al=np.where(m,1.,np.where(K,w0*.6,0.))[...,None].astype(np.float32);ed=cv2.GaussianBlur(M,(0,0),2.2)[...,None]*M[...,None]*0;im[yy:yy+b,xx:xx+b]=T*(1-al)+P_*al+ed;known[yy:yy+b,xx:xx+b]|=m;todo[yy:yy+b,xx:xx+b]=False
     return im
-def make(a,own,PX=323.,under=(),caps=(),hole=None,R=60,D=.08,dark=.55,fade=22,back=.03,grow=1.9,ink=.55,pad=3,A=None,B=None,hard=None,maxl=130.,sat0=.85,desat=.35,name='',open=0,clean=None,fillp=(),drop=(),away=None,rimw=1.,add=(),ucopy=(),q=0,qsrc=(),qrim=2,seam=()):
+def make(a,own,PX=323.,under=(),caps=(),hole=None,R=60,D=.08,dark=.55,fade=22,back=.03,grow=1.9,ink=.55,pad=3,A=None,B=None,hard=None,maxl=130.,sat0=.85,desat=.35,name='',open=0,clean=None,fillp=(),drop=(),away=None,rimw=1.,add=(),ucopy=(),q=0,qsrc=(),qrim=2,seam=(),keep=()):
     """a 원화(RGBA float), own 제 자리(bool). under 밑에 더 깔 다각형, caps 관절 속살 원(x,y,r), hole 비워 메울 자리"""
     H,W=own.shape;a0=a;a=a.copy();solid=a[...,3]>200
     if clean is not None:own=own&~clean(a)
     for P in add:own=own|((poly(P,(H,W))>.5)&(a[...,3]>60))   # 이웃 조각으로 잘못 나뉜 자리를 되찾는다
     for P in drop:own=own&(poly(P,(H,W))<.5)
     if away is not None:own=own&(edt(~away[0])>away[1])
+    own0=own
     if open:   # 실처럼 남은 부스러기를 떼고 가장 큰 덩어리만
         k=np.hypot(*np.mgrid[-open:open+1,-open:open+1])<open+.3;c=binary_opening(own,k);l,n=cc(c);z=np.bincount(l.ravel());z[0]=0;c=l==z.argmax();own=own&(edt(~c)<=open*.8+1)
     l,n=cc(own,np.ones((3,3)))
@@ -47,6 +48,7 @@ def make(a,own,PX=323.,under=(),caps=(),hole=None,R=60,D=.08,dark=.55,fade=22,ba
     if fillp:
         hole=np.zeros((H,W),bool) if hole is None else hole
         for P in fillp:hole=hole|(poly(P,(H,W))>.5)
+    for P in keep:own=own|(own0&(poly(P,(H,W))>.5))   # 가려져 떨어져 보이는 진짜 조각(팔 뒤의 깃 끝 등)은 남긴다
     d=edt(own)-edt(~own);al=np.clip(d+grow,0,1);out=(d<=0)&(al>0)   # 제 색을 두 칸 밖까지 밀어 먹선으로
     i=edt(~(own&solid),return_distances=False,return_indices=True)
     if out.any():t=np.clip(-d/grow,0,1)[...,None];b=a[i[0],i[1],:3];b=b*(1-ink*(.35+.65*t))+INK*ink*(.35+.65*t)*.6;a[out,:3]=b[out]
