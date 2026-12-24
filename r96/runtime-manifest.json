@@ -41134,8 +41134,8 @@
     },
     {
       "path": "assets/r1806/dist00-root-retainer.glb",
-      "bytes": 770100,
-      "sha256": "169a2f6cacf188db10d3dad1d73bdabb9fe65c1d9e1650845589f07110f4dcb7"
+      "bytes": 779692,
+      "sha256": "3f9d60adf1aa2ce93b8410235daeb0fc404a9a843ea951dfe5f8009030dd4db5"
     },
     {
       "path": "assets/r1807/dist00-erosion-sentry.glb",
@@ -96694,7 +96694,7 @@
     }
   ],
   "fileCount": 19338,
-  "totalBytes": 2617810625,
+  "totalBytes": 2617820217,
   "webHTMLSha256": "7e1c465dec636a1a7457bd61a1b77d8b62e476ac1787c32b7a39163fc52a27e8",
   "largest": [
     {
