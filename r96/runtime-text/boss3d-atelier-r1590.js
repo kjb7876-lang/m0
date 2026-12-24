@@ -486,7 +486,7 @@ const REV='R1821-boss3d-5',HOST_LAYER=3,TAU=Math.PI*2,HOLD=3,KEEP=20000,TRIES=3;
 // 표 한 줄 = 보스 하나. zone: 나오는 지역(여럿이면 배열). opt: 사용자가 3D 로 정했을 때만 나옴(정한 적이 없으면 2D 그대로). fit: 2D 그림의 보이는 키를 이 값(m)으로 나눠 모델 배율을 정한다. size: 키를 잴 2D 그림 경로. melee·cast: 번갈아 쓰는 베기와 시전 동작, far: 화면 왼쪽을 볼 때의 베기. old: 같은 보스의 예전 3D 이름.
 //  box·mid·tight·max: 그림판에 담을 가장 넓은 폭(m)·가운데 높이·가만히 있을 때의 폭·가장 큰 그림판(px). edge: 겹친 팔다리 사이 안쪽 먹선 세기. hot: 용암빛과 불꽃. ash: 쓰러진 뒤 재로 허물어지기 [시작, 걸리는 시간], hold: 쓰러진 뒤 사라질 때까지(초). hover: 늘 떠 있는 높이(m). dark: 단계가 넘어가면(e.phase 1 이상) 검게 물드는 몸. gone: 쓰러진 뒤의 색 거르개.
 //  deep: 앞뒤로 넓게 뻗은 진짜 입체 보스(뿌리·거미·큰 치마)가 영웅을 통째로 덮지 않게 점마다 실제 깊이로 가린다. 값은 뒤로 미는 칸 수(.35 쯤이면 같은 자리일 때 영웅이 앞). 안 적으면 늘 영웅 위.
-//  back: deep 과 함께 쓴다. 몸을 젖혀도 몸 가운데보다 이 칸 수 넘게는 뒤로 밀지 않는다(0 이면 목·머리가 뒤 조형물에 뚫리지 않음). 뒤로도 넓게 뻗어 영웅이 그 안에 설 수 있는 보스(뿌리·고리)에는 적지 않는다.
+//  deepBack: deep 과 함께 쓴다. 몸을 젖혀도 몸 가운데보다 이 칸 수 넘게는 뒤로 밀지 않는다(0 이면 목·머리가 뒤 조형물에 뚫리지 않음). 뒤로도 넓게 뻗어 영웅이 그 안에 설 수 있는 보스(뿌리·고리)에는 적지 않는다.
 //  카드 인형(모델 정보 X.card)은 오른쪽을 보는 몸 하나로 짜여 있다: 왼쪽을 볼 때는 거울 자리에서 찍어 그림을 통째로 뒤집고, 몸을 바꿔 끼우는 순간에는 앞 그림이 .09초 동안 밑에 남아 사라진다.
 const KINDS={fallenKnight:{name:'타락천사 기사',zone:'last301',old:'r1410:fallenKnight',glb:'assets/r1590/l301-boss-fallen-knight.glb',fit:2.70,size:/029-fallen-angel-knight|l301-boss/,melee:['atk1','atk2'],far:['atk1','atk3'],cast:'cast'},
  balrog:{name:'발록 · 지옥의 문지기',zone:['dist06','ep1a09b'],old:'r1338:balrog',glb:'assets/r1590/dist06-boss-balrog.glb',fit:3.47,size:/r1454\/balrog|dist06-boss/,melee:['atk1','atk2'],cast:'cast',box:7.4,mid:1.36,tight:3.9,max:1536,hot:true,edge:.34,ash:[1.55,1.35],hold:4.4},
@@ -567,8 +567,8 @@ if(uEdge.x>0.&&c.a>.6){float z=texture2D(tD,vU).r,e=0.;for(int i=0;i<12;i++){flo
 vec4 o=vec4(q*c.a,c.a);float a=k*uInk.a*(1.-o.a);o+=vec4(uInk.rgb*a,a);a=p*uPap.a*(1.-o.a);o+=vec4(uPap.rgb*a,a);if(o.a<.004)discard;gl_FragColor=o*uA;
 #ifdef DEEP9
 /*DEEP*/float y9=(vU.y-.5)*uDp.x,z9=texture2D(tD,vU).r,s9=z9>.9999?0.:19.9-z9*39.9,nP=uDq.y*s9-uDq.x*y9,nS=-uDq.z*(y9+uDp.z),t9=min((nS-nP+uDp.y)/uDq.w,(uDp.w+uDq.w*(y9+uDp.z)-.03)/uDq.z);gl_FragDepth=clamp(gl_FragCoord.z+t9*uDr,0.,1.);   // 보스 몸의 그 점이 실제로 선 자리의 깊이(바닥 밑으로는 내려가지 않게)
-#ifdef BACK9
-t9=min(t9,(nS+BACK9+uDp.y)/uDq.w);gl_FragDepth=clamp(gl_FragCoord.z+t9*uDr,0.,1.);   // 젖힌 목·머리가 바로 뒤 조형물 속으로 들어가지 않게
+#ifdef DBACK9
+t9=min(t9,(nS+DBACK9+uDp.y)/uDq.w);gl_FragDepth=clamp(gl_FragCoord.z+t9*uDr,0.,1.);   // 젖힌 목·머리가 바로 뒤 조형물 속으로 들어가지 않게
 #endif
 /*HERO*/if(uHr.z>0.){float e9=length(vec2((vU.x-uHr.x)/uHr.z,(vU.y-uHr.y)/uHr.w)),n9=uHd.x-(y9-uHd.y)*uHd.z-t9;gl_FragColor*=1.-uHd.w*(1.-smoothstep(.44,1.,e9))*smoothstep(.0,.3,n9);}/*HEROEND*/   // 영웅보다 앞에 나온 가닥이 영웅 몸을 덮으면 그 둘레만 옅게 한다
 #endif
@@ -580,8 +580,8 @@ const board=()=>{const t=new T.WebGLRenderTarget(256,256,{minFilter:T.LinearMipm
 function host9(q){q.frustumCulled=false;q.layers.set(HOST_LAYER);q.userData.r1055Skip=true;q.userData.r451=true;q.visible=false;}
 /** 표의 deep: 진짜 입체 보스의 점마다 실제 깊이를 써서 영웅과 앞뒤로 가려지게 한다(값은 영웅 쪽을 먼저 보이게 뒤로 미는 칸 수). 카드 인형은 납작해서 쓰지 않는다 */
 const deepOf=L=>{const d=KINDS[L.id].deep;return !L.card&&typeof d==='number'&&Number.isFinite(d)?d:null;};
-/** 표의 back(deep 과 함께): 몸 가운데보다 이 칸 수 넘게는 뒤로 밀지 않는다. 몸을 크게 젖히는 보스의 목이 바로 뒤에 선 조형물에 가려 구멍 나 보이는 것을 막는다 */
-const backOf=L=>{const b=KINDS[L.id].back;return typeof b==='number'&&Number.isFinite(b)&&b>=0?{BACK9:b.toFixed(3)}:{};};
+/** 표의 deepBack(deep 과 함께): 몸 가운데보다 이 칸 수 넘게는 뒤로 밀지 않는다. 몸을 크게 젖히는 보스의 목이 바로 뒤에 선 조형물에 가려 구멍 나 보이는 것을 막는다 */
+const backOf=L=>{const b=KINDS[L.id].deepBack;return typeof b==='number'&&Number.isFinite(b)&&b>=0?{DBACK9:b.toFixed(3)}:{};};
 function cardMat(L){const deep=deepOf(L)!==null;return new T.ShaderMaterial({vertexShader:CVS,fragmentShader:CFS,...(deep?{defines:{DEEP9:1,...backOf(L)}}:{}),transparent:true,depthTest:deep,depthWrite:false,side:L.card?T.DoubleSide:T.FrontSide,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,blendEquation:T.AddEquation,toneMapped:false,
   uniforms:{tM:{value:L.rt.texture},uPx:{value:new T.Vector2()},uF:{value:new T.Vector4(1,1,1,0)},uHue:{value:new T.Vector2(1,0)},uA:{value:1},uR:{value:2.35},uS:{value:new T.Vector2(0,.18)},uInk:{value:new T.Vector4(12/255,9/255,10/255,.78)},uPap:{value:new T.Vector4(206/255,198/255,182/255,.27)},uTone:{value:new T.Vector3(1,1,1)},uRim:{value:new T.Vector4(1,.93,.82,0)},uGlow:{value:new T.Vector4(.95,.24,.1,0)},tD:{value:L.rt.depthTexture||null},uEdge:{value:new T.Vector4(KINDS[L.id].edge||0,.002,1.15,KINDS[L.id].hot?1:0)},...(deep?{uDp:{value:new T.Vector4()},uDq:{value:new T.Vector4()},uDr:{value:0},uHr:{value:new T.Vector4()},uHd:{value:new T.Vector4()}}:{})}});}
 /** 카드 인형이 다른 원화로 바뀌거나 좌우를 뒤집는 순간: 방금까지의 그림을 밑에 깔아 두고 새 그림을 그 위에 바로 그린다. 두 그림이 섞여 흐려지지 않고, 지나간 자리만 옅게 남는다 */
