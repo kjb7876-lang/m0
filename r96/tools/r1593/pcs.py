@@ -1,9 +1,9 @@
 """뿌리의 문지기 조각: 나눈 번호 그림 + 뼈 자리 → 관절 조각. 관절마다 뒤에 깔린 쪽 조각의 속을 같은 원화 결로 저절로 메운다(사람꼴 공통)."""
 import sys,os;sys.path[:0]=[os.path.join(os.path.dirname(os.path.abspath(__file__)),q) for q in ('','../r1592','../r1590')]
-from paths93 import OUT,ART,HERE
 import seg as SG
 import cv2;cv2.setNumThreads(1)   # 갈래치기 전에 여러 줄로 돌면 멈춘다
 from piece import *
+from paths93 import OUT,ART,HERE   # 별표로 불러온 쪽의 같은 이름을 이 보스 것으로
 from joints import V as JV
 PIC={};LAB={}
 def pic(v):
@@ -98,7 +98,10 @@ def twinwing(s,b):
     M=np.float64([[1.15190553,-.00589024,1.77084087],[-.00650509,1.10925345,-.37489588]]);H,W=s['im'].shape[:2];W+=34;f=lambda a:cv2.warpAffine(a.astype(np.float32),M,(W,H),flags=cv2.INTER_CUBIC);a=b['im'].astype(np.float32).copy();al=a[...,3:]/255;a[...,:3]*=al;a=f(a);w=np.clip(a[...,3:]/255,1e-3,1);a[...,:3]=np.where(a[...,3:]>2,a[...,:3]/w,INK);a[...,3]=np.clip(a[...,3],0,255);return {**s,'im':np.clip(a,0,255),'h':np.clip(f(b['h']),0,None),'u':np.clip(f(b['u']),0,1)}
 def degreen(p):
     """원화 배경에서 묻어 온 풀빛 테를 먹빛·나뭇빛으로 되돌린다(이 보스에는 초록이 없다)"""
-    im=p['im'].copy();r,g,b=im[...,0],im[...,1],im[...,2];m=(g>r)&(g>b);im[...,1]=np.where(m,r*.94,g);im[...,2]=np.where(m,np.minimum(b,r*.86),b);return {**p,'im':im}
+    im=p['im'].copy();r,g,b=im[...,0],im[...,1],im[...,2];m=(g>r)&(g>b);im[...,1]=np.where(m,r*.94,g);im[...,2]=np.where(m,np.minimum(b,r*.86),b)
+    if p['n'][:4] not in('halo','rtR_','rtL_','gnd_'):   # 후광 끝이 갑옷 조각에 묻어 온 금빛 부스러기는 먹선으로
+        r,g,b=im[...,0],im[...,1],im[...,2];k=cv2.dilate(((r>45)&(g>r*.84)&(b<r*.56)).astype(np.uint8),np.ones((3,3),np.uint8))>0;k&=(g>r*.80)&(b<r*.70);im[k,:3]=INK+(im[k,:3].mean(-1,keepdims=True)-INK)*.18
+    return {**p,'im':im}
 def allp(vs=None):
     from multiprocessing import Pool
     Q=[(v,n) for v in (vs or JV) for n in table(v)]
