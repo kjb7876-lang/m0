@@ -85,10 +85,28 @@ def one(q):
     h=hashlib.md5(CODE+repr((v,n,L,sorted((a,b if not callable(b) else src) for a,b in k.items()),SG.ALL[v])).encode()).hexdigest();f=OUT+f'/cache/{n}_{v}_{h[:12]}.pkl'
     if os.path.exists(f):return f'{n}_{v}',pickle.load(open(f,'rb'))
     p=get(v,n);pickle.dump(p,open(f,'wb'));return f'{n}_{v}',p
+# ---- 날개: 앞·뒤 원화의 날개는 같은 그림이다. 팔에 가려 조각조각 메워야 했던 앞쪽 날개 대신, 안쪽 깃까지 다 보이는 뒤쪽 날개를 옮겨 쓴다 ----
+WTIP=[[(310,499),(316,496),(321,488)],[(321,488),(325,496),(330,502),(335,499),(338.5,495)],[(338.5,495),(342,504),(348,511),(354,505),(359,494)],[(359,494),(363,502),(369,509),(376,502),(382,491)],[(382,491),(388,500),(396,508),(404,501),(411.5,485)],[(411.5,485),(417,492),(424,499),(431,491),(437.5,474)],[(437.5,474),(441,476),(445,479),(450,473),(456,455)],[(456,455),(459,459),(462,457),(467,448),(471,434),(473.5,421)],[(473.5,421),(476,425),(479,427),(484,418),(488,406)],[(488,406),(494,400),(499,389),(503,376),(505,363),(503,346),(498,331),(490,318),(481,311.5),(470,309.5),(458,311),(445,308.5),(432,302.5),(420,295),(410,287),(400,279)]]
+def tips(p):
+    """안쪽 깃 끝: 너덜한 가장자리를 깃 모양 곡선으로 다시 오리고 먹선을 두른다"""
+    im=p['im'].copy();H,W=im.shape[:2];o=np.array([p['x0'],p['y0']],float);line=np.concatenate([np.array(curve([tuple(np.array(q,float)-o) for q in s],1.)) for s in WTIP]);sh=lambda L:[tuple(np.array(q,float)-o) for q in L]
+    Q=poly([tuple(q) for q in line]+sh([(388,300),(370,360),(306,470)]),(H,W));Z=poly(sh([(401,281),(401,120),(700,120),(700,800),(330,800),(312,540),(309.5,499),(318,470),(380,360),(396,300)]),(H,W))>.5
+    l=np.ones((H*4,W*4),np.uint8);cv2.polylines(l,[np.round((line+.5)*4).astype(np.int32)],False,0,1);d=cv2.resize(edt(l).astype(np.float32),(W,H),interpolation=cv2.INTER_AREA)/4;own=(im[...,3]>200)&(cv2.cvtColor(np.clip(im[...,:3],0,255).astype(np.uint8),cv2.COLOR_RGB2GRAY)>70);i=edt(~own,return_distances=False,return_indices=True)
+    new=Z&(Q>.02)&(im[...,3]<230);im[new,:3]=np.where((d<6)[...,None],INK,im[i[0],i[1],:3])[new];im[...,3]=np.where(Z,Q*255,im[...,3]);k=(np.clip(1-(d-1.7)/1.5,0,1)*(Z|(d<3))*.93)[...,None];im[...,:3]=im[...,:3]*(1-k)+INK*k;return {**p,'im':im}
+def twinwing(s,b):
+    """뒤 날개 b 를 앞 날개 s 의 자리로 옮긴다(무늬 짝짓기로 구한 변환)"""
+    M=np.float64([[1.15190553,-.00589024,1.77084087],[-.00650509,1.10925345,-.37489588]]);H,W=s['im'].shape[:2];W+=34;f=lambda a:cv2.warpAffine(a.astype(np.float32),M,(W,H),flags=cv2.INTER_CUBIC);a=b['im'].astype(np.float32).copy();al=a[...,3:]/255;a[...,:3]*=al;a=f(a);w=np.clip(a[...,3:]/255,1e-3,1);a[...,:3]=np.where(a[...,3:]>2,a[...,:3]/w,INK);a[...,3]=np.clip(a[...,3],0,255);return {**s,'im':np.clip(a,0,255),'h':np.clip(f(b['h']),0,None),'u':np.clip(f(b['u']),0,1)}
+def degreen(p):
+    """원화 배경에서 묻어 온 풀빛 테를 먹빛·나뭇빛으로 되돌린다(이 보스에는 초록이 없다)"""
+    im=p['im'].copy();r,g,b=im[...,0],im[...,1],im[...,2];m=(g>r)&(g>b);im[...,1]=np.where(m,r*.94,g);im[...,2]=np.where(m,np.minimum(b,r*.86),b);return {**p,'im':im}
 def allp(vs=None):
     from multiprocessing import Pool
     Q=[(v,n) for v in (vs or JV) for n in table(v)]
     with Pool(4) as p:D=dict(p.imap_unordered(one,Q,chunksize=1))
+    D={k:p if k[:4]=='wing' else degreen(p) for k,p in D.items()}
+    if 'wing_B' in D:
+        D['wing_B']=tips(D['wing_B'])
+        if 'wing_S' in D:D['wing_S']=twinwing(D['wing_S'],D['wing_B'])
     return {f'{n}_{v}':D[f'{n}_{v}'] for v,n in Q}
 if __name__=='__main__':
     import time;t=time.time();D=allp(sys.argv[2].split(',') if len(sys.argv)>2 else None);sheet(list(D.items()),sys.argv[1],z=float(sys.argv[3]) if len(sys.argv)>3 else .7);print(round(time.time()-t,1),'초',len(D),sum(p['im'].shape[0]*p['im'].shape[1] for p in D.values()))

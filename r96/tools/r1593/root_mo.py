@@ -1,10 +1,10 @@
 """뿌리의 문지기 동작. 뿌리로 땅을 딛고 선 무거운 나무 갑옷: 느리게 모으고, 온몸을 실어 내리꽂고, 땅에서 뿌리를 뽑아낸다."""
 import sys,os;sys.path[:0]=[os.path.join(os.path.dirname(os.path.abspath(__file__)),q) for q in ('','../r1592','../r1590')]
-from paths93 import OUT,ART,HERE
 from hum import *
 HIT=.86;REL=.98
 VIS=dict(S=[1,10],SA=[2,10],SG=[3,10],F=[4,10],FA=[5,10],FR=[6,10],B=[7,11],BA=[8,11],BR=[9,11])
 WB={}
+HALO=dict(S=(-.56,-1.155),F=(-.34,-1.19),B=(-.42,-1.285))      # 쓰러질 때 후광이 구르는 거리와 떨어지는 높이(m)
 DOWN=(0,0,72)      # 땅의 뿌리: 보는 쪽으로 눕혀 땅속으로 거둔다
 UP=(0,0,0)
 Z0={k:0 for k in ['x','y','hips','spine','chest','neck','head','armR','foreR','handR','armL','foreL','handL','sk','halo']}
@@ -83,7 +83,7 @@ def slam(H,v,big=True):
         a=[(0,{**Z0,**F0}),(.14,dict(y=-.07,chest=-1,head=1,armR=5,foreR=5,armL=-4)),(t1,dict(y=-.03,x=.02,hips=1,chest=-2,head=2,armR=-34,foreR=-22,handR=-8,armL=10,foreL=6,halo=2))]
         r=[(t1,dict(x=.0,y=-.07,hips=-1,chest=-2,head=2,armR=52,foreR=52,handR=30,armL=-20,foreL=-8,sk=-1,halo=-2,footL=(-.10,.03,0,0),footR=(.06,.02,0,0))),
            (.50,dict(x=-.02,y=.015,hips=1,spine=1,chest=3,head=-3,armR=6,foreR=10,handR=8,armL=2,foreL=2,sk=1,halo=2)),
-           (.68,dict(x=-.035*k,y=.04*k,hips=2,spine=2,chest=5*k,neck=-1,head=-6,armR=-10,foreR=-14,handR=-16,armL=6,foreL=6,handL=6,sk=2,halo=5,footR=(0,.05,-6,0))),
+           (.68,dict(x=-.035*k,y=.04*k,hips=2,spine=2,chest=5*k,neck=-1,head=-6,armR=4,foreR=2,handR=-10,armL=6,foreL=6,handL=6,sk=2,halo=5,footR=(0,.05,-6,0))),
            (.77,dict(x=.02,y=-.03,hips=-2,spine=-1,chest=-4,head=2,armR=10,foreR=20,handR=24,armL=0,foreL=0,sk=-1,halo=0))]
         b=[(.77,dict(x=-.02,y=.17,hips=2,spine=2,chest=5,neck=0,head=-5,armR=-78,foreR=-66,handR=-26,armL=-16,foreL=-10,sk=2,halo=5)),
            (.82,dict(x=0,y=.05,hips=0,spine=0,chest=1,neck=0,head=-1,armR=-26,foreR=-24,handR=4,armL=2,foreL=2,sk=1,halo=1)),
@@ -142,7 +142,7 @@ def hit(H,v):
 # ================= 쓰러짐: 비틀거리다 팔을 땅에 박고 버티지만, 무릎이 꺾이고, 뿌리가 그 몸을 되감는다 =================
 def death(H,v):
     A={'S':'SG','F':'FA','B':'BA'}[v];S=v=='S';SW=.62;T=2.9;ar=('L' if v=='B' else 'R');sg=-1 if v=='B' else 1;k=1. if S else .35
-    w=[(0,{**W(),'rtR':UP,'rtL':UP}),(.10,{**W(13,14,-8),**RD}),(.40,W(16,-4,-4)),(.62,W(6,10,4)),(.86,W(-20,14,8)),(1.12,W(-32,-6,14)),(1.44,W(-42,8,18)),(1.9,W(-52,-8,20)),(2.4,W(-54,-6,20)),(T,W(-54,-6,20))]
+    w=[(0,{**W(),'rtR':UP,'rtL':UP}),(.10,{**W(13,14,-8),**RD}),(.40,W(16,-4,-4)),(.62,W(6,10,4)),(.86,W(-20,14,8)),(1.12,W(-32+6*S,-6,14)),(1.44,W(-42+12*S,8,18)),(1.9,W(-52+18*S,-8,20)),(2.4,W(-54+18*S,-6,20)),(T,W(-54+18*S,-6,20))]
     a=[(0,{**Z0,**F0}),(.08,dict(x=-.07*k,y=-.01,hips=6*k,spine=4*k,chest=11*k,neck=4*k,head=14*k,armR=-20,foreR=-10,handR=-14,armL=22,foreL=10,handL=-8,sk=-3,halo=-12)),
        (.34,dict(x=-.10*k,y=-.05,hips=8*k,spine=4*k,chest=9*k,neck=1,head=4*k,armR=-14,foreR=18,handR=10,armL=16,foreL=20,handL=10,sk=4,halo=8,footR=(-.10*k,.0,0,0))),
        (.52,dict(x=-.02*k,y=-.07,hips=1*k,chest=0,head=-6*k,armR=4 if S else -10*sg,foreR=26 if S else 0,armL=6,foreL=14,sk=1,halo=2,footL=(.06*k,.07,6,0))),
@@ -157,7 +157,10 @@ def death(H,v):
        (2.2,dict(x=.06*S,y=-.285,hips=-8*S,spine=-4.5*S,chest=-10*k,neck=-6*k,head=-21*k,sk=3,halo=38,**P(1))),
        (T,dict(x=.06*S,y=-.29,hips=-8*S,spine=-4.5*S,chest=-10*k,neck=-6*k,head=-22*k,sk=3,halo=40,**P(1)))]
     G=keyed([(0,dict(gnd=DOWN)),(1.28,dict(gnd=DOWN)),(1.52,dict(gnd=(0,0,20))),(1.9,dict(gnd=(0,0,6))),(2.3,dict(gnd=UP)),(T,dict(gnd=UP))])
-    segs=[(0,v,VIS[v]),(SW,A,VIS[A])];return T,segs,clip(H,segs,w,[a,b],WB,lambda t,i:G(t)),{}
+    def fall(t):
+        """후광이 먼저 떨어진다: 머리에서 벗겨져 등 뒤로 떨어지고, 한 번 튀고, 조금 굴러 멈춘다. 몸이 재가 될 때 허공에 남지 않는다"""
+        t0,t1=1.50,1.94;X_,D_=HALO[v];u=min(1.,max(0.,(t-t0)/(t1-t0)));b=max(0.,1-((t-t1-.09)/.09)**2)*.075 if t1<t<t1+.18 else 0.;r=min(1.,max(0.,(t-t0)/.95));r=1-(1-r)**2;return dict(hal=(X_*r,D_*u*u+b,0),halo=(26*r,))
+    segs=[(0,v,VIS[v]),(SW,A,VIS[A])];return T,segs,clip(H,segs,w,[a,b],WB,lambda t,i:add(G(t),fall(t))),{}
 def all_clips(K):
     H=Hum(K,dict(F=1,B=-1));out={};meta={}
     for v in 'SFB':
