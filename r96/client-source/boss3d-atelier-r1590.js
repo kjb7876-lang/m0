@@ -486,6 +486,7 @@ const REV='R1821-boss3d-5',HOST_LAYER=3,TAU=Math.PI*2,HOLD=3,KEEP=20000,TRIES=3;
 // 표 한 줄 = 보스 하나. zone: 나오는 지역(여럿이면 배열). opt: 사용자가 3D 로 정했을 때만 나옴(정한 적이 없으면 2D 그대로). fit: 2D 그림의 보이는 키를 이 값(m)으로 나눠 모델 배율을 정한다. size: 키를 잴 2D 그림 경로. melee·cast: 번갈아 쓰는 베기와 시전 동작, far: 화면 왼쪽을 볼 때의 베기. old: 같은 보스의 예전 3D 이름.
 //  box·mid·tight·max: 그림판에 담을 가장 넓은 폭(m)·가운데 높이·가만히 있을 때의 폭·가장 큰 그림판(px). edge: 겹친 팔다리 사이 안쪽 먹선 세기. hot: 용암빛과 불꽃. ash: 쓰러진 뒤 재로 허물어지기 [시작, 걸리는 시간], hold: 쓰러진 뒤 사라질 때까지(초). hover: 늘 떠 있는 높이(m). dark: 단계가 넘어가면(e.phase 1 이상) 검게 물드는 몸. gone: 쓰러진 뒤의 색 거르개.
 //  deep: 앞뒤로 넓게 뻗은 진짜 입체 보스(뿌리·거미·큰 치마)가 영웅을 통째로 덮지 않게 점마다 실제 깊이로 가린다. 값은 뒤로 미는 칸 수(.35 쯤이면 같은 자리일 때 영웅이 앞). 안 적으면 늘 영웅 위.
+//  veil: deep 과 함께 쓴다. 보스가 영웅보다 앞에 나왔을 때 영웅 둘레를 옅게 하는 세기(0~1, 안 적으면 .8). 사람만 한 보스는 .2 쯤.
 //  deepBack: deep 과 함께 쓴다. 몸을 젖혀도 몸 가운데보다 이 칸 수 넘게는 뒤로 밀지 않는다(0 이면 목·머리가 뒤 조형물에 뚫리지 않음). 뒤로도 넓게 뻗어 영웅이 그 안에 설 수 있는 보스(뿌리·고리)에는 적지 않는다.
 //  카드 인형(모델 정보 X.card)은 오른쪽을 보는 몸 하나로 짜여 있다: 왼쪽을 볼 때는 거울 자리에서 찍어 그림을 통째로 뒤집고, 몸을 바꿔 끼우는 순간에는 앞 그림이 .09초 동안 밑에 남아 사라진다.
 const KINDS={fallenKnight:{name:'타락천사 기사',zone:'last301',old:'r1410:fallenKnight',glb:'assets/r1590/l301-boss-fallen-knight.glb',fit:2.70,size:/029-fallen-angel-knight|l301-boss/,melee:['atk1','atk2'],far:['atk1','atk3'],cast:'cast'},
@@ -611,9 +612,11 @@ function boxOf(L){const K=KINDS[L.id],full=K.box||BOX;if(!K.tight)return full;co
 function flat9(L){const F=L.X?.flat;if(!F||L.card)return;const c=CV.q2;for(const f of F){const b=L.A.bones[f.b];if(!b)continue;b.updateWorldMatrix(true,false);const q=CV.f0||(CV.f0=new T.Quaternion()),d=CV.f1||(CV.f1=new T.Vector3()),n=CV.f2||(CV.f2=new T.Vector3()),v=CV.f3||(CV.f3=new T.Vector3()),k=CV.f4||(CV.f4=new T.Vector3());b.getWorldQuaternion(q);k.fromArray(f.z||[0,0,1]).normalize();d.copy(k).applyQuaternion(q);n.fromArray(f.n||[0,1,0]).applyQuaternion(q);v.set(0,0,1).applyQuaternion(c);v.addScaledVector(d,-v.dot(d));if(!(v.lengthSq()>.01))continue;/* 날 끝이 똑바로 보는 사람을 향하면 그대로 */v.normalize();let a=Math.atan2(CV.f5.copy(n).cross(v).dot(d),n.dot(v));if(a>Math.PI/2)a-=Math.PI;else if(a<-Math.PI/2)a+=Math.PI;if(f.m){const c9=Math.acos(Math.min(1,f.m));a=Math.abs(a)<=c9?0:a-Math.sign(a)*c9;}if(Number.isFinite(a)&&a)b.quaternion.multiply(q.setFromAxisAngle(k,a));}}
 /** 영웅 둘레 창(deep 을 적은 보스만): 넓게 뻗은 가닥·치마·고리가 영웅보다 앞에 나와 몸을 덮으면, 셰이더가 영웅 둘레만 옅게 그린다. 여기서는 영웅 몸 가운데(발에서 HEROY 칸 위)가 그림판의 어디에, 얼마나 깊이 있는지를 넘긴다 */
 const HEROY=.65,HEROW=.78,HEROH=1.22;
+/** 표의 veil(0~1): 그 창의 세기. 사람만 한 보스는 창이 몸 전체를 지우므로 작게 적는다(엔진도 영웅을 덮은 몹을 이미 옅게 한다). 안 적으면 .8 */
+const veilOf=L=>{const v=KINDS[L.id].veil;return typeof v==='number'&&v>=0&&v<=1?v:.8;};
 function hero9(L,u,q,W,el){const p=typeof player==='object'&&player,h=u.uHr.value,d=u.uHd.value;if(!(p&&p.hp>0&&Number.isFinite(p.x+p.y))){h.set(0,0,0,0);d.set(0,0,0,0);return;}
  const v=CV.h0||(CV.h0=new T.Vector3()),a=CV.h1||(CV.h1=new T.Vector3());v.set(p.x,L.h+HEROY,p.y).sub(q.position);const x=v.dot(a.set(1,0,0).applyQuaternion(CV.q)),y=v.dot(a.set(0,1,0).applyQuaternion(CV.q)),z=-v.dot(a.set(0,0,1).applyQuaternion(CV.q));
- h.set(x/W+.5,y/W+.5,HEROW/W,HEROH*Math.cos(el)/W);d.set(z,y,Math.tan(el),.8);}
+ h.set(x/W+.5,y/W+.5,HEROW/W,HEROH*Math.cos(el)/W);d.set(z,y,Math.tan(el),veilOf(L));}
 function paint(L,r,filter,alpha,dt=0){if(L.card){L.ga=Math.max(0,L.ga-dt/.048);swap9(L,dt);}const cam=r.camera,R=r.renderer,q=L.quad;CV.p=CV.p||new T.Vector3();CV.up=CV.up||new T.Vector3();CV.q=CV.q||new T.Quaternion();CV.q2=CV.q2||new T.Quaternion();CV.e=CV.e||new T.Euler(0,0,0,'YXZ');
  cam.updateMatrixWorld();cam.getWorldQuaternion(CV.q);const upp=(cam.top-cam.bottom)/(cam.zoom||1)/r.projection.height,MID=KINDS[L.id].mid||MID0,W=boxOf(L)*L.scale,pr=Math.min(2,R.getPixelRatio()||1),px=W/upp;
  const want=Math.min(KINDS[L.id].max||MAXRT,Math.max(128,Math.ceil((KINDS[L.id].tight?px/L.bx*Math.max(KINDS[L.id].tight,5.):px)*pr*(L.ss||2)/32)*32));if(Math.abs(want-L.rt.width)>31)L.rt.setSize(want,want);
