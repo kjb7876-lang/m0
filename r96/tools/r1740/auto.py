@@ -14,7 +14,7 @@ class Auto:
     WAY=1.36
     FRONT=0   # >0 이면 그만큼(칸) 키 큰 물건은 발밑이 보이는 자리에만: 화면 아래쪽 대각선 세 칸이 바닥이라야 앞벽 너머로 윗동만 솟지 않는다
     def __init__(s,id,look,seed=1,**o):
-        g=s.g=S[id];s.id=id;s.most=o.pop('most',{});s.z=Zone(id,g['cells'],look=look,seed=seed,**o);s.C=s.z.cells;s.rs=random.Random(seed);s.W=max(x for x,_ in s.C)+3;s.H=max(y for _,y in s.C)+3
+        g=s.g=S[id];s.id=id;s.most=o.pop('most',{});s.far=o.pop('far',{});s.z=Zone(id,g['cells'],look=look,seed=seed,**o);s.C=s.z.cells;s.rs=random.Random(seed);s.W=max(x for x,_ in s.C)+3;s.H=max(y for _,y in s.C)+3
         m=np.zeros((s.H,s.W),np.uint8)
         for x,y in s.C:m[y,x]=1
         s.cell=m;s.free=np.kron(m,np.ones((Q,Q),np.uint8));s.keep=[];s.hall=[];s.taken=[];s.wuse={};K=s.keep.append
@@ -95,6 +95,9 @@ class Auto:
         for a in {t[0] for t in L}:
             m=s.most.get(a,99);n=sum(1 for p in s.z.d['props'] if p[0]==a)+sum(1 for t in L if t[0]==a)
             if n>m:return False
+        for i,t in enumerate(L):   # 같은 조형물끼리 떼어 놓기(석상이 한데 엉키지 않게)
+            r=s.far.get(t[0])
+            if r and any(math.hypot(p[1]-t[1],p[2]-t[2])<r for p in [q for q in s.z.d['props'] if q[0]==t[0]]+[q for q in L[:i] if q[0]==t[0]]):return False
         for art,x,y,o in L:
             if o.get('up'):continue
             if s.FRONT and not o.get('free'):
@@ -179,7 +182,7 @@ class Auto:
             if k>=n:break
             if any(math.hypot(x-a,y-b)<sep for a,b in s.solos):continue
             g=s.rs.choice([g for g in groups if g is not use[-1]] if use and len(groups)>1 else groups);L=[t for t in g if isinstance(t,tuple)]
-            if s.commit([(a,x+dx,y+dy,{}) for a,dx,dy in L]):
+            if s.commit([(t[0],x+t[1],y+t[2],t[3] if len(t)>3 else {}) for t in L]):
                 k+=1;use.append(g);s.solos.append((x,y))
                 for t in g:
                     if callable(t):t(s,x,y)

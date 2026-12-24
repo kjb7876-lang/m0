@@ -40,7 +40,7 @@ const HERO={
  ego:[[0,{}],[.1,{y:-.15,pitch:.2}],[.3,{y:.6,pitch:-.15}],[.45,{y:.1,pitch:.45,fwd:.2}],[.55,{y:-.15,pitch:.35}],[.85,{}]],
  hurt:[[0,{}],[.05,{pitch:-.26,fwd:-.06,roll:.08}],[.35,{}]],
  parry:[[0,{}],[.04,{pitch:.12,y:-.05}],[.25,{}]]};
-const ROLL_T=.28,SPIN_T=.4;
+const ROLL_T=.28,SPIN_T=.4,WHIRL=[0,.32,.66,1.02];
 // 보스 몸짓(예고 시간 w 기준). y·fwd = 키에 대한 비율.
 const BOSS={
  swing:w=>[[0,{}],[w*.85,{twist:-.3,pitch:-.05}],[w+.1,{twist:.28,pitch:.14}],[w+.55,{}]],
@@ -53,6 +53,7 @@ function overlay(role,ev,t,o){o=o||{};if(!(fin(t)&&t>=0))return {...ZERO};
  if(ev==='dodge'){const r={...ZERO};if(t<ROLL_T){const u=t/ROLL_T;r.pitch=TAU*smooth(u);r.y=.12*Math.sin(Math.PI*u);r.fwd=0;}return r;}
  if(ev==='backstep'){const r={...ZERO};if(t<ROLL_T){const u=t/ROLL_T,b=Math.sin(Math.PI*u);r.pitch=-.42*b;r.y=.12*b;}return r;}/* R1511b: 멈춘 회피 = 보스를 본 채 뒤로 뛰어 물러남(상체 뒤로 젖힘·작게 뜀), 앞구르기 아님 */
  if(ev==='spin'){const r={...ZERO};if(t<SPIN_T){const u=t/SPIN_T;r.twist=TAU*smooth(u);r.pitch=.12*Math.sin(Math.PI*u);r.y=-.06*Math.sin(Math.PI*u);}return r;}
+ if(ev==='whirl'){const r={...ZERO},K=WHIRL,end=K[3];if(t<end){const k=t<K[1]?0:t<K[2]?1:2,u=(t-K[k])/(K[k+1]-K[k]);r.twist=TAU*(k+(k===0?u*(.7+.3*u):k===2?u*(1.3-.3*u):u));const b=Math.sin(Math.PI*t/end);r.pitch=.14*b;r.y=-.07*b;}return r;}/* R1813: 슬레이어 R — 검기가 나가는 세 순간마다 정면을 지나며 세 바퀴 */
  if(/^combo[123]$/.test(ev))return evalKeys(HERO[o.kind==='ranged'?'ranged':'melee'][ev],t);
  const k=HERO[ev];return Array.isArray(k)?evalKeys(k,t):{...ZERO};}
 // 이어지는 자세(방어·걷기·쓰러짐)
