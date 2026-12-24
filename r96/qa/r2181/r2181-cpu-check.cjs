@@ -8,14 +8,16 @@ const Z2=['ep1b06','ep1b06b'];
  g.window=g;vm.createContext(g);vm.runInContext(C('story-canon-r106-data.js'),g);vm.runInContext('var time=0,started=true,loading=false,modal=null,storyScene=null,layer="STORY",player={x:6,y:5,hp:10},room=null;function tick(){}',g);vm.runInContext(C('battle-beats-r450.js'),g);
  const B=g.__STORYWORLD_BATTLE_BEATS_R450__,rows=B.resolveAll().filter(r=>Z2.includes(r.zone)),canon=g.__STORYWORLD_STORY_CANON_R106__.zones;
  const has=(z,id)=>B.BEATS.filter(b=>b[0]===z&&b[1]===id).map(b=>b[2]);
- ok('금고의 맘몬: 마주침·절반·광폭화·쓰러짐',['engage','half','enrage','dead'].every(k=>has('ep1b06','b06-boss').includes(k)),has('ep1b06','b06-boss'));
- ok('눈보라의 맘몬: 마주침·절반·쓰러짐',['engage','half','dead'].every(k=>has('ep1b06b','b06b-boss').includes(k)),has('ep1b06b','b06b-boss'));
+ ok('금고의 맘몬: 마주침·광폭화·쓰러짐(절반은 R2182 몫)',['engage','enrage','dead'].every(k=>has('ep1b06','b06-boss').includes(k)),has('ep1b06','b06-boss'));
+ ok('눈보라의 맘몬: 절반(마주침·광폭화·쓰러짐은 R2182 몫)',['half'].every(k=>has('ep1b06b','b06b-boss').includes(k)),has('ep1b06b','b06b-boss'));
  ok('두 중간보스도 마주치는 문장이 있다',has('ep1b06','mb-ep1b06').includes('engage')&&has('ep1b06b','mb-ep1b06b').includes('engage'));
- ok('모두 그 지역 정본에 글자 그대로 있는 문장이다',rows.length>=9&&rows.every(r=>r.text&&canon[r.zone].blocks.some(b=>b.paras.some(p=>p.replace(/\s*\n\s*/g,' ').includes(r.text)))),rows);
+ ok('모두 그 지역 정본에 글자 그대로 있는 문장이다',rows.length>=6&&rows.every(r=>r.text&&canon[r.zone].blocks.some(b=>b.paras.some(p=>p.replace(/\s*\n\s*/g,' ').includes(r.text)))),rows);
+ ok('적 하나의 순간 하나에 문장이 한 줄만 있다(둘이면 뒤의 줄이 조용히 사라진다)',(()=>{const k=B.BEATS.filter(b=>Z2.includes(b[0])).map(b=>b.slice(0,3).join('|'));return new Set(k).size===k.length;})());
+ {const src=C('boss-gimmick-data-r1640.js'),line=Z2.map(z=>new RegExp(`\\n ${z}:row\\(.*`).exec(src)?.[0]||''),used=line.flatMap(l=>[...l.matchAll(/'([^']{6,})'/g)].map(m=>m[1])).filter(t=>canon.ep1b06.blocks.concat(canon.ep1b06b.blocks).some(b=>b.paras.some(p=>p.replace(/\s*\n\s*/g,' ').includes(t))));ok('보스 기믹(R1640)이 같은 싸움에서 띄우는 문장과 겹치지 않는다',used.length>=6&&!rows.some(r=>used.some(t=>r.text.includes(t))),[used.length,rows.filter(r=>used.some(t=>r.text.includes(t)))]);}
  ok('같은 문장을 두 번 쓰지 않는다',new Set(rows.map(r=>r.text)).size===rows.length);
  ok('화면 한 줄로 읽을 만한 길이다(120자 이하)',rows.every(r=>r.text.length<=120),rows.map(r=>r.text.length));
  const fight=(z,id,boss)=>{nodes.length=0;vm.runInContext(`room={id:'${z}',engaged:true,enemies:[{nativeId:'${id}',boss:${boss},midboss:${!boss},hp:100,maxHp:100,x:5,y:5,spawnState:'active'}]};for(let i=0;i<4;i++){time+=.1;tick();}`,g);const el=g.document;return B.inspect().stats.shown;};
- const n0=B.inspect().stats.shown;const a=fight('ep1b06','b06-boss',true);vm.runInContext('time+=30;for(let i=0;i<4;i++){time+=.1;tick();}',g);const b=fight('ep1b06b','b06b-boss',true);ok('싸움이 시작되면 실제로 한 줄이 뜬다',a===n0+1&&b===a+1,[n0,a,b]);}
+ const n0=B.inspect().stats.shown;const a=fight('ep1b06','b06-boss',true);vm.runInContext('time+=30;for(let i=0;i<4;i++){time+=.1;tick();}',g);const b=fight('ep1b06b','mb-ep1b06b',false);ok('싸움이 시작되면 실제로 한 줄이 뜬다',a===n0+1&&b===a+1,[n0,a,b]);}
 /* ② 집결 물결 */
 {const g={localStorage:{getItem:()=>null,setItem(){}},console,performance:{now:()=>0}};g.window=g;vm.createContext(g);vm.runInContext('var time=0,room=null,player={x:16,y:33,hp:10};function tick(){}',g);vm.runInContext(C('rally-waves-r905.js'),g);const M=g.__STORYWORLD_RALLY_WAVES_R905__;
  const mobs=(z,n,c)=>Array.from({length:n},(_,i)=>({id:z+':'+i,nativeId:'k'+i%3,x:6+(i%8)*2.6,y:28+Math.floor(i/8)*1.8,hp:100,maxHp:100,spawnState:'active',wardRouteR81:i%2+1,wardChampionR81:i>=n-c}));
