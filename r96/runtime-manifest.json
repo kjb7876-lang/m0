@@ -34808,6 +34808,36 @@
       "sha256": "f64b121d500073a456dc4abd6640ec537e7ee5ada47b61475544b81d6dafa6a8"
     },
     {
+      "path": "assets/r1590/ep1b07-boss-flame-knight.glb",
+      "bytes": 1224576,
+      "sha256": "369aa7c382c328d678c05aeec76aa7c8a2b481a69efb7c270fa151229fa8a0fa"
+    },
+    {
+      "path": "assets/r1590/ep1b07-boss-wrath-ear.glb",
+      "bytes": 734148,
+      "sha256": "c7cb1c696530b44d39818edb2291f4ed30a74ef762e51194810780d16db3451d"
+    },
+    {
+      "path": "assets/r1590/ep1b08-boss-corpse-bodyguard.glb",
+      "bytes": 1134760,
+      "sha256": "4b3eacb9eb558281bd823ff2ee68ab8b3f61aac492f3537894a2e28138a95b36"
+    },
+    {
+      "path": "assets/r1590/ep1b08-boss-hotel-chairman.glb",
+      "bytes": 730232,
+      "sha256": "c13fe862bb9e4b2fd8724c6277e6294d81db2aab45cca2d4ff9d0befe42df742"
+    },
+    {
+      "path": "assets/r1590/ep1b09-boss-compute-core.glb",
+      "bytes": 560144,
+      "sha256": "fddb5eda9d22e06c08fca2c0e413eaad764389bf9ffe8b883ecee1e73000c550"
+    },
+    {
+      "path": "assets/r1590/ep1b09-boss-cyborg-chairman.glb",
+      "bytes": 810248,
+      "sha256": "11ee96cfdcf5906d449c83a457bc87006315aa46be6f336dba2e5109624fbe01"
+    },
+    {
       "path": "assets/r1590/kair01-first-command-core.glb",
       "bytes": 1123192,
       "sha256": "80d72a6f12f446e95005dac4b1c960c3941bcf1a5c16add8b8596668028b8fdf"
@@ -92864,8 +92894,8 @@
     },
     {
       "path": "boss3d-kinds-b.js",
-      "bytes": 1051,
-      "sha256": "152a2496855636837d18ae5d9605f68bb4c9d27baa5d02967839a6b22ed16501"
+      "bytes": 3056,
+      "sha256": "f932e49084ac37d2853c16cda77f9ffdcf9ee916297741b7bea9b5501cac8ff4"
     },
     {
       "path": "boss3d-kinds-c.js",
@@ -96923,8 +96953,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 19384,
-  "totalBytes": 2637397378,
+  "fileCount": 19390,
+  "totalBytes": 2642593491,
   "webHTMLSha256": "1f954061ceaddf2446b4f283dda056b0ac822ad51b07b5da26252910bdeb290d",
   "largest": [
     {
