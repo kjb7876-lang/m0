@@ -487,11 +487,11 @@ const REV='R1590-boss3d-2',HOST_LAYER=2,TAU=Math.PI*2,HOLD=3,KEEP=20000,TRIES=3;
 //  카드 인형(모델 정보 X.card)은 오른쪽을 보는 몸 하나로 짜여 있다: 왼쪽을 볼 때는 거울 자리에서 찍어 그림을 통째로 뒤집고, 몸을 바꿔 끼우는 순간에는 앞 그림이 .09초 동안 밑에 남아 사라진다.
 const KINDS={fallenKnight:{name:'타락천사 기사',zone:'last301',old:'r1410:fallenKnight',glb:'assets/r1590/l301-boss-fallen-knight.glb',fit:2.70,size:/029-fallen-angel-knight|l301-boss/,melee:['atk1','atk2'],far:['atk1','atk3'],cast:'cast'},
  balrog:{name:'발록 · 지옥의 문지기',zone:['dist06','ep1a09b'],old:'r1338:balrog',glb:'assets/r1590/dist06-boss-balrog.glb',fit:3.47,size:/r1454\/balrog|dist06-boss/,melee:['atk1','atk2'],cast:'cast',box:7.4,mid:1.36,tight:3.9,max:1536,hot:true,edge:.34,ash:[1.55,1.35],hold:4.4},
- lucifer:{name:'루시퍼 · 가면 벗은 초천사',zone:'ep1a11',old:'r1382:lucifer',glb:'assets/r1590/ep1a11-boss-lucifer.glb',fit:2.90,size:/r1395\/003-lucifer|r1392m\/lucifer-dark/,melee:['atk1','atk2'],cast:'cast',box:6.4,mid:1.55,tight:4.3,max:1536,hover:.22,dark:true,ash:[2.2,1.1],hold:3.7,gone:'saturate(.92) contrast(1.03)'},
- rootkeeper:{name:'뿌리의 문지기',zone:'dist00',glb:'assets/r1590/dist00-boss-rootkeeper.glb',fit:2.96,size:/455-root-gatekeeper|dist00-boss/,melee:['atk1','atk2'],cast:'cast',box:6.0,mid:1.32,tight:3.7,max:1536,ash:[2.35,1.05],hold:3.8,gone:'saturate(.9) contrast(1.03)'},
- swamplord:{name:'늪의 뿔악마 군주',zone:'dist02',glb:'assets/r1590/dist02-boss-swamplord.glb',fit:2.58,size:/456-horned-swamp-lord|mb-dist02/,melee:['atk1','atk2'],cast:'cast',box:5.6,mid:1.22,tight:3.3,max:1536,ash:[2.35,1.05],hold:3.8,gone:'saturate(.9) contrast(1.03)'},
- violetangel:{name:'보라검천사',zone:'dist01',old:'r1410:violetAngel',glb:'assets/r1590/dist01-boss-violet-angel.glb',fit:2.25,size:/001-violet-sword-pursuer-angel|mb-dist01/,melee:['atk1','atk2'],cast:'cast',box:6.0,mid:1.36,tight:3.9,max:1536,ash:[2.35,1.05],hold:3.8,gone:'saturate(.92) contrast(1.03)'},
- bloodhunter:{name:'핏빛 수호로 추격자',zone:'dist03',glb:'assets/r1590/dist03-boss-bloodhunter.glb',fit:3.2,size:/458-crimson-path-pursuer|mb-dist03/,melee:['atk1','atk2'],cast:'cast',box:5.8,mid:1.3,tight:3.5,max:1536,ash:[2.35,1.05],hold:3.8,gone:'saturate(.95) contrast(1.03)'}};
+ lucifer:{name:'루시퍼 · 가면 벗은 초천사',zone:'ep1a11',old:'r1382:lucifer',glb:'assets/r1590/ep1a11-boss-lucifer.glb',fit:3.30,size:/r1395\/003-lucifer|r1392m\/lucifer-dark/,melee:['atk1','atk2'],cast:'cast',box:6.4,mid:1.55,tight:4.3,max:1536,hover:.22,dark:true,ash:[2.2,1.1],hold:3.7,gone:'saturate(.92) contrast(1.03)'},
+ rootkeeper:{name:'뿌리의 문지기',zone:'dist00',glb:'assets/r1590/dist00-boss-rootkeeper.glb',fit:2.96,pace:.9,size:/455-root-gatekeeper|dist00-boss/,melee:['atk1','atk2'],cast:'cast',box:6.0,mid:1.32,tight:3.7,max:1536,ash:[2.35,1.05],hold:3.8,gone:'saturate(.9) contrast(1.03)'},
+ swamplord:{name:'늪의 뿔악마 군주',zone:'dist02',glb:'assets/r1590/dist02-boss-swamplord.glb',fit:2.72,pace:.9,size:/456-horned-swamp-lord|mb-dist02/,melee:['atk1','atk2'],cast:'cast',box:5.6,mid:1.22,tight:3.3,max:1536,ash:[2.35,1.05],hold:3.8,gone:'saturate(.9) contrast(1.03)'},
+ violetangel:{name:'보라검천사',zone:'dist01',old:'r1410:violetAngel',glb:'assets/r1590/dist01-boss-violet-angel.glb',fit:2.55,pace:.9,size:/001-violet-sword-pursuer-angel|mb-dist01/,melee:['atk1','atk2'],cast:'cast',box:6.0,mid:1.36,tight:3.9,max:1536,ash:[2.35,1.05],hold:3.8,gone:'saturate(.92) contrast(1.03)'},
+ bloodhunter:{name:'핏빛 수호로 추격자',zone:'dist03',glb:'assets/r1590/dist03-boss-bloodhunter.glb',fit:2.66,pace:.9,size:/458-crimson-path-pursuer|mb-dist03/,melee:['atk1','atk2'],cast:'cast',box:5.8,mid:1.3,tight:3.5,max:1536,ash:[2.35,1.05],hold:3.8,gone:'saturate(.95) contrast(1.03)'}};
 const NOT_BODY=/(^|[\/_.-])(fx|vfx|pixelfx|effects?|sigil|telegraph|smoke|spark|blood|proj|projectile|bullet|beam|aura|halo|shadow|icon|bar)([\/_.-]|$)/i;
 const GHOST=['r350:ghost:','r448:ghost:','r448:over:'];
 const stats={frames:0,consumed:0,errors:0,loads:0,cpu:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.stack||e).slice(0,400);};
@@ -619,7 +619,7 @@ function drive(L,e,dead,t,dt){const A=L.A,K=KINDS[L.id],C=A.clips;
  // 크게 휘청: 공격 중이 아닐 때 센 한 방에만, 드물게
  if(L.stag>0){L.stag-=dt;if(L.pose!=='hit'){L.pose='hit';A.speed=1;A.play('hit',{blend:.05,restart:true});}if(A.t<C.hit.dur*.97){A.update(dt);return;}L.stag=0;}
  const mv=moving(e)&&L.v>.12;L.mt=mv?Math.min(.3,(L.mt||0)+dt):Math.max(0,(L.mt||0)-dt*1.6);const walk=L.pose==='walk'?L.mt>.02:L.mt>.06;
- if(walk){if(L.pose!=='walk'){L.pose='walk';A.play('walk',{blend:.28,t:L.foot?.56*.98:0});L.foot=!L.foot;}A.speed=Math.max(.45,Math.min(1.9,L.v/(L.scale*C.walk.m.speed)));}
+ if(walk){if(L.pose!=='walk'){L.pose='walk';A.play('walk',{blend:.28,t:L.foot?.56*.98:0});L.foot=!L.foot;}A.speed=Math.max(.45,Math.min(1.9,L.v/(L.scale*C.walk.m.speed*(KINDS[L.id].pace||1))))/* pace: 디딘 발이 앞으로 밀리지 않게 잰 값 */;}
  else{const turning=Math.abs(L.yerr||0)>.42||L.pose==='turn'&&Math.abs(L.yerr||0)>.10;const n=turning?'turn':'idle';if(L.pose!==n){L.pose=n;A.play(n,{blend:n==='turn'?.12:.34});}A.speed=n==='turn'?1.15:1;}
  A.update(dt);}
 const moving=e=>(e.moving===true||Math.hypot(Number(e.moveDX)||0,Number(e.moveDY)||0)>1e-4)&&e.state!=='idle'||e.r1439Moving===true;
@@ -639,8 +639,9 @@ function consume(r,cmds){stats.frames++;if(!on()||!Array.isArray(cmds)||!story()
  for(const [eid,rows0] of by){const e=enemyById(eid),kid=kindOf(e);if(!kid)continue;
   if(flat[kid]!==undefined&&flat[kid]!==eid)delete flat[kid];if(said()<=0&&(weak()||flat[kid]===eid)){flat[kid]=eid;continue;}/* 느린 기기: 이번 싸움은 2D 로 */
   const L=load(kid),d=doing(e);if(L.state!=='ready'){L.was=d;continue;}if(!seen.has(kid)&&L.eid!==eid&&d&&d===L.was)L.held=clock();if(seen.has(kid)||L.eid!==eid&&(d&&d===L.was||e.hp<=0))continue;/* 2D 로 휘두르기 시작한 공격은 2D 로 끝까지: 도중에 갈아타지 않는다 */const rows=rows0.filter(c=>!NOT_BODY.test(String(c.sourcePath||'')));if(!rows.length)continue;seen.add(kid);
-  try{if(L.eid!==eid||t-L.lastT>.6||t<L.lastT-1){const same=L.eid===eid;Object.assign(L,{eid,yaw:NaN,act:null,doneSrc:null,pose:null,lastT:NaN,px:NaN,deadAt:null,hp:undefined,flash:Number(e.flash)||0,stag:0});if(!same)Object.assign(L,{hs:[],target:0});L.A.reset();L.A.cur=null;if(L.fe)L.fe.list.length=0;L.fi?.reset?.();L.li?.reset?.();if(!same){L.dk=0;L.sig='';}}
-   for(const c of rows)if(L.hs.length<8&&KINDS[kid].size.test(String(c.sourcePath||''))){const v=frac(c)*quadH(c);if(v>8)L.hs.push(v/ppu(r));}
+  try{if(L.eid!==eid||t-L.lastT>.6||t<L.lastT-1){const same=L.eid===eid;Object.assign(L,{eid,yaw:NaN,act:null,doneSrc:null,pose:null,lastT:NaN,px:NaN,deadAt:null,hp:undefined,flash:Number(e.flash)||0,stag:0});if(!same)Object.assign(L,{hs:[],hT:t,target:0,scale:0});L.A.reset();L.A.cur=null;if(L.fe)L.fe.list.length=0;L.fi?.reset?.();L.li?.reset?.();if(!same){L.dk=0;L.sig='';}}
+   // 엔진은 몹이 처음 그려질 때 2D 몸을 1초쯤에 걸쳐 제 크기로 키운다(R1435): 2.4초 동안 재며 마지막 24장의 가운데 값을 쓴다
+   for(const c of rows)if((L.hs.length<8||t-L.hT<2.4)&&KINDS[kid].size.test(String(c.sourcePath||''))){const v=frac(c)*quadH(c);if(v>8){L.hs.push(v/ppu(r));if(L.hs.length>24)L.hs.shift();}}
    if(L.hs.length){const s=[...L.hs].sort((a,b)=>a-b);L.target=s[s.length>>1];}
    const o=rows[0].owner;frame(L,e,e.hp<=0||o.alive===false,t,r,Number(o.x),Number(o.y),Number(o.renderHeight)||0,Math.max(...rows.map(c=>Number(c.order)).filter(Number.isFinite)),Math.max(...rows.map(c=>Number(c.style?.globalAlpha??1))),rows[0].style?.filter);for(const c of rows)drop.add(c);}catch(er){fail(er);gone(L);}}
  for(const id in live){const L=live[id];if(L.state!=='ready'||seen.has(id))continue;if(here(id)&&L.deadAt!=null&&t-L.deadAt<(KINDS[id].hold||HOLD)&&L.quad?.visible){try{frame(L,enemyById(L.eid)||{hp:0},true,t,r,L.x,L.y,L.h,L.order,1,L.filter);}catch(er){fail(er);}}else gone(L);}
@@ -650,7 +651,7 @@ function frame(L,e,dead,t,r,x,y,h,order,alpha,filter){if(!Number.isFinite(x+y)){
  if(dead){if(L.deadAt==null)L.deadAt=Number.isFinite(Number(e?.deadAt))?Number(e.deadAt):t;if(t-L.deadAt>=(KINDS[L.id].hold||HOLD)){gone(L);return;}}else L.deadAt=null;
  if(dt>0){const vx=Number.isFinite(L.px)?(x-L.px)/dt:0,vy=Number.isFinite(L.py)?(y-L.py)/dt:0,k=1-Math.exp(-dt*14);if(Math.hypot(vx,vy)<8){L.vx=(L.vx||0)+(vx-(L.vx||0))*k;L.vy=(L.vy||0)+(vy-(L.vy||0))*k;}L.v=Math.hypot(L.vx||0,L.vy||0);}L.px=x;L.py=y;
  L.x=x;L.y=y;L.h=h;L.order=Number.isFinite(order)?order:12;L.filter=filter;
- L.scale=(L.target>0?L.target:2.6)/KINDS[L.id].fit;face(L,e,dead,t,dt);hits(L,e,dead,dt);
+ {const g=(L.target>0?L.target:2.6)/KINDS[L.id].fit;L.scale=L.scale>0?L.scale+(g-L.scale)*(1-Math.exp(-dt*6)):g;}face(L,e,dead,t,dt);hits(L,e,dead,dt);
  L.hv=(KINDS[L.id].hover||0)*L.scale;if(L.card){L.A.at=[x,h+L.hv,y];L.A.grp=L.g;}else{L.g.position.set(x,h+L.hv,y);L.g.rotation.y=Number.isFinite(L.yaw)?L.yaw:0;}L.g.scale.setScalar(L.scale);L.A.floor=h;L.A.camYaw=CAM_YAW;L.A.rootYaw=L.yaw;L.A.aimYaw=L.aim;
  if(!L.A.cur){L.pose='idle';L.A.play('idle',{blend:0});}
  drive(L,e,dead,t,dt);

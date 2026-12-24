@@ -38,6 +38,11 @@ const visible=S=>!!S.card()?.visible;
   ok(S.log.compiled>0,'처음 나타나기 전에 셰이더를 미리 만듦');ok(S.finite()&&S.api.inspect().stats.errors===0,'뼈 자리가 모두 정상, 오류 0',S.api.inspect().lastError);
   // 크기: 2D 그림 키 190px 과 맞음(엔진 1칸 높이 60px, 모델 기준 키 2.70)
   ok(Math.abs(S.live().scale-190/60/2.70)<.02,'크기는 2D 그림 키에 맞춤',+S.live().scale.toFixed(3));
+  // 크기 재기: 엔진은 몹이 처음 그려질 때 2D 몸을 1초쯤에 걸쳐 제 크기로 키운다(R1435). 모델이 먼저 준비돼 그 자라는 동안 재면 보스가 17% 작아지던 것
+  {const G=await stage({}),g=G.boss();ok(await G.ready(g),'크기 재기: 모델 준비됨');const f=G.boss({id:'b2',x:0,y:0});G.W.room.enemies=[f];const want=190/60/2.70,Q=[];for(let i=0;i<240;i++){const u=Math.min(1,i/66);G.draw(dt,f,{h:158+32*u});Q.push(G.live().scale);}
+   ok(Math.abs(Q[0]-158/60/2.70)<.02,'처음 한 장은 그때의 2D 크기로 시작',+Q[0].toFixed(3));ok(Math.abs(Q.at(-1)-want)<.02,'자라는 동안 재기 시작해도 다 자란 크기에 맞춤',[Q.at(-1),want].map(v=>+v.toFixed(3)));ok(Q.every((v,i)=>!i||Math.abs(v-Q[i-1])<.012),'크기가 툭 튀지 않고 이어짐',+Math.max(...Q.map((v,i)=>i?Math.abs(v-Q[i-1]):0)).toFixed(4));
+   for(let i=0;i<90;i++)G.draw(dt,f,{h:236});ok(Math.abs(G.live().scale-want)<.02,'다 잰 뒤에는 칼을 치켜든 2D 그림이 와도 크기가 바뀌지 않음',+G.live().scale.toFixed(3));}
+  {const G=await stage({}),g=G.boss();for(let i=0;i<120;i++)G.draw(dt,g,{h:190});await G.ready(g);for(let i=0;i<200;i++)G.draw(dt,g,{h:[190,176,196,182][(i/7|0)%4]});ok(Math.abs(G.live().scale-190/60/2.70)<.09,'걷는 그림마다 키가 조금씩 달라도 가운데 값',+G.live().scale.toFixed(3));}
   // 끄면 바로 2D, 켜면 다시 3D
   S.master.set(false);const off=S.draw(dt,e);ok(has(off,BODY)&&has(off,OVER)&&!visible(S),'설정을 끄면 바로 다음 장면부터 2D');S.master.set(true);const on=S.draw(dt,e);ok(!has(on,BODY)&&visible(S),'켜면 바로 3D');
   // 그림판이 여러 개로 늘지 않음
