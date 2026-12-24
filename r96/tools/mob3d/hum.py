@@ -57,9 +57,9 @@ def fist(M,R,s,A,name,st,c=None,ax=Y,r=.036,g=1.,k=1.,rod=.016):
     for i in range(4):
         u=(1.5-i)*.021*k;P=[c+ax*(u-.002*j)+(o*math.cos(t)+sd*math.sin(t))*q for j,(t,q) in enumerate(((2.5,.036*k),(1.5,.040*k),(.4,.040*k),(-.7,.036*k),(-1.7,.030*k)))];tb(M,P,[.011*k,.0125*k,.0125*k,.0115*k,.008*k],H,A,name,S0[1]+[(i-1.5)*3,0],S0[2]+[(i-1.5)*3,0],g*(1.10-.05*(i%2)))
     tb(M,[w*.4+c*.6+ax*.030*k-sd*.02,c+ax*.034*k-sd*.034*k,c+ax*.030*k-o*.0+sd*.0-sd*.036*k+o*.02,c+ax*.020*k+o*.040*k-sd*.012],[.013*k,.0135*k,.0125*k,.008*k],H,A,name,S0[0],S0[1],g*1.08)
-def tb(M,P,r,W,A,name,p0,p1,g=1.,nu=7,nv=8,tag='finger',tip=1.,hw=5.,dens=1.6,up=None,ao=.5):
+def tb(M,P,r,W,A,name,p0,p1,g=1.,nu=7,nv=8,tag='finger',tip=1.,hw=5.,dens=1.6,up=None,ao=.5,flat=1.):
     """원화의 한 줄(p0→p1, 반폭 hw)을 감은 작은 관: 손가락·끈·가시"""
-    tube(M,P,r,W if callable(W) else (lambda t,W=W:W),Paint('leg1'),nu=nu,nv=nv,tag=tag,tip=tip,dens=dens,up=up);p=M.parts[-1];n,m=p['P'].shape[:2];a=np.asarray(p0,float);b=np.asarray(p1,float);d=nz(b-a);x=np.array([-d[1],d[0]]);u=1-np.abs(np.linspace(-1,1,m));u=u*2-1
+    tube(M,P,r,W if callable(W) else (lambda t,W=W:W),Paint('leg1'),nu=nu,nv=nv,tag=tag,tip=tip,dens=dens,up=up,flat=flat);p=M.parts[-1];n,m=p['P'].shape[:2];a=np.asarray(p0,float);b=np.asarray(p1,float);d=nz(b-a);x=np.array([-d[1],d[0]]);u=1-np.abs(np.linspace(-1,1,m));u=u*2-1
     G=(a+np.outer(np.linspace(0,1,n),b-a))[:,None]+u[None,:,None]*x*hw;p['paint']=art([(A,name,G,np.ones((n,m)))],g,ao)
 def palm(M,R,s,A,name,st,g=1.,k=1.,spread=.35,curl=.25,n=None,dr=None,claw=0.):
     """편 손. n = 손등 쪽, dr = 손가락 쪽"""

@@ -59,6 +59,7 @@ EXTRA['r1410:prideMask']='3d';// R1970 오만의 흰 가면 새 3D
 EXTRA['r1410:glassWraith2']='3d';// R1971 유리 망령 새 3D
 EXTRA['r1410:superegoEroded']='3d';// R1972 초자아 잠식체 새 3D
 EXTRA['r1410:circleAngel']='3d';// R1973 소환진 타락천사 새 3D
+EXTRA['r1410:fallenGuard']='3d';// R1983 쓰러진 수호병 새 3D
 const TABLE=Object.assign({},EXTRA,typeof base.table89==='function'?base.table89():{},SUPERSEDE);
 const HAS3D=new Set(Object.keys(TABLE).filter(k=>TABLE[k]==='3d').map(k=>k.split(':')[0]));
 const zone=()=>{try{return typeof room==='object'&&room?String(room.id||''):'';}catch(_){return '';}};

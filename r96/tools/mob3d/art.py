@@ -38,9 +38,10 @@ def band(S,tv,px):
     S=np.array([(q[0],q[1],q[2],q[3] if len(q)>3 else q[2]) for q in S],float);d=np.r_[0,np.cumsum(np.linalg.norm(np.diff(S[:,:2],axis=0),axis=1))];t=np.asarray(tv)*d[-1]
     from scipy.interpolate import PchipInterpolator as PC
     q=np.stack([PC(d,S[:,i])(t) for i in range(4)],1);T=np.gradient(q[:,:2],axis=0);T/=np.linalg.norm(T,axis=1)[:,None]+1e-9;return q[:,:2],np.stack([T[:,1],-T[:,0]],1),q[:,2],q[:,3]   # 아래로 가는 띠에서 가로 = 화면 오른쪽
-def limb(M,C,views,W,front=Z,nu=16,nv=12,px=200.,g=1.,ao=.5,top=.35,tag='limb',dens=1.3,arc=None,bulge=1.,size=None,wide=None,deep=None,cap=(0,0),jag=None,fn=None,pw=5.,bump=None,tint=(1,1,1),sq=1.,snap=None,side=0,steps=(),amp=.14):
+def limb(M,C,views,W,front=Z,nu=16,nv=12,px=200.,g=1.,ao=.5,top=.35,tag='limb',dens=1.3,arc=None,bulge=1.,size=None,wide=None,deep=None,cap=(0,0),jag=None,fn=None,pw=5.,bump=None,tint=(1,1,1),sq=1.,snap=None,side=0,steps=(),amp=.14,phi=90.):
     """둘레를 두르는 몸통·팔·다리·투구. C = 3D 가운데 줄 조종점, views = {'F':(그림,층,띠),'S':…,'B':…}
     앞뒤 띠의 폭이 가로 굵기, 옆 띠의 폭이 앞뒤 굵기. side = -1/1 이면 그 쪽만 옆그림, 0 이면 양쪽(왼쪽은 거울).
+    phi = 옆그림을 본 각도(도). 옆그림이 비스듬한 앞모습(사선)이면 42 쯤, 순수한 옆이면 90.
     front 는 부위 앞쪽(각 0). wide/deep 은 폭 대신 쓸 반폭(m) 목록. snap=(안,밖) 이면 원화 윤곽에 맞춰 폭을 그 배수 안에서 고친다. jag = 끝 줄을 원화 윤곽까지 늘리는 최대 길이(m).
     C 와 띠는 모두 몸쪽(위) → 끝(아래) 순서. steps=[자리…] 는 갑옷 판이 겹치는 단(그 자리에서 amp 만큼 벌어졌다 다시 좁아짐). views 의 네 번째 값 -1 = 그 띠를 좌우로 뒤집음.
     띠 대신 {'at':(원화 x,y),'p':(가로 자리 m,높이 m),'k':(가로,세로 화소/m)} 를 주면 원화를 그 자리에 그대로 비춘다(어깨판처럼 관으로 펴면 뭉개지는 것, wide·deep 필수)"""
@@ -77,7 +78,7 @@ def limb(M,C,views,W,front=Z,nu=16,nv=12,px=200.,g=1.,ao=.5,top=.35,tag='limb',d
     n0=int(bool(cap[0]));n1=int(bool(cap[1]));ix=np.r_[[0]*n0,np.arange(nv),[nv-1]*n1].astype(int);sh=np.r_[[.15]*n0,np.ones(nv),[.15]*n1];L=[]
     for k,(cc,x,l,r_) in Bd.items():
         # 화면 오른쪽 = 앞그림에서는 몸의 왼쪽(+X), 뒷그림에서는 오른쪽(-X), 옆그림(오른쪽을 봄)에서는 앞(+Z)
-        u={'F':s,'B':-s,'S':c}[k]*(views[k][3] if len(views[k])>3 else 1);w={'F':c,'B':-c,'S':np.abs(s) if not side else s*side}[k];G=np.zeros((len(ix),nu+1,2))
+        u={'F':s,'B':-s,'S':np.sin(np.radians(phi)-np.abs(th))}[k]*(views[k][3] if len(views[k])>3 else 1);w={'F':c,'B':-c,'S':np.cos(np.abs(th)-np.radians(phi))*(1. if not side else (th*side>0))}[k];G=np.zeros((len(ix),nu+1,2))
         for q,i in enumerate(ix):v=u*sh[q]*.95;G[q]=cc[i]+np.outer(np.where(v>0,v*r_[i],v*l[i]),x[i])
         if k in PJ:   # 그대로 비추기: {'at':(원화 x,y),'p':(가로 자리,높이),'k':(가로,세로 화소/m)}
             j=PJ[k];kx,ky=j.get('k',(px,px));h=P[...,2] if k=='S' else P[...,0]*(-1 if k=='B' else 1);p0=j['p'][0]*(-1 if k=='B' else 1);G=np.stack([j['at'][0]+(h-p0)*kx*(views[k][3] if len(views[k])>3 else 1),j['at'][1]-(P[...,1]-j['p'][1])*ky],-1)
@@ -150,3 +151,26 @@ def plate(M,A,name,Q,W,k=200.,o=(256,487),back=None,thick=.03,nu=5,nv=5,ridge=.0
     rim=[(0,j) for j in range(nu)]+[(i,nu-1) for i in range(1,nv)]+[(nv-1,j) for j in range(nu-2,-1,-1)]+[(i,0) for i in range(nv-2,-1,-1)];a=np.array([F_[r] for r in rim]);d=np.array([B_[r] for r in rim]);m=P.mean((0,1));gg=np.array([G[r] for r in rim])
     Wl=W if isinstance(W,dict) else [[W[i][j] for i,j in rim]]*2
     M.add(np.stack([a,d]),Wl,art([(A,name,np.stack([gg,gg]),np.ones((2,len(rim))))],g*edge*2.4,.2,.3),np.stack([a-m-n*((a-m)@n)[:,None]]*2),False,dens*.5,tag);return n
+
+def shell(M,C,wide,deep,W,maps,front=Z,nu=24,nv=14,sq=1.,bump=None,cap=(0,0),g=1.,ao=.5,top=.35,pw=4.,tag='shell',dens=1.4,fn=None,arc=None,tint=(1,1,1),drop=None):
+    """옆그림만 있는 몸: 가운데 줄 C 를 따라 두른 겉면에 마음대로 비춘다. maps = [(그림, 층, (P,N,t,a)→(원화 x, y), (P,N,t,a)→무게)…].
+    P·N 은 (…,3) 자리와 바깥 방향, t = 줄을 따라 0~1, a = 둘레 각(0 = front 쪽). drop(P,t,a)→P 로 마지막에 모양을 고친다"""
+    tv=np.linspace(0,1,nv);Cn=cat(np.asarray(C,float),tv*(len(C)-1));T=nz(np.gradient(Cn,axis=0));lo,hi=arc or (-np.pi,np.pi);th=np.linspace(lo,hi,nu+1);pr=lambda q:np.interp(tv,np.linspace(0,1,len(q)),q);wx,wz=pr(wide),pr(deep);P=np.zeros((nv,nu+1,3));O=np.zeros_like(P);s,c=np.sin(th),np.cos(th);e=lambda v:np.sign(v)*np.abs(v)**sq
+    for i in range(nv):
+        f=nz(front-T[i]*(front@T[i]));r=nz(np.cross(f,T[i]));k=1. if bump is None else bump(th,tv[i]);P[i]=Cn[i]+np.outer(e(s)*wx[i]*k,r)+np.outer(e(c)*wz[i]*k,f);O[i]=np.outer(s/max(wx[i],.02),r)+np.outer(c/max(wz[i],.02),f)
+    O=nz(O)
+    if arc is None:P[:,-1]=P[:,0]
+    if cap[0]:P=np.concatenate([(P[:1]*.02+Cn[0]*.98-T[0]*cap[0]),P]);O=np.concatenate([np.tile(-T[0],(1,nu+1,1)),O]);tv=np.r_[0,tv]
+    if cap[1]:P=np.concatenate([P,(P[-1:]*.02+Cn[-1]*.98+T[-1]*cap[1])]);O=np.concatenate([O,np.tile(T[-1],(1,nu+1,1))]);tv=np.r_[tv,1]
+    t=np.tile(tv[:,None],(1,nu+1));a=np.tile(th[None],(len(tv),1))
+    if drop:P=drop(P,t,a)
+    L=[(A,n,np.stack(np.broadcast_arrays(*G(P,O,t,a)),-1).astype(float),np.broadcast_to(np.clip(K(P,O,t,a),0,1),t.shape).copy()) for A,n,G,K in maps]
+    return M.add(P,(lambda p,i,j:W(tv[i])) if callable(W) and W.__code__.co_argcount==1 else W,art(L,g,ao,top,pw,fn,tint),O,arc is None,dens,tag)
+
+def leaf(M,b,d,out,L,w,W,A,name,st,g=1.,droop=.25,curl=.12,thick=.010,nv=5,tag='leaf',dens=1.5,gb=.55,shape=(.40,.95,1.,.62,.05)):
+    """잎 한 장: b = 밑동, d = 뻗는 쪽, out = 겉면 쪽, st = 원화의 잎 (밑동, 끝, 반폭). 끝으로 갈수록 아래로 처진다"""
+    d=nz(np.asarray(d,float));out=nz(np.asarray(out,float));r=nz(np.cross(d,out));u=np.linspace(0,1,nv);P=np.zeros((nv,3,3));G=np.zeros((nv,3,2));p0,p1,hw=np.array(st[0],float),np.array(st[1],float),st[2];q=nz(np.append(p1-p0,0))[:2];n=np.array([-q[1],q[0]]);h=np.interp(u,np.linspace(0,1,len(shape)),shape)
+    for i,v in enumerate(u):
+        c=np.asarray(b,float)+d*L*v+Y*(-droop*L*v*v)+out*(math.sin(v*2.6)*L*curl);m=p0+(p1-p0)*v*.98
+        for j,x in enumerate((-1,0,1)):P[i,j]=c+r*x*w*h[i]-out*(abs(x)*w*h[i]*.45);G[i,j]=m+n*x*hw*(.35+.6*h[i])
+    return quad(M,G,P,W,A,name,out,g=g,ao=.55,thick=thick,tag=tag,dens=dens,gb=gb)

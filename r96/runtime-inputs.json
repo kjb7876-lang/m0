@@ -17862,7 +17862,8 @@
     "assets/r1970/ep1a10-white-mask-of-pride.glb",
     "assets/r1971/ep1a09-glass-wraith.glb",
     "assets/r1972/ep1a11-superego-eroded.glb",
-    "assets/r1973/dist06-summoning-fallen-angel.glb"
+    "assets/r1973/dist06-summoning-fallen-angel.glb",
+    "assets/r1983/ep1a09b-fallen-guard.glb"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -18937,5 +18938,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "36f3db3e6fdd84e8a8a7522f30a34fd355eaa2efa9b103c968c1116656e4bf2a"
+  "runtimeManifestSHA256": "bccf1e075ad04052ec80f6f1c489cc1e86d4e199b8acb072d6eb46b07ada6295"
 }
