@@ -167,43 +167,19 @@ TABLE.rootTracker=['assets/r1791/dist00-root-tracker.glb',/(?!)/,'뿌리 추적�
 TABLE.ashMoth=['assets/r1792/dist01-ash-moth.glb',/(?!)/,'재 나방',false];
 // R1793 보랏빛 알집지기(dist01): 2D 원화와 같은 알집 거미. 옛 r1329:eggkeeper 대신.
 TABLE.eggKeeper=['assets/r1793/dist01-violet-eggkeeper.glb',/(?!)/,'보랏빛 알집지기',false];
-// R1794 기억 운반거미(dist01·결전의 날): 2D 원화와 같은 새장 거미. 옛 r1316:carrier 대신.
-TABLE.memoryCarrier=['assets/r1794/dist01-memory-carrier.glb',/(?!)/,'기억 운반거미',false];
 // R1795 늪의 염소머리 악마(dist02): 2D 원화와 같은 뿔 달린 늪 악마. 옛 r1316:goat 대신.
 TABLE.ramDemon=['assets/r1795/dist02-ram-demon.glb',/(?!)/,'늪의 염소머리 악마',false];
 // R1796 피냄새 추적자(dist03, ep1a09b): 2D 원화와 같은 나팔 코 셋의 씨주머니 짐승. 옛 r1329:bloodHound(검은 사냥개) 대신.
 TABLE.scentTracker=['assets/r1796/dist03-scent-tracker.glb',/(?!)/,'피냄새 추적자',false];
-// R1797 주사실 감시환각(ep1a09): 2D 원화와 같은 떠다니는 붕대 천 몸. 옛 r1316:nurse(두 발로 선 간호사) 대신.
-TABLE.clothWatcher=['assets/r1797/ep1a09-injection-watcher.glb',/(?!)/,'주사실 감시환각',false];
-// R1798 갈망의 약병핵(ep1a09): 2D 원화와 같은, 약병 셋을 진 두건 쓴 짐꾼. 옛 r1316:vial(병 하나짜리 몸) 대신.
-TABLE.vialCarrier=['assets/r1798/ep1a09-vial-carrier.glb',/(?!)/,'갈망의 약병핵',false];
 // R1799 중독의 폐허핵(ep1a10): 2D 원화와 같은, 붉은 분화구를 품고 떠 있는 무너진 도시. 옛 r1329:addictionCore(납작한 빌딩 벽) 대신.
 TABLE.ruinCore=['assets/r1799/ep1a10-addiction-ruin-core.glb',/(?!)/,'중독의 폐허핵',false];
-// R1800 거짓천국 근위천사(ep1a11): 2D 원화와 같은, 흰 가면에 손으로 된 날개를 단 두건 천사. 옛 r1317:guard(흰 갑옷 천사) 대신.
-TABLE.sentryAngel=['assets/r1800/ep1a11-false-heaven-sentry.glb',/(?!)/,'거짓천국 근위천사',false];
 // R1801 일흔두 번째 인장 잔류체(ep1b01): 2D 원화와 같은, 나무판과 해진 천이 부리처럼 겹친 더미. 옛 r1317:seal(고리와 다리) 대신.
 TABLE.sealHeap=['assets/r1801/ep1b01-signet-remnant.glb',/(?!)/,'일흔두 번째 인장 잔류체',false];
 // R1802~: 새 일반 몹은 여기 한 줄이면 된다 — 파일, 게임 이름, 크기를 재는 2D 원화(size), 눈높이(eye, 도), 옆에서 카메라 쪽으로 돌려세우기(turn, 도), 닿는 순간(strike, 없으면 .5).
 //  옛 3D 가 있으면 그 오버레이의 OWN 표에, 켜는 목록은 mob3d-master-r1396 의 EXTRA 에 적는다(tools/mob3d/wire.py 가 모두 붙여 준다). 공용 검사는 qa/mob3d/lib.cjs.
 const NEW3D={
  signalOrb:{glb:'assets/r1802/ep1b01-black-thread-signal.glb',name:'검은 실의 외부 신호',size:/058-ep1b01-black-thread-signal/,eye:12,turn:50},// R1802 ep1b01
- pursuerAngel:{glb:'assets/r1803/dist03-violet-pursuer-angel.glb',name:'보라검 추격천사',size:/04-violet-blade-pursuer-angel/,eye:12,turn:28},// R1803 dist03
- bucklerComrade:{glb:'assets/r1804/dist04-revived-buckler-comrade.glb',name:'되살아난 방패동료',size:/23-revived-buckler-comrade/,eye:12,turn:28},// R1804 dist04
- namelessComrade:{glb:'assets/r1805/dist04-nameless-comrade.glb',name:'이름 잃은 전우',size:/05-nameless-comrade/,eye:12,turn:28},// R1805 dist04
- wardenKnight:{glb:'assets/r1961/dist04-revived-warden-knight.glb',name:'되살아난 수호기사',size:/201-revived-warden-knight/,eye:12,turn:28},// R1961 dist04
- pillarCaster:{glb:'assets/r1962/dist05-black-pillar-spellcaster.glb',name:'검은기둥 주문사',size:/06-black-pillar-spellcaster/,eye:12,turn:28},// R1962 dist05
  coatRestrainer:{glb:'assets/r1963/ep1a08-white-coat-restrainer.glb',name:'백의 구속자',size:/209-white-coat-restrainer/,eye:12,turn:28},// R1963 ep1a08
- infectedMedic:{glb:'assets/r1964/ep1a08-quarantine-infected-medic.glb',name:'격리실 감염 의료인',size:/208-quarantine-infected-medic/,eye:12,turn:28},// R1964 ep1a08
- corridorScream:{glb:'assets/r1965/ep1a08-corridor-scream.glb',name:'복도 비명잔영',size:/214-corridor-scream/,eye:12,turn:28},// R1965 ep1a08
- lampAngel:{glb:'assets/r1966/ep1a08-disinfection-lamp-angel.glb',name:'소독등 타락천사',size:/13-disinfection-lamp-fallen-angel/,eye:12,turn:28},// R1966 ep1a08
- pilgrimDemon:{glb:'assets/r1967/dist05-summoning-pilgrim-demon.glb',name:'소환진 순례악마',size:/204-summoning-pilgrim-demon/,eye:12,turn:28},// R1967 dist05
- fallenGuard:{glb:'assets/r1983/ep1a09b-fallen-guard.glb',name:'쓰러진 수호병',size:/211-fallen-sentinel\//,eye:12,turn:28},// R1983 ep1a09b
- fallenSentinel:{glb:'assets/r1968/dist03-fallen-sentinel.glb',name:'중간보스 · 쓰러진 수호병',size:/212-fallen-sentinel-mid/,eye:12,turn:28},// R1968 ep1a09b(같은 이름의 일반 몹과 그림이 다름)
- denialRemnant:{glb:'assets/r1969/ep1a10-denial-remnant.glb',name:'부정의 잔영',size:/213-denial-remnant/,eye:12,turn:28},// R1969 ep1a10
- prideMask:{glb:'assets/r1970/ep1a10-white-mask-of-pride.glb',name:'오만의 흰 가면',size:/14-white-mask-of-pride/,eye:12,turn:28},// R1970 ep1a10
- glassWraith2:{glb:'assets/r1971/ep1a09-glass-wraith.glb',name:'유리 망령',size:/07-glass-wraith/,eye:12,turn:48},// R1971 ep1a09
- superegoEroded:{glb:'assets/r1972/ep1a11-superego-eroded.glb',name:'초자아 잠식체',size:/216-superego-eroded/,eye:12,turn:28},// R1972 ep1a11
- circleAngel:{glb:'assets/r1973/dist06-summoning-fallen-angel.glb',name:'소환진 타락천사',size:/206-summoning-fallen-angel/,eye:12,turn:28},// R1973 dist06
 };// NEW3D 끝
 for(const [id,v] of Object.entries(NEW3D))TABLE[id]=[v.glb,/(?!)/,v.name,false];
 // R1450l(12-17): 보스 3D 품질 1·2단계 — 몸 구조별 동작 라이브러리(걸음 성격·고유 공격·예비동작·정점 멈춤·무기 1.3~1.5배) 5종.

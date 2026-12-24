@@ -1001,33 +1001,13 @@ jobs:
           node r96/qa/r1791/r1791-cpu-check.cjs
           node r96/qa/r1792/r1792-cpu-check.cjs
           node r96/qa/r1793/r1793-cpu-check.cjs
-          node r96/qa/r1794/r1794-cpu-check.cjs
           node r96/qa/r1795/r1795-cpu-check.cjs
           node r96/qa/r1796/r1796-cpu-check.cjs
-          node r96/qa/r1797/r1797-cpu-check.cjs
-          node r96/qa/r1798/r1798-cpu-check.cjs
           node r96/qa/r1799/r1799-cpu-check.cjs
-          node r96/qa/r1800/r1800-cpu-check.cjs
           node r96/qa/r1801/r1801-cpu-check.cjs
           node r96/qa/r1802/r1802-cpu-check.cjs
-          node r96/qa/r1803/r1803-cpu-check.cjs
-          node r96/qa/r1804/r1804-cpu-check.cjs
-          node r96/qa/r1805/r1805-cpu-check.cjs
-          node r96/qa/r1961/r1961-cpu-check.cjs
           node r96/qa/r1961/borrowed-art-cpu-check.cjs
-          node r96/qa/r1962/r1962-cpu-check.cjs
           node r96/qa/r1963/r1963-cpu-check.cjs
-          node r96/qa/r1964/r1964-cpu-check.cjs
-          node r96/qa/r1965/r1965-cpu-check.cjs
-          node r96/qa/r1966/r1966-cpu-check.cjs
-          node r96/qa/r1967/r1967-cpu-check.cjs
-          node r96/qa/r1968/r1968-cpu-check.cjs
-          node r96/qa/r1969/r1969-cpu-check.cjs
-          node r96/qa/r1970/r1970-cpu-check.cjs
-          node r96/qa/r1971/r1971-cpu-check.cjs
-          node r96/qa/r1972/r1972-cpu-check.cjs
-          node r96/qa/r1973/r1973-cpu-check.cjs
-          node r96/qa/r1983/r1983-cpu-check.cjs
       - name: R1397 draw cache budgets for big sheets (PC outline 14M, idle textures 60s) + hero sheet pre-upload CPU check
         run: node r96/qa/r1397/r1397-cpu-check.cjs
       - name: R1474 screen-size texture copies (1/2 at x2, 1/4 at x4, mipmapped only, restore when drawn bigger) CPU check

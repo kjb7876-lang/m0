@@ -34,32 +34,12 @@ const TOWER3D={'r1410:twB02':'3d','r1410:twB03':'3d','r1410:twB05':'3d','r1410:t
 EXTRA['r1410:rootTracker']='3d';// R1791 뿌리 추적자 새 3D
 EXTRA['r1410:ashMoth']='3d';// R1792 재 나방 새 3D
 EXTRA['r1410:eggKeeper']='3d';// R1793 보랏빛 알집지기 새 3D
-EXTRA['r1410:memoryCarrier']='3d';// R1794 기억 운반거미 새 3D
 EXTRA['r1410:ramDemon']='3d';// R1795 늪의 염소머리 악마 새 3D
 EXTRA['r1410:scentTracker']='3d';// R1796 피냄새 추적자 새 3D
-EXTRA['r1410:clothWatcher']='3d';// R1797 주사실 감시환각 새 3D
-EXTRA['r1410:vialCarrier']='3d';// R1798 갈망의 약병핵 새 3D
 EXTRA['r1410:ruinCore']='3d';// R1799 중독의 폐허핵 새 3D
-EXTRA['r1410:sentryAngel']='3d';// R1800 거짓천국 근위천사 새 3D
 EXTRA['r1410:sealHeap']='3d';// R1801 일흔두 번째 인장 잔류체 새 3D
 EXTRA['r1410:signalOrb']='3d';// R1802 검은 실의 외부 신호 새 3D
-EXTRA['r1410:pursuerAngel']='3d';// R1803 보라검 추격천사 새 3D
-EXTRA['r1410:bucklerComrade']='3d';// R1804 되살아난 방패동료 새 3D
-EXTRA['r1410:namelessComrade']='3d';// R1805 이름 잃은 전우 새 3D
-EXTRA['r1410:wardenKnight']='3d';// R1961 되살아난 수호기사 새 3D
-EXTRA['r1410:pillarCaster']='3d';// R1962 검은기둥 주문사 새 3D
 EXTRA['r1410:coatRestrainer']='3d';// R1963 백의 구속자 새 3D
-EXTRA['r1410:infectedMedic']='3d';// R1964 격리실 감염 의료인 새 3D
-EXTRA['r1410:corridorScream']='3d';// R1965 복도 비명잔영 새 3D
-EXTRA['r1410:lampAngel']='3d';// R1966 소독등 타락천사 새 3D
-EXTRA['r1410:pilgrimDemon']='3d';// R1967 소환진 순례악마 새 3D
-EXTRA['r1410:fallenSentinel']='3d';// R1968 쓰러진 수호병 새 3D
-EXTRA['r1410:denialRemnant']='3d';// R1969 부정의 잔영 새 3D
-EXTRA['r1410:prideMask']='3d';// R1970 오만의 흰 가면 새 3D
-EXTRA['r1410:glassWraith2']='3d';// R1971 유리 망령 새 3D
-EXTRA['r1410:superegoEroded']='3d';// R1972 초자아 잠식체 새 3D
-EXTRA['r1410:circleAngel']='3d';// R1973 소환진 타락천사 새 3D
-EXTRA['r1410:fallenGuard']='3d';// R1983 쓰러진 수호병 새 3D
 const TABLE=Object.assign({},EXTRA,typeof base.table89==='function'?base.table89():{},SUPERSEDE);
 const HAS3D=new Set(Object.keys(TABLE).filter(k=>TABLE[k]==='3d').map(k=>k.split(':')[0]));
 const zone=()=>{try{return typeof room==='object'&&room?String(room.id||''):'';}catch(_){return '';}};
