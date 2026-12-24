@@ -5,10 +5,14 @@ import path from 'node:path';
 import {installRestoreProbe} from './restore-probe.mjs';
 
 const expected=process.env.SW0027_R1302_SHA||'9231e9d0471f27da56950bceb1d9b43c7b2bc8dbb16dc72d58c8d207280b1a56';
-const scenarios=[
+const allScenarios=[
  {label:'desktop-64', vp:{width:960,height:540}, actorPx:64},
  {label:'compact-96', vp:{width:390,height:844}, actorPx:96},
 ];
+// R1728: CI runs each viewport on its own runner (--profile=<label>); without it every viewport runs, as before.
+const profile=process.argv.find(a=>a.startsWith('--profile='))?.slice('--profile='.length);
+const scenarios=profile===undefined?allScenarios:allScenarios.filter(s=>s.label===profile);
+assert(scenarios.length>0,'unknown SW-0027 profile: '+profile);
 if(process.argv.includes('--list')){
  console.log(JSON.stringify(scenarios.map(x=>({...x,cases:['2D fallback','idle shoulder orb','real Hunter ranged launch','Hunter no-shot negative','real Hwando and Slayer melee contact','excluded Seoha native 3D attack/skill without echo','ranged/melee single safe return','scene transition and isolated save reload','native A→T same-frame/retained Hwando echo','native T-only hit without echo']})),null,2));
  process.exit(0); // Safe static discovery; before the Playwright import or any socket.

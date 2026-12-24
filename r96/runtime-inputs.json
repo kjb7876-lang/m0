@@ -17827,7 +17827,18 @@
     "assets/r1740/tiles/p5w.webp",
     "assets/r1740/tiles/p5z.webp",
     "samong-set-r1627-s07.js",
-    "story-set-r1740-p5.js"
+    "story-set-r1740-p5.js",
+    "assets/r1313/hwando-r1583.glb",
+    "assets/r1583/hwando-3d.glb",
+    "assets/r1583/hwando-hood.bin",
+    "assets/r1791/dist00-root-tracker.glb",
+    "assets/r1792/dist01-ash-moth.glb",
+    "assets/r1793/dist01-violet-eggkeeper.glb",
+    "assets/r1806/dist00-root-retainer.glb",
+    "assets/r1807/dist00-erosion-sentry.glb",
+    "hero-feet-r1582.js",
+    "hwando-body-r1583.js",
+    "hwando-motion-r1581.js"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -18902,5 +18913,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "5afa475b5def1e35d805c21d0f6dd9d864819082e8b23880dd2490e942b0ce1b"
+  "runtimeManifestSHA256": "47b829cb282cf95f68490f1c684c48a0a800dd746d1d5070574905f686fe10ea"
 }
