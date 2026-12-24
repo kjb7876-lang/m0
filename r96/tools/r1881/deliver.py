@@ -22,6 +22,8 @@ if set(parts)&{'sheet','pairs','video','size'}:
     ST=sorted(int(f[:5]) for f in os.listdir(D3) if f.endswith('.jpg') and os.path.exists(f'{D2}/{f}'));SA=np.array(ST)
     LG=[q for q in json.load(open(D3+'/log.json'))['log'] if len(q)==7]
     near=lambda t:int(SA[np.abs(SA-t*120).argmin()])
+    J3=json.load(open(D3+'/log.json'));Q=[(q[0],q[1]) for q in J3['log'] if len(q)==3 and isinstance(q[1],str)];AT=[t for t,n in Q if n=='atkA'];DI=[t for t,n in Q if n=='die'];ev=dict(Q)
+    T0=dict(walk=ev.get('walk',.2),a=AT[0] if AT else 2.3,b=ev.get('atkB',4.3),hit=ev.get('hitA',6.4),cast=ev.get('cast',7.0),turn=ev.get('turn',9.1),die=DI[0] if DI else 9.9,front=ev.get('front',13.0),fa=AT[1] if len(AT)>1 else 13.5,back=ev.get('back',15.6),ba=AT[2] if len(AT)>2 else 16.1,fd=ev.get('frontdie',18.2),fdie=DI[1] if len(DI)>1 else 18.7,end=J3.get('end',21.2));SLOW=J3.get('sl') or [[2.55,3.55],[4.75,5.75],[6.4,6.9],[7.5,8.5],[9.9,11.7]]
     def at(t0,clip,ct):
         """t0 뒤에 새 3D 의 동작 clip 이 ct 초에 이른 첫 장"""
         for t,_,_,_,_,c,q in LG:
@@ -31,13 +33,13 @@ if set(parts)&{'sheet','pairs','video','size'}:
 def cellimg(d,i,box=(110,95,550,425),k=2):
     im=fr(d,i).crop(box);return im.resize((im.width*k,im.height*k),Image.LANCZOS)
 def moments():
-    e=lambda t:near(t);A=lambda t,c,q:at(t,c,q)
+    e=lambda t:near(t);A=lambda t,c,q:at(t,c,q);Z=T0
     return [
-     [(e(.1),'서 있기'),(e(1.0),'걷기'),(A(2.3,'atk1',.64),a1+' 준비'),(A(2.3,'atk1',.87),a1+' 닿는 순간'),(A(2.3,'atk1',1.08),a1+' 뒤')],
-     [(A(4.3,'atk2',.64),a2+' 준비'),(A(4.3,'atk2',.87),a2+' 닿는 순간'),(e(6.4+.10),'피격'),(A(7.0,'cast',.78),cn+' 모으기'),(A(7.0,'cast',1.02),cn+' 터뜨리는 순간')],
-     [(e(9.75),'돌아선 뒤'),(e(9.9+.3),'쓰러짐 0.3초'),(e(9.9+.8),'쓰러짐 0.8초'),(e(9.9+1.3),'쓰러짐 1.3초'),(e(9.9+2.0),'쓰러짐 2.0초')],
-     [(A(13.5,'atk1',.64),'앞에서 본 '+a1+' 준비'),(A(13.5,'atk1',.87),'앞에서 본 닿는 순간'),(A(16.1,'atk1',.64),'뒤에서 본 '+a1+' 준비'),(A(16.1,'atk1',.87),'뒤에서 본 닿는 순간'),(A(16.1,'atk1',1.08),'뒤에서 본 '+a1+' 뒤')],
-     [(e(18.7+.3),'앞에서 본 쓰러짐 0.3초'),(e(18.7+.8),'0.8초'),(e(18.7+1.3),'1.3초'),(e(18.7+1.7),'1.7초'),(e(18.7+2.1),'2.1초')]]
+     [(e(.1),'서 있기'),(e(Z['walk']+.8),'걷기'),(A(Z['a'],'atk1',.64),a1+' 준비'),(A(Z['a'],'atk1',.87),a1+' 닿는 순간'),(A(Z['a'],'atk1',1.08),a1+' 뒤')],
+     [(A(Z['b'],'atk2',.64),a2+' 준비'),(A(Z['b'],'atk2',.87),a2+' 닿는 순간'),(e(Z['hit']+.10),'피격'),(A(Z['cast'],'cast',.78),cn+' 모으기'),(A(Z['cast'],'cast',1.02),cn+' 터뜨리는 순간')],
+     [(e(Z['die']-.15),'돌아선 뒤'),(e(Z['die']+.3),'쓰러짐 0.3초'),(e(Z['die']+.8),'쓰러짐 0.8초'),(e(Z['die']+1.3),'쓰러짐 1.3초'),(e(Z['die']+2.0),'쓰러짐 2.0초')],
+     [(A(Z['fa'],'atk1',.64),'앞에서 본 '+a1+' 준비'),(A(Z['fa'],'atk1',.87),'앞에서 본 닿는 순간'),(A(Z['ba'],'atk1',.64),'뒤에서 본 '+a1+' 준비'),(A(Z['ba'],'atk1',.87),'뒤에서 본 닿는 순간'),(A(Z['ba'],'atk1',1.08),'뒤에서 본 '+a1+' 뒤')],
+     [(e(Z['fdie']+.3),'앞에서 본 쓰러짐 0.3초'),(e(Z['fdie']+.8),'0.8초'),(e(Z['fdie']+1.3),'1.3초'),(e(Z['fdie']+1.7),'1.7초'),(e(Z['fdie']+2.1),'2.1초')]]
 if 'cells' in parts:
     C9=math.cos(bk.EL);yaw=dict(S=90,F=0,B=180);H=M.H;ms=SH.get('mspan',1.72*H);cy=SH.get('mcy',.62*H);dsp=SH.get('dspan',1.25*H)
     def pos(v,x,y):j=B.J[v];return (j['gy']-y)/(j['PX']*C9),(x-j['cx'])/j['PX']
@@ -67,7 +69,7 @@ if 'pairs' in parts:
         h+=row(D2,'2D',R)+row(D3,'새 3D',R)
     shot(f"<!doctype html><meta charset=utf-8><style>{css}</style><body>{h}",OUT+'순간비교.jpg')
 if 'size' in parts:
-    i=near(2.2);k=3;box=(200,140,500,430);A,Bm=[fr(d,i).crop(box).resize(((box[2]-box[0])*k,(box[3]-box[1])*k),Image.LANCZOS) for d in(D2,D3)]
+    i=near(T0['a']-.1);k=3;box=(200,140,500,430);A,Bm=[fr(d,i).crop(box).resize(((box[2]-box[0])*k,(box[3]-box[1])*k),Image.LANCZOS) for d in(D2,D3)]
     for im in(A,Bm):
         d=ImageDraw.Draw(im)
         for y in range(0,im.height,45):d.line([(0,y),(26 if y%225==0 else 12,y)],fill=(236,214,150),width=2)   # 눈금 한 칸 = 화면 10점(1.5배로 찍어 3배로 키움)
@@ -93,10 +95,10 @@ if 'sheet' in parts:
     h.append("<h2>만듦새 검사</h2><div class=f>"+''.join(f"<div><b>{a}</b>{b}</div>" for a,b in facts)+"</div><p class=note>왼쪽은 오른쪽 그림을 뒤집은 것입니다(지금 2D도 같은 방식). 그림은 모두 실제 모델과 헤드리스 게임 화면에서 뽑았고, 실제 그래픽카드와 휴대폰에서는 아직 확인하지 않았습니다.</p>")
     shot(f"<!doctype html><meta charset=utf-8><style>{CSS}</style><body>"+''.join(h),OUT+'검수시트.jpg')
 if 'video' in parts:
-    CAP=[(0,'서 있기'),(.2,'걷기'),(2.3,a1),(4.3,a2),(6.4,'피격'),(7.0,cn),(9.1,'돌아서기'),(9.9,'쓰러짐'),(13.0,'앞에서 본 '+a1),(15.6,'뒤에서 본 '+a1),(18.2,'앞에서 본 쓰러짐')];SL=[(2.55,3.55,a1),(4.75,5.75,a2),(6.4,6.9,'피격'),(7.5,8.5,cn),(9.9,11.7,'쓰러짐')]
+    Z=T0;CAP=[(0,'서 있기'),(Z['walk'],'걷기'),(Z['a'],a1),(Z['b'],a2),(Z['hit'],'피격'),(Z['cast'],cn),(Z['turn'],'돌아서기'),(Z['die'],'쓰러짐'),(Z['front'],'앞에서 본 '+a1),(Z['back'],'뒤에서 본 '+a1),(Z['fd'],'앞에서 본 쓰러짐')];SL=[(a,b,n) for (a,b),n in zip(SLOW,(a1,a2,'피격',cn,'쓰러짐'))]
     caps=[[n,''] for _,n in CAP]+[[n,'2.5배 느리게'] for _,_,n in SL];subprocess.run(['node','/tmp/w/vid/lab.mjs',json.dumps(['지금 2D','새 3D']),json.dumps(caps)],check=True,cwd=D,capture_output=True)
     top=Image.open(D+'/top.png').convert('RGB');cp=[Image.open(f'{D}/cap{i}.png').convert('RGB') for i in range(len(caps))];seq=[]
-    for n in range(int(21.2*24)+1):t=n/24;seq.append((near(t),max(k for k,(a,_) in enumerate(CAP) if t>=a-1e-6)))
+    for n in range(int(T0['end']*24)+1):t=n/24;seq.append((near(t),max(k for k,(a,_) in enumerate(CAP) if t>=a-1e-6)))
     for j,(a,b,_) in enumerate(SL):seq+=[(i,len(CAP)+j) for i in range(round(a*120),round(b*120)+1,2)]
     W,HH=960,786;h9=72+HH+60;wx=SH.get('vwin',(30,33,600,491));out=D+'/v.mp4'
     f=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'1920x{h9}','-r','24','-i','-','-c:v','libx264','-preset','medium','-crf','21','-pix_fmt','yuv420p','-movflags','+faststart',out],stdin=subprocess.PIPE)
