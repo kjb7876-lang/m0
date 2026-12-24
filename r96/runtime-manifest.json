@@ -36989,8 +36989,8 @@
     },
     {
       "path": "assets/r1682/ground-mud.webp",
-      "bytes": 256826,
-      "sha256": "ca7d2e36c87c461c0d314111bd0800a23feef69524a4f5da7943e51977a79b72"
+      "bytes": 225756,
+      "sha256": "e077a18d3aea4a64d97afce8abdc4a9007c55d3a39c02533c3762a18a0940901"
     },
     {
       "path": "assets/r1682/ground-sand.webp",
@@ -93144,7 +93144,7 @@
     }
   ],
   "fileCount": 18628,
-  "totalBytes": 2523332104,
+  "totalBytes": 2523301034,
   "webHTMLSha256": "bfd99705ca06e919020c764a15c3f2d40bf10551810e628d8fb0bdfd1dcad64b",
   "largest": [
     {

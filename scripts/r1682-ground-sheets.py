@@ -518,12 +518,12 @@ class Metal:
 
 class Mud:
     """진창: 질척한 진흙이 왕관처럼 솟아 찢어지며 방울로 떨어진다. 마른 가루는 없다"""
-    tones = [(26, 20, 15), (74, 57, 39), (120, 97, 68)]
+    tones = [(24, 20, 17), (58, 48, 38), (104, 91, 74)]
     def __init__(s, rng):
         n = 12
         s.st = [dict(a=math.tau * (i + (rng.random() - .5) * .7) / n, v=min(520, (215 + 150 * rng.random()) * UP), s=54 + 52 * rng.random(), r=9 + 6 * rng.random(), t0=rng.random() * .04) for i in range(n)]
         s.dr = [dict(a=rng.random() * math.tau, v=min(530, (210 + 170 * rng.random()) * UP), s=50 + 92 * rng.random(), r=1.6 + 3.0 * rng.random() ** 2, t0=.02 + rng.random() * .08) for _ in range(46)]
-        s.T = Tex('swampmud', 0, 1.2, 1.); s.tone = (80, 62, 42)
+        s.T = Tex('swampmud', 0, 1.2, 1.); s.tone = (62, 52, 41)
     def strands(s, t, st, k=1.):
         o = []
         for q in st:
@@ -560,7 +560,7 @@ class Mud:
 MATS = {'soil': (Soil, 11), 'ash': (Ash, 12), 'snow': (Snow, 13), 'sand': (Sand, 14), 'wood': (Wood, 15), 'clay': (Clay, 16), 'tile': (Tile, 19), 'metal': (Metal, 24), 'mud': (Mud, 18)}
 
 
-GAIN = {'soil': 1.32, 'ash': 1.4, 'snow': 1.06, 'sand': 1.14, 'wood': 1.26, 'clay': 1.22, 'tile': 1.12, 'metal': 1.34, 'mud': 1.6}   # 어두운 방에서도 바닥보다 한 단 밝게
+GAIN = {'soil': 1.32, 'ash': 1.4, 'snow': 1.06, 'sand': 1.14, 'wood': 1.26, 'clay': 1.22, 'tile': 1.12, 'metal': 1.34, 'mud': 1.12}   # 어두운 방에서도 바닥보다 한 단 밝게
 
 
 def lift(d, g):
