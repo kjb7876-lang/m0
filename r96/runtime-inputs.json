@@ -17837,7 +17837,28 @@
     "assets/r1792/dist01-ash-moth.glb",
     "assets/r1793/dist01-violet-eggkeeper.glb",
     "assets/r1806/dist00-root-retainer.glb",
-    "assets/r1807/dist00-erosion-sentry.glb"
+    "assets/r1807/dist00-erosion-sentry.glb",
+    "assets/r1647/black-sundial.webp",
+    "assets/r1647/choice-shutter.webp",
+    "assets/r1647/closing-rampart.webp",
+    "assets/r1647/command-wire.webp",
+    "assets/r1647/core-root.webp",
+    "assets/r1647/first-horn.webp",
+    "assets/r1647/frozen-clap.webp",
+    "assets/r1647/ink-hook.webp",
+    "assets/r1647/mirror-twins.webp",
+    "assets/r1647/name-sleeve.webp",
+    "assets/r1647/paper-castle.webp",
+    "assets/r1647/phase-blade.webp",
+    "assets/r1647/rewind-gear.webp",
+    "assets/r1647/rose-seal.webp",
+    "assets/r1647/ruler-gavel.webp",
+    "assets/r1647/sleepless-eye.webp",
+    "assets/r1647/stitched-bouquet.webp",
+    "assets/r1647/watchman-step.webp",
+    "assets/r1647/white-gate.webp",
+    "assets/r1647/white-shell.webp",
+    "boss-signature-r1647.js"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -18912,5 +18933,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "d883f25ec38a9d9b2143e80a3c0f0340cefc53b21422f94832ee568f47e46efc"
+  "runtimeManifestSHA256": "6eec626bfb5ca3c9f85a28d0ef77087a23c877b3614433363c5939a0e69e506f"
 }
