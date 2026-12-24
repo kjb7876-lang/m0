@@ -38348,6 +38348,11 @@
       "sha256": "6e13a25b08d12ee8eca0bfaf2b47326334e091b95e101ecdb38c76b0c82b883b"
     },
     {
+      "path": "assets/r1976/ep1a08-stabilization-enforcer.glb",
+      "bytes": 296244,
+      "sha256": "a2802a7164f26bb27fc9766e1d2476735edae7dea3ce6462a347dc5c384e73d1"
+    },
+    {
       "path": "assets/r198/mobs/M011-idle.png",
       "bytes": 62122,
       "sha256": "fed4a21e78ae953d5d96cc58552b486712158cd87fa9b4e6f14b94246d98d3e8"
@@ -91364,8 +91369,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 72348,
-      "sha256": "208105028615f2a33ba9d9e74db97087a4e44600da6b35a7ccfc778cafbcedd1"
+      "bytes": 72507,
+      "sha256": "44bd72ddf988576ff2ca149341e087bcab3d90089b47d8e2401d9ff71d0fbeab"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -91684,8 +91689,8 @@
     },
     {
       "path": "mob3d-master-r1396.js",
-      "bytes": 24554,
-      "sha256": "6ddedcb9c258fd59d449f36d0746b0d1bf86bb7bb3abba9808995e5ef5e6743f"
+      "bytes": 24621,
+      "sha256": "5f3a2e4900827d4f116180ac07db1511ab2a7ab712107f7c474437c728e8a3ee"
     },
     {
       "path": "mobile-bonus-r286.js",
@@ -93273,8 +93278,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18654,
-  "totalBytes": 2537072680,
+  "fileCount": 18655,
+  "totalBytes": 2537369150,
   "webHTMLSha256": "8277ebb5fb8a7a0e22caad6475dea0bff37fbd8b5834b89fec2c4384585028e5",
   "largest": [
     {
