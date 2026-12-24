@@ -73,6 +73,7 @@ EXTRA['r1410:heelBlade']='3d';// R2011 붉은 하이힐 칼날 새 3D
 EXTRA['r1410:lipstickSlug']='3d';// R2012 공중을 가르는 립스틱 탄환 새 3D
 EXTRA['r1410:banknoteBlade']='3d';// R2013 칼날이 된 지폐 새 3D
 EXTRA['r1410:stitchedFox']='3d';// R2014 박제된 여우의 악마 새 3D
+EXTRA['r1410:allBacksCoin']='3d';// R2015 모든 면이 뒷면인 동전 새 3D
 const TABLE=Object.assign({},EXTRA,typeof base.table89==='function'?base.table89():{},SUPERSEDE);
 const HAS3D=new Set(Object.keys(TABLE).filter(k=>TABLE[k]==='3d').map(k=>k.split(':')[0]));
 const zone=()=>{try{return typeof room==='object'&&room?String(room.id||''):'';}catch(_){return '';}};

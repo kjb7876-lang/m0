@@ -217,6 +217,7 @@ const NEW3D={
  lipstickSlug:{glb:'assets/r2012/ep1b05-lipstick-bullet.glb',name:'공중을 가르는 립스틱 탄환',size:/071-ep1b05-lipstick-bullet/,eye:12,turn:25},// R2012 ep1b05
  banknoteBlade:{glb:'assets/r2013/ep1b06-banknote-blade.glb',name:'칼날이 된 지폐',size:/073-ep1b06-banknote-blade/,eye:12,turn:25},// R2013 ep1b06
  stitchedFox:{glb:'assets/r2014/ep1b06-stuffed-fox-demon.glb',name:'박제된 여우의 악마',size:/072-ep1b06-stuffed-fox-demon/,eye:12,turn:25},// R2014 ep1b06
+ allBacksCoin:{glb:'assets/r2015/ep1b06-all-backs-coin.glb',name:'모든 면이 뒷면인 동전',size:/074-ep1b06-all-backs-coin/,eye:12,turn:48},// R2015 ep1b06
 };// NEW3D 끝
 for(const [id,v] of Object.entries(NEW3D))TABLE[id]=[v.glb,/(?!)/,v.name,false];
 // R1450l(12-17): 보스 3D 품질 1·2단계 — 몸 구조별 동작 라이브러리(걸음 성격·고유 공격·예비동작·정점 멈춤·무기 1.3~1.5배) 5종.

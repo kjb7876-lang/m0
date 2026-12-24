@@ -38643,6 +38643,11 @@
       "sha256": "fdb14035577bb3ac04b28d82b806d92b6bad62d458339c11e0be5355f9a755ab"
     },
     {
+      "path": "assets/r2015/ep1b06-all-backs-coin.glb",
+      "bytes": 216556,
+      "sha256": "506397c4978cc256182147b37704cf496eed54395a32c868c53948f22b07093d"
+    },
+    {
       "path": "assets/r207/organic/cliff_contact_shadow_01.png",
       "bytes": 29809,
       "sha256": "d737b8ff7559f696bc7335cd1a5347d01a6c3d62c006bd20277a75dd12a294ac"
@@ -91424,8 +91429,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 74510,
-      "sha256": "a9d98335a71656c932eb0f5a0c0af6619821e08c66d14251e47d73b27f1752e9"
+      "bytes": 74673,
+      "sha256": "a83c3889cf2097d6b271afcddb0cb2981e4f127edbe13541270440427a4d6d85"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -91469,8 +91474,8 @@
     },
     {
       "path": "mob-3d-r1330.js",
-      "bytes": 39093,
-      "sha256": "e2bcc14240eee25a5dd8ac7e5d9ebe28ae23a21fb6823da9f950d623b7b2f488"
+      "bytes": 39117,
+      "sha256": "de12fe0c64a097b0824cb7e081a52ff3b5f8d96427685d949c577fab9431d37c"
     },
     {
       "path": "mob-3d-r1338.js",
@@ -91744,8 +91749,8 @@
     },
     {
       "path": "mob3d-master-r1396.js",
-      "bytes": 25453,
-      "sha256": "e038d1946016472caf49b93c9643d54591a93f3d5fdcf669ece740be8c17ce48"
+      "bytes": 25533,
+      "sha256": "aa7f00745fee084519422dc1c3de2fe2afe6116f95ff14a0a6b57580fa3bd325"
     },
     {
       "path": "mobile-bonus-r286.js",
@@ -93333,8 +93338,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18666,
-  "totalBytes": 2541681236,
+  "fileCount": 18667,
+  "totalBytes": 2541898059,
   "webHTMLSha256": "8277ebb5fb8a7a0e22caad6475dea0bff37fbd8b5834b89fec2c4384585028e5",
   "largest": [
     {
