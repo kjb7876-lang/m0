@@ -34758,6 +34758,11 @@
       "sha256": "90db364f87c6f94ca69d8268388b09ab9924459c44432fb64038a1a4a3c0f30e"
     },
     {
+      "path": "assets/r1590/ep1a11-boss-smiling-mask.glb",
+      "bytes": 1530536,
+      "sha256": "325725551cbf30061e8844ca5f926b9a658243128ecff9df30d729faba7f82f4"
+    },
+    {
       "path": "assets/r1590/l301-boss-fallen-knight.glb",
       "bytes": 1416392,
       "sha256": "1d0b40bb79d50e1c1c10d33282ed1c538ba1c53dff84ab895475b8f026eaa98b"
@@ -89204,8 +89209,8 @@
     },
     {
       "path": "boss3d-kinds-a.js",
-      "bytes": 434,
-      "sha256": "ff3e3d3b0b19f350ccdafb40e6a257381613a9ece17bfb838a05a7374ba1e4a3"
+      "bytes": 983,
+      "sha256": "e3edcc0097e08096115377e1e22556d1c90964cc422040ea292aa225f8797347"
     },
     {
       "path": "boss3d-kinds-b.js",
@@ -93113,8 +93118,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18622,
-  "totalBytes": 2522885676,
+  "fileCount": 18623,
+  "totalBytes": 2524416761,
   "webHTMLSha256": "0395025f77d42ecfb011fcd9869e3f51c7efca5ddc6b5a391e133f4c39701eae",
   "largest": [
     {
