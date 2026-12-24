@@ -43,14 +43,14 @@ def walker(o={}):
             for t,w,e in K9:
                 if (G or X) and .80<t<=out+1e-6:
                     e=dict(e);k=1. if t<out-1e-6 else .4
-                    if G:g9=G[0] if t<.9 else G[1] if t<1. else G[2];e['dir']={**e.get('dir',{}),**(g9 if isinstance(g9,dict) else {'wpn':g9})}   # 숫자면 무기만, 표면 팔까지 그 방향으로
+                    if G:g9=G[0] if t<.9 else G[1] if t<1. else G[3] if len(G)>3 and t>out-1e-6 else G[2];e['dir']={**e.get('dir',{}),**(g9 if isinstance(g9,dict) else {'wpn':g9})}   # 숫자면 무기만, 표면 팔까지 그 방향으로
                     for n,x in (X or {}).items():e[n]=e.get(n,0.)+x*k
                 R.append((t,w,e))
             return R
         def wind(v,big):   # 준비 원화가 따로 없는 보스: 선 자세의 팔과 무기를 뼈대로 들어 올린 뒤 닿는 원화로 바꾼다. WIND={보기: ((팔,아래팔,무기) 지나가는 자세, (…) 치켜든 자세)}
-            A_=v+'A';S=v=='S';q=1. if S else .5;k=1.25 if big else 1.;t1=.27 if big else .23;ts=.785;out=(1.46 if big else 1.32);T=(2.05 if big else 1.82);U=o['WIND'][v];g=-1. if v=='B' else 1.;D=lambda i,**k9:dict(dir=dict(armR=U[i][0],foreR=U[i][1],wpn=U[i][2]),**k9)
+            A_=v+'A';S=v=='S';q=1. if S else .5;k=1.25 if big else 1.;t1=.27 if big else .23;ts=.785;out=(1.46 if big else 1.32);T=(2.05 if big else 1.82);U=(o.get('WIND2',{}) if big else {}).get(v) or o['WIND'][v];TS=o.get('TS2' if big else 'TS',{}).get(v);g=-1. if v=='B' else 1.;D=lambda i,**k9:dict(dir=dict(armR=U[i][0],foreR=U[i][1],wpn=U[i][2]),**k9)
             K9=[(0,{v:1},{}),(.09,{v:1},N(y=-.05*k,hips=-2*q,chest=-4*q,head=3*q)),(t1,{v:1},D(0,y=-.03*k,hips=1*q,chest=4*q*k,armL=-6*g,foreL=8*g*q)),(.45 if big else .41,{v:1},D(1,y=.035*k if big else .015,x=-.05*k*q,hips=5*q*k,spine=4*q*k,chest=10*q*k,neck=-2*q,head=-7*q,armL=9*g,foreL=14*g*q)),(.58,{v:1},D(1,y=.01*k,x=-.055*k*q,hips=6*q*k,spine=4*q*k,chest=11*q*k,neck=-2*q,head=-8*q,armL=10*g,foreL=15*g*q)),(.70,{v:1},D(1,y=-.03*k,x=-.065*k*q,hips=7*q*k,spine=5*q*k,chest=13*q*k,neck=-3*q,head=-9*q,armL=11*g,foreL=16*g*q)),(.745,{v:1},D(1,y=-.03*k,x=-.05*k*q,hips=5*q*k,spine=3*q*k,chest=9*q*k,neck=-2*q,head=-6*q,armL=9*g,foreL=14*g*q)),
-                (ts,{v:.40,A_:.60},N(y=(.06 if big else .02),hips=1*q)),(.86,{A_:1.02,v:-.02},N(y=(-.02 if big else -.005))),(.93,{A_:1.06,v:-.06},N(y=-.028*k,x=.02*q,chest=-3*q*k,head=2*q)),(1.12,{A_:1},N(y=-.01,chest=-1*q)),(out,{A_:.58,v:.42},N(y=-.02)),(out+.22,{v:1.05,A_:-.05},N(y=-.035,chest=2*q,head=-2*q)),(T,{v:1},{})]
+                (ts,{v:.40,A_:.60},N(y=(.06 if big else .02),hips=1*q,**(dict(dir=dict(armR=TS[0],foreR=TS[1],wpn=TS[2])) if TS else {}))),(.86,{A_:1.02,v:-.02},N(y=(-.02 if big else -.005))),(.93,{A_:1.06,v:-.06},N(y=-.028*k,x=.02*q,chest=-3*q*k,head=2*q)),(1.12,{A_:1},N(y=-.01,chest=-1*q)),(out,{A_:.58,v:.42},N(y=-.02)),(out+.22,{v:1.05,A_:-.05},N(y=-.035,chest=2*q,head=-2*q)),(T,{v:1},{})]
             s2,f=M.play([(0,v),(ts,A_),(out,v)],land(v,K9,out,big),tremble(.46,.74,1.2 if big else .8));return T,s2,f,dict(snap=.72,hit=HIT)
         def atk(v,big):
             if v in o.get('WIND',{}) and (not has(v+'P') or big and v in o.get('BIGWIND',())):return wind(v,big)   # BIGWIND: 큰 공격만 준비 원화 대신 뼈대로 치켜든다(두 공격의 준비가 서로 달라 보이게)

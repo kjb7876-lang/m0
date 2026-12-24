@@ -216,10 +216,12 @@ def sane(w,ang,lo=.82):
     return w
 class Card9(Card):
     """card.Card 와 같되, 무게를 고르고(sane) 원화의 자리마다 물릴 뼈를 정해 줄 수 있다(zone)"""
-    def plate(s,n,v,slot,z,W,gs=15,p=4.,eps=7.,kh=1.,rel=0,tint=1.,off=(0,0),name=None,rad=None,zs=None,flip=False,fz=0.,lift=True,zone=()):
+    def plate(s,n,v,slot,z,W,gs=15,p=4.,eps=7.,kh=1.,rel=0,tint=1.,off=(0,0),name=None,rad=None,zs=None,flip=False,fz=0.,lift=True,zone=(),flat=0.):
         q=s.D[n];Q,h,F,uv=grid(q,gs);w_=q['im'].shape[1]
-        if flip:Q=Q.copy();Q[:,0]=w_-Q[:,0]
-        X=Q+np.array([q['x0'],q['y0']])+np.array(off,float);P=s.V[v](X);z_=z+h*kh+(0 if zs is None else zs(X));sm=lambda a:cv2.remap(a,np.clip(Q[:,0],0,w_-1).astype(np.float32)[None],np.clip(Q[:,1],0,q['im'].shape[0]-1).astype(np.float32)[None],cv2.INTER_LINEAR)[0]
+        if flip is True:Q=Q.copy();Q[:,0]=w_-Q[:,0]
+        X=Q+np.array([q['x0'],q['y0']])+np.array(off,float)
+        if flip and flip is not True:X[:,0]=2*flip-X[:,0]   # flip 이 수이면 그 가로 자리(원화 눈금)를 축으로 뒤집는다
+        P=s.V[v](X);z_=z+h*kh+(0 if zs is None else zs(X));sm=lambda a:cv2.remap(a,np.clip(Q[:,0],0,w_-1).astype(np.float32)[None],np.clip(Q[:,1],0,q['im'].shape[0]-1).astype(np.float32)[None],cv2.INTER_LINEAR)[0]
         if fz:z_=z_-fz*sm(cv2.GaussianBlur(q['u'],(0,0),3.))
         if isinstance(W,dict):w=[W]*len(P)
         else:
@@ -237,7 +239,7 @@ class Card9(Card):
                 if c9.any():m=np.clip(m*1.6,0,1);e9=w9[:,c9].mean(1);w9=w9*(1-m)+e9[:,None]*m
             if len(L)>4:lim=np.sort(w9,0)[-4];w9=np.where(w9>=lim,w9,0)
             w9=np.where(w9<.01,0,w9);w9/=w9.sum(0);w=[{L[j]:float(c[j]) for j in np.nonzero(c)[0]} for c in w9.T];w=sane(w,{b:s.mat(v,b)[0] for b in L})
-        m={b:s.mat(v,b) for b in {k for x in w for k in x}};O=np.zeros_like(P);P=P+np.c_[np.zeros(len(P)),(z_ if lift or zs is None else z_-zs(X))*math.tan(EL)]
+        m={b:s.mat(v,b) for b in {k for x in w for k in x}};O=np.zeros_like(P);P=P+np.c_[np.zeros(len(P)),((z_ if lift or zs is None else z_-zs(X))-flat)*math.tan(EL)]
         N=normals(np.c_[P,z_],F)
         for i,x in enumerate(w):
             A=np.zeros((2,2));t=np.zeros(2)
@@ -278,6 +280,7 @@ class Model:
             if v=='S':continue
             C.pt[v]['root']=(np.zeros(2),np.array([0,.2]));bb=B.bones(v);C.paint(v,**{n:(tuple(q[0]),tuple(q[1])) for n,q in bb.items()},**B.chains(v))
         s.used=sorted({B.J[v].get('slot',SLOT[v]) for v in B.V});s.slots={v:B.J[v].get('slot',SLOT[v]) for v in B.V}
+        s.comp={}
         for v in B.V:s.dress(v)
         print('그림판',at.W,at.H,'배율',round(g,2),'꼭짓점',C.M.n,'면',sum(len(f) for f in C.M.F),'뼈',len(R.order),round(time.time()-t0,1),'초')
     def bits(s,B,D):
@@ -311,7 +314,9 @@ class Model:
                         if wh:zn.append((quad(mid(g9,t9,wh[0]),tuple(t9+d9*30),wh[1]*j['PX']/400,wh[1]*j['PX']/400),(b9,)))
                         f9=mid(g9,t9,.12);zn.append((quad(tuple(g9-d9*w0),f9,w0,w0),(b9,h9,h9.replace('hand','fore'))))   # ww: 자루 반폭, 또는 (손 쪽, 끝 쪽)
             if q!=n:zn+=[(P9,o9) for P9,o9 in B.J[q.rsplit('_',1)[1]].get('zone',())]
-            k['zone']=[(P9,tuple(b9 for b9 in W if any(b9.startswith(x[:-1]) if x[-1]=='*' else b9==x for x in o9)) if any(x[-1]=='*' for x in o9) else o9) for P9,o9 in zn+list(j.get('zone',()))];k.update(B.o('PLATE',{}).get((v,p),{}));far={'S':('armL','legL')}.get(g,())
+            k['zone']=[(P9,tuple(b9 for b9 in W if any(b9.startswith(x[:-1]) if x[-1]=='*' else b9==x for x in o9)) if any(x[-1]=='*' for x in o9) else o9) for P9,o9 in zn+list(j.get('zone',()))];k.update(B.o('PLATE',{}).get((v,p),{}));
+            if B.o('COMP',0) and isinstance(W,dict) and len(W)==1 and next(iter(W)) in C.R.J and next(iter(W))[:3] in('arm','for','han','wpn'):b9=next(iter(W));k['flat']=s.comp.setdefault(v,{}).setdefault(b9,z.get(p,.05))   # COMP: 층 깊이 때문에 화면에서 내려앉는 만큼을 원화가 아니라 뼈의 자리로 올려 준다(팔을 크게 돌려도 주먹과 소매가 어긋나지 않게)
+            far={'S':('armL','legL')}.get(g,())
             C.plate(q,q.rsplit('_',1)[1] if q!=n else v,s.slots[v],z.get(p,.05),W,tint=B.o('FAR',.86) if p in far else 1.,name=n,**k)
     def save(s,mo):
         from mo81 import Kin9
@@ -319,7 +324,10 @@ class Model:
         for ti in C.M.TI:ti[:,:3]=np.clip(ti[:,:3]*.72,0,1)
         C.M.SET=SL;GW=np.zeros(len(P9))
         for t,a,b in C.M.tag:GW[a:b]=B.o('GLOW',{}).get(t,0.)
-        C.M.GLOW=GW;json.dump(C.M.tag,open(B.out+'/tags.json','w'));K=Kin9(C);clips,meta=mo(B,C,K,s.slots);CH=[];ck=B.o('CLOTH',{});leg=any('LR' in j for j in B.J.values())
+        C.M.GLOW=GW;json.dump(C.M.tag,open(B.out+'/tags.json','w'));K=Kin9(C);K.comp=s.comp;K.grip={}
+        for v,(src,dx,dy) in B.o('GRIP',{}).items():   # GRIP {보기: (팔 그림을 떼어 온 보기, 가로, 세로)}: 팔과 무기의 각이 원화와 많이 달라지면 주먹을 원화 눈금으로 이만큼 옮겨 팔 보호대 끝에 잇는다
+            ah,aw=C.mat(src,'handR')[0],C.mat(src,'wpn')[0];K.grip[v]=(R2(ah).T@np.array([dx,-dy],float)/C.V[src].PX,math.degrees(ah-aw))
+        clips,meta=mo(B,C,K,s.slots);CH=[];ck=B.o('CLOTH',{});leg=any('LR' in j for j in B.J.values())
         hem=dict(w=10.,c=5.6,g=0,wind=.6,gm=.25,max=13 if leg else 15,up=.7,taper=.93,fl=.015);cp=dict(w=8.4,c=4.4,g=0,wind=.85,gm=.3,max=15,up=.75,taper=.95,fl=.02)
         for n in s.chn:CH.append(dict(b=C.pc[n],**{**(hem if n[0]=='c' else cp),**ck.get(n[0],{}),**ck.get(n,{})}))
         RS={v:C.rests(v,CH) for v in B.V}
