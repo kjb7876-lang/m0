@@ -92114,8 +92114,8 @@
     },
     {
       "path": "hospital-maze-progression.js",
-      "bytes": 25356,
-      "sha256": "bde6700026e927ca950af7cb92deadcf74d5d350cccfd0e1f57d09f5eeeeae74"
+      "bytes": 26116,
+      "sha256": "95956e38cc37626dd9acd8cbdce886d47ef1196953f84da266a7529fc8637937"
     },
     {
       "path": "hospital-maze-visuals.js",
@@ -92279,8 +92279,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6598449,
-      "sha256": "98938c5a27bb698e86b49bd3122aeac4327814df10fc7ed9bbe776de44ddabce"
+      "bytes": 6599087,
+      "sha256": "281e65a43a53abc7e3822fa4d56bbf34715f1b54aaca8e8eccb2e354fa622c5b"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -94499,8 +94499,8 @@
     }
   ],
   "fileCount": 18899,
-  "totalBytes": 2557541112,
-  "webHTMLSha256": "98938c5a27bb698e86b49bd3122aeac4327814df10fc7ed9bbe776de44ddabce",
+  "totalBytes": 2557542510,
+  "webHTMLSha256": "281e65a43a53abc7e3822fa4d56bbf34715f1b54aaca8e8eccb2e354fa622c5b",
   "largest": [
     {
       "path": "index.html",
