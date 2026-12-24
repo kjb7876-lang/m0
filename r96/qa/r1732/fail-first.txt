@@ -1,4 +1,4 @@
-고치기 전(main 3150e5b30)에 돌린 결과
+고치기 전(main 3150e5b30)에 돌린 결과(줄여 적음)
 FAIL dist03: 오른쪽 바위 — 무리 8곳 모두 안전한 자리 [["dist03:patrol:0",0,["No collision-safe patrol placement: dist03:dist03-c1"]], …]
 FAIL dist03·dist04·u203: 자리 한가운데 바위(후보 7곳 모두 막힘) — 'No collision-safe patrol placement'
 FAIL 바위가 생긴 뒤 저장 불러오기 성공, 남은 적 수 같음 {"err":"No collision-safe patrol placement: dist03:dist03-s1-w1-r1","live":52,"now":52}

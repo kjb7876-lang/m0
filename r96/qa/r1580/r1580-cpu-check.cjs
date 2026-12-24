@@ -18,6 +18,16 @@ ok(P.route(OG,true)===GLB&&P.route('./'+OG+'?v=3#a',true)==='./'+GLB+'?v=3#a'&&P
 ok(P.route(OG,false)===OG&&P.route(OH,false)===OH,'끄면 예전 몸·예전 두건');for(const u of ['assets/r1305/ego-3d.glb','assets/r1305/slayer-3d.glb','assets/r1302/hwando-3d.glb.bak','x'+OG.slice(1),'',null,undefined,7])ok(P.route(u,true)===u,'다른 값은 그대로 '+u);
 await w.fetch(OG);await w.fetch(OH);ok(w.calls[0]===GLB&&w.calls[1]===HOOD,'실제 요청이 새 파일로 감',w.calls);
 {const b=mk();b.bad.add('assets/r1580/hwando-3d.glb');const r=await b.fetch(OG);await b.fetch(OH);ok(r.ok&&b.calls.includes(OG)&&b.calls[b.calls.length-1]===OH,'새 몸을 못 받으면 예전 몸+예전 두건(짝이 안 섞임)',b.calls);}
+// 두건 파일만 못 받을 때: 새 몸에 예전 두건(꼭짓점 57,721 대 93,192)을 씌우면 얼굴이 가려진 채로 남고 경로도 거짓이 된다 → 새 두건을 한 번 더 받고, 그래도 안 되면 못 받았다고 그대로 알린다
+{const N='assets/r1580/hwando-hood.bin',truth=b=>{b.__STORYWORLD_HWANDO3D_R1302__={inspect:()=>({glbPath:OG})};return b.__STORYWORLD_HWANDO3D_R1302__.inspect().glbPath;};
+ const flaky=(times,how='404')=>{const b=mk(),base=b.fetch.__base||null;let left=times;b.bad={[Symbol.iterator]:function*(){if(b.calls[b.calls.length-1]===N&&left>0){left--;if(how==='net')throw Error('net');yield N;}}};return b;};
+ {const b=flaky(1),r0=await b.fetch(OG),r=await b.fetch(OH);ok(r0.ok&&r.ok&&!b.calls.includes(OH)&&b.calls.filter(x=>x===N).length===2,'두건이 한 번 실패하면 새 두건을 한 번 더 받음(예전 두건은 안 씀)',b.calls);ok(b.__STORYWORLD_HWANDO_BODY_R1580__.on()===true&&truth(b)===GLB,'그때도 새 몸이라고 바르게 알림',truth(b));}
+ {const b=flaky(9);await b.fetch(OG);const r=await b.fetch(OH);ok(!!r&&!r.ok&&r.status===404&&!b.calls.includes(OH),'두건이 끝내 안 오면 실패를 그대로 전함(짝이 안 맞는 예전 두건을 주지 않음)',b.calls);ok(truth(b)===GLB,'끝내 안 와도 몸 경로는 받은 그대로',truth(b));}
+ {const b=flaky(1,'net');await b.fetch(OG);const r=await b.fetch(OH).catch(e=>({ok:false,e:String(e)}));ok(r.ok&&!b.calls.includes(OH),'연결이 끊겨도 한 번 더 받음',b.calls);}
+ {const b=flaky(9,'net');await b.fetch(OG);let threw=false;await b.fetch(OH).catch(()=>{threw=true;});ok(threw&&!b.calls.includes(OH),'연결이 끝내 안 되면 오류를 그대로 전함',b.calls);}
+ // 몸과 두건을 나란히 받을 때: 두건이 먼저 실패해도 몸의 결과를 기다려 짝을 맞춘다
+ {const b=flaky(1),r=await Promise.all([b.fetch(OG),b.fetch(OH)]);ok(r.every(x=>x.ok)&&!b.calls.includes(OH),'나란히 받다가 두건만 실패해도 새 두건',b.calls);}
+ {const b=mk();b.bad.add('assets/r1580/');const r=await Promise.all([b.fetch(OH),b.fetch(OG)]);ok(r.every(x=>x.ok)&&b.calls.includes(OG)&&b.calls.includes(OH)&&b.__STORYWORLD_HWANDO_BODY_R1580__.on()===false,'둘 다 못 받으면 예전 몸+예전 두건',b.calls);}}
 {const b=mk({'storyworld.r1580.body':'off'});await b.fetch(OG);await b.fetch(OH);ok(b.calls[0]===OG&&b.calls[1]===OH,'끄기 저장이 통함');const c=mk({},'?body80=0');await c.fetch(OG);ok(c.calls[0]===OG,'주소로 끄기');}
 // ── GLB 풀기
 const {MeshoptDecoder}=await import(pathToFileURL(path.join(R,'runtime-text/vendor/three/examples/jsm/libs/meshopt_decoder.module.js')).href);await MeshoptDecoder.ready;
