@@ -34733,6 +34733,11 @@
       "sha256": "673fbcdfca7a3928130954fa564216ef3d97594b915ce0f9332fd396d47c4041"
     },
     {
+      "path": "assets/r1590/dist02-boss-swamplord.glb",
+      "bytes": 1520100,
+      "sha256": "74cf44ef63076c9054537b7f8b04cff1c638ba0a2421b23f1a95ef07606f3407"
+    },
+    {
       "path": "assets/r1590/dist06-boss-balrog.glb",
       "bytes": 987264,
       "sha256": "d4dfdede1788eef4b4ead56f865d140bd044e4be84ece9813b4f69002126437e"
@@ -88034,8 +88039,8 @@
     },
     {
       "path": "boss3d-atelier-r1590.js",
-      "bytes": 112926,
-      "sha256": "a1e3166153e85dcdab8c6aaf281ad983dd991ef7f17e86ba9e5dd32e85ce25b2"
+      "bytes": 113217,
+      "sha256": "1ed032e9e37c883b66cbcfb92a09592f36cacb22bf89ccc06d1ab43ad29d3eeb"
     },
     {
       "path": "boss72-motion-r1342.js",
@@ -91893,8 +91898,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18378,
-  "totalBytes": 2497352378,
+  "fileCount": 18379,
+  "totalBytes": 2498872769,
   "webHTMLSha256": "8197d20cf852041d76ce7f85a6ffdb5d0640a1ec94295786e63ba581ffaaae88",
   "largest": [
     {

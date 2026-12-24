@@ -17588,7 +17588,8 @@
     "assets/r1620/tiles/sunlesssnow.webp",
     "assets/r1620/tiles/yesterdaystation.webp",
     "samong-set-r1626-ra.js",
-    "assets/r1590/dist00-boss-rootkeeper.glb"
+    "assets/r1590/dist00-boss-rootkeeper.glb",
+    "assets/r1590/dist02-boss-swamplord.glb"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -18663,5 +18664,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "759f3852630b3ac0cf7db2d99fcf730c28148f72b507182277bcf1551224e246"
+  "runtimeManifestSHA256": "49dbc34332740526cf397d4f936cf3c313b8df36df678ace956849d9cf34f88e"
 }
