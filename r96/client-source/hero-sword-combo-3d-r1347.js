@@ -206,7 +206,7 @@ function build(id,group){
  if(cfg.two){const LA=bone('Arm_L'),LB=bone('Forearm_L'),LC=LB?.children.find(c=>/^Weapon_Socket/.test(c.name||''));if(LA?.isBone&&LB?.isBone&&LC){const p=fist(body,LB);if(p)s.L={A:LA,B:LB,C:LC,palm:p,bindA:bindQuat(body,LA),bindB:bindQuat(body,LB)};}}
  // R1406: 골반·다리(두 뼈 IK, 발바닥 = 정강이 뼈에 묶인 가장 낮은 꼭짓점들의 가운데)
  s.pelvis=bone('Pelvis');if(s.pelvis){s.pelBind=bindQuat(body,s.pelvis);s.legs=['L','R'].map(k=>{const A2=bone('Thigh_'+k),B2=bone('Shin_'+k);if(!A2?.isBone||!B2?.isBone)return null;const so=sole(body,B2);return so?{k,A:A2,B:B2,sole:so}:null;}).filter(Boolean);if(s.legs.length<2)s.legs=null;}
- s.bones=[s.chest,s.head,A,B,s.L?.A,s.L?.B,s.pelvis,...(s.legs||[]).flatMap(g=>[g.A,g.B])].filter(Boolean);s.pp=new T.Vector3();s.saved=s.bones.map(()=>new T.Quaternion());s.mq=new T.Quaternion();s.mp=new T.Vector3();
+ s.bones=[s.chest,s.head,A,B,s.L?.A,s.L?.B,s.pelvis,...(s.legs||[]).flatMap(g=>[g.A,g.B])].filter(Boolean);s.pp=new T.Vector3();s.low=new Set([s.pelvis,...(s.legs||[]).flatMap(g=>[g.A,g.B])]);s.saved=s.bones.map(()=>new T.Quaternion());s.mq=new T.Quaternion();s.mp=new T.Vector3();
  stats.builds++;return s;
 }
 function find(scene){
@@ -299,15 +299,20 @@ function pose(s,api,info,now){
  if(!r.active||!(wa>1e-3)){s.frz=null;curT[s.id]=null;stats.last[s.id]={w:0,move:null};return;}
  const idx=forced?forced.idx:combo[s.id]?.idx??0,sp=sample(s.id,idx,r.t);const w=clamp(wa*sp.env,0,1);curT[s.id]={idx,t:r.t};if(!(w>1e-3)){stats.last[s.id]={w:0,move:sp.move,t:+r.t.toFixed(3)};return;}
  s.bones.forEach((b,i)=>s.saved[i].copy(b.quaternion));if(s.pelvis)s.pp.copy(s.pelvis.position);s.mq.copy(s.mount.quaternion);s.mp.copy(s.mount.position);s.applied=true;
+ // R1818(사용자 2026-12-24 "공격하다가 이동하면 이동모션안나가는거 … 동시에 작동하게"): 몸이 가는 동안 골반 아래는 걷기(R1310)가 맡고 검술은 허리 위만 벤다.
+ //  예전엔 두 발을 공격이 시작된 자리에 박아 두어 달리면서 베면 다리가 굳은 채 끌려갔다. 골반 자세는 .08초에 걸쳐 넘겨준다. 한 번 걸은 공격은 도중에 서더라도 끝날 때까지 다리를 다시 붙잡지 않는다.
+ const at=combo[s.id]?.at??0;if(!forced&&window.__STORYWORLD_HERO_WALK3D_R1310__?.striding?.(s.model))s.walkAt=at;const walk=!forced&&s.walkAt===at;
+ {const d=Number.isFinite(s.mvAt)?now-s.mvAt:NaN,was=s.go;if(!(d>=0&&d<.12))s.mv=walk?1:0;else s.mv=clamp((s.mv||0)+(walk?1:-1)*d/.08,0,1);s.mvAt=now;s.go=walk;if(walk!==!!was)s.frz=null;}
+ const stand=1-smooth(0,1,s.mv);
  // R1406 히트스톱: 벤 순간(strike)부터 HOLD 동안 밑에 깔린 원래 공격 클립 값(골반·가슴·팔·다리·무기 묶음)도 벤 순간 값에 묶는다 — 칼·몸 전체가 한 번에 딱 멈춤.
  {const mv=MOVES[idx],start=mv.strike-CUT;
   const ready=on360&&r.t>=start-CHAMBER&&r.t<=start;
   const hold=on1406&&(ready||r.t>=mv.strike&&r.t<=mv.strike+HOLD);
   s.holdK=hold?(ready?'ready:':'strike:')+idx+':'+(forced?'preview':combo[s.id]?.at??0):null;
   if(hold){const k=s.holdK;if(!s.frz||s.frz.k!==k)s.frz={k,q:s.bones.map(b=>b.quaternion.clone()),pp:s.pelvis?.position.clone(),mq:s.mount.quaternion.clone(),mp:s.mount.position.clone()};
-   s.bones.forEach((b,i)=>b.quaternion.copy(s.frz.q[i]));if(s.pelvis)s.pelvis.position.copy(s.frz.pp);s.mount.quaternion.copy(s.frz.mq);s.mount.position.copy(s.frz.mp);s.model.updateMatrixWorld(true);}
+   s.bones.forEach((b,i)=>{if(!(walk&&s.low.has(b)))b.quaternion.copy(s.frz.q[i]);});if(s.pelvis&&!walk)s.pelvis.position.copy(s.frz.pp);s.mount.quaternion.copy(s.frz.mq);s.mount.position.copy(s.frz.mp);s.model.updateMatrixWorld(true);}
   else if(s.frz&&on1406&&r.t>mv.strike+HOLD&&r.t<mv.strike+HOLD+.06){const k=smooth(mv.strike+HOLD,mv.strike+HOLD+.06,r.t);// 풀 때 클립이 그 사이 간 만큼 한 번에 튀지 않게 30ms 동안 이어 줌
-   s.bones.forEach((b,i)=>b.quaternion.copy(s.frz.q[i].clone().slerp(b.quaternion,k)));if(s.pelvis)s.pelvis.position.lerpVectors(s.frz.pp,s.pelvis.position.clone(),k);s.mount.quaternion.copy(s.frz.mq.clone().slerp(s.mount.quaternion,k));s.mount.position.lerpVectors(s.frz.mp,s.mount.position.clone(),k);s.model.updateMatrixWorld(true);}
+   s.bones.forEach((b,i)=>{if(!(walk&&s.low.has(b)))b.quaternion.copy(s.frz.q[i].clone().slerp(b.quaternion,k));});if(s.pelvis&&!walk)s.pelvis.position.lerpVectors(s.frz.pp,s.pelvis.position.clone(),k);s.mount.quaternion.copy(s.frz.mq.clone().slerp(s.mount.quaternion,k));s.mount.position.lerpVectors(s.frz.mp,s.mount.position.clone(),k);s.model.updateMatrixWorld(true);}
   else s.frz=null;}
  const model=s.model,mq=model.getWorldQuaternion(new T.Quaternion()),dirW=v=>new T.Vector3().fromArray(v).applyQuaternion(mq),scale=model.getWorldScale(new T.Vector3()).x;
  // 손잡이 자리(무기 묶음 좌표): 환도·EGO 는 R1320 처럼 묶음 원점이 손잡이, 슬레이어는 R1309 가 둔 지금 주먹 자리.
@@ -316,20 +321,20 @@ function pose(s,api,info,now){
  // ① 몸통: 틀기(위 축)·숙이기(오른쪽 축), 머리는 틀기 반만 되돌려 앞을 본다
  // R1406: 골반이 먼저 틀며 앞·아래로 무게를 싣고(앞발 내딛음, 뒷발은 제자리 IK), 가슴은 나머지만큼 — 어깨 전체가 표보다 크게 돈다.
  const bd=body(s.id,idx,r.t),upW=dirW([0,1,0]).normalize();let chestYaw=sp.twist;
- if(on1406&&s.pelvis&&s.legs){chestYaw=bd.chestYaw;
+ if(on1406&&s.pelvis&&s.legs){chestYaw=bd.chestYaw*stand+sp.twist*(1-stand);
   // 발 닻: 이번 공격이 섞여 들기 시작한 순간의 두 발바닥 자리(모델 좌표)에 뒷발을 박고 앞발은 거기서 내딛는다 — 원래 클립이 발을 .15 미끄러뜨리던 것(헤드리스 실측)을 없앤다.
   const ak=idx+':'+(forced?'preview':combo[s.id]?.at??0);if(!s.anc||s.anc.k!==ak)s.anc={k:ak,p:s.legs.map(g=>model.worldToLocal(g.B.localToWorld(g.sole.clone())))};
   const soles=s.anc.p.map(v=>model.localToWorld(v.clone()));
   // 원래 클립의 골반 회전은 동작과 상관없이 늘 같은 쪽으로 11~27° 돈다(헤드리스 실측) → 공격 동안 그 회전을 빼고(바인드 자세로) 동작 표 쪽으로만 튼다.
   //  가슴 위(어깨·팔)는 원래 클립 자리 그대로 두고(R1347 칼날 보정 기준이 그 자리에서 맞춰졌다 — 지우면 down@.7 칼날~아래팔 21°·슬레이어 찌르기 두 주먹 .26, 헤드리스 실측) 골반·다리만 바꾼다.
-  const Wc=s.pelvis.getWorldQuaternion(new T.Quaternion());s.pelvis.quaternion.slerp(s.pelBind,w);s.pelvis.updateMatrixWorld(true);
+  const Wc=s.pelvis.getWorldQuaternion(new T.Quaternion());s.pelvis.quaternion.slerp(s.pelBind,w*stand);s.pelvis.updateMatrixWorld(true);
   if(s.chest){const Wb=s.pelvis.getWorldQuaternion(new T.Quaternion());turn(s.chest,Wc.clone().multiply(Wb.invert()));}
-  turn(s.pelvis,new T.Quaternion().setFromAxisAngle(upW,bd.hipYaw*DEG*w));
-  const pw=s.pelvis.getWorldPosition(new T.Vector3()).add(dirW([0,-bd.drop,bd.fwd]).multiplyScalar(scale*w));s.pelvis.position.copy(s.pelvis.parent.worldToLocal(pw));s.pelvis.updateMatrixWorld(true);
-  s.legs.forEach((g,i)=>{const tg=soles[i].clone();if(g.k==='L')tg.add(dirW([0,bd.lift,bd.footF]).multiplyScalar(scale*w));reachLeg(g,tg,dirW([g.k==='L'?.25:-.25,0,1]));});
+  turn(s.pelvis,new T.Quaternion().setFromAxisAngle(upW,bd.hipYaw*DEG*w*stand));
+  const pw=s.pelvis.getWorldPosition(new T.Vector3()).add(dirW([0,-bd.drop,bd.fwd]).multiplyScalar(scale*w*stand));s.pelvis.position.copy(s.pelvis.parent.worldToLocal(pw));s.pelvis.updateMatrixWorld(true);
+  if(!walk)s.legs.forEach((g,i)=>{const tg=soles[i].clone();if(g.k==='L')tg.add(dirW([0,bd.lift,bd.footF]).multiplyScalar(scale*w*stand));reachLeg(g,tg,dirW([g.k==='L'?.25:-.25,0,1]));});
   stats.body=(stats.body|0)+1;}
  if(s.chest){turn(s.chest,new T.Quaternion().setFromAxisAngle(dirW([0,1,0]).normalize(),chestYaw*DEG*w));turn(s.chest,new T.Quaternion().setFromAxisAngle(dirW([1,0,0]).normalize(),sp.lean*DEG*w));
-  if(s.head)turn(s.head,new T.Quaternion().setFromAxisAngle(dirW([0,1,0]).normalize(),-(on1406&&s.legs?(bd.hipYaw+bd.chestYaw)*.6:sp.twist*.5)*DEG*w));}
+  if(s.head)turn(s.head,new T.Quaternion().setFromAxisAngle(dirW([0,1,0]).normalize(),-(on1406&&s.legs?(bd.hipYaw*stand+chestYaw)*.6:sp.twist*.5)*DEG*w));}
  // ② 오른팔: 주먹을 손잡이 자리로(어깨 + at)
  const R=s.R,qa=R.A.quaternion.clone(),qb=R.B.quaternion.clone(),target=R.A.getWorldPosition(new T.Vector3()).add(dirW(sp.at).multiplyScalar(scale));
  const err=reachArm(R,target,dirW(sp.pole));if(w<.999){R.A.quaternion.copy(qa.slerp(R.A.quaternion,w));R.B.quaternion.copy(qb.slerp(R.B.quaternion,w));R.A.updateMatrixWorld(true);}
@@ -374,7 +379,7 @@ function ground(s){const tn=tipNode(s),cam=host()?.camera;if(!tn||!s.gripLocal||
  const AX=[];for(const x of [-1,0,1])for(const y of [-1,0,1])for(const z of [-1,0,1])if(x||y||z)AX.push(new T.Vector3(x,y,z).normalize());
  let best=null;for(let d=2;d<=40&&!best;d+=2)for(const a of AX){setMount(s,new T.Quaternion().setFromAxisAngle(a,d*DEG).multiply(q0),grip);if(okAt()){best={a,d};break;}}
  setMount(s,best?new T.Quaternion().setFromAxisAngle(best.a,best.d*DEG).multiply(q0):q0,grip);if(best)stats.ground=(stats.ground|0)+1;}
-function finalize(){for(const id in cur){const s=cur[id];if(s.applied&&s.legs)try{ground(s);}catch(e){fail(e);}if(!s.applied||!s.holdK){s.fin=null;continue;}const nodes=s.bones;s.model.updateMatrixWorld(true);
+function finalize(){for(const id in cur){const s=cur[id];if(s.applied&&s.legs)try{ground(s);}catch(e){fail(e);}if(!s.applied||!s.holdK||s.go){s.fin=null;continue;}const nodes=s.bones;s.model.updateMatrixWorld(true);
  if(s.fin?.k===s.holdK){nodes.forEach((n,i)=>n.quaternion.copy(s.fin.q[i]));if(s.pelvis)s.pelvis.position.copy(s.fin.pp);s.model.updateMatrixWorld(true);
   // 무기 묶음은 부모(손 소켓 뼈)가 다른 보정에 따라 바뀌므로 모델 기준 자리 그대로 되돌린다.
   const M=new T.Matrix4().copy(s.mount.parent.matrixWorld).invert().multiply(s.model.matrixWorld).multiply(s.fin.mm),sc=new T.Vector3();M.decompose(s.mount.position,s.mount.quaternion,sc);s.mount.updateMatrixWorld(true);stats.freeze=(stats.freeze|0)+1;}

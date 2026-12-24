@@ -21,7 +21,10 @@ function fail(e){stats.errors++;stats.lastError=String(e&&e.message||e).slice(0,
 function P(){try{return player;}catch(_){return null;}}
 // ── 영웅 ──
 let pendingAt=-9,pendingP=null,pendingHero=null;const mine={basic:null,enemies:null,tick:null,r53:null,hit:null};
-function heroMoving(){const p=P();return !!(p&&p.moving);}
+// R1818: 길을 따라 걷다가 길 점에 닿은 틱에는 엔진이 player.moving 을 한 번 끈다(몸은 계속 간다). 길이 남아 있고 방금(0.12초 안)까지 걸었으면 걷는 중이다.
+let walkAt=-9,walkP=null;
+function midRoute(p){try{return p===walkP&&Array.isArray(route)&&route.length>0&&now()>=walkAt&&now()-walkAt<.12;}catch(_){return false;}}
+function heroMoving(){const p=P();return !!(p&&(p.moving||midRoute(p)));}
 function wrapBasic(){try{if(typeof basicAttack!=='function'||basicAttack===mine.basic)return false;const base=basicAttack;
  const f=function(force){if(cfg.on&&heroMoving()){stats.heroBlocked++;if(force){pendingAt=now();pendingP=P();pendingHero=pendingP&&pendingP.hero;stats.heroBuffered++;}return;}stats.heroPassed++;return base.apply(this,arguments);};
  f.__r1268=true;f.__r1268Base=base;for(const k of Object.keys(base))if(!(k in f))try{f[k]=base[k];}catch(_){}
@@ -81,6 +84,7 @@ function wrapTick(){try{if(typeof tick!=='function'||tick===mine.tick)return fal
   //  영웅 타격 넉백(hitEnemy)은 그대로 두고, 그 자리에서 다시 고정한다. 공격이 이 틱에 끝난(발사) 몹도 이 틱 걸음은 되돌림.
   if(pins)try{const t=now();for(const [e,s] of pins){if(!(e.hp>0)||e.__r1268HitAt===t)continue;if(!fin(s.x)||!fin(s.y))continue;
     if(Math.hypot(e.x-s.x,e.y-s.y)>1e-6){e.x=s.x;e.y=s.y;e.moving=false;e.moveDX=e.moveDY=0;stats.pinned++;}}}catch(e){fail(e);}
+  try{const p=P();if(p&&p.moving){walkAt=now();walkP=p;}else if(p&&midRoute(p))p.moving=true;}catch(e){fail(e);}/* 그리는 쪽(걷기 동작)이 그 한 틱을 멈춤으로 읽지 않게 */
   try{if(cfg.on&&pendingAt>-9){const t=now(),p=P(),age=t-pendingAt;
    // 남은 입력은 0.6초 안·시간이 앞으로만 흐름·같은 플레이어 몸·같은 영웅일 때만 쓴다(새 여정·영웅 바꿈에 남은 입력이 새지 않게 — Dots 검수 #914).
    if(age<0||age>cfg.buffer||!p||p!==pendingP||p.hero!==pendingHero||p.hp<=0){pendingAt=-9;pendingP=null;stats.heroBufferDropped++;}
