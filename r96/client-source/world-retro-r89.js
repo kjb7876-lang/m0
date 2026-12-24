@@ -87,7 +87,7 @@ float r89Bayer(vec2 p){vec2 q=mod(p,4.);int i=int(q.x)+int(q.y)*4;float m[16]=fl
   // Older patches mark their own function to avoid re-attachment; keep those markers.
   if(typeof before==='function')for(const k of Object.keys(before))wrapper[k]=before[k];
   material.onBeforeCompile=wrapper;
-  material.customProgramCacheKey=function(){return(typeof key==='function'?key.call(this):'')+'|r89-'+role;};
+  material.customProgramCacheKey=function(){const k=typeof key==='function'?key.call(this):'';return k.includes('|r89-',k.lastIndexOf('}')+1)?k:k+'|r89-'+role;};// R1713: a cloned material already carries the tag; repeating it makes three build the same shader again
   material.needsUpdate=true;patched.set(material,role);stats.patched++;
  }
  const materialsOf=m=>Array.isArray(m)?m:[m];

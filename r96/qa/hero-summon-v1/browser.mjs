@@ -116,6 +116,7 @@ async function quiet(p){
   const blood=()=>{const b=B?.inspect?.();return !!b&&(b.needles.length>0||b.crosses.length>0||!!b.lattice||b.swords.some(w=>!w.landed));};
   const receipt=()=>events.since(0).some(e=>e?.type==='confirmed-hit'&&e.at<=time&&time-e.at<.6);
   const acting=()=>[loading&&'loading',blood()&&'slayer-blood',receipt()&&'recent-receipt',D?.moving?.(player)&&'dance',D?.nativeActive?.(player)&&'native-dance',
+   window.SpiritBeastPassive?.inspect?.().active>0&&'spirit-beast',// R1727: stays 7 s and shoots three times (7.8 % of hits)
    S?.inspect?.().squads>0&&'hunter-squad',projectiles.some(b=>b.friendly&&!b.dead)&&'friendly-shot'].filter(Boolean);
   const from=time,wall=performance.now();
   while(acting().length&&time-from<20&&performance.now()-wall<90000){
@@ -125,6 +126,15 @@ async function quiet(p){
   return {acting:acting(),game:time-from,wall:performance.now()-wall};
  });
  assert(!q.acting.length,'fixture never settled before placement: '+JSON.stringify(q));
+}
+// Fixture prep only (R1727): quiet() clears passives that an earlier case started, but the scripted A itself can win a passive
+// roll too. The Hunter squad (11.1 % a swing) and the spirit beast (7.8 %) then shoot on their own .4-.75 s later. On a slow
+// CI those extra frames are drawn before the rows are read, so the no-shot fixture saw clone arrows (runs 51453733945,
+// 51454270718) and one A landed two receipts. Rolls below .2 do not come up while one scripted A plays; larger ones stay random.
+async function withoutLuckyPassive(p,play){
+ await p.evaluate(()=>{const base=Math.random;window.__sw0027Luck=()=>{Math.random=base;delete window.__sw0027Luck;};Math.random=()=>.2+.8*base();});
+ try{return await play();}
+ finally{await p.evaluate(()=>window.__sw0027Luck?.());}
 }
 async function placement(p,h,{requireDamageable=false}={}){
  await quiet(p);
@@ -660,16 +670,20 @@ try{
       window.__sw0027Probe.unblock=()=>{makeShot=base;delete window.__sw0027Probe.unblock;};
       makeShot=function(...a){return a[5]?.friendly&&a[5]?.owner==='hero'?null:base.apply(this,a);};
      });
-     try{await p.keyboard.press('KeyA');await waitRow(p,'settled');}
-     finally{await p.evaluate(()=>window.__sw0027Probe.unblock?.());}
-     const negative=await rows(p);
+     const negative=await withoutLuckyPassive(p,async()=>{
+      try{await p.keyboard.press('KeyA');await waitRow(p,'settled');}
+      finally{await p.evaluate(()=>window.__sw0027Probe.unblock?.());}
+      return rows(p);
+     });
      assert(negative.some(q=>q.attackAnim>0),'expected actual no-shot attack pose');
      assert(!negative.some(q=>q.summon?.visible||q.items.length||q.events.some(z=>z.type==='projectile-spawn'&&z.hero===h)));
     }
 
     let fx=await (h==='hunter'?hunterPlacement(p):placement(p,h));await mark(p,{id:fx.enemy.id});
-    await p.keyboard.press('KeyA');await waitRow(p,'echo');await capture(p,label,'echo');await waitRow(p,'settled');
-    const plain=await rows(p), first=verify(plain,family,fx,h);
+    const plain=await withoutLuckyPassive(p,async()=>{
+     await p.keyboard.press('KeyA');await waitRow(p,'echo');await capture(p,label,'echo');await waitRow(p,'settled');
+     return rows(p);
+    }), first=verify(plain,family,fx,h);
     assert(plain.at(-1).spirit?.visible&&!plain.at(-1).summon?.visible);
     if(family==='ranged'){
      const got=plain.some(q=>q.events.some(z=>z.type==='confirmed-hit'&&z.hero===h&&z.target===fx.enemy.id&&z.damage>0));
@@ -678,8 +692,10 @@ try{
 
     if(h==='hwando'){report.cases.push({label,family,first});continue;}
     fx=await (h==='hunter'?hunterPlacement(p):placement(p,h));await mark(p,{id:fx.enemy.id,walk:{ux:fx.ux,uy:fx.uy,ranged:family==='ranged'}});
-    await p.keyboard.press('KeyA');await waitRow(p,'warp');await capture(p,label,'warp');await waitRow(p,'settled');
-    const walked=await rows(p), initial=verify(walked,family,fx,h), swaps=walked.filter(q=>q.summon?.visible&&q.summon.leash?.count===1);
+    const walked=await withoutLuckyPassive(p,async()=>{
+     await p.keyboard.press('KeyA');await waitRow(p,'warp');await capture(p,label,'warp');await waitRow(p,'settled');
+     return rows(p);
+    }), initial=verify(walked,family,fx,h), swaps=walked.filter(q=>q.summon?.visible&&q.summon.leash?.count===1);
     assert(swaps.length>0&&walked.every(q=>(q.summon?.leash?.count??0)<=1));
     const swap=swaps[0];
     assert(dist(swap,initial.hits.summon)>limit,'leash fired too early');
