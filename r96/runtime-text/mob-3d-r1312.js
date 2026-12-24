@@ -50,7 +50,10 @@ const kindOf=path=>{const s=String(path||'');for(const k in KINDS)if(KINDS[k].te
 // R409(전투 가독 외곽선)는 몸 그림을 외곽선 구운 캔버스로 바꾸며 sourcePath 를 'r409…' 로 덮는다 → 그 몸은 몹 이름·보스 여부로 종류를 정한다.
 const kindByEnemy=e=>{if(!e)return null;if(e.boss)return null;const n=String(e.name||'');if(/침식 근위|뿌리에 묶인 근위/.test(n))return 'guard';if(/^뿌리 추적자/.test(n))return 'stalker';return null;};
 const seenKind=new Map();
-function bodyKind(c){const id=String(c.owner.id).slice(6),direct=kindOf(c.sourcePath);if(direct){seenKind.set(id,direct);return direct;}
+// R1806: '뿌리에 묶인 근위의 기억'은 자기 3D(r1410:rootRetainer)가 켜져 있으면 넘겨준다 — 안 그러면 침식 근위와 같은 모델로 그린다. 자동 검사 legacy 길은 예전 그대로.
+const handed=id=>/^뿌리에 묶인 근위의 기억/.test(String(enemyById(id)?.name||''))&&window.__STORYWORLD_MOB_DIM_R1385__?.use?.('r1410','rootRetainer',false)===true;
+function bodyKind(c){const k=bodyKind0(c);return k==='guard'&&handed(String(c.owner.id).slice(6))?null:k;}
+function bodyKind0(c){const id=String(c.owner.id).slice(6),direct=kindOf(c.sourcePath);if(direct){seenKind.set(id,direct);return direct;}
  if(c.r409Outlined==='enemy'||/^r409/.test(String(c.sourcePath||''))){const k=seenKind.get(id)||kindByEnemy(enemyById(id));if(k)seenKind.set(id,k);return k;}return null;}
 const now=()=>typeof time==='number'&&Number.isFinite(time)?time:performance.now()/1000;
 
