@@ -61,46 +61,73 @@
   }
  }
  function wallSources(r){const rows=new Set([...r.wallRows?.values()||[]].map(e=>e.mesh));return(r.spatialRoot?.children||[]).filter(o=>o.isMesh&&o.visible&&!o.userData?.r90Spatial&&(rows.has(o)||o.name==='hospital-r5-static-wall-batch'||/^r83-masonry/.test(o.name||'')));}
- const pointKey=p=>[p.x,p.y,p.z].map(n=>Math.round(n*10000)).join(':');
  const cross=(ax,az,bx,bz)=>ax*bz-az*bx;
  // Remove tessellation edges and split at overlapping wall intersections. Test
  // both sides against the union of actual top triangles, not collision boxes.
+ // R1712: 점마다 글자 열쇠와 Vector3 를 만들던 것을 숫자로 바꿨다(판정·차례·결과 값은 그대로, qa/r1700/r1712 가 옛 코드와 바이트로 견준다).
  function outline(r,sources){
-  const T=r.T,tris=[],edges=new Map(),v=new T.Vector3();
-  for(const mesh of sources){mesh.updateMatrixWorld(true);const g=mesh.geometry,P=g.attributes.position,I=g.index;if(!P)continue;
-   const at=i=>v.fromBufferAttribute(P,I?I.getX(i):i).applyMatrix4(mesh.matrixWorld).clone();
-   for(let i=0,n=I?I.count:P.count;i+2<n;i+=3){const a=at(i),b=at(i+1),c=at(i+2),normal=b.clone().sub(a).cross(c.clone().sub(a));
-    if(normal.lengthSq()<1e-12||normal.normalize().y<.98||Math.min(a.y,b.y,c.y)<.2)continue;
-    // Hospital caps share a floor material; use the same source wall's side
-    // material so the trim inherits wall dither, not the floor-only grade.
-    const material=Array.isArray(mesh.material)?mesh.material[0]:mesh.material;
-    const tri={a,b,c,y:(a.y+b.y+c.y)/3,minX:Math.min(a.x,b.x,c.x),maxX:Math.max(a.x,b.x,c.x),minZ:Math.min(a.z,b.z,c.z),maxZ:Math.max(a.z,b.z,c.z),material};tris.push(tri);
-    for(const[p,q]of[[a,b],[b,c],[c,a]]){const ka=pointKey(p),kb=pointKey(q),key=ka<kb?ka+'|'+kb:kb+'|'+ka,old=edges.get(key);if(old)old.count++;else edges.set(key,{a:p,b:q,count:1,material});}
+  const T=r.T,tris=[],edges=new Map(),v=new T.Vector3(),levels=new Map();let points=0;
+  // 같은 점(소수 넷째 자리까지)이면 같은 번호
+  const pointId=(x,y,z)=>{const h=Math.round(y*10000),k=(Math.round(x*10000)+33554432)*67108864+Math.round(z*10000)+33554432;let level=levels.get(h);if(!level)levels.set(h,level=new Map());let id=level.get(k);if(id===undefined)level.set(k,id=points++);return id;};
+  const pairId=(a,b)=>a<b?a*67108864+b:b*67108864+a;
+  const edge=(ax,ay,az,ka,bx,by,bz,kb,material)=>{const key=pairId(ka,kb),old=edges.get(key);if(old)old.count++;else edges.set(key,{ax,ay,az,bx,by,bz,count:1,mark:-1,material});};
+  for(const mesh of sources){mesh.updateMatrixWorld(true);const g=mesh.geometry,P=g.attributes.position,I=g.index,M=mesh.matrixWorld;if(!P)continue;
+   // Hospital caps share a floor material; use the same source wall's side
+   // material so the trim inherits wall dither, not the floor-only grade.
+   const material=Array.isArray(mesh.material)?mesh.material[0]:mesh.material;
+   for(let i=0,n=I?I.count:P.count;i+2<n;i+=3){
+    v.fromBufferAttribute(P,I?I.getX(i):i).applyMatrix4(M);const ax=v.x,ay=v.y,az=v.z;
+    v.fromBufferAttribute(P,I?I.getX(i+1):i+1).applyMatrix4(M);const bx=v.x,by=v.y,bz=v.z;
+    v.fromBufferAttribute(P,I?I.getX(i+2):i+2).applyMatrix4(M);const cx=v.x,cy=v.y,cz=v.z;
+    const ux=bx-ax,uy=by-ay,uz=bz-az,wx=cx-ax,wy=cy-ay,wz=cz-az,nx=uy*wz-uz*wy,ny=uz*wx-ux*wz,nz=ux*wy-uy*wx,sq=nx*nx+ny*ny+nz*nz;
+    if(sq<1e-12||ny*(1/Math.sqrt(sq))<.98||Math.min(ay,by,cy)<.2)continue;
+    tris.push({ax,az,bx,bz,cx,cz,y:(ay+by+cy)/3,minX:Math.min(ax,bx,cx),maxX:Math.max(ax,bx,cx),minZ:Math.min(az,bz,cz),maxZ:Math.max(az,bz,cz)});
+    const ka=pointId(ax,ay,az),kb=pointId(bx,by,bz),kc=pointId(cx,cy,cz);
+    edge(ax,ay,az,ka,bx,by,bz,kb,material);edge(bx,by,bz,kb,cx,cy,cz,kc,material);edge(cx,cy,cz,kc,ax,ay,az,ka,material);
    }
   }
   // R272: 칸 색인(2칸) — 지형 조각이 들고 날 때마다 다시 만드는 테두리 계산이 벽 수의 제곱(ep1b03 한 번 ~30ms+)이라 끊겼다. 같은 판정을 후보만 두고 한다(결과 동일).
-  const CELL=2,ck=(i,j)=>i+','+j,triGrid=new Map(),edgeGrid=new Map(),put=(grid,x0,z0,x1,z1,v)=>{for(let i=Math.floor(x0/CELL);i<=Math.floor(x1/CELL);i++)for(let j=Math.floor(z0/CELL);j<=Math.floor(z1/CELL);j++){const k=ck(i,j);let l=grid.get(k);if(!l)grid.set(k,l=[]);l.push(v);}};
+  const CELL=2,ck=(i,j)=>(i+1048576)*2097152+j+1048576,triGrid=new Map(),edgeGrid=new Map(),put=(grid,x0,z0,x1,z1,v)=>{for(let i=Math.floor(x0/CELL);i<=Math.floor(x1/CELL);i++)for(let j=Math.floor(z0/CELL);j<=Math.floor(z1/CELL);j++){const k=ck(i,j);let l=grid.get(k);if(!l)grid.set(k,l=[]);l.push(v);}};
   for(const t of tris)put(triGrid,t.minX-1e-6,t.minZ-1e-6,t.maxX+1e-6,t.maxZ+1e-6,t);
-  const inside=(x,z,y)=>(triGrid.get(ck(Math.floor(x/CELL),Math.floor(z/CELL)))||[]).some(t=>Math.abs(t.y-y)<.02&&x>=t.minX-1e-7&&x<=t.maxX+1e-7&&z>=t.minZ-1e-7&&z<=t.maxZ+1e-7&&(()=>{const v1=cross(t.b.x-t.a.x,t.b.z-t.a.z,x-t.a.x,z-t.a.z),v2=cross(t.c.x-t.b.x,t.c.z-t.b.z,x-t.b.x,z-t.b.z),v3=cross(t.a.x-t.c.x,t.a.z-t.c.z,x-t.c.x,z-t.c.z);return(v1>=-1e-7&&v2>=-1e-7&&v3>=-1e-7)||(v1<=1e-7&&v2<=1e-7&&v3<=1e-7);})());
-  const raw=[...edges.values()].filter(e=>e.count===1),out=new Map(),corners=new Map();
-  for(const e of raw)put(edgeGrid,Math.min(e.a.x,e.b.x)-1e-4,Math.min(e.a.z,e.b.z)-1e-4,Math.max(e.a.x,e.b.x)+1e-4,Math.max(e.a.z,e.b.z)+1e-4,e);
-  const near=e=>{const set=new Set();for(let i=Math.floor((Math.min(e.a.x,e.b.x)-1e-4)/CELL);i<=Math.floor((Math.max(e.a.x,e.b.x)+1e-4)/CELL);i++)for(let j=Math.floor((Math.min(e.a.z,e.b.z)-1e-4)/CELL);j<=Math.floor((Math.max(e.a.z,e.b.z)+1e-4)/CELL);j++)for(const f of edgeGrid.get(ck(i,j))||[])set.add(f);return set;};
-  for(const e of raw){const dx=e.b.x-e.a.x,dz=e.b.z-e.a.z,len=Math.hypot(dx,dz);if(len<.02)continue;const cuts=[0,1];
-   for(const f of near(e)){if(f===e||Math.abs(f.a.y-e.a.y)>.02)continue;const ex=f.b.x-f.a.x,ez=f.b.z-f.a.z,qx=f.a.x-e.a.x,qz=f.a.z-e.a.z,den=cross(dx,dz,ex,ez);
+  const covers=(t,x,z)=>{const v1=cross(t.bx-t.ax,t.bz-t.az,x-t.ax,z-t.az),v2=cross(t.cx-t.bx,t.cz-t.bz,x-t.bx,z-t.bz),v3=cross(t.ax-t.cx,t.az-t.cz,x-t.cx,z-t.cz);return(v1>=-1e-7&&v2>=-1e-7&&v3>=-1e-7)||(v1<=1e-7&&v2<=1e-7&&v3<=1e-7);};
+  const inside=(x,z,y)=>(triGrid.get(ck(Math.floor(x/CELL),Math.floor(z/CELL)))||[]).some(t=>Math.abs(t.y-y)<.02&&x>=t.minX-1e-7&&x<=t.maxX+1e-7&&z>=t.minZ-1e-7&&z<=t.maxZ+1e-7&&covers(t,x,z));
+  const raw=[],out=new Map(),corners=new Map();for(const e of edges.values())if(e.count===1)raw.push(e);
+  for(const e of raw)put(edgeGrid,Math.min(e.ax,e.bx)-1e-4,Math.min(e.az,e.bz)-1e-4,Math.max(e.ax,e.bx)+1e-4,Math.max(e.az,e.bz)+1e-4,e);
+  const nearby=[];let mark=0;
+  const near=e=>{nearby.length=0;mark++;for(let i=Math.floor((Math.min(e.ax,e.bx)-1e-4)/CELL);i<=Math.floor((Math.max(e.ax,e.bx)+1e-4)/CELL);i++)for(let j=Math.floor((Math.min(e.az,e.bz)-1e-4)/CELL);j<=Math.floor((Math.max(e.az,e.bz)+1e-4)/CELL);j++){const l=edgeGrid.get(ck(i,j));if(l)for(const f of l)if(f.mark!==mark){f.mark=mark;nearby.push(f);}}return nearby;};
+  const cuts=[],ascending=(a,b)=>a-b;
+  for(const e of raw){const dx=e.bx-e.ax,dy=e.by-e.ay,dz=e.bz-e.az,len=Math.hypot(dx,dz);if(len<.02)continue;cuts.length=0;cuts.push(0,1);
+   for(const f of near(e)){if(f===e||Math.abs(f.ay-e.ay)>.02)continue;const ex=f.bx-f.ax,ez=f.bz-f.az,qx=f.ax-e.ax,qz=f.az-e.az,den=cross(dx,dz,ex,ez);
     if(Math.abs(den)>1e-7){const t=cross(qx,qz,ex,ez)/den,u=cross(qx,qz,dx,dz)/den;if(t>1e-5&&t<1-1e-5&&u>=-1e-5&&u<=1+1e-5)cuts.push(t);}
-    else if(Math.abs(cross(qx,qz,dx,dz))<1e-5){for(const p of[f.a,f.b]){const t=((p.x-e.a.x)*dx+(p.z-e.a.z)*dz)/(len*len);if(t>1e-5&&t<1-1e-5)cuts.push(t);}}
+    else if(Math.abs(cross(qx,qz,dx,dz))<1e-5){let t=((f.ax-e.ax)*dx+(f.az-e.az)*dz)/(len*len);if(t>1e-5&&t<1-1e-5)cuts.push(t);t=((f.bx-e.ax)*dx+(f.bz-e.az)*dz)/(len*len);if(t>1e-5&&t<1-1e-5)cuts.push(t);}
    }
-   cuts.sort((a,b)=>a-b);for(let i=0;i<cuts.length-1;i++){const lo=cuts[i],hi=cuts[i+1];if((hi-lo)*len<.02)continue;
-    const mid=(lo+hi)/2,x=e.a.x+dx*mid,z=e.a.z+dz*mid,ox=-dz/len*.006,oz=dx/len*.006;
-    if(inside(x+ox,z+oz,e.a.y)===inside(x-ox,z-oz,e.a.y))continue;
-    const a=e.a.clone().lerp(e.b,lo),b=e.a.clone().lerp(e.b,hi),ka=pointKey(a),kb=pointKey(b),key=ka<kb?ka+'|'+kb:kb+'|'+ka;
-    if(out.has(key))continue;out.set(key,{a,b,material:e.material});corners.set(ka,{p:a,material:e.material});corners.set(kb,{p:b,material:e.material});
+   if(cuts.length>2)cuts.sort(ascending);for(let i=0;i<cuts.length-1;i++){const lo=cuts[i],hi=cuts[i+1];if((hi-lo)*len<.02)continue;
+    const mid=(lo+hi)/2,x=e.ax+dx*mid,z=e.az+dz*mid,ox=-dz/len*.006,oz=dx/len*.006;
+    if(inside(x+ox,z+oz,e.ay)===inside(x-ox,z-oz,e.ay))continue;
+    const px=e.ax+dx*lo,py=e.ay+dy*lo,pz=e.az+dz*lo,qx=e.ax+dx*hi,qy=e.ay+dy*hi,qz=e.az+dz*hi,ka=pointId(px,py,pz),kb=pointId(qx,qy,qz),key=pairId(ka,kb);
+    if(out.has(key))continue;v.x=px;v.y=py;v.z=pz;const a=v.clone();v.x=qx;v.y=qy;v.z=qz;const b=v.clone(),material=e.material;
+    out.set(key,{a,b,material});corners.set(ka,{p:a,material});corners.set(kb,{p:b,material});
    }
   }
-  const posts=[...corners.values()].filter(({p})=>{let occupied=0;for(let i=0;i<8;i++){const a=(i+.5)*Math.PI/4;occupied+=inside(p.x+Math.cos(a)*.025,p.z+Math.sin(a)*.025,p.y)?1:0;}return occupied>0&&occupied<4;});
+  const around=[];for(let i=0;i<8;i++){const a=(i+.5)*Math.PI/4;around.push(Math.cos(a)*.025,Math.sin(a)*.025);}
+  const posts=[...corners.values()].filter(({p})=>{let occupied=0;for(let i=0;i<16;i+=2)occupied+=inside(p.x+around[i],p.z+around[i+1],p.y)?1:0;return occupied>0&&occupied<4;});
   return{edges:[...out.values()],posts,topTriangles:tris.length};
  }
- function merged(T,list){const pos=[],normal=[],uv=[];for(const box of list){const flat=box.index?box.toNonIndexed():box;pos.push(...flat.attributes.position.array);normal.push(...flat.attributes.normal.array);uv.push(...flat.attributes.uv.array);if(flat!==box)flat.dispose();box.dispose();}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(normal,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));return g;}
+ // R1712: 테두리 한 줄 = BoxGeometry(길이,.022,.04) 를 돌리고 옮겨 색인 없이 편 36점. 상자 물체를 만들어 배열로 이어 붙이던 것을
+ //  마지막 크기의 숫자 배열에 바로 쓴다. 중간에 32비트로 한 번씩 줄어드는 것까지 three 의 차례를 그대로 따라 값이 같다.
+ const LIP=(()=>{const side=[],uv=[],faces=[['z','y','x',-1,-1,1],['z','y','x',1,-1,-1],['x','z','y',1,1,1],['x','z','y',1,-1,-1],['x','y','z',1,-1,1],['x','y','z',-1,-1,-1]],axis={x:4,y:2,z:1};
+  for(const[u,v,w,du,dv,dw]of faces)for(const[ix,iy]of[[0,0],[0,1],[1,0],[0,1],[1,1],[1,0]]){// 꼭짓점 번호: x·y·z 가 + 쪽이면 4·2·1
+   side.push(((ix?1:-1)*du>0?axis[u]:0)+((iy?1:-1)*dv>0?axis[v]:0)+(dw>0?axis[w]:0));uv.push(ix,1-iy);}
+  return{side,uv,normals:faces.map(([,,w,,,dw])=>['x','y','z'].map(n=>n===w?dw:0))};})();
+ function merged(T,edges){const n=edges.length*36,pos=new Float32Array(n*3),normal=new Float32Array(n*3),uv=new Float32Array(n*2),turn=new T.Matrix4(),move=new T.Matrix4(),turnN=new T.Matrix3(),moveN=new T.Matrix3(),v=new T.Vector3(),corner=new Float32Array(24),face=new Float32Array(18);
+  for(let e=0;e<edges.length;e++){const{a,b}=edges[e],dx=b.x-a.x,dz=b.z-a.z,half=Math.hypot(dx,dz)/2;
+   turn.makeRotationY(-Math.atan2(dz,dx));move.makeTranslation((a.x+b.x)/2,a.y+.011,(a.z+b.z)/2);turnN.getNormalMatrix(turn);moveN.getNormalMatrix(move);
+   for(let i=0;i<8;i++){v.set(Math.fround(i&4?half:-half),Math.fround(i&2?.011:-.011),Math.fround(i&1?.02:-.02)).applyMatrix4(turn);v.set(Math.fround(v.x),Math.fround(v.y),Math.fround(v.z)).applyMatrix4(move);corner[i*3]=v.x;corner[i*3+1]=v.y;corner[i*3+2]=v.z;}
+   for(let f=0;f<6;f++){const N=LIP.normals[f];v.set(N[0],N[1],N[2]).applyNormalMatrix(turnN);v.set(Math.fround(v.x),Math.fround(v.y),Math.fround(v.z)).applyNormalMatrix(moveN);face[f*3]=v.x;face[f*3+1]=v.y;face[f*3+2]=v.z;}
+   for(let i=0,o=e*108;i<36;i++,o+=3){const c=LIP.side[i]*3,f=(i/6|0)*3;pos[o]=corner[c];pos[o+1]=corner[c+1];pos[o+2]=corner[c+2];normal[o]=face[f];normal[o+1]=face[f+1];normal[o+2]=face[f+2];}
+   uv.set(LIP.uv,e*72);
+  }
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('normal',new T.BufferAttribute(normal,3));g.setAttribute('uv',new T.BufferAttribute(uv,2));return g;}
  function trimMaterial(source,T){const m=source?.clone?source.clone():new T.MeshBasicMaterial();
   // Three Material.clone deliberately omits these callbacks; retain their exact
   // chain and markers, including R89 dither and sight24. Borrow no texture lease.
@@ -114,20 +141,25 @@
  //  셰이더 프로그램이 다시 컴파일되었다(같은 시간 23번 — 실제 GPU 에서 끊김). 원본 재질마다 테두리 재질 하나를 두고 다시 쓴다.
  const trimCache=new WeakMap();
  function trimMaterialFor(r,source,T){if(!source)return trimMaterial(source,T);let m=trimCache.get(source);if(!m){m=trimMaterial(source,T);trimCache.set(source,m);(r.r90TrimMats||(r.r90TrimMats=new Set())).add(m);stats.trimMaterials=(stats.trimMaterials||0)+1;}return m;}
+ // R1712: 벽마다 모양·재질·행렬을 이어 붙인 긴 글자를 열 장면마다 새로 만들던 것을 값끼리 견준다.
+ function wallState(sources){return sources.map(m=>({mesh:m,geometry:m.geometry,version:m.geometry.attributes.position?.version,materials:Array.isArray(m.material)?m.material.slice():[m.material],matrix:Float64Array.from(m.matrixWorld.elements)}));}
+ function sameWalls(state,sources){if(!Array.isArray(state)||state.length!==sources.length)return false;
+  for(let i=0;i<state.length;i++){const s=state[i],m=sources[i];if(s.mesh!==m||s.geometry!==m.geometry||s.version!==m.geometry.attributes.position?.version)return false;
+   if(Array.isArray(m.material)){if(s.materials.length!==m.material.length)return false;for(let k=0;k<s.materials.length;k++)if(s.materials[k]!==m.material[k])return false;}else if(s.materials.length!==1||s.materials[0]!==m.material)return false;
+   const E=m.matrixWorld.elements;for(let k=0;k<16;k++)if(s.matrix[k]!==E[k])return false;}
+  return true;}
  function ensureWalls(r,frame){const want=active(frame)&&prefs().walls;if(!want){if(r.r90WallTrim)r.r90WallTrim.visible=false;return;}
   const sources=wallSources(r);
   // R141: 벽 목록이 지난 장면과 같은 물체들이면 9장면은 서명(모든 벽의 행렬을 이어 붙인 긴 문자열)과 행렬 갱신을 건너뛴다(장면당 약 8%).
   const prev=r.r90WallList;if(r.r90WallTrim?.parent===r.spatialRoot&&prev&&prev.length===sources.length&&sources.every((m,i)=>m===prev[i])&&((r.r90WallSkip=(r.r90WallSkip||0)+1)%10)){r.r90WallTrim.visible=true;for(const mesh of r.r90WallTrim.children){const so=mesh.userData.r90SourceMaterial;if(so){mesh.material.opacity=so.opacity;mesh.material.transparent=so.transparent;mesh.material.depthWrite=so.depthWrite;}}stats.wallSkips=(stats.wallSkips||0)+1;return;}
   r.r90WallList=sources.slice();for(const m of sources)m.updateMatrixWorld(true);
-  const signature=sources.map(m=>[m.uuid,m.geometry.uuid,m.geometry.attributes.position?.version,...(Array.isArray(m.material)?m.material:[m.material]).map(v=>v?.uuid),...m.matrixWorld.elements].join(':')).join('|');
   const syncFade=group=>{for(const mesh of group.children){const source=mesh.userData.r90SourceMaterial;if(!source)continue;mesh.material.opacity=source.opacity;mesh.material.transparent=source.transparent;mesh.material.depthWrite=source.depthWrite;}};
-  if(r.r90WallTrim?.parent===r.spatialRoot&&signature===r.r90WallSignature){r.r90WallTrim.visible=true;syncFade(r.r90WallTrim);return;}
-  disposeGroup(r.r90WallTrim,r.r90TrimMats);r.r90WallTrim=null;r.r90WallSignature=signature;if(!sources.length)return;
+  if(r.r90WallTrim?.parent===r.spatialRoot&&sameWalls(r.r90WallSignature,sources)){r.r90WallTrim.visible=true;syncFade(r.r90WallTrim);return;}
+  disposeGroup(r.r90WallTrim,r.r90TrimMats);r.r90WallTrim=null;r.r90WallSignature=wallState(sources);if(!sources.length)return;
   const data=outline(r,sources),T=r.T,group=new T.Group(),byMaterial=new Map();group.name='r90-cap-trim';group.userData.r90Spatial=true;
-  const add=(source,g)=>{if(!byMaterial.has(source))byMaterial.set(source,[]);byMaterial.get(source).push(g);};
   // Low lip only; the raised corner posts read as toy blocks and are left out.
-  for(const e of data.edges){const dx=e.b.x-e.a.x,dz=e.b.z-e.a.z,g=new T.BoxGeometry(Math.hypot(dx,dz),.022,.04);g.rotateY(-Math.atan2(dz,dx));g.translate((e.a.x+e.b.x)/2,e.a.y+.011,(e.a.z+e.b.z)/2);add(e.material,g);}
-  for(const[source,boxes]of byMaterial){const mesh=new T.Mesh(merged(T,boxes),trimMaterialFor(r,source,T));mesh.name='r90-cap-rims-and-posts';mesh.layers.set(2);mesh.userData={r90Spatial:true,presentationOnly:true,r90SourceMaterial:source};group.add(mesh);}
+  for(const e of data.edges){const list=byMaterial.get(e.material);if(list)list.push(e);else byMaterial.set(e.material,[e]);}
+  for(const[source,edges]of byMaterial){const mesh=new T.Mesh(merged(T,edges),trimMaterialFor(r,source,T));mesh.name='r90-cap-rims-and-posts';mesh.layers.set(2);mesh.userData={r90Spatial:true,presentationOnly:true,r90SourceMaterial:source};group.add(mesh);}
   group.userData.counts={edges:data.edges.length,posts:data.posts.length,topTriangles:data.topTriangles};syncFade(group);r.spatialRoot.add(group);r.r90WallTrim=group;stats.wallBuilds++;stats.rimSegments=data.edges.length;stats.cornerPosts=0;
  }
  function atmosphere(r,frame){const fam=family(frame),want=active(frame)&&prefs().atmosphere&&!sight()&&!frame.settings?.lowFx&&!frame.settings?.reducedMotion&&['clinical','swamp','ash','forge'].includes(fam);

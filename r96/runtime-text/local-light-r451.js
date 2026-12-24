@@ -250,14 +250,17 @@ function eligible(o,rowMeshes){if(o?.isSprite){const m=o.material,name=String(o.
 // R1537: 수묵(R1055)의 화면 계산 한 줄(그 파일의 CALL 과 같은 글). 두 오버레이는 0.5초 타이머로 따로 붙어 차례가 불러올 때마다 달랐고, 수묵이 먼저면 색보정·등불보다 앞에서 계산돼
 //  같은 방의 벽·바닥이 어둡고 갈색에 검은 테두리로 굳었다 → 이미 들어와 있으면 빼서 등불 뒤로 옮긴다(수묵이 나중일 때와 같은 셰이더).
 const INK='\n#define r1055Ink(c) r1055Wash(c)\ngl_FragColor.rgb=r1055Ink(gl_FragColor.rgb);\n';
-function patch(m,T,board,grove){if(patched.has(m))return;const u=uniforms(T),before=m.onBeforeCompile,key=m.customProgramCacheKey;
+function patch(m,T,board,grove){if(patched.has(m))return;
+ // R1713: 복제한 재질은 원본의 덧칠 이름을 이미 갖고 있다. 셰이더 글은 한 번만 붙으므로 이름도 한 번만 붙인다(이름이 길어지면 three 가 같은 셰이더를 또 만든다).
+ const tagged=(k,t)=>k.includes('|r451',k.lastIndexOf('}')+1)?k:k+t;
+ const u=uniforms(T),before=m.onBeforeCompile,key=m.customProgramCacheKey;
  if(m.isSpriteMaterial){// 판 그림: 판 중심(발) 위치의 빛을 받는다. 세운 판이라 벽 옆면처럼(앞 바닥 빛) — 법선은 카메라 쪽 수평.
   const sw=function(shader,...args){if(typeof before==='function')before.call(this,shader,...args);Object.assign(shader.uniforms,u);
    if(!shader.vertexShader.includes('varying vec3 r451P;'))shader.vertexShader='varying vec3 r451P;varying vec3 r451N;\n'+shader.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\n'+
     '{r451P=(modelMatrix*vec4(0.,0.,0.,1.)).xyz;vec3 r451V=-(transpose(mat3(viewMatrix))*vec3(0.,0.,-1.));r451V.y=0.;r451N=dot(r451V,r451V)>1e-6?normalize(r451V):vec3(0.,0.,1.);}');
    if(!shader.fragmentShader.includes('uniform float r451On;'))shader.fragmentShader=HEAD+shader.fragmentShader.replace('#include <colorspace_fragment>','#include <colorspace_fragment>\ngl_FragColor.rgb*=r451Light();');};
   if(typeof before==='function')for(const k of Object.keys(before))sw[k]=before[k];
-  m.onBeforeCompile=sw;m.customProgramCacheKey=function(){return(typeof key==='function'?key.call(this):'')+'|r451s';};m.needsUpdate=true;patched.set(m,true);stats.patched++;stats.sprites=(stats.sprites||0)+1;return;}
+  m.onBeforeCompile=sw;m.customProgramCacheKey=function(){return tagged(typeof key==='function'?key.call(this):'','|r451s');};m.needsUpdate=true;patched.set(m,true);stats.patched++;stats.sprites=(stats.sprites||0)+1;return;}
  const wrapper=function(shader,...args){if(typeof before==='function')before.call(this,shader,...args);Object.assign(shader.uniforms,u);
   if(!shader.vertexShader.includes('varying vec3 r451P;'))shader.vertexShader='varying vec3 r451P;varying vec3 r451N;\n'+shader.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n'+(board?
    '{vec4 r451W=modelMatrix*vec4(transformed,1.);r451P=r451W.xyz;vec3 r451V=-(transpose(mat3(viewMatrix))*vec3(0.,0.,-1.));r451V.y=0.;r451N=dot(r451V,r451V)>1e-6?normalize(r451V):vec3(0.,0.,1.);}':
@@ -265,7 +268,7 @@ function patch(m,T,board,grove){if(patched.has(m))return;const u=uniforms(T),bef
   if(!shader.fragmentShader.includes('uniform float r451On;')){let f=shader.fragmentShader;const ink=f.includes('#include <dithering_fragment>')&&f.includes(INK);if(ink)f=f.replace(INK,'');
    shader.fragmentShader=(grove?'#define R451_HKT .82\n':'')+HEAD+f.replace('#include <dithering_fragment>','#include <dithering_fragment>\ngl_FragColor.rgb*=r451Light();'+(ink?INK:''));}};
  if(typeof before==='function')for(const k of Object.keys(before))wrapper[k]=before[k];
- m.onBeforeCompile=wrapper;m.customProgramCacheKey=function(){return(typeof key==='function'?key.call(this):'')+(board?'|r451b':grove?'|r451g':'|r451');};m.needsUpdate=true;patched.set(m,true);stats.patched++;if(board)stats.boards=(stats.boards||0)+1;if(grove)stats.groves=(stats.groves||0)+1;}
+ m.onBeforeCompile=wrapper;m.customProgramCacheKey=function(){return tagged(typeof key==='function'?key.call(this):'',(board?'|r451b':grove?'|r451g':'|r451'));};m.needsUpdate=true;patched.set(m,true);stats.patched++;if(board)stats.boards=(stats.boards||0)+1;if(grove)stats.groves=(stats.groves||0)+1;}
 function patchScene(r){const T=r.T,rows=new WeakSet();for(const row of r.commands?.rows?.values?.()||[])if(row?.mesh)rows.add(row.mesh);
  r.scene.traverse(o=>{if(!(o.layers.mask&4))return;const ms=eligible(o,rows);if(ms)for(const m of ms)patch(m,T,ms.board,ms.grove);});}
 // 장면 맨 윗단 자식 목록의 지문(자식 id 차례). 청크 지형·R452 풀·R91 벽 장식·R81 바깥 판처럼 새 덩어리가 붙거나 빠지면 바뀐다.
