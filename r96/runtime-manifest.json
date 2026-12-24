@@ -34773,6 +34773,31 @@
       "sha256": "90db364f87c6f94ca69d8268388b09ab9924459c44432fb64038a1a4a3c0f30e"
     },
     {
+      "path": "assets/r1590/ep1b07-boss-flame-knight.glb",
+      "bytes": 1224516,
+      "sha256": "0332812182b6d3615e5082ce10c208e6338c68433872de8f8d5743751fe8d45d"
+    },
+    {
+      "path": "assets/r1590/ep1b07-boss-wrath-ear.glb",
+      "bytes": 735460,
+      "sha256": "f8c8df5914c12ab1558f628671e05bdc6c80bfb8c153428cc11356cf8eb7d49f"
+    },
+    {
+      "path": "assets/r1590/ep1b08-boss-corpse-bodyguard.glb",
+      "bytes": 1134716,
+      "sha256": "eefb3c2056ab710dc4e5a8fe13ed7524f580bdc82fd72004af93feb824f5a2e0"
+    },
+    {
+      "path": "assets/r1590/ep1b08-boss-hotel-chairman.glb",
+      "bytes": 683820,
+      "sha256": "08fe20b947b669c9d936b0e3948daa9863465d95be35bef4e86af4e9e187c267"
+    },
+    {
+      "path": "assets/r1590/ep1b09-boss-compute-core.glb",
+      "bytes": 563028,
+      "sha256": "e2b060118e83a1a58ac75fa809c7c6c9687b9846e114c3f06d3b6d9e280fc976"
+    },
+    {
       "path": "assets/r1590/l301-boss-fallen-knight.glb",
       "bytes": 1416392,
       "sha256": "1d0b40bb79d50e1c1c10d33282ed1c538ba1c53dff84ab895475b8f026eaa98b"
@@ -89249,8 +89274,8 @@
     },
     {
       "path": "boss3d-kinds-b.js",
-      "bytes": 411,
-      "sha256": "028fc5fb25077b38039a07010712e884554aa21f159e6f7fe0d6b7717e3cac0c"
+      "bytes": 2058,
+      "sha256": "16e22c1de096aed36788efb62302f09c29951b9fae94ad99cc2fc279fdddc214"
     },
     {
       "path": "boss3d-kinds-c.js",
@@ -93168,8 +93193,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18633,
-  "totalBytes": 2528302859,
+  "fileCount": 18638,
+  "totalBytes": 2532646046,
   "webHTMLSha256": "6e3dea910d707968883cba7259e91cab08a8d78eb5e7e640879f7ac5059a2a35",
   "largest": [
     {

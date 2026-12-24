@@ -17843,7 +17843,12 @@
     "boss3d-kinds-b.js",
     "boss3d-kinds-c.js",
     "boss3d-kinds-d.js",
-    "boss3d-kinds-e.js"
+    "boss3d-kinds-e.js",
+    "assets/r1590/ep1b07-boss-flame-knight.glb",
+    "assets/r1590/ep1b07-boss-wrath-ear.glb",
+    "assets/r1590/ep1b08-boss-corpse-bodyguard.glb",
+    "assets/r1590/ep1b08-boss-hotel-chairman.glb",
+    "assets/r1590/ep1b09-boss-compute-core.glb"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -18918,5 +18923,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "7ebf2ca98652b472ed09cce9264c5ce7012bde33f5dba81378fe3d469f5c7c18"
+  "runtimeManifestSHA256": "9a8ac79e05bf77828bc3a13558311d8ae4ecd7014e26891ebcfbb9682b1206c8"
 }
