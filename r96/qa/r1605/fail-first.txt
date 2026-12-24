@@ -30,3 +30,10 @@ TypeError: Cannot read properties of undefined (reading 'held')
     at Object.each (/home/user/m0/r96/qa/r1605/r1605-cpu-check.cjs:63:224)
     at play (/home/user/m0/r96/qa/r1605/r1605-cpu-check.cjs:53:414)
     at /home/user/m0/r96/qa/r1605/r1605-cpu-check.cjs:63:53
+
+[깃허브 verify 에서 잡힌 것 — 12-24] R1305 브라우저 검사 ③ "hunter: 무기 재질 null"
+원인: 새 활은 휘는 뼈가 달린 메시(SkinnedMesh)인데 공용 3D 영웅(R1302)은 뼈 없는 메시만 무기로 센다.
+고치기 전 계산 검사:
+FAIL 헌터 본편: 뼈 달린 활도 받은 재질에 무기 표시와 쇠 값(.65·.25)이 붙음 ["false,0,0.78,0.9","false,0,0.78,0.9"]
+FAIL 헌터 탑: 뼈 달린 활도 받은 재질에 무기 표시와 쇠 값(.65·.25)이 붙음 ["false,0,0.78,0.9","false,0,0.78,0.9"]
+{"n":111,"fail":2}
