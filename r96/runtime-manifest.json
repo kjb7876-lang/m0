@@ -90579,8 +90579,8 @@
     },
     {
       "path": "hero-feet-r1582.js",
-      "bytes": 6040,
-      "sha256": "0fc99a9ad38d7ecfcc7978d38c6c1ca5c8b284106be50eadc15626d879c06586"
+      "bytes": 6189,
+      "sha256": "717d5d0aa3d8678c4b3ee5e0fe5e847217a0f3d0f0eb040b2a3480f53ded654e"
     },
     {
       "path": "hero-fit-r1240.js",
@@ -93144,7 +93144,7 @@
     }
   ],
   "fileCount": 18628,
-  "totalBytes": 2526961663,
+  "totalBytes": 2526961812,
   "webHTMLSha256": "67e39252e6a53c71374567fc33c2d9dd5d3781c057738816b555575c7b9e573d",
   "largest": [
     {
