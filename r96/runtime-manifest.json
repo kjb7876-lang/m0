@@ -16703,6 +16703,11 @@
       "sha256": "6a0e75a2a8cb219b2f4c2a2f3c62741e7b1b580415cacb8b377c21c15137f8fa"
     },
     {
+      "path": "assets/r1313/hwando-r1583.glb",
+      "bytes": 246972,
+      "sha256": "668560df6dae3243554df8f1511cf99991ed4ba9c01dfe457c84f260a720f04c"
+    },
+    {
       "path": "assets/r1313/joseon-hwando-07.glb",
       "bytes": 1326232,
       "sha256": "8a6de242cec2921a3b4f9eef1befd00d21c698a2c32642f839c95adbf87018fe"
@@ -34726,6 +34731,16 @@
       "path": "assets/r1580/hwando-hood.bin",
       "bytes": 124540,
       "sha256": "f90dea79836b88861eaae2df0a11c80b48b84031e02b119b15ef71ab02cf763c"
+    },
+    {
+      "path": "assets/r1583/hwando-3d.glb",
+      "bytes": 2213136,
+      "sha256": "4abf333e8ea956313c01bbb9eea59912c6e6f1e808ebf63f0948796d43c927e1"
+    },
+    {
+      "path": "assets/r1583/hwando-hood.bin",
+      "bytes": 115419,
+      "sha256": "fd88cd4d3e60a4da050c45cfcb5c35d255aff835b99e1e06e831f17a529ee9ee"
     },
     {
       "path": "assets/r1590/dist00-boss-rootkeeper.glb",
@@ -90538,6 +90553,11 @@
       "sha256": "877f2b8f9988ab1c4b2eac31529a2e6c2b1d6dbb52f6bbd03f822d636f7cb8a9"
     },
     {
+      "path": "hero-feet-r1582.js",
+      "bytes": 6040,
+      "sha256": "0fc99a9ad38d7ecfcc7978d38c6c1ca5c8b284106be50eadc15626d879c06586"
+    },
+    {
       "path": "hero-fit-r1240.js",
       "bytes": 9847,
       "sha256": "060d6a101617390d1d02e334cd86ca7bf8cb504769e3d34dc93ca26c904b2ee5"
@@ -90599,8 +90619,8 @@
     },
     {
       "path": "hero-polish-3d-r1320.js",
-      "bytes": 17634,
-      "sha256": "a4290b0163c5e0c84bd6dad9dc0cbb24d793b0d2f4e086ccf58795dae90c3f64"
+      "bytes": 17703,
+      "sha256": "0696532ded7c8357978e9203ca558e173f8c0a8603a992a2ac1f588aa3cb76f6"
     },
     {
       "path": "hero-presentation-r83.js",
@@ -90679,8 +90699,8 @@
     },
     {
       "path": "hero-weapons-3d-r1313.js",
-      "bytes": 9443,
-      "sha256": "ea0cb58e1d5d88b78c765d54ba9f7edccfde3e524ed5ad62036bf8e6dc706852"
+      "bytes": 9613,
+      "sha256": "c6bcf764dc7c55369869a3409ec0600fe6f7ff5353cb3c48f281eae52fa36891"
     },
     {
       "path": "hero2d-rules-r1374.js",
@@ -90714,8 +90734,8 @@
     },
     {
       "path": "hit-impact-r1553.js",
-      "bytes": 24575,
-      "sha256": "9058922e5ecb52eb957d464ecb1bdc5e7560707cd2b8bf9a3d5c641e7cbc2a18"
+      "bytes": 24808,
+      "sha256": "f5e1f79f8344063f315da9729dd251df9b289f1afdc8f90673205bb0c2e9092f"
     },
     {
       "path": "hit-juice-r1560.js",
@@ -90849,8 +90869,13 @@
     },
     {
       "path": "hwando-body-r1580.js",
-      "bytes": 14655,
-      "sha256": "5b6f48021caec3d07449ebace447ab84c391d358cb520c52698139f0d5da19b4"
+      "bytes": 15284,
+      "sha256": "000c23b14d3fea7d9184f457e7804dd6b8d19820d8803dbfe3ef4a5e97405a92"
+    },
+    {
+      "path": "hwando-body-r1583.js",
+      "bytes": 33290,
+      "sha256": "b971b7da598c3bbeddc241d99216f9614cb8848b03f31ed8c52ed24fa7cf1a91"
     },
     {
       "path": "hwando-chain-r590.js",
@@ -90876,6 +90901,11 @@
       "path": "hwando-ink-trace-r1034.js",
       "bytes": 10849,
       "sha256": "db562485e6e0b2b8ac7fe683e57f699a33279a2d9aaa1728f9fb045a132d2dfd"
+    },
+    {
+      "path": "hwando-motion-r1581.js",
+      "bytes": 80078,
+      "sha256": "6750c0f6476cd7f977cf03632fe4b92e124461732fb3664abadca94a91acafc5"
     },
     {
       "path": "hwando-r242.js",
@@ -90909,8 +90939,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6597598,
-      "sha256": "d51cda31a22c95a1ff7e0a875e7225d7f52d0e254cfd4615d42f43b3ccd632a2"
+      "bytes": 6597739,
+      "sha256": "8277ebb5fb8a7a0e22caad6475dea0bff37fbd8b5834b89fec2c4384585028e5"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -93083,9 +93113,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18616,
-  "totalBytes": 2521507985,
-  "webHTMLSha256": "d51cda31a22c95a1ff7e0a875e7225d7f52d0e254cfd4615d42f43b3ccd632a2",
+  "fileCount": 18622,
+  "totalBytes": 2524204162,
+  "webHTMLSha256": "8277ebb5fb8a7a0e22caad6475dea0bff37fbd8b5834b89fec2c4384585028e5",
   "largest": [
     {
       "path": "index.html",
