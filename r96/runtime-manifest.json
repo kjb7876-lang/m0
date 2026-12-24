@@ -38594,18 +38594,18 @@
     },
     {
       "path": "assets/r2005/ep1b03-long-snake-shadow.glb",
-      "bytes": 378492,
-      "sha256": "f3949dadda7fe776a76497dda12689ca93bdd99d4d3ec8534ed4535e6497fcc1"
+      "bytes": 378380,
+      "sha256": "0827a1af71aa00eb791dc00377e5c647bb246606664b5f144ff604ba657f0271"
     },
     {
       "path": "assets/r2006/ep1b03-lament-phantom.glb",
-      "bytes": 388844,
-      "sha256": "faaa42ab1c5eec9137579723ccdc3c287cb27790ec96192d2014aa633129a166"
+      "bytes": 407880,
+      "sha256": "08a679746e7e71d37a4c5a379821beb3a7972861847687cd864ba6f6829b5c4d"
     },
     {
       "path": "assets/r2007/ep1b04-discarded-ingredients.glb",
-      "bytes": 484136,
-      "sha256": "3294cfa2a2b5df4dd48c9efd5ed21d2c7c7ee6186988e5474089a605932b4a75"
+      "bytes": 513828,
+      "sha256": "2fd48be9f303feaa2a04de5dc8737d232b7f6c21b09431c7bdc15b88bee566c7"
     },
     {
       "path": "assets/r2008/ep1b04-living-stomach.glb",
@@ -93409,7 +93409,7 @@
     }
   ],
   "fileCount": 18681,
-  "totalBytes": 2548735551,
+  "totalBytes": 2548784167,
   "webHTMLSha256": "8277ebb5fb8a7a0e22caad6475dea0bff37fbd8b5834b89fec2c4384585028e5",
   "largest": [
     {

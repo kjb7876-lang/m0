@@ -31,16 +31,16 @@ def shade(a0,a1,v=1.):
 AX=(0.,c(300,300)[2]);W2=lambda p,i,j:sw(p[1])
 ST=[ # 넓은 천 주름 일곱 가닥(좌우 쌍): 길(반폭은 넓게), 옆 거리, 돌림 각
  ([(320,322,14),(314,372,24),(284,414,26),(244,440,20),(196,454,5)],(.13,.17,.18,.15,.10),(4,)),
- ([(304,316,14),(290,358,25),(252,390,26),(204,406,18),(158,416,4)],(.14,.18,.20,.19,.15),(16,)),
- ([(294,292,13),(274,330,24),(238,354,23),(196,366,15),(160,374,4)],(.14,.18,.21,.21,.17),(34,)),
- ([(332,322,13),(338,364,22),(330,404,20),(302,434,12),(282,446,4)],(.13,.16,.16,.13,.10),(-34,)),
+ ([(304,316,14),(290,358,25),(252,390,26),(204,406,18),(158,416,4)],(.13,.155,.165,.15,.11),(9,)),
+ ([(294,292,13),(274,330,24),(238,354,23),(196,366,15),(160,374,4)],(.13,.150,.160,.15,.11),(17,)),
+ ([(332,322,13),(338,364,22),(330,404,20),(302,434,12),(282,446,4)],(.13,.16,.16,.13,.10),(-24,)),
  # 몸통을 비스듬히 감아 내리는 넓은 자락
  ([(280,186,6),(278,244,22),(294,288,25),(318,322,20),(336,352,5)],(.12,.14,.16,.165,.15),(0,)),
  ([(304,178,6),(318,230,18),(338,270,19),(348,308,14),(350,338,4)],(.12,.13,.14,.13,.11),(-24,)),
 ]
 for i,(q,o,tn) in enumerate(ST):
     for k,a_ in enumerate(tn):
-        for m in (1,-1):ribbon(M,S,'all',q,c,o,W2,side=m,turn=a_+(4 if m>0 else 0),axis=AX,seed=i*10+k*2+(m>0),lift=.004*i,g=1.04-.05*(k%2),nu=8,nv=12,root=.74 if i<4 else .88,wave=.010,rag=.05,camber=.62)
+        for m in (1,-1):ribbon(M,S,'all',q,c,o,W2,side=m,turn=a_+(4 if m>0 else 0),axis=AX,seed=i*10+k*2+(m>0),lift=.004*i,g=1.04-.05*(k%2),nu=8,nv=12,root=.74 if i<4 else .88,wave=.010,rag=.025,camber=.62)
 # 등 한가운데 자락(뒤 그림)
 for i,(q,L,wd,y,z) in enumerate((((226,150),(226,250),.20,0,0),)):pass
 SK={'B1':(B,(206,236),(168,300),12),'B2':(B,(214,270),(190,372),22),'B4':(B,(232,236),(240,340),24),'B6':(B,(214,340),(196,410),13),'B7':(B,(226,310),(236,424),28)}
@@ -48,6 +48,8 @@ def plate(nm,t,az,L,wd,fl,rr=1.,curl=0.,cb=.30,g=1.02,prof=(.55,.95,1.,.86,.62,.
     AA,p0,p1,hw=SK[nm];C0=SA(t);ax=nz(SA(min(1,t+.05))-SA(max(0,t-.05)));fw=nz(Z-ax*(Z@ax));a=math.radians(az);o=X*math.sin(a)+fw*math.cos(a);sd=nz(np.cross(ax,o));P0=C0+(X*math.sin(a)*rf(rx,t)+fw*math.cos(a)*rf(rz,t))*rr;f=math.radians(fl);l=math.radians(lean)*(1 if sd@fw<0 else -1)
     d=nz((ax*math.cos(l)+sd*math.sin(l))*math.cos(f)+o*math.sin(f));E1=P0+d*L*.5;leaf(M,AA,'all',p0,p1,hw,P0,d,o,L,wd,sw(P0[1]*.6+E1[1]*.4),curl=curl,camber=cb,g=g,prof=prof,nu=6,fn=shade(*sh),thick=.010)
 for nm,t,az,L,wd,f in (('B7',.72,180,.66,.20,16),('B4',.34,176,.66,.17,10)):plate(nm,t,az,L,wd,f,1.05)
+for m_ in (1,-1):
+    for nm,t,az,L,wd,f in (('B7',.62,46,.60,.15,13),('B6',.70,88,.50,.13,15),('B2',.58,128,.62,.15,14)):plate(nm,t,m_*az,L,wd,f,1.06,curl=-.05,lean=3)
 for nm,t,az,L,wd,f in (('B7',.74,0,.46,.17,6),('B2',.36,4,.62,.16,8)):plate(nm,t,az,L,wd,f,1.02)
 # 두건: 정수리에서 어깨까지 덮는 천(앞은 열려 너울이 보임)
 def folds(c,H,W_,hm,wm,r_):   # 정수리에서 퍼져 내려오는 주름: 골은 어둡고 등은 밝다
@@ -78,7 +80,7 @@ for m in (1,-1):
         ([(304,152,12),(266,154,20),(230,168,20),(198,188,14),(172,210,4)],(.150,.165,.14,.10,.06),'s',1.10),
         ([(306,174,12),(276,190,20),(250,210,17),(230,228,5)],(.170,.185,.175,.14),'s',.98),
         ([(330,124,10),(308,146,19),(284,166,19),(256,182,5)],(.110,.178,.185,.15),'h',1.10))):
-        ribbon(M,S,'all',q,c,o,{'s':WS(m),'h':WH,'f':(lambda p,i,j:{'head':1.})}[w_],side=m,seed=200+k*2+(m>0),g=g_,nu=8,nv=12,root=.88,wave=.006,rag=.05,camber=.7,lift=.004*k)
+        ribbon(M,S,'all',q,c,o,{'s':WS(m),'h':WH,'f':(lambda p,i,j:{'head':1.})}[w_],side=m,seed=200+k*2+(m>0),g=g_,nu=8,nv=12,root=.88,wave=.006,rag=.012,camber=.7,lift=.004*k)
 # 등 뒤 천 고리: 굵은 띠 하나와 가는 가닥 셋
 def rw(f):
     x=min(max(f,0),1)*7;j=min(int(x),6);t=x-j;t=t*t*(3-2*t);b=lambda k:'r%d'%k if k<7 else 'body';return {b(j):1-t,b(j+1):t} if 0<t<1 else {b(j if t<=0 else j+1):1.}
@@ -96,7 +98,7 @@ def band_(cx,cy,a0,a1,nv,nu,th,g,n0,n1,w0=0.,rmin=34,rmax=100):
     al=S.al;A_=np.linspace(math.radians(a0),math.radians(a1),nv);rs=np.arange(rmin,rmax,.5);ri=[];ro=[];K_=al.shape[0]/512.
     for a in A_:
         xs,ys_=cx+np.cos(a)*rs,cy-np.sin(a)*rs;v=al[np.clip((ys_*K_).astype(int),0,al.shape[0]-1),np.clip((xs*K_).astype(int),0,al.shape[1]-1)]>120;i=np.where(v)[0];ri.append(rs[i[0]] if len(i) else np.nan);ro.append(rs[i[-1]] if len(i) else np.nan)
-    ri=np.array(ri);ro=np.array(ro);print('고리 안쪽',ri[::8].round(),'바깥',ro[::8].round());N_=V(math.cos(RY),0,-math.sin(RY));P=np.zeros((nv,2*nu+1,3));G=np.zeros((nv,2*nu+1,2));O=np.zeros_like(P);W_=[]
+    ri=np.array(ri);ro=np.array(ro);from scipy.ndimage import gaussian_filter1d as gf;ri,ro=[gf(np.interp(np.arange(len(q)),np.where(~np.isnan(q))[0],q[~np.isnan(q)]),2.6) for q in (ri,ro)];print('고리 안쪽',ri[::8].round(),'바깥',ro[::8].round());N_=V(math.cos(RY),0,-math.sin(RY));P=np.zeros((nv,2*nu+1,3));G=np.zeros((nv,2*nu+1,2));O=np.zeros_like(P);W_=[]
     for i,a in enumerate(A_):
         for j in range(2*nu+1):
             b=TAU*j/(2*nu);u=-math.cos(b);r=(ri[i]+ro[i])/2+(ro[i]-ri[i])/2*u;x,y=cx+math.cos(a)*r,cy-math.sin(a)*r;G[i,j]=(cx+math.cos(a)*((ri[i]+ro[i])/2+(ro[i]-ri[i])/2*u*.95),cy-math.sin(a)*((ri[i]+ro[i])/2+(ro[i]-ri[i])/2*u*.95));d=math.sin(b)*th*(1+.25*math.sin(9*a+3*u));P[i,j]=RP(x,y,w0+d);O[i,j]=N_*math.sin(b)+(rd*(-math.cos(a))+Y*math.sin(a))*u*.6
