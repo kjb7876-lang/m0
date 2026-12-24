@@ -4,7 +4,7 @@
 //  · 그림: 드라이브 core24 이펙트 시트(2026-11-08, Dots 협업 프레임 시트, QA_HOLD)를 scripts/r430-theme-fx.py 로 손질한 assets/r430/*.webp.
 //    화염벽·독안개는 타오르는/고인 구간만 골라 이음새 없는 루프로 다시 묶었다(맵에 오래 있어도 '켜졌다 꺼졌다'가 반복되지 않게).
 //    코드로 그린 선·원은 쓰지 않는다. 십자가 모양 그림은 없다(사용자 규칙: 십자가는 늘 위가 짧고 아래가 긴 바른 모양 — 이 묶음에는 해당 없음).
-//  · 어디에: 지역 이름·서사를 새로 짓지 않고, 정본 제목이 그 사건을 말하는 지역만 고른다(아래 ZONES). 맘몬의 금고(ep1b06)는 다른 작업 몫이라 뺀다.
+//  · 어디에: 지역 이름·서사를 새로 짓지 않고, 정본 제목이 그 사건을 말하는 지역만 고른다(아래 ZONES). 맘몬의 금고(ep1b06)는 R2182 에서 넣었다(사용자 2026-12-24 12:32Z "맘몬맵등 손대지말라고한명령 다 제거하고 개선해줘"): 정본 "금고 안으로 들어서자 뺨에 서늘한 찬바람".
 //      불을 지른 남자(ep1b07) = 곳곳의 불길 · 환자와 중독의 도시(ep1a10)·늪(dist02·last301·last303) = 독안개(늪은 물가 촉수가 드물게)
 //      무너진 성(dist03)·추락(dist06) = 바닥이 갈라짐 · 눈보라 속의 소년(ep1b06b) = 냉기 돌풍 · 피로 물든 병원(ep1a08)·주사실(ep1a09) = 감염 번짐
 //      생체 부트로더(ep1b09)·통제자 단계(u201~u206) = 기계 전기 방전 · 카이로노미콘(kair01~10) = 시간 균열 · 사이비 성당(cult01·03·04) = 저주 낙인
@@ -20,7 +20,7 @@
 //    작은 도트 피해가 엔진 hurt 로 들어간다(방어·무적·공명방어 규칙 그대로). 도트는 피격 무적·화면 흔들림을 주지 않는다(보스 공격을 막아 주지 않게).
 //    불·균열=화상 · 독안개·늪=중독 · 감염=질병 · 냉기=빙결(이동 둔화) · 촉수=속박(이동 크게 둔화) · 방전=감전(공격 지연) · 시간 균열=시간 왜곡(둔화) · 낙인=타락.
 //    장식 자리는 최상 그래픽에서만 그려지므로 피해도 그때만(보이지 않는 피해 없음).
-//  · 보스 기술: 위 테마 지역(맘몬 금고 제외)의 보스가 영웅과 11칸 안에서 싸우면 12~15초마다 기술을 쓴다 — 머리 위 육망성 →
+//  · 보스 기술: 위 테마 지역의 보스가 영웅과 11칸 안에서 싸우면 12~15초마다 기술을 쓴다 — 머리 위 육망성 →
 //    영웅 자리와 그 곁에 테마 효과 1~2개(바닥 핏빛 육망성 예고 0.9초) → 6초 동안 타오르고 닿으면 위와 같은 상태이상+도트.
 //    기술은 전투라서 그래픽 품질과 상관없이 그린다. 협동 손님은 시전·판정을 하지 않는다(R330 과 같음).
 (()=>{'use strict';
@@ -53,7 +53,7 @@ const Z={
  ep1a10:[['mist',6]],
  dist02:[['swampMist',5],['tendril',2]],last301:[['swampMist',4],['tendril',1]],last303:[['swampMist',4],['tendril',1]],
  dist03:[['fissure',3]],dist06:[['fissure',4]],
- ep1b06b:[['frost',5]],
+ ep1b06b:[['frost',5]],ep1b06:[['frost',2]],// 금속 벽 틈으로 새는 겨울 산장의 찬바람
  ep1a08:[['blight',4]],ep1a09:[['blight',3]],
  ep1b09:[['arc',5]],u201:[['arc',4]],u202:[['arc',4]],u203:[['arc',4]],u204:[['arc',4]],u205:[['arc',4]],u206:[['arc',5]],
  cult01:[['brand',3]],cult03:[['brand',3]],cult04:[['brand',4]]};
@@ -152,7 +152,7 @@ const SKILL_KIND=Object.freeze({fire:'fireOpen',swampMist:'swampMist',mist:'mist
 const SKILL_NAME=Object.freeze({fireOpen:'번지는 불길',mist:'독안개',swampMist:'늪 독기',fissure:'갈라지는 바닥',frost:'냉기 돌풍',blight:'감염 번짐',arc:'전기 방전',rift:'시간 균열',brand:'저주 낙인'});
 const LIFE=6,WARN=.9;let casts=[];let skillOn=true;try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.skill===false)skillOn=false;}catch(_){}
 const bossLive=e=>!!e&&e.boss&&e.hp>0&&!e.deadRecorded&&e.spawnState==='active'&&!e.r251Circle;
-function skillKind(id){const z=ZONES[id];if(!z||id==='ep1b06')return null;return SKILL_KIND[z[0][0]]||z[0][0];}
+function skillKind(id){const z=ZONES[id];if(!z)return null;return SKILL_KIND[z[0][0]]||z[0][0];}
 function freeNear(x,y){try{if(typeof blocked==='function'&&blocked(x,y,.3,room))return null;}catch(_){}return{x,y};}
 function castSkill(e,kind,tg){const t=T(),K=KIND[kind],n=e.hp/Math.max(1,e.maxHp)<.6||Math.random()<.45?2:1,out=[];
  const size=Math.min(2.6,K.tiles[1]),first=freeNear(tg.x,tg.y)||{x:tg.x,y:tg.y};out.push(first);

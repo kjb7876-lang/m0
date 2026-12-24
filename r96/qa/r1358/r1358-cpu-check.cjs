@@ -124,7 +124,7 @@ const tickFor=(S,secs,dt=1/30)=>{for(let i=0;i<Math.round(secs/dt);i++){S.sb.tim
 {const S=sandbox();S.sb.hurt(10,{kind:'melee',source:E('mb-dist01')});S.sb.hurt(10,{kind:'r411-field'});ok(!S.U.state(),'일반 공격·공용 장판은 낙인 아님');}
 for(const k of ['r1042-kiss','r1241-shadow','r1258-sloth-throw','r1263-wrath','r1343-glass','r1345-gut']){const S=sandbox();S.sb.hurt(10,{kind:k,owner:'x'});ok(!!S.U.state(),'다른 보스 고유 스킬도 낙인: '+k);}
 {const S=sandbox();S.sb.hurt(10,{type:'r1239-masks',r1239:true,owner:'x'});ok(!!S.U.state(),'루시퍼 가면(R1239)도 낙인');}
-{const S=sandbox();S.sb.hurt(10,{kind:'r1263-greed',source:E('b06-boss')});ok(!S.U.state(),'맘몬 보스 스킬은 낙인 안 붙임(승인 전)');}
+{const S=sandbox();S.sb.hurt(10,{kind:'r1263-greed',source:E('b06-boss')});ok(!!S.U.state(),'맘몬 보스 스킬도 낙인을 붙인다(사용자 2026-12-24 12:32Z 맘몬 제한 해제(R2182))');}
 {const S=sandbox();S.sb.hurt(10,sigSrc('mb-dist01'));S.sb.modal=true;const h=S.player.hp;tickFor(S,1);ok(S.player.hp===h,'창이 열려 있으면 멈춤');S.sb.modal=false;S.sb.storyScene={};tickFor(S,1);ok(S.player.hp===h,'서사 장면 중 멈춤');}
 {const S=sandbox();S.sb.hurt(10,sigSrc('mb-dist01'));S.player.hp=0;tickFor(S,.2);ok(!S.U.state(),'영웅이 쓰러지면 낙인도 사라짐');}
 {const S=sandbox({store:{'storyworld.r1358.unique':'{"mark":false}'}});S.sb.hurt(10,sigSrc('mb-dist01'));ok(!S.U.state(),'끄기(mark:false)');}

@@ -61,8 +61,9 @@ await waitT(1.2);
 {await p.keyboard.down('ArrowRight');await waitT(.12);const L=await rec(()=>p.keyboard.press('s'),.4);await p.keyboard.up('ArrowRight');let m=0;for(const f of L)m=Math.max(m,tilt(f.wrapQ));ok('③ 움직이며 S 블링크 때 몸이 구름(래퍼 기울기 최대 ≥ 1.5 rad)',m>=1.5,{max:+m.toFixed(3),n:L.length});}
 await waitT(1);
 // ④ 피격
-{await qa('heroInvuln',false);const L=await rec(()=>qa('hurt',.03),.7);let m=0,mt=0;for(const f of L){const a=tilt(f.wrapQ);if(a>m){m=a;mt=f.t-L[0].t;}}const end=tilt(L[L.length-1].wrapQ);
- ok('④ 피격 때 몸 젖힘(≥ .12 rad) 뒤 0.7초에 제자리(< .04)',m>=.12&&end<.04,{max:+m.toFixed(3),at:+mt.toFixed(2),end:+end.toFixed(3)});await qa('heroInvuln',true);}
+{await qa('heroInvuln',false);const L=await rec(()=>qa('hurt',.03),.7);/* 환도(R1586)는 몸 묶음을 통째로 기울이지 않고 발을 딛은 채 상체가 받는다 → 묶음과 가슴 가운데 더 기운 쪽으로 잰다. 가슴은 맞기 직전부터 기운 각(반응이 없으면 여전히 0) */
+ const up=([x,y,z,w])=>[2*(x*y+w*z),1-2*(x*x+z*z),2*(y*z-w*x)],u0=up(L[0].spineQ),lean=f=>Math.max(tilt(f.wrapQ),Math.acos(Math.max(-1,Math.min(1,up(f.spineQ).reduce((a,v,i)=>a+v*u0[i],0)))));let m=0,mt=0;for(const f of L){const a=lean(f);if(a>m){m=a;mt=f.t-L[0].t;}}const end=lean(L[L.length-1]);
+ ok('④ 피격 때 몸(묶음이나 가슴) 젖힘(≥ .12 rad) 뒤 0.7초에 제자리(< .04)',m>=.12&&end<.04,{max:+m.toFixed(3),at:+mt.toFixed(2),end:+end.toFixed(3)});await qa('heroInvuln',true);}
 await waitT(.6);
 // ⑥⑦ 보스 휘두르기·내려찍기 타격 맞춤(클립의 가장 빠른 뼈 움직임 시각 vs 예고 끝 시각)
 const strike=async(pat)=>{await qa('bossAt',0,-5);await qa('heroAt',0,4);await waitT(.8);await qa('freezeBoss',false);

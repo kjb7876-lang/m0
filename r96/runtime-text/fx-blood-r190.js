@@ -20,7 +20,9 @@ function image(f){const p=DIR+f;try{const row=typeof readyImage==='function'?rea
 const T=()=>performance.now()/1000,H=()=>typeof actorHeight==='function'?actorHeight():60;
 const list=[],last=new WeakMap(),SENT={type:'r190-blood',x:0,y:0,age:0,life:Infinity,r190Sentinel:true};
 function arm(){try{if(typeof effects!=='undefined'&&Array.isArray(effects)&&!effects.includes(SENT)){SENT.age=0;effects.push(SENT);}}catch(e){fail(e);}}
-function play(name,x,y,o={}){if(!prefs.on||!meta?.[name]||!Number.isFinite(x+y))return null;if(list.length>=MAX){stats.skipped++;return null;}const e={name,x,y,t0:T(),k:o.k||1,z:o.z||0,flip:!!o.flip,rot:o.rot||0,alpha:o.alpha??1,rate:o.rate||1,filter:o.filter||'',r720Hero:window.__STORYWORLD_ACTING_ALLY_R720__||undefined};list.push(e);arm();return e;}
+function play(name,x,y,o={}){if(!prefs.on||!meta?.[name]||!Number.isFinite(x+y))return null;if(list.length>=MAX){stats.skipped++;return null;}
+ /* R2120: 색을 정하지 않고 바로 부르는 피(R952 사냥꾼 분신)도 15세 정책을 따른다 */if(A15()&&!o.filter)o={...o,k:(o.k||1)*.6,alpha:Math.min(o.alpha??1,AGE15.alpha),filter:AGE15.filter};
+ const e={name,x,y,t0:T(),k:o.k||1,z:o.z||0,flip:!!o.flip,rot:o.rot||0,alpha:o.alpha??1,rate:o.rate||1,filter:o.filter||'',r720Hero:window.__STORYWORLD_ACTING_ALLY_R720__||undefined};list.push(e);arm();return e;}
 function drawAll(){if(typeof ctx==='undefined'||!ctx||typeof project!=='function')return;const t=T();
  for(let i=list.length-1;i>=0;i--){const e=list[i],m=meta?.[e.name];if(!m){list.splice(i,1);continue;}const fps=24*e.rate,f=Math.floor((t-e.t0)*fps);if(f>=m.frames){list.splice(i,1);continue;}
   const im=image(m.file);if(!im)continue;const q=project(e.x,e.y),[fw,fh]=m.frame,s=H()*e.k/fh,sx=(f%m.columns)*fw,sy=Math.floor(f/m.columns)*fh,fade=f>m.frames*.7?1-(f-m.frames*.7)/(m.frames*.3):1;

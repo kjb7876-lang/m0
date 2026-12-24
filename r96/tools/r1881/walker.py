@@ -28,6 +28,7 @@ def walker(o={}):
             return T9,[(0,v,vs(v))],rest(v,f),dict(speed=round(VW,3),bend=bd)
         def walk(v):
             if not LEGS:return glide(v)
+            af=o.get('armWF',1.)   # 앞뒤에서 본 걸음에서 무기 든 팔이 흔들리는 정도(두 손으로 쥐면 작게: 무기가 얼굴을 가리지 않는다)
             side=v=='S';A=(VW*.86*TW*.6/2) if side else VW*TW*.6/2*.86;lf=o.get('liftS',.13) if side else o.get('liftF',.24);bob=.028 if side else .042;hv=1. if side else 1.5;g=1. if v=='F' else -1.;c0=o.get('stride',.05)
             ce={x:(c0-M.F[v][x][0]+M.P[v][0]) if side else 0. for x in 'RL' if x in M.F[v]};LN=o.get('lean',6.)
             def f(t):
@@ -37,7 +38,7 @@ def walker(o={}):
                     s_,l,r=gait(p+ph);c['foot'+x]=(ce[x]+A*s_,lf*l,(10 if r>0 else 26)*r) if side else (0.,lf*1.05*l,(12 if r>0 else 30)*r,A*s_)
                 c['y']=-.03-bob*C_(b-.5);c['x']=(.012*S_(b-.4) if side else .034*S_(a-.35))*hv
                 q=dict(hips=(-LN+1.6*S_(b-.9)) if side else 4.2*S_(a-.3),spine=-LN*.4 if side else -2.4*S_(a-.3),chest=(-LN*.8-1.8*S_(b-1.5)) if side else -5.2*S_(a-.6),neck=LN*.3 if side else 0,head=(LN*1.3+1.8*S_(b-1.9)) if side else 3.4*S_(a-1.),
-                    armR=(3-10*o.get('armW',1.)*C_(a-.35)) if side else 7*S_(a-.4),foreR=(4-7*o.get('armW',1.)*C_(a-1.0)) if side else 6*S_(a-.9),handR=(-3*C_(a-1.6)) if side else 4*S_(a-1.5),wpn=(o.get('wpnW',4.)-3*C_(a-2.2)) if side else 4*S_(a-2.1),
+                    armR=(3-10*o.get('armW',1.)*C_(a-.35)) if side else 7*af*S_(a-.4),foreR=(4-7*o.get('armW',1.)*C_(a-1.0)) if side else 6*af*S_(a-.9),handR=(-3*C_(a-1.6)) if side else 4*af*S_(a-1.5),wpn=(o.get('wpnW',4.)-3*C_(a-2.2)) if side else 4*af*S_(a-2.1),
                     armL=(3+13*C_(a-.35)) if side else 9*S_(a-.4),foreL=(7+8*C_(a-1.0)) if side else 8*S_(a-.9),handL=(7*C_(a-1.6)) if side else 7*S_(a-1.5),sk=(-3+2.5*S_(b-1.2)) if side else 2*S_(a-.8))
                 return add(c,{k:x for k,x in q.items() if k in M.A['S']})
             return TW,[(0,v,vs(v))],rest(v,f),dict(speed=round(VW,3))
@@ -88,10 +89,13 @@ def walker(o={}):
             q9=o.get('CAST');q9=q9.get(v) if isinstance(q9,dict) else q9
             if q9=='raise':return raise_(v)
             if v in o.get('UPARM',{}):return slam(v,q9 or v+'P')
+            gf=o.get('gripF',0.)*(1. if v=='S' else .4)   # 두 손으로 쥔 무기가 웅크릴 때 얼굴을 가리지 않게 아래팔을 앞으로 내미는 각도
             Q=q9 or v+'P';S=v=='S';q=1. if S else .45;s1=.925;out=1.60;T=2.25;g=-1. if v=='B' else 1.
-            K9=[(0,{v:1},{}),(.18,{v:1},N(y=-.045,hips=-3*q,chest=-5*q,head=-5*q,armR=4*g,armL=-5*g)),(.46,{v:1},N(y=-.125,hips=-7*q,spine=-5*q,chest=-11*q,neck=-4*q,head=-11*q,armR=8*g,foreR=8*g,armL=-12*g,foreL=26*g*q,handL=12*g*q)),(.84,{v:1},N(y=-.145,hips=-8*q,spine=-6*q,chest=-13*q,neck=-5*q,head=-14*q,armR=9*g,foreR=9*g,armL=-13*g,foreL=30*g*q,handL=14*g*q)),
+            K9=[(0,{v:1},{}),(.18,{v:1},N(y=-.045,hips=-3*q,chest=-5*q,head=-5*q,armR=4*g,armL=-5*g)),(.46,{v:1},N(y=-.125,hips=-7*q,spine=-5*q,chest=-11*q,neck=-4*q,head=-11*q,armR=8*g,foreR=8*g+gf,armL=-12*g,foreL=26*g*q,handL=12*g*q)),(.84,{v:1},N(y=-.145,hips=-8*q,spine=-6*q,chest=-13*q,neck=-5*q,head=-14*q,armR=9*g,foreR=9*g+gf,armL=-13*g,foreL=30*g*q,handL=14*g*q)),
                 (s1,{v:.52,Q:.48},N(y=-.05,chest=-3*q)),(REL,{Q:1.02,v:-.02},N(y=.03,chest=2*q,armL=8*g)),(1.08,{Q:1.10,v:-.10},N(y=.05,chest=4*q,head=4*q,armL=12*g,handL=8*g)),(1.36,{Q:1.03,v:-.03},N(y=.02,chest=2*q,head=2*q,armL=8*g,handL=5*g)),(out,{Q:.58,v:.42},N(y=-.045,chest=-3*q)),(out+.26,{v:1.05,Q:-.05},N(y=-.045,chest=2*q,head=-1*q)),(T,{v:1},{})]
-            x=lambda t,v9:{**tremble(.50,.86,1.3)(t,v9)} if t<.95 else tremble(1.0,1.42,1.4)(t,v9);s2,f=M.play([(0,v),(s1,Q),(out,v)],K9,x);return T,s2,f,dict(snap=.90,hit=REL)
+            x=lambda t,v9:{**tremble(.50,.86,1.3)(t,v9)} if t<.95 else tremble(1.0,1.42,1.4)(t,v9);m9=dict(snap=.90,hit=REL);cu=o.get('castUp',0.)
+            if cu:x0=x;up=[(0,0),(.20,-.02),(.84,-.03),(.90,.0),(REL,.8*cu),(1.10,cu),(1.38,.85*cu),(out,.35*cu),(out+.3,0),(T,0)];x=lambda t,v9:add(x0(t,v9),dict(y=track(up,t)));k9=o.get('fan',26);m9['bend']=hems(lambda u:[[0,0,0,0,0],[.40,-6*u,-4*u,0,0],[.86,-9*u,-6*u,0,0],[1.02,k9*u,k9*.6*u,k9*.3*u,0],[1.36,k9*.8*u,k9*.5*u,k9*.2*u,0],[1.75,-3*u,-3*u,0,0],[T,0,0,0,0]])   # 떠다니는 보스: 터뜨릴 때 확 떠오르며 자락이 퍼진다
+            s2,f=M.play([(0,v),(s1,Q),(out,v)],K9,x);return T,s2,f,m9
         def hit(v):
             S=v=='S';q=1. if S else .6;g=-1. if v=='B' else 1.;d=1. if S else -.5;hk=o.get('HITK',1.45)
             K9=[(0,{v:1},{}),(.05,{v:1},N(x=-.06*d,y=-.02,hips=5*q,spine=4*q,chest=9*q,neck=3*q,head=12*q,armR=-11*g,foreR=-8*g,handR=-5*g,wpn=5*g,armL=15*g,foreL=9*g,handL=-10*g,sk=-3)),(.16,{v:1},N(x=-.09*d,y=-.075,hips=4*q,spine=3*q,chest=5*q,head=1,armR=-6*g,foreR=5*g,handR=4*g,wpn=6*g,armL=8*g,foreL=12*g,handL=8*g,sk=3)),(.36,{v:1},N(x=-.03*d,y=-.045,hips=-1.5*q,spine=-1*q,chest=-3*q,neck=-1,head=-5*q,armR=3*g,foreR=4*g,wpn=-3*g,armL=-2*g,foreL=3*g,sk=1)),(.62,{v:1},{})]
@@ -108,18 +112,19 @@ def walker(o={}):
         def death(v):
             D=o.get('DEATH',{});SW=.60;T=3.0
             if not LEGS and not FL:return sink(v)
+            gf=o.get('gripF',0.)
             x9=(lambda t,v9:(lambda r:dict(y=np.array([-r]),footR=np.array([0.,-r,0.,0.]),footL=np.array([0.,-r,0.,0.])))(FL*smooth((t-.10)/.44))) if FL else None   # 떠 있던 몸이 땅으로 떨어진 뒤 무릎이 꺾인다
             S=v=='S';fr=M.F['S'];hp=M.P['S'];hh=hp[1];back='R' if fr['R'][0]<fr['L'][0] else 'L';ft='L' if back=='R' else 'R';kn=D.get('kneel',-.50*hh);ly=D.get('lie',.17)-hh;xw=D.get('aimW',180.);lg=M.legb['S'][back];h9=hh+kn;dn=max(.02,h9-.09);kx=math.sqrt(max(0.,lg[3]**2-dn**2));ax=hp[0]+.02+kx-lg[5]*.985   # 뒷무릎이 땅에 닿고 정강이가 땅에 눕는 발 자리
             kf={'foot'+back:(ax-fr[back][0],.12-fr[back][1],-52,0),'foot'+ft:(D.get('front',.0),0,0,0)};z3=N(**{'foot'+back:(0,0,0,0),'foot'+ft:(0,0,0,0)})
             a=[(0,{v:1},{}),(.08,{v:1},N(x=-.07,y=-.01,hips=6,spine=5,chest=11,neck=4,head=15,armR=-16,foreR=-9,wpn=5,armL=22,foreL=12,handL=-8,sk=-3)),(.32,{v:1},N(x=-.11,y=-.06,hips=8,spine=5,chest=8,neck=1,head=4,armR=-10,foreR=8,wpn=6,armL=16,foreL=20,handL=10,sk=3,**{'foot'+back:(-.10,0,0,0)}))]
-            b=[(SW,{'S':1},N(x=-.02,y=kn*.62,hips=-4,spine=-4,chest=-8,head=-6,armR=4,foreR=6,armL=8,foreL=14,free=0,**{'foot'+back:(-.10,.05,-24,0),'foot'+ft:(-.05,0,0,0)})),(.76,{'S':1},N(x=.02,y=kn,hips=-9,spine=-7,chest=-13,neck=-4,head=-15,armR=8,foreR=10,armL=4,foreL=10,free=0,**kf)),(.94,{'S':1},N(x=.01,y=kn*.965,hips=-4,spine=-4,chest=-7,neck=0,head=-6,armR=2,foreR=5,armL=8,foreL=14,free=0,**kf)),
-               (1.36,{'S':1},N(x=.02,y=kn*.985,hips=-8,spine=-6,chest=-11,neck=-4,head=-16,armR=5,foreR=6,armL=5,foreL=10,free=0,**kf)),(1.56,{'S':1},N(x=.10,y=kn*1.0,hips=-30,spine=-8,chest=-13,neck=-5,head=-14,armR=16,foreR=8,armL=16,foreL=12,free=.35,aimW=(.5,xw),**kf)),(1.80,{'S':1},N(x=.24,y=ly,hips=-83,spine=-4,chest=-6,neck=0,head=4,armR=10,foreR=4,armL=26,foreL=22,free=1.,aimW=(1,xw),thR=D.get('thR',18),shR=D.get('shR',-34),thL=D.get('thL',-10),shL=D.get('shL',6),**z3)),
-               (1.90,{'S':1},N(x=.25,y=ly+.03,hips=-80,spine=-2,chest=-3,neck=3,head=9,armR=8,foreR=5,armL=22,foreL=20,free=1.,aimW=(1,xw+3),thR=D.get('thR',18),shR=D.get('shR',-34),thL=D.get('thL',-10),shL=D.get('shL',6),**z3)),(2.04,{'S':1},N(x=.25,y=ly,hips=-83.5,spine=-4,chest=-6,neck=-1,head=2,armR=10,foreR=4,armL=26,foreL=22,free=1.,aimW=(1,xw),thR=D.get('thR',18),shR=D.get('shR',-34),thL=D.get('thL',-10),shL=D.get('shL',6),**z3))]
+            b=[(SW,{'S':1},N(x=-.02,y=kn*.62,hips=-4,spine=-4,chest=-8,head=-6,armR=4,foreR=6+gf,armL=8,foreL=14,free=0,**{'foot'+back:(-.10,.05,-24,0),'foot'+ft:(-.05,0,0,0)})),(.76,{'S':1},N(x=.02,y=kn,hips=-9,spine=-7,chest=-13,neck=-4,head=-15,armR=8,foreR=10+gf,armL=4,foreL=10,free=0,**kf)),(.94,{'S':1},N(x=.01,y=kn*.965,hips=-4,spine=-4,chest=-7,neck=0,head=-6,armR=2,foreR=5+gf,armL=8,foreL=14,free=0,**kf)),
+               (1.36,{'S':1},N(x=.02,y=kn*.985,hips=-8,spine=-6,chest=-11,neck=-4,head=-16,armR=5,foreR=6+gf,armL=5,foreL=10,free=0,**kf)),(1.56,{'S':1},N(x=.10,y=kn*1.0,hips=-30,spine=-8,chest=-13,neck=-5,head=-14,armR=16 if 'armR' not in D else D['armR']*.45,foreR=8 if 'foreR' not in D else D['foreR']*.45,armL=16 if 'armL' not in D else D['armL']*.55,foreL=12,free=.35,aimW=(.5,xw),**kf)),(1.80,{'S':1},N(x=.24,y=ly,hips=-83,spine=-4,chest=-6,neck=0,head=4,armR=D.get('armR',10),foreR=D.get('foreR',4),armL=D.get('armL',26),foreL=D.get('foreL',22),free=1.,aimW=(1,xw),thR=D.get('thR',18),shR=D.get('shR',-34),thL=D.get('thL',-10),shL=D.get('shL',6),**z3)),
+               (1.90,{'S':1},N(x=.25,y=ly+.03,hips=-80,spine=-2,chest=-3,neck=3,head=9,armR=D.get('armR',10)-2,foreR=D.get('foreR',4)+1,armL=D.get('armL',26)-4,foreL=D.get('foreL',22)-2,free=1.,aimW=(1,xw+3),thR=D.get('thR',18),shR=D.get('shR',-34),thL=D.get('thL',-10),shL=D.get('shL',6),**z3)),(2.04,{'S':1},N(x=.25,y=ly,hips=-83.5,spine=-4,chest=-6,neck=-1,head=2,armR=D.get('armR',10),foreR=D.get('foreR',4),armL=D.get('armL',26),foreL=D.get('foreL',22),free=1.,aimW=(1,xw),thR=D.get('thR',18),shR=D.get('shR',-34),thL=D.get('thL',-10),shL=D.get('shL',6),**z3))]
             b.append((T,b[-1][1],b[-1][2]))
             hem=[n for n in C.pc if n[0]=='c'];nh=max(len(hem)-1,1);z9=[0,0,0,0];bd={n:[[0,*z9],[SW,*z9],[.80,-16+30*i/nh,-6+14*i/nh,0,0],[1.40,-16+30*i/nh,-6+14*i/nh,0,0],[1.80,D.get('hem',-52),4,2,0],[T,D.get('hem',-52),4,2,0]] for i,n in enumerate(sorted(hem))}
             if S:sg=[(0,'S')];K9=a+b;s2,f=play0(sg,K9,x9);return T,s2,f,dict(bend=bd)
             g=-1. if v=='B' else 1.;a=[(0,{v:1},{}),(.08,{v:1},N(x=.03,y=-.02,hips=2,chest=5,head=8,armR=-14*g,foreR=-8*g,armL=16*g,foreL=9*g,sk=-2)),(.32,{v:1},N(x=.045,y=-.09,hips=3,chest=3,head=2,armR=-8*g,foreR=6*g,armL=10*g,foreL=12*g,sk=2)),(SW,{v:1},N(x=.02,y=-.26,hips=-3,chest=-6,head=-10,armR=-4*g,armL=6*g,sk=0))]
             _,f1=play0([(0,v)],a,x9);_,f2=play0([(0,'S')],[(0,b[0][1],b[0][2])]+b,x9)
             return T,[(0,v,vs(v)),(SW,'S',vs('S'))],(lambda t,i:f1(t,0) if i==0 else f2(t,0)),dict(bend=bd)
-        G=dict(idle=idle,walk=walk,atk1=lambda v:atk(v,False),atk2=lambda v:atk(v,True),cast=cast,hit=hit,death=death);return run(M,K,G)
+        G=dict(idle=idle,walk=walk,atk1=lambda v:atk(v,False),atk2=lambda v:atk(v,True),cast=cast,hit=hit,death=(lambda v:o['DEATHF'](M,v,vs)) if 'DEATHF' in o else death);return run(M,K,G)   # DEATHF: 쓰러지는 원화가 따로 있는 보스의 제 쓰러짐
     return mo

@@ -68,7 +68,7 @@ const NAMES=Object.freeze({
  '갈망의 약병핵':'dark','오만의 흰 가면':'fear','유리 망령':'shadow','주사실 감시환각':'fear',
  '부정의 잔영':'shadow','암시장의 수상한 자':'dark','약을 갈망하는 자':'tentacle','중독의 폐허핵':'dark',
  '거짓천국 근위천사':'dark','초자아 잠식체':'tentacle','치료거부의 가면':'fear',
- // 호텔 ep1b01~08(맘몬 ep1b06 은 손대지 않음)
+ // 호텔 ep1b01~08(맘몬 ep1b06·ep1b06b 의 고유 몹 여섯은 근접이라 표에 없음)
  '검은 실의 외부 신호':'tentacle','이름 없던 공포':'fear','일흔두 번째 인장 잔류체':'dark',
  '곰팡이와 오물 봉투':'tentacle','살아 움직이는 쓰레기들':'dark',
  '긴 뱀의 그림자':'tentacle','질투로 얼룩진 망령':'dark','추녀의 한탄':'fear',
@@ -129,8 +129,7 @@ const TAIL=/\s+(?:\d+|우두머리|증원|추격대|후속 증원)$/;
 const norm=n=>{let s=String(n??'').trim();for(let i=0;i<4&&TAIL.test(s);i++)s=s.replace(TAIL,'').trim();return s;};
 function kindFor(name){const k=NAMES[norm(name)];return k||null;}
 const major=e=>!!(e&&(e.boss||e.midboss||e.persona||e.cosmic||e.trial||e.samongBoss||e.combatProfile?.major));
-/* 맘몬 지역(ep1b06·mammon)은 사용자 지시로 손대지 않는다 */
-const banned=()=>{try{return /^ep1b06$|mammon/i.test(String(G('room')?.id||''));}catch(_){return false;}};
+/* 맘몬 구역 예외는 R2183(사용자 12-24)에서 없앴다: 표에 이름이 있는 몹(유리 망령)과 보스가 맘몬 지역에서도 다른 지역과 같게 쏜다 */
 /* R1230 연동: 제자리 고정 적(탑·소환진·조형물)은 이 오버레이가 쏘거나 움직이지 않는다 */
 const fixedFoe=e=>!!(e&&(e.r75Tower||e.r251Circle||e.r170Tower||e.prop||e.object||e.stationary));
 // R1231 temporarily assigns melee AI even to shooters. Use the original role,
@@ -149,12 +148,12 @@ function meleeHealth(e){
  if(Number.isFinite(e.r1149BaseHp))e.r1149BaseHp*=k;
  e.meleeHpSW35=k;
 }
-function eligible(e){return !!(e&&!fixedFoe(e)&&effRole(e)==='ranged'&&!banned()&&e.hp>0&&e.spawnState==='active'&&!e.disabled&&!major(e)&&kindFor(e.name));}
+function eligible(e){return !!(e&&!fixedFoe(e)&&effRole(e)==='ranged'&&e.hp>0&&e.spawnState==='active'&&!e.disabled&&!major(e)&&kindFor(e.name));}
 const bossLike=e=>!!(e&&(e.boss||e.midboss));
 // 그 맵(방)의 일반 몹 종류 — 죽은 몹도 센다(보스전 땐 몹이 다 죽어 있을 수 있음). 방마다 캐시.
 const mapCache=new WeakMap();
 function mapKinds(room){if(!room)return [];const c=mapCache.get(room);/* 이름이 바뀌어도(R200·R380) 다시 셈 */const n=(room.enemies||[]).map(e=>e&&!major(e)?norm(e.name):'').join('|');if(c&&c.n===n)return c.k;const set=new Set();for(const e of room.enemies||[]){if(!e||major(e))continue;const k=kindFor(e.name);if(k)set.add(k);}const k=[...set];mapCache.set(room,{n,k});return k;}
-function bossEligible(e,room){return !!(e&&!banned()&&bossLike(e)&&e.hp>0&&e.spawnState==='active'&&!e.disabled&&!e.persona&&mapKinds(room).length);}
+function bossEligible(e,room){return !!(e&&bossLike(e)&&e.hp>0&&e.spawnState==='active'&&!e.disabled&&!e.persona&&mapKinds(room).length);}
 // ---- 판정(순수) ----
 function laserHits(ox,oy,a,len,px,py,w){const dx=px-ox,dy=py-oy,c=Math.cos(a),s=Math.sin(a),t=dx*c+dy*s;if(t<0||t>len)return false;return Math.abs(-dx*s+dy*c)<=w;}
 const angDiff=(a,b)=>Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b)));
@@ -265,7 +264,7 @@ function step(){
  if(!solo()){if(live.length)live=[];for(const e of G('room')?.enemies||[]){if(e?.r1210?.mode)e.r1210.mode=null;if(e&&e.r1214Ai!==undefined&&e.ai!==e.r1214Ai){e.ai=e.r1214Ai;}}return;}
  advanceLive(now);const p=P(),room=G('room');let n=busy();
  for(const e of room.enemies||[]){if(!e)continue;const s=e.r1210;
-  if(solo()&&!bossLike(e)&&!major(e)&&e.hp>0&&!banned())roleTick(e,p);
+  if(solo()&&!bossLike(e)&&!major(e)&&e.hp>0)roleTick(e,p);
   if(s?.mode){if(!(s.boss?bossEligible(e,room):eligible(e))||e.attack||(s.boss&&(e.rest>0||e.rangedWindup>0))){s.mode=null;stats.cancels++;continue;}
    const age=now-s.t0;
    if(s.mode==='windup'){e.x=s.hx;e.y=s.hy;e.moving=false;e.nav=[];e.r230At=now;if(!s.boss)e.cd=Math.max(Number(e.cd)||0,s.windup-age+.3);face(e);if(age>=s.windup)fire(e,s,now);}
@@ -483,6 +482,6 @@ window.__STORYWORLD_DYS_RANGED_R1210__=Object.freeze({revision:REV,set,prepareHe
  /* 장면 확인용: 영웅 앞에 그 종류 공격을 하나 띄운다(피해 없음) */demo:(kind,dx=3,dy=-1)=>{try{syncRoom();const p=P();if(!TUNE[kind]||!p)return false;const u=TUNE[kind],ox=p.x+dx,oy=p.y+dy,a=Math.atan2(p.y-oy,p.x-ox),now=T();live.push({kind,owner:'demo',scale:1,u,ox,oy,a,t0:now,dmg:0,src:{r1210:kind},hue:0,tx:p.x,ty:p.y,life:(u.flight||u.delay||.3)+(u.pool||u.blast||u.rise||u.impact||u.life||.5)+1,hit:false,ticks:0,lastTick:-9,end:null,px:p.x,py:p.y});arm();return true;}catch(err){fail(err);return false;}},
  roleFor,effRole,lean:LEAN,melee:MELEE,keep:KEEP,rangedCd:RANGED_CD,
  /* R1227: R248 근접 타격 도형(선·불꽃) 대신 Dots 불 시트 타격 자국 — 불 계열 근접 몹만. 처리했으면 true(R248 은 자기 도형을 안 그림) */
- contactFx:(e,tx,ty)=>{try{if(!prefs.on||!e||fixedFoe(e)||kindFor(e.name)!=='fire'||effRole(e)!=='melee'||banned())return false;if(live.filter(x=>x.kind==='mhit').length>=6)return false;
+ contactFx:(e,tx,ty)=>{try{if(!prefs.on||!e||fixedFoe(e)||kindFor(e.name)!=='fire'||effRole(e)!=='melee')return false;if(live.filter(x=>x.kind==='mhit').length>=6)return false;
   live.push({kind:'mhit',owner:e.id,scale:1,u:null,ox:e.x,oy:e.y,a:0,t0:T(),dmg:0,src:null,hue:hueOf(e.name),tx,ty,life:.6});stats.contact++;warm();arm();return true;}catch(err){fail(err);return false;}},inspect:()=>({revision:REV,roleStats:{...roleStats},prefs:{...prefs},stats:JSON.parse(JSON.stringify(stats)),live:live.length,liveDetail:live.map(x=>({kind:x.kind,owner:x.owner,scale:x.scale})),log:log.slice(-30),lastError})});
 })();

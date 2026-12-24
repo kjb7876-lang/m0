@@ -1,7 +1,7 @@
 // R1590 타락천사 기사 새 3D(2D 원화 조각으로 지은 모델)를 공개판 기본으로 켜는 덧씌우기 검사(Node, GPU 없음).
 //  사용자 2026-12-23 결정: 기본으로 켜기, 설정에서 2D 로 되돌리기(설정 키는 R1396 하나). 맵·전투 판정·서사는 그대로.
 'use strict';
-const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),{stage,ROOT,RT,SRC}=require('./stage.cjs');
+const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),{stage,ROOT,RT,SRC,OTHER}=require('./stage.cjs');
 let n=0,fail=0;const ok=(c,m,x)=>{n++;if(!c)fail++;console.log((c?'ok  ':'FAIL')+' '+m+(x===undefined?'':' '+JSON.stringify(x)));};
 const F='boss3d-atelier-r1590.js',GLB='assets/r1590/l301-boss-fallen-knight.glb',SHA='1d0b40bb79d50e1c1c10d33282ed1c538ba1c53dff84ab895475b8f026eaa98b',KEY='storyworld.r1396.mob3d',dt=1/60;
 const has=(l,k)=>l.includes(k),BODY='body:b1',OVER='r448:over:body:b1';
@@ -59,7 +59,7 @@ const visible=S=>!!S.card()?.visible;
   ok(U().use('r1410','fallenKnight',true)===false,'새 모델이 나오면 예전 3D 는 쉼(두 겹 방지)');ok(U().use('r1410','hanLian',true)===true&&U().active('r1410')===true&&/^R1396/.test(U().revision96),'다른 3D 몹과 나머지 규칙은 그대로');S.master.set(false);ok(U().use('r1410','fallenKnight',true)===false&&U().use('r1410','hanLian',true)===false,'2D 로 정하면 모두 2D');}
  // ④ 나오지 않아야 하는 곳
  const twoD=async(m,o,b={})=>{const S=await stage(o),e=S.boss(b);for(let i=0;i<40;i++){S.draw(dt,e);await new Promise(r=>setImmediate(r));}const l=S.draw(dt,e);ok(has(l,BODY)&&!visible(S)&&S.log.fetch===0,m,{fetch:S.log.fetch});};
- await twoD('다른 지역에서는 2D, 모델도 받지 않음',{room:{id:'last302',layer:'STORY',enemies:[]}});await twoD('사몽에서는 2D',{room:{id:'last301',layer:'STORY',samongR103:{},enemies:[]}});await twoD('무한생존에서는 2D',{room:{id:'last301',layer:'STORY',survivalR600:{},enemies:[]}});
+ await twoD('다른 지역에서는 2D, 모델도 받지 않음',{room:{id:OTHER,layer:'STORY',enemies:[]}});await twoD('사몽에서는 2D',{room:{id:'last301',layer:'STORY',samongR103:{},enemies:[]}});await twoD('무한생존에서는 2D',{room:{id:'last301',layer:'STORY',survivalR600:{},enemies:[]}});
  await twoD('무한의 탑에서는 탑 3D 규칙 그대로',{room:{id:'last301',layer:'STORY',towerR1431:true,enemies:[]}});await twoD('성능 가장 낮은 단계에서는 2D',{tier:0});await twoD('성능 둘째로 낮은 단계에서도 2D',{tier:1});
  {const S=await stage({}),e=S.boss({name:'타락천사 기사단원'});for(let i=0;i<20;i++){S.draw(dt,e);await new Promise(r=>setImmediate(r));}ok(has(S.draw(dt,e),BODY),'이름이 비슷한 다른 몹은 2D');}
  {const S=await stage({tier:2}),e=S.boss();ok(await S.ready(e)&&!has(S.draw(dt,e),BODY),'셋째 성능 단계부터 3D');S.W.tier90=1;ok(has(S.draw(dt,e),BODY)&&!visible(S),'싸우다 성능 단계가 떨어지면 2D 로 가벼워짐');S.W.tier90=3;ok(has(S.draw(dt,e),BODY),'같은 싸움에서 다시 3D 로 왔다 갔다 하지 않음');

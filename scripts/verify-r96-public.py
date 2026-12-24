@@ -3,6 +3,8 @@ import hashlib,http.client,json,os,time,urllib.request,urllib.error
 root=Path(__file__).resolve().parents[1];r=root/'r96';manifest=(r/'runtime-manifest.json').read_bytes();sha=lambda b:hashlib.sha256(b).hexdigest();rows=json.loads(manifest)['files'];base=os.environ['STORYWORLD_URL'].rstrip('/')+'/'
 expected={'web-manifest-r62.json':sha(manifest)}
 for v in rows:
+ if v["path"] in ("age15-visual-r2120.js", "age15-text-r2121-data.js") or v["path"].startswith("assets/r2120/"):
+  expected[v["path"]]=v["sha256"]
  if v["path"] == "survival-tower-progression-r1477.js":
   expected[v["path"]]=v["sha256"]
  if v["path"] == "survival-relic-r1482.js":
@@ -11,9 +13,13 @@ for v in rows:
   expected[v['path']]=v['sha256']
  if v["path"] == "hero-ascend-r1510.js":
   expected[v["path"]]=v["sha256"]
+ if v["path"] == 'action-r2130.js' or v["path"].startswith("assets/r2130/"):
+  expected[v["path"]]=v["sha256"]
+ if v["path"] in ('first-face-r2066.js', 'first-tale-r2067.js', 'first-hud-r2069.js', 'first-sound-r2073.js','first-duel-r2071.js','story-note-r2068.js') or v["path"].startswith(("assets/r2066/", "assets/r2069/")):
+  expected[v["path"]]=v["sha256"]
  if v["path"] == 'hero-gate-r1770.js' or v["path"].startswith("assets/r1770/"):
   expected[v["path"]]=v["sha256"]
- if v["path"] == "hero-face-r1550.js" or v["path"] in ("hwando-body-r1580.js","hwando-motion-r1581.js","hero-feet-r1582.js","hwando-body-r1583.js","hwando-acts-r1585.js","assets/r1313/hwando-r1583.glb") or v["path"].startswith(("assets/r1550/","assets/r1583/")):
+ if v["path"] == "hero-face-r1550.js" or v["path"] in ("hwando-body-r1580.js","hwando-motion-r1581.js","hero-feet-r1582.js","hwando-body-r1583.js","hwando-acts-r1585.js","hwando-tower-r1586.js","assets/r1313/hwando-r1583.glb") or v["path"].startswith(("assets/r1550/","assets/r1583/")):
   expected[v["path"]]=v["sha256"]
  if v["path"] in ("hero-rig-r1600.js","hero-look-r1600.js","hero-motion-r1600.js","hero-tower-r1600.js") or v["path"].startswith("assets/r1600/"):
   expected[v["path"]]=v["sha256"]
