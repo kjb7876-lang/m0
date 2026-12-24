@@ -20,12 +20,12 @@ def oval(a,b,z,w,d,n=49,t0=-pi,t1=pi,sec=((-1,-.55),(-.45,-1),(.45,-1),(1,-.55),
     """타원 틀: 반지름 a·b, 두께(바깥쪽) w, 앞뒤 d"""
     T=np.linspace(t0,t1,n);C=[ov(t,a,b,z) for t in T];R=[nz(V(math.sin(t)/a,math.cos(t)/b,0)) for t in T];m.sweep(C,R,Z,[(w*(1 if jag is None else jag(t)),d) for t in T],list(sec),W,tag=tag,cap=(cap,cap),dens=dens)
 # ---------- 겹친 쇠 틀 ----------
-i0=m.mark();oval(.392,.700,-.075,.050,.060,tag='back');m.paint('back',i0,g=.95,ao=.45,top=.35)
-i0=m.mark();oval(.388,.690,.030,.040,.048);oval(.374,.670,.082,.024,.014);m.paint('ring',i0,g=1.10,ao=.35,top=.45)
+i0=m.mark();oval(.392,.700,-.075,.050,.060,tag='back');m.paint('back',i0,g=1.2,ao=.45,top=.35)
+i0=m.mark();oval(.388,.690,.030,.040,.048);oval(.374,.670,.082,.024,.014);m.paint('ring',i0,g=1.40,ao=.35,top=.45)
 i0=m.mark()
 for t in np.r_[np.linspace(-1.05,1.05,9),np.linspace(1.95,2.55,3),-np.linspace(1.95,2.55,3)]:    # 톱니
     o=nz(V(math.sin(t)/.392,math.cos(t)/.70,0));m.box(ov(t,.392,.700,-.078)+o*.066,(.034,.036,.026),B_,np.array([nz(np.cross(o,Z)),Z,o]),bev=.25,taper=(.85,.85),tag='back',dens=1.4)
-m.paint('joint',i0,g=1.05,ao=.35,vs=('S','F'))
+m.paint('joint',i0,g=1.3,ao=.35,vs=('S','F'))
 i0=m.mark();oval(.285,.560,.060,.024,.026,n=41,tag='inner');m.paint('inner',i0,g=1.45,ao=.3,top=.4)
 i0=m.mark()
 for t in (-2.30,-1.82,-1.05,-.62,.62,1.05,1.82,2.30):

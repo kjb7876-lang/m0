@@ -197,7 +197,7 @@ const NEW3D={
  mechBlueEcho:{glb:'assets/r2038/u204-mech-first-blue-remnant.glb',name:'기계화 첫 기억 청람잔영',size:/u204-mech-01-v1/,eye:12,turn:36,px:200,rim:true},// R2038 u204
  mechVoidShell:{glb:'assets/r2039/u204-mech-memory-void-shell.glb',name:'기계화 기억 공백 망령',size:/b92-mech-void-wraith/,eye:12,turn:50,px:222,rim:true},// R2039 u204
  mechWatchSpider:{glb:'assets/r2040/u204-mech-threshold-watch-spider.glb',name:'기계화 문턱 관측거미',size:/218-threshold-observer-spider/,eye:12,turn:28,px:222,rim:true},// R2040 u204
- abuseVoidRing:{glb:'assets/r2041/u205-abuse-record-void.glb',name:'학대기록 공허체',size:/u205-e1-new/,eye:12,turn:44,px:184,rim:true},// R2041 u205
+ abuseVoidRing:{glb:'assets/r2041/u205-abuse-record-void.glb',name:'학대기록 공허체',size:/u205-e1-new/,eye:12,turn:44,px:168,rim:true},// R2041 u205
  overseerHound:{glb:'assets/r2042/u205-overseer-tracker-hound.glb',name:'관리자 추적견',size:/u205-e2-new/,eye:12,turn:22,px:198,rim:true},// R2042 u205
  reelCollector:{glb:'assets/r2043/u205-reverse-record-collector.glb',name:'역전기록 수집가',size:/u205-e3-new/,eye:12,turn:42,px:200,rim:true},// R2043 u205
  memoryLinker:{glb:'assets/r2044/u206-memory-migration-linker.glb',name:'기계화 기억이주 연결자',size:/093-u206-memory-migration-linker/,eye:12,turn:38,px:200,rim:true},// R2044 u206
