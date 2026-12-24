@@ -80,7 +80,7 @@ class Card:
             if k!=1:
                 a=im.astype(np.float32);a[...,:3]*=a[...,3:]/255;w,h=max(4,round(im.shape[1]*k)),max(4,round(im.shape[0]*k));a=cv2.resize(a,(w,h),interpolation=cv2.INTER_AREA);a[...,:3]/=np.maximum(a[...,3:]/255,1e-3);im=np.clip(a,0,255).astype(np.uint8)
             s.at.put(n,im[...,:3],im[...,3]/255.)
-    def plate(s,n,v,slot,z,W,gs=15,p=4.,eps=7.,kh=1.,rel=0,tint=1.,off=(0,0),name=None,rad=None,zs=None,flip=False,fz=0.,lift=True):
+    def plate(s,n,v,slot,z,W,gs=15,p=4.,eps=7.,kh=1.,rel=0,tint=1.,off=(0,0),name=None,rad=None,zs=None,flip=False,fz=0.,lift=True,nflat=False):
         """조각 n(원화 v)을 slot 묶음에 단다. W: {'뼈':1} 또는 뼈 이름들(가까운 뼈에 저절로 무게). off 칸 단위로 옮기기, zs(q) 칸 자리마다 깊이 더하기"""
         q=s.D[n];Q,h,F,uv=grid(q,gs);w_=q['im'].shape[1]
         if flip:Q=Q.copy();Q[:,0]=w_-Q[:,0]
@@ -96,7 +96,7 @@ class Card:
             if len(L)>4:lim=np.sort(w9,0)[-4];w9=np.where(w9>=lim,w9,0)
             w9=np.where(w9<.01,0,w9);w9/=w9.sum(0);w=[{L[j]:float(c[j]) for j in np.nonzero(c)[0]} for c in w9.T]
         m={b:s.mat(v,b) for b in {k for x in w for k in x}};O=np.zeros_like(P);P=P+np.c_[np.zeros(len(P)),(z_ if lift or zs is None else z_-zs(X))*math.tan(EL)]   # 18도 내려다보면 앞으로 나온 조각이 화면에서 아래로 밀린다: 그만큼 올려 두어 원화 제자리에 오게
-        N=normals(np.c_[P,z_],F)   # 결 방향은 그 원화의 자세에서 잰다(쉬는 자세에서는 접혀 있을 수 있다)
+        N=normals(np.c_[P,z_-(zs(X) if nflat and zs is not None else 0)],F)   # nflat: 앞으로 기울인 만큼은 결에 넣지 않는다. 결 방향은 그 원화의 자세에서 잰다(쉬는 자세에서는 접혀 있을 수 있다)
         for i,x in enumerate(w):
             A=np.zeros((2,2));t=np.zeros(2)
             for b,k in x.items():a,o=m[b];r=R2(a);A+=k*r;t+=k*(o-r@s.R.J[b][:2])

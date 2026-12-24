@@ -34779,8 +34779,8 @@
     },
     {
       "path": "assets/r1590/hando01-boss-signal-devourer.glb",
-      "bytes": 1280388,
-      "sha256": "dbd8315de473c259014854cd861b820565fceec2dad66f0929ebfacb69468501"
+      "bytes": 1280576,
+      "sha256": "b73dcee85359f0dc388b9f0012838b12c2fd188f21b2c530c2d6ed1e41fe27df"
     },
     {
       "path": "assets/r1590/hando02-boss-core-carrier.glb",
@@ -94514,7 +94514,7 @@
     }
   ],
   "fileCount": 18902,
-  "totalBytes": 2562963773,
+  "totalBytes": 2562963961,
   "webHTMLSha256": "98938c5a27bb698e86b49bd3122aeac4327814df10fc7ed9bbe776de44ddabce",
   "largest": [
     {

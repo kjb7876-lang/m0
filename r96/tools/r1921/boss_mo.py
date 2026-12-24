@@ -54,10 +54,10 @@ def atk1(H,v):
            (.72,dict(x=-.215,y=-.09,hips=5,spine=4,chest=8,head=-8,hrR=-8,hrL=7,armL=-74,foreL=46,handL=54,clT=-22,clO=24,clS=-14,pinR=(1,0,0,0),footL=(-.07,.0,0,0))),
            (c1,dict(x=.06,y=-.03,hips=-3,spine=-2,chest=-4,head=2,hrR=4,hrL=-4,armL=-24,foreL=16,handL=30,clT=-14,clO=14,pinR=(1,0,0,0),footL=(.05,.04,4,0)))]
         b=[(c1,dict(x=-.24,y=.03,hips=6,spine=4,chest=8,head=-6,hrR=-8,hrL=8,armL=22,foreL=20,handL=12,clT=-16,clO=18,clS=-10,pinR=(0,0,0,0),footL=(-.10,.05,6,0),footR=(-.02,0,0,0))),
-           (.825,dict(x=-.08,y=-.02,hips=1,spine=1,chest=1,head=-1,hrR=-5,hrL=5,armL=6,foreL=5,handL=4,clT=-14,clO=16,clS=-8,footL=(-.02,.01,2,0))),
-           (HIT,dict(x=.05,y=-.07,hips=-3,spine=-2,chest=-4,head=4,hrR=5,hrL=-5,armL=-1,foreL=-2,handL=0,clT=4,clO=-4,clS=2,footL=(0,0,0,0),footR=(0,0,0,0))),
-           (.94,dict(x=.075,y=-.085,hips=-4,spine=-3,chest=-5,head=5,hrR=8,hrL=-7,armL=-1,foreL=-3,handL=-4,clT=16,clO=-14,clS=10)),
-           (1.14,dict(x=.055,y=-.07,hips=-3,spine=-2,chest=-4,head=3,hrR=-2,hrL=2,armL=0,foreL=-2,handL=-3,clT=14,clO=-12,clS=8)),
+           (.825,dict(x=-.15,y=-.02,hips=1,spine=1,chest=1,head=-1,hrR=-5,hrL=5,armL=6,foreL=5,handL=4,clT=-14,clO=16,clS=-8,footL=(-.02,.01,2,0))),
+           (HIT,dict(x=-.16,y=-.06,hips=-3,spine=-2,chest=-4,head=4,hrR=5,hrL=-5,armL=22,foreL=11,handL=4,clT=-4,clO=5,clS=0,footL=(0,0,0,0),footR=(0,0,0,0))),
+           (.94,dict(x=-.12,y=-.07,hips=-4,spine=-3,chest=-5,head=5,hrR=8,hrL=-7,armL=24,foreL=11,handL=2,clT=3,clO=-2,clS=4)),
+           (1.14,dict(x=-.13,y=-.06,hips=-3,spine=-2,chest=-4,head=3,hrR=-2,hrL=2,armL=20,foreL=10,handL=2,clT=2,clO=-1,clS=3)),
            (out,dict(x=-.07,y=-.0,hips=3,spine=2,chest=4,head=-2,hrR=0,hrL=0,armL=10,foreL=6,handL=4,clT=4,clO=-4,footL=(-.08,.04,4,0)))]
         c=[(out,dict(x=.12,y=-.06,hips=-4,spine=-3,chest=-5,head=3,armL=18,foreL=-14,handL=-10,clT=8,clO=-8,pinR=(1,.06,0,0),footL=(.08,.02,0,0),**L0)),
            (out+.17,dict(x=.05,y=-.05,hips=1,spine=1,chest=2,head=-2,hrR=2,hrL=-2,armL=12,foreL=2,handL=4,clT=-4,clO=4,pinR=(1,.02,.02,0),footL=(.04,.03,4,0),pinL=(0,.04,.06,0))),
@@ -94,11 +94,11 @@ def atk2(H,v):
            (.70,dict(x=-.17,y=.09,hips=14,spine=9,chest=16,head=-14,hrR=-11,hrL=10,armR=-15,foreR=-25,handR=-18,armL=114,foreL=38,handL=0,clT=-20,clO=24,clS=-14,**N0)),
            (c1,dict(x=-.03,y=.06,hips=5,spine=3,chest=5,head=-3,hrR=-4,hrL=4,armR=-10,foreR=-14,handR=-10,armL=88,foreL=14,handL=-14,clT=-10,clO=12,**N0))]
         b=[(c1,dict(x=-.16,y=.13,hips=12,spine=8,chest=14,head=-12,hrR=-9,hrL=9,armL=78,foreL=30,handL=14,clT=-14,clO=16,clS=-10,footL=(-.06,.07,8,0),footR=(0,0,0,0))),
-           (.82,dict(x=-.06,y=.06,hips=5,spine=3,chest=6,head=-5,hrR=-6,hrL=6,armL=44,foreL=16,handL=10,clT=-12,clO=14,clS=-8,footL=(-.02,.03,4,0))),
-           (HIT,dict(x=.02,y=-.085,hips=-4,spine=-3,chest=-5,head=5,hrR=7,hrL=-7,armL=0,foreL=-2,handL=-2,clT=4,clO=-4,footL=(0,0,0,0))),
-           (.94,dict(x=.03,y=-.11,hips=-5,spine=-4,chest=-6,head=7,hrR=10,hrL=-9,armL=1,foreL=-3,handL=-6,clT=16,clO=-14,clS=10)),
-           (1.04,dict(x=.03,y=-.085,hips=-4,spine=-3,chest=-5,head=4,hrR=-5,hrL=5,armL=1,foreL=-2,handL=-4,clT=13,clO=-11,clS=8)),
-           (1.24,dict(x=.02,y=-.09,hips=-4,spine=-3,chest=-5,head=3,hrR=2,hrL=-2,armL=0,foreL=-2,handL=-4,clT=12,clO=-10,clS=7)),
+           (.82,dict(x=-.10,y=.06,hips=5,spine=3,chest=6,head=-5,hrR=-6,hrL=6,armL=44,foreL=16,handL=10,clT=-12,clO=14,clS=-8,footL=(-.02,.03,4,0))),
+           (HIT,dict(x=-.16,y=-.075,hips=-4,spine=-3,chest=-5,head=5,hrR=7,hrL=-7,armL=27,foreL=10,handL=2,clT=-3,clO=4,footL=(0,0,0,0))),
+           (.94,dict(x=-.12,y=-.095,hips=-5,spine=-4,chest=-6,head=7,hrR=10,hrL=-9,armL=32,foreL=11,handL=0,clT=3,clO=-2,clS=4)),
+           (1.04,dict(x=-.12,y=-.075,hips=-4,spine=-3,chest=-5,head=4,hrR=-5,hrL=5,armL=30,foreL=10,handL=0,clT=3,clO=-1,clS=4)),
+           (1.24,dict(x=-.12,y=-.08,hips=-4,spine=-3,chest=-5,head=3,hrR=2,hrL=-2,armL=25,foreL=9,handL=1,clT=2,clO=-1,clS=3)),
            (out,dict(x=-.08,y=.0,hips=3,spine=2,chest=4,head=-2,hrR=0,hrL=0,armL=12,foreL=8,handL=4,clT=4,clO=-4,footL=(-.08,.04,4,0)))]
         c=[(out,dict(x=.12,y=-.06,hips=-4,spine=-3,chest=-5,head=3,armL=18,foreL=-14,handL=-10,clT=8,clO=-8,pinR=(1,.06,0,0),footL=(.08,.02,0,0),**L0)),
            (out+.18,dict(x=.05,y=-.05,hips=1,spine=1,chest=2,head=-2,hrR=2,hrL=-2,armL=12,foreL=2,handL=4,clT=-4,clO=4,pinR=(1,.02,.02,0),footL=(.04,.03,4,0),pinL=(0,.04,.06,0))),
@@ -119,8 +119,8 @@ def atk2(H,v):
        (.52,dict(x=-.08,y=.07,hips=6,spine=4,chest=11,head=-10,hrR=-9,hrL=8,armL=92,foreL=48,handL=14,clT=-16,clO=18,**N0)),(.70,dict(x=-.09,y=.08,hips=7,spine=4,chest=12,head=-11,hrR=-10,hrL=9,armL=102,foreL=54,handL=16,clT=-20,clO=22,**N0)),
        (c1,dict(x=.0,y=.06,hips=2,spine=1,chest=3,head=-2,hrR=2,hrL=-2,armL=74,foreL=28,handL=4,clT=-10,clO=12,**N0))]
     b=[(c1,dict(x=-.10,y=.10,hips=6,spine=4,chest=10,head=-8,hrR=-8,hrL=8,armL=56,foreL=28,handL=16,clO=18,**Rp)),(.82,dict(x=-.04,y=.05,hips=3,spine=2,chest=4,head=-3,hrR=-5,hrL=5,armL=30,foreL=14,handL=10,clO=15,**Rp)),
-       (HIT,dict(x=.03,y=-.07,hips=-3,spine=-2,chest=-4,head=4,hrR=7,hrL=-7,armL=-2,foreL=-2,handL=-2,clO=-4,**Rp)),(.95,dict(x=.04,y=-.095,hips=-4,spine=-3,chest=-5,head=5,hrR=10,hrL=-9,armL=-3,foreL=-4,handL=-6,clO=-14,**Rp)),(1.05,dict(x=.03,y=-.07,hips=-3,spine=-2,chest=-4,head=3,hrR=-5,hrL=5,armL=-2,foreL=-3,handL=-4,clO=-11,**Rp)),
-       (1.26,dict(x=.03,y=-.075,hips=-3,spine=-2,chest=-4,head=2,hrR=2,hrL=-2,armL=-2,foreL=-3,handL=-4,clO=-10,**Rp)),(out,dict(x=-.03,y=.0,hips=1,chest=2,head=-1,armL=6,foreL=4,handL=3,clO=0,**Rp))]
+       (HIT,dict(x=.03,y=-.07,hips=-3,spine=-2,chest=-4,head=4,hrR=7,hrL=-7,armL=4,foreL=4,handL=2,clO=0,**Rp)),(.95,dict(x=.04,y=-.095,hips=-4,spine=-3,chest=-5,head=5,hrR=10,hrL=-9,armL=5,foreL=4,handL=0,clO=-5,**Rp)),(1.05,dict(x=.03,y=-.07,hips=-3,spine=-2,chest=-4,head=3,hrR=-5,hrL=5,armL=4,foreL=4,handL=0,clO=-4,**Rp)),
+       (1.26,dict(x=.03,y=-.075,hips=-3,spine=-2,chest=-4,head=2,hrR=2,hrL=-2,armL=4,foreL=3,handL=0,clO=-4,**Rp)),(out,dict(x=-.03,y=.0,hips=1,chest=2,head=-1,armL=6,foreL=4,handL=3,clO=0,**Rp))]
     c=[(out,dict(x=.02,y=-.05,chest=-2,head=2,armL=14,foreL=8,handL=6,clT=6,clO=-6,**Rp,**L0)),(out+.17,dict(x=.01,y=-.03,chest=1,head=-1,armL=9,foreL=5,handL=4,**Rp,pinL=(0,0,.05,0))),(out+.34,dict(y=-.04,chest=-1,head=1,armL=0,foreL=0,handL=0,clT=4,clO=-4,**Rp,**L1)),(T,E(**Rp,**L1))]
     return T,segs,play(H,segs,[a,b,c]),dict(snap=.72,hit=HIT)
 # ================= ③ 신호 삼키기: 웅크려 뿔을 떨며 빨아들이다가, 고개를 젖히고 온몸을 부풀려 되토한다 =================
