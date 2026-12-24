@@ -11,4 +11,6 @@
  messenger:{name:'숨이 끊긴 전령의 그림자',zone:'dist05',glb:'assets/r1590/dist05-boss-messenger.glb',fit:2.32,pace:.9,size:/mb-dist05/,melee:['atk1','atk2'],cast:'cast',box:6.4,mid:1.3,tight:3.9,max:1536,ash:[2.35,1.05],hold:3.8,gone:'saturate(.92) contrast(1.03)'},
  // 병원 심부의 집도의(R1823): 등에서 돋은 뼈 팔 넷이 저마다 따로 논다. 파고들어 긋기, 모아 찌르기, 뒤 팔을 부채처럼 펴기
  deepsurgeon:{name:'병원 심부의 집도의',zone:'ep1a08',old:'r1322c:surgeon',glb:'assets/r1590/ep1a08-boss-deep-surgeon.glb',fit:2.38,pace:.92,size:/462-hospital-deep-surgeon/,melee:['atk1','atk2'],cast:'cast',box:5.8,mid:1.25,tight:3.5,max:1536,ash:[2.5,1.1],hold:3.9,gone:'saturate(.92) contrast(1.03)'},
+ // 중독을 부르는 주사기 환영체(R1824): 두 손으로 쥔 큰 주사기, 땅에 닿지 않는 몸(발 없음). 화살처럼 찌르기, 거꾸로 쥐고 내리꽂기, 밀대를 누르면 약물이 실제로 줄어든다, 빈 옷이 주사기 위로 내려앉는 끝
+ syringewraith:{name:'중독을 부르는 주사기 환영체',zone:'ep1a09',old:'r1322c:syringe',glb:'assets/r1590/ep1a09-boss-syringe-wraith.glb',fit:2.69,pace:.9,size:/002-syringe-apparition/,melee:['atk1','atk2'],cast:'cast',box:6.4,mid:1.45,tight:4.2,max:1536,ash:[2.35,1.05],hold:3.8,gone:'saturate(.92) contrast(1.03)'},
 });
