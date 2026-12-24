@@ -1246,7 +1246,10 @@ jobs:
       - name: R1785 hero clones keep their own place, fade and outline (survival skill 2D images) CPU check
         run: node r96/qa/r1785/r1785-cpu-check.cjs && node r96/qa/r1812/r1812-cpu-check.cjs
       - name: R1786 only the controlled hero gets the my-position ring (deployed and summoned heroes do not) CPU check
-        run: node r96/qa/r1786/r1786-cpu-check.cjs
+        run: |
+          node r96/qa/r1786/r1786-cpu-check.cjs
+          node r96/qa/r1787/r1787-cpu-check.cjs
+          node r96/qa/r1787/r1787-ring-cpu-check.cjs
       - name: R1790 mood overlays blend with the scene instead of veiling it CPU check
         run: node r96/qa/r1790/r1790-cpu-check.cjs
       - name: R1725 target name placement always ends (page freeze) CPU check
