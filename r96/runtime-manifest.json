@@ -34784,8 +34784,8 @@
     },
     {
       "path": "assets/r1590/ep1a08-boss-deep-surgeon.glb",
-      "bytes": 1447368,
-      "sha256": "f21243ed3f717e14d9c04709ec54113f86ff098461c559225dbe32fee6eb3a4e"
+      "bytes": 1447320,
+      "sha256": "1ec51fa1a196baa6b5ca2525833da330437a25def218525c9713310cf893f021"
     },
     {
       "path": "assets/r1590/ep1a08-boss-stabilizer.glb",
@@ -94569,7 +94569,7 @@
     }
   ],
   "fileCount": 18913,
-  "totalBytes": 2568380023,
+  "totalBytes": 2568379975,
   "webHTMLSha256": "8e701c509f5387d4608f44fa0355b97528114ab192163328400a79c1fdc273ec",
   "largest": [
     {
