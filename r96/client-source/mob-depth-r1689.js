@@ -5,13 +5,15 @@
 //  고침(그림만. 판정·AI·이동·저장·이펙트 진하기 그대로): 그리기 직전에, 영웅보다 뒤이면서 영웅과 화면에서 겹치는 몹 몸만 2번 층으로 보낸다.
 //   · 그 몹과 겹치는 더 뒤의 몹도 차례로 함께 보낸다 — 안 그러면 위 층에 남은 뒤 몹이 앞 몹을 덮는다.
 //   · 화면을 보는 판은 위로 갈수록 뒤로 누워 뒷벽에 머리가 묻힌다 → 7대죄 방 가구·R1441 과 같은 곧은 판(r83DoorPlane)에 싣는다.
+//     판은 영웅 바로 뒤(UPRIGHT)까지 당긴다. 제 발 자리에 두면 낮은 벽 뒤에 반쯤 걸친 몹이 영웅과 겹치는 순간 벽에 가려졌다 나왔다 했다
+//     (몹은 늘 벽 위에 보였으므로, 겹치는 동안에도 그 사이의 벽·가구보다 앞이어야 한다). 화면 자리는 그대로다.
 //     영웅과 거의 나란한 몹(깊이 차 UPRIGHT 안)은 제 발 자리의 원래 판이 이미 영웅 몸 뒤로 기울어 그대로 둔다.
 //   · 몹 밑에 먼저 그려지던 제 이펙트(발밑 고리·뒤 빛)는 바닥으로 함께 내린다(R1787 과 같은 규칙). 몹 위 이펙트·글자는 그대로 위에 둔다.
 //  영웅과 겹치지 않는 몹은 건드리지 않는다(조형물·벽과의 앞뒤는 예전 그대로).
 //  끄기: localStorage storyworld.r1689.mobDepth='off'.
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_MOB_DEPTH_R1689__)return;
-const REV='R1689-mob-depth-1',KEY='storyworld.r1689.mobDepth',GAP=.05,UPRIGHT=.45,SAME=.015;
+const REV='R1689-mob-depth-2',KEY='storyworld.r1689.mobDepth',GAP=.05,KEEP=.02,EDGE=4,UPRIGHT=.45,STEP=.004,SAME=.015;/* 들어갈 때 GAP, 나올 때 KEEP: 경계에 선 몹이 장면마다 오르내리지 않게 */
 let on=true;try{on=localStorage.getItem(KEY)!=='off';}catch(_){}
 const stats={frames:0,sunk:0,effects:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.message||e).slice(0,160);};
 const fin=Number.isFinite,G=f=>{try{return f();}catch(_){return null;}};
@@ -20,16 +22,22 @@ function boxOf(c){const p=c.points;if(!Array.isArray(p)||p.length!==4)return nul
 const hits=(a,b)=>a[0]<b[2]&&b[0]<a[2]&&a[1]<b[3]&&b[1]<a[3];
 // R409 가 몹 몸이라고 본 그림 또는 R1377 새 그림. 이미 몸인 것·덧그린 유령·바닥 그림은 뺀다.
 const isBody=c=>c?.kind==='image'&&c.owner?.kind==='enemy'&&c.spatialRole!=='body'&&(c.r1377||c.r409Outlined==='enemy')&&!c.owner.r350&&!c.owner.r409&&c.owner.groundAligned!==true&&!c.owner.r83DoorPlane&&fin(c.owner.x)&&fin(c.owner.y);
-// 순수: 영웅(깊이 line, 화면 상자 box) 뒤에서 겹치는 몹 몸들. 뒤쪽으로 차례로 번진다.
-function behind(commands,line,box){const rest=[];
- for(const c of commands){if(!isBody(c))continue;const d=c.owner.x+c.owner.y;if(d>=line-GAP)continue;const b=boxOf(c);if(b)rest.push({c,d,b});}
+// 순수: 영웅(깊이 line, 화면 상자 box) 뒤에서 겹치는 몹 몸들. 뒤쪽으로 차례로 번진다. was = 바로 앞 장면에 내려가 있던 몹 id
+function behind(commands,line,box,was){const rest=[],wide=[box[0]-EDGE,box[1]-EDGE,box[2]+EDGE,box[3]+EDGE];
+ for(const c of commands){if(!isBody(c))continue;const d=c.owner.x+c.owner.y,old=!!was&&was.has(c.owner.id);if(d>=line-(old?KEEP:GAP))continue;const b=boxOf(c);if(b)rest.push({c,d,b,old});}
  rest.sort((a,b)=>b.d-a.d);const picked=[];
- for(const m of rest)if(hits(m.b,box)||picked.some(p=>hits(p.b,m.b)))picked.push(m);// 앞에서 뒤로 훑으므로 한 번이면 번짐이 끝난다
+ for(const m of rest)if(hits(m.b,m.old?wide:box)||picked.some(p=>hits(p.b,m.b)))picked.push(m);// 앞에서 뒤로 훑으므로 한 번이면 번짐이 끝난다
  return picked;}
-function sink(commands,line,box){const L=behind(commands,line,box);
- for(const {c,d} of L){c.spatialRole='body';const o=c.owner;if(line-d>UPRIGHT)c.owner={...o,r83DoorPlane:{ax:o.x-1,ay:o.y+1,bx:o.x+1,by:o.y-1}};}
- if(L.length)for(const c of commands){const o=c?.owner;if(o?.kind!=='effect'||o.r350||o.groundAligned||c.kind!=='image'&&c.kind!=='fill'&&c.kind!=='stroke')continue;
-  if(L.some(m=>c.order<m.c.order&&Math.abs(o.x-m.c.owner.x)<SAME&&Math.abs(o.y-m.c.owner.y)<SAME)){c.owner={...o,groundAligned:true};stats.effects++;}}
+let was=new Set();
+const cell=v=>Math.floor(v*4);
+function sink(commands,line,box){const L=behind(commands,line,box,was),now=new Set();let n=0;
+ for(const {c,d} of L){c.spatialRole='body';const o=c.owner;if(o.id!==undefined)now.add(o.id);
+  if(line-d>UPRIGHT){const s=(Math.max(d,line-UPRIGHT-STEP*++n)-d)/2,x=o.x+s,y=o.y+s;c.owner={...o,r83DoorPlane:{ax:x-1,ay:y+1,bx:x+1,by:y-1}};}}
+ was=now;
+ if(L.length){const at=new Map();/* 자리로 바로 찾는다: 몹 떼에서 이펙트마다 모두 견주지 않게 */
+  for(const m of L)for(const x of new Set([cell(m.c.owner.x-SAME),cell(m.c.owner.x+SAME)]))for(const y of new Set([cell(m.c.owner.y-SAME),cell(m.c.owner.y+SAME)])){const k=x*4096+y,l=at.get(k);if(l)l.push(m);else at.set(k,[m]);}
+  for(const c of commands){const o=c?.owner;if(o?.kind!=='effect'||o.r350||o.groundAligned||c.kind!=='image'&&c.kind!=='fill'&&c.kind!=='stroke')continue;
+   const l=at.get(cell(o.x)*4096+cell(o.y));if(l&&l.some(m=>c.order<m.c.order&&Math.abs(o.x-m.c.owner.x)<SAME&&Math.abs(o.y-m.c.owner.y)<SAME)){c.owner={...o,groundAligned:true};stats.effects++;}}}
  stats.sunk+=L.length;return L.length;}
 function frame(commands){if(!on||!Array.isArray(commands)||typeof player!=='object'||!player||player.visible===false||typeof room!=='object'||!room||!fin(player.x+player.y))return 0;
  if(G(()=>window.__STORYWORLD_HWANDO3D_R1302__.on())!==true)return 0;// 2D 영웅은 몹과 같은 층이라 원래 순서가 맞다
