@@ -71,7 +71,10 @@ const enemyById=id=>{try{return (room?.enemies||[]).find(e=>String(e.id)===id)||
 const baseName=n=>String(n||'').replace(/\s*·\s*짙은 형상$/,'').replace(/^중간보스\s*·\s*/,'').replace(/\s+(후속 증원|우두머리|증원|추격대)$/,'').trim();
 const kindOfPath=p=>{const s=String(p||'');if(!s||/^r409/.test(s)&&!/:u:/.test(s))return null;for(const id in KINDS)if(KINDS[id].test.test(s))return id;return null;};
 const memo=new Map();// enemyId → kind | ''
-function enemyKind(id,rows){if(memo.has(id))return memo.get(id);const e=enemyById(id);if(!e||e.boss)return null;
+// R1810: 피로 꿰맨 전령은 새 3D(r1410:stitchedHerald)가 켜져 있으면 넘겨준다. 켜짐은 지역마다 달라 기억하지 않고, 쓰러져 목록에서 빠지면 살아 있을 때의 종류를 r1410 에 묻는다.
+const handed=id=>{const e=enemyById(id);return (e?!e.boss&&baseName(e.name)==='피로 꿰맨 전령':window.__STORYWORLD_MOB3D_R1410__?.kindOf?.(id)==='stitchedHerald')&&window.__STORYWORLD_MOB_DIM_R1385__?.use?.('r1410','stitchedHerald',false)===true;};
+function enemyKind(id,rows){const k=enemyKind0(id,rows);return k==='twinned'&&handed(id)?null:k;}
+function enemyKind0(id,rows){if(memo.has(id))return memo.get(id);const e=enemyById(id);if(!e||e.boss)return null;
  let k=null;for(const c of rows){k=kindOfPath(c.sourcePath);if(k)break;}
  if(!k)k=BY_NAME.get(baseName(e.name))||null;
  memo.set(id,k||'');return k;}

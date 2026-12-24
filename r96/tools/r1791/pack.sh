@@ -1,6 +1,3 @@
-#!/bin/sh
-# raw.glb -> 게임용(동작 줄이기 → 안 쓰는 것 빼기 → webp → meshopt). 쓰는 법: pack.sh raw.glb out.glb [gltf-transform 자리]
-set -e
-G=${3:-gltf-transform}; T=$(mktemp -d)
-"$G" resample "$1" "$T/a.glb"; "$G" prune "$T/a.glb" "$T/b.glb"; "$G" webp "$T/b.glb" "$T/c.glb" --quality "${Q:-88}"; "$G" meshopt "$T/c.glb" "$2" --level medium
-rm -rf "$T"; ls -l "$2"
+# raw.glb -> 게임용
+cd /tmp/w/gt; G=node_modules/.bin/gltf-transform; I=/tmp/w/rt/t/raw.glb
+$G resample $I a.glb >/dev/null && $G prune a.glb b.glb >/dev/null && $G webp b.glb c.glb --quality ${Q:-88} >/dev/null && $G meshopt c.glb out.glb --level medium >/dev/null; ls -la raw.glb a.glb c.glb out.glb 2>/dev/null

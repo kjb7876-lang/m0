@@ -1,4 +1,5 @@
 """R1809 수렁 주문사 — 2D 원화(R1395 051) 그대로의 입체. 앞 +Z, 지팡이 꼭대기 약 1.88m, 두건 약 1.60m, 옷자락 끝은 바닥에서 약 .2m 떠 있다"""
+import os,sys;sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../r1806'))   # 조각·물감·굽기 도구는 r1806 것을 같이 쓴다
 from lib import *
 from sw import SW
 D_=math.radians
