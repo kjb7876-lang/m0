@@ -7,4 +7,6 @@
  cultseal:{name:'교주의 인장',zone:'last302',room:r=>!!r.samongR103,glb:'assets/r1590/last302-boss-cult-seal.glb',fit:2.56,pace:.9,size:/1394\/04-cult-seal/,melee:['atk1','atk2'],cast:'cast',box:5.4,mid:1.25,tight:3.4,max:1536,ash:[2.35,1.05],hold:3.8,gone:'saturate(.95) contrast(1.03)'},
  // 90 상대 초인(사몽 S-06 디스토피아). 머리 둘레를 도는 눈알 열두 개는 저마다 제 뼈를 가지고, 쓰러질 때 하나씩 떨어진다
  rivalsuper:{name:'상대 초인',zone:'u201',room:r=>!!r.samongR103,glb:'assets/r1590/u201-boss-rival-superhuman.glb',fit:2.5,pace:.9,size:/1464\/b1-rival-superhuman/,melee:['atk1','atk2'],cast:'cast',box:5.4,mid:1.2,tight:3.4,max:1536,ash:[2.35,1.05],hold:3.8,gone:'saturate(.95) contrast(1.03)'},
+ // 92 총지배인(사몽역행 RB 맘몬의 만찬). 부채를 던지면 지폐 아홉 장이 저마다 제 뼈로 날고, 장부는 손을 떠나 바닥에 눕는다. 이야기 방의 '… 총지배인 · 맘몬' 과는 이름과 방으로 갈린다
+ grandmanager:{name:'총지배인',zone:'ep1b06',room:r=>!!r.samongR103,glb:'assets/r1590/ep1b06-boss-general-manager.glb',fit:2.28,pace:.9,size:/1395\/013-mammon-adult-general-manager/,melee:['atk1','atk2'],cast:'cast',box:5.4,mid:1.2,tight:3.4,max:1536,ash:[2.35,1.05],hold:3.8,gone:'saturate(.95) contrast(1.03)'},
 });

@@ -7,4 +7,6 @@ module.exports={
  cultseal:{name:'교주의 인장',dream:true,zones:['last302'],glb:'assets/r1590/last302-boss-cult-seal.glb',sha:'6cb0a80f21304f74b770431622259c9c7003db29d88a4f9b3654ab61b4cf3620',max:9e5,art:'assets/r1394/04-cult-seal/walk_side6.webp',def:true,feet:true,foot:'ft',side:true,melee:['atk1','atk2'],hold:3.8,strike:{S:'0,1,2,4,6,15',F:'0,1,2,4,7,15'},fall:{'옆':'0,1,2,3,4,14,15','앞':'0,1,2,3,4,14,15','뒤':'0,1,10,11,12,14'}},
  // R1947 상대 초인(순서표 90, 사몽 S-06 디스토피아)
  rivalsuper:{name:'상대 초인',dream:true,zones:['u201'],glb:'assets/r1590/u201-boss-rival-superhuman.glb',sha:'106cc8a812b01905d923f6c01705fbfdf45dd89d4832625402e5d024d4a41905',max:1.6e6,art:'assets/r1464/b1-rival-superhuman/walk_side6.webp',def:true,feet:true,foot:'ft',side:true,melee:['atk1','atk2'],hold:3.8,strike:{S:'0,3,13',F:'0,6,14'},fall:{'옆':'0,12,15','앞':'0,12,15','뒤':'0,12,15'}},
+ // R1948 총지배인(순서표 92, 사몽역행 RB 맘몬의 만찬)
+ grandmanager:{name:'총지배인',dream:true,zones:['ep1b06'],glb:'assets/r1590/ep1b06-boss-general-manager.glb',sha:'01d089a27e408bac042f25cb8468c41a95f980aaa451df062ec10738f90caba8',max:1.1e6,art:'assets/r1395/013-mammon-adult-general-manager/walk_side6.webp',def:true,feet:true,foot:'ft',side:true,melee:['atk1','atk2'],hold:3.8,strike:{S:'0,5,6,11,14',F:'0,7,10,14'},fall:{'옆':'0,1,14,15','앞':'0,1,14,15','뒤':'0,1,14,15'}},
 };
