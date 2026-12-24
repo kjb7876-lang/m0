@@ -54,6 +54,9 @@ EXTRA['r1410:bileCrescent']='3d';// R2009 끓어오르는 검은 소화액 새 3
 EXTRA['r1410:heelBlade']='3d';// R2011 붉은 하이힐 칼날 새 3D
 EXTRA['r1410:lipstickSlug']='3d';// R2012 공중을 가르는 립스틱 탄환 새 3D
 EXTRA['r1410:hexSubject']='3d';// R2025 육망성의 흑마술 실험체 새 3D
+EXTRA['r1410:warHoundNew']='3d';// R2032 전쟁기계사냥개 새 3D
+EXTRA['r1410:sealLock']='3d';// R2035 복종 봉인구 새 3D
+EXTRA['r1410:trenchEcho']='3d';// R2033 참호 공명기사 새 3D
 const TABLE=Object.assign({},EXTRA,typeof base.table89==='function'?base.table89():{},SUPERSEDE);
 const HAS3D=new Set(Object.keys(TABLE).filter(k=>TABLE[k]==='3d').map(k=>k.split(':')[0]));
 const zone=()=>{try{return typeof room==='object'&&room?String(room.id||''):'';}catch(_){return '';}};

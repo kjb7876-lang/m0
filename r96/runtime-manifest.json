@@ -41778,9 +41778,24 @@
       "sha256": "74ce7ba720756cd036c558bbba6e7f0cb5813a5a5c997526c390021a6ab8d8a6"
     },
     {
+      "path": "assets/r2032/u201-war-machine-hound.glb",
+      "bytes": 341748,
+      "sha256": "629052ad924c0624985febfad2e0953cbb6cd1aca42777f99585ad873c4527e0"
+    },
+    {
+      "path": "assets/r2033/u201-trench-echo-knight.glb",
+      "bytes": 334368,
+      "sha256": "cad50508dc99fc71e893d97e3d744e1f977b19d17e9a2643a415e6da49c4800e"
+    },
+    {
       "path": "assets/r2034/u202-mechanized-oblivion-spider.glb",
       "bytes": 399528,
       "sha256": "944071970f16eb70874ae08e37d1da83f9cda5df51633ec2c98b44a545169f98"
+    },
+    {
+      "path": "assets/r2035/u202-obedience-seal-lock.glb",
+      "bytes": 279300,
+      "sha256": "df9d6e4a820746d14d87a124db76b76c3eda76c5b549798253327cdc2507c855"
     },
     {
       "path": "assets/r2036/u202-prison-echo-knight.glb",
@@ -94989,8 +95004,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 74618,
-      "sha256": "072445770ead93c0f077198765ad448c1615b864d4e6eab8d953958a1bf4c0f5"
+      "bytes": 75119,
+      "sha256": "befd60df0310550ae0b3f0b94e83eb28fc44fe2084a8189a196b2b73f6587d9c"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -95014,8 +95029,8 @@
     },
     {
       "path": "mob-3d-r1317.js",
-      "bytes": 33603,
-      "sha256": "29d5a6f96390e75f4165c79d3064d89dbc93ad3f7b3c1b3af73610ff9f8edb98"
+      "bytes": 33626,
+      "sha256": "1315df1372a852ec7ca359c6075ee9e72711b5c118691e3c1c9f19cef9163ddd"
     },
     {
       "path": "mob-3d-r1322.js",
@@ -95309,8 +95324,8 @@
     },
     {
       "path": "mob3d-master-r1396.js",
-      "bytes": 25077,
-      "sha256": "5fbd7e18864a9c8fff4969452ede831ed4c26b54d9731c0f6fd83d1f8c5495e4"
+      "bytes": 25276,
+      "sha256": "377c09982da9920c70dd764347dfe31006b80d93251974c8f3d37d4e76b9feff"
     },
     {
       "path": "mobile-bonus-r286.js",
@@ -96993,8 +97008,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 19398,
-  "totalBytes": 2645159660,
+  "fileCount": 19401,
+  "totalBytes": 2646115799,
   "webHTMLSha256": "5a32df6030382cf17f0781ae8104ca49934e2c65ec5bd19c76b66e28396ecca3",
   "largest": [
     {

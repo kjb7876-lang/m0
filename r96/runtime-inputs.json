@@ -18608,7 +18608,10 @@
     "assets/r2009/ep1b04-black-digestive-fluid.glb",
     "assets/r2011/ep1b05-crimson-heel-blade.glb",
     "assets/r2012/ep1b05-lipstick-bullet.glb",
-    "assets/r2025/ep1b08-hexagram-black-magic-subject.glb"
+    "assets/r2025/ep1b08-hexagram-black-magic-subject.glb",
+    "assets/r2032/u201-war-machine-hound.glb",
+    "assets/r2033/u201-trench-echo-knight.glb",
+    "assets/r2035/u202-obedience-seal-lock.glb"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -19683,5 +19686,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "e6c98c8f521c2c8d080acd6fbc3cad6d102af443519cd3191938ca2a3d18c313"
+  "runtimeManifestSHA256": "138adfab93a129696f8b1e61dc396a5dfc90500dd7b260b142c587f51a8b00a7"
 }
