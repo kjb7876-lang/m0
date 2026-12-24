@@ -8,11 +8,11 @@ const SRC=rd(path.join(R,'client-source',ENGINE)),SC=SCENES.map(f=>rd(path.join(
 const CANON=rd(path.join(R,'client-source','story-canon-r106-data.js'));
 ok('engine file exists',!!SRC);ok('scene files exist',SC.every(Boolean));
 if(!SRC||!SC.every(Boolean)){console.log(`R880 CPU ${pass}/${total}`);process.exit(1);}
-// 이미 영상·컷신이 있는 곳과 다른 작업 몫(맘몬)은 넣지 않는다
-const EXCLUDED=['dist00','ep1a09b','ep1a10','ep1a11','last301','last302','ep1b06','ep1b06b'];
+// 이미 영상·컷신이 있는 곳은 넣지 않는다
+const EXCLUDED=['dist00','ep1a09b','ep1a10','ep1a11','last301','last302'];
 const BATCH1=['dist01','dist02','dist03','dist04','dist05','dist06','ep1a08','ep1a09','last304','last305','last303'];
-// 둘째 묶음(R882): 2부. 맘몬(ep1b06·ep1b06b)은 빼고 여덟 곳
-const BATCH2=['ep1b01','ep1b02','ep1b03','ep1b04','ep1b05','ep1b07','ep1b08','ep1b09'],BATCH3=['u201','u202','u204','u205','u206','u203'],BATCH4=['kair01','kair04','kair05','kair06','kair07','kair08','kair09','kair10','kair02','kair03'],BATCH5=['hando01','hando02','hando03','murder01','murder02','murder04','murder03'],BATCH6=['cult01','cult02','cult05','cult06','cult03','cult04'],BATCH7=['dreamRest','restEp1b','restU2','restLast3','restKairo','restHando'],ALL=[...BATCH1,...BATCH2,...BATCH3,...BATCH4,...BATCH5,...BATCH6,...BATCH7];// 셋째 묶음(R883): 3부 여섯 곳 · 넷째 묶음(R884): 5부 열 곳
+// 둘째 묶음(R882): 2부 열 곳. 맘몬 두 곳(ep1b06·ep1b06b)은 R2184(사용자 2026-12-24 12:32Z)에서 더함
+const BATCH2=['ep1b01','ep1b02','ep1b03','ep1b04','ep1b05','ep1b06','ep1b06b','ep1b07','ep1b08','ep1b09'],BATCH3=['u201','u202','u204','u205','u206','u203'],BATCH4=['kair01','kair04','kair05','kair06','kair07','kair08','kair09','kair10','kair02','kair03'],BATCH5=['hando01','hando02','hando03','murder01','murder02','murder04','murder03'],BATCH6=['cult01','cult02','cult05','cult06','cult03','cult04'],BATCH7=['dreamRest','restEp1b','restU2','restLast3','restKairo','restHando'],ALL=[...BATCH1,...BATCH2,...BATCH3,...BATCH4,...BATCH5,...BATCH6,...BATCH7];// 셋째 묶음(R883): 3부 여섯 곳 · 넷째 묶음(R884): 5부 열 곳
 // ---- 가짜 DOM: 속성 값을 모두 적어 둔다 ----
 function fakeDom(){const attrs=[];let made=0;const byId=new Map();
  const node=tag=>{const n={tagName:tag,children:[],attrs:{},style:{setProperty(k,v){n.style[k]=v;},removeProperty(){} },dataset:{},listeners:{},parentNode:null,textContent:'',hidden:false,
