@@ -2,5 +2,5 @@
 from canine import *
 import model as m
 G=Gait(m.R,rest=dict(BR=(0,0,.12,0),BL=(0,0,-.34,24),FR=(0,0,-.18,14),FL=(0,0,.28,-4),hip=(0,-.02,0),nek=(-7,0,0),hed=(-6,0,0),t0=(11,0,0),t1=(3,0,0)),tails={'t':dict(ph=0.,amp=.85,up=.25)})
-A=G.pounce(rz=.24,ry=.13,pit=-12,reach=.72,rh=.68,crouch=.075,land=.08,b=.7);CLIP=G.clips(G.idle(3.0,look=.8,low=-.005),G.walk(.98,.52,.12,drop=-.015,sway=1.1,trot=False),A,G.hit(),G.die(h=.24,hp=-40,side=1,roll=68));LOG,LIFT=G.LOG,G.LIFT
+A=G.pounce(rz=.11,ry=.17,pit=-25,reach=.70,rh=.86,crouch=.075,land=.08,b=.7);CLIP=G.clips(G.idle(3.0,look=.8,low=-.005),G.walk(.98,.52,.12,drop=-.015,sway=1.1,trot=False),A,G.hit(),G.die(h=.18,hp=-14,side=-1,roll=70));LOG,LIFT=G.LOG,G.LIFT
 def author(R,v=True):return G.Q.author(CLIP,v)
