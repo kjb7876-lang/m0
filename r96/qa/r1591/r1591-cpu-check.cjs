@@ -2,7 +2,7 @@
 //  사용자 2026-12-23 "타락천사 새 3d퀄리티 좋네 저런식으로하면됨" → 같은 방식의 다음 보스. 기본으로 켤지는 보스마다 사용자가 정한다(정하기 전에는 설정에서 3D 를 고른 사람에게만).
 //  발록·루시퍼는 사용자 2026-12-24 결정("발록·루시퍼만 켜기")으로 정한 적이 없으면 새 3D 로 나온다.
 'use strict';
-const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),{stage,ROOT,RT,SRC}=require('../r1590/stage.cjs');
+const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),{stage,ROOT,RT,SRC,KINDS}=require('../r1590/stage.cjs');
 let n=0,fail=0;const ok=(c,m,x)=>{n++;if(!c)fail++;console.log((c?'ok  ':'FAIL')+' '+m+(x===undefined?'':' '+JSON.stringify(x)));};
 const KEY='storyworld.r1396.mob3d',dt=1/60,BODY='body:b1',OVER='r448:over:body:b1',has=(l,k)=>l.includes(k),ON={[KEY]:'on'},OFF={[KEY]:'off'};
 /** 보스 표: zones 나오는 지역, def 정한 적이 없을 때 3D 인가(사용자 결정), feet 디딤발이 있는 몸, hold 쓰러진 뒤 남아 있는 시간, hover 늘 떠 있는 높이(m), dark 단계가 넘어가면 검게 물드는 몸, drop 쓰러질 때 몸보다 먼저 땅에 떨어지는 뼈 */
@@ -11,11 +11,15 @@ const B={
  lucifer:{name:'루시퍼 · 가면 벗은 초천사',zones:['ep1a11'],glb:'assets/r1590/ep1a11-boss-lucifer.glb',sha:'90db364f87c6f94ca69d8268388b09ab9924459c44432fb64038a1a4a3c0f30e',max:1.1e6,art:'assets/r1395/003-lucifer-unmasked-first-angel/walk_down4.webp',old:['r1382','lucifer'],def:true,feet:false,melee:['atk1','atk2'],hold:3.7,hover:.22,dark:true,strike:{S:'0,2',F:'0,8,10'},kneel:'0,2',turnF:'0,3,7,9|0,1|0,2'},
  rootkeeper:{name:'뿌리의 문지기',zones:['dist00'],glb:'assets/r1590/dist00-boss-rootkeeper.glb',sha:'b15b54a04220499695a20e96967238ab5e3cdc5d5fe757da5e53bf92d61ab13e',max:1.25e6,art:'assets/r1395/455-root-gatekeeper/walk_down4.webp',def:true,drop:'halo',feet:true,foot:'ft',side:true,melee:['atk1','atk2'],hold:3.8,strike:{S:'0,2,10',F:'0,5,10'},fall:{'옆':'0,3,10','앞':'0,5,10','뒤':'0,8,11'},roots:true},
  swamplord:{name:'늪의 뿔악마 군주',zones:['dist02'],glb:'assets/r1590/dist02-boss-swamplord.glb',sha:'ef048d7e564b0ebc39f278028fe0fd7d93a91526a5832ad5c22618f22a5fc751',max:1.6e6,art:'assets/r1395/456-horned-swamp-lord/walk_down4.webp',def:true,feet:true,foot:'ft',side:true,melee:['atk1','atk2'],hold:3.8,strike:{S:'0,3',F:'0,7'},fall:{'옆':'0,11','앞':'0,7','뒤':'0,10'},roots:true},
- violetangel:{name:'보라검천사',zones:['dist01'],glb:'assets/r1590/dist01-boss-violet-angel.glb',sha:'43391bc17cf4b1c4a208fbbdc8348f3a514cccef2aac7f2d23e1618f15166385',max:1.3e6,art:'assets/r1395/001-violet-sword-pursuer-angel/walk_side6.webp',old:['r1410','violetAngel'],def:true,drop:'halo',feet:true,foot:'ft',side:true,melee:['atk1','atk2'],hold:3.8,strike:{S:'0,3,10',F:'0,6,11'},fall:{'옆':'0,3,10','앞':'0,6,11','뒤':'0,8,12'}}
+ violetangel:{name:'보라검천사',zones:['dist01'],glb:'assets/r1590/dist01-boss-violet-angel.glb',sha:'ba7e68f92301d63dd3fa59f0f5a45a76c63300981244505362b8bc05e7050554',max:1.3e6,art:'assets/r1395/001-violet-sword-pursuer-angel/walk_side6.webp',old:['r1410','violetAngel'],def:true,drop:'halo',feet:true,foot:'ft',side:true,melee:['atk1','atk2'],hold:3.8,strike:{S:'0,3,10',F:'0,6,11'},fall:{'옆':'0,3,10','앞':'0,6,11','뒤':'0,8,12'}},
+ bloodhunter:{name:'핏빛 수호로 추격자',zones:['dist03'],glb:'assets/r1590/dist03-boss-bloodhunter.glb',sha:'560af00f8bfe536fb09dda37e9a1ae398574dfc090aa3921beff8a9afad14ba2',max:1.5e6,art:'assets/r1395/458-crimson-path-pursuer/walk_side6.webp',def:true,feet:true,foot:'ft',side:true,melee:['atk1','atk2'],hold:3.8,strike:{S:'0,3',F:'0,6'},fall:{'옆':'0,10','앞':'0,10','뒤':'0,9'}}
 };
+// 부별 표(R1821): 보스 줄은 kinds/ 의 제 부 파일에 적는다. ONLY=이름표,… 로 몇 보스만 볼 수 있다
+for(const f of fs.readdirSync(path.join(__dirname,'kinds')).filter(f=>f.endsWith('.cjs')).sort())Object.assign(B,require(path.join(__dirname,'kinds',f)));
+const ONLY=(process.env.ONLY||'').split(',').filter(Boolean);if(ONLY.length)for(const k of Object.keys(B))if(!ONLY.includes(k))delete B[k];
 const room=z=>({id:z,layer:'STORY',enemies:[]});
 (async()=>{
- const src=fs.readFileSync(SRC,'utf8'),man=['runtime-inputs.json','runtime-manifest.json'].map(j=>fs.readFileSync(path.join(ROOT,'r96',j),'utf8')),ver=fs.readFileSync(path.join(ROOT,'scripts/verify-r96-public.py'),'utf8');
+ const src=[SRC,...KINDS].map(f=>fs.readFileSync(f,'utf8')).join('\n'),man=['runtime-inputs.json','runtime-manifest.json'].map(j=>fs.readFileSync(path.join(ROOT,'r96',j),'utf8')),ver=fs.readFileSync(path.join(ROOT,'scripts/verify-r96-public.py'),'utf8');
  ok(fs.readFileSync(path.join(ROOT,'.github/workflows/pages.yml'),'utf8').includes('qa/r1591/r1591-cpu-check.cjs'),'배포 검사 목록');ok(ver.includes("assets/r1590/"),'공개 확인 목록에 모델 자리');
  for(const [kid,k] of Object.entries(B)){const t=m=>k.name.split(' ')[0]+': '+m,open=async(o={},b={})=>{const S=await stage({kid,room:room(o.zone||k.zones[0]),storage:ON,...o}),e=S.boss({name:k.name,...b});const d=S.draw;S.draw=(q,x,y={})=>d(q,x,{path:k.art,...y});return {S,e,vis:()=>!!S.card()?.visible};};
   // ① 파일
@@ -78,7 +82,7 @@ const room=z=>({id:z,layer:'STORY',enemies:[]});
    const idle=up('gnd');L.alt=1;const a={elapsed:0,angle:r,shape154:{windup:.8}};e.attack=a;let before=-1,peak=-1;for(let i=0;i<78;i++){a.elapsed+=dt;S.draw(dt,e);const y=up('gnd');if(a.elapsed<.72)before=Math.max(before,y);else peak=Math.max(peak,y);}e.attack=null;for(let i=0;i<150;i++)S.draw(dt,e);const end=up('gnd');ok(idle<.45&&before<.45&&peak>.9&&end<.45,t(v+'에서 내리치면 그 순간에만 뿌리가 솟음'),[idle,before,peak,end].map(x=>+x.toFixed(2)));}
   // ⑦ 지역을 떠나면 그래픽 메모리를 모두 돌려줌
   {const {S,e,vis}=await open();await S.ready(e);S.draw(dt,e);const L=S.live(),own=[L.mesh.geometry,L.mat.map,L.mat,L.rt,...['sm','fe','gr','fi','li'].map(q=>L[q]?.mesh?.geometry).filter(Boolean)];let gone=0;for(const o of own)o.addEventListener('dispose',()=>gone++);S.W.room=room('restLast2');for(let i=0;i<45;i++){S.W.time+=1;S.pump();}ok(gone===own.length&&!S.live(),t('떠나고 얼마 뒤 모두 돌려줌'),[gone,own.length]);S.W.room=room(k.zones[0]);const e2=S.boss({name:k.name});ok(await S.ready(e2)&&!has(S.draw(dt,e2),BODY)&&vis(),t('다시 들어오면 또 3D'));}
-  {const {S,e}=await open({fetchFail:99});for(let i=0;i<60;i++){S.W.time+=1;S.draw(dt,e);await new Promise(r=>setImmediate(r));}ok(has(S.draw(dt,e),BODY)&&S.log.fetch<=4,t('모델을 끝내 못 받으면 2D 그대로'),S.log.fetch);}
+  {const {S,e}=await open({fetchFail:99});for(let i=0;i<60;i++){S.W.time+=1;S.draw(dt,e);await new Promise(r=>setImmediate(r));}const G=S.log.got;ok(has(S.draw(dt,e),BODY)&&G[k.glb]>=1&&Object.values(G).every(q=>q<=3),t('모델을 끝내 못 받으면 2D 그대로, 받기는 모델마다 세 번까지만(한 지역에 보스가 둘이어도)'),G);}
  }
  // 타락천사 기사는 예전 결정 그대로 기본 3D, 빈틈 자세도 같이 씀
  {const S=await stage({}),e=S.boss();ok(await S.ready(e)&&!has(S.draw(dt,e),BODY),'타락천사 기사는 정한 적이 없어도 3D 그대로');e.r1640Open=S.W.time+1;for(let i=0;i<40;i++)S.draw(dt,e);ok(S.live().pose==='hit','타락천사 기사도 빈틈에 비틀거림',S.live().pose);}

@@ -1,0 +1,6 @@
+# SW-0027(r96/qa/hero-summon-v1/browser.mjs) — R1815 에 맞춰 적 자리와 기대값을 고친 뒤(사용자 2026-12-24 승인)
+#  헤드리스 Chromium + SwiftShader. 이 컨테이너는 root 라 chromiumSandbox 만 false 로 바꾼 사본으로 돌렸다(그 밖은 저장소 파일과 같다).
+통과: desktop-64 7건, compact-96 7건 — exit 0
+ r63BladeSplash {"profile": "compact-96", "fromHit": 1.30, "splashR": 2.16, "fromHero": 3.10, "blade": 2.35}
+헛도는 검사가 아닌지: combat-r118.js 만 '칼의 번짐 제한이 없는' main 판으로 바꿔 돌리면 실패한다
+ AssertionError [ERR_ASSERTION]: R118 follow-up of a blade hit stays within the reach of the blade — exit 1
