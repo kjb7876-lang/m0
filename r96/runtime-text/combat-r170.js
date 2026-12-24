@@ -504,6 +504,25 @@ function unboostChapterBoss(e){
  Object.assign(e,health);e.hp*=.5;
  return true;
 }
+// R1646(사용자 2026-12-24 카드 "이지만 낮추기"): 숨은 보스에 걸려 있던 난이도 체력 배율(R63 이지 .2·노말 .25·하드 .4)이
+// 보스가 나타날 때(summon3) R61 이 체력을 원래 값으로 되돌리면서 풀려, 세 난이도의 보스 체력이 똑같았다.
+// 이지만 노말의 이지/노말 배율(80%)로 낮추고 노말·하드는 지금 숫자를 그대로 둔다. 무한생존은 제 난이도 표를 쓰므로 뺀다.
+// 한 명씩 나오는 시련·수문장·최종 보스(spawnTrial3·spawnCosmic3)는 R63 이 소환 뒤 배율을 다시 걸어 주므로 뺀다(ownTier).
+let ownTier=0;
+function bossBases(r){
+ if(ownTier||window.__STORYWORLD_SURVIVAL_R600__?.active?.())return null;
+ return (r?.enemies||[]).filter(e=>major(e)&&e.hp>0).map(e=>[e,e.difficultyBaseHpR63]);
+}
+function easeSpawnedBosses(rows){
+ const tiers=window.__STORYWORLD_CAMPAIGN_R63R1__?.tiers,normalize=window.__STORYWORLD_HEALTH_R71__?.normalizeBoss;
+ if(!rows||!tiers||!normalize)return;
+ for(const [e,base] of rows){
+  // 배율이 풀리면 R71 이 되돌아온 체력에 맞춰 기준 체력을 부풀린다. 기준이 커진 이지 보스만 고친다.
+  if(e.difficultyFactorR63!==tiers.easy.hp||!(e.difficultyBaseHpR63>base*1.001)||!(e.hp>0))continue;
+  e.difficultyBaseHpR63*=tiers.easy.hp/tiers.normal.hp;
+  normalize(e,'r1646-easy');
+ }
+}
 function stepChapterBoss(r){
  const e=chapterBoss(r);
  if(!e)return;
@@ -699,9 +718,15 @@ try{
   return base.call(this,e,dx,dy,...a);
  };}
  if(typeof summon3==='function'){const base=summon3;summon3=function(...a){
-  const e=chapterBoss(room),reapply=e&&unboostChapterBoss(e);
+  const e=chapterBoss(room),reapply=e&&unboostChapterBoss(e),rows=bossBases(room);
   try{return base.apply(this,a);}
-  finally{if(reapply||e)boostChapterBoss(e);}
+  finally{
+   try{easeSpawnedBosses(rows);}catch(err){fail(err);}
+   if(reapply||e)boostChapterBoss(e);
+  }
+ };}
+ for(const name of ['spawnTrial3','spawnCosmic3'])if(typeof window[name]==='function'){const base=window[name];window[name]=function(...a){
+  ownTier++;try{return base.apply(this,a);}finally{ownTier--;}
  };}
  if(typeof killEnemy==='function'){const base=killEnemy;killEnemy=function(e,...a){
   const r=room,result=base.apply(this,[e,...a]);

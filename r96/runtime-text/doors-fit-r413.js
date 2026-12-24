@@ -22,7 +22,7 @@ function jambTop(L,d){if(!L||!d)return null;const sig=wallSig(L);let m=memo.get(
  const k=d.id||[d.x,d.y,d.width,d.depth].join(':');if(m.tops.has(k))return m.tops.get(k);const hs=ends(d).map(([x,y])=>wallAt(L,x,y)).filter(Number.isFinite);
  const t=hs.length?Math.min(...hs):null;m.tops.set(k,t);return t;}
 // R204 유기 지형: 넓힌 배치(r204Widened)는 들어온 첫 프레임부터 안다 — R204 3D 상태(__r204)는 몇 프레임 뒤에 생기므로 그 전에 띠가 한 번 그려지지 않게.
-const dark=r=>{try{if(r.exploration?.r204Widened)return true;const st=window.__STORYWORLD_PHASE1__?.controller?.state?.three?.__r204;return !!(st&&st.zone===r.id&&!st.decorOnly&&!st.failed);}catch(_){return false;}};
+const dark=r=>{try{if(r.exploration?.r204Widened&&!window.__STORYWORLD_CAVE_R204__?.zoneKind?.(r.id))return true;/* R1740: 통로만 넓히고 제 벽을 보이는 지역은 띠를 단다 */const st=window.__STORYWORLD_PHASE1__?.controller?.state?.three?.__r204;return !!(st&&st.zone===r.id&&!st.decorOnly&&!st.failed);}catch(_){return false;}};
 function onScreen(ps){return Math.max(...ps.map(p=>p.x))>=-16&&Math.min(...ps.map(p=>p.x))<=W+16&&Math.max(...ps.map(p=>p.y))>=-16&&Math.min(...ps.map(p=>p.y))<=H+16;}
 // R83 벽 띠와 같은 붙이기: 벽 그림을 띠 비율대로 잘라(R347 cropRect) 네 꼭짓점에 맞춘다
 function patch(image,rect0,ps,key){const T=R83(),rect=typeof T?.cropRect==='function'?T.cropRect(rect0,ps,key):rect0,[sx,sy,sw,sh]=rect,[a,b,,d]=ps;ctx.save();try{ctx.transform((b.x-a.x)/sw,(b.y-a.y)/sw,(d.x-a.x)/sh,(d.y-a.y)/sh,a.x,a.y);ctx.drawImage(image,sx,sy,sw,sh,0,0,sw,sh);}finally{ctx.restore();}}

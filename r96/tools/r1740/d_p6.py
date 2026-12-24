@@ -28,7 +28,7 @@ def west():
     for i in range(5):a=i*2*math.pi/5-math.pi/2;rose(p,.765*math.cos(a),.765*math.sin(a),.078)
     p.fill([pol(.585,t) for t in np.linspace(0,6.2832,80,endpoint=False)],0x545f70)
     for i in range(8):a=i*math.pi/4;p.fill([pol(.10,a-.42),pol(.57,a),pol(.10,a+.42)],0x3d4756 if i%2 else 0x6a7688)
-    F=at(math.pi*.75);spear(p,F,.86,0xd6dce4,0x14171c,.040);rose(p,0,0,.125);p.wear(.34,.27,8,0);p.save('p6-west',.95)
+    F=at(math.pi*.5);spear(p,F,.86,0xd6dce4,0x14171c,.040);rose(p,0,0,.125);p.wear(.34,.27,8,0);p.save('p6-west',.95)
 def east():
     """무속 몽세의 창술사: 삼태극과 방울, 오방색 띠(지름 8칸)"""
     p=Pad(seed=62);p.fill([pol(.95,t) for t in np.linspace(0,6.2832,96,endpoint=False)],0x5c2a20);p.ring(.935,.036,0x18100d);p.ring(.935,.020,BR);C=(0x3b6a94,0xb23a2c,0xd2a83c,0xd9d3c2,0x2a2a30)
@@ -42,10 +42,10 @@ def east():
         arc=[pol(R,a+t) for t in np.linspace(0,2*math.pi/3,n)];h=R/2;b=a+2*math.pi/3
         c1=[(h*math.cos(b)+h*math.cos(b-t),h*math.sin(b)+h*math.sin(b-t)) for t in np.linspace(0,math.pi,n)];c0=[(h*math.cos(a)+h*math.cos(a-t),h*math.sin(a)+h*math.sin(a-t)) for t in np.linspace(0,math.pi,n)][::-1]
         p.fill(arc+c1+c0,c)
-    F=at(math.pi*.75);spear(p,F,.86,0xe2ddcf,0x18100d,.040,'k');p.wear(.34,.27,9,0);p.save('p6-east',.95)
+    F=at(math.pi);spear(p,F,.86,0xe2ddcf,0x18100d,.040,'k');p.wear(.34,.27,9,0);p.save('p6-east',.95)
 def twin():
     """라우렌 쌍둥이 기사의 문장: 나란한 창 두 자루, 그리고 비어 있는 셋째 자리(지름 10칸)"""
-    p=Pad(seed=63);p.fill([pol(.95,t) for t in np.linspace(-math.pi*.25,math.pi*.75,60)],0x5c3226);p.fill([pol(.95,t) for t in np.linspace(math.pi*.75,math.pi*1.75,60)],0x3b4553)
+    p=Pad(seed=63);p.fill([pol(.95,t) for t in np.linspace(0,math.pi,60)],0x5c3226);p.fill([pol(.95,t) for t in np.linspace(math.pi,math.pi*2,60)],0x3b4553)
     p.ring(.93,.040,0x15120f);p.ring(.93,.022,BR);p.ring(.66,.030,0x15120f);p.ring(.66,.015,BR);p.fill([pol(.64,t) for t in np.linspace(0,6.2832,90,endpoint=False)],0x29292e)
     for i in range(15):   # 셋째 자리만 비어 있는 마디
         a=math.pi*.75+math.pi*2*i/15
@@ -55,7 +55,7 @@ def twin():
             if k:continue
             if c:p.fill(q,0x15120f);p.fill([pol(.745,a+d-.034),pol(.85,a+d-.034),pol(.85,a+d+.034),pol(.745,a+d+.034)],c)
             else:p.line(q,.014,0xc9ced6,.9,closed=True)
-    A=math.pi*.75
+    A=math.pi*.5   # 바닥 결을 따라 눕는다
     for o,kd,c in((-.20,'w',0xd6dce4),(.20,'k',0xe2ddcf)):spear(p,at(A,0,o*math.cos(A),o*math.sin(A)),.55,c,0x100e0f,.040,kd)
     F=at(A);P=[(-.030,-.55),(-.030,.34),(-.058,.44),(0,.58),(.058,.44),(.030,.34),(.030,-.55)];Q=[F(*q) for q in P]+[F(*P[0])]
     for a,b in zip(Q[:-1],Q[1:]):
@@ -66,7 +66,7 @@ def twin():
         for s in(-1,1):
             r=.68+.03*i
             if r>.92:continue
-            c=at(math.pi*.75+math.pi/2*0,0);q=s*r;u=(q*math.cos(-math.pi*.25),q*math.sin(-math.pi*.25));p.line([(u[0]-.022,u[1]-.022),(u[0]+.030,u[1]+.014)],.013,0xd0402e)
+            c=at(math.pi*.75+math.pi/2*0,0);q=s*r;u=(q,.004);p.line([(u[0]-.022,u[1]-.022),(u[0]+.030,u[1]+.014)],.013,0xd0402e)
     p.wear(.26,.25,10,0);p.save('p6-twin',.96)
 def tilerep(name,fn,W,H,al=1.0,q=88):
     """한 방향으로 되풀이되는 띠(가로 W 가 한 번)"""

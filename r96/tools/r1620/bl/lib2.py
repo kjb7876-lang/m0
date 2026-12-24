@@ -40,15 +40,32 @@ def cutface(r,m1,m2,at,axis='z',seed=0,n=7,crack=5):
     elif axis=='-x': M=Matrix.Rotation(math.radians(-90),4,'Y')
     else: M=Matrix.Identity(4)
     for o in g.objs:o.matrix_world=Matrix.Translation((at[0],-at[1],at[2]))@M@o.matrix_world
+def trunk(pts,rad,m,seed=0,seg=120,deep=.055,twist=.32,n=12):
+    """늙은 나무 줄기·굵은 뿌리: 세로로 깊게 갈라진 껍질이 천천히 비틀리며 흐른다. deep = 골 깊이(굵기 비율)"""
+    rs=np.random.RandomState(seed);P=bez([tuple(p)+(r,) for p,r in zip(pts,rad)],n);N=len(P);v=[];f=[];prev=None;ph=rs.uniform(0,6.28,8);L=0;K=max(7,int(round(rad[0]*13)));kn=[(rs.uniform(.12,.85),rs.uniform(0,6.28),rs.uniform(.05,.13)) for _ in range(5)]
+    for i,q in enumerate(P):
+        p=q[:3];R=max(q[3],.004);t=P[min(i+1,N-1)][:3]-P[max(i-1,0)][:3];t=t/max(np.linalg.norm(t),1e-9);u=np.array((0,0,1.)) if prev is None else prev;u=u-t*np.dot(u,t)
+        if np.linalg.norm(u)<1e-4:u=np.array((1.,0,0))-t*t[0]
+        u=u/np.linalg.norm(u);prev=u;w=np.cross(t,u);w0=i/(N-1);L+=0 if i==0 else np.linalg.norm(p-P[i-1][:3]);a=2*math.pi*np.arange(seg)/seg;tw=a+L*twist
+        x=K*tw+1.1*np.sin(L*2.3+2*a+ph[0])+.8*np.sin(L*4.7+3*a+ph[1]);s1=np.abs(np.sin(x/2+ph[2]));x2=K*1.9*tw+1.3*np.sin(L*5.1+4*a+ph[3]);s2=np.abs(np.sin(x2/2+ph[4]))                # 갈라진 골 두 겹
+        g=deep*(1.15*s1**.55-.75)+deep*.42*(s2**.6-.6)+deep*.9*np.sin(3*a+L*.9+ph[5])+deep*.6*np.sin(2*a-L*1.6+ph[6]);b=sum(h*np.exp(-((w0-c)/.05)**2-(np.arctan2(np.sin(a-an),np.cos(a-an))/.55)**2) for c,an,h in kn);rr=R*(1+g+b)
+        v+=[tuple(p+u*math.cos(A)*r+w*math.sin(A)*r) for A,r in zip(a,rr)]
+    for i in range(N-1):
+        for k in range(seg): j=(k+1)%seg;f.append((i*seg+k,i*seg+j,(i+1)*seg+j,(i+1)*seg+k))
+    f.append(tuple(range(seg-1,-1,-1)));f.append(tuple((N-1)*seg+k for k in range(seg)));return _mesh('trunk',v,f,m,True)
+def creeper(p,a,L,r,m,seed,forks=2,z=.06):
+    """땅을 움켜쥐고 기는 뿌리: 구불거리며 가늘어지다 잔뿌리로 갈라져 흙 속으로 들어간다(뿔처럼 뾰족한 끝이 없다)"""
+    rs=np.random.RandomState(seed);c,s=math.cos(a),math.sin(a);n=(-s,c);B=rs.uniform(.10,.20)*L*(1 if seed%2 else -1);Q=[]
+    for t in(0,.22,.45,.68,.86,1.0): o=B*math.sin(t*5.2+seed)*(.2+t)*.8;Q.append((p[0]+c*L*t+n[0]*o,p[1]+s*L*t+n[1]*o,p[2]*(1-t)**1.7+z*(1-t)**.5-.05*t+(.05*math.sin(t*9+seed)*(1-t) if 0<t<1 else 0)))
+    trunk(Q,[r,r*.74,r*.52,r*.36,r*.24,r*.13],m,seed,seg=max(26,int(r*130)),deep=.10,twist=.8,n=9)
+    if forks:
+        for k in range(forks): j=2+k%3;d=1 if (k+seed)%2 else -1;creeper((Q[j][0],Q[j][1],max(.02,Q[j][2]*.6)),a+d*rs.uniform(.45,.85),L*rs.uniform(.30,.42),r*(.40,.30,.24)[k%3],m,seed*7+k+1,forks-2 if r>.4 else 0,z*.6)
 def stump():
-    """성벽보다 높던 나무의 밑동: 나이테가 드러난 잘린 면, 사방으로 뻗은 굵은 뿌리, 앞쪽 뿌리 틈에 맞춘 식탁 그림"""
+    """성벽보다 높던 나무의 밑동: 나이테가 드러난 잘린 면, 땅을 움켜쥔 굵은 뿌리와 잔뿌리, 앞쪽 뿌리 틈에 비스듬히 기대 놓은 식탁 그림"""
     m=BARK();w1=C('ring1',(.155,.090,.066),.9,nscale=12);w2=C('ring2',(.110,.060,.046),.9,nscale=12);sap=mat('sap',color=(.045,.012,.016),rough=.25,noise=.2)
-    root([(0,0,-.05),(0,0,.35),(0,0,.75),(0,0,1.16)],[2.15,1.82,1.66,1.62],m,5,seg=56,ridge=.10)
-    cutface(1.52,w1,w2,(0,0,1.165),seed=2,n=13,crack=0)
-    ang=[-172,-140,-108,-66,-34,-6,88,120,152];
-    for k,a in enumerate(ang):
-        a=math.radians(a);L=(3.6,3.1,3.7,3.2,3.5,3.9,3.3,3.6,3.4)[k];c,s=math.cos(a),math.sin(a);n=(-s,c);w=.35*(1 if k%2 else -1)
-        root([(1.25*c,1.25*s,.62),(1.95*c+n[0]*w*.3,1.95*s+n[1]*w*.3,.36),(2.6*c+n[0]*w,2.6*s+n[1]*w,.20),(L*.88*c+n[0]*w*1.6,L*.88*s+n[1]*w*1.6,.10),(L*c+n[0]*w*2.4,L*s+n[1]*w*2.4,.015)],[.62,.46,.30,.17,.03],m,30+k,seg=22,n=8)
+    trunk([(0,0,-.05),(0,0,.35),(0,0,.75),(0,0,1.16)],[2.10,1.80,1.66,1.60],m,5,seg=210,deep=.050,twist=.25)
+    cutface(1.50,w1,w2,(0,0,1.165),seed=2,n=13,crack=0)
+    for k,a in enumerate([-172,-141,-108,-68,-34,-4,24,88,121,152]): creeper((1.28*math.cos(math.radians(a)),1.28*math.sin(math.radians(a)),.52),math.radians(a),(2.7,2.3,2.8,2.2,2.5,2.7,1.7,2.2,2.6,2.5)[k],(.56,.44,.52,.42,.50,.54,.34,.42,.52,.48)[k],m,30+k,3)
     for a,r in((20,1.72),(100,1.75),(-60,1.72),(60,1.78)):
         a=math.radians(a);tube([(r*.93*math.cos(a),r*.93*math.sin(a),1.14),(r*1.02*math.cos(a),r*1.02*math.sin(a),.85),(r*1.10*math.cos(a),r*1.10*math.sin(a),.45)],.05,sap,8,5,r_end=.02)
     # 뿌리 틈(앞 = 화면 아래, +x+y): 어둠 속 문 모양 틈과 그 위에 맞춘 그림
@@ -59,15 +76,17 @@ def stump():
         ring_=[(.085*math.cos(t),.03,.37+.05*math.sin(t)) for t in np.linspace(math.pi,2*math.pi,9)];tube([(p[0]-.2,p[1],p[2]) for p in ring_]+[(-.115,.03,.37)],.011,ln,6);tube([(-.29,.03,.372),(-.11,.03,.372)],.010,ln,6)
         d=[(.06,.036,.32),(.06,.036,.90),(.44,.036,.90),(.44,.036,.32)];tube(d,.017,th,6);solid(ell((.38,.045,.60),(.026,.02,.026)),(.33,.0,.55),(.43,.09,.65),.007,th,'dk',0)
         for z in np.arange(.38,.88,.10): tube([(.035,.040,z),(.085,.044,z+.02)],.010,th,5)
-    for o in g.objs:o.matrix_world=Matrix.Rotation(math.radians(16),4,'X')@o.matrix_world
-    move(g.objs,(2.42*f[0],2.42*f[1],.05),-45)
+    for o in g.objs:o.matrix_world=Matrix.Rotation(math.radians(21),4,'X')@Matrix.Rotation(math.radians(-8),4,'Y')@o.matrix_world   # 뿌리에 기대어 비스듬히
+    move(g.objs,(2.44*f[0],2.44*f[1],.10),-45)
 def fallenlog(L=11.0):
-    """쓰러진 줄기: 잘린 면이 +x 끝, 가지가 갈라진 쪽이 -x 끝. x 방향으로 눕는다"""
+    """쓰러진 줄기: 잘린 면이 +x 끝, 가지가 갈라진 쪽이 -x 끝. x 방향으로 눕는다. 껍질은 줄기를 따라 비틀리며 갈라지고 가지 끝은 잔가지로 나뉜다"""
     m=BARK();w1=C('ring1',(.155,.090,.066),.9,nscale=12);w2=C('ring2',(.110,.060,.046),.9,nscale=12)
-    root([(L/2,0,1.42),(L/2-1.2,.03,1.36),(L*.18,.10,1.24),(-L*.12,-.05,1.06),(-L*.36,.08,.84),(-L/2,-.05,.60)],[1.58,1.52,1.36,1.18,.92,.60],m,9,seg=48,ridge=.09,n=10);cutface(1.52,w1,w2,(L/2-.02,0,1.42),'x',4,8)
-    for k,(x,y,z,dx,dy,dz,r) in enumerate(((-.8,.75,1.5,-1.0,1.3,.5,.30),(-2.3,-.55,1.55,-1.2,-1.1,.9,.28),(-3.4,.5,1.15,-1.5,1.3,.1,.26),(-4.4,-.35,1.0,-1.5,-1.0,.35,.24),(1.4,.9,1.9,-.6,.9,1.0,.24),(-1.6,.1,1.9,-1.0,.2,1.3,.22))):
-        e=(x+dx,y+dy,max(.10,z+dz));root([(x,y,z),((x+e[0])/2,(y+e[1])/2+.1,(z+e[2])/2+.15),e,(e[0]-.7,e[1]+dy*.35,max(.03,e[2]-.25))],[r,r*.72,r*.45,.02],m,60+k,seg=16,n=8)
-        root([e,(e[0]-.35,e[1]-dy*.35,max(.08,e[2]+.25)),(e[0]-.85,e[1]-dy*.5,max(.05,e[2]+.18))],[r*.42,r*.25,.012],m,80+k,seg=12,n=6)
+    trunk([(L/2,0,1.42),(L/2-1.2,0,1.42),(L*.18,.10,1.26),(-L*.12,-.05,1.06),(-L*.36,.08,.84),(-L/2,-.05,.60)],[1.56,1.50,1.34,1.16,.88,.42],m,9,seg=190,deep=.055,twist=-.30,n=12);cutface(1.47,w1,w2,(L/2-.01,0,1.42),'x',4,10,4)
+    def bough(p,d,r,sd,lv=0):
+        rs=np.random.RandomState(sd);x,y,z=p;dx,dy,dz=d;e=(x+dx,y+dy,max(.08,z+dz));q=(e[0]+dx*.42,e[1]+dy*.30,max(.03,e[2]-.10+.25*dz));trunk([(x,y,z),((x+e[0])/2+rs.uniform(-.08,.08),(y+e[1])/2+.08,(z+e[2])/2+.12),e,q],[r,r*.70,r*.42,r*.10],m,sd,seg=max(24,int(r*150)),deep=.09,twist=.9,n=8)
+        if lv<2:
+            for k,(t,sg) in enumerate(((.55,1),(.95,-1),(.80,1))[:3-lv]): b=(x+dx*t,y+dy*t,z+(e[2]-z)*t);bough(b,(dx*.42-dy*.30*sg,dy*.42+dx*.30*sg,rs.uniform(-.05,.34)),r*(.40,.34,.28)[k],sd*5+k+1,lv+1)
+    for k,(x,y,z,dx,dy,dz,r) in enumerate(((-.8,.75,1.5,-1.0,1.2,.5,.28),(-2.3,-.55,1.55,-1.2,-1.0,.8,.26),(-3.4,.5,1.05,-1.4,1.2,.1,.24),(-4.4,-.30,.9,-1.4,-.9,.35,.22),(1.4,.9,1.9,-.6,.8,.8,.22),(-1.6,.1,1.9,-.9,.2,1.1,.20))): bough((x,y,z),(dx,dy,dz),r,60+k)
 def branch(kind=0):
     """바닥에 부러져 흩어진 검은 가지"""
     m=BARK();rs=np.random.RandomState(kind+11);L=(3.4,2.6,2.1)[kind%3];P=[(-L/2,rs.uniform(-.2,.2),.16),(-L*.2,rs.uniform(-.2,.2),.22),(L*.18,rs.uniform(-.2,.2),.15),(L/2,rs.uniform(-.3,.3),.03)];root(P,[.17,.14,.09,.012],m,kind+5,seg=16)
