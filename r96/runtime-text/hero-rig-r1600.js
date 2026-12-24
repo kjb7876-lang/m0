@@ -78,7 +78,7 @@ function create(def,m,opt={}){
   return o;}
  function go(kind,clip,blend){S.kind=kind;S.clip=clip;S.t=0;S.since=0;S.layered=false;S.hold=S.lag=0;hl=blend;cut=true;}
  // 이어 붙이기: 지금 보이는 자세·속도와 새 동작의 차이를 재 두고, 그 차이만 임계 감쇠로 지운다
- function takeOffset(dt){poseAt(P0,0);poseAt(P1,1/120);const f=fresh?0:1/max(lastDt,1/240),adv=min(dt*f,2);/* 이번 장면에 보였어야 할 옛 자세 = 지난 자세 + 그 빠르기 × 한 장면. 이것과 새 동작의 차이를 재야 바뀌는 순간 멈칫하거나 뒤로 튀지 않는다 */
+ function takeOffset(dt){poseAt(P0,0);poseAt(P1,1/120);const f=fresh?0:/* 길게 끊긴 두 장면의 차이는 빠르기가 아니다: .035초부터 덜 믿고 .08초면 버린다. 그대로 밀면 창이 손에서 빠져 혼자 날아간다 */clamp((.08-lastDt)/.045,0,1)/max(lastDt,1/240),adv=min(min(dt,.025)*f,2);/* 이번 장면에 보였어야 할 옛 자세 = 지난 자세 + 그 빠르기 × 한 장면. 이것과 새 동작의 차이를 재야 바뀌는 순간 멈칫하거나 뒤로 튀지 않는다 */
   for(let j=0;j<NQ;j++){const a=j*4,b=j*3;if(fresh){for(let k=0;k<3;k++)off.x[b+k]=off.w[b+k]=0;continue;}
    
    tq[0]=-D1.q[a];tq[1]=-D1.q[a+1];tq[2]=-D1.q[a+2];tq[3]=D1.q[a+3];qmul(tq,4,D.q,a,tq,0);qlog(tv,0,tq,4);for(let k=0;k<3;k++)tv[6+k]=tv[k]*adv;qexp(tq,8,tv,6);qmul(tq,12,tq,8,D.q,a);

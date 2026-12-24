@@ -23,7 +23,7 @@ const HEROES=Object.freeze({
   michaela:Object.freeze({rim:[.98,.66,.82],ink:[.052,.030,.046],pale:[.80,.56,.68],glow:[1.25,.34,.72],gem:.9,cool:[.17,.17,.28],lit:[1.00,.985,.985],shade:[.55,.55,.66],lift:.20,sat:1.06,rimK:.34,crown:.32,trail:null,wand:true,turn:1.25,body:Object.freeze({coat:Object.freeze({stiff:[200,150,120,100],g:6.4})})/* 두꺼운 외투: 밑단이 안으로 말리지 않고 치마폭처럼 벌어진다 */,reach:[-.20,.58],tower:Object.freeze({crown:0,rim:[.95,.50,.72],lit:[.74,.70,.71],shade:[.32,.29,.36]})}),
   // 라우렌: 자주색 긴 외투와 강철 판금, 보랏빛 룬 건틀릿과 창날(#C8A0DF). 넓게 베는 창이라 궤적을 조금 길게 남긴다
   lauren:Object.freeze({rim:[.80,.64,1.],ink:[.042,.026,.054],pale:[.70,.57,.82],glow:[.66,.27,1.18],gem:.9,edge:[.95,.88,1.],blade:[.76,.86,1.02,1.18],cool:[.14,.14,.26],lit:[1.10,1.06,1.06],shade:[.56,.54,.66],lift:.26,sat:1.06,rimK:.44,crown:.30,
-   trail:Object.freeze({r0:.62,r1:1.16,dark:[.07,.01,.16],main:[.50,.17,.94],hot:[.95,.86,1.],life:.14,a:.60}),body:Object.freeze({coat:Object.freeze({stiff:[260,220,200,180],g:6.4})/* 빳빳한 긴 외투: 엉덩이께에서 부풀지 않고 밑단까지 곧게 퍼진다 */}),tower:Object.freeze({crown:0,lift:.18,rim:[.62,.42,.98],lit:[1.00,.96,.97],shade:[.44,.42,.52]})})});
+   trail:Object.freeze({r0:.62,r1:1.16,dark:[.07,.01,.16],main:[.50,.17,.94],hot:[.95,.86,1.],life:.14,a:.60}),body:Object.freeze({coat:Object.freeze({stiff:[260,220,200,180],g:9,cone:[46,28,24,20]})/* 빳빳한 긴 외투: 엉덩이께에서 부풀지 않고 밑단까지 곧게 퍼진다. 앞자락이 옆으로 누우면 둥근 막대처럼 보여 들리는 각을 줄임 */}),tower:Object.freeze({crown:0,lift:.18,rim:[.62,.42,.98],lit:[1.00,.96,.97],shade:[.44,.42,.52]})})});
 // 본편 카메라 쪽(세계 축): 위로 30도, 대각선 45도
 const ISO=Object.freeze([Math.cos(PI/6)*Math.SQRT1_2,.5,Math.cos(PI/6)*Math.SQRT1_2]);
 const VS=`#include <common>
