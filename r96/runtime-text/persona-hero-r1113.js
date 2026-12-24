@@ -130,7 +130,9 @@ const GUARD_ART=/\/r1027\/barrier\.webp/,BLINK_ART=/\/vfx\/blink-afterimage\.web
 const R102_LAUREN=/^r102:lauren\|/,PXF_OUTLINE=/^r409:outline:.*\/assets\/pxf-[^/]*\//,LAUREN_ANY=/lauren/i,OWN_TAG=/(^|:)hero:lauren(?=:|$)/g,DONE_PATH=/^r11\d\d:/;
 const srcOf=c=>String(c?.sourcePath||c?.immutableTint?.path||'');
 function laurenArt(c){const s=srcOf(c);return !DONE_PATH.test(s)&&LAUREN_ANY.test(s.replace(OWN_TAG,''));}
-function heroFx(o,c){if(!o||o.kind==='enemy'||o.kind==='contact'||o.kind==='shadow')return false;if(o.pxfSide==='enemy'||o.side==='enemy'||o.enemy===true)return false;
+// R1788: 무한생존 배치 영웅의 것에는 이름(r720Hero)이 적혀 있다 → 페르소나 색은 이름이 없는 것(조종 영웅)과 페르소나 것에만. 페르소나로 플레이하면 배치 네온·미카엘라의 이펙트와 방벽까지 언주로 구워졌다
+const notMine=c=>{const who=c?.r720Hero||c?.owner?.r720Hero;return !!who&&who!=='persona';};
+function heroFx(o,c){if(!o||o.kind==='enemy'||o.kind==='contact'||o.kind==='shadow'||notMine(c))return false;if(o.pxfSide==='enemy'||o.side==='enemy'||o.enemy===true)return false;
  if(o.kind==='hero'){const s=srcOf(c);return GUARD_ART.test(s)||PXF_OUTLINE.test(s)||(laurenArt(c)&&!isLaurenBody(c));}/* 몸 그림은 바꿔 끼우기(swapBody·echoes)가 맡는다 — 색만 돌리지 않음 */
  if(R102_LAUREN.test(srcOf(c))||laurenArt(c))return true;
  if(o.kind==='scene'){const s=srcOf(c);return LAUREN_FX.test(s)||R302_MARK(c);}
@@ -159,7 +161,7 @@ function pfxTint(o){if(!o||typeof o!=='object'||!o.tint||typeof o.tint!=='object
 function wrapPfx(){const X=G(()=>window.__STORYWORLD_PIXELFX_R163__,null);if(!X||X.__r1120||typeof X.play!=='function')return;
  const w={...X,__r1120:true,play:(n,x,y,o)=>{let q=o;try{q=pfxTint(o);}catch(e){fail(e);}return X.play(n,x,y,q);}};
  try{window.__STORYWORLD_PIXELFX_R163__=Object.freeze(w);}catch(e){fail(e);}}
-function vectors(cmds){let n=0;for(const c of cmds){if(!c||(c.kind!=='fill'&&c.kind!=='stroke')||c.r1113tint)continue;const o=c.owner;if(!o||!(VEC_ID.test(String(o.id||''))||(allyPass?allyMark(c):heroFx(o,c))))continue;const s=c.style;if(!s||typeof s!=='object')continue;
+function vectors(cmds){let n=0;for(const c of cmds){if(!c||(c.kind!=='fill'&&c.kind!=='stroke')||c.r1113tint||notMine(c))continue;const o=c.owner;if(!o||!(VEC_ID.test(String(o.id||''))||(allyPass?allyMark(c):heroFx(o,c))))continue;const s=c.style;if(!s||typeof s!=='object')continue;
   const ct=celToneOf(o);if(ct){c.style={...s,fillStyle:tonePaint(s.fillStyle,ct),strokeStyle:tonePaint(s.strokeStyle,ct)};c.r1113tint=true;stats.celTints=(stats.celTints||0)+1;n++;continue;}
   c.style={...s,fillStyle:recolorPaint(s.fillStyle),strokeStyle:recolorPaint(s.strokeStyle)};c.r1113tint=true;n++;}stats.vecTints=(stats.vecTints||0)+n;return n;}
 // R1140 언주 명암 굽기: 색 돌리기(hue-rotate)는 밝은 심을 흰·분홍으로 남긴다(브라우저 기록기는 brightness·contrast·saturate·grayscale·hue-rotate 만 됨) →
@@ -237,10 +239,11 @@ function wellCore(cmds){let n=0;const groups=new Map();
 //  그때는 라우렌 것이 분명한 명령(라우렌 그림 경로·r102:lauren·라우렌 보라 r106fx·r561 중력·r946 천체)만 언주로 바꾼다(조종 영웅 것은 건드리지 않음).
 const HD=()=>G(()=>window.__STORYWORLD_HERO_DEFENSE_R720__,null);
 function allyOnly(){const p=pl();if(!p||p.hero===BASE)return false;return G(()=>HD()?.has?.('persona')===true,false);}
-const ALLY_ID=/^r561:|^r946:|^r102:|(^|:)lauren(:|$)/;
-function allyMark(c){if(!c)return false;const o=c.owner||{};if(o.kind==='enemy'||o.side==='enemy'||o.pxfSide==='enemy'||o.enemy===true)return false;const s=srcOf(c);return R102_LAUREN.test(s)||laurenArt(c)||LAUREN_FX.test(s)||ALLY_ID.test(String(o.id||''));}
-let allyPass=false;
-function processAlly(cmds){const part=cmds.filter(allyMark);if(!part.length)return 0;allyPass=true;let n=0;try{prewarm();bakeBudget=1;try{n+=skills(part);}catch(e){fail(e);}try{n+=tint(part);}catch(e){fail(e);}try{n+=vectors(part);}catch(e){fail(e);}}finally{allyPass=false;}stats.allyFx=(stats.allyFx||0)+n;return n;}
+const ALLY_ID=/^r561:|^r946:|(^|:)lauren(:|$)/;/* R1788: r102:번호 는 모든 영웅의 시전 그림이라 뺐다 — 페르소나를 배치하면 조종 영웅의 시전 이펙트까지 붉게 구워졌다 */
+function allyMark(c){if(!c||notMine(c))return false;/* 라우렌도 함께 배치했으면 라우렌 것이라 적힌 그림은 보랏빛 그대로 */const o=c.owner||{};if(o.kind==='enemy'||o.side==='enemy'||o.pxfSide==='enemy'||o.enemy===true)return false;
+ if(c.r720Hero||o.r720Hero){if(heroFx(o,c))return true;}/* 페르소나 것이라 적혀 있으면 플레이할 때와 같은 잣대로(맞힌 섬광·픽셀 이펙트에 라우렌 보라가 남았다) */else if(egoPlays)return false;/* R1788: EGO 도 천체 공명(R946)을 쓰고 R 로 라우렌을 부른다 — 이름이 없으면 EGO 것이다 */const s=srcOf(c);return R102_LAUREN.test(s)||laurenArt(c)||LAUREN_FX.test(s)||ALLY_ID.test(String(o.id||''));}
+let allyPass=false,egoPlays=false;
+function processAlly(cmds){egoPlays=G(()=>window.__STORYWORLD_EGO_SOVEREIGN_R1046__.formActive()===true,false);const part=cmds.filter(allyMark);if(!part.length)return 0;allyPass=true;let n=0;try{prewarm();bakeBudget=1;try{n+=skills(part);}catch(e){fail(e);}try{n+=tint(part);}catch(e){fail(e);}try{n+=vectors(part);}catch(e){fail(e);}}finally{allyPass=false;}stats.allyFx=(stats.allyFx||0)+n;return n;}
 function process(cmds){if(!Array.isArray(cmds))return 0;if(!formActive())return allyOnly()?processAlly(cmds):0;prewarm();bakeBudget=1;let n=0;try{drop(cmds);}catch(e){fail(e);}try{const sw=swapBody(cmds);if(sw){n++;n+=echoes(cmds,sw);n+=addGlow(cmds,sw);}}catch(e){fail(e);}try{n+=skills(cmds);}catch(e){fail(e);}try{n+=wellCore(cmds);}catch(e){fail(e);}try{n+=tint(cmds);}catch(e){fail(e);}try{n+=vectors(cmds);}catch(e){fail(e);}return n;}
 // ---- 렌더러 감싸기(prototype·인스턴스, 한 render 에 한 번) ----
 let depth=0;

@@ -183,7 +183,7 @@ function ensure(){const k=G(()=>SV().inspect().stats.starts,0),h=G(()=>player.he
  return st;}
 function load(id){try{const p=ensureImages(heroPaths(baseOf(id)));if(p&&p.catch)p.catch(fail);return p;}catch(e){fail(e);return null;}}
 // ── 배치 영웅의 몸: 조종 영웅(player)과 같은 모양의 사본. 엔진 함수를 부르는 동안만 player 자리에 끼운다 ──
-const SHARED=['upgrades','progressionR62'],TIMERS=['attackCD','attackAnim','skillAnim','blinkCD','specialCD','invincible','parry','ego','egoCD','samong','samongCD','grazeGuard','counter'];
+const SHARED=['upgrades','progressionR62'],TIMERS=['attackCD','attackAnim','skillAnim','hurtAnim','dashAnim','ultimateAnim','blinkCD','specialCD','invincible','parry','ego','egoCD','samong','samongCD','grazeGuard','counter'];/* R1788: 자세 시계 셋(맞음·돌진·궁극기)도 몸마다 — 엔진은 조종 영웅 것만 줄이므로, 빠뜨리면 조종 영웅이 순간이동하거나 맞은 순간 만들어진 몸이 끝까지 그 그림 한 장으로 굳는다(R949·R952·R1157 도 같은 목록) */
 const cur=[];let realP=null;
 const curAlly=()=>cur.length?cur[cur.length-1]:null;
 function mkBody(id,a){const p=realP||P();if(!p||p.r720Ally)return null;const b={};
@@ -196,20 +196,41 @@ function refresh(b,p){for(const k of SHARED)b[k]=p[k];b.level=p.level;b.hp=Math.
 //  도는 동안 window.__STORYWORLD_ACTING_ALLY_R720__ 에 그 영웅 이름이 있다(제 목록에 이펙트를 쌓는 파일이 읽어 간다). 그림 표시일 뿐 판정·피해는 그대로다.
 const ACTING='__STORYWORLD_ACTING_ALLY_R720__';
 function formOf(b){for(const k in FORMS)if(b[FORMS[k].field])return k;return b.hero;}
-const listOf=k=>G(()=>k==='fx'?effects:k==='shot'?projectiles:ctx.commands,null);
-function owning(id,fn){const prev=window[ACTING]||null,had={};for(const k of ['fx','shot','cmd']){const l=listOf(k);had[k]=[l,Array.isArray(l)?l.length:0];}
- window[ACTING]=id;try{return fn();}finally{window[ACTING]=prev;
-  for(const k in had){const l=listOf(k),n=l===had[k][0]?had[k][1]:0;if(!Array.isArray(l)||l!==had[k][0])continue;for(let i=n;i<l.length;i++){const o=l[i];/* 여러 영웅이 함께 쓰는 자리표(life 무한·r720Shared)는 주인이 없다 */if(o&&typeof o==='object'&&!o.r720Hero&&o.life!==Infinity&&!o.r720Shared)try{o.r720Hero=id;}catch(_){}}}}}
+const cmdsNow=()=>G(()=>ctx.commands,null);
+// R1788: 새로 쌓인 것은 '자리 번호'가 아니라 '본 적 없는 것'으로 가른다 — 엔진은 목록이 차면(160) 맨 앞을 빼고 넣고, 도는 동안 목록을 통째로 갈기도 해서, 싸움이 붐빌수록 주인이 안 적혔다.
+//  새것은 늘 맨 뒤에 쌓이므로 뒤에서부터 본 적 있는 것이 나올 때까지만 본다. 여러 영웅이 함께 쓰는 자리표(life 무한·r720Shared·돌가루 층)는 주인이 없고, 앞뒤로 옮겨 다니니 건너뛴다.
+//  엔진의 타격 그림(pxfSprite)은 기록 32개를 돌려 쓴다 → 쓸 때마다 바뀌는 pxfEvent 까지 같아야 '본 것'이고, 다시 쓰이면 앞서 쓴 영웅의 이름을 지운다.
+const known=new WeakMap(),shared=o=>o.life===Infinity||o.r720Shared||o.type==='r113Layer';
+function firstSeen(o){const k=o.pxfEvent??0;if(known.get(o)===k)return false;if(o.pxfEvent!==undefined&&o.r720Hero)o.r720Hero=undefined;known.set(o,k);return true;}
+function claim(id){for(const l of [G(()=>effects,null),G(()=>projectiles,null)]){if(!Array.isArray(l))continue;for(let i=l.length-1;i>=0;i--){const o=l[i];if(!o||typeof o!=='object'||shared(o))continue;if(!firstSeen(o))break;if(id&&!o.r720Hero)try{o.r720Hero=id;}catch(_){}}}}
+function owning(id,fn){const prev=window[ACTING]||null,c0=cmdsNow(),n0=Array.isArray(c0)?c0.length:0;claim(prev);window[ACTING]=id;
+ try{return fn();}finally{window[ACTING]=prev;claim(id);const l=cmdsNow();if(Array.isArray(l)&&l===c0)for(let i=n0;i<l.length;i++){const o=l[i];if(o&&typeof o==='object'&&!o.r720Hero)try{o.r720Hero=id;}catch(_){}}}}
+// R1788: 영웅 전용 파일은 제 목록에 쌓아 두고 나중에(조종 영웅 차례에) 그리거나 때려서 주인이 적히지 않았다 → 파일 번호·sourceHero 로 안다.
+//  배치 영웅은 조종 영웅과 같을 수 없으므로(교대 규칙) 그 파일의 것은 늘 한 몸 것이다. 두 형상이 함께 쓰는 라우렌·환도 파일(R946·R561·R102)은 그 파일이 스스로 r720Hero 를 적는다.
+const SOLO=new Set(['slayer','seoha','neon','michaela','hunter','gunner']);
+const foeId=id=>!!id&&G(()=>room.enemies.some(e=>e&&String(e.id)===id),false);
+const FILE_HERO=Object.freeze({r585:'slayer',r947:'slayer',r1379:'slayer',r564:'seoha',r949:'seoha',r437:'neon',r562:'neon',r951:'neon',r247:'michaela',r563:'michaela',r948:'michaela',r535:'hunter',r952:'hunter',r953:'gunner',
+ /* 번호만으로 못 가르는 것: 피의 회오리(다른 영웅의 창끝·열십자 베기도 R425) · 영웅 이름이 붙은 적중(R1027) · 톱니(윤서하)와 조준경(기억사수), 적에게 걸린 중독(네온 R562 의 독뿐이다) */
+ r425:id=>/^r425:(?:spear-tip|xcross)/.test(id)?null:'slayer',r1027:id=>(/^r1027:hit-([a-z]+)(?![a-z-])/.exec(id)||[])[1],r1153:id=>/^r1153:gears:/.test(id)?'seoha':/^r1153:reticle:/.test(id)?'gunner':foeId((/^r1153:st:(.+):poison$/.exec(id)||[])[1])?'neon':null});
+const placedHero=h=>SOLO.has(h)&&allies.some(a=>a&&a.body&&formOf(a.body)===h)?h:null;
+function fileHero(o){if(!o||!allies.length||window[ACTING]||o.r720Hero||o.kind!=='effect'||o.enemy===true||o.pxfSide==='enemy'||typeof o.id!=='string')return null;
+ const m=/^r\d+(?![a-z0-9])/.exec(o.id),h=m&&FILE_HERO[m[0]];return h?placedHero(typeof h==='function'?h(o.id):h):null;}
+const hitHero=s=>!s||!allies.length||window[ACTING]||s.r720Hero?null:placedHero(s.r952?'hunter':s.sourceHero);/* 헌터가 부른 그림자 슬레이어(R952)는 헌터 것 */
+// R1788: 다른 파일들도 load 때 저마다 바깥을 싸고 맞은 '뒤에' 그림을 쌓는다(R1553 조각·먹 튐, R1032 재발동). 모두 올라온 다음 맨 바깥에서 한 번 더 알려 준다.
+function outer(){try{if(typeof hitEnemy!=='function')return;const base=hitEnemy,w=function(e,dmg,s,...r){const h=s&&typeof s.r720Hero==='string'?s.r720Hero:hitHero(s),run=()=>base.call(this,e,dmg,s,...r);return h&&window[ACTING]!==h?owning(h,run):run();};for(const k of Object.keys(base))try{w[k]=base[k];}catch(_){}hitEnemy=w;}catch(err){fail(err);}}
 const ownedBy=(o,fn)=>o&&typeof o==='object'&&typeof o.r720Hero==='string'&&window[ACTING]!==o.r720Hero?owning(o.r720Hero,fn):fn();
 // 그릴 때는 그 배치 몸을 잠깐 끼운다 — 그리는 순간의 영웅 색을 고르는 파일(R302)이 배치 영웅의 두 색을 쓴다. 이미 치운 배치 영웅이면 표시만 남긴다
-function paintOwned(o,fn){const id=o&&typeof o==='object'?o.r720Hero:null;if(typeof id!=='string'||window[ACTING]===id)return fn();const a=here()?allies.find(v=>v&&v.body&&validAlly(v)&&formOf(v.body)===id):null;return a?as(a,fn):owning(id,fn);}
+function paintOwned(o,fn){if(o&&o.pxfEvent!==undefined&&o.r720Hero)firstSeen(o);const id=o&&typeof o==='object'?o.r720Hero:null;if(typeof id!=='string'||window[ACTING]===id)return fn();const a=here()?allies.find(v=>v&&v.body&&validAlly(v)&&formOf(v.body)===id):null;return a?as(a,fn):owning(id,fn);}
 // R101 적중 섬광은 제 목록에 'r101:번호' 로 쌓이고 그 파일은 바이트가 고정돼 있어(SW-0027 검사) 스스로 주인을 적지 못한다 → 밖에서 짝을 맞춘다.
 //  타격마다 R101 의 적중 수가 늘었으면 자리와 주인을 적어 두고(조종 영웅 것도 적어야 순서가 안 섞인다), 새 번호가 처음 그려질 때 같은 자리의 가장 오래된 기록을 붙인다.
-const r101={seen:-1,last:0,wait:[],by:new Map()};
+const r101={told:0,last:0,wait:[],by:new Map(),lit:new WeakMap()};
 const r101Hits=()=>+window.__STORYWORLD_POLISH_R101__?.inspect?.()?.stats?.hits||0;
-function r101Watch(e,s,fn){if(!e||!allies.length||!here())return fn();const hero=window[ACTING]||(typeof s?.r720Hero==='string'?s.r720Hero:null),at=[[e.x,e.y]],before=r101Hits();r101.seen=Math.max(r101.seen,before);
- const v=fn();const n=r101Hits();if(n>r101.seen){r101.seen=n;at.push([e.x,e.y]);const l=listOf('fx');if(Array.isArray(l))for(let i=l.length-1;i>=0;i--){const f=l[i];if(f&&f.type==='e568HeroImpact'&&f.age===0&&f.targetIdE568===String(e.id)){at.push([f.x,f.y]);break;}}
-  r101.wait.push({at,hero,t:now()});if(r101.wait.length>64)r101.wait.shift();}return v;}
+// R1788: 한 타격이 섬광을 여럿 낳는다 — 영웅의 타격은 둘레 적에게 번지고(R118, 안쪽에서 바로 때려 여기를 다시 지나지 않는다), 맞는 순간 안에서 패시브가 또 때리기도 한다(여기를 겹쳐 지난다).
+//  그래서 안쪽에서 이미 맡은 몫(told)을 빼고 남은 수만큼, 맞은 적과 지금 번진 적(r118SplashAt)마다 하나씩 적는다. R101 은 한 적에 .08초 동안 하나만 내므로 막 번쩍인 적은 건너뛴다.
+function r101Watch(e,s,fn){if(!e||!allies.length||!here())return fn();const hero=window[ACTING]||(typeof s?.r720Hero==='string'?s.r720Hero:null),x=e.x,y=e.y,t=now(),n0=r101Hits(),told=r101.told;
+ const v=fn();const own=r101Hits()-n0-(r101.told-told);if(own>0){r101.told+=own;const dim=q=>{const at=r101.lit.get(q);return at===undefined||t<at||t-at>=.08;},foes=G(()=>room.enemies,null),L=[e,...(Array.isArray(foes)?foes.filter(q=>q&&q!==e&&q.r118SplashAt===t):[])].filter(dim);
+  for(const q of (L.length?L:[e]).slice(0,own)){r101.lit.set(q,t);const at=[[q.x,q.y]],l=G(()=>effects,null);if(q===e)at.push([x,y]);if(Array.isArray(l))for(const f of l)if(f&&f.type==='e568HeroImpact'&&f.age===0&&f.targetIdE568===String(q.id))at.push([f.x,f.y]);
+   r101.wait.push({at,hero,t});if(r101.wait.length>64)r101.wait.shift();}}return v;}
 function r101Owner(o){const n=+String(o.id).slice(5);if(!(n>0))return null;if(n>r101.last){r101.last=n;const t=now();r101.wait=r101.wait.filter(w=>t>=w.t&&t-w.t<1);const i=r101.wait.findIndex(w=>w.at.some(q=>q[0]===o.x&&q[1]===o.y));
   if(i>=0){const w=r101.wait.splice(i,1)[0];if(w.hero){r101.by.set(n,w.hero);if(r101.by.size>96)r101.by.delete(r101.by.keys().next().value);}}}return r101.by.get(n)||null;}
 // 몸 a.body 를 player 로 끼우고 fn 을 돈다. 끝나면(오류여도) 반드시 조종 영웅으로 되돌린다.
@@ -284,8 +305,10 @@ const X1153=()=>{try{return window.__STORYWORLD_DOTS_STATUS_R1153__||null;}catch
 /* R1512(드라이브 155): 배치 영웅 2D 몸 그림에 r720Ally·r945Clone 표지를 붙여 R1336(이펙트 정리)과 R1302(해시 고정 3D 몸 고르기)가 지우거나 3D 몸으로 오인하지 않게 한다. */
 function allyMark(rec,st0){if(st0<0||!rec||!Array.isArray(rec.commands))return;for(let i=st0;i<rec.commands.length;i++){const c=rec.commands[i];if(c&&c.kind==='image'&&c.owner&&c.owner.kind==='hero'&&!c.owner.r720Ally){c.owner={...c.owner,r720Ally:true,r945Clone:true};stats.marked=(stats.marked||0)+1;}}}
 function drawAlly(p){const i=p.r720Slot,s=st.slots[i],a=allies[i];if(!s||!a||a.prop!==p)return;const ss=slotStats(s);if(!ss)return;
- const x=stage();if(!x)return;const t=now(),ui=G(()=>zoom,1),tile=G(()=>TILE,64),h=actorHeight(),q=project(a.x,a.y),an=anchorOf(s,x.centre,x.arena),qa=project(an.x,an.y),col=G(()=>info(s.hero).color,'#c9b88c');
- ctx.save();try{
+ const x=stage();if(!x)return;const t=now(),ui=G(()=>zoom,1),tile=G(()=>TILE,64),h=actorHeight(),an=anchorOf(s,x.centre,x.arena),qa=project(an.x,an.y),col=G(()=>info(s.hero).color,'#c9b88c');
+ /* R1787: 2D 몸은 블링크로만 옮기므로(R1374) 걷는 동안 떠난 자리에 선다 → 고리·눈금도 그 몸 자리에. 고리는 바닥 표시(contact, 이펙트 옅게 하기에 걸리지 않음)로 묶어, 앞에 선 조종 영웅의 정강이 위로 그려지지 않게 한다. */
+ const bd=a.body;if(bd){bd.x=a.x;bd.y=a.y;}const at=(bd&&as(a,()=>G(()=>window.__STORYWORLD_HERO2D_RULES_R1374__.stand(bd),null)))||a,q=project(at.x,at.y);
+ const ground=()=>{ctx.save();try{
   // 발밑 빛 웅덩이(영웅 색 — 조종 영웅에서 멀어 어두운 곳에서도 보이게)·자리 표식 테두리 + 놓거나 고친 직후 잠깐 보이는 이동 반경 고리 — 임시 코드 그림
   ctx.globalAlpha=.2+.05*Math.sin(t*2.4+i);ctx.fillStyle=col;ctx.beginPath();ctx.ellipse?.(q.x,q.y,tile*ui*.95,tile*ui*.46,0,0,Math.PI*2);ctx.fill();
   ctx.globalAlpha=.78;ctx.strokeStyle=col;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse?.(q.x,q.y,tile*ui*.56,tile*ui*.28,0,0,Math.PI*2);ctx.stroke();/* 발밑 고리: 배치 영웅 표시(적의 붉은 테두리·조종 영웅의 흰 테두리와 구분) */
@@ -293,7 +316,8 @@ function drawAlly(p){const i=p.r720Slot,s=st.slots[i],a=allies[i];if(!s||!a||a.p
   if(Math.hypot(a.x-an.x,a.y-an.y)>.35){ctx.globalAlpha=.4;ctx.lineWidth=1.2;ctx.setLineDash?.([3,4]);ctx.beginPath();ctx.ellipse?.(qa.x,qa.y,tile*ui*.4,tile*ui*.2,0,0,Math.PI*2);ctx.stroke();ctx.setLineDash?.([]);}/* 자리를 비웠을 때만 자리 표식 */
   const ra=RING_SECS-(t-a.ringAt);if(ra>0){ctx.globalAlpha=.34*clamp(ra,0,1);ctx.strokeStyle=col;ctx.lineWidth=1.5;ctx.setLineDash?.([4,6]);ctx.beginPath();ctx.ellipse?.(qa.x,qa.y,ss.radius*tile*ui,ss.radius*tile*ui*.5,0,0,Math.PI*2);ctx.stroke();ctx.setLineDash?.([]);}
   ctx.globalAlpha=1;
- }catch(e){fail(e);}finally{ctx.restore();}
+ }catch(e){fail(e);}finally{ctx.restore();}};
+ if(typeof ctx.scope==='function')ctx.scope({id:'r720:ring:'+i,kind:'contact',x:at.x,y:at.y,groundAligned:true},ground);else ground();
  // 몸 그리기: 엔진 영웅 그리기(drawHero)를 그 몸으로 부른다 → 자세·시트 이펙트·색 덧씌우기가 조종 영웅과 같다
  try{const b=a.body;if(!b){return;}const pose=G(()=>heroArt[baseOf(s.hero)].idle.front,null);
   if(!pose||!readyImage(pose)){if(!(a.loadAt>t-3)){a.loadAt=t;load(s.hero);}return;}
@@ -495,9 +519,9 @@ function install(){
  if(typeof hitEnemy==='function'){const base=hitEnemy;hitEnemy=function(e,dmg,...r){const a=curAlly();if(a&&fin(dmg)){dmg*=mulOf(a);const v=base.call(this,e,dmg,...r);if(v)stats.hits++;return v;}return base.call(this,e,dmg,...r);};}
  if(typeof drawEffect==='function'){const base=drawEffect;drawEffect=function(e,...a){return paintOwned(e,()=>base.apply(this,[e,...a]));};}
  if(typeof drawProjectile==='function'){const base=drawProjectile;drawProjectile=function(s,...a){return paintOwned(s,()=>base.apply(this,[s,...a]));};}
- {const D=window.StoryPhase1?.DrawCommands?.prototype;if(D&&typeof D.scope==='function'){const base=D.scope;D.scope=function(owner,fn){if(owner&&owner.r101===true&&!owner.r720Hero&&(r101.wait.length||r101.by.size)){const h=r101Owner(owner);if(h)owner.r720Hero=h;}return owner&&owner.r720Hero?paintOwned(owner,()=>base.call(this,owner,fn)):base.call(this,owner,fn);};}}
+ {const D=window.StoryPhase1?.DrawCommands?.prototype;if(D&&typeof D.scope==='function'){const base=D.scope;D.scope=function(owner,fn){if(owner&&owner.r101===true&&!owner.r720Hero&&(r101.wait.length||r101.by.size)){const h=r101Owner(owner);if(h)owner.r720Hero=h;}const file=fileHero(owner);if(file)owner={...owner,r720Hero:file};return owner&&owner.r720Hero?paintOwned(owner,()=>base.call(this,owner,fn)):base.call(this,owner,fn);};}}
  /* 배치 영웅의 탄은 몸 밖에서 맞는다 — 맞는 순간 이펙트를 쌓는 파일들보다 바깥에서 주인을 알려 준다(모든 파일이 올라온 뒤 감쌈) */
- window.addEventListener('load',()=>{try{if(typeof hitEnemy!=='function')return;const base=hitEnemy,w=function(e,dmg,s,...r){return r101Watch(e,s,()=>ownedBy(s,()=>base.call(this,e,dmg,s,...r)));};for(const k of Object.keys(base))try{w[k]=base[k];}catch(_){}hitEnemy=w;}catch(err){fail(err);}},{once:true});
+ window.addEventListener('load',()=>{try{if(typeof hitEnemy!=='function')return;const base=hitEnemy,w=function(e,dmg,s,...r){const run=()=>r101Watch(e,s,()=>ownedBy(s,()=>base.call(this,e,dmg,s,...r))),h=hitHero(s);return h?owning(h,run):run();};for(const k of Object.keys(base))try{w[k]=base[k];}catch(_){}hitEnemy=w;setTimeout(outer,0);}catch(err){fail(err);}},{once:true});
  if(typeof makeShot==='function'){const base=makeShot;makeShot=function(x,y,ang,spd,dmg,...r){const a=curAlly();if(a&&fin(dmg)){dmg*=mulOf(a);const v=base.call(this,x,y,ang,spd,dmg,...r);if(v)stats.hits++;/* 원거리는 쏜 것을 센다(맞는 순간은 몸 밖에서 일어난다) */return v;}return base.call(this,x,y,ang,spd,dmg,...r);};}
  // R720-4(사용자 2026-11-12 14:05Z "맵 바뀌면 배치한 영웅들 이미지 사라짐"): 엔진은 지역을 옮길 때 releaseImageMemory 로 조종 영웅 그림만 남기고 다 지운다
  //  (배치 영웅은 대기 정면 한 장만 남아 몸이 안 그려짐). 배치 영웅 몸이 실제로 읽은 그림 주소를 영웅별로 모아 두고, 지울 때 그 줄을 다시 넣는다(다시 받지 않음).
@@ -534,6 +558,8 @@ try{window.addEventListener('click',ev=>{try{if(!on||!ev||!panelOn())return;if(!
 const copy=()=>({crystals:st.crystals,main:st.main||G(()=>player.hero,null),owned:{...(st.main?st.owned:{[G(()=>player.hero,'')]:true})},slots:st.slots.map(s=>({...s}))});
 window.__STORYWORLD_HERO_DEFENSE_R720__=Object.freeze({revision:REV,enabled:()=>on,open,close,toggle,buy,towerRandomSummon,placeHere,moveHere,upgrade,remove,replace,swapTo,qaGive:give,give,/* R1430: 본진 간이 계산용 — 배치 영웅 화력 합(영웅 공격력 1 기준 초당 배수) */dpsMul:()=>{let v=0;for(const x of st.slots){const ss=slotStats(x);if(ss&&ss.interval>0)v+=ss.dmgMul/ss.interval;}return v;},/* 그 영웅이 지금 이 판에 있는가(조종 영웅이거나 배치된 영웅) — 영웅별 덧씌우기가 '다른 몸을 그리는 차례'를 가릴 때 쓴다 */has:id=>{if(!here())return false;const m=cur.length?realP:P();return !!id&&((m&&(m.hero===id||idOf(m)===id))||st.slots.some(s=>s.hero===id||baseOf(s.hero)===id));},/* R720-4: 영웅 전용 덧씌우기의 '다음 틱에 이어지는 기술'(회오리 날리기·폭발 예약 등)을 그 영웅의 몸으로 돌린다. 그 영웅이 배치 영웅이면 그 몸을 player 로 끼워 fn 을, 아니면(조종 영웅이거나 없음) 그대로 fn 을 부른다.
    배치 영웅은 조종 영웅과 같은 영웅일 수 없으므로(교대 규칙) 영웅 전용 파일의 상태는 한 몸 것뿐이다. */asHero:(id,fn)=>{if(typeof fn!=='function')return undefined;if(!on||cur.length||!here())return fn();const m=P();if(!m||m.r720Ally||m.hero===id)return fn();const i=st.slots.findIndex(s=>s&&baseOf(s.hero)===id),a=i>=0?allies[i]:null;if(a&&a.body&&validAlly(a)&&a.body.hero===id)return as(a,fn);return fn();},/* R1148b: 이어지는 기술의 주인 몸 — 조종 영웅이거나 판에 있는 배치 몸이면 참 */alive:o=>!!o&&((!cur.length&&o===P()&&!o.r720Ally)||(o===realP&&cur.length>0)||allies.some(a=>a&&a.body===o&&validAlly(a))),
+ /* R1788: 맞은 뒤 나눠 들어가는 몫(R972 도트·다단히트, R1032 재발동)은 나중에 조종 영웅 차례에 들어간다 → 처음 때린 배치 영웅 이름(없으면 조종 영웅 것)으로 fn 을 돌려 그 그림의 주인을 적는다. 피해·몸은 그대로다 */hitAs:(id,e,fn)=>{const run=()=>r101Watch(e,null,fn);return typeof id==='string'&&id&&window[ACTING]!==id?owning(id,run):run();},
+ /* R1788: 배치 몸이면 그 영웅 이름(형상이면 형상 이름), 아니면 null — 제 목록에 쌓는 파일이 그릴 때 주인을 적는 데 쓴다 */heroOf:b=>b&&b.r720Ally===true?formOf(b):null,
  /* R1148b: owner 몸으로 fn 을 돌린다. 조종 영웅이면 그대로, 배치 몸이면 그 몸을 player 로 끼워서, 둘 다 아니면 부르지 않고 undefined */
  asOwner:(o,fn)=>{if(typeof fn!=='function'||!o)return undefined;if(o===player)return fn();const m=cur.length?realP:P();
   if(o===m&&m&&!m.r720Ally){const prev=player;player=m;try{return fn();}finally{player=prev;}}

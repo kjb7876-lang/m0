@@ -72,6 +72,11 @@ function settleClone(rec,st){const list=rec?.commands;if(!Array.isArray(list)||!
  part=part.map(c=>c?.kind==='image'&&c.owner?.kind==='hero'&&CLONE_SIGIL.test(String(c.sourcePath||''))?{kind:'r1785',key:c.key,order:c.order,owner:{id:c.owner.id,kind:'r1785'},style:c.style,clips:[],r1785:null}:c);/* 빈 자리표로 두어 뒤 명령의 순서 번호가 겹치지 않게 */
  for(const c of part)if(c?.owner?.kind==='hero')c.owner={...c.owner,r350:true,r767Clone:true};
  list.splice(st,list.length-st,...part);shield(rec,st);}
+// R1788: 영웅의 것이 아닌 그림(몹 죽음 R91·보스 소멸 R92)도 '영웅 그리기는 한 프레임에 한 번'이라 믿고 drawHero 뒤에 붙어 있다. 배치·소환 영웅과 분신마다 drawHero 가 또 불려 그 수만큼 겹쳤다 →
+//  조종 영웅 차례에 한 번만 그린다. 이번 프레임 명령 목록에 앞서 그린 첫 명령이 남아 있으면 그린 것이다(시간이 아니라 목록으로 — 멈춘 화면에서도 그리고, 버려진 그림은 다시 그린다. R1433 등불과 같은 규칙).
+const painted=new Map();
+function once(key,draw){if(cloneBusy||typeof player==='object'&&player?.r720Ally===true)return false;const l=typeof ctx==='object'&&ctx&&Array.isArray(ctx.commands)?ctx.commands:null;if(!l){draw();return true;}
+ const m=painted.get(key);if(m&&m.l===l&&(l[m.at]===m.c||l.includes(m.c)))return false;painted.delete(key);const at=l.length;draw();if(l.length>at)painted.set(key,{l,at,c:l[at]});return true;}
 function spawnClone(x,y,opt={}){if(!Number.isFinite(x)||!Number.isFinite(y))return false;if(clones.length>=6)clones.shift();clones.push({x,y,t0:now(),life:opt.life||.3,alpha:opt.alpha??.62,dir:opt.dir||null});return true;}
 /* R706(dance-free) 이 켜져 있으면 실검무 고정점을 쓰지 않는다 — 그쪽 모듈이 본체 자리를 따로 관리 */
 const anchorHero=p=>!!p&&!window.__STORYWORLD_DANCE_FREE_R706__?.on?.()&&(isRanged(p)||prefs.cloneDance!==false);
@@ -265,6 +270,6 @@ function install(){
  if(!installGround())setTimeout(()=>{try{installGround();}catch(e){fail(e);}},0);
 }
 try{install();}catch(e){fail(e);}
-window.__STORYWORLD_CLONE_R767__=Object.freeze({spawn:spawnClone,shield,busy:()=>cloneBusy,live:()=>clones.length,list:()=>clones.map(c=>({...c}))});
+window.__STORYWORLD_CLONE_R767__=Object.freeze({spawn:spawnClone,shield,once,busy:()=>cloneBusy,live:()=>clones.length,list:()=>clones.map(c=>({...c}))});
 window.__STORYWORLD_PLAY_R113__=Object.freeze({revision:REV,set,prefs:()=>({...prefs}),stats:()=>({...stats,parts:parts.length,failures,lastError}),dance:()=>({...dance}),particles:()=>parts.length,popAt,knock,sinkPlan});
 })();
