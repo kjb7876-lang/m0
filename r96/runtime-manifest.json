@@ -34829,8 +34829,8 @@
     },
     {
       "path": "assets/r1590/ep1b05-boss-seoyun.glb",
-      "bytes": 1085228,
-      "sha256": "14e352ad263f6bb4c17e3134941621dd9b97839abeb4e476388296568af05200"
+      "bytes": 1085668,
+      "sha256": "2ca7a758cbba8db889e054e2ce3018188e2a7ec9adc9985be3b145456a927a13"
     },
     {
       "path": "assets/r1590/ep1b05-boss-stage-director.glb",
@@ -96764,7 +96764,7 @@
     }
   ],
   "fileCount": 19352,
-  "totalBytes": 2634640239,
+  "totalBytes": 2634640679,
   "webHTMLSha256": "7e1c465dec636a1a7457bd61a1b77d8b62e476ac1787c32b7a39163fc52a27e8",
   "largest": [
     {
