@@ -7,14 +7,15 @@ os.environ.setdefault('R1592_OUT','/tmp/bk/tmp')
 import numpy as np,cv2
 cv2.setNumThreads(1)
 from PIL import Image
+from scipy import ndimage as nd
 from card import *
 from kit import normals
 from cmo import *
 import piece as PC,gcut as GC,prep
 S_,C_=math.sin,math.cos;PI2=2*math.pi;deg=math.degrees;rad=math.radians
-VSET=('S','SP','SA','SR','F','FP','FA','B','BP','BA','K','H')
+VSET=('S','SP','SA','SR','F','FP','FA','B','BP','BA','K','H','D','E','G','F2','B2')   # K H D E G 는 덤 그림(옆모습 묶음), F2 B2 는 앞·뒤 묶음의 덤 그림(J 에 slot 을 적는다). 게임 그림 칸은 16개까지
 SLOT={v:i+1 for i,v in enumerate(VSET)}
-REST=('S','F','B');GRP=lambda v:'S' if v in('K','H') else v[0]
+REST=('S','F','B');GRP=lambda v:'S' if v in('K','H','D','E','G') else v[0]
 BODYB=['hips','spine','chest','neck','head']
 def mid(p,q,t=.5):return (p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t)
 def quad(p,q,w0,w1):
@@ -31,6 +32,10 @@ class Boss:
             fx=getattr(s.m,'FIX',{}).get(v)
             if fx:im=fx(im)
             for P in s.m.J.get(v,{}).get('wipe',()):im[...,3]*=PC.poly(P,im.shape[:2])<.5   # 원화에 남은 배경 찌꺼기(네모·다각형)를 지운다
+            q=getattr(s.m,'SPECK',0)   # 몸에서 떨어진 작은 부스러기(이 넓이 아래)를 지운다
+            if q:
+                l9,n9=nd.label(im[...,3]>40,np.ones((3,3)));w9=np.r_[1e9,nd.sum(np.ones_like(l9),l9,range(1,n9+1))]<q
+                if w9.any():im[...,3]*=~nd.binary_dilation(w9[l9],iterations=3)|(l9>0)&~w9[l9]
             s.pic[v]=GC.bleed(im)
         return s.pic[v]
     def scale_views(s):
@@ -219,6 +224,13 @@ def lift(im,g=.88,top=1.5,sat=1.):
     c=im[...,:3].astype(np.float32)/255;L=np.maximum(c@np.array([.30,.59,.11],np.float32),1e-3);k=np.minimum(L**(g-1),top);k=1+(k-1)*np.clip((L-.05)/.08,0,1);c=c*k[...,None]
     if sat!=1:l=(c@np.array([.30,.59,.11],np.float32))[...,None];c=l+(c-l)*sat
     o=im.copy();o[...,:3]=np.clip(c*255+.5,0,255).astype(im.dtype);return o
+def gild(im,dk=.52,gs=.95,sat=1.9,lo=.18):
+    """게임 속 2D 판이 먹빛과 금빛 두 색으로 칠해진 보스: 따뜻하고 밝은 곳은 금빛으로 옮기고 나머지는 가라앉힌다(게임의 채도 거르개를 지나면 2D 와 같은 색으로 읽힌다). dk 어두운 천의 밝기, gs 금빛 세기, sat 나머지 색의 채도, lo 금빛으로 볼 채도의 시작"""
+    e=np.array([.30,.59,.11],np.float32);c=im[...,:3].astype(np.float32)/255;L=c@e;mx=c.max(-1);S=(mx-c.min(-1))/np.maximum(mx,.04)
+    w=np.clip((S-lo)/.20,0,1)*np.clip((L-.20)/.20,0,1);w=(w*w*(3-2*w)*gs)[...,None];ks=[0,.2,.4,.6,.8,1.]
+    g=np.stack([np.interp(L,ks,v) for v in ([0,.22,.56,.84,1.,1.],[0,.13,.37,.60,.82,.97],[0,0,0,.03,.16,.62])],-1)
+    d=c*np.interp(L,[0,.10,.25,.45,.65,.85,1.],[.7,dk,dk,dk+.12,.82,1.,1.])[...,None];l=(d@e)[...,None];d=np.clip(l+(d-l)*sat,0,1)
+    o=im.copy();o[...,:3]=np.clip((d*(1-w)+g*w)*255+.5,0,255).astype(im.dtype);return o
 def scrap(p,a,b,w,L=110):
     """조각 p 의 a→b 를 세로로 편 천 조각 한 장(떨어지는 부스러기)"""
     h_,w_=p['im'].shape[:2];a=np.array(a,float)-[p['x0'],p['y0']];b=np.array(b,float)-[p['x0'],p['y0']];d=b-a;l=np.linalg.norm(d);d/=l;e=np.array([-d[1],d[0]]);W_=int(round(w*2*L/l));y,x=np.mgrid[0:L,0:W_].astype(np.float32);P_=a+d*((y+.5)/L*l)[...,None]+e*((x+.5-W_/2)*l/L)[...,None]
@@ -253,13 +265,18 @@ class Card9(Card):
             if rel:
                 e=np.vstack([F[:,[0,1]],F[:,[1,2]],F[:,[2,0]]]);e=np.unique(np.vstack([e,e[:,::-1]]),axis=0);dg=np.maximum(np.bincount(e[:,0],minlength=len(P)),1)
                 for _ in range(rel):S=np.zeros_like(w9.T);np.add.at(S,e[:,0],w9.T[e[:,1]]);w9=(.45*w9.T+.55*S/dg[:,None]).T
-            for poly,only in zone:   # ('=',): 다각형 안을 한 무게로 고르게 한다. 회중시계처럼 둥근 것이 천을 따라 찌그러지지 않게
-                if only!=('=',):continue
-                m=cv2.GaussianBlur(PC.poly(poly,(1200,1200)).astype(np.float32),(0,0),4.);m=cv2.remap(m,X[:,0].astype(np.float32)[None],X[:,1].astype(np.float32)[None],cv2.INTER_LINEAR)[0];c9=m>.5
-                if c9.any():m=np.clip(m*1.6,0,1);e9=w9[:,c9].mean(1);w9=w9*(1-m)+e9[:,None]*m
+                for poly,only in zone:   # ('=',): 다각형 안을 한 무게로 고르게 한다. 회중시계처럼 둥근 것이 천을 따라 찌그러지지 않게
+                    if only!=('=',):continue
+                    m=cv2.GaussianBlur(PC.poly(poly,(1200,1200)).astype(np.float32),(0,0),4.);m=cv2.remap(m,X[:,0].astype(np.float32)[None],X[:,1].astype(np.float32)[None],cv2.INTER_LINEAR)[0];c9=m>.5
+                    if c9.any():m=np.clip(m*1.6,0,1);e9=w9[:,c9].mean(1);w9=w9*(1-m)+e9[:,None]*m
+                z0=w9
+                for poly,only in zone:   # 고르게 편 뒤에도 무기 머리와 자루는 무기 뼈에만 물린다(손·머리 뼈가 섞이면 크게 돌 때 망치 머리가 휜다)
+                    m=cv2.GaussianBlur(PC.poly(poly,(1200,1200)).astype(np.float32),(0,0),6.);m=cv2.remap(m,X[:,0].astype(np.float32)[None],X[:,1].astype(np.float32)[None],cv2.INTER_LINEAR)[0];m=np.clip(m*1.6,0,1)
+                    w9=w9*(1-m)+(np.array([[1. if x==only[0] else 0.] for x in L])*np.ones((1,len(P))) if len(only)==1 and only[0] in('wpn','wpn2') else z0)*m
             if len(L)>4:lim=np.sort(w9,0)[-4];w9=np.where(w9>=lim,w9,0)
             w9=np.where(w9<.01,0,w9);w9/=w9.sum(0);w=[{L[j]:float(c[j]) for j in np.nonzero(c)[0]} for c in w9.T];w=sane(w,{b:s.mat(v,b)[0] for b in L})
-        m={b:s.mat(v,b) for b in {k for x in w for k in x}};O=np.zeros_like(P);P=P+np.c_[np.zeros(len(P)),((z_ if lift or zs is None else z_-zs(X))-flat)*math.tan(EL)]
+            if os.environ.get('WDBG')==(name or n):pickle.dump((X,w,F),open('/tmp/bk/out/wdbg.pkl','wb'))   # 무게 살피기용
+        m={b:s.mat(v,b) for b in {k for x in w for k in x}};O=np.zeros_like(P);P=P+np.c_[np.zeros(len(P)),(z_ if lift or zs is None else z_-zs(X))*math.tan(EL)]
         N=normals(np.c_[P,z_],F)
         for i,x in enumerate(w):
             A=np.zeros((2,2));t=np.zeros(2)
@@ -278,7 +295,7 @@ class Model:
             C.put({n:p for n,p in D.items() if n in need},lambda n:min(1.,g*ex.get(n,ex.get(n.rsplit('_',1)[1],base.get(n.rsplit('_',1)[1],.64)))))
             try:at.pack();break
             except AssertionError:g*=.95
-        H_=int(math.ceil((at.used+4)/64)*64);at.im=at.im[:H_];at.H=H_;at.im=lift(at.im,**B.o('LIFT',{}));s.at=at;s.g=g
+        H_=int(math.ceil((at.used+4)/64)*64);at.im=at.im[:H_];at.H=H_;at.im=lift(at.im,**B.o('LIFT',{}));at.im=B.o('TONE',lambda x:x)(at.im);s.at=at;s.g=g
         # 뼈
         R=C.R;R.add('root',np.zeros(3),np.array([0,.2,0.]));C.pt['S']['root']=(np.zeros(2),np.array([0,.2]));b=B.bones('S');P={**B.PAR,**B.o('XB',{})};zb=B.o('ZB',{});done={'root'}
         have=set().union(*[set(B.bones(v)) for v in B.V]);miss=have-set(b)
@@ -305,7 +322,9 @@ class Model:
         print('그림판',at.W,at.H,'배율',round(g,2),'꼭짓점',C.M.n,'면',sum(len(f) for f in C.M.F),'뼈',len(R.order),round(time.time()-t0,1),'초')
     def bits(s,B,D):
         o={}
-        for i,(n,a,b,w,h) in enumerate(B.o('BITS',())):
+        for i,e in enumerate(B.o('BITS',())):
+            if callable(e):o[f'bit{i}']=e();continue   # 제 그림을 만들어 주는 함수: (색 L×W×3, 알파 L×W 0~1, 길이 m). 지폐·종이처럼 네모난 것
+            n,a,b,w,h=e
             if n in D:o[f'bit{i}']=(*scrap(D[n],a,b,w),h)
         s.bit=o;return o
     def dress(s,v):

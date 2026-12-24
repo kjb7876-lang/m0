@@ -34773,6 +34773,21 @@
       "sha256": "90db364f87c6f94ca69d8268388b09ab9924459c44432fb64038a1a4a3c0f30e"
     },
     {
+      "path": "assets/r1590/ep1b06-boss-mammon.glb",
+      "bytes": 726648,
+      "sha256": "3cf81d52536750d91673bd24e9937eb46492e4651c54311bc561fbc7f33937a4"
+    },
+    {
+      "path": "assets/r1590/ep1b06b-boss-mammon-boy.glb",
+      "bytes": 1291216,
+      "sha256": "cc43bdf146ce27f398fb582049b59e271219dbcb46e6189279189e6ea914059d"
+    },
+    {
+      "path": "assets/r1590/ep1b06b-boss-thorn-warden.glb",
+      "bytes": 1382308,
+      "sha256": "30851db69338583f52c7443bfbecb94135ea97f4636769fef0b4ec8528468f31"
+    },
+    {
       "path": "assets/r1590/kair04-boss-gate49.glb",
       "bytes": 685468,
       "sha256": "458173745ff6b861fa316656047145cb2de164792f9e9ff7cbf051f325f7da0c"
@@ -34806,6 +34821,16 @@
       "path": "assets/r1590/l301-boss-fallen-knight.glb",
       "bytes": 1416392,
       "sha256": "1d0b40bb79d50e1c1c10d33282ed1c538ba1c53dff84ab895475b8f026eaa98b"
+    },
+    {
+      "path": "assets/r1590/murder02-boss-night-auditor.glb",
+      "bytes": 970324,
+      "sha256": "0774782100f900fca61970850bd264376e8acd8d5db4cd2dea9e30cfa918619f"
+    },
+    {
+      "path": "assets/r1590/murder04-boss-sealed-core.glb",
+      "bytes": 1172712,
+      "sha256": "63476a871d1b30e9194675f0d68decb6a3f4cf75374000e2de8e16a26135faf6"
     },
     {
       "path": "assets/r1590/u201-boss-war-manager.glb",
@@ -89304,8 +89329,8 @@
     },
     {
       "path": "boss3d-kinds-b.js",
-      "bytes": 411,
-      "sha256": "028fc5fb25077b38039a07010712e884554aa21f159e6f7fe0d6b7717e3cac0c"
+      "bytes": 1366,
+      "sha256": "437d55e6fe5de035040c0a4a342404ee8d2a3967e7550c58483250d51a9b0eb2"
     },
     {
       "path": "boss3d-kinds-c.js",
@@ -89314,8 +89339,8 @@
     },
     {
       "path": "boss3d-kinds-d.js",
-      "bytes": 413,
-      "sha256": "8fa6009c2363ce9c7d44d51d413402960bf1673f6caf0c51ace8f5e91f94d1d0"
+      "bytes": 1049,
+      "sha256": "4fdee265e4bc5f13a356370deddae76c03406d75bfeb137710645beca8f6fe49"
     },
     {
       "path": "boss3d-kinds-e.js",
@@ -93223,8 +93248,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18644,
-  "totalBytes": 2536275677,
+  "fileCount": 18649,
+  "totalBytes": 2541820476,
   "webHTMLSha256": "6e3dea910d707968883cba7259e91cab08a8d78eb5e7e640879f7ac5059a2a35",
   "largest": [
     {
