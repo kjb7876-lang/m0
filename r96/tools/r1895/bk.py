@@ -188,6 +188,7 @@ class Boss:
             else:o=base(R=R9(26),D=.05)
             for P in j.get('holes',{}).get(p,()):   # 무기나 팔이 가린 자리: 적어 준 테두리 안의 빈 곳을 그 조각의 결로 메운다
                 hh=(PC.poly(P,l.shape)>.5)&~own;o['hole']=o.get('hole',np.zeros(l.shape,bool))|hh
+            if own.sum()<40:continue   # 빌려 쓰기만 하는 조각(가려진 팔): 이 원화에는 제 그림이 없다
             e=op.get((v,p),{});e=e(s,v,p,own,o) if callable(e) else e
             if e:o.update({q:x for q,x in e.items() if q!='own'});own=e.get('own',own)
             T[p]=(own,o)
@@ -242,6 +243,7 @@ class Card9(Card):
         P=s.V[v](X);z_=z+h*kh+(0 if zs is None else zs(X));sm=lambda a:cv2.remap(a,np.clip(Q[:,0],0,w_-1).astype(np.float32)[None],np.clip(Q[:,1],0,q['im'].shape[0]-1).astype(np.float32)[None],cv2.INTER_LINEAR)[0]
         if fz:z_=z_-fz*sm(cv2.GaussianBlur(q['u'],(0,0),3.))
         if isinstance(W,dict):w=[W]*len(P)
+        elif callable(W):w=[{b:k for b,k in W(float(x),float(y)).items() if k>1e-3} for x,y in X]   # 원화 자리 → {뼈: 몫}. 뚜껑과 몸 사이에 걸린 줄처럼 두 뼈 사이를 고르게 이어야 하는 조각
         else:
             L=list(W);px=s.V[v].PX;D=np.stack([segd(P,*(lambda a,o:(o,o+R2(a)@(s.R.T[b][:2]-s.R.J[b][:2])))(*s.mat(v,b))) for b in L]);k=np.array([(rad or {}).get(b,1.) for b in L])[:,None];w9=1/(D/k+eps/px)**p
             for poly,only in zone:   # 다각형 안은 정한 뼈만(only 가 '!' 로 시작하면 그 뼈만 빼고)
@@ -320,6 +322,7 @@ class Model:
             elif p=='cape':W=['chest']+[x for n9 in ch if n9[0]=='p' for x in C.pc[n9]]
             elif p in s.C.R.J:W={p:1.}
             else:W={'chest':1.}
+            if callable(W):C.plate(q,q.rsplit('_',1)[1] if q!=n else v,s.slots[v],z.get(p,.05),W,name=n,gs=12*j['PX']/400+2,fz=.02);continue
             if isinstance(W,(list,tuple)) and p=='body' and 'thR' in W:r9={**rd,**{'th'+y:.5 for y in 'RL' if 'leg'+y in names or 'sh'+y not in W}}
             elif p in('armR','armL'):r9={**rd,'chest':.7}
             else:r9=rd
@@ -333,7 +336,7 @@ class Model:
                         f9=mid(g9,t9,.12);zn.append((quad(tuple(g9-d9*w0),f9,w0,w0),(b9,h9,h9.replace('hand','fore'))))   # ww: 자루 반폭, 또는 (손 쪽, 끝 쪽)
             if q!=n:zn+=[(P9,o9) for P9,o9 in B.J[q.rsplit('_',1)[1]].get('zone',())]
             k['zone']=[(P9,tuple(b9 for b9 in W if any(b9.startswith(x[:-1]) if x[-1]=='*' else b9==x for x in o9)) if any(x[-1]=='*' for x in o9) else o9) for P9,o9 in zn+list(j.get('zone',()))];k.update(B.o('PLATE',{}).get((v,p),{}));
-            if B.o('COMP',0) and isinstance(W,dict) and len(W)==1 and next(iter(W)) in C.R.J and next(iter(W))[:3] in('arm','for','han','wpn'):b9=next(iter(W));k['flat']=s.comp.setdefault(v,{}).setdefault(b9,z.get(p,.05))   # COMP: 층 깊이 때문에 화면에서 내려앉는 만큼을 원화가 아니라 뼈의 자리로 올려 준다(팔을 크게 돌려도 주먹과 소매가 어긋나지 않게)
+            if B.o('COMP',0) and (isinstance(W,dict) and len(W)==1 or p in('foreR','foreL')) and next(iter(W)) in C.R.J and next(iter(W))[:3] in('arm','for','han','wpn'):b9=next(iter(W));k['flat']=s.comp.setdefault(v,{}).setdefault(b9,z.get(p,.05))   # COMP: 층 깊이 때문에 화면에서 내려앉는 만큼을 원화가 아니라 뼈의 자리로 올려 준다(팔을 크게 돌려도 주먹과 소매가 어긋나지 않게)
             far={'S':('armL','legL')}.get(g,())
             C.plate(q,q.rsplit('_',1)[1] if q!=n else v,s.slots[v],z.get(p,.05),W,tint=B.o('FAR',.86) if p in far else 1.,name=n,**k)
     def save(s,mo):
