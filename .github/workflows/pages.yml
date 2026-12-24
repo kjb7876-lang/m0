@@ -1309,7 +1309,9 @@ jobs:
       - name: R1725 target name placement always ends (page freeze) CPU check
         run: node r96/qa/r1725/r1725-cpu-check.cjs
       - name: Check R1552 hits land with the 3D weapon, hit reactions, lunge and cinema zoom
-        run: node r96/qa/r1552/r1552-cpu-check.cjs
+        run: |
+          node r96/qa/r1552/r1552-cpu-check.cjs
+          node r96/qa/r1815/r1815-cpu-check.cjs
       - name: Check R1559 weighted hit-stop, trauma shake, pooled shards and see-through door frames
         run: node r96/qa/r1559/r1559-cpu-check.cjs
       - name: Check R1561b hero-coloured ink splash on contact
@@ -1328,8 +1330,10 @@ jobs:
         run: node r96/qa/r1671/r1671-cpu-check.cjs
       - name: Check R1672 region formations, waking, walking tempo and rally shapes
         run: node r96/qa/r1672/r1672-cpu-check.cjs
-      - name: Check R1672 formations in the built game (real engine in Node)
-        run: node r96/qa/r1672/r1672-play-check.cjs
+      - name: Check R1672 formations and R1815 melee reach in the built game (real engine in Node)
+        run: |
+          node r96/qa/r1672/r1672-play-check.cjs
+          node r96/qa/r1815/r1815-play-check.cjs
       - name: Check R1674 route devices, arrow and three effects
         run: node r96/qa/r1674/r1674-cpu-check.cjs && python3 r96/qa/r1674/r1674-art-check.py
       - name: Check R1674 route devices in the built game (real engine in Node)

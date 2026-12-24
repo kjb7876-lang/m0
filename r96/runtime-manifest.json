@@ -89989,8 +89989,8 @@
     },
     {
       "path": "combat-r118.js",
-      "bytes": 25826,
-      "sha256": "ef88feaf041770ed631ec94837d5fd7e2adc20147467a04646972999b31c05b4"
+      "bytes": 26044,
+      "sha256": "066774e2c20cc3599d578d47450e53526f704fc4321530ba537834771b52830f"
     },
     {
       "path": "combat-r137.js",
@@ -90694,8 +90694,8 @@
     },
     {
       "path": "hero-defense-r720.js",
-      "bytes": 84331,
-      "sha256": "dee489782327c1c98f48387e5c9ec0bd32bec2833086f6f69136efe835f2aaf5"
+      "bytes": 84502,
+      "sha256": "c03067f3928cd34e05733f1e69cdeee6af88a04f16e48bdf56e7f5c7df3e0060"
     },
     {
       "path": "hero-dots-fx-r1041.js",
@@ -90894,8 +90894,8 @@
     },
     {
       "path": "hit-impact-r1553.js",
-      "bytes": 24808,
-      "sha256": "f5e1f79f8344063f315da9729dd251df9b289f1afdc8f90673205bb0c2e9092f"
+      "bytes": 24912,
+      "sha256": "f4c5712f41041e5223e94695d4220f3030d60c14a6f18d7ec34179ae24451a02"
     },
     {
       "path": "hit-juice-r1560.js",
@@ -91099,8 +91099,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6598009,
-      "sha256": "d8429aaec4d3daf5422c56f2cfb26d264456c206db5efbc959282443c7206933"
+      "bytes": 6598056,
+      "sha256": "6a257d3c4a76170f1a323dcbadc295f14908f5bd552cd794360f179d419b827e"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -91286,6 +91286,11 @@
       "path": "melee-hitfx-r1340.js",
       "bytes": 20066,
       "sha256": "4866de86f925087a8e9c8030e82c19d215b1369714405024c45c8bd91a345485"
+    },
+    {
+      "path": "melee-reach-r1815.js",
+      "bytes": 5717,
+      "sha256": "aa7ffa66ffe338710beaa5c314c6b7e06ce7bc27c73703be48ee0e91c8b904b8"
     },
     {
       "path": "memory-voice-r1223.js",
@@ -93273,9 +93278,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18654,
-  "totalBytes": 2532407537,
-  "webHTMLSha256": "d8429aaec4d3daf5422c56f2cfb26d264456c206db5efbc959282443c7206933",
+  "fileCount": 18655,
+  "totalBytes": 2532413794,
+  "webHTMLSha256": "6a257d3c4a76170f1a323dcbadc295f14908f5bd552cd794360f179d419b827e",
   "largest": [
     {
       "path": "index.html",
