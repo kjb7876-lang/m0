@@ -38584,8 +38584,8 @@
     },
     {
       "path": "assets/r2003/ep1b02-moving-trash.glb",
-      "bytes": 335164,
-      "sha256": "524389934bf194fa5ece88609efb46d283ecac8ea976acd2cd62c0c00c3db43c"
+      "bytes": 335648,
+      "sha256": "9ed089292d74671f1804c1e7c89d1609010f1b3801a8381044fef970f81e5c32"
     },
     {
       "path": "assets/r2004/ep1b03-envy-wraith.glb",
@@ -38634,8 +38634,8 @@
     },
     {
       "path": "assets/r2013/ep1b06-banknote-blade.glb",
-      "bytes": 431388,
-      "sha256": "099dbf4f8e55c1cad5457b502cba2c33393bed57e1cf7635d1aaa58d1a0007f6"
+      "bytes": 432012,
+      "sha256": "8516b4c0cd2fc3ec98aea3d087e00399f6d78d48402dda6fa17417c1035d5545"
     },
     {
       "path": "assets/r2014/ep1b06-stuffed-fox-demon.glb",
@@ -38669,8 +38669,8 @@
     },
     {
       "path": "assets/r2020/ep1b07-dragon-in-flames.glb",
-      "bytes": 647264,
-      "sha256": "fc6ffbfae32aeb44b5e4bb411c8e5c35e3079c145dfd2f213c66d58c4a569995"
+      "bytes": 633736,
+      "sha256": "7eb9d8dc79c9a61c6bc01d09a7f8182430d2edc560fd9f4682e2193034c6ee8c"
     },
     {
       "path": "assets/r2021/ep1b07-dog-and-wolf-hour.glb",
@@ -38689,13 +38689,13 @@
     },
     {
       "path": "assets/r2024/ep1b08-warlock-cursed-spear.glb",
-      "bytes": 453144,
-      "sha256": "a70c11c0f32c581213fdc5c417a2064f6698009dfef0c00db58f5914bee61cd2"
+      "bytes": 466932,
+      "sha256": "e7bebd1ca1ff787cf3a7553fcd3a0ec600a1ef3e8e5cfb1190b37426e60d8054"
     },
     {
       "path": "assets/r2025/ep1b08-hexagram-black-magic-subject.glb",
-      "bytes": 466388,
-      "sha256": "ae8f064876fc7f0ad0414a93654a6ea611ea3fbf90cd218695a0f14b6cf8fa74"
+      "bytes": 469084,
+      "sha256": "2ab3a76085da2edf7dfbdfbbd85cbeac4cb92cdc0eeba1bc0be0355541c125dc"
     },
     {
       "path": "assets/r2026/ep1b09-steel-jaw-cyborg-dog.glb",
@@ -91500,7 +91500,7 @@
     {
       "path": "mob-3d-hf-r1410.js",
       "bytes": 78457,
-      "sha256": "482bfe0f6ce48c47b3c12ffbc5b0358f82579a76d8177ea91780d87c47f323b6"
+      "sha256": "9be69686e0818edd75e32125cd4a99cb35fea290ca537c1d2ab1021341086b59"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -93409,7 +93409,7 @@
     }
   ],
   "fileCount": 18681,
-  "totalBytes": 2548731487,
+  "totalBytes": 2548735551,
   "webHTMLSha256": "8277ebb5fb8a7a0e22caad6475dea0bff37fbd8b5834b89fec2c4384585028e5",
   "largest": [
     {

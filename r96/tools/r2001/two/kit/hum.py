@@ -146,14 +146,20 @@ class Hum:
                 for a,v in add(p).items():o[a]=full(a,o.get(a,0*full(a,0)))+full(a,v)
             return s.mk(**o)
         return f,T
-    def walk(s,T=1.05,am=.21,lift=.085,duty=.60,drop=.03,bob=.018,lean=4.,twist=8.,roll=2.8,arm=.055,wing=0.,cape=9.,base_leg=True,toe=30.,add=None,limp=0.):
+    def back(s,d,pitch=34.,ext=.975,k='R',y=0.):
+        """그 자세에서 뒷다리가 ext 만큼 펴지게 하는 l+k 값(더할 값). pitch = 뒤꿈치를 든 각"""
+        n='l'+k;lo,hi=-1.2,.2;b=s.BASE[n];a,q,c,_=s.R.LG[k];L=np.linalg.norm(q-a)+np.linalg.norm(c-q);d={a_:v for a_,v in d.items() if a_!=n}
+        for _ in range(24):
+            m_=(lo+hi)/2;P,_w=s.solve(s.mk(**d,**{n:V(0,y,m_-b[2],pitch-b[3])}));e=np.linalg.norm(P['ft'+k]-P['th'+k])/L;lo,hi=(m_,hi) if e>ext else (lo,m_)
+        return V(0,y,hi-b[2],pitch-b[3])
+    def walk(s,T=1.05,am=.21,lift=.085,duty=.60,drop=.03,bob=.018,lean=4.,twist=8.,roll=2.8,arm=.055,wing=0.,cape=9.,base_leg=True,toe=30.,add=None,limp=0.,bz=0.,heel=12.):
         """두 발 걸음. 선 자세의 앞뒤로 벌린 발은 걸음에서는 가운데로 모은다"""
         z0={k:s.BASE['l'+k].copy() for k in 'RL'}
         def step(p,k):
             p%=1.
-            if p<duty:u=p/duty;v=[-.01,0,am-2*am*u,toe*float(smooth((u-.62)/.38))-12*float(1-smooth(u/.16))]
-            else:u=(p-duty)/(1-duty);v=[-.01+.015*math.sin(math.pi*u),lift*(1-limp*(k=='R'))*math.sin(math.pi*u**.9),-am+2*am*float(smooth(u)),float(np.interp(u,[0,.25,.6,1],[toe,toe,2,-12]))]
-            b=z0[k];return np.r_[V(v[0]-b[0]*.4,v[1]-b[1],v[2]-b[2]),v[3]-b[3],0,0]
+            if p<duty:u=p/duty;v=[-.01,0,am-2*am*u,toe*float(smooth((u-.62)/.38))-heel*float(1-smooth(u/.16))]
+            else:u=(p-duty)/(1-duty);v=[-.01+.015*math.sin(math.pi*u),lift*(1-limp*(k=='R'))*math.sin(math.pi*u**.9),-am+2*am*float(smooth(u)),float(np.interp(u,[0,.25,.6,1],[toe,toe,2,-heel]))]
+            v[2]+=bz;b=z0[k];return np.r_[V(v[0]-b[0]*.4,v[1]-b[1],v[2]-b[2]),v[3]-b[3],0,0]
         def f(t):
             p=t/T;b=S_(2*p,.02);o=dict(lR=step(p,'R'),lL=step(p+.5,'L'),hip=V(-.022*S_(p,-.05),-drop+bob*b,.008*S_(2*p,.2)),hipR=V(lean+1.2*S_(2*p,.1),-twist*C_(p),roll*S_(p,-.05)),spi=V(1.5*S_(2*p,.18),twist*.6*C_(p),-roll*.45*S_(p)),che=V(1+1.6*S_(2*p,.25),twist*.9*C_(p),-roll*.55*S_(p,.05)),hed=V(-lean*.8+2.5*S_(2*p,.4),-twist*.5*C_(p,.03),-1.5*S_(p,.1)),
                 w=V(wing*(.6+S_(2*p,.38)),wing*.5*(.6+S_(2*p,.45)),wing*.7*S_(2*p,.55)),aR=V(0,.010*b,-arm*C_(p,.02)),aL=V(0,.010*b,arm*C_(p,.02)),sp=V(3*S_(2*p,.3)+arm*60*C_(p,.05),1.5*S_(p)),sh=V(2*S_(2*p,.3),0,1.5*S_(p)),cp=V(cape+cape*.5*S_(2*p,.35),cape*.7+cape*.6*S_(2*p,.5),2*S_(p,.2)))

@@ -21,7 +21,7 @@ hb,ax=V(0,1.525,.020),nz(V(0,1,.16));HR=[.110,.107,.105,.104,.104,.105];HQ=[.325
 limb(M,[hb+ax*q for q in HQ],{'F':(F,'helm',[(241,139,22),(241,144,21.5),(241,152,21),(241,163,20.5),(241,174,20.5),(241,181,20)]),'S':(S,'helm',[(264,127,21),(261,135,21),(258,144,20),(254,155,20),(252,163,19.5),(250,168,19)]),'B':(B,'helm',[(280,128,20),(280,134,20),(280,142,20),(280,150,19.5),(280,156,19.5),(280,161,19)])},H1,nu=26,nv=9,wide=HR,deep=HR,g=1.12,ao=.25,tag='head',dens=2.6)
 RM=M.parts[-1]['P'][0].copy();IN=np.stack([RM,(RM-(hb+ax*.325))*.90+hb+ax*.29,(RM-(hb+ax*.325))*.84+hb+ax*.13,(RM-(hb+ax*.325))*.05+hb+ax*.10]);M.add(IN,H1,Paint('leg1',gain=.34,tint=(1.05,.95,.82),ao=.4),np.broadcast_to(ax,IN.shape),True,.9,'headin')
 for q,r,rr in ((.325,.0105,.111),(.052,.0060,.107),(.004,.0105,.106)):
-    e1=nz(np.cross(ax,Z));e2=np.cross(e1,ax);ring([hb+ax*q+(X*math.sin(a)+nz(Z-ax*(Z@ax))*math.cos(a))*rr for a in np.linspace(0,TAU,23)[:-1]],r,H1,*GOLD,1.15,nv=30,nu=5)
+    e1=nz(np.cross(ax,Z));e2=np.cross(e1,ax);ring([hb+ax*q+(X*math.sin(a)+nz(Z-ax*(Z@ax))*math.cos(a))*rr for a in np.linspace(0,TAU,23)[:-1]],r*1.18,H1,*GOLD,1.75,nv=30,nu=5)
 # 어두운 목
 limb(M,[V(0,1.56,.02),V(0,1.50,.0),V(0,1.42,-.01)],{'F':(F,'vest',[(241,244,6),(241,248,6),(241,252,6)])},lambda t:ramp(t,[(.2,'head'),(.8,'chest')]),nu=12,nv=5,wide=[.075,.070,.090],deep=[.075,.070,.080],g=.35,tag='neck')
 # ---------- 몸통과 조끼 ----------
@@ -41,7 +41,7 @@ sat=lambda q,y:float(np.interp(-y,[-v for v in SY],q))
 def sk(az,y,k=1.):a=math.radians(az);return V(math.sin(a)*sat(SW_,y)*k,y,sat(SZ,y)+math.cos(a)*sat(SD,y)*k),nz(V(math.sin(a)/sat(SW_,y),0,math.cos(a)/sat(SD,y)))
 st=dict(s1=(S,(216,276),(166,338),13),s2=(S,(224,296),(116,396),14),s3=(S,(206,372),(150,440),14),s4=(S,(236,372),(212,438),11),s5=(S,(258,332),(262,432),10),s6=(S,(288,332),(306,398),9),g1=(S,(228,318),(196,402),17),b1=(B,(286,250),(246,326),15),b2=(B,(290,312),(212,374),16),b3=(B,(306,272),(318,350),10),b4=(B,(300,330),(300,432),12),b5=(B,(262,376),(268,440),14),f1=(F,(204,300),(176,420),13),f2=(F,(300,320),(318,398),11),f3=(F,(216,352),(200,396),15))
 r_=np.random.default_rng(66);LP=(.62,1.,1.,.80,.06)
-def shd(c,H,W,hm,wm,r):t=np.linspace(0,1,H)[:,None,None];return c*(.55+.45*np.clip(t/.35,0,1))*(1+.25*np.clip((t-.75)/.2,0,1))
+def shd(c,H,W,hm,wm,r):t=np.linspace(0,1,H)[:,None,None];e=np.abs(np.linspace(-1,1,W))[None,:,None];return c*(.46+.54*np.clip(t/.35,0,1))*(1+.45*np.clip((t-.72)/.2,0,1))*(1+.55*np.clip((e-.62)/.3,0,1)*np.clip(t/.3,0,1))
 def strip(nm,az,y,L,wd,fl,bk=.0,W=WK,g=1.1,P0=None,n=None,prof=LP,curl=.05,tag='rag'):
     A,p0,p1,hw=st[nm];p,n_=sk(az,y,1.02) if P0 is None else (P0,n);f=math.radians(fl);q=sk(az,y-.08,1.02)[0]-p if P0 is None else -Y;d=nz(nz(q)*math.cos(f)+n_*math.sin(f)+V(0,0,-bk));leaf(M,A,'coat',p0,p1,hw,p+n_*.012,d,n_,L,wd,W,curl=curl,camber=.28,prof=prof,g=g,thick=.010,tag=tag,dens=1.35,nu=5,tw=r_.uniform(-8,8),fn=shd)
 T3=[(0,.70,'f3',.30),(28,.66,'f1',.36),(-28,.68,'f1',.34),(58,.64,'s6',.36),(-58,.66,'s5',.36),(84,.66,'s5',.40),(-84,.64,'g1',.42),(112,.66,'s3',.46),(-112,.68,'s3',.46),(140,.66,'b4',.44),(-140,.64,'s2',.50),(166,.68,'b5',.46),(-168,.64,'b2',.48)]
@@ -70,14 +70,14 @@ for j in range(P.shape[1]):
     a=j/(P.shape[1]-1)*2-1;dp=.10*max(0,1-abs(a)/.42)-.03*(1-abs(a))+.016*math.sin(j*2.3)
     for i in range(n):P[i,j,1]-=dp*(i/(n-1))**2
 planar(M,[(S,'paul',lambda p:(230+p[2]*150,487-(p[1]-.0)*200+2),lambda n:abs(n[0])),(B,'cape',Bp,lambda n:max(0,-n[2])),(F,'coat',Fp,lambda n:max(0,n[2])*.8)],g=1.18,ao=.25,relief=.003);q=M.parts[-1];M.add(q['P']-q['N']*.014,q['W'] if 'W' in q else C1,Paint('leg1',gain=.3,tint=(1.,.96,.85),ao=.4),-q['N'],False,.5,'capein') if 0 else None
-ring([p for p in q['P'][-1][::2]],.0085,lambda p:(lambda k:{'chest':1-k,'armL' if p[0]>0 else 'armR':k})(.45*float(smooth((abs(p[0])-.13)/.12))),*GOLD,1.35,nv=34,nu=5,closed=False,tag='hem')
+ring([p for p in q['P'][-1][::2]],.0085,lambda p:(lambda k:{'chest':1-k,'armL' if p[0]>0 else 'armR':k})(.45*float(smooth((abs(p[0])-.13)/.12))),*GOLD,1.75,nv=34,nu=5,closed=False,tag='hem')
 # 깃: 뒤가 높고 앞으로 벌어진다
 nu,nv=23,5;P=np.zeros((nv,nu,3));G=np.zeros((nv,nu,2));O=np.zeros_like(P)
 for i in range(nv):
     v=i/(nv-1)
     for j in range(nu):
         a=math.radians(38+284*j/(nu-1));bk=max(0,-math.cos(a));r=.112+.052*v+.012*math.sin(v*pi)*-1;y=1.445+v*(.115+.045*bk);P[i,j]=V(math.sin(a)*r,y,-.016+math.cos(a)*r*.98);O[i,j]=V(math.sin(a),-.2,math.cos(a));G[i,j]=(283-math.sin(a)*28,186-v*18)
-i0=M.add(P,C1,art([(B,'coat',G,np.ones((nv,nu)))],1.18,.3,.3),O,False,2.2,'collar');q=M.parts[i0];M.add(q['P']-q['N']*.013,C1,art([(B,'coat',G,np.ones((nv,nu)))],.55,.4,.3),-O,False,1.2,'collar');ring(list(P[-1][::1]),.0085,C1,*GOLD,1.45,nv=34,nu=5,closed=False,tag='hem')
+i0=M.add(P,C1,art([(B,'coat',G,np.ones((nv,nu)))],1.18,.3,.3),O,False,2.2,'collar');q=M.parts[i0];M.add(q['P']-q['N']*.013,C1,art([(B,'coat',G,np.ones((nv,nu)))],.55,.4,.3),-O,False,1.2,'collar');ring(list(P[-1][::1]),.0085,C1,*GOLD,1.95,nv=34,nu=5,closed=False,tag='hem')
 # 어깨 아래의 해진 자락 두 겹
 for s in 'RL':
     m=SX[s];a,e,w=R.AR[s];WS=lambda p,i=0,j=0,s=s:{'chest':.35,'arm'+s:.65}
