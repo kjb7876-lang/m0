@@ -77,4 +77,12 @@ for(const src of [ART,'r409:o:1']){const w=world({room:home()}),D=w.win.__STORYW
  const hi=(Q,a,g)=>Math.max(...Q.filter(g).map(p=>p[a])),snout=Q=>hi(Q,2,p=>Math.abs(p[0])<.13&&p[1]>.45),H=hi(P,1,()=>true);
  const hand=hi(P,2,p=>p[0]>.42&&p[1]>H*.33);ok(hand>.88,'가슴 높이로 내민 손 '+hand.toFixed(2));ok(snout(P)>.72,'긴 주둥이 '+snout(P).toFixed(2));const foot=Math.min(...P.filter(p=>p[1]<.06&&p[2]>.2).map(p=>p[0]));ok(foot>.14,'앞발이 바깥에 '+foot.toFixed(2));
  const claw=hi(A,2,p=>p[0]<-.05);ok(claw>1.1,'집게가 닿음 '+claw.toFixed(2));ok(snout(A)<.58,'칠 때 얼굴은 뒤에 '+snout(A).toFixed(2));ok(claw-snout(A)>.6,'팔이 얼굴보다 멀리 '+(claw-snout(A)).toFixed(2));}
+// ⑤ 사라지는 순간: 쓰러진 몸이 한 장면에 툭 없어지지 않고 마지막 FADE_OUT 초 동안 옅어진다. 같은 종류의 다른 몹(재질을 함께 씀)은 그대로
+{const {pathToFileURL}=require('url'),T=await import(pathToFileURL(ROOT+'/docs/vendor/three/build/three.module.js').href),A=(await run({room:home()},{name:NAME},ART)).api;eq(typeof A.fadeLevel,'function','fadeLevel 공개');eq(typeof A.fadeBody,'function','fadeBody 공개');
+ for(const [left,want] of [[9,1],[.4,1],[.2,.5],[.1,.25],[0,0],[-1,0],[NaN,1],[undefined,1]])near(A.fadeLevel(left),want,'남은 시간 '+left);
+ const hook=()=>1,key=()=>'k',body=new T.MeshStandardMaterial({transparent:true}),ink=new T.MeshBasicMaterial({transparent:true,opacity:.6});body.onBeforeCompile=hook;body.customProgramCacheKey=key;
+ const mob=()=>({meshes:[new T.Mesh(undefined,body),new T.Mesh(undefined,[ink,body])]}),x=mob(),y=mob();A.fadeBody(x,1);ok(x.meshes[0].material===body,'다 보일 때는 재질을 만들지 않음');
+ A.fadeBody(x,.5);const m=x.meshes[0].material;near(m.opacity,.5,'몸 절반');near(x.meshes[1].material[0].opacity,.3,'테는 제 짙기에서 절반');ok(x.meshes[1].material[1]===m,'같은 재질은 한 번만 복사');ok(m!==body&&m.onBeforeCompile===hook&&m.customProgramCacheKey===key&&m.transparent,'셰이더 손질은 그대로');near(body.opacity,1,'함께 쓰는 재질은 그대로');ok(y.meshes[0].material===body,'다른 몹은 그대로');
+ let gone=0;m.addEventListener('dispose',()=>gone++);A.fadeBody(x,.25);ok(x.meshes[0].material===m,'장면마다 새로 만들지 않음');near(m.opacity,.25,'더 옅게');A.fadeBody(x,0);near(m.opacity,0,'끝');A.fadeBody(x,1);ok(x.meshes[0].material===body&&x.meshes[1].material[0]===ink,'되살아나면 처음 재질');eq(gone,1,'복사본은 놓아 줌');A.fadeBody(x,1);eq(gone,1,'두 번 놓지 않음');
+ const t=fs.readFileSync(CS+'mob-3d-hf-r1410.js','utf8');ok(/fadeBody\(i,dead\?fadeLevel\(/.test(t),'쓰러짐 동작에 이어짐');ok(/function dispose\(i\)\{try\{fadeBody\(i,1\)/.test(t),'없앨 때 복사본도 놓음');}
 console.log('R1791 cpu-check PASS',n);})().catch(e=>{console.error('FAIL after',n,e.message);process.exit(1);});

@@ -29,13 +29,14 @@ const WEAPONS={
  neon:{glb:'assets/r1378/neon-abyss-spear.glb',tip:/^BladeTip/,socket:'Weapon_Socket_R',q:[.2946,.6386,.6669,.2462],scale:1,size:1,roll:0,flip:false},
  lauren:{glb:'assets/r1378/lauren-violet-lance.glb',tip:/^BladeTip/,socket:'Weapon_Socket_R',q:[.2946,.6386,.6669,.2462],scale:1,size:1,roll:0,flip:false}
 };
+const glbOf=id=>(id==='hwando'&&globalThis.__STORYWORLD_HWANDO_BODY_R1583__?.sword?.())||WEAPONS[id].glb;/* 새 환도 몸(R1583)은 새 칼을 쥔다 */
 const stats={revision:REV,hooks:0,builds:0,frames:0,errors:0,loads:{}};
 let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.message||e).slice(0,240);};
 let T=null,hookedScene=null,scanWait=0;const templates={},loading={},failed={},cur={};
 const host=()=>{const r=window.__STORYWORLD_PHASE1__?.controller?.state?.three;return r?.scene&&r?.T?r:null;};
 
 function load(id){
- const W=WEAPONS[id],url=W.glb;if(templates[url]||loading[url])return;const fl=failed[url];if(fl&&(fl.n>=RETRY.length+1||performance.now()<fl.at))return;const t0=performance.now();
+ const W=WEAPONS[id],url=glbOf(id);if(templates[url]||loading[url])return;const fl=failed[url];if(fl&&(fl.n>=RETRY.length+1||performance.now()<fl.at))return;const t0=performance.now();
  const bytes=fetch(url,{credentials:'same-origin'}).then(r=>{if(!r.ok)throw Error('GLB HTTP '+r.status);return r.arrayBuffer();});
  loading[url]=Promise.all([import('./vendor/three/examples/jsm/loaders/GLTFLoader.js'),bytes]).then(async([{GLTFLoader},data])=>{
   const gltf=await new GLTFLoader().parseAsync(data,new URL('.',new URL(url,document.baseURI)).href);
@@ -57,7 +58,7 @@ function place(s){const W=s.W;s.mount.position.set(0,0,0);s.mount.quaternion.set
  s.mount.scale.setScalar(W.scale*W.size);s.roll.rotation.set(W.flip?Math.PI:0,W.roll,0);s.mount.updateMatrixWorld(true);}
 function build(id,group){
  const W=WEAPONS[id],model=group.getObjectByName('r1305-'+id+'-3d-model');if(!model)return null;const sock=model.getObjectByName(W.socket);if(!sock)return null;
- const wroot=templates[W.glb].clone(true);
+ const wroot=templates[glbOf(id)].clone(true);
  const mats=[];wroot.traverse(o=>{o.layers?.set(LAYER);if(o.isMesh){o.frustumCulled=false;o.castShadow=o.receiveShadow=false;o.material=Array.isArray(o.material)?o.material.map(x=>{const m=tone(x);mats.push(m);return m;}):(mats.push(o.material=tone(o.material)),o.material);}});
  const mount=new T.Group(),roll=new T.Group();mount.name='r1313-'+id+'-weapon';mount.add(roll);roll.add(wroot);mount.layers.set(LAYER);roll.layers.set(LAYER);sock.add(mount);
  let body=null;model.traverse(o=>{if(!body&&o.isSkinnedMesh&&!o.material?.userData?.r1305Ink)body=o;});
@@ -69,7 +70,7 @@ function find(scene){
  // R1717: 그릴 때마다 찾는다(장면 자식 100여 개에 0.002ms). 20번마다 찾던 때는 영웅을 바꾸면 최대 7장면 동안 맨손이었다. 붙일 뼈가 없던 몸만 20번 쉰다.
  if(scanWait>0){scanWait--;return;}
  for(const c of scene.children){if(!c.name||!c.visible)continue;const m=/^r1305-(\w+)-3d-shared$/.exec(c.name),id=m&&m[1];if(!id||!WEAPONS[id]||cur[id]?.group===c||globalThis.__STORYWORLD_HERO_R1600__?.own?.(c)/* 새 몸(R1600)은 제 무기가 있다 */)continue;
-  if(!templates[WEAPONS[id].glb]){load(id);continue;}const s=build(id,c);if(s)cur[id]=s;else scanWait=20;}
+  if(!templates[glbOf(id)]){load(id);continue;}const s=build(id,c);if(s)cur[id]=s;else scanWait=20;}
 }
 function step(scene){
  find(scene);
@@ -87,7 +88,7 @@ function hook(){
 setInterval(()=>{try{hook();}catch(e){fail(e);}},400);
 window.__STORYWORLD_HERO_WEAPONS_R1313__=Object.freeze({revision:REV,heroes:()=>Object.keys(WEAPONS),
  // 검사용: 표 값 확인·임시 조정(새로고침하면 원래 값)
- fit:id=>WEAPONS[id]?{...WEAPONS[id],tip:String(WEAPONS[id].tip)}:null,
+ fit:id=>WEAPONS[id]?{...WEAPONS[id],glb:glbOf(id),tip:String(WEAPONS[id].tip)}:null,
  tune:(id,patch)=>{const W=WEAPONS[id];if(!W||!patch)return false;for(const k of ['size','roll','flip','q','scale'])if(k in patch)W[k]=patch[k];if(cur[id])place(cur[id]);return true;},
  inspect:()=>({...stats,lastError,active:Object.fromEntries(Object.entries(cur).map(([k,s])=>[k,{visible:!!s.group.visible,scale:+s.mount.scale.x.toFixed(4),parent:s.sock.name,flip:!!s.W.flip,roll:+s.W.roll.toFixed(3)}]))})});
 })();
