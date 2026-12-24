@@ -22,11 +22,16 @@ const install=()=>p.evaluate(()=>{const r=window.__STORYWORLD_PHASE1__.controlle
  const palm=(body,fore)=>{let c=palmCache.get(fore);if(c)return c;const sk=body.skeleton,fb=sk.bones.indexOf(fore),sbs=sk.bones.map((x,i)=>x.parent===fore&&/^Weapon_Socket/.test(x.name)?i:-1).filter(i=>i>=0),G=body.geometry,P=G.attributes.position,SI=G.attributes.skinIndex,SW=G.attributes.skinWeight,M=new T.Matrix4().multiplyMatrices(sk.boneInverses[fb],body.bindMatrix),v=new T.Vector3(),pts=[];
   for(let i=0;i<P.count;i++){let w=0;for(let k=0;k<4;k++){const bi=SI.getComponent(i,k);if(bi===fb||sbs.includes(bi))w+=SW.getComponent(i,k);}if(w<.5)continue;pts.push(v.fromBufferAttribute(P,i).applyMatrix4(M).clone());}
   const ys=pts.map(q=>q.y).sort((a,b)=>a-b),top=ys[Math.floor(ys.length*.98)]||0;c=new T.Vector3();let n=0;for(const q of pts)if(q.y>=top-.07&&q.y<=top+.02){c.add(q);n++;}c.multiplyScalar(1/Math.max(1,n));palmCache.set(fore,c);return c;};
+ // 손목 관절이 있는 몸(R1580 환도)은 손이 아래팔과 따로 돈다 → 주먹~칼자루 거리는 손뼈에 붙은 손 꼭짓점의 가운데로 잰다. 손목이 없는 몸은 null(예전처럼 palm)
+ const fistCache=new WeakMap();
+ const fist=(body,fore)=>{let c=fistCache.get(fore);if(c!==undefined)return c;c=null;const sk=body.skeleton,hb=sk.bones.findIndex(x=>x.parent===fore&&/^Weapon_SocketHand/.test(x.name)),G=body.geometry.attributes,P=G.position,M=hb<0?null:new T.Matrix4().multiplyMatrices(sk.boneInverses[hb],body.bindMatrix),v=new T.Vector3(),sum=new T.Vector3();let n=0;
+  if(M)for(let i=0;i<P.count;i++){let w=0;for(let k=0;k<4;k++)if(G.skinIndex.getComponent(i,k)===hb)w+=G.skinWeight.getComponent(i,k);if(w>.6){sum.add(v.fromBufferAttribute(P,i).applyMatrix4(M));n++;}}
+  if(n>=100)c={bone:sk.bones[hb],at:sum.multiplyScalar(1/n)};fistCache.set(fore,c);return c;};
  const boxCache=new WeakMap();
  const measure=q=>{const g=s.getObjectByName('r1305-'+q.hero+'-3d-shared'),m=g?.getObjectByName('r1305-'+q.hero+'-3d-model');if(!g||!m||!g.visible)return null;const f=v=>v.toArray().map(x=>+x.toFixed(4));
   const L=o=>m.worldToLocal(o.getWorldPosition(new T.Vector3())),api=window.__STORYWORLD_SWORD_COMBO_R1347__,o={time:+time.toFixed(3),pose:window.__STORYWORLD_HWANDO3D_R1302__.inspect().weights,combo:api?.inspect().last?.[q.hero]||null,snap:typeof api?.snapWindow==='function'&&api.snapWindow(q.hero)===true};
   let body=null;m.traverse(x=>{if(!body&&x.isSkinnedMesh&&!x.material?.userData?.r1305Ink&&!/^r13/.test(x.name||''))body=x;});
-  for(const side of ['R','L']){const B=m.getObjectByName('Forearm_'+side);if(B&&body)o['palm'+side]=f(m.worldToLocal(B.localToWorld(palm(body,B).clone())));}
+  for(const side of ['R','L']){const B=m.getObjectByName('Forearm_'+side);if(B&&body)o['palm'+side]=f(m.worldToLocal(B.localToWorld(palm(body,B).clone())));const h=B&&body&&fist(body,B);if(h)o['fist'+side]=f(m.worldToLocal(h.bone.localToWorld(h.at.clone())));}
   const A=m.getObjectByName('Arm_R');if(A)o.armR=f(L(A));const FR=m.getObjectByName('Forearm_R');if(FR)o.elbowR=f(L(FR));
   const w=g.getObjectByName(q.weapon);if(w){let bb=boxCache.get(w);const nodes={};w.traverse(x=>{if(x.name)nodes[x.name.replace(/\d+$/,'')]=x;});
    if(!bb){const inv=new T.Matrix4().copy(w.matrixWorld).invert();bb=new T.Box3();w.traverse(x=>{if(x.isMesh&&!/^r1320/.test(x.name||'')&&x.visible){const P=x.geometry.attributes.position,M=new T.Matrix4().multiplyMatrices(inv,x.matrixWorld),v=new T.Vector3();for(let i=0;i<P.count;i+=2)bb.expandByPoint(v.fromBufferAttribute(P,i).applyMatrix4(M));}});boxCache.set(w,bb);}
@@ -87,7 +92,7 @@ for(const h of HEROES){
  {// 대기↔공격 섞는 몇 프레임은 R1320 자세 보정이 칼자루를 옮긴다(그쪽 R1348 이 고치는 중) → 공격 가중치가 다 찬 프레임만 본다
   const posed=log.filter(o=>o.combo?.w>.5&&o.palmR&&o.lo&&o.pose.attack/(o.pose.idle+o.pose.walk+o.pose.attack)>=.98);
   // 주먹~칼 축 거리가 대기 때(원래 쥔 자리)와 같다 — 슬레이어 대검은 R1309 체험판 값으로 축에서 조금 비켜 쥔다(대기 실측 그대로 기준)
-  const base=segDist(on0.palmR,on0.lo,on0.hi),far=Math.max(...posed.map(o=>Math.abs(segDist(o.palmR,o.lo,o.hi)-base)));
+  const fistOf=o=>o.fistR||o.palmR,base=segDist(fistOf(on0),on0.lo,on0.hi),far=Math.max(...posed.map(o=>Math.abs(segDist(fistOf(o),o.lo,o.hi)-base)));
   ok(posed.length>20&&far<=.06,`③ ${h}: 오른 주먹이 대기 때처럼 칼자루에 (대기와 차이 가장 큰 ${r2(far)}, 대기 비킴 ${r2(base)}, 프레임 ${posed.length})`);
   if(h==='slayer'){const two=posed;
    // 두 손 쥐기: 왼 주먹이 오른 주먹 바로 아래(칼자루 끝 쪽) 한두 주먹 안 — 대검을 R1309 값대로 축에서 비켜 쥐므로 축 대신 두 주먹 사이로 잰다
