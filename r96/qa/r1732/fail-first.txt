@@ -1,0 +1,6 @@
+고치기 전(main 3150e5b30)에 돌린 결과
+FAIL dist03: 오른쪽 바위 — 무리 8곳 모두 안전한 자리 [["dist03:patrol:0",0,["No collision-safe patrol placement: dist03:dist03-c1"]], …]
+FAIL dist03·dist04·u203: 자리 한가운데 바위(후보 7곳 모두 막힘) — 'No collision-safe patrol placement'
+FAIL 바위가 생긴 뒤 저장 불러오기 성공, 남은 적 수 같음 {"err":"No collision-safe patrol placement: dist03:dist03-s1-w1-r1","live":52,"now":52}
+R1732 5/13
+브라우저(진짜 바위): dist03 에 들어가 3초 싸운 뒤 저장을 같은 창에서 불러오기 → 'No collision-safe patrol placement: dist03:dist03-c1-w2-2' (3번 중 3번). 고친 뒤 → 성공, 적 53마리.

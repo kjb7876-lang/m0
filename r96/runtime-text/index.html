@@ -5513,6 +5513,8 @@ function isEgoVisit151(){return !!(ego151?.active&&egoRoom151&&room===egoRoom151
   r.explorationGroups=[];const placed=[];
   for(let i=0;i<mobs.length;i++){const e=mobs[i],n=sites[slots[i]],group=r.id+':patrol:'+slots[i],radius=(e.combatProfile?.bodyBlock?.r||.3)+.1;let p=null;
    for(const offset of [[-.85,-.55],[.85,-.55],[0,.9],[-1.4,0],[1.4,0],[0,-1.5],[0,1.5]]){const q={x:n.x+offset[0],y:n.y+offset[1]};if(!blocked(q.x,q.y,radius,r)&&placed.every(a=>Math.hypot(q.x-a.x,q.y-a.y)>radius+(a.combatProfile?.bodyBlock?.r||.3)+.08)){p=q;break;}}
+   /* R1732: 첫 장면 뒤에 생긴 바위(R204)가 가까운 자리를 막은 채 방을 다시 만들면(저장 불러오기) 7곳이 다 찰 수 있다 → 둘레를 넓혀 걸어서 닿는 빈 자리를 찾는다 */
+   for(let d=1.8;!p&&d<=6;d+=.45)for(let k=0;k<16&&!p;k++){const q={x:n.x+Math.cos(k*Math.PI/8)*d,y:n.y+Math.sin(k*Math.PI/8)*d};if(blocked(q.x,q.y,radius,r)||!placed.every(a=>Math.hypot(q.x-a.x,q.y-a.y)>radius+(a.combatProfile?.bodyBlock?.r||.3)+.08))continue;if([...(layout.starts||[layout.entry]),r.objective].some(from=>{const end=findPath(from,q,r).at(-1);return end&&Math.hypot(end.x-q.x,end.y-q.y)<1;}))p=q;}
    if(!p)throw Error('No collision-safe patrol placement: '+e.id);e.x=e.homeX=p.x;e.y=e.homeY=p.y;e.nav=[];e.explorationGroup=group;e.explorationLeash=9;placed.push(e);
    let row=r.explorationGroups.find(g=>g.id===group);if(!row){row={id:group,node:n.id,x:n.x,y:n.y,enemyIds:[]};r.explorationGroups.push(row);}row.enemyIds.push(e.id);
   }
