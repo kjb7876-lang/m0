@@ -12,6 +12,7 @@
 | R1856 | 폐기주방 감독 | `kitchenOverseer` | `ep1b04-kitchen-overseer/` |
 | R1857 | 탐식의 귀 베엘제붑 | `beelzebub` | `ep1b04-beelzebub/` |
 | R1858 | 심장빛 무대감독 | `stageDirector` | `ep1b05-stage-director/` |
+| R1859 | 붉은 하이힐의 서윤 | `seoyun` | `ep1b05-seoyun/` |
 | R1860 | 금고 장부감시자 | `ledgerWatcher` | `ep1b06-ledger-watcher/` |
 
 ## 쓰는 법
