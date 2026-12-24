@@ -34813,6 +34813,36 @@
       "sha256": "b70fe87f79d7fdcd43b0f50de6c238f0a5b5eae1a00ed2de5f7f61a8c7505bce"
     },
     {
+      "path": "assets/r1590/kair05-boss-gate01.glb",
+      "bytes": 1625564,
+      "sha256": "c34795b8c59a6c1c5883070dd767baf4d9d5535f41e058693d60d71bd5673608"
+    },
+    {
+      "path": "assets/r1590/kair06-boss-gate02.glb",
+      "bytes": 1546964,
+      "sha256": "3f982c511f1f90c446be48ebe9b6599b3543d421572a13e4f5073ce391d2eb39"
+    },
+    {
+      "path": "assets/r1590/kair07-boss-gate04.glb",
+      "bytes": 1198968,
+      "sha256": "296bea50f764125eb5a20f523c8e1120a01e594b987c68aea11f6d102b65d67f"
+    },
+    {
+      "path": "assets/r1590/kair08-boss-gate05.glb",
+      "bytes": 1531092,
+      "sha256": "7d7eaa9dac7c405bf40b5535c5a78dfd90a5edffbf1ab99df2545c425a8900e1"
+    },
+    {
+      "path": "assets/r1590/kair09-boss-oblivion-gravekeeper.glb",
+      "bytes": 1210176,
+      "sha256": "92b49332b9c1fbee2c6a0e7b9d889616b7697fd6888019b3c45c77a30923ab73"
+    },
+    {
+      "path": "assets/r1590/kair10-boss-gate06.glb",
+      "bytes": 1265064,
+      "sha256": "26af241833fd097ff49f8e78cd6554cae4c536c39f2e6474dbfcc5163e869211"
+    },
+    {
       "path": "assets/r1590/l301-boss-fallen-knight.glb",
       "bytes": 1416392,
       "sha256": "1d0b40bb79d50e1c1c10d33282ed1c538ba1c53dff84ab895475b8f026eaa98b"
@@ -90589,13 +90619,13 @@
     },
     {
       "path": "boss3d-atelier-r1590.js",
-      "bytes": 117474,
-      "sha256": "b0247fc0af494e9209099380986d549a2b4931f5dce6e83721a361d0da0d46db"
+      "bytes": 117802,
+      "sha256": "715e363e591e062d2d7ff4a9acaba745058003bb39e9d7c77b72f1ae5b853a81"
     },
     {
       "path": "boss3d-kinds-a.js",
-      "bytes": 4799,
-      "sha256": "274cb4380a3cd99b493cb21c9374a7a81fe1c1b6b750a5117dea9da251e0e37d"
+      "bytes": 8426,
+      "sha256": "fbc3763b228cac7b3d28aa18a1c9eee60e0f38b3996a0d3e510cfc0f8845a6f0"
     },
     {
       "path": "boss3d-kinds-b.js",
@@ -94568,8 +94598,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18913,
-  "totalBytes": 2568214444,
+  "fileCount": 18919,
+  "totalBytes": 2576596227,
   "webHTMLSha256": "8e701c509f5387d4608f44fa0355b97528114ab192163328400a79c1fdc273ec",
   "largest": [
     {
