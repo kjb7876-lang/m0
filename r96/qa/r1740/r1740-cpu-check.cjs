@@ -96,6 +96,10 @@ const story=(id,plan,o={})=>({id,layer:'STORY',props:[],enemies:[],exploration:{
   ok('지붕 테 apron: 지붕(2.7)보다 조금 위, 벽 윗테(2.9)보다 아래',A.length===1&&A[0].position.y>2.7&&A[0].position.y<2.85,A[0]?.position?.y);
   ok('지붕 테 apron: 바깥 뚜껑이 지붕보다 낮은 지역은 일곱째 값으로 높이를 맞춘다(낮은 뚜껑이 테 밑으로 한 줄 삐져나오지 않게)',mk([10,20,40,50,0,1.2,1.7])[0]?.position.y===1.7);
   ok('지붕 테 apron: 적지 않은 지역에는 없다',mk(null).length===0);}
+ {// 심사(12-24 #1622) 권고 뒤 확인: 바닥의 길·띠 그림은 비스듬히 내려다보므로, 바닥 그림(decal)처럼 비등방 거르기를 켜지 않으면 쓰레기 더미·글자가 갈색 얼룩으로 뭉개진다
+  const R3=mkR3(),im=[],IM=class{constructor(){im.push(this);this.L=[];}addEventListener(k,f){if(k==='load')this.L.push(f);}decode(){return{then:f=>{this.L.push(f);return{catch(){}};}};}},e=engine({packs:[{atlas:kit.atlas,art:kit.art,zone:{Z1:{...kit.zone.Z1,flow:[['assets/x/way.webp',0xffffff,3,1,[0,0,5,0,10,0],0,1]]}}}],pre:sb=>{sb.StoryPhase1={ThreeRenderer:R3};sb.Image=IM;}}),r=room('Z1');r.exploration={...r.exploration,surface:{art:{path:'p'}}};e.sb.room=r;
+  const mk=cap=>{const q=new R3();q.renderer={capabilities:{getMaxAnisotropy:()=>cap}};q.createSpatial({}, {path:'p'});return q;},A=mk(16),B=mk(4);for(const i of im){i.complete=true;i.naturalWidth=i.width=8;try{i.onload?.();}catch(_){}for(const f of i.L)try{f();}catch(_){}}
+  const w=q=>(q.spatialRoot.children.find(c=>c.name==='r1740-floor')?.children||[]).find(m=>m.name==='r1740-flow')?.material.map;ok('길·띠 그림도 비스듬히 볼 때 뭉개지지 않게 거른다(그래픽카드 한도까지, 많아야 8)',w(A)?.anisotropy===8&&w(B)?.anisotropy===4,[w(A)?.anisotropy,w(B)?.anisotropy,im.length]);}
  // 안뜰 open: 지붕 덮개에서 그 네모 안의 판만 걷는다(둘레 벽·다른 지붕은 그대로). 지붕에 묻혀 분수 꼭대기만 삐져나오던 일
  {const run=(open,noIndex)=>{const R3=mkR3();let calls=0;R3.prototype.ensureHospitalRoofsR2=function(){calls++;return'base';};const e=engine({packs:[{atlas:kit.atlas,art:kit.art,zone:{Z1:{...kit.zone.Z1,...(open?{open}:{})}}}],pre:sb=>{sb.StoryPhase1={ThreeRenderer:R3};}}),r=room('Z1');e.sb.room=r;
    // 판 셋: 안뜰 [10,10,14,14], 안뜰에 걸친 것 [13,10,20,14], 바깥 [30,30,34,34]
@@ -172,6 +176,15 @@ for(const[id,want]of Object.entries(WANT)){const z=D.zone[id],q=SM.layout(id);if
  const h=typeof A.ribbon==='function'?A.ribbon(2,[0,0,3,0],2,9):{};ok('띠: 풀기가 길이의 절반보다 길어도 끝은 투명하고 값이 0~1 안이다',(h.col||[]).length===16&&h.col.every(v=>v>=0&&v<=1)&&h.col[3]===0,h.col);
  ok('띠: 끝 풀기를 주지 않으면 예전 그대로(색 자료 없음)',!(typeof A.ribbon==='function'&&A.ribbon(2,P,2).col));
  const M=Object.entries(D.zone).flatMap(([id,z])=>(z.flow||[]).filter(f=>/mist/.test(f[0])).map(f=>[id,f[7]||0]));ok('안개 띠는 모두 끝을 푼다('+M.length+')',M.length>=5&&M.every(m=>m[1]>=2),M.filter(m=>!(m[1]>=2)));}
+// 띠 끝 좁히기: 심사(12-24) "뿌리 끝에 가로로 잘린 선이 보인다" → tip 칸만큼 양 끝이 뾰족해진다
+{const P=[0,0,2,0,4,0,6,0,8,0,10,0],W=(g,i)=>Math.hypot(g.pos[6*i]-g.pos[6*i+3],g.pos[6*i+2]-g.pos[6*i+5]),g=E.A.ribbon(2,P,2,1,4),h=E.A.ribbon(2,P,2,1);
+ ok('띠: 끝 좁히기를 주면 양 끝이 뾰족하고 가운데는 제 폭이다',W(g,0)<.3&&W(g,5)<.3&&W(g,1)>W(g,0)&&W(g,1)<2&&Math.abs(W(g,2)-2)<1e-6&&Math.abs(W(g,3)-2)<1e-6,[0,1,2,3,4,5].map(i=>W(g,i)));
+ ok('띠: 끝 좁히기를 주지 않으면 폭이 예전 그대로',[0,1,2,3,4,5].every(i=>Math.abs(W(h,i)-2)<1e-6));
+ const s1=E.A.ribbon(2,[0,0,1,0],2,0,9);ok('띠: 좁히기가 길이보다 길어도 수가 깨지지 않는다',s1.pos.length===12&&s1.pos.every(Number.isFinite));}
+// 좌우 가르기(split): 지도를 한 줄로 갈라 두 쪽에 다른 색을 곱한다
+{const f=E.A.splitAt,q={x:43,soft:4,a:[.6,.3,.3],b:[1,1,1]},near=(a,b)=>a.every((v,i)=>Math.abs(v-b[i])<1e-6);
+ ok('가르기: 왼쪽 끝은 a, 오른쪽 끝은 b, 줄 위에서는 한가운데 값이고 그 사이는 고르게 변한다',typeof f==='function'&&near(f(q,0),q.a)&&near(f(q,41),q.a)&&near(f(q,45),q.b)&&near(f(q,99),q.b)&&near(f(q,43),[.8,.65,.65])&&[41,42,43,44,45].every((x,i,A)=>!i||f(q,x)[1]>=f(q,A[i-1])[1]));
+ ok('가르기: 곱하는 색은 어디서도 0~1 을 벗어나지 않는다(밝히지 않고 가라앉히기만)',Object.values(D.zone).filter(z=>z.split).length>=1&&Object.values(D.zone).filter(z=>z.split).every(z=>[...z.split.a,...z.split.b].every(v=>v>=0&&v<=1)));}
 // 그림을 받다 끊기면(사몽 맵에서 찾은 결함): 0.7·2.5·8초 뒤 다시 받고, 그래도 안 오면 다음에 그릴 때 새로 받는다
 {const made=[],timers=[],E2=engine({pre:sb=>{sb.Image=class{constructor(){made.push(this);}};sb.setTimeout=(f,ms)=>{timers.push([f,ms]);return timers.length;};}}),p2=E2.A?.pic;
  if(typeof p2!=='function')ok('그림 받기 함수가 있다',false);else{const n0=made.length;let got=0;const q=p2('a.webp');q.wait.push(()=>got++);const im=made.slice(n0);ok('그림: 한 번만 청한다',im.length===1&&p2('a.webp')===q&&im[0].src==='a.webp');
