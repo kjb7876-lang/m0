@@ -196,11 +196,12 @@ def threads(W=36,name='xb_threads',k=30,seed=75):
 def spill(W=4.6,H=5.2,name='xb_spill',seed=77):
     """열린 문틈에서 앞바닥으로 쏟아진 빛(북쪽 문 기준): 문 폭에서 시작해 넓어지며 옅어진다"""
     w,h,x,y=_grid(W,H);n=noise(w,h,30,seed);v=y/H;c=W/2+.5*v;hw=.72+.95*v;m=np.clip((hw-np.abs(x-c))/(.10+.55*v),0,1)*np.clip(v/.03,0,1)*(1-v)**1.15;save(np.zeros((h,w,3),'f4')+np.array((255,250,236),'f4'),m*(.80+.14*n)*np.clip(np.minimum(x,W-x)/.2,0,1),name)
-def lightroad(d=8.0,name='xb_lightroad',k=40):
-    """흰빛의 길(이어 붙인다): 가운데는 고르게 희고 가장자리는 금빛으로 가늘게 물든다. 먼지 같은 빛점이 떠간다"""
-    S=d*Z2;W=6.8;w,h,x,q=strip(S,W,k);n=pn(w,h,40,81);n2=pn(w,h,14,82);e=np.abs(q)+.22*(n2-.5);m=np.clip((2.35-e)/.95,0,1);m=m*m*(3-2*m);g=np.exp(-((e-2.15)/.20)**2);rgb=np.array((250,246,232),'f4')*(1-g[...,None]*.6)+np.array((222,176,92),'f4')*g[...,None]*.6;r=np.random.RandomState(83);sp=np.zeros((h,w),'f4')
+def lightroad(d=8.0,name='xb_lightroad',k=40,f=1.1):
+    """흰빛의 길(이어 붙인다): 가운데는 고르게 희고 가장자리는 금빛으로 가늘게 물든다. 먼지 같은 빛점이 떠간다. 이웃과 f 칸만큼 겹쳐 서로 옅어지므로 이음 줄이 없다"""
+    S0=d*Z2;S=S0+f;W=6.8;w,h,x,q=strip(S,W,k);n=noise(w,h,40,81);n2=noise(w,h,14,82);e=np.abs(q)+.22*(n2-.5);m=np.clip((2.35-e)/.95,0,1);m=m*m*(3-2*m);g=np.exp(-((e-2.15)/.20)**2);rgb=np.array((250,246,232),'f4')*(1-g[...,None]*.6)+np.array((222,176,92),'f4')*g[...,None]*.6;r=np.random.RandomState(83);sp=np.zeros((h,w),'f4')
     for _ in range(60): a,b,R=r.uniform(.3,S-.3),r.uniform(-3.0,3.0),r.uniform(.025,.07);sp=np.maximum(sp,np.clip((R-np.hypot(x-a,q-b))/.02,0,1))
-    diag(rgb,np.maximum.reduce([m*(.40+.10*n),g*.36,sp*.85*np.clip((3.2-np.abs(q))/.4,0,1)])*seamcut(x,S,.03),d+W/Z2+.4,name,k)
+    rp=np.clip(x/f,0,1)*np.clip((S-x)/f,0,1);al=np.maximum.reduce([m*.45,g*.36,sp*.85*np.clip((3.2-np.abs(q))/.4,0,1)])
+    diag(rgb,1-(1-al)**rp,d+(W+f)/Z2+.4,name,k)
 def bedrug(W=2.9,H=2.0,name='xb_bedrug',seed=85):
     """침대 곁 작은 깔개: 남빛 바탕에 달과 별, 닳은 술"""
     im,d,k=_aa(W,H);r=np.random.RandomState(seed);d.rounded_rectangle([.18*k,.12*k,(W-.18)*k,(H-.12)*k],int(.16*k),fill=(44,56,92,255));d.rounded_rectangle([.30*k,.24*k,(W-.30)*k,(H-.24)*k],int(.12*k),outline=(170,150,104,255),width=int(.045*k));d.ellipse([1.10*k,.62*k,1.80*k,1.32*k],fill=(196,180,130,255));d.ellipse([1.28*k,.55*k,1.94*k,1.21*k],fill=(44,56,92,255))

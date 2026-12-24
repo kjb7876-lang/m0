@@ -330,7 +330,7 @@
 | assets/r1620/decal/xb_gouge.webp | 바닥 깔개 | 988×416, 61,288 B | e93bd8b6efb03707 | RE-B |
 | assets/r1620/decal/xb_homesteps.webp | 바닥 깔개 | 552×552, 9,924 B | 6f42b7cf1085b5b7 | M-G |
 | assets/r1620/decal/xb_homesteps1.webp | 바닥 깔개 | 552×552, 10,778 B | 6bdac5371ceb99df | M-G |
-| assets/r1620/decal/xb_lightroad.webp | 바닥 깔개 | 528×528, 29,586 B | 4331216b32a09079 | M-G |
+| assets/r1620/decal/xb_lightroad.webp | 바닥 깔개 | 559×559, 21,554 B | 9e997b559fdefe7b | M-G |
 | assets/r1620/decal/xb_marchring.webp | 바닥 깔개 | 1200×1200, 212,948 B | a9cff965b4e78c5e | RE-B |
 | assets/r1620/decal/xb_moon0.webp | 바닥 깔개 | 273×273, 8,284 B | b807385bc66b2937 | M-D |
 | assets/r1620/decal/xb_moon1.webp | 바닥 깔개 | 273×273, 9,014 B | f47818578598675d | M-D |
