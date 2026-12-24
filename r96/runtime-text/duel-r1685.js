@@ -1,0 +1,141 @@
+/* R1685 이야기의 싸움은 일기토다 — 한둘이 나서고, 나머지는 둘러서서 틈을 본다.
+ * 사용자 2026-12-24 "핵앤슬래시는 무한생존 몬스터 많을때나 사몽에피소드 몹많이나올때만 하면되고 스토리모드이런곳에서는 순수 몹과의 일기토와 디테일에도 집중하는 혼합장르로".
+ * 지금까지: 깨어난 무리가 모두 같이 달려들어 평균 다섯이 한꺼번에 쳤다(dist03, 진짜 엔진으로 잰 값). 누가 치는지 읽을 수 없었다.
+ *   ① 나섬: 본편 지역(R1672 가 맡는 방)에서 근접 일반 몹은 한 번에 둘까지만 치러 온다(쉬움 하나, 어려움 위로·집결은 셋). 제 차례의 공격을 마치면 물러나고 다음 적이 나선다.
+ *      영웅이 때리거나 바짝 다가선 적은 차례를 기다리지 않고 곧바로 나선다 → 상대는 영웅이 고른다.
+ *   ② 둘러섬: 나머지는 2.8~4칸 밖에서 자리를 옮겨 가며 영웅을 보고, 가끔 한 발 들어왔다 빠진다. 자리를 정해 걷고 멈추므로 떨지 않는다.
+ *   ③ 몸짓: 적마다 버릇(짧게 끊기·오래 재기·밀어붙이기·크게 들기·속이기)이 있어 차례의 길이, 숨 고르는 시간, 준비 몸짓이 다르다. 바닥 표시·돌진·새 그림은 없다.
+ *   ④ 빈틈: 공격이 빗나가거나 튕기거나 블링크로 흘려지면 몸이 무너지고 그동안 치지 못한다. 영웅 쪽 연출(R2130)이 있으면 그쪽의 빈틈 시간도 같이 따른다.
+ *   바뀌지 않는 것: 체력·피해·판정·공격 시작에서 적중까지의 시간. 보스·중간보스·원거리 몹, 사몽·역행·무한생존·탑·협동, 장치에 걸린 적, 잠든 무리.
+ *   끄기: localStorage 'storyworld.r1685.duel' {"on":false}. 동작 줄이기에서는 몸짓을 그리지 않는다. */
+(()=>{'use strict';
+if(typeof window==='undefined'||window.__STORYWORLD_DUEL_R1685__)return;
+const REV='R1685-duel-1',KEY='storyworld.r1685.duel',prefs={on:true};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s.on==='boolean')prefs.on=s.on;}catch(_){}
+const stats={turns:0,swaps:0,provoked:0,opens:0,held:0,feints:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.stack||e?.message||e).slice(0,300);};
+const G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}},fin=Number.isFinite,hyp=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const T=()=>typeof time==='number'&&fin(time)?time:0,here=()=>G(()=>room,null)||null,hero=()=>G(()=>player&&player.hp>0&&fin(player.x+player.y)?player:null,null);
+const hash=s=>{let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return h>>>0;};
+
+// ── 버릇(순수) ── turns 한 차례에 치는 수, again 이어 치기 전 숨, rest 물러난 뒤 숨, ring 둘러서는 거리(칸), arm 준비 몸짓
+const STYLES=Object.freeze({
+ jab:Object.freeze({turns:2,again:.12,rest:.4,ring:2.8,arm:'coil'}),    /* 짧게 끊어 여러 번 */
+ stalk:Object.freeze({turns:1,again:.55,rest:.5,ring:3.4,arm:'sink'}), /* 낮게 깔고 오래 재다 한 번 */
+ press:Object.freeze({turns:2,again:.3,rest:.45,ring:3,arm:'lean'}),   /* 밀어붙여 두 번 */
+ heavy:Object.freeze({turns:1,again:.55,rest:.7,ring:3.2,arm:'rise'}), /* 크게 들어 한 번 */
+ feint:Object.freeze({turns:2,again:.45,rest:.5,ring:2.9,arm:'sway'})  /* 흔들어 속이고 친다 */});
+const BY={heavy:['heavy'],claw:['jab','stalk'],blade:['press','feint'],caster:['feint','stalk']},ALL=Object.keys(STYLES);
+const BEAST=/늑대|사냥개|추적견|여우|거미|짐승|벌레|나방/;
+function styleOf(e){const n=String(e?.name||'').replace(/\s*(증원|추격대|분신|우두머리|후속|\d+)/g,'').trim();if(BEAST.test(n))return'jab';const l=BY[e?.weapon]||ALL;return l[hash(n)%l.length];}
+/* 한 번에 나서는 수: 쉬움 하나, 보통 둘, 어려움·악몽 셋. 집결은 하나 더(셋까지) */
+function leadsOf(diff,rally){const d=String(diff||'normal').toLowerCase(),b=/easy|쉬움|이지/.test(d)?1:/hard|night|hell|어려움|악몽|하드/.test(d)?3:2;return Math.min(3,b+(rally?1:0));}
+const OPEN=.85,NEAR=7.2,STALE=3.6,GAP=1.15,CLOSE=1.2,CLOSE_FOR=.35;
+
+// ── 상태 ── 적 객체에는 아무것도 달지 않는다
+let S=new WeakMap(),cur=null;
+const PRESS=()=>window.__STORYWORLD_PRESS_R1672__,rec=e=>{let s=S.get(e);if(!s){const h=hash(String(e.id)+e.name);s={role:null,since:0,left:0,style:styleOf(e),spin:h&1?1:-1,seed:(h>>>3)%97/97,last:-9,hp:e.hp,hurtAt:-9,near:0,open:0,why:'',atk:null,judged:true,landed:false,spot:null,feintAt:0,feint:-9,shot:false};S.set(e,s);}return s;};
+const calm=()=>G(()=>settings.reducedMotion,false)===true;
+const plain=e=>!!e&&!(e.boss||e.midboss||e.wardChampionR81||e.persona||e.trial||e.cosmic||e.r61Summoned||e.r61Clone||e.r170Tower||e.r446Pillar||e.r251Circle||e.towerR193||e.r193Tower||e.prop||e.object);
+const melee=e=>plain(e)&&e.hp>0&&(e.spawnState===undefined||e.spawnState==='active')&&e.visible!==false&&!!e.combatProfile&&(!e.r1231||e.r1231.phase==='melee')&&e.ai!=='ranged';
+/* 이 방을 맡는가: R1672 가 맡는 본편 방(사몽·역행·무한생존·탑·협동은 거기서 이미 빠진다). 보스와 싸우는 중에는 쉰다 */
+const mine=r=>prefs.on&&!!r&&Array.isArray(r.enemies)&&G(()=>PRESS().owns(r),false)===true&&!r.samongR103&&!(r.engaged&&r.enemies.some(e=>e&&e.boss&&e.hp>0));
+function scene(){const r=here();if(!mine(r)){cur=null;return null;}if(!cur||cur.r!==r)cur={r,nextAt:0,at:-9,press:null,n:0};return cur;}
+/* 잠든 무리와 장치에 걸린 동안은 R1672 의 것 */
+function pressOf(st,t){if(t-st.at>=.2||t<st.at){st.at=t;const i=G(()=>PRESS().inspect(),null);st.press={asleep:new Set((i?.squads||[]).filter(q=>!q.awake).map(q=>q.id)),spell:!!i?.spell,rally:!!i?.rally};}return st.press;}
+const outer=e=>{const v=G(()=>+window.__STORYWORLD_ACTION_R2130__.opening(e),0);return fin(v)&&v>0?v:0;};
+const openLeft=(e,t=T())=>{const s=S.get(e);return Math.max(s?s.open-t:0,prefs.on?outer(e):0,0);};
+function state(e){if(!e||typeof e!=='object'||!(e.hp>0)||!prefs.on)return null;if(plain(e)&&openLeft(e)>0)return'open';return cur&&cur.r===here()?S.get(e)?.role||null:null;}
+
+function drop(s,t){s.role='wait';s.last=t;s.spot=null;s.near=0;}
+function lead(s,t){s.role='lead';s.since=t;s.left=STYLES[s.style].turns;s.spot=null;stats.turns++;}
+function assign(st,t){const h=hero(),P=pressOf(st,t);if(!h||P.spell){for(const e of st.r.enemies){const s=S.get(e);if(s)s.role=null;}return;}
+ const L=[];for(const e of st.r.enemies){if(!melee(e)||P.asleep.has(e.squadR373)||hyp(e,h)>NEAR||t<(+e.graceUntil||0)){const s=S.get(e);if(s&&!((e.attack||e.rangedWindup>0)&&s.role==='lead'))s.role=null;continue;}
+  const s=rec(e);if(e.hp<s.hp-1e-6)s.hurtAt=t;s.hp=e.hp;const d=hyp(e,h);s.near=d<=CLOSE&&t-s.last>1.4?(s.near||t):0;/* 방금 물러난 적은 아직 가까워도 다가선 것이 아니다 */L.push([e,s,d]);}
+ st.n=L.length;const max=leadsOf(st.r.difficultyR63,P.rally);if(L.length<=max){for(const[,s]of L)if(s.role!=='lead')lead(s,t);else if(s.left<=0)s.left=STYLES[s.style].turns;return;}
+ let on=L.filter(x=>x[1].role==='lead');for(const x of L)if(!x[1].role)drop(x[1],x[1].last);
+ for(const x of on){const[e,s]=x;if(e.attack||e.rangedWindup>0||s.open>t)continue;if(s.left<=0||t-s.since>STALE){const r=STYLES[s.style].rest;drop(s,t);st.nextAt=Math.max(st.nextAt,t+r*.4);stats.swaps++;}}
+ on=on.filter(x=>x[1].role==='lead');
+ /* 영웅이 고른 상대: 맞은 적, 바짝 다가선 적. 나선 적 가운데 영웅이 돌아보지 않는 하나가 물러나고, 모두 치는 중이면 맞은 적은 하나 더 나선다 */
+ for(const x of L){const[,s]=x,hit=t-s.hurtAt<.12;if(s.role!=='wait'||s.open>t||!(hit||s.near&&t-s.near>=CLOSE_FOR))continue;
+  if(on.length>=max){const o=on.filter(y=>!y[0].attack&&!(y[0].rangedWindup>0)&&y[1].hurtAt<s.hurtAt-.5&&(hit||!(y[1].near&&t-y[1].near>=CLOSE_FOR))).sort((a,b)=>a[1].since-b[1].since)[0];if(o){drop(o[1],t);on.splice(on.indexOf(o),1);}else if(!hit||on.length>max)continue;}
+  lead(s,t);on.push(x);stats.provoked++;}
+ /* 다음 차례: 오래 쉰 적, 가까운 적 */
+ while(on.length<max&&(t>=st.nextAt||!on.length)){let b=null,v=-1e9;for(const x of L){if(x[1].role!=='wait')continue;const w=Math.min(9,t-x[1].last)-x[2]*.8+(x[1].open>t?-9:0);if(w>v){v=w;b=x;}}if(!b)break;lead(b[1],t);on.push(b);st.nextAt=t+.25;}}
+
+// ── 둘러섬 ──
+const isBlocked=(x,y,r)=>G(()=>blocked(x,y,r,here()),true),sees=(a,b)=>G(()=>clearLine(a,b,here()),true)!==false;
+function spotFor(st,e,s,h,t){const R0=STYLES[s.style].ring+(st.n>7&&s.seed>.5?.9:0)+s.seed*.35,a0=Math.atan2(e.y-h.y,e.x-h.x),crowd=[];let push=0;
+ for(const o of st.r.enemies){if(o===e||!(o.hp>0))continue;const so=S.get(o);if(!so||!so.role)continue;const q=so.spot||o;if(hyp(q,h)>5)continue;crowd.push(q);let k=Math.atan2(q.y-h.y,q.x-h.x)-a0;k=Math.atan2(Math.sin(k),Math.cos(k));if(Math.abs(k)<.85)push-=(k>=0?1:-1)*(.85-Math.abs(k));}
+ const step=Math.max(-.8,Math.min(.8,push*.7))||s.spin*(.35+.3*s.seed);
+ for(const[da,dr]of[[step,0],[-step,0],[step*.4,0],[0,0],[step,-.5],[-step,-.5],[0,-.7],[step*1.8,0],[-step*1.8,0]]){const a=a0+da,R=R0+dr,p={x:h.x+Math.cos(a)*R,y:h.y+Math.sin(a)*R};if(isBlocked(p.x,p.y,.34)||crowd.some(q=>Math.hypot(q.x-p.x,q.y-p.y)<GAP)||!sees(h,p)||!sees(e,p))continue;
+  return{...p,hx:h.x,hy:h.y,at:0,stay:1.1+1.5*s.seed+.4*((s.spin+1)/2)};}
+ return null;}
+/* 기다리는 적의 걸음. {stay} 또는 {goal,k} */
+function pace(st,e,s,h,t){if(s.open>t)return{stay:true};const d=hyp(e,h),ring=STYLES[s.style].ring;
+ if(!s.feintAt||t<s.feintAt-9)s.feintAt=t+2+3*s.seed;if(t>=s.feintAt&&d<ring+.9&&d>2.2){s.feint=t;s.feintAt=t+3.2+3*s.seed;stats.feints++;}
+ if(t-s.feint<.34&&t>=s.feint)return d>2.3?{goal:{x:h.x,y:h.y},k:.8}:{stay:true};/* 한 발 들어왔다 */
+ const p=s.spot;if(!p||hyp(p,{x:p.hx,y:p.hy})>0&&Math.hypot(h.x-p.hx,h.y-p.hy)>1.1||p.at&&t-p.at>p.stay)s.spot=spotFor(st,e,s,h,t);
+ const q=s.spot;if(!q){const v=d||1;if(d<2.2){const g={x:h.x+(e.x-h.x)/v*2.6,y:h.y+(e.y-h.y)/v*2.6};if(!isBlocked(g.x,g.y,.34))return{goal:g,k:1};}return{stay:true};}
+ const gap=hyp(e,q);if(q.at||gap<.3){if(!q.at)q.at=t;return{stay:true};}
+ return{goal:{x:q.x,y:q.y},k:d<2.1?(t-s.last<1.3?1.4:1):d>ring+1.3?1:.55};}
+/* 나선 둘이 한쪽에 겹치면 뒤에 선 적이 앞 적에 막혀 치지 못한다 → 먼저 붙은 적의 반대편 옆으로 돌아 들어간다 */
+function flank(e,goal){const s=cur&&cur.r===here()&&S.get(e),h=s&&s.role==='lead'&&!e.attack?hero():null;if(!h||!goal||Math.hypot(goal.x-h.x,goal.y-h.y)>.3)return null;const d=hyp(e,h),R=Math.max(.8,(+e.combatProfile.attackShape?.range||1)*.75);if(d>4||d<R+.15)return null;const a=Math.atan2(e.y-h.y,e.x-h.x);
+ for(const o of cur.r.enemies){if(o===e||!(o.hp>0)||hyp(o,h)>=d-.1||hyp(o,h)>2.2)continue;let k=a-Math.atan2(o.y-h.y,o.x-h.x);k=Math.atan2(Math.sin(k),Math.cos(k));if(Math.abs(k)>.75)continue;
+  for(const w of[(k>=0?1:-1)*1.25,(k>=0?-1:1)*1.25]){const b=a-k+w,p={x:h.x+Math.cos(b)*R,y:h.y+Math.sin(b)*R};if(!isBlocked(p.x,p.y,.34)&&sees(e,p))return p;}}
+ return null;}
+/* 다른 몹의 몸 간격에 거푸 되밀리면(제 걸음과 반대로) 그 자리에 선다: 밀고 되밀려 떨지 않게 */
+function shoved(e,s,h,t){const far=hyp(e,h)>2.1,w=s.step;if(!far&&s.spot?.at)s.spot=null;const q=s.spot;s.step=null;if(q&&q.at){q.x=e.x;q.y=e.y;return;}if(!w||t>w[4])return;const px=e.x-w[2],py=e.y-w[3],back=px*w[0]+py*w[1]<0&&Math.hypot(px,py)>Math.hypot(w[0],w[1])*.5;if(back&&q&&far){q.x=e.x;q.y=e.y;q.at=t;}}
+const look=(e,h)=>G(()=>{e.direction=facing(h.x-e.x,h.y-e.y);},0);
+function halt(e,h){e.moving=false;e.moveDX=e.moveDY=0;if(e.state==='move')e.state='idle';look(e,h);}
+
+const still=new Map();let walk=null,installed=false;
+function install(){if(installed||typeof tick!=='function')return;installed=true;
+ /* 기다리는 적과 무너진 적의 걸음은 아래 after 가 한 장면에 한 번만 정한다: 엔진·맴돌기(R98)가 시키는 걸음은 받지 않는다 */
+ if(typeof moveAI3==='function'){walk=moveAI3;moveAI3=function(e,...a){if(still.size&&still.has(e))return;let g=null;try{g=flank(e,a[0]);}catch(err){fail(err);}return g?walk.call(this,e,g,...a.slice(1)):walk.call(this,e,...a);};}
+ if(typeof hurt==='function'){const base=hurt;hurt=function(d,src,...a){const why=G(()=>String(player.invReason||''),''),out=base.call(this,d,src,...a);
+   try{const s=src&&typeof src==='object'&&S.get(src);if(s&&src.attack){if(out==='parried')s.why='parry';else if(out==='invulnerable'&&/회피|블링크/.test(why))s.why='dodge';else s.landed=true;}}catch(err){fail(err);}return out;};}
+ if(typeof tickEnemies==='function'){const base=tickEnemies;tickEnemies=function(dt,...a){let st=null;still.clear();try{st=scene();if(st){const t=T();assign(st,t);for(const e of st.r.enemies){const s=S.get(e);if(s&&e.hp>0&&!e.attack&&(s.role==='wait'||s.role&&s.open>t))still.set(e,[e.x,e.y]);}}}catch(err){fail(err);still.clear();}let out;try{out=base.call(this,dt,...a);if(st)try{after(st,dt);}catch(err){fail(err);}}finally{still.clear();}return out;};}
+ if(typeof drawEnemy==='function'){const base=drawEnemy;drawEnemy=function(e,...a){const c=G(()=>ctx.commands,null),n=Array.isArray(c)?c.length:-1,out=base.call(this,e,...a);if(n>=0&&e&&e.hp>0&&S.has(e)&&prefs.on)try{pose(e,c,n);}catch(err){fail(err);}return out;};}
+ arm();}
+function after(st,dt){const t=T(),h=hero();if(!h||here()!==st.r)return;for(const e of st.r.enemies){const s=S.get(e);if(!s||!(e.hp>0))continue;const k=e.attack,shot=e.rangedWindup>0;
+  if(k){if(s.atk!==k.id){s.atk=k.id;s.judged=false;s.landed=false;s.why='';if(s.role==='lead'){s.left--;s.since=t;}}
+   if(k.committed&&!s.judged){s.judged=true;if(!s.landed&&plain(e)){const f=k.shape154||e.combatProfile.attackShape;s.why=s.why||'miss';s.openFrom=t;s.open=t+(+f.active||0)+(+f.recovery||0)+OPEN;stats.opens++;}}}
+  else if(s.atk!==null){s.atk=null;if(s.role==='lead'&&s.left>0&&s.open<=t)e.cd=Math.min(e.cd,STYLES[s.style].again);}
+  /* 쏘기도 하는 적(hybrid): 한 발이 한 번이다 */
+  if(shot&&!s.shot&&s.role==='lead'){s.left--;s.since=t;}else if(!shot&&s.shot&&s.role==='lead'&&s.left>0)e.cd=Math.min(e.cd,STYLES[s.style].again+.5);s.shot=shot;
+  const p=still.get(e);if(!p||k||shot||!s.role)continue;const moved=Math.hypot(e.x-p[0],e.y-p[1]);if(moved>.25)continue;/* 블링크·밀쳐내기는 그대로 */
+  if(moved>0){e.x=p[0];e.y=p[1];}halt(e,h);if(e.rest>0||e.hitTimer>0||!walk)continue;shoved(e,s,h,t);const act=pace(st,e,s,h,t);if(act.stay)continue;still.delete(e);const x=e.x,y=e.y;walk(e,act.goal,dt*act.k);s.step=[e.x-x,e.y-y,e.x,e.y,t+dt*1.5];if(hyp(e,h)<4.5&&t-s.feint>.34)look(e,h);}}
+
+// ── 공격 시작의 문 ── 기다리는 적과 무너진 적은 치지 못한다
+function deny(e,kind){if(!prefs.on||!e||e.attack)return false;const st=cur;if(!st||st.r!==here())return false;const s=S.get(e);if(!s)return false;if(plain(e)&&openLeft(e)>0)return true;return s.role==='wait';}
+let tries=0;
+function gate(){const M=window.__STORYWORLD_HOSPITAL_MOTION_R53__;if(!M||typeof M.canPrepare!=='function')return false;if(M.__r1685)return true;if(!M.__r1672&&tries<100)return false;/* R1672 바깥에 선다 */
+ window.__STORYWORLD_HOSPITAL_MOTION_R53__=Object.freeze({...M,__r1685:true,canPrepare(e,kind,...a){try{if(deny(e,kind)){stats.held++;return false;}}catch(err){fail(err);}return M.canPrepare.call(this,e,kind,...a);}});return true;}
+function arm(){try{if(gate())return;}catch(e){fail(e);}if(++tries<=110&&typeof setTimeout==='function')setTimeout(arm,250);}
+
+// ── 몸짓 ── 그린 뒤 몸 그림의 네 모서리만 발밑을 축으로 기울인다(판정·자리·이름표·체력 줄은 그대로). rot 앞(영웅 쪽)이 +
+const D=Math.PI/180,ease=u=>u<=0?0:u>=1?1:u*u*(3-2*u);
+function gesture(e,s,t){const g={rot:0,dx:0,sx:1,sy:1},k=e.attack,left=openLeft(e,t);
+ if(k){const f=k.shape154||e.combatProfile?.attackShape||{},w=+(k.castWindup150??f.windup)||.4,u=+k.elapsed||0;
+  if(u<w){const p=ease(u/w*1.25),q=u/w;switch(STYLES[s.style].arm){
+    case'coil':g.rot=-6*D*p;g.dx=-.05*p;break;
+    case'sink':g.sy=1-.075*p;g.sx=1+.03*p;g.rot=-2.5*D*p;break;
+    case'lean':g.rot=-9*D*p;break;
+    case'rise':g.sy=1+.055*p;g.sx=1-.02*p;g.rot=-5*D*p;break;
+    case'sway':g.rot=(q<.55?5*Math.sin(q/.55*Math.PI*2):-7*ease((q-.55)/.45))*D;break;}return g;}
+  const v=u-w,rr=(+f.active||.1)+(+f.recovery||.3);if(!(left>0)){const p=1-ease(v/rr);g.rot=8*D*p;g.dx=.07*p;return g;}}
+ if(left>0){const from=fin(s.openFrom)?t-s.openFrom:0,i=ease(from/.16),o=ease(left/.28),env=(s.open>t?i:1)*o,back=s.why==='parry';
+  g.rot=((back?-13:12)+3.2*Math.sin(t*9+s.seed*6))*D*env;g.dx=(back?-.09:.08)*env;g.sy=1-.06*env;return g;}
+ if(s.role==='wait'){const v=t-s.feint;if(v>=0&&v<.5){g.rot=6*D*Math.sin(Math.min(1,v/.5)*Math.PI);return g;}g.rot=(-1.6+1.4*Math.sin(t*1.9+s.seed*6.3))*D;g.sy=1-.012*(1+Math.sin(t*2.4+s.seed*5));}
+ return g;}
+const FX=/fx|effect|vfx|blood|pixel|glow|shadow|ring|halo|aura|mark|sigil|telegraph|r411|r163|r292/i,srcOf=c=>String(c?.sourcePath||c?.image?.__path||c?.image?.src||'');
+function pose(e,c,n){if(calm())return;const h=hero(),s=S.get(e);if(!h)return;const g=gesture(e,s,T());if(Math.abs(g.rot)<.004&&Math.abs(g.dx)<.004&&Math.abs(g.sy-1)<.004)return;
+ const B=[];let H=0,top=null;for(let i=n;i<c.length;i++){const m=c[i];if(m?.kind!=='image'||m.owner?.kind!=='enemy'||!Array.isArray(m.points)||m.points.length<4||FX.test(srcOf(m)))continue;const hh=Math.hypot(m.points[3][0]-m.points[0][0],m.points[3][1]-m.points[0][1]);B.push([m,hh]);if(hh>H){H=hh;top=m;}}
+ if(!top||H<8)return;const q=project(e.x,e.y),to=project(h.x,h.y),dir=to.x>=q.x?1:-1,a=g.rot*dir,co=Math.cos(a),si=Math.sin(a),dx=g.dx*H*dir;
+ for(const[m,hh]of B)if(hh>=H*.5)m.points=m.points.map(p=>{const x=(p[0]-q.x)*g.sx,y=(p[1]-q.y)*g.sy;return[q.x+x*co-y*si+dx,q.y+x*si+y*co];});}
+
+function set(o={}){if(typeof o.on==='boolean')prefs.on=o.on;if(!prefs.on){S=new WeakMap();cur=null;}G(()=>localStorage.setItem(KEY,JSON.stringify(prefs)),0);return{...prefs};}
+window.__STORYWORLD_DUEL_R1685__=Object.freeze({revision:REV,KEY,set,state,open:e=>openLeft(e),pure:Object.freeze({STYLES,styleOf,leadsOf,gesture}),
+ inspect:()=>{const st=cur,L=(st?.r.enemies||[]).map(e=>[e,S.get(e)]).filter(x=>x[1]?.role);return{revision:REV,on:prefs.on,active:!!st,gated:!!window.__STORYWORLD_HOSPITAL_MOTION_R53__?.__r1685,leads:L.filter(x=>x[1].role==='lead').length,waits:L.filter(x=>x[1].role==='wait').length,stats:{...stats},lastError};}});
+install();
+})();

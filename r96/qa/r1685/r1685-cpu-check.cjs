@@ -1,0 +1,63 @@
+// R1685 이야기의 싸움은 일기토다 — 화면 없이 도는 검사(가짜 엔진). 진짜 엔진은 r1685-play-check.cjs.
+const fs=require('fs'),path=require('path'),{world,R,C,read}=require('../r1672/fake-engine.cjs');
+const checks=[],ok=(n,p,d)=>{checks.push({n,p:!!p});console.log((p?'PASS ':'FAIL ')+n+(p||d===undefined?'':' '+JSON.stringify(d).slice(0,500)));};
+const SRC=C('duel-r1685.js');ok('파일이 있다',fs.existsSync(SRC));if(!fs.existsSync(SRC)){console.log('R1685 CPU 0/1');process.exit(1);}
+/* 진짜 엔진의 차례(준비 → 적중 → 거둠 → .55초)를 흉내 낸 적 움직임과 그리기 */
+const ENGINE=`var ctx={commands:[]},project=(x,y)=>({x:(x-y)*64,y:(x+y)*32}),uid=0;window.__out='hit';window.__peak=0;
+ var hurt=function(d,src){return window.__out;};
+ var drawEnemy=function(e){const q=project(e.x,e.y),b=(kind,sourcePath,w,h,o={})=>ctx.commands.push({kind,sourcePath,owner:{kind:'enemy'},points:[[q.x-w,q.y-h],[q.x+w,q.y-h],[q.x+w,q.y],[q.x-w,q.y]],...o});b('image','assets/monsters/a.webp',40,150);b('image','assets/r163/fx-slash.webp',90,160);b('image','assets/monsters/badge.webp',8,9);b('fill','',30,4);ctx.commands.push({kind:'text',text:e.name,owner:{kind:'enemy'},point:[q.x,q.y]});};
+ tickEnemies=function(dt){let n=0;for(const e of room.enemies){e.moving=false;if(!(e.hp>0)||e.spawnState!=='active')continue;e.cd-=dt;const f=e.combatProfile.attackShape;
+  if(e.attack){e.attack.elapsed+=dt;if(!e.attack.committed&&e.attack.elapsed>=.5){e.attack.committed=true;hurt(10,e);}if(e.attack.elapsed>=1.2){e.attack=null;e.cd=.55;}if(e.attack&&!e.boss)n++;continue;}
+  const d=distance(e,player);if(d>7)continue;if(e.cd<=0&&d<=f.range+.15&&window.__STORYWORLD_HOSPITAL_MOTION_R53__.canPrepare(e,'melee')){e.attack={elapsed:0,committed:false,id:++uid,shape154:{...f,windup:.5,active:.1,recovery:.6}};if(!e.boss)n++;window.__calls.starts.push([time,e.id]);continue;}if(d>.9)moveAI3(e,{x:player.x,y:player.y},dt);}window.__peak=Math.max(window.__peak,n);};`;
+const open=(o={})=>{const w=world({zone:'dist00',squads:[],hx:50,hy:30,...o,extra:o.extra||Array.from({length:o.n??6},(_,i)=>({id:'m'+i,name:o.name||'피냄새 추적자',x:50+Math.cos(i)*3,y:30+Math.sin(i)*3,__seen:true,weapon:'claw',...(o.each||{})})),before:ENGINE+(o.before||''),scripts:['press-pattern-r1672.js','duel-r1685.js']});w.D=w.w.window.__STORYWORLD_DUEL_R1685__;w.st=()=>w.all().map(e=>w.D.state(e));w.diff=v=>w.run(`room.difficultyR63='${v}'`);return w;};
+const peak=w=>w.run('window.__peak'),cnt=(l,k)=>l.filter(v=>v===k).length;
+
+{const w=open(),{styleOf,leadsOf,STYLES}=w.D.pure;
+ ok('버릇은 이름을 따르고 번호·증원 표시에 흔들리지 않는다',styleOf({name:'녹슨 감시자',weapon:'blade'})===styleOf({name:'녹슨 감시자 증원 3',weapon:'blade'}));
+ ok('짐승은 짧게 끊어 치고, 무거운 무기는 크게 든다',styleOf({name:'피냄새 추적견',weapon:'heavy'})==='jab'&&styleOf({name:'돌문지기',weapon:'heavy'})==='heavy');
+ ok('이름이 없어도 버릇이 있다',!!STYLES[styleOf({})]&&!!STYLES[styleOf(null)]);
+ const data=read(path.join(R,'runtime-text','index.html')),names=['침식 근위','뿌리 추적자','쓰러진 수호병','보라검 추격천사','기억 운반거미','녹슨 감시자','유리 망령','태엽 수집자','시간수문장','붉은 가면'];ok('버릇 다섯이 실제로 갈린다',new Set(names.flatMap(n=>['claw','blade','heavy','caster'].map(weapon=>styleOf({name:n,weapon})))).size===5,data.length>0);
+ ok('나서는 수: 쉬움 하나, 보통 둘, 어려움·악몽 셋, 집결은 하나 더, 셋을 넘지 않는다',leadsOf('easy')===1&&leadsOf('normal')===2&&leadsOf(undefined)===2&&leadsOf('hard')===3&&leadsOf('nightmare')===3&&leadsOf('normal',true)===3&&leadsOf('hard',true)===3&&leadsOf('easy',true)===2);}
+
+for(const [d,m] of [['easy',1],['normal',2],['hard',3]]){const w=open();w.diff(d);w.go(12);ok(`${d}: 여섯이 둘러싸도 한꺼번에 치는 적은 ${m} 까지다`,peak(w)===m&&w.D.inspect().stats.errors===0,[peak(w),w.D.inspect()]);
+ if(d==='normal'){const who=new Set(w.calls().starts.map(s=>s[1]));ok('12초 안에 넷 넘게 차례를 받는다',who.size>=4,[...who]);const l=w.all().filter(e=>w.D.state(e)==='wait').map(e=>Math.hypot(e.x-50,e.y-30));ok('기다리는 적은 1.5~5칸에 둘러선다',l.length>=3&&l.every(v=>v>1.5&&v<5),l);}}
+{const w=open({n:1});w.go(3);ok('혼자인 적은 늘 나선다',w.st().filter(Boolean).length>=1&&cnt(w.st(),'wait')===0&&w.calls().starts.length>=1,w.st());}
+{const w=open({n:2});w.go(3);ok('둘이면 둘 다 나선다(기다리는 적 없음)',cnt(w.st(),'wait')===0,w.st());}
+
+/* 맡지 않는 곳 */
+for(const [n,o] of [['사몽 층',{layer:'DREAM'}],['협동',{coop:'host'}],['꺼 둠',{store:{'storyworld.r1685.duel':'{"on":false}'}}]]){const w=open(o);w.go(6);ok(`${n}: 쉰다(예전처럼 셋 넘게 친다)`,peak(w)>3&&w.st().every(v=>v===null),[peak(w),w.st()]);}
+{const w=open({before:";{const r=window.__room;}"});w.run('room.samongR103={}');w.go(6);ok('사몽 방: 쉰다',w.D.inspect().active===false&&peak(w)>3,peak(w));}
+{const w=open({extra:[{id:'b',name:'보스',boss:true,x:52,y:30,__seen:true},{id:'mb',name:'중간',midboss:true,x:48,y:30,__seen:true},{id:'r',name:'사수',ai:'ranged',x:50,y:33,__seen:true},{id:'p',name:'쏘는 때',r1231:{phase:'ranged'},x:50,y:27,__seen:true},...Array.from({length:4},(_,i)=>({id:'m'+i,name:'잡몹',x:52+i*.4,y:32,__seen:true}))]});w.go(4);const s=Object.fromEntries(w.all().map(e=>[e.id,w.D.state(e)]));ok('보스·중간보스·사수·쏘는 때의 적은 맡지 않는다',s.r===null&&s.p===null&&!['lead','wait'].includes(s.b)&&!['lead','wait'].includes(s.mb),s);
+ w.run('room.engaged=true');w.go(1);ok('보스와 싸우는 동안은 쉰다',w.D.inspect().active===false);}
+{const w=open();ok('이상한 값에도 null 을 돌려준다',[null,undefined,1,'x',{},{hp:5}].every(v=>w.D.state(v)===null));}
+
+/* 영웅이 고른 상대 */
+{const w=open();w.go(4);const e=w.all().find(e=>w.D.state(e)==='wait');e.hp-=5;w.go(1/30);w.go(1/30);ok('때린 적은 두 장면 안에 나선다',w.D.state(e)==='lead',w.st());w.run('window.__peak=0');w.go(4);ok('그래도 셋을 넘지 않는다',peak(w)<=3,peak(w));}
+{const w=open();w.go(4);for(const e of w.all())e.hp-=5;w.go(1/30);ok('한꺼번에 맞아도 셋을 넘지 않는다',cnt(w.st(),'lead')<=3,w.st());}
+
+/* 빈틈 */
+{const w=open({n:1});w.run("window.__out='invulnerable';player.invReason='블링크 회피'");let open_=0,att=0;w.go(6,1/30,()=>{const e=w.all()[0];if(w.D.state(e)==='open'){open_++;if(e.attack&&!e.attack.committed)att++;}});ok('흘려진 공격 뒤에는 무너지고 그동안 치지 못한다',open_>20&&att===0&&w.D.inspect().stats.opens>=1,[open_,att]);}
+{const w=open({n:1});w.run("window.__out='invulnerable';player.invReason='피격 보호'");let o=0;w.go(6,1/30,()=>{if(w.D.state(w.all()[0])==='open')o++;});ok('막 맞은 뒤의 보호 시간에 닿은 공격은 빗나간 것이 아니다',o===0,o);}
+{const w=open({n:1});let o=0;w.go(6,1/30,()=>{if(w.D.state(w.all()[0])==='open')o++;});ok('맞힌 공격 뒤에는 무너지지 않는다',o===0&&w.calls().starts.length>1,o);}
+{const w=open({n:3});w.go(1);w.run("window.__STORYWORLD_ACTION_R2130__={opening:e=>e.id==='m1'?.5:0}");ok('영웅 쪽이 알려 준 빈틈도 따른다',w.D.state(w.all()[1])==='open'&&w.D.state(w.all()[0])!=='open');w.run("window.__STORYWORLD_ACTION_R2130__={opening:()=>{throw 1}}");ok('영웅 쪽이 고장 나도 이어진다',w.D.state(w.all()[1])!=='open');w.run("window.__STORYWORLD_ACTION_R2130__={opening:()=>NaN}");ok('영웅 쪽 값이 숫자가 아니면 0 으로 본다',w.D.open(w.all()[1])===0);}
+
+/* 몸짓: 몸 그림만, 발밑은 그대로 */
+const shot=(w,e)=>{w.w.__e=e;return w.run("ctx.commands=[];drawEnemy(__e);JSON.stringify(ctx.commands)");};
+const still=(w,e)=>{const q=w.run('project(__e.x,__e.y)'),b=(W,H)=>[[q.x-W,q.y-H],[q.x+W,q.y-H],[q.x+W,q.y],[q.x-W,q.y]];return{b,q};};
+{const pose={};for(const [name,weapon,st] of [['피냄새 추적견','claw','jab'],['돌문지기','heavy','heavy']]){const w=open({n:1,name,each:{weapon}});w.go(.4);const e=w.all()[0];w.go(6,1/30,()=>!(e.attack&&!e.attack.committed&&e.attack.elapsed>.35));const c=JSON.parse(shot(w,e)),{b}=still(w,e);pose[st]=JSON.stringify(c[0].points.map((p,i)=>[+(p[0]-b(40,150)[i][0]).toFixed(1),+(p[1]-b(40,150)[i][1]).toFixed(1)]));
+  ok(`${st}: 준비 몸짓이 몸 그림을 기울인다`,JSON.stringify(c[0].points)!==JSON.stringify(b(40,150)));const mid=[(c[0].points[2][0]+c[0].points[3][0])/2,(c[0].points[2][1]+c[0].points[3][1])/2],q=still(w,e).q;ok(`${st}: 발밑은 몸 키의 8% 안에 머문다`,Math.hypot(mid[0]-q.x,mid[1]-q.y)<=12,mid);
+  ok(`${st}: 이펙트·작은 표시·체력 줄·이름은 그대로다`,JSON.stringify(c[1].points)===JSON.stringify(b(90,160))&&JSON.stringify(c[2].points)===JSON.stringify(b(8,9))&&JSON.stringify(c[3].points)===JSON.stringify(b(30,4))&&c[4].point[0]===q.x);}
+ ok('버릇마다 준비 몸짓이 다르다',pose.jab!==pose.heavy);
+ const w=open(),{gesture,STYLES}=w.D.pure,e={attack:{elapsed:.4,shape154:{windup:.5,active:.1,recovery:.6}},combatProfile:{}},g=Object.keys(STYLES).map(style=>JSON.stringify(gesture(e,{style,seed:.5,open:0,feint:-9,role:'lead'},1)));ok('다섯 몸짓이 모두 다르다',new Set(g).size===5,g);
+ ok('몸짓은 15도를 넘지 않는다',Object.keys(STYLES).every(style=>{for(let u=0;u<1.3;u+=.02)for(const op of [0,9]){const r=gesture({attack:{...e.attack,elapsed:u},combatProfile:{}},{style,seed:.3,open:op,openFrom:0,feint:-9,why:'parry',role:'lead'},8);if(!(Math.abs(r.rot)<=16.3*Math.PI/180)||!(r.sx>.9&&r.sx<1.1&&r.sy>.9&&r.sy<1.1))return false;}return true;}));}
+{const w=open({n:1,reduced:true});w.go(1);const e=w.all()[0],c=JSON.parse(shot(w,e));ok('동작 줄이기: 몸짓을 그리지 않는다',JSON.stringify(c[0].points)===JSON.stringify(still(w,e).b(40,150)));const v=open({reduced:true});v.go(8);ok('동작 줄이기에서도 차례는 지킨다',peak(v)===2,peak(v));}
+
+/* 수치·엔진 데이터는 그대로 */
+{const w=open(),pick=e=>JSON.stringify([e.maxHp,e.damage,e.speed,e.ai,e.combatProfile]),a=w.all().map(pick),k=Object.keys(w.all()[0]).sort().join();w.go(10);ok('체력·피해·빠르기·공격 모양을 바꾸지 않는다',w.all().map(pick).join()===a.join());const n=Object.keys(w.all()[0]).filter(v=>/1685|duel/i.test(v));ok('적 객체에 이름을 달지 않는다',n.length===0,[n,k.length]);}
+{const w=open();w.go(1);w.go(.5,0.0001);w.go(2,.25);w.run('player.hp=0');w.go(1);w.run('player.hp=100;room.enemies.length=0');w.go(1);w.run('room=null');let threw=false;try{w.run('window.__STORYWORLD_DUEL_R1685__.inspect()');}catch(_){threw=true;}ok('아주 짧은·긴 장면, 쓰러진 영웅, 빈 방에도 오류가 없다',!threw&&w.D.inspect().stats.errors===0,w.D.inspect());}
+{const w=open();w.go(2);w.D.set({on:false});ok('끄면 곧바로 쉰다',w.st().every(v=>v===null)&&JSON.parse(w.store.get('storyworld.r1685.duel')).on===false);w.D.set({on:true});w.go(1);ok('다시 켜면 이어진다',cnt(w.st(),'lead')>=1);}
+
+/* 연결 */
+{const H=read(path.join(R,'runtime-text','index.html')),at=f=>H.indexOf(`<script src="./${f}"></script>`);ok('게임에 실리고 R1672 뒤에 선다',at('duel-r1685.js')>at('press-pattern-r1672.js')&&at('press-pattern-r1672.js')>0);
+ ok('공개판 확인 목록과 자동 검사에 있다',read(path.join(R,'..','scripts','verify-r96-public.py')).includes("'duel-r1685.js'")&&/r1685-cpu-check\.cjs/.test(read(path.join(R,'..','.github','workflows','pages.yml')))&&/r1685-play-check\.cjs/.test(read(path.join(R,'..','.github','workflows','pages.yml'))));}
+const bad=checks.filter(c=>!c.p).length;console.log(`R1685 CPU ${checks.length-bad}/${checks.length}`);process.exit(bad?1:0);
