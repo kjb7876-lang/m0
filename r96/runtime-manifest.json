@@ -34733,6 +34733,26 @@
       "sha256": "1d0b40bb79d50e1c1c10d33282ed1c538ba1c53dff84ab895475b8f026eaa98b"
     },
     {
+      "path": "assets/r1600/lauren-3d.glb",
+      "bytes": 1334600,
+      "sha256": "b5d24c6395c615a690dd93ba0b8f2a626822863cc0fdeb8e8cef3fa1d257b6a3"
+    },
+    {
+      "path": "assets/r1600/lauren-motion.bin",
+      "bytes": 234568,
+      "sha256": "1f470f6a5439deebb7592426444c2247429097afc24de4a8208c41ce44c1a5e1"
+    },
+    {
+      "path": "assets/r1600/michaela-3d.glb",
+      "bytes": 1468932,
+      "sha256": "4648a877150e96ed882a7ec2d5176675137fcb2d55cf3e3fa0a54e643be767e6"
+    },
+    {
+      "path": "assets/r1600/michaela-motion.bin",
+      "bytes": 201856,
+      "sha256": "744002bbb8042b293108f18bbc50c1c07bb8efdb2bbb90ff4e9f7c622fe74598"
+    },
+    {
       "path": "assets/r1600/neon-3d.glb",
       "bytes": 1565124,
       "sha256": "eacb6722205f1ec5a90df483e1c71569a18427e713fcf048dd1d26377a5dea0c"
@@ -88734,8 +88754,8 @@
     },
     {
       "path": "fx-alpha-rules-r1369.js",
-      "bytes": 19044,
-      "sha256": "8056051db2baec80a103a8b85a3c07db3fc7332497115cc953cdc923dc88e3a8"
+      "bytes": 19250,
+      "sha256": "e554392aeafe652c9ba882f50e1c8fb677950bf920b0b60b60376a0e82c6d6ba"
     },
     {
       "path": "fx-blood-r190.js",
@@ -88954,13 +88974,13 @@
     },
     {
       "path": "hero-look-r1600.js",
-      "bytes": 29591,
-      "sha256": "e329da3bddaa04abc4009e05f2117bb2d6f2159ad5db026a992fb367b4956dcc"
+      "bytes": 31938,
+      "sha256": "ebf9c56b4b045422400a6a7795da34d21d5321ebc7e8c2a2ffa0386b63358c99"
     },
     {
       "path": "hero-motion-r1600.js",
-      "bytes": 20397,
-      "sha256": "74a2740837cfef8f580b5c4250e6f93e5b3f85cd48cb49b7df67dd58c2668209"
+      "bytes": 21144,
+      "sha256": "b71fea9714b9b067d841358f6a6d86c922218b143b14c9c0eb2e3baca8c9e458"
     },
     {
       "path": "hero-motion-r895.js",
@@ -88989,8 +89009,8 @@
     },
     {
       "path": "hero-rig-r1600.js",
-      "bytes": 60491,
-      "sha256": "e7f9d3f8ce761a1b07b5282fd65a352807a8d70db4ef763b53dce0797e1be589"
+      "bytes": 60696,
+      "sha256": "0832e7f6f642d5ce16ab5f77727190d3d3ab6db68a227afc8db27b3fa2cc386b"
     },
     {
       "path": "hero-row-r1106.js",
@@ -89214,8 +89234,8 @@
     },
     {
       "path": "hwando-3d-r1302.js",
-      "bytes": 69735,
-      "sha256": "9231e9d0471f27da56950bceb1d9b43c7b2bc8dbb16dc72d58c8d207280b1a56"
+      "bytes": 70342,
+      "sha256": "c450743f940ec603b423dfc987db6d5f09ddf006dbbb6e02a0205c9556720f28"
     },
     {
       "path": "hwando-arc-follow-3d-r1353.js",
@@ -91423,8 +91443,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18284,
-  "totalBytes": 2489861272,
+  "fileCount": 18288,
+  "totalBytes": 2493105340,
   "webHTMLSha256": "d662413ff3dad7cbffe4dbf7bcc28dbb9d5c03f2f86a0b6a849c2f774453e2db",
   "largest": [
     {
