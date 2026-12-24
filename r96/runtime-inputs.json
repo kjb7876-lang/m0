@@ -18120,6 +18120,7 @@
     "assets/r1682/ground-tile.webp",
     "assets/r1682/ground-wood.webp",
     "ground-answer-r1682.js",
+    "path-fair-r1686.js",
     "assets/r1683/scale-spilled.webp",
     "assets/r1683/scale-tilted.webp",
     "assets/r1684/left-bark.webp",
@@ -19214,5 +19215,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "059fbf32c7c6c4c4c44bd827382be05cf1123ec4138af9855a7da19e64d3f96d"
+  "runtimeManifestSHA256": "1f673729a08016d4df2b8a841e5b6a9a93e65bb9367b235f752e3fed748ff7e5"
 }
