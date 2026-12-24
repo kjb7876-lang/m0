@@ -38619,38 +38619,38 @@
     },
     {
       "path": "assets/r2010/ep1b05-faceless-applause.glb",
-      "bytes": 514884,
-      "sha256": "439013e039476870eb32062386356b3fad28c2afd3cf8c9605c435cf4ebb0013"
+      "bytes": 514524,
+      "sha256": "c22a02aa5ba57f3dc4918ae3d915583883ba74bddb4877bde7319043cf96786b"
     },
     {
       "path": "assets/r2011/ep1b05-crimson-heel-blade.glb",
-      "bytes": 194420,
-      "sha256": "3ee9d5b8ca986119849675a5e31e8e7c8dc791098c1f530bff0cad10b92fedca"
+      "bytes": 194396,
+      "sha256": "2eb6bb4f283a5ee180fdca1c8f7c84158cb5b3b1a13b4349aefd2dee48e2fc72"
     },
     {
       "path": "assets/r2012/ep1b05-lipstick-bullet.glb",
-      "bytes": 263072,
-      "sha256": "577a829c6b8736cd0b974073672c679eea2066cc43c522f227ffefc0886bcffd"
+      "bytes": 263076,
+      "sha256": "cb65b31c5cb8ba7168459ca383875f51e3102904e7b236e63374b696a1aa0f5a"
     },
     {
       "path": "assets/r2013/ep1b06-banknote-blade.glb",
-      "bytes": 457804,
-      "sha256": "056158b4d4b880da4582af927fcf246460e32157d6aad06597f1c63a41957543"
+      "bytes": 431388,
+      "sha256": "099dbf4f8e55c1cad5457b502cba2c33393bed57e1cf7635d1aaa58d1a0007f6"
     },
     {
       "path": "assets/r2014/ep1b06-stuffed-fox-demon.glb",
-      "bytes": 445432,
-      "sha256": "fdb14035577bb3ac04b28d82b806d92b6bad62d458339c11e0be5355f9a755ab"
+      "bytes": 445448,
+      "sha256": "333413661cd61bfeba412b93fc7a43f92a6deeb1f2bba6f76faac548ef944668"
     },
     {
       "path": "assets/r2015/ep1b06-all-backs-coin.glb",
-      "bytes": 216556,
-      "sha256": "506397c4978cc256182147b37704cf496eed54395a32c868c53948f22b07093d"
+      "bytes": 207852,
+      "sha256": "24a758e763071768e10b35d6c9cd80811c9c06686e2993a152f0532753832dd8"
     },
     {
       "path": "assets/r2016/ep1b06b-hedgehog-spike-candy.glb",
-      "bytes": 479848,
-      "sha256": "f5b8d33f6ccafe7f267cf4c08e88ff48b78e1eb333fcb8835ac7e480897d7ccb"
+      "bytes": 479816,
+      "sha256": "fb9b0674da3e3d9c7f456974fdba1251a77a1dfc48c429ef068b3443a368a151"
     },
     {
       "path": "assets/r2017/ep1b06b-blizzard-fox-demon.glb",
@@ -38664,23 +38664,23 @@
     },
     {
       "path": "assets/r2019/ep1b07-wolf-in-flames.glb",
-      "bytes": 675060,
-      "sha256": "4cc90770c468d159b5c2792183d3a8f7c990ab7b5d2c097b8939d8972ea97d12"
+      "bytes": 675336,
+      "sha256": "67417ae1fbee0a758652e251803f631fdf06ac1584f1fdadbc2dec0d343b60dd"
     },
     {
       "path": "assets/r2020/ep1b07-dragon-in-flames.glb",
-      "bytes": 647008,
-      "sha256": "3d3a0d25199c358ff88702c1950caa96369167be93e9a62b09d81296c9f1d751"
+      "bytes": 647264,
+      "sha256": "fc6ffbfae32aeb44b5e4bb411c8e5c35e3079c145dfd2f213c66d58c4a569995"
     },
     {
       "path": "assets/r2021/ep1b07-dog-and-wolf-hour.glb",
-      "bytes": 558204,
-      "sha256": "ac2af53b15570ca79dd100c3959f1a6e7b075528b9dd6449d44706973910299a"
+      "bytes": 557488,
+      "sha256": "0bf02971fa3d9f307958bf8fb7ca9506cbfcc63ae077fa4d038d424e8c9faeb1"
     },
     {
       "path": "assets/r2022/ep1b07-wrath-hound.glb",
-      "bytes": 515516,
-      "sha256": "6661e882f9952bedd36bf407767ffafd46f7721d86de79896be1d4b2e29d922d"
+      "bytes": 515808,
+      "sha256": "ccd0b361e0e7db575178c9f56797aae44c3a5e68497c6dcd754654adb88637bd"
     },
     {
       "path": "assets/r2023/ep1b08-electrode-warden-knight.glb",
@@ -38689,8 +38689,8 @@
     },
     {
       "path": "assets/r2024/ep1b08-warlock-cursed-spear.glb",
-      "bytes": 453400,
-      "sha256": "5265a2828f656b7a4a372abcbfea7a3a5efec59b9dfabcd5aa14e0cff90b3f90"
+      "bytes": 453144,
+      "sha256": "a70c11c0f32c581213fdc5c417a2064f6698009dfef0c00db58f5914bee61cd2"
     },
     {
       "path": "assets/r2025/ep1b08-hexagram-black-magic-subject.glb",
@@ -38699,8 +38699,8 @@
     },
     {
       "path": "assets/r2026/ep1b09-steel-jaw-cyborg-dog.glb",
-      "bytes": 457876,
-      "sha256": "a91f81a5a04976f51d5545dee5acceb0a5519300d278463e73395aa7fac9195a"
+      "bytes": 457892,
+      "sha256": "56debdf9a1b2c8e217890907aead6be253411f7bdc167fc82c0da68688adc513"
     },
     {
       "path": "assets/r2027/ep1b09-walking-small-robot.glb",
@@ -93399,7 +93399,7 @@
     }
   ],
   "fileCount": 18679,
-  "totalBytes": 2547922389,
+  "totalBytes": 2547886741,
   "webHTMLSha256": "8277ebb5fb8a7a0e22caad6475dea0bff37fbd8b5834b89fec2c4384585028e5",
   "largest": [
     {

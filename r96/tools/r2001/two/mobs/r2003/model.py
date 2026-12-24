@@ -28,7 +28,7 @@ def pl(c,H,W,hm,wm,r):   # 비닐 봉투: 번들거리는 얼룩을 눌러 짙�
         f=g.uniform(0,6.28,3);x=u*k*2*math.pi+f[0]+.9*np.sin(v*3.3+f[1])+.5*np.sin(v*7+u*6.28*2+f[2]);w=np.sin(x);p+=a_*(np.maximum(0,w)**7-1.15*np.maximum(0,-w)**9)
     e=(.36+.64*q**1.2)*(1-np.clip((q-.93)/.07,0,1)*.6);return np.clip((c+5)*(1+.46*p*e)[...,None],0,255)
 def cl(c,H,W,hm,wm,r):   # 묶은 천: 흰 얼룩은 누르고 그늘은 올려, 짙은 봉투 위에서 밝은 천 한 장으로 읽히게 한다
-    l=cv2.GaussianBlur(c,(0,0),max(1.5,W*.01)).mean(2,keepdims=True)+1;t=66+66*np.clip(l/150,0,1)**.8;return np.clip(c*(t/l)*.55+c*.45*1.05+V(5,2,-3),0,205)
+    l=cv2.GaussianBlur(c,(0,0),max(1.5,W*.01)).mean(2,keepdims=True)+1;t=47+44*np.clip(l/150,0,1)**.9;return np.clip(c*(t/l)*.62+c*.38*.92+V(4,1,-4),0,165)
 C1={'chest':1.};C2={'spine':.5,'hips':.5}
 # 몸통: 봉투 두 덩이
 wob=lambda k,a,s:(lambda th,v:1+a*np.sin(k*th+s)*math.sin(pi*v)+a*.5*np.sin((2*k+1)*th+s*2)*math.sin(pi*v))
@@ -69,7 +69,7 @@ P=q['P'];lip=np.sin(3*np.linspace(-pi,pi,29)+1.)[:,None]*ax*.022;n=P.shape[0]
 for i in range(n):P[i]+=lip*max(0,1-i/(n*.35))
 RM=P[0].copy()
 rimP=[RM[j] for j in range(29)];tb(M,rimP,[.016]*2,H1,F,'head',(250,196),(300,233),1.25,nu=6,nv=40,hw=3,tag='rim',tip=None,ao=.15)
-IN=np.stack([RM*1.,(RM-(hb+ax*.30))*.80+hb+ax*.25,(RM-(hb+ax*.30))*.68+hb+ax*.12,(RM-(hb+ax*.30))*.05+hb+ax*.07]);M.add(IN,H1,Paint('leg1',gain=.20,tint=(1.1,.86,.7),ao=.3),np.broadcast_to(ax,IN.shape),True,.9,'headin')
+IN=np.stack([RM*1.,(RM-(hb+ax*.30))*.80+hb+ax*.25,(RM-(hb+ax*.30))*.68+hb+ax*.12,(RM-(hb+ax*.30))*.05+hb+ax*.07]);M.add(IN,H1,Paint('leg1',gain=.62,tint=(1.1,.86,.7),ao=.45),np.broadcast_to(ax,IN.shape),True,.9,'headin')
 for t_,g_ in ((.13,1.2),(.005,1.3)):   # 테 두 줄
     i=int(np.argmin([abs(((P[k].mean(0)-hb)@ax)-t_) for k in range(n)]));tb(M,[P[i][j]+q['N'][i][j]*.002 for j in range(29)],[.009]*2,H1,F,'head',(236,258),(288,278),g_,nu=5,nv=34,hw=2,tag='rim',tip=None,ao=.15)
 limb(M,[(0,1.02,.03),hb*.5+V(0,1.02,.03)*.5+V(0,.02,0),hb+ax*.04],{'S':(S,'cowl',[(238,240,10),(240,248,11),(244,258,11)])},lambda t:ramp(t,[(.3,'chest'),(.8,'head')]),nu=12,nv=5,wide=[.10,.105,.10],deep=[.10,.105,.10],g=.45,tag='neck')
@@ -88,7 +88,7 @@ def arm(s):
         bg={'F':(F,'bagL',[(354,358,14),(358,366,20),(360,378,23),(360,390,22),(360,400,16),(360,408,8)]),'S':(S,'bag',[(166,348,12),(164,360,24),(166,380,30),(168,398,30),(170,414,20),(170,424,10)]),'B':(B,'bag',[(350,340,10),(350,350,18),(352,364,20),(350,376,20),(350,386,14),(350,391,8)])}
     d=nz(e-a);f=nz(w-e)
     limb(M,[a-d*.02,a*.7+e*.3,a*.35+e*.65,e+d*.02],up,U,nu=16,nv=8,wide=np.array([.085,.112,.116,.085])*k,deep=np.array([.085,.112,.116,.085])*k,g=.90,fn=pl,tag='arm',cap=(.02,.02),bump=wob(3,.05,1.))
-    limb(M,[a-V(SX[s]*.055,-.055,0),a+V(SX[s]*.005,.035,0),a*.75+e*.25+V(SX[s]*.015,.01,0),a*.58+e*.42+V(SX[s]*.02,.0,0)],sh,{'arm'+s:.65,'chest':.35},nu=22,nv=9,wide=np.array([.090,.140,.165,.178])*(k+.12),deep=np.array([.105,.160,.182,.190])*(k+.12),steps=(.42,),amp=.10,jag=.13,g=1.10,fn=cl,ao=.45,tag='shcloth',dens=1.6)
+    limb(M,[a-V(SX[s]*.055,-.055,0),a+V(SX[s]*.005,.035,0),a*.75+e*.25+V(SX[s]*.015,.01,0),a*.58+e*.42+V(SX[s]*.02,.0,0)],sh,{'arm'+s:.65,'chest':.35},nu=22,nv=9,wide=np.array([.090,.140,.165,.178])*(k+.12),deep=np.array([.105,.160,.182,.190])*(k+.12),steps=(.42,),amp=.10,jag=.13,g=.94,fn=cl,ao=.45,tag='shcloth',dens=1.6)
     q=M.parts[-1];M.add(q['P']-q['N']*.010,{'arm'+s:.65,'chest':.35},Paint('leg1',gain=.22,ao=.4),-q['N'],True,.35,'shin')
     if big:c0=e+f*.03;L=[c0-f*.02,c0+f*.06,c0+f*.18,c0+f*.31,c0+f*.41,c0+f*.47];rw=np.array([.070,.140,.182,.182,.130,.050]);tg=.022
     else:c0=e+f*.05;L=[c0,c0+f*.06,c0+f*.13,c0+f*.20,c0+f*.265,c0+f*.31];rw=np.array([.070,.094,.112,.112,.086,.040]);tg=.018

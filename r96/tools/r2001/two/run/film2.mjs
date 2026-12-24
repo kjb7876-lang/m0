@@ -1,5 +1,5 @@
 // 한 지역의 여러 몹을 한 번에 찍는다: node film2.mjs <2d|new> <zone> "<정규식>=<앞말>;<정규식>=<앞말>" [접미어]
-import {chromium,boot,go} from '/home/user/m0/r96/qa/r444/lib.mjs';import fs from 'fs';
+import {chromium,boot,go} from '/tmp/w/lib444.mjs';import fs from 'fs';
 const [,,mode,zone,list,suf=mode]=process.argv;const VW=1280,K=VW/960;const QUICK=process.env.QUICK==='1';const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});
 const t0=Date.now(),L=(...a)=>console.log(((Date.now()-t0)/1000|0)+'s',...a);
 const {p}=await boot(b,{init:{'storyworld.r1396.mob3d':mode==='2d'?'off':'on','storyworld.r790.npc':'{"on":false}'},vp:{width:VW,height:VW*9/16}});await go(p,zone);L('zone');await p.waitForTimeout(1500);

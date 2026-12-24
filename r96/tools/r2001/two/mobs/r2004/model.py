@@ -25,6 +25,11 @@ limb(M,KP,{'S':(S,'all0',[(302,200,10),(290,222,12),(270,268,16),(245,325,16),(2
 # 비늘판: 아래 줄부터 위 줄로, 지그재그
 sp=np.array(KP);SA=lambda t:cat(sp,np.array([t*(len(sp)-1)]))[0];rf=lambda q,t:float(np.interp(t*(len(sp)-1),range(len(sp)),q))
 SK={'k1':(S,(250,246),(216,296),15),'k2':(S,(250,304),(207,336),10),'k3':(S,(232,334),(193,388),16),'g1':(S,(246,266),(161,299),8),'g2':(S,(236,306),(144,350),9),'g3':(S,(226,404),(168,450),7),'g4':(S,(202,356),(172,410),7),'d1':(S,(286,250),(240,362),14),'d2':(S,(280,328),(241,400),11),'p1':(S,(256,358),(210,379),8),'l1':(B,(238,180),(205,239),13),'l2':(B,(212,178),(160,238),9),'l3':(B,(238,298),(223,388),13),'l4':(B,(218,284),(199,356),10)}
+def grey(fn,k=.85):   # 가시 끝의 연두빛을 회갈색으로: 게임 2D 에는 초록이 없다
+    T_=np.array([1.04,.985,1.0])
+    def f(c,*a):
+        c=fn(c,*a);l=c.mean(2,keepdims=True);return c*(1-k)+l*T_*k
+    return f
 def shade(a0,a1,v=1.):   # 위 판에 덮이는 뿌리 쪽은 그늘(a0 → 1), v 는 전체 밝기
     def f(c,H,W,hm,wm,r):
         t=np.linspace(0,1,H)[:,None,None];l=c.mean(2,keepdims=True)+1;m=float(l.mean());c=c+np.where(l<.70*m,(.70*m-l)*.60,0.);return c*(a0+(1-a0)*np.clip(t/a1,0,1)**1.3)*v
@@ -32,7 +37,7 @@ def shade(a0,a1,v=1.):   # 위 판에 덮이는 뿌리 쪽은 그늘(a0 → 1), 
 def plate(nm,t,az,L,wd,fl,rr=1.,curl=0.,cb=.26,g=1.05,prof=(.40,.80,1.,.74,.05),sh=(.42,.42),lean=0.,tw=0.,nu=5):
     """등줄기 자리 t, 둘레 각 az(앞 0, 옆 90, 등 180, 부호는 왼·오른), 벌어짐 fl 도, lean 은 등 쪽으로 기우는 각"""
     AA,p0,p1,hw=SK[nm];C0=SA(t);ax=nz(SA(min(1,t+.05))-SA(t-.05));fw=nz(Z-ax*(Z@ax));a=math.radians(az);o=X*math.sin(a)+fw*math.cos(a);sd=nz(np.cross(ax,o));P0=C0+(X*math.sin(a)*rf(rx,t)+fw*math.cos(a)*rf(rz,t))*rr;f=math.radians(fl);l=math.radians(lean)*(1 if sd@fw<0 else -1)
-    d=nz((ax*math.cos(l)+sd*math.sin(l))*math.cos(f)+o*math.sin(f));leaf(M,AA,nm,p0,p1,hw,P0,d,o,L,wd,spw(P0[1]-.25*L),curl=curl,camber=cb,g=g,prof=prof,tw=tw,nu=nu,fn=shade(*sh),thick=.010)
+    d=nz((ax*math.cos(l)+sd*math.sin(l))*math.cos(f)+o*math.sin(f));leaf(M,AA,nm,p0,p1,hw,P0,d,o,L,wd,spw(P0[1]-.25*L),curl=curl,camber=cb,g=g,prof=prof,tw=tw,nu=nu,fn=grey(shade(*sh)) if nm[0]=='g' else shade(*sh),thick=.010)
 KP_=(.45,.96,.90,.46,.02);LF=(.50,.92,.92,.55,.03)
 # 밑겹: 틈을 메우는 어두운 잎
 for i,t in enumerate((.10,.24,.38,.52,.66,.80)):
@@ -51,7 +56,7 @@ for q in (1,-1):
 # 등 한가운데 솔기 난 큰 판과 꼬리 잎
 bo=lambda t:(lambda ax:nz(-Z+ax*(Z@ax)))(nz(SA(min(1,t+.05))-SA(t-.05)))
 ax=nz(SA(.60)-SA(.26));o=bo(.26);leaf(M,B,'c3',(257,188),(257,311),40,SA(.24)+o*(rf(rz,.24)+.045),ax+o*.04,o,.60,.20,spw(SA(.24)[1]-.12),camber=.26,g=1.06,prof=(.42,.62,.84,1.,.98,.55,.04),nu=7,fn=shade(.6,.2),thick=.010)
-leaf(M,B,'l5',(257,372),(258,450),12,SA(.82)+V(0,0,-.05),nz(KP[5]-KP[4]),bo(.82),.62,.060,{'s4':1.},camber=.25,g=1.05,curl=.05)
+leaf(M,B,'l5',(257,372),(258,450),12,SA(.82)+V(0,0,-.05),nz(KP[5]-KP[4]),bo(.82),.62,.060,{'s4':1.},camber=.25,g=1.05,curl=.05,fn=grey(lambda c,*a:c))
 # 머리: 앞으로 뾰족한 각진 방패(위 두 면·아래 두 면) + 겹깃
 H1={'head':1.};pz=lambda x,y,w=0.:V(w,(492-y)/200,(x-256)/181)
 def face(q,m,g,bul=.012,nu=7,nv=6,tag='head',fn=None):
@@ -73,7 +78,7 @@ for y0,nm,wd,L in ((.02,'c1',.215,.20),(-.10,'c2',.24,.24)):   # 뒤통수의 �
 TD=[[(296,168),(278,158),(256,154),(238,161),(224,172)],[(274,196),(254,196),(232,186),(210,190),(192,206)],[(252,232),(230,234),(204,227),(186,234),(170,252)]]
 for i,q in enumerate(TD):
     m=(-1)**i;C=[c(x,y)+V(m*(.03+.03*k),0,0) for k,(x,y) in enumerate(q)];BP=[(x,y,h) for (x,y),h in zip(q,(3,4,4,5,2))]
-    limb(M,C,{'S':(S,'all0',BP),'F':(S,'all0',BP)},{'t%d'%i:1.},front=V(m*.75,.65,0),nu=8,nv=11,wide=[.032,.046,.054,.060,.005],deep=[.020,.020,.018,.015,.004],g=1.05,tag='tendril',dens=1.7,cap=(0,.004))
+    limb(M,C,{'S':(S,'all0',BP),'F':(S,'all0',BP)},{'t%d'%i:1.},front=V(m*.75,.65,0),nu=8,nv=11,wide=[.032,.046,.054,.060,.005],deep=[.020,.020,.018,.015,.004],g=1.05,fn=grey(lambda c,*a:c),tag='tendril',dens=1.7,cap=(0,.004))
 # 칼날 잎 다섯: 쉴 때는 가슴 앞에 늘어지고, 칠 때 앞으로 뻗는다
 for k in range(5):
     n='b%d'%k;J=R.J[n];x=(k-2);o=nz(V((-1.1,-.75,.55,.75,1.1)[k],.10,.62));L=(.60,.54,.52,.54,.60)[k];leaf(M,T,('bl2','bl','bl','bl','bl2')[k],((304,256),(306,238),(306,238),(306,238),(304,256))[k],((360,303),(396,234),(396,234),(396,234),(360,303))[k],(8,7,7,7,8)[k],J+V(0,.02,.0)+o*.012,V(x*.08,-1.,-.24),o,L,(.092,.084,.092,.084,.092)[k],{n:1.},curl=.06,camber=.38,g=.96,fn=shade(.42,.45),prof=(.55,.9,1.,.86,.55,.05),tag='blade',thick=.012)
