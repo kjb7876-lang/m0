@@ -34793,6 +34793,11 @@
       "sha256": "98b1db44b4afdfb20e660f5e244f4517563a9e7ddbb6b74028cc746c74271843"
     },
     {
+      "path": "assets/r1590/ep1a10-boss-ruin-core.glb",
+      "bytes": 1777556,
+      "sha256": "7e79a901a52a00501c9b3ca984a98da450a061fcc9628eba54c3f54f7ac40b5d"
+    },
+    {
       "path": "assets/r1590/ep1a11-boss-lucifer.glb",
       "bytes": 1024856,
       "sha256": "90db364f87c6f94ca69d8268388b09ab9924459c44432fb64038a1a4a3c0f30e"
@@ -89274,8 +89279,8 @@
     },
     {
       "path": "boss3d-kinds-a.js",
-      "bytes": 3641,
-      "sha256": "ac52a0b1510a65e86577ceebb6038e55be82cfe707b8dae9a3310ebbe85d14ba"
+      "bytes": 4234,
+      "sha256": "a5124a50d38d7b69c3c49136ae90db61d738f5c46f1d0e420b14ae426e18928c"
     },
     {
       "path": "boss3d-kinds-b.js",
@@ -93198,8 +93203,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18639,
-  "totalBytes": 2536124652,
+  "fileCount": 18640,
+  "totalBytes": 2537902801,
   "webHTMLSha256": "6e3dea910d707968883cba7259e91cab08a8d78eb5e7e640879f7ac5059a2a35",
   "largest": [
     {
