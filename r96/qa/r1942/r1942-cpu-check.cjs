@@ -13,7 +13,7 @@ const B={
   jaw:{clip:'atk1',at:[.62,.70],x:.60,y:1.2},shears:{clip:'atk1',at:[.62,.72,.86,1.0],gap:.05},nape:{at:{atk1:[.3,.4,.5,.6,.7,.8],death:[.15,.25,.35,.45,.55]},x:.13},round:.90,gown:{idle:2.16,walk:1.05},
   wide:{clip:'atk2',re:/^s[LR]2$/,r:.95},head:/^(head|g[flrbt])$/,fall:{top:1.05,head:.75}},
  // 얼굴 없는 순찰자: 얼굴의 금은 쓰러질 때만 앞에서 보이고, 큰 쇠열쇠는 닿는 순간 앞에, 발소리 기술은 오른발을 들었다 내리찍고, 열쇠 꾸러미는 몸보다 먼저 바닥에 떨어진다
- '순찰자':{stride:{gap:.60,knee:22,hip:.83,sway:.09},planes:{re:[/^ky0$/,/^ky1$/,/^ky2$/],near:.13,min:.055},seat:{below:[.775,.815],hem:[.835,.90],ratio:.86},glb:'assets/r1590/samong-s02-boss-patroller.glb',clips:['idle','walk','turn','atk1','atk2','cast','hit','death'],loops:['idle','walk','turn'],
+ '순찰자':{cover:'patroller',stride:{gap:.60,knee:22,hip:.83,sway:.09},planes:{re:[/^ky0$/,/^ky1$/,/^ky2$/],near:.13,min:.055},seat:{below:[.775,.815],hem:[.835,.90],ratio:.86},glb:'assets/r1590/samong-s02-boss-patroller.glb',clips:['idle','walk','turn','atk1','atk2','cast','hit','death'],loops:['idle','walk','turn'],
   hide:{},at:{atk2:.86},crack:{re:/^crk$/,bone:'head',free:'death'},
   hit:{atk1:{re:/^ky0$/,near:1.3,far:2.2,low:.65,high:1.45},atk2:{re:/^ky0$/,near:1.1,far:2.1,low:.45,high:1.45}},
   stamp:{clip:'cast',re:/^ftR$/,up:[.74,.35],down:[.98,.03,.2]},drop:{re:/^(ring|ky\d)$/,top:.22},head:/^(head|h[fsb])$/,fall:{top:.75,head:.40}},
@@ -94,6 +94,7 @@ const B={
    ok(Object.values(gaps).flat().every(g=>g<=q.gap),t('소매가 어깨까지 팔을 둘러쌈(떠 보이지 않음, 빈 각 '+q.gap+'도 아래)'),gaps);}
   if(k.front){const q=k.front,row=ROWS9[k.px.id]||{},sc=q.target/row.fit,hz=1.317/sc,bn=n=>X[0].skeleton.bones.find(b=>b.name===n),e=q.at.map(t9=>{pose(q.clip,t9);const h=new T.Vector3().setFromMatrixPosition(bn(q.hand).matrixWorld),p=new T.Vector3(...q.tip).applyMatrix4(bn(q.b).matrixWorld);return {끝:r2(p.x),손앞:r2(h.z)};});
    ok(e.every(o=>Math.abs(o.끝)>=q.side),t(q.clip+' 을 앞에서 봐도 겨눌 때와 닿을 때 날 끝이 몸 옆으로 비껴 보임('+q.side+' m 넘게)'),e);ok(e.at(-1).손앞<=hz-.12,t(q.clip+' 이 닿는 순간 손은 영웅 앞에 있고 날만 지나감(영웅 자리 '+r2(hz)+' m)'),e.at(-1).손앞);ok(typeof row.deep==='number'&&row.deepBack===0,t('앞에 선 영웅을 덮지 않게 실제 깊이로 가림'),[row.deep,row.deepBack]);}
+  if(k.cover){const row=ROWS9[k.cover]||{};ok(typeof row.deep==='number'&&row.deepBack===0,t('앞에 선 영웅을 덮지 않게 실제 깊이로 가림'),[row.deep,row.deepBack]);}
   if(k.profile){const q=k.profile,P=pose('idle',.1),M9=pick(P,q.face),y0=min(M9,p=>p[1]),y1=max(M9,p=>p[1]),mid=y0+(y1-y0)*.55,z=Q=>max(Q.filter(p=>p[1]>y0&&p[1]<mid),p=>p[2]),cx=(min(M9,p=>p[0])+max(M9,p=>p[0]))/2,d=z(M9)-z(pick(P,q.hood).filter(p=>Math.abs(p[0]-cx)>.068));/* 가면보다 바깥에 있는 천만 옆에서 가면을 가린다(가면 속 얼굴은 빼고) */ok(d>=q.out,t('옆에서 봐도 가면의 뺨과 콧날이 두건 밖으로 보임(m)'),r2(d));}
   if(k.px){const fit=ROWS9[k.px.id]?.fit,q=k.px.at[1]*k.px.at[0]/fit/k.px.two;ok(q>=.94&&q<=1.1,t('게임 화면에서 새 3D 의 키가 2D 와 같음(94~110%)'),r2(q));}
   if(k.kneel){const E9=all.death.at(-1),q=k.kneel,y=max(E9,p=>p[1]),b9=max(all.idle[0].filter((_,i)=>!/^cd/.test(own[i])),p=>p[1]),h9=pick(E9,k.head),hy=h9.reduce((a,p)=>a+p[1],0)/h9.length,sh=min(pick(E9,/^si[RL]$/),p=>p[1]);ok(y<q.top&&y<b9*q.ratio&&hy<q.head,t('마지막에는 무릎을 꿇고 고개를 숙임(쓰러뜨리지 않는다)'),{키:r2(b9),끝:r2(y),머리:r2(hy)});ok(sh<.08,t('무릎과 정강이가 바닥에 닿음'),r2(sh));}
