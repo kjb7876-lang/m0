@@ -37968,6 +37968,11 @@
       "sha256": "bebb24512b26e8c79b898fd6e79d3c28f0c5e6a7d13be7e7e08dcaa563786922"
     },
     {
+      "path": "assets/r1647/blackened-core.webp",
+      "bytes": 248494,
+      "sha256": "c8c1316eb06e236c3a15ecaaaf2934c6456d4b0dd0c1a9647ac71946647a81cf"
+    },
+    {
       "path": "assets/r1647/blood-footprint.webp",
       "bytes": 118312,
       "sha256": "0544625352d6ff5464d12ca1b59e01c6786ce79b5dd8dd819607d3f13a484024"
@@ -38261,6 +38266,11 @@
       "path": "assets/r1647/struck-dogtag.webp",
       "bytes": 158328,
       "sha256": "234e8d42fe945453520bcc51b78053989c23ad8a8f82c88c2ec399964b8726ec"
+    },
+    {
+      "path": "assets/r1647/strung-puppet.webp",
+      "bytes": 226846,
+      "sha256": "9ad688eb81935b2923327aacdc938ca5dc395e6557252b5e68b1e76ab500f2fd"
     },
     {
       "path": "assets/r1647/surgeon-scalpel.webp",
@@ -92294,8 +92304,8 @@
     },
     {
       "path": "boss-gimmick-r1640.js",
-      "bytes": 39624,
-      "sha256": "9dd1edef9515e7c39d623a9ac8d6c0ba8c2ae2a7b2bb482919bb7828ce9b59be"
+      "bytes": 42845,
+      "sha256": "ad9526dbeb2c6d08cc205e1eb371617435eed57203c636cd47c1af414a2d359c"
     },
     {
       "path": "boss-identity-r1346.js",
@@ -92344,8 +92354,8 @@
     },
     {
       "path": "boss-signature-r1647.js",
-      "bytes": 8662,
-      "sha256": "cef6fe51c5d2c89a67236fcaa08817bc9a8ceeae52c365f3db302325c0136650"
+      "bytes": 10704,
+      "sha256": "879b8d9c3c739b9207e31d378956f5283b77f79bd10ac4b3d2e689d1b128908a"
     },
     {
       "path": "boss-skill-mix-r1465.js",
@@ -96373,8 +96383,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 19274,
-  "totalBytes": 2607131757,
+  "fileCount": 19276,
+  "totalBytes": 2607612360,
   "webHTMLSha256": "181bf4e434d3da11c5ca82835485eef5c4513b780cc7e1377b27167f7a7149ee",
   "largest": [
     {
