@@ -38619,8 +38619,8 @@
     },
     {
       "path": "assets/r2010/ep1b05-faceless-applause.glb",
-      "bytes": 257716,
-      "sha256": "b5de33aac5c4c0a319b4a962e0c2a32302956133928b1ad6c33791654b24b64f"
+      "bytes": 514884,
+      "sha256": "439013e039476870eb32062386356b3fad28c2afd3cf8c9605c435cf4ebb0013"
     },
     {
       "path": "assets/r2011/ep1b05-crimson-heel-blade.glb",
@@ -91454,8 +91454,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 75468,
-      "sha256": "8fcf0bc500f7aa0ac9068a9a8f87fb7dbc5a8e43c35ea8a1324c38c6ae41a02c"
+      "bytes": 75481,
+      "sha256": "cd40c50736c89d4698c1ff3291669f9da23a536674e74569ab430abb0fd76eb3"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -93364,7 +93364,7 @@
     }
   ],
   "fileCount": 18672,
-  "totalBytes": 2544519863,
+  "totalBytes": 2544777044,
   "webHTMLSha256": "8277ebb5fb8a7a0e22caad6475dea0bff37fbd8b5834b89fec2c4384585028e5",
   "largest": [
     {
