@@ -949,8 +949,10 @@ jobs:
         run: node r96/qa/r1396/r1396-cpu-check.cjs
       - name: R1780 one-tap 2D/3D mob switch button CPU check
         run: node r96/qa/r1780/r1780-cpu-check.cjs
-      - name: R1781 survival mode follows the 2D/3D button CPU check
-        run: node r96/qa/r1781/r1781-cpu-check.cjs
+      - name: R1781 survival mode follows the 2D/3D button + R1791 new root tracker 3D CPU checks
+        run: |
+          node r96/qa/r1781/r1781-cpu-check.cjs
+          node r96/qa/r1791/r1791-cpu-check.cjs
       - name: R1397 draw cache budgets for big sheets (PC outline 14M, idle textures 60s) + hero sheet pre-upload CPU check
         run: node r96/qa/r1397/r1397-cpu-check.cjs
       - name: R1474 screen-size texture copies (1/2 at x2, 1/4 at x4, mipmapped only, restore when drawn bigger) CPU check
