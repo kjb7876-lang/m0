@@ -85,4 +85,22 @@ const SEVEN=IDS.filter(k=>k!=='seoha'),heroOf=p=>String(p).split('/')[0];
  ok('헌터: 슬레이어를 불렀다(검사 준비)',L.length>=1,Object.keys(H));
  ok('헌터: 슬레이어 그림이 아직이면 고리만 세우지 않는다',empty(L).length===0,L);g.run('arrive()');g.step(10);L=g.look();ok('헌터: 그림이 오면 슬레이어와 고리가 함께 선다',L.some(v=>v.hero==='slayer'&&v.marks>0),L);
  g.run(`arrived.delete('slayer/atlas');asked.length=0`);g.step(70);g.look();g.run('arrive()');g.step(10);L=g.look();ok('헌터: 지역을 옮겨 그림이 비워져도 다시 받아 선다',g.run('asked.length')>0&&(L.length===0||L.some(v=>v.hero==='slayer')),L);}
+
+// ── 걷는 소환 영웅: 2D 몸은 블링크로만 옮기므로(R1374) 걷는 동안 떠난 자리에 서 있다. 발밑 고리·이름표도 그 몸을 따라야 한다(전에는 고리만 2칸까지 먼저 미끄러져 갔다) ──
+{const track=g=>{g.run(`var spots=[];{const e0=ctx.ellipse,s0=ctx.scope,r0=readyImage;readyImage=p=>HERO.test(p)?r0(p):null;/* 헌터 고리는 대신 그림(타원)으로 자리를 잰다 */ctx.ellipse=(x,y,...r)=>{spots.push([x,y]);return e0(x,y,...r);};ctx.scope=(o,f)=>{if(o&&/ring|foot|tag|gate/.test(String(o.id)))spots.push([(o.x-o.y)*34+480,(o.x+o.y)*17]);return s0(o,f);};}`);
+  return ()=>JSON.parse(g.run(`(()=>{const o=[];for(const p of room.props.slice()){if(p.r952Form||p.r952Fx)continue;bodies.length=0;spots.length=0;drawProp(p);const b=bodies.at(-1);if(!b||!spots.length)continue;const q=project(b.x,b.y),u=p.r949Ref||p.r1157Ref||p.r952Unit;o.push({hero:b.hero,off:Math.max(...spots.map(v=>Math.abs(v[0]-q.x))),lag:Math.hypot(u.x-b.x,u.y-b.y)});}return JSON.stringify(o);})()`));};
+ const go=(g,n)=>{const look=track(g),L=[];for(let i=0;i<n;i++){g.run('me.x+=.15');g.step(1);/* 주인이 걸어가면 소환 영웅이 따라 걷는다 */L.push(...look());}return {n:L.length,lag:Math.max(0,...L.map(v=>v.lag)),off:Math.max(0,...L.map(v=>v.off))};};
+ const all=g=>g.run(`for(const id of IDS)for(const p of heroPaths(id))arrived.add(p)`);
+ for(const [nm,mk] of [['EGO',()=>{const g=env('hwando','ego-summon-r1157.js',{ego:true}),E=g.__STORYWORLD_EGO_SUMMON_R1157__;all(g);g.run('room.enemies[0].x=90');E.qaRandom(()=>.5);E.qaSummon();return g;}],
+  ['윤서하',()=>{const g=env('seoha','seoha-epoch-r949.js',{list:SEVEN});all(g);call(g);g.run('room.enemies[0].x=90');return g;}],
+  ['헌터',()=>{const g=env('hunter','hunter-squad-r952.js'),H=g.__STORYWORLD_HUNTER_SQUAD_R952__;all(g);const f=H.qaForce||H.force;if(typeof f==='function')f('call');g.run('player.attackCD=0;basicAttack();room.enemies[0].x=16');return g;}]]){
+  const r=go(mk(),60);ok(`${nm}: 걷는 소환 영웅도 고리가 몸 발밑에 붙어 있다`,r.n>0&&r.lag>.3&&r.off<=1.5,r);}
+ {/* 분신은 주인 자리에서 나와 걸어간다. 아직 안 보이는 첫 순간(투명도 0)에 선 자리를 기억하면, 2D 몸이 조종 영웅 몸 위에 겹쳐 선 채로 나타난다 */
+  const g=env('hunter','hunter-squad-r952.js'),H=g.__STORYWORLD_HUNTER_SQUAD_R952__;all(g);H.force('squad');g.run('player.attackCD=0;basicAttack()');
+  const near=()=>JSON.parse(g.run(`(()=>{const o=[];for(const p of room.props.slice()){if(p.r952Form||p.r952Fx)continue;bodies.length=0;drawProp(p);for(const b of bodies)o.push(Math.hypot(b.x-me.x,b.y-me.y));}return JSON.stringify(o);})()`));
+  const first=near(),L=[];for(let i=0;i<8;i++){g.step(1);L.push(...near());}ok('헌터: 안 보이는 첫 순간의 자리를 기억해 조종 영웅 몸 위에 겹쳐 서지 않는다',first.length===0&&L.length>0&&Math.min(...L)>.05,{first:first.length,n:L.length,min:Math.min(...L)});}
+ const g=env('hwando','ego-summon-r1157.js',{ego:true}),R=g.__STORYWORLD_HERO2D_RULES_R1374__;g.run(`var pb={hero:'neon',x:5,y:5,direction:'left',moving:false,attackAnim:0,skillAnim:0,ultimateAnim:0};Object.defineProperty(pb,'r720Ally',{value:true})`);
+ const at=()=>{const v=R.stand?.(g.pb);return v?[+v.x.toFixed(2),+v.y.toFixed(2)].join():null;},a0=at();g.run('time+=.05;pb.x=6;pb.moving=true');const a1=at();g.run('time+=.05;pb.x=7.2');const a2=at();g.run('time+=.05;pb.x=7.5');const a3=at();g.run('time+=.2');const a4=at();
+ ok('규칙: 걷는 동안은 떠난 자리, 2칸 넘게 벌어지거나 멈추면 새 자리를 답한다',a0==='5,5'&&a1==='5,5'&&a2==='7.2,5'&&a3==='7.2,5'&&a4==='7.5,5',[a0,a1,a2,a3,a4]);
+ ok('규칙: 3D 로 그리는 조종 영웅·빈 값에는 제자리를 답하고 몸을 바꾸지 않는다',(()=>{g.run(`window.__STORYWORLD_HWANDO3D_R1302__={on:()=>true,heroes:()=>IDS}`);const v=R.stand?.(g.run('me')),k=g.run('JSON.stringify([pb.x,pb.y,pb.moving,pb.direction])');R.stand?.(g.pb);return v&&v.x===10&&v.y===10&&k===g.run('JSON.stringify([pb.x,pb.y,pb.moving,pb.direction])')&&R.stand(null)===null;})());}
 console.log(`${pass}/${pass+fail}`);process.exit(fail?1:0);

@@ -240,7 +240,10 @@ function drawUnit(p){if(p.r952Form){const sq=p.r952Squad;if(live.includes(sq))dr
  const u=p.r952Unit;if(!alive(u)||!u.body)return;const b=u.body,t=T();
  /* R1787: 얼굴 그림(idle.front)이 아니라 실제로 그릴 몸 그림이 왔는지 본다(R1374). 안 왔으면 고리만 세우지 않고 다시 받는다(지역을 옮기면 그림 기억이 비워진다) */
  const R=window.__STORYWORLD_HERO2D_RULES_R1374__;if(!(R&&R.bodyReady?R.bodyReady(b.hero):G(()=>readyImage(heroArt[b.hero].idle.front),null))){if(!(u.loadAt>t-3)){u.loadAt=t;try{const pr=ensureImages(heroPaths(b.hero));if(pr&&pr.catch)pr.catch(()=>{});}catch(_){}}return;}
- const sq=u.sq,k=clamp((t-u.born)/.3,0,1)*clamp((sq.end-t)/CFG.fade,0,1),q=project(u.x,u.y),own=u.kind===ALLY;
+ const sq=u.sq,own=u.kind===ALLY;
+ /* R1787: 분신은 주인 자리에서 나와 제 자리로 걸어가는데 2D 몸은 걷지 않으므로(R1374) 그동안 주인 몸 위에 겹쳐 서 있었다 → 제 자리에 닿은 뒤(늦어도 .45초) 거기서 나타난다. 판정 자리·쏘는 때는 그대로 */
+ if(!own&&u.shownAt===undefined){const g=sq.slots[u.i];if(t-u.born<.45&&!(g&&Math.hypot(u.x-g.x,u.y-g.y)<.15))return;u.shownAt=Math.min(t,u.born+.45);}
+ const k=clamp((t-(u.shownAt??u.born))/.3,0,1)*clamp((sq.end-t)/CFG.fade,0,1);b.x=u.x;b.y=u.y;const at=k>0&&G(()=>as(u,()=>R.stand(player)),null)||u,q=project(at.x,at.y);/* 고리는 그려지는 몸 발밑에(걷는 동안 2D 몸은 떠난 자리에 선다). 아직 안 보일 때(k 0) 물으면 나온 자리(주인 몸 위)를 기억하므로 묻지 않는다 */
  const S=sq.state.stats,SH=CFG.sheets,GS=SH.gate,gf=own?gateFrame(t-u.born):-1,gim=gf>=0&&G(()=>readyImage(GS.path),null);
  /* 발밑 문(기존 r535 시트, 따라다님). 슬레이어는 등장 문(HS-01)이 닫히기 시작할 때 발밑 문이 열린다 — 두 고리가 겹쳐 보이지 않게 */
  const lag=own&&gim?GS.openT+GS.holdT:0;

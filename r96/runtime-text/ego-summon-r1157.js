@@ -157,18 +157,19 @@ function cell(sh,fr,cx,cy,W,comp,alpha){const im=img(sh.path);if(!im||!(W>0)||!f
  ctx.save();try{ctx.globalCompositeOperation=comp;ctx.globalAlpha=clamp(alpha,0,1);ctx.drawImage(im,fr*sh.w,0,sh.w,sh.h,cx-W/2,cy-W/2,W,W);}finally{ctx.restore();}return true;}
 function sc(o,f){if(typeof ctx!=='undefined'&&ctx&&typeof ctx.scope==='function')ctx.scope(o,f);else f();}
 function drawSummon(p){const s=p.r1157Ref;if(!s||!s.body||typeof project!=='function'||typeof ctx==='undefined'||!ctx)return;
- const t=T(),z=G(()=>zoom>0?zoom:1,1),AH=G(()=>actorHeight(),66*z)||66,q=project(s.x,s.y);if(!q||!fin(q.x)||!fin(q.y))return;
+ s.body.x=s.x;s.body.y=s.y;const at=as(s,()=>G(()=>window.__STORYWORLD_HERO2D_RULES_R1374__.stand(player),null))||s;/* 고리·이름표는 그려지는 몸 자리에(걷는 동안 2D 몸은 떠난 자리에 선다) */
+ const t=T(),z=G(()=>zoom>0?zoom:1,1),AH=G(()=>actorHeight(),66*z)||66,q=project(at.x,at.y);if(!q||!fin(q.x)||!fin(q.y))return;
  const age=t-s.t0,left=s.until-t,fade=clamp(Math.min(age/FADE,left/FADE),0,1);
  const shown=bodyReady(s.hero);if(!shown)ask(G(()=>heroPaths(s.hero),[]),'hero:'+s.hero);/* 몸 없이 고리·이름표만 세우지 않는다 */
- if(shown)sc({id:'r1157:ring:'+s.body.id,kind:'effect',pxfSide:'hero',x:s.x,y:s.y-.01},()=>cell(SH.ring,Math.floor(t*SH.ring.fps+s.idx*3),q.x,q.y-AH*.12,AH*1.25,'lighter',.62*fade));
- if(shown){s.body.x=s.x;s.body.y=s.y;ctx.save();try{ctx.globalAlpha*=clamp(.25+.75*fade,0,1);as(s,()=>drawHero());}finally{ctx.restore();}}
+ if(shown)sc({id:'r1157:ring:'+s.body.id,kind:'effect',pxfSide:'hero',x:at.x,y:at.y-.01},()=>cell(SH.ring,Math.floor(t*SH.ring.fps+s.idx*3),q.x,q.y-AH*.12,AH*1.25,'lighter',.62*fade));
+ if(shown){ctx.save();try{ctx.globalAlpha*=clamp(.25+.75*fade,0,1);as(s,()=>drawHero());}finally{ctx.restore();}}
  // 아군 표시(UX): 머리 위 영웅 이름 + 남은 시간 막대(흰→언주 붉은빛). 적 체력 막대와 헷갈리지 않게 가늘고 이름과 붙여 둔다.
- if(shown)sc({id:'r1157:tag:'+s.body.id,kind:'effect',pxfSide:'hero',x:s.x,y:s.y+.02},()=>{ctx.save();try{const y=q.y-AH*1.18,w=AH*.62,k=clamp(left/Math.max(.01,s.until-s.t0),0,1);ctx.globalAlpha=fade;ctx.globalCompositeOperation='source-over';
+ if(shown)sc({id:'r1157:tag:'+s.body.id,kind:'effect',pxfSide:'hero',x:at.x,y:at.y+.02},()=>{ctx.save();try{const y=q.y-AH*1.18,w=AH*.62,k=clamp(left/Math.max(.01,s.until-s.t0),0,1);ctx.globalAlpha=fade;ctx.globalCompositeOperation='source-over';
   ctx.font='600 '+Math.round(clamp(11*z,9,14))+'px sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='rgba(18,12,14,.85)';const name='환수 · '+G(()=>HEROES[s.hero].name,s.hero);
   if(typeof ctx.strokeText==='function')ctx.strokeText(name,q.x,y);ctx.fillStyle='rgba(255,236,232,.95)';ctx.fillText(name,q.x,y);
   ctx.fillStyle='rgba(18,12,14,.75)';ctx.fillRect(q.x-w/2-1,y+4,w+2,4);ctx.fillStyle=k>.3?'rgba(255,226,220,.95)':'rgba(214,64,72,.95)';ctx.fillRect(q.x-w/2,y+5,w*k,2);}finally{ctx.restore();}});
  const gk=age<SH.gate.dur?age/SH.gate.dur:left<SH.gate.dur?1-left/SH.gate.dur:-1;
- if(gk>=0)sc({id:'r1157:gate:'+s.body.id,kind:'effect',pxfSide:'hero',x:s.x,y:s.y+.01},()=>cell(SH.gate,Math.min(SH.gate.n-1,Math.floor(gk*SH.gate.n)),q.x,q.y-AH*.45,AH*1.5,'lighter',.85));
+ if(gk>=0)sc({id:'r1157:gate:'+s.body.id,kind:'effect',pxfSide:'hero',x:at.x,y:at.y+.01},()=>cell(SH.gate,Math.min(SH.gate.n-1,Math.floor(gk*SH.gate.n)),q.x,q.y-AH*.45,AH*1.5,'lighter',.85));
  stats.draws++;}
 if(typeof drawProp==='function'){const base=drawProp;drawProp=function(p,...a){if(p&&p.r1157Prop){try{drawSummon(p);}catch(e){fail(e);}return;}return base.apply(this,[p,...a]);};}
 // R720 has(id): 영웅별 그리기 덧씌우기가 '그 영웅 몸이 판에 있다'를 알게 한다(R952 와 같은 방법)

@@ -310,8 +310,8 @@ function drawSummon(p){const x=acts.find(a=>a.props.includes(p));if(!x||typeof p
  if(x.kind==='arbelia'){const e=x.ent,q=footRing(e.x,e.y,t,z,1.7,fade),path=ARB_ART[e.pose]||ARB_ART.idle,size=AH*ARB_SIZE,bob=Math.sin(t*2.2)*2.5*z;
   try{if(typeof shadow==='function')shadow(q.x,q.y,size*.2,{alpha:fade});}catch(_){}
   if(typeof sprite==='function')sprite(ready(path)?path:ARB_ART.idle,q.x,q.y-AH*.06+bob,size,{alpha:.96*fade,flip:!!e.flip});stats.bodyDraws++;return;}
- const s=p.r949Ref;if(!s||!s.body)return;if(!heroReady(s.hero)){heroLoad(s.hero);return;}/* 몸 없이 고리만 세우지 않는다 */footRing(s.x,s.y,t+s.idx,z,1,fade);
- s.body.x=s.x;s.body.y=s.y;
+ const s=p.r949Ref;if(!s||!s.body)return;if(!heroReady(s.hero)){heroLoad(s.hero);return;}/* 몸 없이 고리만 세우지 않는다 */s.body.x=s.x;s.body.y=s.y;
+ let at=null;try{at=as(s,()=>window.__STORYWORLD_HERO2D_RULES_R1374__.stand(player));}catch(_){}at=at||s;/* 고리는 그려지는 몸 발밑에(걷는 동안 2D 몸은 떠난 자리에 선다) */footRing(at.x,at.y,t+s.idx,z,1,fade);
  ctx.save();try{ctx.globalAlpha*=fade;as(s,()=>drawHero());}finally{ctx.restore();}stats.bodyDraws++;}
 if(typeof drawProp==='function'){const base=drawProp;drawProp=function(p,...a){if(p&&p.r949Prop){try{drawSummon(p);}catch(e){fail(e);}return;}return base.apply(this,[p,...a]);};}
 const SENT={type:'r949-epoch',x:0,y:0,age:0,life:Infinity,r949Sentinel:true};
