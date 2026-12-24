@@ -150,13 +150,15 @@ if(window.__STORYWORLD_STORY_PLANS_R1740__?.prefs?.().on)Object.assign(ZONES,{
   tex:{floorA:['assets/r118/tiles/meadow.webp',0],floorB:['assets/r118/tiles/garden.webp',0],rock:['assets/r99/outdoor/surround-moss.webp',-1],face:['assets/r99/outdoor/ground-moss.webp',1]}}});
 // R1740 5부 — 정본 37 "카이로스 아카데미움에 들어갔다"·38 "층마다 거대한 수문장"·39 "관문마다 내리는 지시"·47 "최초명령 코어 앞에 섰다": 들판과 바위 언덕이 아니라 학교 안·요새 층·모래시계 홀이다 → 제 벽·바닥을 그대로 보인다.
 //  방과 길은 손대지 않는다(keepRooms: 방을 부풀리는 R219 를 건너뛰고, 지금까지와 같은 통로 넓히기 R256 만 그대로 둔다).
-const KEEP=(seed,kind)=>({...DECO(seed,kind),keepRooms:true,widen:true,widenHW:2,widenR:2.3});
+const KEEP=(seed,kind,o)=>({...DECO(seed,kind),keepRooms:true,widen:true,widenHW:2,widenR:2.3,...o});
 if(window.__STORYWORLD_STORY_PLANS_R1740__?.prefs?.().on)Object.assign(ZONES,{kair01:KEEP(0x5d5010,'machine'),kair04:KEEP(0x5d5040,'machine'),kair05:KEEP(0x5d5050,'machine'),restKairo:DECO(0x5d5099,'machine')});
 // R1740 4부 — 땅과 언덕 그림만 새로(언덕 모양·통로·씨앗은 예전 그대로): 젖은 풀밭과 흙둑(정본 31 "젖은 풀잎이 붙어 있었다"), 숲길(32), 젖은 모래와 돌담(34 "젖은 모래 해안"), 약초 마당과 담(35).
 //  성벽(33 "성의 잔해 뒤편으로 시꺼먼 바다")은 들판이 아니라 쌓은 성벽 위다 → 제 벽·바닥을 그대로 보인다.
 if(window.__STORYWORLD_STORY_PLANS_R1740__?.prefs?.().on){const T4=k=>{const q=(n,h)=>['assets/r1740/tiles/'+n+'.webp',h];return{floorA:q(k,0),floorB:q(k+'2',0),rock:q(k+'2',1),face:q(k,1)};},MIX=m=>({near:m.near.filter(q=>q[0]),open:m.open.filter(q=>q[0])}),/* 거미처럼 읽히는 균열(0번)은 뺀다(R810 과 같은 까닭) */G4=(id,k,o)=>({...ZONES[id],bulge:.45,patches:[],uprights:[],tex:T4(k),decalMix:MIX(ZONES[id].decalMix),...o});
  Object.assign(ZONES,{last304:G4('last304','p4n',{tint:[1.02,1.05,.98],hue:.6,topK:2.6,floorK:1.7}),last305:G4('last305','p4o',{tint:[1.04,1.02,.92],hue:.6,topK:2.6,floorK:1.7}),
   last302:G4('last302','p4j',{tint:[1,1.02,1.08],hue:.6,topK:3,floorK:1.7}),last303:G4('last303','p4i',{tint:[1.02,1.03,1],hue:.6,topK:2.9,floorK:1.7}),last301:KEEP(0x5d3010,'machine')});}
+// R1740 2부 — 솔로몬의 봉인식(정본 9 "검은 바다 위에 일흔두 개의 형상")·하늘에 서려는 자(16 "여섯 뿔 별"·신호선 일곱 가닥이 모이는 최상층): 흙바위 언덕이 아니라 인장 벽과 물 위, 저택의 최상층이다 → 제 벽·바닥을 그대로 보인다(통로 너비는 예전 그대로).
+if(window.__STORYWORLD_STORY_PLANS_R1740__?.prefs?.().on)Object.assign(ZONES,{ep1b01:KEEP(0x5d1010,'machine',{widen:false}),ep1b08:KEEP(0x5d1080,'machine',{widen:false})});
                        // 칸당 거리장 점 수, 맵 바깥 여백(칸)
 const TEX={floorA:['assets/r118/tiles/cave.webp',0],floorB:['assets/r118/tiles/sandblack.webp',0],rock:['assets/r99/outdoor/ground-cliff.webp',0],
  face:['assets/r99/outdoor/ground-moss.webp',1],crack:['assets/r106/fx/crack.webp',-1],bones:['assets/r138/props/bones.webp',-1],root:['assets/r138/props/root.webp',-1]};
