@@ -545,7 +545,7 @@ function hud(){const now=performance.now(),dt=lastFrame?Math.min(.1,(now-lastFra
  else if(flashEl&&flashEl.style.opacity!=='0')flashEl.style.opacity='0';
  if(now-hudAt<120)return;hudAt=now;
  const c=document.getElementById('navCompassR100');if(c){if(!c.__r101){c.__r101=true;c.addEventListener('click',ev=>{ev.preventDefault();ev.stopPropagation();toggleGuide();});c.addEventListener('touchend',ev=>{ev.preventDefault();ev.stopPropagation();toggleGuide();},{passive:false});compassTag=document.createElement('span');compassTag.className='guideR101';c.appendChild(compassTag);}
-  const on=typeof guide!=='undefined'&&!!guide;c.classList.toggle('guideOn',on);const text=on?'길잡이 켜짐':'길잡이 켜기';/* R2069: 마우스로 하는 사람에게 '탭' 은 낯선 말이라 짧게 */if(compassTag&&compassTag.textContent!==text)compassTag.textContent=text;}}
+  const on=typeof guide!=='undefined'&&!!guide;c.classList.toggle('guideOn',on);const text=on?'길잡이 ON · 탭: 끄기':'탭: 길잡이 ON';if(compassTag&&compassTag.textContent!==text)compassTag.textContent=text;}}
 const drawBase=draw;draw=function(...a){const r=drawBase.apply(this,a);try{hud();}catch(e){fail(e);}return r;};
 
 // ---- lifecycle --------------------------------------------------------------------------------

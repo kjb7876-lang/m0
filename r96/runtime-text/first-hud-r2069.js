@@ -46,6 +46,7 @@ const css=[
  [PC+'.skill kbd,'+PC+'#story-wer-controls.r160-bar .skill kbd','font-size:11px!important;line-height:12px;color:#b7a788!important'],[PC+'.skill .label','font-size:11px!important;line-height:13px;letter-spacing:-.03em;white-space:nowrap'],
  [PC+'.skill','background:rgba(14,12,13,.72)!important;border:1px solid rgba(147,124,84,.36)!important;border-radius:2px!important'],
  [PC+'.skill:hover,'+PC+'.skill:focus-visible,'+PC+'.skill.r93-on','border-color:#d6ad67!important'],
+ [PC+'#manualBonusR274','font-size:11px!important'],
  [PC+'.footRight #awakeText,'+PC+'.footRight #buildText','font-size:11.5px!important;line-height:15px!important'],
  [PC+'.footRight #upgradeBtn',`font:700 13px/1.3 ${SERIF}!important;padding:6px 10px!important;border-radius:1px!important;background:rgba(74,53,20,.62)!important;border:1px solid #c0924c!important;color:#ffe9bd!important`],
  // ── 때가 되면 나오는 표시 ──
@@ -65,7 +66,7 @@ const css=[
  [MO+'#mobileMapR74',`font:700 13px/1.3 ${SERIF}!important;color:#eadcbc!important;background:linear-gradient(90deg,rgba(${DK},.82),rgba(${DK},.5) 70%,rgba(${DK},0))!important;border:0!important;border-left:2px solid #c0924c!important;border-radius:0!important`],
  [MO+'#heroCard.mobile-hud-r63',`background:radial-gradient(90% 90% at 30% 60%,rgba(${DK},.78),rgba(${DK},0))!important;border:0!important`],
  // ── 나침반 ──
- [H+'#navCompassR100 .label',`font:700 12px/1.35 ${SERIF}!important;color:#eadcbc!important;word-break:keep-all`],[H+'#navCompassR100 .dist','font-size:11px!important'],[H+'#navCompassR100 .guideR101','font-size:11px!important;line-height:1.3;color:#a3b59b!important;white-space:nowrap'],[H+'#navCompassR100.guideOn .guideR101','color:#f0c675!important'],
+ [H+'#navCompassR100 .label',`font:700 12px/1.35 ${SERIF}!important;color:#eadcbc!important;word-break:keep-all`],[H+'#navCompassR100 .dist','font-size:11px!important'],/* 나침반 글 '탭: 길잡이 ON' 은 마우스로 하는 사람에게 낯설다 → 원래 글(polish-r101 은 해시로 묶인 파일)은 두고 보이는 글만 바꾼다 */[H+'#navCompassR100 .guideR101','font-size:0!important;line-height:1.3;color:#a3b59b!important;white-space:nowrap'],[H+'#navCompassR100 .guideR101::after','content:"길잡이 켜기";font-size:11px!important'],[H+'#navCompassR100.guideOn .guideR101::after','content:"길잡이 켜짐"'],[H+'#navCompassR100.guideOn .guideR101','color:#f0c675!important'],
 ].map(([s,d])=>s+'{'+d+'}').join('\n')+'\n@media (min-width:1700px) and (min-height:900px){'+PC+'footer{zoom:1.2}'+PC+'header #regionName{font-size:30px!important;line-height:26px!important}'+PC+'#quest.r93-dock #questInlineSummary{font-size:14px!important}}'
  +'\n@media (prefers-reduced-motion:reduce){'+H+'#stage #banner,'+H+'footer{transition-duration:.01s!important}}';
 const face=(f,w,x)=>`@font-face{font-family:"Nanum Myeongjo";font-weight:${w};src:url(./assets/r2069/${f}-${w}.woff2) format("woff2");font-display:swap${x||''}}`;/* 나눔명조에는 한자가 없어 게임 글의 한자만 본명조에서 */
@@ -76,7 +77,8 @@ const flag=(e,c,v)=>{if(e&&e.classList.contains(c)!==v)e.classList.toggle(c,v);}
 const HOLD=2300,LIMIT=25000;let want=null,show=null;
 const video=()=>!!D.querySelector('#r309v,#r309,#r368v,#r369v,#r372v'),curtain=()=>!!$('r1138Curtain')||!!D.querySelector('.r2066fade');
 const covered=()=>video()||G(()=>!!loading,false)||G(()=>!!modal,false)||G(()=>!!storyScene,false);
-const fight=()=>G(()=>!!room.engaged,false)||D.body.classList.contains('r420-combat');
+// R420 은 8.5칸 안에 누가 서 있기만 해도 전투로 본다. 첫 상대(R2071, 7.7칸 앞)를 멀리서 보는 동안은 싸움이 아니므로 6칸 안으로 다가섰을 때부터 센다.
+const fight=()=>G(()=>!!room.engaged,false)||D.body.classList.contains('r420-combat')&&G(()=>room.enemies.some(e=>e&&e.hp>0&&!e.hero&&!e.ally&&Math.hypot(e.x-player.x,e.y-player.y)<6),false);
 function dress(){const b=$('banner');if(!b)return null;let nm=b.querySelector(':scope>.x-nm'),sm=b.querySelector(':scope>small');
  if(!nm){const t=[...b.childNodes].filter(n=>n.nodeType===3);nm=D.createElement('b');nm.className='x-nm';nm.textContent=t.map(n=>n.data).join('').trim();for(const n of t)n.remove();b.insertBefore(nm,b.firstChild);}
  flag(nm,'x-plain',!inky(nm.textContent));

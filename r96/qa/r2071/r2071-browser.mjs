@@ -23,7 +23,7 @@ const auto=(p,key,ms=45000)=>p.evaluate(([key,ms])=>new Promise(res=>{const t0=p
 const walkTo=(p,gap)=>p.evaluate(gap=>{const i=window.__STORYWORLD_FIRST_DUEL_R2071__.inspect().duelist,d=Math.hypot(i.x-player.x,i.y-player.y),k=Math.max(0,(d-gap)/d);commandMove({x:player.x+(i.x-player.x)*k,y:player.y+(i.y-player.y)*k});},gap);
 
 if(only.includes('hub')){const p=await open();
- ok('거점: 이름 카드가 진 뒤 걷기 안내가 뜬다',await wait(p,'걷기'),await tip(p));let t=await tip(p);ok('거점: 방향키 네 개를 보여 준다',t.k==='↑←↓→',t);ok('거점: 붓글씨 글꼴',/SWInk/.test(t.ink||''),t);
+ /* 헤드리스는 게임 1초에 실제 10~18초가 걸린다(2026-12-24 잰 값) → 실제 60초까지 기다리되, 게임 시간으로 4초 안에 떠야 한다 */ok('거점: 이름 카드가 진 뒤 걷기 안내가 뜬다(게임 4초 안)',await wait(p,'걷기',60000)&&await p.evaluate(()=>time)<4,[await tip(p),await p.evaluate(()=>time)]);let t=await tip(p);ok('거점: 방향키 네 개를 보여 준다',t.k==='↑←↓→',t);ok('거점: 붓글씨 글꼴',/SWInk/.test(t.ink||''),t);
  const f=await p.evaluate(()=>document.querySelector('footer').getBoundingClientRect().top);ok('거점: 안내가 아래 띠와 겹치지 않고 가운데 있다',t.in&&t.in[3]<=f&&Math.abs((t.r[0]+t.r[2])/2-640)<=2,[t,f]);await p.shot('pc-walk');
  await p.keyboard.down('ArrowUp');const g=await gone(p,15000);await p.keyboard.up('ArrowUp');ok('거점: 걸으면 안내가 사라진다',g,await tip(p));await p.waitForTimeout(400);ok('거점: 걷기를 배운 것으로 적는다',(await p.evaluate(API)).mem.walk===1,await p.evaluate(API));
  // 문 앞

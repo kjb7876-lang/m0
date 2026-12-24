@@ -17,7 +17,8 @@ const ex=/\$\('questInlineSummary'\)\.textContent = (conciseGoal \+ [^;]+);/.exe
 ok(line('침식체 0 / 3 · 봉인을 풀어 주세요.','현재 지역 · 악마화 나무의 정원')==='침식체 0 / 3 · 봉인을 풀어 주세요.','지금 지역이 목적지면 목표만',line('a','현재 지역 · b'));
 ok(line('다음 기억은 거미동굴입니다. 열린 길로 이동하세요.','거미동굴')==='다음 기억은 거미동굴입니다. 열린 길로 이동하세요.','목표 글에 이미 있는 이름은 되풀이하지 않음(R899 가 이 글을 지우는 규칙도 그대로 맞음)');
 ok(line('열린 길을 지나 이동하세요.','거미동굴')==='열린 길을 지나 이동하세요. · 가는 곳 거미동굴','다른 목적지는 말로 붙임',line('열린 길을 지나 이동하세요.','거미동굴'));ok(line('','')==='','빈 글도 안전');
-ok(!/탭: 길잡이|탭: 끄기/.test(rd(path.join(R,'client-source/polish-r101.js'))),'나침반 글에 마우스로는 못 하는 말(탭)이 없음');
+{const h=rd(path.join(R,'client-source/first-hud-r2069.js'));ok(/guideR101','font-size:0!important/.test(h)&&/guideR101::after','content:"길잡이 켜기"/.test(h)&&/guideOn \.guideR101::after','content:"길잡이 켜짐"/.test(h),'나침반에 보이는 글에 마우스로는 못 하는 말(탭)이 없음');}
+ok(require('crypto').createHash('sha256').update(rd(path.join(R,'client-source/polish-r101.js'))).digest('hex')==='1308d97a3ab3926a1e5a562e35b79c65747dd4b2a7ad9579dc268c3c53eccf4e','polish-r101.js 는 SW-0027 검사가 묶어 둔 바이트 그대로');
 // ③ 이름 카드: 가짜 화면에서 순서대로
 function world(o={}){const C=()=>{const s=new Set();return {contains:c=>s.has(c),toggle(c,v){v===undefined&&(v=!s.has(c));v?s.add(c):s.delete(c);return v;},add:c=>s.add(c),remove:c=>s.delete(c),s};};
  const el=(id,text='')=>({id,nodeType:1,tagName:'DIV',classList:C(),dataset:{},style:{setProperty(){}},kids:[],get childNodes(){return this.kids;},get firstChild(){return this.kids[0]||null;},_t:text,get textContent(){return this.kids.length?this.kids.map(k=>k.nodeType===3?k.data:k.textContent).join(''):this._t;},set textContent(v){this.kids=[];this._t=v;if(this.id==='banner')this.kids=[txt(this,v)];},
@@ -36,6 +37,8 @@ function world(o={}){const C=()=>{const s=new Set();return {contains:c=>s.has(c)
 {const w=world();w.video.on=true;w.X.banner();w.run(26000);w.video.on=false;w.run(100);ok(!w.on(),'25초 넘게 기다렸으면 뒤늦게 뜨지 않음');}
 {const w=world();w.X.modal=true;w.X.banner();w.run(500);w.X.room={id:'dist01',engaged:false};w.X.modal=false;w.run(100);ok(!w.on(),'기다리는 사이 다른 지역으로 갔으면 옛 이름을 띄우지 않음');}
 {const w=world();w.X.banner();w.run(100);w.X.room.engaged=true;w.run(50);ok(w.on()&&w.foot(),'카드가 떠 있어도 싸움이 붙으면 아래 띠는 바로 돌아옴');}
+{const w=world(),b=w.X.document.body.classList;Object.assign(w.X.player,{x:0,y:0});w.X.room.enemies=[{hp:9,x:7.7,y:0,spawnState:'active'}];b.add('r420-combat');w.X.banner();w.run(100);ok(w.on()&&!w.foot(),'7.7칸 앞에 서 있기만 한 첫 상대는 싸움으로 치지 않음(R420 은 8.5칸부터 전투로 봄)');
+ w.X.room.enemies[0].x=5;w.run(50);ok(w.foot(),'다가서면(6칸 안) 싸움으로 보고 아래 띠가 돌아옴');}
 {const w=world();w.X.room.engaged=true;w.X.banner();w.run(100);ok(w.foot(),'싸우는 중에 뜨는 카드는 아래 띠를 숨기지 않음');}
 {const w=world();w.X.banner();w.run(4000,1000);ok(w.on(),'장면이 1초에 한 장으로 끊겨도 이름이 바로 사라지지 않음');w.run(9000,1000);ok(!w.on(),'그래도 10초 넘게 남지는 않음');}
 {const w=world();w.video.fade=true;w.X.banner();w.run(12000);ok(w.on()&&w.E.banner.classList.contains('x-now'),'불러오는 그림이 걷히는 동안에는 시간이 가지 않음(바로 켜짐)');w.video.fade=false;w.run(3000);ok(!w.on(),'다 걷힌 뒤부터 세어 짐');}

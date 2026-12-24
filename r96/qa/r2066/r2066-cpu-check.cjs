@@ -40,6 +40,7 @@ const miss=(f,s)=>require('./cmap.cjs').miss(path.join(A,f),s);
 const names=JSON.parse(rd(path.join(__dirname,'region-names.json'))).map(x=>x.join('')).join('');ok(names.length>200&&miss('ink.woff2',names)==='','지역 이름 64곳 글자가 붓글씨 글꼴에 다 있음',miss('ink.woff2',names));
 const strs=(src.replace(/^\s*\/\/.*$/gm,'').match(/[가-힣]/g)||[]).join('');ok(miss('face.woff2',strs+names)==='','코드 안 화면 글자가 본문 글꼴에 다 있음',miss('face.woff2',strs+names));
 // ⑥ 규칙
+ok(/V\+'>h2\{animation:x2066rise /.test(src)&&/@keyframes x2066rise\{from\{transform:[^}]*\}to\{transform:none\}\}/.test(src),'불러오는 화면의 지역 이름은 움직임이 첫 칸에 멈춰도 보임(옅기를 바꾸지 않음)');
 ok(!/setInterval/.test(src),'계속 도는 타이머 없음(창이 바뀔 때만 일함)');
 ok(!/showTitle\s*=[^=]|openPanel\s*=[^=]|enterRegion\s*=[^=]|localStorage\.removeItem/.test(src),'창 여는 함수·지역 이동·저장은 건드리지 않음');
 ok(/prefers-reduced-motion/.test(src)&&/storyworld\.r2066\.face/.test(src),'끄기 열쇠·움직임 줄이기');
