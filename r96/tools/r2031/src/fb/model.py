@@ -86,5 +86,5 @@ for k,c in enumerate(CB):
     d=nz(c[3]-c[2]);L={n[2]:1.};m.lathe(c[3]-d*.03,d,[(0,.024),(.006,.034),(.024,.034),(.028,.026),(.040,.026),(.044,.034),(.062,.033),(.068,.02)],L,nu=10,tag='plug',dens=1.2,paint=flat_col((120,112,110),ao=.3,top=.6))
     a=nz(np.cross(X,d));p=c[3]+d*.03;sg=1 if k!=2 else -1
     # 끝으로 갈수록 가늘고 흰 빛 가닥 둘: 갈라지지 않고 나란히 흐른다
-    m.tube([p,p+d*.12+a*.012*sg,p+d*.25+a*.050*sg,p+d*.355+a*.125*sg,p+d*.375+a*.215*sg,p+d*.320+a*.275*sg,p+d*.255+a*.262*sg,p+d*.245+a*.218*sg],[.021,.023,.020,.016,.012,.008,.005,.002],L,nu=7,nv=24,up=X,flat=.6,tag='glow',paint=FP)
+    m.tube([p,p+d*.12+a*.012*sg,p+d*.25+a*.050*sg,p+d*.355+a*.125*sg,p+d*.375+a*.215*sg,p+d*.320+a*.275*sg,p+d*.255+a*.262*sg,p+d*.245+a*.218*sg],[.024,.030,.029,.026,.021,.016,.011,.004],L,nu=7,nv=24,up=X,flat=.8,tag='glow',paint=FP)
 if __name__=='__main__':print(m.M.tris(),len(m.M.parts))
