@@ -16,8 +16,8 @@ H=Flo(m.R,tail=(),spr=SP,xf=xf,base=dict(hip=V(0,.05,0),hipR=V(4,0,0)))
 WV=lambda p,k:dict(cp=V(0,k*S_(p,.1),k*.7*S_(p,.35)),x=V(2*S_(p,.5),4*S_(p,.2),6*S_(p,.3)))
 idle,IT=H.fidle(3.0,.040,1.2,7.,head=1.2,add=lambda p:WV(p,11));walk,WT=H.fwalk(1.2,.045,9.,14.,back=5.,add=lambda p:WV(p,12))
 A=H.keyed([(.14,dict(hip=V(0,.03,-.04),hipR=V(-6,-3,0),hed=V(-3,0,2),x=V(4,6,6))),
- (.34,dict(hip=V(0,.07,-.13),hipR=V(-18,-6,0),che=V(-5,0,0),hed=V(-7,0,4),cp=V(0,-9,0),x=V(-4,11,14))),
- (.41,dict(hip=V(0,.075,-.15),hipR=V(-20,-6,0),che=V(-6,0,0),hed=V(-8,0,4),cp=V(0,-10,0),x=V(-4,12,16))),
+ (.34,dict(hip=V(0,.07,-.16),hipR=V(-18,-6,0),che=V(-5,0,0),hed=V(-7,0,4),cp=V(0,-9,0),x=V(-4,11,14))),
+ (.41,dict(hip=V(0,.075,-.19),hipR=V(-20,-6,0),che=V(-6,0,0),hed=V(-8,0,4),cp=V(0,-10,0),x=V(-4,12,16))),
  (.50,dict(hip=V(0,-.02,.20),hipR=V(15,2,0),che=V(5,0,0),hed=V(6,0,-2),cp=V(0,14,0),x=V(-8,-4,-14,.27))),
  (.62,dict(hip=V(0,-.03,.22),hipR=V(17,2,0),che=V(5,0,0),hed=V(6,0,-2),cp=V(0,11,0),x=V(-7,-3,-10,.30))),
  (.74,dict(hip=V(0,.0,.14),hipR=V(9,1,0),che=V(2,0,0),hed=V(2,0,0),cp=V(0,4,0),x=V(-4,2,0,.12))),

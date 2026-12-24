@@ -38359,8 +38359,8 @@
     },
     {
       "path": "assets/r1978/ep1a11-treatment-refusal-mask.glb",
-      "bytes": 324960,
-      "sha256": "ba2c759b30ef36ba8129de7c56b3963bc5fbc4e7d722ce152f42e2f3e435d2ef"
+      "bytes": 324948,
+      "sha256": "0c0d99ab1ad74984e7da4f4aa57c302515d477de87fc9ade67485084fc210e7a"
     },
     {
       "path": "assets/r198/mobs/M011-idle.png",
@@ -93289,7 +93289,7 @@
     }
   ],
   "fileCount": 18657,
-  "totalBytes": 2538072299,
+  "totalBytes": 2538072287,
   "webHTMLSha256": "8277ebb5fb8a7a0e22caad6475dea0bff37fbd8b5834b89fec2c4384585028e5",
   "largest": [
     {
