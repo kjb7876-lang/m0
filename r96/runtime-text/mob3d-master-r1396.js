@@ -64,6 +64,7 @@ EXTRA['r1410:hellgateSentry']='3d';// R1975 지옥문 파수악마 새 3D
 EXTRA['r1410:stabilizer']='3d';// R1976 안정화 집행체 새 3D
 EXTRA['r1410:swampTracker']='3d';// R1977 늪 뿌리 추적자 새 3D
 EXTRA['r1410:refusalMask']='3d';// R1978 치료거부의 가면 새 3D
+EXTRA['r1410:marketSuspect']='3d';// R1979 암시장의 수상한 자 새 3D
 const TABLE=Object.assign({},EXTRA,typeof base.table89==='function'?base.table89():{},SUPERSEDE);
 const HAS3D=new Set(Object.keys(TABLE).filter(k=>TABLE[k]==='3d').map(k=>k.split(':')[0]));
 const zone=()=>{try{return typeof room==='object'&&room?String(room.id||''):'';}catch(_){return '';}};
