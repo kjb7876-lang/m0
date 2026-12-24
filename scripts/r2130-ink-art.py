@@ -20,29 +20,29 @@ ss = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 
 NV, NS = 512, 1024
 grain = .5 * noise1(NV, NS, 34, 7) + .3 * noise1(NV, NS, 90, 16) + .2 * noise1(NV, NS, 12, 30)
 grain = (grain - grain.min()) / (grain.max() - grain.min())
-wob = noise1(2, NS, 1, 22)[0] - .5; wob2 = noise1(2, NS, 1, 60)[1] - .5
+wob = noise1(2, NS, 1, 9)[0] - .5
 HEAD = [.32, .64, .95, 1.3] + [1.4] * 8; TAIL = [-.6, -.6, -.5, -.42, -.32, -.2, -.08, .05, .18, .32, .48, .66]; DRY = [.0, .0, .02, .05, .1, .15, .21, .27, .33, .4, .47, .56]
-SPAN = 128
+SPAN = 104
 
 def bake(name, CW, CH, cols, arc, count):
     W, H = CW * S, CH * S; yy, xx = np.mgrid[0:H, 0:W]; px, py = (xx - W / 2) / S, (yy - H / 2) / S; L = CW * .92
     if arc: r, s = np.hypot(px, py), (np.degrees(np.arctan2(py, px)) + SPAN) / (2 * SPAN)
     else: s = (px + L / 2) / L
     inside = (s >= 0) & (s <= 1); si = np.clip((s * (NS - 1)).astype(int), 0, NS - 1); sc = np.clip(s, 0, 1)
-    if arc: half = 46 * np.power(np.sin(np.pi * np.power(sc, .72)), 1.15) + 1.2; v = (r - (196 - 20 * sc ** 2 + 9 * wob[si] + 4 * wob2[si])) / half
-    else: half = 27 * np.power(np.sin(np.pi * np.power(sc, .6)), 1.1) + 1; v = -(py - 26 * (sc - .5) ** 2 * 4 + 8 - 5 * wob[si] - 2 * wob2[si]) / half
+    if arc: half = 40 * np.power(np.sin(np.pi * np.power(sc, 1.25)), 1.25) + .8; v = (r - (200 - 16 * sc ** 2 - half * .55 + 1.2 * wob[si])) / half
+    else: half = 25 * np.power(np.sin(np.pi * np.power(sc, 1.15)), 1.2) + .8; v = -(py - 14 * (sc - .5) ** 2 * 4 + 4 - 1 * wob[si]) / half
     G = grain[np.clip(((v + 1.15) / 2.3 * (NV - 1)).astype(int), 0, NV - 1), si]
-    flecks = [(rng.uniform(.18, 1), rng.uniform(-1, 1), rng.uniform(1.2, 5.4), rng.uniform(.4, 1.6)) for _ in range(count)]; sheet = Image.new('RGBA', (CW * cols, CH * (N // cols)))
+    flecks = [(rng.uniform(.18, 1), rng.uniform(-1, 1), rng.uniform(1, 3.4), rng.uniform(.4, 1.6)) for _ in range(count)]; sheet = Image.new('RGBA', (CW * cols, CH * (N // cols)))
     for k in range(N):
-        head = ss(0, .018, HEAD[k] - s - .1 * v ** 2 - .13 * G); tail = ss(TAIL[k] - .35, TAIL[k] + .25, s)
-        dry = DRY[k] + .55 * (1 - tail) + .22 * ss(.62, 1, sc) + .14 * ss(.7, 1, np.abs(v))          # 끝과 가장자리일수록 마른 붓
-        ink = inside * head * (1 - ss(.86, 1.0, np.abs(v) + .16 * (G - .5))) * ss(dry - .1, dry + .06, G)
-        blade = ss(-.12, .34, v + 1.1 * (G - .5)) * ss(.02, .2, sc)                                  # 붓털 결을 따라 은백과 먹이 갈린다
+        head = ss(0, .018, HEAD[k] - s - .24 * np.abs(v) ** 1.4 - .02 * G); tail = ss(TAIL[k] - .35, TAIL[k] + .25, s)
+        dry = DRY[k] + .55 * (1 - tail) + .42 * (1 - ss(.04, .46, sc)) + .3 * ss(-.35, -1, v)          # 꼬리와 안쪽만 마른 붓, 칼끝과 바깥 날은 매끈하게
+        ink = inside * head * (1 - ss(.9, 1.0, np.abs(v) + .16 * (G - .5) * ss(.1, -.6, v))) * ss(dry - .1, dry + .06, G)
+        blade = ss(.44, .72, v + .5 * (G - .5)) * ss(.08, .4, sc)                                  # 붓털 결을 따라 은백과 먹이 갈린다
         fl = np.zeros((H, W)); t = max(0, k - 2) / (N - 3)
         for fs, side, size, sp in flecks:                                                            # 바깥으로 튀는 먹방울
             if fs > HEAD[k] or t <= 0: continue
             z = size * (1 - .7 * t) * (.5 if size < 3 else 1)
-            if arc: a = np.radians(fs * 2 * SPAN - SPAN + 10 * t * sp); rr = 196 - 20 * fs ** 2 + 34 * side + (18 + 62 * sp) * t; x, y = rr * np.cos(a), rr * np.sin(a)
+            if arc: a = np.radians(fs * 2 * SPAN - SPAN + 10 * t * sp); rr = 196 - 20 * fs ** 2 + 34 * side + (14 + 20 * sp) * t; x, y = rr * np.cos(a), rr * np.sin(a)
             else: z *= .55; a = np.sign(side) * -.3; x, y = (fs - .5) * L + 46 * sp * t, 22 * side + np.sign(side) * 30 * sp * t
             if z < .4: continue
             x0, y0 = int((x + CW / 2) * S), int((y + CH / 2) * S); m = int(z * S * 3) + 2; ya, yb, xa, xb = max(0, y0 - m), min(H, y0 + m), max(0, x0 - m), min(W, x0 + m)
@@ -50,7 +50,7 @@ def bake(name, CW, CH, cols, arc, count):
             gx, gy = px[ya:yb, xa:xb] - x, py[ya:yb, xa:xb] - y; u, w = gx * np.cos(a) + gy * np.sin(a), -gx * np.sin(a) + gy * np.cos(a)
             fl[ya:yb, xa:xb] = np.maximum(fl[ya:yb, xa:xb], 1 - ss(.75, 1.1, np.hypot(u / (z * (1.5 + 2.2 * sp * (1 - t))), w / z)))
         a_ink = np.maximum(ink, fl); wide = np.asarray(Image.fromarray((a_ink * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(2.6 * S)), float) / 255
-        rim = np.clip(wide * 2.1, 0, 1) * (.8 if k < 6 else .8 - .11 * (k - 5)); al = np.clip(np.maximum(a_ink, rim * .8), 0, 1)
+        rim = np.clip(wide * 2.1, 0, 1) * (.8 if k < 6 else .8 - .11 * (k - 5)); al = np.clip(np.maximum(a_ink, rim * .28), 0, 1)
         inkc, rimc, sil = np.array([11, 12, 15.]), np.array([232, 227, 214.]), np.array([226, 233, 243.])
         col = rimc + (inkc - rimc) * np.clip(a_ink * 1.25, 0, 1)[..., None]; col = col + (sil * (.86 + .14 * G[..., None]) - col) * np.clip(blade * ink, 0, 1)[..., None]
         sm = Image.merge('RGBA', [Image.fromarray((c).astype('uint8')).resize((CW, CH), Image.LANCZOS) for c in (*(col * al[..., None]).transpose(2, 0, 1), al * 255)])
@@ -59,5 +59,5 @@ def bake(name, CW, CH, cols, arc, count):
     if len(sys.argv) > 2 and sys.argv[1] == '--sheet':
         bg = Image.new('RGBA', sheet.size, (44, 42, 44, 255)); bg.alpha_composite(sheet); bg.convert('RGB').resize((1024, 1024 * sheet.height // sheet.width)).save(sys.argv[2] + '-' + name + '.jpg', quality=90)
 
-bake('ink-crescent', 512, 512, 4, True, 64)
-bake('ink-slash', 768, 192, 2, False, 26)
+bake('ink-crescent', 512, 512, 4, True, 24)
+bake('ink-slash', 768, 192, 2, False, 14)

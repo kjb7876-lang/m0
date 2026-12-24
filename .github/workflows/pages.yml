@@ -1333,6 +1333,7 @@ jobs:
           node r96/qa/r1564b/r1564b-cpu-check.cjs
           node r96/qa/r2130/r2130-action-check.cjs
           node r96/qa/r2130/dance-warp-check.cjs
+          python3 r96/qa/r2130/ink-sheet-check.py
       - name: Check R1640 boss gimmicks, entry cut-in, phase staging and signature call-outs
         run: node r96/qa/r1640/r1640-cpu-check.cjs && python3 r96/qa/r1640/sheet-check.py && node r96/qa/r1647/r1647-cpu-check.cjs && python3 r96/qa/r1647/sheet-motion-check.py
       - name: Check R1643 dream confrontation steps solved by cutting or standing, and their boss staging
