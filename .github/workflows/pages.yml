@@ -1037,6 +1037,7 @@ jobs:
           node r96/qa/r1630/r1630-cpu-check.cjs
           node r96/qa/r1630/r1630-review-check.cjs
           node r96/qa/r1631/r1631-cpu-check.cjs
+          node r96/qa/r1632/r1632-cpu-check.cjs
           node r96/qa/r1631/r1631-retry-check.cjs
       - name: R1441 odd-angle and floating props fixed on every map (wall art hugs the wall plane, mid-room wall art and buried props removed) CPU check
         run: node r96/qa/r1441/r1441-cpu-check.cjs
