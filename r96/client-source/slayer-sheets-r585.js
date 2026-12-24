@@ -136,6 +136,7 @@ if(typeof fx==='function'){const base=fx;fx=function(type,x,y,opt){
   if(on&&type==='storySourceSkill'&&o.storyWER&&o.sourceHero===HERO&&(o.sourceSlot==='w'&&!W1812()||o.sourceSlot==='e')&&o.stage!=='hit'&&isHero()&&claim(o)){
    if(o.sourceSlot==='w'&&o.stage==='release')spawn('slayer-w-cross2',x,y,{castId:o.castId});
    if(o.sourceSlot==='e'&&o.stage==='flight'&&Number.isFinite(o.tx)&&Number.isFinite(o.ty))spawn('slayer-e-floor',x,y,{tx:o.tx,ty:o.ty,castId:o.castId});
+   if(o.stage==='warning')S425()?.cool?.(o.sourceSlot);/* R1814: 신호를 삼켜도 패시브의 재사용 단축은 걸리게 */
    stats.swallowed++;return null;}}catch(e){fail(e);}
  stats.passed++;return base.apply(this,arguments);};}
 // ---- F EGO 진입 ----
