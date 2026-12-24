@@ -455,7 +455,7 @@ jobs:
       - name: R150 lite screen (auto/on/off) and performance meter
         run: node r96/qa/r150/perf-lite-cpu-check.cjs
       - name: R151 hero collapse animation before the death panel
-        run: node r96/qa/r151/death-anim-cpu-check.cjs
+        run: node r96/qa/r151/death-anim-cpu-check.cjs && node r96/qa/r2163/r2163-cpu-check.cjs
       - name: R152 pointer query once, cached stage rects
         run: node r96/qa/r152/perf-small-cpu-check.cjs
       - name: R154 image crop memory across zone reloads
