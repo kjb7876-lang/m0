@@ -12,7 +12,16 @@ const DREAM={'코어 아래의 검은 뿌리':['line','솟는 뿌리'],'봉합�
 // 강재헌은 새로 그린 그림보다 예전 물결 고리가 더 잘 읽혀 그대로 둔다
 const KEPT=['강재헌'];
 // 이야기 보스: 보스 표 이름 → 다시 그린 그림. 예전 그림은 assets/r1642/ 에 같은 이름으로 있고, 새 그림을 못 받았을 때 대신한다
-const STORY={'l303-boss':'sleepless-eye','u203-boss':'white-gate','kair-elite-55':'black-sundial'};
+const STORY={'mb-dist03':'blood-footprint','l303-boss':'sleepless-eye','u203-boss':'white-gate','kair-elite-55':'black-sundial',
+ // 2차(R1648) 마흔여섯: 예전 시트가 sheet-motion-check.py 규칙에 걸린 이야기 보스 전부
+ 'dist00-boss':'black-root','mb-dist02':'bog-burst','mb-dist06':'black-pillar','mb-ep1a08s':'surgeon-scalpel','mb-ep1a09':'memory-syringe','mb-ep1a10':'fallen-crown',
+ 'mb-ep1a11':'smiling-mask','mb-ep1b02':'snail-shell','mb-ep1b03':'mirror-shards','mb-ep1b04':'kitchen-pot','mb-ep1b08':'chapel-spears','u202-mid':'riot-press',
+ 'u204-mid':'struck-dogtag','u206-mid':'core-cables','l305-boss':'spiked-club','l301-boss':'six-blades','mb-kair04-v31231':'sand-scythe','mb-kair09-v31231':'clock-shatter',
+ 'blue-executor':'blue-signal','kair-great-01':'bone-ribs','kair-great-02':'split-wall','kair-great-03':'open-hour','kair-great-05':'mercy-palm','kair-great-06':'lifted-column',
+ 'k103-boss':'siren-wave','h103-boss':'ego-claw','c103-boss':'gold-gate','mb-hando01':'false-compass','mb-hando02':'silver-nail','mb-hando03':'mimic-blade',
+ 'mb-murder01':'wrong-way-car','mb-murder02':'vacant-room-key','murder04-mid':'causal-rings','c101-mid':'chip-plinth','c103-mid':'three-faces','c104-mid':'polar-wreck',
+ 'c105-mid':'bio-tank','c106-mid':'machine-gavel','kair-elite-51':'noon-bell','kair-elite-52':'frozen-second','kair-elite-54':'cracked-dial','kair-elite-56':'red-hour-hand',
+ 'kair-elite-57':'iron-numerals','kair-elite-58':'falling-clocktower','kair-elite-59':'blood-pendulum','kair-elite-60':'fog-hands'};
 const OLD=['boss-gimmick-data-r1640.js','boss-identity-r1346.js','boss-unique-r1358.js','boss-skill-mix-r1465.js','boss-signature-r1642.js','samong-boss-dots-r1464-data.js','samong-boss-own-r1464.js'],ALL=HAVE?[...OLD,NEW]:OLD;
 const api=x=>x.w.__STORYWORLD_BOSS_IDENTITY_R1346__,row=(x,id)=>api(x).table().find(r=>r.id===id),sheet=(x,id)=>{const s=row(x,id)?.sig;return s&&api(x).sheetOf(s.sheet);},lead=s=>Math.floor(s.n*.42)/s.fps;
 const mk=(files=ALL,o={})=>{const x=world({canon:true,files,...o});x.run(.2);return x;};
@@ -31,7 +40,7 @@ T('사몽 보스 그림',()=>{const x=mk(),was=mk(OLD);let b;
  ok('둘레로 번지는 스킬(첫 번째 나팔)은 하나씩 걸러 솟아 설 틈을 남긴다',HAVE&&sheet(x,'sm1464:첫 번째 나팔').keep===.5);
  ok('강재헌은 예전 물결 그림을 그대로 쓴다',HAVE&&KEPT.every(n=>JSON.stringify(row(x,'sm1464:'+n))===JSON.stringify(row(was,'sm1464:'+n))&&/r1464/.test(sheet(x,'sm1464:'+n).path)));
  ok('표에 없는 줄은 건드리지 않는다',HAVE&&!(b=api(was).table().filter(r=>!all.includes(r.id)&&JSON.stringify(row(x,r.id))!==JSON.stringify(r)).map(r=>r.id)).length,b);});
-T('이야기 보스 그림',()=>{const x=mk(),was=mk(OLD);let b;ok('비교할 예전 줄이 모두 있다',sids.length>=3&&!(b=each(id=>sheet(was,id)?.path==='assets/r1642/'+STORY[id]+'.webp',sids)).length,b);
+T('이야기 보스 그림',()=>{const x=mk(),was=mk(OLD);let b;ok('비교할 예전 줄이 쉰 모두 있다',sids.length===50&&!(b=each(id=>sheet(was,id)?.path==='assets/r1642/'+STORY[id]+'.webp',sids)).length,b);
  ok('다시 그린 24칸 시트를 쓴다',!(b=each(id=>{const s=sheet(x,id);return s&&s.path==='assets/r1647/'+STORY[id]+'.webp'&&s.n===24&&s.cols===6&&s.cell===256&&s.py===200&&s.tail===12;},sids)).length,b);
  ok('모양·이름·한 번에 솟는 자리 수는 그대로다',!(b=each(id=>{const s=row(x,id).sig,o=row(was,id).sig;return s.shape===o.shape&&s.label===o.label&&sheet(x,id).keep===sheet(was,id).keep;},sids)).length,b);});
 T('차례와 끄기',()=>{const x=mk();x.run(2);let b;ok('게임이 돌아도 예전 줄로 되돌아가지 않는다',!(b=each(id=>/r1647/.test(sheet(x,id)?.path||''),all)).length,b);
@@ -51,6 +60,20 @@ T('한 줄이 탑처럼 쌓이지 않기',()=>{const LONG=['wall','line','zigzag
   const x=mk(),A=api(x),p=x.E.player,e=x.E.mk('donor',p.x+dx,p.y+dy,{cd:99,name});e.r1346Id=ID(name);A.cast(e);const i=A.inspect();if(!LONG.includes(i.lastShape))continue;n++;const h=(sheet(x,ID(name)).tall||0)*U,S=i.lastSpots.map(([a,b,d])=>({sx:a-b,sy:(a+b)*.5,d}));let w=9;
   for(let j=0;j<S.length;j++)for(let k=0;k<j;k++)if(Math.abs(S[j].d-S[k].d)<.5&&Math.abs(S[j].sx-S[k].sx)<1.1)w=Math.min(w,Math.abs(S[j].sy-S[k].sy)/Math.max(.01,h));if(!(h>0)||w<.46)bad.push([name,dir,+w.toFixed(2)]);if(S.length<2)few.push([name,dir]);}
  ok('어느 쪽에 서도 함께 솟는 그림끼리 겹쳐 탑이 되지 않는다('+n+'번 시전)',n>=15&&!bad.length,bad);ok('바로 위아래에서 짧게 뻗어도 두 곳 이상 솟는다',n>=15&&!few.length,few);});
+// 한쪽을 보는 그림: 보스에게서 바깥으로 뻗어야 한다(심사 권고 2026-12-24). 1 = 시트가 오른쪽을 봄, -1 = 왼쪽을 봄
+const FACE={'첫 번째 나팔':1,'검은 명령선':1,'재판관':1,'백색 사수':-1,'일곱 번째 나팔':-1,'l305-boss':1,'mb-kair04-v31231':-1,'blue-executor':-1,'mb-murder01':-1,'c106-mid':-1,'kair-elite-56':1,'mb-dist03':1};
+// 글자로 읽는 그림: 뒤집으면 'XII' 가 'IIX' 로 보인다(R1648 게임 화면에서 찾음)
+const READ={'kair-elite-57':'로마 숫자 XII'};
+T('보는 쪽',()=>{const every=[...Object.keys(DREAM),...sids],ID=n=>DREAM[n]?'sm1464:'+n:n,shoot=(n,dx,dy,t=.75)=>{const x=mk(ALL,{zone:'dist00'}),p=x.E.player,e=x.E.mk('donor',p.x+dx,p.y+dy,{cd:99,name:n});e.r1346Id=ID(n);x.E.hit(e,1);api(x).cast(e);x.run(t);x.E.drawn.length=0;x.E.draw();const U=Math.hypot(...['x','y'].map(k=>x.E.pr(e.x+1,e.y)[k]-x.E.pr(e.x,e.y)[k]))*1.25;return {x,e,U,bx:x.E.pr(e.x,e.y).x,d:x.E.drawn.filter(q=>/r1647/.test(q.img||''))};};
+ let bad=[],n=0,l=0,r=0;for(const name of Object.keys(FACE))for(const [dx,dy] of [[-2.4,2.4],[2.4,-2.4],[-3.2,.6],[.6,-3.2]]){const {d,bx,U}=shoot(name,dx,dy);for(const q of d){const off=q.mid-bx;if(Math.abs(off)<U*.35){if(q.flip)bad.push([name,'바로 위아래인데 뒤집힘']);continue;}n++;off<0?l++:r++;if(q.flip!==(Math.sign(off)!==FACE[name]))bad.push([name,Math.round(off),q.flip]);}}
+ ok('한쪽을 보는 그림은 보스 왼쪽에서는 왼쪽, 오른쪽에서는 오른쪽을 본다('+n+'장: 왼쪽 '+l+', 오른쪽 '+r+')',l>=20&&r>=20&&!bad.length,bad.slice(0,8));
+ bad=[];n=0;for(const name of every.filter(q=>!FACE[q]))for(const [dx,dy] of [[-2.4,2.4],[2.4,-2.4]]){const {d}=shoot(name,dx,dy);n+=d.length;if(d.some(q=>q.flip))bad.push(name);}ok('나머지 그림은 뒤집지 않는다('+n+'장)',n>=80&&!bad.length,bad);
+ bad=[];n=0;for(const name of Object.keys(READ))for(const [dx,dy] of [[-2.4,2.4],[2.4,-2.4],[-3.2,.6],[.6,-3.2]]){const {d}=shoot(name,dx,dy);n+=d.length;if(d.some(q=>q.flip))bad.push([name,READ[name],dx,dy]);}ok('글자로 읽는 그림은 어느 쪽에서도 뒤집지 않는다('+n+'장)',n>=4&&!bad.length,bad);
+ const back=shoot('첫 번째 나팔',2.4,-2.4);ok('뒤집어 그린 뒤 붓을 제자리로 돌려놓는다',back.d.some(q=>q.flip)&&back.x.E.mx[0]===1&&back.x.E.mx[1]===0,back.x.E.mx);
+ // 안쪽 고리: 보스 몸에 붙어 솟는 것은 .8 배로 작게(심사 권고), 맞는 범위는 그대로
+ const {x,e,d,bx}=shoot('첫 번째 나팔',-2.4,2.4),big=Math.max(0,...d.map(q=>q.wide)),small=d.filter(q=>Math.abs(q.wide-big*.8)<.5).length,same=d.filter(q=>Math.abs(q.wide-big)<.5).length;ok('첫 번째 나팔의 안쪽 고리만 .8 배로 그린다',small>=2&&same>=2&&small+same===d.length&&sheet(x,'sm1464:첫 번째 나팔').inner===.8,[small,same,d.length]);
+ {const y=mk(ALL,{zone:'dist00'}),p=y.E.player,b=y.E.mk('donor',p.x+1.5,p.y,{cd:99,name:'첫 번째 나팔'});b.r1346Id='sm1464:첫 번째 나팔';y.E.hit(b,1);let hurt=false;for(let k=0;k<12&&!hurt;k++){const a=k*Math.PI/6;p.x=b.x+Math.cos(a)*1.5+.6*Math.cos(a+1.6);p.y=b.y+Math.sin(a)*1.5+.6*Math.sin(a+1.6);y.E.log.length=0;api(y).cast(b);y.run(.75);hurt=y.E.log.some(q=>q.k==='hurt');y.run(3);p.hp=p.maxHp||100;}ok('작게 그려도 맞는 범위는 그대로다',HAVE&&hurt);}
+ bad=[];for(const name of every)if((sheet(x,ID(name)).face||0)!==(FACE[name]||0))bad.push([name,sheet(x,ID(name)).face||0]);ok('표에 적힌 쪽이 그림과 같다',!bad.length,bad);});
 T('배포 연결',()=>{const html=fs.readFileSync(path.join(R,'runtime-text/index.html'),'utf8'),at=f=>html.indexOf('src="'+f)>=0?html.indexOf('src="'+f):html.indexOf(f+'"');
  ok('화면 파일이 사몽 보스 표 다음에 새 표를 부른다',at(NEW)>0&&at(NEW)>at('samong-boss-own-r1464.js')&&at(NEW)>at('boss-signature-r1642.js'),[at(NEW),at('samong-boss-own-r1464.js')]);
  const inp=fs.readFileSync(path.join(R,'runtime-inputs.json'),'utf8'),man=new Set(JSON.parse(fs.readFileSync(path.join(R,'runtime-manifest.json'),'utf8')).files.map(f=>f.path));ok('배포 목록에 새 표가 들어 있다',inp.includes(NEW)&&man.has(NEW));

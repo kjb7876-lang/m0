@@ -2,7 +2,7 @@
 from comp import *; import c1
 from c1 import table,layers,after,EM,SOIL,GREY,streak
 from c2 import aura,FR,bolt
-from c4 import STONE,DARKG,COLD,SAND,lift,rimlit,both
+from c4 import STONE,DARKG,COLD,SAND,lift,rimlit,both,rimtime
 VIO=('#0a0710','#2a2038','#6a5a80'); INKY=('#040307','#141020','#3c3654'); PAPER=('#2a251c','#7a6e58','#c8bb9e'); ICEY=('#1c2c36','#5c8496','#cfe8f2')
 def topfade(y0,y1,also=None): # 칸 위로 이어지는 부분은 어둠에 스며들게 한다
     def g(a): b=(also(a) if also else a).copy(); b[...,3]*=np.clip((Yg-y0)/(y1-y0),0,1); return b
@@ -71,7 +71,7 @@ def _pb(): # 칼날 각을 입체와 똑같이 셈해 잔광 자리를 맞춘다
     return J
 PB=_pb()
 T=dict(
- rootcore=table('rootcore',(burst(250,9.4,14,sp=22,up=9,r=(14,27)),VIO,.55),(EM(251,9.8,30,x=132,y=120,vx=110,vy=(10,170),g=90,size=(1.0,2.4),spread=26),'#d8b0ff','#5a1f86'),None,'#a05ac8',253,(18,23),ap=(0,2.6),pre=both(aura(120,96,84,'#4a1a5a',.42,6,11,18),rimlit('rootcore','#a04ad0',.45))),
+ rootcore=table('rootcore',(burst(250,9.4,14,sp=22,up=9,r=(14,27)),VIO,.55),(EM(251,9.8,30,x=132,y=120,vx=110,vy=(10,170),g=90,size=(1.0,2.4),spread=26),'#d8b0ff','#5a1f86'),None,'#a05ac8',253,(18,23),ap=(0,2.6),pre=both(aura(120,96,84,'#4a1a5a',.42,6,11,18),rimlit('rootcore','#a04ad0',.45),rimtime('rootcore','#d08cff',{10:.95,11:.80,12:.45},3.2))),
  stitch=table('stitch',(burst(255,9.6,8,sp=18,up=5,r=(11,20)),SOIL,.42),(EM(256,9.8,26,y=170,vx=90,vy=(40,170),g=140,size=(1.0,2.2),spread=34),'#ffa8a0','#7a0f1a'),None,'#c84050',257,(18,23),ap=(0,3),grade=topfade(4,26)),
  patrol=table('patrol',(burst(260,9.6,18,x=134,sp=25,up=6,r=(14,27),w=40),STONE,.62),(EM(261,9.7,22,x=136,vx=95,vy=(40,170),size=(1.0,2.2),spread=36),'#ffc0b0','#8a1a20'),(9.4,262,'#a01c28',80,8),'#c84050',263,(18.5,23),ap=(0,3.2),grade=legfade,pre=cloudlet(264,[(12.7,13.6,10,84,222,20,4,11,20,0,-2,1.0)],STONE,.55)),
  loopring=table('loopring',(burst(266,9.8,12,sp=22,up=6,r=(13,24),w=40),DARKG,.52),(EM(267,9.8,34,y=120,vx=120,vy=(0,190),g=150,size=(1.1,2.5),spread=60),'#ffb0a8','#8a101c'),None,'#c84050',268,(18,23),ap=(0,3),pre=both(aura(118,88,86,'#5a0f1a',.50,5,10,17),rimlit('loopring','#d8304a',.40))),
