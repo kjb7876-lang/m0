@@ -1,5 +1,5 @@
 """네 발 몹 공용: 뼈대(rigq), 네 다리 몸 풀이(두 마디 IK), 걷기 발 자취, 굽기. 앞 +Z, 오른쪽 -X.
-자세는 선 자세에 더하는 값: hip=옮김, hipR·che·nek·hed=각(숙임+, 돌기, 기울기), FR·FL·BR·BL=발(옆,위,앞,발끝 숙임), 그 밖의 뼈 이름=각 또는 dict(e=,t=,s=)."""
+자세는 선 자세에 더하는 값: hip=옮김, hipR·che·nek·hed=각(숙임+, 돌기, 기울기), body=발 자리를 몸 기준으로 따르는 정도(0~1, 옆으로 누울 때 1), FR·FL·BR·BL=발(옆,위,앞,발끝 숙임), 그 밖의 뼈 이름=각 또는 dict(e=,t=,s=)."""
 import math,numpy as np
 from lib import *
 from mo import *
@@ -26,6 +26,11 @@ def step(p,stride,lift,duty=.60):
     p=p%1.
     if p<duty:q=p/duty;return stride*(.5-q),0.,0.
     q=(p-duty)/(1-duty);s=q*q*(3-2*q);return stride*(-.5+s),lift*math.sin(math.pi*q)**.9,30*math.sin(math.pi*min(1,q*1.6))*(1 if q<.62 else 0)
+def rmix(A,B,t):
+    """두 회전 사이를 t 만큼"""
+    D=A.T@B;w=math.acos(float(np.clip((np.trace(D)-1)/2,-1,1)))
+    if w<1e-6:return B
+    v=np.array([D[2,1]-D[1,2],D[0,2]-D[2,0],D[1,0]-D[0,1]])/(2*math.sin(w)+1e-9);v/=np.linalg.norm(v)+1e-12;K=np.array([[0,-v[2],v[1]],[v[2],0,-v[0]],[-v[1],v[0],0]]);q=w*t;return A@(I3+math.sin(q)*K+(1-math.cos(q))*K@K)
 class Quad:
     def __init__(s,R,base={},floor=True):
         s.R=R;s.J=R.J;s.base=base;s.LOG={};s.LIFT={};s.warn={}
@@ -36,14 +41,16 @@ class Quad:
             pa=R.P[n];P[n]=P[pa]+W[pa]@(J[n]-J[pa]);W[n]=W[pa]@Rl
         L0=g('hip');W['hips']=E(*g('hipR'));P['hips']=J['hips']+L0;fk('chest',E(*g('che')));fk('neck',E(*g('nek')));fk('head',E(*g('hed')));Tx={};Sc={}
         for k in LEG:
-            h,kn,a,t=R.LG[k];pa=R.P['u'+k];H=P[pa]+W[pa]@(h-J[pa]);d=g(k,5);T=a+V(d[0],d[1],d[2]);l1=np.linalg.norm(kn-h);l2=np.linalg.norm(a-kn);v=T-H;D=np.linalg.norm(v);mx=(l1+l2)*.9995;mn=abs(l1-l2)+.02
+            h,kn,a,t=R.LG[k];pa=R.P['u'+k];H=P[pa]+W[pa]@(h-J[pa]);d=g(k,5);T=t+V(d[0],d[1],d[2])+E(d[3],d[4],0)@(a-t) if k in getattr(R,'digi',()) else a+V(d[0],d[1],d[2]);bd=float(g('body')[0])
+            if bd>0:T=T*(1-bd)+(P['hips']+W['hips']@((t+V(*d[:3])+E(d[3],d[4],0)@(a-t) if k in getattr(R,'digi',()) else a+V(*d[:3]))-J['hips']))*bd
+            l1=np.linalg.norm(kn-h);l2=np.linalg.norm(a-kn);v=T-H;D=np.linalg.norm(v);mx=(l1+l2)*.9995;mn=abs(l1-l2)+.02
             if D>mx:s.warn[k]=max(s.warn.get(k,0),round(D-mx,3));T=H+v/D*mx;v=T-H;D=mx
             if D<mn:T=H+v/D*mn;v=T-H;D=mn
             u=v/D;r0=nz(a-h);pl0=nz((kn-h)-r0*((kn-h)@r0));pl=W[pa]@pl0;pl=nz(pl-u*(pl@u));ca=np.clip((l1*l1+D*D-l2*l2)/(2*l1*D),-1,1);K=H+u*(l1*ca)+pl*(l1*math.sqrt(max(0,1-ca*ca)))
             fr=lambda ax,p:np.stack([np.cross(p,ax),p,ax],1);sd0=np.cross(pl0,r0);sd=np.cross(pl,u)
             def al(a0,b0,a1,b1):
                 x0=nz(b0-a0);x1=nz(b1-a1);F0=np.stack([sd0,np.cross(x0,sd0),x0],1);F1=np.stack([sd,np.cross(x1,sd),x1],1);return F1@F0.T
-            P['u'+k]=H;W['u'+k]=al(h,kn,H,K);P['l'+k]=K;W['l'+k]=al(kn,a,K,T);P['f'+k]=T;W['f'+k]=E(d[3],d[4],0)
+            P['u'+k]=H;W['u'+k]=al(h,kn,H,K);P['l'+k]=K;W['l'+k]=al(kn,a,K,T);P['f'+k]=T;W['f'+k]=E(d[3],d[4],0) if bd<=0 else rmix(E(d[3],d[4],0),W['hips']@E(d[3],d[4],0),bd)
         for n in R.order:
             if n in W:continue
             v=c.get(n,(0,0,0));v=v if isinstance(v,dict) else {'e':v};pa=R.P[n];P[n]=P[pa]+W[pa]@(J[n]-J[pa]+np.asarray(v.get('t',(0,0,0)),float));W[n]=W[pa]@E(*np.asarray(v.get('e',(0,0,0)),float))
