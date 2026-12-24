@@ -12,6 +12,10 @@ ax=lambda a,t:np.array([[1,0,0],[0,math.cos(t),-math.sin(t)],[0,math.sin(t),math
 def pull(P,mx):   # 두건 앞을 뒤로 젖혀 가면이 드러나게: 귀 뒤를 지나는 가로축을 돌린다
     c=V3(0,1.50,-.045);k=smooth((P[:,2]+.02)/.15)*smooth((P[:,1]-1.43)/.05);r=P-c;t=-mx*k;y=r[:,1]*np.cos(t)-r[:,2]*np.sin(t);z=r[:,1]*np.sin(t)+r[:,2]*np.cos(t);return np.stack([P[:,0]*(1+.05*k),y+c[1],z+c[2]],1)
 h=np.isin(cv,[HOOD,LINE]);V[h]=pull(V[h],math.radians(27));V[h&(V[:,1]>1.70)]-=0
+def trim(P):   # 두건 앞자락을 걷어 옆에서도 가면의 뺨과 콧날이 보이게: 볼 옆 천은 가면 가장자리까지만 나오고, 이마 위 챙만 앞으로 남는다
+    zl=.058+.068*smooth((P[:,1]-1.625)/.07);z=P[:,2];o=np.maximum(z-zl,0);return np.stack([P[:,0]*(1+.10*smooth(o/.05)*(1-smooth((P[:,1]-1.66)/.05))),P[:,1],np.where(z>zl,zl+.014*(1-np.exp(-o/.03)),z)],1)
+V[h]=trim(V[h])
+g=cv==FACE;_c=V3(0,1.56,-.01);_k=(smooth((V[g][:,1]-1.545)/.04)*.13)[:,None];V[g]=V[g]*(1-_k)+_c*_k   # 가면과 두건 속에 가려진 머리는 줄여서 두건 밖으로 비어져 나오지 않게
 # ---------- 뼈대 ----------
 R=kit.Rig();ad=R.add;ad('root',(0,0,0),(0,.1,0));ad('hips',(0,.90,0),(0,1.0,0),'root');ad('spine',(0,1.01,0),(0,1.13,0),'hips');ad('chest',(0,1.14,0),(0,1.42,0),'spine');ad('neck',(0,1.42,-.015),(0,1.47,-.01),'chest');ad('head',(0,1.475,-.005),(0,1.68,0),'neck')
 AR={}

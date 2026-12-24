@@ -34784,8 +34784,8 @@
     },
     {
       "path": "assets/r1590/samong-m-boss-michaela.glb",
-      "bytes": 1573744,
-      "sha256": "856b71daecc44ea1330d207fbcb586ce3b66b26fe9d2a9e2a53723d9f1337250"
+      "bytes": 1453576,
+      "sha256": "4713d71f5ce7f4a0bad4831a25faf95d0695bfb890bd42201e49804ca729c7c8"
     },
     {
       "path": "assets/r1590/samong-p-boss-core-root.glb",
@@ -34804,13 +34804,13 @@
     },
     {
       "path": "assets/r1590/samong-s03-boss-black-loop.glb",
-      "bytes": 746948,
-      "sha256": "ee99c315ebe5ae9fbd83cd7278ccc0cf11e16cf1eb0cd008b602b7447d86bdd1"
+      "bytes": 747060,
+      "sha256": "23c1eeb206b5a567966d9a6403ba64f2ef98658af8911c9e07b450a6b5318eda"
     },
     {
       "path": "assets/r1590/samong-s07-boss-persona-hwando.glb",
-      "bytes": 1481752,
-      "sha256": "41ff96ca8adbf86a03ebc2e452a4864833d957c7d6652f156e24bc350fe12d6a"
+      "bytes": 1545936,
+      "sha256": "23f9857a6ae95087e058791a9f9b742dcc6350cc955855e5eb4b2c6fdafc92f2"
     },
     {
       "path": "assets/r1600/hunter-3d.glb",
@@ -90610,7 +90610,7 @@
     {
       "path": "boss3d-kinds-e.js",
       "bytes": 3372,
-      "sha256": "b70bc84bf044fc15bed5c2100973353080af83755b206801472737f95e866eb5"
+      "sha256": "84d2d407f3c9e35426c2459fae96159a128d9aa6293decff2ed6b23386c5df6a"
     },
     {
       "path": "boss72-motion-r1342.js",
@@ -94564,7 +94564,7 @@
     }
   ],
   "fileCount": 18912,
-  "totalBytes": 2564877633,
+  "totalBytes": 2564821761,
   "webHTMLSha256": "8e701c509f5387d4608f44fa0355b97528114ab192163328400a79c1fdc273ec",
   "largest": [
     {
