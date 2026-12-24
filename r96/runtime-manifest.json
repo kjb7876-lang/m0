@@ -91349,8 +91349,8 @@
     },
     {
       "path": "dist/phase1.js",
-      "bytes": 679703,
-      "sha256": "a1bf00b70bb9ae42551f82a1c0c143a4c7a0c4634b92920bd47d489d6510d988"
+      "bytes": 689739,
+      "sha256": "a64dedd5befb3b69fce68224901c4fb96ce72057c2429f40d30149d21f5dd9e1"
     },
     {
       "path": "door-see-r1562.js",
@@ -92269,8 +92269,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6609532,
-      "sha256": "b12c1d5777b0a66b64d9d6399631fcebda45f4c376b2b17161657ebcd162a352"
+      "bytes": 6611102,
+      "sha256": "6fe88e366237866268194115131cb2b791c5a5c325768e653cd16cd5417f6cbd"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -94489,8 +94489,8 @@
     }
   ],
   "fileCount": 18897,
-  "totalBytes": 2556222222,
-  "webHTMLSha256": "b12c1d5777b0a66b64d9d6399631fcebda45f4c376b2b17161657ebcd162a352",
+  "totalBytes": 2556233828,
+  "webHTMLSha256": "6fe88e366237866268194115131cb2b791c5a5c325768e653cd16cd5417f6cbd",
   "largest": [
     {
       "path": "index.html",
