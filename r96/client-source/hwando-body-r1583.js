@@ -43,7 +43,7 @@ function own(g){if(!active||!g||typeof g.getObjectByName!=='function')return fal
 const LOOK=Object.freeze({
  host:Object.freeze({lit:[1.10,1.05,.98],shade:[.66,.65,.72],foot:[.80,.79,.84],rim:[.30,.29,.27],back:.55,ink:[.055,.050,.060],edge:[1,.97,.90]}),
  tower:Object.freeze({lit:[.86,.78,.71],shade:[.40,.36,.42],foot:[.62,.56,.56],rim:[.42,.24,.17],back:.5,ink:[.040,.034,.042],edge:[1,.95,.86]})});
-const LINE=Object.freeze({body:1.35,sword:.95,small:.8,large:1.6,at:200,gap:2.5});// 먹선 굵기(화면 px). 화면에 선 키 at px 를 1 로 보고 small~large 배. gap: 앞뒤 거리가 화면 px 로 이만큼 벌어진 자리에만 몸 안쪽 선을 긋는다(잔주름마다 선이 생기지 않게)
+const LINE=Object.freeze({body:1.35,sword:.95,small:.8,large:1.6,at:200,gap:2.5,faint:.8});// 먹선 굵기(화면 px). 화면에 선 키 at px 를 1 로 보고 small~large 배. gap: 앞뒤 거리가 화면 px 로 이만큼 벌어진 자리에만 몸 안쪽 선을 긋는다(잔주름마다 선이 생기지 않게). faint: 본편 크기에서 칼날 둘레 선을 옅게 하는 몫(칼날이 두 화소라 진한 선은 칼날을 덮어 끊겨 보이게 한다)
 const ORDER=-9;// 하늘 안개 판(renderOrder -990)은 불투명한 것을 다 그린 뒤 화면 전체를 덮는다 → 깊이를 쓰는 반투명 줄에 세워 안개 다음, 이펙트 앞에 그린다
 const COMMON=`vec3 enc(vec3 c){return mix(1.055*pow(max(c,vec3(0.)),vec3(1./2.4))-.055,c*12.92,vec3(lessThanEqual(c,vec3(.0031308))));}
 vec3 dec(vec3 c){return mix(pow((c+.055)/1.055,vec3(2.4)),c/12.92,vec3(lessThanEqual(c,vec3(.04045))));}`;
@@ -146,12 +146,12 @@ ${blade?'keen(gl_Position,position);vI83=uFar*smoothstep(.100,.108,position.y);'
 transformedNormal=-transformedNormal;
 #endif
 vec2 q=(projectionMatrix*vec4(transformedNormal,0.)).xy/uPx;float len=length(q);
-gl_Position.xy+=(len>1e-5?q/len*min(1.,len*1e3):vec2(0.))*uPx*uW${blade?'*(1.+.32*vI83)':''}*gl_Position.w;
+gl_Position.xy+=(len>1e-5?q/len*min(1.,len*1e3):vec2(0.))*uPx*uW*gl_Position.w;
 vec4 deep=projectionMatrix*vec4(mvPosition.xyz+(isOrthographic?vec3(0.,0.,-1.):normalize(mvPosition.xyz))*uGap,1.);gl_Position.z=deep.z/deep.w*gl_Position.w;
 }`,fragmentShader:`uniform vec3 uC;uniform float uA;${blade?'varying float vI83;':''}
 ${COMMON}
 void main() {
-gl_FragColor=vec4(dec(uC),uA${blade?'*(1.-.45*vI83)':''});
+gl_FragColor=vec4(dec(uC),uA${blade?`*(1.-${LINE.faint.toFixed(2)}*vI83)`:''});
 #include <colorspace_fragment>
 }`});
  m.userData.r1305Ink=true;m.userData[PAINT]=true;const s=mesh.isSkinnedMesh?new T.SkinnedMesh(mesh.geometry,m):new T.Mesh(mesh.geometry,m);s.name=name;if(mesh.isSkinnedMesh){s.bind(mesh.skeleton,mesh.bindMatrix);s.bindMode=mesh.bindMode;}

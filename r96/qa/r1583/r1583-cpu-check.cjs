@@ -133,5 +133,8 @@ if(run('H')){const {stage,FILES,SCALE}=require('../r1580/stage.cjs'),files=[];fo
   const Q=P.farness||(()=>NaN),L=[40,62,95,130,180,240,400].map(Q);ok(L[0]===1&&L[1]===1&&L[2]===1&&L[5]===0&&L[6]===0&&L.every((v,i)=>!i||v<=L[i-1]),'본편 크기(키 62~95화소)에서는 칼날을 한 밝기로, 탑 가까이(240화소 위)에서는 면을 나눠 칠함',L.map(v=>round(v,2)));for(const b of [NaN,undefined,Infinity,-1])ok(Q(b)>=0&&Q(b)<=1,'이상한 크기 '+b+' 에도 0~1');
   // 먹선 껍질을 뒤로 물리는 깊이(m). 작게 비칠수록 깊어야 옷 잔주름(3cm 아래)마다 선이 생기지 않고, 가까이서는 얕아야 두건 가장자리와 뺨 사이 선이 남는다
   const D=P.lineGap||(()=>NaN),G=[40,62,95,150,300,700,1500].map(D);ok(G[1]>=.05&&G[1]<=.1&&G[5]<=.01&&G.every((v,i)=>v>0&&(!i||v<=G[i-1])),'몸 안쪽 먹선은 본편 크기에서 5~10cm 넘게 떨어진 자리에만, 얼굴 앞(700화소)에서는 1cm 안까지',G.map(v=>round(v,4)));for(const b of [NaN,undefined,Infinity,-1,0])ok(D(b)>0&&D(b)<=.2,'이상한 크기 '+b+' 에도 쓸 수 있는 깊이',D(b));
-  {const g=k.U.uGap?.value,px=62;ok(k.lines.every(o=>o.material.uniforms.uGap&&o.material.uniforms.uGap===k.U.uGap&&/uGap/.test(o.material.vertexShader))&&g>=.04&&g<=.12,'그 깊이가 몸과 칼의 먹선 셰이더에 들어감(본편)',g);}}}
+  {const g=k.U.uGap?.value,px=62;ok(k.lines.every(o=>o.material.uniforms.uGap&&o.material.uniforms.uGap===k.U.uGap&&/uGap/.test(o.material.vertexShader))&&g>=.04&&g<=.12,'그 깊이가 몸과 칼의 먹선 셰이더에 들어감(본편)',g);}
+  // 본편 크기의 칼날은 두 화소라, 둘레 먹선이 진하거나 굵으면 칼날을 덮어 끊겨 보인다. 셰이더에 적힌 식에 vI83(0 얼굴 앞, 1 본편)을 넣어 셈한다
+  {const L=k.lines.filter(o=>/vI83/.test(o.material.fragmentShader)),at=(s,re)=>[0,1].map(v=>{const m=s.match(re);return m?round(new Function('vI83','return 1'+m[1])(v),3):NaN;}),A=L.map(o=>at(o.material.fragmentShader,/dec\(uC\),uA(.*)\);/)),W=L.map(o=>at(o.material.vertexShader,/\*uPx\*uW(.*)\*gl_Position\.w;/));
+   ok(L.length>0&&A.every(([n,f])=>n===1&&f>0&&f<=.3),'칼날 둘레 먹선은 얼굴 앞에서 온전하고 본편 크기에서는 3할 아래로 옅음',A);ok(L.length>0&&W.every(([n,f])=>n===1&&f>.5&&f<=1),'본편 크기에서 칼날 둘레 먹선이 더 굵어지지 않음',W);}}}
 console.log(JSON.stringify({n,fail}));process.exitCode=fail?1:0;})().catch(e=>{console.log('FAIL',e);process.exitCode=1;});
