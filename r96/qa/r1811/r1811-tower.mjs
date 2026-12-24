@@ -21,6 +21,11 @@ try{
   q.boss=()=>room.enemies.find(e=>e.boss&&e.hp>0);q.body=()=>SpiritBeastPassive.visuals().find(v=>v.phase==='companion'||v.phase==='finish');
   q.hold=()=>{const c=room.exploration.towerR1431.centre,e=q.boss();player.x=c.x-3.2;player.y=c.y+1.6;player.hp=maxHP();player.invincible=999;if(e){e.x=c.x+.4;e.y=c.y-.6;e.attack=null;e.speed=0;e.attackCooldown=e.cooldown=999;e.cd=99;}};
   q.run=(want,limit)=>{const f=new Function('b','q','return '+want);for(let i=0;i<limit*60;i++){q.hold();live(1/60);if(f(q.body(),q))return true;}return false;};});
+ const planes=()=>p.evaluate(()=>{const all=[],beast=[];window.__STORYWORLD_PHASE1__.controller.state.three.scene.traverse(o=>{if(!o.isMesh||!o.visible||!String(o.name).startsWith('r1431-fx:'))return;const src=String(o.material.map?.image?.currentSrc||o.material.map?.image?.src||''),a=+(+o.material.opacity).toFixed(2);all.push(o.name.slice(9));if(/spirit-beasts\/|r1811\//.test(src))beast.push(a);});return {beast,all:all.length};});
+ const diff=(a,b)=>p.evaluate(async([a,b])=>{const read=async t=>{const im=new Image();im.src='data:image/png;base64,'+t;await im.decode();const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);return g.getImageData(0,0,c.width,c.height).data;};
+  const [x,y]=[await read(a),await read(b)];let n=0;for(let i=0;i<x.length;i+=4)if((Math.abs(x[i]-y[i])+Math.abs(x[i+1]-y[i+1])+Math.abs(x[i+2]-y[i+2]))/3>15)n++;return n;},[a.toString('base64'),b.toString('base64')]);
+ const seen=async()=>{const first=await p.screenshot();await p.waitForTimeout(320);const on=await p.screenshot();await p.evaluate(()=>{const r=window.SpiritBeastRender;window.__r1811.render=r;window.SpiritBeastRender={...r,draw(){}};});await p.waitForTimeout(320);
+  const off=await p.screenshot();await p.evaluate(()=>{window.SpiritBeastRender=window.__r1811.render;});await p.waitForTimeout(150);return {px:await diff(on,off),noise:await diff(first,on)};};
  for(const hero of HEROES){try{
   const start=await p.evaluate(async hero=>{const q=window.__r1811,base=hero==='persona'?'lauren':hero==='ego'?'hwando':hero,persona=window.__STORYWORLD_PERSONA_HERO_R1113__;persona.setForm(false);
    await ensureImages(heroPaths(base));player.hero=base;if(hero==='persona'){persona.unlock('silent');persona.setForm(true);}
@@ -30,16 +35,17 @@ try{
   ok(start.spawned===1,'탑 '+hero+' 소환 '+JSON.stringify(start));if(!start.spawned)continue;
   for(const [tag,want,limit] of [['1-blink','b&&b.field&&b.age-b.blink.at>=.14',1.4],['2-echo','SpiritBeastPassive.visuals().some(v=>v.phase==="travel"&&v.age>.24)',2],['3-dash','b&&b.finish&&b.finish.stage==="dash"&&b.finish.u>.5',7],['4-strike','SpiritBeastPassive.visuals().some(v=>v.finisher&&v.age>.045)',1.2],['5-burst','SpiritBeastPassive.visuals().some(v=>v.finisher&&v.age>.26)',1]]){
    const s=await p.evaluate(([w,l])=>window.__r1811.run(w,l),[want,limit]);await p.waitForTimeout(320);await p.screenshot({path:`${OUT}/tower-${hero}-${tag}.png`});shots++;
-   const rows=await p.evaluate(()=>{const c=window.__STORYWORLD_PHASE1__?.controller?.state?.three?.commands?.rows;return c?[...c].filter(([k,r])=>String(k).includes('spirit-beast:')&&r.mesh?.visible).map(([,r])=>+(+r.mesh.material.opacity).toFixed(2)):null;});
-   ok(s&&(!rows||rows.length>0),'탑 '+hero+' '+tag+' 그려진 판 '+JSON.stringify(rows));}
+   // 탑은 effect 명령을 자기 빌보드 판(r1431-fx:air)으로 옮겨 그린다. 엔진 rows에는 남지 않는다.
+   const q=await planes();ok(s&&q.beast.length>0,'탑 '+hero+' '+tag+' 영물 판 '+JSON.stringify(q));
+   if(tag==='4-strike'||tag==='5-burst'){const {px,noise}=await seen();ok(px>noise*2+600,'탑 '+hero+' '+tag+' 화소 '+px+' 배경 흔들림 '+noise);console.log('탑 화소 '+hero+' '+tag+' '+px+' '+noise);}}
  }catch(e){ok(false,'탑 '+hero+' STOP '+String(e?.message||e).replace(/\s+/g,' ').slice(0,240));}}
  // ② 완전 3D
- const T='window.__STORYWORLD_TOWER_FULL3D_R1487__';await p.evaluate(()=>{tick=window.__r1811.live;});await p.evaluate(T+'.enter3d()');
+ const T='window.__STORYWORLD_TOWER_FULL3D_R1487__';await p.evaluate(async()=>{window.__STORYWORLD_PERSONA_HERO_R1113__.setForm(false);await ensureImages(heroPaths('hunter'));player.hero='hunter';tick=window.__r1811.live;});await p.evaluate(T+'.enter3d()');
  await p.waitForFunction(()=>{const s=window.__STORYWORLD_TOWER_FULL3D_R1487__.state();return s.active&&s.phase==='fight';},null,{timeout:240000});
- const before=await p.evaluate(()=>{const q=window.__STORYWORLD_TOWER_FULL3D_R1487__.qa;q.heroInvuln(true);q.freezeBoss(true);q.bossAt(0,-1);q.heroAt(0,4);q.look(0,-.2);Math.random=()=>.01;return {spawns:SpiritBeastPassive.inspect().spawns,hits:window.__STORYWORLD_TOWER_FULL3D_R1487__.inspect().stats.heroHits};});
+ const before=await p.evaluate(()=>{const q=window.__STORYWORLD_TOWER_FULL3D_R1487__.qa;q.heroInvuln(true);q.freezeBoss(true);q.bossAt(0,-.5);q.heroAt(0,1.6);q.look(0,-.25);Math.random=()=>.01;return {spawns:SpiritBeastPassive.inspect().spawns,hits:window.__STORYWORLD_TOWER_FULL3D_R1487__.inspect().stats.heroHits};});
  await p.waitForTimeout(1500);await p.screenshot({path:OUT+'/full3d-1.png'});shots++;
  await p.keyboard.down('a');await p.waitForFunction(h=>window.__STORYWORLD_TOWER_FULL3D_R1487__.inspect().stats.heroHits>=h+2,before.hits,{timeout:90000}).catch(()=>{});await p.keyboard.up('a');await p.screenshot({path:OUT+'/full3d-2.png'});shots++;
  const after=await p.evaluate(()=>({spawns:SpiritBeastPassive.inspect().spawns,hits:window.__STORYWORLD_TOWER_FULL3D_R1487__.inspect().stats.heroHits}));
- ok(after.hits>before.hits&&after.spawns===before.spawns,'완전 3D: 공격은 맞고(누적 '+after.hits+') 영물은 나오지 않음(소환 '+before.spawns+'→'+after.spawns+')');
+ ok(after.hits>before.hits&&after.spawns===before.spawns,'완전 3D: 공격은 맞고(누적 '+after.hits+') 영물은 나오지 않음(소환 '+before.spawns+'→'+after.spawns+')');if(after.hits<=before.hits)console.log('탑 상태',JSON.stringify(await p.evaluate(()=>{const t=window.__STORYWORLD_TOWER_FULL3D_R1487__,s=t.state();return {phase:s.phase,paused:s.paused,hero:s.hero,boss:s.boss,t:s.t,keys:t.inspect().stats.keys,frames:t.inspect().stats.frames};})).slice(0,400));
 }catch(e){ok(false,'STOP '+String(e?.message||e).replace(/\s+/g,' ').slice(0,300));await p.screenshot({path:OUT+'/stop.png'}).catch(()=>{});}
 ok(!errs.length,'페이지 오류 0 '+errs.slice(0,2).join(' | '));await b.close();console.log('그림 '+shots+'장');console.log(fail?'R1811 tower FAIL '+fail:'R1811 tower PASS');process.exit(fail?1:0);
