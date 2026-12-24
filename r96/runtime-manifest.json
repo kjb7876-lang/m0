@@ -38703,6 +38703,11 @@
       "sha256": "a91f81a5a04976f51d5545dee5acceb0a5519300d278463e73395aa7fac9195a"
     },
     {
+      "path": "assets/r2027/ep1b09-walking-small-robot.glb",
+      "bytes": 258412,
+      "sha256": "dbb0dc979e6ed6941d1b98d9d77af02a830c0be05387e11df81ae7791cc170ef"
+    },
+    {
       "path": "assets/r207/organic/cliff_contact_shadow_01.png",
       "bytes": 29809,
       "sha256": "d737b8ff7559f696bc7335cd1a5347d01a6c3d62c006bd20277a75dd12a294ac"
@@ -91484,8 +91489,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 77933,
-      "sha256": "9ea62300e957756b63f677a8cf6352862cd6b374ca8a2bb34c95a64bd02f94e0"
+      "bytes": 78112,
+      "sha256": "03f4e414b05bdb4a40da336b157a42cf949d6a5079af9be56af36e2e72600741"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -91504,8 +91509,8 @@
     },
     {
       "path": "mob-3d-r1316.js",
-      "bytes": 32322,
-      "sha256": "5d0099141b880a61d6a1836cca4d77994f354efbfae37645d336b8f15a7a69a4"
+      "bytes": 32343,
+      "sha256": "5f7fdd7cd4e866e3f280b621fc5ea72a39a905e96ad967923cea36e081d3a209"
     },
     {
       "path": "mob-3d-r1317.js",
@@ -91804,8 +91809,8 @@
     },
     {
       "path": "mob3d-master-r1396.js",
-      "bytes": 26335,
-      "sha256": "383902a205c312e968c99eec700bfad74b5c76994000dee7e444ac678b759903"
+      "bytes": 26414,
+      "sha256": "443bb268f7b96e941a6fb600fa1d20f7a95efab5113b418d902e42f7ba2456f5"
     },
     {
       "path": "mobile-bonus-r286.js",
@@ -93393,8 +93398,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18678,
-  "totalBytes": 2547663698,
+  "fileCount": 18679,
+  "totalBytes": 2547922389,
   "webHTMLSha256": "8277ebb5fb8a7a0e22caad6475dea0bff37fbd8b5834b89fec2c4384585028e5",
   "largest": [
     {
