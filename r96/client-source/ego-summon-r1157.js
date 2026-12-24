@@ -116,12 +116,18 @@ function act(s,t){const b=player;const cd=b.attackCD;if(!(cd>0)&&typeof basicAtt
  if(t>=s.next){for(let i=0;i<SLOTS.length;i++){const k=SLOTS[(s.rot+i)%SLOTS.length];if(t<(s.cd[k]||0))continue;const ok=k==='q'?tryQ(b):trySlot(b,k);if(ok){stats.casts[k]++;s.cd[k]=t+CD;s.next=t+SKILL_GAP;s.rot=(s.rot+i+1)%SLOTS.length;break;}}}
  clampCD(b,t);}
 function walk(a,dx,dy){try{if(typeof moveActor==='function')moveActor(a,dx,dy,.27);else{a.x+=dx;a.y+=dy;}}catch(e){fail(e);}}
+/* R2180: 적에게 사거리만큼 다가가 멈출 자리가 조종 영웅 몸 위면(적이 건너편일 때) 두 몸이 포개진 채 7초를 싸웠다 → 멈출 자리를 적과 잇는 선의 옆으로 APART 만큼 비킨 곳으로 바꾼다.
+   가까운 옆부터, 벽이면 반대 옆. 둘 다 막혔으면 null(예전 자리). */
+const APART=.8;
+function aside(o,s,tg,stop){const dx=tg.x-s.x,dy=tg.y-s.y,d=Math.hypot(dx,dy),k=d>stop?1-stop/d:0,rx=s.x+dx*k-o.x,ry=s.y+dy*k-o.y,rr=rx*rx+ry*ry;if(rr>=APART*APART)return null;
+ let nx=-dy,ny=dx,l=Math.hypot(nx,ny);if(!(l>1e-6)){nx=s.ox;ny=s.oy;l=Math.hypot(nx,ny);if(!(l>1e-6)){nx=l=1;ny=0;}}nx/=l;ny/=l;let v=rx*nx+ry*ny;if(v<0||v===0&&nx*s.ox+ny*s.oy<0){nx=-nx;ny=-ny;v=-v;}
+ const w=Math.sqrt(v*v+APART*APART-rr);for(const [m,q] of [[1,w-v],[-1,w+v]]){const x=o.x+rx+nx*m*q,y=o.y+ry+ny*m*q;if(!G(()=>wallAt(x,y,.3),false))return {x,y};}return null;}
 function stepOne(s,t,dt){const o=s.owner,b=s.body;if(!b)return;
  if(fin(b.x)&&fin(b.y)&&Math.hypot(b.x-s.x,b.y-s.y)<6){s.x=b.x;s.y=b.y;}
  if(Math.hypot(s.x-o.x,s.y-o.y)>FOLLOW){const p=spot(o,Math.atan2(s.oy,s.ox));s.x=p.x;s.y=p.y;s.born=t;}
  const h=G(()=>HEROES[s.hero],{})||{},range=+h.range||3,melee=!!(h.melee||h.type==='blade'||h.type==='heavy'),an={x:o.x+s.ox,y:o.y+s.oy};
  let tg=null,best=Infinity;for(const e of foes()){if(Math.hypot(e.x-an.x,e.y-an.y)>LEASH+range)continue;const d=Math.hypot(e.x-s.x,e.y-s.y);if(d<best){best=d;tg=e;}}
- let gx=an.x,gy=an.y,stop=.12;if(tg){gx=tg.x;gy=tg.y;stop=melee?Math.min(range*.8,1.4):range*.9;}
+ let gx=an.x,gy=an.y,stop=.12;if(tg){gx=tg.x;gy=tg.y;stop=melee?Math.min(range*.8,1.4):range*.9;const p=aside(o,s,tg,stop);if(p){gx=p.x;gy=p.y;stop=.02;}}
  const px=s.x,py=s.y,dx=gx-s.x,dy=gy-s.y,d=Math.hypot(dx,dy);if(d>stop+1e-6&&dt>0){const k=Math.min(SPEED*dt,d-stop)/d;walk(s,dx*k,dy*k);}
  const lx=s.x-an.x,ly=s.y-an.y,l=Math.hypot(lx,ly);if(l>LEASH&&dt>0){const k=Math.min(SPEED*dt*1.5,l-LEASH)/l;walk(s,-lx*k,-ly*k);}
  const mx=s.x-px,my=s.y-py,ml=Math.hypot(mx,my),moved=ml>1e-4;b.x=s.x;b.y=s.y;b.moving=moved;b.moveVX150=moved?mx/ml:0;b.moveVY150=moved?my/ml:0;
