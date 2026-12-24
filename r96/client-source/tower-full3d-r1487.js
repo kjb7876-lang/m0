@@ -598,7 +598,7 @@ async function enter3d(){if(R.active||R.phase==='loading')return false;const T0=
  const st2=TWR().state();if(!ok||R.phase!=='loading'||!st2.active||st2.phase!=='fight'||host()!==r||!engineBoss()){
   stats.loadFails+=ok?0:1;if(R.phase==='loading'){R.phase='off';R.pauseEngine=false;holdEngine();if(h)h.style.display='none';}if(!ok)try{toast('완전 3D 를 불러오지 못해 쿼터뷰로 계속합니다',3);}catch(_){}return false;}
  syncFromEngine();R.fx.length&&R.fx.splice(0).forEach(f=>releaseFx(f,true));R.shots=[];R.meteors=[];R.dps=[];R.t=0;R.last=clock();R.hitstop=0;R.shake=0;R.paused=false;dropHeld();R.endAt=0;
- hideEngineUI(r);setPanels(null);const tc=q('.r87-touch'),tm=isTouch();if(tc)tc.style.display=tm?'block':'none';R.hud.classList.toggle('r87-tm',tm);{const hi=q('.r87-hint');if(hi)hi.innerHTML=tm?'왼쪽 아래를 끌어 이동 · 오른쪽 화면을 끌어 시점 · 메뉴에서 쿼터뷰<br>무한의 탑 완전 3D 시험판':KEY_HINTS[preset()];}paintControls();{const bn=q('.r87-boss .nm');if(bn)bn.textContent=bossName();}{const e=q('.slots [data-s="lock"]');if(e)e.classList.toggle('on',lockOn());}q('.r87-hero .nm').textContent=(G(()=>heroDef(R.heroId).name,'영웅'))+' · 완전 3D';
+ hideEngineUI(r);setPanels(null);const tc=q('.r87-touch'),tm=isTouch();if(tc)tc.style.display=tm?'block':'none';R.hud.classList.toggle('r87-tm',tm);{const hi=q('.r87-hint');if(hi)hi.innerHTML=tm?'왼쪽 아래를 끌어 이동 · 오른쪽 화면을 끌어 시점 · 메뉴에서 쿼터뷰<br>무한의 탑 완전 3D 시험판':KEY_HINTS[preset()];}paintControls();{const bn=q('.r87-boss .nm');if(bn)bn.textContent=bossName();}{const e=q('.slots [data-s="lock"]');if(e)e.classList.toggle('on',lockOn());}q('.r87-hero .nm').textContent=(G(()=>heroDef(R.heroId).name,'영웅'))+' · 완전 3D'+G(()=>window.__STORYWORLD_SELF_RECOVERY_R2100__.label(TWR().state().floor),'');
  R.active=true;R.phase='fight';stats.enters++;stats.switches++;if(R.btn)R.btn.style.display='none';
  R.r.renderer.domElement.addEventListener('webglcontextlost',onLost,false);
  placeActors();if(R.B.st==='intro'){R.B.t=1.1;play(R.boss3d,'cast',{once:true});hudMsg(bossName(),1.6);}else play(R.boss3d,'idle');play(R.hero3d,'idle');return true;}
@@ -774,7 +774,7 @@ function ngUpdate(dt){const L=R.ng;if(!L||!L.length)return;for(let i=L.length-1;
 function ngDispose(){for(const o of R.ng||[])try{o.fx.dispose();}catch(_){}R.ng=[];}
 function aimPoint(){const cam=R.cam,f=aimDir(),cp=cam.position,far={x:cp.x+f.x*30,y:cp.y+f.y*30,z:cp.z+f.z*30},hit=camCollide({x:cp.x,y:cp.y,z:cp.z},far,aimBoxes(),{margin:0,min:0,ceil:9});const B=R.B;
  if(B&&!B.dead){const d=Math.hypot(B.x-R.H.x,B.z-R.H.z);if(d<SKILLS.ranged.r.range)return {x:B.x,z:B.z};}return {x:clamp(hit.pos.x,-10,10),z:clamp(hit.pos.z,-10,10)};}
-function hurtBoss(frac,stop){const B=R.B;if(B.dead)return;frac=bossTake(frac,diffNow());frac=dpsTake(R.dps||(R.dps=[]),R.t,frac);if(!(frac>0))return;B.hp=Math.max(0,B.hp-frac);stats.heroHits++;R.hitstop=Math.max(R.hitstop,stop||.04);
+function hurtBoss(frac,stop){const B=R.B;if(B.dead)return;{const SR=window.__STORYWORLD_SELF_RECOVERY_R2100__,f=G(()=>TWR().state().floor,1),m=G(()=>SR.tower3d(f),1),k=G(()=>SR.cap3d(f),1);/* R2100 자아 회복도: 피해와 초당 상한을 함께 */frac=dpsTake(R.dps||(R.dps=[]),R.t,bossTake(frac,diffNow())*m/k)*k;}if(!(frac>0))return;B.hp=Math.max(0,B.hp-frac);stats.heroHits++;R.hitstop=Math.max(R.hitstop,stop||.04);
  {const dx=R.H.x-B.x,dz=R.H.z-B.z,dl=Math.hypot(dx,dz)||1,o=SIZE.bossR*B.scale*.8,hx=B.x+dx/dl*o,hz=B.z+dz/dl*o,big=frac>=HERO_DMG.skill*.8;
   // 적중 파열(E05 시트, 가산) — 보스 몸 앞(영웅 쪽) 가슴 높이. R1369 hit 규칙: 첫 0.1초 0.6 → 0.25
   spawnFx(HIT_FX.heroHit,{use:'air',role:'hit',x:hx,y:1.55*B.scale,z:hz,size:big?2.6:1.8});
