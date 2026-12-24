@@ -12,3 +12,6 @@ FAIL pc 옛 배치에서도 큰 이름이 잘리지 않음 {"nm":[384,456,64,388
 FAIL pc 옛 배치의 알림 띠도 푸른 막대가 아님 {"nm":[384,456,64,388],"on":true,"bg":"linear-gradient(90deg, rgba(17, 26, 34, 0.95), rgba(32, 42, 48, 0.96), rgba(17, 26, 34, 0.95))rgba(0, 0, 0, 0)","bt":"1px","f":false}
 FAIL pc 기술 이름·적 이름표·작은 지도 글이 명조(11px 이상) [["label","\"Malgun Gothic\", \"Apple SD Got",11],["label","\"Malgun Gothic\", \"Apple SD Got",11],["autoLabel","\"Malgun Gothic\", \"Apple SD Got",11],["manualBonusR274","serif",11],["miniLabel","\"Malgun Gothic\", \"Apple SD Got",9],["적 이름표","\"Malgun Gothic\", \"Apple SD Got",14]]
 R2075 browser 15/18
+FAIL 막았다 + 설명은 2.4초 넘게, 3.2초 안
+FAIL 다음 공격이 오면 1.3초 안에 지금 안내로 비켜 줌
+R2075 cpu 16/18

@@ -52,7 +52,7 @@ if(only.includes('duel')){const p=await open();await p.evaluate(()=>{window.__ST
 if(only.includes('block')){const p=await open(640,360);await garden(p);
  // 막지 않고 네 번 넘게 지나가면 물러난다. 막고 있기만 하면 막았다고 알려 준다
  await p.evaluate(()=>{const id=window.__STORYWORLD_FIRST_DUEL_R2071__.inspect().duelist.id;window.__E=room.enemies.find(e=>e.id===id);__E.hp=__E.maxHp=1e6;player.x=__E.x+1;player.y=__E.y+.6;});
- ok('베기를 아직 안 배웠어도 상대가 칼을 들면 막기 안내가 먼저',await wait(p,'막기|지금',30000),await p.evaluate(API));await p.keyboard.down('d');ok('누르고만 있어도 막았다고 알리고 더 나은 법을 알려 준다',await wait(p,'막았다',30000)&&/늦게/.test((await tip(p)).s),await tip(p));await p.shot('pc-block');await p.keyboard.up('d');
+ ok('베기를 아직 안 배웠어도 상대가 칼을 들면 막기 안내가 먼저',await wait(p,'막기|지금',30000),await p.evaluate(API));/* 우연히 받아치기 순간에 누르지 않도록, 아무도 휘두르지 않을 때부터 누르고 있는다 */await p.waitForFunction(()=>!room.enemies.some(e=>e.attack),null,{timeout:30000,polling:15});await p.keyboard.down('d');ok('누르고만 있어도 막았다고 알리고 더 나은 법을 알려 준다',await wait(p,'막았다',30000)&&/늦게/.test((await tip(p)).s),await tip(p));await p.shot('pc-block');await p.keyboard.up('d');
  await p.waitForFunction(()=>{player.hp=maxHP();return window.__STORYWORLD_FIRST_DUEL_R2071__.inspect().mem.dodge===1;},null,{timeout:240000,polling:100}).then(async()=>{const i=await p.evaluate(API);ok('못 해도 몇 번 지나가면 안내가 스스로 물러난다',i.mem.guard===1&&!i.mem.hit,i);},async()=>ok('못 해도 몇 번 지나가면 안내가 스스로 물러난다',false,await p.evaluate(API)));
  ok('늦추기는 막기 두 번·비키기 두 번을 넘지 않는다',(await p.evaluate(API)).stats.slows<=4,await p.evaluate(API));await p.context().close();}
 if(only.includes('skip')){const p=await open();await p.waitForTimeout(500);await p.evaluate(()=>{guide=true;});await p.waitForTimeout(5000);ok('길잡이를 켜면 안내가 없다',!(await tip(p)).on,await tip(p));await p.context().close();

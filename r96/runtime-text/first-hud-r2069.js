@@ -98,14 +98,14 @@ function dress(){const b=$('banner');if(!b)return null;let nm=b.querySelector(':
  if(sm&&!sm.dataset.r2069){sm.dataset.r2069='1';const m=/^(\S+?부)\s+[—–-]\s+(.+)$/.exec(sm.textContent.trim());if(m){sm.textContent=m[1]+' ';const i=D.createElement('i');i.textContent=m[2];sm.appendChild(i);}}
  return nm.textContent?b:null;}
 function low(){const s=$('stage')?.getBoundingClientRect();if(s)D.documentElement.style.setProperty('--x2069b',Math.max(0,Math.round(innerHeight-s.bottom))+'px');}
-function hide(b){if(b)flag(b,'x-now',false),flag(b,'x-on',false);flag(D.body,'x2069card',false);show=null;setTimeout(()=>{if(!show)flag(D.body,'x2069name',false);},450);/* 알림은 이름이 옅어진 다음에 */}
+function hide(b){if(b)flag(b,'x-now',false),flag(b,'x-on',false);flag(D.body,'x2069card',false);show=null;setTimeout(()=>{if(!show)flag(D.body,'x2069name',false);},650);/* 알림은 이름이 옅어진 다음에 */}
 function frame(t){try{const b=$('banner');
  if(want&&!show){const z=G(()=>room.id,null);if(t-want.at>LIMIT||z!==want.zone&&!G(()=>loading,false)){want=null;}
   else if(z===want.zone&&!covered()){if(dress()){low();const now=curtain();flag(b,'x-now',now);flag(b,'x-on',true);show={zone:z,k:0,last:t,at:t};flag(D.body,'x2069name',true);clock=G(()=>time,0);stats.cards++;if(now)stats.held++;if(!fight())flag(D.body,'x2069card',true);}want=null;}}
  else if(show){
   if(covered()||G(()=>room.id,null)!==show.zone){const again=G(()=>room.id,null)===show.zone&&show.k<HOLD*.6;const z=show.zone;hide(b);if(again){want={zone:z,at:t};stats.requeued++;}}
   // 막 걷힌 뒤에는 장면이 끊길 수 있다 → 한 장면에 많아야 50ms 로 세어, 끊긴 사이에 이름이 사라지지 않게 한다
-  else{const g=G(()=>time,0);if(g>clock&&toastUntil>clock)toastUntil=Math.max(toastUntil+g-clock,g+2.4);clock=g;/* 카드가 떠 있는 동안 알림 시간은 흐르지 않고, 걷히면 적어도 2.4초(나타나는 시간 포함) 남는다 */
+  else{const g=G(()=>time,0);if(g>clock&&toastUntil>clock)toastUntil=Math.max(toastUntil+g-clock,g+2.7);clock=g;/* 카드가 떠 있는 동안 알림 시간은 흐르지 않고, 걷히면 적어도 2.7초(나타나는 시간 포함) 남는다 */
    if(!curtain())show.k+=Math.min(50,Math.max(0,t-show.last));show.last=t;if(curtain())show.at=t;if(show.k>120)flag(b,'x-now',false);if(fight())flag(D.body,'x2069card',false);if(show.k>=HOLD||t-show.at>9000)hide(b);}}
  }catch(e){fail(e);want=null;try{hide($('banner'));}catch(_){}}
  if(want||show)requestAnimationFrame(frame);else running=false;}
