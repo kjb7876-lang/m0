@@ -42,11 +42,12 @@ const perHeroR720=o=>{if(typeof Proxy!=='function'||typeof WeakMap!=='function')
 
  // ---- 1. hero body anchor ------------------------------------------------
  const centres=new Map();let body={dx:0,dy:0,at:-1};
+ const AHEAD=()=>window.__STORYWORLD_DECODE_AHEAD_R1714__,canRead=im=>{const A=AHEAD();return !A?.ready||A.ready(im);},readTo=(g,...a)=>{const A=AHEAD();if(A?.read)A.read(g,...a);else g.drawImage(...a);};/* R1718: 아직 안 풀린 그림은 뒤에서 풀릴 때까지 '아직 모름'으로 지나간다 */
  // Median x of alpha mass (alpha>40) inside the source rect, as a 0..1 fraction.
  // A thin blade carries little mass, so the median stays on the torso.
- function centre(img,sx,sy,sw,sh){const key=(img.currentSrc||img.src||'')+'|'+[sx,sy,sw,sh].map(Math.round).join(',');if(centres.has(key))return centres.get(key);
+ function centre(img,sx,sy,sw,sh){const key=(img.currentSrc||img.src||'')+'|'+[sx,sy,sw,sh].map(Math.round).join(',');if(centres.has(key))return centres.get(key);if(!canRead(img))return null;
   let frac=.5;try{const k=Math.min(1,96/Math.max(1,sh)),w=Math.max(1,Math.round(sw*k)),h=Math.max(1,Math.round(sh*k)),c=document.createElement('canvas');c.width=w;c.height=h;
-   const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(img,sx,sy,sw,sh,0,0,w,h);const px=g.getImageData(0,0,w,h).data,col=new Float64Array(w);let total=0;
+   const g=c.getContext('2d',{willReadFrequently:true});readTo(g,img,sx,sy,sw,sh,0,0,w,h);const px=g.getImageData(0,0,w,h).data,col=new Float64Array(w);let total=0;
    for(let y=0;y<h;y++)for(let x=0;x<w;x++){const a=px[(y*w+x)*4+3];if(a>40){col[x]+=a;total+=a;}}
    if(total>0){let run=0;for(let x=0;x<w;x++){run+=col[x];if(run>=total/2){frac=(x+.5)/w;break;}}}stats.measured++;}catch(_){stats.measureFailed++;}
   if(centres.size>256)centres.clear();centres.set(key,frac);return frac;}
@@ -62,8 +63,8 @@ const perHeroR720=o=>{if(typeof Proxy!=='function'||typeof WeakMap!=='function')
   c.drawImage=function(img,...a){try{if(q0&&a.length===8&&c.globalCompositeOperation==='source-over'&&(!best||a[7]>best.dh)){const m=transform(c);if(!m)return base.call(this,img,...a);const o=inv.multiply(m).transformPoint(new DOMPoint(0,0));
     if(Math.abs(o.x-q0.x)<3&&Math.abs(o.y-q0.y)<a[7]*.7){const[sx,sy,sw,sh,dx,dy,dw,dh]=a;best={img,sx,sy,sw,sh,dx,dy,dw,dh,m};}}}catch(_){}return base.call(this,img,...a);};
   let result;try{result=heroBase.apply(this,args);}finally{c.drawImage=base;}
-  try{if(best&&q0){const f=centre(best.img,best.sx,best.sy,best.sw,best.sh),p=inv.multiply(best.m).transformPoint(new DOMPoint(best.dx+f*best.dw,best.dy+best.dh));
-    body={dx:p.x-q0.x,dy:0,at:time};stats.bodyFrames++;}}catch(e){fail(e);}
+  try{if(best&&q0){const f=centre(best.img,best.sx,best.sy,best.sw,best.sh);if(f!=null){const p=inv.multiply(best.m).transformPoint(new DOMPoint(best.dx+f*best.dw,best.dy+best.dh));
+    body={dx:p.x-q0.x,dy:0,at:time};stats.bodyFrames++;}}}catch(e){fail(e);}
   return result;};
  // Effects that belong to the player's body, identified by their draw owner.
  const heroOwned=o=>!!o&&o.kind==='effect'&&(String(o.id||'').startsWith('final42-r88:native-status:')||o.r87Painted==='bind'||String(o.id||'').startsWith('r62:passive-aura:hero'));

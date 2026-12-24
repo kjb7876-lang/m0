@@ -170,12 +170,13 @@ function holdIdle(e,s,c,cmds,st0,mode,a){const A=s.art;if(!A||!A.image)return fa
 // 시트가 없는 방향은 엔진 그림을 그대로 두되, 그 그림 파일(같은 인물)의 실제 몸 키 중앙값·발 줄을 기억한 대기 몸통 키·발 줄에 맞춘다
 //  (엔진이 상태마다 다른 배율로 그려 몸이 커졌다 작아졌다 하던 것 — 칸마다 배우지 않아 자세 차이는 그대로 남는다).
 const ABOX=new Map(),PATHB=new Map();
+const AHEAD=()=>window.__STORYWORLD_DECODE_AHEAD_R1714__,canRead=im=>{const A=AHEAD();return !A?.ready||A.ready(im);},readTo=(g,...a)=>{const A=AHEAD();if(A?.read)A.read(g,...a);else g.drawImage(...a);};/* R1718: 아직 안 풀린 그림은 뒤에서 풀릴 때까지 '아직 모름'으로 지나간다 */
 function abox(c){const r=Array.isArray(c.sourceRect)&&c.sourceRect.length>=4?c.sourceRect:null,p=srcOf(c).split('?')[0],k=p+'|'+(r?r.join(','):'');
  if(ABOX.has(k))return ABOX.get(k);let v=null;
- /* R1408: 그림이 아직 안 실린 순간의 '모름'을 캐시하지 않는다(그 칸은 영영 기준을 못 배웠다) */if(c.image&&c.image.complete===false)return null;
+ /* R1408: 그림이 아직 안 실린 순간의 '모름'을 캐시하지 않는다(그 칸은 영영 기준을 못 배웠다) */if(c.image&&c.image.complete===false||!canRead(c.image))return null;
  try{const im=c.image;if(im&&im.complete!==false&&r&&r[2]>0&&r[3]>0&&typeof document!=='undefined'&&document.createElement){
   const Hh=64,Ww=Math.max(4,Math.min(128,Math.round(Hh*r[2]/r[3]))),cv=document.createElement('canvas');cv.width=Ww;cv.height=Hh;const g=cv.getContext('2d',{willReadFrequently:true});
-  g.drawImage(im,r[0],r[1],r[2],r[3],0,0,Ww,Hh);const d=g.getImageData(0,0,Ww,Hh).data,rows=[];let m=0;
+  readTo(g,im,r[0],r[1],r[2],r[3],0,0,Ww,Hh);const d=g.getImageData(0,0,Ww,Hh).data,rows=[];let m=0;
   for(let y=0;y<Hh;y++){let n=0;for(let x=0;x<Ww;x++)if(d[(y*Ww+x)*4+3]>24)n++;rows.push(n);if(n>m)m=n;}
   if(m>0){let t=-1,b=-1;for(let y=0;y<Hh;y++)if(rows[y]>=m*.12){if(t<0)t=y;b=y;}if(t>=0)v={h:(b-t+1)/Hh,b:(b+1)/Hh};}}}catch(_){v=null;}
  ABOX.set(k,v);if(v){let L=PATHB.get(p);if(!L)PATHB.set(p,L=[]);if(L.length<24)L.push(v);}return v;}

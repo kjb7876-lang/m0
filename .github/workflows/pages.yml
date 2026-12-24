@@ -2286,8 +2286,13 @@ jobs:
         run: node r96/qa/r1700/r1715-overlap-pass-cpu-check.cjs
       - name: Verify R1716 per-draw lookups are not repeated
         run: node r96/qa/r1700/r1716-repeat-work-cpu-check.cjs
-      - name: Verify R1717 heroes hold their weapon from the first drawn frame
-        run: node r96/qa/r1700/r1717-weapon-ready-cpu-check.cjs
+      - name: Verify R1717 weapon from the first frame, R1718 pixel read-back and R1719 first-use images wait for background decodes
+        run: |
+          node r96/qa/r1700/r1717-weapon-ready-cpu-check.cjs
+          node r96/qa/r1700/r1718-pixel-read-cpu-check.cjs
+          node r96/qa/r1700/r1719-load-ready-cpu-check.cjs
+          node r96/qa/r1700/r2086-moving-tint-cpu-check.cjs
+          node r96/qa/r1700/r2087-draw-merge-cpu-check.cjs
       - name: R986 Seoha passive Dots sheets (summon gate SE-07, time-room dial SE-06; falls back to R949 drawings; NaN-safe) CPU check
         run: node r96/qa/r986/r986-cpu-check.cjs
       - name: R995 Seoha passive Dots r2 sheets (time-room wave SE-06 r2, rewind burst SE-05 r2; falls back; NaN-safe) CPU check
