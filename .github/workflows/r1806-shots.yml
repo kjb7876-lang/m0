@@ -53,7 +53,7 @@ jobs:
           python -m http.server 4398 --bind 127.0.0.1 --directory out > /tmp/r1806-http.log 2>&1 &
           sleep 2
           OUT="$PWD/r96/qa/r1806/evidence" timeout 2700 node r96/qa/r1806/r1806-shots.mjs 2>&1 | tee r96/qa/r1806/evidence/r1806-shots.txt || true
-          grep -E '^FAIL|^STOP|shots (PASS|FAIL)|^자세|^[23]d \{' r96/qa/r1806/evidence/r1806-shots.txt | cut -c1-600 | head -9 | sed "s/^/::notice title=$WHO::/" || true
+          grep -E '^FAIL|^STOP|shots (PASS|FAIL)|^자세|^진단|^[23]d \{' r96/qa/r1806/evidence/r1806-shots.txt | cut -c1-600 | head -12 | sed "s/^/::notice title=$WHO::/" || true
       - name: Keep evidence
         if: always()
         uses: actions/upload-artifact@v4

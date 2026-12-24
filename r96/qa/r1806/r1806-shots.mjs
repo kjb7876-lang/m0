@@ -23,6 +23,8 @@ const once=async mode=>{
  if(mode==='3d')await p.waitForFunction(([api,id])=>window[api]?.inspect().instances.some(x=>x.id===id&&x.visible),[API,ids.m[0]],{timeout:240000}).catch(()=>{});else await p.waitForTimeout(6000);
  const see=()=>p.evaluate(([api,old])=>({a:window[api]?.inspect(),o:window[old]?.inspect()}),[API,OLD]);
  for(let k=0;k<4;k++){await p.waitForTimeout(700);await p.screenshot({path:`${OUT}/${mode}-near-${k}.png`});}
+ // 어느 몹이 새 모델로 안 보이면 까닭을 가른다: 종류를 못 정했는지, 상한에 걸렸는지, 자리를 못 잡아 화면에 없는지
+ if(mode==='3d')console.log('진단',JSON.stringify(await p.evaluate(([api,ids])=>{const q=window[api].inspect();return {capped:q.stats.capped,max:q.maxLive??null,m:ids.map(id=>{const e=room.enemies.find(e=>String(e.id)===id),i=q.instances.find(x=>x.id===id);return e?{n:e.name,k:window[api].kindOf(id),dx:+(e.x-player.x).toFixed(1),dy:+(e.y-player.y).toFixed(1),st:e.state,sp:e.spawnState??null,vis:i?i.visible:'없음'}:{gone:id};})};},[API,ids.m])));
  const s=await see();if(mode==='3d'){for(const id of ids.m)ok(s.a.instances.some(x=>x.id===id&&x.visible&&x.kind===KIND),'3D 새 모델 '+id);ok(!s.o.instances.some(x=>[...ids.m,...ids.g].includes(x.id)&&x.visible),'옛 모델이 겹치지 않음');for(const id of ids.g)ok(s.a.instances.some(x=>x.id===id&&x.visible&&x.kind===KIND2),'곁에 선 다른 근위도 제 모델 '+id);}
  else ok(!s.a.instances.some(x=>x.visible),'2D 그대로');
  // 걷기: 멀리 두고 다가오게
