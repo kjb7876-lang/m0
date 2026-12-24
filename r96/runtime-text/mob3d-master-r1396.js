@@ -43,6 +43,10 @@ EXTRA['r1410:coatRestrainer']='3d';// R1963 백의 구속자 새 3D
 EXTRA['r1410:namelessDread']='3d';// R2001 이름 없던 공포 새 3D
 EXTRA['r1410:moldSack']='3d';// R2002 곰팡이와 오물 봉투 새 3D
 EXTRA['r1410:kilnStomach']='3d';// R2008 살아 있는 거대한 위장 새 3D
+EXTRA['r1410:scoutDrone']='3d';// R2031 전쟁기억 정찰드론 새 3D
+EXTRA['r1410:mechSpiderNew']='3d';// R2034 기계화 망각거미 새 3D
+EXTRA['r1410:prisonEcho']='3d';// R2036 감옥 공명기사 새 3D
+EXTRA['r1410:adoptedEcho']='3d';// R2046 입양기억 청람잔영 새 3D
 const TABLE=Object.assign({},EXTRA,typeof base.table89==='function'?base.table89():{},SUPERSEDE);
 const HAS3D=new Set(Object.keys(TABLE).filter(k=>TABLE[k]==='3d').map(k=>k.split(':')[0]));
 const zone=()=>{try{return typeof room==='object'&&room?String(room.id||''):'';}catch(_){return '';}};
