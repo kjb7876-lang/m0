@@ -40,7 +40,7 @@ def snowdrift(W=6,H=4,name='snowdrift',seed=7):
 def lampclear(W=3.4,H=3.4,name='lampclear',seed=8):
     """등불 아래 지현이 서 있던 자리: 오래 선 만큼 눈이 녹아 젖은 땅이 드러났고, 돌아서 나간 구두굽 자국 몇이 이어진다"""
     w,h,x,y=_grid(W,H);c=W/2;n=noise(w,h,10,seed);n1=noise(w,h,40,seed+1);q=np.hypot((x-c)/.86,(y-c)/.72)+.55*(n-.5)+.12*(n1-.5);m=np.clip((1.0-q)/.16,0,1);rim=np.exp(-((q-1.03)/.07)**2)
-    rgb=np.array((44,46,52),'f4')*(.80+.45*n1)[...,None]*(1-m[...,None]*0);rgb=np.where((rim>m)[...,None],np.array((156,168,182),'f4'),rgb);save(rgb,np.maximum(m*.80,rim*.34),name)
+    rgb=np.array((50,46,46),'f4')*(.80+.45*n1)[...,None]*(1-m[...,None]*0);rgb=np.where((rim>m)[...,None],np.array((156,168,182),'f4'),rgb);save(rgb,np.maximum(m*.80,rim*.34),name)
 def twotrails(W=9,H=5,name='twotrails',seed=9):
     """바닥에 두 줄로 늘어놓은 행적 서류: 떨어져 가던 줄이 끝에서 하나로 겹친다"""
     im,d,k=_aa(W,H);r=np.random.RandomState(seed)

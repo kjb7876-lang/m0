@@ -135,7 +135,10 @@ let clock=0;function wrapTick(){if(typeof tick!=='function')return;const base=ti
 
 // ---- 바닥에 붙는 것(깔개·발밑 그늘) + 벽 윗면 ------------------------------------------------------
 const pics=new Map();
-function pic(path){let q=pics.get(path);if(!q){q={im:new Image(),ready:false,wait:[]};q.im.decoding='async';q.im.onload=()=>{q.ready=true;for(const f of q.wait.splice(0))try{f(q.im);}catch(e){fail(e);}};q.im.onerror=()=>fail(Error('r1620 '+path));q.im.src=path;pics.set(path,q);}return q;}
+const RETRY=[700,2500,8000];/* R1631: 받기가 끊기면 세 번 더 받고, 그래도 안 오면 구역에 다시 들어올 때 새로 받는다 */
+function pic(path){let q=pics.get(path);if(!q)pics.set(path,q={im:null,ready:false,busy:false,tries:0,wait:[]});if(!q.ready&&!q.busy){q.tries=0;fetchPic(q,path);}return q;}
+function fetchPic(q,path){const im=new Image();q.busy=true;q.im=im;im.decoding='async';im.onload=()=>{q.busy=false;q.ready=true;for(const f of q.wait.splice(0))try{f(im);}catch(e){fail(e);}};
+ im.onerror=()=>{const ms=RETRY[q.tries++];if(ms&&typeof setTimeout==='function'){setTimeout(()=>fetchPic(q,path),ms);return;}q.busy=false;q.wait.length=0;fail(Error('r1620 '+path));};im.src=path;}
 function shade(T,rects,A,soft){const pos=[],col=[],idx=[];let n=0;// 네모 발밑 그늘: 안쪽은 어둡고 바깥으로 풀리는 9칸 판
  for(const [x0,y0,x1,y1,a=1] of rects){const sx=Math.min(soft,(x1-x0)/2),sy=Math.min(soft,(y1-y0)/2),X=[x0-soft,x0+sx*.5,x1-sx*.5,x1+soft],Y=[y0-soft,y0+sy*.5,y1-sy*.5,y1+soft];
   for(let j=0;j<4;j++)for(let i=0;i<4;i++){pos.push(X[i],0,Y[j]);const e=(i===0||i===3||j===0||j===3)?0:A*a;col.push(0,0,0,e);}

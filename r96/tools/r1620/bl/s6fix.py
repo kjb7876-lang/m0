@@ -84,5 +84,19 @@ def fallroof(k=0):
     tilt(G.objs,'Y',(8,-3)[k]);tilt(G.objs,'X',(3,9)[k]);move(G.objs,(0,0,(.34,.30)[k]));rub((W*.9,D*.8),.50,12,c,80+k);rub((-W*.6,D+.10),.36,8,br,90+k);rub((W+.10,-D*.5),.36,7,br,95+k)
 for k,r in((0,-45),(1,35)): one('s6_snowturret%d'%k,bare(lambda:A.turret(.0)),r)
 one('s6_warmech',mech,-45,1.25);both('s6_snowprone',prone,1.12);one('s6_deckslab',deckslab,-14);[both('s6_shop%d'%k,lambda k=k:shop2(k)) for k in(3,4,5)];one('s6_fallroof0',lambda:fallroof(0),0);one('s6_fallroof1',lambda:fallroof(1),0)
+def roofturret2():
+    """무너진 옥상과 함께 내려앉은 기관포탑: 얼굴처럼 보이던 네모 머리 대신, 낮은 회전대 위에 비스듬한 방패판과 긴 포신 한 쌍"""
+    c=CONC('oc7',(.23,.225,.22));solid(rbox((0,0,.30),(.86,.66,.30),.05).cut(F(lambda p:.56+.10*np.sin(p[:,0]*5)-.18*p[:,0]-p[:,2]),.02).cut(F(lambda p:1.88-.42*p[:,2]+.07*np.sin(p[:,2]*15)-np.abs(p[:,0])/.86-np.abs(p[:,1])/.66),.02),(-.95,-.75,-.02),(.95,.75,.80),.022,c,'roof',1)
+    d=DUL('td0',(.15,.17,.185));g=GUN('tg5')
+    with group() as q:
+        lathe([(0,0),(.50,0),(.50,.09),(.40,.15),(.33,.34),(0,.34)],mat=g,seg=28);[cyl(.030,.03,(.44*math.cos(a),.44*math.sin(a),.09),d,10) for a in np.linspace(0,6.283,9)[:-1]]
+        for s in(-1,1): prism([(-.30,.30),(.16,.30),(.10,.78),(-.16,.78)],.06,(s*.27-.03,0,0),d,.012,axis='x')          # 양쪽 받침 볼
+        box(.40,.70,.24,(0,-.16,.50),d,.04);cyl(.10,.62,(-.31,-.02,.62),g,18,axis='x')                                    # 약실과 가로축
+        prism([(.20,.30),(.26,.30),(.12,1.02),(.06,1.02)],.94,(-.47,0,0),d,.010,axis='x')                                    # 뒤로 누운 방패판
+        for s in(-1,1): tube([(s*.10,.10,.62),(s*.10,1.75,.80)],.034,g,12);tube([(s*.10,1.60,.784),(s*.10,1.82,.808)],.050,g,12);tube([(s*.10,.24,.636),(s*.10,.86,.704)],.052,d,12)
+        box(.30,.34,.34,(.42,-.22,.36),PAINT('ta7',(.20,.215,.17),rough=.6,noise=.4,grime=.7),.02);tube([(.42,-.10,.70),(.30,.0,.80),(.16,-.02,.70)],.036,BRASS('tb5',(.42,.27,.10)),8,8)   # 탄약함과 급탄띠
+        cyl(.036,.05,(-.40,.16,.80),CYA(1.6),14,axis='y')                                                                      # 한쪽 구석의 작은 조준등
+    tilt(q.objs,'Y',11);move(q.objs,(0,0,.46));[tube([(-.84,y,.30),(-1.08,y+.03,.36),(-1.18,y-.05,.20+.1*i)],.013,IRON('or7',(.14,.075,.05),.8),6,6) for i,y in enumerate((-.4,0,.36))]
+one('s6_roofturret',roofturret2,8)
 if __name__=='__main__':
     import jobs;jobs.run('s6fix',sys.argv[1:])

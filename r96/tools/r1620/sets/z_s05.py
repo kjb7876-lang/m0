@@ -8,7 +8,7 @@ FIRE='#ff8a34';A.LC[FIRE]=(1,.50,.20);MILK='#ffd9a4';A.LC[MILK]=(1,.80,.54);SPAR
 def mat_(z,name,cx,cy,w,h,**k): z.decal(D+name+'.webp',cx-w/2,cy-h/2,cx+w/2,cy+h/2,**k)
 PACK=[(r's5_(bar\d|backbar|stool|bentchair|coatchair|btable|gramo|piano|coatrack|bardoor|hang_milk|tramwin|beerframe)','reset47'),(r's5_(tram_|burntram_|epole|lamppost|policebox)','reset48'),(r's5_(shop[01]|rickshaw|bicycle|handcart)','reset49'),(r's5_(shop[23]|snowheap|jars|laundry|pump|woodpile|noticeboard|dustbin)','reset50'),
  (r's5_(residgate|residwall|eaves)','reset51'),(r's5_(desk|swivel|tracemap|filecab|walltel|docshelf|docladder|docbox|mirror|uniform|ironbed|wardrobe|washstand|stove|wallclock)','reset52'),(r's5_(burnbeam|burnpost|banquet|fallchair|oilcan|fire|tear|burnwin|burnscreen|orderframe|rubwall)','reset53'),(r's5_','reset54')]
-CAP={6:0x2a2523,5:0x2b1c16,4:0xb4c2d4,3:0x2c2a26,2:0x3a4048,1:0x2e2019}
+CAP={6:0x2a2523,5:0x2b1c16,4:0xd2dde8,3:0x2c2a26,2:0x3a4048,1:0x2e2019}
 NAME={6:'cinderstreet',5:'burnhouse',4:'snowalley',3:'govoffice',2:'tramstreet',1:'trambar'}
 LOOK={'sz115-S05-%d'%i:f for i,f in NAME.items()}
 def Z(n,**k):
@@ -103,7 +103,7 @@ def z4():
         else: z.decal(D+'heelsteps.webp',cx+.40-.56,cy-3.2,cx+.40+.56,cy+3.2,turn=1,**({'flip':1} if y1<y0 else {}))
     # 길목마다 등불 한 자루와 눈이 녹은 자리
     posts=mid[2::4][:7]
-    for i in posts: x,y=R[i]['x'],R[i]['y'];post(z,x+1.2,y+1.2,3.2,.36);mat_(z,'lampclear',x+2.7,y+2.7,3.0,3.0);lit+=1
+    for i in posts: x,y=R[i]['x'],R[i]['y'];post(z,x+1.2,y+1.2,3.2,.36);mat_(z,'lampclear',x+2.7,y+2.7,3.0,3.0,raw=1);lit+=1
     must(S.wall('s5_residwall',(R[ex]['x']+3,R[ex]['y']),'n',maxd=5,room=(R[ex]['x'],R[ex]['y'],6,6)),'관사 앞면') ;light(z,R[ex]['x']+3,R[ex]['y']+3.0,3.4,.42,MILK)
     KIND=('eaves','wood','gate','dust','eaves','heap','bike','gate')
     for j,i in enumerate([q for q in range(len(R)) if q not in posts and q!=ex]):
@@ -115,7 +115,7 @@ def z4():
         elif k=='dust': g=put(i,'s5_dustbin',clear=1)
         else: g=1;obj(z,'s5_snowheap%d'%(j//8%2),x+1.4,y+1.4,pad=-.16)
         n+=bool(g)
-        if j%4==1: mat_(z,'snowdrift',x+3.8,y+4.4,3.6,2.4,**({'flip':1} if j%8>3 else {}))
+        if j%4==1: mat_(z,'snowdrift',x+3.8,y+4.4,3.6,2.4,raw=1,**({'flip':1} if j%8>3 else {}))
         if k=='gate' and g and lit<12: light(z,x+3,y+2.4,2.4,.20,MILK);lit+=1
     assert n>=28,n
     # 담 밑에 바람이 몰아 쌓은 눈: 방마다 뒷벽 두 면, 통로 쪽은 비운다. 가운데 밟힌 길만 어둡다
@@ -123,7 +123,7 @@ def z4():
         x,y=q['x'],q['y'];C_=z.cells
         if (x+3,y-1) not in C_: z.decal(D+'wallsnow.webp',x-.05,y,x+6.05,y+2.3+.3*(i%3),raw=1,**({'flip':1} if i%2 else {}))
         if (x-1,y+3) not in C_: z.decal(D+'wallsnow.webp',x,y-.05,x+2.2+.3*((i+1)%3),y+6.05,turn=1,raw=1,**({'flip':1} if i%3==1 else {}))
-        if i%2==0 or ((x+3,y-1) in C_ and (x-1,y+3) in C_): mat_(z,'snowbank',x+(4.7 if i%4 else 1.3),y+(4.9 if i%4 else 1.2),3.0,2.5,raw=1,**({'flip':1} if i%3 else {}))
+        if i%2==0 or ((x+3,y-1) in C_ and (x-1,y+3) in C_): mat_(z,'snowdrift',x+(4.6 if i%4 else 1.4),y+(4.8 if i%4 else 1.3),3.3,2.2,raw=1,**({'flip':1} if i%3 else {}))
     for i in(en,r(42,15)): light(z,R[i]['x']+3,R[i]['y']+3,2.8,.16,COLD)
     z.d['clue']='wood';z.edge(2.2,.33);z.d['dark']=0x090c12;return z
 def z3():
