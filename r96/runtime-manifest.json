@@ -38498,6 +38498,11 @@
       "sha256": "6a07aee5077b4087562ab169ee77d28307393175a8dc95ec7de74c72e287e9f6"
     },
     {
+      "path": "assets/r1982/dist02-swamp-spirit.glb",
+      "bytes": 403784,
+      "sha256": "6ec504d147d75e1671683e1e46e5d08827ba299fcea355faf090a5475b8fb094"
+    },
+    {
       "path": "assets/r200/shades/applause-shade.webp",
       "bytes": 117850,
       "sha256": "67fae8bcca21b0e01491ce25d255235f819f4a73396e5263f98df8213a2f96e0"
@@ -91394,8 +91399,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 73272,
-      "sha256": "61b67cb5d6365ca3a79f38ede21bef86c1e4efbde61aa0423955ac803aaf681f"
+      "bytes": 73421,
+      "sha256": "527843f156b656f5d812e9506cdf2299798580f78a7b76012f4f5753b1010971"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -91714,8 +91719,8 @@
     },
     {
       "path": "mob3d-master-r1396.js",
-      "bytes": 24990,
-      "sha256": "193ee17669260eeb6922f01098c4c61c2c90a1cc988acffc37768a47a926956e"
+      "bytes": 25071,
+      "sha256": "68c67467390fe2318eea47e37100fbb2aaf7130e0c803f1aa74fceb73b182e01"
     },
     {
       "path": "mobile-bonus-r286.js",
@@ -93303,8 +93308,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18660,
-  "totalBytes": 2539063215,
+  "fileCount": 18661,
+  "totalBytes": 2539467229,
   "webHTMLSha256": "8277ebb5fb8a7a0e22caad6475dea0bff37fbd8b5834b89fec2c4384585028e5",
   "largest": [
     {
