@@ -28,7 +28,8 @@ function draw(S,im,f,x,y,w,al,own){const C=typeof ctx==='object'&&ctx?ctx:null;i
  if(own&&typeof C.scope==='function')C.scope({kind:'effect',sourcePath:S.p,...own},paint);else paint();return true;}
 let seq=0;
 /* D11: R108 PRE.nova 가 슬레이어일 때 묻는다 — (x,y)=발밑 기준점(화면), (wx,wy)=월드 자리(기록기 owner), T=경과, life, hk=h×k. 그렸으면 true(십자가 건너뜀) */
-function nova(x,y,T,life,hk,wx,wy){if(!prefs.on)return false;try{if(![x,y,T,hk].every(fin)||hk<=0)return false;const im=img(NOVA.p);if(!im){stats.notReady++;return false;}
+const W1812=()=>!!window.__STORYWORLD_SLAYER_WAVES_R1812__?.on?.();/* R1812: W 그림이 통째로 바뀌었다 → 노바도 옛 십자가도 그리지 않는다 */
+function nova(x,y,T,life,hk,wx,wy){if(W1812())return true;if(!prefs.on)return false;try{if(![x,y,T,hk].every(fin)||hk<=0)return false;const im=img(NOVA.p);if(!im){stats.notReady++;return false;}
  const L=fin(life)&&life>0?life:NOVA.life,f=Math.floor(Math.max(0,T)/L*NOVA.frames);if(f>=NOVA.frames)return true;
  if(!draw(NOVA,im,f,x,y,hk*NOVA.k,NOVA.alpha,{id:'r1379:nova:'+(seq++%64),x:wx,y:wy,groundAligned:true}))return false;stats.nova++;return true;}catch(err){fail(err);return false;}}
 function markAlpha(t){const S=MARK;if(t<=S.t0)return S.a0;if(t>=S.t1)return S.a1;return S.a0+(S.a1-S.a0)*(t-S.t0)/(S.t1-S.t0);}
@@ -37,7 +38,7 @@ function mark(x,y,h,age,wx,wy){if(!prefs.on)return false;try{if(![x,y,h,age].eve
  const f=Math.floor(age*MARK.frames);if(f>=MARK.frames)return true;
  if(!draw(MARK,im,f,x,y,h*MARK.k,markAlpha(age*MARK.life),{id:'r1379:mark:'+(seq++%64),x:wx,y:wy,groundAligned:false}))return false;stats.mark++;return true;}catch(err){fail(err);return false;}}
 /* 첫 사용 때 그림이 아직 없어 십자가로 떨어지지 않게 지역마다 한 번 미리 받는다 */
-let warmed='';function warm(){try{if(!prefs.on)return;const id=typeof room==='object'&&room?room.id:'';if(!id||id===warmed||typeof ensureImages!=='function')return;warmed=id;Promise.resolve(ensureImages([NOVA.p,MARK.p])).catch(()=>{});}catch(_){}}
+let warmed='';function warm(){try{if(!prefs.on)return;const id=typeof room==='object'&&room?room.id:'';if(!id||id===warmed||typeof ensureImages!=='function')return;warmed=id;Promise.resolve(ensureImages(W1812()?[MARK.p]:[NOVA.p,MARK.p])).catch(()=>{});}catch(_){}}
 try{if(typeof tick==='function'){const base=tick;tick=function(...a){const r=base.apply(this,a);try{warm();}catch(err){fail(err);}return r;};}}catch(err){fail(err);}
 function set(p={}){if(typeof p.on==='boolean')prefs.on=p.on;try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return {...prefs};}
 window.__STORYWORLD_SLAYER_DOTS_R1379__=Object.freeze({revision:REV,NOVA,MARK,nova,mark,markAlpha,set,inspect:()=>({revision:REV,prefs:{...prefs},...stats,lastError})});

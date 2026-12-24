@@ -44,7 +44,7 @@
    const step=Math.min(b.sequence.length-1,Math.floor(age/STEP)),i=b.sequence[step],tail=age-(b.sequence.length*STEP+HOLD),alpha=tail>0?Math.max(0,1-tail/FADE):1;
    const q=project(p.x,p.y),f=frame(p.id,b,i),paint=()=>{if(drawAssetFrame3(b.path,f,q.x,q.y,h0*p.unit,{alpha,flip:p.flip}))stats.frames++;};
    if(typeof ctx.scope==='function')ctx.scope({id:'r92:boss-death:'+key,kind:'prop',x:p.x,y:p.y,bodyPath:b.path,alive:true,presentationOnly:true,r92BossDeath:true},paint);else paint();}}
- if(typeof drawHero==='function'){const dh=drawHero;drawHero=function(...args){const result=dh.apply(this,args);try{drawPlays();}catch(e){fail(e);}return result;};}
+ if(typeof drawHero==='function'){const dh=drawHero;drawHero=function(...args){const result=dh.apply(this,args);try{const C=window.__STORYWORLD_CLONE_R767__;if(C?.once)C.once('r92:boss-death',drawPlays);else drawPlays();/* R1788: 배치·소환 영웅과 분신을 그릴 때도 불린다 → 한 프레임에 한 번만 */}catch(e){fail(e);}return result;};}
  function settingsSection(){const host=document.getElementById('retroSettingsR92Mobs')||document.getElementById('retroSettingsR92');if(!host||document.getElementById('retroSettingsR92Boss'))return;
   const s=document.createElement('section');s.id='retroSettingsR92Boss';s.innerHTML='<h3>보스 소멸 (R92)</h3><p class="small muted">처치 판정·보상·진행은 그대로이며 그림만 바뀝니다.</p><label><input type="checkbox" id="r92-bossDeath"> 보스 소멸 연출</label> <label><input type="checkbox" id="r92-narrativeUnconfirmed"> 한리안·백이온 포함(서사 미확정)</label>';
   host.parentNode.insertBefore(s,host.nextSibling);for(const k of Object.keys(prefs)){const el=s.querySelector('#r92-'+k);el.checked=prefs[k];el.onchange=()=>set({[k]:el.checked});}}

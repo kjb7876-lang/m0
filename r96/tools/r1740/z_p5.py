@@ -11,9 +11,21 @@ def emb(s,f,x,y,r,g=None,a=.32):
     c=s.cell;H,W=c.shape;q=[(i,j) for j in range(int(y-r),int(y+r)+1) for i in range(int(x-r),int(x+r)+1)];on=[(i,j) for i,j in q if 0<=i<W and 0<=j<H and c[j,i]]
     whole=all(0<=i<W and 0<=j<H and c[j,i] for i,j in q if math.hypot(max(abs(i+.5-x)-.5,0),max(abs(j+.5-y)-.5,0))<r*.98);k={} if whole else dict(win=[round(v,2) for v in(x-r,y-r,x+r,y+r)])
     for b in [(x-r,y-r,x+r,y+r)] if whole else [(max(p[0],x-r),max(p[1],y-r),min(p[2],x+r),min(p[3],y+r)) for p in rects(on)]:
+        if b[2]-b[0]<.15 or b[3]-b[1]<.15:continue
         s.z.decal(A+f+'.webp',*b,z=3,a=.95,**k)
         if g:s.z.decal(A+f+'.webp',*b,z=4,a=a,glow=1,color=g,**k)
 def up(x,y,d=2.6): return x-d,y-d            # 화면에서 바로 위쪽(뒤)
+def inner(s,x,y,r,lim=3.0):
+    """반지름 r 의 바닥 문장이 벽에 잘리지 않는 가장 가까운 자리(없으면 가장 덜 잘리는 자리)"""
+    H,W=s.cell.shape
+    def cut(a,b):return sum(1 for j in range(int(b-r),int(b+r)+1) for i in range(int(a-r),int(a+r)+1) if math.hypot(max(abs(i+.5-a)-.5,0),max(abs(j+.5-b)-.5,0))<r*.98 and not(0<=i<W and 0<=j<H and s.cell[j,i]))
+    return min(((cut(x+i,y+j),math.hypot(i,j),x+i,y+j) for i in np.arange(-lim,lim+.1,.5) for j in np.arange(-lim,lim+.1,.5)))[2:]
+def dull(s,names,f):
+    P=s.z.d['props']
+    for i,p in enumerate(P):
+        if p[0] in names:P[i]=[*p[:3],{**(p[3] if len(p)>3 else {}),'f':f}]
+    return s
+SANDK='saturate(.8) brightness(.76) contrast(1.08)'   # 검은 모래: 잿빛 돌무더기로 읽히지 않게
 def pick(s,x,y,g,r=2.6):
     q=s.near(x,y,g,r);assert q,(s.id,g[0],x,y);return q
 def zones(s,L):
@@ -62,10 +74,10 @@ def kair01():
     tri=('tri',6.0,2,lambda p,h:[h('k_banner',.9,-.05),p('k_arcon',3.0),h('k_banner',5.1,-.05)],lamp_post(2.0,.34,CY,3.0,.9));dsk=('desk',3.2,3,lambda p,h:[p('k_desk',.8),p('k_desk',2.4)]);wrd=('ward',2.3,2,lambda p,h:[p('k_ward',1.15,.9)],lamp_post(1.7,.24,CY,1.1,1.2))
     halls(s,[lect,sh2,rose,ban,arc,tri,dsk],[shf,ban,arc,rose,dsk])
     ds=lambda s,x,y:drift(s,(('b',x,y,3.6,3.0),))
-    rest(s,[[('k_arcon',0,0),glow_pt(1.9,.36,CY)],[('k_desk',-.9,0),('k_desk',.9,0)],[('s_sand',0,0),ds],[('k_ward',0,0),glow_pt(1.7,.24,CY)]],[[('k_arcon',0,0),glow_pt(1.9,.36,CY)],[('s_sandb',0,0),ds],[('k_desk',0,0)]]);return s
+    rest(s,[[('k_arcon',0,0),glow_pt(1.9,.36,CY)],[('k_desk',-.9,0),('k_desk',.9,0)],[('s_sand',0,0),ds],[('k_ward',0,0),glow_pt(1.7,.24,CY)]],[[('k_arcon',0,0),glow_pt(1.9,.36,CY)],[('s_sandb',0,0),ds],[('k_desk',0,0)]]);return dull(s,('s_sand','s_sandb'),SANDK)
 # ── 예순여섯 수문장: 층마다 선 수문장, 수확된 시간이 흘러가는 수로 ─────────────────────
 def kair04():
-    s=Auto('kair04','p5g',52,most={'y_gate':4,'y_keeper':14,'y_head':3,'y_funnel':6,'y_clock':8,'y_kneel':16,'y_trough':7,'y_queue':9,'y_lamp':14,'s_sand':6,'s_sandb':6},cap=0x34353e,apron=[0,0,100,104,-.5,.03,1.52],**KAI,hue=[1.12,0.985,0.8],tone={'floor':[1.86,1.62,1.36],'wall':[1.84,1.58,1.32],'cap':[1.16,1.02,0.90]});z=s.z
+    s=Auto('kair04','p5g',52,far={'y_keeper':4.2},most={'y_gate':4,'y_keeper':14,'y_head':3,'y_funnel':6,'y_clock':8,'y_kneel':16,'y_trough':7,'y_queue':9,'y_lamp':14,'s_sand':6,'s_sandb':6},cap=0x34353e,apron=[0,0,100,104,-.5,.03,1.52],**KAI,hue=[1.12,0.985,0.8],tone={'floor':[1.86,1.62,1.36],'wall':[1.84,1.58,1.32],'cap':[1.16,1.02,0.90]});z=s.z
     # 첫 관문의 뜰: 문 아래로 시간이 빨려 들고, 남겨진 사람들이 무릎을 꿇었다
     for x,y,d in((62.4,45.0,1),(37.0,48.0,1),(86,22.0,0),(39.6,22.0,1)):
         L=[(w,a,b) for w,a,b in s.runs() if w.side=='top' and w.a0+a<=x<=w.a0+b and abs(w.n-y)<=3]
@@ -83,13 +95,13 @@ def kair04():
     gt=('kneel',4.4,4,lambda p,h:[p('y_funnel',2.2),p('y_kneel',.8,1.9),p('y_kneel',3.6,1.9)],lamp_post(2.2,.32,AM,2.2,1.0));cl=('clock',1.5,2,lambda p,h:[p('y_clock',.75)]);tr=('trough',2.6,2,lambda p,h:[p('y_trough',1.3)],lamp_post(1.7,.24,AM,1.3,.9));lp=('lamp',1.3,2,lambda p,h:[p('y_lamp',.65)],lamp_post(2.0,.38,AM,.6,.9))
     qu=('queue',3.0,3,lambda p,h:[p('y_queue',1.4,1.2),p('y_clock',2.6)]);kp=('keep',2.2,3,lambda p,h:[p('y_keeper',1.1)],lamp_post(2.0,.26,AM,1.1,1.1));tw=('twin',6.2,3,lambda p,h:[p('y_keeper',1.0),p('y_trough',3.1),p('y_keeper',5.2)],lamp_post(2.4,.28,AM,3.1,1.1))
     halls(s,[gt,cl,tr,lp,qu,kp,tw],[cl,lp,tr],cov=.54)
-    rest(s,[[('y_kneel',-.8,0),('y_kneel',.8,.4),lambda s,x,y:drift(s,(('a',x,y,4.4,3.6),))],[('y_funnel',0,0),glow_pt(2.0,.34,AM)],[('y_lamp',0,0),glow_pt(2.0,.38,AM)],[('y_trough',0,0)]],[[('y_lamp',0,0),glow_pt(2.0,.38,AM)],[('s_sand',0,0)],[('y_clock',0,0)],[('y_kneel',0,0)]]);return s
+    rest(s,[[('y_kneel',-.8,0),('y_kneel',.8,.4),lambda s,x,y:drift(s,(('a',x,y,4.4,3.6),))],[('y_funnel',0,0),glow_pt(2.0,.34,AM)],[('y_lamp',0,0),glow_pt(2.0,.38,AM)],[('y_trough',0,0)]],[[('y_lamp',0,0),glow_pt(2.0,.38,AM)],[('s_sand',0,0)],[('y_clock',0,0)],[('y_kneel',0,0)]]);s.sights([],[[('y_lamp',0,0),glow_pt(2.0,.38,AM)],[('y_clock',0,0)],[('y_trough',0,0)],[('s_sand',0,0)]],6.2);return s
 # ── 빼앗긴 시간: 일곱 명령의 방, 모든 모래가 같은 쪽으로 흐른다 ──────────────────────────
 SEVEN=dict(over=(67.5,50.5,'c'),forget=(38.5,49.5,'b'),bind=(12.5,48.5,'a'),addict=(38.5,96.5,'c'),comp=(41,31.5,'a'),opt=(65,31.5,'b'),save=(87,31.5,'a'))
 def kair05():
     s=Wide('kair05','p5h',53,most={'t_glass':10,'t_sign':12,'t_lamp':14,**{'t_'+k:1 for k in SEVEN},'y_funnel':4,'s_sand':8,'s_sandb':9,'y_kneel':8},cap=0x3a2f24,apron=[0,0,100,104,-.5,.03,1.12],**KAI,hue=[1.043,1.003,0.843],tone={'floor':[1.62,1.50,1.12],'wall':[1.62,1.48,1.12],'cap':[1.12,1.04,0.82]});z=s.z
     for k,(x,y,c) in SEVEN.items():
-        emb(s,'p5-zone-'+c,x,y,4.6,{'a':AM,'b':CY,'c':CU}[c],.16);a,b=up(x,y,2.3);pick(s,a,b,[('t_'+k,0,0),glow_pt(2.6,.36,{'a':AM,'b':CY,'c':CU}[c])],3)
+        x,y=inner(s,x,y,4.6);emb(s,'p5-zone-'+c,x,y,4.6,{'a':AM,'b':CY,'c':CU}[c],.16);a,b=up(x,y,2.3);pick(s,a,b,[('t_'+k,0,0),glow_pt(2.6,.36,{'a':AM,'b':CY,'c':CU}[c])],3)
     for d,x,y in s.pits(2):
         cx,cy,r=sky(s,x,y,'p5-swirl',AM,.1)
         for dx,dy in((-r-2.0,-r-1.4),(r+1.6,-r-1.0),(-r-1.0,r+1.6)):s.near(cx+dx,cy+dy,[('t_glass',0,0),glow_pt(2.4,.34,AM)],2.4)
@@ -97,7 +109,7 @@ def kair05():
     gl=('glass',2.4,2,lambda p,h:[p('t_glass',1.2)],lamp_post(2.2,.32,AM,1.2,1.1));sg=('sign',1.8,2,lambda p,h:[h('t_sign',.9,-.05)],lamp_post(1.6,.24,WM,.9,.7));lp=('lamp',1.2,2,lambda p,h:[p('t_lamp',.6)],lamp_post(2.0,.38,AM,.6,.9))
     sl=('signs',4.8,2,lambda p,h:[h('t_sign',.9,-.05),p('t_lamp',2.4),h('t_sign',3.9,-.05)],lamp_post(2.0,.36,AM,2.4,.9));kn=('kneel',2.8,4,lambda p,h:[p('y_funnel',.9),p('y_kneel',2.1,1.9)],lamp_post(1.8,.28,AM,.9,1.0));sd=('sand',2.4,2,lambda p,h:[p('s_sand',1.2,.8)])
     halls(s,[gl,sg,lp,sl,kn,sd],[lp,sg,sd],cov=.52)
-    dr=lambda s,x,y:drift(s,(('a',x,y,4.0,3.2),));rest(s,[[('t_glass',0,0),glow_pt(2.3,.34,AM)],[('y_kneel',0,0),dr],[('t_lamp',0,0),glow_pt(2.0,.38,AM)],[('s_sand',0,0),dr]],[[('t_lamp',0,0),glow_pt(2.0,.38,AM)],[('s_sandb',0,0),dr]]);return s
+    dr=lambda s,x,y:drift(s,(('a',x,y,4.0,3.2),));rest(s,[[('t_glass',0,0),glow_pt(2.3,.34,AM)],[('y_kneel',0,0),dr],[('t_lamp',0,0),glow_pt(2.0,.38,AM)],[('s_sand',0,0),dr]],[[('t_lamp',0,0),glow_pt(2.0,.38,AM)],[('s_sandb',0,0),dr]]);return dull(s,('s_sand','s_sandb'),SANDK)
 # ── 닫힌 층의 명령 → 무너진 폐허 → 시간의 숲 ─────────────────────────────────────
 def kair06():
     s=Auto('kair06','p5f',54,most={'y_keeper':10,'f_tree':20,'f_dead':46,'f_stump':12,'f_arch':6,'f_lamp':22,'f_gear':10,'f_ruin':12,'f_fern':64,'n_ctrl':8,'y_lamp':8,'s_sand':4},cap=0x2f332d,**KAI,hue=[0.954,1.034,0.799],tone={'floor':[1.56,1.66,1.26],'wall':[1.52,1.58,1.24],'cap':[1.02,1.10,0.88]});z=s.z
@@ -146,7 +158,9 @@ def kair07():
 def kair08():
     s=Auto('kair08','p5n',56,most={'n_gate':3,'n_soma':6,'n_brain':14,'n_chair':8,'n_node':20,'n_ctrl':8},cap=0x2a2636,**KAI,hue=[1.005,0.955,1.428],tone={'floor':[1.44,1.34,1.98],'wall':[1.44,1.30,1.94],'cap':[1.04,0.98,1.34]});z=s.z
     def pool(s,x,y):z.decal(A+'p5-abyss.webp',x-2.7,y-2.7,x+2.7,y+2.7,z=3,a=.92);glow_at(z,x,y,3.4,.44,CY)
-    for x,y in((63.0,49.0),(39.0,92.0),(68.5,14.0),(36.5,46.5),(62.0,68.5),(12.0,89.5),(86.5,28.5),(52.0,27.5)):s.near(x,y,[('n_soma',0,0),pool],3.4)
+    for x,y in((63.0,49.0),(39.0,92.0),(68.5,14.0),(36.5,46.5),(62.0,68.5),(12.0,89.5),(86.5,28.5),(52.0,27.5)):
+        q=s.near(x,y,[('n_soma',0,0),pool],3.4)
+        if q:s.keep.append((*q,3.1))   # 세포체 둘레는 비운다
     s.near(86.6,48.0,[('n_gate',0,0),glow_pt(3.0,.32,CY)],3);s.near(65.0,45.0,[('n_gate',0,0),glow_pt(3.0,.32,CY)],3.4);s.near(17.6,29.0,[('n_gate',0,0),glow_pt(2.6,.28,CY)],3)
     for x,y in((64.5,51.5),(11.5,51.5),(65,71.5),(10,71.5),(14.5,92.5),(63.5,92.5),(41,94.5),(38.5,49.5),(88,31.5),(70.5,16.5),(37.5,10.5),(54,30),(37.5,30)):
         z.decal(A+'p5-nerve.webp',x-4.8,y-4.8,x+4.8,y+4.8,z=2,a=.78);a,b=up(x,y,2.4)
@@ -238,7 +252,7 @@ def restKairo():
     for r in s.rooms:s.fill(r[1:],[ck,lp,dn,sh,bn,rs],cover=.55,cap=5)
     s.solo(s.all(),[[('t_lamp',0,0),glow_pt(2.0,.40,WM)],[('z_dune',0,0)],[('z_clocks',0,0),glow_pt(1.8,.30,WM)]],8,sep=4.6,lim=0)
     for i,p in enumerate(z.d['props']):   # 금빛 모래만은 제 색(지역 거르개가 잿빛으로 눌러 버린다)
-        if p[0]=='z_dune':z.d['props'][i]=[*p[:3],{**(p[3] if len(p)>3 else {}),'f':'saturate(1.5) hue-rotate(10deg) brightness(1.08)'}]
+        if p[0]=='z_dune':z.d['props'][i]=[*p[:3],{**(p[3] if len(p)>3 else {}),'f':'saturate(1.15) hue-rotate(8deg) brightness(1.02)'}]
     return s
 ALL=dict(kair01=kair01,kair04=kair04,kair05=kair05,kair06=kair06,kair07=kair07,kair08=kair08,kair09=kair09,kair10=kair10,kair02=kair02,kair03=kair03,restKairo=restKairo)
 if __name__=='__main__':
