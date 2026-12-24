@@ -54,7 +54,7 @@ const css=[
  [H+'.x2069off','opacity:0!important;visibility:hidden!important;transition:opacity .4s ease,visibility 0s .4s!important'],
  [PC+'footer:hover .x2069off','opacity:1!important;visibility:visible!important;transition:opacity .2s ease!important'],
  // ── 지역 이름 카드(R2066 불러오는 화면의 이름과 같은 자리·크기) ──
- [H+'#stage #banner',`position:absolute!important;inset:auto 4vw calc(15.5vh - var(--x2069b,0px)) max(5.2vw,calc(env(safe-area-inset-left) + 16px))!important;width:auto!important;max-width:none!important;margin:0!important;padding:0!important;transform:none!important;background:none!important;border:0!important;text-align:left!important;pointer-events:none;opacity:0!important;transition:opacity .8s ease!important;z-index:21`],
+ [H+'#stage #banner',`position:absolute!important;inset:auto 4vw max(10px,calc(15.5vh - var(--x2069b,0px))) max(5.2vw,calc(env(safe-area-inset-left) + 16px))!important;width:auto!important;max-width:none!important;margin:0!important;padding:0!important;transform:none!important;background:none!important;border:0!important;text-align:left!important;pointer-events:none;opacity:0!important;transition:opacity .8s ease!important;z-index:21`],
  [H+'#stage #banner.x-on','opacity:1!important;transition:opacity .6s ease!important'],[H+'#stage #banner.x-now','transition:none!important'],
  [H+'#banner>.x-nm',`display:block;color:#fbf1dd;font:400 clamp(46px,7.4vw,124px)/1.02 ${INK};letter-spacing:.01em;text-shadow:0 4px 22px #000,0 0 60px #000a;word-break:keep-all`],
  [H+'#banner>.x-nm.x-plain',`font:700 clamp(30px,4.4vw,72px)/1.2 ${SERIF}`],
@@ -68,6 +68,11 @@ const css=[
  [H+'body.x2069name #stage #mob3dTipR1780','opacity:0!important;transition:none!important'],
  // ── 음악 쪽지·이야기 글상자 ──
  [H+'#r1141Narr,'+H+'#r1141Narr :is(.n,.t),'+H+'#hint,'+H+'#toast',`font-family:${SERIF}!important`],
+ // 기술 이름·적 이름표·작은 지도 글(숫자와 키 글자는 읽기 쉬운 원래 글꼴로)
+ [PC+':is(.skill .label,#autoLabel,#manualBonusR274)',`font-family:${SERIF}!important;font-weight:700!important`],[H+'#miniLabel',`font:400 11px/1.35 ${SERIF}!important`],
+ [H+'#phase1-labels>*',`font-family:${SERIF}!important;font-size:11px!important;font-weight:700!important`],
+ // 넓은 화면(R420)을 끈 배치의 알림 띠: 푸른 막대 대신 위·아래 띠와 같은 어둠
+ [PC.trim()+':not(.r420-focus) #noticeShelfR63R2',`background:linear-gradient(rgba(${DK},.9),rgba(${DK},.96))!important;border:0!important;box-shadow:none!important`],
  // ── 휴대폰 ──
  [MO+'#mobileSettingsR63,'+MO+'#mob3dSwitchR1780',`background:rgba(20,17,15,.66)!important;border:1px solid rgba(147,124,84,.42)!important;border-radius:1px!important;color:#dccfb4!important;font-family:${SERIF}!important`],
  [MO+'#noticeShelfR63R2',`border:0!important;background:linear-gradient(rgba(${DK},.97),rgba(${DK},1))!important`],

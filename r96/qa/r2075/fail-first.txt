@@ -6,3 +6,9 @@ FAIL pc 2D/3D 말풍선은 평소에 보이고 명조 [1,"\"Malgun Gothic\", \"A
 FAIL pc 이름 카드가 떠 있는 동안 말풍선은 물러남 [1,"\"Malgun Gothic\", \"Apple SD Gothic Neo\", sans-serif","rgba(0, 0, 0, 0)"]
 FAIL pc 서사 창 뒤로 말풍선이 삐져나오지 않음 [1,"\"Malgun Gothic\", \"Apple SD Gothic Neo\", sans-serif","rgba(0, 0, 0, 0)"]
 R2075 browser 10/13
+FAIL pc 기술 이름·적 이름표·작은 지도 글이 명조(11px 이상) [["label","\"Malgun Gothic\", \"Apple SD Got",11],["label","\"Malgun Gothic\", \"Apple SD Got",11],["autoLabel","\"Malgun Gothic\", \"Apple SD Got",11],["manualBonusR274","serif",11],["miniLabel","\"Malgun Gothic\", \"Apple SD Got",9],["적 이름표","\"Malgun Gothic\", \"Apple SD Got",14]]
+R2075 browser 15/16
+FAIL pc 옛 배치에서도 큰 이름이 잘리지 않음 {"nm":[384,456,64,388],"on":true,"bg":"linear-gradient(90deg, rgba(17, 26, 34, 0.95), rgba(32, 42, 48, 0.96), rgba(17, 26, 34, 0.95))rgba(0, 0, 0, 0)","bt":"1px","f":false}
+FAIL pc 옛 배치의 알림 띠도 푸른 막대가 아님 {"nm":[384,456,64,388],"on":true,"bg":"linear-gradient(90deg, rgba(17, 26, 34, 0.95), rgba(32, 42, 48, 0.96), rgba(17, 26, 34, 0.95))rgba(0, 0, 0, 0)","bt":"1px","f":false}
+FAIL pc 기술 이름·적 이름표·작은 지도 글이 명조(11px 이상) [["label","\"Malgun Gothic\", \"Apple SD Got",11],["label","\"Malgun Gothic\", \"Apple SD Got",11],["autoLabel","\"Malgun Gothic\", \"Apple SD Got",11],["manualBonusR274","serif",11],["miniLabel","\"Malgun Gothic\", \"Apple SD Got",9],["적 이름표","\"Malgun Gothic\", \"Apple SD Got",14]]
+R2075 browser 15/18
