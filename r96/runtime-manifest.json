@@ -34789,23 +34789,23 @@
     },
     {
       "path": "assets/r1590/samong-p-boss-core-root.glb",
-      "bytes": 985220,
-      "sha256": "1064d9216111a4de882b2f678c9f5c27e2ff0aa234c325b54c87675e34341553"
+      "bytes": 985108,
+      "sha256": "a858126690fb00ecf1a0075f6056d801ac356d9e33236836faa96d40d153e15c"
     },
     {
       "path": "assets/r1590/samong-s01-boss-suture-lady.glb",
-      "bytes": 733020,
-      "sha256": "4c4fbf2a0d53331c70db1d81ce9848feb1d2bb584858f72ba7c4db84c249ae13"
+      "bytes": 738252,
+      "sha256": "4a383dc7fd00258e720bf7cac7c7db8c808d49bce738204dc7b54530ecb094da"
     },
     {
       "path": "assets/r1590/samong-s02-boss-patroller.glb",
-      "bytes": 393116,
-      "sha256": "934ca7a5b29021961f5c215588e5a3cbadfa8fcd5cf8c2c63f1732c0c521c4d0"
+      "bytes": 403300,
+      "sha256": "062ad5bb7ae2c3699812fd1f3e7374213bf1b930bfffb5bd95560cbb8216897a"
     },
     {
       "path": "assets/r1590/samong-s03-boss-black-loop.glb",
-      "bytes": 738308,
-      "sha256": "d4c896271c910ef5d06dad325434ffb1b74d3d818ba2eeb1ac1839ad55def168"
+      "bytes": 746948,
+      "sha256": "ee99c315ebe5ae9fbd83cd7278ccc0cf11e16cf1eb0cd008b602b7447d86bdd1"
     },
     {
       "path": "assets/r1590/samong-s07-boss-persona-hwando.glb",
@@ -90584,8 +90584,8 @@
     },
     {
       "path": "boss3d-atelier-r1590.js",
-      "bytes": 122182,
-      "sha256": "436e6d24d5529bb0b4a1bf43d2804d883cf5db2fec821a58ed4504d531d13cf7"
+      "bytes": 122197,
+      "sha256": "87dffb2c88317279b5900c479ce3c2f72281db40ed81b5da521453b46374468e"
     },
     {
       "path": "boss3d-kinds-a.js",
@@ -90609,8 +90609,8 @@
     },
     {
       "path": "boss3d-kinds-e.js",
-      "bytes": 3368,
-      "sha256": "6b4ff094cd1ea7b7540ab452a4125901138a7088aa7488235c5bbfd1ed20713a"
+      "bytes": 3372,
+      "sha256": "b70bc84bf044fc15bed5c2100973353080af83755b206801472737f95e866eb5"
     },
     {
       "path": "boss72-motion-r1342.js",
@@ -94564,7 +94564,7 @@
     }
   ],
   "fileCount": 18912,
-  "totalBytes": 2564853670,
+  "totalBytes": 2564877633,
   "webHTMLSha256": "8e701c509f5387d4608f44fa0355b97528114ab192163328400a79c1fdc273ec",
   "largest": [
     {
