@@ -37584,8 +37584,8 @@
     },
     {
       "path": "assets/r1808/mudback-spider.glb",
-      "bytes": 699560,
-      "sha256": "76b269481e65c51aa81b2a64fea39fd69f78adc46a4306445af4c806f6a977b9"
+      "bytes": 717640,
+      "sha256": "68e19b2ff5cc8311e32f3c2066bb94eeee5aec1ec52db4e791e432526a98e012"
     },
     {
       "path": "assets/r184/s06/index.json",
@@ -92419,7 +92419,7 @@
     }
   ],
   "fileCount": 18483,
-  "totalBytes": 2510384750,
+  "totalBytes": 2510402830,
   "webHTMLSha256": "fd90f7afb4da46819bfdda978338d8ea6f6f0a81c5bcd832dbf3b8b62d2540a7",
   "largest": [
     {

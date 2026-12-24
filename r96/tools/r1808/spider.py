@@ -60,7 +60,7 @@ def flakes(o,H,W,hm,wm,r):
     md=np.median(o.reshape(-1,3),0);o=o*.42+md*.58
     line=np.clip(1-w/.0050,0,1);lip=np.clip(1-np.abs(w-.011)/.006,0,1)*.12;return o*(k*(1-.70*line)+lip)[...,None]
 P_mud=lambda g=1.,rim=.35:Paint(['mud1','mud3'],len_=.40,wid=.17,grain=.05,gain=g*.86,rim=rim,rimw=.010,fn=flakes)
-P_wall=lambda g=1.:Paint(['wall1','wall2','wall1'],len_=.20,wid=.16,grain=.07,line=.35,gain=g,rim=.35,rimw=.008)
+P_wall=lambda g=1.:Paint(['wall1','wall2','wall1'],tint=(1.08,.98,.88),sat=1.1,len_=.20,wid=.16,grain=.07,line=.35,gain=g,rim=.35,rimw=.008)
 P_str=lambda g=1.:Paint(['strH1','strH2'],len_=.26,wid=.46,grain=.05,gain=g,rim=.30,rimw=.008)
 P_belly=lambda g=1.:Paint('belly',len_=.30,wid=.14,grain=.08,line=.3,gain=g)
 P_fur=lambda g=1.:Paint(['fur2','crown'],len_=.17,wid=.09,grain=.08,line=.5,gain=g)
@@ -86,7 +86,7 @@ def wash(col):
         return o*(.84+.30*b+.16*np.clip(1-e/.16,0,1)-.42*np.clip((e-.84)/.16,0,1))[...,None]
     return f
 for n_,(y0,y1,a0,b0,a1,b1) in enumerate(LAY):
-    cz=-.03-.012*n_;col,gg=SC[n_];pt=Paint(['strH1','strH2'],len_=.13,wid=.50,grain=.06,gain=gg*.96,rim=.45,rimw=.010,line=.10,fn=wash(col))
+    cz=-.03-.012*n_;col,gg=SC[n_];pt=Paint(['strH1','strH2'],len_=.13,wid=.50,grain=.06,gain=gg*1.06,sat=1.12,rim=.45,rimw=.010,line=.10,fn=wash(col))
     skin([ring(y1+.012,.0,cz,a1*.82,b1*.82,nu,30+n_,.03,tl),ring(y1,.0,cz,a1,b1,nu,30+n_,.04,tl),ring(lerp(y0,y1,.5),0,cz,(a0+a1)/2*1.03,(b0+b1)/2*1.03,nu,30+n_,.05,tl),ring(y0+.004,0,cz,a0*1.02,b0*1.02,nu,40+n_,.13,tl),ring(y0+.018,0,cz,a0*.86,b0*.86,nu,40+n_,.06,tl)],Wm,pt,(0,.50+.055*n_,-.03),'strata')
 def terrace(cx,cz,a,b,y,h,sd,nu=28,tilt=0.,dome=.012,arc=None,drop=.55,g=1.):
     """갈라진 흙 윗면 + 무너진 절벽 + 처마처럼 나온 들쭉날쭉한 끝"""
@@ -105,7 +105,7 @@ def terrace(cx,cz,a,b,y,h,sd,nu=28,tilt=0.,dome=.012,arc=None,drop=.55,g=1.):
     M.add(P,Wt,P_mud(g,.5),np.tile(Y,(m,9,1)),dens=1.15,tag='top')
     fl=np.where(np.arange(nu+1)%2==0,.045,-.055)*(.6+.8*r.rand(nu+1));fl[-1]=fl[0]
     def ff(f,dy,q,jit=0.):p=rr(f,dy,jit);c_=np.array([cx,0,cz]);d=(p-c_)*[1,0,1];p=p+d*(fl*q)[:,None];p[-1]=p[0];return p
-    skin([rr(1.03,0),rr(1.05,-.018),ff(.965,-.034,.6),ff(1.02,-h*.42,1.),ff(1.15,-h*.76,1.2),ff(1.34,-h,1.5,h*drop)],Wt,P_wall(.80*g),c,'cliff')
+    skin([rr(1.03,0),rr(1.05,-.018),ff(.965,-.034,.6),ff(1.02,-h*.42,1.),ff(1.15,-h*.76,1.2),ff(1.34,-h,1.5,h*drop)],Wt,P_wall(.95*g),c,'cliff')
 terrace(-.055,-.120,.270,.215,1.055,.30,3,nu=36,tilt=-.05,g=1.0)
 terrace(.050,.110,.235,.150,.950,.22,5,nu=30,tilt=.10,g=.97)
 terrace(-.240,.085,.110,.115,.880,.17,11,nu=20,tilt=.16,g=.95)
