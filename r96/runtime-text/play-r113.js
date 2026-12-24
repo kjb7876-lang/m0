@@ -105,7 +105,8 @@ function heroFace(){const t=now();const swinging=finite(player.attackAnim)>0||fi
 const parts=[];const MAXP=()=>lowFx()?70:180;
 function add(p){if(parts.length>=MAXP())parts.shift();parts.push(p);stats.particles++;}
 const DUST=[[118,100,82],[176,158,128]],STONE=[[96,90,84],[170,160,148]];
-function dustAt(x,y,k=1){add({kind:'dust',x:x+(Math.random()-.5)*.18,y:y+(Math.random()-.5)*.18,z:0,vx:(Math.random()-.5)*.25,vy:(Math.random()-.5)*.25,vz:.25,age:0,life:.55+Math.random()*.25,size:.32*k,col:DUST});stats.dust++;}
+/* R1682: 흙·눈·모래·물바닥에서는 그 재질이 대신 인다(true 면 거기서 그린다) */const groundR1682=(x,y,k)=>{try{const A=window.__STORYWORLD_GROUND_ANSWER_R1682__;return !!(A&&A.step(x,y,k));}catch(_){return false;}};
+function dustAt(x,y,k=1){if(groundR1682(x,y,k)){stats.dust++;return;}add({kind:'dust',x:x+(Math.random()-.5)*.18,y:y+(Math.random()-.5)*.18,z:0,vx:(Math.random()-.5)*.25,vy:(Math.random()-.5)*.25,vz:.25,age:0,life:.55+Math.random()*.25,size:.32*k,col:DUST});stats.dust++;}
 function debrisAt(x,y,n,col=STONE){for(let i=0;i<n;i++){const a=Math.random()*TAU,s=.8+Math.random()*1.4;add({kind:'chip',x,y,z:.25+Math.random()*.3,vx:Math.cos(a)*s,vy:Math.sin(a)*s,vz:2+Math.random()*2.2,age:0,life:1.1+Math.random()*.5,size:.07+Math.random()*.06,col,spin:Math.random()*TAU,bounces:0});stats.debris++;}}
 function popAt(x,y,big=false,col=[255,184,96]){add({kind:'pop',x,y,z:.35,vx:0,vy:0,vz:0,age:0,life:big?.5:.36,size:big?1.05:.7,col:[col,[255,240,200]]});
  for(let i=0;i<(big?5:3);i++)add({kind:'smoke',x:x+(Math.random()-.5)*.3,y:y+(Math.random()-.5)*.3,z:.2,vx:(Math.random()-.5)*.4,vy:(Math.random()-.5)*.4,vz:.5,age:0,life:.7+Math.random()*.3,size:big?.7:.5,col:DUST});
