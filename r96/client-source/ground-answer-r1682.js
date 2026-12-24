@@ -54,14 +54,16 @@ function answer(r,e,x,y){if(!prefs.on||!r||r.skip||!r.o||!/stone/.test(String(r.
  const row=G(()=>PX().meta()[name],null);if(!row||!image(DIR+row.file)){stats.waiting++;return r;}
  if(hitRoom!==h){hitRoom=h;hits.length=0;}sweep();if(hits.length>=HITS)hits.shift();
  hits.push({name,x,y,at:T(),rate:fin(r.o.rate)?r.o.rate:1,flip:!!r.o.flip,k:size*big,solid:!POWDER.includes(m)});stats.slams++;if(e&&!e.boss&&e.attack&&typeof e.attack==='object')took.add(e.attack);/* R98 의 꽃 불꽃이 이 한 방에서만 쉰다(보스는 그대로) */return{...r,skip:true};}
-const rowOf=h=>G(()=>PX().meta()[h.name],null),frameOf=(h,row)=>Math.floor((T()-h.at)*(row.fps||15)*h.rate);
+/* R1684: 다른 파일이 고른 시트를 같은 방식으로(몸 뒤에 세워 방의 빛을 받게) 한 번 세운다. k = 시트 1px 이 영웅 키의 몇 배인가, lift = 발에서 띄운 높이(영웅 키의 배수), from = 시작 칸 */
+function raise({row,path,x,y,k,lift=0,flip=false,solid=true,from=0}){if(!prefs.on||!row||!fin(x+y+k)||!image(path))return false;const h=G(()=>room,null);if(hitRoom!==h){hitRoom=h;hits.length=0;}sweep();if(hits.length>=HITS)hits.shift();hits.push({name:path,row,path,x,y,at:T()-from/(row.fps||15),rate:1,flip:!!flip,px:k,lift,solid});return true;}
+const rowOf=h=>h.row||G(()=>PX().meta()[h.name],null),frameOf=(h,row)=>Math.floor((T()-h.at)*(row.fps||15)*h.rate);
 function sweep(){for(let i=hits.length-1;i>=0;i--){const row=rowOf(hits[i]),f=row?frameOf(hits[i],row):-1;if(!(f>=0&&f<row.frames))hits.splice(i,1);}}
 /* 깊이 자리: 영웅과 두 칸 안의 살아 있는 몸 모두보다 카메라에서 먼 곳. 벽이 있으면 그 앞까지만 물러난다 */
 function behind(x,y){let low=x+y;const near=e=>{if(e&&fin(e.x+e.y)&&e.x+e.y<low&&Math.hypot(e.x-x,e.y-y)<=NEAR_BODY)low=e.x+e.y;};G(()=>near(player));G(()=>{for(const e of room.enemies)if(e.hp>0)near(e);});
  let d=Math.min(NEAR_BODY,(x+y-low)/2+.06);while(d>.06&&G(()=>blocked(x-d,y-d,.05,room),false))d-=.1;d=Math.max(.02,d);return{x:x-d,y:y-d};}
 function paintHits(){if(!hits.length||!prefs.on||G(()=>room,null)!==hitRoom)return;sweep();const H=heroPx(),A=Math.max(0,Math.min(1,G(()=>window.__STORYWORLD_HIT_TRANSLUCENT_R1271__.level(),.666)));
- for(const h of hits){const row=rowOf(h),path=DIR+row.file,im=image(path);if(!im)continue;const n=frameOf(h,row),[fw,fh]=row.frame,[px,py]=row.pivot,z=H*h.k*1.9/fh,q=project(h.x,h.y),at=behind(h.x,h.y),real=REAL[path]||ALIAS[path]||path/* 별칭을 푼 진짜 경로라야 '몸'으로 적힌다 */;
-  const draw=()=>{ctx.save();try{ctx.globalAlpha*=h.solid?Math.min(1,A*SOLID):A;ctx.translate(q.x,q.y);ctx.scale(h.flip?-z:z,z);ctx.drawImage(im,(n%row.columns)*fw,Math.floor(n/row.columns)*fh,fw,fh,-px,-py,fw,fh);}finally{ctx.restore();}};
+ for(const h of hits){const row=rowOf(h),path=h.path||DIR+row.file,im=image(path);if(!im)continue;const n=frameOf(h,row),[fw,fh]=row.frame,[px,py]=row.pivot,z=h.px?H*h.px:H*h.k*1.9/fh,q=project(h.x,h.y),at=behind(h.x,h.y),real=REAL[path]||ALIAS[path]||path/* 별칭을 푼 진짜 경로라야 '몸'으로 적힌다 */;
+  const draw=()=>{ctx.save();try{ctx.globalAlpha*=h.solid?Math.min(1,A*SOLID):A;if(row.filter)ctx.filter=row.filter;ctx.translate(q.x,q.y-H*(h.lift||0));ctx.scale(h.flip?-z:z,z);ctx.drawImage(im,(n%row.columns)*fw,Math.floor(n/row.columns)*fh,fw,fh,-px,-py,fw,fh);}finally{ctx.restore();}};
   if(typeof ctx.scope==='function')ctx.scope({id:'r1682:slam:'+h.at+':'+h.x.toFixed(2),kind:'prop',sourcePath:real,bodyPath:real,x:at.x,y:at.y,alive:true,renderHeight:0,groundAligned:false,r448:true},draw);else draw();}}
 function wrapRoute(){const A=window.__STORYWORLD_MELEE_HITFX_R1340__;if(!A||typeof A.route!=='function'||A.r1682)return;
  window.__STORYWORLD_MELEE_HITFX_R1340__=Object.freeze({...A,r1682:true,route(e,n,x,y,o){const r=A.route(e,n,x,y,o);try{return answer(r,e,x,y);}catch(err){fail(err);return r;}}});}
@@ -93,6 +95,6 @@ function warm(){const h=G(()=>room,null);if(!prefs.on||!h)return;const t=T();if(
 try{if(typeof tick==='function'){const base=tick;tick=function(...a){const r=base.apply(this,a);try{warm();}catch(e){fail(e);}return r;};}}catch(e){fail(e);}
 function set(v){prefs.on=(v&&typeof v==='object'?v.on:v)!==false;if(!prefs.on)pool.length=hits.length=0;try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return{...prefs};}
 try{window.__STORYWORLD_STORY_TONE_R1671__?.addToggle?.('groundR1682','바닥 재질대로 튀는 흙·눈·물·나무',()=>prefs.on,v=>set({on:v}));}catch(e){fail(e);}
-window.__STORYWORLD_GROUND_ANSWER_R1682__=Object.freeze({revision:REV,KEY,TILE,REGION,FAMILY,MATS,set,matOf,step,took:a=>!!a&&typeof a==='object'&&took.has(a),wrapRoute,sheet:m=>MATS[m]!==undefined?fileOf(m):null,
+window.__STORYWORLD_GROUND_ANSWER_R1682__=Object.freeze({revision:REV,KEY,TILE,REGION,FAMILY,MATS,set,on:()=>prefs.on,raise,matOf,step,took:a=>!!a&&typeof a==='object'&&took.has(a),wrapRoute,sheet:m=>MATS[m]!==undefined?fileOf(m):null,
  inspect:()=>({revision:REV,on:prefs.on,material:matOf(),steps:alive(),hits:(sweep(),hits.map(h=>({...h}))),stats:{...stats},lastError})});
 })();
