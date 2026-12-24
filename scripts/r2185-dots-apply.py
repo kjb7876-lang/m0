@@ -25,7 +25,7 @@ def _join(C):
     return out
 def _bbox(c): return c.getchannel('A').point(lambda v: 255 if v > 40 else 0).getbbox()
 
-def blank_face(c, strength=1.0, lift=1.12, floor=(168, 163, 157), box=None, lthr=70):
+def blank_face(c, strength=1.0, lift=1.12, floor=(168, 163, 157), box=None, lthr=70, front=False):
     """순찰자(최종본: 눈도 코도 입도 없는 희고 평평한 얼굴): 머리 높이의 살색(R-B>=8)을 희고 평평하게 덮는다. 앞머리·옷은 그대로.
     QA 2차: ① 앞머리 아래 눈빛 점은 가운데값 필터로 지움 ② 턱 아래 목은 얼굴보다 22% 어둡게(턱선 분리) ③ box=(x0,y0,x1,y1) 이면 그 안만(쓰러지는 죽음 칸: 머리가 낮고 앞으로 나옴)"""
     a = np.asarray(c).astype(np.float32); body = a[..., 3] > 40
@@ -42,14 +42,22 @@ def blank_face(c, strength=1.0, lift=1.12, floor=(168, 163, 157), box=None, lthr
     L = a[..., 0] * .299 + a[..., 1] * .587 + a[..., 2] * .114
     skin = zone & body & (L > (lthr if not box else 50)) & ((a[..., 0] - a[..., 2]) >= 8)
     mk = Image.fromarray((skin * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.MinFilter(5))
+    if box:  # 죽음 칸: 가장자리 톱니를 둥글게(닫기 9px + 번짐 3px 문턱)
+        mk = Image.fromarray((skin * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.MinFilter(9)).filter(ImageFilter.GaussianBlur(3)).point(lambda v: 255 if v > 128 else 0)
     m = (np.asarray(mk) > 127) & body
     if m.sum() < 30: return c
     w = np.asarray(Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.6))).astype(np.float32) / 255 * strength
     bl = np.asarray(Image.fromarray(a[..., :3].astype(np.uint8)).filter(ImageFilter.GaussianBlur(5))).astype(np.float32)
     med = np.median(a[m][:, :3], axis=0); flat = np.maximum(med, floor)
     tgt = np.clip((.35 * bl + .65 * flat) * lift, 0, 255)
-    if chin is not None:  # 턱 아래 목 그림자(2px 비탈)
+    if chin is not None and not front:  # 턱 아래 목 그림자(2px 비탈) — 옆 칸
         yy = np.arange(CELL, dtype=np.float32)[:, None]; k = 1 - .22 * np.clip((yy - chin) / 2, 0, 1); tgt = tgt * k[..., None]
+    elif front and chin is not None:  # 정면 칸: 그늘 시작을 앞머리 끝~옷깃 사이 62% 높이, 가운데가 처진 U자, 3~4px 번짐
+        rows = np.where(m.any(1))[0]; my0, mb0 = rows[0], rows[-1]; cols = np.where(m.any(0))[0]; xc, hw = (cols[0] + cols[-1]) / 2, max(8, (cols[-1] - cols[0]) / 2)
+        yy, xx = np.mgrid[0:CELL, 0:CELL].astype(np.float32); base = my0 + .62 * (mb0 - my0); d = .10 * (mb0 - my0)
+        ys0 = base + d * (1 - np.clip((xx - xc) / hw, -1, 1) ** 2)
+        sh = (yy > ys0).astype(np.float32); sh = np.asarray(Image.fromarray((sh * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(3.5))).astype(np.float32) / 255
+        tgt = tgt * (1 - .22 * sh)[..., None]
     out = a.copy(); out[..., :3] = a[..., :3] * (1 - w[..., None]) + tgt * w[..., None]
     # 눈빛 점: 얼굴 윗선 둘레 띠에서 작은 밝은 점을 가운데값으로 눌러 지움
     my = np.where(m.any(1))[0][0]; band = zone & body & ~m; band[:max(0, my - 18)] = False; band[my + 3:] = False
@@ -61,8 +69,8 @@ DEATH_BOX = {2: (286, 292, 342, 346), 3: (310, 418, 356, 466)}  # 쓰러지는 �
 def death_face(im):
     cs = _cells(im, 6)
     return _join([blank_face(c) if i in (0, 1) else blank_face(c, box=DEATH_BOX[i]) if i in DEATH_BOX else c for i, c in enumerate(cs)])
-def face_sheet(n, only=None):
-    return lambda im: _join([blank_face(c) if (only is None or i in only) else c for i, c in enumerate(_cells(im, n))])
+def face_sheet(n, only=None, front=False):
+    return lambda im: _join([blank_face(c, front=front) if (only is None or i in only) else c for i, c in enumerate(_cells(im, n))])
 
 def brighten_top(c, amt=.14, depth=.6):
     """위쪽 결만 밝게(아래는 그대로): 몸 상자 위에서 depth 만큼 내려오며 amt → 0"""
@@ -96,7 +104,7 @@ for _k, _n in (('idle_side', 4), ('walk_side', 6), ('atk_side', 6), ('hit_side',
 FIX[('01', 'atk_up')] = chain(per_cell(6, {2: lambda c: stretch_up(c, 1.3), 3: lambda c: stretch_up(c, 1.3)}), bright_sheet(6))  # 위 공격 3·4칸 뿌리 30% 더 뻗게
 FIX[('01', 'atk_down')] = chain(per_cell(6, {3: lambda c: stretch_up(c, .82)}), bright_sheet(6))  # 정면 공격 4칸 솟구침 줄임
 for _k, _n in (('idle_side', 4), ('walk_side', 6), ('atk_side', 6), ('hit_side', 3), ('walk_down', 4), ('atk_down', 6)):
-    FIX[('03', _k)] = face_sheet(_n)  # 순찰자: 얼굴 비우기(최종본)
+    FIX[('03', _k)] = face_sheet(_n, front=_k.endswith('down'))  # 순찰자: 얼굴 비우기(최종본)
 FIX[('03', 'death_side')] = death_face
 MASSFEET = {('01', 'walk_down'), ('01', 'atk_down')}  # 정면 칸: 발 줄을 뻗은 뿌리 끝이 아니라 몸통 밑에
 

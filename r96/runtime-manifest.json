@@ -39894,8 +39894,8 @@
     },
     {
       "path": "assets/r2185/patroller/atk_down6.webp",
-      "bytes": 107440,
-      "sha256": "0bfca8ef1606bafbd7d0a01a3f1d270b53ad3546a85015d41a711b7be5ef4d04"
+      "bytes": 107424,
+      "sha256": "11e34d29b59d750fdc161970aa5f500c98bd69e012d2a90e956a2c8f7f0efe23"
     },
     {
       "path": "assets/r2185/patroller/atk_side6.webp",
@@ -39914,8 +39914,8 @@
     },
     {
       "path": "assets/r2185/patroller/death_side6.webp",
-      "bytes": 90394,
-      "sha256": "bd4fb10a542221ba3085aeca2d0e4459826769bd3b88109002efd654536ada2b"
+      "bytes": 90402,
+      "sha256": "b7f05fcf14ee7579247063dec4026b052b4a6667fdec57ef5a5684a55f42aa2b"
     },
     {
       "path": "assets/r2185/patroller/hit_side3.webp",
@@ -39929,8 +39929,8 @@
     },
     {
       "path": "assets/r2185/patroller/walk_down4.webp",
-      "bytes": 63974,
-      "sha256": "c378def0a1a7ff3ed456da7367d26e752ad93dd0a1f684ced396412e66ab5925"
+      "bytes": 63934,
+      "sha256": "5f16f3f81c2fc2d525a6ed347227b4a4929288f5cc1aea028a69768be0b50bfd"
     },
     {
       "path": "assets/r2185/patroller/walk_side6.webp",
@@ -94644,7 +94644,7 @@
     }
   ],
   "fileCount": 18928,
-  "totalBytes": 2560919676,
+  "totalBytes": 2560919628,
   "webHTMLSha256": "3af6322f4330e2a3af6277ca24e0c754c3f410ff97860e08b039ad5e2be52fca",
   "largest": [
     {
