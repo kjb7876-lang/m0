@@ -116,12 +116,15 @@ function act(s,t){const b=player;const cd=b.attackCD;if(!(cd>0)&&typeof basicAtt
  if(t>=s.next){for(let i=0;i<SLOTS.length;i++){const k=SLOTS[(s.rot+i)%SLOTS.length];if(t<(s.cd[k]||0))continue;const ok=k==='q'?tryQ(b):trySlot(b,k);if(ok){stats.casts[k]++;s.cd[k]=t+CD;s.next=t+SKILL_GAP;s.rot=(s.rot+i+1)%SLOTS.length;break;}}}
  clampCD(b,t);}
 function walk(a,dx,dy){try{if(typeof moveActor==='function')moveActor(a,dx,dy,.27);else{a.x+=dx;a.y+=dy;}}catch(e){fail(e);}}
-/* R2180: 적에게 사거리만큼 다가가 멈출 자리가 조종 영웅 몸 위면(적이 건너편일 때) 두 몸이 포개진 채 7초를 싸웠다 → 멈출 자리를 적과 잇는 선의 옆으로 APART 만큼 비킨 곳으로 바꾼다.
-   가까운 옆부터, 벽이면 반대 옆. 둘 다 막혔으면 null(예전 자리). */
-const APART=.8;
-function aside(o,s,tg,stop){const dx=tg.x-s.x,dy=tg.y-s.y,d=Math.hypot(dx,dy),k=d>stop?1-stop/d:0,rx=s.x+dx*k-o.x,ry=s.y+dy*k-o.y,rr=rx*rx+ry*ry;if(rr>=APART*APART)return null;
- let nx=-dy,ny=dx,l=Math.hypot(nx,ny);if(!(l>1e-6)){nx=s.ox;ny=s.oy;l=Math.hypot(nx,ny);if(!(l>1e-6)){nx=l=1;ny=0;}}nx/=l;ny/=l;let v=rx*nx+ry*ny;if(v<0||v===0&&nx*s.ox+ny*s.oy<0){nx=-nx;ny=-ny;v=-v;}
- const w=Math.sqrt(v*v+APART*APART-rr);for(const [m,q] of [[1,w-v],[-1,w+v]]){const x=o.x+rx+nx*m*q,y=o.y+ry+ny*m*q;if(!G(()=>wallAt(x,y,.3),false))return {x,y};}return null;}
+/* R2180: 적에게 사거리만큼 다가가 멈출 자리가 조종 영웅 몸 위면(적이 건너편일 때) 두 몸이 포개진 채 7초를 싸웠다.
+   비스듬한 화면이라 (x-y)가 좌우, (x+y)/2 가 앞뒤다 → 화면에서 몸 폭(SIDE)이나 몸 키(DEEP)만큼 떨어지는 자리 가운데, 적까지 멈출 거리 안이면서 가장 가까운 곳으로 간다.
+   한 번 닿으면 더 안 움직인다(그 자리는 이미 안 가린다). 벽으로 다 막혔으면 null(예전 자리). */
+const SIDE=1.2,DEEP=1.6,REACH=1.06,covers=(x,y)=>Math.abs(x-y)<SIDE&&Math.abs(x+y)/2<DEEP,hid=(x,y)=>x+y<0&&covers(x,y);/* hid: 몹 바로 뒤라 몹 몸에 가림 */
+function aside(o,s,tg,stop){let dx=s.x-tg.x,dy=s.y-tg.y;const d=Math.hypot(dx,dy),R=Math.min(d,stop),k=d>1e-6?R/d:0;if(!covers(tg.x+dx*k-o.x,tg.y+dy*k-o.y))return null;
+ if(d<=stop*REACH&&!covers(s.x-o.x,s.y-o.y)&&!hid(dx,dy))return {x:s.x,y:s.y};/* 이미 안 가리고 사거리(멈출 거리 ×1.06, 사거리의 95%) 안 */
+ const a0=d>1e-6?Math.atan2(dy,dx):Math.atan2(s.oy,s.ox);let best=null,bd=Infinity;
+ for(let m=REACH-.01;m>=.4;m-=.11){const r=stop*m;for(let i=0;i<=48;i++)for(const q of i?[1,-1]:[1]){const a=a0+q*i*Math.PI/48,x=tg.x+Math.cos(a)*r,y=tg.y+Math.sin(a)*r,c=Math.hypot(x-s.x,y-s.y)+(hid(x-tg.x,y-tg.y)?9:0);if(c<bd-1e-9&&!covers(x-o.x,y-o.y)&&!G(()=>wallAt(x,y,.3),false)){bd=c;best={x,y};}}}
+ return best;}
 function stepOne(s,t,dt){const o=s.owner,b=s.body;if(!b)return;
  if(fin(b.x)&&fin(b.y)&&Math.hypot(b.x-s.x,b.y-s.y)<6){s.x=b.x;s.y=b.y;}
  if(Math.hypot(s.x-o.x,s.y-o.y)>FOLLOW){const p=spot(o,Math.atan2(s.oy,s.ox));s.x=p.x;s.y=p.y;s.born=t;}
