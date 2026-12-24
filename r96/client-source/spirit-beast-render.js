@@ -4,6 +4,7 @@
   if (window.SpiritBeastRender) return;
 
   // The sheet is four 256px actor cells above four authored contact cells.
+  // thin marks a sheet whose last contact cell is only a few loose shards: its burst holds the full cell longer.
   // R1811b: art names a copy of the sheet whose dark body has a thin light rim (tools/r1811/rim.py).
   const looks = {
     phoenix:       { accent: '#f4a05d', size: 2.30, flying: true },
@@ -11,10 +12,10 @@
     drone:         { accent: '#79c9f1', size: 1.86, art: 'assets/r1811/drone-rim.webp' },
     'dart-frog':   { accent: '#76dab6', size: 1.82 },
     lamb:          { accent: '#e6d9a9', size: 1.90 },
-    mammoth:       { accent: '#c29be7', size: 2.52 },
-    'clock-rabbit':{ accent: '#b5e4fb', size: 1.94 },
-    tiger:         { accent: '#f26080', size: 2.20 },
-    chameleon:     { accent: '#ab5267', size: 1.96, art: 'assets/r1811/chameleon-rim.webp' },
+    mammoth:       { accent: '#c29be7', size: 2.52, thin: true },
+    'clock-rabbit':{ accent: '#b5e4fb', size: 1.94, thin: true },
+    tiger:         { accent: '#f26080', size: 2.20, thin: true },
+    chameleon:     { accent: '#ab5267', size: 1.96, thin: true, art: 'assets/r1811/chameleon-rim.webp' },
     thunderbird:   { accent: '#ff695d', size: 2.32, flying: true }
   };
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -205,7 +206,7 @@
         // The finisher opens on the full burst, never smaller than two bodies, and counts as a skill (R1475: at most
         // the player's effect opacity). Bodies inside it stay readable: they get the R1369 overlap cap of 0.3 instead.
         const age = Number.isFinite(cast.age) ? cast.age : u * .56;
-        frame = age < .03 ? 1 : age < .24 ? 2 : 3;
+        frame = age < .03 ? 1 : age < (look.thin ? .42 : .24) ? 2 : 3;
         size = Math.min(Math.max(size, actorHeight() * 2.1) * 1.1, Math.min(W, H) * .72);
         const fade = Math.min(1, (1 - u) / .42) * (cast.stale ? .4 : 1), peak = Math.min(.66, hitLevel);
         opacity = fade * peak * (age < .1 ? 1 : .9);

@@ -92564,8 +92564,8 @@
     },
     {
       "path": "spirit-beast-render.js",
-      "bytes": 19252,
-      "sha256": "d66f3a3caa51bd9017f6a3eb724583c4e0ef94efda9df5a7276b483b3d2cfc44"
+      "bytes": 19434,
+      "sha256": "75005b1599ee540482bb30a80a56190676542313c43aa10b4df752779790b018"
     },
     {
       "path": "static-render-pause-r1249.js",
@@ -93154,7 +93154,7 @@
     }
   ],
   "fileCount": 18630,
-  "totalBytes": 2527299677,
+  "totalBytes": 2527299859,
   "webHTMLSha256": "8277ebb5fb8a7a0e22caad6475dea0bff37fbd8b5834b89fec2c4384585028e5",
   "largest": [
     {

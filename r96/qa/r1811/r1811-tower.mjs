@@ -22,10 +22,12 @@ try{
   q.hold=()=>{const c=room.exploration.towerR1431.centre,e=q.boss();player.x=c.x-3.2;player.y=c.y+1.6;player.hp=maxHP();player.invincible=999;if(e){e.x=c.x+.4;e.y=c.y-.6;e.attack=null;e.speed=0;e.attackCooldown=e.cooldown=999;e.cd=99;}};
   q.run=(want,limit)=>{const f=new Function('b','q','return '+want);for(let i=0;i<limit*60;i++){q.hold();live(1/60);if(f(q.body(),q))return true;}return false;};});
  const planes=()=>p.evaluate(()=>{const all=[],beast=[];window.__STORYWORLD_PHASE1__.controller.state.three.scene.traverse(o=>{if(!o.isMesh||!o.visible||!String(o.name).startsWith('r1431-fx:'))return;const src=String(o.material.map?.image?.currentSrc||o.material.map?.image?.src||''),a=+(+o.material.opacity).toFixed(2);all.push(o.name.slice(9));if(/spirit-beasts\/|r1811\//.test(src))beast.push(a);});return {beast,all:all.length};});
- const diff=(a,b)=>p.evaluate(async([a,b])=>{const read=async t=>{const im=new Image();im.src='data:image/png;base64,'+t;await im.decode();const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);return g.getImageData(0,0,c.width,c.height).data;};
-  const [x,y]=[await read(a),await read(b)];let n=0;for(let i=0;i<x.length;i+=4)if((Math.abs(x[i]-y[i])+Math.abs(x[i+1]-y[i+1])+Math.abs(x[i+2]-y[i+2]))/3>15)n++;return n;},[a.toString('base64'),b.toString('base64')]);
- const seen=async()=>{const first=await p.screenshot();await p.waitForTimeout(320);const on=await p.screenshot();await p.evaluate(()=>{const r=window.SpiritBeastRender;window.__r1811.render=r;window.SpiritBeastRender={...r,draw(){}};});await p.waitForTimeout(320);
-  const off=await p.screenshot();await p.evaluate(()=>{window.SpiritBeastRender=window.__r1811.render;});await p.waitForTimeout(150);return {px:await diff(on,off),noise:await diff(first,on)};};
+ // 네 번 찍는다(켬·켬·끔·끔). 켠 둘끼리, 끈 둘끼리 같은 화소만 믿고, 그 가운데 켬과 끔이 다른 것을 센다 — 불꽃·보스 몸짓처럼 저절로 바뀌는 자리는 빠진다. noise 는 켠 둘 사이에서 저절로 바뀐 화소.
+ const count=shots=>p.evaluate(async list=>{const read=async t=>{const im=new Image();im.src='data:image/png;base64,'+t;await im.decode();const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);return g.getImageData(0,0,c.width,c.height).data;};
+  const [a,b,c,d]=await Promise.all(list.map(read)),far=(x,y,i)=>(Math.abs(x[i]-y[i])+Math.abs(x[i+1]-y[i+1])+Math.abs(x[i+2]-y[i+2]))/3>15;let px=0,noise=0;
+  for(let i=0;i<a.length;i+=4){if(far(a,b,i)){noise++;continue;}if(!far(c,d,i)&&far(b,c,i))px++;}return {px,noise};},shots.map(s=>s.toString('base64')));
+ const seen=async()=>{const s=[await p.screenshot()];await p.waitForTimeout(320);s.push(await p.screenshot());await p.evaluate(()=>{const r=window.SpiritBeastRender;window.__r1811.render=r;window.SpiritBeastRender={...r,draw(){}};});await p.waitForTimeout(320);
+  s.push(await p.screenshot());await p.waitForTimeout(320);s.push(await p.screenshot());await p.evaluate(()=>{window.SpiritBeastRender=window.__r1811.render;});await p.waitForTimeout(150);return count(s);};
  for(const hero of HEROES){try{
   const start=await p.evaluate(async hero=>{const q=window.__r1811,base=hero==='persona'?'lauren':hero==='ego'?'hwando':hero,persona=window.__STORYWORLD_PERSONA_HERO_R1113__;persona.setForm(false);
    await ensureImages(heroPaths(base));player.hero=base;if(hero==='persona'){persona.unlock('silent');persona.setForm(true);}
@@ -37,7 +39,7 @@ try{
    const s=await p.evaluate(([w,l])=>window.__r1811.run(w,l),[want,limit]);await p.waitForTimeout(320);await p.screenshot({path:`${OUT}/tower-${hero}-${tag}.png`});shots++;
    // 탑은 effect 명령을 자기 빌보드 판(r1431-fx:air)으로 옮겨 그린다. 엔진 rows에는 남지 않는다.
    const q=await planes();ok(s&&q.beast.length>0,'탑 '+hero+' '+tag+' 영물 판 '+JSON.stringify(q));
-   if(tag==='4-strike'||tag==='5-burst'){const {px,noise}=await seen();ok(px>noise*2+600,'탑 '+hero+' '+tag+' 화소 '+px+' 배경 흔들림 '+noise);console.log('탑 화소 '+hero+' '+tag+' '+px+' '+noise);}}
+   if(tag==='4-strike'||tag==='5-burst'){const {px,noise}=await seen();ok(px>800,'탑 '+hero+' '+tag+' 화소 '+px+' 배경 흔들림 '+noise);console.log('탑 화소 '+hero+' '+tag+' '+px+' '+noise);}}
  }catch(e){ok(false,'탑 '+hero+' STOP '+String(e?.message||e).replace(/\s+/g,' ').slice(0,240));}}
  // ② 완전 3D
  const T='window.__STORYWORLD_TOWER_FULL3D_R1487__';await p.evaluate(async()=>{window.__STORYWORLD_PERSONA_HERO_R1113__.setForm(false);await ensureImages(heroPaths('hunter'));player.hero='hunter';tick=window.__r1811.live;});await p.evaluate(T+'.enter3d()');
