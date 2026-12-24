@@ -34783,6 +34783,26 @@
       "sha256": "1d0b40bb79d50e1c1c10d33282ed1c538ba1c53dff84ab895475b8f026eaa98b"
     },
     {
+      "path": "assets/r1590/samong-rc-boss-judge.glb",
+      "bytes": 819032,
+      "sha256": "9afc7351c2aff3e67fc2e373f65ff6e43e2f35bcf2a91ce5649d95b0f6b891e0"
+    },
+    {
+      "path": "assets/r1590/samong-rc-boss-paper-king.glb",
+      "bytes": 1202932,
+      "sha256": "1e6fdd946bb91f604bfb186743acad0ba8834789c9676479c7a3e3ecb3e50a38"
+    },
+    {
+      "path": "assets/r1590/samong-rd-boss-first-trumpet.glb",
+      "bytes": 1339496,
+      "sha256": "4ad95f2244dfd9b21d25f7e22a732bfbdb01edc8c2768dfa35ffa9d0e192fc34"
+    },
+    {
+      "path": "assets/r1590/samong-re-boss-white-shooter.glb",
+      "bytes": 640208,
+      "sha256": "861ba94ea3d437fde958bad8634b2691e727cbc18a473a043659f20a17769193"
+    },
+    {
       "path": "assets/r1600/hunter-3d.glb",
       "bytes": 1323528,
       "sha256": "b4d49ed6d7c75081f0415cd22f9637b487e559eaec15422072fa87a4febf65d6"
@@ -90579,8 +90599,8 @@
     },
     {
       "path": "boss3d-kinds-e.js",
-      "bytes": 432,
-      "sha256": "e258a299a3274db58a25a1724cf1f60601ac3ee896ce814f01ce13931021616c"
+      "bytes": 3070,
+      "sha256": "bc5c3984eaf8ad7a6c583e78e075435300e0499f1e7a1dbe6d2954e6dd9ad7c7"
     },
     {
       "path": "boss72-motion-r1342.js",
@@ -94533,8 +94553,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18906,
-  "totalBytes": 2558940736,
+  "fileCount": 18910,
+  "totalBytes": 2562945042,
   "webHTMLSha256": "8e701c509f5387d4608f44fa0355b97528114ab192163328400a79c1fdc273ec",
   "largest": [
     {
