@@ -1,0 +1,438 @@
+// R1410 HF 보스·중간보스 3D 2종(SW-R1354G 변경15 공격 v2, QA 3D 심사 2026-11-30 통과: 보스 문턱 9.0).
+//  · R1427 추가: 기계재판 집행핵(cult06 중간보스, G127 — Dots 변경19 v3 리깅을 교단22 새 2D(묶음66)에 맞춰 다리 대신 갈고리 촉수 부유형·구리색·단안 발광·삿갓 넓힘·죽음 새로, QA 3D 9.06).
+//  · R1426 추가: 교만의 사이보그 교주(cult04 최종보스, G124 머리·몸 따로 생성 + 스크립트 신경선 다발 날개·장화, QA 3D 9.00 — 교단25 새 2D(묶음65)와 같은 인물, 공격 때 하트 날개 펼침).
+//  · R1425 추가: 이단의목사 백이온(cult03 보스, G123 9.00, 공격 판 펼침 1.5배·정점 0.2초 멈춤 — 교단24 새 2D(묶음63)의 긴 법의·등 금속판, 공격 때 판 펼침).
+//  · R1414 추가: 네트워크 합창체(cult02 보스, G121 v5 9.00 — 교단 08 새 2D(묶음53)와 같은 오르간 파이프·얼굴·깃털 로브).
+//  · R1412 추가: 이단의목사 한리안(cult03 중간보스, G122 v2 8.80 — 사용자 12-01 14:37Z '8.8이면 됐지' 승인, 책 소품 펼침).
+//  · R1411 추가: 대수문장 02(G020v4 9.05). 백이온은 새 2D 들어온 뒤. 이름 끝 번호(대수문장 02)는 EXACT 로 맞춰 01·05·06 은 그대로.
+//  · 대상: 생체부트로더 연산핵(ep1b09 중간보스, G017 9.05) · 타락천사 기사(last301 보스, G022 9.00).
+//    교만의 잔향 · 제72문(G011 9.05)은 7분야 심사 7.14 미달(비스듬한 카메라에서 인장 고리가 옆으로 서고 바위 모서리에 가림)이라 뺌 — 고리 평면 카메라 맞춤·밝기 손질 뒤 다시.
+//    자산: R1395 새 2D 원화 → TRELLIS.2(허깅페이스) 메시 → Dots 리깅·5동작(idle·walk·attack·hit·death) v2 → 텍스처 1024 webp·meshopt.
+//    늘어남 검사 drag ≤0.37%, Root 돌기 0°. 공격 실루엣 폭 대기 대비 1.40·1.29배.
+//  · 구조는 R1410 그대로(2D 몸 그림 명령을 빼고 3D, 크기 = 2D 보이는 키, R1055 수묵·R451 국소광 제외, 공격 방향).
+//  · 켜고 끄기: R1396 설정 키 하나(storyworld.r1396.mob3d, 기본 꺼짐 = 2D). 켜면 R1396 EXTRA 의 r1410 두 종류만 3D. 따로 설정 줄은 없다.
+//    자동 검사(navigator.webdriver)·키 미설정 legacy 에서는 꺼짐(기존 CI 장면 불변).
+//  · 미검증: GPU 실기기·모바일 프레임, 게임 카메라 거리 손맛, 보스 고유 스킬 연출과의 겹침(헤드리스 소프트웨어 렌더만).
+(()=>{'use strict';
+if(typeof window==='undefined'||window.__STORYWORLD_MOB3D_R1410__)return;
+const REV='R1410-boss3d-1',KEY='storyworld.r1410.boss3d',HOST_LAYER=2,MAX_LIVE=16,FADE=.12,YAW_RATE=8,DEATH_HOLD=1.7;
+// id: [GLB, 2D 경로 줄기(정규식), 게임 이름(접두·접미 뗀 것)]
+const TABLE={
+ computeCore:['assets/r1410/mb-ep1b09-compute-core.glb',/(?!)/,'생체부트로더 연산핵',true],
+ fallenKnight:['assets/r1410/l301-boss-fallen-knight.glb',/(?!)/,'타락천사 기사',true],
+ // R1411(12-01): SW-R1354G v4·변경14 리깅, QA 3D 9 통과 — 대수문장 02(kair06 보스, G020v4 9.05, 7분야 8.15). 백이온(G123 9.00)은 게임 2D 가 아직 옛 흰 갑옷이라 R1392 새 2D 뒤로 보류.
+ greatGatekeeper02:['assets/r1411/kair-great-02.glb',/(?!)/,'대수문장 02',true],
+ // R1412(12-01): SW-R1354G 변경18 v2 — 이단의목사 한리안(cult03 중간보스). 게임 2D(갈색 코트·책)와 같은 모습. 공격 때 책 소품(뼈 자식 메시)이 펼쳐짐. 원본 아틀라스는 작은 섬(덮임 23%, 섬 평균 38/255)이라 1024 로 줄일 때 검은 틈이 번져 어두운 점박이가 됨 → 틈을 이웃 섬 색으로 메운 뒤 감마 .78·1.12배, 밝은 섬(얼굴·손·셔츠) +30%, 갈색 쪽으로 데움(7분야 1차 7.40 지적 반영).
+ hanLian:['assets/r1412/c103-mid-hanlian.glb',/(?!)/,'이단의목사 한리안',true],
+ // R1414(12-01): SW-R1354G 변경18 G121 v5(drag .426%, QA 3D 9.00). 2D 짝 교단 08 r3 가 묶음53 으로 들어와 같은 모습이 됨.
+ networkChorus:['assets/r1414/c102-boss-network-chorus.glb',/(?!)/,'네트워크 합창체',true],
+ // R1425(12-03): SW-R1354G 백이온 G123(QA 3D 9.00, drag .17%) — 교단24 새 2D(R1392i 긴 법의·등 금속판, 묶음63)와 같은 인물. 공격 때 등 판이 부채처럼 펼쳐짐.
+ baekion:['assets/r1425/c103-boss-baekion.glb',/(?!)/,'이단의목사 백이온',true],
+ // R1426(12-05): G124 교주 — TRELLIS.2 머리·몸 따로 → 블렌더 스크립트(신경선 튜브 다발·구리 고리·장화) → Dots G124v2 뼈대·5동작 옮김(날개 Cable 사슬 가중치), drag .055%. 체력 따라 색 짙어짐(R1376)은 2D 쪽 효과라 3D 는 같은 색.
+ cultLeader:['assets/r1426/c104-boss-cult-leader.glb',/(?!)/,'교만의 사이보그 교주',true],
+ // R1427(12-05): G127 집행핵 — Dots 변경19 v3(뼈 17·5동작) 에 블렌더 스크립트로 정강이·발 지우고 갈고리 촉수 22개(다리뼈 가중치, 대기 위상차 흔들림)·Root 상하 부유·삿갓 넓힘·볼록 단안 발광, 구리색은 새 2D 통계로. drag .63%·slab .27%.
+ execCore:['assets/r1427/c106-mid-exec-core.glb',/(?!)/,'기계재판 집행핵',true],
+ // R1428(12-07): SW-R1354G 변경20 3차·재채색(Dots 리깅·5동작) 7종(R1428c: 001·031·036·042·044 재채색판으로 교체, 034·035 는 3차판) — 사용자 12-07 "7점대 이상이면 적용"(QA 7분야 7.21~7.50). 보라검천사·대수문장 05 는 옛 3D(r1329·r1322c)를 R1396 SUPERSEDE 로 끔.
+ violetAngel:['assets/r1428/mb-dist01-violet-angel.glb',/(?!)/,'보라검천사',true],
+ restHarvester:['assets/r1428/mb-kair04-rest-harvester.glb',/(?!)/,'휴식 수확관 · 과로의 수문장',true],
+ greatGatekeeper04:['assets/r1428/kair-great-04.glb',/(?!)/,'대수문장 04',true],
+ greatGatekeeper05:['assets/r1428/kair-great-05.glb',/(?!)/,'대수문장 05',true],
+ oblivionGravekeeper:['assets/r1428/mb-kair09-oblivion-gravekeeper.glb',/(?!)/,'망각 묘지기 · 삭제된 선택',true],
+ ledgerAuditor:['assets/r1428/mb-murder02-ledger-auditor.glb',/(?!)/,'공실장부 당직감사',true],
+ blueExecutor:['assets/r1428/blue-executor.glb',/(?!)/,'파란불',true],
+ // R1428(12-07): 교만의 잔향 · 제72문(G011, R1410 때 7분야 7.14 로 뺀 것) — 사용자 7점대 적용 규칙으로 다시 넣음.
+ gate72:['assets/r1410/mb-ep1b01-gate72.glb',/(?!)/,'교만의 잔향 · 제72문',true],
+ // R1428c(12-07): 호텔 화염기사(ep1b07 중간보스) — HF 머리·몸 따로 메시(QA 7.83) + Dots 변경21 리깅, 3D QA 7.07. 옛 Dots 3D r1330:flameKnight 는 SUPERSEDE.
+ flameKnight:['assets/r1428/mb-ep1b07-flame-knight.glb',/(?!)/,'호텔 화염기사',true],
+ // R1443(12-07): Dots SW-SAMONG-BOSS3D·SW-STORY-BOSS3D 2차(Dots 리깅·6동작, move→walk·skill→cast 이름만 바꿈) 중 QA 7분야 7.0 넘은 5종 — 사용자 12-07 "7점대 이상이면 적용".
+ //  첫 동료의 악마잔영(dist04 중간보스, 7.14) · 소환진 검은기둥(dist06 중간보스, 7.07) (무의 기억포식자 7.21 은 지금 스토리 지역이 없고 Pages 용량 때문에 뺌) · 사몽 적 지휘 개체(S06-3, 7.21) · 사몽 적 지휘 기체(S06-18 r2, 7.14).
+ firstComradeShade:['assets/r1443/mb-dist04-first-comrade-shade.glb',/(?!)/,'첫 동료의 악마잔영',true],
+ blackPillar:['assets/r1443/mb-dist06-black-pillar.glb',/(?!)/,'소환진 검은기둥',true],
+ enemyCommandEntity:['assets/r1443/s06-03-enemy-command-entity.glb',/(?!)/,'적 지휘 개체',true],
+ enemyCommandCraft:['assets/r1443/s06-18-enemy-command-craft.glb',/(?!)/,'적 지휘 기체',true],
+ // R1450(12-08): ASTRA4 ① 3D 없는 지정 몹 — TRELLIS.2 메시 + 블렌더 스크립트(다시 굽기 색·고유 공격: 예비동작→타격→복귀, 타격 순간 FX 뼈 크기 펄스) v3, QA 7분야 7.07·7.14(사용자 3D 7.0 문턱). 일반 몹(보스 아님).
+ mechCaster:['assets/r1450/u206-mech-resonance-caster.glb',/(?!)/,'기계화 공명술사',false],
+ fluteGoblin:['assets/r1450/l305-flute-goblin.glb',/(?!)/,'피리 고블린',false],
+ // R1450b: 4차(몹별 타격 효과·곡률 명암) QA 강철 턱의 사이보그 개 7.21 · 감옥 공명기사 7.07 · 기계화 망각거미 1 7.00(번호 붙은 이름은 EXACT — 망각거미 2 등은 2D 그대로).
+ steelJawDog:['assets/r1450/ep1b09-steel-jaw-cyborg-dog.glb',/(?!)/,'강철 턱의 사이보그 개',false],
+ mechSpider1:['assets/r1450/u202-mech-oblivion-spider.glb',/(?!)/,'기계화 망각거미 1',false],
+ prisonKnight:['assets/r1450/u202-prison-resonance-knight.glb',/(?!)/,'감옥 공명기사',false],
+ // R1450c(12-08): ASTRA4 ① v5·v6, QA 7분야 7.00·7.07·7.14·7.00. 일반 몹(보스 아님).
+ warDrone:['assets/r1450/u201-war-memory-scout-drone.glb',/(?!)/,'전쟁기억 정찰드론',false],
+ trenchKnight:['assets/r1450/u201-trench-resonance-knight.glb',/(?!)/,'참호 공명기사',false],
+ finalGateKnight:['assets/r1450/u203-final-gate-resonance-knight.glb',/(?!)/,'최종문 공명기사',false],
+ drillWaveLeader:['assets/r1450/kair01-first-command-drill-wave-leader.glb',/(?!)/,'최초명령 훈련파동 우두머리',false],
+ // R1450d(12-08): ASTRA4 ① 카이로노미콘 수문장 v7(부유형), QA 7분야 7.00·7.00·7.07·7.00. 일반 몹.
+ orderWave5:['assets/r1450/kair03-timecore-order-wave-5.glb',/(?!)/,'시간핵의 명령 파동 5',false],
+ upperGate49:['assets/r1450/kair04-upper-gatekeeper-49.glb',/(?!)/,'상위수문장 49',false],
+ upperGate50:['assets/r1450/kair04-upper-gatekeeper-50.glb',/(?!)/,'상위수문장 50',false],
+ timeGate05:['assets/r1450/kair04-time-gatekeeper-05.glb',/(?!)/,'시간수문장 05',false],
+ // R1450d 이어서: 카이로노미콘 수문장 v8, QA 7.07·7.00·7.00.
+ orderWave1:['assets/r1450/kair03-timecore-order-wave-1.glb',/(?!)/,'시간핵의 명령 파동 1',false],
+ timeGate01:['assets/r1450/kair04-time-gatekeeper-01.glb',/(?!)/,'시간수문장 01',false],
+ timeGate06:['assets/r1450/kair04-time-gatekeeper-06.glb',/(?!)/,'시간수문장 06',false],
+ // R1450d 이어서: v9, QA 7.21·7.14·7.00.
+ timeGate02:['assets/r1450/kair04-time-gatekeeper-02.glb',/(?!)/,'시간수문장 02',false],
+ timeGate04:['assets/r1450/kair04-time-gatekeeper-04.glb',/(?!)/,'시간수문장 04',false],
+ upperGate51:['assets/r1450/kair05-upper-gatekeeper-51.glb',/(?!)/,'상위수문장 51',false],
+ // R1450d 이어서: v10, QA 7.00.
+ timeGate03:['assets/r1450/kair04-time-gatekeeper-03.glb',/(?!)/,'시간수문장 03',false],
+ // R1450e(12-09): 카이로노미콘 수문장 v11~v13(부유형), QA 7.00~7.14. 일반 몹.
+ timeGate08:['assets/r1450/kair05-time-gatekeeper-08.glb',/(?!)/,'시간수문장 08',false],
+ timeGate10:['assets/r1450/kair05-time-gatekeeper-10.glb',/(?!)/,'시간수문장 10',false],
+ timeGate11:['assets/r1450/kair05-time-gatekeeper-11.glb',/(?!)/,'시간수문장 11',false],
+ upperGate52:['assets/r1450/kair06-upper-gatekeeper-52.glb',/(?!)/,'상위수문장 52',false],
+ timeGate13:['assets/r1450/kair06-time-gatekeeper-13.glb',/(?!)/,'시간수문장 13',false],
+ timeGate14:['assets/r1450/kair06-time-gatekeeper-14.glb',/(?!)/,'시간수문장 14',false],
+ timeGate16:['assets/r1450/kair06-time-gatekeeper-16.glb',/(?!)/,'시간수문장 16',false],
+ timeGate21:['assets/r1450/kair07-time-gatekeeper-21.glb',/(?!)/,'시간수문장 21',false],
+ // R1450e 이어서: v14, QA 7.00·7.00.
+ upperGate54:['assets/r1450/kair07-upper-gatekeeper-54.glb',/(?!)/,'상위수문장 54',false],
+ timeGate23:['assets/r1450/kair07-time-gatekeeper-23.glb',/(?!)/,'시간수문장 23',false],
+ // R1450e 이어서: v15, QA 7.00.
+ timeGate09:['assets/r1450/kair05-time-gatekeeper-09.glb',/(?!)/,'시간수문장 09',false],
+ timeGate12:['assets/r1450/kair05-time-gatekeeper-12.glb',/(?!)/,'시간수문장 12',false],
+ timeGate19:['assets/r1450/kair07-time-gatekeeper-19.glb',/(?!)/,'시간수문장 19',false],
+ timeGate22:['assets/r1450/kair07-time-gatekeeper-22.glb',/(?!)/,'시간수문장 22',false],
+ // R1450f(12-09): 카이로노미콘 수문장 v16·v17, QA 7.00. 일반 몹.
+ timeGate15:['assets/r1450/kair06-time-gatekeeper-15.glb',/(?!)/,'시간수문장 15',false],
+ timeGate17:['assets/r1450/kair06-time-gatekeeper-17.glb',/(?!)/,'시간수문장 17',false],
+ timeGate18:['assets/r1450/kair06-time-gatekeeper-18.glb',/(?!)/,'시간수문장 18',false],
+ upperGate53:['assets/r1450/kair07-upper-gatekeeper-53.glb',/(?!)/,'상위수문장 53',false],
+ upperGate55:['assets/r1450/kair08-upper-gatekeeper-55.glb',/(?!)/,'상위수문장 55',false],
+ // R1450h(12-10): Dots G107 붕괴선 파수병 r1 → 다시 리깅·손질 v1, QA 7.14. 일반 몹.
+ collapseSentry:['assets/r1450/hando02-collapse-line-sentry.glb',/(?!)/,'붕괴선 파수병',false],
+ // R1450i(12-10): 카이로노미콘 수문장 A48~A63 중 v1~v4 QA 7.00~7.14 통과 10종(부유형). 일반 몹.
+ timeGate25:['assets/r1450/kair08-time-gatekeeper-25.glb',/(?!)/,'시간수문장 25',false],
+ timeGate26:['assets/r1450/kair08-time-gatekeeper-26.glb',/(?!)/,'시간수문장 26',false],
+ timeGate28:['assets/r1450/kair08-time-gatekeeper-28.glb',/(?!)/,'시간수문장 28',false],
+ timeGate30:['assets/r1450/kair08-time-gatekeeper-30.glb',/(?!)/,'시간수문장 30',false],
+ upperGate56:['assets/r1450/kair09-upper-gatekeeper-56.glb',/(?!)/,'상위수문장 56',false],
+ timeGate31:['assets/r1450/kair09-time-gatekeeper-31.glb',/(?!)/,'시간수문장 31',false],
+ timeGate32:['assets/r1450/kair09-time-gatekeeper-32.glb',/(?!)/,'시간수문장 32',false],
+ timeGate34:['assets/r1450/kair09-time-gatekeeper-34.glb',/(?!)/,'시간수문장 34',false],
+ timeGate36:['assets/r1450/kair09-time-gatekeeper-36.glb',/(?!)/,'시간수문장 36',false],
+ timeGate37:['assets/r1450/kair10-time-gatekeeper-37.glb',/(?!)/,'시간수문장 37',false],
+ // R1450j ASTRA4 b4 v1 독립 QA 7.07~7.29 통과 4종
+ timeGate38:['assets/r1450/kair10-time-gatekeeper-38.glb',/(?!)/,'시간수문장 38',false],
+ timeGate45:['assets/r1450/kair02-time-gatekeeper-45.glb',/(?!)/,'시간수문장 45',false],
+ timeGate46:['assets/r1450/kair02-time-gatekeeper-46.glb',/(?!)/,'시간수문장 46',false],
+ timeGate48:['assets/r1450/kair02-time-gatekeeper-48.glb',/(?!)/,'시간수문장 48',false],
+ // R1450j b4 v2 독립 재심 7.00~7.14 통과 4종
+ timeGate39:['assets/r1450/kair10-time-gatekeeper-39.glb',/(?!)/,'시간수문장 39',false],
+ timeGate41:['assets/r1450/kair10-time-gatekeeper-41.glb',/(?!)/,'시간수문장 41',false],
+ upperGate60:['assets/r1450/kair02-upper-gatekeeper-60.glb',/(?!)/,'상위수문장 60',false],
+ // R1450j b4 v3·v4 독립 재심 7.00 통과 2종
+ timeGate40:['assets/r1450/kair10-time-gatekeeper-40.glb',/(?!)/,'시간수문장 40',false],
+ timeGate44:['assets/r1450/kair02-time-gatekeeper-44.glb',/(?!)/,'시간수문장 44',false],
+ // R1450k ASTRA4 재생성(SEED 2027) 독립 QA 7.00 통과 2종
+ orderWave3:['assets/r1450/kair03-timecore-order-wave-3.glb',/(?!)/,'시간핵의 명령 파동 3',false],
+ forestGoblin:['assets/r1450/l305-forest-goblin.glb',/(?!)/,'숲 고블린',false],
+ // R1450k 장미이슬 슬라임 재생성 v4 독립 QA 7.00
+ roseDewSlime:['assets/r1450/l304-rose-dew-slime.glb',/(?!)/,'장미이슬 슬라임',false],
+ timeGate43:['assets/r1450/kair02-time-gatekeeper-43.glb',/(?!)/,'시간수문장 43',false],
+ // R1431b(12-07): Dots 탑 보스 3D(SW-TOWER02 B02·B03·B05·B09·B11·B12·B22, GLB 원본 그대로) — **무한의 탑 보스방에서만**(TOWER_ONLY). 원래 지역은 2D 그대로. 클립 idle·move·attack·skill·hit·death(걷기 = move).
+ //  Dots 기술 QA(삼각형·뼈·클립·Khronos)만 있고 미술 점수는 없음 — 늘어남 검사(R1339 slab ≤ .6%·p99.9 ≤ .05) 통과분만. 7분야 심사 전(후보).
+ twB02:['assets/r1431/bosses/SW-TOWER02-B02_GreatGatekeeper01.glb',/(?!)/,'대수문장 01',true],
+ twB03:['assets/r1431/bosses/SW-TOWER02-B03_GreatGatekeeper06.glb',/(?!)/,'대수문장 06',true],
+ twB05:['assets/r1431/bosses/SW-TOWER02-B05_NightmareKingEgo.glb',/(?!)/,'EGO 강탈 악몽왕',true],
+ twB09:['assets/r1431/bosses/SW-TOWER02-B09_SummoningMonolith.glb',/(?!)/,'소환진 검은기둥',true],
+ twB11:['assets/r1431/bosses/SW-TOWER02-B11_SmilingSeraphMask.glb',/(?!)/,'초천사의 웃는 가면',true],
+ twB12:['assets/r1431/bosses/SW-TOWER02-B12_WinterthornWarden.glb',/(?!)/,'겨울숲 가시파수',true],
+ twB22:['assets/r1431/bosses/SW-TOWER02-B22_ChipFirewall.glb',/(?!)/,'칩 제단 방화벽',true],
+ // R1431c(12-07): 늘어남 기준에 걸렸던 16종 중 14종 — 스킨 가중치 손질본(*_wfix.glb, scripts/r1431/tower-boss-weight-fix.mjs: 늘어나는 변 둘레 가중치를 이웃 평균으로 폄, B20 은 팔 뼈 회전도 줄임). 정점·면·그림은 Dots 원본 그대로.
+ //  손질 뒤 늘어남 검사 통과분. B16·B23 은 늘어남은 통과했지만 탑 결투 발-바닥 검사(화면 아래 끝이 땅 기준점에서 키의 15%·14px 안)를 넘어 넣지 않음. 탑 보스방 전용(TOWER_ONLY) — 소년 맘몬(B06)·오만의 폐허핵(B10)도 탑 안에서만, 맘몬 맵(ep1b06·ep1b06b)과 기존 맘몬 3D(r1330:mammon)는 그대로. 7분야 심사 전(후보).
+ twB01:['assets/r1431/bosses/SW-TOWER02-B01_GoblinChieftain_wfix.glb',/(?!)/,'고블린 추장',true],
+ twB04:['assets/r1431/bosses/SW-TOWER02-B04_Arbelia_wfix.glb',/(?!)/,'아르벨리아를 묶은 변조 명령',true],
+ twB06:['assets/r1431/bosses/SW-TOWER02-B06_BoyMammon_wfix.glb',/(?!)/,'소년이 된 총지배인 · 맘몬',true],
+ twB07:['assets/r1431/bosses/SW-TOWER02-B07_CompanionRevenant_wfix.glb',/(?!)/,'첫 동료의 악마잔영',true],
+ twB08:['assets/r1431/bosses/SW-TOWER02-B08_ShadowCourier_wfix.glb',/(?!)/,'숨이 끊긴 전령의 그림자',true],
+ twB10:['assets/r1431/bosses/SW-TOWER02-B10_RuinHeart_wfix.glb',/(?!)/,'오만의 폐허핵',true],
+ twB13:['assets/r1431/bosses/SW-TOWER02-B13_WarRegistrar_wfix.glb',/(?!)/,'제4단계 전쟁관리자',true],
+ twB14:['assets/r1431/bosses/SW-TOWER02-B14_MercyProctor_wfix.glb',/(?!)/,'제8단계 자비 교정관',true],
+ twB15:['assets/r1431/bosses/SW-TOWER02-B15_FirstCommandBlight_wfix.glb',/(?!)/,'최초명령 코어 오염체',true],
+ twB17:['assets/r1431/bosses/SW-TOWER02-B17_CoreBearer_wfix.glb',/(?!)/,'코어 운반 집행자',true],
+ twB18:['assets/r1431/bosses/SW-TOWER02-B18_BladeEffigy_wfix.glb',/(?!)/,'환수검 모조체',true],
+ twB19:['assets/r1431/bosses/SW-TOWER02-B19_WrongwayWitness_wfix.glb',/(?!)/,'파란불 역주행 목격자',true],
+ twB20:['assets/r1431/bosses/SW-TOWER02-B20_TestimonySeal_wfix.glb',/(?!)/,'진술 봉쇄 인과핵',true],
+ twB21:['assets/r1431/bosses/SW-TOWER02-B21_RooftopKeeper_wfix.glb',/(?!)/,'옥상 인과보관인',true]};
+const TOWER_ONLY=new Set(['twB02','twB03','twB05','twB09','twB11','twB12','twB22','twB01','twB04','twB06','twB07','twB08','twB10','twB13','twB14','twB15','twB17','twB18','twB19','twB20','twB21']),inTower=()=>{try{return typeof room==='object'&&!!room&&room.towerR1431===true;}catch(_){return false;}};
+// R1450l(12-17): 보스 3D 품질 1·2단계 — 몸 구조별 동작 라이브러리(걸음 성격·고유 공격·예비동작·정점 멈춤·무기 1.3~1.5배) 5종.
+//  옛 GLB(r1410·r1428·r1443)는 그대로 두고 새 파일을 가리킨다. 7분야 3D 심사(같은 심사자·같은 시트, 문턱 7.0):
+//  망각 묘지기 6.50→7.29 · 호텔 화염기사 6.07→7.29 · 소환진 검은기둥 6.14→7.14 · 공실장부 당직감사 6.21→7.00 · 제72문 6.00→7.00.
+//  이펙트 조각(fx-*)은 r1450 폴더 규칙대로 가산 .3. 이펙트는 코드 도형 임시본(Dots 프레임 시트로 바꿀 대상).
+const UP_R1450L={flameKnight:'assets/r1450/mb-ep1b07-flame-knight-r1450l.glb',ledgerAuditor:'assets/r1450/mb-murder02-ledger-auditor-r1450l.glb',oblivionGravekeeper:'assets/r1450/mb-kair09-oblivion-gravekeeper-r1450l.glb',blackPillar:'assets/r1450/mb-dist06-black-pillar-r1450l.glb',gate72:'assets/r1450/mb-ep1b01-gate72-r1450l.glb'};
+// R1450m(12-17): 보라검천사 — 검 찌르기 1.02H·검 1.42배·오른 날개 1.45배·원화 색 맞춤·가슴 보라 발광, 3D 심사 6.57→7.21.
+UP_R1450L.violetAngel='assets/r1450/mb-dist01-violet-angel-r1450m.glb';
+// R1450m: 대수문장 05(갈고리 할퀴기·대각 걸음, 5.50→7.14) · 적 지휘 기체(원화 구체 드론으로 다시 생성, 휩쓸기 돌진+소켓 광선, 5.14→7.07).
+UP_R1450L.greatGatekeeper05='assets/r1450/kair-great-05-r1450m.glb';UP_R1450L.enemyCommandCraft='assets/r1450/s06-18-enemy-command-craft-r1450m.glb';
+for(const k in UP_R1450L)if(TABLE[k])TABLE[k][0]=UP_R1450L[k];
+const KINDS={};for(const [id,[glb,test,name,boss]] of Object.entries(TABLE))KINDS[id]={glb,test,name,boss:!!boss};
+// 맘몬은 인간형 0페이즈만 3D(Dots: 후속 형태 미제작) — 2D 몸 그림이 악마형·후속 형태 경로면 그 프레임은 2D 그대로.
+// 크기 재기용 2D 몸 그림 경로(종류 판정에는 쓰지 않음 — 같은 그림을 쓰는 다른 몹이 3D 로 바뀌지 않게). 헤드리스 실측 경로(R1330 _probe).
+const SIZE={roseDewSlime:/101-last304-rose-dew-slime/,orderWave3:/106-kair03-timecore-order-wave-3/,forestGoblin:/102-last305-forest-goblin/,timeGate40:/170-kair10-time-gatekeeper-40/,timeGate44:/176-kair02-time-gatekeeper-44/,timeGate39:/169-kair10-time-gatekeeper-39/,timeGate41:/171-kair10-time-gatekeeper-41/,upperGate60:/174-kair02-upper-gatekeeper-60/,timeGate43:/175-kair02-time-gatekeeper-43/,timeGate38:/168-kair10-time-gatekeeper-38/,timeGate45:/177-kair02-time-gatekeeper-45/,timeGate46:/178-kair02-time-gatekeeper-46/,timeGate48:/180-kair02-time-gatekeeper-48/,timeGate25:/152-kair08-time-gatekeeper-25/,timeGate26:/153-kair08-time-gatekeeper-26/,timeGate28:/155-kair08-time-gatekeeper-28/,timeGate30:/157-kair08-time-gatekeeper-30/,upperGate56:/158-kair09-upper-gatekeeper-56/,timeGate31:/160-kair09-time-gatekeeper-31/,timeGate32:/161-kair09-time-gatekeeper-32/,timeGate34:/163-kair09-time-gatekeeper-34/,timeGate36:/165-kair09-time-gatekeeper-36/,timeGate37:/167-kair10-time-gatekeeper-37/,collapseSentry:/112-hando02-collapse-line-sentry/,timeGate15:/139-kair06-time-gatekeeper-15/,timeGate17:/141-kair06-time-gatekeeper-17/,timeGate18:/142-kair06-time-gatekeeper-18/,upperGate53:/143-kair07-upper-gatekeeper-53/,upperGate55:/151-kair08-upper-gatekeeper-55/,timeGate09:/132-kair05-time-gatekeeper-09/,timeGate12:/135-kair05-time-gatekeeper-12/,timeGate19:/145-kair07-time-gatekeeper-19/,timeGate22:/148-kair07-time-gatekeeper-22/,upperGate54:/144-kair07-upper-gatekeeper-54/,timeGate23:/149-kair07-time-gatekeeper-23/,timeGate08:/131-kair05-time-gatekeeper-08/,timeGate10:/133-kair05-time-gatekeeper-10/,timeGate11:/134-kair05-time-gatekeeper-11/,upperGate52:/136-kair06-upper-gatekeeper-52/,timeGate13:/137-kair06-time-gatekeeper-13/,timeGate14:/138-kair06-time-gatekeeper-14/,timeGate16:/140-kair06-time-gatekeeper-16/,timeGate21:/147-kair07-time-gatekeeper-21/,timeGate03:/125-kair04-time-gatekeeper-03/,timeGate02:/124-kair04-time-gatekeeper-02/,timeGate04:/126-kair04-time-gatekeeper-04/,upperGate51:/129-kair05-upper-gatekeeper-51/,orderWave1:/105-kair03-timecore-order-wave-1/,timeGate01:/123-kair04-time-gatekeeper-01/,timeGate06:/128-kair04-time-gatekeeper-06/,orderWave5:/107-kair03-timecore-order-wave-5/,upperGate49:/121-kair04-upper-gatekeeper-49/,upperGate50:/122-kair04-upper-gatekeeper-50/,timeGate05:/127-kair04-time-gatekeeper-05/,warDrone:/087-u201-war-memory/,trenchKnight:/089-u201-trench-echo/,finalGateKnight:/098-u203-final-gate-echo/,drillWaveLeader:/104-kair01-first-order-drill/,computeCore:/022-bio-bootloader-core|mb-ep1b09/,fallenKnight:/029-fallen-angel-knight|l301-boss/,greatGatekeeper02:/033-great-gatekeeper-02|kair-great-02|great-02-/,hanLian:/c103-mid/,baekion:/c103-boss|24-heretic-pastor-baekion/,cultLeader:/c104-boss|25-pride-cyborg-hierarch/,execCore:/c106-mid|22-machine-trial-executor-core/,networkChorus:/c102-boss|08-network-chorus/,violetAngel:/001-violet-sword-pursuer-angel|mb-dist01/,restHarvester:/031-overwork-rest-harvester|mb-kair04/,greatGatekeeper04:/034-great-gatekeeper-04|kair-great-04/,greatGatekeeper05:/035-great-gatekeeper-05|kair-great-05/,oblivionGravekeeper:/036-oblivion-gravekeeper|mb-kair09/,ledgerAuditor:/042-vacancy-ledger-night-auditor|mb-murder02/,blueExecutor:/044-blue-executor|blue-executor/,gate72:/004-echo-of-pride-gate72|mb-ep1b01/,flameKnight:/018-hotel-flame-knight|mb-ep1b07/,firstComradeShade:/mb-dist04/,blackPillar:/mb-dist06|pillar-idle6/,enemyCommandEntity:/c104-mid/,enemyCommandCraft:/u206-mid/,mechCaster:/094-u206-mechanized-tuning-caster/,fluteGoblin:/103-last305-flute-goblin|m044/,steelJawDog:/085-ep1b09-steel-jaw/,mechSpider1:/090-u202-mechanized-obl/,prisonKnight:/092-u202-prison-echo-kn/};
+// 모습 맞추기: 그 프레임에 실제로 그려지는 2D 몸 그림이 3D 모델과 같은 모습일 때만 3D 로 바꾼다(e.phase 는 12초마다 도는 공격 패턴 단계라 모습과 다름 — R463).
+//  · 분노의 귀: HF 입력 = 검은 갑주·왕관 모습(wrath_human 그림). R463 이 7대죄 보스를 0단계 청소부 모습으로 묶어 두므로 지금은 2D 그대로(그 묶음을 끄면 갑주 모습 프레임만 3D).
+//  · 나태 남자: 인간형 0단계(등짐 남자, sloth_man_phase0 그림)만(Dots SW-R1354B 인계: 껍데기·악마에는 같은 파일 금지). 지금 게임은 R380 왕좌 덩어리 시트를 그려서 2D 그대로.
+//  · 루시퍼: 가면 벗은 초천사 몸이 모든 단계(R1239: 2·3단계도 같은 몸) → 제한 없음.
+const FRONT={networkChorus:.7},CAM_YAW=Math.PI/4;// R1414: 정면 끌어당김 비율(옆모습이 얇은 보스만)
+const FORM={};
+for(const [id,re] of Object.entries(SIZE))if(KINDS[id])KINDS[id].size=re;
+for(const [id,re] of Object.entries(FORM))if(KINDS[id])KINDS[id].form=re;
+const BOSS_KINDS=new Set(Object.keys(KINDS).filter(id=>KINDS[id].boss));
+// 이름에 번호가 붙은 정확한 대상(대수문장 05)은 번호를 떼지 않고 맞춘다 — 01·02·04·06 은 그림이 달라 2D 그대로.
+const EXACT=new Map(Object.entries(KINDS).filter(([,k])=>/\s\d+$/.test(k.name)).map(([id,k])=>[k.name,id]));
+const HOLD_2D=new Set(['ID 배양 점액체 우두머리','ID 잔류 점액체']);// Dots 배정 HOLD(10-03·10-04 색 지시 충돌)
+const BY_NAME=new Map(Object.entries(KINDS).filter(([,k])=>!EXACT.has(k.name)).map(([id,k])=>[k.name,id]));
+// R1450l: 탑 전용 종류(twB07·twB09)가 같은 이름의 스토리 종류(첫 동료의 악마잔영·소환진 검은기둥)를 덮어써 탑 밖에서 3D 가 안 뜨던 것 — 탑 밖에서는 탑 전용 아닌 종류로 고른다.
+const BY_NAME_OUT=new Map(Object.entries(KINDS).filter(([id,k])=>!EXACT.has(k.name)&&!TOWER_ONLY.has(id)).map(([id,k])=>[k.name,id]));
+const LOOP=new Set(['idle','walk']);
+// 먹선: R1382 의 두 겹(검정 .018 + 붉은 .024)은 날개 깃·인장 조각 같은 가는 결에서 붉은 덩어리로 뭉쳐(헤드리스 실측) 검정 한 겹만 가늘게 쓴다.
+const INK=[{color:0x0e0406,width:.008,slot:0}];
+const GHOST_PREFIX=['r350:ghost:','r448:ghost:','r448:over:'];
+// 몹이 가진 그림 중 몸이 아닌 것(이펙트·표식) — 빼지 않는다.
+const NOT_BODY=/(^|[\/_.-])(fx|vfx|pixelfx|effects?|sigil|telegraph|smoke|spark|blood|proj|projectile|bullet|beam|aura|halo|shadow|icon|bar)([\/_.-]|$)/i;
+const stats={frames:0,consumed:0,hidden:0,ghosts:0,loads:0,loadMs:{},errors:0,capped:0,created:0,disposed:0,measured:0};
+let lastError=null;const seenPaths={};const fail=e=>{stats.errors++;lastError=String(e?.stack||e?.message||e).slice(0,300);};
+
+let on=false;// 7대죄 지역(분노의 귀 ep1b07·나태 남자 ep1b02)은 R1326 규칙으로 늘 켜짐. 루시퍼(ep1a11 천사의 가면, 2D 지역)는 이 설정을 켤 때만.
+try{if(navigator.webdriver)on=false;}catch(_){}
+try{const v=localStorage.getItem(KEY);if(v==='on')on=true;else if(v==='off')on=false;}catch(_){}
+try{const m=/[?&]boss3d410=([01])\b/.exec(location.search);if(m)on=m[1]==='1';}catch(_){}
+
+let T=null,hostRenderer=null,mods=null;
+const kinds={};
+const inst=new Map();
+const currentHost=()=>{const r=window.__STORYWORLD_PHASE1__?.controller?.state?.three;return r?.scene&&r?.T&&r?.projection?r:null;};
+// 불면귀 마을(last302 잠들지 못하는 마을·last303 불면귀)은 새 3D 를 넣지 않는다(사용자 11-26: 2D 퀄이 좋음).
+const NO3D=new Set(['last302','last303']);
+// R1443: 사몽 전용 3D(Dots SW-SAMONG-BOSS3D)만 사몽 방(room.samongR103)에서도 켠다(R1396 은 사몽을 이야기 층으로 안 봐서 따로 판정) — 다른 종류는 사몽에서 2D 그대로(enemyKind 에서 거름).
+const SAMONG_KINDS=new Set(['enemyCommandEntity','enemyCommandCraft']);
+const inSamong=()=>{try{return typeof room==='object'&&!!room&&!!room.samongR103&&!room.survivalR600&&!NO3D.has(String(room.id));}catch(_){return false;}};
+const sv3=()=>window.__STORYWORLD_MOB_DIM_R1385__?.survival3d?.()===true;// R1781 무한생존(이야기의 문 일기토 방 빼고)에서 3D 를 켠 때
+const inStory=()=>{if(sv3())return true;try{return typeof room==='object'&&!!room&&(room.layer==='STORY'||room.layer==null)&&!room.samongR103&&!room.survivalR600&&!NO3D.has(String(room.id));}catch(_){return false;}};
+const samongOn=()=>inSamong()&&window.__STORYWORLD_MOB3D_MASTER_R1396__?.mode?.()==='on';// R1443: R1396 키 하나를 켰을 때만(legacy·끔은 2D)
+// R1326: 7대죄 지역은 늘 3D, 불면귀 마을은 늘 2D(사용자 11-26).
+const active=()=>(window.__STORYWORLD_MOB3D_ZONE_R1326__?.pick?.(on)??on)&&inStory()||(window.__STORYWORLD_MOB_DIM_R1385__?.active?.('r1410',false)??false)&&inStory()||samongOn();
+const enemyById=id=>{try{return (room?.enemies||[]).find(e=>String(e.id)===id)||null;}catch(_){return null;}};
+const baseName=n=>String(n||'').replace(/\s*·\s*짙은 형상$/,'').replace(/^중간보스\s*·\s*/,'').replace(/\s+(후속 증원|증원|추격대)$/,'').replace(/\s+\d+$/,'').trim();// murder02·03 은 '… 잔향 3' 처럼 번호가 붙는다
+const kindOfPath=p=>{const s=String(p||'');if(!s||/^r409/.test(s)&&!/:u:/.test(s))return null;for(const id in KINDS)if(KINDS[id].test.test(s))return id;return null;};
+const memo=new Map();// enemyId → kind | ''
+const exactName=n=>String(n||'').replace(/\s*·\s*짙은 형상$/,'').replace(/^중간보스\s*·\s*/,'').replace(/\s+(후속 증원|증원|추격대)$/,'').trim();
+function enemyKind(id,rows){if(memo.has(id))return memo.get(id);const e=enemyById(id);if(!e)return null;
+ let k=null;for(const c of rows){k=kindOfPath(c.sourcePath);if(k)break;}
+ if(!k)k=EXACT.get(exactName(window.__STORYWORLD_MOB_DIM_R1385__?.fullName?.(e)??e.name))||null;
+ if(!k){const n=baseName(e.name);k=BY_NAME.get(n)||null;if(k&&TOWER_ONLY.has(k)&&!inTower())k=BY_NAME_OUT.get(n)||k;
+  // '우두머리' 는 자기 모델이 있으면 그것(태엽 수집자 우두머리), HOLD 이면 2D(ID 배양 점액체 우두머리), 아니면 기본 몹 모델.
+  if(!k&&/\s우두머리$/.test(n)&&!HOLD_2D.has(n))k=BY_NAME.get(n.replace(/\s+우두머리$/,''))||null;}
+ // 진짜 보스(e.boss)는 보스 표시한 항목만(다른 보스는 2D 그대로 — 뿌리의 문지기 R1312·탐식 R1315 는 각자 길).
+ if(e.boss&&!BOSS_KINDS.has(k))k=null;
+ if(k&&!sv3()&&inSamong()!==SAMONG_KINDS.has(k))k=null;// R1443: 사몽 방은 사몽 전용 종류만, 사몽 전용 종류는 사몽 방에서만
+ if(!sv3())if(k&&TOWER_ONLY.has(k)&&!inTower())k=null;// 탑 전용 종류는 탑 방 밖에서 고르지 않는다
+ memo.set(id,k||'');return k;}
+const isBody=c=>c?.kind==='image'&&!NOT_BODY.test(String(c.sourcePath||''));
+const now=()=>typeof time==='number'&&Number.isFinite(time)?time:performance.now()/1000;
+
+function modules(){
+ if(!mods)mods=Promise.all([import('./vendor/three/examples/jsm/loaders/GLTFLoader.js'),import('./vendor/three/examples/jsm/libs/meshopt_decoder.module.js'),import('./vendor/three/examples/jsm/utils/SkeletonUtils.js')])
+  .then(async([{GLTFLoader},{MeshoptDecoder},SU])=>{await MeshoptDecoder.ready;return {GLTFLoader,MeshoptDecoder,SU};});
+ return mods;
+}
+const SELF_LIT=.62;
+const FX_ALPHA=.3;
+// R1783: 흰 옷·흰 날개 모델은 스스로 빛 + 대비 올림에서 하얗게 날아가 얼굴과 주름이 안 보였다 → 대비를 올리기 전에 낮춘다
+const DIM_WHITE={violetAngel:.6};
+function tone(source,id){const dim=DIM_WHITE[id]||1,m=source.clone();m.transparent=true;m.opacity=1;m.depthTest=true;m.depthWrite=true;m.side=T.DoubleSide;m.forceSinglePass=true;
+ if('metalness'in m)m.metalness=0;if('roughness'in m)m.roughness=Math.max(.78,m.roughness||0);
+ // 몹 고유 빛(emissiveMap 이 따로 있는 눈·균열·약병·등불)은 그대로, 나머지는 원화를 스스로 .5 비춰 어두운 바닥에서 결이 보이게(2D 몹 그림은 조명 없이 원화 밝기).
+ const glow=!!m.emissiveMap||(m.emissive&&(m.emissive.r+m.emissive.g+m.emissive.b)>.05);
+ if(!glow&&m.emissive&&m.map){m.emissive.setRGB(1,1,1);m.emissiveMap=m.map;m.emissiveIntensity=SELF_LIT;}
+ m.alphaTest=Math.max(.005,m.alphaTest||0);
+ const old=m.onBeforeCompile,key=m.customProgramCacheKey;m.onBeforeCompile=function(shader,...a){old?.call(this,shader,...a);shader.fragmentShader=shader.fragmentShader.replace('#include <colorspace_fragment>',`#include <colorspace_fragment>
+${dim<1?'gl_FragColor.rgb*='+dim.toFixed(3)+';':''}
+float r1410Luma=dot(gl_FragColor.rgb,vec3(.2126,.7152,.0722));
+gl_FragColor.rgb=clamp((mix(vec3(r1410Luma),gl_FragColor.rgb,.9)*1.2-.5)*1.22+.5,0.0,1.0);`);};
+ m.customProgramCacheKey=function(){return(key?.call(this)||'')+'|r1410-hanji-tone-v1'+(dim<1?'|'+dim:'');};m.needsUpdate=true;return m;}
+function inkMaterial(scaleX,ink){const w=(ink.width/Math.max(1e-9,Math.abs(scaleX)||1)).toFixed(6);const m=new T.MeshBasicMaterial({color:ink.color,side:T.BackSide,transparent:true,opacity:1,depthTest:true,depthWrite:true});
+ m.onBeforeCompile=shader=>{shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n#if defined( USE_SKINNING )\ntransformed += normalize( objectNormal ) * '+w+';\n#endif');};
+ m.customProgramCacheKey=()=>'r1410-ink-shell-v1|'+w+'|'+ink.color;return m;}
+function addInk(model,k){const skinned=[];model.traverse(o=>{if(o.isSkinnedMesh&&!o.userData.r1410Ink&&!o.userData.r1450Fx)skinned.push(o);});
+ for(const mesh of skinned)for(const ink of INK){const key=Math.abs(mesh.scale.x).toFixed(9)+'|'+ink.color;let m=k.ink.get(key);if(!m){m=inkMaterial(mesh.scale.x,ink);k.ink.set(key,m);}
+  const shell=new T.SkinnedMesh(mesh.geometry,m);shell.name='r1410-ink-shell';shell.userData.r1410Ink=true;shell.userData.r1410Slot=ink.slot;shell.bind(mesh.skeleton,mesh.bindMatrix);shell.bindMode=mesh.bindMode;
+  shell.frustumCulled=false;shell.position.copy(mesh.position);shell.quaternion.copy(mesh.quaternion);shell.scale.copy(mesh.scale);shell.layers.set(HOST_LAYER);mesh.parent.add(shell);}}
+function load(id){
+ const k=kinds[id]||(kinds[id]={state:'idle'});if(k.state!=='idle'||!T)return;k.state='loading';stats.loads++;const t0=performance.now();
+ Promise.all([modules(),fetch(KINDS[id].glb,{credentials:'same-origin'}).then(r=>{if(!r.ok)throw Error('GLB HTTP '+r.status);return r.arrayBuffer();})])
+ .then(async([M,data])=>{const base=new URL('.',new URL(KINDS[id].glb,document.baseURI)).href;const gltf=await new M.GLTFLoader().setMeshoptDecoder(M.MeshoptDecoder).parseAsync(data,base);
+  const pick=re=>gltf.animations.find(a=>re.test(a.name));
+  const clips={idle:pick(/^idle$/i),walk:pick(/^walk$/i)||pick(/^float$/i)||pick(/^move$/i),attack:pick(/^attack/i),hit:pick(/^hit$/i),death:pick(/^death$/i)};
+  const castClip=pick(/^cast$/i);
+  for(const [p,c] of Object.entries(clips))if(!c)throw Error(id+' GLB 에 클립 없음: '+p);
+  // R1450g(12-09, R1369 이펙트 투명도): assets/r1450/ ASTRA4 GLB 의 fx-* 재질(공격 이펙트 도형)은 불투명 단색이 아니라 가산·투명 .3, 먹선 없음.
+  const fxA=/^assets\/r1450\//.test(KINDS[id].glb),isFx=src=>fxA&&/^fx-/i.test(src?.name||'');
+  const cache=new Map();gltf.scene.traverse(o=>{if(!o.isMesh)return;const one=src=>{if(!cache.has(src)){const m=tone(src,id);if(isFx(src)){m.opacity=FX_ALPHA;m.blending=T.AdditiveBlending;m.depthWrite=false;m.alphaTest=0;m.userData.r1450Fx=true;}cache.set(src,m);}return cache.get(src);};o.material=Array.isArray(o.material)?o.material.map(one):one(o.material);if((Array.isArray(o.material)?o.material:[o.material]).some(m=>m.userData?.r1450Fx))o.userData.r1450Fx=true;});
+  gltf.scene.updateMatrixWorld(true);const box=new T.Box3().setFromObject(gltf.scene,true);const minY=Number.isFinite(box.min.y)?Math.min(0,box.min.y):0;
+  const fin=v=>Number.isFinite(v)?v:0;if(castClip)clips.cast=castClip;
+  Object.assign(k,{state:'ready',scene:gltf.scene,clips,SU:M.SU,mats:[...cache.values()],ink:new Map(),minY,height:Math.max(.2,Number.isFinite(box.max.y)?box.max.y-minY:1.7),
+   rest:{x0:fin(box.min.x),x1:fin(box.max.x),z0:fin(box.min.z),z1:fin(box.max.z),h:Math.max(.2,Number.isFinite(box.max.y)?box.max.y-minY:1.7)}});
+  stats.loadMs[id]=Math.round(performance.now()-t0);
+ }).catch(e=>{k.state='failed';fail(e);});
+}
+function create(eid,kindId){
+ const k=kinds[kindId];const model=k.SU.clone(k.scene);model.name='r1410-'+kindId+'-model';model.position.y=-k.minY;
+ model.traverse(o=>{o.layers?.set(HOST_LAYER);if(o.isMesh){o.userData.r1055Skip=true;o.userData.r451=true;o.frustumCulled=false;o.castShadow=o.receiveShadow=false;}});addInk(model,k);
+ const meshes=[];model.traverse(o=>{if(o.isMesh)meshes.push(o);});
+ const g=new T.Group();g.name='r1410-mob3d:'+eid;g.layers.set(HOST_LAYER);g.visible=false;g.add(model);
+ const mixer=new T.AnimationMixer(model),actions={};
+ for(const [pose,clip] of Object.entries(k.clips)){const a=mixer.clipAction(clip);a.play();a.enabled=false;a.setEffectiveWeight(0);
+  if(!LOOP.has(pose)){a.setLoop(T.LoopOnce,1);a.clampWhenFinished=true;}actions[pose]={a,clip};}
+ const i={id:eid,kind:kindId,g,model,meshes,mixer,actions,pose:'idle',poseT:0,w:{idle:1},yaw:NaN,lastT:NaN,seen:-1,x:0,y:0,h:0,deadAt:null,flash:0,visible:false,order:NaN,hs:[],target:NaN};
+ stats.created++;return i;}
+function dispose(i){try{i.g.removeFromParent();i.mixer.stopAllAction();i.mixer.uncacheRoot(i.model);}catch(e){fail(e);}
+ /* R1402: SU.clone 은 몹마다 새 Skeleton 을 만들고 렌더러가 그 뼈 텍스처(GPU)를 만든다 — 몹이 사라질 때 놓아 준다(공유 지오메트리·재질은 그대로). */
+ try{const sk=new Set();i.model.traverse(o=>{if(o.isSkinnedMesh&&o.skeleton)sk.add(o.skeleton);});for(const s of sk)s.dispose();}catch(e){fail(e);}
+ inst.delete(i.id);stats.disposed++;}
+function attach(r,i){if(i.g.parent!==r.scene){i.g.removeFromParent();r.scene.add(i.g);}}
+function hide(i){i.g.visible=false;i.visible=false;}
+function hideAll(){for(const i of inst.values())hide(i);}
+function setOrder(i,order){if(!Number.isFinite(order)||order===i.order)return;i.order=order;for(const o of i.meshes)o.renderOrder=o.userData.r1410Ink?order-1-(o.userData.r1410Slot||0)*.5:order;}
+
+// 2D 몸 그림 칸의 알파 상자(보이는 키 비율) — 그림·칸마다 한 번만 잰다.
+const alphaCache=new WeakMap();let probe=null;
+function visibleFrac(c){const im=c.image,r=c.sourceRect;if(!im||!Array.isArray(r))return null;const [sx,sy,sw,sh]=r.map(Math.round);if(!(sw>2&&sh>2))return null;
+ let per=alphaCache.get(im);if(!per){per=new Map();alphaCache.set(im,per);}const key=sx+','+sy+','+sw+','+sh;if(per.has(key))return per.get(key);
+ let v=null;try{const W=Math.min(96,sw),H=Math.min(128,sh);probe=probe||document.createElement('canvas');probe.width=W;probe.height=H;const g=probe.getContext('2d',{willReadFrequently:true});g.clearRect(0,0,W,H);g.drawImage(im,sx,sy,sw,sh,0,0,W,H);
+  const d=g.getImageData(0,0,W,H).data;let top=-1,bot=-1;for(let y=0;y<H&&top<0;y++)for(let x=0;x<W;x++)if(d[(y*W+x)*4+3]>40){top=y;break;}
+  for(let y=H-1;y>=0&&bot<0;y--)for(let x=0;x<W;x++)if(d[(y*W+x)*4+3]>40){bot=y;break;}
+  if(top>=0&&bot>=top)v=(bot-top+1)/H;stats.measured++;}catch(_){v=null;}
+ per.set(key,v);return v;}
+const quadH=c=>{const p=c.points;if(!Array.isArray(p)||p.length!==4)return NaN;return (Math.hypot(p[3][0]-p[0][0],p[3][1]-p[0][1])+Math.hypot(p[2][0]-p[1][0],p[2][1]-p[1][1]))/2;};
+// R1316b: 표본은 화면 픽셀 ÷ pxPerUnit(줌과 무관한 값)으로 저장하고, 화면 키는 매 프레임 지금 줌으로 다시 셈(R217 시야 배율을 바꿔도 따라감).
+function measure2D(i,rows){if(Number.isFinite(i.targetU)&&i.hs.length>=6)return;const ppu=hostRenderer?pxPerUnit(hostRenderer):0;if(!(ppu>0))return;const k=KINDS[i.kind];
+ const re=k.size||k.test;let main=rows.filter(c=>re.test(String(c.sourcePath||'')));if(!main.length&&i.hs.length<6&&(!k.size||stats.frames-(i.born||0)>30))main=rows;
+ for(const c of main){const f=visibleFrac(c),q=quadH(c);if(f>0&&q>0){i.hs.push(f*q/pxPerUnit(hostRenderer));break;}}
+ if(i.hs.length){const s=[...i.hs].sort((a,b)=>a-b);i.targetU=s[s.length>>1];i.target=i.targetU*ppu;}}
+function pxPerUnit(r){const p=r.projection;return p.tile*p.zoom*Math.sqrt(1.5);}
+// 화면에서의 세로 폭은 서 있는 키만이 아니라 몸 길이(깊이)도 기울어진 카메라에 비쳐 생긴다(사냥개처럼 긴 몸).
+// → 지금 방향으로 돌린 쉬는 자세 상자의 8 꼭짓점을 게임 투영(worldToScreen)으로 비춰 세로 폭을 재고, 그 폭이 2D 의 보이는 키와 같도록 크기를 정한다.
+const S0=.5;
+function spanAt(i,r,yaw){const k=kinds[i.kind],R=k.rest,c=Math.cos(yaw),s=Math.sin(yaw),P=r.projection;if(!R||typeof P.worldToScreen!=='function')return NaN;let lo=Infinity,hi=-Infinity;
+ for(const x of [R.x0,R.x1])for(const z of [R.z0,R.z1])for(const y of [0,R.h]){const wx=(x*c+z*s)*S0,wz=(-x*s+z*c)*S0;const q=P.worldToScreen(i.x+wx,i.y+wz,i.h+y*S0);const v=Number(q?.y);if(Number.isFinite(v)){lo=Math.min(lo,v);hi=Math.max(hi,v);}}
+ return hi-lo;}
+function scaleFor(i,r){const k=kinds[i.kind];let px=i.target;if(!(px>8)){const h=Math.max(16,typeof actorHeight==='function'?actorHeight():60);px=h;}
+ const span=spanAt(i,r,Number.isFinite(i.yaw)?i.yaw:0);if(span>1)return S0*px/span;
+ return px/(pxPerUnit(r)*k.height);}
+
+// R1403: 공격 준비(예고)·타격 순간에는 피격 움찔이 공격 자세를 덮지 않는다(기본 공격 .23초마다 맞으면 .3초 넘는 Hit 클립이 끝나지 않아 휘두름 예고가 안 보였다). 판정·피해·flash 그대로, 회수부터 다시 움찔.
+const teleR1403=e=>{try{if(!e||e.state!=='attack')return false;if(e.rangedWindup>0)return true;const a=e.attack;if(!a||a.storyWorldPose5||!Number.isFinite(a.elapsed))return false;const s=a.shape154||e.combatProfile?.attackShape,W=Number.isFinite(a.castWindup150)?a.castWindup150:Number(s?.windup);return Number.isFinite(W)&&a.elapsed<W+(Number(s?.active)||0);}catch(_){return false;}};
+function choosePose(i,e,dead,t){
+ if(dead)return 'death';
+ const fl=Number(e?.flash)||0;if(fl>0&&fl>i.flash+1e-6&&(window.__STORYWORLD_BOSS_LIFE_R1484__?.retrigger?.(i,t)??true))i.hitAt=t;i.flash=fl;
+ if(Number.isFinite(i.hitAt)&&t-i.hitAt<i.actions.hit.clip.duration&&!teleR1403(e))return 'hit';
+ // cast 클립은 이 세 모델에 없으므로(GLB 5동작) 아래 줄은 타지 않는다(R1382 구조 유지).
+ if(e?.r1343Cast&&i.actions.cast)return 'cast';
+ if(e?.state==='attack')return 'attack';
+ const mv=e&&((e.moving===true||Math.hypot(Number(e.moveDX)||0,Number(e.moveDY)||0)>1e-4)&&e.state!=='idle'||e.r1439Moving===true);/* R1439: 실제로 걷는데 상태가 idle 로 남은 몹도 걷기 클립 */
+ return (window.__STORYWORLD_BOSS_LIFE_R1484__?.walk?.(i,mv,t)??mv)?'walk':'idle';
+}
+// 공격 중 몸 방향 = 판정 각(R444 atkAngle 과 같은 순서): 근접 e.attack.angle(R1028 가짜 공격 자세 storyWorldPose5 는 제외) > 원거리 rangedAim > 진행 중 R61 동작 각.
+// 엔진 각은 atan2(dy,dx), 이 모델 yaw 는 atan2(dx,dy) 라 바꿔 넣는다. 없으면 NaN(→ 영웅 쪽).
+function atkYaw(e){try{const a=e.attack;let g=null;if(a&&!a.storyWorldPose5&&Number.isFinite(a.angle))g=a.angle;else if(e.rangedWindup>0&&Number.isFinite(e.rangedAim))g=e.rangedAim;
+ else{const r=e.r61Action;if(r&&Number.isFinite(r.angle)&&typeof time==='number'&&time<Number(r.endAt))g=r.angle;}return g==null?NaN:Math.atan2(Math.cos(g),Math.sin(g));}catch(_){return NaN;}}
+function animate(i,e,dead,t,alpha){
+ const dt=Number.isFinite(i.lastT)?Math.max(0,Math.min(.1,t-i.lastT)):0;i.lastT=t;
+ const pose=choosePose(i,e,dead,t);if(pose!==i.pose){i.pose=pose;i.poseT=0;if(!LOOP.has(pose))i.actions[pose].a.reset();}else i.poseT+=dt;
+ let tx=NaN;if(e&&!dead){const dx=Number(e.moveDX)||0,dy=Number(e.moveDY)||0;if(pose==='walk'&&Math.hypot(dx,dy)>1e-5)tx=Math.atan2(dx,dy);
+  else{tx=atkYaw(e);if(!Number.isFinite(tx)&&typeof player==='object'&&player)tx=Math.atan2(Number(player.x)-e.x,Number(player.y)-e.y);}}
+ // R1414: 앞면이 넓고 옆이 얇은 보스(오르간 합창체)는 2D 처럼 늘 정면에 가깝게 — 걷지 않을 때 화면 아래(카메라 쪽, yaw π/4)로 FRONT 비율만큼 끌어당긴다.
+ const fw=FRONT[i.kind]||0;if(fw>0&&pose!=='walk'&&Number.isFinite(tx)){let d=CAM_YAW-tx;while(d>Math.PI)d-=Math.PI*2;while(d<-Math.PI)d+=Math.PI*2;tx+=d*fw;}
+ if(Number.isFinite(tx)){if(!Number.isFinite(i.yaw))i.yaw=tx;let df=tx-i.yaw;while(df>Math.PI)df-=Math.PI*2;while(df<-Math.PI)df+=Math.PI*2;i.yaw+=df*Math.min(1,dt*YAW_RATE);}
+ i.g.rotation.y=Number.isFinite(i.yaw)?i.yaw:0;
+ for(const k in i.actions){const target=k===pose?1:0,cur=i.w[k]||0;i.w[k]=dt>0?Math.max(0,Math.min(1,cur+(target?1:-1)*dt/FADE)):target;}
+ let total=0;for(const k in i.w)total+=i.w[k];total=total||1;
+ const speed=e?Math.max(.6,Math.min(1.8,(Number(e.speed)||1)/1.04)):1;
+ for(const [k,A] of Object.entries(i.actions)){const w=(i.w[k]||0)/total;A.a.enabled=w>1e-3;A.a.setEffectiveWeight(w);
+  if(LOOP.has(k)){if(A.a.enabled)A.a.time=(A.a.time+dt*(k==='walk'?speed:1))%A.clip.duration;}
+  else if(k===pose){const d=A.clip.duration;
+   const tt=k==='death'&&e?.deadAt!=null?Math.max(0,t-Number(e.deadAt)):k==='attack'?i.poseT%(d+.25):i.poseT;A.a.time=Math.min(d*.999,tt);}}
+ if(!window.__STORYWORLD_MOB3D_STYLE_R1325__?.hold?.(i,t))i.mixer.update(0);
+ i.g.visible=Math.max(0,Math.min(1,alpha))>.02;i.visible=i.g.visible;
+}
+// 투영 상자 계산은 근사라(실측 약 .8배) 걷기·쉬기 자세일 때 가끔 실제 꼭짓점을 비춰 재고, 2D 보이는 키와의 비를 천천히 보정한다.
+function projH(i,r,n){const cam=r.camera,H=r.projection.height,v=new T.Vector3();let top=Infinity,bottom=-Infinity;i.g.updateMatrixWorld(true);
+ i.g.traverse(o=>{const pos=o.isMesh&&!o.userData.r1410Ink&&o.geometry?.attributes?.position;if(!pos)return;const step=Math.max(1,Math.floor(pos.count/n));
+  for(let k=0;k<pos.count;k+=step){if(typeof o.getVertexPosition==='function')o.getVertexPosition(k,v);else v.fromBufferAttribute(pos,k);v.applyMatrix4(o.matrixWorld).project(cam);const y=(1-v.y)*H/2;if(Number.isFinite(y)){top=Math.min(top,y);bottom=Math.max(bottom,y);}}});
+ return bottom-top;}
+function place(i,r,x,y,h){i.x=x;i.y=y;i.h=h;i.g.position.set(x,h,y);const c=Number.isFinite(i.corr)?i.corr:1;i.g.scale.setScalar(scaleFor(i,r)*c);
+ if(i.target>8&&(i.pose==='walk'||i.pose==='idle')&&(!(i.corrN>=2)||(stats.frames+(i.salt||0))%12===0)&&r.camera&&r.projection?.height){const m=projH(i,r,240);
+  if(m>4){i.corrN=(i.corrN||0)+1;i.corr=Math.max(.6,Math.min(1.8,c*Math.pow(i.target/m,i.corrN<=2?1:.5)));}}}
+
+let frameTime=null;
+function consume(r,commands){
+ stats.frames++;
+ if(!active()||!Array.isArray(commands)){hideAll();return;}
+ T=r.T;hostRenderer=r;const t=Number.isFinite(frameTime)?frameTime:now();
+ // 몹별 그림 명령 모으기(유령 복사·이펙트 소유는 제외)
+ const byEnemy=new Map();
+ for(const c of commands){if(c?.kind!=='image'||c.owner?.kind!=='enemy'||c.owner.r350)continue;let id=String(c.owner.id||'');if(id.startsWith('r248:mob:'))id='enemy:'+id.slice(9);else if(!id.startsWith('enemy:'))continue; // R248 고유 몹 그림은 'r248:mob:<몹 id>' 소유로 그린다(ep1a09b 기억 운반거미)
+  let b=byEnemy.get(id);if(!b)byEnemy.set(id,b={rows:[],owner:c.owner,alpha:0,order:-Infinity});b.rows.push(c);}
+ const bodies=new Map();
+ for(const [oid,b] of byEnemy){const kid=enemyKind(oid.slice(6),b.rows);if(!kid||!(SAMONG_KINDS.has(kid)&&samongOn()||(window.__STORYWORLD_MOB_DIM_R1385__?.use?.('r1410',kid,(window.__STORYWORLD_MOB3D_ZONE_R1326__?.pick?.(on)??on))??true)))continue;b.kid=kid;b.rows=b.rows.filter(isBody);if(!b.rows.length)continue;
+  {const ps=b.rows.map(c=>String(c.sourcePath||''));const sp=seenPaths[kid]||(seenPaths[kid]=[]);for(const q of ps)if(q&&!sp.includes(q)){sp.push(q);if(sp.length>12)sp.shift();}
+   if(KINDS[kid].form&&!ps.some(q=>KINDS[kid].form.test(q)))continue;}
+  for(const c of b.rows){b.alpha=Math.max(b.alpha,Number(c.style?.globalAlpha??1));const o=Number(c.order);if(Number.isFinite(o))b.order=Math.max(b.order,o);}
+  bodies.set(oid,b);const k=kinds[kid];if(!k||k.state==='idle')load(kid);}
+ const px=Number(player?.x)||0,py=Number(player?.y)||0;
+ const order=[...bodies.entries()].filter(([,b])=>kinds[b.kid]?.state==='ready').sort((a,b)=>(KINDS[b[1].kid].boss?1:0)-(KINDS[a[1].kid].boss?1:0)||Math.hypot(a[1].owner.x-px,a[1].owner.y-py)-Math.hypot(b[1].owner.x-px,b[1].owner.y-py));
+ const cap=window.__STORYWORLD_MOB_DIM_R1385__?.liveCap?.(MAX_LIVE)??MAX_LIVE;if(order.length>cap)stats.capped+=order.length-cap;
+ const take=order.slice(0,cap),drop=new Set();
+ for(const [oid,b] of take){const eid=oid.slice(6);let i=inst.get(eid);if(i&&i.kind!==b.kid){dispose(i);i=null;}
+  if(!i&&window.__STORYWORLD_MOB_DIM_R1385__?.mayCreate?.('r1410',b.kid,stats.frames)===false)continue;// R1783 무한생존: 여러 장면에 나눠 만든다(그동안 2D 그림)
+  if(!i){try{i=create(eid,b.kid);i.born=stats.frames;i.salt=(Math.random()*12)|0;inst.set(eid,i);}catch(e){fail(e);continue;}}
+  try{const e=enemyById(eid),dead=!!(e&&(e.hp<=0))||b.owner.alive===false;if(dead&&i.deadAt==null)i.deadAt=Number.isFinite(Number(e?.deadAt))?Number(e.deadAt):t;if(!dead)i.deadAt=null;
+   if(dead&&t-i.deadAt>=(window.__STORYWORLD_BOSS_LIFE_R1484__?.deathHold?.(i,DEATH_HOLD)??DEATH_HOLD)){hide(i);i.seen=t;for(const c of b.rows)drop.add(c);continue;}
+   if(!dead)measure2D(i,b.rows);window.__STORYWORLD_MOB3D_STYLE_R1325__?.sample?.(i,b.rows);
+   if(window.__STORYWORLD_MOB_DIM_R1385__?.prep?.('r1410',i,e,dead,stats.frames)===false){hide(i);i.seen=t;continue;}// R1783 무한생존: 크기를 다 잴 때까지는 2D 그림
+   if(Number.isFinite(i.targetU))i.target=i.targetU*pxPerUnit(r);
+   i.target*=window.__STORYWORLD_MOB_DIM_R1385__?.grow?.('r1410',i)??1;
+   attach(r,i);setOrder(i,Number.isFinite(b.order)?b.order:12);i.x=Number(b.owner.x);i.y=Number(b.owner.y);i.h=Number(b.owner.renderHeight)||0;animate(i,e,dead,t,dead?1:b.alpha);place(i,r,i.x,i.y,i.h);window.__STORYWORLD_BOSS_LIFE_R1484__?.apply?.(i,e,dead,t);i.seen=t;
+   for(const c of b.rows)drop.add(c);}catch(e){fail(e);hide(i);}}
+ for(const i of [...inst.values()]){if(i.seen===t)continue;const e=enemyById(i.id);
+  if(i.deadAt!=null&&t-i.deadAt<(window.__STORYWORLD_BOSS_LIFE_R1484__?.deathHold?.(i,DEATH_HOLD)??DEATH_HOLD)&&i.visible){try{animate(i,e,true,t,1);}catch(e2){fail(e2);hide(i);}continue;}
+  hide(i);if(!e||t-i.seen>8)dispose(i);}
+ if(!drop.size)return;
+ const keys=new Set();for(const c of drop)if(c.key!=null)for(const p of GHOST_PREFIX)keys.add(p+c.key);
+ for(let n=commands.length-1;n>=0;n--){const c=commands[n];if(drop.has(c)){commands.splice(n,1);stats.hidden++;}else if(c?.owner?.r350&&c.key!=null&&keys.has(String(c.key))){commands.splice(n,1);stats.ghosts++;}}
+ stats.consumed++;
+}
+// 감싼 장면은 WeakSet 으로 기억하고, 밑 함수의 표식(R1302 __r1304·R1312 __r1312 등)을 새 함수에 옮긴다(옮기지 않으면 서로 매 프레임 다시 감싸 호출이 쌓인다).
+const wrappedScenes=new WeakSet();
+function wrapCommands(r){const scene=r?.commands;if(!scene||typeof scene.render!=='function'||scene.render.__r1410||wrappedScenes.has(scene))return;const base=scene.render,w=function(commands){try{consume(r,commands);}catch(e){fail(e);hideAll();}return base.apply(this,arguments);};Object.assign(w,base);w.__r1410=true;wrappedScenes.add(scene);scene.render=w;}
+const wrapped=new WeakSet();let depth=0;
+const wrapFn=fn=>{if(fn.__r1410)return fn;const w=function(frame){if(depth===0){try{frameTime=Number.isFinite(frame?.time)?frame.time:null;wrapCommands(this);}catch(e){fail(e);}}depth++;try{return fn.apply(this,arguments);}finally{depth--;}};Object.assign(w,fn);w.__r1410=true;return w;};
+try{const C=window.StoryPhase1?.ThreeRenderer?.prototype;if(C&&typeof C.render==='function')C.render=wrapFn(C.render);}catch(e){fail(e);}
+function wrapInst(){try{const r=currentHost();if(!r)return;if(Object.prototype.hasOwnProperty.call(r,'render')&&!wrapped.has(r)){wrapped.add(r);r.render=wrapFn(r.render);}wrapCommands(r);if(!T)T=r.T;
+ if(hostRenderer&&hostRenderer!==r){for(const i of [...inst.values()])dispose(i);}hostRenderer=r;}catch(e){fail(e);}}
+let lastRoom=null;
+(function tick(){wrapInst();try{const id=typeof room==='object'&&room?room.id+(room.towerR1431===true?':tower':''):null;if(id!==lastRoom){lastRoom=id;memo.clear();}}catch(_){}if(!active())hideAll();requestAnimationFrame(tick);})();
+
+function row(){const doc=document;if(doc.getElementById('boss3dR1410Row'))return;const host=doc.getElementById('combatScreenR1021')||doc.getElementById('quickSettingsR114');if(!host)return;const d=doc.createElement('div');d.id='boss3dR1410Row';d.className='r1021-row';
+ d.innerHTML='<label><input type="checkbox" id="boss3dR1410Toggle"> HF 보스 3D(분노의 귀·나태 남자·루시퍼, R1410)</label><p class="small muted">허깅페이스로 만들고 Dots 가 리깅한 보스 3D 입니다. 7대죄 지역(분노의 귀·나태 남자)에서는 늘 켜지고, 이 설정은 그 밖 지역(루시퍼)용입니다. 끄면 원래 2D 그림입니다.</p>';
+ host.appendChild(d);const el=d.querySelector('#boss3dR1410Toggle');if(el){el.checked=on;el.onchange=()=>set(!!el.checked);}}
+// 설정 줄 없음: R1396 키 하나가 정한다(row 는 검사·수동용으로만 남김).
+function set(value){on=!!value;try{localStorage.setItem(KEY,on?'on':'off');}catch(_){}const el=document.getElementById('boss3dR1410Toggle');if(el)el.checked=on;if(!on)hideAll();return on;}
+function measure(id){const i=inst.get(String(id));const r=hostRenderer;if(!i||!i.visible||!r)return null;i.g.updateMatrixWorld(true);
+ const cam=r.camera,W=r.projection.width,H=r.projection.height,v=new T.Vector3();let top=Infinity,bottom=-Infinity,left=Infinity,right=-Infinity,count=0;
+ i.g.traverse(o=>{const pos=o.isMesh&&!o.userData.r1410Ink&&o.geometry?.attributes?.position;if(!pos)return;const step=Math.max(1,Math.floor(pos.count/1500));
+  for(let n=0;n<pos.count;n+=step){if(typeof o.getVertexPosition==='function')o.getVertexPosition(n,v);else v.fromBufferAttribute(pos,n);v.applyMatrix4(o.matrixWorld).project(cam);
+   const x=(v.x+1)*W/2,y=(1-v.y)*H/2;if(Number.isFinite(x+y)){left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);count++;}}});
+ const anchor=r.projection.worldToScreen(i.x,i.y,i.h);
+ return {count,top,bottom,left,right,h:bottom-top,anchor,target:i.target,kind:i.kind,order:i.order};}
+function inspect(){const list=[...inst.values()];return {revision:REV,on,active:active(),loaded:Object.keys(kinds).filter(k=>kinds[k].state==='ready'),failed:Object.keys(kinds).filter(k=>kinds[k].state==='failed'),
+ shown:list.filter(i=>i.visible).length,instances:list.map(i=>({id:i.id,kind:i.kind,pose:i.pose,visible:i.visible,target:Number.isFinite(i.target)?Math.round(i.target):null,yaw:Number.isFinite(i.yaw)?+i.yaw.toFixed(3):null})),stats:{...stats},lastError,paths:JSON.parse(JSON.stringify(seenPaths))};}
+// 검사용: 표의 종류를 모두 미리 읽는다(실제 플레이에서는 그 몹이 처음 보일 때 읽음).
+function preload(){if(!T){const r=currentHost();if(r)T=r.T;}for(const id of Object.keys(KINDS))load(id);return Object.keys(KINDS).length;}
+window.__STORYWORLD_MOB3D_R1410__=Object.freeze({revision:REV,kinds:Object.freeze(Object.fromEntries(Object.entries(KINDS).map(([k,v])=>[k,v.glb]))),names:Object.freeze(Object.fromEntries(Object.entries(KINDS).map(([k,v])=>[k,v.name]))),on:()=>on,set,inspect,measure,preload,warm:id=>{try{if(!T){const r=currentHost();if(r)T=r.T;}if(!KINDS[id]||!KINDS[id].glb)return false;load(id);return true;}catch(_){return false;}},kindOf:id=>memo.get(String(id))||null,
+ /* R1316 등 다른 오버레이가 같은 몹을 겹쳐 그리지 않게: 이 오버레이가 켜져 있고 이름이 표에 있으면 true(이 세 종류는 모두 보스 표시라 false) */
+ takes:e=>{try{if(!e||!active())return false;const n=baseName(e.name);return !e.boss&&(BY_NAME.has(n)||BY_NAME.has(n.replace(/\s+우두머리$/,'')));}catch(_){return false;}}});
+})();

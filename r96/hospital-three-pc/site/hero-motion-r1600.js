@@ -1,0 +1,158 @@
+// R1600 3D 영웅 새 몸·새 몸놀림을 본편에 잇는 부분 — 사용자 2026-12-23 "영웅들도 맥스로 개선" · "얼굴보다는 주로 몸동작과 모션 퀄이 높아야 함".
+//  · 붙이는 법: 공용 3D 영웅(R1302)이 예전 모델(assets/r1305/<영웅>-3d.glb)을 받으러 갈 때 새 모델로 바꿔 준다(R1580 환도와 같은 방식). 예전 파일은 그대로 있다.
+//    새 모델과 동작 파일을 둘 다 받았을 때만 바꾸고, 하나라도 못 받으면 예전 모델 + 예전 동작으로 통째로 돌아간다(몸과 동작이 섞이지 않게).
+//  · 그리는 순간(장면 onBeforeRender, 행렬 갱신 뒤)에 게임이 드러낸 값만 읽어(누른 공격·기술 대기 시간·피격·막기·자리) 계산기(hero-rig-r1600.js)를 한 걸음 돌리고
+//    뼈에 옮긴다(hero-look-r1600.js). 판정·피해·속도·저장·입력은 건드리지 않는다.
+//  · 예전 모델에 덧붙던 것(R1309 대검·R1310 걷기·R1313/R1320 무기·먹선·R1347 검술)은 own(묶음)이 참이면 스스로 물러난다.
+//  · 새 렌더러를 만들지 않는다. 한 장면에 한 번만 계산한다(층마다 여러 번 그려도).
+//  · 끄기: localStorage storyworld.r1600.heroes=off 또는 주소 ?hero16=0 뒤 새로고침 → 예전 모델. 점검: window.__STORYWORLD_HERO_R1600__.inspect()
+(()=>{'use strict';
+if(typeof window==='undefined'||window.__STORYWORLD_HERO_R1600__)return;
+const REV='R1600-hero-3',KEY='storyworld.r1600.heroes',API='__STORYWORLD_HWANDO3D_R1302__',LAYER=2,BODY_H=1.75;
+const MODELS=Object.freeze({slayer:Object.freeze({glb:'assets/r1600/slayer-3d.glb',motion:'assets/r1600/slayer-motion.bin'}),seoha:Object.freeze({glb:'assets/r1600/seoha-3d.glb',motion:'assets/r1600/seoha-motion.bin'}),neon:Object.freeze({glb:'assets/r1600/neon-3d.glb',motion:'assets/r1600/neon-motion.bin'}),michaela:Object.freeze({glb:'assets/r1600/michaela-3d.glb',motion:'assets/r1600/michaela-motion.bin'}),lauren:Object.freeze({glb:'assets/r1600/lauren-3d.glb',motion:'assets/r1600/lauren-motion.bin'})});
+const G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}},fin=Number.isFinite,clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
+const stats={routed:0,fellBack:0,mounted:0,frames:0,cleared:0,events:{},errors:0};let lastError=null;
+const fail=e=>{stats.errors++;lastError=String(e&&e.stack||e).slice(0,400);},count=k=>{stats.events[k]=(stats.events[k]||0)+1;};
+const RIG=()=>window.__STORYWORLD_HERO_RIG_R1600__,LOOK=()=>window.__STORYWORLD_HERO_LOOK_R1600__;
+// 켬·끔은 새로고침 때 한 번 정한다(도중에 바꾸면 몸과 동작의 짝이 어긋난다)
+const on=(()=>{const m=/[?&]hero16=([01])\b/.exec(G(()=>location.search,'')||'');return !!RIG()&&!!LOOK()&&(m?m[1]==='1':G(()=>localStorage.getItem(KEY),null)!=='off');})();
+
+// ── 새 파일로 바꿔 받기 ──
+const NEW_GLB=/^((?:.*\/)?)assets\/r1305\/([a-z]+)-3d\.glb([?#].*)?$/,NEW_ATK=/^((?:.*\/)?)assets\/r1306\/([a-z]+)-attack\.json([?#].*)?$/;
+function route(u){if(typeof u!=='string')return null;let m=NEW_GLB.exec(u);if(m&&MODELS[m[2]]){const h=MODELS[m[2]],tail=m[3]||'';return{kind:'glb',id:m[2],glb:m[1]+h.glb+tail,motion:m[1]+h.motion+tail};}
+ m=NEW_ATK.exec(u);return m&&MODELS[m[2]]?{kind:'attack',id:m[2]}:null;}
+const files=Object.create(null);/* 영웅 → {phase:'new'|'old', motion, wait} */
+const file=id=>files[id]||(files[id]={phase:null,motion:null,wait:null});
+function wrapFetch(){const prev=window.fetch;if(typeof prev!=='function'||prev.__r1600)return;
+ const f=function(u,...a){const r=on?route(u):null;if(!r)return prev.call(this,u,...a);const s=file(r.id),self=this;
+  if(r.kind==='attack')/* 예전 모델의 공격 동작을 덧대는 파일: 새 모델엔 얹지 않는다 */return Promise.resolve(s.wait).then(()=>s.phase==='new'?new Response('{}',{status:404}):prev.call(self,u,...a));
+  const get=async x=>{const q=await prev.call(self,x,...a);if(!q||!q.ok)throw Error('HTTP '+(q&&q.status)+' '+x);return q.arrayBuffer();};
+  const both=Promise.all([get(r.glb),s.motion||get(r.motion).then(b=>{if(RIG().readMotion(b).hero!==r.id)throw Error('R1600 motion hero');return b;})]).then(([g,m])=>{if(new DataView(g).getUint32(0,true)!==0x46546c67)throw Error('R1600 GLB header');s.motion=m;s.phase='new';stats.routed++;return new Response(g,{status:200});})
+   .catch(e=>{s.phase='old';stats.fellBack++;lastError=String(e&&e.message||e).slice(0,200);return null;});
+  s.wait=both;return both.then(x=>x||prev.call(self,u,...a));};
+ f.__r1600=true;for(const k of Object.keys(prev))if(!(k in f))f[k]=prev[k];window.fetch=f;}
+
+// ── 새 모델인가 ── 이름이 -r1600 으로 끝나는 메시가 든 묶음만 내 것
+const known=new WeakMap();
+function own(o){if(!o||typeof o!=='object'||!/^r1305-[a-z]+-3d-(shared|model)$/.test(o.name||''))return false;const c=known.get(o);if(c!==undefined)return c;let mine=false,any=false;
+ const walk=n=>{for(const x of n.children||[]){if(x.isMesh){any=true;if(/-r1600$/.test(x.name||''))mine=true;}if(!mine)walk(x);}};walk(o);if(any)known.set(o,mine);return mine;}
+const idOf=o=>(/^r1305-([a-z]+)-3d-/.exec(o&&o.name||'')||[])[1]||null;
+// 공용 3D 영웅의 상태 정보를 실제로 받은 파일로 바로잡는다
+function servedApi(api){if(!api||api.__r1600||typeof api.inspect!=='function')return api;
+ return Object.freeze({...api,__r1600:true,inspect:()=>{const i=api.inspect();if(!i||files[i.hero]?.phase!=='new')return i;return{...i,glbPath:MODELS[i.hero].glb,attackVariant:i.attackVariant?'r1600':i.attackVariant};}});}
+function wrapApi(){const d=Object.getOwnPropertyDescriptor(window,API);let cur=servedApi(d?(d.get?d.get.call(window):d.value):undefined);
+ Object.defineProperty(window,API,{configurable:true,enumerable:true,get:()=>cur,set:v=>{if(d&&d.set){d.set.call(window,v);v=d.get.call(window);}cur=servedApi(v);}});}
+
+// ── 게임이 드러낸 값 → 몸놀림 신호 ── 순수 계산(Node 에서 그대로 검사). M = 앞 장면의 기억, s = 이번 장면의 값
+//  공격은 타격 맞춤(R1552)의 '누른 순간'(닿을 때까지 남은 시간을 함께 줌)을 먼저 보고, 그것이 없는 곳(협동·관전·군무)에선 공격 자세 값이 새로 오를 때를 본다.
+const SHADE_Y=.014,HOLD=.05,ATTACK_LEAD=.10,DANCE_LEAD=.05,WARY=9,REST=1.6;/* 적이 9칸 안에 있거나 싸운 지 1.6초가 안 됐으면 싸울 자세, 아니면 대검을 늘어뜨리고 쉰다 */
+const memory=()=>({n:0,busyAt:-Infinity,seen:false,now:-Infinity,hero:null,p:null,attack:null,skill:null,hurt:null,swingAt:null,cd:null,skillAt:-9,hurtAt:-9,skillEnds:0});
+function sense(M,s){const n0=M.n,fresh=!M.seen||s.now<M.now-1e-6||s.hero!==M.hero,p=M.p,ready={...s.ready},I={fresh,moving:!!s.moving&&!s.dancing,guard:!!s.guard,dead:!(s.hp>0),aim:null};
+ if(fresh){Object.assign(M,memory(),{n:M.n,seen:true,cd:s.hero===M.hero?M.cd:null,swingAt:s.swing?s.swing.at:null});}
+ else{const up=(k,by=.02)=>s[k]>p[k]+by,FAR=300,/* 배우지 않은 기술은 게임이 장면마다 100만 초 뒤로 미뤄 잠가 둔다 */slot=k=>{const a=ready[k],b=p.ready[k]-M.now>FAR?0:p.ready[k];return a>b+1e-3&&a-s.now>=.3&&a-s.now<=FAR;};
+  // 기술: W·E·R 은 대기 시간 표, Q·점멸은 자기 대기 시간. 시험용으로 대기 시간이 0 이면 자세 값과 시전 기록으로 알아본다
+  let name=slot('e')?'E':slot('r')?'R':slot('w')?'W':null;
+  if(!name&&!s.dancing){if(up('specialCD',.05))name='Q';else if(up('blinkCD',.05)||up('dashAnim',.05)&&s.now-M.skillAt>.35)name='Dash';
+   else if(up('skillAnim',.05)&&s.skillAnim>=.3&&s.now-M.skillAt>.35){const c=typeof s.casts==='function'?s.casts():null;name={w:'W',e:'E',r:'R'}[c]||'Q';}}
+  if(name){M.skill={id:++M.n,name};M.skillAt=s.now;}
+  // 기본 공격
+  const w=s.swing&&(s.swing.hero===undefined||s.swing.hero===s.hero)?s.swing:null,press=w&&w.at!==M.swingAt&&s.now-w.at<.3;
+  const synced=w&&(s.now<=w.at+w.lead+.10||fin(w.hitAt)&&s.now-w.hitAt<.06);
+  if(press){M.swingAt=w.at;M.attack={id:++M.n,lead:w.lead,cd:M.cd||s.interval||.6,at:w.at,hit:false};}
+  else if(!synced&&s.attackAnim>p.attackAnim+.005){const step=s.now-(M.riseAt??-9);M.riseAt=s.now;M.attack={id:++M.n,lead:s.dancing?DANCE_LEAD:ATTACK_LEAD,cd:s.dancing?clamp(step,.14,.40):s.attackCD>.12?s.attackCD:M.cd||s.interval||.6,at:s.now,hit:true};}
+  if(w&&M.attack&&!M.attack.hit&&M.attack.at===w.at&&fin(w.hitAt)){/* 닿은 순간: 이번 획의 실제 간격을 안다. 진짜 맞혔을 때만 멈칫한다 */M.attack.hit=true;if(s.attackCD>0){M.cd=clamp(s.now-w.at+s.attackCD,.16,3);M.attack.cd=M.cd;}if(w.target)M.attack.hold=HOLD;}
+  // 맞음: 적 반대쪽으로. 연달아 맞아도 몸이 떨지 않게 .3초에 한 번
+  if(up('hurtAnim',.05)&&s.now-M.hurtAt>=.3){const f=typeof s.foe==='function'?s.foe():s.foe,dx=f?s.x-f.x:0,dy=f?s.y-f.y:0,d=Math.hypot(dx,dy);M.hurtAt=s.now;M.hurt={id:++M.n,wx:d>1e-3?dx/d:null,wz:d>1e-3?dy/d:null,k:1};}}
+ const threat=typeof s.threat==='function'?s.threat():!!s.threat;if(threat||s.guard||s.dancing||M.n!==n0||s.attackAnim>0||s.hurtAnim>0)M.busyAt=s.now;I.calm=s.now-M.busyAt>=REST;
+ M.now=s.now;M.hero=s.hero;M.p={attackAnim:s.attackAnim,skillAnim:s.skillAnim,specialCD:s.specialCD,blinkCD:s.blinkCD,dashAnim:s.dashAnim,hurtAnim:s.hurtAnim,ready};
+ I.attack=M.attack;I.skill=M.skill;I.hurt=M.hurt;I.casting=!!M.skill&&s.now-M.skillAt<.5;I.skillAt=M.skillAt;return I;}
+
+// ── 발밑 ── 게임은 2D 영웅의 발밑 그림자(검은 원반 여러 겹)와 내 위치 고리(R143)를 맨 위 층에 그려 3D 영웅의 장화를 덮는다.
+//  새 몸이 서 있을 때만: 내 발밑의 검은 원반·번진 얼룩은 걷고(대신 hero-look 의 바닥 그림자), 고리는 바닥에 눕힌다. 다른 몹·영웅·이펙트는 건드리지 않는다
+const RINGS=/^(fill|stroke)$/,INK=/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/;
+function extent(c){let a=Infinity,b=-Infinity,d=Infinity,e=-Infinity;for(const p of c.paths||[])for(const q of p&&p.points||[]){if(q[0]<a)a=q[0];if(q[0]>b)b=q[0];if(q[1]<d)d=q[1];if(q[1]>e)e=q[1];}return b>=a?[a,b,d,e]:null;}
+function clearFeet(list,hero,at){if(!Array.isArray(list)||!hero||!at)return list;const mine=o=>Math.abs(o.x-hero.x)<.02&&Math.abs(o.y-hero.y)<.02,near=(c,w,h)=>{const b=extent(c);return !!b&&b[1]-b[0]<=w*at.unit&&b[3]-b[2]<=h*at.unit&&Math.abs(b[0]+b[1]-2*at.x)<=at.unit&&Math.abs(b[2]+b[3]-2*at.y)<=at.unit;},out=[];
+ for(const c of list){const o=c&&c.owner;if(o){
+   if(o.kind==='contact'&&c.kind==='image'&&mine(o))continue;
+   if(RINGS.test(c.kind)){const m=c.kind==='fill'&&o.kind==='hero'&&mine(o)&&INK.exec(c.style&&c.style.fillStyle||'');if(m&&+m[1]<=12&&+m[2]<=12&&+m[3]<=12&&near(c,1.4,.7))continue;
+    if(c.kind==='stroke'&&o.id==='scene'&&near(c,.8,.4)){out.push({...c,order:LOOK().ORDER.ring,owner:{...o,kind:'contact',groundAligned:true,x:hero.x,y:hero.y}});continue;}}}
+  out.push(c);}return out;}
+
+// ── 게임 값 읽기 ──
+const host=()=>{const r=window.__STORYWORLD_PHASE1__?.controller?.state?.three;return r?.scene&&r?.T&&r?.projection?r:null;};
+const P=()=>G(()=>player,null),clock=()=>{const t=G(()=>time,NaN);return fin(t)?t:performance.now()/1000;};
+const live=()=>G(()=>room.enemies,null)||[];
+function nearest(p,d=6){let b=null;for(const e of live())if(e&&e.hp>0){const q=Math.hypot(e.x-p.x,e.y-p.y);if(q<d){d=q;b=e;}}return b;}
+function lastCast(p,now){const c=G(()=>window.__STORYWORLD_WER__.inspect().casts,null),l=c&&c[c.length-1];return l&&l.hero===p.hero&&Math.abs(l.at-now)<.12?String(l.slot).toLowerCase():null;}
+// 미카엘라 W·E(R247)와 기억사수 W·E·R(R561)은 새 기술이 맡아 대기 시간을 따로 센다. 본편 표에는 '100만 초 뒤'로 잠겨 있어 그쪽을 읽으면 쓴 줄 모른다
+const OWNED={michaela:['__STORYWORLD_MICHAELA_R247__','w','e'],gunner:['__STORYWORLD_GUNNER_ARMS_R561__','w','e','r']};
+function ownReady(p,s,now){const o=OWNED[p.hero];if(!o||!o.includes(s,1)||P()!==p)return null;const v=G(()=>{const m=window[o[0]];return m&&m.on()?+m.remain(s):NaN;},NaN);return fin(v)?v>0?now+v:0:null;}
+function snapshot(p,id,now){const r=p.storyWER?.ready||{},k=s=>ownReady(p,s,now)??(+r[p.hero+':'+s]||0),v=n=>+p[n]||0;
+ return{hero:id,now,x:+p.x,y:+p.y,hp:+p.hp,moving:!!p.moving,guard:!!p.guard,attackAnim:v('attackAnim'),attackCD:v('attackCD'),skillAnim:v('skillAnim'),specialCD:v('specialCD'),blinkCD:v('blinkCD'),dashAnim:v('dashAnim'),hurtAnim:v('hurtAnim'),ready:{w:k('w'),e:k('e'),r:k('r')},
+  swing:G(()=>window.__STORYWORLD_HIT_SYNC_R1552__.swing(),null)||null,dancing:G(()=>window.__STORYWORLD_DANCES_R74__.moving(p),false)===true,interval:G(()=>HEROES[p.hero].interval,.6),foe:()=>nearest(p),threat:()=>!!nearest(p,WARY),casts:()=>lastCast(p,now)};}
+// 기술이 겨눈 쪽(세계 각). 게임이 남긴 시전 기록의 표적, 없으면 화면 조준
+function skillAim(p,at){const a=G(()=>window.__STORYWORLD_CURRENT_HERO__.actions(p),null)||[];for(let i=a.length-1;i>=0;i--){const r=a[i];if(r.state!=='skill'||Math.abs(r.at-at)>.1)continue;if(r.target&&fin(r.target.x+r.target.y)){const x=r.target.x-r.origin.x,y=r.target.y-r.origin.y;if(Math.hypot(x,y)>.05)return Math.atan2(y,x);}break;}
+ const v=G(()=>storyAim22(),NaN);return fin(v)?v:null;}
+const half=()=>G(()=>matchMedia('(pointer:coarse)').matches,false)||G(()=>!!settings.lowFx,false);
+
+// ── 배우 한 명 ──
+const actors=new WeakMap();let shown=null;
+function mount(T,g,id){const model=g.children.find(o=>o.name==='r1305-'+id+'-3d-model');if(!model||!files[id]?.motion)return null;
+ // 공용 3D 영웅이 두른 굵은 먹 껍질을 걷고 화면 픽셀 두께의 먹선으로 바꾼다. 발바닥 0 은 모델이 이미 맞다
+ const old=[];model.traverse(o=>{if(o.name==='r1305-ink-shell')old.push(o);});for(const o of old){o.removeFromParent();o.material?.dispose?.();}model.position.set(0,0,0);
+ const look=LOOK().mount(T,model,files[id].motion,id,{half:half(),over:true});stats.mounted++;
+ return{id,g,model,look,M:memory(),t:NaN,real:NaN,x:g.position.x,z:g.position.z,X:0,Z:0,off:0,rate:16,hold:false,face:NaN,set:NaN,room:null,seenAt:NaN,bad:0,I:{x:0,y:0,z:0,yaw:0,moving:false},head:model.getObjectByName('Head'),spirit:null,ver:-1,v:new T.Vector3(),legacy:new T.Vector3()};}
+function restart(A){A.look.rig.reset();A.look.trail.clear();A.M=Object.assign(memory(),{n:A.M.n,cd:A.M.cd});A.off=0;A.hold=false;A.x=A.g.position.x;A.z=A.g.position.z;}
+function advance(A,p,r){const g=A.g,k=g.scale.y||1,now=clock(),perf=performance.now()/1000,rm=G(()=>room,null);
+ // 얼굴 방향(R1314)이 정한 값에 기술 겨눔만 더한다. 여러 번 그려도 겹쳐 더하지 않게 내가 넣은 값은 되돌려 읽는다
+ if(g.rotation.y!==A.set)A.face=g.rotation.y;
+ let dt=fin(A.t)?now-A.t:0;const gap=fin(A.seenAt)&&perf-A.seenAt>.5;A.seenAt=perf;
+ if(dt<0||rm!==A.room||gap&&dt>.5){A.room=rm;restart(A);dt=0;}
+ const first=!fin(A.t)||A.first!==false;A.first=false;
+ if(dt===0&&!first){/* 쓰러진 뒤 게임 시간이 멈추면 쓰러지는 동작만 실제 시간으로 마저 보인다 */if(!(p.hp>0)&&A.look.rig.state.kind==='dead'&&A.look.rig.state.t<2.5){const d=clamp(perf-A.real,0,.05);A.real=perf;if(d>0)A.look.update(d,A.I);}A.real=perf;return;}
+ A.t=now;A.real=perf;dt=Math.min(dt,.1);const s=snapshot(p,A.id,now),n0=A.M.n,I0=sense(A.M,s),I=A.I;if(A.M.n!==n0)for(const e of ['attack','skill','hurt'])if(I0[e]&&I0[e].id>n0)count(e==='skill'?'skill:'+I0.skill.name:e);
+ // 몸이 볼 방향
+ const newSkill=I0.skill&&I0.skill.id>n0,newHit=I0.attack&&I0.attack.id>n0;
+ if(newSkill){A.hold=true;A.rate=I0.skill.name==='Dash'?34:18;A.aim=null;const dx=g.position.x-A.x,dz=g.position.z-A.z;if(I0.skill.name==='Dash')A.aim=Math.hypot(dx,dz)>.3?Math.atan2(dz,dx):null;}
+ if(newHit||s.moving&&!I0.casting||s.dancing)A.hold=false;
+ if(A.hold&&I0.casting&&I0.skill.name!=='Dash'){const a=skillAim(p,I0.skillAt);if(a!==null)A.aim=a;}
+ let want=A.hold&&A.aim!==null&&A.aim!==undefined?wrap(Math.atan2(Math.cos(A.aim),Math.sin(A.aim))-A.face):0;if(I0.moving)want=clamp(want,-.6,.6);/* 달리는 중엔 다리가 옆걸음이 되지 않을 만큼만 */
+ A.off=wrap(A.off+wrap(want-A.off)*(1-Math.exp(-dt*(A.hold?A.rate:10))));
+ // 자리: 화면 배율이 바뀌어도 튀지 않게 움직인 만큼만 모델 단위로 쌓는다
+ A.X+=(g.position.x-A.x)/k;A.Z+=(g.position.z-A.z)/k;A.x=g.position.x;A.z=g.position.z;
+ I.x=A.X;I.z=A.Z;I.y=g.position.y/k;I.yaw=A.face+A.off;I.moving=I0.moving;I.calm=I0.calm;I.guard=I0.guard;I.dead=I0.dead;I.attack=I0.attack;I.skill=I0.skill;
+ if(I0.hurt&&I0.hurt.id>n0){const h=I0.hurt,c=Math.cos(I.yaw),q=Math.sin(I.yaw);I.hurt=h.wx===null?{id:h.id,dx:0,dz:-1,k:h.k}:{id:h.id,dx:c*h.wx-q*h.wz,dz:q*h.wx+c*h.wz,k:h.k};}
+ A.look.update(dt,I);stats.frames++;}
+// 어깨 빛(공용 3D 영웅)은 예전 자세의 머리에 맞춰져 있다 → 새 머리 자리로 옮긴다
+function moveSpirit(A,before){let s=A.spirit;if(!s||s.parent!==A.g)s=A.spirit=A.g.children.find(o=>o.name==='hero-spirit-light-batch')||null;const v=s?.geometry?.attributes?.position?.version;if(!s||!A.head)return;const y=q=>clamp(q,1.02,1.75);
+ if(before){if(v!==A.ver){A.ver=v;A.head.getWorldPosition(A.legacy);A.g.worldToLocal(A.legacy);}return;}
+ A.head.getWorldPosition(A.v);A.g.worldToLocal(A.v);s.position.set(A.v.x-A.legacy.x,y(A.v.y)-y(A.legacy.y),A.v.z-A.legacy.z);}
+const leave=A=>{A.look.trail.mesh.visible=false;A.look.shade.mesh.visible=false;};
+function step(scene){let g=null;for(const o of scene.children)if(o.visible&&/^r1305-[a-z]+-3d-shared$/.test(o.name||'')){g=o;break;}
+ if(shown&&(!g||shown.g!==g)){leave(shown);shown=null;}if(!g||!own(g))return;
+ let A=actors.get(g);const r=host(),p=P();if(!r||!p)return;
+ if(!A){const id=idOf(g);A=mount(r.T,g,id)||{dead:true};actors.set(g,A);}if(A.dead)return;
+ try{shown=A;const pel=A.look.bones[A.look.rig.ix.Pelvis],L=A.look.rig.LQ,j=A.look.rig.ix.Pelvis*4;moveSpirit(A,true);const t0=A.t,i0=stats.frames;advance(A,p,r);
+  const yaw=A.I.yaw;if(stats.frames===i0&&t0===A.t&&(pel.quaternion.x!==L[j]||pel.quaternion.y!==L[j+1]||pel.quaternion.z!==L[j+2]))A.look.apply();/* 공용 3D 영웅의 믹서가 같은 장면에서 다시 덮었을 때 */
+  g.rotation.y=A.set=yaw;g.updateMatrixWorld(true);moveSpirit(A,false);A.spirit?.updateMatrixWorld(true);
+  const tm=A.look.trail.mesh,k=g.scale.y||1;if(tm.parent!==scene)scene.add(tm);tm.layers.mask=1<<LAYER;tm.scale.setScalar(k);tm.position.set(g.position.x-A.I.x*k,g.position.y-A.I.y*k,g.position.z-A.I.z*k);tm.updateMatrixWorld(true);
+  const fm=A.look.shade.mesh;if(fm.parent!==scene)scene.add(fm);fm.visible=true;fm.layers.mask=1<<LAYER;fm.scale.setScalar(k);fm.position.set(g.position.x,g.position.y+SHADE_Y,g.position.z);fm.updateMatrixWorld(true);
+  const q=r.projection,px=k*BODY_H*q.tile*q.zoom*Math.sqrt(1.5);A.look.screen(q.width,q.height,clamp(px/200,.80,1.6)/* 작은 화면에서도 먹선이 한 픽셀은 되게 */);A.look.fade(A.look.sources[0].opacity);/* 공용 3D 영웅이 제 재질에 적은 투명도를 따른다 */A.look.uniforms.uTone.value.w=g.position.y;A.bad=0;}
+ catch(e){fail(e);if(++A.bad>=5){A.dead=true;leave(A);}}}
+// 그 영웅의 새 몸이 지금 화면에 있는가(공격 내딛기 덧댐이 물러날 때 씀)
+const ownHero=id=>!!shown&&!shown.dead&&shown.id===id&&shown.g.visible;
+
+// 그리기 명령에서 내 발밑 손보기: 공용 3D 영웅(R1302)이 감싼 바깥에 한 번만 서고, 밑 함수의 표식은 그대로 옮긴다(서로 다시 감싸며 쌓이지 않게)
+const wrapped=new WeakSet();
+function wrapCommands(r){const c=r&&r.commands;if(!c||typeof c.render!=='function'||!c.render.__r1304||wrapped.has(c))return;const base=c.render,w=function(list){try{if(shown&&!shown.dead&&shown.g.visible&&Array.isArray(list)){const p=P(),q=r.projection,at=q.worldToScreen(p.x,p.y),out=clearFeet(list,p,{x:at.x,y:at.y,unit:q.tile*q.zoom});stats.cleared+=list.length-out.length;for(let i=0;i<out.length;i++)list[i]=out[i];list.length=out.length;}}catch(e){fail(e);}return base.apply(this,arguments);};
+ Object.assign(w,base);w.__r1600=true;wrapped.add(c);c.render=w;}
+
+if(on)try{wrapFetch();wrapApi();}catch(e){fail(e);}
+let hooked=null;
+if(on)(function tick(){try{const r=host();if(r&&r.scene!==hooked){const scene=r.scene,prev=scene.onBeforeRender;
+  scene.onBeforeRender=function(...a){try{prev?.apply(this,a);}finally{try{step(scene);}catch(e){fail(e);}}};hooked=scene;}if(r)wrapCommands(r);}catch(e){fail(e);}requestAnimationFrame(tick);})();
+window.__STORYWORLD_HERO_R1600__=Object.freeze({revision:REV,on:()=>on,heroes:()=>Object.keys(MODELS),set:v=>{G(()=>localStorage.setItem(KEY,v?'on':'off'));return !!v;},own,ownHero,motion:id=>files[id]?.phase==='new'?files[id].motion:null,actor:()=>shown,
+ pure:Object.freeze({route,memory,sense,servedApi,clearFeet,HOLD}),
+ inspect:()=>({revision:REV,on,hooked:!!hooked,files:Object.fromEntries(Object.entries(files).map(([k,v])=>[k,v.phase])),actor:shown?{id:shown.id,...shown.look.rig.state,yaw:+shown.I.yaw.toFixed(3),off:+shown.off.toFixed(3),speed:+shown.look.rig.root.speed.toFixed(2),half:half()}:null,...stats,events:{...stats.events},lastError})});
+})();

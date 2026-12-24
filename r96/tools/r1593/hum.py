@@ -32,6 +32,7 @@ class Hum:
     def chain(s,v,c,k,tgt,rot=0.,w=1.,W=None,P=None):
         a,b,e,l1,f1,l2,f2=s.b[v][k];B=s.K.base[v];pa=s.K.R.P[a];W0,P0=s.base(v);A=P0[e][:2]+np.asarray(tgt,float)[:2];H=P[a][:2]
         k1=P0[b][:2]-P0[a][:2];k2=P0[e][:2]-P0[b][:2];cr=k1[0]*k2[1]-k1[1]*k2[0];sg=-1 if cr>0 else 1
+        if k in 'RL' and np.ravel(c.get('flip'+k,0.))[0]>.5:sg=-sg   # 무릎 꿇기: 원화와 반대쪽(땅 쪽)으로 굽힌다
         d1,d2=two(H,A,l1,l2,sg);t1=d1-f1;t2=d2-f2;tp=zang(W[pa]);te=zang(W0[e])+rad(rot);o={a:deg(wrap(t1-tp-B[a][0])),b:deg(wrap(t2-t1-B[b][0])),e:deg(wrap(te-t2-B[e][0]))}
         for n,x in o.items():
             q=np.atleast_1d(np.asarray(c.get(n,0.),float)).copy();q[0]=q[0]*(1-w)+x*w if n!=e or k[0]!='a' else q[0]+x*w;c[n]=q

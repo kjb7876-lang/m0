@@ -17785,7 +17785,8 @@
     "assets/r1740/tiles/p5v.webp",
     "assets/r1740/tiles/p5w.webp",
     "assets/r1740/tiles/p5z.webp",
-    "story-set-r1740-p5.js"
+    "story-set-r1740-p5.js",
+    "assets/r1590/dist01-boss-violet-angel.glb"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -18860,5 +18861,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "27daf4b30e2ed065e6b651816f998eee4df87b2c33ed5caf1f7510730d867890"
+  "runtimeManifestSHA256": "b31ded2c0b7662c9b397185bd9993a1bba7d20328e97df724387803234e2bda7"
 }
