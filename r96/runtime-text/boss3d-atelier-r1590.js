@@ -481,7 +481,7 @@ Object.assign(root.BOSS_FX_R1590||(root.BOSS_FX_R1590={}),{light});
 /* ===== 게임에 붙이기 ===== */
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_BOSS3D_R1590__||!window.StoryPhase1)return;
-const REV='R1821-boss3d-5',HOST_LAYER=3,TAU=Math.PI*2,HOLD=3,KEEP=20000,TRIES=3;// HOLD 쓰러진 뒤 사라질 때까지(초), KEEP 지역을 떠난 뒤 모델을 내려놓을 때까지(ms), TRIES 모델 받기 횟수
+const REV='R1821-boss3d-6',HOST_LAYER=3,TAU=Math.PI*2,HOLD=3,KEEP=20000,TRIES=3;// HOLD 쓰러진 뒤 사라질 때까지(초), KEEP 지역을 떠난 뒤 모델을 내려놓을 때까지(ms), TRIES 모델 받기 횟수
 //  HOST_LAYER: 3D 몸을 그리는 층. 엔진은 2층(바닥에 누운 그림자와 가구)을 다 그린 뒤 3층(2D 몸과 이펙트)을 그린다. 2층에 두면 차례 번호가 더 큰 바닥 그림자가 몸 위에 덧그려져 치마에 검은 구멍처럼 보였다 → 2D 몸과 같은 3층
 // 표 한 줄 = 보스 하나. zone: 나오는 지역(여럿이면 배열). opt: 사용자가 3D 로 정했을 때만 나옴(정한 적이 없으면 2D 그대로). fit: 2D 그림의 보이는 키를 이 값(m)으로 나눠 모델 배율을 정한다. size: 키를 잴 2D 그림 경로. melee·cast: 번갈아 쓰는 베기와 시전 동작, far: 화면 왼쪽을 볼 때의 베기. old: 같은 보스의 예전 3D 이름.
 //  box·mid·tight·max: 그림판에 담을 가장 넓은 폭(m)·가운데 높이·가만히 있을 때의 폭·가장 큰 그림판(px). edge: 겹친 팔다리 사이 안쪽 먹선 세기. hot: 용암빛과 불꽃. ash: 쓰러진 뒤 재로 허물어지기 [시작, 걸리는 시간], hold: 쓰러진 뒤 사라질 때까지(초). hover: 늘 떠 있는 높이(m). dark: 단계가 넘어가면(e.phase 1 이상) 검게 물드는 몸. gone: 쓰러진 뒤의 색 거르개.
@@ -548,8 +548,8 @@ const mine=id=>live[id]?.state==='ready'&&wanted(id)&&here(id)&&!(said()<=0&&(we
 // ---- 3D 를 작은 그림판에 크게 그린 뒤, 2D 몹과 똑같은 테두리·색 거르개를 씌운 '살아 있는 그림' 한 장으로 붙인다
 //  (계단 없이 부드러운 깃 끝, 2D 몹과 같은 먹선+한지빛 테, 같은 앞뒤 순서). 테 두께·색은 R409·R1393 값을 따른다.
 const BOX=5.6,MAXRT=1024,CAM_YAW=Math.PI/4;
-const CVS='varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
-const CFS=`varying vec2 vU;uniform sampler2D tM;uniform vec2 uPx;uniform vec4 uF;uniform vec2 uHue;uniform float uA;uniform float uR;uniform vec4 uInk;uniform vec4 uPap;uniform vec2 uS;uniform vec3 uTone;uniform vec4 uRim;uniform vec4 uGlow;uniform sampler2D tD;uniform vec4 uEdge;
+const CVS='varying vec2 vU;varying vec2 vN;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);vN=gl_Position.xy/gl_Position.w;}';
+const CFS=`varying vec2 vU;varying vec2 vN;uniform vec4 uHb;uniform vec3 uHd;uniform sampler2D tM;uniform vec2 uPx;uniform vec4 uF;uniform vec2 uHue;uniform float uA;uniform float uR;uniform vec4 uInk;uniform vec4 uPap;uniform vec2 uS;uniform vec3 uTone;uniform vec4 uRim;uniform vec4 uGlow;uniform sampler2D tD;uniform vec4 uEdge;
 float FL(vec4 s){return uEdge.w*smoothstep(.40,.68,(s.r-s.b)/max(s.a,1e-3));}   // 불빛 정도: 불과 달군 칼날에는 먹선을 두르지 않는다
 vec3 B(float r,float l){vec2 a=vec2(uPx.x*r,0.),b=vec2(0.,uPx.y*r);vec4 s=texture2D(tM,vU+a,l)+texture2D(tM,vU-a,l)+texture2D(tM,vU+b,l)+texture2D(tM,vU-b,l);return s.rgb/max(s.a,1e-3);}
 vec3 H(vec3 c){float l=dot(c,vec3(.213,.715,.072));return vec3(l)+(c-l)*uHue.x+uHue.y*vec3(dot(c,vec3(-.213,-.715,.928)),dot(c,vec3(.143,.140,-.283)),dot(c,vec3(-.787,.715,.072)));}   // CSS hue-rotate 와 같은 식
@@ -559,17 +559,25 @@ for(int i=0;i<12;i++){float t=float(i)*.5236;vec2 d=vec2(cos(t),sin(t))*uPx*uR;k
 vec3 q=c.a>.002?c.rgb/c.a:vec3(0.);if(c.a>.9){vec3 n=B(.8,.2),w=B(3.4,1.4);q=clamp(q+(q-n)*uS.x+(n-w)*uS.y,0.,1.);}q*=uTone;if(uHue.y!=0.)q=clamp(H(q),0.,1.);q*=uF.x;q=(q-.5)*uF.y+.5;float l=dot(q,vec3(.2126,.7152,.0722));q=mix(vec3(l),q,uF.z);q=mix(q,vec3(l),uF.w);q=clamp(q,0.,1.);float hi=max(q.r,max(q.g,q.b));if(hi>.56)q*=mix((.56+(hi-.56)*.62)/hi,1.,FL(c));/* 깃 하이라이트가 2D 원화보다 튀지 않게. 불은 원화처럼 밝게 둔다 */q=mix(q,uGlow.rgb,uGlow.a);
 if(uRim.a>0.){vec2 e=vec2(-uPx.x,uPx.y)*1.06;float in9=smoothstep(.90,.99,c.a),ed=1.-smoothstep(.60,.95,min(texture2D(tM,vU+e).a,texture2D(tM,vU+e*.5).a+.03));q=min(q+uRim.rgb*(uRim.a*in9*ed),vec3(1.));}
 if(uEdge.x>0.&&c.a>.6){float z=texture2D(tD,vU).r,e=0.;for(int i=0;i<12;i++){float t=float(i)*.5236+.26;e+=smoothstep(uEdge.y,uEdge.y*2.2,z-texture2D(tD,vU+vec2(cos(t),sin(t))*uPx*uEdge.z).r);}q=mix(q,uInk.rgb,smoothstep(.10,.46,e/12.)*uEdge.x*(1.-.7*FL(c)));}   // 앞에 있는 팔·칼·날개가 뒤쪽 몸에 드리우는 먹선
-vec4 o=vec4(q*c.a,c.a);float a=k*uInk.a*(1.-o.a);o+=vec4(uInk.rgb*a,a);a=p*uPap.a*(1.-o.a);o+=vec4(uPap.rgb*a,a);if(o.a<.004)discard;gl_FragColor=o*uA;}`;
+vec4 o=vec4(q*c.a,c.a);float a=k*uInk.a*(1.-o.a);o+=vec4(uInk.rgb*a,a);a=p*uPap.a*(1.-o.a);o+=vec4(uPap.rgb*a,a);if(o.a<.004)discard;gl_FragColor=o*uA;
+gl_FragDepth=vN.x>uHb.x&&vN.x<uHb.z&&vN.y>uHb.y&&vN.y<uHb.w?clamp(uHd.x+min(0.,(vN.y-uHd.y)*uHd.z),0.,1.):0.;}`;   // 앞에 선 영웅에게만 가려지는 깊이(ahead9)
 function stageOf(L){if(L.rt)return;L.bs=new T.Scene();L.bs.add(L.g);if(L.fe)L.bs.add(L.fe.mesh);if(L.gr)L.bs.add(L.gr.mesh);if(L.fi)L.bs.add(L.fi.mesh);if(L.li)L.bs.add(L.li.mesh);L.cam=new T.OrthographicCamera(-1,1,1,-1,.1,80);L.cam.layers.enableAll();
  L.rt=board();if(KINDS[L.id].edge){L.rt.depthTexture=new T.DepthTexture(256,256);L.rt.depthTexture.type=T.UnsignedIntType;L.rt.depthTexture.minFilter=L.rt.depthTexture.magFilter=T.NearestFilter;}
  L.quad=new T.Mesh(new T.PlaneGeometry(1,1),cardMat(L));L.quad.name='r1590-boss3d-card';host9(L.quad);}
 const board=()=>{const t=new T.WebGLRenderTarget(256,256,{minFilter:T.LinearMipmapLinearFilter,magFilter:T.LinearFilter,depthBuffer:true,generateMipmaps:true});/* 두 배로 그려 반으로 줄이는 밉맵이 가장자리를 부드럽게 한다 */t.texture.anisotropy=1;return t;};
 function host9(q){q.frustumCulled=false;q.layers.set(HOST_LAYER);q.userData.r1055Skip=true;q.userData.r451=true;q.visible=false;}
 function cardMat(L){return new T.ShaderMaterial({vertexShader:CVS,fragmentShader:CFS,transparent:true,depthTest:false,depthWrite:false,side:L.card?T.DoubleSide:T.FrontSide,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,blendEquation:T.AddEquation,toneMapped:false,
-  uniforms:{tM:{value:L.rt.texture},uPx:{value:new T.Vector2()},uF:{value:new T.Vector4(1,1,1,0)},uHue:{value:new T.Vector2(1,0)},uA:{value:1},uR:{value:2.35},uS:{value:new T.Vector2(0,.18)},uInk:{value:new T.Vector4(12/255,9/255,10/255,.78)},uPap:{value:new T.Vector4(206/255,198/255,182/255,.27)},uTone:{value:new T.Vector3(1,1,1)},uRim:{value:new T.Vector4(1,.93,.82,0)},uGlow:{value:new T.Vector4(.95,.24,.1,0)},tD:{value:L.rt.depthTexture||null},uEdge:{value:new T.Vector4(KINDS[L.id].edge||0,.002,1.15,KINDS[L.id].hot?1:0)}}});}
+  uniforms:{uHb:{value:L.hb||(L.hb=new T.Vector4())},uHd:{value:L.hd||(L.hd=new T.Vector3())},tM:{value:L.rt.texture},uPx:{value:new T.Vector2()},uF:{value:new T.Vector4(1,1,1,0)},uHue:{value:new T.Vector2(1,0)},uA:{value:1},uR:{value:2.35},uS:{value:new T.Vector2(0,.18)},uInk:{value:new T.Vector4(12/255,9/255,10/255,.78)},uPap:{value:new T.Vector4(206/255,198/255,182/255,.27)},uTone:{value:new T.Vector3(1,1,1)},uRim:{value:new T.Vector4(1,.93,.82,0)},uGlow:{value:new T.Vector4(.95,.24,.1,0)},tD:{value:L.rt.depthTexture||null},uEdge:{value:new T.Vector4(KINDS[L.id].edge||0,.002,1.15,KINDS[L.id].hot?1:0)}}});}
 /** 카드 인형이 다른 원화로 바뀌거나 좌우를 뒤집는 순간: 방금까지의 그림을 밑에 깔아 두고 새 그림을 그 위에 바로 그린다. 두 그림이 섞여 흐려지지 않고, 지나간 자리만 옅게 남는다 */
 function swap9(L,dt){const A=L.A,sig=A.set+(A.mirror<0?'-':'+'),q=L.quad;if(L.sig&&L.sig!==sig&&q.visible&&dt>0){if(!L.gh){L.rt2=board();L.gh=new T.Mesh(q.geometry,cardMat(L));L.gh.name='r1590-boss3d-ghost';host9(L.gh);}
   const old=L.rt,g=L.gh.material.uniforms,u=q.material.uniforms;L.rt=L.rt2;L.rt2=old;for(const k of ['uPx','uF','uHue','uTone','uRim','uGlow'])g[k].value.copy(u[k].value);g.tM.value=old.texture;u.tM.value=L.rt.texture;L.gh.position.copy(q.position);L.gh.quaternion.copy(q.quaternion);L.gh.scale.copy(q.scale);L.gh.renderOrder=q.renderOrder-.01;L.ga=.78;/* 60장 화면에서 두 장이면 사라진다: 두 몸이 겹쳐 보이지 않게 */}L.sig=sig;}
+/** 영웅이 보스보다 카메라에 가까이 섰나. 카드는 깊이를 재지 않고 맨 위에 붙으므로, 그대로 두면 앞에 선 영웅을 보스의 다리가 덮는다.
+ *  앞에 섰을 때만 영웅 바로 뒤 깊이로 재서 영웅 몸이 카드를 가리게 한다. 영웅 둘레 밖에서는 깊이를 0 으로 적어 벽과 가구가 보스를 자르지 않고, 영웅 발 아래쪽은 바닥보다 조금 앞에 두어 바닥에도 잘리지 않는다 */
+const HERO9={on:.3,off:.18,back:.55,wide:1.5,low:.7,high:2.8,lift:.02};
+function ahead9(L,cam){let p=null;try{p=player;}catch(_){}const V=CV.h||(CV.h=[0,1,2,3].map(()=>new T.Vector3())),f=V[0].set(0,0,-1).applyQuaternion(CV.q);f.y=0;f.normalize();
+ const near=p&&p.visible!==false?-((Number(p.x)-L.x)*f.x+(Number(p.y)-L.y)*f.z):NaN;if(!(near>(L.front?HERO9.off:HERO9.on)))return L.front=false;
+ const at=(v,back,h)=>v.set(Number(p.x)+f.x*back,L.h+h,Number(p.y)+f.z*back).project(cam),z=v=>v.z*.5+.5,a=at(V[1],HERO9.back,HERO9.lift),x=a.x,y=a.y,d=z(a),b=at(V[2],HERO9.back-1,HERO9.lift),top=at(V[3],0,HERO9.high).y,half=HERO9.wide*2*(cam.zoom||1)/(cam.right-cam.left);
+ const foot=at(V[3],0,0).y;L.hd.set(d,y,(d-z(b))/(y-b.y));L.hb.set(x-half,foot-HERO9.low*2*(cam.zoom||1)/(cam.top-cam.bottom),x+half,top);return L.front=[d,y,L.hd.z,x,foot,top].every(Number.isFinite);}
 const gone=L=>{if(L.quad)L.quad.visible=false;if(L.gh)L.gh.visible=false;L.ga=0;};
 /** 그림판에 한 장 그리기(렌더러 상태는 그대로 돌려놓는다) */
 function shoot(L,R){const rt=R.getRenderTarget(),ca=R.getClearAlpha(),ac=R.autoClear;CV.c=CV.c||new T.Color();R.getClearColor(CV.c);try{R.setRenderTarget(L.rt);R.setClearColor(0,0);R.autoClear=true;R.clear(true,true,false);R.render(L.bs,L.cam);}finally{R.setRenderTarget(rt);R.setClearColor(CV.c,ca);R.autoClear=ac;}}
@@ -596,7 +604,7 @@ function paint(L,r,filter,alpha,dt=0){if(L.card){L.ga=Math.max(0,L.ga-dt/.048);s
  L.g.updateMatrixWorld(true);CV.up.set(0,0,1).applyQuaternion(CV.q);const el=Math.asin(Math.max(-1,Math.min(1,CV.up.y))),yaw=Math.atan2(CV.up.x,CV.up.z),eye=Math.min(EYE,el);CV.q2.setFromEuler(CV.e.set(-eye,yaw,0,'YXZ'));const up9=L.h+(L.hv||0),mr=L.card?L.A.mirror:1;CV.p.set(L.x,up9+MID*L.scale,L.y);/* 눈높이를 낮춰도 발은 제자리 */CV.up.set(0,1,0).applyQuaternion(CV.q);q.position.copy(CV.p).addScaledVector(CV.up,MID*L.scale*(Math.cos(eye)-Math.cos(el)));q.quaternion.copy(CV.q);q.scale.set(W*mr,W,1);q.renderOrder=L.order;if(L.card)CV.p.set(L.g.position.x,up9+MID*L.scale,L.g.position.z);/* 찍는 자리는 거울 쪽 */
  const c=L.cam;c.left=-W/2;c.right=W/2;c.top=W/2;c.bottom=-W/2;c.near=.1;c.far=40;c.quaternion.copy(CV.q2);c.position.set(0,0,20).applyQuaternion(CV.q2).add(CV.p);c.updateProjectionMatrix();c.updateMatrixWorld(true);
  const u=q.material.uniforms;u.uPx.value.set(mr/px,1/px);u.uEdge.value.y=.055*L.scale/39.9;filterOf(filter,u.uF.value);hueOf(filter,u.uHue.value);u.uA.value=alpha;light(L,u);u.uGlow.value.w=glowOf(L.eid);
- shoot(L,R);
+ shoot(L,R);q.material.depthTest=ahead9(L,cam);if(L.gh)L.gh.material.depthTest=L.front;
  if(q.parent!==r.scene){q.removeFromParent();r.scene.add(q);}q.visible=true;
  if(L.gh){const g=L.gh;g.visible=L.ga>.02;if(g.visible){g.material.uniforms.uA.value=alpha*L.ga*L.ga;if(g.parent!==r.scene){g.removeFromParent();r.scene.add(g);}}}}
 // ---- 크기: 2D 원화의 보이는 키에 맞춘다(그림 칸의 알파 상자)
