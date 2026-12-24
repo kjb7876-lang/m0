@@ -41,7 +41,7 @@ P_rimc=Paint('iron5',len_=.25,wid=.06,around=1,grain=.06,gain=1.05)
 zc=lambda y:np.interp(y,[.86,.95,1.05,1.18,1.32,1.46],[-.03,-.03,-.03,.0,.03,.02])
 TW=lambda y:ramp(y,[(.96,'hips'),(1.09,'spine'),(1.24,'chest')])
 TR=[(1.50,.10,.09),(1.44,.19,.14),(1.34,.215,.165),(1.24,.195,.155),(1.14,.160,.132),(1.05,.146,.122),(.97,.165,.135),(.86,.15,.13)]
-loft(M,[(V(.01,y,zc(y)),a,b,X,Z) for y,a,b in TR],lambda v:TW(np.interp(v*(len(TR)-1),range(len(TR)),[t[0] for t in TR])),P_dark(.9),nu=14,nv=12,tag='torso')
+loft(M,[(V(.01,y,zc(y)),a,b,X,Z) for y,a,b in TR],lambda v:TW(np.interp(v*(len(TR)-1),range(len(TR)),[t[0] for t in TR])),P_clothB(.72),nu=14,nv=12,tag='torso')
 def body(a,y,off=0.):
     ys=[t[0] for t in TR][::-1];rx=np.interp(y,ys,[t[1] for t in TR][::-1])+off;rz=np.interp(y,ys,[t[2] for t in TR][::-1])+off;return V(.01+math.sin(a)*rx,y,zc(y)+math.cos(a)*rz)
 bodyn=lambda a:nz(V(math.sin(a),0.1,math.cos(a)))
@@ -165,7 +165,7 @@ def wsk(a,v):
 P=np.zeros((5,17,3));O=np.zeros_like(P);aa=np.linspace(-np.pi,np.pi,17)
 for i in range(5):
     for j,a in enumerate(aa):v=i/4*(.66+.09*((j*5)%3-1)*(i==4));P[i,j]=skirt(a,v,-.030);O[i,j]=V(math.sin(a),0,math.cos(a))
-P[:,-1]=P[:,0];M.add(P,lambda p,i,j:wsk(aa[j],i/4*.66),Paint('dark',len_=.12,wid=.08,gain=.62),O,True,.6,'under')
+P[:,-1]=P[:,0];M.add(P,lambda p,i,j:wsk(aa[j],i/4*.66),P_clothB(.62),O,True,.6,'under')
 def rag(a0,v0,v1,w,off,paint,seed,drift=0.,tails=2,surf=skirt,wf=wsk,flare=.03,nv=8,tag='rag',curl=0.):
     """끝이 갈라진 천 한 가닥(갈래마다 따로 한 장)"""
     r=np.random.RandomState(seed)
@@ -194,7 +194,7 @@ tass(D_(-158),.30,.26,.34,.050,77,.82,.4,lean=.06,W=lambda p,i,j:wsk(D_(-158),.3
 def lerp(a,b,t):return a*(1-t)+b*t
 for s,q in (('R',-1),('L',1)):
     h,k,a=R.J['thigh'+s],R.J['shin'+s],R.J['foot'+s];th,sh,ft='thigh'+s,'shin'+s,'foot'+s
-    loft(M,[(lerp(h,k,-.02),.095,.10,X,Z),(lerp(h,k,.4),.092,.098,X,Z),(lerp(h,k,.8),.078,.085,X,Z),(lerp(k,a,.05),.070,.078,X,Z),(lerp(k,a,.3),.066,.072,X,Z)],lambda v:ramp(v,[(.05,'hips'),(.2,th),(.62,th),(.86,sh)]),Paint('greave',len_=.2,wid=.10,around=1,gain=.66,grain=.10),nu=10,nv=9,tag='leg')
+    loft(M,[(lerp(h,k,-.02),.095,.10,X,Z),(lerp(h,k,.4),.092,.098,X,Z),(lerp(h,k,.8),.078,.085,X,Z),(lerp(k,a,.05),.070,.078,X,Z),(lerp(k,a,.3),.066,.072,X,Z)],lambda v:ramp(v,[(.05,'hips'),(.2,th),(.62,th),(.86,sh)]),Paint('greave',len_=.2,wid=.10,around=1,gain=.95,grain=.10),nu=10,nv=9,tag='leg')
     def gstep(th_,v):return 1+.085*((v*4)%1)*(1 if v<.99 else 0)
     loft(M,[(lerp(k,a,.02),.074,.082,X,Z),(lerp(k,a,.22),.076,.082,X,Z),(lerp(k,a,.50),.068,.076,X,Z),(lerp(k,a,.78),.058,.064,X,Z),(lerp(k,a,.99),.062,.072,X,Z)],lambda v:ramp(v,[(-.12,th),(.10,sh),(.9,sh),(1.06,ft)]),Paint('greave',len_=.17,wid=.12,around=0,fn=None,grain=.06,gain=1.04,crack=.55,cell=.11),nu=12,nv=17,disp=gstep,tag='greave')
     # 무릎 아래로 겹친 앞판(발목 위 톱니)
@@ -371,7 +371,7 @@ def flowerp(o,H,W,hm,wm,r):
     h,w=FLOWER.shape[:2];c=cv2.resize(FLOWER[20:-26,16:-16],(W,H),interpolation=cv2.INTER_AREA);return c
 def flower(c,n,rad,W,seed):
     """작은 꽃송이가 모인 공: 어두운 속 + 낱꽃(가운데가 솟은 네모)"""
-    n=nz(n);r=np.random.RandomState(seed);ball(c-n*rad*.25,rad*.84,n,Paint('leaf',len_=.1,wid=.1,gain=.62,around=1),W,n=5,nu=8,tag='flcore');k=30;g=math.pi*(3-math.sqrt(5));a=nz(np.cross(n,V(.31,.77,.55)));b=np.cross(n,a);PP=np.zeros((3,3,3))
+    n=nz(n);r=np.random.RandomState(seed);ball(c-n*rad*.25,rad*.84,n,Paint('leaf',len_=.1,wid=.1,gain=.95,around=1,ao=.4),W,n=5,nu=8,tag='flcore');k=30;g=math.pi*(3-math.sqrt(5));a=nz(np.cross(n,V(.31,.77,.55)));b=np.cross(n,a);PP=np.zeros((3,3,3))
     for i in range(k):
         z=1-1.18*(i+.5)/k;q=math.sqrt(max(0,1-z*z));d=n*z+a*q*math.cos(g*i)+b*q*math.sin(g*i);p=c-n*rad*.25+d*rad*(.98+.10*r.rand());x=nz(np.cross(d,b if abs(d@b)<.9 else a));y=np.cross(d,x);an=r.rand()*3;x,y=x*math.cos(an)+y*math.sin(an),y*math.cos(an)-x*math.sin(an);s=rad*(.235+.05*r.rand());P=np.zeros((3,3,3))
         for ii in range(3):

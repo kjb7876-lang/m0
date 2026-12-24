@@ -1,10 +1,11 @@
-name: R1806 root retainer 2D and 3D game shots (headless evidence, not a gate)
+name: R1806 root retainer and R1807 erosion sentry 2D and 3D game shots (headless evidence, not a gate)
 on:
   pull_request:
     branches: [main]
     paths:
       - 'r96/qa/r1806/**'
       - 'r96/runtime-text/assets/r1806/**'
+      - 'r96/runtime-text/assets/r1807/**'
       - '.github/workflows/r1806-shots.yml'
   workflow_dispatch:
 permissions:
@@ -14,6 +15,10 @@ concurrency:
   cancel-in-progress: true
 jobs:
   shots:
+    strategy:
+      fail-fast: false
+      matrix:
+        who: [retainer, sentry]
     runs-on: ubuntu-22.04
     timeout-minutes: 60
     steps:
@@ -40,16 +45,18 @@ jobs:
       - name: Take the scenes (1280x720)
         env:
           SW_URL: http://127.0.0.1:4398/m0/
+          WHO: ${{ matrix.who }}
         run: |
           mkdir -p out r96/qa/r1806/evidence
           [ -e out/m0 ] || ln -s "$PWD/r96/hospital-three-pc/site" out/m0
           python -m http.server 4398 --bind 127.0.0.1 --directory out > /tmp/r1806-http.log 2>&1 &
           sleep 2
           OUT="$PWD/r96/qa/r1806/evidence" timeout 2700 node r96/qa/r1806/r1806-shots.mjs 2>&1 | tee r96/qa/r1806/evidence/r1806-shots.txt || true
+          grep -E '^FAIL|shots (PASS|FAIL)' r96/qa/r1806/evidence/r1806-shots.txt | head -9 | sed "s/^/::notice title=$WHO::/" || true
       - name: Keep evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: r1806-shots
+          name: r1806-shots-${{ matrix.who }}
           path: r96/qa/r1806/evidence
           if-no-files-found: warn

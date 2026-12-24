@@ -1,8 +1,9 @@
-// R1806 근위의 기억: 게임 화면에서 2D 와 새 3D 를 같은 자리·같은 순간에 찍는다(헤드리스 Chromium + SwiftShader — GPU·실기기 그래픽 검증 아님).
+// R1806 근위의 기억 · R1807 침식 근위: 게임 화면에서 2D 와 새 3D 를 같은 자리·같은 순간에 찍는다(헤드리스 Chromium + SwiftShader — GPU·실기기 그래픽 검증 아님).
 //  실행: 정적 서버 뒤 `SW_URL=… OUT=폴더 node r96/qa/r1806/r1806-shots.mjs`
 import fs from 'node:fs';
 import {chromium,URL as BASE} from '../r444/lib.mjs';
-const OUT=process.env.OUT||'.',API='__STORYWORLD_MOB3D_R1410__',NAME='뿌리에 묶인 근위의 기억',GUARD='악마화 나무의 침식 근위';fs.mkdirSync(OUT,{recursive:true});
+const OUT=process.env.OUT||'.',API='__STORYWORLD_MOB3D_R1410__',SENTRY=process.env.WHO==='sentry',PAIR=[['뿌리에 묶인 근위의 기억','rootRetainer'],['악마화 나무의 침식 근위','erosionSentry']],[[NAME,KIND],[GUARD,KIND2]]=SENTRY?[PAIR[1],PAIR[0]]:PAIR; // WHO=sentry 면 침식 근위를 셋 세운다
+fs.mkdirSync(OUT,{recursive:true});
 let fail=0;const ok=(c,m)=>{console.log((c?'ok  ':'FAIL')+' '+m);if(!c)fail++;};
 const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 for(const mode of ['2d','3d']){
@@ -18,11 +19,11 @@ for(const mode of ['2d','3d']){
  const ids=await p.evaluate(([NAME,GUARD])=>{player.hp=player.maxHp=1e6;const pool=room.enemies.filter(e=>e.hp>0&&!e.boss&&!e.midboss),g=pool.filter(e=>String(e.name).startsWith(GUARD));let m=pool.filter(e=>String(e.name).startsWith(NAME)),stand=false;if(!m.length){stand=true;m=pool.filter(e=>e!==g[0]).slice(0,3);for(const e of m)e.name=NAME;}const pick=[...m.slice(0,3),...g.slice(0,1)],at=[[-1.6,-.6],[1.3,-1.4],[-.4,1.7],[2.2,1.0]];
   for(const o of room.enemies)if(!pick.includes(o)){o.damage=0;if(Math.hypot(o.x-player.x,o.y-player.y)<9){o.x+=30;o.homeX=o.x;}}
   pick.forEach((s,i)=>{const [dx,dy]=at[m.includes(s)?i:3];s.hp=s.maxHp=1e7;s.damage=0;s.speed0=s.speed;s.speed=0;if('spawnState'in s)s.spawnState='active';s.visible=true;s.x=player.x+dx;s.y=player.y+dy;s.homeX=s.x;s.homeY=s.y;s.nav=[];});return {stand,names:room.enemies.map(e=>e.name).filter((v,i,a)=>a.indexOf(v)===i),m:pick.filter(s=>m.includes(s)).map(s=>String(s.id)),g:pick.filter(s=>g.includes(s)).map(s=>String(s.id))};},[NAME,GUARD]);
- console.log(mode,JSON.stringify(ids));ok(ids.m.length>0,mode+' 근위의 기억이 지역에 있음');if(!ids.m.length){await p.screenshot({path:OUT+'/'+mode+'-none.png'});await ctx.close();continue;}
+ console.log(mode,JSON.stringify(ids));ok(ids.m.length>0,mode+' '+NAME+' 지역에 있음');if(!ids.m.length){await p.screenshot({path:OUT+'/'+mode+'-none.png'});await ctx.close();continue;}
  if(mode==='3d')await p.waitForFunction(([api,id])=>window[api]?.inspect().instances.some(x=>x.id===id&&x.visible),[API,ids.m[0]],{timeout:240000}).catch(()=>{});else await p.waitForTimeout(6000);
  const see=()=>p.evaluate(([api])=>({a:window[api]?.inspect(),o:window.__STORYWORLD_MOB3D_R1312__?.inspect()}),[API]);
  for(let k=0;k<4;k++){await p.waitForTimeout(700);await p.screenshot({path:`${OUT}/${mode}-near-${k}.png`});}
- const s=await see();if(mode==='3d'){for(const id of ids.m)ok(s.a.instances.some(x=>x.id===id&&x.visible&&x.kind==='rootRetainer'),'3D 새 모델 '+id);ok(!s.o.instances.some(x=>ids.m.includes(x.id)&&x.visible),'옛 근위 모델이 겹치지 않음');for(const id of ids.g)ok(!s.a.instances.some(x=>x.id===id&&x.visible),'침식 근위는 새 모델을 쓰지 않음');}
+ const s=await see();if(mode==='3d'){for(const id of ids.m)ok(s.a.instances.some(x=>x.id===id&&x.visible&&x.kind===KIND),'3D 새 모델 '+id);ok(!s.o.instances.some(x=>[...ids.m,...ids.g].includes(x.id)&&x.visible),'옛 근위 모델이 겹치지 않음');for(const id of ids.g)ok(s.a.instances.some(x=>x.id===id&&x.visible&&x.kind===KIND2),'곁에 선 다른 근위도 제 모델 '+id);}
  else ok(!s.a.instances.some(x=>x.visible),'2D 그대로');
  // 걷기: 멀리 두고 다가오게
  await p.evaluate(id=>{const e=room.enemies.find(e=>String(e.id)===id);e.x=player.x-5;e.y=player.y-1;e.homeX=e.x;e.homeY=e.y;e.speed=e.speed0||1;},ids.m[0]);

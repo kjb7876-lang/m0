@@ -1,6 +1,6 @@
 """R1806 근위의 기억 — 2D 원화(r1452/01)에서 재질 조각 뜨기"""
 import sys,os
-ROOT=os.environ.get('M0') or os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../..'));sys.path.insert(0,ROOT+'/r96/tools/r1590')
+ROOT=os.environ.get('M0','/home/claude/m0');sys.path.insert(0,ROOT+'/r96/tools/r1590')
 import numpy as np,cv2
 from swatch import Art,even,sharpen
 A=ROOT+'/r96/runtime-text/assets/r1452/01-rootbound-retainer-memory/'

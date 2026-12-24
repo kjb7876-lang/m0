@@ -36934,8 +36934,13 @@
     },
     {
       "path": "assets/r1806/dist00-root-retainer.glb",
-      "bytes": 794260,
-      "sha256": "fe3d0edddbc3f95b1df8ba24ee0f6bdf91457da837b41e8349e2c4b692bb216e"
+      "bytes": 799364,
+      "sha256": "a0c044ae0f416c49227d9de92c54181e78a6625e019287ac23ddb8f915590e5c"
+    },
+    {
+      "path": "assets/r1807/dist00-erosion-sentry.glb",
+      "bytes": 748488,
+      "sha256": "613255b7d2b160eaf58fdea3171f7f1c9fcb47ec29e53624848fd64c52e000e2"
     },
     {
       "path": "assets/r184/s06/index.json",
@@ -89869,8 +89874,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 57460,
-      "sha256": "50ed9d634ee0a1d3f723db7ece98bb6b3e47876eb0eb0000214b4e20ba87ab31"
+      "bytes": 57885,
+      "sha256": "22f024e53fb236845219a27f1002ceeed3c57fdadd64da71f454afef9e6f6625"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -89879,8 +89884,8 @@
     },
     {
       "path": "mob-3d-r1312.js",
-      "bytes": 24311,
-      "sha256": "b52aeae85f826f3cd6cb94df40a4e32041c79f638480f97c7683ceb22d26580e"
+      "bytes": 24449,
+      "sha256": "4964c40130382f23e7dfab1860f758cfd4589ae7dfc67374ee3ba3c886d7b9b5"
     },
     {
       "path": "mob-3d-r1315.js",
@@ -90189,8 +90194,8 @@
     },
     {
       "path": "mob3d-master-r1396.js",
-      "bytes": 22401,
-      "sha256": "9118e90c4b0833b3fea1a615b3537525d9335e4e23157b01be80743e3e5f1dbc"
+      "bytes": 22428,
+      "sha256": "d213f6384c7ff8c2f20b0509428dc36a6c354d2592bcb6943d0a47d72e164422"
     },
     {
       "path": "mobile-bonus-r286.js",
@@ -91743,8 +91748,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18348,
-  "totalBytes": 2493537657,
+  "fileCount": 18349,
+  "totalBytes": 2494291839,
   "webHTMLSha256": "cc6ca5fcda6fe1bdad332321e32b9130392642b20fe89ef6db34297edff79fce",
   "largest": [
     {

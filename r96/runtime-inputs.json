@@ -17558,7 +17558,8 @@
     "assets/r1677/wheel-cut.webp",
     "dream-press-r1677.js",
     "dream-score-r1677-data.js",
-    "assets/r1806/dist00-root-retainer.glb"
+    "assets/r1806/dist00-root-retainer.glb",
+    "assets/r1807/dist00-erosion-sentry.glb"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -18633,5 +18634,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "36bc3eea2789895661a26ca6878fe94f815d63947b53921af8a2f4e41fcdc079"
+  "runtimeManifestSHA256": "cd553df577a7c3ad5255925c59a6ad5bcdbe468981ce7dd08f4625265bc2790d"
 }

@@ -1,7 +1,7 @@
 """R1806 — 격자 조각마다 제 자리 그림을 따로 갖는 작은 모델 공방.
 조각 = (줄 nv × 칸 nu) 격자. 그림 = 원화 재질 × 가장자리 빛 × 그늘(BVH) × 위쪽 빛 을 조각 그림에 바로 굽는다. 투명 칸은 쓰지 않는다(윤곽은 모두 면)."""
 import sys,os,math,json,struct,io
-ROOT=os.environ.get('M0') or os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../..'));sys.path.insert(0,ROOT+'/r96/tools/r1590')
+ROOT=os.environ.get('M0','/home/claude/m0');sys.path.insert(0,ROOT+'/r96/tools/r1590')
 import numpy as np,cv2
 from PIL import Image
 from kit import nz,smooth,cat,Rig,weights4
