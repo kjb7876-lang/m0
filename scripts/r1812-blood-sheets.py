@@ -110,8 +110,9 @@ def pack(fr, cols, path, q=88):
         f = f.copy(); f[..., 3][f[..., 3] < 16 / 255] = 0; m = np.minimum(1, np.minimum.outer(np.minimum(np.arange(h), np.arange(h)[::-1]) / 5, np.minimum(np.arange(w), np.arange(w)[::-1]) / 5)); f[..., 3] *= m; S[i // cols * h:(i // cols + 1) * h, i % cols * w:(i % cols + 1) * w] = f
     S[S[..., 3] == 0] = 0; Image.fromarray((np.clip(S, 0, 1) * 255 + .5).astype(np.uint8), 'RGBA').save(path, quality=q, method=6, exact=False); print(os.path.basename(path), S.shape[1], S.shape[0], os.path.getsize(path))
 sm = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(min(1., max(0., (x - a) / (b - a))))
-def wave(seed, half, depth, thick, skew, lean, twin):
-    """날아가는 검기 24칸: 0~4 한쪽 끝에서 그어지며 태어남 → 흐르며 찢김 → 17부터 날이 토막 나고 방울로 흩어짐"""
+def wave(seed, half, depth, thick, skew, lean, twin, pull=1., rim=1., glow=.34):
+    """날아가는 검기 24칸: 0~4 한쪽 끝에서 그어지며 태어남 → 흐르며 찢김 → 17부터 날이 토막 나고 방울로 흩어짐.
+    pull = 뒤로 끌리는 가닥·방울 길이, rim = 앞날의 은백 세기, glow = 바깥 핏빛 번짐"""
     W, H, N = 192, 288, 24; px, py = .74 * W, .5 * H; rs = np.random.RandomState(seed); fr = []
     st = [dict(v=v, L=rs.uniform(22, 74) * (1 - .35 * abs(v)), w=rs.uniform(1.0, 3.3), ph=rs.uniform(0, 6.3), k=rs.uniform(.6, 1.3), b=rs.uniform(-.16, .16), cut=rs.uniform(.50, .86)) for v in np.linspace(-.80, .90, 13) + rs.uniform(-.06, .06, 13)]
     dr = [dict(v=rs.uniform(-.92, .92), t=rs.uniform(.12, .70), s=rs.uniform(45, 120), r=rs.uniform(.9, 3.0) * (1 if rs.rand() < .75 else 1.35), up=rs.uniform(-16, 16), life=rs.uniform(.26, .46)) for _ in range(46)]
@@ -120,7 +121,7 @@ def wave(seed, half, depth, thick, skew, lean, twin):
         u = i / (N - 1); head = -.62 + 1.92 * (1 - (1 - min(1, u / .17)) ** 1.7); tail = -1.4 + 1.1 * sm(.80, 1.02, u) * 0; die = sm(.66, 1., u); er = die * 1.0 - .30 * (1 - die)
         d, e, q = crescent(W * SS, H * SS, SS, px, py, half, depth, thick * (.55 + .45 * sm(.02, .22, u)) * (1 - .62 * die), skew, head, tail, er * .62, seed * 1., u, lean); C = []
         for s in st:                                             # 뒤로 끌리는 피 가닥
-            on = sm(s['v'] - .02, s['v'] + .5, head) if u < .17 else 1.; L = s['L'] * on * (.35 + .95 * sm(.05, .55, u)); gone = sm(s['cut'], s['cut'] + .16, u)
+            on = sm(s['v'] - .02, s['v'] + .5, head) if u < .17 else 1.; L = s['L'] * pull * on * (.35 + .95 * sm(.05, .55, u)); gone = sm(s['cut'], s['cut'] + .16, u)
             if L < 4 or gone >= 1: continue
             x0, y0 = lead(s['v']) - thick * .42 * (1 - abs(s['v']) ** 2), py + s['v'] * half; p = None; n = 9
             for j in range(n + 1):
@@ -130,13 +131,13 @@ def wave(seed, half, depth, thick, skew, lean, twin):
         for b in dr:                                             # 떨어져 나간 방울: 뒤로 처지며 작아진다
             t = (u - b['t']) / b['life']
             if not 0 < t < 1 or b['v'] > head: continue
-            x = lead(b['v']) - 8 - b['s'] * (1 - (1 - t) ** 1.8); y = py + b['v'] * half - b['s'] * .62 * (1 - (1 - t) ** 1.8) + b['up'] * t; r = b['r'] * (1 - t) ** .55; l = 3 + 8 * (1 - t); C.append((x * SS, y * SS, r * SS, (x - l) * SS, (y - l * .6) * SS, .30 * SS))
+            x = lead(b['v']) - 8 - b['s'] * pull * (1 - (1 - t) ** 1.8); y = py + b['v'] * half - b['s'] * pull * .62 * (1 - (1 - t) ** 1.8) + b['up'] * t; r = b['r'] * (1 - t) ** .55; l = 3 + 8 * (1 - t); C.append((x * SS, y * SS, r * SS, (x - l) * SS, (y - l * .6) * SS, .30 * SS))
         if C: capsules(d, np.array([[c[0], c[1], c[2], c[3], c[4], c[5]] for c in C]), 3.2 * SS)
-        im = shade(d, e, q, SS, seed * 1., u, 1.7 - .7 * die, (1. - .55 * die), 1., 0., 7.)
+        im = shade(d, e, q, SS, seed * 1., u, 1.7 - .7 * die, (1. - .55 * die) * rim, 1., 0., 7.)
         if twin:                                                 # 둘째 벌: 한 박자 늦은 얇은 날이 뒤에 겹친다
             d2, e2, q2 = crescent(W * SS, H * SS, SS, px - 30 - 10 * u, py + 4, half * .78, depth * .96, thick * .42 * (1 - die), -skew, head - .35, -1.4, er * .62, seed + 5., u, -lean)
             im = over(shade(d2, e2, q2, SS, seed + 5., u, 1.4, .8 * (1 - die), 1., 0., 4.), im)
-        f = down(im); fr.append(halo(f, 5, (.80, .03, .09), .34 * (1 - .8 * die)))
+        f = down(im); fr.append(halo(f, 5, (.80, .03, .09), glow * (1 - .8 * die)))
     return fr
 def tube(C, pts, back, split):
     for (a, b) in zip(pts[:-1], pts[1:]):
@@ -211,6 +212,9 @@ if __name__ == '__main__':
     out = sys.argv[1]; want = set(sys.argv[2:]); os.makedirs(out, exist_ok=True); go = lambda n: not want or n in want
     if go('a'): pack(wave(11, 128, 1.16, 46, .20, 4, False), 6, f'{out}/slayer-bloodwave-a.webp')
     if go('b'): pack(wave(29, 128, 1.05, 34, .26, -3, True), 6, f'{out}/slayer-bloodwave-b.webp')
+    # R 의 고리용: 활이 얕고 두꺼우며 가닥이 짧은 '끊어진 호'(손그림). 옆으로 여덟이 서도 꽃잎처럼 말리지 않는다
+    if go('arc-a'): pack(wave(43, 128, .78, 56, .16, 3, False, .5, .62, .16), 6, f'{out}/slayer-r-bloodwave-a.webp')
+    if go('arc-b'): pack(wave(61, 128, .72, 50, -.18, -4, False, .55, .62, .16), 6, f'{out}/slayer-r-bloodwave-b.webp')
     if go('ignite'):
         b, f = ignite(); pack(b, 6, f'{out}/slayer-w-ignite-back.webp'); pack(f, 6, f'{out}/slayer-w-ignite-front.webp')
     if go('pool'): pack(pool(), 4, f'{out}/slayer-w-pool.webp')

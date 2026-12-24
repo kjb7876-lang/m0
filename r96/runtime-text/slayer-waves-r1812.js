@@ -23,6 +23,8 @@ const sheetOf=(p,cw,ch,cols,frames,px,py,o={})=>Object.freeze({p,cw,ch,cols,fram
 const S=Object.freeze({
  // 검기: 칸의 +x 가 날아가는 쪽, y 가 칼이 지나간 쪽. (px,py) = 날 끝이 가장 앞선 자리
  a:sheetOf(DIR+'slayer-bloodwave-a.webp',192,288,6,24,.74,.5),b:sheetOf(DIR+'slayer-bloodwave-b.webp',192,288,6,24,.74,.5),
+ // R 의 고리용: 활이 얕고(bow = 날 끝이 뒤로 처진 만큼, 칸 폭 기준) 가닥이 짧은 '끊어진 호'
+ ra:sheetOf(DIR+'slayer-r-bloodwave-a.webp',192,288,6,24,.74,.5,{bow:.274}),rb:sheetOf(DIR+'slayer-r-bloodwave-b.webp',192,288,6,24,.74,.5,{bow:.251}),
  ib:sheetOf(DIR+'slayer-w-ignite-back.webp',224,256,6,24,.5,.82,{fps:30}),if:sheetOf(DIR+'slayer-w-ignite-front.webp',224,256,6,24,.5,.82,{fps:30}),
  pool:sheetOf(DIR+'slayer-w-pool.webp',256,128,4,16,.5,.5,{fps:12}),
  tb:sheetOf('assets/r585/slayer-q-tornado-back.webp',192,192,6,20,.5,232/256,{fps:24}),tf:sheetOf('assets/r585/slayer-q-tornado-front.webp',192,192,6,20,.5,232/256,{fps:24}),
@@ -95,13 +97,15 @@ function cell(s,f,paint,own,al,gloss=0){const im=img(s.p);if(!im||f<0||f>=s.fram
 function plane(angle,tilt,u){const f=scr(Math.cos(angle),Math.sin(angle),u),s=scr(-Math.sin(angle),Math.cos(angle),u),at=k=>[s[0]*Math.cos(k),s[1]*Math.cos(k)-Math.sin(k)*UP*u],face=k=>{const q=at(k);return Math.abs(f[0]*q[1]-f[1]*q[0])/(Math.hypot(...f)*Math.hypot(...q)||1)*Math.min(1,Math.hypot(...q)/(u*.62));};
  let k=tilt;for(let i=1;face(k)<.5&&i<24;i++)k=tilt+(i&1?1:-1)*Math.ceil(i/2)*.1;return{f,s:at(k),k};}
 const MAX=.66;/* 시전·날아가는 이펙트의 상한(R1475 기본 .666). 날아가는 검기·회오리는 kind 'projectile'(R1369 가 '투사체'로 보아 적중 이펙트처럼 .16초 만에 옅어지지 않는다) */
-function drawWave(o){const u=o.u,q=project(o.x,o.y),L=plane(o.angle,o.tilt,U()),s=o.v?S.b:S.a,half=o.wide/s.ch,len=o.long/s.cw,lift=Math.max(o.lift,Math.abs(Math.sin(L.k))*o.wide*.5*UP*U()*.86),m=o.flip?-1:1;
- return cell(s,Math.min(s.frames-1,Math.floor(u*s.frames)),c=>c.transform(L.f[0]*len,L.f[1]*len,L.s[0]*half*m,L.s[1]*half*m,q.x,q.y-lift),{kind:'projectile',id:'r1812:'+o.name+':'+o.id%64,x:o.x,y:o.y},MAX*o.al,.34);}
+function drawWave(o){const u=o.u,q=project(o.x,o.y),L=plane(o.angle,o.tilt,U()),s=o.sheet||(o.v?S.b:S.a),half=o.wide/s.ch,len=o.long/s.cw,lift=Math.max(o.lift,Math.abs(Math.sin(L.k))*o.wide*.5*UP*U()*.86),m=o.flip?-1:1;
+ return cell(s,Math.min(s.frames-1,Math.floor(u*s.frames)),c=>c.transform(L.f[0]*len,L.f[1]*len,L.s[0]*half*m,L.s[1]*half*m,q.x,q.y-lift),{kind:'projectile',id:'r1812:'+o.name+':'+o.id%64,x:o.x,y:o.y},MAX*o.al,o.gloss??.34);}
+/* 파동이 막 태어난 1.8칸 안에서는 옅게 두어 회전하는 몸과 칼이 보이고, 2.7칸부터 다 진해진다 */
+const birth=d=>d<1.8?.34*clamp((d-.4)/.5,0,1):lerp(.34,1,clamp((d-1.8)/.9,0,1)),lerp=(a,b,t)=>a+(b-a)*t;
 function drawVolley(v){const t=T()-v.t0,H=AH(),g=RULE.r.grow[v.i];
  for(const s of v.shots){const wave=s.kind==='wave',c=Math.cos(s.angle),n=Math.sin(s.angle),d=s.stop?s.stop.d:wave?reachAt(v,t):spinAt(t),x=v.x+c*d,y=v.y+n*d,end=s.stop?clamp(1-(t-s.stop.t)/.16,0,1):1;
-  /* 폭은 여덟이 서로 닿지 않게, 길이는 꼬리가 영웅을 넘지 않게 거리로 막는다(손그림의 끊어진 초승달) */
-  if(wave){const u=t/RULE.r.life;if(u<1)drawWave({id:s.id,name:'wave',x,y,angle:s.angle,tilt:0,u,v:s.v,flip:s.flip,wide:Math.min(.9+d*.35,d*.63)*g,long:Math.min(1.7+d*.4,d*1.1)*g,lift:H*.34,al:end*clamp((d-.4)/1.3,.2,1)});}
-  else{const a=clamp((RULE.r.tornadoLife-t)*4,0,1)*end*clamp((d-.4)/1.1,0,1),w=H*(.98+.1*v.i)*2.05*256/211*.62*Math.min(1,.45+t*4)/192,q=project(x,y),own={kind:'projectile',id:'r1812:whirl:'+s.id%64,x,y};for(const k of low()?[S.tf]:[S.tb,S.tf])cell(k,Math.floor((t+s.id*.013)*k.fps)%k.frames,z=>z.transform(w,0,0,w,q.x,q.y),own,MAX*a,k===S.tf?.5:0);}}}
+  /* 폭은 이웃과 날 길이의 4분의 1 넘게 떨어지게 거리로 막고, 길이는 폭에 묶어 어느 거리에서나 같은 납작한 호로 둔다(손그림의 끊어진 초승달) */
+  if(wave){const u=t/RULE.r.life,wide=Math.min((.9+d*.35)*g,d*.6);if(u<1)drawWave({id:s.id,name:'wave',x,y,angle:s.angle,tilt:0,u,v:s.v,flip:s.flip,sheet:s.v?S.rb:S.ra,gloss:.14,wide,long:wide*.8,lift:H*.34,al:end*birth(d)});}
+  else{const a=clamp((RULE.r.tornadoLife-t)*4,0,1)*end*Math.min(birth(d),.62),/* 여덟이 용수철처럼 줄지어 보이지 않게 크기·칸·좌우를 저마다 달리한다. 초승달이 주인공이라 옅게 */z=(s.id*.618034)%1,mir=s.id&2?-1:1,w=(.81+.38*z)*H*(.98+.1*v.i)*2.05*256/211*.62*Math.min(1,.45+t*4)/192,q=project(x,y),own={kind:'projectile',id:'r1812:whirl:'+s.id%64,x,y};for(const k of low()?[S.tf]:[S.tb,S.tf])cell(k,(Math.floor(t*k.fps)+Math.floor(z*k.frames))%k.frames,c=>c.transform(w*mir,0,0,w,q.x,q.y),own,MAX*a,k===S.tf?.2:0);}}}
 function drawBlade(s){const t=T()-s.t0,u=t/(RULE.w.life+RULE.w.tail);if(u<1)drawWave({id:s.id,name:'blade',x:s.ox+Math.cos(s.angle)*s.d,y:s.oy+Math.sin(s.angle)*s.d,angle:s.angle,tilt:s.tilt,u,v:s.v,flip:s.flip,wide:4.4,long:3.5,lift:AH()*.42,al:s.stop?clamp(1-(t-s.stop.t)/.14,0,1):1});}
 function drawMark(f){const s=S.hit,d=AH()*1.15/s.cw,q=project(f.x,f.y);cell(s,Math.floor(f.age*s.fps),c=>c.transform(f.flip?-d:d,0,0,d,q.x,q.y-AH()*.45),{id:'r1812:hit',x:f.x,y:f.y},MAX);}
 // W 의 처형 일격: 코드로 그은 기둥·흰 줄 대신 같은 검기가 머리 위에서 내려꽂히고, 닿으면 피가 튄다. R586 이 그리기만 물어보고 피해·때는 그대로다
@@ -112,7 +116,7 @@ function drawExec(f){if(!on||!img(S.b.p))return false;const t=f.age||0,H=AH(),q=
 const foot=p=>{const q=project(p.x,p.y),H=AH();return{x:q.x,y:q.y-clamp(+p.visualLiftPx||0,0,H*.65),H};};
 // 몸 뒤(before)·앞(after): R 의 회전 고리, W 의 시전 그림과 발밑 웅덩이
 function around(p,front){const t=T(),c=casts.find(c=>c.caster===p),v=!c&&volleys.find(v=>v.i===2&&v.c.caster===p),{x,y,H}=foot(p),own=id=>({id:'r1812:'+id,x:p.x,y:p.y});
- const a=c?t-c.t0:v?RULE.r.at[2]+t-v.t0:-1,end=RULE.r.at[2]+.18;if(a>=0&&a<end){const s=front?S.sf:S.sb,i=c?c.fired:3,k=H*256/150*(1.2+.16*Math.min(i,2))*(.75+.25*Math.min(1,a/.12))/192;cell(s,Math.floor(a*s.fps)%s.frames,z=>z.transform(k,0,0,k,x,y),own(front?'spin-front':'spin-back'),MAX*clamp((end-a)/.16,0,1),.4);}
+ const a=c?t-c.t0:v?RULE.r.at[2]+t-v.t0:-1,end=RULE.r.at[2]+.18;if(a>=0&&a<end){const s=front?S.sf:S.sb,i=c?c.fired:3,k=H*256/150*(1.2+.16*Math.min(i,2))*(.75+.25*Math.min(1,a/.12))/192;cell(s,Math.floor(a*s.fps)%s.frames,z=>z.transform(k,0,0,k,x,y),own(front?'spin-front':'spin-back'),(front?.42:MAX)*clamp((end-a)/.16,0,1),front?.12:.3);}
  const b=buffs.get(p);if(!b)return;const w=t-b.t0,left=b.until-t;
  if(!front){const s=S.pool,k=H*2.5/s.cw*Math.min(1,.5+w*2);cell(s,Math.floor(w*s.fps)%s.frames,z=>z.transform(k,0,0,k,x,y),{...own('pool'),groundAligned:true},.5*Math.min(1,w*4,left*3+.02));}
  const s=front?S.if:S.ib,k=H*2.35/s.ch;cell(s,Math.floor(w*s.fps),z=>z.transform(k,0,0,k,x,y),{...own(front?'ignite-front':'ignite-back'),kind:front?'effect':'scene'},MAX,.3);}

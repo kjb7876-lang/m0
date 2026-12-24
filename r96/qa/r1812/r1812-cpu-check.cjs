@@ -4,7 +4,7 @@
 //  실제 파일(R425·R585·R586·R1379·R1812)을 가짜 엔진 위에서 틱마다 돌려 피해 기록·이펙트 목록·그리기 명령을 센다. GPU·실기기·자연 플레이 아님.
 const fs=require('fs'),path=require('path'),vm=require('vm'),crypto=require('crypto');
 const R=path.join(__dirname,'..','..'),RT=path.join(R,'runtime-text'),read=f=>{try{return fs.readFileSync(path.join(R,'client-source',f),'utf8');}catch(_){return '';}};
-const N='slayer-waves-r1812.js',SHEETS=['slayer-bloodwave-a','slayer-bloodwave-b','slayer-w-ignite-back','slayer-w-ignite-front','slayer-w-pool'].map(n=>`assets/r1812/${n}.webp`);
+const N='slayer-waves-r1812.js',SHEETS=['slayer-bloodwave-a','slayer-bloodwave-b','slayer-w-ignite-back','slayer-w-ignite-front','slayer-w-pool','slayer-r-bloodwave-a','slayer-r-bloodwave-b'].map(n=>`assets/r1812/${n}.webp`);
 const only=process.argv[2]?new RegExp(process.argv[2]):null,checks=[];
 const ok=(name,pass,detail)=>checks.push({name,pass:!!pass,detail});
 const test=(name,fn)=>{if(only&&!only.test(name))return;try{const d=fn();ok(name,d===true||d?.pass===true,d===true?undefined:d?.detail??d);}catch(e){ok(name,false,String(e?.stack||e).slice(0,400));}};
@@ -95,6 +95,19 @@ test('공통 경계: 그림을 아직 못 받았어도 판정은 그대로이고
 test('공통 회귀: 스크립트가 뒤에 실려도 똑같이 돈다',()=>{const E=engine({late:true}),e=E.foe(3,0);E.Wc();E.R();E.run(.3);E.slash(0);let old=0;E.run(2,()=>{for(const c of E.paint())if(/w-cross2|r-cross/.test(c.sourcePath))old++;});return{pass:E.of(e,/^r-burst$/).length===3&&E.of(e,/w-wave/).length===1&&!old,detail:old};});
 test('공통 정상: 검기 그림은 두 벌을 섞고, 불투명도 규칙(.666)을 넘지 않으며, 이름이 몸 위 이펙트로 잘못 분류되지 않는다',()=>{const E=engine();E.R();const p=new Set(),own=new Set();let m=0;E.run(1.3,()=>{for(const c of E.paint())if(/bloodwave/.test(c.sourcePath)){p.add(c.sourcePath);own.add(c.owner.id);m=Math.max(m,c.op==='lighter'?0:c.alpha);}});return{pass:p.size===2&&m<=.667&&m>.5&&[...own].every(i=>!/aura|brand|hit|slash|boss|meteor|enrage|ripple/.test(i)),detail:[p.size,m,[...own].slice(0,2)]};});
 
+// ── R 모양(심사 8.29 뒤): 손그림처럼 끊어진 호, 태어날 때 회전하는 몸이 보이게 ──
+//  그리기 명령의 네 귀를 땅 위 칸으로 되돌려 날 끝·가운데가 놓인 자리를 잰다. 날 끝은 칸 높이의 .056·.944, 날 활은 시트 scripts/r1812-blood-sheets.py 의 값
+const lerp=(a,b,t)=>a+(b-a)*t,cellAt=(E,c,u,v)=>{const [A,B,C,D]=c.points,q=k=>lerp(lerp(A[k],B[k],u),lerp(D[k],C[k],u),v);return E.unproject(q(0),q(1));};
+const arcs=(E,each)=>{E.R();const lift=new Map();E.run(1.95,()=>{for(const c of E.paint()){if(!/^r1812:wave/.test(c.owner.id)||c.op==='lighter')continue;const s=E.W().sheets[Object.keys(E.W().sheets).find(k=>E.W().sheets[k].p===c.sourcePath)],m=cellAt(E,c,s.px,.5),bow=s.bow||0;
+  /* 검기는 허리 높이로 떠 있다 → 앞날 가운데가 owner 자리에 오도록 같은 만큼 내려 땅에 놓는다 */const dx=c.owner.x-m.x,dy=c.owner.y-m.y,at=(u,v)=>{const p=cellAt(E,c,u,v);return{x:p.x+dx-20,y:p.y+dy-20};};each({c,s,d:Math.hypot(c.owner.x-20,c.owner.y-20),a:Math.atan2(c.owner.y-20,c.owner.x-20),mid:at(s.px,.5),tips:[at(s.px-bow,.056),at(s.px-bow,.944)],t:E.time});}});};
+const len=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+test('R 모양: 검기 하나하나가 납작한 호다(활의 깊이가 날 길이의 .15~.32, 꽃잎처럼 말리지 않는다)',()=>{const E=engine(),r=[];arcs(E,o=>{if(!o.s.bow)return r.push(9);const m={x:(o.tips[0].x+o.tips[1].x)/2,y:(o.tips[0].y+o.tips[1].y)/2};r.push(len(m,o.mid)/len(...o.tips));});return{pass:r.length>200&&Math.min(...r)>=.15&&Math.max(...r)<=.32,detail:[r.length,round(Math.min(...r)),round(Math.max(...r))]};});
+test('R 모양: 같은 파동의 이웃 검기 사이는 늘 날 길이의 4분의 1 넘게 비어 있다(끊어진 호)',()=>{const E=engine(),G=new Map();arcs(E,o=>{const k=o.t.toFixed(4)+':'+o.d.toFixed(3);(G.get(k)||G.set(k,[]).get(k)).push(o);});let w=9,n=0;for(const l of G.values()){for(const p of l)for(const q of l){const da=Math.abs(turn(p.a-q.a+Math.PI)-Math.PI);if(p===q||da>TAU/8+.02)continue;n++;w=Math.min(w,Math.min(...p.tips.flatMap(a=>q.tips.map(b=>len(a,b))))/len(...p.tips));}}return{pass:n>200&&w>=.25,detail:[n,round(w)]};});
+test('R 모양: 막 태어난 검기·회오리(1.8칸 안)는 .25 아래로 옅어 회전하는 몸이 보이고, 3칸부터는 .6 넘게 또렷하다',()=>{const E=engine();E.R();let near=0,far=9,n=0;E.run(1.4,()=>{for(const c of E.paint()){if(!/^r1812:(wave|whirl)/.test(c.owner.id)||c.op==='lighter')continue;const d=Math.hypot(c.owner.x-20,c.owner.y-20);if(d<1.8){n++;near=Math.max(near,c.alpha);}else if(d>=3&&/wave/.test(c.owner.id))far=Math.min(far,c.alpha);}});return{pass:n>50&&near<=.25&&far>=.6,detail:[n,round(near),round(far)]};});
+test('R 모양: 회오리는 .3~.45 로 옅고, 한 파동의 여덟이 크기(±20% 안)와 칸이 서로 다르다',()=>{const E=engine();E.R();let m=0,sz=new Set(),fr=0,lo=9,hi=0;E.run(1.4,()=>{const l=E.paint().filter(c=>/^r1812:whirl/.test(c.owner.id)&&c.op!=='lighter'&&/front/.test(c.sourcePath));for(const c of l)m=Math.max(m,c.alpha);if(E.time-E.t0>.6&&E.time-E.t0<.65&&l.length===8){const w=l.map(c=>Math.abs(c.points[1][0]-c.points[0][0]));lo=Math.min(...w);hi=Math.max(...w);w.forEach(v=>sz.add(v.toFixed(1)));fr=Math.max(fr,new Set(l.map(c=>c.sourceRect.join())).size);}});return{pass:m>=.3&&m<=.45&&sz.size>=6&&fr>=6&&hi/lo>=1.2&&hi/lo<=1.51,detail:[round(m),sz.size,fr,round(hi/lo)]};});
+test('R 모양: 날 위에 겹쳐 더하는 빛은 그림의 .15 이하라 네온처럼 뜨지 않는다',()=>{const E=engine();E.R();let g=0,n=0;E.run(1.3,()=>{const l=E.paint();l.forEach((c,i)=>{if(/^r1812:wave/.test(c.owner.id)&&c.op==='lighter'){n++;g=Math.max(g,c.alpha/l[i-1].alpha);}});});return{pass:!!E.W()&&g<=.151,detail:[n,round(g)]};});
+test('W 회귀: 검기 모양은 심사를 통과한 그대로다(원래 시트·길이·빛)',()=>{const E=engine();E.Wc();E.run(.3);E.slash(0);let p=new Set(),g=0,k=0;E.run(.4,()=>{const l=E.paint();l.forEach((c,i)=>{if(!/^r1812:blade/.test(c.owner.id))return;p.add(c.sourcePath.split('/').pop());if(c.op==='lighter')g=c.alpha/l[i-1].alpha;else k=Math.hypot(c.points[1][0]-c.points[0][0],c.points[1][1]-c.points[0][1])/(34*Math.hypot(1,.5));});});return{pass:p.size===1&&[...p][0]==='slayer-bloodwave-a.webp'&&near(g,.34,.01)&&near(k,3.5,.05),detail:[[...p],round(g),round(k)]};});
+
 // ── 연결·자산 ──
 if(!only){const sha=p=>crypto.createHash('sha256').update(fs.readFileSync(path.join(RT,p))).digest('hex'),T=(n,f)=>test(n,f);
  T('원본과 실행본이 같다',()=>[N,'slayer-blood-r425.js','slayer-sheets-r585.js','slayer-dots-r1379.js'].every(f=>read(f)&&fs.readFileSync(path.join(RT,f),'utf8')===read(f)));
@@ -102,7 +115,7 @@ if(!only){const sha=p=>crypto.createHash('sha256').update(fs.readFileSync(path.j
  T('index.html 에 한 번만 실린다',()=>html.split(`<script src="./${N}"></script>`).length===2);
  T('공개 확인 목록과 CI 에 들어 있다',()=>up('scripts/verify-r96-public.py').includes(N)&&up('.github/workflows/pages.yml').includes('r96/qa/r1812/r1812-cpu-check.cjs'));
  T('배포 목록에 스크립트와 그림이 있고 해시가 맞다',()=>{const M=new Map(JSON.parse(fs.readFileSync(path.join(R,'runtime-manifest.json'),'utf8')).files.map(f=>[f.path,f.sha256])),bad=[N,'slayer-blood-r425.js','slayer-sheets-r585.js','slayer-dots-r1379.js',...SHEETS].filter(f=>!M.has(f)||M.get(f)!==sha(f));return{pass:!bad.length,detail:bad};});
- T('그림 다섯 장은 모두 600KB 아래',()=>{const s=SHEETS.map(p=>fs.statSync(path.join(RT,p)).size);return{pass:s.every(v=>v<6e5),detail:s};});
+ T('그림 일곱 장은 모두 600KB 아래',()=>{const s=SHEETS.map(p=>fs.statSync(path.join(RT,p)).size);return{pass:s.every(v=>v<6e5),detail:s};});
 }
 const bad=checks.filter(c=>!c.pass);
 console.log(JSON.stringify({suite:'R1812-slayer-waves',GPU:false,browser:false,total:checks.length,passed:checks.length-bad.length,failed:bad.length,checks:process.env.V?checks:bad},null,1));

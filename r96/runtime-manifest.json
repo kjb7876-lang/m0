@@ -38053,6 +38053,16 @@
       "sha256": "a3a0e25a26129d8edd2d805220ad5300175d7fd7c11c4684b8ef625a71cd5745"
     },
     {
+      "path": "assets/r1812/slayer-r-bloodwave-a.webp",
+      "bytes": 143712,
+      "sha256": "d7bc2a7f0625c5b4690a34e2ec31493d4074363b9f58eeeab6dd3cf25c971f41"
+    },
+    {
+      "path": "assets/r1812/slayer-r-bloodwave-b.webp",
+      "bytes": 139674,
+      "sha256": "1779a4a8f9042214d06e82fede69ade9377520ae227d5db0c250112b91bc470c"
+    },
+    {
       "path": "assets/r1812/slayer-w-ignite-back.webp",
       "bytes": 110942,
       "sha256": "1550c6eb76607a4c2083105323b2fb8c1e92c09d036e0590e1dc5cb66fc7a7f5"
@@ -92504,8 +92514,8 @@
     },
     {
       "path": "slayer-waves-r1812.js",
-      "bytes": 18977,
-      "sha256": "a0441d18eed56d1918d123e47141257458d7face4d7c850cd737d4084b25ad47"
+      "bytes": 19794,
+      "sha256": "6d385c2c36809ff03f88327ed32880dd4578bfdcb6a0c9eb54e749200403eb8b"
     },
     {
       "path": "sloth-throw-r1258.js",
@@ -93113,8 +93123,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18622,
-  "totalBytes": 2522310103,
+  "fileCount": 18624,
+  "totalBytes": 2522594306,
   "webHTMLSha256": "b824da042589dc2a00fc2807e16f0873b83b11e4397aad09ffe0e52912536596",
   "largest": [
     {
