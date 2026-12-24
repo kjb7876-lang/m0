@@ -17,6 +17,8 @@
 //     걸기→당기기→조준 정지를 마친 '놓는 순간' 시위 자리에서 날린다(그때 표적 자리로 다시 겨눔). 누른 간격 = 나는 간격이라 연사 박자·피해는 그대로, 첫 화살만 lead 만큼 늦다.
 //   · 놓은 뒤에는 놓기→반동→되돌림→걸기(활 곁에서 화살을 건 채 대기)까지만 — 다음 공격이 와야 당긴다(쏜 뒤 저절로 다시 당겨 정지하지 않음). 스킬도 같다.
 //   · 방이 바뀌면 들고 있던 화살은 버린다. 2D 헌터·끄기·협동·사몽 변신이면 예전처럼 바로 난다.
+//  R1605: 새 헌터 몸(R1600)이 서 있으면 자세·활·시위·걸린 화살은 새 몸이 그린다. 여기서는 때와 화살만 맡는다 — 새 몸은 늘 활을 낮춰 들고 있다가
+//   당기므로 '이미 겨눈 채라 .06초 만에 놓기'를 쓰지 않고, 화살 꼬리는 새 활의 시위 가운데(nock)에서 나간다.
 //  끄기: localStorage storyworld.r1364.hunterCycle = {"on":false} (R1336 은 예전처럼 다 당긴 자세 한 장, 화살은 바로 남).
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_HUNTER_CYCLE_R1364__)return;
@@ -82,6 +84,8 @@ const solo=()=>{let m=null;try{m=window.__STORYWORLD_COOP_SIM_R62__?.mode?.();}c
 let mainBody=null;// 그릴 때의 player = 조종 영웅 몸(R952 사냥 분대 분신은 update 중에만 player 로 끼워짐)
 const me=()=>{try{return typeof player==='object'&&!!player&&(!mainBody||player===mainBody)&&player.hero===HERO&&player.r720Ally!==true&&!(+player.samong>0)&&!player.personaHeroR1113&&!player.egoSovereignR1046&&solo();}catch(_){return false;}};
 const shown3d=()=>{try{const i=window.__STORYWORLD_HWANDO3D_R1302__?.inspect?.();return !!(i&&i.hero===HERO&&i.shown);}catch(_){return false;}};
+// 새 헌터 몸(R1600)이 지금 보이면 그 손잡이, 아니면 null
+const body=()=>{try{const h=window.__STORYWORLD_HERO_R1600__;return h?.ownHero?.(HERO)?h:null;}catch(_){return null;}};
 // 놓기 기록
 const cyc={at:-9,P:.4,ps:1,skillAt:-9,skillUntil:-9,skillShot:-9,prevSk:0,prevUl:0};
 function release(t,P,skill){if(t-cyc.at<.03&&!skill)return;const gap=t-cyc.at;cyc.P=clamp(gap>=.15&&gap<=.9?gap:fin(P,.4),.15,.9);if(skill)cyc.P=clamp(fin(P,.5),.15,.9);cyc.at=t;cyc.ps=1;stats.releases++;}
@@ -104,7 +108,7 @@ let pending=null;
 function aimNow(){const h=typeof HEROES!=='undefined'&&HEROES?.[HERO];const e=typeof nearestEnemy==='function'?nearestEnemy(fin(h&&h.range,8.3)):null;return e?{x:e.x,y:e.y,e}:null;}
 function wrapAttack(){if(typeof basicAttack!=='function'||basicAttack.r1364)return;const base=basicAttack;const w=function(...a){if(!me())return base.apply(this,a);const prev=pending;try{pending={body:player,target:aimNow(),cd:null};}catch(e){fail(e);pending=null;}
   try{return base.apply(this,a);}finally{pending=prev;}};w.r1364=true;basicAttack=w;}
-function place(s,target){const api=window.__STORYWORLD_HUNTER_DRAW_R1336__,a=api?.anchor?.();if(!a||!target)return false;
+function place(s,target){const api=window.__STORYWORLD_HUNTER_DRAW_R1336__,a=body()?.nock?.()||api?.anchor?.();if(!a||!target)return false;
  const T=a.T,cam=window.__STORYWORLD_PHASE1__?.controller?.state?.three?.camera;if(!T||!cam||typeof W!=='number'||typeof H!=='number')return false;
  const px=v=>{const q=new T.Vector3().fromArray(v).project(cam);return[(q.x+1)/2*W,(1-q.y)/2*H];},A=px(a.anchor),O=px(a.origin);if(![...A,...O].every(Number.isFinite))return false;
  const want=(typeof actorHeight==='function'?fin(actorHeight(),0):0)*fin(window.__STORYWORLD_VISUAL_R119__?.inspect?.()?.stats?.standRatio,.98);
@@ -142,7 +146,7 @@ const listeners=new Set();function emit(s){for(const f of listeners){try{f(s);}c
 let lead=null;
 const curRoom=()=>{try{return typeof room==='object'?room:null;}catch(_){return null;}};
 const shots=()=>{try{return typeof projectiles!=='undefined'&&Array.isArray(projectiles)?projectiles:null;}catch(_){return null;}};
-function aiming(t){try{const w=+window.__STORYWORLD_HWANDO3D_R1302__?.inspect?.()?.weights?.attack;return w>.5&&!lead&&timeline(t,null,cyc.at,cyc.ps).stage==='hold';}catch(_){return false;}}
+function aiming(t){try{if(body())return false;const w=+window.__STORYWORLD_HWANDO3D_R1302__?.inspect?.()?.weights?.attack;return w>.5&&!lead&&timeline(t,null,cyc.at,cyc.ps).stage==='hold';}catch(_){return false;}}
 function hold(s,t){const P=shots();if(!P)return false;const i=P.lastIndexOf(s);if(i<0)return false;
  if(lead&&(lead.skill||!(Math.abs(lead.req-t)<1e-9)))flush(true);
  if(!lead){const cd=+player.attackCD,aimed=aiming(t);lead={req:t,rel:t+(aimed?LEAD.aimed:leadFor(cd)),aimed,ps:postFor(cd),room:curRoom(),shots:[]};}
@@ -158,5 +162,5 @@ try{setInterval(()=>{try{flush(false);}catch(e){fail(e);}},8);}catch(_){}
 try{if(document.readyState==='complete')install();else window.addEventListener('load',install);}catch(e){fail(e);}
 function set(on){prefs.on=!!on;try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return prefs.on;}
 window.__STORYWORLD_HUNTER_CYCLE_R1364__=Object.freeze({revision:REV,CUT,LEAD,POST,leadFor,postFor,timeline,flush:()=>flush(true),flyLift,onLaunch:f=>{if(typeof f==='function')listeners.add(f);return()=>listeners.delete(f);},phase,launch3d,fair,screenToGround,state,release,set,pin:u=>{pinned=Number.isFinite(u)?Math.max(0,u):null;return pinned;},on:()=>prefs.on,install,
- inspect:()=>({revision:REV,prefs:{...prefs},cycle:{...cyc},lead:lead?{req:lead.req,rel:lead.rel,shots:lead.shots.length}:null,stats:{...stats},lastError,browser:false,GPU:false})});
+ inspect:()=>({revision:REV,prefs:{...prefs},cycle:{...cyc},lead:lead?{req:lead.req,rel:lead.rel,shots:lead.shots.length,skill:!!lead.skill}:null,stats:{...stats},lastError,browser:false,GPU:false})});
 })();
