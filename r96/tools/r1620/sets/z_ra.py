@@ -31,7 +31,7 @@ def z1():
     obj(z,'ra_ped5',15.6,42.0,pad=-.08)
     for k,x in enumerate((20.6,24.8,36.4,40.0,43.6)): obj(z,'ra_ped%d'%k,x,40.6,pad=-.08)
     for k,x in(('table',20.4),('school',24.8),('rack',37.0),('lift',40.8),('bar',44.8)): assert S.wall('ra_rise'+k,(x,36),'n',maxd=2),k
-    for x,y,a in((35.6,12.6,.17),(31.2,26.6,.20),(9.0,19.2,.17),(48.6,19.4,.17),(23.0,43.0,.18),(33.0,44.6,.18),(38.2,45.2,.18),(18.6,47.0,.20)): lamp(z,x,y,3.0,a*.74,'#c2d6b4',(.62,.72,.52),'ra_hang_tin')
+    for x,y,a in((35.6,12.6,.17),(31.2,26.6,.20),(9.0,19.2,.17),(48.6,19.4,.17),(23.0,43.0,.18),(33.0,44.6,.18),(38.2,45.2,.18),(18.6,47.0,.20)): z.put('ra_hang_tin',x,y,up=30 if x<12 or x>46 else 0);light(z,x+.05,y+.1,3.0,a*.74,'#c2d6b4',(.62,.72,.52))
     light(z,15.6,42.4,2.6,.26,'#bfe6ff',(.66,.86,1.0))
     z.edge(2.8,.52);z.d['dark']=0x040608;z.d['clue']='steel';return z
 def z2():
@@ -45,18 +45,22 @@ def z2():
     z.decal(D+'bigpaper.webp',45.4,57.35,54.0,62.6);obj(z,'ra_dogyeom_n',49.6,58.35);z.put('ra_paintbox',51.7,58.5);light(z,49.8,59.6,3.2,.36,'#ffe2b0',(1,.86,.62))
     obj(z,'ra_fallenbell_n',59.4,60.0);mat_(z,'redmarks',61.0,60.4,4.2,3.2);z.glow(60.8,60.2,2.0,1.6,RED,.26);z.lamp(None,60.8,60.2,2.2,(1,.40,.32))
     # 미로: 끝난 장면 바로 뒤에 전혀 다른 장면이 이어 붙는다 — 두 세계를 맞붙인 벽 조각을 방마다 다른 짝으로
+    POOL=[f'ra_patch{q}{v}' for v in('','_b') for q in range(6)]
     last={};used=[]
     for row in range(5,-1,-1):
         for col in range(7):
-            x0,y0=3+9*col,3+9*row;near={last.get((col-1,row)),last.get((col,row+1)),last.get((col+1,row+1)),last.get((col-1,row+1))}
-            for q in sorted(range(6),key=lambda q:(q in near,used.count(q),(q*5+col*3+row)%6)):
-                got=S.wall('ra_patch%d'%q,(x0+3,y0),'n',maxd=2.2,room=(x0,y0,6,6)) or S.wall('ra_patch%d'%q,(x0,y0+3),'w',maxd=2.2,room=(x0,y0,6,6))
-                if got: last[(col,row)]=q;used.append(q);break
+            x0,y0=3+9*col,3+9*row;got=None
+            if (col+2*row)%7!=1:                                                              # 다섯 칸에 한 칸은 비운다: 조각이 놓인 갈림길이 표지가 된다
+                far=lambda q:min([99]+[math.hypot(col-a,row-b) for (a,b),v in last.items() if v==q])
+                for q in sorted(range(len(POOL)),key=lambda q:(used.count(q)/(3.6 if q<6 else .8),-far(q),(q*5+col*3+row)%len(POOL))):
+                    if far(q)<2.2: continue                                                       # 같은 조각이 한 화면에 둘 나오지 않게
+                    sd=('n','w') if (col+row)%2 else ('w','n');got=next((g for g in (S.wall(POOL[q],(x0+3,y0) if k=='n' else (x0,y0+3),k,maxd=2.6,room=(x0,y0,6,6)) for k in sd) if g),None)
+                    if got: last[(col,row)]=q;used.append(q);break
             if (col+row*2)%4==0: mat_(z,'stitchcanvas',x0+3.2,y0+3.7,5.4,3.1)
             elif (col+row*2)%4==2: z.decal(D+'blackrails.webp',x0,y0+3.0,x0+6,y0+4.2)
     # 광장에서 솟았던 세계가 여기까지 밀려왔다
     for art,x,y in(('ra_risetable_n',60.0,42.4),('ra_riseschool_n',24.4,42.8),('ra_risebar_n',42.6,24.6)): obj(z,art,x,y,pad=-.06)
-    print('RA-2 벽 조각',len(used),[used.count(q) for q in range(6)])
+    print('RA-2 벽 조각',len(used),[used.count(q) for q in range(len(POOL))])
     for x,y in((8.4,59.0),(19.6,60.2),(36.6,59.4),(15.4,8.2),(60.0,51.0),(51.0,33.6),(33.4,42.0),(15.2,33.4),(42.4,15.6),(24.4,24.0),(60.2,26.4),(6.4,42.4)): lamp(z,x,y,2.9,.18)
     z.edge(2.4,.48);z.d['dark']=0x05060a;z.d['clue']='wood';return z
 def z3():
@@ -70,7 +74,7 @@ def z3():
     assert S.wall('ra_cordshelf',(8.4,4),'n',maxd=2);assert S.wall('ra_blankcanvas',(17.6,4),'n',maxd=2.5);obj(z,'ra_tacttable_n',11.6,6.9);west(z,'ra_narrowbed_n',7.6,12.0);obj(z,'ra_readchair_n',9.6,9.4);z.put('ra_mealtray',14.8,6.5);mat_(z,'paintfall',12.0,8.0,3.4,2.4);light(z,12.0,7.6,2.6,.30)
     # 전시실: 해설하는 단상과 관객. 화가의 자리는 없다
     P('trueline',44.9,3,a=.34);obj(z,'ra_podium_n',42.3,5.9);obj(z,'ra_rope_n',45.0,5.4)
-    for k,x,y in((0,41.8,8.4),(1,42.3,10.7),(2,44.5,11.7),(1,46.6,11.0),(0,40.5,10.0)): obj(z,'ra_viewer%d_n'%k,x,y)
+    for k,x,y in((0,41.8,8.4),(1,42.3,10.7),(2,44.5,11.7),(1,46.9,8.0),(0,40.5,10.0)): obj(z,'ra_viewer%d_n'%k,x,y)
     light(z,43.4,6.4,2.8,.34,'#ffe6bc',(1,.88,.68))
     # 이젤 앞: 뒤집은 화폭
     assert S.wall('ra_gianteasel',(24,34.6),'w',maxd=3);mat_(z,'paintfall',27.4,34.6,3.0,4.2,turn=1);light(z,27.4,34.8,3.0,.34,'#ffe0ae',(1,.86,.62));obj(z,'ra_paintbox',27.5,31.5)
