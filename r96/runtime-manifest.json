@@ -34763,6 +34763,31 @@
       "sha256": "1d0b40bb79d50e1c1c10d33282ed1c538ba1c53dff84ab895475b8f026eaa98b"
     },
     {
+      "path": "assets/r1590/u201-boss-war-manager.glb",
+      "bytes": 962164,
+      "sha256": "3e9924dff1939df2c4a8c08b241408a48ea665c0c1e9003a48a435e52a20fd98"
+    },
+    {
+      "path": "assets/r1590/u202-boss-mercy-corrector.glb",
+      "bytes": 811016,
+      "sha256": "74ff093703dd1d82a6e843a6c9cfc94c86b50282dc88aa8c2e7fa1f86bd2e1a2"
+    },
+    {
+      "path": "assets/r1590/u204-boss-memory-censor.glb",
+      "bytes": 933544,
+      "sha256": "3079c1fb561b33a49227f2d658c3229bdff77b5ac73a0e68a0f003534c2cd826"
+    },
+    {
+      "path": "assets/r1590/u205-boss-reversal-admin.glb",
+      "bytes": 639100,
+      "sha256": "1d8402b72f1b9da8afd3dd7a8748bc4af382b0968586be1d1668c6d79f832586"
+    },
+    {
+      "path": "assets/r1590/u206-boss-migration-core.glb",
+      "bytes": 716972,
+      "sha256": "1bcbcd1d3f4ceb1969b820e971f8b446f8cb19755e9029270f32c16101b660f3"
+    },
+    {
       "path": "assets/r1600/lauren-3d.glb",
       "bytes": 1334600,
       "sha256": "b5d24c6395c615a690dd93ba0b8f2a626822863cc0fdeb8e8cef3fa1d257b6a3"
@@ -89214,8 +89239,8 @@
     },
     {
       "path": "boss3d-kinds-c.js",
-      "bytes": 413,
-      "sha256": "58f6847627dbbfecb03c2f6dc93b4ea548f384c043bc3587740744ccaf1adcf0"
+      "bytes": 1951,
+      "sha256": "a3d478232619404c35ad995251b4cdbc80979dd9a4cca39bd805310ea83ec867"
     },
     {
       "path": "boss3d-kinds-d.js",
@@ -93113,8 +93138,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18622,
-  "totalBytes": 2522886180,
+  "fileCount": 18627,
+  "totalBytes": 2526950514,
   "webHTMLSha256": "0395025f77d42ecfb011fcd9869e3f51c7efca5ddc6b5a391e133f4c39701eae",
   "largest": [
     {
