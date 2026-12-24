@@ -2,10 +2,10 @@
 //  사용자 2026-12-24(손그림) "슬레이어가 q스킬처럼 검을회전하면서 휘두르면 저렇게 모든방향으로 q스킬이 시전+피의검기가 3번연속 모든방향으로 광범위하게",
 //  "슬레이어 w스킬사용시 7초간 슬레이어 공격모션에 맞게 피의검기가 나가게해줘". 본편(R1812)과 같은 기술을 탑(3인칭)에도 넣는다.
 //  개선 전 탑 R: '지면 파동' 몸짓 + 피 십자가 한 장, 누르자마자 정면 100° 에 한 번.
-//  R: 세 바퀴 도는 동안 칼끝이 정면을 지나는 .32·.66·1.02초에 피의 검기 여덟과 적혈 회오리 여덟이 둘레로 퍼진다. 사거리 6m·재사용 12초·총피해는 탑 표 그대로이고 셋으로 나눈다
+//  R: 세 바퀴 도는 동안 칼끝이 정면을 지나는 .32·.66·1.02초에 피의 검기 여덟과 굵은 적혈 회오리 넷이 둘레로 퍼진다(회오리는 파동마다 자리를 돌려 세 번에 열두 방향, 본편과 같다). 사거리 6m·재사용 12초·총피해는 탑 표 그대로이고 셋으로 나눈다
 //   (탑은 초당 6% 상한이 있어 옛 한 방도 6% 였다 → 2%씩 세 번). 맞는 순간은 검기 앞날이 보스 몸에 닿는 순간.
 //  W: 돌진 베기는 그대로, 그 뒤 7초 동안 벨 때마다 보던 쪽으로 검기 하나(6.5m 관통, 그 획 피해의 .45배, 상한 안).
-//  시간은 탑의 게임 시간(타격 멈춤 포함)만 쓴다. 피해는 탑이 넘겨준 함수로만 준다. 그림은 본편 시트(R1812·R585·R587)를 그대로 쓴다.
+//  시간은 탑의 게임 시간(타격 멈춤 포함)만 쓴다. 피해는 탑이 넘겨준 함수로만 준다. 그림은 본편 시트(R1812·R1814·R585)를 그대로 쓴다.
 //  R1814(R1813 심사 권고): W 검기는 R 의 호와 같은 식구의 Dots 시트(scripts/r1814-dots-sheets.py), 발밑 고리는 켤 때만 진하고 끝나기 1초 전부터 깜빡여 끝을 알린다.
 //  3인칭에서는 바닥에 눕힌 판이 멀수록 실처럼 납작해진다 → 내려다보는 각이 얕은 먼 판만 시점 쪽으로 세우고(leanAt) 발아래로 지나가는 가까운 판은 눕혀 둔다. 자리·앞날 거리는 바닥 위 진짜 자리 그대로다.
 //  탑 파일(tower-full3d-r1487.js)이 슬레이어일 때만 mount 한다. 끄기: localStorage['storyworld.r1813.towerSlayer']='{"on":false}' → 옛 R. 점검: inspect()
@@ -13,7 +13,7 @@
 if(typeof window==='undefined'||window.__STORYWORLD_TOWER_SLAYER_R1813__)return;
 const REV='R1813-tower-slayer-1',KEY='storyworld.r1813.towerSlayer',TAU=Math.PI*2,fz=Object.freeze,{hypot,sin,cos,min,max,abs,floor}=Math;
 const RULE=fz({
- r:fz({at:fz([.32,.66,1.02]),reach:6,over:.45,grow:fz([1,1,1.16]),dirs:8,life:.6,band:.8,start:.55,tail:.22,busy:1.12,tornadoLife:.84,tornadoReach:5.6,shake:fz([.09,.11,.2])}),
+ r:fz({at:fz([.32,.66,1.02]),reach:6,over:.45,grow:fz([1,1,1.16]),dirs:8,whirls:4,life:.6,band:.8,start:.55,tail:.22,busy:1.12,tornadoLife:.84,tornadoReach:5.6,shake:fz([.09,.11,.2])}),
  w:fz({time:7,reach:6.5,life:.4,tail:.12,mult:.45,half:.75,cap:8})});
 const sheet=(p,cw,ch,cols,frames,px,py,o={})=>fz({p,cw,ch,cols,frames,px,py,ink:1,cut:1,fps:24,...o});
 // ink = 판 세로에서 칠해진 날 길이의 몫, cut = 칸 세로에서 판에 붙이는 가운데 몫(위아래 빈 자리를 잘라 판이 바닥에 잠기지 않게). 그림은 본편(slayer-waves-r1812.js)과 같은 Dots 시트: a·b = W 와 R 첫째·둘째 파동, c = 셋째 파동
@@ -22,7 +22,7 @@ const SHEETS=fz({
  c:sheet('assets/r1814/slayer-bloodwave-c.webp',256,384,6,24,.74,.5,{cut:.88}),
  ib:sheet('assets/r1814/slayer-w-ignite-back.webp',224,256,6,24,.5,.82,{fps:30}),if:sheet('assets/r1814/slayer-w-ignite-front.webp',224,256,6,24,.5,.82,{fps:30}),
  pool:sheet('assets/r1814/slayer-w-pool.webp',256,128,4,16,.5,.5,{fps:12}),
- tb:sheet('assets/r585/slayer-q-tornado-back.webp',192,192,6,20,.5,232/256),tf:sheet('assets/r585/slayer-q-tornado-front.webp',192,192,6,20,.5,232/256),
+ wh:sheet('assets/r1814/slayer-r-whirl.webp',192,150,5,20,.5,.9,{fps:30,cut:.89}),/* 굵은 회오리: 뒤·앞 띠와 속살이 한 장(scripts/r1814-whirl.py) */
  sb:sheet('assets/r585/slayer-q-spin-back.webp',192,192,6,20,.5,224/256,{fps:40}),sf:sheet('assets/r585/slayer-q-spin-front.webp',192,192,6,20,.5,224/256,{fps:40}),
  glow:sheet('assets/r1813/slayer-r-bloodwave-glow.webp',64,96,6,24,.74,.5)});
 const MAX=.66,DEG=Math.PI/180,HERO=1.75,BLOOD=fz([.62,.4,.46]),WHITE=fz([1,1,1]);/* BLOOD = 바닥에 고인 피는 어둡게 */
@@ -33,7 +33,8 @@ const fin=Number.isFinite,clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,s
 const TOP=RULE.r.reach+RULE.r.over;
 const reachAt=t=>{const u=clamp(t/RULE.r.life,0,1);return RULE.r.start+(TOP-RULE.r.start)*(1-(1-u)*(1-u)*(1-u*.35));},spinAt=t=>.5+(RULE.r.tornadoReach-.5)*clamp(t/RULE.r.tornadoLife,0,1);
 const dirOf=a=>[-sin(a),-cos(a)];/* 각 0 = 북(-z), 탑의 yaw 와 같은 눈금 */
-function shotsOf(i,yaw){const off=i%2*TAU/16,out=[];for(let k=0;k<RULE.r.dirs;k++){out.push({kind:'wave',angle:yaw+k*TAU/8+off,n:k,v:(k+i)%2,flip:!!((k>>1)+i&1)});out.push({kind:'tornado',angle:yaw+k*TAU/8+off+TAU/16,n:k,v:(k*5+i*3)%8,flip:!!(k+i&1)});}return out;}
+const TURN=[TAU/16,0,TAU*3/16];/* 파동마다 회오리의 첫 방향(검기 사이 한가운데) */
+function shotsOf(i,yaw){const out=[];for(let k=0;k<RULE.r.dirs;k++)out.push({kind:'wave',angle:yaw+k*TAU/RULE.r.dirs+i%2*TAU/16,n:k,v:(k+i)%2,flip:!!((k>>1)+i&1)});for(let k=0;k<RULE.r.whirls;k++)out.push({kind:'tornado',angle:yaw+k*TAU/RULE.r.whirls+TURN[i],n:k,v:k});return out;}
 // 옛 R 한 방이 실제로 깎던 양(난이도·쉽게 배율·초당 상한 뒤)을 셋으로. 돌려주는 값은 배율을 곱하기 전
 // 화면에서 잰 칼끝 길의 각도(반시계 +, 왼쪽으로 쓸면 ±180° 쪽) → 판의 기울기와 쓸린 쪽
 function strokeOf(t){let k=fin(t)?Math.atan2(sin(t),cos(t)):0,flip=false;if(abs(k)>Math.PI/2){k-=Math.sign(k)*Math.PI;flip=true;}return{tilt:k,flip};}
@@ -87,8 +88,8 @@ function quads(S,hero,cam){const B=basis(cam),out=[];if(!hero)return out;
  for(const v of S.vols)for(const q of v.shots){const wave=q.kind==='wave',D=wave?v.r+.7*smooth((v.t-RULE.r.life)/RULE.r.tail):spinAt(v.t),d=min(D,q.wall);if(D>=q.wall&&q.stop===undefined)q.stop=v.t;const gone=q.stop===undefined?1:clamp(1-(v.t-q.stop)/.15,0,1);
   /* 다 퍼진 뒤 tail 동안 조금 더 밀려 나가며 토막 난다(이때는 피해 없음) → 셋째가 태어날 때 첫째가 아직 바깥에 있어 고리 셋이 함께 보인다 */
   if(wave){const u=v.t/(RULE.r.life+RULE.r.tail),g=RULE.r.grow[v.i],w=min((.9+d*.36)*g,d*.6),al=MAX*birth(d)*gone*clamp((1-u)/.16,0,1),s=v.i===2?'c':q.v?'b':'a',f=phase(u,RULE.r.life/(RULE.r.life+RULE.r.tail));if(u<1){slash('wave',s,v.x,v.z,v.y,q.angle,d,0,q.flip,w*.84,w,f,al,.75,{i:v.i,gloss:.05});flat(v.x,v.z,v.y,q.angle,d,q.flip,w*.84,w,f,al*.22*clamp((d-1.5)/1.2,0,1));}}
-  else{const z=(q.v*.618034+v.i*.37)%1,w=(.74+.3*z)*HERO*1.3*(1+.08*v.i)*min(1,.45+v.t*4),D2=dirOf(q.angle),a=MAX*min(birth(d),.8)*gone*clamp((RULE.r.tornadoLife-v.t)*4,0,1)*clamp((hypot(v.x+D2[0]*d-cam.x,v.z+D2[1]*d-cam.z)-2.8)/1.8,0,1);/* 서 있는 판이라 카메라 가까이에서는 화면을 덮는다 → 4.6m 부터 옅어진다 */
-   for(const s of ['tb','tf']){const sh=SHEETS[s],c=[v.x+D2[0]*d,v.y+.02+w*(sh.py-.5)+0,v.z+D2[1]*d];c[1]=v.y+.02+w*.5;add('tornado',s,floor(v.t*sh.fps+z*sh.frames)%sh.frames,c,[B.r[0]*w*(q.flip?-1:1),0,B.r[1]*w*(q.flip?-1:1)],[0,w,0],a,{angle:q.angle,ox:v.x,oz:v.z,r:d,i:v.i});}}}
+  else{const sh=SHEETS.wh,z=(q.v*.618034+v.i*.37)%1,w=(.88+.24*z)*(1+.05*v.i)*HERO*1.55*min(1,.45+v.t*4),h=w*sh.ch*sh.cut/sh.cw,D2=dirOf(q.angle),x=v.x+D2[0]*d,y=v.z+D2[1]*d,a=MAX*min(birth(d-.2),.85)*gone*clamp((RULE.r.tornadoLife-v.t)*4,0,1)*clamp((hypot(x-cam.x,y-cam.z)-2.8)/1.8,0,1);/* 서 있는 판이라 카메라 가까이에서는 화면을 덮는다 → 4.6m 부터 옅어진다 */
+   add('tornado','wh',floor(v.t*sh.fps+z*sh.frames)%sh.frames,[x,v.y+.02+h*.5,y],[B.r[0]*w,0,B.r[1]*w],[0,h,0],a,{angle:q.angle,ox:v.x,oz:v.z,r:d,i:v.i});}}
  for(const s of S.blades){const u=s.t/(RULE.w.life+RULE.w.tail),gone=s.stop===null?1:clamp(1-(s.t-s.stop)/.14,0,1),w=2.9+s.d*.16;/* 멀어질수록 커져 원근에 묻히지 않는다 */if(u<1)slash('blade',s.v?'b':'a',s.x,s.z,s.y,s.angle,s.d,s.tilt,s.flip,w*.8,w,phase(u,RULE.w.life/(RULE.w.life+RULE.w.tail)),MAX*gone*clamp((1-u)/.2,0,1),1.05,{id:s.id,gloss:.22});}
  // 몸 둘레: R 의 회전 고리(뒤·앞), W 의 시전 그림과 발밑 웅덩이
  const face=(k,s,f,h,al,front,o)=>{const sh=SHEETS[s],w=h*sh.cw/sh.ch,g=hero.gy||0,z=front?-.32:.3;h*=o&&o.flat||1;/* 본편보다 낮은 눈높이라 고리를 그만큼 납작하게 */const up=h*(sh.py-.5);add(k,s,f,[hero.x+B.f[0]*z,g+.04+up+(o&&o.y||0),hero.z+B.f[1]*z],[B.r[0]*w,0,B.r[1]*w],[0,h,0],al,o);};
