@@ -156,7 +156,7 @@ def build_atlas(M,SW,size=(1024,1024),pad=3,aok=(.40,1.18,1.10),seed=11,key=nz(V
 def untone(im,light=(1.30,1.21,1.10),ct=1.22,br=1.2,sat=.9):
     """칠한 색이 게임 색조(R1410: 채도 .9 → ×1.2 → 대비 1.22)와 빛을 거친 뒤 그대로 보이도록 거꾸로 푼다"""
     f=im.astype(np.float32)/255;f=((f-.5)/ct+.5)/br;l=(f@np.array([.2126,.7152,.0722],np.float32))[...,None];f=np.clip(l+(f-l)/sat,0,1);lin=np.where(f<=.04045,f/12.92,((f+.055)/1.055)**2.4)/np.array(light,np.float32);f=np.where(lin<=.0031308,lin*12.92,1.055*np.maximum(lin,1e-9)**(1/2.4)-.055);return (np.clip(f,0,1)*255+.5).astype(np.uint8)
-def write_glb(path,rig,M,P,N,F,img,clips=None,name='body',shift=0.):
+def write_glb(path,rig,M,P,N,F,img,clips=None,name='body',shift=0.,emi=None):
     ix=rig.idx();Wt=[w for p in M.parts for r in p['W'] for w in r];j,w=weights4(Wt,ix);UV=np.vstack([p['UV'].reshape(-1,2) for p in M.parts]);bv=[];acc=[];blob=bytearray()
     def buf(b,t=None):
         while len(blob)%4:blob.append(0)
@@ -181,6 +181,8 @@ def write_glb(path,rig,M,P,N,F,img,clips=None,name='body',shift=0.):
     b=io.BytesIO();Image.fromarray(img).save(b,'PNG',compress_level=6)
     g={'asset':{'version':'2.0','generator':'StoryWorld R1806'},'scene':0,'scenes':[{'nodes':[ix[n] for n in rig.order if rig.P[n] is None]+[len(ix)]}],'nodes':nodes,'skins':[sk],'meshes':[{'name':name,'primitives':[{'attributes':at,'indices':idx,'material':0}]}],
        'materials':[{'name':'paint','doubleSided':True,'pbrMetallicRoughness':{'baseColorTexture':{'index':0},'metallicFactor':0,'roughnessFactor':.88}}],'textures':[{'source':0,'sampler':0}],'samplers':[{'magFilter':9729,'minFilter':9987,'wrapS':33071,'wrapT':33071}],'images':[{'bufferView':buf(b.getvalue()),'mimeType':'image/png'}]}
+    if emi is not None:   # 스스로 빛나는 조각이 있는 몹: 그림 전체의 빛 세기 지도
+        b=io.BytesIO();Image.fromarray(emi).save(b,'PNG',compress_level=6);g['images'].append({'bufferView':buf(b.getvalue()),'mimeType':'image/png'});g['textures'].append({'source':1,'sampler':0});g['materials'][0].update(emissiveTexture={'index':1},emissiveFactor=[1,1,1])
     if clips:
         g['animations']=[]
         for nm,(tt,tr) in clips.items():

@@ -77,11 +77,13 @@ def rib(name,C,W,r=1.3,g=1.3,nv=16):
     C=[np.asarray(c,float) for c in C];u=nz(np.mean(C,0)-V(0,np.mean(C,0)[1]+.05,-.25)+V(0,-.05,0));m.seg(name,C,W,u,nv=nv,nu=6,rk=r,flat=.34,tag='rib2',gain=g,ao=.35,top=.4,rmin=.008,end=.003,back=.8)
 for i,(n,C) in enumerate((('rb1',[(-.09,.70,.09),(-.12,.52,.05),(-.13,.34,-.10),(-.12,.20,-.28),(-.10,.14,-.44)]),('rb1',[(.09,.70,.09),(.13,.50,.05),(.15,.32,-.08),(.14,.17,-.24),(.15,.09,-.38)]),('rb2',[(-.10,.56,-.02),(-.17,.40,-.16),(-.22,.33,-.36),(-.28,.36,-.55)]),('rb2',[(.10,.56,-.02),(.18,.42,-.14),(.25,.34,-.32),(.32,.38,-.50)]),('rb3',[(.0,.70,.13),(.02,.50,.10),(.03,.32,-.02),(.02,.18,-.18),(.05,.09,-.32)]),('rb3',[(-.06,.52,-.10),(-.05,.44,-.32),(-.06,.44,-.52),(-.03,.50,-.70)]))):rib(n,C,tw,r=(1.15,1.15,1.2,1.2,1.2,1.0)[i])
 # ---------- 케이블 셋과 불꽃 끝 ----------
-def flame(o,H,W,hm,wm,r):v=np.linspace(0,1,H)[:,None,None];u=np.abs(np.linspace(-1,1,W))[None,:,None];a=np.clip((1-v)*1.15-.10+.12*u,0,1);return (np.array((240,252,250),np.float32)*(1-a)+np.array((116,176,172),np.float32)*a)
+def flame(o,H,W,hm,wm,r):v=np.linspace(0,1,H)[:,None,None];u=np.abs(np.linspace(-1,1,W))[None,:,None];a=np.clip((1-v)*1.15-.10+.12*u,0,1);return (np.array((246,252,252),np.float32)*(1-a)+np.array((150,182,184),np.float32)*a)
+EMIT=1.
 FP=Paint('leg1',fn=flame,grain=0,ao=0,top=0)
 for k,c in enumerate(CB):
     n=['c%d%d'%(k,i) for i in range(3)];W=lambda t,n=n:ramp(t,[(.02,'t1'),(.12,n[0]),(.42,n[1]),(.80,n[2])]);u=nz(np.cross(c[3]-c[0],Y));m.seg('cab',c,W,u,nv=16,nu=7,rk=.95,tag='cable',gain=1.15,ao=.35,rmin=.018)
     d=nz(c[3]-c[2]);L={n[2]:1.};m.lathe(c[3]-d*.03,d,[(0,.024),(.006,.034),(.024,.034),(.028,.026),(.040,.026),(.044,.034),(.062,.033),(.068,.02)],L,nu=10,tag='plug',dens=1.2,paint=flat_col((120,112,110),ao=.3,top=.6))
     a=nz(np.cross(X,d));p=c[3]+d*.03;sg=1 if k!=2 else -1
-    m.tube([p,p+d*.07+a*.015*sg,p+d*.16+a*.075*sg,p+d*.19+a*.17*sg,p+d*.14+a*.255*sg],[.016,.024,.025,.016,.002],L,nu=7,nv=14,up=X,flat=.6,tag='glow',paint=FP);m.tube([p+d*.01,p+d*.10+a*.055*sg,p+d*.25+a*.085*sg,p+d*.36+a*.060*sg,p+d*.45+a*.10*sg],[.012,.018,.017,.010,.002],L,nu=6,nv=13,up=X,flat=.6,tag='glow',paint=FP);m.tube([p+d*.02,p+d*.11-a*.045*sg,p+d*.21-a*.050*sg,p+d*.27-a*.005*sg],[.011,.016,.012,.002],L,nu=6,nv=10,up=X,flat=.6,tag='glow',paint=FP)
+    # 끝으로 갈수록 가늘고 흰 빛 가닥 둘: 갈라지지 않고 나란히 흐른다
+    for q_,(o_,l_,b_) in enumerate(((.012,.40,.12),(-.014,.28,-.05))):m.tube([p+a*o_*sg,p+d*l_*.28+a*(o_*1.5+b_*.10)*sg,p+d*l_*.60+a*(o_*1.8+b_*.45)*sg,p+d*l_*.84+a*(o_+b_*.95)*sg,p+d*l_+a*(o_+b_*1.7)*sg],[.022,.026,.020,.011,.002],L,nu=7,nv=16,up=X,flat=.55,tag='glow',paint=FP)
 if __name__=='__main__':print(m.M.tris(),len(m.M.parts))
