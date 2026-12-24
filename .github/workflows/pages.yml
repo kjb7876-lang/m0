@@ -1096,6 +1096,7 @@ jobs:
           node r96/qa/r1636/r1636-cpu-check.cjs
           node r96/qa/r1637/r1637-cpu-check.cjs
           node r96/qa/r1635/r1635-cpu-check.cjs
+          node r96/qa/r1638/r1638-c-check.cjs
       - name: R1441 odd-angle and floating props fixed on every map (wall art hugs the wall plane, mid-room wall art and buried props removed) CPU check
         run: node r96/qa/r1441/r1441-cpu-check.cjs
       - name: R1374 2D heroes attack left/right only and move only by blink (summons, towers, co-op mates, 2D-mode hero) CPU check

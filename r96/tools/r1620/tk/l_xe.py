@@ -182,7 +182,7 @@ def silverpane(seed,mean):
     fx=fbm(34,seed+2,4);sp=np.clip((fx-.63)/.06,0,1);mixm(s,sp*.40,0x39434e);s.box(0,0,T,.42,0x4c5762,.04,.03);s.box(0,.40,T,.46,0xa9b3bb,.03,.01);s.box(0,T-.36,T,T,0x4c5762,.05,.03);s.box(0,T-.38,T,T-.33,0xa9b3bb,.03,.01);s.dirt(.16,2.4,3,0x1d252e,lo=.48,hi=.95);return s.finish(mean=mean,ao=.6)
 LOOKS={'xe_tramsnow':lambda:(E(scallop(1101,116)),bankstone(1102,112)),'xe_cinderpave':lambda:(E(burntbrick(1111,92)),warptin(1112,88)),'xe_pathsnow':lambda:(E(trodden(1121,132)),kwanbrick(1122,104)),
  'xe_meltslab':lambda:(E(meltslab(1131,92)),rebarwall(1132,108)),'xe_epoxy':lambda:(E(epoxy(1141,104)),ribpanel(1142,98)),'xe_packice':lambda:(E(packice(1151,134)),iceblocks(1152,122)),
- 'xe_framestone':lambda:(E(framestone(1161,82)),hallpanel(1162,84)),'xe_nightstone':lambda:(E(nightterrazzo(1171,84)),indigodrape(1172,86)),'xe_silverslab':lambda:(E(silverslab(1181,124)),silverpane(1182,126))}
+ 'xe_framestone':lambda:(E(framestone(1161,88)),hallpanel(1162,90)),'xe_nightstone':lambda:(E(nightterrazzo(1171,91)),indigodrape(1172,93)),'xe_silverslab':lambda:(E(silverslab(1181,124)),silverpane(1182,126))}
 POP={'xe_tramsnow':(1.2,1.2),'xe_cinderpave':(1.3,1.25),'xe_pathsnow':(1.15,1.3),'xe_meltslab':(1.3,1.25),'xe_epoxy':(1.3,1.35),'xe_packice':(1.15,1.2),'xe_framestone':(1.35,1.4),'xe_nightstone':(1.35,1.35),'xe_silverslab':(1.2,1.25)}
 if __name__=='__main__':
     import multiprocessing as mp

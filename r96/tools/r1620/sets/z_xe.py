@@ -118,7 +118,7 @@ def s6g():
     obj(z,'xe_iceblock0',*lane(30.0,-11.6),pad=-.10);obj(z,'xe_sensormast',*lane(38.6,11.4),pad=-.08);obj(z,'xe_iceblock1',*lane(41.0,-11.6),pad=-.10);W_(S,z,'xe_iceblock0' if 0 else 's6_cover0',(18,38.8),'w',maxd=4.0)
     obj(z,'xe_iceblock0',*lane(50.6,11.6),pad=-.10);obj(z,'s6_railcart',*lane(51.6,-11.6),pad=-.08);obj(z,'xe_iceblock1',*lane(61.2,11.0),pad=-.10);obj(z,'xe_sensormast',*lane(58.6,-10.8),pad=-.08);W_(S,z,'s6_cover1',(46.4,26),'n',maxd=4.2)
     for t,a in((61,.14),(39.6,.15),(28.4,.17)): light(z,t,t,8.0,a,AURO)
-    light(z,50.6,50.6,8.0,.16,ICEL);light(z,18.4,18.4,7.6,.20,ICEL);over(z,'xe_snowfield0',9.6,9.6,8,7,a=.95,color=0xe6fff8)
+    light(z,50.6,50.6,8.0,.16,AURO);light(z,18.4,18.4,7.6,.20,ICEL);over(z,'xe_snowfield0',9.6,9.6,8,7,a=.95,color=0xe6fff8)
     return end(z,.38,0x04100f,3.2,'steel')
 # ---- S-07 페르소나의 식탁 ------------------------------------------------------------------------------------
 def s7b():
@@ -126,7 +126,7 @@ def s7b():
     z=Z('S-07-B');K=keepof(z);S=Slots(z,K);H=Slots(z)
     mat_(z,'xe_seatring',C,C,17,17,raw=1);obj(z,'xe_roundtable',C,C,pad=-.10);x,y=pol(45,4.65);obj(z,'xe_onechair',x,y,pad=-.02);light(z,C+1.6,C+1.6,6.4,.46,CAND);light(z,34.6,34.6,3.4,.24,CAND)
     for k,a in enumerate((196,226,256,292,338,112)): x,y=pol(a,11.6);obj(z,'xe_maskpole%d'%k,x,y,pad=-.06);light(z,x+.5,y+.7,2.8,.26,WINE)
-    for n,p,s in(('s7_sideboard1',(26.4,3),'n'),('s7_sideboard0',(35.6,3),'n'),('s7_sideboard0',(3,26.4),'w'),('s7_sideboard1',(3,35.6),'w'),('s7_sideboard1',(60.6,52),'n')): W_(S,z,n,p,s,maxd=3.6)
+    for n,p,s in(('s7_sideboard1',(26.4,3),'n'),('s7_sideboard0',(33.8,3),'n'),('s7_sideboard0',(3,26.4),'w'),('s7_sideboard1',(3,33.8),'w'),('s7_sideboard1',(60.6,52),'n')): W_(S,z,n,p,s,maxd=3.6)
     W_(H,z,'s7_maskrow1',(31.0,3),'n',hang=.80,maxd=2.4);W_(H,z,'s7_maskrow2',(3,31.0),'w',hang=.60,maxd=2.4)
     for n,a,r in(('s7_heap0',318,20.6),('s7_heap1',128,20.8),('s7_heap0',82,20.8)): x,y=pol(a,r);obj(z,n,x,y,pad=-.12)
     for x,y,r,a,c in((44.4,43.4,8.0,.26,CAND),(61.0,59.6,6.0,.28,CAND),(31,7.6,6.6,.24,WINE),(7.6,31,6.6,.22,WINE),(18.6,18.6,7.6,.22,WINE)): light(z,x,y,r,a,c)
