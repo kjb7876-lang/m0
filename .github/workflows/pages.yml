@@ -1422,7 +1422,7 @@ jobs:
       - name: Check R1591 Balrog new 3D (both story zones, only when the player picked 3D), staggers during boss openings, and hits in sync
         run: |
           node r96/qa/r1591/r1591-cpu-check.cjs
-          # R1950-R1953 reverse-dream bosses show only in their own rooms and the survival west door
+          # R1950-R1955 reverse-dream bosses show only in their own rooms and the survival west door
           node r96/qa/r1950/r1950-cpu-check.cjs
           # R1821 per-part boss tables merge into the same overlay without touching each other
           node r96/qa/r1821/r1821-cpu-check.cjs

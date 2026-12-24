@@ -34803,6 +34803,16 @@
       "sha256": "861ba94ea3d437fde958bad8634b2691e727cbc18a473a043659f20a17769193"
     },
     {
+      "path": "assets/r1590/samong-rf-boss-storyteller.glb",
+      "bytes": 1284092,
+      "sha256": "670f6871cd8f81fd4dd927eca635aaaae27e87330c79557c44615e78cd735976"
+    },
+    {
+      "path": "assets/r1590/samong-rg-boss-seventh-trumpet.glb",
+      "bytes": 1241788,
+      "sha256": "dfd2b108a1d80f997c07fa2460fecf47229fbe6ef5929b8d460506901788420b"
+    },
+    {
       "path": "assets/r1600/hunter-3d.glb",
       "bytes": 1323528,
       "sha256": "b4d49ed6d7c75081f0415cd22f9637b487e559eaec15422072fa87a4febf65d6"
@@ -90599,8 +90609,8 @@
     },
     {
       "path": "boss3d-kinds-e.js",
-      "bytes": 3070,
-      "sha256": "bc5c3984eaf8ad7a6c583e78e075435300e0499f1e7a1dbe6d2954e6dd9ad7c7"
+      "bytes": 4006,
+      "sha256": "44f6d22aa774dfd62107af570a76162f8a9fd9077b31e4c7a32f08c25f7946af"
     },
     {
       "path": "boss72-motion-r1342.js",
@@ -94553,8 +94563,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18910,
-  "totalBytes": 2562945042,
+  "fileCount": 18912,
+  "totalBytes": 2565471858,
   "webHTMLSha256": "8e701c509f5387d4608f44fa0355b97528114ab192163328400a79c1fdc273ec",
   "largest": [
     {
