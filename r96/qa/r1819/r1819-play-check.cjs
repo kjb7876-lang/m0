@@ -33,7 +33,7 @@ const DT=1/60,SHOW=!!process.env.R1819_SHOW,checks=[],ok=(n,p,d)=>{checks.push(!
    const s=run('({x:player.x,y:player.y,m:!!player.moving,a:player.attackAnim>0,k:player.combo})');
    const v=(o.away?o.away(i*DT,R):0)*DT;rows.push({d:hyp(s,p0),m:s.m,a:s.a,k:s.k,gap:Math.hypot(s.x-ex,s.y-ey)});/* 적은 틱 안에서 밀려도 제자리로 */
    const dx=(ex-s.x)/(rows.at(-1).gap||1)*v,dy=(ey-s.y)/(rows.at(-1).gap||1)*v;
-   run(`(()=>{const e=window.__q.e;e.hp=e.maxHp=1e9;e.attack=null;e.cd=9;e.x=${ex};e.y=${ey};player.x-=${dx};player.y-=${dy};for(const q of route){q.x-=${dx};q.y-=${dy};}${o.each?o.each(i):''}})()`);/* 적이 (dx,dy) 물러난 것 = 나머지가 그만큼 뒤로 */}
+   run(`(()=>{const e=window.__q.e;e.hp=e.maxHp=1e9;e.attack=null;e.cd=9;e.x=${ex};e.y=${ey};player.x-=(${dx});player.y-=(${dy});for(const q of route){q.x-=(${dx});q.y-=(${dy});}${o.each?o.each(i):''}})()`);/* 적이 (dx,dy) 물러난 것 = 나머지가 그만큼 뒤로 */}
   // 걷기 토막: 몸이 실제로 간 틱이 이어진 길이
   const segs=[],rests=[];let n=0,z=0,seen=false;for(const r of rows){if(r.d>.02){if(z&&seen)rests.push(z);z=0;n++;seen=true;}else{if(n)segs.push(n);n=0;z++;}}if(n)segs.push(n);
   const whole=n?segs.slice(0,-1):segs;/* 재는 시간이 끝나 잘린 마지막 걸음은 길이를 따지지 않는다 */
@@ -48,7 +48,7 @@ const DT=1/60,SHOW=!!process.env.R1819_SHOW,checks=[],ok=(n,p,d)=>{checks.push(!
   for(const u of [.5,1.1,2,3]){r=await play({h,d:R=>R*.6,away:()=>u,sec:5});ok(`${k}: ${u}칸/초로 물러나는 적 — 0.06초도 안 되는 걸음·쉼이 없다`,r.짧은걸음===0&&r.짧은쉼===0,r);ok(`${k}: ${u}칸/초로 물러나는 적 — 놓치지 않고, 선 적만큼 자주 때린다`,r.가장멀리<=r.R+.75&&r.휘두름>=still-1&&r.맞음>=still-1,{still,...r});}
   r=await play({h,d:R=>R*.6,away:()=>1.1,rad:.8,sec:4});ok(`${k}: 1.1칸/초로 물러나는 몸집 큰 적(반지름 .8)도 걸음이 끊기지 않고 계속 때린다`,r.짧은걸음===0&&r.짧은쉼===0&&r.휘두름>=still*.8-1,{still,...r});
   // ①-2 3D 몸: 막 휘두르기 시작한 뒤 움직이면 다리만 헛돌지 않고 몸이 바로 가고, 휘두른 한 방은 그대로 맞는다
-  for(const n of [1,3,8])for(const [name,js] of [['길 따라',`route=[{x:player.x-${6*Math.cos(at.a)},y:player.y-${6*Math.sin(at.a)}}];command=null;auto=false;`],['방향키로',"command=null;auto=false;keys.add('ArrowLeft');"]]){r=await in3d({h,d:R=>R*.6,sec:.5,each:i=>i===n?js:''});
+  for(const n of [1,3,8])for(const [name,js] of [['길 따라',`route=[{x:player.x-(${6*Math.cos(at.a)}),y:player.y-(${6*Math.sin(at.a)})}];command=null;auto=false;`],['방향키로',"command=null;auto=false;keys.add('ArrowLeft');"]]){r=await in3d({h,d:R=>R*.6,sec:.5,each:i=>i===n?js:''});
    ok(`${k}(3D): 휘두르기 시작하고 ${n+1}틱 뒤 ${name} 이동 — 첫 틱부터 몸이 가고 그 한 방은 맞는다`,r.걸은틱===30-n-1&&r.헛신호===0&&r.신호빠짐===0&&r.맞음>=1,r);}
   const s3=await in3d({h,d:R=>R*.6,sec:7});
   for(const u of [1.1,2,3]){r=await in3d({h,d:R=>R*.7,away:()=>u,sec:7});ok(`${k}(3D): ${u}칸/초로 오래(7초) 물러나는 적 — 토막 걸음도 제자리 달리기도 없고, 선 적만큼 때린다`,r.짧은걸음===0&&r.짧은쉼===0&&r.헛신호===0&&r.휘두름>=s3.휘두름-1&&r.맞음>=s3.맞음-1,{still:s3.휘두름,stillHits:s3.맞음,...r});}
