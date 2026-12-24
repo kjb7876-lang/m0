@@ -38043,6 +38043,31 @@
       "sha256": "e8748997b22db3582c4d5940a851947dfa704746dc0383e32b05a1d9f77429cb"
     },
     {
+      "path": "assets/r1791/dist00-root-tracker.glb",
+      "bytes": 636960,
+      "sha256": "b9256bf889fcaa5b2cbaeefa558426f8e2671ae2d9272a9cf72a9b6cc0c83f2e"
+    },
+    {
+      "path": "assets/r1792/dist01-ash-moth.glb",
+      "bytes": 260608,
+      "sha256": "f7941aaa11dab6a64d802ac594c4df2e20d41480fdc3cdaa6dc00b3d1834bd11"
+    },
+    {
+      "path": "assets/r1793/dist01-violet-eggkeeper.glb",
+      "bytes": 317020,
+      "sha256": "c0843ea600154396c33113ecded60a5302601a900fa3dc5c881ea4a0d1c16318"
+    },
+    {
+      "path": "assets/r1806/dist00-root-retainer.glb",
+      "bytes": 770100,
+      "sha256": "169a2f6cacf188db10d3dad1d73bdabb9fe65c1d9e1650845589f07110f4dcb7"
+    },
+    {
+      "path": "assets/r1807/dist00-erosion-sentry.glb",
+      "bytes": 711560,
+      "sha256": "ee1d24ef6280968be63fab0636cbd585e68200a764e2f8c085f615c0b8103de9"
+    },
+    {
       "path": "assets/r1808/mudback-spider.glb",
       "bytes": 763624,
       "sha256": "e6a6114135f87328ef346a52501247bd0918f1f23ac0ee2ab9f4d5fa3e869814"
@@ -93088,8 +93113,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18617,
-  "totalBytes": 2522281015,
+  "fileCount": 18622,
+  "totalBytes": 2524977263,
   "webHTMLSha256": "d51cda31a22c95a1ff7e0a875e7225d7f52d0e254cfd4615d42f43b3ccd632a2",
   "largest": [
     {
