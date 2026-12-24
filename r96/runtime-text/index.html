@@ -1388,7 +1388,15 @@ const v2Journal3=showJournal;
 showJournal=function(id=null,all=false){v2Journal3(id,all);if(!id){const e=$('panel').querySelector('.eyebrow');if(e)e.textContent='SOURCE NARRATIVE / 검토한 표시본';const p=$('panel').querySelector('p.small');if(p)p.textContent='현재 story-rc51.js 서사와 검토한 말줄임표 복원 표시를 보관합니다. 아직 복원하지 않은 기록에는 이후 사건이 포함될 수 있습니다. 표시 변경 목록은 진단에서 확인할 수 있습니다.';}};
 // Cache stable sprite color grading; repeated Canvas filters are expensive in mobile/software rendering.
 const spriteTintCache3=new Map(),v2DrawImage3=drawImage;
-drawImage=function(path,x,y,width,height,opt={}){const filter=opt.filter;if(!filter||filter==='none')return v2DrawImage3(path,x,y,width,height,opt);const row=readyImage(path);if(!row)return v2DrawImage3(path,x,y,width,height,opt);const key=path+'|'+filter;let c=spriteTintCache3.get(key);if(!c){c=document.createElement('canvas');c.width=row.image.naturalWidth||row.image.width;c.height=row.image.naturalHeight||row.image.height;c.naturalWidth=c.width;c.naturalHeight=c.height;const g=c.getContext('2d');g.filter=filter;g.drawImage(row.image,0,0);Object.defineProperty(c,'__storyworldStaticTint',{value:Object.freeze({path,filter})});spriteTintCache3.set(key,c);if(spriteTintCache3.size>32)spriteTintCache3.delete(spriteTintCache3.keys().next().value);}const original=row.image;row.image=c;try{return v2DrawImage3(path,x,y,width,height,{...opt,filter:'none'});}finally{row.image=original;}};
+// R2086: a picture whose grade keeps changing (a pulsing glow, a hit flash) used to bake, upload and re-measure one full copy per value and
+// push the steady grades out of the cache. After four different values in one region it is drawn with the filter itself (the renderer grades it on the GPU).
+const spriteTintSeen3=new Map();let spriteTintRoom3=null;
+function spriteTintMoves3(path,filter){
+  const here=typeof room==='undefined'?null:room?.id??null;if(here!==spriteTintRoom3){spriteTintRoom3=here;spriteTintSeen3.clear();}
+  let seen=spriteTintSeen3.get(path);if(seen===true)return true;if(!seen)spriteTintSeen3.set(path,seen=new Set());
+  if(!seen.has(filter)&&seen.size>=4){for(const f of seen)spriteTintCache3.delete(path+'|'+f);spriteTintSeen3.set(path,true);return true;}seen.add(filter);return false;
+}
+drawImage=function(path,x,y,width,height,opt={}){const filter=opt.filter;if(!filter||filter==='none')return v2DrawImage3(path,x,y,width,height,opt);const row=readyImage(path);if(!row)return v2DrawImage3(path,x,y,width,height,opt);if(spriteTintMoves3(path,filter))return v2DrawImage3(path,x,y,width,height,opt);const key=path+'|'+filter;let c=spriteTintCache3.get(key);if(!c){c=document.createElement('canvas');c.width=row.image.naturalWidth||row.image.width;c.height=row.image.naturalHeight||row.image.height;c.naturalWidth=c.width;c.naturalHeight=c.height;const g=c.getContext('2d');g.filter=filter;g.drawImage(row.image,0,0);Object.defineProperty(c,'__storyworldStaticTint',{value:Object.freeze({path,filter})});spriteTintCache3.set(key,c);if(spriteTintCache3.size>32)spriteTintCache3.delete(spriteTintCache3.keys().next().value);}const original=row.image;row.image=c;try{return v2DrawImage3(path,x,y,width,height,{...opt,filter:'none'});}finally{row.image=original;}};
 
 /* StoryWorld 04: exact published-source maps, guided quests, and sequential unlocks. */
 (() => {

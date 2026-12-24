@@ -10,7 +10,7 @@
  R.bench=async()=>{const out={},wait=()=>new Promise(k=>requestAnimationFrame(()=>setTimeout(k,30))),paths=[...imageCache].filter(([k,r])=>r?.ready&&r.image instanceof HTMLImageElement&&r.image.naturalWidth*r.image.naturalHeight>2e5).slice(0,24),mk=(w,h,o)=>{const v=document.createElement('canvas');v.width=w;v.height=h;return c0.call(v,'2d',o);};
   const T=async(name,items,f)=>{const a=[];for(const x of items){await wait();const t=performance.now();await f(x);a.push(performance.now()-t);}a.sort((p,q)=>p-q);out[name]=a.length?{n:a.length,mid:+a[a.length>>1].toFixed(2),max:+a.at(-1).toFixed(2)}:null;};
   const S=mk(64,64,{willReadFrequently:true}),G=mk(64,64),read=(g,im,w,h)=>{g.clearRect(0,0,64,64);d0.call(g,im,0,0,w,h,0,0,64,64);return g0.call(g,0,0,64,64).data[3];};
-  const rows=[];for(const [k,r] of paths){try{const im=new Image();im.src=r.image.currentSrc||r.image.src;await im.decode();const blob=await(await fetch(im.src,{cache:'force-cache'})).blob();rows.push({im,blob,w:im.naturalWidth,h:im.naturalHeight,bm:await createImageBitmap(blob)});}catch(_){}}
+  const rows=[];for(const [k,r] of paths){try{const im=new Image();im.crossOrigin='anonymous';/* 공개판 그림은 다른 주소(CDN)에서 온다. 이것이 없으면 캔버스가 막혀 읽지 못한다 */im.src=r.image.currentSrc||r.image.src;await im.decode();const blob=await(await fetch(im.src,{cache:'force-cache'})).blob();rows.push({im,blob,w:im.naturalWidth,h:im.naturalHeight,bm:await createImageBitmap(blob)});}catch(_){}}
   out['그림 크기']=rows.map(r=>r.w+'x'+r.h).slice(0,8);
   await T('아무것도 안 그리고 읽기(읽기용)',rows,()=>g0.call(S,0,0,64,64).data[3]);
   await T('img 처음 → 읽기용',rows,r=>read(S,r.im,r.w,r.h));await T('img 두 번째 → 읽기용',rows,r=>read(S,r.im,r.w,r.h));

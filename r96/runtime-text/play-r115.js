@@ -54,7 +54,7 @@ const VC=new WeakMap();let scanBudget=6;
    const d=g.getImageData(0,0,N,N).data;let x0=N,y0=N,x1=-1,y1=-1;for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(d[(y*N+x)*4+3]>40){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
    if(x1>=0)b={x0:x0/N,y0:y0/N,x1:(x1+1)/N,y1:(y1+1)/N};st.scans++;if(src!==im)st.fromBase++;}catch(_){}
   if(m.size>2000)m.clear();m.set(k,b);return b;}
- return Object.freeze({box,inspect:()=>({...st,paths:PATH.size})});})());/*}R1172*/
+ return Object.freeze({box,origin:im=>slot(im).src,inspect:()=>({...st,paths:PATH.size})});})());/*}R1172*/
 function opaqueBox(img,sx,sy,sw,sh){return AB.box(img,sx,sy,sw,sh,()=>{if(scanBudget<=0)return false;scanBudget--;stats.scans++;return true;});}// R147: 칸 캐시 2000(동작 칸이 많음). R1172: R259 와 한 캐시
 function record(e,best,T0){const{img,sx,sy,sw,sh,dx,dy,dw,dh,T}=best;const b=opaqueBox(img,sx,sy,sw,sh);if(!b)return;
  const DM=m=>m instanceof DOMMatrix?m:new DOMMatrix([finite(m.a,1),finite(m.b),finite(m.c),finite(m.d,1),finite(m.e),finite(m.f)]),M=DM(T0).inverse().multiply(DM(T)),pts=[[b.x0,b.y0],[b.x1,b.y0],[b.x0,b.y1],[b.x1,b.y1]].map(([u,v])=>M.transformPoint(new DOMPoint(dx+dw*u,dy+dh*v)));

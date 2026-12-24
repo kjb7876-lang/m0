@@ -37,7 +37,7 @@ const srcOf=im=>{try{return String(im?.__path||im?.src||'');}catch(_){return '';
    const d=g.getImageData(0,0,N,N).data;let x0=N,y0=N,x1=-1,y1=-1;for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(d[(y*N+x)*4+3]>40){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
    if(x1>=0)b={x0:x0/N,y0:y0/N,x1:(x1+1)/N,y1:(y1+1)/N};st.scans++;if(src!==im)st.fromBase++;}catch(_){}
   if(m.size>2000)m.clear();m.set(k,b);return b;}
- return Object.freeze({box,inspect:()=>({...st,paths:PATH.size})});})());/*}R1172*/
+ return Object.freeze({box,origin:im=>slot(im).src,inspect:()=>({...st,paths:PATH.size})});})());/*}R1172*/
 function opaqueBox(img,sx,sy,sw,sh){return AB.box(img,sx,sy,sw,sh,()=>{if(budget<=0)return false;budget--;stats.scans++;return true;});}
 // R1258b(사용자 2026-11-20 '낮은 성능일 때 적중 이펙트가 왼쪽 위에'): 잰 몸 사각형을 drawEnemy 시작 행렬(T0: 엔진 setTransform(dpr)·화면 흔들림)의 역행렬로 되돌려
 //  project 좌표로 둔다(R115 record 와 같게). 전에는 장치 좌표 그대로라 dpr .75(그래픽 단계 1)에서 적중 그림이 25% 원점(왼쪽 위) 쪽으로, dpr 1.5 에선 오른쪽 아래로 밀렸다.

@@ -26,6 +26,8 @@ try{await S('Emulation.setDeviceMetricsOverride',{width:W,height:H,deviceScaleFa
  await S('Profiler.enable');await S('Profiler.setSamplingInterval',{interval:500});const all=[];
  for(const z of ZONES){await run(`__pc.zone('${z}',3000,'진입')`);await S('Profiler.start');const row=await run(`__pc.zone('${z}',10000,'표본')`);const {profile}=await S('Profiler.stop');fs.writeFileSync(path.join(OUT,z+'.cpuprofile.gz'),zlib.gzipSync(JSON.stringify(profile)));if(more){await run('__readwho.on=true');await run(`__pc.zone('${z}',6000,'되읽기')`);row.readBy=await run('(__readwho.on=false,__readwho.take())');console.log(z,'되읽기',JSON.stringify(row.readBy.slice(0,4)));if(z===ZONES[0])console.log('추적',await trace(path.join(OUT,z+'.trace.ndjson.gz'),()=>run(`__pc.zone('${z}',3000,'추적')`)));}
   all.push(row);console.log(z,JSON.stringify({fps:row.fps,cpuAvg:row.cpuAvg,cpuMax:row.cpuMax,read:row.read,up:row.up,gpu50:row.gpu50}));}
- const bench=more?await run('__readwho.bench()'):undefined;if(bench)console.log('그림 읽는 길',JSON.stringify(bench,null,1));
- fs.writeFileSync(path.join(OUT,'rows.json'),JSON.stringify({gpu,cfg,bench,rows:all,errs:await run('__pc.errs')}));console.log('끝',OUT);
+ // 표를 먼저 남기고 견주기는 그 뒤에 한다(견주기가 실패해도 표는 남게)
+ const errs=await run('__pc.errs'),save=bench=>fs.writeFileSync(path.join(OUT,'rows.json'),JSON.stringify({gpu,cfg,bench,rows:all,errs}));save();
+ if(more)try{const bench=await run('__readwho.bench()');console.log('그림 읽는 길',JSON.stringify(bench,null,1));save(bench);}catch(e){console.log('그림 읽는 길은 못 쟀음',String(e).slice(0,300));save({error:String(e).slice(0,300)});}
+ console.log('끝',OUT);
 }catch(e){bad=1;console.error('실패',e.message);}finally{try{await Promise.race([send('Browser.close'),wait(3000)]);}catch(_){}end();await wait(1500);try{fs.rmSync(dir,{recursive:true,force:true,maxRetries:5});}catch(_){}process.exit(bad);}
