@@ -1271,7 +1271,7 @@ jobs:
       - name: R1408 new 2D mob art in real play (chasing/attacking mobs learn a provisional size, same-zone game-name match across shared engine ids, unloaded art not cached) CPU check
         run: node r96/qa/r1408/old-art-cpu-check.cjs
       - name: R1416 mob death uses the new 2D art (R1377 lookOf last drawn new cell, R462 ash death skips old engine art and old Dots death sheet, bosses too) CPU check
-        run: node r96/qa/r1416/death-art-cpu-check.cjs
+        run: node r96/qa/r1416/death-art-cpu-check.cjs && node r96/qa/r1736/r1736-cpu-check.cjs
       - name: R1435 2D mob size stays fixed across idle/walk/attack/hit and directions (locked reference, same-mob sharing, per-sheet scale) CPU check
         run: node r96/qa/r1435/r1435-cpu-check.cjs
       - name: R1435 2D mob sheet scale table leaves no mismatched sheet (PIL only)
