@@ -253,7 +253,16 @@ function bossK(e,hU){if(!u35||!e)return 1;const K=e.boss?BOSS_K:e.midboss?MID_K:
  const N=zoneN();if(!(N>0)||!(hU>0)){b.t=t;return b.k||1;}const tg=Math.max(1,Math.min(BOSS_MAX,K*N/hU));
  if(!b.k)b.k=t-b.seen<.25?tg:1;if(t-b.seen<.25)b.k=tg;/* 처음 0.25초는 재는 값이 모이는 대로 바로 맞춘다(그 뒤로는 천천히) */else if(Math.abs(tg/b.k-1)>.004){const dt=Math.max(0,Math.min(.1,t-b.t));b.k+=(tg-b.k)*Math.min(1,dt*6);}b.t=t;s35.boss=(s35.boss||0)+1;return b.k;}
 function want35(e){if(!u35||!e||e.persona||e.disabled)return false;if(e.boss||e.midboss)return true;if(!(e.hp>0))return false;const q=NB.get(e);return !(q&&q.done);}
-function post35(e,cmds,st0){if(!u35||!e||e.persona||e.disabled)return;const D=entry(e),s=ST.get(e);
+/* R2275: 표 없는 보스·중간보스(첫 동료의 악마잔영·숨이 끊긴 전령의 그림자)는 엔진 그림을 위 1.3~1.6배로 키워 그리는데, 엔진 죽음은 명목 키로 그려 죽는 순간 몸이 작아졌다
+   → 마지막으로 화면에 그린 칸(그림·칸·발 자리·높이·좌우)을 남긴다. R462 가 엔진 죽음 몸을 이 값으로 맞춘다. lookOf(새 그림)와는 따로라 재 소멸·R92 고르기는 그대로 */
+const ENG=new Map();
+function keepEngine(e,cmds,st0){if(!(e.hp>0)||e.id==null)return;const c=bodyCmd(cmds,st0),G=project(e.x,e.y);if(!c||!G)return;const m=/assets\/[^?#]+/.exec(srcOf(c));if(!m)return;
+ const P=c.points,sr=Array.isArray(c.sourceRect)&&c.sourceRect.length>=4?c.sourceRect:c.imageSize&&[0,0,c.imageSize[0],c.imageSize[1]];if(!sr||!(sr[2]>0&&sr[3]>0))return;
+ const w=P[1][0]-P[0][0],h=Math.hypot(P[3][0]-P[0][0],P[3][1]-P[0][1]),z=typeof zoom==='number'&&zoom>0?zoom:1;if(!(h>4)||!(Math.abs(w)>1))return;
+ ENG.delete(e.id);ENG.set(e.id,{path:m[0],rect:sr.slice(0,4),pivot:[(G.x-P[0][0])/w*sr[2],(G.y-P[0][1])/(P[3][1]-P[0][1])*sr[3]],h:h/z,flip:w<0,t:T()});if(ENG.size>40)ENG.delete(ENG.keys().next().value);}
+function engineLook(id){const L=ENG.get(id);return L&&T()-L.t<=3?{path:L.path,h:L.h,flip:L.flip,frame:{path:L.path,assetFrame:{sourceRect:L.rect.slice(),pivot:L.pivot.slice(),visibleHeight:L.rect[3]}}}:null;}
+function post35(e,cmds,st0){size35(e,cmds,st0);if(u35&&e&&(e.boss||e.midboss)&&!e.persona&&!entry(e))keepEngine(e,cmds,st0);}
+function size35(e,cmds,st0){if(!u35||!e||e.persona||e.disabled)return;const D=entry(e),s=ST.get(e);
  /* 몸 키는 표의 기준 값(visU)이 아니라 마지막에 실제로 그린 칸의 알파 키로 잰다 — 표 vis 가 시트의 실제 몸 키와 다른 몹(코어 오염체: 기준 3.9, 실제 2.9)에서 보스가 덜 커지던 것 */
  if(!(e.boss||e.midboss)){if(!(e.hp>0))return;ownH(e,cmds,st0,true,D?typeKey(e,D):null,!!D);return;}
  const h=ownH(e,cmds,st0,false,null,!!D),q=BK.get(e);if(q)q.h=h;const k=D&&s&&s.ref?(q?q.k:1)||1:bossK(e,h);if(!(k>1.001))return;const G=project(e.x,e.y);if(!G)return;const grow=p=>[G.x+(p[0]-G.x)*k,G.y+(p[1]-G.y)*k];
@@ -324,7 +333,7 @@ function warmDuel(id,name,zone){try{const D=DATA(),seen=new Set(),zs=[zone,room&
  /* 보스 방 지역·id 를 정확히 모를 때를 위해 같은 이름(표 name)·같은 id 줄기의 표는 전부(몇 장 안 됨) */
  if(nm||id){for(const [k,R] of Object.entries(D)){if(!R||typeof R!=='object'||!R.sheets||k.charAt(0)==='@')continue;if((nm&&R.name&&(nm===R.name||nm.includes(R.name)||R.name.includes(nm)))||(id&&k.split('@')[0]===String(id)))put(R);}}stats.warmedDuel=(stats.warmedDuel||0)+n;return n;}catch(_){return 0;}}
 if(typeof setInterval==='function')setInterval(warm,400);
-window.__STORYWORLD_MOB_DIR_ART_R1377__=Object.freeze({rev:REV,wants,warmDuel,entryOf:e=>{try{return entry(e);}catch(_){return null;}},deathSheet:e=>{try{return deathOf(entry(e));}catch(_){return null;}},/* R1435b: 표 없는 보스·아직 키를 재는 일반 몹도 맨 바깥 감싸기(R974)가 post 를 부르게 */wants35:e=>{try{return want35(e);}catch(_){return false;}},full:e=>{try{const D=entry(e);return !!(D&&D.full);}catch(_){return false;}},lookOf:id=>{try{return lookOf(id);}catch(_){return null;}},post:(e,cm,st0)=>{try{post(e,cm,st0);blankHost(e,cm,st0);post35(e,cm,st0);dropEngineBody(e,cm,st0);}catch(err){stats.errors++;lastError=String(err?.message||err).slice(0,160);}},
+window.__STORYWORLD_MOB_DIR_ART_R1377__=Object.freeze({rev:REV,wants,warmDuel,entryOf:e=>{try{return entry(e);}catch(_){return null;}},deathSheet:e=>{try{return deathOf(entry(e));}catch(_){return null;}},/* R1435b: 표 없는 보스·아직 키를 재는 일반 몹도 맨 바깥 감싸기(R974)가 post 를 부르게 */wants35:e=>{try{return want35(e);}catch(_){return false;}},full:e=>{try{const D=entry(e);return !!(D&&D.full);}catch(_){return false;}},lookOf:id=>{try{return lookOf(id);}catch(_){return null;}},engineLook:id=>{try{return engineLook(id);}catch(_){return null;}},post:(e,cm,st0)=>{try{post(e,cm,st0);blankHost(e,cm,st0);post35(e,cm,st0);dropEngineBody(e,cm,st0);}catch(err){stats.errors++;lastError=String(err?.message||err).slice(0,160);}},
  inspect:()=>({rev:REV,r1435:{on:u35,types:TYPE.size,...s35},installed:!!window.__STORYWORLD_MOVE_DIR_R974__,enemies:Object.keys(DATA()).length,prefs:{...prefs},stats:{...stats},last,lastError}),
  set(p={}){if(typeof p.on==='boolean')prefs.on=p.on;if(typeof p.uniform==='boolean'){u35=p.uniform;try{localStorage.setItem(KEY35,JSON.stringify({on:u35}));}catch(_){}}try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return {...prefs};}});
 })();
