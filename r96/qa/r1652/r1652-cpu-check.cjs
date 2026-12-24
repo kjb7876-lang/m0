@@ -44,6 +44,12 @@ const hint=(prep)=>{/* 실제 게임처럼 안내 글은 기믹이 얹히기 전
 T('안내',()=>{const a=hint();ok("보스와 싸우는 동안 'C · 기억의 전투'는 숨는다(멀리 있어도)",a['C · 기억의 전투']===0&&a['C · 기억 표식']===0&&a['C · 복원한 기억']===0,a);ok('다른 안내는 그대로',a['다음 기억 · 옥상']===.9&&a['C · 쉼터의 기억']===.9,a);
  const dead=hint(f=>{f.e.hp=0;f.x.run(1);});ok('보스가 쓰러지면 다시 보인다',dead['C · 기억의 전투']===.9,dead);
  const gone=hint(f=>{f.e.boss=false;f.x.run(1);});ok('보스가 아직 나타나지 않았으면(이름이 안 그려짐) 그대로 보인다',gone['C · 기억의 전투']===.9,gone);});
+// 3-2) 다른 층이 이름을 쉬게 한 것은 화면으로 넘어갈 때 되살리지 않는다(스킬 이름·'빈틈'이 떠 있는 동안 boss-stage 의 hush 가 이름을 비운다)
+T('쉬는 이름',()=>{const mk=()=>{const f=fight(),base=f.engine(),im=f.image(HEAD20);let last=null;const S={render(fr){last=fr.commands.filter(c=>c?.kind==='text'&&c.text===f.e.name).map(c=>c.style?.globalAlpha??1)[0];return 1;}};f.x.w.__STORYWORLD_PHASE1__={controller:{state:{three:S}}};f.draw(()=>[f.cmd((base-10)*2,im)]);f.go(.3);return {f,frame(mid,grow=1){f.x.run(1/60);f.x.E.draw();const C=vm.runInContext('ctx.commands',f.x.c),foot=f.foot();mid?.(C);for(const c of C)if(c.kind==='image')c.points=c.points.map(([x,y])=>[x,foot+(y-foot)*grow]);S.render({commands:C});return last;}};};
+ const hush=(C,name)=>{for(const c of C)if(c?.kind==='text'&&c.text===name)c.style={...c.style,globalAlpha:0};};
+ const a=mk();ok('평소에는 이름이 보인다',a.frame()>0,a.frame());ok('스킬 이름이 떠서 쉬게 한 이름은 그대로 쉰다',a.frame(C=>hush(C,a.f.e.name))===0);ok('몸이 커진 장면에서도 쉰다',a.frame(C=>hush(C,a.f.e.name),1.4)===0);ok('스킬 이름이 사라지면 다시 보인다',a.frame()>0);
+ const b=mk();b.frame(C=>{for(const c of C)if(c?.kind==='text'&&c.text===b.f.e.name)c.style={...c.style,globalAlpha:.4};});ok('다른 층이 정한 옅기도 지킨다',b.frame(C=>{for(const c of C)if(c?.kind==='text'&&c.text===b.f.e.name)c.style={...c.style,globalAlpha:.4};})===.4);
+ const st=C('boss-stage-r1641.js');ok('boss-stage 가 새 모양 객체로 비운다(이 검사의 흉내와 같다)',/function hush\(e\)[^\n]*c\.style=\{\.\.\.c\.style,globalAlpha:0\}/.test(st));});
 // ── 4) 배포 연결
 for(const f of ['boss-gimmick-r1640.js'])ok('배포본과 원본이 같다 '+f,RT(f)===C(f));
 ok('자동 검사에 들어 있다',/node r96\/qa\/r1652\/r1652-cpu-check\.cjs/.test(fs.readFileSync(path.join(R,'..','.github/workflows/pages.yml'),'utf8')));

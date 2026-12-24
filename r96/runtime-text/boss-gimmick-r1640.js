@@ -172,14 +172,14 @@ function headOf(e,C,n){const own='enemy:'+e.id;let b=null,H=0;for(let i=n;i<C.le
  const foot=Array.isArray(b.r1377Foot)&&b.r1377Vis>0?b.r1377Foot[1]:y+H*v.low,tall=b.r1377Vis>0?b.r1377Vis:H*(v.low-v.top);return tall>1?foot-(foot-head)*clamp(big/tall,.4,3.4):head;}
 function put(q,C,n){const head=G(()=>headOf(q.e,C,n),null);if(!fin(head)&&q.k!==undefined)return;const want=fin(head)?clamp(q.y-(head-LIFT.gap*zoom),0,LIFT.max*zoom):0,b=q.b;let k=want;
   if(b&&q.t>=b.t&&q.t-b.t<.5){const d=q.t-b.t;k=want>b.k?Math.min(want,b.k+LIFT.up*zoom*d):Math.max(want,b.k-LIFT.down*zoom*d);}q.k=k;lifts.set(q.e,{t:q.t,k});q.c.point=[q.c.point[0],q.y-k,...q.c.point.slice(2)];}
-function raise(e,c,C,n){const q={e,c,t:T(),y:c.point[1],b:lifts.get(e),style:c.style};put(q,C,n);if(pend.size>8)pend.clear();pend.set(e,q);}
+function raise(e,c,C,n){const q={e,c,t:T(),y:c.point[1],b:lifts.get(e),style:c.style};put(q,C,n);if(pend.size>8)pend.clear();pend.set(e,q);return q;}
 /* 이 파일보다 바깥에서 도는 층(보스 크기 맞춤 R1435)은 이름을 쓴 뒤에 몸 그림만 키운다 → 화면으로 넘어가는 순간 마지막 몸으로 한 번 더 맞춘다. 렌더러마다 한 번만 감싼다 */
 const pend=new Map(),drawn=new WeakSet();
-function settle(C){for(const [e,q] of pend)if(C.includes(q.c)){put(q,C,0);q.c.style=q.style;line(e,q.c);}pend.clear();}
+function settle(C){for(const [e,q] of pend)if(C.includes(q.c)){put(q,C,0);if(q.c.style===q.mine)q.c.style=q.style;/* 막대에 가려 이 파일이 비운 것만 되돌려 다시 잰다. 스킬 이름이 떠서 다른 층이 비운 것은 그대로 둔다 */line(e,q.c);}pend.clear();}
 function atRender(){const S=G(()=>window.__STORYWORLD_PHASE1__.controller.state.three,null);if(!S||typeof S.render!=='function'||drawn.has(S))return;drawn.add(S);const base=S.render;S.render=like(function(f,...a){if(pend.size&&Array.isArray(f?.commands))try{settle(f.commands);}catch(x){fail(x);}return base.call(this,f,...a);},base);}
 /* 보스가 나타나 싸우는 동안 단상의 'C · 기억의 전투' 안내는 할 일이 없고 보스 몸과 겹치므로 쉰다 */
 function rest(C,n){const d=T()-bossAt;if(d<0||d>.5)return;for(let i=n;i<C.length;i++){const c=C[i];if(c?.kind==='text'&&HINT.test(c.text||''))c.style={...c.style,globalAlpha:0};}}
-function noteName(e,C,n){for(let i=C.length-1;i>=n;i--){const c=C[i];if(c?.kind!=='text'||c.text!==e.name||!fin(c.point?.[1]))continue;if(alive(e)){bossAt=T();raise(e,c,C,n);}line(e,c);return;}}
+function noteName(e,C,n){for(let i=C.length-1;i>=n;i--){const c=C[i];if(c?.kind!=='text'||c.text!==e.name||!fin(c.point?.[1]))continue;let q=null;if(alive(e)){bossAt=T();q=raise(e,c,C,n);}line(e,c);if(q&&c.style!==q.style)q.mine=c.style;return;}}
 function line(e,c){const t=T(),b=seen.get(e),up=project(e.x,e.y).y-c.point[1];seen.set(e,{t,up:b&&t>=b.t&&t-b.t<.5?Math.max(up,b.up-(t-b.t)*60):up});
   /* 휴대폰처럼 낮은 화면에서는 이 줄이 보스 체력 막대 뒤로 반쯤 들어간다. 막대에 같은 이름이 있으니 겹치는 동안은 쓰지 않는다 */const [x,y]=c.point,half=String(e.name||'').length*5.6;if(prefs.on&&covered(x-half,y-11,x+half,y+3))c.style={...c.style,globalAlpha:0};}
 /* 지금 풀 물건을 앞에서 덮는 몹은 그림만 옅게 한다(때리려는 몹은 공격이 읽히게 덜). 여럿이 한자리에 겹치면 뒤에 겹친 몹을 겹친 수만큼 더 옅게 해야 물건이 비친다. 맨 앞 하나는 혼자일 때만큼 남겨 적이 있는 줄 알게 한다(앞이던 몹은 뒤집힐 만큼 앞서야 바뀐다). 보스·중간보스와 체력 막대는 그대로. 툭 바뀌지 않게 1초에 VEIL.speed 만큼씩 옮긴다 */
