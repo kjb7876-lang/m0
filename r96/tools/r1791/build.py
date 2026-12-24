@@ -9,8 +9,8 @@ if os.path.exists(f) and str(np.load(f)['h'])==h:ao=np.load(f)['a']
 else:ao=ao_bake(P,N,F,rays=36,far=.30);np.savez(f,a=ao,h=h)
 img,D,box=build_atlas(t.M,t.SW,size=(2048,1024),ao=ao,aok=(.34,1.22,1.05),gain=1.)
 Image.fromarray(img).save('atlas.png');img=untone(img)
-# 게임 화면에서 2D 원화와 잰 색을 맞춘다(2D 는 게임 거르개가 채도를 낮추고 명암을 세움): 채도 .60, 명암 1.22
-g=img.astype(np.float32);l=(g@np.array([.3,.59,.11],np.float32))[...,None];g=l+(g-l)*.60;l=g.mean(2,keepdims=True);g=g*((np.clip((l-92)*1.24+92,4,250))/(l+1e-3));raw=img.astype(np.float32);hot=np.clip((raw[...,0]-raw[...,1]*1.55-60)/60,0,1)[...,None];img=np.clip(g*(1-hot)+raw*hot,0,255).astype(np.uint8)
+# 게임 화면에서 2D 원화와 잰 색을 맞춘다(2D 는 게임 거르개가 채도를 낮추고 명암을 세움): 채도 .66, 명암 1.52
+g=img.astype(np.float32);l=(g@np.array([.3,.59,.11],np.float32))[...,None];g=l+(g-l)*.66;l=g.mean(2,keepdims=True);g=g*((np.clip((l-90)*1.52+88,3,250))/(l+1e-3));raw=img.astype(np.float32);hot=np.clip((raw[...,0]-raw[...,1]*1.55-60)/60,0,1)[...,None];img=np.clip(g*(1-hot)+raw*hot,0,255).astype(np.uint8)
 clips=None
 if '--anim' in sys.argv:
     import tmotion;clips=tmotion.author(t.R)

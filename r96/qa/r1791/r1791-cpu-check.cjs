@@ -15,7 +15,7 @@ function world({mode='on',room,webdriver=false}){
  const ctx={window:win,navigator:{webdriver},location:{search:''},room,player:{x:0,y:0},time:1,settings:{lowFx:false},matchMedia:()=>({matches:false}),console,performance:{now:()=>1},requestAnimationFrame:f=>{raf.push(f);return 1;},setInterval:()=>({unref(){}}),setTimeout,
   localStorage:{getItem:k=>k in store?store[k]:null,setItem:(k,v)=>{store[k]=String(v);}},fetch:()=>new Promise(()=>{}),URL,WeakSet,WeakMap};
  vm.createContext(ctx);for(const f of ['mob-3d-zone-r1326.js','mob-dim-rule-r1385.js','mob-scope-r1389.js','mob3d-master-r1396.js',...OVER])vm.runInContext(fs.readFileSync(CS+f,'utf8'),ctx,{filename:f});
- return {win,draw(e,src){room.enemies.push(e);raf.splice(0).forEach(g=>g());three.commands.render([{kind:'image',key:'k'+e.id,sourcePath:src,owner:{kind:'enemy',id:'enemy:'+e.id,x:0,y:0,boss:!!e.boss,alive:true},style:{globalAlpha:1},order:1}]);}};}
+ return {win,draw(e,src){room.enemies.push(e);raf.splice(0).forEach(g=>g());three.commands.render([{kind:'image',key:'k'+e.id,sourcePath:src,owner:{kind:'enemy',id:'enemy:'+e.id,x:0,y:0,boss:!!e.boss,alive:true},style:{globalAlpha:1},order:1}]);},gone(e,src){room.enemies.splice(room.enemies.indexOf(e),1);three.commands.render([{kind:'image',key:'k'+e.id,sourcePath:src,owner:{kind:'enemy',id:'enemy:'+e.id,x:0,y:0,boss:!!e.boss,alive:false},style:{globalAlpha:1},order:1}]);}};}
 // 오버레이가 '이 몸은 내 것'이라며 지정표에 묻는 순간을 적는다
 async function run(o,e,src){const w=world(o),D=w.win.__STORYWORLD_MOB_DIM_R1385__,asked=[];w.win.__STORYWORLD_MOB_DIM_R1385__={...D,use:(t,k,b)=>{const v=D.use(t,k,b);if(v)asked.push(t+':'+k);return v;}};asked.length=0;w.draw({id:'t1',hp:9,...e},src);await settle();
  const N=w.win.__STORYWORLD_MOB3D_R1410__;return {old:asked.filter(x=>x==='r1312:stalker').length,guard:asked.filter(x=>x==='r1312:guard').length,swamp:asked.filter(x=>x==='r1329:swampStalker').length,neu:N.inspect().stats.loads,kind:N.kindOf('t1'),api:N};}
@@ -30,6 +30,9 @@ for(const [label,name,src] of [['새 원화',NAME,ART],['옛 한 장 그림',NAM
 {const q=await run({mode:null,webdriver:true,room:home()},{name:NAME},R74);eq(q.neu,0,'자동 검사 기준 화면은 새 모델 없음');}
 {const q=await run({room:home()},{name:NAME,boss:true},ART);eq(q.neu,0,'경계 보스 표시');}
 {const q=await run({room:room0('dist01',{survivalR600:surv()})},{name:NAME},ART);eq(q.neu,1,'무한생존 켬');eq(q.old,0,'무한생존 겹침 없음');}
+// ①-2 쓰러지는 동안: 몹이 방 목록에서 빠져 이름을 못 찾아도 옛 모델로 바뀌지 않는다
+for(const src of [ART,'r409:o:1']){const w=world({room:home()}),D=w.win.__STORYWORLD_MOB_DIM_R1385__,asked=[],e={id:'t1',hp:9,name:NAME};w.win.__STORYWORLD_MOB_DIM_R1385__={...D,use:(t,k,b)=>{const v=D.use(t,k,b);if(v)asked.push(t+':'+k);return v;}};w.draw(e,src);await settle();asked.length=0;w.gone(e,src);
+ eq(asked.filter(x=>x==='r1312:stalker').length,0,'쓰러질 때 옛 모델로 바뀌지 않음 '+src);ok(asked.includes('r1410:rootTracker'),'쓰러질 때도 새 모델 '+src);}
 // ② 때리는 순간
 {const S=(await run({room:home()},{name:NAME},ART)).api.strikeTime;eq(typeof S,'function','strikeTime 공개');const d=1,s=.5,mk=(el,x={})=>({state:'attack',attack:{elapsed:el,castWindup150:.8,shape154:{windup:.45,active:.15,recovery:.35},...x}});
  const at=(el,x)=>S({poseT:0},mk(el,x),d,s,0);
