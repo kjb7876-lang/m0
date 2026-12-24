@@ -12,6 +12,15 @@
 | beige_wall_001 | https://polyhaven.com/a/beige_wall_001 | CC0-1.0 | diff | 33074 | `72104704d0b9bd3713c5f6238971252b63eccf6e61263059c674caa8f3d0fa6d` |
 | beige_wall_001 | https://polyhaven.com/a/beige_wall_001 | CC0-1.0 | nor | 153434 | `cec747be50f91da0693986080b6f59ef868d53cb2ab7d577982165ece63ed75e` |
 | beige_wall_001 | https://polyhaven.com/a/beige_wall_001 | CC0-1.0 | disp | 149252 | `c74c538357976119482da48f92fde76667612ee53b840766545ab1795de3d200` |
+| concrete_floor_02 | https://polyhaven.com/a/concrete_floor_02 | CC0-1.0 | diff | 776097 | `6db84a6d87dc50508b9d134d6fbd2b7e876b8081a5f43a118a249ca18de73af5` |
+| concrete_floor_02 | https://polyhaven.com/a/concrete_floor_02 | CC0-1.0 | nor | 192757 | `fcda391b57a816d646ae15544688be53790478da5cd48dbe514b3c6901415e61` |
+| concrete_floor_02 | https://polyhaven.com/a/concrete_floor_02 | CC0-1.0 | disp | 125142 | `83e828fc3a4f3b0bbd9d92757cab67e56b5e22e7f1bbd3f5fbef241f30be6529` |
+| concrete_wall_006 | https://polyhaven.com/a/concrete_wall_006 | CC0-1.0 | diff | 769415 | `fea247dd085cd05d8deb335234c834764d622029da351f8bcc8913935316bacd` |
+| concrete_wall_006 | https://polyhaven.com/a/concrete_wall_006 | CC0-1.0 | nor | 1195078 | `4ff16bb96fc2df3ef71d22007151aff1d8bf7cb10a493d3f8e973213a99dd428` |
+| concrete_wall_006 | https://polyhaven.com/a/concrete_wall_006 | CC0-1.0 | disp | 380534 | `b27d25dc38c4ba62cfc9905a986a4f6693a9e14d892130326085633342aba952` |
+| forrest_ground_01 | https://polyhaven.com/a/forrest_ground_01 | CC0-1.0 | diff | 833711 | `3dd6875cb3908e022a3c45ebbffa5e84c670ff2691fbbb6dc9ea4bff88523800` |
+| forrest_ground_01 | https://polyhaven.com/a/forrest_ground_01 | CC0-1.0 | nor | 1428763 | `32528a7cdee962cc0b248ee4023a74d0df175737ea90e1eb425122351e0bdab4` |
+| forrest_ground_01 | https://polyhaven.com/a/forrest_ground_01 | CC0-1.0 | disp | 321227 | `a1ce10a2426d20d7fec2e48efa255638055922c809ff3ea03067257c0a594953` |
 | marble_01 | https://polyhaven.com/a/marble_01 | CC0-1.0 | diff | 305029 | `b10dabea976d68baa976a0d4e8dac58789df8d26a1b50697f320106f1b00a229` |
 | marble_01 | https://polyhaven.com/a/marble_01 | CC0-1.0 | nor | 110230 | `77c2a9b549a6a408659f8197be91945aeb0abc33e697f1dd2ce24ee8dc7c2bc0` |
 | marble_01 | https://polyhaven.com/a/marble_01 | CC0-1.0 | disp | 78919 | `c5646fe077ec6d5c0304ad2ba2b49f89268325dfaf67d5c909e427b7ab09dadc` |
@@ -37,6 +46,9 @@
 | red_brick_03 | https://polyhaven.com/a/red_brick_03 | CC0-1.0 | nor | 955430 | `9bfd45e24720d851017c1e1678b70219c72239b2ac6b25e11d57d458bdab8503` |
 | red_brick_03 | https://polyhaven.com/a/red_brick_03 | CC0-1.0 | rough | 286623 | `cd865623c1422926848024e877103e9dfe857b2ca8221fce49264b74c9ff48b1` |
 | red_brick_03 | https://polyhaven.com/a/red_brick_03 | CC0-1.0 | disp | 191137 | `f9b3d914eadabd2bd519d20f73e7e26ca4fdaeb10a52e0b5af22d81d2ecb2b23` |
+| rock_wall_08 | https://polyhaven.com/a/rock_wall_08 | CC0-1.0 | diff | 768570 | `9cd907e8d8ce9317bc51a840a9e87b547fdf768aa61f5288aaee0f6fbcaac2ac` |
+| rock_wall_08 | https://polyhaven.com/a/rock_wall_08 | CC0-1.0 | nor | 1236281 | `862f7ed95069bc629d63d0dc18c6c2ad7a96c7c9534b7629e9e90e3896793168` |
+| rock_wall_08 | https://polyhaven.com/a/rock_wall_08 | CC0-1.0 | disp | 329737 | `542dad1fad9d7275d76dc806ae8e08f4f731d20de87e4e62817d4314b92c2977` |
 | rock_wall_10 | https://polyhaven.com/a/rock_wall_10 | CC0-1.0 | diff | 788124 | `ac06de98dd57005c73e02c676a32c7a7fe71d1889d6b00df9393acfa91c6139d` |
 | rock_wall_10 | https://polyhaven.com/a/rock_wall_10 | CC0-1.0 | nor | 1319118 | `dbc31136e47d8a136c44cc18b0a5b0f92774956a043298b130902ee6f0675cae` |
 | rock_wall_10 | https://polyhaven.com/a/rock_wall_10 | CC0-1.0 | rough | 543794 | `e5f53f778eba163b9471ef29b996119a0f51b12612fa1e01c639950b1704c591` |

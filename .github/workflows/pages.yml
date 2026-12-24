@@ -2166,6 +2166,24 @@ jobs:
         run: node r96/qa/r1572/r1572-cpu-check.cjs
       - name: R1740 이야기 맵 꾸밈(엔딩부터 거꾸로) — 자료·그림·길·끄기(CPU)
         run: node r96/qa/r1740/r1740-cpu-check.cjs
+      - name: R1740 서로 거의 같던 이야기 지역마다 다른 지도(CPU)
+        run: node r96/qa/r1740/r1740-plans-cpu-check.cjs
+      - name: R1740 쉼터 일곱 곳은 저마다 다른 작은 장소(CPU)
+        run: node r96/qa/r1740/r1740-rests-cpu-check.cjs
+      - name: R1740 특별 진행 지역 일곱 곳은 저마다 다른 장소(CPU)
+        run: node r96/qa/r1740/r1740-wards-cpu-check.cjs
+      - name: R1740 서사 지역 바닥·벽·물건 배치 검사(CPU)
+        run: node r96/qa/r1740/r1740-regions-cpu-check.cjs
+      - name: R1740 새 지형의 벽이 톱니로 꺾이지 않기(CPU)
+        run: node r96/qa/r1740/r1740-walls-cpu-check.cjs
+      - name: R1740 벽 그림이 위아래로 늘어나지 않기(CPU)
+        run: node r96/qa/r1740/r1740-wall-aspect-cpu-check.cjs
+      - name: R1740 지역마다 제 문(CPU)
+        run: node r96/qa/r1740/r1740-doors-cpu-check.cjs
+      - name: R1740 큰 방 볼거리와 바닥 선 CPU 검사
+        run: node r96/qa/r1740/r1740-sights-cpu-check.cjs
+      - name: R1740 넓은 방에서도 올가미 대형이 조여 온다(CPU)
+        run: node r96/qa/r1740/r1740-noose-cpu-check.cjs
       - name: R1573 제단 옆 동료 때문에 길잡이가 멈추지 않기(CPU)
         run: node r96/qa/r1573/r1573-cpu-check.cjs
       - name: R1574 앞질러 맞은 기본 공격에도 잔상이 나오기(CPU)
