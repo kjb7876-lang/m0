@@ -41,16 +41,16 @@ def quads(nr,nc,wrap=False,flip=False):
 class Atlas:
     """조각 그림들을 한 장에 모은다. 조각마다 줄별 좌우 끝(불투명 범위)도 재 둔다."""
     def __init__(s,W=2048,H=1024,pad=4):s.W=W;s.H=H;s.pad=pad;s.im=np.zeros((H,W,4),np.uint8);s.box={};s.edge={};s.items=[]
-    def put(s,name,c,m):s.items.append((name,np.clip(c,0,255).astype(np.uint8),np.clip(m*255,0,255).astype(np.uint8)))
+    def put(s,name,c,m,lo=200):s.items.append((name,np.clip(c,0,255).astype(np.uint8),np.clip(m*255,0,255).astype(np.uint8),lo))   # lo: 이보다 옅은 곳은 가장자리 색으로 채운다(불꽃처럼 스며드는 그림은 낮게)
     def pack(s):
         from scipy.ndimage import distance_transform_edt as edt
         x=y=sh=0;p=s.pad
-        for n,c,a in sorted(s.items,key=lambda i:-i[1].shape[0]):
+        for n,c,a,lo in sorted(s.items,key=lambda i:-i[1].shape[0]):
             h,w=a.shape
             if x+w+2*p>s.W:x=0;y+=sh;sh=0
             assert y+h+2*p<=s.H,(n,y,h)
-            if (a<200).any() and (a>=200).any():  # 비치는 곳에 가장자리 색을 번지게
-                i=edt(a<200,return_distances=False,return_indices=True);c=c[i[0],i[1]]
+            if (a<lo).any() and (a>=lo).any():  # 비치는 곳에 가장자리 색을 번지게
+                i=edt(a<lo,return_distances=False,return_indices=True);c=c[i[0],i[1]]
             t=np.pad(np.dstack([c,a]),((p,p),(p,p),(0,0)),mode='edge')
             if (a<250).any():t[:p,:,3]=0 if False else t[:p,:,3];t[-p:,:,3]=0;
             s.im[y:y+h+2*p,x:x+w+2*p]=t;s.box[n]=(x+p,y+p,w,h);x+=w+2*p;sh=max(sh,h+2*p)
@@ -139,6 +139,8 @@ def glb(path,rig,M,png,clips=None,extra=None):
         acc.append(d);return len(acc)-1
     at={'POSITION':ac(P.astype(np.float32),5126,'VEC3',34962,True),'NORMAL':ac(N.astype(np.float32),5126,'VEC3',34962),'TEXCOORD_0':ac(UV.astype(np.float32),5126,'VEC2',34962),
         'COLOR_0':ac(np.clip(TI*255,0,255).round().astype(np.uint8),5121,'VEC4',34962,norm=True),'JOINTS_0':ac(j,5121,'VEC4',34962),'WEIGHTS_0':ac(w.astype(np.float32),5126,'VEC4',34962)}
+    if getattr(M,'SET',None) is not None:   # 보는 쪽마다 바꿔 끼우는 조각: 조각 묶음 번호/32
+        at['TEXCOORD_1']=ac(np.stack([M.SET/32.,getattr(M,'GLOW',np.zeros(len(P)))],1).astype(np.float32),5126,'VEC2',34962)
     idx=ac(F.astype(np.uint32 if len(P)>65535 else np.uint16).ravel(),5125 if len(P)>65535 else 5123,'SCALAR',34963)
     nodes=[];kids={n:[] for n in rig.order}
     for n in rig.order:
