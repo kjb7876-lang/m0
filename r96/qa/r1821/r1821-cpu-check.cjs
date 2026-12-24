@@ -1,0 +1,37 @@
+// R1821 새 3D 보스 표를 부별 파일로 나누기(Node, GPU 없음). 무대는 r1590 것을 그대로 쓴다.
+//  보스 98종을 여러 갈래에서 동시에 만들므로, 표 한 파일에 모두 줄을 더하면 병합할 때마다 부딪힌다 → 부별 표(boss3d-kinds-*.js)를 덧씌우기가 읽어 합친다.
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),{stage,ROOT,SRC}=require('../r1590/stage.cjs');
+let n=0,fail=0;const ok=(c,m,x)=>{n++;if(!c)fail++;console.log((c?'ok  ':'FAIL')+' '+m+(x===undefined?'':' '+JSON.stringify(x)));};
+const FILES=['a','b','c','d','e'].map(x=>`boss3d-kinds-${x}.js`),R=f=>path.join(ROOT,f),read=f=>fs.existsSync(R(f))?fs.readFileSync(R(f),'utf8'):'';
+const ON={'storyworld.r1396.mob3d':'on'},dt=1/60,BODY='body:b1',ART='assets/r1395/458-crimson-path-pursuer/walk_side6.webp',GLB='assets/r1590/dist03-boss-bloodhunter.glb';
+const row=(o={})=>({name:'시험 보스',zone:'zz1',glb:GLB,fit:2.5,pace:.9,size:/458-crimson-path-pursuer/,melee:['atk1','atk2'],cast:'cast',box:5.8,mid:1.3,tight:3.5,max:1536,ash:[2.35,1.05],hold:3.8,...o});
+const room=(id,o={})=>({id,layer:'STORY',enemies:[],...o});
+const shown=async(S,e,kid)=>{for(let i=0;i<80;i++){S.draw(dt,e,{path:ART});await new Promise(r=>setImmediate(r));}const l=S.draw(dt,e,{path:ART}),V=Object.entries(S.api.inspect().live).filter(([,q])=>q.visible).map(([k])=>k);return !l.includes(BODY)&&V.join()===kid;};
+(async()=>{
+ // ① 파일과 목록
+ const html=read('r96/runtime-text/index.html'),tag=f=>html.indexOf(`<script src="./${f}"></script>`),man=['r96/runtime-inputs.json','r96/runtime-manifest.json'].map(read),ver=read('scripts/verify-r96-public.py');
+ ok(FILES.every(f=>read('r96/client-source/'+f)),'부별 표 파일 다섯');ok(FILES.every(f=>read('r96/client-source/'+f)===read('r96/runtime-text/'+f)),'실행본이 원본과 같음');
+ ok(FILES.every(f=>tag(f)>0&&tag(f)<tag('boss3d-atelier-r1590.js')),'표가 덧씌우기보다 먼저 실림');ok(man.every(m=>FILES.every(f=>m.includes(f))),'내려받기 목록 두 곳에 있음');ok(ver.includes("startswith('boss3d-kinds-')"),'공개 확인 목록에 있음');
+ ok(read('.github/workflows/pages.yml').includes('qa/r1821/r1821-cpu-check.cjs'),'배포 검사 목록');
+ // ② 부별 표의 보스가 원래 표의 보스와 똑같이 나온다
+ {const S=await stage({kid:'zzTest',room:room('zz1'),storage:ON,kinds:[{zzTest:row()}]}),e=S.boss({name:'시험 보스'});ok(await shown(S,e,'zzTest'),'부별 표에 적은 보스가 새 3D 로 나옴');ok(S.api.kinds.zzTest===GLB&&Object.keys(S.api.kinds).length>7,'원래 표도 그대로 있음',Object.keys(S.api.kinds).length);}
+ // ③ 사몽 같은 다른 방: 표에 room 을 적은 보스만, 그 방에서만
+ {const dream={zzDream:row({name:'꿈 보스',room:r=>!!r.samongR103})},kinds=[dream,{zzTest:row()}];
+  const D=await stage({kid:'zzDream',room:room('zz1',{samongR103:{}}),storage:ON,kinds}),d=D.boss({name:'꿈 보스'});ok(await shown(D,d,'zzDream'),'room 을 적은 보스는 사몽 방에서 3D');
+  const flat=async(kid,name,o)=>{const S=await stage({kid,room:room('zz1',o),storage:ON,kinds:kinds.filter(q=>q[kid])}),e=S.boss({name});for(let i=0;i<30;i++){S.draw(dt,e,{path:ART});await new Promise(r=>setImmediate(r));}return S.draw(dt,e,{path:ART}).includes(BODY)&&S.log.fetch===0;};
+  ok(await flat('zzDream','꿈 보스',{}),'그 보스는 이야기 방에서는 2D');ok(await flat('zzTest','시험 보스',{samongR103:{}}),'room 을 안 적은 보스는 사몽 방에서 2D');}
+ // ④ 이름이 같은 두 보스(이야기와 사몽): 있는 방에 맞는 쪽
+ {const kinds=[{zzA:row({name:'같은 이름'}),zzB:row({name:'같은 이름',room:r=>!!r.samongR103})}];
+  for(const [kid,o] of [['zzA',{}],['zzB',{samongR103:{}}]]){const S=await stage({kid,room:room('zz1',o),storage:ON,kinds}),e=S.boss({name:'같은 이름'});ok(await shown(S,e,kid),'이름이 같아도 방에 맞는 쪽: '+kid);}}
+ // 이름 끝의 숫자로만 갈리는 보스(상위수문장 49·50 …): 숫자까지 같은 줄이 먼저, 없으면 숫자를 뗀 이름
+ {const kinds=[{zzN49:row({name:'수문장 49'}),zzN50:row({name:'수문장 50'}),zzN:row({name:'수문장'})}];
+  for(const [kid,name] of [['zzN49','수문장 49'],['zzN50','중간보스 · 수문장 50'],['zzN','수문장 7'],['zzN','수문장']]){const S=await stage({kid,room:room('zz1'),storage:ON,kinds}),e=S.boss({name});ok(await shown(S,e,kid),name+' → '+kid);}}
+ // ⑤ 잘못 적은 줄은 건너뛰고 나머지는 살린다. 원래 표의 보스를 덮어쓰지 못한다
+ {const kinds=[null,'x',{zzBad:null,zzNoGlb:row({glb:''}),zzNoName:row({name:''}),zzNoFit:row({fit:NaN}),zzNoSize:row({size:null}),balrog:row({glb:'assets/none.glb'}),zzThrow:row({name:'던지는 방',room:()=>{throw Error('방');}}),zzTest:row()}],S=await stage({kid:'zzTest',room:room('zz1'),storage:ON,kinds}),e=S.boss({name:'시험 보스'}),K=S.api.kinds;
+  ok(await shown(S,e,'zzTest'),'망가진 줄이 섞여 있어도 성한 보스는 나옴');ok(!['zzBad','zzNoGlb','zzNoName','zzNoFit','zzNoSize'].some(k=>k in K),'망가진 줄은 빠짐',Object.keys(K).filter(k=>k.startsWith('zz')));ok(K.balrog==='assets/r1590/dist06-boss-balrog.glb','원래 보스는 덮어쓰지 못함');}
+ // ⑥ 부별 표 파일 자체: 이름표가 서로 겹치지 않고, 모델 파일과 검사 표가 짝을 이룬다
+ {const vm=require('node:vm'),W={};W.window=W;vm.createContext(W);for(const f of FILES)vm.runInContext(read('r96/client-source/'+f)||'0',W);const L=W.__STORYWORLD_BOSS3D_KINDS__||[],ids=[...L].flatMap(q=>Object.keys(q)),dir=R('r96/qa/r1591/kinds'),B=Object.assign({},...(fs.existsSync(dir)?fs.readdirSync(dir).filter(f=>f.endsWith('.cjs')).map(f=>require(path.join(dir,f))):[]));
+  ok(L.length===FILES.length,'파일마다 표 하나',L.length);ok(new Set(ids).size===ids.length,'같은 이름표를 두 부에서 쓰지 않음');{const A=Object.assign({},...L),seen=new Map(),dup=[];for(const id of ids)for(const z of [].concat(A[id].zone)){const k=[z,A[id].name,typeof A[id].room].join('|');if(seen.has(k))dup.push([seen.get(k),id]);seen.set(k,id);}ok(!dup.length,'한 지역에 같은 이름의 보스가 두 줄로 적히지 않음',dup);}ok(ids.every(id=>fs.existsSync(R('r96/runtime-text/'+Object.assign({},...L)[id].glb))),'모델 파일이 있음');ok(ids.every(id=>B[id]),'보스마다 검사 줄이 있음',ids.filter(id=>!B[id]));}
+ console.log(JSON.stringify({n,fail}));process.exit(fail?1:0);
+})().catch(e=>{console.error(e);process.exit(1);});

@@ -1325,7 +1325,10 @@ jobs:
       - name: Check R1590 fallen angel knight new 3D shows by default with the one 2D/3D key, keeps 2D while loading and on slow devices, and hits in sync
         run: node r96/qa/r1590/r1590-cpu-check.cjs
       - name: Check R1591 Balrog new 3D (both story zones, only when the player picked 3D), staggers during boss openings, and hits in sync
-        run: node r96/qa/r1591/r1591-cpu-check.cjs
+        run: |
+          node r96/qa/r1591/r1591-cpu-check.cjs
+          # R1821 per-part boss tables merge into the same overlay without touching each other
+          node r96/qa/r1821/r1821-cpu-check.cjs
       - name: R1452 mob name-mismatched new 2D art CPU check
         run: node r96/qa/r1452/r1452-cpu-check.cjs
       - name: R1452 batch-1 Dots dedicated 2D art by mob name (black pillar spellcaster, glass wraith, clockwork scavenger, samong bomb-memory hound) CPU check

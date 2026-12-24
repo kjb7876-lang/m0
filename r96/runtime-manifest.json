@@ -89199,8 +89199,33 @@
     },
     {
       "path": "boss3d-atelier-r1590.js",
-      "bytes": 114932,
-      "sha256": "007a4c761cd737308fea06b939efb400466ac2aaaefe30416cff6abf43054ce3"
+      "bytes": 116110,
+      "sha256": "b3e77afd8c4477bb60cf4e0493b3d7d96624e4d9b9aaffc95cee3557e0a25a4e"
+    },
+    {
+      "path": "boss3d-kinds-a.js",
+      "bytes": 434,
+      "sha256": "ff3e3d3b0b19f350ccdafb40e6a257381613a9ece17bfb838a05a7374ba1e4a3"
+    },
+    {
+      "path": "boss3d-kinds-b.js",
+      "bytes": 411,
+      "sha256": "028fc5fb25077b38039a07010712e884554aa21f159e6f7fe0d6b7717e3cac0c"
+    },
+    {
+      "path": "boss3d-kinds-c.js",
+      "bytes": 413,
+      "sha256": "58f6847627dbbfecb03c2f6dc93b4ea548f384c043bc3587740744ccaf1adcf0"
+    },
+    {
+      "path": "boss3d-kinds-d.js",
+      "bytes": 413,
+      "sha256": "8fa6009c2363ce9c7d44d51d413402960bf1673f6caf0c51ace8f5e91f94d1d0"
+    },
+    {
+      "path": "boss3d-kinds-e.js",
+      "bytes": 432,
+      "sha256": "e258a299a3274db58a25a1724cf1f60601ac3ee896ce814f01ce13931021616c"
     },
     {
       "path": "boss72-motion-r1342.js",
@@ -90914,8 +90939,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6597598,
-      "sha256": "d51cda31a22c95a1ff7e0a875e7225d7f52d0e254cfd4615d42f43b3ccd632a2"
+      "bytes": 6597818,
+      "sha256": "0395025f77d42ecfb011fcd9869e3f51c7efca5ddc6b5a391e133f4c39701eae"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -93088,9 +93113,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18617,
-  "totalBytes": 2522881445,
-  "webHTMLSha256": "d51cda31a22c95a1ff7e0a875e7225d7f52d0e254cfd4615d42f43b3ccd632a2",
+  "fileCount": 18622,
+  "totalBytes": 2522884946,
+  "webHTMLSha256": "0395025f77d42ecfb011fcd9869e3f51c7efca5ddc6b5a391e133f4c39701eae",
   "largest": [
     {
       "path": "index.html",

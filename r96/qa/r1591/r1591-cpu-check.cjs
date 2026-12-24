@@ -2,7 +2,7 @@
 //  사용자 2026-12-23 "타락천사 새 3d퀄리티 좋네 저런식으로하면됨" → 같은 방식의 다음 보스. 기본으로 켤지는 보스마다 사용자가 정한다(정하기 전에는 설정에서 3D 를 고른 사람에게만).
 //  발록·루시퍼는 사용자 2026-12-24 결정("발록·루시퍼만 켜기")으로 정한 적이 없으면 새 3D 로 나온다.
 'use strict';
-const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),{stage,ROOT,RT,SRC}=require('../r1590/stage.cjs');
+const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),{stage,ROOT,RT,SRC,KINDS}=require('../r1590/stage.cjs');
 let n=0,fail=0;const ok=(c,m,x)=>{n++;if(!c)fail++;console.log((c?'ok  ':'FAIL')+' '+m+(x===undefined?'':' '+JSON.stringify(x)));};
 const KEY='storyworld.r1396.mob3d',dt=1/60,BODY='body:b1',OVER='r448:over:body:b1',has=(l,k)=>l.includes(k),ON={[KEY]:'on'},OFF={[KEY]:'off'};
 /** 보스 표: zones 나오는 지역, def 정한 적이 없을 때 3D 인가(사용자 결정), feet 디딤발이 있는 몸, hold 쓰러진 뒤 남아 있는 시간, hover 늘 떠 있는 높이(m), dark 단계가 넘어가면 검게 물드는 몸, drop 쓰러질 때 몸보다 먼저 땅에 떨어지는 뼈 */
@@ -14,9 +14,12 @@ const B={
  violetangel:{name:'보라검천사',zones:['dist01'],glb:'assets/r1590/dist01-boss-violet-angel.glb',sha:'ba7e68f92301d63dd3fa59f0f5a45a76c63300981244505362b8bc05e7050554',max:1.3e6,art:'assets/r1395/001-violet-sword-pursuer-angel/walk_side6.webp',old:['r1410','violetAngel'],def:true,drop:'halo',feet:true,foot:'ft',side:true,melee:['atk1','atk2'],hold:3.8,strike:{S:'0,3,10',F:'0,6,11'},fall:{'옆':'0,3,10','앞':'0,6,11','뒤':'0,8,12'}},
  bloodhunter:{name:'핏빛 수호로 추격자',zones:['dist03'],glb:'assets/r1590/dist03-boss-bloodhunter.glb',sha:'560af00f8bfe536fb09dda37e9a1ae398574dfc090aa3921beff8a9afad14ba2',max:1.5e6,art:'assets/r1395/458-crimson-path-pursuer/walk_side6.webp',def:true,feet:true,foot:'ft',side:true,melee:['atk1','atk2'],hold:3.8,strike:{S:'0,3',F:'0,6'},fall:{'옆':'0,10','앞':'0,10','뒤':'0,9'}}
 };
+// 부별 표(R1821): 보스 줄은 kinds/ 의 제 부 파일에 적는다. ONLY=이름표,… 로 몇 보스만 볼 수 있다
+for(const f of fs.readdirSync(path.join(__dirname,'kinds')).filter(f=>f.endsWith('.cjs')).sort())Object.assign(B,require(path.join(__dirname,'kinds',f)));
+const ONLY=(process.env.ONLY||'').split(',').filter(Boolean);if(ONLY.length)for(const k of Object.keys(B))if(!ONLY.includes(k))delete B[k];
 const room=z=>({id:z,layer:'STORY',enemies:[]});
 (async()=>{
- const src=fs.readFileSync(SRC,'utf8'),man=['runtime-inputs.json','runtime-manifest.json'].map(j=>fs.readFileSync(path.join(ROOT,'r96',j),'utf8')),ver=fs.readFileSync(path.join(ROOT,'scripts/verify-r96-public.py'),'utf8');
+ const src=[SRC,...KINDS].map(f=>fs.readFileSync(f,'utf8')).join('\n'),man=['runtime-inputs.json','runtime-manifest.json'].map(j=>fs.readFileSync(path.join(ROOT,'r96',j),'utf8')),ver=fs.readFileSync(path.join(ROOT,'scripts/verify-r96-public.py'),'utf8');
  ok(fs.readFileSync(path.join(ROOT,'.github/workflows/pages.yml'),'utf8').includes('qa/r1591/r1591-cpu-check.cjs'),'배포 검사 목록');ok(ver.includes("assets/r1590/"),'공개 확인 목록에 모델 자리');
  for(const [kid,k] of Object.entries(B)){const t=m=>k.name.split(' ')[0]+': '+m,open=async(o={},b={})=>{const S=await stage({kid,room:room(o.zone||k.zones[0]),storage:ON,...o}),e=S.boss({name:k.name,...b});const d=S.draw;S.draw=(q,x,y={})=>d(q,x,{path:k.art,...y});return {S,e,vis:()=>!!S.card()?.visible};};
   // ① 파일
