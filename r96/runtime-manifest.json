@@ -34794,8 +34794,8 @@
     },
     {
       "path": "assets/r1590/u202-boss-mercy-corrector.glb",
-      "bytes": 810580,
-      "sha256": "90ef05037fc4de521fbef37fe731141cfad407e2531cb6c93b2b162b4e7e4a59"
+      "bytes": 802776,
+      "sha256": "0002803d7202e07b544d4d7b7d1c0e961b01bee74ec6102614f04f2675c98b3e"
     },
     {
       "path": "assets/r1590/u203-boss-controller.glb",
@@ -93214,7 +93214,7 @@
     }
   ],
   "fileCount": 18642,
-  "totalBytes": 2536435096,
+  "totalBytes": 2536427292,
   "webHTMLSha256": "6e3dea910d707968883cba7259e91cab08a8d78eb5e7e640879f7ac5059a2a35",
   "largest": [
     {
