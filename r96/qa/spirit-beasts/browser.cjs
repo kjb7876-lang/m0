@@ -81,7 +81,7 @@ async function run() {
         if(qa.held) return;
         const r=liveTick.call(this,dt,...more);
         const v=window.SpiritBeastPassive?.visuals()?.[0];
-        if(v && qa.goal && v.phase===qa.goal && v.progress>=.26) {qa.seen.push(v.phase);qa.held=true;}
+        if(v && qa.goal && v.phase===qa.goal && v.progress>=(qa.goal==='companion'?.01:.26)) {qa.seen.push(v.phase);qa.held=true;}
         return r;
       };
       if(window.SpiritBeastRender && !await window.SpiritBeastRender.preload('phoenix'))throw Error('phoenix art failed to decode');
@@ -109,7 +109,7 @@ async function run() {
   } finally { await browser.close(); }
 }
 async function verifyAnimal(page,shoot,shot) {
-  await page.evaluate(()=>{const q=window.__spiritTest;q.held=false;q.goal='travel';
+  await page.evaluate(()=>{const q=window.__spiritTest;q.held=false;q.goal='companion';
     const passive=window.SpiritBeastPassive; q.passive=passive;q.admitted=[];
     window.SpiritBeastPassive={...passive,onHit(enemy,amount,source) {
       const rand=Math.random;
@@ -124,10 +124,15 @@ async function verifyAnimal(page,shoot,shot) {
     const started=await page.waitForFunction(()=>window.__spiritTest.held ,null,{timeout:1200}).then(()=>true,()=>false);
     if(started)break;
   }
+  // R1811: the beast appears beside the hero with its cut-in, then blinks to the enemy before the first echo.
+  await page.waitForFunction(()=>document.querySelector('#spirit-beast-cutin[data-on]'),null,{timeout:45000});
+  await page.evaluate(()=>{const q=window.__spiritTest;q.goal='travel';q.held=false;for(let f=0;f<120&&!q.held;f++)tick(1/60);});
   const trace=await page.evaluate(()=>({stats:SpiritBeastPassive.inspect(),eligible:SpiritBeastPassive.eligibleId(),hero:player.hero,combo:player.combo,now:time,room:room.id,hp:window.__spiritTest.active.map(e=>e.hp),seen:window.__spiritTest.seen,records:window.__spiritTest.frames,sources:window.__spiritTest.admitted,clear:clearLine(player,window.__spiritTest.active[0]),open:!modal&&!loading}));
   console.log('native attack',JSON.stringify(trace));
   assert(trace.seen.includes('travel'),'native basic attack must summon a travelling animal');
   await page.waitForFunction(()=>window.__spiritTest.frames.some(f=>f[2]===0),null,{timeout:10000});
+  // The echo began while the page was stepping: let the game draw it before reading the scene.
+  await page.evaluate(()=>new Promise(done=>{let n=0;const next=()=>++n>3?done():requestAnimationFrame(next);next();}));
   const opacityFor=phase=>page.evaluate(phase=>{
     const c=window.__STORYWORLD_PHASE1__?.controller?.state;
     if(c?.active!=='three')return null;
