@@ -19,6 +19,20 @@ const open=async o=>{const S=await stage({kid:'zzTest',room:{id:'zz1',layer:'STO
   // 영웅과의 앞뒤: 영웅이 보스 앞쪽(카메라 쪽) 2칸에 있으면 영웅이 앞, 보스 가닥이 영웅보다 카메라 쪽으로 1칸 더 나와 있으면 가닥이 앞
   const hero=new T.Vector3(3,0,5);const strandBack=at(new T.Vector3(3-.6,1.0,5-.6)),strandFront=at(new T.Vector3(3+.9,1.2,5+.9));ok(near(strandBack)<near(hero),'영웅보다 뒤에 있는 가닥은 영웅 뒤');ok(near(strandFront)>near(hero),'영웅보다 앞에 나온 가닥은 영웅 앞');ok(near(at(new T.Vector3(3.05,1.0,5.05)))<near(hero),'거의 같은 자리면 영웅이 앞');
   const E=at(new T.Vector3(3,1.5,5),true);ok(Number.isFinite(E.x+E.y+E.z)&&E.y>=.0299,'몸이 없는 둘레 점(먹선)도 값이 멀쩡함',[+E.y.toFixed(2)]);}
+ // 영웅 둘레 창(심사 지적: 쓸고 난 뒤 영웅이 뿌리에 묻힌다): 영웅보다 앞에 나온 가닥이 영웅 몸을 덮으면 그 둘레만 옅게 한다
+ {const [S,e,L]=await open({deep:.35}),m=L.quad.material,u=m.uniforms,T=S.T,cam=S.r.camera,q=L.quad;const src=(/\/\*HERO\*\/([\s\S]*?)\/\*HEROEND\*\//.exec(m.fragmentShader)||[])[1]||'';ok(/gl_FragColor\*=/.test(src)&&m.fragmentShader.indexOf('/*HERO*/')>m.fragmentShader.indexOf('gl_FragDepth'),'영웅 둘레를 옅게 하는 셈이 깊이 셈 뒤에 있음');
+  const f=new Function('vU','y9','t9','uHr','uHd','vec2','length','smoothstep','var K=1;'+src.replace(/\bfloat\b/g,'var').replace(/gl_FragColor/g,'K')+';return K;'),g=v=>v?{x:v.x,y:v.y,z:v.z,w:v.w}:{x:NaN,y:NaN,z:NaN,w:NaN},ss=(a,b,x)=>{const k=Math.max(0,Math.min(1,(x-a)/(b-a)));return k*k*(3-2*k);};
+  const K=(vU,t)=>f(vU,(vU.y-.5)*u.uDp.value.x,t,g(u.uHr?.value),g(u.uHd?.value),(a,b)=>[a,b],a=>Math.hypot(...a),ss);
+  /** 영웅 몸의 한 점(발에서 h 칸 위, 옆으로 dx 칸)이 보스 그림판의 어디에 얼마나 깊이 있나(게임 카메라로) */
+  const spot=(h,dx=0)=>{cam.updateMatrixWorld();const P=new T.Vector3(S.W.player.x,h,S.W.player.y).sub(q.position),ax=v=>new T.Vector3(...v).applyQuaternion(cam.quaternion),W=q.scale.x;return [{x:(P.dot(ax([1,0,0]))+dx)/W+.5,y:P.dot(ax([0,1,0]))/W+.5},P.dot(ax([0,0,-1]))];},put=(x,y,hp=100)=>{S.W.player=Object.assign(S.W.player||{},{x,y,hp});S.draw(dt,e,{path:ART});};
+  const all=[];for(const [x,y,w] of [[3.7,5.7,'보스 앞'],[4.6,3.4,'보스 옆'],[2.2,4.2,'보스 뒤'],[3,5,'보스와 같은 자리']]){put(x,y);const [a,d]=spot(.65),front=K(a,d-.6),back=K(a,d+.3);all.push([w,+front.toFixed(2),back]);}
+  ok(all.every(([,a,b])=>a<=.35&&a>=.1),'영웅 몸을 덮은 앞 가닥은 옅어짐(다 지우지는 않음)',all);ok(all.every(([,a,b])=>b===1),'영웅보다 뒤에 있는 가닥은 그대로 진하게');
+  put(3.7,5.7);{const ht=[.12,.65,1.18].map(h=>{const [a,d]=spot(h);return +K(a,d-.6).toFixed(2);}),sd=[-.28,.28].map(x=>{const [a,d]=spot(.65,x);return +K(a,d-.6).toFixed(2);});ok([...ht,...sd].every(v=>v<=.45),'발끝에서 머리까지, 두 어깨까지 다 보임',[...ht,...sd]);}
+  {const [,d]=spot(.65),r=[];for(let x=0;x<=2.4;x+=.05)r.push(K(spot(.65,x)[0],d-.6));ok(r[r.length-1]===1&&K(spot(.65,-1.6)[0],d-.6)===1,'영웅에서 한 걸음 넘게 떨어진 가닥은 그대로');ok(r.every((v,i)=>!i||v>=r[i-1]-1e-9&&v-r[i-1]<=.16),'가장자리는 층 없이 부드럽게',+Math.max(...r.map((v,i)=>i?v-r[i-1]:0)).toFixed(3));}
+  {const [a,d]=spot(.65),r=[];for(let k=-.4;k<=1.2;k+=.02)r.push(K(a,d-k));ok(r.every((v,i)=>!i||v<=r[i-1]+1e-9&&r[i-1]-v<=.12),'앞뒤로 지나갈 때도 갑자기 바뀌지 않음',+Math.max(...r.map((v,i)=>i?r[i-1]-v:0)).toFixed(3));}
+  const grid=()=>{let lo=1;for(let i=0;i<=20;i++)for(let j=0;j<=20;j++)for(const t of [-3,-1,0,1,3])lo=Math.min(lo,K({x:i/20,y:j/20},t));return lo;},fin=()=>['uHr','uHd'].every(k=>u[k]&&u[k].value.toArray().every(Number.isFinite));
+  put(40,-20);ok(grid()===1&&fin(),'멀리 있으면 아무것도 바뀌지 않음');put(3.7,5.7,0);ok(grid()===1&&fin(),'쓰러진 영웅에게는 쓰지 않음');put(NaN,5.7);ok(grid()===1&&fin(),'영웅 자리 값이 깨지면 쓰지 않음');put(3.7,5.7);ok(grid()<.4,'값이 돌아오면 다시 옅게');const P0=S.W.player;S.W.player=null;let err=0;try{const a=S.api.inspect().stats.errors;S.draw(dt,e,{path:ART});err=S.api.inspect().stats.errors-a;}catch(x){err=-1;}S.W.player=P0;ok(err===0&&grid()===1,'영웅이 아직 없는 순간에도 멈추지 않음',err);}
+ {const [,,L]=await open({}),m=L.quad.material;ok(!m.uniforms.uHr&&!m.defines?.DEEP9,'안 적은 보스에는 영웅 둘레 창이 없음');}
  {const [,,L]=await open({}),m=L.quad.material;ok(m.depthTest===false&&!m.defines?.DEEP9,'안 적은 보스는 예전 그대로(늘 위에)');}
  {const [,,L]=await open({deep:0}),m=L.quad.material;ok(m.depthTest===true&&!!m.defines?.DEEP9,'0 도 적은 것으로 본다');}
  {const [,,L]=await open({deep:'x'}),m=L.quad.material;ok(m.depthTest===false&&!m.defines?.DEEP9,'수가 아니면 없는 것으로 본다');}
