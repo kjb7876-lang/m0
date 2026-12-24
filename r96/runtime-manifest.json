@@ -38254,8 +38254,8 @@
     },
     {
       "path": "assets/r1740/decal/mm-g-snow.webp",
-      "bytes": 13622,
-      "sha256": "71f375d4da145a917723f590c963d19084b2bd6cc795e0c0c661c6bc8a7321b1"
+      "bytes": 12910,
+      "sha256": "9bad238a4b3f34c2ead5189cf22f85c38a0d8519f04b0ced40e169bda4872ee7"
     },
     {
       "path": "assets/r1740/decal/mm-gem.webp",
@@ -38284,8 +38284,8 @@
     },
     {
       "path": "assets/r1740/decal/mm-planks.webp",
-      "bytes": 78906,
-      "sha256": "d48b3660feb4e70bfe371f70d6018a193cc93886f71b8f2785ed564df71ca33d"
+      "bytes": 88906,
+      "sha256": "b8e96d20a0ccae1509df7d1cc7ba39212eb0491c71e9f6a6174f51f7cc790df4"
     },
     {
       "path": "assets/r1740/decal/mm-quilt.webp",
@@ -39919,8 +39919,8 @@
     },
     {
       "path": "assets/r1740/tiles/p2z.webp",
-      "bytes": 107622,
-      "sha256": "10723b39230b8c7731591874b9b9c5264a9f046686828c0704a8bcb78d4fc3de"
+      "bytes": 108772,
+      "sha256": "f88c565c4a2536c9e7f29de1123a34df2ba1424342330101511dc75f3eebbadb"
     },
     {
       "path": "assets/r1740/tiles/p2z2.webp",
@@ -94974,8 +94974,8 @@
     },
     {
       "path": "story-set-r1740-p2m.js",
-      "bytes": 39933,
-      "sha256": "56d496633aabf99b5af0a724e14037e7524a90163871d370a62a0ba69c89dd7a"
+      "bytes": 39634,
+      "sha256": "4f4ce22c0bee85a0efb2478cdfa125da17cb42bc89114bd6ba6c06fd8de76584"
     },
     {
       "path": "story-set-r1740-p3.js",
@@ -95494,7 +95494,7 @@
     }
   ],
   "fileCount": 19098,
-  "totalBytes": 2576692645,
+  "totalBytes": 2576702784,
   "webHTMLSha256": "1f25cf115a099e5f88be08b9ca378f2a18bb27d9e95a510dcee5c9b09310a468",
   "largest": [
     {

@@ -52,7 +52,7 @@ def b_floor():
     """바람이 쓸고 간 눈밭: 잔물결, 파인 골의 푸른 그늘, 눈 밑으로 비치는 마른 풀"""
     s=Surf(SN2,911);rs=np.random.RandomState(54);n=fbm(2,151,5);w=fbm(6,152,4,stretch=(.35,1.5));s.c*=(.84+.18*n+.12*w)[...,None]
     X=np.linspace(0,1,S,dtype=np.float32)[None]*2*np.pi;Y=np.linspace(0,1,S,dtype=np.float32)[:,None]*2*np.pi;rp=np.sin(2*Y+X+5.0*fbm(2,153,3)*2);k=np.clip(rp*.5+.5,0,1);q=np.sin(17*Y+4*X+9*fbm(3,158,3))*.5+.5;s.c*=(.95+.06*k+.018*q)[...,None];s.h+=(k*.012+q*.003).astype(np.float32);s.c+=(rgb(SN3)-s.c)*(np.clip((.22-k)/.22,0,1)*.16)[...,None]
-    s.c+=(rgb(0xf4f8ff)-s.c)*(np.clip((k-.70)/.26,0,1)**1.4*.42)[...,None]   # 바람결 윗부분에 얹힌 밝은 눈
+    st=fbm(4,157,5,stretch=(2.0,.15));s.c+=(rgb(0xf4f8ff)-s.c)*(np.clip((st-.60)/.10,0,1)*np.clip((k-.35)/.4,0,1)*.24)[...,None]   # 바람 한 방향으로 누운 짧은 눈 결
     for _ in range(46):x,y=rs.uniform(0,T,2);l=rs.uniform(.06,.15);a=rs.uniform(-2.0,-1.1);s.line([(x,y),(x+l*.5*math.cos(a),y+l*.5*math.sin(a)),(x+l*math.cos(a+.4),y+l*math.sin(a+.4))],.012,int(rs.choice((0x7a705a,0x655c4c,0x8a8068))),.010,.8)
     for _ in range(30):x,y=rs.uniform(0,T,2);r=rs.uniform(.012,.026);s.disc(x,y,r,0xe6eef6,.008,.01)
     return s.finish(sat=1.0,mean=152,con=1.06)

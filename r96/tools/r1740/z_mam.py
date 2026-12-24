@@ -18,7 +18,7 @@ def ep1b06():
     s=wide('ep1b06','p2x',121,dict(mv_door=1,mv_fox=3,mv_fork=3,mv_three=3,mv_bust=12,mv_box=24,mv_bills=9,mv_cart=6,mv_sorter=5,mv_desk=5,mv_safe=9,mv_lamp=30,mv_crack=22,mv_blade=16,mv_coins=18),0x262b33,[1.06,1.0,.94],1.62,1.50,any=1,
         far={'mv_fox':22,'mv_fork':20,'mv_three':22,'mv_bust':8,'mv_box':2.4,'mv_bills':8,'mv_cart':10,'mv_sorter':12,'mv_desk':14,'mv_safe':8,'mv_lamp':4.5,'mv_crack':6,'mv_blade':5.5,'mv_coins':5});z=s.z;boss(s,'sin-art:ep1b06:');z.put('mv_vsafe',22,7.1);z.d['veil']=['mammon-bossroom']   # 상자로 쌓은 옛 금고 자리·크기 그대로
     pick(s,38.6,66.0,[('mv_door',0,0),glow_pt(4.2,.52,ICE,0)],4)
-    roots(s,'mm-rail',(20.6,33.4),[(88.0,57.5),(60.5,63.5),(28.5,90.5),(64.5,21.5),(47.0,9.5),(86.5,44.5),(66.5,37.5)],2.1,near=2.6,wig=.12)
+    roots(s,'mm-rail',(20.6,33.4),[(88.0,57.5),(28.5,90.5),(64.5,21.5),(47.0,9.5),(86.5,44.5),(66.5,37.5)],2.1,near=2.6,wig=.12)
     # 바닥 문양은 황동 길이 가로지르지 않는 가장 가까운 자리에
     for n,x,y,r in(('mm-seal',16.0,12.6,5.0),('mm-fork',38.6,72.0,6.0),('mm-seal',88.0,54.0,5.0),('mm-fork',16.0,33.4,4.6)):
         t=off(s,'mm-rail',x,y,r,1.05);print(s.id,n,t);emb(s,n,*t,GD,.14)

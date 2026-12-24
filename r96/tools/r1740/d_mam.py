@@ -85,8 +85,20 @@ def planks():
                 x0=cuts_[q] + sx if sx>0 else cuts_[q+1]+sx
                 for fy in(.28,.72):dk=np.maximum(dk,np.where(b,np.clip(1.4-np.hypot(X-x0,Y-(k+fy)*bw)/.040,0,1)*.9,0))
     e=np.minimum(Y/bw-j,1-(Y/bw-j))*bw;c*=(.80+.26*gr+.20*fine)[...,None];c*=(1+.10*np.clip(1-np.abs(Y/bw-j-.16)/.10,0,1))[...,None];dk=np.maximum(dk,np.clip(1-e/.060,0,1));c=c*(1-.88*dk[...,None])
-    ed=np.minimum(np.minimum(X,WX-X),np.minimum(Y,WY-Y));n=N(3,167,3);n2=N(9,164,3);f=n+(n2-.5)*.10+np.clip(1-ed/2.2,0,1)*.34;t=float(np.quantile(f,.74));sn=np.clip((f-t)/.030,0,1);sh=np.clip((f-t+.09)/.09,0,1)*(1-sn);c*=(1-.45*sh)[...,None]
-    a_=np.clip(1-sn,0,1)*np.clip(ed/.30,0,1);out=np.dstack([np.clip(c,0,1)*255,a_*255*.97]).astype(np.uint8);Image.fromarray(out).save('/tmp/w/bl/decal/mm-planks.webp',quality=86,method=6);print('mm-planks',w,h,'널',round(float((a_>.5).mean()),2))
+    # 부서진 끝: 널마다 끝나는 길이가 다르고, 부러진 자리는 결을 따라 뾰족하게 갈라진다
+    al=np.ones((h,w),np.float32);rs=np.random.RandomState(83);ys=np.arange(h)
+    spl=lambda k,sd:np.interp(ys/PX/bw,np.linspace(0,14,14*9+1),np.random.RandomState(sd).rand(14*9+1)**2.2)*.62+np.interp(ys/PX/bw,np.linspace(0,14,14*26+1),np.random.RandomState(sd+1).rand(14*26+1))*.10
+    L_=np.array([.35+1.5*rs.rand()**1.6+(1.6 if rs.rand()<.22 else 0) for _ in range(14)]);R_=np.array([.35+1.5*rs.rand()**1.6+(1.6 if rs.rand()<.22 else 0) for _ in range(14)])
+    jr=np.clip((ys/PX/bw).astype(int),0,13);lo=(L_[jr]+spl(0,91))[:,None];hi=(WX-R_[jr]-spl(0,95))[:,None];d_=np.minimum(X-lo,hi-X)
+    HO=[(2,10.4,4.2),(3,9.7,2.7),(4,10.6,4.2),(8,3.3,1.4),(9,2.9,2.9),(10,1.0,3.9),(12,8.2,1.8)]
+    for q,(k,x0,l) in enumerate(HO):
+        s0=(x0-spl(0,101+q))[:,None];s1=(x0+l+spl(0,131+q))[:,None];g=np.where(j==k,np.maximum(s0-X,X-s1),9);d_=np.minimum(d_,g)
+    edge=np.minimum(Y,WY-Y);d_=np.minimum(d_,edge-.02);al=np.clip(d_/.022,0,1)
+    n2=N(9,164,3);n=N(3,167,3);c*=(.62+.38*np.clip(d_/.16,0,1))[...,None]   # 부러진 끝은 속살이 어둡다
+    # 끝과 구멍 둘레, 널 위에 얇게 얹힌 눈: 결을 따라 길게
+    st_=np.vstack([cv2.resize(fbm(5,171+k,4,stretch=(1,.12)),(w,h))[k*h//14:(k+1)*h//14] for k in range(14)]);st_=np.vstack([st_,np.repeat(st_[-1:],h-len(st_),0)]);f=np.clip((.46-d_)/.40,0,1)*.50+(st_-.5)*1.15+np.clip(1-e/.10,0,1)*.10;sn=np.clip((f-.36)/.10,0,1)
+    sh=np.clip((f-.20)/.14,0,1)*(1-sn);c*=(1-.30*sh)[...,None];c=c*(1-sn[...,None]*.92)+rgb(0xa9bdd6)*(.90+.16*n2[...,None])*sn[...,None]*.92
+    a_=al;out=np.dstack([np.clip(c,0,1)*255,a_*255*.97]).astype(np.uint8);Image.fromarray(out).save('/tmp/w/bl/decal/mm-planks.webp',quality=86,method=6);print('mm-planks',w,h,'널',round(float((a_>.5).mean()),2),'눈',round(float((sn>.5).mean()),2))
 def gem():
     """황동 길 갈림목: 두 갈래가 겹쳐 찍히던 자리를 덮는 둥근 판. 여우 발자국 하나"""
     p=Pad(N=512,seed=452);circ(p,0,0,.96,0x0a0b0d,.75);circ(p,0,0,.90,GO3);circ(p,0,0,.84,0x8d6c34);circ(p,0,0,.70,0x2a2419);p.ring(.77,.018,GO2);[p.line([pol(.72,k*math.pi/12),pol(.82,k*math.pi/12)],.018,GO3) for k in range(24)];circ(p,*F(0,-.12),.27,GO1);[circ(p,*F(u,v),.115,GO1) for u,v in((-.36,.14),(-.13,.34),(.13,.34),(.36,.14))];p.wear(.12,.20,5,.02);p.save('mm-gem',.96)
