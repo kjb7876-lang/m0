@@ -1,7 +1,7 @@
 """뿌리의 문지기 원화 나누기 씨앗(원화 칸 좌표)"""
 import sys,os;sys.path[:0]=[os.path.join(os.path.dirname(os.path.abspath(__file__)),q) for q in ('','../r1592','../r1590')]
-from paths93 import OUT,ART,HERE
 from gcut import *
+from paths93 import OUT,ART,HERE   # 별표로 불러온 쪽의 같은 이름을 이 보스 것으로
 import math
 A=ART+'/'
 def ring(c,r,a,b,s0,s1,w=4,sp=3,st=22.5,off=0):

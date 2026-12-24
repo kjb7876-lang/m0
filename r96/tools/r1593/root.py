@@ -1,8 +1,8 @@
 """뿌리의 문지기 — 원화 조각 인형(카드). 묶음: 0 후광, 1 S, 2 SA 뻗기, 3 SG 땅 짚기, 4 F, 5 FA, 6 FR, 7 B, 8 BA, 9 BR, 10 앞날개, 11 뒤에서 본 날개, 12 발밑 뿌리, 13 솟은 뿌리"""
 import sys,os;sys.path[:0]=[os.path.join(os.path.dirname(os.path.abspath(__file__)),q) for q in ('','../r1592','../r1590')]
-from paths93 import OUT,ART,HERE
+import pcs as PCS,pickle,os,io,time   # card 보다 먼저: card 가 r1592 를 찾는 길 맨 앞에 두므로 뒤에 두면 r1592 의 pcs 를 불러온다
 from card import *
-import pcs as PCS,pickle,os,io,time
+from paths93 import OUT,ART,HERE   # 별표로 불러온 쪽의 같은 이름을 이 보스 것으로
 from joints import V as JV
 t0=time.time();D=PCS.allp();print('조각',len(D),round(time.time()-t0,1),'초')
 VW={v:View(j['PX'],j['cx'],j['gy']) for v,j in JV.items()}

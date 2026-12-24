@@ -1,9 +1,9 @@
 """뿌리의 문지기 조각: 나눈 번호 그림 + 뼈 자리 → 관절 조각. 관절마다 뒤에 깔린 쪽 조각의 속을 같은 원화 결로 저절로 메운다(사람꼴 공통)."""
 import sys,os;sys.path[:0]=[os.path.join(os.path.dirname(os.path.abspath(__file__)),q) for q in ('','../r1592','../r1590')]
-from paths93 import OUT,ART,HERE
 import seg as SG
 import cv2;cv2.setNumThreads(1)   # 갈래치기 전에 여러 줄로 돌면 멈춘다
 from piece import *
+from paths93 import OUT,ART,HERE   # 별표로 불러온 쪽의 같은 이름을 이 보스 것으로
 from joints import V as JV
 PIC={};LAB={}
 def pic(v):
