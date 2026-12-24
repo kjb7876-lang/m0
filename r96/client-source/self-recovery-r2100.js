@@ -85,7 +85,7 @@ const label=floor=>prefs.on&&!cinema()?' · 자아 회복도 '+show(value())+'% 
 // ── 자아의 조각 ──
 //  한 지역의 보스(B)와 중간보스(m)를 한 자리로 센다: 여럿이 함께 나오면 마지막 하나가, 한 방에서 한 번만 떨어뜨린다.
 const bossesOf=(id,l='STORY')=>{const r=G(()=>regionById[id],null);if(!r)return '';if(id==='ep1a09b')return 'B';if(l==='STORY'){if(id==='ep1a08')return 'mB';if(id==='ep1a09')return 'm';}return (r.midboss?'m':'')+(r.bosses?.length?'B':'');};// 셋은 지역표에 없고 방에서 붙는 보스
-const letter=e=>e.midboss&&!e.boss?'m':'B',counts=e=>!!(e&&(e.boss||e.midboss||e.r600Boss))&&!e.r1462;// 문지기 대장(R81)·악성 사념체(R1462)는 지역의 보스가 아니라 빠진다
+const letter=e=>e.midboss&&!e.boss?'m':'B',counts=e=>!!(e&&(e.boss||e.midboss||e.r600Boss||e.towerR1431&&!e.towerAddR1489))&&!e.r1462;/* 탑은 처치하는 동안 e.boss 를 잠깐 내리는 곳(last301·hando01)이 있어 탑 표시로도 알아본다(소환된 부하 R1489 는 뺌) */// 문지기 대장(R81)·악성 사념체(R1462)는 지역의 보스가 아니라 빠진다
 const rolled=new WeakMap();
 const placeOf=(r,c)=>(c.mode==='tower'?'TW:':c.mode==='survival'?'SV:':G(()=>layer,'STORY')+':')+r.id;
 function defeated(e){const r=G(()=>room,null),c=here();if(!prefs.on||!r||!c||!counts(e)||cheat())return;
@@ -98,12 +98,15 @@ function drop(mode,L,claim,e){S=merge(S,stored());const before=total(S),first=!S
 const say=t=>{try{toast(t,3.4);}catch(_){}};
 // 알림에서 조각 이름과 오른 숫자만 금빛으로(글은 그대로). 다음 알림이 글을 통째로 바꾸면 함께 사라진다.
 function gild(to){try{const el=document.getElementById('toast'),t=el?.textContent||'';if(!t.startsWith('자아의 조각')||!t.endsWith(to))return;css();const b=x=>{const n=document.createElement('b');n.textContent=x;return n;};el.replaceChildren(b('자아의 조각'),t.slice(6,-to.length),b(to));}catch(_){}}
+// 영화 모드로 새로 깬 지역은 표시만 남겨 나중에도 쳐 주지 않는다. 그 보스를 직접 이기면 처음 이긴 것으로 센다.
+const cleared=()=>{const p=G(()=>progress,null)||{};return ['STORY','DREAM'].flatMap(l=>Object.keys(p[l]||{}).filter(id=>p[l][id]===true).map(id=>l+':'+id));};
+function filmed(had){const now=cleared().filter(k=>!had.has(k));if(!now.length)return;S=merge(S,stored());for(const k of now)S.claims['cine:'+k]=1;save();}
 // 이미 깬 지역의 보스는 이긴 것으로 쳐 준다. 기록(claims)으로 한 번만이라 몇 번 불러도 같다.
 function credit(){if(cheat()||coopMode()!=='off')return 0;const p=G(()=>progress,null);if(!p)return 0;S=merge(S,stored());const before=total(S);let n=0;
- for(const l of ['STORY','DREAM'])for(const id of Object.keys(p[l]||{}))if(p[l][id]===true)for(const L of bossesOf(id,l)){const k=l+':'+id+':'+L;if(S.claims[k])continue;S.claims[k]=1;S.story=r2(S.story+Math.min(MAX-total(S),gain(S.story,GAIN.story[L])));n++;}
+ for(const l of ['STORY','DREAM'])for(const id of Object.keys(p[l]||{}))if(p[l][id]===true&&!S.claims['cine:'+l+':'+id])for(const L of bossesOf(id,l)){const k=l+':'+id+':'+L;if(S.claims[k])continue;S.claims[k]=1;S.story=r2(S.story+Math.min(MAX-total(S),gain(S.story,GAIN.story[L])));n++;}
  if(n){save();stats.credited+=n;if(total(S)>before){say('지금까지 이긴 보스만큼 자아를 되찾았습니다 · 자아 회복도 '+show(total(S))+'%');pulse(total(S)-before);}}return n;}
 if(typeof killEnemy==='function'){const base=killEnemy;killEnemy=function(e,...a){const fresh=!!e&&!e.deadRecorded,r=base.apply(this,[e,...a]);if(fresh&&e.deadRecorded)try{defeated(e);}catch(err){fail(err);}return r;};}
-if(typeof completeRegion==='function'){const base=completeRegion;completeRegion=function(...a){const r=base.apply(this,a);try{credit();}catch(err){fail(err);}return r;};}
+if(typeof completeRegion==='function'){const base=completeRegion;completeRegion=function(...a){const film=cinema()&&!cheat(),had=film?new Set(cleared()):null,r=base.apply(this,a);try{if(film)filmed(had);else credit();}catch(err){fail(err);}return r;};}
 if(typeof serializeSave==='function'){const base=serializeSave;serializeSave=function(...a){const d=base.apply(this,a);try{if(d&&!cheat())d.selfRecoveryR2100=clean(S);}catch(err){fail(err);}return d;};}
 if(typeof restoreSave==='function'){const base=restoreSave;restoreSave=async function(raw,...a){const r=await base.apply(this,[raw,...a]);try{if(r!==false&&raw?.cheat777?.active!==true&&!cheat()){if(raw?.selfRecoveryR2100){S=merge(S,raw.selfRecoveryR2100);save();}credit();}}catch(err){fail(err);}return r;};}
 

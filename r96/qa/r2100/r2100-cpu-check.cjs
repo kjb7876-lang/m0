@@ -37,6 +37,7 @@ function env(o={}){
   function hitEnemy(e,v,s){if(!e||!(e.hp>0)||!(v>0)||!Number.isFinite(v))return false;const a=Math.min(e.hp,v);e.hp-=a;applied.push(a);if(e.hp<=0)killEnemy(e);return true;}
   function killEnemy(e){if(!e||e.deadRecorded||e.saved)return;e.hp=0;e.deadRecorded=true;}
   function serializeSave(){return {version:1,progress:JSON.parse(JSON.stringify(progress))};}
+  ${o.completes?'function completeRegion(id){progress.STORY[id]=true;}':''}
   async function restoreSave(raw){if(raw&&raw.bad)return false;progress=raw.progress||{STORY:{},DREAM:{}};return true;}`,sb);
  if(src)vm.runInContext(src,sb,{filename:FILE});
  sb.run=c=>vm.runInContext(c,sb);sb.store=store;sb.A=W.__STORYWORLD_SELF_RECOVERY_R2100__;
@@ -122,6 +123,12 @@ for(const [name,o,p,k,want] of [
 {const g=env({random:()=>.999});const a=boss({id:'x1'}),b=boss({id:'x2'});g.run('room').enemies.push(a,b);g.kill(a);ok('여럿이 함께 나오면 마지막이 떨어뜨림',g.A.value()===0);g.kill(b);ok('마지막을 이기면 한 번',near(g.A.value(),P.GAIN.story.B));}
 {const g=env();const e=boss({saved:true});g.kill(e);ok('쓰러지지 않은(연출로 살아난) 보스는 안 떨어뜨림',g.A.value()===0);}
 {const g=env({cheat:true});g.A.setTest(30);g.kill(boss());ok('777 중에는 진짜 회복도가 안 오름',g.A.value()===30&&!(JSON.parse(g.store[KEY]||'{"story":0}').story>0));g.cheatOn=false;ok('777 을 끄면 0% 그대로',g.A.value()===0);}
+// 자동 리뷰(#1643)에서 드러난 둘: 탑은 last301·hando01 에서 처치하는 동안 e.boss 를 잠깐 내린다 / 영화 모드로 깬 지역은 지역 완료 때도 쳐 주지 않는다
+{const g=env({survival:{diff:'normal',i:2},room:{id:'last301',towerR1431:true,towerInfoR1431:{floor:3},enemies:[]}}),b=boss({towerR1431:true});g.b=b;g.run("room.enemies.push(b);b.boss=false;try{killEnemy(b);}finally{b.boss=true;}0");ok('탑이 보스 표시를 잠깐 내리고 처치해도 조각이 나옴',near(g.A.state().survival,P.GAIN.survival.B),g.A.state());}
+{const g=env({survival:{diff:'normal',i:2},room:{id:'dist06',towerR1431:true,towerInfoR1431:{floor:3},enemies:[]}});g.kill(mob({towerR1431:true,towerAddR1489:true}));ok('탑 보스가 부른 부하는 조각이 없음',g.A.value()===0,g.A.value());}
+{const g=env({cinema:true,completes:true});g.run("completeRegion('dist00')");ok('영화 모드로 깬 지역은 쳐 주지 않음',g.A.value()===0,g.A.value());
+ g.run("window.__STORYWORLD_CINEMA_MODE_R370__={prefs:()=>({on:false})}");g.A.credit();ok('영화 모드를 끈 뒤에도 그 지역은 쳐 주지 않음',g.A.value()===0,g.A.value());
+ g.run("completeRegion('dist01')");const d1=g.A.value();ok('영화 모드가 아니면 깬 지역을 쳐 줌',d1>0,d1);g.run('time++;0');g.kill(boss());ok('영화로 깬 지역도 직접 이기면 처음 이긴 보스로 침',near(g.A.value(),d1+P.GAIN.story.B),g.A.value());}
 {const g=env({cinema:true});g.kill(boss());ok('영화 모드에서는 안 떨어뜨림',g.A.value()===0);}
 {const g=env({survival:{diff:'normal',i:2},room:{id:'dist06',survivalR600:{duelR1430:true},enemies:[]}});g.kill(boss({boss:false,r600Boss:true,survivalR600:true}));const s=g.A.state();ok('무한생존 몫으로 오름(보스 표시를 잠깐 내린 처치도)',near(s.survival,P.GAIN.survival.B)&&s.story===0,s);}
 {const g=env({survival:{diff:'normal',i:2},room:{id:'dist06',towerR1431:true,towerInfoR1431:{floor:3},enemies:[]}});g.kill(boss({towerR1431:true}));ok('탑도 무한생존 몫',near(g.A.state().survival,P.GAIN.survival.B));}
