@@ -34778,6 +34778,11 @@
       "sha256": "d4dfdede1788eef4b4ead56f865d140bd044e4be84ece9813b4f69002126437e"
     },
     {
+      "path": "assets/r1590/dist06-boss-black-pillar.glb",
+      "bytes": 1220256,
+      "sha256": "8f0da04cc2bf2b9fe87eb3d52a0c8e48511846eaac2f2e1269cdd3844b203abf"
+    },
+    {
       "path": "assets/r1590/ep1a08-boss-deep-surgeon.glb",
       "bytes": 1447992,
       "sha256": "04d33b76c5f9b37fdc4a0c3389c6044cb4e5bf5f2c9363f8563636d58532950e"
@@ -89279,8 +89284,8 @@
     },
     {
       "path": "boss3d-kinds-a.js",
-      "bytes": 4234,
-      "sha256": "a5124a50d38d7b69c3c49136ae90db61d738f5c46f1d0e420b14ae426e18928c"
+      "bytes": 4799,
+      "sha256": "281de6ff176b1137b01a964a41d4388cd778d7b960dec2cc6c7e00e5e08150dc"
     },
     {
       "path": "boss3d-kinds-b.js",
@@ -93203,8 +93208,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18640,
-  "totalBytes": 2537902801,
+  "fileCount": 18641,
+  "totalBytes": 2539123622,
   "webHTMLSha256": "6e3dea910d707968883cba7259e91cab08a8d78eb5e7e640879f7ac5059a2a35",
   "largest": [
     {
