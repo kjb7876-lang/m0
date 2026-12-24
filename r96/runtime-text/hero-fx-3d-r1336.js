@@ -21,7 +21,7 @@
 // 끄기: localStorage storyworld.r1336.heroFx3d = off. API __STORYWORLD_HERO_FX3D_R1336__.
 (()=>{'use strict';
 if(window.__STORYWORLD_HERO_FX3D_R1336__)return;
-const REV='r1363-hero-fx-3d-4',KEY='storyworld.r1336.heroFx3d';
+const REV='r1363-hero-fx-3d-5',KEY='storyworld.r1336.heroFx3d';
 let on=true;try{on=localStorage.getItem(KEY)!=='off';}catch(_){}
 const SIGIL_BEHIND=/(?:barrier-sigil|\/r1027\/barrier|\/r1139\/ego\/shield)\.(?:webp|png)$/i; // R1787: EGO 방패는 R1302 가 '가장 큰 영웅 그림'으로 골라 3D 몸의 기준이 되던 것(어차피 숨겨지던 그림)
 const stats={settled:0,frames:0,named:0,steadied:0,lastSteady:0,removed:0,removedSigil:0,lastRemoved:0,lastHero:null,errors:0,lastError:null};
@@ -55,9 +55,12 @@ function sink(commands,hero){if(!hero||!Array.isArray(commands))return 0;let lin
   const k=o.id+'@'+o.x+','+o.y,b=best.get(k);if(!b||tall(c)>tall(b))best.set(k,c);}
  for(const c of best.values())c.spatialRole='body';
  // 그 영웅에 붙은 이펙트(같은 자리)도 함께: 몸보다 먼저 그린 발밑 고리·뒤 빛은 바닥에 눕히고, 몸 뒤에 그린 빛(지팡이 끝 등)은 제 몸 바로 앞 깊이로 보낸다. 이름표·글자는 늘 위에 둔다.
- if(best.size){const at=new Map();commands.forEach((c,i)=>{if(best.get(c?.owner?.id+'@'+c?.owner?.x+','+c?.owner?.y)===c)at.set(i,c.owner);});
+ //  R2062: 제 몸 깊이로 보낸 그림은 카메라를 보고 선 판이라 발 아래로 내려온 만큼 땅속에 들어가 안 보인다. 윤서하의 큰 연기·폭발이 발 높이에서 반듯하게 잘려
+ //   화면을 가로지르는 선이 생겼다 → 발(몸 그림의 아래 끝)보다 키의 6% 넘게 내려오는 것은 바닥에 눕힌다.
+ const low=c=>{let y=-Infinity;const see=P=>{if(Array.isArray(P))for(const p of P)if(p[1]>y)y=p[1];};if(c.points)see(c.points);else if(Array.isArray(c.paths))for(const p of c.paths)see(p?.points);return y;};
+ if(best.size){const at=new Map();commands.forEach((c,i)=>{if(best.get(c?.owner?.id+'@'+c?.owner?.x+','+c?.owner?.y)===c)at.set(i,{x:c.owner.x,y:c.owner.y,floor:low(c)+tall(c)*.06});});
   commands.forEach((c,i)=>{const o=c?.owner;if(o?.kind!=='effect'||o.r350||o.groundAligned||c.kind!=='image'&&c.kind!=='fill'&&c.kind!=='stroke'||/:tag:/.test(String(o.id)))return;
-   for(const [j,b] of at)if(Math.abs(o.x-b.x)<STUCK&&Math.abs(o.y-b.y)<STUCK){if(i<j)c.owner={...o,groundAligned:true};else{c.owner={...o,x:b.x+.02,y:b.y+.02};c.spatialRole='body';}break;}});}
+   for(const [j,b] of at)if(Math.abs(o.x-b.x)<STUCK&&Math.abs(o.y-b.y)<STUCK){if(i<j||low(c)>b.floor)c.owner={...o,groundAligned:true};else{c.owner={...o,x:b.x+.02,y:b.y+.02};c.spatialRole='body';}break;}});}
  return best.size;}
 // R2062: EGO W '월섬 회천'의 큰 먹 십자가(R1034, 영웅 자리 것)는 0.7초 동안 3D 몸 위에 겹쳐, 온몸을 도는 베기가 뿌옇게 묻혔다
 //  → 바닥에 눕힌 그림으로 내보내 몸 뒤에 보이게 한다. 화면 자리·크기·진하기는 그대로고, 분신 일곱의 십자가와 환도는 예전 그대로다.

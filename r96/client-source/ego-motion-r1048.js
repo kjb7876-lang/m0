@@ -9,7 +9,7 @@
 //  시트가 아직 없으면(Dots CX-0105E3 모델 대기) 아무것도 그리지 않는다 — 판단 함수만 열어 둔다. 숫자는 모두 유한값으로 묶는다.
 (()=>{'use strict';
 if(window.__STORYWORLD_EGO_MOTION_R1048__)return;
-const REV='R1048-ego-motion-8';
+const REV='R1048-ego-motion-9';
 const RULES=Object.freeze({fade:.1,fadeFast:.05,hitstop:.06,hitstopShare:.15,ghosts:3,ghostGap:.035,turnHold:.15,swingFade:.06,runSpeed:4.2,minRate:.55,maxRate:1.8,
  priority:Object.freeze(['dead','dash','hurt','discard','attack','move','idle'])});
 const DIR8=Object.freeze(['s','se','e','ne','n','nw','w','sw']);
@@ -170,7 +170,7 @@ function paint(rec,st){const sh=sheets(),p=typeof player==='object'?player:null;
  const sf=slashFrame(r.clip,r.frame,lastInp?.basic);if(sf>=0){const ah=(typeof actorHeight==='function'?actorHeight():66),sx=(+face.x||0)-(+face.y||0),sgn=sx>0?1:-1,f=placeFx(FX.slash,sf,fx+sgn*ah*FX.slash.ahead,fy-ah*FX.slash.lift,sx>0);
   if(f){const at=rec.commands.indexOf(best),S2=FX.slash,cmd=k=>({...best,...f,owner:fxOwner(best.owner),key:best.key+':r1048s'+k,style:{...best.style,globalAlpha:alpha*(k?S2.core:S2.alpha),globalCompositeOperation:'lighter'}});
    rec.commands.splice(at+1,0,cmd(0),...(S2.coreFrames.includes(sf)?[cmd(1)]:[]));stats.slash++;}}
- try{const t=now(),ah0=(typeof actorHeight==='function'?actorHeight():66),back=r.dir==='n'||r.dir==='ne'||r.dir==='nw',H=FX.halo,own=!nested&&p.r720Ally!==true,hs=haloSpot(own?haloAt:{},own?nape(ah0):null,t),hf=placeFx(H,haloFrame(t),fx+hs.x*ah0,fy+hs.y*ah0,false);
+ try{const t=now(),ah0=(typeof actorHeight==='function'?actorHeight():66),H=FX.halo,own=!nested&&p.r720Ally!==true,neck=own?nape(ah0):null,/* R2062: 새 3D 몸은 늘 광륜을 등진다. 앞에 겹치면 검은 두건이 회색으로 뜨고, W 로 도는 동안엔 2D 방향만 위로 돌아 얼굴을 덮었다 */back=!neck&&(r.dir==='n'||r.dir==='ne'||r.dir==='nw'),hs=haloSpot(own?haloAt:{},neck,t),hf=placeFx(H,haloFrame(t),fx+hs.x*ah0,fy+hs.y*ah0,false);
   if(hf){const at=rec.commands.indexOf(best);rec.commands.splice(back?at+1:at,0,{...best,...hf,owner:fxOwner(best.owner),key:best.key+':r1048h',style:{...best.style,globalAlpha:alpha*(back?H.alphaFront:H.alpha),globalCompositeOperation:'lighter'}});stats.halo++;}
   if(!nested){if(r.clip==='discard'&&r.frame>=9&&!burstDiscard){burstDiscard=true;burstT0=t;stats.bursts++;}if(r.clip!=='discard')burstDiscard=false;}
   const bf=nested?-1:burstFrame(burstT0,t);if(bf>=0){const ah=(typeof actorHeight==='function'?actorHeight():66),f=placeFx(FX.feathers,bf,fx,fy-ah*FX.feathers.lift,false);

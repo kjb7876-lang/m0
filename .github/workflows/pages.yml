@@ -1408,7 +1408,7 @@ jobs:
           node r96/qa/r1608/r1608-spin-check.cjs
           node r96/qa/r1608/r1608-veil-check.cjs
           # R2061 EGO 3D 새 몸: 깃털 망토, 한 손 칼 여섯 획, 베는 동안 왼손만 따로 쏘는 협주탄, 각성(F)
-          node r96/qa/r2061/r2061-cpu-check.cjs && node r96/qa/r2061/r2061-blink-cpu-check.cjs && node r96/qa/r2061/r2061-w-cross-cpu-check.cjs && node r96/qa/r2061/r2061-shot-tint-cpu-check.cjs && node r96/qa/r2061/r2061-light-cpu-check.cjs
+          node r96/qa/r2061/r2061-cpu-check.cjs && node r96/qa/r2061/r2061-blink-cpu-check.cjs && node r96/qa/r2061/r2061-w-cross-cpu-check.cjs && node r96/qa/r2061/r2061-halo-behind-cpu-check.cjs && node r96/qa/r2061/r2061-w-star-cpu-check.cjs && node r96/qa/r2061/r2061-ally-fx-cut-cpu-check.cjs && node r96/qa/r2061/r2061-shot-tint-cpu-check.cjs && node r96/qa/r2061/r2061-light-cpu-check.cjs
       - name: Check R1580 hwando 3D body walks on its own ankles with the existing footwork (real GLB replay, no extra foot sliding)
         run: node r96/qa/r1580/r1580-walk-check.cjs
       - name: Check R1581-R1585 hwando (body motion on both bodies, hero feet above the ground shadow, wanderer body and joseon sword, whole-body skill moves)
