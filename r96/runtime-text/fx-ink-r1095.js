@@ -137,6 +137,7 @@ function scopeOf(c){const o=c.owner;if(!o)return null;const k=o.kind;
  if(o.r329Shadow||o.r350||o.r434)return null;if(typeof c.key==='string'&&GHOST.test(c.key))return null;
  const id=typeof o.id==='string'?o.id:'',path=typeof c.sourcePath==='string'?c.sourcePath:'',op=typeof o.sourcePath==='string'?o.sourcePath:'';
  const body=!!path&&!FX_DIR.test(path)&&(BODY_PATH.test(path)||bodySeen.has(assetKey(path)));
+ if(path.startsWith('r1119:fx:'))return null;// R2064: Dots 시트는 이미 연지로 그려져 있다. 여기서 또 붉게 올리면(채도 9배까지) 새빨갛게 탄다
  // 페르소나: 기술 그림 경로(이펙트·탄 그림) 또는 페르소나 소유 이펙트
  if(!body&&((c.kind==='image'&&(k==='effect'||k==='projectile')&&(PERSONA.test(path)||PERSONA.test(op)))||(k==='effect'&&id&&PERSONA.test(id))))return 'mono';
  // 히든 영웅 EGO 형상: 그 영웅의 이펙트(적·보스 쪽 신호는 뺀다). 보통 영웅은 손대지 않는다.
@@ -168,7 +169,7 @@ function process(commands){if(!active()||!Array.isArray(commands))return 0;let n
    else{const info=rule&&rule.info&&fin(rule.info.hue)?rule.info:infoOf(c,path);if(info===undefined)continue;
     f=filterFor(info?{hue:info.hue,chroma:num(info.chroma,.8),lum:num(info.lum,.6),blend,mode,role:rule&&!mode?rule.role:undefined}:null);}
    const prev=typeof s.filter==='string'&&s.filter&&s.filter!=='none'?s.filter+' ':'';
-   c.style={...s,filter:prev+f};c.r1095=true;n++;continue;}
+   c.style={...s,filter:prev+f};c.r1095=true;c.r1095was=s.filter;/* R2064: 뒤에 도는 덧씌우기가 그림을 바꾸면 이 필터를 걷어 낼 수 있게 */n++;continue;}
   const prop=kind==='stroke'?'strokeStyle':'fillStyle',v=s[prop];let nv=v;
   if(rule&&(rule.role==='white'||rule.role==='ink')){if(typeof v==='string'){const p=parseCss(v.trim());if(p){const L=LUM(clamp(p[0],0,255),clamp(p[1],0,255),clamp(p[2],0,255)),o=rule.role==='white'?mix(JUHONG,WHITE,clamp(.6+L*.4,0,1)):mix(INK,WHITE,L*.35);nv='rgba('+Math.round(o[0])+','+Math.round(o[1])+','+Math.round(o[2])+','+(+clamp(p[3],0,1).toFixed(4))+')';}}}
   else if(typeof v==='string')nv=tone(v,mode);else nv=toneGradient(v,mode);

@@ -34783,6 +34783,16 @@
       "sha256": "1d0b40bb79d50e1c1c10d33282ed1c538ba1c53dff84ab895475b8f026eaa98b"
     },
     {
+      "path": "assets/r1600/ego-3d.glb",
+      "bytes": 1496192,
+      "sha256": "f8867833a103dd4d3344145d9045a115d28eb59bff62fbb99ca37d35bdaaa487"
+    },
+    {
+      "path": "assets/r1600/ego-motion.bin",
+      "bytes": 265272,
+      "sha256": "e0b2c0db20fb1e9ac20aa76de765de1f80969f8e387c9127c7ee4cacac1d8779"
+    },
+    {
       "path": "assets/r1600/hunter-3d.glb",
       "bytes": 1323528,
       "sha256": "b4d49ed6d7c75081f0415cd22f9637b487e559eaec15422072fa87a4febf65d6"
@@ -91559,8 +91569,8 @@
     },
     {
       "path": "ego-motion-r1048.js",
-      "bytes": 24905,
-      "sha256": "9897f0523ae98aaff434ad73e653d39e792d6b0a246f8fb32ba88770989b341e"
+      "bytes": 25993,
+      "sha256": "19f686cb582c47195d97b3c920b71a68c3d216ced889f4edae0a7988a5df0a67"
     },
     {
       "path": "ego-paint-r1039.js",
@@ -91779,8 +91789,8 @@
     },
     {
       "path": "fx-ink-r1095.js",
-      "bytes": 24255,
-      "sha256": "97439214a44b9574fbf9e9ca1073ea332ab58b15da71d0c990da102724a5cca6"
+      "bytes": 24548,
+      "sha256": "969cdd6887c4ceb176644f5b6a9fbde6d46de1b3a3c2823a6014e3b0347e5377"
     },
     {
       "path": "fx-more-r438.js",
@@ -91934,8 +91944,8 @@
     },
     {
       "path": "hero-fx-3d-r1336.js",
-      "bytes": 14087,
-      "sha256": "c4c9ac4c11e9223d389b71fc54c67088c5979251b396d84d5ef83417d978ed3b"
+      "bytes": 14465,
+      "sha256": "c1c07763f915d81dc1482eb513c47c70f6879302c2a7bbd06d0a0460ff9ac1d3"
     },
     {
       "path": "hero-fx-r102.js",
@@ -91964,13 +91974,13 @@
     },
     {
       "path": "hero-look-r1600.js",
-      "bytes": 43768,
-      "sha256": "67d01291d31953374f50c5cbf0aa5ce86b42ddf8147a2100d3c0c92e52190ea3"
+      "bytes": 57897,
+      "sha256": "c1f700da18f999fcc3a2668c5519e490b34fd66c2026e68e0b337adc0ee302e9"
     },
     {
       "path": "hero-motion-r1600.js",
-      "bytes": 23822,
-      "sha256": "7c98563f30edfd66230e524f823c7d78b9ab7d9f722e9183add859fb24f254c5"
+      "bytes": 27183,
+      "sha256": "c56965b0202d2b28a9cde808f93cd5292e2cfb65f5a11617ac56ea7c792dbc1f"
     },
     {
       "path": "hero-motion-r895.js",
@@ -91999,8 +92009,8 @@
     },
     {
       "path": "hero-rig-r1600.js",
-      "bytes": 88140,
-      "sha256": "2e8b158e6440f82a154a1efb28831d7aa242819e20a72c3093b644679ce7ce65"
+      "bytes": 94690,
+      "sha256": "8c67ce8747c01586e87bdac8b1a2d960434c8c4be702867656589657c4a65635"
     },
     {
       "path": "hero-row-r1106.js",
@@ -92049,8 +92059,8 @@
     },
     {
       "path": "hero-tower-r1600.js",
-      "bytes": 13586,
-      "sha256": "9d57ce0dce0e98f72bded48dc0bbaa2318ffe0670d2a72945b056da3f3d5937d"
+      "bytes": 13834,
+      "sha256": "444fa7ed59447634e7e5b39ebb7a68e86e525f8730d95f2f10b8bf5c1d519b19"
     },
     {
       "path": "hero-visibility-r350.js",
@@ -93249,8 +93259,8 @@
     },
     {
       "path": "persona-skill-fx-r1119.js",
-      "bytes": 7683,
-      "sha256": "893e7d1ff10e71c916bf417f3247ddc969d60da32afe236109fbcf96d7cbbba9"
+      "bytes": 8113,
+      "sha256": "a58d534f367cb230bf1e098cf46e80841123cc61050d2d8a06e3aa4043c46a16"
     },
     {
       "path": "persona-stride-r1104.js",
@@ -94239,8 +94249,8 @@
     },
     {
       "path": "tower-herofx-r1511.js",
-      "bytes": 12624,
-      "sha256": "e4b335179ab10ec38bab9e04a8e28cf4a466f68eff3a3fc86f4737a6e75494e0"
+      "bytes": 13096,
+      "sha256": "7a7f7657773253faf8be19435e6306e57320360d90e538d953234b108e8ca4ac"
     },
     {
       "path": "tower-motion-r1503.js",
@@ -94533,8 +94543,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18906,
-  "totalBytes": 2558940736,
+  "fileCount": 18908,
+  "totalBytes": 2560729149,
   "webHTMLSha256": "8e701c509f5387d4608f44fa0355b97528114ab192163328400a79c1fdc273ec",
   "largest": [
     {

@@ -17,8 +17,8 @@ const stats={dressed:0,frames:0,events:{},errors:0};let lastError=null,now3=null
 let cam=null;const isMine=m=>{let y=false;m?.traverse?.(o=>{if(o.isMesh&&/-r1600$/.test(o.name||''))y=true;});return y;};
 // 탑의 사건 이름 → 새 몸의 동작. 순수 계산(Node 검사)
 //  연타는 이어 베기로, 구르기는 점멸 동작으로, 돌진은 E, 회전 베기와 고유기는 Q, 지면 파동은 땅을 찌르는 W, EGO 해방은 뛰어 내려찍는 R
-const EVENT=Object.freeze({combo1:'attack',combo2:'attack',combo3:'attack',dodge:'Dash',q:'Q',spin:'Q',fan:'Q',dash:'E',wave:'W',rain:'W',pierce:'E',ego:'R',whirl:'R',hurt:'hurt'});/* R1813: whirl = 슬레이어 R(제자리 세 바퀴) */
-function signal(M,name,o={}){const e=EVENT[name];if(!e)return null;const id=++M.n;if(e==='attack')return M.attack={id,lead:fin(o.lead)?o.lead:LEAD,cd:fin(o.cd)?o.cd:GAP};if(e==='hurt')return M.hurt={id,dx:0,dz:-1,k:1};return M.skill={id,name:e};}
+const KIT=Object.freeze({ego:'hwando'}),/* EGO 는 환도 틀(간격)을 쓴다 */EVENT=Object.freeze({combo1:'attack',combo2:'attack',combo3:'attack',dodge:'Dash',q:'Q',spin:'Q',fan:'Q',dash:'E',wave:'W',rain:'W',pierce:'E',ego:'R',whirl:'R',hurt:'hurt'});/* R1813: whirl = 슬레이어 R(제자리 세 바퀴) */
+function signal(M,name,o={}){const e=name==='ego'&&o.arts?.includes('F')?'F':EVENT[name];if(!e)return null;/* 각성 동작을 구워 둔 영웅은 EGO 해방에 그것을 쓴다 */const id=++M.n;if(e==='attack')return M.attack={id,lead:fin(o.lead)?o.lead:LEAD,cd:fin(o.cd)?o.cd:GAP};if(e==='hurt')return M.hurt={id,dx:0,dz:-1,k:1};return M.skill={id,name:e};}
 const memory=()=>({n:0,attack:null,skill:null,hurt:null});
 
 // ── 칼끝이 지나는 길 ── 획마다 닿는 순간 앞뒤(-.07 ~ +.05초)의 칼끝 자리. 몸을 기준으로 한 방향
@@ -82,7 +82,7 @@ function wrapHero(){const B=window[HM];if(!B||B.__r1600)return !!B;
 function wrapMotion(){const B=window[MO];if(!B||B.__r1600)return !!B;
  window[MO]=Object.freeze({...B,__r1600:true,
   prep(T,a,role,opt){const r=B.prep(T,a,role,opt);if(role==='hero'){try{const A=prepare(T,a,opt);if(A)watch(A);else now3=null;}catch(e){fail(e);}}return r;},
-  ev(a,name,o){const A=actors.get(a);if(A){stats.events[name]=(stats.events[name]||0)+1;try{signal(A.M,name,{cd:G(()=>HEROES[A.look.id].interval,GAP)});A.back=name==='backstep'?(fin(o&&o.t)?o.t:0):-1;}catch(e){fail(e);}}return B.ev(a,name,o);},
+  ev(a,name,o){const A=actors.get(a);if(A){stats.events[name]=(stats.events[name]||0)+1;try{signal(A.M,name,{cd:G(()=>HEROES[KIT[A.look.id]||A.look.id].interval,GAP),arts:A.look.rig.motion.clips.F?['F']:null});A.back=name==='backstep'?(fin(o&&o.t)?o.t:0):-1;}catch(e){fail(e);}}return B.ev(a,name,o);},
   post(a,dt,s){return actors.has(a)?undefined:B.post(a,dt,s);},
   place(a,s,now){const A=actors.get(a);if(!A)return B.place(a,s,now);try{place(A,s,now,t=>B.pure.overlay('hero','backstep',t));}catch(e){fail(e);}}});return true;}
 if(active)try{wrapHero();wrapMotion();}catch(e){fail(e);}

@@ -38,7 +38,9 @@ const okPt=p=>Array.isArray(p)&&Number.isFinite(p[0])&&Number.isFinite(p[1]);
 function quad(P,sr,D){const fit=D.cap?Math.min(1,D.cap*Math.max(sr[2],sr[3])/D.cw):1,U=[(P[1][0]-P[0][0])/sr[2]*fit,(P[1][1]-P[0][1])/sr[2]*fit],V=[(P[3][0]-P[0][0])/sr[3]*fit,(P[3][1]-P[0][1])/sr[3]*fit],
  C=[(P[0][0]+P[1][0]+P[2][0]+P[3][0])/4,(P[0][1]+P[1][1]+P[2][1]+P[3][1])/4],at=(u,v)=>[C[0]+U[0]*(u-D.piv[0])+V[0]*(v-D.piv[1]),C[1]+U[1]*(u-D.piv[0])+V[1]*(v-D.piv[1])];
  return [at(0,0),at(D.cw,0),at(D.cw,D.ch),at(0,D.ch)];}
-function put(c,im,D,name,f,pts){c.image=im;c.mutable=false;c.sourcePath='r1119:fx:'+name+':'+f;c.immutableTint=im.__storyworldStaticSource;c.sourceRect=[f*D.cw,0,D.cw,D.ch];
+// R2064: 이펙트 수묵 색(R1095)이 먼저 돌면 탁한 원래 그림에 맞춘 필터(채도 9배까지)가 이미 붙어 있다 → 붉게 그린 시트로 바꿀 때 그 필터만 걷는다.
+//  두 덧씌우기는 저마다 0.5초 타이머로 렌더러를 감싸서 도는 순서가 게임을 열 때마다 달랐다.
+function put(c,im,D,name,f,pts){if(c.r1095&&'r1095was' in c){c.style={...c.style,filter:c.r1095was};c.r1095=false;delete c.r1095was;}c.image=im;c.mutable=false;c.sourcePath='r1119:fx:'+name+':'+f;c.immutableTint=im.__storyworldStaticSource;c.sourceRect=[f*D.cw,0,D.cw,D.ch];
  c.imageSize=[im.naturalWidth||im.width||D.cw*(name.endsWith('contact')?CONTACT_N:FLIGHT_N),im.naturalHeight||im.height||D.ch];c.points=pts;c.r1119=true;}
 function flightFrame(D,t){const n=Math.floor(t*1000/D.ms);if(D.pingpong){const [a,b]=D.pingpong,L=b-a,k=n%(2*L);return a+(k<=L?k:2*L-k);}return ((n%FLIGHT_N)+FLIGHT_N)%FLIGHT_N;}
 const track=new Map(),contacts=[];let tick=0;

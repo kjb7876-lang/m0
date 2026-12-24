@@ -9,7 +9,7 @@
 //  시트가 아직 없으면(Dots CX-0105E3 모델 대기) 아무것도 그리지 않는다 — 판단 함수만 열어 둔다. 숫자는 모두 유한값으로 묶는다.
 (()=>{'use strict';
 if(window.__STORYWORLD_EGO_MOTION_R1048__)return;
-const REV='R1048-ego-motion-7';
+const REV='R1048-ego-motion-8';
 const RULES=Object.freeze({fade:.1,fadeFast:.05,hitstop:.06,hitstopShare:.15,ghosts:3,ghostGap:.035,turnHold:.15,swingFade:.06,runSpeed:4.2,minRate:.55,maxRate:1.8,
  priority:Object.freeze(['dead','dash','hurt','discard','attack','move','idle'])});
 const DIR8=Object.freeze(['s','se','e','ne','n','nw','w','sw']);
@@ -120,6 +120,12 @@ const FX=Object.freeze({slash:Object.freeze({path:'assets/r1048/fx/ego_slash.web
  // 등 뒤 광륜(CX-0110EG ego_halo gem_r3 → Claude 개선: 고리는 8칸 중심 맞춘 중간값, 빛살은 칸마다 3.75° 돌림·코사인 맥동 → 8→1 이음 없음). 늘 켜짐, 은은하게.
  //  등을 보일 때(n·ne·nw)는 광륜이 몸 앞(화면 쪽)에 오므로 몸 위에 더 옅게, 나머지는 몸 뒤에.
  halo:Object.freeze({path:'assets/r1048/fx/ego_halo.webp',cell:256,frames:8,size:.9,lift:.8,alpha:.85,alphaFront:.5,fps:8})});
+// R2061: 새 3D 몸(R1600)은 깊이 숙이고 내디딘다. 광륜을 키의 .8 자리에 박아 두면 머리 밖에 빈 고리로 떠 보였다 → 그 몸의 목덜미(want: 발밑에서 본 화면 자리, 키 단위)를 조금 늦게 따라간다. 그 몸이 없으면 예전 자리 그대로.
+const HALO_RATE=22,haloAt={};
+function haloSpot(s,want,t){const w=want&&fin(want.x)&&fin(want.y)?want:null,x=w?w.x:0,y=w?w.y:-FX.halo.lift,dt=t-s.t;
+ if(!w||!(dt>=0&&dt<.25)||!fin(s.x)||!fin(s.y)){s.x=x;s.y=y;}else{const k=1-Math.exp(-dt*HALO_RATE);s.x+=(x-s.x)*k;s.y+=(y-s.y)*k;}
+ s.t=t;return s;}
+function nape(h){try{const R=window.__STORYWORLD_HERO_R1600__,q=R?.ownHero?.('ego')?R.nape():null;return q&&h>0?{x:q.x/h,y:q.y/h}:null;}catch(_){return null;}}
 function haloFrame(t){const F=FX.halo;if(!fin(t))return 0;return ((Math.floor(t*F.fps)%F.frames)+F.frames)%F.frames;}
 // 깃 버스트 칸: 시작 시각 t0 에서 fps 로 8칸, 그 뒤엔 없음(-1)
 function burstFrame(t0,t){const F=FX.feathers;if(!fin(t0)||!fin(t)||t<t0)return -1;const k=Math.floor((t-t0)*F.fps);return k<F.frames?k:-1;}
@@ -155,7 +161,7 @@ function paint(rec,st){const sh=sheets(),p=typeof player==='object'?player:null;
   if(main)stats.fallback++;}
  if(!main){const t0=now();if(egoSince==null)egoSince=t0;if(t0-egoSince<HIDE_MAX&&t0>=egoSince){best.style={...(best.style||{}),globalAlpha:0};stats.hidden++;}stats.skipped++;return;}
  lastSrc=main.sourcePath+'#'+r.frame;
- const before=best.image,alpha=+best.style?.globalAlpha||1;Object.assign(best,main);
+ const before=best.image,alpha=+best.style?.globalAlpha||1;Object.assign(best,main);if(!nested&&p.r720Ally!==true)best.r1048own=true;/* R2061: 조종 영웅 자신의 몸(아래 섞는 옛 칸·잔상도 물려받음). 점멸로 미끄러지는 동안 R1336 이 '뒤에 선 소환 영웅'으로 잘못 보지 않게 */
  for(let i=rec.commands.length-1;i>=st;i--){const c=rec.commands[i];if(c!==best&&c.kind==='image'&&c.owner?.kind==='hero'&&!c.r1048&&c.image===before)rec.commands.splice(i,1);}
  const extra=[];
  if(r.fade){const f=place(sh,r.fade.clip,r.fade.dir,r.fade.frame,fx,fy);if(f){extra.push({...best,...f,key:best.key+':r1048f',style:{...best.style,globalAlpha:alpha*r.fade.alpha}});stats.fades++;}}
@@ -164,7 +170,7 @@ function paint(rec,st){const sh=sheets(),p=typeof player==='object'?player:null;
  const sf=slashFrame(r.clip,r.frame,lastInp?.basic);if(sf>=0){const ah=(typeof actorHeight==='function'?actorHeight():66),sx=(+face.x||0)-(+face.y||0),sgn=sx>0?1:-1,f=placeFx(FX.slash,sf,fx+sgn*ah*FX.slash.ahead,fy-ah*FX.slash.lift,sx>0);
   if(f){const at=rec.commands.indexOf(best),S2=FX.slash,cmd=k=>({...best,...f,owner:fxOwner(best.owner),key:best.key+':r1048s'+k,style:{...best.style,globalAlpha:alpha*(k?S2.core:S2.alpha),globalCompositeOperation:'lighter'}});
    rec.commands.splice(at+1,0,cmd(0),...(S2.coreFrames.includes(sf)?[cmd(1)]:[]));stats.slash++;}}
- try{const t=now(),ah0=(typeof actorHeight==='function'?actorHeight():66),back=r.dir==='n'||r.dir==='ne'||r.dir==='nw',H=FX.halo,hf=placeFx(H,haloFrame(t),fx,fy-ah0*H.lift,false);
+ try{const t=now(),ah0=(typeof actorHeight==='function'?actorHeight():66),back=r.dir==='n'||r.dir==='ne'||r.dir==='nw',H=FX.halo,own=!nested&&p.r720Ally!==true,hs=haloSpot(own?haloAt:{},own?nape(ah0):null,t),hf=placeFx(H,haloFrame(t),fx+hs.x*ah0,fy+hs.y*ah0,false);
   if(hf){const at=rec.commands.indexOf(best);rec.commands.splice(back?at+1:at,0,{...best,...hf,owner:fxOwner(best.owner),key:best.key+':r1048h',style:{...best.style,globalAlpha:alpha*(back?H.alphaFront:H.alpha),globalCompositeOperation:'lighter'}});stats.halo++;}
   if(!nested){if(r.clip==='discard'&&r.frame>=9&&!burstDiscard){burstDiscard=true;burstT0=t;stats.bursts++;}if(r.clip!=='discard')burstDiscard=false;}
   const bf=nested?-1:burstFrame(burstT0,t);if(bf>=0){const ah=(typeof actorHeight==='function'?actorHeight():66),f=placeFx(FX.feathers,bf,fx,fy-ah*FX.feathers.lift,false);
@@ -181,7 +187,7 @@ if(typeof drawHero==='function'){const base=drawHero;drawHero=function(...a){con
   if(player?.r720Ally===true){if(eg){if(!seen){burstT0=t;stats.bursts++;egoSince=t;}allyAt=t;}}
   else{if(eg&&!wasEgo){burstT0=t;stats.bursts++;egoSince=t;}if(!eg&&!seen)egoSince=null;wasEgo=eg;}
   if(on&&st>=0&&eg&&sheets())paint(rec,st);}catch(e){stats.errors++;lastError=String(e?.message||e);}finally{depth--;}return r;};}
-window.__STORYWORLD_EGO_MOTION_R1048__=Object.freeze({revision:REV,RULES,FX,bodyArt,slashFrame,burstFrame,haloFrame,DIR8,dir8,pickState,clipOf,attackFrame,strideRate,createPlayer,
+window.__STORYWORLD_EGO_MOTION_R1048__=Object.freeze({revision:REV,RULES,FX,bodyArt,slashFrame,burstFrame,haloFrame,haloSpot,DIR8,dir8,pickState,clipOf,attackFrame,strideRate,createPlayer,
  ready:()=>!!sheets(),set:v=>{on=v!==false;try{localStorage.setItem('storyworld.r1048.motion',JSON.stringify({on}));}catch(_){}return on;},
  inspect:()=>({revision:REV,on,ready:!!sheets(),ego:egoOn(),stats:{...stats},lastError,lastSrc,input:lastInp,state:player1?.state||null})});
 })();
