@@ -6,6 +6,7 @@
 //   (탑은 초당 6% 상한이 있어 옛 한 방도 6% 였다 → 2%씩 세 번). 맞는 순간은 검기 앞날이 보스 몸에 닿는 순간.
 //  W: 돌진 베기는 그대로, 그 뒤 7초 동안 벨 때마다 보던 쪽으로 검기 하나(6.5m 관통, 그 획 피해의 .45배, 상한 안).
 //  시간은 탑의 게임 시간(타격 멈춤 포함)만 쓴다. 피해는 탑이 넘겨준 함수로만 준다. 그림은 본편 시트(R1812·R585·R587)를 그대로 쓴다.
+//  R1814(R1813 심사 권고): W 검기는 R 의 호와 같은 식구의 Dots 시트(scripts/r1814-dots-sheets.py), 발밑 고리는 켤 때만 진하고 끝나기 1초 전부터 깜빡여 끝을 알린다.
 //  3인칭에서는 바닥에 눕힌 판이 멀수록 실처럼 납작해진다 → 내려다보는 각이 얕은 먼 판만 시점 쪽으로 세우고(leanAt) 발아래로 지나가는 가까운 판은 눕혀 둔다. 자리·앞날 거리는 바닥 위 진짜 자리 그대로다.
 //  탑 파일(tower-full3d-r1487.js)이 슬레이어일 때만 mount 한다. 끄기: localStorage['storyworld.r1813.towerSlayer']='{"on":false}' → 옛 R. 점검: inspect()
 (()=>{'use strict';
@@ -14,13 +15,13 @@ const REV='R1813-tower-slayer-1',KEY='storyworld.r1813.towerSlayer',TAU=Math.PI*
 const RULE=fz({
  r:fz({at:fz([.32,.66,1.02]),reach:6,over:.45,grow:fz([1,1,1.16]),dirs:8,life:.6,band:.8,start:.55,tail:.22,busy:1.12,tornadoLife:.84,tornadoReach:5.6,shake:fz([.09,.11,.2])}),
  w:fz({time:7,reach:6.5,life:.4,tail:.12,mult:.45,half:.75,cap:8})});
-const sheet=(p,cw,ch,cols,frames,px,py,o={})=>fz({p,cw,ch,cols,frames,px,py,ink:1,fps:24,...o});
-// ink = 칸 세로에서 실제로 칠해진 날 길이의 몫
+const sheet=(p,cw,ch,cols,frames,px,py,o={})=>fz({p,cw,ch,cols,frames,px,py,ink:1,cut:1,fps:24,...o});
+// ink = 판 세로에서 칠해진 날 길이의 몫, cut = 칸 세로에서 판에 붙이는 가운데 몫(위아래 빈 자리를 잘라 판이 바닥에 잠기지 않게). 그림은 본편(slayer-waves-r1812.js)과 같은 Dots 시트: a·b = W 와 R 첫째·둘째 파동, c = 셋째 파동
 const SHEETS=fz({
- ra:sheet('assets/r1813/slayer-r-bloodwave-a.webp',256,384,6,24,.74,.5),rb:sheet('assets/r1813/slayer-r-bloodwave-b.webp',256,384,6,24,.74,.5),
- a:sheet('assets/r1812/slayer-bloodwave-a.webp',192,288,6,24,.74,.5),b:sheet('assets/r1812/slayer-bloodwave-b.webp',192,288,6,24,.74,.5),
- ib:sheet('assets/r1812/slayer-w-ignite-back.webp',224,256,6,24,.5,.82,{fps:30}),if:sheet('assets/r1812/slayer-w-ignite-front.webp',224,256,6,24,.5,.82,{fps:30}),
- pool:sheet('assets/r1812/slayer-w-pool.webp',256,128,4,16,.5,.5,{fps:12}),
+ a:sheet('assets/r1814/slayer-bloodwave-a.webp',192,288,6,24,.74,.5,{cut:.88}),b:sheet('assets/r1814/slayer-bloodwave-b.webp',192,288,6,24,.74,.5,{cut:.88}),
+ c:sheet('assets/r1814/slayer-bloodwave-c.webp',256,384,6,24,.74,.5,{cut:.88}),
+ ib:sheet('assets/r1814/slayer-w-ignite-back.webp',224,256,6,24,.5,.82,{fps:30}),if:sheet('assets/r1814/slayer-w-ignite-front.webp',224,256,6,24,.5,.82,{fps:30}),
+ pool:sheet('assets/r1814/slayer-w-pool.webp',256,128,4,16,.5,.5,{fps:12}),
  tb:sheet('assets/r585/slayer-q-tornado-back.webp',192,192,6,20,.5,232/256),tf:sheet('assets/r585/slayer-q-tornado-front.webp',192,192,6,20,.5,232/256),
  sb:sheet('assets/r585/slayer-q-spin-back.webp',192,192,6,20,.5,224/256,{fps:40}),sf:sheet('assets/r585/slayer-q-spin-front.webp',192,192,6,20,.5,224/256,{fps:40}),
  glow:sheet('assets/r1813/slayer-r-bloodwave-glow.webp',64,96,6,24,.74,.5)});
@@ -56,7 +57,7 @@ function sim(env){const casts=[],vols=[],blades=[],st={casts:0,volleys:0,hits:0,
   for(let i=blades.length-1;i>=0;i--){const s=blades[i];runBlade(s,dt);if(s.t>RULE.w.life+RULE.w.tail)blades.splice(i,1);}
   for(let i=casts.length-1;i>=0;i--){const c=casts[i];c.t+=dt;while(c.fired<3&&c.t>=RULE.r.at[c.fired]-1e-9){volley(c,0);runVolley(vols[vols.length-1],max(1e-6,c.t-RULE.r.at[c.fired-1]));}if(c.fired>=3&&c.t>RULE.r.at[2]+.18)casts.splice(i,1);}}
  function clear(){casts.length=vols.length=blades.length=0;until=-1;}
- return fz({cast,dash,swing,step,clear,clock:()=>clock,left:()=>max(0,until-clock),volleys:()=>vols,blades:()=>blades,casts:()=>casts,stats:()=>({...st}),quads:c=>quads({clock,casts,vols,blades,left:max(0,until-clock),since},env.hero(),c)});}
+ return fz({cast,dash,swing,step,clear,clock:()=>clock,left:()=>max(0,until-clock),volleys:()=>vols,blades:()=>blades,casts:()=>casts,stats:()=>({...st}),quads:c=>quads({clock,casts,vols,blades,left:max(0,until-clock),since,calm:!!env.calm?.()},env.hero(),c)});}
 
 // ── 그림 자리 ── 카메라 {x,y,z,yaw} 에서 칠할 판들. u·v = 판의 온 너비·온 높이 벡터(그림의 오른쪽·위쪽), c = 가운데
 function basis(cam,lean=42*DEG){const f=dirOf(cam.yaw),r=[cos(cam.yaw),-sin(cam.yaw)];return{f,r,e:[f[0]*cos(lean),sin(lean),f[1]*cos(lean)]};}
@@ -69,6 +70,9 @@ const birth=d=>d<1.8?.36*clamp((d-.4)/.5,0,1):lerp(.36,1,clamp((d-1.8)/.9,0,1));
 function axes(B,a,k){const d=dirOf(a),cf=d[0]*B.f[0]+d[1]*B.f[1],cr=d[0]*B.r[0]+d[1]*B.r[1],U=[cf*B.e[0]+cr*B.r[0],cf*B.e[1],cf*B.e[2]+cr*B.r[1]],V=[-cr*B.e[0]+cf*B.r[0],-cr*B.e[1],-cr*B.e[2]+cf*B.r[1]];/* V = 진행 방향의 오른쪽(판 안) */
  if(!k)return{U,V};const N=[U[1]*V[2]-U[2]*V[1],U[2]*V[0]-U[0]*V[2],U[0]*V[1]-U[1]*V[0]],c=cos(k),s=-sin(k);/* 양수 = 오른쪽 끝이 올라감 */return{U,V:[V[0]*c+N[0]*s,V[1]*c+N[1]*s,V[2]*c+N[2]*s],N};}
 const scale=(v,k)=>[v[0]*k,v[1]*k,v[2]*k];
+/* 앞 5칸은 모이고 15칸부터 흩어진다 → 날아가는 동안은 가득 펼친 칸을 쓴다(본편과 같은 배분, end = 닿는 거리 끝의 시각) */
+const phase=(u,end)=>u<.09?u/.09*5:u<end?5+(u-.09)/(end-.09)*10:15+(u-end)/(1-end)*9;
+const ebb=left=>left<1?.65+.35*cos(TAU*3*(1-left)):1;/* W 가 끝나기 1초 전부터 세 번 깜빡임(.3~1) */
 // 영웅 몸(머리~발 세로 띠)을 앞에서 가리는 몫 0~1. 시점에서 본 각도로 잰다
 function covers(q,h,cam){const see=p=>{const dx=p[0]-cam.x,dy=p[1]-cam.y,dz=p[2]-cam.z,f=dirOf(cam.yaw),z=dx*f[0]+dz*f[1];return[(dx*cos(cam.yaw)-dz*sin(cam.yaw))/max(.2,z),dy/max(.2,z),z];};
  const g=h.gy||0,m=see([h.x,g+HERO*.5,h.z]),c=see(q.c);if(c[2]>=m[2]-.05||c[2]<.2)return 0;const hw=.34/m[2],hh=HERO*.52/m[2],w=(abs(q.u[0]*cos(cam.yaw)-q.u[2]*sin(cam.yaw))+abs(q.v[0]*cos(cam.yaw)-q.v[2]*sin(cam.yaw)))*.42/c[2],t=(abs(q.u[1])+abs(q.v[1]))*.42/c[2];
@@ -82,23 +86,23 @@ function quads(S,hero,cam){const B=basis(cam),out=[];if(!hero)return out;
  const flat=(x,z,y,a,d,flip,long,wide,f,al)=>{const D=dirOf(a),U=[D[0]*long,0,D[1]*long],V=scale([-D[1],0,D[0]],flip?-wide:wide),o=.5-SHEETS.glow.px;add('floor','glow',f,[x+D[0]*d+U[0]*o,y+.04,z+D[1]*d+U[2]*o],U,V,al,{angle:a,ox:x,oz:z,r:d});};
  for(const v of S.vols)for(const q of v.shots){const wave=q.kind==='wave',D=wave?v.r+.7*smooth((v.t-RULE.r.life)/RULE.r.tail):spinAt(v.t),d=min(D,q.wall);if(D>=q.wall&&q.stop===undefined)q.stop=v.t;const gone=q.stop===undefined?1:clamp(1-(v.t-q.stop)/.15,0,1);
   /* 다 퍼진 뒤 tail 동안 조금 더 밀려 나가며 토막 난다(이때는 피해 없음) → 셋째가 태어날 때 첫째가 아직 바깥에 있어 고리 셋이 함께 보인다 */
-  if(wave){const u=v.t/(RULE.r.life+RULE.r.tail),g=RULE.r.grow[v.i],w=min((.9+d*.36)*g,d*.6),al=MAX*birth(d)*gone*clamp((1-u)/.16,0,1),s=q.v?'rb':'ra';if(u<1){slash('wave',s,v.x,v.z,v.y,q.angle,d,0,q.flip,w*.84,w,u*24,al,.75,{i:v.i,gloss:.05});flat(v.x,v.z,v.y,q.angle,d,q.flip,w*.84,w,u*24,al*.22*clamp((d-1.5)/1.2,0,1));}}
+  if(wave){const u=v.t/(RULE.r.life+RULE.r.tail),g=RULE.r.grow[v.i],w=min((.9+d*.36)*g,d*.6),al=MAX*birth(d)*gone*clamp((1-u)/.16,0,1),s=v.i===2?'c':q.v?'b':'a',f=phase(u,RULE.r.life/(RULE.r.life+RULE.r.tail));if(u<1){slash('wave',s,v.x,v.z,v.y,q.angle,d,0,q.flip,w*.84,w,f,al,.75,{i:v.i,gloss:.05});flat(v.x,v.z,v.y,q.angle,d,q.flip,w*.84,w,f,al*.22*clamp((d-1.5)/1.2,0,1));}}
   else{const z=(q.v*.618034+v.i*.37)%1,w=(.74+.3*z)*HERO*1.3*(1+.08*v.i)*min(1,.45+v.t*4),D2=dirOf(q.angle),a=MAX*min(birth(d),.8)*gone*clamp((RULE.r.tornadoLife-v.t)*4,0,1)*clamp((hypot(v.x+D2[0]*d-cam.x,v.z+D2[1]*d-cam.z)-2.8)/1.8,0,1);/* 서 있는 판이라 카메라 가까이에서는 화면을 덮는다 → 4.6m 부터 옅어진다 */
    for(const s of ['tb','tf']){const sh=SHEETS[s],c=[v.x+D2[0]*d,v.y+.02+w*(sh.py-.5)+0,v.z+D2[1]*d];c[1]=v.y+.02+w*.5;add('tornado',s,floor(v.t*sh.fps+z*sh.frames)%sh.frames,c,[B.r[0]*w*(q.flip?-1:1),0,B.r[1]*w*(q.flip?-1:1)],[0,w,0],a,{angle:q.angle,ox:v.x,oz:v.z,r:d,i:v.i});}}}
- for(const s of S.blades){const u=s.t/(RULE.w.life+RULE.w.tail),gone=s.stop===null?1:clamp(1-(s.t-s.stop)/.14,0,1),w=2.9+s.d*.16;/* 멀어질수록 커져 원근에 묻히지 않는다 */if(u<1)slash('blade',s.v?'b':'a',s.x,s.z,s.y,s.angle,s.d,s.tilt,s.flip,w*.8,w,u*24,MAX*gone*clamp((1-u)/.2,0,1),1.05,{id:s.id,gloss:.22});}
+ for(const s of S.blades){const u=s.t/(RULE.w.life+RULE.w.tail),gone=s.stop===null?1:clamp(1-(s.t-s.stop)/.14,0,1),w=2.9+s.d*.16;/* 멀어질수록 커져 원근에 묻히지 않는다 */if(u<1)slash('blade',s.v?'b':'a',s.x,s.z,s.y,s.angle,s.d,s.tilt,s.flip,w*.8,w,phase(u,RULE.w.life/(RULE.w.life+RULE.w.tail)),MAX*gone*clamp((1-u)/.2,0,1),1.05,{id:s.id,gloss:.22});}
  // 몸 둘레: R 의 회전 고리(뒤·앞), W 의 시전 그림과 발밑 웅덩이
  const face=(k,s,f,h,al,front,o)=>{const sh=SHEETS[s],w=h*sh.cw/sh.ch,g=hero.gy||0,z=front?-.32:.3;h*=o&&o.flat||1;/* 본편보다 낮은 눈높이라 고리를 그만큼 납작하게 */const up=h*(sh.py-.5);add(k,s,f,[hero.x+B.f[0]*z,g+.04+up+(o&&o.y||0),hero.z+B.f[1]*z],[B.r[0]*w,0,B.r[1]*w],[0,h,0],al,o);};
  const c=S.casts[S.casts.length-1];if(c){const a=c.t,end=RULE.r.at[2]+.18,h=HERO*1.9*(1.1+.14*min(c.fired,2))*(.75+.25*min(1,a/.12)),al=clamp((end-a)/.16,0,1);for(const s of ['sb','sf'])face('spin',s,a*40%20,h,(s==='sb'?.6:.3)*al,s==='sf',{flat:.62,y:.1});}
- if(S.left>0){const w=S.clock-S.since,g=hero.gy||0,p=SHEETS.pool,k=HERO*1.6*min(1,.5+w*2);add('pool','pool',w*p.fps%p.frames,[hero.x,g+.045,hero.z],[B.r[0]*k,0,B.r[1]*k],[B.f[0]*k,0,B.f[1]*k],.5*min(1,w*4,S.left*3+.02),{tint:BLOOD});
-  for(const s of ['ib','if']){const sh=SHEETS[s];if(w*sh.fps<sh.frames)face('ignite',s,w*sh.fps,HERO*2.1,s==='if'?.42:MAX,s==='if',{gloss:.3});}}
+ if(S.left>0){const w=S.clock-S.since,g=hero.gy||0,p=SHEETS.pool,k=HERO*1.6*min(1,.5+w*2);add('pool','pool',w*p.fps%p.frames,[hero.x,g+.045,hero.z],[B.r[0]*k,0,B.r[1]*k],[B.f[0]*k,0,B.f[1]*k],lerp(.5,.3,clamp((w-.5)*2,0,1))*min(1,w*4,S.left*3+.02)*(S.calm?1:ebb(S.left)),{tint:BLOOD});
+  for(const s of ['ib','if']){const sh=SHEETS[s];if(w*sh.fps<sh.frames)face('ignite',s,w*sh.fps,HERO*2.1,s==='if'?.42:MAX,s==='if',{gloss:.1});}}
  return out.sort((a,b)=>b.d-a.d);}
 
 // ── 칠하기 ── 시트마다 판 묶음 하나(그리기 한 번), 겹쳐 빛나는 판은 가산 묶음 하나 더
-const ORDER=fz({glow:0,pool:1,sb:2,ib:2,tb:2,ra:3,rb:3,a:3,b:3,tf:3,sf:4,if:4}),CAP=48;
+const ORDER=fz({glow:0,pool:1,sb:2,ib:2,tb:2,a:3,b:3,c:3,tf:3,sf:4,if:4}),CAP=48;
 function batch(T,tex,key,add){const g=new T.BufferGeometry(),pos=new Float32Array(CAP*12),uv=new Float32Array(CAP*8),col=new Float32Array(CAP*16),ix=new Uint16Array(CAP*6);for(let i=0;i<CAP;i++)ix.set([i*4,i*4+1,i*4+2,i*4,i*4+2,i*4+3],i*6);
  const A=(n,a,k)=>{const b=new T.BufferAttribute(a,k);b.setUsage&&b.setUsage(T.DynamicDrawUsage);g.setAttribute(n,b);return b;},P=A('position',pos,3),U=A('uv',uv,2),C=A('color',col,4);g.setIndex(new T.BufferAttribute(ix,1));
  const m=new T.Mesh(g,new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,side:T.DoubleSide,fog:false,vertexColors:true,blending:add?T.AdditiveBlending:T.NormalBlending}));m.frustumCulled=false;m.renderOrder=ORDER[key]+(add?.1:0);m.userData.r1487=true;m.userData.r1055Skip=true;m.name='r1813-'+key+(add?'-glow':'');m.visible=false;
- const s=SHEETS[key],rows=Math.ceil(s.frames/s.cols),eu=.5/(s.cw*s.cols),ev=.5/(s.ch*rows);let n=0;
+ const s=SHEETS[key],rows=Math.ceil(s.frames/s.cols),eu=.5/(s.cw*s.cols),ev=.5/(s.ch*rows)+(1-s.cut)/2/rows;let n=0;
  return{m,begin(){n=0;},put(q,a){if(n>=CAP)return;const c=q.f%s.cols,r=floor(q.f/s.cols),u0=c/s.cols+eu,u1=(c+1)/s.cols-eu,v1=1-r/rows-ev,v0=1-(r+1)/rows+ev,o=n*12,t=q.tint||WHITE,c4=[t[0],t[1],t[2],a];let j=0;for(const [x,y,uu,vv] of [[-.5,-.5,u0,v0],[.5,-.5,u1,v0],[.5,.5,u1,v1],[-.5,.5,u0,v1]]){for(let k=0;k<3;k++)pos[o+j*3+k]=q.c[k]+q.u[k]*x+q.v[k]*y;uv[n*8+j*2]=uu;uv[n*8+j*2+1]=vv;col.set(c4,n*16+j*4);j++;}n++;},
   end(){m.visible=n>0;g.setDrawRange(0,n*6);if(n){P.needsUpdate=U.needsUpdate=C.needsUpdate=true;}return n;},dispose(){m.parent&&m.parent.remove(m);g.dispose();m.material.dispose();}};}
 const stats={mounts:0,frames:0,quads:0,calls:0,errors:0};let lastError=null,now=null;const fail=e=>{stats.errors++;lastError=String(e&&e.stack||e).slice(0,300);};
