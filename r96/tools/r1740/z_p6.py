@@ -107,7 +107,7 @@ def hando02():
     # 두 주인이 나뉘어 선 자리
     emb(s,'p6-west',17,109,2.7,CW,.42);emb(s,'p6-east',70,109,2.7,CK,.42);emb(s,'p6-west',17.5,74,4.6,CW);emb(s,'p6-east',70.5,74,4.6,CK)
     for x,y in((13,67.6),(66,67.6)):s.near(x,y,[('c_seal',0,0),glow_pt(1.7,.34,0xff5a40)],2.6)
-    s.near(43.5,33.4,[('c_ped',0,0),glow_pt(2.6,.30,GD)],3);assert s.near(39.0,37.0,[('c_tower',0,0),glow_pt(2.8,.34,EMB)],4);s.near(76,33.4,[('c_tower',0,0),glow_pt(2.6,.24,EMB)],3);assert s.near(48.0,72.6,[('c_tower',0,0),glow_pt(2.8,.34,EMB)],4)
+    s.near(43.5,33.4,[('c_ped',0,0),glow_pt(2.6,.30,GD)],3);assert s.near(39.0,37.0,[('c_tower',0,0),glow_pt(2.8,.34,EMB)],4);s.near(76,33.4,[('c_tower',0,0),glow_pt(2.6,.24,EMB)],3);assert s.near(38.0,68.6,[('c_tower',0,0),glow_pt(2.8,.34,EMB)],3)
     for x,y,f in((42.5,88.5,'w'),(51.5,84.5,'k'),(35.5,97.5,'w'),(59.5,17.5,'k')):sky(s,x,y,'p6-sky-'+f,CW if f=='w' else CK)
     for x,y in((13.6,103.0),(66.6,103.0),(24,105.0),(62.6,105.0)):s.near(x,y,[('c_barr',0,0)],3.6)
     for i,(x,y,r) in enumerate(((22,53,3.6),(66,60,3.8),(14,96,4.2),(74,92,4.4),(39,37,3.4),(80,10,3.8),(48,72,3.0),(56,20,3.2),(26,36.4,3.4),(72,38,3.8))):z.decal(A+('p6-burn-a' if i%2 else 'p6-burn-b')+'.webp',x-r,y-r,x+r,y+r,z=2,a=.92)
