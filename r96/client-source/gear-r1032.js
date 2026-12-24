@@ -169,7 +169,7 @@ function wire(){if(typeof document==='undefined')return;const $=id=>document.get
  for(const b of document.querySelectorAll?.('[data-r1032up]')||[])b.onclick=()=>{const r=upgrade(b.getAttribute('data-r1032up'));if(!r.ok)G(()=>toast(r.why==='frags'?'꿈의 조각이 모자랍니다 ('+r.need+' 필요)':r.why==='locked'?'아직 얻지 못한 장비입니다':'더 강화할 수 없습니다',2));else{G(()=>toast(ITEMS[r.item].name+(r.item==='weapon'?' '+WEAPONS[r.hero].name:'')+' '+r.level+'단계',1.6));openGear();}};
  drawWeapons();}
 function openGear(){css();G(()=>openPanel(gearHtml()));mine='i';stats.opens.i++;wire();}
-function openPassive(){css();G(()=>openPanel(passiveHtml()));mine='k';stats.opens.k++;wire();}
+function openPassive(list){css();const X=window.__STORYWORLD_SKILL_TREE_R2130__,h=list===true?null:G(()=>X.html(),null);G(()=>openPanel(h||passiveHtml()));mine='k';stats.opens.k++;wire();G(()=>X.wire(!h));}/* R2130: 환도는 K 창에 검의 길이 먼저 열리고, 예전 목록은 그 창의 '패시브 목록' 단추로 */
 function onKey(ev){try{if(off||!ev||ev.repeat||ev.ctrlKey||ev.metaKey||ev.altKey)return;const k=String(ev.key||'').toLowerCase(),c=ev.code;
  const w=(c==='KeyI'||k==='i')?'i':(c==='KeyK'||k==='k')?'k':(c==='KeyB'||k==='b')?'b':null;if(!w)return;
  const tg=ev.target;if(tg&&(['INPUT','TEXTAREA','SELECT'].includes(tg.tagName)||tg.isContentEditable||tg.closest?.('[contenteditable]')))return;

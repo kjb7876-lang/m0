@@ -14,10 +14,11 @@
 //  R590b(같은 날, 7분야 심사 7.49 → 보강): 드라이브 core24 시트를 실버+황금으로 색만 바꾼 두 장(hero-fx-recolor, 원본 moving_tornado_v001·R438 enemy-shockwave)을
 //   검풍 = 땅 위를 나아가는 은빛 회오리(코드 초승달은 앞날로 작게 남김), 발도·종섬 끝 = 발밑 황금 착지 고리로 쓴다. 시트가 아직 안 왔으면 코드 그림으로 대신한다.
 //  R975(2026-11-13): E 늦은 일섬 피해는 hwando-ilseom-r975.js 가 있으면 넘겨받아 보스 우선·좌우 7연 다단히트로 나눈다(총합 ×0.6 그대로).
+//  R2130: 검의 길(skill-tree-r2130.js)이 있으면 배운 자리에 따라 숨·칼바람 수·거리·모양이 바뀐다(TR). 안 배웠거나 꺼져 있거나 배치·소환 몸이면 원래 값 그대로.
 //  끄기: localStorage['storyworld.r590.hwandoChain']='{"on":false}'
 (()=>{'use strict';
 if(window.__STORYWORLD_HWANDO_CHAIN_R590__)return;
-const REV='R590-hwando-chain-5',KEY='storyworld.r590.hwandoChain';
+const REV='R590-hwando-chain-6',KEY='storyworld.r590.hwandoChain';
 let on=true;try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.on===false)on=false;}catch(_){}
 const CFG=Object.freeze({sheathIdle:2,drawMult:1.4,
  windDelay:.5,windCount:2,windGap:.12,windSpread:.08,windSpeed:11,windRange:6,windRadius:.55,windMult:.4,maxBlades:6,
@@ -54,6 +55,8 @@ const SAN=(p,q)=>Math.atan2(q.y-p.y,q.x-p.x),SD=(p,q)=>Math.hypot(q.x-p.x,q.y-p.
 const PAL=Object.freeze({a:Object.freeze([214,222,234]),b:Object.freeze([244,248,255])}),GOLD=Object.freeze({a:Object.freeze([255,198,72]),b:Object.freeze([255,232,170])});
 const stats={draws:0,winds:0,blades:0,flashes:0,waves:0,finales:0,hits:0,damage:0,wallStops:0,coopSkipped:0,budgetSkips:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.message||e).slice(0,200);};
 const T=()=>typeof time==='number'?time:0;
+// R2130 검의 길: TR(이름,원래값)=배운 자리가 바꾼 값, TN(이름,…)=그 순간을 알림
+const TREE=()=>window.__STORYWORLD_SKILL_TREE_R2130__,TR=(k,d)=>{try{const t=TREE();if(!t)return d;const v=t.mod(k,d,player);return v===undefined?d:v;}catch(e){fail(e);return d;}},TN=(k,...a)=>{try{const t=TREE();return t&&typeof t[k]==='function'?t[k](...a):undefined;}catch(e){fail(e);return undefined;}};
 // 사몽 발현 배수(R571): 이 연계는 special()·story-wer 지연 밖 자체 틱에서 돌므로 사거리·반경만 직접 곱한다(쿨은 엔진 쪽이 이미 줄임 → 중복 금지). 상한(maxBlades·maxDraws)은 그대로.
 const rng=v=>{try{const g=window.__STORYWORLD_SAMONG_SURGE_R571__;const r=g?.range?Number(g.range(v)):v;return fin(r)&&r>0?Math.min(r,v*2):v;}catch(_){return v;}};
 const fin=v=>typeof v==='number'&&Number.isFinite(v);
@@ -85,9 +88,9 @@ function valid(j){return on&&isHw()&&j.room===room&&j.player===player&&(typeof z
 function strike(e,mult,base,tag,slot,id){if(!solo()){stats.coopSkipped++;return false;}if(typeof hitEnemy!=='function')return false;const dmg=base*mult;if(!(dmg>0))return false;
  if(typeof damageable3==='function'&&!damageable3(e))return false;const old=e.hp,ok=hitEnemy(e,dmg,{kind:'story-hwando-chain-r590',attackKind9:'skill',friendly:true,owner:'hero',sourceHero:'hwando',sourceSlot:slot,attackId9:'r590:'+id,r590:tag});
  if(ok&&old>e.hp){stats.hits++;stats.damage+=old-e.hp;try{if(typeof floatText==='function')floatText(Math.round(old-e.hp),e.x,e.y);}catch(_){}}return ok;}
-function segHits(a,b,radius,mult,base,tag,slot,id){const dx=b.x-a.x,dy=b.y-a.y,L2=dx*dx+dy*dy;if(!(L2>.0025))return 0;let k=0;
- for(const e of foes()){if(!(e.hp>0)||!fin(e.x)||!fin(e.y))continue;const t=clamp(((e.x-a.x)*dx+(e.y-a.y)*dy)/L2,0,1),c={x:a.x+dx*t,y:a.y+dy*t};
-  if(Math.hypot(e.x-c.x,e.y-c.y)>=radius+(e.radius||0))continue;if(!line(c,e))continue;if(strike(e,mult,base,tag,slot,id))k++;}return k;}
+function segHits(a,b,radius,mult,base,tag,slot,id,skip=null){const dx=b.x-a.x,dy=b.y-a.y,L2=dx*dx+dy*dy;if(!(L2>.0025))return 0;let k=0;
+ for(const e of foes()){if(!(e.hp>0)||!fin(e.x)||!fin(e.y)||skip?.has(e))continue;const t=clamp(((e.x-a.x)*dx+(e.y-a.y)*dy)/L2,0,1),c={x:a.x+dx*t,y:a.y+dy*t};
+  if(Math.hypot(e.x-c.x,e.y-c.y)>=radius+(e.radius||0))continue;if(!line(c,e))continue;skip?.add(e);if(strike(e,mult,base,tag,slot,id))k++;}return k;}
 // 원점에서 각도 쪽으로 벽·맵 끝 앞까지(0.1칸 걸음)
 function rayEnd(o,ang,range){const ux=Math.cos(ang),uy=Math.sin(ang);let x=o.x,y=o.y;for(let d=.1;d<=range+1e-9;d+=.1){const nx=o.x+ux*d,ny=o.y+uy*d;if(!open(nx,ny)){stats.wallStops++;break;}x=nx;y=ny;}return {x,y};}
 // ---- 일정·그림 목록 ------------------------------------------------------------------------------------------
@@ -104,25 +107,42 @@ function disarm(){try{if(typeof effects!=='undefined'&&Array.isArray(effects)){c
 function clearAll(){jobs.length=0;blades.length=0;vis.length=0;waves.clear();disarm();}
 // ---- A 납도 발검 ---------------------------------------------------------------------------------------------
 function onBasic(base,self,args){
- const can=on&&isHw()&&!egoOn()&&solo(),cd0=player?.attackCD,pre=can?engineFoe(player):null,sheathed=can&&T()-lastSwingOf()>=CFG.sheathIdle&&!(cd0>0);
- const prior=boost;if(sheathed)boost=CFG.drawMult;let r;
- try{r=base.apply(self,args);}finally{boost=prior;}
- try{if(isHw()&&!(cd0>0)&&player.attackCD>0){if(sheathed){stats.draws++;const e=pre||nearest(4),a=e?Math.atan2(e.y-player.y,e.x-player.x):aim();lastDraw={a,foe:e?.id??null};addVis({k:'draw',x:player.x,y:player.y,a,life:ready('cut')?19/18.75:.32});addVis({k:'ring',x:player.x,y:player.y,life:FRAMES/FPS*.55,size:1});}markSwing();}}catch(e){fail(e);}
+ const can=on&&isHw()&&!egoOn()&&solo(),cd0=player?.attackCD,pre=can?engineFoe(player):null,go=can&&!(cd0>0),sheathed=go&&(T()-lastSwingOf()>=TR('sheathIdle',CFG.sheathIdle)||TR('alwaysDraw',false)===true||TN('drawReady')===true),dm=sheathed?TR('drawMult',CFG.drawMult):1;
+ const prior=boost;if(sheathed)boost=dm;let r;if(go)TN('basicStart',sheathed);
+ try{r=base.apply(self,args);}finally{boost=prior;if(go)TN('basicEnd');}
+ try{if(isHw()&&!(cd0>0)&&player.attackCD>0){if(sheathed){stats.draws++;const e=pre||nearest(4),a=e?Math.atan2(e.y-player.y,e.x-player.x):aim();lastDraw={a,foe:e?.id??null};addVis({k:'draw',x:player.x,y:player.y,a,life:ready('cut')?19/18.75:.32});addVis({k:'ring',x:player.x,y:player.y,life:FRAMES/FPS*.55,size:1});if(TR('alwaysDraw',false)===true)player.attackCD*=TR('drawInterval',1);}markSwing();
+   if(go&&TREE()){const e=pre||nearest(4);TN('basicDone',{sheathed,a:e?Math.atan2(e.y-player.y,e.x-player.x):aim(),pw:power()*dm});}}}catch(e){fail(e);}
  return r;}
 // ---- Q → 은빛 검풍 -------------------------------------------------------------------------------------------
 function onSpecial(base,self,args){const cd0=player?.specialCD,r=base.apply(self,args);
  try{if(on&&isHw()&&!egoOn()&&!(cd0>0)&&player.specialCD>0){markSwing();const j=snapshot(),e=nearest(12),a=weaponAngle(e?Math.atan2(e.y-player.y,e.x-player.x):aim()),pw=power(),id='q'+(++stats.winds);
-  for(let i=0;i<CFG.windCount;i++){const off=CFG.windCount>1?(i/(CFG.windCount-1)-.5)*2*CFG.windSpread:0;
-   later(CFG.windDelay+i*CFG.windGap,j,()=>launch(player.x,player.y,a+off,pw,id+':'+i,j));}}}catch(e){fail(e);}
+  const n=TR('windCount',CFG.windCount),sp=TR('windSpread',CFG.windSpread),orb=TR('windOrbit',0);
+  for(let i=0;i<n;i++){const off=n>1?(i/(n-1)-.5)*2*sp:0;
+   later(CFG.windDelay+i*(orb>0?0:CFG.windGap),j,()=>orb>0?circle(i,n,orb,pw,id+':'+i,j):launch(player.x,player.y,a+off,pw,id+':'+i,j));}}}catch(e){fail(e);}
  return r;}
-function launch(x,y,a,pw,id,j){const ux=Math.cos(a),uy=Math.sin(a),sx=x+ux*.8,sy=y+uy*.8;if(!open(sx,sy)){stats.wallStops++;return;}
- blades.push({id,x:sx,y:sy,ux,uy,a,pw,range:rng(CFG.windRange),radius:rng(CFG.windRadius),travel:0,hit:new Set(),j,t0:T()});stats.blades++;while(blades.length>CFG.maxBlades)blades.shift();arm();}
-function stepBlades(dt){for(let i=blades.length-1;i>=0;i--){const b=blades[i];if(asOwnerR1148(b.j.player,()=>valid(b.j)&&stepBlade(b,dt))!==true)blades.splice(i,1);}}
-function stepBlade(b,dt){
- let move=CFG.windSpeed*dt,dead=false;while(move>1e-9&&!dead){const s=Math.min(.2,move);move-=s;const nx=b.x+b.ux*s,ny=b.y+b.uy*s;
-  if(!open(nx,ny)){stats.wallStops++;dead=true;break;}b.x=nx;b.y=ny;b.travel+=s;
-  for(const e of foes()){if(!(e.hp>0)||b.hit.has(e.id))continue;if(Math.hypot(e.x-b.x,e.y-b.y)<b.radius+(e.radius||0)&&line(b,e)){b.hit.add(e.id);strike(e,CFG.windMult,b.pw,'wind','q',b.id);}}
-  if(b.travel>=b.range)dead=true;}
+const trim=()=>{const m=Math.min(TR('maxBlades',CFG.maxBlades),low()?7:99);while(blades.length>m)blades.shift();};
+function launch(x,y,a,pw,id,j,o=null){const ux=Math.cos(a),uy=Math.sin(a),gap=o?.gap??.8,sx=x+ux*gap,sy=y+uy*gap;if(!open(sx,sy)){stats.wallStops++;return;}
+ blades.push({id,x:sx,y:sy,ux,uy,a,pw,mult:o?.mult??TR('windMult',CFG.windMult),range:rng(o?.range??TR('windRange',CFG.windRange)),radius:rng(CFG.windRadius),travel:0,hit:new Set(o?.hit||[]),j,t0:T(),
+  ret:o?.plain?0:TR('windReturn',0),split:o?.plain?0:TR('windSplit',0)});stats.blades++;if(!o?.plain)trim();arm();}
+// R2130 「두르는 바람」: 날아가는 대신 몸 둘레 1.7칸을 돈다. 같은 적은 0.5초에 한 번. 걷힐 때 '갈라지는 바람'을 배웠으면 바깥으로 흩어진다
+const ORB=Object.freeze({r:1.7,w:5,again:.5});
+function circle(i,n,sec,pw,id,j){if(i===0)for(let k=blades.length-1;k>=0;k--)if(blades[k].orbit&&blades[k].j.player===player)blades.splice(k,1);
+ const ph=i/n*Math.PI*2,ret=TR('windReturn',0);blades.push({id,x:player.x+Math.cos(ph)*ORB.r,y:player.y+Math.sin(ph)*ORB.r,ux:-Math.sin(ph),uy:Math.cos(ph),a:ph,pw,mult:TR('windMult',CFG.windMult)*TR('orbitMult',1),range:1e9,radius:rng(CFG.windRadius),travel:0,hit:new Set(),j,t0:T(),
+  orbit:{ph,end:T()+sec*(ret>0?1.4:1),last:new Map()},split:TR('windSplit',0)});stats.blades++;trim();arm();}
+function stepOrbit(b,born){const o=b.orbit,t=T(),a=o.ph+(t-b.t0)*ORB.w,h=b.j.player;b.x=h.x+Math.cos(a)*ORB.r;b.y=h.y+Math.sin(a)*ORB.r;b.ux=-Math.sin(a);b.uy=Math.cos(a);b.a=a+Math.PI/2;
+ for(const e of foes()){if(!(e.hp>0)||t-(o.last.get(e.id)??-9)<ORB.again)continue;if(Math.hypot(e.x-b.x,e.y-b.y)<b.radius+(e.radius||0)&&line(h,e)){o.last.set(e.id,t);strike(e,b.mult,b.pw,'orbit','q',b.id);}}
+ if(t<o.end)return true;if(b.split>0&&open(b.x,b.y))born.push([b.x,b.y,a,b.pw,b.id+'s',b.j,{plain:true,gap:0,range:3,mult:b.mult*b.split}]);return false;}
+function stepBlades(dt){const born=[];for(let i=blades.length-1;i>=0;i--){const b=blades[i];if(asOwnerR1148(b.j.player,()=>valid(b.j)&&(b.orbit?stepOrbit(b,born):stepBlade(b,dt,born)))!==true)blades.splice(i,1);}
+ for(const q of born)asOwnerR1148(q[5].player,()=>launch(...q));if(born.length)trim();}
+// R2130 「되돌아오는 바람」: 끝(또는 벽)에 닿으면 약해진 채 영웅에게 돌아오며 한 번 더 벤다
+function turnBack(b){if(!(b.ret>0)||b.back)return false;b.back=true;b.mult*=b.ret;b.range=b.travel*1.5+1;b.travel=0;b.hit.clear();return true;}
+function stepBlade(b,dt,born){
+ let move=CFG.windSpeed*dt,dead=false;while(move>1e-9&&!dead){const s=Math.min(.2,move);move-=s;
+  if(b.back){const h=b.j.player,d=Math.hypot(h.x-b.x,h.y-b.y);if(d<.5){dead=true;break;}b.ux=(h.x-b.x)/d;b.uy=(h.y-b.y)/d;}const nx=b.x+b.ux*s,ny=b.y+b.uy*s;
+  if(!open(nx,ny)){stats.wallStops++;if(!turnBack(b))dead=true;break;}b.x=nx;b.y=ny;b.travel+=s;
+  for(const e of foes()){if(!(e.hp>0)||b.hit.has(e.id))continue;if(Math.hypot(e.x-b.x,e.y-b.y)<b.radius+(e.radius||0)&&line(b,e)){b.hit.add(e.id);strike(e,b.mult,b.pw,'wind','q',b.id);
+    if(b.split>0&&!b.parted){b.parted=true;for(const d of [-.55,.55])born.push([b.x,b.y,Math.atan2(b.uy,b.ux)+d,b.pw,b.id+(d<0?'l':'r'),b.j,{plain:true,gap:0,range:3,mult:b.mult*b.split,hit:b.hit}]);}}}
+  if(b.travel>=b.range&&!turnBack(b))dead=true;}
  return !dead;}
 // ---- E → 유영 일섬 -------------------------------------------------------------------------------------------
 function onFlight(x,y,o){if(seenE.has(o.castId))return;seenE.add(o.castId);if(seenE.size>64)seenE.delete(seenE.values().next().value);
@@ -140,7 +160,10 @@ function onWave(x,y,o){let w=waves.get(o.castId);if(!w){w={n:0,done:false,a:fin(
  if(w.n>=CFG.waves){w.done=true;const j=snapshot(),pw=power(),id='r:'+o.castId,fa=w.a;
   addVis({k:'charge',x:player.x,y:player.y,a:fa,life:CFG.finaleDelay});later(CFG.finaleDelay,j,()=>finale(pw,id,fa));}}
 function finale(pw,id,fallback){const o={x:player.x,y:player.y},e=nearest(7),a=weaponAngle(e?Math.atan2(e.y-o.y,e.x-o.x):fin(fallback)?fallback:aim()),end=rayEnd(o,a,rng(CFG.finaleRange));
- stats.finales++;lastFinale={x0:o.x,y0:o.y,x1:end.x,y1:end.y,at:T()};addVis({k:'finale',a:o,b:end,life:ready('finale')?19/14:.46});addVis({k:'ring',x:end.x,y:end.y,life:FRAMES/FPS*.55,size:1.25});segHits(o,end,rng(CFG.finaleRadius),CFG.finaleMult,pw,'finale','r',id);}
+ stats.finales++;lastFinale={x0:o.x,y0:o.y,x1:end.x,y1:end.y,at:T()};addVis({k:'finale',a:o,b:end,life:ready('finale')?19/14:.46});addVis({k:'ring',x:end.x,y:end.y,life:FRAMES/FPS*.55,size:1.25});
+ const fan=TR('finaleFan',0),skip=fan>0?new Set():null;segHits(o,end,rng(CFG.finaleRadius),CFG.finaleMult,pw,'finale','r',id,skip);
+ // R2130 「세 갈래 종섬」: 좌우로 한 줄씩 더. 한 적은 한 번만 벤다
+ if(fan>0)for(const d of [-.5,.5]){const q=rayEnd(o,a+d,rng(CFG.finaleRange));addVis({k:'finale',a:o,b:q,life:ready('finale')?19/14:.46});segHits(o,q,rng(CFG.finaleRadius),CFG.finaleMult*fan,pw,'finale','r',id+(d<0?'l':'r'),skip);}}
 // ---- 그리기(R106 조각만, 실버+황금) --------------------------------------------------------------------------
 let budget=0;
 function put(S,fn){if(budget<=0){stats.budgetSkips++;return;}budget--;fn();}
@@ -174,7 +197,7 @@ function drawAll(){const S=SP();if(!S)return;const t=T(),lo=low(),u=unit(),h=H()
    if(!lo&&age<.2)put(S,()=>S.draw('flare',GOLD,q.x,q.y,h*.9,h*.9,{alpha:.65*(1-age/.2),blend:'screen'}));}}
  const tb=sheet('blade'),tw=tb?null:sheet('wind');
  for(const b of blades){const p=scr(b,.4),q=project(b.x+b.ux,b.y+b.uy),sa=Math.atan2(q.y-h*.4-p.y,q.x-p.x),w=u*(tw?.8:1.35),hh=w*.56;
-  if(tb){const kk=b.travel/(b.range||CFG.windRange),sc=h*1.1/SHEETS.blade.th;put(S,()=>strip('blade',Math.floor((t-b.t0)*FPS)%SHEETS.blade.loop,p.x,p.y,sa,sc,sc,kk>.8?1-(kk-.8)/.2:1,.35));continue;}
+  if(tb){const kk=b.orbit?clamp((t-b.orbit.end+.4)/.4,0,1)*.2+.8:b.travel/(b.range||CFG.windRange),sc=h*1.1/SHEETS.blade.th;put(S,()=>strip('blade',Math.floor((t-b.t0)*FPS)%SHEETS.blade.loop,p.x,p.y,sa,sc,sc,kk>.8?1-(kk-.8)/.2:1,.35));continue;}
   if(tw){const g=project(b.x,b.y),W=SHEETS.wind,s=W.hTiles*h/126,k=b.travel/(b.range||CFG.windRange),age=t-b.t0,fr=k>.8?Math.min(FRAMES-1,18+Math.floor((k-.8)/.2*5)):6+Math.floor(age*FPS*1.6)%12;
    put(S,()=>cell(tw,fr,g.x,g.y,W.pivot,s,1,b.ux<0));}
   put(S,()=>S.draw('slash',PAL,p.x,p.y,w,hh,{angle:sa+Math.PI/2,pivot:[.5,.82],alpha:tw?.7:.92,blend:'screen'}));
@@ -210,7 +233,9 @@ try{
  try{SP()?.warm?.(PAL,['iai-cut','slashline','slash']);SP()?.warm?.(GOLD,['iai-cut','slashline','flare']);}catch(_){}
 }catch(e){fail(e);}
 function set(v){on=v!==false;if(!on)clearAll();try{localStorage.setItem(KEY,JSON.stringify({on}));}catch(_){}return on;}
-window.__STORYWORLD_HWANDO_CHAIN_R590__=Object.freeze({revision:REV,config:CFG,on:()=>on,set,
+// R2130: 칼바람 한 장을 바로 날린다(걸음 바람·칼바람 발검). a=월드 각도
+function wind(a,k='step'){if(!on||!isHw()||egoOn()||!solo()||!fin(a))return false;launch(player.x,player.y,weaponAngle(a),power(),k+(++stats.winds),snapshot());return true;}
+window.__STORYWORLD_HWANDO_CHAIN_R590__=Object.freeze({revision:REV,config:CFG,on:()=>on,set,wind,qaWind:a=>{if(!on||!isHw())return false;launch(player.x,player.y,a,power(),'qa'+(++stats.winds),snapshot());return true;},
  inspect:()=>({revision:REV,on,stats:{...stats},lastDraw:lastDraw&&{...lastDraw},lastError,jobs:jobs.length,vis:vis.length,lastFinale:lastFinale&&{...lastFinale},
-  blades:blades.map(b=>({id:b.id,x:+b.x.toFixed(2),y:+b.y.toFixed(2),travel:+b.travel.toFixed(2),hit:[...b.hit]})),sheathed:T()-lastSwingOf()>=CFG.sheathIdle})});
+  blades:blades.map(b=>({id:b.id,x:+b.x.toFixed(2),y:+b.y.toFixed(2),travel:+b.travel.toFixed(2),hit:[...b.hit],orbit:!!b.orbit,back:!!b.back})),sheathed:T()-lastSwingOf()>=CFG.sheathIdle})});
 })();
