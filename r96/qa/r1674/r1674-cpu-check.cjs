@@ -136,6 +136,26 @@ if(src){const S=W().w.window.__STORYWORLD_REGION_SCORE_R1670__,NODES=Object.entr
   {const v=go((x,y)=>y>0?.4:.1);ok('벽: 어디나 벽이면 가장 덜 묻히는 쪽에라도 선다',!!v&&v.y<0&&v.sunk===.1,v);}
   const S=plate(3);ok('벽: 그림 판은 키가 클수록 뒤(-x-y)로 눕고 높이는 키의 0.87배를 넘지 않는다',S.length===140&&S.every(([a,b,z])=>z>0&&z<=3*.87&&Math.abs(a+b+z/Math.sqrt(3)*Math.SQRT2)<1e-9),S.slice(0,2));}
  {const g=enter('dist00',{squads:[[50,30],[30,30],[30,20],[40,44],[60,12]]});const p0=g.calls().path;g.hero(75,30);g.go(20);ok('성능: 놓은 뒤에는 길 찾기를 하지 않는다',g.calls().path-p0===0,g.calls().path-p0);ok('조형물에 순환 참조를 달지 않는다',JSON.stringify(g.run('room.props')).length>20);}
+ /* R1679 심사 권고: 가는 금기둥의 그림자가 여러 개로 갈라져 밑동에서 떨어지고, 잘린 기둥에는 그림자가 없었다 → 장치는 밑동에 붙은 한 장짜리 그림자를 쓴다(prop-shadow-r329) */
+ {ok('그림자: 장치는 한 장짜리 바닥 그림자를 청한다',enter('dist03').dev()[0]?.oneShadow===true);
+  const S329=read(C('prop-shadow-r329.js')),scene=(o={})=>{const log=[],mats=[],cuts=[],cv=function(w,h){const g={fills:0,setTransform(...m){g.m=m;mats.push([m,w,h]);},drawImage(im){cuts.push([g.globalCompositeOperation||'source-over',g.m,!!im.naturalWidth]);},fillRect(){g.fills++;},createLinearGradient:()=>({addColorStop(){}}),save(){},restore(){},beginPath(){},rect(){},clip(){},clearRect(){},getImageData:(x,y,a,b)=>({data:new Uint8ClampedArray(a*b*4)})};return{width:w,height:h,getContext:()=>o.noCanvas?null:g};};
+   let m=[1,1,0,0];const st=[],ctx={globalAlpha:1,filter:'brightness(1.2)',save(){st.push([m.slice(),ctx.globalAlpha,ctx.filter]);},restore(){[m,ctx.globalAlpha,ctx.filter]=st.pop();},translate(x,y){m=[m[0],m[1],m[2]+m[0]*x,m[3]+m[1]*y];},scale(a,b){m=[m[0]*a,m[1]*b,m[2],m[3]];},drawImage(c,x,y,w,h){log.push({k:'one',x:m[2]+m[0]*x,y:m[3]+m[1]*y,w:w*m[0],h:h*m[1],a:ctx.globalAlpha,f:ctx.filter,sc:o.cur,cw:c.width,ch:c.height});},scope(q,f){const p=o.cur;o.cur=q;try{return f();}finally{o.cur=p;}}};
+   const win={};if(o.sight)win.__STORYWORLD_SIGHT24__={enabled:true,pointVisible:()=>false};
+   const w=new Function('window','localStorage','ctx','project','OffscreenCanvas','document','readyImage','log','src',`let shadow=()=>{},drawProp=function(p){sprite(p.path,p.x*10+(p.push||0),p.y*10+(p.drop||0),p.height,{alpha:p.alpha??1});},sprite=(path,x,y,h,q)=>log.push({k:q&&q.filter==='brightness(0)'?'step':'body',x,y,h}),drawAssetFrame3=()=>{};${S329}\n;return{draw:p=>drawProp(p),api:window.__STORYWORLD_PROP_SHADOW_R329__};`)(win,{getItem:()=>null,setItem(){}},ctx,(x,y)=>({x:x*10,y:y*10}),cv,{createElement:()=>cv(1,1)},f=>o.missing?null:{image:{naturalWidth:312,naturalHeight:347},crop:o.crop||{x:138,y:16,w:78,h:331}},log,S329);
+   return{...w,log,mats,cuts,ctx,go:p=>{log.length=0;w.draw({id:'n',path:'assets/x/pillar.webp',x:30,y:40,height:122,oneShadow:true,...p});return log.slice();}};};
+  const s=scene(),up=s.go(),one=up.find(q=>q.k==='one'),K=122/331*78;
+  ok('그림자: 가는 기둥도 그림자는 하나다(계단 세 장이 아니다). 몸보다 먼저, 검게, 바닥 범위로 그린다',up.map(q=>q.k).join()==='one,body'&&one.f==='none'&&one.a>0&&one.a<=1&&one.sc?.groundAligned===true&&one.sc?.r329Shadow===true,up);
+  ok('그림자: 밑동에서 이어진다(왼쪽 끝은 밑동 왼쪽에서 8px 안, 아래 끝은 발밑에서 8px 안) — 앞으로는 눕지 않는다',one&&one.x<=300-K/2&&one.x>=300-K/2-8&&one.y+one.h>=400&&one.y+one.h<=408,one);
+  ok('그림자: 오른쪽 뒤로 눕는다(옆 키의 0.4배·위 키의 0.5배, 다른 조형물과 같은 방향)',one&&Math.abs(one.x+one.w-(300+K/2+122*.4))<=8&&Math.abs(one.y-(400-122*.5))<=8&&s.mats.some(([m])=>Math.abs(m[2]/m[3]+.8)<.02&&m[0]>0&&m[3]>0),[one,s.mats]);
+  ok('그림자: 구운 그림의 가로세로 비가 화면에서도 같다(찌그러지지 않는다)',one&&Math.abs(one.w/one.h-one.cw/one.ch)<.03,one);
+  const cut=s.go({push:41,path:'assets/x/cut.webp',height:75});ok('그림자: 옆으로 비켜 그리는 잘린 기둥에도 그림자가 붙고 몸을 따라간다',cut.map(q=>q.k).join()==='one,body'&&cut[0].x>300+41-75-30&&cut[0].x<341&&cut[0].x+cut[0].w>341,cut);
+  const low=s.go({push:41,drop:4,path:'assets/x/cut.webp',height:75});ok('그림자: 엔진이 몸을 몇 px 내려 그려도 그림자는 그 발밑에 붙는다',low.map(q=>q.k).join()==='one,body'&&Math.abs(low[0].y-cut[0].y-4)<1e-6&&Math.abs(low[0].x-cut[0].x)<1e-6,low);
+  {const c=scene();c.go();const last=c.cuts.at(-1);ok('그림자: 몸이 가리는 곳은 파내어, 밑동 가장자리에서 몸과 그림자가 톱니로 섞이지 않는다',last?.[0]==='destination-out'&&last[2]&&last[1][0]===1&&last[1][2]===0&&last[1][3]===1,c.cuts);}
+  const n=s.mats.length;s.go();s.go({x:31});ok('그림자: 한 번 구운 그림은 다시 굽지 않는다',n>0&&s.mats.length===n);
+  ok('그림자: 흐려진 장치는 그림자도 옅다',s.go({alpha:.4})[0]?.a<one?.a*.6);
+  ok('그림자: 표시하지 않은 조형물은 예전 세 장 그대로다',s.go({oneShadow:undefined}).map(q=>q.k).join()==='step,step,step,body'&&s.go({oneShadow:undefined,push:41}).map(q=>q.k).join()==='body');
+  ok('그림자: 굽지 못하면 예전 세 장으로 그린다',scene({noCanvas:true}).go().map(q=>q.k).join()==='step,step,step,body');
+  ok('그림자: 시야 밖이거나 그림자를 끄면 그리지 않는다',scene({sight:true}).go().map(q=>q.k).join()==='body'&&(s.api.set(false),s.go().map(q=>q.k).join()==='body')&&(s.api.set(true),s.go().length===2)&&!s.api.inspect().stats.errors,s.api.inspect().lastError);}
  ok('설정 창에 끄는 칸을 단다',/addToggle/.test(src)&&/길 위의 장치/.test(src));ok('새 키를 만들지 않는다',!/addEventListener\(\s*['"]key/.test(src));}
 {let fail=0;for(const c of checks){if(!c.p)fail++;console.log((c.p?'PASS ':'FAIL ')+c.n+(c.p||c.d===undefined?'':' '+JSON.stringify(c.d).slice(0,420)));}
  console.log(`R1674 ${checks.length-fail}/${checks.length} 통과`);process.exit(fail?1:0);}

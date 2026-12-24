@@ -74,7 +74,7 @@ function place(st){const r=st.r,L=r.exploration,en=L?.entry||r.r72Entry||st.from
   for(const far of dr&&statues(r).length?[STATUE,3.2,0]:[0]){at=pick(st.way,g,{free:isFree,open,sunk,keep:far?[...keep,...statues(r).map(e=>({x:e.x,y:e.y,min:far}))]:keep,tall,half:Math.min(66,tallNess*(roomy?1:.46)),reach:Math.max(104,tallNess+20),draw:DRAW[st.node.effect],ahead:dr?14:0,deep:dr?4:0,/* 꿈의 벽은 높아 두 칸 앞의 벽도 장치를 가린다 */foes:foes.filter(e=>e.spawnState==='active')});if(at)break;}}
  if(!at)return;
  st.s=at.s;st.before=given?given.before:st.node.before||'assets/'+st.node.art+'.webp';st.after=given?typeof given.after==='string'?given.after:null:st.node.after||(AFTER[r.id]&&!dr?pathOf(AFTER[r.id]):null);for(const f of [st.before,st.after])if(f)image(f);
- st.prop={id:'r1674:node:'+idOf(r),x:at.x,y:at.y,height:Number(given?.h)>0?Number(given.h):tallNess,solid:false,visible:true,autoTargetEligible6:false,r1674Node:true,r412Wall:1,r412Face:1};pin(st.prop);r.props.push(st.prop);st.state='up';stats.placed++;}
+ st.prop={id:'r1674:node:'+idOf(r),x:at.x,y:at.y,height:Number(given?.h)>0?Number(given.h):tallNess,solid:false,visible:true,autoTargetEligible6:false,r1674Node:true,oneShadow:true,r412Wall:1,r412Face:1};pin(st.prop);r.props.push(st.prop);st.state='up';stats.placed++;}
 /* 벽 정리(R113·R412)는 벽 가까운 조형물의 그림만 따로 옮긴다. 장치는 이름표·화살표·맞는 자리가 그림과 같아야 하므로 '그림의 자리'를 늘 제 자리로 못박는다(흔들릴 때도 함께 움직인다) */
 function pin(p){const at={get x(){return p.x;},get y(){return p.y;}};Object.defineProperty(p,'r111To',{value:at,configurable:true});}
 function image(p){try{const v=typeof readyImage==='function'?readyImage(p):null;if(v&&v.ready!==false&&v.image)return true;}catch(_){}try{if(typeof addImage==='function')addImage(p,'R1674 길 위의 장치');}catch(_){}return false;}

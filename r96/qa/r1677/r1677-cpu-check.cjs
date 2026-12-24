@@ -51,6 +51,12 @@ for(const f of FORMS){const errs=[];for(const N of [1,2,3,4,6,8,10,12,14])for(co
 const sig=f=>p.wave(f,12,{k:0,r0:8.5}).map(q=>q.a.toFixed(1)+','+q.b.toFixed(1)).sort().join(' ');ok('모양마다 실제 자리가 다르다',new Set(FORMS.filter(f=>f!=='mix').map(sig)).size===FORMS.length-1);
 ok('번갈아(mix)는 무리마다 다른 모양이다',new Set([0,1,2,3].map(k=>JSON.stringify(p.wave('mix',12,{k,r0:8.5})))).size===4);
 const S=(f,N=12)=>p.wave(f,N,{k:0,r0:8.5});
+// R1679 심사 권고: 맘몬의 금고 몹은 몸이 커서 1.6칸으로는 한 덩어리로 읽힌다 → 그 구역의 행렬만 간격을 벌린다. 다른 행렬 구역은 그대로다
+{const g=(N,gap)=>p.wave('rank',N,{k:0,r0:8.5,gap}),W=g(9,2.2),nearest=l=>Math.min(...l.flatMap((q,i)=>l.slice(i+1).map(v=>Math.hypot(q.a-v.a,q.b-v.b))));
+ ok('행렬: 간격을 주면 앞뒤·좌우가 그만큼 벌어지고 세 줄 세 칸은 그대로다',Math.abs(nearest(W)-2.2)<1e-9&&new Set(W.map(q=>q.a.toFixed(2))).size===3&&new Set(W.map(q=>q.b.toFixed(2))).size===3,W);
+ ok('행렬: 간격을 주지 않으면 예전 자리 그대로다',[1,3,8,12,14].every(N=>JSON.stringify(g(N))===JSON.stringify(S('rank',N))&&JSON.stringify(g(N,1.6))===JSON.stringify(S('rank',N)))&&(N=>Math.abs(nearest(S('rank',N))-1.6)<1e-9)(9));
+ ok('행렬: 수가 많아도 앞뒤 깊이 6칸을 넘지 않고, 이상한 간격은 예전 값으로 본다',[10,12,14].every(N=>{const a=g(N,2.2).map(q=>q.a);return Math.max(...a)-Math.min(...a)<=6+1e-9;})&&[0,-1,NaN,'x',null].every(v=>JSON.stringify(g(8,v))===JSON.stringify(S('rank',8))));
+ ok('행렬: 간격을 벌린 곳은 맘몬의 금고뿐이다',Object.entries(D.zones).filter(([,z])=>z.opt?.gap).map(([k,z])=>k+' '+z.opt.gap).join()==='RC-5 2.2');}
 ok('가로줄은 옆으로 넓고, 한 줄은 앞뒤로 길다',(()=>{const w_=l=>Math.max(...l.map(q=>q.b))-Math.min(...l.map(q=>q.b)),d=l=>Math.max(...l.map(q=>q.a))-Math.min(...l.map(q=>q.a));return w_(S('row',8))>d(S('row',8))*3&&d(S('file',6))>w_(S('file',6))*3;})());
 ok('마주 선 두 줄은 양쪽에 반반이다',S('face').filter(q=>q.b>5).length===6&&S('face').filter(q=>q.b<-5).length===6);
 ok('둘레는 네 사분면에 모두 있다',new Set(S('ring').map(q=>(q.a>0?1:0)+(q.b>0?2:0))).size===4);
