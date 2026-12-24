@@ -34794,8 +34794,8 @@
     },
     {
       "path": "assets/r1590/kair02-arbelia-tampered.glb",
-      "bytes": 1210316,
-      "sha256": "eace8b479a4e95afef6e5eebf7967374ae04f5907c244f620a1e2329110cd695"
+      "bytes": 1210268,
+      "sha256": "cd036cdd2a5a39fdec61e761b22f4e1cd6a85efdbfd472cdf8dab0ad5d1d7a42"
     },
     {
       "path": "assets/r1590/kair03-siren-mor.glb",
@@ -96404,7 +96404,7 @@
     }
   ],
   "fileCount": 19280,
-  "totalBytes": 2616129093,
+  "totalBytes": 2616129045,
   "webHTMLSha256": "181bf4e434d3da11c5ca82835485eef5c4513b780cc7e1377b27167f7a7149ee",
   "largest": [
     {

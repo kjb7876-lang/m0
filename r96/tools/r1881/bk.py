@@ -34,7 +34,7 @@ class Boss:
             for P in s.m.J.get(v,{}).get('wipe',()):im[...,3]*=PC.poly(P,im.shape[:2])<.5   # 원화에 남은 배경 찌꺼기(네모·다각형)를 지운다
             q=getattr(s.m,'SPECK',0)   # 몸에서 떨어진 작은 부스러기(이 넓이 아래)를 지운다
             if q:
-                l9,n9=nd.label(im[...,3]>40,np.ones((3,3)));w9=np.r_[1e9,nd.sum(np.ones_like(l9),l9,range(1,n9+1))]<q
+                l9,n9=nd.label(im[...,3]>getattr(s.m,'SPECKT',40),np.ones((3,3)));w9=np.r_[1e9,nd.sum(np.ones_like(l9),l9,range(1,n9+1))]<q
                 if w9.any():im[...,3]*=~nd.binary_dilation(w9[l9],iterations=3)|(l9>0)&~w9[l9]
             s.pic[v]=GC.bleed(im)
         return s.pic[v]
