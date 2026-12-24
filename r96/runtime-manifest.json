@@ -38624,8 +38624,8 @@
     },
     {
       "path": "assets/r2011/ep1b05-crimson-heel-blade.glb",
-      "bytes": 194316,
-      "sha256": "e93dd87563c32c0ed1b6b11386ba9988219e8c6672d9db2b0063de0848bd7359"
+      "bytes": 194420,
+      "sha256": "3ee9d5b8ca986119849675a5e31e8e7c8dc791098c1f530bff0cad10b92fedca"
     },
     {
       "path": "assets/r2012/ep1b05-lipstick-bullet.glb",
@@ -38634,8 +38634,8 @@
     },
     {
       "path": "assets/r2013/ep1b06-banknote-blade.glb",
-      "bytes": 463572,
-      "sha256": "facefa6d009d3d755530be5c681d84dd6a741cf263a5d5cd56ec5d95f80be450"
+      "bytes": 457804,
+      "sha256": "056158b4d4b880da4582af927fcf246460e32157d6aad06597f1c63a41957543"
     },
     {
       "path": "assets/r2014/ep1b06-stuffed-fox-demon.glb",
@@ -91454,8 +91454,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 75481,
-      "sha256": "cd40c50736c89d4698c1ff3291669f9da23a536674e74569ab430abb0fd76eb3"
+      "bytes": 76422,
+      "sha256": "3fc05de7d3005745d2fb7af358a8faec5e3d68a02f47e686679615ee5c62b506"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -93364,7 +93364,7 @@
     }
   ],
   "fileCount": 18672,
-  "totalBytes": 2544777044,
+  "totalBytes": 2544772321,
   "webHTMLSha256": "8277ebb5fb8a7a0e22caad6475dea0bff37fbd8b5834b89fec2c4384585028e5",
   "largest": [
     {

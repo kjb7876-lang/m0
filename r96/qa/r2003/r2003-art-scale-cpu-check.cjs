@@ -1,0 +1,14 @@
+// R2001~R2030 크기 검사: 새 3D 의 크기를 '처음 본 2D 그림의 키'가 아니라 2D 원화의 비율(1 m = 원화 px 화소, 칸 512)로 정한다.
+//  예전 길은 처음 본 방향의 그림 키에 몸을 맞추고 방향마다 다시 재서, 옆으로 긴 몹이 돌 때마다 커졌다 작아졌다 했다.
+const fs=require('fs'),vm=require('vm'),path=require('path'),assert=require('assert');const CS=path.resolve(__dirname,'../../client-source')+'/',src=fs.readFileSync(CS+'mob-3d-hf-r1410.js','utf8');
+let n=0;const ok=(c,m)=>{assert.ok(c,m);n++;},near=(a,b,m)=>ok(Math.abs(a-b)<1e-9*Math.max(1,Math.abs(b)),m+' '+a+' ≈ '+b);
+const win={},ctx={window:win,navigator:{},location:{search:''},room:{id:'ep1b05',layer:'STORY',enemies:[]},player:{x:0,y:0},time:1,settings:{},matchMedia:()=>({matches:false}),console,performance:{now:()=>1},requestAnimationFrame:()=>1,setInterval:()=>({unref(){}}),setTimeout,localStorage:{getItem:()=>null,setItem(){}},fetch:()=>new Promise(()=>{}),URL,WeakSet,WeakMap};vm.createContext(ctx);vm.runInContext(src,ctx);const A=win.__STORYWORLD_MOB3D_R1410__;
+const rows=[...src.match(/const NEW3D=\{([\s\S]*?)\n\};/)[1].matchAll(/^\s*(\w+):\{(.*)\}/gm)].map(m=>({k:m[1],r:+(m[2].match(/assets\/r(\d+)\//)||[])[1],px:+(m[2].match(/\bpx:(\d+)/)||[])[1]||0,eye:+(m[2].match(/\beye:(\d+)/)||[])[1]}));
+const mine=rows.filter(v=>v.r>=2001&&v.r<=2030&&v.r!==2002);ok(mine.length>=17,'내 몹 '+mine.length);
+ok(typeof A.artScale==='function'&&typeof A.sizeOf==='function','크기 함수가 있음');
+const P=(tile,zoom)=>({projection:{tile,zoom,worldToScreen:(x,y,h)=>({x:0,y:-(h+x*.4+y*.4)*tile*zoom})}});
+for(const v of mine){ok(v.px>=120&&v.px<=260,v.k+' 원화 배율 '+v.px);const s=A.artScale(v.k,2.5);near(s,2.5*v.px/512/Math.cos(v.eye*Math.PI/180),v.k+' 배율');near(A.artScale(v.k,5),2*s,v.k+' 2D 가 두 배면 두 배');
+ for(const z of [.6,1,1.8])for(let y=-Math.PI;y<Math.PI;y+=.37)near(A.sizeOf({kind:v.k,yaw:y,cellU:2.5,target:80,x:0,y:0,h:0},P(48,z)),s,v.k+' 돌아도 줌을 바꿔도 같은 크기');near(A.sizeOf({kind:v.k,yaw:1,cellU:2.5,grow:1.6,target:80},P(48,1)),1.6*s,v.k+' 커진 몹');}
+for(const bad of [0,-1,NaN,undefined,null,Infinity])ok(!(A.artScale(mine[0].k,bad)>0),'2D 를 못 쟀으면 예전 길 '+bad);
+for(const v of rows.filter(v=>!v.px))ok(!(A.artScale(v.k,2.5)>0),'원화 배율을 안 적은 몹은 예전 그대로 '+v.k);for(const k of ['rootTracker','bossOrgan','없는것'])ok(!(A.artScale(k,2.5)>0),'다른 몹은 예전 그대로 '+k);
+console.log('R2003 art-scale cpu-check PASS',n);

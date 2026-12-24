@@ -1030,6 +1030,7 @@ jobs:
           node r96/qa/r2002/r2002-cpu-check.cjs
           node r96/qa/r2003/r2003-cpu-check.cjs
           node r96/qa/r2003/r2003-handoff-cpu-check.cjs
+          node r96/qa/r2003/r2003-art-scale-cpu-check.cjs
           node r96/qa/r2004/r2004-cpu-check.cjs
           node r96/qa/r2005/r2005-cpu-check.cjs
           node r96/qa/r2006/r2006-cpu-check.cjs
