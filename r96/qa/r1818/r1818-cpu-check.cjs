@@ -3,12 +3,12 @@
 //  그냥 달릴 때: 굳음 0~33ms, 활주 83~150ms(두 발이 다 뜨는 정상 구간). 고치기 전: 때린 직후 걸으면 굳음 최대 367ms, 활주 최대 600ms(fail-first.txt).
 //  먼저 python3 scripts/build-r96.py 로 site 를 만든 뒤: node r96/qa/r1818/r1818-cpu-check.cjs   (R1818_SRC=<예전 파일 폴더> 로 실패를 다시 볼 수 있다)
 'use strict';
-const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),{run,measure,snap,ALL,NEW,V,pick,ROOT}=require('./sim.cjs');
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),{run,measure,snap,ALL,NEW,OLD,V,pick,ROOT}=require('./sim.cjs');
 let fail=0,n=0;const ok=(c,m,x)=>{n++;console.log((c?'ok  ':'FAIL')+' '+m+(x===undefined?'':' '+JSON.stringify(x)));if(!c)fail++;};
 const T=.5,GO=[V,0],fr=(t,fps)=>Math.round(t*fps),GLIDE=200,SNAP=45;
 // 굳음 허용: 60fps 에서 3장면, 느린 화면에서는 2장면까지(잰 값이 장면 단위라서)
 const STUCK=fps=>Math.max(50,Math.ceil(2e3/fps));
-const judge=(rows,fps)=>{const m=measure(rows,fps),s=snap(rows,fps);return {bad:m.stuck>STUCK(fps)||m.glide>GLIDE||s.max>SNAP,굳음:m.stuck,활주:m.glide,꺾임:s.max};};
+const judge=(rows,fps,SN=SNAP)=>{const m=measure(rows,fps),s=snap(rows,fps);return {bad:m.stuck>STUCK(fps)||m.glide>GLIDE||s.max>SN,굳음:m.stuck,활주:m.glide,꺾임:s.max};};
 (async()=>{
  for(const id of ALL){
   for(const fps of [60,30,20]){
@@ -26,9 +26,15 @@ const judge=(rows,fps)=>{const m=measure(rows,fps),s=snap(rows,fps);return {bad:
    const r=await run(id,60,(t,i)=>({attack:i===fr(T,60),move:t>=T+.1&&t<T+.7?GO:null}),2.4),a=r.slice(-20);let v=0;for(let i=1;i<a.length;i++)for(const k of 'LR')v=Math.max(v,Math.hypot(a[i].feet[k][0]-a[i-1].feet[k][0],a[i].feet[k][2]-a[i-1].feet[k][2])*60);ok(v<.35,`${id} 멈추면 발도 멈춤(발 빠르기 m/초)`,+v.toFixed(2));}
  }
  for(const id of NEW){
-  for(const fps of [60,30,20])for(const s of ['Q','W','E','R'])for(const d of [0,.1,.25]){const r=judge(await run(id,fps,(t,i)=>({skill:i===fr(T,fps)?s:null,move:i>=fr(T+d,fps)?GO:null}),1.8),fps);ok(!r.bad,`${id} ${fps}fps ${s} 쓰고 ${d*1e3}ms 뒤 이동: 다리가 바로 달림`,r);}
-  for(const s of ['Q','W','E','R']){const r=await run(id,60,(t,i)=>({skill:i===fr(T,60)?s:null,move:t>=T?GO:null}),1.2),k=r.filter(q=>q.t>=T+.03&&q.t<T+.3).map(q=>q.kind);ok(k.length>10&&k.every(q=>q===`skill:${s}+run`),`${id} 걸으며 ${s}: 상체는 기술을 그대로 끝까지, 다리는 달리기`,[...new Set(k)]);
+  for(const fps of [60,30,20])for(const s of ['Q','W','E','R'])for(const d of id==='slayer'&&s==='R'&&fps===60?[0,.1,.25,.5,.8]:[0,.1,.25]){const r=judge(await run(id,fps,(t,i)=>({skill:i===fr(T,fps)?s:null,move:i>=fr(T+d,fps)?GO:null}),d>.3?2.4:1.8),fps,id==='slayer'&&s==='R'?60/* 제자리에서 돌기만 해도 46도: 다리가 몸과 함께 초당 900도 넘게 돈다 */:SNAP);ok(!r.bad,`${id} ${fps}fps ${s} 쓰고 ${d*1e3}ms 뒤 이동: 다리가 바로 달림`,r);}
+  for(const s of ['Q','W','E','R']){const r=await run(id,60,(t,i)=>({skill:i===fr(T,60)?s:null,move:t>=T?GO:null}),1.2),k=r.filter(q=>q.t>=T+.03&&q.t<T+.3).map(q=>q.kind);const body=id==='slayer'&&s==='R';/* 슬레이어 R 은 몸째 세 바퀴 도는 기술(R1608): 걸어도 풀리지 않고, 다리는 돌면서 딛는다(굳음·활주는 위에서 잰다) */ok(k.length>10&&k.every(q=>q===`skill:${s}`+(body?'':'+run')),`${id} 걸으며 ${s}: ${body?'온몸이 끝까지 돈다':'상체는 기술을 그대로 끝까지, 다리는 달리기'}`,[...new Set(k)]);
    const z=await run(id,60,(t,i)=>({skill:i===fr(T,60)?s:null}),1.0);ok(z.filter(q=>q.t>T+.03&&q.t<T+.3).every(q=>q.kind===`skill:${s}`),`${id} 제자리 ${s} 는 예전처럼 온몸으로`);}
+  // 달리다가 기술: 도는 기술에서 상체가 하체와 반 바퀴 어긋나도 허리가 한 장면에 뒤집히지 않고, 발이 공중에서 땅으로 뚝 떨어지지 않는다
+  for(const s of ['Q','W','E','R']){let w=0,y=0,at=null;for(const u of [0,.05,.1,.15,.2,.25,.3,.35,.4]){const r=await run(id,60,(t,i)=>({skill:i===fr(.6+u,60)?s:null,move:GO}),1.9);for(let i=2;i<r.length;i++){const a=r[i].waist,b=r[i-1].waist,g=2*Math.acos(Math.min(1,Math.abs(a.reduce((x,v,k)=>x+v*b[k],0))))*180/Math.PI;if(g>w){w=g;at=[u,+(r[i].t-.6-u).toFixed(2)];}for(const k of 'LR')y=Math.max(y,Math.abs(r[i].feet[k][1]-r[i-1].feet[k][1]));}}
+   ok(w<45&&y<.2,`${id} 달리다가 ${s}: 허리가 뒤집히지 않고(한 장면 45도 안) 발이 뚝 떨어지지 않음(20cm 안)`,{허리:+w.toFixed(0),때:at,발:+y.toFixed(2)});}
+  for(const fps of [60,30,20]){// 막기(D): 막은 채 걸을 수 있다 → 상체는 막고 다리는 달린다
+   for(const [nm,f] of [['막은 채 걷기 시작',(t,i)=>({guard:t>=T,move:i>=fr(T+.2,fps)?GO:null})],['달리다가 막기',(t,i)=>({guard:t>=1,move:t>=T?GO:null})],['막기를 풀고 계속 달리기',(t,i)=>({guard:t>=T&&t<1,move:t>=.7?GO:null})]]){const r=judge(await run(id,fps,f,1.8),fps);ok(!r.bad,`${id} ${fps}fps ${nm}: 다리가 바로 달림`,r);}}
+  {const r=await run(id,60,(t,i)=>({guard:t>=T,move:t>=.8&&t<1.3?GO:null}),2),at=t=>r[fr(t,60)].kind;ok(at(.7)==='guard:Guard'&&at(1.1)==='guard:Guard+run'&&at(1.8)==='guard:Guard',`${id} 막는 자세는 걷는 동안에도, 멈춘 뒤에도 그대로`,[at(.7),at(1.1),at(1.8)]);}
   const dance=judge(await run(id,60,(t,i)=>({dance:t>=T&&t<1.7,attack:t>=T&&t<1.7&&(i-fr(T,60))%14===0,cd:.24,move:t>=T?GO:null}),2.2),60);ok(!dance.bad,`${id} 군무 중에 걸어도 다리가 달림`,dance);
  }
  // 게임 값 읽기(R1600 연결): 군무 걸음, 길 꺾임
@@ -41,8 +47,19 @@ const judge=(rows,fps)=>{const m=measure(rows,fps),s=snap(rows,fps);return {bad:
   const s=seq({moving:true,onRoute:true},{moving:false,onRoute:false});ok(!s[1].moving,'마지막 점에 닿으면 바로 멈춤');
   const h=seq({moving:true,onRoute:true},...Array(12).fill({moving:false,onRoute:true}));ok(!h[h.length-1].moving,'길이 남았어도 실제로 멈춰 있으면(0.2초) 달리지 않음');
   const st=seq({moving:false,onRoute:true});ok(!st[0].moving,'걷기 전에는 길만 있다고 달리지 않음');}
+ // 길을 따라 걷는 중(공격키를 누른 채이거나 길을 새로 짠 때) 길 점에 닿은 한 틱: 엔진은 그 틱에 '멈춤'을 알린다. 엔진의 실제 걷는 줄 + R1268 로 본다
+ {const html=fs.readFileSync(path.join(ROOT,'r96/runtime-text/index.html'),'utf8'),a=html.indexOf('if(Math.hypot(v.x,v.y)<.01&&route.length){'),e='player.moving=Math.hypot(v.x,v.y)>0;',line=html.slice(a,html.indexOf(e,a)+e.length);if(a<0)throw Error('엔진 걷는 줄 없음');
+  const game=()=>{const g={console,Math,JSON,Object,Number,String,Map,Set,Array,localStorage:{getItem:()=>null,setItem(){}},document:{readyState:'complete'},addEventListener(){},setInterval:()=>0,clearInterval(){},time:0,log:[],room:{enemies:[]},player:{hero:'ego',x:0,y:0,moving:false,attackCD:0,hp:100}};g.window=g;vm.createContext(g);
+   vm.runInContext(`var route=[],SPEED=${V},HOLD=false,v;const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),norm=(x,y)=>{const l=Math.hypot(x,y)||1;return{x:x/l,y:y/l};},moveActor=(p,x,y)=>{p.x+=x;p.y+=y;};function basicAttack(){if(player.attackCD>0)return;player.attackCD=.3;log.push({t:time,left:route.length});}
+    function tick(dt){time+=dt;player.attackCD=Math.max(0,player.attackCD-dt);v={x:0,y:0};${line}if(player.moving)moveActor(player,v.x*SPEED*dt,v.y*SPEED*dt);if(HOLD)basicAttack();}`,g);vm.runInContext(fs.readFileSync(pick('still-attack-r1268.js'),'utf8'),g);return g;};
+  const pts='[1,0,2,0,3,1,4,1,4,2,5,3,6,3,7,2,8,2,9,2,10,3,11,3]',walk=(dt,hold)=>{const g=game(),rows=[];vm.runInContext(`HOLD=${!!hold};{const q=${pts};for(let i=0;i<q.length;i+=2)route.push({x:q[i],y:q[i+1]});}`,g);for(let i=0;i<Math.round(4/dt);i++){const x=g.player.x,y=g.player.y;vm.runInContext(`tick(${dt})`,g);rows.push({d:[(g.player.x-x)/dt,(g.player.y-y)/dt],on:g.player.moving,left:g.route.length});}return{g,rows};};
+  const w=walk(1/60),on=w.rows.filter(q=>q.left>0);ok(on.length>80&&on.every(q=>q.on),'길이 남은 동안은 이동 중 표시가 한 틱도 안 끊김',{틱:on.length,끊김:on.filter(q=>!q.on).length});
+  ok(!w.rows[w.rows.length-1].on&&!w.rows.find(q=>q.left===0).on,'마지막 점에 닿은 틱에 바로 멈춤');
+  const h=walk(1/60,true);ok(h.g.log.length>0&&h.g.log.every(q=>q.left===0),'공격키를 누른 채 길을 가도 길 중간에서 공격이 끼어들지 않고, 다 가면 바로 나감',h.g.log.slice(0,4));
+  // 그 신호로 예전 몸을 움직이면 서기 자세가 걷기에 섞여 들지 않는다
+  for(const id of OLD.filter(q=>!q.startsWith('old:')))for(const fps of [60,30]){const q=walk(1/fps).rows,r=await run(id,fps,(t,i)=>{const s=q[i-fr(.4,fps)];return s?{move:s.on||s.left||Math.hypot(...s.d)>1?s.d:null,signal:s.on}:{};},1.9),m=Math.max(...r.filter(x=>x.t>.75&&x.v>1).map(x=>x.idle));ok(m<.02,`${id} ${fps}fps 길을 따라 걷는 동안 서기 자세가 섞이지 않음`,+m.toFixed(2));}}
  // 연결
- for(const f of ['hero-walk-3d-r1310.js','hero-rig-r1600.js','hero-motion-r1600.js']){const a=fs.readFileSync(path.join(ROOT,'r96/client-source',f));ok(a.equals(fs.readFileSync(path.join(ROOT,'r96/runtime-text',f))),'배포 사본 같음 '+f);}
+ for(const f of ['hero-walk-3d-r1310.js','hero-rig-r1600.js','hero-motion-r1600.js','still-attack-r1268.js']){const a=fs.readFileSync(path.join(ROOT,'r96/client-source',f));ok(a.equals(fs.readFileSync(path.join(ROOT,'r96/runtime-text',f))),'배포 사본 같음 '+f);}
  ok(/qa\/r1818\/r1818-cpu-check\.cjs/.test(fs.readFileSync(path.join(ROOT,'.github/workflows/pages.yml'),'utf8')),'배포 검사 목록에 있음');
  console.log(JSON.stringify({n,fail}));process.exitCode=fail?1:0;
 })().catch(e=>{console.log('FAIL',e);process.exitCode=1;});

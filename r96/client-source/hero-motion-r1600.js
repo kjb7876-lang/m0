@@ -9,7 +9,7 @@
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_HERO_R1600__)return;
 const REV='R1600-hero-3',KEY='storyworld.r1600.heroes',API='__STORYWORLD_HWANDO3D_R1302__',LAYER=2,BODY_H=1.75;
-const MODELS=Object.freeze({slayer:Object.freeze({glb:'assets/r1600/slayer-3d.glb',motion:'assets/r1600/slayer-motion.bin'}),seoha:Object.freeze({glb:'assets/r1600/seoha-3d.glb',motion:'assets/r1600/seoha-motion.bin'}),neon:Object.freeze({glb:'assets/r1600/neon-3d.glb',motion:'assets/r1600/neon-motion.bin'}),michaela:Object.freeze({glb:'assets/r1600/michaela-3d.glb',motion:'assets/r1600/michaela-motion.bin'}),lauren:Object.freeze({glb:'assets/r1600/lauren-3d.glb',motion:'assets/r1600/lauren-motion.bin'})});
+const MODELS=Object.freeze({slayer:Object.freeze({glb:'assets/r1600/slayer-3d.glb',motion:'assets/r1600/slayer-motion.bin'}),seoha:Object.freeze({glb:'assets/r1600/seoha-3d.glb',motion:'assets/r1600/seoha-motion.bin'}),neon:Object.freeze({glb:'assets/r1600/neon-3d.glb',motion:'assets/r1600/neon-motion.bin'}),michaela:Object.freeze({glb:'assets/r1600/michaela-3d.glb',motion:'assets/r1600/michaela-motion.bin'}),lauren:Object.freeze({glb:'assets/r1600/lauren-3d.glb',motion:'assets/r1600/lauren-motion.bin'}),hunter:Object.freeze({glb:'assets/r1600/hunter-3d.glb',motion:'assets/r1600/hunter-motion.bin'})});
 const G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}},fin=Number.isFinite,clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const stats={routed:0,fellBack:0,mounted:0,frames:0,cleared:0,events:{},errors:0};let lastError=null;
@@ -63,7 +63,7 @@ function sense(M,s){const n0=M.n,fresh=!M.seen||s.now<M.now-1e-6||s.hero!==M.her
   // 기본 공격
   const w=s.swing&&(s.swing.hero===undefined||s.swing.hero===s.hero)?s.swing:null,press=w&&w.at!==M.swingAt&&s.now-w.at<.3;
   const synced=w&&(s.now<=w.at+w.lead+.10||fin(w.hitAt)&&s.now-w.hitAt<.06);
-  if(press){M.swingAt=w.at;M.attack={id:++M.n,lead:w.lead,cd:M.cd||s.interval||.6,at:w.at,hit:false};}
+  if(press){M.swingAt=w.at;M.attack={id:++M.n,lead:w.lead,cd:w.cd||M.cd||s.interval||.6,at:w.at,hit:false};}
   else if(!synced&&s.attackAnim>p.attackAnim+.005){const step=s.now-(M.riseAt??-9);M.riseAt=s.now;M.attack={id:++M.n,lead:s.dancing?DANCE_LEAD:ATTACK_LEAD,cd:s.dancing?clamp(step,.14,.40):s.attackCD>.12?s.attackCD:M.cd||s.interval||.6,at:s.now,hit:true};}
   if(w&&M.attack&&!M.attack.hit&&M.attack.at===w.at&&fin(w.hitAt)){/* 닿은 순간: 이번 획의 실제 간격을 안다. 진짜 맞혔을 때만 멈칫한다 */M.attack.hit=true;if(s.attackCD>0){M.cd=clamp(s.now-w.at+s.attackCD,.16,3);M.attack.cd=M.cd;}if(w.target)M.attack.hold=HOLD;}
   // 맞음: 적 반대쪽으로. 연달아 맞아도 몸이 떨지 않게 .3초에 한 번
@@ -83,6 +83,10 @@ function clearFeet(list,hero,at){if(!Array.isArray(list)||!hero||!at)return list
     if(c.kind==='stroke'&&o.id==='scene'&&near(c,.8,.4)){out.push({...c,order:LOOK().ORDER.ring,owner:{...o,kind:'contact',groundAligned:true,x:hero.x,y:hero.y}});continue;}}}
   out.push(c);}return out;}
 
+// 활 영웅(헌터)은 누른 순간 당기기 시작해 놓는 순간 화살이 난다. 그 두 때는 활 순환(R1364)이 정하므로 거기서 읽어 다른 영웅의 '누름~닿음'과 같은 꼴로 바꾼다.
+// 기술을 쓰려고 당긴 것과 화살 없는 당김은 기본 공격이 아니다. 놓는 순간 간격이 이미 정해져 있어 함께 넘긴다
+function bowSwing(cycle,cd){const l=cycle&&cycle.lead;return l&&!l.skill&&l.shots>0&&fin(l.req)&&fin(l.rel)?{at:l.req,lead:l.rel-l.req,hero:'hunter',cd:fin(cd)&&cd>.12?cd:null}:null;}
+
 // ── 게임 값 읽기 ──
 const host=()=>{const r=window.__STORYWORLD_PHASE1__?.controller?.state?.three;return r?.scene&&r?.T&&r?.projection?r:null;};
 const P=()=>G(()=>player,null),clock=()=>{const t=G(()=>time,NaN);return fin(t)?t:performance.now()/1000;};
@@ -94,7 +98,7 @@ const OWNED={michaela:['__STORYWORLD_MICHAELA_R247__','w','e'],gunner:['__STORYW
 function ownReady(p,s,now){const o=OWNED[p.hero];if(!o||!o.includes(s,1)||P()!==p)return null;const v=G(()=>{const m=window[o[0]];return m&&m.on()?+m.remain(s):NaN;},NaN);return fin(v)?v>0?now+v:0:null;}
 function snapshot(p,id,now){const r=p.storyWER?.ready||{},k=s=>ownReady(p,s,now)??(+r[p.hero+':'+s]||0),v=n=>+p[n]||0;
  return{hero:id,now,x:+p.x,y:+p.y,hp:+p.hp,moving:!!p.moving,onRoute:G(()=>p===player&&route.length>0,false),guard:!!p.guard,attackAnim:v('attackAnim'),attackCD:v('attackCD'),skillAnim:v('skillAnim'),specialCD:v('specialCD'),blinkCD:v('blinkCD'),dashAnim:v('dashAnim'),hurtAnim:v('hurtAnim'),ready:{w:k('w'),e:k('e'),r:k('r')},
-  swing:G(()=>window.__STORYWORLD_HIT_SYNC_R1552__.swing(),null)||null,dancing:G(()=>window.__STORYWORLD_DANCES_R74__.moving(p),false)===true,interval:G(()=>HEROES[p.hero].interval,.6),foe:()=>nearest(p),threat:()=>!!nearest(p,WARY),casts:()=>lastCast(p,now)};}
+  swing:(p.hero==='hunter'?bowSwing(G(()=>window.__STORYWORLD_HUNTER_CYCLE_R1364__.inspect(),null),v('attackCD')):G(()=>window.__STORYWORLD_HIT_SYNC_R1552__.swing(),null))||null,dancing:G(()=>window.__STORYWORLD_DANCES_R74__.moving(p),false)===true,interval:G(()=>HEROES[p.hero].interval,.6),foe:()=>nearest(p),threat:()=>!!nearest(p,WARY),casts:()=>lastCast(p,now)};}
 // 기술이 겨눈 쪽(세계 각). 게임이 남긴 시전 기록의 표적, 없으면 화면 조준
 function skillAim(p,at){const a=G(()=>window.__STORYWORLD_CURRENT_HERO__.actions(p),null)||[];for(let i=a.length-1;i>=0;i--){const r=a[i];if(r.state!=='skill'||Math.abs(r.at-at)>.1)continue;if(r.target&&fin(r.target.x+r.target.y)){const x=r.target.x-r.origin.x,y=r.target.y-r.origin.y;if(Math.hypot(x,y)>.05)return Math.atan2(y,x);}break;}
  const v=G(()=>storyAim22(),NaN);return fin(v)?v:null;}
@@ -146,6 +150,8 @@ function step(scene){let g=null;for(const o of scene.children)if(o.visible&&/^r1
  catch(e){fail(e);if(++A.bad>=5){A.dead=true;leave(A);}}}
 // 그 영웅의 새 몸이 지금 화면에 있는가(공격 내딛기 덧댐이 물러날 때 씀)
 const ownHero=id=>!!shown&&!shown.dead&&shown.id===id&&shown.g.visible;
+// 활 영웅의 시위 가운데와 발 자리(세계 좌표): 화살 꼬리가 여기서 나간다(활 순환 R1364 가 화면 자리로 바꿔 쓴다)
+const nock=()=>{const A=shown,i=A&&A.look.rig.ix.Nock,r=host();if(!r||i===undefined||!ownHero(A.id))return null;const T=r.T,a=new T.Vector3().setFromMatrixPosition(A.look.bones[i].matrixWorld),o=A.model.getWorldPosition(new T.Vector3());return{T,anchor:a.toArray(),origin:o.toArray()};};
 
 // 그리기 명령에서 내 발밑 손보기: 공용 3D 영웅(R1302)이 감싼 바깥에 한 번만 서고, 밑 함수의 표식은 그대로 옮긴다(서로 다시 감싸며 쌓이지 않게)
 const wrapped=new WeakSet();
@@ -156,7 +162,7 @@ if(on)try{wrapFetch();wrapApi();}catch(e){fail(e);}
 let hooked=null;
 if(on)(function tick(){try{const r=host();if(r&&r.scene!==hooked){const scene=r.scene,prev=scene.onBeforeRender;
   scene.onBeforeRender=function(...a){try{prev?.apply(this,a);}finally{try{step(scene);}catch(e){fail(e);}}};hooked=scene;}if(r)wrapCommands(r);}catch(e){fail(e);}requestAnimationFrame(tick);})();
-window.__STORYWORLD_HERO_R1600__=Object.freeze({revision:REV,on:()=>on,heroes:()=>Object.keys(MODELS),set:v=>{G(()=>localStorage.setItem(KEY,v?'on':'off'));return !!v;},own,ownHero,motion:id=>files[id]?.phase==='new'?files[id].motion:null,actor:()=>shown,
- pure:Object.freeze({route,memory,sense,servedApi,clearFeet,HOLD}),
+window.__STORYWORLD_HERO_R1600__=Object.freeze({revision:REV,on:()=>on,heroes:()=>Object.keys(MODELS),set:v=>{G(()=>localStorage.setItem(KEY,v?'on':'off'));return !!v;},own,ownHero,nock,motion:id=>files[id]?.phase==='new'?files[id].motion:null,actor:()=>shown,
+ pure:Object.freeze({route,memory,sense,bowSwing,servedApi,clearFeet,HOLD}),
  inspect:()=>({revision:REV,on,hooked:!!hooked,files:Object.fromEntries(Object.entries(files).map(([k,v])=>[k,v.phase])),actor:shown?{id:shown.id,...shown.look.rig.state,yaw:+shown.I.yaw.toFixed(3),off:+shown.off.toFixed(3),speed:+shown.look.rig.root.speed.toFixed(2),half:half()}:null,...stats,events:{...stats.events},lastError})});
 })();

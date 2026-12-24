@@ -13,7 +13,7 @@ if(host.__STORYWORLD_HERO_LOOK_R1600__)return;
 const {min,max,hypot,exp,PI}=Math,clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const HEROES=Object.freeze({
  slayer:Object.freeze({rim:[.99,.55,.50],ink:[.075,.028,.030],pale:[.80,.66,.56],glow:[1.25,.16,.12],edge:[1,.88,.78],cool:[.13,.17,.25],lit:[1.13,1.08,1.02],shade:[.60,.55,.62],lift:.30,sat:1.04,
-  trail:Object.freeze({r0:.78,r1:1.46,dark:[.30,.01,.02],main:[.90,.06,.08],hot:[1,.82,.70],life:.13,a:.60})}),
+  trail:Object.freeze({r0:.78,r1:1.46,dark:[.30,.01,.02],main:[.90,.06,.08],hot:[1,.82,.70],life:.13,a:.60}),body:Object.freeze({regrip:.115})}),
  // 윤서하: 크림색 긴 외투, 푸른 시계 후광(#78CEFF). 밝은 천이 허옇게 뜨지 않게 밝은 쪽을 눌러 둔다
  seoha:Object.freeze({rim:[.62,.80,.98],ink:[.040,.036,.060],pale:[.34,.47,.62],glow:[.47,.81,1.],cool:[.12,.20,.30],lit:[1.04,1.02,1.00],shade:[.56,.56,.68],lift:.20,sat:1.06,rimK:.36,crown:.34,air:.75/* 긴 머리·후광이 등에 드리운 붙박이 그늘은 머리가 움직이면 어긋난다 → 밝은 외투에서는 거의 뺀다 */,trail:null,tower:Object.freeze({crown:0,rim:[.45,.72,1.],lit:[.76,.72,.67],shade:[.32,.30,.37]})}),
  // 네온: 검은 찢긴 옷과 창날의 청록 번개(#34E6C4). 창은 손안에서 미끄러지므로 궤적은 창날 길이만큼만
@@ -23,7 +23,9 @@ const HEROES=Object.freeze({
   michaela:Object.freeze({rim:[.98,.66,.82],ink:[.052,.030,.046],pale:[.80,.56,.68],glow:[1.25,.34,.72],gem:.9,cool:[.17,.17,.28],lit:[1.00,.985,.985],shade:[.55,.55,.66],lift:.20,sat:1.06,rimK:.34,crown:.32,trail:null,wand:true,turn:1.25,body:Object.freeze({coat:Object.freeze({stiff:[200,150,120,100],g:6.4})})/* 두꺼운 외투: 밑단이 안으로 말리지 않고 치마폭처럼 벌어진다 */,reach:[-.20,.58],tower:Object.freeze({crown:0,rim:[.95,.50,.72],lit:[.74,.70,.71],shade:[.32,.29,.36]})}),
   // 라우렌: 자주색 긴 외투와 강철 판금, 보랏빛 룬 건틀릿과 창날(#C8A0DF). 넓게 베는 창이라 궤적을 조금 길게 남긴다
   lauren:Object.freeze({rim:[.80,.64,1.],ink:[.042,.026,.054],pale:[.70,.57,.82],glow:[.66,.27,1.18],gem:.9,edge:[.95,.88,1.],blade:[.76,.86,1.02,1.18],cool:[.14,.14,.26],lit:[1.10,1.06,1.06],shade:[.56,.54,.66],lift:.26,sat:1.06,rimK:.44,crown:.30,
-   trail:Object.freeze({r0:.62,r1:1.16,dark:[.07,.01,.16],main:[.50,.17,.94],hot:[.95,.86,1.],life:.14,a:.60}),body:Object.freeze({coat:Object.freeze({stiff:[260,220,200,180],g:9,cone:[46,28,24,20]})/* 빳빳한 긴 외투: 엉덩이께에서 부풀지 않고 밑단까지 곧게 퍼진다. 앞자락이 옆으로 누우면 둥근 막대처럼 보여 들리는 각을 줄임 */}),tower:Object.freeze({crown:0,lift:.18,rim:[.62,.42,.98],lit:[1.00,.96,.97],shade:[.44,.42,.52]})})});
+   trail:Object.freeze({r0:.62,r1:1.16,dark:[.07,.01,.16],main:[.50,.17,.94],hot:[.95,.86,1.],life:.14,a:.60}),body:Object.freeze({coat:Object.freeze({stiff:[260,220,200,180],g:9,cone:[46,28,24,20]})/* 빳빳한 긴 외투: 엉덩이께에서 부풀지 않고 밑단까지 곧게 퍼진다. 앞자락이 옆으로 누우면 둥근 막대처럼 보여 들리는 각을 줄임 */}),tower:Object.freeze({crown:0,lift:.18,rim:[.62,.42,.98],lit:[1.00,.96,.97],shade:[.44,.42,.52]})}),
+  // 헌터: 검은 가죽과 핏빛 문양(#E0202C), 왼손의 긴 활. 활은 베는 날이 아니라 궤적이 없다. 휘는 활은 몸과 같은 뼈대의 메시라 따로 돌리지 않는다
+  hunter:Object.freeze({rim:[.98,.60,.55],ink:[.050,.024,.028],pale:[.96,.88,.78]/* 핏빛 이펙트 속에서 몸이 묻히지 않게 바깥 테는 상아색 */,glow:[1.25,.16,.14],gem:.9,cool:[.13,.16,.24],lit:[1.20,1.09,1.05],shade:[.58,.55,.64],lift:.36,sat:1.24,rimK:.46,crown:.42,trail:null,body:Object.freeze({flow:true,regrip:.05,near:.30,coat:Object.freeze({stiff:[200,150,120,100],g:6.4})}),tower:Object.freeze({crown:0,lift:.20,rim:[.98,.40,.38],lit:[1.02,.98,.96],shade:[.44,.42,.50]})})});
 // 본편 카메라 쪽(세계 축): 위로 30도, 대각선 45도
 const ISO=Object.freeze([Math.cos(PI/6)*Math.SQRT1_2,.5,Math.cos(PI/6)*Math.SQRT1_2]);
 const VS=`#include <common>
@@ -124,10 +126,11 @@ const unitOf=m=>1/(Math.abs(m.scale.y)||1);
 // 먹선 껍질: 화면에서 px 만큼 부풀린 뒷면. 갈라진 꼭짓점은 같은 자리끼리 법선을 합쳐 틈이 없다
 // three 는 뒷면 재질(FLIP_SIDED)에서 법선을 한 번 뒤집는다 → 되돌려야 선이 몸 바깥으로 간다(안 그러면 둘레가 끊기고 옷 안자락이 까맣게 덮임)
 // push: 껍질을 카메라에서 이만큼(모델 길이) 뒤로 물린다. 앞뒤가 그보다 벌어진 자리에만 몸 안쪽 선이 생겨 잔주름마다 선이 서지 않는다
-const SVS=(px,push,unit=1)=>`#include <common>
+// r16Out.w: 가는 부분(시위 1, 화살 .5)은 선을 줄인다. 시위 둘레에 선이 다 붙으면 멀리서 굵은 막대로 보인다
+const SVS=(px,push,unit=1,slim=1)=>`#include <common>
 #include <skinning_pars_vertex>
-attribute vec3 r16Out;uniform vec2 uPx;
-void main(){vec3 objectNormal=r16Out;
+attribute vec4 r16Out;uniform vec2 uPx;
+void main(){vec3 objectNormal=r16Out.xyz;
 #include <skinbase_vertex>
 #include <skinnormal_vertex>
 #include <defaultnormal_vertex>
@@ -138,12 +141,16 @@ void main(){vec3 objectNormal=r16Out;
 transformedNormal=-transformedNormal;
 #endif
 vec2 q=(projectionMatrix*vec4(transformedNormal,0.)).xy/uPx;float L=length(q);
-gl_Position.xy+=(L>1e-5?q/L*min(1.,L*1e3):vec2(0.))*uPx*${px.toFixed(3)}*gl_Position.w;vec4 deep=projectionMatrix*vec4(mvPosition.xyz+(isOrthographic?vec3(0.,0.,-1.):normalize(mvPosition.xyz))*${(push*unit).toFixed(5)}*length(modelViewMatrix[1].xyz),1.);gl_Position.z=deep.z/deep.w*gl_Position.w;}`;
-function outNormals(T,g){if(g.attributes.r16Out)return;const p=g.attributes.position,n=g.attributes.normal,N=p.count,I=p.isInterleavedBufferAttribute,B=I?p.data.array:p.array,st=I?p.data.stride:p.itemSize,of=I?p.offset:0,small=B instanceof Int16Array||B instanceof Uint16Array,at=new Map(),id=new Uint32Array(N),sum=new Float64Array(N*3);let k=0;
+gl_Position.xy+=(L>1e-5?q/L*min(1.,L*1e3):vec2(0.))*(1.-${slim.toFixed(2)}*r16Out.w)*uPx*${px.toFixed(3)}*gl_Position.w;vec4 deep=projectionMatrix*vec4(mvPosition.xyz+(isOrthographic?vec3(0.,0.,-1.):normalize(mvPosition.xyz))*${(push*unit).toFixed(5)}*length(modelViewMatrix[1].xyz),1.);gl_Position.z=deep.z/deep.w*gl_Position.w;}`;
+// 뼈 이름으로 가는 부분을 찾는다: 이어진 조각 가운데 시위 뼈에 매인 꼭짓점이 있으면 그 조각 전체(끝은 활대 뼈에 매여 있다)
+function slender(mesh,id,k){const B=mesh.skeleton?.bones,J=mesh.geometry.attributes.skinIndex,W=mesh.geometry.attributes.skinWeight,ix=mesh.geometry.index;if(!B||!J||!W||!ix)return null;const at=n=>B.findIndex(b=>b.name===n),nock=at('Nock'),arrow=at('Arrow');if(nock<0)return null;
+ const up=Int32Array.from({length:k},(_,i)=>i),find=i=>{while(up[i]!==i)i=up[i]=up[up[i]];return i;},w=new Float32Array(k);for(let i=0;i<ix.count;i+=3){const a=find(id[ix.getX(i)]);up[find(id[ix.getX(i+1)])]=a;up[find(id[ix.getX(i+2)])]=a;}
+ for(let i=0;i<id.length;i++)if(W.getX(i)>.5){const b=J.getX(i),v=b===nock?1:b===arrow?.5:0;if(v){const r=find(id[i]);w[r]=max(w[r],v);}}return i=>w[find(id[i])];}
+function outNormals(T,mesh){const g=mesh.geometry;if(g.attributes.r16Out)return;const p=g.attributes.position,n=g.attributes.normal,N=p.count,I=p.isInterleavedBufferAttribute,B=I?p.data.array:p.array,st=I?p.data.stride:p.itemSize,of=I?p.offset:0,small=B instanceof Int16Array||B instanceof Uint16Array,at=new Map(),id=new Uint32Array(N),sum=new Float64Array(N*3);let k=0;
  for(let i=0;i<N;i++){const a=i*st+of,h=small?((B[a]+65536)*131072+B[a+1]+65536)*131072+B[a+2]+65536:B[a]+','+B[a+1]+','+B[a+2];let j=at.get(h);if(j===undefined){j=k++;at.set(h,j);}id[i]=j;sum[j*3]+=n.getX(i);sum[j*3+1]+=n.getY(i);sum[j*3+2]+=n.getZ(i);}
- const o=new Int8Array(N*4);for(let i=0;i<N;i++){const j=id[i]*3,f=127/(hypot(sum[j],sum[j+1],sum[j+2])||1);o[i*4]=Math.round(sum[j]*f);o[i*4+1]=Math.round(sum[j+1]*f);o[i*4+2]=Math.round(sum[j+2]*f);}
+ const thin=slender(mesh,id,k),o=new Int8Array(N*4);for(let i=0;i<N;i++){const j=id[i]*3,f=127/(hypot(sum[j],sum[j+1],sum[j+2])||1);o[i*4]=Math.round(sum[j]*f);o[i*4+1]=Math.round(sum[j+1]*f);o[i*4+2]=Math.round(sum[j+2]*f);if(thin)o[i*4+3]=Math.round(thin(i)*127);}
  g.setAttribute('r16Out',new T.BufferAttribute(o,4,true));}
-function shell(T,mesh,U,rgb,px,order,push,name){outNormals(T,mesh.geometry);const m=new T.ShaderMaterial({side:T.BackSide,uniforms:{uPx:U.uPx,uC:{value:V3(T,rgb)},uA:{value:1}},vertexShader:SVS(px,push,unitOf(mesh)),fragmentShader:`uniform vec3 uC;uniform float uA;
+function shell(T,mesh,U,rgb,px,order,push,name,slim=1){outNormals(T,mesh);const m=new T.ShaderMaterial({side:T.BackSide,uniforms:{uPx:U.uPx,uC:{value:V3(T,rgb)},uA:{value:1}},vertexShader:SVS(px,push,unitOf(mesh),slim),fragmentShader:`uniform vec3 uC;uniform float uA;
 vec3 dec(vec3 c){return mix(pow((c+.055)/1.055,vec3(2.4)),c/12.92,vec3(lessThanEqual(c,vec3(.04045))));}
 void main(){gl_FragColor=vec4(dec(uC),uA);
 #include <colorspace_fragment>
@@ -219,18 +226,18 @@ function mount(T,model,motionBuf,id,opt={}){const cfg=HEROES[id],RIG=host.__STOR
  // 뼈: 순서와 쉬는 자세는 동작 파일에 적힌 것을 쓴다(그 사이 예전 믹서가 뼈를 움직였어도 상관없다)
  const have=new Map();for(const m of skins)for(const b of m.skeleton.bones)have.set(b.name,b);const def=motion.def,bones=def.names.map(n=>have.get(n));if(bones.some(b=>!b))throw Error('R1600 bones');
  const rig=RIG.create(def,motion,opt.rig||cfg.body||{}),U=uniforms(T,cfg,opt.tune),mats=[],shells=[],sources=[],swords=[],held=rig.ix.Weapon!==undefined,armed=held&&!!cfg.trail,wand=held&&!!cfg.wand,touch=armed||wand?contactAxes(RIG,motion):null;
- for(const m of meshes){m.frustumCulled=false;m.userData.r1055Skip=m.userData.r451=true;const src=Array.isArray(m.material)?m.material[0]:m.material;if(opt.half)for(const k of ['map','emissiveMap','roughnessMap'])halve(src[k]);const mat=opt.over?src.clone():src;sources.push(src);if(opt.over){/* 받은 재질은 공용 3D 영웅이 장면마다 투명도·줄을 고쳐 적으므로 그대로 두고, 내 복사본을 입힌다 */m.material=mat;m.renderOrder=ORDER.body;}dress(mat,U,m.isSkinnedMesh||wand?0:m.scale.x,unitOf(m));mat.transparent=!!opt.over;mat.depthWrite=true;mats.push(mat);shells.push(shell(T,m,U,cfg.ink,1.35,-1,.024,'r1305-ink-shell'),...(opt.pale===false||!m.isSkinnedMesh?[]:[shell(T,m,U,cfg.pale,2.25,-2,.096,'r1600-pale-shell')]));if(!m.isSkinnedMesh)for(const o of [m,...shells.slice(-1)])swords.push([o,o.quaternion.clone()]);}
+ for(const m of meshes){m.frustumCulled=false;m.userData.r1055Skip=m.userData.r451=true;const src=Array.isArray(m.material)?m.material[0]:m.material;if(opt.half)for(const k of ['map','emissiveMap','roughnessMap'])halve(src[k]);const mat=opt.over?src.clone():src;sources.push(src);if(opt.over){/* 받은 재질은 공용 3D 영웅이 장면마다 투명도·줄을 고쳐 적으므로 그대로 두고, 내 복사본을 입힌다 */m.material=mat;m.renderOrder=ORDER.body;}dress(mat,U,m.isSkinnedMesh||wand?0:m.scale.x,unitOf(m));mat.transparent=!!opt.over;mat.depthWrite=true;mats.push(mat);shells.push(shell(T,m,U,cfg.ink,1.35,-1,.024,'r1305-ink-shell'),...(opt.pale===false||!m.isSkinnedMesh?[]:[shell(T,m,U,cfg.pale,2.25,-2,.096,'r1600-pale-shell',.75)]));if(!m.isSkinnedMesh)for(const o of [m,...shells.slice(-1)])swords.push([o,o.quaternion.clone()]);}
  const trail=armed?makeTrail(T,cfg.trail,meshes[0].layers.mask):noTrail(T),shade=opt.over||opt.light?makeShade(T,rig,cfg,opt.light||LIGHT,meshes[0].layers.mask):null,b0=[0,0,0],b1=[0,0,0],p1=[0,0,0];const spin=new T.Quaternion(),yAxis=new T.Vector3(0,1,0),TURN=cfg.turn||PI/6,SLEW=PI*2.8,ex=[0,0,0],ez=[0,0,0];let now=0,glow=0,last=null,lastStroke='';
  // 칼 면을 보는 쪽으로: 가장 넓게 보이는 각까지, 30도 안에서, 부드럽게
  const face=(dt,s)=>{let a=0;const on=wand&&s.kind!=='dead'||s.kind==='attack'||s.kind==='skill'&&s.clip!=='Dash'||s.kind==='guard'||s.kind==='rec'||s.kind==='idle'&&s.clip!=='calm';if(on){const V=self.view,n=s.kind==='attack'&&s.t<s.lead-.08?touch[s.stroke]:null,X=n?n[0]:ex,Z=n?n[1]:ez,c=n?Math.cos(rig.root.yaw):1,d=n?Math.sin(rig.root.yaw):0,C=[c*V[0]-d*V[2],V[1],d*V[0]+c*V[2]],kx=X[0]*C[0]+X[1]*C[1]+X[2]*C[2],kz=Z[0]*C[0]+Z[1]*C[1]+Z[2]*C[2];a=Math.atan2(kx,kz);if(a>PI/2)a-=PI;else if(a<-PI/2)a+=PI;if(Math.abs(a)>1.40&&a*self.turn<0)a=-a;a=clamp(a,-TURN,TURN);}
   const d=a-self.turn;self.turn+=clamp(d*(1-exp(-dt*24)),-SLEW*dt,SLEW*dt);if(Math.abs(self.turn)<1e-4&&!on)self.turn=0;spin.setFromAxisAngle(yAxis,self.turn);for(const [o,q] of swords)o.quaternion.copy(q).multiply(spin);};
  // 흐려질 때: 몸의 깊이만 먼저 그려, 외투 너머로 다리·안감이 겹쳐 비치지 않고 몸이 한 장으로 옅어진다
- let veils=null;const veil=on=>{if(!on&&!veils)return;veils||=meshes.map((o,i)=>{const m=dress(mats[i].clone(),U,o.isSkinnedMesh||wand?0:o.scale.x,unitOf(o));m.colorWrite=false;m.depthWrite=m.transparent=true;m.opacity=1;m.userData={r1600:true,r1305Ink:true};const v=o.isSkinnedMesh?new T.SkinnedMesh(o.geometry,m):new T.Mesh(o.geometry,m);v.name='r1600-depth-veil';if(o.isSkinnedMesh){v.bind(o.skeleton,o.bindMatrix);v.bindMode=o.bindMode;}v.frustumCulled=v.castShadow=v.receiveShadow=false;v.position.copy(o.position);v.quaternion.copy(o.quaternion);v.scale.copy(o.scale);v.renderOrder=o.renderOrder-3;v.layers.mask=o.layers.mask;v.userData.r1055Skip=v.userData.r451=true;o.parent.add(v);if(!o.isSkinnedMesh)swords.push([v,(swords.find(s=>s[0]===o)||[0,o.quaternion])[1].clone()]);return v;});for(const v of veils)v.visible=on;};
+ let veils=null;const veil=on=>{if(!on&&!veils)return;veils||=meshes.map((o,i)=>{const m=dress(mats[i].clone(),U,o.isSkinnedMesh||wand?0:o.scale.x,unitOf(o));m.colorWrite=false;m.depthWrite=m.transparent=true;m.opacity=1;m.userData={r1600:true,r1305Ink:true};const v=o.isSkinnedMesh?new T.SkinnedMesh(o.geometry,m):new T.Mesh(o.geometry,m);v.name='r1600-depth-veil';if(o.isSkinnedMesh){v.bind(o.skeleton,o.bindMatrix);v.bindMode=o.bindMode;}v.frustumCulled=v.castShadow=v.receiveShadow=false;v.position.copy(o.position);v.quaternion.copy(o.quaternion);v.scale.copy(o.scale);v.renderOrder=o.renderOrder-3;v.layers.mask=o.layers.mask;v.userData.r1055Skip=v.userData.r451=true;o.parent.add(v);if(!o.isSkinnedMesh)swords.push([v,(swords.find(s=>s[0]===o)||[0,o.quaternion])[1].clone()]);return v;});for(const v of veils){v.visible=on;/* 탑 카메라가 옅어질 때마다 영웅 안 모든 재질의 깊이 쓰기를 끈다 */if(on)v.material.depthWrite=v.material.transparent=true;}};
  const self={id,rig,meshes,shells,mats,sources,uniforms:U,trail,shade,cfg,bones,turn:0,view:[...ISO],
   // 뼈 값 옮기기. 뿌리(root)는 묶음 안에서 그대로 두고 회전·자리는 묶음(group)이 맡는다
-  apply(){const {LQ,LT}=rig;for(let i=0;i<bones.length;i++){const b=bones[i],k=i*4,j=i*3;b.quaternion.set(LQ[k],LQ[k+1],LQ[k+2],LQ[k+3]);b.position.set(LT[j],LT[j+1],LT[j+2]);}},
+  apply(){const {LQ,LT}=rig;for(let i=0;i<bones.length;i++){const b=bones[i],k=i*4,j=i*3;b.quaternion.set(LQ[k],LQ[k+1],LQ[k+2],LQ[k+3]);b.position.set(LT[j],LT[j+1],LT[j+2]);}if(rig.bow)bones[rig.ix.Arrow].scale.setScalar(rig.bow.arrow?1:1e-4);/* 메긴 화살은 시위를 쥔 동안만 보인다(날아가는 화살은 게임이 그린다) */},
   // 한 장면: I 는 계산기 입력(세계 자리는 모델 크기 1 기준)
-  update(dt,I){rig.step(dt,I);self.apply();now+=dt;const s=rig.state,act=s.kind==='attack'||(s.kind==='skill'&&s.clip!=='Dash');
+  update(dt,I){if(rig.bow)I.view=self.view;/* 활은 보는 쪽에 맞춰 기울인다 */rig.step(dt,I);self.apply();now+=dt;const s=rig.state,act=s.kind==='attack'||(s.kind==='skill'&&s.clip!=='Dash');
    if(!armed){/* 맨손: 이어 쏘기는 닿는 순간 앞뒤로, 기술은 손이 빠른 동안 밝아진다 */let g=0;if(s.kind==='attack'){const u=s.t-s.lead;g=u<0?clamp(1+u/.10,0,1):exp(-u/.10);}else if(act&&dt>0){for(const a of rig.arms){rig.at(a.h,null,b0);const q=a.was||(a.was=[...b0]);g=max(g,clamp((hypot(b0[0]-q[0]-I.x+(a.ox??I.x),b0[1]-q[1],b0[2]-q[2]-I.z+(a.oz??I.z))/dt-2)/7,0,1));a.was=[...b0];a.ox=I.x;a.oz=I.z;}}
     if(!act)for(const a of rig.arms)a.was=null;if(wand){swordAxes(rig,ex,ez);face(dt,s);}glow+=(g-glow)*(1-exp(-dt*(g>glow?30:5)));U.uGlow.value=(opt.glowBase??.82)+.10*Math.sin(now*2.1)+.85*glow;shade?.fit(rig.root.y||0);return self;}
    rig.blade(b0,cfg.trail.r0);rig.blade(b1,cfg.trail.r1);

@@ -1322,6 +1322,12 @@ jobs:
           node r96/qa/r1604/r1604-cpu-check.cjs
           # R1606 weapons stay in the hands of every rebuilt 3D hero through long frame gaps
           node r96/qa/r1606/r1606-grip-cpu-check.cjs
+          # R1605 hunter 3D body, recurve bow drawn by the string hand, thigh quiver and half coat
+          node r96/qa/r1605/r1605-cpu-check.cjs
+          # R1608: 슬레이어 두 손 달리기, 제자리 세 바퀴 회전 베기, 탑에서 옅어질 때 겹쳐 비침
+          node r96/qa/r1608/r1608-cpu-check.cjs
+          node r96/qa/r1608/r1608-spin-check.cjs
+          node r96/qa/r1608/r1608-veil-check.cjs
       - name: Check R1580 hwando 3D body walks on its own ankles with the existing footwork (real GLB replay, no extra foot sliding)
         run: node r96/qa/r1580/r1580-walk-check.cjs
       - name: Check R1590 fallen angel knight new 3D shows by default with the one 2D/3D key, keeps 2D while loading and on slow devices, and hits in sync
