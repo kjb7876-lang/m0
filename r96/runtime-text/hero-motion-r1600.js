@@ -138,7 +138,7 @@ function step(scene){let g=null;for(const o of scene.children)if(o.visible&&/^r1
   g.rotation.y=A.set=yaw;g.updateMatrixWorld(true);moveSpirit(A,false);A.spirit?.updateMatrixWorld(true);
   const tm=A.look.trail.mesh,k=g.scale.y||1;if(tm.parent!==scene)scene.add(tm);tm.layers.mask=1<<LAYER;tm.scale.setScalar(k);tm.position.set(g.position.x-A.I.x*k,g.position.y-A.I.y*k,g.position.z-A.I.z*k);tm.updateMatrixWorld(true);
   const fm=A.look.shade.mesh;if(fm.parent!==scene)scene.add(fm);fm.visible=true;fm.layers.mask=1<<LAYER;fm.scale.setScalar(k);fm.position.set(g.position.x,g.position.y+SHADE_Y,g.position.z);fm.updateMatrixWorld(true);
-  const q=r.projection,px=k*BODY_H*q.tile*q.zoom*Math.sqrt(1.5);A.look.screen(q.width,q.height,clamp(px/200,.55,1.6));A.look.fade(A.look.sources[0].opacity);/* 공용 3D 영웅이 제 재질에 적은 투명도를 따른다 */A.look.uniforms.uTone.value.w=g.position.y;A.bad=0;}
+  const q=r.projection,px=k*BODY_H*q.tile*q.zoom*Math.sqrt(1.5);A.look.screen(q.width,q.height,clamp(px/200,.80,1.6)/* 작은 화면에서도 먹선이 한 픽셀은 되게 */);A.look.fade(A.look.sources[0].opacity);/* 공용 3D 영웅이 제 재질에 적은 투명도를 따른다 */A.look.uniforms.uTone.value.w=g.position.y;A.bad=0;}
  catch(e){fail(e);if(++A.bad>=5){A.dead=true;leave(A);}}}
 // 그 영웅의 새 몸이 지금 화면에 있는가(공격 내딛기 덧댐이 물러날 때 씀)
 const ownHero=id=>!!shown&&!shown.dead&&shown.id===id&&shown.g.visible;
