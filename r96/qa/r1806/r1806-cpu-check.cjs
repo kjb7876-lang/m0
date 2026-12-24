@@ -23,7 +23,7 @@ function world({mode='on',room,duel=null,webdriver=false,overlays=false,coarse=f
   draw(e,src='assets/x/none.webp'){room.enemies.push(e);const f=raf.splice(0);f.forEach(g=>g());const at=fetched.length;three.commands.render([{kind:'image',key:'k'+e.id,sourcePath:src,owner:{kind:'enemy',id:'enemy:'+e.id,x:0,y:0,boss:!!e.boss,alive:true},style:{globalAlpha:1},order:1}]);return fetched.slice(at);}};}
 
 const GLB='assets/r1806/dist00-root-retainer.glb',OLD='assets/r1312/mob-root-bound-guard-3d.glb',SHA='a0c044ae0f416c49227d9de92c54181e78a6625e019287ac23ddb8f915590e5c';
-const GLB2='assets/r1807/dist00-erosion-sentry.glb',NAME2='악마화 나무의 침식 근위',ART2='assets/r1395/046-dist00-demon-tree-erosion-sentry/walk_side6.webp',FILES=[[GLB,SHA],[GLB2,'613255b7d2b160eaf58fdea3171f7f1c9fcb47ec29e53624848fd64c52e000e2']];
+const GLB2='assets/r1807/dist00-erosion-sentry.glb',NAME2='악마화 나무의 침식 근위',ART2='assets/r1395/046-dist00-demon-tree-erosion-sentry/walk_side6.webp',FILES=[[GLB,SHA],[GLB2,'b7d609edd2776981fff1bf3d57a13da06ab677c9a06a37e738df111fcf105c77']];
 const ART='assets/r1452/01-rootbound-retainer-memory/walk_side6.webp',GHOUL='assets/m/root-bound-ghoul-1.webp',NAME='뿌리에 묶인 근위의 기억';
 (async()=>{
 // ① 파일(두 근위 모두)

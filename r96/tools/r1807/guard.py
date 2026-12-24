@@ -100,7 +100,7 @@ for i,(o,l) in enumerate(((-.045,.17),(-.015,.20),(.018,.19),(.048,.15))):
     p=wR+hd*.03+X*o;root([p,p+hd*.07+V(o*.3,0,.022),p+hd*.13+V(o*.2,0,.030),p+hd*l+V(0,-.012,-.028)],[.026,.027,.021,.004],{'handR':1.}.copy and (lambda t:{'handR':1.}),280+i,nu=6,nv=11,tag='claw',wob=.002,paint=Paint('claw',len_=.2,wid=.06,around=1,grain=.08,line=.4,gain=1.05))
 p=wR+hd*.02+V(.045,0,.01);root([p,p+V(.035,-.04,.045),p+V(.030,-.09,.085)],[.022,.020,.004],lambda t:{'handR':1.},288,nv=8,tag='claw',wob=.002,paint=Paint('claw',len_=.2,wid=.06,around=1,gain=1.05))
 # ================= 어깨 껍질 덮개 =================
-def cowl(pr,W,seed,nu=17,nv=13,jag=.34,tag='cowl',g=1.):
+def cowl(pr,W,seed,nu=17,nv=13,jag=.34,tag='cowl',g=1.,fr=.6):
     """pr: 줄마다 (u=0,.5,1) 세 점. 어깨에서 솟아 꼭대기를 넘고 뒤·바깥으로 처진다"""
     r=np.random.RandomState(seed);Q=np.array(pr,float);us=np.linspace(0,1,nu);L=np.stack([cat(q,us*2) for q in Q]);jj=1-jag*r.rand(nu);jj[1::2]*=.80;jj[0]*=.9;P=np.zeros((nv,nu,3));k=len(Q)-1
     for j in range(nu):
@@ -109,7 +109,7 @@ def cowl(pr,W,seed,nu=17,nv=13,jag=.34,tag='cowl',g=1.):
     P=P+nz(np.cross(np.gradient(P,axis=1),np.gradient(P,axis=0)))*(np.sin(np.arange(nu)*1.9+seed)[None,:,None]*.016*np.linspace(.3,1,nv)[:,None,None])
     def split(i0,i1,paint,tg,off):
         q=P[i0:i1];N=nz(np.cross(np.gradient(P,axis=1),np.gradient(P,axis=0)))[i0:i1];N=N*np.sign((N*O[i0:i1]).sum());M.add(q+N*off,lambda p,i,j:W((i+i0)/(nv-1)),paint,O[i0:i1],tag=tg)
-    e=round(nv*.6);split(0,e,P_str(.98*g),tag,0.);split(e-2,nv,P_plate(.90*g),tag+'top',.010)      # 솟는 줄기 / 지붕 껍질
+    e=round(nv*fr);split(0,e,P_str(.98*g),tag,0.);split(e-2,nv,P_plate(.90*g),tag+'top',.010)      # 솟는 줄기 / 지붕 껍질
     split(e-3,nv-1,P_dark(1.7),tag+'in',-.012)
     return P
 WA=lambda v:ramp(v,[(.05,'chest'),(.35,'cwA0'),(.60,'cwA0'),(.95,'cwA1')]);WB=lambda v:ramp(v,[(.05,'chest'),(.35,'cwB0'),(.60,'cwB0'),(.95,'cwB1')])
@@ -118,32 +118,34 @@ def trim_(pr,fx,ky=1.,y0=1.40):   # 바깥 끝을 당겨 날개로 보이지 않
 def lean(pr,a,y0=1.40,z0=-.08):   # 구부정한 자세에서 제자리로 오도록 미리 뒤로 젖혀 짓는다
     o=V(0,y0,z0);return [[o+powr_(a,min(1,i/2))@(p-o) for p in q] for i,q in enumerate(pr)]
 powr_=lambda a,k:Rx(-a*k)
-CA=cowl(lean(trim_([[V(.00,1.36,-.12),V(.075,1.40,-.06),V(.145,1.36,-.02)],[V(.00,1.58,-.15),V(.115,1.59,-.10),V(.205,1.50,-.07)],[V(.075,1.83,-.13),V(.225,1.795,-.06),V(.41,1.60,-.02)],[V(.11,1.905,-.22),V(.32,1.805,-.19),V(.51,1.58,-.10)],[V(.13,1.87,-.37),V(.36,1.72,-.38),V(.575,1.49,-.23)],[V(.13,1.76,-.51),V(.38,1.58,-.52),V(.60,1.38,-.34)]],.97),15),WA,5,nu=21,jag=.45)
+CA=cowl(lean(trim_([[V(.00,1.36,-.12),V(.075,1.40,-.06),V(.145,1.36,-.02)],[V(.00,1.58,-.15),V(.115,1.59,-.10),V(.205,1.50,-.07)],[V(.075,1.83,-.13),V(.225,1.795,-.06),V(.37,1.66,-.05)],[V(.11,1.905,-.22),V(.32,1.805,-.19),V(.47,1.69,-.13)],[V(.13,1.87,-.37),V(.36,1.72,-.38),V(.55,1.61,-.26)],[V(.13,1.76,-.51),V(.38,1.58,-.52),V(.61,1.46,-.38)]],.97),15),WA,5,nu=21,jag=.45,fr=.72)
 CB=cowl(lean(trim_([[V(-.04,1.36,-.12),V(-.08,1.40,-.07),V(-.13,1.36,-.02)],[V(-.05,1.52,-.15),V(-.13,1.53,-.11),V(-.20,1.45,-.06)],[V(-.09,1.70,-.13),V(-.20,1.66,-.08),V(-.33,1.52,-.04)],[V(-.11,1.755,-.21),V(-.25,1.67,-.19),V(-.385,1.48,-.11)],[V(-.12,1.70,-.32),V(-.27,1.59,-.32),V(-.41,1.39,-.20)],[V(-.12,1.59,-.42),V(-.28,1.47,-.42),V(-.42,1.29,-.26)]],.96,.46),15),WB,9,nu=17,nv=13,jag=.40)
-def under(PR,k,o,dy):   # 큰 껍질 밑에 겹겹이 받친 작은 껍질
-    b=np.array(PR[0][1]);return [[b+(np.array(p)-b)*np.array(k)+np.array(o)*min(1,i/2)-V(0,dy*min(1,i/2),0) for p in q] for i,q in enumerate(PR)]
-PA=[[V(.02,1.34,-.12),V(.10,1.38,-.07),V(.16,1.35,-.02)],[V(.05,1.50,-.18),V(.17,1.52,-.13),V(.25,1.45,-.06)],[V(.12,1.64,-.20),V(.26,1.63,-.14),V(.37,1.50,-.06)],[V(.15,1.66,-.29),V(.33,1.61,-.25),V(.455,1.46,-.13)],[V(.17,1.60,-.40),V(.37,1.51,-.39),V(.50,1.37,-.22)],[V(.18,1.50,-.48),V(.39,1.39,-.47),V(.51,1.26,-.29)]]
-PB=[[V(-.04,1.34,-.12),V(-.10,1.37,-.08),V(-.15,1.34,-.03)],[V(-.07,1.46,-.17),V(-.16,1.47,-.13),V(-.23,1.41,-.07)],[V(-.12,1.56,-.18),V(-.24,1.55,-.13),V(-.34,1.43,-.06)],[V(-.14,1.57,-.26),V(-.29,1.52,-.23),V(-.41,1.37,-.13)],[V(-.15,1.50,-.36),V(-.31,1.42,-.34),V(-.43,1.27,-.20)],[V(-.15,1.40,-.42),V(-.31,1.31,-.41),V(-.43,1.18,-.25)]]
-kA=lambda v:mix((.45,{'chest':1.}),(.55,WA(v)));kB=lambda v:mix((.45,{'chest':1.}),(.55,WB(v)))
-CA2=cowl(lean(trim_(PA,.90),10),kA,15,nu=15,nv=11,jag=.5,tag='tierA',g=.92);CB2=cowl(lean(trim_(PB,1.,.45,1.36),10),kB,19,nu=13,nv=11,jag=.5,tag='tierB',g=.92)
-CA3=cowl(lean(under(PA,(.86,.62,.80),(.02,0,-.02),.05),6),{'chest':1.} and (lambda v:{'chest':1.}),25,nu=13,nv=11,jag=.5,tag='tierA',g=.84)
 for PP,W_,sd,cols,q in ((CA,WA,560,(0,2,5,8,11,15),1),(CB,WB,580,(0,2,5,8,12),-1)):   # 등줄기에서 껍질 안으로 뻗어 올라가는 줄기
     for n_,j in enumerate(cols):
         f=n_/(len(cols)-1);b0=V(.02*q+.05*q*f,1.10+.10*f,-.13+.03*f);b1=V((.03+.09*f)*q,1.32,-.165+.12*f)
         up=lambda i:PP[i,j]+(V(0,0,-.012) if n_<2 else V(0,0,.010));root([b0,b1,up(2),up(4),up(6),up(8)+V(0,-.012,0)],[.014,.028,.028,.022,.015,.004],lambda t,W_=W_:ramp(t,[(.12,'spine'),(.26,'chest'),(.36,'chest')]) if t<.36 else W_(.05+(t-.36)/.64*.60),sd+n_,nv=20,tag='stem',wob=.008,paint=P_root(1.0))
 # 지붕 위 겹 껍질과 어깨 아래 층층 가시
 def nrm(P,i,j):a=P[min(i+1,P.shape[0]-1),j]-P[i-1,j];b=P[i,min(j+1,P.shape[1]-1)]-P[i,j-1];n=nz(np.cross(b,a));return n if n[1]>0 or n@(P[i,j]-V(0,1.3,0))>0 else -n
-for PP,W_,sd,cols in ((CA,WA,300,(2,7,12,17)),(CB,WB,330,(2,6,10,14)),(CA2,kA,620,(3,8,12)),(CB2,kB,640,(3,8))):
+for PP,W_,sd,cols in ((CA,WA,300,(4,10,16)),(CB,WB,330,(4,11))):   # 지붕에 얹힌 큰 껍질 몇 장
     for q_,j in enumerate(cols):
-        for i in ((7,9) if len(PP)==13 else (7,)):
-            n_=nrm(PP,i,j);d=nz(PP[i+1,j]-PP[i,j]);spike(PP[i,j]+n_*.022,d,n_,.20 if i==7 else .17,.21,W_(i/(len(PP)-1)),sd+q_*2+(i>7),P_plate(.93 if i==7 else .86,rim=.5),curl=-.12,tag='shingle')
-    for q_,j in enumerate(range(2,PP.shape[1],4)):  # 처진 자락 끝의 긴 가시
-        d=nz(PP[-1,j]-PP[-3,j]);n_=nrm(PP,len(PP)-3,j);spike(PP[-2,j],d+V(0,-.30,0),n_,.11+.05*(q_%2),.080,W_(1.),sd+60+q_,curl=-.2)
+        i=len(PP)-5;n_=nrm(PP,i,j);d=nz(PP[i+1,j]-PP[i,j]);spike(PP[i,j]+n_*.022,d,n_,.24,.24,W_(i/(len(PP)-1)),sd+q_*2,P_plate(.95,rim=.6),curl=-.16,tag='shingle',nv=8)
+    for q_,j in enumerate(range(2,PP.shape[1],3)):  # 처진 자락 끝
+        d=nz(PP[-1,j]-PP[-3,j]);n_=nrm(PP,len(PP)-3,j);spike(PP[-2,j],d+V(0,-.35,0),n_,.12+.07*(q_%2),.10,W_(1.),sd+60+q_,curl=-.3)
+def hook(p,out,L,w,W,seed,rise=.55,drop=1.5,paint=None,nv=10,nc=5):
+    """갈고리 껍질: 몸에서 위·바깥으로 솟았다가 끝이 아래로 꺾인다. 등은 볼록하고 안쪽은 어둡다"""
+    r=np.random.RandomState(seed);out=nz(out);t=np.linspace(0,1,nv);C=p+np.outer(L*(t-.22*t**3),out)+np.outer(L*(rise*t-drop*.62*t**2.4),Y);tg=nz(np.gradient(C,axis=0));x=nz(np.cross(Y,out));N=nz(np.cross(tg,np.tile(x,(nv,1))));N=N*np.sign(N@Y+1e-9)[:,None] if N[0]@Y<0 else N
+    q=np.interp(t,[0,.2,.5,.8,1],[.55,.95,1.,.58,.03])*w*.5;hl=q*(1-.32*r.rand(nv));hr=q*(1-.32*r.rand(nv));X_=np.tile(x,(nv,1))
+    sheet(M,C-N*.014,X_,-N,hr*.95,hl*.95,W,P_dark(1.5),nc=nc,bulge=-.30,tag='hookin');return sheet(M,C,X_,N,hl,hr,W,paint or P_plate(.94+.12*r.rand(),.6),nc=nc,bulge=.34,tag='hook')
+HK=[((.13,1.52,-.15),(.9,0,-.55),.36,.21,'A'),((.20,1.38,-.12),(1.,0,-.30),.31,.19,'c'),((.10,1.33,-.19),(.55,0,-.9),.35,.20,'c'),((.15,1.20,-.15),(.8,0,-.7),.27,.16,'c'),
+    ((-.12,1.40,-.15),(-.8,0,-.65),.31,.19,'B'),((-.19,1.31,-.11),(-1.,0,-.35),.27,.17,'c'),((-.12,1.19,-.15),(-.7,0,-.8),.26,.16,'c'),((.0,1.22,-.19),(-.08,0,-1.),.28,.18,'c')]
+for i,(p,o,L,w,k) in enumerate(HK):
+    hook(V(*p),V(*o),L,w,{'A':lambda t:mix((.55,{'chest':1.}),(.45,WA(.35+.5*t))),'B':lambda t:mix((.55,{'chest':1.}),(.45,WB(.35+.5*t))),'c':lambda t:{'chest':.8,'bk00':.2}}[k],700+i,rise=.60-.05*(i%3))
+sd=400
 BKW=lambda y,back:mix((1-.6*back,WY(y)),(.6*back,{'bk00' if y>1.08 else 'bk10':1.}))
 sd=400
-for y_,L_,n_,sp in ((1.42,.25,8,210),(1.31,.25,9,230),(1.20,.22,9,240),(1.10,.20,9,260),(1.00,.18,10,300),(.92,.15,9,330)):
+for y_,L_,n_,sp in ((1.12,.20,7,230),(1.00,.19,8,290),(.92,.15,8,330)):
     for i in range(n_):
-        g=D_(180+(i/(n_-1)-.5)*sp+6*rs.normal());p=body(g,y_+.02*rs.normal(),.98);o=V(math.sin(g),0,math.cos(g)*1.);bk=max(0,-math.cos(g));sd+=1;spike(p,o*(.55+.35*bk)+V(0,-1,0),o+V(0,.3,0),L_*(.75+.5*rs.rand()),.085,BKW(y_,bk),sd,curl=-.18+.5*bk,tag='back')
+        g=D_(180+(i/(n_-1)-.5)*sp+6*rs.normal());p=body(g,y_+.02*rs.normal(),.98);o=V(math.sin(g),0,math.cos(g)*1.);bk=max(0,-math.cos(g));sd+=1;spike(p,o*(.55+.35*bk)+V(0,-1,0),o+V(0,.3,0),L_*(.75+.5*rs.rand()),.10,BKW(y_,bk),sd,curl=-.18+.5*bk,tag='back')
 for i,(px,py,z,dx) in enumerate(((225,205,-.10,1),(214,214,-.04,1),(236,232,-.12,1),(208,226,-.14,1),(318,205,-.10,-1),(328,214,-.06,-1),(322,228,-.12,-1))):   # 두 어깨 옆 층
     p=pf(px,py,z);spike(p,V(.9*dx,-.55,-.45),V(.4*dx,1,0),.25,.12,{'clavL' if dx>0 else 'clavR':.6,'chest':.4},460+i,P_plate(.92),curl=-.30,tag='tier')
 # 채찍 팔 어깨 위 껍질
@@ -162,15 +164,15 @@ cap(sL+V(.005,-.015,.01),(.135,.120,.135),1,-22,(-70,-42,-14,14,42,70),lambda p,
 cap(sL+V(.050,-.085,.01),(.105,.110,.115),1,-26,(-60,-28,4,36,66),lambda p,i,j:ramp(p[0],[(.16,'clavL'),(.26,'armL')]),8,t0=80,t1=-32,w=.044)
 cap(sR+V(-.005,-.015,.0),(.115,.105,.115),-1,20,(-66,-34,-2,30,62),lambda p,i,j:ramp(-p[0],[(.16,'chest'),(.23,'clavR'),(.32,'armR')]),9,w=.046)
 # ================= 머리: 새 부리처럼 처진 껍질 얼굴 =================
-HT=[(170,298,.030,.055,.205),(178,300,.066,.100,.215),(187,302,.086,.128,.235),(200,305,.080,.132,.262),(214,304.5,.054,.098,.292),(227,304,.026,.052,.318),(236,302,.004,.008,.332)]
+HT=[(170,298,.028,.050,.200),(177,300,.062,.088,.212),(186,302,.080,.108,.236),(196,304,.074,.100,.270),(209,304.5,.050,.076,.308),(224,304,.026,.046,.338),(240,302,.004,.008,.352)]
 nu,nv=20,17;q=cat(np.array(HT,float),np.linspace(0,len(HT)-1,nv));P=np.zeros((nv,nu+1,3));O=np.zeros_like(P);thh=np.linspace(-np.pi,np.pi,nu+1)
 for i in range(nv):
     py,cx,rx,rz,z=q[i];rx*=1.10;rz*=1.06;c=pf(cx,176+(py-176)*1.10,z+.015)
-    for j,a in enumerate(thh):rf=1+.12*math.exp(-(a/.35)**2)*min(1,i/6);P[i,j]=c+V(math.sin(a)*rx,0,math.cos(a)*rz*rf);O[i,j]=V(math.sin(a),.2 if i else 2,math.cos(a))
+    for j,a in enumerate(thh):rf=1+.24*math.exp(-(a/.24)**2)*min(1,i/6);eh=math.exp(-((abs(a)-.92)/.26)**2-((py-193)/6.)**2);rf-=.34*eh;P[i,j]=c+V(math.sin(a)*rx*(1-.34*eh),0,math.cos(a)*rz*rf);O[i,j]=V(math.sin(a),.2 if i else 2,math.cos(a))
 P[:,-1]=P[:,0]
 def headp(o,H,W,hm,wm,r):
     a=(np.arange(W)+.5)/W*2*np.pi-np.pi;v=np.linspace(0,nv-1,H);y=np.interp(v,range(nv),q[:,0]);cx=np.interp(v,range(nv),q[:,1]);rx=np.interp(v,range(nv),q[:,2])
-    px=cx[:,None]-np.sin(a)[None]*rx[:,None]/S_*.94;mx=((px-282)*6).astype(np.float32);my=np.tile(((y-164)*6)[:,None],(1,W)).astype(np.float32);c=cv2.remap(HEAD.astype(np.float32),mx,my,cv2.INTER_CUBIC,borderMode=cv2.BORDER_REFLECT);b=np.clip((np.abs(a)-1.25)/.5,0,1);b=(b*b*(3-2*b))[None,:,None];return np.clip(c*.97,0,255)*(1-b)+o*b
+    px=cx[:,None]-np.sin(a)[None]*rx[:,None]/S_*.94;mx=((px-282)*6).astype(np.float32);my=np.tile(((y-164)*6)[:,None],(1,W)).astype(np.float32);c=cv2.remap(HEAD.astype(np.float32),mx,my,cv2.INTER_CUBIC,borderMode=cv2.BORDER_REFLECT);b=np.clip((np.abs(a)-1.25)/.5,0,1);b=(b*b*(3-2*b))[None,:,None];eh=np.exp(-((np.abs(a)[None]-.92)/.24)**2-((y[:,None]-193)/5.)**2)[...,None];cr=1-.30*np.exp(-(a/.10)**2)[None,:,None]*np.clip((206-y)/14,0,1)[:,None,None];return (np.clip(c*.95,0,255)*(1-b)+o*b)*(1-.82*eh)*cr
 M.add(P,{'head':1.},Paint(RT,len_=.25,wid=.09,around=2,grain=.08,line=.5,fn=headp,ao=.45),O,True,2.2,'head')
 hc=pf(302,188,.20)
 for i,g in enumerate((-105,-70,-35,0,35,70,105)):   # 이마에서 뒤로 넘어가는 껍질 결
