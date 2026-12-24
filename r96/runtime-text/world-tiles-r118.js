@@ -73,9 +73,15 @@
  if(typeof restoreSave==='function'){const restoreBase=restoreSave;restoreSave=async function(...args){const out=await restoreBase.apply(this,args);try{if(out!==false)for(const r of new Set([...Object.values(world||{}),room]))dress(r);}catch(e){fail(e);}return out;};}
 
  const images=new Map();
- function lookImage(file,dir=DIR){let row=images.get(dir+file);if(!row){row={image:new Image(),ready:false,waiters:[]};row.image.decoding='async';
-  row.image.onload=()=>{row.ready=true;for(const f of row.waiters.splice(0))try{f(row.image);}catch(e){fail(e);}};
-  row.image.onerror=()=>fail(Error('tile image failed: '+file));row.image.src=dir+file+'.webp';images.set(dir+file,row);}return row;}
+ // R1631: 받기가 한 번 끊기면 게임을 끌 때까지 빌려 온 원래 지역의 바닥이 남았다(다시 받지 않았다) → 세 번 더 받고, 그래도 안 오면 구역에 다시 들어올 때(again) 새로 받는다.
+ const RETRY=[700,2500,8000];
+ function lookImage(file,dir=DIR,again=false){const key=dir+file;let row=images.get(key);if(!row)images.set(key,row={image:null,ready:false,busy:false,gone:false,tries:0,waiters:[]});
+  if(!row.ready&&!row.busy&&(!row.gone||again)){row.gone=false;row.tries=0;fetchLook(row,key);}return row;}
+ function fetchLook(row,key){const im=new Image();row.busy=true;row.image=im;im.decoding='async';
+  im.onload=()=>{row.busy=false;row.ready=true;for(const f of row.waiters.splice(0))try{f(im);}catch(e){fail(e);}};
+  im.onerror=()=>{const wait=RETRY[row.tries++];if(wait&&typeof setTimeout==='function'){stats.retries=(stats.retries||0)+1;setTimeout(()=>fetchLook(row,key),wait);return;}
+   row.busy=false;row.gone=true;row.waiters.length=0;fail(Error('tile image failed: '+key));};
+  im.src=key+'.webp';}
  function cell(r,image,x,spec){const T=r.T,zoom=spec?.zoom||1,S=zoom>1?1024:512,c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d');g.imageSmoothingEnabled=true;if('imageSmoothingQuality'in g)g.imageSmoothingQuality='high';g.drawImage(image,x,0,1024,1024,0,0,S,S);
   if(spec?.calm){const m=document.createElement('canvas');m.width=m.height=1;const q=m.getContext('2d');q.drawImage(c,0,0,S,S,0,0,1,1);const d=q.getImageData(0,0,1,1).data;g.globalAlpha=spec.calm;g.fillStyle='rgb('+d[0]+','+d[1]+','+d[2]+')';g.fillRect(0,0,S,S);g.globalAlpha=1;}
   const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.wrapS=t.wrapT=T.RepeatWrapping;if(zoom>1)t.repeat.set(1/zoom,1/zoom);t.anisotropy=Math.min(8,r.renderer?.capabilities?.getMaxAnisotropy?.()||1);t.userData.r118Tile=true;r.spatialResources?.add(t);return t;}
@@ -90,7 +96,7 @@
    if(spec.floor!=null){const t=cell(r,image,0,spec);for(const m of[stone,back])if(m){m.map=t;m.color?.setHex?.(spec.floor);m.needsUpdate=true;}stats.floors++;}
    if(spec.wall!=null&&wall){wall.map=cell(r,image,1024);wall.map.repeat?.set?.(...wallRepeat(art));wall.color?.setHex?.(spec.wall);wall.needsUpdate=true;stats.walls++;}
    r.r118TileLook=spec.file;stats.paints++;};
-  const row=lookImage(spec.file,spec.dir||DIR);row.ready?apply(row.image):row.waiters.push(apply);}
+  const row=lookImage(spec.file,spec.dir||DIR,true);row.ready?apply(row.image):row.waiters.push(apply);}
  const spatialBase=C.createSpatial;
  if(spatialBase)C.createSpatial=function(asset,art,...args){const out=spatialBase.call(this,asset,art,...args);
   try{let a=art;// the zone id of a samong room is only known once the zone is built: dress the shown room here too

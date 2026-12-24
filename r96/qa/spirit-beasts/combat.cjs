@@ -48,30 +48,42 @@ for(const [id,asset] of Object.entries(names)){
   const min=id==='gunner'?77:30;s.mode('survival',min-1);assert.equal(s.api.eligibleId(),null);
   s.mode('survival',min);assert.equal(s.api.eligibleId(),asset);
   const target=s.foe(5,0);s.hit(target);assert.equal(s.api.visuals()[0].id,asset);
-  s.run(1.5);assert.equal(s.api.inspect().impacts,1);assert.equal(s.damage[0].e,target);
+  // R1811: it appears beside the hero, blinks to the enemy, sends echoes there, ends with its own move and is gone.
+  const body=()=>s.api.visuals().find(v=>v.phase==='companion'||v.phase==='finish');
+  const away=o=>Math.hypot(body().x-o.x,body().y-o.y);
+  s.run(.5);assert(away(s.p)<1.1&&!body().field,'it arrives beside the hero');assert.equal(s.api.inspect().launches,0);
+  s.run(.2);assert(body().field&&away(target)<2,'then it blinks to the enemy');assert(body().blink.x<2&&s.api.inspect().blinks===1);
+  assert.equal(s.damage.length,0,'the blink itself does no damage');
+  s.run(.8);assert.equal(s.api.inspect().impacts,1);assert.equal(s.damage[0].e,target);
   if(id==='michaela')assert(s.p.hp>60 && s.p.hp<=100);
   if(id==='seoha')assert(target.r75ArveliaSlowUntil>10);
-  s.p.y=.5;s.run(5.45);
+  const first=body().x-body().y;s.p.y=.5;s.run(1);
+  assert(Math.sign(first-5)!==Math.sign(body().x-body().y-5),'the next echo comes from the other flank');
+  s.run(2.5);assert.equal(s.api.inspect().launches,3);assert(away(target)<2&&s.damage.length===3);
+  s.run(.7);assert.equal(body().phase,'finish');assert.equal(s.damage.length,3,'the finisher winds up first');
+  s.run(1.4);
   const spec=s.api.catalog[id], total=10*spec.power*spec.core;
-  assert.equal(s.api.inspect().launches,3);assert.equal(s.api.inspect().impacts,3);
-  assert.equal(s.damage.length,3);assert.equal(new Set(s.damage.map(r=>r.src.attackId)).size,3);
-  for(const row of s.damage)assert(Math.abs(row.applied-total/3)<1e-8);
-  const guide=s.api.visuals().find(v=>v.phase==='companion');
-  assert(guide&&Math.hypot(guide.x-s.p.x,guide.y-s.p.y)<1.1);
-  s.tick();assert.equal(s.api.visuals().length,0);assert.equal(s.api.inspect().rolls,1);
+  const pulses=s.api.finishers[asset].pulses;
+  assert.equal(s.api.inspect().launches,3);assert.equal(s.api.inspect().impacts,3+pulses);assert.equal(s.api.inspect().finishers,1);
+  assert.equal(s.damage.length,3+pulses);assert.equal(new Set(s.damage.map(r=>r.src.attackId)).size,3+pulses);
+  s.damage.forEach((row,i)=>assert(Math.abs(row.applied-total*(i<3?.2:.4/pulses))<1e-8));
+  assert(Math.abs(s.damage.reduce((a,r)=>a+r.applied,0)-total)<1e-8,'one visit still deals the same total');
+  assert.equal(body(),undefined,'it is gone after its own move');
+  s.run(.3);assert.equal(s.api.visuals().length,0);assert.equal(s.api.inspect().rolls,1);
 }
 {
-  const s=fixture('hwando'),target=s.foe(5,0),front=s.foe(2,0,{hp:1}),near=s.foe(2,.6),far=s.foe(0,5);
-  const guard=s.foe(2,.1,{guarded:true}),ally=s.foe(2,.1,{friendly:true});
-  s.tick();s.hit(target);s.tick(.1);
+  // The beast lands at the target's right (x - y grows), so a body on that side is met first.
+  const s=fixture('hwando'),target=s.foe(5,0),front=s.foe(5.6,-.6,{hp:1}),near=s.foe(5.9,-.1),far=s.foe(0,5);
+  const guard=s.foe(5.6,-.5,{guarded:true}),ally=s.foe(5.6,-.5,{friendly:true});
+  s.tick();s.hit(target);s.run(.95);
   assert.equal(s.api.inspect().impacts,0);assert.equal(near.hp,100);
-  s.tick(.1);s.tick(.1);s.tick(.1);
+  while(s.api.visuals()[0].phase!=='impact'){s.tick();assert(s.g.time<12);}
   const cast=s.api.visuals()[0];assert.equal(cast.phase,'impact');assert.equal(cast.target,front);
   assert(Math.abs(Math.hypot(cast.x-front.x,cast.y-front.y)-.2-.22)<1e-6,'swept first contact must be on the near body edge');
   assert(near.hp<100);assert.equal(far.hp,100);assert.equal(guard.hp,100);assert.equal(ally.hp,100);
   assert.equal(s.g.room.kills,1);assert.equal(front.deadRecorded,true);assert.equal(s.api.inspect().rolls,1);
   assert(s.damage.every(row=>row.src.spiritBeast&&row.src.r118Splash));
-  s.hit(target,'k2');s.run(.65);assert.deepEqual([...s.api.visuals()].map(v=>v.phase),['companion']);
+  s.hit(target,'k2');s.run(.5);assert.deepEqual([...s.api.visuals()].map(v=>v.phase),['companion']);
   s.hit(target,'k3');assert.equal(s.api.inspect().spawns,1,'cooldown');s.run(7);s.hit(target,'k4');
   assert.equal(s.api.inspect().spawns,2);s.g.room={enemies:[target]};s.tick();assert.equal(s.api.visuals().length,0);
 }
@@ -86,8 +98,58 @@ for(const [id,asset] of Object.entries(names)){
 }
 {
   const s=fixture('hwando'),e=s.foe(4,0);
-  s.g.room.exploration.walls=[{x:1,y:0,width:.05,depth:3}];
-  s.hit(e);s.run(1);assert.equal(s.api.inspect().misses,1);assert.equal(s.damage.length,0,'thin wall intercepts the dash');
+  // A thin wall right behind the enemy: the beast must land on the open side and never fight through the wall.
+  s.g.room.exploration.walls=[{x:4.6,y:0,width:.05,depth:9}];
+  s.hit(e);s.run(.75);const c=s.api.visuals().find(v=>v.phase==='companion');
+  assert(c.field&&c.x<4.6,'the landing spot is on the enemy\'s side of the wall');
+  while(s.api.visuals().length){for(const v of s.api.visuals())assert(v.x<4.6,'nothing crosses the wall');s.tick();}
+  assert.equal(s.damage.length,4);assert.equal(s.api.inspect().misses,0);
+}
+{
+  // Walled in on every side: no landing spot, so it stays with the hero and its echo dies on the wall.
+  const s=fixture('hwando'),e=s.foe(4,0);
+  s.g.room.exploration.walls=[[3.5,0,.05,1],[4.5,0,.05,1],[4,.5,1,.05],[4,-.5,1,.05]].map(([x,y,width,depth])=>({x,y,width,depth}));
+  s.hit(e);s.run(1.6);const c=s.api.visuals().find(v=>v.phase==='companion');
+  assert(!c.field&&Math.hypot(c.x,c.y)<1.1);assert.equal(s.api.inspect().blinks,0);
+  assert.equal(s.api.inspect().misses,1);assert.equal(s.damage.length,0);
+}
+{
+  // Nobody left: it guards the hero, wastes nothing, and leaves when its seven seconds are over.
+  const s=fixture('hunter'),e=s.foe(4,0);s.hit(e);e.hp=0;
+  s.p.x=3;s.run(5);let c=s.api.visuals()[0];
+  assert(!c.field&&Math.hypot(c.x-3,c.y)<1.1);assert.equal(s.api.inspect().launches,0);
+  s.run(2);assert.equal(s.api.visuals().length,0);assert.equal(s.damage.length,0);assert.equal(s.api.inspect().finishers,0);
+}
+{
+  // An enemy that shows up late is still hunted. When the field empties, the beast blinks home.
+  const s=fixture('hunter'),e=s.foe(4,0);s.hit(e);e.hp=0;s.run(2);
+  const late=s.foe(6,1,{hp:3});s.run(.3);let c=s.api.visuals().find(v=>v.phase==='companion');
+  assert(c.field&&Math.hypot(c.x-6,c.y-1)<2);s.run(1.8);assert.equal(late.hp,0);
+  s.run(.7);c=s.api.visuals().find(v=>v.phase==='companion');assert(!c.field&&Math.hypot(c.x,c.y)<1.1,'back beside the hero');
+}
+{
+  // A guarded boss is waited for, not abandoned at once; a hero who walks off takes the beast along.
+  const s=fixture('slayer'),boss=s.foe(4,0,{radius:.9});s.hit(boss);s.run(.7);boss.guarded=true;s.run(.8);
+  let c=s.api.visuals()[0];assert(c.field);assert.equal(s.api.inspect().launches,0);
+  boss.guarded=false;s.run(.4);assert.equal(s.api.inspect().launches,1);
+  s.p.x=-30;s.run(.9);c=s.api.visuals().find(v=>v.phase==='companion');assert(!c.field&&Math.hypot(c.x+30,c.y)<1.1);
+}
+{
+  // It keeps beside an enemy that walks, and blinks after one that is thrown across the room.
+  const s=fixture('lauren'),e=s.foe(4,0);s.hit(e);s.run(.7);
+  for(let i=0;i<24;i++){e.x+=.1;s.tick();const c=s.api.visuals().find(v=>v.phase==='companion');assert(Math.hypot(c.x-e.x,c.y-e.y)<2.3);}
+  e.y+=6;s.run(.4);const c=s.api.visuals().find(v=>v.phase==='companion');assert(Math.hypot(c.x-e.x,c.y-e.y)<2.3);
+}
+{
+  // The two charging finishers strike each body behind the target once, for the same share.
+  for(const hero of ['hwando','lauren']){
+    const s=fixture(hero),e=s.foe(5,0,{hp:1e4});s.hit(e);s.run(5.3);const c=s.api.visuals().find(v=>v.phase==='companion');
+    // Put a bystander well behind the target, seen from the beast.
+    const a=Math.atan2(-c.y,5-c.x),b=s.foe(5+Math.cos(a)*(hero==='hwando'?2.2:3.9),Math.sin(a)*(hero==='hwando'?2.2:3.9),{hp:1e4});
+    s.run(1.8);const rows=s.damage.filter(r=>r.e===b);
+    if(hero==='hwando'){assert.equal(rows.length,1);assert(Math.abs(rows[0].applied-10*s.api.catalog.hwando.power*.4)<1e-8);}
+    else assert(rows.length<=1);
+  }
 }
 {
   const s=fixture(),e=s.foe(4,0);
@@ -157,24 +219,22 @@ for(const [id,asset] of Object.entries(names)){
 
 
 {
- const s=fixture('gunner'),a=s.foe(2,0,{hp:1});s.hit(a);s.run(1);
- const b=s.foe(2,2);s.run(3);assert.equal(s.damage[1].e,b);
- b.hp=0;s.run(4);assert.equal(s.api.inspect().launches,3);
- assert.equal(s.api.inspect().misses,1);assert.equal(s.damage.length,2);
+ const s=fixture('gunner'),a=s.foe(2,0,{hp:1});s.hit(a);s.run(1.4);assert.equal(a.hp,0);
+ const b=s.foe(2,2);s.run(1.6);assert.equal(s.damage[1].e,b);
+ b.hp=0;s.run(5);assert.equal(s.api.inspect().launches,2,'no echo is spent on an empty field');
+ assert.equal(s.api.inspect().misses,0);assert.equal(s.damage.length,2);
 }
 {
  const s=fixture(),a=s.foe(2,0);s.hit(a);s.run(1);
- s.g.room={enemies:[a]};s.run(7);assert.equal(s.api.inspect().launches,1);
+ s.g.room={enemies:[a]};s.run(7);assert.equal(s.api.inspect().launches,1);assert.equal(s.api.visuals().length,0);
 }
 {
  const s=fixture('michaela'),foe=s.foe(3,0);
  s.g.attackPower=()=>100;foe.hp=1e4;s.hit(foe);
  s.g.attackPower=()=>500;
- s.run(2.2);assert.equal(s.api.inspect().launches,1);
- s.tick();assert.equal(s.api.inspect().launches,2);
- s.run(2.2);assert.equal(s.api.inspect().launches,2);
- s.tick();assert.equal(s.api.inspect().launches,3);
- s.run(3);assert(Math.abs(s.p.hp-62.5)<1e-8);
+ s.run(.8);assert.equal(s.api.inspect().launches,0);
+ for(const [at,n] of [[.85,1],[2.4,2],[3.95,3]]){while(s.api.inspect().launches<n)s.tick();assert(Math.abs(s.g.time-10-at)<.051);}
+ s.run(3.2);assert(Math.abs(s.p.hp-62.5)<1e-8);
  assert(Math.abs(s.damage.reduce((a,r)=>a+r.applied,0)-121)<1e-8);
 }
-console.log('PASS 10 canonical heroes/forms, 40 unlock boundaries, contact, area, native kill path, deduplication, cooldown, recursion and cleanup');
+console.log('PASS 10 canonical heroes/forms, 40 unlock boundaries, arrival, blink, flanks, finisher, contact, area, native kill path, deduplication, cooldown, recursion and cleanup');
