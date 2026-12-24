@@ -27,10 +27,28 @@ def drape(R,ts,P,W,loop,wind,floor=.014):
     cs=[[f'sk{i}{j}' for j in range(4)] for i in range(NS)];lk=[(i,(i+1)%NS,j,1.14) for i in range(NS) for j in range(5)];X=np.array([R.J[c[2]]-R.J['hips'] for c in cs])
     def f(t):
         w=wind(t);o=np.zeros((NS,4,3));o+=np.array([.4,.7,1.,1.25])[None,:,None]*w;fl=np.sin(2*math.pi*1.4*t+np.arange(NS)*.9)[:,None]*np.array([.1,.35,.7,1.])[None]*np.linalg.norm(w)*.20;o+=fl[...,None]*nz(X*V(1,0,1))[:,None];return o
-    return cloth.run(R,cs,ts,P,W,loop,'hips',(420,190,100,60),f,damp=4.0,caps=caps,links=lk,floor=floor)[0]
+    out,rec=cloth.run(R,cs,ts,P,W,loop,'hips',(420,190,100,60),f,damp=4.0,caps=caps,links=lk,floor=floor);return out if np.isscalar(floor) else lay(R,cs,ts,W,out,rec)
+def lay(R,cs,ts,W,out,rec):
+    """바닥에 누운 자락은 겉이 위를 보게 눕힌다: 옆으로 비틀려 넓은 끝이 모로 서면 바닥을 뚫는다"""
+    n=len(cs[0]);fr=lambda d,u:(lambda y,x:np.stack([x,y,np.cross(x,y)],1))(d,nz(np.cross(d,u)))
+    for i,c in enumerate(cs):
+        X=[R.J[b] for b in c]+[R.T[c[-1]]];o0=nz((X[0]-R.J['hips'])*V(1,0,1));Q=[[] for _ in c]
+        for k in range(len(ts)):
+            Wp=W[k]['hips']
+            for j in range(n):
+                d0=nz(X[j+1]-X[j]);d=nz(rec[k,i,j+1]-rec[k,i,j]);w=_H.fromto(Wp@d0,d)@Wp if hasattr(_H,'fromto') else cloth.fromto(Wp@d0,d)@Wp;a=float(smooth((.80-abs(d[1]))/.45))*(j>=1)
+                if a>1e-3:
+                    t=fr(d,V(0,1,0))@fr(d0,o0).T;w=slerp(w,t,a)
+                Q[j].append(m2q(Wp.T@w));Wp=w
+        for j,b in enumerate(c):out[b]=(None,cont(Q[j]))
+    return out
 def cape(R,ts,P,W,loop,wind):
-    cs=[[f'cp{i}{j}' for j in range(2)] for i in range(NC)];lk=[(i,(i+1)%NC,j,1.12) for i in range(NC) for j in range(3)];cp=lambda P,W:[(P['arm'+k],P['fore'+k],.075,.060) for k in 'RL']+[(P['chest'],P['neck'],.150,.10)]
-    return cloth.run(R,cs,ts,P,W,loop,'chest',(900,420),lambda t:np.array([.6,1.])[None,:,None]*wind(t)+np.zeros((NC,2,3)),damp=5.,caps=cp,links=lk)[0]
+    cs=[[f'cp{i}{j}' for j in range(3)] for i in range(NC)];lk=[(i,(i+1)%NC,j,1.12) for i in range(NC) for j in range(4)];cp=lambda P,W:[(P['chest'],P['neck'],.140,.10),(P['hips'],P['chest'],.150,.140)]
+    return cloth.run(R,cs,ts,P,W,loop,'chest',(3200,2000,1200),lambda t:np.array([.4,.8,1.3])[None,:,None]*wind(t)+np.zeros((NC,3,3)),damp=7.,caps=cp,links=lk)[0]
+def sleeves(R,ts,P,W,loop,wind):
+    cs=[[f'sv{k}{c}{j}' for j in range(3)] for k in 'RL' for c in (0,1)];cp=lambda P,W:[(P['chest'],P['hips'],.150,.150),(P['thR'],P['siR'],.105,.080),(P['thL'],P['siL'],.105,.080)]
+    f=lambda t:np.array([.5,.8,1.1])[None,:,None]*wind(t)+np.array([0,-9.,0])+np.zeros((4,3,3))   # 소매는 조금 무겁게: 팔을 휘두른 뒤 곧바로 늘어진다
+    return cloth.run(R,cs,ts,P,W,loop,['foreR','foreR','foreL','foreL'],(14,9,6),f,damp=4.6,caps=cp,links=[(0,1,j,1.25) for j in range(1,4)]+[(2,3,j,1.25) for j in range(1,4)],floor=.075)[0]
 def build(R,verbose=True,only=None):
     J=R.J;OPEN=(1,4,-14,168);SW=V(112,0,-24,.4)
     hR0=V(0,0,0,0);H=HumP(R,base=dict(hip=V(0,-.030,0),hipR=V(2,-8,0),spi=V(2,2,0),che=V(1,4,0),hed=V(4,4,0),aR=V(.045,.085,.075,.15,0),aL=V(-.120,.235,.335,.10,0),hL=OPEN,sp=SW,lR=V(.035,0,-.10,0,16),lL=V(.0,0,.075,0,4)));K=H.keyed
@@ -44,7 +62,7 @@ def build(R,verbose=True,only=None):
         return H.mk(hip=V(.008*S_(p),-.006*b,.004*S_(p,.2)+.012*u),hipR=V(.6*b,1.2*S_(p,.1),0),spi=V(.8*b+1.5*u,0,0),che=V(1.2*b,-2*u,0),hed=V(-1.*b+3*u,3*S_(p,.3),9*g-1.5*S_(p,.1)),aL=V(-.01*u,.012*b+.035*u,.012*S_(p,.4)+.040*u),hL=V(0,4*b+14*u,-10*u,0),aR=V(.004*b,.010*b,0),sp=V(1.6*S_(2*p,.3),0,1.5*S_(p,.2),0))
     TW=1.26;AM=.345;DU=.62;VW=2*AM/(DU*TW)
     HY=lambda p:.005-.031*math.cos(TAU*(2*p-.02))
-    walk,_=H.walk(TW,am=AM,lift=.085,duty=DU,drop=0.,bob=0.,lean=5.,twist=11.,roll=3.8,arm=.055,toe=27.,add=lambda p:dict(hip=V(0,HY(p),.010),aL=V(.0,-.045+.022*S_(2*p,.2),-.040),hL=V(0,6*S_(2*p,.2),0,0),aR=V(.0,.0,.02),hed=V(1,4*S_(p,.1),2*S_(p)),che=V(2,0,0)))
+    walk,_=H.walk(TW,am=AM,lift=.085,duty=DU,drop=0.,bob=0.,lean=5.,twist=15.,roll=3.8,arm=.085,toe=27.,add=lambda p:dict(hip=V(0,HY(p),.010),aL=V(.0,-.045+.022*S_(2*p,.2),-.040),hL=V(0,6*S_(2*p,.2),0,0),aR=V(.0,.0,.02),sp=V(9*S_(p,.30),0,5*S_(p,.12),0),hed=V(1,4*S_(p,.1),2*S_(p)),che=V(2,0,0)))
     turn,_=H.walk(.86,am=.045,lift=.07,duty=.62,drop=.026,bob=.014,lean=2.,twist=4.,roll=2.4,arm=.01,toe=14.)
     # ---- 공격 1: 두 손으로 오른어깨 위까지 들어 올렸다가, 몸은 뒤에 둔 채 내딛으며 왼쪽 아래로 비껴 내려벤다(앞에서 봐도 날이 몸 옆으로 비껴 보인다)
     TA=1.60;TWO=V(1,0);KS=28.
@@ -52,11 +70,11 @@ def build(R,verbose=True,only=None):
       (.32,dict(hip=V(0,-.040,-.08),hipR=V(-3,-6,0),spi=V(-3,-2,0),che=V(-5,-4,0),hed=V(2,10,0),aR=ar(.09,1.44,.33,.5,.25),sp=sw(2,0,KS*.8,.3),tw=TWO,lR=V(.01,0,-.06,8,4),lL=V(.0,0,.02,0,0))),
       (.44,dict(hip=V(0,-.045,-.13),hipR=V(-6,-12,0),spi=V(-6,-3,0),che=V(-9,-7,0),hed=V(6,20,0),aR=ar(.09,1.64,.17,.5,.3),sp=sw(-40,0,KS+5,.3),tw=TWO,lR=V(.01,0,-.10,12,6),lL=V(.0,0,.04,0,0))),
       (.66,dict(hip=V(0,-.050,-.16),hipR=V(-9,-14,0),spi=V(-7,-4,0),che=V(-11,-8,0),hed=V(8,24,-3),aR=ar(.09,1.655,.145,.5,.3),sp=sw(-54,0,KS+5,.3),tw=TWO,lR=V(.01,0,-.10,18,6),lL=V(.0,.03,.05,-6,0))),
-      (.75,dict(hip=V(0,-.10,-.01),hipR=V(6,-4,0),spi=V(4,0,0),che=V(5,-1,0),hed=V(-6,6,0),aR=ar(.06,1.54,.36,.4,.2),sp=sw(18,0,KS,.3),tw=TWO,lR=V(.01,.0,-.14,26,6),lL=V(.0,.06,.24,-8,0))),
-      (.86,dict(hip=V(0,-.185,.125),hipR=V(16,8,0),spi=V(9,3,0),che=V(8,6,0),hed=V(-22,-14,0),aR=ar(.025,1.15,.44,.2),sp=sw(88,0,KS,.3),tw=TWO,lR=V(.02,0,-.20,36,6),lL=V(.0,0,.38,0,0))),
-      (1.02,dict(hip=V(0,-.205,.14),hipR=V(20,12,0),spi=V(11,4,0),che=V(10,8,0),hed=V(-25,-20,3),aR=ar(-.015,1.02,.40,.2),sp=sw(104,0,KS+8,.3),tw=TWO,lR=V(.02,0,-.20,40,6),lL=V(.0,0,.38,0,0))),
-      (1.26,dict(hip=V(0,-.10,.08),hipR=V(8,2,0),spi=V(5,0,0),che=V(4,2,0),hed=V(-10,0,2),aR=V(-.04,.02,.06),sp=sw(108,0,0,.4),tw=V(.0,0),lR=V(.01,.045,-.04,18,4),lL=V(.0,0,.38,0,0),aL=V(.02,-.10,-.04),hL=hz(0,0,60))),
-      (1.44,dict(hip=V(0,-.03,.04),lR=V(0,0,0,0,0),lL=V(0,.05,.17,6,0),aL=V(0,-.02,0))),(TA,{})])
+      (.75,dict(hip=V(0,-.10,-.09),hipR=V(6,-4,0),spi=V(4,0,0),che=V(5,-1,0),hed=V(-6,6,0),aR=ar(.06,1.54,.40,.4,.2),sp=sw(18,0,KS,.3),tw=TWO,lR=V(.01,.0,-.24,28,6),lL=V(.0,.06,.14,-8,0))),
+      (.86,dict(hip=V(0,-.185,-.010),hipR=V(16,8,0),spi=V(9,3,0),che=V(8,6,0),hed=V(-22,-14,0),aR=ar(.025,1.17,.52,.2),sp=sw(88,0,KS,.3),tw=TWO,lR=V(.02,0,-.33,38,6),lL=V(.0,0,.25,0,0))),
+      (1.02,dict(hip=V(0,-.205,.005),hipR=V(20,12,0),spi=V(11,4,0),che=V(10,8,0),hed=V(-25,-20,3),aR=ar(-.015,1.02,.48,.2),sp=sw(104,0,KS+8,.3),tw=TWO,lR=V(.02,0,-.33,42,6),lL=V(.0,0,.25,0,0))),
+      (1.26,dict(hip=V(0,-.10,.01),hipR=V(8,2,0),spi=V(5,0,0),che=V(4,2,0),hed=V(-10,0,2),aR=V(-.04,.02,.06),sp=sw(108,0,0,.4),tw=V(.0,0),lR=V(.01,.045,-.08,18,4),lL=V(.0,0,.25,0,0),aL=V(.02,-.10,-.04),hL=hz(0,0,60))),
+      (1.44,dict(hip=V(0,-.03,.02),lR=V(0,0,0,0,0),lL=V(0,.05,.11,6,0),aL=V(0,-.02,0))),(TA,{})])
     # ---- 공격 2: 칼을 왼 허리로 거두었다가 몸을 돌려 수평으로 긋는다
     TB=1.62
     a2=K([(.20,dict(hip=V(0,-.04,-.01),hipR=V(3,12,0),che=V(2,8,0),hed=V(0,-14,0),aR=ar(-.06,1.04,.30),sp=sw(86,-60,60,.4),aL=V(.05,-.20,-.12),hL=hz(-30,0,80))),
@@ -97,12 +115,12 @@ def build(R,verbose=True,only=None):
     CL=[c for c in CL if not only or c[0] in only];out=H.author([(('Death' if n=='death' else n),f,d,l) for n,f,d,l in CL],verbose);out={n.lower():v for n,v in out.items()};LG={n.lower():v for n,v in H.LOG.items()};clips={}
     wd=dict(walk=lambda t:V(0,1.0,-3.4));WD=lambda n:wd.get(n,lambda t:V(.5*math.sin(1.4*t),.2,-.6))
     for n,_,d,l in CL:
-        ts,tr=out[n];P,W=LG[n];ts=np.asarray(ts);tr=dict(tr);tr.update(drape(R,ts,P,W,l,WD(n),.045 if n=='death' else .014));tr.update(cape(R,ts,P,W,l,WD(n)))
+        ts,tr=out[n];P,W=LG[n];ts=np.asarray(ts);tr=dict(tr);tr.update(drape(R,ts,P,W,l,WD(n),np.array([.03,.05,.07,.09]) if n=='death' else .060));tr.update(cape(R,ts,P,W,l,WD(n)));tr.update(sleeves(R,ts,P,W,l,WD(n)))
         if n=='death':hold(R,ts,P,W,tr,GR['on'],LAY)
         loose(P,W,tr)
         clips[n]=(ts,tr)
     full=dict(idle=dict(loop=1),walk=dict(loop=1,speed=round(VW,3)),turn=dict(loop=1),atk1=dict(loop=0,hit=.86,snap=.66),atk2=dict(loop=0,hit=.86,snap=.66),cast=dict(loop=0,hit=.98,snap=.74),hit=dict(loop=0),death=dict(loop=0));meta={k:v for k,v in full.items() if k in clips};r4=lambda a:[round(float(x),4) for x in a];tl=lambda n:r4(R.T[n]-R.J[n])
-    X=dict(clips=meta,chains=[dict(b=['cufR'],w=11,c=3.0,g=.10,wind=.06,lim=26),dict(b=['cufL'],w=11,c=3.0,g=.10,wind=.06,lim=26)],tails={b:tl(b) for b in ('cufR','cufL')},cols=[],
+    X=dict(turn=dict(b=[['spine',.10],['chest',.22],['head',.90]],max=.36,atk=.30,root=.28,rootAtk=.25,rootWalk=.14),over=dict(b='sp',d=.9,at=dict(atk1=[.62,.79,1.06,1.22],atk2=[.66,.79,1.00,1.16])),clips=meta,chains=[dict(b=['cufR'],w=11,c=3.0,g=.10,wind=.06,lim=26),dict(b=['cufL'],w=11,c=3.0,g=.10,wind=.06,lim=26)],tails={b:tl(b) for b in ('cufR','cufL')},cols=[],
         kick=dict(hips=[.10,.10,.08,12,.30],spine=[.10,.08,.05,12,.3],chest=[.24,.24,.15,12,.28],head=[.34,.32,.22,10,.22]),flat=[dict(b='sp',z=[0,1,0],n=[1,0,0],m=.55)],reach={'sp':r4([0,1.02,0]),'handL':r4([0,-.16,.05]),'head':r4([0,.26,-.05])})
     return clips,X,(CL,LG)
 def cont(q):

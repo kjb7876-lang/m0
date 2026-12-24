@@ -37,6 +37,7 @@ def maskmesh(nu=20,nv=22):
 def slim(target):
     import subprocess;d='/tmp/s91/slim';os.makedirs(d,exist_ok=True);u,inv=np.unique(F,return_inverse=True);f=inv.reshape(-1,3);P=V[u];n=kit.normals(V,F)[u];c=cv[u];lock=np.isin(c,[0,121,FACE,HOOD,CAPE]).astype(np.uint8)
     P.astype(np.float32).tofile(d+'/pos.bin');np.concatenate([n,uvb[u]*4.],1).astype(np.float32).tofile(d+'/att.bin');f.astype(np.uint32).tofile(d+'/idx.bin');lock.tofile(d+'/lock.bin');print(subprocess.run(['node','/tmp/gt/slim98.mjs',d,str(target)],capture_output=True,text=True,cwd='/tmp/gt'));G=np.fromfile(d+'/idx2.bin',np.uint32).reshape(-1,3).astype(int);w,inv=np.unique(G,return_inverse=True);return u[w],inv.reshape(-1,3),n[w]
+F=F[~np.isin(cv[F[:,0]],(SKIRT,80,6))]   # 새 자락 밑에 묻힌 옛 치마는 뺀다: 꿇을 때 새 자락과 따로 처져 바닥을 뚫던 조각
 sel,Fn,Nn=slim(int(os.environ.get('TRIS','27000')))
 top=np.argsort(-WM[sel],1)[:,:4];W=[]
 for i,v in enumerate(sel):
@@ -50,8 +51,8 @@ def ao(P,N,F,cache):
     key=hashlib.sha1(np.round(P,4).tobytes()).hexdigest()
     if os.path.exists(cache) and str(np.load(cache)['k'])==key:return np.load(cache)['q']
     q=vox_ao(P,N,F,h=.011,far=.26);np.savez(cache,q=q,k=key);return q
-q=ao(P,Nn,Fn,'/tmp/s91/ao.npz');s=np.clip(.26+.80*q,0,1.02);s=np.where(lb==201,np.maximum(s*1.12,1.12),s);s=np.where(lb==LINE,s*.45,s);s=np.where(lb==FACE,np.maximum(s,.55),s);s=np.where(lb==200,np.maximum(s,.80),s)
-TI=np.concatenate([np.repeat(np.clip(.72*s,0,1)[:,None],3,1),np.where(lb==200,.5,np.where(lb==201,.30,.10))[:,None]],1)
+q=ao(P,Nn,Fn,'/tmp/s91/ao.npz');s=np.clip(.26+.80*q,0,1.02);s=np.where(lb==201,np.maximum(s*1.12,1.12),s);s=np.where(lb==LINE,s*.45,s);s=np.where(lb==FACE,np.maximum(s,.55),s);s=np.where(lb==200,np.maximum(s,.80),s);s=np.where((lb==0)|(lb==128),np.maximum(s,.72),s)
+TI=np.concatenate([np.repeat(np.clip(np.where(lb==200,1.04,.72)*s,0,1)[:,None],3,1),np.where(lb==200,.5,np.where(lb==201,.12,.0))[:,None]],1)
 class Mx:SET=None
 def out(path,clips,X):
     M=Mx();M.arrays=lambda:(P,Nn,uv,TI,W,Fn);b=io.BytesIO();Image.fromarray(png).save(b,'PNG',compress_level=1);return kit.glb(path,R,M,b.getvalue(),clips,X)

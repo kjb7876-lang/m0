@@ -11,7 +11,7 @@ bash setup.sh            # 스크립트를 /tmp/h3 /tmp/kn4 /tmp/s84… 에 펼�
 (cd /tmp/s85 && python3 seg85.py && python3 cut85.py && python3 tex85.py && python3 lady85.py)   # tex85 가 먼저
 (cd /tmp/s86 && python3 model86.py)
 (cd /tmp/s87 && python3 ring87.py)
-(cd /tmp/s91 && TRIS=30000 python3 pack91.py)   # 환도 몸의 자리·그림을 /tmp/s91/raw 에 푼 뒤
+(cd /tmp/s91 && REPAINT=1 TRIS=24000 python3 pack91.py)   # 환도 몸의 자리·그림을 /tmp/s91/raw 에 푼 뒤
 (cd /tmp/s98 && NEWUV=1 python3 body98.py && python3 pack98.py)   # 미카엘라 원본 /tmp/mk9 는 r1600/wip/michaela-2.tgz
 npx gltf-transform webp out/root.glb k1.glb --quality 92 && npx gltf-transform meshopt k1.glb <이름>.glb
 ```
@@ -27,8 +27,8 @@ npx gltf-transform webp out/root.glb k1.glb --quality 92 && npx gltf-transform m
 | `b85/` | 원화 자르기, 그림판, 몸과 앞치마(`lady85`), 동작(`lady_mo`) |
 | `b86/` | 몸(`model86`), 동작과 열쇠 꾸러미 추 풀이(`motion86`) |
 | `b87/` | 톱니·사슬 그림판(`atl87`), 고리 몸(`ring87`), 동작(`motion87`) |
-| `b91/` | 환도 몸 읽기(`load91`), 옷 칠(`paint91`), 가면·끈·칼(`parts91`), 동작(`motion91`) |
-| `b98/` | 미카엘라 몸(`body98`), 그림을 3D 자리로 되짚어 칠하기(`uvmap·paint98`), 매듭·끈·바늘(`parts98`), 동작(`motion98`) |
+| `b91/` | 환도 몸 읽기(`load91`), 옷 칠(`paint91`), 해진 깃 자락 여섯 겹과 소매(`parts91`), 칼과 가면(`pack91`), 동작(`motion91`) |
+| `b98/` | 미카엘라 몸(`body98`), 그림을 3D 자리로 되짚어 칠하기(`uvmap·paint98`), 매듭·끈·바늘(`parts98`), 동작(`motion98`), 바늘이 멈출 자리 풀이(`solve98`) |
 | `film/` | 촬영 줄, 번쩍인 칸 지우기, 모아 보기, 순간 비교판, 검수 시트 칸, 세모 줄이기 |
 
 ## 새로 안 것
@@ -40,3 +40,7 @@ npx gltf-transform webp out/root.glb k1.glb --quality 92 && npx gltf-transform m
 - 손을 떠나는 물건(떨어뜨린 칼, 벗겨진 가면)은 모든 동작에 자리와 돌기를 적는다. 빠진 동작에서는 앞 동작의 자리에 떠 있다.
 - 걷기: 엉덩이는 두 발이 벌어질 때 낮고 한 발로 설 때 높다. 닿는 다리 무릎은 25도 아래(`film/knee.py`).
 - 옷 주름은 모양만으로는 게임 크기에서 안 읽힌다. 골을 그림에도 어둡게 긋는다(`b86/model86.py` 의 crease).
+- 게임(boss3d-atelier)은 크기(scale) 트랙을 자리로 읽는다. 물건을 감출 때는 줄이지 말고 몸속으로 옮긴다.
+- 칼이 앞에 선 영웅 뒤로 숨으면 모델의 `over` 칸(뼈, 당기는 거리, 동작마다 네 시각)으로 그 뼈의 살만 보는 쪽으로 당겨 깊이를 잰다. 몸은 그대로 영웅 뒤에 있다.
+- 누더기는 겹마다 위를 안으로 숨기고(`tuck`) 끝을 뒤로 벌려야(`flare`) 2D 의 깃처럼 층이 진다. 속자락을 먹빛으로 두면 겹이 멀리서도 읽힌다. 세로 결이 곧고 구멍이 둥글면 나무판처럼 보인다.
+- 바탕 몸의 옛 치마를 새 자락 뼈에 함께 달면, 꿇을 때 따로 처져 바닥을 뚫는다. 묻힌 조각은 뺀다.

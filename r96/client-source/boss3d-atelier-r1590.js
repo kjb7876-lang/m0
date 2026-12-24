@@ -14,6 +14,9 @@ uniform float uFloor9;
 #ifdef PUP9
 attribute vec2 uv1;uniform float uVis9[16];varying float vV9;varying float vG9;
 #endif
+#ifdef OVER9
+uniform vec2 uOver9;   // (뼈 번호, 보는 쪽으로 당기는 거리 m)
+#endif
 attribute vec4 color;varying vec3 vN9;varying vec4 vC9;varying float vS9;varying float vD9;varying vec3 vP9;varying float vH9;`;
 const VS_BODY=`#include <begin_vertex>
 vec3 n9=normal;
@@ -31,6 +34,9 @@ transformed.y+=dF*k9/max(sF,1e-5);}}   // 바닥 아래로 내려간 천과 깃�
 {float sF=max(1e-5,length(modelViewMatrix[1].xyz));vS9=(mvPosition.x-modelViewMatrix[3].x)/sF;vD9=(dot(mvPosition.xyz-modelViewMatrix[3].xyz,normalize(vec3(0.,-modelViewMatrix[1].z,modelViewMatrix[1].y))))/sF;}
 #ifdef CARD9
 {vec4 q9=projectionMatrix*(modelViewMatrix*vec4(transformed.xy,position.z,1.));gl_Position.z=q9.z/q9.w*gl_Position.w;}   // 카드 조각의 앞뒤는 쉬는 자세의 층으로만 가른다: 날개를 비틀어도 서로 뚫고 나오지 않는다
+#endif
+#ifdef OVER9
+if(uOver9.y>0.){float w9=dot(skinWeight,vec4(equal(skinIndex,vec4(uOver9.x))));vec4 q9=projectionMatrix*(mvPosition+vec4(0.,0.,uOver9.y*w9*length(modelViewMatrix[1].xyz),0.));gl_Position.z=q9.z/q9.w*gl_Position.w;}   // 베는 순간의 칼은 영웅 뒤로 숨지 않게 깊이만 보는 쪽으로 당긴다(화면 자리는 그대로)
 #endif
 #ifdef PUP9
 vG9=uv1.y;vV9=uVis9[int(uv1.x*32.+.5)];if(abs(vV9)<.0005)gl_Position=vec4(2.,2.,2.,1.);   // 지금 보는 쪽이 아닌 조각은 그리지 않는다
@@ -122,11 +128,11 @@ gl_FragColor.rgb=mix(gl_FragColor.rgb*12.92,1.055*pow(max(gl_FragColor.rgb,vec3(
 }`;
 function make(T,map,o={}){
   const M=new T.MeshBasicMaterial({map,side:T.DoubleSide,alphaTest:.45,transparent:false});
-  const u={uL9:{value:new T.Vector3(-.5,.66,.56).normalize()},uKey9:{value:new T.Vector4(1.0,.985,.965,1.4)},uShade9:{value:new T.Vector4(.90,.90,1.04,.38)},uRim9:{value:new T.Vector4(1.,.96,.90,o.rim??.75)},uSpec9:{value:o.spec??1.25},uFlash9:{value:0},uDis9:{value:0},uFade9:{value:1},uFloor9:{value:0},uHot9:{value:1},uFlat9:{value:o.flat||0},uFar9:{value:o.far??.86},uTint9:{value:new T.Vector4(0,0,0,0)}};if(o.card){u.uMir9={value:1};u.uDark9={value:0};u.uFace9={value:[0,1,2].map(i=>new T.Vector4(...((o.face||[])[i]||[-9,-9,1,1])))};}if(o.puppet)u.uVis9={value:new Float32Array(16).fill(1)};
-  if(o.enc||o.hot||o.puppet||o.card)M.defines={...(o.card?{CARD9:1}:{}),...(o.enc?{ENC9:1}:{}),...(o.hot?{HOT9:1}:{}),...(o.puppet?{PUP9:1}:{})};
+  const u={uL9:{value:new T.Vector3(-.5,.66,.56).normalize()},uKey9:{value:new T.Vector4(1.0,.985,.965,1.4)},uShade9:{value:new T.Vector4(.90,.90,1.04,.38)},uRim9:{value:new T.Vector4(1.,.96,.90,o.rim??.75)},uSpec9:{value:o.spec??1.25},uFlash9:{value:0},uDis9:{value:0},uFade9:{value:1},uFloor9:{value:0},uHot9:{value:1},uFlat9:{value:o.flat||0},uFar9:{value:o.far??.86},uTint9:{value:new T.Vector4(0,0,0,0)}};if(o.card){u.uMir9={value:1};u.uDark9={value:0};u.uFace9={value:[0,1,2].map(i=>new T.Vector4(...((o.face||[])[i]||[-9,-9,1,1])))};}if(o.puppet)u.uVis9={value:new Float32Array(16).fill(1)};if(o.over)u.uOver9={value:new T.Vector2(-1,0)};
+  if(o.enc||o.hot||o.puppet||o.card||o.over)M.defines={...(o.over?{OVER9:1}:{}),...(o.card?{CARD9:1}:{}),...(o.enc?{ENC9:1}:{}),...(o.hot?{HOT9:1}:{}),...(o.puppet?{PUP9:1}:{})};
   Object.assign(M.userData,{u9:u});
   M.onBeforeCompile=s=>{Object.assign(s.uniforms,u);s.vertexShader=s.vertexShader.replace('#include <common>',VS_HEAD).replace('#include <begin_vertex>',VS_BODY).replace('#include <project_vertex>',VS_END);s.fragmentShader=s.fragmentShader.replace('#include <common>',FS_HEAD).replace('#include <opaque_fragment>',FS_BODY);};
-  M.customProgramCacheKey=()=>'boss-paint-r1590p'+(o.enc?'|enc':'')+(o.hot?'|hot':'')+(o.puppet?'|pup':'')+(o.card?'|card':'');
+  M.customProgramCacheKey=()=>'boss-paint-r1590p'+(o.enc?'|enc':'')+(o.hot?'|hot':'')+(o.puppet?'|pup':'')+(o.card?'|card':'')+(o.over?'|over':'');
   return M;
 }
 root.BOSS_PAINT_R1590={make};
@@ -533,7 +539,7 @@ function load(id){const L=live[id]||(live[id]={id,state:'idle',tries:0,next:0,se
  Promise.all([modules(),fetch(KINDS[id].glb,{credentials:'same-origin'}).then(q=>{if(!q.ok)throw Error('GLB HTTP '+q.status);return q.arrayBuffer();})]).then(async([M,b])=>{
   const g=await new M.GLTFLoader().setMeshoptDecoder(M.D).parseAsync(b,new URL('.',new URL(KINDS[id].glb,document.baseURI)).href);
   let X=null,mesh=null;g.scene.traverse(o=>{if(o.isSkinnedMesh)mesh=o;if(o.userData&&o.userData.clips)X=o.userData;});if(!mesh||!X)throw Error('모델 정보 없음');
-  const map=mesh.material.map;map.colorSpace=T.NoColorSpace;map.needsUpdate=true;map.anisotropy=8;const mat=window.BOSS_PAINT_R1590.make(T,map,{hot:!!KINDS[id].hot,...(X.paint||{}),...(KINDS[id].paint||{})});/* 물감 값 그대로 곱한다: 빛 계산을 선형으로 하면 그늘이 희뿌옇게 뜬다 */mesh.material=mat;
+  const map=mesh.material.map;map.colorSpace=T.NoColorSpace;map.needsUpdate=true;map.anisotropy=8;const mat=window.BOSS_PAINT_R1590.make(T,map,{hot:!!KINDS[id].hot,over:!!(X.over&&!X.card),...(X.paint||{}),...(KINDS[id].paint||{})});/* 물감 값 그대로 곱한다: 빛 계산을 선형으로 하면 그늘이 희뿌옇게 뜬다 */mesh.material=mat;
   g.scene.traverse(o=>{if(o.isMesh)o.frustumCulled=false;});const grp=new T.Group();grp.name='r1590-boss3d:'+id;grp.add(g.scene);
   Object.assign(L,{g:grp,scene:g.scene,mesh,mat,X,A:window.BOSS_ACTOR_R1590.make(T,g.scene,g.animations,X),yaw:NaN,yv:0,hs:[],vs:[],target:0,lastT:NaN,eid:null,alt:0,act:null,v:0,px:NaN,py:NaN,flash:0,card:!!X.card,dk:0,ga:0,sig:''});
   const F=window.BOSS_FX_R1590;L.sm=F.smear(T,L.A,X,map,{});L.fe=F.feathers(T,L.A,X,map,{});L.cue=F.cues(T,L.A,X,L.fe);L.gr=F.ground(T,L.A,X);L.fi=KINDS[id].hot&&F.fire?F.fire(T,L.A,X,map,{}):null;L.li=X.suns&&F.light?F.light(T,L.A,X,map,{}):null;L.hot=1;
@@ -608,6 +614,8 @@ const CV={p:null,q:null,c:null,up:null,e:null,q2:null};
 /** 그림판 폭: 가만히 있을 때는 몸에 꼭 맞게(또렷하게), 칼을 크게 휘두를 때만 넓힌다. 뼈 끝점들이 화면에서 가운데로부터 얼마나 먼지로 정한다 */
 function boxOf(L){const K=KINDS[L.id],full=K.box||BOX;if(!K.tight)return full;const A=L.A,B=A.X.blade,mid=K.mid||MID0;let m=0;CV.b=CV.b||new T.Vector3();const cs=Math.cos(CAM_YAW),sn=Math.sin(CAM_YAW),at=(b,p)=>{if(p)CV.b.fromArray(p).applyMatrix4(b.matrixWorld);else CV.b.setFromMatrixPosition(b.matrixWorld);const o=L.g.position,x=(CV.b.x-o.x)/L.scale,y=(CV.b.y-o.y)/L.scale-mid,z=(CV.b.z-o.z)/L.scale;m=Math.max(m,Math.abs(x*cs-z*sn),Math.abs(y*.951-(x*sn+z*cs)*.309));};
  if(B&&A.bones[B.b])at(A.bones[B.b],B.q);for(const n in A.X.tails||{})if(A.bones[n])at(A.bones[n],A.X.tails[n]);for(const n in A.X.reach||{})if(A.bones[n])at(A.bones[n],A.X.reach[n]);const want=Math.max(K.tight,Math.min(full,2*(m+.34)));L.bx=!(L.bx>0)||want>L.bx?want:L.bx+(want-L.bx)*.06;return L.bx;}
+/** 모델의 over 칸 = {b: 뼈, d: 당기는 거리(m), at: {동작: [당기기 시작, 다 당김, 놓기 시작, 다 놓음](초)}}: deep 보스의 칼이 닿는 순간 앞에 선 영웅 뒤로 숨지 않게 그 뼈의 살만 보는 쪽으로 당겨 깊이를 잰다 */
+function over9(L,u){const o=L.X.over,s=L.mesh.skeleton;if(L.oi===undefined)L.oi=s?s.bones.findIndex(b=>b.name===o.b):-1;const w=L.A.cur&&o.at?.[L.A.cur.name],t=L.A.t;const ss=(a,b)=>{const k=Math.max(0,Math.min(1,(t-a)/Math.max(1e-3,b-a)));return k*k*(3-2*k);};u.uOver9.value.set(L.oi,w&&L.oi>=0?o.d*Math.min(ss(w[0],w[1]),1-ss(w[2],w[3])):0);}
 /** 납작한 무기(가위·부채·고리)는 어느 쪽에서 봐도 넓은 면이 보이게 제 축(날 방향)으로 돌린다. 모델의 flat 칸 = [{b: 뼈, z: 날 방향, n: 넓은 면이 보는 쪽(둘 다 그 뼈의 축), m: 이만큼(0~1)만 보이면 더 돌리지 않음(휜 칼)}]. 앞뒤가 같은 무기라 가까운 쪽으로 돈다 */
 function flat9(L){const F=L.X?.flat;if(!F||L.card)return;const c=CV.q2;for(const f of F){const b=L.A.bones[f.b];if(!b)continue;b.updateWorldMatrix(true,false);const q=CV.f0||(CV.f0=new T.Quaternion()),d=CV.f1||(CV.f1=new T.Vector3()),n=CV.f2||(CV.f2=new T.Vector3()),v=CV.f3||(CV.f3=new T.Vector3()),k=CV.f4||(CV.f4=new T.Vector3());b.getWorldQuaternion(q);k.fromArray(f.z||[0,0,1]).normalize();d.copy(k).applyQuaternion(q);n.fromArray(f.n||[0,1,0]).applyQuaternion(q);v.set(0,0,1).applyQuaternion(c);v.addScaledVector(d,-v.dot(d));if(!(v.lengthSq()>.01))continue;/* 날 끝이 똑바로 보는 사람을 향하면 그대로 */v.normalize();let a=Math.atan2(CV.f5.copy(n).cross(v).dot(d),n.dot(v));if(a>Math.PI/2)a-=Math.PI;else if(a<-Math.PI/2)a+=Math.PI;if(f.m){const c9=Math.acos(Math.min(1,f.m));a=Math.abs(a)<=c9?0:a-Math.sign(a)*c9;}if(Number.isFinite(a)&&a)b.quaternion.multiply(q.setFromAxisAngle(k,a));}}
 /** 영웅 둘레 창(deep 을 적은 보스만): 넓게 뻗은 가닥·치마·고리가 영웅보다 앞에 나와 몸을 덮으면, 셰이더가 영웅 둘레만 옅게 그린다. 여기서는 영웅 몸 가운데(발에서 HEROY 칸 위)가 그림판의 어디에, 얼마나 깊이 있는지를 넘긴다 */
@@ -700,7 +708,7 @@ function frame(L,e,dead,t,r,x,y,h,order,alpha,filter){if(!Number.isFinite(x+y)){
  if(L.fe){L.sm?.update(dt,!dead);L.g.updateMatrixWorld(true);L.cue(L.card?CAM_YAW+Math.PI/2:L.yaw||0,L.scale);L.fe.update(dt,h);}
  if(L.gr){if(!L.fe)L.g.updateMatrixWorld(true);L.gr.update(dt,h,L.scale,L.card?CAM_YAW+Math.PI/2:L.yaw||0);}
  if(L.card){const u=L.mat.userData.u9,d9=KINDS[L.id].dark&&Number(e?.phase)>=1?1:KINDS[L.id].dark&&dead?L.dk:0;L.dk=dt>0?L.dk+Math.max(-dt/.6,Math.min(dt/.6,d9-L.dk)):d9;/* 가면이 갈라지면 .6초에 걸쳐 검게 물든다 */u.uMir9.value=L.A.mirror;u.uL9.value.x=-Math.abs(u.uL9.value.x)*L.A.mirror;u.uDark9.value=L.dk;if(L.li){L.g.updateMatrixWorld(true);L.li.update(dt,CAM_YAW,L.scale,dead?L.A.t:-1);L.li.mesh.material.uniforms.uDye.value.set(1+.05*L.dk,1-.40*L.dk,1-.52*L.dk);}if(L.fe)L.fe.mesh.material.uniforms.uDye.value.set(1-.70*L.dk,1-.76*L.dk,1-.66*L.dk);}
- const u=L.mat.userData.u9;if(u.uFloor9)u.uFloor9.value=h;const K9=KINDS[L.id],as=K9.ash||[2.15,.8];if(u.uDis9)u.uDis9.value=dead?Math.max(0,Math.min(1,(t-L.deadAt-as[0])/as[1])):0;paint(L,r,dead?(K9.gone||(K9.hot?'saturate(.94) contrast(1.02)':'saturate(.5) contrast(1.08)')):filter,dead?(K9.hold?Math.max(0,Math.min(1,(K9.hold-(t-L.deadAt))/.5)):1):Math.max(0,Math.min(1,alpha)),dt);stats.cpu=stats.cpu*.95+(performance.now()-t0)*.05;}
+ const u=L.mat.userData.u9;if(u.uFloor9)u.uFloor9.value=h;if(u.uOver9)over9(L,u);const K9=KINDS[L.id],as=K9.ash||[2.15,.8];if(u.uDis9)u.uDis9.value=dead?Math.max(0,Math.min(1,(t-L.deadAt-as[0])/as[1])):0;paint(L,r,dead?(K9.gone||(K9.hot?'saturate(.94) contrast(1.02)':'saturate(.5) contrast(1.08)')):filter,dead?(K9.hold?Math.max(0,Math.min(1,(K9.hold-(t-L.deadAt))/.5)):1):Math.max(0,Math.min(1,alpha)),dt);stats.cpu=stats.cpu*.95+(performance.now()-t0)*.05;}
 function hideAll(){for(const id in live)gone(live[id]);}
 // ---- 렌더러 감싸기(R1410 과 같은 방식, 밑 표식은 이어받는다)
 const scenes=new WeakSet();
