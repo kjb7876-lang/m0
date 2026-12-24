@@ -34784,8 +34784,8 @@
     },
     {
       "path": "assets/r1590/samong-s01-boss-suture-lady.glb",
-      "bytes": 730524,
-      "sha256": "7bb7a71517109ac3430513760edd57cb6e62808af3e7c9d9744be66e9d1f4492"
+      "bytes": 732656,
+      "sha256": "6b6c74e267b22ca41240eefef94f708a221074080f68764aa5d5dab072a54667"
     },
     {
       "path": "assets/r1600/lauren-3d.glb",
@@ -89275,7 +89275,7 @@
     {
       "path": "boss3d-kinds-e.js",
       "bytes": 1313,
-      "sha256": "191cf3ecb3345c916f4592ca371698b78dcb9715ad826c4e0128a82083aca55c"
+      "sha256": "7fd9801e2801dd3aa3a8989980a024ea40213cd0c2bb6b7bd1a9f96d355c2ca2"
     },
     {
       "path": "boss72-motion-r1342.js",
@@ -93179,7 +93179,7 @@
     }
   ],
   "fileCount": 18635,
-  "totalBytes": 2529918406,
+  "totalBytes": 2529920538,
   "webHTMLSha256": "6e3dea910d707968883cba7259e91cab08a8d78eb5e7e640879f7ac5059a2a35",
   "largest": [
     {
