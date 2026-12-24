@@ -76,8 +76,10 @@ function begin(s,h){const rec=new Map(),src=s.met?h:{x:s.x,y:s.y},l=[...s.set].f
 const ease=u=>1-(1-u)*(1-u);
 /* 이미 휘두르거나 겨누던 공격은 그 자리에서 끝낸 뒤에 움직인다(엔진이 그동안 자리를 붙잡는다) */
 const busy=e=>!!(e.attack||e.rangedWindup>0||e.r1210?.mode);
+/* 묶이거나 밀려날 때는 이미 내리친 팔을 거두는 몸짓까지 기다리지 않는다: 그 몸짓이 2초라 묶음(3.5초)이 거의 끝나도록 제자리에 남았다. 준비와 적중은 그대로 둔다 */
+const struck=e=>{const k=e.attack,f=k&&(k.shape154||e.combatProfile?.attackShape);return!!(f&&k.committed&&k.elapsed>=(+(k.castWindup150??f.windup)||0)+(+f.active||0));};
 function move(s,dt,{t,h,ok}){try{if(!s||!h||!(dt>0)||!fin(t)||s.way==='still')return;const age=t-s.at;if(!(age>=0))return;const rec=s.rec||(s.rec=begin(s,h));s.more?.();/* 묶음은 한 장면에 하나씩 정한다(여럿을 한꺼번에 정하면 그 장면이 멈칫한다) */
- for(const [e,q] of rec){if(!ok(e)||e.boss||e.midboss||busy(e))continue;
+ for(const [e,q] of rec){if(!ok(e)||e.boss||e.midboss)continue;if((s.way==='snare'||s.way==='topple')&&struck(e))e.attack=null;if(busy(e))continue;
   if(s.way==='topple'){if(q.gone>=1)continue;q.from??=Math.max(age-dt,0);const k=ease(clamp((age-q.from)/PUSH,0,1)),d=(k-q.gone)*q.far;if(q.gone===0){e.hitTimer=Math.max(+e.hitTimer||0,PUSH);stats.pushed++;}/* 맞은 몸짓으로 밀린다 */q.gone=k;go(e,Math.cos(q.a)*d,Math.sin(q.a)*d);continue;}
   if(s.way==='snare'){if(q.gone>=1)continue;q.from??=Math.max(age-dt,0);const k=ease(clamp((age-q.from)/GATHER,0,1)),d=k-q.gone;q.gone=k;stride(e,q.dx*d,q.dy*d);if(k>=1)e.moving=false;continue;}
   if(e.hitTimer>0)continue;/* 맞는 동안에는 맞은 몸짓 */
