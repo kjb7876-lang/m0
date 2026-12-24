@@ -39,3 +39,17 @@ def xf(j,w):
     f=(lambda p:tuple(float(x) for x in w.f(p))) if hasattr(w,'f') else (lambda p:tuple(float(x) for x in np.asarray(w)@np.array([p[0],p[1],1.])))
     def g(v):return None if v is None else f(v) if isinstance(v[0],(int,float)) else [g(x) for x in v]
     return {k:(g(v) if k in('hip','waist','chest','neck','top','R','L','W','Wb','hem','cp') else {n:tuple(g(q)) for n,q in v.items()} if k=='xb' else v) for k,v in j.items()}
+
+
+from scipy.interpolate import CubicSpline
+from scipy.spatial import cKDTree
+def along(path,step=1.):
+    """꺾은선 → 매끄러운 줄 위의 고른 간격 점과 방향"""
+    P=np.array(path,float);s=np.r_[0,np.cumsum(np.hypot(*np.diff(P,axis=0).T))];cs=CubicSpline(s,P) if len(P)>2 else (lambda u,k=0:P[0]+(P[1]-P[0])*np.asarray(u)[:,None]/s[-1] if k==0 else np.repeat((P[1]-P[0])[None]/s[-1],len(u),0));u=np.arange(0,s[-1]+.25,.5);q=cs(u);L=np.r_[0,np.cumsum(np.hypot(*np.diff(q,axis=0).T))];t=np.interp(np.arange(0,L[-1],step),L,u);d=cs(t,1);return cs(t),d/np.maximum(np.linalg.norm(d,axis=1),1e-6)[:,None]
+def unroll(a,path,hw=30):
+    """원화 속 휜 줄(사슬, 끈)을 곧게 편 띠"""
+    q,d=along(path);v=np.arange(-hw,hw+1)[:,None];X=q[None,:,0]-v*d[None,:,1];Y=q[None,:,1]+v*d[None,:,0];pm=np.dstack([a[...,:3]*(a[...,3:]/255),a[...,3:]]).astype(np.float32);o=cv2.remap(pm,X.astype(np.float32),Y.astype(np.float32),cv2.INTER_CUBIC);k=np.maximum(o[...,3:]/255,1e-3);return np.dstack([np.clip(o[...,:3]/k,0,255),np.clip(o[...,3:],0,255)])
+def rope(strip,path,tile,end,s=1.):
+    """곧게 편 띠를 줄 path 를 따라 이어 그린다. tile=(시작, 끝) 되풀이할 한 마디, end=(시작, 끝) 끝 고리. 길이에 맞춰 마디 수를 정하므로 늘어나지 않는다. s 굵기 배율"""
+    q,d=along(path);n=len(q);hw=(strip.shape[0]-1)/2;le=(end[1]-end[0])*s;lt=(tile[1]-tile[0])*s;m=max(1,round((n-le)/lt));k=(n-le)/(m*lt);x0,y0=np.floor(q.min(0)-hw*s-2).astype(int);x1,y1=np.ceil(q.max(0)+hw*s+2).astype(int);x0,y0=max(x0,0),max(y0,0);x1,y1=min(x1,1023),min(y1,1023);yy,xx=np.mgrid[y0:y1+1,x0:x1+1].astype(np.float32);D,i=cKDTree(q).query(np.c_[xx.ravel(),yy.ravel()],distance_upper_bound=hw*s+1);ok=i<n;i=np.where(ok,i,0);r=np.c_[xx.ravel(),yy.ravel()]-q[i];al=(r*d[i]).sum(1);of=-r[:,0]*d[i,1]+r[:,1]*d[i,0];u=i+al;ok&=np.abs(al)<2.5
+    U=np.where(u<n-le,tile[0]+np.mod(np.maximum(u,0)/k,lt)/s,end[0]+(u-(n-le))/s);V=of/s+hw;pm=np.dstack([strip[...,:3]*(strip[...,3:]/255),strip[...,3:]]).astype(np.float32);g=xx.shape;c=cv2.remap(pm,U.reshape(g).astype(np.float32),V.reshape(g).astype(np.float32),cv2.INTER_CUBIC);c[~ok.reshape(g)]=0;kk=np.maximum(c[...,3:]/255,1e-3);o=np.zeros((1024,1024,4),np.float32);o[y0:y1+1,x0:x1+1]=np.dstack([np.clip(c[...,:3]/kk,0,255),np.clip(c[...,3:],0,255)]);return o

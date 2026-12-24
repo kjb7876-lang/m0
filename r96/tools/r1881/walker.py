@@ -60,7 +60,7 @@ def walker(o={}):
             s2,f=M.play([(0,v),(ts,A_),(out,v)],land(v,K9,out,big),tremble(.46,.74,1.2 if big else .8));return T,s2,f,dict(snap=.72,hit=HIT)
         def atk(v,big):
             if not has(v+'P') and v in o.get('WIND',{}):return wind(v,big)
-            P_,A_=(None if big else o.get('P1',{}).get(v)) or v+'P',v+'A';S=v=='S';R_='SR' if S and has('SR') and not o.get('NOREC') else None;k=1.25 if big else 1.;t1=.29 if big else .25;ts=.785;q=1. if S else .45
+            P_,A_=o.get('P2' if big else 'P1',{}).get(v) or v+'P',v+'A';S=v=='S';R_='SR' if S and has('SR') and not o.get('NOREC') else None;k=1.25 if big else 1.;t1=.29 if big else .25;ts=.785;q=1. if S else .45
             out=(1.46 if big else 1.32);T=(2.05 if big else 1.82);A2=((o.get('A2',{}).get(v) if big else None) or (R_ if big and R_ else A_))
             K9=[(0,{v:1},{}),(.10,{v:1.12,P_:-.12},N(y=-.045*k,chest=-2*q,head=2*q)),(t1,{v:.42,P_:.58},N(y=.0)),(.43 if big else .40,{P_:1.10,v:-.10},N(y=.045*k if big else .02,chest=3*q*k,head=-3*q)),(.56,{P_:1},N(y=.012*k,chest=1*q)),(.70,{P_:1.06,A2:-.06},N(y=-.03*k,x=-.035*k*q,hips=2*q*k,chest=3*q*k,armR=2*k)),(.745,{P_:1.02,A2:-.02},N(y=-.025*k,x=-.03*k*q,hips=1*q*k,chest=2*q*k)),
                 (ts,{P_:.45,A2:.55},N(y=(.07 if big else .02),hips=1*q)),(.86,{A2:1.02,P_:-.02},N(y=(-.02 if big else -.005))),(.93,{A2:1.07,P_:-.07},N(y=-.028*k,x=.02*q,chest=-3*q*k,head=2*q))]
@@ -99,6 +99,7 @@ def walker(o={}):
             Q=q9 or v+'P';S=v=='S';q=1. if S else .45;s1=.925;out=1.60;T=2.25;g=-1. if v=='B' else 1.
             K9=[(0,{v:1},{}),(.18,{v:1},N(y=-.045,hips=-3*q,chest=-5*q,head=-5*q,armR=4*g,armL=-5*g)),(.46,{v:1},N(y=-.125,hips=-7*q,spine=-5*q,chest=-11*q,neck=-4*q,head=-11*q,armR=8*g,foreR=8*g+gf,armL=-12*g,foreL=26*g*q,handL=12*g*q)),(.84,{v:1},N(y=-.145,hips=-8*q,spine=-6*q,chest=-13*q,neck=-5*q,head=-14*q,armR=9*g,foreR=9*g+gf,armL=-13*g,foreL=30*g*q,handL=14*g*q)),
                 (s1,{v:.52,Q:.48},N(y=-.05,chest=-3*q)),(REL,{Q:1.02,v:-.02},N(y=.03,chest=2*q,armL=8*g)),(1.08,{Q:1.10,v:-.10},N(y=.05,chest=4*q,head=4*q,armL=12*g,handL=8*g)),(1.36,{Q:1.03,v:-.03},N(y=.02,chest=2*q,head=2*q,armL=8*g,handL=5*g)),(out,{Q:.58,v:.42},N(y=-.045,chest=-3*q)),(out+.26,{v:1.05,Q:-.05},N(y=-.045,chest=2*q,head=-1*q)),(T,{v:1},{})]
+            if o.get('CASTPRE'):K9.insert(4,(.90,{v:1},N(y=-.04,hips=-1*q,spine=-1*q,chest=-2*q,head=-2*q)));K9[5]=(s1,{v:.5,Q:.5},N(y=-.01))   # 바꾸기 직전에 몸을 펴서 두 그림의 머리 자리를 맞춘다(잔상이 두 머리로 보이지 않게)
             x=lambda t,v9:{**tremble(.50,.86,1.3)(t,v9)} if t<.95 else tremble(1.0,1.42,1.4)(t,v9);m9=dict(snap=.90,hit=REL);cu=o.get('castUp',0.)
             if cu:x0=x;up=[(0,0),(.20,-.02),(.84,-.03),(.90,.0),(REL,.8*cu),(1.10,cu),(1.38,.85*cu),(out,.35*cu),(out+.3,0),(T,0)];x=lambda t,v9:add(x0(t,v9),dict(y=track(up,t)));k9=o.get('fan',26);m9['bend']=hems(lambda u:[[0,0,0,0,0],[.40,-6*u,-4*u,0,0],[.86,-9*u,-6*u,0,0],[1.02,k9*u,k9*.6*u,k9*.3*u,0],[1.36,k9*.8*u,k9*.5*u,k9*.2*u,0],[1.75,-3*u,-3*u,0,0],[T,0,0,0,0]])   # 떠다니는 보스: 터뜨릴 때 확 떠오르며 자락이 퍼진다
             s2,f=M.play([(0,v),(s1,Q),(out,v)],K9,x);return T,s2,f,m9

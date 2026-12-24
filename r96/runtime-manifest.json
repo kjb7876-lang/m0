@@ -34789,13 +34789,13 @@
     },
     {
       "path": "assets/r1590/kair01-first-command-core.glb",
-      "bytes": 664636,
-      "sha256": "1ba22ddb8493d8067cba27933d52c106b068a628143880cd2c634ebc9cd88bac"
+      "bytes": 1123192,
+      "sha256": "80d72a6f12f446e95005dac4b1c960c3941bcf1a5c16add8b8596668028b8fdf"
     },
     {
       "path": "assets/r1590/kair02-arbelia-tampered.glb",
-      "bytes": 995096,
-      "sha256": "70176cf85bc75b5ace0063fedb3393cc9e104cadad6c84486dae524a533adf7d"
+      "bytes": 1210316,
+      "sha256": "eace8b479a4e95afef6e5eebf7967374ae04f5907c244f620a1e2329110cd695"
     },
     {
       "path": "assets/r1590/kair03-siren-mor.glb",
@@ -96404,7 +96404,7 @@
     }
   ],
   "fileCount": 19280,
-  "totalBytes": 2615455317,
+  "totalBytes": 2616129093,
   "webHTMLSha256": "181bf4e434d3da11c5ca82835485eef5c4513b780cc7e1377b27167f7a7149ee",
   "largest": [
     {
