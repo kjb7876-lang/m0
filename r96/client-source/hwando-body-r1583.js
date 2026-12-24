@@ -165,6 +165,7 @@ gl_FragColor=vec4(dec(uC),uA${blade?`*(1.-${LINE.faint.toFixed(2)}*vI83)`:''});
 // ── 보조 관절 ── 뼈 섞기는 두 뼈의 회전을 곧이곧대로 평균 낸다 → 위팔이 가슴에 대해 크게 들리거나 제 축으로 돌면 그 사이 천은 서로 다른 데를 보는 둘의 평균이 되어 끈처럼 졸아든다.
 //  사이에 조금씩만 돌아간 관절을 끼운다. 어깨: Lift(드는 몫의 반), Turn0(다 들고 안 비틂), Turn1·Turn2(비틀기 ⅓·⅔), 그다음이 위팔. 팔꿈치·무릎·엉덩이: Half(반만 굽음)
 //  뼈를 움직이는 쪽(동작·맞기·옛 클립)은 이 관절을 모른다 → 뼈 자리가 다 정해진 뒤, 그리기 바로 앞(skeleton.update)에서 이웃한 뼈가 선 자리만 보고 놓는다.
+//  다리 쪽 이름은 Crus(정강이)·Hip(엉덩이): 무한의 탑이 thigh·shin·leg·knee·foot 이라는 낱말로 발과 다리를 찾으므로 그 낱말을 피한다
 //  FREE: 비틀기를 0 으로 치는 위팔 방향(가슴에서 봄). 그 반대쪽에서는 비틀림이 정해지지 않으므로 팔이 가지 않는 등 뒤 위쪽을 반대로 둔다
 const FREE={L:[.3,-.6,.74],R:[-.3,-.6,.74]};
 function limber(T,sk){const at=new Map(sk.bones.map((b,i)=>[b.name,i])),V=()=>new T.Vector3(),Q=()=>new T.Quaternion(),m=new T.Matrix4(),one=V(),used=[],B={},jobs=[],I=Q();
@@ -176,7 +177,7 @@ function limber(T,sk){const at=new Map(sk.bones.map((b,i)=>[b.name,i])),V=()=>ne
   const ax=V().subVectors(f.from,a.from).normalize(),free=V().fromArray(FREE[s]).normalize(),K=Q().setFromUnitVectors(ax,free),r=Q(),S=Q(),w=Q(),q=Q(),u=V();
   jobs.push(()=>{r.copy(c.d).invert().multiply(a.d);u.copy(ax).applyQuaternion(r);S.setFromUnitVectors(free,u).multiply(K);w.copy(S).invert().premultiply(r);
    put(h[0],q.copy(I).slerp(S,.5).premultiply(c.d),a);put(h[1],q.copy(S).premultiply(c.d),a);for(const k of [1,2])put(h[k+1],q.copy(I).slerp(w,k/3).multiply(S).premultiply(c.d),a);});}
- for(const [n,up] of [['Forearm_L','Arm_L'],['Forearm_R','Arm_R'],['Shin_L','Thigh_L'],['Shin_R','Thigh_R'],['Thigh_L','Pelvis'],['Thigh_R','Pelvis']]){const a=bone(up),b=bone(n),h=spare('Half_'+n),q=Q();if(a&&b&&h)jobs.push(()=>put(h,q.copy(a.d).slerp(b.d,.5),b));}
+ for(const s of ['L','R'])for(const [n,up,mid] of [['Forearm_'+s,'Arm_'+s,'Forearm_'],['Shin_'+s,'Thigh_'+s,'Crus_'],['Thigh_'+s,'Pelvis','Hip_']]){const a=bone(up),b=bone(n),h=spare('Half_'+mid+s),q=Q();if(a&&b&&h)jobs.push(()=>put(h,q.copy(a.d).slerp(b.d,.5),b));}
  return jobs.length?()=>{for(const b of used){b.o.matrixWorld.decompose(b.p,b.q,b.s);b.d.copy(b.q).multiply(b.back);}for(const j of jobs)j();}:null;}
 // 먹선 껍질도 같은 skeleton 을 쓴다. 겹쳐 감싸지 않게 표시해 둔다
 function bendy(T,sk){if(sk.__r1583)return;sk.__r1583=true;const go=limber(T,sk),was=sk.update;if(!go)return;sk.update=function(){try{go();}catch(e){fail(e);}return was.apply(this,arguments);};stats.limber++;}

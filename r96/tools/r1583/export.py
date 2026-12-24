@@ -21,12 +21,13 @@ O=R.copy();O[hood],_=openhood(R[hood],R[head],None);N,NO=whole(vnorm(R,F)),whole
 key=np.c_[F.reshape(-1),np.round(UV.reshape(-1,2)*65535).astype(np.int64)];u,ix=np.unique(key,axis=0,return_inverse=True);ix=ix.ravel().astype(np.uint32);v=u[:,0]
 T=ix.reshape(-1,3);T=T[(T[:,0]!=T[:,1])&(T[:,1]!=T[:,2])&(T[:,2]!=T[:,0])]
 # 보조 관절(hwando-body-r1583.js 의 limber 가 그리기 앞에서 놓는다): 두 뼈가 반씩 끄는 자리는 회전의 평균이라 천이 졸아든다 → 섞인 몫을 사이 관절로 옮긴다
+#  다리 쪽 이름에 thigh·shin·leg·knee·foot 을 쓰지 않는다: 무한의 탑(tower-motion-r1503.js)이 그 낱말로 발과 다리를 찾는다
 def limber(R,W,BN,par,rest):
-    c01=lambda x:np.clip(x,0,1);old=len(BN);new=[(n+'_Arm_'+s,'Spine_Chest','Arm_'+s) for n in ('Lift','Turn0','Turn1','Turn2') for s in 'LR']+[('Half_'+n+s,u+('' if u=='Pelvis' else s),n+s) for n,u in (('Forearm_','Arm_'),('Shin_','Thigh_'),('Thigh_','Pelvis')) for s in 'LR']
+    c01=lambda x:np.clip(x,0,1);old=len(BN);new=[(n+'_Arm_'+s,'Spine_Chest','Arm_'+s) for n in ('Lift','Turn0','Turn1','Turn2') for s in 'LR']+[('Half_'+h+s,u+('' if u=='Pelvis' else s),n+s) for n,u,h in (('Forearm_','Arm_','Forearm_'),('Shin_','Thigh_','Crus_'),('Thigh_','Pelvis','Hip_')) for s in 'LR']
     N=BN+[n for n,_,_ in new];k=N.index;w=np.c_[W.astype(float),np.zeros((len(R),len(new)))];at=lambda n:rest[k(n)][:3,3]
     # 가랑이처럼 두 넓적다리가 함께 끄는 자리: 달릴 때 서로 반대로 돌아 납작해진다 → 함께 끄는 몫은 양쪽의 반 굽은 관절로
     m=np.minimum(w[:,k('Thigh_L')],w[:,k('Thigh_R')])
-    for s in 'LR':w[:,k('Thigh_'+s)]-=m;w[:,k('Half_Thigh_'+s)]+=m
+    for s in 'LR':w[:,k('Thigh_'+s)]-=m;w[:,k('Half_Hip_'+s)]+=m
     # 어깨: 가슴 → 반 든 관절 → 다 든 관절 차례로 넘기고, 비틀기는 위팔을 따라 셋으로 나눠 싣는다. 두 팔이 함께 끄는 자리(목 뒤)는 가슴 몫을 나눠 갖는다
     arms=w[:,k('Arm_L')]+w[:,k('Arm_R')];chest=w[:,k('Spine_Chest')].copy();w[arms>0,k('Spine_Chest')]=0
     for s in 'LR':
