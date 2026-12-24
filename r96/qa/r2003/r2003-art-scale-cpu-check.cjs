@@ -4,7 +4,7 @@ const fs=require('fs'),vm=require('vm'),path=require('path'),assert=require('ass
 let n=0;const ok=(c,m)=>{assert.ok(c,m);n++;},near=(a,b,m)=>ok(Math.abs(a-b)<1e-9*Math.max(1,Math.abs(b)),m+' '+a+' ≈ '+b);
 const win={},ctx={window:win,navigator:{},location:{search:''},room:{id:'ep1b05',layer:'STORY',enemies:[]},player:{x:0,y:0},time:1,settings:{},matchMedia:()=>({matches:false}),console,performance:{now:()=>1},requestAnimationFrame:()=>1,setInterval:()=>({unref(){}}),setTimeout,localStorage:{getItem:()=>null,setItem(){}},fetch:()=>new Promise(()=>{}),URL,WeakSet,WeakMap};vm.createContext(ctx);vm.runInContext(src,ctx);const A=win.__STORYWORLD_MOB3D_R1410__;
 const rows=[...src.match(/const NEW3D=\{([\s\S]*?)\n\};/)[1].matchAll(/^\s*(\w+):\{(.*)\}/gm)].map(m=>({k:m[1],r:+(m[2].match(/assets\/r(\d+)\//)||[])[1],px:+(m[2].match(/\bpx:(\d+)/)||[])[1]||0,eye:+(m[2].match(/\beye:(\d+)/)||[])[1]}));
-const mine=rows.filter(v=>v.r>=2001&&v.r<=2030&&v.r!==2002);ok(mine.length>=17,'내 몹 '+mine.length);
+const mine=rows.filter(v=>v.r>=2001&&v.r<=2030&&v.r!==2002);const FS=require('fs'),AS=require('path').join(__dirname,'../../runtime-text/assets'),dirs=FS.readdirSync(AS).filter(d=>/^r20[0-3]\d$/.test(d)&&+d.slice(1)>=2001&&+d.slice(1)<=2030&&d!=='r2002'&&FS.readdirSync(AS+'/'+d).some(f=>f.endsWith('.glb'))).map(d=>+d.slice(1)).sort();ok(mine.length>0&&JSON.stringify([...new Set(mine.map(v=>v.r))].sort())===JSON.stringify(dirs),'모델이 있는 몹마다 표 줄이 하나 '+mine.map(v=>v.r)+' / '+dirs);
 ok(typeof A.artScale==='function'&&typeof A.sizeOf==='function','크기 함수가 있음');
 // 게임에서 잰 투영(ep1b01, 칸 34·줌 .8133): 바닥 한 칸의 화면 가로 = 칸·줌·√2 (39.11), 높이 한 칸 = 칸·줌·√1.5 (33.87). 2D 칸 크기(cellU)는 높이 한 칸으로 잰 값.
 //  처음 검사는 구현 식을 그대로 옮겨 적어, 가로와 세로 한 칸을 같게 본 실수(15% 크게 나옴)를 놓쳤다 → 화면 화소로 견준다.

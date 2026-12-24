@@ -38604,8 +38604,8 @@
     },
     {
       "path": "assets/r2007/ep1b04-discarded-ingredients.glb",
-      "bytes": 484096,
-      "sha256": "c8b0d5e60ba26cd08f33d6ca5357589bc325d45c98501671f3511222318a3560"
+      "bytes": 484136,
+      "sha256": "3294cfa2a2b5df4dd48c9efd5ed21d2c7c7ee6186988e5474089a605932b4a75"
     },
     {
       "path": "assets/r2008/ep1b04-living-stomach.glb",
@@ -93394,7 +93394,7 @@
     }
   ],
   "fileCount": 18678,
-  "totalBytes": 2547663658,
+  "totalBytes": 2547663698,
   "webHTMLSha256": "8277ebb5fb8a7a0e22caad6475dea0bff37fbd8b5834b89fec2c4384585028e5",
   "largest": [
     {
