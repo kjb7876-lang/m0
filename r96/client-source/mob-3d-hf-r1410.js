@@ -187,6 +187,17 @@ const NEW3D={
  namelessDread:{glb:'assets/r2001/ep1b01-nameless-dread.glb',name:'이름 없던 공포',size:/060-ep1b01-nameless-dread/,eye:12,turn:25,px:200},// R2001 ep1b01
  moldSack:{glb:'assets/r2002/ep1b02-mold-waste-sack.glb',name:'곰팡이와 오물 봉투',size:/062-ep1b02-mold-waste-sack/,eye:12,turn:25},// R2002 ep1b02
  kilnStomach:{glb:'assets/r2008/ep1b04-living-stomach.glb',name:'살아 있는 거대한 위장',size:/066-ep1b04-living-stomach/,eye:12,turn:45,px:176},// R2008 ep1b04
+ scoutDrone:{glb:'assets/r2031/u201-war-memory-scout-drone.glb',name:'전쟁기억 정찰드론',size:/087-u201-war-memory-scout-drone/,eye:12,turn:40,px:216},// R2031 u201
+ mechSpiderNew:{glb:'assets/r2034/u202-mechanized-oblivion-spider.glb',name:'기계화 망각거미',size:/090-u202-mechanized-oblivion-spider-1/,eye:12,turn:28,px:180},// R2034 u202
+ prisonEcho:{glb:'assets/r2036/u202-prison-echo-knight.glb',name:'감옥 공명기사',size:/092-u202-prison-echo-knight/,eye:12,turn:16,px:215,rim:true},// R2036 u202
+ adoptedEcho:{glb:'assets/r2046/u206-adopted-memory-remnant.glb',name:'입양기억 청람잔영',size:/095-u206-adopted-memory-blue-remnant/,eye:12,turn:42,px:208,rim:true,mirror:true},// R2046 u206
+ envyHusk:{glb:'assets/r2004/ep1b03-envy-wraith.glb',name:'질투로 얼룩진 망령',size:/064-ep1b03-envy-wraith/,eye:12,turn:25,px:200},// R2004 ep1b03
+ serpentUmbra:{glb:'assets/r2005/ep1b03-long-snake-shadow.glb',name:'긴 뱀의 그림자',size:/063-ep1b03-long-snake-shadow/,eye:12,turn:25,px:200,rim:true},// R2005 ep1b03
+ lamentShroud:{glb:'assets/r2006/ep1b03-lament-phantom.glb',name:'추녀의 한탄',size:/065-ep1b03-lament-phantom/,eye:12,turn:25,px:200},// R2006 ep1b03
+ bileCrescent:{glb:'assets/r2009/ep1b04-black-digestive-fluid.glb',name:'끓어오르는 검은 소화액',size:/068-ep1b04-black-digestive-fluid/,eye:12,turn:25,px:200},// R2009 ep1b04
+ heelBlade:{glb:'assets/r2011/ep1b05-crimson-heel-blade.glb',name:'붉은 하이힐 칼날',size:/069-ep1b05-crimson-heel-blades/,eye:12,turn:25,px:200},// R2011 ep1b05
+ lipstickSlug:{glb:'assets/r2012/ep1b05-lipstick-bullet.glb',name:'공중을 가르는 립스틱 탄환',size:/071-ep1b05-lipstick-bullet/,eye:12,turn:25,px:200},// R2012 ep1b05
+ hexSubject:{glb:'assets/r2025/ep1b08-hexagram-black-magic-subject.glb',name:'육망성의 흑마술 실험체',size:/083-ep1b08-hexagram-black-magic-subject/,eye:12,turn:12,px:200},// R2025 ep1b08
 };// NEW3D 끝
 for(const [id,v] of Object.entries(NEW3D))TABLE[id]=[v.glb,/(?!)/,v.name,false];
 // R1450l(12-17): 보스 3D 품질 1·2단계 — 몸 구조별 동작 라이브러리(걸음 성격·고유 공격·예비동작·정점 멈춤·무기 1.3~1.5배) 5종.
@@ -229,7 +240,9 @@ const INK=[{color:0x0e0406,width:.008,slot:0}];
 const RIM={rootTracker:{color:0xfff0dc,width:.024,opacity:.6,slot:1,pale:true}};
 // R1806·R1807: 뿌리 가닥과 해진 천은 윤곽이 잘게 끊겨 같은 두께의 테가 점점이 보인다 → 한 겹만 넓고 또렷하게, 색은 2D 테의 황갈색으로
 RIM.rootRetainer=RIM.erosionSentry={...RIM.rootTracker,color:0xf0d2a4,width:.040,opacity:.70};
-RIM.ashMoth=RIM.eggKeeper=RIM.memoryCarrier=RIM.ramDemon=RIM.scentTracker=RIM.clothWatcher=RIM.vialCarrier=RIM.ruinCore=RIM.sentryAngel=RIM.sealHeap=RIM.rootTracker;RIM.bogMage=RIM.mudSpider=RIM.rootTracker;/* R1808·R1809 */for(const id in NEW3D)RIM[id]=RIM.rootTracker;
+RIM.ashMoth=RIM.eggKeeper=RIM.memoryCarrier=RIM.ramDemon=RIM.scentTracker=RIM.clothWatcher=RIM.vialCarrier=RIM.ruinCore=RIM.sentryAngel=RIM.sealHeap=RIM.rootTracker;RIM.bogMage=RIM.mudSpider=RIM.rootTracker;/* R1808·R1809 */
+// R2032~: 테의 보이는 폭(테−먹선)이 게임 화면에서 한 점쯤이라 옷자락·발끝에서 흰 점선으로 끊겼다 → rim:true 인 몹은 넓고 옅게 이어지는 테(헤드리스 같은 장면 비교). 나머지는 그대로
+const SOFT_RIM={...RIM.rootTracker,width:.040,opacity:.42};for(const id in NEW3D)RIM[id]=NEW3D[id].rim?SOFT_RIM:RIM.rootTracker;
 const shells=id=>Object.hasOwn(RIM,id)?[...INK,RIM[id]]:INK.slice();
 const GHOST_PREFIX=['r350:ghost:','r448:ghost:','r448:over:'];
 // 몹이 가진 그림 중 몸이 아닌 것(이펙트·표식) — 빼지 않는다.
@@ -430,8 +443,10 @@ const turn=(kind,yaw)=>{const deg=TURN[kind];return deg&&Number.isFinite(yaw)?de
 function eyeMatrix(yaw,el,deg){const a=Number(deg)*Math.PI/180;if(!Number.isFinite(yaw)||!(a>0)||!(el>.05&&el<1.5)||Math.abs(el-a)<1e-6)return null;
  const sy=Math.cos(a)/Math.cos(el),sz=Math.sin(a)/Math.sin(el),f=CAM_YAW-yaw,x=Math.sin(f),z=Math.cos(f),k=sz-1;// (x,z) = 몸 좌표에서 본 카메라 쪽
  return [1+k*x*x,0,k*x*z,0, 0,sy,0,0, k*x*z,0,1+k*z*z,0, 0,0,0,1];}
+// R2046: 한 손만 내민 몹은 왼쪽을 볼 때 손이 몸 뒤로 숨는다 → mirror:true 인 몹은 2D 그림처럼 화면 왼쪽을 볼 때 좌우를 뒤집는다. 앞·뒤를 보는 경계(±10도)에서는 하던 대로 두어 깜빡이지 않게.
+const flipped=(kind,yaw,prev)=>{if(!Object.hasOwn(NEW3D,kind)||!NEW3D[kind].mirror)return false;if(!Number.isFinite(yaw))return !!prev;const s=Math.sin(CAM_YAW-yaw);return s>.174?true:s<-.174?false:!!prev;};
 function applyEye(i,r){const deg=EYE[i.kind];if(!deg||!r?.camera?.matrixWorld)return;const e=r.camera.matrixWorld.elements,m=eyeMatrix(i.g.rotation.y,Math.asin(Math.max(-1,Math.min(1,e[9]/Math.hypot(e[8],e[9],e[10])))),deg);if(!m)return;
- const q=i.model;if(!q.userData.r1791Base){q.updateMatrix();q.userData.r1791Base=q.matrix.clone();q.matrixAutoUpdate=false;}q.matrix.fromArray(m).multiply(q.userData.r1791Base);q.matrixWorldNeedsUpdate=true;}
+ const q=i.model;if(!q.userData.r1791Base){q.updateMatrix();q.userData.r1791Base=q.matrix.clone();q.matrixAutoUpdate=false;}q.matrix.fromArray(m);if(i.flip)q.matrix.scale(new T.Vector3(-1,1,1));q.matrix.multiply(q.userData.r1791Base);q.matrixWorldNeedsUpdate=true;}
 function animate(i,e,dead,t,alpha){
  const dt=Number.isFinite(i.lastT)?Math.max(0,Math.min(.1,t-i.lastT)):0;i.lastT=t;
  const pose=choosePose(i,e,dead,t);if(pose!==i.pose){i.pose=pose;i.poseT=0;i.strikeT=0;i.strikeRw=0;if(!LOOP.has(pose))i.actions[pose].a.reset();}else i.poseT+=dt;
@@ -440,7 +455,7 @@ function animate(i,e,dead,t,alpha){
  // R1414: 앞면이 넓고 옆이 얇은 보스(오르간 합창체)는 2D 처럼 늘 정면에 가깝게 — 걷지 않을 때 화면 아래(카메라 쪽, yaw π/4)로 FRONT 비율만큼 끌어당긴다.
  const fw=FRONT[i.kind]||0;if(fw>0&&pose!=='walk'&&Number.isFinite(tx)){let d=CAM_YAW-tx;while(d>Math.PI)d-=Math.PI*2;while(d<-Math.PI)d+=Math.PI*2;tx+=d*fw;}
  if(Number.isFinite(tx)){if(!Number.isFinite(i.yaw))i.yaw=tx;let df=tx-i.yaw;while(df>Math.PI)df-=Math.PI*2;while(df<-Math.PI)df+=Math.PI*2;i.yaw+=df*Math.min(1,dt*YAW_RATE);}
- i.g.rotation.y=Number.isFinite(i.yaw)?i.yaw+turn(i.kind,i.yaw):0;
+ i.g.rotation.y=Number.isFinite(i.yaw)?i.yaw+turn(i.kind,i.yaw):0;i.flip=flipped(i.kind,i.yaw,i.flip);
  for(const k in i.actions){const target=k===pose?1:0,cur=i.w[k]||0;i.w[k]=dt>0?Math.max(0,Math.min(1,cur+(target?1:-1)*dt/FADE)):target;}
  let total=0;for(const k in i.w)total+=i.w[k];total=total||1;
  const speed=e?Math.max(.6,Math.min(1.8,(Number(e.speed)||1)/1.04)):1;
@@ -526,7 +541,7 @@ function inspect(){const list=[...inst.values()];return {revision:REV,on,active:
  shown:list.filter(i=>i.visible).length,instances:list.map(i=>({id:i.id,kind:i.kind,pose:i.pose,visible:i.visible,target:Number.isFinite(i.target)?Math.round(i.target):null,yaw:Number.isFinite(i.yaw)?+i.yaw.toFixed(3):null,cell:Number.isFinite(i.cellU)?+i.cellU.toFixed(4):null,targetU:Number.isFinite(i.targetU)?+i.targetU.toFixed(4):null,scale:+(Number(i.g?.scale?.x)||0).toFixed(4)})),stats:{...stats},lastError,paths:JSON.parse(JSON.stringify(seenPaths))};}
 // 검사용: 표의 종류를 모두 미리 읽는다(실제 플레이에서는 그 몹이 처음 보일 때 읽음).
 function preload(){if(!T){const r=currentHost();if(r)T=r.T;}for(const id of Object.keys(KINDS))load(id);return Object.keys(KINDS).length;}
-window.__STORYWORLD_MOB3D_R1410__=Object.freeze({revision:REV,kinds:Object.freeze(Object.fromEntries(Object.entries(KINDS).map(([k,v])=>[k,v.glb]))),names:Object.freeze(Object.fromEntries(Object.entries(KINDS).map(([k,v])=>[k,v.name]))),on:()=>on,set,inspect,measure,preload,eyeMatrix,turn,artScale,sizeOf:scaleFor,choosePose,atkYaw,shells,fadeLevel,fadeBody,warm:id=>{try{if(!T){const r=currentHost();if(r)T=r.T;}if(!KINDS[id]||!KINDS[id].glb)return false;load(id);return true;}catch(_){return false;}},kindOf:id=>memo.get(String(id))||null,strikeTime,
+window.__STORYWORLD_MOB3D_R1410__=Object.freeze({revision:REV,kinds:Object.freeze(Object.fromEntries(Object.entries(KINDS).map(([k,v])=>[k,v.glb]))),names:Object.freeze(Object.fromEntries(Object.entries(KINDS).map(([k,v])=>[k,v.name]))),on:()=>on,set,inspect,measure,preload,eyeMatrix,turn,flipped,artScale,sizeOf:scaleFor,choosePose,atkYaw,shells,fadeLevel,fadeBody,warm:id=>{try{if(!T){const r=currentHost();if(r)T=r.T;}if(!KINDS[id]||!KINDS[id].glb)return false;load(id);return true;}catch(_){return false;}},kindOf:id=>memo.get(String(id))||null,strikeTime,
  /* R1316 등 다른 오버레이가 같은 몹을 겹쳐 그리지 않게: 이 오버레이가 켜져 있고 이름이 표에 있으면 true(이 세 종류는 모두 보스 표시라 false) */
  takes:e=>{try{if(!e||!active())return false;const n=baseName(e.name);return !e.boss&&(BY_NAME.has(n)||BY_NAME.has(n.replace(/\s+우두머리$/,'')));}catch(_){return false;}}});
 })();

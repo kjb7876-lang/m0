@@ -9,7 +9,7 @@
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_FIRST_DUEL_R2071__)return;
 const REV='R2071-first-duel-1',KEY='storyworld.r2071.duel',MEM='storyworld.r2071.learned',D=document,W=window;
-const RULE=Object.freeze({walk:2.5,ahead:7.7,near:3.6,meet:7.2,hits:3,tries:4,cue:.22,slow:.18,slowMax:1.5,slowUses:2,praise:950,crowd:2});
+const RULE=Object.freeze({walk:2.5,ahead:7.7,near:3.6,meet:7.2,hits:3,tries:4,cue:.22,slow:.18,slowMax:1.5,slowUses:2,praise:950,told:2700,crowd:2});
 const G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}},$=id=>D.getElementById(id),fin=Number.isFinite,hyp=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const stats={placed:0,slows:0,shown:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e&&e.message||e).slice(0,160);};
 let on=G(()=>localStorage.getItem(KEY),null)!=='off';
@@ -68,7 +68,9 @@ function step(dt){if(!active()||!G(()=>started&&!modal&&!loading&&player.hp>0,fa
  if(!run.now){if(run.slow>0){run.slow=0;run.uses++;}return dt;}
  if(run.uses>=RULE.slowUses||run.slow>=RULE.slowMax||G(()=>settings.reducedMotion,false))return dt;/* 움직임 줄이기면 늦추지 않는다(R1564b 와 같게) */
  if(!run.slow)stats.slows++;run.slow+=dt;return dt*RULE.slow;}
-function praise(b,s){run.praise={b,s};run.until=performance.now()+RULE.praise+(s?650:0);}
+function praise(b,s){run.praise={b,s};run.until=performance.now()+(s?RULE.told:RULE.praise);run.since=performance.now();}
+/* 설명이 붙은 한마디는 읽을 만큼 머물되, 다음 공격이 오면 1초 남짓 뒤 '지금' 에 자리를 내준다 */
+function saying(n){return run.praise&&n<run.until&&!(run.now&&n>run.since+1200)?run.praise:null;}
 // ── 화면 ──
 const KR=()=>G(()=>W.__STORYWORLD_KEYS_R291__.table,null)||{attack:['a'],blink:['s'],guard:['d'],interact:['c']},cap=k=>String(KR()[k]?.[0]||'').toUpperCase();
 const blade=()=>G(()=>{const h=HEROES[player.hero];return !!h.melee||h.type==='blade'||h.type==='heavy';},true);
@@ -99,7 +101,7 @@ function ensure(){if(box&&box.isConnected)return box;const s=$('stage');if(!s)re
 const busy=()=>G(()=>!!modal||!!loading||!!storyScene,false)||D.body.classList.contains('x2069card')||!!$('r1138Curtain')||!!D.querySelector('.r2066fade,#r309v,#r309,#r368v,#r369v,#r372v')||D.body.classList.contains('r376cine');
 const ringed=()=>[...D.querySelectorAll('button')].find(b=>b.textContent.trim()==='회피'&&b.getBoundingClientRect().width>0);
 let cur=null;
-function paint(){try{const n=performance.now(),pr=run.praise&&n<run.until?run.praise:null,k=busy()||!G(()=>started&&player.hp>0,false)?null:pr?'ok':want();if(!k&&!box)return;const e=ensure();if(!e)return;
+function paint(){try{const n=performance.now(),pr=saying(n),k=busy()||!G(()=>started&&player.hp>0,false)?null:pr?'ok':want();if(!k&&!box)return;const e=ensure();if(!e)return;
  const ring=k==='dodge'&&touch()?ringed():null;for(const b of D.querySelectorAll('.x2071ring'))if(b!==ring)b.classList.remove('x2071ring');if(ring)ring.classList.add('x2071ring');
  e.classList.toggle('on',!!k);e.classList.toggle('now',!!k&&!pr&&run.now);if(k&&k!==cur)stats.shown++;cur=k;if(!k)return;
  const t=pr?{k:[],b:pr.b,s:pr.s||''}:text(k),b=run.now&&!pr?'지금':t.b,g=[t.k.join(),b,t.s,!!pr].join('|');if(g===sig)return;sig=g;e.classList.toggle('ok',!!pr);

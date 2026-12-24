@@ -58,7 +58,8 @@ const low=[
 const CSS=rows+'\n'+Object.entries(TONE).map(([k,c])=>P+'.f-'+k+'{--x2068t:'+c+'}').join('')+'\n'+WIDE+wide+'}\n'+LOW+low+'}\n'
  +'@keyframes r2068in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}@keyframes r2068pan{from{transform:scale(1.07)}to{transform:none}}@keyframes r2068cue{50%{transform:translateY(4px)}}\n'
  +'@media (prefers-reduced-motion:reduce){'+P+','+P+' .r1092Pin img,'+P+' .x2068cue{animation:none!important}}';
-function css(){if($('x2068Css')||!D.head)return;const s=D.createElement('style');s.id='x2068Css';s.textContent=CSS;D.head.appendChild(s);}
+const UNDER='html.r2068 body:has(#modal.r255:not(.hidden) #panel.r255-doc .storyText) :is(#noticeShelfR63R2>*,#mob3dTipR1780){opacity:0!important;pointer-events:none!important}';/* 휴대폰에서 창 밑으로 안내 글이, 창 옆으로 2D/3D 말풍선이 반쯤 잘려 비쳤다 */
+function css(){if($('x2068Css')||!D.head)return;const s=D.createElement('style');s.id='x2068Css';s.textContent=CSS+'\n'+UNDER;D.head.appendChild(s);}
 const $=id=>D.getElementById(id);
 function more(){const p=$('panel'),t=p&&p.querySelector('.storyText');if(!t)return;p.classList.toggle('x2068more',t.scrollHeight-t.clientHeight-t.scrollTop>6);}
 function dress(){D.documentElement.classList.toggle('r2068',on);const p=$('panel');if(!p)return;const doc=on&&p.classList.contains('r255-doc'),t=p.querySelector('.storyText');if(!doc||!t){p.classList.remove('x2068more');return;}css();

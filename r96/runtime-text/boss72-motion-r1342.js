@@ -72,7 +72,7 @@ function wrap(){if(typeof drawEnemy!=='function')return;const base=drawEnemy;
  try{Object.assign(me,base);}catch(_){}me.__r1342=true;mineFn=me;drawEnemy=me;stats.wraps++;}
 wrap();
 // R974·R1226·R1337 등이 게임 시작 뒤 다시 바깥을 감싼다 → 바깥 자리를 되찾는다(최대 40번).
-try{setInterval(()=>{try{if(typeof drawEnemy==='function'&&drawEnemy!==mineFn&&rewraps<40){rewraps++;wrap();}}catch(err){fail(err);}},700);}catch(_){}
+try{setInterval(()=>{try{if(typeof drawEnemy==='function'&&drawEnemy!==mineFn&&window.__STORYWORLD_WRAP_OVER_R2089__?.get(drawEnemy)!==mineFn/* R2089: R1337 이 바로 바깥에 선 것은 제자리다 */&&rewraps<40){rewraps++;wrap();}}catch(err){fail(err);}},700);}catch(_){}
 function set(v){on=!!v;try{localStorage.setItem(KEY,on?'on':'off');}catch(_){}return on;}
 window.__STORYWORLD_BOSS72_MOTION_R1342__=Object.freeze({revision:REV,set,on:()=>on,frames:FRAMES,fps:FPS,isBoss,preload,pick:(e,t)=>pick(e,st(e),Number.isFinite(t)?t:T()),
  inspect:()=>({revision:REV,on,outermost:typeof drawEnemy==='function'&&drawEnemy===mineFn,stats:JSON.parse(JSON.stringify(stats)),lastPick,lastError})});
