@@ -65,7 +65,7 @@ def onto(im, size):
     return out
 
 
-ok('장치 24곳', len(rows) == 24, len(rows))
+ok('장치 25곳', len(rows) == 25, len(rows))
 for zone, n in rows:
     src, dst = find(n['before']), find(n['after'])
     ok(f'{zone} {n["act"]}: 앞뒤 그림 파일', bool(src and dst) and src != dst, (n['before'], n['after']))

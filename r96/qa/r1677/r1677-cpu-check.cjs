@@ -33,14 +33,14 @@ ok('자기 표가 있는 구역은 그 표를, 꿈이 아닌 이름은 아무것
  ok('경계: 상태가 비었거나 이상해도 시련으로 읽는다',at({})===L.trial&&at(null)===null&&at({persona:null,encounterStage:7})===L.trial);}
 const F=Object.values(D.episodes).map(e=>e.feel);ok('타격 결·음량·카메라는 안전한 폭 안이다(결 .85~1.15, 카메라 .95~1.05)',F.every(f=>Object.values(f.hit).every(v=>v>=.85&&v<=1.15)&&f.music.rally>=1&&f.music.rally<=1.15&&f.music.calm>=.45&&f.music.calm<=1&&f.cam.rally>=.95&&f.cam.rally<=1));
 // ── 길 위의 장치 ── 보스 구역(보스전 스레드가 기믹을 두는 곳)에는 두지 않는다
-const MINE='S01-2 S03-2 S03-3 S03-5 S04-3 S04-7 S04-10 S04-13 S05-2 S05-5 S06-1 S06-8 S06-9 S06-12 S06-19 RB-2 RB-4 RC-1 RD-3 RD-5 RE-1 RE-2 RF-2 RG-1'.split(' '),NODES=D.nodes||{};
-ok('장치는 맡은 24곳에 하나씩, 다른 구역에는 없다',MINE.every(k=>NODES[k])&&Object.keys(NODES).length===24&&D.nodeOf('sz115-RE-2')===NODES['RE-2']&&D.nodeOf('sz115-P-2')===null&&D.nodeOf('sz162-S-05-B')===null&&D.nodeOf(null)===null,MINE.filter(k=>!NODES[k]));
+const MINE='S01-2 S03-2 S03-3 S03-5 S04-3 S04-7 S04-10 S04-13 S05-2 S05-5 S06-1 S06-8 S06-9 S06-12 S06-19 RB-2 RB-4 RC-1 RC-5 RD-3 RD-5 RE-1 RE-2 RF-2 RG-1'.split(' '),NODES=D.nodes||{};
+ok('장치는 맡은 25곳에 하나씩, 다른 구역에는 없다',MINE.every(k=>NODES[k])&&Object.keys(NODES).length===25&&D.nodeOf('sz115-RE-2')===NODES['RE-2']&&D.nodeOf('sz115-P-2')===null&&D.nodeOf('sz162-S-05-B')===null&&D.nodeOf(null)===null,MINE.filter(k=>!NODES[k]));
 const nodeBad=[];for(const [k,q] of Object.entries(NODES)){const c=D.chapterOf('sz115-'+k);if(!KEYS[c].some(s=>bodyOf(s).includes(q.why)))nodeBad.push(k+' 근거 '+q.why);if(!['hold','lure'].includes(q.effect))nodeBad.push(k+' '+q.effect);if(!(q.act.length>=4&&q.act.length<=9&&/기$/.test(q.act)))nodeBad.push(k+' '+q.act);if(!(q.h>=44&&q.h<=160))nodeBad.push(k+' 키 '+q.h);if(q.before===q.after)nodeBad.push(k+' 같은 그림');}
 ok('장치마다 근거가 정본 글자 그대로이고 할 일·일어나는 일·키가 맞다',!nodeBad.length,nodeBad);
-{const M=new Set(JSON.parse(fs.readFileSync(path.join(SRC,'..','runtime-manifest.json'),'utf8')).files.map(f=>f.path)),lost=Object.entries(NODES).flatMap(([k,q])=>[q.before,q.after].filter(f=>!M.has(f)).map(f=>k+' '+f));ok('쓰기 전·쓴 뒤 그림이 모두 배포 목록에 있다',Object.keys(NODES).length===24&&!lost.length,lost);}
-ok('할 일과 그림이 구역마다 다르다',new Set(Object.values(NODES).map(q=>q.act)).size===24&&new Set(Object.values(NODES).map(q=>q.before)).size===24);
-// ── 맘몬 ── 맘몬의 공간은 사용자 승인을 먼저 받는다(CLAUDE.md). 역행의 '맘몬의 금고'도 답이 오기 전에는 무리·장치·결을 모두 예전 그대로 둔다
-ok('맘몬의 금고(RC-5)는 표·장치·에피소드 바탕을 아무것도 얻지 않는다',D.zoneOf('sz115-RC-5')===null&&D.nodeOf('sz115-RC-5')===null&&!('RC-5' in D.zones)&&!('RC-5' in NODES),[D.zoneOf('sz115-RC-5'),D.nodeOf('sz115-RC-5')]);
+{const M=new Set(JSON.parse(fs.readFileSync(path.join(SRC,'..','runtime-manifest.json'),'utf8')).files.map(f=>f.path)),lost=Object.entries(NODES).flatMap(([k,q])=>[q.before,q.after].filter(f=>!M.has(f)).map(f=>k+' '+f));ok('쓰기 전·쓴 뒤 그림이 모두 배포 목록에 있다',Object.keys(NODES).length===25&&!lost.length,lost);}
+ok('할 일과 그림이 구역마다 다르다',new Set(Object.values(NODES).map(q=>q.act)).size===25&&new Set(Object.values(NODES).map(q=>q.before)).size===25);
+// ── 맘몬 ── 역행의 '맘몬의 금고'는 사용자 승인(2026-12-24 "넣어") 뒤에 넣었다. 승인 전에는 비워 두었다
+ok('맘몬의 금고(RC-5)는 제 무리와 금기둥을 얻는다: 마네킹처럼 줄지어 서고 멈칫멈칫 걷는다',D.zoneOf('sz115-RC-5')===D.zones['RC-5']&&D.zones['RC-5']?.form==='rank'&&D.zones['RC-5']?.beat==='freeze'&&D.nodeOf('sz115-RC-5')===NODES['RC-5']&&NODES['RC-5']?.act==='금기둥 베기'&&NODES['RC-5']?.effect==='hold',[D.zoneOf('sz115-RC-5'),D.nodeOf('sz115-RC-5')]);
 ok('같은 에피소드의 다른 구역은 그대로다',D.zoneOf('sz115-RC-4')===D.zones['RC-4']&&D.zoneOf('sz162-RC-B')===D.episodes.RC.base&&D.nodeOf('sz115-RC-1')===NODES['RC-1']);
 // ── 자리(순수) ── a 영웅에게서 앞으로, b 옆. 예전 자리(영웅에서 8~14칸, 물결은 6~11칸)를 벗어나지 않는다
 const dist=q=>Math.hypot(q.a,q.b);
@@ -51,6 +51,12 @@ for(const f of FORMS){const errs=[];for(const N of [1,2,3,4,6,8,10,12,14])for(co
 const sig=f=>p.wave(f,12,{k:0,r0:8.5}).map(q=>q.a.toFixed(1)+','+q.b.toFixed(1)).sort().join(' ');ok('모양마다 실제 자리가 다르다',new Set(FORMS.filter(f=>f!=='mix').map(sig)).size===FORMS.length-1);
 ok('번갈아(mix)는 무리마다 다른 모양이다',new Set([0,1,2,3].map(k=>JSON.stringify(p.wave('mix',12,{k,r0:8.5})))).size===4);
 const S=(f,N=12)=>p.wave(f,N,{k:0,r0:8.5});
+// R1679 심사 권고: 맘몬의 금고 몹은 몸이 커서 1.6칸으로는 한 덩어리로 읽힌다 → 그 구역의 행렬만 간격을 벌린다. 다른 행렬 구역은 그대로다
+{const g=(N,gap)=>p.wave('rank',N,{k:0,r0:8.5,gap}),W=g(9,2.2),nearest=l=>Math.min(...l.flatMap((q,i)=>l.slice(i+1).map(v=>Math.hypot(q.a-v.a,q.b-v.b))));
+ ok('행렬: 간격을 주면 앞뒤·좌우가 그만큼 벌어지고 세 줄 세 칸은 그대로다',Math.abs(nearest(W)-2.2)<1e-9&&new Set(W.map(q=>q.a.toFixed(2))).size===3&&new Set(W.map(q=>q.b.toFixed(2))).size===3,W);
+ ok('행렬: 간격을 주지 않으면 예전 자리 그대로다',[1,3,8,12,14].every(N=>JSON.stringify(g(N))===JSON.stringify(S('rank',N))&&JSON.stringify(g(N,1.6))===JSON.stringify(S('rank',N)))&&(N=>Math.abs(nearest(S('rank',N))-1.6)<1e-9)(9));
+ ok('행렬: 수가 많아도 앞뒤 깊이 6칸을 넘지 않고, 이상한 간격은 예전 값으로 본다',[10,12,14].every(N=>{const a=g(N,2.2).map(q=>q.a);return Math.max(...a)-Math.min(...a)<=6+1e-9;})&&[0,-1,NaN,'x',null].every(v=>JSON.stringify(g(8,v))===JSON.stringify(S('rank',8))));
+ ok('행렬: 간격을 벌린 곳은 맘몬의 금고뿐이다',Object.entries(D.zones).filter(([,z])=>z.opt?.gap).map(([k,z])=>k+' '+z.opt.gap).join()==='RC-5 2.2');}
 ok('가로줄은 옆으로 넓고, 한 줄은 앞뒤로 길다',(()=>{const w_=l=>Math.max(...l.map(q=>q.b))-Math.min(...l.map(q=>q.b)),d=l=>Math.max(...l.map(q=>q.a))-Math.min(...l.map(q=>q.a));return w_(S('row',8))>d(S('row',8))*3&&d(S('file',6))>w_(S('file',6))*3;})());
 ok('마주 선 두 줄은 양쪽에 반반이다',S('face').filter(q=>q.b>5).length===6&&S('face').filter(q=>q.b<-5).length===6);
 ok('둘레는 네 사분면에 모두 있다',new Set(S('ring').map(q=>(q.a>0?1:0)+(q.b>0?2:0))).size===4);
