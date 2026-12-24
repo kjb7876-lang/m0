@@ -38118,6 +38118,21 @@
       "sha256": "a8061ced442c3a9ce4809c6ca838bb872b6d1162ff1784b2a6696b6d40a88e48"
     },
     {
+      "path": "assets/r1803/dist03-violet-pursuer-angel.glb",
+      "bytes": 364960,
+      "sha256": "d6568d5226914d55ffa05503d6f92f38777925db3603f65709e97438e439e1ed"
+    },
+    {
+      "path": "assets/r1804/dist04-revived-buckler-comrade.glb",
+      "bytes": 366220,
+      "sha256": "27fafeff3cf947aa9629ee1c68221c31924190f929a7f6391b49ac9cba550b16"
+    },
+    {
+      "path": "assets/r1805/dist04-nameless-comrade.glb",
+      "bytes": 392076,
+      "sha256": "b5efa2eaee952c31d3cfb25ec68ea97c88f8dbf2996e48607152b9d4a459da40"
+    },
+    {
       "path": "assets/r1806/dist00-root-retainer.glb",
       "bytes": 770100,
       "sha256": "169a2f6cacf188db10d3dad1d73bdabb9fe65c1d9e1650845589f07110f4dcb7"
@@ -38256,6 +38271,71 @@
       "path": "assets/r196/hwando/index.json",
       "bytes": 5886,
       "sha256": "d1e4da8eaf2423d509e61d8eaeb63665595bfff33b49ea27573abb1d442ba8b4"
+    },
+    {
+      "path": "assets/r1961/dist04-revived-warden-knight.glb",
+      "bytes": 350884,
+      "sha256": "c5decce3e9bb3f1f6cb368470459d2883c2474f77c6439531ac5d47d82b09c19"
+    },
+    {
+      "path": "assets/r1962/dist05-black-pillar-spellcaster.glb",
+      "bytes": 380200,
+      "sha256": "a83bf2ab5e9a0722cef4af35895cc04cc3e4d6da06d067da4dca0bf3f077bc8e"
+    },
+    {
+      "path": "assets/r1963/ep1a08-white-coat-restrainer.glb",
+      "bytes": 261852,
+      "sha256": "74ea3f5a4044ac57a79ba259235dda260703b7cd7d282e20a3af8bbf1078a923"
+    },
+    {
+      "path": "assets/r1964/ep1a08-quarantine-infected-medic.glb",
+      "bytes": 299208,
+      "sha256": "193b9f04154d7edacd45b860a44dbc617de1fae300fe9ca8102ff38ea9ed37a2"
+    },
+    {
+      "path": "assets/r1965/ep1a08-corridor-scream.glb",
+      "bytes": 339212,
+      "sha256": "320fd52a336692aebe38ab955f7ea082f40c973d61e40c77f9afce2e7d7c5eb2"
+    },
+    {
+      "path": "assets/r1966/ep1a08-disinfection-lamp-angel.glb",
+      "bytes": 403988,
+      "sha256": "b2ae21b4837c10887b995d0cf9c123133f47d6f9eacc2c6e37fa2c7a8f316ee8"
+    },
+    {
+      "path": "assets/r1967/dist05-summoning-pilgrim-demon.glb",
+      "bytes": 344900,
+      "sha256": "a11d9349fc03b91101eefb32e319414f87f8571880fac9278e51660b3e4f4259"
+    },
+    {
+      "path": "assets/r1968/dist03-fallen-sentinel.glb",
+      "bytes": 498764,
+      "sha256": "443031c89f2621f8c786ddaffafecea10fc1d7b6ecd0190ab57f97198223c3d3"
+    },
+    {
+      "path": "assets/r1969/ep1a10-denial-remnant.glb",
+      "bytes": 337280,
+      "sha256": "76b8270b5909f14b5a907762845c940cc18b4f2a65a78a2c5202fa4fd3ed3c59"
+    },
+    {
+      "path": "assets/r1970/ep1a10-white-mask-of-pride.glb",
+      "bytes": 347484,
+      "sha256": "8ead44c2c8e24bb23289c5b740ce371a4273cb9c2894345a731e6ee670c2cba9"
+    },
+    {
+      "path": "assets/r1971/ep1a09-glass-wraith.glb",
+      "bytes": 289752,
+      "sha256": "a72e06ad2d7112c1ce54899b9d9000a7f125dd91c8e57fd1c742c80a9c8a826b"
+    },
+    {
+      "path": "assets/r1972/ep1a11-superego-eroded.glb",
+      "bytes": 412256,
+      "sha256": "8505a2afbcc9397cac4aa6361e64e723a29e5907e53c65295c7a70336084722b"
+    },
+    {
+      "path": "assets/r1973/dist06-summoning-fallen-angel.glb",
+      "bytes": 418700,
+      "sha256": "8fbf62f4446293fe3b9f6495346b8d055f7109ed9e3e04a38425bf9d4689f919"
     },
     {
       "path": "assets/r198/mobs/M011-idle.png",
@@ -91334,8 +91414,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 71662,
-      "sha256": "7cb1ccdaea7a34f2d335ec7466ecbf152e8493848794d9692bccd6615a14b79f"
+      "bytes": 74192,
+      "sha256": "444ffe3b05b3f03fcfca04d02e56efb0d6efbf520ed4327181f7a7db89eb1349"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -91354,8 +91434,8 @@
     },
     {
       "path": "mob-3d-r1316.js",
-      "bytes": 32282,
-      "sha256": "45779507045d506846919ae0d90d285f2ee6f101176de1adced2e863fd257e74"
+      "bytes": 32303,
+      "sha256": "c065c263a89c70e1fc7408a2f0f55ca68af4fbcc41d37a98b930cc552ab8c16b"
     },
     {
       "path": "mob-3d-r1317.js",
@@ -91389,8 +91469,8 @@
     },
     {
       "path": "mob-3d-r1343.js",
-      "bytes": 31361,
-      "sha256": "b5c507d716ed08d4a9a72e31c39417487c870b44c9b2e8345d500ca1c6ac4b36"
+      "bytes": 31388,
+      "sha256": "21cc03a22b45073fc97bd452e31069e2f92f21fe60b0b94dfb548b5907d43663"
     },
     {
       "path": "mob-3d-r1382.js",
@@ -91654,8 +91734,8 @@
     },
     {
       "path": "mob3d-master-r1396.js",
-      "bytes": 24171,
-      "sha256": "d88ae485a290eca3bcda97e4dac7d9fe252c07f2cc161217cd8fa8d0500e75ee"
+      "bytes": 25307,
+      "sha256": "2a2b275953543b09a3c51207b5ed7d6346931641ef8910a8023bfb299fe63dba"
     },
     {
       "path": "mobile-bonus-r286.js",
@@ -93243,8 +93323,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18648,
-  "totalBytes": 2534973697,
+  "fileCount": 18664,
+  "totalBytes": 2540785147,
   "webHTMLSha256": "8277ebb5fb8a7a0e22caad6475dea0bff37fbd8b5834b89fec2c4384585028e5",
   "largest": [
     {

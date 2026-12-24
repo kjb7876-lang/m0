@@ -1010,6 +1010,22 @@ jobs:
           node r96/qa/r1800/r1800-cpu-check.cjs
           node r96/qa/r1801/r1801-cpu-check.cjs
           node r96/qa/r1802/r1802-cpu-check.cjs
+          node r96/qa/r1803/r1803-cpu-check.cjs
+          node r96/qa/r1804/r1804-cpu-check.cjs
+          node r96/qa/r1805/r1805-cpu-check.cjs
+          node r96/qa/r1961/r1961-cpu-check.cjs
+          node r96/qa/r1962/r1962-cpu-check.cjs
+          node r96/qa/r1963/r1963-cpu-check.cjs
+          node r96/qa/r1964/r1964-cpu-check.cjs
+          node r96/qa/r1965/r1965-cpu-check.cjs
+          node r96/qa/r1966/r1966-cpu-check.cjs
+          node r96/qa/r1967/r1967-cpu-check.cjs
+          node r96/qa/r1968/r1968-cpu-check.cjs
+          node r96/qa/r1969/r1969-cpu-check.cjs
+          node r96/qa/r1970/r1970-cpu-check.cjs
+          node r96/qa/r1971/r1971-cpu-check.cjs
+          node r96/qa/r1972/r1972-cpu-check.cjs
+          node r96/qa/r1973/r1973-cpu-check.cjs
           node r96/qa/r2001/r2001-cpu-check.cjs
           node r96/qa/r2002/r2002-cpu-check.cjs
           node r96/qa/r2003/r2003-cpu-check.cjs
