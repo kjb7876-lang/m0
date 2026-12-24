@@ -60,7 +60,7 @@ function draw(){const im=sheet();if(!im||typeof project!=='function')return;cons
    const L=CFG.atkLen*u,cx=q.x,cy=q.y-h*CFG.lift,x0=cx-Math.cos(m.ang)*L/2,y0=cy-Math.sin(m.ang)*L/2;
    if(cell(im,f,x0,y0,m.ang,L/SWEEP.len,CFG.atkSy,1,m.flip))segs.push({x0,y0,x1:x0+Math.cos(m.ang)*L,y1:y0+Math.sin(m.ang)*L});}
   else{const W=W348(),C=W?.config||{},q=project(m.x,m.y);if(!q||!fin(q.x)||!fin(q.y))continue;
-   const ringPx=(fin(C.ringCell)?C.ringCell:115/384*10)*u;crossInk(im,q.x,q.y-h*.3,ringPx*.97,age,segs,.95);
+   const ringPx=(fin(C.ringCell)?C.ringCell:115/384*10)*u;const k0=cm?cm.length:0;crossInk(im,q.x,q.y-h*.3,ringPx*.97,age,segs,.95);if(cm)for(let i=k0;i<cm.length;i++)cm[i].r1034Main=true;/* R2062: 영웅 자리 십자가(분신 것과 가리는 표지). R1336 이 3D EGO 몸 뒤로 보낸다 */
    // 분신 자리: R348 이 그 시전에 정한 자리(cast id 로 찾음), 분신 베기 시각 = 등장 0.2 + 서 있기 0.7
    let cast=null;try{cast=(W?.inspect?.().casts||[]).find(c=>c&&c.id===m.id)||null;}catch(e){fail(e);}
    if(cast&&Array.isArray(cast.clones)){if(!m.spots)m.spots=[];for(const s of cast.clones)if(fin(s?.x)&&fin(s?.y)&&!m.spots.some(o=>o.x===s.x&&o.y===s.y))m.spots.push({x:s.x,y:s.y});}

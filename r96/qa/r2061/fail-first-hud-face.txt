@@ -1,0 +1,18 @@
+# 고치기 전(aa76e573) 코드로 돌린 결과 — R2061_SRC=<예전 파일 폴더> node r96/qa/r2061/r2061-hud-face-cpu-check.cjs
+FAIL 배포 검사 목록에 있음
+FAIL EGO: 휴대폰 영웅 단추에 EGO 얼굴 "./assets/r108/heroes/hwando.webp"
+FAIL EGO: 기술 창의 이름 "지금 적용 중인 기술환도 · 검의 기세이동방향키·클릭·이동 패드직접기본 "
+FAIL EGO: 기술 창의 패시브
+ok   EGO: Q 이름은 짧게 "정화 연참 · 준비됨자동W·E·R"
+FAIL 플레이 도중 환도 ↔ EGO 로 바꿔도 단추가 따라감 ["./assets/r108/heroes/hwando.webp","./assets/r108/heroes/hwando.webp"]
+FAIL 페르소나: 휴대폰 영웅 단추에 페르소나 얼굴 "./assets/r108/heroes/lauren.webp"
+FAIL 페르소나: 기술 창의 이름·패시브·Q "지금 적용 중인 기술라우렌 · 별이동방향키·클릭·이동 패드직접기본 공격원"
+ok   hwando: 예전 그대로 "./assets/r108/heroes/hwando.webp"
+ok   lauren: 예전 그대로 "./assets/r108/heroes/lauren.webp"
+ok   slayer: 예전 그대로 "./assets/r108/heroes/slayer.webp"
+ok   표시만 남은 채 다른 영웅으로 바꾸면 그 영웅의 얼굴 "./assets/r108/heroes/slayer.webp"
+FAIL EGO 모듈이 아직 없어도 얼굴은 EGO, 창은 비지 않음 "./assets/r108/heroes/hwando.webp"
+ok   오류 없음
+ok   두 얼굴 그림이 게임 파일과 목록에 있음 []
+ok   게임에 들어가는 사본이 같음
+{"n":16,"fail":8}

@@ -1,13 +1,13 @@
-// R1818 무대: 영웅 10명(환도·라우렌·미카엘라·헌터는 새 몸과 예전 몸 둘 다)의 실제 모델·동작·걷기 코드를 게임과 같은 순서로 돌려(Node, GPU 없음) '몸은 가는데 다리가 멈춘 시간'을 잰다.
-//  예전 몸(EGO·기억사수·페르소나, 새 몸을 끄면 나오는 old:라우렌·old:미카엘라·old:헌터) = qa/r1481 재생기의 R1302 updateModel + R1314 + R1310
-//  환도 = qa/r1580 무대: 새 몸(R1583)은 검술 R1347 위에 온몸 동작 R1581 까지, old:환도(새 몸을 끄면 나오는 R1580 몸)는 R1347 까지. 나머지 새 몸(슬레이어·윤서하·네온·미카엘라·라우렌·헌터) = R1600 계산기
+// R1818 무대: 영웅 10명(환도·라우렌·미카엘라·헌터·EGO 는 새 몸과 예전 몸 둘 다)의 실제 모델·동작·걷기 코드를 게임과 같은 순서로 돌려(Node, GPU 없음) '몸은 가는데 다리가 멈춘 시간'을 잰다.
+//  예전 몸(기억사수·페르소나, 새 몸을 끄면 나오는 old:라우렌·old:미카엘라·old:헌터·old:EGO) = qa/r1481 재생기의 R1302 updateModel + R1314 + R1310
+//  환도 = qa/r1580 무대: 새 몸(R1583)은 검술 R1347 위에 온몸 동작 R1581 까지, old:환도(새 몸을 끄면 나오는 R1580 몸)는 R1347 까지. 나머지 새 몸(슬레이어·윤서하·네온·미카엘라·라우렌·헌터·EGO) = R1600 계산기
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const {boot,ROOT,SITE}=require('../r1481/replay.cjs'),{stage,FILES,SCALE}=require('../r1580/stage.cjs');
 const CLIENT=path.join(ROOT,'r96/client-source'),SRC=n=>path.join(process.env.R1818_SRC||CLIENT,n); // R1818_SRC: 고치기 전 파일 폴더로 실패를 다시 볼 때
 const pick=n=>fs.existsSync(SRC(n))?SRC(n):path.join(CLIENT,n),V=6.47; // 게임 달리기 칸/초
 const facing=(dx,dy)=>{const sx=dx-dy,sy=(dx+dy)/2;return Math.abs(sx)>Math.abs(sy)?(sx>0?'right':'left'):(sy>0?'front':'back');};
-const OLD=['old:hwando','old:lauren','old:michaela','old:hunter','ego','gunner','old:persona'],NEW=['slayer','seoha','neon','michaela','lauren','hunter','persona'];
+const OLD=['old:hwando','old:lauren','old:michaela','old:hunter','old:persona','old:ego','gunner'],NEW=['slayer','seoha','neon','michaela','lauren','hunter','persona','ego'];
 // 한 장면 입력: {move:[x,y] 칸/초 | null, attack:이 장면에 때리기 시작, guard:막는 중(새 몸), signal:게임이 알리는 이동 여부가 실제 걸음과 다를 때, skill:'Q', dance:확률 군무 중, foe:[x,y] 적 자리(영웅 기준 칸)}. plan(t,i) 가 돌려준다. 결과 줄: {t,v,feet:{L:[x,y,z],R},body:[x,z],atk}
 async function oldBody(id,fps,plan,T0){
  const B=await boot(pick('hero-walk-3d-r1310.js')),{T,W}=B,G=globalThis,data=p=>fs.readFileSync(path.join(SITE,p));
@@ -58,5 +58,5 @@ function snap(rows,fps){let m=0,at=null;for(let i=1;i<rows.length;i++)rows[i].le
 // 가슴이 t0 뒤에 돈 각(도): up·dn = 왼쪽·오른쪽으로 한 번에 가장 많이 돈 각(되돌아온 각이기도 하다)
 function turned(rows,t0,t1=1e9){let p=null,y=0,hi=-1e9,lo=1e9,up=0,dn=0;for(const r of rows){const d=p===null?0:r.chest-p;y+=d-360*Math.round(d/360);p=r.chest;if(r.t<t0-1e-6||r.t>t1)continue;hi=Math.max(hi,y);lo=Math.min(lo,y);dn=Math.max(dn,hi-y);up=Math.max(up,y-lo);}return{up:Math.round(up),dn:Math.round(dn)};}
 // 게임의 기본 공격 간격(초)과 누른 뒤 닿기까지(R1552·R1364)
-const HERO=fs.readFileSync(path.join(ROOT,'r96/runtime-text/index.html'),'utf8'),interval=id=>+new RegExp('^ '+id.replace('old:','').replace('persona','lauren')+':\\{name:.*?interval:([\\d.]+)','m').exec(HERO)[1],lead=id=>({slayer:.25,hunter:.12})[id]||.16;
+const HERO=fs.readFileSync(path.join(ROOT,'r96/runtime-text/index.html'),'utf8'),interval=id=>+new RegExp('^ '+id.replace('old:','').replace('persona','lauren').replace(/^ego$/,'hwando')/* EGO 는 환도 틀의 간격을 쓴다 */+':\\{name:.*?interval:([\\d.]+)','m').exec(HERO)[1],lead=id=>({slayer:.25,hunter:.12,ego:.25})[id]||.16;
 module.exports={run,measure,snap,turned,interval,lead,OLD,NEW,ALL:['hwando',...NEW,...OLD],V,pick,ROOT};

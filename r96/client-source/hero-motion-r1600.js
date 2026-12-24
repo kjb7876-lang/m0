@@ -9,7 +9,7 @@
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_HERO_R1600__)return;
 const REV='R1600-hero-3',KEY='storyworld.r1600.heroes',API='__STORYWORLD_HWANDO3D_R1302__',LAYER=2,BODY_H=1.75;
-const MODELS=Object.freeze({slayer:Object.freeze({glb:'assets/r1600/slayer-3d.glb',motion:'assets/r1600/slayer-motion.bin'}),seoha:Object.freeze({glb:'assets/r1600/seoha-3d.glb',motion:'assets/r1600/seoha-motion.bin'}),neon:Object.freeze({glb:'assets/r1600/neon-3d.glb',motion:'assets/r1600/neon-motion.bin'}),michaela:Object.freeze({glb:'assets/r1600/michaela-3d.glb',motion:'assets/r1600/michaela-motion.bin'}),lauren:Object.freeze({glb:'assets/r1600/lauren-3d.glb',motion:'assets/r1600/lauren-motion.bin'}),hunter:Object.freeze({glb:'assets/r1600/hunter-3d.glb',motion:'assets/r1600/hunter-motion.bin'}),persona:Object.freeze({glb:'assets/r1600/persona-3d.glb',motion:'assets/r1600/persona-motion.bin'})});
+const MODELS=Object.freeze({slayer:Object.freeze({glb:'assets/r1600/slayer-3d.glb',motion:'assets/r1600/slayer-motion.bin'}),seoha:Object.freeze({glb:'assets/r1600/seoha-3d.glb',motion:'assets/r1600/seoha-motion.bin'}),neon:Object.freeze({glb:'assets/r1600/neon-3d.glb',motion:'assets/r1600/neon-motion.bin'}),michaela:Object.freeze({glb:'assets/r1600/michaela-3d.glb',motion:'assets/r1600/michaela-motion.bin'}),lauren:Object.freeze({glb:'assets/r1600/lauren-3d.glb',motion:'assets/r1600/lauren-motion.bin'}),hunter:Object.freeze({glb:'assets/r1600/hunter-3d.glb',motion:'assets/r1600/hunter-motion.bin'}),persona:Object.freeze({glb:'assets/r1600/persona-3d.glb',motion:'assets/r1600/persona-motion.bin'}),ego:Object.freeze({glb:'assets/r1600/ego-3d.glb',motion:'assets/r1600/ego-motion.bin'})});
 const G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}},fin=Number.isFinite,clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const stats={routed:0,fellBack:0,mounted:0,frames:0,cleared:0,events:{},errors:0};let lastError=null;
@@ -47,7 +47,7 @@ function wrapApi(){const d=Object.getOwnPropertyDescriptor(window,API);let cur=s
 // ── 게임이 드러낸 값 → 몸놀림 신호 ── 순수 계산(Node 에서 그대로 검사). M = 앞 장면의 기억, s = 이번 장면의 값
 //  공격은 타격 맞춤(R1552)의 '누른 순간'(닿을 때까지 남은 시간을 함께 줌)을 먼저 보고, 그것이 없는 곳(협동·관전·군무)에선 공격 자세 값이 새로 오를 때를 본다.
 const SHADE_Y=.014,HOLD=.05,ATTACK_LEAD=.10,DANCE_LEAD=.05,WARY=9,REST=1.6;/* 적이 9칸 안에 있거나 싸운 지 1.6초가 안 됐으면 싸울 자세, 아니면 대검을 늘어뜨리고 쉰다 */
-const memory=()=>({n:0,busyAt:-Infinity,seen:false,now:-Infinity,hero:null,p:null,attack:null,skill:null,hurt:null,swingAt:null,cd:null,skillAt:-9,hurtAt:-9,skillEnds:0});
+const memory=()=>({n:0,busyAt:-Infinity,seen:false,now:-Infinity,hero:null,p:null,attack:null,skill:null,hurt:null,swingAt:null,cd:null,skillAt:-9,hurtAt:-9,skillEnds:0,cast:null,rate:1,rateWas:1});
 function sense(M,s){const n0=M.n,fresh=!M.seen||s.now<M.now-1e-6||s.hero!==M.hero,p=M.p,ready={...s.ready},I={fresh,moving:!!s.moving&&!s.dancing,guard:!!s.guard,dead:!(s.hp>0),aim:null};
  // 길을 따라가다 꺾이는 점에 닿는 장면마다 게임이 '멈춤'을 한 번 알린다 → 달리기가 처음부터 다시 시작했다. 길이 남아 있고 방금까지 걸었으면 이어서 달린다(R1818)
  if(!fresh&&!s.moving&&!s.dancing&&s.onRoute&&s.now-M.walkAt<.12)I.moving=true;
@@ -57,20 +57,27 @@ function sense(M,s){const n0=M.n,fresh=!M.seen||s.now<M.now-1e-6||s.hero!==M.her
  else{const up=(k,by=.02)=>s[k]>p[k]+by,FAR=300,/* 배우지 않은 기술은 게임이 장면마다 100만 초 뒤로 미뤄 잠가 둔다 */slot=k=>{const a=ready[k],b=p.ready[k]-M.now>FAR?0:p.ready[k];return a>b+1e-3&&a-s.now>=.3&&a-s.now<=FAR;};
   // 기술: W·E·R 은 대기 시간 표, Q·점멸은 자기 대기 시간. 시험용으로 대기 시간이 0 이면 자세 값과 시전 기록으로 알아본다
   let name=slot('e')?'E':slot('r')?'R':slot('w')?'W':null;
+  if(!name&&s.arts&&s.arts.includes('F')&&up('egoLeft',.5))name='F';/* 각성(F): 전용 동작을 구워 둔 영웅만(EGO) */
   if(!name&&!s.dancing){if(up('specialCD',.05))name='Q';else if(up('blinkCD',.05)||up('dashAnim',.05)&&s.now-M.skillAt>.35)name='Dash';
    else if(up('skillAnim',.05)&&s.skillAnim>=.3&&s.now-M.skillAt>.35){const c=typeof s.casts==='function'?s.casts():null;name={w:'W',e:'E',r:'R'}[c]||'Q';}}
   if(name){M.skill={id:++M.n,name};M.skillAt=s.now;}
-  // 기본 공격
-  const w=s.swing&&(s.swing.hero===undefined||s.swing.hero===s.hero)?s.swing:null,press=w&&w.at!==M.swingAt&&s.now-w.at<.3;
+  // 기본 공격. 누름 표(R1552)에는 서 있는 몸의 이름이 적힌다. EGO 는 게임 안에서 hero='hwando' 인 사람이라 그 이름(s.key)으로 적힌 것도 받는다
+  const w=s.swing&&(s.swing.hero===undefined||s.swing.hero===s.hero||s.swing.hero===s.key)?s.swing:null,press=w&&w.at!==M.swingAt&&s.now-w.at<.3;
   const synced=w&&(s.now<=w.at+w.lead+.10||fin(w.hitAt)&&s.now-w.hitAt<.06);
+  // 손으로 싸우며 각성하면(손플레이 보상 R274) 대기 시간이 1.77~2.5배 빨리 준다 → 적힌 값만 믿으면 획이 끝나기 전에 다음 획이 와서 칼이 잘린다. 실제로 줄어드는 빠르기를 재고(두 장면 잇달아 같을 때만), 그만큼 획을 당긴다
+  const el=s.now-M.now;if(el>1e-4&&p.attackCD>0&&s.attackCD>0&&s.attackCD<p.attackCD){const k=(p.attackCD-s.attackCD)/el;M.rate=clamp(Math.min(k,M.rateWas),1,3);M.rateWas=k;if(M.rate<1.04)M.rate=1;}
+  const rush=M.rate>1,left=s.attackCD/M.rate;
   if(press){M.swingAt=w.at;M.attack={id:++M.n,lead:w.lead,cd:w.cd||M.cd||s.interval||.6,at:w.at,hit:false};}
-  else if(!synced&&s.attackAnim>p.attackAnim+.005){const step=s.now-(M.riseAt??-9);M.riseAt=s.now;M.attack={id:++M.n,lead:s.dancing?DANCE_LEAD:ATTACK_LEAD,cd:s.dancing?clamp(step,.14,.40):s.attackCD>.12?s.attackCD:M.cd||s.interval||.6,at:s.now,hit:true};}
-  if(w&&M.attack&&!M.attack.hit&&M.attack.at===w.at&&fin(w.hitAt)){/* 닿은 순간: 이번 획의 실제 간격을 안다. 진짜 맞혔을 때만 멈칫한다 */M.attack.hit=true;if(s.attackCD>0){M.cd=clamp(s.now-w.at+s.attackCD,.16,3);M.attack.cd=M.cd;}if(w.target)M.attack.hold=HOLD;}
+  else if(!synced&&s.attackAnim>p.attackAnim+.005){const step=s.now-(M.riseAt??-9);M.riseAt=s.now;M.attack={id:++M.n,lead:s.dancing?DANCE_LEAD:rush?clamp(left*.43,.05,ATTACK_LEAD):ATTACK_LEAD,cd:s.dancing?clamp(step,.14,.40):s.attackCD>.12?left:M.cd||s.interval||.6,at:s.now,hit:true};}
+  if(w&&M.attack&&!M.attack.hit&&M.attack.at===w.at&&fin(w.hitAt)){/* 닿은 순간: 이번 획의 실제 간격을 안다. 진짜 맞혔을 때만 멈칫한다 */M.attack.hit=true;if(s.attackCD>0){M.cd=clamp(s.now-w.at+left,.16,3);M.attack.cd=M.cd;}if(w.target)M.attack.hold=HOLD;}
+  if(M.attack&&!s.dancing){M.attack.rush=rush;if(rush&&M.attack.hit&&s.attackCD>0){M.attack.cd=clamp(s.now-M.attack.at+left,.14,3);if(w&&M.attack.at===w.at)M.cd=M.attack.cd;}}
   // 맞음: 적 반대쪽으로. 연달아 맞아도 몸이 떨지 않게 .3초에 한 번
   if(up('hurtAnim',.05)&&s.now-M.hurtAt>=.3){const f=typeof s.foe==='function'?s.foe():s.foe,dx=f?s.x-f.x:0,dy=f?s.y-f.y:0,d=Math.hypot(dx,dy);M.hurtAt=s.now;M.hurt={id:++M.n,wx:d>1e-3?dx/d:null,wz:d>1e-3?dy/d:null,k:1};}}
+ // 협주탄(R1094): 세 번째 타엔 창, 다섯 번째 타엔 구슬이 피해 .08초 뒤에 나간다 → 그 순간부터 왼손만 따로 손짓한다. 둘이 겹치면 큰 손짓(구슬) 하나
+ if(!fresh&&s.kit&&p.kit&&s.kit.basic>p.kit.basic&&s.combo>0){const c=s.combo%5===0?'seed':s.combo%3===0?'lance':null;if(c)M.cast={id:++M.n,name:c};}
  const threat=typeof s.threat==='function'?s.threat():!!s.threat;if(threat||s.guard||s.dancing||M.n!==n0||s.attackAnim>0||s.hurtAnim>0)M.busyAt=s.now;I.calm=s.now-M.busyAt>=REST;
- if(s.moving)M.walkAt=s.now;M.now=s.now;M.hero=s.hero;M.p={attackAnim:s.attackAnim,skillAnim:s.skillAnim,specialCD:s.specialCD,blinkCD:s.blinkCD,dashAnim:s.dashAnim,hurtAnim:s.hurtAnim,ready};
- I.attack=M.attack;I.skill=M.skill;I.hurt=M.hurt;I.casting=!!M.skill&&s.now-M.skillAt<.5;I.skillAt=M.skillAt;return I;}
+ if(s.moving)M.walkAt=s.now;M.now=s.now;M.hero=s.hero;M.p={attackAnim:s.attackAnim,attackCD:s.attackCD,skillAnim:s.skillAnim,specialCD:s.specialCD,blinkCD:s.blinkCD,dashAnim:s.dashAnim,hurtAnim:s.hurtAnim,ready,egoLeft:s.egoLeft,kit:s.kit?{basic:s.kit.basic}:null};
+ I.attack=M.attack;I.skill=M.skill;I.hurt=M.hurt;I.cast=M.cast;I.casting=!!M.skill&&s.now-M.skillAt<.5;I.skillAt=M.skillAt;return I;}
 
 // ── 발밑 ── 게임은 2D 영웅의 발밑 그림자(검은 원반 여러 겹)와 내 위치 고리(R143)를 맨 위 층에 그려 3D 영웅의 장화를 덮는다.
 //  새 몸이 서 있을 때만: 내 발밑의 검은 원반·번진 얼룩은 걷고(대신 hero-look 의 바닥 그림자), 고리는 바닥에 눕힌다. 다른 몹·영웅·이펙트는 건드리지 않는다
@@ -96,8 +103,10 @@ function lastCast(p,now){const c=G(()=>window.__STORYWORLD_WER__.inspect().casts
 // 미카엘라 W·E(R247)와 기억사수 W·E·R(R561)은 새 기술이 맡아 대기 시간을 따로 센다. 본편 표에는 '100만 초 뒤'로 잠겨 있어 그쪽을 읽으면 쓴 줄 모른다
 const OWNED={michaela:['__STORYWORLD_MICHAELA_R247__','w','e'],gunner:['__STORYWORLD_GUNNER_ARMS_R561__','w','e','r']};
 function ownReady(p,s,now){const o=OWNED[p.hero];if(!o||!o.includes(s,1)||P()!==p)return null;const v=G(()=>{const m=window[o[0]];return m&&m.on()?+m.remain(s):NaN;},NaN);return fin(v)?v>0?now+v:0:null;}
-function snapshot(p,id,now){const r=p.storyWER?.ready||{},k=s=>ownReady(p,s,now)??(+r[p.hero+':'+s]||0),v=n=>+p[n]||0;
- return{hero:id,now,x:+p.x,y:+p.y,hp:+p.hp,moving:!!p.moving,onRoute:G(()=>p===player&&route.length>0,false),guard:!!p.guard,attackAnim:v('attackAnim'),attackCD:v('attackCD'),skillAnim:v('skillAnim'),specialCD:v('specialCD'),blinkCD:v('blinkCD'),dashAnim:v('dashAnim'),hurtAnim:v('hurtAnim'),ready:{w:k('w'),e:k('e'),r:k('r')},
+// 왼손 협주를 하는 몸(EGO)만: 협주 기술(R1094)이 센 횟수와 연타 수
+const kitOf=(p,m)=>m&&m.casts&&P()===p?G(()=>{const k=window.__STORYWORLD_EGO_KIT_R1094__.inspect();return k.active?k.stats:null;},null):null;
+function snapshot(p,id,now,m=null){const r=p.storyWER?.ready||{},k=s=>ownReady(p,s,now)??(+r[p.hero+':'+s]||0),v=n=>+p[n]||0;
+ return{hero:id,key:p.hero,egoLeft:v('ego'),arts:m&&m.clips.F?['F']:null,kit:kitOf(p,m),combo:v('combo'),now,x:+p.x,y:+p.y,hp:+p.hp,moving:!!p.moving,onRoute:G(()=>p===player&&route.length>0,false),guard:!!p.guard,attackAnim:v('attackAnim'),attackCD:v('attackCD'),skillAnim:v('skillAnim'),specialCD:v('specialCD'),blinkCD:v('blinkCD'),dashAnim:v('dashAnim'),hurtAnim:v('hurtAnim'),ready:{w:k('w'),e:k('e'),r:k('r')},
   swing:(p.hero==='hunter'?bowSwing(G(()=>window.__STORYWORLD_HUNTER_CYCLE_R1364__.inspect(),null),v('attackCD')):G(()=>window.__STORYWORLD_HIT_SYNC_R1552__.swing(),null))||null,dancing:G(()=>window.__STORYWORLD_DANCES_R74__.moving(p),false)===true,interval:G(()=>HEROES[p.hero].interval,.6),foe:()=>nearest(p),threat:()=>!!nearest(p,WARY),casts:()=>lastCast(p,now)};}
 // 기술이 겨눈 쪽(세계 각). 게임이 남긴 시전 기록의 표적, 없으면 화면 조준
 function skillAim(p,at){const a=G(()=>window.__STORYWORLD_CURRENT_HERO__.actions(p),null)||[];for(let i=a.length-1;i>=0;i--){const r=a[i];if(r.state!=='skill'||Math.abs(r.at-at)>.1)continue;if(r.target&&fin(r.target.x+r.target.y)){const x=r.target.x-r.origin.x,y=r.target.y-r.origin.y;if(Math.hypot(x,y)>.05)return Math.atan2(y,x);}break;}
@@ -119,7 +128,7 @@ function advance(A,p,r){const g=A.g,k=g.scale.y||1,now=clock(),perf=performance.
  if(dt<0||rm!==A.room||gap&&dt>.5){A.room=rm;restart(A);dt=0;}
  const first=!fin(A.t)||A.first!==false;A.first=false;
  if(dt===0&&!first){/* 쓰러진 뒤 게임 시간이 멈추면 쓰러지는 동작만 실제 시간으로 마저 보인다 */if(!(p.hp>0)&&A.look.rig.state.kind==='dead'&&A.look.rig.state.t<2.5){const d=clamp(perf-A.real,0,.05);A.real=perf;if(d>0)A.look.update(d,A.I);}A.real=perf;return;}
- A.t=now;A.real=perf;dt=Math.min(dt,.1);const s=snapshot(p,A.id,now),n0=A.M.n,I0=sense(A.M,s),I=A.I;if(A.M.n!==n0)for(const e of ['attack','skill','hurt'])if(I0[e]&&I0[e].id>n0)count(e==='skill'?'skill:'+I0.skill.name:e);
+ A.t=now;A.real=perf;dt=Math.min(dt,.1);const s=snapshot(p,A.id,now,A.look.rig.motion),n0=A.M.n,I0=sense(A.M,s),I=A.I;if(A.M.n!==n0)for(const e of ['attack','skill','hurt','cast'])if(I0[e]&&I0[e].id>n0)count(e==='skill'?'skill:'+I0.skill.name:e==='cast'?'cast:'+I0.cast.name:e);
  // 몸이 볼 방향
  const newSkill=I0.skill&&I0.skill.id>n0,newHit=I0.attack&&I0.attack.id>n0;
  if(newSkill){A.hold=true;A.rate=I0.skill.name==='Dash'?34:18;A.aim=null;const dx=g.position.x-A.x,dz=g.position.z-A.z;if(I0.skill.name==='Dash')A.aim=Math.hypot(dx,dz)>.3?Math.atan2(dz,dx):null;}
@@ -129,13 +138,18 @@ function advance(A,p,r){const g=A.g,k=g.scale.y||1,now=clock(),perf=performance.
  A.off=wrap(A.off+wrap(want-A.off)*(1-Math.exp(-dt*(A.hold?A.rate:10))));
  // 자리: 화면 배율이 바뀌어도 튀지 않게 움직인 만큼만 모델 단위로 쌓는다
  A.X+=(g.position.x-A.x)/k;A.Z+=(g.position.z-A.z)/k;A.x=g.position.x;A.z=g.position.z;
- I.x=A.X;I.z=A.Z;I.y=g.position.y/k;I.yaw=A.face+A.off;I.moving=I0.moving;I.stride=I0.stride;I.calm=I0.calm;I.guard=I0.guard;I.dead=I0.dead;I.attack=I0.attack;I.skill=I0.skill;
+ I.x=A.X;I.z=A.Z;I.y=g.position.y/k;I.yaw=A.face+A.off;I.moving=I0.moving;I.stride=I0.stride;I.calm=I0.calm;I.guard=I0.guard;I.dead=I0.dead;I.attack=I0.attack;I.skill=I0.skill;I.cast=I0.cast;
  if(I0.hurt&&I0.hurt.id>n0){const h=I0.hurt,c=Math.cos(I.yaw),q=Math.sin(I.yaw);I.hurt=h.wx===null?{id:h.id,dx:0,dz:-1,k:h.k}:{id:h.id,dx:c*h.wx-q*h.wz,dz:q*h.wx+c*h.wz,k:h.k};}
  A.look.update(dt,I);stats.frames++;}
-// 어깨 빛(공용 3D 영웅)은 예전 자세의 머리에 맞춰져 있다 → 새 머리 자리로 옮긴다
-function moveSpirit(A,before){let s=A.spirit;if(!s||s.parent!==A.g)s=A.spirit=A.g.children.find(o=>o.name==='hero-spirit-light-batch')||null;const v=s?.geometry?.attributes?.position?.version;if(!s||!A.head)return;const y=q=>clamp(q,1.02,1.75);
+// 어깨 빛(공용 3D 영웅)은 예전 자세의 머리와 '그 장면 처음의 몸 방향'에 맞춰 적혀 있다 → 새 머리 자리로 옮기고, 그 뒤 몸이 더 돈 만큼 되돌려 늘 화면 왼쪽 어깨 옆에서 카메라를 보게 한다.
+//  되돌리지 않으면 빛이 몸에 붙어 돌아 때릴 때 얼굴 앞을 지나가고 옆으로 선 실처럼 보였다(R2061).
+function moveSpirit(A,before){let s=A.spirit;if(!s||s.parent!==A.g)s=A.spirit=A.g.children.find(o=>o.name==='hero-spirit-light-batch')||null;const pos=s?.geometry?.attributes?.position,v=pos?.version;if(!s||!A.head)return;const y=q=>clamp(q,1.02,1.75);
  if(before){if(v!==A.ver){A.ver=v;A.head.getWorldPosition(A.legacy);A.g.worldToLocal(A.legacy);}return;}
- A.head.getWorldPosition(A.v);A.g.worldToLocal(A.v);s.position.set(A.v.x-A.legacy.x,y(A.v.y)-y(A.legacy.y),A.v.z-A.legacy.z);}
+ A.head.getWorldPosition(A.v);A.g.worldToLocal(A.v);const l=A.legacy,a=quadTurn(pos?.array,host()?.camera?.matrixWorld?.elements,A.g.rotation.y),c=Math.cos(a),n=Math.sin(a);
+ s.rotation.set(0,a,0);s.position.set(A.v.x-(l.x*c+l.z*n),y(A.v.y)-y(l.y),A.v.z-(l.z*c-l.x*n));}
+// 네모가 적힌 뒤 몸이 돈 만큼(되돌릴 각). 적힐 때의 몸 방향은 남아 있지 않아 네모에서 되읽는다: 네모의 앞(두 변의 외적)은 그때 몸에서 본 카메라 쪽이다
+function quadTurn(p,cam,yaw){if(!p||!cam||Math.hypot(cam[8],cam[10])<1e-3)return 0;const ax=p[3]-p[0],ay=p[4]-p[1],az=p[5]-p[2],bx=p[9]-p[0],by=p[10]-p[1],bz=p[11]-p[2],x=ay*bz-az*by,z=ax*by-ay*bx;if(!(x*x+z*z>1e-12))return 0;
+ const a=wrap(Math.atan2(cam[8],cam[10])-Math.atan2(x,z)-yaw);return fin(a)?a:0;}
 const leave=A=>{A.look.trail.mesh.visible=false;A.look.shade.mesh.visible=false;};
 function step(scene){let g=null;for(const o of scene.children)if(o.visible&&/^r1305-[a-z]+-3d-shared$/.test(o.name||'')){g=o;break;}
  if(shown&&(!g||shown.g!==g)){leave(shown);shown=null;}if(!g||!own(g))return;
@@ -156,6 +170,9 @@ const nock=()=>{const A=shown,i=A&&A.look.rig.ix.Nock,r=host();if(!r||i===undefi
 const handLight=()=>!!shown&&!shown.dead&&shown.g.visible&&!!shown.look.trail.light;
 const castHand=()=>{const A=handLight()?shown:null,q=host()?.projection,p=P();if(!A||!q||!p)return null;const s=A.look.rig.state,m=A.look.rig.motion,v=A.v.fromArray(A.look.trail.at(s.kind==='attack'&&m.hands?.[s.stroke]||'R')).applyMatrix4(A.look.trail.mesh.matrixWorld),a=q.worldToScreen(v.x,v.z,v.y),o=q.worldToScreen(p.x,p.y);return fin(a.x+a.y+o.x+o.y)?{x:a.x-o.x,y:a.y-o.y}:null;};
 
+// 목덜미가 발밑에서 화면으로 얼마나 떨어져 있는가(픽셀). EGO 등 뒤 광륜(R1048)이 여기에 붙는다
+const nape=()=>{const A=shown,q=host()?.projection;if(!A||!q||!ownHero(A.id))return null;const e=A.look.bones[A.look.rig.ix.Neck]?.matrixWorld.elements,g=A.g.position;if(!e)return null;const a=q.worldToScreen(e[12],e[14],e[13]),o=q.worldToScreen(g.x,g.z,g.y);return fin(a.x+a.y+o.x+o.y)?{x:a.x-o.x,y:a.y-o.y}:null;};
+
 // 그리기 명령에서 내 발밑 손보기: 공용 3D 영웅(R1302)이 감싼 바깥에 한 번만 서고, 밑 함수의 표식은 그대로 옮긴다(서로 다시 감싸며 쌓이지 않게)
 const wrapped=new WeakSet();
 function wrapCommands(r){const c=r&&r.commands;if(!c||typeof c.render!=='function'||!c.render.__r1304||wrapped.has(c))return;const base=c.render,w=function(list){try{if(shown&&!shown.dead&&shown.g.visible&&Array.isArray(list)){const p=P(),q=r.projection,at=q.worldToScreen(p.x,p.y),out=clearFeet(list,p,{x:at.x,y:at.y,unit:q.tile*q.zoom});stats.cleared+=list.length-out.length;for(let i=0;i<out.length;i++)list[i]=out[i];list.length=out.length;}}catch(e){fail(e);}return base.apply(this,arguments);};
@@ -165,7 +182,7 @@ if(on)try{wrapFetch();wrapApi();}catch(e){fail(e);}
 let hooked=null;
 if(on)(function tick(){try{const r=host();if(r&&r.scene!==hooked){const scene=r.scene,prev=scene.onBeforeRender;
   scene.onBeforeRender=function(...a){try{prev?.apply(this,a);}finally{try{step(scene);}catch(e){fail(e);}}};hooked=scene;}if(r)wrapCommands(r);}catch(e){fail(e);}requestAnimationFrame(tick);})();
-window.__STORYWORLD_HERO_R1600__=Object.freeze({revision:REV,on:()=>on,heroes:()=>Object.keys(MODELS),set:v=>{G(()=>localStorage.setItem(KEY,v?'on':'off'));return !!v;},own,ownHero,nock,handLight,castHand,motion:id=>files[id]?.phase==='new'?files[id].motion:null,actor:()=>shown,
+window.__STORYWORLD_HERO_R1600__=Object.freeze({revision:REV,on:()=>on,heroes:()=>Object.keys(MODELS),set:v=>{G(()=>localStorage.setItem(KEY,v?'on':'off'));return !!v;},own,ownHero,nock,handLight,castHand,nape,motion:id=>files[id]?.phase==='new'?files[id].motion:null,actor:()=>shown,
  pure:Object.freeze({route,memory,sense,bowSwing,servedApi,clearFeet,HOLD}),
  inspect:()=>({revision:REV,on,hooked:!!hooked,files:Object.fromEntries(Object.entries(files).map(([k,v])=>[k,v.phase])),actor:shown?{id:shown.id,...shown.look.rig.state,yaw:+shown.I.yaw.toFixed(3),off:+shown.off.toFixed(3),speed:+shown.look.rig.root.speed.toFixed(2),half:half()}:null,...stats,events:{...stats.events},lastError})});
 })();

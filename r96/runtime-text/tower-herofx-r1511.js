@@ -34,12 +34,15 @@ const SHEETS=fz({
  seShatter:sig('r564/dots/seoha-timestop-shatter',.7),huBlast:sig('r535/dots/hunter-c-blast',.75,{start:3}),laBoom:sig('r946/lauren-boom',.7,{start:12,add:true}),
  miPillar:sig('r563/dots/michaela-grand-pillar',.8,{start:2,add:true}),peBurst:sig('r1198/persona-hl-burst',.7,{start:6,add:true})});
 // 영웅 색(흰 시트에 곱함). 환도 = 먹+흰(은백), EGO = 언주+먹+흰, 페르소나 = 언주(사용자 고유색 결정).
-const COLOR=fz({hwando:0xeef2fa,ego:0xb78ad0,persona:0x9a2c68,seoha:0x8cc8ff,neon:0x34e6c4,michaela:0xffa6c8,lauren:0x8f62ff,hunter:0xff7a30,slayer:0xc4122e,gunner:0x3f8cff});/* 심사 1차: 바닥에 묻히지 않게 채도 올림 */
+const COLOR=fz({hwando:0xeef2fa,ego:0xf0644c,persona:0x9a2c68,seoha:0x8cc8ff,neon:0x34e6c4,michaela:0xffa6c8,lauren:0x8f62ff,hunter:0xff7a30,slayer:0xc4122e,gunner:0x3f8cff});/* 심사 1차: 바닥에 묻히지 않게 채도 올림 */
+// R2061: EGO 는 언주(#cc3428)와 같은 색상을 바닥에 묻히지 않게 밝힌 값(예전 연보라 #b78ad0 은 라우렌 쪽 색이라 '언주+먹+흰'과 어긋났다).
+//  환도에게 빌려 쓰는 기술 그림(hw…)은 언주가 밴 밝은 빛을 곱해 두 사람의 기술이 한 사람 것으로 보이지 않게 한다. 먹·흰 붓결은 그림 그대로 남는다.
+const LENT=fz({ego:0xffa090});
 const HEROES=Object.keys(COLOR);
 const SIG_R=fz({hwando:'hwFinale',ego:'hwFinale',slayer:'slCross',gunner:'gunnerR',neon:'neStrike',seoha:'seShatter',hunter:'huBlast',lauren:'laBoom',michaela:'miPillar',persona:'peBurst'});
 const colorOf=h=>COLOR[HEROES.includes(h)?h:'hwando'];
 // 한 판: sheet, use(air=카메라 향함·swing=영웅 앞을 가로지르는 띠(옆 방향, 3인칭 뒤 시점에서 휘두름이 보이게)·axial=앞으로 뻗는 띠(진행 축은 세계 방향, 면은 카메라 쪽 — 원근으로 길이가 줄어듦)·shot=탄·ground=바닥 판), ink=밑에 먹 그림자 판(밝은 바닥에서도 읽힘), at(영웅 앞 m), y(높이 m), size(m, 시트 칸 세로 기준), base(알파 기본, 탑이 .666 로 자름), role, color(흰 시트만)
-function E(sheet,use,o,h){const x=Object.assign({sheet,use,at:0,y:1.2,size:2,base:.95,role:'air',grow:0},o||{});if(/^white/.test(sheet)){x.color=colorOf(h);if(x.add==null)x.add=false;/* 흰 시트는 일반 합성 — 가산이면 밝은 바닥에서 영웅 색이 흰색으로 날아감(심사 1차) */}else if(!x.tint)delete x.color;else{x.color=x.tint;}return fz(x);}
+function E(sheet,use,o,h){const x=Object.assign({sheet,use,at:0,y:1.2,size:2,base:.95,role:'air',grow:0},o||{});if(/^white/.test(sheet)){x.color=colorOf(h);if(x.add==null)x.add=false;/* 흰 시트는 일반 합성 — 가산이면 밝은 바닥에서 영웅 색이 흰색으로 날아감(심사 1차) */}else{if(!x.tint&&LENT[h]&&/^hw/.test(sheet))x.tint=LENT[h];if(!x.tint)delete x.color;else x.color=x.tint;}return fz(x);}
 // 심사 1차(6.29) 반영: 동작마다 실루엣을 다르게(A 가로 호·Q 목표 X·W 돌진 줄기/관통 광선+착탄 고리·E 둘레 원/부채 세 줄기·R 목표 여러 갈래+바닥 폭발),
 //  크기 단계 A<Q<W<E<R, Q·W·R 은 발밑 시전 고리, 착탄 판은 목표(보스) 자리(tgt).
 function plan(h0,kind){const h=HEROES.includes(h0)?h0:'hwando',tr=SHEETS['trail_'+h]?'trail_'+h:null,ranged=kind==='ranged',ink={ink:true};
@@ -76,5 +79,5 @@ function uv(def,f){const cols=def.cols,rows=Math.ceil(def.n/cols),c=f%cols,r=Mat
 function on(){try{return W.localStorage&&W.localStorage.getItem(KEY)==='off'?false:true;}catch(_){return true;}}
 function sheetsFor(h){const s=new Set();for(const kind of ['melee','ranged'])for(const L of Object.values(plan(h,kind)))for(const x of L)s.add(x.sheet);return [...s];}
 const pure=fz({SHEETS,COLOR,plan,frame,uv,colorOf,sheetsFor});
-W.__STORYWORLD_TOWER_HEROFX_R1511__=fz({rev:'R1511-herofx-1',pure,on,KEY});
+W.__STORYWORLD_TOWER_HEROFX_R1511__=fz({rev:'R1511-herofx-2',pure,on,KEY});
 })();
