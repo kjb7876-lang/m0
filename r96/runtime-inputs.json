@@ -17833,7 +17833,8 @@
     "boss3d-kinds-c.js",
     "boss3d-kinds-d.js",
     "boss3d-kinds-e.js",
-    "assets/r1590/samong-p-boss-core-root.glb"
+    "assets/r1590/samong-p-boss-core-root.glb",
+    "assets/r1590/samong-s01-boss-suture-lady.glb"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -18908,5 +18909,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "88ce1c9527be4a1799b4c1b1cc713ca9e28b7c6dcc3f7c5c32e0091a9cae421b"
+  "runtimeManifestSHA256": "ea290c8ba5c59fb6dacf28c9d8ded83586a63b04a49dafc233bc839ffdfeb920"
 }
