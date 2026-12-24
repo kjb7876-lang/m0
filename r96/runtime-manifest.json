@@ -34779,18 +34779,18 @@
     },
     {
       "path": "assets/r1590/ep1b06-boss-general-manager.glb",
-      "bytes": 928060,
-      "sha256": "269e2c25823a876305f41cb3ef47fc51ffd66ba975c5ffb7473fb969f70f4185"
+      "bytes": 926320,
+      "sha256": "51277fe2f4a879ffd466abb25b2a85dcbffdbac6a5e6d61750b33b5ae4115219"
     },
     {
       "path": "assets/r1590/ep1b06-boss-white-guest.glb",
-      "bytes": 670064,
-      "sha256": "38358d0ce2d683b94187c662a8e542a65d2914482b73900d695999d905e32720"
+      "bytes": 675364,
+      "sha256": "3a58ad8d6d0cf528e5260b2bad2f3ce6d6d57fc69c0ffa5de4895f35489ab53b"
     },
     {
       "path": "assets/r1590/ep1b08-boss-kang-jaeheon.glb",
-      "bytes": 613220,
-      "sha256": "8936161631e9e7a035e0b06bdd649bd3ea33d267756b30b3b95491cc160cbc37"
+      "bytes": 617472,
+      "sha256": "0106ac277a56794d4d4e95a9dca2e976396db45dc674b93f38dd53183b79f771"
     },
     {
       "path": "assets/r1590/l301-boss-fallen-knight.glb",
@@ -34799,13 +34799,13 @@
     },
     {
       "path": "assets/r1590/last302-boss-cult-seal.glb",
-      "bytes": 856376,
-      "sha256": "6cb0a80f21304f74b770431622259c9c7003db29d88a4f9b3654ab61b4cf3620"
+      "bytes": 856428,
+      "sha256": "8c6503f5aae74c70d0d918176d3d766829eb3883cec7e40530e0577a65c9960b"
     },
     {
       "path": "assets/r1590/u201-boss-rival-superhuman.glb",
-      "bytes": 1460296,
-      "sha256": "95002fb986e348ba66412eb038f3151a3abce372b3a9f5410b5312a85ed085db"
+      "bytes": 1460060,
+      "sha256": "fbd9fda9f449c0bbaa3a4b8046864d5722ce84652f96ff40bf4e617bd78c8c31"
     },
     {
       "path": "assets/r1600/hunter-3d.glb",
@@ -90605,7 +90605,7 @@
     {
       "path": "boss3d-kinds-e.js",
       "bytes": 2597,
-      "sha256": "99f3fabf4d49af532820e5e0e8d3dfc49a80ea9c71ba7580bd5954bad3a171a3"
+      "sha256": "4cbc5bebb8e4f1d031d8704510e12a9b5d07cf9f9b1dfa4840794bf27151592e"
     },
     {
       "path": "boss72-motion-r1342.js",
@@ -94559,7 +94559,7 @@
     }
   ],
   "fileCount": 18911,
-  "totalBytes": 2563470917,
+  "totalBytes": 2563478545,
   "webHTMLSha256": "8e701c509f5387d4608f44fa0355b97528114ab192163328400a79c1fdc273ec",
   "largest": [
     {

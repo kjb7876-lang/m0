@@ -1424,6 +1424,8 @@ jobs:
           node r96/qa/r1591/r1591-cpu-check.cjs
           # R1821 per-part boss tables merge into the same overlay without touching each other
           node r96/qa/r1821/r1821-cpu-check.cjs
+          # R1945 no piece (flying bills, papers, fists) of the late samong bosses is cut off at the edge of the drawing cell
+          node r96/qa/r1945/r1945-cell-check.cjs
       - name: R1452 mob name-mismatched new 2D art CPU check
         run: node r96/qa/r1452/r1452-cpu-check.cjs
       - name: R1452 batch-1 Dots dedicated 2D art by mob name (black pillar spellcaster, glass wraith, clockwork scavenger, samong bomb-memory hound) CPU check
