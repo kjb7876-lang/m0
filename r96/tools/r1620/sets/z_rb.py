@@ -156,7 +156,7 @@ def rD():
     for n,c,d,w,h,t in(('rb_unpainted',21.0,1.2,9,6,0),('rb_unpainted2',31.6,-3.2,6.4,5,1),('rb_unpainted',41.4,2.4,9,6,1),('rb_unpainted2',50.4,-3.6,6.4,5,0)): x,y=P(c,d);(turned(z,n,x,y,w,h) if t else mat_(z,n,x,y,w,h))
     mat_(z,'rb_spillsign',*P(34.8,-5.0),5.2,3.6);mat_(z,'rb_spillsign',*P(26.4,3.8),5.2,3.6,flip=1)
     light(z,59.0,59.2,4.6,.34,MIST);light(z,14.0,14.2,4.4,.20,GOLD);light(z,24.0,24.0,6.4,.07,NIGHT);light(z,42.0,42.0,6.4,.07,NIGHT)
-    z.d['clue']='rock';z.edge(2.8,.22);z.d['dark']=0x0b0906;return z
+    z.d['clue']='rock';z.edge(2.8,.27);z.d['dark']=0x0b0906;return z
 def rG():
     """두 시대가 겹친 길: 왼쪽에는 새빛호텔 7층 복도의 벽 토막들이, 오른쪽에는 경성 골목의 처마들이 눈을 이고 마주 섰다. 붉은 복도 깔개가 눈밭 위로 끊겼다 이어진다"""
     z=Z('G');K=keepof(z,[(59.06,59.06,3.6),(56.81,53.81,2.0),(14.06,14.06,3.6)]+[(c,c,3.0) for c in range(16,58,3)]);S=Slots(z,K)
