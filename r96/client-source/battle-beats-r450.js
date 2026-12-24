@@ -41,12 +41,12 @@ const BEATS=Object.freeze([
  ['ep1b09','b09-boss','engage','죽은 동료들의 형상이 나타났다'],
  ['ep1b09','b09-boss','half','붉은 경고문이 시야에'],
  ['ep1b09','mb-ep1b09','dead','연산핵이 무너지자'],
- /* R2181(사용자 2026-12-24 "맘몬맵등 손대지말라고한명령 다 제거하고 개선해줘"): 맘몬 두 지역의 나머지 순간. 보스 쪽 네 줄은 R2182 가 위에 넣고, 장치·보스 기믹(R1640)이 쓰는 문장은 피한다 */
- ['ep1b06','mb-ep1b06','engage','여러 갈래의 선택지가 눈앞에'],
- ['ep1b06','b06-boss','engage','나를 스쳐 지나간 것은 지폐가 아니라'],
+ /* R2181(사용자 2026-12-24 "맘몬맵등 손대지말라고한명령 다 제거하고 개선해줘"): 맘몬 두 지역의 나머지 순간. 보스 쪽 네 줄은 R2182 가 위에 넣고, 보스 기믹(R1640)과 지역 들머리 선화 장면(R882)이 쓰는 문장은 피한다 */
+ ['ep1b06','mb-ep1b06','engage','나를 스쳐 지나간 것은 지폐가 아니라'],
+ ['ep1b06','b06-boss','engage','여우의 눈을 단 탐욕의 귀가'],
  ['ep1b06','b06-boss','enrage','드러난 뒷면이 전부 똑같았다'],
  ['ep1b06','b06-boss','dead','모든 것은 그가 미리 정해 놓은 각본대로'],
- ['ep1b06b','mb-ep1b06b','engage','창문 틈으로 스며든 눈이'],
+ ['ep1b06b','mb-ep1b06b','engage','소년은 눈을 털어 내지도 않은 채'],
  ['ep1b06b','b06b-boss','half','누구를 믿을지, 누구를 이용할지까지']]);
 const stats={shown:0,missing:0,skipped:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.message||e).slice(0,200);};
 let on=true;try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.on===false)on=false;}catch(_){}
