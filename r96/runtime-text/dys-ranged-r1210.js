@@ -23,7 +23,8 @@ const REV='R1231-lean',KEY='storyworld.r1210.dys';
 let prefs={on:true};try{prefs={...prefs,...JSON.parse(localStorage.getItem(KEY)||'{}')};}catch(_){}
 const stats={aims:0,fires:{herb:0,echo:0,laser:0,radiation:0,sonic:0,bomb:0,fear:0,dark:0,shadow:0,tentacle:0,fire:0},engine:0,hits:{herb:0,echo:0,laser:0,radiation:0,sonic:0,bomb:0,fear:0,dark:0,shadow:0,tentacle:0,fire:0},contact:0,cancels:0,drawn:{},tele:0,errors:0};let lastError=null;
 const fail=e=>{stats.errors++;lastError=String(e?.stack||e).slice(0,300);};
-const G=n=>{try{return Function('return typeof '+n+"!=='undefined'?"+n+':undefined')();}catch(_){return undefined;}};
+// R2088: 이름마다 한 번만 함수로 만든다(값은 부를 때마다 새로 읽음)
+const GF_R2088=new Map();const G=n=>{try{let f=GF_R2088.get(n);if(!f)GF_R2088.set(n,f=Function('return typeof '+n+"!=='undefined'?"+n+':undefined'));return f();}catch(_){return undefined;}};
 const T=()=>{const t=G('time');return typeof t==='number'?t:0;};
 const hash=s=>{let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619);return (h>>>0)/4294967296;};
 // ---- 표 ----
@@ -126,7 +127,7 @@ const SCALED_KEYS=['width','len','radius','band','reach','speed','hitR'];
 function scaled(kind,k=BOSS.scale){const u=TUNE[kind],o={...u};for(const key of SCALED_KEYS)if(key in o)o[key]=u[key]*k;return Object.freeze(o);}
 /* 이름 끝 번호·'우두머리·증원·추격대·후속 증원' 꼬리는 떼고 찾는다(R1213: 지역 몹은 꼬리를 단 채로 나온다) */
 const TAIL=/\s+(?:\d+|우두머리|증원|추격대|후속 증원)$/;
-const norm=n=>{let s=String(n??'').trim();for(let i=0;i<4&&TAIL.test(s);i++)s=s.replace(TAIL,'').trim();return s;};
+const NORM_R2088=new Map();const norm=n=>{let s=NORM_R2088.get(n);if(s!==undefined)return s;s=String(n??'').trim();for(let i=0;i<4&&TAIL.test(s);i++)s=s.replace(TAIL,'').trim();if(typeof n==='string'){if(NORM_R2088.size>=4096)NORM_R2088.clear();NORM_R2088.set(n,s);}return s;};
 function kindFor(name){const k=NAMES[norm(name)];return k||null;}
 const major=e=>!!(e&&(e.boss||e.midboss||e.persona||e.cosmic||e.trial||e.samongBoss||e.combatProfile?.major));
 /* 맘몬 지역(ep1b06·mammon)은 사용자 지시로 손대지 않는다 */

@@ -1,0 +1,41 @@
+R2088 검사를 고치기 전 코드(R2086 90395dd9)에서 돌린 기록
+FAIL 엔진 바닥이 floorRunR2088 로 그린다(배경·바닥 두 곳)
+ok   카메라가 400걸음 움직이는 동안 실린 명령이 모두 같다
+ok     바닥이 실제로 그려졌다
+FAIL 점 옮기기가 10분의 1 아래로 준다 {"old":84700,"now":84020}
+FAIL 그림 감싸기를 타는 횟수가 5분의 1 아래로 준다 {"old":6800,"now":6630}
+ok   확대 값이 움직여도 같다
+ok   화면 배율·흔들림·투명도·바깥 자르기·밝기가 바뀌어도 같다
+ok   꿈 층·창 크기·칸 크기가 바뀌어도 같다
+ok   사몽 각성이 켜지고 꺼져도 같다
+ok   다른 덧씌우기가 바닥 그림이나 색을 도중에 바꿔도 그 장면부터 따른다
+ok   바닥 그림과 타일 목록이 바뀌어도 같다
+ok   그린 뒤 명령을 고쳐 써도 다음 장면에 번지지 않는다
+ok   빈 바닥은 아무것도 안 그린다
+ok   휴대폰 화면 밖 거르기(R298)가 켜져 있으면 예전 길로 그린다
+ok   막힘 검사 두 곳을 찾음
+ok   막힘 답이 옛 셈과 모두 같다(맞닿은 자리·반지름 0·반지름 없음 포함)
+FAIL 거리 셈이 물음 하나에 평균 2번 아래로 준다 {"hyp":339254,"asked":7685}
+ok   dys-ranged-r1210.js 바뀐 전역 값을 바로 읽는다
+ok   dys-ranged-r1210.js 없는 이름은 undefined, 나중에 생기면 읽는다
+ok   dys-ranged-r1210.js 틀린 이름도 던지지 않는다
+ok   dys-ranged-r1210.js 던지는 전역도 undefined
+FAIL dys-ranged-r1210.js 이름마다 한 번만 함수로 만든다 1500
+ok   mob-motion-r286.js 바뀐 전역 값을 바로 읽는다
+ok   mob-motion-r286.js 없는 이름은 undefined, 나중에 생기면 읽는다
+ok   mob-motion-r286.js 틀린 이름도 던지지 않는다
+ok   mob-motion-r286.js 던지는 전역도 undefined
+FAIL mob-motion-r286.js 이름마다 한 번만 함수로 만든다 1500
+ok   mob-attack-dots-r1065.js 다듬은 글이 옛것과 같다
+FAIL mob-attack-dots-r1065.js 같은 글은 다시 다듬지 않는다 400
+FAIL mob-attack-dots-r1065.js 기억하는 글 수에 끝이 있다 0
+ok   dys-ranged-r1210.js 다듬은 글이 옛것과 같다
+FAIL dys-ranged-r1210.js 같은 글은 다시 다듬지 않는다 400
+FAIL dys-ranged-r1210.js 기억하는 글 수에 끝이 있다 0
+ok   엔진 normPath5 의 답이 옛것과 같다
+FAIL   같은 글은 기억에서 꺼내고, 기억에 끝이 있다
+ok   dys-ranged-r1210.js runtime-text 사본이 같다
+ok   mob-motion-r286.js runtime-text 사본이 같다
+ok   mob-attack-dots-r1065.js runtime-text 사본이 같다
+FAIL CI 가 이 검사를 돌린다
+27/39 통과
