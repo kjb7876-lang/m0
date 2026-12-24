@@ -34784,8 +34784,13 @@
     },
     {
       "path": "assets/r1590/last302-boss-cult-seal.glb",
-      "bytes": 766812,
-      "sha256": "6ce564a08338a2e98a237e5f59c4ae1d47183b7742fa7a637436b45b53abc740"
+      "bytes": 856376,
+      "sha256": "6cb0a80f21304f74b770431622259c9c7003db29d88a4f9b3654ab61b4cf3620"
+    },
+    {
+      "path": "assets/r1590/u201-boss-rival-superhuman.glb",
+      "bytes": 1457488,
+      "sha256": "106cc8a812b01905d923f6c01705fbfdf45dd89d4832625402e5d024d4a41905"
     },
     {
       "path": "assets/r1600/lauren-3d.glb",
@@ -89274,8 +89279,8 @@
     },
     {
       "path": "boss3d-kinds-e.js",
-      "bytes": 1261,
-      "sha256": "4fb890580d8ba64f4e3a92196dfa07c70d0b819bea29618066cf547a6a2ef423"
+      "bytes": 1727,
+      "sha256": "6c0a81cee313cb2867c853fe5bacd615f7aec1192ea29cc4290af88a9b7e796c"
     },
     {
       "path": "boss72-motion-r1342.js",
@@ -93178,8 +93183,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18635,
-  "totalBytes": 2529635692,
+  "fileCount": 18636,
+  "totalBytes": 2531183210,
   "webHTMLSha256": "6e3dea910d707968883cba7259e91cab08a8d78eb5e7e640879f7ac5059a2a35",
   "largest": [
     {
