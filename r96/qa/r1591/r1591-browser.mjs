@@ -20,6 +20,6 @@ const shot=async(p,f)=>{if(out)await p.screenshot({path:`${out}/${f}.png`});};
 {const c0=b.newContext.bind(b);b.newContext=async o=>{const c=await c0(o);await c.addInitScript(()=>Object.defineProperty(navigator,'webdriver',{get:()=>false}));return c;};
  // 최후의 날의 강림·추락 영상(R617)은 끄고 본다: 게임 시계를 우리가 돌리므로 영상 시계가 흐르지 않는다
  const {ctx,p}=await boot(b,{init:{'storyworld.r617.hwandofall':'{"on":false}'}});await scenes(p);const errs=[];p.on('pageerror',e=>errs.push(String(e).slice(0,160)));
- let s;for(const [z,name,kid] of [['dist06','발록','balrog'],['ep1a09b','발록','balrog'],['ep1a11','루시퍼','lucifer']]){await go(p,z);await meet(p,name);s=await look(p,kid);ok(s.visible&&s.errors===0,`${z}: 정한 적이 없어도 ${name}은(는) 새 3D(사용자 결정)`,s);}
+ let s;for(const [z,name,kid] of [['dist06','발록','balrog'],['ep1a09b','발록','balrog'],['ep1a11','루시퍼','lucifer']]){await go(p,z);await scenes(p);/* 첫 지역에 들어설 때 트는 영상이 화면을 덮는 동안 게임은 그리기를 쉰다 */await meet(p,name);s=await look(p,kid);ok(s.visible&&s.errors===0,`${z}: 정한 적이 없어도 ${name}은(는) 새 3D(사용자 결정)`,s);}
  await go(p,'last301');const e=await meet(p,'타락천사 기사');s=await look(p,'fallenKnight');ok(!!e&&s.visible,'정한 적이 없어도 타락천사 기사는 새 3D(사용자 결정)',s);await shot(p,'last301-default');ok(!errs.length,'오류 없음(정한 적이 없는 사람)',errs);await ctx.close();}
 await b.close();console.log(JSON.stringify({n,fail}));process.exit(fail?1:0);
