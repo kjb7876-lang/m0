@@ -38584,8 +38584,8 @@
     },
     {
       "path": "assets/r2003/ep1b02-moving-trash.glb",
-      "bytes": 348024,
-      "sha256": "33e7173b5cc7a71fe6f519c89e4d95688de02cc8702e5ff784ae72c3dd966785"
+      "bytes": 346292,
+      "sha256": "b30519753baebf83f7b7608dac174ffcc08829df2e03b5ed91f486d23dfe9adc"
     },
     {
       "path": "assets/r2004/ep1b03-envy-wraith.glb",
@@ -38619,8 +38619,8 @@
     },
     {
       "path": "assets/r2010/ep1b05-faceless-applause.glb",
-      "bytes": 507584,
-      "sha256": "ac8be73f31cae00df1c8d150d95c9cd2e5b5a28484c0b9b8e1f7410b2e2f2446"
+      "bytes": 498688,
+      "sha256": "ecf1e4766d9ab3c1914959f3b2ad3157c0547b076dd977228bd64b4d1461fcce"
     },
     {
       "path": "assets/r2011/ep1b05-crimson-heel-blade.glb",
@@ -38669,8 +38669,8 @@
     },
     {
       "path": "assets/r2020/ep1b07-dragon-in-flames.glb",
-      "bytes": 668092,
-      "sha256": "27b2291a9c1c43867c987963dd629bee013d0d52055931fa2fd8c78e04cce497"
+      "bytes": 658012,
+      "sha256": "823aa254b6ecbc3f6ae04b13108d45feab5142ffb3bc5c23fa1a8c92a9197e18"
     },
     {
       "path": "assets/r2021/ep1b07-dog-and-wolf-hour.glb",
@@ -38689,8 +38689,8 @@
     },
     {
       "path": "assets/r2024/ep1b08-warlock-cursed-spear.glb",
-      "bytes": 471384,
-      "sha256": "591fa570febfae497db432e17a7148455c5a2ef29ab12337534d89428761a001"
+      "bytes": 467968,
+      "sha256": "99152a3dbdf5840d477c4437f5ff9c18fd263272e2396e41a0f92ec6b3319029"
     },
     {
       "path": "assets/r2025/ep1b08-hexagram-black-magic-subject.glb",
@@ -93409,7 +93409,7 @@
     }
   ],
   "fileCount": 18681,
-  "totalBytes": 2548863875,
+  "totalBytes": 2548839751,
   "webHTMLSha256": "8277ebb5fb8a7a0e22caad6475dea0bff37fbd8b5834b89fec2c4384585028e5",
   "largest": [
     {

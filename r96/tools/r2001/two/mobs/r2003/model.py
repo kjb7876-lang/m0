@@ -110,5 +110,5 @@ for s in 'RL':
     tb(M,[gd+V(math.sin(a)*.128,.022,math.cos(a)*(.205 if math.cos(a)>0 else .150)+.068)*V(1,1,1) for a in np.linspace(0,TAU,17)],[.018]*2,{'ft'+s:1.},F,'boot',(290,482),(330,483),1.0,nu=6,nv=30,hw=3,tag='sole',tip=None,ao=.1)
 # 원화처럼 넓고 낮은 덩치로
 from warp import warp
-warp(M,R,lambda P:P*V(1.13,.965,1.06))
+warp(M,R,lambda P:P*V(1.08,1.0,1.06))
 if __name__=='__main__':print(M.tris(),len(M.parts))
