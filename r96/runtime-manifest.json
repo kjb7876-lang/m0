@@ -39369,18 +39369,23 @@
     },
     {
       "path": "assets/r1814/slayer-bloodwave-a.webp",
-      "bytes": 209886,
-      "sha256": "2448a478dfc33af53f97aeb05178b067fec28d3eaaabd66d129b0b60c8b33ca8"
+      "bytes": 201722,
+      "sha256": "c52f128284195202c709e5046eb1035b304e52bc2daf21216d563dba158eaff8"
     },
     {
       "path": "assets/r1814/slayer-bloodwave-b.webp",
-      "bytes": 229272,
-      "sha256": "6ff35cc50fa46839fa1bf2853bd8b82364c4eefdf61c1df0eefa3229f80ece9a"
+      "bytes": 220956,
+      "sha256": "be589a9bf8d01fa20100140eac6035d48e01dcff3a60e5836139ec68a83b3f54"
     },
     {
       "path": "assets/r1814/slayer-bloodwave-c.webp",
-      "bytes": 341136,
-      "sha256": "43f1ffc7c2b3d4dfb53cc8c7c02ac1766da8d4acf3f50d8fa38ed648088c9497"
+      "bytes": 325888,
+      "sha256": "d5e73b0002dffda1c2b8703cbd5af14a1e2f016a370c68fc45fb98fec63050db"
+    },
+    {
+      "path": "assets/r1814/slayer-r-whirl.webp",
+      "bytes": 188590,
+      "sha256": "039a1971d505641e937248e1c506c318dbcd23bcc902a658ebf8ff5168a4192d"
     },
     {
       "path": "assets/r1814/slayer-w-ignite-back.webp",
@@ -93909,8 +93914,8 @@
     },
     {
       "path": "slayer-waves-r1812.js",
-      "bytes": 27786,
-      "sha256": "2071e58651f75d2e9db0e6d7083637724b6ab6f7f14911efa9e674a92d90dd86"
+      "bytes": 28425,
+      "sha256": "a4e9dcd778aa810e6df7f6c69a8340eb94d792b74bfdcf5a6f24fff581835934"
     },
     {
       "path": "sloth-throw-r1258.js",
@@ -94249,8 +94254,8 @@
     },
     {
       "path": "tower-slayer-r1813.js",
-      "bytes": 18505,
-      "sha256": "f96a5a8e795ea2cd969592299c18bae4e93086222d406bf08c6b18e766f2fc9c"
+      "bytes": 18660,
+      "sha256": "637f75a3ce6249b79eda8a10f753c65deb8cb85fdd60f4f1f520bff4e73f78df"
     },
     {
       "path": "tower-summon-r1489.js",
@@ -94533,8 +94538,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18906,
-  "totalBytes": 2558940736,
+  "fileCount": 18907,
+  "totalBytes": 2559098392,
   "webHTMLSha256": "8e701c509f5387d4608f44fa0355b97528114ab192163328400a79c1fdc273ec",
   "largest": [
     {
