@@ -41,11 +41,13 @@ function rowsOf(r){const z=specOf(r);if(!z)return null;const L=r.exploration;let
    frame:{path:D.atlas[a[0]][0],assetFrame:{sourceRect:[a[1],a[2],a[3],a[4]],pivot:[a[5],a[4]],visibleHeight:a[4]}},left:a[5]/k,right:(a[3]-a[5])/k,top:a[6]/k,base:(a[4]-a[6])/k,
    solid:false,visible:true,autoTargetEligible6:false,r80PresentationOnly:true,r1620Group:o.g||null,lit:!!z.hand?.length&&/pendant|lamp/.test(q[0])};});
  for(const[i,q]of(z.props||[]).entries()){const a=rows[i]&&q[3]?.alt&&D.art[q[3].alt];if(!a)continue;const p=rows[i],g=D.atlas[a[0]],k=g[3];p.calm={...p,path:g[0],height:a[4]/k,k,left:a[5]/k,right:(a[3]-a[5])/k,top:a[6]/k,base:(a[4]-a[6])/k,frame:{path:g[0],assetFrame:{sourceRect:[a[1],a[2],a[3],a[4]],pivot:[a[5],a[4]],visibleHeight:a[4]}}};}
+ //  여러 칸으로 움직이는 조형물(R1630 불길): seq = 칸 그림 이름들. 칸마다 크기·밑자리가 같아 그림만 바뀐다. 이웃끼리 함께 뛰지 않게 놓인 순서로 박자를 어긋낸다
+ for(const[i,q]of(z.props||[]).entries()){const L=rows[i]&&q[3]?.seq;if(!L)continue;const F=L.map(k=>D.art[k]).filter(Boolean).map(a=>({path:D.atlas[a[0]][0],frame:{path:D.atlas[a[0]][0],assetFrame:{sourceRect:[a[1],a[2],a[3],a[4]],pivot:[a[5],a[4]],visibleHeight:a[4]}}}));if(F.length>1){rows[i].seq=F;rows[i].beat=i*2.3;}}
  rows=rows.filter(Boolean);
  //  공중에 매인 줄(손끝 → 문): 한 묶음이 한 번의 선 그리기. 깊이는 매인 자리(q[0],q[1])를 따른다
  for(const[i,q]of(z.wire||[]).entries())rows.push({id:'r1620:'+keyOf(r)+':w'+i,r1620:'wire',wire:q,x:q[0],y:q[1],gx:q[0],gy:q[1],solid:false,visible:true,autoTargetEligible6:false,r80PresentationOnly:true});
  m={z,L,rows,boxes:(z.solid||[]).map(b=>b.slice())};memo.set(L,m);stats.rooms++;return m;}
-function prime(m){try{const want=[...new Set(m.rows.flatMap(p=>[p.path,p.calm?.path]))].filter(p=>p&&!readyImage(p));if(!want.length)return;const t=Date.now();if(t-(m.asked||0)<1500)return;m.asked=t;if(typeof ensureImages==='function')Promise.resolve(ensureImages(want)).catch(()=>{});}catch(e){fail(e);}}
+function prime(m){try{const want=[...new Set(m.rows.flatMap(p=>[p.path,p.calm?.path,...(p.seq||[]).map(f=>f.path)]))].filter(p=>p&&!readyImage(p));if(!want.length)return;const t=Date.now();if(t-(m.asked||0)<1500)return;m.asked=t;if(typeof ensureImages==='function')Promise.resolve(ensureImages(want)).catch(()=>{});}catch(e){fail(e);}}
 
 // ---- 움직임 -----------------------------------------------------------------------------------
 //  19초마다 2초 동안 여자가 떤다(정본 S-01): 천장의 시계가 다 같이 멎고, 시종 인형이 고개를 꺾고, 등불이 가라앉고, 팽팽한 끈이 크게 떨린다. t=null 이면 쉬는 모양. 양 끝은 늘 매인 채다.
@@ -97,7 +99,8 @@ const FILTER=D.filter||'none';
 function wire(p){const[ax,ay,color,w,a,L]=p.wire,t=typeof time==='number'?time:0,z=typeof zoom==='number'&&zoom>0?zoom:1,s=window.__STORYWORLD_SIGHT24__;if(s?.enabled&&typeof s.pointVisible==='function'&&!s.pointVisible(ax,ay))return;
  const at=(x,y,h)=>{const q=project(x,y);return[q.x,q.y-h*41.64*z];},go=()=>{ctx.save();ctx.globalAlpha=a;ctx.strokeStyle=color;ctx.lineWidth=Math.max(.6,w*z);ctx.lineCap='round';ctx.beginPath();for(let i=0;i<L.length;i++){const[A,C,B]=wireAt(p.wire,i,t).map(v=>at(...v));ctx.moveTo(A[0],A[1]);ctx.quadraticCurveTo(C[0],C[1],B[0],B[1]);}ctx.stroke();ctx.restore();};stats.drawn++;
  return ctx.scope?ctx.scope({id:p.id,kind:'prop',x:ax,y:ay,groundAligned:false,alive:false,presentationOnly:true},go):go();}
-function paint(p){if(p.wire)return wire(p);if(p.calm&&!tremble(typeof time==='number'?time:0)&&readyImage(p.calm.path))p=p.calm;const z=typeof zoom==='number'&&zoom>0?zoom:1,q=project(p.gx,p.gy),x=q.x,y=q.y+(p.base-p.up)*z;
+const FPS=9,cell=p=>{const t=typeof time==='number'&&Number.isFinite(time)?time:0,n=p.seq.length;return still()?p.seq[0]:p.seq[((Math.floor(t*FPS+p.beat)%n)+n)%n];};
+function paint(p){if(p.wire)return wire(p);if(p.seq){const f=cell(p);p={...p,path:f.path,frame:f.frame};}if(p.calm&&!tremble(typeof time==='number'?time:0)&&readyImage(p.calm.path))p=p.calm;const z=typeof zoom==='number'&&zoom>0?zoom:1,q=project(p.gx,p.gy),x=q.x,y=q.y+(p.base-p.up)*z;
  if(x+p.right*z<-8||x-p.left*z>W+8||y<-8||y-p.height*z>H+8)return;
  const s=window.__STORYWORLD_SIGHT24__;if(s?.enabled&&typeof s.pointVisible==='function'&&!s.pointVisible(p.gx,p.gy))return;
  const h=project(player.x,player.y),front=p.gx+p.gy>player.x+player.y+.2,tall=p.height-p.base>40,over=front&&tall&&h.x>x-p.left*z-6&&h.x<x+p.right*z+6&&h.y-20*z>y-p.height*z&&h.y-52*z<y;

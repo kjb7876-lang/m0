@@ -7,13 +7,14 @@ class Zone:
         s.id=id;s.g=GEO[id];s.d={'props':[],'solid':[],'line':[],'decal':[],'shade':[],'wire':[],'lamp':[],'vig':[],'glow':[],'ribbon':[],'hand':[],'keep':list(keep),'plain':plain};s.look=look
         if cap is not None:s.d['cap']=cap
         s.cells={tuple(c) for c in s.g['cells']};s.R=s.g['rooms']
-    def put(s,art,x,y,up=0,flip=False,sort=0,f=None,alt=None):
+    def put(s,art,x,y,up=0,flip=False,sort=0,f=None,alt=None,seq=None):
         o={}
         if up:o['up']=round(up,1)
         if flip:o['flip']=1
         if sort:o['s']=round(sort,2)
         if f:o['f']=f
         if alt:o['alt']=alt
+        if seq:o['seq']=list(seq)
         s.d['props'].append([art,round(x,2),round(y,2)]+([o] if o else []));return s
     def lamp(s,art,x,y,r=3,c=(1,.70,.40),**k):
         """등 + 바닥 빛. art=None 이면 빛만"""
@@ -56,7 +57,7 @@ def dump(zones,packs,looks,path,shade=None,filt=None,base=True,known=None,chest=
     if filt:D['filter']=filt
     for p in packs:D['atlas'].update(p['atlas']);D['art'].update(p['art'])
     if chest:D['chest']=chest
-    used={k for z in zones for q in z.d['props'] for k in(q[0],*([q[3]['alt']] if len(q)>3 and 'alt' in q[3] else []))};miss=used-set(D['art'])-set(known or {});assert not miss,miss
+    used={k for z in zones for q in z.d['props'] for k in(q[0],*([q[3]['alt']] if len(q)>3 and 'alt' in q[3] else []),*(q[3].get('seq',[]) if len(q)>3 else []))};miss=used-set(D['art'])-set(known or {});assert not miss,miss
     D['art']={k:v for k,v in D['art'].items() if k in used}
     # 천장에서 내려온 것은 바닥 점이 그림 밖 한참 아래다 → 기준점을 그림 바닥에 두고 그만큼 띄운다(up). 자리마다 준 up 은 그대로 더한다
     for k,v in D['art'].items():
