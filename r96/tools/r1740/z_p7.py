@@ -55,7 +55,7 @@ def murder01():
         if max(w,h)>30:continue
         s.fill(r[1:],M if min(w,h)>8 else M[2:6],cover=.50 if min(w,h)>8 else .3,cap=5)
     for b in s.mids(9):s.solo(b,[sig,lamp,[('w_cones',0,0)]],2)
-    I=[[('w_barrier',0,0),('w_cones',1.7,.6),D('p7-puddle-a',5,dy=1.2),glow_pt(2.0,.30,0xffd070)],[D('p7-puddle-a',6.4)],[('w_carc',0,0),D('p7-puddle-b',5.4,dy=1.6,z=1)],[D('p7-puddle-b',6.0)],[('w_umbrella',0,0),D('p7-proof',5.2,dy=1.4,z=3)]]
+    I=[[('w_barrier',0,0),('w_cones',1.7,.6),D('p7-puddle-a',5,dy=1.2),glow_pt(2.0,.30,0xffd070)],[D('p7-puddle-a',6.4)],[('w_carc',0,0),D('p7-puddle-b',5.4,dy=.25,z=1)],[D('p7-puddle-b',6.0)],[('w_umbrella',0,0),D('p7-proof',5.2,dy=1.4,z=3)]]
     s.sights([],I,npic=0);s.solo(s.all(),[lamp,sig,[('w_pole',0,0)],[('w_trash',0,0)],[('w_cones',0,0)]],12,sep=8,lim=0)
     lanes(s,[r[1:] for r in s.rooms if r[0] not in(1,18,16) and min(r[3]-r[1],r[4]-r[2])>=7])
     return s
@@ -151,7 +151,7 @@ def murder03():
         w,h=r[3]-r[1],r[4]-r[2]
         if r[0] in(24,12,23) or max(w,h)>30:continue
         s.fill(r[1:],[sig,lam,car,car2,bol,rail] if r[0] in(11,18,15,5,9) else [rail,rail2,ac,ac2,vent,pots,tank,line,head,jar],cover=.56 if min(w,h)>8 else .4,cap=5)
-    I=[[('r_line',0,0),('r_pots',1.9,.9)],[('r_tank',0,0),('r_vent',1.9,.5)],[('r_vent',-.9,0),('r_vent',.9,.3)],[('w_car',0,0),D('p7-puddle-b',5.4,dy=1.5,z=2),glow_pt(2.8,.30,0xffe2a8,.8)],[('r_head',0,0),glow_pt(2.4,.36,0xffcf90,1.4)],[('w_umbrella',0,0),D('p7-proof',5.0,dy=1.4,z=3)],[('r_ac',-.8,0),('r_ac',.8,0)],[D('p7-puddle-a',6.0)]]
+    I=[[('r_line',0,0),('r_pots',1.9,.9)],[('r_tank',0,0),('r_vent',1.9,.5)],[('r_vent',-.9,0),('r_vent',.9,.3)],[('w_car',0,0),D('p7-puddle-b',5.4,dy=.25,z=2),glow_pt(2.8,.30,0xffe2a8,.8)],[('r_head',0,0),glow_pt(2.4,.36,0xffcf90,1.4)],[('w_umbrella',0,0),D('p7-proof',5.0,dy=1.4,z=3)],[('r_ac',-.8,0),('r_ac',.8,0)],[D('p7-puddle-a',6.0)]]
     s.sights([],I,npic=0)
     for b in s.mids(9):s.solo(b,[[('r_vent',0,0)],[('r_pots',0,0)],[('w_signal',0,0),glow_pt(2.0,.40,TEAL,.9)]],1)
     s.solo(s.all(),[[('r_ac',0,0)],[('r_vent',0,0)],[('w_signal',0,0),glow_pt(2.0,.40,TEAL,.9)],[('r_pots',0,0)]],8,sep=8,lim=0)

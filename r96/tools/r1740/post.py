@@ -15,8 +15,8 @@ kn=[(210,300,46),(700,470,38),(1130,190,52),(1400,540,34)]
 g=x+warp
 for cx,cy,r in kn:
     dx,dy=x-cx,(y-cy)*.42;d=np.sqrt(dx*dx+dy*dy)+1;g+=np.sign(dx)*r*np.exp(-(d/r/1.7)**2)*.9
-rings=np.sin(g/15)*.5+np.sin(g/6.3+warp*.1)*.25+noise(220,3,2)*1.1
-v=.36+rings*.13+noise(5,2,3)*.22
+rings=np.sin(g/26)*.7+np.sin(g/11+warp*.1)*.35+noise(220,3,2)*1.1
+v=.35+rings*.165+noise(5,2,3)*.22
 for cx,cy,r in kn:
     dx,dy=x-cx,(y-cy)*.62;d=np.sqrt(dx*dx+dy*dy);v-=np.exp(-(d/r*1.5)**4)*.22;v+=np.exp(-((d-r*.8)/7)**2)*.09;v+=np.sin(d/4.2)*np.exp(-(d/r)**2)*.05
 # 기둥 넷이 나란히: 사이 틈과 둥근 면
@@ -29,5 +29,6 @@ for _ in range(26):
     d.line(pts,fill=R.randint(120,210),width=R.choice([2,2,3,5]))
 crack=np.asarray(im.filter(ImageFilter.GaussianBlur(1.1)),'f4')/255;v*=1-crack*.72
 hi=np.roll(crack,-3,1);v+=np.clip(hi-crack,0,1)*.07
-v=np.clip(v,.03,.8);c=np.stack([v*1.08,v*.86,v*.66],-1);c+=noise(9,5,3)[...,None]*np.array([.02,.035,.03])
-Image.fromarray((np.clip(c,0,1)*255).astype('uint8')).resize((768,330),Image.LANCZOS).save('/tmp/w/post-wood.webp',quality=88)
+v+=.24*np.exp(-((u-.13)/.040)**2)*(.75+noise(3,9,3));v-=.10*np.exp(-((u-.90)/.07)**2)   # 등불 받은 모서리 한 줄, 반대쪽은 그늘
+v=np.clip(v,.03,.85);c=np.stack([v*1.08,v*.86,v*.66],-1);c+=noise(9,5,3)[...,None]*np.array([.02,.035,.03])
+Image.fromarray((np.clip(c,0,1)*255).astype('uint8')).resize((768,330),Image.LANCZOS).save('/home/user/m0/r96/runtime-text/assets/r1740/doors/post-wood.webp' if 0 else '/tmp/w/post-wood.webp',quality=88)
