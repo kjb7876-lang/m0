@@ -36833,6 +36833,11 @@
       "sha256": "3badc9c015c55c93cc3b2c3de9922dbce8a4d1e65acc74ee8976efb2d25007bf"
     },
     {
+      "path": "assets/r1677/gold-cut.webp",
+      "bytes": 15016,
+      "sha256": "18d15b257618448eb2a99a70e6dd5c046a73e26e5164962436a34cb875ef4e87"
+    },
+    {
       "path": "assets/r1677/lamp-out.webp",
       "bytes": 15246,
       "sha256": "ec5bdf445cda302a941dd78e8032db45f590eebcae558cd912a265f84641aeea"
@@ -89514,13 +89519,13 @@
     },
     {
       "path": "dream-press-r1677.js",
-      "bytes": 20362,
-      "sha256": "ffe635cbb528f80b131679766f6ce2c50a34115f7946e6496f2a8bd5ef3ed3a1"
+      "bytes": 20496,
+      "sha256": "9d4e6b6fc8a64d1f43b406ee2b338d2b53be5419fa17c5fcbd9205abdf92d4fb"
     },
     {
       "path": "dream-score-r1677-data.js",
-      "bytes": 22210,
-      "sha256": "bfea57f1176b90bccff3d85b6fdf86665b6bf4f33fb04a38e524121ac1e6ad1b"
+      "bytes": 22272,
+      "sha256": "976ce6bc96752226265ed92f70625c224571a5685547ab711a7c8efd089968ca"
     },
     {
       "path": "drive-buildings-r414.js",
@@ -90529,8 +90534,8 @@
     },
     {
       "path": "map-node-r1674.js",
-      "bytes": 23083,
-      "sha256": "b41acc03acd77a7ca9b1fbaf8dc7f4931196675b0a300f6b31c34f3f3ba14d23"
+      "bytes": 24539,
+      "sha256": "07887dc2461bea45a2c117a353f0ee7d574224788dfa4bbf3df6e80356108391"
     },
     {
       "path": "maps-palace-slum-r317.js",
@@ -91389,8 +91394,8 @@
     },
     {
       "path": "prop-shadow-r329.js",
-      "bytes": 15678,
-      "sha256": "80ac28b4dae7239122c75941756fceacd8eafe1fab3a817f1e65d6f96b3a2c5a"
+      "bytes": 18719,
+      "sha256": "88ca432896e3a1a3982821d5ba96e39ee9ffda3ac9b9d1a3702f88dabba5d89d"
     },
     {
       "path": "props-align-r1441.js",
@@ -92528,8 +92533,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18505,
-  "totalBytes": 2514824985,
+  "fileCount": 18506,
+  "totalBytes": 2514844694,
   "webHTMLSha256": "e42e99e13bca49ad1d3b599fc3592e3171c737ff43c02fdda9b8a2a74141ff49",
   "largest": [
     {
