@@ -29,6 +29,11 @@ const FOE=[1.5,0];
 const PACE=[['기본 간격 .48초',29],['빠른 간격 .37초',22]];
 const chain=(count,gap,at=40)=>(t,i)=>{const o={foe:FOE};if(i>=at&&(i-at)%gap===0&&(i-at)/gap<count)o.attack=true;return o;};
 const starts=F=>{const a=[];for(let i=1;i<F.length;i++)if(F[i].cut!==null&&F[i].cut!==F[i-1].cut)a.push(i);return a;};
+// 새 몸이 견줄 칼길: 타격까지는 이 몸 위에서 도는 예전 규칙(R1347)과 12도 안, 타격 뒤 멈춤은 공개된 게임(R1580 몸)이 멈춰 선 쪽과 18도 안.
+//  예전 규칙은 멈출 때 칼날을 팔·보는 축에서 30도 벌리는데 어느 쪽으로 벌리는지가 몸마다 다르다. 새 몸 위에서 나온 값은 내려베기가 제 무릎 쪽, 찌르기가 26도 옆 위라서 본이 못 된다(P 참고)
+const ORDER=['down','rise','thrust','sweep','chop','backsweep','lunge','wrap'],PUB=path.join(__dirname,'../../runtime-text/assets/r1580/hwando-3d.glb');let pubs=null;
+const pub=async()=>pubs||(pubs=await(async()=>{const B=await play((40+8*29)/60,chain(8,29),{files:FILES,glb:PUB,passes:true}),s=starts(B),hit=Object.fromEntries(B.S.W.__STORYWORLD_SWORD_COMBO_R1347__.pure.MOVES.map(m=>[m.id,m.strike*.5])),hold=Object.fromEntries(ORDER.map((m,k)=>[m,[15,16,17].map(u=>B[s[k]+u].blade)]));
+ return {held:(m,u)=>u>hit[m]-6e-4,off:(m,b)=>min(hold[m].map(x=>ang(b,x)))};})());
 async function main(){
  // ── A 이어 베기 ──
  if(!only||only==='A')for(const [pace,GAP] of PACE){const say=(c,m,x)=>ok(c,pace+' '+m,x);
@@ -42,7 +47,7 @@ async function main(){
   {let g=0,p=0,h=0;for(let k=1;k<8;k++)for(let i=at(k);i<at(k)+2;i++){g=Math.max(g,move(F[i-1],F[i],'grip'));p=Math.max(p,move(F[i-1],F[i],'Pelvis'));h=Math.max(h,move(F[i-1],F[i],'Head_Hood'));}say(g<.12&&p<.03&&h<.05,'새 베기 첫 장면: 직전 자세에서 이어짐 [칼 쥔 손, 골반, 머리]',[r3(g),r3(p),r3(h)]);}
   // 칼길은 그대로: 베기 구간~멈춤 동안 몸 기준 칼날 방향이 지금(R1347)과 같다
   // 예전 칼날이 움츠림 자세에서 떠난 장면부터 잰다(감아베기는 .20초에 아직 움츠려 있다)
-  {let w=0,k0=0,n=0;for(let k=0;k<8;k++)for(let i=at(k)+12;i<=at(k)+17;i++){if(ang(B[i].blade,B[at(k)+10].blade)<1)continue;n++;const a=ang(F[i].blade,B[i].blade);if(a>w){w=a;k0=k;}}say(w<=12&&n>=46,'베기~멈춤 동안 칼날 방향이 지금 칼길과 같음(도)',[r1(w),k0]);}
+  {const H=NEWBODY?await pub():null;let w=0,k0=0,n=0,hw=0,hk='';for(let k=0;k<8;k++)for(let i=at(k)+12;i<=at(k)+17;i++){if(H&&H.held(ORDER[k],(i-at(k))/60)){const a=H.off(ORDER[k],F[i].blade);n++;if(a>hw){hw=a;hk=ORDER[k];}continue;}if(ang(B[i].blade,B[at(k)+10].blade)<1)continue;n++;const a=ang(F[i].blade,B[i].blade);if(a>w){w=a;k0=k;}}say(w<=12&&n>=46,'베기~멈춤 동안 칼날 방향이 지금 칼길과 같음(도)',[r1(w),k0]);if(H)say(hw<=18,'타격 뒤 멈춘 칼날이 공개된 게임이 멈춘 쪽과 같음(도)',[r1(hw),hk]);}
   // 타격 순간(.25초) 칼끝이 지금보다 짧게 닿지 않는다
   {const d=[];for(let k=0;k<8;k++){const i=at(k)+15;d.push(r3(F[i].L(F[i].J.tip)[2]-B[i].L(B[i].J.tip)[2]));}say(min(d)>=-.03,'타격 순간 칼끝 앞 거리: 지금보다 줄지 않음(m, 동작 8개)',d);}
   // 가장 빠른 칼끝은 .165~.285초 안(피해 .25초와 같은 순간)
@@ -195,12 +200,10 @@ async function main(){
  const slow=L=>L.filter(f=>f.c?.move&&f.c.w>.05&&!f.fast),worst=L=>{const q=slow(L);return [r1(min(q.map(f=>f.arm))),r1(min(q.map(f=>f.cam))),r3(min(L.map(f=>f.J.tip[1])))];},clearOf=w=>w[0]>=30&&w[1]>=30&&w[2]>=.02;
  if(!only||only==='N'){
   // 화면에 나온 그 장면의 몸이 그 장면의 칼 시계와 맞음: 장면 수가 적어도 늦지 않는다
-  for(const [hz,g] of [[60,29],[30,15],[20,9]]){const at=Math.round(.7*hz),go=(t,i)=>({foe:FOE,attack:i>=at&&(i-at)%g===0&&(i-at)/g<8}),sec=(at+8*g+.5*hz)/hz,[F,B]=await Promise.all([watch(sec,go,{hz}),watch(sec,go,{hz,files:FILES})]);let w=0,k0='',n=0;
-   for(let i=0;i<F.length;i++){const c=B[i].c;if(!c?.move||!(c.w>.9)||i<at)continue;const u=c.t*.5;if(u<.215||u>.3)continue;n++;let a=ang(F[i].blade,B[i].blade);
-    // 멈춤(타격 뒤 자세가 서 있는 동안)에도 새 몸에서는 예전 규칙이 칼날을 한 장면에 36도 옮긴다(찌르기) → 멈춤은 타격 순간의 예전 칼날과도 견준다
-    if(NEWBODY&&u>.251){let j=i;while(j>at&&B[j-1].c?.move===c.move&&B[j-1].c.t*.5>=.2499)j--;a=Math.min(a,ang(F[i].blade,B[j].blade));}
+  for(const [hz,g] of [[60,29],[30,15],[20,9]]){const at=Math.round(.7*hz),go=(t,i)=>({foe:FOE,attack:i>=at&&(i-at)%g===0&&(i-at)/g<8}),sec=(at+8*g+.5*hz)/hz,[F,B]=await Promise.all([watch(sec,go,{hz}),watch(sec,go,{hz,files:FILES})]),H=NEWBODY?await pub():null;let w=0,k0='',n=0,hw=0,hk='';
+   for(let i=0;i<F.length;i++){const c=B[i].c;if(!c?.move||!(c.w>.9)||i<at)continue;const u=c.t*.5;if(u<.215||u>.3)continue;n++;if(H&&H.held(c.move,u)){const a=H.off(c.move,F[i].blade);if(a>hw){hw=a;hk=c.move+'@'+c.t;}continue;}const a=ang(F[i].blade,B[i].blade);
     if(a>w){w=a;k0=c.move+'@'+c.t;}}
-   ok(n>=8&&w<=12,'초당 '+hz+'장면: 화면에 나온 장면마다 베기~멈춤의 칼날이 지금 칼길과 같음(도)',[r1(w),k0,n]);}
+   ok(n>=8&&w<=12,'초당 '+hz+'장면: 화면에 나온 장면마다 베기~멈춤의 칼날이 지금 칼길과 같음(도)',[r1(w),k0,n]);if(H)ok(hw<=18,'초당 '+hz+'장면: 타격 뒤 멈춘 칼날이 공개된 게임이 멈춘 쪽과 같음(도)',[r1(hw),hk]);}
   // 타격 멈춤이 풀리고 다음 자세로 넘어가는 동안의 칼날이 초당 60장면 때와 같은 때 같은 자리: 장면이 드물다고 멈추기 전의 휘두름이 다시 튀어나오지 않는다
   for(const [hz,m] of [[30,2],[20,3]]){const g=.5*hz,at=.7*hz,run=(h,k)=>watch((at/hz)+8*.5+.1,(t,i)=>({foe:FOE,attack:i>=at*k&&(i-at*k)%(g*k)===0&&(i-at*k)/(g*k)<8}),{hz:h}),[A,B]=await Promise.all([run(hz,1),run(60,m)]);let w=0,k0='',n=0;
    for(let i=at;i<at+8*g;i++){const f=A[i],b=B[(i+1)*m-1],k=(i-at)%g/hz;if(!b||k<.28)continue;n++;const a=ang(f.blade,b.blade);if(a>w){w=a;k0=Math.floor((i-at)/g)+1+'번째 베기 뒤 '+r3(k)+'초';}}
@@ -219,6 +222,15 @@ async function main(){
    const wr=by('wrap').filter(f=>f.c.t>=.15&&f.c.t<=.4),bk=min(wr.map(z('tip')));ok(bk<sh[2]-.15&&max(wr.map(f=>f.J.tip[1]))>sh[1],'초당 '+hz+'장면 감아베기: 칼끝이 머리 뒤 위로 감김 [칼끝 앞뒤 m, 있어야 할 자리]',[r3(bk),r3(sh[2]-.15)]);
    ok(lu.J.grip[1]<th.J.grip[1]-.05&&z('grip')(lu)-z('grip')(on)>=.1,'초당 '+hz+'장면 낮게 찌르기: 찌르기보다 손이 낮게 앞으로(m)',[r3(lu.J.grip[1]),r3(th.J.grip[1])]);}
  }
+ // ── P 공개된 게임과 같은 쪽을 벤다 ── 예전 규칙(R1347)은 칼날이 팔이나 보는 축에 가까우면 30도 벌리는데, 어느 쪽으로 벌리는지가 몸마다 다르다. 새 몸에서 그 규칙이 낸 칼날하고만 견주면(A·N) 오른쪽을 보고 내려벨 때 칼날이 제 무릎 쪽으로 넘어간 것을 못 잡는다.
+ //  → 여덟 방향에서 지금 공개된 게임(R1580 몸)의 칼날과 견준다. 벗어난 각 = 화면에서 칼날과 '영웅 → 적' 사이(칼날이 화면에서 제 길이의 3할은 넘게 보일 때)
+ if(NEWBODY&&(!only||only==='P')){const SR=unit([-CAM[2],0,CAM[0]]),SU=[SR[1]*CAM[2]-SR[2]*CAM[1],SR[2]*CAM[0]-SR[0]*CAM[2],SR[0]*CAM[1]-SR[1]*CAM[0]],scr=v=>[dot(v,SR),dot(v,SU),0],worst={},reach=Array(8).fill(9);let same=0,where='',cnt=0;
+  for(let q=0;q<8;q++){const a=q*Math.PI/4,to=[Math.cos(a),0,Math.sin(a)],go=(t,i)=>({foe:[1.5*to[0],1.5*to[2]],attack:i>=40&&(i-40)%29===0&&(i-40)/29<8}),sec=(40+8*29)/60,F=await play(sec,go,{passes:true}),B=await play(sec,go,{files:FILES,glb:PUB,passes:true}),sf=starts(F),sb=starts(B),e=scr(to);
+   for(let k=0;k<8;k++)for(let u=12;u<=17;u++){const f=F[sf[k]+u],b=B[sb[k]+u],mv=f?.mv||k;if(!f||!b)continue;cnt++;if(u>=14&&u<=16)reach[k]=Math.min(reach[k],r3(dot(sub(f.J.tip,b.J.tip),to)));if(q===1){const d=ang(f.blade,b.blade);if(d>same){same=d;where=[k+1+'번째',u];}}
+    if(u<15)continue;const x=scr(unit(sub(f.J.tip,f.J.grip))),y=scr(unit(sub(b.J.tip,b.J.grip)));if(len(x)<.3||len(y)<.3)continue;const more=ang(x,e)-ang(y,e);if(!(more<=(worst[k+1]?.[0]??-999)))worst[k+1]=[r1(more),q*45+'도',r1(ang(x,e)),r1(ang(y,e))];}}
+  ok(cnt===8*8*6&&same<=20,'베기~멈춤 동안 칼날이 공개된 게임의 칼길에서 20도 안(몸 기준)',[r1(same),where,cnt]);
+  const bad=Object.entries(worst).filter(([,w])=>w[0]>20);ok(Object.keys(worst).length===8&&!bad.length,'여덟 방향: 타격~멈춤에 칼날이 화면에서 적 쪽을 벗어난 각이 공개된 게임보다 20도 넘게 커지지 않음 {몇 번째: [늘어난 각, 방향, 지금, 공개된 게임]}',bad.length?Object.fromEntries(bad):worst);
+  ok(min(reach)>=-.11,'여덟 방향: 닿는 순간(앞뒤 한 장면) 칼끝이 적 쪽으로 나간 거리가 공개된 게임보다 11cm 넘게 줄지 않음(m, 동작 8개의 가장 작은 값)',reach);}
  // ── J 발 자리 알려 주기 ── 발밑 그늘(hero-feet-r1582.js)이 읽는 발바닥 자리가 실제 장화 바닥과 같다
  if(!only||only==='J'){const RUN=[['대기',.8,()=>({})],['달리기',1.4,t=>t>.2?{move:[1,0]}:{}],['뒤로 돌기',1.4,t=>t<.2?{}:t<.8?{move:[1,0]}:{move:[-1,0]}],['이어 베기',2.2,chain(4,29)]];
   for(const [name,sec,fn] of RUN){const F=await play(sec,fn,{soles:true});let none=0,far=0,hi=0,planted=0,yaw=0;
@@ -260,7 +272,7 @@ async function main(){
  // ── I 멈춘 시각에서 자세 고르기(점검·사진용 preview) ──
  if(!only||only==='I'){
   const run=async(files,pick=true)=>{const S=await stage({files}),C=S.W.__STORYWORLD_SWORD_COMBO_R1347__,o=[];const shot=()=>{let f;S.step(0,{foe:FOE},s=>{f=snap(s,false);});return f;};for(let i=0;i<30;i++)S.step(1/60,{foe:FOE});for(let i=0;i<9;i++)S.step(1/60,{foe:FOE,attack:i===0});/* 공격 무게가 실린 뒤라야 R1347 이 고른 자세를 보인다 */for(let i=0;i<8&&pick;i++){C.preview(i,.24);const w=shot();C.preview(i,.52);const h=shot();o.push([w,h]);}C.preview(null);for(let i=0;i<120;i++)S.step(1/60,{foe:FOE});return {o,back:shot()};};
-  /* 견줄 대기 자세 = 고르기를 한 번도 안 한 쌍둥이의 같은 시각(숨결까지 같다) */const A=await run(ALL),B=await run(FILES),Q=await run(ALL,false),d=A.o.map((p,i)=>r1(ang(p[1].blade,B.o[i][1].blade)));ok(max(d)<=12,'고른 타격 자세의 칼날 방향이 R1347 과 같음(도, 동작 8개)',d);
+  /* 견줄 대기 자세 = 고르기를 한 번도 안 한 쌍둥이의 같은 시각(숨결까지 같다) */const A=await run(ALL),B=await run(FILES),Q=await run(ALL,false),H=NEWBODY?await pub():null,on=i=>!!H&&H.held(ORDER[i],.26),d=A.o.map((p,i)=>r1(on(i)?H.off(ORDER[i],p[1].blade):ang(p[1].blade,B.o[i][1].blade)));ok(d.every((x,i)=>x<=(on(i)?18:12)),'고른 타격 자세의 칼날 방향이 R1347 과 같음(도, 동작 8개. 새 몸은 공개된 게임이 멈춘 쪽과 18도 안)',d);
   const mv=A.o.map(p=>r3(len(sub(p[1].J.tip,p[0].J.tip))));ok(HAS&&min(mv)>=.5,'시각이 멈춰 있어도 고른 때마다 자세가 바뀜(칼끝 m)',mv);
   const pk=A.o.map(p=>r3(p[1].L(p[1].J.Pelvis)[2]-p[0].L(p[0].J.Pelvis)[2]));ok(min(pk)>=.12,'고른 자세에도 온몸이 실림(골반 앞으로 m)',pk);
   {const gone=j=>len(sub(A.back.L(A.back.J[j]),Q.back.L(Q.back.J[j])));ok(HAS&&gone('tip')<=.03&&gone('Pelvis')<=.02,'고르기를 풀면 대기 자세로(몸 기준 m)',[r3(gone('tip')),r3(gone('Pelvis'))]);}

@@ -100,6 +100,9 @@ const CUTS={
 // 새 몸(R1583)에서 다른 것: 내려찍기는 두 손으로 몸 한가운데를 내려친다(가슴이 정면을 봐야 왼손이 칼자루에 닿는다). 낮게 찌르기는 칼을 천천히 물린다(이 몸의 손목으로는 앞 동작에서 칼날이 멀리 돌아온다)
 const FREE_POLE=[.5,0,-.9];// 찌를 때 뒤로 빠지는 빈 왼팔의 팔꿈치 쪽: 바깥으로만 들면 위팔이 제 축으로 101도 돌아간다
 const CUTS83={...CUTS,chop:{...CUTS.chop,W:{...CUTS.chop.W,hand:[-.06,.16,.30],grab:0,pair:1},S:{...CUTS.chop.S,p:[1,12,0],c:[-3,31,2],hand:[-.06,-.36,.30],grab:0,pair:1}},lunge:{...CUTS.lunge,pace:12.4,S:{...CUTS.lunge.S,pole:FREE_POLE}},thrust:{...CUTS.thrust,S:{...CUTS.thrust.S,pole:FREE_POLE}}};
+// 타격~멈춤에 칼날이 설 쪽(몸 기준 [왼쪽, 위, 앞]). R1347 은 칼날이 팔이나 보는 축에 가까우면 30도 벌리는데, 이 몸에서는 그 쪽이 달라져 내려베기가 제 무릎을, 찌르기가 적의 머리 위 옆을 가리킨다 → 공개된 게임(R1580 몸)에서 잰 칼날 쪽으로 못 박는다
+const HOLD83={down:[.65,-.74,.17],rise:[-.48,.81,.33],thrust:[-.10,-.10,.99],sweep:[.94,-.05,.33],chop:[-.08,-.79,.61],backsweep:[-.92,-.09,.39],lunge:[.06,-.10,.99],wrap:[-.70,-.68,.20]};
+for(const k in HOLD83)CUTS83[k]={...CUTS83[k],S:{...CUTS83[k].S,dir:HOLD83[k]}};
 // 칼 든 팔의 길: 손 자리(R1347 의 손 길에서 옮긴 양, 5mm 단위 다섯 매듭), 팔꿈치 방향(% 다섯 매듭), 칼날을 기울인 각(.1° 움츠림·타격). 손목 굽힘·비틀기가 사람 범위에 들도록 찾은 값
 const ARM={
  down:[[7,-6,29,2,-2,1,-7,6,-22,-10,2,-9,-27,-11,21],[-8,-101,6,-31,-89,-16,-63,-68,-14,-78,-51,41,37,-59,71],[-114,50,-22,9,41,60]],
@@ -115,9 +118,9 @@ const ARM={
 //  손목만 보고 찾으면 위팔이 제 축으로 반 바퀴까지 돌아 어깨 천이 끈처럼 졸아든다 → 두 어깨가 도는 각(90도 안쪽)·한 장면에 도는 각·손목·칼길·이어지는 손의 빠르기를 게임이 그리는 순서(qa/r1580/stage.cjs passes)로 한꺼번에 재면서 고른다. 값 하나만 고쳐도 다른 한도를 넘기 쉬우니 qa/r1581 H·A·K·N 을 꼭 함께 볼 것
 //  두 손으로 쥐는 베기(chop)의 넷째 줄 = 왼팔꿈치 쪽 [치켜듦, 타격](가슴 기준, ×.01), 왼아래팔이 도는 각 [치켜듦, 타격](도)
 const ARM83={
- down:[[-27,-15,29,-33,-5,9,-26,5,-15,-23,-10,-14,-22,-20,0],[68,-63,41,72,-68,18,66,-69,-21,74,-64,-43,22,-86,45],[-28,-68,-160,-28,49,83]],
+ down:[[-27,-15,29,-33,-5,9,-26,5,-15,-23,-10,-14,-20,-20,8],[68,-63,41,72,-68,18,66,-69,-21,74,-64,-43,24,-89,44],[-28,-68,-160,-49,41,92]],
  rise:[[15,42,37,14,27,28,-2,4,17,-44,-16,3,-29,-24,1],[-37,7,96,-86,9,44,-99,-5,18,-76,-73,-7,77,-46,-47],[196,-10,-56,-24,52,-45]],
- thrust:[[-28,29,19,-29,20,11,-25,4,7,-13,-14,11,8,-20,12],[89,-43,20,53,-81,28,36,-80,48,2,-48,88,15,-35,93],[-38,-32,82,-63,-31,6]],
+ thrust:[[-28,29,19,-29,20,11,-25,4,7,-13,-14,11,4,-15,13],[89,-43,20,53,-81,28,36,-80,48,2,-48,88,9,-31,81],[-38,-32,82,20,-40,-40]],
  sweep:[[-3,-13,23,-5,-15,14,-14,-20,-11,-4,-37,-12,-3,-43,-3],[97,-13,-26,88,-13,-36,84,-39,-50,29,-96,-11,45,-56,53],[-70,26,-92,-122,33,16]],
  chop:[[13,-9,42,23,3,14,27,14,-5,34,12,-2,59,8,11],[-35,-80,50,-49,-77,29,-51,-91,4,21,-95,-4,60,-55,57],[-136,43,48,-20,-34,-41],[102,-5,31,1,-11,4,-81,-89]],
  backsweep:[[-2,-34,15,3,-23,5,1,-24,-5,-10,-36,-4,0,-33,12],[-74,40,-45,-92,33,-35,-92,31,-43,-51,-9,-79,69,38,-62],[-69,-72,182,-39,-20,-59]],
@@ -198,9 +201,9 @@ function makeBody(rig){
    at:qv(arm,CARRY.at),pole:CARRY.pole,dir:qv(qm(drag,arm),CARRY.dir),spine:CARRY.spine,free:1,...swing(ml,ln+pitch,k),grab:0};}
  // ── 베기 ── 움츠림 자세는 처음부터 목표(이음이 거기까지 데려간다) → 디딤·골반 → 허리 → 어깨 → 손 → 칼날 순서로 풀린다(뒤의 것이 앞의 것에 끌려온다)
  function slash(a){const q=MOVES[a.move]||MOVES.down,A=q.W,B=q.S,S0=a.start,E=a.strike,F0=Math.min(E,.262),ta=a.tau,go=(x0,x1,p,r)=>flow((ta-S0+x0+(q.early||0))/(F0-x1-S0+x0+(q.early||0)),p,r),up=flow((ta-S0+.045)/(F0-.004-S0+.045)),uh=go(.07,.012),uc=go(.062,.005),ul=go(.075,.003);
-  const f=go(.07,.002,.3,.14),T=a.path(f),M=armAt(a.move,f),W0=A.dir?unit(A.dir):a.at(S0).dir,B0=S0>.195?S0+.008:S0,k=a.blade?smooth(B0-.015,B0+.017,ta):0;
+  const f=go(.07,.002,.3,.14),T=a.path(f),M=armAt(a.move,f),W0=A.dir?unit(A.dir):a.at(S0).dir,B0=S0>.195?S0+.008:S0,k=a.blade?smooth(B0-.015,B0+.017,ta):0,aim=a.blade&&B.dir?slerpV(a.blade,unit(B.dir),smooth(E-.003,E-.0005,ta)):a.blade;
   return {pel:[mix(A.pel[0],B.pel[0],up),.86-mix(A.pel[1],B.pel[1],up),mix(A.pel[2],B.pel[2],up)],qp:turnA(lerp(A.p,B.p,uh)),qc:turnA(lerp(A.c,B.c,uc)),qh:turnA(lerp(A.h,B.h,uc)),
-   at:add(T.at,M.o),pole:M.e,dir:qv(M.tilt,k>0?slerpV(slerpV(W0,a.at(Math.max(ta,S0)).dir,smooth(S0-.01,S0+.01,ta)),a.blade,k):W0),spine:qv(M.tilt,a.spine(clamp(ta,S0+.006,E-.004))),free:0,hand:lerp(A.hand,B.hand,ul),grab:mix(A.grab??0,B.grab??0,ul),pair:mix(A.pair||0,B.pair||0,ul),pairL:M.l,poleL:lerp(A.grab?SHEATH_POLE:POLE_L,B.grab?SHEATH_POLE:B.pole||POLE_L,ul)};}
+   at:add(T.at,M.o),pole:M.e,dir:qv(M.tilt,k>0?slerpV(slerpV(W0,a.at(Math.max(ta,S0)).dir,smooth(S0-.01,S0+.01,ta)),aim,k):W0),spine:qv(M.tilt,a.spine(clamp(ta,S0+.006,E-.004))),free:0,hand:lerp(A.hand,B.hand,ul),grab:mix(A.grab??0,B.grab??0,ul),pair:mix(A.pair||0,B.pair||0,ul),pairL:M.l,poleL:lerp(A.grab?SHEATH_POLE:POLE_L,B.grab?SHEATH_POLE:B.pole||POLE_L,ul)};}
  // ── 발 ──
  function air(f){if(f.m==='plant'){f.yaw=wrap(f.wy-yaw);f.b=rest(f,f.r);}f.r0=f.b.slice();f.p0=f.r;f.y0=f.yaw;f.o=toWorld(f.b[0],f.b[2]);f.oy=yaw+f.yaw;}
  function runFoot(f,g,dt){const p=frac(phi+(f.s>0?.5:0)),c=Math.cos(delta),s=Math.sin(delta),at=j=>[f.s*-j.x+j.z*s,j.y,j.z*c],down=p<g.d&&f.m!=='run'||p<g.d&&f.s0>=g.d;
