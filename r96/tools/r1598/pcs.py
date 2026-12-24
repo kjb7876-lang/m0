@@ -51,7 +51,9 @@ def table(v):
         o=dict(under=list(UN.get((v,n),[])))
         if n in('uHR',) or (v=='F' and n in('uF','dF','wpn')) or (v in('FA','FW') and n=='uF') or (v in('S','SA') and n in('uF','dF')) or (v=='FA' and n=='wpn') or (v=='B' and n in('wpn','cen1','uF','lowL')) or (n in('cen1','cen2') and (v,n) not in(('B','cen2'),('K','cen1'),('K','cen2'))):continue
         if n[:2] in('uN','uF','dN','dF'):o.update(R=r(34),D=.035,dark=.62,rimw=.5)
-        elif n=='halo':o.update(R=r(12),D=.03,open=0,q=0)
+        elif n=='halo':
+            if v!='B':continue      # 온전한 고리 하나를 여덟 원화가 함께 쓴다(halo.py)
+            o.update(R=r(12),D=.03,open=0,q=0,full=3)
         elif n=='head':o.update(R=r(95),D=.16,q=0,open=2 if v!='K' else 1)
         elif n=='torso':o.update(R=r(70),D=.12,dark=.6);v[0]!='B' and o['under'].append(quad(tuple(N9+(D9-N9)*.22),tuple(N9-(D9-N9)*.08),r(44),r(56)))
         elif n=='skB':o.update(R=r(80),D=.09,open=0,q=1,dark=.62,maxl=175.,under=[SKB[v]])
@@ -75,6 +77,8 @@ def get(v,n):
     L,k=table(v)[n];k=dict(k);k.update(EDIT.get((v,n),{}));own=np.zeros(pic(v).shape[:2],bool)
     for q in L:own|=lab(v,q)
     k.pop('ext',0);sh=own.shape
+    if k.pop('full',0):
+        import halo as HA;a=pic(v).astype(np.float32).copy();a[...,3]*=cv2.GaussianBlur(cv2.dilate(own.astype(np.uint8),np.ones((3,3),np.uint8)).astype(np.float32),(0,0),.6);a,own=HA.ring(a,JV[v]['halo'],JV[v]['PX']);return make(a,own,name=f'{n}_{v}',**{**dict(sat0=1.,desat=.06),**k})
     if v=='FA' and n=='uHL':own=(poly(UH,sh)>.5)&(pic(v)[...,3]>60)
     if v=='FA' and n=='uN':own=(own|(lab(v,'uHL')&(poly(UH,sh)<.5)))&~(cv2.dilate(poly(UH,sh),np.ones((5,5)))>.5)
     a=pic(v)

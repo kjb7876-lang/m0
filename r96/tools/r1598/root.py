@@ -5,6 +5,10 @@ from joints import V as JV
 from card import *
 from paths98 import OUT,ART,HERE   # 별표로 불러온 쪽의 같은 이름을 이 보스 것으로
 t0=time.time();D=PCS.allp();print('조각',len(D),round(time.time()-t0,1),'초')
+for n,p in D.items():      # 원화에서 딸려 온 먹 부스러기: 몸에서 떨어진 백 칸 안쪽 점은 지운다
+    m=(p['im'][...,3]>100).astype(np.uint8);c,l,q,_=cv2.connectedComponentsWithStats(m,connectivity=4)
+    if c>2:
+        k=1+int(np.argmax(q[1:,4]));bad=np.isin(l,[i for i in range(1,c) if i!=k and q[i,4]<100]);keep=cv2.dilate(((l>0)&~bad).astype(np.uint8),np.ones((3,3),np.uint8))>0;p['im'][...,3]*=~((cv2.dilate(bad.astype(np.uint8),np.ones((5,5),np.uint8))>0)&~keep)
 FS=.75      # 비스듬히 볼 때 먼 쪽 날개는 이만큼 짧게 보인다
 VW={v:View(j['PX'],j['cx'],j['gy']) for v,j in JV.items()};J=JV['S'];VW['Fs']=View(JV['F']['PX']/FS,JV['F']['cx'],JV['F']['gy']);VW['Bc']=VW['B']
 at=Atlas(2048,2048,3);C=Card(VW,at);B=C.bone;R=C.R
@@ -73,7 +77,7 @@ def suit(v,Z,wpn=None):
         if v in('S','SA') and w in('uF','dF'):mirror(v,w[0]+'N',w,Z[w],W,'F','Fs',tint=.80,**o)
         elif (v=='F' and w in('uF','dF')) or (v in('FA','FW','B') and w=='uF'):mirror(v,w[0]+'N',w,Z[w] if v!='FW' else .19,W,v,v,**o)
         else:P(w,v,Z[w] if v!='FW' or w[0]=='d' else .18,W,**o)
-    P('halo',v,Z['halo'],{'halo':1.},gs=16);P('head',v,Z['head'],{'head':1.},gs=18);P('torso',v,Z['torso'],['hips','chest'],rel=5,p=3,fz=.06)
+    P('halo',v,Z['halo'],{'halo':1.},src='B',gs=16);P('head',v,Z['head'],{'head':1.},gs=18);P('torso',v,Z['torso'],['hips','chest'],rel=5,p=3,fz=.06)
     P('skB',v,Z['skB'],sk('c0','c1','c2'),rel=5,p=3,eps=14,fz=.05)
     P('cape',v,Z['cape'],['chest']+C.pc['cape']+(C.pc['stR'] if v=='FW' else []),rel=4,p=3,eps=11,fz=.04)
     if v=='B':P('stL',v,Z['stL'],['chest']+C.pc['cape'],rel=4,p=3,eps=11);P('stR',v,Z['stR'],['chest']+C.pc['stC'],rel=4,p=3,eps=11);P('skR',v,Z['skR'],sk('stR'),rel=3,p=3,eps=10)
