@@ -37588,6 +37588,11 @@
       "sha256": "68e19b2ff5cc8311e32f3c2066bb94eeee5aec1ec52db4e791e432526a98e012"
     },
     {
+      "path": "assets/r1809/bog-spellbinder.glb",
+      "bytes": 523380,
+      "sha256": "2b1f13a0c1c9eba817bcc45a6e8d189e8daa187573cb25e951b85e2ee7ff706d"
+    },
+    {
       "path": "assets/r184/s06/index.json",
       "bytes": 1505,
       "sha256": "988094b1920595ccde0273028fed3fe60ba5dd8430fb06fcdc944bfd41c4fe53"
@@ -90519,8 +90524,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 61772,
-      "sha256": "b5d60269158b0fea58306a1c802b1a7dca0b03a8ea3cf1739f5fd34817fe396a"
+      "bytes": 62206,
+      "sha256": "2d2ee82354928b417344825a875dccc485107891aa7edaf334dc0557dec817e3"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -90559,8 +90564,8 @@
     },
     {
       "path": "mob-3d-r1329.js",
-      "bytes": 43622,
-      "sha256": "d2ca806f23c6d47d8a1308db4e6095a617af19ad1e460d3588a9d9d6da812252"
+      "bytes": 44213,
+      "sha256": "14ff7d55c63e3447eae0061e2967428dd17bdc1f9cb3c4adf96215059ed056cc"
     },
     {
       "path": "mob-3d-r1330.js",
@@ -90839,8 +90844,8 @@
     },
     {
       "path": "mob3d-master-r1396.js",
-      "bytes": 22516,
-      "sha256": "9d46946fdca723c70b4461516365d2a595f48c5f123cb88a9a6f25efa5cbf9ea"
+      "bytes": 22537,
+      "sha256": "c94fec2c4d72a22a3c7423f8b66303cf0e17e4ec8927b6eb5c8806b8717d279f"
     },
     {
       "path": "mobile-bonus-r286.js",
@@ -92418,8 +92423,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18483,
-  "totalBytes": 2510402830,
+  "fileCount": 18484,
+  "totalBytes": 2510927256,
   "webHTMLSha256": "fd90f7afb4da46819bfdda978338d8ea6f6f0a81c5bcd832dbf3b8b62d2540a7",
   "largest": [
     {

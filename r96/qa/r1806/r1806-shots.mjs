@@ -2,7 +2,7 @@
 //  실행: 정적 서버 뒤 `SW_URL=… OUT=폴더 node r96/qa/r1806/r1806-shots.mjs`
 import fs from 'node:fs';
 import {chromium,URL as BASE} from '../r444/lib.mjs';
-const OUT=process.env.OUT||'.',API='__STORYWORLD_MOB3D_R1410__',WHO=process.env.WHO||'retainer',PAIR=[['뿌리에 묶인 근위의 기억','rootRetainer'],['악마화 나무의 침식 근위','erosionSentry']],[[NAME,KIND],[GUARD,KIND2]]=WHO==='spider'?[['진흙등 거미','mudSpider'],['(곁에 세울 몹 없음)','']]:WHO==='sentry'?[PAIR[1],PAIR[0]]:PAIR,MAP=WHO==='spider'?'dist01':'dist00',OLD=WHO==='spider'?'__STORYWORLD_MOB3D_R1316__':'__STORYWORLD_MOB3D_R1312__'; // WHO=sentry 면 침식 근위를, WHO=spider 면 거미동굴에서 진흙등 거미(R1808)를 셋 세운다
+const OUT=process.env.OUT||'.',API='__STORYWORLD_MOB3D_R1410__',WHO=process.env.WHO||'retainer',PAIR=[['뿌리에 묶인 근위의 기억','rootRetainer'],['악마화 나무의 침식 근위','erosionSentry']],[[NAME,KIND],[GUARD,KIND2]]=WHO==='spider'?[['진흙등 거미','mudSpider'],['(곁에 세울 몹 없음)','']]:WHO==='mage'?[['수렁 주문사','bogMage'],['(곁에 세울 몹 없음)','']]:WHO==='sentry'?[PAIR[1],PAIR[0]]:PAIR,MAP=WHO==='spider'?'dist01':WHO==='mage'?'dist02':'dist00',OLD=WHO==='spider'?'__STORYWORLD_MOB3D_R1316__':WHO==='mage'?'__STORYWORLD_MOB3D_R1329__':'__STORYWORLD_MOB3D_R1312__'; // WHO=sentry 면 침식 근위를, WHO=spider 면 거미동굴에서 진흙등 거미(R1808)를 셋 세운다
 fs.mkdirSync(OUT,{recursive:true});
 let fail=0;const ok=(c,m)=>{console.log((c?'ok  ':'FAIL')+' '+m);if(!c)fail++;};
 const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
