@@ -122,7 +122,7 @@ function kind(p){if(prefs.title&&p.querySelector('.hospitalStart50')&&p.querySel
 const el=(tag,cls,html)=>{const e=document.createElement(tag);e.className=cls;e.setAttribute('aria-hidden','true');if(html)e.innerHTML=html;return e;},esc=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const region=name=>{const t=String(name||'').replace(/^사몽 · /,'');return G(()=>Object.values(regionById).find(r=>r.title===t));};
 function art(p,src){if(p.querySelector(':scope>.x-bg'))return;const g=el('div','x-bg'),a=el('div','x-art'),s=el('div','x-shade');if(src)a.style.setProperty('background-image','url("'+U(src)+'")','important');g.append(a,s);p.prepend(g);}
-const partHTML=def=>{const [a,b]=part(def?.chapter);return esc(a)+(b?'<i>'+esc(b)+'</i>':'');};
+const partHTML=def=>{const [a,b]=part(def?.chapter);return esc(a)+(b?' <i>'+esc(b)+'</i>':'');};
 // 이어하기 줄: 어디까지 했는지
 function saved(){const S=window.__STORYWORLD_SAVE_SLOTS_R73__;return G(()=>{const raw=S.read(S.inspect().active);if(!raw)return '';const def=regionById[raw.zone];return def?def.title+(raw.player?.level?' · 레벨 '+raw.player.level:''):'';},'')||'';}
 let first=true;
