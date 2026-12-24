@@ -15,6 +15,8 @@ on:
       - 'r96/qa/r1509/**'
       - 'r96/client-source/tower-herofx-r1511.js'
       - 'r96/qa/r1511/**'
+      - 'r96/client-source/tower-slayer-r1813.js'
+      - 'r96/qa/r1813/**'
       - 'r96/client-source/hero-*-r1600.js'
   workflow_dispatch:
 permissions:
@@ -100,6 +102,12 @@ jobs:
         run: |
           set -o pipefail
           timeout 1200 node r96/qa/r1511/r1511b-backstep.mjs 2>&1 | tee r96/qa/r1487/evidence-r1496/r1511b-result.txt
+      - name: R1813 tower full-3D slayer R (three spinning volleys in every direction, 2 percent each) and W (seven seconds of blood blades), other heroes unchanged
+        env:
+          SW_URL: http://127.0.0.1:4399/m0/
+        run: |
+          set -o pipefail
+          timeout 1200 node r96/qa/r1813/r1813-browser.mjs 2>&1 | tee r96/qa/r1487/evidence-r1496/r1813-result.txt
       - name: Print screenshots into the log (artifacts are not reachable from the review session)
         if: always()
         run: |

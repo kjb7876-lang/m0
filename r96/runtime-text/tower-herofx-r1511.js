@@ -46,7 +46,7 @@ function plan(h0,kind){const h=HEROES.includes(h0)?h0:'hwando',tr=SHEETS['trail_
  const P={},cast=E('whiteRing','ground',{size:2.6,base:.75},h);
  // 기본 공격: 근접 = 영웅 앞을 가로지르는 호(+고유 궤적), 원거리 = 총구에서 앞으로 뻗는 섬광
  if(!ranged){P.a=[h==='neon'?E('neonA','swing',{at:1.3,y:1.35,size:5},h):E('whiteArc','swing',{at:1.3,y:1.35,size:h==='slayer'?5.2:h==='hwando'||h==='ego'?5:4.4,...ink},h)];if(tr&&h!=='neon')P.a.push(E(tr,'swing',{at:1.4,y:1.4,size:1,base:.85},h));}
- else P.a=[...(h==='gunner'?[E('gnMuzzle','axial',{at:.25,y:1.25,size:3.8,side:.45},h)]:[]),h==='seoha'?E('seohaA','axial',{at:.3,y:1.3,size:2.4},h):h==='neon'?E('neonA','axial',{at:.2,y:1.3,size:2.4},h):tr?E(tr,'axial',{at:.3,y:1.3,size:.62,base:.95},h):E('whiteDash','axial',{at:.3,y:1.3,size:2,...ink},h),E('whiteArc','air',{at:.7,y:1.35,size:1.3,base:.9},h)];
+ else P.a=[...(h==='gunner'?[E('gnMuzzle','axial',{at:.25,y:1.25,size:3.8,side:.45},h)]:[]),h==='seoha'?E('seohaA','axial',{at:.3,y:1.3,size:2.4},h):h==='neon'?E('neonA','axial',{at:.2,y:1.3,size:2.4},h):tr?E(tr,'axial',{at:.3,y:1.3,size:.62,base:.95},h):E('whiteDash','axial',{at:.3,y:1.3,size:2,...ink},h),...(h==='hunter'?[]:[E('whiteArc','air',{at:.7,y:1.35,size:1.3,base:.9},h)])];/* R1605: 활은 베지 않는다 → 몸 앞 칼자국(호·X) 없이 화살 궤적만 */
  // 원거리 탄(반복 궤적, 진행 방향 판)
  P.shot=[tr?E(tr,'shot',{size:.5,base:.95,loop:true},h):E('whiteDash','shot',{size:1.3,base:.95,loop:true},h)];
  // Q 고유기: 목표 자리 X 베기(근접 크게, 원거리 작게) + 시전 고리
@@ -56,7 +56,7 @@ function plan(h0,kind){const h=HEROES.includes(h0)?h0:'hwando',tr=SHEETS['trail_
  else P.w=[h==='gunner'?E('gunnerE','axial',{at:.3,y:1.3,size:4.8},h):E('whiteDash','axial',{at:.3,y:1.3,size:4.6,...ink},h),h==='gunner'?E('gnWImp','air',{tgt:true,y:1.5,size:3.8},h):E('whiteRing','air',{tgt:true,y:1.5,size:3.6,...ink},h),...(h==='gunner'?[-18,0,18].map(d=>E('trail_gunner','axial',{at:.4,y:1.2,size:1.3,yawOff:d,side:.45},h)):[]),cast];
  // E: 근접 회전 베기(바닥 둘레 원) / 원거리 부채꼴 연사(세 줄기 + 총구 X)
  if(!ranged)P.e=[h==='seoha'?E('seohaW','ground',{size:6.2},h):h==='gunner'?E('gunnerW','ground',{size:6.2},h):E('whiteRing','ground',{size:6.4,...ink},h),...(h==='slayer'?[E('slBurst','air',{y:1.55,size:4.4},h)]:h==='hwando'||h==='ego'?[E('hwFlash','swing',{at:1.4,y:1.1,size:6},h)]:h==='neon'?[E('neChain','swing',{at:1.2,y:1,size:6.4},h)]:[])];
- else P.e=h==='gunner'?[E('gunnerW','air',{tgt:true,y:1.7,size:5.8},h),E('gnMuzzle','axial',{at:.25,y:1.25,size:3.6,side:.45},h)]:[E('whiteX','air',{at:.9,y:1.3,size:2.2,...ink},h),...[-24,0,24].map(d=>tr?E(tr,'axial',{at:.4,y:1.3,size:.75,yawOff:d},h):E('whiteDash','axial',{at:.4,y:1.3,size:2.6,yawOff:d},h))];
+ else P.e=h==='gunner'?[E('gunnerW','air',{tgt:true,y:1.7,size:5.8},h),E('gnMuzzle','axial',{at:.25,y:1.25,size:3.6,side:.45},h)]:[...(h==='hunter'?[]:[E('whiteX','air',{at:.9,y:1.3,size:2.2,...ink},h)]),...[-24,0,24].map(d=>tr?E(tr,'axial',{at:.4,y:1.3,size:.75,yawOff:d},h):E('whiteDash','axial',{at:.4,y:1.3,size:2.6,yawOff:d},h))];
  // R: 근접 지면 파동 = 목표 자리 여러 갈래 베기 + 바닥 폭발 고리 / 원거리 낙하 폭격 = 겨눈 자리 고리 + 폭발
  // R(심사 2차): 영웅 고유 큰 판(목표·겨눈 자리, 바닥에 붙여 세움; 환도 = 앞으로 뻗는 발도) + 바닥 고리 + 시전 고리. 머리 높이 가로 줄(whiteMulti) 없앰
  const sr=SIG_R[h],sz=ranged?6.4:sr==='slCross'?6.4:7.2,big=sr==='hwFinale'?E(sr,'swing',{at:2.6,y:1.15,size:8.2,ink:true},h):sr==='gunnerR'?E(sr,'air',{aim:true,y:1.6,size:6.4,start:5},h):E(sr,'air',{[ranged?'aim':'tgt']:true,y:sz*(sr==='slCross'?.36:.42),size:sz},h);/* 기억사수 = 본편 R292 푸른 폭격 띠(회색 연기 시트는 심사 5차에서 뭉친 덩어리로 읽힘) */

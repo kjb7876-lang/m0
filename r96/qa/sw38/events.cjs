@@ -74,16 +74,17 @@ function volley(hero, setting, fault) {
   hit(); // Another contact with the same source id.
   step(140);
   const {spawns, launches, impacts, damagingHits, active} = api.inspect();
-  assert.deepEqual([spawns, launches, impacts, damagingHits, active], [1,3,3,6,0], hero);
+  assert.deepEqual([spawns, launches, impacts, damagingHits, active], [1,3,3+api.finishers[api.catalog[hero].id].pulses,2*(3+api.finishers[api.catalog[hero].id].pulses),0], hero);
   const spec = api.catalog[hero];
   assert(Math.abs(100 - target.hp - 10*spec.power*spec.core) < 1e-8);
   assert(Math.abs(100 - splash.hp - 10*spec.power) < 1e-8);
-  assert.equal(new Set(damage.map(row => row[5])).size, 3);
+  assert.equal(new Set(damage.map(row => row[5])).size, impacts);
   if (!setting && !fault) {
     const launch = 'sw38_' + hero + '_launch', impact = 'sw38_' + hero + '_hit';
-    assert.deepEqual(events.map(e => e.kind), [launch,impact,launch,impact,launch,impact], hero);
+    // R1811: three echoes beside the enemy, then the beast's own move (one launch, one contact per pulse).
+    assert.deepEqual(events.map(e => e.kind), [launch,impact,launch,impact,launch,impact,launch,...Array(impacts-3).fill(impact)], hero);
     for (let i=0; i<3; i++) {
-      assert.equal(events[2*i].time, .05 + i*2.25);
+      assert(Math.abs(events[2*i].time - (.05 + [.85,2.4,3.95][i])) < .051);
       assert.equal(events[2*i+1].time, damage[2*i][0], 'impact must follow actual contact');
       assert.equal(events[2*i+1].damage, 2*(i+1), 'one impact after the full splash');
     }
@@ -112,20 +113,22 @@ for (const hero of heroes) {
 for (const test of ['wall','vanished','reject','absorb']) {
   const f = fight('hwando');
   f.hit();
-  if (test === 'wall') f.g.room.exploration.walls = [{x:1,y:0,width:.05,depth:3}];
+  if (test === 'wall') f.g.clearLine = () => false, f.target.x = 40;
   else if (test === 'vanished') f.g.room.enemies.length = 0;
   else f.target[test] = true;
   f.step(140);
-  assert.equal(f.api.inspect().misses, ['wall','vanished'].includes(test) ? 3 : 0, test);
+  // R1811: an unreachable or vanished enemy draws no attack at all; a rejected hit still costs the four attacks.
+  const quiet = ['wall','vanished'].includes(test);
+  assert.equal(f.api.inspect().misses, 0, test);
   assert.equal(f.damage.length, 0, test);
-  assert.deepEqual(f.events.map(e => e.kind), Array(3).fill('sw38_hwando_launch'), test);
+  assert.deepEqual(f.events.map(e => e.kind), Array(quiet ? 0 : 4).fill('sw38_hwando_launch'), test);
 }
 {
   const f = fight('ego');
   f.target.absorb = true;
   f.foe(4, .6);
   f.hit();
-  f.step(30);
+  f.step(40);
   assert.equal(f.damage.length, 1, 'only splash damaged the nearby target');
   assert.deepEqual(f.events.map(e=>e.kind), ['sw38_ego_launch', 'sw38_ego_hit']);
 }
@@ -135,7 +138,7 @@ for (const test of ['wall','vanished','reject','absorb']) {
   f.g.modal = true;
   f.step(56);
   assert.equal(f.damage.length, 0);
-  assert.equal(f.events.length, 1);
+  assert.equal(f.events.length, 0, 'the first echo waits for the blink');
   f.g.modal = false;
   f.step(30);
   assert.deepEqual(f.events.map(e=>e.kind), ['sw38_persona_launch', 'sw38_persona_hit']);
@@ -164,9 +167,10 @@ for (const test of ['wall','vanished','reject','absorb']) {
   assert.deepEqual(f.events, []);
   f.g.player.level = 77;
   f.hit();
+  while (!f.events.length) f.step(1);
   f.g.settings.sound = false;
   f.step(140);
-  assert.equal(f.damage.length, 3);
+  assert.equal(f.damage.length, 4);
   assert.deepEqual(f.events.map(e=>e.kind), ['sw38_hunter_launch'], 'mute during flight');
 }
 // The native damage handler can request several enemyHit sounds in the
