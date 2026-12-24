@@ -37969,8 +37969,8 @@
     },
     {
       "path": "assets/r1647/blood-footprint.webp",
-      "bytes": 105184,
-      "sha256": "58dbfd1d5f77c95302ec61d0789778696c683f781cbede57426dc8e224a19097"
+      "bytes": 118312,
+      "sha256": "0544625352d6ff5464d12ca1b59e01c6786ce79b5dd8dd819607d3f13a484024"
     },
     {
       "path": "assets/r1647/blood-pendulum.webp",
@@ -37989,8 +37989,8 @@
     },
     {
       "path": "assets/r1647/bone-ribs.webp",
-      "bytes": 202896,
-      "sha256": "665720693dfff9a4daa87bea0dae683d7e24b9f9c55b06991e806d1ed26bfa72"
+      "bytes": 212474,
+      "sha256": "2496d6c1adc5475d8585a3936af37ef9e150910dac544eb9a36bf4c5abf630a9"
     },
     {
       "path": "assets/r1647/causal-rings.webp",
@@ -38014,13 +38014,18 @@
     },
     {
       "path": "assets/r1647/clock-shatter.webp",
-      "bytes": 197194,
-      "sha256": "d9650c690aa517d24fa8dfb2609497b2c8eba0f02b88d989da77611a51a146b0"
+      "bytes": 199080,
+      "sha256": "98d4c9eca8d5d61b5856c9d0e8577bbc248c30109768c052dbfdb55e835f0c5c"
     },
     {
       "path": "assets/r1647/closing-rampart.webp",
       "bytes": 200514,
       "sha256": "8e1fd7b8c670b4dfd09b8f83a653accf06d5cef8f04d678442a4754cee252c50"
+    },
+    {
+      "path": "assets/r1647/coin-coil.webp",
+      "bytes": 192906,
+      "sha256": "1a4570c8a2fed99b06997a2d8e85d2e3835fa425812b9207ad2f36692d16e28c"
     },
     {
       "path": "assets/r1647/command-wire.webp",
@@ -38073,6 +38078,11 @@
       "sha256": "8103d14fc629ec5cda0d15f650adeecb2e08ee7fab0e4c51c6fd26003b8147e2"
     },
     {
+      "path": "assets/r1647/frost-thorns.webp",
+      "bytes": 210984,
+      "sha256": "b5c53e513199322d33210ef568de006ccd475766e4ff641171946977481e74d6"
+    },
+    {
       "path": "assets/r1647/frozen-clap.webp",
       "bytes": 203508,
       "sha256": "9cce1c42f8235385fcad2c0ccd99740c36aec91b36ac69222e7dc6837b2064a3"
@@ -38094,8 +38104,8 @@
     },
     {
       "path": "assets/r1647/iron-numerals.webp",
-      "bytes": 145314,
-      "sha256": "4beb8020193b4a3211275de76645a6f95b9a64c2578be3d8dd886045718825ea"
+      "bytes": 156208,
+      "sha256": "a9e3f4e3016295c1b7c86216369ad8201ad7a681a7e1afebc6c2e098f1f66ea9"
     },
     {
       "path": "assets/r1647/kitchen-pot.webp",
@@ -38164,8 +38174,8 @@
     },
     {
       "path": "assets/r1647/polar-wreck.webp",
-      "bytes": 164346,
-      "sha256": "8465e90990de30d50b18ae33de463399e8b865f4595960c68747ef8f9e302117"
+      "bytes": 174294,
+      "sha256": "8bb92bc101d75c69e4cc101b17b9df6fd33bb221b290245d6bef551fc9d07b67"
     },
     {
       "path": "assets/r1647/red-hour-hand.webp",
@@ -38194,8 +38204,13 @@
     },
     {
       "path": "assets/r1647/sand-scythe.webp",
-      "bytes": 123938,
-      "sha256": "4c14c7abc168489411e7ba013616d7444fd1aa9b62ac338b7030d03d525d527f"
+      "bytes": 138760,
+      "sha256": "b91b2484bf2c8159da08d071f3ad08600f5215c424d8473836f6c0d5dd127ef2"
+    },
+    {
+      "path": "assets/r1647/sealed-ledger.webp",
+      "bytes": 166156,
+      "sha256": "e47269846865448ba30c74f92cf97ffc5c9148b19a194e4099a5cc31a6af1442"
     },
     {
       "path": "assets/r1647/silver-nail.webp",
@@ -91464,8 +91479,8 @@
     },
     {
       "path": "boss-signature-r1647.js",
-      "bytes": 7976,
-      "sha256": "d1960927ded67cec9d8ad4d15a7d16794e61ad696b91080d615a3b3c1ebd03ee"
+      "bytes": 8662,
+      "sha256": "cef6fe51c5d2c89a67236fcaa08817bc9a8ceeae52c365f3db302325c0136650"
     },
     {
       "path": "boss-skill-mix-r1465.js",
@@ -95483,8 +95498,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 19096,
-  "totalBytes": 2588177062,
+  "fileCount": 19099,
+  "totalBytes": 2588808050,
   "webHTMLSha256": "9926b08fd13c533208e167b373a2a16e31b74143214a7f1378db1bddba9b9247",
   "largest": [
     {
