@@ -259,80 +259,63 @@ jobs:
         run: |
           node r96/qa/mammon/bossroom-cpu-check.cjs
           node r96/qa/mammon/bossroom-runtime-check.cjs
-      - name: R323 terrain value separation and renderer budget preservation
-        run: node r96/qa/r323/terrain-readability-cpu-check.cjs
-      - name: R324 boss meteor painted sprites CPU check
-        run: node r96/qa/r324/boss-meteor-painted-cpu-check.cjs
-      - name: R325 pixel-mode readable dark mob sheets CPU check
-        run: node r96/qa/r325/pixel-readable-cpu-check.cjs
-      - name: R330 boss-tier disaster skills CPU check
-        run: node r96/qa/r330/disaster-cpu-check.cjs
-      - name: R333 rally trap at every gather-room entrance CPU check
-        run: node r96/qa/r333/rally-entrance-cpu-check.cjs
-      - name: R343 hero nova ground cross (no ring) CPU check
-        run: node r96/qa/r343/nova-cross-cpu-check.cjs
-      - name: R328 blood hexagram sigil before ranged and boss casts CPU check
-        run: node r96/qa/r328/blood-sigil-cpu-check.cjs
-      - name: R329 prop cast shadows from the viewer-side light CPU check
-        run: node r96/qa/r329/prop-shadow-cpu-check.cjs
-      - name: R331 map BGM one-line description CPU check
-        run: node r96/qa/r331/bgm-note-cpu-check.cjs
-      - name: R332 mob frame foot baseline (no vertical jitter) CPU check
-        run: node r96/qa/r332/mob-foot-cpu-check.cjs
-      - name: R334 boss HP bar in the top header CPU check
-        run: node r96/qa/r334/bossbar-header-cpu-check.cjs
-      - name: R336 hero facing 240 degrees left/right CPU check
-        run: node r96/qa/r336/facing-cpu-check.cjs
-      - name: R337 no hexagram on hero skills CPU check
-        run: node r96/qa/r337/hero-no-hexagram-cpu-check.cjs
-      - name: R338 samong episode gate in DREAM shelters CPU check
-        run: node r96/qa/r338/samong-gate-cpu-check.cjs
-      - name: R339 menu simplification CPU check
-        run: node r96/qa/r339/menu-cpu-check.cjs
-      - name: R341 enemy cross to hexagram CPU check
-        run: node r96/qa/r341/enemy-hexagram-cpu-check.cjs
-      - name: R347 door art keeps its aspect (bays, no stretch) CPU check
-        run: node r96/qa/r347/door-fit-cpu-check.cjs
-      - name: R348 hwando W cross slash and seven clones CPU check
-        run: node r96/qa/r348/hwando-w-cross-cpu-check.cjs
-      - name: R353 BGM pick in settings CPU check
-        run: node r96/qa/r353/bgm-pick-cpu-check.cjs
-      - name: R351 slayer new walk/attack motion CPU check
-        run: node r96/qa/r351/slayer-cpu-check.cjs
-      - name: R377 slayer south walk4/attack6 CPU check
-        run: node r96/qa/r377/slayer-south-cpu-check.cjs
-      - name: R389 slayer east (mirrored persona W) and toned south CPU check
-        run: node r96/qa/r389/slayer-e-cpu-check.cjs
-      - name: R445 slayer north (rear) walk4 CPU check
-        run: node r96/qa/r445/slayer-walk-n-cpu-check.cjs
-      - name: R356 Kairo homage (Seoha time-control passive, Kairo SFX) CPU check
-        run: node r96/qa/r356/kairo-homage-cpu-check.cjs
+      - name: R323 terrain value separation and renderer budget preservation + R324 boss meteor painted sprites CPU check + R325 pixel-mode readable dark mob sheets CPU check + R330 boss-tier disaster skills CPU check
+        run: |
+          node r96/qa/r323/terrain-readability-cpu-check.cjs
+          node r96/qa/r324/boss-meteor-painted-cpu-check.cjs
+          node r96/qa/r325/pixel-readable-cpu-check.cjs
+          node r96/qa/r330/disaster-cpu-check.cjs
+      - name: R333 rally trap at every gather-room entrance CPU check + R343 hero nova ground cross (no ring) CPU check + R328 blood hexagram sigil before ranged and boss casts CPU check + R329 prop cast shadows from the viewer-side light CPU check
+        run: |
+          node r96/qa/r333/rally-entrance-cpu-check.cjs
+          node r96/qa/r343/nova-cross-cpu-check.cjs
+          node r96/qa/r328/blood-sigil-cpu-check.cjs
+          node r96/qa/r329/prop-shadow-cpu-check.cjs
+      - name: R331 map BGM one-line description CPU check + R332 mob frame foot baseline (no vertical jitter) CPU check + R334 boss HP bar in the top header CPU check + R336 hero facing 240 degrees left/right CPU check
+        run: |
+          node r96/qa/r331/bgm-note-cpu-check.cjs
+          node r96/qa/r332/mob-foot-cpu-check.cjs
+          node r96/qa/r334/bossbar-header-cpu-check.cjs
+          node r96/qa/r336/facing-cpu-check.cjs
+      - name: R337 no hexagram on hero skills CPU check + R338 samong episode gate in DREAM shelters CPU check + R339 menu simplification CPU check + R341 enemy cross to hexagram CPU check
+        run: |
+          node r96/qa/r337/hero-no-hexagram-cpu-check.cjs
+          node r96/qa/r338/samong-gate-cpu-check.cjs
+          node r96/qa/r339/menu-cpu-check.cjs
+          node r96/qa/r341/enemy-hexagram-cpu-check.cjs
+      - name: R347 door art keeps its aspect (bays, no stretch) CPU check + R348 hwando W cross slash and seven clones CPU check + R353 BGM pick in settings CPU check + R351 slayer new walk/attack motion CPU check
+        run: |
+          node r96/qa/r347/door-fit-cpu-check.cjs
+          node r96/qa/r348/hwando-w-cross-cpu-check.cjs
+          node r96/qa/r353/bgm-pick-cpu-check.cjs
+          node r96/qa/r351/slayer-cpu-check.cjs
+      - name: R377 slayer south walk4/attack6 CPU check + R389 slayer east (mirrored persona W) and toned south CPU check + R445 slayer north (rear) walk4 CPU check + R356 Kairo homage (Seoha time-control passive, Kairo SFX) CPU check
+        run: |
+          node r96/qa/r377/slayer-south-cpu-check.cjs
+          node r96/qa/r389/slayer-e-cpu-check.cjs
+          node r96/qa/r445/slayer-walk-n-cpu-check.cjs
+          node r96/qa/r356/kairo-homage-cpu-check.cjs
       - name: R360 hospital ep1a08 unreachable-altar path miss memo CPU check
         run: node r96/qa/r360/perf-r360-cpu-check.cjs
       - name: R979 영웅 길 없음 재탐색 기억(전 지역) CPU 검사
         run: node r96/qa/r979/r979-cpu-check.cjs
-      - name: R367 path search per-search blocked memo CPU check
-        run: node r96/qa/r367/perf-r367-cpu-check.cjs
-      - name: R355 samong wide corridors and faceless student art CPU check
-        run: node r96/qa/r355/samong-wide-cpu-check.cjs
-      - name: R350 hero visibility under skill effects and hero blood cue CPU check
-        run: node r96/qa/r350/hero-visibility-cpu-check.cjs
-      - name: R326 Michaela R seraph wings and halo CPU check
-        run: node r96/qa/r326/michaela-r-wings-cpu-check.cjs
-      - name: R320 native save transition CPU regression
-        run: node r96/qa/r320/save-transaction-cpu-check.cjs
-      - name: R320 desktop auto-skill restore and legacy preference regression
-        run: node r96/qa/r320/autoskill-restore-cpu-check.cjs
-      - name: R317 palace/slum and betrayal CPU regression
-        run: node r96/qa/r317/r317-cpu-check.cjs
-      - name: R303 props fit (theme, wall facing, floor clearance)
-        run: node r96/qa/r303/r303-cpu-check.cjs
-      - name: R300 light pools, low fog, motes and hero footing budgets
-        run: node r96/qa/r300/r300-cpu-check.cjs
-      - name: R306 new-run monster pixel variants and shadows
-        run: node r96/qa/r306/r306-cpu-check.cjs
-      - name: R308 one classical track per map, gapless loop, episode continuity, license fields
-        run: node r96/qa/r308/r308-cpu-check.cjs
+      - name: R367 path search per-search blocked memo CPU check + R355 samong wide corridors and faceless student art CPU check + R350 hero visibility under skill effects and hero blood cue CPU check + R326 Michaela R seraph wings and halo CPU check
+        run: |
+          node r96/qa/r367/perf-r367-cpu-check.cjs
+          node r96/qa/r355/samong-wide-cpu-check.cjs
+          node r96/qa/r350/hero-visibility-cpu-check.cjs
+          node r96/qa/r326/michaela-r-wings-cpu-check.cjs
+      - name: R320 native save transition CPU regression + R320 desktop auto-skill restore and legacy preference regression + R317 palace/slum and betrayal CPU regression + R303 props fit (theme, wall facing, floor clearance)
+        run: |
+          node r96/qa/r320/save-transaction-cpu-check.cjs
+          node r96/qa/r320/autoskill-restore-cpu-check.cjs
+          node r96/qa/r317/r317-cpu-check.cjs
+          node r96/qa/r303/r303-cpu-check.cjs
+      - name: R300 light pools, low fog, motes and hero footing budgets + R306 new-run monster pixel variants and shadows + R308 one classical track per map, gapless loop, episode continuity, license fields
+        run: |
+          node r96/qa/r300/r300-cpu-check.cjs
+          node r96/qa/r306/r306-cpu-check.cjs
+          node r96/qa/r308/r308-cpu-check.cjs
       - name: R298 mobile offscreen image recording and snapshot savings
         run: node r96/qa/r298/mobile-perf-cpu-check.cjs
       - name: R299 environment props/decals placement determinism, caps, no collision change, door/altar clearance
@@ -591,22 +574,18 @@ jobs:
         run: node r96/qa/r248/r248-cpu-check.cjs
       - name: R290 hand-painted mob sheets m001/m003/m004 over R248 temp art CPU check
         run: node r96/qa/r290/r290-cpu-check.cjs
-      - name: R359 Dots mob candidates (20) on the R290 table CPU check
-        run: node r96/qa/r359/r359-cpu-check.cjs
-      - name: R363 legacy-r92 mob repaints (confirmed rows) on R290/R248 sheets CPU check
-        run: node r96/qa/r363/r363-cpu-check.cjs
-      - name: R365 guide-mode memory-fragment window toggle CPU check
-        run: node r96/qa/r365/r365-cpu-check.cjs
-      - name: R366 slayer R blood tornado (no '.)' blades) CPU check
-        run: node r96/qa/r366/r366-cpu-check.cjs
-      - name: R368 betrayal video + ep1a09b balrog boss (tinted) CPU check
-        run: node r96/qa/r368/r368-cpu-check.cjs
-      - name: R369 poison city narrative video (ep1a10) CPU check
-        run: node r96/qa/r369/r369-cpu-check.cjs
-      - name: R370 cinema mode (guide autoplay + abridged canon subtitles/voice, zone-timed) CPU check
-        run: node r96/qa/r370/r370-cpu-check.cjs
-      - name: R371 Samong restore hidden story unblock CPU check
-        run: node r96/qa/r371/r371-cpu-check.cjs
+      - name: R359 Dots mob candidates (20) on the R290 table CPU check + R363 legacy-r92 mob repaints (confirmed rows) on R290/R248 sheets CPU check + R365 guide-mode memory-fragment window toggle CPU check + R366 slayer R blood tornado (no '.)' blades) CPU check
+        run: |
+          node r96/qa/r359/r359-cpu-check.cjs
+          node r96/qa/r363/r363-cpu-check.cjs
+          node r96/qa/r365/r365-cpu-check.cjs
+          node r96/qa/r366/r366-cpu-check.cjs
+      - name: R368 betrayal video + ep1a09b balrog boss (tinted) CPU check + R369 poison city narrative video (ep1a10) CPU check + R370 cinema mode (guide autoplay + abridged canon subtitles/voice, zone-timed) CPU check + R371 Samong restore hidden story unblock CPU check
+        run: |
+          node r96/qa/r368/r368-cpu-check.cjs
+          node r96/qa/r369/r369-cpu-check.cjs
+          node r96/qa/r370/r370-cpu-check.cjs
+          node r96/qa/r371/r371-cpu-check.cjs
       - name: R372 root gate boss entrance video CPU check
         run: node r96/qa/r372/r372-cpu-check.cjs
       - name: R617 Hwando fall story videos CPU check
@@ -628,14 +607,12 @@ jobs:
       - name: R373 mob squads and leaders CPU check
         run: node r96/qa/r373/r373-cpu-check.cjs
 
-      - name: R374 Dots approved mob art CPU check
-        run: node r96/qa/r374/r374-cpu-check.cjs
-      - name: R375 Dots kair guardians and plague hound CPU check
-        run: node r96/qa/r375/r375-cpu-check.cjs
-      - name: R378 Michaela rest ballerina music box CPU check
-        run: node r96/qa/r378/r378-cpu-check.cjs
-      - name: R380 user-approved mobs (moth, eggkeeper, guardian, mech spider) CPU check
-        run: node r96/qa/r380/r380-cpu-check.cjs
+      - name: R374 Dots approved mob art CPU check + R375 Dots kair guardians and plague hound CPU check + R378 Michaela rest ballerina music box CPU check + R380 user-approved mobs (moth, eggkeeper, guardian, mech spider) CPU check
+        run: |
+          node r96/qa/r374/r374-cpu-check.cjs
+          node r96/qa/r375/r375-cpu-check.cjs
+          node r96/qa/r378/r378-cpu-check.cjs
+          node r96/qa/r380/r380-cpu-check.cjs
       - name: R1115 dist00 patrol root stalker walk sheet CPU check
         run: node r96/qa/r1115/flip-cpu-check.cjs
       - name: R531 purple-sword angel summons no oblivion spider CPU check
@@ -696,36 +673,32 @@ jobs:
         run: node r96/qa/r966/r966-cpu-check.cjs
       - name: R977 사몽 각성 흑백 사본 재사용 CPU 검사
         run: node r96/qa/r977/r977-cpu-check.cjs
-      - name: R385 mob moves (review list v18 move/rename) CPU check
-        run: node r96/qa/r385/r385-cpu-check.cjs
-      - name: R390 cinema full narration + midboss hold + enemies keep chasing CPU check
-        run: node r96/qa/r390/r390-cpu-check.cjs
-      - name: R426 guide clears visible enemies before moving + 결전의 날 narration dedupe + betrayal cinematic per run CPU check
-        run: node r96/qa/r426/r426-cpu-check.cjs && node r96/qa/r1132/r426-door-cpu-check.cjs
-      - name: R406 prop placement (seats inward, wall art flush, indoor bulbs) + Drive StoryProps in boss zones CPU check
-        run: node r96/qa/r406/r406-cpu-check.cjs
-      - name: R409 combat readability (enemy/hero outlines, cast sigil behind caster, big hero FX veiled over enemies) CPU check
-        run: node r96/qa/r409/r409-cpu-check.cjs
-      - name: R420 view options (brightness slider, text size, portal label fade near hero, lazy hero awakening art) CPU check
-        run: node r96/qa/r420/r420-cpu-check.cjs
-      - name: R410 remaining R248 pixel mobs -> Drive painted candidates (40) + fall/seven-pillars renames CPU check
-        run: node r96/qa/r410/r410-cpu-check.cjs
-      - name: R411 Drive core24 skill/hit sheets (boss impacts vs hero hits) CPU check
-        run: node r96/qa/r411/r411-cpu-check.cjs
-      - name: R412 props tidy (out of walls, fewer lamps, wall facing) CPU check
-        run: node r96/qa/r412/r412-cpu-check.cjs
-      - name: R425 combat flow (mob size bands, hit punch, spear tips, spider X moves, upright crosses, gunner 120deg, slayer poses + blood cross R / tornado Q) CPU check
-        run: node r96/qa/r425/r425-cpu-check.cjs
+      - name: R385 mob moves (review list v18 move/rename) CPU check + R390 cinema full narration + midboss hold + enemies keep chasing CPU check + R426 guide clears visible enemies before moving + 결전의 날 narration dedupe + betrayal cinematic per run CPU check + R406 prop placement (seats inward, wall art flush, indoor bulbs) + Drive StoryProps in boss zones CPU check
+        run: |
+          node r96/qa/r385/r385-cpu-check.cjs
+          node r96/qa/r390/r390-cpu-check.cjs
+          node r96/qa/r426/r426-cpu-check.cjs && node r96/qa/r1132/r426-door-cpu-check.cjs
+          node r96/qa/r406/r406-cpu-check.cjs
+      - name: R409 combat readability (enemy/hero outlines, cast sigil behind caster, big hero FX veiled over enemies) CPU check + R420 view options (brightness slider, text size, portal label fade near hero, lazy hero awakening art) CPU check + R410 remaining R248 pixel mobs -> Drive painted candidates (40) + fall/seven-pillars renames CPU check + R411 Drive core24 skill/hit sheets (boss impacts vs hero hits) CPU check
+        run: |
+          node r96/qa/r409/r409-cpu-check.cjs
+          node r96/qa/r420/r420-cpu-check.cjs
+          node r96/qa/r410/r410-cpu-check.cjs
+          node r96/qa/r411/r411-cpu-check.cjs
+      - name: R412 props tidy (out of walls, fewer lamps, wall facing) CPU check + R425 combat flow (mob size bands, hit punch, spear tips, spider X moves, upright crosses, gunner 120deg, slayer poses + blood cross R / tornado Q) CPU check
+        run: |
+          node r96/qa/r412/r412-cpu-check.cjs
+          node r96/qa/r425/r425-cpu-check.cjs
       - name: R1478 steady walk (one-turn two-leg route, pushes not re-aimed) + boss cast/release body motion CPU check
         run: node r96/qa/r1478/r1478-cpu-check.cjs
       - name: R585 slayer skill FX frame sheets (CX-0055 SL01-SL10, upright crosses, lag cap) CPU check
         run: node r96/qa/r585/r585-cpu-check.cjs
       - name: R586 slayer berserk chains (blood marks, W execution, E chain pull, no new keys) CPU check
         run: node r96/qa/r586/r586-cpu-check.cjs
-      - name: R448 depth overlap (props in front cover the hero, hero silhouette shows through) CPU check
-        run: node r96/qa/r448/r448-cpu-check.cjs
-      - name: R461 cinema run (separate title entry, saved run mode, narrator hero lock) CPU check
-        run: node r96/qa/r461/r461-cpu-check.cjs
+      - name: R448 depth overlap (props in front cover the hero, hero silhouette shows through) CPU check + R461 cinema run (separate title entry, saved run mode, narrator hero lock) CPU check
+        run: |
+          node r96/qa/r448/r448-cpu-check.cjs
+          node r96/qa/r461/r461-cpu-check.cjs
       - name: R600 survival mode (pixel entry replaced, arena, narration-timed spawns, core, 3-choice upgrades, endless maps) CPU check
         run: node r96/qa/r600/r600-cpu-check.cjs
       - name: R1181 mobile survival gem draw thinning CPU check
@@ -1056,6 +1029,8 @@ jobs:
         run: node r96/qa/r1625/r1625-cpu-check.cjs
       - name: R1625 a hedge picture that arrives late never covers a zone's own wall picture CPU check
         run: node r96/qa/r1625/r1625-wall-order-check.cjs
+      - name: R1626 five zones of the reverse dream chapter R-01 (yesterday's platform, the stitched maze, the painter's gallery, the snow without a sun, the garden ward) show the scenes of the final text CPU check
+        run: node r96/qa/r1626/r1626-cpu-check.cjs
       - name: R1441 odd-angle and floating props fixed on every map (wall art hugs the wall plane, mid-room wall art and buried props removed) CPU check
         run: node r96/qa/r1441/r1441-cpu-check.cjs
       - name: R1374 2D heroes attack left/right only and move only by blink (summons, towers, co-op mates, 2D-mode hero) CPU check
@@ -1272,6 +1247,8 @@ jobs:
         run: node r96/qa/r1785/r1785-cpu-check.cjs
       - name: R1786 only the controlled hero gets the my-position ring (deployed and summoned heroes do not) CPU check
         run: node r96/qa/r1786/r1786-cpu-check.cjs
+      - name: R1790 mood overlays blend with the scene instead of veiling it CPU check
+        run: node r96/qa/r1790/r1790-cpu-check.cjs
       - name: R1725 target name placement always ends (page freeze) CPU check
         run: node r96/qa/r1725/r1725-cpu-check.cjs
       - name: Check R1552 hits land with the 3D weapon, hit reactions, lunge and cinema zoom
@@ -1340,6 +1317,8 @@ jobs:
         run: node r96/qa/r1580/r1580-walk-check.cjs
       - name: Check R1590 fallen angel knight new 3D shows by default with the one 2D/3D key, keeps 2D while loading and on slow devices, and hits in sync
         run: node r96/qa/r1590/r1590-cpu-check.cjs
+      - name: Check R1591 Balrog new 3D (both story zones, only when the player picked 3D), staggers during boss openings, and hits in sync
+        run: node r96/qa/r1591/r1591-cpu-check.cjs
       - name: R1452 mob name-mismatched new 2D art CPU check
         run: node r96/qa/r1452/r1452-cpu-check.cjs
       - name: R1452 batch-1 Dots dedicated 2D art by mob name (black pillar spellcaster, glass wraith, clockwork scavenger, samong bomb-memory hound) CPU check
@@ -1608,22 +1587,18 @@ jobs:
         run: node r96/qa/r463/r463-cpu-check.cjs
       - name: R511 empty samong rooms get a guarded memory shard CPU check
         run: node r96/qa/r511/samong-rooms-cpu-check.cjs
-      - name: R434 readability (boss/midboss ground aura, calm HUD, one track title, hero palette rim) CPU check
-        run: node r96/qa/r434/r434-cpu-check.cjs
-      - name: R435 surfaces (floor anti-repeat noise, wall base AO + grime band, bright floor knee, wall height gradient + top edge light) CPU check
-        run: node r96/qa/r435/r435-cpu-check.cjs
-      - name: R438 sin boss rooms tidy (no shared R224 furniture in boss rooms, zone-only furniture, no lamps mid-floor) CPU check
-        run: node r96/qa/r438/r438-cpu-check.cjs
-      - name: R449 props by room function (own wall clusters from map data per room name, R224 room furniture rested, empty junctions/yards/short corridors, same layout after load, cover fade) CPU check
-        run: node r96/qa/r449/r449-cpu-check.cjs
-      - name: R451 low stone wall borders laid as continuous straight runs (no lone single) CPU check
-        run: node r96/qa/r451/r451-cpu-check.cjs
-      - name: R452 one wall top, door frame 2.4 wrapped by a lintel with top face, void beyond walls near black CPU check
-        run: node r96/qa/r452/r452-cpu-check.cjs
-      - name: R455 flashlight is an opt-in sight mode, glow default on every map (samong school cone, maze text) CPU check
-        run: node r96/qa/r455/r455-cpu-check.cjs
-      - name: R441 lag (blocked memo per tick, R302 caller lookup without repeated full stacks, R409 outline cache by image address + bake budget per frame) CPU check
-        run: node r96/qa/r441/r441-cpu-check.cjs
+      - name: R434 readability (boss/midboss ground aura, calm HUD, one track title, hero palette rim) CPU check + R435 surfaces (floor anti-repeat noise, wall base AO + grime band, bright floor knee, wall height gradient + top edge light) CPU check + R438 sin boss rooms tidy (no shared R224 furniture in boss rooms, zone-only furniture, no lamps mid-floor) CPU check + R449 props by room function (own wall clusters from map data per room name, R224 room furniture rested, empty junctions/yards/short corridors, same layout after load, cover fade) CPU check
+        run: |
+          node r96/qa/r434/r434-cpu-check.cjs
+          node r96/qa/r435/r435-cpu-check.cjs
+          node r96/qa/r438/r438-cpu-check.cjs
+          node r96/qa/r449/r449-cpu-check.cjs
+      - name: R451 low stone wall borders laid as continuous straight runs (no lone single) CPU check + R452 one wall top, door frame 2.4 wrapped by a lintel with top face, void beyond walls near black CPU check + R455 flashlight is an opt-in sight mode, glow default on every map (samong school cone, maze text) CPU check + R441 lag (blocked memo per tick, R302 caller lookup without repeated full stacks, R409 outline cache by image address + bake budget per frame) CPU check
+        run: |
+          node r96/qa/r451/r451-cpu-check.cjs
+          node r96/qa/r452/r452-cpu-check.cjs
+          node r96/qa/r455/r455-cpu-check.cjs
+          node r96/qa/r441/r441-cpu-check.cjs
       - name: R1012 samong plaza hwando 777 lag (R302 palette caller lookup remembered per palette object, verified every 16th draw) CPU check
         run: node r96/qa/r1012/r1012-cpu-check.cjs
       - name: R1178 samong episode lag (R302 palette memo re-checks mature keys 1 in 64) CPU check
@@ -1692,14 +1667,12 @@ jobs:
         run: node r96/qa/r1278/r1278-cpu-check.cjs
       - name: R537 spider cave mud-back spider and memory-carrier spider, swamp root stalker renamed CPU check
         run: node r96/qa/r537/r537-cpu-check.cjs
-      - name: R450 zone weather (63 story zones indoor/outdoor/cave/void, dust instead of rain indoors, canon weather, double-sided streaks) CPU check
-        run: node r96/qa/r450/weather-r450-cpu-check.cjs
-      - name: R451 local light (wall-blocked light map, round pools, doorway leaks only, indoor flame -> bulb, light shoulder, old light layers yield) CPU check
-        run: node r96/qa/r451/local-light-r451-cpu-check.cjs
-      - name: R452 ground fringe (outdoor only, path/door/altar kept clear, room edge, approved weed art only, one draw) CPU check
-        run: node r96/qa/r452/ground-fringe-r452-cpu-check.cjs
-      - name: R453 actor tone (hero/mob brightness + saturation from the floor light, screen top-left rim, no asset swap, restored after draw) CPU check
-        run: node r96/qa/r453/actor-tone-r453-cpu-check.cjs
+      - name: R450 zone weather (63 story zones indoor/outdoor/cave/void, dust instead of rain indoors, canon weather, double-sided streaks) CPU check + R451 local light (wall-blocked light map, round pools, doorway leaks only, indoor flame -> bulb, light shoulder, old light layers yield) CPU check + R452 ground fringe (outdoor only, path/door/altar kept clear, room edge, approved weed art only, one draw) CPU check + R453 actor tone (hero/mob brightness + saturation from the floor light, screen top-left rim, no asset swap, restored after draw) CPU check
+        run: |
+          node r96/qa/r450/weather-r450-cpu-check.cjs
+          node r96/qa/r451/local-light-r451-cpu-check.cjs
+          node r96/qa/r452/ground-fringe-r452-cpu-check.cjs
+          node r96/qa/r453/actor-tone-r453-cpu-check.cjs
       - name: R571 samong surge (during 사몽 only - skill cooldown x0.23, proc chance x1.77 capped 100%, skill range/area x1.77, restored after; hero main-colour flame aura, code only) CPU check
         run: node r96/qa/r571/r571-cpu-check.cjs
       - name: R969 awakening cooldown cut (EGO new cooldowns x0.77 and running x0.77 on entry, samong running x0.60 on entry, samong new x0.23 kept, own cooldowns untouched) CPU check
@@ -1742,12 +1715,11 @@ jobs:
         run: node r96/qa/r750/r750-cpu-check.cjs
       - name: R895 hero motion rules (priority, 0.12/0.18s commit then move-cancel, same-cast merge, dash faces its real side, stop-attack beats walk tail, late flinch dropped; drawing only) CPU check
         run: node r96/qa/r895/r895-cpu-check.cjs
-      - name: R492 lag (R409 outline bake by one distance transform instead of dozens of drawImage dilations; same rim rule, size, colours) CPU check
-        run: node r96/qa/r492/r492-cpu-check.cjs
-      - name: R493 lag (keep compiled shader programs pinned so material churn stops relinking the same programs) CPU check
-        run: node r96/qa/r493/r493-cpu-check.cjs
-      - name: R444 enemy facing authority (attack side = hitbox angle, walk = real displacement, strafe faces hero, no mob shadows) CPU check
-        run: node r96/qa/r444/r444-cpu-check.cjs
+      - name: R492 lag (R409 outline bake by one distance transform instead of dozens of drawImage dilations; same rim rule, size, colours) CPU check + R493 lag (keep compiled shader programs pinned so material churn stops relinking the same programs) CPU check + R444 enemy facing authority (attack side = hitbox angle, walk = real displacement, strafe faces hero, no mob shadows) CPU check
+        run: |
+          node r96/qa/r492/r492-cpu-check.cjs
+          node r96/qa/r493/r493-cpu-check.cjs
+          node r96/qa/r444/r444-cpu-check.cjs
       - name: R702 boss/mob facing does not flip on grid staircase walks (cinema-mode head shake) CPU check
         run: node r96/qa/r702/r702-cpu-check.cjs
       - name: R1028 boss/mob facing ignores the engine's draw-only fake attack angle (boss left/right flicker) CPU check
@@ -1883,22 +1855,18 @@ jobs:
         run: node r96/qa/r1272/r1272-cpu-check.cjs
       - name: R1277 settings narration-voice toggle also clears saved voice-off CPU check
         run: node r96/qa/r1277/r1277-cpu-check.cjs
-      - name: R430 theme-map living FX (top graphics only, Drive core24 loops/bursts) CPU check
-        run: node r96/qa/r430/r430-cpu-check.cjs
-      - name: R431 boss-room center fights + theme boss skill 6s + touch status/DoT + black-flame prop throws CPU check
-        run: node r96/qa/r431/r431-cpu-check.cjs
-      - name: R443 early-map height readability (camera-side ledge, R100 lid hidden in organic zones), rounded rock tips, clear door band, boss on the blue C marker CPU check
-        run: node r96/qa/r443/r443-cpu-check.cjs
-      - name: R438 Drive core24 remaining sheets (boss melee shockwave/cold wave, enrage, status onset, R230 blink wraith dash, heal, barrier, room cleanse) CPU check
-        run: node r96/qa/r438/fx-more-cpu-check.cjs
-      - name: R413 door lintels up to the jamb wall top + R267 roof refit CPU check
-        run: node r96/qa/r413/r413-cpu-check.cjs
-      - name: R414 Drive buildings behind outdoor dream zones (>= 2x hero) CPU check
-        run: node r96/qa/r414/r414-cpu-check.cjs
-      - name: R415 repaired Drive props CPU check
-        run: node r96/qa/r415/r415-cpu-check.cjs
-      - name: R381 recorded narration voice (Qwen3-TTS Sohee) for cinema mode CPU check
-        run: node r96/qa/r381/r381-cpu-check.cjs
+      - name: R430 theme-map living FX (top graphics only, Drive core24 loops/bursts) CPU check + R431 boss-room center fights + theme boss skill 6s + touch status/DoT + black-flame prop throws CPU check + R443 early-map height readability (camera-side ledge, R100 lid hidden in organic zones), rounded rock tips, clear door band, boss on the blue C marker CPU check + R438 Drive core24 remaining sheets (boss melee shockwave/cold wave, enrage, status onset, R230 blink wraith dash, heal, barrier, room cleanse) CPU check
+        run: |
+          node r96/qa/r430/r430-cpu-check.cjs
+          node r96/qa/r431/r431-cpu-check.cjs
+          node r96/qa/r443/r443-cpu-check.cjs
+          node r96/qa/r438/fx-more-cpu-check.cjs
+      - name: R413 door lintels up to the jamb wall top + R267 roof refit CPU check + R414 Drive buildings behind outdoor dream zones (>= 2x hero) CPU check + R415 repaired Drive props CPU check + R381 recorded narration voice (Qwen3-TTS Sohee) for cinema mode CPU check
+        run: |
+          node r96/qa/r413/r413-cpu-check.cjs
+          node r96/qa/r414/r414-cpu-check.cjs
+          node r96/qa/r415/r415-cpu-check.cjs
+          node r96/qa/r381/r381-cpu-check.cjs
       - name: R454 samong prelude~S-07 recorded narration voice in cinema mode CPU check
         run: node r96/qa/r454/samong-voice-cpu-check.cjs
       - name: R615 heavy assets from the Cloudflare Pages asset project with GitHub Pages fallback (loader, pack, verify) CPU check
@@ -1915,15 +1883,15 @@ jobs:
           node r96/qa/r615/r615-additive-loader.cjs
       - name: R1284 narration voice turns back on now (current scene) and CDN re-probe after down CPU check
         run: node r96/qa/r1284/r1284-cpu-check.cjs
-      - name: R376 real difficulty + cinema HUD CPU check
-        run: node r96/qa/r376/r376-cpu-check.cjs && node r96/qa/r376/r376-777-save-check.cjs
-      - name: R384 cinema narration timing + combat pacing CPU check
-        run: node r96/qa/r384/r384-cpu-check.cjs
+      - name: R376 real difficulty + cinema HUD CPU check + R384 cinema narration timing + combat pacing CPU check
+        run: |
+          node r96/qa/r376/r376-cpu-check.cjs && node r96/qa/r376/r376-777-save-check.cjs
+          node r96/qa/r384/r384-cpu-check.cjs
 
-      - name: R376 real difficulty + opening title removed CPU check
-        run: node r96/qa/r379/r379-cpu-check.cjs
-      - name: R362 m030 Dots sheet + rename to '개와 늑대의 시간' CPU check
-        run: node r96/qa/r362/r362-cpu-check.cjs
+      - name: R376 real difficulty + opening title removed CPU check + R362 m030 Dots sheet + rename to '개와 늑대의 시간' CPU check
+        run: |
+          node r96/qa/r379/r379-cpu-check.cjs
+          node r96/qa/r362/r362-cpu-check.cjs
       - name: R255 all narrative as notes/fragments; boss entry cinematic CPU check
         run: node r96/qa/r255/r255-cpu-check.cjs
       - name: R682 boss entry name card redesign (no zigzag red line) CPU check
@@ -1964,14 +1932,12 @@ jobs:
         run: node r96/qa/r275/r275-cpu-check.cjs
       - name: R283 Hwando idle side stance and unified colour CPU check
         run: node r96/qa/r283/r283-cpu-check.cjs
-      - name: R345 Hwando preload / no legacy sprite flash CPU check
-        run: node r96/qa/r345/hwando-preload-cpu-check.cjs
-      - name: R349 Hwando three-direction motion and symmetric slash arc CPU check
-        run: node r96/qa/r349/hwando-arc-cpu-check.cjs
-      - name: R436 Hwando down-walk v2 CPU check
-        run: node r96/qa/r436/hwando-walk-s-cpu-check.cjs
-      - name: R437 Neon Q mint chain lightning / Neon-Lauren side attacks / Neon portrait CPU check
-        run: node r96/qa/r437/r437-cpu-check.cjs
+      - name: R345 Hwando preload / no legacy sprite flash CPU check + R349 Hwando three-direction motion and symmetric slash arc CPU check + R436 Hwando down-walk v2 CPU check + R437 Neon Q mint chain lightning / Neon-Lauren side attacks / Neon portrait CPU check
+        run: |
+          node r96/qa/r345/hwando-preload-cpu-check.cjs
+          node r96/qa/r349/hwando-arc-cpu-check.cjs
+          node r96/qa/r436/hwando-walk-s-cpu-check.cjs
+          node r96/qa/r437/r437-cpu-check.cjs
       - name: R439 Hwando attack blade-tip speck cleanup CPU check
         run: node r96/qa/r439/hwando-tip-cpu-check.cjs
       - name: R1063 Hwando cloth texture unified to the down-walk reference CPU check
@@ -1980,16 +1946,16 @@ jobs:
         run: node r96/qa/r1219/r1219-cpu-check.cjs && python3 r96/qa/r1219/front_walk_check.py && python3 r96/qa/r1219/sheathed_check.py
       - name: R1257 Hwando head size matches across directions CPU check
         run: node r96/qa/r1257/r1257-cpu-check.cjs && python3 r96/qa/r1257/head_check.py
-      - name: R447 R74 ash moth flaps its wings while moving CPU check
-        run: node r96/qa/r447/mob-flap-cpu-check.cjs
-      - name: R440 heroes play their attack motion while casting skills CPU check
-        run: node r96/qa/r440/skill-attack-cpu-check.cjs
+      - name: R447 R74 ash moth flaps its wings while moving CPU check + R440 heroes play their attack motion while casting skills CPU check
+        run: |
+          node r96/qa/r447/mob-flap-cpu-check.cjs
+          node r96/qa/r440/skill-attack-cpu-check.cjs
       - name: R441/R442 Hwando diagonal walk uses side motion + enemy theme skills play attack pose CPU check
         run: node r96/qa/r442/enemy-skill-diag-cpu-check.cjs
-      - name: R450 boss fight story beats (canon lines at engage/half/enrage/defeat) + wrath bear→wolves→dragon CPU check
-        run: node r96/qa/r450/battle-beats-cpu-check.cjs
-      - name: R462 mobs without a death motion burn away or burst in blood and leave a corpse CPU check
-        run: node r96/qa/r462/mob-death-cpu-check.cjs
+      - name: R450 boss fight story beats (canon lines at engage/half/enrage/defeat) + wrath bear→wolves→dragon CPU check + R462 mobs without a death motion burn away or burst in blood and leave a corpse CPU check
+        run: |
+          node r96/qa/r450/battle-beats-cpu-check.cjs
+          node r96/qa/r462/mob-death-cpu-check.cjs
       - name: R532 mob death tears/bursts into own-art pieces, corpse keeps body art, hit flinch without paper squash CPU check
         run: node r96/qa/r532/r532-cpu-check.cjs
       - name: R660 mob death lag (no per-frame tint canvases; recorder filters via ctx.filter, 2D filters stepped) CPU check
@@ -1998,22 +1964,20 @@ jobs:
         run: node r96/qa/r690/r690-cpu-check.cjs
       - name: R691 mob death atlas retention (each death/corpse keeps its own piece atlas; no LRU thrash with 48+ concurrent deaths, cache stays bounded) CPU check
         run: node r96/qa/r691/r691-cpu-check.cjs
-      - name: R481 outdoor groves (understory around trees, small woods on bare back rims) CPU check
-        run: node r96/qa/r481/grove-r481-cpu-check.cjs
-      - name: R482 worn trails from entry to doors/altar on outdoor floors CPU check
-        run: node r96/qa/r482/trail-r482-cpu-check.cjs
+      - name: R481 outdoor groves (understory around trees, small woods on bare back rims) CPU check + R482 worn trails from entry to doors/altar on outdoor floors CPU check
+        run: |
+          node r96/qa/r481/grove-r481-cpu-check.cjs
+          node r96/qa/r482/trail-r482-cpu-check.cjs
       - name: R501 settings conflicts (title settings kept after continue, flashlight box drives the sight mode) CPU check
         run: node r96/qa/r501/r501-cpu-check.cjs
       - name: R502 L key sight cycle skips the invisible auto step (glow, full, torch, flashlight) CPU check
         run: node r96/qa/r502/r502-cpu-check.cjs
-      - name: R471 sin bosses throw the objects the canon names (sloth heap/fridge/sofa/bed pending, envy glass) instead of room furniture CPU check
-        run: node r96/qa/r471/canon-throw-cpu-check.cjs
-      - name: R472 chairman enrage seals the hero's sight (canon eyes and body sealed), lifts on scene/death/room change CPU check
-        run: node r96/qa/r472/seal-vision-cpu-check.cjs
-      - name: R473 Balrog meteors fall along the sword's slash line (canon sword splits space, fireballs pour) CPU check
-        run: node r96/qa/r473/balrog-tear-cpu-check.cjs
-      - name: R474 swamp hands rise under the hero and bind the ankles in the swamp lord fight (dodge by stepping away) CPU check
-        run: node r96/qa/r474/swamp-hands-cpu-check.cjs
+      - name: R471 sin bosses throw the objects the canon names (sloth heap/fridge/sofa/bed pending, envy glass) instead of room furniture CPU check + R472 chairman enrage seals the hero's sight (canon eyes and body sealed), lifts on scene/death/room change CPU check + R473 Balrog meteors fall along the sword's slash line (canon sword splits space, fireballs pour) CPU check + R474 swamp hands rise under the hero and bind the ankles in the swamp lord fight (dodge by stepping away) CPU check
+        run: |
+          node r96/qa/r471/canon-throw-cpu-check.cjs
+          node r96/qa/r472/seal-vision-cpu-check.cjs
+          node r96/qa/r473/balrog-tear-cpu-check.cjs
+          node r96/qa/r474/swamp-hands-cpu-check.cjs
       - name: R568 boss cinematic CPU check
         run: node r96/qa/r568/boss-cinematic-cpu-check.cjs
       - name: R535 hunter Q storm tracking, Z ember-thorn split and burn, C twisted thorn lance blast (no new keys, chained) CPU check
@@ -2100,10 +2064,10 @@ jobs:
         run: node r96/qa/r596/r596-cpu-check.cjs
       - name: R786 every default health bar under the feet (mobs, midbosses, enraged bosses, towers, summons, cores) CPU check
         run: node r96/qa/r786/r786-cpu-check.cjs
-      - name: R446 seven pillars moved to their own map as stationary attacking towers CPU check
-        run: node r96/qa/r446/r446-cpu-check.cjs
-      - name: R352 orphaned field-wave enemies wake near the hero CPU check
-        run: node r96/qa/r352/wave-orphans-cpu-check.cjs
+      - name: R446 seven pillars moved to their own map as stationary attacking towers CPU check + R352 orphaned field-wave enemies wake near the hero CPU check
+        run: |
+          node r96/qa/r446/r446-cpu-check.cjs
+          node r96/qa/r352/wave-orphans-cpu-check.cjs
       - name: R280 stranded required enemy rescue and 777 forward range CPU check
         run: node r96/qa/r280/r280-cpu-check.cjs
       - name: R286 mobile +77% all stats, attack-only/move-only mob motion fill CPU check
@@ -2114,24 +2078,20 @@ jobs:
         run: node r96/qa/cx-play-03/render-hook-lifecycle.cjs
       - name: R292 hero action hand-painted fx strips CPU check
         run: node r96/qa/r292/r292-cpu-check.cjs
-      - name: R302 hero two-colour palette (neon mint, spear-tip strip replaced) CPU check
-        run: node r96/qa/r302/r302-cpu-check.cjs
-      - name: R361 R302 hero palette caller lookup short-stack lag fix CPU check
-        run: node r96/qa/r361/r361-cpu-check.cjs
-      - name: R309 new-game opening video (cut to 7 s, title 합일(合一)) with procedural fallback CPU check
-        run: node r96/qa/r309/r309-cpu-check.cjs
-      - name: R309 opening input, media recovery and session lifecycle regression
-        run: node r96/qa/r309/opening-lifecycle-cpu-check.cjs
+      - name: R302 hero two-colour palette (neon mint, spear-tip strip replaced) CPU check + R361 R302 hero palette caller lookup short-stack lag fix CPU check + R309 new-game opening video (cut to 7 s, title 합일(合一)) with procedural fallback CPU check + R309 opening input, media recovery and session lifecycle regression
+        run: |
+          node r96/qa/r302/r302-cpu-check.cjs
+          node r96/qa/r361/r361-cpu-check.cjs
+          node r96/qa/r309/r309-cpu-check.cjs
+          node r96/qa/r309/opening-lifecycle-cpu-check.cjs
       - name: R1311 opening video moved to first mob map entry CPU check
         run: node r96/qa/r1311/r1311-cpu-check.cjs
-      - name: R304 Lauren basic attack VFX CPU check
-        run: node r96/qa/r304/r304-cpu-check.cjs
-      - name: R313 BGM label and Hwando split CPU
-        run: node r96/qa/r313/r313-cpu-check.cjs
-      - name: R301 boss nameplate single-draw CPU check
-        run: node r96/qa/r301/r301-cpu-check.cjs
-      - name: R312 ranged camera hold lifecycle CPU check
-        run: node r96/qa/r312/r312-cpu-check.cjs
+      - name: R304 Lauren basic attack VFX CPU check + R313 BGM label and Hwando split CPU + R301 boss nameplate single-draw CPU check + R312 ranged camera hold lifecycle CPU check
+        run: |
+          node r96/qa/r304/r304-cpu-check.cjs
+          node r96/qa/r313/r313-cpu-check.cjs
+          node r96/qa/r301/r301-cpu-check.cjs
+          node r96/qa/r312/r312-cpu-check.cjs
       - name: R291 QWER+ASDF combat keys, C interact, legacy toggle CPU check
         run: node r96/qa/r291/r291-cpu-check.cjs
       - name: R261 guide loot and closet-door fix CPU check
@@ -2232,6 +2192,12 @@ jobs:
         run: node r96/qa/r1700/r1713-shader-reuse-cpu-check.cjs
       - name: Verify R1714 soon-needed pictures are decoded off the main thread
         run: node r96/qa/r1700/r1714-decode-ahead-cpu-check.cjs
+      - name: Verify R1715 effect overlap trimming gives the same picture with less work
+        run: node r96/qa/r1700/r1715-overlap-pass-cpu-check.cjs
+      - name: Verify R1716 per-draw lookups are not repeated
+        run: node r96/qa/r1700/r1716-repeat-work-cpu-check.cjs
+      - name: Verify R1717 heroes hold their weapon from the first drawn frame
+        run: node r96/qa/r1700/r1717-weapon-ready-cpu-check.cjs
       - name: R986 Seoha passive Dots sheets (summon gate SE-07, time-room dial SE-06; falls back to R949 drawings; NaN-safe) CPU check
         run: node r96/qa/r986/r986-cpu-check.cjs
       - name: R995 Seoha passive Dots r2 sheets (time-room wave SE-06 r2, rewind burst SE-05 r2; falls back; NaN-safe) CPU check

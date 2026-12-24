@@ -43,10 +43,11 @@
   for(let i=0;i<60;i++){const x=r()*256,y=r()*256,rr=24+r()*60;for(const[dx,dy]of[[0,0],[256,0],[-256,0],[0,256],[0,-256]]){const gr=g.createRadialGradient(x+dx,y+dy,0,x+dx,y+dy,rr);gr.addColorStop(0,'rgba(120,118,128,.16)');gr.addColorStop(1,'rgba(120,118,128,0)');g.fillStyle=gr;g.fillRect(x+dx-rr,y+dy-rr,rr*2,rr*2);}}
   return c.toDataURL('image/png');}
  function ensureHost(){if(host?.isConnected)return host;const s=stageEl();if(!s)return null;host=document.createElement('div');host.id='darkR123';host.setAttribute('aria-hidden','true');
-  host.style.cssText='position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden';
-  host.innerHTML='<div data-d="rust" style="position:absolute;inset:0;mix-blend-mode:soft-light"></div><div data-d="vig" style="position:absolute;inset:0;mix-blend-mode:multiply"></div><div data-d="torch" style="position:absolute;inset:0;mix-blend-mode:soft-light"></div>'
-   +'<div data-d="fog" style="position:absolute;left:0;right:0;bottom:0;height:62%;overflow:hidden;mask-image:linear-gradient(to top,#000 0,#000 30%,transparent 100%);-webkit-mask-image:linear-gradient(to top,#000 0,#000 30%,transparent 100%)"><div data-d="fogi" style="position:absolute;left:-768px;top:-96px;width:calc(100% + 1536px);height:calc(100% + 192px);background-repeat:repeat;background-size:768px 768px;will-change:transform"></div></div>'
-   +'<canvas data-d="cv" style="position:absolute;inset:0;width:100%;height:100%"></canvas>';
+  // R1790: 묶음에 z-index 를 주면 안쪽 곱하기·부드러운 빛 겹이 묶음 안에 갇혀 장면과 못 섞이고 반투명 물감처럼 덮는다(검정이 떠서 뿌예짐). 높이는 겹마다 준다.
+  host.style.cssText='position:absolute;inset:0;pointer-events:none;overflow:hidden';
+  host.innerHTML='<div data-d="rust" style="z-index:2;position:absolute;inset:0;mix-blend-mode:soft-light"></div><div data-d="vig" style="z-index:2;position:absolute;inset:0;mix-blend-mode:multiply"></div><div data-d="torch" style="z-index:2;position:absolute;inset:0;mix-blend-mode:soft-light"><div data-d="lift" style="position:absolute;inset:0"></div></div>'
+   +'<div data-d="fog" style="z-index:2;position:absolute;left:0;right:0;bottom:0;height:62%;overflow:hidden;mask-image:linear-gradient(to top,#000 0,#000 30%,transparent 100%);-webkit-mask-image:linear-gradient(to top,#000 0,#000 30%,transparent 100%)"><div data-d="fogi" style="position:absolute;left:-768px;top:-96px;width:calc(100% + 1536px);height:calc(100% + 192px);background-repeat:repeat;background-size:768px 768px;will-change:transform"></div></div>'
+   +'<canvas data-d="cv" style="z-index:2;position:absolute;inset:0;width:100%;height:100%"></canvas>';
   if(getComputedStyle(s).position==='static')s.style.position='relative';s.appendChild(host);cv=host.querySelector('canvas');
   if(!document.getElementById('darkR123Style')){const st=document.createElement('style');st.id='darkR123Style';st.textContent='@keyframes darkR123Fog{from{transform:translate3d(0,0,0)}to{transform:translate3d(768px,96px,0)}}';document.head.appendChild(st);}
   return host;}
@@ -56,22 +57,25 @@
   // 사몽 구역 분위기(R123 mood)가 이미 화면을 어둡게 하면 겹쳐 너무 어두워지지 않게 절반만
   const sh=ms?T.shade*.5:T.shade;part('rust').style.background='rgba(130,40,20,'+(ms?T.rust*.6:T.rust).toFixed(3)+')';
   part('vig').style.background='radial-gradient(ellipse 80% 75% at 50% 48%,rgba(70,58,58,'+sh+') 0,rgba(70,58,58,'+sh+') 40%,rgba(60,8,6,'+T.vig+') 100%)';
+  part('rust').style.mixBlendMode=L?'color':'soft-light';/* R1790: 부마다 다른 공기 색은 밝기를 그대로 두고 색만 입힌다(검정이 뜨지 않음) */
   if(L){const c=L.css(T,sh,ms);part('rust').style.background=c.rust;part('vig').style.background=c.vig;}else if(beatOn){beatOn=false;part('vig').style.opacity='';}
   // R147: 안개는 배경 위치(background-position)를 움직이면 매 장면 화면을 다시 칠한다 → 안쪽 층을 transform 으로 옮겨 그래픽 카드가 합성만 하게.
   const f=part('fog'),fi=part('fogi')||f;if(prefs.fog&&!lowFx()){if(!fi.style.backgroundImage){const u=fogURL();if(u)fi.style.backgroundImage='url('+u+')';}f.style.opacity=String(T.fog/.09*.3);fi.style.animation=reduced()?'none':'darkR123Fog 90s linear infinite';}else{f.style.opacity='0';fi.style.animation='none';}}
- let beatOn=false,torchAt=0,torchCss='',embersClear=false,emberTick=0;
+ let beatOn=false,torchAt=0,torchCss='',embersClear=false,emberTick=0,moteWas=null;
  function frame(){if(!host||host.style.display==='none')return;const T=tone();if(!T)return;const t=performance.now()/1000,dt=clamp(t-(lastT||t),0,.1);lastT=t;
   // 영웅 횃불빛: 흔들리는 따뜻한 원(가까운 곳을 오히려 밝게)
   const tc=part('torch');if(typeof project==='function'&&!busy()){const q=project(player.x,player.y),L=storyLight(),P=L?.torch(t),c1=P?.c1||'255,150,70',c2=P?.c2||'255,110,40',fl=P?P.f:reduced()?1:.85+.1*Math.sin(t*9.1)+.05*Math.sin(t*23.7),r=Math.max(140,U()*5.2)*fl,a=(T.torch*fl).toFixed(3);
    // R147: 화면 전체 크기 그라데이션을 매 장면 새로 칠하면 기기에서 화면 전체를 다시 그린다 — 흔들림은 초당 15번, 자리는 4px 단위로 바뀔 때만 칠한다.
-   if(t-torchAt>=1/15){torchAt=t;if(L){beatOn=true;const b=String(L.beat(t)),v=part('vig');if(v.style.opacity!==b)v.style.opacity=b;}/* 투명도만 바꿔 다시 칠하지 않는다 */const css='radial-gradient(circle '+(Math.round(r/4)*4)+'px at '+(Math.round(q.x/4)*4)+'px '+(Math.round((q.y-U()*.8)/4)*4)+'px,rgba('+c1+','+a+') 0,rgba('+c2+','+(a*.5).toFixed(3)+') 45%,rgba(0,0,0,0) 100%)';if(css!==torchCss){torchCss=css;tc.style.background=css;stats.torchPaints=(stats.torchPaints||0)+1;}}}else if(torchCss!=='none'){torchCss='none';tc.style.background='none';}
+   if(t-torchAt>=1/15){torchAt=t;if(L){beatOn=true;const b=String(L.beat(t)),v=part('vig');if(v.style.opacity!==b)v.style.opacity=b;}/* 투명도만 바꿔 다시 칠하지 않는다 */const css='radial-gradient(circle '+(Math.round(r/4)*4)+'px at '+(Math.round(q.x/4)*4)+'px '+(Math.round((q.y-U()*.8)/4)*4)+'px,rgba('+c1+','+a+') 0,rgba('+c2+','+(a*.5).toFixed(3)+') 45%,rgba(0,0,0,0) 100%)';if(css!==torchCss){torchCss=css;tc.style.background=css;/* R1790: 겹이 제대로 섞이면 그늘은 짙고 횃불은 약해진다 → 같은 겹 안에서 횃불을 한 번 더, 그늘은 절반쯤 되돌린다(검정은 그대로) */const li=part('lift');if(li)li.style.background=css+',rgba(255,255,255,'+(T.shade*(moodShade()?.5:1)*.45).toFixed(3)+')';stats.torchPaints=(stats.torchPaints||0)+1;}}}else if(torchCss!=='none'){torchCss='none';tc.style.background='none';const li=part('lift');if(li)li.style.background='none';}
   // 불티
   // R147: 불티는 30번/초면 충분하고, 불티가 없으면 빈 캔버스를 매 장면 지우고 다시 올리지 않는다.
   const wantE=prefs.embers&&!lowFx()&&!busy()?T.embers:0;if(!wantE&&!embers.length){if(!embersClear){const g0=cv?.getContext?.('2d');if(g0){g0.setTransform(1,0,0,1,0,0);g0.clearRect(0,0,cv.width,cv.height);}embersClear=true;}return;}embersClear=false;if((emberTick=(emberTick+1)%2)===1)return;
   const g=cv?.getContext?.('2d');if(!g)return;const b=host.getBoundingClientRect(),dp=Math.min(1.5,devicePixelRatio||1);if(cv.width!==Math.round(b.width*dp)||cv.height!==Math.round(b.height*dp)){cv.width=Math.round(b.width*dp);cv.height=Math.round(b.height*dp);}
   g.setTransform(dp,0,0,dp,0,0);g.clearRect(0,0,b.width,b.height);const want=prefs.embers&&!lowFx()&&!busy()?T.embers:0;
   const M=storyLight()?.mote;/* 부마다 떠다니는 것이 다르다: 불티·형광등 먼지·촛불 가루·쇳가루·물보라·모래·빗방울·한 점으로 모이는 것 */
-  while(embers.length<want)embers.push({x:Math.random()*b.width,y:b.height+Math.random()*b.height*.5,v:20+Math.random()*30,w:Math.random()*TAU,s:.8+Math.random()*1.4});if(embers.length>want)embers.length=want;
+  /* R1678: 불티는 화면 아래에서 올라오지만, 느리게 뜨는 먼지·재·모래는 거기서 화면까지 오지 못한다 → 종류가 바뀌면 화면 전체에 고르게 놓고 시작한다 */
+  if(M!==moteWas){moteWas=M;if(M)embers.length=0;}
+  while(embers.length<want)embers.push({x:Math.random()*b.width,y:M?(embers.length+Math.random())/want*b.height:b.height+Math.random()*b.height*.5,v:20+Math.random()*30,w:Math.random()*TAU,s:.8+Math.random()*1.4});if(embers.length>want)embers.length=want;
   for(const e of embers){if(!M)e.y-=e.v*dt;e.w+=dt*1.7;if(M){M.move(e,dt,b.width,b.height);const a=M.alpha(e,b.height);if(a>.01){g.fillStyle='rgba('+M.c+','+a.toFixed(3)+')';if(M.len)g.fillRect(e.x,e.y,1,M.len*e.s);else{g.beginPath();g.arc(e.x,e.y,e.s,0,TAU);g.fill();}}continue;}e.x+=Math.sin(e.w)*12*dt;if(e.y<-10){e.y=b.height+10;e.x=Math.random()*b.width;}const a=clamp(e.y/b.height,0,1)*.7;g.fillStyle='rgba(255,'+(90+((e.s*60)|0))+',40,'+a.toFixed(3)+')';g.beginPath();g.arc(e.x,e.y,e.s,0,TAU);g.fill();}}
  function loop(){try{stats.frames++;if(live()){applyLayer();frame();}else if(host)host.style.display='none';}catch(e){fail(e);}if(typeof requestAnimationFrame==='function')requestAnimationFrame(loop);}
 

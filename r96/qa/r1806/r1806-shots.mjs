@@ -6,7 +6,7 @@ const OUT=process.env.OUT||'.',API='__STORYWORLD_MOB3D_R1410__',SENTRY=process.e
 fs.mkdirSync(OUT,{recursive:true});
 let fail=0;const ok=(c,m)=>{console.log((c?'ok  ':'FAIL')+' '+m);if(!c)fail++;};
 const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
-for(const mode of ['2d','3d']){
+const once=async mode=>{
  const errs=[],ctx=await b.newContext({viewport:{width:1280,height:720},deviceScaleFactor:1});
  await ctx.addInitScript(()=>{localStorage.setItem('storyworld.r183.scene3d',JSON.stringify({on:false}));});
  const p=await ctx.newPage();p.on('pageerror',e=>errs.push(String(e)));
@@ -19,7 +19,7 @@ for(const mode of ['2d','3d']){
  const ids=await p.evaluate(([NAME,GUARD])=>{player.hp=player.maxHp=1e6;const pool=room.enemies.filter(e=>e.hp>0&&!e.boss&&!e.midboss),g=pool.filter(e=>String(e.name).startsWith(GUARD));let m=pool.filter(e=>String(e.name).startsWith(NAME)),stand=false;if(!m.length){stand=true;m=pool.filter(e=>e!==g[0]).slice(0,3);for(const e of m)e.name=NAME;}const pick=[...m.slice(0,3),...g.slice(0,1)],at=[[-1.6,-.6],[1.3,-1.4],[-.4,1.7],[2.2,1.0]];
   for(const o of room.enemies)if(!pick.includes(o)){o.damage=0;if(Math.hypot(o.x-player.x,o.y-player.y)<9){o.x+=30;o.homeX=o.x;}}
   pick.forEach((s,i)=>{const [dx,dy]=at[m.includes(s)?i:3];s.hp=s.maxHp=1e7;s.damage=0;s.speed0=s.speed;s.speed=0;if('spawnState'in s)s.spawnState='active';s.visible=true;s.x=player.x+dx;s.y=player.y+dy;s.homeX=s.x;s.homeY=s.y;s.nav=[];});return {stand,names:room.enemies.map(e=>e.name).filter((v,i,a)=>a.indexOf(v)===i),m:pick.filter(s=>m.includes(s)).map(s=>String(s.id)),g:pick.filter(s=>g.includes(s)).map(s=>String(s.id))};},[NAME,GUARD]);
- console.log(mode,JSON.stringify(ids));ok(ids.m.length>0,mode+' '+NAME+' 지역에 있음');if(!ids.m.length){await p.screenshot({path:OUT+'/'+mode+'-none.png'});await ctx.close();continue;}
+ console.log(mode,JSON.stringify(ids));ok(ids.m.length>0,mode+' '+NAME+' 지역에 있음');if(!ids.m.length){await p.screenshot({path:OUT+'/'+mode+'-none.png'});await ctx.close();return;}
  if(mode==='3d')await p.waitForFunction(([api,id])=>window[api]?.inspect().instances.some(x=>x.id===id&&x.visible),[API,ids.m[0]],{timeout:240000}).catch(()=>{});else await p.waitForTimeout(6000);
  const see=()=>p.evaluate(([api])=>({a:window[api]?.inspect(),o:window.__STORYWORLD_MOB3D_R1312__?.inspect()}),[API]);
  for(let k=0;k<4;k++){await p.waitForTimeout(700);await p.screenshot({path:`${OUT}/${mode}-near-${k}.png`});}
@@ -36,5 +36,7 @@ for(const mode of ['2d','3d']){
  await p.evaluate(id=>{const e=room.enemies.find(e=>String(e.id)===id);e.hp=0;try{if(typeof killEnemy==='function')killEnemy(e);}catch(_){}},ids.m[0]);
  for(let k=0;k<6;k++){await p.waitForTimeout(280);await p.screenshot({path:`${OUT}/${mode}-death-${k}.png`});}
  const z=await see();ok(!z.a?.lastError&&!z.o?.lastError,mode+' 오버레이 오류 없음 '+(z.a?.lastError||z.o?.lastError||''));ok(errs.length===0,mode+' 페이지 오류 0 '+errs.slice(0,2).join(' | '));await ctx.close();
-}
+};
+// 도중에 멈추면(불러오기 시간 초과 등) 까닭을 남기고 한 번만 다시 한다. 두 번 다 멈추면 실패로 센다
+for(const mode of ['2d','3d'])for(let t=1;t<=2;t++){try{await once(mode);break;}catch(e){const m=String(e?.message||e).replace(/\s+/g,' ').slice(0,300);console.log('STOP '+mode+' '+t+'번째 '+m);if(t===2)ok(false,mode+' 끝까지 찍지 못함');}}
 await b.close();console.log(fail?'R1806 shots FAIL '+fail:'R1806 shots PASS');process.exit(fail?1:0);

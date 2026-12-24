@@ -11,10 +11,10 @@ def tab(name):
     return r
 lk=lambda f,fl=0xffffff,w=0xffffff,**k:{'file':f,'dir':'assets/r1620/tiles/','floor':fl,'wall':w,**k}
 #  꾸러미: 파일 이름 → (구역 만드는 모듈, 앞서 실린 꾸러미의 조형물은 다시 담지 않는다)
-BOOK=[('samong-set-r1620-data.js','z_first'),('samong-set-r1621-rg.js','z_rg'),('samong-set-r1622-rf.js','z_rf'),('samong-set-r1623-re.js','z_re'),('samong-set-r1624-rd.js','z_rd'),('samong-set-r1625-rc.js','z_rc')]
+BOOK=[('samong-set-r1620-data.js','z_first'),('samong-set-r1621-rg.js','z_rg'),('samong-set-r1622-rf.js','z_rf'),('samong-set-r1623-re.js','z_re'),('samong-set-r1624-rd.js','z_rd'),('samong-set-r1625-rc.js','z_rc'),('samong-set-r1626-ra.js','z_ra')]
 #  천장에서 내려온 것은 줄이 어둠 속으로 옅어진다 / 벽·천장에 달린 것은 발밑 그늘이 없다
-ROUND=r'rc_(dobok|bluejar|umbrella|glasses|upole|nails|knives|fallchair|waxhands|goldchair|gild|raincoat|breakfast|emptychairs|papercrown|verdict|stretcher|gavel|briquette|mirror)|rd_(tallchair|watch|crawl|bal|lily|mooring|cleaver|alarm|order|helmets|inkhand|lamp_|rafter|furnace)|re_band|re_spot|re_clock|re_huddled|re_bags|re_rubble|re_turret|re_cables|rf_scale|rf_guestchair|rf_trapchair|rf_paperkid|rf_easelcloth|rf_stool|rf_sixtubes|rf_tablepic|rf_sdesk_c|rg_survivor|rg_deadheart|rg_bookheap|rg_snowlamp|rg_brushbowl|rg_dishtable|rg_signpost|rg_twokids|rg_knight|rg_keeper|rg_trumpet|rg_springpillar|rg_beadtube|rg_lowtable|rg_smilemask|rg_papermask|rg_strawdoll|rg_brokencol|rg_tired|rg_clockhand|rg_powerpole'   # 네모가 아닌 것: 발밑 그늘을 몸 쪽으로 좁힌다
-HANG={r'rc_chainstone|rc_chandelier|rc_stamp':.14,r'rc_hangtower_':.10,r'rc_hanggallery_|rc_tuberig_':.10,r'rd_eyebeam_|rd_hangmass_':.45,r're_strap_':.24,r're_rig_|s01_clock|s01_hang|rf_hang_(?!brush)':.6};NOFOOT=r'rc_(vaultcap|chainstone|chandelier|stamp|hangtower|hanggallery|tuberig|portrait|glasses)|rd_(swing|keyboard|springwin|eyebeam|hangmass|torch|brush|scraps|seam)|re_(banner|timetable|trainwin|rack|emlamp|smudge|rig|strap)_|rf_(blueprint|blackboard|canerack|swindow|paperchain)_|s01_clock|g_frame|rg_vinylwin|rg_brokenwin|rg_stained|rg_stump|rg_log_|.*_wall_|.*_hang_'
+ROUND=r'ra_(ped|pillarclock|gatebox|dogyeom|fallenbell|castlesteps|halfwreath|viewer|rope|readchair|mealtray|paintbox|vgchair|cdesk|desk31|frozensun|gianteasel|twocanvas|podium|schoolgate|door)|rc_(dobok|bluejar|umbrella|glasses|upole|nails|knives|fallchair|waxhands|goldchair|gild|raincoat|breakfast|emptychairs|papercrown|verdict|stretcher|gavel|briquette|mirror)|rd_(tallchair|watch|crawl|bal|lily|mooring|cleaver|alarm|order|helmets|inkhand|lamp_|rafter|furnace)|re_band|re_spot|re_clock|re_huddled|re_bags|re_rubble|re_turret|re_cables|rf_scale|rf_guestchair|rf_trapchair|rf_paperkid|rf_easelcloth|rf_stool|rf_sixtubes|rf_tablepic|rf_sdesk_c|rg_survivor|rg_deadheart|rg_bookheap|rg_snowlamp|rg_brushbowl|rg_dishtable|rg_signpost|rg_twokids|rg_knight|rg_keeper|rg_trumpet|rg_springpillar|rg_beadtube|rg_lowtable|rg_smilemask|rg_papermask|rg_strawdoll|rg_brokencol|rg_tired|rg_clockhand|rg_powerpole'   # 네모가 아닌 것: 발밑 그늘을 몸 쪽으로 좁힌다
+HANG={r'r[ac]_hang_':.6,r'rc_chainstone|rc_chandelier|rc_stamp':.14,r'rc_hangtower_':.10,r'rc_hanggallery_|rc_tuberig_':.10,r'rd_eyebeam_|rd_hangmass_':.45,r're_strap_':.24,r're_rig_|s01_clock|s01_hang|rf_hang_(?!brush)':.6};NOFOOT=r'ra_(saucer|blacksun|board|pic_|starwin|repro|meltclock|sunpatch|gatebox)|rc_(vaultcap|chainstone|chandelier|stamp|hangtower|hanggallery|tuberig|portrait|glasses)|rd_(swing|keyboard|springwin|eyebeam|hangmass|torch|brush|scraps|seam)|re_(banner|timetable|trainwin|rack|emlamp|smudge|rig|strap)_|rf_(blueprint|blackboard|canerack|swindow|paperchain)_|s01_clock|g_frame|rg_vinylwin|rg_brokenwin|rg_stained|rg_stump|rg_log_|.*_wall_|.*_hang_'
 def chests(h=(54,74)):
     """보물상자 낱장 두 개(사몽 모든 구역): 게임이 투명한 둘레를 잘라 쓰므로 딱 맞게 자르고, 두 장의 몸통 크기가 같게 높이를 정한다"""
     import numpy as np;from PIL import Image
@@ -48,7 +48,7 @@ def chain_(fs):
         for q in fs: im=q(im)
         return im
     return f
-GOLDUP=r'rc_(gild|gold|vaultdoor|vaultcap|chandelier|portrait|raincoat|papercrown|fallchair|mirror|judgebench|emptychairs)'
+GOLDUP=r'ra_(pic_|podium|rope|emptythrone|vgchair|sunbed|sunpatch|frozensun|blacksun|starwin|repro)|rc_(gild|gold|vaultdoor|vaultcap|chandelier|portrait|raincoat|papercrown|fallchair|mirror|judgebench|emptychairs)'
 def posts(ks):
     d={}
     for k in ks:
