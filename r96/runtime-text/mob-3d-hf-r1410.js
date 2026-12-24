@@ -216,29 +216,29 @@ const NEW3D={
  heelBlade:{glb:'assets/r2011/ep1b05-crimson-heel-blade.glb',name:'붉은 하이힐 칼날',size:/069-ep1b05-crimson-heel-blades/,eye:12,turn:25},// R2011 ep1b05
  lipstickSlug:{glb:'assets/r2012/ep1b05-lipstick-bullet.glb',name:'공중을 가르는 립스틱 탄환',size:/071-ep1b05-lipstick-bullet/,eye:12,turn:25},// R2012 ep1b05
  scoutDrone:{glb:'assets/r2031/u201-war-memory-scout-drone.glb',name:'전쟁기억 정찰드론',size:/087-u201-war-memory-scout-drone/,eye:12,turn:40,fit:.77},// R2031 u201
- warHoundNew:{glb:'assets/r2032/u201-war-machine-hound.glb',name:'전쟁기계사냥개',size:/088-u201-war-machine-hound/,eye:12,turn:16},// R2032 u201
- trenchEcho:{glb:'assets/r2033/u201-trench-echo-knight.glb',name:'참호 공명기사',size:/089-u201-trench-echo-knight/,eye:12,turn:34},// R2033 u201
+ warHoundNew:{glb:'assets/r2032/u201-war-machine-hound.glb',name:'전쟁기계사냥개',size:/088-u201-war-machine-hound/,eye:12,turn:28,rim:true},// R2032 u201
+ trenchEcho:{glb:'assets/r2033/u201-trench-echo-knight.glb',name:'참호 공명기사',size:/089-u201-trench-echo-knight/,eye:12,turn:34,rim:true},// R2033 u201
  mechSpiderNew:{glb:'assets/r2034/u202-mechanized-oblivion-spider.glb',name:'기계화 망각거미',size:/090-u202-mechanized-oblivion-spider-1/,eye:12,turn:28},// R2034 u202
- sealLock:{glb:'assets/r2035/u202-obedience-seal-lock.glb',name:'복종 봉인구',size:/091-u202-obedience-seal-orb/,eye:12,turn:40},// R2035 u202
- prisonEcho:{glb:'assets/r2036/u202-prison-echo-knight.glb',name:'감옥 공명기사',size:/092-u202-prison-echo-knight/,eye:12,turn:16},// R2036 u202
- mercyJar:{glb:'assets/r2037/u202-false-mercy-collector.glb',name:'가짜 자비 수집가',size:/u2-false-mercy-collector-walk-d1/,eye:14,turn:36},// R2037 u202
- mechBlueEcho:{glb:'assets/r2038/u204-mech-first-blue-remnant.glb',name:'기계화 첫 기억 청람잔영',size:/u204-mech-01-v1/,eye:12,turn:36},// R2038 u204
- mechVoidShell:{glb:'assets/r2039/u204-mech-memory-void-shell.glb',name:'기계화 기억 공백 망령',size:/b92-mech-void-wraith/,eye:12,turn:50},// R2039 u204
- mechWatchSpider:{glb:'assets/r2040/u204-mech-threshold-watch-spider.glb',name:'기계화 문턱 관측거미',size:/218-threshold-observer-spider/,eye:12,turn:28},// R2040 u204
- abuseVoidRing:{glb:'assets/r2041/u205-abuse-record-void.glb',name:'학대기록 공허체',size:/u205-e1-new/,eye:12,turn:44},// R2041 u205
- overseerHound:{glb:'assets/r2042/u205-overseer-tracker-hound.glb',name:'관리자 추적견',size:/u205-e2-new/,eye:12,turn:22},// R2042 u205
- reelCollector:{glb:'assets/r2043/u205-reverse-record-collector.glb',name:'역전기록 수집가',size:/u205-e3-new/,eye:12,turn:42},// R2043 u205
- memoryLinker:{glb:'assets/r2044/u206-memory-migration-linker.glb',name:'기계화 기억이주 연결자',size:/093-u206-memory-migration-linker/,eye:12,turn:38},// R2044 u206
- tuningCaster:{glb:'assets/r2045/u206-mechanized-tuning-caster.glb',name:'기계화 공명술사',size:/094-u206-mechanized-tuning-caster/,eye:12,turn:38},// R2045 u206
- adoptedEcho:{glb:'assets/r2046/u206-adopted-memory-remnant.glb',name:'입양기억 청람잔영',size:/095-u206-adopted-memory-blue-remnant/,eye:12,turn:42},// R2046 u206
- portalFrame:{glb:'assets/r2047/u203-portal-blue-remnant.glb',name:'이동문 청람잔영',size:/096-u203-portal-blue-remnant/,eye:12,turn:28},// R2047 u203
- portalWraith:{glb:'assets/r2048/u203-portal-void-remnant.glb',name:'이동문 공허잔영',size:/097-u203-portal-void-remnant/,eye:12,turn:42},// R2048 u203
- gateKnightNew:{glb:'assets/r2049/u203-final-gate-echo-knight.glb',name:'최종문 공명기사',size:/098-u203-final-gate-echo-knight/,eye:12,turn:40},// R2049 u203
- meadowSlime:{glb:'assets/r2050/last304-meadow-slime.glb',name:'중립초원 슬라임',size:/099-last304-meadow-slime/,eye:12,turn:44},// R2050 last304
- meadowWolf:{glb:'assets/r2051/last304-meadow-wolf.glb',name:'중립초원 늑대',size:/100-last304-meadow-wolf/,eye:12,turn:16},// R2051 last304
- roseDewNew:{glb:'assets/r2052/last304-rose-dew-slime.glb',name:'장미이슬 슬라임',size:/101-last304-rose-dew-slime/,eye:12,turn:30},// R2052 last304
- forestGoblinNew:{glb:'assets/r2053/last305-forest-goblin.glb',name:'숲 고블린',size:/102-last305-forest-goblin/,eye:12,turn:34},// R2053 last305
- fluteGoblinNew:{glb:'assets/r2054/last305-flute-goblin.glb',name:'피리 고블린',size:/103-last305-flute-goblin/,eye:12,turn:34},// R2054 last305
+ sealLock:{glb:'assets/r2035/u202-obedience-seal-lock.glb',name:'복종 봉인구',size:/091-u202-obedience-seal-orb/,eye:12,turn:40,rim:true},// R2035 u202
+ prisonEcho:{glb:'assets/r2036/u202-prison-echo-knight.glb',name:'감옥 공명기사',size:/092-u202-prison-echo-knight/,eye:12,turn:16,rim:true},// R2036 u202
+ mercyJar:{glb:'assets/r2037/u202-false-mercy-collector.glb',name:'가짜 자비 수집가',size:/u2-false-mercy-collector-walk-d1/,eye:14,turn:36,rim:true},// R2037 u202
+ mechBlueEcho:{glb:'assets/r2038/u204-mech-first-blue-remnant.glb',name:'기계화 첫 기억 청람잔영',size:/u204-mech-01-v1/,eye:12,turn:36,rim:true},// R2038 u204
+ mechVoidShell:{glb:'assets/r2039/u204-mech-memory-void-shell.glb',name:'기계화 기억 공백 망령',size:/b92-mech-void-wraith/,eye:12,turn:50,rim:true},// R2039 u204
+ mechWatchSpider:{glb:'assets/r2040/u204-mech-threshold-watch-spider.glb',name:'기계화 문턱 관측거미',size:/218-threshold-observer-spider/,eye:12,turn:28,rim:true},// R2040 u204
+ abuseVoidRing:{glb:'assets/r2041/u205-abuse-record-void.glb',name:'학대기록 공허체',size:/u205-e1-new/,eye:12,turn:44,rim:true},// R2041 u205
+ overseerHound:{glb:'assets/r2042/u205-overseer-tracker-hound.glb',name:'관리자 추적견',size:/u205-e2-new/,eye:12,turn:22,rim:true},// R2042 u205
+ reelCollector:{glb:'assets/r2043/u205-reverse-record-collector.glb',name:'역전기록 수집가',size:/u205-e3-new/,eye:12,turn:42,rim:true},// R2043 u205
+ memoryLinker:{glb:'assets/r2044/u206-memory-migration-linker.glb',name:'기계화 기억이주 연결자',size:/093-u206-memory-migration-linker/,eye:12,turn:38,rim:true},// R2044 u206
+ tuningCaster:{glb:'assets/r2045/u206-mechanized-tuning-caster.glb',name:'기계화 공명술사',size:/094-u206-mechanized-tuning-caster/,eye:12,turn:38,rim:true},// R2045 u206
+ adoptedEcho:{glb:'assets/r2046/u206-adopted-memory-remnant.glb',name:'입양기억 청람잔영',size:/095-u206-adopted-memory-blue-remnant/,eye:12,turn:42,rim:true,mirror:true},// R2046 u206
+ portalFrame:{glb:'assets/r2047/u203-portal-blue-remnant.glb',name:'이동문 청람잔영',size:/096-u203-portal-blue-remnant/,eye:12,turn:28,rim:true},// R2047 u203
+ portalWraith:{glb:'assets/r2048/u203-portal-void-remnant.glb',name:'이동문 공허잔영',size:/097-u203-portal-void-remnant/,eye:12,turn:42,rim:true},// R2048 u203
+ gateKnightNew:{glb:'assets/r2049/u203-final-gate-echo-knight.glb',name:'최종문 공명기사',size:/098-u203-final-gate-echo-knight/,eye:12,turn:40,rim:true},// R2049 u203
+ meadowSlime:{glb:'assets/r2050/last304-meadow-slime.glb',name:'중립초원 슬라임',size:/099-last304-meadow-slime/,eye:12,turn:44,rim:true},// R2050 last304
+ meadowWolf:{glb:'assets/r2051/last304-meadow-wolf.glb',name:'중립초원 늑대',size:/100-last304-meadow-wolf/,eye:12,turn:16,rim:true},// R2051 last304
+ roseDewNew:{glb:'assets/r2052/last304-rose-dew-slime.glb',name:'장미이슬 슬라임',size:/101-last304-rose-dew-slime/,eye:12,turn:30,rim:true},// R2052 last304
+ forestGoblinNew:{glb:'assets/r2053/last305-forest-goblin.glb',name:'숲 고블린',size:/102-last305-forest-goblin/,eye:12,turn:34,rim:true},// R2053 last305
+ fluteGoblinNew:{glb:'assets/r2054/last305-flute-goblin.glb',name:'피리 고블린',size:/103-last305-flute-goblin/,eye:12,turn:34,rim:true},// R2054 last305
 };// NEW3D 끝
 for(const [id,v] of Object.entries(NEW3D))TABLE[id]=[v.glb,/(?!)/,v.name,false];
 // R1450l(12-17): 보스 3D 품질 1·2단계 — 몸 구조별 동작 라이브러리(걸음 성격·고유 공격·예비동작·정점 멈춤·무기 1.3~1.5배) 5종.
@@ -281,7 +281,9 @@ const INK=[{color:0x0e0406,width:.008,slot:0}];
 const RIM={rootTracker:{color:0xfff0dc,width:.024,opacity:.6,slot:1,pale:true}};
 // R1806·R1807: 뿌리 가닥과 해진 천은 윤곽이 잘게 끊겨 같은 두께의 테가 점점이 보인다 → 한 겹만 넓고 또렷하게, 색은 2D 테의 황갈색으로
 RIM.rootRetainer=RIM.erosionSentry={...RIM.rootTracker,color:0xf0d2a4,width:.040,opacity:.70};
-RIM.ashMoth=RIM.eggKeeper=RIM.memoryCarrier=RIM.ramDemon=RIM.scentTracker=RIM.clothWatcher=RIM.vialCarrier=RIM.ruinCore=RIM.sentryAngel=RIM.sealHeap=RIM.rootTracker;for(const id in NEW3D)RIM[id]=RIM.rootTracker;
+RIM.ashMoth=RIM.eggKeeper=RIM.memoryCarrier=RIM.ramDemon=RIM.scentTracker=RIM.clothWatcher=RIM.vialCarrier=RIM.ruinCore=RIM.sentryAngel=RIM.sealHeap=RIM.rootTracker;
+// R2032~: 테의 보이는 폭(테−먹선)이 게임 화면에서 한 점쯤이라 옷자락·발끝에서 흰 점선으로 끊겼다 → rim:true 인 몹은 넓고 옅게 이어지는 테(헤드리스 같은 장면 비교). 나머지는 그대로
+const SOFT_RIM={...RIM.rootTracker,width:.040,opacity:.42};for(const id in NEW3D)RIM[id]=NEW3D[id].rim?SOFT_RIM:RIM.rootTracker;
 const shells=id=>Object.hasOwn(RIM,id)?[...INK,RIM[id]]:INK.slice();
 const GHOST_PREFIX=['r350:ghost:','r448:ghost:','r448:over:'];
 // 몹이 가진 그림 중 몸이 아닌 것(이펙트·표식) — 빼지 않는다.
@@ -474,11 +476,13 @@ EYE.eggKeeper=12;EYE.memoryCarrier=14;EYE.ramDemon=12;EYE.scentTracker=12;EYE.cl
 // R1793: 원화의 옆 그림은 똑바른 옆모습이 아니라 머리를 우리 쪽으로 튼 비스듬한 그림이다 → 옆을 볼수록 카메라 쪽으로 돌려세운다(앞·뒤에서는 0, 사이는 이어짐).
 const TURN={eggKeeper:28};TURN.memoryCarrier=28;TURN.ramDemon=28;TURN.scentTracker=14;TURN.clothWatcher=35;TURN.vialCarrier=30;TURN.ruinCore=35;TURN.sentryAngel=18;TURN.sealHeap=25;for(const id in NEW3D)if(NEW3D[id].turn)TURN[id]=NEW3D[id].turn;
 const turn=(kind,yaw)=>{const deg=TURN[kind];return deg&&Number.isFinite(yaw)?deg*Math.PI/180*Math.sin(CAM_YAW-yaw):0;};
+// R2046: 한 손만 내민 몹은 왼쪽을 볼 때 손이 몸 뒤로 숨는다 → mirror:true 인 몹은 2D 그림처럼 화면 왼쪽을 볼 때 좌우를 뒤집는다. 앞·뒤를 보는 경계(±10도)에서는 하던 대로 두어 깜빡이지 않게.
+const flipped=(kind,yaw,prev)=>{if(!Object.hasOwn(NEW3D,kind)||!NEW3D[kind].mirror)return false;if(!Number.isFinite(yaw))return !!prev;const s=Math.sin(CAM_YAW-yaw);return s>.174?true:s<-.174?false:!!prev;};
 function eyeMatrix(yaw,el,deg){const a=Number(deg)*Math.PI/180;if(!Number.isFinite(yaw)||!(a>0)||!(el>.05&&el<1.5)||Math.abs(el-a)<1e-6)return null;
  const sy=Math.cos(a)/Math.cos(el),sz=Math.sin(a)/Math.sin(el),f=CAM_YAW-yaw,x=Math.sin(f),z=Math.cos(f),k=sz-1;// (x,z) = 몸 좌표에서 본 카메라 쪽
  return [1+k*x*x,0,k*x*z,0, 0,sy,0,0, k*x*z,0,1+k*z*z,0, 0,0,0,1];}
 function applyEye(i,r){const deg=EYE[i.kind];if(!deg||!r?.camera?.matrixWorld)return;const e=r.camera.matrixWorld.elements,m=eyeMatrix(i.g.rotation.y,Math.asin(Math.max(-1,Math.min(1,e[9]/Math.hypot(e[8],e[9],e[10])))),deg);if(!m)return;
- const q=i.model;if(!q.userData.r1791Base){q.updateMatrix();q.userData.r1791Base=q.matrix.clone();q.matrixAutoUpdate=false;}q.matrix.fromArray(m).multiply(q.userData.r1791Base);q.matrixWorldNeedsUpdate=true;}
+ const q=i.model;if(!q.userData.r1791Base){q.updateMatrix();q.userData.r1791Base=q.matrix.clone();q.matrixAutoUpdate=false;}q.matrix.fromArray(m);if(i.flip)q.matrix.scale(new T.Vector3(-1,1,1));q.matrix.multiply(q.userData.r1791Base);q.matrixWorldNeedsUpdate=true;}
 function animate(i,e,dead,t,alpha){
  const dt=Number.isFinite(i.lastT)?Math.max(0,Math.min(.1,t-i.lastT)):0;i.lastT=t;
  const pose=choosePose(i,e,dead,t);if(pose!==i.pose){i.pose=pose;i.poseT=0;i.strikeT=0;i.strikeRw=0;if(!LOOP.has(pose))i.actions[pose].a.reset();}else i.poseT+=dt;
@@ -487,7 +491,7 @@ function animate(i,e,dead,t,alpha){
  // R1414: 앞면이 넓고 옆이 얇은 보스(오르간 합창체)는 2D 처럼 늘 정면에 가깝게 — 걷지 않을 때 화면 아래(카메라 쪽, yaw π/4)로 FRONT 비율만큼 끌어당긴다.
  const fw=FRONT[i.kind]||0;if(fw>0&&pose!=='walk'&&Number.isFinite(tx)){let d=CAM_YAW-tx;while(d>Math.PI)d-=Math.PI*2;while(d<-Math.PI)d+=Math.PI*2;tx+=d*fw;}
  if(Number.isFinite(tx)){if(!Number.isFinite(i.yaw))i.yaw=tx;let df=tx-i.yaw;while(df>Math.PI)df-=Math.PI*2;while(df<-Math.PI)df+=Math.PI*2;i.yaw+=df*Math.min(1,dt*YAW_RATE);}
- i.g.rotation.y=bodyYaw(i.kind,i.yaw);
+ i.g.rotation.y=bodyYaw(i.kind,i.yaw);i.flip=flipped(i.kind,i.yaw,i.flip);
  for(const k in i.actions){const target=k===pose?1:0,cur=i.w[k]||0;i.w[k]=dt>0?Math.max(0,Math.min(1,cur+(target?1:-1)*dt/FADE)):target;}
  let total=0;for(const k in i.w)total+=i.w[k];total=total||1;
  const speed=e?Math.max(.6,Math.min(1.8,(Number(e.speed)||1)/1.04)):1;
@@ -579,7 +583,7 @@ function inspect(){const list=[...inst.values()];return {revision:REV,on,active:
  shown:list.filter(i=>i.visible).length,instances:list.map(i=>({id:i.id,kind:i.kind,pose:i.pose,visible:i.visible,target:Number.isFinite(i.target)?Math.round(i.target):null,yaw:Number.isFinite(i.yaw)?+i.yaw.toFixed(3):null})),stats:{...stats},lastError,paths:JSON.parse(JSON.stringify(seenPaths))};}
 // 검사용: 표의 종류를 모두 미리 읽는다(실제 플레이에서는 그 몹이 처음 보일 때 읽음).
 function preload(){if(!T){const r=currentHost();if(r)T=r.T;}for(const id of Object.keys(KINDS))load(id);return Object.keys(KINDS).length;}
-window.__STORYWORLD_MOB3D_R1410__=Object.freeze({revision:REV,kinds:Object.freeze(Object.fromEntries(Object.entries(KINDS).map(([k,v])=>[k,v.glb]))),names:Object.freeze(Object.fromEntries(Object.entries(KINDS).map(([k,v])=>[k,v.name]))),on:()=>on,set,inspect,measure,preload,eyeMatrix,turn,bodyYaw,spanOf,heightPicks,choosePose,atkYaw,shells,fadeLevel,fadeBody,warm:id=>{try{if(!T){const r=currentHost();if(r)T=r.T;}if(!KINDS[id]||!KINDS[id].glb)return false;load(id);return true;}catch(_){return false;}},kindOf:id=>memo.get(String(id))||null,strikeTime,
+window.__STORYWORLD_MOB3D_R1410__=Object.freeze({revision:REV,kinds:Object.freeze(Object.fromEntries(Object.entries(KINDS).map(([k,v])=>[k,v.glb]))),names:Object.freeze(Object.fromEntries(Object.entries(KINDS).map(([k,v])=>[k,v.name]))),on:()=>on,set,inspect,measure,preload,eyeMatrix,turn,flipped,bodyYaw,spanOf,heightPicks,choosePose,atkYaw,shells,fadeLevel,fadeBody,warm:id=>{try{if(!T){const r=currentHost();if(r)T=r.T;}if(!KINDS[id]||!KINDS[id].glb)return false;load(id);return true;}catch(_){return false;}},kindOf:id=>memo.get(String(id))||null,strikeTime,
  /* R1316 등 다른 오버레이가 같은 몹을 겹쳐 그리지 않게: 이 오버레이가 켜져 있고 이름이 표에 있으면 true(이 세 종류는 모두 보스 표시라 false) */
  takes:e=>{try{if(!e||!active())return false;const n=baseName(e.name);return !e.boss&&(BY_NAME.has(n)||BY_NAME.has(n.replace(/\s+우두머리$/,'')));}catch(_){return false;}}});
 })();

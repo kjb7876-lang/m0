@@ -51,6 +51,12 @@ const story=(id,plan,o={})=>({id,layer:'STORY',props:[],enemies:[],exploration:{
  sb.player={x:10,y:10,hp:1};sb.time=5;sb.tick();ok('들어설 때 물건 속에 선 영웅은 바로 옆 빈자리로 옮긴다',!S.hit(m,sb.player.x,sb.player.y,.2)&&Math.hypot(sb.player.x-10,sb.player.y-10)<2.2,sb.player);
  ok('오류 없음',S.inspect().stats.errors===0,S.inspect().lastError);}
 {const e=engine({packs:[kit],throwDraw:true}),r=room('Z1',[{id:'chest-1',x:3,y:3}]),b=r.props;e.sb.room=r;try{e.sb.draw();}catch(_){}ok('그리다 오류가 나도 room.props 를 되돌린다',r.props===b);}
+{// 그리는 도중에 다른 덧씌우기가 room.props 에 넣은 것(R730 불면귀 마을의 기와집·등롱처럼 첫 그리기에서 한 번만 놓는 것)이 사라지면 안 된다
+ const e=engine({packs:[kit]}),S=e.A,r=room('Z1',[{id:'r299:1',r299:1},{id:'chest-1',x:3,y:3}]),b=r.props,base=b.length;let once=false;const push=()=>{if(once)return;once=true;e.sb.room.props.push({id:'late:house',x:5,y:5},{id:'chest-1b',x:6,y:6,name:'상자'});};
+ e.late(push);e.sb.room=r;e.sb.draw();ok('그리는 도중에 넣은 조형물은 방에 남는다(원래 배열 그대로, 장면 물건은 섞이지 않는다)',r.props===b&&b.length===base+2&&b.some(p=>p.id==='late:house')&&!b.some(p=>p.r1740),b.map(p=>p.id));
+ e.sb.draw();e.sb.draw();ok('다시 그려도 늘어나지 않는다',b.length===base+2,b.map(p=>p.id));
+ e.late(()=>{e.sb.room.props=e.sb.room.props.filter(p=>p.id!=='chest-1b');});e.sb.draw();ok('그리는 도중에 뺀 것은 숨긴 소품까지 지우지 않는다',r.props===b&&b.some(p=>p.id==='r299:1')&&b.length===base+2,b.map(p=>p.id));}
+{const e=engine({packs:[kit],throwDraw:true}),r=room('Z1',[{id:'chest-1',x:3,y:3}]),b=r.props;e.late(()=>e.sb.room.props.push({id:'late:x',x:5,y:5}));e.sb.room=r;try{e.sb.draw();}catch(_){}ok('그리다 오류가 나도 그 전에 넣은 것은 남는다',r.props===b&&b.length===2,b.map(p=>p.id));}
 {// 옛 도로 표시(R1366 횡단보도·물웅덩이·고리): 새 바닥 그림이 있는 지역(road:0)에서만 층으로 숨기고, 벗어나거나 끄면 그대로 되돌린다
  const mk=(name,mask=4,children=[])=>{const o={name,layers:{mask},children,parent:{}};for(const c of children)c.parent=o;o.traverse=f=>{f(o);children.forEach(c=>c.traverse(f));};return o;};
  const pk=road=>({atlas:kit.atlas,art:kit.art,zone:{Z1:{...kit.zone.Z1,...(road===undefined?{}:{road})},Z2:kit.zone.Z2}}),scene=()=>{const paint=mk('r1366-road-marks'),wet=mk('r1366-wet-puddles',4),grp=mk('r1366-road-marks-group',1,[paint,wet]),solo=mk('r1366-road-marks'),other=mk('r1740-floor'),wall=mk('wall-3',1),back=mk('yard',1);
@@ -60,6 +66,14 @@ const story=(id,plan,o={})=>({id,layer:'STORY',props:[],enemies:[],exploration:{
   e.sb.room=room('Z2');e.A.tone(s.r3);ok('다른 지역으로 가면 숨긴 표시를 원래 층 값으로 되돌린다',m(s)==='1,4,4,4,4,1,1',m(s));e.sb.room=room('Z1');e.A.tone(s.r3);e.A.set({on:false});e.A.tone(s.r3);ok('꾸밈을 끄면 옛 표시가 돌아온다',m(s)==='1,4,4,4,4,1,1',m(s));ok('옛 표시 숨기기: 오류 없음',e.A.inspect().stats.errors===0,e.A.inspect().lastError);}
  {const e=engine({packs:[pk()]}),s=scene();e.sb.room=room('Z1');e.A.tone(s.r3);ok('road 를 안 적은 지역은 옛 표시를 건드리지 않는다',m(s).startsWith('1,4,4,4,4,1'),m(s));}
  {const z={...pk(0)};z.zone.Z1.yard=0;const e=engine({packs:[z]}),s=scene();e.sb.room=room('Z1');e.A.tone(s.r3);const a=m(s);e.sb.room=null;e.A.tone(s.r3);ok('바깥 판 숨기기(yard:0)와 함께 써도 둘 다 숨고 둘 다 돌아온다',a==='0,0,0,0,4,1,0'&&m(s)==='1,4,4,4,4,1,1',[a,m(s)]);}
+ {// 옛 '밟아 다져진 길'(R482): 새 길 그림(flow)이 깔린 지역에서는 두 길이 어긋나 겹쳐 검은 띠로 보인다 → road:0 이면 함께 숨긴다. R204 묶음은 늦게 생기고 지역마다 새로 만들어진다
+  const trail=()=>mk('r482-trail',4),deco=()=>mk('r204-ground',1),wire=(s,kids)=>{s.r3.__r204={group:{children:kids}};return s;};
+  {const e=engine({packs:[pk(0)]}),t=trail(),g=deco(),s=wire(scene(),[g,t]);e.sb.room=room('Z1');e.A.tone(s.r3);e.A.tone(s.r3);ok('road:0 지역: 옛 다져진 길 띠(R482)도 숨기고 같은 묶음의 땅 그림은 그대로',t.layers.mask===0&&g.layers.mask===1,[t.layers.mask,g.layers.mask]);
+   e.sb.room=room('Z2');e.A.tone(s.r3);ok('다른 지역으로 가면 옛 길 띠를 되돌린다',t.layers.mask===4,t.layers.mask);
+   e.sb.room=room('Z1');e.A.tone(s.r3);const t2=trail();s.r3.__r204={group:{children:[deco(),t2]}};e.A.tone(s.r3);ok('땅 묶음이 새로 만들어져도 새 띠를 숨긴다',t2.layers.mask===0,t2.layers.mask);
+   e.A.set({on:false});e.A.tone(s.r3);ok('꾸밈을 끄면 옛 길 띠가 돌아온다',t2.layers.mask===4,t2.layers.mask);}
+  {const e=engine({packs:[pk()]}),t=trail(),s=wire(scene(),[t]);e.sb.room=room('Z1');e.A.tone(s.r3);ok('road 를 안 적은 지역은 옛 길 띠를 건드리지 않는다',t.layers.mask===4,t.layers.mask);}
+  {const e=engine({packs:[pk(0)]}),s=scene();e.sb.room=room('Z1');let r='ok';try{for(const v of[null,{},{group:null},{group:{}}]){s.r3.__r204=v;e.A.tone(s.r3);}}catch(x){r=String(x);}ok('땅 묶음이 아직 없을 때도 멈추지 않는다',r==='ok'&&e.A.inspect().stats.errors===0,[r,e.A.inspect().lastError]);}}
  {const e=engine({packs:[pk(0)]});e.sb.room=room('Z1');let r;try{r=e.A.tone({floorRows:new Map(),wallRows:new Map()});}catch(x){r=String(x);}ok('바닥 뿌리가 아직 없을 때도 멈추지 않는다',e.A.inspect().stats.errors===0,[r,e.A.inspect().lastError]);}}
 {// 바닥 그림 판: 실제 createSpatial 갈고리로 만든 판의 이름·섞기·자리(가짜 Three)
  class V{constructor(){this.children=[];this.userData={};this.position={y:0};this.layers={mask:1,set(n){this.mask=1<<n;}};}add(o){this.children.push(o);}}
@@ -153,6 +167,18 @@ for(const[id,want]of Object.entries(WANT)){const z=D.zone[id],q=SM.layout(id);if
 {const z=D.zone['sz115-M-3']||{},F=z.flow||[],A=E.A;ok('돌아갈 사람의 문: 빛길은 가장자리가 풀리는 흐르는 띠 한 줄, 딱딱한 넓은 띠는 없다',F.length===1&&(z.beam||[]).every(b=>b[1]<.3)&&F.every(f=>fs.existsSync(path.join(ROOT,RT+f[0]))&&f[4].length>=8),{flow:F.length,wide:(z.beam||[]).filter(b=>b[1]>=.3).length});
  if(typeof A.ribbon!=='function')ok('띠 펴기 함수가 있다',false);else{const g=A.ribbon(2,[0,0,3,0,6,0,6,4],2),d=i=>Math.hypot(g.pos[6*i]-g.pos[6*i+3],g.pos[6*i+2]-g.pos[6*i+5]);ok('띠: 폭이 일정하고(꺾인 곳 제외) 무늬 좌표가 길이를 따라 고르게 는다',g.pos.length===24&&g.uv.length===16&&g.idx.length===18&&Math.abs(d(0)-2)<1e-6&&Math.abs(d(3)-2)<1e-6&&g.uv[0]===0&&Math.abs(g.uv[4]-1.5)<1e-6&&Math.abs(g.uv[12]-5)<1e-6&&[1,5,9,13].every(i=>g.uv[i]===0)&&[3,7,11,15].every(i=>g.uv[i]===1),g);
   ok('띠: 점이 하나뿐이면 아무것도 만들지 않는다',A.ribbon(2,[0,0],2).pos.length===0);}
+// 안개 띠: 심사(12-24) "약초 마을의 검은 안개가 네모로 잘려 보인다" → 띠의 두 끝이 투명하게 풀린다
+{const P=[0,0,2,0,4,0,6,0,8,0,10,0],g=typeof A.ribbon==='function'?A.ribbon(2,P,2,4):{},c=g.col||[],al=i=>c[8*i+3];ok('띠: 끝 풀기를 주면 양 끝은 투명, 가운데는 온전하고 그 사이는 고르게 짙어진다',c.length===48&&al(0)===0&&al(5)===0&&Math.abs(al(1)-.5)<1e-6&&al(2)===1&&al(3)===1&&c[8*1+7]===al(1),c.slice(0,16));
+ const h=typeof A.ribbon==='function'?A.ribbon(2,[0,0,3,0],2,9):{};ok('띠: 풀기가 길이의 절반보다 길어도 끝은 투명하고 값이 0~1 안이다',(h.col||[]).length===16&&h.col.every(v=>v>=0&&v<=1)&&h.col[3]===0,h.col);
+ ok('띠: 끝 풀기를 주지 않으면 예전 그대로(색 자료 없음)',!(typeof A.ribbon==='function'&&A.ribbon(2,P,2).col));
+ const M=Object.entries(D.zone).flatMap(([id,z])=>(z.flow||[]).filter(f=>/mist/.test(f[0])).map(f=>[id,f[7]||0]));ok('안개 띠는 모두 끝을 푼다('+M.length+')',M.length>=5&&M.every(m=>m[1]>=2),M.filter(m=>!(m[1]>=2)));}
+// 그림을 받다 끊기면(사몽 맵에서 찾은 결함): 0.7·2.5·8초 뒤 다시 받고, 그래도 안 오면 다음에 그릴 때 새로 받는다
+{const made=[],timers=[],E2=engine({pre:sb=>{sb.Image=class{constructor(){made.push(this);}};sb.setTimeout=(f,ms)=>{timers.push([f,ms]);return timers.length;};}}),p2=E2.A?.pic;
+ if(typeof p2!=='function')ok('그림 받기 함수가 있다',false);else{const n0=made.length;let got=0;const q=p2('a.webp');q.wait.push(()=>got++);const im=made.slice(n0);ok('그림: 한 번만 청한다',im.length===1&&p2('a.webp')===q&&im[0].src==='a.webp');
+  const T0=timers.length,ms=[];for(let i=0;i<3;i++){q.im.onerror();const x=timers.slice(T0)[i];ms.push(x?.[1]);x?.[0]();}ok('그림: 끊기면 0.7·2.5·8초 뒤 다시 받는다',JSON.stringify(ms)==='[700,2500,8000]',ms);
+  q.im.onload();ok('그림: 다시 받아 오면 기다리던 바닥이 그려진다',got===1&&q.ready===true,got);
+  const z=p2('b.webp'),T1=timers.length;for(let i=0;i<4;i++){z.im.onerror();timers.slice(T1)[i]?.[0]();}ok('그림: 네 번 다 끊기면 다음에 그릴 때 새로 받는다',timers.length===T1+3&&p2('b.webp')!==z,timers.length-T1);
+  p2('c.webp').im.onload();ok('그림: 한 번에 온 그림은 다시 청하지 않는다',p2('c.webp').ready&&timers.length===T1+3);}}
  const a=A.flowAt;if(typeof a!=='function')ok('흐름 함수가 있다',false);else ok('흐름은 아주 느리고(1초에 0.2칸 이하) 움직임 줄이기에서는 멈춘다',Math.abs(a(10,.05,false)-a(9,.05,false))<=.2&&a(10,.05,true)===a(3,.05,true)&&a(1e6,.05,false)>=0&&a(1e6,.05,false)<1);}
 {const m=JSON.parse(cp.execFileSync('python3',[path.join(__dirname,'tile-check.py'),...['m4ward','m2maze'].map(n=>path.join(ROOT,A+'tiles/'+n+'.webp'))]).toString()),t=D.zone['sz115-M-4'].tone,L=(p,c)=>p.reduce((s,v,i)=>s+v*c[i]*[.3,.59,.11][i],0),f=L(m[0].floor,t.floor),w=L(m[0].wall,t.wall);
  ok('종장 병실: 바닥이 벽보다 12~32% 어둡고 조금 더 서늘하다(벽과 바닥이 같은 크림색으로 붙지 않음)',f/w<=.88&&f/w>=.68&&(m[0].floor[2]*t.floor[2])/(m[0].floor[0]*t.floor[0])>(m[0].wall[2]*t.wall[2])/(m[0].wall[0]*t.wall[0]),{ratio:+(f/w).toFixed(3)});}

@@ -1,6 +1,6 @@
 // R2050 중립초원 슬라임(last304) 새 3D CPU 검사. 공용 검사는 ../mob3d/lib.cjs.
 //  이 몹만의 모습: 물결처럼 앞으로 말린 꼭대기, 넓적하게 퍼진 몸. 뒤로 물러나 입을 크게 벌렸다가 온몸을 앞으로 쏟아 삼키고, 쓰러지면 녹듯 퍼진다.
-require('../mob3d/lib.cjs')({round:'R2050',kind:'meadowSlime',name:'중립초원 슬라임',zone:'last304',glb:'assets/r2050/last304-meadow-slime.glb',art:'assets/r1395/099-last304-meadow-slime/',old:['r1322:slimeMeadow'],oldGlb:'assets/r1322/mob-slime-neutral-meadow-3d.glb',others:['장미이슬 슬라임','중립초원 늑대'],eye:[8,18],turn:44,H:[1.2,1.5],flat:.72},
+require('../mob3d/lib.cjs')({round:'R2050',kind:'meadowSlime',name:'중립초원 슬라임',zone:'last304',glb:'assets/r2050/last304-meadow-slime.glb',art:'assets/r1395/099-last304-meadow-slime/',old:['r1322:slimeMeadow'],oldGlb:'assets/r1322/mob-slime-neutral-meadow-3d.glb',others:['장미이슬 슬라임','중립초원 늑대'],eye:[8,18],rim:true,turn:44,H:[1.2,1.5],flat:.72},
  ({M,dur,rest,range,mm,span,ok})=>{
   ok(span(rest,0)>span(rest,1)*1.5,'넓적한 몸 '+span(rest,0).toFixed(2));const top=mm(rest,1)[1],c=mm(rest,2,p=>p[1]>top*.72);ok(c[1]>.55&&c[0]<0,'물마루가 앞으로 말림 '+c.map(v=>v.toFixed(2)));
   // 입: 앞쪽 가장자리의 위아래 사이. 벌릴 때 넓게, 다시 물 때 닫힘

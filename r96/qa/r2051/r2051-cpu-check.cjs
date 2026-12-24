@@ -1,6 +1,6 @@
 // R2051 중립초원 늑대(last304) 새 3D CPU 검사. 공용 검사는 ../mob3d/lib.cjs.
 //  이 몹만의 모습: 네발 늑대, 앞으로 뻗은 주둥이와 선 두 귀, 등 위로 말려 올라간 밀 이삭 꼬리, 어깨의 이삭. 몸을 낮추고 웅크렸다가 닿는 순간 뛰어들어 문다.
-require('../mob3d/lib.cjs')({round:'R2051',kind:'meadowWolf',name:'중립초원 늑대',zone:'last304',glb:'assets/r2051/last304-meadow-wolf.glb',art:'assets/r1395/100-last304-meadow-wolf/',others:['중립초원 슬라임','장미이슬 슬라임','숲 고블린','전쟁기계사냥개'],eye:[8,18],turn:16,H:[.82,1.02],flat:.6},
+require('../mob3d/lib.cjs')({round:'R2051',kind:'meadowWolf',name:'중립초원 늑대',zone:'last304',glb:'assets/r2051/last304-meadow-wolf.glb',art:'assets/r1395/100-last304-meadow-wolf/',others:['중립초원 슬라임','장미이슬 슬라임','숲 고블린','전쟁기계사냥개'],eye:[8,18],rim:true,turn:16,H:[.82,1.02],flat:.6},
  ({M,dur,rest,range,mm,span,ok})=>{
   ok(span(rest,2)>span(rest,0)*2.2,'길쭉한 네발 몸 '+span(rest,2).toFixed(2)+'/'+span(rest,0).toFixed(2));
   const foot=(z0,z1,s)=>rest.some(p=>p[1]<.03&&p[2]>z0&&p[2]<z1&&Math.sign(p[0])===s);for(const s of [-1,1]){ok(foot(.15,.5,s),'앞발이 바닥에');ok(foot(-.62,-.2,s),'뒷발이 바닥에');}

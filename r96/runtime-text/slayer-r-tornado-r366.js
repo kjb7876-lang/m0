@@ -52,7 +52,7 @@ function spin(rec,st,age){const c=body(rec,st);if(!c)return false;const q=projec
  c.points=c.points.map(([x,y])=>[q.x+(x-q.x)*k,y]);c.r366Spin=+k.toFixed(3);stats.spun++;return true;}
 // ---- 시전 감지 ----
 if(typeof fx==='function'){const base=fx;fx=function(type,x,y,opt){const r=base.apply(this,arguments);
- try{const o=opt||{};if(on&&type==='storySourceSkill'&&o.storyWER&&o.sourceHero===HERO&&o.sourceSlot===SLOT&&isHero()&&o.stage!=='hit'&&o.castId!=null&&!o.r139SamongUlt&&Number.isFinite(x)&&Number.isFinite(y))start(o.castId,x,y);/* Codex P2: 사몽 각성 적중(r139, castId 없음)은 받지 않음 */}catch(e){fail(e);}return r;};}
+ try{const o=opt||{};if(on&&type==='storySourceSkill'&&o.storyWER&&o.sourceHero===HERO&&o.sourceSlot===SLOT&&isHero()&&o.stage!=='hit'&&o.castId!=null&&!window.__STORYWORLD_SLAYER_WAVES_R1812__?.claimed?.(o.castId)/* R1814: 협동에서 새 R(사방 검기)로 받은 시전은 옛 회오리를 겹치지 않는다 */&&!o.r139SamongUlt&&Number.isFinite(x)&&Number.isFinite(y))start(o.castId,x,y);/* Codex P2: 사몽 각성 적중(r139, castId 없음)은 받지 않음 */}catch(e){fail(e);}return r;};}
 if(typeof drawHero==='function'){const base=drawHero;drawHero=function(...a){let age=null;try{age=active();}catch(e){fail(e);}
  if(age==null)return base.apply(this,a);
  const rec=typeof ctx==='object'?ctx:null,lo=lowFx();

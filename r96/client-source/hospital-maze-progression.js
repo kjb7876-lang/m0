@@ -46,6 +46,8 @@
    if(r.enemies.some(e=>e.id===id))continue;
    const e=actor3(donor.profile,id,donor.x,donor.y,false,r.layer,regionById[r.id]);
    Object.assign(e,{nativeId:donor.nativeId,sourcePlanId6:donor.sourcePlanId6,sourceKind6:donor.sourceKind6,sourcePlan6:donor.sourcePlan6,profile:donor.profile,path:donor.path,weapon:donor.weapon,ai:donor.ai,mazeAddedR1:true});
+   // R1733: 원래 적은 makeRoom 에서 제 체력(R61)을 받은 뒤 난이도 배수가 걸린다. 여기서 늦게 세운 적도 같은 순서로 받게 한다.
+   window.__STORYWORLD_SCALE_MELEE_R61__.normalize(e,r);
    r.enemies.push(e);base.push(e);
   }
   const used=[];
@@ -87,6 +89,11 @@
   const campaign=window.__STORYWORLD_CAMPAIGN_R63R1__,tier=campaign.mode(r.id,r.layer),factor=campaign.tiers[tier].hp*1.66;
   const canonical=window.__STORYWORLD_SCALE_MELEE_R61__.pressure(r).ordinaryHp;
   window.__STORYWORLD_DYS_RANGED_R1210__?.prepareHealth?.(r);
+  // R1733: 고치기 전에 저장된 추가 순찰 적은 낮은 옛 기준 체력을 들고 온다. 같은 종류의 기준으로 맞추고 남은 비율은 지킨다.
+  for(const e of r.enemies)if(e.mazeAddedR1&&e.difficultyBaseHpR63>0&&e.difficultyFactorR63>0){
+   const base=canonical*(r.layer==='DREAM'?1.22:1)*(e.meleeHpSW35||1);if(e.difficultyBaseHpR63>base*.9)continue;
+   const fraction=Math.max(0,Math.min(1,e.hp/Math.max(1,e.maxHp)));e.difficultyBaseHpR63=base;e.maxHp=base*e.difficultyFactorR63;e.hp=e.maxHp*fraction;
+  }
   for(const e of r.enemies)if(e.mazeEliteR2){
    // Field elites have six times their own kind's HP, including its melee bonus.
    const donor=r.enemies.find(a=>!a.mazeEliteR2&&!a.boss&&!a.midboss&&a.nativeId===e.nativeId);

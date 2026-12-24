@@ -1,6 +1,6 @@
 // R2047 이동문 청람잔영(u203) 새 3D CPU 검사. 공용 검사는 ../mob3d/lib.cjs.
 //  이 몹만의 모습: 기둥 하나와 들보 둘로 된 앞이 트인 문, 들보 끝 사이에 걸린 막, 떠 있음. 들보를 크게 벌렸다가 닿는 순간 다물며 막을 앞으로 내쏘고, 옆으로 넘어가 눕는다.
-require('../mob3d/lib.cjs')({round:'R2047',kind:'portalFrame',name:'이동문 청람잔영',zone:'u203',glb:'assets/r2047/u203-portal-blue-remnant.glb',art:'assets/r1395/096-u203-portal-blue-remnant/',others:['이동문 공허잔영','입양기억 청람잔영','기계화 첫 기억 청람잔영'],eye:[8,18],turn:28,H:[1.45,1.75],float:.08,low:.3,flat:.62},
+require('../mob3d/lib.cjs')({round:'R2047',kind:'portalFrame',name:'이동문 청람잔영',zone:'u203',glb:'assets/r2047/u203-portal-blue-remnant.glb',art:'assets/r1395/096-u203-portal-blue-remnant/',others:['이동문 공허잔영','입양기억 청람잔영','기계화 첫 기억 청람잔영'],eye:[8,18],rim:true,turn:28,H:[1.45,1.75],float:.08,low:.3,flat:.62},
  ({M,dur,rest,range,mm,span,ok})=>{
   const z0=mm(rest,2)[0],D=span(rest,2);ok(D>.9,'앞뒤로 선 문');ok(!rest.some(p=>p[1]>.62&&p[1]<1.02&&p[2]>z0+D*.42&&p[2]<z0+D*.66),'문 가운데가 뚫림');
   ok(rest.filter(p=>p[1]>.62&&p[1]<1.02&&p[2]>z0+D*.66).length>30,'앞에 걸린 막');ok(rest.some(p=>p[1]>1.6),'위로 솟은 뿔');
