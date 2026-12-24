@@ -92,7 +92,7 @@ def z4():
     wall_(S,z,'toolshelf',(41,7.4),'w');obj(z,'s4_crowbar',46.6,5.4,pad=-.20);light(z,46.6,5.6,2.6,.44,BONE);obj(z,'s4_cone0',51.0,9.6,pad=-.04);obj(z,'s4_cone1',51.6,4.6,pad=-.04)
     # 복도 벽에 부풀어 오른 얼굴들
     n=0
-    for x in(5.8,24.6,31.4,37.8,53.6,57.6): n+=bool(H.wall('s4_facewall',(x,14),'n',maxd=2.6,hang=.12))
+    for x in(5.8,24.6,31.4,37.8,53.6,57.6): n+=bool(H.wall('s4_facewall%d'%(n%2),(x,14),'n',maxd=2.6,hang=.12))
     assert n>=4,n
     for x in(24.6,37.8,55.6): light(z,x,15.8,2.8,.26,RED)
     floorno(H,2,(8.6,14),'n');wall_(H,z,'exitlight',(59.6,14),'n',hang=2.5)
@@ -234,8 +234,8 @@ def z11():
     """13층 후원자: 결혼사진 속의 사내가 앉은 책상. 양쪽 유리통에는 거둬들인 능력이 층층이 담겼고, 탁자 위에는 이 탑의 모형이 있다"""
     z=Z(11);S=Slots(z,[(17.25,17.25,3.6),(56.25,56.25,1.7),(43.5,40.5,1.4),(34.5,30.75,1.4)]);H=Slots(z)
     p=wall_(S,z,'bigwedding',(17.2,3),'n');obj(z,'s4_bigdesk_n',p[0],p[1]+3.3,pad=-.06);obj(z,'s4_bosschair_s',p[0],p[1]+2.0,pad=-.06);light(z,p[0],p[1]+1.4,2.8,.46,BONE);light(z,p[0],p[1]+4.4,3.0,.44,WARM);mat_(z,'patroncarpet',p[0],p[1]+7.0,9.0,7.0)
-    for k,x,y in((0,10.2,6.8),(1,8.6,8.4),(2,24.2,6.8),(0,25.8,8.4)): obj(z,'s4_power%d'%k,x,y,pad=-.02)
-    for x,y in((9.6,8.0),(25.0,8.0)): light(z,x,y,2.8,.40,'#c9a2ff')
+    for k,x,y in((0,10.2,6.8),(1,8.6,8.4),(2,21.8,5.9),(0,25.4,7.0)): obj(z,'s4_power%d'%k,x,y,pad=-.02)
+    for x,y in((9.6,8.0),(23.7,7.2)): light(z,x,y,2.8,.40,'#c9a2ff')
     obj(z,'s4_chester0_e',7.4,13.2,pad=-.06);obj(z,'s4_chester1_w',11.0,13.4,pad=-.06);obj(z,'s4_towermodel',9.2,13.2,pad=-.06);light(z,9.3,13.4,2.8,.46,WARM)
     obj(z,'s4_chester0_w',27.0,13.2,pad=-.06);obj(z,'s4_chester1_e',23.4,13.4,pad=-.06)
     wall_(S,z,'capcabinet',(3,17.4),'w')
@@ -247,7 +247,7 @@ def z11():
 A.LC['#c9a2ff']=(.78,.60,1.0)
 def z12():
     """14층 벽 너머 신호: 아무 표식도 없는 시멘트 벽. 맨손으로 두드린 자국에서 물결처럼 번지는 신호를 따라간다"""
-    z=Z(12);C,R,L,at,en,ex,way=rooms(z);K=keepof(z,[(6,42,1.3)],1.2);S=Slots(z,K);H=Slots(z);busy={en,ex,16,23,32};lit=0;n=0
+    z=Z(12);C,R,L,at,en,ex,way=rooms(z);K=keepof(z,[(6,42,1.3)],1.2);S=Slots(z,K);H=Slots(z);busy={en,ex,16,23,32};lit=0;n=0;knocked=set()
     # 두드린 자리: 지름길을 따라 한 방 걸러 하나
     for j,i in enumerate(way[1::2]):
         x,y=R[i]['x'],R[i]['y'];p=None
@@ -255,12 +255,14 @@ def z12():
             p=H.wall('s4_knock%d'%(j%2),near,sd,maxd=3.2,hang=.52,room=(x,y,6,6))
             if p: break
         if p:
-            n+=1;q=(p[0],y+1.6) if sd=='n' else (x+1.6,p[1]);z.decal(D+'knockring.webp',max(x,q[0]-2.0),max(y,q[1]-2.0),max(x,q[0]-2.0)+4.0,max(y,q[1]-2.0)+4.0)
+            n+=1;knocked.add(i);q=(p[0],y+1.6) if sd=='n' else (x+1.6,p[1]);z.decal(D+'knockring.webp',max(x,q[0]-2.0),max(y,q[1]-2.0),max(x,q[0]-2.0)+4.0,max(y,q[1]-2.0)+4.0)
             if lit<8: light(z,*q,2.5,.34,BONE);lit+=1
     assert n>=7,n
     KIND=('cement','lamp','rebar','pipe','mix','door','reel','lamp')
     for j,i in enumerate(k for k in range(len(R)) if k not in busy):
         x,y=R[i]['x'],R[i]['y'];k=KIND[(j*3+j//8)%8]
+        if i in knocked and k in('pipe','door'): k='cement' if k=='pipe' else 'reel'   # 두드린 벽 곁에는 배관·문을 달지 않는다(자국이 깃발처럼 보였다)
+        elif k=='reel' and j%2: k='pipe'
         if k=='cement': obj(z,'s4_cement',x+4.4,y+1.6,pad=-.12)
         elif k=='lamp':
             f='sewn'[j%4];obj(z,'s4_worklamp%d_%s'%(j%2,f),x+4.5,y+4.4,pad=-.04)
@@ -281,7 +283,7 @@ def z13():
     for i in range(9):
         a=math.radians(100+i*40+(i%2)*7);r=16.6+1.6*(i%3);x,y=cx+r*math.cos(a),30.5+r*math.sin(a)
         if math.hypot(x-52,y-52)<6.5 or math.hypot(x-30.2,y-5.8)<5: continue
-        b='s4_firebox' if i%3 else 's4_charbeam%d'%(i//3%2);obj(z,b,x,y,pad=-.06);z.decal('assets/r1620/decal/embers.webp',x-1.8,y-1.4,x+1.8,y+1.6,**({'flip':1} if i%2 else {}));flame(z,1 if i%3 else 2,x,y+.05,up=.28 if i%3 else .34,sort=.15,q=i);light(z,x,y+.6,3.0,.40,FIRE)
+        b='s4_firebox' if i%3 else 's4_charbeam%d'%(i//3%2);obj(z,b,x,y,pad=-.06);z.decal('assets/r1620/decal/embers.webp',x-1.8,y-1.4,x+1.8,y+1.6,**({'flip':1} if i%2 else {}));flame(z,1 if i%3 else 2,x,y+.05,up=.28 if i%3 else .16,sort=.15,q=i);light(z,x,y+.6,3.0,.40,FIRE)
     wall_(Slots(z),z,'burniron',(30.4,3),'n')
     for d in(-1.6,1.6): flame(z,1,30.2+d,4.35,up=.0,sort=.2,q=int(d>0)*3)
     light(z,30.2,5.4,3.6,.46,FIRE)
