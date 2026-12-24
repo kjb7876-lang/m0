@@ -1,0 +1,39 @@
+ok   벽: 복제해 다시 덧칠해도 글이 같다(원인 확인)
+FAIL 벽: 글이 같으면 셰이더 이름도 같다 {"a":"');\n   }\n  }|storyworld-sight24-physical|r451|r1055|r89-wall","c":"ragment>');\n   }\n  }|storyworld-sight24-physical|r451|r1055|r89-wall|r451|r1055|r451|r1055"}
+ok   벽: 복제본도 덧칠의 균일값을 모두 받는다
+ok   바닥: 복제해 다시 덧칠해도 글이 같다(원인 확인)
+FAIL 바닥: 글이 같으면 셰이더 이름도 같다 {"a":");\n   }\n  }|storyworld-sight24-physical|r451|r1055|r89-floor","c":"storyworld-sight24-physical|r451|r1055|r89-floor|r451|r1055|r89-floor|r451|r1055|r89-floor"}
+ok   바닥: 복제본도 덧칠의 균일값을 모두 받는다
+ok   벽면까지: 복제해 다시 덧칠해도 글이 같다(원인 확인)
+FAIL 벽면까지: 글이 같으면 셰이더 이름도 같다 {"a":"world-sight24-physical|r451|r1055|surface-r435:wall|r89-wall","c":":wall|r89-wall|surface-r435:wall|r89-wall|r451|r1055|surface-r435:wall|r89-wall|r451|r1055"}
+ok   벽면까지: 복제본도 덧칠의 균일값을 모두 받는다
+ok   세운 판: 복제해 다시 덧칠해도 글이 같다(원인 확인)
+FAIL 세운 판: 글이 같으면 셰이더 이름도 같다 {"a":".a);inject(shader);}|storyworld-sight24-physical|r451b|r1055","c":"hader,...a);inject(shader);}|storyworld-sight24-physical|r451b|r1055|r451|r1055|r451|r1055"}
+ok   세운 판: 복제본도 덧칠의 균일값을 모두 받는다
+ok   숲 덩어리: 복제해 다시 덧칠해도 글이 같다(원인 확인)
+FAIL 숲 덩어리: 글이 같으면 셰이더 이름도 같다 {"a":".a);inject(shader);}|storyworld-sight24-physical|r451g|r1055","c":"der,...a);inject(shader);}|storyworld-sight24-physical|r451g|r1055|r451g|r1055|r451g|r1055"}
+ok   숲 덩어리: 복제본도 덧칠의 균일값을 모두 받는다
+FAIL 판 그림(Sprite)도 같다
+ok   덧칠이 다르면 이름도 다르다(11가지)
+ok   원래 함수 글 속에 같은 낱말이 있어도 덧칠 이름을 빠뜨리지 않는다
+ok   무작위 4000가지에서 이름이 같으면 글도 늘 같다
+FAIL 무작위에서 덧칠마다 이름이 한 번씩만 붙는다 ["sprite","ink","복제","복제","ink","ink","ink","복제","light","ink"]
+FAIL 덧칠 이름의 가짓수가 셰이더 글의 가짓수와 같다 {"tails":1527,"texts":655,"names":1933}
+FAIL 세계 층을 그리기 직전에 수묵 덧칠을 먼저 마저 붙인다 []
+ok   새 재질 셋을 한꺼번에 시작한다
+FAIL 세계 층이 아닌 카메라에서는 덧칠을 훑지 않는다
+ok   바뀐 것이 없으면 다시 시작하지 않는다
+ok   덧칠 없이 version 만 오르는 재질(양면 반투명은 그릴 때마다 오름)로는 시작하지 않는다
+FAIL 덧칠로 바뀐 재질 둘도 한꺼번에 시작한다 1
+FAIL 한 번 시작한 것은 되풀이하지 않는다
+FAIL 하나만 바뀌면 원래 길에 맡긴다
+FAIL 덧칠이 실패해도 그리기는 이어진다
+ok   수묵 오버레이가 없어도 된다
+FAIL 수묵 오버레이가 patchNow 를 내어 준다
+ok   local-light-r451.js 실행본이 원본과 같다
+ok   ink-wash-r1055.js 실행본이 원본과 같다
+ok   world-retro-r89.js 실행본이 원본과 같다
+ok   surface-r435.js 실행본이 원본과 같다
+ok   shader-batch-r1534.js 실행본이 원본과 같다
+ok   CI 가 이 검사를 돌린다
+23/38 통과

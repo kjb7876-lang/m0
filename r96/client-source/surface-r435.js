@@ -73,7 +73,7 @@ function install(m,role){
    shader.fragmentShader='uniform float r435On;uniform float r435Floor;uniform float r435Wall;uniform float r435Knee;uniform vec3 r435Grime;varying vec3 vR435W;varying float vR435Top;varying float vR435N;\n'+NOISE+shader.fragmentShader.replace(end,end+'\n'+fragFor(state.role));/* 디더링 뒤 = R323 명도 보정 뒤(누가 먼저 걸든 순서 같음) */
    stats.compiles++;}catch(e){fail(e);}};
  if(previous)for(const k of Object.keys(previous))m.onBeforeCompile[k]=previous[k];
- m.customProgramCacheKey=function(){return(previousKey?.call(this)||'')+'|surface-r435:'+state.role;};
+ m.customProgramCacheKey=function(){const k=previousKey?.call(this)||'';return k.includes('|surface-r435:',k.lastIndexOf('}')+1)?k:k+'|surface-r435:'+state.role;};/* R1713: 복제한 재질에 이미 붙은 이름은 다시 붙이지 않는다 */
  m.needsUpdate=true;}
 let lastRoom='';
 function sync(r){try{stats.frames++;
