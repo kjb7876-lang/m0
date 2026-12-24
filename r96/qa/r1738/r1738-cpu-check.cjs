@@ -33,4 +33,13 @@ ok(run(()=>P.padDown(I(),'pause',1)===false&&P.padDown(I(),'없음',1)===false&&
 // ④ 안내 글
 ok(!/3 으로 다시 켭니다/.test(src),'보스 고정이 풀릴 때 옛 숫자(3)를 안내하지 않는다');
 ok(/body:has\(#r1487Card\) #r1477Return\{visibility:hidden\}/.test(src),'좁은 화면에서 귀환 단추가 고르기 창을 덮지 않는다');
+// ⑤ 심사 권고(8.33): 재사용 대기가 보인다(남은 초 숫자 + 금빛 윗선 + 흐려짐), 스킬 그림, 고르기 창 글, 낮은 화면의 고정 단추 간격
+const near=(v,L)=>L.some(([a,b])=>v===a+'|'+b);
+for(const [cd,full,h,t] of [[3.2,6,'53%','4'],[1.01,6,'17%','2'],[1,6,'17%',''],[.4,1.1,'36%',''],[0,6,'0',''],[-1,6,'0',''],[NaN,6,'0',''],[undefined,6,'0',''],[20,6,'100%','20']])ok(run(()=>{const r=P.cdView(cd,full);return r.h+'|'+r.n;})===h+'|'+t,'재사용 표시 '+cd+'/'+full,run(()=>P.cdView(cd,full)));
+ok(run(()=>PAD.every(q=>typeof P.PAD_ICON[q[0]]==='string'))===true,'단추마다 본편 스킬 그림을 짝지었다');
+ok(/\.r87-touch button\.cd em\{border-top:2px solid/.test(src)&&/\.r87-touch button\.cd b\{opacity:/.test(src),'대기 덮개에 윗선이 있고 글씨도 흐려진다');
+ok(/isTouch\(\)\?'화면 단추':'숫자키·마우스'/.test(src)&&!/공격·스킬·회피 단추, 메뉴/.test(src),'고르기 창: 터치면 화면 단추로 안내한다');
+ok(PAD.some(q=>q[0]==='skill'&&q[1]==='고유기술'),'본편과 같은 이름(고유 기술)');
+{const m=/@media\(max-height:340px\)\{#r1487Hud \.r87-touch \.tops button\{top:(\d+)px;height:(\d+)px\}#r1487Hud \.r87-touch \.tops button\+button\{top:(\d+)px\}\}/.exec(src)||[],end=+m[3]+ +m[2],h=320-38;
+ ok(end>0&&+m[2]>=40&&PAD.every(q=>{const r=14+q[2]-q[4]/2,t=h-14-q[3]-q[4]/2;return r>=62||t-end>=10;}),'568x320: 고정 단추와 EGO·공명 사이 10 이상',end);}
 console.log((bad?'FAIL ':'PASS ')+(n-bad)+'/'+n);process.exit(bad?1:0);

@@ -135,6 +135,24 @@ if(src){const S=W().w.window.__STORYWORLD_REGION_SCORE_R1670__,NODES=Object.entr
   {const far=go(x=>x<45?.3:0);ok('벽: 앞쪽이 모두 벽이면 더 가서라도 빈 자리를 찾는다',far.x>=45&&far.sunk===0,far);}
   {const v=go((x,y)=>y>0?.4:.1);ok('벽: 어디나 벽이면 가장 덜 묻히는 쪽에라도 선다',!!v&&v.y<0&&v.sunk===.1,v);}
   const S=plate(3);ok('벽: 그림 판은 키가 클수록 뒤(-x-y)로 눕고 높이는 키의 0.87배를 넘지 않는다',S.length===140&&S.every(([a,b,z])=>z>0&&z<=3*.87&&Math.abs(a+b+z/Math.sqrt(3)*Math.SQRT2)<1e-9),S.slice(0,2));}
+ /* R1680: 앞벽(화면 아래쪽)에 가려 이름표만 뜨던 장치. 가린 비율(veiled)을 물어 보이는 자리를 고른다 */
+ {const {trail,pick}=W({zone:'dist03',scripts:[PRESS,FILE]}).N.pure,way=trail([{x:0,y:0},{x:60,y:0}]),o={free:()=>true,open:()=>true},goal={x:60,y:0},base=pick(way,goal,o),go=(f,q={})=>pick(way,goal,{...o,...q,veiled:f});
+  ok('앞벽: 가리는 쪽을 비켜 보이는 쪽에 선다',base.y>0&&go((x,y)=>y>0?.7:0).y<0&&go((x,y)=>y>0?0:.7).y>0,[base,go((x,y)=>y>0?.7:0)]);
+  {const v=go(()=>.1),n=go((x,y)=>x===base.x&&y===base.y?.1:0);ok('앞벽: 열에 하나까지 가리는 것은 예전 자리 그대로',v.x===base.x&&v.y===base.y&&n.x===base.x&&n.y===base.y,[base,v,n]);}
+  {const v=go(x=>x<30?.6:0);ok('앞벽: 곁이 모두 가리면 길을 따라 더 가서 보이는 자리를 찾는다',v.x>=30&&v.x<34,v);}
+  {const v=go((x,y)=>y>0?.9:.5);ok('앞벽: 어디나 가리면 덜 가리는 쪽에라도 선다',!!v&&v.y<0,v);}
+  {const v=go((x,y)=>y>0?.7:0,{sunk:(x,y)=>y>0?0:.3});ok('앞벽: 보이는 쪽이 벽에 묻히는 자리면 묻히지 않는 쪽을 지킨다',v.sunk===0,v);}
+  {const foes=[{x:base.x+20,y:0}],a=pick(way,goal,{...o,foes}),v=go(x=>x<base.x+15?.9:0,{foes});ok('앞벽: 보이려고 잠든 적 코앞(5칸)까지 다가가지 않는다',Math.hypot(v.x-foes[0].x,v.y)>=5,[a,v]);}
+  {let n=0;go(()=>{n++;return .6;});ok('앞벽: 자리마다 묻지 않고 이길 만한 자리만 묻는다',n>0&&n<=160,n);}
+  {const v=go(()=>NaN);ok('앞벽: 잴 수 없으면 예전 자리 그대로',v&&v.x===base.x&&v.y===base.y,v);}
+  {let n=0;const v=go(()=>{n++;return 1;});ok('앞벽: 모두 다 가려도 자리는 나온다(장치가 사라지지 않는다)',!!v&&v.x===base.x&&v.y===base.y&&n<=160,[v,n]);}}
+ /* R1680: 새 맵 조형물(R1740)은 그림 테두리를 알므로 실제로 겹치는 넓이로 센다. 화면 dx=(x-y)*32, dy=(x+y)*16 */
+ {const {veil}=W({zone:'dist03',scripts:[PRESS,FILE]}).N.pure,at=(dx,dy,o)=>({x:dx/64+dy/32,y:dy/32-dx/64,h:80,up:0,box:[30,30],...o}),v=(dx,dy,o,half=44,reach=120)=>veil(0,0,[at(dx,dy,o)],half,reach);
+  ok('겹침: 테두리가 닿지 않으면 0(폭이 좁은 물건은 가까워도 된다)',v(60,20)===0&&v(-60,20)===0&&v(0,-125,{box:[30,30]})===0,[v(60,20),v(-60,20),v(0,-125)]);
+  ok('겹침: 앞에서 장치를 넷에 하나 넘게 가리면 3, 조금이면 그만큼만',v(0,20)===3&&v(48,20)>0&&v(48,20)<1,[v(0,20),v(48,20)]);
+  ok('겹침: 뒤에 선 물건을 넷에 하나 넘게 덮으면 3, 끝만 스치면 1 아래',v(0,-30)===3&&v(0,-110)>0&&v(0,-110)<1,[v(0,-30),v(0,-110)]);
+  ok('겹침: 매달린 것은 떠 있는 만큼 위로 본다',v(0,20,{up:200})===0&&v(0,20,{up:0})===3,[v(0,20,{up:200})]);
+  const low=(dy,h)=>veil(0,0,[{x:dy/32,y:dy/32,h}],44,104);ok('겹침: 낮은 물건(60px 아래)은 뒤에 설 때만 센다',low(20,40)===0&&low(-40,40)===1&&low(20,80)===2,[low(20,40),low(-40,40),low(20,80)]);}
  {const g=enter('dist00',{squads:[[50,30],[30,30],[30,20],[40,44],[60,12]]});const p0=g.calls().path;g.hero(75,30);g.go(20);ok('성능: 놓은 뒤에는 길 찾기를 하지 않는다',g.calls().path-p0===0,g.calls().path-p0);ok('조형물에 순환 참조를 달지 않는다',JSON.stringify(g.run('room.props')).length>20);}
  /* R1679 심사 권고: 가는 금기둥의 그림자가 여러 개로 갈라져 밑동에서 떨어지고, 잘린 기둥에는 그림자가 없었다 → 장치는 밑동에 붙은 한 장짜리 그림자를 쓴다(prop-shadow-r329) */
  {ok('그림자: 장치는 한 장짜리 바닥 그림자를 청한다',enter('dist03').dev()[0]?.oneShadow===true);
