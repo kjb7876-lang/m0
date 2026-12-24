@@ -38634,38 +38634,38 @@
     },
     {
       "path": "assets/r2013/ep1b06-banknote-blade.glb",
-      "bytes": 482040,
-      "sha256": "45e7464e6aedd51562c364826fc158f72f2530aa188adb3c0f5de4c1770d53cf"
+      "bytes": 500636,
+      "sha256": "2418b4c948f990ed748ad24be5396ba860b8b7696e537f41cea37f54379f903a"
     },
     {
       "path": "assets/r2014/ep1b06-stuffed-fox-demon.glb",
-      "bytes": 434952,
-      "sha256": "a8941e43642284e7c88d89e35f4155468fdad6c62a12d5b5b3654ecf5eea5753"
+      "bytes": 439580,
+      "sha256": "d6a9343ded636eb16da873db69293a9e22b99a8b2be1322ba04f006fd2b4c67e"
     },
     {
       "path": "assets/r2015/ep1b06-all-backs-coin.glb",
-      "bytes": 227492,
-      "sha256": "d1211d9772c50da7c30a823958756d4c1288fe9925140f2af78e9473b9f2a291"
+      "bytes": 215564,
+      "sha256": "c7d79d25726c83a909266cc4ecae9bca466958c92b00f7505abe134128083cd6"
     },
     {
       "path": "assets/r2016/ep1b06b-hedgehog-spike-candy.glb",
-      "bytes": 442728,
-      "sha256": "6786a454fad6f58b2143493cd8dd07ec1e3e55d425bc771c1ae88b2a7020b5be"
+      "bytes": 439348,
+      "sha256": "fccf5d2d3e709804d7dde2ef1492905cc2edfa0f2d32f896acd37f647cf6893e"
     },
     {
       "path": "assets/r2017/ep1b06b-blizzard-fox-demon.glb",
-      "bytes": 503148,
-      "sha256": "dba697d0901509eb0fa656f0c3155c0066f6816aaf3cb6ac72414b980d68467b"
+      "bytes": 485784,
+      "sha256": "5759bd7f01f539b35b4f4c6b3c0e9dbbbea0f0a8dec220b2936d5e5214c178fe"
     },
     {
       "path": "assets/r2018/ep1b06b-old-toy-yoyo.glb",
-      "bytes": 269016,
-      "sha256": "8187d8b539b78927ee25814ae201260212708505dc6b90ba66e5f85505cb4af6"
+      "bytes": 261652,
+      "sha256": "2c5b064dc014d7205dc8d3539408bbcb1478ac2378e1024881bd4214280243ce"
     },
     {
       "path": "assets/r2019/ep1b07-wolf-in-flames.glb",
-      "bytes": 667060,
-      "sha256": "e8c55d07b734337ee154a909d27ff17aa88a21a03291820e7ecedf5e1e72ab9d"
+      "bytes": 690752,
+      "sha256": "f189ade12f54b99411653a2bf0ee27cf6dc03a7d4c29a1e3db82902968ac2c13"
     },
     {
       "path": "assets/r2020/ep1b07-dragon-in-flames.glb",
@@ -38674,8 +38674,8 @@
     },
     {
       "path": "assets/r2021/ep1b07-dog-and-wolf-hour.glb",
-      "bytes": 525224,
-      "sha256": "926482716071c9488e68561f19ffb9d1df053f093a8f2304e32cbc4403a850dd"
+      "bytes": 526408,
+      "sha256": "8a881adfcfd5542e02494d04748b7da1c1038776cf817f02496da234d451b74a"
     },
     {
       "path": "assets/r2022/ep1b07-wrath-hound.glb",
@@ -93409,7 +93409,7 @@
     }
   ],
   "fileCount": 18681,
-  "totalBytes": 2548855811,
+  "totalBytes": 2548863875,
   "webHTMLSha256": "8277ebb5fb8a7a0e22caad6475dea0bff37fbd8b5834b89fec2c4384585028e5",
   "largest": [
     {
