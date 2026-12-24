@@ -8,7 +8,7 @@ from voxao import vox_ao
 t0=time.time();rs=np.random.RandomState(85);PX=.00263;DG=np.pi/180;T_=pickle.load(open('/tmp/s85/tex.pkl','rb'));V3=lambda *a:np.array(a,float)
 # ================= 뼈대 =================
 R=Rig();R.add('root',(0,0,0),(0,.2,0));R.add('hip',(0,1.25,0),(0,1.4,0),'root');R.add('chest',(0,1.37,0),(0,1.62,0),'hip');R.add('neck',(0,1.69,.0),(0,1.84,0),'chest');R.add('head',(0,1.84,.01),(0,2.25,.01),'neck');R.add('skirt',(0,1.25,0),(0,1.08,0),'hip')
-K=14;PF=np.array([(.140,1.305),(.19,1.288),(.295,1.235),(.435,1.135),(.59,.985),(.745,.785),(.868,.555),(.948,.32),(.985,.13),(.985,.0)]);_t=np.linspace(0,len(PF)-1,400);_c=cat(PF,_t);_s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(_c,axis=0),axis=1))];SM=_s[-1]
+K=14;PF=np.array([(.140,1.305),(.19,1.288),(.295,1.235),(.435,1.135),(.59,.985),(.745,.785),(.868,.555),(.948,.32),(.985,.13),(.985,.0)]);PF[:,0]*=1-.08*np.clip((PF[:,0]-.25)/.5,0,1);_t=np.linspace(0,len(PF)-1,400);_c=cat(PF,_t);_s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(_c,axis=0),axis=1))];SM=_s[-1]
 def prof(s):
     s=np.clip(np.asarray(s,float),0,SM);r=np.interp(s,_s,_c[:,0]);y=np.interp(s,_s,_c[:,1]);d=.03;tr=np.interp(np.clip(s+d,0,SM),_s,_c[:,0])-np.interp(np.clip(s-d,0,SM),_s,_c[:,0]);ty=np.interp(np.clip(s+d,0,SM),_s,_c[:,1])-np.interp(np.clip(s-d,0,SM),_s,_c[:,1]);l=np.hypot(tr,ty);return r,y,-ty/l,tr/l
 def sk(phi,s,off=0.):
@@ -30,7 +30,8 @@ at=Atlas(2048,2048,3)
 def cream(c,to,k=1.):l=(c@np.array([.3,.59,.11]))[...,None]/140.;return np.clip(np.array(to,float)*l**k,0,255)
 c,m=T_['rbS'];T_['tpC']=(cream(c,(206,182,154),.55),m);T_['tpO']=(cream(c,(112,106,80),.6),m)
 c,m=T_['capeS'];T_['capeS']=(c[:,56:],m[:,56:]);c,m=T_['slv'];T_['slv']=(c[:,3:90],m[:,3:90])
-c,m=T_['bod'];T_['bod']=(c[:46,:36],m[:46,:36])
+bdH,bdW=96,84;bdX=(np.arange(bdW)+.5)/bdW*6%1;bdP=np.interp(bdX,[0,.07,.16,.55,.93,1],[.62,.74,1.03,1.05,.93,.62]);bdC=np.array([232,214,190.])[None,None]*bdP[None,:,None]*np.interp(np.linspace(0,1,bdH),[0,.35,.7,1],[.80,.95,1.02,.92])[:,None,None]
+bdC=bdC+bdP[None,:,None]*np.random.RandomState(4).normal(0,2.2,(bdH,1,1));T_['bod']=(np.clip(bdC,0,255).astype(np.float32),np.ones((bdH,bdW),np.float32))   # 블라우스 몸통: 원화처럼 잔주름 잡은 크림색 천
 for n in ('la','lb','lc','lf','lh','li','lk'):
     c,m=T_[n];g=c@np.array([.3,.59,.11]);k=np.interp(np.linspace(0,1,len(c)),[0,.25,1],[1.30,1.12,1.02])[:,None,None];red=np.clip((c[...,0]-c[...,1]-8)/26,0,1)[...,None];c=c*k*(1-red)+(c*np.array([1.45,.95,.85]))*red;T_[n]=(np.clip(c*np.array([.98,1.03,.92]),0,255),m)
     h,w=m.shape;x=np.linspace(-1,1,w)[None];T_[n]=(np.clip(T_[n][0]*(1+.16*np.sign(-x)[...,None]*np.clip(np.abs(x)*6,0,1)[...,None]),0,255),m)
@@ -97,7 +98,7 @@ X_=V3(1,0,0);Z_=V3(0,0,1);n0=M.n
 def lof(tex,rings,W,nu=20,nv=None,sh=1.,tag='',**k):
     a=M.n;loft(M,at,tex,rings,W,nu,nv,(1,1,1),k.pop('gloss',0.),tag=tag,**k);SH.append(np.full(M.n-a,float(sh)))
 bw=lambda y0,y1:(lambda v:(lambda t:{'hip':1-t,'chest':t})(sm(y0+(y1-y0)*v,1.29,1.48)))
-lof('bod',[(V3(0,1.67,0),.135,.105,X_,Z_),(V3(0,1.58,.004),.178,.130,X_,Z_),(V3(0,1.48,.008),.166,.132,X_,Z_),(V3(0,1.38,.002),.136,.112,X_,Z_),(V3(0,1.27,0),.138,.118,X_,Z_)],bw(1.67,1.27),20,8,.90,'bod',mirror='tri')
+lof('bod',[(V3(0,1.67,0),.135,.105,X_,Z_),(V3(0,1.58,.004),.178,.130,X_,Z_),(V3(0,1.48,.008),.166,.132,X_,Z_),(V3(0,1.38,.002),.136,.112,X_,Z_),(V3(0,1.27,0),.138,.118,X_,Z_)],bw(1.67,1.27),24,8,1.12,'bod',mirror='tri')
 lof('sashS',[(V3(0,1.405,0),.147,.122,X_,Z_),(V3(0,1.36,0),.150,.126,X_,Z_),(V3(0,1.31,0),.156,.133,X_,Z_),(V3(0,1.262,0),.176,.152,X_,Z_)],bw(1.405,1.262),24,5,1.02,'sash',mirror='tri',gloss=.02)
 # 목덧옷(주름 잡은 케이프): 앞이 살짝 벌어지고 단에 주름 장식
 def cape():
@@ -118,8 +119,9 @@ def sleeve(l):
     for c,t,r in zip(C,d,ra):x=nz(np.cross(t,Z_));x=x*np.sign(x[0]*1.) if abs(x[0])>1e-6 else x;f=nz(np.cross(x,t));f=f*np.sign(f[2]);rg.append((c,r,r*.94,x,f))
     def W(v):e=sm(v,.34,.66);z=sm(v,.93,1.0)*.35;return {f's{l}0':(1-e)*(1-z),f's{l}1':e*(1-z),f's{l}2':z}
     lof('slv',rg,W,18,15,1.05,'slv',mirror='sin',disp=lambda th,v:1+.035*np.cos(th*7+v*3)*np.sin(np.clip(v,0,1)*np.pi))
-    a,b=J[2],J[3];t=nz(b-a);x=nz(np.cross(t,Z_));x=x*np.sign(x[0]);f=nz(np.cross(x,t));f=f*np.sign(f[2]);rg=lambda k,o:[(a+t*y,r*k+o,r*k*.92+o,x,f) for y,r in ((-.004,.040),(.030,.050),(.070,.070),(.118,.094))];w={f's{l}2':1.}
-    lof('cuff',rg(1,0),w,22,6,1.06,'cuf',mirror='fold',disp=lambda th,v:1+.10*np.cos(th*8+1)*v**1.4);lof('cuff',rg(.97,-.004),w,22,5,.26,'cufin',mirror='fold',flip=True,disp=lambda th,v:1+.10*np.cos(th*8+1)*v**1.4)
+    a,b=J[2],J[3];t=nz(b-a);x=nz(np.cross(t,Z_));x=x*np.sign(x[0]);f=nz(np.cross(x,t));f=f*np.sign(f[2]);rg=lambda k,o:[(a+t*y,r*k+o,r*k*.92+o,x,f) for y,r in ((-.004,.040),(.030,.052),(.074,.066),(.112,.074))];w={f's{l}2':1.}
+    lof('cuff',rg(1,0),w,22,6,1.06,'cuf',mirror='fold',disp=lambda th,v:1+.10*np.cos(th*8+1)*v**1.4);lof('rbP',rg(.97,-.004),w,22,5,.62,'cufin',mirror='tri',flip=True,disp=lambda th,v:1+.10*np.cos(th*8+1)*v**1.4)
+    lof('rbP',[(a+t*y,r,r*.92,x,f) for y,r in ((.088,.004),(.074,.040),(.066,.064))],w,16,3,.80,'cufin',mirror='tri')
     lof('rbP',[(a+t*y,r,r*.95,x,f) for y,r in ((-.022,.047),(-.004,.050),(.014,.047))],w,14,3,1.05,'rib',mirror='tri')
     # 소맷부리 리본(바깥 앞쪽)
     n=nz(f*.8+x*q*.6);u=nz(np.cross(t,n));tx='bowL' if l=='R' else 'bowR';m=T_[tx][1];h9,w9=m.shape;C=np.array([a+n*.054-t*.045,a+n*.066-t*.005,a+n*.070+t*.05,a+n*.082+t*.105]);nn=n
@@ -129,7 +131,7 @@ def card9(tex,C,X,Nn,width,W,tag,nc=3,sh=1.08,gloss=0.,bulge=.06):
 sleeve('L');sleeve('R')
 # 목: 붉은 띠와 매듭
 lof('rbP',[(V3(0,1.764,0),.074,.070,X_,Z_),(V3(0,1.742,0),.080,.076,X_,Z_),(V3(0,1.716,0),.079,.075,X_,Z_)],{'neck':.6,'chest':.4},18,3,1.0,'rib',mirror='tri')
-lof('bod',[(V3(0,1.90,0),.060,.058,X_,Z_),(V3(0,1.75,0),.068,.064,X_,Z_)],{'neck':1.},12,3,.5,'nk',mirror='tri')
+lof('lk',[(V3(0,2.06,.01),.190,.180,X_,Z_),(V3(0,1.95,.005),.135,.128,X_,Z_),(V3(0,1.86,0),.098,.093,X_,Z_),(V3(0,1.75,0),.072,.068,X_,Z_)],lambda v:{'head':1-sm(v,.25,.75),'neck':sm(v,.25,.75)},16,6,.62,'nk',mirror='tri',disp=lambda th,v:1+.07*np.cos(th*8+v*2))
 m=T_['nb'][1];C=np.array([(-.022,1.766,.088),(-.024,1.728,.106),(-.026,1.660,.172),(-.028,1.580,.222)]);card9('nb',C,X_,nz(V3(0,.45,1)),m.shape[1]*PX*1.12,[{'chest':.6,'neck':.4},{'chest':.8,'neck':.2},{'chest':1.},{'chest':1.}],'bow')
 # ================= 등 뒤 큰 리본 =================
 R.add('bw',(0,1.35,-.135),(0,1.35,-.24),'hip')
@@ -156,7 +158,7 @@ def bowback():
     lof('rbP',[(k0+V3(0,.052,.0),.034,.030,X_,V3(0,0,-1)),(k0+V3(0,.026,-.012),.047,.042,X_,V3(0,0,-1)),(k0+V3(0,-.026,-.012),.047,.042,X_,V3(0,0,-1)),(k0+V3(0,-.052,.0),.034,.030,X_,V3(0,0,-1))],{'bw':1.},12,5,.95,'knot',mirror='tri',caps=(.004,.004))
 bowback()
 # ================= 꽃다발 머리 =================
-CEN=V3(0,2.285,.02);RAD=V3(.545,.455,.430);RK=1.36
+CEN=V3(0,2.285,.02);RAD=V3(.545,.460,.520);RK=1.36
 GR=dict(f=(V3(0,.05,1)),l=V3(1,0,.1),r=V3(-1,0,.1),b=V3(0,.05,-1),t=V3(0,1,.0))
 for g,d in GR.items():d=nz(d);R.add('g'+g,CEN+d*RAD*.35,CEN+d*RAD,'head')
 def hw(d,k=.75):
@@ -169,14 +171,14 @@ def rose(tex,d,k=1.06,push=.90,dep=.42,tw=0.,sh=1.,gloss=.0):
     F=[(0,1+i,1+(i+1)%ns) for i in range(ns)]
     for j in range(len(rr)-2):
         for i in range(ns):q=1+j*ns+i;q2=1+j*ns+(i+1)%ns;F+=[(q,q+ns,q2),(q2,q+ns,q2+ns)]
-    P=np.array(P);F,N=orient(P,np.array(F),np.repeat(n[None],len(P),0));add(P,F,np.array(U),[hw(d)]*len(P),nz(N*.8+n*.2),sh,gloss,'rose');RO.append((d,(a/RAD[0]+b/RAD[1])/2))
+    P=np.array(P);F,N=orient(P,np.array(F),np.repeat(n[None],len(P),0));wh=tex in('c9','c10','p9');e9=np.r_[1.0,np.repeat([(1.0,.97,.80,.42),(.98,.90,.66,.34)][wh],ns)];add(P,F,np.array(U),[hw(d)]*len(P),nz(N*.8+n*.2),sh*e9,gloss,'rose');RO.append((d,(a/RAD[0]+b/RAD[1])/2))
 def dr(dx,dy,z=1):
     x,y=dx/196,dy/176;q=1-x*x-y*y;l=math.hypot(x,y)
     if q<.02:x,y=x/l*.99,y/l*.99;q=.02
     return V3(x,y,z*math.sqrt(q))
-for t,dx,dy,k in (('r1',5,88,1.10),('c10',-100,62,1.22),('r7',-150,-8,1.10),('r8',-24,-2,1.12),('c9',66,-2,1.12),('c10',-92,-52,1.12),('r12',12,-88,1.08),('r11',138,-46,1.14),('r13',-112,-108,1.12),('p9',98,-118,.88)):rose(t,dr(dx,dy),k)
-for t,dx,dy,k in (('r12',-18,84,1.08),('c9',96,58,1.12),('r7',150,-10,1.10),('r8',28,-4,1.12),('p9',-62,2,1.12),('c10',88,-58,1.14),('r1',-6,-90,1.05),('r11',-138,-48,1.14),('r8',-118,56,.98),('r13',116,-112,1.12)):rose(t,dr(dx,dy,-1),k)
-for t,d,k in (('c10',V3(.95,.50,.26),1.04),('r8',V3(.985,.06,-.16),1.12),('c9',V3(.93,-.46,.24),1.06),('p9',V3(.90,.52,-.44),1.0),('c10',V3(.92,-.50,-.42),1.0),('c9',V3(-.95,.50,.26),1.04),('r8',V3(-.985,.06,-.16),1.12),('c10',V3(-.93,-.46,.24),1.06),('p9',V3(-.90,.52,-.44),1.0),('c10',V3(-.92,-.50,-.42),1.0),('r8',V3(.80,-.90,.10),.92),('r8',V3(-.80,-.90,-.10),.92),('p9',V3(.22,1,-.02),1.0),('r12',V3(-.46,.95,.06),.90),('r8',V3(.62,.80,-.40),.95)):rose(t,d,k,.90)
+for t,dx,dy,k in (('r1',5,88,1.10),('c10',-100,62,1.22),('r7',-150,-8,1.10),('r8',-24,-2,1.12),('c9',66,-2,1.12),('r12',-92,-52,1.12),('c10',14,-90,1.06),('r11',138,-46,1.14),('r13',-112,-108,1.12),('p9',98,-118,.88)):rose(t,dr(dx,dy),k)
+for t,dx,dy,k in (('r12',-18,84,1.08),('c9',96,58,1.12),('r7',150,-10,1.10),('r8',28,-4,1.12),('r11',-62,2,1.12),('c10',88,-58,1.14),('r1',-6,-90,1.05),('r11',-138,-48,1.14),('r8',-118,56,.98),('r13',116,-112,1.12)):rose(t,dr(dx,dy,-1),k)
+for t,d,k in (('c10',V3(.93,.52,.30),1.04),('r8',V3(.985,.02,-.10),1.12),('r12',V3(.93,-.48,.30),1.06),('r11',V3(.90,.50,-.50),1.0),('c9',V3(.90,-.54,-.46),1.0),('r11',V3(-.93,.52,.30),1.04),('c9',V3(-.985,.02,-.10),1.12),('r12',V3(-.93,-.48,.30),1.06),('r8',V3(-.90,.50,-.50),1.0),('p9',V3(-.90,-.54,-.46),1.0),('r8',V3(.80,-.90,.10),.92),('r8',V3(-.80,-.90,-.10),.92),('p9',V3(.22,1,-.02),1.0),('r12',V3(-.46,.95,.06),.90),('r8',V3(.62,.80,-.40),.95)):rose(t,d,k,.90)
 # 꽃망울: 바깥으로 비죽 솟는다
 def bud(tex,d,k=1.12,out=.30):
     k*=1.22;d=nz(d);b0=CEN+d*RAD*.80;tp=CEN+d*RAD*(1.0)+d*out;m=T_[tex][1];h,w=m.shape;L=h*PX*k;up=nz(d+V3(0,.35,0));c=b0+up*(out*.55);r=w*PX*k/2;x=nz(np.cross(up,V3(0,0,1)) if abs(up[2])<.9 else np.cross(up,V3(1,0,0)));f=nz(np.cross(x,up))
@@ -222,7 +224,7 @@ def scissor(o,z,a,n,k,WA,WB,open_=0.,ns=8,gap=.011,wk=1.,hl=1.):
         c=(-.395*hl,s*.128*hl);rg=[f(c[0]+.150*hl*math.cos(t),c[1]+.102*hl*math.sin(t)*(1+.10*math.cos(t))) for t in np.linspace(0,2*np.pi,20,endpoint=False)];tube(rg,.0185*k,'gold',W,ns,True,nrm=n,urep=3)
     pv=[o+n*(e*k) for e in (-.030,-.024,.024,.030)];tube(pv,np.array([.012,.026,.026,.012])*k,'gold',WA,ns,nrm=a)
 GS=V3(0,.66,0);R.add('gs',GS,GS+Z_*.5,'root');R.add('gsA',GS,GS+Z_*.9,'gs');R.add('gsB',GS,GS+Z_*.9,'gs');GA=M.n
-scissor(GS,Z_,X_,V3(0,1,0),1.15,{'gsA':1.},{'gsB':1.},wk=1.75,hl=.62);GB=M.n
+scissor(GS,Z_,X_,V3(0,1,0),1.15,{'gsA':1.},{'gsB':1.},wk=1.75,hl=.66);GB=M.n
 # 속치마: 겉치마가 퍼지면 드러나는 검붉은 주름단 셋. 고리마다 뼈가 있어 무너질 때 등불처럼 접힌다
 PY=(1.19,.80,.42,.03)
 for i,y in enumerate(PY):R.add(f'p{i}',(0,y,0),(0,y+.1,0),'root')
