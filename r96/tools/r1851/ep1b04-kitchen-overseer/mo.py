@@ -18,7 +18,7 @@ def clips(K,H):
     import os,re
     R=Rig(K,H0);out={};meta={};S0G=[[0,0],[9,0]];S1G=[[0,1],[9,1]];ON=re.compile(os.environ.get('ONLY','.'))
     for v in 'SFB':
-        bi={n:wave(NK[n],a,2,TI,ph=j*.8) for j,(n,a) in enumerate(dict(kA=1.6,kB=1.2,kC=1.,kD=1.5,bk=2.4,rb=3.,ld=2.6).items())};bw={n:wave(NK[n],a,2,TW,ph=j*.6+1.9) for j,(n,a) in enumerate(dict(kA=4.5,kB=3.6,kC=3.2,kD=4.4,bk=5.,rb=6.,ld=7.,ht=2.4).items())}
+        bi={n:wave(NK[n],a,2,TI,ph=j*.8) for j,(n,a) in enumerate(dict(kA=1.6,kB=1.2,kC=1.,kD=1.5,bk=2.4,rb=3.,ld=2.6).items())};bw={n:wave(NK[n],a,2,TW,ph=j*.6+1.9,bias=dict(bk=[9.,6.],kD=[5.,3.,2.]).get(n) if v=='S' else None) for j,(n,a) in enumerate(dict(kA=4.5,kB=3.6,kC=3.2,kD=4.4,bk=5.,rb=6.,ld=7.,ht=2.4).items())}
         if ON.search('idle'+v):out['idle'+v],meta['idle'+v]=loop(R,TI,[(0,v)],idle(R,v),fps=15,bend=bi,grow=dict(bel=belly(TI,lambda t:1+.022*S_(PI2*2*t/TI-1.1)+.030*tick(t,4.12,.12,TI))))
         f,g=walkS(R) if v=='S' else walkF(R,v)
         if ON.search('walk'+v):out['walk'+v],meta['walk'+v]=loop(R,TW,[(0,v)],f,fps=30,bend=bw,speed=2*AW/(.6*TW),grow=g)
@@ -65,7 +65,7 @@ def rig(b):
         b.at.put(nm,q[...,:3].astype(np.uint8),q[...,3]/255.)
     b.at.put('bk',np.zeros((6,6,3),np.uint8),np.zeros((6,6)))      # 바닥 금 그림은 쓰지 않는다(빈 그림)
 def X(b):
-    A=[0,1,2,3];uv=lambda n:r4_([*b.at.uv(n,0.,1.),*b.at.uv(n,1.,0.)]);F=[dict(b='fr',p=[-.035,.030,.135],tex='f1',h=.20,w=.105,ph=0.,a=.92,warp=1.,bend=1.),dict(b='fr',p=[.030,.028,.137],tex='f0',h=.155,w=.09,ph=2.1,a=.92,warp=1.,bend=1.),dict(b='fr',p=[.0,-.02,.142],tex='f0',h=.46,w=.27,ph=1.1,a=.92,warp=1.1,bend=1.1,blade=1,i=0.),*[dict(b=b_,p=p_,tex='fb',h=h_,w=w_,ph=ph_,a=.95,warp=1.,bend=.22,blade=1,i=0.,**f_) for b_,p_,h_,w_,ph_,f_ in(('g1',[-.13,.10,-.012],.42,.32,3.3,dict(flip=1)),('g1',[0,0,0],.54,.40,.4,{}),('g1',[.17,-.13,.006],.60,.44,5.2,{}),('g2',[0,0,.012],.68,.50,2.7,dict(flip=1)),('g2',[.20,-.14,.018],.74,.54,1.6,{}),('g3',[0,0,.024],.84,.60,4.1,{}))]]
+    A=[0,1,2,3];uv=lambda n:r4_([*b.at.uv(n,0.,1.),*b.at.uv(n,1.,0.)]);F=[dict(b='fr',p=[-.035,.030,.135],tex='f1',h=.17,w=.09,ph=0.,a=.86,warp=1.,bend=1.),dict(b='fr',p=[.030,.028,.137],tex='f0',h=.13,w=.076,ph=2.1,a=.86,warp=1.,bend=1.),dict(b='fr',p=[.0,-.02,.142],tex='f0',h=.33,w=.20,ph=1.1,a=.80,warp=1.1,bend=1.1,blade=1,i=0.),*[dict(b=b_,p=p_,tex='fb',h=h_,w=w_,ph=ph_,a=.95,warp=1.,bend=.22,blade=1,i=0.,**f_) for b_,p_,h_,w_,ph_,f_ in(('g1',[-.13,.10,-.012],.42,.32,3.3,dict(flip=1)),('g1',[0,0,0],.54,.40,.4,{}),('g1',[.17,-.13,.006],.60,.44,5.2,{}),('g2',[0,0,.012],.68,.50,2.7,dict(flip=1)),('g2',[.20,-.14,.018],.74,.54,1.6,{}),('g3',[0,0,.024],.84,.60,4.1,{}))]]
     return dict(kick={n:[0,s,0,w,z] for n,s,w,z in(('spine',.10,11,.30),('chest',.14,12,.30),('head',-.20,14,.26))},card=dict(keep='^$',aim=.34,wind=dict(idle=.6,walk=1.2,death=.1,burst=1.7),grow=['bel','pot','kR','kL','shR','shL','ph','fh','pF','wpn','wpL','armR','armL']),
         fire={n:uv(n) for n in('f0','f1','fb','bu','bk','sp0','sp1')},burst=dict(clips={'cast'+v:[dict(t=.985,b='g3',p=[0,0,0],s=s)] for v,s in(('S',1.),('F',1.05),('B',1.95))},bu=[1.20,.84],bk=[.1,.02]),flames=F,ember=dict(b=['fr'],rate=2.4),
         shed=dict(atk1=[[.87,8,['wpn','kD2'],0,1.1,[1,2,3,0]],[.90,4,['fr'],1,.7,[2,3]]],atk2=[[.87,9,['pot','fr'],1,1.3,[1,2,3]]],cast=[[.98,16,['fr','bel'],1,1.9,[2,3,1]],[1.10,10,['fr'],0,1.5,[2,3,1]]],hit=[[.03,4,['bel','kA1'],-1,.9,[0,1,2]]],death=[[.06,4,['bel'],-1,.9,[0,1,2]],[1.36,9,['bel','pot','kA2'],0,1.1,A]]))

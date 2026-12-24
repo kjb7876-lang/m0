@@ -34824,8 +34824,8 @@
     },
     {
       "path": "assets/r1590/ep1b04-boss-kitchen-overseer.glb",
-      "bytes": 1573392,
-      "sha256": "b3b99bdb95f5ea500d6672929b95ccc36dd88fbd4d113376e168b1c165733416"
+      "bytes": 1573384,
+      "sha256": "e8826b5bcd02383443832b48acbb5b06a802b7db0ad70a008a32bf6f265ba1a2"
     },
     {
       "path": "assets/r1590/ep1b05-boss-seoyun.glb",
@@ -96764,7 +96764,7 @@
     }
   ],
   "fileCount": 19352,
-  "totalBytes": 2634640247,
+  "totalBytes": 2634640239,
   "webHTMLSha256": "7e1c465dec636a1a7457bd61a1b77d8b62e476ac1787c32b7a39163fc52a27e8",
   "largest": [
     {
