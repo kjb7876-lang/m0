@@ -1,0 +1,8 @@
+'use strict';
+// woff2 글꼴 안에 들어 있는 글자 목록을 직접 읽는다(R2066~ 글꼴 검사 공용)
+const fs=require('fs'),zlib=require('zlib');
+function cmap(f){const b=fs.readFileSync(f),num=b.readUInt16BE(12),comp=b.readUInt32BE(20);let o=48;const KT='cmap head hhea hmtx maxp name OS/2 post cvt  fpgm glyf loca prep CFF  VORG EBDT EBLC gasp hdmx kern LTSH PCLT VDMX vhea vmtx BASE GDEF GPOS GSUB EBSC JSTF MATH CBDT CBLC COLR CPAL SVG  sbix acnt avar bdat bloc bsln cvar fdsc feat fmtx fvar gvar hsty just lcar mort morx opbd prop trak Zapf Silf Glat Gloc Feat Sill'.match(/.{4}(?: |$)/g).map(s=>s.slice(0,4));
+ const v=()=>{let r=0;for(let i=0;i<5;i++){const c=b[o++];r=r*128+(c&127);if(!(c&128))return r;}return r;};const tb=[];for(let i=0;i<num;i++){const fl=b[o++],k=fl&63,tag=k===63?b.toString('latin1',o,o+=4):KT[k],ver=fl>>6,ol=v(),nul=(tag==='glyf'||tag==='loca')?ver!==3:ver!==0;tb.push({tag,len:nul?v():ol});}
+ const raw=zlib.brotliDecompressSync(b.subarray(o,o+comp));let q=0;for(const x of tb){if(x.tag==='cmap'){const c=raw.subarray(q,q+x.len),set=new Set();for(let i=0;i<c.readUInt16BE(2);i++){const at=c.readUInt32BE(4+i*8+4),fm=c.readUInt16BE(at);if(fm===4){const s=c.readUInt16BE(at+6)/2;for(let j=0;j<s;j++){const e=c.readUInt16BE(at+14+j*2),a=c.readUInt16BE(at+16+s*2+j*2);for(let u=a;u<=e&&u<65535;u++)set.add(u);}}else if(fm===12){const g=c.readUInt32BE(at+12);for(let j=0;j<g;j++){for(let u=c.readUInt32BE(at+16+j*12);u<=c.readUInt32BE(at+20+j*12);u++)set.add(u);}}}return set;}q+=x.len;}return new Set();}
+const miss=(f,s)=>{const m=cmap(f);return [...new Set(s)].filter(c=>c.trim()&&!m.has(c.codePointAt(0))).join('');};
+module.exports={cmap,miss};

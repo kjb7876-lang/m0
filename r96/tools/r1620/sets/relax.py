@@ -23,7 +23,7 @@ def cover(W,art,x,y,up=0):
                 f=q[0];Y=f-x+y-u/34;zz=(2*(f-x)-u/34)*17/Zk+v/Zk
                 if q[1]<=Y<=q[3] and 0<=zz<=q[4]: c+=1;break
     return c/max(1,len(P))
-def relax(z,K=(),fix=(),lim=.27,log=True,tie=.10):
+def relax(z,K=(),fix=(),lim=.27,log=True,tie=.10,bur=.08):
     W=walls(z);D=z.d;C=z.cells;keep=list(K)+[];M=marks(z.id)
     allp=[i for i,q in enumerate(D['props']) if not (len(q)>3 and 'w' in q[3]) and '_hang_' not in q[0]];free=[i for i in allp if not any(f in D['props'][i][0] for f in fix)]
     up=lambda q:(q[3].get('up',0) if len(q)>3 else 0)
@@ -39,7 +39,7 @@ def relax(z,K=(),fix=(),lim=.27,log=True,tie=.10):
         q=D['props'][i];k={'_n':2,'_w':1}.get(q[0][-2:]);
         if not k: continue
         for t in range(4):
-            if bury(W,q[0],q[1],q[2],up(q))<=.08: break
+            if bury(W,q[0],q[1],q[2],up(q))<=bur: break
             q[k]=round(q[k]+.08,2)
             if i in sol: s=D['solid'][sol[i]];s[k-1]=round(s[k-1]+.08,2);s[k+1]=round(s[k+1]+.08,2)
     grp=[];seen=set()

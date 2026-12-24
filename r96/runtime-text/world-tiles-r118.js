@@ -108,9 +108,9 @@
  //  → 문틀 훅(R1298, 카이로는 R1332)이 답하지 않으면 같은 벽 그림·같은 색을 준다. R204 바위 지형이 벽을 대신 그리는 지역은 R264 어두운 바위 문틀 그대로.
  const frameBase=window.__STORYWORLD_DOOR_FRAME_R1298__;
  function frameArt(r){const spec=r?.exploration?.surface?.art?.r118Tiles||(eligible(r)?rowOf(keyOf(r)):null);if(!prefs.tiles||!spec||spec.wall==null||!eligible(r))return null;
-  const st=window.__STORYWORLD_PHASE1__?.controller?.state?.three?.__r204;if(st&&st.zone===r.id&&!st.decorOnly&&!st.failed)return null;
+  const st=window.__STORYWORLD_PHASE1__?.controller?.state?.three?.__r204;const land=!!(st&&st.zone===r.id&&!st.decorOnly&&!st.failed);if(land&&!String(spec.dir||'').includes('/r1740/'))return null;
   const path=(spec.dir||DIR)+spec.file+'.webp',row=lookImage(spec.file,spec.dir||DIR);if(!row.ready)return null;
-  const image=row.frame||(row.frame=bakeFrame(row.image,path,spec.frame));return{path,rect:[0,0,image.width,image.height],tint:0xeef2f6,image};}
+  const image=row.frame||(row.frame=bakeFrame(row.image,path,spec.frame));return{path,rect:[0,0,image.width,image.height],tint:land?0x8d9196/* R1740: 새 땅·언덕을 그린 바깥 지역은 그 언덕 옆면 그림을 어둡게(새까만 문틀 대신, 흰 테두리로 뜨지 않게) */:0xeef2f6,image};}
  // 화면의 벽은 지역 색 보정으로 채도가 빠져 회색으로 보이는데 문(2D 그림)은 어두운 색이 더 눌린다 → 벽 그림 윗부분(아래 징두리판·굽도리 제외)을 무채색으로, 평균 밝기를 화면의 벽에 맞춰 한 번 굽는다.
  function bakeFrame(image,path,cut=[1024,40,1024,440]/* R1740: 반반으로 갈린 벽 그림은 한쪽만 쓴다 */){const c=document.createElement('canvas');c.width=512;c.height=220;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(image,...cut,0,0,512,220);
   const id=g.getImageData(0,0,512,220),d=id.data,n=d.length/4,lum=i=>d[i]*.3+d[i+1]*.59+d[i+2]*.11;let m=0;for(let i=0;i<d.length;i+=4)m+=lum(i)/n;const mid=100+.00075*m*m;/* R1557: 밝은 벽 지역 문틀이 화면의 벽보다 1.4~1.8배 밝던 것 */

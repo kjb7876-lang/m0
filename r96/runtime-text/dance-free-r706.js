@@ -10,7 +10,7 @@
 //  끄기: localStorage 'storyworld.r706.danceFree'='0' 또는 __STORYWORLD_DANCE_FREE_R706__.set(false).
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_DANCE_FREE_R706__)return;
-const REV='R706-dance-free-4-r1148c',KEY='storyworld.r706.danceFree',GHOST_GAP=.12,GHOST_LIFE=.28,MIN_SHIFT=.35,DASH=1;
+const REV='R706-dance-free-4-r1148c',KEY='storyworld.r706.danceFree',GHOST_GAP=.12,GHOST_LIFE=.28,MIN_SHIFT=.35,DASH=1,WARP=3;
 let on=true;try{if(localStorage.getItem(KEY)==='0')on=false;}catch(_){}
 const stats={ticks:0,restores:0,ghosts:0,blinks:0,resets:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.message||e).slice(0,200);};
 const g=f=>{try{return f();}catch(_){return undefined;}};
@@ -54,6 +54,9 @@ function finish(p,end,paused){if(bodyRoom&&bodyRoom!==curRoom()){reset();return;
  if(shift>1e-9){if(d&&shift>=MIN_SHIFT)ghost(p.x,p.y);p.x=body.x;p.y=body.y;stats.restores++;}
  rest={x:p.x,y:p.y};
  if(end&&!d){body=null;bodyRoom=null;rest=null;}}
+// R2130: tick 과 tick 사이에 WARP 칸 이상 옮겨졌다면 춤이 아니라 워프·장치·대본이 옮긴 것 → 그 자리를 새 본체 자리로 삼는다(전에는 옛 자리로 되돌아갔음).
+function adopt(p){if(!body||!rest||!Number.isFinite(p.x)||!Number.isFinite(p.y)||Math.hypot(p.x-rest.x,p.y-rest.y)<WARP)return;
+ body.x=p.x;body.y=p.y;rest={x:p.x,y:p.y};stats.moved=(stats.moved||0)+1;}
 function settle(){try{const p=P();if(inTick===1&&p&&active())finish(p,false,T()===tickT0);}catch(e){fail(e);}}
 // 저장: 엔진(R74)은 춤 중 시작 자리를 저장한다 → 지금 본체 자리로 바꾼다(춤이 끝나도 시작 자리로 돌아가지 않으므로).
 if(typeof serializeSave==='function'){const base=serializeSave;serializeSave=function(...a){const raw=base.apply(this,a);
@@ -61,6 +64,7 @@ if(typeof serializeSave==='function'){const base=serializeSave;serializeSave=fun
 if(typeof tick==='function'){const base=tick;tick=function(dt,...a){const p=P();
  if(!active()||!p){if(body)reset();return base.call(this,dt,...a);}
  if(body&&bodyRoom!==curRoom())reset();
+ if(!inTick)adopt(p);
  const t0=T();if(!inTick)tickT0=t0;start=inTick?start:{x:p.x,y:p.y};inTick++;let r;try{r=base.call(this,dt,...a);}finally{inTick--;}
  if(inTick)return r;
  try{if(P()!==p){reset();return r;}finish(p,true,T()===t0);}catch(e){fail(e);}return r;};}

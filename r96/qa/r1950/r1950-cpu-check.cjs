@@ -25,6 +25,7 @@ async function look(kid,room,{storage=ON,foe=true,prep}={}){const k=B[kid],S=awa
 (async()=>{
  const S0=await stage({}),GLB=S0.api.kinds,pages=fs.readFileSync(path.join(ROOT,'.github/workflows/pages.yml'),'utf8');
  ok(pages.includes('qa/r1950/r1950-cpu-check.cjs'),'배포 검사 목록');
+ /** 꿈이 빌려 쓰는 본편 지역에 원래 사는 보스의 모델(금이 간 비교잔영·제8단계 자비 교정관처럼). 그 지역의 이야기 방에서는 이것만 받는 것이 맞다 */const TABLE=Object.assign({},...fs.readdirSync(path.join(__dirname,'../r1591/kinds')).map(f=>require('../r1591/kinds/'+f))),native=z=>Object.entries(TABLE).filter(([q,x])=>!B[q]&&!x.dream&&x.zones.includes(z)).map(([q])=>GLB[q]);
  for(const [kid,k] of Object.entries(B)){const t=m=>k.name+': '+m,glb=GLB[kid],only=q=>q.got.length===1&&q.got[0]===glb;ok(!!glb&&fs.existsSync(path.join(ROOT,'r96/runtime-text',glb||'x')),t('보스 표와 모델 파일이 있음'),glb);if(!glb)continue;
   // ① 꿈의 방
   for(const z of k.at){const q=await look(kid,dream(k,z));ok(q.shown&&only(q)&&!q.err,t(z.slice(6)+' 대면방에서 새 3D, 이 보스 모델 하나만 받음'),q.got);const d=await look(kid,dream(k,z),{storage:{}});ok(d.shown&&only(d),t('고른 적이 없어도 새 3D(기본)'),d.got);const f=await look(kid,dream(k,z),{storage:OFF});ok(f.flat&&!f.got.length,t('2D 를 고르면 2D, 모델도 받지 않음'),f.got);}
@@ -33,8 +34,8 @@ async function look(kid,room,{storage=ON,foe=true,prep}={}){const k=B[kid],S=awa
   // 두 장에 나오는 보스(스토리텔러): 둘째 장에서도 대면방과 바로 앞 방에서만. 그 장의 무한생존 보스는 다른 보스이므로 그 문에서는 받지 않는다
   if(k.more){const m={...k,...k.more},bad=[];for(const z of m.at){const q=await look(kid,dream(m,z));ok(q.shown&&only(q)&&!q.err,t(z.slice(6)+' 대면방에서도 새 3D, 이 보스 모델 하나만 받음'),q.got);}for(const z of m.near){const q=await look(kid,dream(m,z),{foe:false});ok(only(q),t(z.slice(6)+' 바로 앞 방에서 이 보스 모델만 미리 받음'),q.got);}
    for(const z of m.none){const q=await look(kid,dream(m,z));if(q.got.includes(glb)||!q.flat)bad.push([z,q.got]);}ok(!bad.length,t('둘째 장의 다른 방 '+m.none.length+'곳에서는 받지 않음'),bad);const q=await look(kid,surv(m),{prep:door('W')});ok(!q.got.includes(glb)&&q.flat,t('둘째 장의 「역행의 문」 보스는 다른 보스이므로 이 모델은 받지 않음'),q.got);
-   const h=await look(kid,{id:m.host,layer:'STORY',enemies:[]});ok(h.flat&&!h.got.length,t('둘째 지역의 이야기 방에서는 받지 않음'),h.got);}
-  {const q=await look(kid,{id:k.host,layer:'STORY',enemies:[]});ok(q.flat&&!q.got.length,t('같은 지역의 이야기 방에서는 받지 않음'),q.got);}
+   const h=await look(kid,{id:m.host,layer:'STORY',enemies:[]});ok(h.flat&&h.got.every(u=>native(m.host).includes(u)),t('둘째 지역의 이야기 방에서는 이 모델을 받지 않음'),h.got);}
+  {const q=await look(kid,{id:k.host,layer:'STORY',enemies:[]});ok(q.flat&&q.got.every(u=>native(k.host).includes(u)),t('같은 지역의 이야기 방에서는 이 모델을 받지 않음(그 지역에 원래 사는 보스 것만)'),q.got);}
   // ② 무한생존
   if(k.west){
    {const q=await look(kid,surv(k),{prep:door('W')});ok(q.shown&&only(q)&&!q.err,t('서쪽 「역행의 문」: 3D 를 켜면 새 3D'),q.got);}
@@ -47,7 +48,7 @@ async function look(kid,room,{storage=ON,foe=true,prep}={}){const k=B[kid],S=awa
   {const reg=[];await stage({kid,master:W=>{W.__STORYWORLD_MOB3D_MASTER_R1396__={explicit:()=>false,on:()=>false,want3d:()=>true,prefer3d:p=>{reg.push(p);return true;}};}});const m=reg.filter(p=>p.name===k.name).map(p=>p.zone);ok(k.def?m.includes(k.host):!m.length,t(k.def?'기본 3D 로 등록':'기본 3D 로 등록하지 않음'),m);}
   // ④ 값이 빠지거나 이상한 방: 던지지 않고 2D 로
   {const odd=[{id:k.host,layer:'STORY',enemies:[],samongR103:null},{id:k.host,layer:'STORY',enemies:[],survivalR600:{}},{id:k.host,layer:'STORY',enemies:[],survivalR600:{duelR1430:true,roster:null}},{id:k.host,layer:'STORY',enemies:[],samongR103:{zone:'sz115-'}},{id:k.host,layer:'STORY',enemies:[],samongR103:{zone:7}},{id:'',layer:'STORY',enemies:[]},{layer:'STORY',enemies:[],samongR103:{}}],bad=[];
-   for(const r of odd){const q=await look(kid,{...r});if(!q.flat||q.got.length||q.err)bad.push([r,q.got,q.err]);}ok(!bad.length,t('값이 빠진 방 '+odd.length+'가지에서도 오류 없이 2D'),bad);}
+   for(const r of odd){const q=await look(kid,{...r}),story=r.id===k.host&&!r.samongR103&&!r.survivalR600?native(k.host):[];if(!q.flat||q.got.some(u=>!story.includes(u))||q.err)bad.push([r,q.got,q.err]);}ok(!bad.length,t('값이 빠진 방 '+odd.length+'가지에서도 오류 없이 2D'),bad);}
   // ⑤ 몸: 닿는 순간, 쓰러짐
   const room=k.at.length?dream(k,k.at[0]):surv(k),go=async()=>look(kid,room.samongR103?{...room,enemies:[]}:{...room,enemies:[]},{prep:door('W')}),q=await go();if(!q.shown){ok(false,t('몸을 재려면 새 3D 가 나와야 함'));continue;}
   {const C=q.S.live().A.clips,want=['idle','walk','atk1','atk2','cast','hit','death'].flatMap(c=>['S','F','B'].map(v=>c+v)),m=['atk1','atk2','cast'].flatMap(c=>['S','F','B'].map(v=>[c+v,C[c+v]?.m]));ok(want.every(c=>C[c]),t('동작 스물하나'),want.filter(c=>!C[c]));

@@ -273,7 +273,7 @@ function make(T,scene,anims,X,opt={}){
  const varyC=n=>clips[n+cls]?n+cls:clips['idle'+cls]?'idle'+cls:n;
  /* 어느 원화로 설까: S 비스듬한 옆, F 앞, B 뒤. 휘두르거나 쓰러지는 동안에는 바꾸지 않는다 */
  function classC(next){if(!Number.isFinite(A.camYaw)){if(!cls)cls='S';return;}const m=A.cur&&A.cur.m,nx=next&&clips[next+'S'],hot=nx&&nx.m.hit,to=Number.isFinite(A.aimYaw)&&(nx?hot:m&&m.hit)?A.aimYaw:Number.isFinite(A.rootYaw)?A.rootYaw:0;rel9=w9(to-A.camYaw)/D9;const a=Math.abs(rel9),busy=!hot&&(m&&m.hit&&A.t<(m.lock??m.hit+.45)||/death/.test(A.cur?.base||'')||nx&&/death|hit/.test(next));let c=cls;
-  if(!init||!c||hot)c=a>112?'B':a<16?'F':'S';else if(!busy){if(c==='B'){if(a<102)c='S';}else if(a>114)c='B';else if(c==='F'){if(a>23)c='S';}else if(a<10)c='F';}
+  const b9=A.back||112;/* 뒤 그림으로 넘어가는 각도(표의 back): 등 뒤로 막 넘어간 영웅에게 옆 그림으로 칠 보스는 넓게 준다 */if(!init||!c||hot)c=a>b9?'B':a<16?'F':'S';else if(!busy){if(c==='B'){if(a<b9-10)c='S';}else if(a>b9+2)c='B';else if(c==='F'){if(a>23)c='S';}else if(a<10)c='F';}
   let M=A.mirror;if(!init||!busy&&!(c==='F'&&cls==='F')&&(c==='B'?180-a:a)>5)M=rel9<0?-1:1;cls=c;if(M!==A.mirror){A.mirror=M;A.flips++;seat9=1;}}
  function place9(){if(!CD||!A.at)return;const c=Math.cos(A.camYaw),s=Math.sin(A.camYaw),[x,h,z]=A.at,u=(x*c-z*s)*A.mirror,w=x*s+z*c,g=A.grp||scene.parent;g.position.set(u*c+w*s,h,-u*s+w*c);g.rotation.y=A.camYaw;}
  /** 원화가 바뀌는 순간: 쉬는 자리에서 벗어나 흔들리던 만큼을 재 두었다가(dev9) 새 원화의 자리에 그대로 얹는다(carry9). 자락이 새 모양으로 채이듯 튀지 않는다 */
@@ -638,7 +638,7 @@ function face(L,e,dead,t,dt){L.aim=NaN;if(dead||!(dt>0)&&Number.isFinite(L.yaw))
  else if(L.act)return void(L.yv*=.8);else if(L.pose==='walk'&&L.v>.12&&Math.hypot(L.vx,L.vy)>.05){tx=Math.atan2(L.vx,L.vy);if(L.card&&player){/* 원화 카드는 곁의 영웅을 좇는 동안 걸음마다 꺾지 않고 영웅을 본다(뒤로 물러날 때는 가는 쪽) */const px=player.x-e.x,py=player.y-e.y,q=Math.atan2(px,py);if(Math.hypot(px,py)<2.8&&Math.abs(wrap(q-tx))<1.4)tx=q;}}else if(player)tx=Math.atan2(player.x-e.x,player.y-e.y);
  if(!Number.isFinite(tx))return;if(!Number.isFinite(L.yaw)){L.yaw=tx;L.yv=0;}
  // 몸 돌리기: 천천히 붙고 천천히 멈추는 용수철(최대 초당 약 400도)
- const n=Math.max(1,Math.ceil(dt/.01)),h=dt/n,w=L.act?13:9;for(let i=0;i<n;i++){let er=wrap(tx-L.yaw);if(L.card){/* 옆에서 반대 옆으로는 등이 아니라 앞쪽으로 돈다 */const a9=wrap(L.yaw-CAM_YAW),b9=wrap(tx-CAM_YAW);if(Math.abs(a9)<2&&Math.abs(b9)<2)er=b9-a9;}L.yv+=(er*w*w-L.yv*2*w)*h;L.yv=Math.max(-7,Math.min(7,L.yv));L.yaw=wrap(L.yaw+L.yv*h);}L.yerr=wrap(tx-L.yaw);}
+ const n=Math.max(1,Math.ceil(dt/.01)),h=dt/n,w=L.act?13:9;for(let i=0;i<n;i++){let er=wrap(tx-L.yaw);if(L.card){/* 옆에서 반대 옆으로는 등이 아니라 앞쪽으로 돈다 */const a9=wrap(L.yaw-CAM_YAW),b9=wrap(tx-CAM_YAW),k9=KINDS[L.id].back?(KINDS[L.id].back+2.6)*Math.PI/180:2;if(Math.abs(a9)<k9&&Math.abs(b9)<k9)er=b9-a9;}L.yv+=(er*w*w-L.yv*2*w)*h;L.yv=Math.max(-7,Math.min(7,L.yv));L.yaw=wrap(L.yaw+L.yv*h);}L.yerr=wrap(tx-L.yaw);}
 function hits(L,e,dead,dt){const fl=Number(e?.flash)||0;if(!dead&&fl>L.flash+1e-6){const dx=e.x-player.x,dy=e.y-player.y,d=Math.hypot(dx,dy)||1,c=Math.cos(-L.yaw),s=Math.sin(-L.yaw),wx=dx/d,wz=dy/d;const lost=Math.max(0,(L.hp??e.hp)-e.hp)/Math.max(1,e.maxHp),big=lost>.035;
   if(L.card)L.A.kick((wx*Math.cos(CAM_YAW)-wz*Math.sin(CAM_YAW))*L.A.mirror,0,big?1.5:.75);/* 카드 인형은 화면 좌우로만 밀린다 */else L.A.kick(wx*c+wz*s,-wx*s+wz*c,big?1.5:.75);L.fl=big?.32:.2;L.cool=L.cool||0;if(!L.act&&(big||L.cool<=0)){L.stag=.6;L.cool=2.6;}}
  L.flash=fl;L.hp=e?.hp;L.cool=Math.max(0,(L.cool||0)-dt);L.fl=Math.max(0,(L.fl||0)-dt*2.6);L.mat.userData.u9.uFlash9.value=L.fl*.5;}
@@ -665,7 +665,7 @@ function frame(L,e,dead,t,r,x,y,h,order,alpha,filter){if(!Number.isFinite(x+y)){
  if(dt>0){const vx=Number.isFinite(L.px)?(x-L.px)/dt:0,vy=Number.isFinite(L.py)?(y-L.py)/dt:0,k=1-Math.exp(-dt*14);if(Math.hypot(vx,vy)<8){L.vx=(L.vx||0)+(vx-(L.vx||0))*k;L.vy=(L.vy||0)+(vy-(L.vy||0))*k;}L.v=Math.hypot(L.vx||0,L.vy||0);}L.px=x;L.py=y;
  L.x=x;L.y=y;L.h=h;L.order=Number.isFinite(order)?order:12;L.filter=filter;
  {const g=(L.target>0?L.target:2.6)/KINDS[L.id].fit;L.scale=L.scale>0?L.scale+(g-L.scale)*(1-Math.exp(-dt*6)):g;}face(L,e,dead,t,dt);hits(L,e,dead,dt);
- L.hv=(KINDS[L.id].hover||0)*L.scale;if(L.card){L.A.at=[x,h+L.hv,y];L.A.grp=L.g;}else{L.g.position.set(x,h+L.hv,y);L.g.rotation.y=Number.isFinite(L.yaw)?L.yaw:0;}L.g.scale.setScalar(L.scale);L.A.floor=h;L.A.camYaw=CAM_YAW;L.A.rootYaw=L.yaw;L.A.aimYaw=L.aim;
+ L.hv=(KINDS[L.id].hover||0)*L.scale;if(L.card){L.A.at=[x,h+L.hv,y];L.A.grp=L.g;L.A.back=KINDS[L.id].back;}else{L.g.position.set(x,h+L.hv,y);L.g.rotation.y=Number.isFinite(L.yaw)?L.yaw:0;}L.g.scale.setScalar(L.scale);L.A.floor=h;L.A.camYaw=CAM_YAW;L.A.rootYaw=L.yaw;L.A.aimYaw=L.aim;
  if(!L.A.cur){L.pose='idle';L.A.play('idle',{blend:0});}
  drive(L,e,dead,t,dt);
  if(L.fi){const m=L.act&&L.A.cur?.m,el=L.A.t,w=dead?0:m?.hit?Math.max(0,Math.min(1,el/m.snap))*(el<m.hit?1:Math.max(0,1-(el-m.hit)/.5)):0,g=dead?Math.max(0,1-(t-L.deadAt-.25)/1.5):1+.07*Math.sin(t*2.7)+.55*w;L.hot+=(g-L.hot)*(1-Math.exp(-dt*(g>L.hot?9:7)));L.mat.userData.u9.uHot9.value=L.hot;L.g.updateMatrixWorld(true);L.fi.update(dt,L.hot,CAM_YAW,L.scale,h,dead?t-L.deadAt:-1);if(!L.fe)L.sm?.update(dt,!dead);}

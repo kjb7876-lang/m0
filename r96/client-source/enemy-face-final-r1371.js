@@ -11,7 +11,7 @@
 //     R444 가 정한 쪽(공격 중엔 공격 각 쪽, 걷기는 실제 걸음 쪽)과 다르면 같은 그림 명령(겹 포함)을 발 세로선 기준으로 좌우 반전한다.
 //     drawEnemy 감싸기 순서와 상관없이 맨 마지막에 한 번 돈다(감싸기 핑퐁 없음).
 //   · 'F'(정면·위아래 그림)·표에 없는 그림은 건드리지 않는다. 표에 없는 2D 몸 그림은 qa/r1371 검사가 '표 누락'으로 잡는다.
-//  맡지 않는 것: 페르소나·구조물 적·맘몬 구역(ep1b06·ep1b06b, 승인 규칙), 3D 로 그리는 몹·보스(몸 그림 명령이 없음).
+//  맡지 않는 것: 페르소나·구조물 적, 3D 로 그리는 몹·보스(몸 그림 명령이 없음). 맘몬 구역 예외는 R2183(사용자 12-24)에서 없앴다.
 //  끄기: localStorage storyworld.r1371.face {"on":false}.
 (()=>{'use strict';
 if(window.__STORYWORLD_ENEMY_FACE_FINAL_R1371__)return;
@@ -34,8 +34,7 @@ function faceOf(a){if(!a||!a.path)return null;const T=truth();const v=T[a.path+'
  try{return window.__STORYWORLD_MOB_MOTION_R1226__?.face?.(a)||null;}catch(_){return null;}}
 const okPts=c=>Array.isArray(c?.points)&&c.points.length===4&&c.points.every(p=>Array.isArray(p)&&fin(p[0])&&fin(p[1]));
 const area=c=>Math.abs(c.points[1][0]-c.points[0][0])*Math.abs(c.points[3][1]-c.points[0][1]);
-function excluded(e){if(!e||e.persona||e.r170Tower||e.r446Pillar||e.r251Circle||e.towerR193||e.r193Tower||e.prop||e.object||e.mammon)return true;
- try{const id=String(typeof room==='object'&&room?room.id||'':'');if(/mammon/i.test(id)||/^ep1b06/.test(id))return true;}catch(_){}return false;}
+const excluded=e=>!!(!e||e.persona||e.r170Tower||e.r446Pillar||e.r251Circle||e.towerR193||e.r193Tower||e.prop||e.object);
 function wantLeft(e){try{const v=window.__STORYWORLD_ENEMY_FACE_R444__?.left?.(e);return typeof v==='boolean'?v:null;}catch(_){return null;}}
 // 명령 주인 id 는 'enemy:<id>'·'r248:mob:<id>'·'enemy:<id>:r373c0'(겹) 꼴 → id 가 ':' 경계로 들어 있으면 같은 몹.
 const esc=v=>String(v).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');

@@ -1,0 +1,13 @@
+PASS 켜진 게임의 글이 모두 새 문장(못 찾은 줄 0) {"bad":[],"ids":24,"novoice":[],"missed":0,"errors":0,"applied":21,"blocked":45}
+PASS 새 24문장이 모두 녹음 목록에 있다 []
+PASS 새 녹음 24개가 브라우저에서 소리로 풀린다 {"n":24,"bad":[]}
+PASS ep1b02 서사 창에 새 문장이 보이고 옛 말이 없다 {"hit":true,"dom":true,"n":3}
+PASS ep1b02 창이 뜨면 그 장면 녹음이 재생된다 {"first":"c3980179a1093ccd","played":true}
+PASS ep1b08 서사 창에 새 문장이 보이고 옛 말이 없다 {"hit":true,"dom":true,"n":3}
+PASS ep1b08 창이 뜨면 그 장면 녹음이 재생된다 {"first":"f97acaa169019a4c","played":false}
+PASS murder03 서사 창에 새 문장이 보이고 옛 말이 없다 {"hit":true,"dom":true,"n":4}
+PASS murder03 창이 뜨면 그 장면 녹음이 재생된다 {"first":"011eb44957feb74c","played":true}
+PASS 주사실 보스전 자막이 바뀐 글로 나온다 {"b":"서랍 깊은 곳에서 작은 약병을 찾았다."}
+PASS 곁일 창의 인용이 바뀐 글로 나온다 {"npc":true,"text":"피를 흘리는 수비대원이 무너진 엄폐물에 기대어 방어선 너머를 가리킨다.내가 중무장을 갖추고 지상의 교전 현장에 도착했을 때, 아군 일반 수비대는 고출력 음파 공진에 휩쓸려 피를 흘리며 속절없이 밀려나고 있었다.곁일 · 수비대원이 가리킨 방어선의 적 막기 → 단서"}
+PASS 페이지 오류 없음 []
+{"total":12,"failed":0}

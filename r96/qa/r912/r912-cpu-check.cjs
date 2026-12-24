@@ -100,8 +100,8 @@ console.log('몹·보스 탄');
  const k=(z,o={})=>{w.run(`zone='${z}'`);const ops=w.draw({...MOB,...o,id:Math.floor(Math.random()*1e6)+50});const s=ops.find(x=>/r912/.test(x.img));return s?s.img.replace(/^.*\/|\.webp$/g,''):(ops.some(x=>/projectile-core/.test(x.img))?'original':'none');};
  ok(k('dist00')==='pj09a-fly','기본 지역 → 저주 구슬(PJ-09A)');ok(k('ep1b02')==='pj09b-fly','부패 지역(쓰레기 골목) → 독 덩어리(PJ-09b)');
  ok(k('hos01')==='pj09c-fly','병원 지역 → 주삿바늘(PJ-09C)');ok(k('kair06')==='original','기계 테마(카이로)는 그대로');
- ok(k('ep1b06')==='original','맘몬의 금고는 손대지 않는다');ok(k('dist00',{asset:'r116tint/232-184-88/projectile-core.webp'})==='pj09a-fly','몹 색으로 물들인 주소(r116tint/…)의 탄도 같은 탄으로 본다');w.run(`regionById.last303={title:'한약과 불면귀'}`);ok(k('last303')==='original','불면귀 마을 몹 탄은 그대로');ok(k('dist06',{owner:'b1'})==='pj10-fly','보스가 쏜 탄 → 해골 저주탄(PJ-10)');
- w.run(`zone='ep1b06'`);ok(!w.draw(SEOHA).some(o=>/r912/.test(o.img)),'맘몬의 금고에서는 영웅 탄도 그대로');w.run(`zone='dist00'`);
+ ok(k('ep1b06')==='pj09a-fly','맘몬의 금고도 다른 지역처럼 저주 구슬(R2183 사용자 12-24)');ok(k('dist00',{asset:'r116tint/232-184-88/projectile-core.webp'})==='pj09a-fly','몹 색으로 물들인 주소(r116tint/…)의 탄도 같은 탄으로 본다');w.run(`regionById.last303={title:'한약과 불면귀'}`);ok(k('last303')==='original','불면귀 마을 몹 탄은 그대로');ok(k('dist06',{owner:'b1'})==='pj10-fly','보스가 쏜 탄 → 해골 저주탄(PJ-10)');
+ w.run(`zone='ep1b06'`);ok(w.draw(SEOHA).some(o=>/r912/.test(o.img)),'맘몬의 금고에서도 영웅 탄이 시트로 나온다(R2183)');w.run(`zone='dist00'`);
  const b=img(w.draw({...MOB,id:3}),'pj09a-fly')[0];ok(b&&b.dw*row('pj09a-fly').bodyLong/256>=33,'몹 탄 몸통도 영웅 키 절반 이상');
 }
 {const w=world(),A=w.load();const ops=w.draw(shot({id:31,friendly:false,owner:'m1',custom:true,asset:'assets/vfx/generated/v300/projectile-core.webp'}));

@@ -67,10 +67,16 @@ def pop(a,w=2.6,k=.82,con=1.22,sat=1.16): # 게임에서는 .7 로 비치므로:
 def shrink(a):
     if N==256: return a
     b=a.copy(); b[...,:3]*=b[...,3:]; q=np.dstack([np.asarray(Image.fromarray(b[...,i]).resize((256,256),Image.LANCZOS),F) for i in range(4)]); q=np.clip(q,0,1); q[...,:3]=np.where(q[...,3:]>.003,q[...,:3]/np.maximum(q[...,3:],.003),0); return np.clip(q,0,1)
+def tidy(a,reach=3,big=900): # 칸 끝에 걸려 반쯤 잘린 작은 조각은 지운다(큰 몸은 그대로 두고 zoom.json 으로 넓힐 것)
+    al=a[...,3]; lb,c=label(al>.06,np.ones((3,3)))
+    if not c: return a
+    ed=np.zeros(al.shape,bool); ed[:reach]=ed[-reach:]=True; ed[:,:reach]=ed[:,-reach:]=True; n=np.bincount(lb.ravel()); hit=[k for k in np.unique(lb[ed]) if k and n[k]<big]
+    if hit: a=a.copy(); a[...,3]=np.where(np.isin(lb,hit),0,al)
+    return a
 def save(n,fr):
     os.makedirs(OUT,exist_ok=True); W=Image.new('RGBA',(256*6,256*4))
     for i,a in enumerate(fr):
-        a=pop(a).copy(); a=shrink(a); al=a[...,3]; al[al<.02]=0
+        a=pop(a).copy(); a=tidy(shrink(a)).copy(); al=a[...,3]; al[al<.02]=0
         for e in range(6): k=e/6; al[e,:]*=k; al[-1-e,:]*=k; al[:,e]*=k; al[:,-1-e]*=k  # 칸 끝에서 잘린 선이 생기지 않게
         W.paste(Image.fromarray((np.clip(a,0,1)*255+.5).astype('uint8'),'RGBA'),((i%6)*256,(i//6)*256))
     W.save(OUT+n+'.webp',quality=82,method=4,alpha_quality=90)

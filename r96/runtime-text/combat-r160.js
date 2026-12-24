@@ -24,7 +24,7 @@ const lowFx=()=>!!(typeof settings!=='undefined'&&settings?.lowFx);
 const H=()=>typeof actorHeight==='function'?actorHeight():60;
 const SPR=()=>{const s=window.__STORYWORLD_FX_SPRITES_R106__;return s&&s.on&&s.on()?s:null;};
 const SILVER={a:[226,232,240],b:[255,255,255]};
-const palOf=h=>window.__STORYWORLD_HERO_FX_R102__?.PALETTE?.[h]||SILVER;
+const FORM={ego:'hwando',persona:'lauren'},palOf=h=>{const P=window.__STORYWORLD_HERO_FX_R102__?.PALETTE;return P?.[h]||P?.[FORM[h]]||SILVER;};
 const pb=F=>SPR()?.pal?.(F.b)||F;
 const P=(x,y,z=0)=>{if(z>0){const v=window.__STORYWORLD_PLAY_R115__?.place?.(x,y,z);if(v)return v;}const q=project(x,y);return{x:q.x,y:q.y-z};};
 const rgb=(c,a=1)=>'rgba('+c[0]+','+c[1]+','+c[2]+','+a+')';
@@ -37,7 +37,7 @@ const isBasic=s=>(inBasic>0&&(s==null||typeof s!=='object'||(!s.kind&&!s.ability
 function onBasicHit(e){const t=T();if(t-lastHitT>CHAIN_GAP)chain=0;if(t-lastStepT>.12){chain++;lastStepT=t;}lastHitT=t;stats.basicHits++;if(chain>stats.chainMax)stats.chainMax=chain;
  if(frameT!==t){frameT=t;frameHits=0;}if(++frameHits>(lowFx()?2:4))return;// 한 번에 여러 적을 베어도 이펙트는 몇 개만
  if(list.length>=MAX)list.shift();const burst=chain>=5&&chain%5===0&&frameHits===1;if(burst){stats.bursts++;try{window.__STORYWORLD_PIXELFX_R163__?.play?.('crit-hit',e.x,e.y,{k:.7,z:H()*.45});}catch(_){}}
- list.push({r720Hero:window.__STORYWORLD_ACTING_ALLY_R720__||undefined,id:'r160:'+(++serial),x:e.x,y:e.y,t:0,life:burst?.85:.5,n:chain,burst,F:palOf(player.hero),seed:Math.random()*100,side:chain%2?1:-1});
+ list.push({r720Hero:window.__STORYWORLD_ACTING_ALLY_R720__||undefined,id:'r160:'+(++serial),x:e.x,y:e.y,t:0,life:burst?.85:.5,n:chain,burst,F:palOf(window.__STORYWORLD_ACTING_ALLY_R720__||player.hero)/* R1788: 배치 영웅의 탄은 몸 밖에서 맞는다 */,seed:Math.random()*100,side:chain%2?1:-1});
  if(typeof effects!=='undefined'&&Array.isArray(effects)&&!effects.includes(SENT)){SENT.age=0;effects.push(SENT);}}
 function drawHit(e,h){const S=SPR(),F=e.F,u=e.t/e.life,lo=lowFx(),k=1+Math.min(4,e.n-1)*.12,c=P(e.x,e.y,h*.45),g=P(e.x,e.y);
  if(!S){const a=1-u;ctx.globalCompositeOperation='lighter';ctx.strokeStyle=rgb(F.a,a);ctx.lineWidth=2;ctx.beginPath();ctx.arc(c.x,c.y,h*(.15+.35*u)*k,0,TAU);ctx.stroke();return;}

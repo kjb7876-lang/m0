@@ -27,7 +27,9 @@
  // R171: 지역별 서사 지도(story-maps-r171.js)는 자기 길·집결·보스 자리를 worldWardR81 에 싣는다. 없으면 예전 병동 좌표.
  function routeSpots(r){return r?.exploration?.worldWardR81?.routeSpawns||window.__STORYWORLD_HOSPITAL_MAZE_LAYOUT__?.routeSpawns||{'1':[{x:17,y:94},{x:21,y:63.5},{x:20,y:36}],'2':[{x:70,y:94},{x:59,y:63.5},{x:51,y:36}]};}
  // SW35: champions use the pre-buff ordinary health, including on save and re-entry.
- const championScale=donor=>6/(donor.meleeHpSW35||1);
+ // R1730: 첫 몹이 쓰러지면 다음 몹이 기준이 된다. 그 몹이 분대 우두머리(R373, 체력 1.6배)면 그 배수도 빼야 싸우는 도중 저장할 때 수호자 최대 체력이 1.6배로 뛰지 않는다.
+ const leaderScale=donor=>donor.squadLeaderR373?window.__STORYWORLD_MOB_SQUADS_R373__?.MUL||1:1;
+ const championScale=donor=>6/(donor.meleeHpSW35||1)/leaderScale(donor);
  function championHealth(r){if(!controlled(r))return;for(const e of r.enemies||[])if(e.wardChampionR81){const donor=r.enemies.find(a=>!a.wardChampionR81&&!major(a)&&a.nativeId===e.nativeId);if(!donor||!(donor.maxHp>0))continue;const target=donor.maxHp*championScale(donor),fraction=Math.max(0,Math.min(1,e.hp/Math.max(1,e.maxHp)));e.difficultyBaseHpR63=(donor.difficultyBaseHpR63||donor.maxHp)*championScale(donor);e.difficultyFactorR63=donor.difficultyFactorR63||1;if(e.maxHp!==target){e.maxHp=target;e.hp=target*fraction;}}}
  function addChampions(r,ordinary,used){
   // Imported V4 rooms keep their existing encounter population; newly visited

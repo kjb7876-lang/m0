@@ -88,9 +88,6 @@ def cmdwire(f): # 검은 명령선: 직각으로만 꺾이는 검은 전선이 �
         for k in range(3): a=k*2.094+.5; d=Vector((math.cos(a)*.085,math.sin(a)*.085,0)); o.append(tube('pr',[d+Vector((0,0,0)),d+Vector((0,0,-.22)),d*1.1+Vector((0,0,-.40))],[.034,.030,.004],jo,8)); o.append(thorn(d*1.05+Vector((0,0,-.27)),(math.cos(a),math.sin(a),1.1),.14,.022,jo))
         gp=group(o,(0,0,0),(0,0,0),1.05); e=node(gp); put(e,(p.x,p.y,(PZ+.10 if limp<.01 else (PZ+.10)*(1-limp)+.16*limp)-.5*fall),(.10*tip,1.1*tip,0),1)
     for i in range(10): a=i*.628+.2; k=back(ramp(f,9.7,11.6),1.5)*(1-ei(ramp(f,17,22))); cube(fl,(.17*k+.001,.12*k+.001,.05),(.58+math.cos(a)*(.25+.05*(i%2)),-.04+math.sin(a)*.20,.05*k),(-.5*math.sin(a)*k,-.5*math.cos(a)*k,a),bev=.008)
-    if 9.8<f<19: # 바닥으로 직각으로 번지는 붉은 회로
-        k=eo(ramp(f,10,12.5),2); 
-        for i,(sx,sy,l) in enumerate(((1,-1,.42),(-1,-1,.62),(1,1,.36),(-1,1,.50),(-1,-.4,.80))): P=bent([(.58,-.04,.012),(.58+sx*.22,-.04,.012),(.58+sx*.22,-.04+sy*.26,.012),(.58+sx*(.22+l),-.04+sy*.26,.012)],.02,3); M=max(3,int(len(P)*k)); tube('cc',P[:M],.014*(1-ramp(f,15,19))+.001,em,6)
     chunks(f,10,12,3,fl,size=(.025,.06),speed=(1.0,2.2),up=(1.8,3.6),src=.2)
 def mirrormask(f): # 페르소나: 타원 거울 안에서 흰 가면이 떠오르고 환도가 뚫고 나온다. 거울과 가면이 함께 갈라지면 그 뒤에 더 깨끗한 얼굴이 운다
     fr=m_steel('#0a0a0e','#3c3a46','#a8a4b8',rust=.10,rough=.30); gl=m_liquid('#04050a','#0c1220','#26344e',.06); po=m_plain('#c9c1b4',.34,spec=.5); po2=m_plain('#ece8e0',.24,spec=.6); lip=m_plain('#5a0c14',.35); dk=m_plain('#050308',.8); tear=m_liquid('#030204','#0c080e','#2a1c30',.08); rd=m_emit('#d01028',.5+1.5*ramp(f,8,10)*(1-ramp(f,12.5,17)),'#4a0610'); st=m_steel('#101218','#8a92a0','#f2f6fb',rust=0,rough=.14)
