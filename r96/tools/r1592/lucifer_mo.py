@@ -142,9 +142,10 @@ def death(v):
        (1.13,dict(x=-.14,y=-.93,hips=-1,spine=0,chest=1,chest2=1,neck=-3,head=-6,clavR=-2,armR=-32,foreR=-4,handR=-6,sk=1,halo=-6,hal=(0,.06))),
        (1.24,dict(x=-.14,y=-.96,hips=-9,spine=-4,chest=-6,chest2=-5,neck=-7,head=-13,clavR=0,armR=-26,foreR=-10,handR=-16,sk=9,halo=14,hal=(-.02,-.02))),
        (1.42,dict(x=-.14,y=-.935,hips=-7,spine=-3,chest=-5,chest2=-4,neck=-6,head=-10,clavR=0,armR=-28,foreR=-8,handR=-14,sk=7,halo=22,hal=(-.05,-.10))),
-       (1.84,dict(x=-.13,y=-.955,hips=-12,spine=-5,chest=-8,chest2=-6,neck=-10,head=-19,clavR=2,armR=-20,foreR=-6,handR=-14,sk=12,halo=40,hal=(-.12,-.40))),
-       (2.2,dict(x=-.13,y=-.965,hips=-13,spine=-5.5,chest=-8.5,chest2=-6.5,neck=-11,head=-23,clavR=2,armR=-19,foreR=-6,handR=-14,sk=13,halo=52,hal=(-.17,-.72))),
-       (2.9,dict(x=-.13,y=-.97,hips=-13.5,spine=-5.5,chest=-9,chest2=-7,neck=-12,head=-24,clavR=2,armR=-18.5,foreR=-6,handR=-14,sk=13.5,halo=56,hal=(-.18,-.76)))]
+       (1.84,dict(x=-.13,y=-.955,hips=-12,spine=-5,chest=-8,chest2=-6,neck=-7,head=-12,clavR=2,armR=-20,foreR=-6,handR=-14,sk=12,halo=40,hal=(-.12,-.40))),
+       (2.2,dict(x=-.13,y=-.965,hips=-13,spine=-5.5,chest=-8.5,chest2=-6.5,neck=-7.5,head=-14,clavR=2,armR=-19,foreR=-6,handR=-14,sk=13,halo=52,hal=(-.17,-.72))),
+       (2.9,dict(x=-.13,y=-.97,hips=-13.5,spine=-5.5,chest=-9,chest2=-7,neck=-8,head=-15,clavR=2,armR=-18.5,foreR=-6,handR=-14,sk=13.5,halo=56,hal=(-.18,-.76)))]
+    if v=='F':segs=[(0,'F',VIS['F']),(.88,'S',VIS['S']),(SW,'P',VIS['P'])];return 2.9,segs,clip(segs,w,[a,a,b]),dict(bend=kneel(SW))   # 앞에서 볼 때는 반쯤 돌아선 그림을 한 번 거쳐 옆으로 돈다
     segs=[(0,v,VIS[v]),(SW,'P',VIS['P'])];return 2.9,segs,clip(segs,w,[a,b]),dict(bend=kneel(SW))
 def all_clips(K):
     out={};meta={}

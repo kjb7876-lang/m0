@@ -34734,8 +34734,8 @@
     },
     {
       "path": "assets/r1590/ep1a11-boss-lucifer.glb",
-      "bytes": 1023016,
-      "sha256": "a3cdf9171826362376f34efccbb95092696275a1bf6ab93f8abbdb132826e87b"
+      "bytes": 1024856,
+      "sha256": "90db364f87c6f94ca69d8268388b09ab9924459c44432fb64038a1a4a3c0f30e"
     },
     {
       "path": "assets/r1590/l301-boss-fallen-knight.glb",
@@ -91434,7 +91434,7 @@
     }
   ],
   "fileCount": 18286,
-  "totalBytes": 2491913555,
+  "totalBytes": 2491915395,
   "webHTMLSha256": "d662413ff3dad7cbffe4dbf7bcc28dbb9d5c03f2f86a0b6a849c2f774453e2db",
   "largest": [
     {
