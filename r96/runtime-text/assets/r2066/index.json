@@ -1,0 +1,44 @@
+{
+ "round": "R2066",
+ "note": "모두 SIL OFL 1.1 글꼴에서 만든 파생본. 새 문구를 넣으면 scripts/build-title-logo-r2066.py 로 글꼴을 다시 추린다.",
+ "files": [
+  {
+   "file": "logo.webp",
+   "use": "첫 화면 제목 붓글씨 그림",
+   "source": "East Sea Dokdo + Song Myung(낙관), scripts/build-title-logo-r2066.py",
+   "bytes": 110070,
+   "sha256": "f7061776100d183a259b6e39c6af9eb4ccac3e79474cd9674752c1d87a074383"
+  },
+  {
+   "file": "ink.woff2",
+   "use": "지역 이름·난이도 붓글씨(쓰는 글자만)",
+   "source": "East Sea Dokdo",
+   "bytes": 72260,
+   "sha256": "d408dc3ed1f5098f74b7e65853c4646edd2ebd0d4d939aa50b78ac6d9206d5e2"
+  },
+  {
+   "file": "face.woff2",
+   "use": "처음 화면들 본문(쓰는 글자만)",
+   "source": "Nanum Myeongjo Bold",
+   "bytes": 84528,
+   "sha256": "c745116eafcd43e1b4773b3002011eefa9595a8ec09156326fef17c6578c858b"
+  }
+ ],
+ "fonts": [
+  {
+   "file": "EastSeaDokdo-Regular.ttf",
+   "sha256": "8cebb39d375134fdbcedef9bf4ec4f6c3f02c39ed0aacd6e83f7a0f435e593b2",
+   "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/eastseadokdo/EastSeaDokdo-Regular.ttf"
+  },
+  {
+   "file": "NanumMyeongjo-Bold.ttf",
+   "sha256": "bc9ed8e60d93fe6db054b8fb988481b625f2eef8cb2317ad0e9834681b8fe3f3",
+   "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/nanummyeongjo/NanumMyeongjo-Bold.ttf"
+  },
+  {
+   "file": "SongMyung-Regular.ttf",
+   "sha256": "7f90ab20250911560212cc5819c7b205f9c6644bb96b65095d89fcae096bbf58",
+   "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/songmyung/SongMyung-Regular.ttf"
+  }
+ ]
+}

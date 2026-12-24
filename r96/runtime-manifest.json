@@ -38448,6 +38448,31 @@
       "sha256": "e661221566501d5c17c6ebbabcce638082b78cd8a0d00cd95fd8db59673b30df"
     },
     {
+      "path": "assets/r2066/OFL.txt",
+      "bytes": 13266,
+      "sha256": "c5284f5a4eb4bb09a9f3357e587d5f3ec4af73dc01bf9ebffed29ad0c4e48c15"
+    },
+    {
+      "path": "assets/r2066/face.woff2",
+      "bytes": 84528,
+      "sha256": "c745116eafcd43e1b4773b3002011eefa9595a8ec09156326fef17c6578c858b"
+    },
+    {
+      "path": "assets/r2066/index.json",
+      "bytes": 1618,
+      "sha256": "cf29955d44765cb10b3a22118003f630329789b823b3312b05ea85f990145106"
+    },
+    {
+      "path": "assets/r2066/ink.woff2",
+      "bytes": 72260,
+      "sha256": "d408dc3ed1f5098f74b7e65853c4646edd2ebd0d4d939aa50b78ac6d9206d5e2"
+    },
+    {
+      "path": "assets/r2066/logo.webp",
+      "bytes": 110070,
+      "sha256": "f7061776100d183a259b6e39c6af9eb4ccac3e79474cd9674752c1d87a074383"
+    },
+    {
       "path": "assets/r207/organic/cliff_contact_shadow_01.png",
       "bytes": 29809,
       "sha256": "d737b8ff7559f696bc7335cd1a5347d01a6c3d62c006bd20277a75dd12a294ac"
@@ -90383,6 +90408,11 @@
       "sha256": "bd6fd81d1e0f7e3b8bcbefaf352308247b52035066e177c76ada0e4fba6dcad2"
     },
     {
+      "path": "first-face-r2066.js",
+      "bytes": 31636,
+      "sha256": "511e2fb4b2dd6e55dcf3ff4902fac9f24bc22445a8ea9182ed5788880923e084"
+    },
+    {
       "path": "first-use-r1255.js",
       "bytes": 10100,
       "sha256": "506d5ca14d4eef0bd785a0acc77e1f1f2ef99a59194b8f66543082dd5602a45f"
@@ -90964,8 +90994,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6597739,
-      "sha256": "8277ebb5fb8a7a0e22caad6475dea0bff37fbd8b5834b89fec2c4384585028e5"
+      "bytes": 6601186,
+      "sha256": "02d7e6077624ef892676de9e69bac8901d92b258be8a3348c6253cd6d2553792"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -93138,9 +93168,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18627,
-  "totalBytes": 2526924664,
-  "webHTMLSha256": "8277ebb5fb8a7a0e22caad6475dea0bff37fbd8b5834b89fec2c4384585028e5",
+  "fileCount": 18633,
+  "totalBytes": 2527241489,
+  "webHTMLSha256": "02d7e6077624ef892676de9e69bac8901d92b258be8a3348c6253cd6d2553792",
   "largest": [
     {
       "path": "index.html",
