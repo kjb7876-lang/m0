@@ -280,8 +280,9 @@ async function arrangeThreadOverlap(p){
   const range=HEROES.hwando.range,splashR=window.__STORYWORLD_COMBAT_R118__?.splashShape?.('basic')?.radius??2,
    // Engine safe-floor reconcile keeps foes only where blocked(x,y,bodyBlock+.14) is clear.
    open=q=>!blocked(q.x,q.y,.5),d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),gaze=window.__STORYWORLD_MOB_GAZE_R268__;
-  // Fixture prep only (R1815, user-approved 2026-12-24): foes moved to the 1.9-tile blade (dispatch 2.2 -> 1.5, damaged 2.75 -> 1.6),
-  // which lets the search land inside the R81 rally trap. Same trap test as placement() (R1723): it would re-seat every foe.
+  // Fixture prep only (R1815, user-approved 2026-12-24): foes moved inside the 1.9-tile blade (dispatch 2.2 -> 1.7, damaged
+  // 2.75 -> 1.8). Any closer and the pair no longer fits splashR + 1 apart while EGO widens the splash to 2.16 tiles.
+  // The search can now land inside the R81 rally trap; same trap test as placement() (R1723): it would re-seat every foe.
   const ward=window.__STORYWORLD_WORLD_COMBAT_R78__,trap=ward?.controlled?.(room)&&ward.state(room)?.phase==='route'?room.exploration?.worldWardR81:null;
   const sprung=q=>{if(!trap)return false;const b=trap.gatherBounds,m=.8;
    return Math.hypot(q.x-trap.gatherAnchor.x,q.y-trap.gatherAnchor.y)<=5.5+m||
@@ -294,10 +295,10 @@ async function arrangeThreadOverlap(p){
    const st={x:gx,y:gy};if(!open(st)||sprung(st))continue;
    if(pool.some(e=>!cast.includes(e)&&d(e,st)<13))continue;
    for(const [ux,uy] of dirs){
-    const dispatch={x:gx+1.5*ux,y:gy+1.5*uy};// within reach, nearer, but walled off
+    const dispatch={x:gx+1.7*ux,y:gy+1.7*uy};// within reach, nearer, but walled off
     if(!open(dispatch)||clearLine(st,dispatch))continue;
     for(const [vx,vy] of dirs){
-     const damaged={x:gx+1.6*vx,y:gy+1.6*vy},splash={x:gx+(1.6+1.3)*vx,y:gy+(1.6+1.3)*vy};// splash: 1.3 behind, past the blade
+     const damaged={x:gx+1.8*vx,y:gy+1.8*vy},splash={x:gx+(1.8+1.3)*vx,y:gy+(1.8+1.3)*vy};// splash: 1.3 behind, past the blade
      if(!open(damaged)||!open(splash)||!clearLine(st,damaged)||d(damaged,dispatch)<=splashR+1)continue;
      for(const [wx,wy] of dirs){
       const selected={x:gx+3.6*wx,y:gy+3.6*wy};// just past nominal reach, clear line
