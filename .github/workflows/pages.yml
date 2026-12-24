@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 jobs:
   # R1530: verify 를 병렬 잡 둘로 나눔(단계 목록은 나누기 전과 같음, 검사는 빼거나 느슨하게 하지 않음).
-  # verify = 브라우저·58묶음 회귀·Pages 묶기·업로드, verify-cpu = 나머지 CPU 검사. deploy 는 둘 다 통과해야 돈다.
+  # verify = 브라우저·58묶음 회귀·Pages 묶기·업로드, verify-cpu = 나머지 CPU 검사. deploy 는 모두 통과해야 돈다.
   verify:
     runs-on: ubuntu-22.04
     timeout-minutes: 80
@@ -58,10 +58,8 @@ jobs:
           r1305=$?
           node scripts/r96.browser.mjs
           smoke=$?
-          SW_URL="$STORYWORLD_URL" SW0027_OUTPUT="$PWD/r96/sw0027-browser" timeout 1200 node r96/qa/hero-summon-v1/browser.mjs
-          sw27=$?
-          echo "Browser exit codes: SW-0025=$sw25 R1305=$r1305 gameplay=$smoke SW-0027=$sw27"
-          test "$sw25" -eq 0 && test "$r1305" -eq 0 && test "$smoke" -eq 0 && test "$sw27" -eq 0
+          echo "Browser exit codes: SW-0025=$sw25 R1305=$r1305 gameplay=$smoke"
+          test "$sw25" -eq 0 && test "$r1305" -eq 0 && test "$smoke" -eq 0
       - name: R1472 thought-form death cells with the motion fix on/off (headless shots for the evidence artifact, not a gate)
         continue-on-error: true
         run: |
@@ -196,7 +194,6 @@ jobs:
             r96/release-result.json
             r96/browser-results.json
             r96/sw0025-browser-results.json
-            r96/sw0027-browser/
             r96/sw0027-projectile-cpu.json
             r96/r615-additive-results.json
             r96/qa/r1305/browser-crops.png
@@ -211,6 +208,55 @@ jobs:
         with:
           path: r96/hospital-three-pc/pages
           retention-days: 1
+  # R1728: SW-0027 은 화면 크기마다 약 10분씩 걸려 느린 러너에서 둘을 이어 돌리면 1200초를 넘겼다(run 51508435702 두 번).
+  # 두 화면은 서로 독립이라 러너를 나눈다. 단언·사례·기다림은 그대로이고 두 화면 모두 통과해야 배포한다.
+  verify-summon:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [desktop-64, compact-96]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          show-progress: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Restore hash-verified runtime
+        run: |
+          python -m pip install Pillow==11.3.0 pyoxipng==9.1.1
+          python scripts/build-r96.py
+      - name: Install pinned sandboxed Chromium
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.56.0
+          # 러너 apt 미러 DNS 장애(2026-11-11 'Temporary failure resolving azure.archive.ubuntu.com')로 글꼴 패키지 설치가 실패해도
+          # 브라우저 검사가 돌게: OS 의존성은 한 번(240초) 시도하고, 안 되면 경고를 남기고 Chromium 만 받는다(러너 이미지에 Chrome 라이브러리 있음).
+          # 미러 이름이 안 풀리면 apt 를 아예 건너뛴다(2026-11-11 두 번의 420초 시도가 15분을 먹어 55분 작업 제한에 걸렸음).
+          ok=0; if getent hosts azure.archive.ubuntu.com >/dev/null && getent hosts security.ubuntu.com >/dev/null; then if timeout 240 npx playwright install --with-deps chromium; then ok=1; fi; else echo "apt mirror DNS unavailable — skip OS deps"; fi
+          if [ "$ok" != 1 ]; then echo "::warning::apt 의존성 설치 실패 — OS 의존성 없이 Chromium 만 설치"; npx playwright install chromium; fi
+      - name: SW-0027 fixed summon browser regression for one viewport
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          ln -s "$PWD/r96/hospital-three-pc/site" out/m0
+          python -m http.server 4396 --bind 127.0.0.1 --directory out > r96/http.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+          SW_URL=http://127.0.0.1:4396/m0/ SW0027_OUTPUT="$PWD/r96/sw0027-browser" timeout 1200 node r96/qa/hero-summon-v1/browser.mjs --profile=${{ matrix.profile }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r96-evidence-summon-${{ matrix.profile }}-${{ github.run_id }}
+          path: |
+            r96/sw0027-browser/
+            r96/http.log
+          retention-days: 14
   verify-cpu:
     runs-on: ubuntu-22.04
     timeout-minutes: 80
@@ -938,7 +984,9 @@ jobs:
       - name: R1382 HF bosses x7 (beelzebub, leviathan, syringe swap; wrath, sloth, lucifer overlay matches drawn form) CPU check
         run: node r96/qa/r1382/r1382-cpu-check.cjs
       - name: R1410 HF boss and mid-boss 3D x3 (gate 72, bio-bootloader core, fallen angel knight; only when the 3D setting is on) CPU check
-        run: node r96/qa/r1410/r1410-cpu-check.cjs
+        run: |
+          node r96/qa/r1410/r1410-cpu-check.cjs
+          node r96/qa/r1806/r1806-cpu-check.cjs
       - name: R1385 per-mob 2D/3D rule (decision table, 11 overlay hooks) CPU check
         run: node r96/qa/r1385/r1385-cpu-check.cjs
       - name: R1389 3D scope (bosses + orb/box/machine/ghost mobs, quality 8.5 gate) CPU check
@@ -947,8 +995,12 @@ jobs:
         run: node r96/qa/r1396/r1396-cpu-check.cjs
       - name: R1780 one-tap 2D/3D mob switch button CPU check
         run: node r96/qa/r1780/r1780-cpu-check.cjs
-      - name: R1781 survival mode follows the 2D/3D button CPU check
-        run: node r96/qa/r1781/r1781-cpu-check.cjs
+      - name: R1781 survival mode follows the 2D/3D button + R1791 new root tracker 3D CPU checks
+        run: |
+          node r96/qa/r1781/r1781-cpu-check.cjs
+          node r96/qa/r1791/r1791-cpu-check.cjs
+          node r96/qa/r1792/r1792-cpu-check.cjs
+          node r96/qa/r1793/r1793-cpu-check.cjs
       - name: R1397 draw cache budgets for big sheets (PC outline 14M, idle textures 60s) + hero sheet pre-upload CPU check
         run: node r96/qa/r1397/r1397-cpu-check.cjs
       - name: R1474 screen-size texture copies (1/2 at x2, 1/4 at x4, mipmapped only, restore when drawn bigger) CPU check
@@ -1162,7 +1214,12 @@ jobs:
       - name: R1033 third special passive cut-in (7 heroes, shared DOM band like Hwando trio; bodies/scenes/off skipped; 8s story / 20s survival gap) CPU check
         run: node r96/qa/r1033/r1033-cpu-check.cjs
       - name: R1275 스킬·확률 패시브 레벨 해금·개별 강화 CPU 검사
-        run: node r96/qa/r1275/r1275-cpu-check.cjs
+        run: |
+          node r96/qa/r1275/r1275-cpu-check.cjs
+          node r96/qa/spirit-beasts/combat.cjs
+          node r96/qa/spirit-beasts/package.cjs
+          node --unhandled-rejections=strict r96/qa/sw38/events.cjs
+          node r96/qa/sw34/follow.cjs
       - name: R1281 영웅 전환 그림 기억 정리·칸 누를 때 미리 받기 CPU 검사
         run: node r96/qa/r1281/r1281-cpu-check.cjs
       - name: R1281b 보호 풀린 뒤 다시 정리 CPU 검사
@@ -1322,6 +1379,12 @@ jobs:
           node r96/qa/r1606/r1606-grip-cpu-check.cjs
       - name: Check R1580 hwando 3D body walks on its own ankles with the existing footwork (real GLB replay, no extra foot sliding)
         run: node r96/qa/r1580/r1580-walk-check.cjs
+      - name: Check R1581-R1583 hwando (body motion on both bodies, hero feet above the ground shadow, wanderer body and joseon sword)
+        run: |
+          node r96/qa/r1581/r1581-cpu-check.cjs
+          HWANDO_BODY=r1583 node r96/qa/r1581/r1581-cpu-check.cjs
+          node r96/qa/r1582/r1582-cpu-check.cjs
+          node r96/qa/r1583/r1583-cpu-check.cjs
       - name: Check R1590 fallen angel knight new 3D shows by default with the one 2D/3D key, keeps 2D while loading and on slow devices, and hits in sync
         run: node r96/qa/r1590/r1590-cpu-check.cjs
       - name: Check R1591 Balrog new 3D (both story zones, only when the player picked 3D), staggers during boss openings, and hits in sync
@@ -2258,6 +2321,8 @@ jobs:
         run: node r96/qa/r1151/r1151-cpu-check.cjs
       - name: R940 read-only state snapshot for QA (events, first-hit-after-entry, boss kill time; no game writes) CPU check
         run: node r96/qa/r940/r940-cpu-check.cjs
+      - name: R1728 every SW-0027 viewport still runs before a deploy CPU check
+        run: node r96/qa/r1728/r1728-cpu-check.cjs
       - name: Revalidate every release byte after all tests
         env:
           R96_RELEASE_BYTES_ONLY: '1'
@@ -2271,7 +2336,7 @@ jobs:
           retention-days: 14
   deploy:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    needs: [verify, verify-cpu]
+    needs: [verify, verify-cpu, verify-summon]
     runs-on: ubuntu-22.04
     timeout-minutes: 20
     permissions:

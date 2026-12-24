@@ -1,0 +1,77 @@
+name: R1811 spirit beasts blink to the enemy, game shots (headless evidence, not a gate)
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'r96/client-source/spirit-beast-*.js'
+      - 'r96/qa/r1811/**'
+      - 'r96/qa/spirit-beasts/**'
+      - '.github/workflows/r1811-spirit-shots.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: r1811-spirit-shots-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  shots:
+    strategy:
+      fail-fast: false
+      matrix:
+        heroes: ['hunter,hwando,gunner', 'neon,michaela,lauren,seoha', 'slayer,persona,ego']
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          show-progress: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: CPU checks
+        run: |
+          node r96/qa/spirit-beasts/combat.cjs
+          node r96/qa/spirit-beasts/package.cjs
+          node --unhandled-rejections=strict r96/qa/sw38/events.cjs
+          node r96/qa/sw34/follow.cjs
+      - name: Build site
+        run: python scripts/build-r96.py
+      - name: Install pinned test browser
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.56.0
+          ok=0; if timeout 240 npx playwright install --with-deps chromium; then ok=1; fi
+          if [ "$ok" != 1 ]; then npx playwright install chromium; fi
+      - name: Every phase for each hero
+        env:
+          SW_URL: http://127.0.0.1:4398/m0/
+          HEROES: ${{ matrix.heroes }}
+        run: |
+          mkdir -p out evidence
+          [ -e out/m0 ] || ln -s "$PWD/r96/hospital-three-pc/site" out/m0
+          python -m http.server 4398 --bind 127.0.0.1 --directory out > /tmp/r1811-http.log 2>&1 &
+          sleep 2
+          OUT="$PWD/evidence" timeout 2400 node r96/qa/r1811/r1811-shots.mjs 2>&1 | tee evidence/r1811-shots.txt || true
+          grep -E '^FAIL|shots (PASS|FAIL)|Error' evidence/r1811-shots.txt | cut -c1-500 | head -9 | sed "s/^/::notice title=$HEROES::/" || true
+      - name: Native attack to passive panel (hunter)
+        if: always() && startsWith(matrix.heroes, 'hunter')
+        env:
+          SW_URL: http://127.0.0.1:4398/m0/
+        run: |
+          SPIRIT_EVIDENCE="$PWD/evidence/native" timeout 900 node r96/qa/spirit-beasts/browser.cjs after 2>&1 | tee evidence/native.txt
+          rc=${PIPESTATUS[0]}
+          [ "$rc" = 0 ] || tail -c 700 evidence/native.txt | tr '\n' ' ' | sed 's/^/::notice title=native::/'
+          exit $rc
+      - name: Keep evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: r1811-spirit-shots-${{ strategy.job-index }}
+          path: evidence
+          if-no-files-found: warn
+      - name: Fail when a phase was missing
+        run: grep -q 'shots PASS' evidence/r1811-shots.txt
