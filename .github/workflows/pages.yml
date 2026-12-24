@@ -1288,7 +1288,9 @@ jobs:
       - name: Check R1721 guide crosses the portal it walked to when planning was skipped
         run: node r96/qa/r1721/r1721-cpu-check.cjs
       - name: Check R1722 foes still see and attack a hero standing flush against a wall
-        run: node r96/qa/r1722/r1722-cpu-check.cjs
+        run: |
+          node r96/qa/r1722/r1722-cpu-check.cjs
+          node r96/qa/r1729/r1729-cpu-check.cjs
       - name: Check R1527 approaching packs keep a readable gap
         run: node r96/qa/r1527/r1527-cpu-check.cjs
       - name: Check R1531 screen grade is right from the first frame
