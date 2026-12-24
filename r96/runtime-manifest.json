@@ -34758,6 +34758,16 @@
       "sha256": "1d0b40bb79d50e1c1c10d33282ed1c538ba1c53dff84ab895475b8f026eaa98b"
     },
     {
+      "path": "assets/r1600/hunter-3d.glb",
+      "bytes": 1323528,
+      "sha256": "b4d49ed6d7c75081f0415cd22f9637b487e559eaec15422072fa87a4febf65d6"
+    },
+    {
+      "path": "assets/r1600/hunter-motion.bin",
+      "bytes": 188452,
+      "sha256": "8eb3550ffa4c858f037d9652b5f011bb89f553552ebdc7d06ca438b618c41a2a"
+    },
+    {
       "path": "assets/r1600/lauren-3d.glb",
       "bytes": 1334600,
       "sha256": "b5d24c6395c615a690dd93ba0b8f2a626822863cc0fdeb8e8cef3fa1d257b6a3"
@@ -34804,8 +34814,8 @@
     },
     {
       "path": "assets/r1600/slayer-motion.bin",
-      "bytes": 244960,
-      "sha256": "2dc8704f3e1edb564ae82bee00c22aa706c5bc6b15cdf7fd1fa9e458bc281c34"
+      "bytes": 247316,
+      "sha256": "7d45472cb31e421e46b23a24b460e03d0945d788c15cc3e1a326bd465c0f33ef"
     },
     {
       "path": "assets/r161/puppet/puppet-ego-walk-right-8.webp",
@@ -90574,13 +90584,13 @@
     },
     {
       "path": "hero-look-r1600.js",
-      "bytes": 32647,
-      "sha256": "bc3fa25e23289d807e8f10f294a11a61be25127009ee70de366db246375f2f76"
+      "bytes": 34919,
+      "sha256": "574fe639a8af62adcf6eb1dd830e07770b56f7d5deb3b51b8a6987179bb89329"
     },
     {
       "path": "hero-motion-r1600.js",
-      "bytes": 21203,
-      "sha256": "97957f632ec899e7d83956b34ea27ba0627054731f69e60e98c0413505e14d0c"
+      "bytes": 22426,
+      "sha256": "6df76de68a8a2888aadf8c1da2fc6efda5895c98a1c33ce510a84683475ec098"
     },
     {
       "path": "hero-motion-r895.js",
@@ -90609,8 +90619,8 @@
     },
     {
       "path": "hero-rig-r1600.js",
-      "bytes": 60907,
-      "sha256": "799970167ff1deeaf0c36b950414c01a63e6f12611786e9ba7e8e7cc77fe09cc"
+      "bytes": 72822,
+      "sha256": "8ae68d51041ecf4669948dbfd26a93966498029db08dac6627b00cd1b0767986"
     },
     {
       "path": "hero-row-r1106.js",
@@ -90819,8 +90829,8 @@
     },
     {
       "path": "hunter-cycle-3d-r1364.js",
-      "bytes": 23243,
-      "sha256": "186f28e12ff60c1dd949d4bf0867da962fe393f272971d7b184f2eefaf3975c3"
+      "bytes": 23846,
+      "sha256": "541a5d9f9859338c891c516207b88c29b7040f1ac6cc3769809b222e5fdc021f"
     },
     {
       "path": "hunter-draw-3d-r1336.js",
@@ -92794,8 +92804,8 @@
     },
     {
       "path": "tower-herofx-r1511.js",
-      "bytes": 12488,
-      "sha256": "731faed6d5f93a15f1f6f7874efca13e41a458bdb11a700ff79b4a00e7784274"
+      "bytes": 12624,
+      "sha256": "e4b335179ab10ec38bab9e04a8e28cf4a466f68eff3a3fc86f4737a6e75494e0"
     },
     {
       "path": "tower-motion-r1503.js",
@@ -93083,8 +93093,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18616,
-  "totalBytes": 2521507985,
+  "fileCount": 18618,
+  "totalBytes": 2523038470,
   "webHTMLSha256": "d51cda31a22c95a1ff7e0a875e7225d7f52d0e254cfd4615d42f43b3ccd632a2",
   "largest": [
     {

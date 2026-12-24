@@ -1,0 +1,32 @@
+FAIL 배포 검사 목록에 있음
+ok   원본과 배포 사본·목록 해시가 같음 hero-rig-r1600.js
+ok   원본과 배포 사본·목록 해시가 같음 hero-look-r1600.js
+ok   원본과 배포 사본·목록 해시가 같음 hero-motion-r1600.js
+ok   원본과 배포 사본·목록 해시가 같음 hero-tower-r1600.js
+ok   빌드된 three 가 있음(없으면 먼저 python3 scripts/build-r96.py)
+FAIL 헌터 새 파일이 있고 목록 해시가 맞음 assets/r1600/hunter-3d.glb
+FAIL 헌터 새 파일이 있고 목록 해시가 맞음 assets/r1600/hunter-motion.bin
+ok   헌터 예전 모델은 그대로 보존(되돌아갈 때 씀)
+ok   헌터 GLB 머리·길이·크기 1291404
+ok   헌터 메시는 몸 하나와 활 하나, 둘 다 같은 뼈대를 씀(활이 휘므로) ["hunter-body-r1600","hunter-bow-r1600"]
+ok   헌터 활은 왼손에 있고 활대 뼈 넷·시위·화살 뼈가 이어져 있음
+ok   헌터 그림 6장(몸 3·활 3) WebP, 꼭짓점 압축 6
+ok   헌터 몸: 그리기 한 번, 6만 면 이하, 납작한 면·구멍·떠 있는 부스러기 없음 {"tris":42494,"verts":44689,"flat":0,"open":0,"pieces":2,"smallest":304}
+FAIL 헌터 활: 그리기 한 번, 구멍·납작한 면 없음 {"tris":4748,"verts":5294,"flat":0,"open":148,"pieces":29,"smallest":44}
+ok   헌터 활은 활 뼈 일곱에만 붙음 ["Weapon","Limb_U1","Limb_U2","Limb_D1","Limb_D2","Nock","Arrow"]
+ok   헌터 솔기에서 뼈 무게가 갈라지지 않음(움직여도 실금이 없음) 0
+FAIL 헌터 무게 합 255, 장화가 반대쪽 다리에 안 붙음, 발바닥 0, 키 [0,0,-0.0027,1.68]
+FAIL 헌터 공용 3D 영웅이 찾는 동작 이름 3개
+ok   헌터 동작 파일 머리: 영웅·이어 쏘기 수·간격·놓는 순간·돌아오기·왼손 활 ["hunter",4,0.39,0.12,[0.42,0.44,0.44,0.42],"L"]
+ok   헌터 동작 11개와 돌아오기, 뼈 순서가 모델과 같음 82
+ok   헌터 회전값이 고르고 되풀이 동작의 처음과 끝이 이어짐 [0.00003,0.91]
+FAIL 헌터 보통 줄거리(달리기·돌기·이어 치기·맞기·막기·쓰러짐·일어남)에서 당기는 손이 시위에 닿고 디딘 발이 안 미끄러지고 튀는 뼈가 없음 {"frames":1314,"nan":0,"leg":0.011,"slip":0.0021,"slips":0,"hand
+FAIL 헌터 장면 간격이 6~51ms 로 들쭉날쭉해도 같음 {"frames":778,"nan":0,"leg":0.011,"slip":0.0027,"slips":0,"hand":0,"floor":0,"roll":163,"snaps":9,"snap":[[3.18,"Forearm_L",50,"attack:chain"],[3.83,"Arm_R",60,"attack:chain"],[4.2,"Arm_L",46,"a
+ok   헌터 20fps 에서도 같음(손은 한 장면 10cm 까지) {"frames":438,"nan":0,"leg":0.001,"slip":0.0005,"slips":0,"hand":0,"floor":0,"roll":56,"snaps":0,"snap":[]}
+FAIL 헌터 기술 5개를 서서·달리며 모두 써도 성함 {"frames":996,"nan":0,"leg":0,"slip":0,"slips":0,"hand":0,"floor":0,"roll":165,"snaps":87,"snap":[[0.75,"Arm_L",55,"skill:Q"],[0.75,"Forearm_L",46,"skill:Q"],[0.75,"Arm_R",50,"skill:Q"],[0.77,"A
+ok   헌터 0.11초마다 아무 입력이나 섞어 눌러도 성함 {"frames":456,"nan":0,"leg":0.002,"slip":0.0012,"slips":0,"hand":0,"floor":0,"roll":165,"snaps":94,"snap":[[0.35,"Arm_R",46,"attack:chain"],[0.47,"Forearm_R",49,"attack:chain"],[0.53,"Forear
+ok   헌터 순간 이동·처음부터 다시·0초·9초 장면에도 성함 {"frames":132,"nan":0,"leg":0,"slip":0,"slips":0,"hand":0,"floor":0,"roll":10,"snaps":0,"snap":[]}
+TypeError: Cannot read properties of undefined (reading 'held')
+    at Object.each (/home/user/m0/r96/qa/r1605/r1605-cpu-check.cjs:63:224)
+    at play (/home/user/m0/r96/qa/r1605/r1605-cpu-check.cjs:53:414)
+    at /home/user/m0/r96/qa/r1605/r1605-cpu-check.cjs:63:53
