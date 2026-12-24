@@ -483,7 +483,7 @@ Object.assign(root.BOSS_FX_R1590||(root.BOSS_FX_R1590={}),{light});
 if(typeof window==='undefined'||window.__STORYWORLD_BOSS3D_R1590__||!window.StoryPhase1)return;
 const REV='R1821-boss3d-6',HOST_LAYER=3,TAU=Math.PI*2,HOLD=3,KEEP=20000,TRIES=3;// HOLD 쓰러진 뒤 사라질 때까지(초), KEEP 지역을 떠난 뒤 모델을 내려놓을 때까지(ms), TRIES 모델 받기 횟수
 //  HOST_LAYER: 3D 몸을 그리는 층. 엔진은 2층(바닥에 누운 그림자와 가구)을 다 그린 뒤 3층(2D 몸과 이펙트)을 그린다. 2층에 두면 차례 번호가 더 큰 바닥 그림자가 몸 위에 덧그려져 치마에 검은 구멍처럼 보였다 → 2D 몸과 같은 3층
-// 표 한 줄 = 보스 하나. zone: 나오는 지역(여럿이면 배열). opt: 사용자가 3D 로 정했을 때만 나옴(정한 적이 없으면 2D 그대로). fit: 2D 그림의 보이는 키를 이 값(m)으로 나눠 모델 배율을 정한다. size: 키를 잴 2D 그림 경로. melee·cast: 번갈아 쓰는 베기와 시전 동작, far: 화면 왼쪽을 볼 때의 베기. old: 같은 보스의 예전 3D 이름.
+// 표 한 줄 = 보스 하나. zone: 나오는 지역(여럿이면 배열). opt: 사용자가 3D 로 정했을 때만 나옴(정한 적이 없으면 2D 그대로). fit: 2D 그림의 보이는 키를 이 값(m)으로 나눠 모델 배율을 정한다. size: 키를 잴 2D 그림 경로. melee·cast: 번갈아 쓰는 베기와 시전 동작, shot: 멀리서 때릴 때(e.rangedWindup) 차례로 쓰는 동작(적지 않으면 cast), far: 화면 왼쪽을 볼 때의 베기. old: 같은 보스의 예전 3D 이름.
 //  box·mid·tight·max: 그림판에 담을 가장 넓은 폭(m)·가운데 높이·가만히 있을 때의 폭·가장 큰 그림판(px). edge: 겹친 팔다리 사이 안쪽 먹선 세기. hot: 용암빛과 불꽃. ash: 쓰러진 뒤 재로 허물어지기 [시작, 걸리는 시간], hold: 쓰러진 뒤 사라질 때까지(초). hover: 늘 떠 있는 높이(m). dark: 단계가 넘어가면(e.phase 1 이상) 검게 물드는 몸. gone: 쓰러진 뒤의 색 거르개.
 //  카드 인형(모델 정보 X.card)은 오른쪽을 보는 몸 하나로 짜여 있다: 왼쪽을 볼 때는 거울 자리에서 찍어 그림을 통째로 뒤집고, 몸을 바꿔 끼우는 순간에는 앞 그림이 .09초 동안 밑에 남아 사라진다.
 const KINDS={fallenKnight:{name:'타락천사 기사',zone:'last301',old:'r1410:fallenKnight',glb:'assets/r1590/l301-boss-fallen-knight.glb',fit:2.70,size:/029-fallen-angel-knight|l301-boss/,melee:['atk1','atk2'],far:['atk1','atk3'],cast:'cast'},
@@ -625,7 +625,7 @@ function drive(L,e,dead,t,dt){const A=L.A,K=KINDS[L.id],C=A.clips;
  let act=L.act;
  if(a&&a!==L.doneSrc&&(!act||act.src!==a)){/* 끝까지 흘려 보낸 공격은 엔진 쪽 기록이 남아 있어도 다시 시작하지 않는다 */const to=Number.isFinite(a.angle)?Math.atan2(Math.cos(a.angle),Math.sin(a.angle)):L.yaw,S9=K.far&&Math.sin(to-CAM_YAW)<-.2?K.far:K.melee/* 화면 왼쪽으로 벨 때는 칼 든 손이 먼 쪽이라, 칼이 몸에 가리지 않는 되돌려 베기를 쓴다 */,n=S9[L.alt++%S9.length];act=L.act={src:a,clip:n,W,el:a.elapsed,kind:'melee',done:false};}
  else if(!a&&q&&Number.isFinite(q.releaseAt)&&(!act||act.src!==q)&&t<q.releaseAt){act=L.act={src:q,clip:K.cast,W:q.releaseAt-q.start,el:t-q.start,kind:'skill',done:false};}
- else if(!a&&!q&&rw>0&&(!act||act.src!=='rw'||act.free)){act=L.act={src:'rw',clip:K.cast,W:rw,el:0,kind:'ranged',done:false};}
+ else if(!a&&!q&&rw>0&&(!act||act.src!=='rw'||act.free)){const S9=Array.isArray(K.shot)?K.shot.filter(n=>C[n]):[];act=L.act={src:'rw',clip:S9.length?S9[L.alt++%S9.length]:K.cast,W:rw,el:0,kind:'ranged',done:false};}
  /* 고유 스킬(R1346)과 단계 전환(R1641)은 공격 기록 없이 쓴 시각(e.r1346CastT)만 남긴다. 그림이 터지는 때(약 .3~.6초 뒤)에 맞춰 시전 동작을 한 번 얹는다. 엔진이 발을 묶지 않으므로 서 있을 때만 */
  const sg=e.r1346CastT;if(Number.isFinite(sg)&&sg!==L.sg&&t>=sg&&!a&&!q&&!act&&!(rw>0)){if(t-sg>.35)L.sg=sg;else if(!(moving(e)&&L.v>.3)){L.sg=sg;act=L.act={src:'sig',clip:K.cast,W:.55,el:t-sg,kind:'skill',done:false,free:true};}}
  if(act){const m=C[act.clip].m;
