@@ -43,7 +43,7 @@ function own(g){if(!active||!g||typeof g.getObjectByName!=='function')return fal
 const LOOK=Object.freeze({
  host:Object.freeze({lit:[1.10,1.05,.98],shade:[.66,.65,.72],foot:[.80,.79,.84],rim:[.30,.29,.27],back:.55,ink:[.055,.050,.060],edge:[1,.97,.90]}),
  tower:Object.freeze({lit:[.86,.78,.71],shade:[.40,.36,.42],foot:[.62,.56,.56],rim:[.42,.24,.17],back:.5,ink:[.040,.034,.042],edge:[1,.95,.86]})});
-const LINE=Object.freeze({body:1.35,sword:.95,small:.8,large:1.6,at:200});// 먹선 굵기(화면 px). 화면에 선 키 at px 를 1 로 보고 small~large 배
+const LINE=Object.freeze({body:1.35,sword:.95,small:.8,large:1.6,at:200,gap:2.5});// 먹선 굵기(화면 px). 화면에 선 키 at px 를 1 로 보고 small~large 배. gap: 앞뒤 거리가 화면 px 로 이만큼 벌어진 자리에만 몸 안쪽 선을 긋는다(잔주름마다 선이 생기지 않게)
 const ORDER=-9;// 하늘 안개 판(renderOrder -990)은 불투명한 것을 다 그린 뒤 화면 전체를 덮는다 → 깊이를 쓰는 반투명 줄에 세워 안개 다음, 이펙트 앞에 그린다
 const COMMON=`vec3 enc(vec3 c){return mix(1.055*pow(max(c,vec3(0.)),vec3(1./2.4))-.055,c*12.92,vec3(lessThanEqual(c,vec3(.0031308))));}
 vec3 dec(vec3 c){return mix(pow((c+.055)/1.055,vec3(2.4)),c/12.92,vec3(lessThanEqual(c,vec3(.04045))));}`;
@@ -113,7 +113,7 @@ void main() {
 #include <colorspace_fragment>
 }`;
 const V3=(T,a)=>new T.Vector3(a[0],a[1],a[2]);
-const makeUniforms=(T,L)=>({uLit:{value:V3(T,L.lit)},uShade:{value:V3(T,L.shade)},uFoot:{value:V3(T,L.foot)},uRim:{value:V3(T,L.rim)},uBody:{value:new T.Vector3(0,L.back,1)},uEdge:{value:new T.Vector2(1,0)},uEdgeC:{value:V3(T,L.edge)},uPx:{value:new T.Vector2(.002,.002)},uMid:{value:new T.Vector4(0,0,0,0)},uThin:{value:new T.Vector4(.02,.0036,1,0)},uFar:{value:0}});
+const makeUniforms=(T,L)=>({uLit:{value:V3(T,L.lit)},uShade:{value:V3(T,L.shade)},uFoot:{value:V3(T,L.foot)},uRim:{value:V3(T,L.rim)},uBody:{value:new T.Vector3(0,L.back,1)},uEdge:{value:new T.Vector2(1,0)},uEdgeC:{value:V3(T,L.edge)},uPx:{value:new T.Vector2(.002,.002)},uMid:{value:new T.Vector4(0,0,0,0)},uThin:{value:new T.Vector4(.02,.0036,1,0)},uFar:{value:0},uGap:{value:.01}});
 const mark=o=>{const u=o.userData||(o.userData={});u.r1055Skip=true;u.r451=true;};// 맵 수묵(R1055)·국지 조명(R451)은 지형용이다
 // 받은 표준 재질의 복사본에 셰이더 글만 바꿔 끼운다. 원본에는 공용 3D 영웅이 장면마다 투명도를 적고, 여기서 그 값을 따른다. emissive 는 성장 단계 빛(R1510)의 자리
 function paint(T,src,U,blade){const m=src.clone();m.side=T.DoubleSide;m.forceSinglePass=true;m.alphaTest=0;m.emissive?.setRGB?.(0,0,0);m.vertexColors=false;if(m.map)m.map.anisotropy=4;
@@ -128,10 +128,11 @@ const version=g=>{const n=g.attributes.normal;return (n.isInterleavedBufferAttri
 function outward(T,g){const w=weld(g),v=version(g);if(w.version===v)return;w.version=v;const N=g.attributes.normal,q=raw(N),n=N.count,sum=new Float32Array(w.k*3);let o=g.attributes.r1583Out;if(!o)g.setAttribute('r1583Out',o=new T.BufferAttribute(new Int8Array(n*4),4,true));
  for(let i=0;i<n;i++){const j=w.id[i]*3,b=i*q.s+q.o;sum[j]+=q.a[b];sum[j+1]+=q.a[b+1];sum[j+2]+=q.a[b+2];}
  for(let i=0;i<n;i++){const j=w.id[i]*3,f=127/(Math.hypot(sum[j],sum[j+1],sum[j+2])||1);for(let c=0;c<3;c++)o.array[i*4+c]=Math.round(sum[j+c]*f);}o.needsUpdate=true;}
+// three 는 뒷면 재질(FLIP_SIDED)에서 면 방향을 한 번 뒤집는다. 되돌리지 않으면 선이 몸 안쪽으로 밀려 얼굴 둘레를 덮고 바깥 둘레는 끊긴다
 function outline(T,mesh,U,rgb,px,name,blade){outward(T,mesh.geometry);
- const m=new T.ShaderMaterial({side:T.BackSide,transparent:true,uniforms:{uPx:U.uPx,uMid:U.uMid,uThin:U.uThin,uFar:U.uFar,uW:{value:px},uC:{value:V3(T,rgb)},uA:{value:1}},vertexShader:`#include <common>
+ const m=new T.ShaderMaterial({side:T.BackSide,transparent:true,uniforms:{uPx:U.uPx,uGap:U.uGap,uMid:U.uMid,uThin:U.uThin,uFar:U.uFar,uW:{value:px},uC:{value:V3(T,rgb)},uA:{value:1}},vertexShader:`#include <common>
 #include <skinning_pars_vertex>
-attribute vec3 r1583Out;${blade?KEEN+'uniform float uFar;varying float vI83;':'uniform vec2 uPx;'}uniform float uW;
+attribute vec3 r1583Out;${blade?KEEN+'uniform float uFar;varying float vI83;':'uniform vec2 uPx;'}uniform float uW,uGap;
 void main() {
 vec3 objectNormal=r1583Out;
 #include <skinbase_vertex>
@@ -141,8 +142,12 @@ vec3 objectNormal=r1583Out;
 #include <skinning_vertex>
 #include <project_vertex>
 ${blade?'keen(gl_Position,position);vI83=uFar*smoothstep(.100,.108,position.y);':''}
+#ifdef FLIP_SIDED
+transformedNormal=-transformedNormal;
+#endif
 vec2 q=(projectionMatrix*vec4(transformedNormal,0.)).xy/uPx;float len=length(q);
-gl_Position.xy+=(len>1e-5?q/len*min(1.,len*1e3):vec2(0.))*uPx*uW${blade?'*(1.+.32*vI83)':''}*gl_Position.w;gl_Position.z+=.0004*gl_Position.w;
+gl_Position.xy+=(len>1e-5?q/len*min(1.,len*1e3):vec2(0.))*uPx*uW${blade?'*(1.+.32*vI83)':''}*gl_Position.w;
+vec4 deep=projectionMatrix*vec4(mvPosition.xyz+(isOrthographic?vec3(0.,0.,-1.):normalize(mvPosition.xyz))*uGap,1.);gl_Position.z=deep.z/deep.w*gl_Position.w;
 }`,fragmentShader:`uniform vec3 uC;uniform float uA;${blade?'varying float vI83;':''}
 ${COMMON}
 void main() {
@@ -171,6 +176,8 @@ function arm(k){if(k.sword&&k.sword.parent)return;const w=k.model.getObjectByNam
  k.tip=w.getObjectByName('BladeTip')||null;const main=list.reduce((a,b)=>b.geometry.attributes.position.count>a.geometry.attributes.position.count?b:a),m=k.tip&&measure(main.geometry.attributes.position);if(m){k.U.uMid.value.set(...m.mid);k.U.uThin.value.set(m.wide,m.thick,m.top,0);}k.thin=!!m;
  for(const o of list)wear(k,o,true);k.sword=w;k.rec.length=0;if(k.tip){if(k.smear)k.smear.removeFromParent();k.smear=smear(k,main);const was=main.onBeforeRender;main.onBeforeRender=function(...a){was?.apply(this,a);try{pose(k);}catch(e){fail(e);}};}stats.armed++;}
 const lineScale=px=>fin(px)?clamp(px/LINE.at,LINE.small,LINE.large):1;
+// 먹선 껍질을 뒤로 물리는 깊이(모델 m): 화면에서 LINE.gap px 만큼의 길이. 작게 비칠수록 깊다
+const lineGap=px=>fin(px)&&px>0?clamp(LINE.gap*1.75/px,.002,.14):.01;
 // 어느 쪽으로 서도 화면에서 지킬 칼날 반폭(px). 키 62px(1280×720)에서 .8, 탑 가까이에서 2.2
 const keenPx=px=>fin(px)?clamp(.5+px*.0048,.75,2.2):0;
 // 칼날이 너무 가늘어 면을 나눠 칠할 수 없는 만큼(1 = 한 줄). px: 화면 장치의 화소로 잰 영웅 키
@@ -213,7 +220,7 @@ function pose(k){const now=k.now,R=k.rec,e=k.U.uEdge.value;if(!k.root||!k.tip||!
  const s=k.smear;if(!s)return;const t=trail(R,now),u=s.material.uniforms;s.geometry.setDrawRange(0,Math.max(0,t.length-1)*SMEAR.cols*6);if(!t.length)return;stats.smears++;for(let i=0;i<SMEAR.poses;i++){const c=R[Math.min(i,t.length-1)],o=t[Math.min(i,t.length-1)];u.uH.value[i].set(...c.h,o.q);u.uD.value[i].set(...c.d,o.a);}
  u.uL.value=l;u.uRoot.value.set(k.root.position.x,k.root.position.y,k.root.position.z,size);u.uA.value=k.src.opacity;}
 // 장면마다: 투명도·먹선 굵기·땅 높이. px = 화면에 선 키
-function tend(k,now,root,w,h,px,ground,size){arm(k);outward(k.T,k.body.geometry);k.now=now;k.root=root;k.size=Math.max(1e-6,Math.abs(size)||1);const f=lineScale(px);k.U.uThin.value.w=k.thin?keenPx(px)/f:0;k.U.uFar.value=k.thin?farness(px*(G(()=>host().renderer.getPixelRatio(),1)||1)):0;k.U.uPx.value.set(2*f/Math.max(1,w),2*f/Math.max(1,h));k.U.uBody.value.x=ground;k.U.uBody.value.z=Math.max(1e-6,size);
+function tend(k,now,root,w,h,px,ground,size){arm(k);outward(k.T,k.body.geometry);k.now=now;k.root=root;k.size=Math.max(1e-6,Math.abs(size)||1);const f=lineScale(px);k.U.uThin.value.w=k.thin?keenPx(px)/f:0;k.U.uFar.value=k.thin?farness(px*(G(()=>host().renderer.getPixelRatio(),1)||1)):0;k.U.uPx.value.set(2*f/Math.max(1,w),2*f/Math.max(1,h));k.U.uGap.value=lineGap(px)*k.size;k.U.uBody.value.x=ground;k.U.uBody.value.z=Math.max(1e-6,size);
  for(const {m,src} of k.mats){m.opacity=src.opacity;m.depthWrite=src.opacity>=.98;}const a=k.src.opacity;for(const s of k.lines){s.material.uniforms.uA.value=a;s.material.depthWrite=a>=.98;s.visible=a>.25;}stats.frames++;}
 
 // ── 본편 ──
@@ -233,6 +240,6 @@ function wrapTower(){const B=window[TOWER];if(!B||B.__r1583||typeof B.dress!=='f
 try{if(active){wrapFetch();wrapApi();}}catch(e){fail(e);}
 if(active)(function loop(){try{hook();wrapTower();}catch(e){fail(e);}requestAnimationFrame(loop);})();
 window.__STORYWORLD_HWANDO_BODY_R1583__=Object.freeze({revision:REV,glb:GLB,hood:HOOD,on:()=>active,own,sword:()=>active?SWORD:null,set:v=>{G(()=>localStorage.setItem(KEY,v?'on':'off'));return !!v;},look:()=>last,
- pure:Object.freeze({route,servedApi,edgePower,lineScale,keenPx,farness,measure,trail,LOOK,EDGE,SMEAR,VERT,FRAG}),
+ pure:Object.freeze({route,servedApi,edgePower,lineScale,lineGap,keenPx,farness,measure,trail,LOOK,EDGE,SMEAR,VERT,FRAG}),
  inspect:()=>({revision:REV,on:active,...stats,where:last?last.where:null,sword:!!(last&&last.sword),edge:last?+last.U.uEdge.value.y.toFixed(3):0,lastError})});
 })();

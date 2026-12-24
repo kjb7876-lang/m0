@@ -34734,8 +34734,8 @@
     },
     {
       "path": "assets/r1583/hwando-3d.glb",
-      "bytes": 2196084,
-      "sha256": "aa86f12222f28703d36bd96a79178bb80d58a3f0660f19c58a88eca97c8a1bcf"
+      "bytes": 2198092,
+      "sha256": "d8d1b39d4b5c3b5b44a07b7395afb75792a5cafe29c4b6bcae79dd963b9995cc"
     },
     {
       "path": "assets/r1583/hwando-hood.bin",
@@ -89119,8 +89119,8 @@
     },
     {
       "path": "hwando-body-r1583.js",
-      "bytes": 27130,
-      "sha256": "4c0b49d889047106c37eed6c1871a33704d0ad26a843aa13caf0b07dc9d67b68"
+      "bytes": 27920,
+      "sha256": "be78118048dc2009ea3bd1f3a6f01190cfc44190e75b4f19b9ae8cf91f220f7e"
     },
     {
       "path": "hwando-chain-r590.js",
@@ -91309,7 +91309,7 @@
     }
   ],
   "fileCount": 18261,
-  "totalBytes": 2487615969,
+  "totalBytes": 2487618767,
   "webHTMLSha256": "e359df2d5e7ac488a95089c9db749f8649333e4d3368d5ad64e05c1ede2fb83b",
   "largest": [
     {
