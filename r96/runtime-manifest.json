@@ -34774,8 +34774,8 @@
     },
     {
       "path": "assets/r1590/ep1b08-boss-kang-jaeheon.glb",
-      "bytes": 565192,
-      "sha256": "cc0f34d3c69ebe2dd79ffff95bb4aba0db4dfd9ca39ce6872750c9a3687300e5"
+      "bytes": 613160,
+      "sha256": "95c7af22201094cd2b8580a94d037185632656b5941ba120e8b8971e41fb15a5"
     },
     {
       "path": "assets/r1590/l301-boss-fallen-knight.glb",
@@ -93184,7 +93184,7 @@
     }
   ],
   "fileCount": 18636,
-  "totalBytes": 2531183210,
+  "totalBytes": 2531231178,
   "webHTMLSha256": "6e3dea910d707968883cba7259e91cab08a8d78eb5e7e640879f7ac5059a2a35",
   "largest": [
     {
