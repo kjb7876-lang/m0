@@ -12,10 +12,10 @@
 //  · 이 파일은 intro-video-r309 보다 먼저 읽는다(키를 먼저 받아 Enter 가 건너뛰기로 새지 않게). 끄기: localStorage['storyworld.r2067.tale']='{"on":false}'.
 (()=>{'use strict';
 if(window.__STORYWORLD_FIRST_TALE_R2067__)return;
-const REV='R2067-first-tale-2',KEY='storyworld.r2067.tale',ROOT='r309v',ZONE='dist00',PART='prologue.pre';
+const REV='R2067-first-tale-3',KEY='storyworld.r2067.tale',ROOT='r309v',ZONE='dist00',PART='prologue.pre';
 // 문장 차례별 [영상에서 멈춰 기다릴 초, 그림을 가리는 정도]. 책장: 0~1.75 천사들 · ~3.2 나무 · ~5.3 타락 · ~6.8 이드의 세상 · ~9.2 멀어짐
 const CUES=Object.freeze([[.05,.8],[.1,.58],[.15,.7],[.2,.62],[1.72,0],[3.2,0],[5.28,0],[6.82,0],[8.2,.1],[9.1,.5]]);
-const GAP=.45,LAST=.7,NUDGE_MS=3500,NUDGE=.015;
+const GAP=.45,LAST=.7,NUDGE_MS=3500,NUDGE=.015,SWELL=.35;
 let prefs={on:true,book:true};try{const p=JSON.parse(localStorage.getItem(KEY)||'{}');for(const k in prefs)if(typeof p?.[k]==='boolean')prefs[k]=p[k];}catch(_){}
 const stats={started:0,sentences:0,voiced:0,nexts:0,marked:0,dropped:0,errors:0};let lastError=null,cur=null;
 const fail=e=>{stats.errors++;lastError=String(e?.message||e).slice(0,200);},G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}};
@@ -24,6 +24,8 @@ const sentences=t=>String(t||'').split(/\n\s*\n/).flatMap(p=>{const q=p.replace(
 const readTime=s=>Math.max(2.4,Math.min(8,1.1+String(s||'').length*.115));
 // 장면이 문장 수보다 적거나 많아도 끝까지 이어지게(글이 고쳐져도 안전)
 const cueAt=(i,n)=>{const m=CUES.length;if(!(n>0))return CUES[0];return CUES[Math.max(0,Math.min(m-1,n<=1?m-1:Math.round(i*(m-1)/(n-1))))];};
+// 영상 소리: 멈출 자리(left 초 앞)가 가까우면 잦아들고, 다시 흐르면 SWELL 초에 걸쳐 커진다. 서 있거나 건너뛰는 동안은 0 → 문장마다 뚝 끊기지 않게(R2073)
+const swell=(v,dt,left,flow)=>flow?Math.max(0,Math.min(1,left/SWELL,v+dt/SWELL)):0;
 const scene=()=>G(()=>window.__STORYWORLD_NARRATIVE_R75__.special(PART,ZONE),null);
 function eligible(){if(!prefs.on)return null;if(G(()=>room.id,'')!==ZONE||G(()=>layer,'')!=='STORY')return null;
  if(G(()=>window.__STORYWORLD_CINEMA_MODE_R370__.prefs().on,false)||G(()=>window.__STORYWORLD_NARRATION_R1037__.storyOff(),false))return null;
@@ -44,7 +46,7 @@ function voiceStop(o){o.token++;const v=o.voice;o.voice=null;if(v)try{v.stop();}
 function attach(root){if(cur||!root)return;const s=eligible(),video=root.querySelector('video');if(!s||!video)return;css();root.classList.add('r2067');
  const mk=(t,c)=>{const e=document.createElement(t);e.className=c;return e;},dim=mk('div','x-dim'),low=mk('div','x-low'),cap=mk('div','x-cap'),skip=root.querySelector('.skip');cap.setAttribute('aria-live','polite');
  for(const e of [dim,low,cap])root.insertBefore(e,skip||null);
- cur={root,video,dim,cap,s,list:sentences(s.text),i:-1,token:0,voice:null,timer:0,hold:0,rush:0,at:0,moved:performance.now(),slow:false,started:false,was:counts(),done:false};stats.started++;requestAnimationFrame(loop);advance(cur);}
+ cur={root,video,dim,cap,s,list:sentences(s.text),i:-1,token:0,voice:null,timer:0,hold:0,rush:0,at:0,moved:performance.now(),slow:false,started:false,was:counts(),done:false,loud:video.volume,swell:0,tick:0};video.volume=0;stats.started++;requestAnimationFrame(loop);advance(cur);}
 function advance(o){if(cur!==o||o.done)return;clearTimeout(o.timer);voiceStop(o);o.i++;const n=o.list.length;if(o.i>=n){finish(o);return;}
  const t=o.list[o.i],[to,dim]=cueAt(o.i,n),from=o.i?cueAt(o.i-1,n)[0]:0,v=o.video;stats.sentences++;
  // 빨리 넘기면 앞 장면을 다 보지 않았어도 이번 문장의 책장부터 보인다
@@ -64,6 +66,7 @@ const rate=(v,r)=>{if(v.playbackRate!==r)v.playbackRate=r;};
 function loop(){const o=cur;if(!o)return;if(!o.root.isConnected){detach(o);return;}
  try{const v=o.video,t=Number(v.currentTime)||0,now=performance.now();if(t>o.at+.01||t<o.at){o.at=t;o.moved=now;}if(!o.started&&!v.paused&&t>0)o.started=true;
   if(o.rush&&t>=o.rush)o.rush=0;rate(v,o.rush?4:o.slow&&!o.done?.25:1);
+  o.swell=swell(o.swell,Math.min(.1,Math.max(0,(now-(o.tick||now))/1000)),o.hold-t,!v.paused&&!o.rush&&!(o.slow&&!o.done));o.tick=now;v.volume=o.loud*o.swell;
   if(o.started&&!o.done&&!o.rush&&t>=o.hold){if(!v.paused)v.pause();o.slow=false;if(now-o.moved>NUDGE_MS){o.hold=t+NUDGE;o.slow=true;}}
   else if(o.started&&v.paused&&!v.ended&&!o.root.querySelector('.fade.on'))v.play()?.catch?.(()=>{});}catch(e){fail(e);}
  requestAnimationFrame(loop);}
@@ -80,6 +83,6 @@ function install(){if(typeof document==='undefined'||!document.body||typeof Muta
 if(typeof addEventListener==='function'){addEventListener('keydown',onKey,true);addEventListener('pointerdown',onPoint,true);}
 install();
 function set(p){for(const k in prefs)if(typeof p?.[k]==='boolean')prefs[k]=p[k];try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return {...prefs};}
-window.__STORYWORLD_FIRST_TALE_R2067__=Object.freeze({revision:REV,cues:CUES,pure:Object.freeze({sentences,readTime,cueAt}),set,book:()=>prefs.book,next:()=>{if(!live())return false;advance(cur);return true;},
+window.__STORYWORLD_FIRST_TALE_R2067__=Object.freeze({revision:REV,cues:CUES,pure:Object.freeze({sentences,readTime,cueAt,swell}),set,book:()=>prefs.book,next:()=>{if(!live())return false;advance(cur);return true;},
  inspect:()=>({revision:REV,prefs:{...prefs},stats:{...stats},open:!!cur,index:cur?cur.i:-1,total:cur?cur.list.length:0,lastError})});
 })();
