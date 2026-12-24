@@ -34814,13 +34814,13 @@
     },
     {
       "path": "assets/r1590/kair05-boss-gate01.glb",
-      "bytes": 1625564,
-      "sha256": "c34795b8c59a6c1c5883070dd767baf4d9d5535f41e058693d60d71bd5673608"
+      "bytes": 1624436,
+      "sha256": "9f8075d504b13eb341311a416aca8f1423708a79635db4f685b108fac8bf0459"
     },
     {
       "path": "assets/r1590/kair06-boss-gate02.glb",
-      "bytes": 1546964,
-      "sha256": "3f982c511f1f90c446be48ebe9b6599b3543d421572a13e4f5073ce391d2eb39"
+      "bytes": 1547120,
+      "sha256": "0361a5b0efabca0b73639219b60769a237efa35aa3d0abe0a54d48d3f9e5b78d"
     },
     {
       "path": "assets/r1590/kair07-boss-gate04.glb",
@@ -34839,8 +34839,8 @@
     },
     {
       "path": "assets/r1590/kair10-boss-gate06.glb",
-      "bytes": 1265064,
-      "sha256": "26af241833fd097ff49f8e78cd6554cae4c536c39f2e6474dbfcc5163e869211"
+      "bytes": 1265052,
+      "sha256": "50123469770e8cb86dc40e702671aa16cbdf111336e742c87a0770bfa1b50a3b"
     },
     {
       "path": "assets/r1590/l301-boss-fallen-knight.glb",
@@ -94599,7 +94599,7 @@
     }
   ],
   "fileCount": 18919,
-  "totalBytes": 2576596227,
+  "totalBytes": 2576595243,
   "webHTMLSha256": "8e701c509f5387d4608f44fa0355b97528114ab192163328400a79c1fdc273ec",
   "largest": [
     {
