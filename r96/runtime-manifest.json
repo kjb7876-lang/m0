@@ -34785,12 +34785,12 @@
     {
       "path": "assets/r1600/ego-3d.glb",
       "bytes": 1496192,
-      "sha256": "f8867833a103dd4d3344145d9045a115d28eb59bff62fbb99ca37d35bdaaa487"
+      "sha256": "5feba932cdc8b9d8edc6cd15671555e1c410e63df66d4b1c52d804d08258a5dd"
     },
     {
       "path": "assets/r1600/ego-motion.bin",
-      "bytes": 265272,
-      "sha256": "e0b2c0db20fb1e9ac20aa76de765de1f80969f8e387c9127c7ee4cacac1d8779"
+      "bytes": 268892,
+      "sha256": "9d4e67653a2692d7d27354291a9604b3cda3b5059bb93204eeaf542b64db04eb"
     },
     {
       "path": "assets/r1600/hunter-3d.glb",
@@ -91974,13 +91974,13 @@
     },
     {
       "path": "hero-look-r1600.js",
-      "bytes": 57897,
-      "sha256": "c1f700da18f999fcc3a2668c5519e490b34fd66c2026e68e0b337adc0ee302e9"
+      "bytes": 60339,
+      "sha256": "954833df362b44cbd5ec7f66675265d38248147e80a3b5145cd7d14092afcd36"
     },
     {
       "path": "hero-motion-r1600.js",
-      "bytes": 27183,
-      "sha256": "c56965b0202d2b28a9cde808f93cd5292e2cfb65f5a11617ac56ea7c792dbc1f"
+      "bytes": 27250,
+      "sha256": "2dc10dbba889ad291ff66d6cd09cbd0febf7aed0b624a4b49ed0ce0d62849aa7"
     },
     {
       "path": "hero-motion-r895.js",
@@ -92009,8 +92009,8 @@
     },
     {
       "path": "hero-rig-r1600.js",
-      "bytes": 94690,
-      "sha256": "8c67ce8747c01586e87bdac8b1a2d960434c8c4be702867656589657c4a65635"
+      "bytes": 94762,
+      "sha256": "9106f32858a5ccaa8f96f032b49ba7ab6b29bb1ce84c646eaab74de4b35d4e4e"
     },
     {
       "path": "hero-row-r1106.js",
@@ -92129,8 +92129,8 @@
     },
     {
       "path": "hit-sync-r1552.js",
-      "bytes": 10595,
-      "sha256": "4ea8f9b23719c48049e443ba89438bfcba91583037c673c62d4a25f06856b461"
+      "bytes": 11087,
+      "sha256": "aeb0f9c0bb3a4c1ca79f6dde0edce323f3cb61f4da04a12b6f62c66288fa7d9f"
     },
     {
       "path": "hit-translucent-r1271.js",
@@ -94544,7 +94544,7 @@
     }
   ],
   "fileCount": 18908,
-  "totalBytes": 2560729149,
+  "totalBytes": 2560735842,
   "webHTMLSha256": "8e701c509f5387d4608f44fa0355b97528114ab192163328400a79c1fdc273ec",
   "largest": [
     {

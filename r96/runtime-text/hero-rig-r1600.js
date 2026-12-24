@@ -470,7 +470,7 @@ function create(def,m,opt={}){
  const LOWCHAIN=below(need('Spine_Low')),CHCHAIN=below(need('Spine_Chest'));
  function reset(){fresh=cut=true;R.first=true;S.act=S.legs=0;for(const f of feet){f.mode='new';f.kn=false;}for(const o of [hit,lean])for(const k in o){o[k].x=o[k].v=0;}if(cloth){cloth.first=true;cloth.acc=0;}if(bow)bow.first=true;if(halo){halo.first=true;halo.goal=halo.roll;halo.w=0;halo.key='';}S.kind='idle';S.clip='idle';S.t=0;S.stroke=-1;S.layered=false;S.dead=false;S.turn=S.from=null;TW.on=false;TW.w=R.air=0;S.drop=S.hold=S.lag=0;S.cast=null;if(sing)sing.w=0;}
  strides();
- const self={names:def.names,ix,hold:()=>weapon===undefined?0:min(P.v[17],ease(grip)),parents:par,LQ,LT,GQ,GP,step,reset,flinch,sample,motion:m,state:S,root:R,feet,arms:arm,cloth,bow,stats,toWorld,
+ const self={names:def.names,ix,hold:()=>weapon===undefined?0:min(P.v[17],ease(grip)),strokeAt:()=>strokeTime(S.t)/* 지금 획의 몇 초째 자세인가 */,parents:par,LQ,LT,GQ,GP,step,reset,flinch,sample,motion:m,state:S,root:R,feet,arms:arm,cloth,bow,stats,toWorld,
   blade(o,r){rot(tv,0,GQ,weapon*4,[0,r,0],0);tv[0]+=GP[weapon*3];tv[1]+=GP[weapon*3+1];tv[2]+=GP[weapon*3+2];toWorld(o,0,tv,0);return o;},
   // 뼈 i(또는 그 뼈에 붙은 점 l)의 세계 자리
   at(i,l,o){if(l)rot(tv,0,GQ,i*4,l,0);else tv[0]=tv[1]=tv[2]=0;tv[0]+=GP[i*3];tv[1]+=GP[i*3+1];tv[2]+=GP[i*3+2];toWorld(o,0,tv,0);return o;},ankle:G0P[feet[0].i*3+1]};

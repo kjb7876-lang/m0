@@ -61,7 +61,7 @@ function sense(M,s){const n0=M.n,fresh=!M.seen||s.now<M.now-1e-6||s.hero!==M.her
   if(!name&&!s.dancing){if(up('specialCD',.05))name='Q';else if(up('blinkCD',.05)||up('dashAnim',.05)&&s.now-M.skillAt>.35)name='Dash';
    else if(up('skillAnim',.05)&&s.skillAnim>=.3&&s.now-M.skillAt>.35){const c=typeof s.casts==='function'?s.casts():null;name={w:'W',e:'E',r:'R'}[c]||'Q';}}
   if(name){M.skill={id:++M.n,name};M.skillAt=s.now;}
-  // 기본 공격. EGO 는 게임 안에서 hero='hwando' 인 사람이라 누름 표에도 그렇게 적힌다(s.key)
+  // 기본 공격. 누름 표(R1552)에는 서 있는 몸의 이름이 적힌다. EGO 는 게임 안에서 hero='hwando' 인 사람이라 그 이름(s.key)으로 적힌 것도 받는다
   const w=s.swing&&(s.swing.hero===undefined||s.swing.hero===s.hero||s.swing.hero===s.key)?s.swing:null,press=w&&w.at!==M.swingAt&&s.now-w.at<.3;
   const synced=w&&(s.now<=w.at+w.lead+.10||fin(w.hitAt)&&s.now-w.hitAt<.06);
   // 손으로 싸우며 각성하면(손플레이 보상 R274) 대기 시간이 1.77~2.5배 빨리 준다 → 적힌 값만 믿으면 획이 끝나기 전에 다음 획이 와서 칼이 잘린다. 실제로 줄어드는 빠르기를 재고(두 장면 잇달아 같을 때만), 그만큼 획을 당긴다
