@@ -34764,13 +34764,13 @@
     },
     {
       "path": "assets/r1590/dist04-boss-fallen-comrade.glb",
-      "bytes": 1212184,
-      "sha256": "be02323acdc9544769ef4f5b87e958cd91edb43659716bcff065666f2a55b317"
+      "bytes": 1211112,
+      "sha256": "72d78c51a73e5358a564543b3a544c9080ae8153ea57f12c96228d249f747dcf"
     },
     {
       "path": "assets/r1590/dist05-boss-messenger.glb",
-      "bytes": 1371576,
-      "sha256": "1da872bfb3634dab0290ed8ea76e8ddc9d98db12e20e5ac8c127f1874b9499ab"
+      "bytes": 1371572,
+      "sha256": "0717403aa745b643449ecfbc08fe559126b5867bafdf9d9ed8d588a9b3a0ff9f"
     },
     {
       "path": "assets/r1590/dist06-boss-balrog.glb",
@@ -34789,13 +34789,13 @@
     },
     {
       "path": "assets/r1590/ep1a08-boss-stabilizer.glb",
-      "bytes": 1020848,
-      "sha256": "d43c49feea8eb73f00a6abd5c3963a4adbc90b19a2da894baccf5acdbd4ee390"
+      "bytes": 1021072,
+      "sha256": "21c89c6c40d3f8df4b33372d6ae33a666bde187e9ca7e132914d318c4ece2ac9"
     },
     {
       "path": "assets/r1590/ep1a09-boss-syringe-wraith.glb",
-      "bytes": 1305700,
-      "sha256": "98b1db44b4afdfb20e660f5e244f4517563a9e7ddbb6b74028cc746c74271843"
+      "bytes": 1305684,
+      "sha256": "a57342c2cbdd396a0e7ab338ca735e4a0379d188703d20622ee8899c8329584c"
     },
     {
       "path": "assets/r1590/ep1a10-boss-ruin-core.glb",
@@ -94599,7 +94599,7 @@
     }
   ],
   "fileCount": 18919,
-  "totalBytes": 2576595207,
+  "totalBytes": 2576594339,
   "webHTMLSha256": "8e701c509f5387d4608f44fa0355b97528114ab192163328400a79c1fdc273ec",
   "largest": [
     {
