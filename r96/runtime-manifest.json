@@ -38364,8 +38364,8 @@
     },
     {
       "path": "assets/r1979/ep1a10-blackmarket-suspect.glb",
-      "bytes": 273548,
-      "sha256": "bf933d88f8f775635162f5c8d9c1def3234c23518725ae62efc36c483e11578c"
+      "bytes": 273468,
+      "sha256": "40226bc1f63957e8148ed3f367cc41979be9a95fb79b357f7adc1e1c0290d2c6"
     },
     {
       "path": "assets/r198/mobs/M011-idle.png",
@@ -38486,6 +38486,11 @@
       "path": "assets/r198/mobs/index.json",
       "bytes": 32142,
       "sha256": "c1d79e608aa744a968496026127098726f59686a61e4bd82d52cdaad52906007"
+    },
+    {
+      "path": "assets/r1980/ep1a10-drug-craver.glb",
+      "bytes": 264224,
+      "sha256": "c3d2fe5e06b64067f8ea75ea3e2bb4a27a3449c6247db94a9597b30c71813e76"
     },
     {
       "path": "assets/r200/shades/applause-shade.webp",
@@ -91384,8 +91389,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 72975,
-      "sha256": "7f602cc620764941a21be6755c1132d879af565c324e206b890c6e0abebe53fb"
+      "bytes": 73112,
+      "sha256": "375af4f438ed39a051a077c7787e0d6b4eb1385056885782ad10765cdcf56b8c"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -91704,8 +91709,8 @@
     },
     {
       "path": "mob3d-master-r1396.js",
-      "bytes": 24839,
-      "sha256": "c79acfb2847dabb8866b092dcd28ba3d2504306e53d734689db6fc9592c62d06"
+      "bytes": 24910,
+      "sha256": "74e9fd6b5c377ee9c9c82a6f570c732fde4fcf73e3b4dfeb0faef5afce98127e"
     },
     {
       "path": "mobile-bonus-r286.js",
@@ -93293,8 +93298,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18658,
-  "totalBytes": 2538346071,
+  "fileCount": 18659,
+  "totalBytes": 2538610423,
   "webHTMLSha256": "8277ebb5fb8a7a0e22caad6475dea0bff37fbd8b5834b89fec2c4384585028e5",
   "largest": [
     {

@@ -209,6 +209,7 @@ const NEW3D={
  swampTracker:{glb:'assets/r1977/dist02-swamp-root-stalker.glb',name:'늪 뿌리 추적자',size:/swamp-root-stalker/,eye:12,turn:28},// R1977 dist02
  refusalMask:{glb:'assets/r1978/ep1a11-treatment-refusal-mask.glb',name:'치료거부의 가면',size:/treatment-refusal-mask/,eye:12,turn:45},// R1978 ep1a11
  marketSuspect:{glb:'assets/r1979/ep1a10-blackmarket-suspect.glb',name:'암시장의 수상한 자',size:/blackmarket-suspect/,eye:12,turn:40},// R1979 ep1a10
+ drugCraver:{glb:'assets/r1980/ep1a10-drug-craver.glb',name:'약을 갈망하는 자',size:/drug-craver/,eye:12,turn:28},// R1980 ep1a10
 };// NEW3D 끝
 for(const [id,v] of Object.entries(NEW3D))TABLE[id]=[v.glb,/(?!)/,v.name,false];
 // R1450l(12-17): 보스 3D 품질 1·2단계 — 몸 구조별 동작 라이브러리(걸음 성격·고유 공격·예비동작·정점 멈춤·무기 1.3~1.5배) 5종.
