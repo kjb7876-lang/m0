@@ -34844,18 +34844,18 @@
     },
     {
       "path": "assets/r1620/atlas/reset105.webp",
-      "bytes": 114174,
-      "sha256": "42ed5e7d335afc0372a76c7fa99be86d4710bd3c0365152bd0a4683d65cb4035"
+      "bytes": 114080,
+      "sha256": "1346778a16b1d8869d050cde6ff0dc543419f891cbc5d9370447b072a9bab743"
     },
     {
       "path": "assets/r1620/atlas/reset106.webp",
-      "bytes": 199120,
-      "sha256": "bcc354d05234bb8ff82031c0549c35e3df1bb2383ae5041e72fb8d674a6cd0a6"
+      "bytes": 199572,
+      "sha256": "4030a82d10feb5646f9fc9e0a08687f31323519a22e635aa0ae3470c81149110"
     },
     {
       "path": "assets/r1620/atlas/reset107.webp",
-      "bytes": 161788,
-      "sha256": "e2ac7f34cd82ef3387f4fd7dfab03e44ea6f5066da0a35d10b4ee7484390c2ec"
+      "bytes": 157958,
+      "sha256": "b3878d49d4b93dd631450d22bfc405a2fbd90b5cad13d0e549e1f8f8c724d87b"
     },
     {
       "path": "assets/r1620/atlas/reset108.webp",
@@ -34874,18 +34874,18 @@
     },
     {
       "path": "assets/r1620/atlas/reset110.webp",
-      "bytes": 73974,
-      "sha256": "ade41655cd09a3c06d65755e314ec7ca41d2b7ef4979e497d5d9167dfdea80c7"
+      "bytes": 73788,
+      "sha256": "734520ac3f9877618bde835e91b3eeef47f06a05e14e6de5126052c61a4533c1"
     },
     {
       "path": "assets/r1620/atlas/reset111.webp",
-      "bytes": 134264,
-      "sha256": "e9e9b5c61494bc13e86fd3b116add5ec6d97df6594fbfe4a4ee0bf74001e27e7"
+      "bytes": 133838,
+      "sha256": "688bf5f04b9f11986b61545176ae4e7a2117c707fcaf924463e94c6c4f895721"
     },
     {
       "path": "assets/r1620/atlas/reset112.webp",
-      "bytes": 155826,
-      "sha256": "1eb68188acbf6b881dc357e06d88f2541895f18b027ce8150866d481eea5d1f3"
+      "bytes": 156194,
+      "sha256": "a6a834e44cdb2ef4543902d62a8db909fcc2f037b346ffc5f652855dfb26d193"
     },
     {
       "path": "assets/r1620/atlas/reset12.webp",
@@ -36614,13 +36614,13 @@
     },
     {
       "path": "assets/r1620/tiles/blackforge.webp",
-      "bytes": 94354,
-      "sha256": "d92f55d03a7ef0f8534a8cb01739e074cc65347f54902b188141d695de34dd45"
+      "bytes": 108334,
+      "sha256": "1d3ccc42739ce1509b18aec360568ecf13f087e6e308e30fd1188043a1584014"
     },
     {
       "path": "assets/r1620/tiles/bluefacets.webp",
-      "bytes": 142906,
-      "sha256": "7b7c7937d819d6319de9e810c7203f1f0fe953a60517613548f8912deb613a04"
+      "bytes": 154826,
+      "sha256": "fe972a97c58f41572a2df731707afc35f53b0496fa0d97457134bf9a26e99b51"
     },
     {
       "path": "assets/r1620/tiles/burnhouse.webp",
@@ -37139,8 +37139,8 @@
     },
     {
       "path": "assets/r1620/tiles/turntable.webp",
-      "bytes": 242020,
-      "sha256": "0fc954dffbe38a781c81071f3ba475ecc04a0130b8d14a6a97e09609ba6420cb"
+      "bytes": 254098,
+      "sha256": "7c9d3778139ec380788b26821254dd3ad4131868f1911919eed114eb30cd3cad"
     },
     {
       "path": "assets/r1620/tiles/twincontrol.webp",
@@ -93784,8 +93784,8 @@
     },
     {
       "path": "samong-set-r1636-pathsa.js",
-      "bytes": 41629,
-      "sha256": "35a7889619df80220b05a737acc5b2f498e1ebc36f5652a31d74e1de5596ecf8"
+      "bytes": 41700,
+      "sha256": "ea77f895114befa0595e39eed3c8f0ce8895e89711ef1b771e20ff1eadc6715f"
     },
     {
       "path": "samong-shades-r200.js",
@@ -94664,7 +94664,7 @@
     }
   ],
   "fileCount": 18932,
-  "totalBytes": 2541391244,
+  "totalBytes": 2541425577,
   "webHTMLSha256": "8a2fcb3e7de379078acaa23cb0ab7a2d3198609953920a1cd2d6f733230ba28d",
   "largest": [
     {

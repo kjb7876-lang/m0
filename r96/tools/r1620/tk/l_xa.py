@@ -200,6 +200,15 @@ def homewall(seed,mean):
     for i in range(n): x=(i+.5)*w;s.box(x-w*.47,2.70,x+w*.47,3.12,rgb((0x96523c,0x8a4a37,0xa05b43)[i%3])*(1+rs.uniform(-.05,.05)),.050,.10);s.disc(x,2.74,w*.36,0x7c4030,.075,.05,1,ry=.07)
     for x,l in((.35,1.0),(1.9,.6),(2.5,1.3),(4.1,.8)): g=np.exp(-((xx-x)/.09)**2)*np.clip((Y-(2.6-l))/.4,0,1)*np.clip((2.62-Y)/.05,0,1)*.26;s.c=s.c*(1-g[...,None])+rgb(0x5e5646)*g[...,None]
     s.cracks(2,6,.012,1.2,dark=.5);s.dirt(.16,2.6,3,0x5a5040,lo=.52,hi=.95);return s.finish(mean=mean,ao=.6)
+def flat8(f,k=.85,rounds=3):
+    """구름 얼룩 없애기: 8칸으로 나눈 밝기가 고르게(이어 붙는 그림이라 감아서 흐린 밝기로 나눈다)"""
+    from PIL import Image
+    p=f'/tmp/w/bl/tiles/{f}.webp';im=np.asarray(Image.open(p).convert('RGB')).astype('f4').copy();o=im[:,:1024]
+    for _ in range(rounds):
+        L=o@np.array([.299,.587,.114],'f4');b=cv2.GaussianBlur(np.tile(L,(3,3)),(0,0),46)[1024:2048,1024:2048];o=o*((b.mean()/b)**k)[...,None]
+    if f=='blackforge': o=o*(86/float((o@np.array([.299,.587,.114],'f4')).mean()))
+    im[:,:1024]=np.clip(o,0,255);Image.fromarray(im.astype(np.uint8)).save(p,quality=92,method=6)
+FLAT=('turntable','bluefacets','blackforge')
 LOOKS={
  'turntable':lambda:(even(ballast(6361,84)),roundhouse(6362,122)),
  'paperroad':lambda:(even(sheetroad(6363,122)),canvasback(6364,136)),
@@ -217,4 +226,5 @@ if __name__=='__main__':
     def job(k): t=time.time();look(k,*LOOKS[k]());print(k,round(time.time()-t,1),flush=True)
     for i in range(0,len(want),2):
         ps=[mp.Process(target=job,args=(k,)) for k in want[i:i+2]];[p.start() for p in ps];[p.join() for p in ps]
+    [flat8(k) for k in want if k in FLAT]
     sheet([k for k in LOOKS if __import__('os').path.exists(f'/tmp/w/bl/tiles/{k}.webp')],'/tmp/w/out/tkxa.jpg',cols=3,w=640,h=370)
