@@ -17729,7 +17729,13 @@
     "assets/sw38/slayer-hit-1.mp3",
     "assets/sw38/slayer-hit-2.mp3",
     "assets/sw38/slayer-launch-1.mp3",
-    "assets/sw38/slayer-launch-2.mp3"
+    "assets/sw38/slayer-launch-2.mp3",
+    "slayer-waves-r1812.js",
+    "assets/r1812/slayer-bloodwave-a.webp",
+    "assets/r1812/slayer-bloodwave-b.webp",
+    "assets/r1812/slayer-w-ignite-back.webp",
+    "assets/r1812/slayer-w-ignite-front.webp",
+    "assets/r1812/slayer-w-pool.webp"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -18804,5 +18810,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "7a8b65cd21f69a65f28a5c83cf72396c0b8ebcecdaeb39b33e36b35d5f9aea4b"
+  "runtimeManifestSHA256": "c57d0d82eeb7a7a0a7f8dde7ae0603d7b929a07af9783c5c7d2c1c3dfad7137d"
 }
