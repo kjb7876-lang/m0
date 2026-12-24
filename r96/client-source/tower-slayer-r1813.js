@@ -89,7 +89,7 @@ function quads(S,hero,cam){const B=basis(cam),out=[];if(!hero)return out;
  // 몸 둘레: R 의 회전 고리(뒤·앞), W 의 시전 그림과 발밑 웅덩이
  const face=(k,s,f,h,al,front,o)=>{const sh=SHEETS[s],w=h*sh.cw/sh.ch,g=hero.gy||0,z=front?-.32:.3;h*=o&&o.flat||1;/* 본편보다 낮은 눈높이라 고리를 그만큼 납작하게 */const up=h*(sh.py-.5);add(k,s,f,[hero.x+B.f[0]*z,g+.04+up+(o&&o.y||0),hero.z+B.f[1]*z],[B.r[0]*w,0,B.r[1]*w],[0,h,0],al,o);};
  const c=S.casts[S.casts.length-1];if(c){const a=c.t,end=RULE.r.at[2]+.18,h=HERO*1.9*(1.1+.14*min(c.fired,2))*(.75+.25*min(1,a/.12)),al=clamp((end-a)/.16,0,1);for(const s of ['sb','sf'])face('spin',s,a*40%20,h,(s==='sb'?.6:.3)*al,s==='sf',{flat:.62,y:.1});}
- if(S.left>0){const w=S.clock-S.since,g=hero.gy||0,p=SHEETS.pool,k=HERO*1.95*min(1,.5+w*2);add('pool','pool',w*p.fps%p.frames,[hero.x,g+.045,hero.z],[B.r[0]*k,0,B.r[1]*k],[B.f[0]*k,0,B.f[1]*k],.6*min(1,w*4,S.left*3+.02),{tint:BLOOD});
+ if(S.left>0){const w=S.clock-S.since,g=hero.gy||0,p=SHEETS.pool,k=HERO*1.6*min(1,.5+w*2);add('pool','pool',w*p.fps%p.frames,[hero.x,g+.045,hero.z],[B.r[0]*k,0,B.r[1]*k],[B.f[0]*k,0,B.f[1]*k],.5*min(1,w*4,S.left*3+.02),{tint:BLOOD});
   for(const s of ['ib','if']){const sh=SHEETS[s];if(w*sh.fps<sh.frames)face('ignite',s,w*sh.fps,HERO*2.1,s==='if'?.42:MAX,s==='if',{gloss:.3});}}
  return out.sort((a,b)=>b.d-a.d);}
 
