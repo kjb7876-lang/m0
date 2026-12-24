@@ -14,7 +14,7 @@
  // 중독을 부르는 주사기 환영체(R1824): 두 손으로 쥔 큰 주사기, 땅에 닿지 않는 몸(발 없음). 화살처럼 찌르기, 거꾸로 쥐고 내리꽂기, 밀대를 누르면 약물이 실제로 줄어든다, 빈 옷이 주사기 위로 내려앉는 끝
  syringewraith:{name:'중독을 부르는 주사기 환영체',zone:'ep1a09',old:'r1322c:syringe',glb:'assets/r1590/ep1a09-boss-syringe-wraith.glb',fit:2.69,pace:.9,size:/002-syringe-apparition/,melee:['atk1','atk2'],cast:'cast',box:6.4,mid:1.45,tight:4.2,max:1536,ash:[2.35,1.05],hold:3.8,gone:'saturate(.92) contrast(1.03)'},
  // 오만의 폐허핵(R1825): 가슴에 푸른 핵이 박힌 돌갑옷 거인. 한 발마다 내려앉아 멈칫하는 걸음, 두 주먹으로 땅 내려찍기, 한 팔을 감았다 옆으로 후려치기, 두 팔을 벌려 핵을 밝히기, 핵이 먼저 꺼지고 무릎과 주먹으로 버티다 무너지는 끝
- ruincore:{name:'오만의 폐허핵',zone:'ep1a10',glb:'assets/r1590/ep1a10-boss-ruin-core.glb',fit:2.66,pace:.9,size:/460-pride-ruin-core/,melee:['atk1','atk2'],cast:'cast',box:6.2,mid:1.35,tight:4.0,max:1536,ash:[2.35,1.05],hold:3.8,gone:'saturate(.94) contrast(1.03)'},
+ ruincore:{name:'오만의 폐허핵',zone:'ep1a10',glb:'assets/r1590/ep1a10-boss-ruin-core.glb',fit:2.66,pace:.9,size:/460-pride-ruin-core/,melee:['atk1','atk2'],cast:'cast',low:{atk2:.12},box:6.2,mid:1.35,tight:4.0,max:1536,ash:[2.35,1.05],hold:3.8,gone:'saturate(.94) contrast(1.03)'},
  // 소환진 검은기둥(R1828): 발이 없는 기둥이라 자리에서 숨 쉬듯 뒤틀린다. 밑동의 뼈 더미에서 큰 팔이 뻗어 땅을 움켜쥐기, 기둥째 기울며 내리치기, 두 팔을 들어 부르기, 불이 꺼지고 위 동강부터 부서지는 끝
  blackpillar:{name:'소환진 검은기둥',zone:'dist06',old:'r1410:blackPillar',glb:'assets/r1590/dist06-boss-black-pillar.glb',fit:2.56,pace:.9,size:/459-black-summoning-pillar/,melee:['atk1','atk2'],cast:'cast',shot:['atk1','atk2','cast'],box:6.4,mid:1.2,tight:4.6,max:1536,hot:true,ash:[2.2,1.35],hold:4.2},
 });
