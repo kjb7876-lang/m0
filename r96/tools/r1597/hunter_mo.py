@@ -44,10 +44,10 @@ def atk1(H,v):
        (.735,dict(x=-.09,y=-.06,hips=-3,spine=-2,chest=-3,neck=2,head=5,armR=-15,foreR=7,handR=4,wpn=6,armL=8,foreL=10,handL=8,sk=1)),
        (.785,dict(x=.10,y=-.01,hips=-1,spine=0,chest=2,neck=0,head=2,armR=16,foreR=26,handR=4,wpn=-20,armL=-14,foreL=-6,sk=4,footL=(.06,.05,6,0)))]
     b=[(.785,dict(x=-.24,y=.02,hips=6,spine=4,chest=8,neck=-1,head=-6,armR=-24,foreR=-2,handR=-2,wpn=-20,sk=4,footL=(-.12,.05,8,0))),
-       (.825,dict(x=-.06,y=-.01,hips=1,spine=1,chest=1,neck=0,head=-1,armR=-12,foreR=-6,handR=-4,wpn=-12,sk=3,footL=(-.02,.01,2,0))),
-       (.86,dict(x=.05,y=-.045,hips=-3,spine=-2,chest=-4,neck=1,head=3,armR=-5,foreR=-4,handR=-7,wpn=-9,sk=-1,footL=(0,0,0,0))),
-       (.94,dict(x=.075,y=-.055,hips=-4,spine=-3,chest=-6,neck=1,head=5,armR=-3,foreR=-3,handR=-7,wpn=-10,sk=-2)),
-       (1.12,dict(x=.055,y=-.045,hips=-3,spine=-2,chest=-4,neck=1,head=3,armR=-4,foreR=-4,handR=-8,wpn=-11,sk=0)),
+       (.825,dict(x=-.06,y=-.04,hips=0,spine=0,chest=0,neck=0,head=0,armR=-17,foreR=-7,handR=-4,wpn=-12,sk=3,footL=(-.02,.01,2,0))),
+       (.86,dict(x=.05,y=-.11,hips=-4,spine=-3,chest=-6,neck=2,head=6,armR=-13,foreR=-4,handR=-7,wpn=-9,sk=-1,footL=(0,0,0,0))),
+       (.94,dict(x=.075,y=-.125,hips=-5,spine=-4,chest=-8,neck=2,head=8,armR=-11,foreR=-3,handR=-7,wpn=-10,sk=-2)),
+       (1.12,dict(x=.055,y=-.105,hips=-4,spine=-3,chest=-6,neck=2,head=6,armR=-12,foreR=-4,handR=-8,wpn=-11,sk=0)),
        (out,dict(x=-.06,y=.01,hips=3,spine=2,chest=4,neck=0,head=-3,armR=-24,foreR=-18,handR=-10,wpn=-12,sk=2,footL=(-.10,.04,4,0)))]
     c=[(out,dict(x=.12,y=-.08,hips=-6,spine=-3,chest=-6,neck=0,head=2,armR=34,foreR=26,handR=6,wpn=4,armL=10,foreL=14,handL=6,sk=-2,footL=(.12,.02,0,0))),
        (out+.24,dict(x=.02,y=-.035,hips=2,spine=1,chest=2.5,neck=-1,head=-2,armR=-5,foreR=2,handR=-5,wpn=5,armL=1,foreL=1,handL=-4,sk=1,footL=(.04,.05,6,0))),(T,E0)]
@@ -136,9 +136,9 @@ def hit(H,v):
 def death(H,v):
     A={'S':'K','F':'FA','B':'BA'}[v];S=v=='S';SW=.66;T=2.9;sg=-1 if v=='B' else 1;k=1. if S else .35
     a=[(0,O0),(.08,dict(x=-.07*k,y=-.01,hips=6*k,spine=5*k,chest=12*k,neck=4*k,head=16*k,armR=-18,foreR=-10,handR=-4,wpn=6 if S else -12,armL=24,foreL=12,handL=-8,sk=-3)),
-       (.34,dict(x=-.10*k,y=-.06,hips=8*k,spine=5*k,chest=9*k,neck=1,head=4*k,armR=-12,foreR=10,handR=6,wpn=6,armL=18,foreL=22,handL=10,sk=4,footR=(-.06*k,.0,0,0))),
-       (.52,dict(x=.0,y=-.14,hips=-2,spine=-2,chest=-6*k,head=-8*k,armR=2 if S else -10*sg,foreR=6 if S else 0,wpn=0,armL=8,foreL=14,sk=1,footL=(.04*k,.05,6,0))),
-       (SW,dict(x=.10*k,y=-.32 if S else -.18,hips=-14*k,spine=-9*k,chest=-18*k,head=-12*k,armR=8 if S else -20*sg,foreR=4 if S else 0,wpn=26 if S else 2,armL=12,foreL=10,handL=8,sk=-2,footL=(.10*k,.0,0,0)))]
+       (.34,dict(x=-.10*k,y=-.06,hips=8*k,spine=5*k,chest=9*k,neck=1,head=4*k,armR=-12,foreR=10,handR=6,wpn=6,armL=18,foreL=22,handL=10,sk=4,footR=(-.06*k if v!='B' else .10,.0,0,0),**(dict(footL=(-.12,0,0,0)) if v=='B' else {}))),
+       (.52,dict(x=.0,y=-.14,hips=-2,spine=-2,chest=-6*k,head=-8*k,armR=2 if S else -10*sg,foreR=6 if S else 0,wpn=0,armL=8,foreL=14,sk=1,footL=(.04*k if v!='B' else -.15,.05 if v!='B' else .03,6 if v!='B' else -3,0),**(dict(footR=(.10,0,0,0)) if v=='B' else {}))),
+       (SW,dict(x=.10*k,y=-.32 if S else -.18,hips=-14*k,spine=-9*k,chest=-18*k,head=-12*k,armR=8 if S else -20*sg,foreR=4 if S else 0,wpn=26 if S else 2,armL=12,foreL=10,handL=8,sk=-2,footL=(.10*k if v!='B' else -.17,.0,0,0)))]
     if v=='B':a[1:3]=[turn(q) for q in a[1:3]];a[3:]=[turn(q,('armL','foreL','handL')) for q in a[3:]]
     if S:
         L=lambda w,dx=0,dy=0:dict(pinL=(w,dx,dy,0))
