@@ -17891,7 +17891,15 @@
     "assets/r1987/kair06-time-gatekeeper-15.glb",
     "assets/r1987/kair06-time-gatekeeper-16.glb",
     "assets/r1987/kair06-time-gatekeeper-17.glb",
-    "assets/r1987/kair06-time-gatekeeper-18.glb"
+    "assets/r1987/kair06-time-gatekeeper-18.glb",
+    "assets/r2254/cult06-superego-verdict-seal.glb",
+    "assets/r2255/cult06-machine-trial-connector.glb",
+    "assets/r2256/cult06-guilt-compression-crystal.glb",
+    "assets/r2258/cult03-superego-incision-crystal.glb",
+    "assets/r2261/cult04-armageddon-calc-crystal.glb",
+    "assets/r2257/cult03-ego-binding-connector.glb",
+    "assets/r2259/cult03-id-residue-slime.glb",
+    "assets/r2260/cult04-summoning-seat-chip-keeper.glb"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -18966,5 +18974,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "325ac19330f7a646f5da68cb52bc8388b3bbd99e83f6bfe0fa467f6bc16fea1b"
+  "runtimeManifestSHA256": "3c5bbf8aa4596e045d73db2dbba8e6c35a02b1b10b4e2127bf8cfc2a93634ac4"
 }

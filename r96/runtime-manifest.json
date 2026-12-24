@@ -38074,8 +38074,8 @@
     },
     {
       "path": "assets/r1794/dist01-memory-carrier.glb",
-      "bytes": 326276,
-      "sha256": "126b3ce69608049e6dc97ccd8ccba01ee145e7f07ac3e77e8e283661d2515601"
+      "bytes": 313536,
+      "sha256": "f31c0e159c9292bbab06d91267a21f9e3c6793cd139c4c1f14ba98b3fd22c66b"
     },
     {
       "path": "assets/r1795/dist02-ram-demon.glb",
@@ -38324,8 +38324,8 @@
     },
     {
       "path": "assets/r1971/ep1a09-glass-wraith.glb",
-      "bytes": 314600,
-      "sha256": "0bb0327d582d327e9b113515fbdb92cd602db20985395af8db98d13593b91407"
+      "bytes": 314808,
+      "sha256": "de0d820e8d24958f74dda130aa13bc30ab0f042144a6a3ded625c40c3a136825"
     },
     {
       "path": "assets/r1972/ep1a11-superego-eroded.glb",
@@ -38334,8 +38334,8 @@
     },
     {
       "path": "assets/r1973/dist06-summoning-fallen-angel.glb",
-      "bytes": 398704,
-      "sha256": "fe77bb159b27619630cd3c90b907a969958d047f969cfd7960570739f2a70011"
+      "bytes": 437216,
+      "sha256": "c7ba0c370755988d56c68628a3fc2ae09272ac418261970882af5a10706c4d25"
     },
     {
       "path": "assets/r1974/dist05-black-pillar-gargoyle.glb",
@@ -38359,13 +38359,13 @@
     },
     {
       "path": "assets/r1978/ep1a11-treatment-refusal-mask.glb",
-      "bytes": 333152,
-      "sha256": "4a5713b0245537251faad55611e7308305cdd457db52fb9fc05e2e61145dae03"
+      "bytes": 334800,
+      "sha256": "1142d616489f04574523796371a2660cdbdddeebd0fb6855fb1eafbb7668b1c1"
     },
     {
       "path": "assets/r1979/ep1a10-blackmarket-suspect.glb",
-      "bytes": 272256,
-      "sha256": "7999e7e616c6cb7580e2793eebfdbb449bbc19e5d3e3b703c0cbb19fc800090c"
+      "bytes": 277360,
+      "sha256": "aeb24664d86431cd3d275d6161e3f4cb018cebdc9a449857c221e43ff14f30bc"
     },
     {
       "path": "assets/r198/mobs/M011-idle.png",
@@ -38848,6 +38848,36 @@
       "sha256": "05cb775f576894daa86994aba7d62826915ede8e418553e1cd2a7984a3ad7b29"
     },
     {
+      "path": "assets/r2254/cult06-superego-verdict-seal.glb",
+      "bytes": 346192,
+      "sha256": "7460eed5fa5be18fdca111e6c94c426ef50bfb97ce6fad4bc9f4f110f25faa77"
+    },
+    {
+      "path": "assets/r2255/cult06-machine-trial-connector.glb",
+      "bytes": 414540,
+      "sha256": "327cc4b81d65ff00f9822c45004bdd9a24ddcf8e8266cfc2111820deecab9a4d"
+    },
+    {
+      "path": "assets/r2256/cult06-guilt-compression-crystal.glb",
+      "bytes": 310064,
+      "sha256": "038b498d2cabf6c57caf464a240b16a4cc303f0d9090972aed89c6f637ebe0d3"
+    },
+    {
+      "path": "assets/r2257/cult03-ego-binding-connector.glb",
+      "bytes": 676264,
+      "sha256": "d07bd11327c57e342b3b1834e7bda35cc1d59a57ad9ab318de7d5e8f0f8d9b87"
+    },
+    {
+      "path": "assets/r2258/cult03-superego-incision-crystal.glb",
+      "bytes": 321320,
+      "sha256": "b6958cca0d853e88221c73304e3874e9b0bea33a908a93b42d64b11023421768"
+    },
+    {
+      "path": "assets/r2259/cult03-id-residue-slime.glb",
+      "bytes": 689748,
+      "sha256": "62c14a7007fba16ebbea0209f7b224759475982f3e615cd77e6f3485c5504854"
+    },
+    {
       "path": "assets/r226/michaela/index.json",
       "bytes": 638,
       "sha256": "8a73461436f7fc4b586774362b446568773c985b3c7a5af08562f4b29765bf3b"
@@ -38856,6 +38886,16 @@
       "path": "assets/r226/michaela/run-ne-v3.webp",
       "bytes": 156540,
       "sha256": "b78b22235fdc077bba101917fd0e89dbfdba350c596903892ab83e2997fded28"
+    },
+    {
+      "path": "assets/r2260/cult04-summoning-seat-chip-keeper.glb",
+      "bytes": 596120,
+      "sha256": "f928985159636eceda2f7a8ca0a34caef695f6aa6ab0020e4c45ac1e58a84d23"
+    },
+    {
+      "path": "assets/r2261/cult04-armageddon-calc-crystal.glb",
+      "bytes": 343612,
+      "sha256": "1db71699d2bf6fad1f50f697a971dc6c15c58d7fc49e9ec5781e234c3cfda88c"
     },
     {
       "path": "assets/r229/michaela/index.json",
@@ -91499,8 +91539,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 76855,
-      "sha256": "b2b3a0516c2f9c88551e4c13d85c489003d56fefa201bbee1c5c5ae9e2c72309"
+      "bytes": 78066,
+      "sha256": "d2262dbf8b5e0aa72126cf2b7dd38532b0bead83c514faa2014a4f64106e76f9"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -91529,8 +91569,8 @@
     },
     {
       "path": "mob-3d-r1322.js",
-      "bytes": 35833,
-      "sha256": "2920c9350856f67ad341a9e7f8a1745f98e7970d79491890c102a33204c49e4d"
+      "bytes": 35887,
+      "sha256": "4a88e626bd6dca52d53de4f8c20a9fdad247494e27fcbfc413565bb06ea4ccfb"
     },
     {
       "path": "mob-3d-r1322c.js",
@@ -91819,8 +91859,8 @@
     },
     {
       "path": "mob3d-master-r1396.js",
-      "bytes": 26340,
-      "sha256": "09d44f7954e98fef3e55d4e7e832d74302ffc8f39221b5b72528372d44418786"
+      "bytes": 26911,
+      "sha256": "04657dedb9deb867f8b2c0d33006e497423e5d09029958e8ff63803251dca78b"
     },
     {
       "path": "mobile-bonus-r286.js",
@@ -93408,8 +93448,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18681,
-  "totalBytes": 2550422432,
+  "fileCount": 18689,
+  "totalBytes": 2554154860,
   "webHTMLSha256": "8277ebb5fb8a7a0e22caad6475dea0bff37fbd8b5834b89fec2c4384585028e5",
   "largest": [
     {
