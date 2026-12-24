@@ -68,7 +68,7 @@ const enemyById=id=>{try{return (room?.enemies||[]).find(e=>String(e.id)===id)||
 const baseName=n=>String(n||'').replace(/\s*·\s*짙은 형상$/,'').replace(/^중간보스\s*·\s*/,'').replace(/\s+(후속 증원|우두머리|증원|추격대)$/,'').trim();
 const kindOfPath=p=>{const s=String(p||'');if(!s||/^r409/.test(s)&&!/:u:/.test(s))return null;for(const id in KINDS)if(KINDS[id].test.test(s))return id;return null;};
 const memo=new Map();// enemyId → kind | ''
-const OWN={moth:'ashMoth',carrier:'memoryCarrier',goat:'ramDemon',nurse:'clothWatcher',vial:'vialCarrier',glass:'glassWraith2'};// 자기 새 3D 가 따로 있는 몹
+const OWN={moth:'ashMoth',carrier:'memoryCarrier',goat:'ramDemon',nurse:'clothWatcher',vial:'vialCarrier',glass:'glassWraith2',mask:'refusalMask'};// 자기 새 3D 가 따로 있는 몹
 function enemyKind(id,rows){if(memo.has(id))return memo.get(id);const e=enemyById(id);if(!e||e.boss)return null;
  /* R1343: 금이 간 안경 고품질 재제작(질투로 얼룩진 망령·유리 망령)이 켜져 있으면 그쪽이 그린다 — 겹쳐 그리지 않게 건너뜀(기억하지 않음: 켜짐은 지역마다 다름) */
  try{if(window.__STORYWORLD_MOB3D_R1343__?.takes?.(e))return null;}catch(_){}
