@@ -34803,6 +34803,21 @@
       "sha256": "f64b121d500073a456dc4abd6640ec537e7ee5ada47b61475544b81d6dafa6a8"
     },
     {
+      "path": "assets/r1590/kair01-first-command-core.glb",
+      "bytes": 1123192,
+      "sha256": "80d72a6f12f446e95005dac4b1c960c3941bcf1a5c16add8b8596668028b8fdf"
+    },
+    {
+      "path": "assets/r1590/kair02-arbelia-tampered.glb",
+      "bytes": 1210268,
+      "sha256": "cd036cdd2a5a39fdec61e761b22f4e1cd6a85efdbfd472cdf8dab0ad5d1d7a42"
+    },
+    {
+      "path": "assets/r1590/kair03-siren-mor.glb",
+      "bytes": 808120,
+      "sha256": "19b47438fda55784370f35070face81bcbd0c6a9fb8f0ea0a367e0afd2c73b28"
+    },
+    {
       "path": "assets/r1590/kair04-boss-gate49.glb",
       "bytes": 685468,
       "sha256": "458173745ff6b861fa316656047145cb2de164792f9e9ff7cbf051f325f7da0c"
@@ -34811,6 +34826,11 @@
       "path": "assets/r1590/kair04-boss-gate50.glb",
       "bytes": 642596,
       "sha256": "345083c14d525d8d4c28c97739bdde52d13bce94ffad11441d13e5250b319647"
+    },
+    {
+      "path": "assets/r1590/kair04-rest-harvester.glb",
+      "bytes": 1148468,
+      "sha256": "dba91fffa3c6204a200915aef7b7beb848eebd900ebff89159a45616aa8471f2"
     },
     {
       "path": "assets/r1590/kair05-boss-gate51.glb",
@@ -34846,6 +34866,11 @@
       "path": "assets/r1590/last302-puppet-mist.glb",
       "bytes": 944052,
       "sha256": "3c94b5edd0663119fce309bcc4250338e38bac1a31234518deda44425fbcdf94"
+    },
+    {
+      "path": "assets/r1590/last303-bulmyeongwi.glb",
+      "bytes": 1280600,
+      "sha256": "0cff930c33039469a779d6c9e412f7cfa9251f24e4b02fca34f5d548ed867f9d"
     },
     {
       "path": "assets/r1590/last305-goblin-chieftain.glb",
@@ -34889,8 +34914,8 @@
     },
     {
       "path": "assets/r1590/u202-boss-mercy-corrector.glb",
-      "bytes": 802776,
-      "sha256": "0002803d7202e07b544d4d7b7d1c0e961b01bee74ec6102614f04f2675c98b3e"
+      "bytes": 843468,
+      "sha256": "594c26d534665d9abb062eb58194707ff380d8c7f78876068bdd354cdd8d6d5e"
     },
     {
       "path": "assets/r1590/u203-boss-controller.glb",
@@ -92819,8 +92844,8 @@
     },
     {
       "path": "boss3d-kinds-c.js",
-      "bytes": 5377,
-      "sha256": "14f9ddc63aa52e4fc2988a3ed3c96e54f24158236f02305c757aeb1bfa573529"
+      "bytes": 6928,
+      "sha256": "1ccfc48591ea36b0e037dd3c280bf6928907853335db919944badb649a0ba6cb"
     },
     {
       "path": "boss3d-kinds-d.js",
@@ -96873,8 +96898,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 19374,
-  "totalBytes": 2628079261,
+  "fileCount": 19379,
+  "totalBytes": 2633692152,
   "webHTMLSha256": "1f954061ceaddf2446b4f283dda056b0ac822ad51b07b5da26252910bdeb290d",
   "largest": [
     {
