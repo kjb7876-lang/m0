@@ -17,12 +17,14 @@ for s in 'RL':
     for n,q,pa in (('f',FL,'chest'),('h',HL,'hips')):
         a,b,c,t=[mir(p,s) for p in q];A(n+'U'+s,a,b,pa);A(n+'L'+s,b,c,n+'U'+s);A(n+'P'+s,c,t,n+'L'+s)
     A('ear'+s,mir((.072,.770,.500),s),mir((.085,.965,.465),s),'head')
+def lit(c,q,n,H,W):   # 옆으로 누우면 드러나는 배: 등 쪽 밝기의 70% 이상으로
+    k=np.clip(-n[...,1]*1.35,0,1)[...,None];l=np.maximum(c.mean(-1,keepdims=True),1.);t=l*(1-k)+np.maximum(l*1.4,92+(l-60)*.55)*k;return c*(t/l)
 DK=lambda c=(52,48,46):flat_col(c,ao=.45,top=.3,noise=.16);tw=pos(lambda p:ramp(p[2],[(-.20,'hips'),(-.05,'body'),(.08,'body'),(.20,'chest')]))
 def plate(name,c,n,u,poly,W,t=.030,g=1.12,vs=None,tag='plate',ins=.80,dens=1.7,ao=.25):
     """모서리를 깎은 강판. poly = 가운데에서 잰 (옆, 위) 꼭짓점, u 위쪽, n 바깥쪽"""
     n=nz(V(*n));u=nz(V(*u)-n*(V(*u)@n));r=np.cross(u,n);c=V(*c);i0=m.mark();m.sweep([c-n*t*.5,c+n*t*.35,c+n*t],r,u,[(1,1),(1,1),(ins,ins)],poly,W,tag=tag,dens=dens);m.paint(name,i0,g=g,ao=ao,top=.35,vs=vs);return i0
 # ---------- 어두운 기계 몸통 ----------
-i0=m.mark();m.loft([((0,y,z),a,b,X,Y) for z,y,a,b in ((-.400,.64,.02,.02),(-.385,.635,.085,.085),(-.31,.590,.120,.115),(-.20,.570,.130,.135),(-.08,.590,.105,.120),(.06,.580,.110,.115),(.18,.560,.135,.150),(.29,.550,.135,.150),(.37,.580,.105,.115),(.42,.610,.07,.08),(.425,.61,.01,.01))],tw,nu=20,nv=30,p=2.8,disp=lambda th,t:1+.045*np.sign(np.cos(t*2*pi*7))*(np.abs(th)<2.4)*(t>.3)*(t<.62),tag='torso',dens=1.2);m.paint('under',i0,g=1.15,ao=.5,top=.35)
+i0=m.mark();m.loft([((0,y,z),a,b,X,Y) for z,y,a,b in ((-.400,.64,.02,.02),(-.385,.635,.085,.085),(-.31,.590,.120,.115),(-.20,.570,.130,.135),(-.08,.590,.105,.120),(.06,.580,.110,.115),(.18,.560,.135,.150),(.29,.550,.135,.150),(.37,.580,.105,.115),(.42,.610,.07,.08),(.425,.61,.01,.01))],tw,nu=20,nv=30,p=2.8,disp=lambda th,t:1+.045*np.sign(np.cos(t*2*pi*7))*(np.abs(th)<2.4)*(t>.3)*(t<.62),tag='torso',dens=1.2);m.paint('under',i0,g=1.15,ao=.42,top=.35,fn=lit)
 for k in (-1,1):     # 옆구리 빛칸
     c=V(k*.118,.600,.045);ax=np.array([Z*-k,Y,X*k]);m.box(c,(.090,.040,.014),{'body':1.},ax,bev=.35,tag='box',paint=DK((78,68,60)));m.box(c+V(k*.013,0,0),(.066,.017,.004),{'body':1.},ax,tag='slot',paint=flat_col((24,16,12),ao=0,top=0))
     for j in range(4):m.box(c+V(k*.017,0,(j-1.5)*.031),(.0115,.010,.004),{'body':1.},ax,tag='glow',paint=flat_col((255,164,54),ao=0,top=0,noise=0))

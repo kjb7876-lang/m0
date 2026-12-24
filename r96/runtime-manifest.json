@@ -39954,8 +39954,8 @@
     },
     {
       "path": "assets/r2032/u201-war-machine-hound.glb",
-      "bytes": 341760,
-      "sha256": "6f2020b37500c54c19b6ef568ceca0af6ef4e5cc259f55dd97534d842d2203fa"
+      "bytes": 341748,
+      "sha256": "ffbd4239b38caa0386f2411f84a39a8c6bb7ed6785c917237a8499f5dcbadda1"
     },
     {
       "path": "assets/r2033/u201-trench-echo-knight.glb",
@@ -39979,8 +39979,8 @@
     },
     {
       "path": "assets/r2037/u202-false-mercy-collector.glb",
-      "bytes": 411596,
-      "sha256": "b4fea50b748f6830a2af1ab8978023fcb53a226e91eacf06dbb331a8da464d39"
+      "bytes": 459672,
+      "sha256": "b7649c5bf8f9d2b1cbac7ebc0fc6646cfff2240bbb70217ab3dc8c4eac763a44"
     },
     {
       "path": "assets/r2038/u204-mech-first-blue-remnant.glb",
@@ -40004,13 +40004,13 @@
     },
     {
       "path": "assets/r2042/u205-overseer-tracker-hound.glb",
-      "bytes": 297676,
-      "sha256": "6f7c6cf25cac0f2811f05b17b0185d86a6507f267a5ff6ceaa962b2a82ef970e"
+      "bytes": 297960,
+      "sha256": "a9a081b016df9594ce0e9ea801fc78918ea86b9cff95196ee72fe51178278531"
     },
     {
       "path": "assets/r2043/u205-reverse-record-collector.glb",
-      "bytes": 298812,
-      "sha256": "0654880e5886e90f1baf060faa96a206196833d208223e9cd83474276f380f61"
+      "bytes": 298828,
+      "sha256": "448d8630fcc0275580d97e7445dc036a23cf2737e1184d36753ede8432ece834"
     },
     {
       "path": "assets/r2044/u206-memory-migration-linker.glb",
@@ -94859,7 +94859,7 @@
     }
   ],
   "fileCount": 18971,
-  "totalBytes": 2583010745,
+  "totalBytes": 2583059109,
   "webHTMLSha256": "8e701c509f5387d4608f44fa0355b97528114ab192163328400a79c1fdc273ec",
   "largest": [
     {
