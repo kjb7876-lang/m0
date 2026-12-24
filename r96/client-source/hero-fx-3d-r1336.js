@@ -61,7 +61,7 @@ function sink(commands,hero){if(!hero||!Array.isArray(commands))return 0;let lin
 function settle(commands,hero){
  if(!hero||!Array.isArray(commands))return 0;let all=[];for(const c of commands)if(c?.kind==='image'&&c.owner?.kind==='hero'&&!c.owner.r350&&!c.owner.r945Clone&&!c.owner.r720Ally)all.push(c);all=mine(all);if(all.length<2)return 0;
  if(all.some(c=>c.owner.bodyPath&&assetKey(c.sourcePath)===assetKey(c.owner.bodyPath)))return 0;
- const real=c=>c.mutable||imagePath(c).includes(hero),fileless=c=>!/\.(?:webp|png|jpe?g|avif|gif)$/i.test(imagePath(c)),body=all.some(real),canvas=!body&&all.some(c=>c.r409Outlined==='hero'&&fileless(c));if(!body&&!canvas)return 0;let n=0;
+ const real=c=>c.mutable||imagePath(c).includes(hero),fileless=c=>!/\.(?:webp|png|jpe?g|avif|gif)$/i.test(imagePath(c)),body=all.some(real),canvas=!body&&all.some(c=>c.r409Outlined==='hero'&&fileless(c)&&!c.r1113tint);/* R1607: 물들인 이펙트(방어막)만 캔버스면 몸이 아니다(페르소나 그림을 받기 전 바탕 몸) */if(!body&&!canvas)return 0;let n=0;
  for(const c of all){if(real(c)||canvas&&fileless(c))continue;const s=String(c.sourcePath||''),named=s.includes(hero);
   if(body?!(named&&(c.spatialRole==='body'||c.r350Lifted)):!(named||c.r409Outlined==='hero'))continue;
   c.sourcePath=s.replace(/:hero:[^:]*$/,':hero');if(c.r409Outlined==='hero')c.r409Outlined='hero-fx';apart.add(c);n++;}

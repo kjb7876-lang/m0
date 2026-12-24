@@ -5,7 +5,7 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),{run,measure,snap,turned,interval,lead,ALL,NEW,OLD,V,pick,ROOT}=require('./sim.cjs');
 // 영웅 하나씩 따로 띄워 코어 수만큼 한꺼번에 돈다(한 줄로 이으면 5분 넘게 걸린다). 하나만: R1818_PART=slayer node …  (영웅 이름들 또는 game, 쉼표로)
-const PARTS=['slayer','hunter','seoha','neon','michaela','lauren','hwando','old:hwando','ego','gunner','persona','old:lauren','old:michaela','old:hunter','game'],PART=(process.env.R1818_PART||'').split(',').filter(Boolean),has=id=>PART.includes(id);
+const PARTS=['slayer','hunter','seoha','neon','michaela','lauren','hwando','old:hwando','ego','gunner','persona','old:lauren','old:michaela','old:hunter','old:persona','game'],PART=(process.env.R1818_PART||'').split(',').filter(Boolean),has=id=>PART.includes(id);
 if(!PART.length){const {spawn}=require('node:child_process'),os=require('node:os'),out=[];let next=0,shown=0,n=0,bad=0;
  for(const id of ALL)if(!PARTS.includes(id))throw Error('빠진 영웅 '+id);
  const show=()=>{while(shown<PARTS.length&&out[shown]!==undefined){const t=out[shown],L=t.trim().split('\n');let r=null;try{r=JSON.parse(L[L.length-1]);}catch(_){}
