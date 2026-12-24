@@ -40,6 +40,9 @@ EXTRA['r1410:ruinCore']='3d';// R1799 중독의 폐허핵 새 3D
 EXTRA['r1410:sealHeap']='3d';// R1801 일흔두 번째 인장 잔류체 새 3D
 EXTRA['r1410:signalOrb']='3d';// R1802 검은 실의 외부 신호 새 3D
 EXTRA['r1410:coatRestrainer']='3d';// R1963 백의 구속자 새 3D
+EXTRA['r1410:namelessDread']='3d';// R2001 이름 없던 공포 새 3D
+EXTRA['r1410:moldSack']='3d';// R2002 곰팡이와 오물 봉투 새 3D
+EXTRA['r1410:kilnStomach']='3d';// R2008 살아 있는 거대한 위장 새 3D
 const TABLE=Object.assign({},EXTRA,typeof base.table89==='function'?base.table89():{},SUPERSEDE);
 const HAS3D=new Set(Object.keys(TABLE).filter(k=>TABLE[k]==='3d').map(k=>k.split(':')[0]));
 const zone=()=>{try{return typeof room==='object'&&room?String(room.id||''):'';}catch(_){return '';}};

@@ -39803,6 +39803,21 @@
       "sha256": "e661221566501d5c17c6ebbabcce638082b78cd8a0d00cd95fd8db59673b30df"
     },
     {
+      "path": "assets/r2001/ep1b01-nameless-dread.glb",
+      "bytes": 352124,
+      "sha256": "f65f92a7d0336c6670fcc71560864b71126b5c4387c36a1fc092c2e665f69686"
+    },
+    {
+      "path": "assets/r2002/ep1b02-mold-waste-sack.glb",
+      "bytes": 350544,
+      "sha256": "62a81f4573817988fc0578453bbd43cb554eff58a3cd9c9780670f723ddca912"
+    },
+    {
+      "path": "assets/r2008/ep1b04-living-stomach.glb",
+      "bytes": 447248,
+      "sha256": "1d44260bf049403ae11bced98bec60f10008fe05065ab8007917b9418ef5f0a1"
+    },
+    {
       "path": "assets/r207/organic/cliff_contact_shadow_01.png",
       "bytes": 29809,
       "sha256": "d737b8ff7559f696bc7335cd1a5347d01a6c3d62c006bd20277a75dd12a294ac"
@@ -92624,8 +92639,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 69938,
-      "sha256": "0e1404bced1e458889f9ff2e4a0d7ec9d1e765f5deb5397322ee3ca364e729ad"
+      "bytes": 71774,
+      "sha256": "41f5184a7c39b9ac1de79d358d402a38468d2dd3de7fdb9203cb49739ca8136f"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -92644,33 +92659,33 @@
     },
     {
       "path": "mob-3d-r1316.js",
-      "bytes": 32775,
-      "sha256": "272d2f38f129543a366619cdfd384aee97a3f0c10eb9f5eec59425058d8f10fb"
+      "bytes": 32793,
+      "sha256": "93e58086b04264a3077c746950215772287496cf7a7b5cc9bee0e69e7804719c"
     },
     {
       "path": "mob-3d-r1317.js",
-      "bytes": 33582,
-      "sha256": "2ecf6f081ea9bc2edca3c48e98b2b019459686bff9bb93b875bddd4a83dfaa96"
+      "bytes": 33603,
+      "sha256": "29d5a6f96390e75f4165c79d3064d89dbc93ad3f7b3c1b3af73610ff9f8edb98"
     },
     {
       "path": "mob-3d-r1322.js",
-      "bytes": 35833,
-      "sha256": "2920c9350856f67ad341a9e7f8a1745f98e7970d79491890c102a33204c49e4d"
+      "bytes": 35829,
+      "sha256": "576a0d3d5f0a901a1784b85b791ad95e5bfcafe8aa8ff53e1d286e43b07fab68"
     },
     {
       "path": "mob-3d-r1322c.js",
-      "bytes": 36157,
-      "sha256": "bcd84db3662035389bd8889a99a5f6d54fa8f0005394fc2266c2fcc8ef439273"
+      "bytes": 36153,
+      "sha256": "55975c8c1725c928098df9ff83979838de85e005b4bd9253ad6e5b090658596f"
     },
     {
       "path": "mob-3d-r1329.js",
-      "bytes": 44835,
-      "sha256": "b79fc7e0a30c797ca45e8d220264781f8fce1249d7b6319e53a58e5f654e908d"
+      "bytes": 44831,
+      "sha256": "12538d13b5f2440cb3bca7c5b2910851c72a5984481cad7a86a9fce114953584"
     },
     {
       "path": "mob-3d-r1330.js",
-      "bytes": 38899,
-      "sha256": "a7d1fdddc753580bae3c133c9e9931cf7362691cd63696fc6f3e1120083a7eb4"
+      "bytes": 38921,
+      "sha256": "cd7984eb94769b372a96aff7b3a90d7880f2a8f6af56053e9bbf825a765d2327"
     },
     {
       "path": "mob-3d-r1338.js",
@@ -92679,13 +92694,13 @@
     },
     {
       "path": "mob-3d-r1343.js",
-      "bytes": 31340,
-      "sha256": "05f8e62fe18b70ff295f103b65cff01211b0e44838b409d21e8bd6f3181c2004"
+      "bytes": 31336,
+      "sha256": "768b7a71b265e5682ba6957f6ffffd62713bcfbd707890d276dc00e74a90b40a"
     },
     {
       "path": "mob-3d-r1382.js",
-      "bytes": 32677,
-      "sha256": "25e526da6b968e75dbef12b98c83587bfb12d01e3a497fb3e9ef06283b7a75c0"
+      "bytes": 32673,
+      "sha256": "37189de5e7754bef1ccc1ab89a079643c3a18b78f91dc031f83836a29bfefddc"
     },
     {
       "path": "mob-3d-style-r1325.js",
@@ -92944,8 +92959,8 @@
     },
     {
       "path": "mob3d-master-r1396.js",
-      "bytes": 23088,
-      "sha256": "7a830c463f56fb8c93c0145b28c9da69f33db277b87d9fd8217cd16b554fd6c3"
+      "bytes": 23310,
+      "sha256": "85445fb882e857fc52ca3cad4e9d05a3ae1662ee9ce488c483341dabe1a5291f"
     },
     {
       "path": "mobile-bonus-r286.js",
@@ -94578,8 +94593,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18915,
-  "totalBytes": 2562640160,
+  "fileCount": 18918,
+  "totalBytes": 2563792175,
   "webHTMLSha256": "80d6a736aebf81e108f8621eac69c822ecb05b3cd4088a99a18c63ff84449e6d",
   "largest": [
     {
