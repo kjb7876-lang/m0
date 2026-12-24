@@ -38679,8 +38679,8 @@
     },
     {
       "path": "assets/r2022/ep1b07-wrath-hound.glb",
-      "bytes": 515808,
-      "sha256": "ccd0b361e0e7db575178c9f56797aae44c3a5e68497c6dcd754654adb88637bd"
+      "bytes": 514208,
+      "sha256": "664153e588802239ef543899cd2f7bd431e88bf685a37eda8524244a044f7fa0"
     },
     {
       "path": "assets/r2023/ep1b08-electrode-warden-knight.glb",
@@ -93409,7 +93409,7 @@
     }
   ],
   "fileCount": 18681,
-  "totalBytes": 2548733087,
+  "totalBytes": 2548731487,
   "webHTMLSha256": "8277ebb5fb8a7a0e22caad6475dea0bff37fbd8b5834b89fec2c4384585028e5",
   "largest": [
     {
