@@ -39718,6 +39718,11 @@
       "sha256": "534011c828ae463e91080da422871967793ce7f8137a93661fe8feac885b3b5b"
     },
     {
+      "path": "assets/r1740/doors/post-wood.webp",
+      "bytes": 14144,
+      "sha256": "49bcd6f4575eff45b650cd4cf7fdb195a1d732d8706a18c8d9c688da82799acd"
+    },
+    {
       "path": "assets/r1740/doors/restEp1b.webp",
       "bytes": 16944,
       "sha256": "21fb795de86100f3ad88183d8b8c3f1b13be2958b12439e0eb5de39b7183b8e3"
@@ -91579,8 +91584,8 @@
     },
     {
       "path": "cave-r204.js",
-      "bytes": 167751,
-      "sha256": "727f7bdc1508ea57af4550ff15e5e81c0faec1a3958018821acf0a79d0b2eabc"
+      "bytes": 173300,
+      "sha256": "2c17d43b682045222119fcf72a132f79709bfea38dd9af2ace9d2713b904da8b"
     },
     {
       "path": "cemetery-r1298.js",
@@ -94959,13 +94964,13 @@
     },
     {
       "path": "story-set-r1740-m.js",
-      "bytes": 38043,
-      "sha256": "2d7eab858b5ef9cc687462950b916d5d0c0e73130c1846bafe52b5963c3181ef"
+      "bytes": 38752,
+      "sha256": "6e5ad60e5b67cbd1e316c9026983bc9f8fbde7ed5838580a30d32f9ee5e504aa"
     },
     {
       "path": "story-set-r1740-p1.js",
-      "bytes": 217422,
-      "sha256": "edbd71c608c3821aca41c306067ca7af2ab45d074b480b3ed7106581edb4d669"
+      "bytes": 217594,
+      "sha256": "6f3cc7746d81206e26291284f5da478ac09ede84cbfbc060a92920293f009ea6"
     },
     {
       "path": "story-set-r1740-p2.js",
@@ -94984,8 +94989,8 @@
     },
     {
       "path": "story-set-r1740-p4.js",
-      "bytes": 92026,
-      "sha256": "138defe546e789f7106127d62fb05d7d47d424f07f9f391ecf4606dda3816b67"
+      "bytes": 92198,
+      "sha256": "fbf02c01855483f24f9b88c3790b8b9dddd6e803b28561f6896e3186173adc60"
     },
     {
       "path": "story-set-r1740-p5.js",
@@ -95004,13 +95009,13 @@
     },
     {
       "path": "story-set-r1740-p8.js",
-      "bytes": 133696,
-      "sha256": "eaf2b51abc203c913096b4c8fcab67e14fdd30c81d8200758f5b8319a7dbddc9"
+      "bytes": 133718,
+      "sha256": "797c226fa88e9678dd8e061a10078a03e7c254a4f61102d9566405652f184a5b"
     },
     {
       "path": "story-set-r1740.js",
-      "bytes": 41296,
-      "sha256": "bd1bb2d0b69fe88dd18c61b68552dfddf27e3867b49a7f130e71673f4981681a"
+      "bytes": 43738,
+      "sha256": "391fbff4fc706fd3215e611f4e8132c283d5e40154fd5b53688eda142dcde3ba"
     },
     {
       "path": "story-tone-r1671.js",
@@ -95493,8 +95498,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 19098,
-  "totalBytes": 2577456301,
+  "fileCount": 19099,
+  "totalBytes": 2577479511,
   "webHTMLSha256": "1f25cf115a099e5f88be08b9ca378f2a18bb27d9e95a510dcee5c9b09310a468",
   "largest": [
     {

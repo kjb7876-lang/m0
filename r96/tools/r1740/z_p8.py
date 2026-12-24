@@ -107,7 +107,7 @@ def cult06():
     return s
 # ── 사몽의 문턱: 세 층의 자아를 거두는 방 ─────────────────────────────────────
 def cult03():
-    s=Auto('cult03','p8gate',15,most={'p_harvester':22,'p_barrier':20,'p_triad':12,'p_tiers':14,'p_chipchair':12,'p_threegate':3},hide=['cult03-union'],cap=0x2e2720,**CULT,hue=[1.037, 0.927, 1.615],tone={'floor':[1.34,1.26,1.14],'wall':[1.24,1.16,1.06],'cap':[1,1,1]});z=s.z;G=G0=0xffc060;V=0xb090ff
+    s=Auto('cult03','p8gate',15,most={'p_harvester':22,'p_barrier':20,'p_triad':12,'p_tiers':14,'p_chipchair':12,'p_threegate':3},hide=['cult03-union'],cap=0x2e2720,**CULT,hue=[1.037, 0.927, 1.615],wash=[.985,1,.91],tone={'floor':[1.34,1.26,1.14],'wall':[1.24,1.16,1.06],'cap':[1,1,1]});z=s.z;G=G0=0xffc060;V=0xb090ff
     M=[('triad',2.8,4,lambda p,h:[p('p_triad',1.4,1.5)],lamp_post(2.6,.38,G,1.4,1.6)),('barrier2',4.8,2,lambda p,h:[p('p_barrier',1.2),p('p_barrier',3.6)],lamp_post(2.4,.28,G,2.4,1.1)),('barrier',2.6,2,lambda p,h:[p('p_barrier',1.3)],lamp_post(1.8,.26,G,1.3,1.1)),('harv2',3.4,2,lambda p,h:[p('p_harvester',.7),p('p_harvester',2.6)],lamp_post(1.8,.26,G,1.6,1.0)),
        ('ego',4.4,3,lambda p,h:[p('p_harvester',.6),p('p_egocol',2.2),p('p_harvester',3.8)],lamp_post(2.2,.32,V,2.2,1.2)),('bundle',2.6,2,lambda p,h:[p('p_bundle',1.3)]),('tiers',2.4,3,lambda p,h:[p('p_tiers',1.2)],lamp_post(2.0,.28,0xffb070,1.2,1.4)),('tiers2',4.4,3,lambda p,h:[p('p_tiers',1.1),p('p_harvester',2.9),p('p_harvester',3.9)],lamp_post(2.4,.30,0xffb070,1.4,1.4)),('chip2',3.2,3,lambda p,h:[p('p_chipchair',.8),p('p_chipchair',2.3)],lamp_post(1.8,.22,0xff8060,1.6,1.4)),('harvchip',3.6,3,lambda p,h:[p('p_harvester',.8),p('p_chipchair',2.4)],lamp_post(1.9,.26,G,1.4,1.2))]
     for r in s.rooms:

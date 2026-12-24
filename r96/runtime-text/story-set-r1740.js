@@ -49,7 +49,7 @@ const PAD=1;
 function nearOf(boxes){const g=new Map();boxes.forEach((b,i)=>{for(let y=Math.floor(b[1]-PAD);y<=Math.floor(b[3]+PAD);y++)for(let x=Math.floor(b[0]-PAD);x<=Math.floor(b[2]+PAD);x++){const k=x*4096+y;let l=g.get(k);if(!l)g.set(k,l=[]);l.push(b);}});return g;}
 const inBox=(b,x,y,r)=>x>b[0]-r&&x<b[2]+r&&y>b[1]-r&&y<b[3]+r;
 function hit(m,x,y,r){if(!m.boxes.length)return false;if(r>PAD)return m.boxes.some(b=>inBox(b,x,y,r));const l=m.near.get(Math.floor(x)*4096+Math.floor(y));if(!l)return false;for(const b of l)if(inBox(b,x,y,r))return true;return false;}
-function prime(m){try{const L=D.look[keyOf(now())],want=[...new Set([...(L?.file?[(L.dir||'')+L.file+'.webp']:[])/* 문틀(R83)이 이 벽 그림에서 뜬다 */,...m.rows.map(p=>p.path)])].filter(p=>!readyImage(p));if(!want.length)return;const t=Date.now();if(t-(m.asked||0)<1500)return;m.asked=t;if(typeof ensureImages==='function')Promise.resolve(ensureImages(want)).catch(()=>{});}catch(e){fail(e);}}
+function prime(m){try{const k=keyOf(now()),L=D.look[k],POST=L?.post,want=[...new Set([...(L?.file?[(L.dir||'')+L.file+'.webp']:[])/* 문틀(R83)이 이 벽 그림에서 뜬다 */,...(POSTS.has(k)?[POST]:[]),...m.rows.map(p=>p.path)])].filter(p=>!readyImage(p));if(!want.length)return;const t=Date.now();if(t-(m.asked||0)<1500)return;m.asked=t;if(typeof ensureImages==='function')Promise.resolve(ensureImages(want)).catch(()=>{});}catch(e){fail(e);}}
 
 // ---- 그리기 -----------------------------------------------------------------------------------
 const FILTER='saturate(.9) brightness(.96)';
@@ -109,6 +109,14 @@ const APRON=0x0d0b0b;/* 바깥 바닥 판(r82-brain-nonwalkable-backing)과 같�
 function apron(T,[x0,y0,x1,y1,d0=1,d1=5]){const pos=[],col=[],idx=[],c=new T.Color(APRON),D=[[d0,0],[d1,1],[d1+30,1]];
  for(const[d,a]of D)for(const[x,y]of[[x0-d,y0-d],[x1+d,y0-d],[x1+d,y1+d],[x0-d,y1+d]]){pos.push(x,0,y);col.push(c.r,c.g,c.b,a);}
  for(let j=0;j<D.length-1;j++)for(let i=0;i<4;i++){const p=4*j+i,q=4*j+(i+1)%4;idx.push(p,p+4,q,q,p+4,q+4);}return geo(T,pos,col,idx);}
+//  안쪽 지붕(심사 권고): 길에서 두 칸 넘게 떨어진 넓은 지붕은 민무늬 판으로 화면 절반을 차지한다 → 멀수록 어둠으로 조금(.48) 누른다. 길가의 벽 윗선은 그대로.
+//   cells 바닥 칸, holes 지붕을 걷어 둔 네모, out 바닥 둘레 밖으로 이어 가는 칸 수(지붕 테가 온전히 어두워지는 곳까지)
+const DUSK=.48;
+function dusk(cells,holes=[],out=8){if(!cells?.length)return null;const S=new Set(),R=5;let x0=1/0,y0=1/0,x1=-1/0,y1=-1/0;for(const[x,y]of cells){S.add(x*4096+y);x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x+1);y1=Math.max(y1,y+1);}x0-=out;y0-=out;x1+=out;y1+=out;
+ const at=new Map(),pos=[],a=[],idx=[],alpha=(x,y)=>{let m=R;for(let j=-R;j<R;j++)for(let i=-R;i<R;i++)if(S.has((x+i)*4096+y+j)){const d=Math.hypot(i<0?-i-1:i,j<0?-j-1:j);if(d<m)m=d;}const t=Math.max(0,Math.min(1,(m-1.6)/2.6));return DUSK*t*t*(3-2*t);};
+ const v=(x,y)=>{const k=x*4096+y;let q=at.get(k);if(!q){q=[-1,alpha(x,y)];at.set(k,q);}return q;},put=(q,x,y)=>{if(q[0]<0){q[0]=a.length;pos.push(x,0,y);a.push(q[1]);}return q[0];};
+ for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){if(S.has(x*4096+y)||holes.some(o=>x+1>o[0]&&x<o[2]&&y+1>o[1]&&y<o[3]))continue;const A=v(x,y),B=v(x+1,y),C=v(x+1,y+1),E=v(x,y+1);if(!(A[1]||B[1]||C[1]||E[1]))continue;const p=put(A,x,y),q=put(B,x+1,y),r=put(C,x+1,y+1),t=put(E,x,y+1);idx.push(p,t,q,q,t,r);}
+ return idx.length?{pos,a,idx}:null;}
 //  흐르는 빛길 [그림, 색, 폭, 진하기, [x,y…], 1초에 흐르는 무늬 수]: 폭이 일정한 한 장의 띠. 그림의 세로가 길의 폭이라 가장자리가 풀려 있고, 가로는 길이를 따라 되풀이된다.
 function ribbon(w,P,span,fade,tip){const pos=[],uv=[],idx=[],at=[0],k=P.length/2;if(k<2)return{pos,uv,idx};let u=0,len=0;if(tip>0)for(let i=1;i<k;i++)len+=Math.hypot(P[2*i]-P[2*i-2],P[2*i+1]-P[2*i-1]);for(let i=0;i<k;i++){const x=P[2*i],y=P[2*i+1],i0=Math.max(0,i-1),i1=Math.min(k-1,i+1);let dx=P[2*i1]-P[2*i0],dy=P[2*i1+1]-P[2*i0+1];const l=Math.hypot(dx,dy)||1;dx/=l;dy/=l;
   if(i){const s=Math.hypot(x-P[2*i-2],y-P[2*i-1]);u+=s/(span||w);at.push(at[i-1]+s);}const h=w/2*(tip>0?Math.max(.05,Math.min(1,at[i]/tip,(len-at[i])/tip))**.7:1);pos.push(x-dy*h,0,y+dx*h,x+dy*h,0,y-dx*h);uv.push(u,0,u,1);if(i)idx.push(2*i-2,2*i-1,2*i,2*i-1,2*i+1,2*i);}
@@ -139,7 +147,8 @@ function flat(r,m){const T=r.T,G=new T.Group();G.name='r1740-floor';G.userData.r
  const feet=[...(m.z.shade||[])];for(const p of m.rows)if(!p.up)for(const f of p.foot)feet.push([p.gx+f[0],p.gy+f[1],p.gx+f[2],p.gy+f[3],f[4]??1,f[5]]);
  if(feet.length)add(shade(T,feet,m.z.shadeA??.5,.26),new T.MeshBasicMaterial({...base,vertexColors:true,polygonOffsetFactor:-6}),.03,-16,'r1740-shade');
  const nr=now(),ap=apronOf(nr?keyOf(nr):null,m.z,cellsOf(nr));if(ap)add(apron(T,ap),new T.MeshBasicMaterial({...base,vertexColors:true,polygonOffsetFactor:-2}),ap[6]??2.845,-13,'r1740-apron-noglow');
- if(m.z.split){const q=m.z.split,s=(q.soft||1)/2,X=[-8,q.x-s,q.x,q.x+s,140],g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(X.flatMap(x=>[x,0,-8,x,0,140]),3));g.setAttribute('color',splitCol(T,q,X.flatMap(x=>[x,x])));g.setIndex(X.slice(1).flatMap((_,i)=>[2*i,2*i+1,2*i+2,2*i+1,2*i+3,2*i+2]));g.computeBoundingSphere();const me=new T.Mesh(own(g),own(splitMat(T,-10)));me.name='r1740-split-noglow';me.position.y=.0315;me.layers.set(2);me.renderOrder=-19.5;/* 깔개 위, 길·빛줄 아래 */me.userData.presentationOnly=true;me.userData.r1740=true;G.add(me);stats.meshes++;}
+ const rk=nr?keyOf(nr):null;if(rk&&(Object.hasOwn(ROOFS,rk)||RIMS.has(rk))){const q=dusk(cellsOf(nr),[...(m.z.open||[]),...(ROOFS[rk]||[])]);if(q){const c=new T.Color(APRON);add(geo(T,q.pos,q.a.flatMap(a=>[c.r,c.g,c.b,a]),q.idx),new T.MeshBasicMaterial({...base,vertexColors:true,polygonOffsetFactor:-2}),ap?.[6]??2.84,-13.5,'r1740-dusk-noglow');}}
+ {const q=m.z.split||(m.z.wash&&{x:50,a:m.z.wash,b:m.z.wash});/* wash [r,g,b]: 바닥에만 곱하는 옅은 물감(수묵·지역 빛깔 뒤) */if(q){const s=(q.soft||1)/2,X=[-8,q.x-s,q.x,q.x+s,140],g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(X.flatMap(x=>[x,0,-8,x,0,140]),3));g.setAttribute('color',splitCol(T,q,X.flatMap(x=>[x,x])));g.setIndex(X.slice(1).flatMap((_,i)=>[2*i,2*i+1,2*i+2,2*i+1,2*i+3,2*i+2]));g.computeBoundingSphere();const me=new T.Mesh(own(g),own(splitMat(T,-10)));me.name='r1740-split-noglow';me.position.y=.0315;me.layers.set(2);me.renderOrder=-19.5;/* 깔개 위, 길·빛줄 아래 */me.userData.presentationOnly=true;me.userData.r1740=true;G.add(me);stats.meshes++;}}
  return G.children.length?G:null;}
 const C=window.StoryPhase1?.ThreeRenderer?.prototype;
 //  안뜰 open [[x0,y0,x1,y1],…]: 건물 안에 하늘이 트인 자리. 바닥 아닌 칸을 모두 덮는 지붕(hospital-r2-solid-roof-caps)에서 이 네모 안에 온전히 든 판만 걷는다(벽·길·판정은 그대로).
@@ -197,9 +206,11 @@ function tone(r3){try{const r=now(),m=r?rowsOf(r):null;yard(r3,m?.z);if(!m)retur
 //  ink-wash-r1055 가 묻는다: 이 지역의 옅은 물감 [r,g,b](밝기 가중 합 약 1). 위의 tone 은 수묵보다 앞이라 색이 지워지고, 이 값은 수묵 뒤에 곱해진다.
 const hue=()=>{try{const r=now(),z=r&&rowsOf(r)?specOf(r):null;return z?.hue||null;}catch(e){fail(e);return null;}};
 //  world-tiles-r118 의 문틀 훅이 맨 먼저 묻는다: 문설주·상인방 그림. 문은 2D 로 그려져 수묵·지역 빛깔을 안 거치므로, 벽 그림 한 자리를 벽과 같은 차례(지역 밝기 → 수묵 → 지역 빛깔)로 미리 칠해 굽는다.
+// 바깥 지역(흙 언덕·숲·마을)은 벽 그림이 땅 무늬라, 그것으로 구우면 문이 단색 판에 오려 붙은 것처럼 보였다 → 어두운 나무 기둥 결에 지역 빛깔만 옅게(OUTHUE) 얹는다.
+const POSTS={has:k=>!!D.look[k]?.post/* 자료 look 의 post = 기둥 그림 */},OUTHUE=.18,WOOD=[1.1,.94,.74];
 const frames=new Map(),LIT=.8;/* 벽에 드는 등불·주변 빛의 평균 */
-function frame(r){const k=r?keyOf(r):null,z=r?specOf(r):null,L=k&&D.look[k];if(!z||!L?.file||!String(L.dir||'').includes('/r1740/'))return null;const path=L.dir+L.file+'.webp',image=typeof readyImage==='function'&&readyImage(path)?.image;if(!image)return null;
- const I=window.__STORYWORLD_INK_WASH_R1055__,p=I?.prefs?.(),ink=!!I?.tone&&p?.mode!=='off',id=k+'|'+(ink?p?.style:'-');let c=frames.get(id);if(!c){c=bakeFrame(image,L.frame||[1024,40,1024,440],z.tone?.wall,z.hue,ink?I.tone:null);c.__storyworldStaticSource=Object.freeze({path:path+'#r1740-door-frame:'+id,immutable:true});frames.set(id,c);if(frames.size>6)frames.delete(frames.keys().next().value);}
+function frame(r){const k=r?keyOf(r):null,z=r?specOf(r):null,L=k&&D.look[k];if(!z||!L?.file||!String(L.dir||'').includes('/r1740/'))return null;const post=POSTS.has(k),path=post?L.post:L.dir+L.file+'.webp',image=typeof readyImage==='function'&&readyImage(path)?.image;if(!image)return null;
+ const I=window.__STORYWORLD_INK_WASH_R1055__,p=I?.prefs?.(),ink=!!I?.tone&&p?.mode!=='off',id=k+'|'+(ink?p?.style:'-');let c=frames.get(id);if(!c){c=post?bakeFrame(image,[0,0,768,330],null,WOOD.map((w,i)=>w*(z.hue?.[i]??1)**OUTHUE),ink?I.tone:null):bakeFrame(image,L.frame||[1024,40,1024,440],z.tone?.wall,z.hue,ink?I.tone:null);c.__storyworldStaticSource=Object.freeze({path:path+'#r1740-door-frame:'+id,immutable:true});frames.set(id,c);if(frames.size>6)frames.delete(frames.keys().next().value);}
  return{path,rect:[0,0,c.width,c.height],tint:0xffffff,image:c};}
 function bakeFrame(image,cut,wall,h,ink){const W=384,H=165,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(image,...cut,0,0,W,H);const m=g.getImageData(0,0,W,H),d=m.data,lum=q=>{let s=0;for(let i=0;i<q.length;i+=4)s+=q[i]*.3+q[i+1]*.59+q[i+2]*.11;return s*4/q.length;};
  /* 뜬 자리가 벽 전체보다 어둡거나 밝으면 벽 평균 밝기로 맞춘다 */const s=document.createElement('canvas');s.width=64;s.height=32;const q=s.getContext('2d',{willReadFrequently:true});q.drawImage(image,0,0,64,32);const fit=Math.max(.7,Math.min(1.7,(lum(q.getImageData(0,0,64,32).data)+4)/(lum(d)+4))),w=[0,1,2].map(i=>Math.max(0,wall?.[i]??1)**(1/2.2)*LIT*fit/255);
@@ -218,6 +229,6 @@ const device=id=>{const d=prefs.on?D.device[id]:null;return d?{...d}:null;};
 function pilot(){try{window.__STORYWORLD_MAMMON_MINIATURE_PILOT__?.set?.(!(prefs.on&&D.zone.ep1b06));}catch(e){fail(e);}}
 pilot();
 function set(o){if(o&&typeof o.on==='boolean')prefs.on=o.on;pilot();try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return{...prefs};}
-window.__STORYWORLD_STORY_SET_R1740__=Object.freeze({revision:REV,data:D,specOf,rowsOf,hideOf,keyOf,hit,lamps,bare,tone,hue,frame,walls,roofs:ROOFS,apronOf,ribbon,splitAt,splitOn,pic,flowAt,shadeOf:(R,A,soft)=>shade(null,R,A,soft),day,mood,pools,air,device,door,set,prefs:()=>({...prefs}),register:k=>{merge(k);memo=new WeakMap();looks();pilot();},
+window.__STORYWORLD_STORY_SET_R1740__=Object.freeze({revision:REV,data:D,specOf,rowsOf,hideOf,keyOf,hit,lamps,bare,tone,hue,frame,walls,roofs:ROOFS,apronOf,dusk,ribbon,splitAt,splitOn,pic,flowAt,shadeOf:(R,A,soft)=>shade(null,R,A,soft),day,mood,pools,air,device,door,set,prefs:()=>({...prefs}),register:k=>{merge(k);memo=new WeakMap();looks();pilot();},
  inspect:()=>{const r=now(),m=r?rowsOf(r):null;return{revision:REV,prefs:{...prefs},stats:{...stats},lastError,zone:keyOf(r),placed:m?m.rows.length:0,boxes:m?m.boxes.length:0,lamps:m?m.lamps.length:0};}});
 })();

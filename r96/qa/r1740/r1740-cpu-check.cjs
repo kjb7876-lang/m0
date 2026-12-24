@@ -214,6 +214,14 @@ for(const[id,want]of Object.entries(WANT)){const z=D.zone[id],q=SM.layout(id);if
  const deep=[['cult02',/p_giant/],['cult04',/p_unioncore/],["murder03",/p7-below|r_loop/],['hando01',/p6-sky/],['hando02',/p6-sky/],['hando03',/p6-sky/],['kair04',/p5-swirl\./],['kair05',/p5-swirl\./],['kair03',/q_core/]].filter(([k])=>k in RO);
  ok('속이 찬 벽: 구덩이 속 풍경(거인·합일 코어·내려다보이는 도로·다른 하늘)은 지붕에 덮이지 않는다',deep.every(([k,re])=>{const P=pit(k,re);return P.length&&P.every(q=>inside(k,q));}),deep.map(([k,re])=>[k,pit(k,re).filter(q=>!inside(k,q))]).filter(q=>q[1].length));}
 // 지붕을 다시 덮은 지역은 지붕 바깥 끝이 자로 그은 검은 띠로 끊기지 않고 어둠으로 풀린다(높이는 지붕 바로 위, 걷는 칸은 덮지 않는다)
+// 넓은 지붕 가라앉히기(심사 권고): 길에서 두세 칸 넘게 떨어진 안쪽 지붕은 어둠으로 조금 눌러, 민무늬 판이 화면 절반을 차지하지 않게 한다. 길가 두 칸 안쪽 지붕(벽 윗선)은 그대로.
+{const f=E.A.dusk,C=[];for(let y=10;y<30;y++)for(let x=10;x<14;x++)C.push([x,y],[x+20,y]);for(let x=14;x<30;x++)C.push([x,10],[x,11]);const g=f?.(C,[])||{pos:[],a:[],idx:[]},P=g.a.map((a,i)=>({x:g.pos[3*i],y:g.pos[3*i+2],a})),far=(x,y)=>Math.min(...C.map(([i,j])=>Math.hypot(Math.max(i-x,0,x-i-1),Math.max(j-y,0,y-j-1))));
+ ok('안쪽 지붕: 길에서 멀면 가라앉고 가까우면 그대로',P.length>50&&P.every(q=>{const d=far(q.x,q.y);return d<=1.5?q.a===0:d>=4.5?q.a>=.35&&q.a<=.6:q.a>=0&&q.a<=.6;})&&P.some(q=>q.a>=.35),P.slice(0,3));
+ ok('안쪽 지붕: 멀어질수록 끊김 없이 짙어진다',(()=>{const r=P.filter(q=>q.y===22&&q.x>=14&&q.x<=22).sort((a,b)=>a.x-b.x).map(q=>q.a);return r.length>=6&&r.every((v,i)=>!i||v>=r[i-1]&&v-r[i-1]<.3);})());
+ const S=new Set(C.map(c=>c.join())),tri=[];for(let i=0;i<g.idx.length;i+=3){const t=g.idx.slice(i,i+3);tri.push([t.reduce((s,k)=>s+g.pos[3*k],0)/3,t.reduce((s,k)=>s+g.pos[3*k+2],0)/3]);}
+ ok('안쪽 지붕: 걷는 바닥 위에는 얹지 않는다',tri.length>50&&tri.every(([x,y])=>!S.has([Math.floor(x),Math.floor(y)].join())));
+ const h=f?.(C,[[16,14,22,20]])||{pos:[],idx:[]};ok('안쪽 지붕: 지붕을 걷어 둔 안뜰에는 얹지 않는다',h.idx.length>0&&h.idx.length<g.idx.length&&(()=>{for(let i=0;i<h.idx.length;i+=3){let x=0,y=0;for(let j=0;j<3;j++){x+=h.pos[3*h.idx[i+j]]/3;y+=h.pos[3*h.idx[i+j]+2]/3;}if(x>16&&x<22&&y>14&&y<20)return false;}return true;})());
+ ok('안쪽 지붕: 길이 촘촘하거나 자료가 비면 아무것도 얹지 않는다',!!f&&f([],[])===null&&f([[3,3],[5,3],[3,5],[5,5],[4,4]],[],0)===null);}
 {const f=E.A.apronOf,C=[[10,20],[60,70],[33,40]],near=(a,b)=>Array.isArray(a)&&a.length===b.length&&a.every((v,i)=>Math.abs(v-b[i])<1e-9);
  ok('지붕 끝: 테를 적지 않은 지역도 바닥 둘레에서 풀린다',!!f&&near(f('kair03',{},C),[10,20,61,71,.6,5]),f&&f('kair03',{},C));
  ok('지붕 끝: 지붕이 낮던 때의 테(일곱째 값)는 지붕 높이로 올린다',!!f&&near(f('u201',{apron:[0,0,100,104,-.5,.03,1.52]},C),[10,20,61,71,.6,5]));

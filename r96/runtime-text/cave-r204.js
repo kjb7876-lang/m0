@@ -491,21 +491,54 @@ const widened=new WeakMap();
 function plug(L){const[bx,by,W,H]=L.bounds,S=new Set(L.floorCells.map(c=>c[0]+','+c[1])),seen=new Set(),add=[];for(const[x,y]of L.floorCells)for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const k0=(x+a)+','+(y+b);if(S.has(k0)||seen.has(k0))continue;const q=[[x+a,y+b]];let open=false;seen.add(k0);
   // 빈 칸 덩어리를 끝까지 잇는다(도중에 끊으면 큰 바깥 빈터의 끄트머리를 작은 구멍으로 잘못 봐 문 옆을 뚫는다). 맵 밖에 닿으면 구멍이 아니다.
   for(let h=0;h<q.length;h++){const[i0,j0]=q[h];if(i0<bx||j0<by||i0>=bx+W||j0>=by+H){open=true;continue;}for(const[i,j]of[[1,0],[-1,0],[0,1],[0,-1]]){const k=(i0+i)+','+(j0+j);if(!S.has(k)&&!seen.has(k)){seen.add(k);q.push([i0+i,j0+j]);}}}if(!open&&q.length<=5)add.push(...q);}
- if(!add.length)return L;
- // 메운 칸을 두르던 벽도 함께 뺀다. 남기면 양쪽이 바닥인 칸막이로 읽혀, 보스 방 한가운데에 들어갈 수 없는 네 칸짜리 상자가 선다(dist03·dist05·ep1b01·ep1b08 의 (20,15)).
- const A=new Set(add.map(c=>c[0]+','+c[1])),inner=w=>{const e=w.endpoints;if(e?.length!==2)return false;const[[ax,ay],[ex,ey]]=e,x0=Math.min(ax,ex),x1=Math.max(ax,ex),y0=Math.min(ay,ey),y1=Math.max(ay,ey),v=x0===x1;if(!v&&y0!==y1)return false;let hit=false;
+ return add.length?grown(L,add,S):L;}
+// 새로 난 칸을 바닥에 더하고, 그 칸을 두르던 벽도 함께 뺀다. 남기면 양쪽이 바닥인 칸막이로 읽혀, 보스 방 한가운데에 들어갈 수 없는 네 칸짜리 상자가 선다(dist03·dist05·ep1b01·ep1b08 의 (20,15)).
+function grown(L,add,S){const A=new Set(add.map(c=>c[0]+','+c[1])),inner=w=>{const e=w.endpoints;if(e?.length!==2)return false;const[[ax,ay],[ex,ey]]=e,x0=Math.min(ax,ex),x1=Math.max(ax,ex),y0=Math.min(ay,ey),y1=Math.max(ay,ey),v=x0===x1;if(!v&&y0!==y1)return false;let hit=false;
   for(let i=v?y0:x0;i<(v?y1:x1);i++){const p=v?(x0-1)+','+i:i+','+(y0-1),q=v?x0+','+i:i+','+y0;if(!(S.has(p)||A.has(p))||!(S.has(q)||A.has(q)))return false;if(A.has(p)||A.has(q))hit=true;}return hit;};
- return{...L,floorCells:[...L.floorCells,...add],walls:L.walls.filter(w=>!inner(w))};}
-function reshell(L){const src=L.r204Source||L,out={...inflate(plug(L),{depth:0})};Object.defineProperty(out,'r204Source',{value:src});Object.defineProperty(out,'r219Source',{value:src});return out;}
+ return{...L,floorCells:[...L.floorCells,...add],walls:(L.walls||[]).filter(w=>!inner(w))};}
+// R1740 톱니 벽 펴기(7분야 심사 권고 12-24): 비스듬한 벽이 한 칸씩 줄줄이 꺾여 톱니로 보이던 곳을 세 칸 안팎의 큰 꺾임(병풍 모양)으로 바꾼다.
+//  벽 쪽으로 바닥을 더하기만 한다(방·길은 그대로). 문·입구 둘레와, 펴면 맞은편 바닥과의 벽이 두 칸보다 얇아지는 자리는 손대지 않는다. 더할 칸 목록을 돌려준다.
+function teeth(L){const cells=L?.floorCells||[],B=L?.bounds;if(!cells.length||!B)return[];const S=new Set(cells.map(c=>c[0]+','+c[1])),on=(x,y)=>S.has(x+','+y),E=new Map(),edge=(a,b,c,d)=>{const k=a+','+b;(E.get(k)||E.set(k,[]).get(k)).push([c,d]);};
+ for(const[x,y]of cells){if(!on(x,y-1))edge(x,y,x+1,y);if(!on(x+1,y))edge(x+1,y,x+1,y+1);if(!on(x,y+1))edge(x+1,y+1,x,y+1);if(!on(x-1,y))edge(x,y+1,x,y);}
+ const keep=layoutDoorPoints(L).filter(q=>Number.isFinite(q[2])),X0=B[0]+1,Y0=B[1]+1,X1=B[0]+B[2]-1,Y1=B[1]+B[3]-1,out=new Map();
+ // 더할 칸 둘레 바닥에서 열두 걸음 안에 너머 바닥(to)에 모두 닿는가
+ const around=(more,to)=>{const D=new Map(),Z=[];for(const[x,y]of more)for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const k=(x+a)+','+(y+b);if(on(x+a,y+b)&&!D.has(k)){D.set(k,0);Z.push([x+a,y+b]);break;}}if(!Z.length)return false;const one=Z[0];D.clear();D.set(one.join(),0);
+  const q=[one];for(let i=0;i<q.length;i++){const[x,y]=q[i],d=D.get(x+','+y);if(d>=12)continue;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const k=(x+a)+','+(y+b);if(on(x+a,y+b)&&!D.has(k)){D.set(k,d+1);q.push([x+a,y+b]);}}}return to.every(c=>D.has(c.join()));};
+ // 꼭짓점 줄 V 를 size(가로+세로) 안팎의 토막으로 끊어, 토막마다 네모를 바닥으로 채운다. left = 못 편 꺾임 수
+ const bend=(V,size)=>{const cut=[0],add=[];let left=0;for(let a=0;a<V.length-1;){let b=a+1;while(b<V.length-1&&(Math.min(Math.abs(V[b][0]-V[a][0]),Math.abs(V[b][1]-V[a][1]))<2||Math.abs(V[b][0]-V[a][0])+Math.abs(V[b][1]-V[a][1])<size))b++;cut.push(b);a=b;}
+  if(cut.length>2){const[a,b]=cut.slice(-2);if(Math.abs(V[a][0]-V[b][0])+Math.abs(V[a][1]-V[b][1])<size-1)cut.splice(-2,1);}
+  for(let j=1;j<cut.length;j++){const[ax,ay]=V[cut[j-1]],[bx,by]=V[cut[j]],x0=Math.min(ax,bx),x1=Math.max(ax,bx),y0=Math.min(ay,by),y1=Math.max(ay,by),more=[];for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++)if(!on(x,y))more.push([x,y]);if(!more.length)continue;
+   /* 바깥쪽(벽 쪽) 두 방향: 가는 쪽의 왼편 */const ox=Math.sign(by-ay),oy=-Math.sign(bx-ax),fx=ox>0?x1:x0-1,fy=oy>0?y1:y0-1;let free=x0>=X0&&y0>=Y0&&x1<=X1&&y1<=Y1;const over=[];
+   for(let t=0;t<2;t++){for(let x=x0;x<x1;x++)over.push([x,fy+oy*t]);for(let y=y0;y<y1;y++)over.push([fx+ox*t,y]);for(let v=0;v<2;v++)over.push([fx+ox*t,fy+oy*v]);}
+   /* 벽 너머에 바닥이 있으면, 이미 몇 걸음 안에 걸어 돌아갈 수 있는 같은 자리(벽 끄트머리)일 때만(그리고 작은 꺾임일 때만) 편다 → 새 지름길이 생기지 않는다 */
+   if(free&&over.some(c=>on(c[0],c[1])))free=size<8&&around(more,over.filter(c=>on(c[0],c[1])));
+   if(free&&!keep.some(([qx,qy,r])=>more.some(c=>Math.hypot(c[0]+.5-qx,c[1]+.5-qy)<r)))add.push(...more);else left+=cut[j]-cut[j-1];}return{add,left};};
+ while(E.size){const k0=E.keys().next().value,g=[];let k=k0,[x,y]=k0.split(',').map(Number),d=null;
+  /* 둘레 한 바퀴를 곧은 토막 {x,y(시작), d(방향), n(길이)} 으로. 바닥은 늘 오른편 */
+  do{const O=E.get(k);let i=O.length>1&&d?O.findIndex(b=>d[0]*(b[1]-y)-d[1]*(b[0]-x)>0):0;const b=O.splice(Math.max(0,i),1)[0];if(!O.length)E.delete(k);const e=[b[0]-x,b[1]-y],q=g[g.length-1];if(q&&q.d[0]===e[0]&&q.d[1]===e[1])q.n++;else g.push({x,y,d:e,n:1});d=e;[x,y]=b;k=x+','+y;}while(k!==k0&&E.get(k));
+  const n=g.length;if(n<6)continue;const at=i=>g[(i%n+n)%n],turn=i=>at(i).d[0]*at(i+1).d[1]-at(i).d[1]*at(i+1).d[0],saw=i=>turn(i)===-turn(i+1)&&Math.max(at(i+1).n,at(i+2).n)<=2,ones=(a,b)=>{let m=0;for(let j=a;j<=b;j++)if(at(j).n===1)m++;return m;};
+  let s=0;while(s<n&&saw(s))s++;if(s===n)continue;
+  for(let i=s+1,c=0;i<=s+n;i++){if(saw(i)){c++;continue;}if(c>=4&&ones(i-c+1,i+1)>=2){/* 토막 i-c+1 … i+1 이 톱니 한 줄(한 칸짜리가 둘 넘게 섞였다) */
+    const V=[];for(let j=i-c+1;j<=i+2;j++)V.push([at(j).x,at(j).y]);
+    /* 큰 꺾임(네 칸)부터 해 보고, 벽이 얇아져 다 못 펴는 줄은 세 칸·두 칸짜리 꺾임과 견줘 톱니가 덜 남는 쪽을 쓴다 */
+    let best=null;for(const size of[8,6,4]){const r=bend(V,size);if(!best||r.left<best.left)best=r;if(!best.left)break;}
+    for(const q of best.add)out.set(q.join(),q);}c=0;}}
+ return[...out.values()];}
+// 대각선으로 선 얇은 벽 끄트머리 두 곳은 펼 벽이 없다(한두 칸 두께) → 거꾸로 벽을 세 칸 두께로 세운다. {지역:[[x0,y0,x1,y1]…]}
+const THICK={dist06:[[28,61,31,65],[26,65,29,70]],ep1b01:[[53,12,56,15],[51,15,54,19]]};
+const thicken=(L,id)=>{const R=THICK[id];return R?{...L,floorCells:L.floorCells.filter(([x,y])=>!R.some(q=>x>=q[0]&&x<q[2]&&y>=q[1]&&y<q[3]))}:L;};
+function reshell(L,id){const src=L.r204Source||L,T=[];let P=thicken(plug(L),id);for(let i=0;i<3;i++){const t=teeth(P);if(!t.length)break;T.push(...t);P=grown(P,t,new Set(P.floorCells.map(c=>c[0]+','+c[1])));}/* 편 자리 옆에 남은 토막까지 한두 번 더 본다 */
+ const out={...inflate(P,{depth:0}),teethR1740:T};Object.defineProperty(out,'r204Source',{value:src});Object.defineProperty(out,'r219Source',{value:src});return out;}
 window.__STORYWORLD_LAYOUT_HOOK_R204__=(id,L)=>{try{if(!prefs.on||!solo()||!L?.floorCells?.length||L.r204Widened||L.r219)return null;if(widened.has(L))return widened.get(L);
  if(L.buildingR1740&&L.r1740Rooms){const nx=inflate(L,{depth:1,rooms:true,exact:L.r1740Rooms,wallH:window.__R224_WALLH||1.3});widened.set(L,nx);return nx;}
  if(ZONES[id]?.decorOnly&&!ZONES[id].keepRooms){if(!prefs.inflate)return null;const nx=inflate(L,{depth:ZONES[id].inflateDepth||3,rooms:prefs.rooms!==false,wallH:prefs.rooms!==false?(window.__R224_WALLH||1.3):0});widened.set(L,nx);return nx;}/* R219 */
+ if(id==='kair10'){const nx=teeth(L).length?reshell(L,id):null;widened.set(L,nx);return nx;}/* 붕괴 의식장: 제 벽을 그대로 보이는 지역이라 톱니만 편다 */
  if(L.restR1740)return null;/* R1740: 쉼터의 오솔길(세 칸)은 그린 폭 그대로 */
  /* R256(사용자 2026-11-03 "맵통로 전반적으로 더 넓혀주고"): 넓히기를 켠 시범 지역(dist00·dist01)만이 아니라, 유기 지형으로 다시 그린 모든 지역
     (현대·실내 디테일 전용과 첫 거점 hub 은 빼고)에 같은 넓히기를 쓴다. 안전 규칙(문 둘레·가장자리·긴 벽·두 통로 사이 얇은 벽·새 지름길 금지)은 그대로. */
  const allOn=prefs.widenAll!==false&&ZONES[id]&&!ZONES[id].decorOnly&&id!=='hub';
  if(!prefs.widen||!(ZONES[id]?.widen||allOn))return null;
- let nx=widen(L,ZONES[id]?.widen?ZONES[id]:{...ZONES[id],widenR:ZONES[id].widenR||1.5,widenHW:ZONES[id].widenHW||2},layoutDoorPoints(L));nx=dePillar(nx||L,L)||nx;if(nx&&ZONES[id]?.keepRooms)nx=reshell(nx);widened.set(L,nx);if(nx)stats.widened=nx.r204Widened;return nx;}catch(e){fail(e);return null;}};
+ let nx=widen(L,ZONES[id]?.widen?ZONES[id]:{...ZONES[id],widenR:ZONES[id].widenR||1.5,widenHW:ZONES[id].widenHW||2},layoutDoorPoints(L));nx=dePillar(nx||L,L)||nx;if(nx&&ZONES[id]?.keepRooms)nx=reshell(nx,id);widened.set(L,nx);if(nx)stats.widened=nx.r204Widened;return nx;}catch(e){fail(e);return null;}};
 
 // ---- 게임 쪽 거리장: 이동 판정(blocked)과 렌더러가 같은 것을 쓴다 ------------------------------------
 // 첫 렌더 때(몹·조형물이 다 놓인 뒤) 만든다. 만들기 전에는 막는 것도 그리는 것도 없다(Legacy 렌더러도 그대로).
@@ -1222,6 +1255,6 @@ const wrappedRenderers=new WeakSet();
 function wrapInst(){try{const r=window.__STORYWORLD_PHASE1__?.controller?.state?.three;if(r&&Object.prototype.hasOwnProperty.call(r,'render')&&!wrappedRenderers.has(r)){wrappedRenderers.add(r);r.render=wrapFn(r.render);}}catch(e){fail(e);}}
 setInterval(wrapInst,500);wrapInst();
 function set(p){if(typeof p?.on==='boolean')prefs.on=p.on;if(typeof p?.widen==='boolean')prefs.widen=p.widen;if(typeof p?.skeleton==='boolean')prefs.skeleton=p.skeleton;if(typeof p?.inflate==='boolean')prefs.inflate=p.inflate;if(typeof p?.unify==='boolean')prefs.unify=p.unify;if(typeof p?.rooms==='boolean')prefs.rooms=p.rooms;if(typeof p?.borderRuns==='boolean')prefs.borderRuns=p.borderRuns;if(typeof p?.edge==='boolean')prefs.edge=p.edge;if(typeof p?.round==='boolean')prefs.round=p.round;try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return{...prefs};}
-window.__STORYWORLD_CAVE_R204__=Object.freeze({revision:REV,set,roofVoidAt:keepVoid,decalKinds:id=>{const m=ZONES[id]?.decalMix;return m?[...new Set([...m.near,...m.open].map(q=>q[0]))].sort((a,b)=>a-b):null;}/* R810 검사용: 지역 데칼 칸 목록 */,skeletonPoints,inflate,interiorProps,furnish,themeProps,themeDeny:()=>Object.fromEntries(Object.entries(THEME_DENY).map(([k,v])=>[k,v.source])),zoneKind:id=>ZONES[id]?.decorOnly?ZONES[id].kind:null/* R1062 검사용 */,zones:Object.keys(ZONES),rowOf:id=>ZONES[id]||null/* R1740 검사용 */,field,topHeight:(F,z,x,y)=>topHeight(F,ZONES[z],x,y),rimTop:(F,z,x,y)=>rimTop(F,ZONES[z],x,y),at,
+window.__STORYWORLD_CAVE_R204__=Object.freeze({revision:REV,set,roofVoidAt:keepVoid,decalKinds:id=>{const m=ZONES[id]?.decalMix;return m?[...new Set([...m.near,...m.open].map(q=>q[0]))].sort((a,b)=>a-b):null;}/* R810 검사용: 지역 데칼 칸 목록 */,skeletonPoints,inflate,teeth,interiorProps,furnish,themeProps,themeDeny:()=>Object.fromEntries(Object.entries(THEME_DENY).map(([k,v])=>[k,v.source])),zoneKind:id=>ZONES[id]?.decorOnly?ZONES[id].kind:null/* R1062 검사용 */,zones:Object.keys(ZONES),rowOf:id=>ZONES[id]||null/* R1740 검사용 */,field,topHeight:(F,z,x,y)=>topHeight(F,ZONES[z],x,y),rimTop:(F,z,x,y)=>rimTop(F,ZONES[z],x,y),at,
  inspect:()=>{const r=window.__STORYWORLD_PHASE1__?.controller?.state?.three,st=r?.__r204,F=st?.F;return{revision:REV,prefs:{...prefs},active:!!st?.group?.visible,zone:st?.zone||null,field:F?{ms:F.ms,bulgedCells:F.bulgedCells,protect:F.protect,size:[F.W,F.H]}:null,stats:{...stats},lastError};}});
 })();

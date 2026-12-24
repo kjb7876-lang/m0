@@ -34,6 +34,14 @@ ok('꾸밈을 끄면 예전 문짝',theme({set:{off:true}}).leaf(room('cult01'))
  ok('같은 지역은 한 번만 굽는다',!!F&&(()=>{const n=baked.length;F(R0('cult01'));F(R0('cult01'));return baked.length===n;})());
  ok('화면 빛깔 그대로 굽고 색을 또 곱하지 않는다',a?.tint===0xffffff);
  {const v=(p,q)=>mk(p,q).A.frame?.(R0('cult01'))?.image.out?.[0];ok('뜬 자리가 벽 전체보다 어두우면 벽 밝기로 맞춘다(시커먼 문틀 방지), 한도 안에서',v(50,110)>v(50,50)*1.15&&v(110,60)<v(110,110)&&Number.isFinite(v(1,255)),[v(50,50),v(50,110),v(110,110),v(110,60)]);}
+ // 바깥 지역: 문이 흙 언덕에 오려 붙은 단색 판으로 보이지 않게, 어두운 나무 기둥 결에 지역 빛깔만 옅게
+ {const OUT=['last302','last303','last304','last305','dist00','dist01','dist02','dist04'],fr=OUT.map(id=>[id,F?.(R0(id))]),post='assets/r1740/doors/post-wood.webp';
+  ok('바깥 여덟 지역의 문틀은 나무 기둥 그림에서 뜬다',fr.every(([,f])=>f?.path===post&&f.tint===0xffffff),fr.map(([k,f])=>[k,f?.path]));
+  ok('바깥 문틀은 어디서나 나무빛이다(붉은 기가 푸른 기보다 짙고, 지역 빛깔로 물든 판이 아니다)',fr.every(([,f])=>f&&f.image.out[0]>f.image.out[2]*1.08&&f.image.out[1]>f.image.out[2]&&f.image.out[1]<f.image.out[0]*1.05),fr.map(([k,f])=>[k,f?.image.out]));
+  ok('그래도 지역마다 빛깔이 조금 다르다',new Set(fr.map(([,f])=>f?.image.out?.join())).size>=6,fr.map(([,f])=>f?.image.out));
+  ok('실내 지역은 지금처럼 제 벽 그림에서 뜬다',['cult01','kair05','u205','ep1b01'].every(id=>F(R0(id))?.path!==post));
+  ok('나무 기둥 그림이 아직이면 넘긴다',mk(0).A.frame(R0('last303'))===null);ok('나무 기둥 그림 파일이 있다',fs.existsSync(file(post))&&fs.statSync(file(post)).size>8000);
+  ok('나무 기둥 그림도 미리 읽어 둔다',/POSTS\.has\([^)]*\)\?\[POST\]/.test(src('story-set-r1740.js')));}
  ok('벽 그림이 아직이면 넘긴다(예전 문틀이 답한다)',(()=>{const g=mk(0).A.frame;return!!g&&g(R0('cult01'))===null;})());
  ok('꾸미지 않은 지역·빈 방이면 넘긴다',!!F&&F(R0('last302x'))===null&&F(null)===null);
  ok('문틀 훅이 이 지역의 답을 가장 먼저 쓴다',/art\(r\)\{let a=null;try\{a=window\.__STORYWORLD_STORY_SET_R1740__\?\.frame\?\.\(r\)\|\|null;/.test(src('world-tiles-r118.js')));}

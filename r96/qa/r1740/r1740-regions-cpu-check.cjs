@@ -278,6 +278,8 @@ const WANT={
   ok('첫 거점: 엔진이 본디 둔 물건·방·제단 자리 '+q.n+'곳을 꾸밈 물건이 막지 않는다',q.n>=10&&!q.hub.length&&!q.cell.length,[q.hub,q.cell]);
   ok('폐쇄 병동: 정해진 두 길을 꾸밈 물건이 막지 않는다(점 '+q.m+'개)',q.m>500&&!q.maze.length,q.maze);
   ok('모든 지역: 걷는 칸이 빠짐없이 하나로 이어진다(들어갈 수 없는 상자 칸 없음)',!Object.keys(q.cut).length,q.cut);}
+ // 7분야 심사 권고 12-24: 삼중 에고 추출실은 바닥과 벽이 모두 진한 남보라라 경계가 약했다 → 바닥만 채도 10~15% 낮춘다(벽 빛깔·바닥 밝기는 그대로)
+ {const z=D.zone.cult03,w=z.wash,sat=v=>1-Math.min(...v)/Math.max(...v),h=z.hue,m=w&&h.map((v,i)=>v*w[i]),lum=v=>v[0]*.3+v[1]*.59+v[2]*.11,k=w?1-sat(m)/sat(h):0;ok('삼중 에고 추출실: 바닥 채도만 10~15% 낮다',k>=.1&&k<=.15&&lum(m)>lum(h)*.97&&w.every(v=>v>0&&v<=1),[w,k]);}
  const all=IDS.filter(i=>D.zone[i]);ok('지역마다 물건 짜임이 다르다(가장 많은 세 가지가 같은 두 지역이 없다)',(()=>{const s=new Set();for(const id of all){const c={};for(const q of D.zone[id].props){const k=q[0].split('/')[1];c[k]=(c[k]||0)+1;}const k=Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,3).map(e=>e[0]).sort().join();if(s.has(k))return false;s.add(k);}return all.length===IDS.length;})());
  ok('꾸밈 틀 오류 없음',E.A.inspect().stats.errors===0,E.A.inspect().lastError);ok('배포 연결: CI 줄',read('.github/workflows/pages.yml').includes('r96/qa/r1740/r1740-regions-cpu-check.cjs'));
  const f=rows.filter(x=>!x).length;console.log(`R1740 regions cpu: ${rows.length-f}/${rows.length} passed`);process.exit(f?1:0);})().catch(e=>{console.log('FAIL',e.stack);process.exit(1);});
