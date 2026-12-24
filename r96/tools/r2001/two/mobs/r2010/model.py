@@ -85,20 +85,20 @@ def pauldron(m,C0,R0,R1,x0,x1,p0,p1,g,k0,W,th=.018,nu=9,nv=22):
             b=math.radians(-56+146*u);rad=R0-(R0-R1)*(1-max(0.,math.cos(b)))*(.25+.75*tp);xc=x0+(x1-x0)*.45;x=xc+(x1-x0)*.55*math.sin(b);xm=xc+.02;x=xm+(x-xm)*tp;P[i,j]=C0*V(m,1,1)+V(m*x,0,0)+d*rad*(1+k0*v);rr_=ro-(ro-ri)*(.06+.88*max(0.,(u-.12)/.88));G[i,j]=(cx+a[0]*rr_,cy+a[1]*rr_);N[i,j]=nz(d*math.cos(b)+V(m,0,0)*math.sin(b))
     quad(M,G,P,W,S,'plate',N,g=g,ao=.25,top=.30,thick=th,tag='plate',dens=1.7,gb=.42,fn=lambda c,H,W_,hm,wm,rr:c*(1+.22*np.clip((np.linspace(0,1,W_)-.86)/.10,0,1))[None,:,None])
     ed=[P[i,-1] for i in range(0,nv,3)];tb(M,ed,[.004,.010,.010,.004],(W if isinstance(W,dict) else W(ed[0])),S,'plate',(160,272),(206,276),1.0,nu=6,nv=22,tag='rim',hw=2.,dens=1.6)
-def vault(m,C0,rx,ry,rz,W,nu=41,nv=11,th=.020):
-    """어깨를 덮는 녹슨 구리 덮개: 네 귀가 내려오고 앞·옆·뒤가 아치로 뚫려 어느 쪽에서 봐도 초승달 테가 보인다. 각 0 = 바깥, 90 = 앞, 270 = 뒤"""
-    P=np.zeros((nv,nu,3));G=np.zeros((nv,nu,2));N=np.zeros_like(P);cx,cy=174,304;al=S.lay['plate'][1]
-    for j,a in enumerate(np.linspace(0,360,nu)):
-        r_=math.radians(a);cr=math.sin(2*r_)**2;back=max(0,-math.sin(r_));front=max(0,math.sin(r_));low=.56-cr*(.74+.42*back*max(0,math.cos(r_))-.10*max(0,-math.cos(r_)));e1=low   # 테 높이(ry 배율)
-        q=a if a<=180 else a-360;f=math.radians(float(np.interp(abs(((a+90)%360)-180),[0,180],[-60,118])));d2=np.array([-math.sin(f),-math.cos(f)]);rs=np.arange(20,80,.5);ok=al[np.clip((cy+d2[1]*rs).astype(int),0,S.h-1),np.clip((cx+d2[0]*rs).astype(int),0,S.h-1)];h=np.where(ok)[0];ri,ro=(rs[h[0]],rs[h[-1]]) if len(h) else (40,58)
-        for i,v in enumerate(np.linspace(0,1,nv)):
-            y=math.cos(v**.9*math.acos(max(-.98,e1)));k=math.sqrt(max(0.,1-max(0.,y)**2));k*=1.+.06*v-.10*max(0.,-y)
-            o=V(m*math.cos(r_),0,math.sin(r_));P[i,j]=C0+V(o[0]*rx*k,y*ry,o[2]*rz*k)+V(0,-.10*(o[0]*m)*rx*k,0);N[i,j]=nz(V(o[0]*k/rx,y/ry,o[2]*k/rz));rr_=ro-(ro-ri)*(.06+.88*max(0.,(v-.10)/.90));G[i,j]=(cx+d2[0]*rr_,cy+d2[1]*rr_)
-    quad(M,G,P,W,S,'plate',N,g=1.0,ao=.30,top=.30,thick=th,tag='plate',dens=1.5,gb=.42,fn=lambda c,H,W_,hm,wm,rr:cv2.addWeighted(cv2.resize(S.lay['plate'][0][int(236*K):int(290*K),int(134*K):int(204*K)].astype(np.float32),(W_,H))[...,:3],.0,c.astype(np.float32),1.,0)*(.92-.30*np.clip((np.linspace(0,1,H)-.62)/.2,0,1)*(np.linspace(0,1,H)<.86)+.20*np.clip((np.linspace(0,1,H)-.86)/.06,0,1))[:,None,None])
-    ed=[P[-1,j] for j in range(0,nu)];tb(M,ed,[.013]*4,(W if isinstance(W,dict) else W(ed[0])),S,'plate',(160,272),(206,276),1.0,nu=6,nv=44,tag='rim',hw=2.,dens=1.4)
+def vault(m,C0,rx,ry,rz,W,nu=33,nv=13,th=.020):
+    """어깨를 앞에서 뒤로 넘어가는 휜 띠(녹슨 구리 덮개): 바깥으로 기울어 앞뒤에서는 초승달, 옆에서는 아치로 보인다. t = 목 쪽 -1 → 바깥 1"""
+    P=np.zeros((nv,nu,3));G=np.zeros((nv,nu,2));N=np.zeros_like(P);cx,cy=174,304;al=S.lay['plate'][1];ro_=math.radians(30);ax=V(m*math.cos(ro_),-math.sin(ro_),0);up=V(m*math.sin(ro_),math.cos(ro_),0);Z=V(0,0,1.)
+    for j,a in enumerate(np.linspace(80,-104,nu)):
+        r_=math.radians(a);f=math.radians(float(np.clip(-a,-58,116)));d2=np.array([-math.sin(f),-math.cos(f)]);rs=np.arange(20,80,.5);ok=al[np.clip((cy+d2[1]*rs).astype(int),0,S.h-1),np.clip((cx+d2[0]*rs).astype(int),0,S.h-1)];h=np.where(ok)[0];ri,ro=(rs[h[0]],rs[h[-1]]) if len(h) else (40,58)
+        e=min(1.,min(j,nu-1-j)/7.);wd=rx*(.62+.38*math.sin(pi*.5*e))
+        for i,t in enumerate(np.linspace(-1,1,nv)):
+            k=1-.30*t*t-.06*max(0.,t);d=up*math.cos(r_)*ry+Z*math.sin(r_)*rz;P[i,j]=C0+d*k+ax*wd*t;N[i,j]=nz(nz(d)*(1.-.35*abs(t))+ax*t*.75);rr_=ro-(ro-ri)*(.06+.88*(.5+.5*t));G[i,j]=(cx+d2[0]*rr_,cy+d2[1]*rr_)
+    v=lambda H:np.linspace(0,1,H);quad(M,G,P,W,S,'plate',N,g=1.0,ao=.18,top=.30,thick=th,tag='plate',dens=1.5,gb=.42,fn=lambda c,H,W_,hm,wm,rr:c*(.86+.24*np.sin(pi*v(H))**.8)[:,None,None])
+    lp=[P[0,j] for j in range(0,nu,2)]+[P[i,-1] for i in range(2,nv,2)]+[P[-1,j] for j in range(nu-3,-1,-2)]+[P[i,0] for i in range(nv-3,-1,-2)]
+    tb(M,lp,[.013]*4,(W if isinstance(W,dict) else W(lp[0])),S,'plate',(160,272),(206,276),1.05,nu=6,nv=60,tag='rim',hw=2.,dens=1.4)
 for s in 'RL':
     m=SX[s];W=lambda p,i=0,j=0,s=s:{'chest':.55,'arm'+s:.45}
-    vault(m,V(m*.375,.985,-.115),.215,.300,.300,W)
+    vault(m,V(m*.330,.945,-.05),.160,.265,.285,W)
 # 팔: 힘줄이 도드라진 마른 팔, 큰 손
 for s in 'RL':
     fib=lambda c,H_,W_,hm,wm,rr:np.clip((c-c.mean((0,1)))*1.18+c.mean((0,1))*.98,0,255)

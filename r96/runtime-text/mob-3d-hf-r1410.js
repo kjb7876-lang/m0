@@ -205,7 +205,7 @@ const NEW3D={
  circleAngel:{glb:'assets/r1973/dist06-summoning-fallen-angel.glb',name:'소환진 타락천사',size:/206-summoning-fallen-angel/,eye:12,turn:28},// R1973 dist06
  namelessDread:{glb:'assets/r2001/ep1b01-nameless-dread.glb',name:'이름 없던 공포',size:/060-ep1b01-nameless-dread/,eye:12,turn:25,px:200},// R2001 ep1b01
  moldSack:{glb:'assets/r2002/ep1b02-mold-waste-sack.glb',name:'곰팡이와 오물 봉투',size:/062-ep1b02-mold-waste-sack/,eye:12,turn:25},// R2002 ep1b02
- movingTrash:{glb:'assets/r2003/ep1b02-moving-trash.glb',name:'살아 움직이는 쓰레기들',size:/061-ep1b02-moving-trash/,eye:12,turn:25,px:200},// R2003 ep1b02
+ movingTrash:{glb:'assets/r2003/ep1b02-moving-trash.glb',name:'살아 움직이는 쓰레기들',size:/061-ep1b02-moving-trash/,eye:12,turn:42,px:200},// R2003 ep1b02
  envyHusk:{glb:'assets/r2004/ep1b03-envy-wraith.glb',name:'질투로 얼룩진 망령',size:/064-ep1b03-envy-wraith/,eye:12,turn:25,px:200},// R2004 ep1b03
  serpentUmbra:{glb:'assets/r2005/ep1b03-long-snake-shadow.glb',name:'긴 뱀의 그림자',size:/063-ep1b03-long-snake-shadow/,eye:12,turn:25,px:200,rim:{width:.014,opacity:.32}},// R2005 ep1b03
  lamentShroud:{glb:'assets/r2006/ep1b03-lament-phantom.glb',name:'추녀의 한탄',size:/065-ep1b03-lament-phantom/,eye:12,turn:25,px:200},// R2006 ep1b03

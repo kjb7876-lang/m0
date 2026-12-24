@@ -93,4 +93,9 @@ for s in 'RL':
     f=nz((t-c)*V(1,0,1));sd=V(f[2],0,-f[0]);W={'ft'+s:1.}
     for i in range(4):u=(i-1.5)/1.5;b=t+sd*u*.045+Y*.028-f*(.012+.012*abs(u));thorn(b-f*.03,b+f*(.070-.012*abs(u))+sd*u*.012-Y*.020,.013,.018,F,'foot',(241,466),(241,484),W,bow=.16,hw=4,g=1.24,tag='claw')
     thorn(k+V(0,.01,.070),k+V(0,.095,.115),.026,.022,F,'leg',(241,392),(241,376),{'th'+s:.4,'si'+s:.6},up=Z,g=1.2)
+# 원화처럼 뒤로 길게 날리는 망토: 엉덩이 뒤 .30 m 부터 뒤로 늘이고 옆으로 넓힌다
+from warp import warp
+def tail(P):
+    P=np.array(P,float);k=np.clip((-.30-P[...,2])/.5,0,1);P[...,0]*=1+.45*k;P[...,2]=np.where(P[...,2]<-.30,-.30+(P[...,2]+.30)*1.42,P[...,2]);return P
+warp(M,R,tail)
 if __name__=='__main__':print(M.tris(),len(M.parts))
