@@ -13,6 +13,11 @@
       "sha256": "237aa0883c1bc33dd8006f03b439957c978d23673980436bfcacd7695eb6741d"
     },
     {
+      "path": "action-r2130.js",
+      "bytes": 22711,
+      "sha256": "88c8f688341ff201c078abe4f6027418081e172522cfef15641e400527b1c484"
+    },
+    {
       "path": "actor-tone-r453.js",
       "bytes": 11038,
       "sha256": "cbec27cd041bd8a00a15a1c9d6b0fab35abf73bb8015b36302716c9639dc92b8"
@@ -38526,6 +38531,16 @@
       "path": "assets/r208/mobs/web-bound-skeleton.webp",
       "bytes": 111114,
       "sha256": "40f73fefce0d79eaad2f83d1419ed9d4768326f444b13b2e801c7cd0ba47f95a"
+    },
+    {
+      "path": "assets/r2130/ink-crescent.webp",
+      "bytes": 472778,
+      "sha256": "afea7e731e2c83b336ce1608656b84d8897653553e182cbd88a00cab27d409d8"
+    },
+    {
+      "path": "assets/r2130/ink-slash.webp",
+      "bytes": 245270,
+      "sha256": "6de71669c34d6397d0d0638764ad90dbb06db16dde79931c5e0d99a593740b16"
     },
     {
       "path": "assets/r223/mobs/ash-mason.webp",
@@ -89954,8 +89969,8 @@
     },
     {
       "path": "dance-free-r706.js",
-      "bytes": 8075,
-      "sha256": "25a6c1b09dc98af8bec3833d8c52b017d72b7f7e797be459814cc9f34fa2c57e"
+      "bytes": 8518,
+      "sha256": "199dd4718b2a468262d11ae1627d0e35fa87d018a68a9ab40701b7f5ebf5bc55"
     },
     {
       "path": "dark-r123.js",
@@ -90964,8 +90979,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6597739,
-      "sha256": "8277ebb5fb8a7a0e22caad6475dea0bff37fbd8b5834b89fec2c4384585028e5"
+      "bytes": 6597781,
+      "sha256": "5a9316ba81b94ee00f08e0ea43fa310cff16cdbf0f78fc5172aec9c5cc5fd138"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -93138,9 +93153,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18627,
-  "totalBytes": 2526924664,
-  "webHTMLSha256": "8277ebb5fb8a7a0e22caad6475dea0bff37fbd8b5834b89fec2c4384585028e5",
+  "fileCount": 18630,
+  "totalBytes": 2527665908,
+  "webHTMLSha256": "5a9316ba81b94ee00f08e0ea43fa310cff16cdbf0f78fc5172aec9c5cc5fd138",
   "largest": [
     {
       "path": "index.html",
