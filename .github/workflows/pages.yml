@@ -2076,7 +2076,7 @@ jobs:
           node r96/qa/r481/grove-r481-cpu-check.cjs
           node r96/qa/r482/trail-r482-cpu-check.cjs
       - name: R501 settings conflicts (title settings kept after continue, flashlight box drives the sight mode) CPU check
-        run: node r96/qa/r501/r501-cpu-check.cjs
+        run: node r96/qa/r501/r501-cpu-check.cjs && node r96/qa/r1731/r1731-cpu-check.cjs
       - name: R502 L key sight cycle skips the invisible auto step (glow, full, torch, flashlight) CPU check
         run: node r96/qa/r502/r502-cpu-check.cjs
       - name: R471 sin bosses throw the objects the canon names (sloth heap/fridge/sofa/bed pending, envy glass) instead of room furniture CPU check + R472 chairman enrage seals the hero's sight (canon eyes and body sealed), lifts on scene/death/room change CPU check + R473 Balrog meteors fall along the sword's slash line (canon sword splits space, fireballs pour) CPU check + R474 swamp hands rise under the hero and bind the ankles in the swamp lord fight (dodge by stepping away) CPU check
@@ -2254,7 +2254,7 @@ jobs:
       - name: R1565 samong guide goes to the door leader check
         run: node r96/qa/r1565/r1565-cpu-check.cjs
       - name: R1566 menu open and close never leaves the game check
-        run: node r96/qa/r1566/r1566-cpu-check.cjs
+        run: node r96/qa/r1566/r1566-cpu-check.cjs && node r96/qa/r1730/r1730-cpu-check.cjs
       - name: R1567 thoughtform midboss is summoned check and R1646 easy tier boss health check
         run: node r96/qa/r1567/r1567-cpu-check.cjs && node r96/qa/r1646/r1646-cpu-check.cjs
       - name: R1568 guide retries a refused portal crossing check
