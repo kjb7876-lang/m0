@@ -34784,8 +34784,8 @@
     },
     {
       "path": "assets/r1590/ep1a08-boss-deep-surgeon.glb",
-      "bytes": 1447992,
-      "sha256": "04d33b76c5f9b37fdc4a0c3389c6044cb4e5bf5f2c9363f8563636d58532950e"
+      "bytes": 1447368,
+      "sha256": "f21243ed3f717e14d9c04709ec54113f86ff098461c559225dbe32fee6eb3a4e"
     },
     {
       "path": "assets/r1590/ep1a08-boss-stabilizer.glb",
@@ -34794,13 +34794,13 @@
     },
     {
       "path": "assets/r1590/ep1a09-boss-syringe-wraith.glb",
-      "bytes": 1305684,
-      "sha256": "a57342c2cbdd396a0e7ab338ca735e4a0379d188703d20622ee8899c8329584c"
+      "bytes": 1305832,
+      "sha256": "500d1a66d07d8f389dadc25b10d225a2b236601e820ef626692433f097a44b68"
     },
     {
       "path": "assets/r1590/ep1a10-boss-ruin-core.glb",
-      "bytes": 1777556,
-      "sha256": "7e79a901a52a00501c9b3ca984a98da450a061fcc9628eba54c3f54f7ac40b5d"
+      "bytes": 1942124,
+      "sha256": "064d5d97c8fb23cbbab981c3d8e09720772ec10c8fc322e7d4a400c91d8e523f"
     },
     {
       "path": "assets/r1590/ep1a11-boss-lucifer.glb",
@@ -90619,13 +90619,13 @@
     },
     {
       "path": "boss3d-atelier-r1590.js",
-      "bytes": 117802,
-      "sha256": "715e363e591e062d2d7ff4a9acaba745058003bb39e9d7c77b72f1ae5b853a81"
+      "bytes": 120114,
+      "sha256": "b6f207c9ced5d0e8866f9b00b61626089b5e16b473ce880eba55886e81d94a07"
     },
     {
       "path": "boss3d-kinds-a.js",
-      "bytes": 8426,
-      "sha256": "fbc3763b228cac7b3d28aa18a1c9eee60e0f38b3996a0d3e510cfc0f8845a6f0"
+      "bytes": 8541,
+      "sha256": "3f901db29afccdfc2821d49935dceb6dfa621b6841cbf02b20a78f753c12f4c3"
     },
     {
       "path": "boss3d-kinds-b.js",
@@ -94599,7 +94599,7 @@
     }
   ],
   "fileCount": 18919,
-  "totalBytes": 2576594375,
+  "totalBytes": 2576760894,
   "webHTMLSha256": "8e701c509f5387d4608f44fa0355b97528114ab192163328400a79c1fdc273ec",
   "largest": [
     {

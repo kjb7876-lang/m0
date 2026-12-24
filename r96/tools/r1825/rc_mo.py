@@ -198,10 +198,10 @@ def over(a,k=2.2):
     """몸무게가 실린 쪽(+1 오른발, -1 왼발): 디딘 발 위로 넘어가 한동안 머문다"""
     return math.tanh(k*S_(a-.40))/math.tanh(k)
 def walkS(A):
-    v='W';b0=A.at(v);HW=VW*.86*TW*.62/2;cx={'R':-.005,'L':.105}      # 먼 다리는 화면 오른쪽·조금 위에서 디딘다
+    v='W';b0=A.at(v);HW=VW*.86*TW*.62/2;cx={'R':-.060,'L':.150}      # 먼 다리는 화면 오른쪽·조금 위에서 디딘다
     def f(t,i):
         p=t/TW;a=PI2*p;b=2*a;o={k:(q.copy() if isinstance(q,np.ndarray) else q) for k,q in b0.items()}
-        for k,q in(('R',0.),('L',.5)):s,l,r=gait(p+q,.62);o['f'+k]=np.array([cx[k]+HW*s,.165*l+(.25*math.sin(rad(-34*r)) if r<0 else .0),(20 if r>0 else 34)*r])
+        for k,q in(('R',0.),('L',.5)):s,l,r=gait(p+q,.62);o['f'+k]=np.array([cx[k]+HW*s-.05*l,.235*l+(.25*math.sin(rad(-34*r)) if r<0 else .0),(20 if r>0 else 34)*r])
         d=dip(2*p%1.);w=over(a);o['y']=b0['y']-.034+.078*d-.010*w;o['x']=.012+.026*S_(b-.6)-.030*w
         hp=-4.5+2.2*S_(b-.9)-3.2*w;ch=-3.8+3.0*S_(b-1.3)+2.6*over(a-.25)
         o['hips']+=hp;o['spine']+=-5.5+1.6*S_(b-1.2)-.6*w;o['chest']+=ch-1.5;o['neck']+=ch*.6;o['head']+=1.5+2.6*S_(b-1.9)+.8*w
@@ -229,7 +229,7 @@ def walkF(A,v):
 # ================= ① 두 주먹 내려치기 =================
 def atk1(A,v):
     if v=='S':
-        T=2.20;X=.50;at=A.at;segs=[(0,'S',VIS['S']),(.255,'SR',VIS['SR']),(.765,'SM',VIS['SM']),(.832,'SA',VIS['SA']),(1.50,'SM',VIS['SM']),(1.66,'S',VIS['S'])]
+        T=2.20;X=.14;at=A.at;segs=[(0,'S',VIS['S']),(.255,'SR',VIS['SR']),(.765,'SM',VIS['SM']),(.832,'SA',VIS['SA']),(1.50,'SM',VIS['SM']),(1.66,'S',VIS['S'])]
         r0=at('S')['fR'][0];l0=at('S')['fL'][0];rx=-.62+X;lx=.42+X
         hit=at('SA',X=X,armR=9,armL=9,foreR=2,foreL=2,FR=(rx,0,0),FL=(lx,0,0));h,_,_=A.hand('SA',hit);pin=lambda dx=0.,dy=0.:dict(pR=(1.,h['R'][0]+dx,h['R'][1]+dy),pL=(1.,h['L'][0]+dx,h['L'][1]+dy))
         K=[(0,at('S')),
@@ -238,7 +238,7 @@ def atk1(A,v):
            (.42,at('SR',x=.02,y=-.055,hips=-1,spine=-1,chest=-2,head=-3,armR=2,foreR=-5,armL=-3,foreL=5,FL=(l0+.30,.0,0),FR=(r0,0,0))),
            (.54,at('SR',x=-.055,y=.045,hips=3,spine=2,chest=5,neck=1,head=3,armR=-5,foreR=9,handR=8,armL=6,foreL=-7,handL=-8,FL=(l0+.30,.0,0),FR=(r0,0,0))),
            (.70,at('SR',x=-.075,y=.060,hips=4,spine=3,chest=6,neck=1,head=4,armR=-7,foreR=12,handR=12,armL=8,foreL=-9,handL=-12,FL=(l0+.31,.0,0),FR=(r0,0,2))),
-           (.795,at('SM',X=.30,y=.10,hips=6,spine=4,chest=9,head=2,armR=16,foreR=28,armL=22,foreL=26,FL=(l0+.55,.10,8),FR=(r0+.12,.02,-14))),
+           (.795,at('SM',X=.08,y=.10,hips=6,spine=4,chest=9,head=2,armR=16,foreR=28,armL=22,foreL=26,FL=(l0+.40,.10,8),FR=(r0+.03,.02,-14))),
            (HIT,hit),
            (.93,at('SA',X=X,y=-.045,x=.02,hips=-3,spine=-3,chest=-5,neck=0,head=-2,FR=(rx,0,0),FL=(lx,0,0),**pin(0,-.008))),
            (1.01,at('SA',X=X,y=-.030,x=.02,hips=-2,spine=-2,chest=-3,neck=0,head=1,FR=(rx,0,0),FL=(lx,0,0),**pin(0,-.006))),
@@ -277,16 +277,16 @@ def atk1(A,v):
 def atk2(A,v):
     at=A.at
     if v=='S':
-        T=1.95;segs=[(0,'S',VIS['S']),(.765,'SM',VIS['SM']),(1.44,'S',VIS['S'])];r0=at('S')['fR'][0];l0=at('S')['fL'][0];X=.26
+        T=1.95;segs=[(0,'S',VIS['S']),(.765,'SM',VIS['SM']),(1.44,'S',VIS['S'])];r0=at('S')['fR'][0];l0=at('S')['fL'][0];X=.10
         K=[(0,at('S')),
            (.14,at('S',x=.02,y=-.06,hips=-1,spine=-1,chest=-3,head=-2,armR=8,foreR=10,armL=4,foreL=8,FL=(l0,0,0),FR=(r0,0,0))),
            (.36,at('S',x=-.07,y=-.05,hips=4,spine=3,chest=7,neck=0,head=-3,pdR=-16,armR=-46,foreR=-30,handR=-24,armL=12,foreL=26,handL=10,FL=(l0+.10,.12,8),FR=(r0,0,0))),
            (.54,at('S',x=-.115,y=-.075,hips=6,spine=4,chest=10,neck=0,head=-5,pdR=-24,armR=-66,foreR=-40,handR=-34,armL=20,foreL=36,handL=14,FL=(l0+.16,.0,0),FR=(r0,0,0))),
            (.70,at('S',x=-.13,y=-.085,hips=7,spine=5,chest=11,neck=0,head=-6,pdR=-27,armR=-72,foreR=-42,handR=-38,armL=22,foreL=38,handL=16,FL=(l0+.17,.0,0),FR=(r0,0,0))),
            (.765,at('SM',X=.02,y=.06,hips=12,spine=8,chest=20,neck=0,head=0,armR=-62,foreR=-38,handR=-22,armL=-18,foreL=-6,FL=(l0+.34,.08,8),FR=(r0,0,-6))),
-           (HIT,at('SM',X=X,x=.05,y=-.03,hips=-2,spine=-2,chest=-3,neck=0,head=2,armR=26,foreR=10,handR=4,armL=-52,foreL=-66,handL=-20,FL=(.38+X,0,0),FR=(r0+.04,0,-12))),
-           (.95,at('SM',X=X,x=.10,y=-.07,hips=-5,spine=-4,chest=-9,neck=0,head=4,armR=44,foreR=16,handR=10,armL=-66,foreL=-84,handL=-26,FL=(.38+X,0,0),FR=(r0+.04,0,-14))),
-           (1.12,at('SM',X=X,x=.09,y=-.090,hips=-5,spine=-4,chest=-9,neck=0,head=0,armR=46,foreR=18,handR=14,armL=-62,foreL=-80,handL=-22,FL=(.38+X,0,0),FR=(r0+.04,0,-12))),
+           (HIT,at('SM',X=X,x=.05,y=-.07,hips=-4,spine=-3,chest=-7,neck=1,head=7,armR=8,foreR=2,handR=0,armL=-52,foreL=-66,handL=-20,FL=(.38+X,0,0),FR=(r0+.04,0,-12))),
+           (.95,at('SM',X=X,x=.10,y=-.09,hips=-6,spine=-5,chest=-11,neck=1,head=8,armR=26,foreR=9,handR=6,armL=-66,foreL=-84,handL=-26,FL=(.38+X,0,0),FR=(r0+.04,0,-14))),
+           (1.12,at('SM',X=X,x=.09,y=-.105,hips=-6,spine=-5,chest=-11,neck=1,head=5,armR=28,foreR=11,handR=9,armL=-62,foreL=-80,handL=-22,FL=(.38+X,0,0),FR=(r0+.04,0,-12))),
            (1.42,at('SM',X=.06,y=.05,hips=5,spine=3,chest=9,neck=1,head=3,armR=-6,foreR=-10,handR=0,armL=-30,foreL=-34,handL=-10,FL=(.38+X-.12,.07,8),FR=(r0,0,0))),
            (1.64,at('S',x=-.025,y=-.075,hips=-1,spine=-1,chest=-3,head=-2,armR=4,foreR=6,armL=4,foreL=8,FL=(l0,.0,0),FR=(r0,0,0))),(T,at('S'))]
         def post(t,V):heavy(t,V,[(.54,.35),(HIT,.6),(1.65,.45)])
@@ -366,14 +366,14 @@ def prone(at,h,X,D,pin):
 def death(A,v):
     at=A.at;T=2.9;SW=.70;s_='SA';hit9=1.86
     if v=='S':
-        X=.02;segs=[(0,'S',VIS['S']),(SW,s_,VIS[s_])];r0=at('S')['fR'][0];l0=at('S')['fL'][0];rx=-.62+X;lx=.42+X;z=dict(FR=(rx,0,0),FL=(lx,0,0))
+        hit9=1.86-.26;X=.02;segs=[(0,'S',VIS['S']),(SW,s_,VIS[s_])];r0=at('S')['fR'][0];l0=at('S')['fL'][0];rx=-.62+X;lx=.42+X;z=dict(FR=(rx,0,0),FL=(lx,0,0))
         kn=at(s_,X=X,**z);h,_,_=A.hand(s_,kn);pin=lambda dx=0.,dl=0.,dy=0.:dict(pR=(1.,h['R'][0]+dx,h['R'][1]+dy),pL=(1.,h['L'][0]+dl,h['L'][1]+dy))
         K=[(0,at('S')),(.07,at('S',x=-.035,y=-.02,hips=2,spine=3,chest=7,neck=2,head=12,pdR=9,pdL=8,armR=-10,foreR=-6,armL=12,foreL=8,drk=.0,FR=(r0,0,0),FL=(l0,0,0))),
            (.30,at('S',x=-.02,y=-.12,hips=-3,spine=-3,chest=-8,neck=-3,head=-16,pdR=-6,pdL=-8,armR=20,foreR=40,handR=22,armL=-16,foreL=-24,handL=-26,drk=1.,pR=(1.,.03,1.06),pL=(1.,.46,1.04),FR=(r0,0,0),FL=(l0,0,0))),
            (.52,at('S',x=.02,y=-.22,hips=-5,spine=-4,chest=-12,neck=-4,head=-20,pdR=-9,pdL=-11,armR=16,foreR=40,handR=20,armL=-12,foreL=-20,handL=-22,drk=1.,pR=(1.,.12,.93),pL=(1.,.54,.92),FR=(r0+.02,0,0),FL=(l0+.18,.05,4))),
            (SW,at(s_,X=X-.05,y=.17,hips=8,spine=6,chest=13,neck=2,head=2,armR=18,foreR=12,armL=18,foreL=12,drk=1.,FR=(rx,.02,0),FL=(lx,0,0))),
            (.80,at(s_,X=X,y=-.03,hips=-2,spine=-2,chest=-3,head=-8,drk=1.,**z,**pin())),
-           (.92,at(s_,X=X,y=.0,hips=0,spine=0,chest=1,head=-4,drk=1.,**z,**pin())),(1.12,at(s_,X=X,y=-.05,hips=-2,spine=-2,chest=-4,head=-14,drk=1.,**z,**pin())),*prone(at,h,X,0.,pin)]
+           (.92,at(s_,X=X,y=.0,hips=0,spine=0,chest=1,head=-4,drk=1.,**z,**pin())),(1.12,at(s_,X=X,y=-.05,hips=-2,spine=-2,chest=-4,head=-14,drk=1.,**z,**pin())),*prone(at,h,X,-.26,pin)]
         K.append((T,K[-1][1]))
         def post(t,V):heavy(t,V,[(.02,.6),(.80,1.1),(hit9,1.2)],.9)
         F9=[(h['R'][0]+.06,-.02),(h['L'][0]+.06,.02)];G9=[(1.62,-.02),(-.82,-.02)];HT=[(.80,F9,.62,.25),(hit9,G9,.74,0.,0,1)]
