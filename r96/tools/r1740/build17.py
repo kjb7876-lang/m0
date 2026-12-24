@@ -24,7 +24,7 @@ def emit(name,groups,looks,devices=None,post=None,q=88,note=''):
         r=pack(an,keys,2,f'{AD}/atlas',f'{URL}/atlas',foot={k:footof(k) for k in keys},post={k:v for k,v in (post or {}).items() if k in keys},q=q);D['atlas'].update(r['atlas'])
         for k in keys:
             a=r['art'][k];m=meta(k);P=meta(k.rsplit('_',1)[0]) if 'at' in m else m;ax='at' in m and abs(m['lo'][1]+.95)>1e-6   # 앞 두 면 = 물건 상자의 +x·+y 면(좌판처럼 발보다 넓은 것이 벽에 잘리지 않게)
-            bb=[m['hi'][0] if not ax else P['hi'][0],-P['lo'][1] if not ax else m['hi'][1]];x=m['x'];n=m.get('anim');foot=[[*map(float,f[:4]),*([f[4]] if len(f)>4 else [])] for f in a[7]];row=a[:7]+[foot,1 if solidof(k) and foot else 0]
+            bb=[m['hi'][0] if not ax else P['hi'][0],-P['lo'][1] if not ax else m['hi'][1]];x=m['x'];n=m.get('anim');foot=[[*map(float,f[:4]),*f[4:6]] for f in a[7]];row=a[:7]+[foot,1 if solidof(k) and foot else 0]
             if n:row[3]=a[3]//n
             row+=[[n,x['anim'][1]] if n else 0,x.get('lamp') or 0,[round(max(u,v),2) for u,v in zip(edge([f'{AD}/atlas/'+os.path.basename(r['atlas'][a[0]][0]),0,0,r['atlas'][a[0]][3]],a,n),bb)]]
             D['art'][f'{an}/{k}']=row
@@ -33,6 +33,8 @@ def emit(name,groups,looks,devices=None,post=None,q=88,note=''):
             if o.get('skin'):o['skin']=[f'{an}/{k}' if k else None for k in o['skin']]
             if o.get('mark'):o['mark']=f"{an}/{o['mark']}"
             if o.get('swap'):o['swap']={k:[f'{an}/{v[0]}',*v[1:]] for k,v in o['swap'].items()}
+            dp=f'/tmp/w/bl/doors/{z.id}.webp'
+            if os.path.exists(dp):os.makedirs(f'{AD}/doors',exist_ok=True);shutil.copyfile(dp,f'{AD}/doors/{z.id}.webp');o['door']=f'{URL}/doors/{z.id}.webp'
             D['zone'][z.id]=o
             if z.look:D['look'][z.id]={'file':z.look,'dir':f'{URL}/tiles/','floor':0xffffff,'wall':0xffffff,**looks.get(z.look,{})}
             for t in {z.look} if z.look else ():

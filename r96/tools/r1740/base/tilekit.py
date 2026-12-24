@@ -1,3 +1,4 @@
+import os
 # R1620 바닥·벽 그림 공방(2D 높이그림 → 빛·때·붓결). 한 칸 = 4.5칸(1024px), 가로세로 거울 반복. 바닥은 위에서 고른 빛, 벽은 위에서 내려오는 빛.
 import numpy as np,cv2,sys,math
 from PIL import Image
@@ -98,7 +99,12 @@ class Surf:
         if mean: o=o*(mean/255/max(1e-3,o.mean()))
         return np.clip(o*gain,0,1)
 def look(name,floor,wall,out='/tmp/w/bl/tiles',q=90):
-    blank=np.zeros((1024,1024,3),np.float32);o=np.hstack([floor if floor is not None else blank,wall if wall is not None else blank]);Image.fromarray((o*255+.5).astype(np.uint8)).save(f'{out}/{name}.webp',quality=q,method=5);return o
+    blank=np.zeros((1024,1024,3),np.float32);o=np.hstack([floor if floor is not None else blank,wall if wall is not None else blank]);im=Image.fromarray((o*255+.5).astype(np.uint8));f=f'{out}/{name}.webp'
+    while True:
+        im.save(f,quality=q,method=6)
+        if os.path.getsize(f)<470000 or q<=60:break
+        q-=4
+    print(name,'품질',q,os.path.getsize(f)//1024,'KB');return o
 def view(name,src='/tmp/w/bl/tiles',floorhex=0xffffff,wallhex=0xffffff,w=760,h=430,z=.95,tone=True,span=9.0,wh=3.0,cap=0x2a1d1b):
     """게임 각도·게임 밝기 흉내 미리보기(바닥 span×span, 뒤쪽 두 벽)"""
     im=np.asarray(Image.open(f'{src}/{name}.webp').convert('RGB')).astype(np.float32)/255;F=cv2.resize(im[:,:1024],(512,512),interpolation=cv2.INTER_AREA)*rgb(floorhex);Q=cv2.resize(im[:,1024:],(512,512),interpolation=cv2.INTER_AREA)*rgb(wallhex)

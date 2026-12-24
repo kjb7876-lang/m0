@@ -54,15 +54,12 @@ def goldmarble(seed,mean):
             for P in(((x0,y0),(x1,y0)),((x1,y0),(x1,y1)),((x1,y1),(x0,y1)),((x0,y1),(x0,y0))): s.line(P,.040,0x8d7038,.004,.85)
     s.dirt(.18,2.4,3,lo=.5,hi=.95);return s.finish(mean=mean,ao=.5)
 def invtower(seed,mean):
-    """거꾸로 매달린 감정의 탑: 뒤집힌 뾰족창과 위로 붙은 문턱, 아래로 자란 흉벽, 금 테"""
+    """거꾸로 매달린 감정의 탑: 벽돌과 위로 붙은 문턱, 아래로 자란 흉벽, 금 테(창은 모서리에서 접혀 보여 뺐다)"""
     s=block(seed,(0x7d7a80,0x737077,0x88858a),mean,.42,(.7,1.2),.05,0x45434a,cap=None,crack=1,drip=.10,top=.3) if False else Surf(0x6f6c74,seed,wall=True);rs=s.rs;y=0.;r=0
     while y<T:
         x=-(r%2)*.45
         while x<T: w=.90;s.add(s.mask(s.rect(max(0,x+.02),y+.02,min(T,x+w-.02),min(T,y+.43))) if min(T,x+w-.02)>max(0,x+.02) else (np.zeros((1,1),np.float32),(0,1,0,1)),rgb(int(rs.choice((0x7d7a80,0x736f77,0x87838a))))*(1+rs.uniform(-.04,.04)),.012,.03);x+=w
         y+=.45;r+=1
-    for i in range(2):
-        cx=(i+.5)*T/2;w=.42;t=np.linspace(0,1,9);A=[(cx-w,2.42),(cx-w,1.25)]+[(cx-w+w*math.sin(u*math.pi/2)*1.0,1.25-.72*(1-math.cos(u*math.pi/2))**.8) for u in t]+[(cx+w-w*math.sin(u*math.pi/2),1.25-.72*(1-math.cos(u*math.pi/2))**.8) for u in t[::-1]]+[(cx+w,1.25),(cx+w,2.42)]
-        g=[(cx+(p[0]-cx)*1.18,1.62+(p[1]-1.62)*1.10) for p in A];s.add(s.mask(g),0x8f7238,.030,.03);s.add(s.mask(A),0x23242c,-.040,.03);s.box(cx-.018,.62,cx+.018,2.42,0x7a6234,.020,.01);s.box(cx-w,1.60,cx+w,1.635,0x7a6234,.020,.01);s.box(cx-w-.16,2.44,cx+w+.16,2.60,0x8b878e,.050,.03)
     for i in range(4): x=(i+.5)*T/4;s.box(x-.32,.0,x+.32,.30,0x65626a,.045,.03)
     s.box(0,2.74,T,2.92,0x65626a,.045,.03);s.box(0,2.73,T,2.765,0xa88442,.050,.02);s.dirt(.24,2.4,3,0x2b2a30,lo=.5,hi=.95,stretch=(1,2));return s.finish(mean=mean,ao=.8)
 def _leaf(s,q,keep,seed,pal,x0=0.,y0=0.,x1=T,y1=T):
@@ -91,8 +88,8 @@ def leaffloor(seed,mean):
     s=Surf(0x6b5338,seed);s.tone(.93+.12*fbm(20,seed+1,3));_redscript(s,[.14+.28*i for i in range(16)],seed+1,a=.7);_leaf(s,.75,.70,seed,(0x9a7b43,0x927340,0xa28349,0x967843));s.tone(.95+.09*fbm(5,seed+2,3));s.dirt(.16,2.4,3,0x2e221a,lo=.5,hi=.95);return s.finish(mean=mean,ao=.4)
 def leafwall(seed,mean):
     """전시장 벽을 도배한 금박: 붉은 삭제선이 일상의 장면 자리마다 그어졌고, 아래쪽은 뜯겨 판정문이 보인다"""
-    s=Surf(0x5a463a,seed,wall=True);s.tone(.93+.12*fbm(20,seed+1,3));_redscript(s,[.40+.26*i for i in range(10)],seed+1,a=.85);A=_leaf(s,.5625,.80,seed,(0xa8874a,0x9a7a42,0xb39254,0xa07f45))
-    for y,x0,x1 in((2.02,.50,1.86),(1.52,2.62,4.10),(2.38,2.40,3.30)): s.line([(x0,y),(x0+(x1-x0)*.5,y+.035),(x1,y-.02)],.050,0x8e221d,0,.92)
+    s=Surf(0x5a463a,seed,wall=True);s.tone(.93+.12*fbm(20,seed+1,3));_redscript(s,[.40+.26*i for i in range(10)],seed+1,a=.85);A=_leaf(s,.5625,.955,seed,(0xa8874a,0x9a7a42,0xb39254,0xa07f45))
+    for y,x0,x1 in((2.02,.95,1.80),(1.52,2.70,3.55)): s.line([(x0,y),(x0+(x1-x0)*.5,y+.035),(x1,y-.02)],.050,0x8e221d,0,.92)
     s.box(0,0,T,.24,0x3d2c22,.045,.03);s.box(0,2.72,T,2.88,0x4a3528,.045,.03);s.dirt(.20,2.4,3,0x33251c,lo=.5,hi=.95);return s.finish(mean=mean,ao=.6)
 LOOKS={
  'dojowall':lambda:(even(even(fallenwall(311,104))),boardcliff(312,150)),
