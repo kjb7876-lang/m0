@@ -33,6 +33,8 @@ const eq=(c,m,s,b)=>c.mid===m&&c.sub===s&&c.boss===b;
   // ③ 보스까지 잡은 뒤 불러오기·쓰러진 뒤 다시 시작
   kill(h,'boss');kill(h,'lead');T(h,3);setK(h,630);s=save(h);await load(h,s);T(h,30);c=count(h);ok(z+': 보스까지 잡고 저장했으면 불러와도 아무 우두머리도 되살아나지 않는다(앞잡이 보스 포함)',eq(c,0,0,0)&&c.lead===0,c);
   await go(h,z);T(h,30);c=count(h);ok(z+': 쓰러진 뒤 「이 단계 다시 시작」도 같다',eq(c,0,0,0)&&c.lead===0,c);
+  // P-2 의 목표는 처치 666 + 단서다. 단서는 영웅이 우연히 곁에 서야 읽혀 문이 열리는 때가 들쭉날쭉했다 → 단서 앞에 가서 직접 읽는다
+  if(L){const read=h.run("(()=>{const p=room.props.find(p=>p.r115Clue);if(!p)return false;player.x=p.x;player.y=p.y;__STORYWORLD_SAMONG_R103__.useProp(p);return true;})()");h.run(SKIP);ok(z+': 단서를 읽는다',read&&h.run("__STORYWORLD_SAMONG_R103__.state().zoneRead.includes('"+z+":clue:0')"));}
   setK(h,666);T(h,240);ok(z+': 666 을 채우면 문이 열린다',h.run('!!room.samongR103.portal'),{k:h.run('__STORYWORLD_SAMONG_R103__.state().kills'),b:count(h)});
   // ④ 새 창(다른 기기)에서 불러오기
   h=await mk();await load(h,s);T(h,30);c=count(h);ok(z+': 새 창에서 불러와도 같다',h.run('room.samongR103.zone')===z&&eq(c,0,0,0),c);
