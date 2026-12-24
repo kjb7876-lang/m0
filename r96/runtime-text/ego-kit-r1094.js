@@ -92,11 +92,13 @@ const ORCHID_PATH=/hwando-orchid-slash\.webp(?:$|[?#])/,ORCHID_NEAR=1.2,ORCHID_M
 // 순수 계산: 영웅과 떨어진 칸 거리 d → 난초 알파 배율
 function orchidAlpha(d){d=fin(d)?Math.max(0,d):ORCHID_NEAR;return d>=ORCHID_NEAR?1:ORCHID_MIN+(1-ORCHID_MIN)*d/ORCHID_NEAR;}
 function orchidTiles(x,y){try{const p=pl();if(!p||typeof project!=='function'||!fin(x)||!fin(y))return NaN;const q=project(p.x,p.y),u=(typeof TILE==='number'?TILE:34)*(typeof zoom==='number'&&zoom>0?zoom:1);return fin(q?.x)&&fin(q?.y)&&u>0?Math.hypot(x-q.x,y-q.y)/u:NaN;}catch(_){return NaN;}}
+// R1788: r101-air 한 번이 조종 영웅과 배치 영웅들의 섬광을 몰아 그린다(배치 영웅 것은 R720 이 그 몸을 player 로 끼운다) → 그림마다 active() 로 그 몸이 EGO 인지 묻는다. EGO 를 배치했으면 누구를 조종하든 들어온다
+const placed=()=>on&&G(()=>window.__STORYWORLD_HERO_DEFENSE_R720__.has('ego')===true,false),egoBurst=e=>typeof e.r720Hero==='string'?on&&e.r720Hero==='ego':G(active,false);
 function paintSig(e,base,self,args){let C=null;try{C=typeof ctx!=='undefined'?ctx:null;}catch(_){}if(!C||typeof C.drawImage!=='function')return base.apply(self,args);
  const own=Object.prototype.hasOwnProperty.call(C,'drawImage'),d0=C.drawImage,red=sigImage(),ink=e.type==='r945-hwando-ink'&&typeof C.translate==='function';
  const ownT=ink&&Object.prototype.hasOwnProperty.call(C,'translate'),t0=ink?C.translate:null;let at=null;
  if(ink)C.translate=function(x,y){at={x:+x,y:+y};return t0.apply(this,arguments);};
- C.drawImage=function(im,...a){const src=srcOf(im),f0=C.filter,a0=C.globalAlpha;
+ C.drawImage=function(im,...a){if(!G(active,false))return d0.call(this,im,...a);const src=srcOf(im),f0=C.filter,a0=C.globalAlpha;
   if(SIG_PALE.test(src)){stats.sigTint++;try{C.filter=SIG_FILTER;C.globalAlpha=clamp(a0*HIT_ALPHA,0,1);return d0.call(this,red||im,...a);}finally{C.filter=f0;C.globalAlpha=a0;}}
   if(ink&&ORCHID_PATH.test(src)){const k=orchidAlpha(at?orchidTiles(at.x,at.y):NaN);if(k<1){stats.orchidSoft++;try{C.globalAlpha=clamp(a0*k,0,1);return d0.call(this,im,...a);}finally{C.globalAlpha=a0;}}return d0.call(this,im,...a);}
   const op=C.globalCompositeOperation;if(!HW_PATH.test(src)||(op!=='lighter'&&op!=='screen'))return d0.call(this,im,...a);
@@ -106,7 +108,7 @@ let inHit=false;
 // 순수 계산: EGO 섬광 그리기 옵션
 function hitOpt(opt){const o={...(opt&&typeof opt==='object'?opt:{})},a=+o.alpha;o.alpha=clamp((fin(a)?a:1)*HIT_ALPHA,0,1);o.filter=HIT_FILTER;o.blend='source-over';return o;}
 function wrapHit(){
- if(typeof drawEffect==='function'&&!done.fx){done.fx=true;const base=drawEffect;drawEffect=function(e){if(e&&SOFT_TYPES.includes(e.type)&&!inHit&&G(active,false))return paintSig(e,base,this,arguments);if(!e||!HIT_TYPES.includes(e.type)||inHit||!G(active,false))return base.apply(this,arguments);
+ if(typeof drawEffect==='function'&&!done.fx){done.fx=true;const base=drawEffect;drawEffect=function(e){if(e&&SOFT_TYPES.includes(e.type)&&!inHit&&(G(active,false)||placed()))return paintSig(e,base,this,arguments);if(!e||!HIT_TYPES.includes(e.type)||inHit||!egoBurst(e))return base.apply(this,arguments);
   const own=Object.prototype.hasOwnProperty.call(e,'sourceHero'),prev=e.sourceHero;inHit=true;stats.hitTint++;try{e.sourceHero=HIT_HERO;return base.apply(this,arguments);}finally{inHit=false;if(own)e.sourceHero=prev;else delete e.sourceHero;}};}
  if(typeof drawImage==='function'&&!done.img){done.img=true;const base=drawImage;drawImage=function(path,x,y,w,h,opt){if(!inHit)return base.apply(this,arguments);return base.call(this,path,x,y,w,h,hitOpt(opt));};}}
 // W·E·R 은 엔진 안쪽(cast)이라 감쌀 수 없다 → 재사용 시각(player.storyWER.ready['hwando:w'])이 앞으로 뛰면 방금 쓴 것으로 본다.

@@ -140,15 +140,16 @@ function scopeOf(c){const o=c.owner;if(!o)return null;const k=o.kind;
  // 페르소나: 기술 그림 경로(이펙트·탄 그림) 또는 페르소나 소유 이펙트
  if(!body&&((c.kind==='image'&&(k==='effect'||k==='projectile')&&(PERSONA.test(path)||PERSONA.test(op)))||(k==='effect'&&id&&PERSONA.test(id))))return 'mono';
  // 히든 영웅 EGO 형상: 그 영웅의 이펙트(적·보스 쪽 신호는 뺀다). 보통 영웅은 손대지 않는다.
- if((!egoLive&&!hwandoLive)||k!=='effect'||body)return null;
+ if(k!=='effect'||body)return null;
+ // R1558c: 무한생존 배치 영웅이 만든 이펙트(R720 이 붙인 주인 표시)는 그 영웅의 색으로 둔다 — 배치 환도·EGO 것만 제 먹빛(R1788: 누구를 조종하든. 전에는 조종 영웅이 환도·EGO 일 때만 여기까지 왔다)
+ const strip=/^r292:([a-z]+):/.exec(id),ally=c.r720Hero||o.r720Hero||(strip&&strip[1]!==SUMI_HERO?strip[1]:null),mode=ally?(ally==='ego'?'mix':ally===SUMI_HERO?'sumi':null):egoLive?'mix':hwandoLive?'sumi':null;
+ if(!mode)return null;
  if(o.enemy===true||o.ownerType==='enemy'||o.pxfSide==='enemy'||o.r105Pattern||o.r105Meteor||o.r105Field||o.r431)return null;
  if(id&&(SIGNAL_ID.test(id)||SIGNAL_PREFIX.test(id)))return null;
  // R1558: 보스·몹의 FINAL42 이펙트 — R114 가 그 적의 고유색으로 물들인 것(#r114-tint-)과 R350 이 적 정보로 보는 번호. 먹빛으로 바꾸면 붉은 타격이 새까만 덩어리가 된다
  if(o.r88Final42===true&&(path.includes('#r114-tint-')||HOSTILE_R88.has(Number(o.r88SourceIndex))))return null;
  if(o.r98===true)return null;// R98 은 적 기술 연출이다
- // R1558c: 무한생존 배치 영웅이 만든 이펙트(R720 이 붙인 주인 표시)는 그 영웅의 색으로 둔다 — 배치 환도·EGO 것만 제 먹빛
- const strip=/^r292:([a-z]+):/.exec(id),ally=c.r720Hero||o.r720Hero||(strip&&strip[1]!==SUMI_HERO?strip[1]:null);if(ally)return ally==='ego'?'mix':ally===SUMI_HERO?'sumi':null;
- return egoLive?'mix':'sumi';}
+ return mode;}
 function toneGradient(g,mode){if(!g||typeof g!=='object'||!Array.isArray(g.stops))return g;let changed=false;
  const stops=g.stops.map(s=>{if(!s||typeof s!=='object'||typeof s.color!=='string')return s;const t=tone(s.color,mode);if(t===s.color)return s;changed=true;return {...s,color:t};});
  return changed?{...g,stops}:g;}

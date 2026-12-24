@@ -253,9 +253,9 @@ const HD=()=>G(()=>window.__STORYWORLD_HERO_DEFENSE_R720__,null);
 function allyOnly(){const p=pl();if(!p||p.hero===BASE)return false;return G(()=>HD()?.has?.('persona')===true,false);}
 const ALLY_ID=/^r561:|^r946:|(^|:)lauren(:|$)/;/* R1788: r102:번호 는 모든 영웅의 시전 그림이라 뺐다 — 페르소나를 배치하면 조종 영웅의 시전 이펙트까지 붉게 구워졌다 */
 function allyMark(c){if(!c||notMine(c))return false;/* 라우렌도 함께 배치했으면 라우렌 것이라 적힌 그림은 보랏빛 그대로 */const o=c.owner||{};if(o.kind==='enemy'||o.side==='enemy'||o.pxfSide==='enemy'||o.enemy===true)return false;
- if((c.r720Hero||o.r720Hero)&&heroFx(o,c))return true;/* 페르소나 것이라 적혀 있으면 플레이할 때와 같은 잣대로(맞힌 섬광·픽셀 이펙트에 라우렌 보라가 남았다) */const s=srcOf(c);return R102_LAUREN.test(s)||laurenArt(c)||LAUREN_FX.test(s)||ALLY_ID.test(String(o.id||''));}
-let allyPass=false;
-function processAlly(cmds){const part=cmds.filter(allyMark);if(!part.length)return 0;allyPass=true;let n=0;try{prewarm();bakeBudget=1;try{n+=skills(part);}catch(e){fail(e);}try{n+=tint(part);}catch(e){fail(e);}try{n+=vectors(part);}catch(e){fail(e);}}finally{allyPass=false;}stats.allyFx=(stats.allyFx||0)+n;return n;}
+ if(c.r720Hero||o.r720Hero){if(heroFx(o,c))return true;}/* 페르소나 것이라 적혀 있으면 플레이할 때와 같은 잣대로(맞힌 섬광·픽셀 이펙트에 라우렌 보라가 남았다) */else if(egoPlays)return false;/* R1788: EGO 도 천체 공명(R946)을 쓰고 R 로 라우렌을 부른다 — 이름이 없으면 EGO 것이다 */const s=srcOf(c);return R102_LAUREN.test(s)||laurenArt(c)||LAUREN_FX.test(s)||ALLY_ID.test(String(o.id||''));}
+let allyPass=false,egoPlays=false;
+function processAlly(cmds){egoPlays=G(()=>window.__STORYWORLD_EGO_SOVEREIGN_R1046__.formActive()===true,false);const part=cmds.filter(allyMark);if(!part.length)return 0;allyPass=true;let n=0;try{prewarm();bakeBudget=1;try{n+=skills(part);}catch(e){fail(e);}try{n+=tint(part);}catch(e){fail(e);}try{n+=vectors(part);}catch(e){fail(e);}}finally{allyPass=false;}stats.allyFx=(stats.allyFx||0)+n;return n;}
 function process(cmds){if(!Array.isArray(cmds))return 0;if(!formActive())return allyOnly()?processAlly(cmds):0;prewarm();bakeBudget=1;let n=0;try{drop(cmds);}catch(e){fail(e);}try{const sw=swapBody(cmds);if(sw){n++;n+=echoes(cmds,sw);n+=addGlow(cmds,sw);}}catch(e){fail(e);}try{n+=skills(cmds);}catch(e){fail(e);}try{n+=wellCore(cmds);}catch(e){fail(e);}try{n+=tint(cmds);}catch(e){fail(e);}try{n+=vectors(cmds);}catch(e){fail(e);}return n;}
 // ---- 렌더러 감싸기(prototype·인스턴스, 한 render 에 한 번) ----
 let depth=0;
