@@ -941,6 +941,7 @@ jobs:
         run: |
           node r96/qa/r1410/r1410-cpu-check.cjs
           node r96/qa/r1806/r1806-cpu-check.cjs
+          node r96/qa/r1808/r1808-cpu-check.cjs
       - name: R1385 per-mob 2D/3D rule (decision table, 11 overlay hooks) CPU check
         run: node r96/qa/r1385/r1385-cpu-check.cjs
       - name: R1389 3D scope (bosses + orb/box/machine/ghost mobs, quality 8.5 gate) CPU check

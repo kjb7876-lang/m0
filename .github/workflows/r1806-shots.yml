@@ -1,4 +1,4 @@
-name: R1806 root retainer and R1807 erosion sentry 2D and 3D game shots (headless evidence, not a gate)
+name: R1806 root retainer, R1807 erosion sentry and R1808 mudback spider 2D and 3D game shots (headless evidence, not a gate)
 on:
   pull_request:
     branches: [main]
@@ -6,6 +6,7 @@ on:
       - 'r96/qa/r1806/**'
       - 'r96/runtime-text/assets/r1806/**'
       - 'r96/runtime-text/assets/r1807/**'
+      - 'r96/runtime-text/assets/r1808/**'
       - '.github/workflows/r1806-shots.yml'
   workflow_dispatch:
 permissions:
@@ -18,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        who: [retainer, sentry]
+        who: [retainer, sentry, spider]
     runs-on: ubuntu-22.04
     timeout-minutes: 60
     steps:
@@ -36,7 +37,7 @@ jobs:
       - name: Build site
         run: python scripts/build-r96.py
       - name: R1806 CPU check
-        run: node r96/qa/r1806/r1806-cpu-check.cjs
+        run: node r96/qa/r1806/r1806-cpu-check.cjs && node r96/qa/r1808/r1808-cpu-check.cjs
       - name: Install pinned test browser
         run: |
           npm install --no-save --ignore-scripts playwright@1.56.0
