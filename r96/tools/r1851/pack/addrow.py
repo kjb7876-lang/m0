@@ -11,7 +11,7 @@ O=['gate72','slothShell','slothMan','crackedEcho','leviathan','kitchenOverseer',
 A=[]
 for n in sys.argv[1:]:
     r=open(f'/tmp/b2/{n}/row.js').read().rstrip('\n');i=re.match(r' (\w+):',r)[1];g=re.search(r"glb:'([^']+)'",r)[1]
-    ft=[] if b'"ftL"' not in open(f'/tmp/b2/{n}/out/k2.glb','rb').read() else ['--feet']      # 떠다니는 몸(발뼈 없음)은 걷기 미끄러짐을 재지 않는다
+    ft=[] if n=='18' or b'"ftL"' not in open(f'/tmp/b2/{n}/out/k2.glb','rb').read() else ['--feet']      # 떠다니는 몸(발뼈 없음)과 의자째 끌리는 18번은 걷기 미끄러짐을 재지 않는다
     q=subprocess.run(['python3','row_qa.py',n,*ft],cwd='/tmp/b2/pack',capture_output=True,text=True).stdout.rstrip('\n');put(W+'r96/qa/r1591/kinds/b.cjs',i,q,O)
     print(n,i,'앞:',sh(f"ONLY={i} node r96/qa/r1591/r1591-cpu-check.cjs 2>&1 | grep -c '^FAIL'").strip(),'개 실패')
     put(W+'r96/client-source/boss3d-kinds-b.js',i,r,O);shutil.copy(f'/tmp/b2/{n}/out/k2.glb',W+'r96/runtime-text/'+g);A.append((i,g))
