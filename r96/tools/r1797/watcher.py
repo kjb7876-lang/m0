@@ -22,8 +22,8 @@ TL=[V(0,.66,.0),V(0,.50,-.09),V(0,.36,-.19),V(0,.24,-.26),V(0,.11,-.17)]
 for i in range(4):A_(f'tl{i}',TL[i],TL[i+1],'body' if i==0 else f'tl{i-1}')
 RB=[V(.03,.98,.36),V(.06,1.06,.55),V(.09,1.06,.76)]
 A_('rb0',RB[0],RB[1],'chest');A_('rb1',RB[1],RB[2],'rb0')
-BK=[(V(-.150,1.285,-.085),'head'),(V(-.215,1.085,-.120),'chest'),(V(-.275,.885,-.175),'body')]          # 버클 자리
-BD=[nz(V(-.42,.10,-.90)),nz(V(-.46,.0,-.89)),nz(V(-.44,-.04,-.90))]
+BK=[(V(0,1.300,-.140),'head'),(V(0,1.075,-.205),'chest'),(V(0,.860,-.320),'body')]          # 버클 자리: 등 한가운데(왼쪽에서 봐도 오른쪽에서 봐도 고리가 보인다)
+BD=[nz(V(.0,.34,-.94)),nz(V(.0,.10,-1.)),nz(V(.0,-.14,-1.))]
 for i,((p,b),d) in enumerate(zip(BK,BD)):A_(f'lp{i}',p,p+d*.18,b);A_(f'lq{i}',p+d*.18,p+d*.38,f'lp{i}')
 # ================= 몸의 뼈대 곡면: 높이 → 가운데 z, 반지름 =================
 RG=np.array([[1.20,.080,.205,.195],[1.10,.045,.235,.220],[.98,.015,.265,.250],[.87,.0,.300,.285],[.77,.0,.345,.325],[.67,-.040,.375,.345],[.57,-.075,.375,.340],[.47,-.160,.335,.300],[.37,-.235,.270,.245],[.27,-.300,.170,.160],[.20,-.310,.085,.085],[.12,-.250,.012,.012]])
@@ -119,6 +119,8 @@ def facepaint(o,H,W,hm,wm,r):
     t=(np.arange(H)+.5)/H*(len(LV)-1);q=np.array([l[0] for l in LV],float);cx,cy,rx,ry=[np.interp(t,np.arange(len(LV)),q[:,k])[:,None] for k in range(4)];a=((np.arange(W)+.5)/W*2-1)*np.pi;a_=np.abs(a);x=cx-rx*np.sin(a_)[None];y=cy-ry*np.cos(a)[None]
     c=cv2.remap(AS.fill.astype(np.float32),x.astype(np.float32),y.astype(np.float32),cv2.INTER_CUBIC);g=np.interp(t,[0,1,2,2.4,3,4,5,6,7,8,9,11],[1.55,1.45,1.15,.34,.62,1.05,.34,.52,1.0,.40,.70,.80])[:,None,None];c=c*g;k=np.interp(t,[0,1,1.9,2.2],[.85,.55,.15,0])[:,None,None];return c+(np.array([214,244,248],np.float32)-c)*k
 M.add(P,{'head':1.},Paint('leg1',fn=facepaint,grain=0,ao=.30,top=.15),np.tile(fa,(len(LV),nu+1,1)),True,2.2,'face')
+# 두건과 몸 사이를 잇는 목 천: 고개를 젖혀도 틈이 보이지 않게
+tube(M,[V(0,1.02,.060),V(0,1.12,.045),V(0,1.22,.030),V(0,1.31,.020)],[.200,.185,.150,.110],lambda t:ramp(t,[(.15,'chest'),(.85,'head')]),along('wB',2.,.70),nu=20,nv=9,up=Z,tag='core',dens=1.);paint_last(cloth('body',.80))
 # 목 덮개와 턱 밑을 가로지르는 두 줄
 def scarf(y0,wd,tilt,roll,o0,o1,name,seed,gain,am):
     global ring;wrap(y0,wd,tilt,o0,o1,name,seed,4,gain,am,nu=44,nv=5,roll=roll)
@@ -138,9 +140,9 @@ def loop(p,d,L,Hh,w,bones,nm,up=Y,side=None,seed=0,g=1.12):
     """버클에서 나가 둥글게 돌아오는 고리. d 나가는 방향, L 길이, Hh 고리 높이"""
     s=nz(np.cross(d,up)) if side is None else side;q=lambda a,b:p+d*(L*a)+up*(Hh*b)
     c=[q(0,.02),q(.18,.0),q(.40,.34),q(.68,.56),q(.93,.36),q(1.,.0),q(.90,-.36),q(.66,-.46),q(.42,-.24),q(.20,-.03),q(.02,-.03)];tw=[s]*len(c)
-    ribbon(c,tw,[w*.72,w*.8,w,w,w,w,w,w,w*.95,w*.8,w*.7],lambda t:(lambda r:ramp(r,[(.06,bones[0]),(.42,bones[0]),(.72,bones[1])]))(1-abs(2*t-1)),along('tie',3.,g),25,nm,th=.016)
+    ribbon(c,tw,[w*.72,w*.8,w,w,w,w,w,w,w*.95,w*.8,w*.7],lambda t:(lambda r:ramp(r,[(.06,bones[0]),(.42,bones[0]),(.72,bones[1])]))(1-abs(2*t-1)),along('tie',3.,g),25,nm,th=.022)
 for i,((p,b),d) in enumerate(zip(BK,BD)):
-    L,Hh=((.42,.24),(.46,.23),(.40,.23))[i];u0=nz(V(0,1,0)-d*d[1]);u2=nz(u0*.80-nz(np.cross(d,u0))*.60);loop(p+d*.02,d,L,Hh,.052,(f'lp{i}',f'lq{i}'),'loop',up=u2)
+    L,Hh=((.40,.25),(.46,.25),(.40,.24))[i];u0=nz(V(0,1,0)-d*d[1]);u2=nz(u0*.80-nz(np.cross(d,u0))*.60);loop(p+d*.02,d,L,Hh,.066,(f'lp{i}',f'lq{i}'),'loop',up=u2)
     # 놋쇠 버클: 네모 고리와 가운데 쇠
     u=nz(V(0,1,0)-d*d[1]+d*.25);s=nz(np.cross(d,u));o=p+d*.028;W0={f'lp{i}':.35,b:.65};br=Paint('leg1',fn=lambda o_,H,W,hm,wm,r:np.tile((np.array([150,112,58],np.float32)*f1((np.arange(W)+.5)/W,1.35,.75,.50,.75,1.35)[:,None])[None],(H,1,1)),grain=.08,ao=.5,top=.7)
     a=np.linspace(0,2*np.pi,13);sq=lambda x:np.sign(x)*np.abs(x)**.45;ring_=[o+u*(.050*sq(math.sin(k)))+s*(.040*sq(math.cos(k))) for k in a];tube(M,ring_,[.0125]*3,W0,None if False else br,nu=5,nv=17,up=d,tag='buckle') if False else None

@@ -188,7 +188,7 @@ TABLE.sealHeap=['assets/r1801/ep1b01-signet-remnant.glb',/(?!)/,'일흔두 번�
 const NEW3D={
  signalOrb:{glb:'assets/r1802/ep1b01-black-thread-signal.glb',name:'검은 실의 외부 신호',size:/058-ep1b01-black-thread-signal/,eye:12,turn:50},// R1802 ep1b01
  pursuerAngel:{glb:'assets/r1803/dist03-violet-pursuer-angel.glb',name:'보라검 추격천사',size:/04-violet-blade-pursuer-angel/,eye:12,turn:28},// R1803 dist03
- bucklerComrade:{glb:'assets/r1804/dist04-revived-buckler-comrade.glb',name:'되살아난 방패동료',size:/23-revived-buckler-comrade/,eye:12,turn:28},// R1804 dist04
+ bucklerComrade:{glb:'assets/r1804/dist04-revived-buckler-comrade.glb',name:'되살아난 방패동료',size:/b40-reborn-shieldmate|23-revived-buckler-comrade/,eye:12,turn:28},// R1804 dist04
  namelessComrade:{glb:'assets/r1805/dist04-nameless-comrade.glb',name:'이름 잃은 전우',size:/05-nameless-comrade/,eye:12,turn:28},// R1805 dist04
  wardenKnight:{glb:'assets/r1961/dist04-revived-warden-knight.glb',name:'되살아난 수호기사',size:/201-revived-warden-knight/,eye:12,turn:28},// R1961 dist04
  pillarCaster:{glb:'assets/r1962/dist05-black-pillar-spellcaster.glb',name:'검은기둥 주문사',size:/06-black-pillar-spellcaster/,eye:12,turn:28},// R1962 dist05
@@ -202,7 +202,7 @@ const NEW3D={
  denialRemnant:{glb:'assets/r1969/ep1a10-denial-remnant.glb',name:'부정의 잔영',size:/213-denial-remnant/,eye:12,turn:28},// R1969 ep1a10
  prideMask:{glb:'assets/r1970/ep1a10-white-mask-of-pride.glb',name:'오만의 흰 가면',size:/14-white-mask-of-pride/,eye:12,turn:28},// R1970 ep1a10
  glassWraith2:{glb:'assets/r1971/ep1a09-glass-wraith.glb',name:'유리 망령',size:/07-glass-wraith/,eye:12,turn:48},// R1971 ep1a09
- superegoEroded:{glb:'assets/r1972/ep1a11-superego-eroded.glb',name:'초자아 잠식체',size:/216-superego-eroded/,eye:12,turn:28},// R1972 ep1a11
+ superegoEroded:{glb:'assets/r1972/ep1a11-superego-eroded.glb',name:'초자아 잠식체',size:/216-superego-eroded/,eye:12,turn:48},// R1972 ep1a11
  circleAngel:{glb:'assets/r1973/dist06-summoning-fallen-angel.glb',name:'소환진 타락천사',size:/206-summoning-fallen-angel/,eye:12,turn:28},// R1973 dist06
  pillarGargoyle:{glb:'assets/r1974/dist05-black-pillar-gargoyle.glb',name:'검은기둥 가고일 수호자',size:/20[23]-black-pillar-gargoyle/,eye:12,turn:28},// R1974 dist05
  hellgateSentry:{glb:'assets/r1975/dist06-hellgate-sentry-demon.glb',name:'지옥문 파수악마',size:/205-hellgate-sentry-demon/,eye:12,turn:45},// R1975 dist06
@@ -213,6 +213,7 @@ const NEW3D={
  drugCraver:{glb:'assets/r1980/ep1a10-drug-craver.glb',name:'약을 갈망하는 자',size:/drug-craver/,eye:12,turn:28},// R1980 ep1a10
  webBoundGuard:{glb:'assets/r1981/dist01-web-bound-guardian.glb',name:'거미줄에 묶인 수호병',size:/web-bound-guardian/,eye:12,turn:28},// R1981 dist01
  swampSpirit:{glb:'assets/r1982/dist02-swamp-spirit.glb',name:'늪에서 되살아난 혼령체',size:/swamp-spirit/,eye:12,turn:28},// R1982 dist02
+ drillWave:{glb:'assets/r1984/kair01-first-order-drill-wave.glb',name:'최초명령 훈련파동 우두머리',size:/104-kair01-first-order-drill-wave/,eye:12,turn:28},// R1984 kair01
 };// NEW3D 끝
 for(const [id,v] of Object.entries(NEW3D))TABLE[id]=[v.glb,/(?!)/,v.name,false];
 // R1450l(12-17): 보스 3D 품질 1·2단계 — 몸 구조별 동작 라이브러리(걸음 성격·고유 공격·예비동작·정점 멈춤·무기 1.3~1.5배) 5종.

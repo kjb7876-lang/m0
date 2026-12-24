@@ -48,19 +48,19 @@ TR=[(V(0,.485,-.06),.150,.120,X,Z),(V(0,.56,-.055),.185,.150,X,Z),(V(0,.65,-.03)
 loft(M,TR,lambda t:TW(np.interp(t,np.linspace(0,1,len(TR)),[.55,.6,.65,.735,.815,.865,.885,.89])),along('chestF',1.,1.05,mirror=4,fl=.35),nu=22,nv=19,disp=lambda t,v:1+.03*np.sin(t*5+v*9),tag='torso',dens=1.1)
 # ================= 머리: 두건과 매끈한 빈 얼굴 =================
 HS=.86;HC=V(0,.915,.470);fa=nz(V(0,-.22,1.));fu=nz(V(0,1,.22));th=np.linspace(-np.pi,np.pi,29)
-sv=np.array([0,.07,.18,.34,.52,.70,.86,.985]);P=np.zeros((len(sv),29,3));O=np.zeros_like(P);A0=math.radians(52)
+sv=np.array([0,.07,.18,.34,.52,.70,.86,.985]);P=np.zeros((len(sv),29,3));O=np.zeros_like(P);A0=math.radians(64)
 for i,s in enumerate(sv):
     al=A0+(math.pi-A0)*s
     for j,a in enumerate(th):
         d=fa*math.cos(al)+(X*math.sin(a)+fu*math.cos(a))*math.sin(al);k=1+.06*math.exp(-(s/.08)**2)-.035*abs(math.sin(3.5*a+.6))*math.sin(math.pi*s);P[i,j]=HC+d*V(.172,.185,.200)*k*HS+fa*(.052*max(0,math.cos(a))**2*math.exp(-(s/.15)**2))-fu*.03*s*max(0,-math.cos(a));O[i,j]=d
 P[:,-1]=P[:,0];M.add(P,{'head':1.},along('hood',.8,1.16,ao=.5,top=.6,mirror=4,vd=(1.28,1.04,1.02,.92),fl=.62),O,True,1.6,'hood')
-q=P[0];M.add(np.stack([q,HC+(q-HC)*.92+fa*.004,HC+(q-HC)*.86-fa*.03]),{'head':1.},along('hood',1.,.42,ao=.3,mirror=4,fl=.6),np.tile(fa,(3,29,1)),True,1.2,'hood')
+q=P[0];M.add(np.stack([q,HC+(q-HC)*.92+fa*.004,HC+(q-HC)*.74-fa*.055]),{'head':1.},along('hood',1.,.22,ao=.2,mirror=4,fl=.6),np.tile(fa,(3,29,1)),True,1.2,'hood')
 # 얼굴: 테 안쪽 매끈한 달걀
 def face(o,H,W,hm,wm,r):
-    v=(np.arange(H)+.5)/H;u=((np.arange(W)+.5)/W*2-1)*np.pi;c0=SW['face'].astype(np.float32);x=45+np.outer(v*38,np.sin(u));y=66-np.outer(v*44,np.cos(u));q=cv2.remap(cv2.GaussianBlur(c0,(0,0),2.2),x.astype(np.float32),y.astype(np.float32),cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT);l=np.outer(v,np.cos(u));q=q*.35+np.array([168,162,146],np.float32)*.65;return q*(.92-.20*l-.55*np.clip(v-.55,0,1)[:,None]**1.5)[...,None]
+    v=(np.arange(H)+.5)/H;u=((np.arange(W)+.5)/W*2-1)*np.pi;c0=SW['face'].astype(np.float32);x=45+np.outer(v*38,np.sin(u));y=66-np.outer(v*44,np.cos(u));q=cv2.remap(cv2.GaussianBlur(c0,(0,0),2.2),x.astype(np.float32),y.astype(np.float32),cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT);l=np.outer(v,np.cos(u));q=q*.40+np.array([122,121,108],np.float32)*.60;return q*np.clip(.92-.42*l-1.05*np.clip(v-.40,0,1)[:,None]**1.1,.10,1)[...,None]
 rr=np.linspace(.001,1,9);P=np.zeros((9,29,3));
 for i,k in enumerate(rr):
-    al=k*math.pi*.5;P[i]=HC+fa*(-.010+.205*math.cos(al))*HS-fu*.012+(np.outer(np.sin(th),X)*.140*HS+np.outer(np.cos(th),fu)*.158*HS)*math.sin(al)
+    al=k*math.pi*.5;P[i]=HC+fa*(-.030+.190*math.cos(al))*HS-fu*.016+(np.outer(np.sin(th),X)*(.104-.030*np.clip(-np.cos(th),0,1)**1.4)[:,None]*HS+np.outer(np.cos(th),fu)*.150*HS)*math.sin(al)
 P[:,-1]=P[:,0];M.add(P,{'head':1.},Paint('leg1',fn=face,grain=0,ao=.35,top=.35),P-HC,True,1.8,'face')
 # 두건 아래 목도리 자락
 for s in (-1,1):

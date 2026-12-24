@@ -19,25 +19,34 @@ VSA.lay('egg',[[(245,177),(262,178),(271,200),(272,222),(290,232),(298,262),(297
 VB.lay('egg',[[(253,168),(276,178),(281,205),(296,214),(303,240),(302,310),(290,332),(258,340),(225,340),(206,320),(199,260),(201,235),(214,217),(229,204),(234,180)]],box=(200,302,170,340))
 VF.lay('head',[[(240,364),(246,348),(263,341),(281,349),(289,368),(286,388),(271,397),(255,397),(242,386)]]);VS.lay('head',[[(271,362),(277,343),(290,338),(303,346),(322,362),(336,376),(334,389),(316,394),(296,386),(275,374)]]);VB.lay('head',[[(236,350),(243,334),(257,326),(274,334),(284,352),(276,366),(243,366)]])
 VF.lay('under',[[(226,338),(246,352),(243,378),(232,372),(221,352)]]);VS.lay('under',[[(203,333),(235,350),(270,356),(276,380),(258,386),(235,379),(212,362)]]);VB.lay('under',[[(228,362),(238,335),(257,327),(278,336),(291,358),(276,374),(240,374)]])
-# ================= 알 무더기 =================
-C=V(0,0,-.07);YR=[0.55, 0.58, 0.646, 0.742, 0.886, 1.042, 1.15, 1.234, 1.306, 1.402, 1.498, 1.57, 1.6];RX=[.010,.110,.195,.232,.240,.238,.226,.186,.152,.140,.112,.062,.002]
-nv,nu=36,44;yy=np.interp(np.linspace(0,1,nv)**.97,np.linspace(0,1,nv),np.linspace(YR[-1],YR[0],nv));rx=np.interp(yy,YR,RX);rx=np.convolve(np.pad(rx,1,'edge'),[.2,.6,.2],'valid');rx[0]=rx[-1]=.002;ph=np.linspace(-np.pi,np.pi,nu+1);SZ=1.17
-P=np.stack([np.outer(rx,np.sin(ph)),np.outer(yy,np.ones(nu+1)),np.outer(rx*SZ,np.cos(ph))],-1)+C;sl=np.gradient(rx,yy);N0=nz(np.stack([np.outer(np.ones(nv),np.sin(ph)*SZ),np.outer(-sl*SZ,np.ones(nu+1)),np.outer(np.ones(nv),np.cos(ph))],-1));N0[0]=Y;N0[-1]=-Y
-Q=[dict(P=P,N=N0)];TA=fit(Q,VA,'egg',0)
-s=c=0
-for v,(a,b,d,e) in TA.items():x,y,w=VA[v].flat(P,N0);k=np.clip(w,0,1)[...,None]**8+2e-3;c=c+k*at_(VA[v].L['egg'][0],x*a+b,y*d+e);s=s+k
-lum_=cv2.GaussianBlur(((c/s)@np.array([.3,.59,.11])).astype(np.float32),(0,0),.75,borderType=cv2.BORDER_REPLICATE);d=np.clip((lum_-120)/80,-1.3,1.)*.032
-d[:,-1]=d[:,0];d[0]=d[0].mean();d[-1]=d[-1].mean();P=P+N0*V(1,.4,1)*d[...,None]
-W_ab=lambda y:ramp(y,[(.60,'abd'),(.98,'abd'),(1.30,'abd1')])
-M.add(P,lambda p,i,j:W_ab(p[1]),Paint('leg1'),N0,True,1.8,'egg',nb=.62);M.parts[-1]['paint']=orth(M.parts[-1],VA,'egg',TA,ao=.50,top=.22,g=1.,pw=8.,fn=lambda c,q,n,H,W:np.clip((c-140)*1.30+146,10,252)*np.array([.995,1.,.985],np.float32))
+# ================= 알 무더기: 둥근 알 열셋을 쌓는다(원화처럼 크고 단순한 알) =================
+C=V(0,0,-.07);W_ab=lambda y:ramp(y,[(.60,'abd'),(.98,'abd'),(1.30,'abd1')])
+def eggpaint(k):
+    """크림빛 알: 위가 밝고 아래와 가장자리가 어두우며, 붓으로 그은 둥근 결이 몇 줄 지나간다"""
+    def f(o,H,W_,hm,wm,rr):
+        v=((np.arange(H)+.5)/H)[:,None];u=((np.arange(W_)+.5)/W_)[None]*2*np.pi;b=np.interp(v,[0,.18,.45,.72,1],[.84,.98,.80,.48,.20])
+        arc=0
+        for q in range(5):
+            ph=k*1.7+q*2.1;c=.24+.13*q+.07*np.sin(u+ph)+.035*np.sin(2*u+ph*1.3);arc=arc+np.exp(-((v-c)/.017)**2)*(.5+.5*np.sin(u*1.+ph*2.))**1.5
+        b=b*(1-.62*np.clip(arc,0,1))*(1+.05*np.sin(3*u+k)*np.sin(5*v+k));return b[...,None]*np.array([222,215,200],np.float32)
+    return f
+def egg(c,r,h,lean,k,nu=13,nv=9):
+    t=np.linspace(0,np.pi,nv);p=np.linspace(0,2*np.pi,nu);O=np.stack([np.outer(np.sin(t),np.sin(p)),np.outer(np.cos(t),np.ones(nu)),np.outer(np.sin(t),np.cos(p))],-1)
+    ax=nz(V(lean[0],1,lean[1]));x_=nz(np.cross(ax,Z));z_=np.cross(x_,ax);w=1-.10*O[...,1:2];Q=c+(O[...,:1]*x_+O[...,2:]*z_)*r*w+O[...,1:2]*ax*h
+    N=nz((O[...,:1]*x_+O[...,2:]*z_)/r+O[...,1:2]*ax/h);wt=W_ab(c[1]);M.add(Q,lambda p,i,j:wt,Paint('leg1',fn=eggpaint(k),grain=0,ao=.85,top=.25),N,True,1.5,'egg',nb=.7)
+k_=0
+for y,rg,n,r,h,a0 in ((1.435,0,1,.118,.158,0),(1.215,.112,3,.122,.138,.5),(.985,.190,5,.128,.132,0),(.770,.150,4,.122,.118,.6)):
+    for q in range(n):
+        a=a0+2*math.pi*q/n;k_+=1;egg(C+V(math.sin(a)*rg,y+.018*math.sin(k_*2.3),math.cos(a)*rg*1.08),r,h,(-math.sin(a)*.28*(n>1),-math.cos(a)*.28*(n>1)),k_)
+cy=[.60,.75,.98,1.2,1.42];loft(M,[(C+V(0,y,0),r,r*1.06,X,Z) for y,r in zip(cy,(.03,.16,.20,.14,.03))],lambda t:W_ab(.6+.82*t),Paint('leg1',gain=.30,grain=0,ao=.6),nu=10,nv=7,tag='core',dens=.6)
 # ================= 뼈 새장: 갈비 여섯 + 꼭대기 가시 =================
-CY=[0.592, 0.73, 0.946, 1.138, 1.306, 1.45, 1.57, 1.66];CR=[.160,.248,.276,.274,.244,.180,.104,.030]
+CY=[0.592, 0.73, 0.946, 1.138, 1.306, 1.45, 1.57, 1.66];CR=[.190,.290,.332,.322,.274,.200,.116,.030]
 for q in range(6):
     a=math.radians(30+60*q);u=V(math.sin(a),0,math.cos(a)*1.14);t=np.linspace(0,1,8);wob=[0,.006,-.006,.010,-.004,.008,-.004,0];side=V(math.cos(a),0,-math.sin(a))
     yy=np.linspace(CY[0],CY[-1],15);bow=[math.radians(27)*math.sin(3*math.pi*k/14)*(1 if q%2 else -1) for k in range(15)]   # 이웃한 갈비끼리 다가갔다 멀어져 마름모 그물이 된다
     pts=[C+V(math.sin(a+b)*r,y,math.cos(a+b)*r*1.14) for y,r,b in zip(yy,np.interp(yy,CY,CR),bow)];cr=lambda v:.0135+.0085*max(0,1-abs(((v*5.2+.13*q)%1)-.5)*7)+.004*(1-v)      # 마디마다 굵은 혹
     nn=33;path=cat(np.array(pts),np.linspace(0,14,nn));tube(M,list(path),[cr(v) for v in np.linspace(0,1,nn-1)]+[.007],lambda v,L=path:W_ab(np.interp(v,np.linspace(0,1,nn),L[:,1])),Paint('rib',len_=.95,wid=.09,around=1,grain=.05,ao=.35,top=.45,gain=1.42),nu=6,nv=nn,up=u,tag='rib',dens=1.2)
-    for f in (.46,.83):   # 바깥 가시
+    for f in ():   # 바깥 가시는 뺀다(멀리서 잔무늬로 보임)
         i=int(round(f*(nn-1)))+(q%2);p=path[i];o=nz((p-C)*V(1,0,1)+V(0,.12,0));w=W_ab(p[1]);tube(M,[p-o*.004,p+o*.014,p+o*.030],[.015,.010,.002],lambda v,w=w:w,Paint('rib',len_=.3,wid=.06,around=1,grain=0,ao=.2,top=.5,gain=1.15),nu=5,nv=4,up=side,tag='thorn')
 tube(M,[C+V(0,1.618,0),C+V(0,1.6680000000000001,0),C+V(.008,1.738,0)],[.040,.026,.002],lambda v:{'abd1':1.},Paint('rib',len_=.3,wid=.1,around=1,grain=0,ao=.25,top=.5,gain=1.2),nu=7,nv=6,up=Z,tag='tip')
 # ================= 머리 등딱지 =================
@@ -62,10 +71,8 @@ for s,k in (('R',-1),('L',1)):
 i0=len(M.parts);loft(M,[(V(0,.485,.36),.05,.04,X,Y),(V(0,.480,.28),.105,.070,X,Y),(V(0,.475,.14),.140,.095,X,Y),(V(0,.475,-.02),.150,.105,X,Y),(V(0,.480,-.18),.130,.095,X,Y),(V(0,.485,-.30),.085,.065,X,Y),(V(0,.49,-.37),.02,.02,X,Y)],lambda t:{'hips':1.},Paint('leg1'),nu=14,nv=13,disp=lambda t,v:1+.06*np.sin(t*5+v*9)+.03*np.sin(t*11),tag='body',dens=1.)
 T=fit(M.parts[i0:],VW,'under')
 for p in M.parts[i0:]:p['paint']=orth(p,VW,'under',T,ao=.5,top=.35,g=1.5)
-for i,(x,z,l) in enumerate([(k*x,z,l) for k in (-1,1) for x,z,l in ((.085,.27,.06),(.125,.12,.07),(.125,-.05,.07),(.09,-.21,.07))]+[(0,-.33,.08),(0,.05,.06)]):
-    y=.405;tube(M,[V(x*.9,y+.05,z),V(x,y,z),V(x*1.10,y-l,z+.01)],[.026,.019,.002],lambda t:{'hips':1.},Paint(['leg1','leg4'][i%2],len_=.4,wid=.1,around=1,grain=.05,ao=.7,gain=.95),nu=5,nv=4,tag='spike')
-for q in range(9):
-    a=math.radians(20+40*q);u=V(math.sin(a),0,math.cos(a)*1.17);p0=V(math.sin(a)*.118,.515,-.02+math.cos(a)*.19);p2=C+u*.218+V(0,.70,0);p1=(p0+p2)/2+u*.030;tube(M,[p0,p1,p2,C+u*.225+V(0,.76,0)],[.019,.014,.012,.004],lambda v:ramp(v,[(.05,'hips'),(.55,'abd')]),Paint('fem2',len_=.45,wid=.09,around=1,grain=.05,ao=.5,top=.3,gain=1.35),nu=5,nv=9,up=u,tag='sinew')
+for q in range(6):
+    a=math.radians(60*q);u=V(math.sin(a),0,math.cos(a)*1.17);p0=V(math.sin(a)*.118,.515,-.02+math.cos(a)*.19);p2=C+u*.285+V(0,.655,0);p1=(p0+p2)/2+u*.030;tube(M,[p0,p1,p2,C+u*.300+V(0,.70,0)],[.024,.018,.013,.004],lambda v:ramp(v,[(.05,'hips'),(.55,'abd')]),Paint('fem2',len_=.45,wid=.09,around=1,grain=.05,ao=.5,top=.3,gain=1.35),nu=5,nv=9,up=u,tag='sinew')
 # ================= 다리 =================
 def seg(name,ctrl,W,up,nv,nu,tag,rk=1.,flat=.92,dens=1.5,gain=1.,vd=None,mir=False):
     """원화의 좌우 윤곽을 그대로 폭으로 쓰는 관. up = 보이는 바깥쪽(원화 그림의 한가운데)"""

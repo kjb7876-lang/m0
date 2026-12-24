@@ -1,0 +1,90 @@
+{
+  "format": "WebP RGBA",
+  "size": [
+    1024,
+    512
+  ],
+  "frameSize": [
+    256,
+    256
+  ],
+  "columns": 4,
+  "rows": [
+    "travel",
+    "impact"
+  ],
+  "direction": "right",
+  "provenance": "Original images generated for StoryWorld with OpenAI image generation, aligned and exported as transparent frame sheets.",
+  "sheets": [
+    {
+      "hero": "hunter",
+      "id": "phoenix",
+      "file": "phoenix.webp",
+      "bytes": 132432,
+      "sha256": "3ff3bcbc9c709b7dc42aaf1d4b6968546977a69da7a901a7f858bcc7ff062c49"
+    },
+    {
+      "hero": "hwando",
+      "id": "goshawk",
+      "file": "goshawk.webp",
+      "bytes": 126498,
+      "sha256": "f489d8d29c30d95f7f0de2a7caca3dc8327d70ff4bcba7fd19aa2594fba0a804"
+    },
+    {
+      "hero": "gunner",
+      "id": "drone",
+      "file": "drone.webp",
+      "bytes": 123378,
+      "sha256": "e0708e1f66cda23322407600427b0d41af29c80dbb1890bc4313d68dfda09c24"
+    },
+    {
+      "hero": "neon",
+      "id": "dart-frog",
+      "file": "dart-frog.webp",
+      "bytes": 91096,
+      "sha256": "1a4b9642c4148a5087ce7b68c5c8fee1920d3c04371587ccb47c59e68b63e03e"
+    },
+    {
+      "hero": "michaela",
+      "id": "lamb",
+      "file": "lamb.webp",
+      "bytes": 86442,
+      "sha256": "c215e7d54c967dfffb25aae6417bc31e97de93bb69dd35f1ee89be6cb67a6d9b"
+    },
+    {
+      "hero": "lauren",
+      "id": "mammoth",
+      "file": "mammoth.webp",
+      "bytes": 110658,
+      "sha256": "5db54ecdfca5193b442826425a424ad9afb8d3575afa5ecf4bcf07f624539f95"
+    },
+    {
+      "hero": "seoha",
+      "id": "clock-rabbit",
+      "file": "clock-rabbit.webp",
+      "bytes": 99250,
+      "sha256": "d85055883ebe0fd6c6c308e29ee943894e3b2505ff97f145db776f0b0d45e91f"
+    },
+    {
+      "hero": "slayer",
+      "id": "tiger",
+      "file": "tiger.webp",
+      "bytes": 112656,
+      "sha256": "50cf1b0160c342851450308212660bf6f04f3492ff6f00c33c55ade28f667252"
+    },
+    {
+      "hero": "persona",
+      "id": "chameleon",
+      "file": "chameleon.webp",
+      "bytes": 108018,
+      "sha256": "d81dae11b0da1b84b9b20de629afbed18e4c17f67422296bdcdc2637eeca2dfa"
+    },
+    {
+      "hero": "ego",
+      "id": "thunderbird",
+      "file": "thunderbird.webp",
+      "bytes": 124138,
+      "sha256": "f0984df13dc91d2bb725320b1e1761604b3f981e6a3d6da7635ed1cda0b78fbc"
+    }
+  ]
+}

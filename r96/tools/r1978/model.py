@@ -52,7 +52,7 @@ def lock(ph,ring,L,r,amp,i,thin=False):
     p=[b-w*.04]+[b+w*L*t+(o*.75+Y*.35)*amp*L*math.sin(2*pi*(t*.95+f0))*t**.6*sg+sd*amp*L*.7*math.cos(2*pi*(t*.8+f0))*t for t in (.14,.32,.50,.68,.84)]
     e=nz(p[-1]-p[-2]);cu=nz((o+Y*.8)*sg+sd*.4*sg);q=.45 if thin else 1.;p+=[p[-1]+e*L*.09+cu*L*.09*q,p[-1]+e*L*(.05+.10*(1-q))+cu*L*.20*q]
     n='ha' if c>.62 else 'hc' if c<-.55 else 'hr' if o[0]<0 else 'hl';p0,p1=ST[i%len(ST)];rr=[.55,.95,1.,.82,.60,.38,.18,.02]
-    tb(M,p,[r*k for k in rr],lambda t:ramp(t,[(.12,'head'),(.46,n),(.50,n),(.84,n+'1')]),A,'hair',p0,p1,g=(1.25 if thin else 1.02)+.30*rg.random(),nu=4 if thin else 6,nv=14 if thin else 11,tag='hair',hw=8 if thin else 17,dens=1. if thin else 1.35,ao=.35,flat=.8 if thin else .50,up=o)
+    tb(M,p,[r*k for k in rr],lambda t:ramp(t,[(.12,'head'),(.46,n),(.50,n),(.84,n+'1')]),A,'hair',p0,p1,g=(1.75 if thin else 1.45)+.35*rg.random(),nu=4 if thin else 6,nv=14 if thin else 11,tag='hair',hw=8 if thin else 17,dens=1. if thin else 1.35,ao=.35,flat=.8 if thin else .50,up=o)
 i=0
 for ring,N,L0,r0,off,am in ((1.,15,.62,.082,0,.13),(.80,13,.74,.092,13,.15),(.48,9,.78,.100,30,.14),(.12,4,.74,.100,10,.12)):
     for k in range(N):

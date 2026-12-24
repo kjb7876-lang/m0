@@ -84,13 +84,13 @@ def silk(k=1):
         n,m=p['P'].shape[:2];x=np.linspace(-1,1,m);G=np.stack(np.broadcast_arrays(338+x[None]*6,(48+np.linspace(0,14,n))[:,None]),-1);p['paint']=art([(S,'skull',G,np.ones((n,m)))],.80,.25,.25,tint=(.95,1.0,1.04))
 def web(P,W,r=.0075,g=1.,nv=9):tb(M,P,[r*1.25,r,r*1.15],W,S,'skull',(330,46),(346,60),g=g,nu=4,nv=nv,hw=4,tag='web',tip=None,dens=1.,ao=.15);silk()
 def veil(P,hw,out,W,g=1.,nv=8,cut=.5,seed=0):
-    """찢긴 거미줄 한 폭: 나란히 늘어진 실 네 가닥(길이가 저마다 다름)과 그 사이를 잇는 처진 가로실"""
-    W=W if callable(W) else (lambda t,W=W:W);r=np.random.RandomState(seed);P=cat(np.array(P,float),np.linspace(0,len(P)-1,13));u=np.linspace(0,1,13);h=np.interp(u,np.linspace(0,1,len(hw)),hw);h=np.maximum(h,.35*max(hw));T_=nz(np.gradient(P,axis=0));o=nz(np.asarray(out,float));R_=nz(np.cross(T_,o));n=4;Q=[]
+    """찢긴 거미줄 한 폭: 나란히 늘어진 굵은 실 세 가닥(길이가 저마다 다름)과 그 사이를 잇는 처진 가로실"""
+    W=W if callable(W) else (lambda t,W=W:W);r=np.random.RandomState(seed);P=cat(np.array(P,float),np.linspace(0,len(P)-1,13));u=np.linspace(0,1,13);h=np.interp(u,np.linspace(0,1,len(hw)),hw);h=np.maximum(h,.35*max(hw));T_=nz(np.gradient(P,axis=0));o=nz(np.asarray(out,float));R_=nz(np.cross(T_,o));n=3;Q=[]
     for i in range(n):
         x=(i/(n-1)*2-1);L=(1.-.45*abs(x)*r.rand()-.22*r.rand());t=u*L;ph=r.rand()*6;c=np.stack([np.interp(t,u,P[:,a]) for a in range(3)],1)+np.stack([np.interp(t,u,R_[:,a]) for a in range(3)],1)*(x*np.interp(t,u,h)+.010*np.sin(ph+t*7))[:,None]+o*(.010*np.sin(ph*2+t*5))[:,None];Q.append((L,c))
-        w=.0185*(1.15-.3*abs(x));tb(M,c[::2],[w*.75,w,w*.8,w*.5,.0015],lambda t,L=L:W(t*L),S,'skull',(330,46),(346,60),nu=4,nv=nv,hw=4,tag='veil',tip=None,dens=.9,flat=.45,up=o);silk()
+        w=.028*(1.15-.3*abs(x));tb(M,c[::2],[w*.75,w,w*.8,w*.5,.0015],lambda t,L=L:W(t*L),S,'skull',(330,46),(346,60),nu=4,nv=nv,hw=4,tag='veil',tip=None,dens=.9,flat=.45,up=o);silk()
     for i in range(n-1):
-        for v in (.16,.40,.66):
+        for v in (.42,):
             v+=r.uniform(-.05,.05);(La,a),(Lb,b)=Q[i],Q[i+1]
             if v>min(La,Lb)*.97:continue
             f=lambda L,c:np.array([np.interp(v/L,np.linspace(0,1,13),c[:,k]) for k in range(3)]);p,q=f(La,a),f(Lb,b);tb(M,[p,(p+q)/2+T_[min(12,int(v*12))]*.014,q],[.0085,.0065,.0085],(lambda t,v=v:W(v)),S,'skull',(330,46),(346,60),nu=3,nv=4,hw=4,tag='web',tip=None,dens=.7);silk()
@@ -101,10 +101,10 @@ for s in (-1,1):   # 뒤통수에서 어깨로 늘어진 줄
 veil([at(326,116,.070),at(324,150,.085),at(322,190,.090),at(324,232,.085)],[.030,.046,.044,.018],V(.5,0,1),lambda t:ramp(t,[(.05,'chest'),(1.,'chest')]),1.,9,.5,31)   # 턱 밑에서 앞가슴으로 늘어진 폭
 for x0,x1_,s0 in ((-.03,-.07,1),(.04,.06,2)):veil([at(294,62,x0),at(276,84,x0*1.3),at(256,108,x1_),at(238,134,x1_)],[.030,.044,.050,.030],nz(V(0,.6,-1)),hw_,1.0,9,.45,s0)
 cw=lambda t:ramp(t,[(.10,'chest'),(.60,'ca0'),(.95,'ca1')])
-for lx,z0,L,wd,sd_ in ((-.110,236,.46,.050,3),(.0,230,.54,.060,4),(.105,238,.44,.050,5)):   # 등에서 늘어진 자락
+for lx,z0,L,wd,sd_ in ((-.110,236,.46,.050,3),(.105,238,.44,.050,5)):   # 등에서 늘어진 자락
     a=at(z0,142,lx);veil([a,a+V(lx*.1,-L*.35,-.055),a+V(lx*.2,-L*.7,-.085),a+V(lx*.2,-L,-.105)],[wd,wd*1.1,wd*.8,.010],V(lx,0,-1),cw,.92,12,.5,sd_)
 skw=lambda n,s=None:(lambda t:ramp(t,[(.12,'hips'),(.55,n),(1.,n)]))
-for lx,zz,n,L,wd,sd_ in ((-.125,-.060,'skB',.34,.050,6),(-.040,-.095,'skB',.42,.055,7),(.050,-.095,'skB',.40,.055,8),(.130,-.055,'skB',.32,.048,9),(-.100,.085,'skF',.27,.046,10),(.010,.105,'skF',.31,.050,11),(.105,.080,'skF',.25,.046,12)):   # 골반에 엉긴 자락
+for lx,zz,n,L,wd,sd_ in ((-.125,-.060,'skB',.34,.050,6),(.050,-.095,'skB',.40,.055,8),(.130,-.055,'skB',.32,.048,9),(-.100,.085,'skF',.27,.046,10),(.105,.080,'skF',.25,.046,12)):   # 골반에 엉긴 자락
     a=V(lx,.800,zz-.01);z=-1 if zz<0 else 1;veil([a,a+V(lx*.12,-L*.33,z*.040),a+V(lx*.22,-L*.68,z*.060),a+V(lx*.25,-L,z*.075)],[wd,wd*1.05,wd*.72,.008],V(lx*2,0,z),skw(n),.94,12,.55,sd_)
 for (p,W0),(q,W1) in (((at(300,150,-.03),CH),(V(-.13,.80,.05),{'hips':1.})),((at(296,170,.05),CH),(V(.12,.79,.07),{'hips':1.})),((at(270,196,-.09),CH),(V(.03,.76,.09),{'hips':1.})),((at(262,200,.10),CH),(V(-.05,.78,-.08),{'hips':1.}))):web([p,(p+q)/2-Y*.02,q],lambda t:ramp(t,[(.1,'chest'),(.5,'spine'),(.9,'hips')]),.0070)
 for s in 'RL':   # 팔과 다리를 가로지르는 줄
@@ -117,5 +117,5 @@ for s in 'RL':
     c=R.LG[s][2]
     for i in range(7):
         a=2*pi*i/7+rs.uniform(-.25,.25);o=V(math.sin(a),0,math.cos(a));L=rs.uniform(.12,.21);tw=nz(np.cross(Y,o))*(1 if i%2 else -1);b=c+o*.020+Y*rs.uniform(-.02,.06)
-        tb(M,[b,b+o*L*.42+Y*L*.10,b+o*L*.62+Y*L*.48+tw*L*.12,b+o*L*.42+Y*L*.80+tw*L*.26,b+o*L*.55+Y*L*1.02+tw*L*.12],[.024,.023,.016,.009,.001],{'si'+s:1.},S,'all',(150,420),(156,428),g=.55,nu=6,nv=11,hw=3,tag='smoke',tip=None,dens=.8,ao=.2)
+        tb(M,[b,b+o*L*.42+Y*L*.10,b+o*L*.62+Y*L*.48+tw*L*.12,b+o*L*.42+Y*L*.80+tw*L*.26,b+o*L*.55+Y*L*1.02+tw*L*.12],[.024,.023,.016,.009,.001],{'si'+s:1.},S,'all',(150,420),(156,428),g=.90,nu=6,nv=11,hw=3,tag='smoke',tip=None,dens=.8,ao=.2)
 if __name__=='__main__':print(M.tris(),len(M.parts))

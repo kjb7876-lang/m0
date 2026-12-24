@@ -25,7 +25,7 @@ R=rig(hips=.80,spine=.92,chest=1.06,neck=1.30,top=1.70,arms={k:((.205,1.190,-.01
 near=lambda P:(185+(P[...,2]*cp-np.abs(P[...,0])*sp_)*k_,500-P[...,1]*k_)   # 원화는 몹의 오른쪽 앞 40도에서 본 그림: 반대쪽은 거울
 wn=lambda P,N,t,a:np.clip(N[...,2]*sp_+np.abs(N[...,0])*cp+.15,0,1)
 wb=lambda P,N,t,a:np.clip(-N[...,2]-.10,0,1);n1=lambda P,N,t,a:near(P)
-def edge(P,W,r,A=S0,p0=(172,309.5),p1=(148,311),hw=1.8,g=.98,tag='gold',nv=None,flat=1.):
+def edge(P,W,r,A=S0,p0=(172,309.5),p1=(148,311),hw=1.8,g=.62,tag='gold',nv=None,flat=1.):
     """금테: 이미 만든 겉면의 가장자리 점을 따라가는 관. W = 자리마다의 무게(함수나 표)"""
     P=np.asarray(P,float);n=nv or max(8,len(P));q=np.linspace(0,len(P)-1,n);Q=cat(P,q);w=(lambda t:W(Q[int(round(t*(n-1)))],0,0)) if callable(W) else W
     tb(M,Q,[r,r],w,A,'all',p0,p1,g=g,nu=5,nv=n,hw=hw,tag=tag,tip=None,dens=1.2,ao=.2,flat=flat)

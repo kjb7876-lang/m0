@@ -69,6 +69,7 @@ EXTRA['r1410:drugCraver']='3d';// R1980 약을 갈망하는 자 새 3D
 EXTRA['r1410:webBoundGuard']='3d';// R1981 거미줄에 묶인 수호병 새 3D
 EXTRA['r1410:swampSpirit']='3d';// R1982 늪에서 되살아난 혼령체 새 3D
 EXTRA['r1410:fallenGuard']='3d';// R1983 쓰러진 수호병 새 3D
+EXTRA['r1410:drillWave']='3d';// R1984 최초명령 훈련파동 우두머리 새 3D
 const TABLE=Object.assign({},EXTRA,typeof base.table89==='function'?base.table89():{},SUPERSEDE);
 const HAS3D=new Set(Object.keys(TABLE).filter(k=>TABLE[k]==='3d').map(k=>k.split(':')[0]));
 const zone=()=>{try{return typeof room==='object'&&room?String(room.id||''):'';}catch(_){return '';}};

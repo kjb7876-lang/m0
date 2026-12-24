@@ -22,9 +22,9 @@ ATK=keyed([(0,Z0),
  (.33,dict(z=-.14,y=.06,pit=-10,che=-9,hd=9,hy=6,tp=-5,ex=-.12,rp=-18,ry=-10,lp=16,yaw=-14,rol=-4)),
  (.40,dict(z=-.13,y=.06,pit=-9,che=-9,hd=8,hy=6,tp=-5,ex=-.12,rp=-24,ry=-10,yaw=-15,rol=-4)),
  (.455,dict(rp=-92)),
- (HIT,dict(z=.20,y=-.06,pit=33,che=9,hd=-25,hy=0,tp=14,ex=.26,rp=-84,ry=4,lp=-22,yaw=7,rol=3)),
- (.57,dict(z=.24,y=-.08,pit=36,che=10,hd=-28,tp=17,ex=.30,rp=-60,ry=6,lp=-26,yaw=9,rol=3)),
- (.70,dict(z=.17,y=-.03,pit=24,che=5,hd=-17,tp=11,ex=.14,rp=-20,ry=4,lp=-8,yaw=5,rol=2)),
+ (HIT,dict(z=.20,y=-.06,pit=28,che=8,hd=-16,hy=0,tp=14,ex=.26,rp=-84,ry=4,lp=-22,yaw=7,rol=3)),
+ (.57,dict(z=.24,y=-.08,pit=31,che=9,hd=-19,tp=17,ex=.30,rp=-60,ry=6,lp=-26,yaw=9,rol=3)),
+ (.70,dict(z=.17,y=-.03,pit=21,che=5,hd=-13,tp=11,ex=.14,rp=-20,ry=4,lp=-8,yaw=5,rol=2)),
  (.86,dict(z=.04,y=.015,pit=3,che=-1,hd=-2,tp=-3,ex=.0,rp=3,ry=0,lp=7,yaw=0,rol=0)),(AT,Z0)])
 HT=.44
 HITK=keyed([(0,Z0),
