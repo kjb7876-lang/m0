@@ -93,8 +93,10 @@ function defeated(e){const r=G(()=>room,null),c=here();if(!prefs.on||!r||!c||!co
 function drop(mode,L,claim,e){S=merge(S,stored());const before=total(S),first=!S.claims[claim];S.claims[claim]=1;if(before>=MAX){save();return;}
  const q=roll(first,S.miss[mode],Math.random());S.miss[mode]=q.miss;if(!q.hit){stats.misses++;save();return;}
  S[mode]=r2(S[mode]+Math.min(MAX-before,gain(S[mode],GAIN[mode][L])));save();stats.drops++;const now=total(S);
- try{fly(e);}catch(err){fail(err);}say('자아의 조각 · 자아 회복도 '+show(before)+'% → '+show(now)+'%');pulse(now-before);}
+ try{fly(e);}catch(err){fail(err);}say('자아의 조각 · 자아 회복도 '+show(before)+'% → '+show(now)+'%');gild(show(now)+'%');pulse(now-before);}
 const say=t=>{try{toast(t,3.4);}catch(_){}};
+// 알림에서 조각 이름과 오른 숫자만 금빛으로(글은 그대로). 다음 알림이 글을 통째로 바꾸면 함께 사라진다.
+function gild(to){try{const el=document.getElementById('toast'),t=el?.textContent||'';if(!t.startsWith('자아의 조각')||!t.endsWith(to))return;css();const b=x=>{const n=document.createElement('b');n.textContent=x;return n;};el.replaceChildren(b('자아의 조각'),t.slice(6,-to.length),b(to));}catch(_){}}
 // 이미 깬 지역의 보스는 이긴 것으로 쳐 준다. 기록(claims)으로 한 번만이라 몇 번 불러도 같다.
 function credit(){if(cheat()||coopMode()!=='off')return 0;const p=G(()=>progress,null);if(!p)return 0;S=merge(S,stored());const before=total(S);let n=0;
  for(const l of ['STORY','DREAM'])for(const id of Object.keys(p[l]||{}))if(p[l][id]===true)for(const L of bossesOf(id,l)){const k=l+':'+id+':'+L;if(S.claims[k])continue;S.claims[k]=1;S.story=r2(S.story+Math.min(MAX-total(S),gain(S.story,GAIN.story[L])));n++;}
@@ -116,37 +118,46 @@ function watch(){const r=G(()=>room,null);if(!r||!Array.isArray(r.enemies))retur
 
 // ── 화면 ──
 //  ① 체력 구슬 옆 숫자판: 자아 회복도와 이곳의 권장치. 오르면 잠깐 오른 만큼을 보여 준다(다른 알림에 덮여도 남는다).
-//  ② 난이도 고르는 카드(이야기·무한생존)에 권장 회복도 한 줄. 막지 않는다. ③ 777 코드 창에 시험 칸. ④ 조각이 영웅에게 날아오는 그림(기존 거울 조각 시트를 금빛으로 바꾼 것).
-const DIR='./assets/r2100/',SHEET=DIR+'self-shard8.webp',ICON=DIR+'self-shard-icon.webp',$id=id=>document.getElementById(id);
+//  ② 난이도 고르는 카드(이야기·무한생존)에 권장 회복도 한 줄. 막지 않는다. ③ 777 코드 창에 시험 칸. ④ 조각이 영웅에게 날아와 스며드는 그림(R1343 거울 조각·깨짐 시트를 금빛으로 바꾼 것. 깨짐은 거꾸로 넘겨 흩어진 조각이 모여드는 모습).
+const DIR='./assets/r2100/',SHEET=DIR+'self-shard8.webp',ABS=DIR+'self-absorb10.webp',ICON=DIR+'self-shard-icon.webp',$id=id=>document.getElementById(id);
+const REC3='.r2100-rec:not(#r2100x):not(#r2100y):not(#r2100z):not(#r2100w)';
 function css(){if($id('r2100Css'))return;const s=document.createElement('style');s.id='r2100Css';s.textContent=
  '#r2100Chip{margin-left:auto;width:68px;flex:0 0 68px;text-align:center;font:400 10px/1.35 "Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:#cfc7b4;pointer-events:none;text-shadow:0 0 3px #000,0 1px 2px #000;white-space:nowrap}'
  +'#r2100Chip>span{display:block}#r2100Chip b{display:block;font:600 16px/1.25 "Nanum Myeongjo","Noto Serif KR",serif;color:#f0dcae;font-variant-numeric:tabular-nums}'
- +'#r2100Chip b:before{content:"";display:inline-block;width:14px;height:14px;margin-right:3px;vertical-align:-1px;background:url('+ICON+') center/contain no-repeat}'
+ +'#r2100Chip b:before{content:"";display:inline-block;width:18px;height:18px;margin-right:2px;vertical-align:-3px;background:url('+ICON+') center/contain no-repeat}'
  +'#r2100Chip i{display:block;font-style:normal;color:#a9a18f}#r2100Chip.low i{color:#e29a86}#r2100Chip.up b{animation:r2100Up .9s ease-out}#r2100Chip.up i{color:#f0dcae}'
  +'@keyframes r2100Up{0%{transform:scale(1)}25%{transform:scale(1.28);color:#fff6dc}100%{transform:scale(1)}}@media(prefers-reduced-motion:reduce){#r2100Chip.up b{animation:none}}'
  +'#heroCard.mobile-hud-r63 #r2100Chip{position:absolute;left:0;bottom:calc(100% + 4px);width:auto;display:flex;gap:6px;align-items:center;margin:0;padding:2px 8px;font-size:11px;background:rgba(14,17,24,.72);border-radius:3px}'
- +'#heroCard.mobile-hud-r63 #r2100Chip b{font-size:13px}.r2100-rec{display:block}.r2100-rec.low{color:#8d2f22!important;font-weight:600}';document.head.appendChild(s);}
+ +'#heroCard.mobile-hud-r63 #r2100Chip b{font-size:13px}.r2100-rec{display:block;font-size:13px!important}#toast b{color:#ffd36e;font-weight:700}'
+ // 한지 창(R1086)이 단추 안 작은 글씨 색을 !important 로 정해 두어, 더 센 선택자로 이긴다. 어두운 새 카드 위에서는 같은 창의 '안 읽히는 글씨 먹색으로' 보정(text-fill)까지 이겨야 한다
+ +REC3+'.low{color:#9c2415!important;font-weight:700}.x-card>'+REC3+'{margin-top:4px;font:700 clamp(12px,1vw,16px)/1.2 "Nanum Myeongjo","Noto Serif KR",serif!important;color:#cbb88f!important;-webkit-text-fill-color:#cbb88f!important;grid-column:2}.x-card>'+REC3+'.low{color:#f0a48e!important;-webkit-text-fill-color:#f0a48e!important}';document.head.appendChild(s);}
 let upText='',upUntil=0,drawn='';
 function paint(){const v=value(),c=here(),need=prefs.on?rec(c):0,t=G(()=>performance.now(),0),up=t<upUntil,key=[prefs.on,!!c,show(v),need,up,upText].join('|');let el=$id('r2100Chip');
  if(!prefs.on||!c){if(el)el.remove();drawn='';return;}
  const home=document.querySelector('#heroStats .r93-orbs')||$id('heroStats');if(!home)return;if(!el||el.parentNode!==home){css();el?.remove();el=document.createElement('div');el.id='r2100Chip';home.appendChild(el);drawn='';}
  if(key===drawn)return;const wasUp=el.classList.contains('up');drawn=key;el.innerHTML='<span>자아 회복도</span><b>'+show(v)+'%</b>'+(up?'<i>+'+upText+'%</i>':need?'<i>권장 '+need+'%</i>':'');el.classList.toggle('low',v<need);if(up!==wasUp)el.classList.toggle('up',up);}
 function pulse(d){upText=show(d);upUntil=G(()=>performance.now(),0)+5000;drawn='';paint();}
-// 조각: 보스 자리에서 떠올랐다가(0.45초) 영웅 가슴으로 날아든다.
-const FX='r2100-shard',LIFE=1.35,RISE=.45,ease=k=>k*k*(3-2*k);
-function want(){try{if(!readyImage(SHEET))addImage(SHEET);}catch(_){}}
-function fly(e){if(!e||!Array.isArray(effects))return;want();effects.push({type:FX,x:e.x,y:e.y,age:0,life:LIFE});}
-function shard(f){const im=G(()=>readyImage(SHEET).image,null);if(!im||!((im.naturalWidth||im.width)>0))return;const U=TILE*zoom,ah=G(()=>actorHeight(),60),a=project(f.x,f.y),b=project(player.x,player.y),at=t=>{const r=Math.min(1,Math.max(0,t)/RISE),k=ease(Math.min(1,Math.max(0,(t-RISE)/(LIFE-RISE)))),y0=a.y-ah*(.35+.75*ease(r));return {x:a.x+(b.x-a.x)*k,y:y0+(b.y-ah*.55-y0)*k-Math.sin(Math.PI*k)*U*.7};};
+// 조각: 보스 자리에서 떠올랐다가(0.45초) 영웅 가슴으로 날아들고(1.35초), 닿기 직전부터 흩어진 빛이 모여 스며든다(0.6초).
+const FX='r2100-shard',LIFE=1.35,RISE=.45,SOAK=.6,ease=k=>k*k*(3-2*k);
+function want(){for(const u of [SHEET,ABS])try{if(!readyImage(u))addImage(u);}catch(_){}}
+function fly(e){if(!e||!Array.isArray(effects))return;want();effects.push({type:FX,x:e.x,y:e.y,age:0,life:LIFE-.15+SOAK});}
+const inScope=(n,fn)=>typeof ctx.scope==='function'?ctx.scope({id:'r2100:'+n,kind:'pickup',/* 때리는 이펙트가 아니라 줍는 물건: 적중 이펙트 불투명도(R1475)·주인 색 규칙을 타지 않는다 */ownerType:'player',x:player.x,y:player.y,groundAligned:false,lightShadowApproved:true},fn):fn();
+function soak(f){const k=(f.age-(LIFE-.15))/SOAK;if(k<0||k>=1)return;const im=G(()=>readyImage(ABS).image,null);if(!im||!((im.naturalWidth||im.width)>0))return;const p=project(player.x,player.y),w=TILE*zoom*4.2,y=p.y-G(()=>actorHeight(),60)*.55;
+ inScope('soak',()=>{ctx.save();ctx.globalAlpha=.66*Math.min(1,k/.12,(1-k)/.2);const put=()=>ctx.drawImage(im,Math.floor(k*10)*192,0,192,192,p.x-w/2,y-w/2,w,w);put();ctx.globalCompositeOperation='lighter';ctx.globalAlpha*=.4;put();ctx.restore();});}
+function shard(f){soak(f);if(f.age>=LIFE)return;const im=G(()=>readyImage(SHEET).image,null);if(!im||!((im.naturalWidth||im.width)>0))return;const U=TILE*zoom,ah=G(()=>actorHeight(),60),a=project(f.x,f.y),b=project(player.x,player.y),at=t=>{const r=Math.min(1,Math.max(0,t)/RISE),k=ease(Math.min(1,Math.max(0,(t-RISE)/(LIFE-RISE)))),y0=a.y-ah*(.35+.75*ease(r));return {x:a.x+(b.x-a.x)*k,y:y0+(b.y-ah*.55-y0)*k-Math.sin(Math.PI*k)*U*.7};};
  for(let n=3;n>=0;n--){const t=f.age-n*.05;if(t<0)continue;const p=at(t),q=at(t+.02),w=U*3.4*(1-.45*Math.max(0,(t-1.05)/.3)),ang=t<RISE?-Math.PI/2:Math.atan2(q.y-p.y,q.x-p.x);
-  const paintOne=()=>{ctx.save();ctx.globalAlpha=[1,.34,.2,.1][n]*Math.min(1,t/.12);ctx.translate(p.x,p.y);ctx.rotate(ang);const sx=(Math.floor(t*14)%8)*128;ctx.drawImage(im,sx,0,128,128,-w/2,-w/2,w,w);if(!n){ctx.globalCompositeOperation='lighter';ctx.drawImage(im,sx,0,128,128,-w/2,-w/2,w,w);}ctx.restore();};
-  if(typeof ctx.scope==='function')ctx.scope({id:'r2100:'+n,kind:'pickup',/* 때리는 이펙트가 아니라 줍는 물건: 적중 이펙트 불투명도(R1475)·주인 색 규칙을 타지 않는다 */ownerType:'player',x:player.x,y:player.y,groundAligned:false,lightShadowApproved:true},paintOne);else paintOne();}}
+  const paintOne=()=>{ctx.save();ctx.globalAlpha=[1,.5,.32,.18][n]*Math.min(1,t/.12);ctx.translate(p.x,p.y);ctx.rotate(ang);const sx=(Math.floor(t*14)%8)*128;ctx.drawImage(im,sx,0,128,128,-w/2,-w/2,w,w);if(!n){ctx.globalCompositeOperation='lighter';ctx.globalAlpha*=.25;ctx.drawImage(im,sx,0,128,128,-w/2,-w/2,w,w);}ctx.restore();};
+  inScope(n,paintOne);}}
 if(typeof drawEffect==='function'){const base=drawEffect;drawEffect=function(f,...a){if(f&&f.type===FX){try{shard(f);}catch(err){fail(err);}return;}return base.apply(this,[f,...a]);};}
 if(typeof tick==='function'){const base=tick;let next=0;tick=function(...a){const r=base.apply(this,a);try{const t=performance.now();if(t>=next){next=t+250;if(coopMode()==='guest'){announce();watch();}paint();}}catch(err){fail(err);}return r;};}
 // 난이도 카드
 const recLine=(c)=>{const n=rec(c),v=value();return '<small class="r2100-rec'+(v<n?' low':'')+'">권장 자아 회복도 '+n+'%'+(v<n?' (지금 '+show(v)+'%)':'')+'</small>';};
 const NOTE='자아 회복도는 보스가 떨어뜨리는 자아의 조각으로 오릅니다. 1%마다 내가 주는 최종 데미지가 1% 늘고, 권장치보다 낮으면 적이 그만큼 단단하게 느껴집니다.';
+// 새 난이도 창(R2066)은 카드 안을 .x-card 로 덮고 창 아래 글을 숨긴다 → 그 안 맨 끝에 짧은 줄로, 설명은 맨 아래 한 줄에 이어 붙인다. 그 창은 나중에 그려지므로 생기는 것을 기다린다.
+function settle(b,c){let e=b.querySelector('.r2100-rec');if(!e){b.insertAdjacentHTML('beforeend',recLine(c));e=b.querySelector('.r2100-rec');}const x=b.querySelector('.x-card');if(!x||!e||e.parentNode===x)return;const n=rec(c),v=value();e.textContent='권장 회복도 '+n+'%'+(v<n?' · 지금 '+show(v)+'%':'');x.appendChild(e);}
 function cards(){if(!prefs.on||cinema())return;css();const st=document.querySelectorAll('#r71DifficultyOptions [data-r71-tier]'),sv=document.querySelectorAll('[data-r600diff]');
- const id=G(()=>window.__STORYWORLD_PROGRESSION_R71__.difficultyState().mapId,null);for(const b of st)if(!b.querySelector('.r2100-rec'))b.insertAdjacentHTML('beforeend',recLine({mode:'story',tier:b.dataset.r71Tier,step:stepOf(id)}));
+ const id=G(()=>window.__STORYWORLD_PROGRESSION_R71__.difficultyState().mapId,null);const story=()=>{for(const b of document.querySelectorAll('#r71DifficultyOptions [data-r71-tier]'))settle(b,{mode:'story',tier:b.dataset.r71Tier,step:stepOf(id)});const n=document.querySelector('#panel>.x-note');if(n&&!n.dataset.r2100){n.dataset.r2100='1';const h=n.offsetHeight,t=document.createTextNode(' 자아 회복도는 보스의 조각으로 오르고, 1%마다 최종 데미지 +1%.');n.append(t);if(n.offsetHeight>h+2)t.data=' 자아 회복도 1%마다 최종 데미지 +1%.';if(n.offsetHeight>h+2)t.remove();/* 휴대폰 가로에서 두 줄이 되면 위 단추에 닿는다 */}};
+ if(st.length){story();const pn=$id('panel');if(pn&&typeof MutationObserver==='function'){const ob=new MutationObserver(()=>{if(!$id('r71DifficultyOptions')){ob.disconnect();return;}try{story();}catch(err){fail(err);}});ob.observe(pn,{childList:true,subtree:true});}}
  for(const b of sv)if(!b.querySelector('.r2100-rec'))b.insertAdjacentHTML('beforeend',recLine({mode:'survival',tier:b.dataset.r600diff,step:RAMP.survival}));
  const at=$id('r71DifficultyReadout')||(sv.length?sv[sv.length-1].parentNode:null);if(at&&!$id('r2100Note'))at.insertAdjacentHTML('afterend','<p id="r2100Note" class="small">지금 자아 회복도 '+show(value())+'%. '+NOTE+'</p>');}
 // 777 코드 창

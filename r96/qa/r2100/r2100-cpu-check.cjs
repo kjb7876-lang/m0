@@ -139,5 +139,11 @@ for(const [name,o,p,k,want] of [
   const e=boss({hp:5});g.run('room').enemies.push(e);g.A.watch();e.hp=0;g.A.watch();ok('손님도 함께 이긴 보스에서 자기 몫을 얻음',g.A.value()>33.4,g.A.value());const v=g.A.value();g.A.watch();ok('한 번만',g.A.value()===v);}
  // ── 화면 글: 다른 모드를 권하지 않음 ──
  {const strings=[...src.replace(/^\s*\/\/.*$/gm,'').matchAll(/'((?:[^'\\]|\\.)*)'|`([^`]*)`/g)].map(m=>m[1]||m[2]||'').filter(s=>/[가-힣]/.test(s));ok('플레이 중 다른 모드를 권하는 글이 없음',strings.length>0&&!strings.some(s=>/(무한 ?생존|이야기|스토리|탑).{0,14}(해 ?보세요|추천|더 빨|가 보세요|플레이하)/.test(s)),strings);ok('정화도라는 말을 섞지 않음',!strings.some(s=>/정화도/.test(s)));}
- console.log(JSON.stringify({passed:pass,failed:fail}));process.exitCode=fail?1:0;
+ // ── 얻는 그림(심사 1차 지적) ── 조각은 금빛 그대로, 꼬리는 보이게, 닿는 순간 빨려드는 빛
+{const g=env({});g.run("var LOG=[],AL=1,GC='source-over',TILE=64,zoom=1,player={x:0,y:0},ctx={save(){this.s=[AL,GC];},restore(){AL=this.s[0];GC=this.s[1];},translate(){},rotate(){},drawImage(im){LOG.push([im.src,GC,AL]);},set globalAlpha(v){AL=v;},get globalAlpha(){return AL;},set globalCompositeOperation(v){GC=v;},get globalCompositeOperation(){return GC;}};function readyImage(p){return {image:{src:p,naturalWidth:1024,width:1024}};}function addImage(){}function actorHeight(){return 60;}function project(x,y){return {x,y};}");
+ const draw=a=>g.run("LOG=[];drawEffect({type:'r2100-shard',x:3,y:3,age:"+a+",life:9});LOG");const m=[...draw(.9)],solid=m.filter(x=>/self-shard8/.test(x[0])&&x[1]!=='lighter').map(x=>x[2]).sort((a,b)=>b-a),add=m.filter(x=>x[1]==='lighter').map(x=>x[2]);
+ ok('조각 위에 덧그리는 빛은 옅음(희게 뜨지 않음)',solid.length>=4&&add.every(a=>a<=.32),[solid,add]);ok('꼬리 잔상이 눈에 보임',solid[1]>=.45&&solid[2]>=.28&&solid[3]>=.15,solid);ok('나는 동안은 흡수 빛이 없음',!m.some(x=>/self-absorb/.test(x[0])),m);
+ const h=[...draw(1.45)];ok('닿는 순간 흡수 빛',h.some(x=>/self-absorb/.test(x[0])),h);ok('흡수 빛이 몸을 덮지 않음(.666 아래)',h.length>0&&h.every(x=>x[2]<=.67),h);ok('다 끝나면 아무것도 안 그림',draw(2.6).length===0);
+ ok('흡수 빛 시트 있음',!!fs.existsSync(path.join(R,'runtime-text','assets','r2100','self-absorb10.webp'))&&/self-absorb10\.webp/.test(read(path.join(R,'runtime-manifest.json'))||''));}
+console.log(JSON.stringify({passed:pass,failed:fail}));process.exitCode=fail?1:0;
 })().catch(e=>{console.error(e.stack);process.exitCode=1;});

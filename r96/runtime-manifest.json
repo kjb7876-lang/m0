@@ -38528,14 +38528,19 @@
       "sha256": "40f73fefce0d79eaad2f83d1419ed9d4768326f444b13b2e801c7cd0ba47f95a"
     },
     {
+      "path": "assets/r2100/self-absorb10.webp",
+      "bytes": 66628,
+      "sha256": "8d18ed2c682df288c2776528a3468e2c0ba6150202f30528b3e27ef1943caead"
+    },
+    {
       "path": "assets/r2100/self-shard-icon.webp",
-      "bytes": 2320,
-      "sha256": "85b342e77645ae4a87519396a9adcd9ddb584bda21226949785057bcd044e27d"
+      "bytes": 2742,
+      "sha256": "3706c6a614ad108761936c53b27580ee58d5d8f714a2c791ee8c6ec07c09aea9"
     },
     {
       "path": "assets/r2100/self-shard8.webp",
-      "bytes": 16158,
-      "sha256": "dfe9f3c55fe3de2f3dd246e5a8694c81d3686dca80c8a077cac6c6e3b6466a68"
+      "bytes": 8904,
+      "sha256": "cb0664686cef33716904486f0864ddd932c04d985b57759712c736bd697b0117"
     },
     {
       "path": "assets/r223/mobs/ash-mason.webp",
@@ -92359,8 +92364,8 @@
     },
     {
       "path": "self-recovery-r2100.js",
-      "bytes": 23292,
-      "sha256": "452aadb7d3e3e3bdf27a674aa0ae4f6d7929411a88c7d689e1a48b4a491c0419"
+      "bytes": 26523,
+      "sha256": "bc163cc4f7146c149c9d9b2892d22402c34a414a99766b9e36de94bddeb5a2ad"
     },
     {
       "path": "semi-auto-r705.js",
@@ -93153,8 +93158,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18630,
-  "totalBytes": 2526967185,
+  "fileCount": 18631,
+  "totalBytes": 2527030212,
   "webHTMLSha256": "558d18955114332665f2d18095efb39ebe244f00a083a2bd168feb8f0ba27b35",
   "largest": [
     {
