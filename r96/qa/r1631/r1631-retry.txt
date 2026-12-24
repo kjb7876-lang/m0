@@ -1,0 +1,19 @@
+눈 내리는 골목(S05-4)의 바닥 그림 요청을 일부러 끊은 기록(헤드리스 크로미움, 2026-12-24)
+
+[고치기 전] 첫 요청 하나를 끊고 18초 기다린 뒤, 나갔다 다시 들어감: [입힌 그림, 바닥, 벽, 오류 수, 오류]
+[null,false,false,1,"Error: tile image failed: snowalley\n    at row.image.onerror"]
+[null,false,false,1,"Error: tile image failed: snowalley\n    at row.image.onerror"]
+[null,false,false,1,"Error: tile image failed: snowalley\n    at row.image.onerror"]
+[null,false,false,1,"Error: tile image failed: snowalley\n    at row.image.onerror"]
+[null,false,false,1,"Error: tile image failed: snowalley\n    at row.image.onerror"]
+[null,false,false,1,"Error: tile image failed: snowalley\n    at row.image.onerror"]
+다시 들어감 [null,"sz115-S05-4"]
+요청 1
+[고친 뒤] 첫 두 요청을 끊음
+끊긴 뒤 null 요청 2
+사진 뒤 snowalley 요청 3
+돌아옴 snowalley 요청 3 [{"dressed":1,"paints":1,"floors":1,"walls":1,"waits":0,"errors":0,"retries":2},null,[[31305,"hub|"],[35792,"sz115-S05-4|"],[52672,"sz115-S05-4|snowalley"]]]
+[고친 뒤] 첫 요청을 끊고 둘째 요청을 사진 찍는 동안 붙들어 둠(review/cut-a.jpg → cut-b.jpg)
+끊긴 뒤 null 요청 2
+사진 뒤 null 요청 2
+돌아옴 snowalley 요청 2 [{"dressed":1,"paints":1,"floors":1,"walls":1,"waits":0,"errors":0,"retries":1},null,[[26677,"hub|"],[31672,"sz115-S05-4|"],[49289,"sz115-S05-4|snowalley"]]]
