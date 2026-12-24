@@ -38584,18 +38584,18 @@
     },
     {
       "path": "assets/r2003/ep1b02-moving-trash.glb",
-      "bytes": 355480,
-      "sha256": "6913f10255876bd3474d7db42fa570123b2d899a9558cdc66310c8f456e4cdbb"
+      "bytes": 335164,
+      "sha256": "524389934bf194fa5ece88609efb46d283ecac8ea976acd2cd62c0c00c3db43c"
     },
     {
       "path": "assets/r2004/ep1b03-envy-wraith.glb",
-      "bytes": 424456,
-      "sha256": "d671b678691fe0bd9b045f45b1b0a2e0f9664c6a703aea3d4b690ad6cec88e61"
+      "bytes": 422672,
+      "sha256": "95a25f16cebbcf48fdd126fb3ac8bf9957aa5adf8a99f1dfac285a908331097c"
     },
     {
       "path": "assets/r2005/ep1b03-long-snake-shadow.glb",
-      "bytes": 368552,
-      "sha256": "3246ddb347cc073c92c8a5f41515bcd5483a853d3953f6f5cf3481afc1577ec4"
+      "bytes": 378492,
+      "sha256": "f3949dadda7fe776a76497dda12689ca93bdd99d4d3ec8534ed4535e6497fcc1"
     },
     {
       "path": "assets/r2006/ep1b03-lament-phantom.glb",
@@ -38604,8 +38604,8 @@
     },
     {
       "path": "assets/r2007/ep1b04-discarded-ingredients.glb",
-      "bytes": 504152,
-      "sha256": "a86ffb1323414eb1cb0b7687db11a5345f91fcc5062dd3e0b37a480392b031ed"
+      "bytes": 484096,
+      "sha256": "c8b0d5e60ba26cd08f33d6ca5357589bc325d45c98501671f3511222318a3560"
     },
     {
       "path": "assets/r2008/ep1b04-living-stomach.glb",
@@ -38614,8 +38614,8 @@
     },
     {
       "path": "assets/r2009/ep1b04-black-digestive-fluid.glb",
-      "bytes": 387576,
-      "sha256": "7c5c9931bfa720176791eeda2a6c84c5152b784ef0dd1a4e25c679254f1324a5"
+      "bytes": 397312,
+      "sha256": "219ac838a71e825a1d41703185f21e03ccdb479c8a9fb1474a3f3de269ec3c1e"
     },
     {
       "path": "assets/r2010/ep1b05-faceless-applause.glb",
@@ -38696,6 +38696,11 @@
       "path": "assets/r2025/ep1b08-hexagram-black-magic-subject.glb",
       "bytes": 466388,
       "sha256": "ae8f064876fc7f0ad0414a93654a6ea611ea3fbf90cd218695a0f14b6cf8fa74"
+    },
+    {
+      "path": "assets/r2026/ep1b09-steel-jaw-cyborg-dog.glb",
+      "bytes": 457876,
+      "sha256": "a91f81a5a04976f51d5545dee5acceb0a5519300d278463e73395aa7fac9195a"
     },
     {
       "path": "assets/r207/organic/cliff_contact_shadow_01.png",
@@ -91479,8 +91484,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 77590,
-      "sha256": "f88837a4b990b2ca9317f8809c52c816462937e62b5eb4504f89d7ee14742716"
+      "bytes": 77933,
+      "sha256": "9ea62300e957756b63f677a8cf6352862cd6b374ca8a2bb34c95a64bd02f94e0"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -91799,8 +91804,8 @@
     },
     {
       "path": "mob3d-master-r1396.js",
-      "bytes": 26254,
-      "sha256": "87f23c0a75f2f3fbb04f101d08d9c710ac2263d84648524fc567731ffcfb90bb"
+      "bytes": 26335,
+      "sha256": "383902a205c312e968c99eec700bfad74b5c76994000dee7e444ac678b759903"
     },
     {
       "path": "mobile-bonus-r286.js",
@@ -93388,8 +93393,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18677,
-  "totalBytes": 2547227838,
+  "fileCount": 18678,
+  "totalBytes": 2547663658,
   "webHTMLSha256": "8277ebb5fb8a7a0e22caad6475dea0bff37fbd8b5834b89fec2c4384585028e5",
   "largest": [
     {
