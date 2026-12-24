@@ -34779,13 +34779,13 @@
     },
     {
       "path": "assets/r1590/ep1b06-boss-general-manager.glb",
-      "bytes": 934536,
-      "sha256": "54146f224ce041322fff4716cb6db4dce56b30f51e2ba58755b7a566f1658289"
+      "bytes": 934456,
+      "sha256": "f41608f23936de7d5a1427fa6bf643ff61219534923ce6008917eeaae2e1b7c2"
     },
     {
       "path": "assets/r1590/ep1b06-boss-white-guest.glb",
-      "bytes": 675496,
-      "sha256": "b44e34c766f2f2b0c69bf8f75d7efdda74e4adeb3aa4af9f7cc57cb95ad6f4fa"
+      "bytes": 675460,
+      "sha256": "dafa8476310b8e8fdf77dd66e99e292bfdfe98c2c8240aabd41790b05b653d82"
     },
     {
       "path": "assets/r1590/ep1b08-boss-kang-jaeheon.glb",
@@ -34804,8 +34804,8 @@
     },
     {
       "path": "assets/r1590/u201-boss-rival-superhuman.glb",
-      "bytes": 1379292,
-      "sha256": "b7f31159e23a0a9271e77e6794c3c79591ab47f2a87474ed63bd885b299a521f"
+      "bytes": 1379316,
+      "sha256": "a4fe2800d1de862f9103b073fe336cf1d94519ca40f165a7cc4a001ea3c89d22"
     },
     {
       "path": "assets/r1600/hunter-3d.glb",
@@ -94559,7 +94559,7 @@
     }
   ],
   "fileCount": 18911,
-  "totalBytes": 2563406125,
+  "totalBytes": 2563406033,
   "webHTMLSha256": "8e701c509f5387d4608f44fa0355b97528114ab192163328400a79c1fdc273ec",
   "largest": [
     {
