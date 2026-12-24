@@ -229,7 +229,7 @@ def walkF(A,v):
 # ================= ① 두 주먹 내려치기 =================
 def atk1(A,v):
     if v=='S':
-        T=2.20;X=.14;at=A.at;segs=[(0,'S',VIS['S']),(.255,'SR',VIS['SR']),(.765,'SM',VIS['SM']),(.832,'SA',VIS['SA']),(1.50,'SM',VIS['SM']),(1.66,'S',VIS['S'])]
+        T=2.20;X=-.02;at=A.at;segs=[(0,'S',VIS['S']),(.255,'SR',VIS['SR']),(.765,'SM',VIS['SM']),(.832,'SA',VIS['SA']),(1.50,'SM',VIS['SM']),(1.66,'S',VIS['S'])]
         r0=at('S')['fR'][0];l0=at('S')['fL'][0];rx=-.62+X;lx=.42+X
         hit=at('SA',X=X,armR=9,armL=9,foreR=2,foreL=2,FR=(rx,0,0),FL=(lx,0,0));h,_,_=A.hand('SA',hit);pin=lambda dx=0.,dy=0.:dict(pR=(1.,h['R'][0]+dx,h['R'][1]+dy),pL=(1.,h['L'][0]+dx,h['L'][1]+dy))
         K=[(0,at('S')),
@@ -238,7 +238,7 @@ def atk1(A,v):
            (.42,at('SR',x=.02,y=-.055,hips=-1,spine=-1,chest=-2,head=-3,armR=2,foreR=-5,armL=-3,foreL=5,FL=(l0+.30,.0,0),FR=(r0,0,0))),
            (.54,at('SR',x=-.055,y=.045,hips=3,spine=2,chest=5,neck=1,head=3,armR=-5,foreR=9,handR=8,armL=6,foreL=-7,handL=-8,FL=(l0+.30,.0,0),FR=(r0,0,0))),
            (.70,at('SR',x=-.075,y=.060,hips=4,spine=3,chest=6,neck=1,head=4,armR=-7,foreR=12,handR=12,armL=8,foreL=-9,handL=-12,FL=(l0+.31,.0,0),FR=(r0,0,2))),
-           (.795,at('SM',X=.08,y=.10,hips=6,spine=4,chest=9,head=2,armR=16,foreR=28,armL=22,foreL=26,FL=(l0+.40,.10,8),FR=(r0+.03,.02,-14))),
+           (.795,at('SM',X=-.02,y=.10,hips=6,spine=4,chest=9,head=2,armR=16,foreR=28,armL=22,foreL=26,FL=(l0+.28,.10,8),FR=(r0-.05,.02,-14))),
            (HIT,hit),
            (.93,at('SA',X=X,y=-.045,x=.02,hips=-3,spine=-3,chest=-5,neck=0,head=-2,FR=(rx,0,0),FL=(lx,0,0),**pin(0,-.008))),
            (1.01,at('SA',X=X,y=-.030,x=.02,hips=-2,spine=-2,chest=-3,neck=0,head=1,FR=(rx,0,0),FL=(lx,0,0),**pin(0,-.006))),

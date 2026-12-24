@@ -483,7 +483,7 @@ Object.assign(root.BOSS_FX_R1590||(root.BOSS_FX_R1590={}),{light});
 if(typeof window==='undefined'||window.__STORYWORLD_BOSS3D_R1590__||!window.StoryPhase1)return;
 const REV='R1821-boss3d-6',HOST_LAYER=3,TAU=Math.PI*2,HOLD=3,KEEP=20000,TRIES=3;// HOLD 쓰러진 뒤 사라질 때까지(초), KEEP 지역을 떠난 뒤 모델을 내려놓을 때까지(ms), TRIES 모델 받기 횟수
 //  HOST_LAYER: 3D 몸을 그리는 층. 엔진은 2층(바닥에 누운 그림자와 가구)을 다 그린 뒤 3층(2D 몸과 이펙트)을 그린다. 2층에 두면 차례 번호가 더 큰 바닥 그림자가 몸 위에 덧그려져 치마에 검은 구멍처럼 보였다 → 2D 몸과 같은 3층
-// 표 한 줄 = 보스 하나. zone: 나오는 지역(여럿이면 배열). opt: 사용자가 3D 로 정했을 때만 나옴(정한 적이 없으면 2D 그대로). fit: 2D 그림의 보이는 키를 이 값(m)으로 나눠 모델 배율을 정한다. size: 키를 잴 2D 그림 경로. melee·cast: 번갈아 쓰는 베기와 시전 동작, shot: 멀리서 때릴 때(e.rangedWindup) 차례로 쓰는 동작(적지 않으면 cast), low: 옆으로 때릴 때 더 숙이는 각도(라디안, 0~.3. 숫자 하나 또는 {atk1:.23}), far: 화면 왼쪽을 볼 때의 베기. old: 같은 보스의 예전 3D 이름.
+// 표 한 줄 = 보스 하나. zone: 나오는 지역(여럿이면 배열). opt: 사용자가 3D 로 정했을 때만 나옴(정한 적이 없으면 2D 그대로). fit: 2D 그림의 보이는 키를 이 값(m)으로 나눠 모델 배율을 정한다. size: 키를 잴 2D 그림 경로. melee·cast: 번갈아 쓰는 베기와 시전 동작, shot: 멀리서 때릴 때(e.rangedWindup) 차례로 쓰는 동작(적지 않으면 cast), over: 옆에 나란히 선 영웅 위로 무기를 비쳐 보이는 세기(0~.9, 허리부터). 도끼·갈고리처럼 가는 무기에만 적는다. 안 적으면 가슴 위에만 .35. low: 옆으로 때릴 때 더 숙이는 각도(라디안, 0~.3. 숫자 하나 또는 {atk1:.23}), far: 화면 왼쪽을 볼 때의 베기. old: 같은 보스의 예전 3D 이름.
 //  box·mid·tight·max: 그림판에 담을 가장 넓은 폭(m)·가운데 높이·가만히 있을 때의 폭·가장 큰 그림판(px). edge: 겹친 팔다리 사이 안쪽 먹선 세기. hot: 용암빛과 불꽃. ash: 쓰러진 뒤 재로 허물어지기 [시작, 걸리는 시간], hold: 쓰러진 뒤 사라질 때까지(초). hover: 늘 떠 있는 높이(m). dark: 단계가 넘어가면(e.phase 1 이상) 검게 물드는 몸. gone: 쓰러진 뒤의 색 거르개.
 //  카드 인형(모델 정보 X.card)은 오른쪽을 보는 몸 하나로 짜여 있다: 왼쪽을 볼 때는 거울 자리에서 찍어 그림을 통째로 뒤집고, 몸을 바꿔 끼우는 순간에는 앞 그림이 .09초 동안 밑에 남아 사라진다.
 const KINDS={fallenKnight:{name:'타락천사 기사',zone:'last301',old:'r1410:fallenKnight',glb:'assets/r1590/l301-boss-fallen-knight.glb',fit:2.70,size:/029-fallen-angel-knight|l301-boss/,melee:['atk1','atk2'],far:['atk1','atk3'],cast:'cast'},
@@ -576,10 +576,12 @@ function swap9(L,dt){const A=L.A,sig=A.set+(A.mirror<0?'-':'+'),q=L.quad;if(L.si
 /** 영웅이 보스보다 카메라에 가까이 섰나. 카드는 깊이를 재지 않고 맨 위에 붙으므로, 그대로 두면 앞에 선 영웅을 보스의 다리가 덮는다.
  *  앞에 섰을 때만 영웅 바로 뒤 깊이로 재서 영웅 몸이 카드를 가리게 한다. 영웅 둘레 밖에서는 깊이를 0 으로 적어 벽과 가구가 보스를 자르지 않고, 영웅 발 아래쪽은 바닥보다 조금 앞에 두어 바닥에도 잘리지 않는다 */
 const HERO9={on:.3,off:.18,back:.55,wide:1.5,low:.7,high:2.8,lift:.02,sideOn:-.16,sideOff:-.24,thin:[.85,1.6,.35]};
+/** 나란히 섰을 때 영웅 위에 겹치는 세기: 표에 over(0~.9)를 적은 보스는 허리부터 그 세기로, 적지 않으면 가슴 위에만 옅게 */
+const thinOf=K=>typeof K?.over==='number'&&K.over>0?[.45,1.1,Math.min(.9,K.over)]:HERO9.thin;
 function ahead9(L,cam){let p=null;try{p=player;}catch(_){}const V=CV.h||(CV.h=[0,1,2,3].map(()=>new T.Vector3())),f=V[0].set(0,0,-1).applyQuaternion(CV.q);f.y=0;f.normalize();
  const near=p&&p.visible!==false?-((Number(p.x)-L.x)*f.x+(Number(p.y)-L.y)*f.z):NaN;L.front=near>(L.front?HERO9.off:HERO9.on);L.side=!L.front&&near>(L.side?HERO9.sideOff:HERO9.sideOn);if(!L.front&&!L.side)return false;
  const at=(v,back,h)=>v.set(Number(p.x)+f.x*back,L.h+h,Number(p.y)+f.z*back).project(cam),z=v=>v.z*.5+.5,a=at(V[1],HERO9.back,HERO9.lift),x=a.x,y=a.y,d=z(a),b=at(V[2],HERO9.back-1,HERO9.lift),top=at(V[3],0,HERO9.high).y,half=HERO9.wide*2*(cam.zoom||1)/(cam.right-cam.left);
- const foot=at(V[3],0,0).y,[h0,h1,k]=HERO9.thin;L.ho?.set(at(V[3],0,h0).y,at(V[3],0,h1).y,k);L.hd.set(d,y,(d-z(b))/(y-b.y));L.hb.set(x-half,foot-HERO9.low*2*(cam.zoom||1)/(cam.top-cam.bottom),x+half,top);if([d,y,L.hd.z,x,foot,top].every(Number.isFinite))return true;return L.front=L.side=false;}
+ const foot=at(V[3],0,0).y,[h0,h1,k]=thinOf(KINDS[L.id]);L.ho?.set(at(V[3],0,h0).y,at(V[3],0,h1).y,k);L.hd.set(d,y,(d-z(b))/(y-b.y));L.hb.set(x-half,foot-HERO9.low*2*(cam.zoom||1)/(cam.top-cam.bottom),x+half,top);if([d,y,L.hd.z,x,foot,top].every(Number.isFinite))return true;return L.front=L.side=false;}
 const gone=L=>{if(L.quad)L.quad.visible=false;if(L.ov)L.ov.visible=false;if(L.gh)L.gh.visible=false;L.ga=0;};
 /** 그림판에 한 장 그리기(렌더러 상태는 그대로 돌려놓는다) */
 function shoot(L,R){const rt=R.getRenderTarget(),ca=R.getClearAlpha(),ac=R.autoClear;CV.c=CV.c||new T.Color();R.getClearColor(CV.c);try{R.setRenderTarget(L.rt);R.setClearColor(0,0);R.autoClear=true;R.clear(true,true,false);R.render(L.bs,L.cam);}finally{R.setRenderTarget(rt);R.setClearColor(CV.c,ca);R.autoClear=ac;}}
