@@ -214,6 +214,18 @@ const NEW3D={
  webBoundGuard:{glb:'assets/r1981/dist01-web-bound-guardian.glb',name:'거미줄에 묶인 수호병',size:/web-bound-guardian/,eye:12,turn:28},// R1981 dist01
  swampSpirit:{glb:'assets/r1982/dist02-swamp-spirit.glb',name:'늪에서 되살아난 혼령체',size:/swamp-spirit/,eye:12,turn:28},// R1982 dist02
  drillWave:{glb:'assets/r1984/kair01-first-order-drill-wave.glb',name:'최초명령 훈련파동 우두머리',size:/104-kair01-first-order-drill-wave/,eye:12,turn:28},// R1984 kair01
+ gate01:{glb:'assets/r1985/kair04-time-gatekeeper-01.glb',name:'시간수문장 01',size:/123-kair04-time-gatekeeper-01/,eye:12,turn:28},// R1985 kair04
+ gate02:{glb:'assets/r1985/kair04-time-gatekeeper-02.glb',name:'시간수문장 02',size:/124-kair04-time-gatekeeper-02/,eye:12,turn:28},// R1985 kair04
+ gate03:{glb:'assets/r1985/kair04-time-gatekeeper-03.glb',name:'시간수문장 03',size:/125-kair04-time-gatekeeper-03/,eye:12,turn:28},// R1985 kair04
+ gate04:{glb:'assets/r1985/kair04-time-gatekeeper-04.glb',name:'시간수문장 04',size:/126-kair04-time-gatekeeper-04/,eye:12,turn:28},// R1985 kair04
+ gate05:{glb:'assets/r1985/kair04-time-gatekeeper-05.glb',name:'시간수문장 05',size:/127-kair04-time-gatekeeper-05/,eye:12,turn:28},// R1985 kair04
+ gate06:{glb:'assets/r1985/kair04-time-gatekeeper-06.glb',name:'시간수문장 06',size:/128-kair04-time-gatekeeper-06/,eye:12,turn:28},// R1985 kair04
+ gate07:{glb:'assets/r1986/kair05-time-gatekeeper-07.glb',name:'시간수문장 07',size:/130-kair05-time-gatekeeper-07/,eye:12,turn:28},// R1986 kair05
+ gate08:{glb:'assets/r1986/kair05-time-gatekeeper-08.glb',name:'시간수문장 08',size:/131-kair05-time-gatekeeper-08/,eye:12,turn:28},// R1986 kair05
+ gate09:{glb:'assets/r1986/kair05-time-gatekeeper-09.glb',name:'시간수문장 09',size:/132-kair05-time-gatekeeper-09/,eye:12,turn:28},// R1986 kair05
+ gate10:{glb:'assets/r1986/kair05-time-gatekeeper-10.glb',name:'시간수문장 10',size:/133-kair05-time-gatekeeper-10/,eye:12,turn:28},// R1986 kair05
+ gate11:{glb:'assets/r1986/kair05-time-gatekeeper-11.glb',name:'시간수문장 11',size:/134-kair05-time-gatekeeper-11/,eye:12,turn:28},// R1986 kair05
+ gate12:{glb:'assets/r1986/kair05-time-gatekeeper-12.glb',name:'시간수문장 12',size:/135-kair05-time-gatekeeper-12/,eye:12,turn:28},// R1986 kair05
 };// NEW3D 끝
 for(const [id,v] of Object.entries(NEW3D))TABLE[id]=[v.glb,/(?!)/,v.name,false];
 // R1450l(12-17): 보스 3D 품질 1·2단계 — 몸 구조별 동작 라이브러리(걸음 성격·고유 공격·예비동작·정점 멈춤·무기 1.3~1.5배) 5종.

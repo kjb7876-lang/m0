@@ -1,0 +1,10 @@
+// R1986 시간수문장 07~12(kair05, 순서표 107~112) 새 3D CPU 검사. 공용 검사는 ../mob3d/lib.cjs·flo.cjs·gate.cjs, 여기에는 몹마다 다른 모습만 적는다.
+const near=(P,f)=>P.filter(f).length;
+require('../mob3d/gate.cjs')('R1986',__filename,123,'kair05',[
+ {n:'07',H:[1.70,2.00],extra:({ok,rest,span,range,mm})=>{const w=rest.filter(p=>p[1]>1.0&&p[1]<1.45);ok(span(w,0)>1.0,'날개처럼 덮은 망토 너비 '+span(w,0).toFixed(2));const t=rest.filter(p=>p[1]>1.70);ok(t.length>30&&span(t,0)<.35,'머리 위 불꽃 깃 '+t.length);const y=range('Attack',P=>{const x=mm(P,0);return x[1]-x[0];});ok(Math.max(...y.slice(5,10))>y[0]+.06,'뒤로 젖힐 때 날개를 활짝 폄');}},
+ {n:'08',H:[1.75,2.05],extra:({ok,rest,span})=>{const h=rest.filter(p=>p[1]>1.62&&p[2]<.02);ok(span(h,0)>.38,'톱니바퀴 관 너비 '+span(h,0).toFixed(2));const t=rest.filter(p=>p[1]>1.80);ok(t.length>10&&span(t,0)<.10,'곧은 이마 뿔 '+t.length);const b=rest.filter(p=>p[1]>.4&&p[1]<.9);ok(span(b,0)>.80,'넓게 퍼지는 자락 '+span(b,0).toFixed(2));}},
+ {n:'09',H:[1.65,1.98],extra:({ok,rest,span,range,mm})=>{const r=rest.filter(p=>p[0]<-.24&&p[1]>.98);ok(span(r,1)>.78&&span(r,2)>.55,'어깨 뒤의 큰 시계 고리 '+span(r,1).toFixed(2)+'x'+span(r,2).toFixed(2));ok(rest.filter(p=>p[1]>1.72&&p[0]<-.2).length>10,'고리가 머리 높이까지 올라감');}},
+ {n:'10',H:[1.50,1.80],extra:({ok,rest,span})=>{const h=rest.filter(p=>p[1]>1.48&&p[2]<-.02);ok(span(h,0)>.55,'등 뒤의 눈금 반원판 '+span(h,0).toFixed(2));const y=[];for(const p of rest)if(p[1]<.36)y.push(p);ok(y.length>150,'밑으로 매달린 종 '+y.length);ok(rest.filter(p=>p[2]>.27&&p[1]>.95&&p[1]<1.2).length>30,'앞으로 볼록한 등불');}},
+ {n:'11',H:[1.70,2.02],extra:({ok,rest,span})=>{const b=rest.filter(p=>p[0]>.36&&p[1]>.68);ok(span(b,1)>.65,'왼팔의 구슬 방패와 초승달 날 '+span(b,1).toFixed(2));ok(rest.filter(p=>p[0]<-.48&&p[1]<.86).length>20,'오른손에 늘어뜨린 소리굽쇠');ok(rest.filter(p=>p[1]>1.72&&p[2]<-.10).length>20,'어깨 뒤 고리의 바늘');}},
+ {n:'12',H:[1.65,1.98],extra:({ok,rest,span})=>{const l=rest.filter(p=>p[2]>.40);ok(l.length>60&&span(l,2)>.50,'앞으로 겨눈 송곳창 '+span(l,2).toFixed(2));const c=rest.filter(p=>p[1]>1.28&&p[1]<1.62);ok(span(c,0)>.80,'어깨의 초승달 시계판 '+span(c,0).toFixed(2));ok(rest.filter(p=>p[1]>1.70&&Math.abs(p[0])<.05).length>20,'첨탑 두건');}},
+]);

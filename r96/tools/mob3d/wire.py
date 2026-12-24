@@ -3,7 +3,7 @@
 import sys,re,shutil
 R,rd,kind,glb,name,size,eye,turn,zone,*old=sys.argv[1:];C=R+'/r96/client-source/';T=R+'/r96/runtime-text/'
 def ed(p,f):
-    s=open(p,encoding='utf8').read();n=f(s);assert n!=s or kind in s,p;open(p,'w',encoding='utf8').write(n)
+    s=open(p,encoding='utf8').read();n=f(s);assert n!=s or kind in s or p.endswith('.yml'),p;open(p,'w',encoding='utf8').write(n)
 def tab(s):
     if re.search(r'^ '+kind+r':\{glb',s,re.M):return re.sub(r'^ '+kind+r':\{glb.*$',row,s,flags=re.M)
     return s.replace('\n};// NEW3D 끝','\n'+row+'\n};// NEW3D 끝')

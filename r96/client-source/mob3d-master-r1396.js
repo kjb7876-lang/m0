@@ -70,6 +70,18 @@ EXTRA['r1410:webBoundGuard']='3d';// R1981 거미줄에 묶인 수호병 새 3D
 EXTRA['r1410:swampSpirit']='3d';// R1982 늪에서 되살아난 혼령체 새 3D
 EXTRA['r1410:fallenGuard']='3d';// R1983 쓰러진 수호병 새 3D
 EXTRA['r1410:drillWave']='3d';// R1984 최초명령 훈련파동 우두머리 새 3D
+EXTRA['r1410:gate01']='3d';// R1985 시간수문장 01 새 3D
+EXTRA['r1410:gate02']='3d';// R1985 시간수문장 02 새 3D
+EXTRA['r1410:gate03']='3d';// R1985 시간수문장 03 새 3D
+EXTRA['r1410:gate04']='3d';// R1985 시간수문장 04 새 3D
+EXTRA['r1410:gate05']='3d';// R1985 시간수문장 05 새 3D
+EXTRA['r1410:gate06']='3d';// R1985 시간수문장 06 새 3D
+EXTRA['r1410:gate07']='3d';// R1986 시간수문장 07 새 3D
+EXTRA['r1410:gate08']='3d';// R1986 시간수문장 08 새 3D
+EXTRA['r1410:gate09']='3d';// R1986 시간수문장 09 새 3D
+EXTRA['r1410:gate10']='3d';// R1986 시간수문장 10 새 3D
+EXTRA['r1410:gate11']='3d';// R1986 시간수문장 11 새 3D
+EXTRA['r1410:gate12']='3d';// R1986 시간수문장 12 새 3D
 const TABLE=Object.assign({},EXTRA,typeof base.table89==='function'?base.table89():{},SUPERSEDE);
 const HAS3D=new Set(Object.keys(TABLE).filter(k=>TABLE[k]==='3d').map(k=>k.split(':')[0]));
 const zone=()=>{try{return typeof room==='object'&&room?String(room.id||''):'';}catch(_){return '';}};
