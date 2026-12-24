@@ -91399,8 +91399,8 @@
     },
     {
       "path": "death-r151.js",
-      "bytes": 9081,
-      "sha256": "28b77aa78266d70d0097473aa41d16296e44480ac13b1b5835757c0c12793b77"
+      "bytes": 10365,
+      "sha256": "492cd21330ad798a317d9a8fa885e94c9399d28485e46a933251cc87259e86ab"
     },
     {
       "path": "decode-ahead-r1714.js",
@@ -91804,8 +91804,8 @@
     },
     {
       "path": "first-hud-r2069.js",
-      "bytes": 26930,
-      "sha256": "cec3a51c1dc566231bc7817cfacb7e22cd8bb9c8cd1866c3f1f253199b1a9262"
+      "bytes": 27241,
+      "sha256": "e11650cd72decaccbfaa74308576f008b07b5639ce59a152adffef39754c2f16"
     },
     {
       "path": "first-sound-r2073.js",
@@ -92409,8 +92409,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6603886,
-      "sha256": "d1833a9d88dedb3a366df71ae640e75964fcc9f11266267d8fc804950d81c1f3"
+      "bytes": 6603944,
+      "sha256": "8c0a6b80d717eebefc3890b2c5877c8b6c9f8efb08755beac01d2c7ef24be281"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -94634,8 +94634,8 @@
     }
   ],
   "fileCount": 18926,
-  "totalBytes": 2561409310,
-  "webHTMLSha256": "d1833a9d88dedb3a366df71ae640e75964fcc9f11266267d8fc804950d81c1f3",
+  "totalBytes": 2561410963,
+  "webHTMLSha256": "8c0a6b80d717eebefc3890b2c5877c8b6c9f8efb08755beac01d2c7ef24be281",
   "largest": [
     {
       "path": "index.html",

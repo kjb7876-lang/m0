@@ -6367,7 +6367,7 @@ const STORY_BGM_GAINS={"clockwork":0.536,"clockworkIntense":0.478,"timeControl":
  const originalShadow=shadow;shadow=function(...args){if(!recording)return originalShadow(...args);return recorder.scope({...recorder.owner,kind:'contact'},()=>originalShadow(...args));};
  const assetPathCacheR63R2=new Map();const assetPath=p=>{const key=String(p),cached=assetPathCacheR63R2.get(key);if(cached!==undefined)return cached;let value;try{const pathname=new URL(key,location.href).pathname,at=pathname.indexOf('/assets/');value=at>=0?pathname.slice(at+1):cleanPath(p);}catch{value=cleanPath(p);}if(assetPathCacheR63R2.size>=2048)assetPathCacheR63R2.clear();assetPathCacheR63R2.set(key,value);return value;};
  function renderOriginal13(){const render=()=>zone==='ep1a08'&&window.__STORYWORLD_HOSPITAL_ZONES13__?window.__STORYWORLD_HOSPITAL_ZONES13__.render(originalDraw):originalDraw();return zone==='ep1a08'&&window.__STORYWORLD_HOSPITAL_COMBAT13__?window.__STORYWORLD_HOSPITAL_COMBAT13__.render(render):render();}
- function captureVisual(){const saved=ctx;recorder.reset(dpr);recording=true;ctx=recorder;try{renderOriginal13();const commands=recorder.finish();let write=0;for(const c of commands){const owner=c.owner;if(owner.terrainWall)continue;owner.groundAligned=owner.groundAligned===true||['fill','stroke'].includes(c.kind)&&(owner.kind==='hazard'||owner.kind==='contact'&&room?.exploration?.expanded&&(owner.x>=29||owner.y>=29||zone==='ep1a08'&&(owner.x<1||owner.y<1)));const body=owner.r83WardDoor===true||c.kind==='image'&&owner.bodyPath&&(c.mutable||assetPath(c.sourcePath||'')===assetPath(owner.bodyPath));c.spatialRole=body?'body':null;commands[write++]=c;}commands.length=write;return commands;}finally{ctx=saved;recording=false;}}
+ function captureVisual(){const saved=ctx;recorder.reset(dpr);recording=true;ctx=recorder;try{renderOriginal13();const commands=recorder.finish();window.__STORYWORLD_DEATH_R151__?.veil?.(commands);let write=0;for(const c of commands){const owner=c.owner;if(owner.terrainWall)continue;owner.groundAligned=owner.groundAligned===true||['fill','stroke'].includes(c.kind)&&(owner.kind==='hazard'||owner.kind==='contact'&&room?.exploration?.expanded&&(owner.x>=29||owner.y>=29||zone==='ep1a08'&&(owner.x<1||owner.y<1)));const body=owner.r83WardDoor===true||c.kind==='image'&&owner.bodyPath&&(c.mutable||assetPath(c.sourcePath||'')===assetPath(owner.bodyPath));c.spatialRole=body?'body':null;commands[write++]=c;}commands.length=write;return commands;}finally{ctx=saved;recording=false;}}
  const imageFrame=(path,flip=false)=>{const r=readyImage(path);if(!r)return null;const im=r.image,c=r.crop||{x:0,y:0,w:im.naturalWidth,h:im.naturalHeight};return{path,assetFrame:{sourceRect:[c.x,c.y,Math.min(c.w,im.naturalWidth-c.x),Math.min(c.h,im.naturalHeight-c.y)],pivot:[c.w/2,c.h],visibleHeight:c.h},flip};};
  function entity(e){const a=window.__STORYWORLD_PHASE1_ART__.enemy(e);return{id:e.id,enemy:true,x:e.x,y:e.y,path:a.path,frame:a.frame||imageFrame(a.path,a.flip),height:actorHeight()/zoom*(e.combatProfile?.spriteRect?.height||1)*(e.defScale||1),alpha:e.hp>0?1:Math.max(0,1-(time-finite(e.deadAt,time))/.7),alive:e.hp>0,flash:e.flash>0,shadowRadius:(e.combatProfile?.shadowRadius||17)/(TILE*Math.SQRT2),state:a.state,direction:e.direction,sourcePoseSupport:a.frame?'authored':'single original bitmap; pose unavailable',hp:e.hp,maxHp:e.maxHp};}
  function snapshot(){window.__STORYWORLD_HOSPITAL_R5__?.clampCamera();const ready=booted&&started&&!loading&&!!player&&room?.id===zone&&room?.layer===layer,h=ready?heroArtForDraw():null;return{ready,zone,layer,time,hero:player?.hero,paused:modal||loading||!started,map:regionById[zone]?.map,viewport:{width:W,height:H,dpr,zoom},projection:{width:W,height:H,zoom,camX:cam.x,camY:cam.y,tile:TILE},settings,
@@ -13533,7 +13533,9 @@ function worldArtR74(profile){
 <script src="./upgrades-r169.js"></script>
 <script src="./play-r115.js"></script><script src="./ui-upgrades-r222.js"></script><script src="./heroes-r108.js"></script><script src="./mobs-tune-r116.js"></script><script src="./scene-props-r117.js"></script><script src="./crates-r108.js"></script><script src="./audio-r108.js"></script><script src="./fx-eden-data-r108.js"></script><script src="./fx-eden-r108.js"></script>
 <script src="./perf-r119.js"></script><script src="./visual-r119.js"></script>
-<script src="./intro-tree-r309.js"></script><script src="./first-tale-r2067.js"></script><script src="./intro-video-r309.js"></script>
+<script src="./intro-tree-r309.js"></script>
+<script src="./first-tale-r2067.js"></script>
+<script src="./intro-video-r309.js"></script>
 <script src="./battle-beats-r450.js"></script>
 <script src="./canon-throw-r471.js"></script>
 <script src="./seal-vision-r472.js"></script>
@@ -13755,7 +13757,12 @@ function worldArtR74(profile){
 <script src="./hero-row-r1106.js"></script>
 <script src="./hero-fit-r1240.js"></script>
 <script src="./hero-gate-r1770.js"></script>
-<script src="./first-face-r2066.js"></script><script src="./first-sound-r2073.js"></script><script src="./first-hud-r2069.js"></script><script src="./first-duel-r2071.js"></script><script src="./story-note-r2068.js"></script><script src="./first-step-r2074.js"></script>
+<script src="./first-face-r2066.js"></script>
+<script src="./first-sound-r2073.js"></script>
+<script src="./first-hud-r2069.js"></script>
+<script src="./first-duel-r2071.js"></script>
+<script src="./story-note-r2068.js"></script>
+<script src="./first-step-r2074.js"></script>
 <script src="./warning-shapes-r1103.js"></script>
 <script src="./dots-status-r1153.js"></script>
 <script src="./mob-art-r1179.js"></script>

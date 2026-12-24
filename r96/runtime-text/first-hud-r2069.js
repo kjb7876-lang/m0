@@ -76,6 +76,7 @@ const css=[
  // 넓은 화면(R420)을 끈 배치의 알림 띠: 푸른 막대 대신 위·아래 띠와 같은 어둠
  [PC.trim()+':not(.r420-focus) #noticeShelfR63R2',`background:linear-gradient(rgba(${DK},.9),rgba(${DK},.96))!important;border:0!important;box-shadow:none!important`],
  // 싸우는 동안 음악 쪽지는 물러난다(이야기 글은 남는다)
+ [MO+'#r1141Narr.music .t','white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important'],[MO+'#r1141Narr.music .sc.flow','-webkit-mask-image:none!important;mask-image:none!important'],/* 휴대폰 음악 쪽지: 두 줄이 되면 윗줄이 반쯤 잘려 보였다 → 한 줄로 */
  [H+'body.x2076fight #r1141Narr.music','opacity:0!important;transition:opacity .9s ease!important'],
  // 보스 등장 그림(R1641): 잘린 네모 대신 가장자리가 어둠으로 번지고, 이름은 지역 이름과 같은 붓글씨
  [H+'#r1641Cut i','clip-path:none!important;-webkit-mask-image:linear-gradient(90deg,#000 58%,transparent 98%),linear-gradient(transparent,#000 20%,#000 84%,transparent)!important;mask-image:linear-gradient(90deg,#000 58%,transparent 98%),linear-gradient(transparent,#000 20%,#000 84%,transparent)!important;-webkit-mask-composite:source-in!important;mask-composite:intersect!important'],

@@ -54,6 +54,13 @@ if(typeof showDeath==='function'){const base=showDeath;showDeath=function(...a){
    try{if(typeof clearControls==='function')clearControls();if(typeof stopVoice==='function')stopVoice();}catch(e){fail(e);}
    setTimeout(()=>{dying=null;try{if(typeof started!=='undefined'&&started&&player&&player.hp<=0){stats.panels++;base.apply(self,a);lay();}else stats.skipped++;}catch(e){fail(e);}},HOLD_MS);return;}}}catch(e){fail(e);}
  stats.immediate++;const r=base.apply(this,a);lay();return r;};}
+// R2076 쓰러져 있는 동안: 누운 영웅 위에 겹친 몹(몸·체력 띠·이름)과 멈춘 타격 그림을 옅게, 문 이름표 같은 글은 뺀다. 장면 명령을 모은 바로 뒤(index captureVisual)에서 부른다 — 그리기만, 몹은 그대로다.
+const VEIL=.3,GHOST=.12;let covered=0;
+function veil(commands){covered=0;if(!Array.isArray(commands)||!(dying||lying)||!player||player.hp>0||typeof project!=='function')return;try{
+ const q=project(player.x,player.y),h=typeof actorHeight==='function'?actorHeight():54,L=q.x-h*.75,R=q.x+h*.75,T=q.y-h*.6,B=q.y+h*.25,ids=new Set();
+ const over=c=>{const p=c?.points;if(c?.kind!=='image'||!Array.isArray(p)||p.length<4)return false;const x=p.map(v=>v[0]),y=p.map(v=>v[1]);return Math.min(...x)<R&&Math.max(...x)>L&&Math.min(...y)<B&&Math.max(...y)>T;};
+ for(const c of commands)if(c?.owner?.kind==='enemy'&&over(c))ids.add(c.owner.id);
+ let w=0;for(const c of commands){if(c?.kind==='text')continue;const o=c?.owner;if(o&&(o.kind==='enemy'&&ids.has(o.id)||o.kind==='effect'&&o.groundAligned!==true&&over(c))){const a=c.style?.globalAlpha;c.style={...c.style,globalAlpha:(Number.isFinite(a)?a:1)*(o.kind==='effect'?GHOST:VEIL)};}commands[w++]=c;}commands.length=w;covered=ids.size;}catch(e){fail(e);}}
 function set(k,v){prefs[k]=!!v;try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}}
-window.__STORYWORLD_DEATH_R151__=Object.freeze({revision:REV,set,FRAME_MS,HOLD_MS,inspect:()=>({revision:REV,prefs:{...prefs},stats:{...stats},dying:!!dying,lying:!!lying,lastError})});
+window.__STORYWORLD_DEATH_R151__=Object.freeze({revision:REV,set,veil,FRAME_MS,HOLD_MS,inspect:()=>({revision:REV,prefs:{...prefs},stats:{...stats},dying:!!dying,lying:!!lying,covered,lastError})});
 })();

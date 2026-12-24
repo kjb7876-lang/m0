@@ -22,7 +22,22 @@ ok(/x2076fight[^\n]*#r1141Narr\.music/.test(hud),'싸우는 동안 음악 쪽지
 ok(/\.skill:has\(>?\.cd:not\(:empty\)\)/.test(hud),'재사용 중에는 숫자 뒤의 이름을 감춤');ok(/r1141Narr/.test(step),'글상자 밑으로 들어가는 문 이름표는 쓰지 않음');
 {const tale=rd('client-source/first-tale-r2067.js'),on=/x-cap p\.on\{[^}]*transition-delay:([\d.]+)s/.exec(tale),off=/x-cap p\.off\{[^}]*transition-duration:([\d.]+)s/.exec(tale);ok(on&&off&&+on[1]>=+off[1]*.7,'오프닝: 앞 문장이 거의 사라진 뒤에 다음 문장이 나옴',[on&&on[1],off&&off[1]]);}
 {const m=/\[MO\+'#r1641Cut i,'\+MO\+'#r1641Cut\.r i','([^']+)'/.exec(hud);ok(m&&/90deg,transparent,#000 \d+%/.test(m[1]),'휴대폰: 화면 끝에서 떨어져 있는 보스 등장 그림은 왼쪽 가장자리도 번짐',m&&m[1]);}
+ok(/\[MO\+'#r1141Narr\.music \.t','white-space:nowrap/.test(hud),'휴대폰 음악 쪽지는 한 줄(윗줄이 잘리지 않음)');
 const man=rd('runtime-manifest.json'),sha=f=>require('crypto').createHash('sha256').update(fs.readFileSync(path.join(R,f))).digest('hex');
 ok(['client-source/first-hud-r2069.js','client-source/first-step-r2074.js'].every(f=>man.includes(sha(f))),'묶음 목록의 해시가 지금 파일과 같음');
 ok(/r2076-cpu-check/.test(fs.readFileSync(path.join(R,'../.github/workflows/pages.yml'),'utf8')),'자동 검사에 들어 있음');
+// ⑦ 심사 권고(12-24): 쓰러진 영웅이 몹 밑에 깔려 안 보이고, 창 뒤에 문 이름표가 남았다 → 그 순간의 그림 명령에서 겹치는 몹만 옅게, 글은 지운다
+{const mk=()=>{let hero;const api={};const sb={window:{},localStorage:{getItem:()=>null,setItem(){}},document:{createElement:()=>({getContext:()=>null})},performance:{now:()=>9e3},setTimeout(){},player:{id:'p1',hero:'hwando',hp:0,x:5,y:5,direction:'left'},started:true,storyScene:null,ctx:{commands:[]},
+  readyImage:()=>({image:{naturalWidth:1152,width:1152,naturalHeight:256}}),ensureImages:()=>Promise.resolve(),project:()=>({x:400,y:300}),actorHeight:()=>60,drawHero(){},showDeath(){}};require('vm').createContext(sb);require('vm').runInContext(rd('client-source/death-r151.js'),sb);return sb;};
+ const box=(x,y,w,h)=>[[x,y],[x+w,y],[x+w,y+h],[x,y+h]],cmd=(kind,o,extra)=>({kind,owner:o,style:{globalAlpha:1},...extra}),A={id:'e1',kind:'enemy',x:5.3,y:5.3},B={id:'e2',kind:'enemy',x:12,y:5};
+ const list=()=>[cmd('image',{id:'floor',kind:'terrain'},{points:box(0,0,800,600)}),cmd('image',{id:'hero:p1',kind:'hero'},{points:box(340,240,120,70)}),cmd('image',A,{points:box(360,220,90,90)}),cmd('fill',A,{points:null}),cmd('image',B,{points:box(700,220,90,90)}),cmd('image',{id:'fx',kind:'effect',x:5,y:5},{points:box(380,250,60,60)}),cmd('image',{id:'glow',kind:'effect',x:5,y:5,groundAligned:true},{points:box(300,250,200,60)}),cmd('text',{id:'door',kind:'exit'},{text:'열림',point:[400,360]})];
+ const sb=mk(),v=sb.window.__STORYWORLD_DEATH_R151__.veil;ok(typeof v==='function','쓰러짐: 그림 명령을 다듬는 veil 이 있음');
+ if(typeof v==='function'){let L=list();v(L);ok(L.length===8&&L.every(c=>c.style.globalAlpha===1),'쓰러지기 전(창도 쓰러짐도 없음)에는 그대로');
+  sb.showDeath();L=list();v(L);const g=id=>L.filter(c=>c.owner.id===id).map(c=>c.style.globalAlpha);
+  ok(g('e1').every(a=>a>0&&a<=.35)&&g('e1').length===2,'겹치는 몹은 몸도 체력 띠도 0.35 이하로 옅게',g('e1'));ok(g('e2')[0]===1,'떨어져 있는 몹은 그대로');ok(g('fx')[0]<=.35&&g('glow')[0]===1,'영웅 위에 멈춘 타격 그림도 옅게, 바닥 빛은 그대로',[g('fx'),g('glow')]);
+  ok(g('hero:p1')[0]===1&&g('floor')[0]===1,'영웅과 바닥은 그대로');ok(!L.some(c=>c.kind==='text'),'문 이름표 같은 글은 지움');
+  const st={globalAlpha:1},S=[cmd('image',A,{points:box(360,220,90,90)}),cmd('image',B,{points:box(700,220,90,90)})];S[0].style=S[1].style=st;v(S);ok(S[1].style.globalAlpha===1&&st.globalAlpha===1,'같은 모양값을 나눠 쓰는 다른 그림은 건드리지 않음');
+  L=[cmd('image',A,{points:box(360,220,90,90)})];L[0].style.globalAlpha=.2;v(L);ok(Math.abs(L[0].style.globalAlpha-.06)<1e-9||L[0].style.globalAlpha<=.2,'이미 옅은 그림은 더 짙어지지 않음',L[0].style.globalAlpha);
+  sb.player.hp=777;L=list();v(L);ok(L.length===8&&L.every(c=>c.style.globalAlpha===1),'다시 일어서면 그대로');for(const x of [null,undefined,[],[null],[{}],[{kind:'image'}]]){let e=null;try{v(x);}catch(q){e=String(q);}ok(!e,'빈 목록·모르는 명령에도 멈추지 않음',e);}}
+ const h=rd('runtime-text/index.html');ok(/recorder\.finish\(\);[^\n]{0,80}__STORYWORLD_DEATH_R151__\?\.veil\?\.\(commands\)/.test(h),'장면 명령을 모은 바로 뒤에 이어져 있음');}
 console.log(`R2076 cpu ${n-bad}/${n}`);process.exit(bad?1:0);
