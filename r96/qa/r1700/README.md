@@ -25,4 +25,10 @@ SW_URL=http://127.0.0.1:4411/m0/ SCN=story:dist06 node entry.mjs      # 지역�
 
 ## CPU 검사
 
-`r1702`~`r1711-*-cpu-check.cjs` 는 CI 에서 돕니다. `fail-first-*.txt` 는 고치기 전 코드에서 실패한 기록입니다.
+`r1702`~`r1714-*-cpu-check.cjs` 는 CI 에서 돕니다. `fail-first-*.txt` 는 고치기 전 코드에서 실패한 기록입니다.
+
+## 그림 미리 풀기(R1714)
+
+- 새 공통 이펙트 그림을 넣으면 `decode-ahead-r1714.js` 의 `FX` 목록에 경로를 더합니다. 목록에 없으면 싸우다 처음 쓸 때 주 스레드에서 풀립니다.
+- 어떤 그림을 왜 골랐는지와 픽셀이 같은 조건은 `r1714-uses.md` 에 있습니다. 캔버스에 줄여 그리는 새 방법을 더하면 `SW_URL=... node r1714-browser.mjs` 로 바이트까지 같은지 다시 봅니다.
+- 끄고 견주기: `localStorage['storyworld.r1714.decodeAhead']='off'`.

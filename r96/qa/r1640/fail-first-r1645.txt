@@ -1,0 +1,64 @@
+# R1645 고치기 전 코드·그림으로 돌린 결과(먼저 실패 확인)
+## r1643-cpu-check.cjs '키 큰 몹'
+FAIL 키 큰 몹은 발이 62점 아래여도 옅어진다  → {"b":0.9,"tall":0.9,"small":0.234,"low":0.234,"wide":0.9,"away":0.9}
+FAIL 발이 46점 아래인 작은 몹은 물건을 덮지 않으니 그대로다  → {"b":0.9,"tall":0.9,"small":0.234,"low":0.234,"wide":0.9,"away":0.9}
+ok   바로 앞에 선 작은 몹은 전처럼 옅다
+FAIL 옆으로 벌어진 넓은 몹도 몸이 겹치면 옅다  → {"b":0.9,"tall":0.9,"small":0.234,"low":0.234,"wide":0.9,"away":0.9}
+ok   멀리 아래에 선 키 큰 몹은 그대로다
+ok   오류 없음
+3/6 통과
+
+## object-check.py (#1552 그림)
+FAIL blade {'sunk': 88, 'light': 104, 'wide': 1.05, 'high': 1.56} 바닥선에 잘리며 88점 가라앉음
+FAIL blindnook {'sunk': 80, 'light': 92, 'wide': 1.93, 'high': 1.62} 바닥선에 잘리며 80점 가라앉음
+FAIL brazier {'sunk': 68, 'light': 87, 'wide': 1.05, 'high': 1.19} 바닥선에 잘리며 68점 가라앉음
+FAIL brokenpillar {'sunk': 92, 'light': 93, 'wide': 2.17, 'high': 1.6} 바닥선에 잘리며 92점 가라앉음
+FAIL cable {'sunk': 0, 'light': 85, 'wide': 2.07, 'high': 1.49} 검은 케이블이 바닥에 묻힘 84
+FAIL citygate {'sunk': 76, 'light': 83, 'wide': 2.41, 'high': 1.57} 바닥선에 잘리며 76점 가라앉음
+FAIL darkwater {'sunk': 100, 'light': 72, 'wide': 1.7, 'high': 1.81} 바닥선에 잘리며 100점 가라앉음
+FAIL factdesk {'sunk': 68, 'light': 127, 'wide': 1.87, 'high': 1.0} 바닥선에 잘리며 68점 가라앉음
+FAIL fluor {'sunk': 96, 'light': 170, 'wide': 1.48, 'high': 1.8} 바닥선에 잘리며 96점 가라앉음
+FAIL lightpillar {'sunk': 108, 'light': 105, 'wide': 1.42, 'high': 2.23} 바닥선에 잘리며 108점 가라앉음
+FAIL nameplates {'sunk': 64, 'light': 84, 'wide': 1.85, 'high': 1.18} 바닥선에 잘리며 64점 가라앉음
+FAIL ranksgap {'sunk': 68, 'light': 100, 'wide': 2.5, 'high': 1.37} 바닥선에 잘리며 68점 가라앉음
+FAIL recordcopy {'sunk': 48, 'light': 176, 'wide': 1.63, 'high': 0.49} 바닥선에 잘리며 48점 가라앉음
+FAIL roundchair {'sunk': 88, 'light': 131, 'wide': 0.89, 'high': 1.56} 바닥선에 잘리며 88점 가라앉음; 옆폭이 좁아 판처럼 보임 0.89칸
+FAIL saintmask {'sunk': 88, 'light': 130, 'wide': 1.16, 'high': 1.63} 바닥선에 잘리며 88점 가라앉음
+FAIL sidewalk {'sunk': 44, 'light': 136, 'wide': 1.97, 'high': 1.69} 바닥선에 잘리며 44점 가라앉음
+FAIL statement {'sunk': 48, 'light': 129, 'wide': 1.7, 'high': 0.63} 바닥선에 잘리며 48점 가라앉음
+FAIL threshold {'sunk': 80, 'light': 77, 'wide': 1.62, 'high': 1.63} 바닥선에 잘리며 80점 가라앉음
+FAIL turret {'sunk': 84, 'light': 80, 'wide': 1.52, 'high': 1.33} 바닥선에 잘리며 84점 가라앉음
+FAIL wetledger {'sunk': 40, 'light': 129, 'wide': 1.36, 'high': 0.94} 바닥선에 잘리며 40점 가라앉음
+50 / 70 통과
+
+== R1645 둘째 묶음(심사 8.51 권고) 고치기 전 커밋 e1919dbaa 에서 새 검사 실행 ==
+FAIL sickbed {'sunk': 0, 'split': 0.001, 'light': 150, 'wide': 2.22, 'high': 1.24} 베었는데 갈라지지 않음 0.001
+FAIL wetledger {'sunk': 0, 'split': 0.001, 'light': 126, 'wide': 1.36, 'high': 0.94} 베는 일과 서는 일이 같은 시트를 씀; 베었는데 갈라지지 않음 0.001
+68 / 70 통과
+FAIL 맨 앞 하나는 .42 로 남는다  → {"b":0.25,"a":0.25,"c":0.25,"d":0.25}
+ok   뒤에 겹친 셋은 .25 다
+ok   그래도 물건은 4분의 1쯤 비친다
+ok   앞뒤가 조금씩 바뀌어도 깜빡이지 않는다
+FAIL 앞으로 나선 몹이 바뀌면 그 몹이 또렷해진다  → {"b":0.25,"a":0.25,"c":0.25,"d":0.25}
+FAIL 때리려는 몹은 맨 앞이면 .75, 뒤라도 .55 로 읽힌다  → {"b":0.25,"a":0.55,"c":0.25,"d":0.55}
+ok   하나만 남으면 .42 다
+ok   오류 없음
+ok   제목이 없으면 이름이 나온다
+FAIL 제목이 덮는 동안은 이름을 쓰지 않는다  → {"txt":["검은 매듭 베기","대면 보스"],"name":"검은 매듭 베기"}
+ok   제목이 사라지면 바로 나온다
+ok   제목이 다른 자리에 있으면 이름은 그대로다
+8/12 통과
+
+== 물건 이름과 엔진 안내 글 겹침: 고치기 전 779904f94 ==
+FAIL 겹친 엔진 안내 글은 쉰다  → {"C · 기억 표식":0.9,"C · 기억의 전투":0.9,"다른 글":0.9,"검은 매듭 베기":1,"대면 보스":1}
+ok   다른 글은 건드리지 않는다
+ok   물건 이름은 그대로 나온다
+ok   옆으로 떨어진 안내는 그대로다
+ok   아래로 떨어진 안내도 그대로다
+ok   기믹을 끄면 손대지 않는다
+5/6 통과
+
+== 배포 목록: 524e031d7 의 목록으로 실행 ==
+FAIL 물건 시트 72장이 배포 목록에 있다  → ["assets/r1640/cutledger.webp"]
+ok   목록의 해시가 실제 그림과 같다
+1/2 통과

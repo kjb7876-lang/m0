@@ -108,7 +108,7 @@ function eligible(o,rowMeshes){const name=String(o?.name||o?.parent?.name||'');i
 function patch(m,T){if(patched.has(m))return;uniforms(T);const before=m.onBeforeCompile,key=m.customProgramCacheKey;
  const w=function(shader,...a){if(typeof before==='function')before.call(this,shader,...a);inject(shader);};
  if(typeof before==='function')for(const k of Object.keys(before))w[k]=before[k];
- m.onBeforeCompile=w;m.customProgramCacheKey=function(){return(typeof key==='function'?key.call(this):'')+'|r1055';};m.needsUpdate=true;patched.set(m,true);stats.patched++;}
+ m.onBeforeCompile=w;m.customProgramCacheKey=function(){const k=typeof key==='function'?key.call(this):'';return k.includes('|r1055',k.lastIndexOf('}')+1)?k:k+'|r1055';};/* R1713: 복제한 재질에 이미 붙은 이름은 다시 붙이지 않는다(같은 셰이더를 또 만들게 된다) */m.needsUpdate=true;patched.set(m,true);stats.patched++;}
 function patchScene(r){const rows=new WeakSet();for(const row of r.commands?.rows?.values?.()||[])if(row?.mesh)rows.add(row.mesh);
  r.scene.traverse(o=>{if(!(o.layers?.mask&4))return;const ms=eligible(o,rows);if(ms)for(const m of ms)patch(m,r.T);});}
 // 줄 메시(그리기 명령 한 줄 = 메시 하나)는 r.scene 의 맨 윗단 자식이라(엔진: commands=new CommandScene({scene:this.scene})) 전투 중 줄이 생기고 없어질 때마다 지문이 바뀌어
@@ -122,6 +122,8 @@ function sceneSig(r){let s=0,x=0,n=0;const a=r?.spatialRoot?.children,b=r?.scene
  if(c){for(let i=0;i<c.length;i++)s=Math.imul(s,31)+c[i].id|0;s^=c.length<<8;}
  return s^x^n<<20;}
 let scanSig=NaN,nextScan=0,K=0,lastT=0;
+// R1713: 그 장면에 새로 붙은 덩어리(벽 장식·바깥 판)를 그리기 직전에 마저 칠한다. 다음 장면까지 미루면 수묵 없는 셰이더를 한 번 만들고 버린다.
+function patchNow(r){if(disposed||!(K>0)||!r?.T||!r.scene)return false;const ss=sceneSig(r);if(ss===scanSig)return false;scanSig=ss;stats.scans++;patchScene(r);return true;}
 function update(r,frame){const zone=typeof room!=='undefined'&&room?room.id:null,lv=level(stepNow()),want=lv!=='off'&&wants(zone,frame?.layer),u=uniforms(r.T),t=performance.now();
  const dt=clamp(num((t-lastT)/1000,0),0,.25);lastT=t;K=clamp(num(K+((want?1:0)-K)*clamp(dt*4,0,1)),0,1);if(!want&&K<.004)K=0;
  u.r1055K.value=K;if(K<=0)return;stats.onFrames++;
@@ -155,6 +157,6 @@ function settingsLater(){settingsRow();try{queueMicrotask(settingsRow);}catch(_)
 try{if(typeof showSettings==='function'){const base=showSettings;showSettings=function(...a){const r=base.apply(this,a);try{settingsLater();}catch(e){fail(e);}return r;};}}catch(e){fail(e);}
 
 function dispose(){disposed=true;try{clearInterval(timer);}catch(_){}try{if(U)U.r1055K.value=0;}catch(_){}K=0;}
-window.__STORYWORLD_INK_WASH_R1055__=Object.freeze({revision:REV,storageKey:KEY,modes:MODES,zones:ZONES,styles:STYLES,GLSL,uniformsFor,prefs:()=>({...prefs}),defaultStyle:DEF_STYLE,set,wants,level,tone,inject,settingsRow,
+window.__STORYWORLD_INK_WASH_R1055__=Object.freeze({revision:REV,storageKey:KEY,modes:MODES,zones:ZONES,styles:STYLES,GLSL,uniformsFor,prefs:()=>({...prefs}),defaultStyle:DEF_STYLE,set,wants,level,tone,inject,patchNow,settingsRow,
  inspect:()=>({revision:REV,prefs:{...prefs},k:K,level:U?(U.r1055Lv.value>.5?'full':'paper'):null,stats:{...stats},lastError}),dispose});
 })();

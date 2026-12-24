@@ -78,6 +78,8 @@ const asked=new Set();let askedZone=null;
 function askZone(){const z=G(()=>room?.id,null);if(z!==askedZone){askedZone=z;asked.clear();}}
 function prefetch(){askZone();for(const path of warmList(heroKey())){if(asked.has(path))continue;asked.add(path);if(G(()=>typeof readyImage==='function'&&readyImage(path),null))continue;kstats.loads++;try{const a=typeof addImage==='function'?addImage(path):null;a?.promise?.catch?.(()=>{});}catch(e){kfail(e);}}}
 function warmTick(){try{wrapScene();wrapRender();save();if(!kitOn()||!roomy()||!P()||!storyLayer())return;if(G(()=>loading,false)){prefetch();return;}askZone();
+ /* R1714: 배운 목록을 다른 스레드에서 풀어 올려 주는 동안에는 여기서 주 스레드로 풀지 않는다(장당 21~46ms) */
+ if(G(()=>window.__STORYWORLD_DECODE_AHEAD_R1714__.active(),false))return;
  const r=G(()=>window.__STORYWORLD_PHASE1__?.controller?.state?.three,null),S=r?.commands;if(!S||typeof S.texture!=='function'||typeof S.release!=='function')return;
  if(S!==warmScene){warmScene=S;warmedZone=new Set();}zoneTick();const list=warmList(heroKey());if(!list.length)return;
  let budget=WARM_PX,n=0,loads=0;
