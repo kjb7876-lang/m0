@@ -97,7 +97,7 @@ def build(R,verbose=True,only=None):
     CL=[('idle',idle,TI,True),('walk',walk,TW,True),('turn',turn,TT,True),('atk1',a1,TA,False),('atk2',a2,TB,False),('cast',cast,TC,False),('hit',hit,TH,False),('death',d0,TD,False)]
     CL=[c for c in CL if not only or c[0] in only]
     out=H.author([(('Death' if n=='death' else n),f,d,l) for n,f,d,l in CL],verbose);out={n.lower():v for n,v in out.items()};LG={n.lower():v for n,v in H.LOG.items()};clips={}
-    wind=dict(walk=lambda t:V(0,1.2,-3.6));WD=lambda n:wind.get(n,lambda t:V(.5*math.sin(1.4*t),.25,-.7))
+    wind=dict(walk=lambda t:V(0,1.5,-4.8),idle=lambda t:V(.9*math.sin(2*math.pi*t/TI),.7,-2.5-.6*math.sin(2*math.pi*t/TI+.8)));WD=lambda n:wind.get(n,lambda t:V(.5*math.sin(1.4*t),.25,-.7))
     def pull(n):
         up=V(0,18.,-30.)
         if n=='walk':return lambda t,k:V(0,15.5,-34.),1.7

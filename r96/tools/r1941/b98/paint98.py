@@ -8,8 +8,8 @@ def ramp(l,stops):
 def hem(P,Y0,HB=.255):
     """밑단의 찢긴 선: 둘레 각마다 다른 깊이의 갈래. 돌려주는 값 > 0 이면 천이 남는다(미터)"""
     a=np.arctan2(P[...,0],-(P[...,2]+.02));s=a/np.pi*11.;i=np.floor(s).astype(int);f=s-i;R=np.random.RandomState(5).uniform(0,1,64)
-    d=R[i%64];tip=np.abs(f-(.35+.3*R[(i+17)%64]))/.65;d=d*d*(1+.6*(R[(i+31)%64]>.72))          # 갈래 끝은 길고 사이는 깊게 팬다
-    cut=(.030+.215*d)*tip**1.05+.030*np.abs(noise3(P*np.array([1,.25,1],np.float32),26.,3))+.012*np.abs(noise3(P,80.,4))
+    d=R[i%64];tip=np.abs(f-(.35+.3*R[(i+17)%64]))/.65;d=d**1.25*(1+.45*(R[(i+31)%64]>.72))          # 갈래 끝은 길고 사이는 깊게 팬다
+    cut=(.030+.300*d)*tip**1.05+.030*np.abs(noise3(P*np.array([1,.25,1],np.float32),26.,3))+.012*np.abs(noise3(P,80.,4))
     return P[...,1]-(Y0+cut)
 def lo(fn,P):
     q=fn(P[::2,::2]);return cv2.resize(q.astype(np.float32),(P.shape[1],P.shape[0]),interpolation=cv2.INTER_LINEAR)
@@ -30,7 +30,7 @@ def paint(m,im,L,sk,Y0,fold=None):
     # 가는 긁힘과 해진 올
     scr=sm(np.abs(noise3(P*np.array([1.,2.6,1.],np.float32),46.,61)),.0,.045);w*=(1-.15*(1-scr)*(l>.4)*(lab!=0)*sm(n1,-.05,.35))[...,None]
     if fold is not None:   # 주름 골은 어둡고 등은 밝다, 올은 세로로
-        k9=np.clip((.86-y)/.62,0,1)*(lab==0);f9=fold(P);w*=(1+k9*(.10*sm(f9,.1,.9)-.30*sm(-f9,-.05,.85))+.05*n3*k9)[...,None]
+        k9=np.clip((.99-y)/.50,0,1)*(lab==0);f9=fold(P);w*=(1+k9*(.10*sm(f9,.25,.9)-.80*sm(-f9,.0,.66))+.05*n3*k9)[...,None]*(1-k9[...,None]*sm(-f9,.02,.72)[...,None]*np.array([-.03,.02,.0],np.float32))
     w*=.93
     # ---- 분홍: 표식은 빛바랜 장미, 허리 병은 옅게 빛나는 분홍
     vial=(lab==4)|(lab==9);pk=cv2.GaussianBlur((pink&~vial&(lab!=2)).astype(np.float32),(0,0),1.)[...,None];w=w*(1-pk)+(np.array([150,92,92],np.float32)*(.55+.55*l[...,None])*(1-.45*sm(n2,.05,.5))[...,None])*pk

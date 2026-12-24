@@ -52,7 +52,7 @@ ds=(UV.max(1)-UV.min(1)).max(1);DARK=np.array([.70,.225]);UV=UV.copy();UV[ds>.15
 # ---------- 외투 주름: 아래로 갈수록 깊은 골 ----------
 def fold(p):
     a=np.arctan2(p[...,0],-(p[...,2]+.02));return .62*np.sin(9*a+1.7*np.sin(3*a+.8))+.38*np.sin(21*a+2.1*np.sin(5*a)+p[...,1]*4)
-cv=np.unique(F[L==0]);p=V[cv];k=np.clip((.86-p[:,1])/.62,0,1)**1.2;r=nz(p*V3(1,0,1)-V3(0,0,-.02));V[cv]=p+r*(fold(p)*k*.021)[:,None]
+cv=np.unique(F[L==0]);p=V[cv];k=np.clip((.86-p[:,1])/.62,0,1)**1.2;r=nz(p*V3(1,0,1)-V3(0,0,-.02));V[cv]=p+r*(fold(p)*k*.033)[:,None]
 if __name__=='__main__':
     o9=len(F)-MIR;os.path.exists('/tmp/s98/uv2.npz') and os.environ.get('NEWUV') and os.remove('/tmp/s98/uv2.npz');m=bake(V,F[:o9],UV[:o9],kit.normals(V,F),2048,'/tmp/s98/uv2.npz')
     im=np.asarray(Image.open('/tmp/mk9/tex/michaela-map.webp').convert('RGB'));rgb,al=paint(m,im,L,J,Y0,fold);png=np.dstack([rgb,al]);np.save('/tmp/s98/png.npy',png);Image.fromarray(rgb).resize((1000,1000)).save('/tmp/s98/out/map2.jpg',quality=88)
