@@ -66,6 +66,7 @@ EXTRA['r1410:swampTracker']='3d';// R1977 늪 뿌리 추적자 새 3D
 EXTRA['r1410:refusalMask']='3d';// R1978 치료거부의 가면 새 3D
 EXTRA['r1410:marketSuspect']='3d';// R1979 암시장의 수상한 자 새 3D
 EXTRA['r1410:drugCraver']='3d';// R1980 약을 갈망하는 자 새 3D
+EXTRA['r1410:webBoundGuard']='3d';// R1981 거미줄에 묶인 수호병 새 3D
 const TABLE=Object.assign({},EXTRA,typeof base.table89==='function'?base.table89():{},SUPERSEDE);
 const HAS3D=new Set(Object.keys(TABLE).filter(k=>TABLE[k]==='3d').map(k=>k.split(':')[0]));
 const zone=()=>{try{return typeof room==='object'&&room?String(room.id||''):'';}catch(_){return '';}};
