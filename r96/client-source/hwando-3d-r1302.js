@@ -377,15 +377,21 @@ const assetKey=value=>{try{return decodeURIComponent(new URL(String(value||''),d
 // drawHero 범위에는 방어막·오라·사몽 십자도 함께 들어온다. sourcePath가 실제 bodyPath와 같은 행을
 // 먼저 고르고, R350/R448의 몸 표지나 영웅 이름 경로만 보조로 쓴다. 모호하면 VFX를 지우지 않고 숨긴다.
 const nestedCommands=new WeakSet();
+const personaBody=c=>c.r1113===true&&c.r1113tint!==true;/* r1113tint = 색만 바꾼 이펙트 */
+const mainBody=bodies=>{const own=HERO==='persona'?bodies.filter(personaBody):[];return(own.length?own:bodies).reduce((a,c)=>commandArea(c)>commandArea(a)?c:a);};
 function heroCommands(commands,hint=null){const all=[];for(const c of commands)if(c?.kind==='image'&&c.owner?.kind==='hero'&&!c.owner.r350&&!c.owner.r945Clone&&!nestedCommands.has(c))all.push(c);if(!all.length)return all;let mine=all;
  const actorRows=(rows,owner)=>{const x=Number(owner?.x),y=Number(owner?.y);let at=rows;if(Number.isFinite(x+y)){const same=at.filter(c=>Math.hypot(Number(c.owner?.x)-x,Number(c.owner?.y)-y)<.002);if(same.length)at=same;}if(owner?.id!=null){const same=at.filter(c=>c.owner?.id===owner.id);if(same.length)at=same;}return at;};
  if(hint)mine=actorRows(mine,hint);
+ // R1787: 페르소나 몸은 R1113 이 바꿔 끼우며 r1113 표지를 남긴다. 렌더러를 감싸는 차례(R409 테두리·R1113)는 켤 때마다 달라,
+ //  테두리가 나중이면 경로가 덮여 이름으로 못 찾고 몸보다 큰 보호막 돔이 골라졌다(2D 몸이 3D 위에 남음). 표지는 차례와 상관없이 남는다.
+ //  다른 영웅은 테두리 경로 끝의 이름(hero:slayer …)으로 몸과 돔이 함께 빠지므로, 페르소나도 같은 배우의 테두리 친 그림을 함께 뺀다.
+ if(HERO==='persona'){const swapped=mine.filter(personaBody);if(swapped.length)return actorRows(mine.filter(c=>personaBody(c)||c.r409Outlined==='hero'),swapped[0].owner);}
  const exact=mine.filter(c=>c.owner.bodyPath&&assetKey(c.sourcePath)===assetKey(c.owner.bodyPath));if(exact.length)return actorRows(exact,exact[0].owner);
  const marked=mine.filter(c=>(c.spatialRole==='body'||c.r350Lifted)&&(c.mutable||String(c.sourcePath||'').includes(HERO)));if(marked.length)return actorRows(marked,marked[0].owner);
  const named=mine.filter(c=>c.mutable||String(c.sourcePath||'').includes(HERO));if(named.length)return actorRows(named,named[0].owner);
  // R1307: 페르소나 몸은 R1113 이 주소 없는 캔버스로 바꿔 끼우고 R409 테두리가 그 경로를 'r409:outline:hero:<번호>:…' 로 덮어
  //  이름·bodyPath 어느 쪽으로도 못 찾았다(3D 가 안 뜨고 2D 몸이 남음, CI SW-0025 persona 90초 대기). 테두리 친 영웅 몸 중 가장 큰 한 장만 몸으로 본다.
- const outlined=actorRows(mine.filter(c=>c.r409Outlined==='hero'),hint);return outlined.length?[outlined.reduce((a,c)=>commandArea(c)>commandArea(a)?c:a)]:outlined;}
+ let outlined=actorRows(mine.filter(c=>c.r409Outlined==='hero'),hint);const plain=outlined.filter(c=>c.r1113tint!==true);if(plain.length)outlined=plain;return outlined.length?[outlined.reduce((a,c)=>commandArea(c)>commandArea(a)?c:a)]:outlined;}
 let caught=null,heroDepth=0,heroWraps=0,heroGeneration=0;
 // 뒤에 로드된 영웅 모션 스크립트까지 모두 그린 뒤 첫 본체의 표시 좌표만 기억한다. 여기서 명령을 빼면
 // R350/R448이 몸 상자를 못 보고, 재귀 drawHero로 만든 R113/R945 분신까지 사라진다. 실제 제거는 render 직전에 한다.
@@ -786,7 +792,7 @@ function replaceLegacyShoulderOrb(c,p,id,s,viewMode){
   /^r101:aura-(?:back|front):/.test(String(c.owner.id));
 }
 function consume(r,commands,frame){if(!active()){caught=null;hide();return;}if(!ready||!Array.isArray(commands)){caught=null;hide();return;}attach(r);const pending=caught;caught=null;const heroImages=commands.filter(c=>c?.kind==='image'&&c.owner?.kind==='hero'),bodies=heroCommands(commands,pending?.owner),selected=new Set(bodies);stats.heroImgs+=heroImages.length;
- stats.lastHeroImages=heroImages.length;stats.lastBodies=bodies.length;stats.lastHeroFx=heroImages.filter(c=>!selected.has(c)).length;if(stats.lastHeroFx)stats.heroFxFrames++;if(!bodies.length){if(heroImages.length)stats.lastNoBody=heroImages.slice(0,8).map(c=>({sourcePath:String(c.sourcePath||''),bodyPath:String(c.owner?.bodyPath||''),spatialRole:c.spatialRole||null,r350Lifted:!!c.r350Lifted,mutable:!!c.mutable,alpha:c.style?.globalAlpha??1}));hide();return;}stats.lastNoBody=null;stats.bodyFrames++;const body=bodies.reduce((a,c)=>commandArea(c)>commandArea(a)?c:a);stats.lastBodyAlpha=Math.max(0,Math.min(1,body.style?.globalAlpha??1));const ghostKeys=new Set();for(const c of bodies)if(c.key!=null)for(const p of GHOST_PREFIX)ghostKeys.add(p+c.key);
+ stats.lastHeroImages=heroImages.length;stats.lastBodies=bodies.length;stats.lastHeroFx=heroImages.filter(c=>!selected.has(c)).length;if(stats.lastHeroFx)stats.heroFxFrames++;if(!bodies.length){if(heroImages.length)stats.lastNoBody=heroImages.slice(0,8).map(c=>({sourcePath:String(c.sourcePath||''),bodyPath:String(c.owner?.bodyPath||''),spatialRole:c.spatialRole||null,r350Lifted:!!c.r350Lifted,mutable:!!c.mutable,alpha:c.style?.globalAlpha??1}));hide();return;}stats.lastNoBody=null;stats.bodyFrames++;const body=mainBody(bodies);stats.lastBodyAlpha=Math.max(0,Math.min(1,body.style?.globalAlpha??1));const ghostKeys=new Set();for(const c of bodies)if(c.key!=null)for(const p of GHOST_PREFIX)ghostKeys.add(p+c.key);
  const now=Number.isFinite(frame?.time)?frame.time:(typeof time==='number'?time:0);let echo=null,copy=null,inkRows=[];try{if(basicEcho){echo=planSummon(group,frame,body,HERO,player,now);echo.nativeSlots=existingEchoSlots(commands,player,HERO,now);if(echo.nativeSlots.suppress)echo.suppressedToken=echo.token;if(echo.token!==echo.suppressedToken)copy=echoCommand(r,echo,bodies,HERO,now,frame,body.owner);}else resetSummon(group,true);if(HERO==='hwando'){
   const ink=inkContactCommands(r,frame,body,commands,player,now,copy);inkRows=ink.rows;if(echo)echo.inkContacts=ink.metrics;}
  }catch(e){fail(e);resetSummon(group);}
