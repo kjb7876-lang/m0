@@ -18107,7 +18107,12 @@
     "slayer-waves-r1812.js",
     "story-set-r1740-p3.js",
     "story-set-r1740-p4.js",
-    "tower-slayer-r1813.js"
+    "tower-slayer-r1813.js",
+    "assets/r1590/hando01-boss-signal-devourer.glb",
+    "assets/r1590/hando02-boss-core-carrier.glb",
+    "assets/r1590/hando03-boss-phantom-replica.glb",
+    "assets/r1590/hando03-boss-nightmare-king.glb",
+    "assets/r1590/murder01-boss-wrong-way-witness.glb"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -19182,5 +19187,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "d9715106aece04266e9df0b903cc906923220c74b9d2ef14144eb4b7d606ec03"
+  "runtimeManifestSHA256": "89cd9d3558a90d16a9e9a31b148cbce9cc4d8846ec5e0aad9de201c80767343e"
 }

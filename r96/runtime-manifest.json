@@ -34778,9 +34778,34 @@
       "sha256": "ee0d89f75b9bd0d4ef53fa6307f5d2bcc00ff1b40dabfdb80c85f9895f94a732"
     },
     {
+      "path": "assets/r1590/hando01-boss-signal-devourer.glb",
+      "bytes": 1280388,
+      "sha256": "dbd8315de473c259014854cd861b820565fceec2dad66f0929ebfacb69468501"
+    },
+    {
+      "path": "assets/r1590/hando02-boss-core-carrier.glb",
+      "bytes": 1339492,
+      "sha256": "4bc7ee8c57c443d97e1f771863a4c6d657a5c9e92af1cce62e6559d21f5418bc"
+    },
+    {
+      "path": "assets/r1590/hando03-boss-nightmare-king.glb",
+      "bytes": 1429800,
+      "sha256": "e1b4550d31f09971c81b909061fb7042d6ba6c68519ef18836cee1c22ae80dc9"
+    },
+    {
+      "path": "assets/r1590/hando03-boss-phantom-replica.glb",
+      "bytes": 1172280,
+      "sha256": "edb78759fb66c89b77db11da98b93306aae479aaafab5974124a88c314064993"
+    },
+    {
       "path": "assets/r1590/l301-boss-fallen-knight.glb",
       "bytes": 1416392,
       "sha256": "1d0b40bb79d50e1c1c10d33282ed1c538ba1c53dff84ab895475b8f026eaa98b"
+    },
+    {
+      "path": "assets/r1590/murder01-boss-wrong-way-witness.glb",
+      "bytes": 1543872,
+      "sha256": "19575fac99d11ae5c58b937be2968078eb22f621dfd38b3cd95c5e65beab3f54"
     },
     {
       "path": "assets/r1600/hunter-3d.glb",
@@ -90534,8 +90559,8 @@
     },
     {
       "path": "boss3d-kinds-d.js",
-      "bytes": 413,
-      "sha256": "8fa6009c2363ce9c7d44d51d413402960bf1673f6caf0c51ace8f5e91f94d1d0"
+      "bytes": 2117,
+      "sha256": "7f10d5bc435a3d21ff06b25a85cba830d40f345c826559c704aaf86ced048a5b"
     },
     {
       "path": "boss3d-kinds-e.js",
@@ -94488,8 +94513,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18897,
-  "totalBytes": 2556196237,
+  "fileCount": 18902,
+  "totalBytes": 2562963773,
   "webHTMLSha256": "98938c5a27bb698e86b49bd3122aeac4327814df10fc7ed9bbe776de44ddabce",
   "largest": [
     {
