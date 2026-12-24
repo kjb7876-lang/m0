@@ -238,7 +238,7 @@ function wellCore(cmds){let n=0;const groups=new Map();
 const HD=()=>G(()=>window.__STORYWORLD_HERO_DEFENSE_R720__,null);
 function allyOnly(){const p=pl();if(!p||p.hero===BASE)return false;return G(()=>HD()?.has?.('persona')===true,false);}
 const ALLY_ID=/^r561:|^r946:|^r102:|(^|:)lauren(:|$)/;
-function allyMark(c){if(!c)return false;const o=c.owner||{};if(o.kind==='enemy'||o.side==='enemy'||o.pxfSide==='enemy'||o.enemy===true)return false;const s=srcOf(c);return R102_LAUREN.test(s)||laurenArt(c)||LAUREN_FX.test(s)||ALLY_ID.test(String(o.id||''));}
+function allyMark(c){if(!c)return false;const o=c.owner||{},who=c.r720Hero||o.r720Hero;if(who&&who!=='persona')return false;/* R1788: 라우렌도 함께 배치했으면 라우렌 것이라 적힌 그림은 보랏빛 그대로 */if(o.kind==='enemy'||o.side==='enemy'||o.pxfSide==='enemy'||o.enemy===true)return false;const s=srcOf(c);return R102_LAUREN.test(s)||laurenArt(c)||LAUREN_FX.test(s)||ALLY_ID.test(String(o.id||''));}
 let allyPass=false;
 function processAlly(cmds){const part=cmds.filter(allyMark);if(!part.length)return 0;allyPass=true;let n=0;try{prewarm();bakeBudget=1;try{n+=skills(part);}catch(e){fail(e);}try{n+=tint(part);}catch(e){fail(e);}try{n+=vectors(part);}catch(e){fail(e);}}finally{allyPass=false;}stats.allyFx=(stats.allyFx||0)+n;return n;}
 function process(cmds){if(!Array.isArray(cmds))return 0;if(!formActive())return allyOnly()?processAlly(cmds):0;prewarm();bakeBudget=1;let n=0;try{drop(cmds);}catch(e){fail(e);}try{const sw=swapBody(cmds);if(sw){n++;n+=echoes(cmds,sw);n+=addGlow(cmds,sw);}}catch(e){fail(e);}try{n+=skills(cmds);}catch(e){fail(e);}try{n+=wellCore(cmds);}catch(e){fail(e);}try{n+=tint(cmds);}catch(e){fail(e);}try{n+=vectors(cmds);}catch(e){fail(e);}return n;}

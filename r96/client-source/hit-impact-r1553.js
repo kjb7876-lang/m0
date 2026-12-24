@@ -53,12 +53,14 @@ const JUICE=()=>window.__STORYWORLD_HIT_JUICE_R1560__;
 const large=e=>major(e)||(+e.combatProfile?.spriteRect?.height||1)*(+e.defScale||1)>1.35||G(()=>window.__STORYWORLD_HIT_CENTER_R259__.centreOf(e).w>actorHeight()*1.15,false);// 옆으로 긴 네 발 몹도 큰 몹
 // R1671: 부마다 멈칫·밀림의 결이 조금 다르다(.85~1.15). 값이 없으면 1 = 예전 그대로
 const FEEL=k=>{const v=G(()=>window.__STORYWORLD_STORY_TONE_R1671__.hit()[k],1);return fin(v)?clamp(v,.85,1.15):1;};
+// R1788: 배치 영웅(R720)의 탄은 몸 밖, 조종 영웅 차례에 맞는다 → 조각·먹 튐은 쏜 영웅에게서 멀어지는 쪽으로 튄다(밀림은 예전 그대로 조종 영웅 기준)
+function allyAim(e){const who=window.__STORYWORLD_ACTING_ALLY_R720__;if(!who||player.r720Ally)return null;const D=window.__STORYWORLD_HERO_DEFENSE_R720__,b=G(()=>D.bodies().find(v=>D.heroOf(v)===who),null);if(!b)return null;const x=e.x-b.x,y=e.y-b.y,d=Math.hypot(x,y);return d>1e-6&&Number.isFinite(d)?[x/d,y/d]:null;}
 let usual=0;// 영웅의 평소 한 방(느리게 따라가는 평균)
 function onHit(e,killed,source,dealt){const t=now(),p=player;stats.hits++;
  const own=!source||!source.r1157Summon&&source.friendly!==false,crit=own&&usual>0&&dealt>=usual*RULE.crit,basic=G(()=>window.__STORYWORLD_HIT_SYNC_R1552__.releasing(),false),heavy=own&&(!basic&&(p.skillAnim>0||p.ultimateAnim>0)||crit)||killed&&!!e.boss;
  if(own&&dealt>0)usual=usual>0?usual+(Math.min(dealt,usual*3)-usual)*.12:dealt;
  let dx=e.x-p.x,dy=e.y-p.y;const d=Math.hypot(dx,dy),aim=d>1e-6&&Number.isFinite(d);if(aim){dx/=d;dy/=d;}
- if(own)CLUTCH()?.hit?.(heavy,killed&&!!e.boss);const J=JUICE();if(J){if(aim)J.onHit(e,{heavy,killed,own,dx,dy});}
+ if(own)CLUTCH()?.hit?.(heavy,killed&&!!e.boss);const J=JUICE();if(J){const v=allyAim(e)||(aim?[dx,dy]:null);if(v)J.onHit(e,{heavy,killed,own,dx:v[0],dy:v[1]});}
  if(!J?.camera()){if(own&&(p.skillAnim>0||p.ultimateAnim>0))shakeCamera(4);else if(killed&&e.boss)shakeCamera(6);}
  if(killed){live.delete(e);return;}
  const s=S.get(e);if(s&&t>=s.at&&t-s.at<RULE.gap&&(s.heavy||!heavy))return;
@@ -154,8 +156,10 @@ function wrapDraw(base){const w=function(...a){let z=0;
 // ── 영웅 발밑 그림자 한 겹 더 ──
 let inHero=0;
 // 내딛기는 영웅 몸을 그리는 동안만 자리를 옮긴다: 화면 전체를 그리는 동안 옮기면 분신·소환 자리까지 따라 움직인다(SW-0027 '시전자는 제자리' 검사가 잡음)
-function wrapHero(base0){const base=function(...a){let o=null;const p=G(()=>player,null),x=p?.x,y=p?.y;try{if(p&&started&&!loading)o=lungeOffset();}catch(e){fail(e);}
-  if(!o)return base0.apply(this,a);p.x=x+o[0];p.y=y+o[1];stats.lunges++;try{return base0.apply(this,a);}finally{p.x=x;p.y=y;}};
+// R1788: 배치·소환 영웅(r720Ally)도 player 를 바꿔 끼우고 같은 drawHero 로 그린다 → 조종 영웅이 때릴 때마다 모두 함께 미끄러지던 것. 조종 영웅만 내딛고, 얼마나 내딛었는지는 lunged() 로 알린다(R1336 이 내 몸을 자리로 찾는다).
+let lunged=null,heroDepth=0;
+function wrapHero(base0){const base=function(...a){let o=null;const p=G(()=>player,null),x=p?.x,y=p?.y;if(p?.r720Ally===true)return base0.apply(this,a);try{if(p&&started&&!loading)o=lungeOffset();}catch(e){fail(e);}if(!heroDepth)lunged=o;/* 안쪽에서 다시 부르는 분신 그리기는 알리지 않는다 */
+  heroDepth++;try{if(!o)return base0.apply(this,a);p.x=x+o[0];p.y=y+o[1];stats.lunges++;try{return base0.apply(this,a);}finally{p.x=x;p.y=y;}}finally{heroDepth--;}};
  for(const k of Object.keys(base0))try{base[k]=base0[k];}catch(_){}
  const w=function(...a){if(inHero||!on('ground')||typeof shadow!=='function')return base.apply(this,a);inHero++;const s0=shadow;let done=false;
   const mine=function(x,y,r,opt,...q){const out=s0.call(this,x,y,r,opt,...q);if(!done&&fin(x)&&fin(y)){done=true;try{s0.call(this,x,y,r,{...(opt||{}),scale:(+opt?.scale||1)*1.3,alpha:.85});stats.shadows++;}catch(e){fail(e);}}return out;};
@@ -178,6 +182,7 @@ function install(){if(installed||typeof hitEnemy!=='function'||typeof tick!=='fu
 if(typeof document!=='undefined'&&document.readyState==='complete')install();else if(typeof addEventListener==='function')addEventListener('load',()=>{try{install();}catch(e){fail(e);}},{once:true});
 window.__STORYWORLD_HIT_IMPACT_R1553__=Object.freeze({revision:REV,RULE,install,edge,edgeWants:e=>!!edgeOf(e),
  set:(v={})=>{if(typeof v==='boolean')v={on:v};for(const k in DEF)if(typeof v[k]==='boolean')prefs[k]=v[k];try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return {...prefs};},
+ lunged:()=>lunged&&lunged.slice(),
  pure:Object.freeze({shakeAt,recoilAt,pushAt,whiteAt,flashMix,lungeAt,camAt,enemyId}),state:e=>{const s=S.get(e);return s?{...s,room:undefined}:null;},
  inspect:()=>({revision:REV,prefs:{...prefs},installed,live:live.size,cam:{...cam},zoom:zk,stats:{...stats},lastError})});
 })();
