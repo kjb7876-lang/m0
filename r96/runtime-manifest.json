@@ -34799,8 +34799,8 @@
     },
     {
       "path": "assets/r1590/u203-boss-controller.glb",
-      "bytes": 970204,
-      "sha256": "a8058a45e9bab54179b8b309474c387f68ff79148acbc7354a6ff0dabcfbdfb1"
+      "bytes": 973008,
+      "sha256": "60064bf488d87a902d658afd023d065b799f9aec1a9994c3991408011fc476d1"
     },
     {
       "path": "assets/r1590/u203-boss-gate-frame.glb",
@@ -89284,8 +89284,8 @@
     },
     {
       "path": "boss3d-atelier-r1590.js",
-      "bytes": 117344,
-      "sha256": "029d88a12cca162939136f4185ba87c538c07702ecebbe3f53aad2798d030c58"
+      "bytes": 117591,
+      "sha256": "12fdac5849ca9e8a5adfab2a04497f67d4ada14a85cc1ada89bb75e7e6d902d9"
     },
     {
       "path": "boss3d-kinds-a.js",
@@ -89299,8 +89299,8 @@
     },
     {
       "path": "boss3d-kinds-c.js",
-      "bytes": 3162,
-      "sha256": "9506b348a24f48fb4667d1d3480c27c0b6021556b8436788a51adc3bb85f73cd"
+      "bytes": 3171,
+      "sha256": "0731260e1b83f0af3939d23a2b26408bc321b49c4bd6066a0d2ef6357650d802"
     },
     {
       "path": "boss3d-kinds-d.js",
@@ -93214,7 +93214,7 @@
     }
   ],
   "fileCount": 18642,
-  "totalBytes": 2536427292,
+  "totalBytes": 2536430352,
   "webHTMLSha256": "6e3dea910d707968883cba7259e91cab08a8d78eb5e7e640879f7ac5059a2a35",
   "largest": [
     {
