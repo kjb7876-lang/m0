@@ -7,8 +7,16 @@ cv2.setNumThreads(1)
 from joints import V as JV
 import os,math
 PIC={};LAB={}
+# 머리 빛: 정수리의 흰 윤은 낮추고(작게 보면 벗어진 머리로 읽힌다) 얼굴 아래와 두 눈의 보라는 올린다. (정수리 가운데, 너비·높이, 두 눈, 턱)
+TONE=dict(S=((437,60),(44,30),((440,90),(463,90)),(452,113)),SR=((371,127),(46,26),((360,163),(384,164)),(372,184)),SA=((519,148),(40,30),((509,187),(533,189)),(521,210)),P=((468,254),(46,34),((457,292),(482,292)),(470,318)),B=((381,121),(36,28),(),None))
+def tone(v,a):
+    c,r,ey,ch=TONE[v];a=a.copy();y,x=np.mgrid[:a.shape[0],:a.shape[1]].astype(np.float32);g=lambda q,rx,ry:np.exp(-(((x-q[0])/rx)**2+((y-q[1])/ry)**2))
+    rgb=a[...,:3].astype(np.float32);lum=rgb@np.array((.299,.587,.114),np.float32);t=np.clip((lum-70)/110,0,1);rgb*=(1-(.27+.15*t)*np.minimum(1,1.25*g(c,*r)))[...,None]*np.array((1.0,.985,1.04),np.float32)**np.minimum(1,1.25*g(c,*r))[...,None]
+    if ch:w=g(ch,13,16)[...,None];rgb=rgb*(1+.75*w)+np.array((13,8,21),np.float32)*w
+    for e in ey:w=g(e,6.5,4.2)[...,None];rgb=rgb*(1+.45*w)+np.array((66,20,104),np.float32)*w
+    a[...,:3]=np.clip(rgb,0,255);return a
 def pic(v):
-    if v not in PIC:PIC[v]=SG.art(v)
+    if v not in PIC:PIC[v]=tone(v,SG.art(v))
     return PIC[v]
 MOVE=dict(S=[('hairL','armL',[(353,97),(359,97),(367,104),(377,109),(388,118),(397,131),(392,134),(386,129),(370,120),(340,121),(334,125),(331,131),(322,137),(316,133),(318,119),(328,117),(345,115),(352,111)]),('hairL','armL',[(299,142),(320,144),(317,176),(306,175),(304,160),(299,150)]),('head','armL',[(391,123),(398,130),(405,144),(411,159),(403,162),(396,142),(390,131)])])      # 머리카락 조각에 딸려 온 어깨 갑옷 테는 어깨로
 def lab(v,n):
@@ -77,7 +85,7 @@ os.makedirs(OUT9+'/cache',exist_ok=True);CODE=open(HERE9+'/../r1592/piece.py','r
 def one(q):
     v,n=q;L,k=table(v)[n];k={**k,**EDIT.get((v,n),{})};fn=k.get('clean');src=''
     if callable(fn):import inspect;src=inspect.getsource(fn)
-    mv=[m for m in MOVE.get(v,()) if m[0] in L or m[1] in L];h=hashlib.md5(CODE+repr(('fc1',v,n,L,sorted((a,b if not callable(b) else src) for a,b in k.items()),SG.ALL[v],os.path.getmtime(ART9+f'/{v}.png'))+((mv,) if mv else ())).encode()).hexdigest();f=OUT9+f'/cache/{n}_{v}_{h[:12]}.pkl'
+    mv=[m for m in MOVE.get(v,()) if m[0] in L or m[1] in L];h=hashlib.md5(CODE+repr(('fc2',v,n,L,sorted((a,b if not callable(b) else src) for a,b in k.items()),SG.ALL[v],os.path.getmtime(ART9+f'/{v}.png'))+((mv,) if mv else ())).encode()).hexdigest();f=OUT9+f'/cache/{n}_{v}_{h[:12]}.pkl'
     if os.path.exists(f):return f'{n}_{v}',pickle.load(open(f,'rb'))
     p=get(v,n);pickle.dump(p,open(f,'wb'));return f'{n}_{v}',p
 def need(q):return f'{q[1]}_{q[0]}' not in DROP
