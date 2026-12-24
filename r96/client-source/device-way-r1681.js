@@ -1,6 +1,6 @@
-/* R1681 길 위의 장치 66곳이 저마다 다른 일을 한다 — 장치(R1674·R1677)를 풀었을 때 적에게 일어나는 모습 아홉 가지와, 그 장치의 그림에서 떨어져 나오는 조각.
+/* R1681 길 위의 장치 67곳이 저마다 다른 일을 한다 — 장치(R1674·R1677)를 풀었을 때 적에게 일어나는 모습 아홉 가지와, 그 장치의 그림에서 떨어져 나오는 조각.
  * 사용자 2026-12-23 "지역·맵마다 고유한 공간 문법(… 환경 기믹 …)이 전투 선택지를 실제로 바꾸도록", 2026-12-24 "모든서사에피소드에맞게 맵과 전투연출및 기믹도 알아서적용".
- *  예전에는 66곳이 멎음·풀림·꾐 셋만 나눠 써서, 불을 꺼도 기둥을 무너뜨려도 적은 똑같이 서 있기만 했다.
+ *  예전에는 67곳이 멎음·풀림·꾐 셋만 나눠 써서, 불을 꺼도 기둥을 무너뜨려도 적은 똑같이 서 있기만 했다.
  *  · 갈래와 힘은 그대로다: hold 3.5초 동안 치지 못함 · calm 집결 전까지 먼저 덤비지 않음 · lure 8초 동안 장치로 몰림. 체력·피해·속도·쿨다운 값은 쓰지 않고 보스·중간보스에게는 듣지 않는다.
  *  · 갈래 안에서 모습이 갈린다.
  *      hold: still 멎음(시간·인형) · grope 눈멂(불·감시가 꺼져 더듬더듬 헤맴) · topple 밀려남(무너지는 것에 밀려 비틀거림) · snare 엉킴(실·금·고리에 한데 묶임) · retreat 물러섬(신호·빗장·이름 앞에서 뒷걸음)
@@ -25,7 +25,7 @@ const R=(way,stuff,soft=0)=>Object.freeze({way,stuff,soft:!!soft});
 const rows=Object.freeze({
  dist00:R('turn','wood'),dist01:R('noise','bone',1),dist02:R('part','flesh'),dist03:R('still','iron'),dist04:R('retreat','wood',1),dist05:R('grope','fire',1),dist06:R('stray','stone'),
  ep1a09b:R('topple','stone',1),ep1a11:R('grope','bone'),
- ep1b01:R('still','stone'),ep1b02:R('part','cloth'),ep1b03:R('noise','glass'),ep1b04:R('snare','iron',1),ep1b05:R('still','wood'),ep1b06b:R('turn','snow'),ep1b07:R('stray','fire',1),ep1b08:R('turn','stone'),ep1b09:R('grope','snow'),
+ ep1b01:R('still','stone'),ep1b02:R('part','cloth'),ep1b03:R('noise','glass'),ep1b04:R('snare','iron',1),ep1b05:R('still','wood'),ep1b06:R('noise','coin',1),ep1b06b:R('turn','snow'),ep1b07:R('stray','fire',1),ep1b08:R('turn','stone'),ep1b09:R('grope','snow'),
  u201:R('retreat','stone'),u202:R('turn','wire',1),u204:R('still','iron'),u205:R('grope','wire',1),u206:R('stray','iron'),u203:R('part','glass',1),
  kair01:R('topple','iron',1),kair04:R('turn','sand',1),kair05:R('still','wood',1),kair06:R('snare','iron',1),kair07:R('stray','fire',1),kair08:R('turn','stone'),kair09:R('grope','stone'),kair10:R('part','wire'),
  murder01:R('retreat','wire',1),murder02:R('part','wire',1),murder04:R('noise','iron',1),murder03:R('turn','iron'),
@@ -114,20 +114,22 @@ function wrapEnemy(){if(typeof drawEnemy!=='function')return;const base=drawEnem
  for(const k of Object.keys(base))try{w[k]=base[k];}catch(_){}drawEnemy=w;}
 
 // ── 보이는 것: 조각과 먼지 ──
-const HITS=Object.freeze({wood:'r544Hit_body',bone:'r544Hit_body',cloth:'r544Hit_body',iron:'r544Hit_machine',wire:'r544Hit_machine',stone:'r544Hit_body',sand:'r544Hit_body',glass:'r544Hit_glass',snow:'r544Hit_glass',flesh:'r544Hit_slime',fire:'r544Hit_body'});
-const ENDS=Object.freeze({wood:'r542Crush',bone:'r542Crush',cloth:'r542Crush',iron:'r544Death_machine',wire:'r544Death_machine',stone:'r542Crush',sand:'r542Crush',glass:'r544Death_glass',snow:'r544Death_glass',flesh:'r544Death_slime',fire:'r544Death_spirit'});
+const HITS=Object.freeze({wood:'r544Hit_body',bone:'r544Hit_body',cloth:'r544Hit_body',iron:'r544Hit_machine',wire:'r544Hit_machine',stone:'r544Hit_body',sand:'r544Hit_body',glass:'r544Hit_glass',snow:'r544Hit_glass',flesh:'r544Hit_slime',fire:'r544Hit_body',coin:'r955Hit_foxcoin'});
+const ENDS=Object.freeze({wood:'r542Crush',bone:'r542Crush',cloth:'r542Crush',iron:'r544Death_machine',wire:'r544Death_machine',stone:'r542Crush',sand:'r542Crush',glass:'r544Death_glass',snow:'r544Death_glass',flesh:'r544Death_slime',fire:'r544Death_spirit',coin:'r955Die_foxcoin'});
 /* 있던 프레임 시트. wide 는 장치 키의 배수, up 은 밑동에서 띄운 높이(장치 키의 배수) */
 const DUST={path:'assets/r1359/death-ash-boss-16.webp',cell:256,cols:16,n:16,fps:17,wide:2.1,up:.28,alpha:.75},SMOKE={path:'assets/r108/eden/smoke.webp',cell:256,cols:4,n:16,fps:11,wide:1.35,up:.62,alpha:.5,filter:'brightness(0.42) saturate(0.3)'},EMBER={path:'assets/r1152/e-ember.webp',cell:256,cols:6,n:6,fps:7,wide:1.1,up:.6,alpha:.95};
-const PUFF=Object.freeze({wood:[{...DUST,filter:'brightness(0.85) saturate(1.2)'}],bone:[{...DUST,filter:'brightness(1.25) saturate(0.6)'}],stone:[DUST],iron:[{...DUST,alpha:.5}],wire:[{...SMOKE,wide:1,alpha:.4}],glass:[],cloth:[{...DUST,alpha:.55}],flesh:[],snow:[{...DUST,filter:'brightness(1.9) saturate(0)',alpha:.85}],sand:[{...DUST,filter:'brightness(1.15) saturate(1.7)'}],fire:[SMOKE,EMBER]});
+const PUFF=Object.freeze({wood:[{...DUST,filter:'brightness(0.85) saturate(1.2)'}],bone:[{...DUST,filter:'brightness(1.25) saturate(0.6)'}],stone:[DUST],iron:[{...DUST,alpha:.5}],wire:[{...SMOKE,wide:1,alpha:.4}],glass:[],cloth:[{...DUST,alpha:.55}],flesh:[],snow:[{...DUST,filter:'brightness(1.9) saturate(0)',alpha:.85}],sand:[{...DUST,filter:'brightness(1.15) saturate(1.7)'}],fire:[SMOKE,EMBER],coin:[]});
 const POOL=40,BIG=Object.freeze([.24,.21,.18,.16,.14,.12,.1,.09]);/* 칸마다 다른 조각 크기(장치 키의 배수). 만드는 스크립트의 SIZE 와 같다 */
+/* 동전은 부서진 조각이 아니라 그대로 한 닢씩이다: 칸마다 같은 크기(장치 키의 배수), 기운 접시 자리(across·up, 장치 키의 배수)에서 쏟아지고 마지막에 한꺼번에 쏟긴다 */
+const COIN=Object.freeze({big:.1,across:.3,up:.2,hit:7,end:28});
 const FEW=5,MANY=16,fxOf=()=>({type:'r1681Pieces',r720Shared:true,x:0,y:0,age:0,life:2.6,alpha:1});
 const pool=Array.from({length:POOL},()=>({on:false}));let fxRow=null,home=null,puffs=[],asked=null,next=0;
 const reduced=()=>G(()=>!!settings.reducedMotion,false),lean=()=>G(()=>!!settings.lowFx,false);
 function warm(id){const q=rowOf(id);if(!q||!prefs.on||typeof addImage!=='function')return;for(const p of [ATLAS,...PUFF[q.stuff].map(v=>v.path)])if(!G(()=>readyImage(p)?.image,null))addImage(p,'fx');}
 /* 한 번 친 것. p 장치(조형물), end 풀리는 타격, h 영웅. 소리를 냈으면 true */
-function strike(id,p,end,h){try{const q=rowOf(id);if(!prefs.on||!q||!p)return false;const burst=end&&!q.soft,name=(end&&(burst||q.stuff==='wire'||q.stuff==='fire')?ENDS:HITS)[q.stuff],heard=G(()=>soundProfiles[name]?.length>0,false);if(heard&&typeof sound==='function')sound(name);
-  if(!reduced()){const row=Object.keys(rows).indexOf(keyOf(id)),t=T(),tall=Math.max(40,+p.height||90),n=Math.ceil((burst?MANY:end?FEW+2:FEW)*(lean()?.5:1)),dx=h?(p.x-h.x)-(p.y-h.y):0,dy=h?((p.x-h.x)+(p.y-h.y))*.5:0,d=Math.hypot(dx,dy),ax=d>.05?dx/d:0;
-   for(let i=0;i<n;i++){const c=pool[next];next=(next+1)%POOL;const f=rnd(),s=burst?1:.62;Object.assign(c,{on:true,at:t,row,cell:(burst?i:3+i)%COLS,tall,x:p.x,y:p.y,ox:(f-.5)*tall*.5,oy:-tall*(.18+.62*rnd()),vx:(ax*.55+(f-.5)*2.1)*tall*(burst?1.25:.9),vy:-tall*(.7+1.35*rnd())*(burst?1:.75),gy:tall*(.02+.09*rnd()),a:rnd()*TAU,spin:(rnd()-.5)*15,life:burst?1.7+.8*rnd():.75+.35*rnd(),size:s,hop:0,last:t});stats.pieces++;}
+function strike(id,p,end,h){try{const q=rowOf(id);if(!prefs.on||!q||!p)return false;const burst=end&&!q.soft,purse=q.stuff==='coin',name=(end&&(burst||purse||q.stuff==='wire'||q.stuff==='fire')?ENDS:HITS)[q.stuff],heard=G(()=>soundProfiles[name]?.length>0,false);if(heard&&typeof sound==='function')sound(name);
+  if(!reduced()){const row=Object.keys(rows).indexOf(keyOf(id)),t=T(),tall=Math.max(40,+p.height||90),n=Math.ceil((purse?end?COIN.end:COIN.hit:burst?MANY:end?FEW+2:FEW)*(lean()?.5:1)),dx=h?(p.x-h.x)-(p.y-h.y):0,dy=h?((p.x-h.x)+(p.y-h.y))*.5:0,d=Math.hypot(dx,dy),ax=d>.05?dx/d:0;
+   for(let i=0;i<n;i++){const c=pool[next];next=(next+1)%POOL;const f=rnd(),s=burst?1:.62;Object.assign(c,{on:true,at:t,row,cell:(burst||purse?i:3+i)%COLS,big:purse?COIN.big:0,tall,x:p.x,y:p.y,ox:(f-.5)*tall*.5,oy:-tall*(.18+.62*rnd()),vx:(ax*.55+(f-.5)*2.1)*tall*(burst?1.25:.9),vy:-tall*(.7+1.35*rnd())*(burst?1:.75),gy:tall*(.02+.09*rnd()),a:rnd()*TAU,spin:(rnd()-.5)*15,life:burst?1.7+.8*rnd():.75+.35*rnd(),size:s,hop:0,last:t});if(purse)Object.assign(c,{ox:(COIN.across+(f-.5)*.24)*tall,oy:-COIN.up*tall*(1+.35*rnd()),size:1});stats.pieces++;}
    if(end){puffs=PUFF[q.stuff].filter(v=>burst||v.path!==DUST.path).map(v=>({v,at:t,x:p.x,y:p.y,tall}));stats.puffs+=puffs.length;}
    fxRow=fxOf();fxRow.x=p.x;fxRow.y=p.y;fxRow.prop='prop:'+p.id;home=G(()=>room,null);if(typeof effects!=='undefined'&&Array.isArray(effects))effects.push(fxRow);}
   return heard;}catch(e){fail(e);return false;}}
@@ -136,7 +138,7 @@ function settle(c,t){let dt=clamp(t-c.last,0,.8);/* 느린 기기에서도 공�
 function paintPuffs(){const g=ctx,t=T(),z=scaleOf();
  for(const p of puffs){const f=Math.floor((t-p.at)*p.v.fps),pic=f>=0&&f<p.v.n?G(()=>readyImage(p.v.path)?.image,null):null;if(!pic)continue;const q=project(p.x,p.y),w=p.tall*p.v.wide*z;g.save();g.globalAlpha=p.v.alpha;if(p.v.filter)g.filter=p.v.filter;g.drawImage(pic,(f%p.v.cols)*p.v.cell,Math.floor(f/p.v.cols)*p.v.cell,p.v.cell,p.v.cell,q.x-w/2,q.y-p.tall*p.v.up*z-w/2,w,w);g.restore();}}
 function paintBits(list,s){const g=ctx,t=T(),z=scaleOf(),im=G(()=>readyImage(ATLAS)?.image,null);if(!im)return;const q=project(s.x,s.y),u=project(s.x+1,s.y),v=project(s.x,s.y+1),ux=u.x-q.x,uy=u.y-q.y,vx=v.x-q.x,vy=v.y-q.y,det=ux*vy-uy*vx;let n=0;
- for(let i=0;i<pool.length;i++){const c=pool[i];if(!c.on)continue;const age=t-c.at;if(!(age>=0&&age<c.life)){c.on=false;continue;}settle(c,t);const w=c.tall*BIG[c.cell]*c.size*z*1.12,a=clamp((c.life-age)/.5,0,1)*.96;if(!(a>.01))continue;const from=list?list.length:0;
+ for(let i=0;i<pool.length;i++){const c=pool[i];if(!c.on)continue;const age=t-c.at;if(!(age>=0&&age<c.life)){c.on=false;continue;}settle(c,t);const w=c.tall*(c.big||BIG[c.cell])*c.size*z*1.12,a=clamp((c.life-age)/.5,0,1)*.96;if(!(a>.01))continue;const from=list?list.length:0;
   g.save();g.globalAlpha=a;g.translate(q.x+c.ox*z,q.y+c.oy*z);g.rotate(c.a);g.drawImage(im,c.cell*CELL,c.row*CELL,CELL,CELL,-w/2,-w/2,w,w);g.restore();if(!list)continue;
   const dx=c.ox*z,dy=c.gy*z+w/2+2,ok=Math.abs(det)>1e-6;/* 떨어질 자리(그림 아래 끝)를 바닥 좌표로 */const owner={...BIT_OWNER,id:'r1681:piece:'+i,x:s.x+(ok?(dx*vy-dy*vx)/det:0),y:s.y+(ok?(ux*dy-uy*dx)/det:0)};
   for(let j=from;j<list.length;j++){const k=list[j];if(!k||typeof k!=='object')continue;k.owner=owner;if(fin(s.order))k.order=s.order+(++n)*1e-4;if(s.tone)k.style={...k.style,filter:s.tone};}}}

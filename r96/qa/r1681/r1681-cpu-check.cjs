@@ -1,4 +1,4 @@
-// R1681 길 위의 장치 66곳이 저마다 다른 일을 한다 — CPU 검사(화면 검증 아님). 진짜 엔진으로 도는 검사는 r1681-play-check.cjs.
+// R1681 길 위의 장치 67곳이 저마다 다른 일을 한다 — CPU 검사(화면 검증 아님). 진짜 엔진으로 도는 검사는 r1681-play-check.cjs.
 //  사용자 2026-12-23 "지역·맵마다 고유한 공간 문법(… 환경 기믹 …)이 전투 선택지를 실제로 바꾸도록", 12-24 "모든서사에피소드에맞게 맵과 전투연출및 기믹도 알아서적용".
 //  갈래(hold·calm·lure)와 길이(3.5초·집결까지·8초)는 그대로다. 갈래 안에서 일어나는 모습이 아홉 가지로 갈린다.
 const fs=require('fs'),path=require('path'),crypto=require('crypto');
@@ -31,11 +31,11 @@ const stuck=g=>g.all().filter(e=>e.spawnState==='active'&&g.run(`blocked(${e.x},
 if(src){const g0=world({before:BEFORE,scripts:[DS,WAY,PRESS,NAV,NODE]}),A=g0.w.window.__STORYWORLD_DEVICE_WAY_R1681__,S=g0.w.window.__STORYWORLD_REGION_SCORE_R1670__.zones,D=g0.w.window.__STORYWORLD_DREAM_SCORE_R1677__.nodes;
  // ───────── ① 표 ─────────
  const HOLD=['still','grope','topple','snare','retreat'],CALM=['turn','stray','part'],story=Object.keys(S).filter(k=>S[k].node),dream=Object.keys(D),eff=k=>(S[k]?.node||D[k]).effect,way=k=>A.rows[k]?.way;
- ok('장치 66곳 모두에 할 일의 결과가 적혀 있고, 없는 지역은 적지 않았다',Object.keys(A.rows).sort().join()===[...story,...dream].sort().join(),Object.keys(A.rows).length);
+ ok('장치 67곳 모두에 할 일의 결과가 적혀 있고, 없는 지역은 적지 않았다',Object.keys(A.rows).sort().join()===[...story,...dream].sort().join(),Object.keys(A.rows).length);
  ok('결과는 그 장치의 갈래(멎음·풀림·꾐) 안에 있다',[...story,...dream].every(k=>(eff(k)==='hold'?HOLD:eff(k)==='calm'?CALM:['noise']).includes(way(k))),[...story,...dream].filter(k=>!(eff(k)==='hold'?HOLD:eff(k)==='calm'?CALM:['noise']).includes(way(k))));
- {const c={};for(const k of [...story,...dream])c[way(k)]=(c[way(k)]||0)+1;ok('아홉 가지가 모두 쓰이고, 한 가지가 넷 중 하나를 넘지 않는다',[...HOLD,...CALM,'noise'].every(w=>c[w]>=4)&&Math.max(...Object.values(c))<=66/4,c);}
+ {const c={};for(const k of [...story,...dream])c[way(k)]=(c[way(k)]||0)+1;ok('아홉 가지가 모두 쓰이고, 한 가지가 넷 중 하나를 넘지 않는다',[...HOLD,...CALM,'noise'].every(w=>c[w]>=4)&&Math.max(...Object.values(c))<=67/4,c);}
  for(const [n,l] of [['본편',story],['꿈',dream]])ok(`${n}: 이어지는 두 장치는 서로 다른 일을 한다`,l.every((k,i)=>!i||way(k)!==way(l[i-1])),l.filter((k,i)=>i&&way(k)===way(l[i-1])));
- {const STUFF=['wood','bone','iron','stone','fire','glass','snow','wire','cloth','flesh','sand'];ok('재질이 모두 적혀 있고 여섯 가지 넘게 쓰인다',Object.values(A.rows).every(q=>STUFF.includes(q.stuff))&&new Set(Object.values(A.rows).map(q=>q.stuff)).size>=6,Object.entries(A.rows).filter(([,q])=>!STUFF.includes(q.stuff)));}
+ {const STUFF=['wood','bone','iron','stone','fire','glass','snow','wire','cloth','flesh','sand','coin'];ok('재질이 모두 적혀 있고 여섯 가지 넘게 쓰인다',Object.values(A.rows).every(q=>STUFF.includes(q.stuff))&&new Set(Object.values(A.rows).map(q=>q.stuff)).size>=6,Object.entries(A.rows).filter(([,q])=>!STUFF.includes(q.stuff)));}
  // ───────── ② 안내 글 ─────────
  {const T=[...HOLD,...CALM,'noise'].map(w=>A.say(w,false)),V=HOLD.map(w=>A.say(w,true));ok('안내 글: 아홉 가지가 서로 다르고 40자를 넘지 않는다',new Set(T).size===9&&T.every(t=>typeof t==='string'&&t.length>=10&&t.length<=40),T);ok('안내 글: 다음에 만날 적에게 미뤄질 때도 무엇이 일어날지 알려 준다',new Set(V).size===5&&V.every(t=>/^다음에 만날 적들/.test(t)&&t.length<=40),V);
   const s=spell('dist05');ok('안내 글: 화면에 뜨는 글이 그 지역의 결과와 맞는다',s.g.calls().toast.length===1&&s.g.calls().toast[0]===A.say('grope',false),s.g.calls().toast);}
@@ -96,7 +96,7 @@ if(src){const g0=world({before:BEFORE,scripts:[DS,WAY,PRESS,NAV,NODE]}),A=g0.w.w
   ok('조각의 색은 그 지역에서 장치에 걸린 색과 같다(어두운 방에서 조각만 하얗게 뜨지 않는다)',bits.every(c=>c.f==='brightness(0.7) saturate(0.5)'),bits[0]);
   const m=rec(true).filter(c=>c.src===ATLAS);ok('경계: 장치가 화면 밖이라 안 그려졌으면 조각은 몸보다 뒤에 깔린다',m.length>=8&&m.every(c=>c.order<0||c.order<1),m.map(c=>c.order).slice(0,4));}
  // 부수지 않는 장치(관 닫기·신호 누르기·이름 적기…)는 부서지듯 터지지 않는다: 쓴 뒤 그림이 멀쩡하기 때문이다
- {const act=z=>(S[z]?.node||D[z]||D['sz115-'+z])?.act,BREAK=/깨기|부수기|베기|무너뜨리기|찢기|끊기|넘어뜨리기|걷어 내기|떼어 내기|뽑기|털기/,all=Object.keys(A.rows),none=all.filter(z=>!act(z));ok('66곳의 하는 일을 모두 읽는다',!none.length,none);
+ {const act=z=>(S[z]?.node||D[z]||D['sz115-'+z])?.act,BREAK=/깨기|부수기|베기|무너뜨리기|찢기|끊기|넘어뜨리기|걷어 내기|떼어 내기|뽑기|털기/,all=Object.keys(A.rows),none=all.filter(z=>!act(z));ok('67곳의 하는 일을 모두 읽는다',!none.length,none);
   const off=all.filter(z=>!!A.rows[z].soft===BREAK.test(act(z)||''));ok('부수는 장치만 부서지는 장치로 적혀 있다',!off.length,off.map(z=>[z,act(z),A.rows[z].soft]));
   const end=z=>{const g=G(z),p=g.dev();g.hero(p.x+.8,p.y);g.hit(2);g.go(1.6);const n0=g.W.inspect().stats.pieces;g.n().sound.length=0;g.hit(1);g.go(.1);g.n().img.length=0;g.run('for(const f of effects)drawEffect(f)');return{n:g.W.inspect().stats.pieces-n0,img:[...new Set(g.n().img.map(v=>v[0]))],sound:g.n().sound.slice()};};
   const shut=end('dist04'),fire=end('ep1b07'),brk=end('cult05');ok('관을 닫을 때는 조각이 적고 먼지구름이 없다',shut.n>=3&&shut.n<=8&&!shut.img.some(s=>/ash/.test(s)),shut);ok('화로를 끌 때는 연기와 불티가 오른다',fire.n<=8&&fire.img.some(s=>/smoke/.test(s))&&fire.img.some(s=>/ember/.test(s)),fire);
@@ -130,6 +130,17 @@ if(src){const g0=world({before:BEFORE,scripts:[DS,WAY,PRESS,NAV,NODE]}),A=g0.w.w
   ok('맘몬의 금고: 벌려도 벽에 끼거나 오류가 없다',a.every(q=>!stuck(q.g).length&&!q.g.W.inspect().stats.errors),a[0].g.W.inspect().lastError);
   {const bad=[];for(const n of [9,12,18])for(let k=0;k<8;k++){const big=1+(k%4)*.2,q=heap(k%2?'RB-4':null,n,big),o=bundles(q.l,1.29*big);if(o[0]>7)bad.push([n,big,o]);}ok('일곱이 넘으면 묶음을 나누고 묶음끼리 틈을 둔다(스물네 번에 스물두 번 넘게)',bad.length<=2,bad);}
   {const q=heap(null,12,1.2);ok('묶는 순간 멈칫하지 않게: 한 장면에 한 묶음만 정하고, 살펴보는 자리는 장면마다 700 을 넘지 않고, 다 정한 뒤에는 다시 세지 않는다',Math.max(...q.n0)<=700&&q.n0[0]>0&&q.size[0]<=7&&q.size.at(-1)===12&&q.n0.slice(3).every(v=>v===0),[q.n0.slice(0,5),q.size.slice(0,5)]);}}
+ // ───────── ⑨ R1683 맘몬의 금고: 기운 저울에서 동전이 쏟아지고 그 소리에 적이 몰린다 ─────────
+ {const more='soundProfiles.r955Hit_foxcoin=[1];soundProfiles.r955Die_foxcoin=[1];',row=Object.keys(A.rows).indexOf('ep1b06'),bits=g=>{g.n().img.length=0;g.run('for(const f of effects)drawEffect(f)');return g.n().img.filter(v=>v[0]===ATLAS);};
+  const g=G('ep1b06',{more}),p=g.dev();ok('저울: 줄은 제 것이고 부수지 않는 장치다',p&&A.rows.ep1b06.way==='noise'&&A.rows.ep1b06.stuff==='coin'&&A.rows.ep1b06.soft,A.rows.ep1b06);g.hero(p.x+.8,p.y);
+  const n0=g.W.inspect().stats.pieces;g.hit(1);const hit=g.W.inspect().stats.pieces-n0,first=bits(g);g.hit(1);g.go(2);const n1=g.W.inspect().stats.pieces,l=g.sq(0);g.run(`room.enemies.filter(e=>e.squadR373==='g0').forEach((e,i)=>{e.x=${p.x}-5+(i%3)*1.5;e.y=${p.y}+3+Math.floor(i/3)*1.5;hitEnemy(e,1);})`);g.go(.3);g.n().sound.length=0;const b=l.map(e=>hyp(e,p));g.run('player.attackCD=0;basicAttack(true)');g.go(.12);const end=g.W.inspect().stats.pieces-n1,all=bits(g);
+  ok('저울: 칠 때마다 몇 닢이 튀고, 마지막에는 그 세 배 넘게 쏟아진다',hit>=5&&hit<=10&&end>=hit*3&&end<=40,[hit,end]);
+  ok('저울: 튀는 것은 모두 저울 줄의 동전이고 크기가 같다(부서진 조각처럼 크고 작지 않다)',first.length>=5&&all.length>=20&&all.every(v=>v[1][1]===row*48&&Math.abs(v[1][6]-all[0][1][6])<1e-6)&&all[0][1][6]>=9&&all[0][1][6]<=22,[first.length,all.length,row*48,all[0]?.[1]]);
+  ok('저울: 여러 모습의 동전이 섞인다',new Set(all.map(v=>v[1][0])).size===8,[...new Set(all.map(v=>v[1][0]))]);
+  ok('저울: 동전 소리가 난다(칠 때와 쏟아질 때가 다르다)',g.n().sound.includes('r955Die_foxcoin')&&!g.n().sound.some(k=>/Crush/.test(k)),g.n().sound);
+  g.hero(p.x+7,p.y);let near=l.map(()=>99);g.go(5,1/30,()=>l.forEach((e,i)=>{near[i]=Math.min(near[i],hyp(e,p));}));ok('저울: 깨어 있던 적들이 영웅 대신 저울로 몰린다',l.filter((e,i)=>near[i]<b[i]-1||near[i]<2.6).length>=l.length*.7&&g.calls().toast.includes(A.say('noise',false)),[b.map(r2),near.map(r2),g.calls().toast]);}
+ {const g=G('ep1b06',{more:'settings.lowFx=true;'}),p=g.dev();g.hero(p.x+.8,p.y);g.hit(2);const n=g.W.inspect().stats.pieces;g.hit(1);ok('저울: 가벼운 이펙트 설정에서는 절반만 쏟아진다',g.W.inspect().stats.pieces-n<=15,g.W.inspect().stats.pieces-n);}
+ {const g=G('cult05'),p=g.dev();g.hero(p.x+.8,p.y);g.hit(3);g.n().img.length=0;g.run('for(const f of effects)drawEffect(f)');const w=g.n().img.filter(v=>v[0]===ATLAS).map(v=>v[1][6]);ok('회귀: 다른 장치의 조각은 크고 작은 것이 섞인 그대로다',w.length>=10&&Math.max(...w)>Math.min(...w)*2,w.slice(0,5));}
  // ───────── ⑦ 끄기·없음·오류에 강함 ─────────
  {const {g,l,b}=(()=>{const s=spell(Z('topple'),{store:{'storyworld.r1681.way':'{"on":false}'}});return s;})();g.go(1.5);ok('끄기: 예전처럼 그 자리에 멎는다',Math.max(...moved(l,b))<.12&&g.calls().toast[0]==='가까운 적들이 잠깐 멎었습니다. 지금 치세요.',[moved(l,b).map(r2),g.calls().toast]);g.n().img.length=0;g.run('for(const f of effects)drawEffect(f)');ok('끄기: 조각도 튀지 않는다',!g.n().img.some(v=>v[0]===ATLAS));
   g.W.set({on:true});ok('끄기: 다시 켜고 저장한다',JSON.parse(g.store.get('storyworld.r1681.way')).on===true);}

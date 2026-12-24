@@ -8,7 +8,7 @@
  *  · 카메라는 거리만 바뀐다(기울지 않음, 혼자일 때만). 곡은 맵당 하나 그대로이고 음량만 바뀐다(R308 규칙).
  *  · 타격 결은 .85~1.15 배(R1553·R1560 이 읽음). 체력·피해·쿨다운은 건드리지 않는다.
  *  · 꿈(사몽·역행·미카엘라 장, R1677): 에피소드마다 타격 결·처치 울림·음량·카메라가 바뀐다(dream-score-r1677-data.js 의 feel). 구간은 꿈의 진행(처치·버티기)에서 읽고, 빛은 samong-mood-r123 이 이미 에피소드마다 다르게 하므로 건드리지 않는다.
- *  · 움직임 줄이기: 색만 남고 박자·움츠림·카메라가 멈춘다. 무한생존·탑·표에 없는 지역(맘몬의 금고)은 예전 그대로.
+ *  · 움직임 줄이기: 색만 남고 박자·움츠림·카메라가 멈춘다. 무한생존·탑·표에 없는 지역은 예전 그대로.
  *  끄기: 설정 '부별 빛과 구간 리듬', localStorage['storyworld.r1671.tone']='{"on":false}' (부분: light·music·camera·hit·space). 점검: window.__STORYWORLD_STORY_TONE_R1671__.inspect() */
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_STORY_TONE_R1671__)return;

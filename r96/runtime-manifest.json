@@ -36969,8 +36969,8 @@
     },
     {
       "path": "assets/r1681/device-shards.webp",
-      "bytes": 366456,
-      "sha256": "73c488b0163d55ab0f56acb33cb772402ee01d19a339f057aa456635d32e840f"
+      "bytes": 374038,
+      "sha256": "388b9104b182ce561f5900660749e61bed1069dde7efc4760d429a49519ac290"
     },
     {
       "path": "assets/r1682/ground-ash.webp",
@@ -37016,6 +37016,16 @@
       "path": "assets/r1682/ground-wood.webp",
       "bytes": 93256,
       "sha256": "e3a0b57c7ff23baddf73a24c60b485371cfbce8dbfccefb04f6d3550fd80e2c0"
+    },
+    {
+      "path": "assets/r1683/scale-spilled.webp",
+      "bytes": 52014,
+      "sha256": "5ef788563245d63e193a9377daf8521468f73f91e707bccd783f0763d4c55517"
+    },
+    {
+      "path": "assets/r1683/scale-tilted.webp",
+      "bytes": 45238,
+      "sha256": "82f260771dffdd06db3b6f4420e8c032fda69600c562d12a1b18d63a642230d4"
     },
     {
       "path": "assets/r1740/atlas/cult01.webp",
@@ -90049,8 +90059,8 @@
     },
     {
       "path": "device-way-r1681.js",
-      "bytes": 28106,
-      "sha256": "bb43b739fef11936bf6eb2349cd80741738a801fcb2b4333f9ea901a4bc5773f"
+      "bytes": 28677,
+      "sha256": "987369b89b1f28f15f980cac4c86b79582fb21fb78a9af5880c3f44146a50631"
     },
     {
       "path": "disaster-r330.js",
@@ -91139,8 +91149,8 @@
     },
     {
       "path": "map-node-r1674.js",
-      "bytes": 28935,
-      "sha256": "95fd39ce8b9416240fd142bb478d6015b7808f6472a0f7d11291152ba7d4d9b0"
+      "bytes": 28957,
+      "sha256": "d6eb14540a6515c0ffcc7e0a2041d7b503e03fd79e724c42e613cf08b9215a9b"
     },
     {
       "path": "maps-palace-slum-r317.js",
@@ -91984,8 +91994,8 @@
     },
     {
       "path": "press-pattern-r1672.js",
-      "bytes": 40782,
-      "sha256": "ef3a561305c01091e3067311ddf83b86789f33757e12bfbd343082a464221b78"
+      "bytes": 40780,
+      "sha256": "7e062f2b11754657ecc6734fdf4fb7752dc2e660ce2bfb0531793f899790b1bb"
     },
     {
       "path": "projectile-sheets-r912.js",
@@ -92104,8 +92114,8 @@
     },
     {
       "path": "region-score-r1670-data.js",
-      "bytes": 17515,
-      "sha256": "868a968f2942856ac4acb6ec8f2e4e68730ff738026755e42d5e62dc0502db8b"
+      "bytes": 17805,
+      "sha256": "823f4a8d6f264b6453c372303d535c0c7e0c5d5b11378583457db1c6237e957e"
     },
     {
       "path": "render-compat-r83.js",
@@ -92669,8 +92679,8 @@
     },
     {
       "path": "story-tone-r1671.js",
-      "bytes": 18221,
-      "sha256": "e833a47cef0b9632bd780222df3b4f02180a9a3b7b3a4c2a5338adcb1affe882"
+      "bytes": 18203,
+      "sha256": "16e490923c617874ea802fc2d02fae3eb47f25dbdd76430c619c1f38ac518c3d"
     },
     {
       "path": "stranded-r280.js",
@@ -93143,8 +93153,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18628,
-  "totalBytes": 2523301034,
+  "fileCount": 18630,
+  "totalBytes": 2523406731,
   "webHTMLSha256": "bfd99705ca06e919020c764a15c3f2d40bf10551810e628d8fb0bdfd1dcad64b",
   "largest": [
     {
