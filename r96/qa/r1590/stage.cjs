@@ -47,6 +47,7 @@ async function stage(opt={}){
   // 엔진이 그 몹을 위해 만드는 2D 명령: 몸 1장 + 되비침 복사 1장, 그리고 다른 것들(영웅·이펙트·다른 몹)
   cmds(e,x={}){const h=x.h||190,w=150,px=640,py=420,q=[[px-w/2,py-h],[px+w/2,py-h],[px+w/2,py],[px-w/2,py]],img=W.img90||(W.img90={});
    const body={kind:'image',key:'body:'+e.id,image:img,sourceRect:[0,0,256,256],sourcePath:x.path||ART,points:q,order:10,style:{globalAlpha:x.alpha??1,filter:x.filter},owner:{kind:'enemy',id:'enemy:'+e.id,x:e.x,y:e.y,renderHeight:0,alive:e.hp>0}};
+   if(x.ref)Object.assign(body,{r1377:true,r1377Vis:x.ref,r1435H:x.h0||h});/* R1377 이 몸 그림에 남기는 기준 키(자세가 달라도 같은 값)와 그때의 그림 키 */
    return [{kind:'image',key:'floor',owner:{kind:'floor',id:'f'},order:0},body,{...body,key:'r448:over:body:'+e.id,owner:{...body.owner,kind:'effect',r350:true}},{kind:'image',key:'fx1',sourcePath:'assets/fx/slash.webp',owner:{kind:'effect',id:'fx1'},order:11},{kind:'image',key:'hero',owner:{kind:'player',id:'p'},order:12},
     {kind:'image',key:'body:other',sourcePath:'assets/x/other.webp',points:q,order:9,style:{},owner:{kind:'enemy',id:'enemy:other',x:3,y:3,alive:true}}];},
   draw(dt,e,x){W.time+=dt;S.pump();const c=S.cmds(e,x);S.r.render({time:W.time,commands:c});S.frame++;return S.r.commands.drawn.map(k=>k.key);},

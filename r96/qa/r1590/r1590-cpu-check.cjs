@@ -42,6 +42,13 @@ const visible=S=>!!S.card()?.visible;
   {const G=await stage({}),g=G.boss();ok(await G.ready(g),'크기 재기: 모델 준비됨');const f=G.boss({id:'b2',x:0,y:0});G.W.room.enemies=[f];const want=190/60/2.70,Q=[];for(let i=0;i<240;i++){const u=Math.min(1,i/66);G.draw(dt,f,{h:158+32*u});Q.push(G.live().scale);}
    ok(Math.abs(Q[0]-158/60/2.70)<.02,'처음 한 장은 그때의 2D 크기로 시작',+Q[0].toFixed(3));ok(Math.abs(Q.at(-1)-want)<.02,'자라는 동안 재기 시작해도 다 자란 크기에 맞춤',[Q.at(-1),want].map(v=>+v.toFixed(3)));ok(Q.every((v,i)=>!i||Math.abs(v-Q[i-1])<.012),'크기가 툭 튀지 않고 이어짐',+Math.max(...Q.map((v,i)=>i?Math.abs(v-Q[i-1]):0)).toFixed(4));
    for(let i=0;i<90;i++)G.draw(dt,f,{h:236});ok(Math.abs(G.live().scale-want)<.02,'다 잰 뒤에는 칼을 치켜든 2D 그림이 와도 크기가 바뀌지 않음',+G.live().scale.toFixed(3));}
+  // 엔진이 남긴 기준 키(R1377)가 있으면 그것을 쓴다: 자세가 달라도 같고, 일반 몹을 본 뒤에 늦게 붙는 보스 배율(R1435)도 따라간다. 켤 때마다 2D 와 크기가 최대 1.3배 어긋나던 것
+  {const G=await stage({}),g=G.boss(),W9=r=>1.05*r/60/2.70,sc=()=>G.live().scale;for(let i=0;i<200&&G.live()?.state!=='ready';i++){G.draw(dt,g,{h:240,ref:160});await new Promise(r=>setImmediate(r));}G.draw(dt,g,{h:240,ref:160});
+   ok(Math.abs(sc()/W9(160)-1)<.02,'칼을 치켜든 그림부터 나와도 기준 키로 크기를 정함',[sc(),W9(160)].map(v=>+v.toFixed(3)));
+   let hi=0,lo=9;for(let i=0;i<300;i++){const b=1+.012*Math.sin(i/9),s=i%100<9?.96:1;G.draw(dt,g,{h:[190,176,196,240][(i/7|0)%4]*b*s,h0:[190,176,196,240][(i/7|0)%4],ref:160});hi=Math.max(hi,sc());lo=Math.min(lo,sc());}ok(hi/lo<1.02,'숨쉬기나 맞아 눌리는 순간에 3D 크기가 울렁이지 않음',+(hi/lo).toFixed(4));
+   let j=0,q=sc();for(let i=0;i<150;i++){const k=1+.3*Math.min(1,i/40);G.draw(dt,g,{h:200*k,ref:160*k});j=Math.max(j,Math.abs(sc()-q));q=sc();}ok(Math.abs(sc()/W9(208)-1)<.02,'싸움 도중 보스 배율이 붙으면 3D 도 같이 커짐',[sc(),W9(208)].map(v=>+v.toFixed(3)));ok(j<.03,'커질 때 툭 튀지 않음',+j.toFixed(4));
+   for(let i=0;i<150;i++)G.draw(dt,g,{h:280,h0:200,ref:160});ok(Math.abs(sc()/W9(224)-1)<.02,'뒤 단계가 그림을 다시 키우면(발록 크기 고정) 그 배율까지',[sc(),W9(224)].map(v=>+v.toFixed(3)));
+   for(let i=0;i<60;i++)G.draw(dt,g,{h:200,ref:NaN});ok(G.finite()&&Math.abs(sc()/W9(224)-1)<.02,'기준 키가 잠깐 없거나 깨져도 크기를 지킴',+sc().toFixed(3));}
   {const G=await stage({}),g=G.boss();for(let i=0;i<120;i++)G.draw(dt,g,{h:190});await G.ready(g);for(let i=0;i<200;i++)G.draw(dt,g,{h:[190,176,196,182][(i/7|0)%4]});ok(Math.abs(G.live().scale-190/60/2.70)<.09,'걷는 그림마다 키가 조금씩 달라도 가운데 값',+G.live().scale.toFixed(3));}
   // 끄면 바로 2D, 켜면 다시 3D
   S.master.set(false);const off=S.draw(dt,e);ok(has(off,BODY)&&has(off,OVER)&&!visible(S),'설정을 끄면 바로 다음 장면부터 2D');S.master.set(true);const on=S.draw(dt,e);ok(!has(on,BODY)&&visible(S),'켜면 바로 3D');
