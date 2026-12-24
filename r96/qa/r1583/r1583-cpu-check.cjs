@@ -1,6 +1,6 @@
 // R1583 환도 새 몸·조선 환도 — 정적·동작 회귀(Node, GPU·브라우저 없음). 받은 GLB 를 직접 풀어 깨끗함(떠 있는 조각·바늘구멍)·꺾임·두건 모양을 재고, 덧씌우기는 게임 순서대로 돌려 본다.
-//  node r1583-cpu-check.cjs [A,B,…]  A 등록 · B 받는 길 · C 뼈대 · D 깨끗함 · E 천 늘어남 · F 두건 · G 칼 · H 겉칠과 칼의 흐림 · I 천 굵기(보조 관절)
-//  E·H·I 는 빌드된 site 의 three 를 쓴다(먼저 python3 scripts/build-r96.py).
+//  node r1583-cpu-check.cjs [A,B,…]  A 등록 · B 받는 길 · C 뼈대 · D 깨끗함 · E 천 늘어남 · F 두건 · G 칼 · H 겉칠과 칼의 흐림 · I 천 굵기(보조 관절) · T 무한의 탑에서의 투명도
+//  E·H·I·T 는 빌드된 site 의 three 를 쓴다(먼저 python3 scripts/build-r96.py).
 'use strict';
 process.env.HWANDO_BODY='r1583';
 const fs=require('fs'),path=require('path'),vm=require('vm'),crypto=require('crypto'),{pathToFileURL}=require('url');const R=path.join(__dirname,'..','..'),only=(process.argv[2]||'').split(',').filter(Boolean);
@@ -180,4 +180,21 @@ if(run('H')){const {stage,FILES,SCALE}=require('../r1580/stage.cjs'),files=[];fo
   // 본편 크기의 칼날은 두 화소라, 둘레 먹선이 진하거나 굵으면 칼날을 덮어 끊겨 보인다. 셰이더에 적힌 식에 vI83(0 얼굴 앞, 1 본편)을 넣어 셈한다
   {const L=k.lines.filter(o=>/vI83/.test(o.material.fragmentShader)),at=(s,re)=>[0,1].map(v=>{const m=s.match(re);return m?round(new Function('vI83','return 1'+m[1])(v),3):NaN;}),A=L.map(o=>at(o.material.fragmentShader,/dec\(uC\),uA(.*)\);/)),W=L.map(o=>at(o.material.vertexShader,/\*uPx\*uW(.*)\*gl_Position\.w;/));
    ok(L.length>0&&A.every(([n,f])=>n===1&&f>0&&f<=.3),'칼날 둘레 먹선은 얼굴 앞에서 온전하고 본편 크기에서는 3할 아래로 옅음',A);ok(L.length>0&&W.every(([n,f])=>n===1&&f>.5&&f<=1),'본편 크기에서 칼날 둘레 먹선이 더 굵어지지 않음',W);}}}
+// ── T 무한의 탑 완전 3D ── 탑은 영웅 재질의 투명도를 스스로 정한다(카메라가 바짝 붙으면 몸을 옅게). 그 줄을 탑 코드에서 그대로 떼어 와 돌린다
+if(run('T')){const {stage,FILES}=require('../r1580/stage.cjs'),files=[];for(const f of FILES){files.push(f);if(f===F80)files.push(F);}files.push('hwando-motion-r1581.js');
+ const mk=async()=>{const S=await stage({files,lunge:true});S.pump();for(let i=0;i<20;i++)S.step(1/60,{},()=>{});return S;},S=await mk(),D=await mk(),A=S.W.__STORYWORLD_HWANDO_BODY_R1583__,home=A.look(),was=D.W.__STORYWORLD_HWANDO_BODY_R1583__.look(),T=S.T;
+ // 둘째 무대의 몸과 칼을 덧칠 벗겨 탑 영웅으로 쓴다
+ D.model.traverse(o=>{const q=o.isMesh&&was.mats.find(q=>q.m===o.material);if(q)o.material=q.src;});for(const l of was.lines)l.removeFromParent();was.smear.removeFromParent();const blade=D.model.getObjectByName('r1313-hwando-weapon');blade.name='r1509-hwando-weapon';const grip=blade.parent;grip.remove(blade);
+ S.W.__STORYWORLD_TOWER_HERO_R1509__={dress:()=>true,arm(){},frame:()=>true};S.pump();S.pump();const B=S.W.__STORYWORLD_TOWER_HERO_R1509__,a={inner:D.model,obj:new T.Group(),mixer:{time:0}};
+ const line=String(rd('client-source/tower-full3d-r1487.js')).match(/R\.hero3d\.inner\.traverse\((o=>\{if\(o\.isMesh\)\{for\(const m of .*?\}\}\})\);\}/),alpha=String(rd('client-source/tower-full3d-r1487.js')).match(/const heroAlpha=(d=>[^;]+);/);
+ ok(B.__r1583===true&&!!line&&!!alpha,'탑 코드에서 영웅을 옅게 하는 줄을 찾음',!!line);if(line&&alpha){const near=new Function('fin','return '+alpha[1])(Number.isFinite)(.6),set=ha=>D.model.traverse(new Function('fade','ha','return '+line[1])(ha<1,ha)),frame=(n=1)=>{for(let i=0;i<n;i++){a.mixer.time+=1/60;B.frame(a,{});}};
+ B.dress(T,D.model,'hwando');frame(2);const k=A.look();ok(k.where==='tower'&&k.mats.length===1,'탑 영웅이 제 겉칠을 입음(칼은 아직)',[k.where,k.mats.length]);grip.add(blade);frame(2);ok(!!k.smear&&k.mats.length>=2&&k.lines.length>=2,'칼이 늦게 붙어도 칼 겉칠·먹선·흐림이 생김',[k.mats.length,k.lines.length]);
+ const solid=()=>k.mats.every(({m})=>m.opacity===1&&m.depthWrite===true)&&k.lines.every(l=>l.visible&&l.material.uniforms.uA.value===1),soft=()=>k.smear.material.transparent===true&&k.smear.material.depthWrite===false,state=()=>({몸:k.mats.map(({m})=>[m.opacity,m.transparent,m.depthWrite]),먹선:k.lines.map(l=>[l.visible,round(l.material.uniforms.uA.value,2)]),흐림:[k.smear.material.transparent,k.smear.material.depthWrite]});
+ set(1);ok(soft(),'탑이 재질을 불투명으로 돌려도 칼의 흐림은 비쳐 보임(섞지 않고 찍으면 흰 판과 까만 점선이 됨)',state().흐림);frame(3);ok(solid()&&soft(),'평소: 몸과 먹선은 온전, 흐림은 비침',state());
+ set(near);frame(1);const one=state();frame(8);ok(near<.5&&k.mats.every(({m})=>m.opacity===near&&m.transparent===true&&m.depthWrite===false),'카메라가 바짝 붙으면 몸과 칼이 옅어지고 그대로 이어짐(앞을 가리지 않게)',{near,one:one.몸,later:state().몸});ok(k.lines.every(l=>!l.visible||l.material.uniforms.uA.value===near),'그때 먹선도 함께 옅거나 없음',state().먹선);
+ // 옅은 동안 칼을 새로 받아도 칼만 진하게 남지 않는다
+ {const q=blade.clone(true);q.traverse(o=>{const m=o.isMesh&&k.mats.find(q=>q.m===o.material);if(m){o.material=m.src.clone();o.material.opacity=1;}});const drop=[];q.traverse(o=>{if(o.isMesh&&(o.name==='r1583-sword-ink'||o.name==='r1583-sword-smear'))drop.push(o);});for(const o of drop)o.removeFromParent();grip.remove(blade);grip.add(q);frame(3);const g=[];q.traverse(o=>{if(o.isMesh&&!o.material.userData?.r1305Ink&&o.name!=='r1583-sword-smear')g.push(o.material);});ok(g.length>=2&&g.every(m=>m.opacity===near&&m.depthWrite===false),'옅은 동안 새로 받은 칼도 함께 옅음',g.map(m=>[m.opacity,m.depthWrite]));ok(k.mats.length===1+g.length&&k.lines.length===1+g.length,'버린 옛 칼의 재질을 붙들고 있지 않음',[k.mats.length,k.lines.length]);}
+ set(1);frame(1);ok(k.mats.filter(({m})=>{let on=false;D.model.traverse(o=>{if(o.material===m)on=true;});return on;}).every(({m})=>m.opacity===1&&m.depthWrite===true)&&k.lines.filter(l=>{let r=l;while(r.parent)r=r.parent;return r===D.model||D.model.getObjectById(l.id);}).every(l=>l.visible)&&soft(),'카메라가 물러나면 다음 장면에 온전히 돌아옴',state());
+ // 본편은 게임이 정한 투명도를 그대로 따른다
+ home.src.opacity=.4;S.step(1/60,{},()=>{});ok(home.where==='host'&&home.body.material.opacity===.4&&home.body.material.depthWrite===false&&home.lines.every(l=>l.material.uniforms.uA.value===.4),'본편에서는 게임이 정한 투명도를 따름',[home.body.material.opacity,home.body.material.depthWrite]);home.src.opacity=1;S.step(1/60,{},()=>{});ok(home.body.material.opacity===1&&home.body.material.depthWrite===true,'본편에서 다시 온전해짐');}}
 console.log(JSON.stringify({n,fail}));process.exitCode=fail?1:0;})().catch(e=>{console.log('FAIL',e);process.exitCode=1;});

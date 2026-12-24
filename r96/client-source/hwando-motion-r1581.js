@@ -193,7 +193,9 @@ function makeBody(rig){
   return {pel:[G.pel[0],mix(G.pel[1],.86-A.pel[1],k),G.pel[2]-.03*k],qp:t(G.qp,turnA(A.p)),qc:t(G.qc,turnA(A.c)),qh:t(G.qh,turnA(A.h)),at:mul(slerpV(unit(G.at),unit(to),k),mix(len(G.at),len(to),k)),pole:slerpV(elbow(G),M.e,k),dir:slerpV(G.dir,d,k),spine:unit(m(G.spine,qv(M.tilt,R.spine)),G.spine),free:1,hand:m(G.hand,A.hand),grab:mix(1,A.grab??0,smooth(0,.7,k)),pair:(A.pair||0)*k,pairL:M.l,poleL:m(G.poleL,A.grab?SHEATH_POLE:POLE_L)};}
  // ── 달리기 ──
  // 빈 왼팔: 기록의 위팔·아래팔 각을 우리 몸통의 숙임(lean°)에 맞춰 옮긴다. 천천히 걸을수록 작게 흔들고 팔꿈치를 편다
- function swing(m,lean,k){const e=['elx','ely','elz'].map(n=>cyc(n,m)),f=['hax','hay','haz'].map((n,i)=>cyc(n,m)-.35*e[i]),up=Math.atan2(-e[2],-e[1])/D,fold=Math.atan2(f[2],-f[1])/D+up,s=mix(.42,.84,k),back=(lean+mix(4,6,k)+(up-43.5)*s)*D,fore=fold*mix(.4,1,k)*D-back,
+ // 배운 달리기에서는 빈손이 가슴 앞까지 접혀 올라온다. 칼 든 사람의 반대손은 작은 화면에서 가슴에 달린 갈고리로 보이므로, 팔꿈치 굽힘이 TUCK[0] 을 넘으면 TUCK[1] 안으로 부드럽게 눌러 허리 높이에서 흔든다(도)
+ const TUCK=[62,96],tuck=(a,[f,t])=>a<=f?a:t-(t-f)*Math.exp(-(a-f)/(t-f));
+ function swing(m,lean,k){const e=['elx','ely','elz'].map(n=>cyc(n,m)),f=['hax','hay','haz'].map((n,i)=>cyc(n,m)-.35*e[i]),up=Math.atan2(-e[2],-e[1])/D,fold=Math.atan2(f[2],-f[1])/D+up,s=mix(.42,.84,k),back=(lean+mix(4,6,k)+(up-43.5)*s)*D,fore=tuck(fold*mix(.4,1,k),TUCK)*D-back,
    at=(x,a,z)=>{const c=Math.sqrt(1-x*x);return [x,-Math.cos(a)*c,z*Math.sin(a)*c];},u=at(.1-e[0]*s*.8,back,-1),w=at(clamp(-f[0]/len(f),-.4,.2)*s,fore,1);return {hand:add(mul(u,rig.ua),mul(w,rig.fa)),poleL:u};}
  function run(g,v){const m=capture(phi,g.d),ln=mix(5,mix(17,27,smooth(3,9.5,v)),smooth(.6,3.5,v)),k=g.k,o=n=>cyc(n,m)/D,ml=frac(m+.5),pitch=(o('pitch')-30.7)*.8*k,ch=o('cyaw')*1.15*k;
   const arm=qe([(-.40*o('cyaw')*k-ln*.12)*D,ch*.55*D,0]),drag=qe([(cyc('py',m-.06)-HIPS)*220*k*D,ch*.25*D,0]);

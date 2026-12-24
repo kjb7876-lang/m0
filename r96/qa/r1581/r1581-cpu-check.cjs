@@ -81,13 +81,15 @@ async function main(){
  }
  // ── M 팔이 사람 관절 범위 ── 위팔이 가슴 기준으로 뒤로 가는 각(어깨를 뒤로 펴는 범위는 약 60도), 팔꿈치 굽힘. 넘으면 팔꿈치가 목 뒤로 솟아 혹처럼 보인다
  if(!only||only==='M'){
-  const arm=(f,k)=>{const u=unit(sub(f.L(f.J['Forearm_'+k]),f.L(f.J['Arm_'+k]))),c=f.R.Spine_Chest,b=-dot(u,c.fw);return {b,a:Math.atan2(b,-dot(u,c.up))*D,drop:f.J['Arm_'+k][1]-f.J['Forearm_'+k][1],flex:ang(sub(f.J['Forearm_'+k],f.J['Arm_'+k]),sub(f.J['Weapon_SocketHand_'+k]||f.J.grip,f.J['Forearm_'+k]))};};
+  const arm=(f,k)=>{const u=unit(sub(f.L(f.J['Forearm_'+k]),f.L(f.J['Arm_'+k]))),c=f.R.Spine_Chest,b=-dot(u,c.fw);return {b,a:Math.atan2(b,-dot(u,c.up))*D,drop:f.J['Arm_'+k][1]-f.J['Forearm_'+k][1],hand:f.J['Arm_'+k][1]-(f.J['Weapon_SocketHand_'+k]||f.J.grip)[1],flex:ang(sub(f.J['Forearm_'+k],f.J['Arm_'+k]),sub(f.J['Weapon_SocketHand_'+k]||f.J.grip,f.J['Forearm_'+k]))};};
   for(const [nm,sp,sw,fx] of [['걷기 2칸/초',2,[12,50],[8,85]],['걷기 3.5칸/초',3.5,[18,62],[10,115]],['달리기 6.47칸/초',6.47,[45,80],[40,135]],['달리기 9.5칸/초',9.5,[45,80],[40,135]]]){
    const R=(await play(3,t=>t>.5?{move:[sp,0]}:{})).slice(75).map(f=>arm(f,'L')),A=R.map(x=>x.a),X=R.map(x=>x.flex);
    ok(max(A)<=55&&min(A)>=-35,nm+': 왼위팔이 가슴 기준 뒤로 55도, 앞으로 35도 안',[r1(min(A)),r1(max(A))]);
    ok(min(R.map(x=>x.drop))>=.07,nm+': 왼팔꿈치가 늘 어깨보다 7cm 넘게 낮음(m)',r3(min(R.map(x=>x.drop))));
    ok(span(A)>=sw[0]&&span(A)<=sw[1],nm+': 팔 흔드는 폭이 빠르기에 맞음(도) '+sw.join('~'),r1(span(A)));
-   ok(min(X)>=fx[0]&&max(X)<=fx[1],nm+': 왼팔꿈치 굽힘(도) '+fx.join('~'),[r1(min(X)),r1(max(X))]);}
+   ok(min(X)>=fx[0]&&max(X)<=fx[1],nm+': 왼팔꿈치 굽힘(도) '+fx.join('~'),[r1(min(X)),r1(max(X))]);
+   // 칼 든 손의 반대쪽 손이 가슴·목 앞까지 올라오면 작은 화면에서 가슴에 달린 검은 갈고리로 보인다(2차 심사 권고) → 허리띠와 명치 사이에서 흔든다
+   if(sp>5){const H=R.map(x=>x.hand);ok(min(H)>=.2,nm+': 빈 왼손이 어깨보다 20cm 넘게 아래에서 흔들림(m)',[r3(min(H)),r3(max(H))]);}}
   const run=t=>t>.4&&t<=1.3?{move:[6.47,0]}:{},CASES=[['멈춤',2.2,run],['90도 꺾기',2.2,t=>t<.4?{}:t<1.2?{move:[6.47,0]}:{move:[0,6.47]}],['뒤로 돌기',2.2,t=>t<.4?{}:t<1.2?{move:[6.47,0]}:{move:[-6.47,0]}],['달리다 베기',2.4,(t,i)=>t<.4?{}:t<1.2?{move:[6.47,0]}:{foe:FOE,attack:i===73||i===102}],...PACE.map(([n,g])=>['이어 베기 '+n,(40+8*g+50)/60,chain(8,g)]),['베다가 달리기',2.6,(t,i)=>i<98?chain(2,29)(t,i):{move:[-6.47,0]}]];
   for(const [nm,sec,fn] of CASES){const F=await play(sec,fn);for(const k of 'LR'){let w=-9,at=0;F.forEach((f,i)=>{if(i<5)return;const b=arm(f,k).b;if(b>w){w=b;at=i;}});ok(w<=.87,nm+': '+(k==='L'?'왼':'오른')+'위팔이 어깨 뒤 60도를 넘지 않음(뒤쪽 몫 .87 안)',[r3(w),at]);}}
  }

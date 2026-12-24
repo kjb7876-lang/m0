@@ -114,3 +114,13 @@ FAIL B 새 칼이 없어 원래 칼로 돌아간 때에도 원래 칼은 한 번
 # CI: FAIL ⑪ 영웅 걷기 발 미끄러짐 줄어듦 {"now":{"slip":1.03,"ts":1.96},"old":{"slip":1.184,"ts":2.381},"min":0.981} 한도 1.011
 FAIL C 무한의 탑이 이름으로 고르는 두 발이 예전 몸과 같은 왼·오른 정강이 ["Shin_L","Half_Shin_L"]
 FAIL C 무한의 탑이 이름으로 고르는 다리 뼈가 예전 몸과 같음(보조 관절이 끼지 않음) ["Half_Shin_L","Half_Shin_R","Half_Thigh_L","Half_Thigh_R","Shin_L","Shin_R","Thigh_L","Thigh_R"]
+
+# 12-24 무한의 탑 완전 3D 에서의 투명도: 고치기 전(7b81399b). 칼의 흐림이 섞이지 않고 찍힘, 카메라가 바짝 붙어도 몸이 옅어지지 않음
+FAIL T 탑이 재질을 불투명으로 돌려도 칼의 흐림은 비쳐 보임(섞지 않고 찍으면 흰 판과 까만 점선이 됨) [false,true]
+FAIL T 평소: 몸과 먹선은 온전, 흐림은 비침 {"몸":[[1,false,true],[1,false,true],[1,false,true]],"먹선":[[true,1],[true,1],[true,1]],"흐림":[false,true]}
+FAIL T 카메라가 바짝 붙으면 몸과 칼이 옅어지고 그대로 이어짐(앞을 가리지 않게) {"near":0.2,"one":[[1,true,true],[1,true,true],[1,true,true]],"later":[[1,true,true],[1,tru
+FAIL T 그때 먹선도 함께 옅거나 없음 [[true,1],[true,1],[true,1]]
+FAIL T 옅은 동안 새로 받은 칼도 함께 옅음 [[1,true],[1,true]]
+FAIL T 버린 옛 칼의 재질을 붙들고 있지 않음 [5,5]
+FAIL T 카메라가 물러나면 다음 장면에 온전히 돌아옴 {"몸":[[1,false,true],[1,true,true],[1,true,true],[1,false,true],[1,false,true]],"먹선":[[true,1],[true,1],[true,1],[true,1],[t
+{"n":12,"fail":7}

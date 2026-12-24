@@ -198,7 +198,7 @@ function measure(P){const n=P.count,Y=[],X=[];let top=-9;for(let i=0;i<n;i++)top
 // 칼은 몸보다 늦게 붙고 다시 받으면 새로 붙는다
 function arm(k){if(k.sword&&k.sword.parent)return;const w=k.model.getObjectByName('r1313-hwando-weapon')||k.model.getObjectByName('r1509-hwando-weapon');if(!w)return;const list=[];w.traverse(o=>{if(o.isMesh&&!isInk(o)&&!o.material?.userData?.[PAINT])list.push(o);});if(!list.length)return;
  k.tip=w.getObjectByName('BladeTip')||null;const main=list.reduce((a,b)=>b.geometry.attributes.position.count>a.geometry.attributes.position.count?b:a),m=k.tip&&measure(main.geometry.attributes.position);if(m){k.U.uMid.value.set(...m.mid);k.U.uThin.value.set(m.wide,m.thick,m.top,0);}k.thin=!!m;
- for(const o of list)wear(k,o,true);k.sword=w;k.rec.length=0;if(k.tip){if(k.smear)k.smear.removeFromParent();k.smear=smear(k,main);const was=main.onBeforeRender;main.onBeforeRender=function(...a){was?.apply(this,a);try{pose(k);}catch(e){fail(e);}};}stats.armed++;}
+ k.mats.length=k.lines.length=1;/* 몸 것만 남기고 옛 칼 것은 버림 */for(const o of list)wear(k,o,true);k.sword=w;k.rec.length=0;if(k.tip){if(k.smear)k.smear.removeFromParent();k.smear=smear(k,main);const was=main.onBeforeRender;main.onBeforeRender=function(...a){was?.apply(this,a);try{pose(k);}catch(e){fail(e);}};}stats.armed++;}
 const lineScale=px=>fin(px)?clamp(px/LINE.at,LINE.small,LINE.large):1;
 // 먹선 껍질을 뒤로 물리는 깊이(모델 m): 화면에서 LINE.gap px 만큼의 길이. 작게 비칠수록 깊다
 const lineGap=px=>fin(px)&&px>0?clamp(LINE.gap*1.75/px,.002,.14):.01;
@@ -235,6 +235,8 @@ void main() {
  gl_FragColor=vec4(dec(mix(uInk,uEdgeC,clamp(.80-1.5*q+.35*tip,0.,1.))),a);
 #include <colorspace_fragment>
 }`});
+ // 탑은 영웅 재질을 한꺼번에 불투명·깊이 쓰기로 돌린다. 흐림을 섞지 않고 찍으면 흰 판과 까만 점선이 되므로 이 재질만은 늘 비친다
+ for(const [n,v] of [['transparent',true],['depthWrite',false]])Object.defineProperty(m,n,{get:()=>v,set(){},enumerable:true,configurable:true});
  m.customProgramCacheKey=()=>'r1583-look-smear';m.userData[PAINT]=true;const o=new T.Mesh(g,m);o.name='r1583-sword-smear';o.frustumCulled=false;o.castShadow=o.receiveShadow=false;o.renderOrder=ORDER+.5;o.layers.mask=main.layers.mask;mark(o);k.sword.add(o);return o;}
 // 칼을 그리는 바로 그 순간(동작 덧씌우기들이 자세를 다 정한 뒤) 칼 자리를 읽는다. 장면마다 한 번
 function pose(k){const now=k.now,R=k.rec,e=k.U.uEdge.value;if(!k.root||!k.tip||!fin(now))return;if(R.length&&!(now>=R[0].t&&now-R[0].t<.25))R.length=0;if(R.length&&R[0].t===now)return;
@@ -242,10 +244,12 @@ function pose(k){const now=k.now,R=k.rec,e=k.U.uEdge.value;if(!k.root||!k.tip||!
  const r={t:now,h,d:[k.q.x/l,k.q.y/l,k.q.z/l],l,p,v:0};let want=0;if(was&&dt<.1){k.q.set(p[0]-was.p[0],p[1]-was.p[1],p[2]-was.p[2]).divideScalar(dt);r.v=k.q.length();k.r.setFromMatrixColumn(k.tip.matrixWorld,0).normalize();const along=k.q.dot(k.r);want=edgePower(Math.abs(along));if(Math.abs(along)>1)e.x=along<0?-1:1;}
  if(dt>0){e.y+=(want-e.y)*(1-Math.exp(-dt*(want>e.y?EDGE.up:EDGE.down)));if(e.y<.004)e.y=0;}R.unshift(r);if(R.length>SMEAR.poses)R.length=SMEAR.poses;
  const s=k.smear;if(!s)return;const t=trail(R,now),u=s.material.uniforms;s.geometry.setDrawRange(0,Math.max(0,t.length-1)*SMEAR.cols*6);if(!t.length)return;stats.smears++;for(let i=0;i<SMEAR.poses;i++){const c=R[Math.min(i,t.length-1)],o=t[Math.min(i,t.length-1)];u.uH.value[i].set(...c.h,o.q);u.uD.value[i].set(...c.d,o.a);}
- u.uL.value=l;u.uRoot.value.set(k.root.position.x,k.root.position.y,k.root.position.z,size);u.uA.value=k.src.opacity;}
+ u.uL.value=l;u.uRoot.value.set(k.root.position.x,k.root.position.y,k.root.position.z,size);u.uA.value=alphaOf(k);}
+// 지금 투명도. 본편은 게임이 원래 재질(src)에 적고, 탑은 그려지는 재질(덧칠한 것)에 바로 적는다(카메라가 바짝 붙으면 .2)
+const alphaOf=k=>k.where==='tower'?k.body.material.opacity:k.src.opacity;
 // 장면마다: 투명도·먹선 굵기·땅 높이. px = 화면에 선 키
 function tend(k,now,root,w,h,px,ground,size){arm(k);outward(k.T,k.body.geometry);k.now=now;k.root=root;k.size=Math.max(1e-6,Math.abs(size)||1);const f=lineScale(px);k.U.uThin.value.w=k.thin?keenPx(px)/f:0;k.U.uFar.value=k.thin?farness(px*(G(()=>host().renderer.getPixelRatio(),1)||1)):0;k.U.uPx.value.set(2*f/Math.max(1,w),2*f/Math.max(1,h));k.U.uGap.value=lineGap(px)*k.size;k.U.uBody.value.x=ground;k.U.uBody.value.z=Math.max(1e-6,size);
- for(const {m,src} of k.mats){m.opacity=src.opacity;m.depthWrite=src.opacity>=.98;}const a=k.src.opacity;for(const s of k.lines){s.material.uniforms.uA.value=a;s.material.depthWrite=a>=.98;s.visible=a>.25;}stats.frames++;}
+ const a=alphaOf(k),tower=k.where==='tower';for(const {m,src} of k.mats){m.opacity=tower?a:src.opacity;m.depthWrite=m.opacity>=.98;}for(const s of k.lines){s.material.uniforms.uA.value=a;s.material.depthWrite=a>=.98;s.visible=a>.25;}stats.frames++;}
 
 // ── 본편 ──
 const NAME='r1305-hwando-3d-shared',TALL=1.75;let hooked=null,last=null;
