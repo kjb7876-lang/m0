@@ -187,6 +187,14 @@ const NEW3D={
  namelessDread:{glb:'assets/r2001/ep1b01-nameless-dread.glb',name:'이름 없던 공포',size:/060-ep1b01-nameless-dread/,eye:12,turn:25,px:200},// R2001 ep1b01
  moldSack:{glb:'assets/r2002/ep1b02-mold-waste-sack.glb',name:'곰팡이와 오물 봉투',size:/062-ep1b02-mold-waste-sack/,eye:12,turn:25},// R2002 ep1b02
  kilnStomach:{glb:'assets/r2008/ep1b04-living-stomach.glb',name:'살아 있는 거대한 위장',size:/066-ep1b04-living-stomach/,eye:12,turn:45,px:176},// R2008 ep1b04
+ cultureEngineer:{glb:'assets/r2284/s06-culture-engineer.glb',name:'배양 공병',size:/dys-engineer-v2/,eye:12,turn:14,px:160,samong:true,rim:true},// R2284 sz115-S06
+ bulwarkCharger:{glb:'assets/r2283/s06-bulwark-charger.glb',name:'방벽 돌진체',size:/dys-bulwark-v2/,eye:12,turn:14,px:160,samong:true,rim:true},// R2283 sz115-S06
+ abyssBehemoth:{glb:'assets/r2286/s06-abyss-behemoth.glb',name:'심해 연산거수',size:/dys-behemoth-v1/,eye:12,turn:14,px:200,samong:true,rim:true},// R2286 sz115-S06
+ scytheLurker:{glb:'assets/r2280/s06-scythe-lurker.glb',name:'낫팔 잠복체',size:/dys-scythe-v1/,eye:12,turn:14,px:229,samong:true,rim:true},// R2280 sz115-S06
+ mutantHound:{glb:'assets/r2285/s06-mutant-hound.glb',name:'변이된 사냥개 괴수',size:/plague-hound/,eye:12,turn:14,px:200,samong:true,rim:true},// R2285 sz115-S06
+ membraneRaider:{glb:'assets/r2282/s06-membrane-raider.glb',name:'막익 급습체',size:/dys-membrane-v1/,eye:12,turn:14,px:229,samong:true,rim:true},// R2282 sz115-S06
+ cephalopodSoldier:{glb:'assets/r2281/s06-cephalopod-soldier.glb',name:'두족류 생체기계 침공병',size:/cephalopod-invader/,eye:12,turn:14,px:200,samong:true,rim:true},// R2281 sz115-S06
+ tramPassenger:{glb:'assets/r2277/s05-tram-passenger.glb',name:'물감 철로의 유령 승객',size:/tram-passenger/,eye:12,turn:14,px:200,samong:true,rim:true},// R2277 sz115-S05
 };// NEW3D 끝
 for(const [id,v] of Object.entries(NEW3D))TABLE[id]=[v.glb,/(?!)/,v.name,false];
 // R1450l(12-17): 보스 3D 품질 1·2단계 — 몸 구조별 동작 라이브러리(걸음 성격·고유 공격·예비동작·정점 멈춤·무기 1.3~1.5배) 5종.
@@ -229,7 +237,9 @@ const INK=[{color:0x0e0406,width:.008,slot:0}];
 const RIM={rootTracker:{color:0xfff0dc,width:.024,opacity:.6,slot:1,pale:true}};
 // R1806·R1807: 뿌리 가닥과 해진 천은 윤곽이 잘게 끊겨 같은 두께의 테가 점점이 보인다 → 한 겹만 넓고 또렷하게, 색은 2D 테의 황갈색으로
 RIM.rootRetainer=RIM.erosionSentry={...RIM.rootTracker,color:0xf0d2a4,width:.040,opacity:.70};
-RIM.ashMoth=RIM.eggKeeper=RIM.memoryCarrier=RIM.ramDemon=RIM.scentTracker=RIM.clothWatcher=RIM.vialCarrier=RIM.ruinCore=RIM.sentryAngel=RIM.sealHeap=RIM.rootTracker;RIM.bogMage=RIM.mudSpider=RIM.rootTracker;/* R1808·R1809 */for(const id in NEW3D)RIM[id]=RIM.rootTracker;
+RIM.ashMoth=RIM.eggKeeper=RIM.memoryCarrier=RIM.ramDemon=RIM.scentTracker=RIM.clothWatcher=RIM.vialCarrier=RIM.ruinCore=RIM.sentryAngel=RIM.sealHeap=RIM.rootTracker;RIM.bogMage=RIM.mudSpider=RIM.rootTracker;/* R1808·R1809 */
+// R2032~: 테의 보이는 폭(테−먹선)이 게임 화면에서 한 점쯤이라 옷자락·발끝에서 흰 점선으로 끊겼다 → rim:true 인 몹은 넓고 옅게 이어지는 테(헤드리스 같은 장면 비교). 나머지는 그대로
+const SOFT_RIM={...RIM.rootTracker,width:.040,opacity:.42};for(const id in NEW3D)RIM[id]=NEW3D[id].rim?SOFT_RIM:RIM.rootTracker;
 const shells=id=>Object.hasOwn(RIM,id)?[...INK,RIM[id]]:INK.slice();
 const GHOST_PREFIX=['r350:ghost:','r448:ghost:','r448:over:'];
 // 몹이 가진 그림 중 몸이 아닌 것(이펙트·표식) — 빼지 않는다.
@@ -250,7 +260,7 @@ const currentHost=()=>{const r=window.__STORYWORLD_PHASE1__?.controller?.state?.
 const NO3D=new Set(['last302','last303']);
 // R1443: 사몽 전용 3D(Dots SW-SAMONG-BOSS3D)만 사몽 방(room.samongR103)에서도 켠다(R1396 은 사몽을 이야기 층으로 안 봐서 따로 판정) — 다른 종류는 사몽에서 2D 그대로(enemyKind 에서 거름).
 const SAMONG_KINDS=new Set(['enemyCommandEntity','enemyCommandCraft']);
-const inSamong=()=>{try{return typeof room==='object'&&!!room&&!!room.samongR103&&!room.survivalR600&&!NO3D.has(String(room.id));}catch(_){return false;}};
+const inSamong=()=>{try{return typeof room==='object'&&!!room&&!!room.samongR103&&!room.survivalR600;}catch(_){return false;}};// R2277: 사몽 S-05(경성의 밤)는 바닥만 last302 를 빌린 방이라 불면귀 마을의 2D 묶음(NO3D)을 따르지 않는다
 const sv3=()=>window.__STORYWORLD_MOB_DIM_R1385__?.survival3d?.()===true;// R1781 무한생존(이야기의 문 일기토 방 빼고)에서 3D 를 켠 때
 const inStory=()=>{if(sv3())return true;try{return typeof room==='object'&&!!room&&(room.layer==='STORY'||room.layer==null)&&!room.samongR103&&!room.survivalR600&&!NO3D.has(String(room.id));}catch(_){return false;}};
 const samongOn=()=>inSamong()&&window.__STORYWORLD_MOB3D_MASTER_R1396__?.mode?.()==='on';// R1443: R1396 키 하나를 켰을 때만(legacy·끔은 2D)
@@ -262,7 +272,7 @@ const kindOfPath=p=>{const s=String(p||'');if(!s||/^r409/.test(s)&&!/:u:/.test(s
 const memo=new Map();// enemyId → kind | ''
 const exactName=n=>String(n||'').replace(/\s*·\s*짙은 형상$/,'').replace(/^중간보스\s*·\s*/,'').replace(/\s+(후속 증원|증원|추격대)$/,'').trim();
 function enemyKind(id,rows){if(memo.has(id))return memo.get(id);const e=enemyById(id);if(!e)return null;
- {const q=e.boss?null:NEW_NAME.get(fullName(e.name).replace(/^(중간보스 · .+?)\s+우두머리$/,'$1'))||newKind(baseName(e.name));/* R1983: 중간보스 그림이 따로 있는 이름은 '중간보스 · …' 줄이 먼저 */if(q&&window.__STORYWORLD_MOB_DIM_R1385__?.use?.('r1410',q,false)===true){memo.set(id,q);return q;}}
+ {const q=e.boss?null:NEW_NAME.get(fullName(e.name).replace(/^(중간보스 · .+?)\s+우두머리$/,'$1'))||newKind(baseName(e.name));/* R1983: 중간보스 그림이 따로 있는 이름은 '중간보스 · …' 줄이 먼저 */if(q&&(NEW3D[q]?.samong&&!sv3()?samongOn():window.__STORYWORLD_MOB_DIM_R1385__?.use?.('r1410',q,false)===true)){memo.set(id,q);return q;}}/* R2234: 표의 samong:true 는 사몽 방에서만(무한생존은 다른 몹과 같게) */
  let k=null;for(const c of rows){k=kindOfPath(c.sourcePath);if(k)break;}
  if(!k)k=EXACT.get(exactName(window.__STORYWORLD_MOB_DIM_R1385__?.fullName?.(e)??e.name))||null;
  if(!k){const n=baseName(e.name);k=BY_NAME.get(n)||null;if(k&&TOWER_ONLY.has(k)&&!inTower())k=BY_NAME_OUT.get(n)||k;
@@ -270,7 +280,7 @@ function enemyKind(id,rows){if(memo.has(id))return memo.get(id);const e=enemyByI
   if(!k&&/\s우두머리$/.test(n)&&!HOLD_2D.has(n))k=BY_NAME.get(n.replace(/\s+우두머리$/,''))||null;}
  // 진짜 보스(e.boss)는 보스 표시한 항목만(다른 보스는 2D 그대로 — 뿌리의 문지기 R1312·탐식 R1315 는 각자 길).
  if(e.boss&&!BOSS_KINDS.has(k))k=null;
- if(k&&!sv3()&&inSamong()!==SAMONG_KINDS.has(k))k=null;// R1443: 사몽 방은 사몽 전용 종류만, 사몽 전용 종류는 사몽 방에서만
+ if(k&&!sv3()&&inSamong()!==(SAMONG_KINDS.has(k)||!!NEW3D[k]?.samong))k=null;// R1443: 사몽 방은 사몽 전용 종류만, 사몽 전용 종류는 사몽 방에서만
  if(!sv3())if(k&&TOWER_ONLY.has(k)&&!inTower())k=null;// 탑 전용 종류는 탑 방 밖에서 고르지 않는다
  memo.set(id,k||'');return k;}
 // R2005: 몹 원화 폴더 이름(063-ep1b03-long-snake-shadow, 071-…-lipstick-bullet)에 든 shadow·bullet 은 그림자·탄 그림이 아니다 → 폴더 이름은 빼고 본다
@@ -471,7 +481,7 @@ function consume(r,commands){
  for(const c of commands){if(c?.kind!=='image'||c.owner?.kind!=='enemy'||c.owner.r350)continue;let id=String(c.owner.id||'');if(id.startsWith('r248:mob:'))id='enemy:'+id.slice(9);else if(!id.startsWith('enemy:'))continue; // R248 고유 몹 그림은 'r248:mob:<몹 id>' 소유로 그린다(ep1a09b 기억 운반거미)
   let b=byEnemy.get(id);if(!b)byEnemy.set(id,b={rows:[],owner:c.owner,alpha:0,order:-Infinity});b.rows.push(c);}
  const bodies=new Map();
- for(const [oid,b] of byEnemy){const kid=enemyKind(oid.slice(6),b.rows);if(!kid||!(SAMONG_KINDS.has(kid)&&samongOn()||(window.__STORYWORLD_MOB_DIM_R1385__?.use?.('r1410',kid,!swapped(kid)&&(window.__STORYWORLD_MOB3D_ZONE_R1326__?.pick?.(on)??on))??true)))continue;b.kid=kid;b.rows=b.rows.filter(isBody);if(!b.rows.length)continue;
+ for(const [oid,b] of byEnemy){const kid=enemyKind(oid.slice(6),b.rows);if(!kid||!((SAMONG_KINDS.has(kid)||NEW3D[kid]?.samong)&&samongOn()||(window.__STORYWORLD_MOB_DIM_R1385__?.use?.('r1410',kid,!swapped(kid)&&(window.__STORYWORLD_MOB3D_ZONE_R1326__?.pick?.(on)??on))??true)))continue;b.kid=kid;b.rows=b.rows.filter(isBody);if(!b.rows.length)continue;
   {const ps=b.rows.map(c=>String(c.sourcePath||''));const sp=seenPaths[kid]||(seenPaths[kid]=[]);for(const q of ps)if(q&&!sp.includes(q)){sp.push(q);if(sp.length>12)sp.shift();}
    if(KINDS[kid].form&&!ps.some(q=>KINDS[kid].form.test(q)))continue;}
   for(const c of b.rows){b.alpha=Math.max(b.alpha,Number(c.style?.globalAlpha??1));const o=Number(c.order);if(Number.isFinite(o))b.order=Math.max(b.order,o);}

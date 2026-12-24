@@ -43,6 +43,14 @@ EXTRA['r1410:coatRestrainer']='3d';// R1963 백의 구속자 새 3D
 EXTRA['r1410:namelessDread']='3d';// R2001 이름 없던 공포 새 3D
 EXTRA['r1410:moldSack']='3d';// R2002 곰팡이와 오물 봉투 새 3D
 EXTRA['r1410:kilnStomach']='3d';// R2008 살아 있는 거대한 위장 새 3D
+EXTRA['r1410:cultureEngineer']='3d';// R2284 배양 공병 새 3D
+EXTRA['r1410:bulwarkCharger']='3d';// R2283 방벽 돌진체 새 3D
+EXTRA['r1410:abyssBehemoth']='3d';// R2286 심해 연산거수 새 3D
+EXTRA['r1410:scytheLurker']='3d';// R2280 낫팔 잠복체 새 3D
+EXTRA['r1410:mutantHound']='3d';// R2285 변이된 사냥개 괴수 새 3D
+EXTRA['r1410:membraneRaider']='3d';// R2282 막익 급습체 새 3D
+EXTRA['r1410:cephalopodSoldier']='3d';// R2281 두족류 생체기계 침공병 새 3D
+EXTRA['r1410:tramPassenger']='3d';// R2277 물감 철로의 유령 승객 새 3D
 const TABLE=Object.assign({},EXTRA,typeof base.table89==='function'?base.table89():{},SUPERSEDE);
 const HAS3D=new Set(Object.keys(TABLE).filter(k=>TABLE[k]==='3d').map(k=>k.split(':')[0]));
 const zone=()=>{try{return typeof room==='object'&&room?String(room.id||''):'';}catch(_){return '';}};

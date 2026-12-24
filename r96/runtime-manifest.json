@@ -41908,6 +41908,46 @@
       "sha256": "b78b22235fdc077bba101917fd0e89dbfdba350c596903892ab83e2997fded28"
     },
     {
+      "path": "assets/r2277/s05-tram-passenger.glb",
+      "bytes": 377104,
+      "sha256": "0d4d2970620d38ff3804813fa200afa4abff2e45bc0da0342ff1dc9f7a9adb48"
+    },
+    {
+      "path": "assets/r2280/s06-scythe-lurker.glb",
+      "bytes": 375064,
+      "sha256": "572de4bfb3e21409ef1b5d7c6b620165af572abe66195445fa6c1d37e4a88fb6"
+    },
+    {
+      "path": "assets/r2281/s06-cephalopod-soldier.glb",
+      "bytes": 439252,
+      "sha256": "1ed0e5e5d3444b8f037f1647f599892ff33f772791c87330ad818551189de9f5"
+    },
+    {
+      "path": "assets/r2282/s06-membrane-raider.glb",
+      "bytes": 513656,
+      "sha256": "3224164077320024399489d717c883f3a6466d325592cf7227a3fca4fe6690ff"
+    },
+    {
+      "path": "assets/r2283/s06-bulwark-charger.glb",
+      "bytes": 470384,
+      "sha256": "2c16de0160f52820746212c3b206dff9fd324116ae181fc6321712d252c18731"
+    },
+    {
+      "path": "assets/r2284/s06-culture-engineer.glb",
+      "bytes": 432888,
+      "sha256": "a7820f07ac762b814eef7a934889d4615b01ca478e56c84de9bce1bcfcbc61eb"
+    },
+    {
+      "path": "assets/r2285/s06-mutant-hound.glb",
+      "bytes": 414828,
+      "sha256": "f8e4c34c7359429803bb838b8ff17c621529fc6e51fbc4986d68429c7147dffd"
+    },
+    {
+      "path": "assets/r2286/s06-abyss-behemoth.glb",
+      "bytes": 470700,
+      "sha256": "6384f155aedd11ec696fb73c0772d8b10ac636703011604a66083659b90f7af3"
+    },
+    {
       "path": "assets/r229/michaela/index.json",
       "bytes": 861,
       "sha256": "b0edbc2c660e7457a481f6ded0d82e3e5d5f9375954c161850bd760b73b56774"
@@ -94739,8 +94779,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 71774,
-      "sha256": "41f5184a7c39b9ac1de79d358d402a38468d2dd3de7fdb9203cb49739ca8136f"
+      "bytes": 73782,
+      "sha256": "c8cecc8a9102c9b01e3024eabbe7acbc597dd8abbc331f955e3f59bc277d12fa"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -95059,8 +95099,8 @@
     },
     {
       "path": "mob3d-master-r1396.js",
-      "bytes": 24264,
-      "sha256": "b7a2ada29485dffa33f43bed3dcc30ea713d9177a9e1365021408303238601f6"
+      "bytes": 24845,
+      "sha256": "cfdc6ed2954ed12b657e7e8fc253efec87b1b49ada1f9c8f3ff5ebb1570c1d40"
     },
     {
       "path": "mobile-bonus-r286.js",
@@ -96723,8 +96763,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 19344,
-  "totalBytes": 2624353300,
+  "fileCount": 19352,
+  "totalBytes": 2627849765,
   "webHTMLSha256": "7e1c465dec636a1a7457bd61a1b77d8b62e476ac1787c32b7a39163fc52a27e8",
   "largest": [
     {
