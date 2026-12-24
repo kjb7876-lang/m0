@@ -91813,6 +91813,11 @@
       "sha256": "8380a910479c64cd4b289ee345c0213748de782432e0b99b36143460a4879c01"
     },
     {
+      "path": "first-step-r2074.js",
+      "bytes": 3790,
+      "sha256": "60effb7ecf8bc4a542cab491a0686ce0cafb330ea679610714377b6b4d569663"
+    },
+    {
       "path": "first-tale-r2067.js",
       "bytes": 12589,
       "sha256": "c193d41d7afcb60da8bfecb82adb7e8324737f643861b087ed56e5ab016567fa"
@@ -92404,8 +92409,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6603148,
-      "sha256": "e46c1e29975e191f649ba6325603bf4cc98755812557de951b326a45208f4b77"
+      "bytes": 6603193,
+      "sha256": "7396270b636ccd0b899a4e8e2bf4c5d7b59cce35a94a1d9df91d5e1d043905ae"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -94628,9 +94633,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18925,
-  "totalBytes": 2561375462,
-  "webHTMLSha256": "e46c1e29975e191f649ba6325603bf4cc98755812557de951b326a45208f4b77",
+  "fileCount": 18926,
+  "totalBytes": 2561379297,
+  "webHTMLSha256": "7396270b636ccd0b899a4e8e2bf4c5d7b59cce35a94a1d9df91d5e1d043905ae",
   "largest": [
     {
       "path": "index.html",
