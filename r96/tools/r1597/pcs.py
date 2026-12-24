@@ -48,7 +48,7 @@ def table(v):
         put('hand'+s,['hand'+s],R=r(20),D=.04,dark=.6,seam=ring(J['wr'+s],24))
         put('thigh'+s,['thigh'+s],R=r(40),D=.08,under=[quad(mid(J['hp'+s],J['kn'+s],-.12),mid(J['hp'+s],J['kn'+s],.97),r(36 if v[0] in 'FB' else 25),r(30 if v[0] in 'FB' else 23))],dark=.55)
         put('shin'+s,['shin'+s],R=r(34),D=.08,under=[quad(mid(J['kn'+s],J['an'+s],.02),mid(J['kn'+s],J['an'+s],.92),r(20),r(13))],dark=.7)
-        put('foot'+s,['foot'+s],R=r(28),D=.06,open=5,caps=[(*mid(J['an'+s],J['to'+s],.06),r(22))],dark=.6)
+        put('foot'+s,['foot'+s],R=r(28),D=.06,open=5,caps=[(*mid(J['an'+s],J['to'+s],.06),r(22)),(*mid(J['an'+s],J['kn'+s],.10),r(20))],dark=.6)
     a,b=np.array(J['wpn'][0],float),np.array(J['wpn'][1],float);d=(b-a)/np.linalg.norm(b-a);put('wpn',['wpn'],R=r(22),D=.028,q=0,under=[quad(tuple(a-d*r(34)),tuple(a+d*r(40)),r(8),r(8))],dark=.42)
     return T
 EDIT={}   # {(원화, 조각): 덧붙일 설정}
@@ -79,10 +79,17 @@ def one(q):
     if os.path.exists(f):return f'{n}_{v}',pickle.load(open(f,'rb'))
     p=get(v,n);pickle.dump(p,open(f,'wb'));return f'{n}_{v}',p
 def need(q):return f'{q[1]}_{q[0]}' not in DROP
+def whole(n,p):
+    """망토·뒷자락에서 떨어져 나온 작은 천 조각(큰 덩어리의 15% 아래)을 뗀다. 서 있을 때는 다른 조각에 가려 있다가 걸을 때 허공에 뜬다"""
+    if n in ('cape','skB'):
+        a=p['im'][...,3];_,L,z,_=cv2.connectedComponentsWithStats((a>.02).astype(np.uint8),connectivity=8);z=z[:,cv2.CC_STAT_AREA];m=z[1:].max()
+        for i in range(1,len(z)):
+            if z[i]<.15*m:a[L==i]=0
+    return p
 def allp(vs=None):
     from multiprocessing import Pool
     Q=[q for q in ((v,n) for v in (vs or JV) for n in table(v)) if need(q)]
     with Pool(int(os.environ.get("NP","4"))) as p:D=dict(p.imap_unordered(one,Q,chunksize=1))
-    return {f'{n}_{v}':D[f'{n}_{v}'] for v,n in Q}
+    return {f'{n}_{v}':whole(n,D[f'{n}_{v}']) for v,n in Q}
 if __name__=='__main__':
     import time;t=time.time();D=allp(sys.argv[2].split(',') if len(sys.argv)>2 else None);sheet(list(D.items()),sys.argv[1],z=float(sys.argv[3]) if len(sys.argv)>3 else .7);print(round(time.time()-t,1),'초',len(D),sum(p['im'].shape[0]*p['im'].shape[1] for p in D.values()))
