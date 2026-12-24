@@ -1040,6 +1040,7 @@ jobs:
           node r96/qa/r2011/r2011-cpu-check.cjs
           node r96/qa/r2012/r2012-cpu-check.cjs
           node r96/qa/r2013/r2013-cpu-check.cjs
+          node r96/qa/r2014/r2014-cpu-check.cjs
       - name: R1397 draw cache budgets for big sheets (PC outline 14M, idle textures 60s) + hero sheet pre-upload CPU check
         run: node r96/qa/r1397/r1397-cpu-check.cjs
       - name: R1474 screen-size texture copies (1/2 at x2, 1/4 at x4, mipmapped only, restore when drawn bigger) CPU check

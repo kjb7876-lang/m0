@@ -38638,6 +38638,11 @@
       "sha256": "facefa6d009d3d755530be5c681d84dd6a741cf263a5d5cd56ec5d95f80be450"
     },
     {
+      "path": "assets/r2014/ep1b06-stuffed-fox-demon.glb",
+      "bytes": 445432,
+      "sha256": "fdb14035577bb3ac04b28d82b806d92b6bad62d458339c11e0be5355f9a755ab"
+    },
+    {
       "path": "assets/r207/organic/cliff_contact_shadow_01.png",
       "bytes": 29809,
       "sha256": "d737b8ff7559f696bc7335cd1a5347d01a6c3d62c006bd20277a75dd12a294ac"
@@ -91419,8 +91424,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 74346,
-      "sha256": "7beb8f8305532a2b2b842c6f2cedb1b150a18fea98612a4ec4a99ba999df075d"
+      "bytes": 74510,
+      "sha256": "a9d98335a71656c932eb0f5a0c0af6619821e08c66d14251e47d73b27f1752e9"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -91464,8 +91469,8 @@
     },
     {
       "path": "mob-3d-r1330.js",
-      "bytes": 39070,
-      "sha256": "97a0b2e1a24f3e1d6d9df25c22f36de37bef6d61c59b9d9881cd0264774faa13"
+      "bytes": 39093,
+      "sha256": "e2bcc14240eee25a5dd8ac7e5d9ebe28ae23a21fb6823da9f950d623b7b2f488"
     },
     {
       "path": "mob-3d-r1338.js",
@@ -91739,8 +91744,8 @@
     },
     {
       "path": "mob3d-master-r1396.js",
-      "bytes": 25378,
-      "sha256": "5d2092b6ca091a9d37abcecce71823cf19a82f42c845d949ee3cd5cf5438e40b"
+      "bytes": 25453,
+      "sha256": "e038d1946016472caf49b93c9643d54591a93f3d5fdcf669ece740be8c17ce48"
     },
     {
       "path": "mobile-bonus-r286.js",
@@ -93328,8 +93333,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18665,
-  "totalBytes": 2541235542,
+  "fileCount": 18666,
+  "totalBytes": 2541681236,
   "webHTMLSha256": "8277ebb5fb8a7a0e22caad6475dea0bff37fbd8b5834b89fec2c4384585028e5",
   "largest": [
     {
