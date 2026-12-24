@@ -50,6 +50,10 @@ async function fresh(cheat){const h=createHarness({timeoutMs:120000}),run=c=>h.r
  // 완전 3D 탑: 보스 초당 상한이 회복도를 따라간다(50층에 있는 것처럼 두고 실제 빌드의 dpsTake 를 부른다)
  {const f=A.run("(()=>{const T=window.__STORYWORLD_TOWER_R1431__,P=window.__STORYWORLD_TOWER_FULL3D_R1487__.pure,o={};window.__STORYWORLD_TOWER_R1431__={state:()=>({floor:50})};try{for(const v of [0,90]){SR().setTest(v);o['p'+v]=P.dpsTake([],0,1);o['k'+v]=SR().cap3d(50);}}finally{window.__STORYWORLD_TOWER_R1431__=T;SR().setTest(null);}o.cap=P.BOSS_DPS.cap;return o;})()");
   check('완전 3D 탑 50층 상한이 회복도를 따라감',near(f.p0,f.cap*f.k0)&&near(f.p90,f.cap*f.k90)&&f.p0<f.p90*.6&&f.p90<=f.cap,f);}
+ // 슬레이어 R(R1813)은 한 방을 셋으로 나눈다: 줄어든 상한에 맞춰 나누지 않으면 셋째 파동이 0 이 된다(CI R1813 에서 드러남)
+ {const f=A.run("(()=>{const T=window.__STORYWORLD_TOWER_R1431__,P=window.__STORYWORLD_TOWER_FULL3D_R1487__.pure,o={};try{for(const fl of [9,15,30,50])for(const v of [0,40,100]){window.__STORYWORLD_TOWER_R1431__={state:()=>({floor:fl})};SR().setTest(v);const hits=[],scale=P.bossTake(1,{hero:SR().tower3d(fl)}),share=window.__STORYWORLD_TOWER_SLAYER_R1813__.pure.share,one=share(.05,scale,P.BOSS_DPS.now?P.BOSS_DPS.now():P.BOSS_DPS.cap);o[fl+'/'+v]=[0,.4,.8].map(t=>P.dpsTake(hits,t,scale*one));o['c'+fl+'/'+v]=P.BOSS_DPS.cap*SR().cap3d(fl);}}finally{window.__STORYWORLD_TOWER_R1431__=T;SR().setTest(null);}return o;})()");
+  const keys=Object.keys(f).filter(k=>k[0]!=='c');check('슬레이어 R 세 파동이 어느 층·회복도에서도 고르게 들어감',keys.length===12&&keys.every(k=>f[k][0]>0&&f[k].every(x=>near(x,f[k][0],1e-6))),f);
+  check('슬레이어 R 세 파동의 합은 그 층 상한을 넘지 않음',keys.every(k=>f[k].reduce((a,b)=>a+b,0)<=f['c'+k]+1e-6));check('9층 0% 는 파동마다 약 2%(R1813 과 같음)',near(f['9/0'][2],.02,.0021),f['9/0']);}
  {const x=A.run('SR().inspect()');check('오류 없음(777 판)',x.stats.errors===0,x);}
  console.log(JSON.stringify({passed,failed}));process.exitCode=failed?1:0;
 })().catch(e=>{console.error(e.stack);process.exitCode=1;});

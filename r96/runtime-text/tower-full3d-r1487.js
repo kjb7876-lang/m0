@@ -268,6 +268,8 @@ const EASE3D=fz({boss:.5,hero:2.5});
 const heroTake=(frac,o)=>{const q=o||{},df=q.diff||{boss:1},mul=(q.enr?ENRAGE.mul:1)*df.boss*(DEF[q.kind]||1)*(q.gm==null?1:q.gm);return !fin(frac)||frac<=0?0:capHit(frac*EASE3D.boss*mul,1);};
 const bossTake=(frac,df)=>!fin(frac)||frac<=0?0:frac*EASE3D.hero*((df&&df.hero)||1);
 function dpsTake(hits,now,want,k=selfCap()){if(!(want>0)||!fin(now))return 0;while(hits.length&&hits[0].t<=now-BOSS_DPS.win)hits.shift();let used=0;for(const h of hits)used+=h.d;const d=Math.min(want,Math.max(0,BOSS_DPS.cap*k-used));if(d>1e-9)hits.push({t:now,d});return d>1e-9?d:0;}
+/* R2100: 여러 번 나눠 맞는 기술(R1813 슬레이어 R)은 고정 6% 가 아니라 지금 회복도로 좁아진 상한에 맞춰 나눈다. 안 그러면 뒤 파동이 0 이 된다 */
+BOSS_DPS.now=()=>BOSS_DPS.cap*selfCap();
 const FX_MAX=.666;
 function fxAlpha(role,age,overlap,base){let a;if(role==='hazard')a=FX_MAX;else if(role==='hit')a=age<.1?.6:.25;else if(role==='bg')a=Math.min(.35,fin(base)?base:.35);else a=Math.min(FX_MAX,fin(base)?base:.9);
  if((role==='air'||role==='hit'&&age>=.1)&&overlap>.4)a=Math.min(a,.3);return a;}
@@ -514,7 +516,7 @@ async function ensureScene(r){const want={r,room:G(()=>room,null),hero:G(()=>her
 // R1813: 슬레이어 R·W 에 탑의 자리·판정·피해를 넘긴다. 피해는 늘 hurtBoss(난이도·쉽게 배율·초당 상한)를 거친다
 function mountSlayer(T,scene){const S0=SKILLS.melee.r,M=SLR();return G(()=>M.mount({T,scene,tex:u=>{const e=R.tex.get('s:'+u);return e&&e.tex||null;},low:()=>!!G(()=>settings.lowFx,false),calm:()=>!!G(()=>settings.reducedMotion,false),
  hero:()=>R.H,boss:()=>R.B?{x:R.B.x,z:R.B.z,dead:R.B.dead,r:SIZE.bossR*R.B.scale}:null,ray:(x,z,a,len)=>camCollide({x,y:1,z},{x:x-Math.sin(a)*len,y:1,z:z-Math.cos(a)*len},R.boxes,{margin:0,min:0,ceil:9,bound:11.9}).t*len,shake:v=>{R.shake=Math.max(R.shake,v);},
- hurt:(kind,i,last,arg)=>{if(kind==='r')hurtBoss(M.pure.share(S0.dmg,bossTake(1,diffNow()),BOSS_DPS.cap),last?.09:.05,last);else hurtBoss(arg,.02);}}),null);}
+ hurt:(kind,i,last,arg)=>{if(kind==='r')hurtBoss(M.pure.share(S0.dmg,bossTake(1,diffNow()),BOSS_DPS.now()),last?.09:.05,last);else hurtBoss(arg,.02);}}),null);}
 function loadStep(t,k){try{const a=q('.r87-loadstep'),b=q('.r87-loadbar i');if(a)a.textContent=t;if(b)b.style.width=Math.round(clamp(k,0,1)*100)+'%';}catch(_){}}
 function disposeTree(o){if(!o)return;o.traverse(n=>{if(n.geometry)n.geometry.dispose();/* R1510d: 스킨 메시 뼈 텍스처(드나들 때마다 2개씩 쌓이던 것) — three 가 다음 그릴 때 다시 만든다 */if(n.isSkinnedMesh&&n.skeleton&&n.skeleton.dispose)n.skeleton.dispose();if(n.userData&&n.userData.r87Shared)return;const ms=n.material?(Array.isArray(n.material)?n.material:[n.material]):[];for(const m of ms){for(const k of Object.keys(m)){const v=m[k];if(v&&v.isTexture)v.dispose();}m.dispose();}});}
 function disposeScene(){if(!R.scene)return;try{ngDispose();if(R.sl){R.sl.dispose();R.sl=null;}for(const f of R.fx)releaseFx(f,true);R.fx=[];R.shots=[];R.meteors=[];for(const a of [R.hero3d,R.boss3d])if(a)try{a.mixer.stopAllAction();a.mixer.uncacheRoot(a.inner);}catch(_){}

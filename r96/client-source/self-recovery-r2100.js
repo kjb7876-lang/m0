@@ -76,10 +76,11 @@ const tower3d=floor=>prefs.on&&!cinema()?mult(value())/resist({mode:'tower',floo
 
 // 무한생존·탑 보스는 1초에 최대 체력 6% 까지만 깎인다(R960). 보통 이 상한에 닿아 피해만 바꾸면 아무 차이가 없다(실측: 어려움·악몽 0% 도 30초) → 상한도 같이 움직인다.
 //  모자랄 때는 제곱으로 좁혀(악몽 0% = 초당 0.9%, 광폭화 재생 0.6% 를 겨우 넘음) 오래 걸리게, 남을 때는 그 배율만큼만 넓힌다(가장 커도 초당 12%).
-const capOf=k=>k<1?k*k:k;
+//  탑의 처음 열 층은 피해만 줄고 상한은 6% 그대로 두고(0% 로 시작하는 곳이라), 11층부터 좁혀 20층에서 다른 곳과 같은 제곱이 된다.
+const capOf=(k,c)=>k>=1?k:Math.pow(k,c?.mode==='tower'?2*Math.min(1,Math.max(0,(num(c.floor)-10)/10)):2);
 function party(){const m=coopMode();if(m==='off')return value();const ids=G(()=>COOP().players().map(p=>p.coopIdR62),[]),me=G(()=>COOP().localPlayer().coopIdR62,null);return ids.length?ids.reduce((t,id)=>t+(id===me?value():peers.get(id)||0),0)/ids.length:value();}
-function bossCap(e){if(!prefs.on)return 1;const c=here(),k=c?kindOf(e):'mob';return k==='mob'?1:capOf(mult(party())/resist(c,k));}
-const cap3d=floor=>capOf(tower3d(floor));
+function bossCap(e){if(!prefs.on)return 1;const c=here(),k=c?kindOf(e):'mob';return k==='mob'?1:capOf(mult(party())/resist(c,k),c);}
+const cap3d=floor=>capOf(tower3d(floor),{mode:'tower',floor});
 const label=floor=>prefs.on&&!cinema()?' · 자아 회복도 '+show(value())+'% (권장 '+rec({mode:'tower',floor})+'%)':'';
 // ── 자아의 조각 ──
 //  한 지역의 보스(B)와 중간보스(m)를 한 자리로 센다: 여럿이 함께 나오면 마지막 하나가, 한 방에서 한 번만 떨어뜨린다.

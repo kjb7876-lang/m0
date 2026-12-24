@@ -99,6 +99,14 @@ for(const [name,o,p,k,want] of [
  g.A.setTest(0);const s=g.hit(boss({specialBossSW20:true}),100);ok('특수 보스 구분',s>b,[s,b]);}
 {const g=env({cheat:true,survival:{diff:'nightmare',i:12},room:{id:'dist01',survivalR600:{},enemies:[]}});g.A.setTest(0);const a=g.hit(mob({survivalR600:true}),100);g.A.setTest(70);const b=g.hit(mob({survivalR600:true}),100);ok('무한생존 악몽 일반 몹',a<65&&near(b/a,1.7,.001),[a,b]);}
 {const g=env({cheat:true,survival:{diff:'easy',i:3},room:{id:'dist06',towerR1431:true,towerInfoR1431:{floor:50},enemies:[]}});g.A.setTest(0);const a=g.hit(boss({towerR1431:true}),100);ok('무한의 탑은 무한생존 난이도와 상관없이 층으로',a<50,a);ok('완전 3D 탑에도 같은 배율',near(g.A.tower3d(50),a/100,.001)&&near(g.A.tower3d(1),1,.05),[g.A.tower3d(50),g.A.tower3d(1)]);}
+// 탑 초당 상한: 처음 열 층은 R1487 의 6% 그대로(R1813 슬레이어 R 이 9층에서 세 번 고르게 맞아야 함), 20층부터는 처음 정한 대로 제곱으로 좁힘
+{const g=env({cheat:true,room:{id:'dist06',towerR1431:true,towerInfoR1431:{floor:9},enemies:[]}}),at=(f,v)=>{g.A.setTest(v);return g.A.cap3d(f);},hit=(f,v)=>{g.A.setTest(v);return g.A.tower3d(f);};
+ ok('탑 1~10층: 회복도 0% 여도 보스 초당 상한이 줄지 않음',[1,5,9,10].every(f=>near(at(f,0),1)),[1,5,9,10].map(f=>at(f,0)));
+ ok('탑 1~10층: 피해 자체는 여전히 회복도를 따름',hit(9,0)<.9&&hit(9,50)>hit(9,0),[hit(9,0),hit(9,50)]);
+ ok('탑 20층부터는 제곱으로 좁혀 처음엔 깨기 어려움',[20,30,50].every(f=>near(at(f,0),hit(f,0)**2))&&at(20,0)<.5&&at(50,0)<.2,[20,30,50].map(f=>at(f,0)));
+ ok('탑 상한은 층이 오를수록 끊김 없이 좁아짐(한 층에 0.12 넘게 안 떨어짐)',[...Array(49)].every((_,i)=>{const a=at(i+1,0),b=at(i+2,0);return b<=a+1e-9&&a-b<=.12;}),[10,11,12,15,18,20].map(f=>+at(f,0).toFixed(3)));
+ ok('탑 상한: 권장을 넘기면 모든 층에서 넓어지고 회복도가 오르면 줄지 않음',[1,9,15,50].every(f=>at(f,100)>1&&near(at(f,100),hit(f,100))||f===50&&at(f,100)>at(f,0))&&[9,15,25,50].every(f=>[0,20,40,60,80].every(p=>at(f,p+20)>=at(f,p))));
+ g.A.setTest(0);ok('2D 탑 보스도 같은 상한',near(g.A.bossCap(boss({towerR1431:true})),g.A.cap3d(9)),[g.A.bossCap(boss({towerR1431:true})),g.A.cap3d(9)]);}
 {const g=env({cinema:true,cheat:true});g.A.setTest(100);ok('영화 모드는 그대로',near(g.hit(boss(),100),100));}
 {const g=env({cheat:true,room:{id:'dist00',difficultyR63:'hard',enemies:[]}});g.A.setTest(0);const e=mob({hp:500});g.hit(e,500,{kind:'r1144-laser'});ok('일반 몹 즉사 효과는 줄지 않음',e.hp===0,e.hp);const b=boss({hp:500,maxHp:500});g.hit(b,500,{kind:'r1144-laser'});ok('보스에게 들어가는 같은 기술은 난이도를 따름',b.hp>0,b.hp);
  const c=boss({maxHp:1000,hp:1000});g.hit(c,c.maxHp*.07,{kind:'percent'});ok('최대 체력 비례 피해도 하드를 지나치지 못함',1000-c.hp<70*.6+1,1000-c.hp);}
