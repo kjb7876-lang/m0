@@ -27,6 +27,10 @@ const shown=async(S,e,kid)=>{for(let i=0;i<80;i++){S.draw(dt,e,{path:ART});await
  // 이름 끝의 숫자로만 갈리는 보스(상위수문장 49·50 …): 숫자까지 같은 줄이 먼저, 없으면 숫자를 뗀 이름
  {const kinds=[{zzN49:row({name:'수문장 49'}),zzN50:row({name:'수문장 50'}),zzN:row({name:'수문장'})}];
   for(const [kid,name] of [['zzN49','수문장 49'],['zzN50','중간보스 · 수문장 50'],['zzN','수문장 7'],['zzN','수문장']]){const S=await stage({kid,room:room('zz1'),storage:ON,kinds}),e=S.boss({name});ok(await shown(S,e,kid),name+' → '+kid);}}
+ // 이름이 보스와 똑같은 일반 몹이 함께 나오는 지역: 표에 who 를 적으면 그 적만 보스로 본다. 일반 몹이 먼저 보여도 보스 자리를 빼앗지 않는다
+ {const who=e=>!/^h101-/.test(String(e.nativeId||'')),kinds=[{zzTest:row({name:'같은 이름',who})}],S=await stage({kid:'zzTest',room:room('zz1'),storage:ON,kinds}),m=S.boss({id:'m1',name:'같은 이름',nativeId:'h101-s2',boss:false}),l=()=>S.draw(dt,m,{path:ART}).includes('body:m1');
+  let flat=true;for(let i=0;i<40;i++){flat=l()&&flat;await new Promise(r=>setImmediate(r));}ok(flat,'이름만 같은 일반 몹은 먼저 보여도 2D 그대로');
+  const e=S.boss({name:'중간보스 · 같은 이름',nativeId:'mb-zz1',boss:false,midboss:true});ok(await shown(S,e,'zzTest'),'뒤에 나온 진짜 중간보스가 새 3D');ok(l(),'보스가 3D 인 동안에도 그 일반 몹은 2D');ok(S.api.takes(e)&&!S.api.takes(m),'다른 덧씌우기에도 보스만 맡는다고 답함');}
  // 사몽 보스 이름 앞뒤에 붙는 말('보스격 ·', '보스 ·', '준보스 ·', '· 짙은 형상')을 떼고 찾는다. 이름 속의 '·' 는 그대로 둔다
  {const kinds=[{zzDream:row({name:'꿈 · 두 이름 보스',room:r=>!!r.samongR103})}];
   for(const name of ['보스 · 꿈 · 두 이름 보스','보스격 · 꿈 · 두 이름 보스','준보스 · 꿈 · 두 이름 보스 · 짙은 형상','중간보스 · 보스 · 꿈 · 두 이름 보스']){const S=await stage({kid:'zzDream',room:room('zz1',{samongR103:{}}),storage:ON,kinds}),e=S.boss({name});ok(await shown(S,e,'zzDream'),name);}
