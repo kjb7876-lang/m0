@@ -34778,6 +34778,11 @@
       "sha256": "1ba22ddb8493d8067cba27933d52c106b068a628143880cd2c634ebc9cd88bac"
     },
     {
+      "path": "assets/r1590/kair04-rest-harvester.glb",
+      "bytes": 1148468,
+      "sha256": "dba91fffa3c6204a200915aef7b7beb848eebd900ebff89159a45616aa8471f2"
+    },
+    {
       "path": "assets/r1590/l301-boss-fallen-knight.glb",
       "bytes": 1416392,
       "sha256": "1d0b40bb79d50e1c1c10d33282ed1c538ba1c53dff84ab895475b8f026eaa98b"
@@ -89309,8 +89314,8 @@
     },
     {
       "path": "boss3d-kinds-c.js",
-      "bytes": 3773,
-      "sha256": "9f86907984f85b0a2ce2926875123b540a38bb7ce831e3c8e1e4d77526babe55"
+      "bytes": 4112,
+      "sha256": "94d3a4ed488424143868e9d104c59cf576bd79a2872b56f04905e1aa4a7b09b5"
     },
     {
       "path": "boss3d-kinds-d.js",
@@ -93223,8 +93228,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18644,
-  "totalBytes": 2538376190,
+  "fileCount": 18645,
+  "totalBytes": 2539524997,
   "webHTMLSha256": "6e3dea910d707968883cba7259e91cab08a8d78eb5e7e640879f7ac5059a2a35",
   "largest": [
     {

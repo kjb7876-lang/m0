@@ -46,6 +46,7 @@ class Kin9:
                 l=Rz(math.degrees(a)+d[0])
                 if len(d)>1:l=Ry(d[1])@Rx(d[2] if len(d)>2 else 0)@l
             if n=='hips':o=o+np.array([float(np.ravel(c.get('x',0.))[0]),float(np.ravel(c.get('y',0.))[0]),0.])
+            if '@'+n in c:o=o+np.asarray(c['@'+n],float)[:3]   # '@뼈': 쉬는 자리에서 옮길 만큼(m, 부모 기준). 몸 둘레를 떠도는 물건에 쓴다
             Lq[n]=l;Lp[n]=o;W[n]=W[pa]@l;P[n]=P[pa]+W[pa]@o
         return Lq,Lp,W,P
 class Mo:

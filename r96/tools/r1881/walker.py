@@ -44,20 +44,20 @@ def walker(o={}):
             return TW,[(0,v,vs(v))],rest(v,f),dict(speed=round(VW,3))
         # ---- 공격: 선 자세 → 준비 원화 → 닿는 원화 → (거둠 원화) → 선 자세
         def tremble(t0,t1,k=1.):return lambda t,v:{n:np.array([a*k*S_(t*w+p)*smooth((t-t0)/.12)*(1-smooth((t-t1)/.05))]) for n,a,w,p in(('x',.004,74,0),('chest',.5,66,1),('head',.9,58,0),('armR',.6,61,.6))}
-        def land(v,K9,out):   # SWING {보기:(닿는 순간, 넘친 끝, 버티는 동안 무기가 가리킬 각도)}, HITX {보기:{뼈: 더 숙일 각도}} — 공격 원화의 무기가 허공을 가리킬 때 영웅 쪽으로 내려오게 한다(그 원화의 무기는 CUT 으로 떼어 둔다)
-            G=o.get('SWING',{}).get(v);X=o.get('HITX',{}).get(v);R=[]
+        def land(v,K9,out,big=False):   # SWING {보기:(닿는 순간, 넘친 끝, 버티는 동안 무기가 가리킬 각도)}, HITX {보기:{뼈: 더 숙일 각도}} — 공격 원화의 무기가 허공을 가리킬 때 영웅 쪽으로 내려오게 한다(그 원화의 무기는 CUT 으로 떼어 둔다)
+            G=o.get('SWING',{}).get(v);X=(o.get('HITX2',{}).get(v) if big else None) or o.get('HITX',{}).get(v);R=[]   # HITX2: 큰 공격만 다르게 숙일 때
             for t,w,e in K9:
                 if (G or X) and .80<t<=out+1e-6:
                     e=dict(e);k=1. if t<out-1e-6 else .4
                     if G:e['dir']={**e.get('dir',{}),'wpn':G[0] if t<.9 else G[1] if t<1. else G[2]}
-                    for n,x in (X or {}).items():e[n]=e.get(n,0.)+x*k
+                    for n,x in (X or {}).items():e[n]=e.get(n,0.)+x*k*(o.get('HITXR',{}).get(n,1.) if t>=.98 else 1.)   # HITXR: 거둠 원화(SR)로 넘어간 뒤 덜 숙일 뼈
                 R.append((t,w,e))
             return R
         def wind(v,big):   # 준비 원화가 따로 없는 보스: 선 자세의 팔과 무기를 뼈대로 들어 올린 뒤 닿는 원화로 바꾼다. WIND={보기: ((팔,아래팔,무기) 지나가는 자세, (…) 치켜든 자세)}
             A_=v+'A';S=v=='S';q=1. if S else .5;k=1.25 if big else 1.;t1=.27 if big else .23;ts=.785;out=(1.46 if big else 1.32);T=(2.05 if big else 1.82);U=o['WIND'][v];g=-1. if v=='B' else 1.;D=lambda i,**k9:dict(dir=dict(armR=U[i][0],foreR=U[i][1],wpn=U[i][2]),**k9)
             K9=[(0,{v:1},{}),(.09,{v:1},N(y=-.05*k,hips=-2*q,chest=-4*q,head=3*q)),(t1,{v:1},D(0,y=-.03*k,hips=1*q,chest=4*q*k,armL=-6*g,foreL=8*g*q)),(.45 if big else .41,{v:1},D(1,y=.035*k if big else .015,x=-.05*k*q,hips=5*q*k,spine=4*q*k,chest=10*q*k,neck=-2*q,head=-7*q,armL=9*g,foreL=14*g*q)),(.58,{v:1},D(1,y=.01*k,x=-.055*k*q,hips=6*q*k,spine=4*q*k,chest=11*q*k,neck=-2*q,head=-8*q,armL=10*g,foreL=15*g*q)),(.70,{v:1},D(1,y=-.03*k,x=-.065*k*q,hips=7*q*k,spine=5*q*k,chest=13*q*k,neck=-3*q,head=-9*q,armL=11*g,foreL=16*g*q)),(.745,{v:1},D(1,y=-.03*k,x=-.05*k*q,hips=5*q*k,spine=3*q*k,chest=9*q*k,neck=-2*q,head=-6*q,armL=9*g,foreL=14*g*q)),
                 (ts,{v:.40,A_:.60},N(y=(.06 if big else .02),hips=1*q)),(.86,{A_:1.02,v:-.02},N(y=(-.02 if big else -.005))),(.93,{A_:1.06,v:-.06},N(y=-.028*k,x=.02*q,chest=-3*q*k,head=2*q)),(1.12,{A_:1},N(y=-.01,chest=-1*q)),(out,{A_:.58,v:.42},N(y=-.02)),(out+.22,{v:1.05,A_:-.05},N(y=-.035,chest=2*q,head=-2*q)),(T,{v:1},{})]
-            s2,f=M.play([(0,v),(ts,A_),(out,v)],land(v,K9,out),tremble(.46,.74,1.2 if big else .8));return T,s2,f,dict(snap=.72,hit=HIT)
+            s2,f=M.play([(0,v),(ts,A_),(out,v)],land(v,K9,out,big),tremble(.46,.74,1.2 if big else .8));return T,s2,f,dict(snap=.72,hit=HIT)
         def atk(v,big):
             if not has(v+'P') and v in o.get('WIND',{}):return wind(v,big)
             P_,A_=(None if big else o.get('P1',{}).get(v)) or v+'P',v+'A';S=v=='S';R_='SR' if S and has('SR') and not o.get('NOREC') else None;k=1.25 if big else 1.;t1=.29 if big else .25;ts=.785;q=1. if S else .45
@@ -68,7 +68,7 @@ def walker(o={}):
             elif R_ and big and has('SA') and A2!='SA' and not o.get('A2END'):sg=[(0,v),(t1,P_),(ts,A2),(1.22,'SA'),(out,v)];K9+=[(1.12,{A2:1},N(y=-.012,chest=-1)),(1.22,{A2:.5,'SA':.5},N(y=-.01)),(1.30,{'SA':1},N()),(out,{'SA':.58,v:.42},N(y=-.02))]
             else:sg=[(0,v),(t1,P_),(ts,A2),(out,v)];K9+=[(1.12,{A2:1},N(y=-.01,chest=-1*q)),(out,{A2:.58,v:.42},N(y=-.02))]
             K9+=[(out+.22,{v:1.05,sg[-2][1]:-.05},N(y=-.035,chest=2*q,head=-2*q)),(T,{v:1},{})]
-            x=tremble(.46,.74,1.2 if big else .8);s2,f=M.play(sg,land(v,K9,out),x);return T,s2,f,dict(snap=.72,hit=HIT)
+            x=tremble(.46,.74,1.2 if big else .8);s2,f=M.play(sg,land(v,K9,out,big),x);return T,s2,f,dict(snap=.72,hit=HIT)
         def raise_(v):
             g=-1. if v=='B' else 1.;S=v=='S';q=1. if S else .5;U=o.get('RAISE',{}).get(v) or dict(S=((-25,-5,-75),(96,95,92),(-28,-12,-52)),F=((-165,-185,-190),(118,98,92),(-112,-100,-96)),B=((-15,0,-10),(66,84,88),(-68,-80,-84)))[v];D=lambda i,**k:dict(dir=dict(armR=U[i][0],foreR=U[i][1],wpn=U[i][2]),**k);T=2.25;aL=1. if 'armL' in B.cut(v) else o.get('armLk',.42);bw=o.get('BOW',1.);bw=bw.get(v,1.) if isinstance(bw,dict) else bw;hu=o.get('HEADUP',0.)*q
             K9=[(0,{v:1},{}),(.14,{v:1},N(y=-.05,hips=-3*q,chest=-4*q,head=-5*q)),(.32,{v:1},D(0,y=-.035,hips=-1*q,chest=1*q,armL=-8*aL*g,foreL=14*aL*g*q)),(.54,{v:1},D(1,y=.035,x=-.03*q,hips=3*q,spine=3*q,chest=6*q,neck=2*q,head=7*q,armL=-16*aL*g,foreL=-8*aL*g,handL=-8*aL*g)),(.80,{v:1},D(1,y=.05,x=-.045*q,hips=4*q,spine=3*q,chest=8*q,neck=2*q,head=9*q,armL=-20*aL*g,foreL=-10*aL*g,handL=-12*aL*g)),(.89,{v:1},D(1,y=.055,x=-.04*q,hips=4*q,spine=3*q,chest=7*q,neck=1*q,head=5*q,armL=-18*aL*g,foreL=-8*aL*g,handL=-8*aL*g)),
@@ -134,7 +134,8 @@ def walker(o={}):
             return T,[(0,v,vs(v)),(SW,'S',vs('S'))],(lambda t,i:f1(t,0) if i==0 else f2(t,0)),dict(bend=bd)
         def more(c,fn):   # BENDK={(동작, 보기): {사슬: [[초, 마디마다 굽힘…]…]}} — 치맛자락·사슬에 얹을 열쇠
             def g(v):
-                T,s2,f,m9=fn(v);b=o.get('BENDK',{}).get((c,v));return T,s2,f,({**m9,'bend':{**m9.get('bend',{}),**b}} if b else m9)
+                T,s2,f0,m9=fn(v);sat=o.get('SAT');f=(lambda t,i:{**f0(t,i),**{k:np.asarray(x,float) for k,x in sat(c,v,t,T).items()}}) if sat else f0   # SAT(동작, 보기, 초, 길이) → {뼈: 도는 각도(z,y,x), '@뼈': 옮길 만큼}: 몸 둘레를 떠다니는 물건
+                b=o.get('BENDK',{}).get((c,v));return T,s2,f,({**m9,'bend':{**m9.get('bend',{}),**b}} if b else m9)
             return g
         G=dict(idle=idle,walk=walk,atk1=lambda v:atk(v,False),atk2=lambda v:atk(v,True),cast=cast,hit=hit,death=(lambda v:o['DEATHF'](M,v,vs)) if 'DEATHF' in o else death);G={c:more(c,fn) for c,fn in G.items()};return run(M,K,G)   # DEATHF: 쓰러지는 원화가 따로 있는 보스의 제 쓰러짐
     return mo
