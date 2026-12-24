@@ -107,6 +107,13 @@ if(src){const S=W().w.window.__STORYWORLD_REGION_SCORE_R1670__,NODES=Object.entr
  {const g=enter('dist03');g.run('window.__old=room;room=window.__other');g.go(.3);ok('지역을 떠나면 화살표가 사라진다',!g.nav.goal());g.run('room=window.__old');g.go(.5);ok('돌아오면 장치는 하나 그대로다(둘로 늘지 않는다)',g.dev().length===1&&!!g.nav.goal());}
  {const g=W({zone:'dist03'});let threw=null;try{g.run('time=NaN');g.go(.2);g.run('time=0');g.go(.5);g.run('room.props=null');g.go(.3);g.run('room.props=[]');g.go(.5);g.run('player.x=NaN');g.go(.2);g.run('player.x=80;fx=undefined;sound=undefined;toast=undefined');const p=g.dev()[0];if(p){g.hero(p.x+.8,p.y);g.hit(3);}g.run('tick(0);tick(NaN);room=null');g.N.inspect();g.run('basicAttack(true);drawProp({id:"x",r1674Node:true});room=window.__other');g.go(.2);}catch(e){threw=String(e.stack).slice(0,200);}ok('이상한 값에도 게임이 멈추지 않는다',!threw,threw);}
  {const g=W({zone:'dist03',scripts:[PRESS,FILE]});g.go(1);const p=g.dev()[0];ok('화살표 창구가 없어도 손으로는 쓸 수 있다',p&&(g.hero(p.x+.8,p.y),g.hit(3),g.N.inspect().state==='spent')&&!g.N.inspect().stats.errors,g.N.inspect().lastError);const h=W({zone:'dist03',scripts:[NAV,FILE]});h.go(1);ok('적의 접근 방식 파일이 없으면 아무것도 놓지 않는다',!h.dev().length);}
+ /* R1679: 키 큰 장치(금기둥 122px)는 뒤쪽 멀리(화면 위 113px)에 선 낮은 의자까지 덮는다. 뒤를 살피는 거리는 장치 키 + 이름표(20px)여야 한다 */
+ {const {trail,pick,veil}=W({zone:'dist03',scripts:[PRESS,FILE]}).N.pure,chair=[{x:-3.67,y:-3.4,h:73}],at=dy=>veil(0,0,[{x:dy/32,y:dy/32,h:73}],44,142);
+  ok('뒤: 장치 키만큼 뒤에 선 물건까지 본다',veil(0,0,chair,44,142)>0,veil(0,0,chair,44,142));
+  ok('뒤: 살피는 거리의 끝(142px)까지만 본다',at(-141)>0&&at(-142)===0&&at(-150)===0,[at(-141),at(-142),at(-150)]);
+  ok('뒤: 거리를 주지 않으면 예전 104px 그대로, 앞쪽 규칙도 그대로',veil(0,0,chair)===0&&veil(0,0,[{x:1,y:1,h:73}],44,142)===veil(0,0,[{x:1,y:1,h:73}])&&veil(0,0,[{x:1,y:1,h:73}])===2);
+  const way=trail([{x:0,y:0},{x:60,y:0}]),o={free:()=>true,open:()=>true},goal={x:60,y:0},base=pick(way,goal,o),tall=[{x:base.x-3.67,y:base.y-3.4,h:73}],v=pick(way,goal,{...o,tall,reach:142});
+  ok('뒤: 뒤에 선 물건을 덮는 자리는 비켜 선다',veil(base.x,base.y,tall,44,142)>0&&veil(v.x,v.y,tall,44,142)===0&&Math.hypot(v.x-base.x,v.y-base.y)<6,[base,v]);}
  {const {trail,pick,plate}=W({zone:'dist03',scripts:[PRESS,FILE]}).N.pure,way=trail([{x:0,y:0},{x:60,y:0}]),o={free:()=>true,open:()=>true},goal={x:60,y:0},base=pick(way,goal,o),go=f=>pick(way,goal,{...o,sunk:f});
   ok('벽: 그림이 벽에 묻히는 쪽은 비켜 반대쪽에 선다',base.y>0&&go((x,y)=>y>0?.3:0).y<0&&go((x,y)=>y>0?0:.3).y>0,[base,go((x,y)=>y>0?.3:0)]);
   {const v=go(()=>.03);ok('벽: 3%까지는 예전 자리 그대로',v.x===base.x&&v.y===base.y,[base,v]);}
