@@ -5,4 +5,4 @@ python3 scripts/sync-r99.py $a mob-3d-hf-r1410.js mob3d-master-r1396.js "${X[@]}
 git commit -qm "$m
 
 Co-Authored-By: Claude <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_018frSvJKA5nF4DV24Kxhp1v"; git log --oneline | head -1; git status --short | grep -v "site/" | head; git push -q origin HEAD:claude/r2001-film 2>&1 | tail -1; [ -z "$5" ] || bash /tmp/w/fq.sh add "$5"
+Claude-Session: https://claude.ai/code/session_018frSvJKA5nF4DV24Kxhp1v"; git log --oneline | head -1; git status --short | grep -v "site/" | head; git push -q origin HEAD:claude/r2001-film 2>&1 | tail -1; [ -z "$5" ] || bash /tmp/w/fq2.sh add "$5"

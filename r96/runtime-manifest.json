@@ -38599,8 +38599,8 @@
     },
     {
       "path": "assets/r2006/ep1b03-lament-phantom.glb",
-      "bytes": 472444,
-      "sha256": "d08c1a4c1c5f93ac4d92354ef5ddc94fe75931fcb98692b7ea57374b954bc024"
+      "bytes": 388844,
+      "sha256": "faaa42ab1c5eec9137579723ccdc3c287cb27790ec96192d2014aa633129a166"
     },
     {
       "path": "assets/r2007/ep1b04-discarded-ingredients.glb",
@@ -93404,7 +93404,7 @@
     }
   ],
   "fileCount": 18680,
-  "totalBytes": 2548371847,
+  "totalBytes": 2548288247,
   "webHTMLSha256": "8277ebb5fb8a7a0e22caad6475dea0bff37fbd8b5834b89fec2c4384585028e5",
   "largest": [
     {
