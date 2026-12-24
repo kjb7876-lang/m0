@@ -25,7 +25,8 @@ ok('다섯 구역이 모두 꾸며졌다',N.every(k=>(Z(k).props||[]).length>=14
 {const t=N.map(k=>new Set((Z(k).props||[]).map(p=>p[0].replace(/_[nswecab]$|\d(_[nw])?$/,'')).filter(q=>!/lamp|chand/.test(q)))),w=[];for(let i=0;i<N.length;i++)for(let j=i+1;j<N.length;j++){const c=[...t[i]].filter(q=>t[j].has(q));if(!t[i].size||c.length/Math.min(t[i].size,t[j].size)>.35)w.push([N[i],N[j],c]);}ok('구역끼리 같은 물건을 돌려쓰지 않는다(등 빼고 35% 이하)',!w.length,w);}
 {const w=N.map(k=>[k,P(k,/^(rf_(?!hang_lamp)|re_|rg_|rd_)/).length,(Z(k).props||[]).length]).filter(([,a,b])=>!b||a/b>.2);ok('다른 장에서 빌린 물건은 구역마다 다섯에 하나를 넘지 않는다',!w.length,w);}
 ok('옛 악마 나무·우물·고사리·화로·돌기둥 그림을 새로 놓지 않았다',N.every(k=>(Z(k).props||[]).length&&!P(k,/tree|well|fern|brazier|obelisk|statue/).length));
-ok('맘몬의 금고(RC-5)는 사용자 승인 전이라 바닥·벽·조형물을 손대지 않았다',!D.zone[ID(5)]&&!D.look[ID(5)]);
+// 맘몬의 금고(RC-5)는 사용자가 2026-12-24 02:06Z 에 넣으라고 정했다(그 전에는 '손대지 않음'을 검사했다). 맘몬 구역 가운데 승인받은 것은 이 방뿐이다
+ok('맘몬의 금고(RC-5)는 제 바닥·벽·조형물을 갖고, 승인받지 않은 맘몬 구역(RB)은 그대로다',!!D.zone[ID(5)]&&!!D.look[ID(5)]&&!Object.keys(D.zone).concat(Object.keys(D.look)).some(k=>/^sz115-RB-/.test(k)));
 
 // ---- RC-1 수직으로 선 대련장 -----------------------------------------------------------------------
 {const[a,b,c]=rooms(1),slab=P(1,/^rc_slab\d_[nw]$/),gal=P(1,/^rc_gallery_[nw]$/),ver=P(1,/^rc_verdict\d?_[nw]$/),vs=decal(1,/verdicts/),wd=P(1,/^rc_dobokw_/),bd=P(1,/^rc_dobokb_/),st=P(1,/^rc_chainstone\d$/),two=decal(1,/twofaces/),jar=P(1,/^rc_bluejar/),crater=decal(1,/wallcrater/),win=decal(1,/flatwindow/),c2=clueAt(1,/감정의 분열/),wait=P(1,/^rc_waitbench/);
@@ -71,6 +72,16 @@ ok('맘몬의 금고(RC-5)는 사용자 승인 전이라 바닥·벽·조형물�
  ok('계단: 후원자의 초상은 하나, 마지막 방 뒷벽에 걸렸다',po.length===1&&inRoom(po[0],c)&&wallN(po[0],c));
  {const w=gc.filter(q=>!L.some(l=>{const p=pts(l),A=p[0],B=p[p.length-1];return A&&po[0]&&Math.min(far(A,q),far(B,q))<.9&&Math.min(far(A,po[0]),far(B,po[0]))<2.2;}));ok('계단: 의자 열여섯에서 나온 유리관이 모두 초상의 심장으로 모인다',gc.length===16&&po.length===1&&!w.length,w.map(q=>[q.x,q.y]));}
  ok('계단: 방 가운데 싸울 자리는 비었다(반지름 3.6칸)',(Z(4).solid||[]).length>=10&&[{x:13,y:45},{x:35,y:27},{x:58,y:10}].every(q=>!clear(4,q,3.6).length),[{x:13,y:45},{x:35,y:27},{x:58,y:10}].map(q=>clear(4,q,3.6)));}
+// ---- RC-5 맘몬의 금고 -----------------------------------------------------------------------------
+{const[v,f]=rooms(5),da=P(5,/^rc_vaultdoor[ab]_w$/),gm=P(5,/^rc_gild[012]_[nw]$/),rc=P(5,/^rc_raincoat_/),bf=P(5,/^rc_breakfast$/),ec=P(5,/^rc_emptychairs_/),leaf=decal(5,/goldleaf/),c2=clueAt(5,/어린 시절/),L=(Z(5).line||[]),EN=W.layoutOf(ID(5)).entry;
+ ok('금고: 문짝 둘이 승강장 문처럼 통로 양옆으로 벌어졌다',da.length===2&&new Set(da.map(q=>q.k)).size===2&&da.every(q=>Math.abs(q.x-f.x)<1.6)&&Math.min(...da.map(q=>q.y))<23&&Math.max(...da.map(q=>q.y))>28.5,da);
+ ok('금고: 납작하게 눌려 금박을 입은 사람들이 여덟 넘게, 세 가지 역할로 줄지어 섰다',gm.length>=8&&new Set(gm.map(q=>q.k.slice(0,8))).size===3&&gm.every(q=>inRoom(q,v)),gm.length);
+ ok('금고: 노란 우비와 앞치마는 하나, 입구에서 가장 먼 구석에 있다',rc.length===1&&inRoom(rc[0],v)&&far(rc[0],EN)>38,rc);
+ ok('금고: 우비의 가슴에서 유리관이 뻗어 나간다',rc.length===1&&L.some(l=>{const p=pts(l);return p.length>=2&&[p[0],p[p.length-1]].some(q=>far(q,rc[0])<1.4);}));
+ ok('금고: 탄 토스트를 나누던 아침 식탁이 있고 유리관이 그것을 빨아 간다',bf.length===1&&L.some(l=>pts(l).some(q=>far(q,bf[0])<1.6)));
+ ok('금고: 어린 시절 이야기를 듣는 자리 곁에 꾸밈없는 빈 의자 둘이 있다',ec.length===1&&!!c2&&far(ec[0],c2)<5);
+ ok('금고: 금박 조각이 네 군데 넘게 흩날렸다',leaf.length>=4);
+ ok('금고: 입구에서 문까지 이어지는 통로는 비었다',(Z(5).solid||[]).length>=12&&!band(5,36.5,52,24,28).length,band(5,36.5,52,24,28));}
 // ---- RC-6 종이 왕 --------------------------------------------------------------------------------
 {const[a,,,f]=rooms(6),d=D0(6),th=P(6,/^rc_paperthrone_n$/),rig=P(6,/^rc_tuberig_[nw]$/),stp=P(6,/^rc_stamp$/),dr=decal(6,/exitdoor/),ct=decal(6,/contract/),cr=P(6,/^rc_papercrown$/),sh=P(6,/^rc_gildshell\d_[nw]$/),rcpt=decal(6,/receipt/),w=decal(6,/goldlily/);
  ok('종이 왕: 구겨진 종이를 겹겹이 접은 옥좌가 뒷벽 가운데 있다',th.length===1&&Math.abs(th[0].x-(a.x+a.w/2))<1.6&&th[0].y<a.y+4.2,th);

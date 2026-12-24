@@ -34939,13 +34939,13 @@
     },
     {
       "path": "assets/r1620/atlas/reset27.webp",
-      "bytes": 87370,
-      "sha256": "0cf49b7f7cf24e2778694d3b96d7a7da7b3ec1bd12e1d0fa1dd12ff1f37d1c81"
+      "bytes": 86758,
+      "sha256": "5bd74d5c1278d6f02d0226e467ed5284c22bd150d887e1f3a9602901155587bb"
     },
     {
       "path": "assets/r1620/atlas/reset28.webp",
-      "bytes": 86800,
-      "sha256": "acb4f4cd7ad744b6131705f02f89616e0920fcb30c47b102ab19167dfefa8263"
+      "bytes": 87282,
+      "sha256": "ab22158d5603ad917ffbb34ab098e2b80689854b1811f55fbc9be364ed8b89cc"
     },
     {
       "path": "assets/r1620/atlas/reset29.webp",
@@ -34958,9 +34958,184 @@
       "sha256": "a616e17629ede0ee75ed5d05cbd247ca3abe16f692055a662df7f22f929ff751"
     },
     {
+      "path": "assets/r1620/atlas/reset30.webp",
+      "bytes": 117252,
+      "sha256": "7c59aea528ac947781840b45a7ee642f622befed4d51ab4cfe747da1f4f04ca9"
+    },
+    {
+      "path": "assets/r1620/atlas/reset31.webp",
+      "bytes": 121442,
+      "sha256": "5644f8fe5a965094ffc04a84f8538f0f8d46e3f81121b67528031b3e7ba4e18c"
+    },
+    {
+      "path": "assets/r1620/atlas/reset32.webp",
+      "bytes": 124070,
+      "sha256": "38f5e03518f5de59e3077b6d035a8b5011a93a04b9e814167b61f405bfaf5c51"
+    },
+    {
+      "path": "assets/r1620/atlas/reset33.webp",
+      "bytes": 87438,
+      "sha256": "209408cfd423f851e212dbf5ec802d448ef57f3b0f84d241461c16bd5b6f13df"
+    },
+    {
+      "path": "assets/r1620/atlas/reset34.webp",
+      "bytes": 94284,
+      "sha256": "0b47b373cf2bf9ddeee95ae934fa01e28aaeb68cd46bc625ecfff9e4ffb49b9c"
+    },
+    {
+      "path": "assets/r1620/atlas/reset35.webp",
+      "bytes": 84366,
+      "sha256": "ed9baabdbadfd1d08ea2acb7052b39805f690f94826d66fc6855063d38355bbb"
+    },
+    {
+      "path": "assets/r1620/atlas/reset36.webp",
+      "bytes": 49462,
+      "sha256": "0ecd13877e38183117fbd10e40f848482ad425cc8f590062944f0c3c9b781e30"
+    },
+    {
+      "path": "assets/r1620/atlas/reset37.webp",
+      "bytes": 82728,
+      "sha256": "52929fb699024806f79b6004df1b5b36dd5bb13cdf0d286f052a2c6fff38068d"
+    },
+    {
+      "path": "assets/r1620/atlas/reset38.webp",
+      "bytes": 38632,
+      "sha256": "226a3fd1b8895f1e4652feb3d18fc08fee97128703460b91d1c917f574e5c482"
+    },
+    {
+      "path": "assets/r1620/atlas/reset39.webp",
+      "bytes": 52246,
+      "sha256": "34d8c7ddbe7fcfafb84cb03157cbae81806c33ac26ed1fbdc35edc4ed1c14f74"
+    },
+    {
       "path": "assets/r1620/atlas/reset4.webp",
       "bytes": 106582,
       "sha256": "37c070885d605fb860879768b57771ba46c6d752b10ba0b7529bd1162137c8b7"
+    },
+    {
+      "path": "assets/r1620/atlas/reset40.webp",
+      "bytes": 83552,
+      "sha256": "13cb85c95062f2c3a04f5c75ca0d9ef628564d7807b04277fbeeb9d0e2ab8668"
+    },
+    {
+      "path": "assets/r1620/atlas/reset41.webp",
+      "bytes": 54882,
+      "sha256": "fa8bbe937dee27d91219efbbc3e3f39ed974fae745d44388fe79895a3a79fcc3"
+    },
+    {
+      "path": "assets/r1620/atlas/reset42.webp",
+      "bytes": 77928,
+      "sha256": "3b6b4b2518d69bf9ddc8002be60ec98db057c7cfa0ea4388d2e2a9961347b3b4"
+    },
+    {
+      "path": "assets/r1620/atlas/reset43.webp",
+      "bytes": 78586,
+      "sha256": "7a2d0caf9d3887749ccb50bbf99310b984f4258bda464093aa36b55cee486c4a"
+    },
+    {
+      "path": "assets/r1620/atlas/reset44.webp",
+      "bytes": 52020,
+      "sha256": "9776a1198fbaa55a4d43797a14078aee3bdb6443b410a0888267b6bb0ad2f519"
+    },
+    {
+      "path": "assets/r1620/atlas/reset45.webp",
+      "bytes": 94260,
+      "sha256": "4f06f55c5547f919ba94b66a209069b8a86c1d7750bbc2a4e306a3baa9dea816"
+    },
+    {
+      "path": "assets/r1620/atlas/reset46.webp",
+      "bytes": 123050,
+      "sha256": "c6222efabbc7678f41d863c6d78fd3b8f2c511effd7a556be9cbd11c1ba3f4fb"
+    },
+    {
+      "path": "assets/r1620/atlas/reset47.webp",
+      "bytes": 92622,
+      "sha256": "67e3909473932abfc8de2ddf4bd91a57f8951879d67dd7b678326b2bac1a603d"
+    },
+    {
+      "path": "assets/r1620/atlas/reset48.webp",
+      "bytes": 102156,
+      "sha256": "f94ab4fa727a49f489f3c1cba2d0c680f91882e1a497a34dddf4498674551fa4"
+    },
+    {
+      "path": "assets/r1620/atlas/reset49.webp",
+      "bytes": 67288,
+      "sha256": "17ac0b50d54cddd9e55ae62e5471c18375aab402a07ad449f580e004ff5217ba"
+    },
+    {
+      "path": "assets/r1620/atlas/reset50.webp",
+      "bytes": 92304,
+      "sha256": "df7309f90177d6c7c1fdb86243d9efaecbdb7736169db15052d6f2cd2e83b118"
+    },
+    {
+      "path": "assets/r1620/atlas/reset51.webp",
+      "bytes": 83382,
+      "sha256": "0cbb615a80ef0a2c811c40c2c3629434a988ad707e1fbe4763d1ecebe4867145"
+    },
+    {
+      "path": "assets/r1620/atlas/reset52.webp",
+      "bytes": 119912,
+      "sha256": "ed6d61e78b747a9fdf0154d4d895e24d36e5a91dada47a1ed34b509743196f12"
+    },
+    {
+      "path": "assets/r1620/atlas/reset53.webp",
+      "bytes": 238014,
+      "sha256": "8c88c34c7144b153bb8dcf729bd34efddcfaf57b17320d5ef8641f4ced5b6fbc"
+    },
+    {
+      "path": "assets/r1620/atlas/reset54.webp",
+      "bytes": 142526,
+      "sha256": "1446631a98efb68951731e7b804f7ae58b72ef86b87ad72419a73df9d4eb07ca"
+    },
+    {
+      "path": "assets/r1620/atlas/reset55.webp",
+      "bytes": 81446,
+      "sha256": "a56620570d5f70623b0142cc566216b5cc95c23db3a5cd9d9a21d35aab861a06"
+    },
+    {
+      "path": "assets/r1620/atlas/reset56.webp",
+      "bytes": 82196,
+      "sha256": "e0518d487188841cc0ef36f97a445199430314cb87b034a3b76ad22ddc925483"
+    },
+    {
+      "path": "assets/r1620/atlas/reset57.webp",
+      "bytes": 97640,
+      "sha256": "9f237fb3dc02d880c5219de2f4fb7f7100507beedd4823c9e38ec49d7ef74c44"
+    },
+    {
+      "path": "assets/r1620/atlas/reset58.webp",
+      "bytes": 64596,
+      "sha256": "98279dac48f89b653ccef8abb9edf33dbf6c449c134109385a16e04eb06d30cf"
+    },
+    {
+      "path": "assets/r1620/atlas/reset59.webp",
+      "bytes": 142974,
+      "sha256": "085802d54348bd3aefe69c955c85dd0d8aa5bf4f9c8bd0bafc78339a45f19e57"
+    },
+    {
+      "path": "assets/r1620/atlas/reset60.webp",
+      "bytes": 105688,
+      "sha256": "4654df403f8686b24f63b322b8b3cc71c150c5da9afd3430b4824904864375ed"
+    },
+    {
+      "path": "assets/r1620/atlas/reset61.webp",
+      "bytes": 167488,
+      "sha256": "701d99479256c31d0a4f319d5274084524ff04bddc8391596c2ce8186774fdb7"
+    },
+    {
+      "path": "assets/r1620/atlas/reset62.webp",
+      "bytes": 63436,
+      "sha256": "6bc454c810a8aac78a14e86673dec51cf437ea6c98f77c62a95318a9129699fd"
+    },
+    {
+      "path": "assets/r1620/atlas/reset63.webp",
+      "bytes": 190728,
+      "sha256": "6cc99647060aa808b0738f942f4302aa7e03b51e1d6302ba46618cf6355bc571"
+    },
+    {
+      "path": "assets/r1620/atlas/reset64.webp",
+      "bytes": 55636,
+      "sha256": "ea7807fafa3646c40a75353aacb9f163d39edb6d5e525ca7076151b3c5ca43a2"
     },
     {
       "path": "assets/r1620/atlas/reset9.webp",
@@ -35023,6 +35198,16 @@
       "sha256": "b6eb3c5639e267aa8392a23c07345491d1061a0cb414be10e8d578dcf19839d0"
     },
     {
+      "path": "assets/r1620/decal/ashdrift.webp",
+      "bytes": 17892,
+      "sha256": "815ffcd8b5c1e32b05d59cb381da73f54a6447f46ae3f7323f9ebd81f355660f"
+    },
+    {
+      "path": "assets/r1620/decal/auroraveil.webp",
+      "bytes": 19640,
+      "sha256": "fc5754699dbdc130d91edb0d017a2d8b49422db34d5035331853dcca97895df9"
+    },
+    {
       "path": "assets/r1620/decal/bigpaper.webp",
       "bytes": 15442,
       "sha256": "da4983c00021759811865190cd0103acca7e43ed0de2a64708cfd2906e202a6f"
@@ -35063,9 +35248,29 @@
       "sha256": "7e2d8035369095e3f681576dfffa7e940f6db4f6e52c9acda99912ceed52dd83"
     },
     {
+      "path": "assets/r1620/decal/bootsteps.webp",
+      "bytes": 14780,
+      "sha256": "82475554b4cc04fde1d31dc850dd466de4cfd89da88b60790cdd39228fc24d99"
+    },
+    {
       "path": "assets/r1620/decal/brokentags.webp",
       "bytes": 9200,
       "sha256": "e1c9efdf0a183046f593d6ed24a70ab3e34bf4694b2c9cd7de303f3cd21336c5"
+    },
+    {
+      "path": "assets/r1620/decal/burnfloor.webp",
+      "bytes": 39138,
+      "sha256": "cde8abbc6d7102849d9a9ccf3614a6f508a0fe444fbf5014b1c89380cb9de9d2"
+    },
+    {
+      "path": "assets/r1620/decal/burnfloor_ash.webp",
+      "bytes": 38142,
+      "sha256": "54bbe14b45de83a83ff13b5cecc3f6b3c5dd985e1ae39786923612d53eb9ad1c"
+    },
+    {
+      "path": "assets/r1620/decal/burnphotos.webp",
+      "bytes": 6136,
+      "sha256": "e3e4db7c34d1a5d0bf3eabc1c62ced2a051f00066df2542f7b5f7622fd467e7f"
     },
     {
       "path": "assets/r1620/decal/caneshadow.webp",
@@ -35073,9 +35278,39 @@
       "sha256": "55fd145cf913c1cc68ded11375e36790c9c64c539f500983ac6e2503017db217"
     },
     {
+      "path": "assets/r1620/decal/casings.webp",
+      "bytes": 6346,
+      "sha256": "b75d1ea75356061b2c40f293f83741b1dc1ddbf422c8ce4b523ccf417958d39f"
+    },
+    {
+      "path": "assets/r1620/decal/chairring.webp",
+      "bytes": 101696,
+      "sha256": "a12e0fbf44cc042757b23a944172d26504d14489ac2086cf0c61679777e376e8"
+    },
+    {
+      "path": "assets/r1620/decal/cmdlines.webp",
+      "bytes": 100906,
+      "sha256": "38d35ee4cd3e0daab2ac9253d466a4b4584920f1200a081166770c9df2f69dae"
+    },
+    {
+      "path": "assets/r1620/decal/coilring.webp",
+      "bytes": 27744,
+      "sha256": "30011e56c37f1cf1597766a560957b7a133b76bac8a0a6dc9eb70ca22476fb98"
+    },
+    {
       "path": "assets/r1620/decal/contract.webp",
       "bytes": 6822,
       "sha256": "0eb8ba89ec2e896e094958a61d53c54958b451bd9e5b2a8b74637cae713a4699"
+    },
+    {
+      "path": "assets/r1620/decal/coreside.webp",
+      "bytes": 12984,
+      "sha256": "4c99e99df3b586ed241b59110f95547a66e04eff52fbeb58fc519f15e507235b"
+    },
+    {
+      "path": "assets/r1620/decal/coretop.webp",
+      "bytes": 15792,
+      "sha256": "80e860fb812ef1e216d1fdd9d86da7523dbf412c5cb6a2724ce8a5861bbac131"
     },
     {
       "path": "assets/r1620/decal/cracks.webp",
@@ -35083,14 +35318,49 @@
       "sha256": "52547465518d19c7fb90fa218a4cabb3ee98a0a295dd7689b3567bf5ea57d41f"
     },
     {
+      "path": "assets/r1620/decal/crater.webp",
+      "bytes": 23184,
+      "sha256": "f5d960f15cf39e6f4c0dcfdb2c36f680b2541eaacaa927ae52adfa797478c46e"
+    },
+    {
+      "path": "assets/r1620/decal/crater2.webp",
+      "bytes": 20496,
+      "sha256": "5d7487586684eebf75f472955214e36d55e45bfd83b6a4ee9e6c5c83cd33f1cb"
+    },
+    {
+      "path": "assets/r1620/decal/crater3.webp",
+      "bytes": 19646,
+      "sha256": "fcf1d008388f2ba23adf7ccab35cb329e89eae57fa74f4f0670072c590e2f6f9"
+    },
+    {
       "path": "assets/r1620/decal/crosswalk.webp",
       "bytes": 25182,
       "sha256": "b0ed07f40c02e49d58e53dc766668e77a07270117a762f47a860598f03ec054d"
     },
     {
+      "path": "assets/r1620/decal/ctrlarrow.webp",
+      "bytes": 7330,
+      "sha256": "433a1fa3b136ba43217f3ba366428056864d780b382500827a45148f1c7be191"
+    },
+    {
+      "path": "assets/r1620/decal/discshadow.webp",
+      "bytes": 11572,
+      "sha256": "4732f5062401e3320d1f8eff75b3f415971600cfae4561d790614786371b3649"
+    },
+    {
       "path": "assets/r1620/decal/doorwater.webp",
       "bytes": 4066,
       "sha256": "9f7feb0556064ed30dffc286e18d506a9560c81c5d4aabf6dd362bfcd77db12b"
+    },
+    {
+      "path": "assets/r1620/decal/dotlines.webp",
+      "bytes": 20864,
+      "sha256": "211fbc06af246e43af2f91683bd6000af1358dc7a5ca94368af6cc102d661b66"
+    },
+    {
+      "path": "assets/r1620/decal/dragmark.webp",
+      "bytes": 3112,
+      "sha256": "450ce3bb53953bc44f6e153096fe7d1c645da4fc2748a1bdbfb649beafaf78d5"
     },
     {
       "path": "assets/r1620/decal/drawpaper.webp",
@@ -35103,9 +35373,24 @@
       "sha256": "2cd1882a07713eeb0bf89499fe02df62ab1222443df503f46b65ccafa02b37cf"
     },
     {
+      "path": "assets/r1620/decal/duelring.webp",
+      "bytes": 49786,
+      "sha256": "6fecd43daa49dc86e521d36a345832101c42883ccfe299a3a6419e331a7d986d"
+    },
+    {
       "path": "assets/r1620/decal/ember.webp",
       "bytes": 8116,
       "sha256": "d9b29ba2a22b6fd1d1af9f7351c5a71de5d1fede57003daa466f33e56e6995d6"
+    },
+    {
+      "path": "assets/r1620/decal/embers.webp",
+      "bytes": 6676,
+      "sha256": "d5c2e17c33ee551dfd59572eb60f1139ce6ce74c408fa613863dfe3ff48c9adc"
+    },
+    {
+      "path": "assets/r1620/decal/evacarrow.webp",
+      "bytes": 4382,
+      "sha256": "68144e7d68f1ba77684ba106c730dda9e838a80a0260adb736ee3ee1138060f9"
     },
     {
       "path": "assets/r1620/decal/exitdoor-open.webp",
@@ -35133,6 +35418,11 @@
       "sha256": "cc178fc36207556ea78cfa4b8c8d060aeb16a7f39207916e74f3c847634b7e5e"
     },
     {
+      "path": "assets/r1620/decal/floorhole.webp",
+      "bytes": 12282,
+      "sha256": "034a7c5fdc86c06d29db3a05449b2b5e2c307c515a2d91f94f3e82b6d8e7d058"
+    },
+    {
       "path": "assets/r1620/decal/floortear.webp",
       "bytes": 14916,
       "sha256": "981d31e73c4837de3c20a1e5bc1034d3252fa2f91338c590346e7a4e9a64ad27"
@@ -35158,14 +35448,44 @@
       "sha256": "11fb76a7fcb1542a722b34e0ba6395f673f370649ee21f64daa00abb1b02f2c9"
     },
     {
+      "path": "assets/r1620/decal/goldleaf.webp",
+      "bytes": 10086,
+      "sha256": "7a7b26f7809aed7b78b6013342b19ca9cc568ff8ac9b8791641dfeaa7acded36"
+    },
+    {
       "path": "assets/r1620/decal/goldlily.webp",
       "bytes": 17560,
       "sha256": "8f1de23623acea283d6e7cf7c06d0f998d460fe0ef173553790cc81b0fbbb752"
     },
     {
+      "path": "assets/r1620/decal/greenpool.webp",
+      "bytes": 3672,
+      "sha256": "d839b9b77c4541f86b26b42029cf62beed4d8a84d4519a5594bdb269c1921f2a"
+    },
+    {
+      "path": "assets/r1620/decal/heelsteps.webp",
+      "bytes": 3624,
+      "sha256": "7947eceb1cbbdbe5f8b2361343b813fbd001ca2d22f7367e40ad3c877b33e4ca"
+    },
+    {
+      "path": "assets/r1620/decal/inkspill.webp",
+      "bytes": 886,
+      "sha256": "6eec83abc4dcedd3f317aa95586e09a5763c6e54f5b2e33c476fc8dd5ddf09ae"
+    },
+    {
       "path": "assets/r1620/decal/jseal.webp",
       "bytes": 3544,
       "sha256": "c4f3ed83ac9fd32de84e1200e35ab9c67e7de1de236c8765f4ed5939ca2d07a1"
+    },
+    {
+      "path": "assets/r1620/decal/knockring.webp",
+      "bytes": 8778,
+      "sha256": "8fae67fa8f810ab280f5910709ba1d76d9d99719eacb77c57147e5f5d3fa513d"
+    },
+    {
+      "path": "assets/r1620/decal/lampclear.webp",
+      "bytes": 4430,
+      "sha256": "156c90b6e2618d788c83f5fa1f9931b90e810f6f4dc43d164ed3012fa4a15699"
     },
     {
       "path": "assets/r1620/decal/launchpad.webp",
@@ -35188,6 +35508,11 @@
       "sha256": "660ed7a5a797cafdbed4cdedd7fa49da8a62432ae7db523b4972b4f6688630a1"
     },
     {
+      "path": "assets/r1620/decal/lotpuddle.webp",
+      "bytes": 19372,
+      "sha256": "cc1b01b7510daeb4ba1e1e64723338fd4ab55a718a2e36b011457b0236a6778a"
+    },
+    {
       "path": "assets/r1620/decal/manuscript.webp",
       "bytes": 8710,
       "sha256": "7018a412c5fee597c42d7386f3a8644b1f836924927ca3a61b60a278c835d053"
@@ -35208,6 +35533,16 @@
       "sha256": "40650829eeee7bbfa54c87817defea5d62fb912083db4dbb582a433d6f467f6a"
     },
     {
+      "path": "assets/r1620/decal/newsfall.webp",
+      "bytes": 8122,
+      "sha256": "49c274f4ff9f3917668d894ed93d480b4cef7cfcc3421c9f43e59857cd23cd24"
+    },
+    {
+      "path": "assets/r1620/decal/oiltrail.webp",
+      "bytes": 3306,
+      "sha256": "f6db508bc90de8b5359a58b57a8a39dc54da3861dd083ba3e88a0b090d411ccc"
+    },
+    {
       "path": "assets/r1620/decal/orderseam.webp",
       "bytes": 26446,
       "sha256": "b24689e3929d0775a757158524062298594c3a7bbc2491586ca21cf2f3ee0542"
@@ -35218,9 +35553,24 @@
       "sha256": "a89fddd454f0d5f6962eca72d4eaa62e5245c2ea4ee737cfe0f44e3a73ca716f"
     },
     {
+      "path": "assets/r1620/decal/paintspots.webp",
+      "bytes": 6776,
+      "sha256": "e1be308aaaf639b5e376a621a96ab19a21152326e1d46dd2205ec93c2b929b0f"
+    },
+    {
+      "path": "assets/r1620/decal/paperspill.webp",
+      "bytes": 10226,
+      "sha256": "a0f03cefb94cef89b5e1ca7decf97cfca2c003572560ff24eecc4e69532f5784"
+    },
+    {
       "path": "assets/r1620/decal/papertrail.webp",
       "bytes": 6924,
       "sha256": "30f8fee5dfc5b4f87985520bb31548b22a1eaebcc066357fa9b23bb2c2c3672c"
+    },
+    {
+      "path": "assets/r1620/decal/patroncarpet.webp",
+      "bytes": 10014,
+      "sha256": "0033caa382b56ff4afa513cf123b670f1d609dd2e2a966795ff6b2ed30fb6dc3"
     },
     {
       "path": "assets/r1620/decal/pilltrail.webp",
@@ -35248,6 +35598,11 @@
       "sha256": "45e5b9c25add15ef524151cac31ea0d0c6e15b07f24e453bffd1559b0d8f125f"
     },
     {
+      "path": "assets/r1620/decal/planrings.webp",
+      "bytes": 78606,
+      "sha256": "e4b1f9c5ab1765774f45d68e6f3024922375c1a2ecbe18313bb90662cd78e24e"
+    },
+    {
       "path": "assets/r1620/decal/rails.webp",
       "bytes": 36844,
       "sha256": "2ccbf0d7acb2a1065e2e06230e66f89170ac20751b54c69896963005a5d53f15"
@@ -35258,14 +35613,34 @@
       "sha256": "3ca7a86d5780fad6b73f4e4b64c2e2e8388416b9f5f20ab80105775595d26439"
     },
     {
+      "path": "assets/r1620/decal/rainturn.webp",
+      "bytes": 12202,
+      "sha256": "853c3064052b715bcc2f0c35aac0525e1e2931af91e563b6ab61925517db7c92"
+    },
+    {
       "path": "assets/r1620/decal/receipt.webp",
       "bytes": 4172,
       "sha256": "82cd28f3e29bc6bf34922c959d5ac4c3d9b7de9d42ff55077e39b567207159b5"
     },
     {
+      "path": "assets/r1620/decal/receiptcut.webp",
+      "bytes": 3434,
+      "sha256": "ce78f3be5149a5d3009af8c8838ec5217edeabcafd17017c2496ebe634218241"
+    },
+    {
       "path": "assets/r1620/decal/redmarks.webp",
       "bytes": 11022,
       "sha256": "c6f05d5ec4e7d4a0a4a779636e26ac60c89c803994b561394c49b69de3d00b23"
+    },
+    {
+      "path": "assets/r1620/decal/redthread.webp",
+      "bytes": 15466,
+      "sha256": "402a424cb152b2d2648373845a41ebd2492ba3ce49838a0448e327ef48a90e8d"
+    },
+    {
+      "path": "assets/r1620/decal/reedmat.webp",
+      "bytes": 4324,
+      "sha256": "bd6037ec67be9fb3a3b8bff037829bed8e7984df616b21c609ea533e1f706d38"
     },
     {
       "path": "assets/r1620/decal/rootshade.webp",
@@ -35288,14 +35663,54 @@
       "sha256": "adf57f9ae5d7791dbf71e5e3b90aa53af85e5d872ffcc3719cef26e64d974190"
     },
     {
+      "path": "assets/r1620/decal/runsteps.webp",
+      "bytes": 3636,
+      "sha256": "83c939de4be0685c8ba25917f7cfa6ee024fcbfbd05daa363167d3ea32002160"
+    },
+    {
+      "path": "assets/r1620/decal/sawdust.webp",
+      "bytes": 10096,
+      "sha256": "cd67fd9bf4d022ebd9409205c41f9667429894abb2d1184e6c37cd4dae4acea1"
+    },
+    {
       "path": "assets/r1620/decal/scorch.webp",
       "bytes": 5402,
       "sha256": "4b5ec60987ce20516d74af20589a89f1e092645b84db5b9349cdac91c82bc9e7"
     },
     {
+      "path": "assets/r1620/decal/shoemat.webp",
+      "bytes": 738,
+      "sha256": "df0eca7eda0e05c845e5153cd5b95d06c7fddc3d2f6caeace23cbed8b11512e1"
+    },
+    {
+      "path": "assets/r1620/decal/snowbank.webp",
+      "bytes": 5392,
+      "sha256": "aca3524eb10bc81712edb209a48a590d32e2b59764bcf1d472683332902324b0"
+    },
+    {
+      "path": "assets/r1620/decal/snowdrag.webp",
+      "bytes": 8464,
+      "sha256": "b3c9f3be41aa422464c529918b9b207fc0f9e8424850b4f0e4264c5abeb18f9f"
+    },
+    {
+      "path": "assets/r1620/decal/snowdrift.webp",
+      "bytes": 18922,
+      "sha256": "577c8a5c6a98e92567ade318b52a0eea3196db85ebeac091b3a37d215ac169df"
+    },
+    {
+      "path": "assets/r1620/decal/snowdune.webp",
+      "bytes": 8456,
+      "sha256": "89f5dc5651f0f507c5206feb10544228dad59ea549dd2bf4af018e2ec9e5c980"
+    },
+    {
       "path": "assets/r1620/decal/snowridge.webp",
       "bytes": 10134,
       "sha256": "455d8981277ecb3b4036b5441cc55c9e2e75b354957e0abc8bf9187ade2ad00f"
+    },
+    {
+      "path": "assets/r1620/decal/sonicring.webp",
+      "bytes": 30620,
+      "sha256": "8a932f0698c1306a6796694bbe7def2d0808414564c116af5efc458e66a2d18e"
     },
     {
       "path": "assets/r1620/decal/startrail.webp",
@@ -35338,6 +35753,11 @@
       "sha256": "fcd518884b7c09d6dd9d6729f49530047b523491c4b8d7b9beb1aa68491c12d8"
     },
     {
+      "path": "assets/r1620/decal/tapefall.webp",
+      "bytes": 4632,
+      "sha256": "5eb27b0013f18e18f37bd12ad88406f6bf18fb05b0a0b41e91be9057d2f800c2"
+    },
+    {
       "path": "assets/r1620/decal/tealrails-end.webp",
       "bytes": 13716,
       "sha256": "d9ee9d71ba4066d53bf7363732a549a20b8ae71bedc90523b75fa508b27ece8c"
@@ -35353,9 +35773,44 @@
       "sha256": "e882c0f28cf3536361544e103d96b7b3ab3ce5e5a858d1c87d90a787839c40b1"
     },
     {
+      "path": "assets/r1620/decal/timecrack.webp",
+      "bytes": 15080,
+      "sha256": "1ff1350af73518ff40712359a9320e27dc7b9b531e5fb1fab2467be73037f23d"
+    },
+    {
+      "path": "assets/r1620/decal/timerings.webp",
+      "bytes": 63162,
+      "sha256": "ef29f0b1905ac2f67fe9897fbf4e067b6bbcdb8772edac19fcad01e7ec898c3e"
+    },
+    {
+      "path": "assets/r1620/decal/tracks.webp",
+      "bytes": 15118,
+      "sha256": "f89f7929952d843f0e11f038e3bf28bd64e64c1e774c1fcf0e73a4bac3038deb"
+    },
+    {
+      "path": "assets/r1620/decal/tramcast.webp",
+      "bytes": 15646,
+      "sha256": "b6ed58de1fd44d54293d5497e6981036cc1520e680e5268f8c6fa4afaa9e190a"
+    },
+    {
+      "path": "assets/r1620/decal/tramrail.webp",
+      "bytes": 5444,
+      "sha256": "0c4e7a62d68e2fb50b5530f7f40f4c9234549e9f6c491c5979193f801d97f707"
+    },
+    {
+      "path": "assets/r1620/decal/tunnel.webp",
+      "bytes": 9642,
+      "sha256": "d1e2283ea6daa5f6e385f454181abf6e7729301e18ef50361a65d8308313832d"
+    },
+    {
       "path": "assets/r1620/decal/twofaces.webp",
       "bytes": 7548,
       "sha256": "f5500e2faeb70a82eded62beae783f5f0af955d3905e57a6381659ea554cb675"
+    },
+    {
+      "path": "assets/r1620/decal/twotrails.webp",
+      "bytes": 17600,
+      "sha256": "14e53ab16e4278ecd05f14120550850ecd563e8bb89dae3f35ecc220d948cc94"
     },
     {
       "path": "assets/r1620/decal/types.webp",
@@ -35368,6 +35823,16 @@
       "sha256": "9546c0a6019db2c788abd916f445f83bb614bb2b34d0b8298e58b2e67f4ea64c"
     },
     {
+      "path": "assets/r1620/decal/vaultside.webp",
+      "bytes": 28766,
+      "sha256": "b33291321cd0d410e8c7d881ca9472d31abf76a2a42d9db670e8f3445a391aad"
+    },
+    {
+      "path": "assets/r1620/decal/vaulttop.webp",
+      "bytes": 10422,
+      "sha256": "bbba5a2d12610b97ebc9aaf527bb36e85c5f5e4548ce8f3796d8fc6bf7ad58ab"
+    },
+    {
       "path": "assets/r1620/decal/verdicts.webp",
       "bytes": 17178,
       "sha256": "e4c5f824ec45e6d77612a548765e6d3f833131fa78ab32a7fc0304a74fc5009b"
@@ -35378,9 +35843,24 @@
       "sha256": "60ab531bd2ab26a4ea743834039455828ea0902388f96c6a3040fc68a2e33b50"
     },
     {
+      "path": "assets/r1620/decal/wallsnow.webp",
+      "bytes": 4460,
+      "sha256": "ce1152b5d4afe25e4ec393c65870efdc615774dd3c88dfb0ff98039c59e26563"
+    },
+    {
       "path": "assets/r1620/decal/wardtile.webp",
       "bytes": 35018,
       "sha256": "a8cec6841e9af8ea56d3cd84332caff2d106b1062602d19994469884253bc0e7"
+    },
+    {
+      "path": "assets/r1620/decal/waterway.webp",
+      "bytes": 5784,
+      "sha256": "9eccb2e70f5e7c0d3fbb938df0e8914836c0bafee1f987a5c0e99d052b5162c6"
+    },
+    {
+      "path": "assets/r1620/decal/wetboots.webp",
+      "bytes": 2384,
+      "sha256": "879b655ffcb06308fe83c2606642596e4bc06717b7420e6e5b9e2a2f4b4cec02"
     },
     {
       "path": "assets/r1620/decal/wetsteps.webp",
@@ -35453,9 +35933,19 @@
       "sha256": "4a9b35769389f16a0f71f675c3631e3ceb923917ed64e69e102258e3be7d5601"
     },
     {
+      "path": "assets/r1620/tiles/ammostore.webp",
+      "bytes": 64832,
+      "sha256": "9309f0e5f65b56451250fb0351b43be6c048f4afcf90c863ee81821120a5f5cf"
+    },
+    {
       "path": "assets/r1620/tiles/balrogcath.webp",
       "bytes": 54500,
       "sha256": "3997a85eb63312975f8bfa5c15b7b36e27d51582258a72d29cec3dd1a73a6595"
+    },
+    {
+      "path": "assets/r1620/tiles/burnhouse.webp",
+      "bytes": 56490,
+      "sha256": "29ea08c136a7e087894e6dd9fd956650acf096b07912efd893cea9d43b99c243"
     },
     {
       "path": "assets/r1620/tiles/burntaltar.webp",
@@ -35468,14 +35958,44 @@
       "sha256": "5e3183ba92320676207702894f15134b75148845df6344bd6f6c7401639897a7"
     },
     {
+      "path": "assets/r1620/tiles/cinderstreet.webp",
+      "bytes": 140540,
+      "sha256": "967263c43cc201b1cbf6cc5bd78729348a38337f9c15da13f095b8428301c555"
+    },
+    {
       "path": "assets/r1620/tiles/clinic.webp",
       "bytes": 21600,
       "sha256": "6696036ff28b980d08ab9ee48bae651d67e5af15e280cf2e6680cccaffa55d50"
     },
     {
+      "path": "assets/r1620/tiles/coolward.webp",
+      "bytes": 57436,
+      "sha256": "bd080821f289e40ca8a0e8ef76155e734f10c73b467d1f916cd64324a4ef0a82"
+    },
+    {
+      "path": "assets/r1620/tiles/corearchive.webp",
+      "bytes": 72704,
+      "sha256": "70cd07103b5fa86dfdbd9473461acb6b061a7bc0b228339fc1429c90b85d7d47"
+    },
+    {
       "path": "assets/r1620/tiles/courtfold.webp",
       "bytes": 35582,
       "sha256": "e1285646da1a1be4f164c967724591eeeb8904d330676b93b955824f4d6a24d8"
+    },
+    {
+      "path": "assets/r1620/tiles/cutbridge.webp",
+      "bytes": 121688,
+      "sha256": "a15e50aa1bc7813f09d1a7531df6d19626113088af814c2ecdc8bef68e7a54f1"
+    },
+    {
+      "path": "assets/r1620/tiles/deadcontrol.webp",
+      "bytes": 103284,
+      "sha256": "f3c24caf4f9a35cfa88e00bc43cd7c3b7ea176d6036d1f069f85b65a0efe76d5"
+    },
+    {
+      "path": "assets/r1620/tiles/discmall.webp",
+      "bytes": 145724,
+      "sha256": "a0b6afd0565b529b2cca130ae75e703e926bafc514b3f359948d2ece871d37f7"
     },
     {
       "path": "assets/r1620/tiles/dogyeommuseum.webp",
@@ -35498,14 +36018,49 @@
       "sha256": "34723b5d541d722073662f1b50c8855ba97e42b04a4a824cde80304ed18ae3ce"
     },
     {
+      "path": "assets/r1620/tiles/fleshplant.webp",
+      "bytes": 106674,
+      "sha256": "e326526bd25d04d619e382cc0d2ca063886af337fa469fb892126cb09a5d3453"
+    },
+    {
       "path": "assets/r1620/tiles/gardenward.webp",
       "bytes": 44686,
       "sha256": "480b8cc1e72612e6a6467004fdf4d0a0a977f7fbb8ed027f70a051dd94d352eb"
     },
     {
+      "path": "assets/r1620/tiles/glassjail.webp",
+      "bytes": 67966,
+      "sha256": "2dda2db69b8d50a7ea36358031c98187888197a4a975f7bef60b305344dfa2d5"
+    },
+    {
+      "path": "assets/r1620/tiles/goldvault.webp",
+      "bytes": 73272,
+      "sha256": "8ba73203b3a50c21814996e2b4e852c4627df745fa26c924a26fa53406b0eeb9"
+    },
+    {
+      "path": "assets/r1620/tiles/govoffice.webp",
+      "bytes": 49400,
+      "sha256": "559d47e0c31488d091a29675cff2b7f9733b4b2a2d6ebb3318bde6a5145ffac2"
+    },
+    {
+      "path": "assets/r1620/tiles/greensnow.webp",
+      "bytes": 124540,
+      "sha256": "268e69ce1e60b10045d0199c07a9a96a2ca4695f24861677eeb31e02a6358c83"
+    },
+    {
       "path": "assets/r1620/tiles/hangcorridor.webp",
       "bytes": 38870,
       "sha256": "5f7c583b9f6b72873c49d6d606e9e1c6dd6b99c5e3435f4c3b55f89a053ce502"
+    },
+    {
+      "path": "assets/r1620/tiles/icebunker.webp",
+      "bytes": 92464,
+      "sha256": "4f21221ed88e0fea88da4065de4dcc3485564d28217420634d1147eafb4512b3"
+    },
+    {
+      "path": "assets/r1620/tiles/islandbunker.webp",
+      "bytes": 48878,
+      "sha256": "182d9ef143425842379ec3d5ca682a93c05e830f574bcbed0532cae375073f8a"
     },
     {
       "path": "assets/r1620/tiles/kairocorridor.webp",
@@ -35528,6 +36083,11 @@
       "sha256": "9873fc5043017dd5705d594520ffc320967ff05bafd17047f70bb5bb4c0c61cd"
     },
     {
+      "path": "assets/r1620/tiles/leapstreet.webp",
+      "bytes": 132148,
+      "sha256": "d5d3d55f6b9786fcc29b2a6cb3fe70ad891802f8d16432088a1420c89ffc61ed"
+    },
+    {
       "path": "assets/r1620/tiles/lessonroom.webp",
       "bytes": 38102,
       "sha256": "f83b8bb446c802c733889d48e8b82e1924cd505fa4c558bf89a32fd9cb921ba2"
@@ -35538,14 +36098,29 @@
       "sha256": "3d933c09ff7936c56de4496b38d427495f5721b8a1861415a429c64d052d2b88"
     },
     {
+      "path": "assets/r1620/tiles/medwait.webp",
+      "bytes": 74708,
+      "sha256": "ff046de11f1cf94334694e36a9f3b5d61b926255ae8834cb8232fa4ea5d47b69"
+    },
+    {
       "path": "assets/r1620/tiles/nightfield.webp",
       "bytes": 47826,
       "sha256": "17301e828c8128fe4a201eb12941bc2de06513c4abf038f815f580dab5e53afd"
     },
     {
+      "path": "assets/r1620/tiles/northline.webp",
+      "bytes": 135270,
+      "sha256": "78baae7e28122602da9201714ad271b7d9b54e04736d2eb01332fd7dd3ab5844"
+    },
+    {
       "path": "assets/r1620/tiles/oldplatform.webp",
       "bytes": 42956,
       "sha256": "e82f82592cff5a7b7fd3d55f2d26cdded630a9b0cf6745ab9edb8438926a545f"
+    },
+    {
+      "path": "assets/r1620/tiles/oneroom.webp",
+      "bytes": 116120,
+      "sha256": "104d2f7c6bdbc4eda81a5f5f67c9645e91d4e7d6ad29987fe4aa23b577366ea1"
     },
     {
       "path": "assets/r1620/tiles/palacegarden.webp",
@@ -35561,6 +36136,11 @@
       "path": "assets/r1620/tiles/paperhall.webp",
       "bytes": 70868,
       "sha256": "bd4d37a71010f78c56040a7e0267bb2b083f402b51357f958e54d1581bcd9c71"
+    },
+    {
+      "path": "assets/r1620/tiles/paradetown.webp",
+      "bytes": 116096,
+      "sha256": "da258b28afdb7831275711c5c3ba2efdcdb542ac21db90cf64a20a0edb5fc548"
     },
     {
       "path": "assets/r1620/tiles/pillarring.webp",
@@ -35593,9 +36173,19 @@
       "sha256": "f83e876044ce6ab7ab6530c7025ee9afca51a9b419b153621f7ae51c4da3ba9f"
     },
     {
+      "path": "assets/r1620/tiles/refuge3.webp",
+      "bytes": 58130,
+      "sha256": "21ac5a58900d224842b4b8077991b0859f8db78323c8cef1081264ea84844ac9"
+    },
+    {
       "path": "assets/r1620/tiles/roseparlor.webp",
       "bytes": 105924,
       "sha256": "5dc5ec2d2f6a3e19dd9ec89ad1d145fb316ce04fbc78116672847fd5084fea8d"
+    },
+    {
+      "path": "assets/r1620/tiles/sealvault.webp",
+      "bytes": 79280,
+      "sha256": "e85ba24689e9391e823d5ddc64b077a5f66e5a77461883afe8667ced3be2b5fb"
     },
     {
       "path": "assets/r1620/tiles/selfmask.webp",
@@ -35606,6 +36196,11 @@
       "path": "assets/r1620/tiles/sixmirrors.webp",
       "bytes": 324800,
       "sha256": "d63a99f8a8f2be40d73d711dcc35699c05a9e02513424b8aae8e76690dddb460"
+    },
+    {
+      "path": "assets/r1620/tiles/snowalley.webp",
+      "bytes": 85502,
+      "sha256": "55c51753b23af693cc0a9c49f0bc11526d5a1908467ac78126e1f8de10d90b52"
     },
     {
       "path": "assets/r1620/tiles/snowroad.webp",
@@ -35628,14 +36223,119 @@
       "sha256": "1c55a4c2c897daf811494414eae6c78ae6393c10740f1d33117e1b96b2be03d5"
     },
     {
+      "path": "assets/r1620/tiles/threedays.webp",
+      "bytes": 67672,
+      "sha256": "143a735e2a1f42cb7a804d56ca0705460951d4ffa136eae449ed1dc798118c56"
+    },
+    {
+      "path": "assets/r1620/tiles/timerotunda.webp",
+      "bytes": 201146,
+      "sha256": "7e427a67dc1a7eb4a096c8ed36e2c3c68aeca1a7e3edc68eff16cd3705ddcdc9"
+    },
+    {
+      "path": "assets/r1620/tiles/towerbook.webp",
+      "bytes": 82236,
+      "sha256": "495b1c42503bcf995dbd7bf54c36d835f93e0e51c594486e70482fc394b09866"
+    },
+    {
+      "path": "assets/r1620/tiles/towerbreak.webp",
+      "bytes": 130112,
+      "sha256": "ab95187cb1ccf4f013df06f67dd03c1fdc43682a4cdb2a92437f22bc79730377"
+    },
+    {
+      "path": "assets/r1620/tiles/towerfire.webp",
+      "bytes": 71028,
+      "sha256": "743d9825a828e586b67934752d167c30998969cf687d6773d70f2679402d3c8c"
+    },
+    {
+      "path": "assets/r1620/tiles/towergallery.webp",
+      "bytes": 33456,
+      "sha256": "0be8126662d21567a3898d09a3bf1e3c8c7adda2b8b0be9719d9b8609b655b93"
+    },
+    {
+      "path": "assets/r1620/tiles/towerguard.webp",
+      "bytes": 79294,
+      "sha256": "3566bced6a9dedb6623b144a3684a6efce7242a98bf50cc51e46c298022fd0ed"
+    },
+    {
+      "path": "assets/r1620/tiles/towerhall.webp",
+      "bytes": 174148,
+      "sha256": "80b3c9a644b4d267a6a5f6762fe54c3404100d5e599eb8cab9822aea8f60aa1b"
+    },
+    {
+      "path": "assets/r1620/tiles/towerledger.webp",
+      "bytes": 105476,
+      "sha256": "5d77ee24390d00af653639abc1e534432a8006425e5ab8988cfeecba2ad57499"
+    },
+    {
+      "path": "assets/r1620/tiles/towerlobby.webp",
+      "bytes": 103784,
+      "sha256": "8c7d66998c97878b1cf8926a00a86c2499ed7dceebb89a3801731208a7750c24"
+    },
+    {
+      "path": "assets/r1620/tiles/towerlot.webp",
+      "bytes": 107168,
+      "sha256": "ce602509678d81b4d7fb4cef973f7a1fbe9ea8dcbef1bd6ccff7ea1099344966"
+    },
+    {
+      "path": "assets/r1620/tiles/towermeal.webp",
+      "bytes": 67342,
+      "sha256": "4c58a14db2f93d24cb505862649778f536beca770ddc131642cc0a6846d88194"
+    },
+    {
+      "path": "assets/r1620/tiles/towerpatron.webp",
+      "bytes": 42412,
+      "sha256": "b7865ab91fcf0d2873c43ef39846102cf16be18e0dbbb015ff6cec7dae30670d"
+    },
+    {
+      "path": "assets/r1620/tiles/towerplank.webp",
+      "bytes": 68046,
+      "sha256": "2541c3ede0c509a11fe793740b7aac9254b6b03eec8014e2f2f96318f2333a28"
+    },
+    {
+      "path": "assets/r1620/tiles/towerraw.webp",
+      "bytes": 130884,
+      "sha256": "b628b2b40a521d96e314d87395f0810ee822666e1ade99889f9cff5d72019b46"
+    },
+    {
+      "path": "assets/r1620/tiles/towersixteen.webp",
+      "bytes": 61750,
+      "sha256": "b75bc3454cd6823ab2fb39d1f300f9699472ebee046a3cd65e9d8859a6137d08"
+    },
+    {
+      "path": "assets/r1620/tiles/trambar.webp",
+      "bytes": 80390,
+      "sha256": "debb097dde01800a0ee688a7af028842818f263609407c461c2958f28d68f4b0"
+    },
+    {
+      "path": "assets/r1620/tiles/tramstreet.webp",
+      "bytes": 194062,
+      "sha256": "e8e9369f7a1114fbb6b4b9fa239e138e3e17b2189b1ed961b78cf8b481fed479"
+    },
+    {
       "path": "assets/r1620/tiles/triumph.webp",
       "bytes": 42884,
       "sha256": "4563cc9a9d5d1a43b7e10212b3348cbacd52ad067bed76d05f3d528492a3fee5"
     },
     {
+      "path": "assets/r1620/tiles/twincontrol.webp",
+      "bytes": 78242,
+      "sha256": "2f1acb1a99ca4d5ecc1ccf6ab4da8123ccb5c697ba50d57e7274df4f12419b7b"
+    },
+    {
       "path": "assets/r1620/tiles/twocastle.webp",
       "bytes": 42696,
       "sha256": "a34b44309767eb55d513a065ae84d455c080a29f14e5850081059e8e139cbd5d"
+    },
+    {
+      "path": "assets/r1620/tiles/underpass.webp",
+      "bytes": 113930,
+      "sha256": "361813891a4fe55943007261c3d4e71b6f6425449c4266b49400e74cd0eef2f0"
+    },
+    {
+      "path": "assets/r1620/tiles/upperpass.webp",
+      "bytes": 100412,
+      "sha256": "b9e812ed3f6ed13a7d7951708b8a97071f4f331e5e5eb5ff1039ccf20ca7f24d"
     },
     {
       "path": "assets/r1620/tiles/wreckplat.webp",
@@ -91189,8 +91889,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6597694,
-      "sha256": "0615ab0372d98e0becaecf29a7d6d71b3e3586cb3dd21d7b34257e5dfe9fd497"
+      "bytes": 6597895,
+      "sha256": "69dcd8404fa9e8dfdb073b4e9f1ac38b9e7c76289f3fc4b91785f60e92e8c940"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -92449,8 +93149,8 @@
     },
     {
       "path": "samong-set-r1620.js",
-      "bytes": 33713,
-      "sha256": "7c25eb2d062e97ec8ac6f099cf28fc77a69ed436692a2612f46172e1017a7c6a"
+      "bytes": 37448,
+      "sha256": "741ebeea2a8a695d8bcc55368a9b7daedc4784143a885ae8f6d59a567166beab"
     },
     {
       "path": "samong-set-r1621-rg.js",
@@ -92474,8 +93174,8 @@
     },
     {
       "path": "samong-set-r1625-rc.js",
-      "bytes": 23719,
-      "sha256": "9a9997ad4e1d3f2c66b46d4fda870e60a66ac92225a4cce262265ea3af0c61b3"
+      "bytes": 28974,
+      "sha256": "0ef3b9cd1de7cae0d8bcb7337f494c0c3cd4d7a5f2e7589f9283baf3d35a174a"
     },
     {
       "path": "samong-set-r1626-ra.js",
@@ -92484,8 +93184,28 @@
     },
     {
       "path": "samong-set-r1627-s07.js",
-      "bytes": 14119,
-      "sha256": "384b8755b4fdb5a64aef2dff38b6eb5c95d4a2a0cbcc8c869ad99e14b5bc2d68"
+      "bytes": 14067,
+      "sha256": "df70f4375db516dfc9f1d426e256d1658c67c5f28ed1f22ca7396e78f6a28ad9"
+    },
+    {
+      "path": "samong-set-r1628-s06.js",
+      "bytes": 47190,
+      "sha256": "4c34fee145c52fb7aca0d4c0287a213b79634ca42fa70e32d4a5e436c391e63a"
+    },
+    {
+      "path": "samong-set-r1629-s06b.js",
+      "bytes": 42723,
+      "sha256": "2d06f503fc3f736a92f97f44f2c25eccbce164c200acc66980c6d19a24426105"
+    },
+    {
+      "path": "samong-set-r1630-s05.js",
+      "bytes": 48756,
+      "sha256": "9151f7c9e990122ba17058c2594e21f8333e5a50223f500c0de2fd1b5c57421d"
+    },
+    {
+      "path": "samong-set-r1631-s04.js",
+      "bytes": 77009,
+      "sha256": "2fc6219856dd7bbe6f7471fcb8d390d104cc269003c7df46455f5002f52b9277"
     },
     {
       "path": "samong-shades-r200.js",
@@ -93354,13 +94074,13 @@
     },
     {
       "path": "world-retro-r89.js",
-      "bytes": 38680,
-      "sha256": "1980bbe07ab0139b74dc32837fb0f813f931467a207747a89ed102ae0d423ec8"
+      "bytes": 38694,
+      "sha256": "3aa0d0dfe4acf4d27101e55e52a532b54cc3d2567fb9b931e272b463a9f08912"
     },
     {
       "path": "world-tiles-r118.js",
-      "bytes": 15336,
-      "sha256": "d3f62992028ec35ce37dd70af03221f38de31ff2fbb38671bd3fbfb32c434bf9"
+      "bytes": 16009,
+      "sha256": "84a726bee79696c41491ab5b09a034565e9cd4785d83b3a83435d69b7a2d5e75"
     },
     {
       "path": "world-visual-r78.js",
@@ -93373,9 +94093,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18674,
-  "totalBytes": 2531196560,
-  "webHTMLSha256": "0615ab0372d98e0becaecf29a7d6d71b3e3586cb3dd21d7b34257e5dfe9fd497",
+  "fileCount": 18818,
+  "totalBytes": 2540112614,
+  "webHTMLSha256": "69dcd8404fa9e8dfdb073b4e9f1ac38b9e7c76289f3fc4b91785f60e92e8c940",
   "largest": [
     {
       "path": "index.html",
