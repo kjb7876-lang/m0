@@ -35,7 +35,7 @@ const MO=()=>p.evaluate(()=>{const M=window.__STORYWORLD_TOWER_MOTION_R1503__;re
 const HM=()=>p.evaluate(()=>{const H=window.__STORYWORLD_TOWER_HERO_R1509__;return H?H.inspect():null;});
 const ATTACK={hwando:'Attack_DiagonalSlash',michaela:'Attack_HealPulse',slayer:'Attack_DownCleave',hunter:'Attack_BowShot',gunner:'Attack_AimFire',persona:'Attack_EgoCast',ego:'Attack_AwakenedBurst',seoha:'Attack_EgoCast',neon:'Attack_EgoCast',lauren:'Attack_LanceThrust'};
 // R1600(사용자 12-23 "영웅들도맥스로개선"): 몸과 동작을 새로 만든 영웅 = 새 모델(r1600). 공격은 R1306 조각이 아니라 새 동작 파일(r1600)로 한다. 옛 손 무기는 새 모델 안에 아예 없어야 하고(숨긴 것도 0), 몸·칼 재질은 모두 r1600-look 이어야 한다. 다른 영웅의 기대값은 예전 그대로다.
-const REBUILT=new Set(['slayer']);
+const REBUILT=new Set(['slayer','seoha','neon']);
 // R1583(사용자 12-23 "복장을 고려조선방랑자느낌있고 검은 조선환도같게"): 환도 새 몸은 원래 클립과 숨긴 예비 칼을 그대로 두고 겉칠만 제 것(r1583-look)이다 → ④ 에서 보이는 재질은 새 겉칠, 숨긴 예비 칼은 예전 한지 톤으로 센다.
 const LOOK=pr=>pr.look>0?pr.look+pr.tone:0;
 const loadMs={};

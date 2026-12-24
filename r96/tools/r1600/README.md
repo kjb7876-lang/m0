@@ -9,4 +9,15 @@
 5. 내보내기: `python3 export.py slayer && python3 bake_motion.py && node pack.mjs slayer <glb> <json>` → `assets/r1600/slayer-3d.glb`·`slayer-motion.bin`.
 6. 보기: `stage/sheet.cjs`(검수 시트 칸)·`sheet.py`(시트)·`film.mjs`(실제 게임 촬영)·`compose.py`(전후 영상).
 
-원본 모델은 `assets/r1305/slayer-3d.glb` 이고 그대로 둔다. 외부 모델·유료 생성은 쓰지 않았다.
+## 윤서하·네온부터 쓰는 길 (`hero/` 공용, `seoha/`·`neon/` 영웅별)
+
+작업 폴더는 `/tmp/w/h`, 뼈대와 동작은 `/tmp/w/rig` 이다.
+
+1. `load` 로 원본 모델을 읽고 `lab_<영웅>` 으로 면마다 부위 이름을 붙인다. 다리 안쪽이 비면 `hip_<영웅>` 이 허벅지를 채운다.
+2. `<영웅>_cfg`(관절·천 줄) → `<영웅>_bind`(뼈와 무게) → `uv_h` → `align_h`(원화 맞춤) → `bake_h` → `<영웅>_paint fin`(색). 네온은 `neon_all.sh` 한 번.
+3. `layer`(천 안감)·`lid`(뚫린 끝 막기)·`holes`·`touch`·`<영웅>_post` 로 구멍과 찌꺼기를 없앤다.
+4. 동작은 `seoha_moves`(맨손 시전)·`neon_moves`(창 이어 찌르기, `spear` 가 두 손을 자루에 묶음).
+5. `export.py <영웅>` → `bake_motion.py <영웅>` → (네온만) `slim.mjs` → `pack.mjs <영웅> <glb> <json>`. `out/body.vtx·idx` 를 영웅끼리 같이 쓰므로 내보낸 바로 뒤에 묶는다.
+6. 재기: `runslip`(발 미끄러짐)·`poke`(정강이가 천을 뚫음)·`tipsp`(창끝 빠르기)·`dupw`(솔기 무게)·`holeview`·`glbopen`(열린 테두리)·`shots`(한 장에 여러 자세).
+
+원본 모델은 `assets/r1305/<영웅>-3d.glb` 이고 그대로 둔다. 외부 모델·유료 생성은 쓰지 않았다.

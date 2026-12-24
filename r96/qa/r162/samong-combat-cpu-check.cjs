@@ -13,7 +13,10 @@ const html=fs.readFileSync(path.join(R,'runtime-text','index.html'),'utf8');ok('
 const base=load(false),sb=load(true),Z=sb.__STORYWORLD_SAMONG_ZONES_R115__,SM=sb.__STORYWORLD_SAMONG_R103__,Z0=base.__STORYWORLD_SAMONG_ZONES_R115__;
 ok('modules load, reshape on by default / off by setting',Z?.r162===true&&Z0?.r162===false);
 const ch=Object.entries(Z.chapters),all=ch.flatMap(([,l])=>l);
-ok('every episode keeps at most one explore (map-search) zone',ch.every(([k,l])=>l.filter(z=>z.kind==='explore').length<=1),ch.map(([k,l])=>k+':'+l.filter(z=>z.kind==='explore').length).join(' '));
+// R1740(사용자 2026-12-23 카드 '몬스터 없이 걷는 장면'): 종장 병실 sz115-M-4 만 적 없는 탐색 구역으로 남는다 — 나머지 규칙은 그대로다.
+const PEACE='sz115-M-4';
+ok('every episode keeps at most one explore (map-search) zone, plus the peaceful epilogue ward',ch.every(([k,l])=>l.filter(z=>z.kind==='explore'&&z.id!==PEACE).length<=1),ch.map(([k,l])=>k+':'+l.filter(z=>z.kind==='explore').length).join(' '));
+ok('the epilogue ward is the only peaceful zone: no kill goal, no fragments, all four records placed',all.filter(z=>z.peaceR1740).map(z=>z.id).join()===PEACE&&(z=>z.kind==='explore'&&z.noMobs===true&&z.goal.clues===true&&!z.goal.kills&&!z.r162Frag&&z.clues.length===4)(Z.zone(PEACE)));
 ok('every episode has exactly one B (광장) and one D (정화의 코어) zone',ch.every(([k,l])=>l.filter(z=>z.mode==='B').length===1&&l.filter(z=>z.mode==='D').length===1),ch.map(([k,l])=>k+':'+l.filter(z=>z.mode==='B').length+'/'+l.filter(z=>z.mode==='D').length).join(' '));
 ok('no hold (버티기) goals remain, no hazard-only fights, no hold before statements (R238: a confront with no statements keeps its hold — it is the only ending)',all.every(z=>!z.goal?.hold&&!z.hazards&&(!z.solve?.hold||!(z.solve.statements||[]).length))&&all.filter(z=>z.solve?.hold).map(z=>z.id).join()==='sz115-S04-11',all.filter(z=>z.solve?.hold).map(z=>z.id));
 ok('combat kill goals are only 66 or 666 (R173: G escort has none); B and D are 666, F/H are 66',all.filter(z=>z.kind==='combat'&&z.mode!=='G').every(z=>[66,666].includes(z.goal?.kills))&&all.filter(z=>z.mode==='B'||z.mode==='D').every(z=>z.goal.kills===666)&&all.filter(z=>z.mode==='F'||z.mode==='H').every(z=>z.goal.kills===66)&&all.filter(z=>z.mode==='G').every(z=>z.goal.escort===true));

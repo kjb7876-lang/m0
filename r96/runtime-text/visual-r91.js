@@ -78,7 +78,7 @@
  let decorLights=[];const TONE={swamp:1.4,cave:1.12},OPEN_GAIN=2.3,SETTLE=900;
  function dispose(r){for(const o of r.r91Decor||[]){o.parent?.remove(o);o.geometry?.dispose();if(o.userData.ownMaterial)o.material.dispose();}r.r91Decor=null;r.r91DecorSig=null;decorLights=[];}
  function disposeAll(r){dispose(r);for(const t of r.r91Textures?.values()||[])t.dispose();r.r91Textures=null;r.r91HaloMaterial?.dispose();r.r91HaloMaterial=null;}
- function ensure(r,frame){const want=prefs.wallDecor&&active(frame)&&index;
+ function ensure(r,frame){const want=prefs.wallDecor&&active(frame)&&index&&!window.__STORYWORLD_STORY_SET_R1740__?.bare?.();
   if(!want){for(const o of r.r91Decor||[])o.visible=false;return;}
   const sources=wallSources(r),sig=frame.zone+'|'+region(frame)+'|'+sources.map(m=>m.uuid+':'+m.geometry.uuid).join('|')+'|'+(frame.props||[]).length;
   if(r.r91Decor&&r.r91DecorSig===sig&&r.r91Decor.every(o=>o.parent===r.spatialRoot)){for(const o of r.r91Decor)o.visible=true;return;}
