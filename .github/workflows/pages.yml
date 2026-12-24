@@ -1318,6 +1318,13 @@ jobs:
         run: node r96/qa/r1601/r1601-cpu-check.cjs
       - name: Check R1602 neon 3D body, spear sliding through both hands, front tabard and belt lamp
         run: node r96/qa/r1602/r1602-cpu-check.cjs
+      - name: Check R1603 michaela 3D body, one-handed heart wand casts, ponytail and swinging vials
+        run: node r96/qa/r1603/r1603-cpu-check.cjs
+      - name: Check R1604 lauren 3D body, wide lance arcs, long coat and gravity gauntlet
+        run: |
+          node r96/qa/r1604/r1604-cpu-check.cjs
+          # R1606 weapons stay in the hands of every rebuilt 3D hero through long frame gaps
+          node r96/qa/r1606/r1606-grip-cpu-check.cjs
       - name: Check R1580 hwando 3D body walks on its own ankles with the existing footwork (real GLB replay, no extra foot sliding)
         run: node r96/qa/r1580/r1580-walk-check.cjs
       - name: Check R1590 fallen angel knight new 3D shows by default with the one 2D/3D key, keeps 2D while loading and on slow devices, and hits in sync
@@ -2153,8 +2160,8 @@ jobs:
         run: node r96/qa/r1565/r1565-cpu-check.cjs
       - name: R1566 menu open and close never leaves the game check
         run: node r96/qa/r1566/r1566-cpu-check.cjs
-      - name: R1567 thoughtform midboss is summoned check
-        run: node r96/qa/r1567/r1567-cpu-check.cjs
+      - name: R1567 thoughtform midboss is summoned check and R1646 easy tier boss health check
+        run: node r96/qa/r1567/r1567-cpu-check.cjs && node r96/qa/r1646/r1646-cpu-check.cjs
       - name: R1568 guide retries a refused portal crossing check
         run: node r96/qa/r1568/r1568-cpu-check.cjs
       - name: R1569 survival co-op nest health follows player count check
@@ -2179,6 +2186,8 @@ jobs:
         run: node r96/qa/r1740/r1740-walls-cpu-check.cjs
       - name: R1740 벽 그림이 위아래로 늘어나지 않기(CPU)
         run: node r96/qa/r1740/r1740-wall-aspect-cpu-check.cjs
+      - name: R1740 카이로노미콘 새 바닥·벽이 옛 회로 벽에 덮이지 않는다(CPU)
+        run: node r96/qa/r1740/r1740-kairo-walls-cpu-check.cjs
       - name: R1740 지역마다 제 문(CPU)
         run: node r96/qa/r1740/r1740-doors-cpu-check.cjs
       - name: R1740 큰 방 볼거리와 바닥 선 CPU 검사

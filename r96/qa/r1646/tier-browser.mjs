@@ -1,0 +1,10 @@
+// 실제 브라우저 흐름: qa/r1640/dev.mjs 로 띄운 페이지(PORT)에서 자동 전투로 문을 열고, 나타난 보스의 최대 체력을 적는다.
+// node r96/qa/r1646/tier-browser.mjs PORT easy|normal|hard 구역...
+const [,,PORT,TIER,...zones]=process.argv,B='http://127.0.0.1:'+PORT;
+const get=async(u,b)=>{const r=await fetch(B+u,b!==undefined?{method:'POST',body:b}:{});const v=await r.json();if(v&&v.error)throw new Error(v.error);return v;},ev=s=>get('/eval',s);
+for(const z of zones){await get('/open','{}');await get('/go?z='+z);await new Promise(r=>setTimeout(r,600));
+ const a=await ev(`(()=>{for(let i=0;i<160&&storyScene;i++)advanceScene();if(modal)closePanel(true);const R=window.__STORYWORLD_CAMPAIGN_R63R1__;room.difficultyR63='${TIER}';R.reapplyRoom();const e=(window.__STORYWORLD_BOSS_GIMMICK_DATA_R1640__.bossOf(room))||room.enemies.find(e=>e.boss);window.__e=e;guide=true;auto=true;
+ window.__mob=new Map();window.__each=()=>{const m=maxHP();if(player.hp<m*.4)player.hp=m;if(modal)closePanel(true);for(let i=0;i<160&&storyScene;i++)advanceScene();for(const x of room.enemies)if(!x.boss&&!x.midboss&&!window.__mob.has(x.id))window.__mob.set(x.id,[Math.round(x.maxHp),null]);else if(!x.boss&&!x.midboss&&x.spawnState==='active'&&window.__mob.get(x.id)[1]===null)window.__mob.get(x.id)[1]=Math.round(x.maxHp);for(const x of room.enemies)if(x.midboss){(window.__mid??={})[x.name]??=[Math.round(x.maxHp),null];if(x.spawnState==='active')window.__mid[x.name][1]=Math.round(x.maxHp);}};
+ return {tier:room.difficultyR63,hidden:Math.round(e.maxHp),factor:e.difficultyFactorR63,base:e.difficultyBaseHpR63};})()`);
+ for(let k=0;k<30;k++){await get('/step?s=10&ms=33&tail=0');if(await ev('window.__e.spawnState==="active"'))break;}
+ console.log(z,TIER,JSON.stringify(a),JSON.stringify(await ev('({t:+time.toFixed(0),tier:room.difficultyR63,state:window.__e.spawnState,shown:Math.round(window.__e.maxHp),factor:window.__e.difficultyFactorR63,base:Math.round(window.__e.difficultyBaseHpR63),mid:window.__mid||null,mobs:[...window.__mob.values()].filter(v=>v[1]!==null).slice(0,3)})')));await ev('window.__each=null;1');}
