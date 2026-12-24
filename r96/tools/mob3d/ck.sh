@@ -1,0 +1,1 @@
+cd /tmp/w/wt; for r in "$@"; do (node r96/qa/r$r/r$r-cpu-check.cjs > /tmp/w/ck-$r.log 2>&1; echo "R$r exit $? $(grep -c -i pass /tmp/w/ck-$r.log) $(tail -1 /tmp/w/ck-$r.log | cut -c1-260)") & while (( $(jobs -r | wc -l) >= 3 )); do wait -n; done; done; wait

@@ -1,0 +1,10 @@
+// R1987 시간수문장 13~18(kair06, 순서표 113~118) 새 3D CPU 검사. 공용 검사는 ../mob3d/lib.cjs·flo.cjs·gate.cjs, 여기에는 몹마다 다른 모습만 적는다.
+const near=(P,f)=>P.filter(f).length;
+require('../mob3d/gate.cjs')('R1987',__filename,124,'kair06',[
+ {n:'13',H:[1.60,2.02],extra:({ok,rest,span})=>{ok(span(rest,0)>.80,'좌우 너비 '+span(rest,0).toFixed(2));ok(near(rest,p=>p[1]>1.55)>60,'머리 위 장식');}},
+ {n:'14',H:[1.60,2.02],extra:({ok,rest,span,range,mm})=>{ok(span(rest,0)>.80,'늘어뜨린 뿌리 팔 너비 '+span(rest,0).toFixed(2));const z=range('Attack',P=>mm(P,2)[1]);ok(Math.max(...z)>z[0]+.45,'발톱을 앞으로 길게 뻗음');}},
+ {n:'15',H:[1.60,2.02],extra:({ok,rest,span,range,mm})=>{ok(near(rest,p=>p[1]>1.5)>60,'세워 든 뿔나팔·머리');const z=range('Attack',P=>mm(P,2)[1]);ok(Math.max(...z)>z[0]+.45,'나팔을 앞으로 내지름');}},
+ {n:'16',H:[1.55,1.85],trail:-.05,extra:({ok,rest,span,range,mm})=>{const t=rest.filter(p=>p[1]<.45),h=rest.filter(p=>p[1]>1.2);ok(span(t,0)<.45&&span(h,0)>.60,'굵은 뿌리 머리와 가는 송곳 '+span(h,0).toFixed(2)+'/'+span(t,0).toFixed(2));ok(near(rest,p=>p[2]>.35&&p[1]>1.1)>80,'앞으로 내민 톱니 턱');const y=range('Attack',P=>{const q=P.filter(p=>p[1]>.9);const m=Math.max(...q.map(p=>p[2]));const f=q.filter(p=>p[2]>m-.30);return span(f,1);});ok(Math.max(...y.slice(12,18))>y[0]+.12,'물 때 턱을 크게 벌림 '+Math.max(...y.slice(12,18)).toFixed(2)+'/'+y[0].toFixed(2));}},
+ {n:'17',H:[1.60,1.85],extra:({ok,rest,span})=>{ok(near(rest,p=>p[1]>1.62&&Math.abs(p[0])>.08)>60,'뿔처럼 갈라진 가지 관');const c=rest.filter(p=>Math.abs(p[0])>.5&&p[1]<1.05);ok(c.length>120&&span(c,1)>.28,'길게 휜 가시 손톱 '+span(c,1).toFixed(2));const b=rest.filter(p=>p[1]>.4&&p[1]<.8);ok(span(b,0)>.70,'넓은 잎 자락 '+span(b,0).toFixed(2));}},
+ {n:'18',H:[1.65,1.85],trail:-.05,extra:({ok,rest,span,range,mm})=>{ok(near(rest,p=>p[2]>.50&&p[1]>1.6)>8,'앞으로 길게 뻗은 처마 뿔');const w=rest.filter(p=>p[1]>.6&&p[1]<1.4);ok(span(w,0)>.70&&span(w,0)<1.10,'문짝 너비 '+span(w,0).toFixed(2));const z=range('Attack',P=>mm(P.filter(p=>p[1]<1.4),2)[1]);ok(Math.max(...z.slice(12,18))>z[0]+.75,'부챗살 막을 앞으로 터뜨림 '+(Math.max(...z.slice(12,18))-z[0]).toFixed(2));}},
+]);

@@ -82,6 +82,12 @@ EXTRA['r1410:gate09']='3d';// R1986 시간수문장 09 새 3D
 EXTRA['r1410:gate10']='3d';// R1986 시간수문장 10 새 3D
 EXTRA['r1410:gate11']='3d';// R1986 시간수문장 11 새 3D
 EXTRA['r1410:gate12']='3d';// R1986 시간수문장 12 새 3D
+EXTRA['r1410:gate13']='3d';// R1987 시간수문장 13 새 3D
+EXTRA['r1410:gate14']='3d';// R1987 시간수문장 14 새 3D
+EXTRA['r1410:gate15']='3d';// R1987 시간수문장 15 새 3D
+EXTRA['r1410:gate16']='3d';// R1987 시간수문장 16 새 3D
+EXTRA['r1410:gate17']='3d';// R1987 시간수문장 17 새 3D
+EXTRA['r1410:gate18']='3d';// R1987 시간수문장 18 새 3D
 const TABLE=Object.assign({},EXTRA,typeof base.table89==='function'?base.table89():{},SUPERSEDE);
 const HAS3D=new Set(Object.keys(TABLE).filter(k=>TABLE[k]==='3d').map(k=>k.split(':')[0]));
 const zone=()=>{try{return typeof room==='object'&&room?String(room.id||''):'';}catch(_){return '';}};

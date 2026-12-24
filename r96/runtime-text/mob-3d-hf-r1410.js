@@ -226,6 +226,12 @@ const NEW3D={
  gate10:{glb:'assets/r1986/kair05-time-gatekeeper-10.glb',name:'시간수문장 10',size:/133-kair05-time-gatekeeper-10/,eye:12,turn:28},// R1986 kair05
  gate11:{glb:'assets/r1986/kair05-time-gatekeeper-11.glb',name:'시간수문장 11',size:/134-kair05-time-gatekeeper-11/,eye:12,turn:28},// R1986 kair05
  gate12:{glb:'assets/r1986/kair05-time-gatekeeper-12.glb',name:'시간수문장 12',size:/135-kair05-time-gatekeeper-12/,eye:12,turn:28},// R1986 kair05
+ gate13:{glb:'assets/r1987/kair06-time-gatekeeper-13.glb',name:'시간수문장 13',size:/137-kair06-time-gatekeeper-13/,eye:12,turn:28},// R1987 kair06
+ gate14:{glb:'assets/r1987/kair06-time-gatekeeper-14.glb',name:'시간수문장 14',size:/138-kair06-time-gatekeeper-14/,eye:12,turn:28},// R1987 kair06
+ gate15:{glb:'assets/r1987/kair06-time-gatekeeper-15.glb',name:'시간수문장 15',size:/139-kair06-time-gatekeeper-15/,eye:12,turn:28},// R1987 kair06
+ gate16:{glb:'assets/r1987/kair06-time-gatekeeper-16.glb',name:'시간수문장 16',size:/140-kair06-time-gatekeeper-16/,eye:12,turn:28},// R1987 kair06
+ gate17:{glb:'assets/r1987/kair06-time-gatekeeper-17.glb',name:'시간수문장 17',size:/141-kair06-time-gatekeeper-17/,eye:12,turn:28},// R1987 kair06
+ gate18:{glb:'assets/r1987/kair06-time-gatekeeper-18.glb',name:'시간수문장 18',size:/142-kair06-time-gatekeeper-18/,eye:12,turn:28},// R1987 kair06
 };// NEW3D 끝
 for(const [id,v] of Object.entries(NEW3D))TABLE[id]=[v.glb,/(?!)/,v.name,false];
 // R1450l(12-17): 보스 3D 품질 1·2단계 — 몸 구조별 동작 라이브러리(걸음 성격·고유 공격·예비동작·정점 멈춤·무기 1.3~1.5배) 5종.

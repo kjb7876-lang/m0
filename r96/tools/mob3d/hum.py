@@ -84,6 +84,9 @@ class Hum:
         K=[(t,{a:full(a,v) for a,v in d.items()}) for t,d in K];used={a for _,d in K for a in d};z={a:np.zeros(N_.get(a,3)) for a in used};K=[(0,{**z,**(K[0][1] if K[0][0]==0 else {})})]+[k for k in K if k[0]>0]
         if not hold:e=K[-1];K[-1]=(e[0],{**z,**e[1]})
         T={a:[(t,d[a]) for t,d in K if a in d] for a in used};return lambda t:s.mk(**{a:track(v,t) for a,v in T.items()})
+    def toward(s,k,d,dr,e=.985,tail=()):
+        """열쇠 d 의 자세에서 팔 k 를 세상 방향 dr(바깥, 위, 앞)로 곧게 뻗는 값. e = 팔 길이에 견준 뻗음"""
+        c=s.mk(**d);J=s.J;G=(E(*c['hipR'])@E(*c['spi'])@E(*c['che'])).T;a,f,h=[J[b+k] for b in ('arm','fore','hand')];m=V(SX[k],1,1);L=np.linalg.norm(f-a)+np.linalg.norm(h-f);return np.r_[(a-h+G@(nz(V(*dr)*m)*L*e))*m-s.BASE['a'+k][:3],np.array(tail,float)]
     def solve(s,c,y=None):
         J=s.J;R=s.R;W={'root':I3};P={'root':J['root'].copy()};q=y or {}
         def fk(n,Rl=I3,Rw=None,p=None):

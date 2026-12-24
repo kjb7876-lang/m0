@@ -84,4 +84,12 @@ for s in 'RL':
     limb(M,[k*.12+cu*.88,cu*.5+c*.5,c+V(0,.04,0),c+V(0,-.03,.006)],{'S':(S,'boot',[(230,424,23),(230,434,23),(230,446,24),(231,460,25)])},W,nu=16,nv=8,wide=[.078,.078,.080,.082],deep=[.086,.084,.088,.096],g=.98,ao=.5,tag='boot',dens=1.7,bump=lambda th,v:1+.035*np.sin(v*20+np.cos(th)*1.5))
     boot(M,R,s,{'S':(S,'boot',[(216,474,19),(234,472,23),(250,472,22),(266,480,16),(282,484,11)])},w=.086,h=.172,back=.105,g=.98,toe=.045,blunt=1.6,dens=1.8)
     so=M.parts[-1]
+# 원화의 길쭉한 비례: 다리를 늘이고 몸통 폭을 줄인다(골격도 함께)
+def slim(p):
+    p=np.array(p,float);y=p[...,1].copy();p[...,1]=np.where(y<.80,y*1.15,y+.12);p[...,0]*=.90;p[...,2]*=.93;return p
+for q in M.parts:q['P']=slim(q['P'])
+for J_ in (R.J,R.T):
+    for n in J_:J_[n]=slim(J_[n])
+for J_ in (R.AR,R.LG):
+    for n in J_:J_[n]=tuple(slim(v) for v in J_[n])
 if __name__=='__main__':print(M.tris(),len(M.parts))

@@ -53,14 +53,14 @@ ys=np.r_[np.linspace(175,300,26),np.linspace(305,350,10)];G=rows(S,'wing',ys,8)
 c=(G[-1,0,0]+G[-1,-1,0])/2
 for i in range(-7,0):k=(-i-1)/7;m_=(G[i,0,0]+G[i,-1,0])/2;G[i,:,0]=m_+(G[i,:,0]-m_)*(.04+.96*k**.7)
 for s in 'RL':
-    q=SX[s];rt=V(.060,1.40,-.115);d=nz(V(.56,0,-.83));nn=nz(np.cross(Y,d));P=np.zeros(G.shape[:2]+(3,));ww=[]
+    q=SX[s];rt=V(.070,1.39,-.150);d=nz(V(.56,0,-.83));nn=nz(np.cross(Y,d));P=np.zeros(G.shape[:2]+(3,));ww=[]
     for i in range(G.shape[0]):
         r=[]
-        for j in range(G.shape[1]):x,y=G[i,j];a=(252-x)/200*1.45;h=(231-y)/200*1.40+.15*float(smooth(a/.16));P[i,j]=(rt+d*a+Y*h+nn*(.17*math.sin(min(1,a/.80)*pi)-.045*math.cos(min(1,max(0,.35-h)/1.)*pi)*(a>.05)-.022*math.sin(j*1.9+i*.5)*(a>.05)))*V(q,1,1);k=float(smooth((a+max(0,-h)*.35)/.42));r.append(mix((1-smooth(a/.10),{'chest':1.}),(smooth(a/.10),ramp(k,[(.25,'w0'+s),(.85,'w1'+s)]))))
+        for j in range(G.shape[1]):x,y=G[i,j];a=(252-x)/200*1.45;h=(231-y)/200*1.40+.14*float(smooth((300-y)/90));P[i,j]=(rt+d*a+Y*h+nn*(.17*math.sin(min(1,a/.80)*pi)-.045*math.cos(min(1,max(0,.35-h)/1.)*pi)*(a>.05)-.022*math.sin(j*1.9+i*.5)*(a>.05)))*V(q,1,1);k=float(smooth((a+max(0,-h)*.35)/.42));kc=float((1-smooth(a/.10))*(1-smooth((h-.02)/.16)));r.append(mix((kc,{'chest':1.}),(1-kc,ramp(k,[(.25,'w0'+s),(.85,'w1'+s)]))))
         ww.append(r)
     quad(M,G,P,ww,S,'wing',nn*V(q,1,1),g=1.12,ao=.35,thick=.022,gb=.95,tag='wing',dens=1.15)
     # 날개뼈: 등에서 위로 솟는 굵은 뼈대
-    C=[rt+V(-.02,-.06,.03),rt+V(.01,.08,-.005)+nn*.02,rt+d*.045+Y*.33+nn*.012,rt+d*.075+Y*.485+nn*.01,rt+d*.15+Y*.500+nn*.02];tb(M,[c*V(q,1,1) for c in C],[.040,.036,.030,.026,.010],lambda v,s=s:ramp(v,[(.1,'chest'),(.45,'w0'+s)]),F,'bone',(288,205),(281,160),1.25,nu=8,nv=11,hw=6,tag='wing',dens=1.2)
+    C=[rt+V(-.02,-.06,.03),rt+V(.01,.08,-.005)+nn*.02,rt+d*.045+Y*.33+nn*.012,rt+d*.075+Y*.460+nn*.01,rt+d*.15+Y*.472+nn*.02];tb(M,[c*V(q,1,1) for c in C],[.040,.036,.030,.026,.010],lambda v,s=s:ramp(v,[(.1,'chest'),(.45,'w0'+s)]),F,'bone',(288,205),(281,160),1.25,nu=8,nv=11,hw=6,tag='wing',dens=1.2)
 # ---- 보라 검: 손에서 위로 ----
 h=R.J['sp'];pt=lambda y,z=0.:h+V(0,y,z);SP={'sp':1.}
 limb(M,[pt(-.135),pt(-.045),pt(.045),pt(.11),pt(.20),pt(.50),pt(.80),pt(1.0)],{'S':(S,'sword',[(163,338,6),(172,342,5),(196,350,5),(210,354,10),(236,362,9),(296,379,8),(350,394,5),(384,404,1)])},SP,nu=8,nv=20,wide=[.020,.014,.014,.018,.012,.010,.008,.002],deep=[.026,.016,.016,.030,.044,.038,.026,.003],g=1.25,ao=.2,top=.3,tag='sword',dens=1.3,cap=(.01,.01))
