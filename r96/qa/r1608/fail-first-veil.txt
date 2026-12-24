@@ -1,0 +1,17 @@
+FAIL 탑 카메라가 영웅 재질을 고쳐 적는 줄이 이 검사가 흉내 낸 것과 같음
+ok   slayer: 또렷할 때는 깊이 겹이 없고 몸이 깊이를 씀
+FAIL slayer: 옅어질 때마다(첫 번째·두 번째·세 번째) 몸의 깊이를 먼저 그림 [true,false,false]
+ok   slayer: 다시 또렷해지면 원래대로
+ok   seoha: 또렷할 때는 깊이 겹이 없고 몸이 깊이를 씀
+FAIL seoha: 옅어질 때마다(첫 번째·두 번째·세 번째) 몸의 깊이를 먼저 그림 [true,false,false]
+ok   seoha: 다시 또렷해지면 원래대로
+ok   neon: 또렷할 때는 깊이 겹이 없고 몸이 깊이를 씀
+FAIL neon: 옅어질 때마다(첫 번째·두 번째·세 번째) 몸의 깊이를 먼저 그림 [true,false,false]
+ok   neon: 다시 또렷해지면 원래대로
+ok   michaela: 또렷할 때는 깊이 겹이 없고 몸이 깊이를 씀
+FAIL michaela: 옅어질 때마다(첫 번째·두 번째·세 번째) 몸의 깊이를 먼저 그림 [true,false,false]
+ok   michaela: 다시 또렷해지면 원래대로
+ok   lauren: 또렷할 때는 깊이 겹이 없고 몸이 깊이를 씀
+FAIL lauren: 옅어질 때마다(첫 번째·두 번째·세 번째) 몸의 깊이를 먼저 그림 [true,false,false]
+ok   lauren: 다시 또렷해지면 원래대로
+{"n":16,"fail":6}
