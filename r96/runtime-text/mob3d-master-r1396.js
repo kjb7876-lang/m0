@@ -88,6 +88,14 @@ EXTRA['r1410:gate15']='3d';// R1987 시간수문장 15 새 3D
 EXTRA['r1410:gate16']='3d';// R1987 시간수문장 16 새 3D
 EXTRA['r1410:gate17']='3d';// R1987 시간수문장 17 새 3D
 EXTRA['r1410:gate18']='3d';// R1987 시간수문장 18 새 3D
+EXTRA['r1410:armageddonCalc']='3d';// R2261 아마겟돈 계산결정 새 3D
+EXTRA['r1410:incisionCrystal']='3d';// R2258 SUPER EGO 절개결정 새 3D
+EXTRA['r1410:guiltCrystal']='3d';// R2256 죄책감 압축결정 새 3D
+EXTRA['r1410:verdictSeal']='3d';// R2254 SUPER EGO 판결인장 새 3D
+EXTRA['r1410:trialConnector']='3d';// R2255 기계재판 연결자 새 3D
+EXTRA['r1410:egoBinder']='3d';// R2257 EGO 구속 연결자 새 3D
+EXTRA['r1410:idSlime']='3d';// R2259 ID 잔류 점액체 새 3D
+EXTRA['r1410:chipKeeper']='3d';// R2260 소환좌 칩 수호체 새 3D
 const TABLE=Object.assign({},EXTRA,typeof base.table89==='function'?base.table89():{},SUPERSEDE);
 const HAS3D=new Set(Object.keys(TABLE).filter(k=>TABLE[k]==='3d').map(k=>k.split(':')[0]));
 const zone=()=>{try{return typeof room==='object'&&room?String(room.id||''):'';}catch(_){return '';}};

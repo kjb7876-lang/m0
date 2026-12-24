@@ -48,9 +48,9 @@ shell(M,[(0,1.25,-.08),(0,1.12,-.13),(0,.90,-.15),(0,.66,-.13),(0,.44,-.06),(0,.
 ST=[((262,196),(196,176)),((258,212),(205,190)),((262,318),(196,330)),((286,345),(222,372)),((262,300),(206,300)),((250,168),(214,152)),((300,360),(245,378))];rg=np.random.default_rng(5);BK=V(0,0,-1)
 def lock(ph,ring,L,r,amp,i,thin=False):
     """머리 한 가닥: ph = 가면 둘레 각(0 꼭대기, 90 = -X 옆, 180 턱), ring = 가장자리(1)~뒤통수(0). 뒤로 흐르며 S 자로 굽이치고 끝이 말린다"""
-    a=math.radians(ph);c=math.cos(a);o=V(-math.sin(a),c,0);b=V(0,.77,-.08)+V(-math.sin(a)*.33*ring,c*.42*ring,-.17*(1-ring**2));up=Y*(.42*max(c,0)+.10+.06*rg.random());w=nz(BK+up+o*(.34*ring+.05));sd=nz(np.cross(w,o));sg=rg.choice([-1.,1.]);f0=rg.uniform(.0,.25)
-    p=[b-w*.04]+[b+w*L*t+(o*.75+Y*.35)*amp*L*math.sin(2*pi*(t*.95+f0))*t**.6*sg+sd*amp*L*.7*math.cos(2*pi*(t*.8+f0))*t for t in (.14,.32,.50,.68,.84)]
-    e=nz(p[-1]-p[-2]);cu=nz((o+Y*.8)*sg+sd*.4*sg);q=.45 if thin else 1.;p+=[p[-1]+e*L*.09+cu*L*.09*q,p[-1]+e*L*(.05+.10*(1-q))+cu*L*.20*q]
+    a=math.radians(ph);c=math.cos(a);o=V(-math.sin(a),c,0);b=V(0,.77,-.08)+V(-math.sin(a)*.33*ring,c*.42*ring,-.17*(1-ring**2));up=Y*(.07*max(c,0)-.02+.06*rg.random());w=nz(BK+up+o*(.13*ring+.03));sd=nz(np.cross(w,o));sg=rg.choice([-1.,1.]);f0=rg.uniform(.0,.25)
+    p=[b-w*.04]+[b+w*L*t+(o*.75+Y*.15)*amp*L*math.sin(2*pi*(t*.95+f0))*t**.6*sg+sd*amp*L*.7*math.cos(2*pi*(t*.8+f0))*t for t in (.14,.32,.50,.68,.84)]
+    e=nz(p[-1]-p[-2]);cu=nz(BK*.9+(o*.6+Y*.3)*sg+sd*.4*sg);q=.45 if thin else 1.;p+=[p[-1]+e*L*.09+cu*L*.09*q,p[-1]+e*L*(.05+.10*(1-q))+cu*L*.20*q]
     n='ha' if c>.62 else 'hc' if c<-.55 else 'hr' if o[0]<0 else 'hl';p0,p1=ST[i%len(ST)];rr=[.55,.95,1.,.82,.60,.38,.18,.02]
     tb(M,p,[r*k for k in rr],lambda t:ramp(t,[(.12,'head'),(.46,n),(.50,n),(.84,n+'1')]),A,'hair',p0,p1,g=(1.75 if thin else 1.45)+.35*rg.random(),nu=4 if thin else 6,nv=14 if thin else 11,tag='hair',hw=8 if thin else 17,dens=1. if thin else 1.35,ao=.35,flat=.8 if thin else .50,up=o)
 i=0
@@ -67,4 +67,8 @@ for s,k in ((-1,'r'),(1,'l')):
     tb(M,f([(.40,.83,-.03),(.445,.78,.0),(.40,.73,-.03)]),[.012,.034,.012],H_,A,'band',(262,270),(240,277),1.0,nu=6,nv=5,tag='knot')
 # ---------- 쏠 때 입에서 나오는 붉은 기운(평소에는 가면 안에 숨어 있다) ----------
 for x,y,e,k in ((0,0,.0,1.),(-.035,.014,.05,.8),(.035,-.010,-.03,.9),(.012,.02,.03,.65)):tb(M,[V(x*.3,.385+y*.4,-.22),V(x*.7,.385+y,-.10),V(x*1.2,.385+y+e*.3,-.02),V(x*1.5,.385+y+e*1.3,.05*k),V(x*2.4,.385+y+e*1.0,.10*k),V(x*3.0,.385+y+e*2.2,.135*k)],[.016,.022,.024,.018,.010,.002],{'tg':1.},A,'red',(364,207),(364,224),1.05,nu=5,nv=9,tag='breath',hw=1.5,ao=0)
+KS=1.14   # 얼굴을 2D 만큼 크게(심사 지적): 머리채를 뒤로 눕힌 만큼 온 몸을 키운다
+for p in M.parts:p['P']=p['P']*KS
+for D in (R.J,R.T):
+    for k in D:D[k]=D[k]*KS
 if __name__=='__main__':print(M.tris(),len(M.parts))

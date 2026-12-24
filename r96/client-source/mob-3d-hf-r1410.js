@@ -232,6 +232,14 @@ const NEW3D={
  gate16:{glb:'assets/r1987/kair06-time-gatekeeper-16.glb',name:'시간수문장 16',size:/140-kair06-time-gatekeeper-16/,eye:12,turn:28},// R1987 kair06
  gate17:{glb:'assets/r1987/kair06-time-gatekeeper-17.glb',name:'시간수문장 17',size:/141-kair06-time-gatekeeper-17/,eye:12,turn:28},// R1987 kair06
  gate18:{glb:'assets/r1987/kair06-time-gatekeeper-18.glb',name:'시간수문장 18',size:/142-kair06-time-gatekeeper-18/,eye:12,turn:28},// R1987 kair06
+ armageddonCalc:{glb:'assets/r2261/cult04-armageddon-calc-crystal.glb',name:'아마겟돈 계산결정',size:/r1392\/13-armageddon/,eye:12},// R2261 cult04
+ incisionCrystal:{glb:'assets/r2258/cult03-superego-incision-crystal.glb',name:'SUPER EGO 절개결정',size:/r1392\/10-superego/,eye:12},// R2258 cult03
+ guiltCrystal:{glb:'assets/r2256/cult06-guilt-compression-crystal.glb',name:'죄책감 압축결정',size:/r1392\/21-guilt/,eye:12},// R2256 cult06
+ verdictSeal:{glb:'assets/r2254/cult06-superego-verdict-seal.glb',name:'SUPER EGO 판결인장',size:/r1392\/19-superego-verdict/,eye:12},// R2254 cult06
+ trialConnector:{glb:'assets/r2255/cult06-machine-trial-connector.glb',name:'기계재판 연결자',size:/r1392\/20-machine/,eye:12,turn:35},// R2255 cult06
+ egoBinder:{glb:'assets/r2257/cult03-ego-binding-connector.glb',name:'EGO 구속 연결자',size:/r1392\/09-ego/,eye:12,turn:28},// R2257 cult03
+ idSlime:{glb:'assets/r2259/cult03-id-residue-slime.glb',name:'ID 잔류 점액체',size:/r1392\/11-id/,eye:12,turn:28},// R2259 cult03
+ chipKeeper:{glb:'assets/r2260/cult04-summoning-seat-chip-keeper.glb',name:'소환좌 칩 수호체',size:/r1392\/12-summoning/,eye:12,turn:28},// R2260 cult04
 };// NEW3D 끝
 for(const [id,v] of Object.entries(NEW3D))TABLE[id]=[v.glb,/(?!)/,v.name,false];
 // R1450l(12-17): 보스 3D 품질 1·2단계 — 몸 구조별 동작 라이브러리(걸음 성격·고유 공격·예비동작·정점 멈춤·무기 1.3~1.5배) 5종.
