@@ -168,14 +168,22 @@ async function main(){
    const rel=hd.quaternion.clone().multiply(rq.clone().invert()),ax=hd.position.clone().normalize(),k=ax.x*rel.x+ax.y*rel.y+ax.z*rel.z,tw=Math.abs(2*Math.atan2(k,rel.w)*D),tws=tw>180?360-tw:tw,tq=new T.Quaternion(ax.x*k,ax.y*k,ax.z*k,rel.w).normalize(),sw=rel.multiply(tq.invert());
    const kn=S.bone('Grip_R');let off=0,lean=0;if(kn){off=len(sub(kn.getWorldPosition(v).toArray(),c))/SCALE;lean=ang(v.set(0,1,0).applyQuaternion(kn.getWorldQuaternion(q)).toArray(),d);}
    return {off,lean,cover:sec.filter((r,i)=>r<.045&&face[i]>0).length/24,gap:near,bend:2*Math.acos(Math.min(1,Math.abs(sw.w)))*D,twist:tws,q:hd.getWorldQuaternion(new T.Quaternion()).premultiply(fr.getWorldQuaternion(new T.Quaternion()).invert())};};};
- const hold=async(sec,fn)=>{const S=await stage({files:ALL}),look=fist(S),F=[];for(let i=0;i<Math.round(sec*HZ);i++)S.step(1/HZ,fn(i/HZ,i)||{},s=>{const f=look();f.cut=s.W.__STORYWORLD_SWORD_COMBO_R1347__.current('hwando')?.at??null;F.push(f);});return F;};
+ const hold=async(sec,fn,passes=false)=>{const S=await stage({files:ALL,passes}),look=fist(S),F=[];for(let i=0;i<Math.round(sec*HZ);i++)S.step(1/HZ,fn(i/HZ,i)||{},s=>{const f=look();f.cut=s.W.__STORYWORLD_SWORD_COMBO_R1347__.current('hwando')?.at??null;F.push(f);});return F;};
  if(!only||only==='H'){
   const say=(nm,A)=>{if(NEWBODY)return ok(min(A.map(f=>f.cover))>=.85&&max(A.map(f=>f.off))<=.004&&max(A.map(f=>f.lean))<=12.5,nm+': 칼자루가 주먹 구멍을 지나감 [살이 두른 몫, 벌어진 자리 m, 기운 각 도]',[r3(min(A.map(f=>f.cover))),r3(max(A.map(f=>f.off))),r1(max(A.map(f=>f.lean)))]);ok(min(A.map(f=>f.cover))>=.7&&min(A.map(f=>f.gap))>=.009,nm+': 칼자루가 주먹 안을 지나감 [감싼 몫 가장 작은 값, 살까지 거리 m]',[r3(min(A.map(f=>f.cover))),r3(min(A.map(f=>f.gap)))]);};
   say('대기',(await hold(1.6,()=>({}))).slice(60));say('달리기',(await hold(2,t=>t>.3?{move:[6.47,0]}:{})).slice(60));
-  let bend=0,twist=0,jl=0,jc=0;for(const [pace,gap] of PACE){const F=await hold(40/60+8*gap/60+.8,chain(8,gap)),ST=starts(F);ok(ST.length===8,pace+' 여덟 번 모두 베기가 시작됨',ST.length);
+  // 게임은 한 화면을 세 번에 나눠 그리고, 그때 몸은 한 번에 그리는 무대보다 한 장면 앞선 칼 시계를 본다(qa/r1580/stage.cjs 의 passes) → 새 몸은 게임이 그리는 방식으로도 똑같이 잰다
+  for(const [passes,as] of NEWBODY?[[true,'게임 방식 '],[false,'']]:[[false,'']]){let bend=0,twist=0,jl=0,jc=0;for(const [pace0,gap] of PACE){const pace=as+pace0,F=await hold(40/60+8*gap/60+.8,chain(8,gap),passes),ST=starts(F);ok(ST.length===8,pace+' 여덟 번 모두 베기가 시작됨',ST.length);
    say(pace+' 움츠림(.12초)',ST.map(a=>F[a+7]));say(pace+' 베는 중(.2초)',ST.map(a=>F[a+12]));say(pace+' 타격~멈춤(.25~.28초)',ST.flatMap(a=>[F[a+15],F[a+17]]));say(pace+' 다음 베기로 이어지는 중',ST.slice(0,7).flatMap(a=>[F[a+20],F[a+gap-1]]));
    for(let i=30;i<F.length;i++){bend=Math.max(bend,F[i].bend);twist=Math.max(twist,F[i].twist);let k=-1;while(k<7&&ST[k+1]<=i)k++;const u=k<0?-1:(i-ST[k])/60,j=F[i].q.angleTo(F[i-1].q)*D;if(u>=.165&&u<=.285)jc=Math.max(jc,j);else jl=Math.max(jl,j);}}
-  ok(bend<=62,'손목이 사람 한도 안에서 굽음(도)',r1(bend));ok(twist<=48,'손목이 뒤틀리지 않음(도)',r1(twist));ok(jl<=16&&jc<=34,'손목이 한 장면에 꺾이지 않음 [베기 밖, 베기 안](도/장면)',[r1(jl),r1(jc)]);
+  // 위팔이 제 축으로 도는 각: 가슴에서 보아, 앞·아래·바깥으로 뻗은 팔에서 곧장 옮겨 간 자세를 0 으로 친다(안쪽·바깥쪽 돌림 모두 사람은 90도 안팎). 팔이 그 반대쪽(등 뒤 위)으로 가면 각이 정해지지 않으므로 그쪽과도 떨어져 있어야 한다. 칼 든 팔과 왼팔(칼집·두 손 내려찍기) 모두
+  if(NEWBODY){const M={R:{turn:0,at:'',jump:0,ja:'',back:180,late:0,cnt:0},L:{turn:0,at:'',jump:0,ja:'',back:180,late:0,cnt:0}};for(const [pace,gap] of PACE)for(const foe of passes?[FOE,[1.06,1.06],[-1.06,1.06],[-1.06,-1.06],[1.06,-1.06]]:[FOE,[0,1.5],[-1.5,0],[0,-1.5]]){const S=await stage({files:ALL,passes}),{T}=S,ch=S.bone('Spine_Chest'),sk=S.mesh.skeleton,Q=()=>new T.Quaternion(),rest=b=>{const m=new T.Matrix4().copy(sk.boneInverses[sk.bones.indexOf(b)]).invert(),q=Q(),p=new T.Vector3();m.decompose(p,q,new T.Vector3());return {p,q};},C=rest(ch);
+    const arm=['R','L'].map(k=>{const ar=S.bone('Arm_'+k),A=rest(ar),F=rest(S.bone('Forearm_'+k)),a=F.p.clone().sub(A.p).normalize(),c=new T.Vector3(k==='R'?-.3:.3,-.6,.74).normalize();return {m:M[k],ar,A,a,c,K:Q().setFromUnitVectors(a,c),was:null};});
+    const n0=40,go=chain(8,gap,n0);for(let i=0;i<n0+8*gap+40;i++)S.step(1/HZ,{...go(i/HZ,i),foe},()=>{const qc=ch.getWorldQuaternion(Q()).multiply(C.q.clone().invert()).invert(),where=()=>pace+' '+foe+' '+(i<n0?'겨눔':'베기 '+(1+Math.floor((i-n0)/gap))+':'+(i-n0)%gap);
+      for(const o of arm){const m=o.m,r=qc.clone().multiply(o.ar.getWorldQuaternion(Q()).multiply(o.A.q.clone().invert())),u=o.a.clone().applyQuaternion(r),d=r.clone().multiply(Q().setFromUnitVectors(o.c,u).multiply(o.K).invert());let t=2*Math.atan2(d.x*u.x+d.y*u.y+d.z*u.z,d.w)*D;t=((t+540)%360+360)%360-180;m.back=Math.min(m.back,180-u.angleTo(o.c)*D);
+       if(i>=20){m.cnt++;if(Math.abs(t)>90)m.late++;if(Math.abs(t)>m.turn){m.turn=Math.abs(t);m.at=where();}if(o.was!==null){const j=Math.abs(t-o.was);if(j>m.jump){m.jump=j;m.ja=where();}}}o.was=t;}});}
+   for(const [k,n] of [['R','칼 든 팔'],['L','왼팔']]){const m=M[k];ok(m.turn<=105&&m.late/m.cnt<=.05,as+n+'의 어깨가 사람 범위 안에서 돎 [가장 많이 돈 각 도, 90도를 넘은 장면 몫]',[r1(m.turn),m.at,r3(m.late/m.cnt)]);ok(m.jump<=70,as+n+': 어깨가 한 장면에 휙 돌지 않음(도/장면)',[r1(m.jump),m.ja]);ok(m.back>=25,as+n+'이 등 뒤 위쪽으로 넘어가지 않음(도)',r1(m.back));}}
+  ok(bend<=62,as+'손목이 사람 한도 안에서 굽음(도)',r1(bend));ok(twist<=48,as+'손목이 뒤틀리지 않음(도)',r1(twist));ok(jl<=16&&jc<=34,as+'손목이 한 장면에 꺾이지 않음 [베기 밖, 베기 안](도/장면)',[r1(jl),r1(jc)]);}
  }
  // ── N 칼날이 늘 보임 ── qa/r1347/r1347-browser.mjs ②③ 과 같은 값(칼날~아래팔, 칼날~보는 축, 칼끝 높이, 동작의 특징)을 게임처럼 한 화면을 세 번에 나눠 그리는 무대에서 잰다. 빠른 베기 70ms(snapWindow)만 뺀다(사용자 결정 11-27)
  // 오른주먹 자리 = 아래팔 뼈에 붙은 꼭짓점의 손끝 7cm 가운데(아래팔에 고정)
@@ -193,6 +201,10 @@ async function main(){
     if(NEWBODY&&u>.251){let j=i;while(j>at&&B[j-1].c?.move===c.move&&B[j-1].c.t*.5>=.2499)j--;a=Math.min(a,ang(F[i].blade,B[j].blade));}
     if(a>w){w=a;k0=c.move+'@'+c.t;}}
    ok(n>=8&&w<=12,'초당 '+hz+'장면: 화면에 나온 장면마다 베기~멈춤의 칼날이 지금 칼길과 같음(도)',[r1(w),k0,n]);}
+  // 타격 멈춤이 풀리고 다음 자세로 넘어가는 동안의 칼날이 초당 60장면 때와 같은 때 같은 자리: 장면이 드물다고 멈추기 전의 휘두름이 다시 튀어나오지 않는다
+  for(const [hz,m] of [[30,2],[20,3]]){const g=.5*hz,at=.7*hz,run=(h,k)=>watch((at/hz)+8*.5+.1,(t,i)=>({foe:FOE,attack:i>=at*k&&(i-at*k)%(g*k)===0&&(i-at*k)/(g*k)<8}),{hz:h}),[A,B]=await Promise.all([run(hz,1),run(60,m)]);let w=0,k0='',n=0;
+   for(let i=at;i<at+8*g;i++){const f=A[i],b=B[(i+1)*m-1],k=(i-at)%g/hz;if(!b||k<.28)continue;n++;const a=ang(f.blade,b.blade);if(a>w){w=a;k0=Math.floor((i-at)/g)+1+'번째 베기 뒤 '+r3(k)+'초';}}
+   ok(n>=24&&w<=15,'초당 '+hz+'장면: 타격 멈춤 뒤의 칼날이 초당 60장면 때와 같은 자리(도)',[r1(w),k0,n]);}
   // 여덟 방향의 적에게 이어 베기: 칼날이 아래팔과 한 줄로 붙거나 점으로 보이거나 땅을 뚫지 않는다
   for(const [hz,g,nm] of [[60,29,'기본 간격'],[60,22,'빠른 간격'],[20,9,'초당 20장면']]){const A=[];for(let q=0;q<8;q++){const a=q*Math.PI/4,at=Math.round(.5*hz);A.push(watch((at+17*g)/hz,(t,i)=>({foe:[1.5*Math.cos(a),1.5*Math.sin(a)],attack:i>=at&&(i-at)%g===0}),{hz}));}const L=await Promise.all(A),W=L.map(worst),j=L.map(F=>{let m=0;for(let i=1;i<F.length;i++)if(F[i].c?.w>.05&&!F[i].fast&&!F[i-1].fast)m=Math.max(m,ang(F[i].blade,F[i-1].blade)*hz/60);return r1(m);});
    ok(W.every(clearOf),nm+' 여덟 방향: 칼날~아래팔 30도, 칼날~보는 축 30도, 칼끝 땅 위 2cm 이상 [가장 작은 값]',[0,1,2].map(k=>min(W.map(w=>w[k]))));ok(max(j)<=22,nm+' 여덟 방향: 빠른 베기 밖에서 칼날이 휙 돌지 않음(60분의 1초마다 도)',j);

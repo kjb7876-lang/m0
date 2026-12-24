@@ -13,7 +13,7 @@ const REV='R1583-hwando-body-1',KEY='storyworld.r1583.body',DIR='assets/r1583/',
 const HOST='__STORYWORLD_HWANDO3D_R1302__',TOWER='__STORYWORLD_TOWER_HERO_R1509__',PAINT='r1583';
 const SWAP=Object.freeze([[/^((?:.*\/)?)assets\/r1302\/hwando-3d\.glb([?#].*)?$/,GLB],[/^((?:.*\/)?)assets\/r1550\/hwando-hood\.bin([?#].*)?$/,HOOD]]);
 const G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}},fin=Number.isFinite,clamp=(v,a,b)=>v<a?a:v>b?b:v,smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);};
-const stats={routed:0,fellBack:0,hoodRetry:0,swordFellBack:0,dressed:0,armed:0,outlines:0,smears:0,frames:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e&&e.stack||e).slice(0,300);};
+const stats={routed:0,fellBack:0,hoodRetry:0,swordFellBack:0,again:0,dressed:0,limber:0,armed:0,outlines:0,smears:0,frames:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e&&e.stack||e).slice(0,300);};
 // 켬·끔은 새로고침 때 한 번 정한다(도중에 바꾸면 몸과 두건의 짝이 어긋난다)
 let active=G(()=>localStorage.getItem(KEY),null)!=='off';{const m=/[?&]body83=([01])\b/.exec(G(()=>location.search,'')||'');if(m)active=m[1]==='1';}
 active=active&&G(()=>window.__STORYWORLD_HWANDO_BODY_R1580__.on(),false)===true;
@@ -21,8 +21,13 @@ active=active&&G(()=>window.__STORYWORLD_HWANDO_BODY_R1580__.on(),false)===true;
 // ── 받으러 가는 주소 ──
 function route(u,on){if(!on||typeof u!=='string')return u;for(const [re,to] of SWAP){const m=re.exec(u);if(m)return m[1]+to+(m[2]||'');}return u;}
 let served=null;// 새 몸을 받았는지(Promise). 아직 안 불렀으면 null
+// 칼 파일은 본편(R1313)과 탑(R1509)이 저마다 받는다. 환도와 EGO 가 한 파일을 나눠 쓰던 때에는 먼저 받아 둔 것으로 끝났지만, 이제 EGO 만 예전 칼을 써서 탑을 나왔다 들어갈 때 또 받게 된다 → 온전히 받은 칼은 기억해 두고 다시 물으면 사본을 준다. 못 받았거나 잘린 것은 기억하지 않는다
+const BLADE=/(?:^|\/)assets\/r1313\/(?:hwando-r1583|joseon-hwando(?:-07)?)\.glb(?:[?#]|$)/,kept=new Map(),whole=b=>{const v=new DataView(b);return b.byteLength>12&&v.getUint32(0,true)===0x46546C67&&v.getUint32(8,true)===b.byteLength;};
+function once(u,ask){const had=kept.get(u);if(had)return had.then(b=>b?(stats.again++,new Response(b.slice(0),{headers:{'content-type':'model/gltf-binary'}})):ask());
+ const got=(async()=>ask())(),bytes=got.then(r=>r.ok&&r.clone?r.clone().arrayBuffer():null).then(b=>b&&whole(b)?b:null).catch(()=>null);
+ kept.set(u,bytes);bytes.then(b=>{if(!b)kept.delete(u);});return got;}
 function wrapFetch(){const prev=window.fetch;if(typeof prev!=='function'||prev.__r1583)return;
- const f=function(u,...a){const go=v=>prev.call(this,v,...a),ok=v=>(async()=>go(v))().then(r=>r&&r.ok?r:null,()=>null);
+ const f=function(u,...a){const ask=v=>prev.call(this,v,...a),go=v=>typeof v==='string'&&BLADE.test(v)?once(v,()=>ask(v)):ask(v),ok=v=>(async()=>go(v))().then(r=>r&&r.ok?r:null,()=>null);
   if(active&&typeof u==='string'&&u.includes(SWORD))return ok(u).then(r=>r||(stats.swordFellBack++,window.fetch(u.replace(SWORD,OLD_SWORD),...a))/* 맨 바깥부터 다시: 조선 환도 07(R1320c)로 간다 */);
   const v=route(u,active);if(v===u)return go(u);stats.routed++;
   if(v.includes(HOOD))return (async()=>{const lost=async()=>!!served&&!await served;/* 두건을 받는 사이에 몸이 예전 것으로 바뀌었을 수 있다 */if(await lost())return go(u);const r=await ok(v);if(await lost())return go(u);if(r)return r;stats.hoodRetry++;return go(v);})();
@@ -157,13 +162,31 @@ gl_FragColor=vec4(dec(uC),uA${blade?`*(1.-${LINE.faint.toFixed(2)}*vI83)`:''});
  m.userData.r1305Ink=true;m.userData[PAINT]=true;const s=mesh.isSkinnedMesh?new T.SkinnedMesh(mesh.geometry,m):new T.Mesh(mesh.geometry,m);s.name=name;if(mesh.isSkinnedMesh){s.bind(mesh.skeleton,mesh.bindMatrix);s.bindMode=mesh.bindMode;}
  s.frustumCulled=false;s.castShadow=s.receiveShadow=false;s.position.copy(mesh.position);s.quaternion.copy(mesh.quaternion);s.scale.copy(mesh.scale);s.renderOrder=ORDER-1;s.layers.mask=mesh.layers.mask;mark(s);mesh.parent.add(s);stats.outlines++;return s;}
 
+// ── 보조 관절 ── 뼈 섞기는 두 뼈의 회전을 곧이곧대로 평균 낸다 → 위팔이 가슴에 대해 크게 들리거나 제 축으로 돌면 그 사이 천은 서로 다른 데를 보는 둘의 평균이 되어 끈처럼 졸아든다.
+//  사이에 조금씩만 돌아간 관절을 끼운다. 어깨: Lift(드는 몫의 반), Turn0(다 들고 안 비틂), Turn1·Turn2(비틀기 ⅓·⅔), 그다음이 위팔. 팔꿈치·무릎·엉덩이: Half(반만 굽음)
+//  뼈를 움직이는 쪽(동작·맞기·옛 클립)은 이 관절을 모른다 → 뼈 자리가 다 정해진 뒤, 그리기 바로 앞(skeleton.update)에서 이웃한 뼈가 선 자리만 보고 놓는다.
+//  FREE: 비틀기를 0 으로 치는 위팔 방향(가슴에서 봄). 그 반대쪽에서는 비틀림이 정해지지 않으므로 팔이 가지 않는 등 뒤 위쪽을 반대로 둔다
+const FREE={L:[.3,-.6,.74],R:[-.3,-.6,.74]};
+function limber(T,sk){const at=new Map(sk.bones.map((b,i)=>[b.name,i])),V=()=>new T.Vector3(),Q=()=>new T.Quaternion(),m=new T.Matrix4(),one=V(),used=[],B={},jobs=[],I=Q();
+ // 뼈마다: 쉬는 회전(모델 기준, 거꾸로)과 지금 자리·회전·크기. d = 쉬는 자세에서 지금까지 돈 회전
+ const bone=n=>{if(B[n])return B[n];const i=at.get(n);if(i===undefined)return null;const b={o:sk.bones[i],p:V(),q:Q(),s:V(),d:Q(),from:V(),rest:Q()};m.copy(sk.boneInverses[i]).invert().decompose(b.from,b.rest,one);b.back=b.rest.clone().invert();used.push(b);return B[n]=b;};
+ const spare=n=>{const i=at.get(n);if(i===undefined)return null;const r=Q();m.copy(sk.boneInverses[i]).invert().decompose(V(),r,one);return {o:sk.bones[i],rest:r};},x=Q();
+ const put=(h,d,j)=>h.o.matrixWorld.compose(j.p,x.copy(d).multiply(h.rest),j.s);// h 를 관절 j 자리에, 쉬는 자세에서 d 만큼 돌려 놓는다
+ for(const s of ['L','R']){const c=bone('Spine_Chest'),a=bone('Arm_'+s),f=bone('Forearm_'+s),h=['Lift','Turn0','Turn1','Turn2'].map(n=>spare(n+'_Arm_'+s));if(!c||!a||!f||h.some(v=>!v))continue;
+  const ax=V().subVectors(f.from,a.from).normalize(),free=V().fromArray(FREE[s]).normalize(),K=Q().setFromUnitVectors(ax,free),r=Q(),S=Q(),w=Q(),q=Q(),u=V();
+  jobs.push(()=>{r.copy(c.d).invert().multiply(a.d);u.copy(ax).applyQuaternion(r);S.setFromUnitVectors(free,u).multiply(K);w.copy(S).invert().premultiply(r);
+   put(h[0],q.copy(I).slerp(S,.5).premultiply(c.d),a);put(h[1],q.copy(S).premultiply(c.d),a);for(const k of [1,2])put(h[k+1],q.copy(I).slerp(w,k/3).multiply(S).premultiply(c.d),a);});}
+ for(const [n,up] of [['Forearm_L','Arm_L'],['Forearm_R','Arm_R'],['Shin_L','Thigh_L'],['Shin_R','Thigh_R'],['Thigh_L','Pelvis'],['Thigh_R','Pelvis']]){const a=bone(up),b=bone(n),h=spare('Half_'+n),q=Q();if(a&&b&&h)jobs.push(()=>put(h,q.copy(a.d).slerp(b.d,.5),b));}
+ return jobs.length?()=>{for(const b of used){b.o.matrixWorld.decompose(b.p,b.q,b.s);b.d.copy(b.q).multiply(b.back);}for(const j of jobs)j();}:null;}
+// 먹선 껍질도 같은 skeleton 을 쓴다. 겹쳐 감싸지 않게 표시해 둔다
+function bendy(T,sk){if(sk.__r1583)return;sk.__r1583=true;const go=limber(T,sk),was=sk.update;if(!go)return;sk.update=function(){try{go();}catch(e){fail(e);}return was.apply(this,arguments);};stats.limber++;}
 // ── 옷 입히기 ── model: 공용 3D 영웅 모델(본편 또는 탑). where: 'host' | 'tower'
 const looks=new WeakMap();
 const isInk=o=>!!(o.material&&o.material.userData&&o.material.userData.r1305Ink);
 function dress(T,model,where){let k=looks.get(model);if(k)return k;let body=null;const old=[];model.traverse(o=>{if(!o.isSkinnedMesh)return;if(isInk(o))old.push(o);else if(!body)body=o;});if(!body)return null;
  for(const o of old){o.removeFromParent();o.material.dispose();}
  const L=LOOK[where],U=makeUniforms(T,L);k={T,model,where,L,U,body,src:body.material,mats:[],lines:[],sword:null,tip:null,smear:null,thin:false,rec:[],root:null,size:1,now:NaN,p:new T.Vector3(),q:new T.Vector3(),r:new T.Vector3(),s:new T.Vector3()};
- wear(k,body,false);model.traverse(o=>{if(o.isMesh)mark(o);});looks.set(model,k);stats.dressed++;return k;}
+ bendy(T,body.skeleton);wear(k,body,false);model.traverse(o=>{if(o.isMesh)mark(o);});looks.set(model,k);stats.dressed++;return k;}
 function wear(k,mesh,blade){const {T,U,L}=k,src=mesh.material,m=paint(T,src,U,blade);m.transparent=true;m.depthWrite=true;mesh.material=m;mesh.renderOrder=ORDER;mark(mesh);k.mats.push({m,src});const n=blade?'r1583-sword-ink':'r1305-ink-shell';
  k.lines.push(outline(T,mesh,U,L.ink,blade?LINE.sword:LINE.body,n,blade));}
 // 받은 칼에서 날의 가운뎃줄(3차식)·반폭·반두께·칼끝 높이를 잰다. 모양이 다른 칼(예비 칼)이면 null → 벌리지 않는다
@@ -240,6 +263,6 @@ function wrapTower(){const B=window[TOWER];if(!B||B.__r1583||typeof B.dress!=='f
 try{if(active){wrapFetch();wrapApi();}}catch(e){fail(e);}
 if(active)(function loop(){try{hook();wrapTower();}catch(e){fail(e);}requestAnimationFrame(loop);})();
 window.__STORYWORLD_HWANDO_BODY_R1583__=Object.freeze({revision:REV,glb:GLB,hood:HOOD,on:()=>active,own,sword:()=>active?SWORD:null,set:v=>{G(()=>localStorage.setItem(KEY,v?'on':'off'));return !!v;},look:()=>last,
- pure:Object.freeze({route,servedApi,edgePower,lineScale,lineGap,keenPx,farness,measure,trail,LOOK,EDGE,SMEAR,VERT,FRAG}),
+ pure:Object.freeze({limber,route,servedApi,edgePower,lineScale,lineGap,keenPx,farness,measure,trail,LOOK,EDGE,SMEAR,VERT,FRAG}),
  inspect:()=>({revision:REV,on:active,...stats,where:last?last.where:null,sword:!!(last&&last.sword),edge:last?+last.U.uEdge.value.y.toFixed(3):0,lastError})});
 })();
