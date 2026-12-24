@@ -25,7 +25,7 @@ const home=x=>room0('dist00',x);
 // ① 판정
 for(const [label,name,src] of [['새 원화',NAME,ART],['옛 한 장 그림',NAME,R74],['외곽선 구운 그림',NAME,'r409:o:1'],['짙은 형상',NAME+' · 짙은 형상',R74],['증원',NAME+' 증원',R74],['번호',NAME+' 3',R74]]){const q=await run({room:home()},{name},src);eq(q.kind,'rootTracker','켬 종류 '+label);eq(q.neu,1,'켬 새 모델 '+label);eq(q.old,0,'켬 옛 모델과 겹치지 않음 '+label);}
 {const q=await run({room:room0('dist02')},{name:'늪 뿌리 추적자'},'assets/r380/mobs/swamp-root-stalker-darkgreen-v2-walk-d1.webp');eq(q.neu,0,'회귀 늪 추적자는 새 모델 아님');ok(q.swamp>=1,'회귀 늪 추적자는 예전 r1329 길');}
-{const q=await run({room:home()},{name:'악마화 나무의 침식 근위'},'assets/m/root-bound-ghoul-1.webp');eq(q.guard,1,'회귀 침식 근위 예전 길');eq(q.old+q.neu,0,'회귀 침식 근위에 추적자 모델 없음');}
+{const q=await run({room:home()},{name:'뿌리에 묶인 근위'},'assets/m/root-bound-ghoul-1.webp');eq(q.guard,1,'회귀 뿌리에 묶인 근위 예전 길');eq(q.old+q.neu,0,'회귀 뿌리에 묶인 근위에 추적자 모델 없음');/* 침식 근위는 R1807 새 모델(r1806-cpu-check) */}
 {const q=await run({mode:'off',room:home()},{name:NAME},ART);eq(q.old+q.neu,0,'끔 2D 그대로');}
 {const q=await run({mode:null,webdriver:true,room:home()},{name:NAME},R74);eq(q.neu,0,'자동 검사 기준 화면은 새 모델 없음');}
 {const q=await run({room:home()},{name:NAME,boss:true},ART);eq(q.neu,0,'경계 보스 표시');}

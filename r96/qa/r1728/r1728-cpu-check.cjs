@@ -1,0 +1,23 @@
+// R1728: SW-0027 화면 검사를 화면 크기별 잡으로 나눈 뒤에도 빠지는 화면이 없고, 배포가 모두를 기다리는지 본다.
+'use strict';
+const fs=require('fs'),path=require('path'),{spawnSync}=require('child_process');
+const root=path.resolve(__dirname,'../../..'),yml=fs.readFileSync(path.join(root,'.github/workflows/pages.yml'),'utf8');
+const file='r96/qa/hero-summon-v1/browser.mjs';
+let bad=0;const ok=(n,v,x='')=>{if(!v)bad++;console.log((v?'PASS ':'FAIL ')+n+(v?'':' '+x));};
+const list=(...a)=>{const r=spawnSync(process.execPath,[file,'--list',...a],{cwd:root,encoding:'utf8',env:{...process.env,SW0027_PROFILE:''}});
+ let labels=null;try{labels=JSON.parse(r.stdout).map(x=>x.label);}catch(_){}return {status:r.status,labels,err:r.stderr};};
+const job=name=>{const m=yml.match(new RegExp('^  '+name+':\\n((?:(?:    .*)?\\n)+)','m'));return m?m[1]:'';};
+const all=list().labels||[];
+ok('화면을 고르지 않으면 예전처럼 전부 돈다',all.length>=2&&['desktop-64','compact-96'].every(x=>all.includes(x)),JSON.stringify(all));
+for(const x of all)ok('한 화면만 고르기 '+x,JSON.stringify(list('--profile='+x).labels)===JSON.stringify([x]));
+const wrong=list('--profile=nope');ok('없는 화면 이름은 실패한다(빈 검사로 통과하지 않음)',wrong.status!==0&&/unknown SW-0027 profile/.test(wrong.err),wrong.status);
+ok('빈 이름도 실패한다',list('--profile=').status!==0);
+const summon=job('verify-summon'),matrix=(summon.match(/profile: \[([^\]]*)\]/)||[,''])[1].split(',').map(s=>s.trim()).filter(Boolean);
+ok('CI 표에 모든 화면이 한 번씩 있다',matrix.length===all.length&&all.every(x=>matrix.includes(x)),JSON.stringify(matrix));
+ok('잡이 표의 화면 이름을 그대로 넘긴다',summon.includes('node '+file+' --profile=${{ matrix.profile }}'));
+ok('한 화면이 떨어져도 다른 화면은 끝까지 돈다',/fail-fast: false/.test(summon));
+ok('실패를 숨기지 않는다',summon!==''&&!/continue-on-error|\|\| true\n.*browser\.mjs/.test(summon));
+const needs=(job('deploy').match(/needs: \[([^\]]*)\]/)||[,''])[1].split(',').map(s=>s.trim());
+ok('배포는 세 검사 잡을 모두 기다린다',['verify','verify-cpu','verify-summon'].every(x=>needs.includes(x)),JSON.stringify(needs));
+ok('다른 화면 검사 셋은 verify 에 남아 있다',['r96/qa/sw0025/browser.mjs','r96/qa/sw0025/run-r1305-browser.mjs','scripts/r96.browser.mjs'].every(x=>job('verify').includes('node '+x)));
+console.log(bad?`R1728 ${bad} FAILED`:'R1728 ok');process.exit(bad?1:0);
