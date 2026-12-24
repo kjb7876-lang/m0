@@ -56,3 +56,4 @@ async function suite(S,shape){
  {const out=cp.execFileSync(process.execPath,[ROOT+'/r96/qa/r1339/stretch-check.mjs',RT+S.glb],{encoding:'utf8'}),g=k=>Number(out.match(new RegExp(k.replace('.','\\.')+'=\\s*([\\d.]+)'))[1]);ok(g('slab%')<=.6&&g('p99.9')<=.05&&g('gap')<=.02,'늘어남 '+out.trim());}
 }
 module.exports=(S,shape)=>suite(S,shape).then(()=>console.log(S.round+' cpu-check PASS',n)).catch(e=>{console.error('FAIL after',n,e.message);process.exit(1);});
+module.exports.tools={world,run,spy,settle,room0,read,siblings,ROOT,CS,RT};// 부조 인형 검사(card.cjs)가 같은 판정 장면을 쓴다
