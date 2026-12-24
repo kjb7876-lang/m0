@@ -44,8 +44,9 @@ def tone(im, kind, alpha):
         c = mix(c * .9, ramp(val, (7, 4, 6), (86, 44, 52), 175), red)
     else:
         bone = np.clip((lum - 120) / 60, 0, 1)[..., None] * (1 - red)
-        hot = np.clip((val - 150) / 90, 0, 1)[..., None]     # 가장 뜨거운 속만 불씨로 남긴다
-        c = mix(c, mix(ramp(val, (12, 9, 9), (72, 48, 42), 170), np.array([150., 98., 56.]), hot), red)
+        hot = np.clip((val - 130) / 110, 0, 1)[..., None]    # 뜨거운 속만 불씨로 남긴다(밝을수록 옅은 주황)
+        ember = ramp(np.maximum(lum - 40, 0), (138, 88, 50), (244, 196, 134), 130)
+        c = mix(c, mix(ramp(val, (12, 9, 9), (66, 45, 40), 170), ember, hot), red)
         c = mix(c, (lum * .62)[..., None] * np.array([1.0, .97, .94]), bone)
     out = np.dstack([np.clip(c, 0, 255), np.clip(a * alpha, 0, 255)])
     return Image.fromarray(np.rint(out).astype(np.uint8), 'RGBA')

@@ -38549,8 +38549,8 @@
     },
     {
       "path": "assets/r2120/boss-corpse-explosion.webp",
-      "bytes": 321698,
-      "sha256": "b7ee3adc40089aa83b6bf8ec6dcf2931e5eb55189ea58b98cedfe11709b9c2c2"
+      "bytes": 335604,
+      "sha256": "b8c9ad7c8205e53cd802297fa7e22efb530e51275b15b410a74659bf618e0788"
     },
     {
       "path": "assets/r2120/gut-fold12.webp",
@@ -38565,7 +38565,7 @@
     {
       "path": "assets/r2120/index.json",
       "bytes": 2382,
-      "sha256": "763c988d0e2b2fc45ddc46a996a5dd0a08e8c4b975fd7a1f5ecc48e28145d061"
+      "sha256": "a9be19a5a8cf85696a59c8c5195280be8c7b1509d1f571998cf4a38a9b36d068"
     },
     {
       "path": "assets/r2120/surgeon-scalpel.webp",
@@ -93184,7 +93184,7 @@
     }
   ],
   "fileCount": 18636,
-  "totalBytes": 2527442794,
+  "totalBytes": 2527456700,
   "webHTMLSha256": "bb8935f2122c85fcfa2d6329f80979d10ddd478e9e541138a3f406d9823df5ac",
   "largest": [
     {
