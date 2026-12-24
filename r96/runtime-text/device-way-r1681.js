@@ -48,11 +48,22 @@ const go=(e,dx,dy)=>{if(typeof moveActor!=='function'||!fin(dx+dy))return 0;cons
 /* 걷는 몸짓과 바라보는 쪽을 실제로 움직인 만큼 맞춘다 */
 function stride(e,dx,dy){const x=e.x,y=e.y,d=go(e,dx,dy);if(d<1e-4){e.moving=false;return 0;}e.moveDX=e.x-x;e.moveDY=e.y-y;e.moving=true;if(e.state==='idle')e.state='move';if(typeof facing==='function')e.direction=facing(e.moveDX,e.moveDY);stats.walked++;return d;}
 const face=(e,p)=>{if(typeof facing==='function')e.direction=facing(p.x-e.x,p.y-e.y);};
+/* 엉킨 무리의 자리: 고리로 세우되 몸의 키만큼 띄우고, 화면에서 서로와 영웅을 덜 가리는 가운데·방향·크기를 고른다. 1 = 영웅 키, 한 칸은 화면에서 그 .515배 */
+const VIEW=.515,WIDE=.72,tall=e=>clamp((+e.combatProfile?.spriteRect?.height||1)*(+e.defScale||1),.8,2);
+function veil(a,ka,b,kb){const x=Math.abs((a.x-a.y)-(b.x-b.y))*VIEW,f=((b.x+b.y)-(a.x+a.y))*VIEW/2,k=Math.min(ka,kb),w=Math.min(k*WIDE,(ka+kb)*WIDE/2-x),v=Math.min(0,f)-Math.max(-ka,f-kb);return w>0&&v>0?w*v/(k*k*WIDE):0;}
+function huddle(g,c,h,set){const n=g.length,k=Math.max(...g.map(tall)),gap=clamp(k*.95,.9,1.6),core=n>6?1:0/* 일곱이면 하나를 가운데 둔다: 고리만으로는 묶인 무리로 안 보이게 벌어진다 */,m0=n-core,rad=n<2?0:Math.max(core?gap:0,gap/2/Math.sin(Math.PI/m0)),out=[];
+ for(const wide of n<2?[1]:k<1.15||core?[1,1.1]:[1,1.1,1.2]){const r=rad*wide,far=Math.max(1.7,r+.55+k*.25),at=[];/* 영웅을 둘러싸고 있었으면 곁으로 밀어낸다 */
+  if(hyp(c,h)>=far)at.push(c);for(let i=0;i<12;i++){const a=i*TAU/12,out=hyp(c,h)>=far,o=out?c:h;for(const d of out?[.7]:[far,far+.5]){const p={x:o.x+Math.cos(a)*d,y:o.y+Math.sin(a)*d};if(hyp(p,h)>=far-1e-6)at.push(p);}}
+  for(const m of at){const mid=core?g.reduce((p,e)=>hyp(e,m)<hyp(p,m)?e:p):null,l=g.map(e=>({e,a:e===mid?9:(Math.atan2(e.y-m.y,e.x-m.x)+TAU)%TAU})).sort((p,q)=>p.a-q.a);for(let j=0;j<(n<2?1:16);j++){const f=j*TAU/16,p=l.map((q,i)=>{const o=i<m0?r:0,b=f+TAU*i/m0;return{e:q.e,k:tall(q.e),x:m.x+Math.cos(b)*o,y:m.y+Math.sin(b)*o};});let worst=0,sum=0,walk=0,hero=0;
+    p.forEach((q,i)=>{walk+=hyp(q,q.e)/n;hero=Math.max(hero,veil(q,q.k,h,1));for(const o of [...p.slice(i+1),...set]){const v=veil(q,q.k,o,o.k);worst=Math.max(worst,v);sum+=v/n;}});
+    out.push({p,cost:4*Math.max(0,worst-.25)+sum*.4+9*Math.max(0,hero-.12)+walk*.3+(wide-1)*2});}}}
+ out.sort((a,b)=>a.cost-b.cost);let best=out[0],low=1e9;for(const o of out.slice(0,60)){const bad=o.p.filter(q=>typeof blocked==='function'&&blocked(q.x,q.y,.32,room)||typeof clearLine==='function'&&!clearLine(q.e,q,room)).length;if(bad<low){low=bad;best=o;}if(!bad)break;}
+ return best.p.map(q=>[q.e,q]);}
 /* 먼 것부터 옮긴다: 뒤에 선 몸이 먼저 비켜야 앞의 몸이 밀려날 자리가 난다. 스스로 걷지 못하는 적(speed 0: 돌기둥·포대)은 옮기지 않는다 */
 function begin(s,h){const rec=new Map(),src=s.met?h:{x:s.x,y:s.y},l=[...s.set].filter(e=>e&&fin(e.x+e.y)&&e.speed>0).sort((a,b)=>hyp(b,src)-hyp(a,src));
- if(s.way==='snare'){/* 가까이 있던 것끼리 묶는다(가운데서 5칸 안). 묶음마다 고리로 서서 몸이 겹치지 않는다 */
-  const mean=v=>({x:v.reduce((n,e)=>n+e.x,0)/v.length,y:v.reduce((n,e)=>n+e.y,0)/v.length});let left=l.filter(e=>e.hp>0);while(left.length){const m=mean(left),a=left.reduce((p,e)=>hyp(e,m)<hyp(p,m)?e:p),c=mean(left.filter(e=>hyp(e,a)<=6)),near=left.filter(e=>hyp(e,c)<=5.2).sort((p,q)=>hyp(p,c)-hyp(q,c)).slice(0,7),g=near.length?near:[a];left=left.filter(e=>!g.includes(e));const cx=g.reduce((v,e)=>v+e.x,0)/g.length,cy=g.reduce((v,e)=>v+e.y,0)/g.length,n=g.length,rad=n<2?0:Math.max(.46,.45/Math.sin(Math.PI/n));
-   const f0=Math.atan2(g[0].y-cy,g[0].x-cx);g.sort((p,q)=>((Math.atan2(p.y-cy,p.x-cx)-f0+TAU*2)%TAU)-((Math.atan2(q.y-cy,q.x-cx)-f0+TAU*2)%TAU)).forEach((e,i)=>rec.set(e,{x:e.x,y:e.y,dx:cx+Math.cos(f0+TAU*i/n)*rad-e.x,dy:cy+Math.sin(f0+TAU*i/n)*rad-e.y,gone:0}));}}
+ if(s.way==='snare'){/* 가까이 있던 것끼리 묶는다(가운데서 5칸 안) */
+  const mean=v=>({x:v.reduce((n,e)=>n+e.x,0)/v.length,y:v.reduce((n,e)=>n+e.y,0)/v.length}),set=[];let left=l.filter(e=>e.hp>0);while(left.length){const m=mean(left),a=left.reduce((p,e)=>hyp(e,m)<hyp(p,m)?e:p),c=mean(left.filter(e=>hyp(e,a)<=6)),near=left.filter(e=>hyp(e,c)<=5.2).sort((p,q)=>hyp(p,c)-hyp(q,c)).slice(0,7),g=near.length?near:[a];left=left.filter(e=>!g.includes(e));
+   for(const [e,p] of huddle(g,mean(g),h,set)){set.push({x:p.x,y:p.y,k:tall(e)});rec.set(e,{x:e.x,y:e.y,dx:p.x-e.x,dy:p.y-e.y,gone:0});}}}
  else for(const e of l){const d=hyp(e,src),f=d>.15?Math.atan2(e.y-src.y,e.x-src.x):rnd()*TAU;rec.set(e,{a:f,far:clamp(1.8-.07*d,.8,1.7),gone:0,turnAt:-1,rest:false,fan:(rnd()-.5)*.5});}
  return rec;}
 const ease=u=>1-(1-u)*(1-u);

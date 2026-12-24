@@ -23,7 +23,7 @@ LONG = {'wood': (.34, 2), 'bone': (.4, 2), 'wire': (.3, 2), 'iron': (.62, 1), 'g
 def table():
     js = (R96 / 'client-source/device-way-r1681.js').read_text(encoding='utf8')
     body = js[js.index('const rows=Object.freeze({'):js.index('const SAY=')]
-    return [(a or b, stuff) for a, b, _, stuff in re.findall(r"(?:'([A-Z0-9-]+)'|\b([a-z0-9]+)):R\('(\w+)','(\w+)'\)", body)]
+    return [(a or b, stuff) for a, b, _, stuff in re.findall(r"(?:'([A-Z0-9-]+)'|\b([a-z0-9]+)):R\('(\w+)','(\w+)'(?:,1)?\)", body)]
 
 
 def arts():

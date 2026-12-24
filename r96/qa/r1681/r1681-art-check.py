@@ -20,7 +20,7 @@ def ok(name, passed, detail=''):
 
 js = (ROOT / 'client-source/device-way-r1681.js').read_text(encoding='utf8')
 body = js[js.index('const rows=Object.freeze({'):js.index('const SAY=')]
-rows = [a or b for a, b in re.findall(r"(?:'([A-Z0-9-]+)'|\b([a-z0-9]+)):R\('\w+','\w+'\)", body)]
+rows = [a or b for a, b in re.findall(r"(?:'([A-Z0-9-]+)'|\b([a-z0-9]+)):R\('\w+','\w+'(?:,1)?\)", body)]
 im = Image.open(SITE[0] / 'assets/r1681/device-shards.webp').convert('RGBA')
 ok('줄이 표와 맞는다', len(rows) == 66 and im.size == (CELL * COLS, CELL * len(rows)), (im.size, len(rows)))
 size = [float(v) for v in re.search(r'BIG=Object\.freeze\(\[([\d., ]+)\]\)', js).group(1).split(',')]
