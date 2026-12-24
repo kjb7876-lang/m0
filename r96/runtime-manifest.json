@@ -34784,8 +34784,8 @@
     },
     {
       "path": "assets/r1590/ep1a08-boss-deep-surgeon.glb",
-      "bytes": 1447992,
-      "sha256": "04d33b76c5f9b37fdc4a0c3389c6044cb4e5bf5f2c9363f8563636d58532950e"
+      "bytes": 1447368,
+      "sha256": "f21243ed3f717e14d9c04709ec54113f86ff098461c559225dbe32fee6eb3a4e"
     },
     {
       "path": "assets/r1590/ep1a08-boss-stabilizer.glb",
@@ -34794,8 +34794,8 @@
     },
     {
       "path": "assets/r1590/ep1a09-boss-syringe-wraith.glb",
-      "bytes": 1305684,
-      "sha256": "a57342c2cbdd396a0e7ab338ca735e4a0379d188703d20622ee8899c8329584c"
+      "bytes": 1305832,
+      "sha256": "500d1a66d07d8f389dadc25b10d225a2b236601e820ef626692433f097a44b68"
     },
     {
       "path": "assets/r1590/ep1a10-boss-ruin-core.glb",
@@ -94569,7 +94569,7 @@
     }
   ],
   "fileCount": 18913,
-  "totalBytes": 2568213576,
+  "totalBytes": 2568213100,
   "webHTMLSha256": "8e701c509f5387d4608f44fa0355b97528114ab192163328400a79c1fdc273ec",
   "largest": [
     {

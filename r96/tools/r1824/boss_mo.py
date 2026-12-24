@@ -100,7 +100,10 @@ def bendtab(T,fns,segs,RS,NCH,dt=.1,ta=.30,tb=.14,w=.66,loop=False):
         if np.abs(V).max()>.3:out[i]=[[round(float(t),4),*[round(float(q),1) for q in x]] for t,x in zip(ts,V)]
     return out
 WV=dict(b0=(4.,0.),b1=(4.,.7),b2=(4.,1.5),k0=(7.,.6),k1=(8.,.2),k2=(8.,.9),k3=(8.,1.7),k4=(8.,2.5),k5=(7.,2.1),rb1=(9.,.3),rb2=(9.,1.2),sR=(3.,.5),sL=(3.,1.6),cp=(2.,1.))
-def waves(T,h,A,flip=1.):return {n:wave(T,h,a*A*flip,p,NJ[n]) for n,(a,p) in WV.items()}
+# 두건 띠 두 가닥은 더듬이처럼 서지 않게 뒤로 눕혀 어깨 위로 흐르게 한다(보기 → 첫 마디부터 더할 각도)
+LAY={'S':dict(rb1=(30.,10.,2.,0.),rb2=(34.,10.,0.)),'F':{},'B':{}};LAYV=['S']
+def waves(T,h,A,flip=1.):
+    L=LAY[LAYV[0]];return {n:(lambda w,b:lambda t:w(t)+b)(wave(T,h,a*A*flip,p,NJ[n]),np.array(L.get(n,(0.,)*NJ[n]))) for n,(a,p) in WV.items()}
 def plus(*F):
     o={}
     for f in F:
@@ -275,6 +278,7 @@ SHED=dict(atk1=[[.87,9,['k23','k34','k12','k33'],-1,1.15,SC_]],atk2=[[.875,10,['
 def all_clips(K,RS,NCH):
     out={};meta={}
     for v in 'SFB':
+        LAYV[0]=v
         for n,(T,g,m) in dict(idle=(TI,idle,{}),walk=(TW,walk,dict(speed=VW))).items():
             fn,wv=g(v,K);sg=[(0,v,VIS[v])];c,x=bake(K,T,sg,fn,loop=True,fps=15 if n=='idle' else 30,lag=False);out[n+v]=c;meta[n+v]=dict(loop=True,vis=x['vis'],bend=bendtab(T,wv,sg,RS,NCH,dt=T/(24 if n=='idle' else 12)),**m)
         for n,g in dict(atk1=atk1,atk2=atk2,cast=cast,hit=hit,death=death).items():
