@@ -18486,7 +18486,9 @@
     "assets/r1590/ep1b02-boss-sloth-shell.glb",
     "assets/r1590/ep1b06-boss-ledger-watcher.glb",
     "assets/r1590/ep1b05-boss-stage-director.glb",
-    "assets/r1590/ep1b03-boss-leviathan.glb"
+    "assets/r1590/ep1b03-boss-leviathan.glb",
+    "assets/r1590/ep1b04-boss-kitchen-overseer.glb",
+    "assets/r1590/ep1b04-boss-beelzebub.glb"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -19561,5 +19563,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "0d8deb5e41823abe799e692f18b0452319539635ea36bd5862bd0b8b3e445f55"
+  "runtimeManifestSHA256": "0a87d2867a66f028691d01a9b52ebe050b9b3797456c287ac5722e1a84eded85"
 }

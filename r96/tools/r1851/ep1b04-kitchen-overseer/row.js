@@ -1,0 +1,1 @@
+ kitchenOverseer:{name:'폐기주방 감독',zone:'ep1b04',old:'r1330:kitchenOverseer',glb:'assets/r1590/ep1b04-boss-kitchen-overseer.glb',fit:2.29,hot:true,size:/010-waste-kitchen-overseer|mb-ep1b04/,melee:['atk1','atk2'],cast:'cast',box:6.4,mid:1.3,tight:3.6,max:1536,ash:[2.35,1.05],hold:3.8,gone:'saturate(.95) contrast(1.03)'},

@@ -9,6 +9,8 @@
 | R1853 | 나태에 잠식된 남자 | `slothMan` | `ep1b02-sloth-man/` |
 | R1854 | 금이 간 비교잔영 | `crackedEcho` | `ep1b03-cracked-echo/` |
 | R1855 | 호텔 부매니저 · 레비아탄 | `leviathan` | `ep1b03-leviathan/` |
+| R1856 | 폐기주방 감독 | `kitchenOverseer` | `ep1b04-kitchen-overseer/` |
+| R1857 | 탐식의 귀 베엘제붑 | `beelzebub` | `ep1b04-beelzebub/` |
 | R1858 | 심장빛 무대감독 | `stageDirector` | `ep1b05-stage-director/` |
 | R1860 | 금고 장부감시자 | `ledgerWatcher` | `ep1b06-ledger-watcher/` |
 
