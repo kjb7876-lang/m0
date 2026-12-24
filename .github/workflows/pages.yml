@@ -1579,7 +1579,7 @@ jobs:
       - name: R996 bulmyeongwi fog summon still fires in the boss phase after every field mob is gone CPU check
         run: node r96/qa/r996/r996-cpu-check.cjs
       - name: R1008 cinema mode finishes (hero stands up instead of the sanctuary trip, ending windows move on 20 s after the subtitles, normal records unchanged) CPU check
-        run: node r96/qa/r1008/r1008-cpu-check.cjs
+        run: node r96/qa/r1008/r1008-cpu-check.cjs && node r96/qa/r2165/r2165-cpu-check.cjs && node r96/qa/r2166/r2166-cpu-check.cjs
       - name: R1016 golden/silver custom thread dance (manual G explains why it did not fire, manager says what was done, survival keeps the editor closed) CPU check
         run: node r96/qa/r1016/r1016-cpu-check.cjs
       - name: R1023 mobile graphics tier (starts at current public settings, steps up on smooth frames and known memory, steps down on slow frames or heap pressure, unclean exit caps the auto tier) CPU check
