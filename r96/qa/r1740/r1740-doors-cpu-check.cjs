@@ -5,9 +5,9 @@
 const fs=require('fs'),path=require('path'),vm=require('vm'),{execFileSync}=require('child_process');
 const {ROOT,src,engine}=require('./lib.cjs');
 const rows=[];const ok=(n,p,d)=>{rows.push(!!p);console.log((p?'ok   ':'FAIL ')+n+(p||d===undefined?'':' :: '+JSON.stringify(d).slice(0,500)));};
-const WANT=['hando01','hando02','hando03','murder01','murder02','murder04','murder03','cult01','cult02','cult05','cult06','cult03','cult04','kair01','kair04','kair05','kair06','kair07','kair08','kair09','kair10','kair02','kair03','last304','last305','last301','last303'];
+const WANT=['hando01','hando02','hando03','murder01','murder02','murder04','murder03','cult01','cult02','cult05','cult06','cult03','cult04','kair01','kair04','kair05','kair06','kair07','kair08','kair09','kair10','kair02','kair03','last304','last305','last301','last303','u203','u206','u205','u204','u202','u201'];
 const E=engine(),D=E.A.data,Z=D.zone,file=p=>path.join(ROOT,'r96/runtime-text',p),has=Object.keys(Z).filter(id=>Z[id].door);
-ok('4~8부 스물일곱 지역에 제 문 그림이 있다',WANT.every(id=>Z[id]?.door),WANT.filter(id=>!Z[id]?.door));
+ok('3~8부 서른세 지역에 제 문 그림이 있다',WANT.every(id=>Z[id]?.door),WANT.filter(id=>!Z[id]?.door));
 ok('두 지역이 같은 문을 쓰지 않는다',new Set(has.map(id=>Z[id].door)).size===has.length&&has.length>=6,has.length);
 const bytes=has.map(id=>fs.existsSync(file(Z[id].door))?fs.readFileSync(file(Z[id].door)):Buffer.alloc(0));
 ok('문 그림 파일이 있고 서로 다른 그림이다',bytes.every(b=>b.length>8000)&&new Set(bytes.map(b=>b.toString('base64'))).size===has.length,has.filter((id,i)=>bytes[i].length<=8000));
