@@ -72,7 +72,7 @@ class Zone:
     def solid(s,x0,y0,x1,y1): s.d['solid'].append([round(v,2) for v in(x0,y0,x1,y1)]);return s
     def line(s,color,w,a,pts,tip=0,n=6): s.d['line'].append([color,round(w,3),a,[round(v,2) for p in cr(pts,n) for v in p]]+([tip] if tip else []));return s
     def beam(s,color,w,a,pts,tip=0,n=6): s.d.setdefault('beam',[]).append([color,round(w,3),a,[round(v,2) for p in cr(pts,n) for v in p]]+([tip] if tip else []));return s
-    def flow(s,path,color,w,a,pts,speed=.05,n=8): s.d.setdefault('flow',[]).append([path,color,round(w,3),a,[round(v,2) for p in cr(pts,n) for v in p],speed]);return s
+    def flow(s,path,color,w,a,pts,speed=.05,n=8,solid=0): s.d.setdefault('flow',[]).append([path,color,round(w,3),a,[round(v,2) for p in cr(pts,n) for v in p],speed]+([1] if solid else []));return s
     def wall(s,path,x0,y0,x1,y1): s.d.setdefault('walls',[]).append([path,round(x0,2),round(y0,2),round(x1,2),round(y1,2)]);return s
     def decal(s,path,x0,y0,x1,y1,**o): s.d['decal'].append([path,round(x0,2),round(y0,2),round(x1,2),round(y1,2)]+([o] if o else []));return s
     def shade(s,x0,y0,x1,y1,a=1): s.d['shade'].append([round(v,2) for v in(x0,y0,x1,y1)]+([a] if a!=1 else []));return s
@@ -114,7 +114,7 @@ def preview(z,out,lookfile=None,s=.55,box=None,tone=(.52,.36,.42),grid=False,wh=
         al=(o[...,3:].astype(np.float32)/255*a) if im.shape[2]==4 else cv2.warpPerspective(np.full((h,w),255,np.uint8),M,(x1-x0,y1-y0))[...,None].astype(np.float32)/255*a;t=can[y0:y1,x0:x1];t[:]=(t*(1-al)+o[...,:3].astype(np.float32)*g*al).astype(np.uint8)
     for d in sorted(z.d['decal'],key=lambda d:(d[5] if len(d)>5 else {}).get('z',0)):
         o=d[5] if len(d)>5 else {};p=url(d[0]);p=p if os.path.exists(p) else f'{DEC}/{os.path.basename(d[0])}'
-        im=np.asarray(Image.open(p).convert('RGBA'));c=o.get('color',0xffffff);im=im.copy();im[...,:3]=(im[...,:3]*np.array([(c>>16)&255,(c>>8)&255,c&255])/255).astype(np.uint8);x0,y0,x1,y1=d[1:5]
+        im=np.asarray(Image.open(p).convert('RGBA'));c=o.get('color',0xffffff);c=c if isinstance(c,int) else 0xffffff;im=im.copy();im[...,:3]=(im[...,:3]*np.array([(c>>16)&255,(c>>8)&255,c&255])/255).astype(np.uint8);x0,y0,x1,y1=d[1:5]
         if o.get('rep'):im=np.tile(im,(max(1,int(round(o['rep'][1]))),max(1,int(round(o['rep'][0]))),1))
         q4=[pr(x0,y0),pr(x1,y0),pr(x1,y1),pr(x0,y1)]
         if o.get('turn'):q4=[q4[1],q4[2],q4[3],q4[0]] if False else [pr(x0,y1),pr(x0,y0),pr(x1,y0),pr(x1,y1)]

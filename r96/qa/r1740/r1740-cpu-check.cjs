@@ -51,6 +51,53 @@ const story=(id,plan,o={})=>({id,layer:'STORY',props:[],enemies:[],exploration:{
  sb.player={x:10,y:10,hp:1};sb.time=5;sb.tick();ok('들어설 때 물건 속에 선 영웅은 바로 옆 빈자리로 옮긴다',!S.hit(m,sb.player.x,sb.player.y,.2)&&Math.hypot(sb.player.x-10,sb.player.y-10)<2.2,sb.player);
  ok('오류 없음',S.inspect().stats.errors===0,S.inspect().lastError);}
 {const e=engine({packs:[kit],throwDraw:true}),r=room('Z1',[{id:'chest-1',x:3,y:3}]),b=r.props;e.sb.room=r;try{e.sb.draw();}catch(_){}ok('그리다 오류가 나도 room.props 를 되돌린다',r.props===b);}
+{// 옛 도로 표시(R1366 횡단보도·물웅덩이·고리): 새 바닥 그림이 있는 지역(road:0)에서만 층으로 숨기고, 벗어나거나 끄면 그대로 되돌린다
+ const mk=(name,mask=4,children=[])=>{const o={name,layers:{mask},children,parent:{}};for(const c of children)c.parent=o;o.traverse=f=>{f(o);children.forEach(c=>c.traverse(f));};return o;};
+ const pk=road=>({atlas:kit.atlas,art:kit.art,zone:{Z1:{...kit.zone.Z1,...(road===undefined?{}:{road})},Z2:kit.zone.Z2}}),scene=()=>{const paint=mk('r1366-road-marks'),wet=mk('r1366-wet-puddles',4),grp=mk('r1366-road-marks-group',1,[paint,wet]),solo=mk('r1366-road-marks'),other=mk('r1740-floor'),wall=mk('wall-3',1),back=mk('yard',1);
+  return{paint,wet,grp,solo,other,wall,back,r3:{spatialRoot:{children:[grp,solo,other,wall]},floorRows:new Map(),wallRows:new Map(),backdropRows:new Map([['b',{mesh:back}]])}};};
+ const m=s=>[s.grp,s.paint,s.wet,s.solo,s.other,s.wall,s.back].map(o=>o.layers.mask).join();
+ {const e=engine({packs:[pk(0)]}),s=scene();e.sb.room=room('Z1');e.A.tone(s.r3);const a=m(s);e.A.tone(s.r3);const b=m(s);ok('road:0 지역: 옛 횡단보도·물웅덩이(묶음 속까지)만 숨기고 새 바닥·벽·바깥은 그대로, 되풀이해도 같다',a==='0,0,0,0,4,1,1'&&a===b,[a,b]);
+  e.sb.room=room('Z2');e.A.tone(s.r3);ok('다른 지역으로 가면 숨긴 표시를 원래 층 값으로 되돌린다',m(s)==='1,4,4,4,4,1,1',m(s));e.sb.room=room('Z1');e.A.tone(s.r3);e.A.set({on:false});e.A.tone(s.r3);ok('꾸밈을 끄면 옛 표시가 돌아온다',m(s)==='1,4,4,4,4,1,1',m(s));ok('옛 표시 숨기기: 오류 없음',e.A.inspect().stats.errors===0,e.A.inspect().lastError);}
+ {const e=engine({packs:[pk()]}),s=scene();e.sb.room=room('Z1');e.A.tone(s.r3);ok('road 를 안 적은 지역은 옛 표시를 건드리지 않는다',m(s).startsWith('1,4,4,4,4,1'),m(s));}
+ {const z={...pk(0)};z.zone.Z1.yard=0;const e=engine({packs:[z]}),s=scene();e.sb.room=room('Z1');e.A.tone(s.r3);const a=m(s);e.sb.room=null;e.A.tone(s.r3);ok('바깥 판 숨기기(yard:0)와 함께 써도 둘 다 숨고 둘 다 돌아온다',a==='0,0,0,0,4,1,0'&&m(s)==='1,4,4,4,4,1,1',[a,m(s)]);}
+ {const e=engine({packs:[pk(0)]});e.sb.room=room('Z1');let r;try{r=e.A.tone({floorRows:new Map(),wallRows:new Map()});}catch(x){r=String(x);}ok('바닥 뿌리가 아직 없을 때도 멈추지 않는다',e.A.inspect().stats.errors===0,[r,e.A.inspect().lastError]);}}
+{// 바닥 그림 판: 실제 createSpatial 갈고리로 만든 판의 이름·섞기·자리(가짜 Three)
+ class V{constructor(){this.children=[];this.userData={};this.position={y:0};this.layers={mask:1,set(n){this.mask=1<<n;}};}add(o){this.children.push(o);}}
+ const T={Group:V,Mesh:class extends V{constructor(g,m){super();this.geometry=g;this.material=m;}},BufferGeometry:class{constructor(){this.at={};}setAttribute(k,v){this.at[k]=v;}setIndex(i){this.index=i;}computeBoundingSphere(){}},Float32BufferAttribute:class{constructor(a){this.array=a;}},Color:class{constructor(h){this.h=h;}setHex(){return this;}},Texture:class{},MeshBasicMaterial:class{constructor(o){Object.assign(this,o);}},AdditiveBlending:'add',DoubleSide:2};
+ const mkR3=()=>class{createSpatial(){this.T=T;this.spatialRoot=new V();return this.spatialRoot;}},R3=mkR3();/* 갈고리는 틀(class)에 걸리므로 엔진마다 새 틀 */
+ const d=(n,o)=>['assets/x/'+n+'.webp',0,0,4,4,...(o?[o]:[])],pk={atlas:kit.atlas,art:kit.art,zone:{Z1:{...kit.zone.Z1,decal:[d('a'),d('b',{glow:1,z:1}),d('c',{raw:1,z:2}),d('c',{z:2})]}}};
+ const e=engine({packs:[pk],pre:sb=>{sb.StoryPhase1={ThreeRenderer:R3};}}),r=room('Z1');r.exploration={...r.exploration,surface:{art:{path:'p'}}};e.sb.room=r;const g=new R3();g.createSpatial({}, {path:'p'});
+ const M=(g.spatialRoot.children.find(c=>c.name==='r1740-floor')?.children||[]).filter(m=>/^r1740-(decal|glow)/.test(m.name)),SKIP=/glow/i;
+ ok('바닥 그림: 보통은 수묵을 받고, 빛은 더하기로 섞으며 건너뛴다',M.length===4&&M[0].name==='r1740-decal'&&!M[0].material.blending&&M[1].name==='r1740-glow'&&M[1].material.blending==='add',M.map(m=>[m.name,m.material.blending]));
+ ok('바닥 그림 raw:1 (멀리 내려다보이는 장면): 제 색 그대로(수묵·등불 건너뜀)이되 빛처럼 더하지 않는다',M[2]&&SKIP.test(M[2].name)&&!M[2].material.blending&&!SKIP.test(M[3].name),M.map(m=>[m.name,m.material.blending]));
+ {const R3=mkR3();// 여러 칸에 나눠 깐 바닥: 판마다 무늬를 새로 시작하면 이웃한 판 사이에서 벽돌이 뚝 잘린다 → 지도 좌표로 무늬를 맞춘다
+  const g1=(n,x0,y0,x1,y1,o)=>['assets/x/'+n+'.webp',x0,y0,x1,y1,o],e2=engine({packs:[{atlas:kit.atlas,art:kit.art,zone:{Z1:{...kit.zone.Z1,decal:[g1('f',0,0,4,6,{grid:4.5}),g1('f',4,2,9,6,{grid:4.5}),g1('f',0,0,4,4,{rep:[1,1]}),g1('f',0,0,4,4)]}}}],pre:sb=>{sb.StoryPhase1={ThreeRenderer:R3};}}),r2=room('Z1');r2.exploration={...r2.exploration,surface:{art:{path:'p'}}};e2.sb.room=r2;const q=new R3();q.createSpatial({}, {path:'p'});
+  const S=(q.spatialRoot.children.find(c=>c.name==='r1740-floor')?.children||[]).filter(m=>m.name==='r1740-decal'),G=S[0]?.geometry.at,pt=i=>[G.position.array[3*i],G.position.array[3*i+2],G.uv.array[2*i],G.uv.array[2*i+1]],P=G?[...Array(G.position.array.length/3).keys()].map(pt):[];
+  ok('바닥 그림 grid: 지도 좌표로 무늬를 맞춰 이웃한 판의 무늬가 이어진다(가로·세로 4.5칸마다 한 번)',P.length===8&&P.every(([x,y,u,v])=>Math.abs(u-x/4.5)<1e-6&&Math.abs(v+y/4.5)<1e-6),P.slice(0,8));
+  ok('바닥 그림 grid 는 되풀이·한 장 그림과 따로 묶인다',S.length===3,S.length);ok('바닥 그림 한 장: 그림 위쪽이 지도 위쪽(예전 그대로)',S[2]&&S[2].geometry.at.uv.array.join()==='0,1,1,1,1,0,0,0',S[2]&&S[2].geometry.at.uv.array);}
+ {const mk=ap=>{const R3=mkR3(),e=engine({packs:[{atlas:kit.atlas,art:kit.art,zone:{Z1:{...kit.zone.Z1,...(ap?{apron:ap}:{})}}}],pre:sb=>{sb.StoryPhase1={ThreeRenderer:R3};}}),r=room('Z1');r.exploration={...r.exploration,surface:{art:{path:'p'}}};e.sb.room=r;const q=new R3();q.createSpatial({}, {path:'p'});const L=[];(function go(n){for(const c of n.children||[]){L.push(c);go(c);}})(q.spatialRoot);return L.filter(m=>m.name==='r1740-apron-noglow');};
+  // 건물 지붕 판이 바깥 어둠 위에서 자로 자른 듯 끊긴다 → 벽에서 멀어질수록 어둠으로 풀리는 테를 지붕 바로 위에 얹는다
+  const A=mk([10,20,40,50,1,5]),g=A[0]?.geometry,P=g?.at?.position?.array||[],C4=g?.at?.color?.array||[],at=[];for(let i=0;i<P.length/3;i++){const x=P[3*i],y=P[3*i+2];at.push([Math.max(10-x,x-40,20-y,y-50),C4[4*i+3]]);}
+  ok('지붕 테 apron: 건물에 붙은 쪽은 비치고 바깥은 온전히 어둡다, 바닥과 벽 위에는 얹지 않는다',A.length===1&&at.length>=12&&at.every(([d,a])=>d>=1-1e-6&&(d<1.01?a===0:d>=5-1e-6?a===1:true))&&at.some(([d])=>d>=8),at);
+  ok('지붕 테 apron: 지붕(2.7)보다 조금 위, 벽 윗테(2.9)보다 아래',A.length===1&&A[0].position.y>2.7&&A[0].position.y<2.85,A[0]?.position?.y);
+  ok('지붕 테 apron: 바깥 뚜껑이 지붕보다 낮은 지역은 일곱째 값으로 높이를 맞춘다(낮은 뚜껑이 테 밑으로 한 줄 삐져나오지 않게)',mk([10,20,40,50,0,1.2,1.7])[0]?.position.y===1.7);
+  ok('지붕 테 apron: 적지 않은 지역에는 없다',mk(null).length===0);}
+ // 안뜰 open: 지붕 덮개에서 그 네모 안의 판만 걷는다(둘레 벽·다른 지붕은 그대로). 지붕에 묻혀 분수 꼭대기만 삐져나오던 일
+ {const run=(open,noIndex)=>{const R3=mkR3();let calls=0;R3.prototype.ensureHospitalRoofsR2=function(){calls++;return'base';};const e=engine({packs:[{atlas:kit.atlas,art:kit.art,zone:{Z1:{...kit.zone.Z1,...(open?{open}:{})}}}],pre:sb=>{sb.StoryPhase1={ThreeRenderer:R3};}}),r=room('Z1');e.sb.room=r;
+   // 판 셋: 안뜰 [10,10,14,14], 안뜰에 걸친 것 [13,10,20,14], 바깥 [30,30,34,34]
+   const P=[],I=[];for(const[x0,y0,x1,y1]of[[10,10,14,14],[13,10,20,14],[30,30,34,34]]){const n=P.length/3;P.push(x0,2.7,y0,x1,2.7,y0,x1,2.7,y1,x0,2.7,y1);I.push(n,n+2,n+1,n,n+3,n+2);}
+   const g={userData:{},attributes:{position:{getX:i=>P[3*i],getZ:i=>P[3*i+2]}},index:noIndex?null:{count:I.length,getX:i=>I[i]},sets:0,setIndex(a){this.sets++;const b=Array.from(a);this.index={count:b.length,getX:i=>b[i],list:b};}};
+   const q=new R3();q.hospitalRoofMeshR2={geometry:g};const edge={name:'r188-edge',renderOrder:1},other={name:'r90-air',renderOrder:5};q.spatialRoot={children:[edge,other]};const out=[q.ensureHospitalRoofsR2({}),q.ensureHospitalRoofsR2({})];return{g,out,calls,edge,other,left:g.index?[...Array(g.index.count).keys()].map(i=>g.index.getX(i)):null};};
+  const o=run([[10,10,14,14]]);ok('안뜰 open: 네모 안의 지붕 판만 걷고 걸친 판·바깥 판은 남긴다',o.left&&o.left.length===12&&o.left.every(i=>i>=4),o.left);
+  ok('안뜰 open: 한 지붕에 한 번만 손대고 원래 함수의 답을 그대로 돌려준다',o.g.sets===1&&o.calls===2&&o.out.join()==='base,base',[o.g.sets,o.calls,o.out]);
+  const n=run(null);ok('안뜰 open: 적지 않은 지역의 지붕은 그대로',n.g.sets===0&&n.left.length===18,[n.g.sets,n.left.length]);
+  const o2=run([[10,10,14,14]]),n2=run(null);ok('안뜰 open: 지붕이 걷힌 바닥 그림 위로 맵 가장자리 어둠(r188)이 번지지 않는다(그림보다 먼저 그린다), 다른 지역은 그대로',o2.edge.renderOrder<-24&&o2.other.renderOrder===5&&n2.edge.renderOrder===1,[o2.edge.renderOrder,o2.other.renderOrder,n2.edge.renderOrder]);
+  const z=run([[10,10,14,14]],true);ok('안뜰 open: 색인 없는 지붕에도 넘어지지 않는다',z.out[0]==='base'&&z.g.sets===0);}
+ {const R3=mkR3();// 구덩이 모양이 네모가 아니면(십자) 한 장짜리 하늘 그림이 둘레 바닥으로 넘친다 → 그림의 자리(win)는 하나, 판은 구덩이 칸만큼만
+  const w=[2,2,8,8],g1=(x0,y0,x1,y1,o)=>['assets/x/s.webp',x0,y0,x1,y1,o],e3=engine({packs:[{atlas:kit.atlas,art:kit.art,zone:{Z1:{...kit.zone.Z1,decal:[g1(4,2,6,8,{win:w,raw:1}),g1(2,4,4,6,{win:w,raw:1}),g1(6,4,8,6,{win:w,raw:1})]}}}],pre:sb=>{sb.StoryPhase1={ThreeRenderer:R3};}}),r3=room('Z1');r3.exploration={...r3.exploration,surface:{art:{path:'p'}}};e3.sb.room=r3;const q=new R3();q.createSpatial({}, {path:'p'});
+  const S=(q.spatialRoot.children.find(c=>c.name==='r1740-floor')?.children||[]).filter(m=>m.name==='r1740-decal-noglow'),G=S[0]?.geometry.at,P=G?[...Array(G.position.array.length/3).keys()].map(i=>[G.position.array[3*i],G.position.array[3*i+2],G.uv.array[2*i],G.uv.array[2*i+1]]):[];
+  ok('바닥 그림 win: 한 장을 큰 네모에 맞춰 펴고 판마다 제 몫만 보인다(십자 구덩이의 하늘)',S.length===1&&P.length===12&&P.every(([x,y,u,v])=>Math.abs(u-(x-2)/6)<1e-6&&Math.abs(v-(1-(y-2)/6))<1e-6),[S.length,P.slice(0,4)]);}
+ ok('바닥 그림 판 만들기: 오류 없음',e.A.inspect().stats.errors===0,e.A.inspect().lastError);}
 {const e=engine({packs:[kit],off:true}),S=e.A,r=room('Z1',[{id:'r299:1',r299:1}]);e.sb.room=r;e.sb.draw();ok('끄기 설정이면 아무것도 바꾸지 않는다',S.specOf(r)===null&&e.calls.props.join()==='r299:1'&&e.sb.blocked(10,10,.27,r)===false&&S.lamps(r)===null&&S.pools(r)===null&&S.air(r)===null&&S.mood('Z1')===null&&S.day(r)===false&&S.bare(r)===false&&S.device('murder01')===null&&S.tone({floorRows:new Map(),wallRows:new Map()})===null&&Object.keys(e.sb.__STORYWORLD_TILES_R118__.regions).length===0);}
 
 // ---- ④ 구역 ----

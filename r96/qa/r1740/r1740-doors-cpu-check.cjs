@@ -1,0 +1,27 @@
+// R1740 지역마다 제 문 — CPU 검사(화면 검증 아님).
+//  62개 지역의 진행 문이 모두 같은 참나무 문짝이라 병원·공장·꿈속에도 중세 나무문이 섰다. 서사에 맞춰 꾸민 지역은 꾸밈 자료(zone.door)의 제 문짝을 쓴다.
+//  문이 열리고 닫히는 판정·폭·길찾기는 그대로(그림만 바꾼다). 그림이 아직 안 읽혔거나 꺼 두었으면 예전 문짝.
+'use strict';
+const fs=require('fs'),path=require('path'),vm=require('vm'),{execFileSync}=require('child_process');
+const {ROOT,src,engine}=require('./lib.cjs');
+const rows=[];const ok=(n,p,d)=>{rows.push(!!p);console.log((p?'ok   ':'FAIL ')+n+(p||d===undefined?'':' :: '+JSON.stringify(d).slice(0,500)));};
+const WANT=['hando01','hando02','hando03','murder01','murder02','murder04','murder03','cult01','cult02','cult05','cult06','cult03','cult04','kair01','kair04','kair05','kair06','kair07','kair08','kair09','kair10','kair02','kair03'];
+const E=engine(),D=E.A.data,Z=D.zone,file=p=>path.join(ROOT,'r96/runtime-text',p),has=Object.keys(Z).filter(id=>Z[id].door);
+ok('5~8부 스물세 지역에 제 문 그림이 있다',WANT.every(id=>Z[id]?.door),WANT.filter(id=>!Z[id]?.door));
+ok('두 지역이 같은 문을 쓰지 않는다',new Set(has.map(id=>Z[id].door)).size===has.length&&has.length>=6,has.length);
+const bytes=has.map(id=>fs.existsSync(file(Z[id].door))?fs.readFileSync(file(Z[id].door)):Buffer.alloc(0));
+ok('문 그림 파일이 있고 서로 다른 그림이다',bytes.every(b=>b.length>8000)&&new Set(bytes.map(b=>b.toString('base64'))).size===has.length,has.filter((id,i)=>bytes[i].length<=8000));
+let size=null;try{size=JSON.parse(execFileSync('python3',['-c','import json,sys\nfrom PIL import Image\nprint(json.dumps([[*Image.open(f).size,min(Image.open(f).convert("RGBA").getchannel("A").getextrema())] for f in sys.argv[1:]]))',...has.map(id=>file(Z[id].door))]).toString());}catch(e){size=String(e).slice(0,200);}
+ok('정면 쌍문 한 장(1024×704, 가운데가 이음매, 비치는 곳 없음)',Array.isArray(size)&&size.length>=6&&size.every(s=>s[0]===1024&&s[1]===704&&s[2]===255),size);
+// 문 양식 표(R832)와 함께 돌려 본다
+function theme(o={}){const want=[],im={naturalWidth:1024,naturalHeight:704},e=engine(o.set||{}),store=o.off?{'storyworld.r832.doors':'{"on":false}'}:{};
+ const g={console,Math,Object,JSON,Set,Map,localStorage:{getItem:k=>store[k]||null,setItem(){}},readyImage:p=>(o.ready??true)?{image:im,p}:null,addImage:p=>want.push(p)};g.window=g;if(!o.bare)g.__STORYWORLD_STORY_SET_R1740__=e.A;vm.createContext(g);vm.runInContext(src('doors-theme-r832.js'),g);return{want,leaf:r=>g.__STORYWORLD_DOOR_THEME_R832__.leaf(r)};}
+const room=id=>({id,layer:'STORY'});
+{const t=theme();const L=WANT.map(id=>t.leaf(room(id)));ok('그 지역에 들어가면 제 문짝이 나온다',L.every((l,i)=>l&&l.family==='r1740:'+WANT[i]&&l.images.length===1&&Math.abs(l.aspect-(1024/704)/(Math.sqrt(1.5)/Math.sqrt(1.25)))<1e-9),L.map(l=>l&&l.family));
+ ok('제 문이 없는 지역은 예전 규칙 그대로(조선 마을은 조선 판문, 나머지는 원래 문짝)',t.leaf(room('last302'))?.family==='A'&&t.leaf(room('ep1a09'))===null);ok('이야기 지역이 아니거나 방이 없으면 null',t.leaf({id:'cult01',layer:'DREAM'})===null&&t.leaf(null)===null);}
+{const t=theme({ready:false});ok('그림이 아직이면 읽기만 부탁하고 예전 문짝',t.leaf(room('cult01'))===null&&t.want.length===1&&t.want[0]===Z.cult01?.door,t.want);}
+ok('꾸밈을 끄면 예전 문짝',theme({set:{off:true}}).leaf(room('cult01'))===null);ok('문 양식을 끄면 예전 문짝',theme({off:true}).leaf(room('cult01'))===null);ok('꾸밈 모듈이 없어도 멈추지 않는다',theme({bare:true}).leaf(room('cult01'))===null);
+// 문틀: 반반으로 갈린 벽 그림(cult05)은 어두운 벽돌 쪽만
+{const f=D.look.cult05?.frame;ok('두 현실의 집은 문틀을 한쪽 벽에서만 뜬다(흰 띠가 문 위에 남지 않게)',Array.isArray(f)&&f.length===4&&f[0]>=1024&&f[0]+f[2]<=1024+512&&f[1]>=0&&f[1]+f[3]<=1024,f);ok('문틀 굽기가 그 자리를 쓴다',/bakeFrame\(row\.image,path,spec\.frame\)/.test(src('world-tiles-r118.js')));}
+ok('배포 연결: CI 줄',fs.readFileSync(path.join(ROOT,'.github/workflows/pages.yml'),'utf8').includes('r96/qa/r1740/r1740-doors-cpu-check.cjs'));
+const f=rows.filter(x=>!x).length;console.log(`R1740 doors cpu: ${rows.length-f}/${rows.length} passed`);process.exit(f?1:0);

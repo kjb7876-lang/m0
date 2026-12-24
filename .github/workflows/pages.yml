@@ -1029,6 +1029,8 @@ jobs:
         run: node r96/qa/r1625/r1625-wall-order-check.cjs
       - name: R1626 five zones of the reverse dream chapter R-01 (yesterday's platform, the stitched maze, the painter's gallery, the snow without a sun, the garden ward) show the scenes of the final text CPU check
         run: node r96/qa/r1626/r1626-cpu-check.cjs
+      - name: R1627 three zones of the dream chapter S-07 (the long table with a single guest seat, the maze lit by six keepsakes, the room of the persona) show the scenes of the final text CPU check
+        run: node r96/qa/r1627/r1627-cpu-check.cjs
       - name: R1441 odd-angle and floating props fixed on every map (wall art hugs the wall plane, mid-room wall art and buried props removed) CPU check
         run: node r96/qa/r1441/r1441-cpu-check.cjs
       - name: R1374 2D heroes attack left/right only and move only by blink (summons, towers, co-op mates, 2D-mode hero) CPU check
@@ -1311,6 +1313,13 @@ jobs:
         run: node r96/qa/r1601/r1601-cpu-check.cjs
       - name: Check R1602 neon 3D body, spear sliding through both hands, front tabard and belt lamp
         run: node r96/qa/r1602/r1602-cpu-check.cjs
+      - name: Check R1603 michaela 3D body, one-handed heart wand casts, ponytail and swinging vials
+        run: node r96/qa/r1603/r1603-cpu-check.cjs
+      - name: Check R1604 lauren 3D body, wide lance arcs, long coat and gravity gauntlet
+        run: |
+          node r96/qa/r1604/r1604-cpu-check.cjs
+          # R1606 weapons stay in the hands of every rebuilt 3D hero through long frame gaps
+          node r96/qa/r1606/r1606-grip-cpu-check.cjs
       - name: Check R1580 hwando 3D body walks on its own ankles with the existing footwork (real GLB replay, no extra foot sliding)
         run: node r96/qa/r1580/r1580-walk-check.cjs
       - name: Check R1590 fallen angel knight new 3D shows by default with the one 2D/3D key, keeps 2D while loading and on slow devices, and hits in sync
@@ -2146,8 +2155,8 @@ jobs:
         run: node r96/qa/r1565/r1565-cpu-check.cjs
       - name: R1566 menu open and close never leaves the game check
         run: node r96/qa/r1566/r1566-cpu-check.cjs
-      - name: R1567 thoughtform midboss is summoned check
-        run: node r96/qa/r1567/r1567-cpu-check.cjs
+      - name: R1567 thoughtform midboss is summoned check and R1646 easy tier boss health check
+        run: node r96/qa/r1567/r1567-cpu-check.cjs && node r96/qa/r1646/r1646-cpu-check.cjs
       - name: R1568 guide retries a refused portal crossing check
         run: node r96/qa/r1568/r1568-cpu-check.cjs
       - name: R1569 survival co-op nest health follows player count check
@@ -2160,6 +2169,26 @@ jobs:
         run: node r96/qa/r1572/r1572-cpu-check.cjs
       - name: R1740 이야기 맵 꾸밈(엔딩부터 거꾸로) — 자료·그림·길·끄기(CPU)
         run: node r96/qa/r1740/r1740-cpu-check.cjs
+      - name: R1740 서로 거의 같던 이야기 지역마다 다른 지도(CPU)
+        run: node r96/qa/r1740/r1740-plans-cpu-check.cjs
+      - name: R1740 쉼터 일곱 곳은 저마다 다른 작은 장소(CPU)
+        run: node r96/qa/r1740/r1740-rests-cpu-check.cjs
+      - name: R1740 특별 진행 지역 일곱 곳은 저마다 다른 장소(CPU)
+        run: node r96/qa/r1740/r1740-wards-cpu-check.cjs
+      - name: R1740 서사 지역 바닥·벽·물건 배치 검사(CPU)
+        run: node r96/qa/r1740/r1740-regions-cpu-check.cjs
+      - name: R1740 새 지형의 벽이 톱니로 꺾이지 않기(CPU)
+        run: node r96/qa/r1740/r1740-walls-cpu-check.cjs
+      - name: R1740 벽 그림이 위아래로 늘어나지 않기(CPU)
+        run: node r96/qa/r1740/r1740-wall-aspect-cpu-check.cjs
+      - name: R1740 카이로노미콘 새 바닥·벽이 옛 회로 벽에 덮이지 않는다(CPU)
+        run: node r96/qa/r1740/r1740-kairo-walls-cpu-check.cjs
+      - name: R1740 지역마다 제 문(CPU)
+        run: node r96/qa/r1740/r1740-doors-cpu-check.cjs
+      - name: R1740 큰 방 볼거리와 바닥 선 CPU 검사
+        run: node r96/qa/r1740/r1740-sights-cpu-check.cjs
+      - name: R1740 넓은 방에서도 올가미 대형이 조여 온다(CPU)
+        run: node r96/qa/r1740/r1740-noose-cpu-check.cjs
       - name: R1573 제단 옆 동료 때문에 길잡이가 멈추지 않기(CPU)
         run: node r96/qa/r1573/r1573-cpu-check.cjs
       - name: R1574 앞질러 맞은 기본 공격에도 잔상이 나오기(CPU)

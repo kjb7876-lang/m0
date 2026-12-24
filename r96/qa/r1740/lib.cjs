@@ -26,7 +26,7 @@ function engine(o={}){const store=new Map(o.off?[['storyworld.r1740.set','{"on":
  sb.drawProp=p=>calls.prop.push(p.id);sb.draw=()=>{calls.draw++;calls.props=sb.room?.props?.map(p=>p.id);if(o.throwDraw)throw Error('draw');for(const p of sb.room?.props||[])sb.drawProp(p);};sb.blocked=()=>false;sb.tick=()=>'tick';
  sb.window=sb;vm.createContext(sb);
  if(Array.isArray(o.packs)&&typeof o.packs[0]==='object')sb.__STORYWORLD_STORY_SET_PACKS_R1740__=o.packs;else for(const f of o.packs||packs())vm.runInContext(src(f),sb,{filename:f});
- vm.runInContext(src('story-set-r1740.js'),sb,{filename:'story-set-r1740.js'});
+ if(o.pre)o.pre(sb);vm.runInContext(src('story-set-r1740.js'),sb,{filename:'story-set-r1740.js'});
  return{sb,calls,store,A:sb.__STORYWORLD_STORY_SET_R1740__};}
 const cellSet=L=>new Set(L.floorCells.map(c=>Array.isArray(c)?c[0]+':'+c[1]:c.x+':'+c.y));
 // 반 칸 격자 걷기: 바닥 밖·막힌 네모(반지름 r)를 피해 갈 수 있는 자리

@@ -137,6 +137,21 @@ Object.assign(ZONES,{
  u201:DECO(0x5e2201,'machine'),u202:DECO(0x5e2202,'machine'),u203:DECO(0x5e2203,'machine'),u204:DECO(0x5e2204,'machine'),u205:DECO(0x5e2205,'machine'),u206:DECO(0x5e2206,'machine'),
  hando03:DECO(0x5e6030,'machine'),murder01:DECO(0x5e7001,'urban'),murder02:DECO(0x5e7002,'home'),murder03:DECO(0x5e7003,'urban'),murder04:DECO(0x5e7004,'home'),
  cult01:DECO(0x5e8001,'machine'),cult02:DECO(0x5e8002,'machine'),cult03:DECO(0x5e8003,'machine'),cult04:DECO(0x5e8004,'machine'),cult05:DECO(0x5e8005,'urban'),cult06:DECO(0x5e8006,'machine')});
+/* R1740: 새 쉼터(story-plans-r1740.js 의 작은 지도)를 쓸 때만 쉼터 일곱 곳도 여기서 꾸민다. 끄면 예전 쉼터 그림 그대로. */
+if(window.__STORYWORLD_STORY_PLANS_R1740__?.prefs?.().on)Object.assign(ZONES,{
+ /* 실내 다섯 */dreamRest:DECO(0x5e1a12,'clinic'),restEp1b:DECO(0x5e1b10,'clinic'),restLast3:DECO(0x5e3060,'urban'),restU2:DECO(0x5e2207,'urban'),restHando:DECO(0x5e6040,'home'),
+ /* 두 사람의 성(정본 48·49 "문양이 다른 동서양의 벽돌들이 위태롭게 이음새를 맞대고 있었다"): 진흙 절벽이 아니라 벽돌로 쌓은 성안이다 → 셋째 지역(hando03)과 같이 제 벽·바닥을 그대로 보인다 */hando01:DECO(0x5d6010,'machine'),hando02:DECO(0x5d6020,'machine'),
+ /* 바깥 둘. 최초명령 재작성 — 검은 모래가 금빛으로 물드는 시계판 뜰. 남겨진 몽세 — 저마다 윤곽을 편 몽세의 풀밭 섬. */
+ restKairo:{seed:0x5d5099,tint:[1,.93,.78],floorBGain:.9,topK:1.8,floorK:1.05,hiTop:1.15,loTop:.4,bulge:.5,widen:false,web:false,pillars:false,boulders:1/260,
+  decalMix:{near:[[5,2],[6,2]],open:[[5,1],[6,1]]},decalDensity:26,
+  tex:{floorA:['assets/r118/tiles/sandgold.webp',0],floorB:['assets/r118/tiles/sandblack.webp',0],rock:['assets/r99/outdoor/surround-cliff.webp',-1],face:['assets/r99/outdoor/ground-cliff.webp',1]}},
+ village:{seed:0x5d8099,/* 합일이 걷힌 뒤 첫 새벽 — 금빛이 도는 풀밭 */tint:[1.16,1.02,.76],hue:.7,topK:3.1,floorK:2.1,hiTop:1.05,loTop:.35,bulge:.45,widen:false,web:false,pillars:false,trees:'living',boulders:1/300,
+  decalMix:{near:[[5,2],[6,2]],open:[[5,1],[6,1]]},decalDensity:34,tufts:['assets/r138/props/weed.webp',.11,1/36],
+  tex:{floorA:['assets/r118/tiles/meadow.webp',0],floorB:['assets/r118/tiles/garden.webp',0],rock:['assets/r99/outdoor/surround-moss.webp',-1],face:['assets/r99/outdoor/ground-moss.webp',1]}}});
+// R1740 5부 — 정본 37 "카이로스 아카데미움에 들어갔다"·38 "층마다 거대한 수문장"·39 "관문마다 내리는 지시"·47 "최초명령 코어 앞에 섰다": 들판과 바위 언덕이 아니라 학교 안·요새 층·모래시계 홀이다 → 제 벽·바닥을 그대로 보인다.
+//  방과 길은 손대지 않는다(keepRooms: 방을 부풀리는 R219 를 건너뛰고, 지금까지와 같은 통로 넓히기 R256 만 그대로 둔다).
+const KEEP=(seed,kind)=>({...DECO(seed,kind),keepRooms:true,widen:true,widenHW:2,widenR:2.3});
+if(window.__STORYWORLD_STORY_PLANS_R1740__?.prefs?.().on)Object.assign(ZONES,{kair01:KEEP(0x5d5010,'machine'),kair04:KEEP(0x5d5040,'machine'),kair05:KEEP(0x5d5050,'machine'),restKairo:DECO(0x5d5099,'machine')});
                        // 칸당 거리장 점 수, 맵 바깥 여백(칸)
 const TEX={floorA:['assets/r118/tiles/cave.webp',0],floorB:['assets/r118/tiles/sandblack.webp',0],rock:['assets/r99/outdoor/ground-cliff.webp',0],
  face:['assets/r99/outdoor/ground-moss.webp',1],crack:['assets/r106/fx/crack.webp',-1],bones:['assets/r138/props/bones.webp',-1],root:['assets/r138/props/root.webp',-1]};
@@ -390,7 +405,7 @@ function dePillar(ex,src){if(prefs.round===false||!ex?.floorCells)return null;co
 //  ① 길로 먼 두 곳(원래 바닥 위 4방향 길 거리 > 1.5×직선거리+4)이 만나는 자리는 1칸 벽(이음매)으로 남겨 방·구역 구분을 지키고
 //  ② 문(R74 doors)·입구 둘레는 그대로, 길 거리를 잴 때 문 선은 넘지 못하게 해(닫힌 문 우회 방지) ③ 맵 가장자리 1칸은 외벽으로 남긴다.
 //  벽은 새 바닥 경계를 이어 다시 만들고(원래 양쪽이 바닥이던 칸막이는 유지), 바닥 사각형(floorRects)도 새로 만든다 — 엔진 바닥·벽 덩어리가 같은 지도를 그리게.
-function inflate(ex,opt={}){const D=opt.depth||8,MARGIN=opt.margin??1;const [bx0,by0,W,H]=ex.bounds;const key=(x,y)=>x+','+y;
+function inflate(ex,opt={}){const D=opt.depth??8,MARGIN=opt.margin??1;const [bx0,by0,W,H]=ex.bounds;const key=(x,y)=>x+','+y;
  const S=new Set(ex.floorCells.map(c=>key(c[0],c[1])));const has=(x,y)=>S.has(key(x,y));
  const doors=[];for(const d of ex.worldR74?.doors||[])doors.push([d.x,d.y,Math.max(3.5,(Number(d.width)||0)/2+2.5)]);for(const q of [ex.entry])if(q)doors.push([q.x,q.y,2.5]);
  const nearDoor=(x,y)=>doors.some(([dx,dy,r])=>Math.hypot(dx-x-.5,dy-y-.5)<r);
@@ -412,15 +427,16 @@ function inflate(ex,opt={}){const D=opt.depth||8,MARGIN=opt.margin??1;const [bx0
  //  · 문·입구 둘레(nearDoor)와 외벽 여백은 넘지 않고, 원래 바닥은 그 방에서 길로 가까운 것만 먹는다(닫힌 문 우회 방지 — R219 와 같은 기준).
  let roomRects=null;
  if(opt.rooms){const RM=(ex.worldR74?.rooms||[]).filter(r=>Number.isFinite(r.x)&&Number.isFinite(r.y)&&Number(r.width)>=3&&Number(r.depth)>=3).map(r=>{const x0=Math.floor(r.x-r.width/2),y0=Math.floor(r.y-r.depth/2);return {x0,y0,x1:x0+Math.round(r.width),y1:y0+Math.round(r.depth),c:key(Math.floor(r.x),Math.floor(r.y)),id:r.id};}).filter(r=>S.has(r.c));
-  const G=opt.grow||10,gap=1;const free=(x,y,me)=>x>=MARGIN&&y>=MARGIN&&x<=W-1-MARGIN&&y<=H-1-MARGIN&&!nearDoor(x,y)&&RM.every(o=>o===me||x<o.x0-gap||x>=o.x1+gap||y<o.y0-gap||y>=o.y1+gap)&&(!S.has(key(x,y))||close(me.c,key(x,y)));
+  const G=opt.exact?0:opt.grow||10,gap=1;const free=(x,y,me)=>x>=MARGIN&&y>=MARGIN&&x<=W-1-MARGIN&&y<=H-1-MARGIN&&!nearDoor(x,y)&&RM.every(o=>o===me||x<o.x0-gap||x>=o.x1+gap||y<o.y0-gap||y>=o.y1+gap)&&(!S.has(key(x,y))||close(me.c,key(x,y)));
   for(let it=0;it<G;it++){let grew=false;for(const r of RM){
    const tryStrip=(cells,apply)=>{if(cells.every(([x,y])=>free(x,y,r))){apply();grew=true;}};
    tryStrip(Array.from({length:r.x1-r.x0},(_,i)=>[r.x0+i,r.y0-1]),()=>r.y0--);
    tryStrip(Array.from({length:r.x1-r.x0},(_,i)=>[r.x0+i,r.y1]),()=>r.y1++);
    tryStrip(Array.from({length:r.y1-r.y0},(_,i)=>[r.x0-1,r.y0+i]),()=>r.x0--);
    tryStrip(Array.from({length:r.y1-r.y0},(_,i)=>[r.x1,r.y0+i]),()=>r.x1++);}if(!grew)break;}
-  for(const r of RM)for(let y=r.y0;y<r.y1;y++)for(let x=r.x0;x<r.x1;x++){const k=key(x,y);if(!S.has(k))add.add(k);}
-  roomRects=RM.map(r=>({id:r.id,x0:r.x0,y0:r.y0,x1:r.x1,y1:r.y1}));stats.roomsR224=(stats.roomsR224||0)+1;}
+  if(opt.exact)roomRects=opt.exact.map(r=>({...r}));/* R1740: 손으로 그린 평면도는 방을 키우거나 채우지 않고 낮은 벽만 세운다 */
+  else{for(const r of RM)for(let y=r.y0;y<r.y1;y++)for(let x=r.x0;x<r.x1;x++){const k=key(x,y);if(!S.has(k))add.add(k);}
+  roomRects=RM.map(r=>({id:r.id,x0:r.x0,y0:r.y0,x1:r.x1,y1:r.y1}));}stats.roomsR224=(stats.roomsR224||0)+1;}
  else for(const [k,d] of dep){if(d===0)continue;const [x,y]=k.split(',').map(Number),s=src.get(k);let seam=false;
   for(let dy=-1;dy<=1&&!seam;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const nk=key(x+dx,y+dy),t=src.get(nk);if(t&&!close(s,t)){seam=true;break;}}
   if(!seam)add.add(k);}
@@ -454,13 +470,22 @@ const layoutDoorPoints=L=>{const out=[],pt=(q,rad)=>{if(q&&Number.isFinite(q.x)&
  for(const d of L.worldR74?.doors||[])pt(d,Math.max(3.5,(Number(d.width)||0)/2+3));for(const q of [L.gate,L.entrance,L.entry])pt(q);for(const w of L.walls||[])if(/door/i.test(String(w.id||'')))pt(w);return out;};
 // R171 지도 레이아웃이 처음 방에 붙을 때(꾸미기 전에) 부른다 — 같은 원본 레이아웃에는 늘 같은 결과 객체를 돌려준다(꾸미기·색인이 한 번만).
 const widened=new WeakMap();
+// R1740: 유기 지형은 칸만 보고 절벽을 그리지만, 제 벽을 보이는 지역(keepRooms)은 엔진이 floorRects·walls 를 그린다 → 통로를 넓힌 뒤 바닥 판과 벽을 새 칸대로 다시 짓는다(칸은 그대로).
+//  통로를 넓히다 남은 다섯 칸 이하의 구멍은 바닥으로 메운다(뜻 없는 작은 벽 토막이 방 한가운데 서지 않게).
+function plug(L){const[bx,by,W,H]=L.bounds,S=new Set(L.floorCells.map(c=>c[0]+','+c[1])),seen=new Set(),add=[];for(const[x,y]of L.floorCells)for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const k0=(x+a)+','+(y+b);if(S.has(k0)||seen.has(k0))continue;const q=[[x+a,y+b]];let open=false;seen.add(k0);
+  // 빈 칸 덩어리를 끝까지 잇는다(도중에 끊으면 큰 바깥 빈터의 끄트머리를 작은 구멍으로 잘못 봐 문 옆을 뚫는다). 맵 밖에 닿으면 구멍이 아니다.
+  for(let h=0;h<q.length;h++){const[i0,j0]=q[h];if(i0<bx||j0<by||i0>=bx+W||j0>=by+H){open=true;continue;}for(const[i,j]of[[1,0],[-1,0],[0,1],[0,-1]]){const k=(i0+i)+','+(j0+j);if(!S.has(k)&&!seen.has(k)){seen.add(k);q.push([i0+i,j0+j]);}}}if(!open&&q.length<=5)add.push(...q);}
+ return add.length?{...L,floorCells:[...L.floorCells,...add]}:L;}
+function reshell(L){const src=L.r204Source||L,out={...inflate(plug(L),{depth:0})};Object.defineProperty(out,'r204Source',{value:src});Object.defineProperty(out,'r219Source',{value:src});return out;}
 window.__STORYWORLD_LAYOUT_HOOK_R204__=(id,L)=>{try{if(!prefs.on||!solo()||!L?.floorCells?.length||L.r204Widened||L.r219)return null;if(widened.has(L))return widened.get(L);
- if(ZONES[id]?.decorOnly){if(!prefs.inflate)return null;const nx=inflate(L,{depth:ZONES[id].inflateDepth||3,rooms:prefs.rooms!==false,wallH:prefs.rooms!==false?(window.__R224_WALLH||1.3):0});widened.set(L,nx);return nx;}/* R219 */
+ if(L.buildingR1740&&L.r1740Rooms){const nx=inflate(L,{depth:1,rooms:true,exact:L.r1740Rooms,wallH:window.__R224_WALLH||1.3});widened.set(L,nx);return nx;}
+ if(ZONES[id]?.decorOnly&&!ZONES[id].keepRooms){if(!prefs.inflate)return null;const nx=inflate(L,{depth:ZONES[id].inflateDepth||3,rooms:prefs.rooms!==false,wallH:prefs.rooms!==false?(window.__R224_WALLH||1.3):0});widened.set(L,nx);return nx;}/* R219 */
+ if(L.restR1740)return null;/* R1740: 쉼터의 오솔길(세 칸)은 그린 폭 그대로 */
  /* R256(사용자 2026-11-03 "맵통로 전반적으로 더 넓혀주고"): 넓히기를 켠 시범 지역(dist00·dist01)만이 아니라, 유기 지형으로 다시 그린 모든 지역
     (현대·실내 디테일 전용과 첫 거점 hub 은 빼고)에 같은 넓히기를 쓴다. 안전 규칙(문 둘레·가장자리·긴 벽·두 통로 사이 얇은 벽·새 지름길 금지)은 그대로. */
  const allOn=prefs.widenAll!==false&&ZONES[id]&&!ZONES[id].decorOnly&&id!=='hub';
  if(!prefs.widen||!(ZONES[id]?.widen||allOn))return null;
- let nx=widen(L,ZONES[id]?.widen?ZONES[id]:{...ZONES[id],widenR:ZONES[id].widenR||1.5,widenHW:ZONES[id].widenHW||2},layoutDoorPoints(L));nx=dePillar(nx||L,L)||nx;widened.set(L,nx);if(nx)stats.widened=nx.r204Widened;return nx;}catch(e){fail(e);return null;}};
+ let nx=widen(L,ZONES[id]?.widen?ZONES[id]:{...ZONES[id],widenR:ZONES[id].widenR||1.5,widenHW:ZONES[id].widenHW||2},layoutDoorPoints(L));nx=dePillar(nx||L,L)||nx;if(nx&&ZONES[id]?.keepRooms)nx=reshell(nx);widened.set(L,nx);if(nx)stats.widened=nx.r204Widened;return nx;}catch(e){fail(e);return null;}};
 
 // ---- 게임 쪽 거리장: 이동 판정(blocked)과 렌더러가 같은 것을 쓴다 ------------------------------------
 // 첫 렌더 때(몹·조형물이 다 놓인 뒤) 만든다. 만들기 전에는 막는 것도 그리는 것도 없다(Legacy 렌더러도 그대로).
@@ -591,12 +616,12 @@ function groundMaterial(T,r,F,tx,cfg,U,roof){const m=new T.MeshBasicMaterial({co
    float wB=smoothstep(0.42,0.62,fd.g),wC=smoothstep(0.55,0.75,fd.b)*(1.0-wB*0.5);
    vec3 col=mix(mix(ta,tb,wB),tc,wC*0.75);
    ${roof?'if('+keepDeckGLSL(roof,'r204W')+') col=ta*vec3(0.90,0.95,1.06);':''}
-   float lum=dot(col,vec3(0.3,0.59,0.11));col=mix(vec3(lum)*r204Tint,col*r204Tint,0.35)*r204FloorK;
+   float lum=dot(col,vec3(0.3,0.59,0.11));col=mix(vec3(lum)*r204Tint,col*r204Tint,${(cfg.hue??.35).toFixed(2)})*r204FloorK;
    float fl=(texture2D(r204Field,fu+vec2(-0.55,-0.55)/r204Span).r-0.5)*6.0;
    float ao=mix(0.3,1.0,smoothstep(-0.05,1.4,fv))*mix(0.62,1.0,smoothstep(0.0,1.8,fl));col*=ao;
    ${EDGE_GROUND()}
    diffuseColor.rgb*=col;`);};
- m.customProgramCacheKey=()=>'r204-ground-v1'+(prefs.edge!==false?'-r443':'')+(roof?JSON.stringify(roof):'');return m;}
+ m.customProgramCacheKey=()=>'r204-ground-v1'+(prefs.edge!==false?'-r443':'')+(roof?JSON.stringify(roof):'')+(cfg.hue!=null?'-h'+cfg.hue:'');return m;}
 
 function topMaterial(T,r,F,tx,cfg,U){const m=new T.MeshBasicMaterial({color:0xffffff,toneMapped:false});
  m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,{r204TopK:{value:cfg.topK??2.5},r204Field:{value:tx.field},r204C:{value:tx.rock},r204Min:{value:new T.Vector2(-M,-M)},r204Span:{value:new T.Vector2(F.W+2*M,F.H+2*M)},r204Tint:{value:new T.Vector3(...cfg.tint)}});
@@ -1021,7 +1046,7 @@ function build(r,frame){const t0=performance.now(),T=r.T,cfg=ZONES[frame.zone],e
   const roofView=ims.keepSea?roof:null;
   // R216(Codex #136): 디테일 전용은 바닥 굽기(전체 맵 렌더 타깃)·지형 재질을 만들지 않고 장식 재질만 만든다
   if(cfg.decorOnly){const dm=new T.MeshBasicMaterial({map:atlas||decalAtlas(T,r,ims,cfg),transparent:true,depthWrite:false,toneMapped:false,color:new T.Color(cfg.tint[0]*.82,cfg.tint[1]*.82,cfg.tint[2]*.82),polygonOffset:true,polygonOffsetFactor:-2});
-   r.spatialResources.add(dm);if(r.sightState24&&A.attachSight24)A.attachSight24(dm,r.sightState24);const group=new T.Group();group.name='r204-cave';const geo=decalMesh(T,F,cfg),mesh=new T.Mesh(geo,dm);
+   r.spatialResources.add(dm);if(r.sightState24&&A.attachSight24)A.attachSight24(dm,r.sightState24);const group=new T.Group();group.name='r204-cave';const own=window.__STORYWORLD_STORY_SET_R1740__?.rowsOf?.(roomOf(frame));/* R1740: 서사에 맞춰 꾸민 방은 제 바닥 그림에 금·얼룩이 들어 있다 — 거미처럼 읽히던 공통 균열은 얹지 않는다 */const geo=decalMesh(T,F,own?{...cfg,decalDensity:1e9}:cfg),mesh=new T.Mesh(geo,dm);
    mesh.name='r215-decals';mesh.layers.set(2);mesh.renderOrder=-19;mesh.userData.presentationOnly=true;mesh.userData.r204=true;r.spatialResources.add(geo);group.add(mesh);
    if(prefs.skeleton===true){const sg=skeletonMesh(T,ex,cfg);if(sg){let tex=null;r.spatialRoot.traverse(o=>{if(!tex&&/masonry-boundary-bevel-and-fascia/.test(o.name||'')&&o.material?.map)tex=o.material.map;});
      let map=null;if(tex){map=tex.clone();map.wrapS=map.wrapT=T.RepeatWrapping;map.needsUpdate=true;r.spatialResources.add(map);}
@@ -1145,10 +1170,10 @@ const RFLOOR={clinic:[[.62,.78,.8],[.82,.84,.78],[.55,.66,.72]],home:[[.62,.42,.
 // R435: 설원(ep1b09, R118 눈 질감)은 바깥 지면이라 방 깔개 띠가 눈 위에 그은 네모 선으로 보인다(사용자 2026-11-09 "설원쪽 … 네모난 선같은건 뭐야") → 깔지 않는다.
 const NATURAL_FLOOR_R435=new Set(['ep1b09']);
 const strHash=t=>{let h=2166136261;for(const ch of String(t)){h^=ch.charCodeAt(0);h=Math.imul(h,16777619);}return h>>>0;};
-function roomFloorMesh(T,rm,cfg,zid){if(prefs.rooms===false||prefs.roomFloors===false||NATURAL_FLOOR_R435.has(zid))return null;const R=rm?.exploration?.r224Rooms;if(!R?.length)return null;
+function roomFloorMesh(T,rm,cfg,zid){if(globalThis.__STORYWORLD_STORY_SET_R1740__?.rowsOf?.(rm)||prefs.rooms===false||prefs.roomFloors===false||NATURAL_FLOOR_R435.has(zid))return null;const R=rm?.exploration?.r224Rooms;if(!R?.length)return null;
  const pal=(/^cult/.test(zid||'')?RFLOOR.cult:RFLOOR[cfg?.kind])||RFLOOR.urban;const pos=[],col=[],idx=[];let n=0,k=0;
  const quad=(x0,y0,x1,y1,c,a,y)=>{pos.push(x0,y,y0, x1,y,y0, x1,y,y1, x0,y,y1);for(let i=0;i<4;i++)col.push(c[0],c[1],c[2]);idx.push(n,n+2,n+1,n,n+3,n+2);n+=4;};
- for(const q of R){if(!(q.x1-q.x0>=2&&q.y1-q.y0>=2))continue;const h=strHash(zid+':'+q.id),c=pal[Math.abs(h)%pal.length],e=.35,y=.0102+(k++)*1e-5;
+ for(const q of R){if(q.plain||!(q.x1-q.x0>=2&&q.y1-q.y0>=2))continue;const h=strHash(zid+':'+q.id),c=pal[Math.abs(h)%pal.length],e=.35,y=.0102+(k++)*1e-5;
   const m=Math.max(...c),t=(a,d)=>c.map(v=>(1-a+a*v/m)*d);/* 곱하기 혼합: 바닥 무늬는 그대로, 색조만(1=그대로) */
   const a0=q.x0+.08,b0=q.y0+.08,a1=q.x1-.08,b1=q.y1-.08,ce=t(.6,.58);/* 가장자리 띠 네 줄(겹치지 않게) + 안쪽 */
   quad(a0,b0,a1,b0+e,ce,1,y);quad(a0,b1-e,a1,b1,ce,1,y);quad(a0,b0+e,a0+e,b1-e,ce,1,y);quad(a1-e,b0+e,a1,b1-e,ce,1,y);quad(a0+e,b0+e,a1-e,b1-e,t(.55,.97),1,y);}

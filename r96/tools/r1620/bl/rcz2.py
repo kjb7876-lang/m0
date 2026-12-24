@@ -152,7 +152,7 @@ def hangtower():
         A,B=np.array(A,float),np.array(B,float);n=max(2,int(np.linalg.norm(B-A)/(s*1.42)));u=(B-A)/np.linalg.norm(B-A)
         for i in range(n+1): p_=A+(B-A)*i/n;v=np.cross(u,(0,1,0) if i%2 else (1,0,.02));v/=np.linalg.norm(v)+1e-9;tube([tuple(p_+u*s*math.cos(a)+v*s*.60*math.sin(a)) for a in np.linspace(0,6.283,13)],.030,k,6)
     for i in range(3): a=math.radians(90+120*i);chain((.86*math.cos(a),.86*math.sin(a),3.86),(.05*math.cos(a),.05*math.sin(a),5.05))
-    chain((0,0,5.10),(0,0,6.5));tube([(.13*math.cos(a),0,5.08+.13*math.sin(a)) for a in np.linspace(0,6.283,16)],.040,k,7)
+    chain((0,0,5.10),(0,0,6.36));tube([(.15*math.cos(a),0,6.52+.15*math.sin(a)) for a in np.linspace(0,6.283,20)],.046,k,9);cyl(.24,.07,(0,0,6.72),k,20);tube([(0,0,6.66),(0,0,6.73)],.05,k,9);tube([(.13*math.cos(a),0,5.08+.13*math.sin(a)) for a in np.linspace(0,6.283,16)],.040,k,7)
 def waxhands(kind=0):
     """녹다 굳은 밀랍 덩어리 속에 갇힌, 박수를 치던 손들: 조각상처럼 희고 매끈한 손목이 반투명한 밀랍 밖으로 솟았다"""
     wx=mat('wx',color=(.36,.265,.145),rough=.42,noise=.40,nscale=4,grime=.45,edge=.35);hd=mat('wh2',color=(.47,.385,.265),rough=.55,noise=.38,nscale=7,grime=.45,edge=.3);fw=C('wk',(.10,.07,.05));f=GLOW('wf',(1.0,.66,.28),1.5);rs=np.random.RandomState(kind+6);n=(4,3,3)[kind]
