@@ -23,8 +23,8 @@ const sheetOf=(p,cw,ch,cols,frames,px,py,o={})=>Object.freeze({p,cw,ch,cols,fram
 const S=Object.freeze({
  // 검기: 칸의 +x 가 날아가는 쪽, y 가 칼이 지나간 쪽. (px,py) = 날 끝이 가장 앞선 자리
  a:sheetOf(DIR+'slayer-bloodwave-a.webp',192,288,6,24,.74,.5),b:sheetOf(DIR+'slayer-bloodwave-b.webp',192,288,6,24,.74,.5),
- // R 의 고리용: 활이 얕고(bow = 날 끝이 뒤로 처진 만큼, 칸 폭 기준) 가닥이 짧은 '끊어진 호'
- ra:sheetOf(DIR+'slayer-r-bloodwave-a.webp',192,288,6,24,.74,.5,{bow:.274}),rb:sheetOf(DIR+'slayer-r-bloodwave-b.webp',192,288,6,24,.74,.5,{bow:.251}),
+ // R 의 고리용: 활이 얕은(bow = 날 끝이 뒤로 처진 만큼, 칸 폭 기준) '끊어진 호'. R1813: 안쪽 톱니가 고르게 커 날개처럼 보이던 것을 얇은 날·들쭉날쭉한 가닥·핏방울로 새로 구움(심사 권고)
+ ra:sheetOf('assets/r1813/slayer-r-bloodwave-a.webp',256,384,6,24,.74,.5,{bow:.281}),rb:sheetOf('assets/r1813/slayer-r-bloodwave-b.webp',256,384,6,24,.74,.5,{bow:.257}),
  ib:sheetOf(DIR+'slayer-w-ignite-back.webp',224,256,6,24,.5,.82,{fps:30}),if:sheetOf(DIR+'slayer-w-ignite-front.webp',224,256,6,24,.5,.82,{fps:30}),
  pool:sheetOf(DIR+'slayer-w-pool.webp',256,128,4,16,.5,.5,{fps:12}),
  tb:sheetOf('assets/r585/slayer-q-tornado-back.webp',192,192,6,20,.5,232/256,{fps:24}),tf:sheetOf('assets/r585/slayer-q-tornado-front.webp',192,192,6,20,.5,232/256,{fps:24}),
@@ -51,7 +51,8 @@ const casts=[],volleys=[],blades=[],buffs=new Map();let serial=0;
 const drop=a=>{a.length=0;};
 function clearAll(){drop(casts);drop(volleys);drop(blades);buffs.clear();}
 const push=f=>G(()=>{effects.push(f);return f;},null);
-function mark(e){if(marks<(low()?4:10)){marks++;push({type:'r1812-mark',x:e.x,y:e.y,age:0,life:.62,flip:!!(marks&1)});}}let marks=0,marksAt=-1;
+/* 둘째·셋째 파동의 적중 그림은 옅고 짧게: 세 번 겹쳐 몸이 오래 분홍빛으로 남지 않게 한다(심사 권고) */
+function mark(e,i=0){if(marks<(low()?4:10)){marks++;push({type:'r1812-mark',x:e.x,y:e.y,age:0,life:i?.46:.62,k:i?.68:1,flip:!!(marks&1)});}}let marks=0,marksAt=-1;
 
 // ── R ── R425 startR 가 부른다. 참을 돌려주면 옛 십자가·폭발은 쉬고 오라 시작만 늦춘다
 function startR(R){if(!on||!R||!solo())return false;casts.push({R,caster:R.caster||P(),room:RM(),t0:T(),fired:0,power:R.power});stats.rCasts++;return true;}
@@ -63,7 +64,7 @@ const reachAt=(v,t)=>{const u=clamp(t/RULE.r.life,0,1);return .55+(v.reach-.55)*
 function runVolley(v){const t=T()-v.t0,r0=v.r,r=reachAt(v,t),pad=RULE.r.pad;
  for(const s of v.shots){if(s.stop!==null)continue;const d=s.kind==='wave'?r:spinAt(t);if(wall(v.x+Math.cos(s.angle)*d,v.y+Math.sin(s.angle)*d))s.stop={t,d};}
  for(const e of live()){const dx=e.x-v.x,dy=e.y-v.y,d=Math.hypot(dx,dy),er=e.radius||.3;
-  if(t<=RULE.r.life&&!v.hit.has(e)&&d<=r+pad+er&&d<=v.reach+pad+er&&d>=r0-pad-er&&sees(v,e)){v.hit.add(e);if(strike(e,v.c.power*RULE.r.mult,'r-burst',v.c.R)){stats.waveHits++;mark(e);}}
+  if(t<=RULE.r.life&&!v.hit.has(e)&&d<=r+pad+er&&d<=v.reach+pad+er&&d>=r0-pad-er&&sees(v,e)){v.hit.add(e);if(strike(e,v.c.power*RULE.r.mult,'r-burst',v.c.R)){stats.waveHits++;mark(e,v.i);}}
   if(!v.spun.has(e))for(const s of v.shots){if(s.kind!=='tornado')continue;const k=s.stop?s.stop.d:spinAt(t);if(s.stop&&t-s.stop.t>.2)continue;if(Math.hypot(dx-Math.cos(s.angle)*k,dy-Math.sin(s.angle)*k)<=RULE.r.tornadoR+er&&sees(v,e)){v.spun.add(e);if(strike(e,v.c.power*RULE.r.tornado,'r-tornado')){stats.tornadoHits++;G(()=>S425().bleed(e,v.c.power*RULE.r.bleed));}break;}}}
  v.r=r;}
 
@@ -107,7 +108,7 @@ function drawVolley(v){const t=T()-v.t0,H=AH(),g=RULE.r.grow[v.i];
   if(wave){const u=t/RULE.r.life,wide=Math.min((.9+d*.35)*g,d*.6);if(u<1)drawWave({id:s.id,name:'wave',x,y,angle:s.angle,tilt:0,u,v:s.v,flip:s.flip,sheet:s.v?S.rb:S.ra,gloss:.14,wide,long:wide*.8,lift:H*.34,al:end*birth(d)});}
   else{const a=clamp((RULE.r.tornadoLife-t)*4,0,1)*end*Math.min(birth(d),.62),/* 여덟이 용수철처럼 줄지어 보이지 않게 크기·칸·좌우를 저마다 달리한다. 초승달이 주인공이라 옅게 */z=(s.id*.618034)%1,mir=s.id&2?-1:1,w=(.81+.38*z)*H*(.98+.1*v.i)*2.05*256/211*.62*Math.min(1,.45+t*4)/192,q=project(x,y),own={kind:'projectile',id:'r1812:whirl:'+s.id%64,x,y};for(const k of low()?[S.tf]:[S.tb,S.tf])cell(k,(Math.floor(t*k.fps)+Math.floor(z*k.frames))%k.frames,c=>c.transform(w*mir,0,0,w,q.x,q.y),own,MAX*a,k===S.tf?.2:0);}}}
 function drawBlade(s){const t=T()-s.t0,u=t/(RULE.w.life+RULE.w.tail);if(u<1)drawWave({id:s.id,name:'blade',x:s.ox+Math.cos(s.angle)*s.d,y:s.oy+Math.sin(s.angle)*s.d,angle:s.angle,tilt:s.tilt,u,v:s.v,flip:s.flip,wide:4.4,long:3.5,lift:AH()*.42,al:s.stop?clamp(1-(t-s.stop.t)/.14,0,1):1});}
-function drawMark(f){const s=S.hit,d=AH()*1.15/s.cw,q=project(f.x,f.y);cell(s,Math.floor(f.age*s.fps),c=>c.transform(f.flip?-d:d,0,0,d,q.x,q.y-AH()*.45),{id:'r1812:hit',x:f.x,y:f.y},MAX);}
+function drawMark(f){const s=S.hit,d=AH()*1.15/s.cw,q=project(f.x,f.y);cell(s,Math.floor(f.age*s.fps),c=>c.transform(f.flip?-d:d,0,0,d,q.x,q.y-AH()*.45),{id:'r1812:hit',x:f.x,y:f.y},MAX*(f.k??1));}
 // W 의 처형 일격: 코드로 그은 기둥·흰 줄 대신 같은 검기가 머리 위에서 내려꽂히고, 닿으면 피가 튄다. R586 이 그리기만 물어보고 피해·때는 그대로다
 const EXEC={fall:.2,rest:.34};
 function drawExec(f){if(!on||!img(S.b.p))return false;const t=f.age||0,H=AH(),q=project(f.x,f.y),u=clamp(t/EXEC.fall,0,1),own={kind:'projectile',id:'r1812:exec',x:f.x,y:f.y},s=S.b,w=H*1.5/s.ch,l=H*2.1/s.cw,y=q.y-H*2.5*(1-u*u)-H*.06,k=t<EXEC.fall?u*.42:.42+(t-EXEC.fall)/EXEC.rest*.58;
