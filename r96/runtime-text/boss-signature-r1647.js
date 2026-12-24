@@ -7,11 +7,13 @@
 //  R1648: 나머지 이야기 보스 47종도 같은 규칙으로 새로 그렸다(닿은 뒤 굳어 있거나 칸 끝에서 잘리던 것). 1차 심사 권고도 넣었다:
 //   한쪽을 보는 그림(face 1 = 오른쪽, -1 = 왼쪽)은 보스에게서 바깥으로 뻗게 좌우를 뒤집고, 첫 번째 나팔은 보스에게 붙은 안쪽 고리만 inner 배로 작게 그린다(판정은 그대로).
 //   피와 벤 자리는 15세 눈높이에 맞춰 먹에 가까운 검붉은 색으로만 그린다(메스·피 발자국).
+//  R1650: 빼 두었던 맘몬 지역 셋도 새로 그리고(사용자 2026-12-24 "맘몬맵등 손대지말라고한명령 다 제거하고 개선해줘 사몽역행처럼 서사와분위기맞게"),
+//   배경에 묻히던 여섯(장화·모래낫·부서진 시계·뼈 갈비·얼음 난파·쇠숫자)은 가장자리 빛과 속 명암을 더했다(2차 심사 권고).
 //  끄기: localStorage['storyworld.r1647.signature']='{"on":false}'. 점검: window.__STORYWORLD_BOSS_SIGNATURE_R1647__.inspect()
 // Canonical source; copied to runtime-text by scripts/sync-r99.py.
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_BOSS_SIGNATURE_R1647__)return;
-const REV='R1647-boss-signature-2',KEY='storyworld.r1647.signature',D='sm1464:';
+const REV='R1647-boss-signature-3',KEY='storyworld.r1647.signature',D='sm1464:';
 let on=true;try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(typeof s?.on==='boolean')on=s.on;}catch(_){}
 // 보스 → 새 그림. scale 은 닿은 뒤의 그림 폭을 판정 원(지름 1.9칸)에 맞춘 값, tall 은 닿는 순간 바닥 위로 솟은 키(화면 한 칸 단위, R1642 와 같은 뜻)
 //  face·inner 는 위 설명과 같다. keep:.5 는 세 겹 고리로 마흔 곳 가까이 솟는 첫 번째 나팔만: 하나씩 걸러 그림이 뭉치지 않고 사이에 설 틈이 보인다(한 번 피해·상한·재사용은 그대로). 이야기 보스는 R1642 의 자리 수를 이어받는다
@@ -30,6 +32,8 @@ const ART=Object.freeze({
  'mb-ep1a10':{art:'fallen-crown',scale:2,tall:2.5},'mb-ep1a11':{art:'smiling-mask',scale:1.75,tall:2.1},
  // 2부
  'mb-ep1b02':{art:'snail-shell',scale:1.75,tall:1.2},'mb-ep1b03':{art:'mirror-shards',scale:1.7,tall:1.85},'mb-ep1b04':{art:'kitchen-pot',scale:2.15,tall:2.2},'mb-ep1b08':{art:'chapel-spears',scale:1.9,tall:1.8},
+ // 맘몬의 금고와 겨울숲(R1650): 장부가 든 금고, 여우 눈이 박힌 금화를 움켜쥔 동전 손, 얼어 터지는 겨울나무
+ 'mb-ep1b06':{art:'sealed-ledger',scale:1.65,tall:1.5},'b06b-boss':{art:'coin-coil',scale:1.85,tall:1.65},'mb-ep1b06b':{art:'frost-thorns',scale:1.55,tall:1.7},
  // 3·4부
  'u202-mid':{art:'riot-press',scale:2.4,tall:2},'u204-mid':{art:'struck-dogtag',scale:1.9,tall:2.3},'u206-mid':{art:'core-cables',scale:1.4,tall:1.2},'l305-boss':{art:'spiked-club',scale:1.75,tall:1.75,face:1},'l301-boss':{art:'six-blades',scale:2.15,tall:2.4},
  // 5부
