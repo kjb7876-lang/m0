@@ -64,6 +64,8 @@ const E7_CUTS=[['sweep',.483,1.486,57.5],['backsweep',.542,1.275,52.2],['sweep',
 ACTS.e7={...ACTS.e,lock:.96,len:1.42,phases:[...ACTS.e.phases.slice(0,2),...E7_CUTS.map(([cut,at,rate,pace])=>({cut,at,rate,pace,pel:[0,.03,.02]})),{cut:'chop',at:.915,rate:1.259,pace:32.3,stay:.06,hold:.15,pel:[0,.03,.04]},
   {to:1.42,pace:12,keys:keys([1.125,CHOPPED],[1.193,{pel:[0,.107,.08],p:[6,7.5,0],c:[1,20,1],h:[.5,9.6,0],at:[.161,-.274,.568],dir:[-.125,.737,1.282],spine:[-.124,1.555,1.44],pole:[.158,-.916,.095],hand:[0,-.34,.22],grab:0,pair:.5},1],[1.42,GUARD])}],
  feet:[...ACTS.e.feet.slice(0,3),{k:'L',t0:.219,t1:.291,x:.059,z:.041,yaw:31,h:.05,lead:.56},{k:'R',t0:.323,t1:.433,x:-.072,z:.198,yaw:-21,h:.05,lead:.59},{k:'L',t0:.436,t1:.525,x:.143,z:-.078,yaw:26,h:.04},{k:'L',t0:.595,t1:.70,x:.156,z:-.002,yaw:29,h:.03},{k:'R',t0:.789,t1:.949,x:-.234,z:.608,yaw:-7,h:.08},{k:'L',t0:.847,t1:.941,x:.156,z:-.208,yaw:49,h:.03},{k:'L',t0:1.123,t1:1.234,x:.22,z:-.15,yaw:38,h:.03},{k:'R',t0:1.253,t1:1.375,x:-.12,z:.25,yaw:-3,h:.055}]};
+// 돌아볼 일이 없을 때(기본 설정에서는 몸이 제자리라 보스가 그대로 앞에 있다): 내디딘 넓은 자세를 풀지 않고 낮게 버틴 채 허리로 벤다
+ACTS.e7s={...ACTS.e7,phases:ACTS.e7.phases.map(q=>q.cut&&q.at>.4&&q.at<.9?{...q,pel:[0,.075,.03]}:q),feet:[...ACTS.e.feet.slice(0,3),{k:'R',t0:.30,t1:.40,x:-.12,z:.42,yaw:-2,h:.03},{k:'L',t0:.41,t1:.50,x:.20,z:-.28,yaw:40,h:.03},{k:'R',t0:.80,t1:.905,x:-.11,z:.66,yaw:0,h:.07},{k:'L',t0:.86,t1:.955,x:.17,z:-.24,yaw:40,h:.03},...ACTS.e7.feet.slice(-2)]};
 const LOCKED=300;/* 배우지 않은 기술은 게임이 장면마다 100만 초 뒤로 미뤄 잠가 둔다 */
 
 // 점 [때, 값] 들을 지나는 길: 넘치거나 되돌아가지 않고(단조 에르미트) 양 끝에서 선다
@@ -77,7 +79,7 @@ function sense(M,s){const fresh=!M.seen||s.now<M.now-1e-6||s.now-M.now>1||s.hero
  M.seen=true;M.now=s.now;M.hero=s.hero;M.p=s;return name;}
 const snapshot=(p,now)=>{const r=p.storyWER?.ready||{},k=s=>+r[p.hero+':'+s]||0,v=n=>+p[n]||0;return {now,hero:p.hero,hp:+p.hp,skillAnim:v('skillAnim'),specialCD:v('specialCD'),blinkCD:v('blinkCD'),ready:{w:k('w'),e:k('e'),r:k('r')},cast:null};};
 // 시전 기록에서 겨눈 쪽(세계 각, 몸 방향과 같은 셈: 0 = +y, 90° = +x)과 쓴 때
-function record(p,now){const a=G(()=>window.__STORYWORLD_CURRENT_HERO__.actions(p),null)||[];for(let i=a.length-1;i>=0;i--){const r=a[i];if(r.state!=='skill'||Math.abs(r.at-now)>.12)continue;const x=r.target&&r.origin?r.target.x-r.origin.x:NaN,y=r.target&&r.origin?r.target.y-r.origin.y:NaN;return {at:r.at,yaw:Math.hypot(x,y)>.05?Math.atan2(x,y):null};}return null;}
+function record(p,now){const a=G(()=>window.__STORYWORLD_CURRENT_HERO__.actions(p),null)||[];for(let i=a.length-1;i>=0;i--){const r=a[i];if(r.state!=='skill'||Math.abs(r.at-now)>.12)continue;const x=r.target&&r.origin?r.target.x-r.origin.x:NaN,y=r.target&&r.origin?r.target.y-r.origin.y:NaN;return {at:r.at,yaw:Math.hypot(x,y)>.05?Math.atan2(x,y):null,row:r};}return null;}
 const aimYaw=()=>{const v=G(()=>storyAim22(),NaN);return fin(v)?Math.atan2(Math.cos(v),Math.sin(v)):null;};
 
 // ── 지금 기술 ──
@@ -85,7 +87,10 @@ const TURN=(a,n)=>.075+({e:.055,f:.11}[n]??.185)*smooth(PI*.28,PI*.85,Math.abs(a
 // 몸의 시계: 게임 시간. 쓰러지면 게임이 시간을 멈추므로 그동안 흐른 실제 시간을 더해 간다(되살아난 뒤에도 더한 만큼은 그대로 두어 거꾸로 가지 않는다)
 let extra=0,real=NaN,gone=NaN;const clock=()=>{const g=G(()=>time,NaN),r=G(()=>performance.now()/1000,NaN),p=G(()=>player,null);if(p&&p.hero==='hwando'&&!(p.hp>0)&&g===gone&&r>real)extra+=Math.min(.1,r-real);real=r;gone=g;return g+extra;};
 const boss=e=>!!(e&&e.hp>0&&(e.boss||e.midboss||e.miniBoss||e.samongBoss||e.sinBoss||e.majorBoss||e.bossR104));/* R975 와 같은 표 */
-function start(name,p,now,r){stats.casts[name]=(stats.casts[name]||0)+1;const A=ACTS[name];act={name,A,id:name+(++seq),at:r&&r.at!==undefined?r.at+extra:now,face:r&&fin(r.yaw)?r.yaw:null,from:null,p,lag:0,run:false,stay:!!(r&&r.stay)};rest=null;}
+// 유영보의 길 a→b 에서 게임(R975)이 일곱 번 벨 보스. 끝점이나 길에서 3.5칸 안, 벽 너머는 빼고 가장 가까운 하나. 함께하기이거나 R975 를 껐으면 게임도 한 번만 벤다
+function prey(a,b){const S=G(()=>window.__STORYWORLD_HWANDO_ILSEOM_R975__,null),m=G(()=>window.__STORYWORLD_COOP_SIM_R62__.mode(),'off');if(S&&S.on&&!S.on()||m&&m!=='off')return null;const g=G(()=>+window.__STORYWORLD_SAMONG_SURGE_R571__.range(3.5),3.5),R=g>0?Math.min(g,7):3.5,dx=b.x-a.x,dy=b.y-a.y,L=dx*dx+dy*dy;let best=null,far=Infinity;
+ for(const e of G(()=>room.enemies,null)||[]){if(!boss(e))continue;const t=L>1e-9?clamp(((e.x-a.x)*dx+(e.y-a.y)*dy)/L,0,1):0,c={x:a.x+dx*t,y:a.y+dy*t},d=Math.hypot(e.x-b.x,e.y-b.y);if(d>=far||d>R+(+e.radius||0)&&Math.hypot(e.x-c.x,e.y-c.y)>R)continue;if(G(()=>clearLine(b,e,room)||clearLine(c,e,room),true)){best=e;far=d;}}return best;}
+function start(name,p,now,r){stats.casts[name]=(stats.casts[name]||0)+1;const A=ACTS[name];act={name,A,id:name+(++seq),at:r&&r.at!==undefined?r.at+extra:now,face:r&&fin(r.yaw)?r.yaw:null,from:null,p,row:r&&r.row||null,lag:0,run:false,stay:!!(r&&r.stay)};rest=null;}
 function update(){const p=G(()=>player,null),now=clock();if(!p||!fin(now))return null;if(was&&was.now===now&&was.p===p&&was.hp===p.hp&&was.guard===!!p.guard)return p;
  if(p.hero!=='hwando'){act=slide=rest=null;down=false;M=memory();was={p,now};return null;}
  const old=was&&was.p===p&&now>=was.now&&now-was.now<.3?was:null,dt=old?now-old.now:0,jump=old?[p.x-old.x,p.y-old.y]:[0,0],leapt=Math.hypot(...jump)>LEAP&&Math.hypot(...jump)<9,n=sense(M,snapshot(p,now-extra)),alive=p.hp>0;
@@ -93,9 +98,10 @@ function update(){const p=G(()=>player,null),now=clock();if(!p||!fin(now))return
  else if(n){const r=n==='f'?{yaw:leapt?Math.atan2(jump[0],jump[1]):NaN}:record(p,now-extra)||{};if(!fin(r.yaw)&&n!=='f')r.yaw=aimYaw();start(n,p,now,r);}
  else if(p.guard&&!(act&&act.name!=='d')&&!p.moving){if(!act)start('d',p,now,{stay:!!rest});}else if(act&&act.name==='d'&&(!p.guard||p.moving))act=null;
  if(act&&(act.p!==p||now<act.at-1e-6||!alive&&act.name!=='x'))act=null;
- // 유영보·점멸로 뛴 장면: 그려지는 몸은 조금 뒤에서 미끄러져 들어온다. 뛴 뒤 보스가 가까이 있으면 일곱 번 베는 판으로
- if(leapt&&act&&act.A.slide&&Math.abs(now-act.at-act.A.slide[0])<.09){const l=Math.hypot(...jump),left=slip(now)||[0,0];slide={at:now,x:[left[0]-jump[0]/l*act.A.slide[1],left[1]-jump[1]/l*act.A.slide[1]],T:act.A.slide[2],k:1};
-  if(act.name==='e'){const b=G(()=>room.enemies.filter(boss).map(e=>({e,d:Math.hypot(e.x-p.x,e.y-p.y)-(+e.radius||0)})).filter(q=>q.d<=3.5).sort((a,b)=>a.d-b.d)[0]?.e,null);if(b){act.A=ACTS.e7;act.boss=b;}}}
+ // 유영보·점멸로 뛴 장면: 그려지는 몸은 조금 뒤에서 미끄러져 들어온다('기술이 영웅을 순간이동시키기'를 끈 기본 설정에서는 유영보가 몸을 옮기지 않으므로 제자리에서 벤다)
+ if(leapt&&act&&act.A.slide&&Math.abs(now-act.at-act.A.slide[0])<.09){const l=Math.hypot(...jump),left=slip(now)||[0,0];slide={at:now,x:[left[0]-jump[0]/l*act.A.slide[1],left[1]-jump[1]/l*act.A.slide[1]],T:act.A.slide[2],k:1};}
+ // 유영보가 나가면 게임은 시전 기록을 지나간 길로 바꿔 적는다 → 그 길 가까이에 보스가 있으면 일곱 번 베는 판으로. 몸을 옮겼든 아니든 같다
+ if(act&&act.name==='e'&&act.A===ACTS.e&&act.row&&now-act.at<.32){const r=record(p,act.at-extra)?.row;if(r&&r!==act.row){act.row=null;const b=r.target&&r.origin?prey(r.origin,r.target):null;if(b){act.A=act.face!==null&&Math.abs(wrap(Math.atan2(b.x-p.x,b.y-p.y)-act.face))<PI/4?ACTS.e7s:ACTS.e7;act.boss=b;}}}
  if(slide){if(p.moving)slide.k*=Math.exp(-22*dt);if(now-slide.at>slide.T||slide.k<.01)slide=null;}
  if(p.moving&&act)act.run=true;
  was={p,now,x:p.x,y:p.y,hp:p.hp,guard:!!p.guard};return p;}
