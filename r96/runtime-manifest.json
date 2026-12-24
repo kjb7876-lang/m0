@@ -38619,8 +38619,8 @@
     },
     {
       "path": "assets/r2010/ep1b05-faceless-applause.glb",
-      "bytes": 514524,
-      "sha256": "c22a02aa5ba57f3dc4918ae3d915583883ba74bddb4877bde7319043cf96786b"
+      "bytes": 482396,
+      "sha256": "86f98a78bece5fae83fb52f4a152348ee5d8bbfd6bc6bacde5068e454d0cb8c3"
     },
     {
       "path": "assets/r2011/ep1b05-crimson-heel-blade.glb",
@@ -38634,18 +38634,18 @@
     },
     {
       "path": "assets/r2013/ep1b06-banknote-blade.glb",
-      "bytes": 432012,
-      "sha256": "8516b4c0cd2fc3ec98aea3d087e00399f6d78d48402dda6fa17417c1035d5545"
+      "bytes": 482040,
+      "sha256": "45e7464e6aedd51562c364826fc158f72f2530aa188adb3c0f5de4c1770d53cf"
     },
     {
       "path": "assets/r2014/ep1b06-stuffed-fox-demon.glb",
-      "bytes": 445448,
-      "sha256": "333413661cd61bfeba412b93fc7a43f92a6deeb1f2bba6f76faac548ef944668"
+      "bytes": 434952,
+      "sha256": "a8941e43642284e7c88d89e35f4155468fdad6c62a12d5b5b3654ecf5eea5753"
     },
     {
       "path": "assets/r2015/ep1b06-all-backs-coin.glb",
-      "bytes": 207852,
-      "sha256": "24a758e763071768e10b35d6c9cd80811c9c06686e2993a152f0532753832dd8"
+      "bytes": 227492,
+      "sha256": "d1211d9772c50da7c30a823958756d4c1288fe9925140f2af78e9473b9f2a291"
     },
     {
       "path": "assets/r2016/ep1b06b-hedgehog-spike-candy.glb",
@@ -38654,8 +38654,8 @@
     },
     {
       "path": "assets/r2017/ep1b06b-blizzard-fox-demon.glb",
-      "bytes": 503576,
-      "sha256": "f7ef17cf66aa1d3bb8b3f855ee4ae0c5fcf2d122aa497ce391e2e5aab2fac0ff"
+      "bytes": 503148,
+      "sha256": "dba697d0901509eb0fa656f0c3155c0066f6816aaf3cb6ac72414b980d68467b"
     },
     {
       "path": "assets/r2018/ep1b06b-old-toy-yoyo.glb",
@@ -93409,7 +93409,7 @@
     }
   ],
   "fileCount": 18681,
-  "totalBytes": 2548784167,
+  "totalBytes": 2548810783,
   "webHTMLSha256": "8277ebb5fb8a7a0e22caad6475dea0bff37fbd8b5834b89fec2c4384585028e5",
   "largest": [
     {

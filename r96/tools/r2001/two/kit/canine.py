@@ -155,12 +155,12 @@ class Gait:
     def hit(s,T=.44,k=1.):
         J=lambda a:{'jaw':(a,0,0)} if 'jaw' in s.R.J else {}
         return s.keyed([(0,{**J(0),**s.tailp(0),**s.earp(0)}),(.07,dict(hip=(.03*k,-.03,-.09*k),hipR=(-5*k,6*k,7*k),che=(-4*k,8*k,4*k),nek=(-8*k,10*k,0),hed=(-12*k,8*k,8*k),FR=(0,.07,-.03,16),**J(16),**s.tailp(14,8),**s.earp(-26,8))),(.18,dict(hip=(.012*k,-.05,-.05*k),hipR=(3*k,2*k,2*k),che=(3*k,3*k,1*k),nek=(6*k,3*k,0),hed=(6*k,2*k,2*k),FR=(0,0,0,0),**J(3),**s.tailp(-8,-4),**s.earp(-10))),(T,dict(hip=(0,0,0),hipR=(0,0,0),che=(0,0,0),nek=(0,0,0),hed=(0,0,0),FR=(0,0,0,0),**J(0),**s.tailp(0),**s.earp(0)))]),T
-    def die(s,T=1.55,h=.19,side=1,hy=None,curl=1.,neck=0.,hp=0.):
+    def die(s,T=1.55,h=.19,side=1,hy=None,curl=1.,neck=0.,hp=0.,roll=86.):
         """앞다리가 풀려 주저앉고 옆으로 쓰러진다. side=1 이면 오른쪽 옆구리가 땅에 닿고 배가 화면 쪽. h = 몸 반폭(누운 높이)"""
         J=lambda a:{'jaw':(a,0,0)} if 'jaw' in s.R.J else {};H0=s.R.J['hips'][1];y=h-H0;r=-side;L=lambda k:{'FR':(0,.10*curl,-.10*curl,30),'FL':(0,.16*curl,.0,40),'BR':(0,.06*curl,.10*curl,20),'BL':(0,.12*curl,.16*curl,30)} if k else {}
-        E_=dict(hip=(side*.10,y,0),hipR=(0,6*side,86*r),che=(2,-4*side,3*r),nek=(6+hp*.5,-8*side,neck*r),hed=(6+hp*.5,-6*side,4*r),body=(1.,),**L(1),**J(9),**s.tailp(-10,-5*side,2),**s.earp(-18))
+        E_=dict(hip=(side*.10,y,0),hipR=(0,6*side,roll*r),che=(2,-4*side,3*r),nek=(6+hp*.5,-8*side,neck*r),hed=(6+hp*.5,-6*side,4*r),body=(1.,),**L(1),**J(9),**s.tailp(-10,-5*side,2),**s.earp(-18))
         return s.keyed([(0,{**J(0),**s.tailp(0),**s.earp(0),'body':(0.,)}),(.12,dict(hip=(0,.02,-.08),hipR=(-9,0,3*r),che=(-6,0,0),nek=(-14,0,0),hed=(-14,0,6*r),body=(0.,),FR=(0,.10,.0,20),FL=(0,.03,0,8),**J(22),**s.tailp(16),**s.earp(-26))),
          (.36,dict(hip=(side*.02,-.20*(H0/.68),-.02),hipR=(7,2*side,8*r),che=(5,0,3*r),nek=(12,0,0),hed=(10,0,6*r),body=(0.,),FR=(0,0,-.10,28),FL=(0,0,-.06,30),BR=(0,0,.10,10),BL=(0,0,.12,10),**J(12),**s.tailp(6),**s.earp(-10))),
-         (.60,dict(hip=(side*.07,y*.72,0),hipR=(3,4*side,46*r),che=(2,0,6*r),nek=(4,-4*side,6*r),hed=(2,0,8*r),body=(.45,),FR=(0,.05,-.08,28),FL=(0,.08,-.03,34),BR=(0,.02,.10,14),BL=(0,.05,.14,18),**J(8),**s.tailp(8,6*side),**s.earp(-8))),
-         (.78,dict(E_)),(.90,{**E_,'hip':(side*.11,y+.035,0),'hipR':(0,6*side,79*r),'hed':(-2+hp*.5,-6*side,0),**s.tailp(-2,-5*side,1)}),(1.06,dict(E_)),(T,dict(E_))]),T
+         (.60,dict(hip=(side*.07,y*.72,0),hipR=(3,4*side,roll*.535*r),che=(2,0,6*r),nek=(4,-4*side,6*r),hed=(2,0,8*r),body=(.45,),FR=(0,.05,-.08,28),FL=(0,.08,-.03,34),BR=(0,.02,.10,14),BL=(0,.05,.14,18),**J(8),**s.tailp(8,6*side),**s.earp(-8))),
+         (.78,dict(E_)),(.90,{**E_,'hip':(side*.11,y+.035,0),'hipR':(0,6*side,roll*.92*r),'hed':(-2+hp*.5,-6*side,0),**s.tailp(-2,-5*side,1)}),(1.06,dict(E_)),(T,dict(E_))]),T
     def clips(s,idle,walk,atk,hit,die):return [('Idle',*idle,True),('Walk',*walk,True),('Attack',atk,1.,False),('Hit',*hit,False),('Death',*die,False)]

@@ -31,7 +31,7 @@ def face(s):
             x=h*math.sqrt(1-v*v/2)*RI*1.01;y=-v*math.sqrt(1-h*h/2)*RI*1.01;r=min(1.,math.hypot(x,y)/RI);rec=.034-.010*(1-r*r);P[i,j]=O_+V(x,y,s*(HT-rec+.017*dent(x,y)*(1-r**6))+warp(x,y));G[i,j]=C2+E2@V(x,-y)/RI*.985
     def fn(c,H,W_,hm,wm,rs_):
         m=c.mean(2,keepdims=True);b=cv2.GaussianBlur(m[...,0],(0,0),W_/30)[...,None];c=c*(1+.34*np.clip((m-b)/(b+12),-1,1.2));g=np.linspace(-1,1,H)[:,None];h=np.linspace(-1,1,W_)[None];g=np.sin(g*pi/2*.86);h=np.sin(h*pi/2*.86);r=np.hypot(h*np.sqrt(1-g*g/2),g*np.sqrt(1-h*h/2));return c*(1-.34*np.clip((r-.90)/.10,0,1))[...,None]
-    M.add(P,W,art([(F,'face',G,np.ones(G.shape[:2]))],1.24,.42,.25,fn=fn),Z*s,False,2.6,'face')
+    M.add(P,W,art([(F,'face',G,np.ones(G.shape[:2]))],1.45,.42,.25,fn=fn),Z*s,False,2.6,'face')
 def rim(s):
     """안쪽 벽 → 둥근 윗면 → 바깥 모따기"""
     pr=[(RI*1.004,.040,.02),(RI*.998,.014,.10),(RI+.010,.001,.24),(RI+.030,-.004,.45),(RO-.034,-.003,.66),(RO-.014,.006,.86),(RO-.002,.020,.98)];an=np.linspace(0,2*pi,NA//2+1);P=np.zeros((len(pr),len(an),3));G=np.zeros((len(pr),len(an),2));O=np.zeros_like(P)
@@ -42,7 +42,7 @@ def rim(s):
     P[:,-1]=P[:,0]
     def fn(c,H,W_,hm,wm,rs_):
         l=cv2.GaussianBlur(c.mean(2).mean(0)[None].astype(np.float32),(0,0),W_/26)[0];c=c*((l.mean()/(l+6))**.55)[None,:,None];v=((np.arange(H)+.5)/H)[:,None];a=((np.arange(W_)+.5)/W_*2*pi)[None];q=np.clip(1.25-np.abs(dn(a))/.062,0,1);k=.56+.62*np.clip(v/.22,0,1)-.30*np.clip((v-.84)/.16,0,1)+.26*np.exp(-((v-.24)/.07)**2);return c*(k*(1-.62*q))[...,None]
-    M.add(P,W,art([(F,'rim',G,np.ones(G.shape[:2]))],1.55,.40,.35,fn=fn),nz(O),True,2.2,'rim')
+    M.add(P,W,art([(F,'rim',G,np.ones(G.shape[:2]))],1.75,.32,.35,fn=fn),nz(O),True,2.2,'rim')
 def edge():
     """잔골 진 옆면"""
     NR=72;an=np.linspace(0,2*pi,NA+1);zz=[HT-.020,HT-.030,.02,-.02,-HT+.030,-HT+.020];P=np.zeros((6,NA+1,3));G=np.zeros((6,NA+1,2));O=np.zeros_like(P)
@@ -52,5 +52,5 @@ def edge():
     P[:,-1]=P[:,0]
     def fn(c,H,W_,hm,wm,rs_):
         l=c.mean(2);l2=cv2.GaussianBlur(l,(0,0),max(2.,W_/300));b=cv2.GaussianBlur(l,(0,0),W_/30);c=c*(.75*b.mean()/(l2+4)+.25)[...,None];a=((np.arange(W_)+.5)/W_*2*pi)[None];v=((np.arange(H)+.5)/H)[:,None];s_=.5+.5*np.cos(NR*a+.9*(v-.5));k=np.clip(np.minimum(v,1-v)/.10,0,1);w=(1-k)*1.15+k*(.58+.78*s_**1.3);q=np.clip(1.2-np.abs(dn(a))/.05,0,1);return c*(w*(1-.55*q))[...,None]
-    M.add(P,W,art([(F,'edge',G,np.ones(G.shape[:2]))],1.28,.30,.45,fn=fn,tint=(1.05,1.,.90)),O,True,1.7,'edge')
+    M.add(P,W,art([(F,'edge',G,np.ones(G.shape[:2]))],1.40,.30,.45,fn=fn,tint=(1.05,1.,.90)),O,True,1.7,'edge')
 face(1);face(-1);rim(1);rim(-1);edge()
