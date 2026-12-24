@@ -21,6 +21,7 @@
   const wing = [0, 1, 2, 2, 3, 1], stride = [0, 1, 2, 3, 2, 1];
   const sheets = new Map();
   const casts = new WeakMap();
+  const BLINK_FADE = .36;
   const motionQuery = window.matchMedia?.('(prefers-reduced-motion: reduce)');
   let cutin = null;
 
@@ -123,7 +124,8 @@
 
   function contactOffset(cast, unit) {
     const e = cast.target;
-    if (!e) return { x: 0, y: 0, worldX: cast.x, worldY: cast.y };
+    // The struck body is already gone: keep the burst at the height where it stood.
+    if (!e) return { x: 0, y: -actorHeight() * .45 / unit, worldX: cast.x, worldY: cast.y };
     const hit = project(cast.x, cast.y);
     const body = window.__STORYWORLD_PLAY_R115__?.centreOf?.(e);
     if (body && Number.isFinite(body.cx) && Number.isFinite(body.cy)) {
@@ -134,6 +136,44 @@
     const scale = e.combatProfile?.spriteRect?.height || (e.boss ? 2.05 : 1);
     const height = actorHeight() * scale * (e.defScale || 1) * .48 + (e.visualLiftPx || 0);
     return { x: (foot.x - hit.x) / unit, y: (foot.y - hit.y - height) / unit, worldX: e.x, worldY: e.y };
+  }
+
+  // R1811: a blink leaves the beast's own fading silhouettes along its path, oldest first, and one
+  // authored contact spark where it lands. No line or ring drawn by code.
+  function paintBlink(cast, sheet, size, flip, unit, tower, plain) {
+    const b = cast.blink, age = cast.age - b.at;
+    if (!(age >= 0 && age < BLINK_FADE)) return;
+    const from = project(b.x, b.y), to = project(b.tx, b.ty);
+    const rise = (b.lift || 0) * unit * Math.sqrt(3) / 2, body = size * (cast.phase === 'companion' ? .32 / .56 - .22 : .32);
+    const back = to.x < from.x - .5 ? true : to.x > from.x + .5 ? false : flip;
+    const near = cast.phase === 'finish', count = plain ? 1 : near ? 2 : 3;
+    for (let i = 0; i < count; i++) {
+      const k = i / (near ? 2 : 3), life = clamp(1 - (age - k * .1) / (BLINK_FADE - .12), 0, 1);
+      if (life <= 0) continue;
+      const x = from.x + (to.x - from.x) * k, y = from.y + (to.y - from.y) * k - rise * (1 - k) - (cast.lift || 0) * unit * Math.sqrt(3) / 2 * k - body;
+      stamp(sheet, cast.serial + ':echo' + i, tower, b.x + (b.tx - b.x) * k, b.y + (b.ty - b.y) * k, x, y, size, back, 2, 0, (near ? .3 : .42) * life, plain ? 1 : 1 + .16 * (1 - life));
+    }
+    if (age < .2 && cast.phase === 'companion') {
+      const s = size * .8;
+      stamp(sheet, cast.serial + ':land', tower, b.tx, b.ty, to.x, to.y - (cast.lift || 0) * unit * Math.sqrt(3) / 2 - body, s, false,
+        age < .07 ? 0 : 1, 256, .5 * (1 - age / .2), 1);
+    }
+  }
+  function stamp(sheet, key, tower, wx, wy, x, y, size, flip, frame, row, alpha, stretch) {
+    if (size <= 0 || alpha <= .01 || (!tower && (x < -size || x > W + size || y < -size || y > H + size))) return;
+    const drawSprite = () => {
+      ctx.save();
+      try {
+        ctx.translate(x, y);
+        ctx.scale(flip ? -stretch : stretch, 1);
+        ctx.globalAlpha = alpha;
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.drawImage(sheet.image, frame * 256, row, 256, 256, -size / 2, -size / 2, size, size);
+      } finally { ctx.restore(); }
+    };
+    if (typeof ctx.scope === 'function') ctx.scope({ id: 'spirit-beast:' + key, kind: tower ? 'effect' : 'spirit-beast',
+      r350: !!tower, r1369edge: !!tower, x: wx, y: wy, sourcePath: sheet.path, groundAligned: false }, drawSprite);
+    else drawSprite();
   }
 
   function paint(cast, state, sheet, reduced, lite) {
@@ -176,7 +216,22 @@
       size = Math.min(actorHeight() * look.size, Math.min(W, H) * .53);
       // The orthographic engine maps vertical world distance with cos(30°).
       cy -= (cast.lift || 0) * unit * Math.sqrt(3) / 2 + size * .32;
-      if (cast.phase === 'companion') {
+      const blink = cast.blink, moved = blink ? cast.age - blink.at : Infinity;
+      if (cast.phase === 'finish') {
+        // R1811: the body itself strikes. It swells to the echo's full size, leaps, then fades where it ends.
+        const f = cast.finish, wind = f.stage === 'wind', dash = f.stage === 'dash', leave = f.stage === 'leave';
+        const grow = wind ? 1 - (1 - f.u) ** 2 : 1;
+        cy += (1 - grow) * size * .56 * .22;
+        size *= .56 + .44 * grow;
+        frame = wind ? (f.u < .5 ? 0 : 1) : dash ? 2 : 3;
+        if (!reduced) {
+          if (dash && f.move.rise > 1 && !f.move.arc) angle = .55;
+          else if (wind) angle = -.14 * grow;
+          else if (!dash) angle = 0;
+        } else angle = 0;
+        opacity = leave ? .94 * (1 - f.u) : .94;
+        if (wind && f.move.behind) opacity *= clamp(f.u < .55 ? 1 - f.u / .45 : (f.u - .6) / .3, 0, 1);
+      } else if (cast.phase === 'companion') {
         size *= .56;
         cy += size * .22;
         // Keep a readable silhouette in reduced motion, without banking or looping in space.
@@ -188,7 +243,7 @@
         angle = 0;
         if (!reduced) {
           const beat = phase * Math.PI / 3;
-          const push = clamp(1 - (cast.age - (cast.lastShot ?? 0)) / .32, 0, 1);
+          const push = clamp(1 - (cast.age - cast.lastShot) / .32, 0, 1);
           if (airborne) {
             const glide = cast.age * (drone ? 3.4 : 2.8);
             cy -= size * (.074 * Math.sin(glide) - (drone ? 0 : .035 * Math.cos(beat)));
@@ -199,13 +254,16 @@
           }
           cx += (flip ? -1 : 1) * size * .085 * Math.sin(Math.PI * push);
         }
-        opacity = .94 * Math.min(1, (1-u) * 18);
+        opacity = .94 * Math.min(1, cast.age / .16, (1-u) * 18);
+        if (moved < .12) opacity *= clamp(moved / .12, 0, 1);
       } else {
         frame = Math.min(3, Math.floor(u * 4));
         opacity = .53;
       }
     }
     if (state.readyAt !== null) opacity *= clamp((time - state.readyAt) / .09, 0, 1);
+    // The echoes a blink leaves behind go under the arriving body.
+    if (!impact && cast.blink) paintBlink(cast, sheet, size, flip, unit, tower, reduced || lite);
     if (size <= 0 || (!tower && (cx < -size || cx > W + size || cy < -size || cy > H + size))) return;
     const drawSprite = () => {
       ctx.save();
