@@ -5,7 +5,7 @@ CAP={1:0x3a2422,2:0x2b323c,3:0x33211d,4:0x3a3a44,6:0x55503f};LOOK={'sz115-RC-%d'
 def Z(n,**k):
     z=Zone('sz115-RC-%d'%n,look='sz115-RC-%d'%n,cap={'color':CAP[n],'plain':1},**k);z.d['hide']=['r99:tree','r117:scene'];return z
 D='assets/r1620/decal/';WARM='#ffc07a';COLD='#a9c4e8';BLUE='#5a8dff';RED='#ff4a36';GOLD='#ffd58a'
-def lamp(z,x,y,r=3.0,a=.17,c=WARM,lc=(1,.70,.40)): z.put('rf_hang_lamp',x,y);z.lamp(None,x,y,r,lc);z.glow(x+.05,y+.1,r*1.05,r*.86,c,a)
+def lamp(z,x,y,r=3.0,a=.17,c=WARM,lc=(1,.70,.40),art='rf_hang_lamp'): z.put(art,x,y);z.lamp(None,x,y,r,lc);z.glow(x+.05,y+.1,r*1.05,r*.86,c,a)
 def light(z,x,y,r=2.6,a=.28,c=WARM,lc=(1,.74,.44)): z.lamp(None,x,y,r,lc);z.glow(x,y,r*1.05,r*.82,c,a)
 def gal(z,S,near):
     """등받이 뒤가 벽에 묻히지 않게 .3칸 내어 놓는 관람석"""
@@ -21,7 +21,7 @@ def z1():
     # 첫 판: 입구 맞은편의 솟은 마루, 추락한 관람석
     S.wall('rc_slab0',(23.6,47),'n',maxd=3);fall(0,(7.4,47),'n');S.wall('rc_slab1',(3,50.4),'w',maxd=3);gal(z,S,(3,55.6))
     mat_(z,'wallcrater',16.4,56.6,5.2,4.6);mat_(z,'flatwindow',22.6,58.4,4,3);mat_(z,'flatwindow',9.6,62.0,4,3)
-    obj(z,'rc_dobokw_n',21.3,52.4);obj(z,'rc_dobokb_n',23.4,52.4);z.put('rc_chainstone0',25.3,56.0,up=34);z.put('rc_chainstone2',9.6,53.0,up=52)
+    obj(z,'rc_dobokw_n',21.3,52.4);obj(z,'rc_dobokb_n',23.4,52.4);z.put('rc_chainstone0',21.6,58.4,up=34);z.put('rc_chainstone2',9.6,53.0,up=52)
     # 가운데 판: 숨어 있던 이의 대기석
     S.wall('rc_slab1',(34.6,25),'n',maxd=3);fall(1,(43.4,25),'n');S.wall('rc_slab0',(51.4,25),'n',maxd=3);gal(z,S,(31,28));obj(z,'rc_waitbench_w',13.0,36.4)
     mat_(z,'flatwindow',49.6,38.6,4,3);mat_(z,'wallcrater',37.4,38.4,5.2,4.6);obj(z,'rc_dobokw_n',49.4,30.0);obj(z,'rc_dobokb_n',51.5,30.0);z.put('rc_chainstone1',53.0,34.8,up=40);z.put('rc_chainstone0',37.4,30.2,up=46)
@@ -29,7 +29,7 @@ def z1():
     S.wall('rc_slab0',(64.0,3),'n',maxd=3);fall(0,(70.6,3),'n');S.wall('rc_slab1',(75.6,3),'n',maxd=3);gal(z,S,(59,9.6))
     mat_(z,'twofaces',76.6,12.6,3.6,2.6);z.glow(76.6,12.6,2.5,1.9,BLUE,.42);z.lamp(None,76.6,12.6,2.4,(.45,.62,1.0));obj(z,'rc_bluejar',78.7,11.4)
     mat_(z,'flatwindow',65.6,14.6,4,3);z.put('rc_chainstone1',64.4,12.2,up=44);z.put('rc_chainstone2',79.8,9.4,up=36)
-    for x,y in((9.6,56.6),(20.0,55.4),(15.0,42.4),(22.4,34.6),(39.0,30.4),(48.0,31.8),(62.4,34.6),(71.0,24.4),(67.4,8.2),(76.4,7.6)): lamp(z,x,y,3.0,.17)
+    for x,y in((9.6,56.6),(20.0,55.4),(15.0,42.4),(22.4,34.6),(39.0,30.4),(48.0,31.8),(62.4,34.6),(71.0,24.4),(67.4,8.2),(76.4,7.6)): lamp(z,x,y,3.0,.17,art='rc_hang_dojo')
     z.edge(3.2,.55);z.d['dark']=0x060405;z.d['clue']='wood';return z
 def z2():
     """빗속 골목의 면들: 스물세 해 전 비 오는 밤이 세 면으로 갈라져 서 있다. 틈마다 푸른 물감이 번진다"""
@@ -60,12 +60,12 @@ def z3():
     mat_(z,'bookfold',22.0,10.9,2,9);mat_(z,'bookfold',12.6,23.6,2,9);mat_(z,'bookfold',12.4,9.6,2,9)
     # 앞방: 부상자를 기다리는 들것
     S.wall('rc_stretcher',(48,49.2),'w',maxd=2);S.wall('rc_stretcher',(48,53.2),'w',maxd=2);light(z,50.2,51.2,2.8,.24,'#dfe8ee',(.86,.92,1.0));S.wall('rc_mirror',(54.0,37),'n',maxd=2) if 0 else None
-    for x,y in((9.6,16.8),(24.6,14.0),(17.3,22.6),(26.2,26.0),(34.6,31.6),(43.4,41.0),(56.0,49.4)): lamp(z,x,y,3.0,.17)
+    for x,y in((9.6,16.8),(24.6,14.0),(17.3,22.6),(26.2,26.0),(34.6,31.6),(43.4,41.0),(56.0,49.4)): lamp(z,x,y,3.0,.17,art='rc_hang_court')
     z.edge(3.4,.58);z.d['dark']=0x060403;z.d['clue']='wood';return z
 def z4():
     """매달린 탑 샹들리에 계단: 내려갈수록 등은 늘고, 금박 의자 열여섯에서 나온 관은 한 사내의 심장으로 모인다"""
     z=Z(4);S=Slots(z)
-    def chand(k,x,y,up=64,a=.36): z.put('rc_chandelier%d'%k,x,y,up=up);z.glow(x+.1,y+.1,3.3,2.7,GOLD,a);z.lamp(None,x,y,3.2,(1,.80,.50))
+    def chand(k,x,y,up=64,a=.26): z.put('rc_chandelier%d'%k,x,y,up=up);z.glow(x+.1,y+.1,3.3,2.7,GOLD,a);z.lamp(None,x,y,3.2,(1,.80,.50))
     chand(1,9.4,43.2);chand(0,31.0,24.8);chand(1,40.0,25.2);chand(1,60.2,22.4)
     for k,x,y in((0,49.9,5.4),(1,62.4,5.6),(1,55.6,14.8),(0,66.2,11.6)): chand(k,x,y,70)
     z.put('rc_hangtower_n',20.3,41.7,up=104,sort=.6);z.put('rc_hangtower_w',27.4,23.4,up=100,sort=.6);light(z,20.4,42.3,2.2,.22,WARM);light(z,27.5,24.2,2.2,.22,WARM)
@@ -83,8 +83,8 @@ def z6():
     obj(z,'rc_paperthrone_n',17.4,4.75);z.glow(17.4,6.6,3.8,2.6,'#fff0cf',.36);z.lamp(None,17.4,6.6,3.4,(1,.92,.72))
     for k in range(16):
         a=math.radians(11.25+22.5*k);x,y=C+10.9*math.cos(a),C+10.6*math.sin(a);op=k==0;mat_(z,'exitdoor-open' if op else 'exitdoor',x,y,1.5,2.1)
-        if op: z.glow(x,y+.2,2.2,2.0,'#fff4d0',.46);z.lamp(None,x,y+.2,2.2,(1,.95,.78))
-    mat_(z,'contract',17.4,10.3,3.6,4.6);obj(z,'rc_papercrown',21.6,9.4)
+        if op: z.glow(x,y+.2,2.4,2.2,'#fff4d0',.50);z.lamp(None,x,y+.2,2.2,(1,.95,.78))
+    mat_(z,'contract',17.4,10.3,3.6,4.6);obj(z,'rc_papercrown',22.7,8.5)
     for k,x,y,up in(('n',24.9,8.0,44),('w',7.6,12.2,44),('n',9.6,26.0,50)): z.put('rc_tuberig_'+k,x,y,up=up,sort=.5)
     mat_(z,'receipt',11.3,20.6,1.9,4.0);z.put('rc_stamp',11.3,20.9,up=46);z.glow(11.3,21.0,1.8,1.5,RED,.26);z.lamp(None,11.3,21.0,1.9,(1,.42,.32))
     for k,a,x,y in((2,'n',12.2,5.7),(0,'n',22.9,5.6),(1,'w',5.6,9.9),(2,'w',4.4,16.6),(0,'w',5.4,23.0),(1,'n',26.6,8.9)): obj(z,'rc_gildshell%d_%s'%(k,a),x,y)

@@ -120,8 +120,8 @@ function twoHands(s){
 function find(scene){
  if(cur&&cur.group.parent===scene)return cur;
  if(cur){cur.mount.removeFromParent();cur=null;}
- if(scanWait-->0)return null;scanWait=20;
- for(const c of scene.children)if(c.name===GROUP&&!globalThis.__STORYWORLD_HERO_R1600__?.own?.(c)/* 새 몸(R1600)은 제 대검이 있다 */){if(!template){load();return null;}const s=build(c);if(s){cur=s;scanWait=0;}return cur;}
+ if(scanWait>0){scanWait--;return null;}// R1717: 붙이지 못한 몸만 20번 쉰다(예전엔 늘 쉬어서 최대 7장면 동안 맨손)
+ for(const c of scene.children)if(c.name===GROUP&&!globalThis.__STORYWORLD_HERO_R1600__?.own?.(c)/* 새 몸(R1600)은 제 대검이 있다 */){if(!template){load();return null;}const s=build(c);if(s)cur=s;else scanWait=20;return cur;}
  return null;
 }
 function step(scene){

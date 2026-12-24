@@ -72,10 +72,10 @@ def exitdoor(open_=False,W=1.5,H=2.1,name='exitdoor',seed=3):
     im,d,k=_aa(W,H);r=np.random.RandomState(seed);B=(92,138,206,255)
     def stroke(P,w):
         for j in range(5): o=r.uniform(-.018,.018,2);d.line([((a+o[0])*k,(b+o[1])*k) for a,b in P],fill=(B[0]+int(r.uniform(-16,16)),B[1]+int(r.uniform(-14,14)),B[2]+int(r.uniform(-20,16)),255 if j<3 else 170),width=int(w*k*r.uniform(.55,1)),joint='curve')
-    d.rectangle((.22*k,.20*k,(W-.22)*k,(H-.18)*k),fill=(24,34,58,235) if not open_ else (250,226,168,255))
+    d.rectangle((.22*k,.20*k,(W-.22)*k,(H-.18)*k),fill=(24,34,58,235) if not open_ else (255,240,200,255))
     if open_: d.polygon([(a*k,b*k) for a,b in((.22,.20),(.70,.36),(.70,H-.04),(.22,H-.18))],fill=(38,56,96,255));d.line([(.70*k,.36*k),(.70*k,(H-.04)*k)],fill=(16,22,40,255),width=int(.03*k))
-    stroke([(.20,H-.12),(.20,.18),(W-.20,.18),(W-.20,H-.12),(.20,H-.12)],.095)
-    if not open_: stroke([(.42,.44),(W-.42,.44),(W-.42,.98),(.42,.98),(.42,.44)],.038);stroke([(.42,1.22),(W-.42,1.22),(W-.42,H-.36),(.42,H-.36),(.42,1.22)],.038);d.ellipse(((W-.42)*k,1.04*k,(W-.31)*k,1.15*k),fill=(214,196,140,255))
+    O=[(.20,H-.12),(.20,.18),(W-.20,.18),(W-.20,H-.12),(.20,H-.12)];d.line([(a*k,b*k) for a,b in O],fill=(66,102,162,255),width=int(.100*k),joint='curve');d.line([((a-.018)*k,(b-.022)*k) for a,b in O],fill=(150,186,232,255),width=int(.020*k),joint='curve')   # 문틀: 한 줄 물감과 가는 빛
+    if not open_: d.line([(.50*k,.50*k),(.50*k,(H-.46)*k)],fill=(44,62,102,255),width=int(.030*k));d.line([((W-.50)*k,.50*k),((W-.50)*k,(H-.46)*k)],fill=(44,62,102,255),width=int(.030*k));d.ellipse(((W-.42)*k,1.04*k,(W-.31)*k,1.15*k),fill=(214,196,140,255))
     _out(im,W,H,name,seed)
 def contract(W=3.6,H=4.6,name='contract',seed=14):
     """모든 보상을 받을 자격이 나에게만 있다는 계약서: 굵은 인쇄 글줄, 금 테두리, 비어 있는 서명란"""

@@ -70,7 +70,7 @@
 
  // tint: [색, 섞는 방식] · shade: 곱하기로 어둡게 · fog: 안개 그라데이션 · parts: 떠다니는 입자 · floor: 바닥 무늬 · deco: 조형물 [종류, 수, 자리(wall=뒷벽 곁)]
  const THEMES={
-  rose:{tint:['rgba(200,90,130,.14)','soft-light'],shade:'rgba(40,20,36,.10)',fog:'radial-gradient(ellipse 90% 60% at 50% 115%,rgba(120,36,70,.30),rgba(0,0,0,0) 70%)',
+  rose:{tint:['rgba(200,90,130,.14)','color'],shade:'rgba(40,20,36,.10)',fog:'radial-gradient(ellipse 90% 60% at 50% 115%,rgba(120,36,70,.30),rgba(0,0,0,0) 70%)',
    parts:[['petal',22],['thread',8]],floor:['checker','petals','stitch'],deco:[['teacup',2],['needle',2],['spool',2],['doll',2],['frame',2,'wall']]},
   tower:{tint:['rgba(80,90,120,.12)','multiply'],shade:'rgba(10,12,20,.10)',fog:null,parts:[['dust',16]],floor:['number','scuff'],deco:[['window',3,'wall'],['sign',1,'wall']]},
   machine:{tint:['rgba(255,120,60,.08)','overlay'],shade:'rgba(36,46,64,.22)',fog:'linear-gradient(to top,rgba(80,64,56,.30),rgba(0,0,0,0) 48%)',
@@ -353,8 +353,9 @@
  let host=null,cv=null,parts=[],last=null,cur=null,banner=null,pendingBanner=null,pendingFx=null,fx=null,lastEra=null,lastYear=null,lastFloor=null,lastFloorZone=null,ac=null,tilted=null;
  function stageEl(){return typeof document!=='undefined'?document.getElementById('stage'):null;}
  function ensureHost(){if(host?.isConnected)return host;const s=stageEl();if(!s)return null;host=document.createElement('div');host.id='moodR123';host.setAttribute('aria-hidden','true');
-  host.style.cssText='position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden;display:none';
-  host.innerHTML='<div data-m="shade" style="position:absolute;inset:0;mix-blend-mode:multiply"></div><div data-m="tint" style="position:absolute;inset:0"></div><div data-m="fog" style="position:absolute;inset:0"></div><div data-m="narrow" style="position:absolute;inset:0"></div><canvas data-m="cv" style="position:absolute;inset:0;width:100%;height:100%"></canvas>';
+  // R1790: 묶음에 z-index 를 주면 안쪽 곱하기·부드러운 빛 겹이 묶음 안에 갇혀 장면과 못 섞이고 반투명 물감처럼 덮는다(검정이 떠서 뿌예짐). 높이는 겹마다 준다.
+  host.style.cssText='position:absolute;inset:0;pointer-events:none;overflow:hidden;display:none';
+  host.innerHTML='<div data-m="shade" style="z-index:2;position:absolute;inset:0;mix-blend-mode:multiply"></div><div data-m="tint" style="z-index:2;position:absolute;inset:0"></div><div data-m="fog" style="z-index:2;position:absolute;inset:0"></div><div data-m="narrow" style="z-index:2;position:absolute;inset:0"></div><canvas data-m="cv" style="z-index:2;position:absolute;inset:0;width:100%;height:100%"></canvas>';
   if(getComputedStyle(s).position==='static')s.style.position='relative';s.appendChild(host);cv=host.querySelector('canvas');return host;}
  const part=n=>host?.querySelector('[data-m="'+n+'"]');
  // R124: 화면 색을 통째로 바꾸는 분위기(흑과 백의 흑백)는 투명한 바깥까지 물들지 않게 R114 필터 사슬에 붙인다(cinema-r114 가 읽음).

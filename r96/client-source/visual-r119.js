@@ -45,7 +45,9 @@
    e.img.onload=()=>{e.state='ready';for(const kk of e.keys){const r=typeof imageCache!=='undefined'?imageCache.get(kk):null;if(r)applyArt(r,e);}};e.img.onerror=()=>{e.state='failed';};
    art.set(to,e);e.img.src=typeof urlFor==='function'?urlFor(to):to;}if(k)e.keys.add(k);return e;}
  function applyArt(r,e){if(!r||r.image===e.img)return;if(!r.r119Original)r.r119Original=r.image;r.image=e.img;if(typeof imageCrop==='function'){r.r119Crop=r.crop;r.crop=imageCrop(e.img);}stats.swaps=(stats.swaps||0)+1;}
- const swapTo=k=>swap128(k)||(prefs.heroArt?SWAP[k]:null);
+ // R1716 렉: 답은 주소와 설정(gunnerSheet·heroArt)으로만 정해지므로 처음 보는 주소만 규칙에 맞춰 보고 기억한다. 설정이 바뀌면 모두 잊는다.
+ const swapPaths=new Map(),SWAP_PATHS=4096;
+ const swapTo=k=>{let to=swapPaths.get(k);if(to===undefined){to=swap128(k)||(prefs.heroArt?SWAP[k]:null)||null;if(swapPaths.size>=SWAP_PATHS)swapPaths.clear();swapPaths.set(k,to);}return to;};
  if(typeof readyImage==='function'&&typeof imageCache!=='undefined'){const readyBase=readyImage;readyImage=function(path,...rest){const row=readyBase.apply(this,arguments);
   try{if(row?.image){const k=typeof cleanPath==='function'?cleanPath(path):String(path).replace(/^\.\//,''),to=swapTo(k);
     if(to){const e=wantArt(to,k);swapState.set(k,e.state==='ready'?'swapped':e.state);if(e.state==='ready')applyArt(row,e);}}}catch(_){}
@@ -249,9 +251,9 @@ const perHeroR720=o=>{if(typeof Proxy!=='function'||typeof WeakMap!=='function')
  if(typeof addEventListener==='function')addEventListener('keydown',ev=>{try{if(ev.key!=='Escape'||ev.repeat)return;const t=ev.target;if(t&&(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||t.isContentEditable))return;
   const btn=[...document.querySelectorAll('button.close')].reverse().find(b=>b.offsetParent!==null&&!b.disabled);if(!btn)return;
   ev.preventDefault();ev.stopImmediatePropagation();btn.click();stats.escCloses=(stats.escCloses||0)+1;}catch(_){}},true);
- function set(p={}){if(typeof p.gunnerSheet==='boolean')prefs.gunnerSheet=p.gunnerSheet;if(typeof p.gunnerHit==='boolean')prefs.gunnerHit=p.gunnerHit;if(typeof p.walkCycle==='boolean')prefs.walkCycle=p.walkCycle;if(typeof p.earlyGrace==='boolean')prefs.earlyGrace=p.earlyGrace;if(typeof p.heroBlood==='boolean')prefs.heroBlood=p.heroBlood;if(typeof p.heroFit==='boolean')prefs.heroFit=p.heroFit;if(typeof p.angelArt==='boolean')prefs.angelArt=p.angelArt;if(typeof p.heroArt==='boolean')prefs.heroArt=p.heroArt;if(typeof p.seeThrough==='boolean')prefs.seeThrough=p.seeThrough;try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return{...prefs};}
+ function set(p={}){swapPaths.clear();if(typeof p.gunnerSheet==='boolean')prefs.gunnerSheet=p.gunnerSheet;if(typeof p.gunnerHit==='boolean')prefs.gunnerHit=p.gunnerHit;if(typeof p.walkCycle==='boolean')prefs.walkCycle=p.walkCycle;if(typeof p.earlyGrace==='boolean')prefs.earlyGrace=p.earlyGrace;if(typeof p.heroBlood==='boolean')prefs.heroBlood=p.heroBlood;if(typeof p.heroFit==='boolean')prefs.heroFit=p.heroFit;if(typeof p.angelArt==='boolean')prefs.angelArt=p.angelArt;if(typeof p.heroArt==='boolean')prefs.heroArt=p.heroArt;if(typeof p.seeThrough==='boolean')prefs.seeThrough=p.seeThrough;try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return{...prefs};}
  // R1050c: 걷기 꼬리 0.15초. 공격 중인데 엔진이 '걷는 중 아님'이면 몹·동료에게 밀린 것 → 걷기 그림이 공격을 덮지 않는다(R1050b 환도와 같은 규칙).
  //  공격이 없을 때의 표시 없는 이동(반자동 비켜서기, R134)은 그대로 걷기.
  function walkTailR1050c(dt,over,atk,mv){if(!(dt<.15)||over)return false;if(+atk>0&&mv===false)return false;return true;}
- window.__STORYWORLD_VISUAL_R119__=Object.freeze({revision:'R119-visual-1',nativeMin:NATIVE_MIN,min:MIN,remap,prefs:()=>({...prefs}),set,swap:SWAP,swap128,ownWalk,sheetFor,inspect:()=>({prefs:{...prefs},stats:{...stats},swapState:Object.fromEntries(swapState),fitState:Object.fromEntries(fitState),lastError,collisionChanged:false})});
+ window.__STORYWORLD_VISUAL_R119__=Object.freeze({revision:'R119-visual-1',nativeMin:NATIVE_MIN,min:MIN,remap,prefs:()=>({...prefs}),set,swap:SWAP,swap128,ownWalk,sheetFor,inspect:()=>({prefs:{...prefs},stats:{...stats},swapPaths:swapPaths.size,swapState:Object.fromEntries(swapState),fitState:Object.fromEntries(fitState),lastError,collisionChanged:false})});
 })();
