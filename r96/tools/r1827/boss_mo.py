@@ -181,11 +181,11 @@ def atk1(v):
         a=wind(a,'S')
         b=[(c1,dict(x=-.12,y=FL+.045,hips=5,chest=7,head=-6,sk=5,armN=12,sleN=12,E=-.05,zg=0,cl=.3,armF=-26,foreF=-14,wpn=-8,br=.5)),
            (.80,dict(x=-.03,y=FL+.02,hips=1,chest=2,head=0,sk=1,armN=25,sleN=24,handN=6,E=.20,zg=20,cl=-.6,armF=-18,foreF=-10,wpn=-4,br=.2)),
-           (.835,dict(x=.045,y=FL-.005,hips=-2,chest=-2,head=6,sk=-3,armN=31,sleN=30,handN=5,E=.63,zg=14,cl=-1.,armF=-12,foreF=-6,br=.0)),
-           (HIT,dict(x=.085,y=FL-.02,hips=-3,chest=-4,head=9,sk=-5,armN=31,sleN=32,handN=4,E=.825,zg=9,cl=-.75,armF=-9,foreF=-4,wpn=4,br=-.1)),
-           (.895,dict(x=.10,y=FL-.025,hips=-4,chest=-5,head=10,sk=-6,armN=31,sleN=32,handN=-2,E=.86,zg=8,cl=.75,armF=-8,foreF=-3,wpn=5,br=-.15)),
-           (1.05,dict(x=.10,y=FL-.03,hips=-4,chest=-5,head=8,sk=-5,armN=30,sleN=31,handN=-5,E=.85,zg=9.5,cl=1.,armF=-9,foreF=-4,wpn=4,br=-.1)),
-           (1.11,dict(x=.055,y=FL-.015,hips=-1,chest=-1,head=2,sk=0,armN=29,sleN=25,handN=-14,E=.63,zg=13,cl=1.,armF=-13,foreF=-8,br=.25)),(1.165,dict(x=.045,y=FL-.015,hips=-1,chest=-1,head=3,sk=1,armN=28,sleN=23,handN=-18,E=.60,zg=15,cl=1.,armF=-13,foreF=-8,br=.2)),
+           (.835,dict(x=.045,y=FL-.005,hips=-2,chest=-2,head=6,sk=-3,armN=28,sleN=26,handN=5,E=.52,zg=14,cl=-1.,armF=-12,foreF=-6,br=.0)),
+           (HIT,dict(x=.085,y=FL-.02,hips=-3,chest=-4,head=9,sk=-5,armN=30,sleN=30,handN=4,E=.74,zg=9,cl=-.75,armF=-9,foreF=-4,wpn=4,br=-.1)),
+           (.895,dict(x=.10,y=FL-.025,hips=-4,chest=-5,head=10,sk=-6,armN=30,sleN=30,handN=-4,E=.77,zg=8,cl=.75,armF=-8,foreF=-3,wpn=5,br=-.15)),
+           (1.05,dict(x=.10,y=FL-.03,hips=-4,chest=-5,head=8,sk=-5,armN=29.5,sleN=29,handN=-6,E=.76,zg=9.5,cl=1.,armF=-9,foreF=-4,wpn=4,br=-.1)),
+           (1.11,dict(x=.055,y=FL-.015,hips=-1,chest=-1,head=2,sk=0,armN=25,sleN=21,handN=-10,E=.56,zg=13,cl=1.,armF=-13,foreF=-8,br=.25)),(1.165,dict(x=.045,y=FL-.015,hips=-1,chest=-1,head=3,sk=1,armN=25,sleN=20,handN=-14,E=.54,zg=15,cl=1.,armF=-13,foreF=-8,br=.2)),
            (1.225,dict(x=.005,y=FL,hips=1,chest=2,head=-3,sk=3,armN=27,sleN=17,handN=-20,E=.36,zg=18,cl=1.,armF=-17,foreF=-10,br=.45)),(1.28,dict(x=-.005,y=FL,hips=1,chest=2,head=-2,sk=3,armN=26,sleN=15,handN=-20,E=.33,zg=19,cl=1.,armF=-17,foreF=-10,br=.4)),
            (1.36,dict(x=-.05,y=FL+.02,hips=4,chest=5,head=-7,sk=5,armN=22,sleN=8,handN=-10,E=.06,zg=6,cl=1.,armF=-22,foreF=-12,br=.6)),(out,dict(x=-.075,y=FL+.03,hips=5,chest=6,head=-8,sk=5,armN=14,sleN=4,handN=-6,E=-.03,zg=0,cl=.9,armF=-24,foreF=-13,br=.65))]
         c=[(out,dict(x=-.08,y=FL-.03,hips=0,chest=-3,head=-5,head_t=(-.02,-.03),sk=4,armN=-18,sleN=4,E=-.12,cl=1.,armF=-4,foreF=-4,wpn=-3,br=.6)),(1.60,dict(x=-.02,y=FL+.01,hips=-1,chest=-2,head=-5,sk=1,armN=-6,sleN=-3,E=-.02,cl=.9,armF=-4,foreF=-3,br=.3)),(T,{})]
@@ -197,9 +197,9 @@ def atk1(v):
            (c1,dict(y=FL-.13,x=-.0,chest=1,head=-2,head_t=(0,-.15),armN=-16,sleN=12,E=-.12,armF=-18,foreF=118,wpn=-98,br=.6,cl=.5))]
         a=wind(a,'F')
         b=[(c1,dict(y=FL+.10,x=-.02,chest=2,head=2,head_t=(0,.05),armN=-9,sleN=-8,E=-.14,cl=.3,armF=6,foreF=5,br=.5)),(.80,dict(y=FL+.05,x=-.01,chest=1,head=1,head_t=(0,.01),armN=-3,sleN=-3,E=-.02,zg=7,cl=-.6,armF=2,br=.2)),
-           (.835,dict(y=FL+.0,chest=0,head=0,head_t=(0,-.02),armN=1,sleN=1,E=.14,zg=4,cl=-1.,br=0)),(HIT,dict(y=FL-.02,chest=-1,head=-1,head_t=(0,-.035),armN=2,sleN=2,handN=2,E=.235,zg=5,cl=-.8,armF=-3,foreF=-2,br=-.1)),
-           (.895,dict(y=FL-.025,chest=-1,head=-1,head_t=(0,-.04),armN=2,sleN=2,handN=-2,E=.25,zg=5,cl=.7,armF=-4,foreF=-2,br=-.15)),(1.05,dict(y=FL-.03,chest=-1,head=-1,head_t=(0,-.04),armN=2,sleN=2,handN=-3,E=.245,zg=6,cl=1.,armF=-4,foreF=-2,br=-.1)),
-           (1.11,dict(y=FL-.01,chest=0,head=1,head_t=(0,-.02),armN=-3,sleN=-4,handN=8,E=.17,zg=9,cl=1.,br=.25)),(1.17,dict(y=FL-.01,chest=0,head=1,head_t=(0,-.02),armN=-3,sleN=-4,handN=9,E=.16,zg=10,cl=1.,br=.2)),(1.24,dict(y=FL+.02,chest=1,head=2,head_t=(0,0),armN=-7,sleN=-6,handN=8,E=.05,zg=7,cl=1.,armF=4,br=.45)),(1.36,dict(y=FL+.05,chest=1,head=2,head_t=(0,.02),armN=-9,sleN=-6,handN=4,E=-.05,cl=1.,armF=5,br=.6)),(out,dict(y=FL+.07,chest=1,head=2,head_t=(0,.04),armN=-10,sleN=-6,E=-.09,cl=.9,armF=6,foreF=4,br=.65))]
+           (.835,dict(y=FL+.07,chest=2,head=1,head_t=(0,.01),armN=9,sleN=5,E=.16,zg=4,cl=-1.,br=0)),(HIT,dict(y=FL+.07,chest=2,head=1,head_t=(0,.01),armN=14,sleN=8,handN=2,E=.26,zg=5,cl=-.8,armF=-3,foreF=-2,br=-.1)),
+           (.895,dict(y=FL+.065,chest=2,head=1,head_t=(0,.01),armN=15,sleN=8,handN=-2,E=.275,zg=5,cl=.7,armF=-4,foreF=-2,br=-.15)),(1.05,dict(y=FL+.06,chest=2,head=1,head_t=(0,.01),armN=14,sleN=8,handN=-3,E=.27,zg=6,cl=1.,armF=-4,foreF=-2,br=-.1)),
+           (1.11,dict(y=FL+.06,chest=2,head=1,head_t=(0,.01),armN=6,sleN=0,handN=8,E=.17,zg=9,cl=1.,br=.25)),(1.17,dict(y=FL+.06,chest=2,head=1,head_t=(0,.01),armN=5,sleN=0,handN=9,E=.16,zg=10,cl=1.,br=.2)),(1.24,dict(y=FL+.02,chest=1,head=2,head_t=(0,0),armN=-7,sleN=-6,handN=8,E=.05,zg=7,cl=1.,armF=4,br=.45)),(1.36,dict(y=FL+.05,chest=1,head=2,head_t=(0,.02),armN=-9,sleN=-6,handN=4,E=-.05,cl=1.,armF=5,br=.6)),(out,dict(y=FL+.07,chest=1,head=2,head_t=(0,.04),armN=-10,sleN=-6,E=-.09,cl=.9,armF=6,foreF=4,br=.65))]
         c=[(out,dict(y=FL-.10,chest=1,head=-3,head_t=(0,-.10),armN=-18,sleN=8,E=-.12,cl=1.,armF=-18,foreF=118,wpn=-98,br=.6)),(1.64,dict(y=FL-.01,head=-1,head_t=(0,-.03),armN=-6,sleN=1,E=-.02,cl=.9,armF=-5,foreF=34,wpn=-26,br=.3)),(T,{})]
         g_=[(0,'F',VIS['F']),(c1,'SG',VIS['SG']),(out,'F',VIS['F'])];return T,g_,play([a,b,c],ex,g_),dict(snap=.72,hit=HIT)
     a=[(0,{}),(.13,dict(y=FL+.035,chest=-1,head=-2,head_t=(0,.02),armN=6,sleN=5,armF=-4,foreF=-3,br=.9,cl=-.5)),(.36,dict(y=FL-.05,chest=-2,head=3,head_t=(0,-.05),armN=-10,sleN=-26,E=-.12,armF=-9,foreF=-7,wpn=-5,br=.55,cl=.6)),
@@ -220,9 +220,9 @@ def atk2(v):
            (.42,dict(x=-.06,y=FL+.12,hips=4,chest=8,head=11,sk=5,armN=-20,sleN=-14,handN=6,armF=128,foreF=24,wpn=26,br=1.,cl=-.6)),(.66,dict(x=-.085,y=FL+.14,hips=5,chest=10,head=13,sk=6,armN=-24,sleN=-16,handN=8,armF=140,foreF=26,wpn=34,br=1.06,cl=-.7)),
            (c1,dict(x=-.03,y=FL+.10,hips=0,chest=2,head=2,sk=3,armN=-14,sleN=-8,armF=112,foreF=6,wpn=6,br=.6,cl=-.2))]
         b=[(c1,dict(x=-.09,y=FL+.15,hips=6,chest=9,head=-3,sk=6,armN=-14,sleN=-10,armF=92,foreF=30,wpn=62,Ep=.10,pc=26,br=.5,cl=-.3)),(.815,dict(x=.0,y=FL+.07,hips=1,chest=2,head=2,sk=0,armN=-20,sleN=-12,armF=66,foreF=26,wpn=52,Ep=.42,pc=20,br=.2,cl=-.4)),
-           (HIT,dict(x=.09,y=FL-.015,hips=-3,chest=-4,head=7,sk=-4,armN=-28,sleN=-16,handN=-6,armF=38,foreF=14,wpn=40,Ep=.58,pc=4,pw=(3,0),br=-.1,cl=-.6)),(.895,dict(x=.115,y=FL-.045,hips=-5,chest=-6,head=9,sk=-6,armN=-30,sleN=-17,handN=-7,armF=25,foreF=8,wpn=32,Ep=.80,pc=8,pw=(7,1.3),br=-.15,cl=-.6)),
-           (.93,dict(x=.12,y=FL-.05,hips=-5,chest=-7,head=9,sk=-6,armN=-30,sleN=-17,handN=-7,armF=13,foreF=1,wpn=28,Ep=.90,pc=15,pw=(9,2.4),br=-.15,cl=-.6)),
-           (1.04,dict(x=.115,y=FL-.05,hips=-5,chest=-7,head=8,sk=-5,armN=-29,sleN=-17,handN=-6,armF=11,foreF=0,wpn=26,Ep=.89,pc=16,pw=(6,4.4),br=-.1,cl=-.4)),(1.18,dict(x=.085,y=FL-.035,hips=-3,chest=-5,head=4,sk=-3,armN=-22,sleN=-12,armF=7,foreF=0,wpn=20,Ep=.70,pc=10,pw=(6,7.4),br=.2,cl=0)),
+           (HIT,dict(x=.09,y=FL-.015,hips=-3,chest=-4,head=7,sk=-4,armN=-28,sleN=-16,handN=-6,armF=38,foreF=14,wpn=40,Ep=.58,pc=4,pw=(3,0),br=-.1,cl=-.6)),(.895,dict(x=.115,y=FL-.045,hips=-5,chest=-6,head=9,sk=-6,armN=-30,sleN=-17,handN=-7,armF=29,foreF=8,wpn=24,Ep=.86,pc=5,pw=(6,1.3),br=-.15,cl=-.6)),
+           (.93,dict(x=.12,y=FL-.05,hips=-5,chest=-7,head=9,sk=-6,armN=-30,sleN=-17,handN=-7,armF=24,foreF=5,wpn=20,Ep=.94,pc=6,pw=(7,2.4),br=-.15,cl=-.6)),
+           (1.04,dict(x=.115,y=FL-.05,hips=-5,chest=-7,head=8,sk=-5,armN=-29,sleN=-17,handN=-6,armF=22,foreF=4,wpn=18,Ep=.93,pc=8,pw=(6,4.4),br=-.1,cl=-.4)),(1.18,dict(x=.085,y=FL-.035,hips=-3,chest=-5,head=4,sk=-3,armN=-22,sleN=-12,armF=11,foreF=0,wpn=18,Ep=.72,pc=10,pw=(6,7.4),br=.2,cl=0)),
            (1.36,dict(x=.03,y=FL-.0,hips=0,chest=0,head=-2,sk=1,armN=-12,sleN=-6,armF=0,foreF=-3,wpn=6,Ep=.32,pc=2,pw=(4,10),br=.5,cl=.3)),(out,dict(x=-.03,y=FL+.03,hips=3,chest=5,head=-6,sk=3,armN=-8,sleN=-3,armF=-14,foreF=-8,wpn=0,Ep=.06,pc=-4,br=.6,cl=.4))]
         c=[(out,dict(x=-.03,y=FL-.05,hips=-4,chest=-7,head=-9,sk=-1,armN=2,sleN=1,armF=9,foreF=6,wpn=5,br=.6,cl=.3)),(1.72,dict(y=FL+.015,hips=0,chest=1,head=-1,armN=-3,sleN=-2,armF=-2,foreF=-1,br=.3)),(T,{})]
         g_=[(0,'S',VIS['S']),(c1,'SA',[3,8]),(out,'S',VIS['S'])];return T,g_,play([a,b,c],ex,g_),dict(snap=.72,hit=HIT)

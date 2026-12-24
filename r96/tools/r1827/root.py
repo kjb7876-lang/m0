@@ -46,7 +46,8 @@ SC=dict(KB=.74,S=.92,F=.88,SR=.74,SA=.84,SG=.82,B=.80,K=.74,L=1.,P=.96)
 def scale(n):
     p,v=n.rsplit('_',1);return float(os.environ.get('ATS','.94'))*SC[v]*(1.14 if p in('head','handN','foreN','hndF') else .84 if p in('capN','capF') else .94 if p=='body' else 1.)
 def lift(im,g=.97,top=1.35,sh=.5,mul=.88):      # 게임 안에서 2D 와 같은 밝기로(lum.py 로 잰 값: g=.90, mul=1 이면 2D 보다 22% 밝았다)
-    c=im[...,:3].astype(np.float32);b=cv2.GaussianBlur(c,(0,0),1.2);c=np.clip(c+(c-b)*sh,0,255)/255;L=np.maximum(c@np.array([.30,.59,.11],np.float32),1e-3);k=np.minimum(L**(g-1),top);k=1+(k-1)*np.clip((L-.04)/.08,0,1);c=c*k[...,None]*mul;o=im.copy();o[...,:3]=np.clip(c*255+.5,0,255).astype(im.dtype);return o
+    c=im[...,:3].astype(np.float32);b=cv2.GaussianBlur(c,(0,0),1.2);c=np.clip(c+(c-b)*sh,0,255)/255;L=np.maximum(c@np.array([.30,.59,.11],np.float32),1e-3);k=np.minimum(L**(g-1),top);k=1+(k-1)*np.clip((L-.04)/.08,0,1);c=c*k[...,None]*mul;L=np.maximum(c@np.array([.30,.59,.11],np.float32),1e-3);wm=np.clip((cv2.GaussianBlur(c[...,0]-c[...,2],(0,0),1.)-.03)/.07,0,1);c=c*(1+(.27+.20*wm)*np.clip((.62-L)/.34,0,1))[...,None]   # 심사(8.30): 게임 크기에서 검정 한 톤으로 뭉침 → 어두운 쪽 1.27배, 갈색 앞섶과 금사슬 1.47배, 뼈손은 그대로
+    o=im.copy();o[...,:3]=np.clip(c*255+.5,0,255).astype(im.dtype);return o
 C.put(D,scale);at.pack();H_=int(math.ceil((at.used+4)/64)*64);at.im=at.im[:H_];at.H=H_;at.im=lift(at.im);print('atlas',at.W,at.H,flush=True)
 def P(n,v,z,W,src=None,**k):
     sv=src or v;q=f'{n}_{sv}'
