@@ -1335,6 +1335,8 @@ jobs:
           node r96/qa/r1788/r1788-form-color-cpu-check.cjs
           node r96/qa/r1788/r1788-once-cpu-check.cjs
           node r96/qa/r1789/r1789-cpu-check.cjs
+          node r96/qa/r2180/r2180-cpu-check.cjs
+          python3 r96/qa/r2180/r2180-asset-check.py
       - name: R1790 mood overlays blend with the scene instead of veiling it CPU check
         run: node r96/qa/r1790/r1790-cpu-check.cjs
       - name: R1725 target name placement always ends (page freeze) CPU check

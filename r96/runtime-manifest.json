@@ -40773,6 +40773,11 @@
       "sha256": "40f73fefce0d79eaad2f83d1419ed9d4768326f444b13b2e801c7cd0ba47f95a"
     },
     {
+      "path": "assets/r2180/foot-ring.webp",
+      "bytes": 10886,
+      "sha256": "cb6b69546ace43fbff8c32914bc4bf9b2f81ec04bc80b2dcde8c6e64b6839014"
+    },
+    {
       "path": "assets/r223/mobs/ash-mason.webp",
       "bytes": 78056,
       "sha256": "f8857a13e05138ae6805687b4cc4d8abc3a1e4a92144e969acc2b3ce6d10c454"
@@ -92349,8 +92354,8 @@
     },
     {
       "path": "dots-status-r1153.js",
-      "bytes": 17211,
-      "sha256": "9737bedaa6821688cdde163d61bc38a925272033be414098912e62d596f61dc5"
+      "bytes": 18925,
+      "sha256": "2268b540182537d5368df60184dc3ef9568857a1c47ae4affa3fc3daa8f8ede9"
     },
     {
       "path": "draw-balance-r1329d.js",
@@ -92834,8 +92839,8 @@
     },
     {
       "path": "hero-defense-r720.js",
-      "bytes": 90448,
-      "sha256": "d55dae2dec7d3edd372d352c7608ec824b63d3edb529a40248fecac57e241530"
+      "bytes": 90630,
+      "sha256": "59f52acf1193be1fd793584fd19cbd7e55cddc6d194e329880313d35bae98df3"
     },
     {
       "path": "hero-dots-fx-r1041.js",
@@ -93444,8 +93449,8 @@
     },
     {
       "path": "michaela-flashguard-r1267.js",
-      "bytes": 22317,
-      "sha256": "91619037532f54a9305d32f682b35642a5e8c6646566517c998864365289db79"
+      "bytes": 23362,
+      "sha256": "519e59914f24677cbd512b124a98d76c056ddc763555f9dec95a017f12634357"
     },
     {
       "path": "michaela-genesis-r563.js",
@@ -95483,8 +95488,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 19096,
-  "totalBytes": 2588177409,
+  "fileCount": 19097,
+  "totalBytes": 2588191236,
   "webHTMLSha256": "9926b08fd13c533208e167b373a2a16e31b74143214a7f1378db1bddba9b9247",
   "largest": [
     {
