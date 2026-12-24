@@ -277,17 +277,17 @@ def moon(j,W=7.2,k=38,seed=121):
         a,l=r.uniform(0,6.28),r.uniform(2.85,3.45);s_=r.uniform(.035,.10);d=np.abs(X-l*math.cos(a))**.6+np.abs(Y-l*math.sin(a))**.6;m=np.clip((s_**.6*1.5-d)/.12,0,1);rgb=rgb*(1-m[...,None])+np.array((232,222,176),'f4')*m[...,None];al=np.maximum(al,m*.95)
     save(np.clip(rgb,0,255),np.clip(al,0,1),'xb_moon%d'%j)
 ALLX.update({'moon%d'%j:(lambda j=j:moon(j)) for j in range(7)})
-def homesteps(d=8.0,name='xb_homesteps',k=46,seed=131):
-    """집으로 돌아간 여섯 사람의 발자국(이어 붙인다): 군화·아이 맨발·구두·운동화·실내화·지팡이 짚은 걸음. 모두 빛 쪽(위)을 향한다"""
-    S=d*Z2;W=5.4;w,h,x,q=strip(S,W,k);S2=3;K2=k*S2;im=Image.new('RGBA',(w*S2,h*S2),(0,0,0,0));D=ImageDraw.Draw(im);r=np.random.RandomState(seed);n=pn(w,h,14,seed+1)
-    for j,(b,sz,st,sp,c,heel) in enumerate(((-2.15,1.18,.95,.20,(86,72,58),0),(-1.30,.66,.56,.13,(120,92,72),0),(-.45,.86,.74,.14,(96,74,70),1),(.45,1.04,.86,.17,(78,80,86),0),(1.30,.92,.70,.16,(112,98,78),0),(2.10,1.0,.80,.17,(84,76,66),0))):
+def homesteps(d=8.0,name='xb_homesteps',k=46,seed=131,TR=((-1.55,1.45,1.26,.21,(74,60,48),0,.42,.3),(.10,.86,.80,.15,(104,78,60),0,.34,2.6),(1.60,1.18,1.13,.17,(80,64,62),1,.38,4.5))):
+    """집으로 돌아간 이들의 발자국(이어 붙인다): 군화와 아이 맨발과 구두가 저마다 비틀거리며 빛 쪽(위)으로 간다. 어떤 걸음은 옅다"""
+    S=d*Z2;W=5.4;w,h,x,q=strip(S,W,k);S2=3;K2=k*S2;im=Image.new('RGBA',(w*S2,h*S2),(0,0,0,0));D=ImageDraw.Draw(im);r=np.random.RandomState(seed);n=pn(w,h,30,seed+1)
+    for b,sz,st,sp,c,heel,am,ph in TR:
         m=2*round(S/st/2);st=S/m;off=r.uniform(.2,.8)*st
         for i in range(m):
-            a=(off+i*st)%S;g=1 if i%2 else -1
-            for a_ in(a,a-S,a+S):
-                if -.6<a_<S+.6: _sole(D,K2,a_,W/2+b+g*sp+.05*math.sin(a/S*6.2832+j),math.pi+r.uniform(-.05,.05)*(a_==a),sz,(*c,230),heel,g)
-            if j==5 and i%2: D.ellipse([(a-.07)*K2,(W/2+b+.52-.07)*K2,(a+.07)*K2,(W/2+b+.52+.07)*K2],fill=(*c,230))
-    a=np.asarray(im.resize((w,h),Image.LANCZOS)).astype('f4');diag(a[...,:3],a[...,3]/255*(.40+.42*n),(S+W)/Z2 if 0 else d+W/Z2+.2,name,k)
-ALLX.update({'homesteps':homesteps})
+            a=(off+i*st)%S;g=1 if i%2 else -1;y=am*math.sin(a/S*6.2832+ph)+.4*am*math.sin(a/S*12.566+ph*2);dy=(am*math.cos(a/S*6.2832+ph)+.8*am*math.cos(a/S*12.566+ph*2))*6.2832/S;t=math.pi+math.atan(dy);al=int(r.choice((235,235,180,110)))
+            for a_ in(a-S,a,a+S):
+                if -.6<a_<S+.6: _sole(D,K2,a_,W/2+b+y+g*sp,t,sz,(*c,al),heel,g)
+    a=np.asarray(im.resize((w,h),Image.LANCZOS)).astype('f4');diag(a[...,:3],a[...,3]/255*(.62+.40*n),d+W/Z2+.2,name,k)
+def homesteps1(): homesteps(name='xb_homesteps1',seed=137,TR=((-1.30,1.20,1.08,.18,(76,78,84),0,.40,1.9),(.55,1.02,.94,.17,(98,86,72),0,.46,.2),(1.85,.80,.74,.14,(110,84,66),0,.22,3.4)))
+ALLX.update({'homesteps':homesteps,'homesteps1':homesteps1})
 if __name__=='__main__':
     for n in(sys.argv[1:] or ALLX): ALLX[n]()

@@ -36444,8 +36444,13 @@
     },
     {
       "path": "assets/r1620/decal/xb_homesteps.webp",
-      "bytes": 21718,
-      "sha256": "a561294d86ca5e433f1790cc26425f2940fae67d886f1508ca95a7612932d3f7"
+      "bytes": 9924,
+      "sha256": "6f42b7cf1085b5b72f2e1cbc40a76889b02e75ab10196d4c89d43a23665bd7e0"
+    },
+    {
+      "path": "assets/r1620/decal/xb_homesteps1.webp",
+      "bytes": 10778,
+      "sha256": "6bdac5371ceb99dfb0f985ca5f6198e38ac644f8132cffae29165945f6e06635"
     },
     {
       "path": "assets/r1620/decal/xb_lightroad.webp",
@@ -93834,8 +93839,8 @@
     },
     {
       "path": "samong-set-r1637-pathsb.js",
-      "bytes": 49333,
-      "sha256": "4524da44970ea6e54266b958cd055215f4b57cdba7f07240664d56b389719b25"
+      "bytes": 50290,
+      "sha256": "944429f6b87676029a4698157b515ccf00200d98975825eb84a4a8731305bd08"
     },
     {
       "path": "samong-shades-r200.js",
@@ -94713,8 +94718,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18942,
-  "totalBytes": 2542417672,
+  "fileCount": 18943,
+  "totalBytes": 2542417613,
   "webHTMLSha256": "6c52ff1b9787f5bc57454a46586bb78ba7ab84b25483d8b22ec78e68afae184b",
   "largest": [
     {

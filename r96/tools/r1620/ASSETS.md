@@ -248,7 +248,7 @@
 | assets/r1620/decal/s2_doormat.webp | 바닥 깔개 | 280×114, 2,360 B | 552e93404e8476b0 | S02-1 |
 | assets/r1620/decal/s2_drip.webp | 바닥 깔개 | 135×104, 1,896 B | c6c0a8b62592b3e8 | S02-6 |
 | assets/r1620/decal/s2_keepright.webp | 바닥 깔개 | 260×93, 4,862 B | 13425b938c450847 | S02-2 |
-| assets/r1620/decal/s2_moonpatch.webp | 바닥 깔개 | 187×239, 8,102 B | f1ec083fee4b2f25 | M-D, S02-1, S02-2, S02-3, S02-4, S02-6, S02-7, S02-8 |
+| assets/r1620/decal/s2_moonpatch.webp | 바닥 깔개 | 187×239, 8,102 B | f1ec083fee4b2f25 | M-D, M-G, S02-1, S02-2, S02-3, S02-4, S02-6, S02-7, S02-8 |
 | assets/r1620/decal/s2_papers.webp | 바닥 깔개 | 135×104, 5,080 B | 22be489107c25979 | S02-2, S02-5, S02-6 |
 | assets/r1620/decal/s2_rug.webp | 바닥 깔개 | 728×468, 24,708 B | 8d35c39dda5d99da | S02-6 |
 | assets/r1620/decal/s2_slips.webp | 바닥 깔개 | 187×145, 6,160 B | df227ddd5cdf3037 | S02-6 |
@@ -328,7 +328,8 @@
 | assets/r1620/decal/xb_gap.webp | 바닥 깔개 | 839×839, 54,622 B | cfba57059eda4d78 | RE-D |
 | assets/r1620/decal/xb_gearprint.webp | 바닥 깔개 | 270×270, 17,130 B | bd27f463066a3417 | RG-D |
 | assets/r1620/decal/xb_gouge.webp | 바닥 깔개 | 988×416, 61,288 B | e93bd8b6efb03707 | RE-B |
-| assets/r1620/decal/xb_homesteps.webp | 바닥 깔개 | 552×552, 21,718 B | a561294d86ca5e43 | M-G |
+| assets/r1620/decal/xb_homesteps.webp | 바닥 깔개 | 552×552, 9,924 B | 6f42b7cf1085b5b7 | M-G |
+| assets/r1620/decal/xb_homesteps1.webp | 바닥 깔개 | 552×552, 10,778 B | 6bdac5371ceb99df | M-G |
 | assets/r1620/decal/xb_lightroad.webp | 바닥 깔개 | 528×528, 29,586 B | 4331216b32a09079 | M-G |
 | assets/r1620/decal/xb_marchring.webp | 바닥 깔개 | 1200×1200, 212,948 B | a9cff965b4e78c5e | RE-B |
 | assets/r1620/decal/xb_moon0.webp | 바닥 깔개 | 273×273, 8,284 B | b807385bc66b2937 | M-D |

@@ -89,5 +89,7 @@ ok('첨단 기계(드론·포탑·홀로그램)는 없다. 기계는 검은 공�
 {const k='M-G',d=P(k,/^xb_lightdoor/),v=P(k,/^xb_world\d/);
  ok('엔딩 호위: 흰빛의 문이 위 끝에 하나, 가장 밝다',d.length===1&&far(d[0],T)<=12&&glow(k).filter(g=>far({x:g[0],y:g[1]},d[0])<=5).some(g=>g[5]>=.4),d);
  ok('엔딩 호위: 지나온 세계가 비치는 창이 여섯, 모두 다르다',v.length===6&&new Set(v.map(q=>q.k.replace(/_[nw]$/,''))).size===6,v.map(q=>q.k));
+ ok('엔딩 호위: 창 여섯이 길 양옆에 셋씩 마주 서고, 저마다 바닥에 다른 빛을 흘린다',v.every(q=>Math.abs(q.x-q.y)>6&&Math.abs(q.x-q.y)<13)&&v.filter(q=>q.x>q.y).length===3&&new Set(decal(k,/s2_moonpatch/).map(d=>(d[5]||{}).color)).size===6,v.map(q=>[q.k,+(q.x-q.y).toFixed(1)]));
+ {const F=decal(k,/xb_homesteps/).map(d=>(d[1]+d[3])/2).sort((a,b)=>a-b);ok('엔딩 호위: 돌아간 이들의 발자국이 빛길을 따라 문 앞까지 끊기지 않고 이어진다',F.length>=5&&F[0]<15&&F.slice(1).every((t,i)=>t-F[i]<=8.05),F);}
  ok('엔딩 호위: 문에서 흘러나온 빛길이 길을 따라 이어지고, 위로 갈수록 밝다',decal(k,/xb_lightroad/).length>=3&&(()=>{const u=glow(k).filter(g=>(g[0]+g[1])/2<26),b=glow(k).filter(g=>(g[0]+g[1])/2>44),s=v=>v.reduce((a,g)=>a+g[2]*g[3]*g[5],0);return s(u)>s(b);})(),decal(k,/xb_lightroad/).length);}
 console.log(bad?'R1637 '+bad+'/'+n+' 실패':'R1637 '+n+'/'+n+' 통과');process.exit(bad?1:0);

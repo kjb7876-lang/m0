@@ -80,7 +80,8 @@ def reg():
     obj(z,'re_bags',*lane(49.6,10.6),pad=-.08);obj(z,'xb_handrail_w',*lane(52.8,-10.4),pad=-.04);obj(z,'re_sign_n',*lane(59.0,11.6),pad=-.02);obj(z,'re_bags',*lane(61.0,-10.4),pad=-.08);obj(z,'re_pbench_w',*lane(45.0,-12.4),pad=-.06)
     for n,t,d,w,h in(('newsfall',45.4,8.6,5.0,3.9),('newsfall',22.8,9.0,4.6,3.5),('medals',31.0,-8.0,4.0,3.0),('newsfall',55.4,-9.0,5.0,3.9),('tapefall',37.6,7.6,6.4,1.8)): mat_(z,n,*lane(t,d),w,h,a=.95)
     for t,a in((60,.24),(49,.22),(38,.22),(27,.24)): light(z,t,t,6.0,a,CLINIC)
-    for t,d in((55,13),(55,-13),(43,14),(43,-14),(31.5,14),(31.5,-14)): light(z,*lane(t,d),3.6,.18,GREENL)
+    for t,d in((55,12),(55,-12),(43,13),(43,-13),(31.5,13),(31.5,-13),(20.4,8.6)): light(z,*lane(t,d),4.4,.27,GREENL)
+    obj(z,'re_cart_w',*lane(34.6,-9.2),pad=-.05);obj(z,'re_cart_n',*lane(49.0,-9.6),pad=-.05);obj(z,'re_bags',*lane(41.4,9.8),pad=-.08);obj(z,'re_bags',*lane(19.4,-8.2),pad=-.08)
     return end(z,.34,0x0b100e,3.0,'steel')
 # ---- R-06 전기집과 원고지 살의 저자 -----------------------------------------------------------------------------
 def rfb():
@@ -211,15 +212,18 @@ def mg():
     z=Z('M-G');K=keepof(z);S=Slots(z,K);H=Slots(z)
     for i,t in enumerate((11,19,27,35,43,51,59)): mat_(z,'xb_lightroad',t,t,13.2,13.2,raw=1,a=(.80,.78,.74,.68,.60,.50,.40)[i])
     W_(H,z,'lightdoor',(10.4,3),'n',hang=0);mat_(z,'xb_spill',11.2,7.0,7.6,7.8,raw=1,a=1,color=0xfffaf0);light(z,10.6,5.6,5.2,.44,WHITE);light(z,13.4,13.4,7.2,.22,GOLD);light(z,23,23,6.6,.15,GOLD)
-    for k,near,s in((0,(17.4,3),'n'),(1,(3,15.6),'w'),(2,(35.0,15),'n'),(3,(15,35.0),'w'),(4,(50.0,30),'n'),(5,(30,50.0),'w')):
-        p=W_(H,z,'world%d'%k,near,s,hang=.0,mid=k>1);light(z,p[0]+(0 if s=='n' else 1.8),p[1]+(1.8 if s=='n' else 0),3.2,.24,(SPRING,CLINIC,PALE,CHAIR,PALE,NIGHT)[k])
-    for t,d in((18.6,9.6),(25.4,-9.6),(32.2,9.8),(39.0,-9.8),(45.8,9.8),(52.6,-9.8),(58.4,10.0),(12.6,-8.8)): x,y=lane(t,d);obj(z,'xb_waylamp',x,y,pad=-.05)
-    for t in(13.4,21.4,29.4,37.4,45.4): over(z,'xb_homesteps',t,t,12.0,12.0)          # 문으로 돌아간 이들의 발자국: 신발이 저마다 다르다
+    # 길 양옆에 마주 선 창 여섯: 지나온 세계가 저마다 제 빛을 길 쪽으로 흘린다
+    for k,t,d in((0,19.6,9.6),(1,19.6,-9.6),(2,34.0,9.8),(3,34.0,-9.8),(4,48.4,9.6),(5,48.4,-9.6)):
+        n=k%2==0;x,y=lane(t,d);obj(z,'xb_world%d_%s'%(k,'n' if n else 'w'),x,y,pad=-.05);tint=(0x9fd0c8,0xb8d4ea,0xe6ecf4,0xffc09a,0xd8cdb8,0xa8b8f0)[k];light(z,x+(-.3 if n else 1.7),y+(1.7 if n else -.3),3.4,.30,(CLINIC,SKY,PALE,CHAIR,DAY,NIGHT)[k])
+        if n: z.decal(D+'s2_moonpatch.webp',x-1.5,y+.5,x+1.5,y+4.4,a=1,raw=1,color=tint)
+        else: z.decal(D+'s2_moonpatch.webp',x+.5,y-1.5,x+4.4,y+1.5,turn=1,a=1,raw=1,color=tint)
+    for t,d in((12.6,-8.4),(26.8,7.2),(26.8,-7.2),(41.2,7.2),(41.2,-7.2),(55.6,7.2),(58.6,-10.6)): x,y=lane(t,d);obj(z,'xb_waylamp',x,y,pad=-.05)
+    for i,t in enumerate((13.4,21.4,29.4,37.4,45.4,53.4)): over(z,'xb_homesteps'+('1' if i%2 else ''),t,t,12.0,12.0,a=(.95,.95,.9,.75,.55,.30)[i])          # 문으로 돌아간 이들의 발자국: 신발이 저마다 다르다
     x,y=lane(56.8,-8.6);obj(z,'xb_staysword',x,y,pad=-.05);light(z,x+.4,y+.5,2.8,.30,PALE)
     for a,near,s in(('rg_woodchair',(39.0,18),'n'),('rg_woodchair',(22,42.0),'w')): W_(S,z,a,near,s,maxd=3.4)
     light(z,34.6,34.6,6.0,.15,GOLD);light(z,46.4,46.4,5.6,.14,GOLD);light(z,58.4,58.4,5.0,.13,PALE)
     return end(z,.28,0x14120f,3.0,'stone')
-TONE={'RE-B':(76,(.94,1.0,1.10),(206,212,226)),'RE-D':(70,(1.10,1.0,.86),(244,226,196)),'RE-G':(83,(.96,1.03,.99),(228,240,232)),'RF-B':(74,(1.10,.99,.86),(240,222,198)),'RF-D':(82,(.99,1.0,1.04),(224,226,230)),'RF-G':(83,(1.03,1.0,.95),(244,240,230)),
+TONE={'RE-B':(76,(.94,1.0,1.10),(206,212,226)),'RE-D':(70,(1.10,1.0,.86),(244,226,196)),'RE-G':(83,(.88,1.06,.99),(228,240,232)),'RF-B':(74,(1.10,.99,.86),(240,222,198)),'RF-D':(82,(.99,1.0,1.04),(224,226,230)),'RF-G':(83,(1.03,1.0,.95),(244,240,230)),
  'RG-B':(64,(.92,.98,1.16),(196,200,226)),'RG-D':(68,(1.04,.98,.97),(214,206,204)),'RG-G':(74,(.80,1.09,1.02),(200,220,222)),'M-B':(83,(1.07,1.0,.88),(248,240,224)),'M-D':(82,(.74,.92,1.36),(204,214,246)),'M-G':(83,(1.02,1.0,.97),(250,246,238))}
 EXTRA={}
 FIX={'RE-B':('wreck','stall','stand'),'RE-D':('handcar',),'RE-G':('exitdoor',),'RF-B':('giantbook','plinth'),'RF-D':('press',),'RF-G':('canvas','guestchair','tablepic'),'RG-B':('bigsignal','policebox','shutter'),'RG-D':('mendchair','gear'),'RG-G':('sprout','pergola'),'M-B':('xb_door','knot'),'M-D':('nightbed',),'M-G':('staysword',)}

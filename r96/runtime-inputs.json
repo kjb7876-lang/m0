@@ -18152,7 +18152,8 @@
     "assets/r1620/decal/xb_moon3.webp",
     "assets/r1620/decal/xb_moon4.webp",
     "assets/r1620/decal/xb_moon5.webp",
-    "assets/r1620/decal/xb_moon6.webp"
+    "assets/r1620/decal/xb_moon6.webp",
+    "assets/r1620/decal/xb_homesteps1.webp"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -19227,5 +19228,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "27555f6fe181c7e801e3cc20a5562cb9a3a00862411f866f3042700973d1d869"
+  "runtimeManifestSHA256": "44561931f88fa9209c9b223843cc38c7399b56e4f2c213b920310c22f727c49f"
 }
