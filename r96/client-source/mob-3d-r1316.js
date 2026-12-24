@@ -73,6 +73,8 @@ function enemyKind(id,rows){if(memo.has(id))return memo.get(id);const e=enemyByI
  try{if(window.__STORYWORLD_MOB3D_R1343__?.takes?.(e))return null;}catch(_){}
  let k=null;for(const c of rows){k=kindOfPath(c.sourcePath);if(k)break;}
  if(!k)k=BY_NAME.get(baseName(e.name))||null;
+ // R1792: '재 나방'은 자기 3D(r1410:ashMoth)가 켜져 있으면 넘겨준다(기억하지 않음: 켜짐은 지역마다 다름). 자동 검사 legacy 길은 예전 그대로.
+ if(k==='moth'&&window.__STORYWORLD_MOB_DIM_R1385__?.use?.('r1410','ashMoth',false)===true&&window.__STORYWORLD_MOB3D_R1410__?.takes?.(e)===true)return null;
  memo.set(id,k||'');return k;}
 const isBody=c=>c?.kind==='image'&&!NOT_BODY.test(String(c.sourcePath||''));
 const now=()=>typeof time==='number'&&Number.isFinite(time)?time:performance.now()/1000;
