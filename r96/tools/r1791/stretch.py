@@ -12,3 +12,7 @@ for n,(Ps,Ws) in m.LOG.items():
     for f in np.linspace(0,e,9).astype(int):
         X=sum(WM[:,j,None]*((P-t.R.J[b])@Ws[f][b].T+Ps[f][b]) for j,b in enumerate(names));d=(np.linalg.norm(X[E[:,0]]-X[E[:,1]],axis=1)-L0)/H;q=d>M;M[q]=d[q];I[q]=f
     b=np.argsort(-M)[:60];print(n,'p99.9',round(float(np.quantile(M,.999)),4),'max',round(M.max(),3),collections.Counter((parts[pi[k]]['tag'],int(I[k]),tuple(P[E[k,0]].round(1))) for k in b).most_common(7))
+    c=collections.Counter();tot=0
+    for f in np.linspace(0,e,8).astype(int):
+        X=sum(WM[:,j,None]*((P-t.R.J[b])@Ws[f][b].T+Ps[f][b]) for j,b in enumerate(names));L=np.linalg.norm(X[E[:,0]]-X[E[:,1]],axis=1);q=((L-L0)/H>.01)&(L>2*L0);tot+=q.sum();c.update((parts[i]['tag'],int(f)) for i in pi[q])
+    print('  두 배로 는 변 %.3f%%'%(100*tot/(8*len(E))),c.most_common(9))

@@ -12,11 +12,11 @@ R.add('neck',V(.03,1.40,.07),V(.055,1.40,.16),'chest');R.add('head',V(.055,1.40,
 R.add('clavR',V(-.06,1.42,.02),V(-.255,1.38,.02),'chest');R.add('armR',V(-.255,1.38,.02),V(-.40,1.02,-.03),'clavR');R.add('foreR',V(-.40,1.02,-.03),V(-.49,.74,.05),'armR');R.add('handR',V(-.49,.74,.05),V(-.49,.64,.09),'foreR')
 R.add('clavL',V(.08,1.44,-.02),V(.30,1.38,-.01),'chest');R.add('armL',V(.30,1.38,-.01),V(.47,1.00,.03),'clavL');R.add('foreL',V(.47,1.00,.03),V(.555,.72,.10),'armL');R.add('handL',V(.555,.72,.10),V(.57,.60,.13),'foreL')
 FG={ # 뿌리 손가락: 뿌리, 마디, 끝, 반지름
- 'a':(V(.485,.66,.17),V(.375,.52,.235),V(.350,.365,.225),.040),
- 'b':(V(.535,.62,.20),V(.485,.44,.265),V(.445,.235,.235),.052),
- 'c':(V(.60,.61,.18),V(.625,.42,.225),V(.60,.215,.185),.053),
- 'd':(V(.665,.63,.12),V(.745,.48,.13),V(.725,.315,.095),.045),
- 'e':(V(.62,.64,.045),V(.66,.48,-.005),V(.625,.33,-.005),.042)}
+ 'a':(V(.470,.665,.16),V(.340,.545,.245),V(.330,.395,.285),.043),
+ 'b':(V(.520,.615,.19),V(.455,.435,.270),V(.430,.235,.260),.046),
+ 'c':(V(.600,.605,.18),V(.600,.405,.235),V(.590,.195,.205),.047),
+ 'd':(V(.670,.625,.13),V(.750,.445,.150),V(.755,.250,.115),.044),
+ 'e':(V(.615,.645,.035),V(.655,.520,-.050),V(.640,.390,-.075),.036)}
 _w=V(.555,.72,.10);FG={k:(_w+(a-_w)*1.12,_w+(b-_w)*1.20,_w+(c-_w)*1.22,r*1.20) for k,(a,b,c,r) in FG.items()}   # 원화처럼 몸통만 한 뿌리 손
 for k,(a,b,c,r) in FG.items():R.add('f'+k+'0',a,b,'handL');R.add('f'+k+'1',b,c,'f'+k+'0')
 for s,q in (('R',-1),('L',1)):
@@ -304,8 +304,19 @@ back+=[([V(-.13,1.12,-.10),pb(300,240,-.19),pb(292,214,-.23),pb(276,194,-.25),pb
  ([V(.02,1.06,-.17),pb(272,262,-.21),pb(262,244,-.25),pb(270,222,-.285),pb(284,204,-.26),pb(288,186,-.19),pb(276,168,-.10)],(.018,.026,.030,.032,.030,.028,.020)),
  ([pb(292,270,-.15),pb(276,256,-.215),pb(256,252,-.24),pb(238,256,-.20)],(.016,.024,.026,.018)),
  ([pb(248,276,-.16),pb(264,250,-.235),pb(290,246,-.21),pb(304,250,-.14)],(.016,.024,.024,.016))]
-back=[(p,tuple(x*1.28 for x in r_)) for p,r_ in back]
+back=[(p,tuple(x*1.45 for x in r_)) for k,(p,r_) in enumerate(back) if k in (0,2,4,6,8)]
 for i,(p,r_) in enumerate(back):root(p,r_,lambda t:ramp(t,[(-.05,'spine'),(.22,'chest')]),330+i,nv=22,paint=P_barkB())
+def lame(y0,y1,rx,rz,a0,a1,z0,tilt,g_,seed,W,jag=.24,nu=15,nv=6):
+    r=np.random.RandomState(seed);jj=r.rand(nu)*jag;jj[1::2]*=.35;P=np.zeros((nv,nu,3));O=np.zeros_like(P);A=Rz(tilt)
+    for i in range(nv):
+        v=i/(nv-1)
+        for j in range(nu):
+            u=j/(nu-1);a=D_(a0+(a1-a0)*u);b=.92+.13*math.sin(min(1,v*1.15)*math.pi*.5)+.035*v**4;arc=.055*(1-(2*u-1)**2);y=y0+(y1-y0)*v*(1-jj[j]*v*v)-arc*v;d=V(math.sin(a)*rx*b,0,math.cos(a)*rz*b);P[i,j]=V(-.01,0,z0)+A@(V(d[0],y-1.35,d[2]))+V(0,1.35,0);O[i,j]=A@nz(V(math.sin(a),.35-.3*v,math.cos(a)))
+    M.add(P,W,P_iron(g_,rim=1.),O,tag='backplate',dens=1.15)
+WB_=lambda p,i,j:ramp(p[1],[(1.08,'spine'),(1.26,'chest')])
+lame(1.27,1.075,.235,.255,118,258,-.02,4,.92,81,WB_)
+lame(1.43,1.215,.285,.300,112,262,-.02,6,1.0,82,WB_)
+lame(1.60,1.365,.275,.280,122,270,-.02,9,1.08,83,lambda p,i,j:{'chest':1.})
 # 가슴 틈의 잔뿌리
 for i,(p,r_) in enumerate((([V(-.12,1.44,.13),V(-.075,1.36,.185),V(-.10,1.27,.195),V(-.04,1.20,.195)],(.010,.014,.013,.008)),([V(-.05,1.47,.12),V(-.085,1.33,.18),V(-.045,1.25,.20),V(-.09,1.18,.185)],(.009,.012,.011,.007)),([V(.02,1.27,.19),V(-.04,1.24,.20),V(-.09,1.29,.19),V(-.13,1.22,.17)],(.008,.011,.011,.007)),([V(.13,1.27,.17),V(.16,1.18,.165),V(.12,1.12,.17),V(.16,1.04,.14)],(.014,.018,.016,.008)),([V(.18,1.33,.12),V(.215,1.22,.12),V(.18,1.14,.13),V(.20,1.05,.10)],(.016,.020,.017,.008)),([V(.20,1.30,-.06),V(.225,1.18,-.02),V(.19,1.08,.0),V(.19,1.0,.02)],(.016,.020,.016,.008)))):root(p,r_,lambda t:ramp(t,[(.55,'chest'),(1.05,'spine')]),360+i,nu=5,nv=13,wob=.006)
 # ---- 큰 팔
@@ -315,9 +326,9 @@ tube(M,axis,AR*.66,AW,P_dark(1.15),nu=9,nv=14,tag='armcore')
 T_,A2,U2=frames(cat(axis,np.linspace(0,7,40)))
 def armpt(t,ang,k=1.):
     i=np.clip(t*39,0,39);c=cat(axis,np.array([t*7]))[0];a=A2[int(round(i))];u=U2[int(round(i))];r=np.interp(t*7,range(8),AR)*k;return c+a*math.cos(ang)*r+u*math.sin(ang)*r
-ns=11
+ns=8
 for i in range(ns):
-    a0=2*math.pi*i/ns;tw=(2.3 if i%2 else -1.5)+.4*rs.normal();lay=.80 if i%2 else .92;f='abcde'[i%5];n=7;ts=np.linspace(0,.80,n);c=[armpt(t,a0+tw*t+.25*math.sin(5*t+i),lay*(1+.05*math.sin(7*t+i))) for t in ts];fb=min(FG,key=lambda k:np.linalg.norm(FG[k][0]-(c[-1]+V(0,-.12,0))));f=fb;q0,q1=FG[fb][0],FG[fb][1];o_=nz(c[-1]-lerp(eL,wL,.8));c+=[lerp(c[-1],q0,.62)+o_*.020,lerp(q0,q1,.22)+o_*.020];n+=2;rr=np.interp(np.linspace(0,1,n),[0,.2,.6,1],[.028,.046,.046,.026])*(1.05 if i%2 else .92)
+    a0=2*math.pi*i/ns;tw=(2.3 if i%2 else -1.5)+.4*rs.normal();lay=.80 if i%2 else .92;f='abcde'[i%5];n=7;ts=np.linspace(0,.80,n);c=[armpt(t,a0+tw*t+.25*math.sin(5*t+i),lay*(1+.05*math.sin(7*t+i))) for t in ts];fb=min(FG,key=lambda k:np.linalg.norm(FG[k][0]-(c[-1]+V(0,-.12,0))));f=fb;q0,q1=FG[fb][0],FG[fb][1];o_=nz(c[-1]-lerp(eL,wL,.8));c+=[lerp(c[-1],q0,.62)+o_*.020,lerp(q0,q1,.22)+o_*.020];n+=2;rr=np.interp(np.linspace(0,1,n),[0,.2,.6,1],[.030,.054,.054,.030])*(1.05 if i%2 else .92)
     root(c,rr,lambda t,f=f:AW(t/.78*.80) if t<.80 else ramp(t,[(.80,'handL'),(.93,'handL'),(1.05,'f'+f+'0')]),400+i,nu=7,nv=27,wob=.006,tag='armroot')
 # 손등: 굵은 줄기가 엇갈려 손가락으로 이어진다
 FW=lambda f:(lambda t:ramp(t,[(.02,'foreL'),(.16,'handL'),(.30,'handL'),(.42,'f'+f+'0'),(.60,'f'+f+'0'),(.72,'f'+f+'1')]))
@@ -325,19 +336,19 @@ src={'a':(.72,-1.2),'b':(.70,.2),'c':(.68,1.4),'d':(.70,2.6),'e':(.72,4.0)}
 for i,(f,(a,b,c,r)) in enumerate(FG.items()):
     t0,_=src[f];ang=[j/39*0 for j in (0,)];d0=lerp(eL,wL,.55);out=nz(a-(wL+V(0,-.02,0)));st=d0+out*.05+V(0,0,.02);md=wL+out*.072
     kn=lambda th,v:1+.10*np.sin(3*th+7*v+i)+.16*np.exp(-((v-.60)/.045)**2)+.06*np.sin(11*v+i)
-    tube(M,[st,md,a,lerp(a,b,.5)+nz(b-a)*0+V(0,0,.012),b,lerp(b,c,.5)+V(0,0,.010),c],[r*.70,r*.92,r*1.0,r*.98,r*1.08,r*.98,r*.86],FW(f),P_bark(gain=1.08,vdark=[.9,1,1,1.03,1.05,1.0,.72]),nu=9,nv=22,bump=kn,tip=.95,tag='fingerroot',dens=1.15)
+    tube(M,[st,md,a,lerp(a,b,.5)+nz(b-a)*0+V(0,0,.012),b,lerp(b,c,.5)+V(0,0,.010),c],[r*.75,r*1.0,r*1.08,r*.96,r*1.14,r*.94,r*.84],FW(f),P_bark(gain=1.08,vdark=[.9,1,1,1.03,1.05,1.0,.72]),nu=9,nv=22,bump=kn,tip=.95,tag='fingerroot',dens=1.15)
     g=[md+out*.018+np.cross(out,Y)*.03,a+out*.012,lerp(a,b,.55)+out*.026+V(0,0,.02),b+V(0,0,.034)];root(g,[r*.34,r*.46,r*.42,r*.20],lambda t,f=f:ramp(t,[(.15,'handL'),(.45,'f'+f+'0')]),450+i,nu=5,nv=12,wob=.004,tag='fingerroot')
 P=np.zeros((7,11,3));O=np.zeros_like(P);pc=V(.585,.665,.125)
 for i,e in enumerate(np.linspace(1.5,-1.5,7)):
-    for j,az in enumerate(np.linspace(-np.pi,np.pi,11)):d=V(math.cos(e)*math.sin(az),math.sin(e),math.cos(e)*math.cos(az));P[i,j]=pc+d*V(.126,.112,.094);O[i,j]=d
+    for j,az in enumerate(np.linspace(-np.pi,np.pi,11)):d=V(math.cos(e)*math.sin(az),math.sin(e),math.cos(e)*math.cos(az));P[i,j]=pc+d*V(.112,.100,.090);O[i,j]=d
 M.add(P,{'handL':1.},P_barkB(),O,True,tag='palm')
 for i,(f,(a,b,c,r)) in enumerate(FG.items()):   # 손가락을 감는 잔뿌리
     d1,d2=nz(b-a),nz(c-b);u=nz(np.cross(d1,V(.2,.3,1.)));w=np.cross(d1,u)
-    for k_ in range(2):
+    for k_ in range(1):
         g0=i*1.3+k_*math.pi;pp=[]
         for t in np.linspace(-.25,1.45,8):
             g=g0+t*2.6*(1 if k_ else -1);ce=lerp(a,b,t) if t<1 else lerp(b,c,(t-1));rr_=r*(1.02 if abs(t-1)>.2 else 1.12);pp.append(ce+(u*math.cos(g)+w*math.sin(g))*rr_+V(0,0,.012 if .2<t<1.4 else 0))
-        root(pp,[r*.30,r*.36,r*.34,r*.12],lambda t,f=f:ramp(t,[(.05,'handL'),(.28,'f'+f+'0'),(.66,'f'+f+'0'),(.82,'f'+f+'1')]),500+i*2+k_,nu=5,nv=17,wob=.003,tag='wrap')
+        root(pp,[r*.24,r*.28,r*.26,r*.10],lambda t,f=f:ramp(t,[(.05,'handL'),(.28,'f'+f+'0'),(.66,'f'+f+'0'),(.82,'f'+f+'1')]),500+i*2+k_,nu=5,nv=17,wob=.003,tag='wrap')
 for i,(p,q_) in enumerate((('a','c'),('d','b'),('c','a'),('e','d'))):   # 손등을 가로지르는 매듭
     a,b=FG[p][0],FG[q_][0];m_=wL+V(0,-.035,.115 if i<3 else -.04);root([lerp(eL,wL,.72)+(a-wL)*.55,m_+(a-m_)*.35,m_+(b-m_)*.55+V(0,0,.018),b+V(0,-.05,.035 if i<3 else -.01)],[.022,.031,.030,.018],lambda t,q_=q_:ramp(t,[(.1,'foreL'),(.35,'handL'),(1.2,'f'+q_+'0')]),470+i,nu=6,nv=13,wob=.004,tag='fingerroot')
 # ---- 뿌리 팔에 남은 갑옷
