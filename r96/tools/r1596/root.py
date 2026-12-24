@@ -64,7 +64,13 @@ def feather(n,a,b,w,L=150):
     c=cv2.remap(p['im'].astype(np.float32),P_[...,0].astype(np.float32),P_[...,1].astype(np.float32),cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE);v=(y+.5)/L;u=np.abs((x+.5)/W_*2-1);r=np.interp(v,[0,.06,.22,.55,.82,1.],[.12,.34,.80,.94,.62,.02]);m=np.clip((r-u)*W_*.5+.5,0,1)*np.clip(c[...,3]/255*1.6-.3,0,1);k=1-.62*np.clip(1-(r-u)*W_*.5/2.6,0,1)[...,None];return np.clip(c[...,:3]*k,0,255),m
 FE=dict(fe0=(*feather('wing_S',(232,258),(128,306),13),.42),fe1=(*feather('wing_S',(184,338),(102,394),14),.36),fe2=(*feather('wing_S',(158,478),(174,528),9),.30))
 for n,(c,m,h) in FE.items():at.put(n,c.astype(np.uint8),m)
-C.put(D,scale);at.pack();H_=int(math.ceil((at.used+4)/64)*64);at.im=at.im[:H_];at.H=H_;at.im=lift(at.im);print('atlas',at.W,at.H)
+C.put(D,scale);at.pack();H_=int(math.ceil((at.used+4)/64)*64);at.im=at.im[:H_];at.H=H_;at.im=lift(at.im)
+def vivid(n,k):
+    """조각 하나의 채도만 올린다: 이 지역 등불빛에서 수정 칼의 보라가 갈색으로 가라앉지 않게"""
+    a,b=at.uv(n,0.,0.),at.uv(n,1.,1.);x0,x1=sorted((int(a[0]*at.W),int(math.ceil(b[0]*at.W))));y0,y1=sorted((int(a[1]*at.H),int(math.ceil(b[1]*at.H))));q=at.im[y0:y1,x0:x1,:3].astype(np.float32);g=(q@np.array([.30,.59,.11],np.float32))[...,None];r=(q.max(2,keepdims=True)-q.min(2,keepdims=True))/np.maximum(q.max(2,keepdims=True),1);v=(q[...,2:3]>q[...,1:2]*1.12);at.im[y0:y1,x0:x1,:3]=np.clip(g+(q-g)*(1+(k-1)*v*np.clip(r*3,0,1)),0,255).astype(at.im.dtype)
+for n in D:
+    if n[:4]=='wpn_':vivid(n,1.40 if n[4]=='S' else 1.15)
+print('atlas',at.W,at.H)
 def P(n,v,z,W,slot=None,src=None,**k):
     q=f'{n}_{src or v}'
     if q in D:C.plate(q,src or v,SLOT[slot or v],z,W,**{**dict(gs=21*JV[src or v]['PX']/400+2),**k})
@@ -83,14 +89,19 @@ def suit(v,Z,skip=(),src={}):
     Q('hair',['chest',*C.pc['hr']],rel=4,p=3,eps=12)
     Q('torso',['hips','spine','chest'],rel=5,p=3,fz=.10);Q('hips',{'hips':1.});Q('head',{'head':1.},fz=.05);Q('wpn',{'wpn':1.})
     for s in 'RL':Q('arm'+s,{'arm'+s:1.});Q('fore'+s,{'fore'+s:1.},fz=.05);Q('hand'+s,{'hand'+s:1.},fz=.03);Q('thigh'+s,{'th'+s:1.});Q('shin'+s,{'sh'+s:1.},fz=.03);Q('foot'+s,{'ft'+s:1.})
-def back(slot,v,z,s=1.):
+def ahead(n):
+    """거미 다리의 첫 마디 다음부터 몸 앞으로 나오게 하는 깊이(앞을 보고 꽂을 때)"""
+    c=C.mat('M',n+'b')[1]
+    def f(X):q=C.V['M'](X);r=C.mat('M',n+'a')[1];L=np.linalg.norm(c-r);d=np.linalg.norm(q-r,axis=1);u=np.clip((d-L*.80)/(L*.45),0,1);return .60*u*u*(3-2*u)
+    return f
+def back(slot,v,z,s=1.,front=()):
     """등 뒤 한 벌: 날개, 거미 다리 다섯(뿌리·마디·마디), 작은 날개"""
     W=lambda n,q,dz,b,gs,**k:C.plate(n+'_S',v,slot,z+dz*s,b,gs=gs,name=f'{n}_{slot}',**k)
     W('wing',0,-.08,['wgRa','wgRb',*C.pc['wt']],26,rel=4,p=4,eps=14)
-    for n,dz in dict(k1R=-.04,k4L=-.035,k2R=-.02,k5L=-.025,k3R=-.03).items():W(n,0,dz,[n+x for x in 'abc'],17,rel=2,p=5,eps=7)
+    for n,dz in dict(k1R=-.04,k4L=-.035,k2R=-.02,k5L=-.025,k3R=-.03).items():W(n,0,dz,[n+x for x in 'abc'],17,rel=2,p=5,eps=7,**(dict(zs=ahead(n),lift=False) if n in front else {}))
     W('wing2',0,.01,['chest',*C.pc['w2']],22,rel=3,p=3,eps=10)
 C.plate('halo_S','S',0,-.12,{'halo':1.},gs=14)
-back(10,'S',-.20);back(11,'M',-.12);back(12,'S',.375,.3)
+back(10,'S',-.20);back(11,'M',-.12);back(12,'S',.375,.3);back(13,'M',-.12,front=('k2R','k4L'))
 for v in 'S SR SA F FR FA B BR BA'.split():suit(v,{**Z0,'thighR':-.118,'shinR':-.112,'footR':-.106} if v=='SA' else Z0 if v[0]=='S' else F9 if v[0]=='F' else B9)
 print('꼭짓점',C.M.n,'면',sum(len(f) for f in C.M.F),'뼈',len(R.order),round(time.time()-t0,1),'초')
 # ================= 동작·정보·저장 =================

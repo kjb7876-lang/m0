@@ -232,7 +232,7 @@ function trySlot(slot){const b=player,R=window.__STORYWORLD_HANDO_FINAL_R49__,t=
  return false;}
 function act(a,ss,t){const b=player,h=HEROES[b.hero],r0=h.range,ox=b.x,oy=b.y;
  /* R1305: 근접 영웅은 엔진 사거리(부채꼴)는 원래대로 두고 몸을 표적 앞 닿는 점에 잠깐 옮겨 친다(원거리 판정) — 그리기는 끝난 뒤 자리 위치로. 원거리 영웅은 자리 사거리를 이 한 번 동안 영웅 사거리로 읽힌다 */
- const close=!!(h.melee||h.type==='blade'||h.type==='heavy');if(close){const q=reachPoint({x:ox,y:oy},a.tgt,r0);b.x=q.x;b.y=q.y;}else h.range=ss.range;
+ const close=!!(h.melee||h.type==='blade'||h.type==='heavy');if(close){h.range=G(()=>window.__STORYWORLD_MELEE_REACH_R1815__.tower(b.hero),r0)||r0;/* R1815: 조종 영웅의 칼 사거리가 줄어도 배치 영웅은 예전 부채꼴 */const q=reachPoint({x:ox,y:oy},a.tgt,h.range);b.x=q.x;b.y=q.y;}else h.range=ss.range;
  try{const cd=b.attackCD;if(!(cd>0)){basicAttack();if(b.attackCD>cd){b.attackCD*=ss.pace;stats.casts.basic++;}}
   if(t>=(a.beat||0)){a.beat=t+BEAT*ss.pace;if(tryQ())stats.casts.q++;else for(const k of ['r','w','e'])if(trySlot(k)){stats.casts[k]++;break;}}
  }finally{h.range=r0;if(close){b.x=ox;b.y=oy;}}}
@@ -284,8 +284,10 @@ const X1153=()=>{try{return window.__STORYWORLD_DOTS_STATUS_R1153__||null;}catch
 /* R1512(드라이브 155): 배치 영웅 2D 몸 그림에 r720Ally·r945Clone 표지를 붙여 R1336(이펙트 정리)과 R1302(해시 고정 3D 몸 고르기)가 지우거나 3D 몸으로 오인하지 않게 한다. */
 function allyMark(rec,st0){if(st0<0||!rec||!Array.isArray(rec.commands))return;for(let i=st0;i<rec.commands.length;i++){const c=rec.commands[i];if(c&&c.kind==='image'&&c.owner&&c.owner.kind==='hero'&&!c.owner.r720Ally){c.owner={...c.owner,r720Ally:true,r945Clone:true};stats.marked=(stats.marked||0)+1;}}}
 function drawAlly(p){const i=p.r720Slot,s=st.slots[i],a=allies[i];if(!s||!a||a.prop!==p)return;const ss=slotStats(s);if(!ss)return;
- const x=stage();if(!x)return;const t=now(),ui=G(()=>zoom,1),tile=G(()=>TILE,64),h=actorHeight(),q=project(a.x,a.y),an=anchorOf(s,x.centre,x.arena),qa=project(an.x,an.y),col=G(()=>info(s.hero).color,'#c9b88c');
- ctx.save();try{
+ const x=stage();if(!x)return;const t=now(),ui=G(()=>zoom,1),tile=G(()=>TILE,64),h=actorHeight(),an=anchorOf(s,x.centre,x.arena),qa=project(an.x,an.y),col=G(()=>info(s.hero).color,'#c9b88c');
+ /* R1787: 2D 몸은 블링크로만 옮기므로(R1374) 걷는 동안 떠난 자리에 선다 → 고리·눈금도 그 몸 자리에. 고리는 바닥 표시(contact, 이펙트 옅게 하기에 걸리지 않음)로 묶어, 앞에 선 조종 영웅의 정강이 위로 그려지지 않게 한다. */
+ const bd=a.body;if(bd){bd.x=a.x;bd.y=a.y;}const at=(bd&&as(a,()=>G(()=>window.__STORYWORLD_HERO2D_RULES_R1374__.stand(bd),null)))||a,q=project(at.x,at.y);
+ const ground=()=>{ctx.save();try{
   // 발밑 빛 웅덩이(영웅 색 — 조종 영웅에서 멀어 어두운 곳에서도 보이게)·자리 표식 테두리 + 놓거나 고친 직후 잠깐 보이는 이동 반경 고리 — 임시 코드 그림
   ctx.globalAlpha=.2+.05*Math.sin(t*2.4+i);ctx.fillStyle=col;ctx.beginPath();ctx.ellipse?.(q.x,q.y,tile*ui*.95,tile*ui*.46,0,0,Math.PI*2);ctx.fill();
   ctx.globalAlpha=.78;ctx.strokeStyle=col;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse?.(q.x,q.y,tile*ui*.56,tile*ui*.28,0,0,Math.PI*2);ctx.stroke();/* 발밑 고리: 배치 영웅 표시(적의 붉은 테두리·조종 영웅의 흰 테두리와 구분) */
@@ -293,7 +295,8 @@ function drawAlly(p){const i=p.r720Slot,s=st.slots[i],a=allies[i];if(!s||!a||a.p
   if(Math.hypot(a.x-an.x,a.y-an.y)>.35){ctx.globalAlpha=.4;ctx.lineWidth=1.2;ctx.setLineDash?.([3,4]);ctx.beginPath();ctx.ellipse?.(qa.x,qa.y,tile*ui*.4,tile*ui*.2,0,0,Math.PI*2);ctx.stroke();ctx.setLineDash?.([]);}/* 자리를 비웠을 때만 자리 표식 */
   const ra=RING_SECS-(t-a.ringAt);if(ra>0){ctx.globalAlpha=.34*clamp(ra,0,1);ctx.strokeStyle=col;ctx.lineWidth=1.5;ctx.setLineDash?.([4,6]);ctx.beginPath();ctx.ellipse?.(qa.x,qa.y,ss.radius*tile*ui,ss.radius*tile*ui*.5,0,0,Math.PI*2);ctx.stroke();ctx.setLineDash?.([]);}
   ctx.globalAlpha=1;
- }catch(e){fail(e);}finally{ctx.restore();}
+ }catch(e){fail(e);}finally{ctx.restore();}};
+ if(typeof ctx.scope==='function')ctx.scope({id:'r720:ring:'+i,kind:'contact',x:at.x,y:at.y,groundAligned:true},ground);else ground();
  // 몸 그리기: 엔진 영웅 그리기(drawHero)를 그 몸으로 부른다 → 자세·시트 이펙트·색 덧씌우기가 조종 영웅과 같다
  try{const b=a.body;if(!b){return;}const pose=G(()=>heroArt[baseOf(s.hero)].idle.front,null);
   if(!pose||!readyImage(pose)){if(!(a.loadAt>t-3)){a.loadAt=t;load(s.hero);}return;}
