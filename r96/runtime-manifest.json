@@ -34773,6 +34773,11 @@
       "sha256": "90db364f87c6f94ca69d8268388b09ab9924459c44432fb64038a1a4a3c0f30e"
     },
     {
+      "path": "assets/r1590/kair01-first-command-core.glb",
+      "bytes": 664636,
+      "sha256": "1ba22ddb8493d8067cba27933d52c106b068a628143880cd2c634ebc9cd88bac"
+    },
+    {
       "path": "assets/r1590/l301-boss-fallen-knight.glb",
       "bytes": 1416392,
       "sha256": "1d0b40bb79d50e1c1c10d33282ed1c538ba1c53dff84ab895475b8f026eaa98b"
@@ -34781,6 +34786,11 @@
       "path": "assets/r1590/last302-puppet-mist.glb",
       "bytes": 944052,
       "sha256": "3c94b5edd0663119fce309bcc4250338e38bac1a31234518deda44425fbcdf94"
+    },
+    {
+      "path": "assets/r1590/last303-bulmyeongwi.glb",
+      "bytes": 1280556,
+      "sha256": "411d5615cf1bffb2f34430fd1a554ed142393bf7c337e8711511ff1e1336a126"
     },
     {
       "path": "assets/r1590/last305-goblin-chieftain.glb",
@@ -89299,8 +89309,8 @@
     },
     {
       "path": "boss3d-kinds-c.js",
-      "bytes": 3162,
-      "sha256": "9506b348a24f48fb4667d1d3480c27c0b6021556b8436788a51adc3bb85f73cd"
+      "bytes": 3764,
+      "sha256": "6ed2824e8acc78c472da61c05911167b91fe8ee52f1b7810c487c82790e3f6fc"
     },
     {
       "path": "boss3d-kinds-d.js",
@@ -93213,8 +93223,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18642,
-  "totalBytes": 2536435096,
+  "fileCount": 18644,
+  "totalBytes": 2538380890,
   "webHTMLSha256": "6e3dea910d707968883cba7259e91cab08a8d78eb5e7e640879f7ac5059a2a35",
   "largest": [
     {

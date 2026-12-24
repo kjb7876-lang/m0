@@ -60,12 +60,12 @@ def walker(o={}):
             s2,f=M.play([(0,v),(ts,A_),(out,v)],land(v,K9,out),tremble(.46,.74,1.2 if big else .8));return T,s2,f,dict(snap=.72,hit=HIT)
         def atk(v,big):
             if not has(v+'P') and v in o.get('WIND',{}):return wind(v,big)
-            P_,A_=v+'P',v+'A';S=v=='S';R_='SR' if S and has('SR') and not o.get('NOREC') else None;k=1.25 if big else 1.;t1=.29 if big else .25;ts=.785;q=1. if S else .45
-            out=(1.46 if big else 1.32);T=(2.05 if big else 1.82);A2=(o.get('A2',{}).get(v) or (R_ if big and R_ else A_))
+            P_,A_=(None if big else o.get('P1',{}).get(v)) or v+'P',v+'A';S=v=='S';R_='SR' if S and has('SR') and not o.get('NOREC') else None;k=1.25 if big else 1.;t1=.29 if big else .25;ts=.785;q=1. if S else .45
+            out=(1.46 if big else 1.32);T=(2.05 if big else 1.82);A2=((o.get('A2',{}).get(v) if big else None) or (R_ if big and R_ else A_))
             K9=[(0,{v:1},{}),(.10,{v:1.12,P_:-.12},N(y=-.045*k,chest=-2*q,head=2*q)),(t1,{v:.42,P_:.58},N(y=.0)),(.43 if big else .40,{P_:1.10,v:-.10},N(y=.045*k if big else .02,chest=3*q*k,head=-3*q)),(.56,{P_:1},N(y=.012*k,chest=1*q)),(.70,{P_:1.06,A2:-.06},N(y=-.03*k,x=-.035*k*q,hips=2*q*k,chest=3*q*k,armR=2*k)),(.745,{P_:1.02,A2:-.02},N(y=-.025*k,x=-.03*k*q,hips=1*q*k,chest=2*q*k)),
                 (ts,{P_:.45,A2:.55},N(y=(.07 if big else .02),hips=1*q)),(.86,{A2:1.02,P_:-.02},N(y=(-.02 if big else -.005))),(.93,{A2:1.07,P_:-.07},N(y=-.028*k,x=.02*q,chest=-3*q*k,head=2*q))]
             if R_ and not big:sg=[(0,v),(t1,P_),(ts,A2),(.985,R_),(out,v)];K9+=[(.985,{A2:.5,R_:.5},N(y=-.02)),(1.08,{R_:1.04,A2:-.04},N(y=-.012,chest=-1.5)),(1.20,{R_:1},N()),(out,{R_:.60,v:.40},N(y=-.01))]
-            elif R_ and big and has('SA') and A2!='SA':sg=[(0,v),(t1,P_),(ts,A2),(1.22,'SA'),(out,v)];K9+=[(1.12,{A2:1},N(y=-.012,chest=-1)),(1.22,{A2:.5,'SA':.5},N(y=-.01)),(1.30,{'SA':1},N()),(out,{'SA':.58,v:.42},N(y=-.02))]
+            elif R_ and big and has('SA') and A2!='SA' and not o.get('A2END'):sg=[(0,v),(t1,P_),(ts,A2),(1.22,'SA'),(out,v)];K9+=[(1.12,{A2:1},N(y=-.012,chest=-1)),(1.22,{A2:.5,'SA':.5},N(y=-.01)),(1.30,{'SA':1},N()),(out,{'SA':.58,v:.42},N(y=-.02))]
             else:sg=[(0,v),(t1,P_),(ts,A2),(out,v)];K9+=[(1.12,{A2:1},N(y=-.01,chest=-1*q)),(out,{A2:.58,v:.42},N(y=-.02))]
             K9+=[(out+.22,{v:1.05,sg[-2][1]:-.05},N(y=-.035,chest=2*q,head=-2*q)),(T,{v:1},{})]
             x=tremble(.46,.74,1.2 if big else .8);s2,f=M.play(sg,land(v,K9,out),x);return T,s2,f,dict(snap=.72,hit=HIT)
@@ -85,7 +85,13 @@ def walker(o={}):
             x=lambda t,v9:tremble(.58,.86,1.4)(t,v9) if t<.95 else tremble(1.0,1.36,1.2)(t,v9)
             if FL:x0=x;up=[(0,0),(.16,-.05),(.56,.17),(.88,.23),(.98,.02),(1.08,-.03),(1.40,.0),(T,0)];x=lambda t,v9:add(x0(t,v9),dict(y=track(up,t)))
             s2,f=M.play([(0,v),(s1,Q),(out,v)],K9,x);return T,s2,f,dict(snap=.90,hit=REL)
+        def fling(v):   # 떠다니는 보스의 앞뒤 시전: 웅크렸다가 두 팔을 머리 위로 뿌려 올리며 떠오른다. FLING={보기: ((오른팔, 아래팔, 손, 왼팔, 아래팔, 손) 지나가는 방향, (…) 치켜든 방향)}
+            q=1. if v=='S' else .5;U=o['FLING'][v];T=2.25;cu=o.get('castUp',.2);D=lambda i,**k9:dict(dir=dict(zip(('armR','foreR','handR','armL','foreL','handL'),U[i])),**k9)
+            K9=[(0,{v:1},{}),(.18,{v:1},N(y=-.045,hips=-3*q,chest=-5*q,head=-5*q)),(.46,{v:1},N(y=-.13,hips=-6*q,spine=-4*q,chest=-9*q,head=-10*q)),(.84,{v:1},N(y=-.15,hips=-7*q,spine=-5*q,chest=-11*q,head=-13*q)),(.89,{v:1},D(0,y=-.07,chest=-3*q)),(.955,{v:1},D(1,y=.02,chest=4*q,head=6*q)),(1.10,{v:1},D(1,y=.035,chest=6*q,head=9*q)),(1.38,{v:1},D(1,y=.02,chest=4*q,head=6*q)),(1.62,{v:1},D(0,y=-.03,chest=-2*q)),(1.90,{v:1},N(y=-.03,chest=1*q)),(T,{v:1},{})]
+            up=[(0,0),(.20,-.02),(.84,-.03),(.90,.0),(REL,.8*cu),(1.10,cu),(1.38,.85*cu),(1.60,.35*cu),(1.9,0),(T,0)];x=lambda t,v9:add(tremble(.50,.86,1.3)(t,v9) if t<.95 else tremble(1.0,1.42,1.4)(t,v9),dict(y=track(up,t)));k9=o.get('fan',26)*.45
+            s2,f=M.play([(0,v)],K9,x);return T,s2,f,dict(snap=.90,hit=REL,bend=hems(lambda u:[[0,0,0,0,0],[.40,-6*u,-4*u,0,0],[.86,-9*u,-6*u,0,0],[1.02,k9*u,k9*.6*u,k9*.3*u,0],[1.36,k9*.8*u,k9*.5*u,k9*.2*u,0],[1.75,-3*u,-3*u,0,0],[T,0,0,0,0]]))
         def cast(v):
+            if v in o.get('FLING',{}):return fling(v)
             q9=o.get('CAST');q9=q9.get(v) if isinstance(q9,dict) else q9
             if q9=='raise':return raise_(v)
             if v in o.get('UPARM',{}):return slam(v,q9 or v+'P')
@@ -126,5 +132,9 @@ def walker(o={}):
             g=-1. if v=='B' else 1.;a=[(0,{v:1},{}),(.08,{v:1},N(x=.03,y=-.02,hips=2,chest=5,head=8,armR=-14*g,foreR=-8*g,armL=16*g,foreL=9*g,sk=-2)),(.32,{v:1},N(x=.045,y=-.09,hips=3,chest=3,head=2,armR=-8*g,foreR=6*g,armL=10*g,foreL=12*g,sk=2)),(SW,{v:1},N(x=.02,y=-.26,hips=-3,chest=-6,head=-10,armR=-4*g,armL=6*g,sk=0))]
             _,f1=play0([(0,v)],a,x9);_,f2=play0([(0,'S')],[(0,b[0][1],b[0][2])]+b,x9)
             return T,[(0,v,vs(v)),(SW,'S',vs('S'))],(lambda t,i:f1(t,0) if i==0 else f2(t,0)),dict(bend=bd)
-        G=dict(idle=idle,walk=walk,atk1=lambda v:atk(v,False),atk2=lambda v:atk(v,True),cast=cast,hit=hit,death=(lambda v:o['DEATHF'](M,v,vs)) if 'DEATHF' in o else death);return run(M,K,G)   # DEATHF: 쓰러지는 원화가 따로 있는 보스의 제 쓰러짐
+        def more(c,fn):   # BENDK={(동작, 보기): {사슬: [[초, 마디마다 굽힘…]…]}} — 치맛자락·사슬에 얹을 열쇠
+            def g(v):
+                T,s2,f,m9=fn(v);b=o.get('BENDK',{}).get((c,v));return T,s2,f,({**m9,'bend':{**m9.get('bend',{}),**b}} if b else m9)
+            return g
+        G=dict(idle=idle,walk=walk,atk1=lambda v:atk(v,False),atk2=lambda v:atk(v,True),cast=cast,hit=hit,death=(lambda v:o['DEATHF'](M,v,vs)) if 'DEATHF' in o else death);G={c:more(c,fn) for c,fn in G.items()};return run(M,K,G)   # DEATHF: 쓰러지는 원화가 따로 있는 보스의 제 쓰러짐
     return mo

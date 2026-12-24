@@ -13,9 +13,9 @@ from kit import normals
 from cmo import *
 import piece as PC,gcut as GC,prep
 S_,C_=math.sin,math.cos;PI2=2*math.pi;deg=math.degrees;rad=math.radians
-VSET=('S','SP','SA','SR','F','FP','FA','B','BP','BA','K','H')
+VSET=('S','SP','SA','SR','F','FP','FA','B','BP','BA','K','H','D','E','G')   # 마지막 다섯은 덤 그림(옆모습 묶음): 큰 공격, 시전, 쓰러짐, 다른 준비 자세. 게임 그림 칸은 16개까지
 SLOT={v:i+1 for i,v in enumerate(VSET)}
-REST=('S','F','B');GRP=lambda v:'S' if v in('K','H') else v[0]
+REST=('S','F','B');GRP=lambda v:'S' if v in('K','H','D','E','G') else v[0]
 BODYB=['hips','spine','chest','neck','head']
 def mid(p,q,t=.5):return (p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t)
 def quad(p,q,w0,w1):
