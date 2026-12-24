@@ -72,6 +72,20 @@ for(const dpr of [1,2]){const g=world({soles:S2,dpr}),cs=run(g),m=mine(cs),f=fir
 {const cnt=o=>mine(run(world(o))).length;ok(HAS&&cnt({soles:null})===0&&cnt({soles:()=>null})===0,'발 자리를 모르면 더하지 않음');ok(HAS&&cnt({soles:S2,hero:'lauren'})===0,'다른 영웅에는 더하지 않음');
  ok(HAS&&cnt({soles:S2.map(s=>({...s,x:s.x+6}))})===0,'영웅과 떨어진(지난 장소의) 발 자리는 쓰지 않음');ok(HAS&&cnt({soles:[{x:NaN,y:1,h:0},{x:12,y:12}]})===0,'숫자가 아닌 발 자리는 쓰지 않음');ok(HAS&&cnt({soles:()=>{throw Error('x');}})===0,'발 자리를 읽다 오류가 나도 그림자는 그대로');}
 
+// 새 몸(R1600 슬레이어·서하·네온)이 서 있을 때는 그 묶음이 제 발밑을 스스로 돌본다: 검은 원반을 걷고(진짜 clearFeet) 제 그림자를 깐다.
+//  여기서 먼저 땅 겹으로 돌려 놓으면 저쪽이 못 알아봐, 없어졌던 검은 원반이 달릴 때 발 아래에 다시 나타난다(2026-12-24 화면에서 봄).
+{const with16=(hero,o={})=>{const g=world({hero,...o});g.__STORYWORLD_HERO_LOOK_R1600__={ORDER:{ring:-2}};vm.runInContext(src('hero-motion-r1600.js'),g);g.__STORYWORLD_HERO_R1600__={...g.__STORYWORLD_HERO_R1600__,ownHero:o.own||(id=>id===hero)};if(o.ally)g.player.r720Ally=true;return g;};
+ const seen=g=>{const cs=run(g),q=g.project(12,12);return g.__STORYWORLD_HERO_R1600__.pure.clearFeet(cs,{x:12,y:12},{x:q.x,y:q.y,unit:g.P.tile*g.zoom});},say=cs=>JSON.stringify(cs.map(c=>[c.kind,c.owner,c.style,c.paths,c.points]));
+ for(const hero of ['slayer','seoha','neon'])for(const zoom of [.6,1,2.2]){const g=with16(hero,{zoom}),b=with16(hero,{zoom,bare:true}),a=seen(g),z=seen(b),q=g.project(12,12);
+  // 배율 .6 에서는 넓고 옅은 얼룩 한 겹(어둠 15%)이 저쪽 걷기의 크기 문턱을 넘어 남는다(이 덧씌우기가 없을 때도 같음)
+  ok(dark(a,q.x,q.y)<=.15&&dark(a,q.x,q.y)<=dark(z,q.x,q.y)+1e-9,`새 몸(${hero}, 배율 ${zoom}): 발 가운데 검은 원반이 걷힘(어둠 15% 안, 덧씌우기가 없을 때보다 어둡지 않음)`,[+dark(a,q.x,q.y).toFixed(3),+dark(z,q.x,q.y).toFixed(3)]);
+  ok(say(a)===say(z),`새 몸(${hero}, 배율 ${zoom}): 화면에 남는 명령이 이 덧씌우기가 없을 때와 똑같음`,[a.length,z.length]);
+  const r=a.filter(isRing);ok(r.length===1&&r[0].owner.groundAligned===true&&r[0].owner.x===12,`새 몸(${hero}, 배율 ${zoom}): 위치 고리는 하나, 바닥에 누움`,r.length);}
+ // 새 몸이 아직 없거나(받는 중·꺼 둠) 물어보다 오류가 나면, 또는 같은 영웅의 배치·소환 분신(2D)이면 여기서 땅 겹으로 돌린다
+ for(const [t,o] of [['새 몸을 아직 못 받음',{own:()=>false}],['물어보다 오류',{own:()=>{throw Error('x');}}],['같은 영웅을 배치·소환한 2D 몸',{ally:true}],['물음이 없는 옛 판',{own:null,bareApi:true}]]){const g=with16('slayer',o);if(o.bareApi)g.__STORYWORLD_HERO_R1600__={};const cs=run(g),q=g.project(12,12),d=dark(cs,q.x,q.y),sh=cs.filter(c=>c.kind==='fill');
+  ok(HAS&&sh.length===9&&sh.every(c=>c.owner.kind==='contact'&&c.owner.groundAligned===true)&&d>=.45&&d<=.72,t+': 그림자를 땅 겹으로, 어둠 45~72%',[sh.length,+d.toFixed(3)]);}
+ {const g=with16('hwando',{own:id=>id==='slayer',soles:S2}),m=mine(run(g));ok(m.length===6,'환도는 그대로 발마다 그늘을 더함',m.length);}}
+
 // 연결
 {const rd=f=>fs.readFileSync(path.join(R,f),'utf8'),html=rd('runtime-text/index.html'),tag='<script src="./'+NEW+'"></script>';
  ok(html.split(tag).length===2&&html.indexOf(tag)>html.indexOf('hwando-motion-r1581.js'),'index.html 이 새 동작 바로 뒤에서 한 번 부름');

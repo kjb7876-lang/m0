@@ -7,7 +7,7 @@
 //  · 위치·판정·저장·몹 그림자는 그대로다. 끄기: localStorage storyworld.r1582.heroFeet=off 또는 주소 ?feet82=0. 점검: window.__STORYWORLD_HERO_FEET_R1582__.inspect()
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_HERO_FEET_R1582__)return;
-const REV='R1582-hero-feet-1',KEY='storyworld.r1582.heroFeet',CORE=.6,SOFT=.42,DEEP=.75,DARK=/^rgba\(\s*(\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)$/,RING=/^#c4e3db$/i;
+const REV='R1582-hero-feet-2',KEY='storyworld.r1582.heroFeet',CORE=.6,SOFT=.42,DEEP=.75,DARK=/^rgba\(\s*(\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)$/,RING=/^#c4e3db$/i;
 const FOOT=[[1.45,.13],[1.2,.15],[.95,.2]],ARC=Array.from({length:18},(_,i)=>[Math.cos(i*Math.PI/9),Math.sin(i*Math.PI/9)]);// 발 그늘 세 겹 [크기, 어둠]
 const stats={frames:0,shadows:0,rings:0,feet:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.message||e).slice(0,200);};
 const fin=Number.isFinite,G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}};
@@ -28,10 +28,13 @@ function lay(list,start,most){const sets=new Map();
 function feet(){if(player.hero!=='hwando')return false;const S=window.__STORYWORLD_HWANDO_MOTION_R1581__?.soles?.();if(!Array.isArray(S)||!S.every(s=>fin(s?.x)&&fin(s.y)&&fin(s.h)&&Math.hypot(s.x-player.x,s.y-player.y)<1.4))return false;
  ctx.scope({id:'r1582:foot',kind:'contact',groundAligned:true,x:player.x,y:player.y,alive:true},()=>{for(const s of S){const up=1-s.h/.13;if(!(up>.03))continue;const l=fin(s.l)?s.l:.12,w=.075,a=fin(s.yaw)?s.yaw:0,sn=Math.sin(a),cs=Math.cos(a);
   ctx.save();try{ctx.globalAlpha*=up;for(const [k,d] of FOOT){ctx.fillStyle='rgba(4,4,8,'+d+')';ctx.beginPath();ARC.forEach(([c,n],i)=>{const f=c*l*k,o=n*w*k,q=project(s.x+sn*f+cs*o,s.y+cs*f-sn*o);if(i)ctx.lineTo(q.x,q.y);else ctx.moveTo(q.x,q.y);});ctx.closePath();ctx.fill();}}finally{ctx.restore();}stats.feet++;}});return true;}
+// 새 몸(R1600 슬레이어·서하·네온)이 서 있으면 그 묶음이 제 발밑을 스스로 돌본다(검은 원반을 걷고 제 그림자를 깐다). 여기서 땅 겹으로 돌려 놓으면 저쪽이 못 알아봐 원반이 남으므로 손대지 않는다.
+//  같은 영웅을 배치·소환한 2D 몸(r720Ally)은 저쪽이 돌보지 않으니 여기서 한다
+const kept=()=>player.r720Ally!==true&&G(()=>window.__STORYWORLD_HERO_R1600__.ownHero(player.hero),false)===true;
 // 나중에 붙은 덧씌우기(R143 고리는 이 파일 뒤에 온다)까지 담으려고 load 때 한 번 더 감싼다 → 가장 바깥 것만 일한다
 let deep=0;
 function wrap(){if(typeof drawHero!=='function'||drawHero.__r1582)return;const base=drawHero;
- const w=function(...a){const list=!deep&&on&&typeof ctx==='object'&&ctx&&typeof ctx.scope==='function'&&Array.isArray(ctx.commands)?ctx.commands:null;if(!list)return base.apply(this,a);
+ const w=function(...a){const list=!deep&&on&&typeof ctx==='object'&&ctx&&typeof ctx.scope==='function'&&Array.isArray(ctx.commands)&&!kept()?ctx.commands:null;if(!list)return base.apply(this,a);
   const start=list.length;let most=CORE;deep++;try{try{if(feet())most=SOFT;if(G(()=>window.__STORYWORLD_HERO_GROUND_R821__.active(),false))most=DEEP;}catch(e){fail(e);}return base.apply(this,a);}finally{deep--;if(list===ctx.commands)try{lay(list,start,most);stats.frames++;}catch(e){fail(e);}}};
  for(const k of Object.keys(base))try{w[k]=base[k];}catch(_){}w.__r1582=true;drawHero=w;}
 wrap();if(typeof addEventListener==='function')addEventListener('load',()=>{try{wrap();}catch(e){fail(e);}},{once:true});
