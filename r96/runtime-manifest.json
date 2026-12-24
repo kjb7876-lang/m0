@@ -34774,8 +34774,8 @@
     },
     {
       "path": "assets/r1590/ep1a11-boss-smiling-mask.glb",
-      "bytes": 1546860,
-      "sha256": "ee0d89f75b9bd0d4ef53fa6307f5d2bcc00ff1b40dabfdb80c85f9895f94a732"
+      "bytes": 1460244,
+      "sha256": "b70fe87f79d7fdcd43b0f50de6c238f0a5b5eae1a00ed2de5f7f61a8c7505bce"
     },
     {
       "path": "assets/r1590/l301-boss-fallen-knight.glb",
@@ -93174,7 +93174,7 @@
     }
   ],
   "fileCount": 18634,
-  "totalBytes": 2529850268,
+  "totalBytes": 2529763652,
   "webHTMLSha256": "6e3dea910d707968883cba7259e91cab08a8d78eb5e7e640879f7ac5059a2a35",
   "largest": [
     {

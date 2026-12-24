@@ -55,15 +55,15 @@ def feather(n,a,b,w,L=150):
 FE=dict(fe0=(*feather('uN_BA',(300,205),(155,108),13),.42),fe1=(*feather('uN_BA',(330,300),(205,300),11),.34),fe2=(*feather('uN_K',(400,265),(292,180),11),.40))
 for n,(c,m,h) in FE.items():at.put(n,c.astype(np.uint8),m)
 C.put(D,scale);at.pack();H_=int(math.ceil((at.used+4)/64)*64);at.im=at.im[:H_];at.H=H_;at.im=lift(at.im);print('atlas',at.W,at.H)
-def P(n,v,z,W,src=None,**k):
+def P(n,v,z,W,src=None,slot=None,**k):
     sv=src or v;q=f'{n}_{sv}'
     if q not in D:return
     if sv!=v and isinstance(W,dict) and len(W)==1:   # 다른 원화에서 빌린 조각: 깊이만큼 올려 둔 몫이 뼈가 도는 각도에 끌려가지 않게 미리 되돌린다
         b=next(iter(W));L=np.array([0,z*math.tan(EL)]);d=R2(C.mat(sv,b)[0]-C.mat(v,b)[0])@L-L;w=VW[sv];o=k.get('off',(0,0));k['off']=(o[0]+d[0]*w.PX,o[1]-d[1]*w.PY)
-    C.plate(q,sv,SLOT[v],z,W,**{**dict(gs=22*JV[sv]['PX']/400+2,name=f'{n}_{v}'),**k})
-def mirror(v,n,to,z,W,src,pose,**k):
+    C.plate(q,sv,slot or SLOT[v],z,W,**{**dict(gs=22*JV[sv]['PX']/400+2,name=f'{n}_{v}'),**k})
+def mirror(v,n,to,z,W,src,pose,slot=None,**k):
     """원화 src 의 왼쪽 조각 n 을 몸 가운데로 뒤집어 오른쪽 to 로 쓴다"""
-    q=D[f'{n}_{src}'];cx=JV[src]['cx'];C.plate(f'{n}_{src}',pose,SLOT[v],z,W,**{**dict(gs=22*JV[src]['PX']/400+2,flip=True,off=(2*cx-2*q['x0']-q['im'].shape[1],0),name=f'{to}_{v}'),**k})
+    q=D[f'{n}_{src}'];cx=JV[src]['cx'];C.plate(f'{n}_{src}',pose,slot or SLOT[v],z,W,**{**dict(gs=22*JV[src]['PX']/400+2,flip=True,off=(2*cx-2*q['x0']-q['im'].shape[1],0),name=f'{to}_{v}'),**k})
 # 깊이 순서(보는 쪽이 +)
 Z0=dict(uF=-.17,dF=-.16,halo=.0,uN=-.10,dN=-.09,lowR=-.055,handLR=-.045,cape=-.07,skB=-.05,stR=-.03,lowL=-.035,handLL=-.015,ce1=.0,stC=.0,stL=.02,torso=.04,ce2=.06,armL=.085,handL=.095,armR=.02,wpn=.10,handR=.115,head=.14)
 FZ=dict(Z0,uHL=-.02,uHR=-.02,armR=.085,lowR=-.03,handLR=-.02,ce3=.0,uF=-.10,dF=-.09,handR=.12)
@@ -74,7 +74,12 @@ def suit(v,Z,wpn=None):
     Z={**Z0,**Z};F_=v[0]=='F';sk=lambda *c:['sk']+[n for i in c for n in C.pc[i]]
     for w in WINGS:
         W=[w+x for x in 'abc'];o=dict(rel=3,p=4,eps=9,fz=.04)
-        if v in('S','SA') and w in('uF','dF'):mirror(v,w[0]+'N',w,Z[w],W,'F','Fs',tint=.80,**o)
+        if v=='K':      # 쓰러질 때 날개는 한순간에 검어지지 않는다: 흰 날개(어둑하게 → 더 어둡게)를 잠깐 거쳐 원화의 검은 날개로
+            P(w,v,Z[w],W,slot=11,**o)
+            for sl,tn in((9,.60),(10,.34)):
+                if w[1]=='F':mirror('K',w[0]+'N',w,Z[w],W,'F','Fs',slot=sl,**{**o,'tint':tn*.85,'name':f'{w}_K{sl}'})
+                else:P(w,'K',Z[w],W,src='S',slot=sl,**{**o,'tint':tn,'name':f'{w}_K{sl}'})
+        elif v in('S','SA') and w in('uF','dF'):mirror(v,w[0]+'N',w,Z[w],W,'F','Fs',tint=.80,**o)
         elif (v=='F' and w in('uF','dF')) or (v in('FA','FW','B') and w=='uF'):mirror(v,w[0]+'N',w,Z[w] if v!='FW' else .19,W,v,v,**o)
         else:P(w,v,Z[w] if v!='FW' or w[0]=='d' else .18,W,**o)
     P('halo',v,Z['halo'],{'halo':1.},src='B',gs=16);P('head',v,Z['head'],{'head':1.},gs=18);P('torso',v,Z['torso'],['hips','chest'],rel=5,p=3,fz=.06)
