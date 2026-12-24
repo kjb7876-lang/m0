@@ -77,7 +77,9 @@ function wrapProp(){if(typeof drawProp!=='function'||drawProp===wrapped)return;c
  if(p&&(p.r523Room||p.regionalDecoration)){let z=null;try{z=specOf(now());}catch(_){}if(z&&!z.furniture)return;}return base.apply(this,[p,...a]);};}
 function looks(){try{const R=window.__STORYWORLD_TILES_R118__?.regions;if(R&&prefs.on)for(const[k,v]of Object.entries(D.look))R[k]=v;}catch(e){fail(e);}}
 function install(){looks();try{wrapProp();}catch(e){fail(e);}try{if(typeof draw==='function'){const base=draw;draw=function(...a){let r=null,m=null;try{r=now();m=r?rowsOf(r):null;if(m)prime(m);}catch(e){fail(e);m=null;}
- if(!m)return base.apply(this,a);const original=r.props;r.props=original.filter(p=>!hideOf(p,m.z)).map(p=>skinOf(p,m)).concat(m.rows);try{return base.apply(this,a);}finally{r.props=original;}};}}catch(e){fail(e);}}
+ if(!m)return base.apply(this,a);const original=r.props,shown=original.filter(p=>!hideOf(p,m.z)).map(p=>skinOf(p,m)).concat(m.rows),n=shown.length;r.props=shown;
+ /* 그리는 도중에 다른 덧씌우기가 넣은 것(R730 불면귀 마을처럼 첫 그리기에서 한 번만 놓는 조형물)은 잠깐 쓰는 배열과 함께 사라지지 않게 방으로 옮긴다 */
+ try{return base.apply(this,a);}finally{const got=r.props;r.props=original;if(got===shown){for(let i=n;i<got.length;i++)original.push(got[i]);}else if(Array.isArray(got)){const seen=new Set(shown);for(const p of got)if(p&&!p.r1740&&!seen.has(p))original.push(p);}}};}}catch(e){fail(e);}}
 
 // ---- 막힘 -------------------------------------------------------------------------------------
 try{if(typeof blocked==='function'){const base=blocked;blocked=function(x,y,r=.27,where=now()){if(base.call(this,x,y,r,where))return true;try{const m=where?rowsOf(where):null;return!!m&&hit(m,x,y,r);}catch(e){fail(e);return false;}};}}catch(e){fail(e);}

@@ -51,6 +51,12 @@ const story=(id,plan,o={})=>({id,layer:'STORY',props:[],enemies:[],exploration:{
  sb.player={x:10,y:10,hp:1};sb.time=5;sb.tick();ok('들어설 때 물건 속에 선 영웅은 바로 옆 빈자리로 옮긴다',!S.hit(m,sb.player.x,sb.player.y,.2)&&Math.hypot(sb.player.x-10,sb.player.y-10)<2.2,sb.player);
  ok('오류 없음',S.inspect().stats.errors===0,S.inspect().lastError);}
 {const e=engine({packs:[kit],throwDraw:true}),r=room('Z1',[{id:'chest-1',x:3,y:3}]),b=r.props;e.sb.room=r;try{e.sb.draw();}catch(_){}ok('그리다 오류가 나도 room.props 를 되돌린다',r.props===b);}
+{// 그리는 도중에 다른 덧씌우기가 room.props 에 넣은 것(R730 불면귀 마을의 기와집·등롱처럼 첫 그리기에서 한 번만 놓는 것)이 사라지면 안 된다
+ const e=engine({packs:[kit]}),S=e.A,r=room('Z1',[{id:'r299:1',r299:1},{id:'chest-1',x:3,y:3}]),b=r.props,base=b.length;let once=false;const push=()=>{if(once)return;once=true;e.sb.room.props.push({id:'late:house',x:5,y:5},{id:'chest-1b',x:6,y:6,name:'상자'});};
+ e.late(push);e.sb.room=r;e.sb.draw();ok('그리는 도중에 넣은 조형물은 방에 남는다(원래 배열 그대로, 장면 물건은 섞이지 않는다)',r.props===b&&b.length===base+2&&b.some(p=>p.id==='late:house')&&!b.some(p=>p.r1740),b.map(p=>p.id));
+ e.sb.draw();e.sb.draw();ok('다시 그려도 늘어나지 않는다',b.length===base+2,b.map(p=>p.id));
+ e.late(()=>{e.sb.room.props=e.sb.room.props.filter(p=>p.id!=='chest-1b');});e.sb.draw();ok('그리는 도중에 뺀 것은 숨긴 소품까지 지우지 않는다',r.props===b&&b.some(p=>p.id==='r299:1')&&b.length===base+2,b.map(p=>p.id));}
+{const e=engine({packs:[kit],throwDraw:true}),r=room('Z1',[{id:'chest-1',x:3,y:3}]),b=r.props;e.late(()=>e.sb.room.props.push({id:'late:x',x:5,y:5}));e.sb.room=r;try{e.sb.draw();}catch(_){}ok('그리다 오류가 나도 그 전에 넣은 것은 남는다',r.props===b&&b.length===2,b.map(p=>p.id));}
 {// 옛 도로 표시(R1366 횡단보도·물웅덩이·고리): 새 바닥 그림이 있는 지역(road:0)에서만 층으로 숨기고, 벗어나거나 끄면 그대로 되돌린다
  const mk=(name,mask=4,children=[])=>{const o={name,layers:{mask},children,parent:{}};for(const c of children)c.parent=o;o.traverse=f=>{f(o);children.forEach(c=>c.traverse(f));};return o;};
  const pk=road=>({atlas:kit.atlas,art:kit.art,zone:{Z1:{...kit.zone.Z1,...(road===undefined?{}:{road})},Z2:kit.zone.Z2}}),scene=()=>{const paint=mk('r1366-road-marks'),wet=mk('r1366-wet-puddles',4),grp=mk('r1366-road-marks-group',1,[paint,wet]),solo=mk('r1366-road-marks'),other=mk('r1740-floor'),wall=mk('wall-3',1),back=mk('yard',1);
