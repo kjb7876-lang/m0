@@ -3,7 +3,7 @@
  * 지금까지: 깨어난 무리가 모두 같이 달려들어 평균 다섯이 한꺼번에 쳤다(dist03, 진짜 엔진으로 잰 값). 누가 치는지 읽을 수 없었다.
  *   ① 나섬: 본편 지역(R1672 가 맡는 방)에서 근접 일반 몹은 한 번에 둘까지만 치러 온다(쉬움 하나, 어려움 위로·집결은 셋). 제 차례의 공격을 마치면 물러나고 다음 적이 나선다.
  *      영웅이 때리거나 바짝 다가선 적은 차례를 기다리지 않고 곧바로 나선다 → 상대는 영웅이 고른다.
- *   ② 둘러섬: 나머지는 2.8~6칸 밖에서 영웅을 보고, 가끔 한 발 들어왔다 빠진다. 자리는 화면에서 영웅·맞상대·서로를 덜 가리는 곳이고(영웅 앞은 피한다), 기다리는 적은 한 단 어둡다.
+ *   ② 둘러섬: 나머지는 2.8~6칸 밖에서 영웅을 보고, 가끔 한 발 들어왔다 빠진다. 자리는 화면에서 영웅·맞상대·서로를 덜 가리는 곳이고(영웅 앞은 피한다), 가까운 고리에는 넷까지만 선다. 기다리는 적은 한 단 어둡고, 영웅 앞을 덮는 몸은 비친다.
  *   ③ 몸짓: 적마다 버릇(짧게 끊기·오래 재기·밀어붙이기·크게 들기·속이기)이 있어 차례의 길이, 숨 고르는 시간, 준비 몸짓이 다르다. 바닥 표시·돌진·새 그림은 없다.
  *   ④ 빈틈: 공격이 빗나가거나 튕기거나 블링크로 흘려지면 몸이 무너지고 그동안 치지 못한다. 영웅 쪽 연출(R2130)이 있으면 그쪽의 빈틈 시간도 같이 따른다.
  *   바뀌지 않는 것: 체력·피해·판정·공격 시작에서 적중까지의 시간. 보스·중간보스·원거리 몹, 사몽·역행·무한생존·탑·협동, 장치에 걸린 적, 잠든 무리.
@@ -71,11 +71,14 @@ function cover(a,b){const w=Math.min(a[2],b[2])-Math.max(a[0],b[0]),h=Math.min(a
 /* 가는 길이 영웅 곁(1.8칸)을 스치나: 지금보다 더 다가서야 닿는 자리는 뒤로 미룬다 */
 function grazes(e,p,h){const vx=p.x-e.x,vy=p.y-e.y,l=vx*vx+vy*vy;if(l<.01)return false;const k=((h.x-e.x)*vx+(h.y-e.y)*vy)/l;return k>.08&&k<1&&Math.hypot(e.x+vx*k-h.x,e.y+vy*k-h.y)<1.8;}
 /* 둘러설 자리: 화면에서 영웅·맞상대·서로를 덜 가리는 곳. 영웅을 앞에서 가리는 자리가 가장 나쁘다. 조금 걷는 쪽을 고른다 */
-function spotFor(st,e,s,h,t){const z=sizeOf(e),R0=STYLES[s.style].ring+Math.min(.9,Math.max(0,z[0]-1.8)*.6)+s.seed*.35,a0=Math.atan2(e.y-h.y,e.x-h.x),hb=boxAt(h,HERO),B=[],P=[];
+/* 가까운 고리에는 넷까지만 서고 나머지는 두 칸 남짓 뒤에 선다: 큰 몸끼리 한 덩어리로 뭉치지 않게 */
+const INNER=4,BACK=2.2;
+function spotFor(st,e,s,h,t){let near=0;for(const o of st.r.enemies)if(o!==e&&o.hp>0){const q=S.get(o);if(q?.role==='wait'&&q.spot&&!q.spot.far)near++;}const far=near>=INNER;
+ const z=sizeOf(e),R0=(far?BACK:0)+STYLES[s.style].ring+Math.min(.9,Math.max(0,z[0]-1.8)*.6)+s.seed*.35,a0=Math.atan2(e.y-h.y,e.x-h.x),hb=boxAt(h,HERO),B=[],P=[];
  for(const o of st.r.enemies){if(o===e||!(o.hp>0)||hyp(o,h)>7)continue;const so=S.get(o),q=so?.role==='wait'&&so.spot||o;P.push(q);B.push([boxAt(q,sizeOf(o)),so?.role==='lead'?2:1.7]);}
  const C=[];for(let k=-5;k<=5;k++)for(const dr of[0,1.15,2.1]){const f=a0+k*.36+s.spin*.09,R=R0+dr,p={x:h.x+Math.cos(f)*R,y:h.y+Math.sin(f)*R},b=boxAt(p,z);let v=Math.abs(k)*.07+dr*.16+cover(b,hb)*(p.x+p.y>h.x+h.y?4:1.2);for(const[q,w]of B)v+=cover(b,q)*w;if(grazes(e,p,h))v+=.7;if(s.bad&&t<s.bad[2]&&Math.hypot(p.x-s.bad[0],p.y-s.bad[1])<1.4)v+=1.5;C.push([v,p]);}
  C.sort((a,b)=>a[0]-b[0]);let n=0;for(const[,p]of C){if(P.some(q=>Math.hypot(q.x-p.x,q.y-p.y)<GAP))continue;if(++n>12)break;if(isBlocked(p.x,p.y,.34)||!sees(h,p)||!sees(e,p))continue;
-  return{...p,hx:h.x,hy:h.y,at:0,stay:1.6+1.8*s.seed+.4*((s.spin+1)/2)};}
+  return{...p,far,hx:h.x,hy:h.y,at:0,stay:1.6+1.8*s.seed+.4*((s.spin+1)/2)};}
  return null;}
 const hides=(e,h)=>e.x+e.y>h.x+h.y&&cover(boxAt(e,sizeOf(e)),boxAt(h,HERO))>.05;
 const fronts=(e,h)=>e.x+e.y>h.x+h.y&&cover(boxAt({x:h.x+(e.x-h.x)*.6,y:h.y+(e.y-h.y)*.6},sizeOf(e)),boxAt(h,HERO))>.05;
@@ -89,8 +92,9 @@ function pace(st,e,s,h,t){if(s.open>t)return{stay:true};const d=hyp(e,h),ring=ST
  return{goal:{x:q.x,y:q.y},k:d<2.1?(t-s.last<1.3?1.4:1):gap>1.6?.85:.55};}
 /* 나선 둘이 한쪽에 겹치면 뒤에 선 적이 앞 적에 막혀 치지 못한다 → 먼저 붙은 적의 반대편 옆으로 돌아 들어간다 */
 /* 카메라 쪽에서 덮치는 큰 몸은 영웅을 통째로 가린다 → 옆이나 뒤로 돌아 든다. 돌아 들 자리, 그대로 가도 되면 null */
-const reach=e=>Math.max(.8,(+e.combatProfile?.attackShape?.range||1)*.75);
-const veilOf=(e,h,R)=>{const z=sizeOf(e),hb=boxAt(h,HERO);return b=>{const p={x:h.x+Math.cos(b)*R,y:h.y+Math.sin(b)*R};return p.x+p.y>h.x+h.y?cover(boxAt(p,z),hb):0;};};
+/* 옆에 나란히 선 적도 반 발만 움직이면 영웅 앞에 그려진다 → 이만큼(칸)은 앞으로 친다 */
+const SIDE=.05,reach=e=>Math.max(.8,(+e.combatProfile?.attackShape?.range||1)*.75);
+const veilOf=(e,h,R)=>{const z=sizeOf(e),hb=boxAt(h,HERO);return b=>{const p={x:h.x+Math.cos(b)*R,y:h.y+Math.sin(b)*R};return p.x+p.y>h.x+h.y-SIDE?cover(boxAt(p,z),hb):0;};};
 function aside(e,h){const R=reach(e),a=Math.atan2(e.y-h.y,e.x-h.x),veil=veilOf(e,h,R);if(veil(a)<=.12)return null;
  for(const w of[.6,-.6,1.1,-1.1,1.6,-1.6,2.1,-2.1]){const p={x:h.x+Math.cos(a+w)*R,y:h.y+Math.sin(a+w)*R};if(veil(a+w)<=.08&&!isBlocked(p.x,p.y,.34)&&sees(e,p))return p;}return null;}
 function flank(e,goal){const s=cur&&cur.r===here()&&S.get(e),h=s&&s.role==='lead'&&!e.attack?hero():null;if(!h||!goal||Math.hypot(goal.x-h.x,goal.y-h.y)>.3)return null;const d=hyp(e,h),R=reach(e);if(d>4)return null;const a=Math.atan2(e.y-h.y,e.x-h.x);
@@ -149,12 +153,18 @@ function gesture(e,s,t){const g={rot:0,dx:0,sx:1,sy:1},k=e.attack,left=openLeft(
  if(s.role==='wait'){const v=t-s.feint;if(v>=0&&v<.5){g.rot=6*D*Math.sin(Math.min(1,v/.5)*Math.PI);return g;}g.rot=(-1.6+1.4*Math.sin(t*1.9+s.seed*6.3))*D;g.sy=1-.012*(1+Math.sin(t*2.4+s.seed*5));}
  return g;}
 /* 기다리는 적은 한 단 어둡다: 누가 지금 상대인지 먼저 읽힌다. 다섯 단으로 서서히 바뀐다 */
-const DIM=['',...[1,2,3,4].map(i=>`brightness(${(1-.065*i).toFixed(3)}) saturate(${(1-.06*i).toFixed(2)})`)];
+const DIM=['',...[1,2,3,4].map(i=>`brightness(${(1-.085*i).toFixed(3)}) contrast(${(1-.03*i).toFixed(2)}) saturate(${(1-.09*i).toFixed(2)})`)];
 function dimOf(s,t){const to=s.role==='wait'?4:0,dt=Math.min(.1,Math.max(0,t-(s.dimAt??t)));s.dimAt=t;s.dim=Math.max(0,Math.min(4,(s.dim||0)+(to?1:-1)*dt*(to?9:22)));return DIM[Math.round(s.dim)];}
+/* 그래도 영웅 앞에 선 몸이 영웅을 덮으면 그 몸이 비친다. R110(mobs-r109)이 같은 일을 하지만 몸 너비를 키의 .62배로 어림해, 키보다 훨씬 넓은 그림은 놓친다 → 실제로 그려진 넓이로 잰다 */
+const CLEAR=.4;
+function veiled(b,h){const p=project(h.x,h.y),H=G(()=>actorHeight(),0)||HERO[1]*TILE_PX(),x0=p.x-H*.28,x1=p.x+H*.28,y0=p.y-H*.95,y1=p.y-H*.08,X=b.map(q=>q[0]),Y=b.map(q=>q[1]),l=Math.min(...X),r=Math.max(...X),c=(l+r)/2,w=(r-l)*.42;
+ return Math.max(0,Math.min(c+w,x1)-Math.max(c-w,x0))*Math.max(0,Math.min(Math.max(...Y),y1)-Math.max(Math.min(...Y)+H*.1,y0))/((x1-x0)*(y1-y0));}
+function glass(e,s,top,h,t){const f=e.x+e.y>h.x+h.y-SIDE?veiled(top.points,h):0,to=f>.15?1-(1-CLEAR)*Math.min(1,(f-.15)/.35):1,dt=Math.min(.1,Math.max(0,t-(s.litAt??t))),v=s.lit??1;s.litAt=t;s.lit=to<v?Math.max(to,v-dt*7):Math.min(to,v+dt*4);return s.lit;}
 const FX=/fx|effect|vfx|blood|pixel|glow|shadow|ring|halo|aura|mark|sigil|telegraph|r411|r163|r292/i,srcOf=c=>String(c?.sourcePath||c?.image?.__path||c?.image?.src||'');
 function pose(e,c,n){const h=hero(),s=S.get(e);if(!h)return;const B=[];let H=0,top=null;
  for(let i=n;i<c.length;i++){const m=c[i];if(m?.kind!=='image'||m.owner?.kind!=='enemy'||!Array.isArray(m.points)||m.points.length<4||FX.test(srcOf(m)))continue;const hh=Math.hypot(m.points[3][0]-m.points[0][0],m.points[3][1]-m.points[0][1]);B.push([m,hh]);if(hh>H){H=hh;top=m;}}
- if(!top||H<8)return;const t=T(),u=TILE_PX();if(u>0){s.bw=Math.min(4.5,Math.hypot(top.points[1][0]-top.points[0][0],top.points[1][1]-top.points[0][1])/u);s.bh=Math.min(4.5,H/u);}
+ if(!top||H<8)return;const t=T(),u=TILE_PX();if(u>0){const w=Math.min(4.5,Math.hypot(top.points[1][0]-top.points[0][0],top.points[1][1]-top.points[0][1])/u);if(!(s.bw>=w)){s.bw=w;s.bh=Math.min(4.5,H/u);}/* 치는 그림이 걷는 그림보다 넓다: 가장 넓은 것을 기억한다 */}
+ const lit=glass(e,s,top,h,t);if(lit<.99)for(const[m,hh]of B)if(hh>=H*.5)m.style={...m.style,globalAlpha:Math.min(fin(m.style?.globalAlpha)?m.style.globalAlpha:1,lit)};
  const f=dimOf(s,t);if(f)for(const[m,hh]of B)if(hh>=H*.5){const o=typeof m.style?.filter==='string'&&m.style.filter!=='none'?m.style.filter+' ':'';m.style={...m.style,filter:o+f};}
  if(calm())return;const g=gesture(e,s,t);if(Math.abs(g.rot)<.004&&Math.abs(g.dx)<.004&&Math.abs(g.sy-1)<.004)return;
  const q=project(e.x,e.y),to=project(h.x,h.y),dir=to.x>=q.x?1:-1,a=g.rot*dir,co=Math.cos(a),si=Math.sin(a),dx=g.dx*H*dir;

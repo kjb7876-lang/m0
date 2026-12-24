@@ -20,7 +20,7 @@ const peak=w=>w.run('window.__peak'),cnt=(l,k)=>l.filter(v=>v===k).length;
  ok('나서는 수: 쉬움 하나, 보통 둘, 어려움·악몽 셋, 집결은 하나 더, 셋을 넘지 않는다',leadsOf('easy')===1&&leadsOf('normal')===2&&leadsOf(undefined)===2&&leadsOf('hard')===3&&leadsOf('nightmare')===3&&leadsOf('normal',true)===3&&leadsOf('hard',true)===3&&leadsOf('easy',true)===2);}
 
 for(const [d,m] of [['easy',1],['normal',2],['hard',3]]){const w=open();w.diff(d);w.go(12);ok(`${d}: 여섯이 둘러싸도 한꺼번에 치는 적은 ${m} 까지다`,peak(w)===m&&w.D.inspect().stats.errors===0,[peak(w),w.D.inspect()]);
- if(d==='normal'){const who=new Set(w.calls().starts.map(s=>s[1]));ok('12초 안에 넷 넘게 차례를 받는다',who.size>=4,[...who]);const l=w.all().filter(e=>w.D.state(e)==='wait').map(e=>Math.hypot(e.x-50,e.y-30));ok('기다리는 적은 1.5~5칸에 둘러선다',l.length>=3&&l.every(v=>v>1.5&&v<5),l);}}
+ if(d==='normal'){const who=new Set(w.calls().starts.map(s=>s[1]));ok('12초 안에 넷 넘게 차례를 받는다',who.size>=4,[...who]);/* 막 차례를 마친 적은 물러서는 중이다 → 1초 넘게 기다린 적을 3초 동안 0.25초마다 잰다 */const l=[],since=new Map();for(let k=0;k<12;k++){for(const e of w.all()){if(w.D.state(e)!=='wait'){since.delete(e.id);continue;}since.set(e.id,(since.get(e.id)||0)+1);if(since.get(e.id)>4)l.push(+Math.hypot(e.x-50,e.y-30).toFixed(2));}w.go(.25);}ok('기다리는 적은 1.5~5칸에 둘러선다',l.length>=20&&l.every(v=>v>1.5&&v<5),l);}}
 {const w=open({n:1});w.go(3);ok('혼자인 적은 늘 나선다',w.st().filter(Boolean).length>=1&&cnt(w.st(),'wait')===0&&w.calls().starts.length>=1,w.st());}
 {const w=open({n:2});w.go(3);ok('둘이면 둘 다 나선다(기다리는 적 없음)',cnt(w.st(),'wait')===0,w.st());}
 
@@ -63,7 +63,7 @@ const still=(w,e)=>{const q=w.run('project(__e.x,__e.y)'),b=(W,H)=>[[q.x-W,q.y-H
  const go=n=>{let L;for(let i=0;i<n;i++){w.go(1/30);L=shot();}return L;};go(60);let L=[],W=[],K=[];for(let i=0;i<90;i++){const l=go(1);for(const [s,c] of l){if(s==='wait')W.push(lum(c[0][1]));if(s==='lead')K.push(lum(c[0][1]));L.push(c);}}
  const avg=l=>l.reduce((a,b)=>a+b,0)/Math.max(1,l.length);
  ok('기다리는 적의 몸은 어둡고 나선 적은 제 밝기다',W.length>50&&K.length>20&&avg(W)<.85&&avg(K)>.96,[W.length,avg(W),K.length,avg(K)]);
- ok('너무 어둡지 않다(0.7 이상, 몸이 사라지지 않게)',Math.min(...W)>=.7,Math.min(...W));
+ /* 화면 심사(12-24): .75 는 어두운 방에서 맞상대와 구별되지 않았다 → .64~.68 */ok('기다리는 적의 밝기는 .64~.68 이다(구별되되 몸이 사라지지 않게)',Math.min(...W)>=.64&&Math.min(...W)<=.68,Math.min(...W));
  ok('이펙트·배지·이름표·체력 줄은 어두워지지 않는다',L.every(c=>c.slice(1).every(v=>!v[1])),L[0]);
  ok('동작 줄이기에서도 어둡기는 남는다(움직임이 아니라 읽힘이다)',/if\(f\)for[\s\S]*if\(calm\(\)\)return/.test(read(SRC)));
  w.D.set({on:false});w.go(.1);ok('끄면 밝기를 건드리지 않는다',shot().every(([,c])=>c.every(v=>!v[1])));
@@ -73,4 +73,11 @@ const still=(w,e)=>{const q=w.run('project(__e.x,__e.y)'),b=(W,H)=>[[q.x-W,q.y-H
 /* 연결 */
 {const H=read(path.join(R,'runtime-text','index.html')),at=f=>H.indexOf(`<script src="./${f}"></script>`);ok('게임에 실리고 R1672 뒤에 선다',at('duel-r1685.js')>at('press-pattern-r1672.js')&&at('press-pattern-r1672.js')>0);
  ok('공개판 확인 목록과 자동 검사에 있다',read(path.join(R,'..','scripts','verify-r96-public.py')).includes("'duel-r1685.js'")&&/r1685-cpu-check\.cjs/.test(read(path.join(R,'..','.github','workflows','pages.yml')))&&/r1685-play-check\.cjs/.test(read(path.join(R,'..','.github','workflows','pages.yml'))));}
+/* 12-24 화면 심사 뒤 고침: 큰 그림이 영웅을 덮지 않게 */
+const WIDE=";{const base=drawEnemy;drawEnemy=function(e){const n=ctx.commands.length;base(e);const q=project(e.x,e.y),W=window.__half||40,m=ctx.commands[n];m.points=[[q.x-W,q.y-150],[q.x+W,q.y-150],[q.x+W,q.y],[q.x-W,q.y]];m.style={globalAlpha:.9};};}";
+{const w=open({n:1,each:{x:50.35,y:30.35},before:WIDE}),glass=(half,dx,dy)=>w.run(`(()=>{window.__half=${half};const e=room.enemies[0];let a=1;for(let i=0;i<24;i++){time+=1/30;e.x=player.x+${dx};e.y=player.y+${dy};ctx.commands=[];drawEnemy(e);a=ctx.commands[0].style.globalAlpha;}return a;})()`);w.go(.4);
+ const f=glass(40,.35,.35),wide=glass(170,1.3,-.6),clear=glass(40,1.6,-1.2),back=glass(170,-.4,-.4);
+ ok('영웅 앞에서 덮는 몸은 비친다(진하기 .4)',Math.abs(f-.4)<.02,f);ok('옆에 섰어도 그려진 그림이 넓어 덮으면 비친다',wide<.75,wide);ok('덮지 않으면 원래 진하기 그대로다',clear===.9,clear);ok('영웅 뒤에 선 몸은 비치지 않는다',back===.9,back);}
+{const w=open({n:9,name:'돌문지기'});w.diff('easy');w.go(8);let worst=0;for(let k=0;k<12;k++){w.go(.25);worst=Math.max(worst,w.all().filter(e=>w.D.state(e)==='wait'&&Math.hypot(e.x-50,e.y-30)<3.6).length);}
+ ok('아홉이 몰려도 가까운 고리에 기다리는 적은 여섯을 넘지 않는다(넷 + 자리를 옮기는 둘)',worst<=6,worst);}
 const bad=checks.filter(c=>!c.p).length;console.log(`R1685 CPU ${checks.length-bad}/${checks.length}`);process.exit(bad?1:0);
