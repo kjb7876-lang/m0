@@ -231,6 +231,7 @@ const NEW3D={
  steelJawHound:{glb:'assets/r2026/ep1b09-steel-jaw-cyborg-dog.glb',name:'강철 턱의 사이보그 개',size:/085-ep1b09-steel-jaw-cyborg-dog/,eye:12,turn:25,px:200},// R2026 ep1b09
  springWalker:{glb:'assets/r2027/ep1b09-walking-small-robot.glb',name:'걸어다니는 소형 로봇',size:/086-ep1b09-walking-small-robot/,eye:12,turn:25,px:200},// R2027 ep1b09
  snowLurker:{glb:'assets/r2028/ep1b09-snowfield-lurking-walker.glb',name:'설원 잠복 보행기',size:/084-ep1b09-snowfield-lurking-walker/,eye:12,turn:25,px:200},// R2028 ep1b09
+ clockworkScavenger:{glb:'assets/r2029/ep1b09-clockwork-scavenger.glb',name:'태엽 수집자',size:/08-clockwork-scavenger/,eye:12,turn:25,px:200},// R2029 ep1b09
 };// NEW3D 끝
 for(const [id,v] of Object.entries(NEW3D))TABLE[id]=[v.glb,/(?!)/,v.name,false];
 // R1450l(12-17): 보스 3D 품질 1·2단계 — 몸 구조별 동작 라이브러리(걸음 성격·고유 공격·예비동작·정점 멈춤·무기 1.3~1.5배) 5종.

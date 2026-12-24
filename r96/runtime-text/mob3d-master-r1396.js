@@ -87,6 +87,7 @@ EXTRA['r1410:hexSubject']='3d';// R2025 육망성의 흑마술 실험체 새 3D
 EXTRA['r1410:steelJawHound']='3d';// R2026 강철 턱의 사이보그 개 새 3D
 EXTRA['r1410:springWalker']='3d';// R2027 걸어다니는 소형 로봇 새 3D
 EXTRA['r1410:snowLurker']='3d';// R2028 설원 잠복 보행기 새 3D
+EXTRA['r1410:clockworkScavenger']='3d';// R2029 태엽 수집자 새 3D
 const TABLE=Object.assign({},EXTRA,typeof base.table89==='function'?base.table89():{},SUPERSEDE);
 const HAS3D=new Set(Object.keys(TABLE).filter(k=>TABLE[k]==='3d').map(k=>k.split(':')[0]));
 const zone=()=>{try{return typeof room==='object'&&room?String(room.id||''):'';}catch(_){return '';}};
