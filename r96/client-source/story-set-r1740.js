@@ -154,7 +154,7 @@ if(typeof addEventListener==='function')addEventListener('load',()=>{try{wrapPro
 //  visual-r92: 이 지역의 등(자리·빛 색). 그림은 조형물이 맡으므로 R92 의 일반 등불·바닥 얼룩은 쉰다. visual-r91: 일반 벽 장식을 쉰다(벽 그림에 이미 들어 있다).
 const lamps=r=>{try{const m=r?rowsOf(r):null;if(!m)return null;stats.lamps=m.lamps.length;return m.lamps;}catch(e){fail(e);return null;}};
 const bare=r=>{try{const z=specOf(r||now());return!!z&&!z.wallDecor;}catch(e){fail(e);return false;}};
-//  terrain-readability-r323(바닥·벽 밝기 단계)이 세계를 그리기 직전에 묻는다 → 이 지역의 바닥·벽·벽 윗면 밝기·색온도(수묵 R1055 뒤에 곱해지는 값).
+//  terrain-readability-r323(바닥·벽 밝기 단계)이 세계를 그리기 직전에 묻는다 → 이 지역의 바닥·벽·벽 윗면 밝기·색온도(R1537 뒤로는 수묵 R1055 보다 앞에 곱해진다 → 밝기와 진한 노랑·주황만 남고 다른 색은 먹빛에 지워진다. 색은 hue 로).
 //   같은 때에: 꿈에서 깬 자리(awake)는 사몽 회색(R75)을 걷고, 바깥 바닥(yard)은 가라앉히고, 살빛 바깥 무늬(R186·R188)는 먹빛으로 둔다.
 const seen=new WeakMap(),off=new Map();
 function yard(r3,z){const L=new Set();/* 엔진이 보임(visible)을 매 장면 되돌리므로 층(layers)으로 숨긴다. yard:0 = 바깥 바닥 판, road:0 = 옛 도로 표시(R1366 횡단보도·물웅덩이·고리: 이 지역의 새 바닥 그림이 대신한다) */
@@ -167,6 +167,8 @@ function tone(r3){try{const r=now(),m=r?rowsOf(r):null;yard(r3,m?.z);if(!m)retur
  if(z.yard!=null){const b=r3.backgroundMaterial;if(z.yard&&b?.color&&seen.get(b)!==b.map){seen.set(b,b.map);b.color.setScalar(z.yard);}
   for(const o of r3.spatialRoot?.children||[])if(/^r18[68]-/.test(o.name||'')&&o.material?.map){o.material.color.setRGB(.05,.05,.06);}}
  return z.tone||null;}catch(e){fail(e);return null;}}
+//  ink-wash-r1055 가 묻는다: 이 지역의 옅은 물감 [r,g,b](밝기 가중 합 약 1). 위의 tone 은 수묵보다 앞이라 색이 지워지고, 이 값은 수묵 뒤에 곱해진다.
+const hue=()=>{try{const r=now(),z=r&&rowsOf(r)?specOf(r):null;return z?.hue||null;}catch(e){fail(e);return null;}};
 //  dark-r123(붉은 횃불·피빛 가장자리)·samong-mood-r123 이 묻는다: 이 자리가 낮의 현실인가.
 const day=r=>{try{const z=specOf(r||now());return!!z?.day;}catch(e){fail(e);return false;}};
 //  samong-mood-r123: 이 구역이 고른 분위기(없으면 그 장의 분위기).
@@ -178,6 +180,6 @@ const air=r=>{try{const z=specOf(r||now());return z?.air||null;}catch(e){fail(e)
 const door=r=>{try{return prefs.on&&r?.id&&D.zone[r.id]?.door||null;}catch(e){fail(e);return null;}};
 const device=id=>{const d=prefs.on?D.device[id]:null;return d?{...d}:null;};
 function set(o){if(o&&typeof o.on==='boolean')prefs.on=o.on;try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return{...prefs};}
-window.__STORYWORLD_STORY_SET_R1740__=Object.freeze({revision:REV,data:D,specOf,rowsOf,hideOf,keyOf,hit,lamps,bare,tone,walls,ribbon,flowAt,shadeOf:(R,A,soft)=>shade(null,R,A,soft),day,mood,pools,air,device,door,set,prefs:()=>({...prefs}),register:k=>{merge(k);memo=new WeakMap();looks();},
+window.__STORYWORLD_STORY_SET_R1740__=Object.freeze({revision:REV,data:D,specOf,rowsOf,hideOf,keyOf,hit,lamps,bare,tone,hue,walls,ribbon,flowAt,shadeOf:(R,A,soft)=>shade(null,R,A,soft),day,mood,pools,air,device,door,set,prefs:()=>({...prefs}),register:k=>{merge(k);memo=new WeakMap();looks();},
  inspect:()=>{const r=now(),m=r?rowsOf(r):null;return{revision:REV,prefs:{...prefs},stats:{...stats},lastError,zone:keyOf(r),placed:m?m.rows.length:0,boxes:m?m.boxes.length:0,lamps:m?m.lamps.length:0};}});
 })();

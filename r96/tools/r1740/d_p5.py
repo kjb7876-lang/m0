@@ -52,10 +52,21 @@ def zone(name,col,seed,sym):
         a=i*math.pi/18
         if i%9<6:p.line([pol(.735,a),pol(.775,a)],.022,col,.95)
     p.ring(.44,.030,INK,.85);p.ring(.44,.014,col)
-    if sym=='stop':[p.line([pol(.30,t+math.pi/4),pol(.30,t+math.pi/4+math.pi)],.062,INK,.9) for t in(0,)];p.line([pol(.30,math.pi/4),pol(.30,math.pi/4+math.pi)],.036,col)
-    if sym=='wait':[p.line([pol(.28,t),pol(.28,t+.9)],.036,col) for t in(.4,2.0,3.6,5.2)] if 0 else [p.fill([(-.20*1,-.26),(.20,-.26),(0,0)],col),p.fill([(-.20,.26),(.20,.26),(0,0)],col)]
-    if sym=='go':p.fill([(.24,.24),(-.10,.18),(.18,-.10)],col);p.line([(-.24,-.24),(.10,.10)],.045,col)
+    # 가운데 그림은 반 바퀴 돌려도 같다(길 안내 화살표로 읽히지 않게): 멈춤 = 일직선으로 멎은 두 바늘, 기다림 = 선 모래시계, 흐름 = 누운 모래시계
+    q=lambda x,y,t:(x*math.cos(t)-y*math.sin(t),x*math.sin(t)+y*math.cos(t));A=math.pi/4
+    if sym=='stop':
+        for r in(0,math.pi):
+            t=A+r;P=[(.05,-.018),(.17,-.034),(.20,0),(.17,.034),(.05,.018)];p.line([q(.0,0,t),q(.33,0,t)],.040,INK,.9);p.line([q(.0,0,t),q(.33,0,t)],.018,col);p.fill([q(x*1.35,y*1.35,t) for x,y in P],col)
+        circ(p,0,0,.060,INK);circ(p,0,0,.042,col);circ(p,0,0,.016,INK)
+    else:
+        t=A if sym=='wait' else -A
+        for r in(0,math.pi):
+            p.fill([q(x,y,t+r) for x,y in((.02,0),(.27,-.17),(.27,.17))],INK,.9);p.fill([q(x,y,t+r) for x,y in((.05,0),(.245,-.130),(.245,.130))],col);p.fill([q(x,y,t+r) for x,y in((.11,-.030),(.205,-.082),(.205,.082),(.11,.030))],INK,.55);p.line([q(.29,-.20,t+r),q(.29,.20,t+r)],.034,INK,.9);p.line([q(.29,-.20,t+r),q(.29,.20,t+r)],.018,col)
     p.wear(.34,.28,seed+3,.02);p.save(name,.92)
+def melt(name,seed=7):
+    """네모 그림의 바깥을 물 고인 자리처럼 울퉁불퉁한 둥근 테로 푼다"""
+    im=np.asarray(Image.open(OUT+name+'.webp').convert('RGBA')).astype(np.float32)/255;K=im.shape[0];q=np.linspace(-1,1,K,dtype=np.float32);X,Y=np.meshgrid(q,q);t=np.arctan2(Y,X);r=np.hypot(X,Y);rs=np.random.RandomState(seed);e=.86+sum(rs.uniform(.012,.035)*np.sin(k*t+rs.uniform(0,6.28)) for k in(2,3,5,7,11));a=np.clip((e-r)/.10,0,1);im[...,3]*=a*a*(3-2*a)
+    Image.fromarray((im*255+.5).astype(np.uint8),'RGBA').save(OUT+name+'.webp',quality=86,method=6)
 def nerve():
     """직결된 신경(지름 13칸): 세포체에서 뻗은 돌기, 한 가닥만 끊겨 있다"""
     p=Pad(seed=84);rs=p.rs;D,F,L=0x100d1a,0x6d5f94,CY
@@ -168,7 +179,7 @@ def hand(name,w,tip,seed):
     """시곗바늘(가로로 눕힌 그림: 길이 = 폭 전체, 세로 = 길이의 1/4)"""
     p=Pad(N=1024,seed=seed);f=lambda x,y:(x,y);P=[(-.96,-w*.45),(-.96,w*.45),(-.2,w*.7),(.34,w*.9),(.46,w*2.0),(.66,w*2.1),(.78,w*.9),(.97,0),(.78,-w*.9),(.66,-w*2.1),(.46,-w*2.0),(.34,-w*.9),(-.2,-w*.7)];p.fill([(x,y*1.0+(.012 if y>0 else -.012)*2) for x,y in P],INK,.95);p.fill(P,0x8a6d38);p.fill([(-.90,-w*.16),(.30,-w*.30),(.30,w*.30),(-.90,w*.16)],0x2b2530);p.fill([(.44,0),(.56,w*1.25),(.70,0),(.56,-w*1.25)],0x2b2530);[p.line([(x,-w*.45),(x+.03,w*.45)],.008,0xc9a860) for x in np.linspace(-.8,.2,9)];p.wear(.20,.22,seed,0)
     o=np.dstack([p.c,p.a*.97]);h=p.K//4;o=o[p.K//2-h//2:p.K//2+h//2];q=o.copy();q[...,:3]*=q[...,3:];r=cv2.resize(q,(1024,256),interpolation=cv2.INTER_AREA);A=r[...,3:];C=np.where(A>1/255,r[...,:3]/np.maximum(A,1/255),0);Image.fromarray((np.clip(np.dstack([C,A]),0,1)*255+.5).astype(np.uint8),'RGBA').save(OUT+name+'.webp',quality=86,method=6);print(name,os.path.getsize(OUT+name+'.webp')//1024,'KB')
-ALL=dict(swg=lambda:swirl('p5-swirl-g',163,0x5c4018,0xc49a52,0xffe8ae,0x2a1c0a),dial=dial3,core=core,sa=lambda:sand('p5-sand-a',101),sb=lambda:sand('p5-sand-b',118,.74,.60),sc=lambda:sand('p5-sand-c',131,.66,.86),ga=lambda:sand('p5-gold-a',141,.72,.70,1),gb=lambda:sand('p5-gold-b',152,.70,.84,1),swirl=lambda:swirl('p5-swirl',161),za=lambda:zone('p5-zone-a',AM,171,'stop'),zb=lambda:zone('p5-zone-b',CY,175,'wait'),zc=lambda:zone('p5-zone-c',0xd85a44,179,'go'),nerve=nerve,rite=rite,fa=lambda:fissure('p5-fis-a',181),fb=lambda:fissure('p5-fis-b',187),tomb=tomb,chan=chan,cmd=cmdline,rug=runner,sun=winlight,num=numerals,hh=lambda:hand('p5-hand-h',.11,0,191),hm=lambda:hand('p5-hand-m',.075,0,193),soma=lambda:swirl('p5-abyss',165,0x0a0912,0x2d2848,CY,0x040308))
+ALL=dict(swg=lambda:swirl('p5-swirl-g',163,0x5c4018,0xc49a52,0xffe8ae,0x2a1c0a),dial=dial3,core=core,sa=lambda:sand('p5-sand-a',101),sb=lambda:sand('p5-sand-b',118,.74,.60),sc=lambda:sand('p5-sand-c',131,.66,.86),ga=lambda:sand('p5-gold-a',141,.72,.70,1),gb=lambda:sand('p5-gold-b',152,.70,.84,1),swirl=lambda:swirl('p5-swirl',161),za=lambda:zone('p5-zone-a',0xb8945a,171,'stop'),zb=lambda:zone('p5-zone-b',0x86a0b4,175,'wait'),zc=lambda:zone('p5-zone-c',0x9c7460,179,'go'),nerve=nerve,rite=rite,fa=lambda:fissure('p5-fis-a',181),fb=lambda:fissure('p5-fis-b',187),tomb=tomb,chan=chan,cmd=cmdline,rug=runner,sun=winlight,num=numerals,hh=lambda:hand('p5-hand-h',.11,0,191),hm=lambda:hand('p5-hand-m',.075,0,193),soma=lambda:(swirl('p5-abyss',165,0x0a0912,0x2d2848,CY,0x040308),melt('p5-abyss')))
 if __name__=='__main__':
     for n in([a for a in sys.argv[1:] if a!='-s'] or ([] if '-s' in sys.argv else ALL)):ALL[n]()
     if '-s' in sys.argv:
