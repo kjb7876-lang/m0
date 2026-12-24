@@ -42,7 +42,10 @@ DROP=PCS.DROP
 D={k:p for k,p in D.items() if k not in DROP}
 def lift(im,g=.86,top=1.5):
     """게임의 어두운 빛에서 2D 그림과 같은 밝기로 읽히게 중간 어둠을 조금 들어 올린다(먹선과 밝은 곳은 그대로)"""
-    c=im[...,:3].astype(np.float32)/255;L=np.maximum(c@np.array([.30,.59,.11],np.float32),1e-3);k=np.minimum(L**(g-1),top);k=1+(k-1)*np.clip((L-.05)/.08,0,1);o=im.copy();o[...,:3]=np.clip(c*k[...,None]*255+.5,0,255).astype(im.dtype);return o
+    c=im[...,:3].astype(np.float32)/255;L=np.maximum(c@np.array([.30,.59,.11],np.float32),1e-3);k=np.minimum(L**(g-1),top);k=1+(k-1)*np.clip((L-.05)/.08,0,1);c=c*k[...,None]
+    # 핏빛: 갑옷의 밝은 면과 칼날만 붉은 기를 더한다(먹선·어두운 면·누런 천은 그대로)
+    red=np.clip((c[...,0]-1.45*np.maximum(c[...,1],c[...,2]))/.12,0,1);w=np.clip((c.max(-1)-.30)/.22,0,1);w=red*w*w*(3-2*w);c=c*np.stack([1+.17*w,1-.08*w,1-.06*w],-1)
+    o=im.copy();o[...,:3]=np.clip(c*255+.5,0,255).astype(im.dtype);return o
 C.put(D,scale);at.pack();H_=int(math.ceil((at.used+4)/64)*64);at.im=at.im[:H_];at.H=H_;at.im=lift(at.im);print('atlas',at.W,at.H)
 def P(n,v,z,W,slot=None,src=None,**k):
     q=f'{n}_{src or v}'

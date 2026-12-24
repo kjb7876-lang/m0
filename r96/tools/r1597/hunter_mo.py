@@ -65,7 +65,7 @@ def slam(H,v,big=True):
            (.66,dict(x=-.05*k,y=.03*k,hips=4*k,spine=3*k,chest=6*k,neck=-1,head=-6,armR=-8,foreR=-10,handR=6,wpn=26,armL=9,foreL=8,handL=8,sk=3,footL=(.02,.07,8,0))),
            (.77,dict(x=.05,y=.01,hips=-5,spine=-3,chest=-6,neck=0,head=2,armR=-6,foreR=-14,handR=14,wpn=54,armL=-8,foreL=-6,sk=-1,footL=(.06,.02,2,0)))]
         b=[(.77,dict(x=-.08,y=.13,hips=9,spine=6,chest=12,neck=-2,head=-11,armR=66,foreR=26,handR=14,wpn=8,sk=5,footL=(-.05,.05,6,0))),
-           (.815,dict(x=-.01,y=.05,hips=4,spine=2,chest=5,neck=0,head=-4,armR=32,foreR=14,handR=14,wpn=12,sk=4)),
+           (.825,dict(x=-.03,y=.085,hips=6,spine=4,chest=8,neck=-1,head=-7,armR=56,foreR=23,handR=16,wpn=12,sk=4)),
            (.86,dict(x=.045,y=-.045,hips=-3,spine=-2,chest=-3,neck=1,head=4,armR=3,foreR=2,handR=6,wpn=10,sk=-2)),
            (.96,dict(x=.055,y=-.062,hips=-4,spine=-3,chest=-5,neck=1,head=6,armR=0,foreR=0,handR=2,wpn=3,sk=-2)),
            (1.16,dict(x=.035,y=-.045,hips=-2,spine=-2,chest=-3,neck=0,head=2,armR=0,foreR=0,handR=1,wpn=1,sk=0)),
@@ -82,7 +82,7 @@ def slam(H,v,big=True):
            (.66,dict(x=-.04*k,y=.035*k,hips=3*k,spine=2*k,chest=5*k,neck=1,head=-4,armR=5,foreR=2,handR=2,wpn=0,sk=2,footR=(.02,.05,6,0))),
            (.77,dict(x=.04,y=.0,hips=-3,spine=-2,chest=-5,head=2,armR=-16,foreR=-30,handR=-24,wpn=0,sk=-1,footR=(.05,.02,2,0)))]
         b=[(.77,dict(x=-.07,y=.12,hips=8,spine=5,chest=11,neck=-2,head=-10,armR=64,foreR=26,handR=14,wpn=10,sk=4,footR=(-.05,.05,6,0))),
-           (.815,dict(x=-.01,y=.045,hips=3,spine=2,chest=4,neck=0,head=-4,armR=30,foreR=14,handR=14,wpn=12,sk=3)),
+           (.825,dict(x=-.03,y=.08,hips=5,spine=3,chest=7,neck=-1,head=-6,armR=54,foreR=23,handR=16,wpn=12,sk=3)),
            (.86,dict(x=.04,y=-.045,hips=-3,spine=-2,chest=-3,neck=1,head=4,armR=3,foreR=2,handR=6,wpn=10,sk=-2)),
            (.96,dict(x=.05,y=-.06,hips=-4,spine=-3,chest=-5,neck=1,head=6,armR=0,foreR=0,handR=2,wpn=3,sk=-2)),
            (1.16,dict(x=.03,y=-.04,hips=-2,spine=-2,chest=-3,neck=0,head=2,armR=0,foreR=0,handR=1,wpn=1,sk=0)),
@@ -98,9 +98,9 @@ def cast(H,v):
            (.86,dict(x=.02,y=-.155,hips=-10,spine=-8,chest=-15,neck=-6,head=-18,armR=0,foreR=16,handR=8,wpn=16,armL=-14,foreL=74,handL=34,sk=-2)),
            (s1,dict(x=-.02,y=-.06,hips=-3,spine=-2,chest=-3,neck=0,head=0,armR=-6,foreR=4,handR=0,wpn=0,armL=16,foreL=40,handL=10,sk=1))]
         b=[(s1,dict(x=.06,y=-.03,hips=-7,spine=-5,chest=-11,neck=-3,head=-12,armR=14,foreR=14,handR=10,wpn=12,armL=-30,foreL=26,handL=-14,sk=-3)),
-           (REL,dict(x=-.01,y=.015,hips=2,spine=3,chest=6,neck=1,head=7,armR=-20,foreR=-8,handR=4,wpn=8,armL=14,foreL=8,handL=12,sk=3)),
-           (1.08,dict(x=-.035,y=.02,hips=4,spine=4,chest=8,neck=2,head=11,armR=-28,foreR=-12,handR=6,wpn=10,armL=20,foreL=14,handL=16,sk=3)),
-           (1.40,dict(x=-.03,y=.005,hips=3,spine=3,chest=6,neck=2,head=9,armR=-24,foreR=-10,handR=5,wpn=9,armL=16,foreL=11,handL=12,sk=2)),
+           (REL,dict(x=-.01,y=.015,hips=2,spine=2,chest=4,neck=0,head=1,armR=-20,foreR=-8,handR=4,wpn=8,armL=14,foreL=8,handL=12,sk=3)),
+           (1.08,dict(x=-.035,y=.02,hips=3,spine=3,chest=5,neck=0,head=2,armR=-28,foreR=-12,handR=6,wpn=10,armL=20,foreL=14,handL=16,sk=3)),
+           (1.40,dict(x=-.03,y=.005,hips=2,spine=2,chest=4,neck=0,head=1,armR=-24,foreR=-10,handR=5,wpn=9,armL=16,foreL=11,handL=12,sk=2)),
            (out,dict(x=.02,y=-.05,hips=-4,spine=-3,chest=-6,neck=-1,head=-4,armR=8,foreR=6,handR=4,wpn=4,armL=-20,foreL=-14,handL=-8,sk=-1))]
         c=[(out,dict(x=-.01,y=-.06,hips=2,spine=1,chest=3,neck=0,head=3,armR=-8,foreR=-4,handR=-4,wpn=-4,armL=24,foreL=22,handL=8,sk=1)),(out+.26,dict(x=.01,y=-.03,hips=-1,spine=-1,chest=-2,head=-2,armR=2,foreR=2,handR=2,wpn=3,armL=-2,foreL=4,handL=-3,sk=1)),(T,E0)]
         segs=[(0,'S',VIS['S']),(s1,'H',VIS['H']),(out,'S',VIS['S'])]
@@ -119,7 +119,7 @@ def cast(H,v):
         segs=[(0,'B',VIS['B'])];b=c=None
     def ex(t,i):   # 삼키는 동안 갑옷이 덜그럭거리고, 울부짖는 동안 온몸이 떨린다
         k=smooth((t-.50)/.2)*(1-smooth((t-.88)/.05));r=smooth((t-REL-.02)/.08)*(1-smooth((t-1.42)/.2));q={}
-        q['x']=np.array([(.005*k+.007*r)*S_(t*74)]);q['head']=np.array([(1.2*k+2.4*r)*S_(t*58)]);q['chest']=np.array([(.5*k+.9*r)*S_(t*66+1)]);q['handL']=np.array([(1.4*k+3.*r)*S_(t*52+2)]);q['armR']=np.array([.7*r*S_(t*61+.6)]);return q
+        q['x']=np.array([(.005*k+.007*r)*S_(t*74)]);q['head']=np.array([(1.2*k+1.6*r)*S_(t*58)]);q['chest']=np.array([(.5*k+.9*r)*S_(t*66+1)]);q['handL']=np.array([(1.4*k+3.*r)*S_(t*52+2)]);q['armR']=np.array([.7*r*S_(t*61+.6)]);return q
     return T,segs,play(H,segs,[p for p in (a,b,c) if p],ex),dict(snap=.90,hit=REL)
 # ================= 맞음 =================
 def turn(q,n=('armR','foreR','handR','wpn','armL','foreL','handL')):
@@ -155,9 +155,9 @@ def death(H,v):
     else:
         P=lambda q,dx=0,dy=0:dict(pinR=(q,dx,dy,0))
         b=[(SW,dict(y=.08,chest=5*k,neck=0,head=2,sk=2,armR=16,foreR=10,handR=0,wpn=0,**P(0))),
-           (.78,dict(y=-.08,chest=-3*k,neck=0,head=-6*k,sk=-1,armR=0,foreR=0,handR=0,wpn=0,**P(1))),
-           (1.02,dict(y=-.03,chest=3*k,neck=1,head=4*k,sk=1,wpn=0,**P(1))),(1.32,dict(y=-.20,hips=-2,spine=-2,chest=-8*k,neck=-2*k,head=-12*k,sk=2,wpn=0,**P(1))),(1.50,dict(y=-.19,hips=-2,spine=-2,chest=-6*k,neck=-2*k,head=-9*k,sk=1,wpn=0,**P(1))),
-           (1.90,dict(y=-.31,hips=-4,spine=-4,chest=-16*k,neck=-8*k,head=-30*k,sk=3,wpn=0,**P(1))),(2.2,dict(y=-.325,hips=-5,spine=-5,chest=-18*k,neck=-10*k,head=-38*k,sk=3,wpn=0,**P(1))),(T,dict(y=-.33,hips=-5,spine=-5,chest=-18*k,neck=-10*k,head=-40*k,sk=3,wpn=0,**P(1)))]
+           (.78,dict(y=-.12,chest=-8*k,neck=-3*k,head=-16*k,sk=-1,armR=0,foreR=0,handR=0,wpn=0,**P(1))),
+           (1.02,dict(y=-.10,hips=-1,spine=-1,chest=-9*k,neck=-5*k,head=-24*k,sk=1,wpn=0,**P(1))),(1.32,dict(y=-.27,hips=-3,spine=-3,chest=-20*k,neck=-10*k,head=-46*k,sk=2,wpn=0,**P(1))),(1.50,dict(y=-.255,hips=-3,spine=-3,chest=-18*k,neck=-9*k,head=-42*k,sk=1,wpn=0,**P(1))),
+           (1.90,dict(y=-.35,hips=-5,spine=-5,chest=-26*k,neck=-12*k,head=-56*k,sk=3,wpn=0,**P(1))),(2.2,dict(y=-.365,hips=-6,spine=-6,chest=-28*k,neck=-13*k,head=-60*k,sk=3,wpn=0,**P(1))),(T,dict(y=-.37,hips=-6,spine=-6,chest=-28*k,neck=-13*k,head=-61*k,sk=3,wpn=0,**P(1)))]
     segs=[(0,v,VIS[v]),(SW,A,VIS[A])];return T,segs,play(H,segs,[a,b]),{}
 def all_clips(K):
     H=Hum(K,dict(F=1,B=-1));out={};meta={}

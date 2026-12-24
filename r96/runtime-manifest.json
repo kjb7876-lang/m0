@@ -34744,8 +34744,8 @@
     },
     {
       "path": "assets/r1590/dist03-boss-bloodhunter.glb",
-      "bytes": 1347372,
-      "sha256": "5f92b830fa555af1b0d876d678b1bc7ee7cc2fb7397acb2f1f640412468f41b4"
+      "bytes": 1360320,
+      "sha256": "560af00f8bfe536fb09dda37e9a1ae398574dfc090aa3921beff8a9afad14ba2"
     },
     {
       "path": "assets/r1590/dist06-boss-balrog.glb",
@@ -91909,7 +91909,7 @@
     }
   ],
   "fileCount": 18381,
-  "totalBytes": 2501415020,
+  "totalBytes": 2501427968,
   "webHTMLSha256": "8197d20cf852041d76ce7f85a6ffdb5d0640a1ec94295786e63ba581ffaaae88",
   "largest": [
     {
