@@ -32,4 +32,9 @@ ok('비켜 설 때 몹 뒤로 숨지 않는다',turned>40&&hide.length===0,[turn
 {/* 한쪽이 벽 */const bad=[];for(let i=0;i<8;i++){const h=S(scene(3,0,3,{mobs:false}).g).hero,{g}=scene(3,i*Math.PI/4,stopOf(h),{walls:'function(x,y){return x>player.x+.4;}'});step(g,60);const q=S(g);if(q.c<1)bad.push([i,q.c]);if(q.x>g.player.x+.4&&q.d<1.3)bad.push([i,'벽 속']);if(!Number.isFinite(q.x))bad.push([i,'NaN']);}ok('한쪽이 벽이면 다른 쪽으로 비킨다',bad.length===0,bad);}
 {const {g}=scene(3,0,4.5,{walls:'function(){return true;}'});step(g,60);const q=S(g);ok('사방이 벽이면 오류 없이 예전대로(막힌 자리로 밀어 넣지 않음)',q&&Number.isFinite(q.x)&&A(g).inspect().stats.errors===0,q);}
 {const {g}=scene(3,0,0);step(g,60);const q=S(g);ok('적이 조종 영웅과 같은 자리여도 숫자가 깨지지 않고 떨어져 선다',q&&Number.isFinite(q.x)&&q.c>=1&&A(g).inspect().stats.errors===0,q);}
+{/* 조종 영웅이 걷는 동안(2칸 갔다가 되돌아옴): 비켜 서는 자리를 매 칸 다시 고르면 멈췄다 걷기를 되풀이한다(첫 판 40칸에 19번) */
+ const bad=[];let worst=[0,0,0];for(let k=0;k<7;k++)for(let i=0;i<8;i++)for(let w=0;w<8;w++){const h=S(scene(k,0,3,{mobs:false}).g).hero,{g}=scene(k,i*Math.PI/4,h==='slayer'?1.4:4.5);step(g,30);let p=S(g),pv=null,pm=null,rev=0,tog=0,cov=0;const wx=Math.cos(w*Math.PI/4)*.1,wy=Math.sin(w*Math.PI/4)*.1;
+  for(let n=0;n<40;n++){const f=n<20?1:-1;run(g,`player.x+=${wx*f};player.y+=${wy*f}`);step(g,1);const q=S(g),vx=q.x-p.x,vy=q.y-p.y,l=Math.hypot(vx,vy),mv=l>.01;if(pm!==null&&mv!==pm)tog++;pm=mv;if(mv){if(pv&&(vx*pv[0]+vy*pv[1])/(l*pv[2])<-.3)rev++;pv=[vx,vy,l];}if(q.c<1)cov++;p=q;}
+  worst=[Math.max(worst[0],tog),Math.max(worst[1],rev),Math.max(worst[2],cov)];if(tog>6||rev>2||cov>12)bad.push([h,i,w,tog,rev,cov]);}
+ ok('조종 영웅이 걸어도 부른 영웅이 잔걸음 치지 않는다(멈췄다 걷기 6번·되돌아서기 2번 이하, 가림 12칸 이하, 448가지)',bad.length===0,[bad.length,worst,bad.slice(0,6)]);console.log('  걷기 최악 [멈췄다 걷기, 되돌아서기, 가린 칸]',worst.join(', '));}
 console.log(`${pass}/${pass+fail}`);process.exit(fail?1:0);
