@@ -90088,6 +90088,11 @@
       "sha256": "6d91b88555df6e1dcb68810b7b942b9e5a0f6464008d3ff207263128ce635070"
     },
     {
+      "path": "draw-merge-r2087.js",
+      "bytes": 13450,
+      "sha256": "8f22afae25d14c5a4bdab57ee7113c7b786a5d694f0b925ad9805eadcf7d2271"
+    },
+    {
       "path": "draw-reuse-r1200.js",
       "bytes": 6279,
       "sha256": "dcdd6e31bd3396538872f51fdb897a15cbcc5c6a9343abfbe747e7b47ff0d96f"
@@ -90964,8 +90969,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6598941,
-      "sha256": "0aa16f666b6c833fea51abf6db84a15d77931bab8eb36daab1b9429e962b0d03"
+      "bytes": 6598987,
+      "sha256": "23c33e42e49019c8e1e0fd467c3ea732efaf43a67f3793b56d23fb3bda533cd6"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -93138,9 +93143,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18627,
-  "totalBytes": 2526938595,
-  "webHTMLSha256": "0aa16f666b6c833fea51abf6db84a15d77931bab8eb36daab1b9429e962b0d03",
+  "fileCount": 18628,
+  "totalBytes": 2526952091,
+  "webHTMLSha256": "23c33e42e49019c8e1e0fd467c3ea732efaf43a67f3793b56d23fb3bda533cd6",
   "largest": [
     {
       "path": "index.html",
