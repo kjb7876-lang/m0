@@ -39,14 +39,14 @@ const list=[],SENT={type:'r411-sheet-fx',x:0,y:0,age:0,life:Infinity,r411Sentine
 function arm(){try{if(typeof effects!=='undefined'&&Array.isArray(effects)&&!effects.includes(SENT)){SENT.age=0;effects.push(SENT);}}catch(_){}}
 function play(name,x,y,o={}){if(!prefs.on||!SHEET[name]||!fin(x)||!fin(y))return null;const side=name.startsWith('boss-')?'boss':'hero';
  const cap=(side==='boss'?10:6)/(low()?2:1),mine=list.filter(e=>e.side===side);if(mine.length>=cap){stats.throttled++;list.splice(list.indexOf(mine[0]),1);}
- image(name);const S=SHEET[name],e={name,side,x,y,size:fin(o.size)?o.size:1,flip:!!o.flip,t0:T()-(o.lead||0),speed:S[4],owner:o.owner||''};list.push(e);
+ image(name);const S=SHEET[name],e={name,side,x,y,size:fin(o.size)?o.size:1,flip:!!o.flip,t0:T()-(o.lead||0),speed:S[4],owner:o.owner||'',r720Hero:window.__STORYWORLD_ACTING_ALLY_R720__||undefined};list.push(e);
  stats[side][name]=(stats[side][name]||0)+1;arm();return e;}
 function drawOne(e){const S=SHEET[e.name],age=(T()-e.t0)*e.speed;if(age<0||age>=DUR)return;const im=image(e.name);if(!im){stats.skipped++;return;}
  const fr=Math.min(FRAMES-1,Math.floor(age*FPS)),unit=(typeof TILE==='number'?TILE:32)*(typeof zoom==='number'?zoom:1),q=project(e.x,e.y);
  const s=S[2]*e.size*unit/224*2,fade=age>DUR-.25?Math.max(0,(DUR-age)/.25):1;
  ctx.save();try{const run=()=>{ctx.globalCompositeOperation='source-over';ctx.globalAlpha*=fade;ctx.translate(q.x,q.y);ctx.scale(e.flip?-s:s,s);
    ctx.drawImage(im,(fr%COLS)*CELL,Math.floor(fr/COLS)*CELL,CELL,CELL,-S[1][0],-S[1][1],CELL,CELL);};
-  const meta=e.side==='boss'?{id:'r411:boss:'+e.name+':'+e.t0.toFixed(3),kind:'effect',x:e.x,y:e.y,enemy:true,r411:true}:{id:'r411:hero-hit:'+e.name+':'+e.t0.toFixed(3),kind:'effect',x:e.x,y:e.y,r411:true};
+  const meta=e.side==='boss'?{id:'r411:boss:'+e.name+':'+e.t0.toFixed(3),kind:'effect',x:e.x,y:e.y,enemy:true,r411:true}:{id:'r411:hero-hit:'+e.name+':'+e.t0.toFixed(3),kind:'effect',x:e.x,y:e.y,r411:true,r720Hero:e.r720Hero};
   if(typeof ctx.scope==='function')ctx.scope(meta,run);else run();stats.drawn++;e.frame=fr;}catch(err){fail(err);}finally{ctx.restore();}}
 function drawAll(){if(typeof ctx==='undefined'||!ctx||typeof project!=='function')return;for(const e of list)drawOne(e);}
 // ---- 보스 장판 착탄 ------------------------------------------------------------------------------------

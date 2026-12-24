@@ -24,7 +24,7 @@ const act=a=>p.evaluate(a=>{const F=window.__F,e=window.__e;switch(a[0]){
  case 'run':route=[{x:player.x+a[1],y:player.y+a[2]}];break;case 'stop':route=[];player.moving=false;break;
  case 'foe':e.x=player.x+a[1];e.y=player.y+a[2];e.hp=e.maxHp=1e8;e.visible=a[3]!==false;target=e.id;break;case 'nofoe':e.x=9999;break;
  case 'hold':F.holdA=!!a[1];break;case 'face':player.direction=a[1];break;
- case 'q':player.specialCD=0;special();break;case 'w':case 'e':case 'r':(player.storyWER??={ready:{},buffs:{}}).ready[player.hero+':'+a[0]]=0;return window.__STORYWORLD_WER__.cast(a[0],true);
+ case 'q':player.specialCD=0;special();break;case 'w':case 'e':case 'r':(player.storyWER??={ready:{},buffs:{}}).ready[player.hero+':'+a[0]]=0;return window.__STORYWORLD_WER__.cast(a[0],true)||window.__STORYWORLD_WER__.cast(a[0],false);
  case 'blink':player.blinkCD=0;blink();break;case 'hurt':player.hurtAnim=.34;break;case 'guard':player.guard=!!a[1];break;case 'lock':F.lock=!!a[1];break;}return null;},a);
 if(S.pre)await p.evaluate(n=>__F.step(n),Math.round(S.pre*60));let i=0,n=0;const dt=+every,T=Math.round(S.T*60),ev=S.ev.slice().sort((x,y)=>x[0]-y[0]);let f=0;const st=[];
 while(f<T){while(i<ev.length&&ev[i][0]*60<=f+1e-6){const r=await act(ev[i][1]);if(r!==null)console.log('cast',ev[i],r);i++;}const d=await p.evaluate(([dt,c])=>{__F.step(dt);return [__F.shot(c[0],c[1],c[2]),(()=>{const a=window.__STORYWORLD_HERO_R1600__?.inspect?.().actor;return a?a.kind+':'+a.clip+':'+a.stroke:'';})()];},[dt,S.crop]);fs.writeFileSync(`${out}/${String(n).padStart(4,'0')}.jpg`,Buffer.from(d[0].split(',')[1],'base64'));st.push(d[1]);n++;f+=dt;if(n%60===0)lg(n+' frames');}

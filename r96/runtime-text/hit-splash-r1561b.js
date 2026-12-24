@@ -14,7 +14,7 @@ let on=true;try{if(JSON.parse(localStorage.getItem(KEY)||'null')?.on===false)on=
 const stats={spawned:0,drawn:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.stack||e).slice(0,240);};
 const fin=v=>typeof v==='number'&&Number.isFinite(v),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}};
 const pool=Array.from({length:POOL},()=>({on:false,at:0,x:0,y:0,ox:0,oy:0,rot:0,size:0,row:0})),last=new WeakMap();
-const fx={type:'r1561bSplash',x:0,y:0,age:0,life:1,alpha:1},OWNER=Object.freeze({id:'r1561b:hit-splash',kind:'effect',sourcePath:SHEET,groundAligned:false});
+const fx={type:'r1561bSplash',r720Shared:true,x:0,y:0,age:0,life:1,alpha:1},OWNER=Object.freeze({id:'r1561b:hit-splash',kind:'effect',sourcePath:SHEET,groundAligned:false});
 let home=null,installed=false,loadedFor=null;
 const load=()=>{if(typeof addImage==='function'&&!readyImage(SHEET))addImage(SHEET,'fx');};
 const persona=()=>player.hero==='persona'||G(()=>window.__STORYWORLD_PERSONA_HERO_R1113__.formActive(),false)===true;
@@ -25,15 +25,18 @@ function hit(e,h){try{if(!on||!installed||!e||!h||!fin(e.x+e.y+h.dx+h.dy)||perso
  const p=pool.find(q=>!q.on);if(!p)return;const X=h.dx-h.dy,Y=(h.dx+h.dy)*.5,n=Math.hypot(X,Y)||1,vx=X/n,vy=Y/n;
  const k=G(()=>window.__STORYWORLD_HIT_IMPACT_R1553__.inspect().zoom,1)||1,unit=TILE*Math.max(.05,zoom)*k,q=project(e.x,e.y),foot=H*.52+(q.y-H*.52)*k,c=G(()=>window.__STORYWORLD_HIT_CENTER_R259__.centreOf(e),null);
  const lift=c&&fin(c.cy)?clamp((foot-c.cy)/unit,.3,2.4):.9,wide=c&&fin(c.w)?clamp(c.w/unit*.5,.3,1.1):.45;
- p.on=true;p.at=t;p.x=e.x;p.y=e.y;p.ox=vx*wide*.85;p.oy=-lift+vy*wide*.6;/* 몸 위에서는 R1369 가 옅게 하므로 빠져나가는 가장자리에 둔다 */p.rot=Math.atan2(vy,vx)+AXIS;p.size=SIZE*clamp(wide/.55,.85,1.38)*(h.heavy?HEAVY:1);p.row=ROW[player.hero]??0;stats.spawned++;
+ p.on=true;p.at=t;p.x=e.x;p.y=e.y;p.ox=vx*wide*.85;p.oy=-lift+vy*wide*.6;/* 몸 위에서는 R1369 가 옅게 하므로 빠져나가는 가장자리에 둔다 */p.rot=Math.atan2(vy,vx)+AXIS;p.size=SIZE*clamp(wide/.55,.85,1.38)*(h.heavy?HEAVY:1);p.ally=window.__STORYWORLD_ACTING_ALLY_R720__||null;p.row=ROW[p.ally||player.hero]??0;stats.spawned++;
  fx.x=e.x;fx.y=e.y;fx.age=0;if(!effects.includes(fx))effects.push(fx);}catch(err){fail(err);}}
 function step(){if(loadedFor!==room){loadedFor=room;load();}/* 지역이 바뀌면 그림이 비워지므로 첫 타격 전에 다시 부른다 */let live=0;for(const p of pool){if(!p.on)continue;if(home!==room||!frameAt(time-p.at))p.on=false;else live++;}fx.age=live?0:9;if(live&&!effects.includes(fx))effects.push(fx);}
-function paint(){const im=readyImage(SHEET)?.image,g=ctx;if(!im||!g)return;const unit=TILE*zoom;
- for(const p of pool){if(!p.on)continue;const age=time-p.at,f=frameAt(age);if(!f)continue;const q=project(p.x,p.y),s=p.size*unit*(1+.25*Math.min(1,age/.2));
+// 배치 영웅(R720)이 낸 튐은 그 영웅 이름으로 묶어 그린다
+const allyOwner=new Map(),ownerFor=id=>{let o=allyOwner.get(id);if(!o)allyOwner.set(id,o=Object.freeze({...OWNER,r720Hero:id}));return o;};
+function paintAll(){if(typeof ctx.scope!=='function')return paint();const ids=new Set();for(const p of pool)if(p.on)ids.add(p.ally||null);for(const id of ids)ctx.scope(id?ownerFor(id):OWNER,()=>paint(id));}
+function paint(only){const im=readyImage(SHEET)?.image,g=ctx;if(!im||!g)return;const unit=TILE*zoom;
+ for(const p of pool){if(!p.on||only!==undefined&&(p.ally||null)!==only)continue;const age=time-p.at,f=frameAt(age);if(!f)continue;const q=project(p.x,p.y),s=p.size*unit*(1+.25*Math.min(1,age/.2));
   g.save();g.globalAlpha=alphaAt(age);g.translate(q.x+p.ox*unit,q.y+p.oy*unit);g.rotate(p.rot);g.drawImage(im,f*CELL,p.row*CELL,CELL,CELL,-s/2,-s/2,s,s);g.restore();stats.drawn++;}}
 function install(){if(installed||typeof tick!=='function'||typeof drawEffect!=='function')return installed;installed=true;load();
  const tb=tick,tw=function(...a){const r=tb.apply(this,a);try{step();}catch(e){fail(e);}return r;};for(const k of Object.keys(tb))try{tw[k]=tb[k];}catch(_){}tick=tw;
- const eb=drawEffect,ew=function(f,...a){if(f!==fx)return eb.call(this,f,...a);try{if(on&&home===room){if(typeof ctx.scope==='function')ctx.scope(OWNER,paint);else paint();}}catch(e){fail(e);}};
+ const eb=drawEffect,ew=function(f,...a){if(f!==fx)return eb.call(this,f,...a);try{if(on&&home===room)paintAll();}catch(e){fail(e);}};
  for(const k of Object.keys(eb))try{ew[k]=eb[k];}catch(_){}drawEffect=ew;return true;}
 if(typeof document!=='undefined'&&document.readyState==='complete')install();else if(typeof addEventListener==='function')addEventListener('load',()=>{try{install();}catch(e){fail(e);}},{once:true});
 window.__STORYWORLD_HIT_SPLASH_R1561B__=Object.freeze({revision:REV,hit,set:v=>{on=v!==false;try{localStorage.setItem(KEY,JSON.stringify({on}));}catch(_){}return on;},inspect:()=>({revision:REV,on,installed,pool:pool.length,live:pool.filter(p=>p.on).length,stats:{...stats},lastError})});

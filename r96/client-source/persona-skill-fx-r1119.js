@@ -10,13 +10,13 @@ if(typeof window==='undefined'||window.__STORYWORLD_PERSONA_SKILL_FX_R1119__)ret
 const REV='R1119-persona-skill-fx-2-all9',KEY='storyworld.r1119.personaSkillFx';
 const FX={
  clock:{flight:'assets/r1119/fx-clock-flight.webp',contact:'assets/r1119/fx-clock-contact.webp',cw:256,ch:256,piv:[128,128],ms:80,cms:80},
- diamond:{flight:'assets/r1119/fx-diamond-flight.webp',contact:'assets/r1119/fx-diamond-contact.webp',cw:256,ch:256,piv:[128,128],ms:80,cms:80},
+ diamond:{flight:'assets/r1119/fx-diamond-flight.webp',contact:'assets/r1119/fx-diamond-contact.webp',cw:256,ch:256,piv:[128,128],ms:80,cms:80,cap:1.7},
  star:{flight:'assets/r1119/fx-star-flight.webp',contact:'assets/r1119/fx-star-contact.webp',cw:256,ch:256,piv:[146,128],ms:90,cms:90},
  lance:{flight:'assets/r1119/fx-lance-flight.webp',contact:'assets/r1119/fx-lance-contact.webp',cw:384,ch:384,piv:[192,192],ms:80,cms:80,pingpong:[3,7]},
  shield:{flight:'assets/r1119/fx-shield-flight.webp',contact:'assets/r1119/fx-shield-contact.webp',cw:256,ch:256,piv:[128,130],ms:90,cms:90},
  vortex:{flight:'assets/r1119/fx-vortex-flight.webp',contact:'assets/r1119/fx-vortex-contact.webp',cw:256,ch:256,piv:[128,128],ms:100,cms:100},
  // 11-17 05:26Z 추가 CX-0106PB 01·02·06(욕망의 씨앗·악의 시선·욕망의 일식): 12fps, 피벗 가운데
- 'small-orb':{flight:'assets/r1119/fx-small-orb-flight.webp',contact:'assets/r1119/fx-small-orb-contact.webp',cw:256,ch:256,piv:[128,128],ms:83,cms:83},
+ 'small-orb':{flight:'assets/r1119/fx-small-orb-flight.webp',contact:'assets/r1119/fx-small-orb-contact.webp',cw:256,ch:256,piv:[128,128],ms:83,cms:83,cap:1.7},
  eye:{flight:'assets/r1119/fx-eye-flight.webp',contact:'assets/r1119/fx-eye-contact.webp',cw:256,ch:256,piv:[128,128],ms:83,cms:83},
  eclipse:{flight:'assets/r1119/fx-eclipse-flight.webp',contact:'assets/r1119/fx-eclipse-contact.webp',cw:256,ch:256,piv:[128,128],ms:83,cms:83}};
 const FLIGHT_N=8,CONTACT_N=6,MAX_TRACK=64,MAX_CONTACT=24;
@@ -34,7 +34,8 @@ function prewarm(){for(const k in FX){img(FX[k].flight);img(FX[k].contact);}}
 function want(){try{const rm=typeof room!=='undefined'?room:null;if(rm&&Array.isArray(rm.enemies)&&rm.enemies.some(e=>e&&e.persona))prewarm();}catch(_){}}
 const okPt=p=>Array.isArray(p)&&Number.isFinite(p[0])&&Number.isFinite(p[1]);
 // 원래 탄 사각형(점 P, 원본 칸 sr)의 축으로 시트 칸(cw×ch, 피벗)을 놓는다: 원래 그림 가운데 = 피벗
-function quad(P,sr,D){const U=[(P[1][0]-P[0][0])/sr[2],(P[1][1]-P[0][1])/sr[2]],V=[(P[3][0]-P[0][0])/sr[3],(P[3][1]-P[0][1])/sr[3]],
+// R1558c: small-orb(47px)·diamond(88px)는 원본이 작은데 시트에는 크게 그려져 있어 그대로 놓으면 2~3배로 커진다 → 칸을 원래 사각형 긴 변의 cap 배까지만(그림 크기는 원래와 비슷해진다)
+function quad(P,sr,D){const fit=D.cap?Math.min(1,D.cap*Math.max(sr[2],sr[3])/D.cw):1,U=[(P[1][0]-P[0][0])/sr[2]*fit,(P[1][1]-P[0][1])/sr[2]*fit],V=[(P[3][0]-P[0][0])/sr[3]*fit,(P[3][1]-P[0][1])/sr[3]*fit],
  C=[(P[0][0]+P[1][0]+P[2][0]+P[3][0])/4,(P[0][1]+P[1][1]+P[2][1]+P[3][1])/4],at=(u,v)=>[C[0]+U[0]*(u-D.piv[0])+V[0]*(v-D.piv[1]),C[1]+U[1]*(u-D.piv[0])+V[1]*(v-D.piv[1])];
  return [at(0,0),at(D.cw,0),at(D.cw,D.ch),at(0,D.ch)];}
 function put(c,im,D,name,f,pts){c.image=im;c.mutable=false;c.sourcePath='r1119:fx:'+name+':'+f;c.immutableTint=im.__storyworldStaticSource;c.sourceRect=[f*D.cw,0,D.cw,D.ch];
