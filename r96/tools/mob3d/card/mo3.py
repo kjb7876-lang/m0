@@ -34,7 +34,7 @@ class Mob:
         elif k=='wing':# 날개를 위아래로 치고, 몸은 반 박자 늦게 오르내린다. 자락 끝이 물결친다
             f=(1 if not wk else 2);A=(9.+11.*wk)*a;w=sm((np.abs(u)-s.o.get('uw',.14))/.10)*sm((v-.42)/.12);sg=np.sign(u);c=(q['cx']+sg*s.o.get('uw',.14)*h,q['y0']+.70*h);R=rot(np.stack([x,y],1),(c[0],c[1]),sg*A*S_(f*ph)*w);x=R[:,0];y=R[:,1];x-=(x-c[0])*w*(.10+.12*wk)*a*(.5-.5*S_(f*ph,.25));y+=a*h*(.018+.016*wk)*S_(f*ph,.30);tail=sm((.40-v)/.40)*(1-w);x+=a*h*(.030+.030*wk)*S_(ph,-v*.9)*tail*tail;x-=wk*a*h*.09*tail*side
         elif k in('legs','quad'):# 발은 땅에 붙이고 윗몸만 숨 쉰다. 걷기의 다리는 걷는 그림이 맡는다
-            y+=a*h*.016*S_(ph)*hi;x+=a*h*(.012+.012*wk)*S_(ph,.15)*hi;x+=(x-q['cx'])*a*.010*S_(ph,.05)*sm((v-.4)/.3)
+            y+=a*h*.021*S_(ph)*hi;x+=a*h*(.014+.012*wk)*S_(ph,.15)*hi;x+=(x-q['cx'])*a*.010*S_(ph,.05)*sm((v-.4)/.3)
             if wk and s.o.get('stride'):# 원화의 걷는 그림이 거의 같은 자세인 몹: 벌린 두 발을 모았다 벌리며 절뚝이고, 모을 때 몸이 솟는다
                 g2=.5-.5*np.cos(2*pi*ph*2);x-=(x-q['cx'])*s.o['stride']*g2*sm((.62-v)/.5);y+=h*.030*g2*hi;x+=h*.05*(S_(ph*2,.12))*hi
         elif k=='rock':
@@ -43,6 +43,9 @@ class Mob:
             y+=a*h*(.020+.012*wk)*S_(ph);x+=a*h*(.022+.040*wk)*S_(ph,(1-v)*.22)*np.clip(1-v,0,1)**1.2;x-=wk*a*h*.05*(1-v)*side
         else:# robe · armor: 가슴은 숨 쉬고 자락은 아래로 갈수록 크게 물결친다
             st=.70 if k=='armor' else 1.;y+=a*h*(.016+(.034 if k=='armor' else .022)*wk)*S_(ph)*(.4+.6*v);x+=a*h*.010*S_(ph,.12)*hi;tail=lo**1.3;x+=a*h*(.026+.036*wk)*st*S_(ph,-v*.8+u*.2)*tail;y+=a*h*.012*st*S_(2*ph,u*.7)*tail;x+=wk*a*h*(.045*hi-.055*tail)*side;x+=wk*a*h*.028*S_(ph,.05)*hi
+        if wk and k not in('legs','quad','snake','heap'):# 떠서 가는 몸: 게임 크기(약 100px)에서도 걸음마다 자세가 달라 보이게 온몸이 솟았다 가라앉고 앞뒤로 기운다
+            y+=wk*a*h*.026*S_(2*ph,.12);x+=wk*a*h*.060*S_(ph,.02)*(v-.35)
+        elif wk and k in('snake','heap'):y+=wk*a*h*.030*S_(2*ph,.12)*sm(v/.35);x+=wk*a*h*.050*S_(ph,.02)*v
         return np.stack([x,y],1)
     def frame(s,clip,V,t,own):
         """그 시각의 격자점 자리. own = 0 선 그림, 1 공격 그림"""
@@ -100,7 +103,7 @@ class Mob:
                         D[i]+=J[j%m]*2*w if w>0 else J[(j-1)%m]*2*w
                 if n!='Attack':# 어느 순간에도 바닥을 뚫지 않게 살짝 들어 준다(공격은 앞 보기에서 일부러 화면 아래로 뻗는다). 그림이 바뀌는 순간의 앞뒤는 같은 만큼 든다
                     L=[]
-                    for i,(t,k) in enumerate(ts):m=s.c.M[V+NOW(sw.get(n+V),t)];L.append(max(0.,-.04-float((m['p']+m['W']@D[i])[:,1].min())))
+                    for i,(t,k) in enumerate(ts):m=s.c.M[V+NOW(sw.get(n+V),t)];L.append(max(0.,s.o.get('lift',-.04)-float((m['p']+m['W']@D[i])[:,1].min())))
                     for i in range(len(ts)):D[i][:,1]+=max(L[q] for q in range(len(ts)) if abs(ts[q][0]-ts[i][0])<2e-4)
                 CL[n+V]=([t for t,_ in ts],D)
         return CL,{**sw,**{'Attack'+V:[[0,'0'],[s.o['swap'][0],'1'],[s.o['swap'][1],'0']] for V in 'SFB'}}

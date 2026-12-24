@@ -17933,7 +17933,27 @@
     "assets/r2229/murder03-rooftop-memory-echo-1.glb",
     "assets/r2230/repeated-fall-causality-echo.glb",
     "assets/r2231/mechanized-obedience-seal-orb.glb",
-    "assets/r2232/mechanized-stage8-mercy-corrector.glb"
+    "assets/r2232/mechanized-stage8-mercy-corrector.glb",
+    "assets/r2233/root-spilled-afterimage.glb",
+    "assets/r2234/patched-rag-golem.glb",
+    "assets/r2235/faceless-student.glb",
+    "assets/r2236/chalk-escaped-writing.glb",
+    "assets/r2237/re-raised-challenger.glb",
+    "assets/r2238/rule-keeping-mannequin.glb",
+    "assets/r2239/applause-stand-afterimage.glb",
+    "assets/r2240/insomnia-faceless-patient.glb",
+    "assets/r2241/alien-invader.glb",
+    "assets/r2242/bomb-memory-cyber-hound.glb",
+    "assets/r2243/red-correction-mark.glb",
+    "assets/r2244/late-footsteps.glb",
+    "assets/r2245/stand-gaze.glb",
+    "assets/r2246/torn-photo-wraith.glb",
+    "assets/r2247/ending-splice.glb",
+    "assets/r2248/city-eating-endings.glb",
+    "assets/r2249/next-seat-shot.glb",
+    "assets/r2250/paper-figure.glb",
+    "assets/r2251/sealed-names.glb",
+    "assets/r2252/wall-clockhand-wreck.glb"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -19008,5 +19028,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "8ee337798b69e7490ad705adcb2b4201f5821ac3e2e74f0f56a7e9bad72e52db"
+  "runtimeManifestSHA256": "d2dd98da7ca44ac00dfd452888705612ffcf4157964dc92d64c2297c638c1c1a"
 }

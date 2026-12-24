@@ -16,15 +16,16 @@ function open(file){const b=fs.readFileSync(file),jl=b.readUInt32LE(12),g=JSON.p
  return {g,mesh,clip,dur,pose,bytes:b.length,card:g.nodes[0].extras?.card};}
 const mm=(P,a)=>{let lo=1e9,hi=-1e9;for(const p of P){lo=Math.min(lo,p[a]);hi=Math.max(hi,p[a]);}return [lo,hi];},mid=(P,a)=>P.reduce((s,p)=>s+p[a],0)/P.length;
 const area=(P,I,k)=>{const [a,b,c]=[P[I[k]],P[I[k+1]],P[I[k+2]]];return ((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]))/2;};
-/** m = {kind, name, zone, glb, art, others, reach?, quick?, steps?(걷는 그림을 쓰는 몹)} */
-async function one(m){const home=x=>room0(m.zone,x),ART=m.art+'walk_side6.webp',SRC=[ART,m.art+'atk_side6.webp','r409:o:1'];
+/** m = {kind, name, zone, glb, art, others, reach?, quick?, steps?(걷는 그림을 쓰는 몹), samong?(사몽 방에만 나오는 몹)} */
+async function one(m){const DREAM={samongR103:{zone:'sz115-P-1'}},home=x=>room0(m.zone,m.samong?{...DREAM,...x}:x),ART=m.art+'walk_side6.webp',SRC=[ART,m.art+'atk_side6.webp','r409:o:1'];
  // ① 판정
  for(const src of SRC){const q=await run({room:home()},{name:m.name},src);eq(q.kind,m.kind,'종류 '+src);eq(q.neu,1,'새 모델 하나 '+src);eq(q.asked.filter(x=>x!=='r1410:'+m.kind).length,0,'다른 모델과 겹치지 않음 '+q.asked);}
  for(const nm of [m.name+' · 짙은 형상',m.name+' 증원','중간보스 · '+m.name])eq((await run({room:home()},{name:nm},ART)).kind,m.kind,nm);
  {const q=await run({mode:'off',room:home()},{name:m.name},ART);eq(q.asked.length+q.neu,0,'끔 2D 그대로');}
  eq((await run({mode:null,webdriver:true,room:home()},{name:m.name},ART)).neu,0,'단추를 안 고른 자동 검사 화면은 2D');eq((await run({room:home()},{name:m.name,boss:true},ART)).neu,0,'보스 표시는 건드리지 않음');
  for(const nm of m.others||[])ok((await run({room:home()},{name:nm},'assets/m/other.webp')).kind!==m.kind,'다른 이름 '+nm);
- {const w=world({room:home()}),asked=spy(w),e={id:'t1',hp:9,name:m.name};w.draw(e,ART);await settle();asked.length=0;w.gone(e,ART);ok(asked.includes('r1410:'+m.kind),'쓰러질 때도 새 모델');}
+ {const w=world({room:home()}),asked=spy(w),e={id:'t1',hp:9,name:m.name};w.draw(e,ART);await settle();asked.length=0;w.gone(e,ART);ok(m.samong?w.win.__STORYWORLD_MOB3D_R1410__.kindOf('t1')===m.kind:asked.includes('r1410:'+m.kind),'쓰러질 때도 새 모델');}
+ {const q=await run({room:room0(m.zone,m.samong?{}:DREAM)},{name:m.name},ART);eq(q.neu,0,m.samong?'사몽 몹은 이야기 방에서 2D':'이야기 몹은 사몽 방에서 2D');}
  const A=(await run({room:home()},{name:m.name},ART)).api,sib=siblings();eq(sib[m.kind]?.[0],m.glb,'표의 파일');eq(sib[m.kind]?.[1],m.name,'표의 이름');ok(A.isCard(m.kind),'표의 card');eq(A.shells(m.kind).length,0,'먹선과 테는 그림에 구워 있어 껍질을 덧대지 않음');eq(A.turn(m.kind,1),0,'돌려세우기 없음');
  for(const f of ['walk_side6','walk_down4','walk_up4','atk_side6','atk_down6','atk_up6'])ok(fs.existsSync(RT+m.art+f+'.webp'),'원화 보존 '+f);
  // ③ 파일
@@ -61,6 +62,8 @@ async function rules(zone,name,kind,art){const A=(await run({room:room0(zone)},{
   {const i=I(),e=E({state:'attack',rangedWindup:.1});go(i,e,0);e.rangedWindup=.02;go(i,e,.1);e.state='idle';e.rangedWindup=0;eq(P(i,e,true,.15),'death','쏜 뒤라도 쓰러지면 쓰러짐');e.flash=.2;eq(P(i,e,false,.15),'hit','쏜 뒤 맞으면 피격');}
   {const i=I(),e=E({state:'attack',attack:{elapsed:.9,shape154:{windup:.5,active:.1,recovery:.3}}});go(i,e,0);e.attack=null;e.state='idle';eq(go(i,e,.05),'idle','근접 공격은 끝나면 바로 서기');}
   {const i=I({card:null,kind:'clothWatcher'}),e=E({state:'attack',rangedWindup:.05});go(i,e,0);e.rangedWindup=0;e.state='idle';eq(go(i,e,.05),'idle','입체 몹은 그대로');}}
+ // 원화 결: 100px 로 줄어들 때 밉맵이 한 단계 흐린 그림을 고르지 않게 당긴다
+ {const F=A.cardMap,C='#ifdef USE_MAP\n vec4 sampledDiffuseColor = texture2D( map, vMapUv );\n#endif',src='void main(){\n#include <map_fragment>\n}',q=F(src,C);ok(/texture2D\( map, vMapUv, -0?\.\d+ \)/.test(q)&&!q.includes('#include <map_fragment>')&&q.includes('#ifdef USE_MAP'),'그림을 또렷하게 읽음 '+q);eq(F('void main(){}',C),'void main(){}','자리가 없으면 그대로');eq(F(src,undefined),src,'조각이 없으면 그대로');eq(F(src,'다른 모양'),src,'모르는 조각이면 그대로');const E='vec4 emissiveColor = texture2D( emissiveMap, vEmissiveMapUv );';ok(/texture2D\( emissiveMap, vEmissiveMapUv, -0?\.\d+ \)/.test(F('#include <emissivemap_fragment>',E,'emissivemap_fragment')),'스스로 비추는 그림도 또렷하게');}
  // 다른 몹은 그대로
  ok(!A.isCard('rootTracker')&&!A.isCard('없는것'),'입체 몹은 card 아님');eq(A.shells('rootTracker').length,2,'입체 몹의 먹선과 테 그대로');ok(Math.abs(A.turn('gate01',C+Math.PI/2)+28*D)<1e-6,'입체 몹의 돌려세우기 그대로');eq(read(CS+'mob-3d-hf-r1410.js'),read(RT+'mob-3d-hf-r1410.js'),'사본 같음');eq(read(CS+'mob3d-master-r1396.js'),read(RT+'mob3d-master-r1396.js'),'사본 같음 단추');}
 module.exports=(round,file,L)=>{const only=process.argv[2];

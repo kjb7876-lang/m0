@@ -130,6 +130,26 @@ EXTRA['r1410:relief166']='3d';// R2229 옥상으로 돌아온 기억 잔향 새 
 EXTRA['r1410:relief167']='3d';// R2230 반복된 추락의 인과 잔향 새 3D
 EXTRA['r1410:relief171']='3d';// R2231 기계화 복종 봉인구 새 3D
 EXTRA['r1410:relief175']='3d';// R2232 기계화 제8단계 자비 교정관 새 3D
+EXTRA['r1410:relief190']='3d';// R2233 뿌리에서 쏟아진 잔영 새 3D
+EXTRA['r1410:relief193']='3d';// R2234 기운 누더기 골렘 새 3D
+EXTRA['r1410:relief199']='3d';// R2235 얼굴 없는 학생 새 3D
+EXTRA['r1410:relief200']='3d';// R2236 칠판을 벗어난 글씨 새 3D
+EXTRA['r1410:relief203']='3d';// R2237 다시 일으켜 세워진 도전자 새 3D
+EXTRA['r1410:relief205']='3d';// R2238 규칙을 어기지 않는 마네킹 새 3D
+EXTRA['r1410:relief207']='3d';// R2239 박수치는 객석의 잔영 새 3D
+EXTRA['r1410:relief208']='3d';// R2240 불면병동 무안 환자 새 3D
+EXTRA['r1410:relief220']='3d';// R2241 외계 침공군 새 3D
+EXTRA['r1410:relief227']='3d';// R2242 폭격기억 사이보그 사냥개 새 3D
+EXTRA['r1410:relief231']='3d';// R2243 붉은 교정 표시 새 3D
+EXTRA['r1410:relief233']='3d';// R2244 정해진 시각에 도착하지 못한 발자국 새 3D
+EXTRA['r1410:relief235']='3d';// R2245 관람석의 시선 새 3D
+EXTRA['r1410:relief238']='3d';// R2246 찢어진 사진의 망령 새 3D
+EXTRA['r1410:relief239']='3d';// R2247 결말 접합체 새 3D
+EXTRA['r1410:relief240']='3d';// R2248 서로의 결말을 먹는 도시 새 3D
+EXTRA['r1410:relief241']='3d';// R2249 다음 자리를 노리는 사격 새 3D
+EXTRA['r1410:relief246']='3d';// R2250 종이 형상 새 3D
+EXTRA['r1410:relief249']='3d';// R2251 막힌 이름들 새 3D
+EXTRA['r1410:relief252']='3d';// R2252 성벽과 시곗바늘의 잔해 새 3D
 const TABLE=Object.assign({},EXTRA,typeof base.table89==='function'?base.table89():{},SUPERSEDE);
 const HAS3D=new Set(Object.keys(TABLE).filter(k=>TABLE[k]==='3d').map(k=>k.split(':')[0]));
 const zone=()=>{try{return typeof room==='object'&&room?String(room.id||''):'';}catch(_){return '';}};

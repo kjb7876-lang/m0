@@ -19,7 +19,7 @@ for rd,N in G:
         if not isg(n) and n not in X:continue
         q=S[n];art=q[7].split('/')[1];slug=re.sub(r'^\d+-','',art);z=re.search(r'kair\d+',art).group(0) if isg(n) else X[n]['zone'];k=kind(n);g='assets/r%d/%s.glb'%(RN[n],slug);os.makedirs(T+os.path.dirname(g),exist_ok=True);shutil.copy('/tmp/w/g3/gate%d.glb'%(n-101 if isg(n) else n),T+g)
         subprocess.check_call([sys.executable,'/tmp/w/wire.py',R,'R%d'%RN[n],k,g,q[3],art,'12','0',z,*X.get(n,{}).get('old',[])],stdout=subprocess.DEVNULL)
-        for f in (C,T):ed(f+'mob-3d-hf-r1410.js',lambda s:re.sub(r'^( '+k+r':\{glb.*?),eye:12\}',r'\1,eye:12,card:true}',s,flags=re.M))
+        for f in (C,T):ed(f+'mob-3d-hf-r1410.js',lambda s:re.sub(r'^( '+k+r':\{glb.*?),eye:12\}',r'\1,eye:12,card:true'+(',samong:true' if X.get(n,{}).get('samong') else '')+'}',s,flags=re.M))
         x=X.get(n,{});oth=",others:['상위수문장 49','대수문장 01']" if isg(n) else '';L.append(f" {{kind:'{k}',name:'{q[3]}',zone:'{z}',glb:'{g}',art:'assets/{q[7]}/'{',steps:true' if n in O and O[n]['kind'] in('legs','quad') else ''}{oth}"+''.join(f',{a}:{b}' for a,b in x.items() if a not in('zone','old','ov'))+f"}},// R{RN[n]} 순서표 {n}")
     if not L:continue
     ed(R+'/.github/workflows/pages.yml',lambda s:re.sub(r'          node r96/qa/r(?!%s)(?:198[89]|199\d|2000)/r\d+-cpu-check\.cjs\n'%rd[1:],'',s))

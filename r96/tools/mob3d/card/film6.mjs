@@ -17,20 +17,21 @@ const info=await p.evaluate(names=>{window.__Q=1e9;const tb=tick;tick=function(d
  return {at:best,n:E.map(e=>e.name+':'+e.ai)};},L6.map(x=>x[0]));
 L(JSON.stringify(info));if(!info.n){await b.close();process.exit(2);}
 setInterval(()=>p.evaluate(()=>{if(storyScene){for(let i=0;i<160&&storyScene;i++)advanceScene();}if(modal)closePanel(true);}).catch(()=>{}),2500).unref();
-const DIR='/tmp/w/film/raw-'+tag0;fs.rmSync(DIR,{recursive:true,force:true});fs.mkdirSync(DIR,{recursive:true});const meta=[];
+const DIR='/tmp/w/film/raw-'+(process.env.QUICK||'')+tag0;fs.rmSync(DIR,{recursive:true,force:true});fs.mkdirSync(DIR,{recursive:true});const meta=[];
 const step=async s=>{await p.evaluate(s=>{window.__Q=s;},s);await p.waitForFunction(()=>window.__Q<=1e-5,null,{timeout:240000,polling:15});};
 let n=0;const snap=async(tag,who)=>{await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));const f=String(n++).padStart(3,'0')+'.jpg';await p.screenshot({path:DIR+'/'+f,type:'jpeg',quality:96});
  meta.push([f,tag,who,...await p.evaluate(()=>{const cv=document.querySelector('canvas'),r=cv.getBoundingClientRect(),at=window.__P.map(q=>{const s=project(q[0],q[1]);return [Math.round(r.left+s.x*r.width/cv.width),Math.round(r.top+s.y*r.height/cv.height)];});return [at,+time.toFixed(3),window.__E.map(e=>{const a=e.attack,g=window.__rg;if(g&&!(a&&!a.storyWorldPose5))return [+(time-g[0]).toFixed(3),g[1]];return [a&&!a.storyWorldPose5?+a.elapsed.toFixed(3):null,a?(a.castWindup150??a.shape154?.windup):null];})];})]);fs.writeFileSync(DIR+'/meta.json',JSON.stringify({out:L6.map(x=>x[1]),mode,meta}));};
 const D=1/12,set=o=>p.evaluate(o=>{for(const k in o)window['__'+k]=o[k];},o);
 await set({mode:'all'});for(let i=0;i<30;i++){await step(.2);if(mode==='2d'||await p.evaluate(()=>window.__E.every(e=>window.__STORYWORLD_MOB3D_R1410__.inspect().instances.some(q=>q.id===String(e.id)&&q.visible))))if(i>4)break;}
 L('kinds',JSON.stringify(await p.evaluate(()=>[window.__E.map(e=>window.__STORYWORLD_MOB3D_R1410__?.kindOf?.(e.id)),window.__err,window.__STORYWORLD_MOB3D_R1410__.inspect().lastError])));
+if(process.env.QUICK){await snap('idle',-1);L('quick',await p.evaluate(()=>window.__STORYWORLD_MOB3D_R1410__.inspect().lastError));await b.close();process.exit(0);}
 for(let i=0;i<7;i++){await step(D);await snap('idle',-1);}
 await set({k:0,mode:'walk'});await step(.3);for(let i=0;i<14;i++){await step(D);await snap('walk',-1);}
 for(let w=0;w<L6.length;w++){await set({who:w,mode:'idle',rg:null});
  for(const [t,a,c] of [['idleL',-1.7,1.7],['idleF',1.7,1.7],['idleB',-1.7,-1.7],['idleR',1.7,-1.7]]){await set({hx:a,hy:c});await step(.7);await snap(t,w);}
  await set({hx:1.5,hy:-1.5,mode:'fight'});await p.evaluate(()=>{window.__E[window.__who].cd=0;window.__Q=9;});
  await p.waitForFunction(()=>{const e=window.__E[window.__who],m=!!e.attack&&!e.attack.storyWorldPose5,q=!m&&e.r1210?.mode==='windup',g=!m&&(e.rangedWindup>0||q);if(!m&&!g)return false;if(g)window.__rg=[q?e.r1210.t0:time,q?e.r1210.windup:e.rangedWindup];window.__Q=0;return true;},null,{timeout:120000,polling:10}).catch(()=>L('no attack',w));
- for(let i=0;i<15;i++){await snap('attack',w);await step(D);}L('attack',L6[w][1]);}
+ const W0=await p.evaluate(()=>{const e=window.__E[window.__who],a=e.attack,g=window.__rg;return (a&&!a.storyWorldPose5?(a.castWindup150??a.shape154?.windup):g?.[1])||.7;}),N0=Math.min(26,Math.ceil(W0*1.62/.05));for(let i=0;i<N0;i++){await snap('attack',w);await step(D);}L('attack',L6[w][1]);}
 await set({mode:'all',rg:null});await step(.7);await p.evaluate(()=>{for(const e of window.__E){hitEnemy(e,5);e.flash=Math.max(e.flash||0,.2);}});for(let i=0;i<6;i++){await step(D*.8);await snap('hit',-1);}
 await step(.5);await p.evaluate(()=>{window.__mode='dead';for(const e of window.__E)hitEnemy(e,1e12);});for(let i=0;i<24;i++){await step(D);await snap('death',-1);}
 L('done',n,await p.evaluate(()=>[window.__err,window.__STORYWORLD_MOB3D_R1410__.inspect().lastError]));await b.close();
