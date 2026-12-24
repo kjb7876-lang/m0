@@ -29,9 +29,12 @@ if(F){ok([F.times(33.2,41.5),F.times(66.4,41.5)].every((v,i)=>/\d/.test(String(v
  F.set({title:false});ok(JSON.parse(store['storyworld.r2066.face']).title===false,'끄기 설정이 저장됨');}
 // ④ 자산: 배포 목록·출처 기록·크기
 const idx=JSON.parse(rd(path.join(A,'index.json'))||'{"files":[]}');let total=0;
-for(const f of ['logo.webp','ink.woff2','face.woff2']){const p=path.join(A,f),rec=idx.files.find(x=>x.file===f),has=fs.existsSync(p);if(has)total+=fs.statSync(p).size;ok(has&&rec?.sha256===sha(p)&&rows.get('assets/r2066/'+f)?.sha256===sha(p)&&!!rec.source,f+' 있음 · 출처 기록 · 배포 목록 일치');}
+for(const f of ['logo.webp','ink.woff2','face.woff2','title-poster.jpg']){const p=path.join(A,f),rec=idx.files.find(x=>x.file===f),has=fs.existsSync(p);if(has)total+=fs.statSync(p).size;ok(has&&rec?.sha256===sha(p)&&rows.get('assets/r2066/'+f)?.sha256===sha(p)&&!!rec.source,f+' 있음 · 출처 기록 · 배포 목록 일치');}
 ok(fs.existsSync(path.join(A,'OFL.txt'))&&/SIL OPEN FONT LICENSE/i.test(rd(path.join(A,'OFL.txt')))&&rows.has('assets/r2066/OFL.txt'),'글꼴 사용 허가문');
-ok(total>0&&total<420e3,'처음에 받는 그림·글꼴 합 420KB 아래',total);
+ok(total>0&&total<520e3,'처음에 받는 그림·글꼴·첫 장면 합 520KB 아래(예전 첫 장면 57KB 는 이제 안 받음)',total);
+{const f='title-loop.mp4',p=path.join(A,f),rec=idx.files.find(x=>x.file===f),has=fs.existsSync(p);ok(has&&rec?.sha256===sha(p)&&rows.get('assets/r2066/'+f)?.sha256===sha(p)&&fs.statSync(p).size<2.4e6,'첫 화면 배경 루프 있음 · 출처 기록 · 배포 목록 일치 · 2.4MB 아래',has&&fs.statSync(p).size);}
+ok(/url\("assets\/r2066\/title-poster\.jpg"\)/.test(boot)&&/title-poster\.jpg/.test(src)&&!/r667\/title-poster/.test(boot+src),'준비 화면과 첫 화면이 같은 배경 첫 장면을 씀');
+if(F){F.set({title:true});const a=F.titleVideo();F.set({title:false});ok(a==='assets/r2066/title-loop.mp4'&&F.titleVideo()==='','새 첫 화면을 끄면 배경도 예전 루프');}
 // ⑤ 글꼴에 화면 글자가 모두 있음(cmap 을 직접 읽음)
 const miss=(f,s)=>require('./cmap.cjs').miss(path.join(A,f),s);
 const names=JSON.parse(rd(path.join(__dirname,'region-names.json'))).map(x=>x.join('')).join('');ok(names.length>200&&miss('ink.woff2',names)==='','지역 이름 64곳 글자가 붓글씨 글꼴에 다 있음',miss('ink.woff2',names));

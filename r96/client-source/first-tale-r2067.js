@@ -5,16 +5,18 @@
 //    문장이 끝날 때까지 그 장면에서 기다린다. 첫 네 문장("기억이 거의 남아 있지 않았다…")은 그림을 어둡게 가려 두었다가 "세상은 본래…"에서 밝힌다.
 //  · 누르기·Enter·Space 는 다음 문장, Esc 와 '건너뛰기' 단추는 예전처럼 한 번에 닫기. 닫히면 프롤로그를 읽음으로 두고 쪽지 모음에 넣는다 →
 //    보스 문에서는 같은 글이 다시 뜨지 않고 정원의 기억만 나온다. 영상이 고장 나 닫히면 읽음으로 두지 않아 예전 자리에서 나온다.
-//  · 글은 한 자도 바꾸지 않는다. 영상 파일·R309 모듈·선 그림(R1080)도 그대로다(영상 시계만 움직이므로 선 그림도 같은 장면에서 기다린다).
+//  · 글은 한 자도 바꾸지 않는다. 영상 파일·R309 모듈도 그대로다(영상 시계만 움직인다).
+//  · 그림은 사용자가 만든 책 영상(assets/r372/opening-book.mp4) 그대로 보인다(사용자 2026-12-24 카드 "책 영상으로 되돌리기"). 선 그림(R1080)은 book() 을 보고 오프닝에서만 비킨다.
+//    선 그림으로 되돌리기: {"book":false}. 다른 시네마틱은 선 그림 그대로다.
 //  · 하지 않는 때: 영화 모드(R370·R384 가 서사를 맡음)·무한생존·협동·'텍스트 항상 끄기'(R1037)·프롤로그를 이미 읽음·첫 몹 맵이 dist00 이 아님.
 //  · 이 파일은 intro-video-r309 보다 먼저 읽는다(키를 먼저 받아 Enter 가 건너뛰기로 새지 않게). 끄기: localStorage['storyworld.r2067.tale']='{"on":false}'.
 (()=>{'use strict';
 if(window.__STORYWORLD_FIRST_TALE_R2067__)return;
-const REV='R2067-first-tale-1',KEY='storyworld.r2067.tale',ROOT='r309v',ZONE='dist00',PART='prologue.pre';
+const REV='R2067-first-tale-2',KEY='storyworld.r2067.tale',ROOT='r309v',ZONE='dist00',PART='prologue.pre';
 // 문장 차례별 [영상에서 멈춰 기다릴 초, 그림을 가리는 정도]. 책장: 0~1.75 천사들 · ~3.2 나무 · ~5.3 타락 · ~6.8 이드의 세상 · ~9.2 멀어짐
 const CUES=Object.freeze([[.05,.8],[.1,.58],[.15,.7],[.2,.62],[1.72,0],[3.2,0],[5.28,0],[6.82,0],[8.2,.1],[9.1,.5]]);
 const GAP=.45,LAST=.7,NUDGE_MS=3500,NUDGE=.015;
-let prefs={on:true};try{const p=JSON.parse(localStorage.getItem(KEY)||'{}');if(typeof p?.on==='boolean')prefs.on=p.on;}catch(_){}
+let prefs={on:true,book:true};try{const p=JSON.parse(localStorage.getItem(KEY)||'{}');for(const k in prefs)if(typeof p?.[k]==='boolean')prefs[k]=p[k];}catch(_){}
 const stats={started:0,sentences:0,voiced:0,nexts:0,marked:0,dropped:0,errors:0};let lastError=null,cur=null;
 const fail=e=>{stats.errors++;lastError=String(e?.message||e).slice(0,200);},G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}};
 const sentences=t=>String(t||'').split(/\n\s*\n/).flatMap(p=>{const q=p.replace(/\s+/g,' ').trim();return q.match(/[^.?!…。]+(?:[.?!…。]+["”’」』)]*|$)/g)||[];}).map(s=>s.trim()).filter(Boolean);
@@ -77,7 +79,7 @@ function install(){if(typeof document==='undefined'||!document.body||typeof Muta
  new MutationObserver(rs=>{for(const r of rs)for(const x of r.addedNodes)if(x.nodeType===1&&x.id===ROOT)try{attach(x);}catch(e){fail(e);}}).observe(document.body,{childList:true});}
 if(typeof addEventListener==='function'){addEventListener('keydown',onKey,true);addEventListener('pointerdown',onPoint,true);}
 install();
-function set(p){if(p&&typeof p.on==='boolean')prefs.on=p.on;try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return {...prefs};}
-window.__STORYWORLD_FIRST_TALE_R2067__=Object.freeze({revision:REV,cues:CUES,pure:Object.freeze({sentences,readTime,cueAt}),set,next:()=>{if(!live())return false;advance(cur);return true;},
+function set(p){for(const k in prefs)if(typeof p?.[k]==='boolean')prefs[k]=p[k];try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return {...prefs};}
+window.__STORYWORLD_FIRST_TALE_R2067__=Object.freeze({revision:REV,cues:CUES,pure:Object.freeze({sentences,readTime,cueAt}),set,book:()=>prefs.book,next:()=>{if(!live())return false;advance(cur);return true;},
  inspect:()=>({revision:REV,prefs:{...prefs},stats:{...stats},open:!!cur,index:cur?cur.i:-1,total:cur?cur.list.length:0,lastError})});
 })();

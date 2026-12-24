@@ -18,6 +18,11 @@ const store={},win={};const run=(st)=>{const w={};try{vm.runInNewContext(src,{wi
 const T=run(store);ok(T&&T.inspect&&T.inspect().prefs.on===true&&T.inspect().open===false,'창이 없는 곳에서도 오류 없이 읽힘 · 기본 켜짐',T);
 ok(run({'storyworld.r2067.tale':'{"on":false}'}).inspect().prefs.on===false&&run({'storyworld.r2067.tale':'{깨진'}).inspect().prefs.on===true&&run({'storyworld.r2067.tale':'null'}).inspect().prefs.on===true,'끄기 설정을 지키고, 깨진 설정이면 기본값');
 ok(T.next()===false,'오프닝이 없을 때 next() 는 아무 일도 안 함');
+// ②-2 오프닝 그림은 사용자가 만든 책 영상(사용자 2026-12-24 카드에서 고름). 다른 시네마틱의 선 그림(R1080)은 그대로
+ok(T.book&&T.book()===true&&T.set({book:false}).book===false&&T.book()===false&&JSON.parse(store['storyworld.r2067.tale']).book===false&&T.set({book:true}).book===true,'오프닝은 기본이 책 영상, 선 그림으로 되돌릴 수 있음');
+ok(run({'storyworld.r2067.tale':'{"on":false}'}).book?.()===true,'프롤로그 글을 꺼도 오프닝은 책 영상');
+{const V=rd(path.join(R,'client-source/lineart-video-r1080.js')),f=(V.match(/function clipFor\([\s\S]*?return null;\}/)||[''])[0],go=(book,src,id)=>vm.runInNewContext(f+';clipFor(root,video)',{CLIPS:new Map([['opening',{id:'opening',root:'r309v',match:'opening-book.mp4'}],['rootgate',{id:'rootgate',root:'r372v',match:'root-gate.mp4'}]]),window:book===null?{}:{__STORYWORLD_FIRST_TALE_R2067__:{book:()=>book}},root:{id},video:{src}})?.id||null;
+ ok(go(true,'a/opening-book.mp4','r309v')===null&&go(false,'a/opening-book.mp4','r309v')==='opening'&&go(null,'a/opening-book.mp4','r309v')==='opening'&&go(true,'a/root-gate.mp4','r372v')==='rootgate','선 그림은 오프닝에서만 빠지고 나머지 시네마틱은 그대로');}
 // ③ 글: 정본 프롤로그와 한 글자도 다르지 않게
 const canon=rd(path.join(R,'client-source/story-canon-r106-data.js')),m=/"prologue":(\{.*?\})/s.exec(canon),pro=m?JSON.parse(m[1]):{},S=T.pure.sentences(pro.pre);
 ok(S.length>=8&&S.join('').replace(/\s/g,'')===String(pro.pre).replace(/\s/g,''),'문장으로 나눠도 프롤로그 원문과 글자가 모두 같음',S);

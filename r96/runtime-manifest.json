@@ -38454,13 +38454,13 @@
     },
     {
       "path": "assets/r2066/face.woff2",
-      "bytes": 97052,
-      "sha256": "30495b7ac2e79dfb1f017a2239d33b4730697b2ad602e90b5ff3598ccff11ffb"
+      "bytes": 98900,
+      "sha256": "b68daa3d9b5d0dc26362ddd3db686690ebcf715347bc60a6fb39e4223f993713"
     },
     {
       "path": "assets/r2066/index.json",
-      "bytes": 1618,
-      "sha256": "88b800575a8b1750d551cd57985b6c35d51cae1a49706a337f616ff06fab4031"
+      "bytes": 2283,
+      "sha256": "cea57f832236b9d6325806486e95a392d5f945a8f015f9b74337d11be50a4d9e"
     },
     {
       "path": "assets/r2066/ink.woff2",
@@ -38469,8 +38469,18 @@
     },
     {
       "path": "assets/r2066/logo.webp",
-      "bytes": 110070,
-      "sha256": "f7061776100d183a259b6e39c6af9eb4ccac3e79474cd9674752c1d87a074383"
+      "bytes": 98894,
+      "sha256": "363decfd62183908184dc36c0ed020736ab6d95799e302b53cf90cc44258e41e"
+    },
+    {
+      "path": "assets/r2066/title-loop.mp4",
+      "bytes": 1120219,
+      "sha256": "04bc1a62ed656b84d8907007fe197586c511bb136a2d040ae2230a5ddd7752df"
+    },
+    {
+      "path": "assets/r2066/title-poster.jpg",
+      "bytes": 136835,
+      "sha256": "603fd279c1ca4b8648639c25b64f0c3c92f72459c97e19a6aa24f9b7debdca26"
     },
     {
       "path": "assets/r207/organic/cliff_contact_shadow_01.png",
@@ -90409,13 +90419,13 @@
     },
     {
       "path": "first-face-r2066.js",
-      "bytes": 31636,
-      "sha256": "511e2fb4b2dd6e55dcf3ff4902fac9f24bc22445a8ea9182ed5788880923e084"
+      "bytes": 33630,
+      "sha256": "d5754342d256fe8fef844939997c0d0670f736680af4122f92e27ad7cd6cdc5e"
     },
     {
       "path": "first-tale-r2067.js",
-      "bytes": 11741,
-      "sha256": "85c4beb94e3fb0146fb23cc81184413f0df4f949b8ad8c428159fdfa941a9e26"
+      "bytes": 12074,
+      "sha256": "11736c884eeebccb81d61071ed33c7ee56eedd4b1ef4dc4dc354eeef09b5a201"
     },
     {
       "path": "first-use-r1255.js",
@@ -90999,8 +91009,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6601231,
-      "sha256": "99570d65ba91e4aea09cb9d7ba5a468b94fbb9ce41d89ce5f2147743e8d0c529"
+      "bytes": 6601130,
+      "sha256": "e63b2040306ddbddd3576212fbfa3409ef14faf6c57702f173dd628fdabd6f4a"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -91134,8 +91144,8 @@
     },
     {
       "path": "lineart-video-r1080.js",
-      "bytes": 43065,
-      "sha256": "61c588c83db8183f8d9018d64d55afbee0c987df7c4e88e1c2fddc7d50e78102"
+      "bytes": 43396,
+      "sha256": "384a897ba8117f583abe3dd44fcefe9254a60a545213f17ef4c629c54b6eaf96"
     },
     {
       "path": "lineart-voice-r888-data.js",
@@ -92859,8 +92869,8 @@
     },
     {
       "path": "title-bg-video-r667.js",
-      "bytes": 8726,
-      "sha256": "8eea5171d3cbb23e58b60d78b4ac03ba9eeff318fc547c840bf69075705fa018"
+      "bytes": 9049,
+      "sha256": "221c78fec82027f1798c1c097c6a06098f403f99cd0ba8438c2ba9b8142c7930"
     },
     {
       "path": "top-left-r899.js",
@@ -93173,9 +93183,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18634,
-  "totalBytes": 2527265799,
-  "webHTMLSha256": "99570d65ba91e4aea09cb9d7ba5a468b94fbb9ce41d89ce5f2147743e8d0c529",
+  "fileCount": 18636,
+  "totalBytes": 2528517070,
+  "webHTMLSha256": "e63b2040306ddbddd3576212fbfa3409ef14faf6c57702f173dd628fdabd6f4a",
   "largest": [
     {
       "path": "index.html",
