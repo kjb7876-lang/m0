@@ -54,12 +54,14 @@ def walker(o={}):
                 R.append((t,w,e))
             return R
         def wind(v,big):   # 준비 원화가 따로 없는 보스: 선 자세의 팔과 무기를 뼈대로 들어 올린 뒤 닿는 원화로 바꾼다. WIND={보기: ((팔,아래팔,무기) 지나가는 자세, (…) 치켜든 자세)}
-            A_=v+'A';S=v=='S';q=1. if S else .5;k=1.25 if big else 1.;t1=.27 if big else .23;ts=.785;out=(1.46 if big else 1.32);T=(2.05 if big else 1.82);U=o['WIND'][v];g=-1. if v=='B' else 1.;D=lambda i,**k9:dict(dir=dict(armR=U[i][0],foreR=U[i][1],wpn=U[i][2]),**k9)
+            W2=big and v in o.get('WIND2',{});A_=(o.get('A2',{}).get(v) if W2 else None) or v+'A';S=v=='S';q=1. if S else .5;k=1.25 if big else 1.;t1=.27 if big else .23;ts=.785;out=(1.46 if big else 1.32);T=(2.05 if big else 1.82);U=(o['WIND2'] if W2 else o['WIND'])[v];g=-1. if v=='B' else 1.;D=lambda i,**k9:dict(dir=dict(armR=U[i][0],foreR=U[i][1],wpn=U[i][2]),**k9)
             K9=[(0,{v:1},{}),(.09,{v:1},N(y=-.05*k,hips=-2*q,chest=-4*q,head=3*q)),(t1,{v:1},D(0,y=-.03*k,hips=1*q,chest=4*q*k,armL=-6*g,foreL=8*g*q)),(.45 if big else .41,{v:1},D(1,y=.035*k if big else .015,x=-.05*k*q,hips=5*q*k,spine=4*q*k,chest=10*q*k,neck=-2*q,head=-7*q,armL=9*g,foreL=14*g*q)),(.58,{v:1},D(1,y=.01*k,x=-.055*k*q,hips=6*q*k,spine=4*q*k,chest=11*q*k,neck=-2*q,head=-8*q,armL=10*g,foreL=15*g*q)),(.70,{v:1},D(1,y=-.03*k,x=-.065*k*q,hips=7*q*k,spine=5*q*k,chest=13*q*k,neck=-3*q,head=-9*q,armL=11*g,foreL=16*g*q)),(.745,{v:1},D(1,y=-.03*k,x=-.05*k*q,hips=5*q*k,spine=3*q*k,chest=9*q*k,neck=-2*q,head=-6*q,armL=9*g,foreL=14*g*q)),
                 (ts,{v:.40,A_:.60},N(y=(.06 if big else .02),hips=1*q)),(.86,{A_:1.02,v:-.02},N(y=(-.02 if big else -.005))),(.93,{A_:1.06,v:-.06},N(y=-.028*k,x=.02*q,chest=-3*q*k,head=2*q)),(1.12,{A_:1},N(y=-.01,chest=-1*q)),(out,{A_:.58,v:.42},N(y=-.02)),(out+.22,{v:1.05,A_:-.05},N(y=-.035,chest=2*q,head=-2*q)),(T,{v:1},{})]
-            s2,f=M.play([(0,v),(ts,A_),(out,v)],land(v,K9,out,big),tremble(.46,.74,1.2 if big else .8));return T,s2,f,dict(snap=.72,hit=HIT)
+            x=tremble(.46,.74,1.2 if big else .8);rs=o.get('RISE2',0.) if big else 0.
+            if rs:x0=x;up=[(0,0),(.14,-.04),(.56,rs),(.745,rs*1.04),(.86,-.03),(.98,0),(T,0)];x=lambda t,v9:add(x0(t,v9),dict(y=track(up,t)))
+            s2,f=M.play([(0,v),(ts,A_),(out,v)],land(v,K9,out,big),x);return T,s2,f,dict(snap=.72,hit=HIT)
         def atk(v,big):
-            if not has(v+'P') and v in o.get('WIND',{}):return wind(v,big)
+            if not has(v+'P') and v in o.get('WIND',{}) or big and v in o.get('WIND2',{}):return wind(v,big)   # WIND2: 큰 공격만 준비 원화 대신 팔을 뼈대로 치켜들 때
             P_,A_=o.get('P2' if big else 'P1',{}).get(v) or v+'P',v+'A';S=v=='S';R_='SR' if S and has('SR') and not o.get('NOREC') else None;k=1.25 if big else 1.;t1=.29 if big else .25;ts=.785;q=1. if S else .45
             out=(1.46 if big else 1.32);T=(2.05 if big else 1.82);A2=((o.get('A2',{}).get(v) if big else None) or (R_ if big and R_ else A_))
             K9=[(0,{v:1},{}),(.10,{v:1.12,P_:-.12},N(y=-.045*k,chest=-2*q,head=2*q)),(t1,{v:.42,P_:.58},N(y=.0)),(.43 if big else .40,{P_:1.10,v:-.10},N(y=.045*k if big else .02,chest=3*q*k,head=-3*q)),(.56,{P_:1},N(y=.012*k,chest=1*q)),(.70,{P_:1.06,A2:-.06},N(y=-.03*k,x=-.035*k*q,hips=2*q*k,chest=3*q*k,armR=2*k)),(.745,{P_:1.02,A2:-.02},N(y=-.025*k,x=-.03*k*q,hips=1*q*k,chest=2*q*k)),
@@ -68,7 +70,9 @@ def walker(o={}):
             elif R_ and big and has('SA') and A2!='SA' and not o.get('A2END'):sg=[(0,v),(t1,P_),(ts,A2),(1.22,'SA'),(out,v)];K9+=[(1.12,{A2:1},N(y=-.012,chest=-1)),(1.22,{A2:.5,'SA':.5},N(y=-.01)),(1.30,{'SA':1},N()),(out,{'SA':.58,v:.42},N(y=-.02))]
             else:sg=[(0,v),(t1,P_),(ts,A2),(out,v)];K9+=[(1.12,{A2:1},N(y=-.01,chest=-1*q)),(out,{A2:.58,v:.42},N(y=-.02))]
             K9+=[(out+.22,{v:1.05,sg[-2][1]:-.05},N(y=-.035,chest=2*q,head=-2*q)),(T,{v:1},{})]
-            x=tremble(.46,.74,1.2 if big else .8);s2,f=M.play(sg,land(v,K9,out,big),x);return T,s2,f,dict(snap=.72,hit=HIT)
+            x=tremble(.46,.74,1.2 if big else .8);rs=o.get('RISE2',0.) if big else 0.   # RISE2: 큰 공격 앞에 몸이 떠오르는 높이(m). 떠다니는 보스만
+            if rs:x0=x;up=[(0,0),(.14,-.04),(.56,rs),(.745,rs*1.04),(.86,-.03),(.98,0),(T,0)];x=lambda t,v9:add(x0(t,v9),dict(y=track(up,t)))
+            s2,f=M.play(sg,land(v,K9,out,big),x);return T,s2,f,dict(snap=.72,hit=HIT)
         def raise_(v):
             g=-1. if v=='B' else 1.;S=v=='S';q=1. if S else .5;U=o.get('RAISE',{}).get(v) or dict(S=((-25,-5,-75),(96,95,92),(-28,-12,-52)),F=((-165,-185,-190),(118,98,92),(-112,-100,-96)),B=((-15,0,-10),(66,84,88),(-68,-80,-84)))[v];D=lambda i,**k:dict(dir=dict(armR=U[i][0],foreR=U[i][1],wpn=U[i][2]),**k);T=2.25;aL=1. if 'armL' in B.cut(v) else o.get('armLk',.42);bw=o.get('BOW',1.);bw=bw.get(v,1.) if isinstance(bw,dict) else bw;hu=o.get('HEADUP',0.)*q
             K9=[(0,{v:1},{}),(.14,{v:1},N(y=-.05,hips=-3*q,chest=-4*q,head=-5*q)),(.32,{v:1},D(0,y=-.035,hips=-1*q,chest=1*q,armL=-8*aL*g,foreL=14*aL*g*q)),(.54,{v:1},D(1,y=.035,x=-.03*q,hips=3*q,spine=3*q,chest=6*q,neck=2*q,head=7*q,armL=-16*aL*g,foreL=-8*aL*g,handL=-8*aL*g)),(.80,{v:1},D(1,y=.05,x=-.045*q,hips=4*q,spine=3*q,chest=8*q,neck=2*q,head=9*q,armL=-20*aL*g,foreL=-10*aL*g,handL=-12*aL*g)),(.89,{v:1},D(1,y=.055,x=-.04*q,hips=4*q,spine=3*q,chest=7*q,neck=1*q,head=5*q,armL=-18*aL*g,foreL=-8*aL*g,handL=-8*aL*g)),

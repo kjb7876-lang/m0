@@ -116,7 +116,7 @@ def sat(c,v,t,T):
     if c=='idle':y=y0+.075*S_(a)+.02*S_(2*a);hr=3.2*S_(a-.5);hy=7*S_(a-1.1);hY=.010*S_(2*a-.4)
     elif c=='walk':x=x0-.05*g+.012*S_(2*a);y=y0+.05+.045*S_(a);hr=-5*g+3*S_(2*a-.6);hy=6*S_(a);hY=.012*S_(2*a);hX=-.02*g
     elif c in('atk1','atk2'):
-        big=c=='atk2';top=1.42 if big else 1.16;t9=.745;out=1.46 if big else 1.32
+        big=c=='atk2';top=1.78 if big else 1.10;t9=.745;out=1.46 if big else 1.32
         if t<=t9:x,y,z=key(t,[(0,x0,y0,-.06),(.12,x0-.02*g,y0-.13,-.06),(.40,x0+(ax-x0)*.45,top*.84,-.06),(.62,x0+(ax-x0)*.96,top,az*.6),(t9,ax,top+.03,az)])
         elif t<=.86:x,z=ax,az;y=drop(t,t9,.86,top+.03,ay-.02)
         else:
@@ -168,7 +168,8 @@ def death(M,v,vs):
     return T,[(0,v,vs(v)),(c1,'E',vs('E')),(c2,'D',vs('D'))],(lambda t,i:(f1,f2,f3)[i](t,0)),dict(bend=bd)
 GAMEROW=dict(kid='sirenmor',file='kair03-siren-mor',size='039-siren-mor|k103-boss',art='assets/r1395/039-siren-mor/walk_side6.webp',old='r1322c:sirenMor',fit=2.12,fall=('0,13','0,13','0,13'),strike="{S:'0,3',F:'0,7'}")
 SHEET=dict(dspan=2.75,dcy=1.12,mspan=4.0,mcy=1.35,a1='봉 내리꽂기',a2='높이 띄웠다 내리꽂기',c='노래하며 봉 꽂기')
-MOVE=dict(NOARM=True,SAT=sat,SPIN=('halo',),DEATHF=death,CAST=dict(S='H'),castUp=.20,HITX=dict(S=dict(hips=-7,x=.06),F=dict(y=-.05)),HITX2=dict(S=dict(hips=-15,x=.10),F=dict(y=-.08)),fan=14,lean=11.,flow=1.2,TG=2.4)
+FIX={k:(lambda im,f=f:lit(f(im),.90)) if k!='FA' else f for k,f in FIX.items()}      # 옷이 2D 보다 밝아 보이던 것을 낮춘다(앞에서 내리꽂는 봉은 읽히게 그대로)
+MOVE=dict(NOARM=True,RISE2=.34,SAT=sat,SPIN=('halo',),DEATHF=death,CAST=dict(S='H'),castUp=.20,HITX=dict(S=dict(hips=-7,x=.06),F=dict(y=-.05)),HITX2=dict(S=dict(hips=-15,x=.10),F=dict(y=-.08)),fan=14,lean=11.,flow=1.2,TG=2.4)
 CLOTH=dict(c=dict(w=8.,c=4.6,wind=1.1,max=14,fl=.034),p=dict(w=7.6,c=4.8,wind=1.,max=10,fl=.03))
 if __name__=='__main__':
     import sys
