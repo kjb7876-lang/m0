@@ -94684,8 +94684,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6615311,
-      "sha256": "18bdf47a678d576c3ce54689f1629b32a2c558e2973403216d10237ea8cded6c"
+      "bytes": 6615561,
+      "sha256": "5a32df6030382cf17f0781ae8104ca49934e2c65ec5bd19c76b66e28396ecca3"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -95159,8 +95159,8 @@
     },
     {
       "path": "mob-hit-r1156.js",
-      "bytes": 9555,
-      "sha256": "0d1ac7a468a366ac27d6fe21e34a8136b3e027e25fde3d4430960dd3087bd720"
+      "bytes": 9681,
+      "sha256": "3742d281e32632bff5dfa043954abe15031b827db0d6c1cd579c303b91e2daf5"
     },
     {
       "path": "mob-legacy-r363.js",
@@ -96099,8 +96099,8 @@
     },
     {
       "path": "save-guard-r1248.js",
-      "bytes": 7352,
-      "sha256": "004d2c4500288cdcc1a8c392b5142c417e6124754d47aa0618157608a768ab39"
+      "bytes": 8163,
+      "sha256": "84ad10f33a82a821480abe1fc3d262c8864f4581846876b1df1f42cf3c225e32"
     },
     {
       "path": "save-transition-r320.js",
@@ -96351,6 +96351,11 @@
       "path": "still-attack-r1268.js",
       "bytes": 16332,
       "sha256": "c646c78008518c040bb62b8fe104119e1e8890c3e0c9424a67a37fcbadfa9a6f"
+    },
+    {
+      "path": "storage-safe-r2162.js",
+      "bytes": 2247,
+      "sha256": "7161742d58438959070935ac59b04fce1c75b45947941868d09f9dbf7e62caa0"
     },
     {
       "path": "story-art-r1092.js",
@@ -96953,9 +96958,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 19390,
-  "totalBytes": 2642620206,
-  "webHTMLSha256": "18bdf47a678d576c3ce54689f1629b32a2c558e2973403216d10237ea8cded6c",
+  "fileCount": 19391,
+  "totalBytes": 2642623640,
+  "webHTMLSha256": "5a32df6030382cf17f0781ae8104ca49934e2c65ec5bd19c76b66e28396ecca3",
   "largest": [
     {
       "path": "index.html",
