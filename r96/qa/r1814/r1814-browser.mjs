@@ -2,10 +2,10 @@
 //  이은 뒤에는 두 페이지의 게임 시계를 손에 쥐고 1/60초씩 나란히 돌린다(메시지는 진짜 웹소켓으로 오간다). 헤드리스 소프트웨어 렌더링 — 실제 GPU·휴대폰·먼 거리 통신·자연 플레이 아님.
 //  필요: 정적 서버에 올린 빌드(SW_URL, 기본 http://127.0.0.1:4410/m0/), 중계 서버(RELAY=server.mjs 경로, 기본 저장소 relay/ — 그 폴더에서 npm ci).
 //  PART=1,2 처럼 고르면 그 묶음만 돈다(①방장 R ②친구 R ③W ④겹쳐 쓰기, 저마다 따로 돌 수 있다).
-//  FILM=폴더 이면 검사 대신 장면을 찍는다: 두 화면을 나란히 붙인 칸(JPEG). SIZE=640,360 DPR=1
+//  FILM=폴더 이면 검사 대신 장면을 찍는다: 화면마다 a·b 칸(JPEG). SIZE=960,540 DPR=1 EVERY=2(칸 사이 틱)
 import {createRequire} from 'node:module';import fs from 'node:fs';import path from 'node:path';import {fileURLToPath} from 'node:url';
 let chromium;try{({chromium}=createRequire(import.meta.url)('playwright'));}catch(_){({chromium}=createRequire('/opt/node-tools/node_modules/')('playwright'));}
-const E=process.env,BASE=E.SW_URL||'http://127.0.0.1:4410/m0/',FILM=E.FILM||'',PART=(E.PART||'1,2,3,4').split(','),[W,H]=(E.SIZE||(FILM?'960,540':'640,360')).split(',').map(Number),ZONE=E.REGION||'dist00';
+const E=process.env,BASE=E.SW_URL||'http://127.0.0.1:4410/m0/',FILM=E.FILM||'',EVERY=+(E.EVERY||2),PART=(E.PART||'1,2,3,4').split(','),[W,H]=(E.SIZE||(FILM?'960,540':'640,360')).split(',').map(Number),ZONE=E.REGION||'dist00';
 const {createRelay}=await import(E.RELAY||path.join(path.dirname(fileURLToPath(import.meta.url)),'../../../relay/server.mjs'));
 let fail=0,n=0;const t0=Date.now(),lg=(...m)=>console.log(((Date.now()-t0)/1000).toFixed(1)+'s',...m),ok=(m,c,x)=>{n++;if(!c)fail++;console.log(c?'PASS':'FAIL',m,x===undefined?'':JSON.stringify(x).slice(0,600));};
 const relay=createRelay({production:false}),addr=await relay.listen(0,'127.0.0.1'),endpoint=`ws://127.0.0.1:${addr.port}/ws`;
@@ -43,7 +43,7 @@ const nearAt=(q,p)=>q&&Math.hypot(q[0]-p[0],q[1]-p[1])<.6;
 if(FILM){// ── 촬영: 방장 R → 친구 R → 둘 다 W 로 베기 ──
  fs.mkdirSync(FILM,{recursive:true});let f=0;const snap=async()=>{const s=await Promise.all(both.map(p=>p.evaluate(()=>__C.shot())));s.forEach((d,i)=>fs.writeFileSync(path.join(FILM,(i?'b':'a')+String(f).padStart(4,'0')+'.jpg'),Buffer.from(d.split(',')[1],'base64')));f++;};
  const RING=[['A',2.2,.6],['A',-2.4,1.2],['A',-.8,-2.8],['A',1,3.4],['B',2.8,.8],['B',.6,-2.8],['B',3,-2.4],['A',-4.4,-1.6]];lg(await setup({foes:RING}));await step(1.4);
- const run=async sec=>{for(let i=0;i<Math.round(sec*30);i++){await Promise.all(both.map(p=>p.evaluate(()=>__C.step(2))));await snap();}};
+ const run=async sec=>{for(let i=0;i<Math.round(sec*60/EVERY);i++){await Promise.all(both.map(p=>p.evaluate(k=>__C.step(k),EVERY)));await snap();}};
  await run(.3);await host.keyboard.press('r');await run(2.1);await guest.keyboard.press('r');await run(2.3);await host.keyboard.press('w');await guest.keyboard.press('w');await run(.5);for(const p of both)await p.keyboard.down('a');await run(3.4);for(const p of both)await p.keyboard.up('a');await run(.4);lg('칸',f,await info());
 }else{
  const base=await setup({foes:[['A',2,0],['A',0,2.4],['A',5.4,1.2]]});await step(2.4);const P=await where();lg(base,P,await info());
