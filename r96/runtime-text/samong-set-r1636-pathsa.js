@@ -120,7 +120,7 @@ art:{
 look:{
 "sz162-RA-B":{"file":"turntable","dir":"assets/r1620/tiles/","floor":15597567,"wall":15266030},
 "sz162-RA-D":{"file":"paperroad","dir":"assets/r1620/tiles/","floor":16777215,"wall":16052454,"bright":"하얀 도화지 길: 길바닥의 크레용 그림이 보여야 한다"},
-"sz173-RA-G":{"file":"springglass","dir":"assets/r1620/tiles/","floor":15327682,"wall":16315618},
+"sz173-RA-G":{"file":"springglass","dir":"assets/r1620/tiles/","floor":14603960,"wall":16315618},
 "sz162-RC-B":{"file":"fallenbox","dir":"assets/r1620/tiles/","floor":12954279,"wall":15785174,"check":4},
 "sz162-RC-D":{"file":"verdictfiles","dir":"assets/r1620/tiles/","floor":12699057,"wall":15264474},
 "sz173-RC-G":{"file":"bluefacets","dir":"assets/r1620/tiles/","floor":8699391,"wall":12242687},
