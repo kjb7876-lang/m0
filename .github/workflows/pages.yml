@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 jobs:
   # R1530: verify 를 병렬 잡 둘로 나눔(단계 목록은 나누기 전과 같음, 검사는 빼거나 느슨하게 하지 않음).
-  # verify = 브라우저·58묶음 회귀·Pages 묶기·업로드, verify-cpu = 나머지 CPU 검사. deploy 는 둘 다 통과해야 돈다.
+  # verify = 브라우저·58묶음 회귀·Pages 묶기·업로드, verify-cpu = 나머지 CPU 검사. deploy 는 모두 통과해야 돈다.
   verify:
     runs-on: ubuntu-22.04
     timeout-minutes: 80
@@ -58,10 +58,8 @@ jobs:
           r1305=$?
           node scripts/r96.browser.mjs
           smoke=$?
-          SW_URL="$STORYWORLD_URL" SW0027_OUTPUT="$PWD/r96/sw0027-browser" timeout 1200 node r96/qa/hero-summon-v1/browser.mjs
-          sw27=$?
-          echo "Browser exit codes: SW-0025=$sw25 R1305=$r1305 gameplay=$smoke SW-0027=$sw27"
-          test "$sw25" -eq 0 && test "$r1305" -eq 0 && test "$smoke" -eq 0 && test "$sw27" -eq 0
+          echo "Browser exit codes: SW-0025=$sw25 R1305=$r1305 gameplay=$smoke"
+          test "$sw25" -eq 0 && test "$r1305" -eq 0 && test "$smoke" -eq 0
       - name: R1472 thought-form death cells with the motion fix on/off (headless shots for the evidence artifact, not a gate)
         continue-on-error: true
         run: |
@@ -196,7 +194,6 @@ jobs:
             r96/release-result.json
             r96/browser-results.json
             r96/sw0025-browser-results.json
-            r96/sw0027-browser/
             r96/sw0027-projectile-cpu.json
             r96/r615-additive-results.json
             r96/qa/r1305/browser-crops.png
@@ -211,6 +208,55 @@ jobs:
         with:
           path: r96/hospital-three-pc/pages
           retention-days: 1
+  # R1728: SW-0027 은 화면 크기마다 약 10분씩 걸려 느린 러너에서 둘을 이어 돌리면 1200초를 넘겼다(run 51508435702 두 번).
+  # 두 화면은 서로 독립이라 러너를 나눈다. 단언·사례·기다림은 그대로이고 두 화면 모두 통과해야 배포한다.
+  verify-summon:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [desktop-64, compact-96]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          show-progress: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Restore hash-verified runtime
+        run: |
+          python -m pip install Pillow==11.3.0 pyoxipng==9.1.1
+          python scripts/build-r96.py
+      - name: Install pinned sandboxed Chromium
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.56.0
+          # 러너 apt 미러 DNS 장애(2026-11-11 'Temporary failure resolving azure.archive.ubuntu.com')로 글꼴 패키지 설치가 실패해도
+          # 브라우저 검사가 돌게: OS 의존성은 한 번(240초) 시도하고, 안 되면 경고를 남기고 Chromium 만 받는다(러너 이미지에 Chrome 라이브러리 있음).
+          # 미러 이름이 안 풀리면 apt 를 아예 건너뛴다(2026-11-11 두 번의 420초 시도가 15분을 먹어 55분 작업 제한에 걸렸음).
+          ok=0; if getent hosts azure.archive.ubuntu.com >/dev/null && getent hosts security.ubuntu.com >/dev/null; then if timeout 240 npx playwright install --with-deps chromium; then ok=1; fi; else echo "apt mirror DNS unavailable — skip OS deps"; fi
+          if [ "$ok" != 1 ]; then echo "::warning::apt 의존성 설치 실패 — OS 의존성 없이 Chromium 만 설치"; npx playwright install chromium; fi
+      - name: SW-0027 fixed summon browser regression for one viewport
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          ln -s "$PWD/r96/hospital-three-pc/site" out/m0
+          python -m http.server 4396 --bind 127.0.0.1 --directory out > r96/http.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+          SW_URL=http://127.0.0.1:4396/m0/ SW0027_OUTPUT="$PWD/r96/sw0027-browser" timeout 1200 node r96/qa/hero-summon-v1/browser.mjs --profile=${{ matrix.profile }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r96-evidence-summon-${{ matrix.profile }}-${{ github.run_id }}
+          path: |
+            r96/sw0027-browser/
+            r96/http.log
+          retention-days: 14
   verify-cpu:
     runs-on: ubuntu-22.04
     timeout-minutes: 80
@@ -2242,6 +2288,8 @@ jobs:
         run: node r96/qa/r1151/r1151-cpu-check.cjs
       - name: R940 read-only state snapshot for QA (events, first-hit-after-entry, boss kill time; no game writes) CPU check
         run: node r96/qa/r940/r940-cpu-check.cjs
+      - name: R1728 every SW-0027 viewport still runs before a deploy CPU check
+        run: node r96/qa/r1728/r1728-cpu-check.cjs
       - name: Revalidate every release byte after all tests
         env:
           R96_RELEASE_BYTES_ONLY: '1'
@@ -2255,7 +2303,7 @@ jobs:
           retention-days: 14
   deploy:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    needs: [verify, verify-cpu]
+    needs: [verify, verify-cpu, verify-summon]
     runs-on: ubuntu-22.04
     timeout-minutes: 20
     permissions:
