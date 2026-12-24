@@ -24,12 +24,12 @@ def idle(H,v):
 TW,VW=1.16,1.16
 def walk9(H,v):
     side=v=='S';A=VW*.86*TW*.6/2 if side else VW*TW*.6/2*.86
-    up=dict(cR=.61,cL=-.36,yR=.0,yL=.0) if side else {};w=walk(H,v,TW,A,side,.15,.030,1.,up);g=1. if v=='F' else -1.
+    up=dict(cR=.61,cL=-.36,yR=.0,yL=.0) if side else {};w=walk(H,v,TW,A,side,.15 if side else .25,.030 if side else .042,1. if side else 1.5,up);g=1. if v=='F' else -1.
     def f(t,i):
         a=PI2*t/TW;b=2*a;c=w(t,i)
-        q=dict(hips=(-6+1.6*S_(b-.9)) if side else 2.4*S_(a-.3),spine=-3 if side else -1.4*S_(a-.3),chest=(-6-1.8*S_(b-1.5)) if side else -2.8*S_(a-.6),neck=2 if side else 0,head=(9+1.8*S_(b-1.9)) if side else 1.8*S_(a-1.),
-            armR=(2-11*C_(a-.35)) if side else 4*S_(a-.4),foreR=(4-7*C_(a-1.0)) if side else 3*S_(a-.9),handR=(-4*C_(a-1.6)) if side else 3*S_(a-1.5),wpn=(13-4*C_(a-2.2)) if side else 2.4*S_(a-2.1),
-            armL=(4+17*C_(a-.35)) if side else 6*S_(a-.4),foreL=(9+9*C_(a-1.0)) if side else 5*S_(a-.9),handL=(9*C_(a-1.6)) if side else 6*S_(a-1.5),sk=(-3+2.5*S_(b-1.2)) if side else 2*S_(a-.8))
+        q=dict(hips=(-6+1.6*S_(b-.9)) if side else 4.2*S_(a-.3),spine=-3 if side else -2.4*S_(a-.3),chest=(-6-1.8*S_(b-1.5)) if side else -5.2*S_(a-.6),neck=2 if side else 0,head=(9+1.8*S_(b-1.9)) if side else 3.4*S_(a-1.),
+            armR=(2-11*C_(a-.35)) if side else 8*S_(a-.4),foreR=(4-7*C_(a-1.0)) if side else 7*S_(a-.9),handR=(-4*C_(a-1.6)) if side else 5*S_(a-1.5),wpn=(13-4*C_(a-2.2)) if side else 5*S_(a-2.1),
+            armL=(4+17*C_(a-.35)) if side else 11*S_(a-.4),foreL=(9+9*C_(a-1.0)) if side else 10*S_(a-.9),handL=(9*C_(a-1.6)) if side else 9*S_(a-1.5),sk=(-3+2.5*S_(b-1.2)) if side else 2*S_(a-.8))
         return H.legs(v,add(add(c,q),{k:(x[0]*.7,0,0,0) for k,x in WB.get(v,{}).items()}))
     return f
 # ================= ① 찌르기: 낮게 웅크려 겨누고, 온몸을 화살처럼 쏘아 꿰뚫는다 =================
@@ -134,13 +134,15 @@ def hit(H,v):
     segs=[(0,v,VIS[v])];return .62,segs,play(H,segs,[a]),{}
 # ================= 쓰러짐: 비틀거리다 한 손으로 땅을 짚고 무릎 꿇는다. 버티다가, 연기가 새어 나가고, 투구가 꺾인다 =================
 def death(H,v):
-    A={'S':'K','F':'FA','B':'BA'}[v];S=v=='S';SW=.66;T=2.9;sg=-1 if v=='B' else 1;k=1. if S else .35
+    A={'S':'K','F':'K','B':'BA'}[v];S=v=='S';SW=.66;T=2.9;sg=-1 if v=='B' else 1;k=1. if S else .35
     a=[(0,O0),(.08,dict(x=-.07*k,y=-.01,hips=6*k,spine=5*k,chest=12*k,neck=4*k,head=16*k,armR=-18,foreR=-10,handR=-4,wpn=6 if S else -12,armL=24,foreL=12,handL=-8,sk=-3)),
        (.34,dict(x=-.10*k,y=-.06,hips=8*k,spine=5*k,chest=9*k,neck=1,head=4*k,armR=-12,foreR=10,handR=6,wpn=6,armL=18,foreL=22,handL=10,sk=4,footR=(-.06*k if v!='B' else .10,.0,0,0),**(dict(footL=(-.12,0,0,0)) if v=='B' else {}))),
        (.52,dict(x=.0,y=-.14,hips=-2,spine=-2,chest=-6*k,head=-8*k,armR=2 if S else -10*sg,foreR=6 if S else 0,wpn=0,armL=8,foreL=14,sk=1,footL=(.04*k if v!='B' else -.15,.05 if v!='B' else .03,6 if v!='B' else -3,0),**(dict(footR=(.10,0,0,0)) if v=='B' else {}))),
        (SW,dict(x=.10*k,y=-.32 if S else -.18,hips=-14*k,spine=-9*k,chest=-18*k,head=-12*k,armR=8 if S else -20*sg,foreR=4 if S else 0,wpn=26 if S else 2,armL=12,foreL=10,handL=8,sk=-2,footL=(.10*k if v!='B' else -.17,.0,0,0)))]
     if v=='B':a[1:3]=[turn(q) for q in a[1:3]];a[3:]=[turn(q,('armL','foreL','handL')) for q in a[3:]]
-    if S:
+    if v=='F':      # 앞을 보다 쓰러질 때도 몸이 비스듬히 돌며 무릎 꿇은 원화(K)로 무너진다. 서서 버티면 쓰러진 것으로 안 읽힌다
+        a[3]=(.52,dict(x=-.03,y=-.17,hips=5,spine=4,chest=6,neck=2,head=10,armR=-8,foreR=8,wpn=6,armL=14,foreL=16,sk=2,footL=(.05,.04,6,0)));a[4]=(SW,dict(x=.05,y=-.40,hips=-6,spine=-5,chest=-9,head=-10,armR=6,foreR=6,wpn=22,armL=16,foreL=14,handL=8,sk=-2,footL=(.10,.0,0,0)))
+    if v!='B':
         L=lambda w,dx=0,dy=0:dict(pinL=(w,dx,dy,0))
         b=[(SW,dict(x=-.06,y=.20,hips=9,spine=7,chest=12,neck=1,head=10,armR=-6,foreR=6,handR=4,wpn=4,armL=-14,foreL=-10,handL=-10,sk=3,**L(0))),
            (.79,dict(x=.01,y=-.02,hips=-2,spine=-2,chest=-4,neck=0,head=-7,armR=2,foreR=0,handR=0,wpn=0,armL=0,foreL=0,handL=0,sk=-1,**L(1))),
