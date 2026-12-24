@@ -94834,8 +94834,8 @@
     },
     {
       "path": "slayer-blood-r425.js",
-      "bytes": 29486,
-      "sha256": "ad3e4c417dcb4d463dbdcc38b37afb7b258fea07cb9afeac328ab2267f9f9997"
+      "bytes": 29698,
+      "sha256": "bd9631920e9d87b498ba55dbfc9bbddb85c62db0fa2132d00ef36b43c8b325a5"
     },
     {
       "path": "slayer-dots-r1379.js",
@@ -94854,8 +94854,8 @@
     },
     {
       "path": "slayer-sheets-r585.js",
-      "bytes": 19764,
-      "sha256": "fbdfc4d84bb49f7148faf2c311b5ee76ee53dfc2acc8617306265960c8004dbc"
+      "bytes": 19899,
+      "sha256": "88a452f0d03ebfbde50864645f3046e4816b1afe0cc3077a54d4ba5c124cbc6a"
     },
     {
       "path": "slayer-waves-r1812.js",
@@ -95484,7 +95484,7 @@
     }
   ],
   "fileCount": 19096,
-  "totalBytes": 2588177062,
+  "totalBytes": 2588177409,
   "webHTMLSha256": "9926b08fd13c533208e167b373a2a16e31b74143214a7f1378db1bddba9b9247",
   "largest": [
     {
