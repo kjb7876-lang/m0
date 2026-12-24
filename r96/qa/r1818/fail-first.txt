@@ -313,8 +313,13 @@ FAIL lauren 20fps 달리다가 막기: 다리가 바로 달림 {"bad":true,"굳�
 FAIL lauren 20fps 막기를 풀고 계속 달리기: 다리가 바로 달림 {"bad":true,"굳음":150,"활주":300,"꺾임":18.9}
 FAIL lauren 막는 자세는 걷는 동안에도, 멈춘 뒤에도 그대로 ["guard:Guard","guard:Guard","guard:Guard"]
 FAIL lauren 군무 중에 걸어도 다리가 달림 {"bad":true,"굳음":300,"활주":467,"꺾임":35.5}
+FAIL hwando 60fps 달리며 때리고 120ms 뒤 멈춤: 다리가 안 튐 {"max":82.9,"at":1.133}
+FAIL hwando 60fps 달리며 때리고 160ms 뒤 멈춤: 다리가 안 튐 {"max":83,"at":1.183}
 FAIL hwando 60fps 달리며 때리고 200ms 뒤 멈춤: 다리가 안 튐 {"max":104.1,"at":1.217}
+FAIL hwando 60fps 달리며 때리고 240ms 뒤 멈춤: 다리가 안 튐 {"max":122,"at":1.25}
 FAIL hwando 30fps 달리며 때리고 200ms 뒤 멈춤: 다리가 안 튐 {"max":55,"at":1.2}
+FAIL hwando 30fps 달리며 때리고 240ms 뒤 멈춤: 다리가 안 튐 {"max":63.7,"at":1.233}
+FAIL hwando 30fps 달리며 때리고 270ms 뒤 멈춤: 다리가 안 튐 {"max":56.8,"at":1.267}
 FAIL old:hwando 60fps 때리고 0ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":183,"활주":467,"꺾임":38.5}
 FAIL old:hwando 60fps 때리고 50ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":167,"활주":417,"꺾임":38.4}
 FAIL old:hwando 60fps 때리고 150ms 뒤 이동: 다리가 바로 달림 {"bad":true,"굳음":67,"활주":317,"꺾임":38}
@@ -448,4 +453,4 @@ FAIL gunner 60fps 길을 따라 걷는 동안 서기 자세가 섞이지 않음 
 FAIL gunner 30fps 길을 따라 걷는 동안 서기 자세가 섞이지 않음 0.28
 FAIL persona 60fps 길을 따라 걷는 동안 서기 자세가 섞이지 않음 0.14
 FAIL persona 30fps 길을 따라 걷는 동안 서기 자세가 섞이지 않음 0.28
-{"n":1806,"fail":449}
+{"n":2002,"fail":454}

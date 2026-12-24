@@ -28,8 +28,8 @@ const judge=(rows,fps,SN=SNAP)=>{const m=measure(rows,fps),s=snap(rows,fps);retu
    const h=judge(await run(id,fps,(t,i)=>({attack:i>=fr(.3,fps)&&(i-fr(.3,fps))%fr(.69,fps)===0,move:t>=.9?GO:null}),3.2),fps);ok(!h.bad,`${id} ${fps}fps 공격을 누른 채 이동`,h);
    const w=judge(await run(id,fps,(t,i)=>({attack:i===fr(1,fps),move:t>=T?GO:null}),2),fps);ok(!w.bad,`${id} ${fps}fps 달리다가 때림`,w);
   }
-  for(const fps of [60,30]){// 달리며 때리다가 멈춤: 다리가 한 장면에 튀지 않는다
-   for(const d of [.07,.2,.35]){const s=snap(await run(id,fps,(t,i)=>({attack:i===fr(1,fps),move:t>=T&&i<fr(1+d,fps)?GO:null}),2),fps);ok(s.max<=SNAP,`${id} ${fps}fps 달리며 때리고 ${d*1e3}ms 뒤 멈춤: 다리가 안 튐`,s);}}
+  for(const fps of [60,30]){// 달리며 때리다가 멈춤: 다리가 한 장면에 튀지 않는다. 공격이 거의 끝날 때(0.27~0.32초) 멈추면 서는 동작이 끝나기 전에 공격이 먼저 끝난다
+   for(const d of [.07,.12,.16,.2,.24,.27,.29,.32,.35,.4]){const s=snap(await run(id,fps,(t,i)=>({attack:i===fr(1,fps),move:t>=T&&i<fr(1+d,fps)?GO:null}),2),fps);ok(s.max<=SNAP,`${id} ${fps}fps 달리며 때리고 ${d*1e3}ms 뒤 멈춤: 다리가 안 튐`,s);}}
   {// 제자리 공격은 그대로: 발이 달리지 않는다
    const r=await run(id,60,(t,i)=>({attack:i===fr(T,60)}),1.4);let far=0;for(const k of 'LR'){const X=r.slice(fr(T,60)-1).map(q=>q.feet[k]);far=Math.max(far,...X.map(p=>Math.hypot(p[0]-X[0][0],p[2]-X[0][2])));}ok(far<.75,`${id} 제자리 공격에서는 다리가 달리지 않음(발이 움직인 거리 m)`,+far.toFixed(2));}
   {// 때리고 걷다가 멈추면 다리도 멈춘다: 0.45초 뒤부터는 두 발이 함께 움직이지 않고, 끝에는 두 발 다 땅에 선다. 환도 새 몸은 선 지 1.1초 뒤 겨눔 자세로 한 발씩 고쳐 디디므로(R1581) 그 뒤까지 본다

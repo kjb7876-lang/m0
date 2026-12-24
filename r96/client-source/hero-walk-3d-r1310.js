@@ -628,10 +628,25 @@ function footwork(T,s,bind){
   if(stridingCast){held=false;strode=true;returnAt=-Infinity;return;}
   const dt=now-lastPoseTime;
   if(!(dt>=0&&dt<=.12&&s.root.parent?.visible)){
-   held=false;returnAt=-Infinity;return;
+   held=strode=false;returnAt=-Infinity;return;
   }
+  // Stopping mid-attack: ease from the running legs into whatever the mixer holds,
+  // even when the attack fades out (or ends) before the ease is over.
+  if(strode&&!mode){
+   if(!held)entered=lastPoseTime;
+   const t=(now-entered)/.12;
+   if(t<1){
+    for(let i=0;i<bones.length;i++){
+     if(!held)sourceLeg[i].copy(lastLeg[i]);
+     rawLeg[i].copy(bones[i].quaternion);
+     bones[i].quaternion.copy(sourceLeg[i]).slerp(rawLeg[i],t);
+    }
+    held=restoreMix=true;return;
+   }
+   held=false;
+  }
+  strode=false;
   if(weight<=.001){
-   strode=false;
    if(held&&walk.enabled&&mode){
     returnAt=lastPoseTime;
     for(let i=0;i<bones.length;i++)sourceLeg[i].copy(lastLeg[i]);
@@ -643,9 +658,7 @@ function footwork(T,s,bind){
    for(let i=0;i<bones.length;i++)sourceLeg[i].copy(lastLeg[i]);
    entered=lastPoseTime;held=true;
   }
-  // Stopping mid-attack: ease from the running legs into the attack stance.
-  if(strode&&!(now-entered<.12))strode=false;
-  if(!strode&&(!walk.enabled||weight>=.999))return;
+  if(!walk.enabled||weight>=.999)return;
   if(clip!==atk.getClip()){
    clip=atk.getClip();
    tracks=bones.map(b=>clip.tracks.find(t=>t.name===b.name+'.quaternion')?.createInterpolant());
