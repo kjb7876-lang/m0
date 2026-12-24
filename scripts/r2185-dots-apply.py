@@ -25,16 +25,22 @@ def _join(C):
     return out
 def _bbox(c): return c.getchannel('A').point(lambda v: 255 if v > 40 else 0).getbbox()
 
-def blank_face(c, strength=1.0, lift=1.12, floor=(168, 163, 157)):
-    """순찰자(최종본: 눈도 코도 입도 없는 희고 평평한 얼굴): 머리 높이의 살색(R-B>=8)을 희고 평평하게 덮는다. 앞머리·옷은 그대로."""
+def blank_face(c, strength=1.0, lift=1.12, floor=(168, 163, 157), box=None, lthr=70):
+    """순찰자(최종본: 눈도 코도 입도 없는 희고 평평한 얼굴): 머리 높이의 살색(R-B>=8)을 희고 평평하게 덮는다. 앞머리·옷은 그대로.
+    QA 2차: ① 앞머리 아래 눈빛 점은 가운데값 필터로 지움 ② 턱 아래 목은 얼굴보다 22% 어둡게(턱선 분리) ③ box=(x0,y0,x1,y1) 이면 그 안만(쓰러지는 죽음 칸: 머리가 낮고 앞으로 나옴)"""
     a = np.asarray(c).astype(np.float32); body = a[..., 3] > 40
     ys = np.where(body.any(1))[0]
     if len(ys) == 0: return c
     y0, y1 = ys[0], ys[-1]; H = y1 - y0 + 1
-    top = body[y0:y0 + max(3, int(H * .04))]; cx = np.where(top.any(0))[0].mean()
-    zone = np.zeros_like(body); zone[y0:int(y0 + H * .24), int(max(0, cx - .12 * H)):int(min(CELL, cx + .12 * H))] = True
+    zone = np.zeros_like(body)
+    if box: zone[box[1]:box[3], box[0]:box[2]] = True; chin = None
+    else:
+        top = body[y0:y0 + max(3, int(H * .04))]; cx = np.where(top.any(0))[0].mean()
+        zone[y0:int(y0 + H * .24), int(max(0, cx - .12 * H)):int(min(CELL, cx + .12 * H))] = True
+        row = np.where(body[y0 + int(H * .07)])[0]; hair_w = (row.max() - row.min()) if len(row) else .12 * H
+        chin = y0 + 1.15 * hair_w
     L = a[..., 0] * .299 + a[..., 1] * .587 + a[..., 2] * .114
-    skin = zone & body & (L > 70) & ((a[..., 0] - a[..., 2]) >= 8)
+    skin = zone & body & (L > (lthr if not box else 50)) & ((a[..., 0] - a[..., 2]) >= 8)
     mk = Image.fromarray((skin * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.MinFilter(5))
     m = (np.asarray(mk) > 127) & body
     if m.sum() < 30: return c
@@ -42,8 +48,19 @@ def blank_face(c, strength=1.0, lift=1.12, floor=(168, 163, 157)):
     bl = np.asarray(Image.fromarray(a[..., :3].astype(np.uint8)).filter(ImageFilter.GaussianBlur(5))).astype(np.float32)
     med = np.median(a[m][:, :3], axis=0); flat = np.maximum(med, floor)
     tgt = np.clip((.35 * bl + .65 * flat) * lift, 0, 255)
+    if chin is not None:  # 턱 아래 목 그림자(2px 비탈)
+        yy = np.arange(CELL, dtype=np.float32)[:, None]; k = 1 - .22 * np.clip((yy - chin) / 2, 0, 1); tgt = tgt * k[..., None]
     out = a.copy(); out[..., :3] = a[..., :3] * (1 - w[..., None]) + tgt * w[..., None]
+    # 눈빛 점: 얼굴 윗선 둘레 띠에서 작은 밝은 점을 가운데값으로 눌러 지움
+    my = np.where(m.any(1))[0][0]; band = zone & body & ~m; band[:max(0, my - 18)] = False; band[my + 3:] = False
+    medrgb = np.asarray(Image.fromarray(out[..., :3].astype(np.uint8)).filter(ImageFilter.MedianFilter(9))).astype(np.float32)
+    bf = np.asarray(Image.fromarray((band * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1))).astype(np.float32) / 255
+    out[..., :3] = np.where(band[..., None], np.minimum(out[..., :3], medrgb), out[..., :3]) * 1.0
     return Image.fromarray(out.astype(np.uint8))
+DEATH_BOX = {2: (286, 292, 342, 346), 3: (310, 418, 356, 466)}  # 쓰러지는 죽음 3·4칸 얼굴 자리(칸 좌표)
+def death_face(im):
+    cs = _cells(im, 6)
+    return _join([blank_face(c) if i in (0, 1) else blank_face(c, box=DEATH_BOX[i]) if i in DEATH_BOX else c for i, c in enumerate(cs)])
 def face_sheet(n, only=None):
     return lambda im: _join([blank_face(c) if (only is None or i in only) else c for i, c in enumerate(_cells(im, n))])
 
@@ -80,7 +97,7 @@ FIX[('01', 'atk_up')] = chain(per_cell(6, {2: lambda c: stretch_up(c, 1.3), 3: l
 FIX[('01', 'atk_down')] = chain(per_cell(6, {3: lambda c: stretch_up(c, .82)}), bright_sheet(6))  # 정면 공격 4칸 솟구침 줄임
 for _k, _n in (('idle_side', 4), ('walk_side', 6), ('atk_side', 6), ('hit_side', 3), ('walk_down', 4), ('atk_down', 6)):
     FIX[('03', _k)] = face_sheet(_n)  # 순찰자: 얼굴 비우기(최종본)
-FIX[('03', 'death_side')] = face_sheet(6, only={0, 1})
+FIX[('03', 'death_side')] = death_face
 MASSFEET = {('01', 'walk_down'), ('01', 'atk_down')}  # 정면 칸: 발 줄을 뻗은 뿌리 끝이 아니라 몸통 밑에
 
 def mass_bottom(c):
