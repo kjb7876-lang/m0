@@ -7,7 +7,7 @@
 'use strict';
 const {stage}=require('../r1590/stage.cjs'),B=require('../r1591/kinds/e.cjs');
 let n=0,fail=0;const ok=(c,m,x)=>{n++;if(!c)fail++;console.log((c?'ok  ':'FAIL')+' '+m+(x===undefined?'':' '+JSON.stringify(x)));};
-const MINE=['kangjaeheon','cultseal','rivalsuper','grandmanager','whiteguest'],ONLY=(process.env.ONLY||'').split(',').filter(Boolean),KIDS=ONLY.length?MINE.filter(k=>ONLY.includes(k)):MINE,dt=1/60,DIRS=[['오른쪽',90],['왼쪽',-90],['앞',0],['뒤',180]],EVERY=3;
+const MINE=['kangjaeheon','cultseal','rivalsuper','grandmanager'],ONLY=(process.env.ONLY||'').split(',').filter(Boolean),KIDS=ONLY.length?MINE.filter(k=>ONLY.includes(k)):MINE,dt=1/60,DIRS=[['오른쪽',90],['왼쪽',-90],['앞',0],['뒤',180]],EVERY=3;
 /** 지금 장면에서 보이는 꼭짓점이 그림 칸 가운데에서 가장 멀리 간 정도(1 = 칸 가장자리). 접어 둔 조각(크기 0)과 보이지 않는 묶음은 뺀다 */
 function far(S){const L=S.live(),T=S.T,m=L.mesh,g=m.geometry,P=g.attributes.position,U=g.attributes.uv1,SI=g.attributes.skinIndex,SW=g.attributes.skinWeight,vis=[...L.A.vis],v=new T.Vector3(),q=new T.Vector3();L.scene.updateMatrixWorld(true);
  const small=m.skeleton.bones.map(b=>b.getWorldScale(q).x<L.scale*.05);let best=0,who='';

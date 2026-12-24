@@ -34783,11 +34783,6 @@
       "sha256": "bded965671c502ecc5812f1036df28ea192781608a6b947e94efb9d8d0a05230"
     },
     {
-      "path": "assets/r1590/ep1b06-boss-white-guest.glb",
-      "bytes": 676076,
-      "sha256": "f0fcade651e3da00ac98337b55f05bed0b2db874282eca60d2aec0e20ec7b89b"
-    },
-    {
       "path": "assets/r1590/ep1b08-boss-kang-jaeheon.glb",
       "bytes": 617472,
       "sha256": "0106ac277a56794d4d4e95a9dca2e976396db45dc674b93f38dd53183b79f771"
@@ -90604,8 +90599,8 @@
     },
     {
       "path": "boss3d-kinds-e.js",
-      "bytes": 2597,
-      "sha256": "4cbc5bebb8e4f1d031d8704510e12a9b5d07cf9f9b1dfa4840794bf27151592e"
+      "bytes": 2297,
+      "sha256": "a3cd20f33f061937af5fce8848e7f5beab8aed39980d39db9dd4f880e448b94b"
     },
     {
       "path": "boss72-motion-r1342.js",
@@ -94558,8 +94553,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18911,
-  "totalBytes": 2563406837,
+  "fileCount": 18910,
+  "totalBytes": 2562730461,
   "webHTMLSha256": "8e701c509f5387d4608f44fa0355b97528114ab192163328400a79c1fdc273ec",
   "largest": [
     {
