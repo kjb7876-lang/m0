@@ -5,4 +5,6 @@
  smilingmask:{name:'초천사의 웃는 가면',zone:'ep1a11',glb:'assets/r1590/ep1a11-boss-smiling-mask.glb',fit:2.62,pace:.9,size:/461-archangel-smiling-mask|mb-ep1a11/,melee:['atk1','atk2'],cast:'cast',box:6.4,mid:1.45,tight:4.2,max:1536,ash:[2.35,1.05],hold:3.8,gone:'saturate(.92) contrast(1.03)'},
  // 백의 안정화 감독(R1822): 유리관 곤봉 한 자루. 절도 있게 걷다가 온몸을 실어 길게 내지르기, 발을 구르며 감아 내려치기, 곤봉을 세웠다 땅 찍기, 곤봉에 기대 버티다 접히는 끝
  stabilizer:{name:'백의 안정화 감독',zone:'ep1a08',glb:'assets/r1590/ep1a08-boss-stabilizer.glb',fit:2.58,pace:.9,size:/215-stabilization-supervisor/,melee:['atk1','atk2'],cast:'cast',box:5.8,mid:1.3,tight:3.5,max:1536,ash:[2.35,1.05],hold:3.8,gone:'saturate(.95) contrast(1.03)'},
+ // 첫 동료의 악마잔영(R1826): 보랏빛으로 물든 휜 칼, 물속처럼 흐르는 외투. 숨을 참았다 세로로 가르기, 낮게 가라앉아 쓸어 베기, 칼을 세워 얼굴 앞에 멈췄다 꽂기
+ fallencomrade:{name:'첫 동료의 악마잔영',zone:'dist04',old:'r1410:firstComradeShade',glb:'assets/r1590/dist04-boss-fallen-comrade.glb',fit:2.36,pace:.9,size:/mb-dist04/,melee:['atk1','atk2'],cast:'cast',box:5.6,mid:1.3,tight:3.9,max:1536,ash:[2.35,1.05],hold:3.8,gone:'saturate(.95) contrast(1.03)'},
 });
