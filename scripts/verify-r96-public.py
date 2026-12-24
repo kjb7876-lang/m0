@@ -13,7 +13,7 @@ for v in rows:
   expected[v["path"]]=v["sha256"]
  if v["path"] == 'hero-gate-r1770.js' or v["path"].startswith("assets/r1770/"):
   expected[v["path"]]=v["sha256"]
- if v["path"] == "hero-face-r1550.js" or v["path"]=="hwando-body-r1580.js" or v["path"].startswith("assets/r1550/"):
+ if v["path"] == "hero-face-r1550.js" or v["path"] in ("hwando-body-r1580.js","hwando-motion-r1581.js","hero-feet-r1582.js","hwando-body-r1583.js","assets/r1313/hwando-r1583.glb") or v["path"].startswith(("assets/r1550/","assets/r1583/")):
   expected[v["path"]]=v["sha256"]
  if v["path"] in ("hero-rig-r1600.js","hero-look-r1600.js","hero-motion-r1600.js","hero-tower-r1600.js") or v["path"].startswith("assets/r1600/"):
   expected[v["path"]]=v["sha256"]
@@ -111,7 +111,7 @@ for v in rows:
   expected[v['path']]=v['sha256']
  if v['path'] in ['region-score-r1670-data.js','gimmick-nav-r1670.js','story-tone-r1671.js','press-pattern-r1672.js','map-node-r1674.js','dream-score-r1677-data.js','dream-press-r1677.js','combat-r170.js','bgm-map-r308.js','sfx-punch-r1026.js','dark-r123.js'] or v['path'].startswith(('assets/r1674/','assets/r1677/')):
   expected[v['path']]=v['sha256']
- if v['path'] in ['samong-set-r1620-data.js','samong-set-r1621-rg.js','samong-set-r1622-rf.js','samong-set-r1623-re.js','samong-set-r1624-rd.js','samong-set-r1625-rc.js','samong-set-r1626-ra.js','samong-set-r1627-s07.js','samong-set-r1620.js'] or v['path'].startswith('assets/r1620/'):
+ if v['path'] in ['samong-set-r1620-data.js','samong-set-r1621-rg.js','samong-set-r1622-rf.js','samong-set-r1623-re.js','samong-set-r1624-rd.js','samong-set-r1625-rc.js','samong-set-r1626-ra.js','samong-set-r1627-s07.js','samong-set-r1628-s06.js','samong-set-r1629-s06b.js','samong-set-r1630-s05.js','samong-set-r1631-s04.js','samong-set-r1620.js'] or v['path'].startswith('assets/r1620/'):
   expected[v['path']]=v['sha256']
  if v['path'] in ['hp-band-damage-r1440.js']:
   expected[v['path']]=v['sha256']
