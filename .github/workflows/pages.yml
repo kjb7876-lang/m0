@@ -1966,7 +1966,11 @@ jobs:
       - name: R1053c blade-wielding enemies close in instead of shooting within 4 tiles CPU check
         run: node r96/qa/r1053/blade-melee-cpu-check.cjs
       - name: R1054 age-15 default presentation (mob death ash, reduced hit blood) CPU check
-        run: node r96/qa/r1054/age15-cpu-check.cjs
+        run: |
+          node r96/qa/r1054/age15-cpu-check.cjs
+          node r96/qa/r2120/r2120-cpu-check.cjs
+          python3 r96/qa/r2120/r2120-tone-check.py
+          node r96/qa/r2121/r2121-cpu-check.cjs
       - name: R1091 eyes open on game entry, close on death (horizontal lid line) CPU check
         run: node r96/qa/r1091/r1091-cpu-check.cjs
       - name: R1038 defer hidden boot self-tests until diagnostics open CPU check
