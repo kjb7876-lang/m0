@@ -5,11 +5,12 @@ from sw import SW
 D_=math.radians
 def lerp(a,b,t):return a*(1-t)+b*t
 R=Rig();M=Model()
-HR,HL=V(-.235,1.150,.135),V(.350,1.175,.385)      # 지팡이 쥔 손, 박 든 손
-SR,ER,WR=V(-.175,1.235,.035),V(-.290,1.060,.020),V(-.262,1.130,.085)
+SH=V(-.085,0,.060)   # 지팡이를 몸 앞·바깥으로 뺀 만큼(옆에서도 보이게)
+HR,HL=V(-.235,1.150,.135)+SH,V(.350,1.175,.385)      # 지팡이 쥔 손, 박 든 손
+SR,ER,WR=V(-.175,1.235,.035),V(-.312,1.055,.045),V(-.262,1.130,.085)+SH*.92
 SL,EL,WL_=V(.215,1.235,.050),V(.320,1.070,.130),V(.340,1.130,.310)
 R.add('root',V(0,0,0),V(0,.1,0));R.add('body',V(0,.95,-.02),V(0,1.12,.01),'root');R.add('chest',V(.01,1.13,.015),V(.02,1.32,.05),'body');R.add('head',V(.03,1.31,.05),V(.03,1.58,.10),'chest')
-R.add('armR',SR,ER,'chest');R.add('foreR',ER,WR,'armR');R.add('handR',WR,HR,'foreR');R.add('staff',HR,V(-.245,1.50,.10),'handR')
+R.add('armR',SR,ER,'chest');R.add('foreR',ER,WR,'armR');R.add('handR',WR,HR,'foreR');R.add('staff',HR,(V(-.245,1.50,.10)+SH),'handR')
 R.add('armL',SL,EL,'chest');R.add('foreL',EL,WL_,'armL');R.add('handL',WL_,HL,'foreL');R.add('gourd',V(.355,1.215,.395),V(.355,1.36,.40),'handL')
 for s,a,b in (('R',ER,WR),('L',EL,WL_)):
     m=lerp(a,b,.55)-V(0,.05,0);R.add('sl'+s+'0',m,m-V(0,.17,0),'fore'+s);R.add('sl'+s+'1',m-V(0,.17,0),m-V(0,.38,0),'sl'+s+'0')
@@ -40,15 +41,15 @@ def torn(edge=TAUPE,k=.8,tip=None,w=.011):
 def fold(o,H,W,hm,wm,r):
     """세로 주름: 굵은 골 몇 줄"""
     x=(np.arange(W)+.5)/W*wm;k=np.zeros(W,np.float32)
-    for f_,a in ((62,.5),(131,.3)):k+=a*np.sin(x*f_+r.rand()*6.3)
-    yy=np.arange(H)/H;return o*(1+.24*k[None]*(.5+.5*yy[:,None]))[...,None]
+    for f_,a in ((52,.62),(117,.22)):k+=a*np.sin(x*f_+r.rand()*6.3)
+    k=np.sign(k)*np.abs(k)**.8;yy=np.arange(H)/H;q=(1+.52*k[None]*(.55+.45*yy[:,None]))[...,None];return o*q*np.where(q>1,np.array([1.03,1.0,.94],np.float32),np.array([1.0,1.0,.90],np.float32))
 def seq(*f):
     def g(o,*a):
         for q in f:o=q(o.astype(np.float32).copy(),*a)
         return o
     return g
 CL=['cl4','cl6','cl4','cl6','cl2']
-P_cl=lambda g=1.,tip=None,k=.92,edge=TAUPE:Paint(CL,len_=.42,wid=.17,grain=.045,line=.07,gain=g*1.12,sat=1.0,tint=(1.,1.02,.94),fn=seq(fold,torn(edge,k,tip,.015)))
+P_cl=lambda g=1.,tip=None,k=.92,edge=TAUPE:Paint(CL,len_=.42,wid=.17,grain=.045,line=.07,gain=g*1.12,sat=.92,tint=(1.0,1.02,.92),fn=seq(fold,torn(edge,k,tip,.015)))
 P_dark=lambda g=1.:Paint('dark',len_=.25,wid=.12,grain=.08,line=.2,gain=g)
 P_moss=lambda g=1.:Paint(['moss1','moss3'],len_=.34,wid=.09,grain=.05,line=.12,gain=g,sat=1.05)
 P_wood=lambda g=1.,l=.30:Paint(['wood1','wood2','wood3'],len_=.24,wid=.07,around=1,grain=.06,line=l,gain=g)
@@ -152,8 +153,8 @@ for i in range(4):
     c=HR+sx*(.046-.031*i);r_=.050;A=[c+(ss*math.cos(a)+sf*math.sin(a))*r_*k for a,k in ((-2.5,.9),(2.75,1.08),(1.75,1.12),(.75,1.08),(-.25,.95))];finger(A,.0165,{'handR':1.},1.02+.06*(i%2))
 c=HR+sx*.055;finger([c-sf*.045+ss*.02,c+ss*.052-sf*.01+sx*.012,c+ss*.045+sf*.030+sx*.016,c+ss*.012+sf*.052+sx*.012,c-ss*.012+sf*.050+sx*.004],.0165,{'handR':1.})
 # ================= 지팡이 =================
-WS={'staff':1.};B0=V(-.245,1.485,.10)
-sp=[V(-.128,.395,.128),V(-.150,.52,.160),V(-.172,.74,.158),V(-.205,.95,.146),HR,V(-.246,1.32,.115),B0]
+WS={'staff':1.};B0=V(-.245,1.485,.10)+SH
+sp=[V(-.128,.395,.128)+SH,V(-.150,.52,.160)+SH,V(-.172,.74,.158)+SH,V(-.205,.95,.146)+SH,HR,V(-.246,1.32,.115)+SH,B0]
 tube(M,sp,[.012,.026,.033,.034,.036,.037,.041],lambda t:WS,P_wood(1.0,.35),nu=9,nv=26,tag='shaft',dens=1.2,bump=lambda th,v:1+.12*np.cos(2*th+v*26)+.05*np.sin(3*th-v*40))
 def branch(pts,rad,az,g=1.,nv=18,nu=8,b=B0,dens=1.2,k=1.10):
     d=nz(V(*az));P=[b+d*(p[0]*k)+Y*((p[1]-1.485)*k*.96)+np.cross(d,Y)*(p[2] if len(p)>2 else 0) for p in pts];tube(M,P,rad,lambda t:WS,P_wood(g,.35),nu=nu,nv=nv,tag='branch',dens=dens,bump=lambda th,v:1+.14*np.cos(2*th+v*17)+.05*np.sin(3*th));return P
@@ -167,7 +168,7 @@ for i in range(13):   # 가지에 걸린 이끼
 # 황동 고리
 def brassfn(o,H,W,hm,wm,r):
     v=(np.arange(H)+.5)/H;u=(np.arange(W)+.5)/W;c=np.array([190,146,60.]);k=np.interp(v,[0,.12,.24,.34,.5,.66,.78,.9,1],[.55,1.25,.5,.85,1.15,.8,.45,1.1,.45])[:,None]*(1+.22*np.sin(u*6.283*2+1))[None];dots=(np.abs((u*9)%1-.5)<.17)[None]*(np.abs(v-.5)<.09)[:,None];return (c[None,None]*k[...,None]*(1-.45*dots[...,None]))+18
-th=np.linspace(0,2*np.pi,15);axb=nz(B0-V(-.246,1.32,.115))
+th=np.linspace(0,2*np.pi,15);axb=nz(B0-V(-.246,1.32,.115)-SH)
 def ringat(y,r):c=B0+axb*(y-1.485);return np.array([c+X*math.cos(t)*r+Z*math.sin(t)*r for t in th])
 P=np.array([ringat(y,r) for y,r in ((1.492,.040),(1.490,.058),(1.478,.060),(1.472,.053),(1.440,.053),(1.434,.060),(1.421,.058),(1.419,.038))]);M.add(P,WS,Paint('brass',fn=brassfn,ao=.5,grain=.03),P-(B0-axb*.03),True,1.6,'brass')
 # ================= 박 =================
@@ -204,7 +205,7 @@ if __name__=='__main__':
     import time,collections;t0=time.time();P,N,F=M.mesh();print('꼭짓점',len(P),'삼각형',len(F),'뼈',len(R.order),'키',P[:,1].max().round(3),'바닥',P[:,1].min().round(4),'폭',np.ptp(P[:,0]).round(2),np.ptp(P[:,2]).round(2));c=collections.Counter()
     for p in M.parts:c[p['tag']]+=len(p['F'])
     print(c.most_common(30));ao=ao_bake(P,N,F)
-    img,D,_=build_atlas(M,SW,(2048,1024),ao=ao,gain=float(os.environ.get('GAIN','1.12')),key=nz(V(-.35,.80,.50)));Image.fromarray(img).save('paint.png');img=untone(img);clips=None
+    img,D,_=build_atlas(M,SW,(2048,1024),ao=ao,gain=float(os.environ.get('GAIN','1.28')),key=nz(V(-.35,.80,.50)));Image.fromarray(img).save('paint.png');img=untone(img);clips=None
     if '--static' not in sys.argv:
         import motion;clips=motion.author(R)
     print('화소/m',round(D),write_glb('mage.glb',R,M,P,N,F,img,clips),os.path.getsize('mage.glb'),round(time.time()-t0,1))

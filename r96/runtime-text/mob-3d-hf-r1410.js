@@ -208,10 +208,12 @@ const LOOP=new Set(['idle','walk']);
 const INK=[{color:0x0e0406,width:.008,slot:0}];
 // R1791: 2D 몹의 한지빛 바깥 테(R1393 look().outer)를 3D 에도. 먹선 밖 한 겹, 표에 적은 몹만. 어두운 바닥에서만 윤곽이 서고 밝은 바닥에서는 묻힌다.
 const RIM={rootTracker:{color:0xfff0dc,width:.024,opacity:.6,slot:1,pale:true}};
-// R1806·R1807: 뿌리 가닥과 해진 천은 윤곽이 잘게 끊겨 같은 두께의 테가 점점이 보인다 → 한 겹만 넓고 또렷하게
-RIM.rootRetainer=RIM.erosionSentry={...RIM.rootTracker,width:.040,opacity:.78};
+// R1806·R1807: 뿌리 가닥과 해진 천은 윤곽이 잘게 끊겨 같은 두께의 테가 점점이 보인다 → 한 겹만 넓고 또렷하게, 색은 2D 테의 황갈색으로
+RIM.rootRetainer=RIM.erosionSentry={...RIM.rootTracker,color:0xf0d2a4,width:.040,opacity:.70};
+ RIM.stitchedHerald=RIM.rootTracker;// R1810
+ RIM.bogMage=RIM.rootTracker;// R1809
+ RIM.mudSpider=RIM.rootTracker;// R1808
 RIM.ashMoth=RIM.eggKeeper=RIM.rootTracker;
-RIM.bogMage=RIM.mudSpider=RIM.stitchedHerald=RIM.rootTracker;// R1808~R1810
 const shells=id=>Object.hasOwn(RIM,id)?[...INK,RIM[id]]:INK.slice();
 const GHOST_PREFIX=['r350:ghost:','r448:ghost:','r448:over:'];
 // 몹이 가진 그림 중 몸이 아닌 것(이펙트·표식) — 빼지 않는다.
@@ -366,7 +368,10 @@ function atkYaw(e){try{const a=e.attack;let g=null;if(a&&!a.storyWorldPose5&&Num
  else{const r=e.r61Action;if(r&&Number.isFinite(r.angle)&&typeof time==='number'&&time<Number(r.endAt))g=r.angle;}return g==null?NaN:Math.atan2(Math.cos(g),Math.sin(g));}catch(_){return NaN;}}
 // R1791: 공격 동작의 닿는 순간(동작 길이의 비율)을 게임 판정 순간에 맞춘다. 표에 적은 몹만 — 나머지는 예전처럼 상태가 바뀐 뒤 흐른 시간으로 재생.
 const STRIKE={rootTracker:.5};
-STRIKE.stitchedHerald=STRIKE.bogMage=STRIKE.mudSpider=STRIKE.rootRetainer=STRIKE.erosionSentry=.5;// R1806~R1810
+STRIKE.rootRetainer=STRIKE.erosionSentry=.5;// R1806·R1807
+ STRIKE.stitchedHerald=.5;// R1810
+ STRIKE.bogMage=.5;// R1809
+ STRIKE.mudSpider=.5;// R1808
 STRIKE.ashMoth=.5;
 STRIKE.eggKeeper=.5;
 function strikeTime(i,e,d,s,dt){const hit=d*s,num=v=>typeof v==='number'&&Number.isFinite(v),A=e?.attack,a=A&&!A.storyWorldPose5&&num(A.elapsed)?A:null,rw=Number(e?.rangedWindup)||0;let t;
@@ -378,11 +383,14 @@ function strikeTime(i,e,d,s,dt){const hit=d*s,num=v=>typeof v==='number'&&Number
 // R1791: 2D 원화는 눈높이(약 18도)로 그려졌는데 게임 카메라는 35도 위라, 덩치 낮은 몹은 등만 보이고 다리·얼굴이 숨는다.
 //  표에 적은 몹은 세로를 cos(눈)/cos(카메라)배, 카메라 쪽 깊이를 sin(눈)/sin(카메라)배로 바꿔 낮은 눈높이로 본 모습이 되게 한다(발은 땅에, 화면 가로 그대로).
 const EYE={rootTracker:18};
-EYE.stitchedHerald=EYE.bogMage=EYE.mudSpider=EYE.rootRetainer=EYE.erosionSentry=18;// R1806~R1810
+EYE.rootRetainer=EYE.erosionSentry=18;// R1806·R1807
+ EYE.stitchedHerald=18;// R1810
+ EYE.bogMage=18;// R1809
+ EYE.mudSpider=18;// R1808
 EYE.ashMoth=12;// 떠 있는 몸이라 원화가 더 낮은 눈높이로 그려졌다
 EYE.eggKeeper=12;
 // R1793: 원화의 옆 그림은 똑바른 옆모습이 아니라 머리를 우리 쪽으로 튼 비스듬한 그림이다 → 옆을 볼수록 카메라 쪽으로 돌려세운다(앞·뒤에서는 0, 사이는 이어짐).
-const TURN={eggKeeper:28};
+const TURN={eggKeeper:28,bogMage:24};
 const turn=(kind,yaw)=>{const deg=TURN[kind];return deg&&Number.isFinite(yaw)?deg*Math.PI/180*Math.sin(CAM_YAW-yaw):0;};
 function eyeMatrix(yaw,el,deg){const a=Number(deg)*Math.PI/180;if(!Number.isFinite(yaw)||!(a>0)||!(el>.05&&el<1.5)||Math.abs(el-a)<1e-6)return null;
  const sy=Math.cos(a)/Math.cos(el),sz=Math.sin(a)/Math.sin(el),f=CAM_YAW-yaw,x=Math.sin(f),z=Math.cos(f),k=sz-1;// (x,z) = 몸 좌표에서 본 카메라 쪽

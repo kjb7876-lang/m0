@@ -24,7 +24,7 @@ function world({mode='on',room,duel=null,webdriver=false,overlays=false,coarse=f
   // 쓰러져 목록에서 빠진 뒤의 한 장면
   gone(e,src){room.enemies.splice(room.enemies.indexOf(e),1);raf.splice(0).forEach(g=>g());three.commands.render([{kind:'image',key:'k'+e.id,sourcePath:src,owner:{kind:'enemy',id:'enemy:'+e.id,x:0,y:0,boss:false,alive:false},style:{globalAlpha:1},order:1}]);}};}
 
-const GLB='assets/r1810/stitched-herald.glb',OLD='assets/r1317/mob-twinned-messenger-3d.glb',SHA='3120434978fd23b80d601a2abdf145c82292cf1c57c6101424e6efe896aa4628',ART='assets/r1395/053-dist04-stitched-herald/walk_side6.webp',OLDART='assets/r208/twin-head-corpse.webp',NAME='피로 꿰맨 전령';
+const GLB='assets/r1810/stitched-herald.glb',OLD='assets/r1317/mob-twinned-messenger-3d.glb',SHA='51767ceadbf59b9728e65e7ef9536fb7713b961d2df5388cd3fd7b0eb25a8f8d',ART='assets/r1395/053-dist04-stitched-herald/walk_side6.webp',OLDART='assets/r208/twin-head-corpse.webp',NAME='피로 꿰맨 전령';
 (async()=>{
 {const b=fs.readFileSync(RT+GLB);eq(crypto.createHash('sha256').update(b).digest('hex'),SHA,'해시');ok(b.length<=1.8e6,'1.8MB 이하 '+b.length);const j=JSON.parse(b.slice(20,20+b.readUInt32LE(12)).toString('utf8'));
  eq(j.skins.length,1,'뼈대 하나');eq((j.animations||[]).map(a=>a.name).sort().join(),'Attack_Claw,Death,Hit,Idle,Walk','동작 다섯');

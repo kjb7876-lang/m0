@@ -12,10 +12,10 @@ R.add('neck',V(.03,1.40,.07),V(.055,1.40,.16),'chest');R.add('head',V(.055,1.40,
 R.add('clavR',V(-.06,1.42,.02),V(-.255,1.38,.02),'chest');R.add('armR',V(-.255,1.38,.02),V(-.40,1.02,-.03),'clavR');R.add('foreR',V(-.40,1.02,-.03),V(-.49,.74,.05),'armR');R.add('handR',V(-.49,.74,.05),V(-.49,.64,.09),'foreR')
 R.add('clavL',V(.08,1.44,-.02),V(.30,1.38,-.01),'chest');R.add('armL',V(.30,1.38,-.01),V(.47,1.00,.03),'clavL');R.add('foreL',V(.47,1.00,.03),V(.555,.72,.10),'armL');R.add('handL',V(.555,.72,.10),V(.57,.60,.13),'foreL')
 FG={ # 뿌리 손가락: 뿌리, 마디, 끝, 반지름
- 'a':(V(.470,.665,.16),V(.340,.545,.245),V(.330,.395,.285),.043),
- 'b':(V(.520,.615,.19),V(.455,.435,.270),V(.430,.235,.260),.046),
- 'c':(V(.600,.605,.18),V(.600,.405,.235),V(.590,.195,.205),.047),
- 'd':(V(.670,.625,.13),V(.750,.445,.150),V(.755,.250,.115),.044),
+ 'a':(V(.460,.665,.16),V(.295,.560,.250),V(.270,.415,.300),.049),
+ 'b':(V(.520,.610,.19),V(.440,.425,.285),V(.405,.235,.280),.052),
+ 'c':(V(.605,.600,.18),V(.620,.395,.235),V(.612,.190,.205),.053),
+ 'd':(V(.685,.625,.12),V(.800,.450,.135),V(.822,.265,.095),.049),
  'e':(V(.615,.645,.035),V(.655,.520,-.050),V(.640,.390,-.075),.036)}
 _w=V(.555,.72,.10);FG={k:(_w+(a-_w)*1.12,_w+(b-_w)*1.20,_w+(c-_w)*1.22,r*1.20) for k,(a,b,c,r) in FG.items()}   # 원화처럼 몸통만 한 뿌리 손
 for k,(a,b,c,r) in FG.items():R.add('f'+k+'0',a,b,'handL');R.add('f'+k+'1',b,c,'f'+k+'0')
@@ -329,14 +329,14 @@ def armpt(t,ang,k=1.):
 ns=8
 for i in range(ns):
     a0=2*math.pi*i/ns;tw=(2.3 if i%2 else -1.5)+.4*rs.normal();lay=.80 if i%2 else .92;f='abcde'[i%5];n=7;ts=np.linspace(0,.80,n);c=[armpt(t,a0+tw*t+.25*math.sin(5*t+i),lay*(1+.05*math.sin(7*t+i))) for t in ts];fb=min(FG,key=lambda k:np.linalg.norm(FG[k][0]-(c[-1]+V(0,-.12,0))));f=fb;q0,q1=FG[fb][0],FG[fb][1];o_=nz(c[-1]-lerp(eL,wL,.8));c+=[lerp(c[-1],q0,.62)+o_*.020,lerp(q0,q1,.22)+o_*.020];n+=2;rr=np.interp(np.linspace(0,1,n),[0,.2,.6,1],[.030,.054,.054,.030])*(1.05 if i%2 else .92)
-    root(c,rr,lambda t,f=f:AW(t/.78*.80) if t<.80 else ramp(t,[(.80,'handL'),(.93,'handL'),(1.05,'f'+f+'0')]),400+i,nu=7,nv=27,wob=.006,tag='armroot')
+    root(c,rr,lambda t,f=f:AW(t/.78*.80) if t<.80 else ramp(t,[(.80,'handL'),(.93,'handL'),(1.05,'f'+f+'0')]),400+i,nu=7,nv=27,wob=.006,tag='armroot',paint=P_bark(gain=1.28))
 # 손등: 굵은 줄기가 엇갈려 손가락으로 이어진다
 FW=lambda f:(lambda t:ramp(t,[(.02,'foreL'),(.16,'handL'),(.30,'handL'),(.42,'f'+f+'0'),(.60,'f'+f+'0'),(.72,'f'+f+'1')]))
 src={'a':(.72,-1.2),'b':(.70,.2),'c':(.68,1.4),'d':(.70,2.6),'e':(.72,4.0)}
 for i,(f,(a,b,c,r)) in enumerate(FG.items()):
     t0,_=src[f];ang=[j/39*0 for j in (0,)];d0=lerp(eL,wL,.55);out=nz(a-(wL+V(0,-.02,0)));st=d0+out*.05+V(0,0,.02);md=wL+out*.072
     kn=lambda th,v:1+.10*np.sin(3*th+7*v+i)+.16*np.exp(-((v-.60)/.045)**2)+.06*np.sin(11*v+i)
-    tube(M,[st,md,a,lerp(a,b,.5)+nz(b-a)*0+V(0,0,.012),b,lerp(b,c,.5)+V(0,0,.010),c],[r*.75,r*1.0,r*1.08,r*.96,r*1.14,r*.94,r*.84],FW(f),P_bark(gain=1.08,vdark=[.9,1,1,1.03,1.05,1.0,.72]),nu=9,nv=22,bump=kn,tip=.95,tag='fingerroot',dens=1.15)
+    tube(M,[st,md,a,lerp(a,b,.5)+nz(b-a)*0+V(0,0,.012),b,lerp(b,c,.5)+V(0,0,.010),c],[r*.75,r*1.0,r*1.08,r*.96,r*1.14,r*.94,r*.84],FW(f),P_bark(gain=1.30,vdark=[.9,1,1,1.03,1.05,1.0,.72]),nu=9,nv=22,bump=kn,tip=.95,tag='fingerroot',dens=1.15)
     g=[md+out*.018+np.cross(out,Y)*.03,a+out*.012,lerp(a,b,.55)+out*.026+V(0,0,.02),b+V(0,0,.034)];root(g,[r*.34,r*.46,r*.42,r*.20],lambda t,f=f:ramp(t,[(.15,'handL'),(.45,'f'+f+'0')]),450+i,nu=5,nv=12,wob=.004,tag='fingerroot')
 P=np.zeros((7,11,3));O=np.zeros_like(P);pc=V(.585,.665,.125)
 for i,e in enumerate(np.linspace(1.5,-1.5,7)):
@@ -363,7 +363,8 @@ def armplate(t0,t1,b0,b1,rad,W,g,seed,jag=.3,nu=9,nv=5,flare=.10,curve=0.,p=sL,q
 armplate(.10,.68,-80,125,.222,lambda p,i,j:{'armL':1.},1.06,61,jag=.25,nu=12,nv=6,flare=.13,curve=-.18)
 armplate(.08,.55,130,236,.218,lambda p,i,j:{'armL':1.},.95,62,jag=.4,nu=7,nv=5,flare=.10)
 armplate(.84,1.44,-60,95,.200,lambda p,i,j:{'foreL':1.},1.06,63,jag=.45,nu=7,nv=5,flare=.05)
-armplate(.25,.85,-125,-10,.190,lambda p,i,j:{'foreL':1.},.98,64,jag=.35,nu=7,nv=5,flare=.12,p=eL,q=wL,off=V(0,0,0))
+armplate(.10,.95,30,165,.196,lambda p,i,j:{'foreL':1.},1.16,64,jag=.30,nu=10,nv=6,flare=.16,p=eL,q=wL,off=V(.012,0,0))
+armplate(.46,1.02,20,170,.232,lambda p,i,j:ramp(p[1],[(1.00,'foreL'),(1.10,'armL')]),1.14,65,jag=.30,nu=11,nv=6,flare=.14,off=V(.022,0,0))
 # ================= 잎과 꽃 =================
 def leafp(o,H,W,hm,wm,r):
     y,x=np.mgrid[0:H,0:W];u=np.abs((x+.5)/W*2-1);v=(y+.5)/H;c=np.array([98,97,66.])*(1+.09*r.normal())+np.array([3,0,-2.])*r.normal();sh=.80+.30*u-.10*v;vein=np.exp(-(u/.07)**2)*.45+(np.abs(((v*5.2-u*1.1)%1)-.5)<.07)*.20*(u<.85);edge=np.clip((u-.78)/.2,0,1)*.30;n=cv2.GaussianBlur(r.normal(size=(H,W)).astype(np.float32),(0,0),2.2);n/=n.std()+1e-6;return c[None,None]*(sh+vein-edge+.07*n)[...,None]

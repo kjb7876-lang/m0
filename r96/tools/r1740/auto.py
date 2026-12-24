@@ -12,6 +12,7 @@ class Wall:
     def xy(w,u,v): return (w.a0+u,w.n+v) if w.side=='top' else (w.n+v,w.a0+u)
 class Auto:
     WAY=1.36
+    FRONT=0   # >0 이면 그만큼(칸) 키 큰 물건은 발밑이 보이는 자리에만: 화면 아래쪽 대각선 세 칸이 바닥이라야 앞벽 너머로 윗동만 솟지 않는다
     def __init__(s,id,look,seed=1,**o):
         g=s.g=S[id];s.id=id;s.most=o.pop('most',{});s.z=Zone(id,g['cells'],look=look,seed=seed,**o);s.C=s.z.cells;s.rs=random.Random(seed);s.W=max(x for x,_ in s.C)+3;s.H=max(y for _,y in s.C)+3
         m=np.zeros((s.H,s.W),np.uint8)
@@ -96,6 +97,9 @@ class Auto:
             if n>m:return False
         for art,x,y,o in L:
             if o.get('up'):continue
+            if s.FRONT and not o.get('free'):
+                m=meta(art)
+                if m['h']/m['k']/41.64>=s.FRONT and not all(0<=int(y+d+e)<s.H and 0<=int(x+d+e)<s.W and s.cell[int(y+d+e),int(x+d+e)] for d in(0,1,2,3) for e in(-.02,.02)):return False
             q=s.boxes(art,x,y,o.get('flip',False))
             if o.get('_flat'):q=[]
             for b in q:

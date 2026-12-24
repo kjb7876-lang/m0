@@ -29,9 +29,9 @@ const once=async(mode,size)=>{
  if(mode==='3d')console.log('진단',JSON.stringify(await p.evaluate(([api,ids])=>{const q=window[api].inspect();return {capped:q.stats.capped,max:q.maxLive??null,m:ids.map(id=>{const e=room.enemies.find(e=>String(e.id)===id),i=q.instances.find(x=>x.id===id);return e?{n:e.name,k:window[api].kindOf(id),dx:+(e.x-player.x).toFixed(1),dy:+(e.y-player.y).toFixed(1),st:e.state,sp:e.spawnState??null,vis:i?i.visible:'없음'}:{gone:id};})};},[API,ids.m])));
  const s=await see();if(mode==='3d'){for(const id of ids.m)ok(s.a.instances.some(x=>x.id===id&&x.visible&&x.kind===KIND),'3D 새 모델 '+id);ok(!s.o.instances.some(x=>[...ids.m,...ids.g].includes(x.id)&&x.visible),'옛 모델이 겹치지 않음');for(const id of ids.g)ok(s.a.instances.some(x=>x.id===id&&x.visible&&x.kind===KIND2),'곁에 선 다른 근위도 제 모델 '+id);}
  else ok(!s.a.instances.some(x=>x.visible),'2D 그대로');
- // 한 마리만: 곁의 몹을 멀리 치우고 앞쪽·뒤쪽 자리에 세워 두 장. 뒤 장면(걷기·공격·쓰러짐)도 겹침 없이 찍힌다
- await p.evaluate(id=>{for(const o of room.enemies)if(String(o.id)!==id&&Math.hypot(o.x-player.x,o.y-player.y)<12){o.x+=30;o.homeX=o.x;o.damage=0;}},ids.m[0]);
- for(const [k,dx,dy] of [[0,-1.9,-.5],[1,1.6,1.5]]){await p.evaluate(([id,dx,dy])=>{const e=room.enemies.find(e=>String(e.id)===id);e.x=player.x+dx;e.y=player.y+dy;e.homeX=e.x;e.homeY=e.y;},[ids.m[0],dx,dy]);await p.waitForTimeout(900);await p.screenshot({path:`${OUT}/${mode}-solo-${k}.png`});}
+ // 한 마리만: 찍기 직전에 곁의 몹을 목록에서 빼고, 플레이어 둘레 네 자리에 세워 네 장(어느 옆이든 카메라를 보는 장면이 하나는 나온다). 뒤 장면(걷기·공격·쓰러짐)도 겹침 없이 찍힌다
+ const alone=()=>p.evaluate(id=>{for(let i=room.enemies.length-1;i>=0;i--)if(String(room.enemies[i].id)!==id)room.enemies.splice(i,1);return room.enemies.length;},ids.m[0]);
+ for(const [k,dx,dy] of [[0,-1.9,-.5],[1,1.6,1.5],[2,1.7,-1.4],[3,-1.3,1.8]]){await p.evaluate(([id,dx,dy])=>{const e=room.enemies.find(e=>String(e.id)===id);e.x=player.x+dx;e.y=player.y+dy;e.homeX=e.x;e.homeY=e.y;},[ids.m[0],dx,dy]);await p.waitForTimeout(800);const left=await alone();await p.waitForTimeout(250);await p.screenshot({path:`${OUT}/${mode}-solo-${k}.png`});if(k===0)ok(left===1,mode+' 한 마리만 남음 '+left);}
  // 걷기: 멀리 두고 다가오게
  await p.evaluate(id=>{const e=room.enemies.find(e=>String(e.id)===id);e.x=player.x-5;e.y=player.y-1;e.homeX=e.x;e.homeY=e.y;e.speed=e.speed0||1;},ids.m[0]);
  for(let k=0;k<5;k++){await p.waitForTimeout(450);await p.screenshot({path:`${OUT}/${mode}-walk-${k}.png`});}
