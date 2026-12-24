@@ -15,6 +15,9 @@
 | beige_wall_001 | https://polyhaven.com/a/beige_wall_001 | CC0-1.0 | diff | 33074 | `72104704d0b9bd3713c5f6238971252b63eccf6e61263059c674caa8f3d0fa6d` |
 | beige_wall_001 | https://polyhaven.com/a/beige_wall_001 | CC0-1.0 | nor | 153434 | `cec747be50f91da0693986080b6f59ef868d53cb2ab7d577982165ece63ed75e` |
 | beige_wall_001 | https://polyhaven.com/a/beige_wall_001 | CC0-1.0 | disp | 149252 | `c74c538357976119482da48f92fde76667612ee53b840766545ab1795de3d200` |
+| brown_mud_02 | https://polyhaven.com/a/brown_mud_02 | CC0-1.0 | diff | 527741 | `058b6f12493305ec6b47cb5ea77f013c9e7e58216b34af3700a3d3d7d821732d` |
+| brown_mud_02 | https://polyhaven.com/a/brown_mud_02 | CC0-1.0 | nor | 1397011 | `9ca6f68d25599c98ba5e594df221f5653d93faceda1ba26a0babb1143e8c615f` |
+| brown_mud_02 | https://polyhaven.com/a/brown_mud_02 | CC0-1.0 | disp | 195242 | `9b67555e1a95954b496de3c993c92304d36f198cd310f73a0532b10e54c177d2` |
 | brown_mud_03 | https://polyhaven.com/a/brown_mud_03 | CC0-1.0 | diff | 526262 | `6da4fbd6fc5d21044dcbdbd96e098fb464ed544b42c982e72ce8ccd1d53686c5` |
 | brown_mud_03 | https://polyhaven.com/a/brown_mud_03 | CC0-1.0 | nor | 1229474 | `b53758dbc93f1ab3ad2884ca07a217dd90450e6a70d055f34573573668812a2a` |
 | brown_mud_03 | https://polyhaven.com/a/brown_mud_03 | CC0-1.0 | disp | 103274 | `f39d2cc8fe899517234efc62ae87cdda2535f8b8cff6c182f439baa9915482d6` |
