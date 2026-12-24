@@ -154,9 +154,10 @@ const SPELL=Object.freeze({hold:3.5,lure:8,near:12,far:15}),CALM=Object.freeze({
 const spellOn=(st,e,t)=>{const s=st.spell;return s&&t<s.until&&t>s.until-9&&s.set.has(e)?s:null;};
 function cast(kind,at){const st=cur,h=hero(),t=T();if(!st||st.r!==here()||!h||!at||!fin(at.x+at.y))return null;const ph=phaseOf(st.r);if(ph!==null&&ph!=='route')return null;const live=q=>q.members.filter(alive);
  if(kind==='calm'){st.calm=true;return{kind,touched:st.squads.filter(q=>q.placed&&!q.awake).reduce((n,q)=>n+live(q).length,0),waiting:false};}
- if(kind==='lure'){const l=st.squads.filter(q=>q.placed&&live(q).length&&hyp(q.awake?live(q)[0]:q,at)<=SPELL.far).sort((a,b)=>hyp(a.awake?live(a)[0]:a,at)-hyp(b.awake?live(b)[0]:b,at)).slice(0,2);
+ if(kind==='lure'){const near=q=>Math.min(...live(q).map(e=>hyp(e,at)));/* 소리는 가장 가까운 적의 귀에 먼저 닿는다. 한가운데로 재면 넓게 둘러선 분대가 코앞에 있어도 못 들었다(R1687) */const l=st.squads.filter(q=>q.placed&&live(q).length).map(q=>[near(q),q]).filter(v=>v[0]<=SPELL.far).sort((a,b)=>a[0]-b[0]).slice(0,2).map(v=>v[1]);
   if(l.length){for(const q of l)wake(st,q,'lure');const set=new Set(l.flatMap(live));st.spell={kind,until:t+SPELL.lure,x:at.x,y:at.y,set};return{kind,touched:set.size,waiting:false};}}
  else if(kind!=='hold')return null;
+ /* 장치와 적을 한 번에 벤 순간: 깨어남(rouse)은 이 장면 끝에 오므로 방금 맞은 분대를 먼저 깨워 함께 멎게 한다(R1687) */for(const q of st.squads)if(!q.awake&&q.placed&&q.members.some(e=>alive(e)&&e.hp<(q.hp.get(e)??-1)-1e-9))wake(st,q,'hit');
  const set=new Set(st.r.enemies.filter(e=>ordinary(e)&&shown(e)&&hyp(e,at)<=SPELL.near&&(st.by.get(e)?.q.awake??hyp(e,h)<=SIGHT)));if(set.size)st.spell={kind:'hold',until:t+SPELL.hold,x:at.x,y:at.y,set};else st.primed=true;/* 곁에 깨어 있는 적이 없으면 다음에 깨어나는 분대가 멎는다 */
  return{kind:'hold',touched:set.size,waiting:!set.size};}
 
@@ -189,7 +190,7 @@ function sense(st,dt){const h=hero(),t=T();if(!h)return;const last=st.trail[st.t
  st.still=Math.hypot(st.vx,st.vy)<.3&&!(h.attackAnim>0)?st.still+dt:0;st.face=SCREEN[h.direction]||null;let n=0;for(const e of st.r.enemies)if(ordinary(e)&&shown(e)&&Math.abs(e.x-h.x)<=2.6&&Math.abs(e.y-h.y)<=2.6&&hyp(e,h)<=2.6)n++;st.crowd=n;}
 function rouse(st,dt){const h=hero(),t=T();if(!h)return;let lead=null;
  for(const q of st.squads){if(q.rally||!q.placed)continue;let live=0,vis=0,dn=1e9,hit=false,close=null;
-  for(const e of q.members){if(!alive(e))continue;live++;const p=q.hp.get(e);if(p!==undefined&&e.hp<p-1e-6)hit=true;q.hp.set(e,e.hp);if(!shown(e))continue;vis++;const d=hyp(e,h);if(d<dn){dn=d;close=e;}}
+  for(const e of q.members){if(!alive(e))continue;live++;const p=q.hp.get(e);if(p!==undefined&&e.hp<p-1e-9)hit=true;/* 조금이라도 깎이면 맞은 것(R1687) */q.hp.set(e,e.hp);if(!shown(e))continue;vis++;const d=hyp(e,h);if(d<dn){dn=d;close=e;}}
   q.live=live;if(q.awake||!live)continue;if(hit||!vis){wake(st,q,hit?'hit':'left');continue;}
   if(st.calm&&dn>1.5){q.linger=0;continue;}
   if(dn>SIGHT){q.linger=0;continue;}
