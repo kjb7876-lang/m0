@@ -34834,8 +34834,8 @@
     },
     {
       "path": "assets/r1590/kair09-boss-oblivion-gravekeeper.glb",
-      "bytes": 1210176,
-      "sha256": "92b49332b9c1fbee2c6a0e7b9d889616b7697fd6888019b3c45c77a30923ab73"
+      "bytes": 1210212,
+      "sha256": "614a6d6c0d72e7ac2c0a028146cf5d47446abc63b5911125f071366bbb275898"
     },
     {
       "path": "assets/r1590/kair10-boss-gate06.glb",
@@ -94599,7 +94599,7 @@
     }
   ],
   "fileCount": 18919,
-  "totalBytes": 2576594339,
+  "totalBytes": 2576594375,
   "webHTMLSha256": "8e701c509f5387d4608f44fa0355b97528114ab192163328400a79c1fdc273ec",
   "largest": [
     {
