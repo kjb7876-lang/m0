@@ -90044,8 +90044,8 @@
     },
     {
       "path": "hero-defense-r720.js",
-      "bytes": 84331,
-      "sha256": "dee489782327c1c98f48387e5c9ec0bd32bec2833086f6f69136efe835f2aaf5"
+      "bytes": 84502,
+      "sha256": "c03067f3928cd34e05733f1e69cdeee6af88a04f16e48bdf56e7f5c7df3e0060"
     },
     {
       "path": "hero-dots-fx-r1041.js",
@@ -90239,8 +90239,8 @@
     },
     {
       "path": "hit-impact-r1553.js",
-      "bytes": 24575,
-      "sha256": "9058922e5ecb52eb957d464ecb1bdc5e7560707cd2b8bf9a3d5c641e7cbc2a18"
+      "bytes": 24679,
+      "sha256": "2c77ebba232c2e0c59dd147033ef72b12b082a4f481299d7952395880688ba63"
     },
     {
       "path": "hit-juice-r1560.js",
@@ -90434,8 +90434,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6597500,
-      "sha256": "fd90f7afb4da46819bfdda978338d8ea6f6f0a81c5bcd832dbf3b8b62d2540a7"
+      "bytes": 6597547,
+      "sha256": "1d871bb028d3df4e105f51b337c59683b363a5e243235a4353f0883e7cb2e666"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -90621,6 +90621,11 @@
       "path": "melee-hitfx-r1340.js",
       "bytes": 20066,
       "sha256": "4866de86f925087a8e9c8030e82c19d215b1369714405024c45c8bd91a345485"
+    },
+    {
+      "path": "melee-reach-r1815.js",
+      "bytes": 3746,
+      "sha256": "cffadb675591d32c5d8a83aacf2cde3deb6a6c4cb33a2b177f500568bb11f089"
     },
     {
       "path": "memory-voice-r1223.js",
@@ -92598,9 +92603,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18519,
-  "totalBytes": 2507831182,
-  "webHTMLSha256": "fd90f7afb4da46819bfdda978338d8ea6f6f0a81c5bcd832dbf3b8b62d2540a7",
+  "fileCount": 18520,
+  "totalBytes": 2507835250,
+  "webHTMLSha256": "1d871bb028d3df4e105f51b337c59683b363a5e243235a4353f0883e7cb2e666",
   "largest": [
     {
       "path": "index.html",

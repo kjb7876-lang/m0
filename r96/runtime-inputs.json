@@ -17729,7 +17729,8 @@
     "assets/sw38/slayer-hit-1.mp3",
     "assets/sw38/slayer-hit-2.mp3",
     "assets/sw38/slayer-launch-1.mp3",
-    "assets/sw38/slayer-launch-2.mp3"
+    "assets/sw38/slayer-launch-2.mp3",
+    "melee-reach-r1815.js"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -18804,5 +18805,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "7a8b65cd21f69a65f28a5c83cf72396c0b8ebcecdaeb39b33e36b35d5f9aea4b"
+  "runtimeManifestSHA256": "c9a6cf3fa064e11fd0d37326255307e86f8eb93703c2c65dbbdc2f6b35d4bb27"
 }

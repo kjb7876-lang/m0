@@ -232,7 +232,7 @@ function trySlot(slot){const b=player,R=window.__STORYWORLD_HANDO_FINAL_R49__,t=
  return false;}
 function act(a,ss,t){const b=player,h=HEROES[b.hero],r0=h.range,ox=b.x,oy=b.y;
  /* R1305: 근접 영웅은 엔진 사거리(부채꼴)는 원래대로 두고 몸을 표적 앞 닿는 점에 잠깐 옮겨 친다(원거리 판정) — 그리기는 끝난 뒤 자리 위치로. 원거리 영웅은 자리 사거리를 이 한 번 동안 영웅 사거리로 읽힌다 */
- const close=!!(h.melee||h.type==='blade'||h.type==='heavy');if(close){const q=reachPoint({x:ox,y:oy},a.tgt,r0);b.x=q.x;b.y=q.y;}else h.range=ss.range;
+ const close=!!(h.melee||h.type==='blade'||h.type==='heavy');if(close){h.range=G(()=>window.__STORYWORLD_MELEE_REACH_R1815__.tower(b.hero),r0)||r0;/* R1815: 조종 영웅의 칼 사거리가 줄어도 배치 영웅은 예전 부채꼴 */const q=reachPoint({x:ox,y:oy},a.tgt,h.range);b.x=q.x;b.y=q.y;}else h.range=ss.range;
  try{const cd=b.attackCD;if(!(cd>0)){basicAttack();if(b.attackCD>cd){b.attackCD*=ss.pace;stats.casts.basic++;}}
   if(t>=(a.beat||0)){a.beat=t+BEAT*ss.pace;if(tryQ())stats.casts.q++;else for(const k of ['r','w','e'])if(trySlot(k)){stats.casts[k]++;break;}}
  }finally{h.range=r0;if(close){b.x=ox;b.y=oy;}}}
