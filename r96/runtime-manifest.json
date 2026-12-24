@@ -34838,6 +34838,11 @@
       "sha256": "f64b121d500073a456dc4abd6640ec537e7ee5ada47b61475544b81d6dafa6a8"
     },
     {
+      "path": "assets/r1590/ep1b06-boss-general-manager.glb",
+      "bytes": 934452,
+      "sha256": "bded965671c502ecc5812f1036df28ea192781608a6b947e94efb9d8d0a05230"
+    },
+    {
       "path": "assets/r1590/ep1b07-boss-flame-knight.glb",
       "bytes": 1224576,
       "sha256": "369aa7c382c328d678c05aeec76aa7c8a2b481a69efb7c270fa151229fa8a0fa"
@@ -34856,6 +34861,11 @@
       "path": "assets/r1590/ep1b08-boss-hotel-chairman.glb",
       "bytes": 730232,
       "sha256": "c13fe862bb9e4b2fd8724c6277e6294d81db2aab45cca2d4ff9d0befe42df742"
+    },
+    {
+      "path": "assets/r1590/ep1b08-boss-kang-jaeheon.glb",
+      "bytes": 617472,
+      "sha256": "0106ac277a56794d4d4e95a9dca2e976396db45dc674b93f38dd53183b79f771"
     },
     {
       "path": "assets/r1590/ep1b09-boss-compute-core.glb",
@@ -34938,6 +34948,11 @@
       "sha256": "1d0b40bb79d50e1c1c10d33282ed1c538ba1c53dff84ab895475b8f026eaa98b"
     },
     {
+      "path": "assets/r1590/last302-boss-cult-seal.glb",
+      "bytes": 856428,
+      "sha256": "8c6503f5aae74c70d0d918176d3d766829eb3883cec7e40530e0577a65c9960b"
+    },
+    {
       "path": "assets/r1590/last302-puppet-mist.glb",
       "bytes": 944052,
       "sha256": "3c94b5edd0663119fce309bcc4250338e38bac1a31234518deda44425fbcdf94"
@@ -35001,6 +35016,11 @@
       "path": "assets/r1590/samong-s03-boss-black-loop.glb",
       "bytes": 738308,
       "sha256": "d4c896271c910ef5d06dad325434ffb1b74d3d818ba2eeb1ac1839ad55def168"
+    },
+    {
+      "path": "assets/r1590/u201-boss-rival-superhuman.glb",
+      "bytes": 1379508,
+      "sha256": "b978a17decbb005deeece09da957ae76751c5a3d25e78b6b05ae3f04a85e0d7c"
     },
     {
       "path": "assets/r1590/u201-boss-war-manager.glb",
@@ -93049,8 +93069,8 @@
     },
     {
       "path": "boss3d-kinds-e.js",
-      "bytes": 5808,
-      "sha256": "3d05727f83e36dc462cb5a7b335fe018d4b0d7200f8fe0d20f6201e1bfa80896"
+      "bytes": 7673,
+      "sha256": "249b69861f3df3bd90db0ee09f8e58879bb206d8b062256f89871925ffae3f80"
     },
     {
       "path": "boss72-motion-r1342.js",
@@ -97098,8 +97118,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 19419,
-  "totalBytes": 2659982020,
+  "fileCount": 19423,
+  "totalBytes": 2663771745,
   "webHTMLSha256": "76343aea5026bcfde23ec70b8d5f16f63d72492a3a281ddd66bef29a04d4db69",
   "largest": [
     {

@@ -5,6 +5,14 @@ module.exports={
  hostess:{name:'봉합부인',zones:['ep1b05'],dream:true,glb:'assets/r1590/samong-s01-boss-suture-lady.glb',sha:'4c4fbf2a0d53331c70db1d81ce9848feb1d2bb584858f72ba7c4db84c249ae13',max:1.3e6,art:'assets/r380/mobs/samong-hostess-boss-v1.webp',def:true,feet:false,melee:['atk1','atk2'],hold:3.8},
  patroller:{name:'순찰자',zones:['ep1a09','ep1a10'],dream:true,glb:'assets/r1590/samong-s02-boss-patroller.glb',sha:'934ca7a5b29021961f5c215588e5a3cbadfa8fcd5cf8c2c63f1732c0c521c4d0',max:1.3e6,art:'assets/r380/mobs/samong-patroller-boss-v1.webp',def:true,feet:true,foot:'ft',melee:['atk1','atk2'],hold:3.8},
  blackloop:{name:'검은 고리',zones:['dist04'],dream:true,glb:'assets/r1590/samong-s03-boss-black-loop.glb',sha:'d4c896271c910ef5d06dad325434ffb1b74d3d818ba2eeb1ac1839ad55def168',max:1.3e6,art:'assets/r1464/b4-black-loop-boss/idle_side4.webp',def:true,feet:false,melee:['atk1','atk2'],hold:3.8},
+ // R1945 강재헌(순서표 88, 사몽 S-04 창 없는 탑)
+ kangjaeheon:{name:'강재헌',dream:true,zones:['ep1b08'],glb:'assets/r1590/ep1b08-boss-kang-jaeheon.glb',sha:'0106ac277a56794d4d4e95a9dca2e976396db45dc674b93f38dd53183b79f771',max:9e5,art:'assets/r380/mobs/samong-s04-kang-jaeheon-v1.webp',def:true,feet:true,foot:'ft',side:true,melee:['atk1','atk2'],hold:3.8,strike:{S:'0,3',F:'0,7,11,12'},fall:{'옆':'0,10','앞':'0,10','뒤':'0,10'}},
+ // R1946 교주의 인장(순서표 89, 사몽 S-05 경성의 밤)
+ cultseal:{name:'교주의 인장',dream:true,zones:['last302'],glb:'assets/r1590/last302-boss-cult-seal.glb',sha:'8c6503f5aae74c70d0d918176d3d766829eb3883cec7e40530e0577a65c9960b',max:9e5,art:'assets/r1394/04-cult-seal/walk_side6.webp',def:true,feet:true,foot:'ft',side:true,melee:['atk1','atk2'],hold:3.8,strike:{S:'0,1,2,4,6,15',F:'0,1,2,4,7,15'},fall:{'옆':'0,1,2,3,4,14,15','앞':'0,1,2,3,4,14,15','뒤':'0,1,10,11,12,14'}},
+ // R1947 상대 초인(순서표 90, 사몽 S-06 디스토피아)
+ rivalsuper:{name:'상대 초인',dream:true,zones:['u201'],glb:'assets/r1590/u201-boss-rival-superhuman.glb',sha:'b978a17decbb005deeece09da957ae76751c5a3d25e78b6b05ae3f04a85e0d7c',max:1.6e6,art:'assets/r1464/b1-rival-superhuman/walk_side6.webp',def:true,feet:true,foot:'ft',side:true,melee:['atk1','atk2'],hold:3.8,strike:{S:'0,3,13',F:'0,6,14'},fall:{'옆':'0,12,15','앞':'0,12,15','뒤':'0,12,15'}},
+ // R1948 총지배인(순서표 92, 사몽역행 RB 맘몬의 만찬)
+ grandmanager:{name:'총지배인',dream:true,zones:['ep1b06'],glb:'assets/r1590/ep1b06-boss-general-manager.glb',sha:'bded965671c502ecc5812f1036df28ea192781608a6b947e94efb9d8d0a05230',max:1.1e6,art:'assets/r1395/013-mammon-adult-general-manager/walk_side6.webp',def:true,feet:true,foot:'ft',side:true,melee:['atk1','atk2'],hold:3.8,strike:{S:'0,5,6,11,14',F:'0,7,10,14'},fall:{'옆':'0,1,14,15','앞':'0,1,14,15','뒤':'0,1,14,15'}},
 };
 // R1950~R1955 사몽역행 보스 여섯(줄을 더하는 자리를 갈라 두어 다른 갈래와 부딪히지 않게). 어느 방에서 나오는지는 ../../r1950/r1950-cpu-check.cjs 가 본다.
 //  firsttrumpet·seventhtrumpet 은 무한생존에서 3D 를 켠 사람에게만 나오므로 def:false. storyteller 가 두 번째로 나오는 RG-3(cult06)은 r1950 검사가 본다
