@@ -123,33 +123,33 @@ def fan(rows,ax,cup=.05):
     ax=nz(V(*ax));C=np.array([r[0] for r in rows],float);T=nz(np.gradient(C,axis=0));o=[]
     for c,t,(_,w) in zip(C,T,rows):n=nz(np.cross(ax,t));n=n if n[2]<0 or n[1]>0 else -n;o.append([c-ax*w*.5,c+n*cup*w/.3,c+ax*w*.5])
     return o
-AP=V(.060,1.835,-.100)
+AP=V(.050,1.700,-.060)
 def capxyz(a,r):
     """버섯 갓 하나: a 방위(0 = 앞), r 0~1. 큰 쪽은 채찍 팔(+X) 쪽, 앞 챙은 얼굴 위로 나온다"""
-    c,s=math.cos(a),math.sin(a);e=((max(s,0)*.500)**2+(max(-s,0)*.440)**2+(max(c,0)*.500)**2+(max(-c,0)*.400)**2)**.5
+    c,s=math.cos(a),math.sin(a);e=((max(s,0)*.500)**2+(max(-s,0)*.440)**2+(max(c,0)*.330)**2+(max(-c,0)*.420)**2)**.5
     dr=.030*max(c,0)+.150*max(-c,0)**1.0+(.105*max(s,0)+.165*max(-s,0));p=AP+V(s*e*r,.075*s*r-dr*r**2.6+(.020*math.sin(3*a+.7)+.010*math.sin(7*a))*r-.030*math.exp(-(r/.22)**2),c*e*r);return p
 def CW(p,r):
     f=float(smooth((p[0]+.16)/.36));k=float(smooth((r-.45)/.6));b=max(0,.55-r)
     return mix((b,{'chest':1.}),((1-b)*f*(1-k),{'cwA0':1.}),((1-b)*f*k,{'cwA1':1.}),((1-b)*(1-f)*(1-k),{'cwB0':1.}),((1-b)*(1-f)*k,{'cwB1':1.}))
 from mo import Rx as _Rx
-CR=_Rx(-15);C0=V(0,1.42,-.06)
+CR=_Rx(-70);C0=V(0,1.44,-.10)
 capp=lambda a,r:C0+CR@(capxyz(a,r)-C0)
 def capring(r0,r1,nu,nv,seed,paint,tag,jag=.26,off=0.,sg=1,rib=.010):
     r=np.random.RandomState(seed);jj=1-jag*r.rand(nu+1);jj[1::2]*=.90;jj[-1]=jj[0];P=np.zeros((nv,nu+1,3));O=np.zeros_like(P);Rr=np.zeros((nv,nu+1))
     for i in range(nv):
         v=i/(nv-1)
         for j in range(nu+1):
-            a=2*math.pi*j/nu;q=r0+(r1*(jj[j]*v**3+1-v**3)-r0)*v;Rr[i,j]=q;e=.02;t1=capp(a+e,q)-capp(a-e,q) if q>.02 else X;t2=capp(a,q+e)-capp(a,q-e) if q>.02 else Z;n=nz(np.cross(t1,t2));n=n if n[1]>0 else -n;P[i,j]=capp(a,q)+n*(off+rib*math.sin(j*1.9+seed)*min(1,q*2));O[i,j]=n*sg
+            a=2*math.pi*j/nu;q=r0+(r1*(jj[j]*v**3+1-v**3)-r0)*v;Rr[i,j]=q;e=.02;t1=capp(a+e,q)-capp(a-e,q) if q>.02 else X;t2=capp(a,q+e)-capp(a,q-e) if q>.02 else Z;n=nz(np.cross(t1,t2));n=n if n@(CR@Y)>0 else -n;P[i,j]=capp(a,q)+n*(off+rib*math.sin(j*1.9+seed)*min(1,q*2));O[i,j]=n*sg
     P[:,-1]=P[:,0];M.add(P,lambda p,i,j:CW(P[i,j],Rr[i,j]),paint,O,True,tag=tag);return P
 def P_cap(g=1.,rim=.7):return Paint(['plate1','plate2','plate3','str2','plate2'],len_=.30,wid=.13,grain=.08,line=.50,gain=g*1.08,sat=.88,rim=rim,rimw=.010,fn=moss(.22,(1.0,1.04,.84)))
-capring(.0,1.,30,9,41,P_cap(1.0),'cap');capring(.30,.97,24,6,43,P_dark(1.25),'capin',off=-.022,sg=-1)
+capring(.0,1.,30,9,41,P_cap(1.0),'cap');capring(.10,.97,24,7,43,P_str(.95),'capin',off=-.022,sg=-1)
 # 갓 위에 겹친 껍질 결: 가운데에서 테두리로 뻗는 납작한 조각
 for i in range(13):
-    a=2*math.pi*(i+.5*rs.rand())/13;r0=(.12,.50,.34)[i%3];r1=.98+.12*rs.rand();nv=8;t=np.linspace(0,1,nv);rr=r0+(r1-r0)*t;C=np.array([capp(a+.10*math.sin(3*u+i),q) for u,q in zip(t,rr)]);T=nz(np.gradient(C,axis=0));e=.03;Xd=np.array([nz(capp(a+e,q)-capp(a-e,q)) for q in rr]);N=nz(np.cross(Xd,T));N=N*np.sign(N[:,1:2]+1e-9);w=.120*np.interp(t,[0,.3,.7,1],[.35,1.,.9,.10])*(1.15 if i%2 else 1.)
+    a=2*math.pi*(i+.5*rs.rand())/13;r0=(.12,.50,.34)[i%3];r1=.98+.12*rs.rand();nv=8;t=np.linspace(0,1,nv);rr=r0+(r1-r0)*t;C=np.array([capp(a+.10*math.sin(3*u+i),q) for u,q in zip(t,rr)]);T=nz(np.gradient(C,axis=0));e=.03;Xd=np.array([nz(capp(a+e,q)-capp(a-e,q)) for q in rr]);N=nz(np.cross(Xd,T));N=N*np.sign((N@(CR@Y))[:,None]+1e-9);w=.120*np.interp(t,[0,.3,.7,1],[.35,1.,.9,.10])*(1.15 if i%2 else 1.)
     WW=[CW(c,q) for c,q in zip(C,rr)];sheet(M,C+N*(.012+.006*(i%3)),Xd,N,w*(1-.25*rs.rand(nv))*.75,w*(1-.25*rs.rand(nv))*.75,lambda t,WW=WW:WW[int(round(t*7))],P_cap(.94+.16*rs.rand(),.75),nc=3,bulge=.14,tag='caprib')
 # 테두리에서 처진 자락
 for i in range(11):
-    a=2*math.pi*(i+.5)/11+.12*rs.normal();p=capp(a,.95);d=nz(capp(a,1.)-capp(a,.9));f=max(0,math.cos(a));spike(p,d*(.7+.6*f)+V(0,-.75+.45*f,0),nz(d*.3+Y),.10+.05*rs.rand(),.085,CW(p,1.),900+i,P_cap(.95,.5),curl=-.25,tag='fringe')
+    a=2*math.pi*(i+.5)/11+.12*rs.normal();p=capp(a,.80);d=nz(capp(a,.9)-capp(a,.8));f=max(0,math.cos(a));spike(p,d*1.1+V(0,-.35+.35*f,0),nz(d*.2+CR@Y),.17+.06*rs.rand(),.095,CW(p,1.),900+i,P_cap(.95,.5),curl=-.25,tag='fringe')
 # 구부정한 등: 갓과 목 사이를 메우는 굵은 뿌리 뭉치
 for i in range(7):
     f=i/6;x=lerp(-.13,.15,f);c_=1-abs(f-.5)*1.1;root([V(x*.5,1.12,-.10),V(x*.9,1.28,-.18-.03*c_),V(x,1.42,-.18-.03*c_),V(x*.95,1.52,-.10-.02*c_),V(x*.8-.02,1.55,.02),V(x*.6-.03,1.47,.10)],[.012,.034,.042,.040,.034,.010],lambda t:WY(1.12+.43*min(1,t*1.5)) if t<.3 else {'chest':1.},640+i,nv=18,tag='hump',paint=P_root(.96+.1*(i%2)))
@@ -199,12 +199,14 @@ P=(P-HC)*V(1.24,1.02,1.22)+HC+HO
 P[:,-1]=P[:,0]
 def headp(o,H,W,hm,wm,r):
     a=(np.arange(W)+.5)/W*2*np.pi-np.pi;v=np.linspace(0,nv-1,H);y=np.interp(v,range(nv),q[:,0]);cx=np.interp(v,range(nv),q[:,1]);rx=np.interp(v,range(nv),q[:,2])
-    px=cx[:,None]-np.sin(a)[None]*rx[:,None]/S_*.94;mx=((px-282)*6).astype(np.float32);my=np.tile(((y-164)*6)[:,None],(1,W)).astype(np.float32);c=cv2.remap(HEAD.astype(np.float32),mx,my,cv2.INTER_CUBIC,borderMode=cv2.BORDER_REFLECT);b=np.clip((np.abs(a)-1.25)/.5,0,1);b=(b*b*(3-2*b))[None,:,None];eh=np.exp(-((np.abs(a)[None]-.92)/.24)**2-((y[:,None]-193)/5.)**2)[...,None];cr=1-.30*np.exp(-(a/.10)**2)[None,:,None]*np.clip((206-y)/14,0,1)[:,None,None];l_=(c@np.array([.3,.59,.11],np.float32))[...,None];red=np.clip((c[...,:1]-c[...,1:2]*1.25)/25,0,1);bk=(18+l_*.72)*np.array([1.03,1.0,.84],np.float32);c=bk*(1-red)+np.clip(c*1.25,0,255)*red;out=(np.clip(c,0,255)*(1-b)+o*b)*(1-.88*eh)*cr
+    eh=np.exp(-((np.abs(a)[None]-.92)/.24)**2-((y[:,None]-193)/5.)**2)[...,None];gr=np.sin(a[None]*9+.05*(y[:,None]-190)+1.2*np.sin(y[:,None]*.11))+.5*np.sin(a[None]*17-y[:,None]*.09);out=o*1.12*(1+.26*gr[...,None])*(1-.90*eh)
     # 입: 세로로 길게 갈라진 붉은 구멍. 멀리서도 얼굴로 읽히게 또렷이
-    A_=a[None];Y_=y[:,None];d=np.sqrt((A_/(.50*np.clip(1.15-np.abs(Y_-209)/34,.25,1)))**2+((Y_-211)/21.)**2);k=np.clip((1-d)/.10,0,1)[...,None];rim=np.exp(-((d-1.06)/.10)**2)[...,None];inn=np.clip((.80-d)/.35,0,1)[...,None];teeth=(np.sin(Y_*1.55)>.45)[...,None]*np.clip(1-np.abs(d-.86)/.12,0,1)[...,None]
-    hole=np.array([62,20,14.])*(1-inn)+np.array([20,7,6.])*inn;hole=hole*(1-.55*teeth);return (out*(1+.35*rim))*(1-k)+hole*k
-M.add(P,{'head':1.},Paint(RT,len_=.25,wid=.09,around=2,grain=.08,line=.5,fn=headp,ao=.45),O,True,2.2,'head')
+    A_=a[None];Y_=y[:,None];d=np.sqrt((A_/(.74*np.clip(1.15-np.abs(Y_-211)/40,.30,1)))**2+((Y_-212)/25.)**2);k=np.clip((1-d)/.10,0,1)[...,None];rim=np.exp(-((d-1.06)/.10)**2)[...,None];inn=np.clip((.80-d)/.35,0,1)[...,None];teeth=(np.sin(Y_*1.55)>.45)[...,None]*np.clip(1-np.abs(d-.86)/.12,0,1)[...,None]
+    hole=np.array([112,30,20.])*(1-inn)+np.array([26,7,6.])*inn;hole=hole*(1-.55*teeth);return (out*(1+.35*rim))*(1-k)+hole*k
+M.add(P,{'head':1.},Paint(RT,len_=.30,wid=.09,around=3,grain=.05,line=.45,gain=1.16,sat=.80,fn=headp,ao=.55),O,True,2.6,'head')
 hc=(pf(302,188,.20)-HC)*HK_+HC+HO
+for i,g in enumerate((-150,-96,-62,-34,34,62,96,150)):   # 얼굴을 감싸 턱으로 모이는 뿌리 가닥
+    a=D_(g);jx=[int(round((a+np.pi)/(2*np.pi)*nu))%nu]*1;c=[P[k,jx[0]]+O[k,jx[0]]*.012 for k in (1,4,7,10,13,15)];root(c,[.010,.017,.016,.015,.012,.004],lambda t:{'head':1.},860+i,nu=5,nv=14,tag='facelace',wob=.004,paint=P_root(1.18))
 for i,g in enumerate((-105,-70,-35,0,35,70,105)):   # 이마에서 뒤로 넘어가는 껍질 결
     a=D_(g);p=hc+V(math.sin(a)*.088,.095*math.cos(a*.8),.02);d=V(math.sin(a)*.35+.25,-.12+.12*math.cos(a),-1.);spike(p,d,V(math.sin(a),math.cos(a)+.3,0),.25+.04*(i%2),.105,lambda t:ramp(t,[(.3,'head'),(1.1,'neck')]),500+i,P_plate(.98,.5),curl=-.20,tag='crest')
 for i,(g,l) in enumerate(((-80,.10),(80,.10),(-140,.12),(140,.12),(180,.12))):

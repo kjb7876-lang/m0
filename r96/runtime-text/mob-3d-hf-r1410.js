@@ -202,8 +202,8 @@ const LOOP=new Set(['idle','walk']);
 const INK=[{color:0x0e0406,width:.008,slot:0}];
 // R1791: 2D 몹의 한지빛 바깥 테(R1393 look().outer)를 3D 에도. 먹선 밖 한 겹, 표에 적은 몹만. 어두운 바닥에서만 윤곽이 서고 밝은 바닥에서는 묻힌다.
 const RIM={rootTracker:{color:0xfff0dc,width:.024,opacity:.6,slot:1,pale:true}};
-// R1806·R1807: 뿌리 가닥과 해진 천은 윤곽이 잘게 끊겨 같은 두께의 테가 점점이 보인다 → 한 겹만 넓고 또렷하게
-RIM.rootRetainer=RIM.erosionSentry={...RIM.rootTracker,width:.040,opacity:.78};
+// R1806·R1807: 뿌리 가닥과 해진 천은 윤곽이 잘게 끊겨 같은 두께의 테가 점점이 보인다 → 한 겹만 넓고 또렷하게, 색은 2D 테의 황갈색으로
+RIM.rootRetainer=RIM.erosionSentry={...RIM.rootTracker,color:0xf0d2a4,width:.040,opacity:.70};
 RIM.ashMoth=RIM.eggKeeper=RIM.rootTracker;
 const shells=id=>Object.hasOwn(RIM,id)?[...INK,RIM[id]]:INK.slice();
 const GHOST_PREFIX=['r350:ghost:','r448:ghost:','r448:over:'];
