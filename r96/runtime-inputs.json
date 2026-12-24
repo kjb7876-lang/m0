@@ -17858,7 +17858,13 @@
     "assets/r1647/watchman-step.webp",
     "assets/r1647/white-gate.webp",
     "assets/r1647/white-shell.webp",
-    "boss-signature-r1647.js"
+    "boss-signature-r1647.js",
+    "assets/r1590/dist03-boss-bloodhunter.glb",
+    "boss3d-kinds-a.js",
+    "boss3d-kinds-b.js",
+    "boss3d-kinds-c.js",
+    "boss3d-kinds-d.js",
+    "boss3d-kinds-e.js"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -18933,5 +18939,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "6eec626bfb5ca3c9f85a28d0ef77087a23c877b3614433363c5939a0e69e506f"
+  "runtimeManifestSHA256": "de135a91741a54a48e538438d3b57a51b41b48f5a671d2af3d1c3752f27b0d39"
 }
