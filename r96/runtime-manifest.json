@@ -34803,6 +34803,11 @@
       "sha256": "e2b060118e83a1a58ac75fa809c7c6c9687b9846e114c3f06d3b6d9e280fc976"
     },
     {
+      "path": "assets/r1590/ep1b09-boss-cyborg-chairman.glb",
+      "bytes": 809448,
+      "sha256": "ea407ad699bad1379b8d36fc1ad83e39d25fffedf646cc20d8c7ad5afd9daf8b"
+    },
+    {
       "path": "assets/r1590/l301-boss-fallen-knight.glb",
       "bytes": 1416392,
       "sha256": "1d0b40bb79d50e1c1c10d33282ed1c538ba1c53dff84ab895475b8f026eaa98b"
@@ -90589,8 +90594,8 @@
     },
     {
       "path": "boss3d-kinds-b.js",
-      "bytes": 2058,
-      "sha256": "16e22c1de096aed36788efb62302f09c29951b9fae94ad99cc2fc279fdddc214"
+      "bytes": 2416,
+      "sha256": "9d97d661388f1aba10cc9932cbdfbc0e2e940bf6fd657726c39c4da67164784f"
     },
     {
       "path": "boss3d-kinds-c.js",
@@ -94558,8 +94563,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18911,
-  "totalBytes": 2563283923,
+  "fileCount": 18912,
+  "totalBytes": 2564093729,
   "webHTMLSha256": "8e701c509f5387d4608f44fa0355b97528114ab192163328400a79c1fdc273ec",
   "largest": [
     {
