@@ -34753,6 +34753,26 @@
       "sha256": "1d0b40bb79d50e1c1c10d33282ed1c538ba1c53dff84ab895475b8f026eaa98b"
     },
     {
+      "path": "assets/r1600/lauren-3d.glb",
+      "bytes": 1334600,
+      "sha256": "b5d24c6395c615a690dd93ba0b8f2a626822863cc0fdeb8e8cef3fa1d257b6a3"
+    },
+    {
+      "path": "assets/r1600/lauren-motion.bin",
+      "bytes": 234568,
+      "sha256": "1f470f6a5439deebb7592426444c2247429097afc24de4a8208c41ce44c1a5e1"
+    },
+    {
+      "path": "assets/r1600/michaela-3d.glb",
+      "bytes": 1468932,
+      "sha256": "4648a877150e96ed882a7ec2d5176675137fcb2d55cf3e3fa0a54e643be767e6"
+    },
+    {
+      "path": "assets/r1600/michaela-motion.bin",
+      "bytes": 201856,
+      "sha256": "744002bbb8042b293108f18bbc50c1c07bb8efdb2bbb90ff4e9f7c622fe74598"
+    },
+    {
       "path": "assets/r1600/neon-3d.glb",
       "bytes": 1565124,
       "sha256": "eacb6722205f1ec5a90df483e1c71569a18427e713fcf048dd1d26377a5dea0c"
@@ -89689,8 +89709,8 @@
     },
     {
       "path": "fx-alpha-rules-r1369.js",
-      "bytes": 20138,
-      "sha256": "8217ec4137c72c736aef408bcf5b054889e54a1d0602f9c30048ce4337a044fc"
+      "bytes": 20344,
+      "sha256": "d7b28f973c93416124431c5c5db2b13d19ca943b21eebf7475e60cece3c63f82"
     },
     {
       "path": "fx-blood-r190.js",
@@ -89879,8 +89899,8 @@
     },
     {
       "path": "hero-fx-3d-r1336.js",
-      "bytes": 7220,
-      "sha256": "70f25eea1d5049bdd25283229c5e19369f68694de3030e8e8bf368a4efe4ba1d"
+      "bytes": 8962,
+      "sha256": "3e1662691095000ef79cd43ebf683d265fb3a8d3943db6a884fa10f0299b7ebe"
     },
     {
       "path": "hero-fx-r102.js",
@@ -89909,13 +89929,13 @@
     },
     {
       "path": "hero-look-r1600.js",
-      "bytes": 29591,
-      "sha256": "e329da3bddaa04abc4009e05f2117bb2d6f2159ad5db026a992fb367b4956dcc"
+      "bytes": 32647,
+      "sha256": "bc3fa25e23289d807e8f10f294a11a61be25127009ee70de366db246375f2f76"
     },
     {
       "path": "hero-motion-r1600.js",
-      "bytes": 20397,
-      "sha256": "74a2740837cfef8f580b5c4250e6f93e5b3f85cd48cb49b7df67dd58c2668209"
+      "bytes": 21203,
+      "sha256": "97957f632ec899e7d83956b34ea27ba0627054731f69e60e98c0413505e14d0c"
     },
     {
       "path": "hero-motion-r895.js",
@@ -89944,8 +89964,8 @@
     },
     {
       "path": "hero-rig-r1600.js",
-      "bytes": 60491,
-      "sha256": "e7f9d3f8ce761a1b07b5282fd65a352807a8d70db4ef763b53dce0797e1be589"
+      "bytes": 60907,
+      "sha256": "799970167ff1deeaf0c36b950414c01a63e6f12611786e9ba7e8e7cc77fe09cc"
     },
     {
       "path": "hero-row-r1106.js",
@@ -92408,8 +92428,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18481,
-  "totalBytes": 2510283216,
+  "fileCount": 18485,
+  "totalBytes": 2513529398,
   "webHTMLSha256": "fd90f7afb4da46819bfdda978338d8ea6f6f0a81c5bcd832dbf3b8b62d2540a7",
   "largest": [
     {

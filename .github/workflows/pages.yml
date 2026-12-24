@@ -1311,6 +1311,13 @@ jobs:
         run: node r96/qa/r1601/r1601-cpu-check.cjs
       - name: Check R1602 neon 3D body, spear sliding through both hands, front tabard and belt lamp
         run: node r96/qa/r1602/r1602-cpu-check.cjs
+      - name: Check R1603 michaela 3D body, one-handed heart wand casts, ponytail and swinging vials
+        run: node r96/qa/r1603/r1603-cpu-check.cjs
+      - name: Check R1604 lauren 3D body, wide lance arcs, long coat and gravity gauntlet
+        run: |
+          node r96/qa/r1604/r1604-cpu-check.cjs
+          # R1606 weapons stay in the hands of every rebuilt 3D hero through long frame gaps
+          node r96/qa/r1606/r1606-grip-cpu-check.cjs
       - name: Check R1580 hwando 3D body walks on its own ankles with the existing footwork (real GLB replay, no extra foot sliding)
         run: node r96/qa/r1580/r1580-walk-check.cjs
       - name: Check R1590 fallen angel knight new 3D shows by default with the one 2D/3D key, keeps 2D while loading and on slow devices, and hits in sync
