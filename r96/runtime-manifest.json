@@ -34789,8 +34789,8 @@
     },
     {
       "path": "assets/r1590/ep1a08-boss-stabilizer.glb",
-      "bytes": 1020500,
-      "sha256": "b5a33833a001e9e2278469026674c0165c8c9dec6e4d79dc176dbab78119102a"
+      "bytes": 1020848,
+      "sha256": "d43c49feea8eb73f00a6abd5c3963a4adbc90b19a2da894baccf5acdbd4ee390"
     },
     {
       "path": "assets/r1590/ep1a09-boss-syringe-wraith.glb",
@@ -93209,7 +93209,7 @@
     }
   ],
   "fileCount": 18641,
-  "totalBytes": 2539123622,
+  "totalBytes": 2539123970,
   "webHTMLSha256": "6e3dea910d707968883cba7259e91cab08a8d78eb5e7e640879f7ac5059a2a35",
   "largest": [
     {

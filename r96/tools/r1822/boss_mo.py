@@ -191,10 +191,10 @@ def slam(H,v):
         T=2.10;o=1.44;q=lambda **k:pz('S',**k);r=lambda **k:pz('SA',**k);segs=[(0,'S',VIS['S']),(.785,'SA',VIS['SA']),(o,'S',VIS['S'])]
         a=[(0,q()),(.10,q(x=.03,y=-.045,b=(-3,-2,-3),hd=0,R=(-112,-92),w=-72,L=(-88,-62),sk=-1)),
            (.24,q(x=-.05,y=-.015,b=(3,2,3),hd=0,R=(-24,50),w=62,L=(-66,-26),sk=1,fL=(-.34,.08,12))),
-           (.38,q(x=-.135,y=-.02,b=(8,5,8),hd=4,R=(100,190),w=238,L=(-38,8),sk=3,fL=(-.58,0,0))),
-           (.48,q(x=-.15,y=-.012,b=(8,5,8),hd=4,R=(105,196),w=247,L=(-30,18),sk=2,fL=(-.58,0,0),fR=(.14,.12,12))),
-           (.60,q(x=-.165,y=.004,b=(9,5,9),hd=4,R=(108,201),w=250,L=(-25,24),sk=2,fL=(-.58,0,0),fR=(.24,.22,16))),
-           (.715,q(x=-.175,y=.008,b=(10,6,10),hd=4,R=(112,206),w=256,L=(-22,28),sk=2,fL=(-.58,0,0),fR=(.26,.24,17))),
+           (.38,q(x=-.135,y=-.02,b=(8,5,8),hd=4,R=(113,196),w=240,L=(-38,8),sk=3,fL=(-.58,0,0))),
+           (.48,q(x=-.15,y=-.012,b=(8,5,8),hd=4,R=(121,203),w=250,L=(-30,18),sk=2,fL=(-.58,0,0),fR=(.14,.12,12))),
+           (.60,q(x=-.165,y=.004,b=(9,5,9),hd=4,R=(124,208),w=253,L=(-25,24),sk=2,fL=(-.58,0,0),fR=(.24,.22,16))),
+           (.715,q(x=-.175,y=.008,b=(10,6,10),hd=4,R=(126,212),w=258,L=(-22,28),sk=2,fL=(-.58,0,0),fR=(.26,.24,17))),
            (.785,q(x=.07,y=.005,b=(-5,0,6),hd=-2,R=(92,160),w=207,L=(-72,-40),sk=4,cy=26,fL=(-.58,.02,-18),fR=(.50,.13,12)))]
         b=[(.785,r(x=.02,y=.06,b=(4,4,9),hd=2,R=(90,142),w=190,L=(-108,-88),sk=5,cy=-26,fR=(.10,.12,12),fL=(SH,.02,-8))),
            (.825,r(x=.15,y=-.005,b=(-4,-2,0),hd=-2,R=(46,72),w=108,L=(-134,-116),sk=4,cy=-9,fR=(SH,0,2),fL=(SH,0,0))),
@@ -316,11 +316,15 @@ def wbend(v):
             a,b=(lL,lR) if v=='F' else (lR,lL);o[0].append(r(3+5*a,3*a,2*a));o[1].append(r(3*a,2*a,0));o[2].append(r(-1-3*b,-2*b,0));o[3].append(r(-5-5*b,-3*b,-2*b))
     for q in o.values():q[-1][1:]=q[0][1:]
     return {str(k):q for k,q in o.items()}
+TUCK=(30.,16.)      # 끈 두 마디를 몸 쪽으로 돌리는 각도
+STRAP=dict(atk1=((0,0),(.16,0),(.33,1),(.725,1),(.80,.3),(.95,0),(1.92,0)),atk2=((0,0),(.12,0),(.28,.9),(.715,.9),(.80,.3),(.95,0),(2.10,0)))
 def all_clips(K):
     K=KinG(K.C,[]);RIG[0]=K.R;H=Hum(K,dict(F=1,B=-1));out={};meta={}
     for v in 'SFB':
         for n,(dur,fn,m) in dict(idle=(TI,idle(H,v),{}),walk=(TW,walk9(H,v),dict(speed=VW))).items():
             c,x=bake1(K,dur,[(0,v,VIS[v])],fn,fps=15 if n=='idle' else 30);out[n+v]=c;meta[n+v]=dict(loop=True,vis=x['vis'],**m,**(dict(bend=wbend(v)) if n=='walk' else {}))
         for n,g in dict(atk1=atk1,atk2=slam,cast=cast,hit=hit,death=death).items():
-            dur,segs,fn,m=g(H,v);c,x=bake1(K,dur,segs,fn);out[n+v]=c;meta[n+v]=dict(**m,**x)
+            dur,segs,fn,m=g(H,v)
+            if v=='S' and n in STRAP:m={**m,'bend':{**m.get('bend',{}),'5':[[t,a*k,b*k] for t,k in STRAP[n] for a,b in (TUCK,)]}}
+            c,x=bake1(K,dur,segs,fn);out[n+v]=c;meta[n+v]=dict(**m,**x)
     return out,meta
