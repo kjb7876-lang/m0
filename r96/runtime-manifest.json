@@ -91944,8 +91944,8 @@
     },
     {
       "path": "hero-fx-3d-r1336.js",
-      "bytes": 14465,
-      "sha256": "c1c07763f915d81dc1482eb513c47c70f6879302c2a7bbd06d0a0460ff9ac1d3"
+      "bytes": 15075,
+      "sha256": "94ccf9e647236609db1908d3405f7b11451c9dcc4728ca376343e4ca681b3ddf"
     },
     {
       "path": "hero-fx-r102.js",
@@ -92284,8 +92284,8 @@
     },
     {
       "path": "hwando-ink-trace-r1034.js",
-      "bytes": 10849,
-      "sha256": "db562485e6e0b2b8ac7fe683e57f699a33279a2d9aaa1728f9fb045a132d2dfd"
+      "bytes": 11036,
+      "sha256": "5d5fa17b72cea9e8b54cc76c23f8dd79bab6467ca44f86ff0b520cc8840833bb"
     },
     {
       "path": "hwando-motion-r1581.js",
@@ -94544,7 +94544,7 @@
     }
   ],
   "fileCount": 18908,
-  "totalBytes": 2560735842,
+  "totalBytes": 2560736639,
   "webHTMLSha256": "8e701c509f5387d4608f44fa0355b97528114ab192163328400a79c1fdc273ec",
   "largest": [
     {

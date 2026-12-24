@@ -21,7 +21,7 @@
 // 끄기: localStorage storyworld.r1336.heroFx3d = off. API __STORYWORLD_HERO_FX3D_R1336__.
 (()=>{'use strict';
 if(window.__STORYWORLD_HERO_FX3D_R1336__)return;
-const REV='r1363-hero-fx-3d-3',KEY='storyworld.r1336.heroFx3d';
+const REV='r1363-hero-fx-3d-4',KEY='storyworld.r1336.heroFx3d';
 let on=true;try{on=localStorage.getItem(KEY)!=='off';}catch(_){}
 const SIGIL_BEHIND=/(?:barrier-sigil|\/r1027\/barrier|\/r1139\/ego\/shield)\.(?:webp|png)$/i; // R1787: EGO 방패는 R1302 가 '가장 큰 영웅 그림'으로 골라 3D 몸의 기준이 되던 것(어차피 숨겨지던 그림)
 const stats={settled:0,frames:0,named:0,steadied:0,lastSteady:0,removed:0,removedSigil:0,lastRemoved:0,lastHero:null,errors:0,lastError:null};
@@ -59,6 +59,9 @@ function sink(commands,hero){if(!hero||!Array.isArray(commands))return 0;let lin
   commands.forEach((c,i)=>{const o=c?.owner;if(o?.kind!=='effect'||o.r350||o.groundAligned||c.kind!=='image'&&c.kind!=='fill'&&c.kind!=='stroke'||/:tag:/.test(String(o.id)))return;
    for(const [j,b] of at)if(Math.abs(o.x-b.x)<STUCK&&Math.abs(o.y-b.y)<STUCK){if(i<j)c.owner={...o,groundAligned:true};else{c.owner={...o,x:b.x+.02,y:b.y+.02};c.spatialRole='body';}break;}});}
  return best.size;}
+// R2062: EGO W '월섬 회천'의 큰 먹 십자가(R1034, 영웅 자리 것)는 0.7초 동안 3D 몸 위에 겹쳐, 온몸을 도는 베기가 뿌옇게 묻혔다
+//  → 바닥에 눕힌 그림으로 내보내 몸 뒤에 보이게 한다. 화면 자리·크기·진하기는 그대로고, 분신 일곱의 십자가와 환도는 예전 그대로다.
+function lay(commands,hero){if(hero!=='ego'||!Array.isArray(commands))return 0;let n=0;for(const c of commands)if(c?.r1034Main&&c.owner&&c.owner.groundAligned!==true){c.owner={...c.owner,groundAligned:true};n++;}return n;}
 // R1603: 방어막처럼 몸 표지만 얻어 단 그림을 이펙트로 돌려놓는다(그림은 그대로 그려진다). 돌려놓은 수를 돌려준다.
 function settle(commands,hero){
  if(!hero||!Array.isArray(commands))return 0;let all=[];for(const c of commands)if(c?.kind==='image'&&c.owner?.kind==='hero'&&!c.owner.r350&&!c.owner.r945Clone&&!c.owner.r720Ally)all.push(c);all=mine(all);if(all.length<2)return 0;
@@ -98,7 +101,7 @@ function wrap(){try{
  if(!scene||typeof scene.render!=='function')return;
  const cur=scene.render;if(cur.__r1336fx||done.has(scene))return; // 바깥에 다른 감싸기가 서도 다시 감싸지 않는다(장면마다 한 번).
  if(!cur.__r1304)return; // R1302 가 먼저 감싼 뒤 그 바깥에 선다(R1302 는 __r1304 표지를 보고 다시 감싸지 않는다).
- const w=function(commands){if(on){try{stats.frames++;const hero=r1302();stats.lastHero=hero;settle(commands,hero);const n=filter(commands,hero);stats.lastRemoved=n;stats.removed+=n;stats.lastSteady=steady(commands,hero);stats.lastSunk=sink(commands,hero);}catch(e){stats.errors++;stats.lastError=String(e&&e.message||e);}}return cur.apply(this,arguments);};
+ const w=function(commands){if(on){try{stats.frames++;const hero=r1302();stats.lastHero=hero;settle(commands,hero);const n=filter(commands,hero);stats.lastRemoved=n;stats.removed+=n;stats.lastSteady=steady(commands,hero);stats.lastSunk=sink(commands,hero);stats.lastLaid=lay(commands,hero);}catch(e){stats.errors++;stats.lastError=String(e&&e.message||e);}}return cur.apply(this,arguments);};
  w.__r1304=true;w.__r1336fx=true;scene.render=w;done.add(scene);
 }catch(e){stats.errors++;stats.lastError=String(e&&e.message||e);}}
 setInterval(wrap,400);wrap();
