@@ -37709,8 +37709,8 @@
     },
     {
       "path": "assets/r1677/locker-dent.webp",
-      "bytes": 21968,
-      "sha256": "ec276e6f2a120c5b5081188f9c866bc287198a081cd307b44e50b0b74b5817df"
+      "bytes": 26064,
+      "sha256": "01726fa10cea35b48a80877aad17e087b33ce1fce3cd31a314dc144b969bd1b7"
     },
     {
       "path": "assets/r1677/lotus-cut.webp",
@@ -91454,8 +91454,8 @@
     },
     {
       "path": "dream-score-r1677-data.js",
-      "bytes": 22272,
-      "sha256": "976ce6bc96752226265ed92f70625c224571a5685547ab711a7c8efd089968ca"
+      "bytes": 22277,
+      "sha256": "7b4db482055486bcb3e5cacd334d6ce39ca8db705c00e1dbe6c90400af2afe6d"
     },
     {
       "path": "drive-buildings-r414.js",
@@ -94534,7 +94534,7 @@
     }
   ],
   "fileCount": 18906,
-  "totalBytes": 2558940736,
+  "totalBytes": 2558944837,
   "webHTMLSha256": "8e701c509f5387d4608f44fa0355b97528114ab192163328400a79c1fdc273ec",
   "largest": [
     {

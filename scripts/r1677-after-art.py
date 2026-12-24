@@ -523,19 +523,24 @@ def _():  # 수련 베기: 꽃이 줄기에서 떨어져 빛을 잃고 물 위�
 
 
 @make('locker-dent')
-def _():  # 사물함 두드리기: 문짝이 움푹 패고 한쪽 문이 튕겨 열려 덜컹거린다
-    im = pad(load('r126/props/locker'), 46)
-    o = 46
-    d = [(o + 116, 14), (o + 206, 14), (o + 206, 468), (o + 116, 468)]
+def _():  # 사물함 두드리기: 문짝이 움푹 패고 한쪽 문이 튕겨 열려 덜컹거린다 (비스듬히 선 사물함, R1688)
+    im = pad(load('r279/props/locker-left'), 60)
+    o = 60
+    d = [(o + 156, 52), (o + 238, 36), (o + 238, 431), (o + 156, 447)]
+    out = (56, 32)  # 문이 열려 나오는 쪽: 옆판의 깊이 방향
     m = poly(im.size, d, .4)
     hole = cut(flat(im.size, (17, 20, 18)), m)
-    wall = cut(flat(im.size, (40, 47, 41)), both(m, poly(im.size, [(o + 186, 0), (o + 220, 0), (o + 220, 480), (o + 186, 460)], 1.2)))
-    shelf = over(cut(flat(im.size, (62, 72, 62)), poly(im.size, [(o + 116, 120), (o + 206, 120), (o + 188, 108), (o + 116, 108)])), cut(flat(im.size, (92, 104, 90)), lines(im.size, [(o + 116, 120), (o + 206, 120)], 2.4)))
-    hook = cord(im.size, [(o + 150, 122), (o + 150, 142), (o + 158, 148), (o + 163, 140)], (120, 124, 116), 3)
-    leaf = dent(cut(im, m), [(o + 158, 250, 30, 52, 10, .9)])
-    leaf = tone(warp(leaf, d, [(o + 262, 34), (o + 206, 14), (o + 206, 468), (o + 262, 494)]), .72)
-    left = dent(im, [(o + 62, 190, 34, 46, -8, .95), (o + 50, 350, 26, 32, 14, .8)])
-    return over(left, hole, wall, shelf, hook, leaf)
+    deep = (-25, -15)  # 안쪽 벽이 보이는 깊이
+    wall = cut(flat(im.size, (38, 45, 39)), both(m, poly(im.size, [d[1], (d[1][0] + deep[0], d[1][1] - 6), (d[2][0] + deep[0], d[2][1] + deep[1]), d[2]], .8)))
+    floor = cut(flat(im.size, (30, 35, 31)), both(m, poly(im.size, [d[3], d[2], (d[2][0] + deep[0], d[2][1] + deep[1]), (d[3][0], d[3][1] + deep[1] - 6)], .8)))
+    a, b = (o + 156, 150), (o + 238, 134)
+    shelf = over(cut(flat(im.size, (60, 70, 60)), both(m, poly(im.size, [a, b, (b[0] + deep[0], b[1] + deep[1]), (a[0], a[1] + deep[1] - 5)]))), cut(flat(im.size, (92, 104, 90)), lines(im.size, [a, b], 2.4)))
+    hook = cord(im.size, [(o + 190, 146), (o + 190, 165), (o + 197, 171), (o + 202, 163)], (120, 124, 116), 3)
+    leaf = dent(cut(im, m), [(o + 196, 246, 25, 48, 8, .9)])
+    leaf = tone(warp(leaf, d, [(d[1][0] + out[0], d[1][1] + out[1]), d[1], d[2], (d[2][0] + out[0], d[2][1] + out[1])]), .74)
+    edge = cut(flat(im.size, (96, 100, 84)), lines(im.size, [(d[1][0] + out[0], d[1][1] + out[1]), (d[2][0] + out[0], d[2][1] + out[1])], 2.6))
+    left = dent(im, [(o + 108, 196, 26, 42, -8, .95), (o + 100, 352, 20, 28, 12, .8)])
+    return over(left, hole, wall, floor, shelf, hook, leaf, edge)
 
 
 # ── R-E·R-F·R-G ──
