@@ -8,13 +8,13 @@ R=Rig();M=Model()
 # ================= 뼈대 =================
 A_=R.add
 A_('root',V(0,0,0),V(0,.1,0));A_('hips',V(0,.56,-.30),V(0,.62,-.14),'root');A_('spine',V(0,.66,-.08),V(0,.72,.08),'hips');A_('chest',V(0,.74,.16),V(0,.80,.36),'spine');A_('head',V(0,.84,.44),V(0,.80,.82),'chest');A_('jaw',V(0,.80,.47),V(0,.77,.80),'head')
-AR={'R':(V(-.36,.78,.28),V(-.56,.585,.02),V(-.37,.475,.33)),'L':(V(.36,.76,.36),V(.45,.475,.49),V(.52,.455,.73))}
+AR={'R':(V(-.36,.78,.28),V(-.56,.585,.02),V(-.37,.475,.33)),'L':(V(.36,.76,.36),V(.53,.545,.52),V(.515,.665,.86))}
 CL={'R':((V(-.355,.50,.36),V(-.285,.505,.435),V(-.225,.455,.475),V(-.195,.385,.485)),(V(-.365,.455,.36),V(-.335,.395,.415),V(-.265,.365,.445),V(-.185,.375,.462))),
-    'L':((V(.525,0.475,.765),V(.550,0.535,.83),V(.585,0.565,.885),V(.62,0.545,.935)),(V(.525,0.435,.765),V(.55,0.395,.83),V(.59,0.390,.895),V(.635,0.435,.945)))}
+    'L':tuple(tuple(p+V(-.005,.215,.130) for p in c) for c in ((V(.525,0.475,.765),V(.550,0.545,.83),V(.585,0.585,.90),V(.62,0.555,.965)),(V(.525,0.435,.765),V(.55,0.385,.83),V(.59,0.375,.905),V(.635,0.425,.97))))}
 for s in 'RL':
     a,e,w=AR[s];A_('arm'+s,a,e,'chest');A_('fore'+s,e,w,'arm'+s);A_('hand'+s,w,w+nz(w-e)*.06,'fore'+s)
     for i,c in enumerate(CL[s]):A_(f'claw{s}{i}',c[0],c[-1],'hand'+s)
-LG={'R':(V(-.25,.52,-.28),V(-.325,.375,-.50),V(-.335,.150,-.80),V(-.345,0,-.76)),'L':(V(.24,.50,.10),V(.31,.335,.36),V(.20,.145,.235),V(.19,0,.38))}
+LG={'R':(V(-.25,.52,-.28),V(-.325,.375,-.50),V(-.335,.150,-.80),V(-.345,0,-.76)),'L':(V(.27,.50,.08),V(.40,.335,.33),V(.345,.145,.195),V(.365,0,.33))}
 for s in 'RL':
     h,k,a,t=LG[s];A_('thigh'+s,h,k,'hips');A_('shin'+s,k,a,'thigh'+s);A_('foot'+s,a,V(t[0],.03,t[2]),'shin'+s)
 MB={'mR':(V(-.36,.92,-.02),V(-.46,.76,-.12),V(-.50,.60,-.20),'spine'),'mL':(V(.36,.92,-.02),V(.46,.76,-.12),V(.50,.60,-.20),'spine'),'mT':(V(0,.86,-.36),V(0,.68,-.54),V(0,.50,-.68),'hips'),'mB':(V(0,1.17,.05),V(0,1.14,-.14),V(0,1.04,-.32),'chest'),'mF':(V(0,1.12,.42),V(0,1.06,.58),V(0,.96,.70),'head')}
@@ -78,7 +78,7 @@ def mwz(z,ch):
 nv,nu=25,28;P=np.zeros((nv,nu+1,3));O=np.zeros_like(P);wob=cv2.GaussianBlur(rs.normal(size=(nv,nu+1)).astype(np.float32),(0,0),1.1);wob/=np.abs(wob).max();wob[:,-1]=wob[:,0]
 for i,z in enumerate(np.linspace(-.665,.60,nv)):
     for j,a in enumerate(np.linspace(-np.pi,np.pi,nu+1)):P[i,j],O[i,j]=core(z,a,.014*wob[i,j]*(0<i<nv-1))
-P[:,-1]=P[:,0];M.add(P,lambda p,i,j:TW(p[2]),Paint('bk1'),O,True,1.35,'core');body_paint(M.parts[-1],ao=.34,fn=lambda c,q,n,H,W:c*(1+.55*smooth(np.clip((.80-q[...,1])/.30,0,1)))[...,None])   # 배 쪽 뿌리는 그늘에 묻히지 않게 조금 밝게
+P[:,-1]=P[:,0];M.add(P,lambda p,i,j:TW(p[2]),Paint('bk1'),O,True,1.35,'core');body_paint(M.parts[-1],ao=.34,fn=lambda c,q,n,H,W:c*(1+.80*smooth(np.clip((.86-q[...,1])/.26,0,1)))[...,None]*np.array([1.06,.98,.92],np.float32))   # 배 쪽 뿌리는 그늘에 묻히지 않게 조금 밝게
 # 옆구리 치마: 원화 이끼의 아래 가장자리(가지 끝)까지 몸에서 들뜬 겹
 GS,GF,GB=green(VS),green(VF),green(VB)
 for m_,c_,V_ in ((GS,(s_armR,s_armL,s_legR,s_legL,s_stA,s_stB,s_head),VS),(GF,(f_armR,f_armL,f_legR,f_legL,f_stA,f_stB,f_head),VF),(GB,(b_armR,b_armL,b_legR,b_legL,b_stA,b_stB),VB)):
@@ -98,7 +98,7 @@ def skirt(path,up,lean,reach,n,off,seed,rise=.05,g=1.):
             u=texpos(np.dstack([U,U[...,:1]]),H,W_);v=((np.arange(H)+.5)/H)[:,None,None];return np.clip(at_(VS.L['body'][0],u[...,0],u[...,1])*g*(.86+.22*v),0,255)
         p['paint']=Paint('bk1',fn=f,grain=0,ao=.45,top=.35)
 from proj import at as at_
-skirt([(1075,560),(1030,575),(940,570),(850,545),(760,590),(690,610),(610,585)],26,20,24,44,.050,1)
+skirt([(1075,540),(1030,550),(940,540),(850,512),(760,545),(690,560),(610,545)],24,14,15,44,.050,1)
 skirt([(640,610),(560,620),(500,690),(440,745),(370,790),(320,850)],22,10,24,30,.045,2,rise=.03)
 # 등줄기 가지 끝: 원화 윤곽을 그대로 세운 얇은 겹(가운데와 양옆)
 def ridge(path,lean,reach,n,aa,inn=9):
@@ -153,9 +153,9 @@ YEL=['fb','fc','fq','fs'];OLV=['fe','fi','fj','ft','fo'];ORG=['fl'];WHT=['fk'];D
 for i,(z,a,L,b,nm) in enumerate(((.26,.50,.34,-.24,YEL),(.22,-.52,.34,-.24,YEL),(.10,.22,.36,-.33,ORG),(.06,-.24,.36,-.33,YEL),(-.08,.62,.34,-.26,OLV),(-.10,-.64,.34,-.26,YEL),(-.18,.12,.36,-.33,YEL),(-.22,-.34,.34,-.30,OLV),(-.26,.44,.34,-.30,YEL),(-.34,-.06,.34,-.31,ORG))):
     drape(z,a,L,b,.070,.046,nm,.95,lift=.075,droop=.02)
 for q in (-1,1):
-    for i,(z,a,L,dz,nm) in enumerate(((.34,.92,.22,.00,YEL),(.22,.98,.24,-.05,ORG),(.08,.96,.25,-.08,YEL),(-.06,1.00,.26,-.12,OLV),(-.20,.98,.28,-.17,ORG),(-.34,.92,.28,-.20,OLV),(-.46,.86,.26,-.19,YEL))):
+    for i,(z,a,L,dz,nm) in enumerate(((.34,.80,.17,.00,YEL),(.20,.84,.17,-.05,ORG),(.04,.82,.18,-.07,YEL),(-.12,.86,.19,-.10,OLV),(-.27,.84,.21,-.14,ORG),(-.42,.84,.24,-.18,YEL))):
         drape(z+.015*rs.normal(),q*(a+.04*rs.normal()),L*(.95+.12*rs.rand()),dz,.060,.044,nm,.95,lift=.060+.03*(i%2),droop=.05)
-    for i,(z,a,L,dz) in enumerate(((.16,.62,.27,-.03),(.04,.70,.28,-.08),(.28,.66,.24,.02))):drape(z,q*a,L,dz,.075,.046,(YEL,ORG,YEL)[i],.98,lift=.11,droop=.04)   # 어깨 갈기: 앞뒤에서 옆으로 뻗어 보인다
+    for i,(z,a,L,dz) in enumerate(((.16,.60,.23,-.03),(.02,.64,.23,-.08),(.28,.62,.22,.02))):drape(z,q*a,L,dz,.075,.046,(YEL,ORG,YEL)[i],.98,lift=.13,droop=.02)   # 어깨 갈기: 앞뒤에서 옆으로 뻗어 보인다
 for i,a in enumerate(np.linspace(-1.05,1.05,6)):drape(-.48-.02*(i%2),a,.27+.04*(i%2),-.17,.040+.014*(i%2),.044,(YEL,OLV,ORG)[i%3],.90,lift=.06,droop=.07)
 # ================= 등 그루터기 =================
 def cutface(o,H,W,hm,wm,r):
@@ -188,7 +188,7 @@ for i,z in enumerate(HZ):
         c=abs(u);y=MY[i]+(TY[i]-MY[i])*(1-c**1.7)**.85+.010*(j%2)*(0<j<nu-1)*(1-i/len(HZ));P[i,j]=V(math.copysign(HWd[i]*c**.80,u),y,z+.030*(1-c)*(i<len(HZ)-1));O[i,j]=V(u*1.2,.9*(1-c)+.1,.45)
 M.add(P,{'head':1.},P_proj(P,O,1.32,.8),O,tag='beak',dens=2.3)
 P=np.zeros((len(HZ),nu,3));O=np.zeros_like(P)
-gap=np.interp(HZ,[.44,.52,.60,.70,.80,.825],[.022,.034,.034,.022,.010,.004])
+gap=np.interp(HZ,[.44,.52,.60,.70,.80,.825],[.030,.050,.056,.046,.026,.014])
 for i,z in enumerate(HZ):
     for j,u in enumerate(uu):c=abs(u);P[i,j]=V(math.copysign(HWd[i]*c**.75*.97,u),(MY[i]-gap[i])+(BY[i]-(MY[i]-gap[i]))*(1-c**1.8)**.8,z);O[i,j]=V(u*1.2,-.8*(1-c)-.1,.35)
 M.add(P,{'jaw':1.},P_proj(P,O,1.06,.0),O,tag='jaw',dens=1.8)
@@ -209,9 +209,14 @@ def slit(o,H,W,hm,wm,r):
 for q in (-1,1):   # 부리를 따라 벌어진 불빛 틈과 실눈
     n=11;P=np.zeros((n,5,3));O=np.zeros_like(P)
     for i,z in enumerate(np.linspace(.515,.790,n)):
-        t=i/(n-1);hw=np.interp(z,HZ,HWd);my=np.interp(z,HZ,MY);h=.024*math.sin(math.pi*min(1,t*1.02+.02))**.7*(1.05-.35*t)+.001;yc=my+.016+.012*(1-t)
+        t=i/(n-1);hw=np.interp(z,HZ,HWd);my=np.interp(z,HZ,MY);h=.030*math.sin(math.pi*min(1,t*1.02+.02))**.7*(1.05-.35*t)+.001;yc=my+.016+.012*(1-t)
         for j,e in enumerate((-1,-.5,0,.5,1)):y=yc+e*h;c=max(.05,1-((y-my)/max(.02,np.interp(z,HZ,TY)-my))**1.15)**(1/1.7)if y>my else 1.;P[i,j]=V(q*(hw*c**.8+.007),y,z+.030*(1-c)+.003);O[i,j]=V(q,.25,.45)
     M.add(P,{'head':1.},Paint('horn',fn=slit,grain=0,ao=0.,top=0.),O,tag='eye',dens=2.6)
+for q in (-1,1):   # 윗입술을 따라 난 뾰족한 이
+    for z,l in ((.535,.050),(.590,.062),(.645,.060),(.700,.050),(.750,.040)):
+        hw=np.interp(z,HZ,HWd);my=np.interp(z,HZ,MY);tube(M,[V(q*hw*.95,my+.014,z),V(q*(hw*.97+.004),my-l*.45,z+.004),V(q*(hw*.93+.002),my-l,z+.010)],[.015,.011,.002],lambda t:{'head':1.},Paint('cut',len_=.2,wid=.1,around=1,grain=.05,ao=.2,gain=1.0,tint=(1.0,.86,.62)),nu=5,nv=4,tag='tooth')
+for p in M.parts:      # 머리 전체를 넓고 길게
+    if p['tag'] in ('beak','jaw','mouth','eye','tooth'):Q=np.array(p['P'],float);Q[...,0]*=1.30;Q[...,2]=.44+(Q[...,2]-.44)*1.26;Q[...,1]=.86+(Q[...,1]-.86)*1.16;p['P']=Q
 for p in M.parts:
     if p['tag']=='stump':GRP.setdefault('stA' if p['P'][:,:,0].mean()<0 else 'stB',[]).append(p)
 # 목과 턱 밑으로 감기는 뿌리

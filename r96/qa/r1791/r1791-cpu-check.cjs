@@ -72,4 +72,9 @@ for(const src of [ART,'r409:o:1']){const w=world({room:home()}),D=w.win.__STORYW
  const tri=j.meshes.flatMap(m=>m.primitives).reduce((s,p)=>s+j.accessors[p.indices].count/3,0);ok(tri<=30000,'삼각형 '+tri);ok(j.materials.every(m=>(m.alphaMode||'OPAQUE')==='OPAQUE'),'투명 조각 없음');
  const nodes=j.skins[0].joints.length;for(const a of j.animations)ok(new Set(a.channels.filter(c=>c.target.path==='rotation').map(c=>c.target.node)).size>=nodes-1,'모든 뼈에 값 '+a.name);
  const out=cp.execFileSync(process.execPath,[ROOT+'/r96/qa/r1339/stretch-check.mjs',RT+GLB],{encoding:'utf8'}),g=k=>Number(out.match(new RegExp(k.replace('.','\\.')+'=\\s*([\\d.]+)'))[1]);ok(g('slab%')<=.6&&g('p99.9')<=.05&&g('gap')<=.02,'늘어남 '+out.trim());}
+// ④ 2차 심사 지적: 한 손을 가슴 높이로 내밀고, 주둥이가 길고, 앞발이 뒤에서도 보이게 바깥에 있고, 칠 때 얼굴은 뒤에 두고 팔만 뻗는다
+{const {pathToFileURL}=require('url'),{MeshoptDecoder}=await import(pathToFileURL(RT+'vendor/three/examples/jsm/libs/meshopt_decoder.module.js').href);await MeshoptDecoder.ready;const M=await require('../r1792/skin.cjs').open(fs.readFileSync(RT+GLB),MeshoptDecoder),P=M.pose('Idle',0),A=M.pose('Attack',.5);
+ const hi=(Q,a,g)=>Math.max(...Q.filter(g).map(p=>p[a])),snout=Q=>hi(Q,2,p=>Math.abs(p[0])<.13&&p[1]>.45),H=hi(P,1,()=>true);
+ const hand=hi(P,2,p=>p[0]>.42&&p[1]>H*.33);ok(hand>.88,'가슴 높이로 내민 손 '+hand.toFixed(2));ok(snout(P)>.72,'긴 주둥이 '+snout(P).toFixed(2));const foot=Math.min(...P.filter(p=>p[1]<.06&&p[2]>.2).map(p=>p[0]));ok(foot>.14,'앞발이 바깥에 '+foot.toFixed(2));
+ const claw=hi(A,2,p=>p[0]<-.05);ok(claw>1.1,'집게가 닿음 '+claw.toFixed(2));ok(snout(A)<.58,'칠 때 얼굴은 뒤에 '+snout(A).toFixed(2));ok(claw-snout(A)>.6,'팔이 얼굴보다 멀리 '+(claw-snout(A)).toFixed(2));}
 console.log('R1791 cpu-check PASS',n);})().catch(e=>{console.error('FAIL after',n,e.message);process.exit(1);});

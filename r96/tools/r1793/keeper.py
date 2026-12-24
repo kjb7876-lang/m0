@@ -5,9 +5,9 @@ from swt import SW,WID,S as AS,F as AF,B as AB
 from proj import View,orth,fit,texpos
 rs=np.random.RandomState(1793);R=Rig();M=Model();A_=R.add
 # ================= 뼈대 =================
-A_('root',V(0,0,0),V(0,.1,0));A_('hips',V(0,.52,.10),V(0,.52,.30),'root');A_('head',V(0,.58,.24),V(0,.58,.66),'hips');A_('abd',V(0,.62,.02),V(0,.74,-.32),'hips');A_('abd1',V(0,.74,-.36),V(0,.74,-.76),'abd')
-for s,k in (('R',-1),('L',1)):A_('fang'+s,V(k*.068,.575,.60),V(k*.03,.37,.68),'head')
-LG={1:(V(.15,.475,.42),V(.33,.700,.56),V(.455,.44,.74),V(.51,0,.86)),2:(V(.20,.475,.25),V(.50,.745,.31),V(.735,.47,.39),V(.86,0,.44)),3:(V(.20,.465,.06),V(.545,.735,-.07),V(.80,.47,-.17),V(.90,0,-.24)),4:(V(.16,.455,-.10),V(.40,.700,-.42),V(.52,.43,-.62),V(.56,0,-.76))}
+A_('root',V(0,0,0),V(0,.1,0));A_('hips',V(0,.52,.10),V(0,.52,.30),'root');A_('head',V(0,.58,.24),V(0,.58,.79),'hips');A_('abd',V(0,.62,.02),V(0,.74,-.32),'hips');A_('abd1',V(0,.74,-.36),V(0,.74,-.76),'abd')
+for s,k in (('R',-1),('L',1)):A_('fang'+s,V(k*.068,.575,.735),V(k*.03,.37,.815),'head')
+LG={1:(V(.17,.475,.47),V(.43,.800,.64),V(.625,.475,.90),V(.745,0,1.06)),2:(V(.20,.475,.25),V(.55,.830,.33),V(.82,.51,.42),V(.965,0,.49)),3:(V(.20,.465,.06),V(.59,.820,-.09),V(.88,.51,-.20),V(1.01,0,-.29)),4:(V(.16,.455,-.10),V(.44,.780,-.46),V(.62,.47,-.71),V(.72,0,-.90))}
 SX={'R':-1,'L':1};MR=lambda p,s:p*V(SX[s],1,1)
 for i in LG:
     for s in 'RL':
@@ -41,28 +41,28 @@ d[:,-1]=d[:,0];d[0]=d[0].mean();d[-1]=d[-1].mean();P=P+N0*d[...,None]
 W_ab=lambda p,i,j:ramp(-p[2],[(.18,'abd'),(.62,'abd1')])
 M.add(P,W_ab,Paint('leg1'),N0,True,1.7,'abd',nb=.55);M.parts[-1]['paint']=orth(M.parts[-1],VA,'abd',TA,ao=.26,top=.25,g=1.06)
 # ================= 머리 등딱지 =================
-HZ=[.03,.10,.20,.28,.36,.46,.55,.62,.665];HY=[.795,.800,.785,.765,.735,.690,.645,.605,.570];HW=[.10,.19,.262,.295,.300,.262,.205,.140,.060]
+HZ=[.03,.11,.23,.335,.445,.570,.670,.752,.800];HY=[.795,.800,.785,.765,.735,.690,.645,.605,.570];HW=[.10,.19,.262,.295,.300,.262,.205,.140,.060]
 nv,nu=17,11;P=np.zeros((nv,nu,3));O=np.zeros_like(P);zz=np.linspace(HZ[0],HZ[-1],nv)
 for i,z in enumerate(zz):
-    y,w=np.interp(z,HZ,HY),np.interp(z,HZ,HW);st=.030*(((z-.03)/.16)%1.)          # 기와처럼 겹친 판 네 줄
+    y,w=np.interp(z,HZ,HY),np.interp(z,HZ,HW);st=.030*(((z-.03)/.193)%1.)          # 기와처럼 겹친 판 네 줄
     for j,u in enumerate(np.linspace(-1,1,nu)):
         e=abs(u);jag=(.062 if i%2==0 else -.012) if e>.99 else 0;x=u*(w+jag);P[i,j]=V(x,y-.36*w*e**2.2-(.030 if e>.99 else 0)+st*(1-e*.6),z+(.020 if e>.99 and i%2==0 else 0));O[i,j]=nz(V(u*.9,1,.45))
 i0=len(M.parts);M.add(P,{'head':1.},Paint('leg1'),O,False,1.55,'shell',nb=.35)
 # 등딱지 밑의 머리 몸
-loft(M,[(V(0,.585,.690),.004,.004,X,Y),(V(0,.590,.665),.075,.050,X,Y),(V(0,.60,.60),.120,.070,X,Y),(V(0,.615,.46),.175,.085,X,Y),(V(0,.62,.30),.20,.10,X,Y),(V(0,.62,.12),.16,.10,X,Y)],{'head':1.},Paint('leg1'),nu=12,nv=11,tag='skull',dens=.9)
+loft(M,[(V(0,.585,.825),.004,.004,X,Y),(V(0,.590,.800),.075,.050,X,Y),(V(0,.60,.735),.120,.070,X,Y),(V(0,.615,.59),.175,.085,X,Y),(V(0,.62,.40),.20,.10,X,Y),(V(0,.62,.14),.16,.10,X,Y)],{'head':1.},Paint('leg1'),nu=12,nv=11,tag='skull',dens=.9)
 T=fit(M.parts[i0:i0+1],VW,'head')
 for p in M.parts[i0:]:p['paint']=orth(p,VW,'head',T,ao=.55,top=.3,g=1.30 if p['tag']=='shell' else .85)
 # 눈 여덟: 이마 앞 가장자리를 따라
 for s,k in (('R',-1),('L',1)):
-    for x,z,r in ((.028,.632,.025),(.070,.605,.028),(.114,.564,.026),(.156,.512,.021)):
+    for x,z,r in ((.028,.765,.027),(.070,.738,.030),(.114,.692,.028),(.156,.636,.023)):
         y=np.interp(z,HZ,HY)-.36*np.interp(z,HZ,HW)*(x/np.interp(z,HZ,HW))**2.2+.012;c=V(k*x,y,z);a=np.linspace(0,np.pi,5);b=np.linspace(0,2*np.pi,7);n=nz(V(k*x*2.2,.55,1.));E1=nz(np.cross(Y,n));E2=np.cross(n,E1)
         Q=np.array([[c+r*(math.cos(t)*n+math.sin(t)*(math.cos(q)*E1+math.sin(q)*E2)) for q in b] for t in a]);M.add(Q,{'head':1.},Paint('eye',fn=lambda o,H,W,hm,wm,rr:np.stack([np.interp(np.linspace(0,1,H),[0,.22,.5,1],c_) for c_ in ((236,176,70,30),(200,84,22,10),(255,236,120,50))],-1)[:,None].repeat(W,1).astype(np.float32),grain=0,ao=.1,top=0),Q-c,True,1.6,'eye')
 # 송곳니와 아래턱
 for s,k in (('R',-1),('L',1)):
-    pts=[V(k*.070,.600,.585),V(k*.082,.560,.640),V(k*.080,.480,.690),V(k*.052,.405,.700),V(k*.026,.355,.680)];tube(M,pts,[.036,.046,.042,.026,.004],{'fang'+s:1.} if 0 else (lambda t,s=s:{'fang'+s:1.}),Paint('fang',len_=.26,wid=.09,around=1,grain=0,ao=.45,top=.15,gain=.95),nu=8,nv=10,up=Z,tag='fang',dens=1.5)
-tube(M,[V(0,.600,.655),V(0,.550,.690),V(0,.505,.690)],[.030,.022,.003],lambda t:{'head':1.},Paint('fang',len_=.2,wid=.06,around=1,grain=0,ao=.4),nu=6,nv=5,up=Z,tag='beak')
+    pts=[V(k*.070,.600,.720),V(k*.082,.560,.775),V(k*.080,.480,.825),V(k*.052,.405,.835),V(k*.026,.355,.815)];tube(M,pts,[.036,.046,.042,.026,.004],{'fang'+s:1.} if 0 else (lambda t,s=s:{'fang'+s:1.}),Paint('fang',len_=.26,wid=.09,around=1,grain=0,ao=.45,top=.15,gain=.95),nu=8,nv=10,up=Z,tag='fang',dens=1.5)
+tube(M,[V(0,.600,.790),V(0,.550,.825),V(0,.505,.825)],[.030,.022,.003],lambda t:{'head':1.},Paint('fang',len_=.2,wid=.06,around=1,grain=0,ao=.4),nu=6,nv=5,up=Z,tag='beak')
 # ================= 몸통과 배 밑 가시 =================
-i0=len(M.parts);loft(M,[(V(0,.545,.575),.06,.045,X,Y),(V(0,.525,.50),.150,.095,X,Y),(V(0,.505,.34),.205,.135,X,Y),(V(0,.495,.12),.225,.150,X,Y),(V(0,.490,-.10),.215,.150,X,Y),(V(0,.480,-.28),.15,.12,X,Y),(V(0,.48,-.40),.05,.05,X,Y)],lambda t:{'hips':1.},Paint('leg1'),nu=16,nv=15,disp=lambda t,v:1+.05*np.sin(t*5+v*9)+.03*np.sin(t*11),tag='body',dens=1.)
+i0=len(M.parts);loft(M,[(V(0,.545,.690),.06,.045,X,Y),(V(0,.525,.60),.150,.095,X,Y),(V(0,.505,.38),.205,.135,X,Y),(V(0,.495,.12),.225,.150,X,Y),(V(0,.490,-.10),.215,.150,X,Y),(V(0,.480,-.28),.15,.12,X,Y),(V(0,.48,-.40),.05,.05,X,Y)],lambda t:{'hips':1.},Paint('leg1'),nu=16,nv=15,disp=lambda t,v:1+.05*np.sin(t*5+v*9)+.03*np.sin(t*11),tag='body',dens=1.)
 T=fit(M.parts[i0:],VW,'under')
 for p in M.parts[i0:]:p['paint']=orth(p,VW,'under',T,ao=.55,top=.3,g=1.55)
 for i,(x,z,l) in enumerate([(k*x,z,l) for k in (-1,1) for x,z,l in ((.10,.52,.085),(.165,.42,.10),(.195,.25,.09),(.19,.06,.10),(.165,-.14,.10),(.09,-.30,.09))]+[(0,-.36,.10),(0,.10,.07)]):

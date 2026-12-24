@@ -37569,8 +37569,8 @@
     },
     {
       "path": "assets/r1791/dist00-root-tracker.glb",
-      "bytes": 628664,
-      "sha256": "c2661b1817e4ddbaba72ad0a5c80b87b77493c2e7980c6b653cdf018cbe4dc0b"
+      "bytes": 636960,
+      "sha256": "b9256bf889fcaa5b2cbaeefa558426f8e2671ae2d9272a9cf72a9b6cc0c83f2e"
     },
     {
       "path": "assets/r1792/dist01-ash-moth.glb",
@@ -37579,8 +37579,8 @@
     },
     {
       "path": "assets/r1793/dist01-violet-eggkeeper.glb",
-      "bytes": 319568,
-      "sha256": "63d6e2a08a2cff48c422e5a067dff8dd2f5cad6be258a3d2bf411b8e06da60f1"
+      "bytes": 325128,
+      "sha256": "875c1df31aa392a2fb26d2c9d635581bcda3b5b22b4142f49ec1e82ecbacdee2"
     },
     {
       "path": "assets/r184/s06/index.json",
@@ -92414,7 +92414,7 @@
     }
   ],
   "fileCount": 18482,
-  "totalBytes": 2508705924,
+  "totalBytes": 2508719780,
   "webHTMLSha256": "fd90f7afb4da46819bfdda978338d8ea6f6f0a81c5bcd832dbf3b8b62d2540a7",
   "largest": [
     {

@@ -55,6 +55,8 @@ const M=await require('../r1792/skin.cjs').open(b,MeshoptDecoder);
 const range=(clip,f,n=20)=>{let v=[];for(let i=0;i<=n;i++)v.push(f(M.pose(clip,dur[clip]*i/n)));return v;},mm=(P,a,g=()=>true)=>{let lo=1e9,hi=-1e9;for(const p of P)if(g(p)){lo=Math.min(lo,p[a]);hi=Math.max(hi,p[a]);}return [lo,hi];};
 const rest=M.pose('Idle',0),H=mm(rest,1)[1]-mm(rest,1)[0];ok(H>1&&H<1.4,'키 '+H.toFixed(2));
 {const w=mm(rest,0);near(w[0],-w[1],'왼오른 대칭',.06);ok((w[1]-w[0])/H>1.3&&(w[1]-w[0])/H<1.9,'폭/키 '+((w[1]-w[0])/H).toFixed(2));}
+// 2차 심사 지적: 옆에서 머리가 다리에 묻히지 않게 앞으로 나오고, 앞다리는 벌어지고, 무릎은 높다
+{const hd=mm(rest,2,p=>Math.abs(p[0])<.2&&p[1]>.3)[1],ft=rest.filter(p=>p[1]<.05&&p[2]>.7).map(p=>Math.abs(p[0])),kn=mm(rest,1,p=>Math.abs(p[0])>.45)[1];ok(hd>.84,'머리가 앞으로 나옴 '+hd.toFixed(2));ok(ft.length>0&&Math.min(...ft)>.68,'앞발이 바깥에 '+Math.min(...ft).toFixed(2));ok(kn>.89,'무릎이 높음 '+kn.toFixed(2));}
 for(const c of ['Idle','Walk','Attack','Hit'])for(const lo of range(c,P=>mm(P,1)[0]))ok(lo>-.03&&lo<.03,'디딘 발이 바닥에 '+c+' '+lo.toFixed(3));
 {const lo=range('Death',P=>mm(P,1)[0]);ok(Math.min(...lo)>-.05,'죽을 때 바닥을 뚫지 않음 '+Math.min(...lo).toFixed(3));ok(mm(M.pose('Death',dur.Death*.99),1)[1]<H*.85,'주저앉음 '+(mm(M.pose('Death',dur.Death*.99),1)[1]/H).toFixed(2));}
 {const z=range('Attack',P=>mm(P,2)[1]),y=range('Attack',P=>mm(P,1,p=>p[2]>.55)[1]);const k=z.indexOf(Math.max(...z));ok(k>=10&&k<=12,'앞다리가 가장 앞에 닿는 순간 '+k/20);ok(z[10]-z[0]>.4,'앞으로 내지름 '+(z[10]-z[0]).toFixed(2));ok(Math.max(...y.slice(5,10))>H*1.05,'앞다리를 등보다 높이 듦 '+Math.max(...y.slice(5,10)).toFixed(2));ok(y[10]<H*.75,'닿을 때는 내려와 있음 '+y[10].toFixed(2));}
