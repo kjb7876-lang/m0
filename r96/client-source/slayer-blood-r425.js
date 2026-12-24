@@ -36,6 +36,8 @@ const lowFx=()=>!!(typeof settings!=='undefined'&&settings?.lowFx);
 let warmed=false;function warm(){const S=SP();if(!S?.warm)return;warmed=true;try{S.warm(BLOOD,['spark','slashwide','glow','slashline','cross','flare','flame','spike']);S.warm(DEEP,['petal','slashwide','glow','smoke','orb','cross']);}catch(e){fail(e);}}
 const live=()=>{try{return typeof liveEnemies==='function'?liveEnemies():(room?.enemies||[]).filter(e=>e.hp>0);}catch(_){return [];}};
 const coolK=()=>{let f=1;try{f*=+window.__STORYWORLD_PROGRESSION_R62__?.factors?.()?.cooldown||1;}catch(_){}try{const U=window.__STORYWORLD_UPGRADES_R169__,pr=U?.inspect?.()?.prefs;if(pr&&pr.square&&pr.boost!==false&&solo())f*=+U.ratios?.()?.cool||1;}catch(_){}return f>0&&f<=1.5?f:1;};
+// 원천 기술의 'warning' 신호를 삼키는 곳(이 파일의 R, R585 의 E, R1812 의 W)은 그 신호에 걸리던 R62·R169 재사용 대기 단축도 같이 잃는다 → 같은 식으로 여기서 건다
+const cool=slot=>{try{const k=HERO+':'+slot,rd=player.storyWER?.ready,at=Number(rd?.[k]),now=typeof time==='number'?time:T(),f=coolK();if(rd&&Number.isFinite(at)&&at>now&&f!==1)rd[k]=now+Math.max(.35,(at-now)*f);}catch(e){fail(e);}};
 const seeLine=(a,b)=>{try{return typeof clearLine!=='function'||clearLine(a,b);}catch(_){return true;}};
 const ego=()=>{try{return !!window.__STORYWORLD_EGO151__?.inspect?.()?.state?.active;}catch(_){return false;}};
 const dmgOK=e=>{try{return typeof damageable3==='function'?damageable3(e):e.hp>0;}catch(_){return e?.hp>0;}};
@@ -104,7 +106,7 @@ function qTick(dtGuess){if(!Q)return;const t=T(),age=t-Q.t0;let rm=null;try{rm=r
   const uu=Q.stopU??u,cx=Q.x+Math.cos(Q.angle)*8.5*uu,cy=Q.y+Math.sin(Q.angle)*8.5*uu;if(Q.fx){Q.fx.x=cx;Q.fx.y=cy;}
   for(const e of live())if(!Q.hit.has(e)&&dist(e,{x:cx,y:cy})<=1.0+(e.radius||.3)){Q.hit.add(e);if(deal(e,Q.power*.9,'q-tornado',Q)){stats.qHits++;bleeds.set(e,{next:t+.8,left:5,amt:Q.power*.07,room:Q.room});blood('blood-splash',e.x,e.y,{k:.9,z:AH()*.5});}}
   if(u>=1||Q.stopU!=null&&t-Q.ft>.95)Q=null;}}
-function bleedTick(){if(!bleeds.size)return;const t=T();let rmB=null;try{rmB=room;}catch(_){}for(const [e,b] of bleeds){if(!(e.hp>0)||(b.room&&b.room!==rmB)){bleeds.delete(e);continue;}if(t>=b.next){b.next=t+.8;b.left--;deal(e,b.amt,'q-bleed');blood('blood-splash',e.x,e.y,{k:.55,z:AH()*.35});stats.bleedTicks++;if(b.left<=0)bleeds.delete(e);}}}
+function bleedTick(){if(!bleeds.size)return;const t=T();let rmB=null;try{rmB=room;}catch(_){}for(const [e,b] of bleeds){if(!(e.hp>0)||(b.room&&b.room!==rmB)){bleeds.delete(e);continue;}if(t>=b.next){b.next=t+.8;b.left--;const go=()=>{deal(e,b.amt,'q-bleed');blood('blood-splash',e.x,e.y,{k:.55,z:AH()*.35});},C=window.__STORYWORLD_COOP_SIM_R62__;/* R1814 협동: 피를 낸 사람의 몸으로 */b.who?.coopIdR62&&typeof C?.withPlayer==='function'?C.withPlayer(b.who,go):go();stats.bleedTicks++;if(b.left<=0)bleeds.delete(e);}}}
 // ---------------------------------------------------------------- 그림
 function drawCrosses(){const S=SP();if(!R||!S?.draw||typeof project!=='function')return;const age=T()-R.t0;if(age>1.0)return;const H=AH();
  const grow=Math.min(1,age/.35),fade=age<.55?1:Math.max(0,1-(age-.55)/.45);
@@ -173,7 +175,7 @@ function flip(rec,st){const age=T()-Q.t0;if(age>.32)return;if(Math.floor(age/.05
 // ---------------------------------------------------------------- 연결
 if(typeof fx==='function'){const base=fx;fx=function(type,x,y,opt){
  try{const o=opt||{};if(on&&solo()&&!ego()&&type==='storySourceSkill'&&o.storyWER&&o.sourceHero===HERO&&o.sourceSlot==='r'&&!o.r139SamongUlt&&isHero()){
-   if(o.castId!=null&&!castsR.includes(o.castId)&&o.stage!=='hit'){castsR.push(o.castId);if(castsR.length>16)castsR.shift();/* R1812: 엔진은 한 번 쓸 때 release 를 일곱 번쯤 보낸다. 바로 앞 번호만 기억하면 두 시전이 겹칠 때 번갈아 새 R 로 세어 여러 번 터졌다 */startR(player.x,player.y,o.castId);/* 'warning' 신호를 삼키므로 R62·R169 재사용 대기 단축을 여기서 같은 식으로 */try{const k=HERO+':r',rd=player.storyWER?.ready,at=Number(rd?.[k]),now=typeof time==='number'?time:T(),f=coolK();if(rd&&Number.isFinite(at)&&at>now&&f!==1)rd[k]=now+Math.max(.35,(at-now)*f);}catch(e){fail(e);}}return null;/* 옛 R 그림(73a 원천·R366 회오리·R209 칼자국)은 띄우지 않는다 */}}catch(e){fail(e);}
+   if(o.castId!=null&&!castsR.includes(o.castId)&&o.stage!=='hit'){castsR.push(o.castId);if(castsR.length>16)castsR.shift();/* R1812: 엔진은 한 번 쓸 때 release 를 일곱 번쯤 보낸다. 바로 앞 번호만 기억하면 두 시전이 겹칠 때 번갈아 새 R 로 세어 여러 번 터졌다 */startR(player.x,player.y,o.castId);cool('r');}return null;/* 옛 R 그림(73a 원천·R366 회오리·R209 칼자국)은 띄우지 않는다 */}}catch(e){fail(e);}
  return base.apply(this,arguments);};}
 if(typeof hitEnemy==='function'){const base=hitEnemy;hitEnemy=function(e,amount,source,...a){
  if(on&&solo()&&!ego()&&source&&source.storyWER&&source.sourceHero===HERO&&source.sourceSlot==='r'&&!source.r425&&typeof player==='object'&&player?.hero===HERO){stats.rBlocked++;return false;}/* 옛 R 7회 둘레 베기 피해 → 십자가 폭발로 대신 */
@@ -194,7 +196,7 @@ if(typeof drawHero==='function'){const base=drawHero;drawHero=function(...a){con
  if(on&&R&&!R.waves)try{scope({id:'r425:crosses',kind:'effect',x:R.x,y:R.y,groundAligned:false},()=>{ctx.save();try{drawCrosses();}finally{ctx.restore();}});}catch(e){fail(e);}
  return r;};}
 window.__STORYWORLD_SLAYER_BLOOD_R425__=Object.freeze({revision:REV,on:()=>on,auraOn:()=>auraOn(),
- strike:(e,amount,tag,cast)=>deal(e,amount,tag,cast),bleed:(e,amt)=>{const b=bleeds.get(e);if(!b||b.amt*b.left<=amt*5)bleeds.set(e,{next:T()+.8,left:5,amt,room:typeof room==='object'?room:null});},
+ strike:(e,amount,tag,cast)=>deal(e,amount,tag,cast),cool,bleed:(e,amt,who)=>{const b=bleeds.get(e);if(!b||b.amt*b.left<=amt*5)bleeds.set(e,{next:T()+.8,left:5,amt,who,room:typeof room==='object'?room:null});},
  state:()=>({R:R&&{age:+(T()-R.t0).toFixed(2),burst:R.burst,waves:!!R.waves,aura:auraOn(),auraLeft:+(R.auraEnd-T()).toFixed(2)},Q:Q&&{age:+(T()-Q.t0).toFixed(2),angle:Q.angle,launched:Q.launched,hits:Q.hit.size},bleeding:bleeds.size}),
  inspect:()=>({revision:REV,on,stats:{...stats},lastError,browser:false,GPU:false}),
  set:v=>{on=v!==false;if(!on){R=null;Q=null;bleeds.clear();}try{localStorage.setItem(KEY,JSON.stringify({on}));}catch(_){}return on;}});

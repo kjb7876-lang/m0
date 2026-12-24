@@ -38103,6 +38103,16 @@
       "sha256": "4891202430ee27b8547850cb06d4802755ea273b99f8596ad28879bd5a44dfa5"
     },
     {
+      "path": "assets/r1814/slayer-w-slash-a.webp",
+      "bytes": 299678,
+      "sha256": "5bf0290cde2883ab725ba4c0871ad098ec5cd76febe7ad9d6906cb58d60ceafa"
+    },
+    {
+      "path": "assets/r1814/slayer-w-slash-b.webp",
+      "bytes": 309830,
+      "sha256": "7a118b1f6b8432bdd6a61ac802ac2f07b038864bd43100fa008500a626a55134"
+    },
+    {
       "path": "assets/r184/s06/index.json",
       "bytes": 1505,
       "sha256": "988094b1920595ccde0273028fed3fe60ba5dd8430fb06fcdc944bfd41c4fe53"
@@ -90969,8 +90979,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6597694,
-      "sha256": "c5db8a30e94228e0a36c7565b8f206906d3797b8a98b6d65eb227e8c9a5c16ef"
+      "bytes": 6597837,
+      "sha256": "34f191a91d44f39fc92b6dc5d1cdf5641c21228ac6a42a3ce97a3d5fb2677ecc"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -92514,8 +92524,8 @@
     },
     {
       "path": "slayer-blood-r425.js",
-      "bytes": 28665,
-      "sha256": "052532cc5e81acf9fceaf1e868fc186518ef95af7272c73eb95d975f23b93e82"
+      "bytes": 29009,
+      "sha256": "e93a4d39595a46305b0669ea416a81409b33f8d7d6d3d7037b7238af074eba72"
     },
     {
       "path": "slayer-dots-r1379.js",
@@ -92524,8 +92534,8 @@
     },
     {
       "path": "slayer-r-tornado-r366.js",
-      "bytes": 7945,
-      "sha256": "a75d3a3fe3059cc57f5df20f8176cf47fdcb0f93c8053bd1bcc87e5f3c601b9e"
+      "bytes": 8112,
+      "sha256": "e87ac782db1fa7bfba16ec42f9aaa293e10dd0ecc7c6ccec7522e8b0eac76522"
     },
     {
       "path": "slayer-r351.js",
@@ -92534,13 +92544,13 @@
     },
     {
       "path": "slayer-sheets-r585.js",
-      "bytes": 19633,
-      "sha256": "ed2b0e649239770cd49db598dc0c0d6656e8e8a3a4c8f670734241083a438396"
+      "bytes": 19764,
+      "sha256": "fbdfc4d84bb49f7148faf2c311b5ee76ee53dfc2acc8617306265960c8004dbc"
     },
     {
       "path": "slayer-waves-r1812.js",
-      "bytes": 20119,
-      "sha256": "53ef4a9856f94d995777805d26f171357d68fe0372658769d490ae2dfe40fce8"
+      "bytes": 25386,
+      "sha256": "efc943995a93c057e93668932c747f25983d3edd9f8d5c5953f479828c81c2ac"
     },
     {
       "path": "sloth-throw-r1258.js",
@@ -92849,8 +92859,8 @@
     },
     {
       "path": "tower-full3d-r1487.js",
-      "bytes": 136596,
-      "sha256": "9e06be877baab73bf310671f87dc36d607a04de034d3cf27f25534370a459d0c"
+      "bytes": 136801,
+      "sha256": "e5d67e2d3a193ba00dd328a522e883fe18730caa98b3684125bec6103a31a69f"
     },
     {
       "path": "tower-hero-model-r1509.js",
@@ -92869,8 +92879,8 @@
     },
     {
       "path": "tower-slayer-r1813.js",
-      "bytes": 17558,
-      "sha256": "a1b6e7f98b51ab4bd049fdfac3413c289d1e1ef105f8df7e8ee043f331ac85c5"
+      "bytes": 17957,
+      "sha256": "266061037758d881951a80828a5f0b9c863c4527eea839c9249a41698aa4a916"
     },
     {
       "path": "tower-summon-r1489.js",
@@ -93153,9 +93163,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18630,
-  "totalBytes": 2524735783,
-  "webHTMLSha256": "c5db8a30e94228e0a36c7565b8f206906d3797b8a98b6d65eb227e8c9a5c16ef",
+  "fileCount": 18632,
+  "totalBytes": 2525351947,
+  "webHTMLSha256": "34f191a91d44f39fc92b6dc5d1cdf5641c21228ac6a42a3ce97a3d5fb2677ecc",
   "largest": [
     {
       "path": "index.html",
