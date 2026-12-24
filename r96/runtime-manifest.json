@@ -34794,8 +34794,8 @@
     },
     {
       "path": "assets/r1590/ep1b01-boss-gate72.glb",
-      "bytes": 1041712,
-      "sha256": "4154c2cc238bc42a044fdba566574f178aaef0c330ebf1b459ffa193791c773e"
+      "bytes": 1041184,
+      "sha256": "07012d1b9b9849477f2d22141a10341506098a4e876b9e967e92f632c2064caf"
     },
     {
       "path": "assets/r1590/ep1b02-boss-sloth-man.glb",
@@ -34814,13 +34814,13 @@
     },
     {
       "path": "assets/r1590/ep1b03-boss-leviathan.glb",
-      "bytes": 1020672,
-      "sha256": "d7161a35b4851a46275e7d11c058ca06dbac4dcfaf809de3236339709bc36f07"
+      "bytes": 1020564,
+      "sha256": "546ae001597bf4cd736a11102a52fc7afb054052deaed6ffa8e1dbd3dafd7caa"
     },
     {
       "path": "assets/r1590/ep1b04-boss-beelzebub.glb",
-      "bytes": 1287988,
-      "sha256": "993b84d97dc3870fc3fd9071b39af1fdec285031474961f550448c04f1bfb9a0"
+      "bytes": 1287912,
+      "sha256": "d6260b78d66499031bd622c928ac0cb864fe4568f620390ba8552b83479299b3"
     },
     {
       "path": "assets/r1590/ep1b04-boss-kitchen-overseer.glb",
@@ -96764,7 +96764,7 @@
     }
   ],
   "fileCount": 19352,
-  "totalBytes": 2634639107,
+  "totalBytes": 2634638395,
   "webHTMLSha256": "7e1c465dec636a1a7457bd61a1b77d8b62e476ac1787c32b7a39163fc52a27e8",
   "largest": [
     {
