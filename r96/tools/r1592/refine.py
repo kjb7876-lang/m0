@@ -24,7 +24,7 @@ def hand(v,a,l,n,names,W):
     if q>1:z=np.bincount(k.ravel());z[0]=0;o=k==z.argmax()
     r=np.zeros(l.shape,bool);r[y0:y1,x0:x1]=o;return r
 def run(v):
-    a=art(v);n,l=labels(v);l=l.copy();H={}
+    a=art(v,True);n,l=labels(v);l=l.copy();H={}
     for h in SKIN[v]:H[h]=hand(v,a,l,h,n,None)
     for h,P in HAND.get(v,{}).items():H[h]=poly(P,l.shape)
     # 손과 신발 자리를 비우고 이웃 조각으로 메운다

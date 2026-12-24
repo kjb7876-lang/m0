@@ -96,10 +96,10 @@ FP=dict(  # 뻗은 손바닥(앞 공격 5번째 칸)
  bootR=[([(375,880),(345,950)],8)],bootL=[([(605,860),(645,945)],8)],
 )
 SRC=dict(S=('lucifer-unmasked-first-angel_concept_r1.png',None,1024,1),F=('walk_down4_r1.png',1,512,2),B=('walk_up4_r1.png',1,512,2),P=('atk_side6_r1.png',4,512,2),BR=('atk_up6_r1.png',3,512,2),FP=('atk_down6_r1.png',4,512,2));SEED=dict(S=S,F=F,B=B,P=P,BR=BR,FP=FP)
-def art(v):
+def art(v,raw=False):
     f,c,s,u=SRC[v];a=load(A+f,c,s,u)
-    if u>1:a[...,:3]=np.clip(a[...,:3]+.75*(a[...,:3]-cv2.GaussianBlur(a[...,:3],(0,0),1.5)),0,255)   # 두 배로 키운 칸 그림은 콘셉트 원화만큼 또렷하게 세운다
+    if u>1 and not raw:a[...,:3]=np.clip(a[...,:3]+.75*(a[...,:3]-cv2.GaussianBlur(a[...,:3],(0,0),1.5)),0,255)   # 두 배로 키운 칸 그림은 콘셉트 원화만큼 또렷하게 세운다. 조각을 나눌 때는 세우지 않은 그림(raw)을 쓴다
     return a
 def labels(v):z=np.load(OUT+f'/{v}_lab.npz');return [str(x) for x in z['n']],z['l']
 if __name__=='__main__':
-    for v in (sys.argv[1:] or SRC):a=art(v);n,l=split(a,SEED[v]);l=tidy(l,len(n));np.savez_compressed(OUT+f'/{v}_lab.npz',l=l,n=np.array(n));print(v,paint(a,l,OUT+f'/{v}.jpg',n,parts=SEED[v]))
+    for v in (sys.argv[1:] or SRC):a=art(v,True);n,l=split(a,SEED[v]);l=tidy(l,len(n));np.savez_compressed(OUT+f'/{v}_lab.npz',l=l,n=np.array(n));print(v,paint(a,l,OUT+f'/{v}.jpg',n,parts=SEED[v]))

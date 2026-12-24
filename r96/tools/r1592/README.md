@@ -7,7 +7,7 @@
 ```bash
 export R1592_ART=<원화 폴더>     # SW-2D-R1395_003_* 그림 7장(콘셉트 1024, 걷기·공격 512 칸 시트)
 export R1592_OUT=<결과 폴더>
-python3 parts.py && python3 refine.py                          # 원화를 몸 조각 번호 그림으로 나누기(약 2분, CPU)
+python3 parts.py && python3 refine.py                          # 원화를 몸 조각 번호 그림으로 나누기(약 10초, CPU)
 python3 lucifer.py                                             # 조각 다듬기 약 1분(처음 한 번, 네 갈래로 나눠 돌림) + 모델 12초, 결과 $R1592_OUT/out/lucifer.glb
 npx gltf-transform webp    $R1592_OUT/out/lucifer.glb $R1592_OUT/k1.glb --quality 92
 npx gltf-transform meshopt $R1592_OUT/k1.glb          $R1592_OUT/ep1a11-boss-lucifer.glb
