@@ -488,6 +488,20 @@ def pond(size=POND):
     return K.ripple(size, [STILL])
 
 
+@make('gold-cut')
+def _():  # 금기둥 베기: 비스듬히 잘린 윗동이 미끄러져 바닥에 기댄다
+    im = pad(load('r1206/props/goldpillar'), 112)
+    o = 112
+    a, b, c = (o + 4, 196), (o + 44, 176), (o + 84, 128)
+    side = poly(im.size, [(-4, -4), (im.width, -4), (im.width, 110), c, b, a, (-4, 200)], .4)
+    top, base = cut(im, side), without(im, side)
+    cutface = [(o + 6, 197), (o + 44, 178), (o + 80, 132), (o + 42, 150)]
+    f = face(im.size, [cutface[0], cutface[3]], (38, -19), (.93, .73, .30), 5, .06)
+    shine = cut(flat(im.size, (255, 232, 160)), lines(im.size, cutface + cutface[:1], 1.3))
+    plate = cut(over(flat(im.size, (232, 184, 78)), f), poly(im.size, cutface, .4))
+    return tidy(over(base, plate, shine, move(top, 62, 140, 27, (o + 44, 100))), 60)
+
+
 @make('lotus')
 def _():  # 수련(쓰기 전): 뿌리가 허공에 뜨지 않게 검은 물 위에 띄운다
     im = Image.new('RGBA', POND, (0, 0, 0, 0))
