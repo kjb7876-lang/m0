@@ -43,6 +43,13 @@ EXTRA['r1410:ruinCore']='3d';// R1799 중독의 폐허핵 새 3D
 EXTRA['r1410:sentryAngel']='3d';// R1800 거짓천국 근위천사 새 3D
 EXTRA['r1410:sealHeap']='3d';// R1801 일흔두 번째 인장 잔류체 새 3D
 EXTRA['r1410:signalOrb']='3d';// R1802 검은 실의 외부 신호 새 3D
+EXTRA['r1410:namelessDread']='3d';// R2001 이름 없던 공포 새 3D
+EXTRA['r1410:moldSack']='3d';// R2002 곰팡이와 오물 봉투 새 3D
+EXTRA['r1410:movingTrash']='3d';// R2003 살아 움직이는 쓰레기들 새 3D
+EXTRA['r1410:envyHusk']='3d';// R2004 질투로 얼룩진 망령 새 3D
+EXTRA['r1410:serpentUmbra']='3d';// R2005 긴 뱀의 그림자 새 3D
+EXTRA['r1410:lamentShroud']='3d';// R2006 추녀의 한탄 새 3D
+EXTRA['r1410:gourmetScrap']='3d';// R2007 버려진 최고급 식재료 새 3D
 const TABLE=Object.assign({},EXTRA,typeof base.table89==='function'?base.table89():{},SUPERSEDE);
 const HAS3D=new Set(Object.keys(TABLE).filter(k=>TABLE[k]==='3d').map(k=>k.split(':')[0]));
 const zone=()=>{try{return typeof room==='object'&&room?String(room.id||''):'';}catch(_){return '';}};
