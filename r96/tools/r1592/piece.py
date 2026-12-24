@@ -33,7 +33,7 @@ def quilt(a,ok,fill,b=26,step=11,src=None,near=.0016,seed=0):
         c=c+near*((gy-yy)**2+(gx-xx)**2);c=np.where(V,c,1e12);mn=c.min();q=np.argwhere(c<=mn*1.06+4.);py,px=q[rs.randint(len(q))];P_=I0[py:py+b,px:px+b]
         m=todo[yy:yy+b,xx:xx+b];K=known[yy:yy+b,xx:xx+b]&fill[yy:yy+b,xx:xx+b];al=np.where(m,1.,np.where(K,w0*.6,0.))[...,None].astype(np.float32);ed=cv2.GaussianBlur(M,(0,0),2.2)[...,None]*M[...,None]*0;im[yy:yy+b,xx:xx+b]=T*(1-al)+P_*al+ed;known[yy:yy+b,xx:xx+b]|=m;todo[yy:yy+b,xx:xx+b]=False
     return im
-def make(a,own,PX=323.,under=(),caps=(),hole=None,R=60,D=.08,dark=.55,fade=22,back=.03,grow=1.9,ink=.55,pad=3,A=None,B=None,hard=None,maxl=130.,sat0=.85,desat=.35,name='',open=0,clean=None,fillp=(),drop=(),away=None,rimw=1.,add=(),ucopy=(),q=0,qsrc=(),qrim=2,seam=(),keep=()):
+def make(a,own,PX=323.,under=(),caps=(),hole=None,R=60,D=.08,dark=.55,fade=22,back=.03,grow=1.9,ink=.55,pad=3,A=None,B=None,hard=None,maxl=130.,sat0=.85,desat=.35,name='',open=0,clean=None,fillp=(),drop=(),away=None,rimw=1.,add=(),ucopy=(),q=0,qsrc=(),qrim=2,seam=(),keep=(),inner=0):
     """a 원화(RGBA float), own 제 자리(bool). under 밑에 더 깔 다각형, caps 관절 속살 원(x,y,r), hole 비워 메울 자리"""
     H,W=own.shape;a0=a;a=a.copy();solid=a[...,3]>200
     if clean is not None:own=own&~clean(a)
@@ -62,6 +62,7 @@ def make(a,own,PX=323.,under=(),caps=(),hole=None,R=60,D=.08,dark=.55,fade=22,ba
     for P in under:U=np.maximum(U,poly(dense(P),(H,W)))
     for x,y,r in caps:t=np.linspace(0,2*np.pi,72,endpoint=False);U=np.maximum(U,poly(np.stack([x+r*np.cos(t),y+r*np.sin(t)],1),(H,W)))
     fill=(U>.02)&(o<.6)
+    if inner:fill|=out&(U>.5)      # 밑에 깐 속과 맞닿은 둘레에는 먹선을 남기지 않는다(조각 안에 점선처럼 보인다)
     if hole is not None:fill|=hole&(np.maximum(o,U)>=0)
     if fill.any():
         ys,xs=np.where(fill);q=70;y0,y1,x0,x1=max(ys.min()-q,0),min(ys.max()+q+1,H),max(xs.min()-q,0),min(xs.max()+q+1,W);s=a[y0:y1,x0:x1,:3].copy();f=fill[y0:y1,x0:x1];ok=own[y0:y1,x0:x1]&solid[y0:y1,x0:x1]&~f;h_,w_=ok.shape;e,i=edt(~ok,return_indices=True);yy,xx=np.mgrid[0:h_,0:w_];best=None

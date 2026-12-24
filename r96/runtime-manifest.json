@@ -34734,8 +34734,8 @@
     },
     {
       "path": "assets/r1590/dist01-boss-violet-angel.glb",
-      "bytes": 1149388,
-      "sha256": "bdb3e217cee70970591b492e9379e8d982614bfa4146d738e51558c4fe5bc0d0"
+      "bytes": 1142016,
+      "sha256": "43391bc17cf4b1c4a208fbbdc8348f3a514cccef2aac7f2d23e1618f15166385"
     },
     {
       "path": "assets/r1590/dist02-boss-swamplord.glb",
@@ -91904,7 +91904,7 @@
     }
   ],
   "fileCount": 18380,
-  "totalBytes": 2500061880,
+  "totalBytes": 2500054508,
   "webHTMLSha256": "8197d20cf852041d76ce7f85a6ffdb5d0640a1ec94295786e63ba581ffaaae88",
   "largest": [
     {
