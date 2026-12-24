@@ -221,7 +221,7 @@ function install(){if(installed||typeof tick!=='function')return;installed=true;
  {const base=tick;tick=function(dt,...a){let p=null;try{p=before(dt);}catch(e){fail(e);}const out=base.call(this,dt,...a);try{after(dt,p);}catch(e){fail(e);}return out;};}
  pursue();arm();}
 function plan(st,m,e,goal,dt,h){const q=m.q,t=T(),d=hyp(e,h),sp=spellOn(st,e,t);
- if(sp){if(sp.kind==='hold')return{stay:true};if(d>1.6){const f=m.i*1.05,g={x:sp.x+Math.cos(f)*1.05,y:sp.y+Math.sin(f)*1.05},to=isBlocked(g.x,g.y,.3,st.r)?sp:g;if(hyp(e,to)>.45)return{goal:{x:to.x,y:to.y},k:1.6};/* 잠깐 서두르는 걸음(돌진 아님) */look(e,sp);return{stay:true};}}
+ if(sp){if(sp.kind==='hold')return{stay:true};if(d>1.6){const f=m.i*1.05,g={x:sp.x+Math.cos(f)*1.05,y:sp.y+Math.sin(f)*1.05},to=isBlocked(g.x,g.y,.3,st.r)||!sees(e,g,st.r)?sp:g;/* 제 자리가 보일 때까지는 장치로 걷는다: 벽에 바짝 붙은 자리는 엔진 길 찾기가 길을 못 내 벽만 밀었다 */if(hyp(e,to)>.45)return{goal:{x:to.x,y:to.y},k:1.6};/* 잠깐 서두르는 걸음(돌진 아님) */look(e,sp);return{stay:true};}}
  if(!q.awake||posted(st,m,h,t)){/* 잠든 대형·지키는 자리: 선 자리에서 바라본다. 도는 원만 천천히 돈다 */
   if(!q.placed)return{stay:true};if(m.hx!==undefined&&(e.homeX!==m.hx||e.homeY!==m.hy)&&fin(e.homeX+e.homeY)){m.x=m.hx=e.homeX;m.y=m.hy=e.homeY;}/* 엔진이 제자리를 옮겼으면(벽 겹침 등) 그 자리를 받아들인다 */
   if(m.role==='orbit'&&!q.awake&&!st.calm&&d<=13&&e.speed>0){const f=Math.atan2(m.y-q.y,m.x-q.x)+st.spin*.55,R=Math.hypot(m.x-q.x,m.y-q.y),p={x:q.x+Math.cos(f)*R,y:q.y+Math.sin(f)*R};if(hyp(e,{x:m.x,y:m.y})<.5&&!isBlocked(p.x,p.y,body(e),st.r)){m.x=p.x;m.y=p.y;}if(hyp(e,m)>.12)return{goal:{x:m.x,y:m.y},k:.7};}

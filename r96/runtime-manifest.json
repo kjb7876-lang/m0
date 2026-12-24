@@ -92329,8 +92329,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6598589,
-      "sha256": "36be2abe1b335763e9bf75bb07ad079088eda88e08cc3a0bb8ac65da1e86072a"
+      "bytes": 6598544,
+      "sha256": "8d97da5b53e9a40e064577b906daf92cb575acc1192823411c0a09db59fb90ea"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -93163,11 +93163,6 @@
       "sha256": "2034efe32ec563c9a56b208aed88e475331b33123724e7e06e6593c172a1fa65"
     },
     {
-      "path": "path-fair-r1686.js",
-      "bytes": 2526,
-      "sha256": "4df7652dc6ec77a3b16216a27653b61303860a46f696b31b88b105c0c24dd03a"
-    },
-    {
       "path": "perf-groups-r266.js",
       "bytes": 7114,
       "sha256": "f251142337290b172c401fc1cd6b1dee2ee39d7be3901fda846f3524d7b9d887"
@@ -93354,8 +93349,8 @@
     },
     {
       "path": "press-pattern-r1672.js",
-      "bytes": 40782,
-      "sha256": "ef3a561305c01091e3067311ddf83b86789f33757e12bfbd343082a464221b78"
+      "bytes": 40943,
+      "sha256": "717138f9225f600234883571625ef77959735f671dcd230149e29a663f4e0a6f"
     },
     {
       "path": "projectile-sheets-r912.js",
@@ -94553,9 +94548,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18910,
-  "totalBytes": 2557989103,
-  "webHTMLSha256": "36be2abe1b335763e9bf75bb07ad079088eda88e08cc3a0bb8ac65da1e86072a",
+  "fileCount": 18909,
+  "totalBytes": 2557986693,
+  "webHTMLSha256": "8d97da5b53e9a40e064577b906daf92cb575acc1192823411c0a09db59fb90ea",
   "largest": [
     {
       "path": "index.html",
