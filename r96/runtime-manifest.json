@@ -38658,6 +38658,11 @@
       "sha256": "36316103d3a3950c637b87826d8a538e5a1fb4582ee66e37ac40c22c7015504e"
     },
     {
+      "path": "assets/r2018/ep1b06b-old-toy-yoyo.glb",
+      "bytes": 304568,
+      "sha256": "e00cceaa963ac7dc11a3ce702e9ee9acd6c7d3bd0782a3ef7245f5209edc5181"
+    },
+    {
       "path": "assets/r207/organic/cliff_contact_shadow_01.png",
       "bytes": 29809,
       "sha256": "d737b8ff7559f696bc7335cd1a5347d01a6c3d62c006bd20277a75dd12a294ac"
@@ -91439,8 +91444,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 75015,
-      "sha256": "0d22b070d1773a3866020516831612af781fee061c1345eb3d8b2cf2dd8aeefe"
+      "bytes": 75165,
+      "sha256": "8878fa92cf7aeeeaa39d3e89856129649bba8f4bb2eb7ad9d25e64c31d26c75b"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -91759,8 +91764,8 @@
     },
     {
       "path": "mob3d-master-r1396.js",
-      "bytes": 25683,
-      "sha256": "bb145a3378d65c1896af587fac2b8face5b5718e3476707949fef0df1a66da1c"
+      "bytes": 25751,
+      "sha256": "55fba74c5118090175473d7bb04751d997f43853a9512d842c663d3d7ee8aa81"
     },
     {
       "path": "mobile-bonus-r286.js",
@@ -93348,8 +93353,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18669,
-  "totalBytes": 2542892527,
+  "fileCount": 18670,
+  "totalBytes": 2543197313,
   "webHTMLSha256": "8277ebb5fb8a7a0e22caad6475dea0bff37fbd8b5834b89fec2c4384585028e5",
   "largest": [
     {
