@@ -8,8 +8,8 @@ ok('배포 사본·목록 해시가 원본과 같다',run.toString('utf8')===src
 ok('pages.yml 이 이 검사를 돌린다',fs.readFileSync(path.join(R,'..','.github','workflows','pages.yml'),'utf8').includes('r96/qa/r2167/r2167-cpu-check.cjs'));
 const fn=/bool r89Behind\(vec3 n,vec3 p,vec4 f\)\{([^}]*)\}/.exec(src),dither=/const DITHER=`([\s\S]*?)`;/.exec(src)[1];
 ok('뒤쪽 벽 판정 함수가 있다',!!fn);
-ok('투시가 그 판정을 쓴다(영웅은 옆면이면 언제나, 윗면이면 지운 자리에 바닥이 없을 때만)',/if\(r89Behind\(r89WorldNormal,r89WorldPos,f\)&&\(i>0\|\|r89WorldNormal\.y<\.5\|\|!r89OnFloor\(r89g\)\)\)continue;/.test(dither));
-const packed=/r89Focus\.value\[i\]\.set\(f\.x\*scale,bufH-f\.y\*scale,f\.depth,([^)]*)\)/.exec(src);ok('배우 자리(x-y)를 셰이더에 넘긴다',packed&&packed[1]==='f.side',packed&&packed[1]);
+ok('투시가 그 판정을 쓴다(영웅은 옆면이면 언제나, 윗면이면 지운 자리에 바닥이 없을 때만)',/if\(r89Behind\(r89WorldNormal,r89WorldPos,vec4\(f\.xyz,r89Side\[i\]\)\)&&\(i>0\|\|r89WorldNormal\.y<\.5\|\|!r89OnFloor\(r89g\)\)\)continue;/.test(dither));
+ok('배우 자리(x-y)를 따로 넘기고, 원래 넘기던 초점 값(넷째 칸 0)은 그대로 둔다',src.includes('f.depth,0);U.r89Side.value[i]=f.side;')&&/uniform float r89Side\[/.test(src));
 ok('영웅과 적 모두 자리를 담는다',(src.match(/side:e\.x-e\.y/g)||[]).length===2);
 if(fn){const js=fn[1].replace(/\bfloat\b/g,'let'),B=new Function('n','p','f',js),at=(x,y)=>({z:(x+y)/2,w:x-y}),Z={x:0,y:0,z:1},X={x:1,y:0,z:0},T={x:0,y:1,z:0},P=(x,h,z)=>({x,y:h,z});
  // 실제로 구멍이 난 자리: murder04 (79.5,46.2) 뒤쪽 벽 앞면 y=46.12, (7.85,6.4) 옆 모서리에서 시작하는 벽 앞면 y=6.12
