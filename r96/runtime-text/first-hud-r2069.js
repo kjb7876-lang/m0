@@ -37,12 +37,13 @@ const css=[
  // ── 아래 띠 ──
  [PC+'footer',`background:linear-gradient(rgba(${DK},0),rgba(${DK},.7) 34%,rgba(${DK},.94) 78%)!important;border:0!important;box-shadow:none!important;transition:opacity .7s ease`],
  [PC+'#heroCard','align-items:center!important;flex:1 1 0!important;width:auto!important;min-width:284px'],[PC+'#heroStats','flex:0 0 205px!important'],[PC+'.hotbar','flex:none'],[PC+'.footRight','flex:1 1 0!important;min-width:182px!important;max-width:none!important;margin:0!important;align-items:flex-end!important'],[PC+'.footRight #upgradeBtn','min-width:182px'],
- [PC+'#heroStats','position:relative;overflow:visible'],
+ [PC+'#heroStats','position:relative;top:3px;overflow:visible'],
  [PC+'#heroName',`font:700 15px/17px ${SERIF}!important;color:#f1e4c8!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis`],
  [PC+'#heroStats>.r93-orbs','margin:3px 0 5px!important'],
  [PC+'#heroStats>#xpText','position:absolute!important;left:0;right:0;bottom:7px;margin:0!important;font-size:11px!important;line-height:13px;white-space:nowrap;text-shadow:0 0 4px #000,0 0 4px #000;pointer-events:none'],
  [PC+'#heroStats>.bar.xp','height:3px!important;margin:0!important;border:0!important;background:rgba(147,124,84,.28)!important'],[PC+'#heroStats>.bar.xp i','background:#d6ad67!important'],
- [PC+'#hpBandR1440',`position:absolute!important;left:142px;top:32px;width:76px;margin:0!important;white-space:normal!important;text-align:left!important;font:700 11.5px/15px ${SERIF}!important;text-shadow:0 0 5px #000`],
+ // R2170: 구슬 오른쪽 자리는 자아 회복도(R2100)가 쓴다 → 받는 피해는 이름 위 한 줄로. 아래 띠 안에 들도록 상태 상자를 3px 내린다
+ [PC+'#hpBandR1440',`position:absolute!important;left:0;bottom:100%;margin:0!important;white-space:nowrap!important;text-align:left!important;font:700 11.5px/13px ${SERIF}!important;text-shadow:0 0 5px #000`],
  [PC+'.r93-orb b','font-size:11px!important;letter-spacing:-.02em'],
  [PC+'#r376Pf .glow','bottom:0!important'],
  [PC+'.skill kbd,'+PC+'#story-wer-controls.r160-bar .skill kbd','font-size:11px!important;line-height:12px;color:#b7a788!important'],[PC+'.skill .label','font-size:11px!important;line-height:13px;letter-spacing:-.03em;white-space:nowrap'],

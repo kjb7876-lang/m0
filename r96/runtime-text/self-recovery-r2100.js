@@ -126,7 +126,7 @@ function watch(){const r=G(()=>room,null);if(!r||!Array.isArray(r.enemies))retur
 const DIR='./assets/r2100/',SHEET=DIR+'self-shard8.webp',ABS=DIR+'self-absorb10.webp',ICON=DIR+'self-shard-icon.webp',$id=id=>document.getElementById(id);
 const REC3='.r2100-rec:not(#r2100x):not(#r2100y):not(#r2100z):not(#r2100w)';
 function css(){if($id('r2100Css'))return;const s=document.createElement('style');s.id='r2100Css';s.textContent=
- '#r2100Chip{margin-left:auto;width:68px;flex:0 0 68px;text-align:center;font:400 10px/1.35 "Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:#cfc7b4;pointer-events:none;text-shadow:0 0 3px #000,0 1px 2px #000;white-space:nowrap}'
+ '#r2100Chip{margin-left:auto;width:68px;flex:0 0 68px;text-align:center;font:400 11px/1.25 "Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:#cfc7b4;pointer-events:none;text-shadow:0 0 3px #000,0 1px 2px #000;white-space:nowrap}'
  +'#r2100Chip>span{display:block}#r2100Chip b{display:block;font:600 16px/1.25 "Nanum Myeongjo","Noto Serif KR",serif;color:#f0dcae;font-variant-numeric:tabular-nums}'
  +'#r2100Chip b:before{content:"";display:inline-block;width:18px;height:18px;margin-right:2px;vertical-align:-3px;background:url('+ICON+') center/contain no-repeat}'
  +'#r2100Chip i{display:block;font-style:normal;color:#a9a18f}#r2100Chip.low i{color:#e29a86}#r2100Chip.up b{animation:r2100Up .9s ease-out}#r2100Chip.up i{color:#f0dcae}'
