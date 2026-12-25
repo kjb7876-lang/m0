@@ -88,8 +88,8 @@ await part('④ 보스 새 3D',async()=>{const {stage}=require('../r1590/stage.c
 await part('⑤ 2D 시트',()=>{
  const src=read('mob-dir-art-r1377.js');
  const I={path:'assets/test/tmob-idle.webp',rect:[0,0,200,400],body:300,bbox:[50,40,150,380]},D={enemies:{tmob:{idle:[I],cell:512,foot:488,cx:256,vis:340,sheets:{walk_side:{path:'assets/r1377/tmob/walk_side6.webp',n:6},walk_down:{path:'assets/r1377/tmob/walk_down4.webp',n:4},idle_side:{path:'assets/r1377/tmob/idle_side4.webp',n:4},hit_side:{path:'assets/r1377/tmob/hit_side3.webp',n:3}}}}};
- const make=()=>{const timers=[],w=box({RegExp,performance:{now:()=>0},setTimeout:f=>{timers.push(f);return 1;}});vm.runInContext(`var room={id:'dist01',layer:'STORY',enemies:[]},player={x:30,y:3},ctx={commands:[]};function addImage(){}
-  function readyImage(p){const n=+(/(\\d+)\\.webp$/.exec(p)||[0,1])[1];return {ready:true,image:{src:p,naturalWidth:512*n,naturalHeight:512}};}function project(x,y){return {x:100+(x-y)*40,y:200+(x+y)*20};}
+ const make=(late=[])=>{const timers=[],w=box({RegExp,late,performance:{now:()=>0},setTimeout:f=>{timers.push(f);return 1;}});vm.runInContext(`var room={id:'dist01',layer:'STORY',enemies:[]},player={x:30,y:3},ctx={commands:[]};function addImage(){}
+  function readyImage(p){if(late.some(q=>p.includes(q)))return {ready:false,image:null};const n=+(/(\\d+)\\.webp$/.exec(p)||[0,1])[1];return {ready:true,image:{src:p,naturalWidth:512*n,naturalHeight:512}};}function project(x,y){return {x:100+(x-y)*40,y:200+(x+y)*20};}
   function drawEnemy(e){const P=project(e.x,e.y);ctx.commands.push({kind:'image',key:'enemy:'+e.id,owner:{kind:'enemy'},image:{src:'x'},imageSize:[200,400],sourcePath:'assets/test/tmob-idle.webp',sourceRect:[0,0,200,400],style:{globalAlpha:1},points:[[P.x-25,P.y-95],[P.x+25,P.y-95],[P.x+25,P.y+5],[P.x-25,P.y+5]]});}`,w);
   vm.runInContext(read('move-dir-r974-data.js'),w);vm.runInContext(read('move-dir-r974.js'),w);w.__STORYWORLD_MOB_DIR_ART_R1377_DATA__=D;vm.runInContext(src,w);while(timers.length)timers.shift()();return w;};
  const E=()=>({id:'t1',nativeId:'tmob',name:'tmob',x:3,y:3,hp:9,maxHp:9,hitTimer:0,state:'chase',moving:true});
@@ -102,6 +102,12 @@ await part('⑤ 2D 시트',()=>{
  // 맞은 순간(엔진 피격 0.14초)의 피격 시트는 R1439 가 정한 대로 두고, 그 뒤에는 곧바로 걷기로 돌아온다
  {const w=make(),e=E();go(w,e,0,.5);go(w,e,1.2,.5);const r=go(w,e,1.2,3,1);ok(r.every((q,i)=>i%30<8?/^hit_side3/.test(q):/^walk_side6/.test(q)),'걷는 중에 맞으면 피격은 맞은 0.13초뿐, 그 밖에는 내내 걷는 시트');}
  {const w=make(),e=E();go(w,e,0,.8);const r=go(w,e,0,.5,1);ok(r.filter(q=>/^hit_side3/.test(q)).length>=6,'서서 맞으면 피격 시트');}
+ // 걷는 시트가 아직 안 읽혔을 때: 옛 엔진 그림(tmob-idle)으로 바뀌지 않고 이미 읽힌 새 그림을 붙든다(뿌리의 문지기가 걷기 시작할 때 두 장면 옛 그림)
+ {const late=['walk_'],w=make(late),e=E();go(w,e,0,2);const r=go(w,e,1.2,.5);ok(r.every(q=>/^idle_side4/.test(q)),'걷는 시트를 기다리는 동안 서 있던 새 그림을 붙든다',[...new Set(r)]);
+  late.length=0;const q=go(w,e,1.2,.5);ok(q.every(v=>/^walk_side6/.test(v)),'읽히면 바로 걷는 시트',[...new Set(q)]);}
+ {const late=['walk_','hit_'],w=make(late),e=E();go(w,e,0,2);const r=go(w,e,0,.5,1);ok(r.every(q=>/^idle_side4/.test(q)),'피격 시트를 기다릴 때도 새 그림',[...new Set(r)]);}
+ {const late=['idle_','hit_'],w=make(late),e=E(),r=go(w,e,0,2);ok(r.every(q=>/^walk_(side6|down4)/.test(q)),'서 있는 시트를 기다릴 때는 읽힌 다른 새 그림',[...new Set(r)]);}
+ {const w=make(['idle_','walk_','hit_']),e=E(),r=go(w,e,0,2);ok(r.slice(-10).every(q=>/^tmob-idle/.test(q)),'아무것도 안 읽히면 예전처럼 엔진 그림으로 돌아온다(사라지지 않음)',[...new Set(r)]);}
  // 문턱의 거미(R974): 네 발 그림이 걸은 거리로만 넘어가 0.4칸이면 한 칸에 1초였다
  {const s=read('move-dir-r974.js'),a=s.indexOf('function track('),b=s.indexOf('\nconst busy',a),w=box({project:(x,y)=>({x:(x-y)*40,y:(x+y)*20})});vm.runInContext('const T=()=>time;function villagerDirection(){}\n'+s.slice(a,b),w);
   const run=(v,sec)=>{const e={x:0,y:0},q={wx:NaN,wy:NaN,move:0,lastT:-1,hx:0,hy:0,dir:'side',sideSg:1,seed:0,stride:0};let turn=0,p=0;for(let i=0;i<Math.round(sec/dt);i++){w.time+=dt;e.x+=v*dt;w.track(e,q);turn+=(q.stride-p+1)%1;p=q.stride;}return turn/sec;};
