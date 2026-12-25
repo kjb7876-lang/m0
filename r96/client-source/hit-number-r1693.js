@@ -19,13 +19,14 @@ const calm=()=>G(()=>settings.reducedMotion===true,false)||G(()=>matchMedia('(pr
 function kindOf(text,color){const s=String(text??'').trim();if(/^치명 [\d,]+$/.test(s))return 'crit';if(/^-\d[\d,]*$/.test(s))return 'hurt';return /^\d[\d,]*$/.test(s)&&(color===undefined||String(color).toLowerCase()===DEALT)?'hit':null;}
 const valueOf=t=>Number(String(t).replace(/[^\d]/g,''))||0;
 /* 영웅에게 뜬 글만: 회복(+12)과 상태 피해(-24 낙인) */
-const SELF={hurt:[-19,0],heal:[21,0],state:[-24,-17]};function selfOf(text){const s=String(text??'').trim();return /^\+\d[\d,.]*$/.test(s)?'heal':/^-\d[\d,.]*\s\S/.test(s)?'state':null;}
+const SELF={hurt:[-19,0],heal:[30,11],state:[-24,-17]};function selfOf(text){const s=String(text??'').trim();return /^\+\d[\d,.]*$/.test(s)?'heal':/^-\d[\d,.]*\s\S/.test(s)?'state':null;}
 const mine=e=>G(()=>Math.hypot(e.x-player.x,e.y-player.y)<RULE.own,false);
 /* 요즘 한 방의 가운데 값. 센 한 방인지는 이것과 견준다(지역·성장이 달라도 맞게) */
 let recent=[],where=null;const middle=()=>{if(recent.length<5)return 0;const a=[...recent].sort((x,y)=>x-y);return a[a.length>>1];};
 const born=new WeakMap();let serial=0,live=[];
 /* 같은 자리에 새 숫자가 뜨면 앞 숫자는 자리를 비켜 곧 사라진다(겹쳐서 둘 다 못 읽던 것) */
-function yieldTo(e,b){live=live.filter(q=>q.e.age<q.e.life);if(b.kind==='hurt'){if(!b.self)return;const v=valueOf(e.text);/* 거의 동시에 맞은 것은 큰 쪽만 남기고, 아니면 앞 것이 비킨다 */for(const q of live)if(q.b.kind==='hurt'&&q.b.late===undefined){if(q.e.age<RULE.together&&valueOf(q.e.text)>v)b.late=0;else q.b.late=q.e.age;}live.push({e,b});}else if(b.kind==='heal'){for(const q of live)if(q.b.kind==='heal'&&q.b.late===undefined)q.b.late=q.e.age;if(!b.hide)live.push({e,b});}else if(b.kind==='hit'||b.kind==='crit'){for(const q of live)if((q.b.kind==='hit'||q.b.kind==='crit')&&q.b.late===undefined&&Math.hypot(q.e.x-e.x,q.e.y-e.y)<RULE.near)q.b.late=q.e.age;live.push({e,b});}}
+const ownValue=x=>Math.abs(parseFloat(String(x).replace(/,/g,'')))||0;
+function yieldTo(e,b){live=live.filter(q=>q.e.age<q.e.life);if(b.kind==='hurt'||b.kind==='heal'){if(!b.self||b.hide)return;const v=ownValue(e.text);/* 영웅 글은 한 쪽에 하나. 거의 동시면 큰 쪽만 남고, 아니면 새 글이 자리를 이어받는다 */for(const q of live)if(q.b.kind===b.kind&&q.b.late===undefined){if(q.e.age-e.age<RULE.together&&ownValue(q.e.text)>v)b.late=0;else q.b.late=q.e.age;}live.push({e,b});}else if(b.kind==='hit'||b.kind==='crit'){for(const q of live)if((q.b.kind==='hit'||q.b.kind==='crit')&&q.b.late===undefined&&Math.hypot(q.e.x-e.x,q.e.y-e.y)<RULE.near)q.b.late=q.e.age;live.push({e,b});}}
 const heavyNow=(b,v)=>{const m=b.mid;if(!b.heavy&&m>0&&v>=m*RULE.heavy){b.heavy=true;stats.big++;}};
 function note(e){let b=born.get(e);/* 한 번에 여러 대를 때리면 R119 가 숫자를 더해 간다 → 불어난 값으로 다시 본다 */if(b){if(b.kind==='hit'&&b.text!==e.text){b.text=e.text;heavyNow(b,valueOf(e.text));}return b;}let kind=kindOf(e.text,e.color);const own=(kind==='hurt'||!kind&&selfOf(e.text))&&mine(e);if(own&&!kind)kind=selfOf(e.text);b={kind,n:serial++,heavy:false,text:e.text,mid:0,late:undefined,self:!!own,hide:kind==='heal'&&parseFloat(String(e.text).replace(/[+,]/g,''))<1};born.set(e,b);if(kind)yieldTo(e,b);if(kind==='hit'){const r=G(()=>room.id,null);if(r!==where){where=r;recent=[];}const v=valueOf(e.text);b.mid=middle();heavyNow(b,v);recent.push(v);if(recent.length>RULE.keep)recent.shift();}else if(kind==='crit')stats.crit++;return b;}
 /* 숫자가 떠오르는 길에 적 이름이나 다른 적의 금빛 숫자가 있으면 처음부터 그 위에서 뜬다. 떠 있는 동안 자리를 다시 고르지 않아 튀지 않는다 */
@@ -37,7 +38,7 @@ function hushBadges(L,box){for(const q of L)if(!q.done&&hits(q.box,box)){q.done=
 function clear(L,p,w,h){let y=p[1];for(let k=0;k<4;k++){const q=L.filter(b=>p[0]+w>b[0]&&p[0]-w<b[2]&&y+h*.2>b[1]&&y-h*.8-RULE.rise<b[3]);if(!q.length)return p[1]-y;y=Math.min(...q.map(b=>b[1]))-h*.2-2;if(p[1]-y>RULE.lift||y-h*.8<RULE.roof)return 0;}return 0;}
 /* 나이 a(초)·수명 l 에서의 모습. x·y 는 엔진 자리에서 더 옮길 px, s 는 배율, o 는 짙기 */
 function look(b,a,l,{still=false,many=0,phone=false}={}){const f=b.kind,size=RULE[f==='hit'&&b.heavy?'big':f]*(phone?RULE.phone:1)*(many>RULE.crowd&&f==='hit'&&!b.heavy?RULE.small:1),t=clamp(a/Math.max(.05,l),0,1);
- const hold=many>RULE.crowd&&f==='hit'&&!b.heavy?RULE.hold*.6:RULE.hold,o=(t<hold?1:clamp(1-(t-hold)/(1-hold),0,1))*(b.late===undefined?1:clamp(1-(a-b.late)/RULE.leave,0,1));if(f==='hurt'||f==='heal'||f==='state'){const d=b.self?SELF[f]:[0,0],k=phone?RULE.phone:1;return {size,x:d[0]*k,y:d[1]*k,s:1,o:b.hide?0:o};}if(still)return {size,x:0,y:0,s:1,o};
+ const hold=many>RULE.crowd&&f==='hit'&&!b.heavy?RULE.hold*.6:RULE.hold,o=(t<hold?1:clamp(1-(t-hold)/(1-hold),0,1))*(b.late===undefined?1:clamp(1-(a-b.late)/RULE.leave,0,1));if(f==='hurt'||f==='heal'||f==='state'){const d=b.self?SELF[f]:[0,0],k=phone?RULE.phone:1;return {size,x:d[0]*k,y:d[1]*k,s:1,o:b.hide||b.self&&b.late!==undefined?0:o};}if(still)return {size,x:0,y:0,s:1,o};
  const side=b.n%2?1:-1,spread=.35+.65*((b.n*7)%5)/4,peak=b.heavy||f==='crit'?1.7:1.45,p=clamp(a/RULE.pop,0,1);
  return {size,x:side*spread*RULE.drift*(1-(1-t)**2),y:-RULE.hop*4*t*(1-t),s:peak-(peak-1)*(1-(1-p)**3),o};}
 // ── 엔진 연결 ──

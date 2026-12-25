@@ -5,6 +5,7 @@
  *  ④ 몹 쪽 숫자·이름·기술 이름은 그대로. 끄면 모두 예전대로
  *  ⑥ 커진 피해 숫자는 보스 머리 위 스킬 이름·'빈틈' 줄 아래에서 뜬다
  *  ⑤ 전투 자막은 영웅 상태 칩과 겹치면 그 아래로 내려가고, 화면 밖으로는 나가지 않는다
+ *  ⑦ 회복·피해 글은 어느 순간에도 한 쪽에 하나만 보인다  ⑧ 회복 글은 영웅 기술 이름과 겹치지 않는다
  */
 const fs=require('fs'),path=require('path'),vm=require('vm'),R=path.join(__dirname,'../..');let n=0,bad=0;
 const ok=(c,m,d)=>{n++;if(!c)bad++;console.log(c?'ok  ':'FAIL',m,c||d===undefined?'':JSON.stringify(d).slice(0,280));},rd=f=>fs.readFileSync(path.join(R,f),'utf8');
@@ -26,6 +27,14 @@ go('연달아',()=>{const w=world(),a=w.add('-38',{age:0});w.of(a,.3);const b=w.
  const v=world(),big=v.add('-44',{age:0});v.of(big,.04);const s=v.add('-2',{age:0});v.of(s,0);ok(v.of(big,.2).o===1&&v.of(s,.16).o<.05,'③ 거의 동시면 큰 쪽이 남는다',[v.of(big,.2).o,v.of(s,.16).o]);
  const u=world(),s2=u.add('-2',{age:0});u.of(s2,.04);const b2=u.add('-44',{age:0});u.of(b2,0);ok(u.of(b2,.2).o===1&&u.of(s2,.2).o<.05,'③ 작은 것이 먼저여도 큰 쪽이 남는다');});
 go('회복 줄',()=>{const w=world(),a=w.add('+5',{...heal,age:0});w.of(a,.3);const z=w.add('+0.4',{...heal,age:0});w.of(z,0);const b=w.add('+7',{...heal,age:0});w.of(b,0);ok(w.of(a,.46).o<.05&&w.of(b,.16).o===1,'③ 회복도 새 글이 뜨면 앞 것이 비킨다');});
+go('한 쪽에 하나',()=>{let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;let most={heal:0,hurt:0},blank=0,steps=0;
+ for(let r=0;r<40;r++){const w=world(),L=[];let t=0;const plan=[...Array(7)].map((_,i)=>({at:Math.floor(rnd()*30)*.04,v:1+Math.floor(rnd()*160),k:rnd()<.6?'heal':'hurt'})).sort((a,b)=>a.at-b.at);
+  for(;t<2;t+=.02){while(plan.length&&plan[0].at<=t+1e-6){const q=plan.shift(),e=w.add((q.k==='heal'?'+':'-')+q.v,{...(q.k==='heal'?heal:{}),age:0});L.push({e,k:q.k,at:t});}for(const q of L)q.e.age=t-q.at;w.E.draw();const S=w.W.S.labels,on=k=>L.filter(q=>q.k===k&&q.e.age<q.e.life&&+S[w.E.effects.indexOf(q.e)].style['--o']>.05).length;
+   for(const k of ['heal','hurt']){most[k]=Math.max(most[k],on(k));if(L.some(q=>q.k===k&&q.e.age<.3)){steps++;if(!on(k))blank++;}}}}
+ ok(most.heal===1&&most.hurt===1,'⑦ 어느 순간에도 회복 글 하나, 피해 글 하나만 보인다(마흔 판)',most);ok(steps>500&&blank===0,'⑦ 그렇다고 갓 들어온 글이 다 사라지지도 않는다',[steps,blank]);
+ const w=world(),L=['+1.9','+119','+8'].map(x=>w.add(x,{...heal,age:0})),o=L.map(e=>w.of(e,.1).o);ok(o[1]===1&&o[0]===0&&o[2]===0,'⑦ 한꺼번에 들어온 회복은 가장 큰 것만',o);});
+go('기술 이름 옆',()=>{let worst=99;for(const gap of [-.15,0,.15,.3])for(const [nm,hp] of [['묵월','+1.1'],['천묵영','+119'],['적혈무','+4.3']]){const w=world(),a=w.add(nm,{color:'#f4f1e6',age:0}),b=w.add(hp,{...heal,age:0});for(let t=.02;t<.5;t+=.04){if(t+gap<0||t<0)continue;a.age=t+Math.max(0,gap);b.age=t+Math.max(0,-gap);const v=w.of(b),P=e=>w.E.cmds[w.E.effects.indexOf(e)].point,p=P(a),q=P(b),wa=nm.length*5.5,wb=hp.length*3.2,dx=Math.abs(p[0]-q[0]-v.x)-wa-wb,dy=Math.abs(p[1]-q[1]-v.y)-11;worst=Math.min(worst,Math.max(dx,dy));}}
+ ok(worst>=0,'⑧ 회복 글이 영웅 기술 이름과 겹치지 않는다',worst);});
 go('보스 이름 줄',()=>{const w=world(),sign={x:300,w:50,top:180,low:214};w.W.__STORYWORLD_BOSS_STAGE_R1641__={signBox:()=>sign};const p={color:'#eddfbf',y:215,age:0};const e=w.add('6069',{...p}),a=w.of(e,.1),pt=()=>w.E.cmds[w.E.effects.indexOf(e)].point[1];
  ok(pt()+a.y-a.size*.8>=214,"⑥ 스킬 이름 줄과 겹치면 커진 숫자도 그 줄 아래에서 뜬다",[pt(),a.y,a.size]);const b=w.of(e,.4);ok(pt()+b.y-b.size*.8>=214,'⑥ 떠오르는 동안에도',[pt(),b.y]);const f=w.add('6069',{...p,x:480});ok(Math.abs(w.of(f,0).y)<1,'⑥ 옆으로 비껴 있으면 그대로');
  w.W.__STORYWORLD_BOSS_STAGE_R1641__={signBox:()=>null};ok(w.of(e,0).y===0||Math.abs(w.of(e,0).y)<1,'⑥ 이름 줄이 없으면 그대로');});
