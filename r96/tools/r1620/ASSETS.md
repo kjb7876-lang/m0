@@ -459,7 +459,7 @@
 | assets/r1620/decal/xe_seatring.webp | 바닥 깔개 | 748×748, 70,964 B | 03df97cb18974016 | S-07-B |
 | assets/r1620/decal/xe_shards.webp | 바닥 깔개 | 228×187, 13,452 B | da5a62b2c302bda1 | S-07-G |
 | assets/r1620/decal/xe_snowauro.webp | 바닥 깔개 | 1664×1664, 227,128 B | 4d8186e670da22d4 | S-06-G |
-| assets/r1620/decal/xe_snowdawn.webp | 바닥 깔개 | 1664×1664, 171,762 B | bfc6eb0228bf13a4 | S-05-G |
+| assets/r1620/decal/xe_snowdawn.webp | 바닥 깔개 | 1664×1664, 173,096 B | deea9a23457c0dd3 | S-05-G |
 | assets/r1620/decal/xe_snownight.webp | 바닥 깔개 | 1664×1664, 199,384 B | 7a4d64ee1a4f2f41 | S-05-B |
 | assets/r1620/decal/xe_tracks.webp | 바닥 깔개 | 589×589, 54,224 B | 6d71c5fe874c77c5 | S-06-G |
 | assets/r1620/decal/xe_twosteps.webp | 바닥 깔개 | 513×513, 13,638 B | ceeffad0fbe41f21 | S-05-G |
