@@ -71,8 +71,9 @@ verdigris:{c:'#54796c',k:.55,b:.94,t:1.04},venom:{c:'#74803f',k:.52,b:.96,t:1.05
 seal:{c:'#983c34',k:.58,b:.92,t:1.06},khaki:{c:'#7d7048',k:.55,b:.94,t:1.05},paper:{c:'#ae9763',k:.55,b:1.02,t:1.04},furnace:{c:'#b85c30',k:.5,b:.96,t:1.08},iron:{c:'#565d68',k:.7,b:.88,t:1.1},brass:{c:'#a88448',k:.55,b:.96,t:1.05}});
 const SUF=/(?:\s*·\s*짙은 형상|\s+(?:\d+|증원|후속 증원|우두머리|추격대))+$/,PRE=/^(?:중간보스|출현 둥지|지역 수호자)\s*·\s*/;
 const major=e=>!!(e.boss||e.midboss||e.persona||e.hero||e.r600Boss||PRE.test(String(e.name||'')));
-const rowOf=n=>{const s=String(n||''),k=s.replace(SUF,'').trim();return Object.hasOwn(DROP,s)?DROP[s]:Object.hasOwn(DROP,k)?DROP[k]:null;};
-const coreOf=n=>{const s=String(n||'');return rowOf(s)&&Object.hasOwn(DROP,s)?s:s.replace(SUF,'').trim();};
+const DREAM=/^사몽:/;
+const rowOf=n=>{const s=String(n||'').replace(DREAM,''),k=s.replace(SUF,'').trim();return Object.hasOwn(DROP,s)?DROP[s]:Object.hasOwn(DROP,k)?DROP[k]:null;};
+const coreOf=n=>{const s=String(n||'').replace(DREAM,'');return rowOf(s)&&Object.hasOwn(DROP,s)?s:s.replace(SUF,'').trim();};
 /** 빠지는 몹이면 그 자리에 설 몹으로 바꾼다. 바꿨으면 true. */
 function see(e){if(!prefs.on||!e||e.r2291||typeof e.name!=='string'||major(e))return false;const q=rowOf(e.name);if(!q||(q.zone&&!q.zone.test(String(typeof room==='object'&&room?room.id:''))))return false;
  const from=e.name;e.name=from.replace(coreOf(from),q.as);e.r2291={from,as:q.as,tint:q.tint,label:q.label};if(typeof e.r373Name==='string')e.r373Name=e.r373Name.replace(coreOf(from),q.as);if(e.profile)e.profile={...e.profile,name:e.name};

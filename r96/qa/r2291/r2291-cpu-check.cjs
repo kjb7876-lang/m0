@@ -39,4 +39,14 @@ eq(A.label(mob('발록',{boss:true})),'발록','보스 이름은 그대로');eq(
 ok(/__STORYWORLD_MOB_ROSTER_R2291__/.test(src('visual-r90.js'))&&/__STORYWORLD_MOB_ROSTER_R2291__/.test(src('mob-squads-r373.js')),'이름표 두 곳');
 const html=fs.readFileSync(path.join(__dirname,'../../runtime-text/index.html'),'utf8');ok(html.includes('mob-roster-r2291.js'),'index.html 태그');
 for(const f of ['mob-roster-r2291.js','mob-dir-art-r1377.js','dys-ranged-r1210.js','visual-r90.js','mob-squads-r373.js'])eq(fs.readFileSync(path.join(__dirname,'../../runtime-text',f),'utf8'),src(f),'사본 '+f);
-console.log('R2291 cpu-check PASS '+n);
+// ── 회귀(2026-12-25 S-06 실제 화면에서 찾음): R200 그림자 뒤에 R380 이 이름을 또 바꿔, 남길 몹 이름에 색 변형 그림이 붙던 것.
+//    정리표를 켜도 '원래 누구였나'(combatName)는 끈 때와 똑같아야 하고, 빠진 몹만 색 변형이어야 한다.
+(async()=>{const cast=async(zone,ep,on)=>{const v=world({id:'u201',enemies:[],samongR103:{zone,key:ep}},{'storyworld.r2291.roster':JSON.stringify({on})});v.fetch=u=>Promise.resolve({ok:true,json:()=>Promise.resolve(JSON.parse(fs.readFileSync(path.join(__dirname,'../../runtime-text',String(u).replace(/^\.\//,'').split('?')[0]),'utf8')))});
+  v.layer='DREAM';v.player={x:0,y:0};v.selectedHero='hwando';v.__STORYWORLD_STORY_COMBAT_R54__={frameFor:(e,f)=>f};for(const f of TABLES)run(v,f);v.readyImage=()=>({ready:true,image:{naturalWidth:512,naturalHeight:512}});
+  run(v,'mob-roster-r2291.js');run(v,'samong-shades-r200.js');run(v,'approved-mobs-r380.js');for(let i=0;i<20;i++)await new Promise(r=>setImmediate(r));
+  const S=v.__STORYWORLD_SAMONG_SHADES_R200__,P=v.__STORYWORLD_APPROVED_MOBS_R380__;P.install?.();const out=[];
+  for(const base of ['외계 침공군','폭격기억 사이보그 사냥개','얼굴 없는 학생','종이 형상'])for(let i=0;i<60;i++){const e=mob(base+' '+i,{id:'sm103:'+ep+':'+zone+':'+base.length+':'+i,samongR103:ep});v.room.enemies.push(e);for(let k=0;k<3;k++)v.__STORYWORLD_STORY_COMBAT_R54__.frameFor(e,null);out.push(e);}return {v,out,S,P};};
+ for(const [zone,ep] of [['sz115-S06-1','S-06'],['sz115-S03-5','S-03'],['sz115-RG-5','RG'],['sz115-RB-3','RB'],['sz115-S01-2','S-01']]){const a=await cast(zone,ep,false),b=await cast(zone,ep,true),R=b.v.__STORYWORLD_MOB_ROSTER_R2291__;let took=0;
+  ok(a.S.inspect().loaded,'R200 목록을 읽음');ok(a.out.some(e=>e.r200Shade||e.r380Mob),zone+' 옛 그림 몹이 있던 장면');
+  a.out.forEach((x,i)=>{const y=b.out[i];if(R.combatName(y)!==x.name)assert.fail(zone+' 다른 몹이 됨: '+x.name+' → '+R.combatName(y));const gone=names.some(k=>x.name.replace(/ · 짙은 형상$/,'').replace(/ \d+$/,'')===k);if(gone!==!!y.r2291)assert.fail(zone+' '+x.name+' 색 변형 여부');if(y.r2291){took++;assert.ok(y.name.startsWith(y.r2291.as)&&!y.r200Shade&&!y.r380Mob,zone+' '+y.name+' 에 '+y.r2291.as+' 그림');}});n+=2;ok(took>0,zone+' 색 변형 '+took);}
+ console.log('R2291 cpu-check PASS '+n);})().catch(e=>{console.error(e);process.exit(1);});

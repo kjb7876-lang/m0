@@ -86,12 +86,12 @@ function assign(e){if(!prefs.on||!idx||!e||e.r200Checked||!e.samongR103||major(e
  if(tm){
   e.r200Checked=true;e.r200Shade=tm.id;e.r200OrigName=e.name;e.name=tm.name;
   if(e.profile)e.profile={...e.profile,name:tm.name};
-  if(window.__STORYWORLD_MOB_ROSTER_R2291__?.see(e))return null;stats.assigned++;return tm;
+  stats.assigned++;return tm;
  }
  const z=zoneKey(),r04=R04_ZONE.test(zoneId())?R04_IDS.map(byId).filter(Boolean):[],list=r04.length?r04:byZone[z];e.r200Checked=true;if(!list)return null;
  if(z==='S-06'&&/상대 초인|지휘 (개체|기체)/.test(String(e.name||'')))return null;
  const u=hash(e.id);if(u<prefs.puppetShare&&!(/^(R[A-G]|M)$/.test(z)&&/^sm103:[^:]+:g:/.test(String(e.id||'')))){stats.puppetKept++;return null;}
- const m=list[Math.floor(hash(e.id+':shade')*list.length)%list.length];e.r200Shade=m.id;e.r200OrigName=e.name;e.name=m.name;if(e.profile)e.profile.name=m.name;/* R2291: 정리된 몹이면 고품질 몹의 색 변형이 대신 선다 */if(window.__STORYWORLD_MOB_ROSTER_R2291__?.see(e))return null;stats.assigned++;return m;}
+ const m=list[Math.floor(hash(e.id+':shade')*list.length)%list.length];e.r200Shade=m.id;e.r200OrigName=e.name;e.name=m.name;if(e.profile)e.profile.name=m.name;stats.assigned++;return m;}
 const byId=id=>towerRows.get(id)||idx?.mobs?.find(m=>m.id===id)||null;
 const T=()=>typeof time==='number'?time:performance.now()/1000;
 const STEP1563=(e,n,fps)=>window.__STORYWORLD_STEP_CLOCK_R1563__?.frame(e,n,fps)??T()*fps;/* R1563: 걸음 그림을 걸은 거리에 맞춤 */
@@ -108,7 +108,7 @@ function frameOf(e,m){const [cw,ch]=m.cell,[px,py]=m.pivot,vh=m.visibleHeight||1
  return {path:m.path,assetFrame:{sourceRect:[k*cw,0,cw,ch],pivot:[px,py],visibleHeight:vh},sourceAlphaCore:[k*cw,0,cw,ch],metricThreshold:16,sourcePixelsEdited:false,
   normalizedFullRectangleExtents:[-px/vh,-py/vh,(cw-px)/vh,(ch-py)/vh],r200Shade:m.id,flip:(()=>{const r444=window.__STORYWORLD_ENEMY_FACE_R444__?.left?.(e);return typeof r444==='boolean'?r444:!!(typeof player!=='undefined'&&player&&(player.x-player.y)<(e.x-e.y));})()};}
 function install(){const S=window.__STORYWORLD_STORY_COMBAT_R54__;if(!S||typeof S.frameFor!=='function')return false;if(S.__r200)return true;
- window.__STORYWORLD_STORY_COMBAT_R54__=Object.freeze({...S,__r200:true,frameFor(e,f){try{const m=prefs.on?recut(live(assign(e))):null;if(m){
+ window.__STORYWORLD_STORY_COMBAT_R54__=Object.freeze({...S,__r200:true,frameFor(e,f){try{let m=prefs.on?recut(live(assign(e))):null;/* R2291: 정리된 몹이면 색 변형이 대신 선다. R380 이 이름을 더 고른 뒤(그쪽이 assign 을 먼저 부른다)에 보도록 그릴 때만 묻는다 */if(m&&window.__STORYWORLD_MOB_ROSTER_R2291__?.see(e))m=null;if(m){
    if(typeof readyImage==='function'&&!readyImage(m.path)&&typeof ensureImages==='function')Promise.resolve(ensureImages([m.path])).catch(()=>{});
    stats.frames++;return frameOf(e,m);}}catch(err){fail(err);}return S.frameFor(e,f);}});return true;}
 let tries=0;(function arm(){let ok=false;try{ok=install();}catch(e){fail(e);}if(!ok&&++tries<80)setTimeout(arm,250);})();
