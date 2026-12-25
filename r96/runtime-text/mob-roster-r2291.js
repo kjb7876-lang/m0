@@ -100,6 +100,7 @@ function tinted(path,tint){const q=TINT[tint];if(!q||!path)return null;const key
 function install(){const S=window.__STORYWORLD_STORY_COMBAT_R54__;if(!S||typeof S.frameFor!=='function')return false;if(S.__r2291)return true;
  window.__STORYWORLD_STORY_COMBAT_R54__=Object.freeze({...S,__r2291:true,frameFor(e,f){try{see(e);if(active(e)){e.r200Shade=null;e.r380Mob=null;return f;}const v=S.frameFor(e,f);if(active(e)||see(e))return f;return v;}catch(err){fail(err);return S.frameFor(e,f);}}});return true;}
 let tries=0;(function arm(){let ok=false;try{ok=install();}catch(e){fail(e);}if(!ok&&++tries<80)setTimeout(arm,250);})();
-function set(p){prefs={...prefs,...p};try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return {...prefs};}
-window.__STORYWORLD_MOB_ROSTER_R2291__=Object.freeze({revision:REV,KEY,drop:DROP,renames:RENAME,tints:TINT,see,active,label,combatName,artOf,tinted,install,set,inspect:()=>({revision:REV,prefs:{...prefs},stats:{...stats},painted:PAINT.size,lastError})});
+// 끄고 켜기는 새로 불러올 때부터 듣는다: 이미 대신 선 몹의 이름·공격 방식·그림이 싸우는 도중에 어긋나지 않게
+let saved={...prefs};function set(p){saved={...saved,...p};try{localStorage.setItem(KEY,JSON.stringify(saved));}catch(_){}return {...saved};}
+window.__STORYWORLD_MOB_ROSTER_R2291__=Object.freeze({revision:REV,KEY,drop:DROP,renames:RENAME,tints:TINT,see,active,label,combatName,artOf,tinted,install,set,inspect:()=>({revision:REV,prefs:{...prefs},saved:{...saved},stats:{...stats},painted:PAINT.size,lastError})});
 })();

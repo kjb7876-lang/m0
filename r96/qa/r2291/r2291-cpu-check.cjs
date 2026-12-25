@@ -19,6 +19,9 @@ const mob=(name,x={})=>({id:'a:1',name,nativeId:'c105-e2',hp:77,maxHp:90,damage:
 {const e=mob('프리즘 저격병 3',{samongR103:'S06'}),b={...e};ok(A.see(e),'바꿈');eq(e.name,'다음 자리를 노리는 사격 3','이름의 번호를 지킴');for(const k of ['id','nativeId','hp','maxHp','damage','speed','ai','type'])eq(e[k],b[k],'그대로 '+k);eq(A.combatName(e),'프리즘 저격병 3','공격 방식은 옛 이름으로');eq(A.label(e),'프리즘 저격병 3','보이는 이름');ok(!A.see(e),'두 번 바꾸지 않음');}
 {const e=mob('낚싯바늘 원고지 망령 · 짙은 형상');A.see(e);eq(e.name,'찢어진 사진의 망령 · 짙은 형상','정예 꼬리');eq(A.label(e),'찢긴 원고지 망령 · 짙은 형상','정예 이름');}
 for(const [t,x] of [['보스',{boss:true}],['중간보스 표시',{midboss:true}],['영웅',{hero:'x'}]]){const e=mob('프리즘 저격병',x);ok(!A.see(e)&&e.name==='프리즘 저격병',t+' 는 건드리지 않음');}
+{// 끄기는 새로 불러올 때부터: 이미 대신 선 몹의 공격 방식·이름이 도중에 어긋나지 않는다
+ const st={},v=load(null,st),B=v.__STORYWORLD_MOB_ROSTER_R2291__,e=mob('검은 뿌리 포획체');ok(B.see(e),'바꿈');const nm=e.name,lb=B.label(e);eq(B.set({on:false}).on,false,'고른 값');eq(e.name,nm,'이름 그대로');ok(B.active(e),'끄기를 골라도 이미 선 몹은 그대로');eq(B.combatName(e),'검은 뿌리 포획체','공격 방식은 옛 이름으로');eq(B.label(e),lb,'보이는 이름 그대로');
+ const u=load(null,st).__STORYWORLD_MOB_ROSTER_R2291__,f=mob('검은 뿌리 포획체');ok(!u.see(f)&&f.name==='검은 뿌리 포획체','새로 불러오면 꺼짐');u.set({on:true});ok(load(null,st).__STORYWORLD_MOB_ROSTER_R2291__.see(mob('검은 뿌리 포획체')),'다시 켜기');}
 {const e=mob('중간보스 · 설원 아래의 기계 다리');ok(!A.see(e),'중간보스 이름');}
 {const e=mob('설원 아래의 기계 다리');ok(A.see(e),'8부 설원');const o=load({id:'ep1b09',enemies:[]}).__STORYWORLD_MOB_ROSTER_R2291__,q=mob('설원 아래의 기계 다리');ok(!o.see(q),'2부 설원 몹은 그대로(R380 이 이름을 바꿈)');}
 for(const v of [null,undefined,{},{name:null,hp:1}])ok(!A.see(v),'빈 값');

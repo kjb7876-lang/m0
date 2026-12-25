@@ -329,8 +329,11 @@ const enemyById=id=>{try{return (room?.enemies||[]).find(e=>String(e.id)===id)||
 const fullName=n=>String(n||'').replace(/\s*·\s*짙은 형상$/,'').replace(/^중간보스\s*·\s*/,'중간보스 · ').replace(/\s+(후속 증원|증원|추격대)$/,'').replace(/\s+\d+$/,'').trim(),baseName=n=>fullName(n).replace(/^중간보스 · /,'').trim();// murder02·03 은 '… 잔향 3' 처럼 번호가 붙는다
 const kindOfPath=p=>{const s=String(p||'');if(!s||/^r409/.test(s)&&!/:u:/.test(s))return null;for(const id in KINDS)if(KINDS[id].test.test(s))return id;return null;};
 const memo=new Map();// enemyId → kind | ''
+// 종류를 고른 때의 이름. 정리표(R2291)·R200·R380 은 첫 그리기 뒤에 이름을 바꾸기도 해서, 이름이 달라졌으면 그 몹만 다시 고른다. 이름표는 한 장면에 한 번만 만든다.
+const memoName=new Map();let nameNow=null;
+function stale(id){if(!nameNow){nameNow=new Map();try{for(const e of room?.enemies||[])nameNow.set(String(e.id),e.name);}catch(_){}}if(!nameNow.has(id))return false;/* 쓰러져 방에서 빠진 몹은 그대로 */return memoName.has(id)&&nameNow.get(id)!==memoName.get(id);}
 const exactName=n=>String(n||'').replace(/\s*·\s*짙은 형상$/,'').replace(/^중간보스\s*·\s*/,'').replace(/\s+(후속 증원|증원|추격대)$/,'').trim();
-function enemyKind(id,rows){if(memo.has(id))return memo.get(id);const e=enemyById(id);if(!e)return null;
+function enemyKind(id,rows){if(memo.has(id)&&!stale(id))return memo.get(id);const e=enemyById(id);if(!e)return memo.get(id)??null;memoName.set(id,e.name);
  {let q=e.boss?null:NEW_NAME.get(fullName(e.name).replace(/^(중간보스 · .+?)\s+우두머리$/,'$1'))||newKind(baseName(e.name));/* R1983: 중간보스 그림이 따로 있는 이름은 '중간보스 · …' 줄이 먼저 */if(q)q=twinOf(q,e,rows);if(q&&(NEW3D[q]?.samong&&!sv3()?samongOn():window.__STORYWORLD_MOB_DIM_R1385__?.use?.('r1410',q,false)===true)){memo.set(id,q);return q;}}/* R2234: 표의 samong:true 는 사몽 방에서만(무한생존은 다른 몹과 같게) */
  let k=null;for(const c of rows){k=kindOfPath(c.sourcePath);if(k)break;}
  if(!k)k=EXACT.get(exactName(window.__STORYWORLD_MOB_DIM_R1385__?.fullName?.(e)??e.name))||null;
@@ -622,7 +625,7 @@ try{const C=window.StoryPhase1?.ThreeRenderer?.prototype;if(C&&typeof C.render==
 function wrapInst(){try{const r=currentHost();if(!r)return;if(Object.prototype.hasOwnProperty.call(r,'render')&&!wrapped.has(r)){wrapped.add(r);r.render=wrapFn(r.render);}wrapCommands(r);if(!T)T=r.T;
  if(hostRenderer&&hostRenderer!==r){for(const i of [...inst.values()])dispose(i);}hostRenderer=r;}catch(e){fail(e);}}
 let lastRoom=null;
-(function tick(){wrapInst();try{const id=typeof room==='object'&&room?room.id+(room.towerR1431===true?':tower':''):null;if(id!==lastRoom){lastRoom=id;memo.clear();}}catch(_){}if(!active())hideAll();requestAnimationFrame(tick);})();
+(function tick(){wrapInst();try{const id=typeof room==='object'&&room?room.id+(room.towerR1431===true?':tower':''):null;if(id!==lastRoom){lastRoom=id;memo.clear();memoName.clear();}}catch(_){}nameNow=null;if(!active())hideAll();requestAnimationFrame(tick);})();
 
 function row(){const doc=document;if(doc.getElementById('boss3dR1410Row'))return;const host=doc.getElementById('combatScreenR1021')||doc.getElementById('quickSettingsR114');if(!host)return;const d=doc.createElement('div');d.id='boss3dR1410Row';d.className='r1021-row';
  d.innerHTML='<label><input type="checkbox" id="boss3dR1410Toggle"> HF 보스 3D(분노의 귀·나태 남자·루시퍼, R1410)</label><p class="small muted">허깅페이스로 만들고 Dots 가 리깅한 보스 3D 입니다. 7대죄 지역(분노의 귀·나태 남자)에서는 늘 켜지고, 이 설정은 그 밖 지역(루시퍼)용입니다. 끄면 원래 2D 그림입니다.</p>';
