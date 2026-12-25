@@ -1,0 +1,14 @@
+# 고치기 전 빌드(main 704d649c + R2160)에 돌린 결과
+PASS ep1b05 에 들어갔고 적이 있다
+PASS ep1b05: 몹 43마리 모두 보는 쪽이 정해진다(R444)
+PASS ep1b05: 보스·중간보스에 전투 규칙(R1053)이 걸린다
+PASS ep1b06 에 들어갔고 적이 있다
+FAIL ep1b06: 몹 43마리 모두 보는 쪽이 정해진다(R444) {"n":43,"noFace":43,"bosses":2,"major":0}
+FAIL ep1b06: 보스·중간보스에 전투 규칙(R1053)이 걸린다 {"n":43,"noFace":43,"bosses":2,"major":0}
+PASS ep1b06b 에 들어갔고 적이 있다
+PASS ep1b06b: 몹 43마리 모두 보는 쪽이 정해진다(R444)
+PASS ep1b06b: 보스·중간보스에 전투 규칙(R1053)이 걸린다
+PASS 기준 지역에서 값이 실제로 움직인다(빈 비교 아님)
+FAIL ep1b06: 같은 몹이 ep1b05 와 똑같이 움직이고 쏜다 {"steady":false,"moving":false,"sway":false,"shoots":false,"role":"ranged"}
+FAIL ep1b06b: 같은 몹이 ep1b05 와 똑같이 움직이고 쏜다 {"steady":true,"moving":false,"sway":false,"shoots":true,"role":"ranged"}
+R2183 CPU: 4 FAIL

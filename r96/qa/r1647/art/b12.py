@@ -29,7 +29,7 @@ A={'hip':{0:(.05,0,.07),1.5:(.05,0,.10),4.2:(.02,0,.52),6.4:(0,0,.66),8.7:(0,.06
  'br':{0:(0,0,1.10),2:(0,0,1.36),6.4:(0,0,2.04),8.6:(0,.06,2.14),9.9:(0,-.20,1.86),12.0:(0,-.20,1.90)},'ba':{0:0.0,2:.10,4.4:-.22,6.4:.16,8.6:-.10,9.9:.06,12.0:.0},'hem':{0:.46,3:.40,6.4:.31,8.7:.27,9.9:.44,12:.44,16.4:.56,23:.58}}
 def puppet(f): # 꼭두각시 실안개: 젖은 한지처럼 납작하던 몸이 실에 끌려 벌떡 일어나고, 두 소매가 머리 위로 젖혀졌다가 '철썩' 바닥을 후려친다. 실이 하나씩 끊기면 몸은 종이처럼 구겨져 쓰러지고 조종대가 떨어진다
     P={k:key(v,f) for k,v in A.items()}; hj=m_hanji(); hd_=m_hanji(.82); wt=m_hanji(1,True); hair=m_plain('#141216',.55); red=ramp(f,7.4,9.2)*(1-ramp(f,11.4,13)); lim=ramp(f,18.4,23)
-    sash=m_plain('#4a1a1c',.8); eye=m_emit('#ff2a22',.5+2.6*red,'#5a0c0c'); tm=m_emit(('#c9c4bd','#e2483c')[red>.35],.20+.9*red,'#8d8a86'); wood=m_pale('#1e1511','#4b3426','#86664a',.6); O=[]
+    sash=m_plain('#4a1a1c',.8); eye=m_emit('#ff2a22',.5+3.4*red,'#5a0c0c'); tm=m_emit(('#c9c4bd','#e0281c')[red>.35],.20+1.0*red,'#8d8a86'); wood=m_pale('#1e1511','#4b3426','#86664a',.6); O=[]
     sway=.05*math.sin(f*1.1)*ramp(f,4,6)*(1-ramp(f,8,9)); hip,ch,hd=P['hip'],P['ch']+Vector((sway,0,0)),P['hd']+Vector((sway*1.6,0,0)); hem=P['hem']
     # 두루마기: 발목에서 목까지 한 겹의 납작한 자루. 자락에 주름, 아래 띠는 젖어 짙다
     fm=(P['fl']+P['fr'])*.5; low=Vector((fm.x*.6+hip.x*.4,hip.y,max(.015,min(hip.z-.05,fm.z+.10)))); nk=ch+(hd-ch)*.42; C=[low,low.lerp(hip,.55),hip,hip.lerp(ch,.55),ch,nk]; S=spline(C,40); sq=ramp(hip.z,.08,.5)
@@ -57,7 +57,7 @@ def puppet(f): # 꼭두각시 실안개: 젖은 한지처럼 납작하던 몸이
     q=prim('sph',face,radius=.180,segments=32,ring_count=20); q.scale=(.88,.62,1.08); H.append(q); q=prim('sph',hair,radius=.188,segments=28,ring_count=16,location=(0,.040,.040)); q.scale=(.93,.66,1.06); H.append(q)
     H.append(put(prim('sph',hair,radius=.052,segments=14,ring_count=10),(0,.02,.258),(0,0,0),(.9,.9,1.25))); H.append(put(prim('tor',sash,major_radius=.040,minor_radius=.014),(0,.02,.212)))
     H.append(ribbon('band',[Vector((x,-.110*math.sqrt(max(0,1-(x/.175)**2))-.010,.085)) for x in [-.160+.032*i for i in range(11)]],[.018]*11,wt))
-    for sd in (-1,1): H.append(put(prim('sph',m_plain('#1d1214',.9),radius=.046,segments=14,ring_count=8),(sd*.066,-.100,.005),(0,sd*.22,0),(1.15,.30,.72))); H.append(put(prim('sph',eye,radius=.024,segments=10,ring_count=8),(sd*.066,-.116,.002),(0,0,0),(1.3,.4,.70)))
+    for sd in (-1,1): H.append(put(prim('sph',m_plain('#1d1214',.9),radius=.046,segments=14,ring_count=8),(sd*.066,-.100,.005),(0,sd*.22,0),(1.15,.30,.72))); H.append(put(prim('sph',eye,radius=.024+.009*red,segments=10,ring_count=8),(sd*.066,-.116-.004*red,.002),(0,0,0),(1.3,.4,.70)))
     H.append(put(prim('sph',m_plain('#241314',.9),radius=.030,segments=12,ring_count=8),(0,-.106,-.095),(0,0,0),(.9+.3*red,.3,.40+1.3*red)))
     for i in range(5): x=-.13+.065*i; H.append(tube('hs',[(x,-.02,.12),(x*1.25,-.105,.03),(x*1.35,-.10,-.10-.03*(i%2))],[.012,.008,.002],hair,5)) if i in (0,4) else None
     g=group(H,hd,(nod,til,0),(1,1-.35*crm,1-.10*crm)); O.append(g)
@@ -71,7 +71,7 @@ def puppet(f): # 꼭두각시 실안개: 젖은 한지처럼 납작하던 몸이
     for u,e,dl,i in AT:
         s=br+bx*u; fs=11.6+dl*1.5; sl=1-eo(ramp(f,.8+.25*i,3.4+.2*i),2)
         if f<fs: # 늘어진 실은 땅까지 처져 물결친다
-            Lp=[s.lerp(e,w)+Vector((sl*.16*math.sin(w*9+i*2),-.02,-sl*.34*math.sin(w*math.pi))) for w in [j/11 for j in range(12)]]; [setattr(q,'z',max(.02,q.z)) for q in Lp]; O.append(tube('th',Lp,.0155+.004*red,tm,6))
+            Lp=[s.lerp(e,w)+Vector((sl*.16*math.sin(w*9+i*2),-.02,-sl*.34*math.sin(w*math.pi))) for w in [j/11 for j in range(12)]]; [setattr(q,'z',max(.02,q.z)) for q in Lp]; O.append(tube('th',Lp,.0155+.009*red,tm,6))
         elif f<fs+5: # 끊긴 두 끝: 위는 조종대 쪽으로 말려 올라가고 아래는 힘없이 떨어진다
             w=(f-fs)/5; l=.62*(1-w)**1.2; 
             if l>.05: O.append(tube('tu',[s+Vector((.09*math.sin(j*1.3+f*2+i)*j/7,0,-l*j/7+.10*w*math.sin(j))) for j in range(8)],[.0155*(1-j/9) for j in range(8)],tm,6))

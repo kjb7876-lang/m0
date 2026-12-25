@@ -47,15 +47,15 @@ const ART=Object.freeze({
  'h103-boss':{art:'ego-claw',scale:1.95,tall:1.8},'c103-boss':{art:'gold-gate',scale:1.55,tall:1.9},'mb-hando01':{art:'false-compass',scale:2,tall:2.3},'mb-hando02':{art:'silver-nail',scale:1.65,tall:1.6},'mb-hando03':{art:'mimic-blade',scale:1.95,tall:1.9},
  'mb-murder01':{art:'wrong-way-car',scale:1.55,tall:1.2,face:-1},'mb-murder02':{art:'vacant-room-key',scale:2.3,tall:2.8},'blue-executor':{art:'blue-signal',scale:1.85,tall:1.8,face:-1},'murder04-mid':{art:'causal-rings',scale:1.95,tall:1.6},'c101-mid':{art:'chip-plinth',scale:1.8,tall:1.6},
  'c103-mid':{art:'three-faces',scale:2.15,tall:2.3},'c104-mid':{art:'polar-wreck',scale:1.6,tall:1.9},'c105-mid':{art:'bio-tank',scale:1.55,tall:1.8},'c106-mid':{art:'machine-gavel',scale:1.8,tall:2.2,face:-1}});
-// 줄이 없던 중간보스(R1654). keep 은 위와 같다. art 는 assets/r1647(그림 검사 sheet-motion-check.py 가 같이 본다), alt 는 그림을 못 받았을 때 대신 쓰는 이미 있는 시트
+// 줄이 없던 중간보스(R1654). keep 은 위와 같다. thin = 영웅과 겹치는 그림의 짙기, open = 보스와 사이에 벽이 있는 자리에는 솟지 않는다. art 는 assets/r1647(그림 검사 sheet-motion-check.py 가 같이 본다), alt 는 그림을 못 받았을 때 대신 쓰는 이미 있는 시트
 //  꼭두각시 실안개: "마치 보이지 않는 실에 끌리는 것처럼 내게 달려들고 있었다" — 막대에 매달린 젖은 한지 인형이 끌려 올라가 두 소매로 바닥을 내리친다
 //  최초명령 코어 오염체: "최초명령만 오염시켜, 인간의 미래를 결정짓는 첫 문장을 자기들 것으로" — 하얀 코어를 검은 모래가 덮치고, 빛이 붉게 죽으며 가시로 터진다
 const OWN=Object.freeze({
- 'mb-last302-v31231':{art:'strung-puppet',scale:1.29,tall:1.79,alt:'boss-tentacle-bind',row:{burst:'void',r411:['boss-tentacle-bind','boss-gravity-well'],disaster:'flood',sig:{shape:'wall',why:'보이지 않는 실'}}},
- 'mb-kair01-v31231':{art:'blackened-core',scale:1.3,tall:1.43,keep:.5,alt:'boss-gravity-well',row:{burst:'blackburst',r411:['boss-gravity-well','boss-ground-fissure'],disaster:'bomb',sig:{shape:'expand',why:'오염된 첫 문장'}}}});
+ 'mb-last302-v31231':{art:'strung-puppet',scale:1.29,tall:1.79,thin:.38,alt:'boss-tentacle-bind',row:{burst:'void',r411:['boss-tentacle-bind','boss-gravity-well'],disaster:'flood',sig:{shape:'wall',why:'보이지 않는 실'}}},
+ 'mb-kair01-v31231':{art:'blackened-core',scale:1.3,tall:1.43,keep:.5,open:true,alt:'boss-gravity-well',row:{burst:'blackburst',r411:['boss-gravity-well','boss-ground-fissure'],disaster:'bomb',sig:{shape:'expand',why:'오염된 첫 문장'}}}});
 let drawn=0,given=0,lastError=null,missing=Object.keys(ART);
 function own(){const A=window.__STORYWORLD_BOSS_IDENTITY_R1346__;if(!A?.addSheet||!A.register||!A.table)return;const has=new Set(A.table().map(r=>r.id));
- for(const [id,v] of Object.entries(OWN)){if(has.has(id)||!A.sheetOf(v.alt))continue;const key='r1654-'+v.art;if(!A.sheetOf(key))A.addSheet(key,{path:'assets/r1647/'+v.art+'.webp',cell:256,n:24,cols:6,fps:16,py:200,scale:v.scale,tall:v.tall,tail:12,alt:v.alt,...(v.keep?{keep:v.keep}:{})});
+ for(const [id,v] of Object.entries(OWN)){if(has.has(id)||!A.sheetOf(v.alt))continue;const key='r1654-'+v.art;if(!A.sheetOf(key))A.addSheet(key,{path:'assets/r1647/'+v.art+'.webp',cell:256,n:24,cols:6,fps:16,py:200,scale:v.scale,tall:v.tall,tail:12,alt:v.alt,...(v.keep?{keep:v.keep}:{}),...(v.thin?{thin:v.thin}:{}),...(v.open?{open:true}:{})});
   if(A.sheetOf(key)&&A.register(id,{...v.row,sig:{...v.row.sig,sheet:key}}))given++;}}
 // 지금 걸린 줄을 읽어 그림만 바꾼 줄로 다시 건다. 사몽 줄은 R1464 가 첫 틱에 거므로 여기서 먼저 부른다(한 번만 걸린다)
 function put(){const A=window.__STORYWORLD_BOSS_IDENTITY_R1346__;if(!A?.addSheet||!A.register||!A.table)return;window.__STORYWORLD_SAMONG_BOSS_OWN_R1464__?.registerAll?.();

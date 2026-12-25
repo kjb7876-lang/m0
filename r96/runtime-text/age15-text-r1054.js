@@ -25,6 +25,8 @@ const OLD=[
  ['늪을 지배하는 악마의 뿔에는 죽은 수호자들의 머리가 매달려 있었다.','늪을 지배하는 악마의 뿔에는 쓰러진 수호자들이 남긴 흔적이 매달려 있었다.'],
  ['펜타닐이라는 이름이 적혀 있었다. ',''],['펜타닐이라는 이름이 적혀 있었다.',''],
  ['문을 잠근 나는 주사기에 손을 대고 말았다. 그러자 고통이 멀어지고 따뜻한 빛이 퍼져갔다.','문을 잠근 나는 끝내 그 유혹을 이기지 못했다. 그 뒤의 일은 흐릿하다. 따뜻한 빛이 퍼져갔다.']];
+// R2121: 2차 표(age15-text-r2121-data.js)가 앞에 실려 있으면 같은 길로 함께 적용한다. 없으면 1차 네 곳만.
+const MORE=window.__STORYWORLD_AGE15_TEXT_R2121__;if(MORE){EDITS.push(...(MORE.edits||[]));OLD.push(...(MORE.old||[]));}
 const PAIRS=[];for(const E of EDITS)for(const pr of (E.multi||[[E.from,E.to]]))PAIRS.push(pr);for(const pr of OLD)PAIRS.push(pr);
 // 원래 음성(R381 문장 녹음)이 순화 전 문장을 그대로 말하지 않도록: 바뀐 글의 '예전 문장'들의 녹음 id 를 목록에서 뺀다.
 //  문장 나누기는 영화 모드(R370)·서사 음성(R1044)과 같은 규칙, id = sha1(문장).slice(0,16)(voice-r381.js idOf 와 같음).

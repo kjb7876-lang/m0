@@ -22,6 +22,7 @@
 
   // ---- opaque bounds of an image (or a sub-rect), normalised 0..1, cached ----
   const opaqueCache=new WeakMap();
+  const AHEAD=()=>window.__STORYWORLD_DECODE_AHEAD_R1714__,canRead=im=>{const A=AHEAD();return !A?.ready||A.ready(im);},readTo=(g,...a)=>{const A=AHEAD();if(A?.read)A.read(g,...a);else g.drawImage(...a);};/* R1718: 아직 안 풀린 그림은 뒤에서 풀릴 때까지 '아직 모름'으로 지나간다 */
   function opaqueRect(img,sx,sy,sw,sh){
     if(!img||typeof img!=='object')return null;
     let per=opaqueCache.get(img);if(!per){per=new Map();opaqueCache.set(img,per);}
@@ -29,7 +30,7 @@
     let out=null;
     try{
       const S=48,c=document.createElement('canvas');c.width=S;c.height=S;const g=c.getContext('2d',{willReadFrequently:true});
-      g.drawImage(img,sx,sy,sw,sh,0,0,S,S);const d=g.getImageData(0,0,S,S).data;
+      readTo(g,img,sx,sy,sw,sh,0,0,S,S);const d=g.getImageData(0,0,S,S).data;
       let x0=S,y0=S,x1=-1,y1=-1;
       for(let y=0;y<S;y++)for(let x=0;x<S;x++)if(d[(y*S+x)*4+3]>CFG.pixelAlpha){if(x<x0)x0=x;if(y<y0)y0=y;if(x>x1)x1=x;if(y>y1)y1=y;}
       out=x1<0?{x0:.5,y0:.5,x1:.5,y1:.5,empty:true}:{x0:x0/S,y0:y0/S,x1:(x1+1)/S,y1:(y1+1)/S};
@@ -110,8 +111,8 @@
   }
   function measure(p){if(typeof drawProjectile!=='function'||!p)return null;return measureWith(baseRef||drawProjectile,null,[p]);}
 
-  // 맘몬의 금고(ep1b06)는 Codex 작업 구역이라 손대지 않는다(사용자 상시 규칙).
-  const SKIP_ZONES=new Set(['ep1b06']);function skipZone(){try{return typeof zone==='string'&&SKIP_ZONES.has(zone);}catch{return false;}}
+  // 크기를 바꾸지 않을 지역 목록. 맘몬의 금고(ep1b06)는 R2183(사용자 12-24)에서 뺐고, 지금은 비어 있다.
+  const SKIP_ZONES=new Set();function skipZone(){try{return typeof zone==='string'&&SKIP_ZONES.has(zone);}catch{return false;}}
   let baseRef=null;
   function install(){
     if(typeof drawProjectile!=='function'||drawProjectile.__r911)return false;

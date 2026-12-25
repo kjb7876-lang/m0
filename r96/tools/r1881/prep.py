@@ -11,10 +11,11 @@ def find(n,kind):
         f=f'{d}/{kind}.webp'
         if os.path.exists(f):return f
     raise FileNotFoundError((n,kind))
-def cell(n,kind,i=None,size=512,rev=None):
+def cell(n,kind,i=None,size=None,rev=None):
     p=find(n,kind) if rev is None else glob.glob(f'{AR}/{n}/*_{kind}_r{rev}.png')[0]
     a=np.asarray(Image.open(p).convert('RGBA')).astype(np.float32)
     if i is None:return a.astype(np.uint8)
+    size=size or (a.shape[0] if a.shape[0] in(384,768) else 512)   # 불면귀 시트는 칸이 768(앞뒤 걷기 384)
     a=a[:size,i*size:(i+1)*size];al=a[...,3:]/255;pm=np.dstack([a[...,:3]*al,a[...,3:]]);u=cv2.resize(pm,(1024,1024),interpolation=cv2.INTER_CUBIC);k=np.clip(u[...,3:]/255,1e-3,1);rgb=np.clip(u[...,:3]/k,0,255)
     g=cv2.GaussianBlur(rgb,(0,0),1.6);rgb=np.clip(rgb+.75*(rgb-g),0,255);A=np.clip((u[...,3:]-24)*255/207,0,255);return np.dstack([rgb,A]).astype(np.uint8)
 def grid(a,title='',bg=(104,112,120),step=100,z=1.):

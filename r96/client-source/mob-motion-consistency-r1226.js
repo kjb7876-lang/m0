@@ -13,7 +13,7 @@
 //   · 크기: 표(SIZE)의 시트는 대기·걷기 기준 몸 키에 맞게 발 기준점에서 배율을 곱한다(전수에서 시트 중앙값 차이 12% 넘는 것만).
 //   · 색: 소환진 순례악마(dist05-h1)는 늪의 뿔악마 군주(dist02 중간보스)와 같은 그림이라, 순례악마의 초록·이끼 색만 소환진 핏빛·보라로 바꾼
 //     사본(오프스크린 캔버스, 한 번 만들어 재사용)으로 그린다. 늪 군주는 그대로(늪 초록).
-//  맡지 않는 것: 보스·중간보스(R1224 보스 점검 스레드 몫, 단 R81 '중간보스 · …' 지역 수호자는 일반몹 그림이라 맡음), 페르소나, 구조물 적, 맘몬 구역,
+//  맡지 않는 것: 보스·중간보스(R1224 보스 점검 스레드 몫, 단 R81 '중간보스 · …' 지역 수호자는 일반몹 그림이라 맡음), 페르소나, 구조물 적(맘몬 구역 예외는 R2183 에서 없앰),
 //   R974 가 방향을 정한 위·아래·옆 이동 칸(c.r974).
 //  끄기: localStorage storyworld.r1226.motion {"on":false} (좌우·크기·색 각각 {"face":false} {"size":false} {"tint":false}).
 (()=>{'use strict';
@@ -95,8 +95,7 @@ function artSwap(e,cmds,st,b,a,fx,fy){if(!prefs.sheets)return false;const R=ART_
 // ---- 도우미 ----
 const MID_OK=/^mb-ep1a10$/;
 function excluded(e){if(!e||!(e.hp>0)||e.persona||e.boss)return true;if(e.midboss&&!e.wardChampionR81&&!/^중간보스 · /.test(String(e.name||''))&&!MID_OK.test(String(e.nativeId||'')))return true;
- if(e.r170Tower||e.r446Pillar||e.r251Circle||e.towerR193||e.r193Tower||e.prop||e.object)return true;
- try{const id=String(typeof room==='object'&&room?room.id||'':'');if(/mammon/i.test(id)||id==='ep1b06'||e.mammon||/mammon/i.test(String(e.nativeId||'')))return true;}catch(_){}return false;}
+ if(e.r170Tower||e.r446Pillar||e.r251Circle||e.towerR193||e.r193Tower||e.prop||e.object)return true;return false;}
 // SW-0014: 공격 시계만 읽고, 몹 몸 그림을 내는 그 한 호출에서 칸/모양을 고른다.
 // R248은 frameFor를 건너뛰므로 같은 시트의 걷기 칸만 공격 줄로 바꾼다.
 const casts=new WeakMap();

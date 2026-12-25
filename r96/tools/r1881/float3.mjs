@@ -1,0 +1,3 @@
+// 떠 있는 조각 검사용 그림(미리보기와 같은 film 으로 그려 옆모습도 제대로 나온다): node float3.mjs glb 접두어 '[["clip",yaw,t]…]' 칸 폭 cy 바닥
+import {open} from './look2.mjs';import fs from 'fs';const [u,pre,js,cell,span,cy='1.12',fl='0']=process.argv.slice(2);const {b,p}=await open();await p.evaluate(u=>load(u,{h:1}),u);const L=JSON.parse(js);
+for(let i=0;i<L.length;i++){const [clip,yaw,t]=L[i];const d=await p.evaluate(o=>film(o),{clip,yaw:0,face:yaw,el:18,times:[t],cols:1,cell:+cell,span:+span,cy:+cy,cx:0,bg:'#00ff00',label:false,floor:+fl,ss:2});fs.writeFileSync(pre+i+'.img',Buffer.from(d.split(',')[1],'base64'));}await b.close();
