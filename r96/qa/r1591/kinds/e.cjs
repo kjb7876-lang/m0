@@ -13,6 +13,7 @@ module.exports={
  rivalsuper:{name:'상대 초인',dream:true,zones:['u201'],glb:'assets/r1590/u201-boss-rival-superhuman.glb',sha:'b978a17decbb005deeece09da957ae76751c5a3d25e78b6b05ae3f04a85e0d7c',max:1.6e6,art:'assets/r1464/b1-rival-superhuman/walk_side6.webp',def:true,feet:true,foot:'ft',side:true,melee:['atk1','atk2'],hold:3.8,strike:{S:'0,3,13',F:'0,6,14'},fall:{'옆':'0,12,15','앞':'0,12,15','뒤':'0,12,15'}},
  // R1948 총지배인(순서표 92, 사몽역행 RB 맘몬의 만찬)
  grandmanager:{name:'총지배인',dream:true,zones:['ep1b06'],glb:'assets/r1590/ep1b06-boss-general-manager.glb',sha:'bded965671c502ecc5812f1036df28ea192781608a6b947e94efb9d8d0a05230',max:1.1e6,art:'assets/r1395/013-mammon-adult-general-manager/walk_side6.webp',def:true,feet:true,foot:'ft',side:true,melee:['atk1','atk2'],hold:3.8,strike:{S:'0,5,6,11,14',F:'0,7,10,14'},fall:{'옆':'0,1,14,15','앞':'0,1,14,15','뒤':'0,1,14,15'}},
+ whiteguest:{name:'백색 손님',dream:true,zones:['ep1b06'],glb:'assets/r1590/ep1b06-boss-white-guest.glb',sha:'de3e6a92d9f2c53e5a93c6a2430695379a34ffa5d80580632ff7c05d4b71aa23',max:1.1e6,art:'assets/r380/mobs/reverse-m086-v4-right.webp',def:true,feet:true,foot:'ft',side:true,melee:['atk1','atk2'],hold:3.8,strike:{S:'0,1,2,4',F:'0,5,6,8'},fall:{'옆':'0,1,2,3,14','앞':'0,1,2,3,14','뒤':'0,1,2,3,14'}},
 };
 // R1950~R1955 사몽역행 보스 여섯(줄을 더하는 자리를 갈라 두어 다른 갈래와 부딪히지 않게). 어느 방에서 나오는지는 ../../r1950/r1950-cpu-check.cjs 가 본다.
 //  firsttrumpet·seventhtrumpet 은 무한생존에서 3D 를 켠 사람에게만 나오므로 def:false. storyteller 가 두 번째로 나오는 RG-3(cult06)은 r1950 검사가 본다

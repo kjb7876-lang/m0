@@ -14,6 +14,7 @@
  rivalsuper:{name:'상대 초인',zone:'u201',room:r=>!!r.samongR103,glb:'assets/r1590/u201-boss-rival-superhuman.glb',fit:2.5,pace:.9,size:/1464\/b1-rival-superhuman/,melee:['atk1','atk2'],cast:'cast',box:5.4,mid:1.2,tight:3.4,max:1536,ash:[2.35,1.05],hold:3.8,gone:'saturate(.95) contrast(1.03)'},
  // 92 총지배인(사몽역행 RB 맘몬의 만찬). 부채를 던지면 지폐 아홉 장이 저마다 제 뼈로 날고, 장부는 손을 떠나 바닥에 눕는다. 이야기 방의 '… 총지배인 · 맘몬' 과는 이름과 방으로 갈린다
  grandmanager:{name:'총지배인',zone:'ep1b06',room:r=>!!r.samongR103,glb:'assets/r1590/ep1b06-boss-general-manager.glb',fit:2.28,pace:.9,size:/1395\/013-mammon-adult-general-manager/,melee:['atk1','atk2'],cast:'cast',box:5.8,mid:1.2,tight:3.4,max:1536,ash:[2.35,1.05],hold:3.8,gone:'saturate(.95) contrast(1.03)'},
+ whiteguest:{name:'백색 손님',zone:'ep1b06',room:r=>!!r.samongR103,glb:'assets/r1590/ep1b06-boss-white-guest.glb',fit:2.45,pace:.9,size:/r380\/mobs\/reverse-m086/,melee:['atk1','atk2'],cast:'cast',box:5.6,mid:1.25,tight:3.5,max:1536,ash:[2.35,1.05],hold:3.8,ring:[.6,56,42,34,.62],gone:'saturate(.95) contrast(1.03)'},
 });
 // R1950~R1955 사몽역행 보스 여섯. 위와 같은 표에 이어 적는다(줄을 더하는 자리를 갈라 두어, 사몽 보스를 함께 만드는 다른 갈래와 부딪히지 않게).
 //  한 장의 방은 모두 같은 지역 id 를 빌려 쓰므로(RC 여섯 방 = ep1b03) 지역만 보면 보스가 없는 방에서도, 한 장의 두 보스를 한꺼번에 받는다 → 보스가 나오는 방과 바로 앞 방(미리 받기)만 고른다.
