@@ -34,7 +34,7 @@ await p.evaluate(()=>{window.requestAnimationFrame=()=>0;Math.random=()=>.999;bl
 });
 for(const h of heroes){
  await p.evaluate(async h=>{const base=h==='ego'?'hwando':h==='persona'?'lauren':h;try{await ensureImages(heroPaths(base));}catch(_){}player.personaHeroR1113=h==='persona';player.egoSovereignR1046=h==='ego';player.hero=base;player.level=60;window.__STORYWORLD_HWANDO3D_R1302__.set(true);},h);
- const up=await p.waitForFunction(h=>{for(let i=0;i<2;i++){window.__Q.calm(0,0);tick(1/60);}draw();const i=window.__STORYWORLD_HWANDO3D_R1302__.inspect();return i.shown&&i.hero===h&&window.__STORYWORLD_HERO_R1600__.ownHero(h);},h,{timeout:150000,polling:200}).then(()=>true,()=>false);ok(up,`${h}: 3D 몸이 뜬다`);if(!up)continue;
+ const up=await p.waitForFunction(h=>{for(let i=0;i<2;i++){window.__Q.calm(0,0);tick(1/60);}draw();const i=window.__STORYWORLD_HWANDO3D_R1302__.inspect();return i.shown&&i.hero===h&&(!window.__STORYWORLD_HERO_R1600__.heroes().includes(h)/* 환도는 제 모듈(R1302)이 그린다 */||window.__STORYWORLD_HERO_R1600__.ownHero(h));},h,{timeout:150000,polling:200}).then(()=>true,()=>false);ok(up,`${h}: 3D 몸이 뜬다`);if(!up)continue;
  for(const act of plan(h)){
   for(const foe of act==='W'||act==='R'?[0]:[1,0]){const label=`${h} ${act} ${foe?'적 있음':'적 없음'}`,far=[],turn=[];let seen=0;
    await p.evaluate(([h,a,f])=>window.__Q.run(h,a,f,0),[h,act,foe]);/* 그림을 미리 부른다 */await p.waitForTimeout(500);await p.evaluate(([h,a,f])=>window.__Q.run(h,a,f,0),[h,act,foe]);await p.waitForTimeout(300);
