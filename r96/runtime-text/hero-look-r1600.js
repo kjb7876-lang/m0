@@ -13,17 +13,17 @@ if(host.__STORYWORLD_HERO_LOOK_R1600__)return;
 const {min,max,hypot,exp,abs,PI}=Math,clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const HEROES=Object.freeze({
  slayer:Object.freeze({rim:[.99,.55,.50],ink:[.075,.028,.030],pale:[.80,.66,.56],glow:[1.25,.16,.12],edge:[1,.88,.78],cool:[.13,.17,.25],lit:[1.13,1.08,1.02],shade:[.60,.55,.62],lift:.30,sat:1.04,
-  reach:[-.31,1.48],trail:Object.freeze({r0:.78,r1:1.46,dark:[.30,.01,.02],main:[.90,.06,.08],hot:[1,.82,.70],life:.13,a:.60}),body:Object.freeze({regrip:.115,heavy:Object.freeze({w:11,z:.42,kick:.44,most:3.9,rest:.70,face:[.195,.03,.37]/* 세워 든 칼이 얼굴 앞에 오면 이만큼 비킨다 */})/* 대검의 무게: 꺾을 때 칼끝이 늦게 따라온다 */})}),
+  reach:[-.31,1.48],trail:Object.freeze({r0:.78,r1:1.46,dark:[.30,.01,.02],main:[.90,.06,.08],hot:[1,.82,.70],life:.13,a:.60,ink:Object.freeze({r0:.16,r1:1.50,ink:[.085,.0,.012],edge:[1.,.16,.12],life:.21})}),body:Object.freeze({regrip:.115,heavy:Object.freeze({w:11,z:.42,kick:.44,most:3.9,rest:.70,face:[.195,.03,.37]/* 세워 든 칼이 얼굴 앞에 오면 이만큼 비킨다 */})/* 대검의 무게: 꺾을 때 칼끝이 늦게 따라온다 */})}),
  // 윤서하: 크림색 긴 외투, 푸른 시계 후광(#78CEFF). 밝은 천이 허옇게 뜨지 않게 밝은 쪽을 눌러 둔다
  seoha:Object.freeze({rim:[.62,.80,.98],ink:[.040,.036,.060],pale:[.34,.47,.62],glow:[.47,.81,1.],cool:[.12,.20,.30],lit:[1.04,1.02,1.00],shade:[.56,.56,.68],lift:.20,sat:1.06,rimK:.36,crown:.34,air:.75/* 긴 머리·후광이 등에 드리운 붙박이 그늘은 머리가 움직이면 어긋난다 → 밝은 외투에서는 거의 뺀다 */,trail:null,tower:Object.freeze({crown:0,rim:[.45,.72,1.],lit:[.76,.72,.67],shade:[.32,.30,.37]})}),
  // 네온: 검은 찢긴 옷과 창날의 청록 번개(#34E6C4). 창은 손안에서 미끄러지므로 궤적은 창날 길이만큼만
  neon:Object.freeze({rim:[.50,.96,.84],ink:[.030,.044,.046],pale:[.40,.64,.58],glow:[.14,1.04,.66],gem:.8,edge:[.80,1.,.94],blade:[.76,.86,1.02,1.18],cool:[.10,.20,.22],lit:[1.10,1.08,1.05],shade:[.55,.60,.64],lift:.30,sat:1.06,rimK:.50,crown:.30,
-  reach:[-.58,1.14],trail:Object.freeze({r0:.64,r1:1.16,dark:[.01,.15,.13],main:[.08,.88,.68],hot:[.80,1.,.94],life:.12,a:.60}),tower:Object.freeze({crown:0,lift:.20,rim:[.30,.95,.75],lit:[1.02,1.,.96],shade:[.44,.49,.52]})}),
+  reach:[-.58,1.14],trail:Object.freeze({r0:.64,r1:1.16,dark:[.01,.15,.13],main:[.08,.88,.68],hot:[.80,1.,.94],life:.12,a:.60,ink:Object.freeze({r0:.38,r1:1.18,ink:[.006,.062,.058],edge:[.12,.98,.76],life:.21,stab:[0]})}),tower:Object.freeze({crown:0,lift:.20,rim:[.30,.95,.75],lit:[1.02,1.,.96],shade:[.44,.49,.52]})}),
   // 미카엘라: 흰 갑옷과 검은 외투, 분홍 하트(#FF5FA8). 지팡이는 베는 날이 아니라 궤적·날 빛이 없고, 자루가 둥글어 하트의 넓은 면을 보는 쪽으로 크게 돌릴 수 있다
   michaela:Object.freeze({rim:[.98,.66,.82],ink:[.052,.030,.046],pale:[.80,.56,.68],glow:[1.25,.34,.72],gem:.9,cool:[.17,.17,.28],lit:[1.00,.985,.985],shade:[.55,.55,.66],lift:.20,sat:1.06,rimK:.34,crown:.32,trail:null,wand:true,turn:1.25,body:Object.freeze({coat:Object.freeze({stiff:[200,150,120,100],g:6.4}),mane:Object.freeze({drag:2.4})/* 달릴 때 꽁지머리가 등에 붙어 까딱이지 않고 뒤로 날린다 */})/* 두꺼운 외투: 밑단이 안으로 말리지 않고 치마폭처럼 벌어진다 */,reach:[-.20,.58],tower:Object.freeze({crown:0,rim:[.95,.50,.72],lit:[.74,.70,.71],shade:[.32,.29,.36]})}),
   // 라우렌: 자주색 긴 외투와 강철 판금, 보랏빛 룬 건틀릿과 창날(#C8A0DF). 넓게 베는 창이라 궤적을 조금 길게 남긴다
   lauren:Object.freeze({rim:[.80,.64,1.],ink:[.042,.026,.054],pale:[.70,.57,.82],glow:[.66,.27,1.18],gem:.9,edge:[.95,.88,1.],blade:[.76,.86,1.02,1.18],cool:[.14,.14,.26],lit:[1.10,1.06,1.06],shade:[.56,.54,.66],lift:.26,sat:1.06,rimK:.44,crown:.30,
-   reach:[-.58,1.14],trail:Object.freeze({r0:.62,r1:1.16,dark:[.07,.01,.16],main:[.50,.17,.94],hot:[.95,.86,1.],life:.14,a:.60}),body:Object.freeze({coat:Object.freeze({stiff:[260,220,200,180],g:9,cone:[46,28,24,20]})/* 빳빳한 긴 외투: 엉덩이께에서 부풀지 않고 밑단까지 곧게 퍼진다. 앞자락이 옆으로 누우면 둥근 막대처럼 보여 들리는 각을 줄임 */}),tower:Object.freeze({crown:0,lift:.18,rim:[.62,.42,.98],lit:[1.00,.96,.97],shade:[.44,.42,.52]})}),
+   reach:[-.58,1.14],trail:Object.freeze({r0:.62,r1:1.16,dark:[.07,.01,.16],main:[.50,.17,.94],hot:[.95,.86,1.],life:.14,a:.60,ink:Object.freeze({r0:.38,r1:1.18,ink:[.045,.012,.10],edge:[.66,.36,1.],life:.21,stab:[4]})}),body:Object.freeze({coat:Object.freeze({stiff:[260,220,200,180],g:9,cone:[46,28,24,20]})/* 빳빳한 긴 외투: 엉덩이께에서 부풀지 않고 밑단까지 곧게 퍼진다. 앞자락이 옆으로 누우면 둥근 막대처럼 보여 들리는 각을 줄임 */}),tower:Object.freeze({crown:0,lift:.18,rim:[.62,.42,.98],lit:[1.00,.96,.97],shade:[.44,.42,.52]})}),
   // 헌터: 검은 가죽과 핏빛 문양(#E0202C), 왼손의 긴 활. 활은 베는 날이 아니라 궤적이 없다. 휘는 활은 몸과 같은 뼈대의 메시라 따로 돌리지 않는다
   hunter:Object.freeze({rim:[.98,.60,.55],ink:[.050,.024,.028],pale:[.96,.88,.78]/* 핏빛 이펙트 속에서 몸이 묻히지 않게 바깥 테는 상아색 */,glow:[1.25,.16,.14],gem:.9,cool:[.13,.16,.24],lit:[1.20,1.09,1.05],shade:[.58,.55,.64],lift:.36,sat:1.24,rimK:.46,crown:.42,reach:[-.60,.60]/* 활: 바닥 그늘은 손 위아래 두 활대 */,trail:null,body:Object.freeze({flow:true,regrip:.05,near:.30,coat:Object.freeze({stiff:[200,150,120,100],g:6.4})}),tower:Object.freeze({crown:0,lift:.20,rim:[.98,.40,.38],lit:[1.02,.98,.96],shade:[.44,.42,.50]})}),
   // 페르소나: 먹빛 두건 망토와 붉은 안감(언주 #CC3428), 은발, 푸른 눈. 맨손으로 지휘하듯 쏜다. 망토는 가슴에 매달린다
@@ -175,14 +175,40 @@ void main(){gl_FragColor=vec4(dec(uC),uA);
 }`});
  m.userData.r1305Ink=true;m.userData.r1600=true;const s=mesh.isSkinnedMesh?new T.SkinnedMesh(mesh.geometry,m):new T.Mesh(mesh.geometry,m);s.name=name;if(mesh.isSkinnedMesh){s.bind(mesh.skeleton,mesh.bindMatrix);s.bindMode=mesh.bindMode;}s.frustumCulled=false;s.castShadow=s.receiveShadow=false;s.position.copy(mesh.position);s.quaternion.copy(mesh.quaternion);s.scale.copy(mesh.scale);s.renderOrder=mesh.renderOrder+order;s.layers.mask=mesh.layers.mask;s.userData.r1055Skip=s.userData.r451=true;mesh.parent.add(s);return s;}
 // ── 칼 궤적 ── 칼날 안쪽·끝 두 점의 지난 자리를 이어 만든 띠(세계 좌표, 모델 크기 1)
-function makeTrail(T,cfg,layers){const N=48,SUB=8,M=N*SUB,pos=new Float32Array(M*2*3),uv=new Float32Array(M*2*2),idx=[];for(let i=0;i<M-1;i++){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2);}
- const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3).setUsage(35048));g.setAttribute('uv',new T.BufferAttribute(uv,2).setUsage(35048));g.setIndex(idx);
- const m=new T.ShaderMaterial({transparent:true,depthWrite:false,depthTest:true,side:T.DoubleSide,uniforms:{uD:{value:V3(T,cfg.dark)},uM:{value:V3(T,cfg.main)},uH:{value:V3(T,cfg.hot)},uA:{value:cfg.a},uS:{value:0}},
-  vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+// 먹 칼바람(R1618): 게임에 있던 먹 초승달 그림(R2130)을 곧게 편 띠를, 칼이 쓸고 간 자리 전체에 깐다. 가로 = 지난 시간(왼쪽이 칼날), 세로 = 칼 안쪽에서 칼끝, 네 줄 = 마르는 차례
+const BAND='assets/r1618/ink-band.webp',ROWS=4;let band=null,askedAt=0;
+function inkBand(T){if(band)return band;const im=typeof readyImage==='function'?readyImage(BAND)?.image:null;if(!im){const t=Date.now();if(t-askedAt>1500&&typeof ensureImages==='function'){askedAt=t;Promise.resolve(ensureImages([BAND])).catch(()=>{});}return null;}
+ const t=new T.Texture(im);t.flipY=false;t.premultiplyAlpha=true;t.colorSpace=T.NoColorSpace;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.anisotropy=4;t.needsUpdate=true;return band=t;}
+function makeTrail(T,cfg,layers,rig=null){const K=rig&&cfg.ink||null;if(K)inkBand(T);const N=48,SUB=8,M=N*SUB,pos=new Float32Array(M*2*3),uv=new Float32Array(M*2*2),end=K?new Float32Array(M*4):null,idx=[];for(let i=0;i<M-1;i++){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2);}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3).setUsage(35048));g.setAttribute('uv',new T.BufferAttribute(uv,2).setUsage(35048));if(K)g.setAttribute('aE',new T.BufferAttribute(end,2).setUsage(35048));g.setIndex(idx);
+ const m=new T.ShaderMaterial({transparent:true,depthWrite:false,depthTest:true,side:T.DoubleSide,uniforms:{uD:{value:V3(T,cfg.dark)},uM:{value:V3(T,cfg.main)},uH:{value:V3(T,cfg.hot)},uA:{value:cfg.a},uS:{value:0},...(K?{tB:{value:null},uOn:{value:0},uI:{value:V3(T,K.ink)},uE:{value:V3(T,K.edge)},uLv:{value:1},uP0:{value:new T.Vector3()},uP1:{value:new T.Vector3()}}:{})},defines:K?{INK:1}:{},
+  vertexShader:`varying vec2 vU;
+#ifdef INK
+attribute vec2 aE;uniform vec3 uP0,uP1;varying vec3 vS;varying vec4 vB;varying float vR;varying vec2 vE;
+#endif
+void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+#ifdef INK
+vec2 k=vec2(projectionMatrix[1][1]/projectionMatrix[0][0],1.);mat4 m=projectionMatrix*modelViewMatrix;vec4 a=m*vec4(uP0,1.),b=m*vec4(uP1,1.);vB=vec4(a.xy/a.w*k,b.xy/b.w*k);vR=.25*length(modelViewMatrix[1].xyz)*projectionMatrix[1][1]/a.w;vS=vec3(gl_Position.xy*k,gl_Position.w);vE=aE;
+#endif
+}`,
   fragmentShader:`uniform vec3 uD,uM,uH;uniform float uA,uS;varying vec2 vU;
 float h1(float n){return fract(sin(n*91.345+uS)*47453.5453);}float n1(float x){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(h1(i),h1(i+1.),f);}
 vec3 dec(vec3 c){return mix(pow((c+.055)/1.055,vec3(2.4)),c/12.92,vec3(lessThanEqual(c,vec3(.04045))));}
+#ifdef INK
+uniform sampler2D tB;uniform vec3 uI,uE;uniform float uOn,uLv;varying vec3 vS;varying vec4 vB;varying float vR;varying vec2 vE;/* 제 획의 끝까지 남은 시간, 그 획이 마른 정도 */
+void band(float u,float v){float uDry=vE.y,r=clamp(uDry,0.,3.),r0=floor(r),x=.012+.97*u,y=.02+.96*v;vec4 s=mix(texture2D(tB,vec2(x,(r0+y)*.25)),texture2D(tB,vec2(x,(min(r0+1.,3.)+y)*.25)),smoothstep(.15,.85,r-r0));
+ float e=smoothstep(.22,.80,s.r/max(s.a,.01)),head=1.-smoothstep(.0,.42,u),w=.36*smoothstep(.02,.45,v)*(1.-smoothstep(.965,1.,v))*(1.-smoothstep(.35,.95,u))*(1.-uDry*.33);/* 붓털 사이로 비치는 엷은 고유색 */
+ vec3 c=mix(mix(uI,uM*.22,.8*smoothstep(.40,.92,v)*(1.-.5*u))+uM*.10*n1(v*60.+u*3.),mix(uE,uH,head*.85),e);float a=s.a+w*(1.-s.a);if(a<.004)discard;c=(c*s.a+uM*w*(1.-s.a))/a;
+ /* 칼이 멎으면 머리 쪽부터 붓털 결로 갈라지며 마른다 */a*=smoothstep(-.03,.09,vE.x-.19*uDry+.13*(n1(v*34.+2.)-.5)*min(uDry*2.,1.)+.03);
+ /* 몸 앞을 지나는 자리는 옅게(R1369) */vec2 d=vB.zw-vB.xy,q=vS.xy/vS.z-vB.xy;float g=length(q-d*clamp(dot(q,d)/max(dot(d,d),1e-8),0.,1.))/vR;
+ gl_FragColor=vec4(dec(c),a*mix(.28,.66,smoothstep(.85,1.35,g))*uLv*uA);
+#include <colorspace_fragment>
+}
+#endif
 void main(){float u=clamp(vU.x,0.,1.),v=clamp(vU.y,0.,1.);
+#ifdef INK
+ if(uOn>.5){band(u,v);return;}
+#endif
  // 붓 자국: 짙은 것은 칼끝이 지나간 좁은 띠뿐이고 안쪽은 엷은 번짐, 꼬리는 결이 갈라지며 마른다
  float hair=.50*n1(v*22.+u*1.3)+.32*n1(v*57.+9.-u*2.)+.18*n1(v*130.+3.);
  float tip=smoothstep(.56,.90,v)*(1.-smoothstep(.965,1.,v)),wash=.15*smoothstep(.0,.55,v)*(1.-smoothstep(.20,.70,u));
@@ -193,16 +219,24 @@ void main(){float u=clamp(vU.x,0.,1.),v=clamp(vU.y,0.,1.);
 #include <colorspace_fragment>
 }`});
  const mesh=new T.Mesh(g,m);mesh.name='r1600-blade-trail';mesh.frustumCulled=false;mesh.renderOrder=3;mesh.userData.r1055Skip=mesh.userData.r451=mesh.userData.r1600Trail=true;mesh.visible=false;if(layers!==undefined)mesh.layers.mask=layers;
- const pts=[];let k=0,live=0;
+ const pts=[],h0=[0,0,0],h1=[0,0,0],sum=K?new Float64Array((M+1)*6):null,ss=v=>(v=clamp(v,0,1),v*v*(3-2*v));let k=0,live=0;
+ // 붓 자국은 꺾인 자리도 둥글다: 앞뒤 .018초의 가운데를 따라가게 고른다(칼에 닿은 끝은 그대로)
+ const round=(a,b,H)=>{for(let c=0;c<6;c++)sum[a*6+c]=0;for(let i=a;i<b;i++)for(let c=0;c<6;c++)sum[(i+1)*6+c]=sum[i*6+c]+pos[i*6+c];for(let i=a+1;i<b-1;i++){const r=min(H,i-a,b-1-i);for(let c=0;c<6;c++)pos[i*6+c]=(sum[(i+r+1)*6+c]-sum[(i-r)*6+c])/(2*r+1);}};
  // 가장 새 토막은 다음 자리를 아직 모른다 → 앞 토막이 휜 만큼 계속 휜다고 보고 다음 자리를 짐작한다(느린 화면·빠른 연타에서 칼끝 쪽이 곧은 줄로 꺾여 보이지 않게)
  const ahead=(q,b,a)=>{const u=[b[0]-q[0],b[1]-q[1],b[2]-q[2]],v=[a[0]-b[0],a[1]-b[1],a[2]-b[2]],x=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],n=hypot(...x),L=hypot(...v),K=hypot(...u);if(n<1e-7||L<1e-5||K<1e-5)return [a[0]+v[0],a[1]+v[1],a[2]+v[2]];const t=min(Math.atan2(n,u[0]*v[0]+u[1]*v[1]+u[2]*v[2]),1.1)*min(1,L/K),c=Math.cos(t),s=Math.sin(t);for(let i=0;i<3;i++)x[i]/=n;const w=[x[1]*v[2]-x[2]*v[1],x[2]*v[0]-x[0]*v[2],x[0]*v[1]-x[1]*v[0]];return [a[0]+v[0]*c+w[0]*s,a[1]+v[1]*c+w[1]*s,a[2]+v[2]*c+w[2]*s];};
- return{mesh,pts,push(a,b,t,w){pts.push({a:[...a],b:[...b],t,w});while(pts.length>N)pts.shift();},clear(){pts.length=0;mesh.visible=false;},seed(){m.uniforms.uS.value=(m.uniforms.uS.value+1.7)%50;},
+ return{mesh,pts,ink:K,// 찌르기: 칼날은 제 길로만 가서 쓸고 간 넓이가 없다 → 닿는 순간의 칼끝에서 뒤로 1.2, 앞으로 .5 까지 뻗는 붓 자국 하나를 못박아 둔다. n = 얼마나 뻗었나(0~1), t0 = 뻗기 시작한 때
+  stab(c,d,V,n,t0,life){for(let i=pts.length-1;i>=0;i--)if(pts[i].k)pts.splice(i,1);const x=d[1]*V[2]-d[2]*V[1],y=d[2]*V[0]-d[0]*V[2],z=d[0]*V[1]-d[1]*V[0],h=.25/(hypot(x,y,z)||1),q=[x*h,y*h,z*h],to=-.45+.97*n*(2-n);for(let i=0;i<=8;i++){const u=i/8,at=-1.2+(to+1.2)*u,o=[0,1,2].map(k=>c[k]+d[k]*at);pts.push({a:o.map((v,k)=>v-q[k]),b:o.map((v,k)=>v+q[k]),t:t0-life*.8*(1-u),w:1,k:1,s:9});}},
+  push(a,b,t,w,k=0,hold=.09,j=0){let s=9;if(K){const q=pts[pts.length-1];if(q&&!q.k&&q.j===j/* 다음 칼은 새 자국 */){w=max(w,q.w-(t-q.t)/hold);s=w<.05?0:q.s+hypot(b[0]-q.b[0],b[1]-q.b[1],b[2]-q.b[2]);}else s=0;}pts.push({a:[...a],b:[...b],t,w,k,s,j});while(pts.length>N)pts.shift();},clear(){pts.length=0;mesh.visible=false;},seed(){m.uniforms.uS.value=(m.uniforms.uS.value+1.7)%50;},
+  // 먹 띠를 쓸 수 있나(그림이 아직 안 왔으면 예전 궤적으로 그린다). 바뀌는 순간에는 앞서 쌓인 자리를 비운다
+  inked(){if(!K)return null;const t=inkBand(T),was=m.uniforms.uOn.value;m.uniforms.tB.value=t;m.uniforms.uOn.value=t?1:0;if(was!==m.uniforms.uOn.value)pts.length=0;return t?K:null;},
   draw(now,life){while(pts.length&&now-pts[0].t>life*1.05)pts.shift();const n=pts.length;live=0;for(const p of pts)live=max(live,p.w);if(n<3||live<=.02){mesh.visible=false;return;}
-   let q=0;const cr=(p0,p1,p2,p3,u,i)=>{const a=p1[i],b=(p2[i]-p0[i])*.5,c=p0[i]-2.5*p1[i]+2*p2[i]-.5*p3[i],d=1.5*(p1[i]-p2[i])+.5*(p3[i]-p0[i]);return a+u*(b+u*(c+u*d));};
-   for(let i=n-1;i>0;i--){const A=pts[i],B=pts[i-1],Q=pts[max(0,i-2)],P=pts[i+1]||(cfg.bend&&i>1?{a:ahead(Q.a,B.a,A.a),b:ahead(Q.b,B.b,A.b)}:A);for(let s=0;s<SUB;s++){const u=s/SUB,o=q*6,e=q*4,age=(now-(A.t+(B.t-A.t)*u))/life,w=A.w+(B.w-A.w)*u;
-     for(let c=0;c<3;c++){const y=cr(P.b,A.b,B.b,Q.b,u,c),x0=cr(P.a,A.a,B.a,Q.a,u,c),f=clamp(age,0,1)*.35+(1-w)*.65;/* 늙거나 느린 자리는 칼끝 쪽으로 좁아진다 */pos[o+c]=x0+(y-x0)*f;pos[o+3+c]=y;}
-     uv[e]=uv[e+2]=max(age,1-w);uv[e+1]=0;uv[e+3]=1;q++;}}
-   g.setDrawRange(0,max(0,(q-1)*6));g.attributes.position.needsUpdate=g.attributes.uv.needsUpdate=true;mesh.visible=q>2;}};}
+   if(K&&m.uniforms.uOn.value){for(let i=n-1;i>=0;){let j=i,t=-1;while(j>=0&&pts[j].j===pts[i].j&&pts[j].k===pts[i].k){if(t<0&&pts[j].w>.35)t=pts[j].t;j--;}if(t<0)t=pts[j+1].t;for(let q=i;q>j;q--)pts[q].e=t;i=j;}const lv=+host.__STORYWORLD_HIT_TRANSLUCENT_R1271__?.level?.();m.uniforms.uLv.value=(lv>=.05&&lv<=1?min(1,lv/.666):1)/cfg.a;rig.at(rig.ix.Head,null,h1);rig.at(rig.ix.Pelvis,null,h0);m.uniforms.uP0.value.set(h0[0],(rig.root.y||0)+.25,h0[2]);m.uniforms.uP1.value.set(h1[0],h1[1]+.10,h1[2]);}
+   const ink=!!(K&&m.uniforms.uOn.value);let q=0;const cr=(p0,p1,p2,p3,u,i)=>{const a=p1[i],b=(p2[i]-p0[i])*.5,c=p0[i]-2.5*p1[i]+2*p2[i]-.5*p3[i],d=1.5*(p1[i]-p2[i])+.5*(p3[i]-p0[i]);return a+u*(b+u*(c+u*d));};
+   for(let i=n-1;i>0;i--){const A=pts[i],B=pts[i-1],Q=pts[max(0,i-2)],P=pts[i+1]||(cfg.bend&&i>1?{a:ahead(Q.a,B.a,A.a),b:ahead(Q.b,B.b,A.b)}:A);for(let s=0;s<SUB;s++){const u=s/SUB,o=q*6,e=q*4,age=(now-(A.t+(B.t-A.t)*u))/life,w=A.k===B.k&&A.j===B.j?A.w+(B.w-A.w)*u:0,/* 먹 띠는 초승달: 긋기 시작한 자리와, 칼이 멎은 뒤 그 자리가 칼끝 쪽으로 가늘어진다 */tt=A.t+(B.t-A.t)*u,dry=ink?clamp((now-A.e)/life,0,1)*(ROWS-1):0,thin=ink?1-(1-(1-w)*.65)*(.06+.94*ss((A.s+(B.s-A.s)*u)/1.1))*(1-.94*min(1,dry/1.2)*(1-ss((A.e-tt)/life/.5))):0;
+     for(let c=0;c<3;c++){const y=cr(P.b,A.b,B.b,Q.b,u,c),x0=cr(P.a,A.a,B.a,Q.a,u,c),f=ink?thin:clamp(age,0,1)*.35+(1-w)*.65;/* 늙거나 느린 자리는 칼끝 쪽으로 좁아진다 */if(A.k){const h=.5-.5*(.10+.90*Math.sqrt(clamp((A.e-tt)/.05,0,1)))*w;/* 찌른 자국은 앞이 뾰족하다 */pos[o+c]=x0+(y-x0)*h;pos[o+3+c]=y-(y-x0)*h;}else{pos[o+c]=x0+(y-x0)*f;pos[o+3+c]=y;}}
+     uv[e]=uv[e+2]=ink?max(age,1-w,1-(A.s+(B.s-A.s)*u)/.35):max(age,1-w);uv[e+1]=0;uv[e+3]=1;if(ink){end[e]=end[e+2]=(A.e-tt)/life;end[e+1]=end[e+3]=dry;}q++;}}
+   if(ink&&n>2){const dt=(pts[n-1].t-pts[0].t)/(n-1);let i=0;while(i<n){let j=i;while(j<n&&pts[n-1-j].k===pts[n-1-i].k&&pts[n-1-j].j===pts[n-1-i].j)j++;if(!pts[n-1-i].k){const x=i*SUB,y=min(q,(j-1)*SUB);if(y-x>4)round(x,y,clamp(Math.round(.018/max(dt,1e-4)*SUB),2,28));}i=j;}}
+   g.setDrawRange(0,max(0,(q-1)*6));g.attributes.position.needsUpdate=g.attributes.uv.needsUpdate=true;if(K)g.attributes.aE.needsUpdate=true;mesh.visible=q>2;}};}
 // 궤적이 없는 영웅: 부르는 쪽이 구별하지 않아도 되게 빈 물건을 준다
 function noTrail(T){const mesh=new T.Object3D();mesh.name='r1600-no-trail';mesh.visible=false;return{mesh,pts:[],push(){},clear(){mesh.visible=false;},seed(){},draw(){}};}
 // ── 손끝 빛 ── 맨손으로 지휘하는 영웅: 그 박자에 긋는 손끝에 맺히는 작은 빛과, 그 손이 지나간 자리에 남았다 마르는 붓 자국. 2D 그리기 명령은 뼈가 움직이기 전에
@@ -341,6 +375,11 @@ function swordAxes(rig,ex,ez){const Q=rig.GQ,k=rig.ix.Weapon*4,x=Q[k],y=Q[k+1],z
 const contacts=new Map();
 function contactAxes(RIG,motion){if(contacts.has(motion.hero))return contacts.get(motion.hero);const out=[],R=RIG.create(motion.def,motion,{}),I={x:0,y:0,z:0,yaw:0,moving:false,vel:[0,0]},dt=motion.stroke/30;for(let i=0;i<4;i++)R.step(dt,I);
  for(let k=0;k<=motion.strokes;k++){I.attack={id:k+1,lead:motion.hit,cd:motion.stroke};let a=null;for(let i=0;i<30;i++){R.step(dt,I);if(!a&&R.state.t>=motion.hit+.02){a=[[0,0,0],[0,0,0]];swordAxes(R,a[0],a[1]);}}out[k%motion.strokes]=a;}contacts.set(motion.hero,out);return out;}
+// 획마다 칼이 한쪽으로 쓸고 가는 동안(닿는 때를 0 으로 본 동작 시간 [시작, 끝]). 치켜들거나 되돌리는 칼은 도는 쪽이 뒤집히는 데서 갈린다 → 먹 띠는 이 동안에만 깐다
+const sweeps=new Map();function sweepOf(RIG,motion,r0,r1){if(sweeps.has(motion.hero))return sweeps.get(motion.hero);const out=[],R=RIG.create(motion.def,motion,{}),I={x:0,y:0,z:0,yaw:0,moving:false,vel:[0,0]},n=Math.round(motion.stroke*120),dt=motion.stroke/n,a=[0,0,0],b=[0,0,0];for(let i=0;i<4;i++)R.step(dt,I);
+ for(let k=0;k<=motion.strokes;k++){I.attack={id:k+1,lead:motion.hit,cd:motion.stroke};const D=[];for(let i=0;i<n;i++){R.step(dt,I);R.blade(a,r0);R.blade(b,r1);const l=hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2])||1;D.push([(b[0]-a[0])/l,(b[1]-a[1])/l,(b[2]-a[2])/l,...b]);}
+  const N=i=>{const p=D[i],q=D[i+1];return[p[1]*q[2]-p[2]*q[1],p[2]*q[0]-p[0]*q[2],p[0]*q[1]-p[1]*q[0],hypot(q[3]-p[3],q[4]-p[4],q[5]-p[5])/dt];},h=clamp(Math.round(motion.hit/dt)-1,8,n-8);let c=h;for(let i=h-7;i<=h+4;i++)if(N(i)[3]>N(c)[3])c=i;/* 닿는 때 앞뒤에서 칼끝이 가장 빠른 자리에서 시작해 앞뒤로 넓힌다 */const walk=d=>{let r=N(c),i=c,lo=c,v=r[3];while(i+d>=0&&i+d<n-1&&abs(i+d-c)*dt<.24){const q=N(i+d);if(q[3]<5||q[0]*r[0]+q[1]*r[1]+q[2]*r[2]<=0||d<0&&q[3]>v*1.25+1/* 베기 앞에서 한 번 느려졌으면 거기까지는 치켜드는 몸짓이다 */)break;r=q;i+=d;if(d>0||q[3]<v){v=q[3];lo=i;}}return(lo-h)*dt;};out[k%motion.strokes]=[walk(-1),walk(1)];}
+ sweeps.set(motion.hero,out);return out;}
 // ── 모델에 붙이기 ── model: GLTFLoader 의 scene(또는 그 묶음), motion: ArrayBuffer
 // 다리는 늘 외투 속에 있다: 허벅지·정강이 뼈를 보는 쪽에서 d 만큼 뒤로 물려 그린다. 화면의 모양은 그대로이고(정투영) 깊이만 물러나, 몸을 홱 돌려 다리가 자락을 조금 뚫어도 겉천이 이긴다.
 //  몸·먹선·바깥 테·깊이 막이 한 뼈대를 함께 쓰므로 같이 물러난다. 계산기의 뼈 자리(손·발·총구)는 건드리지 않는다
@@ -354,7 +393,7 @@ function mount(T,model,motionBuf,id,opt={}){const cfg=HEROES[id],RIG=host.__STOR
  // 총: 공용 총구 조준(R1350)과 탑은 예전 총 묶음의 이름으로 총을 찾는다 → 무기 뼈 밑에 같은 이름의 묶음을 만들어 소총을 넣고, 총구와 총열 뒤에 점을 둔다
  if(gun)for(const m of meshes)if(!m.isSkinnedMesh&&m.parent?.name==='Weapon'){const g=new T.Group(),dot=(n,p)=>{const o=new T.Object3D();o.name=n;o.position.fromArray(p);g.add(o);};g.name='r1313-'+id+'-weapon';m.parent.add(g);g.add(m);dot('EmissionFX_r1600_muzzle',gun.muzzle);dot('SW_MEMORY_ARC_RIFLE_MESH',gun.back);}
  for(const m of meshes){m.frustumCulled=false;m.userData.r1055Skip=m.userData.r451=true;const src=Array.isArray(m.material)?m.material[0]:m.material;if(m.isSkinnedMesh&&!/-body-r1600$/.test(m.name)){/* 휘는 활: 공용 3D 영웅은 뼈 없는 메시만 무기로 센다 → 받은 재질에 같은 표시와 쇠 값을 단다(그리는 셰이더는 이 값을 쓰지 않아 모습은 그대로) */src.userData.r1305Weapon=true;src.metalness=.65;src.roughness=.25;}if(opt.half)for(const k of ['map','emissiveMap','roughnessMap'])halve(src[k]);const mat=opt.over?src.clone():src;sources.push(src);if(opt.over){/* 받은 재질은 공용 3D 영웅이 장면마다 투명도·줄을 고쳐 적으므로 그대로 두고, 내 복사본을 입힌다 */m.material=mat;m.renderOrder=ORDER.body;}dress(mat,U,edge(m),unitOf(m));if(cfg.slant){mat.polygonOffset=true;mat.polygonOffsetFactor=cfg.slant;}mat.transparent=!!opt.over;mat.depthWrite=true;mat.name=id+(/-body-r1600$/.test(m.name)?'_MatBody':'_MatDark');/* 밖에서 어느 영웅의 모델인지 이름으로 알아본다(무기는 원래 모델의 이름을 이어받음) */mats.push(mat);shells.push(shell(T,m,U,cfg.ink,line?.px??1.35,-1,m.isSkinnedMesh&&line?.ink||.024,'r1305-ink-shell',1,m.isSkinnedMesh?cfg.inkIn:0),...(opt.pale===false||!m.isSkinnedMesh?[]:[shell(T,m,U,cfg.pale,line?.wide??2.25,-2,line?.pale??.096,'r1600-pale-shell',.75,line?.deep??cfg.paleIn)]));if(!m.isSkinnedMesh)for(const o of [m,...shells.slice(-1)])swords.push([o,o.quaternion.clone()]);}
- const trail=armed?makeTrail(T,cfg.trail,meshes[0].layers.mask):cfg.palm?makePalms(T,cfg.palm,rig,motion,meshes[0].layers.mask,U):noTrail(T),brush=armed&&opt.over&&cfg.brush&&motion.arc?makeBrush(T,cfg.brush,trail.mesh):null,shade=opt.over||opt.light?makeShade(T,rig,cfg,opt.light||LIGHT,meshes[0].layers.mask):null,b0=[0,0,0],b1=[0,0,0],p1=[0,0,0];const spin=new T.Quaternion(),yAxis=new T.Vector3(0,1,0),TURN=cfg.turn||PI/6,SLEW=PI*2.8,ex=[0,0,0],ez=[0,0,0];let now=0,glow=0,last=null,lastStroke='';const wipe=trail.clear;if(brush)trail.clear=()=>{wipe();brush.clear();};/* 순간이동에는 남기고, 방을 옮기거나 되살아날 때는 함께 지운다 */
+ const trail=armed?makeTrail(T,cfg.trail,meshes[0].layers.mask,opt.over?rig:null):cfg.palm?makePalms(T,cfg.palm,rig,motion,meshes[0].layers.mask,U):noTrail(T),brush=armed&&opt.over&&cfg.brush&&motion.arc?makeBrush(T,cfg.brush,trail.mesh):null,shade=opt.over||opt.light?makeShade(T,rig,cfg,opt.light||LIGHT,meshes[0].layers.mask):null,b0=[0,0,0],b1=[0,0,0],p1=[0,0,0],i0=[0,0,0],i1=[0,0,0];const sweep=trail.ink?sweepOf(RIG,motion,trail.ink.r0,trail.ink.r1):null;let poke=null,cuts=0,hit0=9;const spin=new T.Quaternion(),yAxis=new T.Vector3(0,1,0),TURN=cfg.turn||PI/6,SLEW=PI*2.8,ex=[0,0,0],ez=[0,0,0];let now=0,glow=0,last=null,lastStroke='';const wipe=trail.clear;if(brush)trail.clear=()=>{wipe();brush.clear();};/* 순간이동에는 남기고, 방을 옮기거나 되살아날 때는 함께 지운다 */
  // 칼 면을 보는 쪽으로: 가장 넓게 보이는 각까지, 30도 안에서, 부드럽게
  const face=(dt,s)=>{let a=0;const on=wand&&s.kind!=='dead'||s.kind==='attack'||s.kind==='skill'&&s.clip!=='Dash'||s.kind==='guard'||s.kind==='rec'||s.kind==='idle'&&s.clip!=='calm';if(on){const V=self.view,n=s.kind==='attack'&&s.t<s.lead-.08?touch[s.stroke]:null,X=n?n[0]:ex,Z=n?n[1]:ez,c=n?Math.cos(rig.root.yaw):1,d=n?Math.sin(rig.root.yaw):0,C=[c*V[0]-d*V[2],V[1],d*V[0]+c*V[2]],kx=X[0]*C[0]+X[1]*C[1]+X[2]*C[2],kz=Z[0]*C[0]+Z[1]*C[1]+Z[2]*C[2];a=Math.atan2(kx,kz);if(a>PI/2)a-=PI;else if(a<-PI/2)a+=PI;if(Math.abs(a)>1.40&&a*self.turn<0)a=-a;a=clamp(a,-TURN,TURN);}
   const d=a-self.turn;self.turn+=clamp(d*(1-exp(-dt*24)),-SLEW*dt,SLEW*dt);if(Math.abs(self.turn)<1e-4&&!on)self.turn=0;spin.setFromAxisAngle(yAxis,self.turn);for(const [o,q] of swords)o.quaternion.copy(q).multiply(spin);};
@@ -372,7 +411,10 @@ function mount(T,model,motionBuf,id,opt={}){const cfg=HEROES[id],RIG=host.__STOR
     if(!act)for(const a of rig.arms)a.was=null;if(wand){swordAxes(rig,ex,ez);face(dt,s);}glow+=(g-glow)*(1-exp(-dt*(g>glow?gun?60:30:gun?11:5)));U.uGlow.value=(opt.glowBase??.82)+.10*Math.sin(now*2.1)+.85*glow;trail.light?.(dt,s,self.view);settle(dt);return self;}
    rig.blade(b0,cfg.trail.r0);rig.blade(b1,cfg.trail.r1);
    /* 빠르기는 칼 가운데쯤(손잡이에서 1.04)에서 잰 값으로 맞춰 둔 문턱을 쓴다 */const MID=1.04/cfg.trail.r1,fresh=!!last&&!rig.root.jump,d1=[p1[0],p1[1],p1[2]],v=dt>0&&last?hypot(b1[0]-p1[0],b1[1]-p1[1],b1[2]-p1[2])/dt*MID:0;for(let k=0;k<3;k++)p1[k]=b1[k];last=true;swordAxes(rig,ex,ez);{const dx=b1[0]-d1[0],dy=b1[1]-d1[1],dz=b1[2]-d1[2],m=dx*ex[0]+dy*ex[1]+dz*ex[2],sp=act&&dt>0&&fresh?Math.abs(m)/dt*MID:0,e=U.uEdge.value,u=s.kind==='attack'?s.t-s.lead:0,p=clamp((sp-6)/9,0,1)*clamp((u+.12)/.05,0,1)*clamp((.17-u)/.07,0,1);/* 이어 베기는 닿는 순간 앞뒤로만. 다음 칼을 드는 빠른 움직임에는 안 빛난다 */if(Math.abs(m)>1e-4)e.x=m<0?-1:1;e.y+=(p-e.y)*(1-exp(-dt*(p>e.y?45:22)));if(e.y<.004)e.y=0;}face(dt,s);const key=s.kind+s.clip+s.stroke;if(key!==lastStroke){lastStroke=key;trail.seed();}
-   if(rig.root.jump)wipe();if(dt>0)trail.push(b0,b1,now,act?clamp((v-7)/11,0,1):0);trail.draw(now,cfg.trail.life);if(brush){brush.step(now,s,rig,b0,b1,self.view);if(brush.alive&&!trail.mesh.visible){/* 붓 자국은 궤적에 매달려 있다: 궤적은 비우고 묶음만 켠다 */trail.mesh.geometry.setDrawRange(0,0);trail.mesh.visible=true;}}
+   const J=trail.inked(),hit=s.kind==='attack'?s.t-s.lead:9,stab=!!J&&hit!==9&&!!J.stab?.includes(s.stroke),W=J&&hit!==9&&!stab?sweep?.[s.stroke]:null,mt=W?rig.shotTime(s.t)-motion.hit:0,near=!J||hit===9?1:!W?0:clamp((mt-W[0])/.02,0,1)*clamp((W[1]+.02-mt)/.04,0,1)/* 먹 띠는 한쪽으로 쓸고 가는 동안에만. 치켜들거나 되돌리는 칼에는 깔지 않는다 */;
+   if(hit<hit0-.05)cuts++;hit0=hit;/* 새 칼을 휘두르기 시작했다 */
+   if(J){rig.blade(i0,J.r0);rig.blade(i1,J.r1);if(!stab||hit<-.045)poke=null;else if(dt>0&&(!poke||poke.n<1)){const d=[i1[0]-i0[0],i1[1]-i0[1],i1[2]-i0[2]],l=hypot(...d)||1;poke={t:poke?.t??now,n:clamp((hit+.045)/.06,.15,1)};trail.stab(i1,d.map(v=>v/l),self.view,poke.n,poke.t+.06/* 다 뻗은 때부터 마른다 */,J.life);}}
+   if(rig.root.jump)wipe();if(dt>0)trail.push(J?i0:b0,J?i1:b1,now,act?clamp((v-(J&&hit===9?13:7/* 기술에서 칼을 거두는 움직임에는 먹 띠를 안 깐다 */))/11,0,1)*near:0,0,abs(hit-.04)<.07?.09:.05/* 맞힌 순간의 멈칫만 이어 준다. 되돌리는 칼에서는 바로 끊는다 */,cuts);trail.draw(now,(J||cfg.trail).life);if(brush){brush.step(now,s,rig,b0,b1,self.view);if(brush.alive&&!trail.mesh.visible){/* 붓 자국은 궤적에 매달려 있다: 궤적은 비우고 묶음만 켠다 */trail.mesh.geometry.setDrawRange(0,0);trail.mesh.visible=true;}}
    const g=act?clamp((v-4)/14,0,1):0;glow+=(g-glow)*(1-exp(-dt*(g>glow?26:5)));U.uGlow.value=(opt.glowBase??.82)+.10*Math.sin(now*2.1)+.65*glow;settle(dt);return self;},
   // 먹선 두께(화면 픽셀 → 잘린 좌표). k 는 화면이 작을 때 줄이는 배율
   screen(w,h,k=1){U.uPx.value.set(2*k/w,2*k/h);},

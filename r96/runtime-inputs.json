@@ -19192,7 +19192,8 @@
     "assets/r1590/murder03-boss-blue-executor.glb",
     "assets/r945/hwando-ink-moon.webp",
     "assets/r1600/soul-flame.webp",
-    "hero-shade-r1617.js"
+    "hero-shade-r1617.js",
+    "assets/r1618/ink-band.webp"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -20267,5 +20268,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "a8adb286afda6b38d311ccd7544e30f1b00bea5ebb12efd4692e4b7fdb27bcd4"
+  "runtimeManifestSHA256": "adde04085cef3f61245ac2864c5ff7079eb252674c58ea8f5167c71793ef3a51"
 }

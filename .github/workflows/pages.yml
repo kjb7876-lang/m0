@@ -1512,6 +1512,7 @@ jobs:
           node r96/qa/r1616/r1616-left-hand-cpu-check.cjs
           # R1617 the giant ink figure that rises behind a hero during R: only on R, behind heroes and mobs, within the opacity setting, light on weak devices
           node r96/qa/r1617/r1617-shade-cpu-check.cjs
+          node r96/qa/r1618/r1618-ink-band-cpu-check.cjs
           node r96/qa/r1610/r1610-same-bones-cpu-check.cjs
           # R1611 every 3D hero kneels, falls forward and stays lying: nothing under the ground, weapon at hand, cloth and long hair asleep, a soft shade on the floor
           echo gunner seoha neon michaela lauren hunter persona slayer ego | tr ' ' '\n' | xargs -P 4 -I{} node r96/qa/r1611/r1611-cpu-check.cjs {}
