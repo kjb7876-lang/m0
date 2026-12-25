@@ -1465,6 +1465,8 @@ jobs:
           node r96/qa/r1585/r1585-cpu-check.cjs
           # R1586 whole-body moves in the full 3D tower, measured on the real tower code
           printf '%s\n' A B C D E F G H I J K L M N O | xargs -P 4 -I{} node r96/qa/r1586/r1586-cpu-check.cjs {}
+          # R1587 환도 동작과 동작 사이
+          printf '%s\n' A 'B 1/4' 'B 2/4' 'B 3/4' 'B 4/4' C D E F G H I J K L M N O 'P 1/4' 'P 2/4' 'P 3/4' 'P 4/4' | HWANDO_BODY=r1583 xargs -P 4 -I{} sh -c 'node r96/qa/r1587/r1587-cpu-check.cjs {}'
       - name: Check R1590 fallen angel knight new 3D shows by default with the one 2D/3D key, keeps 2D while loading and on slow devices, and hits in sync
         run: node r96/qa/r1590/r1590-cpu-check.cjs
       - name: Check R1591 Balrog new 3D (both story zones, only when the player picked 3D), staggers during boss openings, and hits in sync
