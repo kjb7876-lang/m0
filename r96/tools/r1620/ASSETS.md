@@ -293,7 +293,7 @@
 | assets/r1620/decal/s2_doormat.webp | 바닥 깔개 | 280×114, 2,360 B | 552e93404e8476b0 | S02-1 |
 | assets/r1620/decal/s2_drip.webp | 바닥 깔개 | 135×104, 1,896 B | c6c0a8b62592b3e8 | S02-6 |
 | assets/r1620/decal/s2_keepright.webp | 바닥 깔개 | 260×93, 4,862 B | 13425b938c450847 | S02-2 |
-| assets/r1620/decal/s2_moonpatch.webp | 바닥 깔개 | 187×239, 8,102 B | f1ec083fee4b2f25 | M-D, M-G, S-04-G, S02-1, S02-2, S02-3, S02-4, S02-6, S02-7, S02-8 |
+| assets/r1620/decal/s2_moonpatch.webp | 바닥 깔개 | 187×239, 8,102 B | f1ec083fee4b2f25 | M-D, M-G, S02-1, S02-2, S02-3, S02-4, S02-6, S02-7, S02-8 |
 | assets/r1620/decal/s2_papers.webp | 바닥 깔개 | 135×104, 5,080 B | 22be489107c25979 | S02-2, S02-5, S02-6 |
 | assets/r1620/decal/s2_rug.webp | 바닥 깔개 | 728×468, 24,708 B | 8d35c39dda5d99da | S02-6 |
 | assets/r1620/decal/s2_slips.webp | 바닥 깔개 | 187×145, 6,160 B | df227ddd5cdf3037 | S02-6 |
@@ -439,6 +439,8 @@
 | assets/r1620/decal/xb_typelines.webp | 바닥 깔개 | 511×511, 35,652 B | 6b2a943fae271e67 | RF-D |
 | assets/r1620/decal/xd_bandage.webp | 바닥 깔개 | 526×526, 11,832 B | f7396dad8917cba3 | S-03-G |
 | assets/r1620/decal/xd_blackmat.webp | 바닥 깔개 | 572×572, 16,472 B | 8ee9496d2a4cd773 | S-03-D |
+| assets/r1620/decal/xd_dawnpatchb.webp | 바닥 깔개 | 332×655, 24,740 B | c87c8edceeefe8c8 | S-04-G |
+| assets/r1620/decal/xd_dawnslit.webp | 바닥 깔개 | 332×655, 15,140 B | ed94b7d4e44933aa | S-04-G |
 | assets/r1620/decal/xd_debris.webp | 바닥 깔개 | 468×364, 30,224 B | 511b9ff47ac183cc | S-04-B |
 | assets/r1620/decal/xd_floordial.webp | 바닥 깔개 | 1550×1550, 128,596 B | 12c6a89e4f625eb3 | S-04-B |
 | assets/r1620/decal/xd_fnum10.webp | 바닥 깔개 | 332×332, 7,144 B | 880ca16d7e58aef0 | S-04-D |
@@ -454,6 +456,8 @@
 | assets/r1620/decal/xd_leaves.webp | 바닥 깔개 | 416×416, 37,290 B | 8b2f6715c70891bc | S-03-G |
 | assets/r1620/decal/xd_leaves1.webp | 바닥 깔개 | 364×260, 16,920 B | ca513e7bed0c910a | S-03-G |
 | assets/r1620/decal/xd_letters.webp | 바닥 깔개 | 332×239, 14,292 B | dbbd4a6d21bbd81d | S-04-G |
+| assets/r1620/decal/xd_lettertrail.webp | 바닥 깔개 | 953×953, 26,312 B | ef0db4c1e08a44e8 | S-04-G |
+| assets/r1620/decal/xd_matfoot.webp | 바닥 깔개 | 468×416, 37,008 B | 0572087e57ec6fba | S-03-D |
 | assets/r1620/decal/xd_ringmark.webp | 바닥 깔개 | 676×676, 26,760 B | 7c4b35d6b7978933 | S-03-D |
 | assets/r1620/decal/xd_shaftrail.webp | 바닥 깔개 | 682×682, 36,492 B | 68cd2ec8b7070c9b | S-04-D |
 | assets/r1620/decal/xd_slabs.webp | 바닥 깔개 | 526×526, 12,578 B | 4d5798d8bbf3d2ad | S-03-G |

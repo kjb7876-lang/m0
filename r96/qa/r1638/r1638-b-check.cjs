@@ -72,4 +72,14 @@ const run=(k,re)=>decal(k,re).map(d=>(d[1]+d[3])/2).sort((a,b)=>a-b),W2=(k,re)=>
 {const z=D.zone['sz115-S03-2'],K={x:32.5,y:32.5},o=(z.props||[]).filter(p=>/^(xd_audience|s3_waitrow)/.test(p[0])).map(p=>({x:p[1],y:p[2],k:p[0]})),far2=o.filter(q=>far(q,K)>=20),a=far2.map(q=>Math.atan2(q.y-K.y,q.x-K.x)*57.3);
  ok('S03-2: 둥근 시험장 바깥에 대기 줄·관객 흔적이 서로 떨어진 세 곳 넘게 있고 곁이 밝다',far2.length>=5&&(()=>{let c=0;const s=[...a].sort((x,y)=>x-y);s.forEach((v,i)=>{const d=i?v-s[i-1]:v-s.at(-1)+360;if(d>25)c++;});return c>=3;})()&&far2.filter(q=>(z.glow||[]).some(g=>Math.hypot(g[0]-q.x,g[1]-q.y)<=5)).length>=3,far2.map(q=>[q.k,q.x,q.y]));}
 {const z=D.zone['sz115-S03-7'],red=(z.glow||[]).filter(g=>{const[r,g1,b]=rgb(g[4]);return r>g1*1.25&&b>g1*1.02;});ok('S03-7: 흑백 장면에 분홍 빛이 없다(빛·깔개 물들임 모두)',!!(z.glow||[]).length&&!red.length&&(z.decal||[]).every(d=>{const c=d[5]&&d[5].color;if(c===undefined)return true;const[r,g1,b]=rgb(c);return !(r>g1*1.2&&b>g1*1.0);}),red);}
+// ---- 심사 앞 다듬기 -------------------------------------------------------------------------------------------
+{const k='S-04-G',p=decal(k,/xd_dawnpatchb/).map(mid),w=P(k,/^xd_wind2/),l=decal(k,/xd_lettertrail/).map(d=>({t:mid(d).x,h:(d[3]-d[1])/2})).sort((a,b)=>a.t-b.t);
+ ok('다듬기 S-04-G: 열린 창마다 창살 그림자가 누운 새벽빛이 길게 든다(5칸 넘게)',w.length>=3&&w.every(q=>p.some(m=>far(m,q)<=8))&&decal(k,/xd_dawnpatchb/).every(d=>Math.min(d[3]-d[1],d[4]-d[2])>=5),[w.length,p.length]);
+ ok('다듬기 S-04-G: 금 간 창에서는 널 틈으로 가는 빛만 샌다',P(k,/^xd_wind1/).every(q=>decal(k,/xd_dawnslit/).some(d=>far(mid(d),q)<=8))&&!decal(k,/s2_moonpatch/).length,decal(k,/xd_dawnslit/).length);
+ ok('다듬기 S-04-G: 흩어진 편지가 아래에서 현관 앞까지 한 줄로 이어진다',l.length>=3&&l.slice(1).every((v,i)=>v.t-l[i].t<=16.6)&&l[0].t<=20&&l.at(-1).t>=46,l);
+ ok('다듬기 S-04-G: 새벽빛이 벽을 따라 눕지 않고 길 쪽으로 여섯 칸 넘게 뻗는다',w.every(q=>p.some(m=>far(m,q)<=8&&(/_n$/.test(q.k)?m.y-q.y:m.x-q.x)>=6)),[w,p]);}
+{const k='S-03-B',s=[...P(k,/^xd_yardgate/),...P(k,/^s3_dobokline/),...P(k,/^s3_weights/)],c=s.filter(q=>glow(k).some(v=>warm(v[4])&&v[5]>=.2&&far({x:v[0],y:v[1]},q)<=5));
+ ok('다듬기 S-03-B: 둘레의 문 둘·도복 줄·역기 자리에 따뜻한 등불이 또렷하다(넷 다)',s.length===4&&c.length===4,[s.length,c.length]);}
+{const k='S-03-D',g=P(k,/^xd_entrygate/)[0],s=glow(k).filter(v=>far({x:v[0],y:v[1]},g)<=5);
+ ok('다듬기 S-03-D: 문 앞 바닥에 닳은 결이 있고, 빛이 결을 덮지 않는다(문빛 깔개 .2 아래, 웅덩이 세기 합 .24 아래)',decal(k,/xd_matfoot/).some(d=>far(mid(d),g)<=7)&&decal(k,/xb_spill/).every(d=>((d[5]||{}).a??1)<=.2)&&s.length>=1&&s.reduce((a,v)=>a+v[5],0)<=.24,[s,decal(k,/xb_spill/)]);}
 console.log(bad?'R1638-b '+bad+'/'+n+' 실패':'R1638-b '+n+'/'+n+' 통과');process.exit(bad?1:0);

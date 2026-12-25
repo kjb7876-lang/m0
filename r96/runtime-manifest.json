@@ -37043,6 +37043,16 @@
       "sha256": "8ee9496d2a4cd773cd7ea528a786aa54eac606e8ba6380741828afa52d5ed74e"
     },
     {
+      "path": "assets/r1620/decal/xd_dawnpatchb.webp",
+      "bytes": 24740,
+      "sha256": "c87c8edceeefe8c89c4b2f9c560d032b29e118fd2be30d3cd5b908c9f80d4275"
+    },
+    {
+      "path": "assets/r1620/decal/xd_dawnslit.webp",
+      "bytes": 15140,
+      "sha256": "ed94b7d4e44933aac912ed3cbe8ad8f272cc45b48545f6be4ca0716d5bde7c22"
+    },
+    {
       "path": "assets/r1620/decal/xd_debris.webp",
       "bytes": 30224,
       "sha256": "511b9ff47ac183cc25f069ff48f45a635914291f7003dc9b02b3ad3874785972"
@@ -37116,6 +37126,16 @@
       "path": "assets/r1620/decal/xd_letters.webp",
       "bytes": 14292,
       "sha256": "dbbd4a6d21bbd81de56097805e357ee075ff1fa9c680e4df3436fdb758f00b50"
+    },
+    {
+      "path": "assets/r1620/decal/xd_lettertrail.webp",
+      "bytes": 26312,
+      "sha256": "ef0db4c1e08a44e8ecfc49b07a3c484e096fd70c626b4e627520896b0e512d73"
+    },
+    {
+      "path": "assets/r1620/decal/xd_matfoot.webp",
+      "bytes": 37008,
+      "sha256": "0572087e57ec6fbab46ef8a93a27ae6eb0e11cbc92a799581046c6a117ba8646"
     },
     {
       "path": "assets/r1620/decal/xd_ringmark.webp",
@@ -95189,8 +95209,8 @@
     },
     {
       "path": "samong-set-r1638-b.js",
-      "bytes": 27576,
-      "sha256": "ea33e8773ff1dc80d5a2889e5ccc5f247abaa8e3d9b8351927950a199d5b4260"
+      "bytes": 27898,
+      "sha256": "625ca4b8c45d078591256bc45942c225e3e4081bcf5c70142320f7621011da00"
     },
     {
       "path": "samong-shades-r200.js",
@@ -96088,8 +96108,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 19217,
-  "totalBytes": 2579882029,
+  "fileCount": 19221,
+  "totalBytes": 2579985551,
   "webHTMLSha256": "74f59c5ba5321cfea7e297e42084033019c54dbf9316011a1b925fd5184f488e",
   "largest": [
     {

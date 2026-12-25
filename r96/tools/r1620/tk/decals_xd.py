@@ -115,8 +115,34 @@ def rubblering(W=9,H=7,name='xd_debris',seed=121):
     for _ in range(90):
         a=r.uniform(0,6.28);z=abs(r.normal(0,.40));z=min(z,.9);X,Y=W/2+z*(W/2-.4)*math.cos(a),H/2+z*(H/2-.4)*math.sin(a);R=r.uniform(.04,.17);j=r.randint(4,7);P=[(X+R*r.uniform(.6,1.1)*math.cos(t),Y+R*r.uniform(.6,1.1)*math.sin(t)) for t in np.arange(j)*6.283/j];c=int(r.uniform(104,164));d.polygon([((p+R*.35)*k,(q_+R*.40)*k) for p,q_ in P],fill=(14,13,13,170));d.polygon([(p*k,q_*k) for p,q_ in P],fill=(c,c-3,c-9,255));d.polygon([((X+(p-X)*.62-R*.12)*k,(Y+(q_-Y)*.62-R*.14)*k) for p,q_ in P],fill=(min(255,c+26),min(255,c+23),c+16,255))
     a=np.asarray(im.resize((w,h),Image.LANCZOS)).astype('f4');A=a[...,3]/255;save(np.where((A>.05)[...,None],a[...,:3],np.array((142,138,130),'f4')*(.8+.3*n2)[...,None]),np.maximum(A,e*.34),name)
+# ---- 심사 앞 다듬기: 우편함 복도 ---------------------------------------------------------------------------
+def dawnpane(W=6.4,H=12.6,name='xd_dawnpatchb',seed=141,op=1):
+    """열린 창으로 든 새벽빛이 바닥에 길게 누운 자리(창은 위쪽 y=0): 창살 넷이 그림자로 남고, 멀어질수록 흐려지며 넓어진다. op=0 은 널 틈으로 샌 가는 줄 셋"""
+    w,h,x,y=_grid(W,H);n=noise(w,h,40,seed);n2=noise(w,h,140,seed+1);t=y/H;cx=W*.625-W*.14*t;hw=1.45+.85*t;u=(x-cx)/hw;so=.05+.17*t;e=np.clip((1-np.abs(u))/so,0,1);e=e*e*(3-2*e)
+    if op:
+        for c in(-.34,.34): e*=1-.86*np.exp(-((u-c)/(.055+.05*t))**2)
+        for c in(.24,.55): e*=1-.80*np.exp(-((t-c)/(.018+.020*c))**2)
+    else: e*=sum(np.exp(-((u-c)/(.085+.05*t))**2)*a for c,a in((-.55,.8),(-.02,1.),(.60,.65)))
+    al=e*np.clip(t/.03,0,1)*np.clip((1-t)/.62,0,1)**.9*(.80+.28*(n-.5)*2)*(.92+.2*(n2-.5));save(np.array((255,226,190),'f4')*(.92+.10*n2)[...,None],np.clip(al,0,1)*.86,name)
+def dawnslit(): dawnpane(name='xd_dawnslit',seed=145,op=0)
+def lettertrail(d=16.0,name='xd_lettertrail',k=46,seed=151,N=30):
+    """현관 쪽으로 불려 간 편지들: 가운데를 비껴 휘며 이어지는 한 줄. 위로 갈수록 듬성하고 구겨진 것이 섞인다"""
+    S=d*Z2;W=6.4;w,h,x,q=strip(S,W,k);Q=3;kk=k*Q;im=Image.new('RGBA',(w*Q,h*Q),(0,0,0,0));D=ImageDraw.Draw(im);r=np.random.RandomState(seed)
+    for i in range(N):
+        X=.5+(S-1.0)*(i+r.uniform(-.3,.3))/N;Y=W/2+1.55*math.sin(X/S*6.283)+r.normal(0,.38);a=r.uniform(0,6.283);l,s=((.30,.20),(.34,.11),(.27,.19))[r.randint(3)];c=((238,230,208),(222,206,172),(246,241,228),(202,208,212))[r.randint(4)];ca,sa=math.cos(a),math.sin(a);T=lambda p,q_:((X+p*ca-q_*sa)*kk,(Y+p*sa+q_*ca)*kk);P=[T(-l,-s),T(l,-s*r.uniform(.8,1)),T(l*r.uniform(.86,1),s),T(-l,s)];dk=tuple(int(v*.64) for v in c)
+        D.polygon([(p+.030*kk,q_+.050*kk) for p,q_ in P],fill=(14,12,12,140));D.polygon(P,fill=(*c,255))
+        if s>.15: D.line([P[0],T(0,s*.2),P[1]],fill=(*dk,255),width=int(.018*kk));D.polygon([P[0],T(0,s*.2),P[1]],fill=tuple(int(v*.93) for v in c)+(255,)) if i%3 else None;D.ellipse((T(0,s*.2)[0]-.034*kk,T(0,s*.2)[1]-.034*kk,T(0,s*.2)[0]+.034*kk,T(0,s*.2)[1]+.034*kk),fill=(112,36,32,255)) if i%4==0 else None
+        else: [D.line([T(-l*.8+j*.10,-s*.55),T(-l*.8+j*.10,s*(.55 if j%3 else .1))],fill=(*dk,255),width=int(.018*kk)) for j in range(6)]
+        D.line(P+[P[0]],fill=(*dk,255),width=int(.012*kk))
+    f=np.asarray(im.resize((w,h),Image.LANCZOS)).astype('f4');diag(f[...,:3],f[...,3]/255*.95,d+W/Z2+.2,name,k)
+def matfoot(W=9.0,H=8.0,name='xd_matfoot',seed=161):
+    """문턱 앞 바닥: 드나든 신발에 긁힌 고무 결과 흰 테이프 두 줄, 문빛은 아주 옅다. 밝은 얼룩 대신 결이 남는다"""
+    w,h,x,y,u,v=_uv(W,H);n=noise(w,h,24,seed);n2=noise(w,h,120,seed+1);q=np.hypot(u,v)+.30*(n-.5);e=np.clip((.92-q)/.55,0,1);e=e*e*(3-2*e);im,D,k=_aa(W,H);r=np.random.RandomState(seed)
+    for _ in range(120):
+        X,Y=W/2+r.normal(0,W*.19),H/2+r.normal(0,H*.20);a=r.normal(math.pi/4,.5);l=r.uniform(.25,1.3);c=int(r.choice((26,30,150)));P=[((X+(t-.5)*l*math.cos(a)+.05*math.sin(t*3)*l)*k,(Y+(t-.5)*l*math.sin(a))*k) for t in np.linspace(0,1,7)];D.line(P,fill=(c,c,c+2,int(r.uniform(60,150))),width=max(1,int(r.uniform(.012,.034)*k)))
+    a=np.asarray(im.resize((w,h),Image.LANCZOS)).astype('f4');A=a[...,3]/255*e;g=e*.16*(.6+.8*n2);t=A+g*(1-A);save((a[...,:3]*A[...,None]+np.array((34,35,38),'f4')*(g*(1-A))[...,None])/np.maximum(t,.004)[...,None],t,name)
 ALLX={'footring':footring,'slash':slash,'blackmat':blackmat,'inkbleed':inkbleed,'ringmark':ringmark,'leaves':leaves,'leaves1':leaves1,'bandage':bandage,'slabs':slabs,'floordial':floordial,'shaftrail':shaftrail,'letters':letters,'debris':rubblering}
-ALLX.update({'fnum%d'%i:(lambda i=i:fnum(i)) for i in(2,4,6,8,10,12,14,16)})
+ALLX.update({'dawnpane':dawnpane,'dawnslit':dawnslit,'lettertrail':lettertrail,'matfoot':matfoot});ALLX.update({'fnum%d'%i:(lambda i=i:fnum(i)) for i in(2,4,6,8,10,12,14,16)})
 if __name__=='__main__':
     for n in(sys.argv[1:] or ALLX):
         try: ALLX[n]()

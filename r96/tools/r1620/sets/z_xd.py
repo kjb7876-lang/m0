@@ -11,6 +11,7 @@ LOOK={fid(k):f for k,f in NAME.items()}
 def Z(k):
     i=fid(k);z=Zone(i,look=i,cap={'color':CAP[k],'plain':1});z.d['hide']=['r99:tree','r117:scene'];return z
 def W_(S,z,a,near,side,**k): return must(S.wall('xd_'+a if not a.startswith(('s3_','s4_')) else a,near,side,**{'maxd':2.8,**k}),a,near)
+Z2=math.sqrt(2)
 def light(z,x,y,r=2.6,a=.28,c=MOONW):
     """등 둘레의 웅덩이: 등불 세기를 낮춰 바닥 결이 하얗게 뭉개지지 않게 한다"""
     z.lamp(None,x,y,min(8,r),tuple(round(v*.42,3) for v in LC[c]));z.glow(x,y,round(r*1.05,2),round(r*.82,2),c,round(a*.85,3))
@@ -35,7 +36,7 @@ def sbb():
     x,y=pol(204,21.2);obj(z,'xd_strawb',x,y,pad=-.06);x,y=pol(312,20.8);obj(z,'xd_straw',x,y,pad=-.06);x,y=pol(355,20.6);obj(z,'xd_waterjar',x,y,pad=-.06);x,y=pol(130,20.8);obj(z,'s3_dobokline0_w',x,y,pad=-.06)
     x,y=pol(168,20.6);obj(z,'xd_waterjar',x,y,pad=-.06);x,y=pol(92,21.0);obj(z,'xd_strawb',x,y,pad=-.06)
     obj(z,'xd_straw',57.4,54.4,pad=-.06);obj(z,'s3_weights',64.0,54.6,pad=-.06)
-    light(z,25.2,6.4,5.4,.17,LANT);light(z,6.4,35.0,5.4,.17,LANT);x,y=pol(130,19.4);light(z,x,y,6,.13,MOONW);light(z,60.4,59.6,5.0,.22,MOONW)
+    light(z,26.4,6.6,5.8,.27,LANT);light(z,6.6,34.4,5.8,.27,LANT);x,y=pol(130,19.4);light(z,x+.6,y-.6,6.2,.26,LANT);light(z,61.6,56.4,5.6,.25,LANT);light(z,60.4,59.6,5.0,.22,MOONW)
     return end(z,.30,0x101216,3.6,'wood')
 def sbd():
     """선수 입장 통로: 환한 문에서 검은 매트가 아래 링까지 내려간다. 관람석은 비었고, 매트에는 도복에서 번진 먹이 아래로 갈수록 짙다"""
@@ -43,7 +44,7 @@ def sbd():
     dia(z,'xd_blackmat',13,45,8,12.44);over(z,'xd_ringmark',53.5,53.5,13,13)
     for t,d,a in((24.0,.6,.45),(35.0,-.9,.62),(45.0,.8,.80),(54.0,-1.6,.95)): over(z,'xd_inkbleed',*lane(t,d),7.4,7.4,a=a)
     # 위: 문과 조명
-    W_(S,z,'entrygate',(9.2,3),'n');mat_(z,'xb_spill',9.9,6.9,5.4,6.6,raw=1,a=.42,color=0xeef2ff);light(z,9.8,6.2,4.6,.30,STAGE)
+    W_(S,z,'entrygate',(9.2,3),'n');mat_(z,'xd_matfoot',10.4,8.6,9.0,8.0,raw=1);mat_(z,'xb_spill',9.9,6.9,5.4,6.6,raw=1,a=.18,color=0xeef2ff);light(z,9.8,6.2,4.6,.24,STAGE)
     obj(z,'xd_spot0',*lane(13.6,9.0),pad=-.06);obj(z,'xd_spot1',*lane(13.6,-9.0),pad=-.06);W_(S,z,'s3_motto',(3,9.8),'w') if 0 else None;W_(S,z,'s3_locker0',(17.6,3),'n');W_(S,z,'s3_changebench',(3,15.0),'w');W_(S,z,'s3_locker1',(3,18.6),'w');W_(S,z,'s3_watercool',(21.4,3),'n')
     # 가운데: 빈 관람석
     W_(S,z,'stand0',(30.9,11),'n',maxd=3.4);W_(S,z,'stand1',(11,30.9),'w',maxd=3.4);W_(S,z,'stand1',(42.0,22),'n',maxd=3.4);W_(S,z,'stand0',(22,42.0),'w',maxd=3.4);W_(S,z,'stand0',(46.0,26),'n',maxd=3.4);W_(S,z,'stand1',(26,46.0),'w',maxd=3.4)
@@ -51,7 +52,9 @@ def sbd():
     # 아래: 링 곁, 들것과 치료 자리
     W_(S,z,'stand1',(57.0,37),'n',maxd=3.4);W_(S,z,'stand0',(37,57.0),'w',maxd=3.4);obj(z,'xd_stretcher',*lane(53.6,13.0),pad=-.08);obj(z,'xd_stretcherb',*lane(48.0,-11.6),pad=-.08);obj(z,'s3_medscreen0_n',*lane(56.4,14.6),pad=-.06);obj(z,'s3_medtray_w',*lane(52.0,-12.6),pad=-.06);obj(z,'s3_waitrow_n',*lane(60.2,11.4),pad=-.06);obj(z,'s3_medscreen1_w',*lane(58.0,-13.4),pad=-.06)
     obj(z,'s3_waitrow_w',*lane(27.0,-8.6),pad=-.06);obj(z,'s3_waitrow_n',*lane(40.4,8.8),pad=-.06);obj(z,'s3_foldchairs_n',*lane(24.4,11.4),pad=-.06);obj(z,'s3_foldchairs_w',*lane(43.0,-9.0),pad=-.06)
-    floodl(z,STAGE,(15,24.5,34,43.5,53),a=.10,b=.08)
+    floodl(z,STAGE,(15,24.5,34,43.5,53),ds=(),a=.10)
+    for t in(19,30.5,42,53.5):          # 양옆은 한 곳에 몰지 않고 네 자리로 나눠 고르게
+        for d in(-9.5,9.5): x,y=lane(t,d);z.lamp(None,x,y,7.6,tuple(round(v*.15,3) for v in LC[STAGE]));z.glow(x,y,7.98,6.23,STAGE,.05)
     for t,d in((49.6,9.6),(51.0,-10.4)): light(z,*lane(t,d),5.6,.12,CLINIC)
     return end(z,.30,0x0c0e12,3.2,'steel')
 def sbg():
@@ -106,18 +109,19 @@ def scd():
 def scg():
     """우편함 복도: 아래쪽 창은 벽돌로 막혔고 우편함은 닫혔다. 오를수록 널이 떨어지고 문짝이 열려, 끝에는 새벽이 든 현관"""
     z=Z('S-04-G');K=keepof(z);S=Slots(z,K);H=Slots(z)
-    def patch(q,s,c=0xffe8c8,a=1):
-        if s=='n': z.decal(D+'s2_moonpatch.webp',q[0]-1.6,q[1]+1.6,q[0]+2.6,q[1]+6.6,a=a,raw=1,color=c)
-        else: z.decal(D+'s2_moonpatch.webp',q[0]+1.6,q[1]-1.6,q[0]+6.6,q[1]+2.6,turn=1,a=a,raw=1,color=c)
+    def patch(q,s,n,a=1):          # 창 밑에서 시작해 길 가운데까지 비스듬히 눕는 새벽빛
+        if s=='n': z.decal(D+n+'.webp',q[0]-4.0,q[1]+.5,q[0]+2.4,q[1]+13.1,a=a,raw=1)
+        else: z.decal(D+n+'.webp',q[0]+.5,q[1]-4.0,q[0]+13.1,q[1]+2.4,turn=1,a=a,raw=1)
+    for t in(19,35,51): over(z,'xd_lettertrail',t,t,16+6.4/Z2+.2,16+6.4/Z2+.2)
     W_(H,z,'frontdoor',(9.4,3),'n',hang=0);mat_(z,'xb_spill',10.2,7.0,6.6,7.2,raw=1,a=.36,color=0xfff0d8);light(z,10.0,6.0,5.2,.26,DAWN)
     for k,p,s in((2,(31.0,11),'n'),(2,(11,31.0),'w'),(2,(3,19.6),'w'),(1,(46.0,26),'n'),(1,(26,46.0),'w'),(0,(57.0,37),'n'),(0,(37,57.0),'w')):
         q=W_(H,z,'wind%d'%k,p,s,hang=0)
-        if k: patch(q,s,a=(0,.55,1)[k]);x,y=(q[0]+.5,q[1]+3.2) if s=='n' else (q[0]+3.2,q[1]+.5);light(z,x,y,4.6,(0,.15,.22)[k],DAWN if k==2 else DAWNB)
+        if k: patch(q,s,'xd_dawnslit' if k==1 else 'xd_dawnpatchb',(0,.8,1)[k]);x,y=(q[0]+.5,q[1]+3.2) if s=='n' else (q[0]+3.2,q[1]+.5);light(z,x,y,4.6,(0,.12,.15)[k],DAWN if k==2 else DAWNB)
     for k,p,s in((2,(18.8,3),'n'),(2,(3,13.0),'w'),(1,(38.4,18),'n'),(1,(22,42.0),'w'),(0,(61.0,41),'n'),(0,(41,61.0),'w')): W_(S,z,'mail%d'%k,p,s,maxd=3.6,gap=.02)
     obj(z,'s4_scooter',*lane(17.0,8.6),pad=-.06);obj(z,'s4_umbstand',14.2,4.5,pad=-.05);obj(z,'xd_parcel1',4.8,8.2,pad=-.05);obj(z,'s4_homeshoes',6.0,5.0,pad=-.05)
     obj(z,'xd_parcel0',*lane(35.0,10.0),pad=-.05);obj(z,'s4_raincoat',*lane(28.4,-11.6),pad=-.05);obj(z,'s4_deadplant',*lane(33.8,-10.8),pad=-.05);obj(z,'s4_bag',*lane(43.4,10.0),pad=-.05)
     obj(z,'s4_deadplant',*lane(51.0,10.4),pad=-.05);obj(z,'s4_twochairs_w',*lane(52.6,-10.6),pad=-.05);obj(z,'s4_lostshoe',*lane(56.4,8.0),pad=-.05);obj(z,'s4_trash',*lane(60.0,-10.8),pad=-.05);obj(z,'s4_umbstand',*lane(60.6,11.4),pad=-.05)
-    for t,d in((29.6,7.0),(40.4,-7.8),(49.0,7.6),(57.0,-7.2)): mat_(z,'xd_letters',*lane(t,d),5.2,3.74,a=.95)
+    for t,d in((40.4,-8.8),(57.0,-7.2)): mat_(z,'xd_letters',*lane(t,d),5.2,3.74,a=.95)
     for t,a in((16,.135),(27,.11),(38,.09),(49,.076),(59,.07)): wide(z,t,t,7.6,a,DAWN if t<30 else DAWNB if t<55 else PALE)
     for t,d in((21,9.4),(21,-9.4),(41,9.4),(41,-9.4)): wide(z,*lane(t,d),7,.08,DAWN if t<30 else DAWNB)
     return end(z,.26,0x14120f,3.0,'steel')
