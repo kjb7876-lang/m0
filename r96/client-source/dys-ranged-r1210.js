@@ -115,7 +115,7 @@ function roleFor(name){const n=norm(name);return NAMES[n]?(MELEE.has(n)?'melee':
 const KEEP=Object.freeze({min:3.2,max:6.5,back:1.0});
 /* 원거리 몹은 근접을 안 하므로 쏘는 간격을 절반으로(다 합친 압박은 엔진 원거리 몹의 절반 아래) */
 const RANGED_CD=.5;
-const FIRST=Object.freeze([.8,2.4]),MAXLIVE=3,FIRE_HOLD=.25;
+const FIRST=Object.freeze([.8,2.4]),MAXLIVE=3,FIRE_HOLD=.25,MOVED=1;
 // 보스(사용자 11-19 07:56Z): 그 맵 일반 몹들의 원거리 공격을 동시에, 이펙트·범위 1.66배. 피해는 종류별 0.6배라 세 종류를 다 맞아도 보스 근접 1.5대 이하.
 const BOSS=Object.freeze({scale:1.66,dmgK:.6,cd:7.5,windup:.9,min:2.5,max:10,cap:1.4});
 /* R1213: 종류가 넷이면 0.6배로도 합이 1.5대를 넘는다 → 다 맞은 합이 보스 근접 1.4대가 되도록 줄인다(셋 이하는 0.6 그대로) */
@@ -269,6 +269,8 @@ function step(){
   if(solo()&&!bossLike(e)&&!major(e)&&e.hp>0)roleTick(e,p);
   if(s?.mode){if(!(s.boss?bossEligible(e,room):eligible(e))||e.attack||(s.boss&&(e.rest>0||e.rangedWindup>0))){s.mode=null;stats.cancels++;continue;}
    const age=now-s.t0;
+   /* 겨누는 동안 다른 힘(장치·구출·끌어당김)이 1칸 넘게 옮겨 놓은 몹은 옛 자리로 되돌리지 않는다: 그 공격은 접고 새 자리에서 다시 겨눈다 */
+   if(s.mode==='windup'&&Math.hypot(e.x-s.hx,e.y-s.hy)>MOVED){s.mode=null;stats.cancels++;continue;}
    if(s.mode==='windup'){e.x=s.hx;e.y=s.hy;e.moving=false;e.nav=[];e.r230At=now;if(!s.boss)e.cd=Math.max(Number(e.cd)||0,s.windup-age+.3);face(e);if(age>=s.windup)fire(e,s,now);}
    else if(s.mode==='fire'){if(age>=FIRE_HOLD)s.mode=null;else{e.moving=false;e.r230At=now;}}
    continue;}
