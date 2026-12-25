@@ -31,8 +31,10 @@ function hideOf(p,z){if(!p||p.r1740)return false;const id=String(p.id||'');if((z
 // ---- 놓기 -------------------------------------------------------------------------------------
 //  art[열쇠]=[묶음,sx,sy,sw,sh,ox,oy,[[발밑 x0,y0,x1,y1,그늘 진하기]…],막힘 1/0,[장수,초당 장수]|0,[빛 dx,dy,종류,[r,g,b]]|0,[앞 모서리 x,y]]
 let memo=new WeakMap();
-function row(id,art,gx,gy,o={},phase=0){const a=D.art[art];if(!a)return null;const at=D.atlas[a[0]],k=at[3],drop=(a[4]-a[6])/k/34,fl=!!o.flip;
- return{id,r1740:art,path:at[0],x:gx,y:gy,gx,gy,bx:gx+drop,by:gy+drop,up:o.up||0,flip:fl,tint:o.f||null,alpha:o.a??1,height:a[4]/k,foot:(a[7]||[]).map(f=>fl?[f[1],f[0],f[3],f[2],f[4],f[5]]:f),src:a,anim:a[9]||null,phase,
+/* R1747 앞 모서리: 발밑 네모의 맨 앞(+x·+y) 끝. 벽에 건 것은 벽 면 하나만 본다. 영웅이 한쪽이라도 지나 있으면 물건 앞에 선 것이다 */
+const cornerOf=(foot,drop)=>foot.length?[Math.max(...foot.map(f=>f[2])),Math.max(...foot.map(f=>f[3]))]:[drop,drop];
+function row(id,art,gx,gy,o={},phase=0){const a=D.art[art];if(!a)return null;const at=D.atlas[a[0]],k=at[3],drop=(a[4]-a[6])/k/34,fl=!!o.flip,[cx,cy]=cornerOf(a[7]||[],drop);
+ return{front:o.up?(fl?[gx+.06,1e6]:[1e6,gy+.06]):[gx+(fl?cy:cx),gy+(fl?cx:cy)],id,r1740:art,path:at[0],x:gx,y:gy,gx,gy,bx:gx+drop,by:gy+drop,up:o.up||0,flip:fl,tint:o.f||null,alpha:o.a??1,height:a[4]/k,foot:(a[7]||[]).map(f=>fl?[f[1],f[0],f[3],f[2],f[4],f[5]]:f),src:a,anim:a[9]||null,phase,
   frame:{path:at[0],assetFrame:{sourceRect:[a[1],a[2],a[3],a[4]],pivot:[a[5],a[4]],visibleHeight:a[4]}},left:(fl?a[3]-a[5]:a[5])/k,right:(fl?a[5]:a[3]-a[5])/k,base:(a[4]-a[6])/k,solid:false,visible:true,autoTargetEligible6:false,r80PresentationOnly:true};}
 function rowsOf(r){const z=specOf(r);if(!z)return null;const L=r.exploration;let m=memo.get(L);if(m)return m;
  const key=keyOf(r),boxes=(z.solid||[]).map(b=>b.slice()),lamp=(x,y,t,c)=>({x,y,item:'r1740-'+t,color:c,ceiling438:true,role:'set'}),lamps=(z.lights||[]).map(l=>lamp(...l));
@@ -67,11 +69,11 @@ function parts(p){if(p.parts)return p.parts;const a=p.src,k=D.atlas[a[0]][3],f=p
 function paint(p,z0){const z=typeof zoom==='number'&&zoom>0?zoom:1,q=project(p.gx,p.gy),x=q.x,y=q.y+(p.base-p.up)*z;
  if(x+p.right*z<-8||x-p.left*z>W+8||y<-8||y-p.height*z>H+8)return;
  const s=window.__STORYWORLD_SIGHT24__;if(s?.enabled&&typeof s.pointVisible==='function'&&!s.pointVisible(p.gx,p.gy))return;
- const h=project(player.x,player.y),front=p.gx+p.gy>player.x+player.y+.2,tall=p.height-p.base>40,over=!p.up&&front&&tall&&h.x>x-p.left*z-6&&h.x<x+p.right*z+6&&h.y-20*z>y-p.height*z&&h.y-52*z<y;
+ const h=project(player.x,player.y),front=p.gx+p.gy>player.x+player.y+.2&&player.x<p.front[0]-.05&&player.y<p.front[1]-.05,tall=p.height-p.base>40,over=!p.up&&front&&tall&&h.x>x-p.left*z-6&&h.x<x+p.right*z+6&&h.y-20*z>y-p.height*z&&h.y-52*z<y;
  const a=p.src,i=p.anim&&!settings?.reducedMotion?Math.floor(((typeof time==='number'?time:0)*p.anim[1]+p.phase*p.anim[0])%p.anim[0]):0,o={alpha:(over?.42:1)*p.alpha,filter:p.tint||z0?.filter||FILTER,flip:p.flip};stats.drawn++;
  parts(p).forEach((c,n)=>{const w=c.c1-c.c0,px=Math.max(0,Math.min(w,a[5]-c.c0)),dx=(c.c0+px-a[5])*p.height*z/a[4]*(p.flip?-1:1);/* 원점이 조각 밖이면 조각 끝을 원점으로 삼고 그만큼 옆으로 */
   const f={path:p.path,assetFrame:{sourceRect:[a[1]+i*a[3]+c.c0,a[2],w,a[4]],pivot:[px,a[4]],visibleHeight:a[4]}},go=()=>drawAssetFrame3(p.path,f,x+dx,y,p.height*z,o);
-  if(ctx.scope)ctx.scope({id:p.id+(n?':b':''),kind:'prop',x:p.bx,y:p.by,bodyPath:p.path,groundAligned:false,alive:false,presentationOnly:true,r83DoorPlane:c.plane},go);else go();});}
+  if(ctx.scope)ctx.scope({id:p.id+(n?':b':''),kind:'prop',x:p.bx,y:p.by,bodyPath:p.path,groundAligned:false,alive:false,presentationOnly:true,frontR1747:p.front,r83DoorPlane:c.plane},go);else go();});}
 const now=()=>typeof room!=='undefined'?room:null;
 //  다른 덧씌우기(투영 그림자 R329·접지 R113·벽 간격 R412)가 조형물을 옮기거나 그림자를 덧그리지 않도록 맨 바깥에서 받는다.
 let wrapped=null;
