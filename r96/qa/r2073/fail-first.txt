@@ -1,0 +1,31 @@
+# 고치기 전 CPU
+FAIL runtime-text 사본 = client-source 
+FAIL index.html: 첫 화면 모듈 다음 
+FAIL 배포 목록의 해시 일치 
+FAIL verify-r96-public.py 기대 목록 
+FAIL pages.yml CPU 검사 줄 
+ok   누르기 전에는 브라우저 규칙대로 조용히 기다림
+FAIL 처음 누르면 첫 화면 곡이 흐름 
+FAIL 곡은 게임에 이미 있는 CC0·퍼블릭 도메인 녹음 
+/home/user/m0/r96/qa/r2073/r2073-cpu-check.cjs:20
+ const v0=m.volume;ok(v0<.1,'툭 켜지지 않고 작게 시작',v0);X.run(4);const v1=m.volume;ok(v1>.12&&v1<=.5*.6,'배경음 설정보다 크지 않게',v1);
+            ^
+
+TypeError: Cannot read properties of undefined (reading 'volume')
+    at Object.<anonymous> (/home/user/m0/r96/qa/r2073/r2073-cpu-check.cjs:20:13)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+
+# 고치기 전 브라우저(정원 곡 이름을 toccata 로 잘못 적은 칸은 뒤에 mountain-king 으로 바로잡음)
+ok   누르기 전에는 조용 
+FAIL 첫 화면을 한 번 누르면 곡이 흐름 {"on":false,"v":0,"t":0}
+FAIL ↑↓ 로 고를 때마다 작은 소리 [0,0]
+FAIL 마우스를 올릴 때도 [0,0]
+FAIL 칸 고르기에서도 이어짐 
+ok   게임이 시작되면 사라지고 거점의 곡만 
+FAIL 오프닝 내내 같은 곡이 낮게 [{"on":false,"v":0,"t":0},0]
+FAIL 영상이 멈출 때마다 소리가 이미 잦아들어 있음(뚝 끊기지 않음) [0.8,0.8,0.8,0.8,0.8,0.8]
+ok   오프닝이 끝나면 사라짐 
+FAIL 정원의 곡으로 넘어감 
+ok   화면 오류 0 
+R2073 browser 4/11

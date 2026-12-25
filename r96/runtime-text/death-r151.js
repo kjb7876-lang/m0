@@ -5,6 +5,7 @@
 //  · 방향은 마지막 걷기 방향(R119), 없으면 영웅이 보는 방향. 발은 칸의 발 기준점(96,227)을 영웅 발밑점에, 키는 서 있기 키에 맞춘다.
 //  · 0.17초마다 한 칸, 마지막 칸(누운 자세)에 머문 뒤 1.5초에 원래 창을 연다. 그림이 아직 안 받아졌거나 협동 모드·서사 장면 중이면 바로 원래대로.
 //  · 쓰러진 뒤 게임 시간은 원래처럼 멈춰 있다(tick 이 체력 0 이면 돌지 않음). 판정·부활·저장·보상은 그대로. storyworld.r151.death {on:false} 로 끈다.
+//  · R2163: 쓰러진 뒤의 창을 Escape·뒤로 가기·메뉴로 닫으면 체력 0 인 채 게임 시간이 멈추고 나갈 단추도 없었다 → 창이 열려 있으면 그대로 두고, 다른 길로 닫혔으면 다시 연다(혼자 하는 이야기·사몽만).
 (()=>{'use strict';
 if(window.__STORYWORLD_DEATH_R151__)return;
 const REV='R151-death-1',KEY='storyworld.r151.death',FRAME_MS=170,HOLD_MS=1500,FOOT_Y=227;
@@ -39,16 +40,24 @@ function draw(rec,st){const D=dying;if(!D||!player)return;let best=null,bh=0;
  for(let i=rec.commands.length-1;i>=st;i--){const c=rec.commands[i];if(c!==best&&c.kind==='image'&&c.owner?.kind==='hero'&&(c.image===before||BODY_ART.test(String(c.sourcePath||c.image?.src||''))))rec.commands.splice(i,1);}
  stats.frames++;stats.lastFrame=fr;}
 if(typeof drawHero==='function'){const base=drawHero;drawHero=function(...a){const rec=typeof ctx==='object'?ctx:null,st=Array.isArray(rec?.commands)?rec.commands.length:-1;const r=base.apply(this,a);
- try{if(dying&&player&&player.hp>0){dying=null;stats.revived=(stats.revived||0)+1;}/* R159: 새 게임·불러오기로 다시 살아나면 쓰러짐 그림을 멈춘다 */
+ try{if(dead&&player&&player.hp>0)dead=panelUp=false;if(dying&&player&&player.hp>0){dying=null;stats.revived=(stats.revived||0)+1;}/* R159: 새 게임·불러오기로 다시 살아나면 쓰러짐 그림을 멈춘다 */
   if(dying&&st>=0)draw(rec,st);else if(player&&HEROES.includes(hk())&&player.hp>0&&++preTick%30===0){/* 지금 보는 방향의 쓰러짐 그림을 미리 받아 둔다(지역마다 그림 기억이 비워짐) */const[sd]=sheetOf(hk(),facing());image(pathOf(hk(),sd));}}catch(e){fail(e);}return r;};}
+let dead=false,panelUp=false;// dead = 이 파일을 거쳐 쓰러짐 창을 연 뒤 아직 살아나지 않음, panelUp = 지금 열린 창이 그 창
+const stuck=()=>dead&&!dying&&solo()&&!!player&&player.hp<=0&&typeof started!=='undefined'&&started&&!loading&&!storyScene;
+let reopen=null;function deathPanel(base,self,a){const r=base.apply(self,a);reopen=()=>deathPanel(base,self,a);dead=panelUp=!!player&&player.hp<=0;return r;}
+if(typeof openPanel==='function'){const base=openPanel;openPanel=function(...a){panelUp=false;return base.apply(this,a);};}
+if(typeof closePanel==='function'){const base=closePanel;closePanel=function(force,...a){
+ try{if(!force&&panelUp&&stuck()){stats.kept=(stats.kept||0)+1;return;}}catch(e){fail(e);}
+ const r=base.call(this,force,...a);
+ try{if(stuck())setTimeout(()=>{try{if(stuck()&&!modal){stats.reopened=(stats.reopened||0)+1;reopen();}}catch(e){fail(e);}},0);}catch(e){fail(e);}return r;};}
 if(typeof showDeath==='function'){const base=showDeath;showDeath=function(...a){
  if(dying)return;// 이미 쓰러지는 중 — 끝나면 창을 연다
  try{if(prefs.on&&solo()&&player&&HEROES.includes(hk())&&!storyScene&&typeof project==='function'){const d8=facing(),[sd,mir]=sheetOf(hk(),d8),path=pathOf(hk(),sd),im=image(path);
   if(im){dying={t0:performance.now(),path,im,mir,dir:d8};stats.plays++;const self=this;
    // R159: 원래 창이 하던 조작 정리·음성 멈춤은 쓰러지는 순간 바로(누르던 공격·막기 키가 1.5초 동안 남지 않게).
    try{if(typeof clearControls==='function')clearControls();if(typeof stopVoice==='function')stopVoice();}catch(e){fail(e);}
-   setTimeout(()=>{dying=null;try{if(typeof started!=='undefined'&&started&&player&&player.hp<=0){stats.panels++;base.apply(self,a);}else stats.skipped++;}catch(e){fail(e);}},HOLD_MS);return;}}}catch(e){fail(e);}
- stats.immediate++;return base.apply(this,a);};}
+   setTimeout(()=>{dying=null;try{if(typeof started!=='undefined'&&started&&player&&player.hp<=0){stats.panels++;deathPanel(base,self,a);}else stats.skipped++;}catch(e){fail(e);}},HOLD_MS);return;}}}catch(e){fail(e);}
+ stats.immediate++;return deathPanel(base,this,a);};}
 function set(k,v){prefs[k]=!!v;try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}}
 window.__STORYWORLD_DEATH_R151__=Object.freeze({revision:REV,set,FRAME_MS,HOLD_MS,inspect:()=>({revision:REV,prefs:{...prefs},stats:{...stats},dying:!!dying,lastError})});
 })();

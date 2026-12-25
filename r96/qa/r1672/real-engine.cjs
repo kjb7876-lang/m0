@@ -1,7 +1,7 @@
 // 빌드된 진짜 게임(site)을 Node 안에서 켜서 직접 돌리는 도우미. R1672·R1674 의 실제 엔진 검사가 함께 쓴다. 그림·GPU·손맛 검증은 아니다.
 const fs=require('fs'),path=require('path'),{createHarness}=require('../harness.cjs');
 const hyp=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-async function openGame({seed=11,timeoutMs=900000}={}){
+async function openGame({seed=11,timeoutMs=900000,cheat=true,journey=true}={}){
  const h=createHarness({timeoutMs}),run=s=>h.run(s);
  // 하네스의 가짜 그림은 모두 1024×1024 라, 그보다 큰 원화 시트를 쓰는 적은 자세 칸이 그림 밖으로 나가 '공격 그림 없음'으로 막힌다 → 진짜 파일 머리에서 크기를 읽어 준다
  const sizeOf=file=>{let fd;try{fd=fs.openSync(file,'r');const b=Buffer.alloc(64);fs.readSync(fd,b,0,64,0);const k=b.toString('latin1',12,16);if(b.toString('latin1',1,4)==='PNG')return[b.readUInt32BE(16),b.readUInt32BE(20)];if(k==='VP8X')return[1+b.readUIntLE(24,3),1+b.readUIntLE(27,3)];if(k==='VP8 ')return[b.readUInt16LE(26)&16383,b.readUInt16LE(28)&16383];if(k==='VP8L'){const v=b.readUInt32LE(21);return[1+(v&16383),1+((v>>>14)&16383)];}}catch(_){}finally{if(fd!==undefined)fs.closeSync(fd);}return null;};
@@ -12,7 +12,7 @@ async function openGame({seed=11,timeoutMs=900000}={}){
  // 예약 함수는 게임 시간만큼 직접 돌린다(하네스는 모아 두기만 한다)
  let clock=0;const pump=dt=>{clock+=dt*1000;for(const [id,t] of [...h.timerTasks]){t.due??=clock+(+t.ms||0);if(clock>=t.due){h.timerTasks.delete(id);try{t.f();}catch(_){}}}};
  const skip=()=>run('for(let i=0;i<200&&storyScene;i++)advanceScene();if(modal&&!storyScene)closePanel(true);');
- await run("newGame('hwando')");skip();await run("__STORYWORLD_CHEAT777__.activate('777')");skip();
+ if(journey){await run("newGame('hwando')");skip();}if(cheat)await run("__STORYWORLD_CHEAT777__.activate('777')");skip();/* cheat:false = 777 없이 레벨 1 새 여정 그대로, journey:false = 처음 화면에서 멈춤(무한생존을 바로 시작할 때) — R2130 성장 검사 */
  run(`(()=>{let s=${seed>>>0};Math.random=()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296;};})()`);
  const go=async z=>{h.context.__z=z;await run("__STORYWORLD_CHEAT777__.go(__z,'STORY')");if(run('__STORYWORLD_PROGRESSION_R71__.difficultyState().open')){run("__STORYWORLD_PROGRESSION_R71__.selectDifficulty('normal')");await run('__STORYWORLD_PROGRESSION_R71__.confirmDifficulty()');}skip();return run('zone');};
  // 그림은 약속(Promise)으로 준비되므로 틈틈이 쉬어 준다(안 쉬면 자세 그림이 끝내 준비되지 않아 적이 못 때리는 것처럼 보인다)

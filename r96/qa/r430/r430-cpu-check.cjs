@@ -15,7 +15,7 @@ let bad=[];for(const [n,m] of Object.entries(idx.fx)){const p='assets/r430/'+m.f
 ok('9 sheets exist, hash = index = manifest',Object.keys(idx.fx).length===9&&!bad.length,bad.join(','));
 ok('no forbidden CSS filters (drop-shadow/blur)',!/drop-shadow|blur\(/.test(src));
 ok('no hazards/hitEnemy/hp writes/solid/floorCells writes (R431 touch damage goes through engine hurt only)',!/hazards\.push|hitEnemy|damage|\.hp\s*[-+]?=|solid\s*:\s*true|floorCells\s*=|walls\s*=/.test(src));
-ok('Mammon vault (ep1b06) and samong layer excluded',!/\bep1b06:/.test(src)&&/layer!=='STORY'/.test(src));
+ok('Mammon vault has its cold (R2182), samong layer excluded',/\bep1b06:\[\['frost',/.test(src)&&/layer!=='STORY'/.test(src));
 // 가짜 게임
 const effects=[],draws=[];let t=0;
 const ctx={save(){},restore(){},translate(){},scale(){},beginPath(){},ellipse(){},fill(){},drawImage(im,sx,sy){draws.push({im:im.src,sx,sy});},scope(meta,run){draws.push({meta});run();},globalAlpha:1,globalCompositeOperation:'',filter:'none',fillStyle:''};
@@ -38,7 +38,7 @@ const P1=A.plan(mkRoom('ep1b07')),P2=A.plan(mkRoom('ep1b07'));ok('plan determini
 ok('plan avoids door and entry',P1.every(s=>Math.hypot(s.x-15,s.y-0)>=3.5&&Math.hypot(s.x-2,s.y-2)>=3));
 ok('fire spots spaced >= 3.2 tiles',P1.every((a,i)=>P1.every((b,j)=>i===j||Math.hypot(a.x-b.x,a.y-b.y)>=3.19)));
 ok('half count on mobile',A.plan(mkRoom('ep1b07'),true).length===8);
-ok('non-theme zone has no spots',A.plan(mkRoom('dist00')).length===0&&A.plan(mkRoom('ep1b06')).length===0);
+ok('non-theme zone has no spots',A.plan(mkRoom('dist00')).length===0);
 // 최상 그래픽에서만
 const run=()=>{sb.tick();for(const e of effects.slice())sb.drawEffect(e);};
 ok('top quality = high preset',A.topQuality()===true);

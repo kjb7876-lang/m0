@@ -18,7 +18,7 @@ if(exists){
  const src=C(F);
  ok('no save writes / no damage or hp changes',!/saveGame|\.hp\s*=[^=]|\.hp-=|\.damage\s*=/.test(src));
  ok('does not lengthen attack cooldown (rule ⑤)',!/\.cd\s*=[^=]|\.cd\+=/.test(src));
- ok('Mammon zones excluded',/mammon/.test(src)&&/ep1b06/.test(src));
+ ok('no Mammon exclusion left (R2183)',!/mammon|ep1b06/i.test(src.replace(/\/\/.*$/mg,'')));
 }
 // ── 작은 세계: 엔진 tickEnemies(쿨다운·hybrid 물러서기·근접/원거리 시작·이동)와 hitEnemy(hitTimer=.14), R444 drawEnemy 감싸기 ──
 function env(ls={}){const g={localStorage:{_s:{...ls},getItem(k){return this._s[k]??null;},setItem(k,v){this._s[k]=String(v);}},console,Math,JSON,Number,String,Object,Array,WeakMap,Map,Set,setTimeout:()=>0};g.window=g;vm.createContext(g);

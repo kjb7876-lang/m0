@@ -61,16 +61,15 @@ function kindOf(e){if(e.r330Kind)return e.r330Kind;/* R1346: 보스별 표의 �
  e.r330Kind=k;return k;}
 function easy(){try{const d=String(room?.difficultyR63||'');return/easy|이지|쉬움/i.test(d);}catch(_){return false;}}
 function dmgBase(e){const d=Number(e.damage)||20;return Math.max(4,d)*(easy()?.6:1)*(isBoss(e)?1:.7);}
-/* ---- R1476 재해 테마: 보스가 선 지역(R431 구역 테마와 같은 구역) → 보스 이름 → 자기 재해 종류 순으로 최대 2개. 테마 없는 보스·맘몬 지역(ep1b06·ep1b06b)은 예전 그대로 ---- */
+/* ---- R1476 재해 테마: 보스가 선 지역(R431 구역 테마와 같은 구역) → 보스 이름 → 자기 재해 종류 순으로 최대 2개. 테마 없는 보스는 예전 그대로 ---- */
 const THEMES={nature:{name:'천재지변',kinds:KINDS.slice(0,14)},ward:{name:'병동',kinds:['filth','plague']},mind:{name:'정신',kinds:['confuse','mirage','dread']},time:{name:'시간',kinds:['timeslip']},machine:{name:'기계',kinds:['overload']},cult:{name:'저주',kinds:['brand']}};
 const THEME_OF={};for(const[th,v]of Object.entries(THEMES))for(const k of v.kinds)THEME_OF[k]=th;
 let themesOn=true;try{themesOn=localStorage.getItem('storyworld.r1476.themes')!=='0';}catch(_){}
-const TZONE={ep1a08:'ward',ep1a09:'ward',ep1b09:'machine',cult01:'cult',cult03:'cult',cult04:'cult'};for(let i=1;i<=6;i++)TZONE['u20'+i]='machine';for(let i=1;i<=10;i++)TZONE['kair'+(i<10?'0':'')+i]='time';
-const TSKIP=/^ep1b06b?$/,TSKIPID=/^(?:b06b?-boss|mb-ep1b06b?)$/;/* 맘몬 지역·보스는 사용자 승인 전 손대지 않는다 */
+const TZONE={ep1a08:'ward',ep1a09:'ward',ep1b09:'machine',cult01:'cult',cult03:'cult',cult04:'cult'};TZONE.ep1b06=TZONE.ep1b06b='mind';/* R2182 맘몬: 언제나 같은 결과로 이끄는 속임수, 산장의 기억 */for(let i=1;i<=6;i++)TZONE['u20'+i]='machine';for(let i=1;i<=10;i++)TZONE['kair'+(i<10?'0':'')+i]='time';
 const TNAME=[[/시간|시계|수문장/,'time'],[/교주|목사|사제|성당|신도|제단|저주|낙인|이단|적그리스도|역십자가/,'cult'],[/기계|공장|전기|전선|코어|관리자|회로|네트워크|사이보그|부트로더|연산|검열기|프레임/,'machine'],
  [/병원|병동|환자|수술|의사|간호|집도|주사|역병|감염|오물|시체|부패|폐기|늪/,'ward'],[/기억|꿈|악몽|불면|환각|망상|잔영|잔향|그림자|거울|가면|인형|귀신|유령|무당|사몽|나태|의존/,'mind']];
 const TKIND={poison:'ward',bloodrain:'ward',wisp:'mind',eclipse:'mind'};
-function themesOf(e){if(!themesOn||!e)return[];let id='';try{id=String(room?.id||'');}catch(_){}if(TSKIP.test(id)||TSKIPID.test(String(e.id||''))||TSKIPID.test(String(e.nativeId||'')))return[];
+function themesOf(e){if(!themesOn||!e)return[];let id='';try{id=String(room?.id||'');}catch(_){}
  const out=[],add=v=>{if(v&&!out.includes(v)&&out.length<2)out.push(v);};add(TZONE[id]);const n=String(e.name||'');for(const[re,v]of TNAME)if(re.test(n))add(v);add(TKIND[kindOf(e)]);return out;}
 const themeOf=e=>themesOf(e)[0]||null;
 function themedOf(e){const own=kindOf(e),s2=secondOf(e),out=[];for(const th of themesOf(e))for(const k of THEMES[th].kinds)if(GO[k]&&k!==own&&k!==s2&&!out.includes(k))out.push(k);return out;}

@@ -7,14 +7,15 @@ os.environ.setdefault('R1592_OUT','/tmp/bk/tmp')
 import numpy as np,cv2
 cv2.setNumThreads(1)
 from PIL import Image
+from scipy import ndimage as nd
 from card import *
 from kit import normals
 from cmo import *
 import piece as PC,gcut as GC,prep
 S_,C_=math.sin,math.cos;PI2=2*math.pi;deg=math.degrees;rad=math.radians
-VSET=('S','SP','SA','SR','F','FP','FA','B','BP','BA','K','H')
+VSET=('S','SP','SA','SR','F','FP','FA','B','BP','BA','K','H','D','E','G')   # 마지막 다섯은 덤 그림(옆모습 묶음): 큰 공격, 시전, 쓰러짐, 다른 준비 자세. 게임 그림 칸은 16개까지
 SLOT={v:i+1 for i,v in enumerate(VSET)}
-REST=('S','F','B');GRP=lambda v:'S' if v in('K','H') else v[0]
+REST=('S','F','B');GRP=lambda v:'S' if v in('K','H','D','E','G') else v[0]
 BODYB=['hips','spine','chest','neck','head']
 def mid(p,q,t=.5):return (p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t)
 def quad(p,q,w0,w1):
@@ -31,6 +32,10 @@ class Boss:
             fx=getattr(s.m,'FIX',{}).get(v)
             if fx:im=fx(im)
             for P in s.m.J.get(v,{}).get('wipe',()):im[...,3]*=PC.poly(P,im.shape[:2])<.5   # 원화에 남은 배경 찌꺼기(네모·다각형)를 지운다
+            q=getattr(s.m,'SPECK',0)   # 몸에서 떨어진 작은 부스러기(이 넓이 아래)를 지운다
+            if q:
+                l9,n9=nd.label(im[...,3]>getattr(s.m,'SPECKT',40),np.ones((3,3)));w9=np.r_[1e9,nd.sum(np.ones_like(l9),l9,range(1,n9+1))]<q
+                if w9.any():im[...,3]*=~nd.binary_dilation(w9[l9],iterations=3)|(l9>0)&~w9[l9]
             s.pic[v]=GC.bleed(im)
         return s.pic[v]
     def scale_views(s):
@@ -189,6 +194,7 @@ class Boss:
         a=s.art(v);o={}
         for p,(own,k) in s.pieces(v).items():
             if own.sum()<40:continue   # 빌려 쓰기만 하는 조각(가려진 팔): 이 원화에는 제 그림이 없다
+            if not ((own>0)&(a[...,3]>60)).any() and p in('all','body') and not np.ndim(k.get('hole',0)):continue   # 뼈만 있고 그림이 없는 조각(늘 보이는 소품 판의 몸)
             h=hashlib.md5(repr((v,p,s.m.ART[v],[(q,x if not isinstance(x,np.ndarray) else hashlib.md5(x.tobytes()).hexdigest()) for q,x in sorted(k.items()) if not callable(x)],'p2')).encode()+np.packbits(own).tobytes()+(a.tobytes() if getattr(s.m,'FIX',{}).get(v) else b'')).hexdigest()[:14];f=f'{s.out}/cache/{v}_{p}_{h}.pkl'
             if os.path.exists(f):o[f'{p}_{v}']=pickle.load(open(f,'rb'));continue
             k=dict(k);q=PC.make(k.pop('art',a),own,name=f'{p}_{v}',**k);pickle.dump(q,open(f,'wb'));o[f'{p}_{v}']=q
@@ -236,15 +242,26 @@ class Card9(Card):
         if isinstance(W,dict):w=[W]*len(P)
         elif callable(W):w=[{b:k for b,k in W(float(x),float(y)).items() if k>1e-3} for x,y in X]   # 원화 자리 → {뼈: 몫}. 뚜껑과 몸 사이에 걸린 줄처럼 두 뼈 사이를 고르게 이어야 하는 조각
         else:
-            L=list(W);px=s.V[v].PX;D=np.stack([segd(P,*(lambda a,o:(o,o+R2(a)@(s.R.T[b][:2]-s.R.J[b][:2])))(*s.mat(v,b))) for b in L]);k=np.array([(rad or {}).get(b,1.) for b in L])[:,None];w9=1/(D/k+eps/px)**p
+            L=list(W);px=s.V[v].PX;own=getattr(s,'PLEN',False)   # PLEN: 사슬(p…)의 길이가 그림마다 다르면 이 그림의 마디 끝까지로 거리를 잰다(쉴 때 길이로 재면 긴 사슬의 마디가 엉뚱한 뼈에 물려 찢긴다)
+            D=np.stack([segd(P,*(s.pt[v][b] if own and b[0]=='p' and b in s.pt[v] else (lambda a,o:(o,o+R2(a)@(s.R.T[b][:2]-s.R.J[b][:2])))(*s.mat(v,b)))) for b in L]);k=np.array([(rad or {}).get(b,1.) for b in L])[:,None];w9=1/(D/k+eps/px)**p
             for poly,only in zone:   # 다각형 안은 정한 뼈만(only 가 '!' 로 시작하면 그 뼈만 빼고)
-                m=cv2.GaussianBlur(PC.poly(poly,(1200,1200)).astype(np.float32),(0,0),6.);m=cv2.remap(m,X[:,0].astype(np.float32)[None],X[:,1].astype(np.float32)[None],cv2.INTER_LINEAR)[0];no=[x[1:] for x in only if x[0]=='!'];ok=np.array([(x not in no) if no else (x in only) for x in L])[:,None];w9=w9*np.where(ok,1.,1-.9999*m)
+                m=cv2.GaussianBlur(PC.poly(poly,(1200,1200)).astype(np.float32),(0,0),6.);m=cv2.remap(m,X[:,0].astype(np.float32)[None],X[:,1].astype(np.float32)[None],cv2.INTER_LINEAR)[0];m=np.clip(m.astype(float)*2,0,1) if own else m;no=[x[1:] for x in only if x[0]=='!'];ok=np.array([(x not in no) if no else (x in only) for x in L])[:,None];w9=w9*np.where(ok,1.,1-(.99999999 if own else .9999)*m)
+            if own:   # 사슬 띠 밖의 살은 사슬 뼈를 따르지 않는다
+                mc=np.zeros(len(P))
+                for poly,only in zone:
+                    if only and all(x[0]=='p' and x[1:].isdigit() for x in only):m=cv2.GaussianBlur(PC.poly(poly,(1200,1200)).astype(np.float32),(0,0),6.);mc=np.maximum(mc,cv2.remap(m,X[:,0].astype(np.float32)[None],X[:,1].astype(np.float32)[None],cv2.INTER_LINEAR)[0])
+                isp=np.array([b[0]=='p' and b[1:].isdigit() for b in L]);w9[isp]*=np.clip(mc*2.,1e-9,1.)[None]
             w9/=w9.sum(0)
             if rel:
                 e=np.vstack([F[:,[0,1]],F[:,[1,2]],F[:,[2,0]]]);e=np.unique(np.vstack([e,e[:,::-1]]),axis=0);dg=np.maximum(np.bincount(e[:,0],minlength=len(P)),1)
                 for _ in range(rel):S=np.zeros_like(w9.T);np.add.at(S,e[:,0],w9.T[e[:,1]]);w9=(.45*w9.T+.55*S/dg[:,None]).T
+                z0=w9
+                for poly,only in zone:   # 고르게 편 뒤에도 무기 머리와 자루는 무기 뼈에만 물린다(손·머리 뼈가 섞이면 크게 돌 때 망치 머리가 휜다)
+                    m=cv2.GaussianBlur(PC.poly(poly,(1200,1200)).astype(np.float32),(0,0),6.);m=cv2.remap(m,X[:,0].astype(np.float32)[None],X[:,1].astype(np.float32)[None],cv2.INTER_LINEAR)[0];m=np.clip(m*1.6,0,1)
+                    w9=w9*(1-m)+(np.array([[1. if x==only[0] else 0.] for x in L])*np.ones((1,len(P))) if len(only)==1 and only[0] in('wpn','wpn2') else z0)*m
             if len(L)>4:lim=np.sort(w9,0)[-4];w9=np.where(w9>=lim,w9,0)
             w9=np.where(w9<.01,0,w9);w9/=w9.sum(0);w=[{L[j]:float(c[j]) for j in np.nonzero(c)[0]} for c in w9.T];w=sane(w,{b:s.mat(v,b)[0] for b in L})
+            if os.environ.get('WDBG')==(name or n):pickle.dump((X,w,F),open('/tmp/bk/out/wdbg.pkl','wb'))   # 무게 살피기용
         m={b:s.mat(v,b) for b in {k for x in w for k in x}};O=np.zeros_like(P);P=P+np.c_[np.zeros(len(P)),(z_ if lift or zs is None else z_-zs(X))*math.tan(EL)]
         N=normals(np.c_[P,z_],F)
         for i,x in enumerate(w):
@@ -266,7 +283,7 @@ class Model:
             except AssertionError:g*=.95
         H_=int(math.ceil((at.used+4)/64)*64);at.im=at.im[:H_];at.H=H_;at.im=lift(at.im,**B.o('LIFT',{}));s.at=at;s.g=g
         # 뼈
-        R=C.R;R.add('root',np.zeros(3),np.array([0,.2,0.]));C.pt['S']['root']=(np.zeros(2),np.array([0,.2]));b=B.bones('S');P={**B.PAR,**B.o('XB',{})};zb=B.o('ZB',{});done={'root'}
+        C.PLEN=B.o('PLEN',False);R=C.R;R.add('root',np.zeros(3),np.array([0,.2,0.]));C.pt['S']['root']=(np.zeros(2),np.array([0,.2]));b=B.bones('S');P={**B.PAR,**B.o('XB',{})};zb=B.o('ZB',{});done={'root'}
         have=set().union(*[set(B.bones(v)) for v in B.V]);miss=have-set(b)
         for n in miss:   # 비스듬한 앞에 없는 뼈는 처음 나오는 원화의 자리를 빌린다
             for v in B.V:
@@ -276,12 +293,12 @@ class Model:
             for n in b:
                 if n not in done and P[n] in done:C.bone(n,b[n][0],b[n][1],P[n],zb.get(n,0.));done.add(n)
             assert len(done)>k,(set(b)-done)
-        CP=B.o('CPAR',{});SEG=B.o('CSEG',{});chS=B.chains('S');s.chn=sorted(set().union(*[set(B.chains(v)) for v in B.V]),key=lambda n:(n[0]!='c',n))
+        CP=B.o('CPAR',{});SEG=B.o('CSEG',{});chS={**B.chains('S'),**B.o('CREST',{})};s.chn=sorted(set().union(*[set(B.chains(v)) for v in B.V]),key=lambda n:(n[0]!='c',n))
         for n in s.chn:
             q=chS.get(n)
             if q is None:
                 v=next(v for v in B.V if n in B.chains(v));q=[(V['S'].cx+(x-V[v].cx)*V['S'].PX/V[v].PX,V['S'].gy+(y-V[v].gy)*V['S'].PX/V[v].PX) for x,y in B.chains(v)[n]]
-            C.chain(n,q,CP.get(n,'sk' if n[0]=='c' else 'chest'),seg=SEG.get(n,3 if n[0]=='c' else 3))
+            C.chain(n,q,CP.get(n,'sk' if n[0]=='c' else 'chest'),seg=SEG.get(n,3 if n[0]=='c' else 3),lens=B.o('CLEN',{}).get(n))   # CLEN: 마디 길이(m)를 하나씩 적는다. 짧은 그림은 앞 마디만, 긴 그림은 끝 마디까지 쓴다
         for v in B.V:
             if v=='S':continue
             C.pt[v]['root']=(np.zeros(2),np.array([0,.2]));bb=B.bones(v);C.paint(v,**{n:(tuple(q[0]),tuple(q[1])) for n,q in bb.items()},**B.chains(v))
@@ -294,7 +311,14 @@ class Model:
             if n in D:o[f'bit{i}']=(*scrap(D[n],a,b,w),h)
         s.bit=o;return o
     def dress(s,v):
-        B,C=s.B,s.C;j=B.J[v];g=GRP(v);names=B.split(v)[0];z={**Z0[g],**B.o('Z',{}).get(g,{}),**B.o('Z',{}).get(v,{})};bb=B.bones(v);ch=B.chains(v);cb=[x for n in ch for x in C.pc[n]];wt=B.o('W',{});rd=dict(hips=1.8,spine=1.9,chest=2.1,neck=1.6,head=2.2,thR=.9,thL=.9,armR=.85,armL=.8,wpn=.6,wpn2=.6,**{n:.55 for n in cb});rd.update(B.o('RAD',{}))
+        B,C=s.B,s.C;j=B.J[v];g=GRP(v);names=B.split(v)[0];z={**Z0[g],**B.o('Z',{}).get(g,{}),**B.o('Z',{}).get(v,{})};bb=B.bones(v);ch=B.chains(v);cb=[x for n in ch for x in C.pc[n]]
+        if C.PLEN:   # 이 그림의 사슬보다 뒤쪽 마디는 몸 살을 끌어가지 않게 뺀다
+            for n in ch:
+                q9=C.V[v](np.array(ch[n],float));L9=np.linalg.norm(np.diff(q9,axis=0),axis=1).sum();e9=0.
+                for x in C.pc[n]:
+                    if e9>L9-.02 and x!=C.pc[n][0]:cb.remove(x)
+                    e9+=np.linalg.norm(C.R.T[x]-C.R.J[x])
+        wt=B.o('W',{});rd=dict(hips=1.8,spine=1.9,chest=2.1,neck=1.6,head=2.2,thR=.9,thL=.9,armR=.85,armL=.8,wpn=.6,wpn2=.6,**{n:.55 for n in cb});rd.update(B.o('RAD',{}))
         for p in names:
             n=f'{p}_{v}';q=B.o('BORROW',{}).get(n,n)
             if n in B.o('DROP',()) or q not in C.D:continue

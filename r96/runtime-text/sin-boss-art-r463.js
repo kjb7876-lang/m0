@@ -11,10 +11,11 @@
  *   ② 보스마다 그림 무리(원본 정규화 그림·R104 키포즈·R380 시트)의 '보이는 키'를 원본에서 재 두고(sin-boss-art-r463-data.js),
  *      R425 크기 맞추기가 그 값으로 영웅 키의 2.1배(광폭화 4.2배)에 정확히 맞추게 한다 — 자세(웅크림 등)의 높낮이는 남고 그림이 바뀌어도 몸 키는 그대로.
  *   ③ 분노 보스는 R114 무기(빗자루 조각) 대신 원래 규칙대로 방 안 조형물을 던진다. 탐식(프라이팬)·색욕(핸드백)은 0단계 그림에서 오린 것이라 그대로.
- *  맘몬(b06·b06b)은 Codex 담당이라 손대지 않는다. 끄기: localStorage['storyworld.r463.sinboss']='{"form":false}' / '{"size":false}' / '{"weapon":false}'. */
+ *  R2184(사용자 2026-12-24 12:32Z "맘몬맵등 손대지말라고한명령 다 제거하고 개선해줘"): 탐욕의 두 보스(총지배인 b06·소년 b06b)도 같은 규칙에 넣는다. 소년은 끝까지 소년이다.
+ *  끄기: localStorage['storyworld.r463.sinboss']='{"form":false}' / '{"size":false}' / '{"weapon":false}'. */
 (()=>{'use strict';
 if(window.__STORYWORLD_SIN_BOSS_ART_R463__)return;
-const REV='R463-1',KEY='storyworld.r463.sinboss',DATA=window.__STORYWORLD_SIN_BOSS_ART_R463_DATA__||{};
+const REV='R463-2',KEY='storyworld.r463.sinboss',DATA=window.__STORYWORLD_SIN_BOSS_ART_R463_DATA__||{};
 const DEF={form:true,size:true,weapon:true},BOSS_K=2.1;
 let prefs={...DEF};try{const s=JSON.parse(localStorage.getItem(KEY)||'null');for(const k of Object.keys(DEF))if(typeof s?.[k]==='boolean')prefs[k]=s[k];}catch(_){}
 const stats={draws:0,pinned:0,remapped:0,waiting:0,locks:0,unknown:0,weaponOff:0,errors:0};let lastError=null;
