@@ -142,7 +142,7 @@ function advance(A,p,r){const g=A.g,k=g.scale.y||1,now=clock(),perf=performance.
  let dt=fin(A.t)?now-A.t:0;const gap=fin(A.seenAt)&&perf-A.seenAt>.5;A.seenAt=perf;
  if(dt<0||rm!==A.room||gap&&dt>.5){A.room=rm;restart(A);dt=0;}
  const first=!fin(A.t)||A.first!==false;A.first=false;
- if(dt===0&&!first){/* 쓰러진 뒤 게임 시간이 멈추면 쓰러지는 동작만 실제 시간으로 마저 보인다 */if(!(p.hp>0)&&A.look.rig.state.kind==='dead'&&A.look.rig.state.t<2.5){const d=clamp(perf-A.real,0,.05);A.real=perf;if(d>0)A.look.update(d,A.I);}A.real=perf;return;}
+ if(dt===0&&!first){/* 쓰러진 뒤 게임 시간이 멈추면 쓰러지는 동작만 실제 시간으로 마저 보인다. 시간이 멈춘 다음에 체력이 0 이 되었으면(장면 셈 밖에서 맞음) 여기서 쓰러지기 시작한다 */const S=A.look.rig.state;if(!(p.hp>0)&&(S.kind!=='dead'||S.t<2.5)){const d=clamp(perf-A.real,0,.05),I=A.I;A.real=perf;if(S.kind!=='dead'){I.dead=true;I.moving=I.stride=I.guard=false;}if(d>0)A.look.update(d,I);}A.real=perf;return;}
  A.t=now;A.real=perf;dt=Math.min(dt,.1);const s=snapshot(p,A.id,now,A.look.rig.motion),n0=A.M.n,I0=sense(A.M,s),I=A.I;if(A.M.n!==n0)for(const e of ['attack','skill','hurt','cast'])if(I0[e]&&I0[e].id>n0)count(e==='skill'?'skill:'+I0.skill.name:e==='cast'?'cast:'+I0.cast.name:e);
  // 몸이 볼 방향
  const newSkill=I0.skill&&I0.skill.id>n0,newHit=I0.attack&&I0.attack.id>n0;
@@ -165,7 +165,7 @@ function advance(A,p,r){const g=A.g,k=g.scale.y||1,now=clock(),perf=performance.
 function moveSpirit(A,before){let s=A.spirit;if(!s||s.parent!==A.g)s=A.spirit=A.g.children.find(o=>o.name==='hero-spirit-light-batch')||null;const pos=s?.geometry?.attributes?.position,v=pos?.version;if(!s||!A.head)return;const y=q=>clamp(q,1.02,1.75);
  if(before){if(v!==A.ver){A.ver=v;A.head.getWorldPosition(A.legacy);A.g.worldToLocal(A.legacy);}return;}
  A.head.getWorldPosition(A.v);A.g.worldToLocal(A.v);const l=A.legacy,a=quadTurn(pos?.array,host()?.camera?.matrixWorld?.elements,A.g.rotation.y),c=Math.cos(a),n=Math.sin(a);
- s.rotation.set(0,a,0);s.position.set(A.v.x-(l.x*c+l.z*n),y(A.v.y)-y(l.y),A.v.z-(l.z*c-l.x*n));}
+ s.rotation.set(0,a,0);s.position.set(A.v.x-(l.x*c+l.z*n),y(A.v.y)-y(l.y),A.v.z-(l.z*c-l.x*n));const r=host();if(r)LOOK().soul?.(r.T,s,clock(),r.camera);/* 납작한 점 대신 일렁이는 혼불(R1614) */}
 // 네모가 적힌 뒤 몸이 돈 만큼(되돌릴 각). 적힐 때의 몸 방향은 남아 있지 않아 네모에서 되읽는다: 네모의 앞(두 변의 외적)은 그때 몸에서 본 카메라 쪽이다
 function quadTurn(p,cam,yaw){if(!p||!cam||Math.hypot(cam[8],cam[10])<1e-3)return 0;const ax=p[3]-p[0],ay=p[4]-p[1],az=p[5]-p[2],bx=p[9]-p[0],by=p[10]-p[1],bz=p[11]-p[2],x=ay*bz-az*by,z=ax*by-ay*bx;if(!(x*x+z*z>1e-12))return 0;
  const a=wrap(Math.atan2(cam[8],cam[10])-Math.atan2(x,z)-yaw);return fin(a)?a:0;}
@@ -189,13 +189,20 @@ const nock=()=>{const A=shown,i=A&&A.look.rig.ix.Nock,r=host();if(!r||i===undefi
 const handLight=()=>!!shown&&!shown.dead&&shown.g.visible&&!!shown.look.trail.light;
 const castHand=()=>{const A=handLight()?shown:null,q=host()?.projection,p=P();if(!A||!q||!p)return null;const s=A.look.rig.state,m=A.look.rig.motion,v=A.v.fromArray(A.look.trail.at(s.kind==='attack'&&m.hands?.[s.stroke]||'R')).applyMatrix4(A.look.trail.mesh.matrixWorld),a=q.worldToScreen(v.x,v.z,v.y),o=q.worldToScreen(p.x,p.y);return fin(a.x+a.y+o.x+o.y)?{x:a.x-o.x,y:a.y-o.y}:null;};
 
+// 창을 든 영웅의 창끝: 이번 장면에 그려질 자리가 발밑에서 화면으로 얼마나 떨어져 있는가(픽셀). 창끝 기운(R425)이 숨어 있는 2D 그림의 창끝에 붙어, 새 몸의 얼굴·등 앞에 별처럼 떠 있었다(R1614)
+//  2D 그림은 뼈가 움직이기 전에 적히므로 동작이 한 장면 나아간 만큼 미리 옮긴다
+//  화면이 느리면(한 장면이 .03초 넘게) 이번 장면에 새로 시작될 획·기술, 달리기 시작과 멈춤, 빠른 돌기로 창이 멀리 뛴다. 그것은 미리 읽을 수 없으니 그 한 장면만 빛을 끈다(clear 0).
+const leap=(A,p,dt)=>{if(!(dt>.03))return false;if(Math.abs(A.yv||0)*dt>.35)return true;const M={...A.M,attack:A.M.attack&&{...A.M.attack}}/* 엿보기만: 기억은 그대로 둔다 */,I=sense(M,snapshot(p,A.id,clock(),A.look.rig.motion)),n=A.M.n;return !!(I.moving!==A.I.moving||I.skill&&I.skill.id>n||I.attack&&I.attack.id>n);};
+const spearTip=()=>{try{const A=shown,p=P(),r=A&&A.look.cfg.reach,R=A&&A.look.rig;if(!r||!p||p.hero!==A.id||!ownHero(A.id))return null;const dt=clamp(clock()-A.t,0,.1)/* 몸이 한 장면에 나아가는 가장 긴 시간과 같게(advance) */,yaw=A.I.yaw,a=offset(A,R.forecast(dt,R.ix.Weapon,[0,r[1]-.05,0]),yaw),h=a&&offset(A,R.forecast(dt,R.ix.Head,[0,.09,0]),yaw),H=a&&Math.abs(offset(A,[0,1.5,0],0).y);if(!h)return null;
+ const u=clamp((Math.hypot(a.x-h.x,a.y-h.y)/H-.14)/.2,0,1);return{x:a.x,y:a.y,clear:leap(A,p,dt)?0:u*u*(3-2*u)};}catch(e){fail(e);return null;}};
+
 // 총을 든 영웅의 총구: 발밑에서 화면으로 얼마나 떨어져 있는가(픽셀). 새 몸이 서 있을 때만 값이 있다(없으면 예전 2D 총구표를 쓴다)
 //  gunMuzzle = 방금 쏜 탄이 나갈 자리. 탄은 뼈가 움직이기 전에 나므로 그 획이 쏘는 순간의 자세를 미리 읽는다. echo = 세 발째·여섯 발째에 게임이 조금 뒤에 한 발 더 내는 탄
 //  gunTip = 이번 장면에 그려질 총구와 총열이 화면에서 향한 각. 총구 섬광이 반동을 따라가는 데 쓴다
 const armedActor=()=>{const A=shown,p=P();return A&&A.look.cfg.gun&&p&&ownHero(A.id)&&p.hp>0&&p.hero===A.id?A:null;};
 function offset(A,l,yaw){const q=host()?.projection,p=P(),k=A.g.scale.y||1,h=+p.renderHeight||0,c=Math.cos(yaw),s=Math.sin(yaw);if(!q)return null;const a=q.worldToScreen(p.x+(c*l[0]+s*l[2])*k,p.y+(c*l[2]-s*l[0])*k,h+l[1]*k),o=q.worldToScreen(p.x,p.y,h);return fin(a.x+a.y+o.x+o.y)?{x:a.x-o.x,y:a.y-o.y}:null;}
 function gunMuzzle(tg,echo){try{const A=armedActor(),p=P();if(!A||!tg||!fin(tg.x+tg.y)||p.moving)return null;const rig=A.look.rig,m=rig.motion;
-  if(echo&&rig.state.kind==='skill')return offset(A,rig.forecast(clamp(clock()-A.t,0,.05),rig.ix.Weapon,A.look.cfg.gun.muzzle),A.I.yaw);/* 메아리가 나기 전에 기술이 시작됐으면 이번 장면에 그려질 총구 */
+  if(echo&&rig.state.kind==='skill')return offset(A,rig.forecast(clamp(clock()-A.t,0,.1),rig.ix.Weapon,A.look.cfg.gun.muzzle),A.I.yaw);/* 메아리가 나기 전에 기술이 시작됐으면 이번 장면에 그려질 총구 */
   if(steering()?.hold)return null;const dx=tg.x-p.x,dy=tg.y-p.y;if(!(Math.hypot(dx,dy)>.05))return null;
   const k=echo&&rig.state.kind==='attack'?rig.state.stroke:rig.pick(gunShot(p,A.id).k??0)/* 몸놀림이 이번 장면에 고를 그 획 */,t=k*m.stroke+m.hit+(echo?m.echo?.[k]||0:0),o=offset(A,rig.peek('chain',t,rig.ix.Weapon,A.look.cfg.gun.muzzle),Math.atan2(dx,dy));if(o)A.shot={x:tg.x,y:tg.y,at:clock(),t};return o;}catch(e){fail(e);return null;}}
 function gunTip(){try{const A=armedActor(),p=P();if(!A)return null;const rig=A.look.rig,m=rig.motion,s=rig.state,g=A.look.cfg.gun,W=rig.ix.Weapon,wait=Math.max(0,clock()-A.t),fired=A.shot&&A.shot.at>A.t-1e-9;let a,b,yaw=A.I.yaw;
@@ -204,7 +211,7 @@ function gunTip(){try{const A=armedActor(),p=P();if(!A)return null;const rig=A.l
   else return null;const o=offset(A,a,yaw),q=offset(A,b,yaw);return o&&q?{x:o.x,y:o.y,a:Math.atan2(o.y-q.y,o.x-q.x)}:null;}catch(e){fail(e);return null;}}
 
 // 기술(Q 광선·W·E)의 총구: 이번 장면에 그려질 자리를 몸 기준(앞 +Z, 세계 크기)으로. 2D 그림은 뼈가 움직이기 전에 적히므로 동작이 한 장면 나아간 만큼 미리 옮긴다. 처음 켜지는 장면부터 값이 있다(총구 조준 R1350 이 씀)
-function muzzleNow(){try{const A=armedActor();if(!A)return null;const k=A.g.scale.y||1,R=A.look.rig,G=A.look.cfg.gun,t=clamp(clock()-A.t,0,.05),at=l=>{const m=R.forecast(t,R.ix.Weapon,l);return fin(m[0]+m[1]+m[2])?{x:m[0]*k,y:m[1]*k,z:m[2]*k}:null;},m=at(G.muzzle);if(m)m.back=at(G.back);/* 총열의 뒤 끝: 화면에서 총열이 향한 각을 잴 때 */return m;}catch(e){fail(e);return null;}}
+function muzzleNow(){try{const A=armedActor();if(!A)return null;const k=A.g.scale.y||1,R=A.look.rig,G=A.look.cfg.gun,t=clamp(clock()-A.t,0,.1),at=l=>{const m=R.forecast(t,R.ix.Weapon,l);return fin(m[0]+m[1]+m[2])?{x:m[0]*k,y:m[1]*k,z:m[2]*k}:null;},m=at(G.muzzle);if(m)m.back=at(G.back);/* 총열의 뒤 끝: 화면에서 총열이 향한 각을 잴 때 */return m;}catch(e){fail(e);return null;}}
 
 // 목덜미가 발밑에서 화면으로 얼마나 떨어져 있는가(픽셀). EGO 등 뒤 광륜(R1048)이 여기에 붙는다
 const nape=()=>{const A=shown,q=host()?.projection;if(!A||!q||!ownHero(A.id))return null;const e=A.look.bones[A.look.rig.ix.Neck]?.matrixWorld.elements,g=A.g.position;if(!e)return null;const a=q.worldToScreen(e[12],e[14],e[13]),o=q.worldToScreen(g.x,g.z,g.y);return fin(a.x+a.y+o.x+o.y)?{x:a.x-o.x,y:a.y-o.y}:null;};
@@ -218,7 +225,7 @@ if(on)try{wrapFetch();wrapApi();}catch(e){fail(e);}
 let hooked=null;
 if(on)(function tick(){try{const r=host();if(r&&r.scene!==hooked){const scene=r.scene,prev=scene.onBeforeRender;
   scene.onBeforeRender=function(...a){try{prev?.apply(this,a);}finally{try{step(scene);}catch(e){fail(e);}}};hooked=scene;}if(r)wrapCommands(r);}catch(e){fail(e);}requestAnimationFrame(tick);})();
-window.__STORYWORLD_HERO_R1600__=Object.freeze({revision:REV,on:()=>on,heroes:()=>Object.keys(MODELS),set:v=>{G(()=>localStorage.setItem(KEY,v?'on':'off'));return !!v;},own,ownHero,nock,handLight,castHand,gunMuzzle,gunTip,muzzleNow,nape,motion:id=>files[id]?.phase==='new'?files[id].motion:null,actor:()=>shown,
+window.__STORYWORLD_HERO_R1600__=Object.freeze({revision:REV,on:()=>on,heroes:()=>Object.keys(MODELS),set:v=>{G(()=>localStorage.setItem(KEY,v?'on':'off'));return !!v;},own,ownHero,nock,handLight,castHand,gunMuzzle,gunTip,muzzleNow,spearTip,nape,motion:id=>files[id]?.phase==='new'?files[id].motion:null,actor:()=>shown,
  pure:Object.freeze({route,memory,sense,bowSwing,gunShot,servedApi,clearFeet,HOLD,turnTo,SETTLE,TURN}),
  inspect:()=>({revision:REV,on,hooked:!!hooked,files:Object.fromEntries(Object.entries(files).map(([k,v])=>[k,v.phase])),actor:shown?{id:shown.id,...shown.look.rig.state,yaw:+shown.I.yaw.toFixed(3),off:+shown.off.toFixed(3),speed:+shown.look.rig.root.speed.toFixed(2),half:half()}:null,...stats,events:{...stats.events},lastError})});
 })();

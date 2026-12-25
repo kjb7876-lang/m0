@@ -40,7 +40,7 @@ try{
  check('Real PNG decode and draw of both sustain atlases',state.status.metrics.painted>0&&state.status.active.some(r=>r.kind==='poison')&&state.status.active.some(r=>r.kind==='burn'),state);
  const starts=state.status.active.map(r=>r.start);await page.evaluate(()=>__STORYWORLD_FIELDS_R61__.applyStatus('pollution',r96Owner));await page.waitForTimeout(100);
  check('Reapplication does not restart visuals',JSON.stringify(starts)===JSON.stringify(await page.evaluate(()=>__STORYWORLD_STATUS_R96__.inspect().active.map(r=>r.start))));
- await page.evaluate(()=>{__STORYWORLD_FIELDS_R61__.clear();});await page.waitForTimeout(100);
+ await page.evaluate(()=>{__STORYWORLD_FIELDS_R61__.clear();});await page.waitForFunction(()=>__STORYWORLD_STATUS_R96__.inspect().active.every(r=>r.releaseAt!=null));
  await page.evaluate(()=>{time+=.3;});await page.waitForFunction(()=>__STORYWORLD_STATUS_R96__.inspect().active.length===0);
  check('Early removal completes bounded fade',true);
  await page.evaluate(async()=>{zone='dist00';room=makeRoom(zone,layer);world[layerKey()]=room;__STORYWORLD_WORLD_COMBAT_R78__.placeRoom(room);player.x=20;player.y=36;cam.x=20;cam.y=36;player.hp=maxHP();player.invincible=0;player.shield=0;player.guard=false;storyScene=null;modal=true;effects=[];hazards=[];projectiles=[];});

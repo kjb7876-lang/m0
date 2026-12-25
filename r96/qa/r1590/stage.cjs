@@ -10,11 +10,11 @@ const BOSSED=new Set([SRC,...KINDS].filter(f=>fs.existsSync(f)).flatMap(f=>[...f
 let mods=null;
 async function modules(){if(mods)return mods;if(!fs.existsSync(path.join(SITE,'vendor/three/build/three.module.js')))throw Error('먼저 python3 scripts/build-r96.py 로 site 를 만든다');
  globalThis.self=globalThis;globalThis.createImageBitmap=async()=>({width:4,height:4,close(){}});const u=pathToFileURL(SITE).href+'/';
- const T=await import(u+'vendor/three/build/three.module.js'),{GLTFLoader}=await import(u+'vendor/three/examples/jsm/loaders/GLTFLoader.js'),{MeshoptDecoder}=await import(u+'vendor/three/examples/jsm/libs/meshopt_decoder.module.js');await MeshoptDecoder.ready;return mods={T,GLTFLoader,MeshoptDecoder};}
+ const T=await import(u+'vendor/three/build/three.module.js'),{GLTFLoader}=await import(u+'vendor/three/examples/jsm/loaders/GLTFLoader.js'),{MeshoptDecoder}=await import(u+'vendor/three/examples/jsm/libs/meshopt_decoder.module.js');await MeshoptDecoder.ready;const SkeletonUtils=await import(u+'vendor/three/examples/jsm/utils/SkeletonUtils.js');return mods={T,GLTFLoader,MeshoptDecoder,SkeletonUtils};}
 const PX=60,ART='assets/r1395/029-fallen-angel-knight/walk_down.webp';
 /** opt: storage 저장값, search 주소 뒤, webdriver, tier 성능 단계(없으면 R1023 없음), room 방 값, fetchFail 받기 실패 횟수, kid 볼 보스(표 이름, 없으면 타락천사 기사), noStore 저장소 막힘, kinds 부별 표에 더 얹을 줄, master 설정 키 덧씌우기(false 면 없음, 함수면 대신 쓸 것), dom 2D·3D 단추가 붙는 작은 화면 */
 async function stage(opt={}){
- const {T,GLTFLoader,MeshoptDecoder}=await modules(),store={...(opt.storage||{})},log={fetch:0,got:{},compiled:0,renders:0,disposed:0,asked:[]};
+ const {T,GLTFLoader,MeshoptDecoder,SkeletonUtils}=await modules(),store={...(opt.storage||{})},log={fetch:0,got:{},compiled:0,renders:0,disposed:0,asked:[]};
  const W={console:{...console,warn(){},error(){}},Math,Date,JSON,Object,Number,String,Array,Map,Set,WeakMap,WeakSet,Promise,Float32Array,Float64Array,Uint16Array,Uint8Array,Int32Array,Int16Array,Int8Array,Uint32Array,Symbol,Error,Reflect,RegExp,URL,isFinite,parseFloat,Infinity,NaN,queueMicrotask};
  let raf=[],ivs=[];W.window=W.self=W.globalThis=W;
  W.localStorage=opt.noStore?{getItem(){throw Error('막힘');},setItem(){throw Error('막힘');}}:{getItem:k=>store[k]??null,setItem:(k,v)=>{store[k]=String(v);},removeItem:k=>{delete store[k];}};
@@ -31,7 +31,7 @@ async function stage(opt={}){
   const inside=e=>{for(let p=e;p;p=p.parentNode)if(p===body||p===head)return true;return false;};W.started=true;W.modal=false;W.storyScene=null;
   Object.assign(W.document,{body,head,documentElement:body,createElement:t=>mk(t),getElementById:id=>all.find(e=>e.id===id&&inside(e))||null,querySelector:q=>q==='nav.topnav'?nav:null});}
  let bad=opt.fetchFail||0;W.fetch=async u=>{log.fetch++;log.got[u]=(log.got[u]||0)+1;if(bad>0){bad--;return {ok:false,status:404};}const b=fs.readFileSync(path.join(RT,String(u).replace(/^\.\//,'').replace(/\?.*$/,'')));return {ok:true,status:200,arrayBuffer:async()=>b.buffer.slice(b.byteOffset,b.byteOffset+b.length)};};
- W.__imp=async p=>/GLTFLoader/.test(p)?{GLTFLoader}:{MeshoptDecoder};
+ W.__imp=async p=>/GLTFLoader/.test(p)?{GLTFLoader}:/SkeletonUtils/.test(p)?SkeletonUtils:{MeshoptDecoder};
  if(opt.tier!=null)W.__STORYWORLD_MOBILE_TIER_R1023__={active:()=>true,tier:()=>W.tier90,pcGrade:()=>W.tier90>=3};W.tier90=opt.tier;
  const dim0=Object.freeze({use:(tag,kid,b)=>{log.asked.push(tag+':'+kid);return opt.old3d?true:false;},active:()=>!!opt.old3d,decide:()=>opt.old3d?'3d':'2d',revision96:'base'});W.__STORYWORLD_MOB_DIM_R1385__=dim0;
  let settingsOpened=0;W.showSettings=()=>{settingsOpened++;const h=el('div');h.id='combatScreenR1021';byId.combatScreenR1021=h;return 'ok';};
@@ -41,7 +41,7 @@ async function stage(opt={}){
   const r=new W.StoryPhase1.ThreeRenderer();Object.assign(r,{T,camera,scene:new T.Scene(),renderer:R,projection:{tile:PX/Math.sqrt(1.5),zoom:1,height:720},commands:{drawn:null,render(c){this.drawn=c;return c.length;}}});return r;};
  W.StoryPhase1={ThreeRenderer:class{render(f){return this.commands.render(f.commands);}}};
  W.layer='STORY';W.loading=false;W.time=100;W.player={x:4,y:4,hp:100,maxHp:100};W.room=opt.room||{id:'last301',layer:'STORY',enemies:[]};W.dispatchEvent=()=>{};W.addEventListener=()=>{};
- vm.createContext(W);if(opt.master!==false){if(typeof opt.master==='function')opt.master(W);else vm.runInContext(fs.readFileSync(MASTER,'utf8'),W,{filename:'mob3d-master-r1396.js'});}if(opt.kinds)W.__STORYWORLD_BOSS3D_KINDS__=opt.kinds;for(const f of KINDS)vm.runInContext(fs.readFileSync(f,'utf8'),W,{filename:path.basename(f)});const code=(opt.src||fs.readFileSync(SRC,'utf8')).replace(/\bimport\(/g,'__imp(');vm.runInContext(code,W,{filename:'boss3d-atelier-r1590.js'});
+ vm.createContext(W);if(opt.master!==false){if(typeof opt.master==='function')opt.master(W);else vm.runInContext(fs.readFileSync(MASTER,'utf8'),W,{filename:'mob3d-master-r1396.js'});}if(opt.kinds)W.__STORYWORLD_BOSS3D_KINDS__=opt.kinds;for(const f of KINDS)vm.runInContext(fs.readFileSync(f,'utf8'),W,{filename:path.basename(f)});if(opt.burn!==false){W.drawBurnDeath3=Object.assign(fx=>{W.corpse90?.push({kind:'image',key:'corpse:'+fx.sourceId,sourcePath:ART,order:10,style:{},owner:{kind:'scene',id:'scene'}});return 'r462';},{__r462:true});}const code=(opt.src||fs.readFileSync(SRC,'utf8')).replace(/\bimport\(/g,'__imp(');vm.runInContext(code,W,{filename:'boss3d-atelier-r1590.js'});
  const S={T,W,store,log,byId,dim0,r:null,frame:0,get api(){return W.__STORYWORLD_BOSS3D_R1590__;},get master(){return W.__STORYWORLD_MOB3D_MASTER_R1396__;},settings:()=>{W.showSettings();S.pump();return byId.combatScreenR1021;},settingsOpened:()=>settingsOpened,
   setRenderer(r){S.r=r;W.__STORYWORLD_PHASE1__={controller:{state:{three:r}}};},
   pump(){const q=raf;raf=[];for(const f of q)f(W.time*1000);for(const f of ivs)f();},
@@ -53,6 +53,10 @@ async function stage(opt={}){
    return [{kind:'image',key:'floor',owner:{kind:'floor',id:'f'},order:0},body,{...body,key:'r448:over:body:'+e.id,owner:{...body.owner,kind:'effect',r350:true}},{kind:'image',key:'fx1',sourcePath:'assets/fx/slash.webp',owner:{kind:'effect',id:'fx1'},order:11},{kind:'image',key:'hero',owner:{kind:'player',id:'p'},order:12},
     {kind:'image',key:'body:other',sourcePath:'assets/x/other.webp',points:q,order:9,style:{},owner:{kind:'enemy',id:'enemy:other',x:3,y:3,alive:true}}];},
   draw(dt,e,x){W.time+=dt;S.pump();const c=S.cmds(e,x);S.r.render({time:W.time,commands:c});S.frame++;return S.r.commands.drawn.map(k=>k.key);},
+  /** 게임이 실제로 처치할 때 하는 일(index.html killEnemy): 그 자리에서 적을 방에서 빼고, 처치한 이름을 적고, 죽음 효과(2D 재 그림) 하나만 남긴다. defeated:false 면 처치가 아니라 그냥 사라진 것 */
+  kill(e,o={}){e.hp=0;e.deadAt=W.time;e.spawnState='dead';e.state='death';e.attack=null;if(o.defeated!==false)(W.room.defeatedActorIds??=new Set()).add(e.id);W.room.enemies=W.room.enemies.filter(a=>a!==e);return S.fx={type:'enemyBurnDeath',sourceId:e.id,x:e.x,y:e.y,age:0,life:1.25,boss:true};},
+  /** 처치 뒤의 한 장면: 살아 있는 적의 명령은 없고, 죽음 효과가 남아 있으면 엔진처럼 drawBurnDeath3 로 2D 재 그림을 그린다 */
+  after(dt,more=[]){W.time+=dt;S.pump();const c=W.corpse90=[...more];if(S.fx&&S.fx.age<S.fx.life&&typeof W.drawBurnDeath3==='function')W.drawBurnDeath3(S.fx);if(S.fx)S.fx.age+=dt;S.r.render({time:W.time,commands:c});return S.r.commands.drawn.map(k=>k.key);},
   async ready(e,max=80){for(let i=0;i<max;i++){S.draw(1/60,e);await new Promise(r=>setImmediate(r));if(S.live()?.state==='ready')return true;if(S.live()?.state==='failed'&&!(bad>0))return false;}return false;},
   button:()=>W.document.getElementById('mob3dSwitchR1780'),tip:()=>{const t=W.document.getElementById('mob3dTipR1780');return t&&!t.hidden?t.textContent:'';},busy:()=>S.button()?.getAttribute('aria-busy')==='true',
   live:()=>W.__STORYWORLD_BOSS3D_R1590__.live(opt.kid||'fallenKnight'),card:()=>S.r.scene.getObjectByName('r1590-boss3d-card'),

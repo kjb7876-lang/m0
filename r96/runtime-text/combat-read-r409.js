@@ -128,18 +128,24 @@ function dilate(m,r,color,W,H,pad){const c=makeCanvas(W,H),g=c.getContext('2d');
  g.drawImage(m,pad,pad);g.globalCompositeOperation='source-in';g.fillStyle=color;g.fillRect(0,0,W,H);return c;}
 // 그림이 그래픽 카드에 올라가 있는지(쓰는 중이거나 R89 가 쉬게 둔 것). 화면 정보를 알 수 없으면 올라가 있다고 본다.
 function uploaded(src){try{const S=window.__STORYWORLD_PHASE1__?.controller?.state?.three?.commands;return !S?.textures||S.textures.has(src)||!!S.r89Idle?.has(src);}catch(_){return true;}}
-function bake(src,sx,sy,sw,sh,r,side){
+// R2179 렉: 새 몹 시트는 한 칸이 512×512 인데 화면에는 110px 안팎으로 그려진다. 칸 크기 그대로 구우면 한 장이 0.27M 점이라 상한(PC 14M)에 50장 남짓만 들어가,
+//  사몽 P-2 처럼 방향·동작 칸이 100장을 넘는 곳에서는 쓰던 테를 버리고 장면마다 4장씩 다시 구웠다(헤드리스 240장면: 서로 다른 219장을 979번).
+//  → 줄여 그려도 화면 점보다 촘촘한 큰 적 칸은 절반 크기로 굽는다(점 1/4). 화면에서는 어차피 그보다 더 줄여 그린다. 영웅 칸은 그대로.
+const HALF_CELL=384,HALF_MIN=2.2,pixelRatio=()=>{try{const v=typeof dpr==='number'?dpr:window.devicePixelRatio;return Number.isFinite(v)&&v>0?v:1;}catch(_){return 1;}};
+const halfOf=(side,sw,sh,screenW)=>side==='enemy'&&prefs.fastBake!==false&&Math.min(sw,sh)>=HALF_CELL&&sw/(screenW*pixelRatio())>=HALF_MIN;
+const cachePxCap=()=>Math.min(CACHE_PX*capScale(),capPx());
+function bake(src,sx,sy,sw,sh,r,side,half=false){
  sx=Math.round(sx);sy=Math.round(sy);sw=Math.round(sw);sh=Math.round(sh);if(sw<4||sh<4)return null;
- const key=imgId(src)+(bakeGray?':g':'')+':'+sx+','+sy+','+sw+','+sh+':'+r+':'+(side==='hero'?(heroLook()?.key||side)+(bladeCut()?':b':''):side+(enemyLook()?.key?':'+enemyLook().key:''));let hit=cache.get(key);
+ const key=imgId(src)+(bakeGray?':g':'')+':'+sx+','+sy+','+sw+','+sh+':'+r+':'+(side==='hero'?(heroLook()?.key||side)+(bladeCut()?':b':''):side+(enemyLook()?.key?':'+enemyLook().key:''))+(half?':half':'');let hit=cache.get(key);
  if(hit){cache.delete(key);cache.set(key,hit);return hit;}
- const pad=r+1,W=sw+pad*2,H=sh+pad*2;if(W*H>MAX_PX){stats.bakeSkipped++;return null;}
+ const dw=half?Math.round(sw/2):sw,dh=half?Math.round(sh/2):sh,pad=r+1,W=dw+pad*2,H=dh+pad*2;if(W*H>MAX_PX){stats.bakeSkipped++;return null;}
  // R441 렉: 새 그림 굽기가 한 장면에 몰리면(지역 입장·무리 등장) 그 장면이 끊긴다 → 장면당 굽기 시간 BAKE_BUDGET_MS 를 넘으면
  //  나머지는 다음 장면으로 미룬다(그 장면만 테두리 없이 그리고, 다음 장면에 구워 붙인다). 장면마다 적어도 1장은 굽는다.
  if(!processingFrame){const t=performance.now();if(t-bakeFrame.at>40){bakeFrame.n=0;bakeFrame.ms=0;bakeFrame.at=t;}}/* 장면 밖(검사·다른 호출)에서 부르면 시간으로 새 장면을 친다 */
  // R1710: 미룬 장면은 원본 시트를 그대로 그린다. 그 시트가 아직 그래픽 카드에 없으면 통째로 올리느라(한 장 30~45ms) 굽기보다 더 오래 서므로 미루지 않는다.
  if(bakeFrame.n>0&&bakeFrame.ms>=BAKE_BUDGET_MS&&uploaded(src)){stats.bakeDeferred=(stats.bakeDeferred||0)+1;return null;}
  /* R1718: 아직 안 풀린 시트는 풀릴 때까지 미룬다. 그래픽 카드에 없는 시트는 위와 같은 까닭으로 미루지 않는다 */if(uploaded(src)&&!canRead(src)){stats.bakeDeferred=(stats.bakeDeferred||0)+1;return null;}
- const t0=performance.now();bakeFrame.n++;try{return bake0(src,sx,sy,sw,sh,r,side,key,pad,W,H);}finally{bakeFrame.ms+=performance.now()-t0;}}
+ const t0=performance.now();bakeFrame.n++;try{return bake0(src,sx,sy,sw,sh,r,side,key,pad,W,H,dw,dh);}finally{bakeFrame.ms+=performance.now()-t0;}}
 const AHEAD=()=>window.__STORYWORLD_DECODE_AHEAD_R1714__,canRead=im=>{const A=AHEAD();return !A?.ready||A.ready(im);},readTo=(g,...a)=>{const A=AHEAD();if(A?.read)A.read(g,...a);else g.drawImage(...a);};/* R1718: 아직 안 풀린 그림은 뒤에서 풀릴 때까지 '아직 모름'으로 지나간다 */
 // R492 렉(사용자 2026-11-09 밤 "렉도 최대한 없도록"): 테두리 굽기가 길잡이 12초 프로파일에서 게임 JS 의 16%(세 지역 2.2초)로 가장 컸다.
 //  예전 굽기는 가림판(mask) 캔버스를 둘레 각도 8~16개 × 고리 2~3겹으로 수십 번 drawImage 해 '불린' 뒤 색을 덮었다(바깥 테·안쪽 선 두 번).
@@ -199,7 +205,7 @@ const rgbaMemo=new Map();
 function rgbaOf(css){let v=rgbaMemo.get(css);if(v)return v;const m=/^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*(?:,\s*([\d.]+)\s*)?\)$/.exec(String(css));
  v=m?[+m[1],+m[2],+m[3],m[4]===undefined?1:+m[4]]:[0,0,0,1];if(rgbaMemo.size>64)rgbaMemo.clear();rgbaMemo.set(css,v);return v;}
 // mask() 와 같은 규칙(알파>115 = 몸, R440 칼날 빼기)을 캔버스 없이 배열로
-function maskBits(src,sx,sy,sw,sh,side){const m=makeCanvas(sw,sh),g=m.getContext('2d',{willReadFrequently:true});g.drawImage(src,sx,sy,sw,sh,0,0,sw,sh);
+function maskBits(src,sx,sy,cw,ch,side,sw=cw,sh=ch){const m=makeCanvas(sw,sh),g=m.getContext('2d',{willReadFrequently:true});g.drawImage(src,sx,sy,cw,ch,0,0,sw,sh);
  const a=g.getImageData(0,0,sw,sh).data;m.width=m.height=0;const S=new Uint8Array(sw*sh);let B=null,solid=0,x0=sw,x1=-1,y0=sh,y1=-1;
  for(let y=0,j=0,i=3;y<sh;y++){let first=-1,last=-1;for(let x=0;x<sw;x++,j++,i+=4)if(a[i]>115){S[j]=1;solid++;last=x;if(first<0)first=x;}
   if(last<0)continue;if(first<x0)x0=first;if(last>x1)x1=last;if(y<y0)y0=y;y1=y;}
@@ -224,8 +230,9 @@ function rimColour(d,db,look,px,i){const {r,ri,rb,O,I}=look;let a=clamp(r+.5-d)*
 const rimTables=new Map();
 function rimTable(look,key){let t=rimTables.get(key);if(t)return t;const n=look.r*look.r+look.r+1,px=new Uint8ClampedArray(n*4);for(let q=0;q<n;q++)rimColour(Math.fround(Math.sqrt(q)),Infinity,look,px,q*4);
  t=new Uint32Array(px.buffer);if(rimTables.size>=64)rimTables.clear();rimTables.set(key,t);return t;}
-function bakeFast(src,sx,sy,sw,sh,r,side,key,pad,W,H){
- const M=maskBits(src,sx,sy,sw,sh,side);if(!M){stats.bakeSkipped++;return null;}
+/* cw×ch = 원본 칸, sw×sh = 굽는 크기(R2179: 큰 적 칸은 절반) */
+function bakeFast(src,sx,sy,cw,ch,r,side,key,pad,W,H,sw=cw,sh=ch){
+ const M=maskBits(src,sx,sy,cw,ch,side,sw,sh);if(!M){stats.bakeSkipped++;return null;}
  const L=lookOf(side),O=rgbaOf(L.outer),I=rgbaOf(L.inner),ri=Math.max(1,Math.round(r*.45));
  const rb=Math.max(1,Math.round(r*.3));
  const look={r,ri,rb,O,I},table=rimTable(look,r+L.outer+L.inner),q=nearSquares(M.S,sw,sh,r,0,M.box),DB=M.B?rimField(M.B,sw,sh,W,H,pad,rb):null;
@@ -234,12 +241,12 @@ function bakeFast(src,sx,sy,sw,sh,r,side,key,pad,W,H){
  const box=DB?{x:0,y:0,w:W,h:H}:{x:q.x+pad,y:q.y+pad,w:q.w,h:q.h},img=g.createImageData(box.w,box.h),px=img.data,px32=new Uint32Array(px.buffer),left=q.x+pad-box.x,top=q.y+pad-box.y;
  for(let y=0,i=0;y<q.h;y++)for(let x=0,o=(top+y)*box.w+left;x<q.w;x++,i++,o++){const n=q.near[i];if(n!==FAR)px32[o]=table[n];}
  if(DB)for(let j=0;j<DB.length;j++)if(DB[j]<=rb+.5){const x=j%W-left,y=(j-j%W)/W-top,n=x>=0&&y>=0&&x<q.w&&y<q.h?q.near[y*q.w+x]:FAR;rimColour(n===FAR?r+1:Math.fround(Math.sqrt(n)),DB[j],look,px,j*4);}
- g.putImageData(img,box.x,box.y);if(bakeGray)g.filter=bakeGray;g.drawImage(src,sx,sy,sw,sh,pad,pad,sw,sh);g.filter='none';
+ g.putImageData(img,box.x,box.y);if(bakeGray)g.filter=bakeGray;g.drawImage(src,sx,sy,cw,ch,pad,pad,sw,sh);g.filter='none';
  const row={canvas:out,pad,sw,sh};out.__storyworldStaticSource={path:'r409:outline:'+side+':'+key};
  cache.set(key,row);stats.baked++;stats.fastBaked=(stats.fastBaked||0)+1;cachePx+=out.width*out.height;
  while(cache.size>CACHE_MAX||cachePx>CACHE_PX*capScale()||cachePx>capPx()){const k=cache.keys().next().value,old=cache.get(k);cache.delete(k);cachePx-=old.canvas.width*old.canvas.height;bury(old.canvas);/* R1449 */stats.cacheEvicted++;}
  return row;}
-function bake0(src,sx,sy,sw,sh,r,side,key,pad,W,H){if(prefs.fastBake!==false)return bakeFast(src,sx,sy,sw,sh,r,side,key,pad,W,H);
+function bake0(src,sx,sy,sw,sh,r,side,key,pad,W,H,dw,dh){if(prefs.fastBake!==false)return bakeFast(src,sx,sy,sw,sh,r,side,key,pad,W,H,dw,dh);
  const m=mask(src,sx,sy,sw,sh,side);if(!m){stats.bakeSkipped++;return null;}
  const L=lookOf(side),out=makeCanvas(W,H),g=out.getContext('2d',{willReadFrequently:true});/* R1718: R1676 이 이 그림의 모양을 되읽는다 — 그래픽 카드에 두면 되가져오느라 1~24ms */
  g.drawImage(dilate(m,r,L.outer,W,H,pad),0,0);g.drawImage(dilate(m,Math.max(1,Math.round(r*.45)),L.inner,W,H,pad),0,0);
@@ -267,12 +274,12 @@ const grayF=()=>{try{const v=window.__STORYWORLD_PLAY_R111__?.grayFilter;return 
 let bakeGray='';const soon=()=>{try{return !!window.__STORYWORLD_PLAY_R111__?.samongSoon?.();}catch(_){return false;}};/* 지금 굽는 몸을 이 필터로(흑백) 그린다 */
 function outline(c,side){const [sx,sy,sw,sh]=c.sourceRect,[a,b]=c.points,screenW=Math.hypot(b[0]-a[0],b[1]-a[1]);if(!(screenW>0))return false;
  const GF=grayF(),f=typeof c.style?.filter==='string'?c.style.filter:'',gray=!!(GF&&f.startsWith(GF));
- const r=bucket(Math.max(1,SCREEN_R*lookOf(side).k*sw/screenW)),src=c.image;let row;bakeGray=gray?GF:'';try{row=bake(src,sx,sy,sw,sh,r,side);}finally{bakeGray='';}if(!row)return false;
+ const half=halfOf(side,sw,sh,screenW),r=bucket(Math.max(1,SCREEN_R*lookOf(side).k*(half?sw/2:sw)/screenW)),src=c.image;let row;bakeGray=gray?GF:'';try{row=bake(src,sx,sy,sw,sh,r,side,half);}finally{bakeGray='';}if(!row)return false;
  /* R1217 ② 미리 굽기: 사몽 준비 중(R111 samongSoon — 꿈 층·대기 3초 이하)이면 적 컬러 몸을 구운 뒤 장면 굽기 예산(R441) 안에서 흑백 몸 칸도 미리 굽는다 → 각성 첫 장면에 굽기가 몰리지 않는다 */
- if(!gray&&GF&&side==='enemy'&&soon()){const b0=stats.baked;bakeGray=GF;try{bake(src,sx,sy,sw,sh,r,side);}finally{bakeGray='';}if(stats.baked>b0)stats.grayPrebaked=(stats.grayPrebaked||0)+1;}
+ /* R2179: 미리 굽느라 지금 쓰는 테를 밀어내면 안 된다 → 자리가 넉넉할 때만 */if(!gray&&GF&&side==='enemy'&&soon()&&cachePx<cachePxCap()*.6){const b0=stats.baked;bakeGray=GF;try{bake(src,sx,sy,sw,sh,r,side,half);}finally{bakeGray='';}if(stats.baked>b0)stats.grayPrebaked=(stats.grayPrebaked||0)+1;}
  if(gray){const rest=f.slice(GF.length).trim();c.style={...c.style,filter:rest||'none'};stats.grayBodies=(stats.grayBodies||0)+1;}
  c.image=row.canvas;c.mutable=false;c.sourcePath=row.canvas.__storyworldStaticSource.path;c.immutableTint=row.canvas.__storyworldStaticSource;
- c.sourceRect=[0,0,row.canvas.width,row.canvas.height];c.imageSize=[row.canvas.width,row.canvas.height];c.points=grow(c.points,sw,sh,row.pad);c.r409Outlined=side;stats.outlined++;return true;}
+ c.sourceRect=[0,0,row.canvas.width,row.canvas.height];c.imageSize=[row.canvas.width,row.canvas.height];c.points=grow(c.points,row.sw,row.sh,row.pad);c.r409Outlined=side;stats.outlined++;return true;}
 const lastVeiled=[];
 // 타격 그림(맞음·베기·피·불꽃)은 타격감이라 옅게 하지 않는다. 화면 전체 칠(경로 fill — 어둠·조명 막)도 건드리지 않는다(이미지 명령만).
 const KEEP_PATH=/(hit|slash|impact|spark|blood|crit)/i;

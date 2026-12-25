@@ -1,0 +1,2 @@
+# 부조 인형 몹 전부 또는 고른 것 검사: bash chkA.sh [종류…]  떨어진 것과 통과 수만
+cd /tmp/w/wt; for r in 1988 2198 2216 2234; do f=r96/qa/r$r/r$r-cpu-check.cjs; [ -e $f ] || continue; for k in $(grep -oE "kind:'[a-z0-9]+" $f | cut -c7-); do [ $# -gt 0 ] && ! [[ " $* " == *" $k "* ]] && continue; echo "$f $k"; done; done | nice xargs -P 3 -L1 sh -c 'node $0 $1 2>&1 | grep "PASS\|FAIL" | tail -1 | cut -c1-200 | sed "s/^/$1 /"' > /tmp/w/chkA.log; grep FAIL /tmp/w/chkA.log; echo "통과 $(grep -c PASS /tmp/w/chkA.log) / $(wc -l < /tmp/w/chkA.log)"

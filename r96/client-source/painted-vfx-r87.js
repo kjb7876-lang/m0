@@ -13,8 +13,9 @@
  const admitted=()=>pc()&&started&&player?.hp>0&&solo()&&layer==='STORY'?(zone==='dist00'?['bind']:['ep1a08','ep1a09'].includes(zone)?['poison','scalpel']:[]):[];
  const wanted=()=>bridge()?[]:admitted();
  const alive=e=>!!e&&e.hp>0&&!e.deadRecorded&&e.spawnState==='active';
- function discard(){bridge()?.clear?.();generation++;for(const r of pool.values()){clearTimeout(r.timer);r.image.onload=r.image.onerror=null;r.image.src='';r.resolve?.(null);metrics.releases++;}pool.clear();slots.length=0;binding=null;identity=room;victim=player;}
- function sync(){if(identity!==room||victim!==player||pool.size&&!wanted().some(kind=>pool.has(kind)))discard();for(const kind of wanted())if(!pool.has(kind)){
+ const lead=()=>player?.r720Ally===true?victim:player;// R2480: 배치·소환 영웅의 차례(r720Ally)는 영웅 교체가 아니다
+ function discard(){bridge()?.clear?.();generation++;for(const r of pool.values()){clearTimeout(r.timer);r.image.onload=r.image.onerror=null;r.image.src='';r.resolve?.(null);metrics.releases++;}pool.clear();slots.length=0;binding=null;identity=room;victim=lead();}
+ function sync(){if(identity!==room||victim!==lead()||pool.size&&!wanted().some(kind=>pool.has(kind)))discard();for(const kind of wanted())if(!pool.has(kind)){
   const g=generation,spec=DATA[kind],image=new Image(),r={kind,image,state:'loading',resolve:null,promise:null,timer:null};
   r.promise=new Promise(resolve=>r.resolve=resolve);pool.set(kind,r);image.decoding='async';
   const finish=ok=>{if(r.state!=='loading')return;clearTimeout(r.timer);image.onload=image.onerror=null;if(g!==generation||pool.get(kind)!==r){metrics.lateLoads++;r.state='cancelled';r.resolve(null);return;}r.state=ok&&image.naturalWidth>0?'ready':'failed';r.resolve(r.state==='ready'?r:null);};

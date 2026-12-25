@@ -1,0 +1,9 @@
+// R1615 검사: 발을 붙이느라 윗몸과 손을 건드리지 않았는가. 골반·가슴·머리·두 팔뚝·두 손의 세계 자리를 고치기 전 코드로 적어 둔 값(upper-was.json)과 견준다
+//  서서 이어 베기 전부, 기술 다섯, 달리다 멈추기. 적는 법: SRC=<예전 코드> R1615_KEEP=1 node r1615-upper-same-cpu-check.cjs
+const fs=require('fs'),path=require('path'),S=require('../r1610/sim.cjs'),{play}=S,{max,hypot}=Math,KO={slayer:'슬레이어',seoha:'윤서하',neon:'네온',michaela:'미카엘라',lauren:'라우렌',hunter:'헌터',persona:'페르소나',ego:'EGO',gunner:'기억사수'},NAMES=['골반','가슴','머리','왼 팔뚝','오른 팔뚝','왼손','오른손'],F=path.join(__dirname,'upper-was.json'),keep=process.env.R1615_KEEP?{}:JSON.parse(fs.readFileSync(F,'utf8'));let n=0,fail=0;const ok=(c,s,d)=>{n++;if(!c)fail++;console.log((c?'PASS ':'FAIL ')+s+' '+JSON.stringify(d));};
+for(const id of Object.keys(KO)){const m=S.load(id),cd=S.interval(id),L=S.lead(id),sk=['Q','W','E','R','F'].filter(s=>m.clips[s]);let c=100;const sc=[['베기',[...Array(m.strokes)].map((_,q)=>[.5+q*cd,{attack:{id:++c,lead:L,cd}}]),m.strokes*cd+1.6],...sk.map(s=>[s,[[.5,{skill:{id:++c,name:s}}]],m.clips[s].T+1.2]),['달리기',[[.4,{moving:true,vel:[0,1],yaw:0}],[1.4,{moving:false}]],2.4]],got={};
+ for(const [k,ev,T] of sc)got[k]=play(id,m,ev,T,60).filter((_,i)=>i%18===12).map(r=>[...r.p.slice(0,21)].map(v=>Math.round(v*1000)));
+ if(process.env.R1615_KEEP){keep[id]=got;continue;}
+ let far=0,at='',cnt=0;for(const k in keep[id])keep[id][k].forEach((was,i)=>{const now=(got[k]||[])[i]||[];for(let j=0;j<7;j++){cnt++;const d=hypot(was[j*3]-now[j*3],was[j*3+1]-now[j*3+1],was[j*3+2]-now[j*3+2])/10;if(!(d<=far)){far=d;at=k+' '+NAMES[j];}}});
+ ok(cnt>=200&&far<=1.5,KO[id]+' 골반·가슴·머리·팔·손이 고치기 전 자리에서 1.5cm 안(가장 먼 cm, 어디, 견준 수)',[+far.toFixed(2),at,cnt]);}
+if(process.env.R1615_KEEP){fs.writeFileSync(F,JSON.stringify(keep));console.log('적음',fs.statSync(F).size);}else{console.log(JSON.stringify({n,fail}));process.exitCode=fail?1:0;}

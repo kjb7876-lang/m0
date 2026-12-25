@@ -26,6 +26,9 @@ ok('#panel 자체의 display 에 !important 를 쓰지 않는다(777 비밀 칸 
 ok('화면 글씨 흐림(backdrop blur)을 쓰지 않는다',!!src&&!/backdrop-filter:blur/.test(src));
 ok('끄는 길이 있다',/storyworld\.r2293\.uiCraft/.test(src)&&/__STORYWORLD_UI_CRAFT_R2293__/.test(src));
 ok('다른 모드를 권하는 글이 없다',!/무한 ?생존(으로|을 해|에서 더)/.test(src));
+// 저마다 모습이 정해진 창은 건드리지 않는다(쓰러짐 창을 빠뜨려 쓰러진 영웅을 가린 일이 있었다 — 화면은 qa/r2076 dead,deadland 가 잰다)
+const sk=/function skip\(q\)\{[^\n]*querySelector\('([^']+)'\)/.exec(src)?.[1].split(',')||[];
+ok('첫 화면·영웅 선택·서사·불러오기·쓰러짐 창은 비켜 간다',['#campaignNew54','.r600Heroes','.storyText','#loadFill','#reviveHome'].every(x=>sk.includes(x)),sk.join());
 // 붓글씨 글꼴이 창 제목에 나오는 한글을 모두 갖는다
 const glyphs=new Set(idx.glyphs||''),need=new Set();
 for(const f of fs.readdirSync(R('r96/client-source')).filter(f=>f.endsWith('.js')).map(f=>'r96/client-source/'+f).concat('r96/runtime-text/index.html'))for(const m of rd(f).matchAll(/<h[12][^>]*>(.*?)<\/h[12]>/g))for(const c of m[1])if(/[가-힣]/.test(c))need.add(c);

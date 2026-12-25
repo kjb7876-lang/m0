@@ -1,0 +1,3 @@
+# bash packall.sh <번호…>  시간수문장 심사 자료 모으기
+cd /tmp/w; export NODE_PATH=$(npm root -g)
+for n in "$@"; do echo $n; done | nice xargs -P4 -I{} sh -c 'n={}; row=$(grep -oE "\{kind:.gate$n.,.*" wt/r96/qa/r1988/r1988-cpu-check.cjs wt/r96/qa/r2198/r2198-cpu-check.cjs | head -1); art=$(echo "$row" | grep -oE "r1395/[^/]+/" | head -1 | sed "s#/\$##"); venv/bin/python pack.py gate$n "시간수문장 $n" $art g3/gate$n.glb | tail -1; O=/mnt/project-files/r1988/review/시간수문장$n; node card.mjs g3/gate$n.glb $O/모델.png "Idle,S,0;Idle,F,0;Idle,B,0;Walk,S,.2;Walk,S,.7;Attack,S,.34;Attack,S,.5;Attack,F,.5;Hit,S,.2;Death,S,1.3" 10 260 110 >/dev/null 2>&1; ffmpeg -v error -i $O/비교영상.mp4 -f null - 2>&1 | head -2; ls $O | wc -l'
