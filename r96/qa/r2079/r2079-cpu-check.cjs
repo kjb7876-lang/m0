@@ -29,7 +29,7 @@ for(const [n,room] of [['목록에 없는 지역',{id:'ep1b06',layer:'STORY'}],[
 {const w=boot({set:{keyOf:r=>r.id,specOf:()=>null,data:{look:{hub:{}}},hue:()=>null}});ok('꾸밈을 끄면(자리가 없으면) 1',near(end(w.run(300)),1));}
 {const w=boot({set:{keyOf:r=>r.id,specOf:()=>({}),data:{look:{}},hue:()=>null}});ok('가구만 놓고 바닥을 새로 칠하지 않은 맵은 1',near(end(w.run(300)),1));}
 {const w=boot({room:null});let good=true;try{good=end(w.run(10))===0;}catch(e){good=false;}ok('방이 없어도 던지지 않는다',good&&w.I.inspect().stats.errors===0);}
-{const set={keyOf:r=>r.id,specOf:()=>({}),data:{look:{last302:{},last303:{},last304:{}}},hue:()=>null};for(const [id,v] of [['last302',.7],['last303',.7],['last304',.4]]){const w=boot({set,room:{id,layer:'STORY'}}),k=end(w.run(300));ok((v===.7?'동양 몽세 두 곳은 지역 빛깔이 살게 덜 깎는다(.7) ':'그 옆 지역은 .4 ')+id,near(k,v),k);}}
+{const set={keyOf:r=>r.id,specOf:()=>({}),data:{look:{last302:{},last303:{},last304:{},u204:{},u203:{}}},hue:()=>null};for(const [id,v] of [['last302',.7],['last303',.7],['u204',.7],['last304',.4],['u203',.4]]){const w=boot({set,room:{id,layer:'STORY'}}),k=end(w.run(300));ok((v===.7?'세 곳은 지역 빛깔이 살게 덜 깎는다(.7) ':'그 옆 지역은 .4 ')+id,near(k,v),k);}}
 {const w=boot();ok('지금 방의 세기를 물을 수 있다',w.I.strength?.({id:'hub',layer:'STORY'})===.4&&w.I.strength?.({id:'zzz',layer:'STORY'})===1);}
 // 실제 목록: 본편 지역은 들고 사몽 방 꾸밈(R1620)은 들지 않는다
 {const w={console};w.window=w;vm.createContext(w);for(const f of fs.readdirSync(path.join(R,'client-source')).filter(f=>/^story-set-r1740-/.test(f)))vm.runInContext(C(f),w);const look=Object.assign({},...w.__STORYWORLD_STORY_SET_PACKS_R1740__.map(p=>p.look)),ids=Object.keys(look);
