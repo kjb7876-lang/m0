@@ -44,7 +44,7 @@ const lingering=e=>{if(!left||left.e!==e)return null;const t=T();if(t>=left.unti
 const open=a=>{const R=ruleOf(a);return R?R.mul:0;};
 /* 물건이 제 시간을 다 썼다. true 면 그대로 남고, false 면 R1640 이 예전처럼 치운다 */
 function due(a){const R=ruleOf(a);if(!R)return false;const t=T(),k=kindOf(zoneOf(a.room)),e=a.e;a.every=R.every;a.until=t+R.every;
- if((a.n||0)<R.max){a.n=(a.n||0)+1;a.pulseAt=t;stats.pulses++;if(k==='mend')mend(e,R.mend);const up=k==='mend'&&a.healed?' +'+Math.round(a.healed*100)+'%':'';G(()=>floatText(SAY[k]+up,e.x,e.y-.4,HUE[k]));}
+ if((a.n||0)<R.max){a.n=(a.n||0)+1;a.pulseAt=t;stats.pulses++;if(k==='mend')mend(e,R.mend);const up=k==='mend'&&a.healed?' +'+Math.round(a.healed*100)+'%':'';G(()=>floatText(SAY[k]+up,e.x,e.y-.4,HUE[k]));G(()=>window.__STORYWORLD_BOSS3D_R1590__.act(e,'roar'),null);/* 새 3D 보스(#1795)는 포효한다. 없거나 꺼져 있으면 아무 일 없다 */}
  if(!R.stay&&R.soft>0)left={e,R,k,n:a.n,from:t,until:t+R.soft};return R.stay;
  function mend(q,v){const h=q.hp,to=Math.min(q.maxHp*CAP,h+q.maxHp*v);a.healed=0;if(to>h){q.hp=to;a.healed=(to-h)/q.maxHp;stats.eased+=a.healed;}}}
 // ── R2511 무한의 탑 ── 탑 보스가 부른 몹(R1489)이 살아 있는 동안 보스는 단단하고, 모두 쓰러뜨리면 3초 빈틈. 몹의 수·세기·부르는 때는 R1489 그대로. 1~10층은 덜 단단하다.

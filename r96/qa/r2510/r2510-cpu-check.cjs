@@ -37,6 +37,9 @@ T('벌의 간격',()=>{const x=fight('hard'),seen=[];x.g.on(q=>{if(q.type==='pul
  const y=fight('hard');y.run(5,y.keep);const u=y.g.active().until-y.E.time;y.E.player.x=2;y.e.x=28;y.run(6,y.keep);const v=y.g.active()?y.g.active().until-y.E.time:null;ok('보스에게서 멀리 물러나 있는 동안은 시간이 안 간다',v!==null&&near(u,v,.2),[u,v]);
  const w=fight('hard');w.E.storyScene={part:'x'};const u2=w.g.active().until;w.E.storyScene=null;w.E.modal=true;w.run(20);w.E.modal=false;ok('창이 떠 있는 동안은 시간이 안 간다',w.g.active()?.until===u2&&w.g.active().n===0);});
 
+T('벌이 오면 보스가 몸짓을 한다(새 3D 보스)',()=>{const calls=[],x=fight('hard',{win:{__STORYWORLD_BOSS3D_R1590__:{act:(e,k)=>{calls.push([e.id,k]);return {dur:1};}}}});ok('벌이 오기 전에는 부르지 않는다',calls.length===0,calls);x.run(26,x.keep);ok('벌마다 한 번씩 포효',calls.length===2&&calls.every(c=>c[0]===x.e.id&&c[1]==='roar'),calls);
+ const y=fight('hard',{win:{__STORYWORLD_BOSS3D_R1590__:{act:()=>null}}});y.run(14,y.keep);ok('3D 가 꺼져 있어도 벌은 온다',y.g.active()?.n===1&&M(y).inspect().stats.errors===0);});
+
 T('닿을 수 없는 물건',()=>{/* 물건이 나온 뒤에 길이 막힌다(닫히는 문, 무너진 바닥) */for(const t of ['normal','nightmare']){const x=fight(t),s={...x.g.active().spots[0]};x.w.__shut=[s.x-1,s.y-1,s.x+1,s.y+1];x.run(7,x.keep);const a=x.g.active(),q=a?.spots[0];ok(t+' 닿을 수 없게 되면 갈 수 있는 자리로 옮긴다',!!q&&Math.hypot(q.x-s.x,q.y-s.y)>1&&x.E.path(x.E.player,q).length>0,[s,q]);const p=x.E.room.props.filter(v=>v.r1640);ok(t+' 물건 그림도 함께 옮긴다',p.length===1&&Math.hypot(p[0].x-p[0].r1640.ox-q.x,p[0].y-p[0].r1640.oy-q.y)<1e-6);}
  const y=fight('nightmare');y.w.__shut=[-9,-9,99,99];y.run(8,y.keep);ok('둘 자리가 하나도 없으면 물건을 치우고 단단함도 걷는다',!y.g.active()&&near(took(y),10),y.g.active());y.w.__shut=null;y.run(8,y.keep);ok('자리가 생기면 다시 나온다',!!y.g.active());
  const z=fight('hard');z.e.x=26;z.e.y=26;z.E.player.x=25;z.E.player.y=24;const o={...z.g.active().spots[0]};z.run(5,z.keep);const q=z.g.active()?.spots[0];ok('싸움이 멀리 옮겨 가면 물건도 따라온다',!!q&&Math.hypot(q.x-25,q.y-24)<9,[o,q]);});
