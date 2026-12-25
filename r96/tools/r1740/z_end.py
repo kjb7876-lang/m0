@@ -21,7 +21,7 @@ def m3():
     z.d['skin']=['e_leaf']*4;return z
 def m2():
     """전혀 시대가 다른 방들이 맞붙은 구역. 방 하나는 바닥·벽·물건이 모두 한 시대이고, 시대는 방과 방 사이에서만 바뀐다. 같은 갈래라도 차림이 네 가지로 다르다"""
-    g=G['sz115-M-2'];C={tuple(c[:2]) for c in g['cells']};z=Zone('sz115-M-2',g['cells'],look='m2maze',cap=0x5c5248,seed=2,yard=0,day=1,mood='memory',pools=0,swap={'back':['h_sign',{}],'lamp':['e2_lamp',{}]},air={'fog':{'k':0},'motes':False},tone={'floor':[1.5,1.46,1.4],'wall':[1.3,1.27,1.22],'cap':[1.05,1.02,.98]})
+    g=G['sz115-M-2'];C={tuple(c[:2]) for c in g['cells']};z=Zone('sz115-M-2',g['cells'],look='m2maze',cap=0x5c5248,seed=2,yard=0,day=1,mood='memory',pools=0,swap={'back':['h_sign',{}],'lamp':['e2_lamp',{}]},air={'fog':{'k':0},'motes':False},tone={'floor':[1.08,1.07,1.08],'wall':[1.04,1.03,1.03],'cap':[.8,.79,.8]})
     TH=['one','kw','ft','wd'];CL=[0xffc890,0xffb060,0x60d8f0,0xe0f4ee];G_=A+'white-glow.webp';cn=[0]*4;cw=[0]*4
     for j in range(7):
         for i in range(8):
@@ -97,6 +97,8 @@ def m1():
     z.hang('e_crack',54.4,46,1.05);z.put('e_plaster',54.5,46.05);z.hang('e_crack',49,50.4,1.10,left=True);z.put('e_plaster',49.05,50.5,flip=True);z.hang('e_crack',43.2,37,1.05);z.put('e_plaster',43.3,37.05);z.decal(A+'m1-crack.webp',50.4,45.6,58.6,53.8,z=2,a=.9)
     z.top('h_bench',52.0,46);z.hang('h_door',50.0,46,0);z.hang('h_notice',56.6,46,1.05);z.top('h_plant',61.6,46);z.hang('h_door',58.0,46,0);z.left('h_shelf',49,56.4);z.left('h_bench',49,53.4)
     z.put('e_roots',44.4,38.6);z.put('e_castle_a',41.9,36.75);z.put('e_roots_b',33.4,28.0)
+    # 들어오는 길은 어둑하고, 문들이 매달린 상담실 쪽으로 갈수록 밝다 — 등불 둘레만 남기고 어둠을 겹친다
+    for x,y,r,a in((61,56,11,.95),(50.6,58.5,9,.9),(61,47,8,.7),(48,44.5,9.5,.85),(38.4,44.4,9,.85),(41.5,33.4,8.5,.7),(31.6,38.2,8,.6),(34.5,28.5,6.5,.45)):z.decal(G_,x-r,y-r,x+r,y+r,a=a,z=4,color=0x0a0c14)
     z.d['mark']='e_knot';return z
 if __name__=='__main__':
     k=[a for a in sys.argv[1:] if a in('m1','m2','m3')] or ['m3','m2','m1']

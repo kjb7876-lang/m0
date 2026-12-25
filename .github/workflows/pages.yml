@@ -2377,7 +2377,9 @@ jobs:
       - name: R1740 카이로노미콘 새 바닥·벽이 옛 회로 벽에 덮이지 않는다(CPU)
         run: node r96/qa/r1740/r1740-kairo-walls-cpu-check.cjs
       - name: R1740 지역마다 제 문(CPU)
-        run: node r96/qa/r1740/r1740-doors-cpu-check.cjs
+        run: |
+          node r96/qa/r1740/r1740-doors-cpu-check.cjs
+          node r96/qa/r1740/r1740-teeth-cpu-check.cjs
       - name: R1740 큰 방 볼거리와 바닥 선 CPU 검사
         run: node r96/qa/r1740/r1740-sights-cpu-check.cjs
       - name: R1740 넓은 방에서도 올가미 대형이 조여 온다(CPU)

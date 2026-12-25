@@ -86,9 +86,8 @@
   if(spec?.calm){const m=document.createElement('canvas');m.width=m.height=1;const q=m.getContext('2d');q.drawImage(c,0,0,S,S,0,0,1,1);const d=q.getImageData(0,0,1,1).data;g.globalAlpha=spec.calm;g.fillStyle='rgb('+d[0]+','+d[1]+','+d[2]+')';g.fillRect(0,0,S,S);g.globalAlpha=1;}
   const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.wrapS=t.wrapT=T.RepeatWrapping;if(zoom>1)t.repeat.set(1/zoom,1/zoom);t.anisotropy=Math.min(8,r.renderer?.capabilities?.getMaxAnisotropy?.()||1);t.userData.r118Tile=true;r.spatialResources?.add(t);return t;}
  // R1740 벽 그림 비율: 엔진은 벽의 세로를 옛 r74 벽 조각의 가로세로 비율로 편다. 대장간풍 조각은 85×291 이라 정사각형 벽 그림이 위아래로 3.4배 늘어나 아래 29% 만 보였다
- //  → 그 비율만큼 되돌린다. ep1b06(맘몬 금고)은 사용자 승인 없이 바꾸지 않는 지역이라 예전 그대로 둔다.
- const WALL_AS_IS=new Set(['ep1b06']);
- const wallRepeat=art=>{const q=art?.wallRect,k=q&&q[2]>0&&q[3]>0?q[3]/q[2]:1;return[1,WALL_AS_IS.has(art?.r118Tiles?.id)||!Number.isFinite(k)||Math.abs(k-1)<.02?1:k];};
+ //  → 그 비율만큼 되돌린다(맘몬의 금고 ep1b06 도 2026-12-24 사용자 지시로 다른 지역과 같게).
+ const wallRepeat=art=>{const q=art?.wallRect,k=q&&q[2]>0&&q[3]>0?q[3]/q[2]:1;return[1,!Number.isFinite(k)||Math.abs(k-1)<.02?1:k];};
  function paint(r,art){const spec=art?.r118Tiles;if(!spec||!prefs.tiles)return;const stone=r.stoneMaterial,wall=r.wallMaterial,back=art.r59Backdrop?null:r.backgroundMaterial;let tries=0;
   const apply=image=>{if(r.disposed||r.stoneMaterial!==stone)return;
    // R99 paints its own ground asynchronously for open regions; let it finish so this look is the last word.
@@ -116,7 +115,7 @@
   const id=g.getImageData(0,0,512,220),d=id.data,n=d.length/4,lum=i=>d[i]*.3+d[i+1]*.59+d[i+2]*.11;let m=0;for(let i=0;i<d.length;i+=4)m+=lum(i)/n;const mid=100+.00075*m*m;/* R1557: 밝은 벽 지역 문틀이 화면의 벽보다 1.4~1.8배 밝던 것 */
   for(let i=0;i<d.length;i+=4){const v=Math.max(0,Math.min(255,Math.round(mid+(lum(i)-m)*.8)));d[i]=d[i+1]=d[i+2]=v;d[i+3]=255;}g.putImageData(id,0,0);
   c.__storyworldStaticSource=Object.freeze({path:path+'#r1537-door-frame',immutable:true});return c;}
- window.__STORYWORLD_DOOR_FRAME_R1298__=Object.freeze({art(r){let a=null;try{a=frameBase?.art?.(r)||null;}catch(e){fail(e);}if(a)return a;try{return frameArt(r);}catch(e){fail(e);return null;}}});
+ window.__STORYWORLD_DOOR_FRAME_R1298__=Object.freeze({art(r){let a=null;try{a=window.__STORYWORLD_STORY_SET_R1740__?.frame?.(r)||null;/* R1740: 새로 꾸민 지역은 제 벽과 같은 결·빛깔로 구운 문틀 */}catch(e){fail(e);}if(a)return a;try{a=frameBase?.art?.(r)||null;}catch(e){fail(e);}if(a)return a;try{return frameArt(r);}catch(e){fail(e);return null;}}});
 
  function settingsSection(){const host=document.getElementById('settingsR118')||document.getElementById('retroSettingsR99Outdoor');if(!host||document.getElementById('r118-tiles-row'))return;
   const l=document.createElement('label');l.id='r118-tiles-row';l.innerHTML='<input type="checkbox" id="r118-tiles"> 지역 맞춤 바닥·벽 타일 (정원·거미동굴·무너진 성·주방·금고·산장·설원·공방)';
