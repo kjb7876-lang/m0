@@ -9,6 +9,8 @@
 //   2) 가려진 영웅은 그 위에 반투명(.58) 실루엣으로 한 번 더 그려 위치·방향이 늘 읽히게 한다(전투 가독성).
 //   3) 스킬·이펙트(R350 이후 순서)는 그대로 그 위에 그린다. R350 가림 옅게·유령과 겹치지 않게 owner.r350 표시를 단다.
 //  몹은 이미 몸 패스(깊이 있음)라 건드리지 않는다. 조형물 옅게(R443 coverAlpha)·배치는 조형물 배치 스레드 몫이라 건드리지 않는다.
+//  R1747: 긴 가구(책장·촛대·책상)는 앞 모서리 한 점만 견주면 왼쪽·오른쪽 끝 '앞'에 선 영웅까지 뒤에 있는 것으로 세어 다리만 남기고 덮었다
+//   → 주인이 앞 모서리 frontR1747=[x,y] 를 적어 주면(R1740·R1620 꾸밈. 7대죄 방 가구는 앞면 판 r83DoorPlane), 영웅이 두 쪽 모두 모서리보다 안쪽일 때만 덮는다. 적지 않은 것은 옛 셈 그대로.
 //  끄기: localStorage['storyworld.r448.depthOverlap']='0'.
 (()=>{'use strict';
 if(window.__STORYWORLD_DEPTH_OVERLAP_R448__)return;
@@ -23,6 +25,10 @@ const FLAT=/(?:^|[^a-z])(?:rugs?|carpets?|mats?|decals?|stains?|puddles?|blood|c
 const WALLISH=/(?:^|[^a-z])(?:walls?|doors?|gates?|portals?|windows?|frames?|paintings?|banners?|signs?|sconces?|curtains?|posters?|clocks?|mirrors?|vents?|reliefs?|torch(?:es)?|exits?)(?=[^a-z]|$)/i;
 function bbox(c){let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;const pts=c.kind==='image'&&Array.isArray(c.points)?c.points:null;if(!pts)return null;
  for(const p of pts){if(p[0]<x0)x0=p[0];if(p[0]>x1)x1=p[0];if(p[1]<y0)y0=p[1];if(p[1]>y1)y1=p[1];}return x1>x0&&y1>y0?{x0,y0,x1,y1}:null;}
+// 영웅이 물건의 앞쪽 두 면(+x·+y) 가운데 하나라도 지나 서 있는가 = 물건 앞
+const inFront=(f,x,y)=>Array.isArray(f)&&Number.isFinite(f[0]+f[1])&&(x>=f[0]-DEPTH_GAP||y>=f[1]-DEPTH_GAP);
+// 7대죄 방 가구(sinArt)는 벽과 나란한 앞면 판 하나를 적는다 → 그 판을 지나 서 있으면 앞
+const sinFront=(o,x,y)=>{const k=o.sinArt&&o.r83DoorPlane;return!!k&&(k.ay===k.by?y>=k.ay-DEPTH_GAP:k.ax===k.bx&&x>=k.ax-DEPTH_GAP);};
 const overlap=(a,b)=>Math.max(0,Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0))*Math.max(0,Math.min(a.y1,b.y1)-Math.max(a.y0,b.y0));
 const propMemo={props:null,map:null,n:-1};
 function propOf(id){try{const P=typeof room!=='undefined'&&room?room.props:null;if(!Array.isArray(P))return null;
@@ -44,10 +50,12 @@ function process(commands){
  if(!box)return;stats.heroFound++;
  // 영웅 그림 상자의 투명 여백을 덜어 낸 몸통 상자(R350 과 같은 비율)
  const w=box.x1-box.x0,hh=box.y1-box.y0,core={x0:box.x0+w*.18,x1:box.x1-w*.18,y0:box.y0+hh*.1,y1:box.y1-hh*.02};const coreA=(core.x1-core.x0)*(core.y1-core.y0);if(!(coreA>4))return;
- const hd=(heroes[0].owner.x??player.x)+(heroes[0].owner.y??player.y);
+ const hx=heroes[0].owner.x??player.x,hy=heroes[0].owner.y??player.y,hd=hx+hy;
  const over=[];
  for(const c of commands){if(!c||c.kind!=='image'||c.spatialRole!=='body'||c.owner?.kind!=='prop'||c.owner.r448)continue;
-  const o=c.owner;if(!Number.isFinite(o.x+o.y)||o.x+o.y<=hd+DEPTH_GAP)continue;
+  const o=c.owner;if(!Number.isFinite(o.x+o.y)||o.x+o.y<=hd+DEPTH_GAP||inFront(o.frontR1747,hx,hy))continue;
+  /* 방 가구는 가운데 점만 보고 스스로 .36 으로 옅어진다 → 영웅이 앞에 섰으면 되돌린다 */
+  if(sinFront(o,hx,hy)){if(Math.abs((c.style?.globalAlpha??1)-ENGINE_FADE)<.006){c.style={...c.style,globalAlpha:1};stats.restored=(stats.restored||0)+1;}continue;}
   const q=bbox(c);if(!q)continue;const f=overlap(q,core)/coreA;if(!(f>MIN_FRAC))continue;
   const p=propOf(o.id);if(p&&(p.terrainWall||p.visible===false||p.r303Hide))continue;
   /* 손전등 시야(R24) 밖 조형물은 원본도 기록기에서 걸러지므로 덮개도 만들지 않는다(effect 로 바꾸면 그 거름을 건너뛴다 — Codex 리뷰) */

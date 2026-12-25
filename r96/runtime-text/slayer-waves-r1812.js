@@ -133,12 +133,15 @@ const late=new Map();
 function shown(d){const t=T()-d.t0;if(!away())return t;let s=late.get(d.id);if(!s||t+.05<s.d){s={at:T(),d:clamp(t,0,.3)};late.set(d.id,s);if(late.size>64)late.delete(late.keys().next().value);}const k=clamp((T()-s.at)/.25,0,1);return t-s.d*(1-k)*(1-k);}
 /* 파동이 막 태어난 1.8칸 안에서는 옅게 두어 회전하는 몸과 칼이 보이고, 2.7칸부터 다 진해진다 */
 const birth=d=>d<1.8?.34*clamp((d-.4)/.5,0,1):lerp(.34,1,clamp((d-1.8)/.9,0,1)),lerp=(a,b,t)=>a+(b-a)*t;
-function drawVolley(v){const t=shown(v),H=AH(),g=RULE.r.grow[v.i];if(t<0||t>RULE.r.tornadoLife)return;
+/* R1692: 앞의 두 파동 회오리는 .1초 먼저 옅어져 셋째 파동에 자리를 비키고, 적의 몸 위를 지날 때는 .62 로 옅어져 맞는 적이 보인다 */
+const LEAVE=.1,OVER=.62,foesNear=v=>{const out=[];try{for(const e of room.enemies)if(e&&e.hp>0&&e.visible!==false&&Number.isFinite(e.x)&&Number.isFinite(e.y)&&Math.abs(e.x-v.x)<11&&Math.abs(e.y-v.y)<11)out.push(e);}catch(_){}return out;};
+const overBody=(L,x,y)=>{let d=9;for(const e of L)d=Math.min(d,Math.hypot(e.x-x,e.y-y)-Math.max(0,(+e.radius||.3)-.3));const k=clamp((d-.7)/1,0,1);return OVER+(1-OVER)*k*k*(3-2*k);};
+function drawVolley(v){const t=shown(v),H=AH(),g=RULE.r.grow[v.i],foes=foesNear(v),stay=RULE.r.tornadoLife-(v.i<2?LEAVE:0);if(t<0||t>RULE.r.tornadoLife)return;
  for(const s of shotsOf(v)){const wave=s.kind==='wave',c=Math.cos(s.angle),n=Math.sin(s.angle),d=Math.min(wave?reachAt(v,t):spinAt(t),s.stop?s.stop[1]:99),x=v.x+c*d,y=v.y+n*d,end=s.stop?clamp(1-(t-s.stop[0])/.16,0,1):1;
   /* 폭은 이웃과 날 길이의 4분의 1 넘게 떨어지게 거리로 막고, 길이는 폭에 묶어 어느 거리에서나 같은 납작한 호로 둔다(손그림의 끊어진 초승달) */
   if(wave){const u=t/RULE.r.life,wide=Math.min((.9+d*.35)*g,d*.6);if(u<1)drawWave({id:s.id,name:'wave',x,y,angle:s.angle,tilt:0,u,v:v.i===2?2:s.v,flip:s.flip,gloss:.14,wide,long:wide*.8,lift:H*.34,al:end*birth(d)});}
   /* 넷이 줄지어 보이지 않게 크기와 칸을 저마다 달리하고, 도는 쪽은 칼이 도는 한쪽이라 좌우를 뒤집지 않는다. 키의 두 배 너비라 그림의 반지름이 맞는 반지름과 비슷하다 */
-  else{const k=S.wh,a=clamp((RULE.r.tornadoLife-t)*4,0,1)*end*Math.min(birth(d-.2),.92),z=(s.id*.618034)%1,w=(.88+.24*z)*(.98+.05*v.i)*H*1.99*Math.min(1,.45+t*4)/k.cw,q=project(x,y);
+  else{const k=S.wh,a=clamp((stay-t)*4,0,1)*end*Math.min(birth(d-.2),.92)*overBody(foes,x,y),z=(s.id*.618034)%1,w=(.88+.24*z)*(.98+.05*v.i)*H*1.99*Math.min(1,.45+t*4)/k.cw,q=project(x,y);
    cell(k,(Math.floor(t*k.fps)+Math.floor(z*k.frames))%k.frames,c=>c.transform(w,0,0,w,q.x,q.y),{kind:'projectile',id:'r1812:whirl:'+s.id%256,x,y},MAX*a,.1);}}}
 function drawBlade(s){const t=shown(s),u=t/(RULE.w.life+RULE.w.tail),d=bladeNow(s,t);if(u>=0&&u<1)drawWave({id:s.id,name:'blade',x:s.ox+Math.cos(s.angle)*d,y:s.oy+Math.sin(s.angle)*d,angle:s.angle,tilt:s.tilt,u,v:s.v,flip:s.flip,crest:true,wide:4.4,long:3.5,lift:AH()*.42,al:s.stop?clamp(1-(t-s.stop[0])/.14,0,1):1});}
 function drawMark(f){const s=S.hit,d=AH()*1.15/s.cw,q=project(f.x,f.y);cell(s,Math.floor(f.age*s.fps),c=>c.transform(f.flip?-d:d,0,0,d,q.x,q.y-AH()*.45),{id:'r1812:hit',x:f.x,y:f.y},MAX*(f.k??1));}

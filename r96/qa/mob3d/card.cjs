@@ -20,7 +20,7 @@ const area=(P,I,k)=>{const [a,b,c]=[P[I[k]],P[I[k+1]],P[I[k+2]]];return ((b[0]-a
 async function one(m){const DREAM={samongR103:{zone:'sz115-P-1'}},home=x=>room0(m.zone,m.samong?{...DREAM,...x}:x),ART=m.art+'walk_side6.webp',SRC=[ART,m.art+'atk_side6.webp','r409:o:1'];
  // ① 판정
  for(const src of m.twin?SRC.slice(0,2):SRC){const q=await run({room:home()},{name:m.name},src);eq(q.kind,m.kind,'종류 '+src);eq(q.neu,1,'새 모델 하나 '+src);eq(q.asked.filter(x=>x!=='r1410:'+m.kind).length,0,'다른 모델과 겹치지 않음 '+q.asked);}
- for(const nm of [m.name+' · 짙은 형상',m.name+' 증원','중간보스 · '+m.name])eq((await run({room:home()},{name:nm},ART)).kind,m.kind,nm);
+ for(const nm of [m.name+' · 짙은 형상',m.name+' 증원',...(m.midOther?[]:['중간보스 · '+m.name])])/* midOther: 중간보스 그림이 따로 있는 이름(R1968) */eq((await run({room:home()},{name:nm},ART)).kind,m.kind,nm);
  // 같은 원화를 쓰는 다른 이름, 그리고 이름은 같고 원화가 다른 몹(시간핵의 명령 파동 1·3·5): 그 몹의 2D 원화를 보고 고른다. 그림 경로가 테 그림(r409)뿐일 때는 2D 표에서 읽는다
  for(const nm of m.also||[])for(const x of ['',' 2',' 증원'])eq((await run({room:home()},{name:nm+x},ART)).kind,m.kind,'다른 이름 '+nm+x);
  if(m.twin)for(const [p,k] of [[ART,m.kind],['assets/none/walk_side6.webp',m.twin]]){const w=world({room:home()});spy(w);w.win.__STORYWORLD_MOB_DIR_ART_R1377__={entryOf:()=>({sheets:{walk_side:{path:p}}})};w.draw({id:'t2',hp:9,name:m.name},'r409:o:1');await settle();eq(w.win.__STORYWORLD_MOB3D_R1410__.kindOf('t2'),k,'2D 표의 원화로 고름 '+p);}

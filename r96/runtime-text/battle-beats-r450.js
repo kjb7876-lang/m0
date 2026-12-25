@@ -73,8 +73,13 @@ const queue=[];let cur=null;const QMAX=6;// 줄 대기는 6초까지만(쓰러�
 function blockedNow(){try{if(typeof storyScene!=='undefined'&&storyScene)return true;if(typeof modal!=='undefined'&&modal)return true;
  if(window.__STORYWORLD_CINEMA_MODE_R370__?.prefs?.()?.on)return true;if(window.__STORYWORLD_SURVIVAL_R600__?.here?.())return true;/* R600 무한 생존: 자기 서사 자막이 흐르므로 겹치지 않게 */const co=window.__STORYWORLD_COOP_SIM_R62__?.mode?.();if(co&&co!=='off')return true;
  if(typeof layer!=='undefined'&&layer!=='STORY')return true;}catch(_){}return false;}
-function show(text){const b=box();b.textContent=text;b.style.opacity='1';cur={until:T()+HOLD+Math.min(2.4,text.length*.03)};stats.shown++;}
-function pump(){const t=T();if(cur&&t>=cur.until){if(el)el.style.opacity='0';cur=null;return;}
+/* R1694: 휴대폰 가로 화면에서 영웅 발밑의 상태 칩(R53)이 자막 위에 겹쳤다 → 겹치면 자막이 칩 바로 아래로 내려간다. 한 문장이 떠 있는 동안에는 다시 올라오지 않는다 */
+let down=0,lookAt=0;function sink(v){down=v;el.style.transform=v?`translate(-50%,${v.toFixed(1)}px)`:'translateX(-50%)';}
+function clearChips(t){if(!el||typeof el.getBoundingClientRect!=='function'||t<lookAt)return;lookAt=t+.2;const c=window.__STORYWORLD_COMBAT_HUD_R51__?.inspect?.()?.last?.health?.statuses?.bounds;if(!c)return;
+ const s=document.querySelector?.('canvas#combat-hud-r51')?.getBoundingClientRect?.(),oy=s?.top||0,ox=s?.left||0,r=el.getBoundingClientRect();if(!(r.bottom>c.top+oy&&r.top<c.bottom+oy+4&&r.right>c.left+ox&&r.left<c.right+ox))return;
+ const to=Math.min(down+c.bottom+oy+4-r.top,down+innerHeight-8-r.bottom);if(to>down+.5)sink(to);}
+function show(text){const b=box();b.textContent=text;if(down)sink(0);lookAt=0;b.style.opacity='1';cur={until:T()+HOLD+Math.min(2.4,text.length*.03)};stats.shown++;}
+function pump(){const t=T();if(cur)try{clearChips(t);}catch(e){fail(e);}if(cur&&t>=cur.until){if(el)el.style.opacity='0';cur=null;return;}
  while(queue.length&&t-queue[0].at>QMAX)queue.shift();if(!cur&&queue.length&&!blockedNow())show(queue.shift().text);}
 const seen=new WeakMap();
 /* R1641: 한 싸움에서 같은 문장은 한 번만. 보스전 연출(boss-stage-r1641)이 say 로 같은 상자에 정본 문장을 띄운다 → 이미 띄운 문장이면 false */
