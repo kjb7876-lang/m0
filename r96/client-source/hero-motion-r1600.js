@@ -165,7 +165,7 @@ function advance(A,p,r){const g=A.g,k=g.scale.y||1,now=clock(),perf=performance.
 function moveSpirit(A,before){let s=A.spirit;if(!s||s.parent!==A.g)s=A.spirit=A.g.children.find(o=>o.name==='hero-spirit-light-batch')||null;const pos=s?.geometry?.attributes?.position,v=pos?.version;if(!s||!A.head)return;const y=q=>clamp(q,1.02,1.75);
  if(before){if(v!==A.ver){A.ver=v;A.head.getWorldPosition(A.legacy);A.g.worldToLocal(A.legacy);}return;}
  A.head.getWorldPosition(A.v);A.g.worldToLocal(A.v);const l=A.legacy,a=quadTurn(pos?.array,host()?.camera?.matrixWorld?.elements,A.g.rotation.y),c=Math.cos(a),n=Math.sin(a);
- s.rotation.set(0,a,0);s.position.set(A.v.x-(l.x*c+l.z*n),y(A.v.y)-y(l.y),A.v.z-(l.z*c-l.x*n));}
+ s.rotation.set(0,a,0);s.position.set(A.v.x-(l.x*c+l.z*n),y(A.v.y)-y(l.y),A.v.z-(l.z*c-l.x*n));const r=host();if(r)LOOK().soul?.(r.T,s,clock(),r.camera);/* 납작한 점 대신 일렁이는 혼불(R1614) */}
 // 네모가 적힌 뒤 몸이 돈 만큼(되돌릴 각). 적힐 때의 몸 방향은 남아 있지 않아 네모에서 되읽는다: 네모의 앞(두 변의 외적)은 그때 몸에서 본 카메라 쪽이다
 function quadTurn(p,cam,yaw){if(!p||!cam||Math.hypot(cam[8],cam[10])<1e-3)return 0;const ax=p[3]-p[0],ay=p[4]-p[1],az=p[5]-p[2],bx=p[9]-p[0],by=p[10]-p[1],bz=p[11]-p[2],x=ay*bz-az*by,z=ax*by-ay*bx;if(!(x*x+z*z>1e-12))return 0;
  const a=wrap(Math.atan2(cam[8],cam[10])-Math.atan2(x,z)-yaw);return fin(a)?a:0;}
@@ -188,6 +188,11 @@ const nock=()=>{const A=shown,i=A&&A.look.rig.ix.Nock,r=host();if(!r||i===undefi
 // 맨손 영웅의 손끝 빛: 새 몸이 서서 제 빛을 그리고 있으면 참(예전 2D 구슬 빛은 물러난다). 지금 긋는 손끝이 발밑에서 화면으로 얼마나 떨어져 있는가(픽셀) → 탄이 그 손에서 나가 보이게 한다
 const handLight=()=>!!shown&&!shown.dead&&shown.g.visible&&!!shown.look.trail.light;
 const castHand=()=>{const A=handLight()?shown:null,q=host()?.projection,p=P();if(!A||!q||!p)return null;const s=A.look.rig.state,m=A.look.rig.motion,v=A.v.fromArray(A.look.trail.at(s.kind==='attack'&&m.hands?.[s.stroke]||'R')).applyMatrix4(A.look.trail.mesh.matrixWorld),a=q.worldToScreen(v.x,v.z,v.y),o=q.worldToScreen(p.x,p.y);return fin(a.x+a.y+o.x+o.y)?{x:a.x-o.x,y:a.y-o.y}:null;};
+
+// 창을 든 영웅의 창끝: 이번 장면에 그려질 자리가 발밑에서 화면으로 얼마나 떨어져 있는가(픽셀). 창끝 기운(R425)이 숨어 있는 2D 그림의 창끝에 붙어, 새 몸의 얼굴·등 앞에 별처럼 떠 있었다(R1614)
+//  2D 그림은 뼈가 움직이기 전에 적히므로 동작이 한 장면 나아간 만큼 미리 옮긴다
+const spearTip=()=>{try{const A=shown,p=P(),r=A&&A.look.cfg.reach,R=A&&A.look.rig;if(!r||!p||p.hero!==A.id||!ownHero(A.id))return null;const dt=clamp(clock()-A.t,0,.05),yaw=A.I.yaw,a=offset(A,R.forecast(dt,R.ix.Weapon,[0,r[1]-.05,0]),yaw),h=a&&offset(A,R.forecast(dt,R.ix.Head,[0,.09,0]),yaw),H=a&&Math.abs(offset(A,[0,1.5,0],0).y);if(!h)return null;
+ const u=clamp((Math.hypot(a.x-h.x,a.y-h.y)/H-.14)/.2,0,1);return{x:a.x,y:a.y,clear:u*u*(3-2*u)};}catch(e){fail(e);return null;}};
 
 // 총을 든 영웅의 총구: 발밑에서 화면으로 얼마나 떨어져 있는가(픽셀). 새 몸이 서 있을 때만 값이 있다(없으면 예전 2D 총구표를 쓴다)
 //  gunMuzzle = 방금 쏜 탄이 나갈 자리. 탄은 뼈가 움직이기 전에 나므로 그 획이 쏘는 순간의 자세를 미리 읽는다. echo = 세 발째·여섯 발째에 게임이 조금 뒤에 한 발 더 내는 탄
@@ -218,7 +223,7 @@ if(on)try{wrapFetch();wrapApi();}catch(e){fail(e);}
 let hooked=null;
 if(on)(function tick(){try{const r=host();if(r&&r.scene!==hooked){const scene=r.scene,prev=scene.onBeforeRender;
   scene.onBeforeRender=function(...a){try{prev?.apply(this,a);}finally{try{step(scene);}catch(e){fail(e);}}};hooked=scene;}if(r)wrapCommands(r);}catch(e){fail(e);}requestAnimationFrame(tick);})();
-window.__STORYWORLD_HERO_R1600__=Object.freeze({revision:REV,on:()=>on,heroes:()=>Object.keys(MODELS),set:v=>{G(()=>localStorage.setItem(KEY,v?'on':'off'));return !!v;},own,ownHero,nock,handLight,castHand,gunMuzzle,gunTip,muzzleNow,nape,motion:id=>files[id]?.phase==='new'?files[id].motion:null,actor:()=>shown,
+window.__STORYWORLD_HERO_R1600__=Object.freeze({revision:REV,on:()=>on,heroes:()=>Object.keys(MODELS),set:v=>{G(()=>localStorage.setItem(KEY,v?'on':'off'));return !!v;},own,ownHero,nock,handLight,castHand,gunMuzzle,gunTip,muzzleNow,spearTip,nape,motion:id=>files[id]?.phase==='new'?files[id].motion:null,actor:()=>shown,
  pure:Object.freeze({route,memory,sense,bowSwing,gunShot,servedApi,clearFeet,HOLD,turnTo,SETTLE,TURN}),
  inspect:()=>({revision:REV,on,hooked:!!hooked,files:Object.fromEntries(Object.entries(files).map(([k,v])=>[k,v.phase])),actor:shown?{id:shown.id,...shown.look.rig.state,yaw:+shown.I.yaw.toFixed(3),off:+shown.off.toFixed(3),speed:+shown.look.rig.root.speed.toFixed(2),half:half()}:null,...stats,events:{...stats.events},lastError})});
 })();

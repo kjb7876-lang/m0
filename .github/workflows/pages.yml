@@ -1516,6 +1516,17 @@ jobs:
           node r96/qa/r1612/r1612-ego-sword-cpu-check.cjs
           node r96/qa/r1612/r1612-gunner-lie-cpu-check.cjs
           node r96/qa/r1613/r1613-weight-cpu-check.cjs
+          # R1614 ten heroes side by side: ink cross behind the body, soul flame by the shoulder, seoha's halo turned to the camera, spear light on the real tip, persona's front flaps and strap
+          HWANDO_BODY=r1583 node r96/qa/r1614/r1614-hwando-w-cpu-check.cjs
+          HWANDO_BODY=r1583 node r96/qa/r1614/r1614-soul-cpu-check.cjs
+          node r96/qa/r1614/r1614-halo-cpu-check.cjs
+          node r96/qa/r1614/r1614-spear-tip-cpu-check.cjs
+          node r96/qa/r1614/r1614-flap-settle-cpu-check.cjs
+          node r96/qa/r1614/r1614-persona-strap-cpu-check.cjs
+          # R1614 also: the greatsword steers clear of the face while running, the seven-cut windup keeps the blade off the belly, the ink moon's dry-brush rim and its gradual return after leaving a body
+          node r96/qa/r1614/r1614-blade-face-cpu-check.cjs
+          HWANDO_BODY=r1583 node r96/qa/r1614/r1614-wind-cpu-check.cjs
+          node r96/qa/r1614/r1614-moon-cpu-check.cjs
           node r96/qa/r1607/r1607-body-pick-cpu-check.cjs
           node r96/qa/r1607/r1607-hand-light-cpu-check.cjs
           node r96/qa/r1607/r1607-front-cape-cpu-check.cjs
