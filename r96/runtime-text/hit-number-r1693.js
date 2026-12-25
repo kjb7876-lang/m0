@@ -9,9 +9,9 @@
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_HIT_NUMBER_R1693__)return;
 const REV='R1693-hit-number-1',KEY='storyworld.r1693.numbers',DEALT='#eddfbf';
-const RULE=Object.freeze({hit:19,big:28,crit:33,hurt:14,heavy:1.7,pop:.09,hold:.45,drift:16,hop:9,crowd:10,small:.8,phone:.86,keep:24,near:1.1,leave:.14});
-let on=true;try{on=localStorage.getItem(KEY)!=='off';}catch(_){}
-const stats={styled:0,big:0,crit:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.message||e).slice(0,200);};
+const RULE=Object.freeze({hit:19,big:28,crit:33,hurt:14,heavy:1.7,pop:.09,hold:.45,drift:16,hop:9,crowd:10,small:.8,phone:.86,keep:24,near:1.1,leave:.14,rise:26,lift:64,roof:58,badge:.3});
+let on=true,walls=null,badges=null,wallsAt=null;try{on=localStorage.getItem(KEY)!=='off';}catch(_){}
+const stats={styled:0,lifted:0,badges:0,big:0,crit:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.message||e).slice(0,200);};
 const G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}},clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const calm=()=>G(()=>settings.reducedMotion===true,false)||G(()=>matchMedia('(prefers-reduced-motion: reduce)').matches,false);
 /* 글의 갈래. 앞의 숫자만 있는 글이 피해이고, 영웅을 되살린 양(+)이나 '24 낙인' 같은 상태 글은 갈래가 없다 */
@@ -24,6 +24,13 @@ const born=new WeakMap();let serial=0,live=[];
 function yieldTo(e,b){live=live.filter(q=>q.e.age<q.e.life);if(b.kind!=='hurt'){for(const q of live)if(q.b.kind!=='hurt'&&q.b.late===undefined&&Math.hypot(q.e.x-e.x,q.e.y-e.y)<RULE.near)q.b.late=q.e.age;live.push({e,b});}}
 const heavyNow=(b,v)=>{const m=b.mid;if(!b.heavy&&m>0&&v>=m*RULE.heavy){b.heavy=true;stats.big++;}};
 function note(e){let b=born.get(e);/* 한 번에 여러 대를 때리면 R119 가 숫자를 더해 간다 → 불어난 값으로 다시 본다 */if(b){if(b.kind==='hit'&&b.text!==e.text){b.text=e.text;heavyNow(b,valueOf(e.text));}return b;}const kind=kindOf(e.text,e.color);b={kind,n:serial++,heavy:false,text:e.text,mid:0,late:undefined};born.set(e,b);if(kind)yieldTo(e,b);if(kind==='hit'){const r=G(()=>room.id,null);if(r!==where){where=r;recent=[];}const v=valueOf(e.text);b.mid=middle();heavyNow(b,v);recent.push(v);if(recent.length>RULE.keep)recent.shift();}else if(kind==='crit')stats.crit++;return b;}
+/* 숫자가 떠오르는 길에 적 이름이나 다른 적의 금빛 숫자가 있으면 처음부터 그 위에서 뜬다. 떠 있는 동안 자리를 다시 고르지 않아 튀지 않는다 */
+function wallsOf(C,n){const L=[];for(let i=0;i<n;i++){const c=C[i],p=c?.kind==='text'&&c.point;if(!p)continue;const s=String(c.text||'');if(s.length<2||kindOf(s)||!((c.style?.globalAlpha??1)>.05))continue;const w=s.length*4.9;L.push([p[0]-w,p[1]-10,p[0]+w,p[1]+4]);}return L;}
+const hits=(a,b)=>a[2]>b[0]&&a[0]<b[2]&&a[3]>b[1]&&a[1]<b[3];
+/* 영웅 머리 위 상태 표시(R1153 중독 물방울)는 숫자가 읽히는 동안만 옅어진다. 같은 상태가 발밑 줄에도 적혀 있다 */
+const badgesOf=(C,n)=>{const L=[];for(let i=0;i<n;i++){const c=C[i];if(c?.kind==='image'&&Array.isArray(c.points)&&String(c.id||c.owner?.id||'').startsWith('r1153:st:')){const x=c.points.map(v=>v[0]),y=c.points.map(v=>v[1]);L.push({c,box:[Math.min(...x),Math.min(...y),Math.max(...x),Math.max(...y)]});}}return L;};
+function hushBadges(L,box){for(const q of L)if(!q.done&&hits(q.box,box)){q.done=true;q.c.style={...q.c.style,globalAlpha:(q.c.style?.globalAlpha??1)*RULE.badge};stats.badges++;}}
+function clear(L,p,w,h){let y=p[1];for(let k=0;k<4;k++){const q=L.filter(b=>p[0]+w>b[0]&&p[0]-w<b[2]&&y+h*.2>b[1]&&y-h*.8-RULE.rise<b[3]);if(!q.length)return p[1]-y;y=Math.min(...q.map(b=>b[1]))-h*.2-2;if(p[1]-y>RULE.lift||y-h*.8<RULE.roof)return 0;}return 0;}
 /* 나이 a(초)·수명 l 에서의 모습. x·y 는 엔진 자리에서 더 옮길 px, s 는 배율, o 는 짙기 */
 function look(b,a,l,{still=false,many=0,phone=false}={}){const f=b.kind,size=RULE[f==='hit'&&b.heavy?'big':f]*(phone?RULE.phone:1)*(many>RULE.crowd&&f==='hit'&&!b.heavy?RULE.small:1),t=clamp(a/Math.max(.05,l),0,1);
  const hold=many>RULE.crowd&&f==='hit'&&!b.heavy?RULE.hold*.6:RULE.hold,o=(t<hold?1:clamp(1-(t-hold)/(1-hold),0,1))*(b.late===undefined?1:clamp(1-(a-b.late)/RULE.leave,0,1));if(still||f==='hurt')return {size,x:0,y:0,s:1,o};
@@ -39,11 +46,15 @@ function css(){if(document.getElementById('r1693Css'))return;const s=document.cr
 const put=(n,k,v)=>{const c=n.__r1693??={};if(c[k]!==v){c[k]=v;n.style.setProperty(k,v);}};
 const cls=(n,v)=>{if((n.__r1693c||'')!==v){n.__r1693c=v;n.className=v;}};
 let many=0,next=0;
-function dress(node,c){const m=on&&c?.r1693;if(!m){cls(node,'');return;}const L=look(m.b,m.age,m.life,{still:m.still,many,phone:m.phone});cls(node,CLS[m.b.kind==='hit'&&m.b.heavy?'big':m.b.kind]);put(node,'--n',L.size.toFixed(1)+'px');put(node,'--x',L.x.toFixed(1)+'px');put(node,'--y',L.y.toFixed(1)+'px');put(node,'--s',L.s.toFixed(3));put(node,'--o',(L.o*m.dim).toFixed(3));stats.styled++;}
+function dress(node,c){const m=on&&c?.r1693;if(!m){cls(node,'');return;}const L=look(m.b,m.age,m.life,{still:m.still,many,phone:m.phone});cls(node,CLS[m.b.kind==='hit'&&m.b.heavy?'big':m.b.kind]);put(node,'--n',L.size.toFixed(1)+'px');put(node,'--x',L.x.toFixed(1)+'px');put(node,'--y',(L.y-(m.b.up||0)).toFixed(1)+'px');put(node,'--s',L.s.toFixed(3));put(node,'--o',(L.o*m.dim).toFixed(3));stats.styled++;}
 /* 엔진은 글자 칸을 돌려 쓴다 → 숫자가 아닌 글이 들어오면 옷을 벗긴다 */
 function hook(){const S=G(()=>window.__STORYWORLD_PHASE1__.controller.state.three.commands,null);if(!S||typeof S.label!=='function'||S.label.r1693)return;css();const base=S.label;S.label=Object.assign(function(c){const r=base.apply(this,arguments);try{const n=this.labels?.[(this.labelCursorR67||0)-1];if(n)dress(n,c);}catch(e){fail(e);}return r;},base,{r1693:true});}
 if(typeof drawEffect==='function'){const base=drawEffect;drawEffect=Object.assign(function(e,...a){if(!on||e?.type!=='text')return base.call(this,e,...a);let b=null,n=0;try{b=note(e);n=ctx.commands?.length||0;}catch(x){fail(x);}const r=base.call(this,e,...a);
- try{if(b?.kind&&Array.isArray(ctx.commands)){const t=clamp(e.age/e.life,0,1),still=calm(),phone=G(()=>document.body.classList.contains('mobile-live-r63'),false);for(let i=n;i<ctx.commands.length;i++){const c=ctx.commands[i];if(c?.kind!=='text')continue;/* 다른 겹이 이 글을 옅게 했으면 그 몫은 지킨다 */const plain=1-t,al=c.style?.globalAlpha;c.r1693={b,age:e.age,life:e.life,still,phone,dim:plain>.02&&Number.isFinite(al)?clamp(al/plain,0,1):1};if(b.kind==='hit')next++;}}}catch(x){fail(x);}return r;},base);}
+ try{if(b?.kind&&Array.isArray(ctx.commands)){const t=clamp(e.age/e.life,0,1),still=calm(),phone=G(()=>document.body.classList.contains('mobile-live-r63'),false);for(let i=n;i<ctx.commands.length;i++){const c=ctx.commands[i];if(c?.kind!=='text')continue;/* 다른 겹이 이 글을 옅게 했으면 그 몫은 지킨다 */const plain=1-t,al=c.style?.globalAlpha;c.r1693={b,age:e.age,life:e.life,still,phone,dim:plain>.02&&Number.isFinite(al)?clamp(al/plain,0,1):1};if(b.kind==='hit')next++;
+  if(b.kind==='hurt'||!Array.isArray(c.point))continue;if(wallsAt!==ctx.commands){wallsAt=ctx.commands;walls=wallsOf(ctx.commands,n);badges=badgesOf(ctx.commands,n);}
+  const L=look(b,e.age,e.life,{still,many,phone}),w=String(e.text).length*L.size*.27,h=L.size,p=c.point,now=[p[0]-w,p[1]-h*.8,p[0]+w,p[1]+h*.2];
+  if(b.up===undefined){const over=live.filter(q=>q.b!==b&&q.b.box&&q.b.late===undefined&&hits(q.b.box,now));b.up=clear(b.heavy?walls:walls.concat(over.filter(q=>q.b.heavy).map(q=>q.b.box)),p,w,h);if(b.up)stats.lifted++;const at=[now[0],now[1]-b.up,now[2],now[3]-b.up];for(const q of over)if(hits(q.b.box,at)&&(b.heavy||!q.b.heavy))q.b.late=q.e.age;}
+  const dx=L.x,dy=L.y-b.up;b.box=[now[0]+dx,now[1]+dy,now[2]+dx,now[3]+dy];if(L.o>.4&&badges.length)hushBadges(badges,b.box);}}}catch(x){fail(x);}return r;},base);}
 if(typeof draw==='function'){const base=draw;draw=Object.assign(function(...a){try{hook();many=next;next=0;}catch(e){fail(e);}return base.apply(this,a);},base);}
-window.__STORYWORLD_HIT_NUMBER_R1693__=Object.freeze({revision:REV,RULE,kindOf,look,css:CSS,set:v=>{on=v!==false;try{localStorage.setItem(KEY,on?'on':'off');}catch(_){}return on;},inspect:()=>({revision:REV,on,many,middle:middle(),stats:{...stats},lastError})});
+window.__STORYWORLD_HIT_NUMBER_R1693__=Object.freeze({revision:REV,RULE,kindOf,look,clear,wallsOf,badgesOf,css:CSS,set:v=>{on=v!==false;try{localStorage.setItem(KEY,on?'on':'off');}catch(_){}return on;},inspect:()=>({revision:REV,on,many,middle:middle(),stats:{...stats},lastError})});
 })();
