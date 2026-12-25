@@ -38508,9 +38508,9 @@
       "sha256": "8e960ab185ffa9749345f75b3a8ed2e102eb0ec8e74ae1da4b70f10be8006bf0"
     },
     {
-      "path": "assets/r1620/decal/xe_railcross.webp",
-      "bytes": 54976,
-      "sha256": "749c60bd249b1f52c914818a23c4b43c27f39c61101bc62f83075d5d4a0e8c10"
+      "path": "assets/r1620/decal/xe_railcross2.webp",
+      "bytes": 82590,
+      "sha256": "1f58ab615bfd908270e1dae5f2e52bfe57057bd2f36cb0c93d64a4c937e05ddd"
     },
     {
       "path": "assets/r1620/decal/xe_relicpool.webp",
@@ -38563,9 +38563,9 @@
       "sha256": "fac409396a9c7bbe295badf73e55d9551f4d151f550f15e80237123668a949e9"
     },
     {
-      "path": "assets/r1620/decal/xe_waitring.webp",
-      "bytes": 14722,
-      "sha256": "d7139b8674138c78896297cf99660fe2eef9ec7f443a2e7d6c3ad58dc68a2a39"
+      "path": "assets/r1620/decal/xe_waitring2.webp",
+      "bytes": 14088,
+      "sha256": "d6836db61b3c86f981b4d187b243f094926b9dadd0f4528f076941df161a0311"
     },
     {
       "path": "assets/r1620/decal/xe_whitenews.webp",
@@ -97014,8 +97014,8 @@
     },
     {
       "path": "face-3d-r1314.js",
-      "bytes": 8028,
-      "sha256": "57530dc1da29908d6ca7488e409e42aad177fe2718bef4bb56a595bf0b05da43"
+      "bytes": 8459,
+      "sha256": "8fa75add70c2d46ab0518c0d9792d7d68841ddfe01de0e9b161d0d6381a6c0f9"
     },
     {
       "path": "feel-input-r1421.js",
@@ -97246,6 +97246,11 @@
       "path": "hero-3d-default-r1327.js",
       "bytes": 2760,
       "sha256": "e58757c0954eba8ecf8da09f9ca0f493b53d8751ca311a25cdda99b1202cb5c8"
+    },
+    {
+      "path": "hero-aim-r2340.js",
+      "bytes": 13458,
+      "sha256": "25daa3d1d987851881e3a95731e375a6884ccd82c66175f62a65ddebd97266a7"
     },
     {
       "path": "hero-art-hold-r1264.js",
@@ -97574,18 +97579,18 @@
     },
     {
       "path": "hunter-aim-r1102.js",
-      "bytes": 8607,
-      "sha256": "e88bca405b41db00f1c0e9087a12557682cf09075ede791a52369a4bfbc7073a"
+      "bytes": 9167,
+      "sha256": "b8b548dd13a78e378a7a38dcfa49d02b5819a0ce3c8c141043fa287ee3079dfa"
     },
     {
       "path": "hunter-arrows-r535.js",
-      "bytes": 35211,
-      "sha256": "cac713e2d1e9bbba7c8d1bd8980d82cbebd01dc5afbbc03c3e36e4d9379a2900"
+      "bytes": 35846,
+      "sha256": "b61b6b8c8ae1b5254c3981f03f84444abb47805f14dea99293f7951dc25e3a70"
     },
     {
       "path": "hunter-cycle-3d-r1364.js",
-      "bytes": 23846,
-      "sha256": "541a5d9f9859338c891c516207b88c29b7040f1ac6cc3769809b222e5fdc021f"
+      "bytes": 24430,
+      "sha256": "2d723d7511b158e4ea8330ce288421dd991006e4846e1e60c8292f11485f79ae"
     },
     {
       "path": "hunter-draw-3d-r1336.js",
@@ -97694,8 +97699,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6619931,
-      "sha256": "dc6e66fe96ad4ab63e9302c0016463321fa3da9cf2bea064d1bec86e1cb99f74"
+      "bytes": 6619986,
+      "sha256": "45325ae869764e870633aae6cf63278980516a0e52e77ce0b5b6ab51ecd5bf6c"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -99094,8 +99099,8 @@
     },
     {
       "path": "samong-set-r1638-c.js",
-      "bytes": 33406,
-      "sha256": "dcbc31e828e002548aa83b51c9cb1c5f34a85ac087fc9ecb480478811b390ca1"
+      "bytes": 33408,
+      "sha256": "9c484fee06fbae0b9529c2fdc3c84a0bdaedfc16a309b4d4da4ff3533d968abf"
     },
     {
       "path": "samong-shades-r200.js",
@@ -100043,9 +100048,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 20008,
-  "totalBytes": 2822374458,
-  "webHTMLSha256": "dc6e66fe96ad4ab63e9302c0016463321fa3da9cf2bea064d1bec86e1cb99f74",
+  "fileCount": 20009,
+  "totalBytes": 2822417163,
+  "webHTMLSha256": "45325ae869764e870633aae6cf63278980516a0e52e77ce0b5b6ab51ecd5bf6c",
   "largest": [
     {
       "path": "index.html",
