@@ -4,7 +4,7 @@
 //     발밑에 핏빛 암적(#641B25 계열) 고리, 보스(boss·r104Boss·persona)는 같은 고리 위에 선혈 적색(#D12835)이 1.6초마다 짧게 맥동.
 //     ('glow' 는 물들여도 가운데가 하얗게 남아 바닥에 흰 점이 생겨 쓰지 않는다.)
 //     빨강은 위협 신호로 아껴 쓴다는 9절 규칙대로 일반 몹에는 그리지 않는다. 마법진(육망성·룬)이 아니라 R106 칠한 'glow'·'ring' 을 바닥에 눕혀 그린다.
-//     몹 그림보다 먼저(바닥 붙음 범위) 그려 몸을 가리지 않는다. 맘몬 금고(ep1b06)는 Codex 별도 작업이라 건드리지 않는다.
+//     몹 그림보다 먼저(바닥 붙음 범위) 그려 몸을 가리지 않는다. 맘몬 금고(ep1b06)도 R2181 부터 같다(사용자 2026-12-24 제한 해제).
 //  ② 고요할 때 아래 HUD 낮추기(디아블로 IV·리니지 M 의 '전투 밖 UI 물러나기'): R420 전투 집중 HUD(PC)가 켜져 있고
 //     근처(12칸)에 살아 있는 적이 4초 넘게 없으면 아래 단축칸을 86% 크기·45% 밝기로 물린다. 체력·공명 구슬과 초상은 그대로.
 //     적이 다가오거나, 키를 누르거나, 마우스를 HUD 에 올리면 곧바로 원래대로. 모바일·좁은 화면은 그대로.
@@ -20,8 +20,6 @@ let prefs={...DEF};try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(
 const stats={auras:0,bossAuras:0,calmOn:0,calmOff:0,toastsSkipped:0,errors:0};let lastError=null;
 const fail=e=>{stats.errors++;lastError=String(e?.message||e).slice(0,160);};
 const T=()=>typeof time==='number'?time:0;
-const SKIP_REGION=new Set(['ep1b06']);/* 맘몬 금고 — 손대지 않음 */
-const regionId=()=>{try{return typeof room!=='undefined'&&room?String(room.id||room.regionId||''):'';}catch(_){return '';}};
 
 // ① 등급 -----------------------------------------------------------------------------------
 const isBoss=e=>!!(e&&(e.boss||e.r104Boss||e.persona||e.elite==='boss'));
@@ -42,7 +40,7 @@ function aura(e){const S=window.__STORYWORLD_FX_SPRITES_R106__;if(!S?.on?.()||ty
  const scope=ctx.scope;
  if(typeof scope==='function')scope.call(ctx,{id:'r434:rank:'+(e.id??Math.round(e.x*8)+','+Math.round(e.y*8)),kind:'effect',x:e.x,y:e.y,groundAligned:true,r434:true,enemy:true},paint);else paint();
  stats.auras++;if(boss)stats.bossAuras++;}
-if(typeof drawEnemy==='function'){const base=drawEnemy;drawEnemy=function(e,...a){if(prefs.rank&&e&&!SKIP_REGION.has(regionId())){try{aura(e);}catch(err){fail(err);}}return base.call(this,e,...a);};}
+if(typeof drawEnemy==='function'){const base=drawEnemy;drawEnemy=function(e,...a){if(prefs.rank&&e){try{aura(e);}catch(err){fail(err);}}return base.call(this,e,...a);};}
 
 // ② 고요할 때 아래 HUD 낮추기 ------------------------------------------------------------------
 const CALM_AFTER=4,NEAR=12;let quietSince=null,calm=false,pokeT=-1e9;

@@ -1,0 +1,20 @@
+// R2091: 나눠 그린 화면마다, 그 순간 새로 다 모은 장면과 그림 자리를 견준다(명령 열쇠로 짝을 지어 화면 픽셀 차이)
+//  SW_URL=http://127.0.0.1:4411/m0/ SCN=story:u204 [AGE=20 놀이 초] [F=60 견줄 화면] node r2091-browser.mjs
+import {open} from './lib.mjs';
+const E=process.env,S=await open({LS:JSON.stringify({'storyworld.r2091.split':'on'})}),{A}=S;try{if(!E.SCN.startsWith('survival'))await S.boot(false);await S.go(E.SCN);await S.pilot();
+ await A(async n=>{for(let i=0;i<n;i++){__vt.step(250);if(i%8===7)await __vt.run(1,null,[],1);}},(+E.AGE||20)*4);await A(n=>__vt.run(n,null,[],1),20);
+ const r=await A(async F=>{const P=__STORYWORLD_PHASE1__,X=__STORYWORLD_SPLIT_DRAW_R2091__,C=P.controller.state.three,pn=__vt.R.pn,I0=X.inspect();
+  // 그리는 순간의 화면 자리 = 명령 점 + (조각을 옮긴 만큼, 카메라가 달라진 만큼)
+  let shown=null,raw=new Map(),next=null;const foot=o=>Number.isFinite(o.x)?[(o.x-o.y-cam.x+cam.y)*TILE*zoom,(o.x+o.y-cam.x-cam.y)*TILE*.5*zoom]:null,rest=c=>{const f=foot(c.owner),q=point(c);return f&&[q[0]-f[0],q[1]-f[1]];};/* 그림이 주인 발밑에서 스스로 움직인 몫(동작) */const point=c=>c.points?.[0]||c.paths?.[0]?.points?.[0];/* 덧씌우기가 조각을 만들 때 여백을 더하기도 하므로 모은 그대로의 점에서 잰다 */const aim=C.aimR2091,T=C.T;C.aimR2091=function(live){aim.call(this,live);shown=new Map();const p=this.projection,q=this.liveProjectionR2091,v=new T.Vector3(),cam=this.camera,save=cam.clone();
+   const at=(m,c)=>{v.applyMatrix4(m).project(c);return[(v.x+1)/2*p.width,(1-v.y)/2*p.height];};const old=cam.clone();p.configureCamera(old);const I=new T.Matrix4();
+   for(const[k,row]of this.commands.rows){const a=row.mesh.geometry.getAttribute('position'),pt=raw.get(k)?.p;if(!a||!pt)continue;v.fromBufferAttribute(a,0);const x=at(I,old);v.fromBufferAttribute(a,0);const y=at(row.mesh.matrixWorld,cam);shown.set(k,[pt[0]+y[0]-x[0],pt[1]+y[1]-x[1]]);}void save;void q;};
+  const D={first:{},second:{}},ms={first:[],second:[]},cen={};let n=0,hero=[];
+  const cmp=(which,cmds)=>{for(const c of cmds){const s=shown.get(c.key),pt=point(c);if(!s||!pt)continue;const was=raw.get(c.key)?.r,now=rest(c),own=was&&now?[was[0]-now[0],was[1]-now[1]]:[0,0],d=Math.hypot(s[0]-pt[0]-own[0],s[1]-pt[1]-own[1]);n++;const k=c.owner.kind;(D[which][k]??=[]).push(d);if(d>1.5&&d<60){const g=which+' | '+k+' | '+String(c.owner.id).replace(/[\d.]+/g,'#').slice(0,40)+' | '+String(c.sourcePath||c.kind).replace(/^.*assets\//,'').replace(/\d+/g,'#').slice(0,50);const e=cen[g]??={n:0,d:0};e.n++;e.d=Math.max(e.d,d);}}};
+  if(!X.inspect().held)__vt.step(13.33);for(const c of P.controller.splitR2091.held?.commands||[])if(point(c))raw.set(c.key,{p:point(c).slice(),r:rest(c)});next=raw;
+  for(let i=0;i<F;i++){shown=null;if(next){raw=next;next=null;}const b=X.inspect(),a=pn();__vt.step(13.33);const t=pn()-a,z=X.inspect();const px=player.x;
+   if(z.first>b.first){ms.first.push(t);const L=P.controller.splitR2091.held.commands;cmp('first',L);next=new Map(L.filter(point).map(c=>[c.key,{p:point(c).slice(),r:rest(c)}]));}else if(z.second>b.second){ms.second.push(t);const c=P.captureVisual();cmp('second',c.commands||c);}
+   hero.push(+px.toFixed(3));if(i%6===5)await __vt.settle(8000,1);}
+  C.aimR2091=aim;const q=(a,p)=>{a.sort((x,y)=>x-y);return a.length?+a[Math.floor((a.length-1)*p)].toFixed(2):null;};const out={};for(const w in D){out[w]={};for(const k in D[w]){const a=D[w][k];out[w][k]=[a.length,q(a,.5),q(a,.9),q(a,.99),q(a,1)];}}
+  const I1=X.inspect();return{n,moved:+Math.hypot(hero.at(-1)-hero[0]).toFixed(2),first:I1.first-I0.first,second:I1.second-I0.second,dropped:I1.dropped-I0.dropped,whole:I1.whole-I0.whole,out,cen:Object.entries(cen).sort((a,b)=>b[1].n-a[1].n).slice(0,24).map(([k,v])=>[k,v.n,+v.d.toFixed(1)]),ms:{first:q(ms.first,.5),second:q(ms.second,.5)},mobs:room.enemies.filter(e=>e.hp>0).length};},+E.F||60);
+ const {cen,out,...rest}=r;console.log(E.SCN,JSON.stringify(rest),'오류',(await S.errs()).length);for(const w in out)console.log(' ',w,'[수,가운데,90%,99%,최대]',JSON.stringify(out[w]));for(const c of cen)console.log('   ',c[1],c[2]+'px',c[0]);if((await S.errs()).length)console.log((await S.errs()).slice(0,3));
+}catch(e){console.log('실패',E.SCN,e.stack.slice(0,500));}finally{await S.b.close();}

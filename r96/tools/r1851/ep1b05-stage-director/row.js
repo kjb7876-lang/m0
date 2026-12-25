@@ -1,0 +1,1 @@
+ stageDirector:{name:'심장빛 무대감독',zone:'ep1b05',old:'r1330:stageDirector',glb:'assets/r1590/ep1b05-boss-stage-director.glb',fit:2.28,pace:1.08,size:/012-heartlight-stage-director|mb-ep1b05/,melee:['atk1','atk2'],cast:'cast',box:6.0,mid:1.3,tight:3.6,max:1536,ash:[2.35,1.05],hold:3.8,gone:'saturate(.95) contrast(1.03)'},

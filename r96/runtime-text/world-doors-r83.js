@@ -119,7 +119,7 @@
  const enterBase=enterRegion;enterRegion=async function(...args){const result=await enterBase.apply(this,args);if(result!==false)await warmHospitalLeaf();return result;};
  const restoreBase=restoreSave;restoreSave=async function(...args){const result=await restoreBase.apply(this,args);if(result!==false)await warmHospitalLeaf();return result;};
  registerHospitalLeaf();
- const spatialBase=command?.applySpatialPolicy;if(spatialBase)command.applySpatialPolicy=function(row,c,...args){const result=spatialBase.call(this,row,c,...args);if(c.owner?.r83WardDoor)row.mesh.renderOrder=c.kind==='image'?2:1;return result;};
+ const spatialBase=command?.applySpatialPolicy;if(spatialBase)command.applySpatialPolicy=function(row,c,...args){const result=spatialBase.call(this,row,c,...args);if(c.owner?.r83WardDoor){row.mesh.renderOrder=c.kind==='image'?2:1;/* R1740: 재질은 처음 그릴 때 한 번 만들어져, 벽 그림보다 먼저 그려진 문틀은 옛 벽 색(청록)이 굳었다 → 색을 장면마다 맞춘다 */if(c.kind==='image'&&Number.isInteger(c.owner.r83WallTint))row.mesh.material?.color?.setHex?.(c.owner.r83WallTint);}return result;};
  const base=drawProp;drawProp=function(p,...args){if(enabled(room,p))return draw(p);return base.apply(this,[p,...args]);};
  window.__STORYWORLD_WORLD_DOORS_R83__=Object.freeze({curtainFor,CURTAIN_DOORS,enabled,geometry,point,draw,hospital,jambReach,trimJambs,bays,naturalBay,cropRect,doorFitR347:()=>fitOn,doorHeight:()=>DH(),inspect:()=>({revision:'R83',refinement:'R86',doorFit:fitOn?'R347':'off',stats:{...stats},wallHeight:DH(),jamb:JAMB,physicalAperture:true,canvasImpactTranslation:false,collisionChanged:false,sourceBitmapsChanged:false,clinicalDoorPath:hospitalLeafPath,frontSurfaceRegistered:true,clinicalDoorsRegistered:true,browserVerified:false,GPUVerified:false})});
 })();

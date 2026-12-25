@@ -62,6 +62,17 @@ EXTRA['r1410:trenchEcho']='3d';// R2033 참호 공명기사 새 3D
 EXTRA['r1410:mercyJar']='3d';// R2037 가짜 자비 수집가 새 3D
 EXTRA['r1410:mechWatchSpider']='3d';// R2040 기계화 문턱 관측거미 새 3D
 OPEN2D['r1410:mechWatchSpider']='u204';// R2040
+EXTRA['r1410:gate19']='3d';// R1989 시간수문장 19 새 3D
+EXTRA['r1410:gate21']='3d';// R1991 시간수문장 21 새 3D
+EXTRA['r1410:gate23']='3d';// R1993 시간수문장 23 새 3D
+EXTRA['r1410:gate24']='3d';// R1994 시간수문장 24 새 3D
+EXTRA['r1410:gate26']='3d';// R1996 시간수문장 26 새 3D
+EXTRA['r1410:gate27']='3d';// R1997 시간수문장 27 새 3D
+EXTRA['r1410:gate29']='3d';// R1999 시간수문장 29 새 3D
+EXTRA['r1410:gate30']='3d';// R2000 시간수문장 30 새 3D
+EXTRA['r1410:gourmetScrap']='3d';// R2007 버려진 최고급 식재료 새 3D
+EXTRA['r1410:banknoteBlade']='3d';// R2013 칼날이 된 지폐 새 3D
+EXTRA['r1410:cursedSpearCoat']='3d';// R2024 흑마법사의 저주창 새 3D
 EXTRA['r1410:mechBlueEcho']='3d';// R2038 기계화 첫 기억 청람잔영 새 3D
 EXTRA['r1410:mechVoidShell']='3d';// R2039 기계화 기억 공백 망령 새 3D
 EXTRA['r1410:abuseVoidRing']='3d';// R2041 학대기록 공허체 새 3D
@@ -86,14 +97,6 @@ EXTRA['r1410:portalWraith']='3d';// R2048 이동문 공허잔영 새 3D
 EXTRA['r1410:gateKnightNew']='3d';// R2049 최종문 공명기사 새 3D
 EXTRA['r1410:wrathHound']='3d';// R2022 분노의 사냥개 새 3D
 EXTRA['r1410:steelJawHound']='3d';// R2026 강철 턱의 사이보그 개 새 3D
-EXTRA['r1410:gate19']='3d';// R1989 시간수문장 19 새 3D
-EXTRA['r1410:gate21']='3d';// R1991 시간수문장 21 새 3D
-EXTRA['r1410:gate23']='3d';// R1993 시간수문장 23 새 3D
-EXTRA['r1410:gate24']='3d';// R1994 시간수문장 24 새 3D
-EXTRA['r1410:gate26']='3d';// R1996 시간수문장 26 새 3D
-EXTRA['r1410:gate27']='3d';// R1997 시간수문장 27 새 3D
-EXTRA['r1410:gate29']='3d';// R1999 시간수문장 29 새 3D
-EXTRA['r1410:gate30']='3d';// R2000 시간수문장 30 새 3D
 const TABLE=Object.assign({},EXTRA,typeof base.table89==='function'?base.table89():{},SUPERSEDE);
 const HAS3D=new Set(Object.keys(TABLE).filter(k=>TABLE[k]==='3d').map(k=>k.split(':')[0]));
 const zone=()=>{try{return typeof room==='object'&&room?String(room.id||''):'';}catch(_){return '';}};

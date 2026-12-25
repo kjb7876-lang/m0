@@ -7,11 +7,11 @@
 //   ③ 지역별 간격(gap 6~16초, 묶음마다 ±20% 어긋남)이 지났고 깨어 있는 적이 상한(전체의 절반, 최소 8) 이하.
 //   그래서 아무도 안 잡고 버텨도 동시에 깨어 있는 적은 절반쯤을 넘지 않는다.
 //  총 적 수·체력·피해·처치 목표(HUD 남은 수)·기억 글은 그대로다. 새 그림·이펙트 없음(엔진 웨이브처럼 유예 0.9초 뒤 움직임).
-//  하지 않는 곳: 영화 모드(R461), 협동·특수 지역(R78 controlled 가 아님), 맘몬의 금고 ep1b06(사용자 승인 대상이라 손대지 않음).
+//  하지 않는 곳: 영화 모드(R461), 협동·특수 지역(R78 controlled 가 아님). 맘몬의 금고 ep1b06 은 R2181 에서 넣었다(사용자 2026-12-24 제한 해제).
 //  끄기: localStorage['storyworld.r905.rallyWaves']='{"on":false}' 또는 __STORYWORLD_RALLY_WAVES_R905__.set(false)
 (()=>{'use strict';
 if(window.__STORYWORLD_RALLY_WAVES_R905__)return;
-const REV='R905-rally-waves-1',KEY='storyworld.r905.rallyWaves',SKIP=new Set(['ep1b06']);
+const REV='R905-rally-waves-1',KEY='storyworld.r905.rallyWaves';
 let on=true;try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.on===false)on=false;}catch(_){}
 // 지역별 표: [묶음 수, 크기 모양, 나오는 차례, 표식 중간보스 자리, 간격(초), 다음 묶음 기준 비율] — 풀이는 docs/rally-waves-r905.md
 //  모양: even 고르게 · cres 점점 많이 · decr 처음에 많이 · pulse 많고 적게 번갈아 · odd 들쭉날쭉(지역 이름으로 정해짐)
@@ -22,7 +22,7 @@ const TABLE={
  dist04:[5,'cres','kind','spread',9,.4],dist05:[6,'odd','sector','last',8,.34],dist06:[2,'decr','mix','lead',8,.3],
  ep1a09:[3,'pulse','kind','last',9,.34],ep1a09b:[4,'even','route','lead',10,.3],ep1a10:[5,'odd','kind','spread',8,.4],ep1a11:[2,'cres','far','last',12,.25],
  ep1b01:[6,'cres','sector','last',7,.4],ep1b02:[2,'even','far','spread',16,.2],ep1b03:[3,'odd','near','lead',9,.4],ep1b04:[5,'cres','kind','last',8,.4],
- ep1b05:[4,'pulse','sector','spread',9,.34],ep1b06b:[2,'pulse','far','last',12,.3],ep1b07:[3,'decr','mix','lead',6,.5],ep1b08:[4,'cres','route','lead',10,.3],ep1b09:[5,'even','sector','spread',8,.34],
+ ep1b05:[4,'pulse','sector','spread',9,.34],ep1b06:[5,'cres','route','last',9,.34],ep1b06b:[2,'pulse','far','last',12,.3],ep1b07:[3,'decr','mix','lead',6,.5],ep1b08:[4,'cres','route','lead',10,.3],ep1b09:[5,'even','sector','spread',8,.34],
  u201:[6,'even','sector','lead',7,.4],u202:[3,'odd','near','last',10,.34],u204:[4,'pulse','mix','spread',9,.34],u205:[2,'cres','route','last',12,.25],u206:[6,'cres','kind','spread',7,.4],u203:[3,'even','sector','last',10,.34],
  last304:[2,'even','kind','last',11,.3],last305:[4,'pulse','kind','last',8,.4],last302:[5,'odd','far','spread',12,.3],last303:[6,'cres','near','last',9,.34],
  kair01:[6,'even','kind','last',8,.4],kair04:[4,'odd','sector','spread',9,.34],kair05:[3,'pulse','mix','lead',7,.5],kair06:[2,'decr','far','last',13,.25],
@@ -49,7 +49,7 @@ function ordered(list,st,ctx,zone){const p=ctx.player||{x:0,y:0},a=ctx.anchor||p
  const m=e=>hash(zone+'|'+sid(e));return L.sort((x,y)=>m(x)-m(y)||tie(x,y));}
 // 순수 계획: 어느 적이 몇 번째 묶음인가(자리·체력은 건드리지 않는다)
 function plan(zone,rows,ctx={},opt={}){const st=styleFor(zone),all=[...(rows||[])],total=all.length;
- if(SKIP.has(zone)||total<4)return{style:st,waves:[all],sizes:[total]};
+ if(total<4)return{style:st,waves:[all],sizes:[total]};
  let champs=all.filter(e=>e.wardChampionR81),plain=all.filter(e=>!e.wardChampionR81);
  let n=Math.max(2,Math.min(opt.max||6,st.n,Math.floor(total/3)));
  if(plain.length<2*n){plain=all;champs=[];}
@@ -64,7 +64,7 @@ const alive=e=>!!e&&e.hp>0&&!e.deadRecorded&&e.spawnState!=='dead';
 const fieldLike=e=>alive(e)&&!e.boss&&!(e.midboss&&!e.wardChampionR81)&&!e.persona&&!e.trial&&!e.cosmic&&!e.r61Summoned&&!e.r61Clone;
 const W=()=>window.__STORYWORLD_WORLD_COMBAT_R78__;
 const cinema=()=>{try{return window.__STORYWORLD_CINEMA_RUN_R461__?.active?.()===true;}catch(_){return false;}};
-const applies=r=>{try{return on&&!!r&&!SKIP.has(r.id)&&!cinema()&&W()?.controlled?.(r)===true;}catch(_){return false;}};
+const applies=r=>{try{return on&&!!r&&!cinema()&&W()?.controlled?.(r)===true;}catch(_){return false;}};
 const hero=()=>typeof player==='object'&&player?player:{x:0,y:0};
 const isBlocked=(x,y,rad,r)=>{try{return typeof blocked==='function'&&blocked(x,y,rad,r)===true;}catch(_){return false;}};
 const radius=e=>Math.max(.2,Number(e?.combatProfile?.bodyBlock?.r)||Number(e?.radius)||.3);
