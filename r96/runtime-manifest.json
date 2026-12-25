@@ -97589,8 +97589,8 @@
     },
     {
       "path": "fx-eden-r108.js",
-      "bytes": 33357,
-      "sha256": "c8029bbc0f143b8ba39bfb74f069eb25ccb6201ec96d154170ea2b55ba9cd24d"
+      "bytes": 33483,
+      "sha256": "a53b598f39390ef939216aa91a2cf555c76c4c0bd3e630c2388a532a0b296731"
     },
     {
       "path": "fx-haze-r1690.js",
@@ -97733,6 +97733,11 @@
       "sha256": "374b0aa53b7ef66ebf4aecb05c43317bc8dbaa8836ef9637b64ada2b00a5a376"
     },
     {
+      "path": "hero-blink-r2573.js",
+      "bytes": 16713,
+      "sha256": "874977fb4beb3bbf15a795ab2ec33f7a8140833dba02c9d31040c3caaadd7be0"
+    },
+    {
       "path": "hero-blocked-r1238.js",
       "bytes": 3942,
       "sha256": "95d9b4781e5b3d0e32ec8ab2b035b858f31007f70811d062f811db4839f77ce2"
@@ -97869,8 +97874,8 @@
     },
     {
       "path": "hero-shade-r1617.js",
-      "bytes": 21322,
-      "sha256": "fbd2e4e4d60c4fa367616c17e261fc1ff79e9442a6ec365d9486c3ff9766ff28"
+      "bytes": 21631,
+      "sha256": "c65d3a93e5b33ae96464b17b7f9307419e2984e90cc3a1bc2f0fca8481b5a08d"
     },
     {
       "path": "hero-skills-r269.js",
@@ -98184,8 +98189,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6621735,
-      "sha256": "7f14bd90b769d627be33e388393067484fbc4c91a1f1e3da4f76ad791bed368c"
+      "bytes": 6621781,
+      "sha256": "1ca87896535f712d000e958a9d00bd9a30b503d06a73084d0d95ff005fb1b347"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -100568,9 +100573,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 20113,
-  "totalBytes": 2830251208,
-  "webHTMLSha256": "7f14bd90b769d627be33e388393067484fbc4c91a1f1e3da4f76ad791bed368c",
+  "fileCount": 20114,
+  "totalBytes": 2830268402,
+  "webHTMLSha256": "1ca87896535f712d000e958a9d00bd9a30b503d06a73084d0d95ff005fb1b347",
   "largest": [
     {
       "path": "index.html",

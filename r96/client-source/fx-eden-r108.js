@@ -146,7 +146,7 @@ const EGO_SMOKE=Object.freeze({a:Object.freeze([222,58,42]),b:Object.freeze([232
 function smokeOf(){let ego=false;try{const S=window.__STORYWORLD_EGO_SOVEREIGN_R1046__;ego=!!S?.formActive?.()&&!S.inspect?.().rc151;}catch(_){}return ego?EGO_SMOKE:R102()?.PALETTE?.[player.hero];}
 const blinkBase=typeof blink==='function'?blink:null;
 if(blinkBase){blink=function(...a){let ox=0,oy=0,had=false;try{if(live()&&on()&&!(player.blinkCD>0)){ox=player.x;oy=player.y;had=true;}}catch(_){}
- const r=blinkBase.apply(this,a);try{if(had&&player.blinkCD>0&&!lowFx()){const F=smokeOf();ensure('smoke');add({kind:'vortex',x:ox,y:oy,F,t:0,life:clipLen('smoke.all')+.05,mode:'all'});add({kind:'vortex',x:player.x,y:player.y,F,t:0,life:clipLen('smoke.mid')+.05,mode:'out'});stats.blink++;}}catch(err){fail(err);}return r;};}
+ const r=blinkBase.apply(this,a);try{if(had&&player.blinkCD>0&&!lowFx()){const F=smokeOf();ensure('smoke');/* 떠난 자리는 먹 허물(R2573)이 맡으면 비워 둔다 */if(!window.__STORYWORLD_HERO_BLINK_R2573__?.takes?.(ox,oy))add({kind:'vortex',x:ox,y:oy,F,t:0,life:clipLen('smoke.all')+.05,mode:'all'});add({kind:'vortex',x:player.x,y:player.y,F,t:0,life:clipLen('smoke.mid')+.05,mode:'out'});stats.blink++;}}catch(err){fail(err);}return r;};}
 // EGO awakening: nova ring in the hero's colours + holy flare
 const egoBase=typeof ego==='function'?ego:null;
 if(egoBase){ego=function(...a){let had=false;try{had=live()&&on()&&!(player.ego>0)&&!(player.egoCD>0)&&player.resonance>=30&&!(player.samong>0);}catch(_){}
