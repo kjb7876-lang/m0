@@ -1,0 +1,122 @@
+{
+"S": [
+"/home/user/m0/r96/runtime-text/assets/r1395/463-phantom-blade-replica/idle_side4.webp",
+0,
+4
+],
+"SQ": [
+"/home/user/m0/r96/runtime-text/assets/r1395/463-phantom-blade-replica/atk_side6.webp",
+0,
+6
+],
+"SP": [
+"/home/user/m0/r96/runtime-text/assets/r1395/463-phantom-blade-replica/atk_side6.webp",
+1,
+6
+],
+"SA": [
+"/home/user/m0/r96/runtime-text/assets/r1395/463-phantom-blade-replica/atk_side6.webp",
+2,
+6
+],
+"SD": [
+"/home/user/m0/r96/runtime-text/assets/r1395/463-phantom-blade-replica/atk_side6.webp",
+3,
+6
+],
+"F": [
+"/home/user/m0/r96/runtime-text/assets/r1395/463-phantom-blade-replica/walk_down4.webp",
+0,
+4
+],
+"FP": [
+"/home/user/m0/r96/runtime-text/assets/r1395/463-phantom-blade-replica/atk_down6.webp",
+0,
+6
+],
+"FA": [
+"/home/user/m0/r96/runtime-text/assets/r1395/463-phantom-blade-replica/atk_down6.webp",
+2,
+6
+],
+"FD": [
+"/home/user/m0/r96/runtime-text/assets/r1395/463-phantom-blade-replica/atk_down6.webp",
+3,
+6
+],
+"B": [
+"/home/user/m0/r96/runtime-text/assets/r1395/463-phantom-blade-replica/walk_up4.webp",
+3,
+4
+],
+"BP": [
+"/home/user/m0/r96/runtime-text/assets/r1395/463-phantom-blade-replica/atk_up6.webp",
+1,
+6
+],
+"BA": [
+"/home/user/m0/r96/runtime-text/assets/r1395/463-phantom-blade-replica/atk_up6.webp",
+4,
+6
+],
+"BX": [
+"/home/user/m0/r96/runtime-text/assets/r1395/463-phantom-blade-replica/atk_up6.webp",
+3,
+6
+],
+"BS": [
+"/home/user/m0/r96/runtime-text/assets/r1395/463-phantom-blade-replica/walk_up4.webp",
+1,
+4
+],
+"BT": [
+"/home/user/m0/r96/runtime-text/assets/r1395/463-phantom-blade-replica/walk_up4.webp",
+3,
+4
+],
+"H": [
+"/home/user/m0/r96/runtime-text/assets/r1395/463-phantom-blade-replica/hit_side3.webp",
+0,
+3
+],
+"K0": [
+"/home/user/m0/r96/runtime-text/assets/r1395/463-phantom-blade-replica/death_side6.webp",
+2,
+6
+],
+"K": [
+"/home/user/m0/r96/runtime-text/assets/r1395/463-phantom-blade-replica/death_side6.webp",
+3,
+6
+],
+"S2": [
+"/home/user/m0/r96/runtime-text/assets/r1395/463-phantom-blade-replica/walk_side6.webp",
+0,
+6
+],
+"F2": [
+"/home/user/m0/r96/runtime-text/assets/r1395/463-phantom-blade-replica/walk_down4.webp",
+1,
+4
+],
+"FG": [
+"/home/user/m0/r96/runtime-text/assets/r1395/463-phantom-blade-replica/atk_down6.webp",
+1,
+6
+],
+"BG": [
+"/home/user/m0/r96/runtime-text/assets/r1395/463-phantom-blade-replica/atk_up6.webp",
+2,
+6
+],
+"BO": [
+"/home/user/m0/r96/runtime-text/assets/r1395/463-phantom-blade-replica/atk_up6.webp",
+5,
+6
+],
+"KC": [
+"/home/user/m0/r96/runtime-text/assets/r1395/463-phantom-blade-replica/death_side6.webp",
+1,
+6
+]
+}

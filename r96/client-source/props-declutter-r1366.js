@@ -10,7 +10,7 @@
 //     · 같은 그림은 한 지역에 장면 장식 2점·가구 3점까지(서로 가장 떨어진 것을 남김).
 //     · 지역별 표(ZONE): 제목·서사에 안 맞는 그림을 뺀다(윤하람=도로, 새빛호텔=불탄 호텔, 옥상의 순환=옥상).
 //     지키는 것: 판정 있는 것(solid)·이름 붙은 서사 소품·상호작용·상자·문·제단·NPC·단서·보스방(r406Boss)·나무·건물.
-//     지역 통째로 안 건드림: 맘몬(ep1b06, Codex 작업)·꿈 층·사몽 구역. 기준으로 삼는 맵(7대죄 ep1b*·에피소드1 dist/ep1a·불면귀 last30*)은
+//     지역 통째로 안 건드림: 꿈 층·사몽 구역(맘몬의 금고 ep1b06 은 2026-12-24 사용자 지시로 다른 7대죄 실내와 같게). 기준으로 삼는 맵(7대죄 ep1b*·에피소드1 dist/ep1a·불면귀 last30*)은
 //     ①(바깥 그림 새는 버그)만 고치고 개수 정리는 하지 않는다(사용자 "그쪽이 잘 되어 있으니 참고").
 //     숨김은 다른 모듈이 이미 쓰는 r303Hide 표시('r1366-…')로 한다 — 객체·id·자리·판정은 그대로(충돌·길찾기·저장 불변), 그림·그림자·빛만 쉰다.
 //  ③ "조형물 아래 원 그림자 때문에 떠다니는 것 같다": 조형물을 그릴 때 엔진 발밑 타원(+R115 빛 타원)을 그 그림 밑면 폭에 붙는
@@ -27,11 +27,10 @@ let lastError=null;const stats={plans:0,hidden:0,contact:0,marks:0,errors:0};con
 const prefs=(()=>{try{const v=JSON.parse(localStorage.getItem(KEY)||'{}')||{};return{on:v.on!==false,declutter:v.declutter!==false,ground:v.ground!==false,marks:v.marks!==false};}catch(_){return{on:true,declutter:true,ground:true,marks:true};}})();
 const fin=v=>Number.isFinite(v);
 // 실내 지역(qa/r1062/theme-pools.json 의 clinic·home·machine)
-const INDOOR=new Set(['ep1a08','ep1a09','ep1a11','ep1b02','ep1b03','ep1b04','murder02','murder04','cult01','cult02','cult03','cult04','cult06','ep1b09','hando03','u201','u202','u203','u204','u205','u206']);
+const INDOOR=new Set(['ep1a08','ep1a09','ep1a11','ep1b02','ep1b03','ep1b04','ep1b06','murder02','murder04','cult01','cult02','cult03','cult04','cult06','ep1b09','hando03','u201','u202','u203','u204','u205','u206']);
 const OUTDOOR_ONLY=/(?:^|\/)(?:ruined_market|broken_street_lamp|moss_boulders|dead_tree|broken_gate|village_well|collapsed_pillar|blank_memorial)\.(?:webp|png)$/;
 const CART_DENY=new Set(['ep1a08','ep1a09','ep1a11','ep1b02','ep1b04','ep1a10']);// R1062·R1237 표와 같음(호텔 짐수레는 병원·집·거리에 안 어울림) — R204 가 없을 때 대비
 const STAIR=/stair|r80-032\.|r80-055\./i;
-const SKIP_ZONE=new Set(['ep1b06']);// 맘몬: Codex 작업, 손대지 않음
 // 기준 맵(개수 정리 안 함): 에피소드1·7대죄·불면귀
 const REFERENCE=z=>/^(dist0\d|ep1a\d|ep1b\d)/.test(z)&&z!=='ep1a09b'||/^last30[23]$/.test(z);
 // 지역별 제목·서사 표: 안 맞는 그림(정본 r106 개선본 52·53·55절)
@@ -50,7 +49,7 @@ function guarded(p){return !p||p.solid===true||!!p.name||!!p.label||!!p.interact
  ||/door|portal|altar|chest|note|memory|record|clue|npc|statement|book|exit/i.test(tag(p))&&!p.r80Dressing&&!p.r74Prop;}
 const isDecor=p=>!guarded(p)&&!!(p.r74Prop||p.r80Dressing||p.r224Furniture||p.r449Furniture||p.kind==='regional-scene-prop'||p.sourceZoneProp);
 const isFurniture=p=>!!(p.r224Furniture||p.r449Furniture);
-const skipRoom=r=>!r||!Array.isArray(r.props)||SKIP_ZONE.has(r.id)||r.layer==='DREAM'||!!r.samongR115||!!r.samongR103||!!r.exploration?.samongR103||r.exploration?.type==='r103-samong'||!!r.egoVisitId151;
+const skipRoom=r=>!r||!Array.isArray(r.props)||r.layer==='DREAM'||!!r.samongR115||!!r.samongR103||!!r.exploration?.samongR103||r.exploration?.type==='r103-samong'||!!r.egoVisitId151;
 function transitions(r){const L=r.exploration||{},out=[];for(const d of L.worldR74?.doors||[])if(fin(d.x+d.y))out.push(d);for(const k of ['entry','entrance'])if(L[k]&&fin(L[k].x+L[k].y))out.push(L[k]);
  if(r.altar&&fin(r.altar.x+r.altar.y))out.push(r.altar);for(const e of r.exits||[])if(e&&fin(e.x+e.y))out.push(e);for(const p of r.props)if(p&&p.r74Door&&fin(p.x+p.y))out.push(p);return out;}
 const STAIR_R=3.5,CAP_SCENE=2,CAP_FURN=3;

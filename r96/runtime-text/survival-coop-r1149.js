@@ -113,6 +113,7 @@ function wrapClient(){const C=window.__STORYWORLD_COOP_CLIENT_R62__;if(!C||C.r11
 // ── 받기 가로채기: 지역 이름 풀기(손님은 무대 준비), 강화 고르기 명령(방장), 처음 본 몹(손님) ──
 function guestState(st){if(!M.on||M.role!=='guest'||!st||typeof st!=='object')return;stats.syncs++;SV().coop.guestSync(st);try{if(st.def)DEF().mpSync(st.def);}catch(e){fail(e);}
  const me=G(()=>cstate().selfId,''),n=Math.max(0,whole(st.pend&&st.pend[me]));M.pend=st.pend&&typeof st.pend==='object'?{...st.pend}:{};
+ if(M.choiceOpen&&!G(()=>modal,false))M.choiceOpen=false;/* R2166: 단추를 고르지 않고 Esc·뒤로 가기로 닫은 창은 '열림' 표시를 풀어야 '강화 고르기' 단추와 다음 창이 나온다 */
  if(performance.now()<M.pickHold)M.pendSelf=Math.min(M.pendSelf,n);else{const rose=n>M.pendSelf;M.pendSelf=n;if(rose&&!M.choiceOpen&&!G(()=>modal,false))openChoice();}
  if(st.over===true&&M.choiceOpen){M.choiceOpen=false;try{closePanel(true);}catch(_){}}badge();}
 async function incoming(CO,message){
@@ -146,7 +147,7 @@ function guestChoice(){if(!M.on||M.role!=='guest'||M.pendSelf<=0||G(()=>SV().sta
   const cmd=pickCommand(b.dataset.pick),sent=!!cmd&&G(()=>window.__STORYWORLD_COOP_CLIENT_R62__.send('command',{seq:0,epoch:rawSim.inspect().epoch,command:{kind:'upgrade',passiveId:cmd}}),false)===true;
   if(sent){stats.picksSent++;M.pendSelf=Math.max(0,M.pendSelf-1);M.pickHold=performance.now()+1800;}else say('강화를 보내지 못했습니다. 잠시 뒤 다시 골라 주세요.');
   M.choiceOpen=false;try{closePanel(true);}catch(_){}badge();if(sent&&M.pendSelf>0)setTimeout(()=>{try{if(!G(()=>modal,false))guestChoice();}catch(e){fail(e);}},350);};
- return true;}
+ badge();return true;}
 function openChoice(){if(!M.on)return false;if(M.role==='host')return G(()=>SV().coop.forceChoice(),false)===true;return guestChoice();}
 // 손님 화면의 '강화 N' 단추(창을 닫았을 때 다시 여는 길)
 let badgeEl=null;

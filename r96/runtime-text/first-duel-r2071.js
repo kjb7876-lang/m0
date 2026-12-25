@@ -82,7 +82,7 @@ function text(k){const m=touch();
  return{k:m?[]:[cap('blink')],b:'비키기',s:m?'휘두르는 순간 오른쪽 회피 단추를 누르세요':'휘두르는 순간 누르면 스치지 않습니다'};}
 const SERIF='"Nanum Myeongjo","SWFace","Noto Serif KR",AppleMyungjo,Batang,serif',INK='"SWInk","Nanum Brush Script","Nanum Myeongjo",serif',B='html #x2071';
 const css=[
- [B,`position:absolute;left:50%;bottom:calc(var(--x2071b,0px) + 74px);transform:translate(-50%,10px);z-index:19;display:grid;grid-template-columns:auto auto;align-items:center;justify-content:center;column-gap:16px;padding:16px 64px 15px;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .28s ease,transform .28s ease,visibility 0s .28s;background:radial-gradient(50% 50% at 50% 50%,rgba(6,7,9,.86),rgba(6,7,9,.6) 55%,rgba(6,7,9,0))`],
+ [B,`position:absolute;left:50%;bottom:calc(var(--x2071b,0px) + 10px);transform:translate(-50%,10px);z-index:19;display:grid;grid-template-columns:auto auto;align-items:center;justify-content:center;column-gap:16px;padding:16px 64px 15px;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .28s ease,transform .28s ease,visibility 0s .28s;background:radial-gradient(50% 50% at 50% 50%,rgba(6,7,9,.86),rgba(6,7,9,.6) 55%,rgba(6,7,9,0))`],
  [B+'.on','opacity:1;visibility:visible;transform:translate(-50%,0);transition:opacity .28s ease,transform .28s ease'],
  [B+' .k','display:grid;grid-template-columns:repeat(3,30px);gap:4px;grid-row:1/3'],[B+' .k.one','display:block'],[B+' .k:empty','display:none'],
  [B+' .k i',`display:flex;align-items:center;justify-content:center;width:30px;height:28px;font:700 15px/1 ${SERIF};color:#f4e7cb;background:#14110fe6;border:1px solid #c0924c;border-bottom-width:3px;border-radius:3px`],
@@ -93,6 +93,7 @@ const css=[
  [B+'.now .k i','background:#d6ad67;color:#17120c;transform:translateY(3px);border-bottom-width:1px;margin-bottom:3px'],[B+'.now b','color:#ffd98a'],
  [B+'.ok .k','display:none'],[B+'.ok','grid-template-columns:auto;justify-items:center'],[B+'.ok b,'+B+'.ok small','grid-column:1'],
  ['html body.mobile-live-r63 #x2071','bottom:calc(var(--x2071b,0px) + 16px);padding:10px 44px'],['html body.mobile-live-r63 #x2071 b','font-size:32px;grid-column:1/3;justify-self:center'],['html body.mobile-live-r63 #x2071 small','font-size:13px;grid-column:1/3'],
+ ['html body:not(.mobile-live-r63):has(#x2071.on) #noticeShelfR63R2>:is(#hint,#toast)','opacity:0!important;transition:opacity .25s ease'],/* R2077: 배우는 안내와 아래 한 줄이 겹치지 않게 한 번에 하나만 */
  ['html .x2071ring','outline:3px solid #ffd98a!important;outline-offset:3px;border-radius:50%']
 ].map(([s,d])=>s+'{'+d+'}').join('\n')+'\n@media (prefers-reduced-motion:reduce){'+B+'{transition-duration:.01s!important}}';
 let box=null,sig='';

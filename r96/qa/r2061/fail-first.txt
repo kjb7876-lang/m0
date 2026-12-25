@@ -1,0 +1,19 @@
+FAIL EGO 배포 검사 목록에 있음
+ok   EGO 원본과 배포 사본·목록 해시가 같음 hero-rig-r1600.js
+ok   EGO 원본과 배포 사본·목록 해시가 같음 hero-look-r1600.js
+ok   EGO 원본과 배포 사본·목록 해시가 같음 hero-motion-r1600.js
+ok   EGO 원본과 배포 사본·목록 해시가 같음 hero-tower-r1600.js
+FAIL EGO 새 파일이 있고 목록 해시가 맞음 assets/r1600/ego-3d.glb
+FAIL EGO 새 파일이 있고 목록 해시가 맞음 assets/r1600/ego-motion.bin
+ok   EGO 예전 모델·공격 파일은 목록에 그대로(되돌아갈 때 씀)
+ok   EGO 빌드된 three 가 있음(없으면 먼저 python3 scripts/build-r96.py)
+FAIL EGO 본편 연결 표에 EGO 가 있고, 진짜 환도는 여기서 바꾸지 않음 ["slayer","seoha","neon","michaela","lauren","hunter"]
+ok   EGO 먼저 넣은 영웅도 그대로
+FAIL EGO 예전 EGO 파일 주소만 새 파일로 바뀜
+FAIL EGO 타격 맞춤이 hwando 라고 적은 누름을 EGO 의 공격으로 알아봄(누른 순간·닿는 순간 .25초) {"id":1,"lead":0.1,"cd":0.48,"at":1.0166666666666666,"hit":true}
+ok   EGO 다른 영웅은 남의 누름을 제 것으로 읽지 않음 {"id":1,"lead":0.1,"cd":0.48,"at":1.0166666666666666,"hit":true}
+FAIL EGO 각성(F)을 쓰면 F 동작 {"id":1,"name":"Q"}
+ok   EGO F 동작이 없는 영웅은 예전 그대로 null
+FAIL EGO 세 번째 타는 창(악의의 관통), 다섯 번째 타는 구슬(욕망의 씨앗) 손짓 [null,null,null,null]
+FAIL EGO 둘이 겹치는 열다섯 번째 타는 큰 손짓 하나
+{"n":18,"fail":9}

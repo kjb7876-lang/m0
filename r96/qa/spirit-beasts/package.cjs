@@ -40,4 +40,11 @@ for (const row of catalog.sheets) {
   assert.equal(bytes.length, row.bytes, row.file);
   assert(bytes.length < 3000000, row.file);
 }
-console.log('PASS 10 distinct published WebP sheets, 4 source mirrors and runtime manifest');
+// R1811b: rimmed copies of the three dark beasts. Same geometry; the contact cells come from the original sheet.
+for (const id of ['goshawk', 'drone', 'chameleon']) {
+  const bytes = checkFile('assets/r1811/' + id + '-rim.webp');
+  assert.equal(bytes.toString('ascii', 8, 12), 'WEBP', id);
+  assert(bytes.length < 200000, id);
+  assert(read('client-source/spirit-beast-render.js').includes("art: 'assets/r1811/" + id + "-rim.webp'"), id);
+}
+console.log('PASS 3 rimmed copies and 10 distinct published WebP sheets, 4 source mirrors and runtime manifest');

@@ -13,7 +13,8 @@ def lift():
 def go():
     dust(('l_birch','l_birchb','l_grass'));Z=[]
     for k in z_p4.ALL:s=z_p4.ALL[k]();s.report();Z.append((k,[s.z]))
-    emit('p4',Z,{},q=86);lift()
+    emit('p4',Z,{k:{'post':'assets/r1740/doors/post-wood.webp'} for k in('p4i','p4j','p4n','p4o')},q=86)   # 바깥 네 곳의 문틀 = 나무 기둥(post.py)
+    lift()
     for k in'nojib':
         f=f'p4{k}2.webp'
         if os.path.exists(f'{TILES}/{f}'):shutil.copyfile(f'{TILES}/{f}',f'{AD}/tiles/{f}')   # 언덕 윗면·길(R204 표가 읽는다)

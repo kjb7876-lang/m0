@@ -3,7 +3,7 @@
 //   공격 때 10~15px 전진, 발밑 그림자, 영화 모드 10~15% 줌인)
 //  R1553 — hitEnemy 로 실제 피해가 들어간 적에게만:
 //   ① 멈칫: 일반 몹은 .04초 그 자리에 묶였다가 ② 밀림: .1초 동안 영웅 반대쪽으로 최대 .22칸(벽은 엔진 moveActor 가 막고, 사거리 끝에서는 밀지 않아 연타가 끊기지 않는다). R113 넉백은 .13칸뿐이라 안 보였다.
-//      공격 중인 적은 밀지 않는다(R1053 슈퍼아머). 보스·중간보스·구조물·페르소나·맘몬 구역은 자리를 옮기지 않고 그림만 반응한다.
+//      공격 중인 적은 밀지 않는다(R1053 슈퍼아머). 보스·중간보스·구조물·페르소나는 자리를 옮기지 않고 그림만 반응한다.
 //      게임 전체는 멈추지 않는다: 영웅 쪽 멈춤은 R1406 의 50ms 칼 멈춤이 맡고, 공격 간격·협동·영화 모드 음성 맞춤이 어긋나지 않게 한다.
 //   ③ 떨림: .12초 동안 좌우 4px(보스·중간보스 5px)로 줄어들며 떨고, 보스는 맞은 쪽으로 살짝 밀렸다 돌아온다. 그림만, 판정 자리는 그대로.
 //   ④ 흰 번쩍임: 엔진의 번쩍임(밝기 1.7배)은 어두운 몹에서 잘 안 보인다 → 처음 .08초만 몸 그림을 흰색 쪽으로 섞는다.
@@ -42,10 +42,9 @@ function lungeAt(age,lead){if(!(age>=0)||!(lead>0))return 0;const L=RULE.lungePx
 const camAt=(age,amp)=>age>=0&&age<RULE.cam?[amp*Math.cos(age*95)*(1-age/RULE.cam),amp*.6*Math.sin(age*120)*(1-age/RULE.cam)]:[0,0];
 // ── 대상 나누기 ──
 const structure=e=>!!(e.r170Tower||e.r446Pillar||e.r251Circle||e.towerR193||e.r193Tower||e.prop||e.object||e.terrainWall);
-const mammon=()=>G(()=>{const id=String(room.id||'');return /mammon/i.test(id)||id==='ep1b06';},false);
 const major=e=>!!(e.boss||e.midboss||e.miniBoss);
 const attacking=e=>G(()=>window.__STORYWORLD_ENEMY_RULES_R1053__.attacking(e),!!e.attack);
-const movable=e=>!major(e)&&!structure(e)&&!e.persona&&!mammon();
+const movable=e=>!major(e)&&!structure(e)&&!e.persona;
 const S=new WeakMap(),live=new Set();
 let cam={at:-9,amp:0};
 function shakeCamera(amp){const t=now();if(!on('camera')||reduced()||!solo()||t>=cam.at&&t-cam.at<RULE.camGap)return;cam={at:t,amp};stats.cams++;}

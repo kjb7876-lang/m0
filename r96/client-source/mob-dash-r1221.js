@@ -23,7 +23,7 @@ const now=()=>{try{const t=typeof time==='number'?time:0;return Number.isFinite(
 const major=e=>!!(e&&(e.boss||e.midboss||e.persona||e.cosmic||e.trial||e.samongBoss||e.combatProfile?.major||/중간보스/.test(String(e.name||''))));
 const hash=s=>{let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619);return (h>>>0)/4294967296;};
 // 원거리 역할(이름) 또는 R1231 지금 단계 역할(effRole: 근접 몹이 물러나 쏘는 단계)이 ranged 면 돌진하지 않는다
-function ranged(e){try{const R=window.__STORYWORLD_DYS_RANGED_R1210__;if(typeof R?.effRole==='function'&&R.effRole(e)==='ranged')return true;const f=R?.roleFor;return typeof f==='function'&&f(String(e?.name||''))==='ranged';}catch(_){return false;}}
+function ranged(e){try{const R=window.__STORYWORLD_DYS_RANGED_R1210__;if(typeof R?.effRole==='function'&&R.effRole(e)==='ranged')return true;const f=R?.roleFor;return typeof f==='function'&&f(String((e?.r2291?window.__STORYWORLD_MOB_ROSTER_R2291__?.combatName(e):e?.name)||''))==='ranged';}catch(_){return false;}}
 // R1333: 몹 돌진 없애기 오버레이가 막는가
 function noDash(e){try{const N=window.__STORYWORLD_MOB_NODASH_R1333__;return typeof N?.blocks==='function'&&N.blocks(e)===true;}catch(_){return false;}}
 const S=new WeakMap();

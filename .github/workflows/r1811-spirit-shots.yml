@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - 'r96/client-source/spirit-beast-*.js'
+      - 'r96/runtime-text/assets/r1811/**'
       - 'r96/qa/r1811/**'
       - 'r96/qa/spirit-beasts/**'
       - '.github/workflows/r1811-spirit-shots.yml'
@@ -18,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        heroes: ['hunter,hwando,gunner', 'neon,michaela,lauren,seoha', 'slayer,persona,ego']
+        heroes: ['hunter,hwando,gunner', 'neon,michaela,lauren,seoha', 'slayer,persona,ego', 'tower']
     runs-on: ubuntu-22.04
     timeout-minutes: 60
     steps:
@@ -55,8 +56,10 @@ jobs:
           [ -e out/m0 ] || ln -s "$PWD/r96/hospital-three-pc/site" out/m0
           python -m http.server 4398 --bind 127.0.0.1 --directory out > /tmp/r1811-http.log 2>&1 &
           sleep 2
-          OUT="$PWD/evidence" timeout 2400 node r96/qa/r1811/r1811-shots.mjs 2>&1 | tee evidence/r1811-shots.txt || true
-          grep -E '^FAIL|shots (PASS|FAIL)|Error' evidence/r1811-shots.txt | cut -c1-500 | head -9 | sed "s/^/::notice title=$HEROES::/" || true
+          if [ "$HEROES" = tower ]; then export HEROES=hunter,gunner,lauren,persona; script=r1811-tower; else script=r1811-shots; fi
+          OUT="$PWD/evidence" timeout 2400 node r96/qa/r1811/$script.mjs 2>&1 | tee evidence/r1811-shots.txt || true
+          grep -E '^화소|^탑|완전 3D' evidence/r1811-shots.txt | cut -c1-300 | tr '\n' ';' | sed "s/^/::notice title=$HEROES::/" || true; echo
+          grep -E '^FAIL|(shots|tower) (PASS|FAIL)|Error' evidence/r1811-shots.txt | cut -c1-500 | head -9 | sed "s/^/::notice title=$HEROES::/" || true
       - name: Native attack to passive panel (hunter)
         if: always() && startsWith(matrix.heroes, 'hunter')
         env:
@@ -74,4 +77,4 @@ jobs:
           path: evidence
           if-no-files-found: warn
       - name: Fail when a phase was missing
-        run: grep -q 'shots PASS' evidence/r1811-shots.txt
+        run: grep -qE '(shots|tower) PASS' evidence/r1811-shots.txt

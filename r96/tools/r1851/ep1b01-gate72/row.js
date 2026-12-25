@@ -1,0 +1,1 @@
+ gate72:{name:'교만의 잔향 · 제72문',zone:'ep1b01',old:'r1410:gate72',glb:'assets/r1590/ep1b01-boss-gate72.glb',fit:2.40,size:/004-echo-of-pride-gate72|mb-ep1b01/,melee:['atk1','atk2'],cast:'cast',box:6.0,mid:1.3,tight:3.6,max:1536,ash:[2.35,1.05],hold:3.8,gone:'saturate(.95) contrast(1.03)'},

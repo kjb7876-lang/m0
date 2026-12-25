@@ -259,7 +259,7 @@ jobs:
           retention-days: 14
   verify-cpu:
     runs-on: ubuntu-22.04
-    timeout-minutes: 80
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v6
         with:
@@ -1010,6 +1010,9 @@ jobs:
           node r96/qa/r1802/r1802-cpu-check.cjs
           node r96/qa/r1961/borrowed-art-cpu-check.cjs
           node r96/qa/r1963/r1963-cpu-check.cjs
+          node r96/qa/r2291/r2291-cpu-check.cjs
+          node r96/qa/r2291/r2291-3d-cpu-check.cjs
+          python3 r96/qa/r2291/r2291-tint-check.py
       - name: R1397 draw cache budgets for big sheets (PC outline 14M, idle textures 60s) + hero sheet pre-upload CPU check
         run: node r96/qa/r1397/r1397-cpu-check.cjs
       - name: R1474 screen-size texture copies (1/2 at x2, 1/4 at x4, mipmapped only, restore when drawn bigger) CPU check
@@ -1102,6 +1105,15 @@ jobs:
           node r96/qa/r1631/r1631-retry-check.cjs
           node r96/qa/r1633/r1633-cpu-check.cjs
           node r96/qa/r1634/r1634-cpu-check.cjs
+          node r96/qa/r1636/r1636-cpu-check.cjs
+          node r96/qa/r1637/r1637-cpu-check.cjs
+          node r96/qa/r1638/r1638-a-check.cjs
+          node r96/qa/r1635/r1635-cpu-check.cjs
+          node r96/qa/r1635/r1635-review-check.cjs
+          python3 r96/qa/r1635/r1635-review-art-check.py
+          node r96/qa/r1638/r1638-b-check.cjs
+          node r96/qa/r1638/r1638-c-check.cjs
+          python3 r96/qa/r1638/r1638-review-art-check.py
       - name: R1441 odd-angle and floating props fixed on every map (wall art hugs the wall plane, mid-room wall art and buried props removed) CPU check
         run: node r96/qa/r1441/r1441-cpu-check.cjs
       - name: R1374 2D heroes attack left/right only and move only by blink (summons, towers, co-op mates, 2D-mode hero) CPU check
@@ -1219,7 +1231,7 @@ jobs:
       - name: R1126 777 developer test mode passive point input (sets remaining points exactly, 0..999999, empty/non-number rejected) CPU check
         run: node r96/qa/r1126/cheat-points-cpu-check.cjs
       - name: R1138 region transition curtain (heavy first draws finish behind a loading-look cover; engine order, results and state untouched; always lifted) CPU check
-        run: node r96/qa/r1138/curtain-cpu-check.cjs
+        run: node r96/qa/r1138/curtain-cpu-check.cjs && node r96/qa/r2164/r2164-cpu-check.cjs
       - name: R1011 hero level cap 777 shared by story/samong/survival/777 code (777 code reaches Lv.777, stats finite at Lv.777) CPU check
         run: node r96/qa/r1011/r1011-cpu-check.cjs
       - name: R972 skill DoT / multi-hit split (total damage kept, lethal hits not split, own tick sounds rate-limited) CPU check
@@ -1290,7 +1302,11 @@ jobs:
       - name: R1408 new 2D mob art in real play (chasing/attacking mobs learn a provisional size, same-zone game-name match across shared engine ids, unloaded art not cached) CPU check
         run: node r96/qa/r1408/old-art-cpu-check.cjs
       - name: R1416 mob death uses the new 2D art (R1377 lookOf last drawn new cell, R462 ash death skips old engine art and old Dots death sheet, bosses too) CPU check
-        run: node r96/qa/r1416/death-art-cpu-check.cjs && node r96/qa/r1736/r1736-cpu-check.cjs
+        run: |
+          node r96/qa/r1416/death-art-cpu-check.cjs
+          node r96/qa/r1736/r1736-cpu-check.cjs
+          node r96/qa/r2275/r2275-cpu-check.cjs
+          node r96/qa/r2275/r2275-borrowed-body-cpu-check.cjs
       - name: R1435 2D mob size stays fixed across idle/walk/attack/hit and directions (locked reference, same-mob sharing, per-sheet scale) CPU check
         run: node r96/qa/r1435/r1435-cpu-check.cjs
       - name: R1435 2D mob sheet scale table leaves no mismatched sheet (PIL only)
@@ -1314,7 +1330,7 @@ jobs:
       - name: Check R1526 props moved off walls keep depth at the drawn spot
         run: node r96/qa/r1526/r1526-cpu-check.cjs
       - name: Check R1537 black cliff half, holes in walls behind the hero, prop contact shadows, lone rock sliver
-        run: node r96/qa/r1537/r1537-cpu-check.cjs
+        run: node r96/qa/r1537/r1537-cpu-check.cjs && node r96/qa/r2167/r2167-cpu-check.cjs
       - name: R1556 visual census round 2 CPU check
         run: node r96/qa/r1556/r1556-cpu-check.cjs && python3 r96/qa/r1556/r1556-sheets-check.py
       - name: R1558c EGO small shot size and allied hero effect colours CPU check
@@ -1335,6 +1351,10 @@ jobs:
           node r96/qa/r1788/r1788-form-color-cpu-check.cjs
           node r96/qa/r1788/r1788-once-cpu-check.cjs
           node r96/qa/r1789/r1789-cpu-check.cjs
+          node r96/qa/r2180/r2180-cpu-check.cjs
+          python3 r96/qa/r2180/r2180-asset-check.py
+          node r96/qa/r2180/r2180-apart-cpu-check.cjs
+          node r96/qa/r1689/r1689-cpu-check.cjs
       - name: R1790 mood overlays blend with the scene instead of veiling it CPU check
         run: node r96/qa/r1790/r1790-cpu-check.cjs
       - name: R1725 target name placement always ends (page freeze) CPU check
@@ -1358,7 +1378,7 @@ jobs:
           node r96/qa/r1739/r1739-cpu-check.cjs
           node r96/qa/r2160/r2160-cpu-check.cjs
       - name: Check R1640 boss gimmicks, entry cut-in, phase staging and signature call-outs
-        run: node r96/qa/r1640/r1640-cpu-check.cjs && python3 r96/qa/r1640/sheet-check.py && node r96/qa/r1647/r1647-cpu-check.cjs && python3 r96/qa/r1647/sheet-motion-check.py && node r96/qa/r1650/r1650-cpu-check.cjs && node r96/qa/r2182/r2182-cpu-check.cjs && node r96/qa/r2184/r2184-cpu-check.cjs && node r96/qa/r1652/r1652-cpu-check.cjs && node r96/qa/r1653/r1653-cpu-check.cjs && python3 r96/qa/r1650/read-check.py
+        run: node r96/qa/r1640/r1640-cpu-check.cjs && python3 r96/qa/r1640/sheet-check.py && node r96/qa/r1647/r1647-cpu-check.cjs && python3 r96/qa/r1647/sheet-motion-check.py && node r96/qa/r1650/r1650-cpu-check.cjs && node r96/qa/r2182/r2182-cpu-check.cjs && node r96/qa/r2184/r2184-cpu-check.cjs && node r96/qa/r1652/r1652-cpu-check.cjs && node r96/qa/r1653/r1653-cpu-check.cjs && node r96/qa/r1654/r1654-cpu-check.cjs && node r96/qa/r1655/r1655-cpu-check.cjs && node r96/qa/r1655/r1655-name-scan-check.cjs && python3 r96/qa/r1650/read-check.py
       - name: Check R1643 dream confrontation steps solved by cutting or standing, and their boss staging
         run: node r96/qa/r1640/r1643-cpu-check.cjs && python3 r96/qa/r1640/object-check.py
       - name: Check R1670 region score table and the road-device compass goal
@@ -1372,6 +1392,7 @@ jobs:
           node r96/qa/r1672/r1672-play-check.cjs
           node r96/qa/r1687/r1687-play-check.cjs
           node r96/qa/r1815/r1815-play-check.cjs
+          node r96/qa/r2061/r2061-sync-play-check.cjs
           node r96/qa/r1819/r1819-play-check.cjs
       - name: Check R1674 route devices, arrow and three effects
         run: node r96/qa/r1674/r1674-cpu-check.cjs && python3 r96/qa/r1674/r1674-art-check.py
@@ -1390,7 +1411,7 @@ jobs:
       - name: Check R1720 reduced motion, coop and off gates, and low frame rate attack start
         run: node r96/qa/r1720/r1720-cpu-check.cjs
       - name: Check R1721 guide crosses the portal it walked to when planning was skipped
-        run: node r96/qa/r1721/r1721-cpu-check.cjs
+        run: node r96/qa/r1721/r1721-cpu-check.cjs && node r96/qa/r2169/r2169-cpu-check.cjs
       - name: Check R1722 foes still see and attack a hero standing flush against a wall
         run: |
           node r96/qa/r1722/r1722-cpu-check.cjs
@@ -1433,6 +1454,9 @@ jobs:
           node r96/qa/r1605/r1605-tower-bow-check.cjs
           # R1607 persona 3D body, conducting casts and a cape that hangs from the shoulders
           node r96/qa/r1607/r1607-cpu-check.cjs
+          node r96/qa/r1609/r1609-cpu-check.cjs
+          node r96/qa/r1609/r1609-zero-frame-check.cjs
+          node r96/qa/r1611/r1611-cpu-check.cjs
           node r96/qa/r1607/r1607-body-pick-cpu-check.cjs
           node r96/qa/r1607/r1607-hand-light-cpu-check.cjs
           node r96/qa/r1607/r1607-front-cape-cpu-check.cjs
@@ -1441,6 +1465,8 @@ jobs:
           node r96/qa/r1608/r1608-cpu-check.cjs
           node r96/qa/r1608/r1608-spin-check.cjs
           node r96/qa/r1608/r1608-veil-check.cjs
+          # R2061 EGO 3D 새 몸: 깃털 망토, 한 손 칼 여섯 획, 베는 동안 왼손만 따로 쏘는 협주탄, 각성(F)
+          node r96/qa/r2061/r2061-cpu-check.cjs && node r96/qa/r2061/r2061-blink-cpu-check.cjs && node r96/qa/r2061/r2061-w-cross-cpu-check.cjs && node r96/qa/r2061/r2061-halo-behind-cpu-check.cjs && node r96/qa/r2061/r2061-w-star-cpu-check.cjs && node r96/qa/r2061/r2061-ally-fx-cut-cpu-check.cjs && node r96/qa/r2061/r2061-blink-feather-cpu-check.cjs && node r96/qa/r2061/r2061-blink-smoke-cpu-check.cjs && node r96/qa/r2061/r2061-shot-tint-cpu-check.cjs && node r96/qa/r2061/r2061-light-cpu-check.cjs && node r96/qa/r2061/r2061-rim-cpu-check.cjs && node r96/qa/r2061/r2061-hud-face-cpu-check.cjs
       - name: Check R1580 hwando 3D body walks on its own ankles with the existing footwork (real GLB replay, no extra foot sliding)
         run: node r96/qa/r1580/r1580-walk-check.cjs
       - name: Check R1581-R1585 hwando (body motion on both bodies, hero feet above the ground shadow, wanderer body and joseon sword, whole-body skill moves)
@@ -1454,6 +1480,8 @@ jobs:
           node r96/qa/r1585/r1585-cpu-check.cjs
           # R1586 whole-body moves in the full 3D tower, measured on the real tower code
           printf '%s\n' A B C D E F G H I J K L M N O | xargs -P 4 -I{} node r96/qa/r1586/r1586-cpu-check.cjs {}
+          # R1587 환도 동작과 동작 사이
+          printf '%s\n' A 'B 1/4' 'B 2/4' 'B 3/4' 'B 4/4' C D E F G H I J K L M N O 'P 1/4' 'P 2/4' 'P 3/4' 'P 4/4' | HWANDO_BODY=r1583 xargs -P 4 -I{} sh -c 'node r96/qa/r1587/r1587-cpu-check.cjs {}'
       - name: Check R1590 fallen angel knight new 3D shows by default with the one 2D/3D key, keeps 2D while loading and on slow devices, and hits in sync
         run: node r96/qa/r1590/r1590-cpu-check.cjs
       - name: Check R1591 Balrog new 3D (both story zones, only when the player picked 3D), staggers during boss openings, and hits in sync
@@ -1463,6 +1491,10 @@ jobs:
           node r96/qa/r1950/r1950-cpu-check.cjs
           # R1821 per-part boss tables merge into the same overlay without touching each other
           node r96/qa/r1821/r1821-cpu-check.cjs
+          # R1921 bosses of parts 6-8: same-named ordinary mobs keep their own look, model files match the tables
+          node r96/qa/r1921/r1921-cpu-check.cjs
+          node r96/qa/r1921/strike-floor.cjs
+          node r96/qa/r1921/frame-clip.cjs
           # R1901 rig tables of every new 3D boss model (hit-shake table needs five finite numbers per bone, all 21 clips present)
           node r96/qa/r1901/boss3d-rig-cpu-check.cjs
           node r96/qa/r2001/r2001-cpu-check.cjs
@@ -1473,8 +1505,34 @@ jobs:
           node r96/qa/r2034/r2034-cpu-check.cjs
           node r96/qa/r2036/r2036-cpu-check.cjs
           node r96/qa/r2046/r2046-cpu-check.cjs
+          node r96/qa/r2032/r2032-cpu-check.cjs
+          node r96/qa/r2033/r2033-cpu-check.cjs
+          node r96/qa/r2035/r2035-cpu-check.cjs
+          node r96/qa/r2037/r2037-cpu-check.cjs
+          node r96/qa/r2040/r2040-cpu-check.cjs
+          node r96/qa/r2038/r2038-cpu-check.cjs
+          node r96/qa/r2039/r2039-cpu-check.cjs
+          node r96/qa/r2041/r2041-cpu-check.cjs
+          node r96/qa/r2042/r2042-cpu-check.cjs
           node r96/qa/r1941/r1941-cpu-check.cjs
           node r96/qa/r1942/r1942-cpu-check.cjs
+          node r96/qa/r1794/r1794-cpu-check.cjs
+          node r96/qa/r1797/r1797-cpu-check.cjs
+          node r96/qa/r1798/r1798-cpu-check.cjs
+          node r96/qa/r1800/r1800-cpu-check.cjs
+          node r96/qa/r1969/r1969-cpu-check.cjs
+          node r96/qa/r1972/r1972-cpu-check.cjs
+          node r96/qa/r1977/r1977-cpu-check.cjs
+          node r96/qa/r1978/r1978-cpu-check.cjs
+          node r96/qa/r2026/r2026-cpu-check.cjs
+          node r96/qa/r2022/r2022-cpu-check.cjs
+          node r96/qa/r2049/r2049-cpu-check.cjs
+          node r96/qa/r2048/r2048-cpu-check.cjs
+          node r96/qa/r2047/r2047-cpu-check.cjs
+          node r96/qa/r2045/r2045-cpu-check.cjs
+          node r96/qa/r2043/r2043-cpu-check.cjs
+          # R1945 no piece (flying bills, papers, fists) of the late samong bosses is cut off at the edge of the drawing cell
+          node r96/qa/r1945/r1945-cell-check.cjs
       - name: R1452 mob name-mismatched new 2D art CPU check
         run: node r96/qa/r1452/r1452-cpu-check.cjs
       - name: R1452 batch-1 Dots dedicated 2D art by mob name (black pillar spellcaster, glass wraith, clockwork scavenger, samong bomb-memory hound) CPU check
@@ -1536,7 +1594,7 @@ jobs:
       - name: R1431 infinite tower full-3D boss room (24x24 m layout + engine collision, tower rooms force 3D bosses while survival stays 2D, view-correct effect planes, near fade, cycle scaling, GPU release on floor advance) CPU check
         run: node r96/qa/r1431/r1431-cpu-check.cjs
       - name: R1487 infinite tower full-3D trial (choose quarter view or third-person full 3D on entry; one room + Balrog; camera/wall collision, move/slide collision, hit arcs, boss patterns, enrage, 30% hit cap, view switch sync, FX alpha caps, kill switch) CPU check
-        run: node r96/qa/r1487/r1487-cpu-check.cjs
+        run: node r96/qa/r1487/r1487-cpu-check.cjs && node r96/qa/r1738/r1738-cpu-check.cjs
       - name: R1501 tower full-3D easier (EASE3D boss x.5 hero x2.5 on real damage; tables, normal x1, 6%/s cap, difficulty order and enrage kept) CPU check
         run: node r96/qa/r1501/r1501-cpu-check.cjs
       - name: R1503 tower full-3D motion (hero combo/skill/roll/hurt poses, boss strike sync, slam lift, walk rate) CPU check
@@ -1632,7 +1690,7 @@ jobs:
       - name: R996 bulmyeongwi fog summon still fires in the boss phase after every field mob is gone CPU check
         run: node r96/qa/r996/r996-cpu-check.cjs
       - name: R1008 cinema mode finishes (hero stands up instead of the sanctuary trip, ending windows move on 20 s after the subtitles, normal records unchanged) CPU check
-        run: node r96/qa/r1008/r1008-cpu-check.cjs
+        run: node r96/qa/r1008/r1008-cpu-check.cjs && node r96/qa/r2165/r2165-cpu-check.cjs && node r96/qa/r2166/r2166-cpu-check.cjs
       - name: R1016 golden/silver custom thread dance (manual G explains why it did not fire, manager says what was done, survival keeps the editor closed) CPU check
         run: node r96/qa/r1016/r1016-cpu-check.cjs
       - name: R1023 mobile graphics tier (starts at current public settings, steps up on smooth frames and known memory, steps down on slow frames or heap pressure, unclean exit caps the auto tier) CPU check
@@ -1950,6 +2008,8 @@ jobs:
           node r96/qa/r2069/r2069-cpu-check.cjs
           node r96/qa/r2074/r2074-cpu-check.cjs
           node r96/qa/r2075/r2075-cpu-check.cjs
+          node r96/qa/r2076/r2076-cpu-check.cjs
+          node r96/qa/r2077/r2077-cpu-check.cjs
           node r96/qa/r2073/r2073-cpu-check.cjs
           node r96/qa/r2071/r2071-cpu-check.cjs
           node r96/qa/r2068/r2068-cpu-check.cjs
@@ -1960,6 +2020,18 @@ jobs:
           node r96/qa/r2011/r2011-cpu-check.cjs
           node r96/qa/r2012/r2012-cpu-check.cjs
           node r96/qa/r2025/r2025-cpu-check.cjs
+          node r96/qa/r2007/r2007-cpu-check.cjs
+          node r96/qa/r2013/r2013-cpu-check.cjs
+          node r96/qa/r2024/r2024-cpu-check.cjs
+          node r96/qa/r2277/r2277-cpu-check.cjs
+          node r96/qa/r2282/r2282-cpu-check.cjs
+          node r96/qa/r2283/r2283-cpu-check.cjs
+          node r96/qa/r2284/r2284-cpu-check.cjs
+          node r96/qa/r2195/r2195-cpu-check.cjs
+          node r96/qa/r2194/r2194-cpu-check.cjs
+          node r96/qa/r2197/r2197-cpu-check.cjs
+          node r96/qa/r2196/r2196-cpu-check.cjs
+          node r96/qa/r2193/r2193-cpu-check.cjs
       - name: R1174b persona cut-in Dots CX-0153PC art applied (bust, awake, orbs8, sigil12) CPU check
         run: node r96/qa/r1174/r1174b-dots-cpu-check.cjs
       - name: R1155 EGO and persona own sound effects (numpy-synthesised; basic, Q/W/E/R, ink passives, celestial branches and ticks remapped only in hidden-hero form) CPU check
@@ -2015,6 +2087,7 @@ jobs:
           node r96/qa/r2120/r2120-cpu-check.cjs
           python3 r96/qa/r2120/r2120-tone-check.py
           node r96/qa/r2121/r2121-cpu-check.cjs
+          node r96/qa/r1988/r1988-cpu-check.cjs
       - name: R1091 eyes open on game entry, close on death (horizontal lid line) CPU check
         run: node r96/qa/r1091/r1091-cpu-check.cjs
       - name: R1038 defer hidden boot self-tests until diagnostics open CPU check
@@ -2303,7 +2376,7 @@ jobs:
       - name: R832 region door leaves by map style + Joseon village trees (pine/persimmon) CPU check
         run: node r96/qa/r832/r832-cpu-check.cjs
       - name: R905 pre-boss rally wakes in 2-6 region-specific waves (same total, capped concurrency, no stall) CPU check
-        run: node r96/qa/r905/r905-cpu-check.cjs
+        run: node r96/qa/r905/r905-cpu-check.cjs && node r96/qa/r2181/r2181-cpu-check.cjs
       - name: R830 thin partition walls become solid main walls
         run: node r96/qa/r830-walls/walls-cpu-check.cjs
       - name: R838 indoor doorway shapes differ per map (rooms and furniture unchanged)
@@ -2327,7 +2400,7 @@ jobs:
       - name: R1566 menu open and close never leaves the game check
         run: node r96/qa/r1566/r1566-cpu-check.cjs && node r96/qa/r1730/r1730-cpu-check.cjs
       - name: R1567 thoughtform midboss is summoned check and R1646 easy tier boss health check
-        run: node r96/qa/r1567/r1567-cpu-check.cjs && node r96/qa/r1646/r1646-cpu-check.cjs
+        run: node r96/qa/r1567/r1567-cpu-check.cjs && node r96/qa/r1646/r1646-cpu-check.cjs && node r96/qa/r2100/r2100-cpu-check.cjs && node r96/qa/r2100/r2100-engine-check.cjs && node r96/qa/r2170/r2170-cpu-check.cjs
       - name: R1568 guide retries a refused portal crossing check
         run: node r96/qa/r1568/r1568-cpu-check.cjs
       - name: R1569 survival co-op nest health follows player count check
@@ -2341,7 +2414,10 @@ jobs:
       - name: R1740 이야기 맵 꾸밈(엔딩부터 거꾸로) — 자료·그림·길·끄기(CPU)
         run: node r96/qa/r1740/r1740-cpu-check.cjs
       - name: R1740 서로 거의 같던 이야기 지역마다 다른 지도(CPU)
-        run: node r96/qa/r1740/r1740-plans-cpu-check.cjs
+        run: |
+          node r96/qa/r1740/r1740-plans-cpu-check.cjs
+          node r96/qa/r1742/r1742-ward-gate-cpu-check.cjs
+          node r96/qa/r1742/r1742-defense-guide-check.cjs
       - name: R1740 쉼터 일곱 곳은 저마다 다른 작은 장소(CPU)
         run: node r96/qa/r1740/r1740-rests-cpu-check.cjs
       - name: R1740 특별 진행 지역 일곱 곳은 저마다 다른 장소(CPU)
@@ -2355,7 +2431,9 @@ jobs:
       - name: R1740 카이로노미콘 새 바닥·벽이 옛 회로 벽에 덮이지 않는다(CPU)
         run: node r96/qa/r1740/r1740-kairo-walls-cpu-check.cjs
       - name: R1740 지역마다 제 문(CPU)
-        run: node r96/qa/r1740/r1740-doors-cpu-check.cjs
+        run: |
+          node r96/qa/r1740/r1740-doors-cpu-check.cjs
+          node r96/qa/r1740/r1740-teeth-cpu-check.cjs
       - name: R1740 큰 방 볼거리와 바닥 선 CPU 검사
         run: node r96/qa/r1740/r1740-sights-cpu-check.cjs
       - name: R1740 넓은 방에서도 올가미 대형이 조여 온다(CPU)
@@ -2403,6 +2481,10 @@ jobs:
           node r96/qa/r1700/r2088-small-costs-cpu-check.cjs
           node r96/qa/r1700/r2089-rewrap-cpu-check.cjs
           node r96/qa/r1700/r2090-mob-turns-cpu-check.cjs
+          node r96/qa/r1700/r2091-split-draw-cpu-check.cjs
+          node r96/qa/r1700/r2092-split-plan-cpu-check.cjs
+          node r96/qa/r1700/r2093-rows-quiet-cpu-check.cjs
+          node r96/qa/r1700/r2094-skin-sphere-cpu-check.cjs
       - name: R986 Seoha passive Dots sheets (summon gate SE-07, time-room dial SE-06; falls back to R949 drawings; NaN-safe) CPU check
         run: node r96/qa/r986/r986-cpu-check.cjs
       - name: R995 Seoha passive Dots r2 sheets (time-room wave SE-06 r2, rewind burst SE-05 r2; falls back; NaN-safe) CPU check

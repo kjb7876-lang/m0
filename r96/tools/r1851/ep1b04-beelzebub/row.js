@@ -1,0 +1,1 @@
+ beelzebub:{name:'최고급 호텔의 총주방장 · 탐식의 귀 베엘제붑',zone:'ep1b04',old:'r1315:glutton',glb:'assets/r1590/ep1b04-boss-beelzebub.glb',fit:2.62,size:/009-beelzebub-head-chef|b04-boss/,melee:['atk1','atk2'],cast:'cast',box:6.0,mid:1.3,tight:3.6,max:1536,ash:[2.35,1.05],hold:3.8,gone:'saturate(.95) contrast(1.03)'},
