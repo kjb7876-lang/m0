@@ -138,6 +138,7 @@ function scopeOf(c){const o=c.owner;if(!o)return null;const k=o.kind;
  if(o.r329Shadow||o.r350||o.r434)return null;if(typeof c.key==='string'&&GHOST.test(c.key))return null;
  const id=typeof o.id==='string'?o.id:'',path=typeof c.sourcePath==='string'?c.sourcePath:'',op=typeof o.sourcePath==='string'?o.sourcePath:'';
  const body=!!path&&!FX_DIR.test(path)&&(BODY_PATH.test(path)||bodySeen.has(assetKey(path)));
+ if(path.startsWith('r1119:fx:'))return null;// R2064: Dots 시트는 이미 연지로 그려져 있다. 여기서 또 붉게 올리면(채도 9배까지) 새빨갛게 탄다
  // 페르소나: 기술 그림 경로(이펙트·탄 그림) 또는 페르소나 소유 이펙트
  if(!body&&((c.kind==='image'&&(k==='effect'||k==='projectile')&&(PERSONA.test(path)||PERSONA.test(op)))||(k==='effect'&&id&&PERSONA.test(id))))return 'mono';
  // 히든 영웅 EGO 형상: 그 영웅의 이펙트(적·보스 쪽 신호는 뺀다). 보통 영웅은 손대지 않는다.

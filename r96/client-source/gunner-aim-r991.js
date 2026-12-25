@@ -182,13 +182,15 @@ function wrapShot(){if(typeof makeShot!=='function'||makeShot.r991)return;const 
   try{if(!on()||!solo()||!s?.friendly||s.attackKind9==='skill'||s.storyWER||!Number.isFinite(s.x+s.y+s.vx+s.vy))return s;
    const state=stateOf(player),sw=state.shot;
    let pd=pending?.actor===player?pending:null;
-   if(!pd&&prefs.echo!==false&&sw?.target&&T()-sw.at<=ECHO_WIN&&!(player.skillAnim>0||player.ultimateAnim>0))pd={...sw,echo:true};
+   if(!pd&&prefs.echo!==false&&sw?.target&&T()-sw.at<=ECHO_WIN&&(!(player.skillAnim>0||player.ultimateAnim>0)||s.attackKind9==='basic'&&window.__STORYWORLD_HERO_R1600__?.gunMuzzle?.(sw.target,true)/* R1609: 난사 패시브(R953)나 기술이 겹친 메아리 탄도 3D 총구를 알면 거기서 */))pd={...sw,echo:true};
    if(pd){const pk=pd.pk||pick(pd.a),geo=state.walk,move=geo&&T()-geo.t<=.15&&player.moving!==false;
     const gait=move?walkArtwork(pk,geo):null,k0=gait?geo.k:r143()&&typeof actorHeight==='function'?fin(actorHeight())*standRatio()/SHEET[pk.sheet].body:0;
     if(k0>0&&typeof project==='function'){
-     const t=gait?gait.tip:tip(pk.sheet,0),f=pk.mirror?-1:1,lift=clamp(fin(player.visualLiftPx),0,k0*SHEET[pk.sheet].body*.65),
-      rx=(gait?geo.dx:0)+f*(t[0]-FX)*k0,ry=gait?geo.dy+(t[1]-gait.footY)*k0:(t[1]-FY)*k0-lift,z=typeof zoom==='number'?zoom:1;
+     const t=gait?gait.tip:tip(pk.sheet,0),f=pk.mirror?-1:1,lift=clamp(fin(player.visualLiftPx),0,k0*SHEET[pk.sheet].body*.65),z=typeof zoom==='number'?zoom:1;
+     let rx=(gait?geo.dx:0)+f*(t[0]-FX)*k0,ry=gait?geo.dy+(t[1]-gait.footY)*k0:(t[1]-FY)*k0-lift;
      const tg=pd.target||{x:s.x+s.vx*s.life,y:s.y+s.vy*s.life};if(!Number.isFinite(tg.x+tg.y))return s;
+     // R1609: 새 3D 몸이 서 있으면 2D 그림의 총구표 대신, 이번 획이 쏘는 순간의 3D 총구에서 나간다(값이 없으면 예전 그대로)
+     const body3=window.__STORYWORLD_HERO_R1600__?.gunMuzzle?.(tg,!!pd.echo)||null;if(body3){rx=body3.x;ry=body3.y;}
      stats.shots++;
      let cx=rx,cy=ry;const L=prefs.tail===false?0:bulletLen();
      if(L>0){const q=project(player.x,player.y),e=project(tg.x,tg.y),ex=e.x-q.x-rx,ey=e.y-q.y-ry,d=Math.hypot(ex,ey);if(d>1e-6&&Number.isFinite(d)){cx+=ex/d*L/2;cy+=ey/d*L/2;}}
@@ -197,7 +199,7 @@ function wrapShot(){if(typeof makeShot!=='function'||makeShot.r991)return;const 
       const sp=Math.hypot(s.vx,s.vy),old=Math.atan2(s.vy,s.vx),aimOld=Math.atan2(tg.y-s.y,tg.x-s.x),spread=Math.atan2(Math.sin(old-aimOld),Math.cos(old-aimOld)),
        na=Math.atan2(tg.y-g.y,tg.x-g.x)+spread,dOld=Math.hypot(tg.x-s.x,tg.y-s.y),dNew=Math.hypot(tg.x-g.x,tg.y-g.y);
       if(Number.isFinite(na)&&sp>0){s.x=s.px=g.x;s.y=s.py=g.y;s.vx=Math.cos(na)*sp;s.vy=Math.sin(na)*sp;if(Number.isFinite(s.life))s.life=Math.max(.001,s.life+(dNew-dOld)/sp);
-       s.currentPublicMuzzle={...(s.currentPublicMuzzle||{}),applied:true,r991:{sheet:pk.sheet,mirror:pk.mirror,tip:t,echo:!!pd.echo}};stats.moved++;if(pd.echo)stats.echo=(stats.echo||0)+1;}}}}}catch(e){fail(e);}return s;};
+       s.currentPublicMuzzle={...(s.currentPublicMuzzle||{}),applied:true,r991:{sheet:pk.sheet,mirror:pk.mirror,tip:body3?null:t,echo:!!pd.echo,...(body3?{body3:true}:{})}};stats.moved++;if(pd.echo)stats.echo=(stats.echo||0)+1;if(body3){stats.body3=(stats.body3||0)+1;window.__STORYWORLD_GUNNER_ARMS_R561__?.flash?.();}}}}}}catch(e){fail(e);}return s;};
  w.r991=true;makeShot=w;}
 // Lock each cast to the engine's committed aim. R440 restores its temporary basic-attack animation before this draw pass.
 function casting(){return player.skillAnim>0||player.ultimateAnim>0;}

@@ -1379,6 +1379,7 @@ jobs:
           node r96/qa/r1672/r1672-play-check.cjs
           node r96/qa/r1687/r1687-play-check.cjs
           node r96/qa/r1815/r1815-play-check.cjs
+          node r96/qa/r2061/r2061-sync-play-check.cjs
           node r96/qa/r1819/r1819-play-check.cjs
       - name: Check R1674 route devices, arrow and three effects
         run: node r96/qa/r1674/r1674-cpu-check.cjs && python3 r96/qa/r1674/r1674-art-check.py
@@ -1440,6 +1441,7 @@ jobs:
           node r96/qa/r1605/r1605-tower-bow-check.cjs
           # R1607 persona 3D body, conducting casts and a cape that hangs from the shoulders
           node r96/qa/r1607/r1607-cpu-check.cjs
+          node r96/qa/r1609/r1609-cpu-check.cjs
           node r96/qa/r1607/r1607-body-pick-cpu-check.cjs
           node r96/qa/r1607/r1607-hand-light-cpu-check.cjs
           node r96/qa/r1607/r1607-front-cape-cpu-check.cjs
@@ -1448,6 +1450,8 @@ jobs:
           node r96/qa/r1608/r1608-cpu-check.cjs
           node r96/qa/r1608/r1608-spin-check.cjs
           node r96/qa/r1608/r1608-veil-check.cjs
+          # R2061 EGO 3D 새 몸: 깃털 망토, 한 손 칼 여섯 획, 베는 동안 왼손만 따로 쏘는 협주탄, 각성(F)
+          node r96/qa/r2061/r2061-cpu-check.cjs && node r96/qa/r2061/r2061-blink-cpu-check.cjs && node r96/qa/r2061/r2061-w-cross-cpu-check.cjs && node r96/qa/r2061/r2061-halo-behind-cpu-check.cjs && node r96/qa/r2061/r2061-w-star-cpu-check.cjs && node r96/qa/r2061/r2061-ally-fx-cut-cpu-check.cjs && node r96/qa/r2061/r2061-blink-feather-cpu-check.cjs && node r96/qa/r2061/r2061-blink-smoke-cpu-check.cjs && node r96/qa/r2061/r2061-shot-tint-cpu-check.cjs && node r96/qa/r2061/r2061-light-cpu-check.cjs && node r96/qa/r2061/r2061-rim-cpu-check.cjs && node r96/qa/r2061/r2061-hud-face-cpu-check.cjs
       - name: Check R1580 hwando 3D body walks on its own ankles with the existing footwork (real GLB replay, no extra foot sliding)
         run: node r96/qa/r1580/r1580-walk-check.cjs
       - name: Check R1581-R1585 hwando (body motion on both bodies, hero feet above the ground shadow, wanderer body and joseon sword, whole-body skill moves)

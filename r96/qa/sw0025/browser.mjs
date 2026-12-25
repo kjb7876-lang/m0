@@ -53,7 +53,7 @@ const assets=[];
 page.on('pageerror',e=>report.errors.push(String(e.message).slice(0,300)));
 page.on('request',req=>{const p=new URL(req.url()).pathname;if(/assets\/r(?:1302|1305|1306|1600)\//.test(p))assets.push(p);});
 // R1600(사용자 12-23 "영웅들도맥스로개선"): 몸과 동작을 새로 만든 영웅은 R1306 공격 조각 대신 r1600 모델과 동작 파일을 받는다.
-const REBUILT=new Set(['slayer','seoha','neon','michaela','lauren','hunter','persona']),variantOf=hero=>REBUILT.has(hero)?'r1600':'r1306';
+const REBUILT=new Set(['slayer','seoha','neon','michaela','lauren','hunter','persona','ego','gunner']),variantOf=hero=>REBUILT.has(hero)?'r1600':'r1306';
 try{
  // R1327(사용자 11-26 "영웅은 3d를 기본으로"): 3D 영웅이 기본 켜짐이 됐다 → 이 검사의 '꺼짐이면 미리 받지 않음' 전제를 3D 를 끈 사용자로 명시한다.
   // R1374d(사용자 11-27 "모든 경우 3D, 2D 는 소환·배치만"): 조종 영웅 3D 끄기는 개발 검사 키(storyworld.r1374d.qa2d)로만 된다 → 이 검사의 '꺼짐' 전제를 그 키로 연다.

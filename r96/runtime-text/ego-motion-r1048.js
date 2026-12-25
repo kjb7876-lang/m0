@@ -9,7 +9,7 @@
 //  시트가 아직 없으면(Dots CX-0105E3 모델 대기) 아무것도 그리지 않는다 — 판단 함수만 열어 둔다. 숫자는 모두 유한값으로 묶는다.
 (()=>{'use strict';
 if(window.__STORYWORLD_EGO_MOTION_R1048__)return;
-const REV='R1048-ego-motion-7';
+const REV='R1048-ego-motion-10';
 const RULES=Object.freeze({fade:.1,fadeFast:.05,hitstop:.06,hitstopShare:.15,ghosts:3,ghostGap:.035,turnHold:.15,swingFade:.06,runSpeed:4.2,minRate:.55,maxRate:1.8,
  priority:Object.freeze(['dead','dash','hurt','discard','attack','move','idle'])});
 const DIR8=Object.freeze(['s','se','e','ne','n','nw','w','sw']);
@@ -79,7 +79,7 @@ function createPlayer(sheets){const A=sheets?.actions||{};
 //  모양: {base:'assets/r1048/ego/', ext:'webp', cell:192, bodyPx:146, foot:[96,169], dirs:[…], actions:{idle:{frames,fps,loop,phases?,strideSpeed?},…}}
 //  없으면(지금 — EGO 3D 모델 대기) 아무것도 바꾸지 않는다. 네트워크 요청도 하지 않는다.
 const BODY_ART=/hero_direction|hero-authored|assets\/heroes\/|r91\/walk\/|r93\/idle\/|r119\/heroes\/|r121\/(?:heroes|walk)\/|r128\/gunner\/|r130\/[a-z]+\/|r143\/attack\/|r242\/hwando\/|r283\/hwando\/|r271\/|r196\/hwando\/|r436\/hwando\/|r439\/hwando\/|awakening|r1048\/|^blob:/;
-const stats={frames:0,ghosts:0,fades:0,skipped:0,errors:0,slash:0,feathers:0,bursts:0,halo:0,fallback:0,hidden:0,nested:0};let depth=0,lastR=null;let egoSince=null;let lastError=null,lastInp=null,lastSrc=null,movedAt=-9,on=true,player1=null,lastT=null,lastPos=null,atkMax=0,prevAt=0,castMax=0,prevCast=0,speedS=0,face={x:1,y:1};
+const stats={frames:0,ghosts:0,fades:0,skipped:0,errors:0,slash:0,feathers:0,leaps:0,bursts:0,halo:0,fallback:0,hidden:0,nested:0};let depth=0,lastR=null;let egoSince=null;let lastError=null,lastInp=null,lastSrc=null,movedAt=-9,on=true,player1=null,lastT=null,lastPos=null,atkMax=0,prevAt=0,castMax=0,prevCast=0,speedS=0,face={x:1,y:1};
 try{const v=JSON.parse(localStorage.getItem('storyworld.r1048.motion')||'{}');if(v&&v.on===false)on=false;}catch(_){}
 const sheets=()=>{const s=window.__STORYWORLD_EGO_MOTION_R1048_SHEETS__;return s&&s.actions&&fin(+s.cell)&&+s.cell>0?s:null;};
 const egoOn=()=>{try{const E=window.__STORYWORLD_EGO_SOVEREIGN_R1046__;return !!E&&(E.formActive?.()||E.inspect?.().rc151===true);}catch(_){return false;}};
@@ -117,13 +117,27 @@ const FX=Object.freeze({slash:Object.freeze({path:'assets/r1048/fx/ego_slash.web
  map:Object.freeze({3:0,4:1,5:2,6:2,7:3,8:3,9:4,10:4})}),
  // 깃 버스트(CX-0110EG ego_feathers gem_r1 → Claude 개선: 검정 배경을 밝기 알파로, 512칸 8장, 끝 칸 완전 투명). 관측 폐기 '방출' 첫 칸과 EGO 형상이 켜질 때 한 번 터진다.
  feathers:Object.freeze({path:'assets/r1048/fx/ego_feathers.webp',cell:256,frames:8,size:2.4,lift:.5,alpha:.9,fps:16}),
+ // R2063 점멸 깃(같은 시트): 새 3D 몸이 점멸하면 떠난 자리에서 한 번, 닿은 자리에서 조금 뒤 한 번 흩어진다. 엔진의 점멸 잔상은 환도 그림이라 R1100 이 걷어 내 EGO 는 어디서 어디로 갔는지 표시가 없었다.
+ //  near 칸보다 가까우면(벽에 막힘) 한 번만, far 칸보다 멀면 맵 이동이라 없음.
+ leap:Object.freeze({size:2.2,alpha:.6,toSize:1.9,toAlpha:.5,delay:.07,near:1.2,far:6}),
  // 등 뒤 광륜(CX-0110EG ego_halo gem_r3 → Claude 개선: 고리는 8칸 중심 맞춘 중간값, 빛살은 칸마다 3.75° 돌림·코사인 맥동 → 8→1 이음 없음). 늘 켜짐, 은은하게.
  //  등을 보일 때(n·ne·nw)는 광륜이 몸 앞(화면 쪽)에 오므로 몸 위에 더 옅게, 나머지는 몸 뒤에.
  halo:Object.freeze({path:'assets/r1048/fx/ego_halo.webp',cell:256,frames:8,size:.9,lift:.8,alpha:.85,alphaFront:.5,fps:8})});
+// R2061: 새 3D 몸(R1600)은 깊이 숙이고 내디딘다. 광륜을 키의 .8 자리에 박아 두면 머리 밖에 빈 고리로 떠 보였다 → 그 몸의 목덜미(want: 발밑에서 본 화면 자리, 키 단위)를 조금 늦게 따라간다. 그 몸이 없으면 예전 자리 그대로.
+const HALO_RATE=22,haloAt={};
+function haloSpot(s,want,t){const w=want&&fin(want.x)&&fin(want.y)?want:null,x=w?w.x:0,y=w?w.y:-FX.halo.lift,dt=t-s.t;
+ if(!w||!(dt>=0&&dt<.25)||!fin(s.x)||!fin(s.y)){s.x=x;s.y=y;}else{const k=1-Math.exp(-dt*HALO_RATE);s.x+=(x-s.x)*k;s.y+=(y-s.y)*k;}
+ s.t=t;return s;}
+function nape(h){try{const R=window.__STORYWORLD_HERO_R1600__,q=R?.ownHero?.('ego')?R.nape():null;return q&&h>0?{x:q.x/h,y:q.y/h}:null;}catch(_){return null;}}
 function haloFrame(t){const F=FX.halo;if(!fin(t))return 0;return ((Math.floor(t*F.fps)%F.frames)+F.frames)%F.frames;}
 // 깃 버스트 칸: 시작 시각 t0 에서 fps 로 8칸, 그 뒤엔 없음(-1)
 function burstFrame(t0,t){const F=FX.feathers;if(!fin(t0)||!fin(t)||t<t0)return -1;const k=Math.floor((t-t0)*F.fps);return k<F.frames?k:-1;}
 let burstT0=NaN,burstDiscard=false,wasEgo=false,allyAt=NaN;
+// 점멸을 읽는다: 재사용 시간(blinkCD)이 차오른 장면에 자리가 뛰었으면 그 앞 장면의 자리가 떠난 자리다. 영웅 물체마다 따로 기억한다(멀티의 다른 영웅과 섞이지 않게)
+const seats=new WeakMap();
+function leapOf(p,t){let s=seats.get(p);if(!s)seats.set(p,s={});const cd=+p.blinkCD,d=Math.hypot(p.x-s.x,p.y-s.y);
+ if(cd-s.cd>.05&&t-s.at<.3/* 바로 앞 장면에도 EGO 로 서 있었을 때만 */&&d<=FX.leap.far)s.leap={t,from:{x:s.x,y:s.y},to:d>=FX.leap.near?{x:p.x,y:p.y}:null};
+ s.x=p.x;s.y=p.y;s.cd=cd;s.at=t;return s.leap||null;}
 function slashFrame(clip,frame,basic){if(clip!=='attack'||!basic)return -1;const k=FX.slash.map[frame|0];return Number.isInteger(k)?k:-1;}
 function placeFx(spec,frame,cx,cy,flip){const im=img(spec.path);if(!im)return null;const c=spec.cell,h=(typeof actorHeight==='function'?actorHeight():66)*spec.size;
  if(!fin(cx)||!fin(cy)||!fin(h)||h<=0)return null;const L=cx-h/2,R=cx+h/2,T=cy-h/2,B=cy+h/2;
@@ -155,7 +169,7 @@ function paint(rec,st){const sh=sheets(),p=typeof player==='object'?player:null;
   if(main)stats.fallback++;}
  if(!main){const t0=now();if(egoSince==null)egoSince=t0;if(t0-egoSince<HIDE_MAX&&t0>=egoSince){best.style={...(best.style||{}),globalAlpha:0};stats.hidden++;}stats.skipped++;return;}
  lastSrc=main.sourcePath+'#'+r.frame;
- const before=best.image,alpha=+best.style?.globalAlpha||1;Object.assign(best,main);
+ const before=best.image,alpha=+best.style?.globalAlpha||1;Object.assign(best,main);if(!nested&&p.r720Ally!==true)best.r1048own=true;/* R2061: 조종 영웅 자신의 몸(아래 섞는 옛 칸·잔상도 물려받음). 점멸로 미끄러지는 동안 R1336 이 '뒤에 선 소환 영웅'으로 잘못 보지 않게 */
  for(let i=rec.commands.length-1;i>=st;i--){const c=rec.commands[i];if(c!==best&&c.kind==='image'&&c.owner?.kind==='hero'&&!c.r1048&&c.image===before)rec.commands.splice(i,1);}
  const extra=[];
  if(r.fade){const f=place(sh,r.fade.clip,r.fade.dir,r.fade.frame,fx,fy);if(f){extra.push({...best,...f,key:best.key+':r1048f',style:{...best.style,globalAlpha:alpha*r.fade.alpha}});stats.fades++;}}
@@ -164,8 +178,11 @@ function paint(rec,st){const sh=sheets(),p=typeof player==='object'?player:null;
  const sf=slashFrame(r.clip,r.frame,lastInp?.basic);if(sf>=0){const ah=(typeof actorHeight==='function'?actorHeight():66),sx=(+face.x||0)-(+face.y||0),sgn=sx>0?1:-1,f=placeFx(FX.slash,sf,fx+sgn*ah*FX.slash.ahead,fy-ah*FX.slash.lift,sx>0);
   if(f){const at=rec.commands.indexOf(best),S2=FX.slash,cmd=k=>({...best,...f,owner:fxOwner(best.owner),key:best.key+':r1048s'+k,style:{...best.style,globalAlpha:alpha*(k?S2.core:S2.alpha),globalCompositeOperation:'lighter'}});
    rec.commands.splice(at+1,0,cmd(0),...(S2.coreFrames.includes(sf)?[cmd(1)]:[]));stats.slash++;}}
- try{const t=now(),ah0=(typeof actorHeight==='function'?actorHeight():66),back=r.dir==='n'||r.dir==='ne'||r.dir==='nw',H=FX.halo,hf=placeFx(H,haloFrame(t),fx,fy-ah0*H.lift,false);
+ try{const t=now(),ah0=(typeof actorHeight==='function'?actorHeight():66),H=FX.halo,own=!nested&&p.r720Ally!==true,neck=own?nape(ah0):null,/* R2062: 새 3D 몸은 늘 광륜을 등진다. 앞에 겹치면 검은 두건이 회색으로 뜨고, W 로 도는 동안엔 2D 방향만 위로 돌아 얼굴을 덮었다 */back=!neck&&(r.dir==='n'||r.dir==='ne'||r.dir==='nw'),hs=haloSpot(own?haloAt:{},neck,t),hf=placeFx(H,haloFrame(t),fx+hs.x*ah0,fy+hs.y*ah0,false);
   if(hf){const at=rec.commands.indexOf(best);rec.commands.splice(back?at+1:at,0,{...best,...hf,owner:fxOwner(best.owner),key:best.key+':r1048h',style:{...best.style,globalAlpha:alpha*(back?H.alphaFront:H.alpha),globalCompositeOperation:'lighter'}});stats.halo++;}
+  const lp=own?leapOf(p,t):null;if(lp&&neck){const L=FX.leap,F=FX.feathers,put=(q,t0,size,a,k)=>{const i=q?burstFrame(t0,t):-1;if(i<0)return;const g=project(q.x,q.y),f=placeFx({...F,size},i,g.x,g.y-ah0*F.lift,false);
+    if(f){rec.commands.splice(rec.commands.indexOf(best),0,{...best,...f,owner:{...fxOwner(best.owner),groundAligned:true},key:best.key+':r1048l'+k,style:{...best.style,globalAlpha:alpha*a,globalCompositeOperation:'source-over'}});stats.leaps++;}};
+   put(lp.from,lp.t,L.size,L.alpha,0);put(lp.to,lp.t+L.delay,L.toSize,L.toAlpha,1);}
   if(!nested){if(r.clip==='discard'&&r.frame>=9&&!burstDiscard){burstDiscard=true;burstT0=t;stats.bursts++;}if(r.clip!=='discard')burstDiscard=false;}
   const bf=nested?-1:burstFrame(burstT0,t);if(bf>=0){const ah=(typeof actorHeight==='function'?actorHeight():66),f=placeFx(FX.feathers,bf,fx,fy-ah*FX.feathers.lift,false);
    if(f){const at=rec.commands.indexOf(best);rec.commands.splice(at+1,0,{...best,...f,owner:fxOwner(best.owner),key:best.key+':r1048b',style:{...best.style,globalAlpha:alpha*FX.feathers.alpha,globalCompositeOperation:'lighter'}});stats.feathers++;}}}catch(e){stats.errors++;lastError=String(e?.message||e);}
@@ -181,7 +198,7 @@ if(typeof drawHero==='function'){const base=drawHero;drawHero=function(...a){con
   if(player?.r720Ally===true){if(eg){if(!seen){burstT0=t;stats.bursts++;egoSince=t;}allyAt=t;}}
   else{if(eg&&!wasEgo){burstT0=t;stats.bursts++;egoSince=t;}if(!eg&&!seen)egoSince=null;wasEgo=eg;}
   if(on&&st>=0&&eg&&sheets())paint(rec,st);}catch(e){stats.errors++;lastError=String(e?.message||e);}finally{depth--;}return r;};}
-window.__STORYWORLD_EGO_MOTION_R1048__=Object.freeze({revision:REV,RULES,FX,bodyArt,slashFrame,burstFrame,haloFrame,DIR8,dir8,pickState,clipOf,attackFrame,strideRate,createPlayer,
+window.__STORYWORLD_EGO_MOTION_R1048__=Object.freeze({revision:REV,RULES,FX,bodyArt,slashFrame,burstFrame,haloFrame,haloSpot,DIR8,dir8,pickState,clipOf,attackFrame,strideRate,createPlayer,
  ready:()=>!!sheets(),set:v=>{on=v!==false;try{localStorage.setItem('storyworld.r1048.motion',JSON.stringify({on}));}catch(_){}return on;},
  inspect:()=>({revision:REV,on,ready:!!sheets(),ego:egoOn(),stats:{...stats},lastError,lastSrc,input:lastInp,state:player1?.state||null})});
 })();

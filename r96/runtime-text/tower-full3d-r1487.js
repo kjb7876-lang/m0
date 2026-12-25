@@ -556,16 +556,18 @@ const FX_CAP=60;
 function spawnFx(key,opt){const e=R.tex.get(key);if(!e||!e.tex||!R.scene)return null;const T=R.T;if(R.fx.length>=FX_CAP)releaseFx(R.fx.shift());
  const tex=e.tex.clone();tex.needsUpdate=true;const def=e.def;if(def){const rows=Math.ceil(def.n/def.cols);tex.repeat.set(1/def.cols,1/rows);}
  const mat=new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,side:T.DoubleSide,fog:false,blending:(opt.add!=null?opt.add:def&&def.add)?T.AdditiveBlending:T.NormalBlending});
- if(opt.color!=null)mat.color.setHex(opt.color);if(def&&def.r1511&&opt.use!=='ground'){mat.depthTest=false;}/* R1511: 영웅 앞 휘두름·뻗는 띠는 3인칭 뒤 시점에서 영웅 몸 뒤에 있어 몸에 가려졌음 → 깊이 검사 끔(짧게 사는 판만, 바닥 판은 그대로) */stats.fx[key]=(stats.fx[key]||0)+1;const m=new T.Mesh(R.fxGeo,mat);m.renderOrder=opt.use==='ground'?1:3;m.frustumCulled=false;R.scene.add(m);
+ if(opt.color!=null)mat.color.setHex(opt.color);if(def&&def.r1511&&opt.use!=='ground'&&!opt.depth){mat.depthTest=false;}/* R1511: 영웅 앞 휘두름·뻗는 띠는 3인칭 뒤 시점에서 영웅 몸 뒤에 있어 몸에 가려졌음 → 깊이 검사 끔(짧게 사는 판만, 바닥 판은 그대로) */stats.fx[key]=(stats.fx[key]||0)+1;const m=new T.Mesh(R.fxGeo,mat);m.renderOrder=opt.use==='ground'?1:3;m.frustumCulled=false;R.scene.add(m);
  const f=Object.assign({key,def,mesh:m,tex,t0:R.t,use:'air',role:def?def.role:'air',size:def?def.size:1.5,dur:def?(def.dur||0):.3,x:0,y:1,z:0,yaw:0,grow:0,base:def?def.base:.9,id:R.fxN=(R.fxN|0)+1},opt);if(f.use!=='ground'&&f.use!=='shot')f.y+=groundAt(f.x,f.z);R.fx.push(f);return f;}
 function releaseFx(f,all){if(!f||f.dead)return;f.dead=true;try{R.scene&&R.scene.remove(f.mesh);f.mesh.material.dispose();f.tex.dispose();}catch(e){fail(e);}if(!all){const i=R.fx.indexOf(f);if(i>=0)R.fx.splice(i,1);}}
 // R1511: 영웅 동작(a·q·w·e·r·ego·hit·rainHit) → 표의 프레임 시트 판들. 하나라도 나오면 그 수(0 이면 부른 쪽이 옛 그림으로).
 function hfPlanNow(){const P=R.hfPure,H=R.H;if(!P||!H)return null;const k=R.heroId+'|'+H.kind;if(R.hfKey!==k){R.hfKey=k;R.hfPlan=G(()=>P.plan(R.heroId,H.kind),null);}return R.hfPlan;}
-function hfx(act,o){const P=hfPlanNow(),L=P&&P[act];if(!L)return 0;o=o||{};const H=R.H,yaw=fin(o.yaw)?o.yaw:H.yaw,fx=-Math.sin(yaw),fz2=-Math.cos(yaw);let n=0;
- for(const p of L){const key='x:'+p.sheet,e=R.tex.get(key);if(!e||!e.tex)continue;const d=e.def,sz=p.size*(o.k||1),ax=d.ax||1;let x=fin(o.x)?o.x:H.x,z=fin(o.z)?o.z:H.z;const y=fin(o.y)?o.y:p.y;const ya=yaw+(p.yawOff||0)*D2R,dx=-Math.sin(ya),dz=-Math.cos(ya);
+// R1609: 새 몸이 든 총의 총구(높이는 발바닥에서). 총이 없거나 예전 몸이면 null
+function muzzle(){return G(()=>HM().muzzle(R.hero3d),null);}
+function hfx(act,o){const P=hfPlanNow(),L=P&&P[act];if(!L)return 0;o=o||{};const H=R.H,yaw=fin(o.yaw)?o.yaw:H.yaw,fx=-Math.sin(yaw),fz2=-Math.cos(yaw),mz=L.some(p=>p.muz)?muzzle():null;let n=0;
+ for(const p of L){const key='x:'+p.sheet,e=R.tex.get(key);if(!e||!e.tex)continue;const d=e.def,sz=p.size*(o.k||1),ax=d.ax||1;let x=fin(o.x)?o.x:H.x,z=fin(o.z)?o.z:H.z;let y=fin(o.y)?o.y:p.y;const ya=yaw+(p.yawOff||0)*D2R,dx=-Math.sin(ya),dz=-Math.cos(ya);
   if(p.tgt&&!fin(o.x)){const B=R.B;if(B&&!B.dead&&Math.hypot(B.x-H.x,B.z-H.z)<14){const k=Math.max(0,Math.hypot(B.x-H.x,B.z-H.z)-SIZE.bossR*B.scale*.6),L2=Math.hypot(B.x-H.x,B.z-H.z)||1;x=H.x+(B.x-H.x)/L2*k;z=H.z+(B.z-H.z)/L2*k;}else{x+=fx*2.6;z+=fz2*2.6;}/* 목표 자리 = 보스 몸 앞(영웅 쪽) */}else 
-  if(p.aim&&!fin(o.x)){const t=aimPoint();x=t.x;z=t.z;}else if(p.use==='axial'){const off=p.at+sz*ax*.36;/* 띠 왼쪽 14% 가 기준점(R292 origin 48~60/384) */x+=dx*off;z+=dz*off;if(p.side){x+=dz*p.side;z-=dx*p.side;}/* 옆 비낌: 보스가 카메라 줄 위에 있어도 앞으로 뻗는 띠가 납작해지지 않게 */}else if(p.at){x+=dx*p.at;z+=dz*p.at;}
-  const q={use:p.use,role:p.role,base:p.base,size:sz,ax,x,y,z,dur:d.dur,grow:p.grow||0,color:p.color,add:p.add,dx,dz,mirror:!!o.mirror,tilt:o.tilt||0,roll:o.roll||0,loop:!!p.loop,st:p.start,spin:p.use==='ground'?-yaw:0,alphaMul:o.alphaMul};
+  if(p.aim&&!fin(o.x)){const t=aimPoint();x=t.x;z=t.z;}else if(p.use==='axial'){const m=p.muz?mz:null,c=R.hfPure.lay(p,sz,ax,{x,z},dx,dz,m);x=c.x;z=c.z;if(m)y=m.y+groundAt(H.x,H.z)-groundAt(x,z);/* R1609: 총에서 뻗는 띠는 총구 높이에서 */}else if(p.muz&&mz){x=mz.x;z=mz.z;y=mz.y+groundAt(H.x,H.z)-groundAt(x,z);}else if(p.at){x+=dx*p.at;z+=dz*p.at;}
+  const q={use:p.use,depth:!!p.depth,role:p.role,base:p.base,size:sz,ax,x,y,z,dur:d.dur,grow:p.grow||0,color:p.color,add:p.add,dx,dz,mirror:!!o.mirror,tilt:o.tilt||0,roll:o.roll||0,loop:!!p.loop,st:p.start,spin:p.use==='ground'?-yaw:0,alphaMul:o.alphaMul};
   /* 먹 그림자: 같은 칸을 먹색·일반 합성으로 조금 크게 밑에 — 밝은 바닥·가산 합성에서도 흰 획이 읽히게(환도 먹+흰) */if(p.ink){const g=spawnFx(key,Object.assign({},q,{color:0x15111c,add:false,base:p.base*.55,size:sz*1.05}));if(g)g.mesh.renderOrder=p.use==='ground'?1:4;}
   const f=spawnFx(key,q);if(f){n++;if(p.use!=='ground')f.mesh.renderOrder=5;}}
  if(n){stats.hfx=stats.hfx||{};stats.hfx[act]=(stats.hfx[act]||0)+1;}return n;}
@@ -765,11 +767,13 @@ function shoot(dmg,spread,o){o=o||{};const H=R.H,cam=R.cam,f=aimDir();const ox=H
  const cp=cam.position,far={x:cp.x+f.x*30,y:cp.y+f.y*30,z:cp.z+f.z*30},hit=camCollide({x:cp.x,y:cp.y,z:cp.z},far,aimBoxes(),{margin:0,min:0,ceil:9});const tp=hit.pos;
  let dx=tp.x-ox,dy=tp.y-oy,dz=tp.z-oz;const yaw0=Math.atan2(dx,dz)+(spread||0)*D2R;const hl=Math.hypot(dx,dz);dx=Math.sin(yaw0)*hl;dz=Math.cos(yaw0)*hl;const L=Math.hypot(dx,dy,dz)||1,sp=o.speed||24;
  const s={hero:true,x:ox,y:oy,z:oz,vx:dx/L*sp,vy:dy/L*sp,vz:dz/L*sp,life:1.4,dmg,r:.25};const sp0=G(()=>hfPlanNow().shot[0],null),sk=sp0&&R.tex.get('x:'+sp0.sheet)?'x:'+sp0.sheet:null;/* R1511: 탄 = 영웅 궤적 시트 반복(진행 방향 판) */
- s.fx=sk?spawnFx(sk,{use:'shot',role:'air',x:ox,y:oy,z:oz,size:sp0.size*(o.size?o.size/.9:1),ax:R.tex.get(sk).def.ax||1,until:Infinity,base:sp0.base,loop:true,color:sp0.color,vx:s.vx,vy:s.vy,vz:s.vz}):spawnFx(o.key||'hs',{use:'shot',role:'air',x:ox,y:oy,z:oz,size:o.size||.9,ax:1.6,until:Infinity,base:.95,vx:s.vx,vy:s.vy,vz:s.vz});R.shots.push(s);}
+ s.fx=sk?spawnFx(sk,{use:'shot',role:'air',x:ox,y:oy,z:oz,size:sp0.size*(o.size?o.size/.9:1),ax:R.tex.get(sk).def.ax||1,until:Infinity,base:sp0.base,loop:true,color:sp0.color,vx:s.vx,vy:s.vy,vz:s.vz}):spawnFx(o.key||'hs',{use:'shot',role:'air',x:ox,y:oy,z:oz,size:o.size||.9,ax:1.6,until:Infinity,base:.95,vx:s.vx,vy:s.vy,vz:s.vz});
+ const mz=s.fx&&muzzle();if(mz){const l=s.fx.size*(s.fx.ax||1)*.36/sp;/* R1609: 판정이 쓰는 탄의 자리는 그대로, 그림만 총구에서 시작해 .14초 동안 제자리로 모인다 */s.off=[mz.x+s.vx*l-ox,mz.y+groundAt(H.x,H.z)+s.vy*l-oy,mz.z+s.vz*l-oz];showShot(s);}R.shots.push(s);}
+function showShot(s){const k=s.off?clamp(1-(1.4-s.life)/.14,0,1):0,o=s.off,f=s.fx;f.x=s.x+(k?o[0]*k:0);f.y=s.y+(k?o[1]*k:0);f.z=s.z+(k?o[2]*k:0);}
 function heroSkill(){const H=R.H,B=R.B;play(R.hero3d,'attack',{once:true,restart:true,speed:1.3});MO().ev(R.hero3d,H.kind==='melee'?'q':'fan',{t:R.t,kind:H.kind});H.atkT=0;H.hitDone=true;
  if(H.kind==='melee'){if(!hfx('q'))spawnFx('hq',{use:'air',role:'air',x:H.x-Math.sin(H.yaw)*1.8,y:1.3,z:H.z-Math.cos(H.yaw)*1.8,size:3.2,dur:.45,grow:.3,fade:true,base:.95});R.shake=.12;
   if(!B.dead&&inArc(H.x,H.z,H.yaw,4.2,150,B.x,B.z,SIZE.bossR*B.scale))hurtBoss(HERO_DMG.skill,.08);}
- else{for(const a of [-6,0,6])shoot(HERO_DMG.skill/3,a);if(!hfx('q'))spawnFx('hq',{use:'air',role:'air',x:H.x-Math.sin(H.yaw)*.8,y:1.3,z:H.z-Math.cos(H.yaw)*.8,size:1.8,dur:.3,fade:true});}}
+ else{for(const a of [-6,0,6])shoot(HERO_DMG.skill/3,a);hfx('flash');if(!hfx('q'))spawnFx('hq',{use:'air',role:'air',x:H.x-Math.sin(H.yaw)*.8,y:1.3,z:H.z-Math.cos(H.yaw)*.8,size:1.8,dur:.3,fade:true});}}
 // ── R1496 공명 방어·W/E/R/F 기술·난이도 ──
 /* R1505 SWB-001: 끝난(비활성) 무한생존 세션 난이도가 스토리 탑에 새지 않게 — 생존 중일 때만 생존 난이도 */
 function diffName(){return G(()=>{const ss=window.__STORYWORLD_SURVIVAL_R600__.wings.S();return ss&&ss.active?ss.diff:null;},null)||G(()=>room.difficultyR63,null)||'normal';}
@@ -794,7 +798,7 @@ function castSkill(k,S){const H=R.H,B=R.B,fx=Math.sin(H.yaw),fz2=Math.cos(H.yaw)
  if(S.pierce){shoot(S.dmg,0,{size:1.6,speed:34,key:S.fx});return;}
  if(S.fan){for(let i=0;i<S.fan;i++)shoot(S.dmg/S.fan,(i-(S.fan-1)/2)*7);return;}
  if(S.rain){const t=aimPoint();for(let i=0;i<5;i++){const a=i*1.2566,rr=i?1.4:0;R.meteors.push({hero:true,x:t.x+Math.cos(a)*rr,z:t.z+Math.sin(a)*rr,r:1.6,t:.45+i*.12,dmg:S.dmg/5});}}}
-function strikeFx(k,S){const H=R.H,def=k==='ego'?NG_FX.ego:NG_FX[H.kind][k];if(hfx(k))return;/* R1511: 프레임 시트가 있으면 nightglass 절차 이펙트 대신 */if(def&&ngCast(def,k))return;
+function strikeFx(k,S){const H=R.H,def=k==='ego'?NG_FX.ego:NG_FX[H.kind][k];if(k==='w'||k==='e')hfx('flash');if(hfx(k))return;/* R1511: 프레임 시트가 있으면 nightglass 절차 이펙트 대신 */if(def&&ngCast(def,k))return;
  const f={x:-Math.sin(H.yaw),z:-Math.cos(H.yaw)};spawnFx(S.fx,{use:k==='r'?'ground':'air',role:'air',x:H.x+f.x*1.6,y:1.2,z:H.z+f.z*1.6,size:k==='ego'?4:3,dur:.5,grow:.3,fade:true,base:.9});}
 function loadNg(T){if(window.__NIGHTGLASS_AFTERSTRIKE__||R.ngLoading||!doc||!T)return;R.ngLoading=true;try{window.__R1496_THREE__=T;const sc=doc.createElement('script');sc.src='nightglass-afterstrike-r1496.js';sc.async=true;
  sc.onload=()=>{stats.ng=window.__NIGHTGLASS_AFTERSTRIKE__?'ready':'empty';};sc.onerror=()=>{stats.ng='fail';};(doc.head||doc.documentElement).appendChild(sc);}catch(e){fail(e);stats.ng='fail';}}
@@ -852,7 +856,7 @@ function shotsStep(dt){const H=R.H,B=R.B;for(let i=R.shots.length-1;i>=0;i--){co
   s.x=wall.pos.x;s.y=Math.max(0,wall.pos.y);s.z=wall.pos.z;
   if(!end&&s.hero&&!B.dead){if(Math.hypot(s.x-B.x,s.z-B.z)<SIZE.bossR*B.scale+s.r&&s.y<SIZE.boss*B.scale){hurtBoss(s.dmg,.03);end=true;}}
   if(!end&&!s.hero&&!H.dead){if(Math.hypot(s.x-H.x,s.z-H.z)<SIZE.heroR+s.r*.5&&s.y<SIZE.hero+.2){if(hurtHero(BOSS_DMG.thorn)||H.iframe>0){end=true;}}}
-  if(s.fx){s.fx.x=s.x;s.fx.y=s.y;s.fx.z=s.z;}
+  if(s.fx)showShot(s);
   if(end){if(s.fx){s.fx.until=R.t;}if(!s.hero&&R.tex.get('E05'))spawnFx('E05',{use:'air',role:'hit',x:s.x,y:Math.max(.4,s.y),z:s.z,size:2.2});R.shots.splice(i,1);}}}
 function meteorStep(dt){const H=R.H;for(let i=R.meteors.length-1;i>=0;i--){const m=R.meteors[i];if(m.gone){if(m.ring)m.ring.until=R.t;R.meteors.splice(i,1);continue;}m.t-=dt;if(m.t>0)continue;
   if(m.hero){const B=R.B;if(!hfx('rainHit',{x:m.x,z:m.z}))spawnFx('E05',{use:'ground',x:m.x,z:m.z,size:m.r*2});R.shake=Math.max(R.shake,.08);if(!B.dead&&Math.hypot(B.x-m.x,B.z-m.z)<=m.r+SIZE.bossR*B.scale)hurtBoss(m.dmg,.04);R.meteors.splice(i,1);continue;}

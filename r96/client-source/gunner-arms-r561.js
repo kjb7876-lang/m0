@@ -50,7 +50,7 @@ const GS={beam:{path:'assets/r561/gunner-q-beam.webp',cw:512,ch:128,cols:6,frame
  blast:{path:'assets/r561/gunner-r-blast.webp',cw:256,ch:256,cols:6,frames:24,piv:[128,247],hit:4,vis:200},
  tracer:{path:'assets/r561/gunner-w-tracer.webp',cw:512,ch:128,cols:6,frames:24,piv:[0,64],vis:14},
  wimpact:{path:'assets/r561/gunner-w-impact.webp',cw:256,ch:256,cols:6,frames:24,piv:[146,136],vis:200},
- rifle:{path:'assets/r561/gunner-e-rifle.webp',cw:256,ch:256,cols:6,frames:24,piv:[35,139],vis:165},
+ rifle:{path:'assets/r561/gunner-e-rifle.webp',cw:256,ch:256,cols:6,frames:24,piv:[35,154]/* 쓰는 0~3칸의 총열 줄 높이(칸마다 잰 알파 중심 153.9). 예전 139 는 네 줄의 평균이라 섬광이 총열 아래에 떴다 */,vis:165},
  wmuzzle:{path:'assets/r561/gunner-w-muzzle.webp',cw:256,ch:256,cols:6,frames:24,piv:[65,136],hit:1,vis:130},
  casing:{path:'assets/r561/gunner-e-casings.webp',cw:256,ch:256,cols:6,frames:16,piv:[128,200],vis:24},
  /* R1350c: Dots SW-R1352-D06 회상광선포(256 칸, +X) — 색만 기억사수 파랑(색상 .62, 밝기·채도·알파 그대로)으로. 몸통 12칸 반복(양끝 이음), 섬광 8·끝 12 은 마지막 칸 투명. vis = 몸통 보이는 굵기(64px) */
@@ -201,15 +201,17 @@ function hook3(){const r=three();if(!r)return;const g=gunGroup(r);
   r.scene.onBeforeRender=function(...a){try{applyYaw(r);}catch(e){fail(e);}return prev?prev.apply(this,a):undefined;};}
  if(g){const mount=g.getObjectByName('r1313-gunner-weapon');if(mount)mount.traverse(o=>{if(!o.isMesh||g3.meshes.has(o))return;g3.meshes.add(o);const prev=o.onBeforeRender;o.onBeforeRender=function(...a){try{if(g3.want||g3.release)grab(r,g);}catch(e){fail(e);}return prev?prev.apply(this,a):undefined;};});}}
 function applyYaw(r){const g=gunGroup(r);if(!g||!g.visible||g3.yaw==null)return;
- if(g3.release&&!g3.want){/* 광선이 끝나면 R1302·R1314 가 쓰려던 방향(ext)으로 부드럽게 돌려준다 */const ext=Number.isFinite(g3.ext)?g3.ext:g3.yaw,now=performance.now()/1000,dt=g3.relAt==null?0:Math.min(.1,now-g3.relAt);g3.relAt=now;const d=wrapA(ext-g3.yaw);
+ if(g3.release&&!g3.want){/* 광선이 끝나면 R1302·R1314 가 쓰려던 방향(ext)으로 부드럽게 돌려준다 */const ext=Number.isFinite(g3.goal)?g3.goal/* 새 3D 몸놀림이 보려는 쪽(R1609) */:Number.isFinite(g3.ext)?g3.ext:g3.yaw,now=performance.now()/1000,dt=g3.relAt==null?0:Math.min(.1,now-g3.relAt);g3.relAt=now;const d=wrapA(ext-g3.yaw);
   if(Math.abs(d)<.02){g3.release=false;g3.yaw=null;g.rotation.y=ext;g.updateMatrixWorld(true);return;}g3.yaw=wrapA(g3.yaw+d*Math.min(1,dt*RELEASE3));}
  const keep=g3.ext;g.rotation.y=g3.yaw;g3.ext=keep;g.updateMatrixWorld(true);g3.applied++;}
 // 그리는 순간: 이번 프레임 몸 방향(g3.yaw)으로 소총 끝 화면 자리
-function muzzle3(){const r=three(),L=g3.local;if(!r||!L||g3.yaw==null||typeof project!=='function'||T()-g3.at>1)return null;const P=r.projection;if(typeof P.worldToScreen!=='function')return null;
- const y=g3.yaw,c=Math.cos(y),s=Math.sin(y),wx=L.x*c+L.z*s,wz=-L.x*s+L.z*c,h=Number(player.renderHeight)||0,a=P.worldToScreen(player.x+wx,player.y+wz,h+L.y),o=P.worldToScreen(player.x,player.y,h),q=project(player.x,player.y);
- const x=q.x+(a?.x-o?.x),yy=q.y+(a?.y-o?.y);return Number.isFinite(x)&&Number.isFinite(yy)?{x,y:yy}:null;}
+//  새 3D 몸(R1600 틀)이 서 있으면 그 몸이 이번 장면에 그릴 총구를 바로 알려 준다: 시전 첫 장면부터 맞고, 한 장면 늦지 않다. 아니면 지난 장면에 잰 값
+function body3(){try{return window.__STORYWORLD_HERO_R1600__?.muzzleNow?.()||null;}catch(_){return null;}}
+function muzzle3(){const r=three(),L=body3()||(T()-g3.at>1?null:g3.local);if(!r||!L||g3.yaw==null||typeof project!=='function')return null;const P=r.projection;if(typeof P.worldToScreen!=='function')return null;
+ const y=g3.yaw,c=Math.cos(y),s=Math.sin(y),h=Number(player.renderHeight)||0,at=l=>P.worldToScreen(player.x+l.x*c+l.z*s,player.y-l.x*s+l.z*c,h+l.y),a=at(L),b=L.back&&at(L.back),o=P.worldToScreen(player.x,player.y,h),q=project(player.x,player.y);
+ const x=q.x+(a?.x-o?.x),yy=q.y+(a?.y-o?.y);return Number.isFinite(x)&&Number.isFinite(yy)?{x,y:yy,a:b?Math.atan2(a.y-b.y,a.x-b.x):NaN/* 총열이 화면에서 향한 각(새 몸만) */}:null;}
 // 틱마다: 3D 몸 방향을 광선 겨눔 쪽으로(걷는 중이면 걷는 쪽으로) 돌리고, 판정선 각 = 그 소총 방향
-function steer3(f,dt){const r=three(),g=r&&gunGroup(r);if(!g)return;if(g3.yaw==null||!g3.want)g3.yaw=g.rotation.y;g3.want=true;g3.release=false;
+function steer3(f,dt){const r=three(),g=r&&gunGroup(r);if(!g)return;if(g3.yaw==null||!g3.want)g3.yaw=g.rotation.y;g3.want=true;g3.release=false;g3.goal=NaN;
  /* 연계로 시전이 겹치면 가장 늦게 시작한 시전만 몸을 돌리고, 나머지는 그 소총 방향을 따른다(서로 당기며 떨지 않게) */
  let lead=f;for(const o of fx)if(o!==f&&o.t0>lead.t0&&live3(o))lead=o;if(lead!==f){f.a=wrapA(groundOfYaw(g3.yaw)+g3.corr);return;}
  const vx=+player.moveVX150||0,vy=+player.moveVY150||0,moving=player.moving!==false&&Math.hypot(vx,vy)>.05;
@@ -225,7 +227,7 @@ function start3(f,snap){if(!show3())return;f.m3=true;const e=end3(f);hold3={t0:h
 // W·E 틱: 3D 면 몸 방향을 겨눔(걸으면 걷는 쪽)으로, 판정 각 = 그 소총 방향. 3D 가 꺼지면 2D 칸 각으로.
 function tick3(f,t){const dt=Math.max(0,Math.min(.1,t-(f.tl??t)));f.tl=t;if(mine()&&show3()&&m3On){if(!f.m3)start3(f,false);else{if(!hold3||hold3.end<t)hold3={t0:f.t0,end:end3(f)};steer3(f,dt);}f.g3a=f.a;}else{f.m3=false;f.a=f.a2??f.a;}}
 // 3D 총구 = 발 기준 화면 오프셋(mzOff 와 같은 꼴)
-function mo3(){if(!show3())return null;const m=muzzle3();if(!m||typeof project!=='function')return null;const q=project(player.x,player.y),r={x:m.x-q.x,y:m.y-q.y};return Number.isFinite(r.x+r.y)?r:null;}
+function mo3(){if(!show3())return null;const m=muzzle3();if(!m||typeof project!=='function')return null;const q=project(player.x,player.y),r={x:m.x-q.x,y:m.y-q.y,a:m.a};return Number.isFinite(r.x+r.y)?r:null;}
 // R1320 견착(공격) 자세로 광선 내내 — R1320 이 매 프레임 읽는 R1302 inspect().weights 를 광선 동안만 공격 쪽으로
 let hold3=null,api3=null;
 function installHold(){const R=window.__STORYWORLD_HWANDO3D_R1302__;if(!R||typeof R.inspect!=='function')return false;if(api3&&R===api3)return true;
@@ -252,6 +254,8 @@ function fireW(f){f.fired=true;f.tf=f.tf??T();const o={x:player.x,y:player.y};f.
  let endL=L;if(rows[0]){hit(rows[0],f.dmg,'gunnerSnipeR561',f);try{if(typeof moveActor==='function')moveActor(rows[0],Math.cos(f.a)*SNIPE.push,Math.sin(f.a)*SNIPE.push,rows[0].radius||.3);}catch(_){}endL=dist(rows[0],o);}
  if(rows[1]){hit(rows[1],f.dmg*SNIPE.pierce,'gunnerSnipeR561',f);endL=dist(rows[1],o);}
  f.L=Math.max(L*.999,endL);f.hitL=endL;f.tf=T();quake(.45);snd('special');face(f.a);player.skillAnim=Math.max(player.skillAnim||0,.35);}
+// R1609: 쏜 뒤에도 줄과 섬광은 지금 그려진 3D 총구에서 시작한다(총이 어깨로 밀리는 동안 불꽃만 허공에 남지 않게). 자리를 뜨거나 다음 시전이 총을 가져가면 마지막 자리에 남는다. 맞은 자리는 움직이지 않는다.
+function recoilW(f,t){if(f.m3&&f.mo&&!f.free&&t-f.tf<.35&&!fx.some(v=>v!==f&&v.t0>f.t0&&live3(v))&&Math.hypot(player.x-f.o.x,player.y-f.o.y)<.03){const m=mo3();if(m)f.mv=m;}else f.free=true;return f.mv||f.mo;}
 // ---- E 잔향 연사 ----
 function castE(){const e=nearest(rgs('e',RANGE.e)),a=aimAt(e);face(a);const f={owner:player,room:typeof room!=='undefined'?room:null,k:'e',t0:T(),life:RIFLE.every*(RIFLE.n-1)+(gsOn('casing')?1.1:.5),a,a2:a,aim3:raw3(e,a),done:0,rounds:[],dmg:power()*RIFLE.dmg*grow('e')*GR663('e').power,tl:T()};fx.push(f);/* 첫 발이 시전 순간이라 몸을 바로 겨눔 쪽으로 */start3(f,true);armSent();stats.e++;return true;}
 function shotE(f,i){const o={x:player.x,y:player.y};if(f.a0==null||f.m3)f.a0=f.m3?f.g3a:f.a;/* R1350: 3D 면 매 발 지금 소총 방향 */const a=f.a0+(i%2?1:-1)*.035*((i%3)/2);f.a=a;const L=reach(o,a,rgs('e',RANGE.e)),first=onLine(o,a,L,RIFLE.half)[0];let endL=L;
@@ -320,22 +324,22 @@ function draw(){const S0=SPR();if(!S0||typeof project!=='function')return;const 
    S.draw('flare',CORE,x0,y0,H*.45*fl,H*.45*fl,{alpha:.9*fade,angle:ang});S.draw('glow',COB,xe,ye,H*.6*fl,H*.6*fl,{alpha:.85*fade});S.draw('flare',CORE,xe,ye,H*.4,H*.4,{alpha:.8*fade,angle:t*7});
    for(let i=0;i<4;i++){const s=(t*3+i*.21+f.seed)%1,ra=ang+Math.PI+(i-1.5)*.5;S.draw('spark',SIL,xe+Math.cos(ra)*H*.3*s,ye+Math.sin(ra)*H*.3*s,H*.3,H*.08,{alpha:.8*fade*(1-s),angle:ra});}}
   else if(f.k==='w'){const q=project(player.x,player.y);
-   if(!f.fired){const k=Math.min(1,el/SNIPE.aim),tg=f.tg&&f.tg.hp>0?f.tg:null,tp=tg?project(tg.x,tg.y):project(player.x+Math.cos(f.a)*8,player.y+Math.sin(f.a)*8);
-    S.along('line',COB,q.x,q.y-M,tp.x,tp.y-M,H*.035,{alpha:.55+.4*k});S.draw('ring',COB,tp.x,tp.y,H*(1.7-1.0*k),H*(1.7-1.0*k),{alpha:.5+.5*k,squash:.5,angle:t*2,blend:'screen'});S.draw('ring',CORE,tp.x,tp.y-M,H*(.9-.5*k),H*(.9-.5*k),{alpha:.35+.5*k});
-    S.draw('glow',COB,q.x+Math.cos(f.a)*H*.3,q.y-M,H*.5*k,H*.5*k,{alpha:.7});continue;}
-   const v=Math.min(1,(t-f.tf)/.45),u=1-v,o=project(f.o.x,f.o.y),e=project(f.o.x+Math.cos(f.a)*f.hitL,f.o.y+Math.sin(f.a)*f.hitL),ang=Math.atan2(e.y-o.y,e.x-o.x);
-   /* R1220: 총구에서(f.mo), 탄 굵기 = 총구(심 6px/시트 vis 14 → 영웅 키 .2 를 .09 로, 흰 심 .08 → .04), 끝점은 같은 화면 벡터만큼(높이 같게) */const ox=MX(o,f.mo),oy=MY(o,f.mo,M),ex=ox+(e.x-o.x),ey=oy+(e.y-o.y),TW=f.mo?.09:.2,mz=f.mo?0:H*.3;
+   if(!f.fired){const k=Math.min(1,el/SNIPE.aim),tg=f.tg&&f.tg.hp>0?f.tg:null,tp=tg?project(tg.x,tg.y):project(player.x+Math.cos(f.a)*8,player.y+Math.sin(f.a)*8),m0=f.m3?mo3():null/* 3D 면 모으는 빛과 겨눔 줄도 그 총구에서(R1609). 예전엔 몸 가운데 높이라 총구 위에 떠 있었다 */,gx=m0?q.x+m0.x:q.x,gy=m0?q.y+m0.y:q.y-M;
+    S.along('line',COB,gx,gy,tp.x,tp.y-M,H*.035,{alpha:.55+.4*k});S.draw('ring',COB,tp.x,tp.y,H*(1.7-1.0*k),H*(1.7-1.0*k),{alpha:.5+.5*k,squash:.5,angle:t*2,blend:'screen'});S.draw('ring',CORE,tp.x,tp.y-M,H*(.9-.5*k),H*(.9-.5*k),{alpha:.35+.5*k});
+    S.draw('glow',COB,m0?gx:q.x+Math.cos(f.a)*H*.3,gy,H*.5*k,H*.5*k,{alpha:.7});continue;}
+   const v=Math.min(1,(t-f.tf)/.45),u=1-v,o=project(f.o.x,f.o.y),e=project(f.o.x+Math.cos(f.a)*f.hitL,f.o.y+Math.sin(f.a)*f.hitL);
+   /* R1220: 총구에서(f.mo), 탄 굵기 = 총구(심 6px/시트 vis 14 → 영웅 키 .2 를 .09 로, 흰 심 .08 → .04), 끝점은 같은 화면 벡터만큼(높이 같게) */const ox=MX(o,f.mo),oy=MY(o,f.mo,M),ex=ox+(e.x-o.x),ey=oy+(e.y-o.y)/* 맞은 자리는 쏜 순간의 총구에서 정해진 그대로 */,mv=recoilW(f,t),sx=MX(o,mv),sy=MY(o,mv,M)/* 줄과 섬광의 시작은 지금 총구 */,ang=Math.atan2(ey-sy,ex-sx),TW=f.mo?.09:.2,mz=f.mo?0:H*.3;
    if(gsOn('tracer')&&gsOn('wimpact')){const d=t-f.tf,fr=Math.floor(d*12.5),id=f.t0.toFixed(3);if(fr>=GS.tracer.frames)continue;
-    gsDraw('tracer',fr,ox,oy,H*TW/GS.tracer.vis,ang,1,.6,id,Math.hypot(e.x-o.x,e.y-o.y),true);if(d<.12)S.along('line',CORE,ox,oy,ex,ey,H*(f.mo?.04:.08),{alpha:1-d/.12,blend:'screen'});
-    gsDraw('wimpact',fr,ex,ey,H*1.6/GS.wimpact.vis,ang,1,.5,id);if(gsOn('wmuzzle'))gsDraw('wmuzzle',GS.wmuzzle.hit+fr,ox+Math.cos(ang)*mz,oy+Math.sin(ang)*mz,H*2.2/GS.wmuzzle.vis,ang,1,.9,id);continue;}
-   S.along('slashline',SIL,ox,oy,ex,ey,H*(f.mo?.09:.36)*u,{alpha:.8*u,blend:'screen'});S.along('line',CORE,ox,oy,ex,ey,H*(f.mo?.04:.12)*(.4+u),{alpha:.95*u});
+    gsDraw('tracer',fr,sx,sy,H*TW/GS.tracer.vis,ang,1,.6,id,Math.hypot(ex-sx,ey-sy),true);if(d<.12)S.along('line',CORE,sx,sy,ex,ey,H*(f.mo?.04:.08),{alpha:1-d/.12,blend:'screen'});
+    gsDraw('wimpact',fr,ex,ey,H*1.6/GS.wimpact.vis,ang,1,.5,id);if(gsOn('wmuzzle'))gsDraw('wmuzzle',GS.wmuzzle.hit+fr,sx+Math.cos(ang)*mz,sy+Math.sin(ang)*mz,H*2.2/GS.wmuzzle.vis,ang,1,.9,id);continue;}
+   S.along('slashline',SIL,sx,sy,ex,ey,H*(f.mo?.09:.36)*u,{alpha:.8*u,blend:'screen'});S.along('line',CORE,sx,sy,ex,ey,H*(f.mo?.04:.12)*(.4+u),{alpha:.95*u});
    S.draw('flare',CORE,o.x+Math.cos(ang)*H*.25,o.y-M+Math.sin(ang)*H*.25,H*1.2*u+H*.2,H*.7*u+H*.1,{alpha:u,angle:ang});S.draw('ring',SIL,o.x,o.y-M,H*(.4+1.4*v),H*(.4+1.4*v),{alpha:.6*u,squash:.6});
    S.draw('flare',COB,e.x,e.y-M,H*1.3*u+H*.2,H*1.3*u+H*.2,{alpha:.9*u,angle:t*5});for(let i=0;i<6;i++){const ra=ang+Math.PI+(i-2.5)*.4;S.draw('spark',CORE,e.x+Math.cos(ra)*H*.6*v,e.y-M+Math.sin(ra)*H*.6*v,H*.55,H*.12,{alpha:u,angle:ra});}}
   else if(f.k==='e'){const cOn=gsOn('casing');for(const r of f.rounds){const d=t-r.t;if(d<0||d>(cOn?.8:.32))continue;
     // E fires before the new pose is drawn. The first effect draw can use that exact muzzle.
     if(!r.m3&&!r.muzzleDrawn&&d<=.06&&dist(player,r.o)<.15){const drawn=mzOff(r.a,true);if(drawn){r.mo=drawn;r.muzzleDrawn=true;}}
     /* R1350b: 3D 총구 불꽃 첫 칸(.08초) 동안은 지금 소총 끝·방향을 따라감(걸으며 돌 때 불꽃이 허공에 남지 않게) */const lv=r.m3&&d<.08&&f.m3&&show3()?mo3():null,ro=lv?{x:player.x,y:player.y}:r.o,ra=lv&&Number.isFinite(f.g3a)?f.g3a:r.a;if(lv)r.mo=lv;
-    const o0=project(ro.x,ro.y),e0=project(ro.x+Math.cos(ra)*r.L,ro.y+Math.sin(ra)*r.L),ang=Math.atan2(e0.y-o0.y,e0.x-o0.x);
+    if(lv&&Number.isFinite(lv.a))r.scr=lv.a;/* R1609: 섬광은 지금 그려진 총열과 나란히(연사로 총이 튀어 올라도 총구에서 꺾이지 않게), 그 뒤 연기는 마지막 각 그대로 */const o0=project(ro.x,ro.y),e0=project(ro.x+Math.cos(ra)*r.L,ro.y+Math.sin(ra)*r.L),ang=r.scr??Math.atan2(e0.y-o0.y,e0.x-o0.x);
     /* R1220: 총구에서 — 그리기 식이 o.y-M 을 쓰므로 o 를 총구 높이만큼 옮겨 M 을 되돌려 둔다(끝점 e 도 같은 화면 벡터) */const o=r.mo?{x:o0.x+r.mo.x,y:o0.y+r.mo.y+M}:o0,e=r.mo?{x:e0.x+r.mo.x,y:e0.y+r.mo.y+M}:e0,fw=r.mo?0:1;
     // 탄피(Dots GN-08 r3, 16칸): 총 반대쪽으로 튀어 떨어짐. 금속이라 덧셈 빛 없이. 왼쪽을 볼 땐 좌우만 뒤집음(π 회전 + gsDraw 위아래 뒤집기).
     if(cOn){gsDraw('casing',Math.min(GS.casing.frames-1,Math.floor(d*20)),o.x,o.y-M,H*.3/GS.casing.vis,Math.cos(ang)>=0?Math.PI:0,d>.65?(.8-d)/.15:1,0,f.t0.toFixed(3)+':c'+r.t.toFixed(3));if(d>.32)continue;}
@@ -363,6 +367,14 @@ function draw(){const S0=SPR();if(!S0||typeof project!=='function')return;const 
    for(let i=-1;i<=1;i++)S.draw('smoke',SMOKE,c.x+i*H*.9*rise,c.y-H*3.4*rise,H*1.6*(.5+.5*rise),H*1.1*(.5+.5*rise),{alpha:.75*sa,blend:'source-over',angle:f.seed-i+b*.3});
    if(b<1.2)S.draw('glow',EMBER,c.x,c.y-H*3.2*rise,H*2.2,H*1.2,{alpha:.45*(1-b/1.2),blend:'screen'});
    S.draw('glow',EMBER,c.x,c.y-H*.3,Wd*.8,Wd*.4,{alpha:.8*u});}}}
+// ---- R1609 기본 사격 총구 섬광 ----
+// 새 3D 몸(hero-motion-r1600.js)이 서 있을 때만: 기본 탄이 나가는 장면에 E 연사와 같은 Dots 시트(gunner-e-rifle 0~3칸)를 조금 작게. 첫 .08초는 반동으로 움직이는 총구를 따라가고, 그 뒤 연기는 그 자리에 남는다.
+const FLASH={life:.32,ride:.08,size:.95,cap:4},flashes=[];
+function flash(){try{if(!mine()||!gsOn('rifle'))return false;flashes.push({t0:T(),owner:player,room:typeof room!=='undefined'?room:null,x:player.x,y:player.y,mo:null,a:0});while(flashes.length>FLASH.cap)flashes.shift();stats.flash=(stats.flash||0)+1;armSent();return true;}catch(e){fail(e);return false;}}
+function drawFlashes(){if(!flashes.length)return;const t=T(),H=typeof actorHeight==='function'?actorHeight():60;
+ for(let i=flashes.length-1;i>=0;i--){const f=flashes[i],d=t-f.t0;if(d<0||d>FLASH.life||f.owner!==player||!mine()||f.room!==(typeof room!=='undefined'?room:null)){flashes.splice(i,1);continue;}
+  if(d<FLASH.ride||!f.mo){const g=window.__STORYWORLD_HERO_R1600__?.gunTip?.();if(g){f.mo={x:g.x,y:g.y};f.a=g.a;f.x=player.x;f.y=player.y;}}if(!f.mo)continue;
+  const q=project(f.x,f.y);gsDraw('rifle',Math.min(3,Math.floor(d*12.5)),q.x+f.mo.x,q.y+f.mo.y,H*FLASH.size/GS.rifle.vis,f.a,1,.5,'n'+f.t0.toFixed(3));}}
 // 물들인 그림 미리 만들기(R106 은 준비 안 된 그림을 그리지 않는다 — 첫 시전이 비어 보이던 것)
 let warmed=false,warmRoom,warmOwner;const WARM=[[COB,['slashline','flare','ring','glow','line','spark','pixel']],[CORE,['slashline','flare','ring','line','spark','pillar','glow']],[SIL,['bolt','spark','pixel','slashline','ring','crack']],[EMBER,['flame','glow']],[SMOKE,['smoke']]];
 function warm(){
@@ -415,7 +427,7 @@ function autoOn(){try{const mob=window.__STORYWORLD_MOBILE_R63__?.isMobile?.();r
 function tickAuto(){if(!mine()||busy()||!autoOn())return;const t=T();if(t<nextAuto)return;nextAuto=t+.35;fire('r',true)||fire('w',true)||fire('e',true);}
 const asHeroR720=(id,fn)=>{const D=window.__STORYWORLD_HERO_DEFENSE_R720__;return D&&typeof D.asHero==='function'?D.asHero(id,fn):fn();};/* R720-4: 다음 틱에 이어지는 기술을 그 영웅 몸(생존 배치 영웅이면 그 몸)으로 돌린다 */
 if(typeof tick==='function'){const b=tick;tick=function(...a){try{asHeroR720(HERO,()=>{own();gate();});}catch(e){fail(e);}const r=b.apply(this,a);try{asHeroR720(HERO,()=>{warm();if(fx.length)step();stepChain();});tickAuto();}catch(e){fail(e);}return r;};}
-if(typeof drawEffect==='function'){const b=drawEffect;drawEffect=function(e,...a){if(e&&e.type==='r561-fx'){try{asHeroR720(HERO,draw);}catch(err){fail(err);}return;}return b.apply(this,[e,...a]);};}
+if(typeof drawEffect==='function'){const b=drawEffect;drawEffect=function(e,...a){if(e&&e.type==='r561-fx'){try{asHeroR720(HERO,draw);drawFlashes();}catch(err){fail(err);}return;}return b.apply(this,[e,...a]);};}
 if(typeof serializeSave==='function'){const b=serializeSave;serializeSave=function(...a){const d=b.apply(this,a);try{const r=d?.storyWER?.remaining;if(r&&mine())for(const sl of SLOTS){const m=remain(sl);if(m>0)r[HERO+':'+sl]=+m.toFixed(2);else delete r[HERO+':'+sl];}}catch(e){fail(e);}return d;};}
 // 불러오기: 엔진 restoreSave 는 남은 대기를 옛 기억사수 스킬 한도(6/3.8/13×박자)로 자른다 → 저장 원본에서 새 스킬 한도로 되살린다(저장 형식은 그대로)
 if(typeof restoreSave==='function'){const b=restoreSave;restoreSave=function(raw,...a){let keep=null;try{const r=(typeof raw==='string'?JSON.parse(raw):raw)?.storyWER?.remaining;if(r)keep=Object.fromEntries(SLOTS.map(sl=>[sl,Number(r[HERO+':'+sl])||0]));}catch(_){}
@@ -433,5 +445,6 @@ window.__STORYWORLD_GUNNER_ARMS_R561__=Object.freeze({revision:REV,on:()=>on&&so
  /* R953: 남은 재사용 대기를 k 배로(0<k<=1) — 은신 순간 궁극기 대기 77% 감소에 쓴다 */scaleRemain:(sl,k)=>{if(!SLOTS.includes(sl)||!(k>0&&k<=1))return false;const m=remain(sl);if(m>0)readyAt[sl]=T()+m*k;return m>0;},
  inspect:()=>({revision:REV,on,chainOn,stats:{...stats},fx:fx.length,peakFx,cap:CAP,effects:fx.map(f=>({kind:f.k,hero:f.owner?.hero,ally:!!f.owner?.r720Ally,x:f.owner?.x,y:f.owner?.y,origin:f.o?{...f.o}:null,a:Number.isFinite(f.a)?f.a:null,m3:!!f.m3,...(f.k==='w'?{fired:!!f.fired,tf:f.tf??null,mo:f.mo?{...f.mo}:null}:{}),...(f.k==='e'?{rounds:f.rounds.map(r=>({t:r.t,a:r.a,mo:r.mo?{...r.mo}:null,m3:!!r.m3}))}:{})})),muzzle3d:{on:m3On,grabs:g3.grabs,applied:g3.applied,yaw:g3.yaw,corr:+g3.corr.toFixed(4),local:g3.local?{...g3.local}:null},chain:{queue:chain.queue.slice(),links:chain.links,minGap:chain.minGap,overlap:chain.overlap,cancelled:chain.cancelled},remain:{w:remain('w'),e:remain('e'),r:remain('r')},lastError}),
  muzzle:()=>muzzleScreen(),sector:sectorOf,castAim,
+ /* R1609: 새 3D 몸놀림이 읽는다. steering = 총구 조준(R1350)이 몸 방향을 쥐고 있는 동안의 값(hold: 광선·저격·연사 동안 참, 돌려주는 동안 거짓. next: 다른 덧댐이 쓰려던 방향). handover = 돌려줄 때 갈 방향을 새 몸놀림이 정해 준다 */steering:()=>g3.yaw!=null&&(g3.want||g3.release)?{yaw:g3.yaw,next:g3.ext,hold:g3.want}:null,handover:y=>{g3.goal=y;},flash,
  set:v=>{if(v&&typeof v==='object'){if('on' in v)on=v.on!==false;if('chain' in v)chainOn=v.chain!==false;if('muzzle3d' in v)m3On=v.muzzle3d!==false;if('beamDots' in v)dotsOn=v.beamDots!==false;}else on=v!==false;if(!chainOn)chain.queue.length=0;try{localStorage.setItem(KEY,JSON.stringify({on,chain:chainOn,...(m3On?{}:{muzzle3d:false}),...(dotsOn?{}:{beamDots:false})}));}catch(_){}names();gate();return on;}});
 })();
