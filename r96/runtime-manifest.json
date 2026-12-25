@@ -42169,8 +42169,8 @@
     },
     {
       "path": "assets/r2283/s06-bulwark-charger.glb",
-      "bytes": 469080,
-      "sha256": "5caf2d93ad3de67b56fba19204718ecc1add21b2de708793f3e7a1167d1969cf"
+      "bytes": 469372,
+      "sha256": "2434574ba475dd3b41211c182efd82b9101ea83ac2f08a27f164df305aca3825"
     },
     {
       "path": "assets/r2284/s06-culture-engineer.glb",
@@ -42179,13 +42179,13 @@
     },
     {
       "path": "assets/r2285/s06-mutant-hound.glb",
-      "bytes": 411740,
-      "sha256": "4096dcfb687ff5ab777397fb2ecdf3d289a6196aff632584303a21bec88a4e2f"
+      "bytes": 411824,
+      "sha256": "f792aa90a84f8a13f3c2dcd7794d1fa997e8a3c8a512547cecdfa5052f5e62ca"
     },
     {
       "path": "assets/r2286/s06-abyss-behemoth.glb",
-      "bytes": 473708,
-      "sha256": "3a2154e94674fac8cea9e5742c60e9ea99c18bc68a2fc1517499bd945e8e574c"
+      "bytes": 473512,
+      "sha256": "2fd5ef22b052c11098b7447f62be6980898676f66603b91874b23ed056d99705"
     },
     {
       "path": "assets/r229/michaela/index.json",
@@ -97034,7 +97034,7 @@
     }
   ],
   "fileCount": 19406,
-  "totalBytes": 2648661920,
+  "totalBytes": 2648662100,
   "webHTMLSha256": "3b3d3c6575c62f92d0aebe5cdbd636efa785e96757dc18461448b411bffc47af",
   "largest": [
     {

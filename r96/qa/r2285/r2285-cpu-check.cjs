@@ -1,5 +1,6 @@
 // R2285 CPU 검사: 변이된 사냥개 괴수(사몽 S-06) — 원화 그대로 뼈가 드러난 네발 짐승·등판과 초록 유리통·이빨 드러난 해골 머리. 공용 판정과 모델 검사는 qa/mob3d/lib.cjs.
-require('../mob3d/lib.cjs')({round:'R2285',kind:'mutantHound',name:'변이된 사냥개 괴수',zone:'u201',samong:'sz115-S06-1',glb:'assets/r2285/s06-mutant-hound.glb',art:'assets/r375/mobs/',artFile:'plague-hound.webp',others:['막익 급습체','낫팔 잠복체','외계 침공군'],eye:[8,16],turn:14,rim:true,H:[.8,1.35],low:.08,deathLow:.09,flat:.75,reach:[.8,1.5],hitY:[.35,1.25]},
+// reach: 게임에서 잰 값. 근접 몹은 영웅에서 0.74~1.42칸(열다섯 번)에 멈춰 치고, 이 몹 크기로는 .44~.84 m 다. 처음 범위 .8~1.5 은 영웅 뒤까지 지나가는 값이었다.
+require('../mob3d/lib.cjs')({round:'R2285',kind:'mutantHound',name:'변이된 사냥개 괴수',zone:'u201',samong:'sz115-S06-1',glb:'assets/r2285/s06-mutant-hound.glb',art:'assets/r375/mobs/',artFile:'plague-hound.webp',others:['막익 급습체','낫팔 잠복체','외계 침공군'],eye:[8,16],turn:14,rim:true,H:[.8,1.35],low:.08,deathLow:.09,flat:.75,reach:[.44,.84],hitY:[.35,1.25]},
 ({M,dur,rest,range,mm,span,ok})=>{
  const z=mm(rest,2),x=mm(rest,0);ok(z[1]-z[0]>1.8*(x[1]-x[0]),'앞뒤로 긴 몸 '+((z[1]-z[0])/(x[1]-x[0])).toFixed(2));
  // 발 넷: 네 귀퉁이에 디디고 배 밑은 비어 있다
