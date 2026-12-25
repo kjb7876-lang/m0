@@ -324,8 +324,8 @@ function over(q){if(q.querySelector('.r2293Res'))return;const p=[...q.querySelec
  const n=p.firstChild,w=n&&n===p.lastChild&&n.nodeType===3&&/「[^」]+」까지/.exec(n.nodeValue);if(!w)return;const hide=x=>{const e=el('span','r2293Dev',x);e.hidden=true;return e;},v=n.nodeValue;p.replaceChildren(hide(v.slice(0,w.index)),w[0],hide(v.slice(w.index+w[0].length)));}
 // 강화 고르기: 무엇이 강해지는지 그림으로. 영웅 강화는 게임이 성장 창에서 쓰는 그림, 정화 코어 강화는 구슬 위에 저마다 다른 빛
 const V='./assets/vfx/generated/v300/',V9='./assets/r911/clean/assets/vfx/generated/v300/',AU='./assets/auras-r62/';
-const ICON={heal:V+'healing-sigil',slash:V+'slash-impact',barrier:V9+'barrier-sigil',cross:V+'cross-seal',blink:'./assets/vfx/blink-afterimage',clock:V9+'time-ring',crown:'./assets/vfx/ultimate-crown',aura:AU+'samong-mist',glitch:V+'glitch-fracture',ring:AU+'ego-halo',petal:AU+'resonance-petals',ribbon:AU+'haste-ribbons',mark:V+'target-mark'};
-const CORE=[['두꺼운 껍질','barrier'],['맑은 숨','heal'],['되돌아오는 빛','petal'],['짙은 정화','slash'],['잦은 맥박','clock'],['넓은 빛','ring'],['갈래 빛','cross']];
+const ICON={heal:V+'healing-sigil',slash:V+'slash-impact',barrier:V9+'barrier-sigil',cross:V+'cross-seal',blink:'./assets/vfx/blink-afterimage',clock:V9+'time-ring',crown:'./assets/vfx/ultimate-crown',aura:AU+'samong-mist',glitch:V+'glitch-fracture',ring:AU+'ego-halo',petal:AU+'resonance-petals',ribbon:AU+'haste-ribbons',mark:V+'target-mark',burst:V+'burst-impact',bolt:V+'projectile-core'};
+const CORE=[['두꺼운 껍질',''],['맑은 숨','ribbon'],['되돌아오는 빛','petal'],['짙은 정화','burst'],['잦은 맥박','mark'],['넓은 빛','ring'],['갈래 빛','bolt']];/* 영웅 강화와 겹치지 않는 그림만. 껍질은 구슬 그대로 */
 const abs=u=>`url("${new URL(u,location.href).href}")`,size=u=>/v300/.test(u)?'136%':'92%';
 function pick(q){for(const c of q.querySelectorAll('.r600Card')){if(c.querySelector('.r2293Em'))continue;const e=el('i','r2293Em'),n=c.querySelector('b')?.textContent||'',core=c.classList.contains('core');e.setAttribute('aria-hidden','true');
  const k=core?CORE.find(x=>n.includes(x[0]))?.[1]:c.dataset.kind==='mend'?'petal':g(()=>UPGRADES.find(u=>u.name===n||n.includes(u.name)).icon,''),im=ICON[k]?ICON[k]+'.webp':'';
