@@ -7,6 +7,8 @@ ok   menu 옆으로 넘치지 않음
 ok   menu 잘린 단추 글 없음
 ok   menu 화면 안에 들어옴
 ok   menu 끝까지 내려도 제목·닫기가 남음
+ok   menu 맨 아래 줄이 뜯긴 가장자리에 붙지 않음(10px 이상)
+ok   menu 아래로 더 있으면 끝이 스민다
 ok   menu 너무 작은 글씨 없음(12px 안팎)
 ok   settings 뜯긴 한지 가장자리와 닥종이 바탕
 ok   settings 제목이 붓글씨
@@ -16,6 +18,8 @@ ok   settings 옆으로 넘치지 않음
 ok   settings 잘린 단추 글 없음
 ok   settings 화면 안에 들어옴
 ok   settings 끝까지 내려도 제목·닫기가 남음
+ok   settings 맨 아래 줄이 뜯긴 가장자리에 붙지 않음(10px 이상)
+ok   settings 아래로 더 있으면 끝이 스민다
 ok   settings 너무 작은 글씨 없음(12px 안팎)
 ok   world 뜯긴 한지 가장자리와 닥종이 바탕
 ok   world 제목이 붓글씨
@@ -25,6 +29,8 @@ ok   world 옆으로 넘치지 않음
 ok   world 잘린 단추 글 없음
 ok   world 화면 안에 들어옴
 ok   world 끝까지 내려도 제목·닫기가 남음
+ok   world 맨 아래 줄이 뜯긴 가장자리에 붙지 않음(10px 이상)
+ok   world 아래로 더 있으면 끝이 스민다
 ok   world 너무 작은 글씨 없음(12px 안팎)
 ok   upgrades 뜯긴 한지 가장자리와 닥종이 바탕
 ok   upgrades 제목이 붓글씨
@@ -34,6 +40,8 @@ ok   upgrades 옆으로 넘치지 않음
 ok   upgrades 잘린 단추 글 없음
 ok   upgrades 화면 안에 들어옴
 ok   upgrades 끝까지 내려도 제목·닫기가 남음
+ok   upgrades 맨 아래 줄이 뜯긴 가장자리에 붙지 않음(10px 이상)
+ok   upgrades 아래로 더 있으면 끝이 스민다
 ok   upgrades 너무 작은 글씨 없음(12px 안팎)
 ok   journal 뜯긴 한지 가장자리와 닥종이 바탕
 ok   journal 제목이 붓글씨
@@ -43,6 +51,8 @@ ok   journal 옆으로 넘치지 않음
 ok   journal 잘린 단추 글 없음
 ok   journal 화면 안에 들어옴
 ok   journal 끝까지 내려도 제목·닫기가 남음
+ok   journal 맨 아래 줄이 뜯긴 가장자리에 붙지 않음(10px 이상)
+ok   journal 아래로 더 있으면 끝이 스민다
 ok   journal 너무 작은 글씨 없음(12px 안팎)
 ok   help 뜯긴 한지 가장자리와 닥종이 바탕
 ok   help 제목이 붓글씨
@@ -52,6 +62,8 @@ ok   help 옆으로 넘치지 않음
 ok   help 잘린 단추 글 없음
 ok   help 화면 안에 들어옴
 ok   help 끝까지 내려도 제목·닫기가 남음
+ok   help 맨 아래 줄이 뜯긴 가장자리에 붙지 않음(10px 이상)
+ok   help 아래로 더 있으면 끝이 스민다
 ok   help 너무 작은 글씨 없음(12px 안팎)
 ok   gear 뜯긴 한지 가장자리와 닥종이 바탕
 ok   gear 제목이 붓글씨
@@ -61,6 +73,8 @@ ok   gear 옆으로 넘치지 않음
 ok   gear 잘린 단추 글 없음
 ok   gear 화면 안에 들어옴
 ok   gear 끝까지 내려도 제목·닫기가 남음
+ok   gear 맨 아래 줄이 뜯긴 가장자리에 붙지 않음(10px 이상)
+ok   gear 아래로 더 있으면 끝이 스민다
 ok   gear 너무 작은 글씨 없음(12px 안팎)
 ok   passive 뜯긴 한지 가장자리와 닥종이 바탕
 ok   passive 제목이 붓글씨
@@ -70,6 +84,8 @@ ok   passive 옆으로 넘치지 않음
 ok   passive 잘린 단추 글 없음
 ok   passive 화면 안에 들어옴
 ok   passive 끝까지 내려도 제목·닫기가 남음
+ok   passive 맨 아래 줄이 뜯긴 가장자리에 붙지 않음(10px 이상)
+ok   passive 아래로 더 있으면 끝이 스민다
 ok   passive 너무 작은 글씨 없음(12px 안팎)
 ok   region 뜯긴 한지 가장자리와 닥종이 바탕
 ok   region 제목이 붓글씨
@@ -79,6 +95,8 @@ ok   region 옆으로 넘치지 않음
 ok   region 잘린 단추 글 없음
 ok   region 화면 안에 들어옴
 ok   region 끝까지 내려도 제목·닫기가 남음
+ok   region 맨 아래 줄이 뜯긴 가장자리에 붙지 않음(10px 이상)
+ok   region 아래로 더 있으면 끝이 스민다
 ok   region 너무 작은 글씨 없음(12px 안팎)
 ok   slots 뜯긴 한지 가장자리와 닥종이 바탕
 ok   slots 제목이 붓글씨
@@ -88,6 +106,8 @@ ok   slots 옆으로 넘치지 않음
 ok   slots 잘린 단추 글 없음
 ok   slots 화면 안에 들어옴
 ok   slots 끝까지 내려도 제목·닫기가 남음
+ok   slots 맨 아래 줄이 뜯긴 가장자리에 붙지 않음(10px 이상)
+ok   slots 아래로 더 있으면 끝이 스민다
 ok   slots 너무 작은 글씨 없음(12px 안팎)
 ok   함께 하기 대기실 뜯긴 한지 가장자리와 닥종이 바탕
 ok   함께 하기 대기실 제목이 붓글씨
@@ -97,6 +117,8 @@ ok   함께 하기 대기실 옆으로 넘치지 않음
 ok   함께 하기 대기실 잘린 단추 글 없음
 ok   함께 하기 대기실 화면 안에 들어옴
 ok   함께 하기 대기실 끝까지 내려도 제목·닫기가 남음
+ok   함께 하기 대기실 맨 아래 줄이 뜯긴 가장자리에 붙지 않음(10px 이상)
+ok   함께 하기 대기실 아래로 더 있으면 끝이 스민다
 ok   함께 하기 대기실 너무 작은 글씨 없음(12px 안팎)
 ok   메뉴: 지금 영웅 그림과 큰 붓글씨 목록이 한 화면에
 ok   메뉴: 접힌 묶음이 펼쳐지고 단추가 보인다
@@ -112,7 +134,7 @@ ok   끄기·켜기에서 단추가 하나도 사라지지 않고, 끄면 예전
 ok   꾸미는 코드 오류 0
 ok   페이지 오류 0
 
-R2293 browser 113/113
+R2293 browser 135/135
 ok   첫 화면은 고른 붓글씨 모습 그대로(새 가장자리를 씌우지 않음)
 ok   land menu 뜯긴 한지 가장자리와 닥종이 바탕
 ok   land menu 제목이 붓글씨
@@ -122,6 +144,8 @@ ok   land menu 옆으로 넘치지 않음
 ok   land menu 잘린 단추 글 없음
 ok   land menu 화면 안에 들어옴
 ok   land menu 끝까지 내려도 제목·닫기가 남음
+ok   land menu 맨 아래 줄이 뜯긴 가장자리에 붙지 않음(10px 이상)
+ok   land menu 아래로 더 있으면 끝이 스민다
 ok   land settings 뜯긴 한지 가장자리와 닥종이 바탕
 ok   land settings 제목이 붓글씨
 ok   land settings 본문이 명조(고딕 섞임 없음)
@@ -130,6 +154,8 @@ ok   land settings 옆으로 넘치지 않음
 ok   land settings 잘린 단추 글 없음
 ok   land settings 화면 안에 들어옴
 ok   land settings 끝까지 내려도 제목·닫기가 남음
+ok   land settings 맨 아래 줄이 뜯긴 가장자리에 붙지 않음(10px 이상)
+ok   land settings 아래로 더 있으면 끝이 스민다
 ok   land world 뜯긴 한지 가장자리와 닥종이 바탕
 ok   land world 제목이 붓글씨
 ok   land world 본문이 명조(고딕 섞임 없음)
@@ -138,6 +164,8 @@ ok   land world 옆으로 넘치지 않음
 ok   land world 잘린 단추 글 없음
 ok   land world 화면 안에 들어옴
 ok   land world 끝까지 내려도 제목·닫기가 남음
+ok   land world 맨 아래 줄이 뜯긴 가장자리에 붙지 않음(10px 이상)
+ok   land world 아래로 더 있으면 끝이 스민다
 ok   land upgrades 뜯긴 한지 가장자리와 닥종이 바탕
 ok   land upgrades 제목이 붓글씨
 ok   land upgrades 본문이 명조(고딕 섞임 없음)
@@ -146,6 +174,8 @@ ok   land upgrades 옆으로 넘치지 않음
 ok   land upgrades 잘린 단추 글 없음
 ok   land upgrades 화면 안에 들어옴
 ok   land upgrades 끝까지 내려도 제목·닫기가 남음
+ok   land upgrades 맨 아래 줄이 뜯긴 가장자리에 붙지 않음(10px 이상)
+ok   land upgrades 아래로 더 있으면 끝이 스민다
 ok   land gear 뜯긴 한지 가장자리와 닥종이 바탕
 ok   land gear 제목이 붓글씨
 ok   land gear 본문이 명조(고딕 섞임 없음)
@@ -154,6 +184,8 @@ ok   land gear 옆으로 넘치지 않음
 ok   land gear 잘린 단추 글 없음
 ok   land gear 화면 안에 들어옴
 ok   land gear 끝까지 내려도 제목·닫기가 남음
+ok   land gear 맨 아래 줄이 뜯긴 가장자리에 붙지 않음(10px 이상)
+ok   land gear 아래로 더 있으면 끝이 스민다
 ok   fhd menu 뜯긴 한지 가장자리와 닥종이 바탕
 ok   fhd menu 제목이 붓글씨
 ok   fhd menu 본문이 명조(고딕 섞임 없음)
@@ -162,6 +194,8 @@ ok   fhd menu 옆으로 넘치지 않음
 ok   fhd menu 잘린 단추 글 없음
 ok   fhd menu 화면 안에 들어옴
 ok   fhd menu 끝까지 내려도 제목·닫기가 남음
+ok   fhd menu 맨 아래 줄이 뜯긴 가장자리에 붙지 않음(10px 이상)
+ok   fhd menu 아래로 더 있으면 끝이 스민다
 ok   fhd menu 너무 작은 글씨 없음(12px 안팎)
 ok   fhd settings 뜯긴 한지 가장자리와 닥종이 바탕
 ok   fhd settings 제목이 붓글씨
@@ -171,6 +205,8 @@ ok   fhd settings 옆으로 넘치지 않음
 ok   fhd settings 잘린 단추 글 없음
 ok   fhd settings 화면 안에 들어옴
 ok   fhd settings 끝까지 내려도 제목·닫기가 남음
+ok   fhd settings 맨 아래 줄이 뜯긴 가장자리에 붙지 않음(10px 이상)
+ok   fhd settings 아래로 더 있으면 끝이 스민다
 ok   fhd settings 너무 작은 글씨 없음(12px 안팎)
 ok   fhd world 뜯긴 한지 가장자리와 닥종이 바탕
 ok   fhd world 제목이 붓글씨
@@ -180,6 +216,8 @@ ok   fhd world 옆으로 넘치지 않음
 ok   fhd world 잘린 단추 글 없음
 ok   fhd world 화면 안에 들어옴
 ok   fhd world 끝까지 내려도 제목·닫기가 남음
+ok   fhd world 맨 아래 줄이 뜯긴 가장자리에 붙지 않음(10px 이상)
+ok   fhd world 아래로 더 있으면 끝이 스민다
 ok   fhd world 너무 작은 글씨 없음(12px 안팎)
 ok   fhd upgrades 뜯긴 한지 가장자리와 닥종이 바탕
 ok   fhd upgrades 제목이 붓글씨
@@ -189,6 +227,8 @@ ok   fhd upgrades 옆으로 넘치지 않음
 ok   fhd upgrades 잘린 단추 글 없음
 ok   fhd upgrades 화면 안에 들어옴
 ok   fhd upgrades 끝까지 내려도 제목·닫기가 남음
+ok   fhd upgrades 맨 아래 줄이 뜯긴 가장자리에 붙지 않음(10px 이상)
+ok   fhd upgrades 아래로 더 있으면 끝이 스민다
 ok   fhd upgrades 너무 작은 글씨 없음(12px 안팎)
 ok   fhd gear 뜯긴 한지 가장자리와 닥종이 바탕
 ok   fhd gear 제목이 붓글씨
@@ -198,11 +238,13 @@ ok   fhd gear 옆으로 넘치지 않음
 ok   fhd gear 잘린 단추 글 없음
 ok   fhd gear 화면 안에 들어옴
 ok   fhd gear 끝까지 내려도 제목·닫기가 남음
+ok   fhd gear 맨 아래 줄이 뜯긴 가장자리에 붙지 않음(10px 이상)
+ok   fhd gear 아래로 더 있으면 끝이 스민다
 ok   fhd gear 너무 작은 글씨 없음(12px 안팎)
 ok   꾸미는 코드 오류 0
 ok   페이지 오류 0
 
-R2293 browser 88/88
+R2293 browser 108/108
 ok   첫 화면은 고른 붓글씨 모습 그대로(새 가장자리를 씌우지 않음)
 ok   무한생존 난이도 창이 열린다
 ok   무한생존 난이도: 앞뒤 화면과 같은 어두운 붓글씨
@@ -216,9 +258,11 @@ ok   영웅 배치 옆으로 넘치지 않음
 ok   영웅 배치 잘린 단추 글 없음
 ok   영웅 배치 화면 안에 들어옴
 ok   영웅 배치 끝까지 내려도 제목·닫기가 남음
+ok   영웅 배치 맨 아래 줄이 뜯긴 가장자리에 붙지 않음(10px 이상)
+ok   영웅 배치 아래로 더 있으면 끝이 스민다
 ok   영웅 배치 너무 작은 글씨 없음(12px 안팎)
 ok   닫으면 윗줄이 돌아온다
 ok   꾸미는 코드 오류 0
 ok   페이지 오류 0
 
-R2293 browser 17/17
+R2293 browser 19/19

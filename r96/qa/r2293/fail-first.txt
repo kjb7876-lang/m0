@@ -224,3 +224,29 @@ FAIL 꾸미는 코드 오류 0 :: -1
 ok   페이지 오류 0
 
 R2293 browser 108/203
+
+== 두 번째 실패 먼저(12-25 06:25Z): 맨 아래 여백·끝 스밈
+FAIL land menu 맨 아래 줄이 뜯긴 가장자리에 붙지 않음(10px 이상) :: 9
+FAIL land menu 아래로 더 있으면 끝이 스민다
+FAIL land settings 아래로 더 있으면 끝이 스민다
+FAIL land world 아래로 더 있으면 끝이 스민다
+FAIL land upgrades 아래로 더 있으면 끝이 스민다
+FAIL land gear 맨 아래 줄이 뜯긴 가장자리에 붙지 않음(10px 이상) :: 0
+FAIL land gear 아래로 더 있으면 끝이 스민다
+FAIL fhd settings 아래로 더 있으면 끝이 스민다
+FAIL fhd world 아래로 더 있으면 끝이 스민다
+FAIL fhd upgrades 아래로 더 있으면 끝이 스민다
+FAIL fhd gear 맨 아래 줄이 뜯긴 가장자리에 붙지 않음(10px 이상) :: 0
+R2293 browser 97/108
+FAIL settings 아래로 더 있으면 끝이 스민다
+FAIL world 아래로 더 있으면 끝이 스민다
+FAIL upgrades 아래로 더 있으면 끝이 스민다
+FAIL help 아래로 더 있으면 끝이 스민다
+FAIL gear 맨 아래 줄이 뜯긴 가장자리에 붙지 않음(10px 이상) :: 0
+FAIL gear 아래로 더 있으면 끝이 스민다
+FAIL region 맨 아래 줄이 뜯긴 가장자리에 붙지 않음(10px 이상) :: 0
+FAIL slots 맨 아래 줄이 뜯긴 가장자리에 붙지 않음(10px 이상) :: 0
+R2293 browser 127/135
+FAIL 영웅 배치 맨 아래 줄이 뜯긴 가장자리에 붙지 않음(10px 이상) :: 0
+FAIL 영웅 배치 아래로 더 있으면 끝이 스민다
+R2293 browser 17/19

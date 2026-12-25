@@ -97309,8 +97309,8 @@
     },
     {
       "path": "ui-clean-r1015.js",
-      "bytes": 19416,
-      "sha256": "f8c12176e884cfd2665f3264e8487bc912c9b6e5250ebfaf9fb66b3982cdc7c9"
+      "bytes": 19437,
+      "sha256": "48a1d41e537d41cb32874f45c2bed5d4df9db6924b05b7298a2e1c0e6179ddba"
     },
     {
       "path": "ui-combat-r1021.js",
@@ -97319,8 +97319,8 @@
     },
     {
       "path": "ui-craft-r2293.js",
-      "bytes": 48035,
-      "sha256": "85315296dbea021f20522910382cc8ec16358d5b83fdb6bfa528288372dcd70d"
+      "bytes": 48121,
+      "sha256": "65b001740ed065b65fd837e78ff031d83f724ed2b46767953fd14b3371b96f6b"
     },
     {
       "path": "ui-hanji-r1086.js",
@@ -97579,7 +97579,7 @@
     }
   ],
   "fileCount": 19515,
-  "totalBytes": 2692977127,
+  "totalBytes": 2692977234,
   "webHTMLSha256": "71b88daf0c3606b41c84d5748211c40107b12c15e5acca3e34f98ca7113f42e8",
   "largest": [
     {
