@@ -198,6 +198,9 @@ async function placement(p,h,{requireDamageable=false}={}){
     const run=melee?3.9:2.1,start={x:e.x+amount*ux,y:e.y+amount*uy},end={x:start.x+run*ux,y:start.y+run*uy};
     if(blocked(start.x,start.y,.29)||blocked(end.x,end.y,.29)||!clearLine(start,e)||!clearLine(start,end))continue;
     if(sprung(start)||sprung(end))continue;
+    // Fixture prep only (R2168, user-approved 2026-12-25): the engine pushes two overlapping bodies apart every tick (separate3), so a
+    // start where another live foe already stands walks the hero .19-.27 tiles off before A ('caster moved before attack', #1660).
+    if(liveEnemies().some(d=>d!==e&&Math.hypot(d.x-start.x,d.y-start.y)<(d.combatProfile?.bodyBlock?.r??d.radius??.4)+.23+.1))continue;
     if(solo&&liveEnemies().some(d=>d!==e&&d.hp>0&&reach(d,start)))continue;
     if(requireDamageable&&!liveEnemies().some(o=>spareR63(o,e,start)))continue;
     if(requireDamageable&&melee){
