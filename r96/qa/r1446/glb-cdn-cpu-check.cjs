@@ -7,7 +7,7 @@ const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.resolve(__dirname,'../../..'),R=path.join(ROOT,'r96');let n=0,bad=0;
 const ok=(c,m,d)=>{n++;if(!c){bad++;console.log('FAIL',m,d!==undefined?JSON.stringify(d):'');}else console.log('PASS',m);};
 const rd=p=>fs.existsSync(p)?fs.readFileSync(p,'utf8'):'';
-const MOVE=['assets/r1431/','assets/r1339/','assets/r1330/','assets/r1428/','assets/r1590/'];   // r1590 = 보스 새 3D(R1590~, 묶음153 #1701 에서 한도 초과)
+const MOVE=['assets/r1431/','assets/r1339/','assets/r1330/','assets/r1428/','assets/r1590/','assets/mob3d/'];   // r1590 = 보스 새 3D(R1590~, 묶음153 #1701 에서 한도 초과), mob3d = 일반 몹 새 3D(R2003·R2021·R2216~, #1749)
 const KEEP=['assets/r1316/','assets/r1317/','assets/r1322/','assets/r1322c/','assets/r1305/'];
 const SRC=rd(path.join(R,'client-source','asset-route-r1308.js'));
 const m=SRC.match(/const ROUTED=(\[[^\]]*\])/);const ROUTED=m?JSON.parse(m[1].replace(/'/g,'"')):[];

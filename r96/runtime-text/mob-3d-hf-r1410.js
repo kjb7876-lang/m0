@@ -219,78 +219,77 @@ const NEW3D={
  gate27:{glb:'assets/r1997/kair08-time-gatekeeper-27.glb',name:'시간수문장 27',size:/154-kair08-time-gatekeeper-27/,eye:12,card:true},// R1997 kair08
  gate29:{glb:'assets/r1999/kair08-time-gatekeeper-29.glb',name:'시간수문장 29',size:/156-kair08-time-gatekeeper-29/,eye:12,card:true},// R1999 kair08
  gate30:{glb:'assets/r2000/kair08-time-gatekeeper-30.glb',name:'시간수문장 30',size:/157-kair08-time-gatekeeper-30/,eye:12,card:true},// R2000 kair08
- movingTrash:{glb:'assets/r2003/ep1b02-moving-trash.glb',name:'살아 움직이는 쓰레기들',size:/061-ep1b02-moving-trash/,eye:12,turn:42,px:200},// R2003 ep1b02
- dogWolf:{glb:'assets/r2021/ep1b07-dog-and-wolf-hour.glb',name:'개와 늑대의 시간',size:/079-ep1b07-dog-and-wolf-hour/,eye:12,turn:25,px:200},// R2021 ep1b07
- relief119:{glb:'assets/r1988/mechanized-prison-knight.glb',name:'기계화 감옥 공명기사',size:/15-mechanized-prison-knight/,eye:12,card:true},// R1988 kair07
- relief150:{glb:'assets/r2216/kair03-timecore-order-wave-5.glb',name:'시간핵의 명령 파동',size:/107-kair03-timecore-order-wave-5/,eye:12,card:true,twins:{'105-kair03-timecore':'relief150a','106-kair03-timecore':'relief150b'},also:['시간핵의 명령 잔류']},// R2216 kair03
- relief152:{glb:'assets/r2217/hando01-wall-erosion-seal-soldier.glb',name:'성벽 침식 봉인병',size:/108-hando01-wall-erosion-seal-soldier/,eye:12,card:true},// R2217 hando01
- relief153:{glb:'assets/r2218/hando01-nightmare-scout.glb',name:'악몽 정찰체',size:/110-hando01-nightmare-scout/,eye:12,card:true},// R2218 hando01
- relief154:{glb:'assets/r2219/hando02-collapse-line-sentry.glb',name:'붕괴선 파수병',size:/112-hando02-collapse-line-sentry/,eye:12,card:true},// R2219 hando02
- relief155:{glb:'assets/r2220/hando02-memory-excision-linker.glb',name:'기억절제 연결자',size:/111-hando02-memory-excision-linker/,eye:12,card:true},// R2220 hando02
- relief156:{glb:'assets/r2221/hando02-nameless-sword-trace.glb',name:'무명 검흔',size:/113-hando02-nameless-sword-trace/,eye:12,card:true},// R2221 hando02
- relief158:{glb:'assets/r2222/white-lost-silhouette.glb',name:'백은 없는 그림자',size:/03-shadow-without-white/,eye:12,card:true},// R2222 hando03
- relief159:{glb:'assets/r2223/murder01-rain-crosswalk-echo-1.glb',name:'빗속 횡단보도의 기억 잔향',size:/115-murder01-rain-crosswalk-echo-1/,eye:12,card:true,also:['끊어진 통화의 인과 잔향']},// R2223 murder01
- relief161:{glb:'assets/r2224/murder02-erased-cctv-echo-1.glb',name:'지워진 CCTV 기록의 잔향',size:/116-murder02-erased-cctv-echo-1/,eye:12,card:true},// R2224 murder02
- relief162:{glb:'assets/r2225/saebit-hotel-fire-echo.glb',name:'새빛호텔 화재 기록의 잔향',size:/11-saebit-hotel-fire-echo/,eye:12,card:true},// R2225 murder02
- relief163:{glb:'assets/r2226/murder04-vacancy-mark-remnant.glb',name:'공실 표기 잔재',size:/117-murder04-vacancy-mark-remnant/,eye:12,card:true},// R2226 murder04
- relief164:{glb:'assets/r2227/murder04-unsubmitted-sentence.glb',name:'제출되지 못한 문장',size:/118-murder04-unsubmitted-sentence/,eye:12,card:true},// R2227 murder04
- relief165:{glb:'assets/r2228/murder04-concealed-record-link.glb',name:'은폐기록 연결체',size:/119-murder04-concealed-record-link/,eye:12,card:true},// R2228 murder04
- relief166:{glb:'assets/r2229/murder03-rooftop-memory-echo-1.glb',name:'옥상으로 돌아온 기억 잔향',size:/120-murder03-rooftop-memory-echo-1/,eye:12,card:true},// R2229 murder03
- relief167:{glb:'assets/r2230/repeated-fall-causality-echo.glb',name:'반복된 추락의 인과 잔향',size:/12-repeated-fall-causality-echo/,eye:12,card:true},// R2230 murder03
- relief171:{glb:'assets/r2231/mechanized-obedience-seal-orb.glb',name:'기계화 복종 봉인구',size:/16-mechanized-obedience-seal-orb/,eye:12,card:true},// R2231 cult01
- relief175:{glb:'assets/r2232/mechanized-stage8-mercy-corrector.glb',name:'기계화 제8단계 자비 교정관',size:/17-mechanized-stage8-mercy-corrector/,eye:12,card:true},// R2232 cult02
- relief190:{glb:'assets/r2233/root-spilled-afterimage.glb',name:'뿌리에서 쏟아진 잔영',size:/02-root-spilled-afterimage/,eye:12,card:true,samong:true},// R2233 dist05
- relief193:{glb:'assets/r2234/patched-rag-golem.glb',name:'기운 누더기 골렘',size:/17-patched-rag-golem/,eye:12,card:true,samong:true},// R2234 ep1b05
- relief199:{glb:'assets/r2235/faceless-student.glb',name:'얼굴 없는 학생',size:/21-faceless-student/,eye:12,card:true,samong:true},// R2235 ep1a09
- relief200:{glb:'assets/r2236/chalk-escaped-writing.glb',name:'칠판을 벗어난 글씨',size:/03-chalk-escaped-writing/,eye:12,card:true,samong:true},// R2236 ep1a09
- relief203:{glb:'assets/r2237/re-raised-challenger.glb',name:'다시 일으켜 세워진 도전자',size:/18-re-raised-challenger/,eye:12,card:true,samong:true},// R2237 dist04
- relief205:{glb:'assets/r2238/rule-keeping-mannequin.glb',name:'규칙을 어기지 않는 마네킹',size:/20-rule-keeping-mannequin/,eye:12,card:true,samong:true},// R2238 ep1b08
- relief207:{glb:'assets/r2239/applause-stand-afterimage.glb',name:'박수치는 객석의 잔영',size:/25-applause-stand-afterimage/,eye:12,card:true,samong:true},// R2239 ep1b08
- relief208:{glb:'assets/r2240/insomnia-faceless-patient.glb',name:'불면병동 무안 환자',size:/24-insomnia-faceless-patient/,eye:12,card:true,samong:true},// R2240 ep1b08
- relief220:{glb:'assets/r2241/alien-invader.glb',name:'외계 침공군',size:/05-alien-invader/,eye:12,card:true,samong:true},// R2241 u201
- relief227:{glb:'assets/r2242/bomb-memory-cyber-hound.glb',name:'폭격기억 사이보그 사냥개',size:/20-bomb-memory-cyber-hound/,eye:12,card:true,samong:true},// R2242 u201
- relief231:{glb:'assets/r2243/red-correction-mark.glb',name:'붉은 교정 표시',size:/15-red-correction-mark/,eye:12,card:true,samong:true},// R2243 ep1a10
- relief233:{glb:'assets/r2244/late-footsteps.glb',name:'정해진 시각에 도착하지 못한 발자국',size:/06-late-footsteps/,eye:12,card:true,samong:true},// R2244 ep1a10
- relief235:{glb:'assets/r2245/stand-gaze.glb',name:'관람석의 시선',size:/07-stand-gaze/,eye:12,card:true,samong:true},// R2245 ep1a10
- relief238:{glb:'assets/r2246/torn-photo-wraith.glb',name:'찢어진 사진의 망령',size:/08-torn-photo-wraith/,eye:12,card:true,samong:true},// R2246 ep1a10
- relief239:{glb:'assets/r2247/ending-splice.glb',name:'결말 접합체',size:/11-ending-splice/,eye:12,card:true,samong:true},// R2247 ep1a10
- relief240:{glb:'assets/r2248/city-eating-endings.glb',name:'서로의 결말을 먹는 도시',size:/10-city-eating-endings/,eye:12,card:true,samong:true},// R2248 ep1a10
- relief241:{glb:'assets/r2249/next-seat-shot.glb',name:'다음 자리를 노리는 사격',size:/16-next-seat-shot/,eye:12,card:true,samong:true},// R2249 ep1a10
- relief246:{glb:'assets/r2250/paper-figure.glb',name:'종이 형상',size:/22-paper-figure/,eye:12,card:true,samong:true},// R2250 ep1a10
- relief249:{glb:'assets/r2251/sealed-names.glb',name:'막힌 이름들',size:/12-sealed-names/,eye:12,card:true,samong:true},// R2251 ep1a10
- relief252:{glb:'assets/r2252/wall-clockhand-wreck.glb',name:'성벽과 시곗바늘의 잔해',size:/13-wall-clockhand-wreck/,eye:12,card:true,samong:true},// R2252 kair05
- relief150a:{glb:'assets/r2216/kair03-timecore-order-wave-1.glb',name:'시간핵의 명령 파동 1',size:/105-kair03-timecore-order-wave-1/,eye:12,card:true},// R2216 kair03
- relief150b:{glb:'assets/r2216/kair03-timecore-order-wave-3.glb',name:'시간핵의 명령 파동 3',size:/106-kair03-timecore-order-wave-3/,eye:12,card:true},// R2216 kair03
- pursuerAngel:{glb:'assets/r1803/dist03-violet-pursuer-angel.glb',name:'보라검 추격천사',size:/04-violet-blade-pursuer-angel/,eye:12,card:true},// R1803 dist03
- bucklerComrade:{glb:'assets/r1804/dist04-revived-buckler-comrade.glb',name:'되살아난 방패동료',size:/23-revived-buckler-comrade/,eye:12,card:true},// R1804 dist04
- namelessComrade:{glb:'assets/r1805/dist04-nameless-comrade.glb',name:'이름 잃은 전우',size:/05-nameless-comrade/,eye:12,card:true},// R1805 dist04
- wardenKnight:{glb:'assets/r1961/dist04-revived-warden-knight.glb',name:'되살아난 수호기사',size:/201-revived-warden-knight/,eye:12,card:true},// R1961 dist04
- pillarCaster:{glb:'assets/r1962/dist05-black-pillar-spellcaster.glb',name:'검은기둥 주문사',size:/06-black-pillar-spellcaster/,eye:12,card:true},// R1962 dist05
- infectedMedic:{glb:'assets/r1964/ep1a08-quarantine-infected-medic.glb',name:'격리실 감염 의료인',size:/208-quarantine-infected-medic/,eye:12,card:true},// R1964 ep1a08
- corridorScream:{glb:'assets/r1965/ep1a08-corridor-scream.glb',name:'복도 비명잔영',size:/214-corridor-scream/,eye:12,card:true},// R1965 ep1a08
- lampAngel:{glb:'assets/r1966/ep1a08-disinfection-lamp-angel.glb',name:'소독등 타락천사',size:/13-disinfection-lamp-fallen-angel/,eye:12,card:true},// R1966 ep1a08
- pilgrimDemon:{glb:'assets/r1967/dist05-summoning-pilgrim-demon.glb',name:'소환진 순례악마',size:/204-summoning-pilgrim-demon/,eye:12,card:true},// R1967 dist05
- prideMask:{glb:'assets/r1970/ep1a10-white-mask-of-pride.glb',name:'오만의 흰 가면',size:/14-white-mask-of-pride/,eye:12,card:true},// R1970 ep1a10
- glassWraith2:{glb:'assets/r1971/ep1a09-glass-wraith.glb',name:'유리 망령',size:/07-glass-wraith/,eye:12,card:true},// R1971 ep1a09
- circleAngel:{glb:'assets/r1973/dist06-summoning-fallen-angel.glb',name:'소환진 타락천사',size:/206-summoning-fallen-angel/,eye:12,card:true},// R1973 dist06
- pillarGargoyle:{glb:'assets/r1974/dist05-black-pillar-gargoyle.glb',name:'검은기둥 가고일 수호자',size:/203-black-pillar-gargoyle-b/,eye:12,card:true,twins:{'202-black-pillar-gargoyle-a':'pillarGargoyleBeast'}},// R1974 dist05
- pillarGargoyleBeast:{glb:'assets/r2320/dist05-black-pillar-gargoyle-beast.glb',name:'검은기둥 가고일 수호자 2',size:/202-black-pillar-gargoyle-a/,eye:12,card:true},// R2320 dist05(같은 이름의 네발 원화)
- stabilizer:{glb:'assets/r1976/ep1a08-stabilization-enforcer.glb',name:'안정화 집행체',size:/210-stabilization-enforcer/,eye:12,card:true},// R1976 ep1a08
- fallenGuard:{glb:'assets/r1983/ep1a09b-fallen-guard.glb',name:'쓰러진 수호병',size:/211-fallen-sentinel\//,eye:12,card:true},// R1983 ep1a09b
- fallenSentinel:{glb:'assets/r1968/dist03-fallen-sentinel.glb',name:'중간보스 · 쓰러진 수호병',size:/212-fallen-sentinel-mid/,eye:12,card:true},// R1968 ep1a09b(같은 이름의 일반 몹과 그림이 다름)
- facelessClapper:{glb:'assets/r2010/ep1b05-faceless-applause.glb',name:'얼굴 없는 남자의 박수',size:/070-ep1b05-faceless-mans-applause/,eye:12,card:true,px:200},// R2010 ep1b05
- stitchedFox:{glb:'assets/r2014/ep1b06-stuffed-fox-demon.glb',name:'박제된 여우의 악마',size:/072-ep1b06-stuffed-fox-demon/,eye:12,card:true,px:200},// R2014 ep1b06
- allBacksCoin:{glb:'assets/r2015/ep1b06-all-backs-coin.glb',name:'모든 면이 뒷면인 동전',size:/074-ep1b06-all-backs-coin/,eye:12,card:true,px:200},// R2015 ep1b06
- spikeCandy:{glb:'assets/r2016/ep1b06b-hedgehog-spike-candy.glb',name:'고슴도치 가시 사탕',size:/076-ep1b06b-hedgehog-spike-candy/,eye:12,card:true,px:200},// R2016 ep1b06b
- blizzardFox:{glb:'assets/r2017/ep1b06b-blizzard-fox-demon.glb',name:'눈보라 속 여우 악마',size:/075-ep1b06b-blizzard-fox-demon/,eye:12,card:true,px:200},// R2017 ep1b06b
- oldYoyo:{glb:'assets/r2018/ep1b06b-old-toy-yoyo.glb',name:'낡은 장난감 요요',size:/077-ep1b06b-old-toy-yoyo/,eye:12,card:true,px:200},// R2018 ep1b06b
- emberWolf:{glb:'assets/r2019/ep1b07-wolf-in-flames.glb',name:'불길 속의 늑대',size:/078-ep1b07-wolf-in-flames/,eye:12,card:true,px:200},// R2019 ep1b07
- emberDragon:{glb:'assets/r2020/ep1b07-dragon-in-flames.glb',name:'불길 속의 용',size:/080-ep1b07-dragon-in-flames/,eye:12,card:true,px:200},// R2020 ep1b07
- electrodeWarden:{glb:'assets/r2023/ep1b08-electrode-warden-knight.glb',name:'전극기계수호기사',size:/081-ep1b08-electrode-warden-knight/,eye:12,card:true,px:200},// R2023 ep1b08
- springWalker:{glb:'assets/r2027/ep1b09-walking-small-robot.glb',name:'걸어다니는 소형 로봇',size:/086-ep1b09-walking-small-robot/,eye:12,card:true,px:200},// R2027 ep1b09
- snowLurker:{glb:'assets/r2028/ep1b09-snowfield-lurking-walker.glb',name:'설원 잠복 보행기',size:/084-ep1b09-snowfield-lurking-walker/,eye:12,card:true,px:200},// R2028 ep1b09
- clockworkScavenger:{glb:'assets/r2029/ep1b09-clockwork-scavenger.glb',name:'태엽 수집자',size:/08-clockwork-scavenger/,eye:12,card:true,px:200},// R2029 ep1b09
- memoryLinker:{glb:'assets/r2044/u206-memory-migration-linker.glb',name:'기계화 기억이주 연결자',size:/093-u206-memory-migration-linker/,eye:12,card:true},// R2044 u206
+ movingTrash:{glb:'assets/mob3d/r2003-ep1b02-moving-trash.glb',name:'살아 움직이는 쓰레기들',size:/061-ep1b02-moving-trash/,eye:12,turn:42,px:200},// R2003 ep1b02
+ dogWolf:{glb:'assets/mob3d/r2021-ep1b07-dog-and-wolf-hour.glb',name:'개와 늑대의 시간',size:/079-ep1b07-dog-and-wolf-hour/,eye:12,turn:25,px:200},// R2021 ep1b07
+ relief119:{glb:'assets/mob3d/r1988-mechanized-prison-knight.glb',name:'기계화 감옥 공명기사',size:/15-mechanized-prison-knight/,eye:12,card:true},// R1988 kair07
+ relief150:{glb:'assets/mob3d/r2216-kair03-timecore-order-wave-5.glb',name:'시간핵의 명령 파동',size:/107-kair03-timecore-order-wave-5/,eye:12,card:true,twins:{'105-kair03-timecore':'relief150a','106-kair03-timecore':'relief150b'},also:['시간핵의 명령 잔류']},// R2216 kair03
+ relief152:{glb:'assets/mob3d/r2217-hando01-wall-erosion-seal-soldier.glb',name:'성벽 침식 봉인병',size:/108-hando01-wall-erosion-seal-soldier/,eye:12,card:true},// R2217 hando01
+ relief153:{glb:'assets/mob3d/r2218-hando01-nightmare-scout.glb',name:'악몽 정찰체',size:/110-hando01-nightmare-scout/,eye:12,card:true},// R2218 hando01
+ relief154:{glb:'assets/mob3d/r2219-hando02-collapse-line-sentry.glb',name:'붕괴선 파수병',size:/112-hando02-collapse-line-sentry/,eye:12,card:true},// R2219 hando02
+ relief155:{glb:'assets/mob3d/r2220-hando02-memory-excision-linker.glb',name:'기억절제 연결자',size:/111-hando02-memory-excision-linker/,eye:12,card:true},// R2220 hando02
+ relief156:{glb:'assets/mob3d/r2221-hando02-nameless-sword-trace.glb',name:'무명 검흔',size:/113-hando02-nameless-sword-trace/,eye:12,card:true},// R2221 hando02
+ relief158:{glb:'assets/mob3d/r2222-white-lost-silhouette.glb',name:'백은 없는 그림자',size:/03-shadow-without-white/,eye:12,card:true},// R2222 hando03
+ relief159:{glb:'assets/mob3d/r2223-murder01-rain-crosswalk-echo-1.glb',name:'빗속 횡단보도의 기억 잔향',size:/115-murder01-rain-crosswalk-echo-1/,eye:12,card:true,also:['끊어진 통화의 인과 잔향']},// R2223 murder01
+ relief161:{glb:'assets/mob3d/r2224-murder02-erased-cctv-echo-1.glb',name:'지워진 CCTV 기록의 잔향',size:/116-murder02-erased-cctv-echo-1/,eye:12,card:true},// R2224 murder02
+ relief162:{glb:'assets/mob3d/r2225-saebit-hotel-fire-echo.glb',name:'새빛호텔 화재 기록의 잔향',size:/11-saebit-hotel-fire-echo/,eye:12,card:true},// R2225 murder02
+ relief163:{glb:'assets/mob3d/r2226-murder04-vacancy-mark-remnant.glb',name:'공실 표기 잔재',size:/117-murder04-vacancy-mark-remnant/,eye:12,card:true},// R2226 murder04
+ relief164:{glb:'assets/mob3d/r2227-murder04-unsubmitted-sentence.glb',name:'제출되지 못한 문장',size:/118-murder04-unsubmitted-sentence/,eye:12,card:true},// R2227 murder04
+ relief165:{glb:'assets/mob3d/r2228-murder04-concealed-record-link.glb',name:'은폐기록 연결체',size:/119-murder04-concealed-record-link/,eye:12,card:true},// R2228 murder04
+ relief166:{glb:'assets/mob3d/r2229-murder03-rooftop-memory-echo-1.glb',name:'옥상으로 돌아온 기억 잔향',size:/120-murder03-rooftop-memory-echo-1/,eye:12,card:true},// R2229 murder03
+ relief167:{glb:'assets/mob3d/r2230-repeated-fall-causality-echo.glb',name:'반복된 추락의 인과 잔향',size:/12-repeated-fall-causality-echo/,eye:12,card:true},// R2230 murder03
+ relief171:{glb:'assets/mob3d/r2231-mechanized-obedience-seal-orb.glb',name:'기계화 복종 봉인구',size:/16-mechanized-obedience-seal-orb/,eye:12,card:true},// R2231 cult01
+ relief175:{glb:'assets/mob3d/r2232-mechanized-stage8-mercy-corrector.glb',name:'기계화 제8단계 자비 교정관',size:/17-mechanized-stage8-mercy-corrector/,eye:12,card:true},// R2232 cult02
+ relief190:{glb:'assets/mob3d/r2233-root-spilled-afterimage.glb',name:'뿌리에서 쏟아진 잔영',size:/02-root-spilled-afterimage/,eye:12,card:true,samong:true},// R2233 dist05
+ relief193:{glb:'assets/mob3d/r2234-patched-rag-golem.glb',name:'기운 누더기 골렘',size:/17-patched-rag-golem/,eye:12,card:true,samong:true},// R2234 ep1b05
+ relief199:{glb:'assets/mob3d/r2235-faceless-student.glb',name:'얼굴 없는 학생',size:/21-faceless-student/,eye:12,card:true,samong:true},// R2235 ep1a09
+ relief200:{glb:'assets/mob3d/r2236-chalk-escaped-writing.glb',name:'칠판을 벗어난 글씨',size:/03-chalk-escaped-writing/,eye:12,card:true,samong:true},// R2236 ep1a09
+ relief203:{glb:'assets/mob3d/r2237-re-raised-challenger.glb',name:'다시 일으켜 세워진 도전자',size:/18-re-raised-challenger/,eye:12,card:true,samong:true},// R2237 dist04
+ relief205:{glb:'assets/mob3d/r2238-rule-keeping-mannequin.glb',name:'규칙을 어기지 않는 마네킹',size:/20-rule-keeping-mannequin/,eye:12,card:true,samong:true},// R2238 ep1b08
+ relief207:{glb:'assets/mob3d/r2239-applause-stand-afterimage.glb',name:'박수치는 객석의 잔영',size:/25-applause-stand-afterimage/,eye:12,card:true,samong:true},// R2239 ep1b08
+ relief208:{glb:'assets/mob3d/r2240-insomnia-faceless-patient.glb',name:'불면병동 무안 환자',size:/24-insomnia-faceless-patient/,eye:12,card:true,samong:true},// R2240 ep1b08
+ relief220:{glb:'assets/mob3d/r2241-alien-invader.glb',name:'외계 침공군',size:/05-alien-invader/,eye:12,card:true,samong:true},// R2241 u201
+ relief227:{glb:'assets/mob3d/r2242-bomb-memory-cyber-hound.glb',name:'폭격기억 사이보그 사냥개',size:/20-bomb-memory-cyber-hound/,eye:12,card:true,samong:true},// R2242 u201
+ relief231:{glb:'assets/mob3d/r2243-red-correction-mark.glb',name:'붉은 교정 표시',size:/15-red-correction-mark/,eye:12,card:true,samong:true},// R2243 ep1a10
+ relief235:{glb:'assets/mob3d/r2245-stand-gaze.glb',name:'관람석의 시선',size:/07-stand-gaze/,eye:12,card:true,samong:true},// R2245 ep1a10
+ relief238:{glb:'assets/mob3d/r2246-torn-photo-wraith.glb',name:'찢어진 사진의 망령',size:/08-torn-photo-wraith/,eye:12,card:true,samong:true},// R2246 ep1a10
+ relief239:{glb:'assets/mob3d/r2247-ending-splice.glb',name:'결말 접합체',size:/11-ending-splice/,eye:12,card:true,samong:true},// R2247 ep1a10
+ relief240:{glb:'assets/mob3d/r2248-city-eating-endings.glb',name:'서로의 결말을 먹는 도시',size:/10-city-eating-endings/,eye:12,card:true,samong:true},// R2248 ep1a10
+ relief241:{glb:'assets/mob3d/r2249-next-seat-shot.glb',name:'다음 자리를 노리는 사격',size:/16-next-seat-shot/,eye:12,card:true,samong:true},// R2249 ep1a10
+ relief246:{glb:'assets/mob3d/r2250-paper-figure.glb',name:'종이 형상',size:/22-paper-figure/,eye:12,card:true,samong:true},// R2250 ep1a10
+ relief249:{glb:'assets/mob3d/r2251-sealed-names.glb',name:'막힌 이름들',size:/12-sealed-names/,eye:12,card:true,samong:true},// R2251 ep1a10
+ relief252:{glb:'assets/mob3d/r2252-wall-clockhand-wreck.glb',name:'성벽과 시곗바늘의 잔해',size:/13-wall-clockhand-wreck/,eye:12,card:true,samong:true},// R2252 kair05
+ relief150a:{glb:'assets/mob3d/r2216-kair03-timecore-order-wave-1.glb',name:'시간핵의 명령 파동 1',size:/105-kair03-timecore-order-wave-1/,eye:12,card:true},// R2216 kair03
+ relief150b:{glb:'assets/mob3d/r2216-kair03-timecore-order-wave-3.glb',name:'시간핵의 명령 파동 3',size:/106-kair03-timecore-order-wave-3/,eye:12,card:true},// R2216 kair03
+ pursuerAngel:{glb:'assets/mob3d/r1803-dist03-violet-pursuer-angel.glb',name:'보라검 추격천사',size:/04-violet-blade-pursuer-angel/,eye:12,card:true},// R1803 dist03
+ bucklerComrade:{glb:'assets/mob3d/r1804-dist04-revived-buckler-comrade.glb',name:'되살아난 방패동료',size:/23-revived-buckler-comrade/,eye:12,card:true},// R1804 dist04
+ namelessComrade:{glb:'assets/mob3d/r1805-dist04-nameless-comrade.glb',name:'이름 잃은 전우',size:/05-nameless-comrade/,eye:12,card:true},// R1805 dist04
+ wardenKnight:{glb:'assets/mob3d/r1961-dist04-revived-warden-knight.glb',name:'되살아난 수호기사',size:/201-revived-warden-knight/,eye:12,card:true},// R1961 dist04
+ pillarCaster:{glb:'assets/mob3d/r1962-dist05-black-pillar-spellcaster.glb',name:'검은기둥 주문사',size:/06-black-pillar-spellcaster/,eye:12,card:true},// R1962 dist05
+ infectedMedic:{glb:'assets/mob3d/r1964-ep1a08-quarantine-infected-medic.glb',name:'격리실 감염 의료인',size:/208-quarantine-infected-medic/,eye:12,card:true},// R1964 ep1a08
+ corridorScream:{glb:'assets/mob3d/r1965-ep1a08-corridor-scream.glb',name:'복도 비명잔영',size:/214-corridor-scream/,eye:12,card:true},// R1965 ep1a08
+ lampAngel:{glb:'assets/mob3d/r1966-ep1a08-disinfection-lamp-angel.glb',name:'소독등 타락천사',size:/13-disinfection-lamp-fallen-angel/,eye:12,card:true},// R1966 ep1a08
+ pilgrimDemon:{glb:'assets/mob3d/r1967-dist05-summoning-pilgrim-demon.glb',name:'소환진 순례악마',size:/204-summoning-pilgrim-demon/,eye:12,card:true},// R1967 dist05
+ prideMask:{glb:'assets/mob3d/r1970-ep1a10-white-mask-of-pride.glb',name:'오만의 흰 가면',size:/14-white-mask-of-pride/,eye:12,card:true},// R1970 ep1a10
+ glassWraith2:{glb:'assets/mob3d/r1971-ep1a09-glass-wraith.glb',name:'유리 망령',size:/07-glass-wraith/,eye:12,card:true},// R1971 ep1a09
+ circleAngel:{glb:'assets/mob3d/r1973-dist06-summoning-fallen-angel.glb',name:'소환진 타락천사',size:/206-summoning-fallen-angel/,eye:12,card:true},// R1973 dist06
+ pillarGargoyle:{glb:'assets/mob3d/r1974-dist05-black-pillar-gargoyle.glb',name:'검은기둥 가고일 수호자',size:/203-black-pillar-gargoyle-b/,eye:12,card:true,twins:{'202-black-pillar-gargoyle-a':'pillarGargoyleBeast'}},// R1974 dist05
+ pillarGargoyleBeast:{glb:'assets/mob3d/r2320-dist05-black-pillar-gargoyle-beast.glb',name:'검은기둥 가고일 수호자 2',size:/202-black-pillar-gargoyle-a/,eye:12,card:true},// R2320 dist05(같은 이름의 네발 원화)
+ stabilizer:{glb:'assets/mob3d/r1976-ep1a08-stabilization-enforcer.glb',name:'안정화 집행체',size:/210-stabilization-enforcer/,eye:12,card:true},// R1976 ep1a08
+ fallenGuard:{glb:'assets/mob3d/r1983-ep1a09b-fallen-guard.glb',name:'쓰러진 수호병',size:/211-fallen-sentinel\//,eye:12,card:true},// R1983 ep1a09b
+ fallenSentinel:{glb:'assets/mob3d/r1968-dist03-fallen-sentinel.glb',name:'중간보스 · 쓰러진 수호병',size:/212-fallen-sentinel-mid/,eye:12,card:true},// R1968 ep1a09b(같은 이름의 일반 몹과 그림이 다름)
+ facelessClapper:{glb:'assets/mob3d/r2010-ep1b05-faceless-applause.glb',name:'얼굴 없는 남자의 박수',size:/070-ep1b05-faceless-mans-applause/,eye:12,card:true,px:200},// R2010 ep1b05
+ stitchedFox:{glb:'assets/mob3d/r2014-ep1b06-stuffed-fox-demon.glb',name:'박제된 여우의 악마',size:/072-ep1b06-stuffed-fox-demon/,eye:12,card:true,px:200},// R2014 ep1b06
+ allBacksCoin:{glb:'assets/mob3d/r2015-ep1b06-all-backs-coin.glb',name:'모든 면이 뒷면인 동전',size:/074-ep1b06-all-backs-coin/,eye:12,card:true,px:200},// R2015 ep1b06
+ spikeCandy:{glb:'assets/mob3d/r2016-ep1b06b-hedgehog-spike-candy.glb',name:'고슴도치 가시 사탕',size:/076-ep1b06b-hedgehog-spike-candy/,eye:12,card:true,px:200},// R2016 ep1b06b
+ blizzardFox:{glb:'assets/mob3d/r2017-ep1b06b-blizzard-fox-demon.glb',name:'눈보라 속 여우 악마',size:/075-ep1b06b-blizzard-fox-demon/,eye:12,card:true,px:200},// R2017 ep1b06b
+ oldYoyo:{glb:'assets/mob3d/r2018-ep1b06b-old-toy-yoyo.glb',name:'낡은 장난감 요요',size:/077-ep1b06b-old-toy-yoyo/,eye:12,card:true,px:200},// R2018 ep1b06b
+ emberWolf:{glb:'assets/mob3d/r2019-ep1b07-wolf-in-flames.glb',name:'불길 속의 늑대',size:/078-ep1b07-wolf-in-flames/,eye:12,card:true,px:200},// R2019 ep1b07
+ emberDragon:{glb:'assets/mob3d/r2020-ep1b07-dragon-in-flames.glb',name:'불길 속의 용',size:/080-ep1b07-dragon-in-flames/,eye:12,card:true,px:200},// R2020 ep1b07
+ electrodeWarden:{glb:'assets/mob3d/r2023-ep1b08-electrode-warden-knight.glb',name:'전극기계수호기사',size:/081-ep1b08-electrode-warden-knight/,eye:12,card:true,px:200},// R2023 ep1b08
+ springWalker:{glb:'assets/mob3d/r2027-ep1b09-walking-small-robot.glb',name:'걸어다니는 소형 로봇',size:/086-ep1b09-walking-small-robot/,eye:12,card:true,px:200},// R2027 ep1b09
+ snowLurker:{glb:'assets/mob3d/r2028-ep1b09-snowfield-lurking-walker.glb',name:'설원 잠복 보행기',size:/084-ep1b09-snowfield-lurking-walker/,eye:12,card:true,px:200},// R2028 ep1b09
+ clockworkScavenger:{glb:'assets/mob3d/r2029-ep1b09-clockwork-scavenger.glb',name:'태엽 수집자',size:/08-clockwork-scavenger/,eye:12,card:true,px:200},// R2029 ep1b09
+ memoryLinker:{glb:'assets/mob3d/r2044-u206-memory-migration-linker.glb',name:'기계화 기억이주 연결자',size:/093-u206-memory-migration-linker/,eye:12,card:true},// R2044 u206
  gourmetScrap:{glb:'assets/r2007/ep1b04-discarded-ingredients.glb',name:'버려진 최고급 식재료',size:/067-ep1b04-discarded-ingredients/,eye:12,turn:25,px:200},// R2007 ep1b04
  banknoteBlade:{glb:'assets/r2013/ep1b06-banknote-blade.glb',name:'칼날이 된 지폐',size:/073-ep1b06-banknote-blade/,eye:12,turn:25,px:200},// R2013 ep1b06
  cursedSpearCoat:{glb:'assets/r2024/ep1b08-warlock-cursed-spear.glb',name:'흑마법사의 저주창',size:/082-ep1b08-warlock-cursed-spear/,eye:12,turn:25,px:200},// R2024 ep1b08
