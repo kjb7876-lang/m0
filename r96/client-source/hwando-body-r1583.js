@@ -213,19 +213,19 @@ const EDGE=Object.freeze({from:9,to:17,up:45,down:20});
 const edgePower=v=>fin(v)?smooth(EDGE.from,EDGE.to,v):0;
 // ── 칼의 흐림 ── 1/60초에 60~90도를 도는 베기는 칼이 순간이동한 것처럼 보인다 → 실제로 그린 칼 자리들 사이를 이어 그 길만 짧게(keep 초) 남긴다.
 //  slow 보다 느린 되돌리기·달리기에는 없다. 한 장면에 turn 넘게 돌았으면 어느 쪽으로 돌았는지 알 수 없어 잇지 않는다
-const SMEAR=Object.freeze({keep:.055,slow:22,fast:45,turn:2.6,from:.36,poses:7,cols:12});
+const SMEAR=Object.freeze({keep:.055,slow:22,fast:45,turn:2.6,from:.36,poses:7,cols:12,lead:.26});
 // rec: 새 것부터 {t,h:[날 뿌리],d:[날 방향],l,v:칼끝 빠르기}. 돌려줌: 쓸 자리 수와 자리마다 나이 q(0 지금 ~ 1 사라짐)·세기 a
 function trail(rec,now){const out=[];for(let i=0;i<rec.length&&i<SMEAR.poses;i++){const r=rec[i];if(i){const n=rec[i-1],c=clamp(n.d[0]*r.d[0]+n.d[1]*r.d[1]+n.d[2]*r.d[2],-1,1);if(!(n.t>r.t)||n.t-r.t>.1||Math.acos(c)>SMEAR.turn||now-n.t>=SMEAR.keep)break;}out.push({q:Math.max(0,(now-r.t)/SMEAR.keep),a:smooth(SMEAR.slow,SMEAR.fast,r.v)});}
  return out.length>1&&out.some((o,i)=>i<out.length-1&&o.a>0)?out:[];}
 function smear(k,main){const {T,U,L}=k,n=(SMEAR.poses-1)*SMEAR.cols,P=new Float32Array((n+1)*6),I=[];for(let i=0;i<=n;i++){P[i*6]=P[i*6+3]=i/SMEAR.cols;P[i*6+4]=1;if(i<n)I.push(i*2,i*2+1,i*2+2,i*2+2,i*2+1,i*2+3);}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(P,3));g.setIndex(I);g.setDrawRange(0,0);const v4=()=>Array.from({length:SMEAR.poses},()=>new T.Vector4());
- const m=new T.ShaderMaterial({side:T.DoubleSide,transparent:true,depthWrite:false,uniforms:{uH:{value:v4()},uD:{value:v4()},uL:{value:1},uRoot:{value:new T.Vector4()},uA:{value:1},uInk:{value:V3(T,L.ink)},uEdgeC:U.uEdgeC},vertexShader:`uniform vec4 uH[${SMEAR.poses}],uD[${SMEAR.poses}],uRoot;uniform float uL;varying vec3 vS83;
+ const m=new T.ShaderMaterial({side:T.DoubleSide,transparent:true,depthWrite:false,uniforms:{uH:{value:v4()},uD:{value:v4()},uL:{value:1},uRoot:{value:new T.Vector4()},uA:{value:1},uInk:{value:V3(T,L.ink)},uEdgeC:U.uEdgeC},vertexShader:`uniform vec4 uH[${SMEAR.poses}],uD[${SMEAR.poses}],uRoot;uniform float uL;varying vec4 vS83;
 void main() {
 float s=min(floor(position.x),${SMEAR.poses-2}.),f=position.x-s;int i=int(s);vec4 a=uH[i],b=uH[i+1],p=uD[i],q=uD[i+1];
 float w=acos(clamp(dot(p.xyz,q.xyz),-1.,1.)),n=sin(w);vec3 d=n<1e-3?normalize(mix(p.xyz,q.xyz,f)):(sin((1.-f)*w)*p.xyz+sin(f*w)*q.xyz)/n;
-vS83=vec3(mix(a.w,b.w,f),position.y,p.w);
+vS83=vec4(mix(a.w,b.w,f),position.y,p.w,s<.5?f*w:9.);
 gl_Position=projectionMatrix*viewMatrix*vec4(uRoot.xyz+uRoot.w*(mix(a.xyz,b.xyz,f)+d*uL*mix(${SMEAR.from},1.,position.y)),1.);
-}`,fragmentShader:`uniform float uA;uniform vec3 uInk,uEdgeC;varying vec3 vS83;
+}`,fragmentShader:`uniform float uA;uniform vec3 uInk,uEdgeC;varying vec4 vS83;
 ${COMMON}
 float h1(float x){return fract(sin(x*91.7)*43758.5);}
 float n1(float x){float i=floor(x),f=x-i;return mix(h1(i),h1(i+1.),f*f*(3.-2.*f));}
@@ -233,8 +233,10 @@ void main() {
  float q=clamp(vS83.x,0.,1.),v=vS83.y;
  // 붓결은 칼 길이 쪽으로만 달라진다 → 지나온 길을 따라 갈라지고, 꼬리로 갈수록 먹이 말라 성겨진다
  float hair=.55*n1(v*23.)+.45*n1(v*57.+7.),dry=smoothstep(q*.95-.12,q*.95+.24,hair),tip=smoothstep(.80,.97,v)*(1.-smoothstep(.985,1.,v));
- float a=vS83.z*uA*pow(1.-q,1.4)*dry*(.46*smoothstep(0.,.55,v)+.30*tip);if(a<.004)discard;
- gl_FragColor=vec4(dec(mix(uInk,uEdgeC,clamp(.80-1.5*q+.35*tip,0.,1.))),a);
+ // 앞날(R1589): 지금 칼에 붙은 좁은 띠(${SMEAR.lead} 라디안)만 밝다. 뒤는 예전처럼 옅은 먹빛
+ float lead=(1.-smoothstep(0.,float(${SMEAR.lead}),vS83.w))*smoothstep(.22,.75,v)*(1.-smoothstep(.985,1.,v));
+ float a=vS83.z*uA*min(.94,pow(1.-q,1.4)*dry*(.46*smoothstep(0.,.55,v)+.30*tip)+.42*lead);if(a<.004)discard;
+ gl_FragColor=vec4(dec(mix(uInk,uEdgeC,clamp(.80-1.5*q+.35*tip+.60*lead,0.,1.))),a);
 #include <colorspace_fragment>
 }`});
  // 탑은 영웅 재질을 한꺼번에 불투명·깊이 쓰기로 돌린다. 흐림을 섞지 않고 찍으면 흰 판과 까만 점선이 되므로 이 재질만은 늘 비친다
