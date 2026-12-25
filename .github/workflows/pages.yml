@@ -1545,6 +1545,8 @@ jobs:
           node r96/qa/r1821/r1821-cpu-check.cjs
           # R1835 boss clones get their own 3D body and never take the boss's, dream tables name the real host rooms
           node r96/qa/r1835/clone-cpu-check.cjs
+          # R1836 furnaces, eyes and cores of the listed bosses keep their own light in dark rooms, the others stay exactly as before
+          node r96/qa/r1836/glow-cpu-check.cjs
           # R1921 bosses of parts 6-8: same-named ordinary mobs keep their own look, model files match the tables
           node r96/qa/r1921/r1921-cpu-check.cjs
           node r96/qa/r1921/strike-floor.cjs

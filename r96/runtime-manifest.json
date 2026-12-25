@@ -35609,8 +35609,8 @@
     },
     {
       "path": "assets/r1590/samong-s07-boss-persona-neon.glb",
-      "bytes": 1479240,
-      "sha256": "d86827c25727d19598772d44f5300d51399bc60b8d9da203b34c6a522cf47f51"
+      "bytes": 1451576,
+      "sha256": "55e11d7065324abeb3b4bb701ac14f0e9165329bb160e5e0cb438f0a15363683"
     },
     {
       "path": "assets/r1590/samong-s07-boss-persona-seoha.glb",
@@ -95689,33 +95689,33 @@
     },
     {
       "path": "boss3d-atelier-r1590.js",
-      "bytes": 147148,
-      "sha256": "4cc0ede483858bb8c375bbee297a4c1801de21983cafb7e1a156a83a83f433bb"
+      "bytes": 149103,
+      "sha256": "2bdcd41be6f9ee66e2ff6c253edcba2f0526603f603496c743a1ba15917788d9"
     },
     {
       "path": "boss3d-kinds-a.js",
-      "bytes": 8793,
-      "sha256": "1ae8d2dbfc66b158d19b93d6b3e97188baf30595a9401824a394db2b5697def1"
+      "bytes": 8866,
+      "sha256": "7a143f35918e50e2119da3c1af55810e8e5368f878b7aa6af228bf188cdafe25"
     },
     {
       "path": "boss3d-kinds-b.js",
-      "bytes": 6772,
-      "sha256": "8736bf3010e00105e4591a69ca357706e725adb868e4c8979c55cff6301e235e"
+      "bytes": 6819,
+      "sha256": "41d348c87e616e6ade6b348fe0163abdc72270d017760c5cceb2babf0612e4c8"
     },
     {
       "path": "boss3d-kinds-c.js",
-      "bytes": 8739,
-      "sha256": "76254d6ec91aad9b7ba7e092521680a9e83b20fa6924dc89fe8910ca4bcd7e3d"
+      "bytes": 8867,
+      "sha256": "1a7d06b8a1fa70d41120a111d47afd931d0c379ccb14f3f1b618b39fd292b78f"
     },
     {
       "path": "boss3d-kinds-d.js",
-      "bytes": 6163,
-      "sha256": "2b74c3602aa9e6ed94a585d81ac520ac72b777bb9b29995170984e211255b4fa"
+      "bytes": 6234,
+      "sha256": "a4cdc6d460a6b0b19a801939e951a5c7ce3859cc69e415e70d365065d395b1bf"
     },
     {
       "path": "boss3d-kinds-e.js",
-      "bytes": 15023,
-      "sha256": "9d13a00895038be4ce62ad54fc17eb8c9b3c6077f5f46c171530ca78deb66a85"
+      "bytes": 15101,
+      "sha256": "dd2e6cca2e7f5adea3b7f8284f9ef912509580ad1afdf14f41af99dc368f41e5"
     },
     {
       "path": "boss72-motion-r1342.js",
@@ -99854,7 +99854,7 @@
     }
   ],
   "fileCount": 19970,
-  "totalBytes": 2812976246,
+  "totalBytes": 2812950934,
   "webHTMLSha256": "1d36892645111d30f15048712932f9aacd3b17a3c07c33c2a984a2df1216d9f1",
   "largest": [
     {
