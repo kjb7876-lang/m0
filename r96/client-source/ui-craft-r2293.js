@@ -241,6 +241,12 @@ ${K('over')} .r2293Res b{display:block;font-family:${BR}!important;font-size:42p
 ${K('over')} .r2293Res span{font-size:14px;color:${MUTE}!important}
 ${K('over')} .actions{justify-content:center;margin-top:26px!important;padding-bottom:12px!important}
 ${P}>.actions:last-child{padding-bottom:14px!important}
+/* ── 함께 하기 대기실: 방 코드는 먹 칸 대신 종이 위 큰 글씨 ── */
+${P} .coopRoom62{padding:12px 2px!important;background:none!important;border:0!important;border-top:1px solid ${LINE}!important;border-bottom:1px solid ${LINE}!important;border-radius:0!important}
+${P} .coopRoom62>span{color:${MUTE}!important}
+${P} .coopRoom62>strong{font:800 30px/1.2 ${SER}!important;letter-spacing:.16em!important;color:${INK}!important}
+${P} .coopRoom62>button{color:${INK}!important}
+${P} .coopRoster62 li{border-bottom-color:#8a7c6859!important}
 /* ── 무한생존: 난이도(어두운 붓글씨) ── */
 ${K('diff')}{min-height:0;width:min(1060px,calc(100vw - 72px))!important;padding:0 46px 30px!important;border-image:none!important;border:0!important;color:#e9dfc8!important;background:linear-gradient(180deg,#0b0a0acc,#0b0a0a6b 42%,#0b0a0ae0),var(--r2293map,none) center/cover no-repeat,#0f0d0c!important;background-color:#0f0d0c!important;-webkit-mask:linear-gradient(90deg,#0000,#000 44px,#000 calc(100% - 44px),#0000),linear-gradient(#0000,#000 34px,#000 calc(100% - 34px),#0000);-webkit-mask-composite:source-in;mask-composite:intersect;--muted:#c3b69c;scrollbar-color:#8f7f62 transparent}
 ${K('diff')} h2{color:${LIGHT}!important;font-size:52px!important;text-align:center;padding:32px 46px 8px!important}
@@ -268,6 +274,7 @@ ${S} :is(footer .hotbar,#story-wer-controls) .skill kbd{z-index:3;padding:2px 5p
 ${S} :is(footer .hotbar,#story-wer-controls) .skill .label{font-weight:700!important;text-shadow:0 1px 2px #000!important}
 ${S} footer .r93-orb>b{font-family:${SER}!important;font-size:12px!important;font-weight:800!important;letter-spacing:0!important;font-variant-numeric:lining-nums tabular-nums;color:#fff6e2!important;-webkit-text-stroke:3px #140c08e6;paint-order:stroke fill;text-shadow:0 1px 3px #000!important}
 ${S} footer #r2100Chip>span{font-family:${SER}!important;font-size:11px!important}
+${S} #panel.x-coop :is(p,label,input,select,button:not(.x-row *)){font-family:${SER}!important}
 ${S} #r600Hud .s{font-size:14px!important;font-weight:700!important;letter-spacing:.02em!important;text-shadow:0 1px 2px #000,0 0 6px #000c!important}
 /* ── 창 뒤로 비치던 무한생존 윗줄 ── */
 ${S} body:is(:has(#modal:not(.hidden)),:has(#r1138Curtain)) #r600Hud{opacity:0!important}
