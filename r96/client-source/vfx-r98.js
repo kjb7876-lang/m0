@@ -111,7 +111,7 @@
  const age=e=>time-e.at;
  function scope(owner,fn){if(typeof ctx?.scope==='function')return ctx.scope(owner,fn);return fn();}
  const groundOwner=(e,x,y)=>({id:e.id+':g',kind:'hazard',x,y,groundAligned:true,r98:true});
- const airOwner=(e,x,y)=>({id:e.id+':a',kind:'effect',x,y,r98:true});
+ const airOwner=(e,x,y)=>({id:e.id+':a',kind:'effect',x,y,r98:true,r720Hero:e.r720Hero});
  const budget=()=>lowFx()?.45:1;
 
  // ---- drawing: ground layer -------------------------------------------------
@@ -261,7 +261,7 @@
  if(typeof enterRegion==='function'){const eb=enterRegion;enterRegion=async function(...args){const r=await eb.apply(this,args);list.length=0;rootStain=null;try{preload();}catch(err){fail(err);}return r;};}
  if(typeof stopEffects==='function'){const sb=stopEffects;stopEffects=function(...args){list.length=0;rootStain=null;return sb.apply(this,args);};}
  // Player hits: a small spark burst in the hero's tone on the struck enemy.
- if(typeof hitEnemy==='function'){const hb=hitEnemy;hitEnemy=function(e,value,source,...rest){const before=e?.hp,result=hb.call(this,e,value,source,...rest);try{if(prefs.effects&&solo()&&e&&Number.isFinite(before)&&e.hp<before&&typeof time==='number'&&!list.some(q=>q.kind==='spark'&&q.target===e&&age(q)<.09)){add({kind:'spark',x:e.x,y:e.y,target:e,life:.34,th:THEMES.hero,n:9});stats.sparks++;}}catch(err){fail(err);}return result;};}
+ if(typeof hitEnemy==='function'){const hb=hitEnemy;hitEnemy=function(e,value,source,...rest){const before=e?.hp,result=hb.call(this,e,value,source,...rest);try{if(prefs.effects&&solo()&&e&&Number.isFinite(before)&&e.hp<before&&typeof time==='number'&&!list.some(q=>q.kind==='spark'&&q.target===e&&age(q)<.09)){add({kind:'spark',x:e.x,y:e.y,target:e,life:.34,th:THEMES.hero,n:9,r720Hero:window.__STORYWORLD_ACTING_ALLY_R720__||undefined/* R1788: 배치 영웅이 맞힌 불티는 그 영웅 것 */});stats.sparks++;}}catch(err){fail(err);}return result;};}
 
  function settingsSection(){const host=document.getElementById('retroSettingsR98Combat')||document.getElementById('retroSettingsR93')||document.getElementById('retroSettingsR89');if(!host||document.getElementById('retroSettingsR98Vfx'))return;
   const s=document.createElement('section');s.id='retroSettingsR98Vfx';s.innerHTML='<h3>적 스킬 연출 (R98)</h3><p class="small muted">공격 시점·범위·피해는 그대로이고 보이는 연출만 바뀝니다. 설정은 저장 슬롯과 별도로 보관됩니다.</p>'+Object.keys(DEFAULTS).map(k=>'<label><input type="checkbox" id="r98v-'+k+'"> '+LABELS[k]+'</label> ').join('');

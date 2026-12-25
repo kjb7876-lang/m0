@@ -111,7 +111,7 @@ def charbeam():
     """불에 떨어진 들보: 갈라진 틈마다 붉은 숯"""
     c=CHAR();e=EMB()
     with group() as g: solid(F(lambda p:np.maximum.reduce([np.abs(p[:,1])-.15,np.abs(p[:,2]-.17)-.15,np.abs(p[:,0])-1.25-.10*np.sin(p[:,1]*17+p[:,2]*11)])*.8+.016*np.sign(np.sin(p[:,0]*15+2*np.sin(p[:,1]*9)))*np.sign(np.sin(p[:,2]*19+p[:,0]*3))),(-1.42,-.20,-.02),(1.42,.20,.36),.021,c,'b',1);[box(.055,.312,.312,(x,0,.012),e,.0) for x in(-.86,-.31,.24,.80)]
-    tilt(g.objs,'Y',5);move(g.objs,(0,0,.10))
+    move(g.objs,(0,0,-.03))
 # ---- 14 의자 열여섯 ------------------------------------------------------------------------------
 def chair16():
     """처형대 같은 의자: 등받이가 곧고 높은 검은 나무, 팔걸이의 쇠 죔쇠는 열려 있다"""
@@ -125,7 +125,7 @@ def soup4():
 def ventgrate():
     """벽 아래의 환기 살"""
     i=IR6();box(.92,.05,.52,(0,0,0),i,.008);[box(.80,.03,.030,(0,.030,.07+.070*q),SG2(),.004) for q in range(6)];[cyl(.016,.012,(x,.026,z),SUS(),8,axis='y') for x in(-.42,.42) for z in(.05,.47)]
-[both('s4_knock%d'%k,lambda k=k:knock(k)) for k in range(2)];one('s4_cement',cement4,-20);one('s4_mixtub',mixtub,-30);one('s4_rebar',rebar4,-15);[four('s4_worklamp%d'%k,lambda k=k:worklamp(k)) for k in range(2)];one('s4_reel',reel4,-20);both('s4_pipes',pipes4);both('s4_speaker',speaker4);one('s4_phone',deadphone,-30)
+[both('s4_knock%d'%k,lambda k=k:knock(k),outline=0) for k in range(2)];one('s4_cement',cement4,-20);one('s4_mixtub',mixtub,-30);one('s4_rebar',rebar4,-15);[four('s4_worklamp%d'%k,lambda k=k:worklamp(k)) for k in range(2)];one('s4_reel',reel4,-20);both('s4_pipes',pipes4);both('s4_speaker',speaker4);one('s4_phone',deadphone,-30)
 one('s4_pyre',pyre,-20);one('s4_firebox',firebowl,-25);both('s4_burniron',burniron);one('s4_bag',bag4,-20);one('s4_album',album4,-30);[one('s4_charbeam%d'%k,charbeam,(-15,65)[k]) for k in range(2)]
 for k in range(16): one('s4_c16_%02d'%k,chair16,22.5*k)
 both('s4_tallmirror',tallmirror);one('s4_soup',soup4,-30);both('s4_vent',ventgrate)

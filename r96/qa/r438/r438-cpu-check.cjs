@@ -10,7 +10,7 @@ const html=RT('index.html');
 ok('script tag once, right after surface-r435',html.split('"./'+F+'"').length===2&&/<script src="\.\/surface-r435\.js"><\/script><script src="\.\/bossroom-tidy-r438\.js"><\/script>/.test(html));
 ok('loads after sin-room-art and cave-r204',html.indexOf('sin-room-art.js')<html.indexOf(F)&&html.indexOf('cave-r204.js')<html.indexOf(F));
 ok('listed in verify-r96-public.py',/'bossroom-tidy-r438\.js'/.test(fs.readFileSync(path.join(R,'..','scripts','verify-r96-public.py'),'utf8')));
-ok('Mammon ep1b06 untouched',!/'ep1b06'/.test(src.replace(/\/\/.*$/mg,'')));
+ok('R2184 (user 2026-12-24 12:32Z): the Mammon vault ep1b06 is tidied like the other sin boss rooms',/SIN=new Set\(\[[^\]]*'ep1b06'/.test(src));
 ok('presentation only: no hp/save/collision writes',!/\.hp\s*=[^=]|saveGame|\.walls\s*=|floorCells\s*=/.test(src));
 const r92=C('visual-r92.js');
 ok('R92: lamp posts deeper than 1.5 tiles inside a sin boss room frame become ceiling light (pool kept, post not drawn)',/l\.ceiling438=true/.test(r92)&&/bb=L0\?\.sinRoomArt&&r\?\.id!=='ep1b06'/.test(r92)&&/if\(l\.ceiling438\|\|!sightOk\(l\)\)return;/.test(r92)&&!/ceiling438/.test(r92.slice(r92.indexOf('lightPoints:'),r92.indexOf('lightPoints:')+200)));
@@ -31,7 +31,7 @@ ok('envy: shared furniture inside boss frame+3 removed',!ids.includes('r224:furn
 ok('envy: off-theme stove elsewhere removed, envy mirror elsewhere kept',!ids.includes('r224:furn:ep1b03:2')&&ids.includes('r224:furn:ep1b03:3'));
 ok('scene dressing in the dark margin removed, inside frame kept',!ids.includes('r81:scene:ep1b03:4')&&ids.includes('r81:scene:ep1b03:5'));
 ok('authored set, doors, chest kept',ids.includes('sin-art:ep1b03:console')&&ids.includes('r74:ep1b03:door-0')&&ids.includes('r103chest:STORY:ep1b03'));
-const m=mk('ep1b06');api.tidy(m);ok('Mammon room unchanged',m.props.length===9);
+const m=mk('ep1b06');api.tidy(m);const mi=m.props.map(q=>q.id);ok('R2184 Mammon room: shared furniture inside the boss frame+3 and dressing in the dark margin removed, everything else kept (no theme filter)',m.props.length===6&&!mi.includes('r224:furn:ep1b06:0')&&!mi.includes('r224:furn:ep1b06:1')&&!mi.includes('r81:scene:ep1b06:4')&&mi.includes('r224:furn:ep1b06:2')&&mi.includes('sin-art:ep1b06:console'));
 const s=mk('ep1a09');api.tidy(s);ok('non-sin region unchanged',s.props.length===9);
 const w=mk('ep1b07');api.tidy(w);const wi=w.props.map(q=>q.id);ok('wrath: boss-room furniture removed, no theme filter elsewhere',!wi.includes('r224:furn:ep1b07:0')&&wi.includes('r224:furn:ep1b07:2'));
 const sra=C('sin-room-art.js');ok('wrath loose chairs moved out of the boss room to the pre-boss gather room north wall',/prop\('chairs',9\.6,26\.1,2\.2,1\.5,132,1\.1\)/.test(sra)&&/prop\('table',13\.1,7\.3,/.test(sra)&&RT('sin-room-art.js')===sra);

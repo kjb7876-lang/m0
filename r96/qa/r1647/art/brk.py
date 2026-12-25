@@ -53,9 +53,11 @@ def cut(objs,n=12,seed=1,inner=None,c=None,near=.0,jag=.0):
         for q in L: o=bpy.data.objects.new('pc',q); bpy.context.scene.collection.objects.link(o); o.parent=e; o.location=-ce
         e.location=ce; out.append((e,ce,hi-lo))
     return out
+G0=22.0 # 조각이 공중에 오래 걸려 있지 않게: 이보다 느린 낙하는 솟는 높이의 .72 만 남기고 낙하를 이만큼 빠르게 한다
+def heavy(g): return (g,1.0) if g>=19 else (G0,.85*math.sqrt(G0/g))
 def throw(parts,t,seed=1,c=(0,0,.5),out=1.4,up=(1.0,2.6),spin=5.0,g=9.0,floor=.03,delay=None,hold=.55,slide=.25,shrink=None,keep=()):
     """조각을 c 에서 바깥으로 던진다. delay(무게중심)->늦게 떨어질 시간. 바닥에 닿으면 조금 미끄러지고 눕는다. t<=0 이면 그대로 서 있다"""
-    r=random.Random(seed); C=Vector(c)
+    r=random.Random(seed); C=Vector(c); g,kv=heavy(g); up=tuple(u*(kv if u>0 else 1) for u in up)
     for i,(e,ce,sz) in enumerate(parts):
         d=Vector((ce.x-C.x,(ce.y-C.y)*1.0,0)); d=d.normalized() if d.length>1e-3 else Vector((r.uniform(-1,1),r.uniform(-1,1),0)).normalized(); d=(d+Vector((r.uniform(-.35,.35),r.uniform(-.35,.35),0))); v=out*r.uniform(.55,1.15)*(.55+.45*min(1,abs(ce.x-C.x)+abs(ce.z-C.z))); vz=r.uniform(*up); sp=Vector((r.uniform(-1,1),r.uniform(-1,1),r.uniform(-1,1)))*spin; u=t-(delay(ce) if delay else 0)
         if u<=0 or i in keep: continue
@@ -115,7 +117,7 @@ def fly(p,t,v,w=(0,0,0),g=11.0,rest=None,lay=None,bounce=.22):
     """한 덩어리를 속도 v, 회전 w 로 던진다. rest 높이에 닿으면 한 번 튀고, lay 각도로 눕는다"""
     e,ce,sz=p; 
     if t<=0: return
-    r=(min(sz)*.45+.02) if rest is None else rest; v=Vector(v); w=Vector(w); dz=ce.z-r; tl=(v.z+math.sqrt(max(0,v.z*v.z+2*g*max(0,dz))))/g; q=min(t,tl); x=ce.x+v.x*q; y=ce.y+v.y*q; z=ce.z+v.z*q-.5*g*q*q; a=w*q
+    g,kv=heavy(g); r=(min(sz)*.45+.02) if rest is None else rest; v=Vector(v); w=Vector(w); v.z*=kv if v.z>0 else 1; dz=ce.z-r; tl=(v.z+math.sqrt(max(0,v.z*v.z+2*g*max(0,dz))))/g; q=min(t,tl); x=ce.x+v.x*q; y=ce.y+v.y*q; z=ce.z+v.z*q-.5*g*q*q; a=w*q
     if t>tl:
         u=t-tl; vb=abs(v.z-g*tl)*bounce; tb=2*vb/g; k=1-math.exp(-u*6); x+=v.x*.16*k; y+=v.y*.16*k; z=r+max(0,vb*u-.5*g*u*u if u<tb else 0)
         if lay is not None: m=min(1,u/.10); L=Vector(lay); a=a.lerp(L,m*m*(3-2*m))

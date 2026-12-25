@@ -12,7 +12,7 @@ r1226=dict(re.findall(r"'([^']+)':'([LR])'",re.search(r'const FACE=Object\.freez
 def face(a):
     if not a or not a.get('path'):return None
     return T.get(a['path']+'#'+str(a.get('cell')))or T.get(a['path'])or r1226.get(a['path'])
-EXZ=re.compile(r'mammon|^ep1b06')
+EXZ=re.compile(r'(?!)')  # R2183: 맘몬 지역도 본다
 wrong=[];unl=collections.Counter();unl_ex={};probes=0;bossp=0;zones=0;arts=collections.defaultdict(lambda:{'n':0,'mir':collections.Counter(),'names':set(),'kinds':set()})
 for f in args[1:]:
     d=json.load(open(f))

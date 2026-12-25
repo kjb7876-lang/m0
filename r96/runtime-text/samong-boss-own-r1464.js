@@ -86,7 +86,7 @@ function michaelaFrame(e,b){const F=window.__STORYWORLD_SAMONG_FACE_R1098__,A=wi
 let mine=null,installs=0;
 function install(){const S=window.__STORYWORLD_STORY_COMBAT_R54__;if(!S||typeof S.frameFor!=='function')return false;if(mine&&S.frameFor===mine)return true;if(installs>60)return false;
  const inner=S.frameFor;mine=function(e,f){const b=inner.call(this,e,f);try{return michaelaFrame(e,ownFrame(e,b));}catch(err){fail(err);return b;}};
- window.__STORYWORLD_STORY_COMBAT_R54__=Object.freeze({...S,__r1464:true,frameFor:mine});installs++;return true;}
+ window.__STORYWORLD_STORY_COMBAT_R54__=Object.freeze({...S,__r1464:true,frameFor:mine});/* R2089: 이 감싸기 바로 안쪽에 무엇이 있는지 적어 둔다 → 짝이 '바로 위에 있는 것이 나를 밀어낸 남이 아니라 늘 바깥에 서는 짝'임을 알고 다시 감싸지 않는다(서로 번갈아 60겹까지 자라던 것) */(window.__STORYWORLD_WRAP_OVER_R2089__||(window.__STORYWORLD_WRAP_OVER_R2089__=new WeakMap())).set(mine,inner);installs++;return true;}
 // ---- ② 스킬 ----
 const SH={[V+'vibro-blade']:{path:'assets/r100/sig-slash-teal.webp',cell:160,n:12,fps:16,py:80,scale:1.5,bright:1.25,ink:.55}/* QA 12-10: D05 베기는 작고 흐린 베이지 → 청록 고주파 칼날 호(R100 공용 시트)+먹 테두리 */,
  [V+'gavel-stone']:{path:'assets/r1352/SW-R1352-D05_melee_hit_stone_12f.png',cell:256,n:12,fps:16,py:200,scale:1.2}};
