@@ -38,6 +38,9 @@ for(const [name,zone,p,want] of CASES){const w=world(zone),e={name,path:p,hp:5,m
  ok((w.log[0].filter.match(/hue-rotate/g)||[]).length===1,'③ 사슬에 두 번 들어가도 한 번만 칠함 ('+w.log[0].filter+')');}
 {const w=world('sz115-S02-8');w.C.drawEnemy({name:'면도날 종이 아이',path:'assets/r200/shades/paper-child.webp'});ok(w.log[0].filter==='none','② 종이 아이 전용 그림(paper-child)은 그대로');}
 {const w=world('sz115-S01-2');w.C.drawEnemy({name:'뿌리에서 쏟아진 잔영',path:'assets/r161/puppet/puppet-ego-walk-right-8.webp'});ok(w.log[0].filter==='none','② 같은 이름이라도 겹치는 그림이 아니면(R161 인형) 그대로');}
+// R1832: 새 3D 보스 몸에는 색조를 덧씌우지 않는다(색조는 2D 짝과 헷갈리지 않게 하려는 것이고, 새 3D 는 제 몸이 따로 있다). 3D 를 끄면 예전대로
+{const w=world('sz115-S06-3');let on3=true;w.C.__STORYWORLD_BOSS3D_R1590__={takes:e=>on3&&/지휘 개체/.test(e.name)};const e={name:'적 지휘 개체',path:'assets/r306/pixel/pd6cf275644bf.webp',hp:5,maxHp:5};w.C.drawEnemy(e);ok(w.log[0].filter==='none','⑤ 새 3D 로 그릴 때는 색조 없음 ('+w.log[0].filter+')');on3=false;w.log.length=0;w.C.drawEnemy(e);ok(/hue-rotate/.test(w.log[0].filter),'⑤ 3D 를 끄면 예전처럼 색조');
+ w.C.__STORYWORLD_BOSS3D_R1590__={takes(){throw 1;}};w.log.length=0;w.C.drawEnemy(e);ok(w.log.length>=3,'⑤ 물어보다 오류가 나도 그림은 그대로 나옴');}
 const html=rd('runtime-text/index.html');ok(html.includes('<script src="./mob-dup-tint-r1183.js"></script>'),'④ index.html 스크립트 태그');
 ok(rd('runtime-text/mob-dup-tint-r1183.js')===SRC&&SRC.length>0,'④ runtime-text 사본');ok(rd('runtime-inputs.json').includes('mob-dup-tint-r1183.js')&&rd('runtime-manifest.json').includes('mob-dup-tint-r1183.js'),'④ sync 등록');
 ok(rd('../scripts/verify-r96-public.py').includes("'mob-dup-tint-r1183.js'"),'④ verify 목록');ok(rd('../.github/workflows/pages.yml').includes('node r96/qa/r1183/dup-tint-cpu-check.cjs'),'④ pages.yml');

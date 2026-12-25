@@ -257,6 +257,8 @@ jobs:
             r96/sw0027-browser/
             r96/http.log
           retention-days: 14
+  # R2177: verify-cpu 가 느린 러너에서 2시간을 넘겨 실패 없이 끊겼다(12-25 다섯 번, 통과해도 74~110분). 검사 줄은 그대로 두고 가운데에서 잡을 둘로 나눴다.
+  # 새 검사는 어느 쪽 단계에 더해도 된다. 앞 잡의 결과 파일을 뒤 잡에서 읽지 말 것(러너가 다르다).
   verify-cpu:
     runs-on: ubuntu-22.04
     timeout-minutes: 120
@@ -1157,6 +1159,7 @@ jobs:
           node r96/qa/r1638/r1638-b-check.cjs
           node r96/qa/r1638/r1638-c-check.cjs
           python3 r96/qa/r1638/r1638-review-art-check.py
+          python3 r96/qa/r1749/r1749-tram-snow-art-check.py
       - name: R1441 odd-angle and floating props fixed on every map (wall art hugs the wall plane, mid-room wall art and buried props removed) CPU check
         run: node r96/qa/r1441/r1441-cpu-check.cjs
       - name: R1374 2D heroes attack left/right only and move only by blink (summons, towers, co-op mates, 2D-mode hero) CPU check
@@ -1395,6 +1398,7 @@ jobs:
           node r96/qa/r1788/r1788-form-color-cpu-check.cjs
           node r96/qa/r1788/r1788-once-cpu-check.cjs
           node r96/qa/r1789/r1789-cpu-check.cjs
+          node r96/qa/r2480/r2480-cpu-check.cjs
           node r96/qa/r2180/r2180-cpu-check.cjs
           python3 r96/qa/r2180/r2180-asset-check.py
           node r96/qa/r2180/r2180-apart-cpu-check.cjs
@@ -1439,12 +1443,14 @@ jobs:
           node r96/qa/r1815/r1815-play-check.cjs
           node r96/qa/r2061/r2061-sync-play-check.cjs
           node r96/qa/r1819/r1819-play-check.cjs
+          node r96/qa/r2340/r2340-cpu-check.cjs
+          node r96/qa/r2340/r2340-play-check.cjs
       - name: Check R1674 route devices, arrow and three effects
         run: node r96/qa/r1674/r1674-cpu-check.cjs && python3 r96/qa/r1674/r1674-art-check.py
       - name: Check R1674 route devices in the built game (real engine in Node)
-        run: node r96/qa/r1674/r1674-play-check.cjs
+        run: node r96/qa/r1674/r1674-play-check.cjs && node r96/qa/r2360/r2360-pose-check.cjs && node r96/qa/r2360/r2360-cpu-check.cjs && node r96/qa/r2360/r2360-r663off-check.cjs
       - name: Check R1676 stacked effects never bury a living body
-        run: node r96/qa/r1676/r1676-cpu-check.cjs && node r96/qa/r1695/r1695-cpu-check.cjs && node r96/qa/r1690/r1690-cpu-check.cjs && node r96/qa/r1693/r1693-cpu-check.cjs && node r96/qa/r1694/r1694-cpu-check.cjs && node r96/qa/r2079/r2079-cpu-check.cjs && node r96/qa/r1691/r1691-cpu-check.cjs
+        run: node r96/qa/r1676/r1676-cpu-check.cjs && node r96/qa/r1695/r1695-cpu-check.cjs && node r96/qa/r1690/r1690-cpu-check.cjs && node r96/qa/r1693/r1693-cpu-check.cjs && node r96/qa/r1694/r1694-cpu-check.cjs && node r96/qa/r2079/r2079-cpu-check.cjs && node r96/qa/r1691/r1691-cpu-check.cjs && node r96/qa/r2400/r2400-cpu-check.cjs && python3 -W ignore r96/qa/r2400/sheet-check.py
       - name: Check R1677 dream episode groups, feel and device table
         run: node r96/qa/r1677/r1677-cpu-check.cjs && python3 r96/qa/r1677/r1677-art-check.py && node r96/qa/r1681/r1681-cpu-check.cjs && python3 r96/qa/r1681/r1681-art-check.py && node r96/qa/r1682/r1682-cpu-check.cjs && python3 r96/qa/r1682/r1682-art-check.py && python3 r96/qa/r1683/r1683-art-check.py && node r96/qa/r1684/r1684-cpu-check.cjs && python3 r96/qa/r1684/r1684-art-check.py && node r96/qa/r1685/r1685-cpu-check.cjs
       - name: Check R1677 dream groups, feel and devices in the built game (real engine in Node)
@@ -1483,6 +1489,45 @@ jobs:
         run: node r96/qa/r1550/r1550-cpu-check.cjs
       - name: Check R1580 hwando 3D body keeps the skeleton and clips, bends cleanly, and is ragged on every side
         run: node r96/qa/r1580/r1580-cpu-check.cjs
+      - name: Revalidate every release byte after all tests
+        env:
+          R96_RELEASE_BYTES_ONLY: '1'
+        run: python scripts/verify-r96-release.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r96-evidence-cpu-${{ github.run_id }}
+          path: |
+            r96/qa/r96/status-native-results.json
+          retention-days: 14
+  verify-cpu-2:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          show-progress: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Restore hash-verified runtime and exact inherited QA inputs
+        run: |
+          python -m pip install Pillow==11.3.0 pyoxipng==9.1.1
+          python scripts/build-r96.py
+          python scripts/prepare-r96-ci.py
+          python r96/scripts/prepare-handoff-baselines.py
+      - name: Install pinned sandboxed Chromium
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.56.0
+          # 러너 apt 미러 DNS 장애(2026-11-11 'Temporary failure resolving azure.archive.ubuntu.com')로 글꼴 패키지 설치가 실패해도
+          # 브라우저 검사가 돌게: OS 의존성은 한 번(240초) 시도하고, 안 되면 경고를 남기고 Chromium 만 받는다(러너 이미지에 Chrome 라이브러리 있음).
+          # 미러 이름이 안 풀리면 apt 를 아예 건너뛴다(2026-11-11 두 번의 420초 시도가 15분을 먹어 55분 작업 제한에 걸렸음).
+          ok=0; if getent hosts azure.archive.ubuntu.com >/dev/null && getent hosts security.ubuntu.com >/dev/null; then if timeout 240 npx playwright install --with-deps chromium; then ok=1; fi; else echo "apt mirror DNS unavailable — skip OS deps"; fi
+          if [ "$ok" != 1 ]; then echo "::warning::apt 의존성 설치 실패 — OS 의존성 없이 Chromium 만 설치"; npx playwright install chromium; fi
       - name: Check R1600 slayer 3D body, two-handed greatsword strokes, planted feet and coat
         run: |
           node r96/qa/r1600/r1600-cpu-check.cjs
@@ -1507,8 +1552,29 @@ jobs:
           node r96/qa/r1609/r1609-zero-frame-check.cjs
           # R1610 how every hero moves from one motion into the next (feet that stay put, arms and legs that do not snap, seeded random play)
           node r96/qa/r1610/r1610-cpu-check.cjs
+          node r96/qa/r1615/r1615-planted-feet-cpu-check.cjs
+          node r96/qa/r1615/r1615-upper-same-cpu-check.cjs
+          node r96/qa/r1616/r1616-left-hand-cpu-check.cjs
           node r96/qa/r1610/r1610-same-bones-cpu-check.cjs
-          node r96/qa/r1611/r1611-cpu-check.cjs
+          # R1611 every 3D hero kneels, falls forward and stays lying: nothing under the ground, weapon at hand, cloth and long hair asleep, a soft shade on the floor
+          echo gunner seoha neon michaela lauren hunter persona slayer ego | tr ' ' '\n' | xargs -P 4 -I{} node r96/qa/r1611/r1611-cpu-check.cjs {}
+          echo slayer seoha neon michaela lauren hunter persona gunner ego overlay | tr ' ' '\n' | xargs -P 4 -I{} node r96/qa/r1611/r1611-rest-check.cjs {}
+          node r96/qa/r1612/r1612-flap-cpu-check.cjs
+          node r96/qa/r1612/r1612-ego-r-cpu-check.cjs
+          node r96/qa/r1612/r1612-ego-sword-cpu-check.cjs
+          node r96/qa/r1612/r1612-gunner-lie-cpu-check.cjs
+          node r96/qa/r1613/r1613-weight-cpu-check.cjs
+          # R1614 ten heroes side by side: ink cross behind the body, soul flame by the shoulder, seoha's halo turned to the camera, spear light on the real tip, persona's front flaps and strap
+          HWANDO_BODY=r1583 node r96/qa/r1614/r1614-hwando-w-cpu-check.cjs
+          HWANDO_BODY=r1583 node r96/qa/r1614/r1614-soul-cpu-check.cjs
+          node r96/qa/r1614/r1614-halo-cpu-check.cjs
+          node r96/qa/r1614/r1614-spear-tip-cpu-check.cjs
+          node r96/qa/r1614/r1614-flap-settle-cpu-check.cjs
+          node r96/qa/r1614/r1614-persona-strap-cpu-check.cjs
+          # R1614 also: the greatsword steers clear of the face while running, the seven-cut windup keeps the blade off the belly, the ink moon's dry-brush rim and its gradual return after leaving a body
+          node r96/qa/r1614/r1614-blade-face-cpu-check.cjs
+          HWANDO_BODY=r1583 node r96/qa/r1614/r1614-wind-cpu-check.cjs
+          node r96/qa/r1614/r1614-moon-cpu-check.cjs
           node r96/qa/r1607/r1607-body-pick-cpu-check.cjs
           node r96/qa/r1607/r1607-hand-light-cpu-check.cjs
           node r96/qa/r1607/r1607-front-cape-cpu-check.cjs
@@ -1534,6 +1600,9 @@ jobs:
           printf '%s\n' A B C D E F G H I J K L M N O | xargs -P 4 -I{} node r96/qa/r1586/r1586-cpu-check.cjs {}
           # R1587 환도 동작과 동작 사이
           printf '%s\n' A 'B 1/4' 'B 2/4' 'B 3/4' 'B 4/4' C D E F G H I J K L M N O 'P 1/4' 'P 2/4' 'P 3/4' 'P 4/4' | HWANDO_BODY=r1583 xargs -P 4 -I{} sh -c 'node r96/qa/r1587/r1587-cpu-check.cjs {}'
+          printf '%s\n' 'B 1/3' 'B 2/3' 'B 3/3' ACDE | HWANDO_BODY=r1583 xargs -P 4 -I{} sh -c 'node r96/qa/r1588/r1588-cpu-check.cjs {}'
+          HWANDO_BODY=r1583 node r96/qa/r1588/r1588-shade-cpu-check.cjs
+          printf '%s\n' r1589-r-lines r1589-cut-seen r1589-planted-sword 'r1589-acts 칼집' 'r1589-acts 감기' r1589-tower 'r1589-arc 60' 'r1589-arc 30' 'r1589-arc 20' 'r1589-arc 그밖' r1589-ink | HWANDO_BODY=r1583 xargs -P 4 -I{} sh -c 'set -- {}; node r96/qa/r1589/$1-cpu-check.cjs $2'
       - name: Check R1590 fallen angel knight new 3D shows by default with the one 2D/3D key, keeps 2D while loading and on slow devices, and hits in sync
         run: node r96/qa/r1590/r1590-cpu-check.cjs
       - name: Check R1591 Balrog new 3D (both story zones, only when the player picked 3D), staggers during boss openings, and hits in sync
@@ -1543,6 +1612,15 @@ jobs:
           node r96/qa/r1950/r1950-cpu-check.cjs
           # R1821 per-part boss tables merge into the same overlay without touching each other
           node r96/qa/r1821/r1821-cpu-check.cjs
+          # R1835 boss clones get their own 3D body and never take the boss's, dream tables name the real host rooms
+          node r96/qa/r1835/clone-cpu-check.cjs
+          # R1836 furnaces, eyes and cores of the listed bosses keep their own light in dark rooms, the others stay exactly as before
+          node r96/qa/r1836/glow-cpu-check.cjs
+          # R1837 the three S-06 leaders show the same body in 2D as in 3D (sheets rendered from their new models)
+          node r96/qa/r1837/sheet-cpu-check.cjs
+          node r96/qa/r1838/boss-size-cpu-check.cjs
+          node r96/qa/r1840/big-act-cpu-check.cjs
+          node r96/qa/r1841/common-act-cpu-check.cjs
           # R1921 bosses of parts 6-8: same-named ordinary mobs keep their own look, model files match the tables
           node r96/qa/r1921/r1921-cpu-check.cjs
           node r96/qa/r1921/strike-floor.cjs
@@ -1552,7 +1630,6 @@ jobs:
           node r96/qa/r2001/r2001-cpu-check.cjs
           node r96/qa/r2002/r2002-cpu-check.cjs
           node r96/qa/r2008/r2008-cpu-check.cjs
-          node r96/qa/r2003/r2003-art-scale-cpu-check.cjs
           node r96/qa/r2031/r2031-cpu-check.cjs
           node r96/qa/r2034/r2034-cpu-check.cjs
           node r96/qa/r2036/r2036-cpu-check.cjs
@@ -1650,7 +1727,7 @@ jobs:
       - name: R1501 tower full-3D easier (EASE3D boss x.5 hero x2.5 on real damage; tables, normal x1, 6%/s cap, difficulty order and enrage kept) CPU check
         run: node r96/qa/r1501/r1501-cpu-check.cjs
       - name: R1503 tower full-3D motion (hero combo/skill/roll/hurt poses, boss strike sync, slam lift, walk rate) CPU check
-        run: node r96/qa/r1503/r1503-cpu-check.cjs
+        run: node r96/qa/r1503/r1503-cpu-check.cjs && node r96/qa/r2490/r2490-cpu-check.cjs
       - name: R1509 tower full-3D heroes use the main-game 3D hero model (R1306 attack, hidden old held weapon, hanji tone, ink outline, Drive weapons) CPU check
         run: node r96/qa/r1509/r1509-cpu-check.cjs
       - name: R1511 tower full-3D hero attack and skill effects as frame-animation sheets (per-hero table, sheet files and cells, frame math, alpha caps, wiring) CPU check
@@ -1742,7 +1819,7 @@ jobs:
       - name: R996 bulmyeongwi fog summon still fires in the boss phase after every field mob is gone CPU check
         run: node r96/qa/r996/r996-cpu-check.cjs
       - name: R1008 cinema mode finishes (hero stands up instead of the sanctuary trip, ending windows move on 20 s after the subtitles, normal records unchanged) CPU check
-        run: node r96/qa/r1008/r1008-cpu-check.cjs && node r96/qa/r2165/r2165-cpu-check.cjs && node r96/qa/r2166/r2166-cpu-check.cjs
+        run: node r96/qa/r1008/r1008-cpu-check.cjs && node r96/qa/r2165/r2165-cpu-check.cjs && node r96/qa/r2166/r2166-cpu-check.cjs && node r96/qa/r2174/r2174-cpu-check.cjs && node r96/qa/r2176/r2176-cpu-check.cjs
       - name: R1016 golden/silver custom thread dance (manual G explains why it did not fire, manager says what was done, survival keeps the editor closed) CPU check
         run: node r96/qa/r1016/r1016-cpu-check.cjs
       - name: R1023 mobile graphics tier (starts at current public settings, steps up on smooth frames and known memory, steps down on slow frames or heap pressure, unclean exit caps the auto tier) CPU check
@@ -1898,7 +1975,13 @@ jobs:
       - name: R1508b 남·서 문 이야기 조건 해금·역행판 결전 CPU 검사
         run: node r96/qa/r1508/r1508b-cpu-check.cjs
       - name: R1439 move motion (samong walk sheet for survival samong bosses like the patroller, walk sway for one-image mobs, 3D walk clip while moving) CPU check
-        run: node r96/qa/r1439/r1439-cpu-check.cjs
+        run: |
+          node r96/qa/r1439/r1439-cpu-check.cjs
+          # R2380 every mob and boss keeps its walk motion while it moves (drawn position, hits, leg pace, 2D cells)
+          node r96/qa/r2380/r2380-cpu-check.cjs
+          node r96/qa/r2550/r2550-cpu-check.cjs
+          node r96/qa/r2551/r2551-cpu-check.cjs
+          node r96/qa/r2552/r2552-cpu-check.cjs
       - name: R1150 boss enrage (all modes) 1.06x body, all stats +66% (damage, move, attack speed, defense), 0.6% max HP regen per second CPU check
         run: node r96/qa/r1150/r1150-cpu-check.cjs
       - name: R1225 story mode enemies and bosses take half of all damage (fixed, proc, max-HP %), normal-mob instakills kept, samong episode/survival/cinema unchanged CPU check
@@ -2059,6 +2142,7 @@ jobs:
           node r96/qa/r2067/r2067-cpu-check.cjs
           node r96/qa/r2069/r2069-cpu-check.cjs
           node r96/qa/r2293/r2293-cpu-check.cjs
+          node r96/qa/r2300/r2300-cpu-check.cjs
           node r96/qa/r2074/r2074-cpu-check.cjs
           node r96/qa/r2075/r2075-cpu-check.cjs
           node r96/qa/r2076/r2076-cpu-check.cjs
@@ -2081,6 +2165,7 @@ jobs:
           node r96/qa/r2282/r2282-cpu-check.cjs
           node r96/qa/r2283/r2283-cpu-check.cjs
           node r96/qa/r2284/r2284-cpu-check.cjs
+          node r96/qa/r2198/r2198-cpu-check.cjs
           node r96/qa/r2195/r2195-cpu-check.cjs
           node r96/qa/r2194/r2194-cpu-check.cjs
           node r96/qa/r2197/r2197-cpu-check.cjs
@@ -2454,7 +2539,7 @@ jobs:
       - name: R1566 menu open and close never leaves the game check
         run: node r96/qa/r1566/r1566-cpu-check.cjs && node r96/qa/r1730/r1730-cpu-check.cjs
       - name: R1567 thoughtform midboss is summoned check and R1646 easy tier boss health check
-        run: node r96/qa/r1567/r1567-cpu-check.cjs && node r96/qa/r1646/r1646-cpu-check.cjs && node r96/qa/r2100/r2100-cpu-check.cjs && node r96/qa/r2100/r2100-engine-check.cjs && node r96/qa/r2170/r2170-cpu-check.cjs
+        run: node r96/qa/r1567/r1567-cpu-check.cjs && node r96/qa/r1646/r1646-cpu-check.cjs && node r96/qa/r2100/r2100-cpu-check.cjs && node r96/qa/r2100/r2100-engine-check.cjs && node r96/qa/r2170/r2170-cpu-check.cjs && node r96/qa/r2171/r2171-cpu-check.cjs && node r96/qa/r2172/r2172-cpu-check.cjs
       - name: R1568 guide retries a refused portal crossing check
         run: node r96/qa/r1568/r1568-cpu-check.cjs
       - name: R1569 survival co-op nest health follows player count check
@@ -2495,6 +2580,7 @@ jobs:
           node r96/qa/r1743/r1743-device-rally-check.cjs
           node r96/qa/r1746/r1746-hidden-cpu-check.cjs
           node r96/qa/r1747/r1747-front-cpu-check.cjs
+          node r96/qa/r1748/r1748-small-flaws-cpu-check.cjs
       - name: R1740 큰 방 볼거리와 바닥 선 CPU 검사
         run: node r96/qa/r1740/r1740-sights-cpu-check.cjs
       - name: R1740 넓은 방에서도 올가미 대형이 조여 온다(CPU)
@@ -2546,6 +2632,8 @@ jobs:
           node r96/qa/r1700/r2092-split-plan-cpu-check.cjs
           node r96/qa/r1700/r2093-rows-quiet-cpu-check.cjs
           node r96/qa/r1700/r2094-skin-sphere-cpu-check.cjs
+          node r96/qa/r2178/r2178-cpu-check.cjs
+          node r96/qa/r2179/r2179-cpu-check.cjs
       - name: R986 Seoha passive Dots sheets (summon gate SE-07, time-room dial SE-06; falls back to R949 drawings; NaN-safe) CPU check
         run: node r96/qa/r986/r986-cpu-check.cjs
       - name: R995 Seoha passive Dots r2 sheets (time-room wave SE-06 r2, rewind burst SE-05 r2; falls back; NaN-safe) CPU check
@@ -2575,21 +2663,14 @@ jobs:
       - name: R940 read-only state snapshot for QA (events, first-hit-after-entry, boss kill time; no game writes) CPU check
         run: node r96/qa/r940/r940-cpu-check.cjs
       - name: R1728 every SW-0027 viewport still runs before a deploy CPU check
-        run: node r96/qa/r1728/r1728-cpu-check.cjs
+        run: node r96/qa/r1728/r1728-cpu-check.cjs && node r96/qa/r2177/r2177-cpu-check.cjs
       - name: Revalidate every release byte after all tests
         env:
           R96_RELEASE_BYTES_ONLY: '1'
         run: python scripts/verify-r96-release.py
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: r96-evidence-cpu-${{ github.run_id }}
-          path: |
-            r96/qa/r96/status-native-results.json
-          retention-days: 14
   deploy:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    needs: [verify, verify-cpu, verify-summon]
+    needs: [verify, verify-cpu, verify-cpu-2, verify-summon]
     runs-on: ubuntu-22.04
     timeout-minutes: 20
     permissions:

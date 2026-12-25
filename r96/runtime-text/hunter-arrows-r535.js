@@ -117,7 +117,9 @@ function tickBurns(){const S=TUNE.split,t=T(),n=Math.round(S.burnTime/S.burnEver
  if(b.ticks>=n||!(e.hp>0))burns.delete(e);}}
 
 // ---- 무기 문(헌터 테마): 영웅 뒤 허공에 열린 진홍 문양에서 불화살 줄기가 표적으로 쏟아진다 — 그림만 ------------------
-function aimAng(){try{const L=live();let b=null,d=12;for(const e of L){const q=Math.hypot(e.x-player.x,e.y-player.y);if(q<d){d=q;b=e;}}return b?Math.atan2(b.y-player.y,b.x-player.x):(player.facing??0);}catch(_){return 0;}}
+// R2340: 적이 없으면 엔진이 쏘는 각(storyAim22). 전에 읽던 player.facing 은 아무도 적지 않는 값이라 늘 0 → 어디를 겨눠도 다발이 오른쪽 아래로만 날았다
+function aimAng(){try{const L=live();let b=null,d=12;for(const e of L){const q=Math.hypot(e.x-player.x,e.y-player.y);if(q<d){d=q;b=e;}}return b?Math.atan2(b.y-player.y,b.x-player.x):emptyAng();}catch(_){return 0;}}
+function emptyAng(){const a=typeof storyAim22==='function'?storyAim22():NaN;return Number.isFinite(a)?a:0;}
 function openGate(kind,gid,dur){if(!hunter())return;const t=T(),G=TUNE.gate;
  const a=(()=>{const g=gid!=null?groups.get(gid):null;if(g&&g.lance)return Math.atan2(g.lance.vy,g.lance.vx);return aimAng();})();
  for(let i=gates.length-1;i>=0;i--)if(gates[i].kind===kind&&gates[i].gid==null&&kind==='q')gates.splice(i,1);
@@ -201,8 +203,10 @@ function drawShard(b){const q=project(b.x,b.y),pr=project(b.x-b.vx*.04,b.y-b.vy*
   ctx.beginPath();ctx.moveTo((pr.x+q.x)/2,(pr.y+q.y)/2-lift());ctx.lineTo(q.x,q.y-lift());ctx.strokeStyle=GOLD;ctx.globalAlpha=.95;ctx.lineWidth=Math.max(1,1.6*z);ctx.stroke();
  }finally{ctx.restore();}});}
 // 폭풍 추적 화살: 지나온 자리에 가는 바람 결 두 줄(장미·은)
+// R2340: 바람 결은 화살 뒤로 영웅 키만큼 뻗는다 → 막 나온 순간에는 머리 위에서 내려오는 것처럼 보였다. 지나온 길이 생기는 .12초 동안 서서히 드러낸다
+const stormTail=age=>Number.isFinite(age)?Math.max(0,Math.min(1,age/.12)):1;
 function drawStormTrail(b){const q=project(b.x,b.y),pr=project(b.x-b.vx*.07,b.y-b.vy*.07),z=Z(),nx=-(q.y-pr.y),ny=q.x-pr.x,nl=Math.hypot(nx,ny)||1,o=3*z;
- if(sheetImg('storm')){sc({id:'r535:storm:'+b.id,kind:'effect',x:b.x,y:b.y},()=>{ctx.save();try{ctx.translate(q.x,q.y-lift());ctx.rotate(Math.atan2(q.y-pr.y,q.x-pr.x));ctx.globalCompositeOperation='lighter';sheet('storm',T()*12.5+b.id,0,0,.34*z,.85);}finally{ctx.restore();}});return;}
+ if(sheetImg('storm')){sc({id:'r535:storm:'+b.id,kind:'effect',x:b.x,y:b.y},()=>{ctx.save();try{ctx.translate(q.x,q.y-lift());ctx.rotate(Math.atan2(q.y-pr.y,q.x-pr.x));ctx.globalCompositeOperation='lighter';sheet('storm',T()*12.5+b.id,0,0,.34*z,.85*stormTail(b.age));}finally{ctx.restore();}});return;}
  sc({id:'r535:storm:'+b.id,kind:'effect',x:b.x,y:b.y},()=>{ctx.save();try{ctx.globalCompositeOperation='lighter';ctx.lineCap='round';ctx.lineWidth=Math.max(1,1.3*z);
   for(const [s,col,al] of [[1,ROSE,.5],[-1,'rgb(220,226,236)',.35]]){ctx.beginPath();ctx.moveTo(pr.x+nx/nl*o*s,pr.y+ny/nl*o*s-lift());ctx.quadraticCurveTo((pr.x+q.x)/2,(pr.y+q.y)/2-lift(),q.x,q.y-lift());ctx.strokeStyle=col;ctx.globalAlpha=al;ctx.stroke();}
  }finally{ctx.restore();}});}
@@ -278,5 +282,6 @@ if(!wrapEffect()&&typeof setTimeout==='function'){let n=0;(function arm(){if(wra
 function set(v){on=v!==false;try{localStorage.setItem(KEY,JSON.stringify({on}));}catch(_){}if(!on)reset();return on;}
 window.__STORYWORLD_HUNTER_ARROWS_R535__=Object.freeze({revision:REV,set,on:()=>on,ignite,tuning:TUNE,
  names:Object.freeze({q:'폭풍 추적',w:'불씨 가시',r:'뒤틀린 가시살'}),
+ volleyRows:()=>volleys.slice(),
  inspect:()=>({revision:REV,on,tuning:TUNE,burning:burns.size,groups:groups.size,pendingSplits:splitQ.length,live:mine(),fx:fxList.length,lastBlast:lastBlast&&{...lastBlast},gates:gates.map(g=>({kind:g.kind,n:g.n,closing:g.closing})),volleys:volleys.length,volleyOrigins:[...new Set(volleys.map(v=>v.x0.toFixed(2)+','+v.y0.toFixed(2)))],pops:pops.length,stats:{...stats,sheetDraws:{...stats.sheetDraws}}})});
 })();

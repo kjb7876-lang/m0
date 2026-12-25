@@ -46,16 +46,16 @@ const moves=X=>{const {ACTS,keys,ARMS,CHOPPED,GUARD}=X,HOME={...GUARD,...CARRY},
  // 구르기: 몸을 말아 넘어간다. 도는 것은 몸 묶음이 하고(roll), 여기서는 말린 자세만. 칼은 도는 축(오른쪽)으로 눕혀 바닥에 닿지 않게 든다
  dodge:{own:.31,hold:.33,len:.66,skid:.28,phases:[{to:.66,pace:56,keys:keys([0,{pel:[0,.34,.02],p:[-34,30,0],c:[-44,78,0],h:[-36,86,0],at:[-.24,-.31,.26],dir:[-.98,.10,-.02],spine:[.05,.98,0],pole:[-.5,-.4,-.7],hand:[-.05,-.24,-.02],poleL:[.8,-.4,-.3],grab:0,loose:1}],[.075,{pel:[0,.447,-.035],p:[-48,45,0],c:[-60,104,0],h:[-54,125,0]}],[.205,{}],[.285,{pel:[0,.225,.02],p:[4,10,0],c:[2,34,0],h:[0,6,0],at:[-.24,-.32,.24],dir:[-.80,.24,.54],spine:[.1,.95,-.3],hand:[.16,-.36,.22]}],[.66,HOME])}],
   feet:[{k:'R',t0:0,t1:.05,min:.05,v:13,x:-.096,z:-.069,yaw:-54,h:.03,heel:43},{k:'L',t0:0,t1:.05,min:.05,v:13,x:.084,z:.086,yaw:-38,h:.03,heel:43},{k:'R',t0:.195,t1:.264,x:-.13,z:.24,yaw:-3,h:.03},{k:'L',t0:.20,t1:.268,x:.18,z:-.12,yaw:34,h:.03}]},
- // 물러나기: 보스를 겨눈 채 두 발로 뒤로 뛰고, 뒷발부터 디뎌 무릎으로 받는다
- backstep:{own:.24,hold:.34,len:.70,skid:.28,phases:[{to:.70,pace:30,keys:keys([0,{pel:[0,.12,.02],p:[6,9,0],c:[8,22,2],h:[0,-6,0],at:[-.04,-.32,.36],dir:[.02,.40,.92],hand:[.26,-.28,-.02],poleL:[.8,-.3,-.5],grab:0}],[.10,{pel:[0,.05,.05]}],[.24,{pel:[0,.17,.04],p:[8,12,0],c:[8,27,2],h:[0,-9,0]}],[.36,{pel:[0,.155,.02]}],[.70,HOME])}],
+ // 물러나기: 보스를 겨눈 채 두 발로 뒤로 뛰고, 뒷발부터 디뎌 무릎으로 받는다. 칼끝은 26도쯤 오른쪽으로 벌린다: 곧게 겨누면 뒤에서 보는 카메라에는 칼이 점으로 보인다(R1589)
+ backstep:{own:.24,hold:.34,len:.70,skid:.28,phases:[{to:.70,pace:30,keys:keys([0,{pel:[0,.12,.02],p:[6,9,0],c:[8,22,2],h:[0,-6,0],at:[-.10,-.32,.36],dir:[-.40,.40,.82],hand:[.26,-.28,-.02],poleL:[.8,-.3,-.5],grab:0}],[.10,{pel:[0,.05,.05]}],[.24,{pel:[0,.17,.04],p:[8,12,0],c:[8,27,2],h:[0,-9,0]}],[.36,{pel:[0,.155,.02]}],[.70,HOME])}],
   feet:[{k:'L',t0:0,t1:.205,x:.19,z:-.17,yaw:40,h:.11},{k:'R',t0:0,t1:.255,x:-.13,z:.27,yaw:-3,h:.13},{k:'R',t0:.50,t1:.60,x:-.12,z:.28,yaw:-3,h:.02}]},
  // 쓰러짐: 젖혀졌다가 칼을 땅에 꽂고 두 무릎이 앞으로 꺾이며, 칼자루에 매달린 채 상체가 무너진다. 탑은 1.6초 뒤 판을 끝낸다
  dead:{own:9,hold:9,len:1e9,phases:[{to:1e9,pace:15,keys:keys([0,{pel:[0,.08,-.09],p:[-4,-7,0],c:[-14,-15,5],h:[0,-12,2],at:[-.10,-.30,.24],dir:[-.15,.35,.92],pole:[-.6,-.6,-.4],hand:[.22,-.30,.10],poleL:[.7,-.4,-.6],grab:0,loose:.3}],
    [.12,{pel:[0,.12,-.08]}],[.30,{pel:[.01,.27,.08],p:[0,12,0],c:[4,26,3],h:[0,12,0],at:[-.06,-.14,.40],dir:[-.08,-.80,.60],spine:[0,.6,.8],plant:.5,loose:1},1],[.44,{pel:[.01,.36,.17],p:[2,14,0],c:[6,32,3],h:[2,18,2],dir:[.06,-.90,.43],plant:1}],
-   [.60,{pel:[.01,.40,.23],p:[4,32,2],c:[10,58,6],h:[4,64,4]},1],[.92,{pel:[.02,.42,.27],p:[8,58,5],c:[22,114,14],h:[20,130,14],hand:[.16,-.34,.24]}],[1.25,{pel:[.02,.425,.275],c:[23,116,15],h:[20,134,15]}],[1e9,{}])}],
+   [.60,{pel:[.01,.40,.23],p:[1,32,1],c:[4,58,3],h:[4,64,4]},1],[.92,{pel:[.02,.42,.27],p:[0,56,2],c:[4,108,6],h:[10,130,8],hand:[.16,-.34,.24]}],[1.25,{pel:[.02,.425,.275],c:[5,110,7],h:[10,134,9]}],[1e9,{}])}],
   feet:[{k:'L',t0:.08,t1:.32,x:.13,z:-.36,yaw:6,h:.05,heel:62},{k:'R',t0:.34,t1:.56,x:-.13,z:-.30,yaw:-6,h:.04,heel:62}]}
  };};
-const PLANT=[-.30,.88,.62];// 쓰러질 때 꽂은 칼의 손잡이 자리(발밑에서 본 m)
+const PLANT=[-.42,.84,.68];// 쓰러질 때 꽂은 칼의 손잡이 자리(발밑에서 본 m). 오른쪽 앞으로 벌려, 뒤에서 보는 탑 카메라에서 칼날이 엎드린 몸에 가리지 않게(R1589)
 let table=null;const moveOf=n=>{if(!table){const X=acts();if(!X)return null;table=moves(X);for(const q of table.dead.phases)for(const k of q.keys)k.fix=PLANT;}return table[n]||null;};
 
 // ── 지금 할 동작 ── 순수 계산: 사건과 상태를 받아 기본 공격 하나와 온몸 동작 하나를 고른다
@@ -121,6 +121,8 @@ function pose(A,x){const K=body(),X=acts(),{act,cut}=choose(A.mem,x.s,x.now);let
  if(cut)c={...K.beat({id:cut.id,move:cut.move,tau:x.now-cut.at+CUT.lead,stay:CUT.stay[cut.i]}),pace:cut.chained?undefined:CUT.pace};
  const L=A.mem.cut;if(L&&!act&&x.now-L.at<CHAIN){const move=after(L);if(!A.next||A.next.move!==move)A.next={on:true,move,ready:K.poise(move)};next=A.next;}
  A.act=act;A.cut=cut;const ax=A.live===undefined?BACK:eyeAxis(x.yaw),R=A.M.core.step({now:x.now,push:null,skid:x.skid||null,kick:x.kick||null,later:null,root:x.root,yaw:x.yaw,turned:x.turned,act:a,rest:!!A.acted&&!a,cut:c,next,aim:x.aim,calm:false,view:ax,clear:clearOf(ax)});A.acted=!!a;return R;}
+// 맞았을 때(R1589): 탑은 등 뒤에서 보므로 뒤로만 젖혀지면 거의 안 보인다 → 맞은 어깨가 돌아가며 그쪽으로 기울고, 고개가 꺾이고, 칼 든 팔이 휘둘린다
+const REEL={reel:1.17,back:.7,turn:1.25,roll:.72,bias:-.2,arm:3};// bias: 카메라가 오른쪽 어깨 뒤에 있어, 오른쪽으로 기울 때는 덜 기울어 보인다
 // 갑자기 튀어 나가고 멈출 때 몸이 받는 관성(m/초): 발은 자리를 지키고 몸통이 뒤처졌다 앞으로 쏠린다
 const JOLT={go:-2.6,stop:4.6,most:4.3};
 const clockOf=A=>(+A.a.mixer.time||0)+A.lead;
@@ -136,7 +138,7 @@ function draw(A,s,now){const o=A.a.obj,K=A.k,M=A.M,wall=now-A.now;A.now=now;
  const base=keep?keep.yaw:real,quick=act&&u<.2||L&&t-L.at<.2;let turned=facing(A.face,base,cold?-1:dt,quick?FACE.top:FACE.slow,keep);
  let spin=m&&m.yaw&&!act.run?acts().curve(m.yaw,u+(m.skip||0))*D:wrap(A.spin)*Math.exp(-14*dt);if(Math.abs(spin)<1e-4)spin=0;turned+=wrap(spin-A.spin);A.spin=spin;
  const yaw=base+A.face.d+spin,b=boss&&boss.obj,bx=b?b.position.x/K-x:0,bz=b?b.position.z/K-z:0,gap=Math.hypot(bx,bz),to=b&&gap>.05?Math.atan2(bx,bz):null;
- if(A.hurt&&!s.dead){const sn=Math.sin(yaw),cs=Math.cos(yaw);M.core.struck(to===null?[0,0,1]:[(bx*cs-bz*sn)/gap,0,(bx*sn+bz*cs)/gap],A.hurt);}A.hurt=0;
+ if(A.hurt&&!s.dead){const sn=Math.sin(yaw),cs=Math.cos(yaw);M.core.struck(to===null?[0,0,1]:[(bx*cs-bz*sn)/gap,0,(bx*sn+bz*cs)/gap],A.hurt,REEL);}A.hurt=0;
  const S={dead:!!s.dead,guard:!!s.guard,walking:!!s.moving&&!slid&&!far&&dt>0&&Math.hypot(...d)/dt>.6},fight=act||L&&t-L.at<CUT.len;
  A.pose=pose(A,{now:t,root:[x,z],yaw,turned:cold?0:turned,skid:slid&&!far?d:null,kick,aim:fight?base+spin:to!==null&&Math.abs(wrap(to-yaw))<110*D?to:null,s:S});A.t=t;A.x=x;A.z=z;
  A.roll=A.act&&A.act.name==='dodge'?rolling(t-A.act.at):0;o.rotation.order='YXZ';o.rotation.set(0,yaw,0);const kit=body();kit.tassel(M);kit.write(M,A.pose);o.updateMatrixWorld(true);stats.frames++;}

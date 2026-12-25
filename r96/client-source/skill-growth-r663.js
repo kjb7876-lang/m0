@@ -45,7 +45,7 @@ function addDefs(){const A=P62();if(!A||!Array.isArray(A.defs))return false;
   A.defs.push({id,icon:ICON[s],maxRank:MAXR,
    get name(){const h=G()?.hero;return KR(s)+' · '+heroName(s,h);},
    get cost(){const p=G();return cost(s,p?rk(s,p):0);},
-   get text(){const p=G(),r=p?rk(s,p):0,tr=s==='q'?'':' · 피해 ×'+POWER[s]+' · 재사용 ×'+COOL[s];return (r<1?'아직 배우지 못해 쓸 수 없습니다. '+LEARN[s]+'점으로 배웁니다(자동 스킬레벨업이 Q→W→E→R 순서로 저절로 배움).':'범위 ×'+mult(s,r).toFixed(2)+(r<MAXR?' → ×'+mult(s,r+1).toFixed(2):' (최대)')+'.')+tr+' · 단계마다 사거리·범위 +'+Math.round(STEP*100)+'% · 최대 '+MAXR+'단계 · 2~7단계 비용 = 다음 단계².';}});}
+   get text(){const p=G(),r=p?rk(s,p):0,tr=s==='q'?'':' · 피해 ×'+POWER[s]+' · 재사용 ×'+coolText(s);return (r<1?'아직 배우지 못해 쓸 수 없습니다. '+LEARN[s]+'점으로 배웁니다(자동 스킬레벨업이 Q→W→E→R 순서로 저절로 배움).':'범위 ×'+mult(s,r).toFixed(2)+(r<MAXR?' → ×'+mult(s,r+1).toFixed(2):' (최대)')+'.')+tr+' · 단계마다 사거리·범위 +'+Math.round(STEP*100)+'% · 최대 '+MAXR+'단계 · 2~7단계 비용 = 다음 단계².';}});}
  return true;}
 // ---- 새 게임 / 이어받은 저장 -----------------------------------------------------------------------------
 function settle(p){const A=P62();if(!A?.state||!p)return;const st=A.state(p);if(!st||!st.pointDropClaimsR64||!st.ranks)return;if(st.pointDropClaimsR64[MARK]===true)return;
@@ -111,10 +111,12 @@ function install(){
  ensureCast();}
 // W·E·R: 먼 재사용 대기로 엔진 안쪽 cast 까지 막는다(풀 때는 우리가 건 것만 되돌림)
 const mine=new Set();
+const PACE=()=>{try{const v=window.__STORYWORLD_COMBAT_PACE_R2360__?.cool();return v>0?v:1;}catch(_){return 1;}};// R2360: 스토리에서는 W·E·R 을 조금 더 뜸하게(Q 는 R2360 이 직접)
+const coolText=s=>String(+(COOL[s]*PACE()).toFixed(2));// 설명에 적는 값도 실제로 걸리는 값과 같게
 const dl={};// 본편 W·E·R 재사용 마감: 새로 걸린 몫만 슬롯 배수로 늘린다(R571 과 같은 방식)
 function gate(){const p=G();if(!p||typeof time!=='number')return;ensureCast();nudge(p);const s=p.storyWER||(p.storyWER={ready:{},buffs:{}});if(!s.ready)s.ready={};
- for(const sl of ['w','e','r']){const k=p.hero+':'+sl,v=Number(s.ready[k]),f=COOL[sl];
-  if(prefs.on&&solo()&&Number.isFinite(v)&&v>time&&v-time<FAR/2){const prev=Number.isFinite(dl[k])?dl[k]:time,base=Math.max(time,prev);if(f!==1&&v>base+1e-6&&!locked(sl,p)){s.ready[k]=base+(v-base)*f;stats.stretched++;}dl[k]=s.ready[k];}else dl[k]=Number.isFinite(v)?v:0;
+ for(const sl of ['w','e','r']){const k=p.hero+':'+sl,v=Number(s.ready[k]),f=(prefs.on?COOL[sl]:1)*PACE();// 성장을 꺼도 R2360 의 박자는 Q 와 같게 남는다
+  if(solo()&&Number.isFinite(v)&&v>time&&v-time<FAR/2){const prev=Number.isFinite(dl[k])?dl[k]:time,base=Math.max(time,prev);if(f!==1&&v>base+1e-6&&!locked(sl,p)){s.ready[k]=base+(v-base)*f;stats.stretched++;}dl[k]=s.ready[k];}else dl[k]=Number.isFinite(v)?v:0;
   if(locked(sl,p)){if(!(s.ready[k]>time+FAR/2)){s.ready[k]=time+FAR;mine.add(k);stats.locked++;}}else if(mine.has(k)){mine.delete(k);if(s.ready[k]>time+FAR/2)s.ready[k]=0;dl[k]=0;}}}
 // 자동 스킬레벨업을 꺼 둔 채 점수가 있는데 잠긴 칸이 있으면 가끔 알려 준다
 let lastNudge=0;
@@ -140,12 +142,12 @@ function hud(){const ids={q:'specialBtn',w:'story-wer-w',e:'story-wer-e',r:'stor
   if(!b)continue;
   if(b.classList)b.classList.toggle('r663hide',on);
   if(was===true&&!on){stats.learned++;try{pop(b);}catch(_){}
-   try{if(typeof toast==='function')toast(KR(s)+' 스킬 습득 · '+heroName(s,G()?.hero)+(s==='q'?'':' (피해 ×'+POWER[s]+' · 범위 ×'+RANGE[s]+' · 재사용 ×'+COOL[s]+')'),3);}catch(_){}}}}
+   try{if(typeof toast==='function')toast(KR(s)+' 스킬 습득 · '+heroName(s,G()?.hero)+(s==='q'?'':' (피해 ×'+POWER[s]+' · 범위 ×'+RANGE[s]+' · 재사용 ×'+coolText(s)+')'),3);}catch(_){}}}}
 // ---- 시작 ------------------------------------------------------------------------------------------------
 function boot(){try{addDefs();install();}catch(e){fail(e);}}
 if(typeof document!=='undefined'&&document.readyState==='complete')boot();else window.addEventListener('load',boot);
 let tries=0;(function arm(){if(!addDefs()&&++tries<60&&typeof setTimeout==='function')setTimeout(arm,250);})();
 window.__STORYWORLD_SKILL_GROWTH_R663__=Object.freeze({revision:REV,slots:SLOTS,max:MAXR,mult,cost,learn:{...LEARN},power:{...POWER},cool:{...COOL},range:{...RANGE},lockedCount:p=>SLOTS.filter(s=>locked(s,p)).length,rank:(s,p)=>rk(s,p),locked:(s,p)=>locked(s,p),
- scale:(s,p=G())=>{s=String(s||'').toLowerCase();const o={locked:false,range:1,power:1,cool:1};try{if(!SLOTS.includes(s)||!prefs.on||!p||!solo()||!P62())return o;o.locked=locked(s,p);if(o.locked)return o;const r=rk(s,p);o.range=mult(s,r);o.power=POWER[s]||1;o.cool=COOL[s]||1;}catch(e){fail(e);}return o;},
+ scale:(s,p=G())=>{s=String(s||'').toLowerCase();const o={locked:false,range:1,power:1,cool:1};try{if(!SLOTS.includes(s)||!p||!solo())return o;if(!prefs.on){if(s!=='q')o.cool=PACE();return o;}if(!P62())return o;o.locked=locked(s,p);if(o.locked)return o;const r=rk(s,p);o.range=mult(s,r);o.power=POWER[s]||1;o.cool=(COOL[s]||1)*(s==='q'?1:PACE());}catch(e){fail(e);}return o;},
  inspect:()=>({revision:REV,on:prefs.on,stats:{...stats},ranks:Object.fromEntries(SLOTS.map(s=>[s,rk(s)])),lastError})});
 })();

@@ -29,8 +29,12 @@ function bodyOf(im){let v=bodyMemo.get(im);if(v)return v;v=180;try{const c=docum
  for(let y=0;y<256;y++){let hit=false;for(let x=46;x<146;x+=2)if(d[(y*192+x)*4+3]>24){hit=true;break;}if(hit){const m=FOOT_Y-y;if(m>=150&&m<=240)v=m;break;}}}catch(_){}bodyMemo.set(im,v);return v;}
 // 환도 3D 새 몸에는 본편 쓰러짐 동작이 아직 없어 체력이 0 이어도 서 있다(R2076 에서 찾음) → 그동안은 몸을 'fallen' 으로 넘겨 3D 가 물러나고 이 그림이 보이게 한다. 동작이 생기면(falls:true) 저절로 3D 로.
 const flat=()=>hk()==='hwando'&&window.__STORYWORLD_HWANDO3D_R1302__?.on?.()===true&&window.__STORYWORLD_HWANDO_ACTS_R1585__?.falls!==true;
-function rest(){const L=lying,im=L&&image(L.path);return im?{t0:-1e9,im,...L}:null;}
-function lay(){lying=null;try{if(prefs.on&&solo()&&player&&player.hp<=0&&HEROES.includes(hk())&&typeof project==='function'){const[sd,mir]=sheetOf(hk(),facing());lying={path:pathOf(hk(),sd),mir};image(lying.path);}}catch(e){fail(e);}}
+// R1611 이 지역에서 처음 보는 쪽으로 쓰러지면 누운 그림을 아직 못 받아, 창이 바로 열리고 그림이 올 때까지 영웅이 통째로 사라졌다(3D 몸도 이 그림의 자리에 선다).
+//  3D 몸이 화면에 있고 스스로 쓰러질 수 있으면 그림을 기다리지 않는다: 빈 그림으로 자리만 잡아 주면 3D 몸이 그 자리에서 쓰러진다.
+const solid=()=>{const h=window.__STORYWORLD_HWANDO3D_R1302__;try{return!flat()&&h?.on?.()===true&&h.inspect?.()?.shown===true;}catch(_){return false;}};
+let empty=null;const place=()=>{if(!empty){empty=document.createElement('canvas');empty.width=192;empty.height=256;}return empty;};
+function rest(){const L=lying,im=L&&(image(L.path)||(L.solid?place():null));return im?{t0:-1e9,im,...L}:null;}
+function lay(){lying=null;try{if(prefs.on&&solo()&&player&&player.hp<=0&&HEROES.includes(hk())&&typeof project==='function'){const[sd,mir]=sheetOf(hk(),facing());lying={path:pathOf(hk(),sd),mir,solid:solid()};image(lying.path);}}catch(e){fail(e);}}
 function draw(rec,st,D=dying){if(!D||!player)return;let best=null,bh=0;
  for(let i=st;i<rec.commands.length;i++){const c=rec.commands[i];if(c.kind!=='image'||c.owner?.kind!=='hero'||!c.points||!BODY_ART.test(String(c.sourcePath||c.image?.src||'')))continue;const h=Math.abs(c.points[3][1]-c.points[0][1]);if(h>bh){bh=h;best=c;}}
  const im=D.im,n=Math.max(1,Math.round((im.naturalWidth||im.width)/192)),fr=Math.min(n-1,Math.floor((performance.now()-D.t0)/FRAME_MS));
@@ -58,7 +62,7 @@ if(typeof closePanel==='function'){const base=closePanel;closePanel=function(for
  try{if(stuck())setTimeout(()=>{try{if(stuck()&&!modal){stats.reopened=(stats.reopened||0)+1;reopen();}}catch(e){fail(e);}},0);}catch(e){fail(e);}return r;};}
 if(typeof showDeath==='function'){const base=showDeath;showDeath=function(...a){
  if(dying)return;// 이미 쓰러지는 중 — 끝나면 창을 연다
- try{if(prefs.on&&solo()&&player&&HEROES.includes(hk())&&!storyScene&&typeof project==='function'){const d8=facing(),[sd,mir]=sheetOf(hk(),d8),path=pathOf(hk(),sd),im=image(path);
+ try{if(prefs.on&&solo()&&player&&HEROES.includes(hk())&&!storyScene&&typeof project==='function'){const d8=facing(),[sd,mir]=sheetOf(hk(),d8),path=pathOf(hk(),sd),im=image(path)||(solid()?place():null);
   if(im){dying={t0:performance.now(),path,im,mir,dir:d8};stats.plays++;const self=this;
    // R159: 원래 창이 하던 조작 정리·음성 멈춤은 쓰러지는 순간 바로(누르던 공격·막기 키가 1.5초 동안 남지 않게).
    try{if(typeof clearControls==='function')clearControls();if(typeof stopVoice==='function')stopVoice();}catch(e){fail(e);}

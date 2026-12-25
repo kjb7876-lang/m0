@@ -18,7 +18,7 @@
 //  끄기: localStorage['storyworld.r945.hwandoInk']='{"on":false}'
 (()=>{'use strict';
 if(window.__STORYWORLD_HWANDO_INK_R945__)return;
-const REV='R945-hwando-ink-10',KEY='storyworld.r945.hwandoInk';
+const REV='R945-hwando-ink-11',KEY='storyworld.r945.hwandoInk';
 let on=true;try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.on===false)on=false;}catch(_){}
 const CFG=Object.freeze({
  moon:Object.freeze({chance:.18,icd:1.2,mult:.9,range:7,radius:.7,speed:13,max:4}),
@@ -34,6 +34,11 @@ const ORCHID=Object.freeze({path:'assets/r945/hwando-orchid-slash.webp',cw:256,c
 const BURST=Object.freeze({path:'assets/r945/hwando-ink-burst.webp',cw:256,ch:256,cols:6,frames:12,pivot:[128,128],span:180});
 const VAPOR=Object.freeze({path:'assets/r945/hwando-ink-vapor.webp',cw:256,ch:256,cols:6,frames:12,pivot:[128,232],span:200});
 const SWEEP=Object.freeze({path:'assets/r945/hwando-ink-sweep.webp',cw:512,ch:128,cols:4,frames:16,pivot:[20,70],len:334,fps:18});
+// R1589 묵월: 검풍 시트의 모양 그대로 먹 몸·한지빛 얇은 테두리·마르는 결을 한 장에 미리 구운 시트(만들기 qa/r1589/make-ink-moon.py). 필터 없이 한 장이라 공통 투명도 규칙의 한도가 그대로 지켜진다
+const INKMOON=Object.freeze({path:'assets/r945/hwando-ink-moon.webp',cw:132,ch:180,cols:6,frames:20,pivot:[105,94]});
+// 키의 배수: tall=다 자란 높이(예전 먹 몸과 같음), from→1=쏜 자리에서 화면으로 키의 (.4+grow)배 멀어지는 동안 자람(위·아래로 날면 화면에서 느리게 멀어지므로 칸이 아니라 화면 거리로 — 영웅 몸을 덮지 않게),
+//  rim=한지빛 테두리 두께(구운 시트를 아직 못 읽었을 때).  body·wisp: 칸에서 잘라 그리는 자리(초승달 몸, 뒤로 흩날리는 결). 빈 자리까지 네모로 그리면 공통 규칙(R350·R1369)이 영웅·몹을 다 덮은 것으로 보고 4% 까지 옅게 했다
+const MOON=Object.freeze({tall:1.98,from:.34,grow:1.1,rim:.05,body:[140,34,90,168],wisp:[18,34,136,168]});
 const fin=v=>typeof v==='number'&&Number.isFinite(v),clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t);};
 let lastError=null,errors=0;const fail=e=>{errors++;lastError=String(e?.message||e).slice(0,200);};
 const T=()=>typeof time==='number'?time:0;
@@ -227,7 +232,7 @@ function cutin(){try{if(window.__STORYWORLD_PASSIVE_CUTIN_R1033__?.allow?.('hwan
   const el=cutBuild();if(!el){cutStats.skipped++;return false;}
   el.classList.remove('on');void el.offsetWidth;el.classList.add('on');clearTimeout(cutTimer);cutTimer=setTimeout(()=>{try{el.classList.remove('on');}catch(_){}},CUTIN.ms);
   cutStats.shown++;return true;}catch(e){fail(e);cutStats.skipped++;return false;}}
-function warm(){try{strokeTex('ink',INKRGB);strokeTex('white',WHITERGB);blotTex();blotTex(true);cloudTex();if(typeof ensureImages==='function')Promise.resolve(ensureImages([BLADE.path,ORCHID.path,SWEEP.path,BURST.path,VAPOR.path])).catch(()=>{});cutBuild();}catch(e){fail(e);}}
+function warm(){try{strokeTex('ink',INKRGB);strokeTex('white',WHITERGB);blotTex();blotTex(true);cloudTex();if(typeof ensureImages==='function')Promise.resolve(ensureImages([BLADE.path,ORCHID.path,SWEEP.path,BURST.path,VAPOR.path,INKMOON.path])).catch(()=>{});cutBuild();}catch(e){fail(e);}}
 const asked=new Map();
 function sheetImg(path){try{const got=typeof readyImage==='function'?readyImage(path):null;if(got?.image)return got.image;const t=Date.now();if(t-(asked.get(path)||0)>1500){asked.set(path,t);if(typeof ensureImages==='function')Promise.resolve(ensureImages([path])).catch(()=>{});}}catch(e){fail(e);}return null;}
 const bladeSheet=()=>sheetImg(BLADE.path);
@@ -237,12 +242,12 @@ let budget=0,drawCalls=0;
 function img(im,x,y,w,h,o={}){if(!im||budget<=0||!(w>0)||!(h>0))return false;budget--;drawCalls++;const k=clamp(o.reveal??1,.02,1),iw=im.width,ih=im.height;ctx.save();
  try{ctx.globalCompositeOperation='source-over';ctx.globalAlpha*=clamp(o.alpha??1,0,1);if(o.filter)ctx.filter=o.filter;ctx.translate(x,y);if(o.ang)ctx.rotate(o.ang);
   ctx.drawImage(im,0,0,iw*k,ih,-w*(o.px??.5),-h*(o.py??.5),w*k,h);}catch(e){fail(e);}finally{ctx.restore();}return true;}
-function cellAt(im,fr,x,y,ang,sc,alpha,filter){if(!im||budget<=0)return false;budget--;drawCalls++;const C=BLADE.cell;fr=((Math.floor(fr)%BLADE.loop)+BLADE.loop)%BLADE.loop;ctx.save();
+function cellAt(im,fr,x,y,ang,sc,alpha,filter,box=null){if(!im||budget<=0)return false;budget--;drawCalls++;const C=BLADE.cell;fr=((Math.floor(fr)%BLADE.loop)+BLADE.loop)%BLADE.loop;ctx.save();
  try{ctx.globalCompositeOperation='source-over';ctx.globalAlpha*=clamp(alpha,0,1);ctx.filter=filter;ctx.translate(x,y);ctx.rotate(ang);ctx.scale(sc,Math.cos(ang)<0?-sc:sc);
-  ctx.drawImage(im,(fr%BLADE.cols)*C,Math.floor(fr/BLADE.cols)*C,C,C,-BLADE.pivot[0],-BLADE.pivot[1],C,C);}catch(e){fail(e);}finally{ctx.restore();}return true;}
+  const [u,v,w,h]=box||[0,0,C,C];ctx.drawImage(im,(fr%BLADE.cols)*C+u,Math.floor(fr/BLADE.cols)*C+v,w,h,u-BLADE.pivot[0],v-BLADE.pivot[1],w,h);}catch(e){fail(e);}finally{ctx.restore();}return true;}
 // 시트 한 칸: (x,y)=피벗 자리, sc=배율, flip=좌우 뒤집기(회전 없음이면 0)
-const sheetDraws={orchid:0,sweep:0,burst:0,vapor:0};
-function cell(im,S,fr,x,y,sc,o={}){if(!im||budget<=0||!(sc>0))return false;budget--;drawCalls++;if(S===ORCHID)sheetDraws.orchid++;else if(S===SWEEP)sheetDraws.sweep++;else if(S===BURST)sheetDraws.burst++;else if(S===VAPOR)sheetDraws.vapor++;fr=clamp(Math.floor(fr),0,S.frames-1);ctx.save();
+const sheetDraws={orchid:0,sweep:0,burst:0,vapor:0,moon:0};
+function cell(im,S,fr,x,y,sc,o={}){if(!im||budget<=0||!(sc>0))return false;budget--;drawCalls++;if(S===ORCHID)sheetDraws.orchid++;else if(S===SWEEP)sheetDraws.sweep++;else if(S===BURST)sheetDraws.burst++;else if(S===VAPOR)sheetDraws.vapor++;else if(S===INKMOON)sheetDraws.moon++;fr=clamp(Math.floor(fr),0,S.frames-1);ctx.save();
  try{ctx.globalCompositeOperation='source-over';ctx.globalAlpha*=clamp(o.alpha??1,0,1);if(o.filter)ctx.filter=o.filter;ctx.translate(x,y);if(o.ang)ctx.rotate(o.ang);ctx.scale(o.flip?-sc:sc,sc*(o.sy||1));
   ctx.drawImage(im,(fr%S.cols)*S.cw,Math.floor(fr/S.cols)*S.ch,S.cw,S.ch,-S.pivot[0],-S.pivot[1],S.cw,S.ch);}catch(e){fail(e);}finally{ctx.restore();}return true;}
 const scr=(x,y,lift=.42)=>{const q=project(x,y);return {x:q.x,y:q.y-H()*lift};};
@@ -252,7 +257,7 @@ function splat(x,y,w,h,alpha,ang=0){img(blotTex(true),x,y,w*1.28,h*1.28,{alpha:a
 function brush(A,B,th,alpha,reveal=1){stroke('white',A,B,th,alpha*.95,reveal);stroke('white',A,B,th*.8,alpha*.7,reveal);stroke('ink',A,B,th*.46,alpha,reveal);}
 function stroke(kind,A,B,th,alpha,reveal=1){const im=strokeTex(kind,kind==='ink'?INKRGB:WHITERGB);return img(im,A.x,A.y,SD(A,B)*1.06,th,{ang:SAN(A,B),px:.03,py:.5,alpha,reveal});}
 function drawAll(){const t=T(),lo=low(),h=H(),u=unit();budget=lo?28:CFG.maxDraws;
- const cloud=cloudTex(),sheet=bladeSheet(),orchid=sheetImg(ORCHID.path),sweep=sheetImg(SWEEP.path),burst=sheetImg(BURST.path),vapor=sheetImg(VAPOR.path);
+ const cloud=cloudTex(),sheet=bladeSheet(),orchid=sheetImg(ORCHID.path),sweep=sheetImg(SWEEP.path),burst=sheetImg(BURST.path),vapor=sheetImg(VAPOR.path),moon=sheetImg(INKMOON.path);
  for(const s of states()){
   // ③ 삼협묵희(바닥 것부터)
   const R=s.trio;if(R){const a=t-R.t0,Q=CFG.trio,o=scr(R.ox,R.oy,.5),c=scr(R.cx,R.cy,.35);
@@ -277,11 +282,18 @@ function drawAll(){const t=T(),lo=low(),h=H(),u=unit();budget=lo?28:CFG.maxDraws
    if(cmO)for(let k=nO;k<cmO.length;k++){const c=cmO[k];if(c&&c.owner)c.owner={...c.owner,r350:true,r945Orchid:true};}
    // 끝: 여백을 쓸고 가는 흰 구름
    const f=a-Q.strikeAt;if(f>0&&f<.7&&!lo)img(cloud,o.x,o.y+h*.3,u*CFG.trio.range*1.5*smooth(f/.5),u*CFG.trio.range*.75*smooth(f/.5),{alpha:.8*(1-smooth(f/.7))});}
-  // ① 묵월: 먹 꼬리 → 먹 층 → 여백 층
-  for(const b of s.blades){const p=scr(b.x,b.y),q0=project(b.x+b.ux,b.y+b.uy),sa=Math.atan2(q0.y-h*.42-p.y,q0.x-p.x),back=Math.min(b.travel,2.6),tl=scr(b.x-b.ux*back,b.y-b.uy*back),kk=b.travel/CFG.moon.range,al=kk>.85?1-(kk-.85)/.15:1,sc=h*2.3/BLADE.th,fr=(t-b.t0)*14;
-   brush(tl,p,h*1.0,.8*al);
-   if(sheet){cellAt(sheet,fr,p.x,p.y,sa,sc*1.18,al,'grayscale(1) brightness(2.4) contrast(1.15)');cellAt(sheet,fr,p.x-Math.cos(sa)*h*.12,p.y-Math.sin(sa)*h*.12,sa,sc*.86,.97*al,'grayscale(1) brightness(0.12)');}
-   else splat(p.x,p.y,h*1.5,h*1.5,.9*al);}
+  // ① 묵월(R1589): 흩날리는 결 → 먹 초승달(구운 시트).
+  //  예전에는 코드로 그린 붓 꼬리가 거꾸로(뭉툭한 머리가 뒤) 놓이고 흰 겹이 먹보다 커서, 옅게 겹치면 회색 유리판으로 보였다. 바로 놓은 꼬리도 초승달에 붙은 막대(닻)로 보여 뺐다: 붓털 결은 시트 안에 있다.
+  //  태어날 때 영웅을 통째로 덮던 것은 작게 나와 앞에서 자라게 했다. 판정은 그대로.
+  for(const b of s.blades){const M=MOON,p=scr(b.x,b.y),q0=project(b.x+b.ux,b.y+b.uy),sa=Math.atan2(q0.y-h*.42-p.y,q0.x-p.x),kk=b.travel/CFG.moon.range,out=kk>.85?1-(kk-.85)/.15:1,
+    D=SD(scr(b.ox,b.oy),p)/h,g=M.from+(1-M.from)*smooth((D-.4)/M.grow),al=out*smooth((D-.24)/.65),sc=h*M.tall*g/BLADE.th,fr=(t-b.t0)*14,cx=Math.cos(sa),INKF='grayscale(1) brightness(0.02)';
+   // R1614(#1769 심사 권고): 몸을 벗어나는 순간 한 장면에 툭 진해지지 않게, 묵월과 결마다 제 기억(b.rise)을 단다 → 마지막 규칙(body-read-r1676 의 rise)이 약 .1초에 걸쳐 되살린다
+   const cm=Array.isArray(ctx.commands)?ctx.commands:null,n1=cm?cm.length:0,rise=b.rise||(b.rise={wisp:{},moon:{}}),tag=(from,mem,want,more)=>{mem.want=want;if(cm)for(let i=from;i<cm.length;i++)if(cm[i]?.owner)cm[i].owner={...cm[i].owner,...more,r1614rise:mem};};
+   if(sheet){cellAt(sheet,fr,p.x,p.y,sa,sc,al*.6,INKF,M.wisp);tag(n1,rise.wisp,al*.6);}
+   // 다른 먹 획(R1034·③)처럼 R350 영웅 가림에서는 빼되(작게 태어나 영웅을 덮지 않음), 몸 위 합계 한도(R1676)에는 들어가게 표시한다
+   if(moon){const n0=cm?cm.length:0;cell(moon,INKMOON,fr%INKMOON.frames,p.x,p.y,sc,{ang:sa,sy:cx<0?-1:1,alpha:al});tag(n0,rise.moon,al,{r350:true,r945Sweep:true});}
+   else if(sheet){cellAt(sheet,fr,p.x,p.y,sa,sc*1.07,al,'grayscale(1) brightness(2.4) contrast(1.15)',M.body);cellAt(sheet,fr,p.x-cx*h*M.rim*g,p.y-Math.sin(sa)*h*M.rim*g,sa,sc,al,INKF,M.body);}
+   else splat(p.x,p.y,h*1.5*g,h*1.5*g,.9*al);}
   // ② 칠묵영 발밑 담묵
   if(!lo)for(const c of s.clones){const g=project(c.x,c.y);img(cloud,g.x,g.y-h*.05,u*1.7,u*.7,{alpha:.7});}}
  for(const v of vis){const age=t-v.t0,k=age/v.life;if(k<0||k>=1)continue;

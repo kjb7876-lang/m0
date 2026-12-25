@@ -66,8 +66,8 @@ function sink(commands,hero){if(!hero||!Array.isArray(commands))return 0;const [
   const s=i<b.first?-LIFT:Math.min(b.room,LIFT*b.n++);if(s)c.owner={...o,x:b.x+s,y:b.y+s};c.spatialRole='body';});
  return back.length;}
 // R2062: EGO W '월섬 회천'의 큰 먹 십자가(R1034, 영웅 자리 것)는 0.7초 동안 3D 몸 위에 겹쳐, 온몸을 도는 베기가 뿌옇게 묻혔다
-//  → 바닥에 눕힌 그림으로 내보내 몸 뒤에 보이게 한다. 화면 자리·크기·진하기는 그대로고, 분신 일곱의 십자가와 환도는 예전 그대로다.
-function lay(commands,hero){if(hero!=='ego'||!Array.isArray(commands))return 0;let n=0;for(const c of commands)if(c?.r1034Main&&c.owner&&c.owner.groundAligned!==true){c.owner={...c.owner,groundAligned:true};n++;}return n;}
+//  → 바닥에 눕힌 그림으로 내보내 몸 뒤에 보이게 한다. 화면 자리·크기·진하기는 그대로고, 분신 일곱의 십자가는 예전 그대로다. R1614: 같은 기술을 쓰는 환도도 3D 몸이면 같게 한다.
+function lay(commands,hero){if(hero!=='ego'&&hero!=='hwando'||!Array.isArray(commands))return 0;let n=0;for(const c of commands)if(c?.r1034Main&&c.owner&&c.owner.groundAligned!==true){c.owner={...c.owner,groundAligned:true};n++;}return n;}
 // R1603: 방어막처럼 몸 표지만 얻어 단 그림을 이펙트로 돌려놓는다(그림은 그대로 그려진다). 돌려놓은 수를 돌려준다.
 function settle(commands,hero){
  if(!hero||!Array.isArray(commands))return 0;let all=[];for(const c of commands)if(c?.kind==='image'&&c.owner?.kind==='hero'&&!c.owner.r350&&!c.owner.r945Clone&&!c.owner.r720Ally)all.push(c);all=mine(all);if(all.length<2)return 0;

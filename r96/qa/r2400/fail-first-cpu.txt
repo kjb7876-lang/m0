@@ -1,0 +1,17 @@
+FAIL 영웅 여덟이 저마다 제 시트 한 장을 쓰고 옛 먹 튐은 안 겹친다  hero-hit-r2400.js 없음
+FAIL EGO 는 제 시트를 쓰고, 페르소나와 모르는 영웅은 예전 그대로다  hero-hit-r2400.js 없음
+FAIL 열두 칸을 차례로 쓰고 .3~.5초에 끝난다  hero-hit-r2400.js 없음
+FAIL 투명도: .1초까지 .666 이하, .16초 뒤 .3 이하(R1369·R1475)  hero-hit-r2400.js 없음
+FAIL 보통 합성만 쓴다(더하는 합성은 밝은 바닥에서 색이 바랜다)  hero-hit-r2400.js 없음
+FAIL 한 몹에는 늘 한 장: 연타해도 .12초 안에는 처음부터 다시 하지 않고, 뒤에는 새로 시작한다  hero-hit-r2400.js 없음
+FAIL 서른 마리를 한꺼번에 때려도 16장까지  hero-hit-r2400.js 없음
+FAIL 때린 방향으로 돌고, 왼쪽으로 때리면 위아래를 뒤집어 조각이 아래로 떨어진다  hero-hit-r2400.js 없음
+FAIL 강한 타격은 1.2~1.6배 크다  hero-hit-r2400.js 없음
+FAIL 새 그림이 붙은 몹 위의 옛 타격 층은 빠지고, 앞에 있던 명령·다른 종류·큰 시전 그림은 남는다  hero-hit-r2400.js 없음
+FAIL 정리는 마지막 타격 뒤 1초 안에 끝나고, 새 그림이 없으면 아무것도 빼지 않는다  hero-hit-r2400.js 없음
+FAIL 영웅이 맞는 그림·적의 표식은 몹 위라도 남긴다  hero-hit-r2400.js 없음
+FAIL 끄면 예전 먹 튐으로 돌아가고, 방이 바뀌면 지워진다  hero-hit-r2400.js 없음
+FAIL 이상한 좌표·빈 값에도 오류가 없다  hero-hit-r2400.js 없음
+FAIL 원본=배포 사본=목록, 시트 아홉 장도 목록에 있고 장마다 170KB 아래  ENOENT: no such file or directory, open '/home/user/m0/r96/runtime-text/hero-hit-r2400.js'
+FAIL 게임 페이지(먹 튐 바로 뒤)·공개 확인·CI 에 연결  false
+R2400 CPU 0/16

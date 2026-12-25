@@ -36,7 +36,7 @@ function launch(foot,geo,s,target){
   na=Math.atan2(target.y-g.y,target.x-g.x)+spread,dOld=Math.hypot(target.x-s.x,target.y-s.y),dNew=Math.hypot(target.x-g.x,target.y-g.y);
  if(![g.x,g.y,na].every(Number.isFinite))return null;
  const life=Number.isFinite(s.life)?Math.max(.001,s.life+(dNew-dOld)/sp):s.life;
- return{x:g.x,y:g.y,vx:Math.cos(na)*sp,vy:Math.sin(na)*sp,life};}
+ return{x:g.x,y:g.y,vx:Math.cos(na)*sp,vy:Math.sin(na)*sp,life,spread};}
 const T=()=>typeof time==='number'?time:0;
 const solo=()=>{let m=null;try{m=window.__STORYWORLD_COOP_SIM_R62__?.mode?.();}catch(_){}return !m||m==='off';};
 let r425At=-9,r425On=true;const r425=()=>{const t=Date.now();if(t-r425At>1000){r425At=t;try{r425On=window.__STORYWORLD_COMBAT_FLOW_R425__?.inspect?.()?.prefs?.hunter!==false;}catch(_){r425On=true;}}return r425On;};
@@ -44,10 +44,12 @@ const live=()=>{try{return prefs.on&&typeof player==='object'&&!!player&&player.
 const standRatio=()=>{try{return fin(window.__STORYWORLD_VISUAL_R119__?.inspect?.()?.stats?.standRatio,.98)||.98;}catch(_){return .98;}};
 // 몸마다(조종 헌터·배치/분대 헌터) 마지막으로 쏜 쪽
 const bodies=new WeakMap();let pending=null;
-function aimNow(){const h=typeof HEROES!=='undefined'&&HEROES?.[HERO];const e=typeof nearestEnemy==='function'?nearestEnemy(fin(h&&h.range,8.3)):null;if(!e||typeof project!=='function')return null;
+// R2340(사용자 2026-12-25 "적이없는경우에는 화살이 윗쪽에서 나가는 버그"): 겨눌 적이 없으면 엔진이 쏘는 각(storyAim22) 쪽 사거리 끝을 표적으로 삼아 그때도 활에서 내보낸다
+function emptyTarget(range){const a=typeof storyAim22==='function'?storyAim22():NaN;return Number.isFinite(a)?{x:player.x+Math.cos(a)*range,y:player.y+Math.sin(a)*range}:null;}
+function aimNow(force){const h=typeof HEROES!=='undefined'&&HEROES?.[HERO],range=fin(h&&h.range,8.3);const e=(typeof nearestEnemy==='function'?nearestEnemy(range):null)||(force?emptyTarget(range):null);if(!e||typeof project!=='function')return null;
  const q=project(player.x,player.y),b=project(e.x,e.y),last=bodies.get(player)?.side;return{target:{x:e.x,y:e.y},side:sideOf(b.x-q.x,player.direction,last)};}
 function wrapAttack(){if(typeof basicAttack!=='function'||basicAttack.r1102)return;const base=basicAttack;const w=function(...args){
-  if(!live())return base.apply(this,args);const body=player,before=body.combo;try{const a=aimNow();pending=a?{...a,body}:null;}catch(e){fail(e);pending=null;}
+  if(!live())return base.apply(this,args);const body=player,before=body.combo;try{const a=aimNow(args[0]===true);pending=a?{...a,body}:null;}catch(e){fail(e);pending=null;}
   try{return base.apply(this,args);}finally{try{if(pending&&body.combo>before){bodies.set(body,{side:pending.side,at:T()});stats.swings++;}}catch(e){fail(e);}pending=null;}};
  w.r1102=true;basicAttack=w;}
 function wrapShot(){if(typeof makeShot!=='function'||makeShot.r1102)return;const base=makeShot;const w=function(...args){const s=base.apply(this,args);
@@ -55,7 +57,7 @@ function wrapShot(){if(typeof makeShot!=='function'||makeShot.r1102)return;const
     const want=(typeof actorHeight==='function'?fin(actorHeight(),0):0)*standRatio(),k=want/BODY,z=typeof zoom==='number'?zoom:1,lift=clamp(fin(player.visualLiftPx),0,want*.65);
     const L=k>0?launch(player,{side:pending.side,k,lift,zoom:z,TILE:typeof TILE==='number'?TILE:64,half:want*ARROW_HALF},s,pending.target):null;
     if(!L)stats.skipped++;else if(typeof blocked==='function'&&blocked(L.x,L.y,s.radius||.14))stats.blocked++;
-    else{s.x=s.px=L.x;s.y=s.py=L.y;s.vx=L.vx;s.vy=L.vy;if(Number.isFinite(L.life))s.life=L.life;s.r1102Bow=pending.side;stats.moved++;}}}catch(e){fail(e);}return s;};
+    else{s.x=s.px=L.x;s.y=s.py=L.y;s.vx=L.vx;s.vy=L.vy;if(Number.isFinite(L.life))s.life=L.life;s.r1102Bow=pending.side;window.__STORYWORLD_HERO_AIM_R2340__?.close?.(s,player,pending.target,L.spread);stats.moved++;}}}catch(e){fail(e);}return s;};
  w.r1102=true;makeShot=w;}
 // R425 가 휘두르기를 시작할 때 묻는다: 이 몸이 방금(0.6초 안) 쏜 쪽
 function side(){try{const b=bodies.get(player);return b&&T()-b.at>=-1e-6&&T()-b.at<.6?b.side:null;}catch(_){return null;}}
