@@ -64,8 +64,8 @@ ${PC} footer #manualBonusR274{color:#e6c98d!important;opacity:.9!important}
 /* ── 영웅 정보(PC): 큰 체력, 옆에 이름·공명·회복도 ── */
 ${PC} #heroCard{position:relative}
 ${PC} #heroStats{top:0!important;height:88px;padding-top:0!important}
-${PC} #heroStats>#heroName{position:absolute!important;left:87px;right:-16px;top:-1px;margin:0!important;overflow:visible!important}
-${PC} #heroStats>#hpBandR1440{left:87px!important;bottom:auto!important;top:-15px!important}
+${PC} #heroStats>#heroName{position:absolute!important;left:87px;right:-16px;top:2px;margin:0!important;overflow:visible!important}
+${PC} #heroStats>#hpBandR1440{left:87px!important;bottom:auto!important;top:-12px!important}
 ${PC} #heroStats>.r93-orbs{margin:0!important;gap:4px!important;align-items:flex-end!important;height:82px}
 ${PC} .r93-orbs .r93-hp{width:82px;height:82px;flex:0 0 82px}${PC} .r93-orbs .r93-res{width:58px;height:58px;flex:0 0 58px}
 ${PC} .r93-orbs #r2100Chip{flex:0 0 58px!important;width:58px!important;margin:0 0 6px auto!important}
