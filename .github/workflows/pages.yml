@@ -1397,7 +1397,7 @@ jobs:
       - name: Check R1720 reduced motion, coop and off gates, and low frame rate attack start
         run: node r96/qa/r1720/r1720-cpu-check.cjs
       - name: Check R1721 guide crosses the portal it walked to when planning was skipped
-        run: node r96/qa/r1721/r1721-cpu-check.cjs
+        run: node r96/qa/r1721/r1721-cpu-check.cjs && node r96/qa/r2169/r2169-cpu-check.cjs
       - name: Check R1722 foes still see and attack a hero standing flush against a wall
         run: |
           node r96/qa/r1722/r1722-cpu-check.cjs
