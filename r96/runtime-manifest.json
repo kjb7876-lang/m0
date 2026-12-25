@@ -93059,8 +93059,8 @@
     },
     {
       "path": "boss3d-atelier-r1590.js",
-      "bytes": 141027,
-      "sha256": "1c293217940266a59c69c2b02b563a328ad1fc934fcd4c92098d58071d0d313c"
+      "bytes": 141047,
+      "sha256": "36b71235424b2cf2c9befde4cc8d0cb2305835fe935d35a05ae9b35d43efb509"
     },
     {
       "path": "boss3d-kinds-a.js",
@@ -97134,7 +97134,7 @@
     }
   ],
   "fileCount": 19426,
-  "totalBytes": 2682599446,
+  "totalBytes": 2682599466,
   "webHTMLSha256": "3b3d3c6575c62f92d0aebe5cdbd636efa785e96757dc18461448b411bffc47af",
   "largest": [
     {
