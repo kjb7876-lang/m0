@@ -1507,6 +1507,8 @@ jobs:
           node r96/qa/r1609/r1609-zero-frame-check.cjs
           # R1610 how every hero moves from one motion into the next (feet that stay put, arms and legs that do not snap, seeded random play)
           node r96/qa/r1610/r1610-cpu-check.cjs
+          node r96/qa/r1615/r1615-planted-feet-cpu-check.cjs
+          node r96/qa/r1615/r1615-upper-same-cpu-check.cjs
           node r96/qa/r1610/r1610-same-bones-cpu-check.cjs
           # R1611 every 3D hero kneels, falls forward and stays lying: nothing under the ground, weapon at hand, cloth and long hair asleep, a soft shade on the floor
           echo gunner seoha neon michaela lauren hunter persona slayer ego | tr ' ' '\n' | xargs -P 4 -I{} node r96/qa/r1611/r1611-cpu-check.cjs {}
