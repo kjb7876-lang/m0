@@ -24,7 +24,8 @@ function world(o={}){const store=new Map(Object.entries(o.store||{})),heard=[],a
  function tick(dt){time+=dt;tickEnemies(dt);cameraTick();}
  function cameraTick(){log.cam++;log.eye=[player.x,player.y];}
  function finishEncounter(){log.finish++;}
- function hitEnemy(e,v,s){if(!(e.hp>0))return false;e.hp-=v;return true;}`,c);
+ function killEnemy(e){if(e.deadRecorded)return;e.hp=0;e.deadRecorded=true;log.kills=(log.kills||0)+1;}
+ function hitEnemy(e,v,s){if(!(e.hp>0))return false;e.hp-=v;if(e.hp<=0)killEnemy(e);return true;}`,c);
  vm.runInContext(code,c,{filename:'first-boss-stage-r2460.js'});
  const F=c.__STORYWORLD_FIRST_BOSS_R2460__;F.install();
  const run=(s,dt=1/60,f)=>{for(let i=0,k=Math.round(s/dt);i<k;i++){vm.runInContext(`tick(${dt})`,c);if(f&&f(i*dt)===false)break;}return F.inspect();};
@@ -101,4 +102,21 @@ for(const[m,o]of[['끔',{store:{'storyworld.r2460.firstboss':'off'}}],['자동 �
  let p=null;w.run(4,1/60,()=>{p=w.F.inspect().ult;return !p;});ok(p&&p.length===3,'첫 벌 뒤에는 물건이 남아 있어도 고리 셋이 온다');w.run(12);const u=w.F.inspect().stats.ults;ok(u===1,'벌 하나에 고리도 한 번');
  w.emit({type:'pulse',e:w.boss,n:2,kind:'heal'});w.run(8);ok(w.F.inspect().stats.ults===2,'벌이 또 오면 고리도 또 온다');w.c.gim=null;w.emit({type:'solve',e:w.boss});p=null;w.run(9,1/60,()=>{p=w.F.inspect().ult;return !p;});ok(p&&p.length===2,'늦게라도 베면 고리가 하나 줄어든다');
  w.emit({type:'pulse',e:{},n:1});ok(w.F.inspect().stats.pulses===2,'다른 보스의 신호는 무시한다');}
+// ── 분신·부하 ── 문지기에게 겹쳐 서지 않고, 큰 장면 동안에는 함께 멈춘다
+{const w=world(),mk=(id,o)=>({id,hp:100,maxHp:100,x:w.boss.x+.3,y:w.boss.y+.2,spawnState:'active',r61Summoned:{version:1,owner:o,kind:'clone'},r61Clone:true});w.run(8);const a=mk('c1','b1'),b=mk('c2','other');w.c.room.enemies.push(a,b);w.run(.05);const d=e=>Math.hypot(e.x-w.boss.x,e.y-w.boss.y);
+ ok(d(a)>=3&&Math.hypot(a.x-w.c.player.x,a.y-w.c.player.y)>=1.5&&Math.hypot(a.x-16,a.y-13)<=6,'분신은 문지기와 영웅에게서 떨어진 방 안에 솟는다('+d(a).toFixed(1)+'칸)');ok(d(b)<1,'이 문지기의 것이 아니면 그대로 둔다');ok(a.hp===100&&a.maxHp===100,'분신 체력은 그대로');
+ const x=a.x,y=a.y;a.x+=1;w.run(.05);ok(Math.abs(a.x-x-1)<.2,'한 번만 옮긴다');w.boss.hp=640;w.run(.1);const ax=a.x,n=w.c.log.attacks;w.run(1);ok(near(a.x,ax)&&w.F.inspect().mode==='turn','국면이 바뀌는 동안 분신도 멈춘다');w.run(3);ok(a.x!==ax,'끝나면 다시 움직인다');
+ const c=mk('c3','b1');w.c.blocked=()=>true;w.c.room.enemies.push(c);w.run(.05);ok(d(c)<1.5,'옮길 빈자리가 없으면 그대로 둔다');}
+// ── 마지막 버팀 ── 큰 기술을 한 번 보이기 전에는 다음 문턱을 넘지 못한다. 한 방에 35% 넘게 깎는 영웅은 막지 않는다
+{const go=(w,v)=>w.c.hitEnemy(w.boss,v,{});let w=world();w.run(8);
+ for(let i=0;i<12;i++)go(w,100);ok(near(w.boss.hp,305)&&!w.c.log.kills,'첫 국면에서 몰아쳐도 둘째 국면을 건너뛰지 않는다('+w.boss.hp+')');
+ w.run(.1);ok(w.F.inspect().stage===1&&w.F.inspect().mode==='turn','둘째 국면으로 바뀐다');w.run(3.4,1/60,()=>w.F.inspect().mode!=='ult');ok(w.F.inspect().mode==='ult','문턱에 닿아 있으면 기다리지 않고 큰 기술');
+ go(w,200);ok(near(w.boss.hp,305),'큰 기술이 끝나기 전에는 셋째 국면으로 못 간다');w.run(6,1/60,()=>w.F.inspect().mode==='ult');go(w,10);w.run(.1);ok(w.F.inspect().stage===2,'끝나면 셋째 국면');
+ w.c.gim={spots:[{hits:0}]};w.run(3.4,1/60,()=>w.F.inspect().mode==='turn');for(let i=0;i<5;i++)go(w,100);ok(near(w.boss.hp,100)&&!w.c.log.kills,'마지막 10% 에서 한 번 버틴다('+w.boss.hp+')');w.run(.1);
+ ok(w.F.inspect().mode==='ult'&&w.F.inspect().ult.length===4,'기믹을 못 풀었어도 바로, 온전한 고리 넷');w.run(7,1/60,()=>w.F.inspect().mode==='ult');go(w,60);ok(near(w.boss.hp,40),'버팀은 한 번뿐');go(w,60);ok(w.c.log.kills===1&&w.boss.deadRecorded,'그다음엔 쓰러진다');
+ w=world();w.run(8);go(w,1000);ok(w.c.log.kills===1,'한 방에 잡는 영웅은 막지 않는다');w=world();w.run(8);go(w,350);ok(near(w.boss.hp,650),'35% 한 방도 그대로');go(w,349);ok(near(w.boss.hp,305),'35% 아래 한 방은 문턱에 걸린다');
+ w=world();w.run(8);go(w,349);go(w,349);w.run(.1);for(let i=0;i<6;i++)go(w,60);w.boss.hp+=9;w.run(3.4,1/60,()=>w.F.inspect().mode==='turn');w.run(.05);ok(w.F.inspect().mode==='ult','체력이 저절로 조금 차올라도 버팀은 바로 이어진다');
+ w=world();w.run(8);w.c.log.kills=0;w.boss.hp=304;w.run(.02);ok(w.F.inspect().stage===1&&w.boss.hp===304,'지속 피해로 넘은 체력은 되돌리지 않고 국면만 차례로');
+ w=world({zone:'dist01'});go(w,100);go(w,900);ok(w.c.log.kills===1,'다른 방은 그대로');w=world();w.run(8);w.F.set(false);for(let i=0;i<10;i++)go(w,100);ok(w.c.log.kills===1,'끄면 버팀도 없다');
+ w=world({calm:true});w.run(8);for(let i=0;i<12;i++)go(w,100);ok(near(w.boss.hp,305),'움직임 줄이기에서도 싸움 차례는 같다');}
 console.log(`R2460 ${n-bad}/${n}`);process.exit(bad?1:0);
