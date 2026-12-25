@@ -35084,8 +35084,8 @@
     },
     {
       "path": "assets/r1590/samong-s07-boss-persona-hwando.glb",
-      "bytes": 1539212,
-      "sha256": "af4a7fbb5fea0aa4de00f5af0ba7b85658e8ccdd22a66dbe7bd67a976bc0ce82"
+      "bytes": 1482784,
+      "sha256": "795d2139e1dbe27ca8c931b2cd687b3772ce43bd2efc3dea155ead5b9eadeb9a"
     },
     {
       "path": "assets/r1590/samong-s07-boss-persona-lauren.glb",
@@ -35094,8 +35094,8 @@
     },
     {
       "path": "assets/r1590/samong-s07-boss-persona-michaela.glb",
-      "bytes": 1431808,
-      "sha256": "a3952fd565a0fcadc473c746c767652f3555648cd8563d64832b0162b7849119"
+      "bytes": 1431656,
+      "sha256": "4a323c116850044021be6ed4c61a944c11349b1c28a7882f708ed8378c05a1f1"
     },
     {
       "path": "assets/r1590/samong-s07-boss-persona-neon.glb",
@@ -97134,7 +97134,7 @@
     }
   ],
   "fileCount": 19426,
-  "totalBytes": 2682655342,
+  "totalBytes": 2682598762,
   "webHTMLSha256": "3b3d3c6575c62f92d0aebe5cdbd636efa785e96757dc18461448b411bffc47af",
   "largest": [
     {
