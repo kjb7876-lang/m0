@@ -13,11 +13,12 @@ function play(cd,skip,{phase=0,beats=9,sync=true,early=0,stop=Infinity}={}){cons
   if(++k%skip)continue;const walk=t-5>stop,r=T.feed(t,walk?0:anim,walk,sync&&sw?{...sw}:null,go=>MOVES[(go?nextMove(combo,t,'hwando'):combo)?.idx??0].strike);if(r.start)combo=nextMove(combo,t,'hwando');const m=combo&&MOVES[combo.idx];rows.push({t,no,start:r.start,active:r.active,u:r.t,idx:combo?.idx??-1,pose:r.active&&m?(r.t-m.strike)*ATK:NaN,stay:HOLD*ATK,hit:sw&&sw.hitAt!==undefined?t-sw.hitAt:NaN});}
  return rows;}
 const IV=[['기본 .54초',.54],['기민함 4단계 .43초',.432],['기민함 6단계 .38초',.378],['기민함 7단계 .35초',.351],['각성 .30초',.30],['각성 최고 .25초',.25]],FPS=[1,2,3,4];
-for(const [name,cd] of IV){let starts=0,press=0,lo=9,hi=-9,order=true,jump=0,back=0;const per=[];for(const s of FPS){let one=9;for(let ph=0;ph<s;ph++){const r=play(cd,s,{phase:ph});starts+=r.filter(x=>x.start).length;press+=9;let q=-1;for(let k=1;k<=9;k++){const f=r.find(x=>x.no===k&&x.hit>=0);if(!f||!(f.pose===f.pose)){one=min(one,-9);continue;}one=min(one,f.pose);hi=max(hi,f.pose);if(f.idx!==(k-1)%8)order=false;}
-   for(let i=1;i<r.length;i++){const a=r[i-1],b=r[i];if(b.start||!a.active||!b.active)continue;if(b.u<a.u-1e-9)back++;jump=max(jump,(b.u-a.u)*ATK-(b.t-a.t)*max(1,.27/min(.25,cd*.6)));}}per.push(r3(one));lo=min(lo,one);}
+for(const [name,cd] of IV){let starts=0,press=0,lo=9,hi=-9,order=true,jump=0,back=0,rush=0;const per=[];for(const s of FPS){let one=9;for(let ph=0;ph<s;ph++){const r=play(cd,s,{phase:ph});starts+=r.filter(x=>x.start).length;press+=9;let q=-1;for(let k=1;k<=9;k++){const f=r.find(x=>x.no===k&&x.hit>=0);if(!f||!(f.pose===f.pose)){one=min(one,-9);continue;}one=min(one,f.pose);hi=max(hi,f.pose);if(f.idx!==(k-1)%8)order=false;}
+   for(let i=1;i<r.length;i++){const a=r[i-1],b=r[i];if(b.start||!a.active||!b.active)continue;if(b.u<a.u-1e-9)back++;const L=min(.25,cd*.6),q=.45*L,d=(b.u-a.u)*ATK,g=b.t-a.t;jump=max(jump,d-g*max(1,(.27-q)/(L-q)));if(a.pose>=-q&&b.pose<=0)rush=max(rush,d-g);}}per.push(r3(one));lo=min(lo,one);}
  ok(starts===press&&order,name+': 누른 만큼 베고, 동작 차례가 피해와 맞는다 [벤 수, 누른 수]',[starts,press]);
  ok(lo>=-.0021&&hi<=.0671,name+': 피해가 들어간 장면에 칼이 벤 자리에 있다(초당 60·30·20·15장에서 가장 이른 자세, 초. 0 = 닿음)',per);
- ok(!back&&jump<=.0021,name+': 칼이 되돌아가거나 건너뛰지 않는다 [되돌아간 장면, 건너뛴 초]',[back,r3(jump)]);}
+ ok(!back&&jump<=.0021,name+': 칼이 되돌아가거나 건너뛰지 않는다 [되돌아간 장면, 건너뛴 초]',[back,r3(jump)]);
+ ok(rush<=.0011,name+': 간격이 짧아도 내려치는 빠르기는 그대로다(줄어든 만큼은 칼을 드는 앞쪽에서) [앞지른 초]',r3(rush));}
 // 멈칫(.05초)은 그대로: 60장에서 닿은 자세에 세 장면 머문다
 {const v=[.54,.351].map(cd=>{const r=play(cd,1);let c=0;for(const x of r)if(x.no===3&&x.pose>=-.001&&x.pose<=x.stay+1e-6)c++;return c;});ok(v.every(c=>c>=3&&c<=5),'벤 자리에서 멈칫하는 장면 수는 간격이 짧아져도 그대로(3~5장)',v);}
 // 앞질러 때림·걷기
