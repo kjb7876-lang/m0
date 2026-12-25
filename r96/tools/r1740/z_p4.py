@@ -159,7 +159,7 @@ def restU2():
     s=Sq('restU2','p4r',47,most={'r_hwando':1,'r_book':5,'r_toys':6,'r_shin':5,'g_cups':1,'v_lantern':6,'k_lant':7,'k_jar':3,'k_buk':2,'l_fence':2,'u_window':5,'k_altar':1,'v_bench':3},cap=0x4d4644,**KAI,hue=[1.06,0.965,1.18],tone={'floor':[1.38,1.36,1.40],'wall':[1.42,1.38,1.42],'cap':[1.05,1.02,1.06]});z=s.z
     for x,y in((15.5,9.0),(12.4,9.0),(18.6,9.0)):
         if s.near(x,y,[('r_hwando',0,0),glow_pt(3.0,.44,MO,0)],2.2):break
-    s.apron(.6,4.2);s.near(11.0,13.6,[('g_cups',0,0),glow_pt(1.8,.30,WM)],3);emb(s,'p4-twins',43.4,26.1,2.1,MO,.18)
+    s.apron(.6,4.2);s.near(11.0,13.6,[('g_cups',0,0),glow_pt(1.8,.30,WM)],3);emb(s,'p4-twins',43.2,25.5,2.1,MO,.18)
     bk=('book',2.0,3,lambda p,h:[p('r_book',1.0)],lamp_post(1.9,.32,WM,1.0,1.0));wi=('win',1.9,2,lambda p,h:[h('u_window',.95,0)],beam('p5-sun',1.7,3.2,.36,0xbfd0ff,.95));vl=('vl',1.2,2,lambda p,h:[p('v_lantern',.6)],lamp_post(2.0,.38,WM,.6,.9));ty=('toy',1.4,2,lambda p,h:[p('r_toys',.7)])
     sh=('shin',1.9,3,lambda p,h:[p('r_shin',.95)],lamp_post(1.9,.34,LN,.95,1.0));kl=('kl',1.2,2,lambda p,h:[p('k_lant',.6)],lamp_post(2.0,.38,LN,.6,.9));jr=('jar',1.8,2,lambda p,h:[p('k_jar',.9)]);bu=('buk',2.2,2,lambda p,h:[p('k_buk',1.1)])
     for r in s.rooms:
