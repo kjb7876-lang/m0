@@ -94779,8 +94779,8 @@
     },
     {
       "path": "hero-rig-r1600.js",
-      "bytes": 101802,
-      "sha256": "c3c459498f79f8f79ad1e70ce7ee81029524bc090a6f3b962e553f8c30bea1bf"
+      "bytes": 101952,
+      "sha256": "7f30d4eebebc2b627fcc3ad8a005d95950e9bf9077c54eb77c0ff802e653340e"
     },
     {
       "path": "hero-row-r1106.js",
@@ -97379,7 +97379,7 @@
     }
   ],
   "fileCount": 19475,
-  "totalBytes": 2686983698,
+  "totalBytes": 2686983848,
   "webHTMLSha256": "b2a30fef73dc01286f268db9ebcaa829a2cc0599b6f88ace1a0e5c71d1d2c4ed",
   "largest": [
     {
