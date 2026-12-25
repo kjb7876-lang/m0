@@ -38228,6 +38228,11 @@
       "sha256": "bebb24512b26e8c79b898fd6e79d3c28f0c5e6a7d13be7e7e08dcaa563786922"
     },
     {
+      "path": "assets/r1647/blackened-core.webp",
+      "bytes": 248494,
+      "sha256": "c8c1316eb06e236c3a15ecaaaf2934c6456d4b0dd0c1a9647ac71946647a81cf"
+    },
+    {
       "path": "assets/r1647/blood-footprint.webp",
       "bytes": 118312,
       "sha256": "0544625352d6ff5464d12ca1b59e01c6786ce79b5dd8dd819607d3f13a484024"
@@ -38521,6 +38526,11 @@
       "path": "assets/r1647/struck-dogtag.webp",
       "bytes": 158328,
       "sha256": "234e8d42fe945453520bcc51b78053989c23ad8a8f82c88c2ec399964b8726ec"
+    },
+    {
+      "path": "assets/r1647/strung-puppet.webp",
+      "bytes": 212456,
+      "sha256": "1d126e810aed124395ff8159a41daac320be3f473a81d23e5d245a5ab335c6bb"
     },
     {
       "path": "assets/r1647/surgeon-scalpel.webp",
@@ -93279,13 +93289,13 @@
     },
     {
       "path": "boss-gimmick-r1640.js",
-      "bytes": 39624,
-      "sha256": "9dd1edef9515e7c39d623a9ac8d6c0ba8c2ae2a7b2bb482919bb7828ce9b59be"
+      "bytes": 45920,
+      "sha256": "1515738ebc60a95046d31045a43e3edc0c88080d0678c929f9dc3c6698de8380"
     },
     {
       "path": "boss-identity-r1346.js",
-      "bytes": 31687,
-      "sha256": "b46b07a21de153be01ba05025ef0555908f0da6771de1070c0e3f8b7c5dd0f65"
+      "bytes": 32383,
+      "sha256": "f60d0118db9b3d6fe0a8b4e6a54ab00213b4c87328ce8d95d3189fc88d0e521a"
     },
     {
       "path": "boss-life-r1484.js",
@@ -93329,8 +93339,8 @@
     },
     {
       "path": "boss-signature-r1647.js",
-      "bytes": 8662,
-      "sha256": "cef6fe51c5d2c89a67236fcaa08817bc9a8ceeae52c365f3db302325c0136650"
+      "bytes": 10896,
+      "sha256": "5f5f0ddac9fde7d25e849af9bee51ce7e39078a6bbfde4091cfcbf96f2914ec9"
     },
     {
       "path": "boss-skill-mix-r1465.js",
@@ -97428,8 +97438,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 19485,
-  "totalBytes": 2689008937,
+  "fileCount": 19487,
+  "totalBytes": 2689479113,
   "webHTMLSha256": "b2a30fef73dc01286f268db9ebcaa829a2cc0599b6f88ace1a0e5c71d1d2c4ed",
   "largest": [
     {
