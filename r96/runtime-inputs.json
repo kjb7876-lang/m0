@@ -18613,7 +18613,11 @@
     "assets/r2033/u201-trench-echo-knight.glb",
     "assets/r2035/u202-obedience-seal-lock.glb",
     "assets/r2037/u202-false-mercy-collector.glb",
-    "assets/r2040/u204-mech-threshold-watch-spider.glb"
+    "assets/r2040/u204-mech-threshold-watch-spider.glb",
+    "assets/r2038/u204-mech-first-blue-remnant.glb",
+    "assets/r2039/u204-mech-memory-void-shell.glb",
+    "assets/r2041/u205-abuse-record-void.glb",
+    "assets/r2042/u205-overseer-tracker-hound.glb"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -19688,5 +19692,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "20209d55e3754120c177db30edaa9f3939b98e77a26d4218aa0e3e237c731a56"
+  "runtimeManifestSHA256": "21d12dd53a9dc9044e15195a5d6288869249d7cad9277a6b51bba16f4108adf7"
 }

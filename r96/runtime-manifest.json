@@ -41808,9 +41808,29 @@
       "sha256": "0ce2ea22077116d99ab3b92f56a1a452f55c6dc082b48fbab05e77bcd5164ec2"
     },
     {
+      "path": "assets/r2038/u204-mech-first-blue-remnant.glb",
+      "bytes": 375760,
+      "sha256": "204ff76a1e0e6bf2e45352aed33f4b81a7085ae67f7db0888f498c06a0f6e232"
+    },
+    {
+      "path": "assets/r2039/u204-mech-memory-void-shell.glb",
+      "bytes": 316784,
+      "sha256": "8f4f88ca744542e24127811a142d92a11fdc856a44251a4057e50be07368482c"
+    },
+    {
       "path": "assets/r2040/u204-mech-threshold-watch-spider.glb",
       "bytes": 364456,
       "sha256": "18c2a47959eba7b668d85a7692a8ef841d9f54940572a1c68d59597934d932b3"
+    },
+    {
+      "path": "assets/r2041/u205-abuse-record-void.glb",
+      "bytes": 265664,
+      "sha256": "606cbc9cf0cb894f2e9bfb5e26d671fd99c61fc25ac52eb52422b14d15a2e62f"
+    },
+    {
+      "path": "assets/r2042/u205-overseer-tracker-hound.glb",
+      "bytes": 297964,
+      "sha256": "0c96dfcaaf564e1f6af8c95e20eaf9e6e997b3eb6d9a76858aeba54cc90ec32b"
     },
     {
       "path": "assets/r2046/u206-adopted-memory-remnant.glb",
@@ -95014,8 +95034,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 75719,
-      "sha256": "42e0d2b6bcffa7abd0a17f25b44e460d6a325e12cfa558d1f89a8630be869479"
+      "bytes": 76391,
+      "sha256": "3ad5c13e5c633ab41676c8c9ba14436bb242a3f5b87329f342ae3c2cf6442fbe"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -95334,8 +95354,8 @@
     },
     {
       "path": "mob3d-master-r1396.js",
-      "bytes": 26505,
-      "sha256": "2bcf1c329172eb0fbcbc92cf5f6b788a8f811e3eda7bc632a98fba3f2e337d28"
+      "bytes": 26995,
+      "sha256": "f45035fb511da105bfb1d016ae8b6944e029d2c37a87c0b6fd7331f870095729"
     },
     {
       "path": "mobile-bonus-r286.js",
@@ -97018,8 +97038,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 19403,
-  "totalBytes": 2646939764,
+  "fileCount": 19407,
+  "totalBytes": 2648197098,
   "webHTMLSha256": "5a32df6030382cf17f0781ae8104ca49934e2c65ec5bd19c76b66e28396ecca3",
   "largest": [
     {
