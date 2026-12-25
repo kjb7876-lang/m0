@@ -334,7 +334,27 @@ function warmDuel(id,name,zone){try{const D=DATA(),seen=new Set(),zs=[zone,room&
  /* 보스 방 지역·id 를 정확히 모를 때를 위해 같은 이름(표 name)·같은 id 줄기의 표는 전부(몇 장 안 됨) */
  if(nm||id){for(const [k,R] of Object.entries(D)){if(!R||typeof R!=='object'||!R.sheets||k.charAt(0)==='@')continue;if((nm&&R.name&&(nm===R.name||nm.includes(R.name)||R.name.includes(nm)))||(id&&k.split('@')[0]===String(id)))put(R);}}stats.warmedDuel=(stats.warmedDuel||0)+n;return n;}catch(_){return 0;}}
 if(typeof setInterval==='function')setInterval(warm,400);
-window.__STORYWORLD_MOB_DIR_ART_R1377__=Object.freeze({rev:REV,wants,warmDuel,entryOf:e=>{try{return entry(e);}catch(_){return null;}},deathSheet:e=>{try{return deathOf(entry(e));}catch(_){return null;}},/* R1435b: 표 없는 보스·아직 키를 재는 일반 몹도 맨 바깥 감싸기(R974)가 post 를 부르게 */wants35:e=>{try{return want35(e);}catch(_){return false;}},full:e=>{try{const D=entry(e);return !!(D&&D.full);}catch(_){return false;}},lookOf:id=>{try{return lookOf(id);}catch(_){return null;}},engineLook:id=>{try{return engineLook(id);}catch(_){return null;}},post:(e,cm,st0)=>{try{post(e,cm,st0);blankHost(e,cm,st0);post35(e,cm,st0);dropEngineBody(e,cm,st0);}catch(err){stats.errors++;lastError=String(err?.message||err).slice(0,160);}},
+/* R2174(사용자 12-25 "보스방 진입 때 이전 그림자 이미지", "예전 보스 그림자로 이펙트"): 몸 말고 '그 적의 모습 한 장'을 따로 쓰는 자리(보스 이름 카드 R255·컷신 R568·분신 여섯 R162·환영 R61)는
+   엔진 e.path(옛 원화)를 읽었다. 지금 몸을 그리는 그림과 같은 차례(불면귀 R760 → 이 표 → 승인 몹 R380·자세 프레임)로 한 칸을 알려 준다.
+   kind 'idle'(기본)·'atk'. {path, crop:{x,y,w,h}, frame:{path,assetFrame}, left:그림이 왼쪽을 보는가, tall:기준 키에 견준 실제 그림 높이(납작한 뿌리는 0.5)}. 새 그림이 없으면 null(부르는 쪽이 원래 그림을 쓴다) */
+function portrait(e,kind='idle'){if(!e||e.persona)return null;
+ try{const p=window.__STORYWORLD_BULMYEONGWI_R760__?.portrait?.(e);if(p&&p.path){const c=p.crop;return{path:String(p.path),crop:c||null,frame:c?{path:String(p.path),assetFrame:{sourceRect:[c.x,c.y,c.w,c.h],pivot:[c.w/2,c.h],visibleHeight:c.h}}:null,left:false};}}catch(_){}
+ const L=e.hp>0?e:{...e,hp:1};
+ try{const D=entry(L),N=D&&D.neutral,S=D&&hasSheets(D)?(kind==='atk'&&D.sheets.atk_side)||D.sheets.idle_side||(D.full?(N&&D.sheets[N.k])||D.sheets.walk_side||D.sheets.atk_side:null):null;
+  if(S){const cell=D.cell||512,f=kind==='atk'&&S===D.sheets.atk_side?S.n>>1:N&&S===D.sheets[N.k]&&S!==D.sheets.idle_side?Math.max(0,Math.min(S.n-1,N.f|0)):0,ft=Number(S.feet?.[f]),foot=ft>0&&ft<=cell?ft:D.foot||488,vis=S.vis||D.vis||340;
+   let path=S.path;if(D.phaseDark&&Number(e.phase)>=1)path=D.phaseDark+path.slice(path.lastIndexOf('/')+1);
+   const top=Math.max(0,foot-vis*1.3),im=img(path),box=im?abox({image:im,sourcePath:path,sourceRect:[f*cell,0,cell,cell]}):null;return{path,tall:box?.h>0?box.h*cell/vis:1,crop:{x:f*cell,y:top,w:cell,h:Math.min(cell,foot+12)-top},frame:{path,assetFrame:{sourceRect:[f*cell,0,cell,cell],pivot:[D.cx||cell/2,foot],visibleHeight:vis}},left:false};}}catch(_){}
+ try{const f=window.__STORYWORLD_STORY_COMBAT_R54__?.frameFor?.(L,null),r=f?.assetFrame?.sourceRect;
+  if(f?.path&&f.r380Mob&&Array.isArray(r))return{path:f.path,crop:{x:r[0],y:r[1],w:r[2],h:r[3]},frame:{path:f.path,assetFrame:f.assetFrame},left:!!f.flip!==!!window.__STORYWORLD_APPROVED_MOBS_R380__?.faceLeft?.(L)};}catch(_){}
+ return null;}
+/* 크게 한 번 보여 주는 자리(카드·컷신)에서 칸의 빈 여백을 뺀다: 실린 그림의 칸 → 실제로 그려진 테두리 */
+const TIGHT=new Map();
+function tight(path,c){const im=c&&img(path);if(!im||!canRead(im))return c||null;const k=path+'|'+[c.x,c.y,c.w,c.h].join();if(TIGHT.has(k))return TIGHT.get(k);let o=c;
+ try{const n=128,cv=document.createElement('canvas');cv.width=cv.height=n;const g=cv.getContext('2d',{willReadFrequently:true});readTo(g,im,c.x,c.y,c.w,c.h,0,0,n,n);const d=g.getImageData(0,0,n,n).data;let x0=n,y0=n,x1=-1,y1=-1;
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(d[(y*n+x)*4+3]>16){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
+  if(x1>x0&&y1>y0){const X=Math.max(0,(x0-1)*c.w/n),Y=Math.max(0,(y0-1)*c.h/n);o={x:c.x+X,y:c.y+Y,w:Math.min(c.w,(x1+2)*c.w/n)-X,h:Math.min(c.h,(y1+2)*c.h/n)-Y};}}catch(_){}
+ TIGHT.set(k,o);return o;}
+window.__STORYWORLD_MOB_DIR_ART_R1377__=Object.freeze({rev:REV,portrait,tight,wants,warmDuel,entryOf:e=>{try{return entry(e);}catch(_){return null;}},deathSheet:e=>{try{return deathOf(entry(e));}catch(_){return null;}},/* R1435b: 표 없는 보스·아직 키를 재는 일반 몹도 맨 바깥 감싸기(R974)가 post 를 부르게 */wants35:e=>{try{return want35(e);}catch(_){return false;}},full:e=>{try{const D=entry(e);return !!(D&&D.full);}catch(_){return false;}},lookOf:id=>{try{return lookOf(id);}catch(_){return null;}},engineLook:id=>{try{return engineLook(id);}catch(_){return null;}},post:(e,cm,st0)=>{try{post(e,cm,st0);blankHost(e,cm,st0);post35(e,cm,st0);dropEngineBody(e,cm,st0);}catch(err){stats.errors++;lastError=String(err?.message||err).slice(0,160);}},
  inspect:()=>({rev:REV,r1435:{on:u35,types:TYPE.size,...s35},installed:!!window.__STORYWORLD_MOVE_DIR_R974__,enemies:Object.keys(DATA()).length,prefs:{...prefs},stats:{...stats},last,lastError}),
  set(p={}){if(typeof p.on==='boolean')prefs.on=p.on;if(typeof p.uniform==='boolean'){u35=p.uniform;try{localStorage.setItem(KEY35,JSON.stringify({on:u35}));}catch(_){}}try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return {...prefs};}});
 })();

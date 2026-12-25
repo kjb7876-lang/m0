@@ -1,0 +1,35 @@
+PASS dist00 에 들어감
+FAIL dist00 뿌리의 문지기: 지금 그림 undefined (옛 assets/episode1a/demon_tree_root_seraph.png)
+FAIL dist00 그림이 실제 몸 시트 표에 있음
+FAIL dist00 자른 칸이 시트 안
+PASS cult03 에 들어감
+FAIL cult03 이단의목사 한리안: 지금 그림 undefined (옛 assets/heroes/normalized/directions/rian-right.webp)
+FAIL cult03 그림이 실제 몸 시트 표에 있음
+FAIL cult03 자른 칸이 시트 안
+PASS ep1a11 에 들어감
+FAIL ep1a11 루시퍼 · 가면 벗은 초천사: 지금 그림 undefined (옛 assets/generated-v31224/actors-normalized/b10b0b0c86f6_lucifer_unmasked.webp)
+FAIL ep1a11 그림이 실제 몸 시트 표에 있음
+FAIL ep1a11 자른 칸이 시트 안
+PASS ep1b04 에 들어감
+FAIL ep1b04 최고급 호텔의 총주방장 · 탐식의 귀 베엘제붑: 지금 그림 undefined (옛 assets/generated-v31224/actors-normalized/7a7409df6bc9_boss_gluttony_human.webp)
+FAIL ep1b04 그림이 실제 몸 시트 표에 있음
+FAIL ep1b04 자른 칸이 시트 안
+PASS last303 에 들어감
+FAIL last303 불면귀: 지금 그림 undefined (옛 assets/generated-v31224/actors-normalized/692e4ae01c29_bulmyeongwi_idle.webp)
+FAIL last303 그림이 실제 몸 시트 표에 있음
+FAIL last303 자른 칸이 시트 안
+FAIL 빈 값·페르소나·표 없는 적은 null
+FAIL 여백 빼기: 아직 안 실린 그림·빈 칸은 그대로
+FAIL 루시퍼 2단계는 검은 날개 시트
+FAIL 막 쓰러진 보스도 같은 그림
+FAIL 이름 카드가 새 그림을 받음: {"r":true,"want":["assets/generated-v31224/actors-normalized/b10b0b0c86f6_lucifer_unmasked.webp"]}
+FAIL 컷신이 새 그림을 받음: {"r":true,"w":["assets/rc91/awakening/hwando.png","assets/heroes/normalized/actions-consistent/hwando-guard-back.webp","assets/generated-v31224/actors-normalized/b10b0b0c86f6_lucifer_unmasked.webp"]}
+FAIL 분신 여섯이 지금 보스 그림: 0
+FAIL 분신에 옛 원화 없음: assets/generated-v31224/actors-normalized/7a53842dd5da_lucifer-idle.webp
+FAIL 분신이 가는 쪽(화면)을 봄
+FAIL 덮칠 때는 공격 자세 여섯: assets/generated-v31224/actors-normalized/7a53842dd5da_lucifer-idle.webp
+FAIL 던지는 환영이 지금 보스 그림: {"path":"assets/generated-v31224/actors-normalized/b424e30adf85_lucifer-attack.webp","shot":"assets/generated-v31224/actors-normalized/b424e30adf85_lucifer-attack.webp","asset":"assets/generated-v31224/actors-normalized/
+FAIL 환영이 던지는 쪽(오른쪽)을 봄
+FAIL 던지는 환영이 지금 보스 그림: {"path":"assets/generated-v31224/actors-normalized/b424e30adf85_lucifer-attack.webp","shot":"assets/generated-v31224/actors-normalized/b424e30adf85_lucifer-attack.webp","asset":"assets/generated-v31224/actors-normalized/
+FAIL 환영이 던지는 쪽(왼쪽)을 봄
+R2174 5/34

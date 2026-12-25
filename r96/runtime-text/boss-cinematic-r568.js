@@ -69,6 +69,9 @@ function ghostArt(row){const p=row.ghost,a=cellArt(p);if(!a)return null;try{cons
  return{img:c,x:0,y:0,w:a.w,h:a.h,ax:a.ax,ay:a.ay,eyes:(p.eyes||[]).map(([x,y])=>[x-a.ox,y-a.oy])};}catch(e){fail(e);return null;}}
 const backPath=()=>{try{return heroArt[player.hero]?.idle?.back||null;}catch(_){return null;}};
 const heroPath=()=>{try{const a=heroArt[player.hero];return a?.awakening||a?.idle?.right||null;}catch(_){return null;}};
+// R2174: 표에 자세(pose)가 없는 보스는 엔진 옛 원화 대신 지금 몸을 그리는 그림 한 칸
+const lookOf=e=>{try{return window.__STORYWORLD_MOB_DIR_ART_R1377__?.portrait?.(e)||null;}catch(_){return null;}};
+function lookArt(e){const p=lookOf(e);if(!p)return art(e?.path);const im=typeof readyImage==='function'?readyImage(p.path)?.image:null,c=window.__STORYWORLD_MOB_DIR_ART_R1377__?.tight?.(p.path,p.crop)||p.crop;return im&&c?{img:im,x:c.x,y:c.y,w:c.w,h:c.h}:null;}
 function want(paths){try{if(typeof ensureImages==='function'){const p=ensureImages(paths.filter(Boolean));if(p&&typeof p.catch==='function')p.catch(()=>{});}}catch(_){}}
 function canvas(w,h){const c=document.createElement('canvas');c.width=Math.max(1,w|0);c.height=Math.max(1,h|0);return c;}
 // 원본 그림이 칼로 자른 듯 끝나는지: 끝 열의 불투명 픽셀이 높이의 12%를 넘으면 그쪽이 잘린 것(부드러운 가장자리는 몇 픽셀뿐)
@@ -254,8 +257,8 @@ function play(opt={}){if(active||typeof document==='undefined')return false;cons
   title:reg.title||'',chapter:reg.chapter||'',name:String(e.name||'').replace(/\s*\(.*\)\s*$/,''),caption:caption(row.zone,row.enemy),hero:null,boss:null,boomed:false};
  // 보스 화면 자리(배경 다가가기 초점)
  try{if(typeof project==='function'){const q=project(e.x,e.y),gw=(innerWidth||1280),gh=(innerHeight||720);o.fx=clamp(q.x/gw,.15,.85);o.fy=clamp(q.y/gh,.2,.8);}}catch(_){}
- const hp=heroPath(),bp=backPath(),extra=rowArt(row),posed=!!extra[0];want([hp,bp,e.path,...extra]);const born=performance.now();
- const arts=()=>{if(!o.hero){o.hero=complete(art(hp));if(o.hero){o.heroDark=tinted(o.hero,'#050304');o.heroRim=edged(o.hero,row.light,-Math.max(2,o.hero.w*.005),Math.max(1,o.hero.w*.003));}}if(!o.back&&bp){o.back=cleaned(art(bp));if(o.back){o.backDark=tinted(o.back,'#050304');o.backRim=tinted(o.back,row.light);}}if(row.ghost&&!o.ghost)o.ghost=ghostArt(row);if(extra[2]&&!o.bill)o.bill=readyImage(extra[2])?.image||null;if(!o.boss){o.boss=cellArt(row.pose)||(posed&&performance.now()-born<2500?null:complete(art(e.path)));if(o.boss){o.bossDark=tinted(o.boss,'#070305');o.bossRim=(row.pose?edged:tinted)(o.boss,row.light);}}};
+ const hp=heroPath(),bp=backPath(),extra=rowArt(row),posed=!!extra[0];want([hp,bp,lookOf(e)?.path||e.path,...extra]);const born=performance.now();
+ const arts=()=>{if(!o.hero){o.hero=complete(art(hp));if(o.hero){o.heroDark=tinted(o.hero,'#050304');o.heroRim=edged(o.hero,row.light,-Math.max(2,o.hero.w*.005),Math.max(1,o.hero.w*.003));}}if(!o.back&&bp){o.back=cleaned(art(bp));if(o.back){o.backDark=tinted(o.back,'#050304');o.backRim=tinted(o.back,row.light);}}if(row.ghost&&!o.ghost)o.ghost=ghostArt(row);if(extra[2]&&!o.bill)o.bill=readyImage(extra[2])?.image||null;if(!o.boss){o.boss=cellArt(row.pose)||(posed&&performance.now()-born<2500?null:complete(lookArt(e)));if(o.boss){o.bossDark=tinted(o.boss,'#070305');o.bossRim=(row.pose?edged:tinted)(o.boss,row.light);}}};
  arts();if(!o.hero||!o.boss)stats.missingArt++;
  o.scene=build(o);
  snapshot(s=>{if(o.done)return;o.snap=s;try{o.scene=build(o);}catch(err){fail(err);}});
@@ -281,7 +284,7 @@ if(typeof addEventListener==='function'){addEventListener('keydown',key,true);ad
 let lastRoom=null;
 if(typeof tick==='function'){const base=tick;tick=function(...a){if(active){if(here()!==active.room)finish(active,'room');else return;}if(closing)return;
  const out=base.apply(this,a);
- try{const r=here();if(r!==lastRoom){lastRoom=r;if(prefs.on&&r&&TABLE.some(t=>t.zone===r.id)){const e=(r.enemies||[]).find(x=>TABLE.some(t=>t.zone===r.id&&t.enemy===x?.nativeId));want([heroPath(),e?.path,...rowArt(TABLE.find(t=>t.zone===r.id))]);}}
+ try{const r=here();if(r!==lastRoom){lastRoom=r;if(prefs.on&&r&&TABLE.some(t=>t.zone===r.id)){const e=(r.enemies||[]).find(x=>TABLE.some(t=>t.zone===r.id&&t.enemy===x?.nativeId));want([heroPath(),lookOf(e)?.path||e?.path,...rowArt(TABLE.find(t=>t.zone===r.id))]);}}
   if(prefs.on&&!active&&candidate(r))play();}catch(e){fail(e);}return out;};}
 function set(p){if(p&&typeof p.on==='boolean')prefs.on=p.on;if(p?.resetSeen)prefs.seen=[];save();return{on:prefs.on,seen:[...prefs.seen]};}
 window.__STORYWORLD_BOSS_CINEMATIC_R568__=Object.freeze({revision:REV,KEY,TABLE,cuts:CUTS,duration:DUR,shotAt,caption,
