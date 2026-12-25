@@ -18632,7 +18632,15 @@
     "assets/r2045/u206-mechanized-tuning-caster.glb",
     "assets/r2047/u203-portal-blue-remnant.glb",
     "assets/r2048/u203-portal-void-remnant.glb",
-    "assets/r2049/u203-final-gate-echo-knight.glb"
+    "assets/r2049/u203-final-gate-echo-knight.glb",
+    "assets/r1989/kair07-time-gatekeeper-19.glb",
+    "assets/r1991/kair07-time-gatekeeper-21.glb",
+    "assets/r1993/kair07-time-gatekeeper-23.glb",
+    "assets/r1994/kair07-time-gatekeeper-24.glb",
+    "assets/r1996/kair08-time-gatekeeper-26.glb",
+    "assets/r1997/kair08-time-gatekeeper-27.glb",
+    "assets/r1999/kair08-time-gatekeeper-29.glb",
+    "assets/r2000/kair08-time-gatekeeper-30.glb"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -19707,5 +19715,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "227b4d792445bb5e6ed7c27d2445e0f73a5f7e16b1883c846fac8aab612f7a0e"
+  "runtimeManifestSHA256": "d3c3f4ad036cd3019f4a990e12d17d0a29a54b5186347f7384876d7540d5a2d7"
 }

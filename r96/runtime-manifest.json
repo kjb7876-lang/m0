@@ -41648,6 +41648,41 @@
       "sha256": "c1d79e608aa744a968496026127098726f59686a61e4bd82d52cdaad52906007"
     },
     {
+      "path": "assets/r1989/kair07-time-gatekeeper-19.glb",
+      "bytes": 722652,
+      "sha256": "9646d7b4c71677e3e25f5f93c9efabdfe78e9f228d01a25e14ee4e13e42be40f"
+    },
+    {
+      "path": "assets/r1991/kair07-time-gatekeeper-21.glb",
+      "bytes": 623680,
+      "sha256": "07d3ac653eb4336b4050e5a1ed7768e4a7b813f0110140f0293dd39715a2c18e"
+    },
+    {
+      "path": "assets/r1993/kair07-time-gatekeeper-23.glb",
+      "bytes": 761628,
+      "sha256": "863939aa0b58ee37ee8c5ccde70d60c9c97de997a5cae4fde98c29e637181b18"
+    },
+    {
+      "path": "assets/r1994/kair07-time-gatekeeper-24.glb",
+      "bytes": 676704,
+      "sha256": "78691d1fcafdd8227bf0c6db888ea3bc5264242553c6a2e9e88c2ee3bf81e2c4"
+    },
+    {
+      "path": "assets/r1996/kair08-time-gatekeeper-26.glb",
+      "bytes": 633828,
+      "sha256": "eb24baa9aef7f7fe54a797101cf4341969978c15a146e856c9f765c8fc92bb52"
+    },
+    {
+      "path": "assets/r1997/kair08-time-gatekeeper-27.glb",
+      "bytes": 510584,
+      "sha256": "9020680452f92f7a27b414a795343b282e23948dd68b91223192de9bead9a017"
+    },
+    {
+      "path": "assets/r1999/kair08-time-gatekeeper-29.glb",
+      "bytes": 531220,
+      "sha256": "7c7c857fd00ae876b7545fabf78877580672cf01176a27bf5a1c28ead21a0564"
+    },
+    {
       "path": "assets/r200/shades/applause-shade.webp",
       "bytes": 117850,
       "sha256": "67fae8bcca21b0e01491ce25d255235f819f4a73396e5263f98df8213a2f96e0"
@@ -41761,6 +41796,11 @@
       "path": "assets/r200/shades/wire-bound-dead.webp",
       "bytes": 85198,
       "sha256": "e661221566501d5c17c6ebbabcce638082b78cd8a0d00cd95fd8db59673b30df"
+    },
+    {
+      "path": "assets/r2000/kair08-time-gatekeeper-30.glb",
+      "bytes": 701380,
+      "sha256": "5f40c17cddbaa9f882ca02e6f49c46efe234d76e51d5a4fec9b69e37846ac2fb"
     },
     {
       "path": "assets/r2001/ep1b01-nameless-dread.glb",
@@ -95109,8 +95149,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 80400,
-      "sha256": "c2d92632de7e954b2d2023f96b1d01c217e0c3ee97cb6f2823e4e31ba55ac392"
+      "bytes": 89869,
+      "sha256": "a96d55d4f1b15e7ec91bc59d50ed937621864f24fc66a9ae6e1241caf29197c1"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -95429,8 +95469,8 @@
     },
     {
       "path": "mob3d-master-r1396.js",
-      "bytes": 28113,
-      "sha256": "ac7ce316604635d77ed2da33baacd10c29d744ef58860e5bcef4e7584865cc28"
+      "bytes": 28609,
+      "sha256": "291e3737b3a89ddf57c47dd3b8e1e01e8c0d3846bca8a576a419a6e75e849691"
     },
     {
       "path": "mobile-bonus-r286.js",
@@ -97113,8 +97153,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 19422,
-  "totalBytes": 2653647104,
+  "fileCount": 19430,
+  "totalBytes": 2658818745,
   "webHTMLSha256": "3b3d3c6575c62f92d0aebe5cdbd636efa785e96757dc18461448b411bffc47af",
   "largest": [
     {
