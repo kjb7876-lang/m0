@@ -412,6 +412,19 @@ function create(eid,kindId){
  const i={id:eid,kind:kindId,g,model,meshes,mixer,actions,pose:'idle',poseT:0,w:{idle:1},yaw:NaN,lastT:NaN,seen:-1,x:0,y:0,h:0,deadAt:null,flash:0,visible:false,order:NaN,hs:[],target:NaN};
  if(sets){const by={};model.traverse(o=>{if(o.isMesh)by[o.name]=o;});let node=null;model.traverse(o=>{if(o.userData?.card)node=o;});i.card={sets,by,node,list:k.card.art||{},view:{v:'S',m:1,off:0},art:'0'};showCard(i);}
  stats.created++;return i;}
+// R2291: 빠진 몹 대신 선 색 변형은 3D 에서도 2D 와 같은 색표(mob-roster-r2291 TINT)로 물든다. 같은 모델·같은 색끼리 재질을 함께 쓰고, 먹선과 보통 몹은 그대로.
+const TINTED=new WeakMap();
+function tinted(m,name,q){let per=TINTED.get(m);if(!per)TINTED.set(m,per=new Map());let c=per.get(name);if(c)return c;
+ const rgb=[1,3,5].map(i=>(parseInt(q.c.slice(i,i+2),16)/255).toFixed(4)).join(','),hook=m.onBeforeCompile,key=m.customProgramCacheKey;c=m.clone();
+ c.onBeforeCompile=function(shader,...a){hook?.call(this,shader,...a);const at=shader.fragmentShader.lastIndexOf('}');
+  shader.fragmentShader=shader.fragmentShader.slice(0,at)+`vec3 r2291A=clamp((gl_FragColor.rgb*${q.b.toFixed(3)}-.5)*${q.t.toFixed(3)}+.5,0.,1.),r2291C=vec3(${rgb});
+r2291C+=dot(r2291A-r2291C,vec3(.3,.59,.11));float r2291L=dot(r2291C,vec3(.3,.59,.11)),r2291N=min(r2291C.r,min(r2291C.g,r2291C.b)),r2291X=max(r2291C.r,max(r2291C.g,r2291C.b));
+if(r2291N<0.)r2291C=r2291L+(r2291C-r2291L)*r2291L/(r2291L-r2291N);if(r2291X>1.)r2291C=r2291L+(r2291C-r2291L)*(1.-r2291L)/(r2291X-r2291L);
+gl_FragColor.rgb=mix(r2291A,r2291C,${q.k.toFixed(3)});
+}`;};
+ c.customProgramCacheKey=function(){return(key?.call(this)||'')+'|r2291-'+name;};c.userData.r2291=name;c.needsUpdate=true;per.set(name,c);return c;}
+function tintBody(i,name){const L=window.__STORYWORLD_MOB_ROSTER_R2291__?.tints,q=name&&L&&Object.hasOwn(L,name)?L[name]:null;if(!q)return;const one=m=>!m||m.userData?.r2291||m.userData?.r1450Fx?m:tinted(m,name,q);
+ for(const o of i.meshes)if(!o.userData.r1410Ink)o.material=Array.isArray(o.material)?o.material.map(one):one(o.material);}
 // R1988: 지금 보기와 그림의 그물 하나만 보이게, 왼쪽은 거울
 function showCard(i){const c=i.card,on=c.view.v+c.art;for(const n in c.by)c.by[n].visible=n===on;c.node.scale.x=c.view.m;}
 // 보기가 바뀌면 같은 시각의 그 보기 동작으로 바로 갈아탄다(두 보기의 뼈 값을 섞으면 그림이 구겨진다)
@@ -588,7 +601,7 @@ function consume(r,commands){
  const take=order.slice(0,cap),drop=new Set();
  for(const [oid,b] of take){const eid=oid.slice(6);let i=inst.get(eid);if(i&&i.kind!==b.kid){dispose(i);i=null;}
   if(!i&&window.__STORYWORLD_MOB_DIM_R1385__?.mayCreate?.('r1410',b.kid,stats.frames)===false)continue;// R1783 무한생존: 여러 장면에 나눠 만든다(그동안 2D 그림)
-  if(!i){try{i=create(eid,b.kid);i.born=stats.frames;i.salt=(Math.random()*12)|0;inst.set(eid,i);}catch(e){fail(e);continue;}}
+  if(!i){try{i=create(eid,b.kid);{const e=enemyById(eid);if(e?.r2291&&window.__STORYWORLD_MOB_ROSTER_R2291__?.active(e))tintBody(i,e.r2291.tint);}i.born=stats.frames;i.salt=(Math.random()*12)|0;inst.set(eid,i);}catch(e){fail(e);continue;}}
   try{const e=enemyById(eid),dead=!!(e&&(e.hp<=0))||b.owner.alive===false;if(dead&&i.deadAt==null)i.deadAt=Number.isFinite(Number(e?.deadAt))?Number(e.deadAt):t;if(!dead)i.deadAt=null;
    if(dead&&t-i.deadAt>=(window.__STORYWORLD_BOSS_LIFE_R1484__?.deathHold?.(i,DEATH_HOLD)??DEATH_HOLD)){hide(i);i.seen=t;for(const c of b.rows)drop.add(c);continue;}
    if(!dead)measure2D(i,b.rows);window.__STORYWORLD_MOB3D_STYLE_R1325__?.sample?.(i,b.rows);
@@ -632,7 +645,7 @@ function inspect(){const list=[...inst.values()];return {revision:REV,on,active:
  shown:list.filter(i=>i.visible).length,instances:list.map(i=>({id:i.id,kind:i.kind,pose:i.pose,visible:i.visible,target:Number.isFinite(i.target)?Math.round(i.target):null,yaw:Number.isFinite(i.yaw)?+i.yaw.toFixed(3):null,cell:Number.isFinite(i.cellU)?+i.cellU.toFixed(4):null,targetU:Number.isFinite(i.targetU)?+i.targetU.toFixed(4):null,scale:+(Number(i.g?.scale?.x)||0).toFixed(4)})),stats:{...stats},lastError,paths:JSON.parse(JSON.stringify(seenPaths))};}
 // 검사용: 표의 종류를 모두 미리 읽는다(실제 플레이에서는 그 몹이 처음 보일 때 읽음).
 function preload(){if(!T){const r=currentHost();if(r)T=r.T;}for(const id of Object.keys(KINDS))load(id);return Object.keys(KINDS).length;}
-window.__STORYWORLD_MOB3D_R1410__=Object.freeze({revision:REV,kinds:Object.freeze(Object.fromEntries(Object.entries(KINDS).map(([k,v])=>[k,v.glb]))),names:Object.freeze(Object.fromEntries(Object.entries(KINDS).map(([k,v])=>[k,v.name]))),on:()=>on,set,inspect,measure,preload,eyeMatrix,turn,flipped,wide,artScale,sizeOf:scaleFor,choosePose,atkYaw,shells,fadeLevel,fadeBody,isCard,cardView,cardArt,cardMap,cardSize,cardLift,seeLevel,warm:id=>{try{if(!T){const r=currentHost();if(r)T=r.T;}if(!KINDS[id]||!KINDS[id].glb)return false;load(id);return true;}catch(_){return false;}},kindOf:id=>memo.get(String(id))||null,strikeTime,
+window.__STORYWORLD_MOB3D_R1410__=Object.freeze({revision:REV,kinds:Object.freeze(Object.fromEntries(Object.entries(KINDS).map(([k,v])=>[k,v.glb]))),names:Object.freeze(Object.fromEntries(Object.entries(KINDS).map(([k,v])=>[k,v.name]))),on:()=>on,set,inspect,measure,preload,eyeMatrix,turn,flipped,wide,artScale,sizeOf:scaleFor,choosePose,atkYaw,shells,fadeLevel,fadeBody,tintBody,isCard,cardView,cardArt,cardMap,cardSize,cardLift,seeLevel,warm:id=>{try{if(!T){const r=currentHost();if(r)T=r.T;}if(!KINDS[id]||!KINDS[id].glb)return false;load(id);return true;}catch(_){return false;}},kindOf:id=>memo.get(String(id))||null,strikeTime,
  /* R1316 등 다른 오버레이가 같은 몹을 겹쳐 그리지 않게: 이 오버레이가 켜져 있고 이름이 표에 있으면 true(이 세 종류는 모두 보스 표시라 false) */
  takes:e=>{try{if(!e||!active())return false;const n=baseName(e.name);return !e.boss&&(BY_NAME.has(n)||BY_NAME.has(n.replace(/\s+우두머리$/,'')));}catch(_){return false;}}});
 })();
