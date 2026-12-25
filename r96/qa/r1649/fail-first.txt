@@ -1,0 +1,37 @@
+FAIL ① 대수문장 01 idle 새 그림이 65% 잘림
+FAIL ① 대수문장 01 windup 새 그림이 62% 잘림
+FAIL ① 대수문장 01 strike 새 그림이 64% 잘림
+FAIL ① 대수문장 01 recover 새 그림이 70% 잘림
+FAIL ① 대수문장 01 idle (뒤집힘) 새 그림이 65% 잘림
+FAIL ① 대수문장 01 windup (뒤집힘) 새 그림이 63% 잘림
+FAIL ① 대수문장 01 strike (뒤집힘) 새 그림이 68% 잘림
+FAIL ① 대수문장 01 recover (뒤집힘) 새 그림이 71% 잘림
+FAIL ① 대수문장 02 idle 새 그림이 70% 잘림
+FAIL ① 대수문장 02 windup 새 그림이 62% 잘림
+FAIL ① 대수문장 02 strike 새 그림이 64% 잘림
+FAIL ① 대수문장 02 recover 새 그림이 71% 잘림
+FAIL ① 대수문장 02 idle (뒤집힘) 새 그림이 70% 잘림
+FAIL ① 대수문장 02 windup (뒤집힘) 새 그림이 60% 잘림
+FAIL ① 대수문장 02 strike (뒤집힘) 새 그림이 63% 잘림
+FAIL ① 대수문장 02 recover (뒤집힘) 새 그림이 72% 잘림
+FAIL ① 대수문장 04 idle 새 그림이 62% 잘림
+FAIL ① 대수문장 04 windup 새 그림이 60% 잘림
+FAIL ① 대수문장 04 strike 새 그림이 62% 잘림
+FAIL ① 대수문장 04 recover 새 그림이 68% 잘림
+FAIL ① 대수문장 04 idle (뒤집힘) 새 그림이 62% 잘림
+FAIL ① 대수문장 04 windup (뒤집힘) 새 그림이 60% 잘림
+FAIL ① 대수문장 04 strike (뒤집힘) 새 그림이 63% 잘림
+FAIL ① 대수문장 04 recover (뒤집힘) 새 그림이 68% 잘림
+FAIL ① 대수문장 06 idle 새 그림이 72% 잘림
+FAIL ① 대수문장 06 windup 새 그림이 70% 잘림
+FAIL ① 대수문장 06 strike 새 그림이 61% 잘림
+FAIL ① 대수문장 06 recover 새 그림이 71% 잘림
+FAIL ① 대수문장 06 idle (뒤집힘) 새 그림이 72% 잘림
+FAIL ① 대수문장 06 windup (뒤집힘) 새 그림이 69% 잘림
+FAIL ① 대수문장 06 strike (뒤집힘) 새 그림이 62% 잘림
+FAIL ① 대수문장 06 recover (뒤집힘) 새 그림이 71% 잘림
+FAIL ② 바깥에서 걸린 오려내기 하나만 남음 (2)
+FAIL ④ 오려내기 선이 그림과 함께 커짐 (어긋남 32.5%)
+FAIL ⑤ 엔진이 준 오려내기 목록은 고치지 않고 새로 만듦
+FAIL ⑥ CI 줄
+R1649 44 통과, 36 실패

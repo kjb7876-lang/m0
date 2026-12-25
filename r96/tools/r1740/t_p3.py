@@ -74,7 +74,7 @@ def f_wall():
 # ── u205 ──
 def q_floor():
     """감시 복도: 누렇게 뜬 장판과 닳은 자리, 이음매"""
-    s=Surf(0x857650,531);ph(s,'old_linoleum_flooring_01',2.25,0x988860,.0,.6,.003);s.grid(1.125,pal=(0xa39367,0x8f8058),chk=True,gap=.016,dh=.004,bevel=.008,grout=.6,mask=np.full((S,S),.60,np.float32));rs=np.random.RandomState(87);s.stain(1.2,3.2,.6,0x5c4c2c,.34,3);s.stain(3.4,1.1,.5,0x5c4c2c,.28,8);scuff(s,34,rs,0x4a3f28,(.1,.5),.012,.4);flk=np.clip((fbm(1.9,37,6)-.70)/.012,0,1)[...,None];s.c=s.c*(1-flk)+rgb(0x57534a)*flk;s.h-=flk[...,0]*.012
+    s=Surf(0x857650,531);ph(s,'old_linoleum_flooring_01',2.25,0x988860,.0,.6,.003);s.grid(1.125,pal=(0xa39367,0x8f8058),chk=True,gap=.016,dh=.004,bevel=.008,grout=.6,mask=np.full((S,S),.60,np.float32));rs=np.random.RandomState(87);scuff(s,34,rs,0x4a3f28,(.1,.5),.012,.4)
     s.dirt(.24,2.4,3,color=0x3a3020);s.tone(.86+.28*fbm(1.6,6,4));return s.finish(sat=.98,mean=104,con=1.13)
 def q_wall():
     """감시 병동 벽: 벗겨지는 누런 칠, 안이 보이지 않는 검은 유리 띠, 굽도리 널"""

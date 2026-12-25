@@ -1,0 +1,58 @@
+{
+ "round": "R2066",
+ "note": "모두 SIL OFL 1.1 글꼴에서 만든 파생본. 새 문구를 넣으면 scripts/build-title-logo-r2066.py 로 글꼴을 다시 추린다.",
+ "files": [
+  {
+   "file": "logo.webp",
+   "use": "첫 화면 제목 붓글씨 그림",
+   "source": "East Sea Dokdo + Song Myung(낙관), scripts/build-title-logo-r2066.py",
+   "bytes": 98894,
+   "sha256": "363decfd62183908184dc36c0ed020736ab6d95799e302b53cf90cc44258e41e"
+  },
+  {
+   "file": "ink.woff2",
+   "use": "지역 이름·난이도 붓글씨(쓰는 글자만)",
+   "source": "East Sea Dokdo",
+   "bytes": 99592,
+   "sha256": "7a423a52909a071c406c39e8e833121b5417bf73feec2b40a6e0dafaa3026062"
+  },
+  {
+   "file": "face.woff2",
+   "use": "처음 화면들 본문(쓰는 글자만)",
+   "source": "Nanum Myeongjo Bold",
+   "bytes": 112408,
+   "sha256": "3eb03ae1b387dd0bcf39a0378ff39abca62ef0dc22ecd3080a46359ea7207830"
+  },
+  {
+   "file": "title-poster.jpg",
+   "use": "첫 화면 배경 첫 장면(영상을 받기 전·움직임 줄이기)",
+   "source": "사용자 오프닝 영상 18.50초(assets/r309/intro/opening-hapil.mp4), scripts/build-title-loop-r2066.py",
+   "bytes": 136835,
+   "sha256": "603fd279c1ca4b8648639c25b64f0c3c92f72459c97e19a6aa24f9b7debdca26"
+  },
+  {
+   "file": "title-loop.mp4",
+   "use": "첫 화면 배경 10초 루프 1600×900",
+   "source": "사용자 오프닝 영상 18.50초(assets/r309/intro/opening-hapil.mp4), scripts/build-title-loop-r2066.py",
+   "bytes": 1120219,
+   "sha256": "04bc1a62ed656b84d8907007fe197586c511bb136a2d040ae2230a5ddd7752df"
+  }
+ ],
+ "fonts": [
+  {
+   "file": "EastSeaDokdo-Regular.ttf",
+   "sha256": "8cebb39d375134fdbcedef9bf4ec4f6c3f02c39ed0aacd6e83f7a0f435e593b2",
+   "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/eastseadokdo/EastSeaDokdo-Regular.ttf"
+  },
+  {
+   "file": "NanumMyeongjo-Bold.ttf",
+   "sha256": "bc9ed8e60d93fe6db054b8fb988481b625f2eef8cb2317ad0e9834681b8fe3f3",
+   "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/nanummyeongjo/NanumMyeongjo-Bold.ttf"
+  },
+  {
+   "file": "SongMyung-Regular.ttf",
+   "sha256": "7f90ab20250911560212cc5819c7b205f9c6644bb96b65095d89fcae096bbf58",
+   "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/songmyung/SongMyung-Regular.ttf"
+  }
+ ]
+}

@@ -10,3 +10,8 @@ for n in names:
         f='/tmp/r1640/art/raw/%s/%02d.png'%(n,i)
         if os.path.exists(f) and os.path.getsize(f)>2000: continue
         t=time.time(); reset(res,sm,seed=1); camera(sc,tg,elev); rig(k=360,r=300,fill=34); fn(i/N); render(f); print(n,i,round(time.time()-t,1),flush=True)
+for n in names:# 실이 끊기는 물건은 부서지는 10칸도 모형으로 그린다(8번부터)
+    for i,k in enumerate(getattr(mod,'SNAP',{}).get(n,())):
+        f='/tmp/r1640/art/raw/%s/%02d.png'%(n,N+i)
+        if os.path.exists(f) and os.path.getsize(f)>2000: continue
+        fn,sc,tg=mod.OBJ[n]; t=time.time(); reset(res,sm,seed=1); camera(sc,tg,elev); rig(k=360,r=300,fill=34); fn(0,k); render(f); print(n,N+i,round(time.time()-t,1),flush=True)

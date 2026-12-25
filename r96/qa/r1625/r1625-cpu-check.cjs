@@ -25,8 +25,8 @@ ok('다섯 구역이 모두 꾸며졌다',N.every(k=>(Z(k).props||[]).length>=14
 {const t=N.map(k=>new Set((Z(k).props||[]).map(p=>p[0].replace(/_[nswecab]$|\d(_[nw])?$/,'')).filter(q=>!/lamp|chand/.test(q)))),w=[];for(let i=0;i<N.length;i++)for(let j=i+1;j<N.length;j++){const c=[...t[i]].filter(q=>t[j].has(q));if(!t[i].size||c.length/Math.min(t[i].size,t[j].size)>.35)w.push([N[i],N[j],c]);}ok('구역끼리 같은 물건을 돌려쓰지 않는다(등 빼고 35% 이하)',!w.length,w);}
 {const w=N.map(k=>[k,P(k,/^(rf_(?!hang_lamp)|re_|rg_|rd_)/).length,(Z(k).props||[]).length]).filter(([,a,b])=>!b||a/b>.2);ok('다른 장에서 빌린 물건은 구역마다 다섯에 하나를 넘지 않는다',!w.length,w);}
 ok('옛 악마 나무·우물·고사리·화로·돌기둥 그림을 새로 놓지 않았다',N.every(k=>(Z(k).props||[]).length&&!P(k,/tree|well|fern|brazier|obelisk|statue/).length));
-// 맘몬의 금고(RC-5)는 사용자가 2026-12-24 02:06Z 에 넣으라고 정했다(그 전에는 '손대지 않음'을 검사했다). 맘몬 구역 가운데 승인받은 것은 이 방뿐이다
-ok('맘몬의 금고(RC-5)는 제 바닥·벽·조형물을 갖고, 승인받지 않은 맘몬 구역(RB)은 그대로다',!!D.zone[ID(5)]&&!!D.look[ID(5)]&&!Object.keys(D.zone).concat(Object.keys(D.look)).some(k=>/^sz115-RB-/.test(k)));
+// 맘몬의 금고(RC-5)는 사용자가 2026-12-24 02:06Z 에 넣으라고 정했다(그 전에는 '손대지 않음'을 검사했다). 12:32Z 에는 맘몬 맵을 손대지 말라던 규칙 전체를 풀어, R-02 구역(RB)도 제 그림을 갖는다(R1635)
+ok('맘몬의 금고(RC-5)는 제 바닥·벽·조형물을 갖고, R-02 구역(RB)의 그림과 섞이지 않는다',!!D.zone[ID(5)]&&!!D.look[ID(5)]&&Object.keys(D.zone).filter(k=>/-RB-/.test(k)).length===9&&!Object.entries(D.look).some(([k,l])=>/-RB-/.test(k)&&l.file===D.look[ID(5)].file)&&!(D.zone[ID(5)].props||[]).some(p=>/^rb_/.test(p[0])));
 
 // ---- RC-1 수직으로 선 대련장 -----------------------------------------------------------------------
 {const[a,b,c]=rooms(1),slab=P(1,/^rc_slab\d_[nw]$/),gal=P(1,/^rc_gallery_[nw]$/),ver=P(1,/^rc_verdict\d?_[nw]$/),vs=decal(1,/verdicts/),wd=P(1,/^rc_dobokw_/),bd=P(1,/^rc_dobokb_/),st=P(1,/^rc_chainstone\d$/),two=decal(1,/twofaces/),jar=P(1,/^rc_bluejar/),crater=decal(1,/wallcrater/),win=decal(1,/flatwindow/),c2=clueAt(1,/감정의 분열/),wait=P(1,/^rc_waitbench/);

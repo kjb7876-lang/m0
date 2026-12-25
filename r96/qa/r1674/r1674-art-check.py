@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """R1674 길의 장치 그림 검사 (PIL 만 씀).
 
-7분야 심사 12-23(8.30) 지적: ① 41곳 모두 '쓴 뒤' 그림이 할 일의 결과를 보여 줄 것(닫힌 관, 끊긴 사슬, 잘린 뿌리·전선 …)
+7분야 심사 12-23(8.30) 지적: ① 42곳 모두 '쓴 뒤' 그림이 할 일의 결과를 보여 줄 것(닫힌 관, 끊긴 사슬, 잘린 뿌리·전선 …)
 ② 그림에 떨어진 점·얼룩·점선·남은 불빛이 없을 것 ③ 그림 한가운데가 물건 한가운데일 것.
 """
 import colorsys
@@ -93,7 +93,7 @@ LIT = {'kair01': COLD, 'murder01': RED, 'murder02': COLD, 'murder04': FIRE}
 # 끊기·베기·부수기: 몸이 둘 이상의 큰 조각(가장 큰 조각의 8% 이상)으로 나뉜다
 SPLIT = {'dist00': 2, 'ep1a11': 2, 'cult05': 2, 'ep1b09': 1}
 
-ok('장치가 있는 지역은 41곳', len(rows) == 41, len(rows))
+ok('장치가 있는 지역은 42곳', len(rows) == 42, len(rows))
 for zone, art, after, act in rows:
     ok(f'{zone} {act}: 쓴 뒤 그림이 있다', bool(after))
     src = find(art)

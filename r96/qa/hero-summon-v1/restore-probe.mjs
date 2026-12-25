@@ -15,6 +15,7 @@ export function installRestoreProbe(){
    Promise.resolve(enterRegion('dist06',null,{layer:'STORY',restore:true})).then(
     v=>Object.assign(entry,{done:true,v}),e=>Object.assign(entry,{done:true,error:String(e)}));
   },
+  settled(){return entry?.done===true;},// the native move promise has ended, well or badly
   entered(){
    if(!entry?.done)return false;
    if(entry.error||entry.v!==true)throw Error(entry.error||'Native region transition did not return true');

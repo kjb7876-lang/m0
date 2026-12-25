@@ -13,7 +13,7 @@
 // Canonical source; copied to runtime-text by scripts/sync-r99.py.
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_BOSS_GIMMICK_R1640__)return;
-const REV='R1640-boss-gimmick-1',KEY='storyworld.r1640.gimmick',OWNER='boss-gimmick-r1640';
+const REV='R1640-boss-gimmick-3',KEY='storyworld.r1640.gimmick',OWNER='boss-gimmick-r1640';
 const RULE=Object.freeze({delay:.6,life:12,retry:20,tries:4,skip:4,skips:15,hold:3,mul:1.25,quiet:5,
  near:2.3,far:4.5,sight:12,skill:2,shot:14,mark:2,after:.7,uses:3,rest:10,dim:.5,crowd:7,pack:16,shotCap:.35,aim:1.2,step:.9,stand:1.2,standR:1.2,decay:.5,cover:.12,parryStand:.6,
  stagger:.8,staggerGap:6,counter:2,blink:.38,just:.25,emerge:.5,leave:.8,fade:.5,fps:8});
@@ -41,6 +41,8 @@ const artOf=row=>row&&row.art?DATA().ART?.[row.art]||null:null;
 function preload(row){ask(artOf(row).path);if(row.verb!=='cut'&&DATA().ART.pool)ask(DATA().ART.pool.path);}
 // ── 자리 ── 영웅 둘레에서 보스·문·제단·소품과 떨어진 빈 바닥을 고른다. 화면 안, 걸어갈 수 있는 곳 먼저. 두 번째부터는 서로 떨어뜨린다.
 const off=row=>artOf(row)?.off||[0,0];
+/* R1655: 새로 꾸민 맵(사몽 R1620·본편 R1740)의 조형물은 room.props 가 아니라 제 목록에 있다. 천장에 매달린 것(up)은 자리를 막지 않는다 */
+const SETS=['__STORYWORLD_SAMONG_SET_R1620__','__STORYWORLD_STORY_SET_R1740__'];
 /* 화면 위에 떠 있는 것들(보스 체력 막대·단추·길잡이·체력 상자)의 자리를 그림 좌표로. 휴대폰은 화면이 낮아 물건과 이름이 그 뒤로 들어가기 쉽다. 크기를 재는 일은 1초에 한 번 */
 const PANELS=['bossbar','mobileMapR74','navCompassR100','touchActionsR100','mobileSettingsR63','heroCard'];let panels=[],panelsAt=-1e9;
 const boxes=els=>G(()=>{const g=document.getElementById('stage'),b=g&&g.getBoundingClientRect();if(!b||!(b.width>0&&b.height>0))return [];const kx=W/b.width,ky=H/b.height;
@@ -53,7 +55,7 @@ function titled(x,y,w,k){const el=G(()=>document.getElementById('moodBannerR123'
 /* 글자 한 줄(가운데 x, 밑줄 y, 너비 w)이 위쪽 막대 뒤로 들어가면 막대 바로 아래로 내린다 */
 function under(x,y,w,k){for(const q of screen())if(q[1]<H*.2&&q[2]-q[0]>W*.25&&x-w/2<q[2]&&x+w/2>q[0]&&y-13*k<q[3]+10)y=q[3]+10+13*k;return y;}
 function place(row,e){const p=player,r=room,st=row.verb==='stand',[ox,oy]=off(row),need=row.n,minBoss=st?3:2.2,space=need>3?1.9:2.6,list=[];
- const keep=[r.objective,r.altar,...(r.exploration?.worldR74?.doors||[])].filter(q=>q&&fin(q.x)&&fin(q.y)),things=(r.props||[]).filter(q=>q&&!q.r1640&&q.visible!==false&&!q.terrainWall&&!q.r303Hide&&(q.solid||q.height>40)&&fin(q.x)&&fin(q.y)).concat((r.enemies||[]).filter(q=>q&&q!==e&&q.stationary&&alive(q)&&fin(q.x)&&fin(q.y)).map(q=>({x:q.x,y:q.y,height:90}))).concat(G(()=>window.__STORYWORLD_VISUAL_R92__.lightPoints(),[]).map(q=>({x:q.x,y:q.y,height:86})));/* 제자리에 서 있는 적(소환진 검은기둥)과 방에 세운 등불·촛대(R92 목록)도 조형물처럼 물건을 가린다 */
+ const keep=[r.objective,r.altar,...(r.exploration?.worldR74?.doors||[])].filter(q=>q&&fin(q.x)&&fin(q.y)),things=(r.props||[]).filter(q=>q&&!q.r1640&&q.visible!==false&&!q.terrainWall&&!q.r303Hide&&(q.solid||q.height>40)&&fin(q.x)&&fin(q.y)).concat((r.enemies||[]).filter(q=>q&&q!==e&&q.stationary&&alive(q)&&fin(q.x)&&fin(q.y)).map(q=>({x:q.x,y:q.y,height:90}))).concat(G(()=>window.__STORYWORLD_VISUAL_R92__.lightPoints(),[]).map(q=>({x:q.x,y:q.y,height:86})),SETS.flatMap(k=>(G(()=>window[k].rowsOf(r).rows,null)||[]).filter(q=>q&&q.height>40&&!(q.up>=40)&&fin(q.x)&&fin(q.y))));/* 제자리에 서 있는 적(소환진 검은기둥)과 방에 세운 등불·촛대(R92 목록)도 조형물처럼 물건을 가린다 */
  const doors=(r.exploration?.worldR74?.doors||[]).filter(q=>q&&fin(q.x)&&fin(q.y));/* 화면에서 바로 아래쪽 3.4칸 안에 선 벽·문은 키가 커서 물건을 가린다. 가까울수록 많이 */
  const hide=(x,y)=>{let v=0;for(let d=.3;d<3.4;d+=.15)if(blocked(x+d,y+d,.07)){v=3.6-d;break;}for(const o of doors){const d=o.axis==='x'?o.x-x:o.y-y,side=o.axis==='x'?y+d-o.y:x+d-o.x;if(d>0&&d<3.4&&Math.abs(side)<2.6)v=Math.max(v,3.6-d);}return v;};
  const w=G(()=>W,960),h=G(()=>H,540),half=Math.max(30*zoom,name(row).length*7.5*clamp(zoom,.8,1.3)),ax=e.x-p.x,ay=e.y-p.y,al=Math.hypot(ax,ay)||1;
@@ -78,8 +80,8 @@ function spawn(t){const a=act,at=place(a.row,a.e);if(!at.length){/* 둘 자리�
 function retry(a,t){const b=rec(a.e);if(++b.tries<RULE.tries){b.fired=a.stage-1;b.wait=t+RULE.retry;}}
 function leave(a,t,sec){for(const s of a.spots){s.end=t+sec;gone.push(s);}act=null;aim=null;shots.length=0;NAV()?.clear?.(OWNER);}
 function solve(forced){const a=act;if(!a||a.phase!=='live')return false;const t=T();if(a.dream)return cleared(a,t,true);for(const s of a.spots)if(s.broke==null)s.broke=t;leave(a,t,RULE.leave);stats.solved++;if(forced)stats.forced++;const b=rec(a.e);b.wait=t+RULE.hold+1;b.tries=0;
- const at=a.row.crowd?a.spots[0]:a.e;if(a.row.crowd)near(at).forEach(q=>hold(q,RULE.hold,RULE.mul));else hold(a.e,RULE.hold,RULE.mul);snd('parry');if(a.row.crowd||window.__STORYWORLD_BOSS_STAGE_R1641__?.inspect().prefs.on!==true)G(()=>floatText('빈틈',at.x,at.y-.4,'#f3dfa8'));/* 보스전 연출이 켜져 있으면 그쪽이 머리 위에 남은 시간과 함께 띄운다 */emit('solve',{e:a.e,row:a.row,stage:a.stage});return true;}
-/* 보스가 없는 고비: 부순 물건에서 가까운 적부터 */
+ const at=a.row.crowd?a.spots[0]:a.e;if(a.row.crowd)near(at).forEach(q=>hold(q,RULE.hold,RULE.mul));else{hold(a.e,RULE.hold,RULE.mul);if(a.row.thralls)near(a.e).forEach(q=>{if(q!==a.e&&a.row.thralls.test(String(q.nativeId||'')))hold(q,RULE.hold,1);});}snd('parry');if(a.row.crowd||window.__STORYWORLD_BOSS_STAGE_R1641__?.inspect().prefs.on!==true)G(()=>floatText('빈틈',at.x,at.y-.4,'#f3dfa8'));/* 보스전 연출이 켜져 있으면 그쪽이 머리 위에 남은 시간과 함께 띄운다 */emit('solve',{e:a.e,row:a.row,stage:a.stage});return true;}
+/* 그 자리에서 가까운 적부터(보스가 없는 고비는 부순 물건, 부리는 몹이 있는 보스는 보스 곁) */
 const near=c=>(G(()=>room.enemies,[])||[]).filter(q=>alive(q)&&gap(q,c)<=RULE.crowd).sort((a,b)=>gap(a,c)-gap(b,c)).slice(0,RULE.pack);
 function miss(t){const a=act;for(const s of a.spots)if(s.broke==null)s.fade=t;stats.missed++;retry(a,t);leave(a,t,RULE.fade);emit('miss',{e:a.e,row:a.row,stage:a.stage});}
 const name=row=>row.label+' '+DATA().VERBS[row.verb];
@@ -158,12 +160,62 @@ function frameOf(s,t){if(s.broke!=null)return Math.min(23,14+Math.floor((t-s.bro
 /* 엔진은 보스 이름 한 줄(11px 글자)을 기준 키(영웅 키 × 2.05) 위 8px 에 쓴다. 이름표가 그 줄에 걸리면 바로 위로 비켜 선다 */
 /* 엔진이 보스 이름(11px 한 줄)을 쓰는 자리. 자세마다 몸 그림 크기를 맞추는 덧씌우기 때문에 줄이 오르내려서, 방금 그린 글자 명령에서 잰다(내려올 때는 초당 60px 까지만). 잰 것이 없으면 엔진 식(영웅 키 × spriteRect 높이 × defScale 위 6px). 이름은 boss 인 적에게만 쓴다 */
 const seen=new WeakMap();
-function noteName(e,C,n){for(let i=C.length-1;i>=n;i--){const c=C[i];if(c?.kind!=='text'||c.text!==e.name||!fin(c.point?.[1]))continue;const t=T(),b=seen.get(e),up=project(e.x,e.y).y-c.point[1];seen.set(e,{t,up:b&&t>=b.t&&t-b.t<.5?Math.max(up,b.up-(t-b.t)*60):up});
-  /* 휴대폰처럼 낮은 화면에서는 이 줄이 보스 체력 막대 뒤로 반쯤 들어간다. 막대에 같은 이름이 있으니 겹치는 동안은 쓰지 않는다 */const [x,y]=c.point,half=String(e.name||'').length*5.6;if(prefs.on&&covered(x-half,y-11,x+half,y+3))c.style={...c.style,globalAlpha:0};return;}}
+/* R1652: 자세마다 몸 그림의 키가 달라, 엔진이 쓴 이름 줄이 얼굴이나 가슴을 가로지른다. 방금 쌓인 몸 그림에서 머리 꼭대기를 재어 그 위로 올린다. 올라갈 때는 빠르게, 내려올 때는 천천히 움직여 자세가 바뀔 때마다 튀지 않는다 */
+const LIFT={gap:5,up:480,down:36,max:120,cell:40,run:4},lifts=new WeakMap(),cuts=new WeakMap();let bossAt=-9,readAt=-1,pad=null;
+/* 그림 한 칸에서 몸의 꼭대기·머리·바닥이 놓인 자리(0~1). 머리 = 진한 점이 칸 폭의 1/10 넘게 이어지는 첫 줄(치켜든 가는 무기와 옅은 빛은 넘긴다). 칸마다 한 번, 한 장면에 하나만 읽는다. 아직 모르면 null */
+function cut(im,r){let m=cuts.get(im);if(!m)cuts.set(im,m=new Map());const k=r.join();if(m.has(k))return m.get(k);if(im.complete===false||!(im.naturalWidth||im.width)||readAt===T())return null;readAt=T();const N=LIFT.cell;
+ if(!pad){const c=document.createElement('canvas');c.width=c.height=N;pad=c.getContext('2d',{willReadFrequently:true});}pad.clearRect(0,0,N,N);pad.drawImage(im,...r,0,0,N,N);const d=pad.getImageData(0,0,N,N).data;let top=-1,head=-1,low=-1;
+ for(let y=0;y<N;y++)for(let x=0,run=0;x<N;x++){const a=d[(y*N+x)*4+3];if(a>40){if(top<0)top=y;low=y;}if(head<0){run=a>110?run+1:0;if(run>=LIFT.run)head=y;}}
+ const v=top<0?{none:true}:{top:top/N,head:(head<0?top:head)/N,low:(low+1)/N};m.set(k,v);return v;}
+/* 화면에 보일 머리 꼭대기(px). 발록만은 렌더 단계(R1229)가 몸을 영웅 키의 2.04배(크게 그리기면 다시 1.66배)로 발에 맞춰 다시 놓으므로 그 키로 바꿔 잰다(오라 R1357 과 같은 값) */
+function headOf(e,C,n){const own='enemy:'+e.id;let b=null,H=0;for(let i=n;i<C.length;i++){const c=C[i],P=c?.points;if(c?.kind!=='image'||c.owner?.id!==own||!c.image||!Array.isArray(P)||P.length<4||c.r760Ghost||(c.style?.globalAlpha??1)<=.3||/\/fx\/|effects/.test(c.sourcePath||''))continue;const h=Math.abs(P[3][1]-P[0][1]);if(h>H){H=h;b=c;}}
+ if(!b)return null;const im=b.image,v=cut(im,(b.sourceRect||[0,0,im.naturalWidth||im.width,im.naturalHeight||im.height]).slice(0,4));if(!v||v.none)return null;const y=Math.min(...b.points.map(p=>p[1])),head=y+H*v.head;
+ const M=window.__STORYWORLD_MOTION_FX_R1229__,big=G(()=>{if(!M?.isBalrog?.(e))return 0;const p=M.inspect().prefs||{};return p.balrog===false?0:2.04*(p.balrogBig===false?1:1.66)*actorHeight();},0);if(!(big>0))return head;
+ const foot=Array.isArray(b.r1377Foot)&&b.r1377Vis>0?b.r1377Foot[1]:y+H*v.low,tall=b.r1377Vis>0?b.r1377Vis:H*(v.low-v.top);return tall>1?foot-(foot-head)*clamp(big/tall,.4,3.4):head;}
+/* R1654: 3D 로 보이는 보스는 2D 그림과 키가 다르다(발록은 이름이 65px 떠 있고, 컨트롤러는 두건이 이름을 덮었다). 모델의 점을 한 번만 훑어 머리(머리 뼈와 그 아래 뼈에 붙은 점의 여러 방향 끝점)와 나머지 몸(CELL 칸마다 한 점)을 골라 두고, 장면마다 뼈와 함께 옮겨 화면 자리를 잰다. 이름은 머리 바로 위가 기본이고, 날개·무기가 글자 폭 안으로 들어오면 그 위로 비켜 선다. 머리에 붙은 점이 없는 모델은 몸 전체로 잰다 */
+const crowns=new WeakMap(),faces=new WeakMap(),TIPS=[[0,1,0],[1,1,0],[-1,1,0],[0,1,1],[0,1,-1],[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]],EYE=Math.PI/10,CELL=24,BESIDE={gap:4,wait:.6},SLICE=4000;
+function solid(e){const B=window.__STORYWORLD_BOSS3D_R1590__;if(!B?.kinds||typeof B.live!=='function')return null;const hit=k=>{const L=k&&B.live(k);return L&&L.eid===e.id&&L.quad?.visible&&L.mesh?.skeleton&&L.scale>0?L:null;};const was=hit(faces.get(e));if(was)return was;for(const k of Object.keys(B.kinds)){const L=hit(k);if(L){faces.set(e,k);return L;}}return null;}
+/* 카드에 붙인 그림에서 그 자리가 보이는가. 투명한 곳이 없는 모델은 늘 보이고, 그림을 읽지 못하면 null */
+function sight(L){const m=L.mesh.material,M=m?.map,im=M?.image,N=256;if(!(m?.alphaTest>0)||!im||!L.mesh.geometry.attributes.uv)return ()=>true;try{const c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,N,N);const d=x.getImageData(0,0,N,N).data,at=v=>Math.min(N-1,Math.floor((v-Math.floor(v===1?0:v))*N));return (u,v)=>d[(at(M.flipY?1-v:v)*N+at(u))*4+3]>=m.alphaTest*255;}catch(_){return null;}}
+/* 결과 [머리, 나머지] = 뼈마다 [뼈, 뼈 좌표로 옮긴 점들 x,y,z,x,y,z…]. 면의 안쪽도 CELL 칸마다 짚는다 */
+function* scan(L){const M=L.mesh,S=M.skeleton,G3=M.geometry,{position:P,skinIndex:I,skinWeight:W,uv:U}=G3.attributes,{floor,sqrt,ceil,min,max}=Math,own=new Uint8Array(S.bones.length),v=new L.A.T.Vector3(),n=P.count,at=new Float32Array(n*5),bone=new Int16Array(n).fill(-1),see=sight(L),far=new Map(),rest=new Map(),lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];L.A.bones?.head?.traverse(o=>{const j=S.bones.indexOf(o);if(j>=0)own[j]=1;});
+ const cut=function*(f,N){for(let i=0;i<N;i+=SLICE){f(i,min(N,i+SLICE));if(N>SLICE)yield;}};if(n>SLICE)yield;/* 반복은 보통 함수 안에서 돌린다(끊었다 잇는 함수 안에서 돌리면 몇 배 느리다) */
+ yield* cut((a,b)=>{for(let i=a,q=a*5;i<b;i++,q+=5){let j=0,w=-1;for(let c=0;c<4;c++){const k=W.getComponent(i,c);if(k>w){w=k;j=I.getComponent(i,c);}}if(!S.bones[j])continue;v.fromBufferAttribute(P,i).applyMatrix4(M.bindMatrix);bone[i]=j;at[q]=v.x;at[q+1]=v.y;at[q+2]=v.z;if(U){at[q+3]=U.getX(i);at[q+4]=U.getY(i);}for(let c=0;c<3;c++){const k=at[q+c];if(k<lo[c])lo[c]=k;if(k>hi[c])hi[c]=k;}}},n);
+ const cell=max(1e-6,(hi[1]-lo[1])/CELL),x0=floor(lo[0]/cell)-1,y0=floor(lo[1]/cell)-1,z0=floor(lo[2]/cell)-1,ny=floor(hi[1]/cell)-y0+2,nz=floor(hi[2]/cell)-z0+2,nx=floor(hi[0]/cell)-x0+2,all=nx*ny*nz,big=all*S.bones.length,full=big<=1<<24?new Uint8Array(big):null,seen=full?null:new Set();
+ const add=(j,x,y,z,u,w)=>{if(!own[j]){const k=(((floor(x/cell)-x0)*ny+floor(y/cell)-y0)*nz+floor(z/cell)-z0)+j*all;if((full?full[k]:seen.has(k))||see&&!see(u,w))return;if(full)full[k]=1;else seen.add(k);let r=rest.get(j);if(!r)rest.set(j,r=[]);r.push(x,y,z);return;}if(see&&!see(u,w))return;
+  let r=far.get(j);if(!r)far.set(j,r=TIPS.map(()=>({d:-Infinity,p:null})));for(let s=0;s<TIPS.length;s++){const T=TIPS[s],d=x*T[0]+y*T[1]+z*T[2],q=r[s];if(d>q.d){q.d=d;q.p=[x,y,z];}}};
+ yield* cut((a,b)=>{for(let i=a,q=a*5;i<b;i++,q+=5)if(bone[i]>=0)add(bone[i],at[q],at[q+1],at[q+2],at[q+3],at[q+4]);},n);
+ const X=G3.index,side=(p,q)=>{const x=at[p]-at[q],y=at[p+1]-at[q+1],z=at[p+2]-at[q+2];return x*x+y*y+z*z;};if(X&&see)yield* cut((from,to)=>{for(let t=from*3,N=to*3;t<N;t+=3){const i=X.getX(t),j=X.getX(t+1),l=X.getX(t+2);if(bone[i]<0||bone[j]<0||bone[l]<0)continue;const p=i*5,q=j*5,r=l*5,m=min(CELL,ceil(sqrt(max(side(p,q),side(q,r),side(r,p)))/cell));if(m<2)continue;
+  for(let a=0;a<=m;a++)for(let b=0;b<=m-a;b++){const e=a/m,f=b/m,g=1-(a+b)/m,k=max(e,f,g);if(k<1)add(bone[e===k?i:f===k?j:l],at[p]*e+at[q]*f+at[r]*g,at[p+1]*e+at[q+1]*f+at[r+1]*g,at[p+2]*e+at[q+2]*f+at[r+2]*g,at[p+3]*e+at[q+3]*f+at[r+3]*g,at[p+4]*e+at[q+4]*f+at[r+4]*g);}}},floor(X.count/3));
+ const local=m=>[...m].map(([j,l])=>{const o=[];for(let i=0;i<l.length;i+=3){v.set(l[i],l[i+1],l[i+2]).applyMatrix4(S.boneInverses[j]);o.push(v.x,v.y,v.z);}return [S.bones[j],o];}),head=new Map([...far].map(([j,r])=>[j,r.flatMap(q=>q.p||[])])),out=head.size?[local(head),see?local(rest):[]]:[local(rest),[]];return out;}
+/* 큰 모델은 점 4만·면 6만이라 한 장면에 다 훑으면 나타나는 순간 끊긴다(타락천사 기사 약 45ms) → 다 받은 모델부터 한 틱에 SLICE 개씩 미리 훑는다. 다 훑기 전에 나타나면 그동안은 2D 이름 자리 */
+function study(){const B=window.__STORYWORLD_BOSS3D_R1590__;if(!B?.kinds||typeof B.live!=='function')return;for(const k of Object.keys(B.kinds)){const L=B.live(k),M=L?.state==='ready'&&L.mesh;if(!M?.skeleton||!L.A?.T)continue;let s=crowns.get(M);if(!s)crowns.set(M,s={it:scan(L),out:null});if(!s.it)continue;const it=s.it;s.it=null;const r=it.next();if(r.done)s.out=r.value;else s.it=it;return;}}
+/* 점들의 화면 높이(발에서 위로, 칸). half 를 주면 가로로 그 안에 든 점만. 카드 카메라는 눈높이를 18도로 낮춰 찍고(발은 제자리) 45도 돌아 있다 */
+function peak(list,o,dir,half=Infinity){const c=Math.cos(EYE),s=Math.sin(EYE)*Math.SQRT1_2,r=Math.SQRT1_2*dir;let top=-Infinity;for(const [b,l] of list){const m=b.matrixWorld.elements,h=[0,4,8].map(k=>c*m[k+1]-s*(m[k]+m[k+2])),u=[0,4,8].map(k=>r*(m[k]-m[k+2])),h0=c*(m[13]-o.y)-s*(m[12]-o.x+m[14]-o.z),u0=r*(m[12]-o.x-m[14]+o.z);
+  for(let i=0;i<l.length;i+=3){const y=h[0]*l[i]+h[1]*l[i+1]+h[2]*l[i+2]+h0;if(y>top&&(half===Infinity||Math.abs(u[0]*l[i]+u[1]*l[i+1]+u[2]*l[i+2]+u0)<half))top=y;}}return top;}
+/* [머리 꼭대기 y, 글자 폭 안에 든 날개·무기 꼭대기 y(없으면 null)] */
+function crownOf(e,half){const L=solid(e),got=L&&crowns.get(L.mesh)?.out;if(!got)return null;const o=L.A.grp?.position||L.g.position,[head,rest]=got,k=TILE*zoom*Math.SQRT2,lift=((+L.h||0)+(+L.hv||0))*Math.cos(Math.PI/6),foot=project(e.x,e.y).y,top=lift+peak(head,o,1);if(!fin(top)||!(top>0))return null;const side=lift+peak(rest,o,L.card&&L.A.mirror<0?-1:1,(half+BESIDE.gap*zoom)/k);return [foot-top*k,fin(side)&&side>top?foot-side*k:null];}
+/* 날개·무기는 BESIDE.wait 초 넘게 버틸 때만 피한다(휘두르느라 잠깐 치켜든 칼에 이름이 튀지 않게). 방금 나타난 보스는 바로 */
+function put(q,C,n){const deep=G(()=>crownOf(q.e,String(q.e.name||'').length*5.6),null),is3=!!deep;let head=is3?deep[0]:G(()=>headOf(q.e,C,n),null);if(!fin(head)&&q.k!==undefined)return;const b=q.b,on=b&&b.is3===is3&&q.t>=b.t&&q.t-b.t<.5;q.s=null;if(is3&&deep[1]!==null&&deep[1]<head){q.s=on?b.s??q.t:-9;if(q.t-q.s>=BESIDE.wait)head=deep[1];}
+  const want=fin(head)?clamp(q.y-(head-LIFT.gap*zoom),is3?-LIFT.max*zoom:0,LIFT.max*zoom):0;let k=want;
+  if(on){const d=q.t-b.t;k=want>b.k?Math.min(want,b.k+LIFT.up*zoom*d):Math.max(want,b.k-LIFT.down*zoom*d);}q.k=k;lifts.set(q.e,{t:q.t,k,is3,s:q.s});q.c.point=[q.c.point[0],q.y-k,...q.c.point.slice(2)];}
+function raise(e,c,C,n){const q={e,c,t:T(),y:c.point[1],b:lifts.get(e),style:c.style};put(q,C,n);if(pend.size>8)pend.clear();pend.set(e,q);return q;}
+/* 이 파일보다 바깥에서 도는 층(보스 크기 맞춤 R1435)은 이름을 쓴 뒤에 몸 그림만 키운다 → 화면으로 넘어가는 순간 마지막 몸으로 한 번 더 맞춘다. 렌더러마다 한 번만 감싼다 */
+const pend=new Map(),drawn=new WeakSet();
+function settle(C){for(const [e,q] of pend)if(C.includes(q.c)){put(q,C,0);if(q.c.style===q.mine)q.c.style=q.style;/* 막대에 가려 이 파일이 비운 것만 되돌려 다시 잰다. 스킬 이름이 떠서 다른 층이 비운 것은 그대로 둔다 */line(e,q.c);}pend.clear();}
+function atRender(){const S=G(()=>window.__STORYWORLD_PHASE1__.controller.state.three,null);if(!S||typeof S.render!=='function'||drawn.has(S))return;drawn.add(S);const base=S.render;S.render=like(function(f,...a){if(pend.size&&Array.isArray(f?.commands))try{settle(f.commands);}catch(x){fail(x);}return base.call(this,f,...a);},base);}
+/* 보스가 나타나 싸우는 동안 단상의 'C · 기억의 전투' 안내는 할 일이 없고 보스 몸과 겹치므로 쉰다 */
+function rest(C,n){const t=T(),d=t-bossAt,hide=d>=0&&d<=.5;for(let i=n;i<C.length;i++){const c=C[i];if(c?.kind!=='text'||!HINT.test(c.text||''))continue;if(hide||across(c,t))c.style={...c.style,globalAlpha:0};}}
+/* R1654: 중간보스와 싸우는 동안에는 안내를 쓸 수 있으니 숨기지 않고, 글자가 그 몸을 가로지르는 동안만 쉰다. 떨어진 뒤 REST 초가 지나야 돌아와 경계에서 깜빡이지 않는다 */
+const REST=.6;let crossAt=-9;
+function across(c,t){const [x,y]=c.point||[];if(fin(x)&&fin(y)&&(G(()=>room.enemies,[])||[]).some(e=>{const b=e.midboss&&!e.boss&&alive(e)&&bodies.get(e);if(!b||!(t>=b.t&&t-b.t<.5))return false;const q=project(e.x,e.y);return Math.abs(x-q.x)<b.half*zoom+c.text.length*4+2&&y>q.y-b.up*zoom&&y-11<q.y;}))crossAt=t;return t>=crossAt&&t-crossAt<REST;}
+function noteName(e,C,n){for(let i=C.length-1;i>=n;i--){const c=C[i];if(c?.kind!=='text'||c.text!==e.name||!fin(c.point?.[1]))continue;let q=null;if(alive(e)){bossAt=T();q=raise(e,c,C,n);}line(e,c);if(q&&c.style!==q.style)q.mine=c.style;return;}}
+function line(e,c){const t=T(),b=seen.get(e),up=project(e.x,e.y).y-c.point[1];seen.set(e,{t,up:b&&t>=b.t&&t-b.t<.5?Math.max(up,b.up-(t-b.t)*60):up});
+  /* 휴대폰처럼 낮은 화면에서는 이 줄이 보스 체력 막대 뒤로 반쯤 들어간다. 막대에 같은 이름이 있으니 겹치는 동안은 쓰지 않는다 */const [x,y]=c.point,half=String(e.name||'').length*5.6;if(prefs.on&&covered(x-half,y-11,x+half,y+3))c.style={...c.style,globalAlpha:0};}
 /* 지금 풀 물건을 앞에서 덮는 몹은 그림만 옅게 한다(때리려는 몹은 공격이 읽히게 덜). 여럿이 한자리에 겹치면 뒤에 겹친 몹을 겹친 수만큼 더 옅게 해야 물건이 비친다. 맨 앞 하나는 혼자일 때만큼 남겨 적이 있는 줄 알게 한다(앞이던 몹은 뒤집힐 만큼 앞서야 바뀐다). 보스·중간보스와 체력 막대는 그대로. 툭 바뀌지 않게 1초에 VEIL.speed 만큼씩 옮긴다 */
 const VEIL={over:[.42,.29,.25],swing:[.75,.68,.55],speed:3},veils=new WeakMap(),bodies=new WeakMap();let pile={t:-1,n:0,front:null};
 /* 몹이 지난번에 실제로 그려진 키와 반폭(발 자리 기준, 화면 배율로 나눔). 키가 영웅의 두 배 가까운 몹은 발이 한참 아래여도 몸으로 물건을 덮는다. 칸의 빈 여백만큼 줄여 잡는다 */
-function measure(e,C,n){let up=0,half=0;const q=project(e.x,e.y);for(let i=n;i<C.length;i++){const c=C[i],P=c?.points;if(c?.kind!=='image'||c.owner?.kind!=='enemy'||!Array.isArray(P)||P.length<4)continue;for(const p of P){up=Math.max(up,q.y-p[1]);half=Math.max(half,Math.abs(p[0]-q.x));}}if(fin(up)&&fin(half)&&up>0)bodies.set(e,{up:up*.85/zoom,half:half*.6/zoom});}
+function measure(e,C,n){let up=0,half=0;const q=project(e.x,e.y);for(let i=n;i<C.length;i++){const c=C[i],P=c?.points;if(c?.kind!=='image'||c.owner?.kind!=='enemy'||!Array.isArray(P)||P.length<4)continue;for(const p of P){up=Math.max(up,q.y-p[1]);half=Math.max(half,Math.abs(p[0]-q.x));}}if(fin(up)&&fin(half)&&up>0)bodies.set(e,{t:T(),up:up*.85/zoom,half:half*.6/zoom});}
 function covers(e){if(e===act.e||e.boss||e.midboss||!alive(e))return false;const a=artOf(act.row);if(!a)return false;const u=Math.SQRT2*TILE*zoom,b=bodies.get(e),h=G(()=>actorHeight(),66*zoom),up=b?b.up*zoom:h,half=Math.max(h*.2,b?Math.min(b.half*zoom,h):0),q=project(e.x,e.y);
  return act.spots.some(s=>{if(s.broke!=null)return false;const o=project(s.x+s.ox,s.y+s.oy);return q.y>o.y-2&&q.y-up<o.y-(a.top||1)*u*.2&&Math.abs(q.x-o.x)<a.scale*.3*u+half;});}
 function heap(t){const list=(G(()=>room.enemies,[])||[]).filter(covers),deep=q=>q.x+q.y+(q===pile.front?.2:0);return {t,n:list.length,front:list.reduce((a,b)=>!a||deep(b)>deep(a)?b:a,null)};}
@@ -178,11 +230,18 @@ const HINT=/ · (?:기억의 전투|기억 표식|복원한 기억)$/;
 function hush(x,y,w,k){const C=ctx.commands;if(!Array.isArray(C))return;for(const c of C)if(c?.kind==='text'&&Array.isArray(c.point)&&HINT.test(c.text||'')&&Math.abs(c.point[0]-x)<w/2+c.text.length*4+6&&Math.abs(c.point[1]-y)<16*k)c.style={...c.style,globalAlpha:0};}
 function text(s,x,y){const row=s.row,k=clamp(zoom,.8,1.3);ctx.save();try{ctx.font='800 '+Math.round(15*k)+'px "Nanum Myeongjo","Malgun Gothic",serif';ctx.textAlign='center';ctx.fillStyle='#f6dc98';ctx.shadowColor='#000';ctx.shadowBlur=5;const wide=ctx.measureText(name(row)).width;y=under(x,clear(x,y,wide,k),wide,k);if(!titled(x,y,wide,k)){hush(x,y,wide,k);ctx.fillText(name(row),x,y);}ctx.shadowBlur=0;
   const v=row.verb==='stand'?(act?.held||0)/RULE.stand:s.hits/s.need;if(row.verb!=='step'&&v>0){const w=44*k,h=3*k;ctx.fillStyle='rgba(8,10,14,.8)';ctx.fillRect(x-w/2-1,y+5*k-1,w+2,h+2);ctx.fillStyle='#f3dfa8';ctx.fillRect(x-w/2,y+5*k,w*clamp(v,0,1),h);}}finally{ctx.restore();}}
+/* R1655: 3D 기록기는 물건 그림(bodyPath)을 발 자리에 똑바로 세우고 바닥과 앞뒤를 견준다 → 발 줄 아래쪽(받침 앞쪽·앞쪽 말뚝·바닥 무늬의 아래 절반)이 바닥 속으로 들어가 반듯하게 잘렸다.
+   방금 그린 명령을 발 줄에서 둘로 나눠 아래쪽만 바닥에 눕힌다. 화면 자리·크기·투명도는 그대로다.
+   그림자는 몸보다 먼저 그리게 한다(몸은 order 0). 뒤에 그리면 몸 둘레의 옅은 번짐이 쓴 깊이에 막혀 네모난 밝은 띠가 남았다. */
+function lay(C,n,y,path){for(let i=n,m=C.length;i<m;i++){const c=C[i],P=c?.points,S=c?.sourceRect,o=c?.owner;if(o?.r329Shadow){c.order=-.5;continue;}if(c?.kind!=='image'||!o||o.bodyPath!==path||o.groundAligned||!P||!S||!String(c.sourcePath||'').includes(path))continue;
+  const top=P[0][1],low=P[3][1],cut=Math.floor(S[3]*(y-top)/(low-top));if(!(cut>0&&cut<S[3]))continue;const line=top+(low-top)*cut/S[3];
+  C.push({...c,key:c.key+':floor',order:C.length,owner:{...o,id:o.id+':floor',bodyPath:undefined,groundAligned:true},sourceRect:[S[0],S[1]+cut,S[2],S[3]-cut],points:[[P[0][0],line],[P[1][0],line],P[2],P[3]]});
+  c.sourceRect=[S[0],S[1],S[2],cut];c.points=[P[0],P[1],[P[2][0],line],[P[3][0],line]];}}
 function paint(p){const s=p?.r1640;if(!s)return false;if(!prefs.on)return !s.mark;
  try{const t=T(),a=artOf(s.row);if(!a)return true;if(s.mark&&!ask(a.path))return false;/* 그림이 오기 전에는 원래 표식을 그린다 */const wait=s.mark&&s.broke==null&&act?.spots[0]!==s;const f=frameOf(s,t),al=s.fade!=null?clamp(1-(t-s.fade)/RULE.fade,0,1):wait?RULE.dim:1,q=project(s.x,s.y),o=project(s.x+s.ox,s.y+s.oy),z=zoom,pool=DATA().ART.pool,ready=ask(a.path);
   const shake=!calm()&&t-s.hitAt<.16&&s.broke==null?Math.sin((t-s.hitAt)*90)*3*z:0;
   const draw=()=>{if(s.row.verb!=='cut'&&!wait&&pool&&ask(pool.path))cell(pool,f,q.x,q.y,al*(s.row.verb==='stand'?.7+.3*clamp((act?.held||0)/RULE.stand,0,1):.85),false,s.row.verb==='stand'?1:.8);
-   if(ready)cell(a,f,o.x+shake,o.y,al,s.flip);if(s.broke==null&&s.fade==null&&!wait&&!cinema()){const y=o.y-(a.top||1)*Math.SQRT2*TILE*z-8*z;/* 서는 물건은 거기 선 영웅이 이름을 덮지 않게 머리 위에 쓴다 */text(s,o.x,s.row.verb==='stand'?Math.min(y,q.y-G(()=>actorHeight(),66*z)-8*z):y);}};
+   if(ready){const C=Array.isArray(ctx.commands)?ctx.commands:null,n=C?C.length:0;cell(a,f,o.x+shake,o.y,al,s.flip);if(C)lay(C,n,o.y,a.path);}if(s.broke==null&&s.fade==null&&!wait&&!cinema()){const y=o.y-(a.top||1)*Math.SQRT2*TILE*z-8*z;/* 서는 물건은 거기 선 영웅이 이름을 덮지 않게 머리 위에 쓴다 */text(s,o.x,s.row.verb==='stand'?Math.min(y,q.y-G(()=>actorHeight(),66*z)-8*z):y);}};
   if(typeof ctx.scope==='function')ctx.scope({id:'prop:'+p.id,kind:'prop',x:s.x+s.ox,y:s.y+s.oy,bodyPath:a.path,alive:true},draw);else draw();stats.draws++;}catch(e){fail(e);}return true;}
 // ── 얹기 ── 첫 tick 뒤에 얹어 다른 덧씌우기보다 바깥에서 본다
 let installed=false;
@@ -196,10 +255,11 @@ function install(){if(installed)return;installed=true;
  {const base=hurt;hurt=like(function(d,src,...a){const inv=+player?.invincible||0,why=String(player?.invReason||''),r=base.call(this,d,src,...a);try{if(r==='parried')reward(src,false);else if(r==='invulnerable'&&why==='블링크 회피'&&inv>=RULE.blink-RULE.just)reward(src,true);}catch(e){fail(e);}return r;},base);}
  {const base=tickEnemies;tickEnemies=like(function(...a){if(!holds.size)return base.apply(this,a);const was=[];try{const t=T();for(const [e,h] of holds)if(h.until>t&&alive(e)){was.push([e,e.graceUntil,h]);halt(e);e.graceUntil=t+1;}}catch(e){fail(e);}
   try{return base.apply(this,a);}finally{for(const [e,g,h] of was){e.graceUntil=g;e.x=h.x;e.y=h.y;}}},base);}
- if(typeof drawEnemy==='function'){const base=drawEnemy;drawEnemy=like(function(e,...a){const C=e&&Array.isArray(ctx?.commands)?ctx.commands:null,n=C?C.length:0,out=base.call(this,e,...a);if(C)try{if(e.boss)noteName(e,C,n);else{const k=veil(e);if(act?.phase==='live'&&prefs.on)measure(e,C,n);if(k<1)thin(C,n,k);}}catch(x){fail(x);}return out;},base);}
+ if(typeof drawEnemy==='function'){const base=drawEnemy;drawEnemy=like(function(e,...a){const C=e&&Array.isArray(ctx?.commands)?ctx.commands:null,n=C?C.length:0,out=base.call(this,e,...a);if(C)try{if(e.boss)noteName(e,C,n);else{const k=veil(e);if(e.midboss||act?.phase==='live'&&prefs.on)measure(e,C,n);if(k<1)thin(C,n,k);}}catch(x){fail(x);}return out;},base);}
+ if(typeof drawObjective==='function'){const base=drawObjective;drawObjective=like(function(...a){const C=Array.isArray(ctx?.commands)?ctx.commands:null,n=C?C.length:0,out=base.apply(this,a);if(C)try{rest(C,n);}catch(x){fail(x);}return out;},base);}
  const R=window.__STORYWORLD_PERF_GROUPS_R266__;if(typeof R?.registerPropRenderer==='function')R.registerPropRenderer(paint);else{const base=drawProp;drawProp=like(function(p,...a){return paint(p)?undefined:base.call(this,p,...a);},base);}}
-if(typeof tick==='function'){const base=tick;tick=like(function(...a){const out=base.apply(this,a);try{if(!installed)install();step();}catch(e){fail(e);}return out;},base);}
-window.__STORYWORLD_BOSS_GIMMICK_R1640__=Object.freeze({revision:REV,RULE,on:f=>{if(typeof f==='function')heard.push(f);},open:e=>openOf(e,true),stagger:e=>openOf(e,false),nameLine:e=>nameLine(e),under,
+if(typeof tick==='function'){const base=tick;tick=like(function(...a){const out=base.apply(this,a);try{if(!installed)install();atRender();step();}catch(e){fail(e);}G(study,null);return out;},base);}
+window.__STORYWORLD_BOSS_GIMMICK_R1640__=Object.freeze({revision:REV,RULE,on:f=>{if(typeof f==='function')heard.push(f);},open:e=>openOf(e,true),stagger:e=>openOf(e,false),nameLine:e=>nameLine(e),nameLift:e=>lifts.get(e)?.k||0,under,
  /* 이 구역의 조작 안내(물건 이름표와 같은 말). 기믹을 쓰지 않는 방이면 null */how:id=>allowed()&&artOf(DATA().rowOf(room))&&DATA().HOW[id]||null,
  active:()=>act&&act.phase==='live'?{stage:act.stage,zone:act.room.id,label:name(act.row),verb:act.row.verb,left:act.left,progress:act.held/RULE.stand,until:act.until,spots:act.spots.map(s=>({x:s.x,y:s.y,hits:s.hits,need:s.need,done:s.broke!=null}))}:null,
  finish:()=>solve(false),giveUp,set:v=>{prefs.on=typeof v==='boolean'?v:v?.on!==false;if(!prefs.on)forget();try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return {...prefs};},

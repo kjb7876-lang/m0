@@ -108,7 +108,7 @@ function frameOf(e,m){const [cw,ch]=m.cell,[px,py]=m.pivot,vh=m.visibleHeight||1
  return {path:m.path,assetFrame:{sourceRect:[k*cw,0,cw,ch],pivot:[px,py],visibleHeight:vh},sourceAlphaCore:[k*cw,0,cw,ch],metricThreshold:16,sourcePixelsEdited:false,
   normalizedFullRectangleExtents:[-px/vh,-py/vh,(cw-px)/vh,(ch-py)/vh],r200Shade:m.id,flip:(()=>{const r444=window.__STORYWORLD_ENEMY_FACE_R444__?.left?.(e);return typeof r444==='boolean'?r444:!!(typeof player!=='undefined'&&player&&(player.x-player.y)<(e.x-e.y));})()};}
 function install(){const S=window.__STORYWORLD_STORY_COMBAT_R54__;if(!S||typeof S.frameFor!=='function')return false;if(S.__r200)return true;
- window.__STORYWORLD_STORY_COMBAT_R54__=Object.freeze({...S,__r200:true,frameFor(e,f){try{const m=prefs.on?recut(live(assign(e))):null;if(m){
+ window.__STORYWORLD_STORY_COMBAT_R54__=Object.freeze({...S,__r200:true,frameFor(e,f){try{let m=prefs.on?recut(live(assign(e))):null;/* R2291: 정리된 몹이면 색 변형이 대신 선다. R380 이 이름을 더 고른 뒤(그쪽이 assign 을 먼저 부른다)에 보도록 그릴 때만 묻는다 */if(m&&window.__STORYWORLD_MOB_ROSTER_R2291__?.see(e))m=null;if(m){
    if(typeof readyImage==='function'&&!readyImage(m.path)&&typeof ensureImages==='function')Promise.resolve(ensureImages([m.path])).catch(()=>{});
    stats.frames++;return frameOf(e,m);}}catch(err){fail(err);}return S.frameFor(e,f);}});return true;}
 let tries=0;(function arm(){let ok=false;try{ok=install();}catch(e){fail(e);}if(!ok&&++tries<80)setTimeout(arm,250);})();

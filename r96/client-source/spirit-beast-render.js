@@ -4,16 +4,18 @@
   if (window.SpiritBeastRender) return;
 
   // The sheet is four 256px actor cells above four authored contact cells.
+  // thin marks a sheet whose last contact cell is only a few loose shards: its burst holds the full cell longer.
+  // R1811b: art names a copy of the sheet whose dark body has a thin light rim (tools/r1811/rim.py).
   const looks = {
     phoenix:       { accent: '#f4a05d', size: 2.30, flying: true },
-    goshawk:       { accent: '#cfbea0', size: 2.10, flying: true },
-    drone:         { accent: '#79c9f1', size: 1.86 },
+    goshawk:       { accent: '#cfbea0', size: 2.10, flying: true, art: 'assets/r1811/goshawk-rim.webp' },
+    drone:         { accent: '#79c9f1', size: 1.86, art: 'assets/r1811/drone-rim.webp' },
     'dart-frog':   { accent: '#76dab6', size: 1.82 },
     lamb:          { accent: '#e6d9a9', size: 1.90 },
-    mammoth:       { accent: '#c29be7', size: 2.52 },
-    'clock-rabbit':{ accent: '#b5e4fb', size: 1.94 },
-    tiger:         { accent: '#f26080', size: 2.20 },
-    chameleon:     { accent: '#ab5267', size: 1.96 },
+    mammoth:       { accent: '#c29be7', size: 2.52, thin: true },
+    'clock-rabbit':{ accent: '#b5e4fb', size: 1.94, thin: true },
+    tiger:         { accent: '#f26080', size: 2.20, thin: true },
+    chameleon:     { accent: '#ab5267', size: 1.96, thin: true, art: 'assets/r1811/chameleon-rim.webp' },
     thunderbird:   { accent: '#ff695d', size: 2.32, flying: true }
   };
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -43,7 +45,7 @@
       sheets.set(id, cached);
       return cached.promise;
     }
-    const path = 'assets/spirit-beasts/' + id + '.webp';
+    const path = looks[id].art || 'assets/spirit-beasts/' + id + '.webp';
     const image = new Image();
     image.decoding = 'async';
     if (location.protocol !== 'file:') image.crossOrigin = 'anonymous';
@@ -186,7 +188,7 @@
     const unit = TILE * Math.SQRT2 * zoom;
     let cx = ground.x;
     let cy = ground.y;
-    let size, angle = 0, flip = false, frame, opacity = 1;
+    let size, angle = 0, flip = false, frame, opacity = 1, holes = null, covered = 0;
 
     if (impact) {
       // Keep the image-centre offset at contact; later enemy motion must not move an area hit.
@@ -199,6 +201,19 @@
       // R1369: first 0.1s of a hit <= 0.6, afterwards <= 0.3 over bodies.
       const cap = (Number.isFinite(cast.age) ? cast.age : u * .46) < .1 ? .6 : .3;
       opacity = Math.min(1, (1 - u) / .24) * Math.min(cap, clamp(.28 + .8 * hitLevel, .35, .85)) * (lite ? .93 : 1);
+      if (cast.finisher) {
+        // R1811b: an ordinary echo opens on its smallest spark, which spent the bright first 0.1s on almost nothing.
+        // The finisher opens on the full burst, never smaller than two bodies, and counts as a skill (R1475: at most
+        // the player's effect opacity). Bodies inside it stay readable: they get the R1369 overlap cap of 0.3 instead.
+        const age = Number.isFinite(cast.age) ? cast.age : u * .56;
+        frame = age < .03 ? 1 : age < (look.thin ? .42 : .24) ? 2 : 3;
+        size = Math.min(Math.max(size, actorHeight() * 2.1) * 1.1, Math.min(W, H) * .72);
+        const fade = Math.min(1, (1 - u) / .42) * (cast.stale ? .4 : 1), peak = Math.min(.66, hitLevel);
+        opacity = fade * peak * (age < .1 ? 1 : .9);
+        if (age >= .1 || cast.stale) holes = bodiesIn(cast, cx, cy, size, tower);
+        if (holes) covered = fade * Math.min(cast.stale ? .28 : .3, peak);
+        else if (tower) opacity = fade * (age < .1 ? peak : Math.min(.34, peak));
+      }
     } else {
       const toward = project(x + cast.dx, y + cast.dy);
       let vx = toward.x - ground.x;
@@ -265,7 +280,32 @@
     // The echoes a blink leaves behind go under the arriving body.
     if (!impact && cast.blink) paintBlink(cast, sheet, size, flip, unit, tower, reduced || lite);
     if (size <= 0 || (!tower && (cx < -size || cx > W + size || cy < -size || cy > H + size))) return;
-    const drawSprite = () => {
+    const art = () => ctx.drawImage(sheet.image, frame * 256, 256, 256, 256, cx - size / 2, cy - size / 2, size, size);
+    const drawSprite = holes ? () => {
+      ctx.save();
+      try {
+        // Outside the bodies, one cut per body so that two overlapping bodies never fill each other in.
+        for (const o of holes) {
+          ctx.beginPath();
+          ctx.rect(cx - size, cy - size, size * 2, size * 2);
+          oval(o);
+          ctx.clip('evenodd');
+        }
+        ctx.globalAlpha = opacity;
+        ctx.globalCompositeOperation = 'source-over';
+        art();
+      } finally { ctx.restore(); }
+      if (covered <= .01) return;
+      ctx.save();
+      try {
+        ctx.beginPath();
+        for (const o of holes) oval(o);
+        ctx.clip();
+        ctx.globalAlpha = covered;
+        ctx.globalCompositeOperation = 'source-over';
+        art();
+      } finally { ctx.restore(); }
+    } : () => {
       ctx.save();
       try {
         ctx.translate(cx, cy);
@@ -286,6 +326,28 @@
         x: impact ? state.contact.worldX : x, y: impact ? state.contact.worldY : y,
         sourcePath: sheet.path, groundAligned: false }, drawSprite);
     } else drawSprite();
+  }
+
+  // Ovals of the bodies a burst covers: the hero and the nearest enemies, at the size R1369 uses for its own body boxes.
+  function bodiesIn(cast, cx, cy, size, tower) {
+    if (tower || typeof ctx.clip !== 'function') return null;
+    const h = actorHeight(), found = [];
+    const add = (o, r) => {
+      if (!o || !(o.hp > 0)) return;
+      const q = project(o.x, o.y), tall = h * clamp((Number(r) || .42) / .42, 1, 3), y = q.y - tall * .5;
+      const away = Math.hypot(q.x - cx, y - cy);
+      if (away < size * .5 + tall * .25) found.push({ away, x: q.x, y, rx: tall * .27, ry: tall * .5 });
+    };
+    add(cast.owner, .42);
+    for (const e of cast.scene?.enemies || []) add(e, e.radius);
+    return found.length ? found.sort((a, b) => a.away - b.away).slice(0, 5) : null;
+  }
+  function oval(o) {
+    for (let i = 0; i < 16; i++) {
+      const a = i / 16 * Math.PI * 2, x = o.x + o.rx * Math.cos(a), y = o.y + o.ry * Math.sin(a);
+      if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y);
+    }
+    ctx.closePath();
   }
 
   function draw() {

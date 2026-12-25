@@ -1,0 +1,37 @@
+ok   실리는 차례가 이 검사와 같다
+ok   frameFor: 두 덧씌우기가 모두 걸려 있다
+ok   drawEnemy: 두 덧씌우기가 모두 걸려 있다
+ok   drawEffect: 두 덧씌우기가 모두 걸려 있다
+FAIL frameFor: 놀이 90초 뒤에도 같은 덧씌우기가 네 겹을 넘지 않는다 {"mob-attack-dots-r1065":61,"samong-boss-own-r1464":61}
+FAIL frameFor: 3초 때와 90초 때의 겹 수가 같다 [{"mob-attack-dots-r1065":5,"samong-boss-own-r1464":5},{"mob-attack-dots-r1065":61,"samong-boss-own-r1464":61}]
+FAIL drawEnemy: 놀이 90초 뒤에도 같은 덧씌우기가 네 겹을 넘지 않는다 {"boss72-motion-r1342":41,"boss-2d-consistency-r1337":41}
+FAIL drawEnemy: 3초 때와 90초 때의 겹 수가 같다 [{"boss72-motion-r1342":5,"boss-2d-consistency-r1337":5},{"boss72-motion-r1342":41,"boss-2d-consistency-r1337":41}]
+FAIL drawEffect: 놀이 90초 뒤에도 같은 덧씌우기가 네 겹을 넘지 않는다 {"boss-fx-vis-r1192":31,"samong-boss-own-r1464":1,"fx-alpha-rules-r1369":31}
+FAIL drawEffect: 3초 때와 90초 때의 겹 수가 같다 [{"boss-fx-vis-r1192":7,"samong-boss-own-r1464":1,"fx-alpha-rules-r1369":7},{"boss-fx-vis-r1192":31,"samong-boss-own-r1464":1,"fx-alpha-rules-r1369":31}]
+ok   frameFor: 맨 바깥은 samong-boss-own-r1464, 바로 안쪽은 mob-attack-dots-r1065
+ok   drawEnemy: 맨 바깥은 boss-2d-consistency-r1337, 바로 안쪽은 boss72-motion-r1342
+ok   drawEffect: 맨 바깥은 fx-alpha-rules-r1369, 바로 안쪽은 boss-fx-vis-r1192
+FAIL frameFor: 2초부터 30초까지 맨 바깥이 한 번도 안 바뀐다 ["mob-attack-dots-r1065","samong-boss-own-r1464"]
+ok   drawEnemy: 2초부터 30초까지 맨 바깥이 한 번도 안 바뀐다
+FAIL drawEffect: 2초부터 30초까지 맨 바깥이 한 번도 안 바뀐다 ["fx-alpha-rules-r1369","boss-fx-vis-r1192"]
+ok   frameFor: 1번째로 밀려나도 1.5초 안에 바깥을 되찾는다 (표식 없는 덧씌우기)
+ok   drawEnemy: 1번째로 밀려나도 1.5초 안에 바깥을 되찾는다 (표식 없는 덧씌우기)
+ok   drawEffect: 1번째로 밀려나도 1.5초 안에 바깥을 되찾는다 (표식 없는 덧씌우기)
+FAIL frameFor: 12번째로 밀려나도 1.5초 안에 바깥을 되찾는다 (표식 없는 덧씌우기) ["mob-attack-dots-r1065","samong-boss-own-r1464","late34","late31"]
+ok   drawEnemy: 12번째로 밀려나도 1.5초 안에 바깥을 되찾는다 (표식 없는 덧씌우기)
+ok   drawEffect: 12번째로 밀려나도 1.5초 안에 바깥을 되찾는다 (표식 없는 덧씌우기)
+FAIL frameFor: 열두 번 밀려난 뒤 겹 수는 밀려난 수를 크게 넘지 않는다 (표식 없는 덧씌우기) {"mob-attack-dots-r1065":31,"samong-boss-own-r1464":42,"late1":1,"late4":1,"late7":1,"late10":1,"late13":1,"late16":1,"late19":1,"late22":1,"late25":1,"late28":1,"late31":1,"late34":1}
+FAIL drawEnemy: 열두 번 밀려난 뒤 겹 수는 밀려난 수를 크게 넘지 않는다 (표식 없는 덧씌우기) {"boss72-motion-r1342":31,"boss-2d-consistency-r1337":31,"late2":1,"late5":1,"late8":1,"late11":1,"late14":1,"late17":1,"late20":1,"late23":1,"late26":1,"late29":1,"late32":1,"late35":1}
+FAIL drawEffect: 열두 번 밀려난 뒤 겹 수는 밀려난 수를 크게 넘지 않는다 (표식 없는 덧씌우기) {"boss-fx-vis-r1192":31,"samong-boss-own-r1464":1,"fx-alpha-rules-r1369":35,"late3":1,"late6":1,"late9":1,"late12":1,"late15":1,"late18":1,"late21":1,"late24":1,"late27":1,"late30":1,"late33":1,"late36":1}
+ok   frameFor: 1번째로 밀려나도 1.5초 안에 바깥을 되찾는다 (안쪽 표식을 옮겨 적는 덧씌우기)
+ok   drawEnemy: 1번째로 밀려나도 1.5초 안에 바깥을 되찾는다 (안쪽 표식을 옮겨 적는 덧씌우기)
+FAIL frameFor: 12번째로 밀려나도 1.5초 안에 바깥을 되찾는다 (안쪽 표식을 옮겨 적는 덧씌우기) ["mob-attack-dots-r1065","samong-boss-own-r1464","late34","late31"]
+ok   drawEnemy: 12번째로 밀려나도 1.5초 안에 바깥을 되찾는다 (안쪽 표식을 옮겨 적는 덧씌우기)
+FAIL frameFor: 열두 번 밀려난 뒤 겹 수는 밀려난 수를 크게 넘지 않는다 (안쪽 표식을 옮겨 적는 덧씌우기) {"mob-attack-dots-r1065":31,"samong-boss-own-r1464":42,"late1":1,"late4":1,"late7":1,"late10":1,"late13":1,"late16":1,"late19":1,"late22":1,"late25":1,"late28":1,"late31":1,"late34":1}
+FAIL drawEnemy: 열두 번 밀려난 뒤 겹 수는 밀려난 수를 크게 넘지 않는다 (안쪽 표식을 옮겨 적는 덧씌우기) {"boss72-motion-r1342":31,"boss-2d-consistency-r1337":31,"late2":1,"late5":1,"late8":1,"late11":1,"late14":1,"late17":1,"late20":1,"late23":1,"late26":1,"late29":1,"late32":1,"late35":1}
+FAIL drawEffect: 열두 번 밀려난 뒤 겹 수는 밀려난 수를 크게 넘지 않는다 (안쪽 표식을 옮겨 적는 덧씌우기) {"boss-fx-vis-r1192":31,"samong-boss-own-r1464":1,"fx-alpha-rules-r1369":31,"late3":1,"late6":1,"late9":1,"late12":1,"late15":1,"late18":1,"late21":1,"late24":1,"late27":1,"late30":1,"late33":1,"late36":1}
+ok   이펙트 명령에 종류·나이 표가 붙는다(R1369)
+ok   먹 번짐 타격의 밝기는 한 번만 올린다(R1192)
+ok   몹 그리기는 안쪽 값을 그대로 돌려준다
+ok   해당 없는 몹의 칸은 받은 그대로
+FAIL 20/36

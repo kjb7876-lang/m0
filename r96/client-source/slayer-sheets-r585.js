@@ -151,9 +151,9 @@ if(typeof drawEffect==='function'){const base=drawEffect;drawEffect=function(e,.
 if(typeof drawHero==='function'){const base=drawHero;drawHero=function(...a){hook();
  try{if(on&&isHero()){
    if(egoActive()&&ready('f')){const {x,y,H}=heroFoot(),d=H*256/150*1.3;sheet('slayer-ego-loop',frameAt('slayer-ego-loop',T()-egoT0),x,y,d,d,{alpha:.95,wx:player.x,wy:player.y});}
-   const R=rState();if(R&&!R.waves&&crossAt&&ready('r')&&R.age<=META['slayer-r-cross'].frames/META['slayer-r-cross'].fps)drawCross(crossesOf(crossAt.x,crossAt.y)[0],R.age);/* 큰 십자가는 몸 뒤 */
+   const R=rState(),clone=!!window.__STORYWORLD_CLONE_R767__?.busy?.();/* R1789: 분신 몸에는 십자가를 또 그리지 않는다 */if(!clone&&R&&!R.waves&&crossAt&&ready('r')&&R.age<=META['slayer-r-cross'].frames/META['slayer-r-cross'].fps)drawCross(crossesOf(crossAt.x,crossAt.y)[0],R.age);/* 큰 십자가는 몸 뒤 */
    if(!R)crossAt=null;
-   drawWCross();}}catch(e){fail(e);}
+   if(!clone)drawWCross();}}catch(e){fail(e);}
  return base.apply(this,a);};}
 if(typeof tick==='function'){const base=tick;tick=function(...a){const r=base.apply(this,a);try{request();if(on&&isHero()){const R=rState();if(R&&!crossAt&&R.age<.05)crossAt={x:player.x,y:player.y};}}catch(e){fail(e);}return r;};}
 // R 시작 자리: R425 는 시전 순간 영웅 자리에 십자가를 세운다 → fx 신호(r warning)에서 기억해 두면 첫 장면부터 큰 십자가를 몸 뒤에 그릴 수 있다

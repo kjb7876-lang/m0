@@ -18,7 +18,7 @@
 //  끄기: localStorage['storyworld.r348.hwandoW']='{"on":false}' (예전 연출로)
 (()=>{'use strict';
 if(window.__STORYWORLD_HWANDO_W_CROSS_R348__)return;
-const REV='R348-hwando-w-cross-5',KEY='storyworld.r348.hwandoW';
+const REV='R348-hwando-w-cross-6',KEY='storyworld.r348.hwandoW';
 let on=true;try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.on===false)on=false;}catch(_){}
 const CFG=Object.freeze({clones:7,fill:true,ringWorld:3.15,ringCell:115/384*10/* R292 띠 칸 반지름(px)/칸 → 화면 칸 수 */,cloneScreen:1.42,maxWorld:7.5,enemyScreen:2.7,
  crossLife:.5,cloneIn:.2,hold:.7,slashLife:.42,splash:1.5,mult:1.25*.45,offset:.85});
@@ -101,7 +101,8 @@ function drawClone(c,s,age){const S=SP(),b=c.body,q=project(s.x,s.y),h=H(),u=uni
    if(typeof ctx.scope==='function')ctx.scope({id:'r348:'+c.id+':'+s.i,kind:'effect',x:s.x,y:s.y,r348:true},run);else run();stats.draws++;}catch(e){fail(e);}finally{ctx.restore();}}
  if(S&&tSl>=0&&tSl<CFG.slashLife){const arm=CFG.splash*u*.95;crossSlash(S,q.x,q.y-h*.45,arm,tSl,CFG.slashLife,h*.36);}}
 function drawCast(c){const S=SP();if(!S)return;const age=T()-c.t0,q=project(c.x,c.y),h=H();
- if(age<CFG.crossLife+.06)crossSlash(S,q.x,q.y-h*.3,CFG.ringCell*unit()*.97,age,CFG.crossLife,h*.55);
+ if(age<CFG.crossLife+.06){const cm=typeof ctx==='object'&&Array.isArray(ctx?.commands)?ctx.commands:null,k0=cm?cm.length:0;crossSlash(S,q.x,q.y-h*.3,CFG.ringCell*unit()*.97,age,CFG.crossLife,h*.55);
+  if(cm)for(let i=k0;i<cm.length;i++)if(cm[i])cm[i].r1034Main=true;}/* R2062: 영웅 자리 십자가와 교차점의 별(분신 것과 가리는 표지, R1034 와 같은 이름). R1336 이 3D EGO 몸 뒤로 보낸다 */
  for(const s of c.clones)drawClone(c,s,age);}
 const total=()=>CFG.cloneIn+CFG.hold+CFG.slashLife+.05;
 const SENT={type:'r348-hwando-w',x:0,y:0,age:0,life:Infinity,r348Sentinel:true};

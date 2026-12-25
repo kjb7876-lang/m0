@@ -15,7 +15,7 @@ for(const m of src620.matchAll(/'(assets\/[^']+)':\{w:(\d+),h:(\d+)(?:,cells:\[[
 ok(pairs.length>=10,'R620 시트 목록 읽기 '+pairs.length);
 const D=(()=>{const sb={window:{}};sb.window=sb;vm.createContext(sb);vm.runInContext(read('sin-boss-art-r463-data.js'),sb);return sb.__STORYWORLD_SIN_BOSS_ART_R463_DATA__;})();
 let covered=0;
-for(const [id,d] of Object.entries(D)){if(id.startsWith('b06'))continue;const sb=load(d.zone),A=sb.__STORYWORLD_SIN_BOSS_ART_R463__;
+for(const [id,d] of Object.entries(D)){const sb=load(d.zone),A=sb.__STORYWORLD_SIN_BOSS_ART_R463__;
  for(const p of pairs){if(!(p.still in d.vis))continue;const base=A.sizeLock({nativeId:id},{sourcePath:'http://127.0.0.1/m0/'+p.still,sourceRect:[0,0,p.w,p.h]},1);ok(!!base,`${id} 원본 잠금 ${p.still}`);
   for(const sh of [p.idle,p.hit].filter(Boolean)){covered++;const L=A.sizeLock({nativeId:id},{sourcePath:'http://127.0.0.1/m0/'+sh,sourceRect:[p.w*2,0,p.w,p.h]},1);
    ok(!!L,`${id} 시트도 잠금 ${sh}`);if(!L||!base)continue;ok(Math.abs(L.band[0]-base.band[0])<1e-9,`${id} 같은 띠 ${sh}`);

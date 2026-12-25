@@ -59,7 +59,13 @@ function flags(){try{const c=document.body?.classList;if(!c)return;c.toggle('r10
 // ③ 폰 아래 단추: 기존 단추에 이름표를 달고 영웅 단추를 하나 붙인다 ---------------------------------
 const TAGS={'회피':'blink','기술':'special','EGO':'ego'};
 const heroId=()=>G(()=>player.hero,'hwando');
-const portrait=id=>{const p='assets/r108/heroes/'+id+'.webp';try{return typeof urlFor==='function'?urlFor(p):p;}catch(_){return p;}};
+// R2065: EGO·페르소나는 환도·라우렌 틀(player.hero)을 쓰지만 다른 인물이다 → 단추의 얼굴과 기술 창의 이름·패시브·Q 이름은 제 것으로(둘의 글은 각 영웅 모듈의 소개 글 그대로)
+const FORM=Object.freeze({ego:{base:'hwando',field:'egoSovereignR1046',face:'assets/r1046/ego-portrait.webp',say:()=>window.__STORYWORLD_EGO_SOVEREIGN_R1046__?.data?.profile},
+ persona:{base:'lauren',field:'personaHeroR1113',face:'assets/r1174/persona-bust.webp',say:()=>window.__STORYWORLD_PERSONA_HERO_R1113__?.profile}});
+const formId=()=>{const h=heroId();for(const k of Object.keys(FORM))if(FORM[k].base===h&&G(()=>player[FORM[k].field]===true,false))return k;return h;};
+const heroSheet=()=>{const H=G(()=>HEROES[heroId()],null)||{},f=formId(),p=G(()=>FORM[f]?.say?.(),null);
+ return p?{...H,name:p.title||p.name||H.name,passive:p.passive||H.passive,special:String(p.special||'').split(/[(—]/)[0].trim()||H.special}:H;};
+const portrait=id=>{const p=FORM[id]?.face||'assets/r108/heroes/'+id+'.webp';try{return typeof urlFor==='function'?urlFor(p):p;}catch(_){return p;}};
 // 무한 생존에서는 '영웅 배치'(R720, PC 의 I 키·위쪽 '배치' 단추와 같은 창), 그 밖의 모드에서는 영웅 선택창(R263)
 const placeMode=()=>{try{return survival()&&!!window.__STORYWORLD_HERO_DEFENSE_R720__?.enabled?.();}catch(_){return false;}};
 function openHero(){try{if(placeMode()){const D=window.__STORYWORLD_HERO_DEFENSE_R720__;if(D.open()){stats.placeOpen++;return true;}stats.heroBlocked++;if(typeof toast==='function')toast('지금은 영웅 배치 창을 열 수 없습니다.',2);return false;}
@@ -72,7 +78,7 @@ function buttons(){try{const box=$('touchActionsR100');if(!box)return false;
   h.onclick=ev=>{try{ev?.preventDefault?.();ev?.stopPropagation?.();}catch(_){}openHero();};stats.heroBtn++;}
  if(h.parentNode!==box||box.lastElementChild!==h)box.appendChild(h);
  const pm=placeMode(),lab=pm?'배치':'영웅',sp=h.querySelector('span');if(sp&&sp.textContent!==lab){sp.textContent=lab;h.setAttribute('aria-label',pm?'영웅 배치':'영웅');h.title=pm?'영웅 배치 창 열기 (I)':'영웅 선택창 열기';}
- const img=h.querySelector('img'),id=heroId();if(img&&img.dataset.hero!==id){img.dataset.hero=id;img.src=portrait(id);}
+ const img=h.querySelector('img'),id=formId();if(img&&img.dataset.hero!==id){img.dataset.hero=id;img.src=portrait(id);}
  return true;}catch(e){fail(e);return false;}}
 // ③ 자동 발동(폰): 기술(Q)·EGO(F). 엔진 함수를 그대로 부른다(조건이 안 맞으면 엔진이 그냥 돌아간다) --------
 const AUTO_RANGE=8;
@@ -87,7 +93,7 @@ function autoTick(){try{if(!on||!P.autoSkills||!mobile()||cinema()||!playing())r
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;};
 // 엔진 반자동(Space) 값 — rows() 안에는 같은 이름의 지역 변수가 있어 밖에서 읽는다
 const engineAuto=()=>{try{return typeof auto==='undefined'?null:auto===true;}catch(_){return null;}};
-function rows(){const id=heroId(),H=G(()=>HEROES[id],null)||{},mob=mobile(),auto=on&&P.autoSkills&&mob;
+function rows(){const H=heroSheet(),mob=mobile(),auto=on&&P.autoSkills&&mob;
  const r705=G(()=>!!window.__STORYWORLD_SEMI_AUTO_R705__?.enabled?.(),false);
  // R1118: 반자동이 켜졌는지는 엔진 auto(Space) 로 본다(R705 는 '반자동에서 스스로 걷지 않기' 설정). 엔진 값이 없을 때만 예전처럼 R705 로 본다.
  const engAuto=engineAuto(),guideOn=G(()=>typeof guide!=='undefined'&&guide===true,false);
@@ -111,7 +117,7 @@ function upgrades(){try{const U=G(()=>UPGRADES,[])||[],have=G(()=>player.upgrade
  return U.map(u=>({name:u.name,lv:+(have[key(u)]||0),max:u.max})).filter(x=>x.lv>0);}catch(e){fail(e);return [];}}
 function skills(){try{let s=$('r1021Skills');if(!s){s=el('section');s.id='r1021Skills';}
  while(s.firstChild)s.removeChild(s.firstChild);
- const id=heroId(),H=G(()=>HEROES[id],null)||{};
+ const id=heroId(),H=heroSheet();
  s.appendChild(el('h3',null,'지금 적용 중인 기술'));
  const who=el('div','who');who.appendChild(el('b',null,H.name||id));who.appendChild(el('span',null,' · '+(H.resource||'')+(survival()?' · 무한 생존':'')));s.appendChild(who);
  const ul=el('ul');for(const[k,v,m,a]of rows()){const li=el('li');li.appendChild(el('span','k',k));li.appendChild(el('span','v',v));li.appendChild(el('span','m'+(a?'':' hand'),m));ul.appendChild(li);}s.appendChild(ul);

@@ -145,8 +145,8 @@ function bindAttack(m){
  if(!bound){bound={...m,attackSheet:'assets/sw0014/'+m.id+'-attack.webp'};boundAttacks.set(m,bound);}
  return bound;
 }
-function assign(e){if(!prefs.on||!idx||!e)return null;const k=curLayer()+'|'+zoneOf()+'|'+artMode()+'|'+heroOf();if(e.r380Checked===k)return bindAttack(e.r380Mob?idx.mobs.find(m=>m.id===e.r380Mob)||null:null);
- if(e.samongR103&&!e.r200Checked&&!shadeFirst(e))return null;e.r380Checked=k;const m=match(e);e.r380Mob=m?.id||null;if(m){stats.assigned++;renameOf(e,m);}return bindAttack(m);}
+function assign(e){if(!prefs.on||!idx||!e||e.r2291&&window.__STORYWORLD_MOB_ROSTER_R2291__?.active(e))return null;const k=curLayer()+'|'+zoneOf()+'|'+artMode()+'|'+heroOf();if(e.r380Checked===k)return bindAttack(e.r380Mob?idx.mobs.find(m=>m.id===e.r380Mob)||null:null);
+ if(e.samongR103&&!e.r200Checked&&!shadeFirst(e))return null;e.r380Checked=k;const m=match(e);e.r380Mob=m?.id||null;if(m){stats.assigned++;renameOf(e,m);}/* R2291: R200·R380 이 이름을 다 고른 뒤 정리된 몹이면 색 변형이 대신 선다 */if(window.__STORYWORLD_MOB_ROSTER_R2291__?.see(e))return null;return bindAttack(m);}
 function progress(e){const sh=e.attack.shape154||e.combatProfile?.attackShape||{},tot=Math.max(.2,(e.attack.castWindup150??sh.windup??.45)+(sh.active??.15)+(sh.recovery??.35));return Math.min(.999,Math.max(0,e.attack.elapsed/tot));}
 function cellFor(e,m,phase){
  const attacks=m.attack;

@@ -12,6 +12,7 @@
 //  ⑧ 끄기(localStorage storyworld.r1435.mobUniform {"on":false}) → 예전처럼 서 있는 동안 따라 출렁인다(되돌리기 길).
 //  ⑨ 연결: 배율표 스크립트 태그 순서·검증 목록·CI 줄·실제 표 규격.
 //  ⑪ 다리형(표 float 없음) 새 그림 몹은 엔진 옛 그림이 떠 있어도 땅에 선다. 부유형은 그대로.
+//  ⑭ (R1829) 움직이지 않는 탑형 적(e.r170Tower: 일곱 기둥의 검은 소환 기둥 등)은 지역 일반 몹 키로 세지 않는다. 사람 키의 세 배인 기둥만 먼저 재지면 그 지역 보스가 두세 배로 커지던 것.
 //  ⑩ 굳힌 기준은 기기에 적어 둔다 → 다음 판에는 처음 만나 쫓아오기만 하는 몹도 바로 제 크기(처음 설 때 튀지 않음). 낡은 값·깨진 값은 버린다.
 'use strict';const fs=require('fs'),path=require('path'),vm=require('vm');
 const R=path.join(__dirname,'../..');let n=0,fail=0;const ok=(c,m)=>{if(!c){fail++;console.log('FAIL',m);}else n++;};const rd=p=>fs.readFileSync(path.join(R,p),'utf8');
@@ -205,4 +206,23 @@ const T=()=>({'tm@dist01':full('tm','재 나방'),'bg@dist01':full('bg','큰 나
  ok(fk('atk_side')[0]<.9&&fk('atk_side')[1]<.9&&fk('atk_down')[0]<.85&&fk('atk_up')[0]<.95,'⑬ 발록 공격 준비 칸(옆 0·1, 아래 0, 위 0)을 줄임 '+JSON.stringify([fk('atk_side'),fk('atk_down'),fk('atk_up')]));
  let bad=0,nf=0;for(const [key,D] of Object.entries(E))for(const [k,S] of Object.entries(D.sheets||{}))if(S.fk){nf++;if(!Array.isArray(S.fk)||S.fk.length>S.n||!(K.frames[key]&&K.frames[key][k])||S.fk.some(v=>v!=null&&!(v>=.7&&v<=.97)))bad++;}
  ok(nf>=3&&!bad,'⑬ 칸 배율은 표에 적힌 시트에만, 0.7~0.97 (시트 '+nf+', bad '+bad+')');ok(!B.sheets.walk_side.fk&&!B.sheets.walk_down.fk&&!E['dist06-boss@dist06'].sheets.atk_side.fk,'⑬ 걷기·다른 판(문 앞 발록) 시트는 그대로');}
+// ───── R1829(2026-12-24 전령의 그림자 3D 를 게임에서 재다가 찾음): dist05 는 기둥만 먼저 보이면 지역 값이 2.22 대신 6.32 로 적혀 중간보스가 2.8배로 커졌다 ─────
+{const TB=()=>({'tm@dist01':full('tm','재 나방'),'mb@dist01':full('mb','중간 문지기')});const visOf=(c,e,id,sec=1)=>{const L=many(c,e,stand,sec,k=>isNew(k,id));return L.length?L[L.length-1].r1377Vis:NaN;};const Hq=k=>Math.abs(k.points[3][1]-k.points[0][1]);
+ const tower=(i=0,o={})=>mob('pillar','검은 소환 기둥',{x:8+i,y:8,speed:0,__big:3.2,r170Tower:{art:'x',h:252},r446Pillar:i,...o}),KEY='storyworld.r1435.zoneN';
+ const normal=c=>{const N=[1,2].map(i=>mob('tm','재 나방 '+i,{x:3+i,y:4}));for(let i=0;i<40;i++)for(const e of N)draw(c,e,stand,i%2?0:1/30);return N;};
+ // 기준: 기둥이 없는 지역의 중간보스
+ const want=(()=>{const c=world({table:TB()}),N=normal(c);many(c,N[0],stand,1.5);const vn=visOf(c,N[0],'tm'),b=mob('mb','중간 문지기',{midboss:true});many(c,b,stand,2.5);return {vn,v:visOf(c,b,'mb')};})();ok(Math.abs(want.v/want.vn/1.365-1)<=.02,'⑭ 기준: 기둥 없는 지역 중간보스 '+(want.v/want.vn).toFixed(3)+'배');
+ {// 기둥만 먼저 잰 판: 지역 값을 적지 않고, 보스는 일반 몹을 못 본 것과 같다(그대로)
+  const store={},c=world({table:TB(),store}),P=[0,1,2].map(i=>tower(i));for(const p of P)many(c,p,stand,1.5);ok(!store[KEY]||!/dist01/.test(store[KEY]),'⑭ 기둥만 보고는 지역 값을 적지 않음 '+(store[KEY]||'없음'));
+  const b=mob('zz','이름 없는 보스',{boss:true,__big:1.2});many(c,b,stand,2);ok(Math.abs(Hq(many(c,b,stand,.3).pop())/120-1)<=.001,'⑭ 기둥만 본 지역의 보스는 그대로');
+  // 그 뒤 일반 몹을 보면 바로 그 키가 기준
+  const N=normal(c);many(c,N[0],stand,1.5);const m=mob('mb','중간 문지기',{midboss:true});many(c,m,stand,2.5);ok(Math.abs(visOf(c,m,'mb')/want.v-1)<=.012,'⑭ 기둥 다음에 일반 몹: 기준과 같은 크기 '+(visOf(c,m,'mb')/want.v).toFixed(3));}
+ {// 일반 몹 한 종류 + 기둥: 둘의 가운데 값(두 배)으로 올라가지 않는다
+  const store={},c=world({table:TB(),store}),N=normal(c);many(c,N[0],stand,1.5);const z0=JSON.parse(store[KEY]).z.dist01;for(const i of [0,1])many(c,tower(i),stand,1.5);ok(JSON.parse(store[KEY]).z.dist01===z0,'⑭ 일반 몹 한 종류에 기둥이 더해져도 지역 값 그대로 '+z0+' → '+JSON.parse(store[KEY]).z.dist01);
+  const m=mob('mb','중간 문지기',{midboss:true});many(c,m,stand,2.5);ok(Math.abs(visOf(c,m,'mb')/want.v-1)<=.012,'⑭ 중간보스 크기도 그대로 '+(visOf(c,m,'mb')/want.v).toFixed(3));}
+ {// 지난 판에 적어 둔 값이 있을 때 기둥을 먼저 봐도 바뀌지 않는다 / 기둥 그림 자체는 손대지 않는다
+  const store={[KEY]:'{"v":1,"z":{"dist01":75}}'},c=world({table:TB(),store}),p=tower();many(c,p,stand,2);ok(JSON.parse(store[KEY]).z.dist01===75,'⑭ 적어 둔 지역 값이 기둥 때문에 바뀌지 않음 '+store[KEY]);
+  ok(Math.abs(Hq(draw(c,p,stand))/320-1)<=.001,'⑭ 기둥 그림 크기는 그대로');ok(c.__STORYWORLD_MOB_DIR_ART_R1377__.wants35(tower(5))===false,'⑭ 기둥은 재는 단계에 들지 않음');
+  // 회귀: 탑이 아닌 키 큰 몹(속도 0 이어도)은 예전처럼 센다
+  const q=mob('big','키 큰 몹',{speed:0,__big:3.2,x:9,y:9});many(c,q,stand,2);ok(Math.abs(JSON.parse(store[KEY]).z.dist01/21.9-1)<.05,'⑭ 탑이 아닌 큰 몹은 예전처럼 셈(75 → 약 21.9) '+store[KEY]);}}
 console.log(fail?`R1435 CPU FAIL ${fail} (ok ${n})`:`R1435 CPU PASS ${n}`);process.exit(fail?1:0);

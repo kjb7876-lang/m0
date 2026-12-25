@@ -1,0 +1,11 @@
+PASS 실행본이 원본과 같다
+PASS 기록 창이 열린다
+PASS '다음' 단추를 누르면 에필로그 장면이 나온다
+PASS 에필로그가 끝나면 한 번만 다음으로 넘어간다
+FAIL Escape(closePanel)로 닫아도 에필로그 장면이 나온다 {"modal":false,"scene":null,"after":0}
+FAIL Escape(closePanel): 끝나면 한 번만 넘어간다 {"modal":false,"scene":null,"after":0}
+FAIL 뒤로 가기(closePanel(true))로 닫아도 에필로그 장면이 나온다 {"modal":false,"scene":null,"after":0}
+FAIL 뒤로 가기(closePanel(true)): 끝나면 한 번만 넘어간다 {"modal":false,"scene":null,"after":0}
+FAIL 그 뒤의 메뉴 닫기는 그대로(에필로그가 다시 안 나온다) {"modal":false,"scene":null,"after":0}
+FAIL 기록 창이 다른 창으로 바뀐 뒤 닫아도 에필로그를 잃지 않는다 {"modal":false,"scene":null,"after":0}
+R2165 CPU: 6 FAIL
