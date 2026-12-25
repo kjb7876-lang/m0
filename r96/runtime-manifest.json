@@ -41960,12 +41960,12 @@
     {
       "path": "assets/r2066/index.json",
       "bytes": 2284,
-      "sha256": "deae3c9b2871836df2c6e79379b04d81d302683254fafbec47123e05f403591b"
+      "sha256": "9cffee1810710799cdf9f5cafa7c1b245179dbca6e7f95bc2eb3f5c1a7f9151a"
     },
     {
       "path": "assets/r2066/ink.woff2",
-      "bytes": 97272,
-      "sha256": "edf156b296dd6d54169d880ecb3c0dd02a1d1f0eb9ff8fc98714229811378fcd"
+      "bytes": 99592,
+      "sha256": "7a423a52909a071c406c39e8e833121b5417bf73feec2b40a6e0dafaa3026062"
     },
     {
       "path": "assets/r2066/logo.webp",
@@ -93089,8 +93089,8 @@
     },
     {
       "path": "boss-stage-r1641.js",
-      "bytes": 25884,
-      "sha256": "10d497989971933f79be4680ff5aa3af3b1210275b63c834e93bf1c5d85109da"
+      "bytes": 30813,
+      "sha256": "3cf3baf3b72c85c7b20f5e6db3517c9b21d58424d9806a81e9bd439227c0475c"
     },
     {
       "path": "boss-unique-r1358.js",
@@ -94294,8 +94294,8 @@
     },
     {
       "path": "first-hud-r2069.js",
-      "bytes": 28192,
-      "sha256": "5705cac5e86f03bc656d90de62c0beccbc8554d611249a238fb19e7bbc41e215"
+      "bytes": 28282,
+      "sha256": "c70f4cff0fdfa515a4ca9d8e15ad0d26d5673f285a3ed123e9e7590198bfffd1"
     },
     {
       "path": "first-sound-r2073.js",
@@ -97199,7 +97199,7 @@
     }
   ],
   "fileCount": 19439,
-  "totalBytes": 2648477677,
+  "totalBytes": 2648485016,
   "webHTMLSha256": "23cc74568b64a86b70f0193a4ce315cbff23266199585f5779df923903b5a1e2",
   "largest": [
     {
