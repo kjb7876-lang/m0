@@ -34,6 +34,8 @@ await part('① 그리는 자리',()=>{
   r=walk(make(layers),E(),[[1.5,1.5,2]]);ok(r.jump===0&&r.froze===0&&r.lag<.03,t('내내 똑바로 걷기'),r);
   // 서서 기술을 쓰는 동안 맞아 0.01~0.03칸씩 앞뒤로 밀린 뒤 걷기 시작(숨이 끊긴 전령의 그림자 실측): 자잘한 밀림은 떨림이 아니다
   r=walk(make(layers),E(),[[0,0,.4],[.3,0,.1,true],[-.3,0,.1],[.3,0,.1,true],[-.3,0,.1],[-1.77,0,1.2]]);ok(r.jump===0&&r.froze<=1&&r.lag<.12,t('자잘하게 밀린 뒤 걷기 시작(1.77칸)'),r);
+  // 걷는 중 0.7초마다 맞아 0.13초 동안 그림이 뒤로 0.15칸 밀리는 몸(핏빛 수호로 추격자·적 지휘 기체 실측): 맞지 않는 동안에는 제자리를 그대로 그린다
+  for(const push of [.15,.3]){const w=make(layers),e=E();let lag=0,froze=0,p=null;for(let i=0;i<240;i++){w.time+=dt;e.x+=1.77*dt;const h=i%42<8,x=e.x;e.hitTimer=h?.1:0;if(h)e.x-=push*(1-(i%42)/8);w.drawEnemy(e);e.x=x;if(!h){lag=Math.max(lag,Math.abs(w.drawn[0]-x));if(p!==null&&w.drawn[0]-p<1.77*dt*.25)froze++;p=w.drawn[0];}else p=null;}ok(lag<.05&&froze===0,t('걷는 중 맞아 '+push+'칸 밀려 그려진 뒤에도 묶이지 않는다'),{lag,froze});}
   // 회귀: 막혀서 0.15초마다 앞뒤로 0.3칸씩 떠는 몹은 화면에서 덜 흔들린다
   const w=make(layers),e=E();let lo=9,hi=-9,x=0;for(let i=0;i<240;i++){w.time+=dt;x=Math.floor(i/9)%2?.3:0;e.x=5+x;w.drawEnemy(e);if(i>90){lo=Math.min(lo,w.drawn[0]);hi=Math.max(hi,w.drawn[0]);}}ok(hi-lo<.2,t('제자리 떨림은 계속 줄인다(0.3칸 → 0.2칸 아래)'),hi-lo);
   const q=make(layers),f=E();q.drawEnemy(f);q.time+=dt;f.x+=5;q.drawEnemy(f);ok(q.drawn[0]===f.x,t('순간 이동은 바로 따라간다'));}});

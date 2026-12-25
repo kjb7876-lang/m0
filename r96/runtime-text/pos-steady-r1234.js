@@ -22,7 +22,7 @@ function steady(s,t,x,y,hit){
  const B=s.buf,L0=B.length?B[B.length-1]:null;
  if(L0&&(Math.hypot(x-L0[1],y-L0[2])>JUMP||t<L0[0])){B.length=0;s.w=0;stats.resets++;}
  const dt=s.lt>=0&&t>s.lt?Math.min(.25,t-s.lt):0;
- if(!B.length||t>B[B.length-1][0])B.push([t,x,y]);else{B[B.length-1][1]=x;B[B.length-1][2]=y;}
+ if(hit&&B.length);/* R2380: 맞는 동안은 그림이 밀려 있으므로 걸음 기록에 넣지 않는다 */else if(!B.length||t>B[B.length-1][0])B.push([t,x,y]);else{B[B.length-1][1]=x;B[B.length-1][2]=y;}
  while(B.length>2&&B[0][0]<t-WIN)B.shift();
  // 목표 자리 = 창 안 걸음의 직선 맞춤(시간에 대한 최소제곱)을 지금 시각에서 읽은 값: 제자리 오감 → 평균 자리, 계단·곧은 걸음 → 진행 선 위(늦지 않음).
  let len=0,st=0,sx=0,sy=0,stt=0,stx=0,sty=0;const n=B.length,t0=B[0][0];
