@@ -54,7 +54,7 @@ function bossTick(){const t=T(),r=R();if(!r||!active())return;
  for(const e of r.enemies||[]){if(!major(e)||!alive(e))continue;const s=rec(e),v=Number(e.storyPatternCooldownUntil5)||0;
   if(v>s.pat+1e-6&&v>t){e.storyPatternCooldownUntil5=stretch(v,TUNE.boss,t);stats.patterns++;}s.pat=Number(e.storyPatternCooldownUntil5)||0;
   const o=s.open;if(!o)continue;if(t>o.until||t<o.at-TUNE.openWait-1){s.open=null;continue;}
-  if(t>=o.at&&!busy(e)){e.rest=TUNE.open;e.moving=false;e.r1640Quiet=Math.max(+e.r1640Quiet||0,t+TUNE.open);s.open=null;s.last=t;stats.opens++;}}
+  if(t>=o.at&&!busy(e)){e.rest=TUNE.open;e.r2360Open=t+TUNE.open;/* 지친 자세(R620) */e.moving=false;e.r1640Quiet=Math.max(+e.r1640Quiet||0,t+TUNE.open);s.open=null;s.last=t;stats.opens++;}}
  const x=r.samongR103;if(x&&typeof x==='object'&&Number.isFinite(x.patAt)){const s=rec(x);/* 빈틈 때문에 미뤄진 것은 새 간격이 아니다 */if(x.patAt>s.pat+1e-6&&x.patAt>t&&!(r.enemies||[]).some(e=>Math.abs(x.patAt-(+e.r1640Quiet||0)-.7)<.05)){x.patAt=stretch(x.patAt,TUNE.boss,t);stats.patterns++;}s.pat=x.patAt;}}
 if(typeof tick==='function'){const base=tick;tick=function(...a){if(!hooked)hookQ();qBefore();const out=base.apply(this,a);try{qAfter(+a[0]);bossTick();}catch(e){fail(e);}return out;};}
 const MIX=window.__STORYWORLD_BOSS_SKILL_MIX_R1465__,STAGE=window.__STORYWORLD_BOSS_STAGE_R1641__;
