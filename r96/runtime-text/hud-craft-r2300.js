@@ -17,7 +17,7 @@ function meter(s,left){const v=Number(left);if(!(v>.045)||v>9e4){s.max=0;s.v=0;r
 /*end*/
 const SER='"Nanum Myeongjo","Noto Serif KR",AppleMyungjo,Batang,serif',GOLD='#d8b06a',url=f=>`url("${A}${f}")`;
 // :not(#…) 는 아무것도 거르지 않고 우선순위만 올린다(R2069·R2293 의 !important 를 이기려고)
-const H='html.r2300:not(#_1):not(#_2):not(#_3):not(#_4)',PC=H+' body:not(.mobile-live-r63)',MO=H+' body.mobile-live-r63',SK=PC+' footer .skill',T3=H+' #r1487Hud';
+const H='html.r2300:not(#_1):not(#_2):not(#_3):not(#_4)',PC=H+' body:not(.mobile-live-r63)',MO=H+' body.mobile-live-r63',SK=PC+' footer .skill',TI=MO.replace('html','html.r1285-tight'),T3=H+' #r1487Hud';
 const RING=`-webkit-mask:${url('ring.webp')} center/100% 100% no-repeat;mask:${url('ring.webp')} center/100% 100% no-repeat`;
 // 지나간 쪽은 맑고 남은 쪽은 어둡다. 경계에는 가는 금빛 바늘
 const SWEEP='conic-gradient(#0000 calc((1 - var(--p,0))*1turn - .014turn),#f5dca4 calc((1 - var(--p,0))*1turn - .008turn) calc((1 - var(--p,0))*1turn),#05030494 calc((1 - var(--p,0))*1turn + .004turn))';
@@ -94,6 +94,8 @@ ${H} #bossbar::after{content:attr(data-pct);position:absolute;right:12px;top:3px
 ${MO} #bossbar{padding:3px 8px 5px!important}${MO} #bossbar #bossSpell{display:none}
 ${MO} #bossbar::after{top:auto;bottom:4px;right:16px;font-size:12px;line-height:12px;color:#fff1dc;-webkit-text-stroke:3px #2a0a0a;paint-order:stroke fill}
 ${MO} #bossbar #bossTitle{font-size:14px!important;letter-spacing:-.03em!important;padding:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* R1285: 작은 가로 화면에서 페르소나가 위 패널 밑으로 들어가지 않게 더 얇게 */
+${TI} #bossbar{padding:1px 8px 2px!important}${TI} #bossbar #bossTitle{line-height:14px!important;margin:0!important}${TI} #bossbar .bar{height:8px!important}${TI} #bossbar::after{bottom:0}
 /* ── 나침반·알림 ── */
 ${H} #navCompassR100 .ring{border-color:#0000!important;box-shadow:none!important;background:${url('disc.webp')} center/100% 100% no-repeat!important}
 ${H} #navCompassR100 .ring::before{inset:-4px!important;border:0!important;border-radius:0!important;background:${GOLD};${RING}}
