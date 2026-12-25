@@ -20,7 +20,20 @@ const run=(W,list)=>{const r=W.scene.render(list);return r;};
 {const W=world();ok('창구와 감싸기',!!W.api&&W.scene.render.__r1689===true&&W.scene.render.__r1304===true&&W.scene.render.keepMe===7);
  const m=mob(-.5,-.5);const r=run(W,[m]);ok('뒤에 선 몹은 몸 층으로 간다',r==='drawn'&&m.spatialRole==='body',m.spatialRole);
  ok('화면 자리·크기·진하기·순서는 그대로다',m.style.globalAlpha===1&&m.points.length===4&&m.owner.id==='enemy:'+'e1'&&m.order===Math.round((PX+PY-1)*10),m.owner);
- const p=m.owner.r83DoorPlane;ok('곧게 선 판에 싣는다(뒷벽에 머리가 묻히지 않게)',!!p&&Math.abs((p.ax+p.ay)-(m.owner.x+m.owner.y))<1e-9&&Math.abs((p.bx+p.by)-(m.owner.x+m.owner.y))<1e-9&&project(p.ax,p.ay).x!==project(p.bx,p.by).x,p);}
+ const p=m.owner.r83DoorPlane,D=p&&p.ax+p.ay;ok('곧게 선 판에 싣는다(뒷벽에 머리가 묻히지 않게)',!!p&&Math.abs(D-(p.bx+p.by))<1e-9&&project(p.ax,p.ay).x!==project(p.bx,p.by).x,p);
+ ok('판은 화면에서 제자리다(가로로 밀리지 않는다)',!!p&&Math.abs((p.ax-p.ay+p.bx-p.by)/2-(m.owner.x-m.owner.y))<1e-9,p);}
+/* 화면 심사(12-24)가 짚은 자리: 낮은 벽 뒤에 반쯤 걸친 몹이 영웅과 겹치는 순간 벽에 가려졌다 나왔다 했다(cult05 헤드리스 재현).
+   몹은 늘 벽 위에 보였으므로 겹치는 동안에도 그래야 한다 → 판을 영웅 바로 뒤까지 당겨, 그 사이의 벽·가구보다 앞에 둔다 */
+{const W=world(),far=mob(-1.1,-1.1,{h:150}),mid=mob(-.7,-.8,{h:120});run(W,[far,mid]);const at=m=>m.owner.r83DoorPlane.ax+m.owner.r83DoorPlane.ay,line=PX+PY;
+ ok('뒤에 선 몹의 판은 영웅 바로 뒤에 선다(사이의 벽에 가려지지 않게)',[far,mid].every(m=>line-at(m)>=.4&&line-at(m)<=.6),[line-at(far),line-at(mid)]);
+ ok('몹끼리의 앞뒤는 그대로다(더 뒤에 선 몹이 더 뒤)',at(far)<at(mid),[at(far),at(mid)]);}
+{const W=world(),L=Array.from({length:60},(_,i)=>mob(-.4-i*.02,-.4-i*.02,{h:140}));run(W,L);const at=L.map(m=>m.owner.r83DoorPlane?m.owner.r83DoorPlane.ax+m.owner.r83DoorPlane.ay:null);
+ ok('예순이 겹쳐도 판의 차례가 섞이지 않고 영웅 뒤에 있다',at.every((v,i)=>v!==null&&v<=PX+PY-.4&&(!i||v<at[i-1])),at.slice(0,4));}
+{const W=world(),step=g=>{const m=mob(-g/2,-g/2,{id:'same'});run(W,[m]);return m.spatialRole==='body';};
+ ok('경계에서 떨지 않는다: .05 를 넘어야 들어가고 .02 안으로 와야 나온다',JSON.stringify([.03,.06,.03,.01,.03].map(step))==='[false,true,true,false,false]',[.03,.06,.03,.01,.03].map(step));}
+{const W=world(),mk=n=>{const L=[];for(let i=0;i<n;i++){const a=i*2.4,r=.3+Math.sqrt(i)*.45,m=mob(Math.cos(a)*r,Math.sin(a)*r);L.push(fx(m,-2),fx(m,-1),m,fx(m,1));}for(let i=0;i<2500;i++)L.push({kind:'image',order:i,spatialRole:null,style:{},points:[[0,0],[9,0],[9,9],[0,9]],owner:{kind:'prop',x:i%90,y:i%70}});return L;};
+ const time=n=>{const F=Array.from({length:90},()=>mk(n));for(let i=0;i<50;i++)W.scene.render(F[i]);const T=[];for(let i=50;i<90;i++){const t=process.hrtime.bigint();W.scene.render(F[i]);T.push(Number(process.hrtime.bigint()-t)/1e6);}return T.sort((a,b)=>a-b)[20];};
+ const t45=time(45),t200=time(200);console.log('  한 장면: 몹 45마리 '+t45.toFixed(3)+'ms, 200마리 '+t200.toFixed(3)+'ms');ok('몹 200마리가 뭉쳐도 한 장면 1ms 안쪽이다',t200<1,t200);}
 {const W=world(),m=mob(-.12,-.02);run(W,[m]);ok('거의 나란히 선 몹도 뒤면 몸 층, 판은 제 발에서 그대로(발이 바닥에 잘리지 않게)',m.spatialRole==='body'&&!m.owner.r83DoorPlane,m);}
 {const W=world(),a=mob(.4,.4),b=mob(.02,.02),c=mob(.5,-.5);run(W,[a,b,c]);ok('앞에 선 몹·같은 깊이의 몹은 그대로다',!a.spatialRole&&!b.spatialRole&&!c.spatialRole);}
 {const W=world(),far=mob(-6,-6),side=mob(-3,2.9);run(W,[far,side]);ok('영웅과 겹치지 않는 몹은 그대로다',!far.spatialRole&&!side.spatialRole);}
