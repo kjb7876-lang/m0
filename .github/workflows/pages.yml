@@ -1511,6 +1511,10 @@ jobs:
           node r96/qa/r1615/r1615-upper-same-cpu-check.cjs
           node r96/qa/r1616/r1616-left-hand-cpu-check.cjs
           node r96/qa/r2570/r2570-bold-moves-cpu-check.cjs
+          node r96/qa/r2571/r2571-hit-reaction-cpu-check.cjs
+          node r96/qa/r2571/r2571-bold-moves-cpu-check.cjs
+          node r96/qa/r2571/r2571-ink-band-cpu-check.cjs
+          node r96/qa/r2571/r2571-hwando-hurt-cpu-check.cjs
           # R1617 the giant ink figure that rises behind a hero during R: only on R, behind heroes and mobs, within the opacity setting, light on weak devices
           node r96/qa/r1617/r1617-shade-cpu-check.cjs
           node r96/qa/r1618/r1618-ink-band-cpu-check.cjs

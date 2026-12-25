@@ -66,17 +66,17 @@ def Q():
     L,R=feet_guard(m);L.spin(.09,.31,yaw);R.spin(.10,.325,yaw,about=(.13,.36),h=.14,heel=34);L.step(.24,.345,.14,.66,F+4,h=.10);R.pivot(.34,.46,F-20)
     L.step(.66,.80,.13,.36,F+8,h=.07);R.pivot(.7,.9,F-44);tuck(m,'R',(.10,.325),(.13,.36),.34);R.heel((0,0),(.09,22),(.10,0),(.33,0),(.40,30),(.6,28),(.8,4),(T,0));return m
 def W_():
-    """left palm runs along the edge to the tip side, then the blood is flung out: .25"""
+    """he folds over the blade, the left palm runs along the edge, then he tears himself open and the blood is flung out: .25"""
     T=1.0;m=new(T);K=m.key;at_guard(m,0);G=guardpose()
-    K(.10,pel=(-.03,-.13,.0),pr=(-14,2,0),sp=(-4,-2,0),hd=(8,10,4),g=(-.14,-.10,.36),b=(.84,.46,.28),eR=(.8,-.5,-.2),fpL=(.08,-.02,.40),ftL=(0,0,0,0),fistL=(10,14,8,6),eL=(.7,-.6,.1))
-    K(.19,pel=(-.04,-.17,-.02),pr=(-24,4,-2),sp=(-14,6,-3),hd=(10,12,4),g=(-.17,-.12,.36),b=(.90,.42,.12),fpL=(.30,.06,.36),fistL=(12,18,10,8))
-    K(.255,pel=(.02,-.10,.06),pr=(4,-4,2),sp=(10,-14,3),hd=(6,-6,0),g=(-.27,-.22,.24),b=(-.30,.10,.95),fpL=(.46,.16,.18),fistL=(4,6,4,4),eR=(.8,-.6,-.4),eL=(.6,-.7,-.3))
-    K(.34,pel=(.03,-.08,.07),pr=(8,-7,3),sp=(14,-18,4),hd=(4,-10,0),g=(-.32,-.28,.12),b=(-.52,-.20,.83),fpL=(.50,.10,.02),fistL=(2,4,2,4))
-    K(.56,pel=(.02,-.10,.05),pr=(6,-3,2),sp=(10,-11,3),hd=(2,-2,0),g=(-.30,-.30,.14),b=(-.50,-.24,.83),fpL=(.47,-.02,.04),fistL=(14,20,12,10))
+    K(.10,pel=(-.04,-.24,-.03),pr=(-24,8,-2),sp=(-10,9,-2),hd=(8,8,4),g=(-.14,-.10,.36),b=(.84,.46,.28),eR=(.8,-.5,-.2),fpL=(.08,-.02,.40),ftL=(0,0,0,0),fistL=(10,14,8,6),eL=(.7,-.6,.1))
+    K(.19,pel=(-.05,-.31,-.06),pr=(-36,13,-3),sp=(-20,16,-4),hd=(14,8,4),g=(-.17,-.12,.36),b=(.90,.42,.12),fpL=(.30,.06,.36),fistL=(12,18,10,8))
+    K(.255,pel=(.02,-.11,.08),pr=(6,-6,3),sp=(12,-16,4),hd=(4,-6,0),g=(-.30,-.16,.27),b=(-.42,.06,.90),fpL=(.47,.18,.20),fistL=(4,6,4,4),eR=(.8,-.6,-.4),eL=(.6,-.7,-.3))
+    K(.34,pel=(.03,-.04,.10),pr=(15,-12,4),sp=(22,-26,5),hd=(-6,-16,0),g=(-.40,-.17,.10),b=(-.90,-.02,.43),fpL=(.52,.18,-.02),fistL=(2,4,2,4))
+    K(.56,pel=(.02,-.16,.06),pr=(10,-5,3),sp=(16,-16,4),hd=(-4,-6,0),g=(-.38,-.22,.12),b=(-.86,-.10,.50),fpL=(.50,.06,.02),fistL=(14,20,12,10))
     K(.80,pel=(-.01,-.11,-.01),pr=(-20,2,-1),sp=(2,3,-1),hd=(0,4,0),g=(-.20,-.14,.26),b=(-.32,.62,.72),fpL=(.08,-.28,.34),fistL=(30,50,30,36))
     at_guard(m,T);C,ch=m.c,None
     m.key(0,fpL=(.02,-.22,.26),fistL=(35,62,34,40));m.key(T,fpL=(.02,-.22,.26),fistL=(35,62,34,40));m.free_w=(.0,.07,.84,.98)
-    L,R=feet_guard(m);L.pivot(.16,.30,18);L.step(.16,.27,.16,.44,14,h=.05);R.pivot(.2,.34,-30);L.step(.66,.80,.13,.36,8,h=.05);R.pivot(.7,.88,-44);return m
+    L,R=feet_guard(m);L.pivot(.16,.30,18);L.step(.16,.262,.17,.50,14,h=.07);R.pivot(.2,.34,-30);L.step(.66,.80,.13,.36,8,h=.05);R.pivot(.7,.88,-44);return m
 def E():
     """blood dash: .0-.18 one long low streak, brake, then the chain is ripped back"""
     T=.66;m=new(T);K=m.key;at_guard(m,0)
@@ -113,13 +113,16 @@ def Guard():
         w=2*np.pi*i/6;b=.5-.5*np.cos(w);m.key(i*T/6,pel=(-.01+.004*np.sin(w),-.20-.008*b,-.03),pr=(-30,8,0),sp=(-6,8-1.5*b,0),hd=(-2,8,0),g=(-.17,-.10+.006*b,.34),b=(.74,.63,.22),e=(-.5,.8,.35,.6),eR=(.8,-.55,-.1),fpL=(.21,.13+.006*b,.36),ftL=(-70,0,0,0),fistL=(6,10,6,8),eL=(.85,-.45,.1))
     m.freehand['L']=1;m.foot('L',.14,.40,10);m.foot('R',-.22,-.20,-46);return m
 def Death():
-    """the blow lands, both knees go one after the other, the sword sinks point first in front and the head follows"""
-    T=2.2;m=new(T);K=m.key;at_guard(m,0)
-    K(.12,pel=(.0,-.08,-.12),pr=(-18,-8,3),sp=(10,-16,4),hd=(8,-16,4),g=(-.10,-.06,.30),b=(-.20,.66,.72))
-    K(.34,pel=(.0,-.22,-.05),pr=(-12,9,-2),sp=(2,13,-3),hd=(2,14,-2),g=(-.04,-.16,.38),b=(-.02,.12,.99),eR=(.7,-.7,-.1),eL=(.7,-.7,-.1))
-    K(.62,pel=(.0,-.46,.0),pr=(-8,8,1),sp=(2,14,1),hd=(2,18,2),g=(.02,-.24,.40),b=(.10,-.27,.96));K(.72,pel=(.0,-.50,.02),pr=(-5,11,1),sp=(0,20,1),hd=(0,26,3),g=(.02,-.23,.39),b=(.13,-.27,.955))
-    K(1.0,pel=(.0,-.53,.03),pr=(-4,12,1),sp=(0,25,2),hd=(0,36,5),g=(.02,-.20,.39),b=(.16,-.26,.95));K(1.5,pel=(.0,-.545,.03),pr=(-3,14,1),sp=(0,30,3),hd=(0,50,8),g=(.02,-.17,.385),b=(.18,-.255,.95));K(T,pel=(.0,-.548,.03),pr=(-3,14.5,1),sp=(0,31,3),hd=(0,53,9),g=(.02,-.165,.385),b=(.18,-.255,.95))
-    L,R=feet_guard(m);L.step(.30,.55,.13,-.10,8,h=.05,heel=40);R.step(.40,.66,-.13,-.12,-10,h=.05,heel=40);L.heel((0,0),(.3,0),(.62,62),(T,64));R.heel((0,0),(.4,0),(.72,62),(T,64));m.key(0,kL=8,kR=8);m.key(.6,kL=14,kR=14);return m
+    """the blow lands, both knees go one after the other, the sword sinks point first in front to the right and carries him for a breath. then its hilt drops away under him and he falls over it on his face"""
+    from fallkit import Fall
+    T=2.4;m=new(T);K=m.key;at_guard(m,0);F_=Fall(m.c,knee=.086);V=np.load('/tmp/w/tex/sword-mesh.npz')['V'];TIP=1.509
+    K(.13,pel=(.0,-.08,-.12),pr=(-18,-8,3),sp=(10,-16,4),hd=(8,-16,4),g=(-.10,-.06,.30),b=(-.10,.88,.46))
+    K(.30,pel=(.0,-.19,-.05),pr=(-16,8,-2),sp=(-2,13,-3),hd=(-2,14,-2),g=(-.10,-.16,.36),b=(-.36,.02,.93),eR=(.7,-.7,-.1),eL=(.7,-.7,-.1))
+    F_.go(K,T,yaw=(-16,4),roll=(-2,6),x=(0,.008),spy=(-6,1),spr=(-2,3),hd=[(-14,16,-2),(-14,30,-2),(-10,42,2),(-2,56,4),(6,72,4),(12,84,4),(12,80,4),(12,84,4),(12,84,4)],more={
+     0:dict(g=(-.04,-.18,.34),b=(-.52,-.54,.66)),1:dict(g=(-.04,-.20,.34),eR=(.8,-.5,-.1),eL=(.7,-.7,-.1)),2:dict(g=(-.04,-.24,.34)),3:dict(g=(-.04,-.30,.28),eL=(.95,-.2,-.1),eR=(.95,-.1,-.1)),5:dict(g=(-.04,-.45,.14)),8:dict(g=(-.04,-.45,.14))})
+    F_.weapon(m,V,[(.30,(-.80,.06,1.22),(-36,24,0),0),(.42,(-.90,-.030,1.30),(-39,33,0),-.04),(.54,(-.90,-.030,1.31),(-39,31,0),-.04),(.66,(-.91,-.030,1.33),(-39,24,0),-.04),(.78,(-.95,-.02,1.40),(-38.5,13,0),-.03),(.90,(-1.0,.0,1.49),(-38,3,0),-.005),(.98,(-1.02,None,1.52),(-38,0,0)),(1.10,(-1.02,None,1.53),(-38,0,0)),(T,(-1.02,None,1.53),(-38,0,0))],.22,.42,at=TIP)
+    F_.head(m,.80,1.02,(60,-6,6));F_.palm(m,'L',.62,.88,.33,1.03,-18,y=.066,pitch=10,slide=(.02,.04,1.04));F_.elbow(m,'R',.70,.95,(.9,.5,.1))
+    L,R=feet_guard(m);F_.feet(m,L,R,first='L',t=(.19,.38,.25,.45));return m
 ALL=dict(Q=Q,W=W_,E=E,R=R_,Dash=Dash,Guard=Guard,Death=Death,**{f'Rec{i+1}':(lambda i=i:rec(i)) for i in range(5)})
 def ready(n,force=False):
     """tuned clip from the cache (keyed by the source files)"""
@@ -130,7 +133,7 @@ def ready(n,force=False):
     if n!='run':m.wrap=0.
     ch=cached();grip=lambda c,t:(c.W(t),{s:tuple(float(x) for x in c.ch2['hand'+s](t)) for s in'LR'})
     if n in LOOP:m.grip0=None
-    else:m.grip0=grip(ch,int(n[3:])*.69) if n.startswith('Rec') else grip(guardclip(),0.);m.grip1=grip(guardclip(),0.)
+    else:m.grip0=grip(ch,int(n[3:])*.69) if n.startswith('Rec') else grip(guardclip(),0.);m.grip1=None if n=='Death' else grip(guardclip(),0.)
     m.build()
     if os.path.exists(p) and not force:
         m.K['g'],m.ch2=pickle.load(open(p,'rb'));m.ch['g']=Chan(m.K['g'],m.cyc,0.,m.smooth);m._roll();return m

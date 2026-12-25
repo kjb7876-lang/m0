@@ -1,5 +1,6 @@
 // R1619·R2570 검사: 과감하게 다시 짠 공격·기술 열넷이 정말 더 크게 움직이는가, 그러면서 뼈가 꺾이거나 튀지 않고 닿는 때가 그대로인가, 손대지 않은 동작은 한 값도 안 바뀌었는가.
 //  고치기 전 값은 before.json 에 적어 두었다. 적는 법: MOTION=<예전 동작 파일 폴더> R2570_KEEP=1 node r2570-bold-moves-cpu-check.cjs   /   MOTION=<폴더> 만 주면 그 폴더의 동작으로 잰다
+//  12-26 R2571: 그 뒤에 일부러 다시 짠 여섯 칸(기억사수 E, 헌터 Q, 윤서하 이어 베기, 미카엘라 이어 베기·되돌아오기 3·4)의 지문만 새 값으로 적음
 const fs=require('fs'),path=require('path'),crypto=require('crypto'),S=require('../r1610/sim.cjs'),{hypot,max,min,acos,abs,PI,round}=Math;
 const MOT=process.env.MOTION||path.join(S.ROOT,'r96/runtime-text/assets/r1600'),F=path.join(__dirname,'before.json'),KEEP=!!process.env.R2570_KEEP,was=KEEP?{}:JSON.parse(fs.readFileSync(F,'utf8'));
 const KO={gunner:'기억사수',hunter:'헌터',seoha:'윤서하',lauren:'라우렌',persona:'페르소나',michaela:'미카엘라'},NEW={gunner:['베기4','R'],hunter:['W','R'],seoha:['Q','W'],lauren:['Q','W'],persona:['Q','W','E'],michaela:['W','E']};
