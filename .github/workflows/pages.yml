@@ -1015,6 +1015,7 @@ jobs:
           node r96/qa/r2291/r2291-idle-art-cpu-check.cjs
           node r96/qa/r2291/r2291-shieldmate-cpu-check.cjs
           node r96/qa/mob3d/size-cpu-check.cjs
+          node r96/qa/mob3d/puppet-cpu-check.cjs
           node r96/qa/r2003/r2003-cpu-check.cjs
           node r96/qa/r2003/r2003-handoff-cpu-check.cjs
           node r96/qa/r2003/r2003-art-scale-cpu-check.cjs

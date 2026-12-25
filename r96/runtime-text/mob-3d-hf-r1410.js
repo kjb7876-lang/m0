@@ -631,7 +631,7 @@ function consume(r,commands){
  T=r.T;hostRenderer=r;const t=Number.isFinite(frameTime)?frameTime:now();
  // 몹별 그림 명령 모으기(유령 복사·이펙트 소유는 제외)
  const byEnemy=new Map();
- for(const c of commands){if(c?.kind!=='image'||c.owner?.kind!=='enemy'||c.owner.r350)continue;let id=String(c.owner.id||'');if(id.startsWith('r248:mob:'))id='enemy:'+id.slice(9);else if(!id.startsWith('enemy:'))continue; // R248 고유 몹 그림은 'r248:mob:<몹 id>' 소유로 그린다(ep1a09b 기억 운반거미)
+ for(const c of commands){if(c?.kind!=='image'||c.owner?.kind!=='enemy'||c.owner.r350)continue;let id=String(c.owner.id||'');if(id.startsWith('r248:mob:'))id='enemy:'+id.slice(9);else if(id.startsWith('r161:puppet:'))id='enemy:'+id.slice(12);/* 사몽 꼭두각시 길로 그려지는 몹(종이 형상) */else if(!id.startsWith('enemy:'))continue; // R248 고유 몹 그림은 'r248:mob:<몹 id>' 소유로 그린다(ep1a09b 기억 운반거미)
   let b=byEnemy.get(id);if(!b)byEnemy.set(id,b={rows:[],owner:c.owner,alpha:0,order:-Infinity});b.rows.push(c);}
  const bodies=new Map();
  for(const [oid,b] of byEnemy){const kid=enemyKind(oid.slice(6),b.rows);if(!kid||!((SAMONG_KINDS.has(kid)||NEW3D[kid]?.samong)&&samongOn()||(window.__STORYWORLD_MOB_DIM_R1385__?.use?.('r1410',kid,!swapped(kid)&&(window.__STORYWORLD_MOB3D_ZONE_R1326__?.pick?.(on)??on))??true)))continue;b.kid=kid;b.rows=b.rows.filter(isBody);if(!b.rows.length)continue;
