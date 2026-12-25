@@ -170,7 +170,9 @@ def treadfloor(seed,mean):
         x=-(.0 if j%2 else T/4)
         while x<T: L=T/2;s.box(max(0,x)+.012,j*w+.012,min(T,x+L)-.012,(j+1)*w-.012,rgb((0x5d6569,0x566066,0x656c6e)[r.randint(3)])*r.uniform(.95,1.05),.026,.03);x+=L
         s.box(0,j*w+.085,T,j*w+.145,0x7d6a44,.008,.012);s.box(0,j*w+.108,T,j*w+.120,0x4c4029,-.004,.004)
-    s.tone(.84+.26*fbm(20,seed+1,5,(3,1)));yy,xx=YX();[s.tone(1+.12*np.exp(-((xx-x)/.42)**2)) for x in(1.15,3.35)];s.cracks(2,3,.012,.9);s.dirt(.22,2.4,3,0x15181b,lo=.46,hi=.92);return s.finish(mean=mean,ao=.7)
+    yy,xx=YX();n_=fbm(5,seed+7,5);f=yy*2.3+.42*np.sin(xx*1.9+4*n_)+1.7*n_;v=np.clip(1-np.abs((f%1)-.5)/.085,0,1)*np.clip((fbm(9,seed+8,4)-.34)/.2,0,1);mixm(s,(v*.42).astype(np.float32),0x9aa3a4);g=np.clip(1-np.abs(((f*3.7+.5*fbm(40,seed+9,3))%1)-.5)/.16,0,1);mixm(s,(g*.26).astype(np.float32),0x2c3236)   # 점판암의 흐르는 돌결
+    for _ in range(46): x,y=r.uniform(0,T),(r.randint(0,n)+.03)*w+r.uniform(-.01,.05);s.disc(x,y,r.uniform(.018,.050),0x33393c,-.018,.01,.9,ry=r.uniform(.012,.028))          # 앞코의 이 빠진 자리
+    s.tone(.80+.34*fbm(20,seed+1,5,(3,1)));[s.tone(1+.20*np.exp(-((xx-x)/.42)**2)) for x in(1.15,3.35)];s.cracks(3,3,.012,1.2);s.dirt(.22,2.4,3,0x15181b,lo=.46,hi=.92);return s.finish(mean=mean,ao=.7)
 def overpaint(seed,mean):
     """덧칠한 벽: 여러 빛깔로 그려졌던 장면 위를 같은 검은 붓질이 지나갔다. 아래는 회녹색 회벽과 놋쇠 난간대"""
     s=Surf(0x7b7f78,seed,wall=True);yy,xx=YW();r=s.rs;s.tone(.86+.24*fbm(10,seed,5))

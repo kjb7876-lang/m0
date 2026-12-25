@@ -7,14 +7,15 @@ from z_s06b import many,out_
 from z_s05 import mat_,links
 from maze import info,path
 from relax import relax
-GYM='#e9eef2';A.LC[GYM]=(.60,.63,.66);DUSK='#a8b4c8';A.LC[DUSK]=(.52,.58,.70);SODIUM='#ffbf78';A.LC[SODIUM]=(1.0,.72,.42);NEON='#ff5a50';A.LC[NEON]=(1.0,.32,.28);SEAM='#ff4a3c';A.LC[SEAM]=(1.0,.26,.22);STREET='#9fb6d8';A.LC[STREET]=(.50,.62,.82)
-PACK=[(r'rc_stretcher_n','reset67'),(r'rc_gallery_n','reset74'),(r's3_shadowstand','reset65'),(r's3_(fallen\d|pile|beltrack|motto|locker|changebench|wornshoe|formtable|hang_)','reset66'),(r's3_(podium|waitrow|callboard|medscreen|medtray|cot|suitrack|regdesk|queuepost|watercool)','reset67'),
+GYM='#e9eef2';A.LC[GYM]=(.60,.63,.66);DUSK='#a8b4c8';A.LC[DUSK]=(.52,.58,.70);SODIUM='#ffbf78';A.LC[SODIUM]=(1.0,.72,.42);NEON='#ff5a50';A.LC[NEON]=(1.0,.32,.28);BLOOD='#b8240e';A.LC[BLOOD]=(.72,.13,.05);SEAM='#ff4a3c';A.LC[SEAM]=(1.0,.26,.22);STREET='#9fb6d8';A.LC[STREET]=(.50,.62,.82)
+PACK=[(r'xd_audience','reset138'),(r'rc_stretcher_n','reset67'),(r'rc_gallery_n','reset74'),(r's3_shadowstand','reset65'),(r's3_(fallen\d|pile|beltrack|motto|locker|changebench|wornshoe|formtable|hang_)','reset66'),(r's3_(podium|waitrow|callboard|medscreen|medtray|cot|suitrack|regdesk|queuepost|watercool)','reset67'),
  (r's3_(walldent|plaster|weights|throneover|wallpad|refdesk|tipbench)','reset68'),(r's3_(airrift|chunk|holewall|lampfallen|standbroken)','reset69'),(r's3_shop','reset70'),(r's3_(booth|vending|sedan|drain|blade|acunit|backdoor|tubs|watertank|trash)','reset71'),
  (r's3_(dobokline|under|drape)','reset72'),(r's3_(tentpole|gearseg|puppet|ringpeek|matroll|foldchairs|cart|ropecoil|fusebox)','reset73'),(r's3_','reset74')]
 CAP={1:0x4a4238,2:0x3e464e,3:0x55544e,4:0x383b42,5:0x3a4048,6:0x4a3432,7:0x342e34}
 NAME={1:'gymmaple',2:'gymexam',3:'gymcanvas',4:'gymstopped',5:'gymrain',6:'gymtent',7:'gymring'}
 LOOK={'sz115-S03-%d'%i:f for i,f in NAME.items()}
 def light(z,x,y,r=2.6,a=.28,c=BONE): A.light(z,x,y,r*1.22,round(a*.62,3),c)   # 이 장은 화면이 흑백(먹)이라 밝은 웅덩이가 하얗게 탄다 → 넓고 옅게
+def softl(z,x,y,r,a,c=BONE): z.lamp(None,x,y,r,tuple(round(v*.38,3) for v in A.LC[c]));z.glow(x,y,round(r*1.05,2),round(r*.82,2),c,a)   # 바닥 결이 남는 옅은 불
 def wash(z,x,y,r=3.2,c=GYM): z.lamp(None,x,y,r,A.LC[c])   # 벽 쪽 어둠만 걷는 빛(바닥 웅덩이 없음)
 def Z(n,**k):
     z=Zone('sz115-S03-%d'%n,look='sz115-S03-%d'%n,cap={'color':CAP[n],'plain':1},**k);z.d['hide']=['r99:tree','r117:scene'];return z
@@ -62,6 +63,9 @@ def z2():
     obj(z,'s3_regdesk_n',62.6,58.2,pad=-.06);light(z,62.7,59.0,2.8,.42,WARM);[obj(z,'s3_queuepost_n',x,61.2,pad=-.04) for x in(60.0,65.2)]
     for x in(58.0,67.2): wall_(S,z,'suitrack',(x,55),'n')
     wall_(S,z,'watercool',(55,68.4),'w',maxd=3)
+    # 시험장 바깥(심사 권고 R1638): 구경하던 이들이 떠난 접의자와, 차례를 기다리던 줄. 저마다 약한 불 하나
+    for a,x,y in(('xd_audience0_w',9.6,20.0),('xd_audience1_n',53.4,36.6),('xd_audience0_n',54.6,43.0),('xd_audience1_w',23.4,54.4),('xd_audience0_w',31.4,57.0),('xd_audience1_w',9.2,38.6)): obj(z,a,x,y,pad=-.06);(softl(z,x+.6,y+.8,4.8,.14) if y not in(43.0,57.0) else None)
+    [obj(z,'s3_queuepost_'+s,x,y,pad=-.04) for s,x,y in(('n',55.6,39.6),('w',27.2,57.2))]
     for x,y in((cx,14.6),(20.0,18.4),(45.0,45.0),(20.0,45.0),(49.6,31.0)): lamp(z,x,y,4.2,.20)
     light(z,cx,cy,6.2,.22,GYM);lamp(z,60.6,65.2,3.4,.20)
     z.d['clue']='steel';z.edge(3.6,.32);z.d['dark']=0x07090c;return z
@@ -163,9 +167,9 @@ def z7():
     """검은 고리: 무너져 내린 장막 뒤로 검은 고리가 통째로 드러났다. 속에서 붉은 빛이 맥동하고 실이 쏟아진다. 서쪽 벽에는 피로 쓴 16 이 번져 오르는 문"""
     z=Z(7);S=Slots(z,[(17.25,17.25,3.6),(56.25,56.25,1.7),(43.5,40.5,1.4),(34.5,30.75,1.4)]);H=Slots(z);cx,cy=17.25,17.25
     mat_(z,'s3_ringtrack',cx,cy,13,13);mat_(z,'s3_fissure',17.6,9.8,14,4.9);mat_(z,'s3_fissurering',24.6,23.4,8.8,4.8)
-    p=wall_(S,z,'blackring',(17.4,3),'n',gap=.02);light(z,p[0],p[1]+2.0,4.4,.54,SEAM)
+    p=wall_(S,z,'blackring',(17.4,3),'n',gap=.02);light(z,p[0],p[1]+2.0,4.4,.50,BLOOD)
     obj(z,'s3_fallencurtain1_n',12.72,4.86,pad=-.16);obj(z,'s3_fallencurtain0_n',22.4,6.0,pad=-.16)
-    q=wall_(S,z,'door16',(3,20.0),'w',gap=.02);light(z,q[0]+1.9,q[1],3.0,.44,SEAM);wall_(S,z,'shadowstand0',(3,15.8),'w',gap=.02)
+    q=wall_(S,z,'door16',(3,20.0),'w',gap=.02);light(z,q[0]+1.9,q[1],3.0,.42,BLOOD);wall_(S,z,'shadowstand0',(3,15.8),'w',gap=.02)
     obj(z,'rc_gallery_n',24.6,10.4,pad=-.06);obj(z,'s3_shadowstand1_w',7.2,24.2,pad=-.06)
     z.put('s3_bandage',24.2,12.6);light(z,24.3,12.7,2.8,.24,BONE);obj(z,'s3_dobokpiece',11.6,22.4,solid=False);light(z,11.7,22.6,2.6,.26,BONE)
     obj(z,'s3_cracked',26.0,19.0,solid=False);obj(z,'s3_cracked',14.0,26.2,solid=False);z.put('s3_gearseg0',22.0,11.0) if 0 else None
