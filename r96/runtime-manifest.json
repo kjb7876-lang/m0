@@ -35135,7 +35135,7 @@
     {
       "path": "assets/r1600/gunner-motion.bin",
       "bytes": 258612,
-      "sha256": "73b18bae28e3fa1c0fcef94f9ce44f8fbe6d47e6a7fb574d40b4892aa32f1b40"
+      "sha256": "a1e1ed2c89d1894c43a82aa08fab70dd22af94a50eeb55c620e5c9d05b103cf9"
     },
     {
       "path": "assets/r1600/hunter-3d.glb",
@@ -94779,8 +94779,8 @@
     },
     {
       "path": "hero-rig-r1600.js",
-      "bytes": 101952,
-      "sha256": "7f30d4eebebc2b627fcc3ad8a005d95950e9bf9077c54eb77c0ff802e653340e"
+      "bytes": 103697,
+      "sha256": "1e4c87aaea83144a9a882930bfe4f36dd667fac49bbc7c9e753d56fd36dc3fad"
     },
     {
       "path": "hero-row-r1106.js",
@@ -94829,8 +94829,8 @@
     },
     {
       "path": "hero-tower-r1600.js",
-      "bytes": 14784,
-      "sha256": "20cb91c3de0f56fb7ec785315d7bf74902e6427ac7d3e7d0c76183c4682ca74a"
+      "bytes": 14903,
+      "sha256": "1167022f4d3f5f0e5e205fd290e39537cc6873db8ac65d463d535ee83f0af3ee"
     },
     {
       "path": "hero-visibility-r350.js",
@@ -97379,7 +97379,7 @@
     }
   ],
   "fileCount": 19475,
-  "totalBytes": 2686983848,
+  "totalBytes": 2686985712,
   "webHTMLSha256": "b2a30fef73dc01286f268db9ebcaa829a2cc0599b6f88ace1a0e5c71d1d2c4ed",
   "largest": [
     {

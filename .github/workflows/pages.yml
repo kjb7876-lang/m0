@@ -1443,6 +1443,7 @@ jobs:
           node r96/qa/r1607/r1607-cpu-check.cjs
           node r96/qa/r1609/r1609-cpu-check.cjs
           node r96/qa/r1609/r1609-zero-frame-check.cjs
+          node r96/qa/r1611/r1611-cpu-check.cjs
           node r96/qa/r1607/r1607-body-pick-cpu-check.cjs
           node r96/qa/r1607/r1607-hand-light-cpu-check.cjs
           node r96/qa/r1607/r1607-front-cape-cpu-check.cjs
