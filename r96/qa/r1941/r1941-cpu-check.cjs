@@ -7,6 +7,8 @@ let n=0,fail=0;const ok=(c,m,x)=>{n++;if(!c)fail++;console.log((c?'ok  ':'FAIL')
 const ON={'storyworld.r1396.mob3d':'on'},dt=1/60,ART='assets/r1395/029-fallen-angel-knight/walk_down.webp',SOLID='assets/r1590/l301-boss-fallen-knight.glb',CARD='assets/r1590/dist03-boss-bloodhunter.glb';
 const row=o=>({name:'시험 보스',zone:'zz1',glb:SOLID,fit:2.7,size:/029-fallen-angel-knight/,melee:['atk1','atk2'],cast:'cast',box:5.6,mid:.9,tight:4,max:1024,edge:.34,...o});
 const open=async o=>{const S=await stage({kid:'zzTest',room:{id:'zz1',layer:'STORY',enemies:[]},storage:ON,kinds:[{zzTest:row(o)}]}),e=S.boss({name:'시험 보스',x:3,y:5});await S.ready(e);for(let i=0;i<12;i++)S.draw(dt,e,{path:ART});return [S,e,S.live()];};
+// R1821: 영웅이 보스 앞이나 옆에 서면 deep 을 안 적은 보스도 영웅에게 가려지도록 깊이를 쓴다. '늘 위에'는 영웅이 보스 뒤에 있을 때의 규칙이라 그 자리에서 잰다
+const put9=(S,e,x,y)=>{S.W.player=Object.assign(S.W.player||{},{x,y,hp:100});for(let i=0;i<3;i++)S.draw(dt,e,{path:ART});},BEHIND=[2.2,4.2],AHEAD=[3.7,5.7];
 (async()=>{
  {const [S,,L]=await open({deep:.35}),m=L.quad.material;ok(m.depthTest===true&&m.depthWrite===false,'deep 을 적으면 깊이를 보고 그린다(깊이는 남기지 않는다)',[m.depthTest,m.depthWrite]);ok(!!m.defines?.DEEP9&&/gl_FragDepth/.test(m.fragmentShader),'점마다 깊이를 쓰는 셰이더');ok(!!L.rt.depthTexture,'보스 그림판에 깊이가 있음');
   const u=m.uniforms,V=['uDp','uDq'].flatMap(k=>u[k]?u[k].value.toArray():[NaN]);ok(V.length===8&&V.every(Number.isFinite)&&Number(u.uDr?.value)>0,'깊이 셈에 쓰는 값이 멀쩡함',V.map(x=>+x.toFixed(3)));
@@ -33,9 +35,9 @@ const open=async o=>{const S=await stage({kid:'zzTest',room:{id:'zz1',layer:'STO
   const grid=()=>{let lo=1;for(let i=0;i<=20;i++)for(let j=0;j<=20;j++)for(const t of [-3,-1,0,1,3])lo=Math.min(lo,K({x:i/20,y:j/20},t));return lo;},fin=()=>['uHr','uHd'].every(k=>u[k]&&u[k].value.toArray().every(Number.isFinite));
   put(40,-20);ok(grid()===1&&fin(),'멀리 있으면 아무것도 바뀌지 않음');put(3.7,5.7,0);ok(grid()===1&&fin(),'쓰러진 영웅에게는 쓰지 않음');put(NaN,5.7);ok(grid()===1&&fin(),'영웅 자리 값이 깨지면 쓰지 않음');put(3.7,5.7);ok(grid()<.4,'값이 돌아오면 다시 옅게');const P0=S.W.player;S.W.player=null;let err=0;try{const a=S.api.inspect().stats.errors;S.draw(dt,e,{path:ART});err=S.api.inspect().stats.errors-a;}catch(x){err=-1;}S.W.player=P0;ok(err===0&&grid()===1,'영웅이 아직 없는 순간에도 멈추지 않음',err);}
  {const [,,L]=await open({}),m=L.quad.material;ok(!m.uniforms.uHr&&!m.defines?.DEEP9,'안 적은 보스에는 영웅 둘레 창이 없음');}
- {const [,,L]=await open({}),m=L.quad.material;ok(m.depthTest===false&&!m.defines?.DEEP9,'안 적은 보스는 예전 그대로(늘 위에)');}
+ {const [S,e,L]=await open({}),m=L.quad.material;put9(S,e,...BEHIND);ok(m.depthTest===false&&!m.defines?.DEEP9,'안 적은 보스는 예전 그대로(늘 위에)');put9(S,e,...AHEAD);ok(m.depthTest===true&&!m.defines?.DEEP9,'안 적은 보스도 영웅이 앞에 서면 영웅이 앞에 보임');}
  {const [,,L]=await open({deep:0}),m=L.quad.material;ok(m.depthTest===true&&!!m.defines?.DEEP9,'0 도 적은 것으로 본다');}
- {const [,,L]=await open({deep:'x'}),m=L.quad.material;ok(m.depthTest===false&&!m.defines?.DEEP9,'수가 아니면 없는 것으로 본다');}
+ {const [S,e,L]=await open({deep:'x'}),m=L.quad.material;put9(S,e,...BEHIND);ok(m.depthTest===false&&!m.defines?.DEEP9,'수가 아니면 없는 것으로 본다');}
  // deepBack: 몸을 뒤로 젖히는 보스의 목이나 머리가, 바로 뒤에 선 조형물(찻잔 따위) 뒤로 들어가 구멍처럼 뚫려 보이지 않게 한다. 몸 가운데보다 적은 칸 수 넘게는 뒤로 밀지 않는다
  {const [S,,L]=await open({deep:.35,deepBack:0}),m=L.quad.material,u=m.uniforms,T=S.T,cam=S.r.camera,q=L.quad,c=L.cam;cam.updateMatrixWorld();c.updateMatrixWorld(true);q.updateMatrixWorld(true);
   const s1=(/\/\*DEEP\*\/([\s\S]*?)gl_FragDepth/.exec(m.fragmentShader)||[])[1]||'t9=NaN;',s2=(/#ifdef DBACK9\s*([\s\S]*?)gl_FragDepth/.exec(m.fragmentShader)||[])[1]||'t9=NaN;';
@@ -47,6 +49,6 @@ const open=async o=>{const S=await stage({kid:'zzTest',room:{id:'zz1',layer:'STO
   const M=run(.5);ok(Math.abs(M(-1,1.6)+.85)<.03&&Math.abs(M(-.3,1.6)+.65)<.03,'한계를 .5 로 적으면 그만큼까지는 뒤로 감',[M(-1,1.6),M(-.3,1.6)]);}
  for(const [r,l] of [[{deep:.35},'안 적으면'],[{deep:.35,deepBack:'x'},'수가 아니면'],[{deep:.35,deepBack:NaN},'값이 깨지면'],[{deep:.35,deepBack:-1},'음수면'],[{deepBack:0},'deep 이 없으면']]){const [,,L]=await open(r),d=L.quad.material.defines||{};ok(d.DBACK9===undefined&&(r.deep!==undefined)===!!d.DEEP9,'deepBack 을 '+l+' 예전 그대로',d);}
  {const [,,L]=await open({deep:.35,edge:0}),m=L.quad.material;ok(!!L.rt.depthTexture&&m.depthTest===true,'안쪽 먹선을 끈 보스도 깊이 그림판이 생김');}
- {const [,,L]=await open({deep:.35,glb:CARD}),m=L.quad.material;ok(!!L.card&&m.depthTest===false&&!m.defines?.DEEP9,'카드 인형(납작한 그림)에는 쓰지 않음');}
+ {const [S,e,L]=await open({deep:.35,glb:CARD}),m=L.quad.material;put9(S,e,...BEHIND);ok(!!L.card&&m.depthTest===false&&!m.defines?.DEEP9,'카드 인형(납작한 그림)에는 쓰지 않음');}
  console.log(JSON.stringify({n,fail}));process.exit(fail?1:0);
 })().catch(e=>{console.error(e);process.exit(1);});
