@@ -1,0 +1,230 @@
+# Michaela: field medic with the heart wand. one hand throws the heart, the other opens the way; coat and ponytail follow late.
+from spear import *
+H=Hero('michaela','/tmp/w/rig/michaela-clean.npz').armed('/tmp/w/tex/michaela-wand.npz');c=H.c;rig=H.rig
+T=.49;HIT=.16;F=360
+FL,FR=(.110,.205,10),(-.135,-.140,-36)
+OPEN=(8,14,4,6);SOFT=(16,24,10,12);FLAT=(-4,2,-4,0);CLAW=(22,34,14,16)
+_new=newa
+def newa(c,T,cyc=False):
+    """the left wrist frame turns the other way: write its bend with the opposite sign, so both palms push the same way (R1616)"""
+    m=_new(c,T,cyc=cyc);k=m.key
+    def key(t,**q):
+        if 'ftL' in q:q['ftL']=np.array(q['ftL'],float)*[1,1,-1,1]
+        return k(t,**q)
+    m.key=key;return m
+PALM=lambda tw=0,p=-48,r=0:(tw,0,p,r)
+UP=(.85,-.30,-.42);SI=(.70,-.35,-.75);FW=(.62,-.76,-.15);LA=(.75,-.60,-.25);BK=(.70,-.30,-.75)
+# ready: side on, the wand upright before the right shoulder with its heart leaning to the enemy, left palm low and open
+GY=-30
+G=dict(pel=(-.012,-.055,-.030),pr=(-26,1,-1.5),sp=(-4,3,-1.5),hd=(2,3,0),g=loc(GY,-.205,-.225,.215),b=(.07,.905,.42),eR=(.72,-.62,-.25),fpL=(.235,-.285,.075),ftL=(-10,0,-10,0),fistL=(14,20,8,10),eL=(.72,-.42,-.55),shrug=0,kL=6,kR=8)
+def world_e(yaw):return tuple(np.array([np.cos(np.radians(yaw)),0,-np.sin(np.radians(yaw))]))+(1.,)
+def g_(m,t,yaw=0,**o):
+    q={k:np.array(v,float) for k,v in G.items()};q['pr']=q['pr']+[yaw,0,0];q['hd']=q['hd']+[yaw,0,0];pose(m,t,q,**o);m.key(t,e=world_e(yaw))
+def feet(m):return m.foot('L',*FL),m.foot('R',*FR)
+def new1(T_,cyc=False):
+    m=newa(c,T_,cyc=cyc);m.freehand['L']=1;return m
+def key_(m):
+    """K(t, gw=...): the wand hand is given in the hero's frame from the chest; the chest yaw of the same key (or Y=) turns it into the chest frame. bw=(yaw, b): direction for a turned body"""
+    st=dict(Y=GY)
+    def K(t,gw=None,Y=None,bw=None,**k):
+        if 'pr' in k and 'sp' in k:st['Y']=k['pr'][0]+k['sp'][0]
+        y=st['Y'] if Y is None else Y
+        if gw is not None:k['g']=loc(y-360*round(y/360),*gw)
+        if bw is not None:k['b']=tuple(rot((0,1,0),bw[0])@np.array(bw[1],float))
+        m.key(t,**k)
+    return K
+def idle(T_=3.0):
+    m=new1(T_,cyc=True);N=10;d=lambda *a:np.array(a,float);P={k:np.array(v,float) for k,v in G.items()};z=lambda f,o:np.sin(f-o)+np.sin(o)
+    for i in range(N):
+        w=2*np.pi*i/N;s1=np.sin(w);br=.5-.5*np.cos(w)
+        pose(m,i*T_/N,P,pel=P['pel']+d(.010*s1,-.012*br,.007*s1),pr=P['pr']+d(1.6*s1,.6*br,.8*s1),sp=P['sp']+d(-1.7*z(w,.4),-2.3*br,.7*s1),hd=P['hd']+d(1.4*z(w,.7),.7*br,0),shrug=1.1*br,
+          g=P['g']+d(.004*z(w,.5),.012*br,.006*z(w,.8)),b=P['b']+d(.022*z(w,.9),0,.030*z(w,.6)),fpL=P['fpL']+d(.005*z(w,.9),.013*br,-.010*z(w,.6)),ftL=P['ftL']+d(4*z(w,1.),0,4*br,0),fistL=P['fistL']+d(5*br,8*br,3*br,3*br));m.key(i*T_/N,e=world_e(0))
+    feet(m);return m
+CALM=dict(pel=(-.026,-.016,.0),pr=(-12,0,-3),sp=(3,-2,3),hd=(0,3,1),g=loc(-9,-.260,-.360,.130),b=(-.20,.955,.16),eR=(.8,-.45,-.45),fpL=(.235,-.400,.045),ftL=(6,0,0,0),fistL=(18,28,12,14),eL=(.6,-.3,-.8),shrug=0,kL=5,kR=5)
+def calm(T_=4.8):
+    """the wand hangs upright at her side, a slow look around"""
+    m=new1(T_,cyc=True);N=16;P={k:np.array(v,float) for k,v in CALM.items()};d=lambda *a:np.array(a,float)
+    for i in range(N):
+        w=2*np.pi*i/N;s1=np.sin(w);b2=.5-.5*np.cos(2*w);look=np.sin(w-.35)+.32*np.sin(2*w+.4)
+        pose(m,i*T_/N,P,pel=P['pel']+d(.007*s1,-.005*b2,.003*np.sin(w-.5)),pr=P['pr']+d(1.4*s1,0,.5*s1),sp=P['sp']+d(-1.2*np.sin(w-.5),-1.6*b2,-.5*s1),hd=P['hd']+d(10*look,-1.2*b2,1.2*np.sin(w-.6)),shrug=1.2*b2,g=P['g']+d(0,.006*b2,0),b=P['b']+d(.012*np.sin(w-.7),0,.016*np.sin(w-1.)),
+          fpL=P['fpL']+d(.004*np.sin(w-.8),.007*b2,.010*np.sin(w-1.)),fistL=P['fistL']+d(4*b2,6*b2,2*b2,2*b2));m.key(i*T_/N,e=(1,0,.25,1.))
+    m.foot('L',.118,.115,15);m.foot('R',-.092,-.018,-14);return m
+def chain():
+    m=new1(T*4,cyc=True);m.smooth=False;m.lead=dict(pel=.020,pr=.024,sp=.012,g=.003,hd=0.);m.wrap=F;K=key_(m);g_(m,0)
+    # 1  over the shoulder: the heart is thrown like a stone, the whole back behind it
+    K(.066,pel=(-.034,-.090,-.080),pr=(-42,-2,-4),sp=(-20,-5,-4),hd=(4,4,0),gw=(-.225,.045,.080),b=(-.24,.92,-.32),eR=(.86,-.42,-.32),fpL=(.05,-.02,.350),ftL=PALM(0,-36),fistL=OPEN,eL=(.75,-.65,-.05),shrug=1)
+    K(.114,gw=(-.160,.092,.205),b=(-.12,.985,.05),eR=(.80,-.56,-.24),fpL=(.170,-.09,.215))
+    K(.160,pel=(.020,-.130,.125),pr=(14,9,2),sp=(22,13,3),hd=(0,6,0),gw=(-.050,-.045,.375),b=(.01,.36,.93),eR=FW,fpL=(.255,-.15,.030),ftL=(-6,0,-16,0),fistL=SOFT,eL=BK,shrug=.5)
+    K(.215,pel=(.025,-.145,.145),pr=(20,11,2),sp=(26,16,3),gw=(-.015,-.125,.375),b=(.06,.10,.99),fpL=(.275,-.19,-.080),ftL=(-10,0,-10,0))
+    K(.320,pel=(.020,-.125,.110),pr=(20,8,2),sp=(26,12,3),hd=(0,5,0),gw=(.055,-.165,.315),b=(.42,.16,.89),fpL=(.27,-.23,-.07),shrug=0)
+    # 2  drawn past the left hip and swept open, back of the hand first
+    K(T-.050,pel=(.022,-.130,.070),pr=(24,6,3),sp=(30,8,4),hd=(-2,5,0),gw=(.130,-.150,.215),b=(.90,.26,.34),eR=(.55,-.80,.20))
+    K(T+.060,pel=(.030,-.140,.030),pr=(34,5,4),sp=(34,6,4),hd=(-3,4,0),gw=(.150,-.120,.165),b=(.86,.36,-.36),fpL=(.27,-.20,-.10))
+    K(T+.114,gw=(.090,-.085,.265),b=(.82,.36,.32))
+    K(T+.160,pel=(.0,-.075,.100),pr=(-8,3,-1),sp=(-6,3,-2),hd=(0,4,0),gw=(-.075,-.040,.355),b=(-.02,.33,.945),eR=(.72,-.66,-.18),fpL=(.30,-.10,.05),ftL=PALM(0,-20),fistL=OPEN,eL=(.80,-.45,-.40),shrug=.5)
+    K(T+.215,pel=(-.012,-.065,.090),pr=(-26,1,-3),sp=(-24,0,-4),gw=(-.215,.000,.265),b=(-.70,.30,.65),fpL=(.33,-.03,.10))
+    K(T+.300,pel=(-.020,-.080,.050),pr=(-34,2,-4),sp=(-28,1,-4),hd=(3,3,0),gw=(-.265,-.040,.150),b=(-.90,.28,.33),eR=SI,shrug=0)
+    # 3  low, then the heart is lifted out of the ground and the heels come up
+    K(2*T-.050,pel=(-.024,-.150,.015),pr=(-38,8,-5),sp=(-28,10,-5),hd=(3,2,0),gw=(-.285,-.215,.065),b=(-.80,-.40,-.10),fpL=(.23,-.14,.20))
+    K(2*T+.054,pel=(-.020,-.235,-.010),pr=(-40,14,-5),sp=(-26,17,-5),hd=(4,-6,0),gw=(-.250,-.315,.030),b=(-.42,-.80,-.42),eR=(.75,-.35,-.60),fpL=(.09,-.08,.34),ftL=PALM(0,-36),eL=(.75,-.62,-.05))
+    K(2*T+.110,gw=(-.180,-.235,.215),b=(-.22,-.74,.62),eR=(.70,-.56,-.40))
+    K(2*T+.160,pel=(.018,-.060,.090),pr=(4,1,2),sp=(12,-2,3),hd=(0,-2,0),gw=(-.080,-.040,.365),b=(-.02,.30,.95),eR=FW,fpL=(.28,-.19,-.02),ftL=(-10,0,-10,0),fistL=SOFT,eL=BK,shrug=1)
+    K(2*T+.215,pel=(.026,-.012,.085),pr=(18,-3,4),sp=(20,-9,5),hd=(6,-6,0),gw=(-.065,.150,.300),b=(.04,.86,.50),eR=(.80,-.45,.05),fpL=(.31,-.20,-.07))
+    # 4  the coat opens in a full turn, the heart comes round at arm's length and is set down in front of both hands
+    K(2*T+.300,pel=(.050,-.028,.115),pr=(74,1,3),sp=(26,-3,4),hd=(104,1,0),bw=(74,(-.45,.80,.40)),gw=None,g=(-.280,.085,.200),eR=(.88,-.30,-.20),fpL=(.33,-.05,.06),ftL=(-10,0,-20,0),fistL=OPEN,eL=(.9,-.25,-.3),shrug=0)
+    K(2*T+.380,pel=(.060,-.035,.145),pr=(158,2,3),sp=(22,1,3),hd=(200,2,0),bw=(158,(-.70,.65,.28)),g=(-.335,.030,.150),fpL=(.33,-.04,.10))
+    K(2*T+.450,pel=(.055,-.060,.150),pr=(244,3,2),sp=(14,3,2),hd=(288,3,0),bw=(244,(-.72,.66,.20)),g=(-.335,.020,.130))
+    K(3*T+.025,pel=(.035,-.130,.100),pr=(314,5,0),sp=(-5,5,0),hd=(352,4,0),bw=(314,(-.62,.72,-.30)),g=(-.270,.060,.090),eR=(.72,-.50,-.48),fpL=(.20,-.10,.24),ftL=(10,0,-20,0),fistL=SOFT,eL=(.75,-.55,-.35))
+    K(3*T+.082,pel=(.018,-.135,.060),pr=(340,3,-1),sp=(-14,3,-1),hd=(F,4,0),bw=(F,(-.90,.42,-.02)),g=loc(-34,-.345,-.030,.130),eR=(.62,-.62,-.48),fpL=(.07,.03,.27),ftL=PALM(0,-20))
+    K(3*T+.126,bw=(F,(-.52,.44,.73)),g=loc(-10,-.205,-.050,.300),eR=(.62,-.72,-.30))
+    K(3*T+.160,pel=(.0,-.180,.170),pr=(F-2,13,0),sp=(6,16,0),hd=(F,8,0),bw=(F,(.0,.42,.905)),g=loc(4,-.055,-.080,.365),eR=FW,fpL=(.075,-.005,.375),ftL=PALM(-6,-36),fistL=FLAT,eL=(.78,-.62,.0),shrug=1)
+    K(3*T+.215,pel=(.0,-.192,.185),pr=(F,14,0),sp=(8,18,0),bw=(F,(.0,.34,.94)),g=loc(8,-.050,-.100,.375),fpL=(.080,-.03,.378))
+    K(3*T+.330,pel=(-.004,-.140,.120),pr=(F-10,8,0),sp=(0,9,0),hd=(F+1,5,0),bw=(F,(.02,.58,.81)),g=loc(-10,-.100,-.120,.330),eR=(.70,-.66,-.18),fpL=(.13,-.09,.32),ftL=PALM(-4,-36),fistL=OPEN,shrug=0)
+    K(3*T+.430,pel=(-.010,-.080,.020),pr=(F-22,3,-1),sp=(-3,5,-1),bw=(F,(.05,.84,.54)),g=loc(-25,-.175,-.190,.255),fpL=(.21,-.24,.15),ftL=(-10,0,-18,0),eL=(.72,-.45,-.50))
+    for t,y in((0,0),(.16,0),(.33,0),(T-.02,60),(T+.16,0),(T+.28,-60),(2*T+.16,0),(2*T+.30,74),(3*T+.16,0),(3*T+.33,0)):m.key(t,e=world_e(y))
+    m.key(0,kL=6,kR=8);m.key(2*T+.3,kL=4,kR=4);m.key(3*T+.16,kL=8,kR=10);m.drill=[]
+    yaw=lambda t:float(m.ch['pr'](t+m.lead['pr'])[0]);L,R=feet(m)
+    L.step(.045,.155,.120,.395,6,h=.05,heel=14);R.pivot(.08,.20,-22);R.heel((0,0),(.07,0),(.158,28),(.33,20),(.45,2),(2*T+.07,6),(2*T+.158,30),(2*T+.225,40),(2*T+.27,10),(2*T+.30,0),(3*T+.10,0),(3*T+.17,30),(3*T+.34,14),(3*T+.42,0),(4*T,0))
+    R.step(T-.02,T+.115,-.150,-.020,-40,h=.04);L.step(2*T-.06,2*T+.05,.115,.250,8,h=.035)
+    L.heel((0,0),(2*T+.07,0),(2*T+.17,20),(2*T+.25,32),(3*T+.0,30),(3*T+.09,0),(4*T,0))
+    a,b=2*T+.250,3*T+.075;L.spin(a,b,yaw);R.spin(a+.01,b-.005,yaw,about=(.10,.23),h=.15,heel=34)
+    L.step(3*T+.070,3*T+.156,.125,.440,F+4,h=.05,heel=8);R.step(3*T+.062,3*T+.135,-.135,-.190,F-26,h=.03);L.step(3*T+.325,3*T+.450,*FL[:2],F+FL[2],h=.05);R.step(3*T+.390,3*T+.480,*FR[:2],F+FR[2],h=.035)
+    return m
+def run(T_=.59):
+    """the wand rides low beside the hip, its heart ahead; the free arm drives"""
+    m=new1(T_,cyc=True);k=.88;m.extra.append(legs_of(RunLeg(c,'R',T_,V,0.,z0=.395,x=.060,yaw=2,k=k),RunLeg(c,'L',T_,V,.5,z0=.395,x=.060,yaw=2,k=k)));N=12
+    for i in range(N):
+        p=i/N;w=2*np.pi*p;w2=2*w;b=np.cos(w-.18+np.pi);a=np.cos(w-.18);y=10*np.cos(w-.25)-20*np.cos(w-.42)
+        m.key(p*T_,pel=(.010*np.sin(w),-.085-.032*np.cos(w2-4*np.pi*.10),-.030),pr=(10*np.cos(w-.25),12+1.5*np.cos(w2-1.2),3.2*np.sin(w-.1)),sp=(-20*np.cos(w-.42),9+2.0*np.cos(w2-1.9),-3.6*np.sin(w-.2)),hd=(-2*np.cos(w-.5),1+1.5*np.cos(w2-2.4),1.5*np.sin(w-.4)),shrug=0,kL=0,kR=0,
+          g=loc(y*.55,-.250,-.300+.020*np.cos(w2-.5),.080+.110*a),b=(-.20+.10*np.sin(w-.4),.70+.10*np.cos(w2-1.1)-.10*a,.68+.16*a),e=(1,0,.12,1.),eR=(.62,-.35,-.75),
+          fpL=(k*(.235-.085*(.5+.5*b)),-.275+.105*b+.035*np.cos(2*(w-.18)),.06+.25*b),ftL=(12+10*b,0,-6,0),fistL=(24,34,14,18),eL=(.42,-.35,-.9))
+    return m
+def Q():
+    """stigmata: the heart is raised to the light and planted, the healing goes out along the ground"""
+    T_=.92;m=new1(T_);K=key_(m);g_(m,0)
+    K(.070,pel=(-.020,-.110,-.030),pr=(-34,8,-3),sp=(-14,10,-3),hd=(3,8,0),gw=(-.215,-.280,.130),b=(-.30,.70,.65),eR=SI,fpL=(.14,-.20,.27),ftL=(10,0,-20,0),fistL=CLAW,eL=LA)
+    K(.180,pel=(.004,.012,.040),pr=(-14,-6,0),sp=(-4,-14,0),hd=(2,-12,0),gw=(-.130,.250,.180),b=(-.05,.985,-.16),eR=(.88,.05,.05),fpL=(.27,-.05,.19),ftL=PALM(0,-30),fistL=OPEN,eL=(.85,-.4,-.2),shrug=2.5)
+    K(.235,gw=(-.125,.262,.185),b=(-.04,.995,-.09))
+    K(.290,pel=(.012,-.120,.130),pr=(2,13,1),sp=(8,18,1),hd=(0,10,0),gw=(-.055,-.080,.375),b=(.0,.62,.785),eR=FW,shrug=0,fpL=(.30,-.16,.02))
+    K(.345,pel=(.014,-.205,.165),pr=(6,18,1),sp=(11,24,1),hd=(0,14,0),gw=(-.045,-.215,.355),b=(.0,.44,.90),fpL=(.32,-.18,-.03),ftL=(-10,0,-30,0))
+    K(.500,pel=(.014,-.200,.160),pr=(5,17,1),sp=(9,22,1),hd=(0,8,0),gw=(-.050,-.200,.350),b=(.0,.47,.88));K(.680,pel=(.002,-.120,.060),pr=(-14,7,0),sp=(0,8,0),hd=(1,4,0),gw=(-.135,-.200,.290),b=(.04,.74,.67),eR=(.72,-.62,-.25),fpL=(.27,-.25,.04))
+    g_(m,T_);m.key(.29,e=world_e(0));m.key(.5,e=world_e(0));L,R=feet(m)
+    L.step(.195,.300,.125,.470,5,h=.07,heel=16);R.pivot(.2,.33,-18);R.heel((0,0),(.07,0),(.18,26),(.24,14),(.345,46),(.50,42),(.66,14),(.74,0),(T_,0));L.heel((0,0),(.09,0),(.185,20),(.2,0),(T_,0));L.step(.60,.74,*FL,h=.05);R.step(.74,.86,*FR,h=.035);return m
+def W_():
+    """angel ray (R247): the heart is loaded behind the shoulder and driven out dead straight; she holds the beam, coat and tail blown back"""
+    T_=.84;m=new1(T_);K=key_(m);g_(m,0)
+    K(.050,pel=(-.022,-.120,-.060),pr=(-46,4,-3),sp=(-22,3,-3),hd=(4,4,0),gw=(-.255,-.045,.035),b=(-.16,.34,.93),eR=(.66,-.30,-.68),fpL=(.060,-.030,.360),ftL=PALM(0,-34),fistL=OPEN,eL=(.75,-.65,-.05),shrug=1)
+    K(.115,pel=(.022,-.135,.120),pr=(12,8,2),sp=(20,10,3),hd=(0,5,0),gw=(-.045,-.015,.395),b=(.0,.135,.99),eR=FW,fpL=(.300,-.075,-.030),ftL=(-10,0,-20,0),fistL=OPEN,eL=(.80,-.25,-.55),shrug=.5)
+    K(.165,pel=(.026,-.150,.145),pr=(18,9,2),sp=(26,11,3),gw=(-.035,-.010,.405),b=(.0,.110,.994),fpL=(.340,-.020,-.085))
+    K(.235,pel=(.022,-.150,.115),pr=(16,4,2),sp=(23,3,3),hd=(0,2,0),gw=(-.040,.004,.392),b=(.0,.150,.989),fpL=(.352,.000,-.090),shrug=1.5)
+    K(.330,pel=(.024,-.150,.135),pr=(18,7,2),sp=(25,8,3),hd=(0,4,0),gw=(-.036,-.008,.403),b=(.0,.115,.993),fpL=(.345,-.015,-.088),shrug=.5)
+    K(.460,pel=(.020,-.142,.115),pr=(15,6,2),sp=(22,6,3),gw=(-.042,-.018,.396),b=(.0,.150,.989),fpL=(.338,-.030,-.070))
+    K(.620,pel=(.004,-.095,.030),pr=(-10,3,0),sp=(4,4,0),hd=(1,3,0),gw=(-.125,-.120,.310),b=(.03,.66,.75),eR=(.72,-.64,-.22),fpL=(.290,-.200,.020),fistL=SOFT,eL=LA,shrug=0)
+    g_(m,T_);m.key(.115,e=world_e(0));m.key(.46,e=world_e(0));L,R=feet(m);L.step(.020,.110,.120,.475,5,h=.05,heel=14);R.pivot(.04,.14,-26);R.heel((0,0),(.03,0),(.115,42),(.46,38),(.58,12),(.66,0),(T_,0));L.step(.545,.675,*FL,h=.045);R.step(.68,.79,*FR,h=.03);return m
+def E():
+    """genesis (R247): the heart calls the light down. it rises straight to the sky, and at .45s, as the first pillar falls, the whole arm cues it onto the enemy; each later pillar is a smaller beat"""
+    T_=1.18;m=new1(T_);K=key_(m);g_(m,0)
+    K(.090,pel=(-.014,-.125,-.010),pr=(-20,10,-1),sp=(-6,14,-1),hd=(2,8,0),gw=(-.180,-.310,.190),b=(-.12,.80,.58),eR=(.74,-.45,-.40),fpL=(.150,-.250,.255),ftL=(16,0,-20,0),fistL=CLAW,eL=(.78,-.50,-.20),shrug=1)
+    K(.240,pel=(-.010,-.014,.004),pr=(-30,-6,-3),sp=(-12,-11,-4),hd=(8,-14,0),gw=(-.150,.270,.110),b=(-.05,.990,-.10),eR=(.94,.10,.05),fpL=(.290,-.230,.030),ftL=PALM(0,-24),fistL=OPEN,eL=(.85,-.30,-.40),shrug=3)
+    K(.350,pel=(-.012,-.012,-.004),pr=(-34,-8,-3),sp=(-15,-13,-4),hd=(10,-17,0),gw=(-.160,.285,.080),b=(-.07,.965,-.25),fpL=(.300,-.200,.010))
+    K(.400,gw=(-.175,.215,.190),b=(-.12,.950,.28),eR=(.88,-.20,.0))
+    K(.450,pel=(.018,-.130,.110),pr=(10,11,1),sp=(16,13,2),hd=(0,5,0),gw=(-.050,.000,.390),b=(.0,.330,.944),eR=FW,fpL=(.330,-.060,-.020),ftL=(-10,0,-26,0),shrug=0)
+    K(.505,pel=(.022,-.165,.135),pr=(16,15,1),sp=(22,18,2),hd=(0,8,0),gw=(-.040,-.085,.392),b=(.0,.170,.985),fpL=(.345,-.030,-.060))
+    K(.580,pel=(.018,-.135,.115),pr=(12,9,1),sp=(18,10,2),hd=(0,3,0),gw=(-.050,.010,.385),b=(.0,.420,.907),fpL=(.340,-.060,-.045))
+    K(.640,pel=(.022,-.160,.130),pr=(15,13,1),sp=(21,15,2),hd=(0,6,0),gw=(-.042,-.065,.392),b=(.0,.220,.975),fpL=(.345,-.040,-.055))
+    K(.715,pel=(.018,-.135,.112),pr=(12,9,1),sp=(18,10,2),hd=(0,3,0),gw=(-.050,.000,.386),b=(.0,.400,.916))
+    K(.775,pel=(.021,-.155,.125),pr=(14,12,1),sp=(20,14,2),hd=(0,5,0),gw=(-.044,-.055,.391),b=(.0,.250,.968),fpL=(.340,-.050,-.050))
+    K(.940,pel=(.004,-.105,.040),pr=(-10,5,0),sp=(4,6,0),hd=(1,3,0),gw=(-.125,-.130,.315),b=(.03,.680,.732),eR=(.72,-.64,-.22),fpL=(.285,-.220,.030),fistL=SOFT,eL=LA)
+    g_(m,T_)
+    for t in(.24,.45,.775):m.key(t,e=world_e(0))
+    L,R=feet(m);R.heel((0,0),(.10,0),(.24,18),(.35,20),(.41,8),(.45,34),(.505,44),(.775,38),(.90,12),(.98,0),(T_,0));L.heel((0,0),(.10,0),(.24,14),(.33,14),(.345,0),(T_,0));L.step(.345,.445,.125,.455,5,h=.075,heel=20);R.pivot(.36,.47,-22);L.step(.865,.995,*FL,h=.045);R.step(1.00,1.12,*FR,h=.03);return m
+def R_():
+    """seraphim: both hands lift the heart, the coat opens like wings, she leaves the floor and brings the light down"""
+    T_=1.38;m=new1(T_);K=key_(m);g_(m,0)
+    K(.120,pel=(-.005,-.170,.0),pr=(-18,12,0),sp=(-4,16,0),hd=(0,12,0),gw=(-.090,-.300,.250),b=(.05,.72,.69),eR=(.80,-.45,-.15),fpL=(.080,-.335,.235),ftL=(10,0,-20,0),fistL=CLAW,eL=(.80,-.45,-.15))
+    K(.270,pel=(.0,.045,.0),pr=(-6,-3,0),sp=(0,-9,0),hd=(0,-10,0),gw=(-.070,.120,.300),b=(.02,.97,.22),eR=(.90,-.30,.10),fpL=(.075,.090,.300),ftL=PALM(0,-20),fistL=OPEN,eL=(.90,-.30,.10),shrug=1)
+    K(.410,pel=(.0,.145,-.015),pr=(-3,-9,0),sp=(0,-17,0),hd=(0,-18,0),gw=(-.070,.330,.140),b=(.0,.985,-.17),eR=(.95,.0,.15),fpL=(.200,.340,.110),ftL=(-40,0,-30,0),eL=(.95,.0,.1),shrug=3)
+    K(.480,pel=(.0,.150,-.010),pr=(-2,-8,0),sp=(0,-15,0),hd=(0,-14,0),gw=(-.065,.340,.155),b=(.0,.99,-.14),fpL=(.260,.300,.080))
+    K(.550,pel=(.0,-.125,.10),pr=(-2,15,0),sp=(0,21,0),hd=(0,14,0),gw=(-.050,-.070,.375),b=(.0,.52,.85),eR=(.80,-.60,.05),fpL=(.300,-.060,.170),ftL=PALM(-4,-40),fistL=FLAT,eL=(.85,-.45,-.2),shrug=0)
+    K(.610,pel=(.0,-.260,.095),pr=(-1,19,0),sp=(0,27,0),hd=(0,20,0),gw=(-.045,-.255,.345),b=(.0,.34,.94),fpL=(.330,-.170,.100));K(.700,pel=(.0,-.245,.085),pr=(-1,17,0),sp=(0,24,0),hd=(0,13,0),gw=(-.050,-.250,.340),b=(.0,.40,.915),fpL=(.340,-.150,.090),ftL=PALM(-10,-30))
+    K(.900,pel=(.0,-.245,.085),pr=(-2,16,0),sp=(0,22,0),hd=(0,6,0),gw=(-.055,-.235,.340),b=(.0,.46,.89),fpL=(.335,-.160,.085),fistL=OPEN)
+    K(1.120,pel=(-.008,-.110,.02),pr=(-14,6,0),sp=(-3,8,0),hd=(2,4,0),gw=(-.150,-.200,.280),b=(.04,.78,.62),eR=(.72,-.62,-.25),fpL=(.28,-.28,.10),ftL=(-10,0,-14,0),eL=(.75,-.45,-.4))
+    g_(m,T_)
+    for t in(.12,.41,.61,.9):m.key(t,e=world_e(0))
+    L,R=feet(m);hop=lambda f,a,b,x,z,y:f.step(a,b,x,z,y,h=.215,heel=30,land=8);hop(L,.225,.560,.130,.300,8);hop(R,.215,.552,-.150,-.200,-30)
+    R.heel((0,0),(.12,0),(.21,18),(.24,0),(.552,0),(.61,40),(.90,38),(1.05,12),(1.12,0),(T_,0));L.heel((0,0),(.12,0),(.22,14),(.25,0),(T_,0));L.step(1.03,1.17,*FL,h=.045);R.step(1.16,1.29,*FR,h=.035);return m
+def Dash():
+    T_=.46;m=new1(T_);K=key_(m);g_(m,0)
+    K(.055,pel=(.0,-.15,.05),pr=(-26,17,-3),sp=(-10,12,-2),hd=(0,-6,0),gw=(-.265,-.235,.050),b=(-.40,.20,-.40),eR=(.62,-.25,-.75),fpL=(.26,-.24,-.12),ftL=(-10,0,0,0),fistL=SOFT,eL=(.6,-.2,-.75))
+    K(.150,pel=(.0,-.190,.09),pr=(-22,23,-3),sp=(-8,14,-2),hd=(0,-12,0),gw=(-.290,-.180,-.040),b=(-.50,.12,-.86),fpL=(.26,-.22,-.16));K(.215,gw=(-.270,-.150,.110),b=(-.86,.44,.05),eR=SI);K(.285,pel=(-.005,-.110,-.02),pr=(-24,4,-2),sp=(-6,4,-1),hd=(2,1,0),gw=(-.205,-.170,.225),b=(-.30,.82,.49),eR=(.72,-.60,-.30),fpL=(.28,-.26,.0))
+    g_(m,T_);L,R=feet(m);L.step(.02,.115,.120,.400,8,h=.06);R.step(.03,.14,-.125,-.300,-24,h=.045,heel=30);R.step(.22,.33,*FR,h=.04);L.step(.30,.42,*FL,h=.04);return m
+def Guard():
+    """the shaft stands before her, the free palm braced behind the heart"""
+    T_=1.6;m=new1(T_,cyc=True)
+    for i in range(6):
+        w=2*np.pi*i/6;b=.5-.5*np.cos(w);m.key(i*T_/6,pel=(-.006+.004*np.sin(w),-.155-.007*b,-.030),pr=(-16,7,0),sp=(-4,8-1.5*b,0),hd=(0,8,0),g=loc(-20,-.120,-.165+.005*b,.330),b=(.30,.94,.10),e=(1,0,0,1.),eR=(.80,-.60,-.05),fpL=(.085,.030+.004*b,.330),ftL=PALM(0,-50),fistL=FLAT,eL=(.82,-.52,-.02),shrug=1.5,kL=8,kR=10)
+    m.foot('L',.130,.330,8);m.foot('R',-.165,-.190,-38);return m
+def Death():
+    """struck, she presses the wound and plants the heart in front of her; it holds her for a breath on her knees, then slides away and she goes down after it: cheek on the ground, the wand still in her stretched hand"""
+    from fallkit import Fall
+    T_=2.4;m=new1(T_);K=key_(m);g_(m,0);F_=Fall(c);V=np.load('/tmp/w/tex/michaela-wand.npz')['V'];HOLD=dict(ftL=(30,0,-10,0),fistL=SOFT,eL=(.80,-.45,.0))
+    K(.105,pel=(.0,-.070,-.110),pr=(-22,-8,3),sp=(-2,-16,4),hd=(8,-18,4),gw=(-.240,-.120,.180),b=(-.30,.88,.35),fpL=(.27,-.10,.17),ftL=PALM(0,-10),fistL=OPEN,eL=LA,shrug=2)
+    K(.260,pel=(.0,-.180,-.050),pr=(-16,8,-2),sp=(-2,12,-3),hd=(2,12,-2),gw=(-.170,-.150,.300),b=(-.10,.50,.86),eR=(.80,-.5,-.1),fpL=(.05,-.16,.185),shrug=1,**HOLD)
+    F_.go(K,T_,yaw=(-8,-10),roll=(-2,-7),x=(0,-.010),spy=(-3,-2),spr=(-2,-3),hd=[(0,14,-3),(-2,28,-5),(-4,40,-5),(-10,54,-4),(-16,70,-4),(-20,82,-4),(-20,79,-4),(-20,82,-4),(-20,82,-4)],more={
+     0:dict(gw=(-.15,-.24,.34),b=(-.05,-.70,.71),fpL=(.02,-.155,.170),**HOLD),1:dict(gw=(-.13,-.22,.36),b=(-.05,-.70,.71),eR=(.8,-.5,-.1)),2:dict(gw=(-.15,-.10,.44),fpL=(.03,-.150,.180)),3:dict(gw=(-.16,.10,.46),fpL=(.14,-.02,.28),fistL=OPEN,eL=(.95,-.2,-.1),eR=(.95,-.1,-.1)),5:dict(fistL=(2,16,6,10),shrug=0),8:dict(fistL=(4,20,8,12))})
+    F_.weapon(m,V,[(.30,(-.20,.62,.40),(-6,20,0)),(.42,(-.19,.55,.40),(-4,56,0),-.012),(.54,(-.19,.53,.44),(-4,53,0),-.014),(.66,(-.22,.44,.60),(-8,42,0),-.010),(.78,(-.30,.24,.86),(-14,22,0),-.004),(.90,(-.38,.075,1.10),(-20,3.0,0)),(.98,(-.40,.056,1.19),(-22,1.2,0)),(1.10,(-.40,.056,1.215),(-23,1.2,0)),(T_,(-.40,.056,1.215),(-23,1.2,0))],.24,.42)
+    F_.head(m,.80,1.02,(-60,-6,-6));F_.palm(m,'L',.72,.90,.33,1.04,24,pitch=12,slide=(.03,.04,1.04))
+    for t in(0,.62,1.,T_):m.key(t,e=world_e(0))
+    L,R=feet(m);F_.feet(m,L,R,first='R');return m
+def ball_state(m,k,t):
+    f=m.feet[k];bx,bz,y,l,p=f(t);r=np.radians(y);c_,s_=np.cos(r),np.sin(r);return bx+c_*f.d[0]+s_*f.d[1],bz-s_*f.d[0]+c_*f.d[1],y,l,p
+REC=[(.40,.18,dict(b=(.22,.62,.75),gw=(-.080,-.205,.290),pel=(.004,-.100,.040),pr=(-6,4,0),sp=(6,6,0)),[('R',.02,.16),('L',.19,.33)]),
+     (.40,.18,dict(b=(-.42,.76,.50),gw=(-.235,-.130,.180),pel=(-.016,-.080,.010),pr=(-32,2,-3),sp=(-14,2,-3)),[('L',.04,.18),('R',.20,.34)]),
+     (.42,.18,dict(b=(.02,.96,.28),gw=(-.150,-.050,.290),pel=(.004,-.060,.040),pr=(-10,0,1),sp=(6,-2,1)),[('L',.05,.19),('R',.22,.36)]),
+     (.34,None,None,[])]
+def rec(i):
+    ch=ready('chain');te=(i+1)*T;TT,tm,mid,steps=REC[i];q={k:np.array(ch.ch[k](te+ch.lead.get(k,0.)),float) for k in('pel','pr','sp','hd','g','eR','eL','fpL','ftL','fistL')};w=360*np.round(q['pr'][0]/360)
+    for k in('pr','hd'):q[k]=q[k]-[w,0,0]
+    q['hd'][0]=(q['hd'][0]+180)%360-180
+    q['ftL']=q['ftL']*[1,1,-1,1]   # read back from the strike, already turned
+    m=new1(TT);m.key(0,b=ch.path(te),**q);m.key(0,e=tuple(ch.W(te)[:,0])+(1.,));K=key_(m)
+    if mid:K(tm,**mid)
+    g_(m,TT)
+    for k in'LR':
+        x,z,y,l,p=ball_state(ch,k,te);y-=360*np.round(y/360);f=m.foot(k,x,z,y);E_=FL if k=='L' else FR
+        for s_,a,b in steps:
+            if s_==k:f.step(a,b,*E_,h=.05,heel=14);f.heel((0,p),(max(.03,a),p*.6),(a+.05,0),(TT,0))
+        if not any(s_==k for s_,_,_ in steps):f.step(.03,.20,*E_,h=.02,heel=6);f.heel((0,p),(.12,0),(TT,0))
+    m.from_chain=te;return m
+ALL=dict(idle=idle,calm=calm,chain=chain,run=run,Guard=Guard,Q=Q,W=W_,E=E,R=R_,Dash=Dash,Death=Death,**{f'Rec{i+1}':(lambda i=i:rec(i)) for i in range(4)})
+PLAN=[('chain',60),('run',60),('idle',15),('calm',12),('Guard',15),('Q',60),('W',60),('E',60),('R',60),('Dash',60),('Death',45)]+[(f'Rec{i}',50) for i in range(1,5)]
+META=dict(stroke=T,hit=HIT,strokes=4)
+LEGACY=dict(attack='Attack_HealPulse')
+_g=None
+def guard0():
+    """the ready loop solved alone: every other clip leaves from this grip and comes back to it"""
+    global _g
+    if _g is None:_g=built(idle());_g.swivel(fps=30)
+    return _g
+def fin(m,n,fps=30):
+    if n=='idle':return guard0()
+    te=getattr(m,'from_chain',None)
+    if te is None:built(m)
+    else:
+        ch=ready('chain');built(m,ch.W(te)[:,0]);d=float(angle_about(m.W(m.T)[:,1],m.W(m.T)[:,0],np.array([1.,0,0])))      # leaves on the chain's edge, arrives on the ready one
+        m.drill=list(getattr(m,'drill',()))+[(.04,m.T-.03,d)] if abs(d)>1 else getattr(m,'drill',[])
+    for _ in range(3 if n=='chain' else 0):      # what is left of the twirl is given back before the loop closes
+        d=float(angle_about(m.W(m.T-1e-6)[:,1],m.W(m.T-1e-6)[:,0],m.W(0.)[:,0]));d-=360*round(d/360);print('chain rest',round(d,1));m.drill=list(m.drill)+[(3*T+.20,4*T-.02,d)]
+    if n not in('calm','run','Guard'):m.grip0=grip(ready('chain'),te) if te else grip(guard0(),0.);m.grip1=None if n=='Death' else grip(guard0(),0.)
+    m.swivel(fps=40 if n in('run','chain') else fps);return m
+_R={}
+def ready(n):
+    if n not in _R:_R[n]=fin(ALL[n](),n)
+    return _R[n]
+if __name__=='__main__':
+    n=sys.argv[1];m=ready(n) if '-s' in sys.argv or n[:3]=='Rec' else built(ALL[n]());ts=[float(x) for x in sys.argv[2].split(',')] if len(sys.argv)>2 else np.arange(8)*m.T/8
+    print(n,m.T,checkw(m),'parity %.2f'%parity(m))
+    vs=[(45,30),(-50,12)] if len(sys.argv)<4 or sys.argv[3][0]=='-s' else [tuple(float(y) for y in v.split(':')) for v in sys.argv[3].split(',')]
+    strip(H,m,ts,vs,'/tmp/w/s/a.jpg',W=int(2000/len(ts)),H=int(2000/len(ts)*1.25),h=2.3,c=(0,.86,.15))
+    if '-n' in sys.argv:
+        for t in ts:i=m.solve(t%m.T)[2];print('%.3f'%t,'butt',(i['Wp']-i['W'][:,1]*.22).round(2),'heart',(i['Wp']+i['W'][:,1]*.50).round(2),' '.join('%s %.2f/%4d/%4d/%3d'%(k,i['miss'+k],i['twist'+k],i['wrist'+k],i['elbow'+k]) for k in'LR'))
