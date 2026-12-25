@@ -27,10 +27,11 @@ const alphaAt=age=>age<=.1?.666:.62;/* 몸 자리(시트 가운데)가 .16초부
 function hit(e,h){try{if(!on||!installed||!e||!h||!fin(e.x+e.y+h.dx+h.dy)||!(h.dx||h.dy))return false;const who=actor();if(!HAS.has(who.hero))return false;if(!image(who.hero)){stats.fallback++;return false;}
  const t=time;if(home!==room){for(const p of pool)p.on=false;quiet.clear();home=room;}
  let p=pool.find(q=>q.on&&q.e===e);quiet.set(e,t);if(p&&t>=p.at&&t-p.at<AGAIN)return true;
+ let near=0;for(const q of pool)if(q.on&&q!==p&&t-q.at>=0&&t-q.at<.12)near++;const crowd=clamp(1-(near-3)*.056,.72,1);// 떼를 한꺼번에 때리면 그림끼리 이어져 몸을 덮는다 → 넷을 넘으면 조금씩 작게
  p=p||pool.find(q=>!q.on);if(!p)return true;/* 열여섯을 넘으면 새 그림은 쉬되 옛 층도 되살리지 않는다 */
  const X=h.dx-h.dy,Y=(h.dx+h.dy)*.5,n=Math.hypot(X,Y)||1,vx=X/n,vy=Y/n,k=G(()=>window.__STORYWORLD_HIT_IMPACT_R1553__.inspect().zoom,1)||1,unit=TILE*Math.max(.05,zoom)*k,q=project(e.x,e.y),foot=H*.52+(q.y-H*.52)*k,c=G(()=>window.__STORYWORLD_HIT_CENTER_R259__.centreOf(e),null);
  const lift=c&&fin(c.cy)?clamp((foot-c.cy)/unit,.3,2.4):.9,wide=c&&fin(c.w)?clamp(c.w/unit*.5,.3,1.1):.45,ah=G(()=>actorHeight(),66)*k/unit;
- Object.assign(p,{on:true,e,at:t,x:e.x,y:e.y,ox:vx*wide*.4,oy:-lift+vy*wide*.3,flip:vx<0?-1:1,rot:Math.atan2(vy,vx),size:(SIZE[who.hero]||1.18)*ah*clamp(wide/.6,.9,1.35)*(h.heavy?1.4:h.own===false?.8:1),hero:who.hero,ally:who.ally});
+ Object.assign(p,{on:true,e,at:t,x:e.x,y:e.y,ox:vx*wide*.4,oy:-lift+vy*wide*.3,flip:vx<0?-1:1,rot:Math.atan2(vy,vx),size:(SIZE[who.hero]||1.18)*ah*clamp(wide/.6,.9,1.35)*(h.heavy?1.4:h.own===false?.8:1)*crowd,hero:who.hero,ally:who.ally});
  last={rot:p.rot,flip:p.flip,size:p.size,hero:p.hero};stats.spawned++;fx.x=e.x;fx.y=e.y;fx.age=0;if(!effects.includes(fx))effects.push(fx);return true;}catch(err){fail(err);return false;}}
 // 동행 짐승·잔상처럼 R1553 을 거치지 않고 때리는 길이 있다(옛 층만 남던 자리) → 이번 틱에 체력이 줄었는데 새 그림이 없는 몹을 찾는다
 const seen=[],hpOf=[];

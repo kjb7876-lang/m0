@@ -97169,8 +97169,8 @@
     },
     {
       "path": "hero-hit-r2400.js",
-      "bytes": 10796,
-      "sha256": "0feae42379c04389098c596397346f715abbd3796712e67bc071805d9fee13d6"
+      "bytes": 11031,
+      "sha256": "d4a341fc7196f415aec06ba7284c9d0538eb5f0d607ec6b4ea03a78f6c82825b"
     },
     {
       "path": "hero-idle-hit-r710.js",
@@ -99884,7 +99884,7 @@
     }
   ],
   "fileCount": 19976,
-  "totalBytes": 2808375853,
+  "totalBytes": 2808376088,
   "webHTMLSha256": "1531bfb43314d3c8d50f9e56528b7d71097d4beb5fb597cc15a3e572a8478fa5",
   "largest": [
     {
