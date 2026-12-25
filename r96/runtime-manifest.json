@@ -94284,8 +94284,8 @@
     },
     {
       "path": "fx-alpha-rules-r1369.js",
-      "bytes": 20712,
-      "sha256": "62fa16b0a2d2bc2c8ec5bb115a6f35dd4dd1f0eafbc8d0750cf0aa922fd57dfb"
+      "bytes": 20920,
+      "sha256": "3fda7729597a504d9f3d248f1bd7715a00220c0c9c9e4b76ff8a6e398ff2d6a5"
     },
     {
       "path": "fx-blood-r190.js",
@@ -94316,6 +94316,11 @@
       "path": "fx-eden-r108.js",
       "bytes": 32012,
       "sha256": "fdd6040733240ec59f4d3d6974a8328cd3b828f7499ddafb675831b09bae4e65"
+    },
+    {
+      "path": "fx-haze-r1690.js",
+      "bytes": 5635,
+      "sha256": "f11d4b236517ea4e2236ee2c46cf5069d1ab3190085cdda30603ea0ea231e727"
     },
     {
       "path": "fx-height-r1564.js",
@@ -94869,8 +94874,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6615747,
-      "sha256": "96868736f1bcb9a040bcee1526438e674c5dfbc3fc770688e4a4c7515d518937"
+      "bytes": 6615790,
+      "sha256": "17335d9322aa865b73bc8d00bcb90707369918f58ae0953dbea9ca31cbd17941"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -97153,9 +97158,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 19430,
-  "totalBytes": 2647246530,
-  "webHTMLSha256": "96868736f1bcb9a040bcee1526438e674c5dfbc3fc770688e4a4c7515d518937",
+  "fileCount": 19431,
+  "totalBytes": 2647252416,
+  "webHTMLSha256": "17335d9322aa865b73bc8d00bcb90707369918f58ae0953dbea9ca31cbd17941",
   "largest": [
     {
       "path": "index.html",
