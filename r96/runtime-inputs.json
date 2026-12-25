@@ -19180,7 +19180,32 @@
     "assets/r1590/murder03-boss-blue-executor.glb",
     "assets/r1590/samong-s06-boss-command-entity.glb",
     "assets/r1590/samong-s06-boss-command-craft.glb",
-    "assets/r1590/samong-s06-boss-command-wire.glb"
+    "assets/r1590/samong-s06-boss-command-wire.glb",
+    "samong-art-r1837-data.js",
+    "assets/r1837/s06-command-entity/idle_side4.webp",
+    "assets/r1837/s06-command-entity/walk_side6.webp",
+    "assets/r1837/s06-command-entity/atk_side6.webp",
+    "assets/r1837/s06-command-entity/hit_side3.webp",
+    "assets/r1837/s06-command-entity/walk_up4.webp",
+    "assets/r1837/s06-command-entity/atk_up6.webp",
+    "assets/r1837/s06-command-entity/walk_down4.webp",
+    "assets/r1837/s06-command-entity/atk_down6.webp",
+    "assets/r1837/s06-command-craft/idle_side4.webp",
+    "assets/r1837/s06-command-craft/walk_side6.webp",
+    "assets/r1837/s06-command-craft/atk_side6.webp",
+    "assets/r1837/s06-command-craft/hit_side3.webp",
+    "assets/r1837/s06-command-craft/walk_up4.webp",
+    "assets/r1837/s06-command-craft/atk_up6.webp",
+    "assets/r1837/s06-command-craft/walk_down4.webp",
+    "assets/r1837/s06-command-craft/atk_down6.webp",
+    "assets/r1837/s06-command-wire/idle_side4.webp",
+    "assets/r1837/s06-command-wire/walk_side6.webp",
+    "assets/r1837/s06-command-wire/atk_side6.webp",
+    "assets/r1837/s06-command-wire/hit_side3.webp",
+    "assets/r1837/s06-command-wire/walk_up4.webp",
+    "assets/r1837/s06-command-wire/atk_up6.webp",
+    "assets/r1837/s06-command-wire/walk_down4.webp",
+    "assets/r1837/s06-command-wire/atk_down6.webp"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -20255,5 +20280,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "2ae083d59df359370bcec520ceea10886b0c461cd1ff4effca472c9005861957"
+  "runtimeManifestSHA256": "3dda52b2b52027e904ea95fb7d86102a117eafd872e178934b57c27c819ef5ef"
 }
